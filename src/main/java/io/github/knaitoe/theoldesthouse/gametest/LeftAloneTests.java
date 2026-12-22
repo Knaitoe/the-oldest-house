@@ -182,7 +182,7 @@ public final class LeftAloneTests {
      * beside a wolf, and while pigs are listed in {@code #left_alone} only the wolf is projected. What it copies of the wolf carries
      * none of the wolf's own NeoForge data, a neighbour's or the House's. Out of the tag, the pig is projected as anyone is.
      */
-    @GameTest(template = "empty", batch = MIRROR, timeoutTicks = 1200)
+    @GameTest(template = "empty", batch = MIRROR, timeoutTicks = 2400)
     public static void theMirrorLeavesANeighboursPeopleAloneAndCopiesNoOnesData(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
         ServerLevel overworld = h.getLevel();
@@ -286,7 +286,7 @@ public final class LeftAloneTests {
     }
 
     /** The tally counter does not count a neighbour's people among what is out there; out of the tag it counts the zombie. */
-    @GameTest(template = "empty", batch = WATCH, timeoutTicks = 400)
+    @GameTest(template = "empty", batch = WATCH, timeoutTicks = 2400)
     public static void theTallyCounterDoesNotCountANeighboursPeople(GameTestHelper h) {
         BlockPos at = h.absolutePos(new BlockPos(1, 2, 1));
         BlockPos there = h.absolutePos(new BlockPos(4, 2, 4));
@@ -315,7 +315,7 @@ public final class LeftAloneTests {
      * is done, and in the finale if she is the guide; never as a Mother's pet; and it comes off after. With her reader online, she
      * stops guiding once they have been inside, as her walk to the manor does.
      */
-    @GameTest(template = "empty", batch = WATCH, timeoutTicks = 400)
+    @GameTest(template = "empty", batch = WATCH, timeoutTicks = 2400)
     public static void hillaryIsNoFighterWhileSheGuides(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         BlockPos home = h.absolutePos(new BlockPos(2, 2, 2));

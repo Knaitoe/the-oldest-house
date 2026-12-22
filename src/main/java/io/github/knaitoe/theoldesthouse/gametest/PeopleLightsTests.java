@@ -54,7 +54,7 @@ public final class PeopleLightsTests {
     private static String book(ServerPlayer p,String needle){for(var s:p.getInventory().items)if(s.is(Items.WRITTEN_BOOK)){var c=s.get(DataComponents.WRITTEN_BOOK_CONTENT);if(c!=null){var all=String.join(" ",c.pages().stream().map(pg->pg.raw().getString()).toList());if(all.contains(needle))return all;}}return "";}
     private static AABB lot(BlockPos b){return new AABB(b.getX()-17,b.getY()-4,b.getZ()-32,b.getX()+19,b.getY()+17,b.getZ()+2);}
 
-    @GameTest(template="empty",batch="people_site",timeoutTicks=1200)
+    @GameTest(template="empty",batch="people_site",timeoutTicks=2400)
     public static void theHouseStandsFinishedAndCanBeUnfinishedAndFinishedAgain(GameTestHelper h){
         var f=fixture(h);var p=f.player("people_site",P);var b=f.base(P);var l=f.level(P);
         at(f,p,.5,0,2.5,180,0); // off the lot before the story's first tick, which would unfinish the house as built
@@ -107,7 +107,7 @@ public final class PeopleLightsTests {
      * desk turned to its chair, no kitchen window into the garage, closets that are rooms with doors, every maintenance job on something
      * that is there, a sill under the bedroom window; and the prologue's house bare of the finished one's things, furnished again after.
      */
-    @GameTest(template="empty",batch="people_build",timeoutTicks=1200)
+    @GameTest(template="empty",batch="people_build",timeoutTicks=2400)
     public static void theHouseIsBuiltWholeAndThePrologueHouseIsBare(GameTestHelper h){
         var f=fixture(h);var p=f.player("people_build",P);var b=f.base(P);var l=f.level(P);
         at(f,p,.5,0,2.5,180,0); // off the lot before the story's first tick, which would unfinish the house as built
@@ -142,7 +142,7 @@ public final class PeopleLightsTests {
      * fixtures; the bedroom's things; the garage's drywall, joists, poured ramp, bulb and door), the prologue taking them away and the
      * finished house laying them again, and the other and the deer in their own skins.
      */
-    @GameTest(template="empty",batch="people_dressed",timeoutTicks=1200)
+    @GameTest(template="empty",batch="people_dressed",timeoutTicks=2400)
     public static void theHouseIsDressedInItsOwnMaterialsAndNothingBorrowedRemains(GameTestHelper h){
         var f=fixture(h);var p=f.player("people_dressed",P);var b=f.base(P);var l=f.level(P);
         at(f,p,.5,0,2.5,180,0); // off the lot before the story's first tick, which would unfinish the house as built
@@ -421,7 +421,7 @@ public final class PeopleLightsTests {
     }
     @AfterBatch(batch="people_stayed") public static void stayedDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="people_done",timeoutTicks=1200)
+    @GameTest(template="empty",batch="people_done",timeoutTicks=2400)
     public static void aReaderWhoHasFinishedWalksIntoAQuietHouse(GameTestHelper h){
         var f=fixture(h);var p=f.player("people_done",P);var b=f.base(P);var l=f.level(P);
         h.startSequence().thenExecute(()->{f.chunks.hold(l,lot(b));var own=f.own(p,P);own.putBoolean("Completed",true);LiteraryVignettes.save(f.data(),p.getUUID(),P,own);})

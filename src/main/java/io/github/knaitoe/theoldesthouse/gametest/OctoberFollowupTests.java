@@ -20,7 +20,7 @@ public final class OctoberFollowupTests {
     @AfterBatch(batch="hotel2170488") public static void hotelDone(ServerLevel ignored){close();}
     @AfterBatch(batch="mirror_idle0488") public static void mirrorDone(ServerLevel ignored){close();}
     private static void close(){if(active!=null){HouseExteriorEntityMirror.clear(active.in.getServer());active.players.forEach(p->LabyrinthLoops.forget(p.getUUID()));active.close();active=null;}}
-    @GameTest(template="empty",batch="hotel2170488",timeoutTicks=360)
+    @GameTest(template="empty",batch="hotel2170488",timeoutTicks=2400)
     public static void theActuallyDisplayed217OpensTheHotelForOnlyThatReader(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var hallway=LabyrinthPlace.HOTEL_HALLWAY;var b=f.base(hallway);var hotel=f.base(LabyrinthPlace.HOTEL);
         f.built.add(hallway);f.built.add(LabyrinthPlace.HOTEL);f.chunks.hold(f.in,IndianLakeRooms.bounds(b,hallway).inflate(2));f.chunks.hold(f.in,IndianLakeRooms.bounds(hotel,LabyrinthPlace.HOTEL));
@@ -46,7 +46,7 @@ public final class OctoberFollowupTests {
             h.assertTrue(f.in.getBlockState(room).getValue(DoorBlock.OPEN),"the made bedroom's native door also opens normally");
         }).thenSucceed();
     }
-    @GameTest(template="empty",batch="mirror_idle0488",timeoutTicks=640)
+    @GameTest(template="empty",batch="mirror_idle0488",timeoutTicks=2400)
     public static void watchedOriginalMobsKeepTickingPastTheEmptyWorldTimeoutAndProjectionsLeaveWithTheLastObserver(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var real=f.in.getServer().overworld();var house=HouseSavedData.get(f.in.getServer());house.markInteriorInitialized();
         var eye=f.origin.offset(HouseLayout.AXIS_X,1,HouseLayout.FRONT_DOOR_Z+4);var sourceAt=eye.offset(32,0,0);

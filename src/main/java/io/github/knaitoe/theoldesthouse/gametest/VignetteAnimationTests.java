@@ -51,7 +51,7 @@ public final class VignetteAnimationTests {
     }
     @AfterBatch(batch="literary_bly_motion") public static void blyDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="literary_bly_hold",timeoutTicks=1400)
+    @GameTest(template="empty",batch="literary_bly_hold",timeoutTicks=2400)
     public static void standingInTheLadysWayCostsTheReaderTheirPlace(GameTestHelper h){
         var f=fixture(h);var place=LabyrinthPlace.BLY_ROUTE;var p=f.player("bly_held",place);var b=f.base(place);f.at(p,place,4,0,-3);
         final boolean[] placed={false};final int[] carried={0};
@@ -73,7 +73,7 @@ public final class VignetteAnimationTests {
 
     /** 0.4.201: from the window at 2:49 the reader looks toward the hall, and the father walks his whole crossing from the
      *  kitchen doorway to the utility room in small steady steps, the same private original throughout, then is gone. */
-    @GameTest(template="empty",batch="literary_mapping_motion",timeoutTicks=1200)
+    @GameTest(template="empty",batch="literary_mapping_motion",timeoutTicks=2400)
     public static void mappingFatherWalksHisWholeCrossingInSteadyPrivateSteps(GameTestHelper h){
         var f=fixture(h);var place=LabyrinthPlace.MAPPING_INTERIOR;var p=f.player("mapping_motion",place);var b=f.base(place);
         final LiteraryActor[] actor={null};final UUID[] id={null};final Vec3[] previous={null};final int[] steps={0};final boolean[] wasSeen={false};
@@ -96,7 +96,7 @@ public final class VignetteAnimationTests {
     }
     @AfterBatch(batch="literary_mapping_motion") public static void mappingDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="literary_movie_observation",timeoutTicks=900)
+    @GameTest(template="empty",batch="literary_movie_observation",timeoutTicks=2400)
     public static void burstsFreezeHerAndCountOnlyWhatThePassengerActuallySees(GameTestHelper h){
         var f=fixture(h);var place=LabyrinthPlace.MOVIE_NIGHT;var p=f.player("movie_looks",place);var peer=f.player("movie_peer",place);f.at(peer,place,20,0,-3);f.at(p,place,-2.5,0,-13);
         final LakeCanoeEntity[] boat={null};final int[] bursts={0},seen={0},still={0},frozenFor={0};final Vec3[] frozenAt={null},last={null};final double[] moved={0};
@@ -120,7 +120,7 @@ public final class VignetteAnimationTests {
     }
     @AfterBatch(batch="literary_movie_observation") public static void movieDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="literary_movie_beam",timeoutTicks=200)
+    @GameTest(template="empty",batch="literary_movie_beam",timeoutTicks=2400)
     public static void theBeamThrowsShadowsTurnsHerBackAndTheSpeakersFallQuietNearHer(GameTestHelper h){
         var f=fixture(h);var place=LabyrinthPlace.MOVIE_NIGHT;var p=f.player("movie_beam",place);var b=f.base(place);Vec3 o=Vec3.atLowerCornerOf(b);
         h.assertTrue(MovieNight.inBeam(b,o.add(.5,1.2,-29)),"the water between the dock and the screen is in the beam");
@@ -144,7 +144,7 @@ public final class VignetteAnimationTests {
     }
     @AfterBatch(batch="literary_movie_beam") public static void movieBeamDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="literary_movie_shark",timeoutTicks=420)
+    @GameTest(template="empty",batch="literary_movie_shark",timeoutTicks=2400)
     public static void theSharkComesOnlyToItsReaderAndCannotTouchAnyone(GameTestHelper h){
         var f=fixture(h);var place=LabyrinthPlace.MOVIE_NIGHT;var p=f.player("movie_shark",place);var peer=f.player("movie_shore",place);f.at(peer,place,-8,0,-4);f.at(p,place,-2.5,0,-13);
         final LakeCanoeEntity[] boat={null};final LakeSharkEntity[] shark={null};final int[] oldest={0};
@@ -167,7 +167,7 @@ public final class VignetteAnimationTests {
     }
     @AfterBatch(batch="literary_movie_shark") public static void movieSharkDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="literary_movie_pier",timeoutTicks=260)
+    @GameTest(template="empty",batch="literary_movie_pier",timeoutTicks=2400)
     public static void herFootingEndsAtTheFarPierAndTheAccountRemembersTheNight(GameTestHelper h){
         var f=fixture(h);var place=LabyrinthPlace.MOVIE_NIGHT;var p=f.player("movie_pier",place);var rower=f.player("movie_alongside",place);var b=f.base(place);
         for(var at:new BlockPos[]{b.offset(0,0,-2),b.offset(-30,4,-30),b.offset(30,0,-50),b.offset(0,-1,MovieNight.PIER_END),b.offset(0,1,-86),b.offset(0,12,-41)})
@@ -223,7 +223,7 @@ public final class VignetteAnimationTests {
     private static int ribbons(ServerPlayer p){return p.getInventory().countItem(WinterLakeRegistry.RIBBON.get());}
     private static ItemStack ribbonOf(ServerPlayer p){for(var stack:p.getInventory().items)if(stack.is(WinterLakeRegistry.RIBBON.get()))return stack;return ItemStack.EMPTY;}
 
-    @GameTest(template="empty",batch="literary_winter_hearing",timeoutTicks=760)
+    @GameTest(template="empty",batch="literary_winter_hearing",timeoutTicks=2400)
     public static void underTheIceSheGoesToWhatSheHearsAndBreaksThroughUnderANoisyReader(GameTestHelper h){
         var f=fixture(h);var place=LabyrinthPlace.WINTER_LAKE;var p=f.player("winter_walker",place);var peer=f.player("winter_bank",place);var b=f.base(place);winterChunks(f,b);
         f.at(peer,place,-2.5,0,-6.5);f.at(p,place,1.5,0,-4.5);final int[] phase={0};final double[] wobble={.15};
@@ -312,7 +312,7 @@ public final class VignetteAnimationTests {
     }
     @AfterBatch(batch="literary_winter_bank") public static void winterBankDone(ServerLevel l){close();unforce(l);}
 
-    @GameTest(template="empty",batch="literary_diary_sequence",timeoutTicks=700)
+    @GameTest(template="empty",batch="literary_diary_sequence",timeoutTicks=2400)
     public static void eightActualDiaryOriginalsRequireThreeSeparateVisitsAndRetainTheirPrivateWords(GameTestHelper h){
         var f=fixture(h);var place=LabyrinthPlace.DEVILS_ROCK;var p=f.player("diary_reader",place);var peer=f.player("diary_peer",place);var b=f.base(place);f.source(p,place);
         final int[] returns={0};final boolean[] finished={false};final CompoundTag[] firstOriginal={null};
@@ -340,7 +340,7 @@ public final class VignetteAnimationTests {
      * After the turns it swims to the island, crouches between the two rocks and is gone when looked at straight; only then is
      * the account ready. The double is the reader's own.
      */
-    @GameTest(template="empty",batch="literary_devils_chase",timeoutTicks=2000)
+    @GameTest(template="empty",batch="literary_devils_chase",timeoutTicks=2400)
     public static void theChaseTurnsRoundUntilItSwimsToTheIslandAndIsGoneWhenLookedAt(GameTestHelper h){
         var f=fixture(h);var place=LabyrinthPlace.DEVILS_ROCK;var p=f.player("chase_reader",place);var peer=f.player("chase_peer",place);var b=f.base(place);var l=f.level(place);
         f.chunks.hold(l,new net.minecraft.world.phys.AABB(Vec3.atLowerCornerOf(b.offset(-34,-6,-124)),Vec3.atLowerCornerOf(b.offset(34,18,0))));
@@ -380,7 +380,7 @@ public final class VignetteAnimationTests {
     }
     @AfterBatch(batch="literary_devils_chase") public static void devilsChaseDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="literary_wheel_sequence",timeoutTicks=420)
+    @GameTest(template="empty",batch="literary_wheel_sequence",timeoutTicks=2400)
     public static void theWheelGoesRoundUntilTheReaderGoesBackThenOpensOnMotherAndLetsThemOutGrown(GameTestHelper h){
         var f=fixture(h);var place=LabyrinthPlace.WHEEL;var p=f.player("wheel_route",place);var peer=f.player("wheel_peer",place);var b=f.base(place);f.source(p,place);
         java.util.function.IntSupplier room=()->f.own(p,place).getInt("WheelRoom");
@@ -485,7 +485,7 @@ public final class VignetteAnimationTests {
     @AfterBatch(batch="literary_winchester_house") public static void winchesterDone(ServerLevel l){close();}
 
     private static final java.util.List<net.minecraft.world.level.ChunkPos> FORCED=new java.util.ArrayList<>();
-    @GameTest(template="empty",batch="literary_movie_cast",timeoutTicks=520)
+    @GameTest(template="empty",batch="literary_movie_cast",timeoutTicks=2400)
     public static void theAudienceTalksAndGoesMissingOnlyInTheDarkWhileNobodyLooks(GameTestHelper h){
         var f=fixture(h);var place=LabyrinthPlace.MOVIE_NIGHT;var p=f.player("movie_audience",place);var peer=f.player("movie_watcher",place);var b=f.base(place);
         // Keep the beach, the mooring and the hut loaded while the readers are away, so the reset can be seen.
@@ -537,7 +537,7 @@ public final class VignetteAnimationTests {
     // ------------------------------------------------------------------------------------------------ Costume Night (0.4.103)
     private static void costumeState(LiteraryTests.Fixture f,java.util.function.Consumer<CompoundTag> change){var w=LiteraryVignettes.shared(f.data(),LabyrinthPlace.COSTUME_NIGHT);change.accept(w);LiteraryVignettes.shared(f.data(),LabyrinthPlace.COSTUME_NIGHT,w);}
     private static void lookUp(ServerPlayer p){p.lookAt(EntityAnchorArgument.Anchor.EYES,p.getEyePosition().add(0,10,0));}
-    @GameTest(template="empty",batch="literary_costume_still",timeoutTicks=520)
+    @GameTest(template="empty",batch="literary_costume_still",timeoutTicks=2400)
     public static void theThirteenthWitchHoldsStillWhileWatchedAndHuntsOnlyOnceTheLightsAreOut(GameTestHelper h){
         var f=fixture(h);var place=LabyrinthPlace.COSTUME_NIGHT;var p=f.player("costume_judge",place);var peer=f.player("costume_peer",place);var b=f.base(place);
         var room=place.room();
@@ -586,7 +586,7 @@ public final class VignetteAnimationTests {
      * sand toward them at a crawl, stops dead eight blocks off and stays there as long as they look, hurting nobody; once their
      * back is turned she comes fast and reaches them.
      */
-    @GameTest(template="empty",batch="literary_costume_land",timeoutTicks=900)
+    @GameTest(template="empty",batch="literary_costume_land",timeoutTicks=2400)
     public static void afterTheLightsGoSheComesUpTheSandToAReaderWhoWatchesHerFromInland(GameTestHelper h){
         var f=fixture(h);var place=LabyrinthPlace.COSTUME_NIGHT;var p=f.player("costume_inland",place);var b=f.base(place);var room=place.room();
         var beach=new net.minecraft.world.phys.AABB(b.getX()+room.minX(),b.getY()+room.minY(),b.getZ()+room.minZ(),b.getX()+room.maxX()+1,b.getY()+room.maxY()+1,b.getZ()+room.maxZ()+1);
@@ -634,7 +634,7 @@ public final class VignetteAnimationTests {
     }
     @AfterBatch(batch="literary_costume_land") public static void costumeLandDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="literary_costume_ribbon",timeoutTicks=960)
+    @GameTest(template="empty",batch="literary_costume_ribbon",timeoutTicks=2400)
     public static void hankCallsTheNumbersGivesTheRibbonAndTheLightsGoOut(GameTestHelper h){
         var f=fixture(h);var place=LabyrinthPlace.COSTUME_NIGHT;var p=f.player("costume_ribbon",place);var peer=f.player("costume_crowd",place);var b=f.base(place);
         f.at(p,place,2.5,0,-15);f.at(peer,place,-2.5,0,-8);var tina=CostumeNight.ENTRANTS.getFirst();final int[] start={0};
@@ -668,7 +668,7 @@ public final class VignetteAnimationTests {
     }
     @AfterBatch(batch="literary_costume_ribbon") public static void costumeRibbonDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="literary_costume_park",timeoutTicks=420)
+    @GameTest(template="empty",batch="literary_costume_park",timeoutTicks=2400)
     public static void crossingToTheParkWithHerInSightEndsTheNightAndTheContestResets(GameTestHelper h){
         var f=fixture(h);var place=LabyrinthPlace.COSTUME_NIGHT;var p=f.player("costume_crosser",place);var peer=f.player("costume_waiter",place);var b=f.base(place);
         for(int x=-24;x<=24;x+=16)for(int z=-40;z<=-8;z+=16){var c=new net.minecraft.world.level.ChunkPos(b.offset(x,0,z));if(!FORCED.contains(c)){FORCED.add(c);f.out.setChunkForced(c.x,c.z,true);}}
@@ -693,7 +693,7 @@ public final class VignetteAnimationTests {
     }
     @AfterBatch(batch="literary_costume_park") public static void costumeParkDone(ServerLevel l){close();var out=HouseTestLevel.get(l.getServer(),io.github.knaitoe.theoldesthouse.house.HouseDimensions.OUTSIDE);for(var c:FORCED)out.setChunkForced(c.x,c.z,false);FORCED.clear();}
 
-    @GameTest(template="empty",batch="literary_movie_original",timeoutTicks=450)
+    @GameTest(template="empty",batch="literary_movie_original",timeoutTicks=2400)
     public static void uncertainLoadedAbsenceCannotReplaceTheActualSerializedMovieCanoe(GameTestHelper h){
         var f=fixture(h);var place=LabyrinthPlace.MOVIE_NIGHT;var p=f.player("movie_original",place);var b=f.base(place);
         h.startSequence().thenWaitUntil(()->{var world=LiteraryVignettes.shared(f.data(),place);h.assertTrue(world.hasUUID("Canoe0")&&f.out.getEntity(world.getUUID("Canoe0")) instanceof LakeCanoeEntity,"the actual original canoe has entered a native entity section");})

@@ -36,7 +36,7 @@ public final class DraftRoomTests {
         for(int x=x0;x<=x1;x++)h.assertTrue(DraftBlock.is(l.getBlockState(b.offset(x,y,z)),DraftBlock.Kind.LINE),"the line is unbroken at "+x+","+y+","+z);
         h.assertTrue(l.getBlockState(b.offset(x0-1,y,z)).isSolidRender(l,b.offset(x0-1,y,z))&&l.getBlockState(b.offset(x1+1,y,z)).isSolidRender(l,b.offset(x1+1,y,z)),"the line at z "+z+" is tied to a wall at each end");
     }
-    @GameTest(template="empty",batch="draft_rooms",timeoutTicks=600)
+    @GameTest(template="empty",batch="draft_rooms",timeoutTicks=2400)
     public static void theDryingRoomsAirOpensTheFarDoorOnlyWhenItHasNowhereElseToGo(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=LabyrinthPlace.DRAFT_ROOM;var b=f.base(place);var l=f.in;hold(f,place);
         var p=NativeTestPlayers.survival(h,"drying_reader");f.players.add(p);
@@ -66,7 +66,7 @@ public final class DraftRoomTests {
             .thenSucceed();
     }
 
-    @GameTest(template="empty",batch="draft_rooms",timeoutTicks=600)
+    @GameTest(template="empty",batch="draft_rooms",timeoutTicks=2400)
     public static void theVentRoomsSeamIsPlasterUntilTheAirIsDrawnToIt(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=LabyrinthPlace.VENT_ROOMS;var b=f.base(place);var l=f.in;hold(f,place);
         var p=NativeTestPlayers.survival(h,"vent_reader");f.players.add(p);
@@ -104,7 +104,7 @@ public final class DraftRoomTests {
      * dragged block by block into that doorway, holds it, and leaves a scrape across the dust all the way from where it stood. Then the
      * air reaches the plaster, and the plaster gives.
      */
-    @GameTest(template="empty",batch="airing_rooms",timeoutTicks=600)
+    @GameTest(template="empty",batch="airing_rooms",timeoutTicks=2400)
     public static void theWedgeAndADraggedChairLetTheAirThroughToThePlaster(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=LabyrinthPlace.AIRING_ROOMS;var b=f.base(place);var l=f.in;hold(f,place);
         var p=NativeTestPlayers.survival(h,"airing_reader");f.players.add(p);

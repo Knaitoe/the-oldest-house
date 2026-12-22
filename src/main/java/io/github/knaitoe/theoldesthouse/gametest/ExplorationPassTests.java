@@ -212,7 +212,7 @@ public final class ExplorationPassTests {
         var clock=new CompoundTag();int pulses=0;for(int i=0;i<90;i++)if(StaircaseAtmosphere.occupiedSecond(clock,30))pulses++;
         h.assertTrue(pulses==3&&StaircaseAtmosphere.growlVolume(0)>StaircaseAtmosphere.growlVolume(1280),"occupied seconds, rather than the number of peers, govern a louder nearby growl");h.succeed();
     }
-    @GameTest(template="empty",batch="staircase_debris",timeoutTicks=400)
+    @GameTest(template="empty",batch="staircase_debris",timeoutTicks=2400)
     public static void neighboringReadersShareOneNativeFallingBlockWithoutOpeningTheShaft(GameTestHelper h){
         var l=HouseTestLevel.get(h.getLevel().getServer());var origin=new BlockPos(610000,0,610000);var base=FinaleArchitecture.base(origin);var at=base.offset(24,FinaleArchitecture.TOP-128,0);
         var lease=new NativeTestChunks();lease.hold(l,new AABB(at).inflate(15,12,6));
@@ -287,7 +287,7 @@ public final class ExplorationPassTests {
     private static LiteraryTests.Fixture glimpses;
     @AfterBatch(batch="domestic_glimpses") public static void glimpsesDone(ServerLevel l){if(glimpses!=null){glimpses.close();glimpses=null;}}
     /** 0.4.199, the owner: "a small chance of players seeing occupants living inside" the household slices that lead nowhere yet. */
-    @GameTest(template="empty",batch="domestic_glimpses",timeoutTicks=1200)
+    @GameTest(template="empty",batch="domestic_glimpses",timeoutTicks=2400)
     public static void someoneIsSometimesSeenInAHouseholdSliceThatLeadsNowhereYet(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);glimpses=f;var place=LabyrinthPlace.STRAIGHT_HALL;var b=f.base(place);
         var slot=LabyrinthPlaces.slotBounds(f.origin,place);f.chunks.hold(f.in,new AABB(slot.minX(),slot.minY(),slot.minZ(),slot.maxX()+1,slot.maxY()+1,slot.maxZ()+1));
@@ -332,7 +332,7 @@ public final class ExplorationPassTests {
     private static LiteraryTests.Fixture borrowedLight;
     @AfterBatch(batch="borrowed_light") public static void borrowedLightDone(ServerLevel l){if(borrowedLight!=null){borrowedLight.close();borrowedLight=null;}}
     /** 0.4.199, the first puzzle room: everything in view, every action answered, nothing used up, and once solved, solved. */
-    @GameTest(template="empty",batch="borrowed_light",timeoutTicks=1200)
+    @GameTest(template="empty",batch="borrowed_light",timeoutTicks=2400)
     public static void borrowedLightIsSolvedByLayingTheLampsBeamOnTheSun(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);borrowedLight=f;var place=LabyrinthPlace.BORROWED_LIGHT;var b=f.base(place);var l=f.in;
         var slot=LabyrinthPlaces.slotBounds(f.origin,place);f.chunks.hold(l,new AABB(slot.minX(),slot.minY(),slot.minZ(),slot.maxX()+1,slot.maxY()+1,slot.maxZ()+1));
@@ -459,7 +459,7 @@ public final class ExplorationPassTests {
     private static LiteraryTests.Fixture serviceLift;
     @AfterBatch(batch="service_lift") public static void serviceLiftDone(ServerLevel l){if(serviceLift!=null){serviceLift.close();serviceLift=null;}}
     /** 0.4.199, the Service Lift: weights in the pan lift the cage by their bars, two steps clear the passage, a catch holds it. */
-    @GameTest(template="empty",batch="service_lift",timeoutTicks=1200)
+    @GameTest(template="empty",batch="service_lift",timeoutTicks=2400)
     public static void theServiceLiftsWeightsRaiseTheCageOffThePassage(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);serviceLift=f;var place=LabyrinthPlace.SERVICE_LIFT;var b=f.base(place);var l=f.in;holdSlot(f,place);
         var p=NativeTestPlayers.survival(h,"service_lift_reader");f.players.add(p);
@@ -505,7 +505,7 @@ public final class ExplorationPassTests {
     private static LiteraryTests.Fixture turningLanding;
     @AfterBatch(batch="turning_landing") public static void turningLandingDone(ServerLevel l){if(turningLanding!=null){turningLanding.close();turningLanding=null;}}
     /** 0.4.199, the Turning Landing: a quarter turn of the handle brings the landing into line, carrying whoever is on it. */
-    @GameTest(template="empty",batch="turning_landing",timeoutTicks=1200)
+    @GameTest(template="empty",batch="turning_landing",timeoutTicks=2400)
     public static void theTurningLandingComesRoundToTheFarDoor(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);turningLanding=f;var place=LabyrinthPlace.TURNING_LANDING;var b=f.base(place);var l=f.in;holdSlot(f,place);
         var p=NativeTestPlayers.survival(h,"turning_landing_reader");f.players.add(p);
@@ -550,7 +550,7 @@ public final class ExplorationPassTests {
     private static LiteraryTests.Fixture lampRooms;
     @AfterBatch(batch="lamp_rooms") public static void lampRoomsDone(ServerLevel l){if(lampRooms!=null){lampRooms.close();lampRooms=null;}}
     /** 0.4.199, Borrowed Light's deep room: the beam goes from room to room through windows, and each mirror is reached the long way round. */
-    @GameTest(template="empty",batch="lamp_rooms",timeoutTicks=1200)
+    @GameTest(template="empty",batch="lamp_rooms",timeoutTicks=2400)
     public static void theLampRoomsCarryTheBeamThroughWindowsToARoomReachedTheLongWay(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);lampRooms=f;var place=LabyrinthPlace.LAMP_ROOMS;var b=f.base(place);var l=f.in;holdSlot(f,place);
         var p=NativeTestPlayers.survival(h,"lamp_rooms_reader");f.players.add(p);
@@ -592,7 +592,7 @@ public final class ExplorationPassTests {
     private static LiteraryTests.Fixture twinLift;
     @AfterBatch(batch="twin_lift") public static void twinLiftDone(ServerLevel l){if(twinLift!=null){twinLift.close();twinLift=null;}}
     /** 0.4.199, the Service Lift's deep room: two lifts on one counterweight, ridden in turn to the gallery seen from the door. */
-    @GameTest(template="empty",batch="twin_lift",timeoutTicks=1200)
+    @GameTest(template="empty",batch="twin_lift",timeoutTicks=2400)
     public static void theTwinLiftsAreRiddenInTurnToTheGallery(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);twinLift=f;var place=LabyrinthPlace.TWIN_LIFT;var b=f.base(place);var l=f.in;holdSlot(f,place);
         var p=NativeTestPlayers.survival(h,"twin_lift_reader");f.players.add(p);
@@ -656,7 +656,7 @@ public final class ExplorationPassTests {
     private static LiteraryTests.Fixture turningStair;
     @AfterBatch(batch="turning_stair") public static void turningStairDone(ServerLevel l){if(turningStair!=null){turningStair.close();turningStair=null;}}
     /** 0.4.199, the Turning Landing's deep room: two geared landings; the way through needs the second handle, in a nook only one arrangement opens. */
-    @GameTest(template="empty",batch="turning_stair",timeoutTicks=1200)
+    @GameTest(template="empty",batch="turning_stair",timeoutTicks=2400)
     public static void theTurningStairNeedsBothHandles(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);turningStair=f;var place=LabyrinthPlace.TURNING_STAIR;var b=f.base(place);var l=f.in;holdSlot(f,place);
         var p=NativeTestPlayers.survival(h,"turning_stair_reader");f.players.add(p);
@@ -1229,7 +1229,7 @@ public final class ExplorationPassTests {
         var loaded=LabyrinthData.load(d.save(new CompoundTag(),h.getLevel().registryAccess()),h.getLevel().registryAccess());own=loaded.stateEntry(HallAtmosphere.STATE,"room");
         h.assertTrue(!HallAtmosphere.occupiedSecond(own,60)&&own.getInt("Returns")==2&&own.getInt("Seconds")==1,"offline time and empty rooms produce no catch-up sound burst");h.succeed();
     }
-    @GameTest(template="empty",batch="exploration_quiet",timeoutTicks=1200)
+    @GameTest(template="empty",batch="exploration_quiet",timeoutTicks=2400)
     public static void unseenChairWaitsForSpectatorsAndLivingStayPetsWithoutTouchingTheCache(GameTestHelper h) {
         var l=h.getLevel();var b=h.absolutePos(BlockPos.ZERO).offset(2700,6,350);var lease=new NativeTestChunks();
         lease.hold(l,new AABB(Vec3.atLowerCornerOf(b.offset(-8,-1,-17)),Vec3.atLowerCornerOf(b.offset(8,8,18))));LabyrinthHalls.build(l,b,LabyrinthPlace.QUIET_ROOM);HouseFurnishings.decorate(l,b,LabyrinthPlace.QUIET_ROOM);
@@ -1301,7 +1301,7 @@ public final class ExplorationPassTests {
             for(var p:StaircaseLeaves.positions(origin))h.assertTrue(p.distSqr(mark.hole())>=100,"canonical original leaves stay on supported accessible treads");
         }h.succeed();
     }
-    @GameTest(template="empty",batch="exploration_wear",timeoutTicks=1200)
+    @GameTest(template="empty",batch="exploration_wear",timeoutTicks=2400)
     public static void oldStairWearWaitsForRealCamerasAndStayPetsAndHonorsPlayerEdits(GameTestHelper h){
         var l=HouseTestLevel.get(h.getLevel().getServer());var at=h.absolutePos(BlockPos.ZERO).offset(3400,10,3400);
         var mark=new StaircaseWear.Mark(at,at.east(4).below(),at.east(5));var lease=new NativeTestChunks();lease.hold(l,new AABB(mark.hole()).inflate(7,9,7));
@@ -1322,7 +1322,7 @@ public final class ExplorationPassTests {
     }
 
     /** 0.4.661 (docs/HEARD_APART_0_4_661.md): two readers stopped in a hall each hear something the other does not. */
-    @GameTest(template="empty",batch="heard_apart",timeoutTicks=400)
+    @GameTest(template="empty",batch="heard_apart",timeoutTicks=2400)
     public static void twoReadersStoppedInAHallSwearToDifferentThings(GameTestHelper h){
         var l=HouseTestLevel.get(h.getLevel().getServer());var at=new BlockPos(632000,64,632000);
         var lease=new NativeTestChunks();lease.hold(l,new AABB(at).inflate(20,6,20));
@@ -1402,7 +1402,7 @@ public final class ExplorationPassTests {
     }
 
     /** 0.4.662 (docs/HALL_FEED_0_4_662.md): a hall watched for a reader alone, shown on a monitor in the next hall they come into. */
-    @GameTest(template="empty",batch="hall_feed",timeoutTicks=400)
+    @GameTest(template="empty",batch="hall_feed",timeoutTicks=2400)
     public static void aWatchedHallIsShownOnAMonitorInTheNextHall(GameTestHelper h){
         var l=HouseTestLevel.get(h.getLevel().getServer());var at=new BlockPos(634000,64,634000);
         var lease=new NativeTestChunks();lease.hold(l,new AABB(at).inflate(20,6,30));

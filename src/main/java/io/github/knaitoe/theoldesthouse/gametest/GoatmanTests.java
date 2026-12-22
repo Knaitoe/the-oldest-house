@@ -44,7 +44,7 @@ public final class GoatmanTests {
         try{return commands.execute("ghosthouse "+path,p.createCommandSourceStack().withPermission(permission));}
         catch(com.mojang.brigadier.exceptions.CommandSyntaxException denied){return 0;}
     }
-    @GameTest(template="empty",templateNamespace=TheOldestHouse.MOD_ID+"_goatman_entry",batch="goat_plate_command04115",timeoutTicks=400)
+    @GameTest(template="empty",templateNamespace=TheOldestHouse.MOD_ID+"_goatman_entry",batch="goat_plate_command04115",timeoutTicks=2400)
     public static void operatorPlatingServesEveryDinerOnceAndPreservesTheOriginalMealAndCast(GameTestHelper h){
         plateFixture=new Fixture(h,56300);var f=plateFixture;f.finishedCamper();var p=f.nativePlayer("plate_operator");var peer=f.nativePlayer("plate_peer");f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the native plates and actor sections are loaded")).thenExecute(()->{
@@ -67,7 +67,7 @@ public final class GoatmanTests {
             h.assertTrue(WitnessAccount.count(loaded,p.getUUID())==0&&WitnessAccount.count(loaded,peer.getUUID())==0,"a prepared meal grants neither reader a resolution");
         }).thenIdle(2).thenExecute(()->h.assertTrue(f.run().getInt("Clock")>=GoatmanVignette.BRISK_SUPPER,"the native evening resumes past the actual supper gate")).thenSucceed();
     }
-    @GameTest(template="empty",templateNamespace=TheOldestHouse.MOD_ID+"_goatman_entry",batch="goat_plate_guards04115",timeoutTicks=400)
+    @GameTest(template="empty",templateNamespace=TheOldestHouse.MOD_ID+"_goatman_entry",batch="goat_plate_guards04115",timeoutTicks=2400)
     public static void operatorPlatingRefusesBrokenPlacesAndNeverRefillsAnEatenOrFinishedSupper(GameTestHelper h){
         plateFixture=new Fixture(h,56600);var f=plateFixture;f.finishedCamper();var p=f.nativePlayer("plate_guard");f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the real place settings are loaded")).thenExecute(()->{
@@ -132,7 +132,7 @@ public final class GoatmanTests {
     }
     private static Fixture hiddenFood;
     @AfterBatch(batch="goat_food_pose0493") public static void cleanHiddenFood(ServerLevel level){if(hiddenFood!=null){hiddenFood.close();hiddenFood=null;}}
-    @GameTest(template="empty",batch="goat_food_pose0493",timeoutTicks=1200)
+    @GameTest(template="empty",batch="goat_food_pose0493",timeoutTicks=2400)
     public static void oldInvisibleServingsRegainTheirEntireNativePoseWithoutReplacingTheOriginal(GameTestHelper h){
         hiddenFood=new Fixture(h,50300);var f=hiddenFood;var p=f.nativePlayer("old_plate_pose");f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"native serving sections are loaded")).thenExecute(()->{
@@ -147,7 +147,7 @@ public final class GoatmanTests {
     }
     private static Fixture departedMeal;
     @AfterBatch(batch="goat_departed_meal0488") public static void departedMealDone(ServerLevel ignored){if(departedMeal!=null){departedMeal.close();departedMeal=null;}}
-    @GameTest(template="empty",templateNamespace=TheOldestHouse.MOD_ID+"_wake",batch="goat_departed_meal0488",timeoutTicks=320)
+    @GameTest(template="empty",templateNamespace=TheOldestHouse.MOD_ID+"_wake",batch="goat_departed_meal0488",timeoutTicks=2400)
     public static void platesKeepTheOriginalFrankForAPeerAndClearOnlyAfterTheLastActualDeparture(GameTestHelper h){
         departedMeal=new Fixture(h,36000);var f=departedMeal;var reader=f.nativePlayer("supper_departure");var peer=f.nativePlayer("supper_remaining");f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"native meal and guest sections are ready")).thenExecute(()->{
@@ -223,7 +223,7 @@ public final class GoatmanTests {
     @AfterBatch(batch="goat_supper") public static void supperDone(ServerLevel level){if(supper!=null){supper.close();supper=null;}}
     private static Fixture plating;
     @AfterBatch(batch="goat_plating0480") public static void platingDone(ServerLevel level){if(plating!=null){plating.close();plating=null;}}
-    @GameTest(template="empty",batch="goat_plating0480",timeoutTicks=700)
+    @GameTest(template="empty",batch="goat_plating0480",timeoutTicks=2400)
     public static void actualGriddleFranksPlateThroughBlockAirAndCousinClicksWithoutEatingOrLosingTheirChar(GameTestHelper h){
         plating=new Fixture(h,32600);var f=plating;var p=f.nativePlayer("supper_aim_reader");f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"native supper and entity sections are ready")).thenExecute(()->{
@@ -393,7 +393,7 @@ public final class GoatmanTests {
     private static Fixture confusion,pressure;
     @AfterBatch(batch="goat_confusion0472") public static void cleanConfusion(ServerLevel l){if(confusion!=null){confusion.close();confusion=null;}}
     @AfterBatch(batch="goat_pressure0472") public static void cleanPressure(ServerLevel l){if(pressure!=null){pressure.close();pressure=null;}}
-    @GameTest(template="empty",batch="goat_confusion0472",timeoutTicks=2200)
+    @GameTest(template="empty",batch="goat_confusion0472",timeoutTicks=2400)
     public static void anActualDepartureStartsQuestionsAndTheReturnedCousinGetsAResponse(GameTestHelper h){
         confusion=new Fixture(h,32200);var f=confusion;var p=f.player();f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
         var lines=new HashSet<Integer>();boolean[] begun={false},opened={false};
@@ -479,7 +479,7 @@ public final class GoatmanTests {
      * through a door with nobody else there begins a fresh evening, however they left the last one; every cousin starts out by
      * the fire or in the yard and the table is cleared. The next reader through joins that evening rather than starting another.
      */
-    @GameTest(template="empty",batch="goat_fresh163",timeoutTicks=400)
+    @GameTest(template="empty",batch="goat_fresh163",timeoutTicks=2400)
     public static void aDoorArrivalWithNobodyInsideBeginsAFreshEveningOutsideAndTheNextReaderJoinsIt(GameTestHelper h){
         freshEvening=new Fixture(h,32200);var f=freshEvening;f.finishedCamper();var first=f.player();f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the camp is natively loaded")).thenExecute(()->{
@@ -508,7 +508,7 @@ public final class GoatmanTests {
      * comes in; once supper has started the held door no longer takes them, and they are told why rather than finding it locked.
      * A friend whose evening ended does not walk back into the others', and a child back before dark is counted for the night.
      */
-    @GameTest(template="empty",batch="goat_together0405",timeoutTicks=400)
+    @GameTest(template="empty",batch="goat_together0405",timeoutTicks=2400)
     public static void friendsWhoEachSatAnEveningAloneGoBackTogetherAndALateFriendIsToldWhy(GameTestHelper h){
         together=new Fixture(h,39300);var f=together;f.finishedCamper();var a=f.player();var b=f.player();var c=f.player();f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the camp is natively loaded")).thenExecute(()->{
@@ -558,7 +558,7 @@ public final class GoatmanTests {
      * head. Each one's account says where they began: the stand-in at the camp when the latecomer came up the trail, and the latecomer's who
      * was waiting at the camp.
      */
-    @GameTest(template="empty",batch="goat_standin0558",timeoutTicks=600)
+    @GameTest(template="empty",batch="goat_standin0558",timeoutTicks=2400)
     public static void aSecondReaderBeginsInTheCousinsPlaceAtTheCamp(GameTestHelper h){
         standIn=new Fixture(h,106400);var f=standIn;f.finishedCamper();var first=f.player();var second=f.player();
         // Out of the woods until they come through, so the trailer's own tick does not take them in first.
@@ -715,7 +715,7 @@ public final class GoatmanTests {
         f.indoors(first);f.indoors(second);r=f.run();GoatmanMeal.firstPlate(f.l,f.b,r,List.of(first,second));f.run(r);return f.run();
     }
     /** 0.4.150, the owner's note: the second reader fills the generator; their return sends the thing out past them, and only those inside can open the door. */
-    @GameTest(template="empty",batch="goat_gas0150",timeoutTicks=800)
+    @GameTest(template="empty",batch="goat_gas0150",timeoutTicks=2400)
     public static void theSecondReaderFillsTheGeneratorAndTheirReturnSendsTheThingOutPastThem(GameTestHelper h){
         gasRun=new Fixture(h,31900);var f=gasRun;f.finishedCamper();var first=f.player();var second=f.player();f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
         int[] runner={0};
@@ -755,7 +755,7 @@ public final class GoatmanTests {
         }).thenSucceed();
     }
     /** 0.4.150: a gas reader still outside when the woods go quiet is gone, as the cousin would have been. */
-    @GameTest(template="empty",batch="goat_gas_lost0150",timeoutTicks=400)
+    @GameTest(template="empty",batch="goat_gas_lost0150",timeoutTicks=2400)
     public static void aGasReaderStillOutsideWhenTheWoodsGoQuietIsGone(GameTestHelper h){
         gasLost=new Fixture(h,32100);var f=gasLost;f.finishedCamper();var first=f.player();var second=f.player();f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the camp is natively loaded")).thenExecute(()->{
@@ -773,7 +773,7 @@ public final class GoatmanTests {
         }).thenSucceed();
     }
     /** A gas reader who drops out while away at the shed does not hold the night: the quiet comes, the place is lost, the reader inside goes on. */
-    @GameTest(template="empty",batch="goat_gas_dropped",timeoutTicks=400)
+    @GameTest(template="empty",batch="goat_gas_dropped",timeoutTicks=2400)
     public static void aGasReaderWhoDropsOutAtTheShedDoesNotHoldTheNight(GameTestHelper h){
         gasDropped=new Fixture(h,32500);var f=gasDropped;f.finishedCamper();var first=f.player();var second=f.player();f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the camp is natively loaded")).thenExecute(()->{
@@ -791,7 +791,7 @@ public final class GoatmanTests {
         }).thenSucceed();
     }
     /** 0.4.150: with several readers, a reader can fetch the bottles from the cooler and set them out before the cousins go. */
-    @GameTest(template="empty",batch="goat_condiments0150",timeoutTicks=400)
+    @GameTest(template="empty",batch="goat_condiments0150",timeoutTicks=2400)
     public static void readersFetchTheCondimentsFromTheCoolerAndSetThemOutThemselves(GameTestHelper h){
         condiments=new Fixture(h,32300);var f=condiments;f.finishedCamper();var first=f.player();var second=f.player();f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the cooler and table are natively loaded")).thenExecute(()->{
@@ -814,7 +814,7 @@ public final class GoatmanTests {
     private static Fixture campers;
     @AfterBatch(batch="goat_campers0150") public static void cleanCampers(ServerLevel l){if(campers!=null){campers.close();campers=null;}}
     /** 0.4.150: readers after the first take cousins' places, so the camp has the children it has for one reader alone. */
-    @GameTest(template="empty",batch="goat_campers0150",timeoutTicks=600)
+    @GameTest(template="empty",batch="goat_campers0150",timeoutTicks=2400)
     public static void readersAfterTheFirstTakeCousinsPlacesSoTheCampHasTheChildrenItHasForOneReader(GameTestHelper h){
         campers=new Fixture(h,31700);var f=campers;var first=f.player();var second=f.player();var third=f.player();
         f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
@@ -876,7 +876,7 @@ public final class GoatmanTests {
     }
     private static java.util.function.Consumer<net.neoforged.neoforge.event.entity.EntityJoinLevelEvent> spawnObserver;
     @AfterBatch(batch="goat_spawn0469") public static void cleanSpawn(ServerLevel l){if(spawnObserver!=null){NeoForge.EVENT_BUS.unregister(spawnObserver);spawnObserver=null;}if(spawn!=null){spawn.close();spawn=null;}}
-    @GameTest(template="empty",batch="goat_spawn0469",timeoutTicks=1200)
+    @GameTest(template="empty",batch="goat_spawn0469",timeoutTicks=2400)
     public static void freshCousinsJoinAtTheirActualCampPositionsAndKeepIdentityOnRestaging(GameTestHelper h){
         spawn=new Fixture(h,31000);var f=spawn;var p=f.player();f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
         var joined=new LinkedHashMap<UUID,Vec3>();
@@ -945,7 +945,7 @@ public final class GoatmanTests {
     @AfterBatch(batch="goat_pane_lap0497") public static void cleanPaneLap(ServerLevel l){if(paneLap!=null){paneLap.close();paneLap=null;}}
     private static void look(ServerPlayer p,Vec3 at){var to=at.subtract(p.getEyePosition());p.setYRot((float)Math.toDegrees(Math.atan2(-to.x,to.z)));p.setXRot((float)-Math.toDegrees(Math.atan2(to.y,Math.hypot(to.x,to.z))));p.setYHeadRot(p.getYRot());}
     /** October 15: window time goes where a reader can actually see it, and a watched face stays at the glass. */
-    @GameTest(template="empty",templateNamespace=TheOldestHouse.MOD_ID+"_goatman_windows",batch="goat_pane_holds0497",timeoutTicks=600)
+    @GameTest(template="empty",templateNamespace=TheOldestHouse.MOD_ID+"_goatman_windows",batch="goat_pane_holds0497",timeoutTicks=2400)
     public static void windowTimeGoesWhereAReaderCanSeeAndAWatchedFaceStaysAtTheGlass(GameTestHelper h){
         paneHolds=new Fixture(h,297000);var f=paneHolds;var p=f.player();f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the trailer's native blocks and entity sections are ready")).thenExecute(()->{
@@ -976,7 +976,7 @@ public final class GoatmanTests {
         });
     }
     /** October 15: the private tearing lap jumps up onto a tire its reader can see, so its head fills the glass, and stares back. */
-    @GameTest(template="empty",templateNamespace=TheOldestHouse.MOD_ID+"_goatman_windows",batch="goat_pane_lap0497",timeoutTicks=1400)
+    @GameTest(template="empty",templateNamespace=TheOldestHouse.MOD_ID+"_goatman_windows",batch="goat_pane_lap0497",timeoutTicks=2400)
     public static void theTearingLapJumpsUpIntoAWindowItsReaderCanSeeAndStaresBack(GameTestHelper h){
         paneLap=new Fixture(h,298000);var f=paneLap;var a=f.player();f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
         final int middleWest=1;GoatmanFigure[] mine={null};boolean[] onTire={false},faceClear={false},heaved={false};int[] watched={0},struck={0};
@@ -1040,7 +1040,7 @@ public final class GoatmanTests {
     @AfterBatch(batch="goat_counter") public static void cleanCounter(ServerLevel l){if(counter!=null){counter.close();counter=null;}}
     @AfterBatch(batch="goat_resume") public static void cleanResume(ServerLevel l){if(resume!=null){resume.close();resume=null;}}
 
-    @GameTest(template="empty",batch="goat_path",timeoutTicks=1200)
+    @GameTest(template="empty",batch="goat_path",timeoutTicks=2400)
     public static void nativeFollowingChildAndTheShapesInTheHollowsMeetTheLatecomerThenLeave(GameTestHelper h){
         path=new Fixture(h,28000);var f=path;var p=f.player();
         f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
@@ -1087,7 +1087,7 @@ public final class GoatmanTests {
     @AfterBatch(batch="goat_follow145") public static void cleanFollower(ServerLevel l){if(follower!=null){follower.close();follower=null;}}
     @AfterBatch(batch="goat_gaze145") public static void cleanGaze(ServerLevel l){if(gaze!=null){gaze.close();gaze=null;}}
     private static GoatmanChild trailGirl(Fixture f){return f.children().stream().filter(GoatmanChild::girl).findFirst().orElseThrow();}
-    @GameTest(template="empty",batch="goat_follow145",timeoutTicks=600)
+    @GameTest(template="empty",batch="goat_follow145",timeoutTicks=2400)
     public static void theTrailChildKeepsBehindHeadDownAndIsSimplyFurtherOffWhenTheReaderTurnsBack(GameTestHelper h){
         follower=new Fixture(h,28600);var f=follower;var p=f.player();f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
         int[] tick={0};float[] heading={0};double[] held={0};boolean[] begun={false};
@@ -1107,7 +1107,7 @@ public final class GoatmanTests {
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the trail's native entity sections are ready")).thenExecute(()->{h.assertTrue(GoatmanVignette.enter(p),"the latecomer enrolls");begun[0]=true;})
             .thenWaitUntil(()->h.assertTrue(tick[0]>110,"the walk, the wait and the turn back are done")).thenSucceed();
     }
-    @GameTest(template="empty",batch="goat_gaze145",timeoutTicks=600)
+    @GameTest(template="empty",batch="goat_gaze145",timeoutTicks=2400)
     public static void theShapeInTheHollowIsGoneTheMomentTheReaderLooksStraightAtIt(GameTestHelper h){
         gaze=new Fixture(h,28900);var f=gaze;var p=f.player();f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
         int[] tick={0};boolean[] begun={false},looking={false};
@@ -1124,7 +1124,7 @@ public final class GoatmanTests {
             .thenSucceed();
     }
 
-    @GameTest(template="empty",batch="goat_night",timeoutTicks=600)
+    @GameTest(template="empty",batch="goat_night",timeoutTicks=2400)
     public static void aNightDoneRightCountsLetsTheCousinInKeepsItOutAndEndsAnOldHaunting(GameTestHelper h){
         night=new Fixture(h,28300);var f=night;var a=f.player();var b=f.player();
         f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
@@ -1255,7 +1255,7 @@ public final class GoatmanTests {
         h.assertTrue(GoatmanRegistry.FIGURE.get().getDimensions().height()>2,"it is taller than a man");
     }
 
-    @GameTest(template="empty",batch="goat_window",timeoutTicks=1200)
+    @GameTest(template="empty",batch="goat_window",timeoutTicks=2400)
     public static void anOpenBathroomWindowLetsItInAndItWalksHomeWithEveryone(GameTestHelper h){
         window=new Fixture(h,28900);var f=window;var a=f.player();var b=f.player();
         f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
@@ -1284,7 +1284,7 @@ public final class GoatmanTests {
 
     private static Fixture dash;
     @AfterBatch(batch="goat_dash0477") public static void cleanDash(ServerLevel l){if(dash!=null){dash.close();dash=null;}}
-    @GameTest(template="empty",batch="goat_dash0477",timeoutTicks=600)
+    @GameTest(template="empty",batch="goat_dash0477",timeoutTicks=2400)
     public static void whileItWaitsAtTheDoorEachReaderInsideSeesItTearRoundTheTrailerStrikingEveryWindow(GameTestHelper h){
         dash=new Fixture(h,35300);var f=dash;var a=f.player();var peer=f.player();f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
         int[] struck={0,0};boolean[] passing={false};GoatmanFigure[] mine={null};

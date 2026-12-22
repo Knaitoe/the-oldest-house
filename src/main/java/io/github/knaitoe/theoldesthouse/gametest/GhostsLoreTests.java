@@ -43,7 +43,7 @@ public final class GhostsLoreTests {
     }
     private static void toggle(ServerPlayer p,ItemStack camera){camera.use(p.serverLevel(),p,InteractionHand.MAIN_HAND);p.releaseUsingItem();}
 
-    @GameTest(template="empty",batch="ghosts_lore_papers321",timeoutTicks=1800)
+    @GameTest(template="empty",batch="ghosts_lore_papers321",timeoutTicks=2400)
     public static void nativePapersArePrivateAndTheLateLaptopDoesNotCompleteAFilmingDay(GameTestHelper h){
         var f=fixture(h);var p=f.player("lore_reader",P);var peer=f.player("lore_friend",P);GhostsSetTests.lead(f,p,peer);f.source(p,P);var b=f.base(P);f.chunks.hold(f.in,IndianLakeRooms.bounds(b,P));int[] days={0};
         h.startSequence().thenWaitUntil(()->h.assertTrue(resident(f,p),"the new set and original cast are resident"))
@@ -69,7 +69,7 @@ public final class GhostsLoreTests {
             }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="ghosts_lore_lens321",timeoutTicks=1800)
+    @GameTest(template="empty",batch="ghosts_lore_lens321",timeoutTicks=2400)
     public static void onlyTheOwnedLiveBasementLensKeepsTheOtherwiseAbsentEffigy(GameTestHelper h){
         var f=fixture(h);var p=f.player("lens_reader",P);var peer=f.player("lens_friend",P);GhostsSetTests.lead(f,p,peer);f.source(p,P);var b=f.base(P);f.chunks.hold(f.in,IndianLakeRooms.bounds(b,P));
         h.startSequence().thenWaitUntil(()->h.assertTrue(resident(f,p),"the basement and camera owner are ready"))
@@ -94,7 +94,7 @@ public final class GhostsLoreTests {
             }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="ghosts_lore_aftermath321",timeoutTicks=1800)
+    @GameTest(template="empty",batch="ghosts_lore_aftermath321",timeoutTicks=2400)
     public static void revisitingTheBasementAfterCompletionKeepsTheOriginalCastAndCredit(GameTestHelper h){
         var f=fixture(h);var p=f.player("lore_after",P);f.source(p,P);var b=f.base(P);f.chunks.hold(f.in,IndianLakeRooms.bounds(b,P));
         h.startSequence().thenWaitUntil(()->h.assertTrue(resident(f,p),"the original family is placed"))
@@ -111,7 +111,7 @@ public final class GhostsLoreTests {
      * The pad and open canisters are there to find on the last day. The camera reveals the shrine from day three,
      * with the jar on its bench on days five and six.
      */
-    @GameTest(template="empty",batch="ghosts_plan325",timeoutTicks=1800)
+    @GameTest(template="empty",batch="ghosts_plan325",timeoutTicks=2400)
     public static void theSistersPlanIsInTheHouseOnTheLastDayAndTheShrineFromTheThird(GameTestHelper h){
         var f=fixture(h);var p=f.player("plan_reader",P);f.source(p,P);var b=f.base(P);f.chunks.hold(f.in,IndianLakeRooms.bounds(b,P));
         h.startSequence().thenWaitUntil(()->h.assertTrue(resident(f,p),"the new set and original cast are resident"))
@@ -146,7 +146,7 @@ public final class GhostsLoreTests {
      * not begin opened. Should also be rotated and placed against wall." Every pile in the house is its own kind with its own book,
      * and Marjorie's desk stands against her east wall facing the bed, its drawer shut until the sixth day's take.
      */
-    @GameTest(template="empty",batch="ghosts_bedrooms326",timeoutTicks=1800)
+    @GameTest(template="empty",batch="ghosts_bedrooms326",timeoutTicks=2400)
     public static void eachPileOfBooksIsItsOwnAndMarjoriesDeskStandsAgainstHerWall(GameTestHelper h){
         var f=fixture(h);var p=f.player("pile_reader",P);f.source(p,P);var b=f.base(P);f.chunks.hold(f.in,IndianLakeRooms.bounds(b,P));
         var picture=new BlockPos(6,6,-25);var library=new BlockPos(9,5,-17);

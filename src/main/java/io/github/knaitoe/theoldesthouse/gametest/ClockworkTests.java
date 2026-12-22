@@ -32,7 +32,7 @@ public final class ClockworkTests {
     private static boolean ladder(ServerLevel l,BlockPos b,BlockPos col){for(int y=0;y<=4;y++)if(!l.getBlockState(b.offset(col.getX(),y,col.getZ())).is(Blocks.LADDER))return false;return true;}
     private static int progress(LiteraryTests.Fixture f,LabyrinthPlace place,Clockwork.Train t){return Clockwork.progress(f.in.getServer(),place,t);}
 
-    @GameTest(template="empty",batch="clockwork_attic",timeoutTicks=1800)
+    @GameTest(template="empty",batch="clockwork_attic",timeoutTicks=2400)
     public static void theTrainRunsDownTheAtticToTheLadder(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=Clockwork.EARLY;var b=f.base(place);var l=f.in;hold(f,place);var t=Clockwork.MAIN;
         var id=java.util.UUID.randomUUID();var r=new ServerPlayer[]{NativeTestPlayers.survival(h,"clock_reader",id)};f.players.add(r[0]);

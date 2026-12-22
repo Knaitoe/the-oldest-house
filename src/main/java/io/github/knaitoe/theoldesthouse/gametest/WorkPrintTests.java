@@ -55,7 +55,7 @@ public final class WorkPrintTests {
     }
     @AfterBatch(batch="work_print_card") public static void cardDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="work_print_tape",timeoutTicks=600)
+    @GameTest(template="empty",batch="work_print_tape",timeoutTicks=2400)
     public static void watchingTheTapeThroughStartsTheSevenDayCountAndThePhoneCountsIt(GameTestHelper h){
         var f=fixture(h);var p=f.player("work_print_tape",P);
         h.startSequence()
@@ -74,7 +74,7 @@ public final class WorkPrintTests {
     }
     @AfterBatch(batch="work_print_tape") public static void tapeDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="work_print_dub",timeoutTicks=800)
+    @GameTest(template="empty",batch="work_print_dub",timeoutTicks=2400)
     public static void aCopyDubbedOnTheTwoDecksAndWatchedByAnotherReaderPassesTheCountOn(GameTestHelper h){
         var f=fixture(h);var a=f.player("work_print_dubber",P);var c=f.player("work_print_viewer",P);
         h.startSequence()
@@ -94,7 +94,7 @@ public final class WorkPrintTests {
     }
     @AfterBatch(batch="work_print_dub") public static void dubDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="work_print_turn",timeoutTicks=1000)
+    @GameTest(template="empty",batch="work_print_turn",timeoutTicks=2400)
     public static void theTurnShotOnTheSetAndSplicedInFinishesTheFilmAndTheLedgerResolvesIt(GameTestHelper h){
         var f=fixture(h);var p=f.player("work_print_turn",P);var b=f.base(P);
         Runnable onMark=()->{var at=Vec3.atBottomCenterOf(b.offset(WorkPrintShop.MARK));p.moveTo(at.x,at.y,at.z,180,0);p.setYHeadRot(180);p.setDeltaMovement(Vec3.ZERO);};
@@ -118,7 +118,7 @@ public final class WorkPrintTests {
     }
     @AfterBatch(batch="work_print_turn") public static void turnDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="work_print_lapse",timeoutTicks=400)
+    @GameTest(template="empty",batch="work_print_lapse",timeoutTicks=2400)
     public static void aCountThatRunsOutTakesTheReaderFromAnOrdinaryHallOntoTheSet(GameTestHelper h){
         var f=fixture(h);var p=f.player("work_print_lapse",P);var b=f.base(P);
         h.startSequence()

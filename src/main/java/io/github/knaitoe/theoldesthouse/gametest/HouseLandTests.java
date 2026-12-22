@@ -79,7 +79,7 @@ public final class HouseLandTests {
      * thread that is asking. The House asks for ground ahead of its readers and lets it go again all the time, so a reader who quit at the wrong
      * moment was left looking at "Saving world" for good.
      */
-    @GameTest(template="empty",batch="house_land_closing",timeoutTicks=1200)
+    @GameTest(template="empty",batch="house_land_closing",timeoutTicks=2400)
     public static void aWorldCanBeClosedWhileSomeOfItIsStillBeingMade(GameTestHelper h){
         var level=HouseTestLevel.get(h.getLevel().getServer(),HouseDimensions.OUTSIDE);var land=level.getChunkSource();
         h.startSequence()

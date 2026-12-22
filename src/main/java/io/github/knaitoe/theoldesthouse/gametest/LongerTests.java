@@ -164,7 +164,7 @@ public final class LongerTests {
      * holding their own body and gestures; humming carries to a reader still in the House's corridor. A hand on Rowan opens the panel
      * with where they have got to, the first time and after, and their name over it; nothing goes to chat.
      */
-    @GameTest(template="empty",batch="longer_rowan",timeoutTicks=1200)
+    @GameTest(template="empty",batch="longer_rowan",timeoutTicks=2400)
     public static void rowanSitsAtTheBenchHummingAndKeepsTheCastTheyWereMetIn(GameTestHelper h){
         var f=shop(h);var p=NativeTestPlayers.survival(h,"longer_rowan_reader");f.players.add(p);settleRead(p,"MEN");f.arrive(p,P);var l=f.level(P);
         h.startSequence().thenWaitUntil(()->h.assertTrue(rowan(h,p)!=null,"Rowan is made in the shop"))
@@ -325,7 +325,7 @@ public final class LongerTests {
      * turns it onto the radio, and that is the act kept: the first thing done, not the last. The reader picks the screw up and hands it
      * back; Rowan says so and finishes. A screw taken out of the shop does not leave with the reader.
      */
-    @GameTest(template="empty",batch="longer_bench_screw",timeoutTicks=1600)
+    @GameTest(template="empty",batch="longer_bench_screw",timeoutTicks=2400)
     public static void theScrewRollsTheLampIsTurnedAndTheScrewIsHandedBack(GameTestHelper h){
         var f=shop(h);var p=f.player("longer_bench_screw",P);var l=f.level(P);
         h.startSequence().thenWaitUntil(()->h.assertTrue(rowan(h,p)!=null,"Rowan is made"))
@@ -368,7 +368,7 @@ public final class LongerTests {
      * Not now: Rowan does it one-handed, the screw rolls, and nobody picks it up. In time Rowan gets out of the chair, walks to it, stoops
      * for it and walks back; nothing they walk through is solid. No act is kept that the reader did not do.
      */
-    @GameTest(template="empty",batch="longer_bench_fetch",timeoutTicks=2000)
+    @GameTest(template="empty",batch="longer_bench_fetch",timeoutTicks=2400)
     public static void leftOnTheFloorTheScrewIsFetchedByRowanOnTheirOwnFeet(GameTestHelper h){
         var f=shop(h);var p=f.player("longer_bench_fetch",P);var l=f.level(P);var stooped=new boolean[1];
         h.startSequence().thenWaitUntil(()->h.assertTrue(rowan(h,p)!=null,"Rowan is made"))

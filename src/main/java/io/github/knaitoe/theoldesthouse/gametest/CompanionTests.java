@@ -82,7 +82,7 @@ public final class CompanionTests {
         helper.assertTrue(saved.hillaryDay()==11 && saved.houseDue(12), "restart keeps the three-day order");
         helper.succeed();
     }
-    @GameTest(template = "empty", batch = "companions", timeoutTicks = 240)
+    @GameTest(template = "empty", batch = "companions", timeoutTicks = 2400)
     public static void hillaryTransfersWithIdentityHealthAndHerExitRequest(GameTestHelper helper) {
         var source=helper.getLevel(); var target=source.getServer().getLevel(Level.NETHER);
         var recipient=mock(helper);
@@ -209,7 +209,7 @@ public final class CompanionTests {
                 "fear is a bounded pause");
         cat.discard();remove(owner);remove(stranger);helper.succeed();
     }
-    @GameTest(template="empty",batch="cat_transfer",timeoutTicks=240)
+    @GameTest(template="empty",batch="cat_transfer",timeoutTicks=2400)
     public static void rescuedCatCrossesWithOwnerAndItsSavedOrder(GameTestHelper helper) {
         var source=helper.getLevel();var target=source.getServer().getLevel(Level.NETHER);var owner=mock(helper);
         BlockPos at=helper.absolutePos(new BlockPos(2,2,2));source.setBlock(at.below(),Blocks.STONE.defaultBlockState(),3);

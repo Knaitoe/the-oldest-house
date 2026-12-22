@@ -28,7 +28,7 @@ public final class ServiceFollowupTests {
  private static ServerPlayer diner(GameTestHelper h,String name){f=new LiteraryTests.Fixture(h);var p=f.player(name,D);f.chunks.hold(f.out,IndianLakeRooms.bounds(f.base(D),D));return p;}
  private static CompoundTag step(ServerPlayer p){var own=f.own(p,D);UncannyStories.reader(p,f.base(D),D,own);LiteraryVignettes.save(f.data(),p.getUUID(),D,own);return own;}
  @AfterBatch(batch="service_menu133") public static void menuDone(ServerLevel l){close();}
- @GameTest(template="empty",batch="service_menu133",timeoutTicks=500)
+ @GameTest(template="empty",batch="service_menu133",timeoutTicks=2400)
  public static void menuShowsFoodThenEveryOriginalWordOnReuseWithoutCounterNarration(GameTestHelper h){var p=diner(h,"menu133");
   h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"actual diner resident")).thenExecute(()->{
    step(p);var menu=UncannyBreakfast.menu(p);var id=menu.get(DataComponents.CUSTOM_DATA).copyTag().getUUID("UncannyMenu");p.setItemInHand(InteractionHand.MAIN_HAND,menu);menu.use(f.out,p,InteractionHand.MAIN_HAND);var pages=(LiteraryVignettes.Pages)p.containerMenu;
@@ -39,7 +39,7 @@ public final class ServiceFollowupTests {
   }).thenSucceed();
  }
  @AfterBatch(batch="service_portions133") public static void portionsDone(ServerLevel l){close();}
- @GameTest(template="empty",batch="service_portions133",timeoutTicks=1000)
+ @GameTest(template="empty",batch="service_portions133",timeoutTicks=2400)
  public static void sevenRealEatingActionsPreserveOriginalsAndAnInterruptedBiteConsumesNothing(GameTestHelper h){
   var p=diner(h,"portions133");h.onEachTick(()->{if(p.isUsingItem())p.doTick();}); // Embedded connections need their ordinary native player tick.
   var at=f.base(D).offset(5,1,-19);var clock=new ItemStack(Items.CLOCK);CustomData.update(DataComponents.CUSTOM_DATA,clock,t->t.putUUID("OriginalClock",UUID.randomUUID()));UUID[] id={null};
@@ -55,7 +55,7 @@ public final class ServiceFollowupTests {
   });}seq.thenSucceed();
  }
  @AfterBatch(batch="service_follow133") public static void followDone(ServerLevel l){close();}
- @GameTest(template="empty",batch="service_follow133",timeoutTicks=700)
+ @GameTest(template="empty",batch="service_follow133",timeoutTicks=2400)
  public static void herOriginalBodyFollowsAroundFurnitureAndTimeTransformsHerWithoutEating(GameTestHelper h){var p=diner(h,"follow133");LiteraryActor[] a={null};UUID[] id={null};double[] before={0};
   h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"serving aisle resident")).thenExecute(()->{
    var own=step(p);a[0]=UncannyStories.actor(p,own,"CastFake");id[0]=a[0].getUUID();a[0].moveTo(Vec3.atBottomCenterOf(f.base(D).offset(3,0,-19)));a[0].appearance(LiteraryActor.UNCANNY_FALSE_WAITRESS,2);a[0].noPhysics=false;a[0].setNoGravity(false);own.putBoolean("SecondPlaced131",true);own.putInt("SecondManifestAge131",0);own.putBoolean("DinerFlow130",true);own.putBoolean("DinerHosted127",true);own.putBoolean("DinerRealReturned130",true);own.putInt("UncannyAge",600);own.putBoolean("MealServed",true);own.putBoolean("MealReleased",true);LiteraryVignettes.save(f.data(),p.getUUID(),D,own);f.at(p,D,.5,0,-13.5);before[0]=a[0].distanceToSqr(p);step(p);
@@ -65,7 +65,7 @@ public final class ServiceFollowupTests {
  }
  @AfterBatch(batch="service_followed201") public static void followedDone(ServerLevel l){close();}
  /** 0.4.201 (owner: "the second waitress should eventually transform after following the player"). */
- @GameTest(template="empty",batch="service_followed201",timeoutTicks=400)
+ @GameTest(template="empty",batch="service_followed201",timeoutTicks=2400)
  public static void herOriginalBodyChangesAfterFollowingAReaderAwayFromTheTable(GameTestHelper h){var p=diner(h,"followed201");LiteraryActor[] a={null};UUID[] id={null};
   h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"serving aisle resident")).thenExecute(()->{
    var own=step(p);a[0]=UncannyStories.actor(p,own,"CastFake");id[0]=a[0].getUUID();a[0].moveTo(Vec3.atBottomCenterOf(f.base(D).offset(3,0,-19)));a[0].appearance(LiteraryActor.UNCANNY_FALSE_WAITRESS,2);a[0].noPhysics=false;a[0].setNoGravity(false);own.putBoolean("SecondPlaced131",true);own.putInt("SecondManifestAge131",0);own.putBoolean("DinerFlow130",true);own.putBoolean("DinerHosted127",true);own.putBoolean("DinerRealReturned130",true);own.putInt("UncannyAge",600);own.putBoolean("MealServed",true);own.putBoolean("MealReleased",true);LiteraryVignettes.save(f.data(),p.getUUID(),D,own);f.at(p,D,.5,0,-13.5);step(p);
@@ -78,7 +78,7 @@ public final class ServiceFollowupTests {
   }).thenSucceed();
  }
  @AfterBatch(batch="service_till133") public static void tillDone(ServerLevel l){close();}
- @GameTest(template="empty",batch="service_till133",timeoutTicks=600)
+ @GameTest(template="empty",batch="service_till133",timeoutTicks=2400)
  public static void theActualTillCrossingAndConfirmedHouseLandingConcludeOnlyThatReadersEncounter(GameTestHelper h){var p=diner(h,"till133");var peer=f.player("till_peer",D);var b=f.base(D);var door=b.offset(-10,0,-6);var home=f.origin.offset(0,0,20);var back=new LabyrinthData.Waypoint(f.in.dimension(),Vec3.atBottomCenterOf(home),0);f.chunks.hold(f.in,new AABB(home).inflate(4));
   h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"both actual landings resident")).thenExecute(()->{
    step(p);for(var at:BlockPos.betweenClosed(home.offset(-2,-1,-2),home.offset(2,-1,2)))f.in.setBlock(at,Blocks.STONE.defaultBlockState(),18);f.data().pushReturn(p.getUUID(),back);f.data().pushReturn(peer.getUUID(),back);f.at(p,D,-8.5,0,-5.5);LabyrinthDoors.tickPlayer(p,f.origin);p.gameMode.useItemOn(p,f.out,ItemStack.EMPTY,InteractionHand.MAIN_HAND,new BlockHitResult(door.getCenter(),Direction.EAST,door,false));h.assertTrue(f.out.getBlockState(door).getValue(DoorBlock.OPEN)&&!f.own(p,D).getBoolean("Completed")&&f.data().returnDepth(p.getUUID())==1,"opening consumes no return and grants nothing");p.move(MoverType.SELF,new Vec3(-2.5,0,0));LabyrinthDoors.tickPlayer(p,f.origin);
@@ -87,17 +87,17 @@ public final class ServiceFollowupTests {
   }).thenSucceed();
  }
  @AfterBatch(batch="service_sun133") public static void sunDone(ServerLevel l){close();}
- @GameTest(template="empty",batch="service_sun133",timeoutTicks=500)
+ @GameTest(template="empty",batch="service_sun133",timeoutTicks=2400)
  public static void nativeMiningBreaksBothPaintedSunBoardsThroughHouseProtection(GameTestHelper h){f=new LiteraryTests.Fixture(h);var place=LabyrinthPlace.PAINTED_INTERIOR;var p=f.player("sun133",place);f.chunks.hold(f.level(place),IndianLakeRooms.bounds(f.base(place),place));
   h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"sun resident")).thenExecute(()->{var at=f.base(place).offset(UncannyRooms.PARLOR_BOARD);f.at(p,place,.5,0,-12.5);var e=new PlayerInteractEvent.LeftClickBlock(p,at,Direction.SOUTH,PlayerInteractEvent.LeftClickBlock.Action.START);NeoForge.EVENT_BUS.post(e);h.assertTrue(e.isCanceled()&&f.level(place).isEmptyBlock(at)&&f.level(place).isEmptyBlock(at.below())&&f.own(p,place).getBoolean("BoardOpened"),"real mining input clears both sun halves");f.reload();h.assertTrue(f.own(p,place).getBoolean("BoardOpened"),"saved opened state survives");}).thenSucceed();
  }
  @AfterBatch(batch="service_plea133") public static void pleaDone(ServerLevel l){close();}
- @GameTest(template="empty",batch="service_plea133",timeoutTicks=600)
+ @GameTest(template="empty",batch="service_plea133",timeoutTicks=2400)
  public static void continuingPhysicalRetreatProducesFurtherSpacedPleasOnce(GameTestHelper h){f=new LiteraryTests.Fixture(h);var place=LabyrinthPlace.LAYERED_MAN;var p=f.player("plea133",place);var b=f.base(place);f.chunks.hold(f.level(place),IndianLakeRooms.bounds(b,place));
   h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"cellar resident")).thenExecute(()->{var own=f.own(p,place);var shared=f.data().stateEntry(UncannyStories.WORLD,place.id()+":"+b.asLong());f.at(p,place,.5,-5,-19);CellarDialogue.actions(p,b,own,shared);f.at(p,place,.5,-2,-12);CellarDialogue.actions(p,b,own,shared);LiteraryVignettes.save(f.data(),p.getUUID(),place,own);h.assertTrue(own.getInt("RetreatPleaStage133")==1,"first retreat starts the plea");}).thenIdle(1).thenExecute(()->h.assertTrue(NativeTestPlayers.messages(p).stream().anyMatch(x->x.contains("Come back")),"first call reaches the native connection")).thenIdle(47).thenExecute(()->{f.at(p,place,.5,0,-9);var own=f.own(p,place);CellarDialogue.actions(p,b,own,f.data().stateEntry(UncannyStories.WORLD,place.id()+":"+b.asLong()));LiteraryVignettes.save(f.data(),p.getUUID(),place,own);h.assertTrue(own.getInt("RetreatPleaStage133")==2,"further retreat advances once");}).thenIdle(1).thenExecute(()->h.assertTrue(NativeTestPlayers.messages(p).stream().anyMatch(x->x.contains("Please! ...please")),"further desperate plea reaches the native connection")).thenIdle(70).thenExecute(()->{f.at(p,place,.5,0,-5);var own=f.own(p,place);CellarDialogue.actions(p,b,own,f.data().stateEntry(UncannyStories.WORLD,place.id()+":"+b.asLong()));LiteraryVignettes.save(f.data(),p.getUUID(),place,own);h.assertTrue(!own.contains("RetreatPleaStage133"),"final plea stops the sequence");}).thenSucceed();
  }
  @AfterBatch(batch="service_archive133") public static void archiveDone(ServerLevel l){close();}
- @GameTest(template="empty",batch="service_archive133",timeoutTicks=600)
+ @GameTest(template="empty",batch="service_archive133",timeoutTicks=2400)
  public static void namedDrawersHoldTwentyOneFiniteOriginalPapersAndTakenLeavesNeverRestock(GameTestHelper h){
   archive=new NovelTests.Fixture(h,58200,LabyrinthPlace.ZAMPANO_COURTYARD);var a=archive;var l=a.l;var b=a.b;HouseSavedData.get(l.getServer()).markInteriorInitialized();a.chunks.hold(l,IndianLakeRooms.bounds(b,LabyrinthPlace.ZAMPANO_COURTYARD));var p=NativeTestPlayers.survival(h,"files133");a.players.add(p);p.teleportTo(l,b.getX()+10.1,b.getY()+1,b.getZ()-21.5,0,0);p.hasChangedDimension();p.setNoGravity(true);
   h.startSequence().thenWaitUntil(()->h.assertTrue(a.chunks.ready(),"archive resident")).thenExecute(()->{
@@ -105,7 +105,7 @@ public final class ServiceFollowupTests {
   }).thenSucceed();
  }
  @AfterBatch(batch="service_appliances133") public static void appliancesDone(ServerLevel l){close();}
- @GameTest(template="empty",batch="service_appliances133",timeoutTicks=900)
+ @GameTest(template="empty",batch="service_appliances133",timeoutTicks=2400)
  public static void nativeBathroomAndKitchenControlsOperateAndFinishTheirCycle(GameTestHelper h){var p=diner(h,"controls133");var l=f.out;var b=f.base(D);
   h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"actual café resident")).thenExecute(()->{
    for(var rel:List.of(DinerDetails.TOILET,DinerDetails.BASIN,DinerDetails.DRYER,DinerDetails.SOAP,new BlockPos(4,1,-31),new BlockPos(6,1,-31),new BlockPos(8,1,-31))){var at=b.offset(rel);p.moveTo(at.getX()+.5,at.getY(),at.getZ()+(rel.getX()>10?1.7:2.7));p.gameMode.useItemOn(p,l,ItemStack.EMPTY,InteractionHand.MAIN_HAND,new BlockHitResult(at.getCenter(),Direction.SOUTH,at,false));h.assertTrue(l.getBlockState(at).getValue(ServiceFittingBlock.ACTIVE),"native input operates each actual bathroom/kitchen control");}

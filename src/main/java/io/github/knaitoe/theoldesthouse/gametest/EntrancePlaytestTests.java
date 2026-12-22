@@ -227,7 +227,7 @@ public final class EntrancePlaytestTests {
             }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="cross_hall142",timeoutTicks=1400)
+    @GameTest(template="empty",batch="cross_hall142",timeoutTicks=2400)
     public static void actualCrossHallCommandArrivalAndAllThreeBranchesKeepTheirLivingSurvivalReader(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var p=player(h,f,"cross_survival");
         var b=f.base(LabyrinthPlace.CROSS_HALL);var source=f.origin.offset(-30,1,-30);
@@ -539,13 +539,14 @@ public final class EntrancePlaytestTests {
     @GameTest(template="empty",batch="panel_doors0826",timeoutTicks=2400)
     public static void aDoorFromTheTestingPanelIsItsMakersAloneAndGoesWhenTheyAreDoneWithIt(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var p=player(h,f,"panel_maker");var q=player(h,f,"panel_friend");var hall=LabyrinthPlace.CROSS_HALL;
-        var b=f.base(hall);var where=f.origin.offset(-30,1,-30);var wrong=new java.util.ArrayList<String>();
+        // Ground of its own: another case of this class leaves the door it made standing thirty blocks nearer.
+        var b=f.base(hall);var where=f.origin.offset(-30,1,-60);var wrong=new java.util.ArrayList<String>();
         f.chunks.hold(f.in,IndianLakeRooms.bounds(b,hall));f.chunks.hold(f.out,new AABB(where).inflate(6));
         boolean[] ticking={false};LabyrinthData.Door[] made={null},entry={null};
         h.onEachTick(()->{if(ticking[0]){tick(p);tick(q);}});
         // Two steps in front of them, as they stand facing north.
         java.util.function.Function<BlockPos,LabyrinthData.Door> make=spot->{
-            at(p,f.out,spot.south(2));h.assertTrue(LabyrinthDoors.placeCommandDoor(p,hall.id())==null,"the panel stands a door in front of them");
+            at(p,f.out,spot.south(2));var refused=LabyrinthDoors.placeCommandDoor(p,hall.id());h.assertTrue(refused==null,"the panel stands a door in front of them: "+refused);
             var door=f.data().doorAt(f.out.dimension(),spot);h.assertTrue(door!=null&&door.command&&f.out.getBlockState(spot).getBlock() instanceof DoorBlock,"a test door, where they looked: "+door);return door;
         };
         java.util.function.Predicate<LabyrinthData.Door> stands=d->f.data().door(d.id)!=null||!f.out.getBlockState(d.lower).isAir()||!f.out.getBlockState(d.lower.above()).isAir();

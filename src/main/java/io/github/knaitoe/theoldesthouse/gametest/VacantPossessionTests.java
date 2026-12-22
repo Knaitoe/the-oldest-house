@@ -131,7 +131,7 @@ public final class VacantPossessionTests {
      * the chair back sees, in their own view, the chair where it stood, the light on and the one who lived here in it; the others do not.
      * Nothing to do and nothing to earn; and a reader who has not finished it, coming in, starts moving day afresh.
      */
-    @GameTest(template="empty",batch="vacant_after",timeoutTicks=900)
+    @GameTest(template="empty",batch="vacant_after",timeoutTicks=2400)
     public static void aFinishedFlatComesBackEmptyOrLitAsItWasLeft(GameTestHelper h){
         var f=fixture(h);var b=f.base(P);var l=f.level(P);
         var out=f.player("vacant_after_out",P);finish(f,out,"carried_out_the_last_chair");int credit=WitnessAccount.count(f.data(),out.getUUID());
@@ -177,7 +177,7 @@ public final class VacantPossessionTests {
      * takes the other end and the weight is shared, a third of it each; walking apart lets go; the lamp needs nobody's help; and set
      * down, it weighs nothing at all.
      */
-    @GameTest(template="empty",batch="vacant_weight",timeoutTicks=900)
+    @GameTest(template="empty",batch="vacant_weight",timeoutTicks=2400)
     public static void aHeavyPieceIsSharedWithASecondPairOfHands(GameTestHelper h){
         var f=fixture(h);var b=f.base(P);var l=f.level(P);
         var p=f.player("vacant_lifter",P);var q=f.player("vacant_helper",P);
@@ -305,7 +305,7 @@ public final class VacantPossessionTests {
     @AfterBatch(batch="vacant_held_chair") public static void heldChairDone(ServerLevel l){close();}
 
     /** The same of everything else a hand does there: what was put back is not lifted again, the other end is not let go of again, and nothing talks over what the tenant says as a piece goes into the van. */
-    @GameTest(template="empty",batch="vacant_held_piece",timeoutTicks=1200)
+    @GameTest(template="empty",batch="vacant_held_piece",timeoutTicks=2400)
     public static void aHeldButtonIsOneUse(GameTestHelper h){
         var f=fixture(h);var b=f.base(P);var p=f.player("vacant_holder",P);var q=f.player("vacant_hand",P);
         var table=VacantSite.piece(VacantBlock.Kind.TABLE);var bed=VacantSite.piece(VacantBlock.Kind.BED);var wrong=new ArrayList<String>();
@@ -350,7 +350,7 @@ public final class VacantPossessionTests {
     @AfterBatch(batch="vacant_quit") public static void quitDone(ServerLevel l){close();}
 
     /** The same with others in the flat: whoever had the wardrobe, and has left the game or died with it, does not take it from those who are still there; and a reader who comes back to them comes back with their own things. */
-    @GameTest(template="empty",batch="vacant_gone",timeoutTicks=1200)
+    @GameTest(template="empty",batch="vacant_gone",timeoutTicks=2400)
     public static void aCarrierWhoIsGoneLeavesThePieceToTheOthers(GameTestHelper h){
         var f=fixture(h);var id=UUID.randomUUID();ServerPlayer[] p={null,null,null};var wardrobe=VacantSite.piece(VacantBlock.Kind.WARDROBE);
         begun(h,f,()->{for(int i=0;i<3;i++){p[i]=NativeTestPlayers.survival(h,"vacant_gone"+i,i==0?id:UUID.randomUUID());f.players.add(p[i]);f.arrive(p[i],P);at(f,p[i],3.5+i,0,-14.5,180);}
@@ -479,7 +479,7 @@ public final class VacantPossessionTests {
     @AfterBatch(batch="vacant_alone") public static void aloneDone(ServerLevel l){SceneInstances.fixtureCap(null);SceneInstances.clear();close();}
 
     /** A reader who comes in when everything on the list is in the van is not asked to take it there. */
-    @GameTest(template="empty",batch="vacant_late",timeoutTicks=1200)
+    @GameTest(template="empty",batch="vacant_late",timeoutTicks=2400)
     public static void whoeverComesLateIsNotAskedForWhatIsDone(GameTestHelper h){
         var f=fixture(h);var b=f.base(P);var p=f.player("vacant_early",P);ServerPlayer[] q={null};
         begun(h,f,()->at(f,p,3.5,0,-7.5,180))

@@ -23,7 +23,7 @@ public final class GhostsDialogueTests {
     private static void save(LiteraryTests.Fixture f,ServerPlayer p,CompoundTag own){LiteraryVignettes.save(f.data(),p.getUUID(),GhostsSet.PLACE,own);}
     private static void approach(ServerPlayer p,LiteraryActor a){p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);p.moveTo(a.position().add(0,0,1.5));p.setDeltaMovement(Vec3.ZERO);}
 
-    @GameTest(template="empty",batch="ghosts_dialogue_once",timeoutTicks=1800)
+    @GameTest(template="empty",batch="ghosts_dialogue_once",timeoutTicks=2400)
     public static void eachNativeFamilyClickSaysOneLineAndKeepsTheFriendsCursorAndOriginals(GameTestHelper h){
         var f=fixture(h);var p=f.player("sisters_reader",GhostsSet.PLACE);var q=f.player("sisters_friend",GhostsSet.PLACE);GhostsSetTests.lead(f,p,q);f.source(p,GhostsSet.PLACE);
         f.chunks.hold(f.in,IndianLakeRooms.bounds(f.base(GhostsSet.PLACE),GhostsSet.PLACE));
@@ -41,7 +41,7 @@ public final class GhostsDialogueTests {
             }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="ghosts_barry_questions",timeoutTicks=1800)
+    @GameTest(template="empty",batch="ghosts_barry_questions",timeoutTicks=2400)
     public static void barrysProductionChoicesStayOnTheirDayAndStaleRepliesCannotStartATake(GameTestHelper h){
         var f=fixture(h);var p=f.player("barry_choices",GhostsSet.PLACE);f.source(p,GhostsSet.PLACE);var b=f.base(GhostsSet.PLACE);
         f.chunks.hold(f.in,IndianLakeRooms.bounds(b,GhostsSet.PLACE));

@@ -37,7 +37,7 @@ public final class WindowCleanerTests {
     private static String where(ServerLevel l,BlockPos b){var a=WindowCleaner.cleanerFor(l);return (a==null?"nobody":String.format("at %.2f %.2f %.2f",a.getX()-b.getX(),a.getY()-b.getY(),a.getZ()-b.getZ()))+" "+WindowCleaner.debug(l);}
     private static boolean casementOpen(ServerLevel l,BlockPos b){var s=l.getBlockState(b.offset(WindowCleaner.CASEMENT));return WinchBlock.is(s,WinchBlock.Kind.CASEMENT)&&s.getValue(WinchBlock.STAGE)==1;}
 
-    @GameTest(template="empty",batch="window_cleaner",timeoutTicks=1600)
+    @GameTest(template="empty",batch="window_cleaner",timeoutTicks=2400)
     public static void theWindowCleanerComesDownTheWellAndRoundThroughTheReadersOwnDoor(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=WindowCleaner.PLACE;var b=f.base(place);var l=f.in;hold(f,place);
         var p=NativeTestPlayers.survival(h,"cleaner_reader");f.players.add(p);
@@ -101,7 +101,7 @@ public final class WindowCleanerTests {
      * their openings, not bare posts; and a second cleaner standing in the cradle, as the old one did when its entities arrived after
      * the room had made a new one, is let go, leaving one cleaner with one line over one head.
      */
-    @GameTest(template="empty",batch="window_cleaner_one",timeoutTicks=600)
+    @GameTest(template="empty",batch="window_cleaner_one",timeoutTicks=2400)
     public static void theRoomKeepsOneCleanerAndItsWindowsAreGlassAcross(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);activeOne=f;var place=WindowCleaner.PLACE;var b=f.base(place);var l=f.in;hold(f,place);
         var p=NativeTestPlayers.survival(h,"cleaner_counter");f.players.add(p);

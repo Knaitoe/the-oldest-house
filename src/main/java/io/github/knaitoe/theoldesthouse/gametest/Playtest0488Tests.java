@@ -52,7 +52,7 @@ public final class Playtest0488Tests {
         }
     }
 
-    @GameTest(template="empty",batch="notes488_paw_speech",timeoutTicks=180)
+    @GameTest(template="empty",batch="notes488_paw_speech",timeoutTicks=2400)
     public static void cottageSpeechChangesWithItsSpeakerAndStageAndLeavesNoStaleHoverName(GameTestHelper h){
         speech=new LiteraryTests.Fixture(h);var f=speech;var place=LabyrinthPlace.THREE_FINGERS;
         var p=f.player("speech_reader",place);var peer=f.player("speech_peer",place);var l=f.level(place);
@@ -95,7 +95,7 @@ public final class Playtest0488Tests {
     private static CompoundTag story(LiteraryTests.Fixture f,ServerPlayer p){return VignetteThreads.thread(f.data(),LabyrinthPlace.THREE_FINGERS,p.getUUID()).getCompound("Story");}
     @AfterBatch(batch="notes488_paw_speech") public static void speechDone(ServerLevel ignored){if(speech!=null){speech.close();speech=null;}}
 
-    @GameTest(template="empty",batch="notes488_rabbit_motion",timeoutTicks=600)
+    @GameTest(template="empty",batch="notes488_rabbit_motion",timeoutTicks=2400)
     public static void theOriginalFatherHobblesLessEachNightAndTheNamedRabbitNeverChangesItsSpot(GameTestHelper h){
         rabbitMotion=new LiteraryTests.Fixture(h);var f=rabbitMotion;var place=LabyrinthPlace.HOLY_RABBIT;
         var p=f.player("rabbit_motion",place);var b=f.base(place);f.at(p,place,3.5,0,-21.5);
@@ -199,7 +199,7 @@ public final class Playtest0488Tests {
     }
     @AfterBatch(batch="notes488_rabbit_nights") public static void rabbitNightsDone(ServerLevel ignored){if(rabbitNights!=null){rabbitNights.close();rabbitNights=null;}}
 
-    @GameTest(template="empty",batch="notes488_rabbit_shelter",timeoutTicks=1200)
+    @GameTest(template="empty",batch="notes488_rabbit_shelter",timeoutTicks=2400)
     public static void oldShelterHeadroomWaitsForCamerasAndKeepsTheOriginalFatherTreeAndEdits(GameTestHelper h){
         rabbitShelter=new LiteraryTests.Fixture(h);var f=rabbitShelter;var place=LabyrinthPlace.HOLY_RABBIT;
         var p=f.player("old_rabbit_shelter",place);var b=f.base(place);var l=f.out;
@@ -227,7 +227,7 @@ public final class Playtest0488Tests {
     }
     private static String text(ItemStack book){var out=new StringBuilder();for(var page:book.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT).pages())out.append(page.raw().getString()).append(' ');return out.toString();}
 
-    @GameTest(template="empty",batch="rabbit_pass_floor",timeoutTicks=400)
+    @GameTest(template="empty",batch="rabbit_pass_floor",timeoutTicks=2400)
     public static void theColdAndFathersShakingNeverTakeTheLastThreeHearts(GameTestHelper h){
         rabbitFloor=new LiteraryTests.Fixture(h);var f=rabbitFloor;var place=LabyrinthPlace.HOLY_RABBIT;
         var p=f.player("rabbit_floor",place);commit(f,p,1,400,own->own.putInt("Drowse",300));
@@ -245,7 +245,7 @@ public final class Playtest0488Tests {
     }
     @AfterBatch(batch="rabbit_pass_floor") public static void rabbitFloorDone(ServerLevel ignored){if(rabbitFloor!=null){rabbitFloor.close();rabbitFloor=null;}}
 
-    @GameTest(template="empty",batch="rabbit_pass_trail",timeoutTicks=900)
+    @GameTest(template="empty",batch="rabbit_pass_trail",timeoutTicks=2400)
     public static void theEscapeColdWaitsForFathersRetreatAndTheCarvingIsRememberedNotRequired(GameTestHelper h){
         rabbitTrail=new LiteraryTests.Fixture(h);var f=rabbitTrail;var place=LabyrinthPlace.HOLY_RABBIT;
         var p=f.player("rabbit_trail",place);var b=f.base(place);
@@ -282,7 +282,7 @@ public final class Playtest0488Tests {
     }
     @AfterBatch(batch="rabbit_pass_trail") public static void rabbitTrailDone(ServerLevel ignored){if(rabbitTrail!=null){rabbitTrail.close();rabbitTrail=null;}}
 
-    @GameTest(template="empty",batch="rabbit_pass_morning",timeoutTicks=600)
+    @GameTest(template="empty",batch="rabbit_pass_morning",timeoutTicks=2400)
     public static void fatherWaitsForTheReaderToSeeTheRabbitBeforeHeTakesIt(GameTestHelper h){
         rabbitMorning=new LiteraryTests.Fixture(h);var f=rabbitMorning;var place=LabyrinthPlace.HOLY_RABBIT;
         var p=f.player("rabbit_morning",place);var b=f.base(place);

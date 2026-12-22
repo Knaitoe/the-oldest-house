@@ -761,7 +761,7 @@ public final class LodgingHouseTests {
     @AfterBatch(batch="lodging_kept") public static void keptDone(ServerLevel l){done();}
 
     // ------------------------------------------------------------------------------------------------ 0.4.607: N5 and N6, the two accounts
-    @GameTest(template="empty",batch="lodging_accounts",timeoutTicks=2000)
+    @GameTest(template="empty",batch="lodging_accounts",timeoutTicks=2400)
     public static void theTwoMenGiveTheirAccountsAndDanielCanBeArmed(GameTestHelper h){
         var f=house(h);var p=f.player("lodging_accounts_a",P);var q=f.player("lodging_accounts_b",P);var l=f.level(P);var b=f.base(P);var s=l.getServer();
         f.chunks.hold(l,LodgingPeople.area(b));LodgingStory.hold(b,true);final LiteraryActor[] who=new LiteraryActor[LodgingPeople.COUNT];

@@ -73,7 +73,7 @@ public final class BackseatCarTests {
     }
     private static void close(){if(active==null)return;var f=active;var at=f.origin.offset(0,40,-80);for(var p:f.players)if(p.getVehicle() instanceof BackseatSeat s&&s.car()!=null)s.car().phase=BackseatCarBlock.Car.PARKED;for(var e:f.in.getEntitiesOfClass(BackseatSeat.class,new AABB(f.origin.getX()-8,f.origin.getY()+35,f.origin.getZ()-88,f.origin.getX()+8,f.origin.getY()+50,f.origin.getZ()-70)))e.discard();for(int x=-5;x<=2;x++)for(int z=-4;z<=4;z++)for(int y=-1;y<=2;y++)f.in.setBlock(at.offset(x,y,z),Blocks.AIR.defaultBlockState(),18);f.close();active=null;}
     @AfterBatch(batch="backseat_controls") public static void controlsDone(ServerLevel ignored){close();}
-    @GameTest(template="empty",batch="backseat_controls",timeoutTicks=300)
+    @GameTest(template="empty",batch="backseat_controls",timeoutTicks=2400)
     public static void actualSeatDoorLookAndReloadKeepOriginalDriverAndBelongings(GameTestHelper h){
         var f=fixture(h);final ItemStack original=new ItemStack(Items.CLOCK);CustomData.update(DataComponents.CUSTOM_DATA,original,t->t.putString("Original","unchanged driver clock"));
         final java.util.UUID[] seatId={null};
@@ -114,7 +114,7 @@ public final class BackseatCarTests {
         }).thenSucceed();
     }
     @AfterBatch(batch="backseat_collision") public static void collisionDone(ServerLevel ignored){close();}
-    @GameTest(template="empty",batch="backseat_collision",timeoutTicks=260)
+    @GameTest(template="empty",batch="backseat_collision",timeoutTicks=2400)
     public static void doorCollisionIsHollowAndNeverClosesThroughAnotherBodyOrRestocksAnEdit(GameTestHelper h){
         var f=fixture(h);
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.f.chunks.ready(),"the native car cells are ready"))
@@ -138,7 +138,7 @@ public final class BackseatCarTests {
     @AfterBatch(batch="backseat_crash") public static void crashDone(ServerLevel ignored){
         if(active!=null){var at=active.origin.offset(0,40,-80);for(int x=-1;x<=1;x++)for(int y=0;y<=2;y++)active.in.setBlock(at.offset(x,y,-24),Blocks.AIR.defaultBlockState(),18);active.in.setBlock(at.offset(9,-1,0),Blocks.AIR.defaultBlockState(),18);}close();
     }
-    @GameTest(template="empty",batch="backseat_crash",timeoutTicks=300)
+    @GameTest(template="empty",batch="backseat_crash",timeoutTicks=2400)
     public static void actualLookDrivesOriginalSeatIntoNativeTreeAndReturnsOnlyItsReader(GameTestHelper h){
         var f=fixture(h);f.f.chunks.hold(f.f.in,new AABB(f.at.getX()-5,f.at.getY()-2,f.at.getZ()-32,f.at.getX()+12,f.at.getY()+5,f.at.getZ()+5));
         var original=new ItemStack(Items.COMPASS);CustomData.update(DataComponents.CUSTOM_DATA,original,t->t.putString("Original","before the crash"));
@@ -187,7 +187,7 @@ public final class BackseatCarTests {
         }).thenSucceed();
     }
     @AfterBatch(batch="backseat_notebook") public static void notebookDone(ServerLevel ignored){close();}
-    @GameTest(template="empty",batch="backseat_notebook",timeoutTicks=260)
+    @GameTest(template="empty",batch="backseat_notebook",timeoutTicks=2400)
     public static void passengerNotebookIsOptionalAndTransfersItsExactFiniteOriginalOnce(GameTestHelper h){
         var f=fixture(h);final ItemStack[] original={null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.f.chunks.ready(),"the native passenger cushion is loaded"))

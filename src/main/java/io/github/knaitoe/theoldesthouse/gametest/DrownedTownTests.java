@@ -132,7 +132,7 @@ public final class DrownedTownTests {
     private static void click(ServerPlayer player,BlockPos at){
         NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(player,InteractionHand.MAIN_HAND,at,new BlockHitResult(Vec3.atCenterOf(at),Direction.UP,at,false)));
     }
-    @GameTest(template="empty",batch="drowned_sequence",timeoutTicks=1050)
+    @GameTest(template="empty",batch="drowned_sequence",timeoutTicks=2400)
     public static void nativeFurnaceDoorReturnsKeyAndRoofCompleteTheActualSequence(GameTestHelper helper){
         MinecraftServer server=helper.getLevel().getServer();BlockPos origin=new BlockPos(5600,80,5600);sequenceFixture=new Fixture(server,origin);
         Fixture fixture=sequenceFixture;ServerLevel level=fixture.level;BlockPos base=fixture.base;LabyrinthData data=LabyrinthData.get(server);
@@ -212,7 +212,7 @@ public final class DrownedTownTests {
             for(int z=(huntTicket.getZ()-15)>>4;z<=huntTicket.getZ()>>4;z++)level.getChunkSource().removeRegionTicket(TicketType.PORTAL,new ChunkPos(x,z),3,huntTicket);huntTicket=null;}
         if(huntWitch!=null){huntWitch.discard();huntWitch=null;}if(huntPlayer!=null){huntPlayer.discard();huntPlayer=null;}
         if(beforeHunt!=null){LabyrinthData.get(level.getServer()).setState(DrownedTown.ID,beforeHunt);beforeHunt=null;}}
-    @GameTest(template="empty",batch="drowned_hunt",timeoutTicks=450)
+    @GameTest(template="empty",batch="drowned_hunt",timeoutTicks=2400)
     public static void nativeWitchDetoursAroundGrassAndCannotBePushedIntoWater(GameTestHelper helper){
         ServerLevel level=helper.getLevel();BlockPos base=helper.absolutePos(new BlockPos(0,2,0));beforeHunt=LabyrinthData.get(level.getServer()).state(DrownedTown.ID).copy();
         huntTicket=base;

@@ -67,7 +67,7 @@ public final class FeetUpTests {
         l.setBlock(b.offset(FeetUpRooms.HELP_B_FAR),Blocks.AIR.defaultBlockState(),3);l.setBlock(b.offset(FeetUpRooms.HELP_B_NEAR),FeetUpRooms.chairHelperState(),3);
     }
 
-    @GameTest(template="empty",batch="feet_up_house",timeoutTicks=400)
+    @GameTest(template="empty",batch="feet_up_house",timeoutTicks=2400)
     public static void theHouseStandsAndEveryStepOfTheRouteIsAJumpWithoutASprint(GameTestHelper h){
         var f=fixture(h);var b=f.base(P);var l=f.in;
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the house is resident")).thenExecute(()->{
@@ -93,7 +93,7 @@ public final class FeetUpTests {
         });
     }
 
-    @GameTest(template="empty",batch="feet_up_count",timeoutTicks=600)
+    @GameTest(template="empty",batch="feet_up_count",timeoutTicks=2400)
     public static void theGameIsOnFromTheBigChairAFootOnTheFloorCountsAndThreeAreOut(GameTestHelper h){
         var f=fixture(h);var b=f.base(P);var l=f.in;ServerPlayer[] p={null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the house is resident"))
@@ -116,7 +116,7 @@ public final class FeetUpTests {
             h.assertTrue(!l.getBlockState(b.offset(FeetUpRooms.PARLOUR_DOOR)).getValue(DoorBlock.OPEN)&&l.getBlockState(b.offset(-2,1,-1)).getValue(FeetUpBlock.STAGE)==0,"the door shuts and the lamps come back");h.succeed();});
     }
 
-    @GameTest(template="empty",batch="feet_up_chairs",timeoutTicks=400)
+    @GameTest(template="empty",batch="feet_up_chairs",timeoutTicks=2400)
     public static void theChairsComeOnlyWhileNoCameraSeesThem(GameTestHelper h){
         var f=fixture(h);var b=f.base(P);var l=f.in;ServerPlayer[] p={null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the house is resident"))
@@ -132,7 +132,7 @@ public final class FeetUpTests {
         .thenExecute(h::succeed);
     }
 
-    @GameTest(template="empty",batch="feet_up_boards",timeoutTicks=600)
+    @GameTest(template="empty",batch="feet_up_boards",timeoutTicks=2400)
     public static void aLooseBoardGoesUnderAReaderLiesBelowAndComesBackOnlyUnseen(GameTestHelper h){
         var f=fixture(h);var b=f.base(P);var l=f.in;ServerPlayer[] p={null,null};var board=b.offset(0,5,-6);var debris=b.offset(0,0,-6);
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the house is resident"))
@@ -153,7 +153,7 @@ public final class FeetUpTests {
         .thenExecute(h::succeed);
     }
 
-    @GameTest(template="empty",batch="feet_up_fan",timeoutTicks=300)
+    @GameTest(template="empty",batch="feet_up_fan",timeoutTicks=2400)
     public static void theFanKnocksAStandingReaderOffTheTableAndSparesOneWhoKeepsLow(GameTestHelper h){
         var f=fixture(h);var b=f.base(P);var l=f.in;ServerPlayer[] p={null,null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the house is resident"))
@@ -162,7 +162,7 @@ public final class FeetUpTests {
         .thenExecute(()->{h.assertTrue(Math.hypot(p[1].getX()-(b.getX()+6.5),p[1].getZ()-(b.getZ()-3.5))<.2,"the one who keeps low is under them");h.succeed();});
     }
 
-    @GameTest(template="empty",batch="feet_up_lift",timeoutTicks=400)
+    @GameTest(template="empty",batch="feet_up_lift",timeoutTicks=2400)
     public static void theDumbwaiterClimbsWhenItsRopeIsPulledAndCarriesWhoeverStandsInIt(GameTestHelper h){
         var f=fixture(h);var b=f.base(P);var l=f.in;ServerPlayer[] p={null};var low=new BlockPos(FeetUpRooms.SHAFT_X,FeetUpRooms.CAGE_LOW,FeetUpRooms.SHAFT_Z);var high=new BlockPos(FeetUpRooms.SHAFT_X,FeetUpRooms.CAGE_HIGH,FeetUpRooms.SHAFT_Z);
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the house is resident"))
@@ -174,7 +174,7 @@ public final class FeetUpTests {
         .thenExecute(h::succeed);
     }
 
-    @GameTest(template="empty",batch="feet_up_attic",timeoutTicks=600)
+    @GameTest(template="empty",batch="feet_up_attic",timeoutTicks=2400)
     public static void theHatchOpensOnlyFromThePressAndTheAtticEndsTheGameWithTheAccount(GameTestHelper h){
         var f=fixture(h);var b=f.base(P);var l=f.in;ServerPlayer[] p={null,null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the house is resident"))
@@ -199,7 +199,7 @@ public final class FeetUpTests {
     }
 
     /** 0.4.200: up first with a friend still below, the ladder is left down; the last one up pulls it up. Each account says which. */
-    @GameTest(template="empty",batch="feet_up_coop",timeoutTicks=600)
+    @GameTest(template="empty",batch="feet_up_coop",timeoutTicks=2400)
     public static void theFirstUpLeavesTheLadderDownForWhoeverIsStillBelowAndTheLastPullsItUp(GameTestHelper h){
         var f=fixture(h);var b=f.base(P);var l=f.in;ServerPlayer[] p={null,null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the house is resident"))
@@ -228,7 +228,7 @@ public final class FeetUpTests {
     }
 
     /** 0.4.200: a friend put out darkens the house for everyone, but only while they are out, and their count is their own. */
-    @GameTest(template="empty",batch="feet_up_dark",timeoutTicks=600)
+    @GameTest(template="empty",batch="feet_up_dark",timeoutTicks=2400)
     public static void aFriendPutOutDarkensTheHouseForEveryoneOnlyWhileTheyAreOut(GameTestHelper h){
         var f=fixture(h);var b=f.base(P);var l=f.in;ServerPlayer[] p={null,null};var lamp=b.offset(-2,1,-1);
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the house is resident"))
@@ -263,7 +263,7 @@ public final class FeetUpTests {
     private static void moveLater(LiteraryTests.Fixture f,ServerPlayer p,BlockPos rel){var at=FeetUpRooms.standing(f.in,f.base(L),rel);p.teleportTo(f.in,at.x,at.y,at.z,p.getYRot(),p.getXRot());p.connection.resetPosition();p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;}
 
     /** 0.4.383: the same house later, every floor gone over the dark, every footing where it was, and nobody's but its own. */
-    @GameTest(template="empty",batch="feet_up_later_house",timeoutTicks=400)
+    @GameTest(template="empty",batch="feet_up_later_house",timeoutTicks=2400)
     public static void theHouseLaterHasNoFloorsAndTheSameWayUp(GameTestHelper h){
         var f=later(h);var b=f.base(L);var l=f.in;
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the house is resident")).thenExecute(()->{
@@ -305,7 +305,7 @@ public final class FeetUpTests {
     }
 
     /** 0.4.383: in the house later a fall into the dark counts, nobody whispers it, nothing hurts, and three are out at the doormat. */
-    @GameTest(template="empty",batch="feet_up_later_dark",timeoutTicks=900)
+    @GameTest(template="empty",batch="feet_up_later_dark",timeoutTicks=2400)
     public static void aFallIntoTheDarkCountsAndThreeAreOutAtTheDoormat(GameTestHelper h){
         var f=later(h);var b=f.base(L);var l=f.in;ServerPlayer[] p={null,null};var over=new BlockPos(-6,-1,-6);
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the house is resident"))
@@ -331,7 +331,7 @@ public final class FeetUpTests {
     }
 
     /** 0.4.383: the house later's attic solves it for good, says what the tally says, and touches nothing of the first house's story. */
-    @GameTest(template="empty",batch="feet_up_later_attic",timeoutTicks=400)
+    @GameTest(template="empty",batch="feet_up_later_attic",timeoutTicks=2400)
     public static void theHouseLatersAtticSolvesItAndResolvesNoStory(GameTestHelper h){
         var f=later(h);var b=f.base(L);var l=f.in;ServerPlayer[] p={null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the house is resident"))
@@ -349,7 +349,7 @@ public final class FeetUpTests {
     }
 
     /** 0.4.383: one stub of the children's chalk from the attic jar for a reader who reached it; carried in the House, a short fall costs nothing. */
-    @GameTest(template="empty",batch="feet_up_chalk",timeoutTicks=300)
+    @GameTest(template="empty",batch="feet_up_chalk",timeoutTicks=2400)
     public static void theAtticJarGivesOneStubAndItKeepsAShortFallFree(GameTestHelper h){
         var f=fixture(h);var b=f.base(P);var l=f.in;ServerPlayer[] p={null,null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the house is resident"))

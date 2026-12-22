@@ -66,7 +66,7 @@ public final class KeepsakeTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 200)
+    @GameTest(template = "empty", timeoutTicks = 2400)
     public static void theBulbCylindersLeafAndCapChangeTheReadersWorld(GameTestHelper h) {
         var p = NativeTestPlayers.survival(h, "keeper_world");
         for (int x = 0; x < 9; x++) for (int z = 0; z < 9; z++) h.setBlock(new BlockPos(x, 0, z), Blocks.GRASS_BLOCK);

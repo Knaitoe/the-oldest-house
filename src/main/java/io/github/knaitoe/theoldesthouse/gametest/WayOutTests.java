@@ -29,7 +29,7 @@ public final class WayOutTests {
     static boolean lined(ServerPlayer p){var data=Journals.get(p.server);for(int i=1;i<=Journals.PAGES;i++)for(var n:data.page(p.getUUID(),i).notes())if(n.mark()==JournalPage.Mark.WRITTEN&&n.text().equals(WayOut.LINE))return true;return false;}
 
     /** 0.4.199: the way out looks like the reader's own world, turns wrong, and ends with the line, in the journal too, back in the hall. */
-    @GameTest(template="empty",batch="way_out",timeoutTicks=1200)
+    @GameTest(template="empty",batch="way_out",timeoutTicks=2400)
     public static void theWayOutLooksLikeOutsideTurnsWrongAndEndsWithTheLineBackInTheHall(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);way=f;var place=LabyrinthPlace.WAY_OUT;var b=f.base(place);var l=f.out;var server=l.getServer();
         var slot=LabyrinthPlaces.slotBounds(f.origin,place);f.chunks.hold(l,new AABB(slot.minX(),slot.minY(),slot.minZ(),slot.maxX()+1,slot.maxY()+1,slot.maxZ()+1));

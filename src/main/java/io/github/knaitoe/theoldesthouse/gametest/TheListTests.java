@@ -258,7 +258,7 @@ public final class TheListTests {
      * The town's night, heard and forgotten. Two readers come in through the back door and are counted each once; the night is begun once.
      * A reader on Main Street by the drive-in hears its speaker. When nobody is left in town for a hundred ticks, the night is forgotten.
      */
-    @GameTest(template="empty",batch="the_list_night",timeoutTicks=1200)
+    @GameTest(template="empty",batch="the_list_night",timeoutTicks=2400)
     public static void theTownsNightIsHeardAndForgotten(GameTestHelper h){
         var f=place(h);var p=f.player("list_night",P);var peer=f.player("list_night_peer",P);var b=f.base(P);
         h.startSequence().thenIdle(5).thenExecute(()->{

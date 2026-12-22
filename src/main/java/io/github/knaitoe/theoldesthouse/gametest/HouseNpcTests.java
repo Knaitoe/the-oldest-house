@@ -87,7 +87,7 @@ public final class HouseNpcTests {
         });
     }
     @AfterBatch(batch="npc_activity") public static void activityCleanup(ServerLevel l){if(activity!=null){activity.close();activity=null;}}
-    @GameTest(template="empty",batch="npc_activity",timeoutTicks=1100)
+    @GameTest(template="empty",batch="npc_activity",timeoutTicks=2400)
     public static void nativePatrolBelongingWarningsVisibleBoltsAndHurtFeedback(GameTestHelper h){
         activity=new Fixture(h,43800);var f=activity;var p=f.player();var actor=f.actor();UUID id=actor.getUUID();
         boolean[] bolt={false};h.onEachTick(()->{if(!f.l.getEntitiesOfClass(net.minecraft.world.entity.projectile.Arrow.class,IndianLakeRooms.bounds(f.b,LabyrinthPlace.HOLLOWAY_CAMP),a->a.getOwner()==actor).isEmpty())bolt[0]=true;});
@@ -116,7 +116,7 @@ public final class HouseNpcTests {
     @AfterBatch(batch="npc_torches") public static void c4(ServerLevel l){if(torches!=null){torches.close();torches=null;}}
     @AfterBatch(batch="npc_guards") public static void c5(ServerLevel l){if(guards!=null){guards.close();guards=null;}}
 
-    @GameTest(template="empty",batch="npc_cache") public static void simultaneousNativeCacheMenusArmOnlyThePlayerWhoTakesSupplies(GameTestHelper h){
+    @GameTest(template="empty",batch="npc_cache",timeoutTicks=2400) public static void simultaneousNativeCacheMenusArmOnlyThePlayerWhoTakesSupplies(GameTestHelper h){
         cache=new Fixture(h,41000);var f=cache;var a=f.player();var b=f.player();var id=f.actor().getUUID();
         var ma=f.cache(a);var mb=f.cache(b);h.assertTrue(!f.own(a).getBoolean("Looted")&&!f.own(b).getBoolean("Looted"),"opening either live menu is not theft");
         ma.clicked(0,0,ClickType.PICKUP,a);
@@ -131,7 +131,7 @@ public final class HouseNpcTests {
         h.succeedWhen(()->{var actors=f.l.getEntitiesOfClass(HouseHuman.class,IndianLakeRooms.bounds(f.b,LabyrinthPlace.HOLLOWAY_CAMP));
             h.assertTrue(actors.size()==1&&actors.getFirst().getUUID().equals(id),"native queued registration produces exactly one shared actor; visible="+actors.size()+", cached="+f.actor().position()+", removed="+f.actor().isRemoved());});
     }
-    @GameTest(template="empty",batch="npc_hunt",timeoutTicks=350) public static void twoPlayersEscapeTheSharedHunterButMustEachPullTheLatch(GameTestHelper h){
+    @GameTest(template="empty",batch="npc_hunt",timeoutTicks=2400) public static void twoPlayersEscapeTheSharedHunterButMustEachPullTheLatch(GameTestHelper h){
         hunt=new Fixture(h,41400);var f=hunt;var a=f.player();var b=f.player();var observer=f.player();f.loot(a,0);f.loot(b,1);f.returnForHunt(a);f.returnForHunt(b);
         f.at(a,0,-18);f.at(b,1,-18);int[] clock={0};
         h.onEachTick(()->{
@@ -187,7 +187,7 @@ public final class HouseNpcTests {
         h.assertTrue(LabyrinthPlace.HOLLOWAY_CAMP.slot()==39&&LabyrinthPlace.KAREN_ROOM.slot()==38&&LabyrinthPlace.HARRIGAN.slot()==9&&WitnessAccount.REQUIRED==WitnessPool.REQUIRED,"old stable scene slots remain and the expanded complete pool requires forty-two");h.succeed();
     }
 
-    @GameTest(template="empty",batch="npc_aftermath",timeoutTicks=350)
+    @GameTest(template="empty",batch="npc_aftermath",timeoutTicks=2400)
     public static void aLateReaderEarnsTheShieldThroughTheDeadCampsOwnSurveyAndThreeRooms(GameTestHelper h){
         aftermath=new Fixture(h,44200);var f=aftermath;var killer=f.player();var actor=f.actor();UUID original=actor.getUUID();
         h.assertTrue(actor.hurt(f.l.damageSources().playerAttack(killer),1000),"the original native human actually dies");

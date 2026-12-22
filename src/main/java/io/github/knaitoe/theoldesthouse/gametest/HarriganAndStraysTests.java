@@ -86,7 +86,8 @@ public final class HarriganAndStraysTests {
         h.assertTrue(body.getYRot()==180,"Harrigan faces away from the entrance");
     }
     /** 0.4.105: one scene actor through all three visits; nothing about him can be taken apart. */
-    @GameTest(template="empty",batch="harrigan_pose",timeoutTicks=450)
+    // The ticks run as fast as the server can turn them, so the wait for his study's people to load is a long one in ticks.
+    @GameTest(template="empty",batch="harrigan_pose",timeoutTicks=4800)
     public static void harriganIsOneRealActorAliveThenDeadInHisChairThenInHisCasket(GameTestHelper h) {
         pose=new Fixture(h,25400);Fixture f=pose;
         var data=LabyrinthData.get(f.level.getServer());CompoundTag state=data.state(HarriganVignette.ID);

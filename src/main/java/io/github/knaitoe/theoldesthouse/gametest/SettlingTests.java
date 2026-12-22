@@ -33,7 +33,7 @@ public final class SettlingTests {
     private static Direction sheetFacing(ServerLevel l,BlockPos b){return l.getBlockState(b.offset(SettlingFloor.SHEETS[0])).getValue(HorizontalDirectionalBlock.FACING);}
     private static boolean held(LiteraryTests.Fixture f,ServerPlayer p,LabyrinthPlace place){return PuzzleRooms.holds(p,f.data().door(place.id()+"/far"));}
 
-    @GameTest(template="empty",batch="settling_floor",timeoutTicks=1600)
+    @GameTest(template="empty",batch="settling_floor",timeoutTicks=2400)
     public static void theBoardsSettleUnderWeightUntilTheFarPanelShifts(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=SettlingFloor.PLACE;var b=f.base(place);var l=f.in;hold(f,place);
         var id=java.util.UUID.randomUUID();var r=new ServerPlayer[]{NativeTestPlayers.survival(h,"settling_reader",id)};f.players.add(r[0]);

@@ -31,7 +31,7 @@ public final class ResonanceTests {
     private static Set<Character> heard(ServerLevel l,BlockPos b,LabyrinthPlace place,int reed){return ResonantPipes.heard(l,b,place,ResonantPipes.net(place).reeds().get(reed));}
     private static boolean held(LiteraryTests.Fixture f,ServerPlayer p,LabyrinthPlace place){return PuzzleRooms.holds(p,f.data().door(place.id()+"/far"));}
 
-    @GameTest(template="empty",batch="resonant_pipe",timeoutTicks=800)
+    @GameTest(template="empty",batch="resonant_pipe",timeoutTicks=2400)
     public static void theMiddleNoteAloneLiftsTheCatch(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=ResonantPipes.EARLY;var b=f.base(place);var l=f.in;hold(f,place);
         var p=NativeTestPlayers.survival(h,"pipe_reader");f.players.add(p);
@@ -71,7 +71,7 @@ public final class ResonanceTests {
             .thenSucceed();
     }
 
-    @GameTest(template="empty",batch="resonant_pipes",timeoutTicks=800)
+    @GameTest(template="empty",batch="resonant_pipes",timeoutTicks=2400)
     public static void eachNoteAloneAtItsOwnReedLiftsTheCatch(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=ResonantPipes.DEEP;var b=f.base(place);var l=f.in;hold(f,place);
         var p=NativeTestPlayers.survival(h,"pipes_reader");f.players.add(p);

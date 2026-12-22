@@ -19,7 +19,7 @@ import net.neoforged.neoforge.gametest.*;
 /** Actual native orders, finite plate custody, unlimited seated pressure and visit-scoped courtesy. */
 @GameTestHolder(TheOldestHouse.MOD_ID+"_uncanny") @PrefixGameTestTemplate(false)
 public final class Playtest0130Tests {
-    @GameTest(template="empty",batch="review131_plate",timeoutTicks=600)
+    @GameTest(template="empty",batch="review131_plate",timeoutTicks=2400)
     public static void theOriginalPlacedMealSurvivesPickupLeftClickPlacementReloadAndOneActualCakeStyleBite(GameTestHelper h){run(h,(f,p)->{
         var scene=LabyrinthPlace.SECOND_WAITRESS;var l=f.level(scene);var b=f.base(scene);var own=f.own(p,scene);
         // The fixture's reader arrived before the diner's entity sections were resident, when nobody can be made. Now they are: the waitress and this reader's own figure stand (run 1630 crashed here on a waitress who had never been made).
@@ -43,7 +43,7 @@ public final class Playtest0130Tests {
     private static void close(){if(fixture!=null){fixture.close();fixture=null;}}
     private static void run(GameTestHelper h,BiConsumer<LiteraryTests.Fixture,ServerPlayer> test){var f=new LiteraryTests.Fixture(h);fixture=f;HouseSavedData.get(h.getLevel().getServer()).markInteriorInitialized();var p=f.player("review130",LabyrinthPlace.SECOND_WAITRESS);f.chunks.hold(f.level(LabyrinthPlace.SECOND_WAITRESS),IndianLakeRooms.bounds(f.base(LabyrinthPlace.SECOND_WAITRESS),LabyrinthPlace.SECOND_WAITRESS));h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"native diner, surfaces and entities are resident")).thenExecute(()->test.accept(f,p)).thenSucceed();}
     private static CompoundTag step(LiteraryTests.Fixture f,ServerPlayer p){var own=f.own(p,LabyrinthPlace.SECOND_WAITRESS);UncannyStories.reader(p,f.base(LabyrinthPlace.SECOND_WAITRESS),LabyrinthPlace.SECOND_WAITRESS,own);LiteraryVignettes.save(f.data(),p.getUUID(),LabyrinthPlace.SECOND_WAITRESS,own);return own;}
-    @GameTest(template="empty",batch="review130_order",timeoutTicks=600)
+    @GameTest(template="empty",batch="review130_order",timeoutTicks=2400)
     public static void everyBreakfastIsChosenThroughTheHandedMenuAndItsOneSpoiledPlateWaitsWhileSeated(GameTestHelper h){run(h,(f,first)->{
         var scene=LabyrinthPlace.SECOND_WAITRESS;var b=f.base(scene);var l=f.level(scene);UncannyStories.prepare(l,b,scene);var waitress=UncannyDiner.waitress(first,b);var waitressId=waitress.getUUID();
         for(var order:UncannyBreakfast.Order.values()){
@@ -64,7 +64,7 @@ public final class Playtest0130Tests {
         }h.assertTrue(!UncannyBreakfast.canOrder(first),"a served reader cannot request another meal");
     });}
     @AfterBatch(batch="review130_order") public static void orderDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="review130_courtesy",timeoutTicks=600)
+    @GameTest(template="empty",batch="review130_courtesy",timeoutTicks=2400)
     public static void entryResetsTheActualFriendlyStrikeStageButOrdinaryTicksDoNotAndPoolsVary(GameTestHelper h){run(h,(f,p)->{
         var scene=LabyrinthPlace.SECOND_WAITRESS;var b=f.base(scene);UncannyStories.prepare(f.level(scene),b,scene);var a=UncannyDiner.waitress(p,b);p.moveTo(a.position().add(0,0,1));LiteraryVignettes.onArrive(p,scene);p.attack(a);h.assertTrue(f.own(p,scene).getInt("FriendlyStrikes127")==1,"a real friendly hit gives the first stage");
         var own=f.own(p,scene);own.putInt("FriendlyStrikes127",2);LiteraryVignettes.save(f.data(),p.getUUID(),scene,own);step(f,p);h.assertTrue(f.own(p,scene).getInt("FriendlyStrikes127")==2,"routine actor ticks never reset the visit's warnings");

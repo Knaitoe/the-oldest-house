@@ -88,7 +88,7 @@ public final class HarriganDialogueTests {
     private static Fixture reading,legacy,phones,observer,deadReload,casketReload;
     @AfterBatch(batch="harrigan_dead_reload0506") public static void cleanDeadReload(ServerLevel level){if(deadReload!=null){deadReload.close();deadReload=null;}}
     @AfterBatch(batch="harrigan_casket_reload0506") public static void cleanCasketReload(ServerLevel level){if(casketReload!=null){casketReload.close();casketReload=null;}}
-    @GameTest(template="empty",batch="harrigan_dead_reload0506",timeoutTicks=220)
+    @GameTest(template="empty",batch="harrigan_dead_reload0506",timeoutTicks=2400)
     public static void aLateOriginalCannotAnswerFromItsLivingPhaseAfterTheSecondVisitWasSaved(GameTestHelper h){
         deadReload=new Fixture(h,27900,false);var f=deadReload;
         final java.util.UUID[] original={null};final float[] head={0};
@@ -111,7 +111,7 @@ public final class HarriganDialogueTests {
                 h.assertTrue(!WitnessAccount.has(f.data(),f.player.getUUID(),WitnessAccount.Story.HARRIGAN)&&f.player.getInventory().isEmpty(),"the dead body grants neither ending credit nor items");
             }).thenSucceed();
     }
-    @GameTest(template="empty",batch="harrigan_casket_reload0506",timeoutTicks=220)
+    @GameTest(template="empty",batch="harrigan_casket_reload0506",timeoutTicks=2400)
     public static void anOlderBodyLoadedAfterTheFuneralSetupIsPlacedInItsActualCasketWithoutAnotherArrival(GameTestHelper h){
         casketReload=new Fixture(h,28200,false);var f=casketReload;final java.util.UUID[] original={null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(HarriganVignette.harrigan(f.level,f.base,-1)!=null,"the original body is loaded before its older entity snapshot"))

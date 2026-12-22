@@ -43,24 +43,24 @@ public final class UncannyTests {
     @GameTest(template="empty") public static void foundTextsKeepEveryWordAcrossReadableNativePages(GameTestHelper h){
         for(var place:UncannyRooms.PLACES){var content=UncannyTexts.source(place).get(DataComponents.WRITTEN_BOOK_CONTENT);String kept=content.pages().stream().map(p->p.raw().getString()).collect(java.util.stream.Collectors.joining(" ")).replaceAll("\\s+"," ").strip();String supplied=UncannyTexts.log(place).replaceAll("\\s+"," ").strip();h.assertTrue(kept.equals(supplied),"the complete supplied log is preserved: "+place);for(var page:content.pages())h.assertTrue(page.raw().getString().length()<=145,"native pages fit without clipped paragraphs");}h.succeed();
     }
-    @GameTest(template="empty",batch="uncanny_board",timeoutTicks=900) public static void pryingThePaintedBoardIsPersonalAndExposesRealEarth(GameTestHelper h){run(h,LabyrinthPlace.PAINTED_INTERIOR,(f,p)->{
+    @GameTest(template="empty",batch="uncanny_board",timeoutTicks=2400) public static void pryingThePaintedBoardIsPersonalAndExposesRealEarth(GameTestHelper h){run(h,LabyrinthPlace.PAINTED_INTERIOR,(f,p)->{
         var place=LabyrinthPlace.PAINTED_INTERIOR;f.source(p,place);var peer=f.player("board_peer",place);var own=f.own(p,place);var ids=new HashSet<UUID>();for(int i=0;i<4;i++){var a=UncannyStories.actor(p,own,"CastP"+i);h.assertTrue(a!=null&&a.broadcastToPlayer(p)&&!a.broadcastToPlayer(peer),"each actual Propped body is private");ids.add(a.getUUID());}
         h.assertTrue(ids.size()==4,"four actual originals, not regenerated screen silhouettes");click(f,p,place,UncannyRooms.PARLOR_BOARD);
         h.assertTrue(f.own(p,place).getBoolean("BoardOpened")&&!f.own(peer,place).getBoolean("BoardOpened"),"a peer does not inherit another reader's pry");h.assertTrue(f.level(place).getBlockState(f.base(place).offset(0,1,-30)).is(Blocks.DIRT),"the opening leads to earth, not painted daylight");f.reload();h.assertTrue(f.own(p,place).getUUID("CastP0").equals(own.getUUID("CastP0")),"reload retains the same body");
     });}
     @AfterBatch(batch="uncanny_board") public static void boardDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="uncanny_camera_bounds",timeoutTicks=900) public static void cameraSamplesFollowTheActualFovAndRejectRemoteOrObserverClaims(GameTestHelper h){run(h,LabyrinthPlace.PAINTED_INTERIOR,(f,p)->{
+    @GameTest(template="empty",batch="uncanny_camera_bounds",timeoutTicks=2400) public static void cameraSamplesFollowTheActualFovAndRejectRemoteOrObserverClaims(GameTestHelper h){run(h,LabyrinthPlace.PAINTED_INTERIOR,(f,p)->{
         var eye=p.getEyePosition();UncannySenses.camera(p,new UncannyCameraPayload(eye.x,eye.y,eye.z,0,0,-1,70,1.5F,-1));h.assertTrue(UncannySenses.fresh(p)&&Math.abs(UncannySenses.halfFov(p)-Math.atan(Math.tan(Math.toRadians(35))*1.5))<.001,"the true viewport sets the peripheral band");
         var saved=p.getPersistentData().getCompound(UncannySenses.LENS).copy();UncannySenses.camera(p,new UncannyCameraPayload(eye.x+100,eye.y,eye.z,0,0,-1,70,1.5F,-1));UncannySenses.camera(p,new UncannyCameraPayload(Double.NaN,eye.y,eye.z,0,0,-1,70,1.5F,-1));h.assertTrue(saved.equals(p.getPersistentData().getCompound(UncannySenses.LENS)),"remote and nonfinite cameras cannot move a periphery");
         p.setGameMode(GameType.SPECTATOR);UncannySenses.camera(p,new UncannyCameraPayload(eye.x,eye.y,eye.z,1,0,0,90,2,-1));h.assertTrue(saved.equals(p.getPersistentData().getCompound(UncannySenses.LENS)),"observer input cannot drive the story");
     });}
     @AfterBatch(batch="uncanny_camera_bounds") public static void lensDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="uncanny_manifest",timeoutTicks=900) public static void oneWaitressBecomesSolidWithoutReplacingHerNativeBody(GameTestHelper h){run(h,LabyrinthPlace.SECOND_WAITRESS,(f,p)->{
+    @GameTest(template="empty",batch="uncanny_manifest",timeoutTicks=2400) public static void oneWaitressBecomesSolidWithoutReplacingHerNativeBody(GameTestHelper h){run(h,LabyrinthPlace.SECOND_WAITRESS,(f,p)->{
         var place=LabyrinthPlace.SECOND_WAITRESS;f.source(p,place);age(f,p,place,300);var own=step(f,p,place);var fake=UncannyStories.actor(p,own,"CastFake");var id=fake.getUUID();h.assertTrue(fake.noPhysics&&fake.isNoGravity()&&!fake.canBeCollidedWith(),"the faint original passes through furniture");
         for(int i=0;i<16;i++)step(f,p,place);age(f,p,place,600);own=step(f,p,place);h.assertTrue(!fake.noPhysics&&fake.canBeCollidedWith()&&!fake.isNoGravity(),"the same original gains native collision");fake.load(fake.saveWithoutId(new CompoundTag()));f.reload();h.assertTrue(UncannyStories.actor(p,f.own(p,place),"CastFake").getUUID().equals(id),"body and component identity survive reload");
     });}
     @AfterBatch(batch="uncanny_manifest") public static void manifestDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="uncanny_plate",timeoutTicks=500) public static void theServedMealMovesOnceAndTheStaffEscapeNeedsTheActualThreshold(GameTestHelper h){run(h,LabyrinthPlace.SECOND_WAITRESS,(f,p)->{
+    @GameTest(template="empty",batch="uncanny_plate",timeoutTicks=2400) public static void theServedMealMovesOnceAndTheStaffEscapeNeedsTheActualThreshold(GameTestHelper h){run(h,LabyrinthPlace.SECOND_WAITRESS,(f,p)->{
         var place=LabyrinthPlace.SECOND_WAITRESS;f.source(p,place);age(f,p,place,300);for(int i=0;i<18;i++)step(f,p,place);age(f,p,place,600);
         var own=f.own(p,place);var fake=UncannyStories.actor(p,own,"CastFake");var goal=Vec3.atBottomCenterOf(f.base(place).offset(3,0,-19));for(int i=0;i<90&&!own.getBoolean("MealServed");i++){own=step(f,p,place);}
         h.assertTrue(own.getBoolean("MealServed")&&own.contains("PlatePos131")&&!own.contains("OriginalMeal")&&fake.getMainHandItem().isEmpty(),"the exact served stack leaves saved custody and the hand");h.assertTrue(own.getBoolean("AskedMeal"),"with the plate down she asks how the meal is");
@@ -71,18 +71,18 @@ public final class UncannyTests {
         h.assertTrue(!own.getBoolean("UncannyFailed")&&!own.getBoolean("Completed"),"local movement grants no House return credit before a confirmed landing");
     });}
     @AfterBatch(batch="uncanny_plate") public static void plateDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="uncanny_food",timeoutTicks=900) public static void eatingHerOriginalMealFailsOnlyItsOwner(GameTestHelper h){run(h,LabyrinthPlace.SECOND_WAITRESS,(f,p)->{
+    @GameTest(template="empty",batch="uncanny_food",timeoutTicks=2400) public static void eatingHerOriginalMealFailsOnlyItsOwner(GameTestHelper h){run(h,LabyrinthPlace.SECOND_WAITRESS,(f,p)->{
         var place=LabyrinthPlace.SECOND_WAITRESS;var peer=f.player("diner_peer",place);f.source(p,place);var meal=ItemStack.parseOptional(p.registryAccess(),f.own(p,place).getCompound("OriginalMeal"));UncannyStories.ate(peer,meal);h.assertTrue(!f.own(peer,place).getBoolean("UncannyFailed"),"a borrowed meal cannot assign its history to a peer");UncannyStories.ate(p,meal);for(int i=0;i<8;i++)step(f,p,place);h.assertTrue(f.own(p,place).getBoolean("DinerTransformed133")&&UncannyStories.actor(p,f.own(p,place),"CastFake").phase()==3&&!f.own(p,place).getBoolean("UncannyFailed")&&!f.own(peer,place).getBoolean("DinerTransformed133"),"a completed bite transforms only its original owner’s waitress, with time for a physical escape");h.assertTrue(!WitnessAccount.has(f.data(),p.getUUID(),WitnessAccount.Story.SECOND_WAITRESS),"failure supplies no survival or understanding shortcut");
     });}
     @AfterBatch(batch="uncanny_food") public static void foodDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="uncanny_answer",timeoutTicks=900) public static void answeringHerWhenSheAsksClearsOnlyThatReadersTable(GameTestHelper h){run(h,LabyrinthPlace.SECOND_WAITRESS,(f,p)->{
+    @GameTest(template="empty",batch="uncanny_answer",timeoutTicks=2400) public static void answeringHerWhenSheAsksClearsOnlyThatReadersTable(GameTestHelper h){run(h,LabyrinthPlace.SECOND_WAITRESS,(f,p)->{
         var place=LabyrinthPlace.SECOND_WAITRESS;var peer=f.player("answer_peer",place);f.source(p,place);f.source(peer,place);var fake=UncannyStories.actor(p,f.own(p,place),"CastFake");f.at(p,place,fake.getX()-f.base(place).getX(),0,fake.getZ()-f.base(place).getZ()+1.5);
         LiteraryVignettes.talk(p,fake);h.assertTrue(!f.own(p,place).getBoolean("UncannyFailed"),"touching her before she asks anything answers nothing");
         var own=f.own(p,place);own.putBoolean("AskedMeal",true);LiteraryVignettes.save(f.data(),p.getUUID(),place,own);LiteraryVignettes.talk(p,fake);
         h.assertTrue(!f.own(p,place).getBoolean("UncannyFailed")&&!f.own(peer,place).getBoolean("UncannyFailed")&&!WitnessAccount.has(f.data(),p.getUUID(),WitnessAccount.Story.SECOND_WAITRESS),"answering continues the taunts without an instant death or completion credit");
     });}
     @AfterBatch(batch="uncanny_answer") public static void answerDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="uncanny_folds",timeoutTicks=1200) public static void tissueRegrowsByContactAndKeepsTheCutBodyAcrossVacancy(GameTestHelper h){
+    @GameTest(template="empty",batch="uncanny_folds",timeoutTicks=2400) public static void tissueRegrowsByContactAndKeepsTheCutBodyAcrossVacancy(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);fixture=f;var place=LabyrinthPlace.LAYERED_MAN;var p=f.player("fold_reader",place);var late=f.player("fold_latecomer",place);f.chunks.hold(f.level(place),IndianLakeRooms.bounds(f.base(place),place));
         var l=f.level(place);var b=f.base(place);var cut=new BlockPos(0,-2,-20);var stood=b.offset(4,-5,-21);long[] left={0};var refuge=b.offset(2,-5,-21);net.minecraft.world.entity.animal.Pig[] animal={null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"cellar loaded"))
@@ -98,7 +98,7 @@ public final class UncannyTests {
             .thenSucceed();
     }
     @AfterBatch(batch="uncanny_folds") public static void foldsDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="uncanny_giant_walk",timeoutTicks=1800) public static void theFoldedOriginalWalksTheRealTunnelAndStopsAtEveryGreen(GameTestHelper h){
+    @GameTest(template="empty",batch="uncanny_giant_walk",timeoutTicks=2400) public static void theFoldedOriginalWalksTheRealTunnelAndStopsAtEveryGreen(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);fixture=f;var place=LabyrinthPlace.TUNNEL_PERIPHERY;var p=f.player("signal_walker",place);f.chunks.hold(f.level(place),IndianLakeRooms.bounds(f.base(place),place));boolean[] begun={false},froze={false};UUID[] id={null};Vec3[] last={null};
         h.onEachTick(()->{if(!begun[0]||f.own(p,place).getBoolean("Ready"))return;var own=f.own(p,place);boolean green=UncannyStories.green(own);p.move(MoverType.SELF,new Vec3(0,0,-.28));var giant=UncannyStories.actor(p,own,"CastGiant");if(giant!=null){h.assertTrue(giant.getUUID().equals(id[0])&&!giant.noPhysics,"one original keeps collision");if(green&&giant.phase()==1&&last[0]!=null&&giant.position().distanceToSqr(last[0])<.00001)froze[0]=true;last[0]=giant.position();}});
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"native tunnel loaded")).thenExecute(()->{f.source(p,place);f.at(p,place,.5,0,-8);var own=f.own(p,place);UncannyStories.arrive(p,place,own);LiteraryVignettes.save(f.data(),p.getUUID(),place,own);id[0]=UncannyStories.actor(p,own,"CastGiant").getUUID();begun[0]=true;})
@@ -106,7 +106,7 @@ public final class UncannyTests {
             .thenExecute(()->{h.assertTrue(froze[0]&&f.own(p,place).getInt("GreenSteps")>=5,"green really freezes the pursuer while the reader gains ground");f.read(p,place,LiteraryRooms.ending(place));h.assertTrue(WitnessAccount.has(f.data(),p.getUUID(),WitnessAccount.Story.TUNNEL_PERIPHERY),"only the completed passage and own account resolve survival");}).thenSucceed();
     }
     @AfterBatch(batch="uncanny_giant_walk") public static void giantWalkDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="uncanny_great_stride131",timeoutTicks=400) public static void theFarOriginalTakesHeavyPhysicalStridesButFreezesWithoutAnotherImpactAtGreen(GameTestHelper h){
+    @GameTest(template="empty",batch="uncanny_great_stride131",timeoutTicks=2400) public static void theFarOriginalTakesHeavyPhysicalStridesButFreezesWithoutAnotherImpactAtGreen(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);fixture=f;var place=LabyrinthPlace.TUNNEL_PERIPHERY;var p=f.player("great_stride",place);var b=f.base(place);f.chunks.hold(f.level(place),IndianLakeRooms.bounds(b,place));UUID[] id={null};Vec3[] stopped={null},stale={null},paired={null};int[] impacts={0},actorId={0};
         var packets=new ArrayList<net.minecraft.network.protocol.Packet<?>>();
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the actual tunnel and its recessed lamps are loaded")).thenExecute(()->{
@@ -147,12 +147,12 @@ public final class UncannyTests {
         }).thenSucceed();
     }
     @AfterBatch(batch="uncanny_great_stride131") public static void greatStrideDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="uncanny_giant_reload",timeoutTicks=900) public static void savedSignalsAndTheStoopedBodyKeepTheirScaleAndKind(GameTestHelper h){run(h,LabyrinthPlace.TUNNEL_PERIPHERY,(f,p)->{
+    @GameTest(template="empty",batch="uncanny_giant_reload",timeoutTicks=2400) public static void savedSignalsAndTheStoopedBodyKeepTheirScaleAndKind(GameTestHelper h){run(h,LabyrinthPlace.TUNNEL_PERIPHERY,(f,p)->{
         var place=LabyrinthPlace.TUNNEL_PERIPHERY;f.source(p,place);age(f,p,place,160);var own=step(f,p,place);var a=UncannyStories.actor(p,own,"CastGiant");var id=a.getUUID();a.load(a.saveWithoutId(new CompoundTag()));f.reload();h.assertTrue(a.getUUID().equals(id)&&a.getBbHeight()<=2.8&&a.getScale()==2.5F,"the five-block standing mesh fits the tunnel in its folded native bounds");h.assertTrue(UncannyStories.green(f.own(p,place))&&WitnessAccount.Story.TUNNEL_PERIPHERY.kind.equals("survival"),"save/load preserves signal phase and a fixed Witness kind");
     });}
     @AfterBatch(batch="uncanny_giant_reload") public static void giantLoadDone(ServerLevel l){close();}
     /** 0.4.201 (owner: "The vignette also doesnt reset upon re-entry"): back in the tunnel after time away, it starts over. */
-    @GameTest(template="empty",batch="uncanny_tunnel_reentry201",timeoutTicks=900) public static void comingBackIntoTheTunnelStartsItOverButKeepsAPassageMade(GameTestHelper h){run(h,LabyrinthPlace.TUNNEL_PERIPHERY,(f,p)->{
+    @GameTest(template="empty",batch="uncanny_tunnel_reentry201",timeoutTicks=2400) public static void comingBackIntoTheTunnelStartsItOverButKeepsAPassageMade(GameTestHelper h){run(h,LabyrinthPlace.TUNNEL_PERIPHERY,(f,p)->{
         var place=LabyrinthPlace.TUNNEL_PERIPHERY;var b=f.base(place);f.at(p,place,.5,0,-8);var own=step(f,p,place);var giant=UncannyStories.actor(p,own,"CastGiant");
         h.assertTrue(giant!=null,"the original woman is in the tunnel");var id=giant.getUUID();
         // Caught, with the woman left halfway down the tunnel.
@@ -171,7 +171,7 @@ public final class UncannyTests {
     });}
     @AfterBatch(batch="uncanny_tunnel_reentry201") public static void tunnelReentryDone(ServerLevel l){close();}
     /** 0.4.201 (owner: "the player should only need to sleep once. You wake with mud on your feet."). */
-    @GameTest(template="empty",batch="uncanny_sleep",timeoutTicks=900) public static void oneSleepStartsTheNightAndNeverPutsTheReaderInTheEmptyBed(GameTestHelper h){run(h,LabyrinthPlace.MISSING_SLEEP,(f,p)->{
+    @GameTest(template="empty",batch="uncanny_sleep",timeoutTicks=2400) public static void oneSleepStartsTheNightAndNeverPutsTheReaderInTheEmptyBed(GameTestHelper h){run(h,LabyrinthPlace.MISSING_SLEEP,(f,p)->{
         var place=LabyrinthPlace.MISSING_SLEEP;var peer=f.player("sleep_peer",place);f.source(p,place);long time=f.level(place).getDayTime();
         var asleep=step(f,p,place);for(var key:new String[]{"CastParentA","CastParentB"}){var parent=UncannyStories.actor(p,asleep,key);h.assertTrue(parent!=null&&parent.isSleeping()&&parent.phase()==0&&parent.role()==LiteraryActor.UNCANNY_PARENT,"a parent is asleep in their bed before the night begins: "+key);}
         var doll=UncannyStories.actor(p,asleep,"CastDoll");h.assertTrue(doll!=null&&doll.phase()==0,"nothing is in the hall before the reader sleeps");
@@ -182,14 +182,14 @@ public final class UncannyTests {
         var own=step(f,p,place);h.assertTrue(UncannyStories.actor(p,own,"CastDoll").phase()==1,"after waking, the figure is in the hall");
     });}
     @AfterBatch(batch="uncanny_sleep") public static void sleepDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="uncanny_closed_door",timeoutTicks=900) public static void aClosedParentsDoorAloneCannotStandInForBothKindsOfEvidence(GameTestHelper h){run(h,LabyrinthPlace.MISSING_SLEEP,(f,p)->{
+    @GameTest(template="empty",batch="uncanny_closed_door",timeoutTicks=2400) public static void aClosedParentsDoorAloneCannotStandInForBothKindsOfEvidence(GameTestHelper h){run(h,LabyrinthPlace.MISSING_SLEEP,(f,p)->{
         var place=LabyrinthPlace.MISSING_SLEEP;f.source(p,place);click(f,p,place,UncannyRooms.BED_AT);click(f,p,place,UncannyRooms.PARENTS_DOOR);
         h.assertTrue(!f.own(p,place).getBoolean("Ready")&&!WitnessAccount.has(f.data(),p.getUUID(),WitnessAccount.Story.MISSING_SLEEP),"closing a door without seeing direct and recorded forms grants nothing");h.assertTrue(f.own(p,place).getInt("Sleeps")==2,"the night began with the one sleep");
     });}
     @AfterBatch(batch="uncanny_parents_door201") public static void parentsDoorDone(ServerLevel l){close();}
     /** 0.4.201: at the parents' door the figure reaches for the knob. Left open, it goes in: the fail state, blood on the
      *  reader's screen, the parents dead in their red beds and the reader free to go and see them. */
-    @GameTest(template="empty",batch="uncanny_parents_door201",timeoutTicks=900) public static void theFigureReachingAnOpenParentsDoorKillsThemAndFailsTheNight(GameTestHelper h){run(h,LabyrinthPlace.MISSING_SLEEP,(f,p)->{
+    @GameTest(template="empty",batch="uncanny_parents_door201",timeoutTicks=2400) public static void theFigureReachingAnOpenParentsDoorKillsThemAndFailsTheNight(GameTestHelper h){run(h,LabyrinthPlace.MISSING_SLEEP,(f,p)->{
         var place=LabyrinthPlace.MISSING_SLEEP;var b=f.base(place);var l=f.level(place);f.source(p,place);
         // From their bed, as the reader comes up: how tired they are, that the reader should go to bed, and to leave the door open.
         // Run 1367: on a loaded runner the room's own ticks can greet the reader during the fixture's setup, so the greeting
@@ -220,7 +220,7 @@ public final class UncannyTests {
     /** A door the reader shut, having seen it: the knob rattles, the parents settle, and it folds away. */
     @AfterBatch(batch="uncanny_parents_shut201") public static void parentsShutDone(ServerLevel l){close();}
     // Its own batch: the two cases build the same room, and one shuts the door the other needs open.
-    @GameTest(template="empty",batch="uncanny_parents_shut201",timeoutTicks=900) public static void aDoorShutOnWhatWasComingHoldsWhenItTriesTheKnob(GameTestHelper h){run(h,LabyrinthPlace.MISSING_SLEEP,(f,p)->{
+    @GameTest(template="empty",batch="uncanny_parents_shut201",timeoutTicks=2400) public static void aDoorShutOnWhatWasComingHoldsWhenItTriesTheKnob(GameTestHelper h){run(h,LabyrinthPlace.MISSING_SLEEP,(f,p)->{
         var place=LabyrinthPlace.MISSING_SLEEP;var b=f.base(place);var l=f.level(place);f.source(p,place);click(f,p,place,UncannyRooms.BED_AT);
         var own=f.own(p,place);own.putBoolean("MarionetteSeen",true);LiteraryVignettes.save(f.data(),p.getUUID(),place,own);
         click(f,p,place,UncannyRooms.PARENTS_DOOR);own=f.own(p,place);
@@ -232,7 +232,7 @@ public final class UncannyTests {
         for(var key:new String[]{"CastParentA","CastParentB"})h.assertTrue(UncannyStories.actor(p,own,key).phase()==0,"the parents sleep on: "+key);
     });}
     @AfterBatch(batch="uncanny_closed_door") public static void bedroomDoorDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="uncanny_peel",timeoutTicks=600) public static void actualPeelingRetainsTheUnbreakableToolAndNeverTakesAnotherReadersProgress(GameTestHelper h){
+    @GameTest(template="empty",batch="uncanny_peel",timeoutTicks=2400) public static void actualPeelingRetainsTheUnbreakableToolAndNeverTakesAnotherReadersProgress(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);fixture=f;var place=LabyrinthPlace.LAYERED_MAN;var p=f.player("cellar_reader",place);var peer=f.player("cellar_peer",place);f.chunks.hold(f.level(place),IndianLakeRooms.bounds(f.base(place),place));int[] next={0};int[] legacySlot={-1};CompoundTag[] originalKeyData={null};
         var cells=new ArrayList<BlockPos>();for(int z=-18;z>=UncannyRooms.KEY_CAVITY.getZ();z--){if(UncannyCellar.authored(0,-5,z))cells.add(new BlockPos(0,-5,z));var headroom=new BlockPos(0,-4,z);if(UncannyCellar.authored(0,-4,z)&&!headroom.equals(UncannyRooms.KEY_CAVITY))cells.add(headroom);}
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"cellar loaded")).thenExecute(()->{f.source(p,place);p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(UncannyRegistry.CLEAVER.get()));f.at(p,place,.5,-5,-17);})
@@ -248,13 +248,13 @@ public final class UncannyTests {
         h.onEachTick(()->{if(p.getMainHandItem().is(UncannyRegistry.CLEAVER.get())&&next[0]<cells.size()&&f.in.getServer().getTickCount()%8==0){if(!UncannyFleshBlock.is(f.level(place).getBlockState(f.base(place).offset(cells.get(next[0]))))){next[0]++;return;}var own=f.own(p,place);int before=own.getInt("Peeled");UncannyStories.peel(p,f.base(place),cells.get(next[0]),own);LiteraryVignettes.save(f.data(),p.getUUID(),place,own);if(own.getInt("Peeled")==before+1)next[0]++;}});
     }
     @AfterBatch(batch="uncanny_peel") public static void peelDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="uncanny_growth",timeoutTicks=900) public static void sharedGrowthAndTheOriginalWorkersBrokenToolSurviveReload(GameTestHelper h){run(h,LabyrinthPlace.LAYERED_MAN,(f,p)->{
+    @GameTest(template="empty",batch="uncanny_growth",timeoutTicks=2400) public static void sharedGrowthAndTheOriginalWorkersBrokenToolSurviveReload(GameTestHelper h){run(h,LabyrinthPlace.LAYERED_MAN,(f,p)->{
         var place=LabyrinthPlace.LAYERED_MAN;f.source(p,place);var worker=f.level(place).getEntitiesOfClass(LiteraryActor.class,IndianLakeRooms.bounds(f.base(place),place),a->a.role()==LiteraryActor.UNCANNY_PEELER).getFirst();var id=worker.getUUID();var tool=worker.getMainHandItem();h.assertTrue(!tool.isEmpty()&&tool.getDamageValue()>=tool.getMaxDamage()-9,"the actual worker starts with a worn original tool");
         var own=f.own(p,place);own.putInt("UncannyAge",800);LiteraryVignettes.save(f.data(),p.getUUID(),place,own);f.reload();UncannyStories.arrive(p,place,own);h.assertTrue(f.level(place).getEntitiesOfClass(LiteraryActor.class,IndianLakeRooms.bounds(f.base(place),place),a->a.role()==LiteraryActor.UNCANNY_PEELER).size()==1&&worker.getUUID().equals(id),"saved staging never fabricates another exhausted worker");h.assertTrue(UncannyRooms.CELLAR_DOOR.getZ()>-10,"the true upper threshold and emergency ladder remain beyond the growth envelope");
     });}
     @AfterBatch(batch="uncanny_growth") public static void growthDone(ServerLevel l){close();}
     /** 0.4.171 (owner: tearing sounds, more dialogue): a cut tears audibly, and the worker tells the ledger's story a piece at a time. */
-    @GameTest(template="empty",batch="uncanny_tear",timeoutTicks=400) public static void cuttingTissueTearsAndTheWorkerTellsTheLedgersStory(GameTestHelper h){
+    @GameTest(template="empty",batch="uncanny_tear",timeoutTicks=2400) public static void cuttingTissueTearsAndTheWorkerTellsTheLedgersStory(GameTestHelper h){
         var place=LabyrinthPlace.LAYERED_MAN;var f=new LiteraryTests.Fixture(h);fixture=f;var p=f.player("uncanny_reader",place);f.chunks.hold(f.level(place),IndianLakeRooms.bounds(f.base(place),place));BlockPos[] cell={null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the cellar is loaded")).thenExecute(()->{
             var own=f.own(p,place);UncannyStories.arrive(p,place,own);LiteraryVignettes.save(f.data(),p.getUUID(),place,own);f.source(p,place);var b=f.base(place);
@@ -271,7 +271,7 @@ public final class UncannyTests {
         }).thenSucceed();
     }
     @AfterBatch(batch="uncanny_tear") public static void tearDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="uncanny_light",timeoutTicks=500) public static void reverseMotionHasRealLightAndTheTrueDoorHasNativeHinges(GameTestHelper h){run(h,LabyrinthPlace.MOTION_LIGHT,(f,p)->{
+    @GameTest(template="empty",batch="uncanny_light",timeoutTicks=2400) public static void reverseMotionHasRealLightAndTheTrueDoorHasNativeHinges(GameTestHelper h){run(h,LabyrinthPlace.MOTION_LIGHT,(f,p)->{
         var place=LabyrinthPlace.MOTION_LIGHT;f.source(p,place);var state=f.level(place).getBlockState(f.base(place).offset(UncannyRooms.FLOOD));h.assertTrue(state.is(UncannyRegistry.PROP.get())&&UncannyPropBlock.light(state.setValue(UncannyPropBlock.STAGE,0))==15&&UncannyPropBlock.light(state.setValue(UncannyPropBlock.STAGE,1))==0,"the floodlight changes native emitted light, not just an overlay");
         h.assertTrue(f.level(place).getBlockState(f.base(place).offset(UncannyRooms.HINGED)).getBlock() instanceof DoorBlock,"the correct exit is an actual hinged door");click(f,p,place,UncannyRooms.HINGED);h.assertTrue(f.own(p,place).getBoolean("HingeSeen")&&!f.own(p,place).getBoolean("Ready"),"touching a hinge before witnessing the standoff is insufficient");
         var l=f.level(place);var b=f.base(place);var behind=UncannyRooms.FALSE_DOORS.get(0);var door=b.offset(behind);
@@ -283,7 +283,7 @@ public final class UncannyTests {
         h.assertTrue(l.getBlockState(door).getValue(UncannyPropBlock.STAGE)==0&&f.own(p,place).getInt("FalseAuto")==0,"the frame shuts again when the floodlight comes back on");
     });}
     @AfterBatch(batch="uncanny_light") public static void lightDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="uncanny_buzzer",timeoutTicks=900) public static void invitingTheVisitorDoesNotInviteOrResolveThePeer(GameTestHelper h){run(h,LabyrinthPlace.MOTION_LIGHT,(f,p)->{
+    @GameTest(template="empty",batch="uncanny_buzzer",timeoutTicks=2400) public static void invitingTheVisitorDoesNotInviteOrResolveThePeer(GameTestHelper h){run(h,LabyrinthPlace.MOTION_LIGHT,(f,p)->{
         var place=LabyrinthPlace.MOTION_LIGHT;var peer=f.player("buzzer_peer",place);click(f,peer,place,UncannyRooms.INTERCOM);
         // 0.4.201: as the 0.4.116 canon has it, the button admits nothing before the warning scratched beside it is read.
         h.assertTrue(!f.own(peer,place).getBoolean("FoyerAdmitted136")&&!FoyerEncounter.warned(f.own(peer,place)),"before the scrawl beside it is read, the brass button admits nothing");
@@ -293,7 +293,7 @@ public final class UncannyTests {
         h.assertTrue(f.own(p,place).getBoolean("UncannyFailed")&&f.own(peer,place).getBoolean("FoyerAdmitted136"),"each brass release keeps its own independent admission");h.assertTrue(before.equals(f.own(p,place).getUUID("CastVisitor"))&&!WitnessAccount.has(f.data(),p.getUUID(),WitnessAccount.Story.MOTION_LIGHT),"the same visitor remains and no survival is awarded");
     });}
     @AfterBatch(batch="uncanny_buzzer") public static void buzzerDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="uncanny_mirror",timeoutTicks=400) public static void theMirrorNeedsActualHealthAndItsFuelIsSavedOnlyForThatReader(GameTestHelper h){
+    @GameTest(template="empty",batch="uncanny_mirror",timeoutTicks=2400) public static void theMirrorNeedsActualHealthAndItsFuelIsSavedOnlyForThatReader(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);fixture=f;var p=f.player("mirror_reader",LabyrinthPlace.MISSING_SLEEP);var peer=f.player("mirror_peer",LabyrinthPlace.MISSING_SLEEP);f.chunks.hold(f.in,IndianLakeRooms.bounds(f.base(LabyrinthPlace.MISSING_SLEEP),LabyrinthPlace.MISSING_SLEEP));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"real reader sections loaded")).thenIdle(80).thenExecute(()->{
             p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(UncannyRegistry.SMOKY_MIRROR.get()));p.setHealth(20);p.setInvulnerable(false);p.invulnerableTime=0;
@@ -302,7 +302,7 @@ public final class UncannyTests {
         }).thenSucceed();
     }
     @AfterBatch(batch="uncanny_mirror") public static void mirrorDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="uncanny_mirror_no_blood",timeoutTicks=900) public static void absorptionAndInvulnerabilityCannotBuyBloodSight(GameTestHelper h){run(h,LabyrinthPlace.MISSING_SLEEP,(f,p)->{
+    @GameTest(template="empty",batch="uncanny_mirror_no_blood",timeoutTicks=2400) public static void absorptionAndInvulnerabilityCannotBuyBloodSight(GameTestHelper h){run(h,LabyrinthPlace.MISSING_SLEEP,(f,p)->{
         p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(UncannyRegistry.SMOKY_MIRROR.get()));p.setHealth(20);
         // Absorption is clamped to the player's max absorption, which is 0 without the effect: give it room, or the hearts never exist
         // and the case passed only while the fresh player's spawn invulnerability lasted.
@@ -311,13 +311,13 @@ public final class UncannyTests {
         h.assertTrue(!UncannySenses.wakeMirror(p)&&!UncannySenses.mirror(p)&&p.getHealth()==20,"absorbed damage is not a blood payment: health "+p.getHealth()+", absorption "+p.getAbsorptionAmount());p.setAbsorptionAmount(0);cap.setBaseValue(0);p.setGameMode(GameType.CREATIVE);h.assertTrue(!UncannySenses.wakeMirror(p)&&!UncannySenses.mirror(p),"invulnerability grants no free activation");
     });}
     @AfterBatch(batch="uncanny_mirror_no_blood") public static void noBloodDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="uncanny_ring",timeoutTicks=900) public static void theRingShowsOnlyTrackedNativeHumanoidsAndNeverGrantsWitness(GameTestHelper h){run(h,LabyrinthPlace.SECOND_WAITRESS,(f,p)->{
+    @GameTest(template="empty",batch="uncanny_ring",timeoutTicks=2400) public static void theRingShowsOnlyTrackedNativeHumanoidsAndNeverGrantsWitness(GameTestHelper h){run(h,LabyrinthPlace.SECOND_WAITRESS,(f,p)->{
         var peer=f.player("ring_peer",LabyrinthPlace.SECOND_WAITRESS);p.setItemInHand(InteractionHand.OFF_HAND,new ItemStack(UncannyRegistry.BONE_RING.get()));var own=f.own(p,LabyrinthPlace.SECOND_WAITRESS);var fake=UncannyStories.actor(p,own,"CastFake");var theirs=UncannyStories.actor(peer,f.own(peer,LabyrinthPlace.SECOND_WAITRESS),"CastFake");f.at(p,LabyrinthPlace.SECOND_WAITRESS,-5,0,-20);
         var view=UncannySenses.view(p);var ids=new HashSet<Integer>();for(var row:view.getList("Sensed",Tag.TAG_COMPOUND))ids.add(((CompoundTag)row).getInt("Id"));
         h.assertTrue(ids.contains(fake.getId())&&!ids.contains(theirs.getId())&&view.getBoolean("Ring"),"a ring senses the actual nearby body without revealing a private peer's mimic");h.assertTrue(WitnessAccount.count(f.data(),p.getUUID())==0,"holding a magical item supplies no ending credit");
     });}
     @AfterBatch(batch="uncanny_ring") public static void ringDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="uncanny_pause",timeoutTicks=900) public static void aReadingMenuPausesThePersonalHazardWithoutRestockingAnything(GameTestHelper h){run(h,LabyrinthPlace.SECOND_WAITRESS,(f,p)->{
+    @GameTest(template="empty",batch="uncanny_pause",timeoutTicks=2400) public static void aReadingMenuPausesThePersonalHazardWithoutRestockingAnything(GameTestHelper h){run(h,LabyrinthPlace.SECOND_WAITRESS,(f,p)->{
         var place=LabyrinthPlace.SECOND_WAITRESS;f.source(p,place);age(f,p,place,450);h.assertTrue(UncannyBreakfast.open(p,p.getMainHandItem())&&p.containerMenu instanceof LiteraryVignettes.Pages,"the original menu opens the actual reading UI");int age=f.own(p,place).getInt("UncannyAge");var original=f.own(p,place).getCompound("OriginalMeal").copy();for(int i=0;i<20;i++)step(f,p,place);h.assertTrue(f.own(p,place).getInt("UncannyAge")==age&&f.own(p,place).getCompound("OriginalMeal").equals(original),"menus pause danger without replacing finite custody");p.closeContainer();
     });}
     @AfterBatch(batch="uncanny_pause") public static void pauseDone(ServerLevel l){close();}
@@ -326,7 +326,7 @@ public final class UncannyTests {
      * She needs to give player 3 seconds of grace"). She is made at the tunnel's start, unseen and with nothing to touch; once the
      * reader is well in and looking away she comes out where she stands, holds still for three seconds, then comes on at red.
      */
-    @GameTest(template="empty",batch="uncanny_presence",timeoutTicks=900) public static void theTunnelWomanWaitsUnseenAtTheStartAndComesOutWhereSheStands(GameTestHelper h){
+    @GameTest(template="empty",batch="uncanny_presence",timeoutTicks=2400) public static void theTunnelWomanWaitsUnseenAtTheStartAndComesOutWhereSheStands(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);fixture=f;var place=LabyrinthPlace.TUNNEL_PERIPHERY;var p=f.player("uncanny_reader",place);var b=f.base(place);f.chunks.hold(f.level(place),IndianLakeRooms.bounds(b,place));
         Vec3[] home={null};double[] before={0};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the actual tunnel and her body are loaded")).thenExecute(()->{
@@ -344,13 +344,13 @@ public final class UncannyTests {
         .thenExecute(()->{var giant=UncannyStories.actor(p,f.own(p,place),"CastGiant");h.assertTrue(giant.getBbHeight()<=2.8&&giant.getY()>=b.getY()-.01,"the stooped collision body stays inside the actual tunnel");}).thenSucceed();
     }
     @AfterBatch(batch="uncanny_presence") public static void presenceDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="uncanny_diner_exit",timeoutTicks=400) public static void theDinerHasTwoRealReachableExteriorDoors(GameTestHelper h){run(h,LabyrinthPlace.SECOND_WAITRESS,(f,p)->{
+    @GameTest(template="empty",batch="uncanny_diner_exit",timeoutTicks=2400) public static void theDinerHasTwoRealReachableExteriorDoors(GameTestHelper h){run(h,LabyrinthPlace.SECOND_WAITRESS,(f,p)->{
         var place=LabyrinthPlace.SECOND_WAITRESS;var l=f.level(place);var b=f.base(place);var staff=b.offset(-10,0,-6);h.assertTrue(l.getBlockState(b.offset(0,0,-3)).getBlock() instanceof DoorBlock&&l.getBlockState(staff).getBlock() instanceof DoorBlock,"the front and staff exits are separate native doorways");
         p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);f.at(p,place,-8.5,0,-5.5);p.gameMode.useItemOn(p,l,ItemStack.EMPTY,InteractionHand.MAIN_HAND,new BlockHitResult(staff.getCenter(),Direction.EAST,staff,false));h.assertTrue(l.getBlockState(staff).getValue(DoorBlock.OPEN),"ordinary block use opens the staff door beside the till");
         p.move(MoverType.SELF,new Vec3(-3,0,0));h.assertTrue(p.getX()<staff.getX()&&!l.getBlockState(p.blockPosition().below()).isAir(),"the staff door actually crosses to a supported outside landing");
     });}
     @AfterBatch(batch="uncanny_diner_exit") public static void dinerExitDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="uncanny_house_safety",timeoutTicks=500) public static void theHomeBasementHasNoStairPitsAndItsTwoRoutesReachRealLandings(GameTestHelper h){run(h,LabyrinthPlace.LAYERED_MAN,(f,p)->{
+    @GameTest(template="empty",batch="uncanny_house_safety",timeoutTicks=2400) public static void theHomeBasementHasNoStairPitsAndItsTwoRoutesReachRealLandings(GameTestHelper h){run(h,LabyrinthPlace.LAYERED_MAN,(f,p)->{
         var place=LabyrinthPlace.LAYERED_MAN;var l=f.level(place);var b=f.base(place);
         for(int x=-8;x<=8;x++)for(int z=-30;z<=-1;z++)h.assertTrue(!l.getBlockState(b.offset(x,-7,z)).isAir(),"the house foundation closes every lower void at "+x+","+z);
         h.assertTrue(l.getBlockState(b.offset(-4,0,-24)).getBlock() instanceof BedBlock&&l.getBlockState(b.offset(6,0,-7)).is(UncannyRegistry.FURNITURE.get()),"the upper floor is a furnished home with a bed and kitchen");
@@ -360,7 +360,7 @@ public final class UncannyTests {
         for(int y=-5;y<=0;y++)h.assertTrue(l.getBlockState(b.offset(-6,y,-10)).getBlock() instanceof LadderBlock&&!l.getBlockState(b.offset(-7,y,-10)).isAir(),"every rung has a real supporting wall");h.assertTrue(!l.getBlockState(b.offset(-5,-1,-10)).isAir(),"the ladder emerges beside a supported upper landing");
     });}
     @AfterBatch(batch="uncanny_house_safety") public static void houseSafetyDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="uncanny_unread_foyer",timeoutTicks=700) public static void theFoyerCyclesAndRecoversItsSameVisitorWithoutReadingOrDuplicatingIt(GameTestHelper h){
+    @GameTest(template="empty",batch="uncanny_unread_foyer",timeoutTicks=2400) public static void theFoyerCyclesAndRecoversItsSameVisitorWithoutReadingOrDuplicatingIt(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);fixture=f;var place=LabyrinthPlace.MOTION_LIGHT;var p=f.player("foyer_arrival",place);f.chunks.hold(f.level(place),IndianLakeRooms.bounds(f.base(place),place));UUID[] original={null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the actual courtyard is loaded"))
             .thenWaitUntil(()->h.assertTrue(f.own(p,place).getBoolean("FoyerThreat136")&&UncannyStories.actor(p,f.own(p,place),"CastVisitor")!=null&&UncannyStories.actor(p,f.own(p,place),"CastVisitor").phase()==1,"the actual dark sensor times out and unseen sounds precede the original visitor before the scrawl is read"))

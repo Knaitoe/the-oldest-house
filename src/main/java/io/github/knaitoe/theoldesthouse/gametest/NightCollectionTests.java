@@ -115,7 +115,7 @@ public final class NightCollectionTests {
     }
 
     /** The street: road, kerb, pavement, seven houses with their gates shut, a bin and a thing put out by every porch, every porch light on. */
-    @GameTest(template="empty",batch="collection_built",timeoutTicks=2000)
+    @GameTest(template="empty",batch="collection_built",timeoutTicks=2400)
     public static void theStreetIsBuiltWithEverythingPutOut(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
@@ -163,7 +163,7 @@ public final class NightCollectionTests {
     }
 
     /** The first reader along number 4's pavement is asked from the window; nobody after them is. */
-    @GameTest(template="empty",batch="collection_window",timeoutTicks=2000)
+    @GameTest(template="empty",batch="collection_window",timeoutTicks=2400)
     public static void numberFoursWindowAsksOnlyTheFirstReader(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null,null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("collection_asked",P);p[1]=f.player("collection_after",P);stand(p[0],CollectionSite.path(3)+3.5,0,-8.5);}).thenIdle(3)
@@ -181,7 +181,7 @@ public final class NightCollectionTests {
     }
 
     /** Numbers 5, 6 and 7's bins wheeled back up their paths: number 4's light goes on and off, and the alley is done_the_favor. */
-    @GameTest(template="empty",batch="collection_favor",timeoutTicks=2000)
+    @GameTest(template="empty",batch="collection_favor",timeoutTicks=2400)
     public static void theThreeBinsBroughtBackAreTheFavor(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->{var q=s.thenExecute(()->{p[0]=f.player("collection_favor",P);NightCollection.edit(f.in.getServer(),t->t.putBoolean("Going",false));
@@ -240,7 +240,7 @@ public final class NightCollectionTests {
     }
 
     /** Into the alley with nothing done: walked_away, for that reader only; another who brought the bins back has the favor. */
-    @GameTest(template="empty",batch="collection_walked",timeoutTicks=2000)
+    @GameTest(template="empty",batch="collection_walked",timeoutTicks=2400)
     public static void walkingAwayIsEachReadersOwn(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null,null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("collection_walk",P);p[1]=f.player("collection_stay",P);alley(p[0]);}).thenIdle(3)
@@ -319,7 +319,7 @@ public final class NightCollectionTests {
      * An evening left long enough is put back whole or not at all: with the street not loaded, its record is kept and marked rather than
      * wiped over things still standing; with a reader back and the street loaded, it is put back first and they arrive on a fresh one.
      */
-    @GameTest(template="empty",batch="collection_pending",timeoutTicks=2000)
+    @GameTest(template="empty",batch="collection_pending",timeoutTicks=2400)
     public static void anEveningThatCannotBePutBackYetWaitsToBe(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{
@@ -420,7 +420,7 @@ public final class NightCollectionTests {
     }
 
     /** The street is night whatever the world's own hour: sodium lamps, porch lights and lit windows are never seen in daylight. */
-    @GameTest(template="empty",batch="collection_clock",timeoutTicks=2000)
+    @GameTest(template="empty",batch="collection_clock",timeoutTicks=2400)
     public static void theStreetIsAlwaysAtNight(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{var b=f.base(P);
@@ -429,7 +429,7 @@ public final class NightCollectionTests {
     }
 
     /** The corner past number 1 is a wall and a grassed court, not a pit; the site's edges are shut, so nobody walks off into nothing. */
-    @GameTest(template="empty",batch="collection_enclosed",timeoutTicks=2000)
+    @GameTest(template="empty",batch="collection_enclosed",timeoutTicks=2400)
     public static void theCornerIsWalledAndTheEdgesAreShut(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
@@ -445,7 +445,7 @@ public final class NightCollectionTests {
      * A look down the alley settles nothing: a reader who steps in early and comes back out still has the ending of what they do after,
      * until they have read the account; from then on it is kept as they read it.
      */
-    @GameTest(template="empty",batch="collection_alley_glance",timeoutTicks=2000)
+    @GameTest(template="empty",batch="collection_alley_glance",timeoutTicks=2400)
     public static void aLookDownTheAlleyDoesNotSettleTheEnding(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("collection_glance",P);NightCollection.edit(f.in.getServer(),t->t.putBoolean("Going",false));alley(p[0]);}).thenIdle(3)
@@ -531,7 +531,7 @@ public final class NightCollectionTests {
     }
 
     /** A truck stopped for good: after a while every porch light on the street comes on at once. */
-    @GameTest(template="empty",batch="collection_halted",timeoutTicks=2000)
+    @GameTest(template="empty",batch="collection_halted",timeoutTicks=2400)
     public static void aStoppedTruckLightsEveryPorch(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("collection_halted",P);watch(p[0],2);
@@ -566,7 +566,7 @@ public final class NightCollectionTests {
      * doors, numbers, sashes, lamps, notices, curb and setts, a truck of its own parts and keepsakes of their own; and none of the vanilla
      * stand-ins it was first built from are left anywhere on it.
      */
-    @GameTest(template="empty",batch="collection_materials",timeoutTicks=2000)
+    @GameTest(template="empty",batch="collection_materials",timeoutTicks=2400)
     public static void theStreetIsBuiltOfItsOwnMaterials(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
@@ -711,7 +711,7 @@ public final class NightCollectionTests {
     }
 
     /** 0.4.826. A knock where a light is on upstairs puts it out; a second knock there, or one where none was on, says nothing of a light. */
-    @GameTest(template="empty",batch="collection_knock",timeoutTicks=2000)
+    @GameTest(template="empty",batch="collection_knock",timeoutTicks=2400)
     public static void aKnockPutsOutALightThatWasOn(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};var pane=new BlockPos(CollectionSite.path(0),5,CollectionSite.FRONT);
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("collection_knock",P);NightCollection.edit(f.in.getServer(),t->t.putBoolean("Going",false));

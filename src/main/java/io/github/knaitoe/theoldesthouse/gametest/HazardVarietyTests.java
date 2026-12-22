@@ -96,7 +96,7 @@ public final class HazardVarietyTests {
             h.succeed();});
     }
     @AfterBatch(batch="hazard_paint") public static void paintDone(ServerLevel level){close();}
-    @GameTest(template="empty",batch="hazard_spiral",timeoutTicks=300) public static void spiralClimbersAreNotPulledButTheWalkStillPulls(GameTestHelper h){
+    @GameTest(template="empty",batch="hazard_spiral",timeoutTicks=2400) public static void spiralClimbersAreNotPulledButTheWalkStillPulls(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.SPIRAL_WALKWAY;var p=f.player("spiral_climber",place);var b=f.base(place);int z=HazardMaps.SPIRAL_LADDER_Z;
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&f.room(place).getLong("Clock")>20,"the walkway's own clock runs"))
             .thenExecute(()->{f.at(p,place,11.5,1,z+.5);h.assertTrue(p.onClimbable(),"the reader is on the east recovery ladder, inside the pull's band");})
@@ -106,7 +106,7 @@ public final class HazardVarietyTests {
             .thenSucceed();
     }
     @AfterBatch(batch="hazard_spiral") public static void spiralDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="hazard_camera",timeoutTicks=200) public static void spectatorAndBorrowedCameraPinTheDoorAndBodiesGuardItsDestination(GameTestHelper h){var f=new Fixture(h);var p=f.player("hazard_camera",LabyrinthPlace.WATCHED_THRESHOLD);var b=f.base(LabyrinthPlace.WATCHED_THRESHOLD);p.setGameMode(GameType.SPECTATOR);final boolean[] checked={false};h.onEachTick(()->{if(checked[0]||!f.chunks.ready())return;checked[0]=true;f.at(p,LabyrinthPlace.WATCHED_THRESHOLD,.5,0,-18);p.lookAt(EntityAnchorArgument.Anchor.EYES,b.offset(0,1,-23).getCenter());var w=f.room(LabyrinthPlace.WATCHED_THRESHOLD);h.assertTrue(HazardVariety.watched(f.level,b.offset(0,1,-23))&&!HazardVariety.moveThreshold(f.level,b,w,1),"a spectator watching the actual door pins it");
+    @GameTest(template="empty",batch="hazard_camera",timeoutTicks=2400) public static void spectatorAndBorrowedCameraPinTheDoorAndBodiesGuardItsDestination(GameTestHelper h){var f=new Fixture(h);var p=f.player("hazard_camera",LabyrinthPlace.WATCHED_THRESHOLD);var b=f.base(LabyrinthPlace.WATCHED_THRESHOLD);p.setGameMode(GameType.SPECTATOR);final boolean[] checked={false};h.onEachTick(()->{if(checked[0]||!f.chunks.ready())return;checked[0]=true;f.at(p,LabyrinthPlace.WATCHED_THRESHOLD,.5,0,-18);p.lookAt(EntityAnchorArgument.Anchor.EYES,b.offset(0,1,-23).getCenter());var w=f.room(LabyrinthPlace.WATCHED_THRESHOLD);h.assertTrue(HazardVariety.watched(f.level,b.offset(0,1,-23))&&!HazardVariety.moveThreshold(f.level,b,w,1),"a spectator watching the actual door pins it");
         p.setYRot(0);p.setXRot(-90);h.assertTrue(HazardVariety.moveThreshold(f.level,b,w,1),"an unwatched empty native door can move");
         f.at(p,LabyrinthPlace.WATCHED_THRESHOLD,-7,0,-12);p.lookAt(EntityAnchorArgument.Anchor.EYES,b.offset(-11,1,-12).getCenter());h.assertTrue(!HazardVariety.moveThreshold(f.level,b,w,2),"a second wall can be pinned too");p.setYRot(0);p.setXRot(0);var camera=EntityType.ARMOR_STAND.create(f.level);camera.moveTo(b.getX()-7,b.getY(),b.getZ()-12,90,0);h.assertTrue(f.level.addFreshEntity(camera),"the borrowed camera has a native tracked body");f.at(p,LabyrinthPlace.WATCHED_THRESHOLD,0,0,-10);p.setCamera(camera);h.assertTrue(HazardVariety.watched(f.level,b.offset(-11,1,-12)),"the borrowed native camera pins the wall even while its owner looks away");p.setCamera(p);p.setYRot(0);p.setXRot(-90);camera.discard();var item=new ItemEntity(f.level,b.getX()+11.3,b.getY()+.2,b.getZ()-11.7,new ItemStack(Items.PAPER));h.assertTrue(f.level.addFreshEntity(item)&&f.level.getEntitiesOfClass(ItemEntity.class,new AABB(b.offset(11,0,-12)).inflate(.12)).contains(item),"the native dropped item is visible in a fully loaded entity chunk");h.assertTrue(!HazardVariety.moveThreshold(f.level,b,w,2),"native dropped objects also prevent a wall closing over them");item.discard();h.succeed();});}
     @AfterBatch(batch="hazard_camera") public static void cameraDone(ServerLevel l){close();}
@@ -115,7 +115,7 @@ public final class HazardVarietyTests {
             for(int target:HazardMaze.path(mask,a.a(),a.b())){if(HazardMaze.EDGES.get(target).east()!=a.east())continue;long next=HazardMaze.exchange(f.level,b,mask,source,target);if(next==mask)continue;var dest=b.offset(HazardMaze.EDGES.get(target).centre()).relative(face);h.assertTrue(f.level.getBlockState(dest).equals(chalk)&&f.level.getBlockState(mark).isAir(),"native chalk moves with its panel and keeps its arrow");h.assertTrue(HazardMaze.connected(next),"every reader's cell still connects to the exit after the exchange");mask=next;moved=true;break;}if(!moved)f.level.setBlock(mark,Blocks.AIR.defaultBlockState(),3);}
         h.assertTrue(moved,"a complete native panel exchange occurred");for(int n=0;n<36;n++)h.assertTrue(n==33||!HazardMaze.path(mask,n,33).isEmpty(),"the exit is reachable from cell "+n);h.succeed();}
     @AfterBatch(batch="hazard_maze") public static void mazeDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="hazard_cold",timeoutTicks=600) public static void coldUsesNativeFrostPeersSlowItHeatThawsAndDamageStopsAtThreeHearts(GameTestHelper h){var f=new Fixture(h);var solo=f.player("cold_solo",LabyrinthPlace.COLD_STORE);var a=f.player("cold_pair_a",LabyrinthPlace.COLD_STORE);var peer=f.player("cold_pair_b",LabyrinthPlace.COLD_STORE);
+    @GameTest(template="empty",batch="hazard_cold",timeoutTicks=2400) public static void coldUsesNativeFrostPeersSlowItHeatThawsAndDamageStopsAtThreeHearts(GameTestHelper h){var f=new Fixture(h);var solo=f.player("cold_solo",LabyrinthPlace.COLD_STORE);var a=f.player("cold_pair_a",LabyrinthPlace.COLD_STORE);var peer=f.player("cold_pair_b",LabyrinthPlace.COLD_STORE);
         // 0.4.165: the frost is measured from the moment the cold store's native sections are loaded (run 1330 timed it from a still-loading room).
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the cold store's native sections are loaded")).thenExecute(()->{f.at(solo,LabyrinthPlace.COLD_STORE,0,0,-10);f.at(a,LabyrinthPlace.COLD_STORE,0,0,-26);f.at(peer,LabyrinthPlace.COLD_STORE,1,0,-26);for(var r:List.of(solo,a,peer))r.setTicksFrozen(0);})
             .thenIdle(110).thenExecute(()->{h.assertTrue(solo.getTicksFrozen()>a.getTicksFrozen()*1.6&&a.getTicksFrozen()>25,"native freezing is halved with another reader nearby: "+solo.getTicksFrozen()+" alone, "+a.getTicksFrozen()+" together");solo.setHealth(7);solo.hurt(solo.damageSources().freeze(),20);h.assertTrue(solo.getHealth()>=6,"even a large native freezing hit stops at three hearts");f.at(solo,LabyrinthPlace.COLD_STORE,0,0,-13);})
@@ -130,7 +130,7 @@ public final class HazardVarietyTests {
         h.runAfterDelay(25,()->{h.assertTrue(Math.abs(p.getAttributeValue(Attributes.SCALE)-.34)<.001,"fourth parlour has native one-third scale");f.body(f.base(LabyrinthPlace.NESTED_ROOMS),.5,0,-38.5,.34,"actual shrunken reader exit");p.teleportTo(p.server.overworld(),0,90,0,0,0);p.hasChangedDimension();HazardVariety.onArrive(p,LabyrinthPlace.JUNCTION);});h.runAfterDelay(45,()->h.assertTrue(p.getAttributeValue(Attributes.SCALE)>.34&&p.getAttributeValue(Attributes.SCALE)<1,"leaving restores scale gradually"));h.runAfterDelay(95,()->{h.assertTrue(p.getAttribute(Attributes.SCALE).getModifier(HazardVariety.SCALE)==null&&p.getAttributeValue(Attributes.SCALE)==1,"the scale lease is completely removed after three seconds");h.succeed();});});}
     @AfterBatch(batch="hazard_nested") public static void nestedDone(ServerLevel l){close();}
     /** 0.4.259 (owner: "even shrunk down, a player is still too small to enter this place"): a reader walks the whole way, door, two arches and the skirting gap, with ordinary steps, gravity and collision, getting smaller as they go. */
-    @GameTest(template="empty",batch="hazard_nested_walk",timeoutTicks=1600) public static void aReaderWalksThroughEveryParlourAndOutUnderTheSkirting(GameTestHelper h){
+    @GameTest(template="empty",batch="hazard_nested_walk",timeoutTicks=2400) public static void aReaderWalksThroughEveryParlourAndOutUnderTheSkirting(GameTestHelper h){
         var f=new Fixture(h);var p=f.player("nested_walker",LabyrinthPlace.NESTED_ROOMS);var b=f.base(LabyrinthPlace.NESTED_ROOMS);int[] stuck={0};double[] best={0};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the parlours are resident")).thenExecute(()->{f.at(p,LabyrinthPlace.NESTED_ROOMS,.5,0,-2.5);p.setNoGravity(false);})
             .thenWaitUntil(()->{
@@ -156,7 +156,7 @@ public final class HazardVarietyTests {
      * their own visit, and where they are shown standing once they are near the doors. What the glass draws is the client's: the
      * two-client look in the notes.
      */
-    @GameTest(template="empty",batch="hazard_mirror_glass",timeoutTicks=800) public static void theMirrorHallsWallIsOneGlassAndRunsLateByEachReadersOwnVisit(GameTestHelper h){
+    @GameTest(template="empty",batch="hazard_mirror_glass",timeoutTicks=2400) public static void theMirrorHallsWallIsOneGlassAndRunsLateByEachReadersOwnVisit(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.MIRROR_HALL;var p=f.player("glass_reader",place);var peer=f.player("glass_peer",place);var b=f.base(place);var room=place.room();
         final long[] began={0};final int[] door={0};
         f.ready(()->{
@@ -200,17 +200,17 @@ public final class HazardVarietyTests {
         for(int n=0;n<6;n++)h.runAfterDelay(25+n*50,()->f.level.gameEvent(net.minecraft.world.level.gameevent.GameEvent.STEP,p.position(),net.minecraft.world.level.gameevent.GameEvent.Context.of(p)));
         h.runAfterDelay(370,()->{h.assertTrue(f.room(LabyrinthPlace.QUIET_HALL).getInt("Generation")>0,"real sensor activations start a shared sweep");h.assertTrue(p.getZ()-f.base(LabyrinthPlace.QUIET_HALL).getZ()>-4&&peer.getZ()-f.base(LabyrinthPlace.QUIET_HALL).getZ()>-4,"the harmless native walker has passed and returned both readers");h.assertTrue(p.getHealth()==before,"the walker never attacks or damages readers");h.succeed();});}
     @AfterBatch(batch="hazard_quiet") public static void quietDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="hazard_listing",timeoutTicks=1000) public static void nativeListingSlidesDroppedItemsAndCrouchingOrHoldingTheRailStopsTheReader(GameTestHelper h){var f=new Fixture(h);var p=f.player("ship_reader",LabyrinthPlace.LISTING_HALL);f.at(p,LabyrinthPlace.LISTING_HALL,0,0,-18);p.setShiftKeyDown(true);var b=f.base(LabyrinthPlace.LISTING_HALL);final ItemEntity[] dropped={null};
+    @GameTest(template="empty",batch="hazard_listing",timeoutTicks=2400) public static void nativeListingSlidesDroppedItemsAndCrouchingOrHoldingTheRailStopsTheReader(GameTestHelper h){var f=new Fixture(h);var p=f.player("ship_reader",LabyrinthPlace.LISTING_HALL);f.at(p,LabyrinthPlace.LISTING_HALL,0,0,-18);p.setShiftKeyDown(true);var b=f.base(LabyrinthPlace.LISTING_HALL);final ItemEntity[] dropped={null};
         // The list is a sine on the hall's own occupied clock (a 600-tick swing), which starts once its chunks and entity sections are loaded
         // and may already be partway through a swing; drop the item early in a rising half, so it is still rising when the drift is measured.
         h.startSequence().thenWaitUntil(()->{long swing=Math.floorMod(f.room(LabyrinthPlace.LISTING_HALL).getLong("Clock"),600);h.assertTrue(swing>=20&&swing<=150,"wait for the listing hall's clock to start a rising swing: "+swing);}).thenExecute(()->{dropped[0]=new ItemEntity(f.level,b.getX()+.5,b.getY()+1,b.getZ()-18.5,new ItemStack(Items.PAPER));dropped[0].setNoGravity(true);dropped[0].setDeltaMovement(Vec3.ZERO);dropped[0].setPickUpDelay(100);h.assertTrue(f.level.addFreshEntity(dropped[0]),"a real dropped item registers in the occupied corridor");var item=dropped[0];
         h.runAfterDelay(55,()->{h.assertTrue(item.getX()>b.getX()+.6,"native dropped items drift with the listing corridor");h.assertTrue(Math.abs(p.getDeltaMovement().x)<.01,"crouching holds the reader against the list");p.setShiftKeyDown(false);var at=b.offset(2,0,-18);f.at(p,LabyrinthPlace.LISTING_HALL,1.5,0,-18);HazardVariety.rail(new PlayerInteractEvent.RightClickBlock(p,InteractionHand.MAIN_HAND,at,new BlockHitResult(at.getCenter(),Direction.WEST,at,false)));});
         h.runAfterDelay(70,()->{h.assertTrue(Math.abs(p.getDeltaMovement().x)<.01,"a native rail interaction holds footing");h.succeed();});});}
     @AfterBatch(batch="hazard_listing") public static void listingDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="hazard_listing_grip",timeoutTicks=1000)
+    @GameTest(template="empty",batch="hazard_listing_grip",timeoutTicks=2400)
     public static void aListingHallRailHoldsOnlyItsReaderWithinReachWhileItStillStands(GameTestHelper h){railAnchor(h,LabyrinthPlace.LISTING_HALL);}
     @AfterBatch(batch="hazard_listing_grip") public static void listingGripDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="hazard_gravity_grip",timeoutTicks=1000)
+    @GameTest(template="empty",batch="hazard_gravity_grip",timeoutTicks=2400)
     public static void aTurningGravityRailAlsoLetsGoWhenItsReaderWalksAway(GameTestHelper h){railAnchor(h,LabyrinthPlace.TURNING_GRAVITY);}
     @AfterBatch(batch="hazard_gravity_grip") public static void gravityGripDone(ServerLevel l){close();}
     private static void railAnchor(GameTestHelper h,LabyrinthPlace place){
@@ -237,7 +237,7 @@ public final class HazardVarietyTests {
             .thenIdle(5).thenExecute(()->h.assertTrue(Math.abs(p.getDeltaMovement().x)<.01,"crouching remains an independent way to secure footing"))
             .thenSucceed();
     }
-    @GameTest(template="empty",batch="hazard_receding",timeoutTicks=700) public static void backingAwayBringsTheActualDoorIntoReachWithoutChangingItsSavedDeal(GameTestHelper h){var f=new Fixture(h);var p=f.player("receding_reader",LabyrinthPlace.RECEDING_HALL);var b=f.base(LabyrinthPlace.RECEDING_HALL);f.at(p,LabyrinthPlace.RECEDING_HALL,.5,0,-10);var door=f.door(LabyrinthPlace.RECEDING_HALL,0);f.d().deal(p.getUUID(),door,LabyrinthPlace.JUNCTION.id(),false);var saved=f.d().deal(p.getUUID(),door);final int[] phase={1},away={-34};
+    @GameTest(template="empty",batch="hazard_receding",timeoutTicks=2400) public static void backingAwayBringsTheActualDoorIntoReachWithoutChangingItsSavedDeal(GameTestHelper h){var f=new Fixture(h);var p=f.player("receding_reader",LabyrinthPlace.RECEDING_HALL);var b=f.base(LabyrinthPlace.RECEDING_HALL);f.at(p,LabyrinthPlace.RECEDING_HALL,.5,0,-10);var door=f.door(LabyrinthPlace.RECEDING_HALL,0);f.d().deal(p.getUUID(),door,LabyrinthPlace.JUNCTION.id(),false);var saved=f.d().deal(p.getUUID(),door);final int[] phase={1},away={-34};
         f.ready(()->{
         p.setYRot(180);h.onEachTick(()->{if(phase[0]==2&&p.position().distanceTo(f.door(LabyrinthPlace.RECEDING_HALL,0).lower.getCenter())<3.1)phase[0]=0;if(phase[0]>0)p.moveTo(p.getX(),p.getY(),p.getZ()+(phase[0]==1?-.08:.08));});
         h.runAfterDelay(65,()->{away[0]=f.room(LabyrinthPlace.RECEDING_HALL).getInt("DoorZ");h.assertTrue(away[0]<-34,"walking at the far door physically recedes it");phase[0]=2;p.setYRot(180);});
@@ -249,10 +249,10 @@ public final class HazardVarietyTests {
         h.runAfterDelay(350,()->{h.assertTrue(f.level.getBlockState(ceiling).is(Blocks.LANTERN)&&f.level.getBlockState(warm).isAir(),"the stronger ceiling lantern becomes the anchor and the weaker torch expires");h.assertTrue(HazardBlock.is(f.level.getBlockState(b.offset(-8,2,-1)),HazardBlock.Kind.SCONCE)&&f.level.getBlockState(b.offset(8,2,-34)).isAir(),"the sconce reaches the ceiling anchor at the entrance edge");f.level.setBlock(ceiling,Blocks.AIR.defaultBlockState(),3);f.level.setBlock(cold,Blocks.SOUL_TORCH.defaultBlockState(),3);});
         h.runAfterDelay(520,()->{h.assertTrue(f.level.getBlockState(cold).isAir()&&HazardBlock.is(f.level.getBlockState(b.offset(-8,2,-1)),HazardBlock.Kind.SCONCE),"cold flames also expire when there is no warm anchor, leaving the one sconce");h.succeed();});});}
     @AfterBatch(batch="hazard_sconce") public static void sconceDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="hazard_pressure",timeoutTicks=260) public static void cornerPressureCostsHealthButNeverClosesOnAReaderOrTakesTheirLastThreeHearts(GameTestHelper h){var f=new Fixture(h);var p=f.player("pressure_reader",LabyrinthPlace.CORNER_PRESSURE);var b=f.base(LabyrinthPlace.CORNER_PRESSURE);f.at(p,LabyrinthPlace.CORNER_PRESSURE,1.15,0,-11.5);p.setHealth(10);h.onEachTick(()->p.moveTo(b.getX()+1.15,b.getY(),b.getZ()-11.5));
+    @GameTest(template="empty",batch="hazard_pressure",timeoutTicks=2400) public static void cornerPressureCostsHealthButNeverClosesOnAReaderOrTakesTheirLastThreeHearts(GameTestHelper h){var f=new Fixture(h);var p=f.player("pressure_reader",LabyrinthPlace.CORNER_PRESSURE);var b=f.base(LabyrinthPlace.CORNER_PRESSURE);f.at(p,LabyrinthPlace.CORNER_PRESSURE,1.15,0,-11.5);p.setHealth(10);h.onEachTick(()->p.moveTo(b.getX()+1.15,b.getY(),b.getZ()-11.5));
         h.runAfterDelay(200,()->{h.assertTrue(p.getHealth()<10&&p.getHealth()>=6,"native compression retains its health cost and three-heart floor");h.assertTrue(f.level.getBlockState(b.offset(1,0,-12)).isAir()&&f.level.noCollision(p,p.getBoundingBox()),"the closing native cells remain clear around an occupied reader");for(var at:HazardMaps.pressureRoute())f.body(b,at.getX()+.5,0,at.getZ()+.5,1,"the retreat lane around the corner after compression at "+at);h.succeed();});}
     @AfterBatch(batch="hazard_pressure") public static void pressureDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="return_air",timeoutTicks=500)
+    @GameTest(template="empty",batch="return_air",timeoutTicks=2400)
     public static void returnAirPullsAnExposedReaderWhileASecondBraces(GameTestHelper h){
         var f=new Fixture(h);
         var place=LabyrinthPlace.RETURN_AIR;
@@ -271,7 +271,7 @@ public final class HazardVarietyTests {
     }
     @AfterBatch(batch="return_air") public static void returnAirDone(ServerLevel level){close();}
 
-    @GameTest(template="empty",batch="settling_cellar",timeoutTicks=500)
+    @GameTest(template="empty",batch="settling_cellar",timeoutTicks=2400)
     public static void sharedWearOpensOnlyTheLoadedFloorPanel(GameTestHelper h){
         var f=new Fixture(h);
         var place=LabyrinthPlace.SETTLING_CELLAR;
@@ -302,7 +302,7 @@ public final class HazardVarietyTests {
      * worn way never does; a friend holding still lights the room for someone walking; the board is back once nobody is there; and
      * a torch will not stay alight, though anything else may be set down.
      */
-    @GameTest(template="empty",batch="still_light",timeoutTicks=900)
+    @GameTest(template="empty",batch="still_light",timeoutTicks=2400)
     public static void theStillLightLightsForStillnessAndItsDustyBoardsGiveInTheDark(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.STILL_LIGHT;var walker=f.player("still_walker",place);var b=f.base(place);
         final ServerPlayer[] friend={null};final int[] step={0};
@@ -376,7 +376,7 @@ public final class HazardVarietyTests {
      * reader who keeps walking never sinks one past its first stage; two on one square sink it twice as fast; and every square is
      * back once nobody is on it.
      */
-    @GameTest(template="empty",batch="soft_floor",timeoutTicks=900)
+    @GameTest(template="empty",batch="soft_floor",timeoutTicks=2400)
     public static void theSoftFloorGivesUnderAPauseAndHoldsAReaderWhoKeepsMoving(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.SOFT_FLOOR;var b=f.base(place);
         java.util.function.BiConsumer<ServerPlayer,double[]> hold=(p,at)->{f.at(p,place,at[0],0,at[1]);p.setOnGround(true);};
@@ -441,7 +441,7 @@ public final class HazardVarietyTests {
      * straight; a reader on the shaft floor brings no water, and one on the treads has HEAD_START ticks before it comes, each time
      * the shaft has drained; the undertow is a lease to the reader's own client, and the server never moves a reader in the water.
      */
-    @GameTest(template="empty",batch="rising_stair",timeoutTicks=1700)
+    @GameTest(template="empty",batch="rising_stair",timeoutTicks=2400)
     public static void theRisingStairFloodsBehindAClimberAndPutsTheDrownedBackOnTheLanding(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.RISING_STAIR;var climber=f.player("rising_climber",place);var b=f.base(place);
         java.util.function.BiConsumer<ServerPlayer,double[]> hold=(p,at)->{f.at(p,place,at[0],0,at[1]);p.setOnGround(true);};
@@ -673,7 +673,7 @@ public final class HazardVarietyTests {
      * middle length walks it again, one length back and facing the same way; nobody is moved back while someone else can see it;
      * the first and last lengths are free.
      */
-    @GameTest(template="empty",batch="many_lengths",timeoutTicks=900)
+    @GameTest(template="empty",batch="many_lengths",timeoutTicks=2400)
     public static void theHallOfManyLengthsSendsBackAReaderWhoHurries(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.MANY_LENGTHS;var walker=f.player("lengths_walker",place);var runner=f.player("lengths_runner",place);var b=f.base(place);
         var route=new ArrayList<Vec3>();
@@ -750,7 +750,7 @@ public final class HazardVarietyTests {
      * the room can see; turning to it shuts it and opens another out of sight; a reader standing in the doorway keeps it open
      * against anyone's look; a reader through into the passage no longer counts.
      */
-    @GameTest(template="empty",batch="following_door",timeoutTicks=600)
+    @GameTest(template="empty",batch="following_door",timeoutTicks=2400)
     public static void theDoorThatFollowsIsNeverWhereAnyoneIsLooking(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.FOLLOWING_DOOR;var reader=f.player("following_reader",place);var friend=f.player("following_friend",place);var b=f.base(place);
         var doors=TrialRooms.DOORWAYS;

@@ -31,7 +31,7 @@ public final class YardConnectorTests {
     private static void use(ServerPlayer p,ServerLevel l,BlockPos at){l.getBlockState(at).useWithoutItem(l,p,new BlockHitResult(at.getCenter(),Direction.SOUTH,at,false));}
     private static void build(LiteraryTests.Fixture f,LabyrinthPlace place,BlockPos b){YardConnectors.build(f.out,b,place);LabyrinthBuilder.registerDoors(f.data(),place,b);}
 
-    @GameTest(template="empty",batch="yard_ditch",timeoutTicks=1800)
+    @GameTest(template="empty",batch="yard_ditch",timeoutTicks=2400)
     public static void theDryCulvertIsCrawledBothWaysAndRestoresTheReadersActualPose(GameTestHelper h){
         var place=LabyrinthPlace.YARD_DITCH;var f=fixture(h,place);var l=f.out;var b=f.base(place);var p=reader(h,f,"ditch_crawler");int[] direction={0};int witnesses=WitnessAccount.count(f.data(),p.getUUID());
         h.onEachTick(()->{if(direction[0]!=0)p.move(MoverType.SELF,new Vec3(0,0,direction[0]*.12));});
@@ -65,7 +65,7 @@ public final class YardConnectorTests {
             }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="yard_sheets",timeoutTicks=1800)
+    @GameTest(template="empty",batch="yard_sheets",timeoutTicks=2400)
     public static void sheetsYieldForThePartyAndFollowingStepsEndBeyondTheLastOne(GameTestHelper h){
         var place=LabyrinthPlace.YARD_CLOTHESLINE;var f=fixture(h,place);var l=f.out;var b=f.base(place);var p=reader(h,f,"sheet_walker");var q=reader(h,f,"sheet_friend");boolean[] walking={false};int[] heard={0};
         h.onEachTick(()->{

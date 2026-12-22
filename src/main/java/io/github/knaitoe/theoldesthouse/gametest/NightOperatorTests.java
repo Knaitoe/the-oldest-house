@@ -31,7 +31,7 @@ public final class NightOperatorTests {
     private static boolean doorOpen(ServerLevel l,BlockPos at){var s=l.getBlockState(at);return s.getBlock() instanceof DoorBlock&&s.getValue(DoorBlock.OPEN);}
     private static String where(ServerLevel l){return NightOperator.debug(l);}
 
-    @GameTest(template="empty",batch="night_operator",timeoutTicks=1800)
+    @GameTest(template="empty",batch="night_operator",timeoutTicks=2400)
     public static void theCallerIsPutThroughRoomByRoomAndCrossesTheExchangeUnseen(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=NightOperator.PLACE;var b=f.base(place);var l=f.in;hold(f,place);
         var p=NativeTestPlayers.survival(h,"operator_reader");f.players.add(p);

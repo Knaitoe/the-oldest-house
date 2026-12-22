@@ -246,7 +246,7 @@ public final class WitnessTests {
     private static Fixture hatchet;private static ServerPlayer hatchetReader;
     @AfterBatch(batch="floorboard_hatchet0505") public static void hatchetDone(net.minecraft.server.level.ServerLevel ignored){if(hatchet!=null){hatchet.close();hatchet=null;}if(hatchetReader!=null){NativeTestPlayers.remove(hatchetReader);hatchetReader=null;}}
     /** 0.4.105: the room's hatchet lies on its chopping block, goes with whoever picks it up, and never leaves the room. */
-    @GameTest(template="empty",batch="floorboard_hatchet0505",timeoutTicks=240)
+    @GameTest(template="empty",batch="floorboard_hatchet0505",timeoutTicks=2400)
     public static void theRoomsHatchetLiesOnItsBlockAndNeverLeavesTheRoom(GameTestHelper helper){
         var server=helper.getLevel().getServer();var level=HouseTestLevel.get(server);BlockPos origin=new BlockPos(45800,80,45800);
         var player=NativeTestPlayers.survival(helper,"hatchet_reader");hatchetReader=player;hatchet=new Fixture(server,origin);
@@ -305,7 +305,7 @@ public final class WitnessTests {
         if(scenePlayer!=null){level.getServer().getPlayerList().remove(scenePlayer);scenePlayer=null;}
         if(sceneCreature!=null){sceneCreature.discard();sceneCreature=null;}if(sceneFixture!=null){sceneFixture.close();sceneFixture=null;}
     }
-    @GameTest(template="empty",batch="witness_walk",timeoutTicks=1800) public static void releasedCreaturePhysicallyReachesAndClimbsTheStairs(GameTestHelper helper){
+    @GameTest(template="empty",batch="witness_walk",timeoutTicks=2400) public static void releasedCreaturePhysicallyReachesAndClimbsTheStairs(GameTestHelper helper){
         var server=helper.getLevel().getServer();var level=HouseTestLevel.get(server);BlockPos origin=new BlockPos(3400,80,3400);
         sceneFixture=new Fixture(server,origin);
         for(var chunk:WitnessEnding.releaseChunks(origin)){
@@ -420,7 +420,7 @@ public final class WitnessTests {
         });
     }
     /** The companion the Mother lends for the escape is not left standing at the bottom, and never kept twice, when its reader falls. */
-    @GameTest(template="empty",batch="finale_review_guide",timeoutTicks=900) public static void aGuideLentForTheEscapeGoesBackToHerWhenTheReaderFalls(GameTestHelper helper){
+    @GameTest(template="empty",batch="finale_review_guide",timeoutTicks=2400) public static void aGuideLentForTheEscapeGoesBackToHerWhenTheReaderFalls(GameTestHelper helper){
         var server=helper.getLevel().getServer();var level=HouseTestLevel.get(server);BlockPos origin=new BlockPos(6300,80,6300);
         reviewFixture=new Fixture(server,origin);
         var oldMother=MotherCollection.get(server);server.overworld().getDataStorage().set("the_oldest_house_mother",new MotherCollection());

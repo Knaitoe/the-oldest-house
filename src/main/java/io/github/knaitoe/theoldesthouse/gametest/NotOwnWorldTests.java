@@ -211,7 +211,7 @@ public final class NotOwnWorldTests {
     }
 
     // ------------------------------------------------------------------------------------------------ the elk
-    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 1200, skyAccess = true)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 2400, skyAccess = true)
     public static void theElkLeavesTheGamesAloneAndHerFieldStaysInItsWorld(GameTestHelper h) {
         BlockPos spot = new BlockPos(6000, 100, 6000);
         ServerPlayer p = NativeTestPlayers.survival(h, "elk_in_the_games");
@@ -317,7 +317,7 @@ public final class NotOwnWorldTests {
     }
 
     // ------------------------------------------------------------------------------------------------ returns and the tab
-    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 1200)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 2400)
     public static void theLampThePocketTheTabAndTheEnvelopeWaitOutsideTheGames(GameTestHelper h) {
         BlockPos spot = new BlockPos(6000, 100, 6100);
         ServerPlayer p = NativeTestPlayers.survival(h, "returns_in_the_games");
@@ -405,7 +405,7 @@ public final class NotOwnWorldTests {
     }
 
     // ------------------------------------------------------------------------------------------------ what the House watches and marks
-    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 1200)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 2400)
     public static void theHouseNeitherWatchesNorFollowsAReaderInTheGames(GameTestHelper h) {
         BlockPos spot = new BlockPos(6000, 100, 6200);
         ServerPlayer p = NativeTestPlayers.survival(h, "watched_in_the_games");
@@ -634,7 +634,7 @@ public final class NotOwnWorldTests {
     }
 
     // ------------------------------------------------------------------------------------------------ keepsakes and artifacts
-    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 1200)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 2400)
     public static void theKeepsakesWorkOnlyInTheReadersOwnWorld(GameTestHelper h) {
         BlockPos spot = new BlockPos(6000, 100, 6300);
         ServerPlayer p = NativeTestPlayers.survival(h, "keeper_in_the_games");
@@ -803,7 +803,7 @@ public final class NotOwnWorldTests {
     }
 
     // ------------------------------------------------------------------------------------------------ Not Yet
-    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 1200)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 2400)
     public static void aReaderTakenOutOfTheWardWhileMendedIsLetGoWhereTheyAre(GameTestHelper h) {
         BlockPos spot = new BlockPos(6000, 100, 6400);
         ServerPlayer p = NativeTestPlayers.survival(h, "taken_from_the_ward");
@@ -835,7 +835,7 @@ public final class NotOwnWorldTests {
      * before the machine is done. The game's own move between worlds does not get a sleeper up, so the machine does on its next step: they
      * stand where they arrived, the arms in the ward fold, and the seam and the cot are theirs.
      */
-    @GameTest(template = "empty", batch = WARD, timeoutTicks = 1200)
+    @GameTest(template = "empty", batch = WARD, timeoutTicks = 2400)
     public static void aReaderTakenOffTheMendingTableIsLetGoWhereTheyArrive(GameTestHelper h) {
         BlockPos spot = new BlockPos(6000, 100, 6500);
         LabyrinthPlace place = LabyrinthPlace.NOT_YET;

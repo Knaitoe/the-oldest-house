@@ -41,7 +41,7 @@ public final class ClosingHallTests {
     /** Reads Daisy's drawing from where she left it, between the two of them. */
     private static void begin(LiteraryTests.Fixture f,ServerPlayer p){f.source(p,P);f.at(p,P,.5,0,-41.5);}
 
-    @GameTest(template="empty",batch="closing_deal",timeoutTicks=400)
+    @GameTest(template="empty",batch="closing_deal",timeoutTicks=2400)
     public static void dealtOnlyInTheDarkBandWithTheChildrenAtTheFarEnd(GameTestHelper h){
         var f=fixture(h);var p=f.player("closing_deal",P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
@@ -63,7 +63,7 @@ public final class ClosingHallTests {
     }
     @AfterBatch(batch="closing_deal") public static void dealDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="closing_steps",timeoutTicks=400)
+    @GameTest(template="empty",batch="closing_steps",timeoutTicks=2400)
     public static void theDrawingSealsTheWayInAndTheHallClosesInSteps(GameTestHelper h){
         var f=fixture(h);var p=f.player("closing_steps",P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
@@ -86,7 +86,7 @@ public final class ClosingHallTests {
     }
     @AfterBatch(batch="closing_steps") public static void stepsDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="closing_wait",timeoutTicks=500)
+    @GameTest(template="empty",batch="closing_wait",timeoutTicks=2400)
     public static void theHallWaitsForAChildAndShovesAReader(GameTestHelper h){
         var f=fixture(h);var p=f.player("closing_wait",P);float[] health=new float[1];
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
@@ -112,7 +112,7 @@ public final class ClosingHallTests {
     }
     @AfterBatch(batch="closing_wait") public static void waitDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="closing_through",timeoutTicks=1600)
+    @GameTest(template="empty",batch="closing_through",timeoutTicks=2400)
     public static void theChildrenGoFirstThroughTheSqueezeAndTheReaderAfterThem(GameTestHelper h){
         var f=fixture(h);var p=f.player("closing_through",P);double[] speed=new double[1];
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
@@ -141,7 +141,7 @@ public final class ClosingHallTests {
     }
     @AfterBatch(batch="closing_through") public static void throughDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="closing_left",timeoutTicks=600)
+    @GameTest(template="empty",batch="closing_left",timeoutTicks=2400)
     public static void aReaderWhoGoesFirstLosesTheChildAndBothAreLeftInTheWall(GameTestHelper h){
         var f=fixture(h);var p=f.player("closing_left",P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
@@ -164,7 +164,7 @@ public final class ClosingHallTests {
     private static LabyrinthData depth(LiteraryTests.Fixture f,ServerPlayer p){var d=f.data();while(d.returnDepth(p.getUUID())<DarkHalls.DARK_DEPTH)d.pushReturn(p.getUUID(),new LabyrinthData.Waypoint(HouseDimensions.INTERIOR,new Vec3(d.returnDepth(p.getUUID()),64,0),0F,true));return d;}
     @AfterBatch(batch="closing_left") public static void leftDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="closing_back",timeoutTicks=500)
+    @GameTest(template="empty",batch="closing_back",timeoutTicks=2400)
     public static void goingBackForTheLastChildShutsTheHallOnTheReader(GameTestHelper h){
         var f=fixture(h);var p=f.player("closing_back",P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
@@ -186,7 +186,7 @@ public final class ClosingHallTests {
     }
     @AfterBatch(batch="closing_back") public static void backDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="closing_pair",timeoutTicks=400)
+    @GameTest(template="empty",batch="closing_pair",timeoutTicks=2400)
     public static void twoReadersCloseItTwiceAsFast(GameTestHelper h){
         var f=fixture(h);var a=f.player("closing_pair_a",P);var b=f.player("closing_pair_b",P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))

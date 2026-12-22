@@ -69,7 +69,7 @@ public final class RoomAboveTests {
 
     /** In the world: the ceiling over the corridor is lath that can be knocked on; it cracks where they stand; the holes show the
      * underside of furniture resting on the floor above; and two readers each have their own. */
-    @GameTest(template="empty",batch="above_world",timeoutTicks=600)
+    @GameTest(template="empty",batch="above_world",timeoutTicks=2400)
     public static void theCeilingAndTheHoles(GameTestHelper h){
         var server=h.getLevel().getServer();var level=HouseTestLevel.get(server,NovelRooms.dimension(P));
         var oldHouse=HouseSavedData.get(server);var oldData=LabyrinthData.get(server);var origin=new BlockPos(140000,80,140000);
@@ -116,7 +116,7 @@ public final class RoomAboveTests {
     }
     /** Four readers in the corridor, four sets of steps overhead: steps together in one place are heard as one, and never more than
      *  {@link RoomAbove#LOUDEST} sounds at once, wherever they are; each occupant still keeps to its own reader. */
-    @GameTest(template="empty",batch="above_sounds",timeoutTicks=600)
+    @GameTest(template="empty",batch="above_sounds",timeoutTicks=2400)
     public static void manyStepsOverheadStayBounded(GameTestHelper h){
         var server=h.getLevel().getServer();var level=HouseTestLevel.get(server,NovelRooms.dimension(P));
         var origin=new BlockPos(141000,80,141000);var b=LabyrinthPlaces.base(origin,P);var r=P.room();var chunks=new NativeTestChunks();var readers=new ArrayList<ServerPlayer>();

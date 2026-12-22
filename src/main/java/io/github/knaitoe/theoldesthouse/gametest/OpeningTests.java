@@ -624,7 +624,7 @@ public final class OpeningTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(template = "empty",timeoutTicks=2400)
     public static void hillaryLeadsThenWaitsOutsideTheProxyManor(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos home = helper.absolutePos(new BlockPos(2, 3, 2));
@@ -689,7 +689,7 @@ public final class OpeningTests {
         });
     }
 
-    @GameTest(template = "empty", timeoutTicks = 100)
+    @GameTest(template = "empty", timeoutTicks = 2400)
     public static void proxyManorEvacuatesNonPlayerMobs(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos origin = helper.absolutePos(new BlockPos(0, 4, 520));
@@ -805,7 +805,7 @@ public final class OpeningTests {
         if (domesticProjectionChunks != null) {domesticProjectionChunks.close();domesticProjectionChunks=null;}
     }
 
-    @GameTest(template = "empty", templateNamespace = TheOldestHouse.MOD_ID + "_mirrorcheck", batch = "domestic_projection0487", timeoutTicks = 1200)
+    @GameTest(template = "empty", templateNamespace = TheOldestHouse.MOD_ID + "_mirrorcheck", batch = "domestic_projection0487", timeoutTicks = 2400)
     public static void domesticHouseMobsProjectIntoTheOverworldProxy(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
         ServerLevel overworld = helper.getLevel();

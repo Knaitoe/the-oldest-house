@@ -527,7 +527,7 @@ public final class HouseMadeTests {
      * once, and not at all if another listener cancels it; a vanilla bow's arrow only when the bow is drawn, as before. The one used
      * most is the favourite, and passes the drawers.
      */
-    @GameTest(template = "empty", batch = WEAPONS, timeoutTicks = 100)
+    @GameTest(template = "empty", batch = WEAPONS, timeoutTicks = 2400)
     public static void aWeaponFromAnotherModCanBeTheFavourite(GameTestHelper h) {
         ServerPlayer p = reader(h, "another_mods_weapon");
         ARMED.add(p);

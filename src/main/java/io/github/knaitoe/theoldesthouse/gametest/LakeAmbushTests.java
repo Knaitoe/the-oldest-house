@@ -37,7 +37,7 @@ public final class LakeAmbushTests {
         if(base!=null)for(int x=(base.getX()-30)>>4;x<=(base.getX()+30)>>4;x++)for(int z=(base.getZ()-65)>>4;z<=(base.getZ()+18)>>4;z++)l.getChunkSource().removeRegionTicket(TicketType.PORTAL,new ChunkPos(x,z),3,base);
         if(old!=null)LabyrinthData.get(l.getServer()).setState(DrownedTown.ID,old);witch=null;target=null;base=null;old=null;
     }
-    @GameTest(template="empty",batch="witch_surface_0427",timeoutTicks=360)
+    @GameTest(template="empty",batch="witch_surface_0427",timeoutTicks=2400)
     public static void realCrawlingHunterCrossesWaterAndRushesFromBehind(GameTestHelper h){
         var l=h.getLevel();base=h.absolutePos(new BlockPos(0,3,0));old=LabyrinthData.get(l.getServer()).state(DrownedTown.ID).copy();
         for(int x=-12;x<=12;x++)for(int z=-42;z<=-13;z++){

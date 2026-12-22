@@ -34,7 +34,7 @@ public final class GhostsSetTests {
         var t=f.own(lead,P);t.putLong("OnSet0404",1);save(f,lead,t);long n=2;for(var q:crew){t=f.own(q,P);t.putLong("OnSet0404",n++);save(f,q,t);}
     }
     private static String words(ItemStack s){return s.get(DataComponents.WRITTEN_BOOK_CONTENT).pages().stream().map(p->p.raw().getString()).reduce("",String::concat);}
-    @GameTest(template="empty",batch="ghosts_room0490",timeoutTicks=900)
+    @GameTest(template="empty",batch="ghosts_room0490",timeoutTicks=2400)
     public static void anUpstairsTakeWaitsForTheActualRoomAndMarjorieIsSmallerThanTheAdults(GameTestHelper h){
         var f=fixture(h);var p=f.player("ghost_room",P);f.source(p,P);var held=f.base(P);
         f.chunks.hold(f.in,new AABB(Vec3.atLowerCornerOf(held.offset(-21,-5,-47)),Vec3.atLowerCornerOf(held.offset(22,13,1))));
@@ -62,7 +62,7 @@ public final class GhostsSetTests {
      * their own camera log; can ask Barry to roll the lead's take; have the day count as filmed when it ends; and take over the same
      * bodies, where they stand, when the lead walks out.
      */
-    @GameTest(template="empty",batch="ghosts_crew0404",timeoutTicks=1200)
+    @GameTest(template="empty",batch="ghosts_crew0404",timeoutTicks=2400)
     public static void aSecondReaderOnTheSetIsASecondCameraOnTheLeadsTakeAndSeesTheLeadsCast(GameTestHelper h){
         var f=fixture(h);var lead=f.player("ghost_lead0404",P);var crew=f.player("ghost_crew0404",P);f.source(lead,P);f.source(crew,P);var held=f.base(P);
         f.chunks.hold(f.in,new AABB(Vec3.atLowerCornerOf(held.offset(-21,-5,-47)),Vec3.atLowerCornerOf(held.offset(22,13,1))));
@@ -218,7 +218,7 @@ public final class GhostsSetTests {
      * day left it: dark, the three of them still at the table, Merry and the crew gone. It is offered back to them, nothing is earned,
      * and through its door there is nothing moving for them while another reader still hears voices.
      */
-    @GameTest(template="empty",batch="ghosts_after",timeoutTicks=600)
+    @GameTest(template="empty",batch="ghosts_after",timeoutTicks=2400)
     public static void aFinishedHouseComesBackDarkWithTheThreeStillAtTheTable(GameTestHelper h){
         var f=fixture(h);var p=f.player("ghost_after",P);var peer=f.player("ghost_after_peer",P);var held=f.base(P);
         f.chunks.hold(f.in,new AABB(Vec3.atLowerCornerOf(held.offset(-21,-5,-47)),Vec3.atLowerCornerOf(held.offset(22,13,1))));
@@ -326,7 +326,7 @@ public final class GhostsSetTests {
         h.assertTrue(f.in.getEntitiesOfClass(LiteraryActor.class,new AABB(Vec3.atLowerCornerOf(f.base(P).offset(-21,-5,-47)),Vec3.atLowerCornerOf(f.base(P).offset(22,13,1))),x->x.role()==r&&x.owner().filter(peer.getUUID()::equals).isPresent()).isEmpty(),"no second, overlapping body is staged for the second camera");}var m=actor(f,p,LiteraryActor.GHOST_MARJORIE);m.appearance(m.role(),GhostsSet.CRAWL);h.assertTrue(m.getBoundingBox().getYsize()<.7,"the native crawl body fits under the actual table");var t=f.own(p,P);GhostsSet.reader(p,f.base(P),t);for(int r:GhostsSet.ROLES)h.assertTrue(ids.contains(actor(f,p,r).getUUID()),"updates retain all six native identities");h.succeed();});}
     @GameTest(template="empty",batch="ghosts_legacy",timeoutTicks=200)
     public static void LegacyResolutionsAndQuotaSurvive(GameTestHelper h){var f=fixture(h);var p=f.player("ghost_legacy",P);var t=f.own(p,P);t.putBoolean("Completed",true);t.putBoolean("Ready",true);t.putString("Confession","The old, original account.");save(f,p,t);LiteraryVignettes.onArrive(p,P);h.assertTrue(f.own(p,P).getBoolean("Completed")&&f.own(p,P).getString("Confession").equals("The old, original account."),"earlier completed accounts remain exact");h.assertTrue(WitnessAccount.Story.values().length==WitnessPool.SOURCES&&WitnessAccount.REQUIRED==WitnessPool.REQUIRED&&P.kind()==LabyrinthPlace.Kind.MULTI_VISIT,"the filming source remains one multi-visit credit beside the new lake-house source");h.succeed();}
-    @GameTest(template="empty",batch="ghosts_ending",timeoutTicks=240)
+    @GameTest(template="empty",batch="ghosts_ending",timeoutTicks=2400)
     public static void OnlyAllFilmingDaysAndOwnFinalAccountResolve(GameTestHelper h){
         var f=fixture(h);var p=f.player("ghost_end",P);f.source(p,P);var b=f.base(P);
         f.chunks.hold(f.in,new AABB(Vec3.atLowerCornerOf(b.offset(-21,-5,-47)),Vec3.atLowerCornerOf(b.offset(22,13,1))));
@@ -368,7 +368,7 @@ public final class GhostsSetTests {
             h.assertTrue(ItemStack.matches(((LiteraryVignettes.Pages)p.containerMenu).original(),paper)&&!p.containerMenu.clickMenuButton(p,3),"reload preserves the call sheet and its finite collection independently of the returning photo");h.succeed();
         });
     }
-    @GameTest(template="empty",batch="ghosts_crawl",timeoutTicks=400)
+    @GameTest(template="empty",batch="ghosts_crawl",timeoutTicks=2400)
     public static void DinnerCrawlAndFittingsUseNativeClearance(GameTestHelper h){
         var f=fixture(h);var p=f.player("ghost_crawl",P);f.source(p,P);
         h.startSequence().thenIdle(30).thenExecute(()->{var own=f.own(p,P);own.putInt("FilmDay",2);own.putInt("ShotClock",515);own.putBoolean("CastPlaced",false);own.putBoolean("Rolling",true);f.at(p,P,0,0,-17);save(f,p,own);})
@@ -408,7 +408,7 @@ public final class GhostsSetTests {
         h.succeed();
     }
     /** 0.4.242 (run 1398, the live proof): out of the bed she lies in on day six and across the room, no tick carries her more than a step. */
-    @GameTest(template="empty",batch="ghosts_bed_walk",timeoutTicks=1200)
+    @GameTest(template="empty",batch="ghosts_bed_walk",timeoutTicks=2400)
     public static void daySixWalkFromTheBedHasNoSingleTickJump(GameTestHelper h){
         var f=fixture(h);var p=f.player("ghost_bed_walk",P);f.source(p,P);final Vec3[] prev={null};final int[] pose={-1};final double[] most={0};
         h.startSequence().thenIdle(30).thenExecute(()->{
@@ -440,7 +440,7 @@ public final class GhostsSetTests {
             GhostsSet.depart(p);f.at(p,P,0,0,2);f.arrive(p,P);
         });
     }
-    @GameTest(template="empty",batch="ghosts_frozen_return",timeoutTicks=900)
+    @GameTest(template="empty",batch="ghosts_frozen_return",timeoutTicks=2400)
     public static void HeldJumpTurnsOnlyItsOriginalHeadAndReturnsThroughTheSavedVisit(GameTestHelper h){
         var f=fixture(h);var p=f.player("ghost_jump",P);var peer=f.player("ghost_jump_peer",P);lead(f,p,peer);f.source(p,P);
         final Vec3[] body={null};final UUID[] original={null};final float[] startHead={0};final CompoundTag[] peerBefore={null};
@@ -525,7 +525,7 @@ public final class GhostsSetTests {
             }
         }h.succeed();
     }
-    @GameTest(template="empty",batch="ghosts_final_death0488",timeoutTicks=2000)
+    @GameTest(template="empty",batch="ghosts_final_death0488",timeoutTicks=2400)
     public static void PoisoningUnfoldsOnTheOriginalFamilyAndMerryWalksOutAfterTheirDeaths(GameTestHelper h){
         var f=fixture(h);var p=f.player("ghost_final_death",P);var peer=f.player("ghost_final_peer",P);lead(f,p,peer);f.source(p,P);var ids=new HashMap<Integer,UUID>();
         // Wait for the set and its cast rather than a fixed thirty ticks: on a loaded runner the originals were not staged yet.

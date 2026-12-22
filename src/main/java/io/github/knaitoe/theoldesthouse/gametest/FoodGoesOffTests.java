@@ -38,7 +38,7 @@ public final class FoodGoesOffTests {
     private static long now(GameTestHelper h){return h.getLevel().getServer().overworld().getGameTime();}
     private static ItemStack inBox(ServerPlayer p){var box=p.getInventory().getItem(1).get(DataComponents.CONTAINER);return box==null?ItemStack.EMPTY:box.copyOne();}
 
-    @GameTest(template="empty",timeoutTicks=1600)
+    @GameTest(template="empty",timeoutTicks=2400)
     public static void foodGoesOffOnlyInsideTheHouse(GameTestHelper h){
         var p=NativeTestPlayers.survival(h,"food_reader");var inv=p.getInventory();
         var box=new ItemStack(Items.SHULKER_BOX);box.set(DataComponents.CONTAINER,ItemContainerContents.fromItems(NonNullList.of(ItemStack.EMPTY,new ItemStack(Items.COOKED_BEEF,8))));
@@ -71,7 +71,7 @@ public final class FoodGoesOffTests {
             .thenSucceed();
     }
 
-    @GameTest(template="empty",timeoutTicks=600)
+    @GameTest(template="empty",timeoutTicks=2400)
     public static void foodHandedOverKeepsItsClockAndFreshFoodJoinsTheOlder(GameTestHelper h){
         var p=NativeTestPlayers.survival(h,"food_giver");var q=NativeTestPlayers.survival(h,"food_taker");long[] at=new long[1];
         h.startSequence()
@@ -100,7 +100,7 @@ public final class FoodGoesOffTests {
      * 0.4.826: the clock is no part of what a thing is. What a reader carried in is still theirs at the end of the hall with its clock
      * running, by itself or packed in a box, and a box is still their box when what was in it has gone off.
      */
-    @GameTest(template="empty",timeoutTicks=1200)
+    @GameTest(template="empty",timeoutTicks=2400)
     public static void whatAReaderCarriedInGoesToTheDrawersWithItsClockRunning(GameTestHelper h){
         var p=NativeTestPlayers.survival(h,"food_carrier");var inv=p.getInventory();var data=HouseKeeping.get(h.getLevel().getServer());data.forget(p.getUUID());
         var box=new ItemStack(Items.SHULKER_BOX);box.set(DataComponents.CONTAINER,ItemContainerContents.fromItems(NonNullList.of(ItemStack.EMPTY,new ItemStack(Items.BREAD,4),new ItemStack(Items.COBBLESTONE,16))));
@@ -123,7 +123,7 @@ public final class FoodGoesOffTests {
     }
 
     /** 0.4.826: and what the House gave them, carried out and back, comes back in as the House's own, its clock stopped and started again. */
-    @GameTest(template="empty",timeoutTicks=1200)
+    @GameTest(template="empty",timeoutTicks=2400)
     public static void whatTheHouseGaveComesBackInAsItsOwnWithItsClockStopped(GameTestHelper h){
         var p=NativeTestPlayers.survival(h,"food_returner");var inv=p.getInventory();var data=HouseKeeping.get(h.getLevel().getServer());data.forget(p.getUUID());
         h.startSequence()

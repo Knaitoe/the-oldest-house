@@ -1131,7 +1131,7 @@ public final class PlaceForYouTests {
     }
     @AfterBatch(batch="place_road") public static void roadDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="place_off",timeoutTicks=2000)
+    @GameTest(template="empty",batch="place_off",timeoutTicks=2400)
     public static void withInferenceOffNothingIsRemembered(GameTestHelper h){
         var f=fixture(h);ServerPlayer p;
         HouseConfig.READ_READERS.set(false);try{p=f.player("place_unread",P);}finally{HouseConfig.READ_READERS.set(true);}

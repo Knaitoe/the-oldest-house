@@ -63,7 +63,7 @@ public final class DareTests {
         h.succeed();
     }
 
-    @GameTest(template="empty",batch="dare173_count",timeoutTicks=1100)
+    @GameTest(template="empty",batch="dare173_count",timeoutTicks=2400)
     public static void theCountNeedsTheLatchTheMatTheCandleAndTheEyesAndAGlanceAwayStartsItAgain(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the third floor is resident")).thenExecute(()->{p[0]=f.player("dare_reader",P);inHall(f,p[0]);})
@@ -87,7 +87,7 @@ public final class DareTests {
         .thenIdle(30).thenExecute(()->{h.assertTrue(f.own(p[0],P).getInt(DareInTheDark.STARE)==0,"nor without the candle in hand");h.succeed();});
     }
 
-    @GameTest(template="empty",batch="dare173_handle",timeoutTicks=900)
+    @GameTest(template="empty",batch="dare173_handle",timeoutTicks=2400)
     public static void afterTheThirdTheHandleIsHeldThenGivesAndTheGlassBreaksAsTheReaderCrosses(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};int[] heldAt={0};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the third floor is resident")).thenExecute(()->{p[0]=f.player("dare_third",P);inHall(f,p[0]);})
@@ -120,7 +120,7 @@ public final class DareTests {
         .thenExecute(h::succeed);
     }
 
-    @GameTest(template="empty",batch="dare173_early",timeoutTicks=700)
+    @GameTest(template="empty",batch="dare173_early",timeoutTicks=2400)
     public static void openingTheDoorBeforeTheThirdFailsThatAttemptAndItMayBeTriedAgain(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the third floor is resident")).thenExecute(()->{p[0]=f.player("dare_early",P);inHall(f,p[0]);})

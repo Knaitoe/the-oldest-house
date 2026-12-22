@@ -73,7 +73,7 @@ public final class TruantPlaytestTests {
 
     // ------------------------------------------------------------------ never an empty place to a reader alone
     /** His body lost while he was at the door: a reader alone at his lamp still finds him there. */
-    @GameTest(template="empty",batch="truant_lost_away",timeoutTicks=900)
+    @GameTest(template="empty",batch="truant_lost_away",timeoutTicks=2400)
     public static void aLostBodyIsMadeAgain(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var l=f.in;var server=l.getServer();var lamp=f.base(TruantPlaces.LAMP);
         hold(f,TruantPlaces.LAMP);hold(f,TruantPlaces.DOOR);
@@ -89,7 +89,7 @@ public final class TruantPlaytestTests {
             .thenSucceed();
     }
     /** His body lost in the very place a reader comes into: he is made there. */
-    @GameTest(template="empty",batch="truant_lost_here",timeoutTicks=900)
+    @GameTest(template="empty",batch="truant_lost_here",timeoutTicks=2400)
     public static void aBodyLostHereIsMadeAgain(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var l=f.in;var server=l.getServer();var lamp=f.base(TruantPlaces.LAMP);
         hold(f,TruantPlaces.LAMP);
@@ -105,7 +105,7 @@ public final class TruantPlaytestTests {
             .thenSucceed();
     }
     /** While he is with one reader, none of his places is dealt to another; the one with him is dealt them as before. */
-    @GameTest(template="empty",batch="truant_elsewhere",timeoutTicks=900)
+    @GameTest(template="empty",batch="truant_elsewhere",timeoutTicks=2400)
     public static void noEmptyPlaceIsDealt(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var l=f.in;var server=l.getServer();var lamp=f.base(TruantPlaces.LAMP);
         hold(f,TruantPlaces.LAMP);

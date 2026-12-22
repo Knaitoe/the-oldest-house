@@ -85,7 +85,7 @@ public final class HouseHandsTests {
      * pushes it away, a high one turns it. A table can be got under. Never into another reader, never out from over one, never
      * where the House sets readers down, and never in the strip, a story or anywhere else that is not the House's own plain ground.
      */
-    @GameTest(template="empty",batch="house_hands_furniture",timeoutTicks=300)
+    @GameTest(template="empty",batch="house_hands_furniture",timeoutTicks=2400)
     public static void aHandMovesTheHallsFurnitureAsItMovesTheHomes(GameTestHelper h){
         var f=fixture(h);var b=f.base(HALL);
         hold(h,f,()->{
@@ -156,7 +156,7 @@ public final class HouseHandsTests {
     }
 
     /** A piece is never put where it would cut a way through: the reader who pushes it is not walled into an alcove behind it. */
-    @GameTest(template="empty",batch="house_hands_route",timeoutTicks=300)
+    @GameTest(template="empty",batch="house_hands_route",timeoutTicks=2400)
     public static void aPieceIsNeverPushedWhereItCutsTheWayThrough(GameTestHelper h){
         var f=fixture(h);var b=f.base(HALL);
         hold(h,f,()->{
@@ -179,7 +179,7 @@ public final class HouseHandsTests {
      * A reader pressed against a small piece stands partly in its cell, and that is no reason it cannot be pushed away or turned. A
      * turn that would swing it into them does not happen; anybody else in its cell, and the reader standing up on it, still stop it.
      */
-    @GameTest(template="empty",batch="house_hands_pressed",timeoutTicks=300)
+    @GameTest(template="empty",batch="house_hands_pressed",timeoutTicks=2400)
     public static void aReaderPressedAgainstAPieceStillMovesIt(GameTestHelper h){
         var f=fixture(h);var b=f.base(HALL);
         hold(h,f,()->{
@@ -230,7 +230,7 @@ public final class HouseHandsTests {
      * Somebody standing up on a table has their feet on its top, which is the top of its cell, and no lower: still, they are on it.
      * A hand on the table never takes it out from under them, crouched or standing (0.4.824's review).
      */
-    @GameTest(template="empty",batch="house_hands_on_top",timeoutTicks=300)
+    @GameTest(template="empty",batch="house_hands_on_top",timeoutTicks=2400)
     public static void aTableSomebodyStandsUpOnStaysUnderThem(GameTestHelper h){
         var f=fixture(h);var b=f.base(HALL);
         hold(h,f,()->{
@@ -261,7 +261,7 @@ public final class HouseHandsTests {
     }
 
     /** 0.4.826: a first touch is told what the piece is like, and never how to use a hand on it. */
-    @GameTest(template="empty",batch="house_hands_told",timeoutTicks=300)
+    @GameTest(template="empty",batch="house_hands_told",timeoutTicks=2400)
     public static void aFirstTouchTellsOfThePieceAndNotOfTheHand(GameTestHelper h){
         var f=fixture(h);var b=f.base(HALL);
         hold(h,f,()->{

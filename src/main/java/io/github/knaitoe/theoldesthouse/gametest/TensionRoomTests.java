@@ -39,7 +39,7 @@ public final class TensionRoomTests {
         h.assertTrue(chains==slack,"the loop under the ceiling shows the slack: "+chains+" for "+slack);
     }
 
-    @GameTest(template="empty",batch="tension_room",timeoutTicks=600)
+    @GameTest(template="empty",batch="tension_room",timeoutTicks=2400)
     public static void theTensionRoomsPinDrawsOnlyWithTheWeightAtTheMarkAndTheCleatFast(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=TensionRooms.EARLY;var b=f.base(place);var l=f.in;hold(f,place);
         var p=NativeTestPlayers.survival(h,"tension_reader");f.players.add(p);

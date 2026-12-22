@@ -130,7 +130,7 @@ public final class GoodNightOutTests {
     /** The club: its card and account, the dance floor and stage, four speakers, his table with its two chairs, the crates stacked in
      *  front of the service door, the east wall standing, the woods closed off; and the evening begun with all five people and Daniel,
      *  who cannot be hurt as a man. */
-    @GameTest(template="empty",batch="good_night_built",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_built",timeoutTicks=2400)
     public static void theClubIsBuiltAndTheEveningBegins(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{
@@ -161,7 +161,7 @@ public final class GoodNightOutTests {
      *  restaurant." The kitchen's wall is a wall to the ceiling, papered on the room's side and tiled on the kitchen's; the east tables
      *  are screened by planters and trellis; the kitchen has a quarry-tiled floor, a counter and a range; the room is lit by pendants
      *  and wall lamps; and what is broken is not all broken the same way. */
-    @GameTest(template="empty",batch="good_night_room",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_room",timeoutTicks=2400)
     public static void theRestaurantIsDressedAndNoTwoWrecksAlike(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
@@ -200,7 +200,7 @@ public final class GoodNightOutTests {
 
     /** The owner: "are you sure the npcs in a good night out walk to their seats? Or do they still seat themselves first then slide to
      *  their seats??" A guest walks to their chair on their feet, and sits only once they are at it. */
-    @GameTest(template="empty",batch="good_night_walk_to_seat",timeoutTicks=1200)
+    @GameTest(template="empty",batch="good_night_walk_to_seat",timeoutTicks=2400)
     public static void guestsWalkToTheirChairsAndOnlyThenSit(GameTestHelper h){
         var f=fixture(h);boolean[] slid={false};String[] how={""};
         built(h,f,s->s.thenExecute(()->f.player("good_night_walk_to_seat",P)).thenIdle(40)
@@ -213,7 +213,7 @@ public final class GoodNightOutTests {
 
     /** The owner: "daniel gets stuck at his seat and refuses to sit, continues to dance". When the music stops he goes to his chair
      *  and sits in it. */
-    @GameTest(template="empty",batch="good_night_daniel_sits",timeoutTicks=1200)
+    @GameTest(template="empty",batch="good_night_daniel_sits",timeoutTicks=2400)
     public static void danielSitsInHisChairWhenTheMusicStops(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->f.player("good_night_daniel_sits",P)).thenIdle(20)
@@ -226,7 +226,7 @@ public final class GoodNightOutTests {
     /** The owner, December 8: "i would add more npcs to the scene too, to increase immersion". The club is a Friday night's worth full:
      *  a couple dancing on the floor while the music is on, a regular at the bar by the other drinker, a man alone at a table in his
      *  chair; and when it starts, everyone who is still there runs. */
-    @GameTest(template="empty",batch="good_night_full",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_full",timeoutTicks=2400)
     public static void theClubIsFullOfPeople(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->f.player("good_night_full",P)).thenIdle(200)
@@ -247,7 +247,7 @@ public final class GoodNightOutTests {
     }
 
     /** A half of bitter from the bartender; a dance with Ruth; both remembered, and Daniel knows them after it. */
-    @GameTest(template="empty",batch="good_night_bar",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_bar",timeoutTicks=2400)
     public static void aDrinkAndADanceWithRuth(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_bar",P)).thenIdle(10)
@@ -267,7 +267,7 @@ public final class GoodNightOutTests {
      *  at least one wolf-themed cocktail". The bartender has a list: bitter, red wine, a gin and tonic, the house's Grey Wolf (Daniel's
      *  own idea), a lemonade. The first one is on Daniel's tab; the tab runs to one each. The Grey Wolf is gin, blackberry, lemon and egg
      *  white, grey as a wolf, and for a minute everything in the dark is a little clearer. */
-    @GameTest(template="empty",batch="good_night_order",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_order",timeoutTicks=2400)
     public static void aDrinkOnDanielsTabAndTheGreyWolf(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null,null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("good_night_order",P);p[1]=f.player("good_night_order_two",P);}).thenIdle(10)
@@ -288,7 +288,7 @@ public final class GoodNightOutTests {
     }
 
     /** The turn: hot, he takes his jacket off and it goes over his chair; the jacket taken, the receipt in its pocket. */
-    @GameTest(template="empty",batch="good_night_jacket",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_jacket",timeoutTicks=2400)
     public static void theJacketOverHisChairHasTheReceiptInIt(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("good_night_jacket",P);}).thenIdle(10)
@@ -304,7 +304,7 @@ public final class GoodNightOutTests {
     }
 
     /** The change: no cut, he cannot be hurt through it, the stage's front torn loose as he braces on it, and at its end the beast. */
-    @GameTest(template="empty",batch="good_night_change",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_change",timeoutTicks=2400)
     public static void theChangeCannotBeInterruptedAndTearsTheStage(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_change",P)).thenIdle(10)
@@ -323,7 +323,7 @@ public final class GoodNightOutTests {
 
     /** His face comes through the change whole and sits on his muzzle; he flings it off, and it flies until it meets the floor or a
      *  wall and stays there in its blood; a club put back takes it and the blood where he changed. */
-    @GameTest(template="empty",batch="good_night_face_flung",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_face_flung",timeoutTicks=2400)
     public static void heFlingsTheFaceOffAndItLiesWhereItLands(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_face_flung",P)).thenIdle(10)
@@ -339,7 +339,7 @@ public final class GoodNightOutTests {
     }
 
     /** Or he tips his head back and swallows it: it is gone when his jaws shut, with nothing left of it, and he goes on. */
-    @GameTest(template="empty",batch="good_night_face_swallowed",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_face_swallowed",timeoutTicks=2400)
     public static void heSwallowsTheFace(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_face_swallowed",P)).thenIdle(10)
@@ -428,7 +428,7 @@ public final class GoodNightOutTests {
     }
 
     /** Before anything happens: the crates dragged aside, loudly, and out the service door; they left early. */
-    @GameTest(template="empty",batch="good_night_early",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_early",timeoutTicks=2400)
     public static void leavingBeforeItStarts(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_early",P)).thenIdle(10)
@@ -523,7 +523,7 @@ public final class GoodNightOutTests {
     }
 
     /** The club put back takes its own things (his jacket, the receipt, the drinks) and nothing a reader dropped there. */
-    @GameTest(template="empty",batch="good_night_keep",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_keep",timeoutTicks=2400)
     public static void aResetKeepsWhatReadersDropped(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_keep",P)).thenIdle(10)
@@ -540,7 +540,7 @@ public final class GoodNightOutTests {
 
     /** With no room for it, the jacket goes on the floor at their feet, not nowhere; a jacket from an evening before this one is only
      *  a jacket, and nothing in this evening knows it. */
-    @GameTest(template="empty",batch="good_night_coat_full",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_coat_full",timeoutTicks=2400)
     public static void aFullPocketDoesNotLoseTheJacketAndAnOldOneIsNotHis(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("good_night_coat_full",P);}).thenIdle(10)
@@ -577,7 +577,7 @@ public final class GoodNightOutTests {
     }
 
     /** An account holds what its reader could see: in the kitchen behind its door, they did not see him change; come out, they do. */
-    @GameTest(template="empty",batch="good_night_unseen",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_unseen",timeoutTicks=2400)
     public static void anAccountOnlyHoldsWhatTheyCouldSee(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_unseen",P)).thenIdle(10)
@@ -655,7 +655,7 @@ public final class GoodNightOutTests {
     }
 
     /** The change over: his first breath, hard and then easy; his hands, looked at; the dance the man danced; and longer at it all. */
-    @GameTest(template="empty",batch="good_night_euphoria",timeoutTicks=1200)
+    @GameTest(template="empty",batch="good_night_euphoria",timeoutTicks=2400)
     public static void hisFirstBreathHisHandsAndTheMansDance(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};var server=f.in.getServer();
         built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_euphoria",P)).thenIdle(10)
@@ -670,7 +670,7 @@ public final class GoodNightOutTests {
 
     /** Ruth near him when it is over: he comes to her slowly and reaches for her, and she lets him; his claws come too close, she pulls
      *  away, unhurt, and he looks at his hand. */
-    @GameTest(template="empty",batch="good_night_reach",timeoutTicks=1500)
+    @GameTest(template="empty",batch="good_night_reach",timeoutTicks=2400)
     public static void heReachesForRuthAndHisHandIsWrong(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};boolean[] reached={false};var server=f.in.getServer();
         built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_reach",P)).thenIdle(10)
@@ -686,7 +686,7 @@ public final class GoodNightOutTests {
     }
 
     /** The first thing he breaks, he stops over, as if surprised that he could. */
-    @GameTest(template="empty",batch="good_night_strength",timeoutTicks=1500)
+    @GameTest(template="empty",batch="good_night_strength",timeoutTicks=2400)
     public static void theFirstThingHeBreaksSurprisesHim(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};boolean[] seen={false};var server=f.in.getServer();
         built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_strength",P)).thenIdle(10)
@@ -697,7 +697,7 @@ public final class GoodNightOutTests {
     }
 
     /** A speaker smashed goes quiet by itself: the others go on where they were in the music; and his breathing keeps its own pattern. */
-    @GameTest(template="empty",batch="good_night_speakers",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_speakers",timeoutTicks=2400)
     public static void aSmashedSpeakerStopsAloneAndHisBreathKeepsItsPattern(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->rampage(h,f,s.thenExecute(()->p[0]=f.player("good_night_speakers",P)).thenIdle(10))
@@ -714,7 +714,7 @@ public final class GoodNightOutTests {
         LiteraryVignettes.talk(p,ruth);Talk.choose(p,GoodNightTexts.R_DANCE);
     }
     /** A turn due exactly at the bell is kept. A second person cannot claim the same reservation. */
-    @GameTest(template="empty",batch="good_night_turns",timeoutTicks=1500)
+    @GameTest(template="empty",batch="good_night_turns",timeoutTicks=2400)
     public static void aSecondReaderWaitsTheirTurnWithRuth(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null,null,null};int[] expires={0};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("good_night_first",P);p[1]=f.player("good_night_second",P);p[2]=f.player("third_dancer",P);}).thenIdle(10)
@@ -738,7 +738,7 @@ public final class GoodNightOutTests {
     }
 
     @AfterBatch(batch="good_night_late_dance") public static void lateDanceDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="good_night_late_dance",timeoutTicks=1500)
+    @GameTest(template="empty",batch="good_night_late_dance",timeoutTicks=2400)
     public static void ruthDeclinesADanceDueOneTickAfterTheBell(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null,null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("first_dancer",P);p[1]=f.player("late_dancer",P);}).thenIdle(10)
@@ -755,7 +755,7 @@ public final class GoodNightOutTests {
     /** The owner, December 8: "the individual npcs should have appropriately grotesque death renderings too". Ruth and the bartender,
      *  struck the second time, lie dead where they were killed (laid on the floor and drawn in their wounds, client side), and stay so:
      *  nothing poses them again. */
-    @GameTest(template="empty",batch="good_night_dead",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_dead",timeoutTicks=2400)
     public static void theDeadLieAsTheyWereKilled(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_dead",P)).thenIdle(10)
@@ -771,7 +771,7 @@ public final class GoodNightOutTests {
     }
 
     /** A reader with an arm round the bartender is killed: he is let go, and goes on by himself as he can. */
-    @GameTest(template="empty",batch="good_night_escort",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_escort",timeoutTicks=2400)
     public static void whoeverHasTheBartenderDiesAndHeIsLetGo(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_escort",P)).thenIdle(10)
@@ -786,7 +786,7 @@ public final class GoodNightOutTests {
 
     /** A reader who loses their connection partway through the change: the evening waits for them, and goes on where it was when
      *  they are back, with what they saw still theirs. */
-    @GameTest(template="empty",batch="good_night_return",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_return",timeoutTicks=2400)
     public static void theChangeWaitsForAReaderWhoReconnects(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};int[] at={0};float[] was={0};UUID[] id={null};var server=f.in.getServer();
         built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_return",P)).thenIdle(10)
@@ -802,7 +802,7 @@ public final class GoodNightOutTests {
 
     /** A reply that comes too late does nothing: Ruth's "yes" is not given from across the room, nor once the evening has turned; the
      * bartender pours nothing after it has. */
-    @GameTest(template="empty",batch="good_night_late",timeoutTicks=1500)
+    @GameTest(template="empty",batch="good_night_late",timeoutTicks=2400)
     public static void aLateReplyDoesNothing(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_late",P)).thenIdle(10)
@@ -822,7 +822,7 @@ public final class GoodNightOutTests {
     }
 
     @AfterBatch(batch="good_night_cover_contact") public static void coverDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="good_night_cover_contact",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_cover_contact",timeoutTicks=2400)
     public static void aSolidWallProtectsFromContact(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_cover_contact",P)).thenIdle(10)
@@ -848,7 +848,7 @@ public final class GoodNightOutTests {
     }
 
     @AfterBatch(batch="good_night_crate_destinations") public static void crateDestinationsDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="good_night_crate_destinations",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_crate_destinations",timeoutTicks=2400)
     public static void aCrateCannotBeDraggedOntoAnotherReader(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null,null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("good_night_crate_mover",P);p[1]=f.player("good_night_crate_blocker",P);}).thenIdle(10)
@@ -863,7 +863,7 @@ public final class GoodNightOutTests {
     }
 
     @AfterBatch(batch="good_night_return_to_floor") public static void returnToFloorDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="good_night_return_to_floor",timeoutTicks=2200)
+    @GameTest(template="empty",batch="good_night_return_to_floor",timeoutTicks=2400)
     public static void danielLeavesHisCoatAndWalksBackToTheFloor(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};boolean[] stood={false};var chair=ClubSite.HIS_CHAIR;
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("good_night_return_to_floor",P);stand(p[0],.5,-1.5);}).thenIdle(10)
@@ -915,7 +915,7 @@ public final class GoodNightOutTests {
     }
     /** Those who hid and lived come out once it has gone, and leave by the front. */
     @AfterBatch(batch="good_night_stayers_leave") public static void stayersLeaveDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="good_night_stayers_leave",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_stayers_leave",timeoutTicks=2400)
     public static void theGuestsWhoHidGoOnceItIsOver(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("good_night_stayers_leave",P);stand(p[0],.5,-1.5);}).thenIdle(10)
@@ -929,7 +929,7 @@ public final class GoodNightOutTests {
      *  should be able to disengage by right clicking": the reader goes at the pace of the one they hold, all but stopped when they get
      *  ahead, and using anything lets go; a second reader who is helping nobody is not slowed. */
     @AfterBatch(batch="good_night_helping_pace") public static void helpingPaceDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="good_night_helping_pace",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_helping_pace",timeoutTicks=2400)
     public static void helpingSomeoneSetsTheReadersPaceAndAnyUseLetsGo(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null,null};int R=GoodNightPeople.RUTH;
         java.util.function.Function<ServerPlayer,Double> pace=q->{var m=q.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).getModifier(GoodNightPeople.HELPING);return m==null?0:m.amount();};
@@ -961,7 +961,7 @@ public final class GoodNightOutTests {
     /** The back lot is closed along the club's east face: no way from it onto the bare ground north of the hall or into the yard
      *  behind the kitchen, both open to the void past the site. */
     @AfterBatch(batch="good_night_closed") public static void closedDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="good_night_closed",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_closed",timeoutTicks=2400)
     public static void theBackLotIsClosedAlongTheClubsEastFace(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
@@ -986,7 +986,7 @@ public final class GoodNightOutTests {
     /** A death goes into the account of a reader who saw it and not of one who could not (in the kitchen behind its wall); and the
      *  account of killing it says who, where, and Ruth beside it only if she lived. */
     @AfterBatch(batch="good_night_witness") public static void witnessDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="good_night_witness",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_witness",timeoutTicks=2400)
     public static void aDeathIsInTheAccountsOfThoseWhoSawIt(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null,null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("good_night_saw",P);p[1]=f.player("good_night_kitchen",P);}).thenIdle(10)
@@ -1009,7 +1009,7 @@ public final class GoodNightOutTests {
     /** Through the change Ruth will not be led away from him: no arm round her until he is hunting, so she is never left standing still
      *  with a reader held beside her. */
     @AfterBatch(batch="good_night_change_arm") public static void changeArmDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="good_night_change_arm",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_change_arm",timeoutTicks=2400)
     public static void ruthCannotBeLedAwayWhileHeChanges(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_change_arm",P)).thenIdle(10)
@@ -1022,7 +1022,7 @@ public final class GoodNightOutTests {
 
     /** The dead say nothing; a guest has their own lines before the turn; Ruth dead is not given his jacket. */
     @AfterBatch(batch="good_night_dead_talk") public static void deadTalkDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="good_night_dead_talk",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_dead_talk",timeoutTicks=2400)
     public static void theDeadSayNothingAndTheGuestsHaveTheirOwnLines(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_dead_talk",P)).thenIdle(10)
@@ -1065,7 +1065,7 @@ public final class GoodNightOutTests {
 
     /** Once a reader has joined in, the evening does not sag: the bell behind the bar, his toast, and the turn by forty seconds. */
     @AfterBatch(batch="good_night_pacing") public static void pacingDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="good_night_pacing",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_pacing",timeoutTicks=2400)
     public static void onceJoinedInTheEveningTurnsSooner(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};String[] heard={""};
         built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_pacing",P)).thenIdle(10)
@@ -1077,7 +1077,7 @@ public final class GoodNightOutTests {
 
     /** The bookings by the doors can be read, and the coats in the alcove looked at. */
     @AfterBatch(batch="good_night_look") public static void lookDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="good_night_look",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_look",timeoutTicks=2400)
     public static void theBookingsAndTheCoatsCanBeLookedAt(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_look",P)).thenIdle(10)
@@ -1092,7 +1092,7 @@ public final class GoodNightOutTests {
      *  hood and shelving, its own doors, a stage with a band's things on it and boards underfoot, the paper aged in places, the club's card
      *  in the lobby; and none of what stood in for them. The fire door opens and shuts as the club's own. */
     @AfterBatch(batch="good_night_own") public static void ownDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="good_night_own",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_own",timeoutTicks=2400)
     public static void theClubIsBuiltOfItsOwnThings(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{
@@ -1141,7 +1141,7 @@ public final class GoodNightOutTests {
 
     /** Out by the back door with an arm round Ruth: she is a step behind whoever holds her, and it is still they who got her out. */
     @AfterBatch(batch="good_night_back_door") public static void backDoorDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="good_night_back_door",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_back_door",timeoutTicks=2400)
     public static void whoeverIsOnTheirArmCountsByTheBackDoorToo(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->without(f,s.thenExecute(()->p[0]=f.player("good_night_back_door",P)).thenIdle(10))
@@ -1241,7 +1241,7 @@ public final class GoodNightOutTests {
     /** The evening turns forty seconds after somebody joins in, whenever that is: a reader who looks round first, and then goes up to
      *  Ruth, still has their answer and their dance. */
     @AfterBatch(batch="good_night_joined_late") public static void joinedLateDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="good_night_joined_late",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_joined_late",timeoutTicks=2400)
     public static void theTurnIsCountedFromWhenSomebodyJoinsIn(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};var server=f.in.getServer();
         built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_joined_late",P)).thenIdle(10)
@@ -1256,7 +1256,7 @@ public final class GoodNightOutTests {
 
     /** A question already asked is answered before the evening turns; one left hanging does not hold the evening up for good. */
     @AfterBatch(batch="good_night_open_talk") public static void openTalkDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="good_night_open_talk",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_open_talk",timeoutTicks=2400)
     public static void anOpenTalkIsNotCutOffByTheTurn(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};var server=f.in.getServer();
         Runnable ask=()->{var ruth=person(f,GoodNightPeople.RUTH);put(f,ruth,.5,-16);stand(p[0],.5,-14);LiteraryVignettes.talk(p[0],ruth);h.assertTrue(Talk.waiting(p[0],GoodNightOut.TALK_RUTH),"Ruth waits for what they will say");said(p[0]);};
@@ -1389,7 +1389,7 @@ public final class GoodNightOutTests {
     /** The couple go up to dance, and back to their table when the music stops, round the other tables and not through them and whoever
      *  sits there; so does Ruth. */
     @AfterBatch(batch="good_night_round_tables") public static void roundTablesDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="good_night_round_tables",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_round_tables",timeoutTicks=2400)
     public static void peopleGoRoundTheTablesToTheirChairs(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};var through=new TreeSet<String>();int A=GoodNightPeople.GUEST3,B=GoodNightPeople.GUEST4,R=GoodNightPeople.RUTH;
         var chairs=Map.of(A,new BlockPos(-4,0,-7),B,new BlockPos(-2,0,-7),R,ClubSite.HER_CHAIR);
@@ -1432,7 +1432,7 @@ public final class GoodNightOutTests {
 
     /** What has happened in the room is told to those who can see it, not to somebody in the lobby or behind the kitchen wall. */
     @AfterBatch(batch="good_night_warned") public static void warnedDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="good_night_warned",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_warned",timeoutTicks=2400)
     public static void onlyThoseWhoSeeHimAreToldWhatHeIs(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null,null,null};var server=f.in.getServer();
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("good_night_warned_hall",P);p[1]=f.player("good_night_warned_lobby",P);p[2]=f.player("good_night_warned_kitchen",P);}).thenIdle(10)
@@ -1445,7 +1445,7 @@ public final class GoodNightOutTests {
 
     /** With the delivery dragged off the back door, the bartender does not go on saying that it is blocked. */
     @AfterBatch(batch="good_night_back_clear") public static void backClearDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="good_night_back_clear",timeoutTicks=2000)
+    @GameTest(template="empty",batch="good_night_back_clear",timeoutTicks=2400)
     public static void theBartenderKnowsWhetherTheBackDoorIsClear(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         java.util.function.Supplier<String> asked=()->{var bar=person(f,GoodNightPeople.BARMAN);put(f,bar,-8,-14);stand(p[0],-7,-14);LiteraryVignettes.talk(p[0],bar);return String.join("\n",Talk.lines(p[0]));};

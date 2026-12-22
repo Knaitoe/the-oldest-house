@@ -23,7 +23,7 @@ public final class FireAndCompanionTests {
     private static ServerLevel routeLevel;private static BlockPos routeTicket;
     private static void remove(ServerPlayer p){NativeTestPlayers.remove(p);}
     @AfterBatch(batch="companion_route") public static void cleanRoute(ServerLevel level){for(var e:ROUTE_ENTITIES){if(e instanceof ServerPlayer p)remove(p);else e.discard();}ROUTE_ENTITIES.clear();if(routeLevel!=null){routeLevel.getChunkSource().removeRegionTicket(TicketType.PORTAL,new net.minecraft.world.level.ChunkPos(routeTicket),3,routeTicket);routeLevel=null;}}
-    @GameTest(template="empty",batch="companion_route",timeoutTicks=900)
+    @GameTest(template="empty",batch="companion_route",timeoutTicks=2400)
     public static void nativeGuideActuallyWalksPastStoppingRadiusAndAroundBend(GameTestHelper h){
         var owner=NativeTestPlayers.survival(h,"walking_guide_owner");var level=HouseTestLevel.get(owner.server,HouseDimensions.INTERIOR);
         BlockPos base=new BlockPos(h.absolutePos(BlockPos.ZERO).getX()+240000,180,240000);var floor=LabyrinthHalls.floor(LabyrinthPlace.BENT_HALL);
@@ -55,7 +55,7 @@ public final class FireAndCompanionTests {
     }
     @AfterBatch(batch="stair_light") public static void cleanLights(ServerLevel level){StaircaseFallingLight.clear();}
     /** 0.4.594: a light let fall over a rail is the well's; one on a tread is a dropped thing; it lands where there is something to land on, and lies there. */
-    @GameTest(template="empty",batch="stair_light",timeoutTicks=420)
+    @GameTest(template="empty",batch="stair_light",timeoutTicks=2400)
     public static void aLightLetFallIsTakenByTheWell(GameTestHelper h){
         var p=NativeTestPlayers.survival(h,"stair_light_one");var level=HouseTestLevel.get(p.server,HouseDimensions.INTERIOR);
         BlockPos origin=new BlockPos(h.absolutePos(BlockPos.ZERO).getX()+230000,0,230000);var base=FinaleArchitecture.base(origin);

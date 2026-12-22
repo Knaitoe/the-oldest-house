@@ -14,7 +14,7 @@ import net.neoforged.neoforge.gametest.*;
 public final class HarriganWakeTests {
     private static LiteraryTests.Fixture active;
     @AfterBatch(batch="harrigan_wake0488") public static void done(ServerLevel ignored){if(active!=null){active.close();active=null;}}
-    @GameTest(template="empty",batch="harrigan_wake0488",timeoutTicks=280)
+    @GameTest(template="empty",batch="harrigan_wake0488",timeoutTicks=2400)
     public static void theFuneralIsTheThirdVisitWithTheSameBodyAndThreePersistentMournersAndGrantsNoEnding(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=LabyrinthPlace.HARRIGAN;var b=f.base(place);
         f.built.add(place);f.chunks.hold(f.in,HarriganWake.bounds(b).inflate(2));

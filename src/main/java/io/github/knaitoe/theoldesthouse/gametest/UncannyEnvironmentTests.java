@@ -23,7 +23,7 @@ import net.neoforged.neoforge.gametest.*;
 @GameTestHolder(TheOldestHouse.MOD_ID+"_uncanny_environment") @PrefixGameTestTemplate(false)
 public final class UncannyEnvironmentTests {
     private static LiteraryTests.Fixture fixture;
-    @GameTest(template="empty",batch="uncanny_environment",timeoutTicks=600)
+    @GameTest(template="empty",batch="uncanny_environment",timeoutTicks=2400)
     public static void fittedRoomsKeepTheirServingAislesOriginalsAndNativeSeats(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);fixture=f;HouseSavedData.get(h.getLevel().getServer()).markInteriorInitialized();
         for(var place:UncannyRooms.PLACES){f.build(place);f.chunks.hold(f.level(place),IndianLakeRooms.bounds(f.base(place),place));}

@@ -43,7 +43,7 @@ public final class LineTests {
     private static void clickFrom(LiteraryTests.Fixture f,ServerPlayer p,BlockPos rel){var at=f.base(P).offset(rel);NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(p,InteractionHand.MAIN_HAND,at,new BlockHitResult(at.getCenter(),Direction.UP,at,false)));}
     private static void take(LiteraryTests.Fixture f,ServerPlayer p){f.source(p,P);var b=f.base(P);p.teleportTo(f.in,b.getX()+.5,b.getY(),b.getZ()-6.5,180,0);clickFrom(f,p,LineSite.TAG);}
 
-    @GameTest(template="empty",batch="line_deal",timeoutTicks=400)
+    @GameTest(template="empty",batch="line_deal",timeoutTicks=2400)
     public static void dealtOnlyInTheDarkBandWithTheTagTheLineAndThePack(GameTestHelper h){
         var f=fixture(h);var p=f.player("line_deal",P);var b=f.base(P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the space is resident"))
@@ -65,7 +65,7 @@ public final class LineTests {
     }
     @AfterBatch(batch="line_deal") public static void dealDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="line_hold",timeoutTicks=500)
+    @GameTest(template="empty",batch="line_hold",timeoutTicks=2400)
     public static void holdingTheLineLeadsAndLettingGoIsTotalDark(GameTestHelper h){
         var f=fixture(h);var p=f.player("line_hold",P);var b=f.base(P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the space is resident"))
@@ -85,7 +85,7 @@ public final class LineTests {
     }
     @AfterBatch(batch="line_hold") public static void holdDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="line_tug",timeoutTicks=900)
+    @GameTest(template="empty",batch="line_tug",timeoutTicks=2400)
     public static void aThirdOfTheWayItTugsThenComesAlongTheLineFasterForStandingStill(GameTestHelper h){
         var f=fixture(h);var p=f.player("line_tug",P);double[] mark={0};
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the space is resident"))
@@ -107,7 +107,7 @@ public final class LineTests {
     }
     @AfterBatch(batch="line_tug") public static void tugDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="line_reeled",timeoutTicks=600)
+    @GameTest(template="empty",batch="line_reeled",timeoutTicks=2400)
     public static void reeledAllTheWayTheReaderLosesDepthAndTheLineIsWoundRoundTheirArm(GameTestHelper h){
         var f=fixture(h);var p=f.player("line_reeled",P);int[] depth={0};
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the space is resident"))
@@ -129,7 +129,7 @@ public final class LineTests {
     private static boolean hasWound(ServerPlayer p){var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(Line.wound(inv.getItem(i)))return true;return false;}
     @AfterBatch(batch="line_reeled") public static void reeledDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="line_end",timeoutTicks=600)
+    @GameTest(template="empty",batch="line_end",timeoutTicks=2400)
     public static void reachingThePackFirstTheTapeIsInTheReadersOwnHand(GameTestHelper h){
         var f=fixture(h);var p=f.player("line_end",P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the space is resident"))

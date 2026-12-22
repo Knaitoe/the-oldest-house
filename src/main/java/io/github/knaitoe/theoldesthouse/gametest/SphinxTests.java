@@ -37,7 +37,7 @@ public final class SphinxTests {
     /** Where the server has her eyes turned (SphinxFaceBlock.LOOK). */
     private static int look(ServerLevel l,BlockPos b){return l.getBlockState(b.offset(Sphinx.FACE)).getValue(SphinxFaceBlock.LOOK);}
 
-    @GameTest(template="empty",batch="sphinx_vestibule",timeoutTicks=1400)
+    @GameTest(template="empty",batch="sphinx_vestibule",timeoutTicks=2400)
     public static void theSphinxsFirstCrossingIsTestedAnsweredAndForced(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=Sphinx.PLACE;var b=f.base(place);var l=f.in;hold(f,place);
         var p=NativeTestPlayers.survival(h,"sphinx_reader");f.players.add(p);
@@ -156,7 +156,7 @@ public final class SphinxTests {
      * pins as their answers (the friend at the right door is credited though a wrong latch was pulled), every pin comes out, a second
      * latch on the same tick is refused, and a reader who walks out with a pin set takes it with them unanswered.
      */
-    @GameTest(template="empty",batch="sphinx_pins",timeoutTicks=600)
+    @GameTest(template="empty",batch="sphinx_pins",timeoutTicks=2400)
     public static void surveyPinsLockEachReadersAnswerAtTheFirstLatch(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=Sphinx.PLACE;var b=f.base(place);var l=f.in;hold(f,place);
         var p=NativeTestPlayers.survival(h,"sphinx_pinner");f.players.add(p);

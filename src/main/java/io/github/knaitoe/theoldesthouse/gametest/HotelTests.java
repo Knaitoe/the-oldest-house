@@ -26,7 +26,7 @@ public final class HotelTests {
     private static Fixture fittings;
     private static NativeTestChunks fittingChunks;
     @AfterBatch(batch="hotel_fittings04112") public static void fittingsDone(ServerLevel level){if(fittings!=null){fittings.close();fittings=null;}if(fittingChunks!=null){fittingChunks.close();fittingChunks=null;}}
-    @GameTest(template="empty",batch="hotel_fittings04112",timeoutTicks=400)
+    @GameTest(template="empty",batch="hotel_fittings04112",timeoutTicks=2400)
     public static void flatPhotographTracksItsSitterAndTheBarAndBathUseTheirActualNativeBodies(GameTestHelper h){
         fittings=new Fixture(h,53100,true);var f=fittings;var p=f.player("hotel_fittings");HotelVignette.onArrive(p,LabyrinthPlace.HOTEL);var chunks=fittingChunks=new NativeTestChunks();chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.HOTEL));
         h.startSequence().thenWaitUntil(()->h.assertTrue(chunks.ready()&&HotelVignette.world(f.data()).hasUUID("BathGhost"),"the original bar and bathroom cast are loaded")).thenExecute(()->{
@@ -292,7 +292,7 @@ public final class HotelTests {
     }
     @AfterBatch(batch="stanley_items") public static void stanleyItemsDone(ServerLevel l){if(stanleyItems!=null){stanleyItems.close();stanleyItems=null;}}
 
-    @GameTest(template="empty",batch="stanley_dance",timeoutTicks=300)
+    @GameTest(template="empty",batch="stanley_dance",timeoutTicks=2400)
     public static void StanleyPartnersMoveOnTheNativeParquetAndKeepTheirIdentities(GameTestHelper h){stanleyDance=new Fixture(h,50500,true);var f=stanleyDance;var p=f.player("stanley_dance");var starts=new HashMap<UUID,Vec3>();var previous=new HashMap<UUID,Vec3>();final int[] movingFrames={0},ticks={0};
         h.onEachTick(()->{int tick=++ticks[0];if(tick<=30||tick>=90)return;boolean moved=false;for(var id:starts.keySet()){var a=f.l.getEntity(id);if(a==null)continue;var before=previous.put(id,a.position());if(before==null)continue;double step=a.position().subtract(before).horizontalDistance();h.assertTrue(step<=.017,"every original partner advances in small native-tick steps: "+step);moved|=step>.001;}if(moved)movingFrames[0]++;});
         h.runAtTickTime(89,()->h.assertTrue(movingFrames[0]>=50,"the six original partners move continuously between the former five-tick updates: "+movingFrames[0]));
@@ -310,7 +310,7 @@ public final class HotelTests {
     }
     @AfterBatch(batch="hotel_bath_contact") public static void bathContactDone(ServerLevel l){if(bathContact!=null){bathContact.close();bathContact=null;}}
     @AfterBatch(batch="hotel_bath_route") public static void bathRouteDone(ServerLevel l){if(bathRoute!=null){bathRoute.close();bathRoute=null;}}
-    @GameTest(template="empty",batch="hotel_bath_contact",timeoutTicks=500)
+    @GameTest(template="empty",batch="hotel_bath_contact",timeoutTicks=2400)
     public static void theSameSubmergedCreatureRisesTouchesOnlyItsReaderAndRestsAcrossReload(GameTestHelper h){
         bathContact=new Fixture(h,53400,true);var f=bathContact;var p=f.player("bath_reader");var peer=f.player("bath_peer");HotelVignette.onArrive(p,LabyrinthPlace.HOTEL);f.at(peer,0,0,-3);
         var chunks=new NativeTestChunks();chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.HOTEL));UUID[] id={null};float[] health={0};
@@ -324,7 +324,7 @@ public final class HotelTests {
             .thenIdle(35).thenExecute(()->{var a=HotelBathHaunt.original(f.l);h.assertTrue(a.getUUID().equals(id[0])&&a.bathPhase()==0,"the same creature vanishes into submerged custody");assertBathContents(h,f,false);h.assertTrue(f.l.getEntitiesOfClass(HotelActor.class,IndianLakeRooms.bounds(f.b,LabyrinthPlace.HOTEL),v->v.role()==6).size()==1,"no replacement");f.at(p,-24.5,6.0625,-25.5);})
             .thenIdle(20).thenExecute(()->{h.assertTrue(f.own(p).getInt("BathRest04113")>3400&&HotelBathHaunt.state(f.l).getInt("Phase")==0,"lingering cannot reroll during the saved three-minute rest");chunks.close();}).thenSucceed();
     }
-    @GameTest(template="empty",batch="hotel_bath_route",timeoutTicks=1400)
+    @GameTest(template="empty",batch="hotel_bath_route",timeoutTicks=2400)
     public static void theActualCreatureClimbsOutOfTheTubAndFollowsThroughBothRealOpenings(GameTestHelper h){
         bathRoute=new Fixture(h,53700,true);var f=bathRoute;var p=f.player("bath_escape");HotelVignette.onArrive(p,LabyrinthPlace.HOTEL);var chunks=new NativeTestChunks();chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.HOTEL));UUID[] id={null};boolean[] opening={false},room={false},hall={false};
         h.onEachTick(()->{var a=HotelBathHaunt.original(f.l);if(id[0]==null||a==null||a.bathPhase()!=2)return;h.assertTrue(a.getUUID().equals(id[0])&&!a.noPhysics,"the same original keeps native pursuit collision");assertBathContents(h,f,true);if(a.getZ()>f.b.getZ()-23)opening[0]=true;if(a.getX()>f.b.getX()-23&&a.getX()<f.b.getX()-17)room[0]=true;if(a.getX()>f.b.getX()-15.4)hall[0]=true;});

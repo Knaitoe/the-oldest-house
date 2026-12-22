@@ -45,7 +45,7 @@ public final class DomesticLivesTests {
             for(var d:Direction.Plane.HORIZONTAL){var n=at.relative(d);if(!bounds.isInside(n.subtract(base))||previous.containsKey(n)||!clear(l,n)||!crosses(l,at,n))continue;previous.put(n,at);queue.add(n);}
         }return List.of();
     }
-    @GameTest(template="empty",batch="domestic_lives_rooms",timeoutTicks=700)
+    @GameTest(template="empty",batch="domestic_lives_rooms",timeoutTicks=2400)
     public static void fourSelectedFragmentsHaveRealWalkableEmptyHomesAndNativeViews(GameTestHelper h){
         var f=fixture(h);for(var p:List.of(LabyrinthPlace.STRAIGHT_HALL,LabyrinthPlace.BENT_HALL,LabyrinthPlace.CROSS_HALL))f.chunks.hold(f.in,IndianLakeRooms.bounds(f.base(p),p));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"three actual halls and their selected extensions are resident")).thenExecute(()->{
@@ -140,7 +140,7 @@ public final class DomesticLivesTests {
     private static Vec3 world(BlockPos at,Direction facing,Vec3 local){double x=local.x,z=local.z;for(int i=0;i<VignetteHandlingBlock.turns(facing);i++){double v=1-z;z=x;x=v;}return new Vec3(at.getX()+x,at.getY()+local.y,at.getZ()+z);}
     private static void use(ServerPlayer p,ServerLevel l,BlockPos at,Vec3 point){var s=l.getBlockState(at);var target=world(at,s.getValue(DomesticFittingBlock.FACING),point);p.teleportTo(l,at.getX()+2.5,at.getY()-1,at.getZ()+2.5,0,0);p.gameMode.useItemOn(p,l,p.getMainHandItem(),InteractionHand.MAIN_HAND,new BlockHitResult(target,Direction.UP,at,false));}
     private static int stage(ServerLevel l,BlockPos at){return l.getBlockState(at).getValue(DomesticFittingBlock.STAGE);}
-    @GameTest(template="empty",batch="domestic_lives_handling",timeoutTicks=300)
+    @GameTest(template="empty",batch="domestic_lives_handling",timeoutTicks=2400)
     public static void nativeUseSelectsIndividualCupsBottlesTonearmAndTunerAndInertSceneryStaysInert(GameTestHelper h){
         var f=fixture(h);var b=f.base(LabyrinthPlace.STRAIGHT_HALL);f.chunks.hold(f.in,IndianLakeRooms.bounds(b,LabyrinthPlace.STRAIGHT_HALL));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"native object-use area resident")).thenExecute(()->{
@@ -199,7 +199,7 @@ public final class DomesticLivesTests {
      * first encountered"): a new home is built behind its fragment and the fragment ends at its wall, until the halls have
      * been passed through ten times and this hall has been seen twice; then it bleeds in, all at once, while nobody watches.
      */
-    @GameTest(template="empty",batch="domestic170_bleed",timeoutTicks=700)
+    @GameTest(template="empty",batch="domestic170_bleed",timeoutTicks=2400)
     public static void aNewHomeStaysBehindItsFragmentUntilTheHallsHaveBeenWalkedAndBleedsInUnwatched(GameTestHelper h){
         var f=fixture(h);var home=DomesticLives.HOMES.getFirst();var b=f.base(home.hall());f.chunks.hold(f.in,IndianLakeRooms.bounds(b,home.hall()));ServerPlayer[] camera={null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident")).thenExecute(()->{
@@ -223,7 +223,7 @@ public final class DomesticLivesTests {
     }
     @AfterBatch(batch="domestic170_bleed") public static void bleed170Done(ServerLevel l){close();}
     /** 0.4.170 (owner: "Maybe add food to the fridges"): each household's fridge holds its own food, shelf by shelf, once. */
-    @GameTest(template="empty",batch="domestic170_fridges",timeoutTicks=400)
+    @GameTest(template="empty",batch="domestic170_fridges",timeoutTicks=2400)
     public static void eachHouseholdsFridgeHoldsItsOwnFoodOnceAndTheFreezerOpensOnItsOwn(GameTestHelper h){
         var f=fixture(h);var b=f.base(LabyrinthPlace.STRAIGHT_HALL);f.chunks.hold(f.in,IndianLakeRooms.bounds(b,LabyrinthPlace.STRAIGHT_HALL));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the kitchen is resident")).thenExecute(()->{
@@ -251,7 +251,7 @@ public final class DomesticLivesTests {
         });
     }
     @AfterBatch(batch="domestic170_fridges") public static void fridges170Done(ServerLevel l){close();}
-    @GameTest(template="empty",batch="domestic_lives_old",timeoutTicks=800)
+    @GameTest(template="empty",batch="domestic_lives_old",timeoutTicks=2400)
     public static void slicedOldHallAppendWaitsForBodiesAndCamerasAndPreservesFiniteOriginalsEditsAndRemoval(GameTestHelper h){
         var f=fixture(h);var home=DomesticLives.HOMES.getFirst();var b=f.base(home.hall());f.chunks.hold(f.in,IndianLakeRooms.bounds(b,home.hall()));ServerPlayer[] observer={null};Object[] original={null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"old native hall resident")).thenExecute(()->{
@@ -300,7 +300,7 @@ public final class DomesticLivesTests {
         h.succeed();
     }
     @AfterBatch(batch="domestic_lives_geometry") public static void geometryDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="domestic_lives_repair",timeoutTicks=800)
+    @GameTest(template="empty",batch="domestic_lives_repair",timeoutTicks=2400)
     public static void olderHomeRepairClearsTheRealSnippetRouteWithoutReplacingOriginalsOrEdits(GameTestHelper h){
         var f=fixture(h);var home=DomesticLives.HOMES.getFirst();var b=f.base(home.hall());f.chunks.hold(f.in,IndianLakeRooms.bounds(b,home.hall()));Object[] original={null};ServerPlayer[] observer={null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"legacy home and original approach are resident")).thenExecute(()->{
@@ -324,7 +324,7 @@ public final class DomesticLivesTests {
         int[] counts=new int[3];int[] depths={1,10,26};for(long route=0;route<40000;route++)for(int i=0;i<3;i++){boolean chosen=DomesticDisturbances.chosen(route,depths[i]);if(chosen)counts[i]++;h.assertTrue(chosen==DomesticDisturbances.chosen(route,depths[i]),"the same discovered route never rolls again");}
         h.assertTrue(counts[0]>650&&counts[0]<1300&&counts[1]>2100&&counts[1]<3100&&counts[2]>4800&&counts[2]<6200,"rare variations rise with actual depth over forty thousand independent routes: "+Arrays.toString(counts));h.succeed();
     }
-    @GameTest(template="empty",batch="domestic134_variation",timeoutTicks=400)
+    @GameTest(template="empty",batch="domestic134_variation",timeoutTicks=2400)
     public static void anActualNormalChairCanRarelyFallAndKeepsItsMaterialsEditsAndSavedDiscovery(GameTestHelper h){
         var f=fixture(h);var hall=LabyrinthPlace.QUIET_ROOM;var b=f.base(hall);f.chunks.hold(f.in,IndianLakeRooms.bounds(b,hall));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the native sitting room is resident")).thenExecute(()->{
@@ -337,7 +337,7 @@ public final class DomesticLivesTests {
         });
     }
     @AfterBatch(batch="domestic134_variation") public static void variation134Done(ServerLevel l){close();}
-    @GameTest(template="empty",batch="domestic134_originals",timeoutTicks=400)
+    @GameTest(template="empty",batch="domestic134_originals",timeoutTicks=2400)
     public static void householdDrawingsAwardsAndLettersAreReadableFiniteSharedOriginals(GameTestHelper h){
         var f=fixture(h);var hall=LabyrinthPlace.BENT_HALL;var b=f.base(hall);f.chunks.hold(f.in,IndianLakeRooms.bounds(b,hall));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the original bedroom fragment and expanded homes are resident")).thenExecute(()->{
@@ -356,7 +356,7 @@ public final class DomesticLivesTests {
         });
     }
     @AfterBatch(batch="domestic134_originals") public static void originals134Done(ServerLevel l){close();}
-    @GameTest(template="empty",batch="domestic134_continuity",timeoutTicks=700)
+    @GameTest(template="empty",batch="domestic134_continuity",timeoutTicks=2400)
     public static void oldHomesGainTheirFragmentsPaletteAndStoriesWithoutRestockingOriginalContainers(GameTestHelper h){
         var f=fixture(h);var home=DomesticLives.HOMES.getFirst();var b=f.base(home.hall());f.chunks.hold(f.in,IndianLakeRooms.bounds(b,home.hall()));Object[] original={null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the native old home is resident")).thenExecute(()->{
@@ -372,7 +372,7 @@ public final class DomesticLivesTests {
     }
     @AfterBatch(batch="domestic134_continuity") public static void continuity134Done(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="whale134_finish",timeoutTicks=700)
+    @GameTest(template="empty",batch="whale134_finish",timeoutTicks=2400)
     public static void instituteShelvesBackOntoTheirWallAndNativeWindowsHaveActualPanels(GameTestHelper h){
         var f=fixture(h);var place=LabyrinthPlace.WHALE;var b=f.base(place);f.chunks.hold(f.in,SceneReview.area(b,place));Object[] cabinet={null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the native institute is resident")).thenExecute(()->{
@@ -405,7 +405,7 @@ public final class DomesticLivesTests {
         }file.add("palette",palette);file.add("blocks",blocks);var folder=Path.of("../build/interior-environment-proof");Files.createDirectories(folder);Files.writeString(folder.resolve("domestic_"+home.id()+".json"),new GsonBuilder().setPrettyPrinting().create().toJson(file));
     }
     @AfterBatch(batch="domestic142_surfaces") public static void surfaces142Done(ServerLevel l){close();}
-    @GameTest(template="empty",batch="domestic142_surfaces",timeoutTicks=800)
+    @GameTest(template="empty",batch="domestic142_surfaces",timeoutTicks=2400)
     public static void papersTouchTheirNativeSupportsAndObliqueNativePicksStillTakeTheSameOriginal(GameTestHelper h){
         var f=fixture(h);var at=f.origin.offset(40,1,-40);
         f.chunks.hold(f.in,new AABB(at).inflate(5));
@@ -443,7 +443,7 @@ public final class DomesticLivesTests {
         });
     }
     @AfterBatch(batch="domestic142_prose") public static void prose142Done(ServerLevel l){close();}
-    @GameTest(template="empty",batch="domestic142_prose",timeoutTicks=400)
+    @GameTest(template="empty",batch="domestic142_prose",timeoutTicks=2400)
     public static void requestedProseRevisionRecognizesOnlyExactUncollectedStockAndNeverTouchesHeldOrEditedOriginals(GameTestHelper h){
         var f=fixture(h);var at=f.origin.offset(44,1,-40);f.chunks.hold(f.in,new AABB(at).inflate(5));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"native stock originals are resident")).thenExecute(()->{

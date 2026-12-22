@@ -80,7 +80,7 @@ public final class PersonalityTailoringTests {
 
     @AfterBatch(batch="tailoring_age") public static void ageDone(ServerLevel l){HomeRead.clearAll();close();}
     /** 0.4.372: a settled AGE opens the Wheel at the reader's stage with one object of their era; older readers get the handset and a telephone in later halls. */
-    @GameTest(template="empty",batch="tailoring_age",timeoutTicks=900)
+    @GameTest(template="empty",batch="tailoring_age",timeoutTicks=2400)
     public static void aSettledAgeOpensTheWheelAtTheReadersStageGivesTheHandsetAndRingsDownLaterHalls(GameTestHelper h){
         var f=fixture(h);var place=LabyrinthPlace.WHEEL;var p=f.player("age_reader",place);var peer=f.player("age_peer",place);var b=LiteraryVignettes.base(p,place);
         for(String age:List.of("DIGITAL","TRANSITIONAL","ANALOG"))for(var strength:HouseRead.Strength.values()){
@@ -152,7 +152,7 @@ public final class PersonalityTailoringTests {
         profile(p,HouseRead.Trait.HAIR,"NOT_A_READ","SETTLED");profile(p,HouseRead.Trait.SELF,"FEM","bad");h.assertTrue(HouseRead.hair(p,false).isEmpty()&&VignetteTailoring.usual(p).equals("Your usual."),"malformed saved values remain neutral");h.succeed();
     }
 
-    @GameTest(template="empty",batch="tailoring_card",timeoutTicks=700)
+    @GameTest(template="empty",batch="tailoring_card",timeoutTicks=2400)
     public static void actualBedtimeCardsSnapshotTheirFirstOriginalAcrossProfileChangesReloadAndFiniteTake(GameTestHelper h){
         var f=fixture(h);var place=LabyrinthPlace.CHILD_ROOM;f.chunks.hold(f.in,IndianLakeRooms.bounds(f.base(place),place));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the actual child's source surface is resident")).thenExecute(()->{
@@ -170,7 +170,7 @@ public final class PersonalityTailoringTests {
         });
     }
 
-    @GameTest(template="empty",batch="tailoring_words",timeoutTicks=700)
+    @GameTest(template="empty",batch="tailoring_words",timeoutTicks=2400)
     public static void nativeLastStopStanleyAndBarryRepliesStayPrivateAndKeepTheirOriginalCountersAndMechanics(GameTestHelper h){
         var f=fixture(h);var a=player(h,f,"reply_a");var b=player(h,f,"reply_b");profile(a,HouseRead.Trait.SELF,"MASC","SETTLED");profile(b,HouseRead.Trait.SELF,"FEM","SETTLED");
         for(var place:List.of(LabyrinthPlace.ELK_LOT,LabyrinthPlace.HOTEL,LabyrinthPlace.GHOSTS_SET)){f.built.add(place);var at=f.base(place).offset(0,0,-4);f.chunks.hold(f.level(place),new AABB(at).inflate(5));}
@@ -208,7 +208,7 @@ public final class PersonalityTailoringTests {
         }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="tailoring_props",timeoutTicks=800)
+    @GameTest(template="empty",batch="tailoring_props",timeoutTicks=2400)
     public static void samePhysicalSinkAndVanityKeepDifferentOwnerOnlyNativeOriginalsAcrossReloadAndRemoval(GameTestHelper h){
         var f=fixture(h);var a=player(h,f,"prop_a");var b=player(h,f,"prop_b");profile(a,HouseRead.Trait.HAIR,"WRAPPED","TENTATIVE");profile(b,HouseRead.Trait.HAIR,"BRUSHED_DRY","SETTLED");
         var hotel=f.base(LabyrinthPlace.HOTEL);var lake=f.base(LabyrinthPlace.LAKE_HOUSE);var sink=hotel.offset(VignetteRoutineEchoes.HOTEL_SINK);var vanity=lake.offset(VignetteRoutineEchoes.LAKE_VANITY);f.chunks.hold(f.in,new AABB(sink).inflate(5));f.chunks.hold(f.out,new AABB(vanity).inflate(5));

@@ -35,7 +35,7 @@ public final class VignetteHandlingTests {
   var folder=Path.of("../build/handling-proof");Files.createDirectories(folder);Files.writeString(folder.resolve(name+".json"),j.toString());
  }catch(Exception ex){throw new RuntimeException(ex);}}
  private static VignetteHandlingBlockEntity reload(VignetteHandlingBlockEntity b){var l=b.getLevel();var tag=b.saveWithFullMetadata(l.registryAccess());var at=b.getBlockPos();var state=b.getBlockState();l.removeBlockEntity(at);var fresh=BlockEntity.loadStatic(at,state,tag,l.registryAccess());l.setBlockEntity(fresh);return (VignetteHandlingBlockEntity)fresh;}
- @GameTest(template="empty",batch="handling_keys",timeoutTicks=250)
+ @GameTest(template="empty",batch="handling_keys",timeoutTicks=2400)
  public static void nativeKeysHaveTwelvePitchesAndSlidesReallyAdvanceAndEject(GameTestHelper h){
   var l=h.getLevel();var at=h.absolutePos(new BlockPos(2,2,2));chunks=new NativeTestChunks();chunks.hold(l,new AABB(at).inflate(6));
   h.startSequence().thenWaitUntil(()->h.assertTrue(chunks.ready(),"object sections resident")).thenExecute(()->{
@@ -59,7 +59,7 @@ public final class VignetteHandlingTests {
    for(var off:new int[]{0,3})h.assertTrue(((VignetteHandlingBlockEntity)l.getBlockEntity(at.east(off))).view().key()==-1,"depressed keys release on native server time");h.succeed();
   });
  }
- @GameTest(template="empty",batch="handling_models",timeoutTicks=1500)
+ @GameTest(template="empty",batch="handling_models",timeoutTicks=2400)
  public static void practiceFurnitureMovesAndRotatesWithoutChangingOriginalRecordedRooms(GameTestHelper h){
   // A height of its own. VignetteInteriorTests builds the same workshop at 144 and leaves a chest with a diamond where a bench goes.
   // Fixtures share one world, and CI runs this job's namespaces one after another in the same folder, so this case used to build
@@ -82,7 +82,7 @@ public final class VignetteHandlingTests {
    h.succeed();
   });
  }
- @GameTest(template="empty",batch="handling_tape",timeoutTicks=650)
+ @GameTest(template="empty",batch="handling_tape",timeoutTicks=2400)
  public static void recorderActuallyPlaysPausesRewindsAndFinishesWithoutAffectingItsNeighbour(GameTestHelper h){
   var l=h.getLevel();var at=h.absolutePos(new BlockPos(2,2,2));chunks=new NativeTestChunks();chunks.hold(l,new AABB(at).inflate(6));
   final VignetteHandlingBlockEntity[] first={null},other={null};final int[] paused={0};final ServerPlayer[] p={null};

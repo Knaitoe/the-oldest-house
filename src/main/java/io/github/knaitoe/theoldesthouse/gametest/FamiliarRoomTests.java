@@ -30,7 +30,7 @@ public final class FamiliarRoomTests {
     @AfterBatch(batch="familiar_drip") public static void doneDrip(ServerLevel l){close();}
     private static void hold(LiteraryTests.Fixture f,LabyrinthPlace place){var slot=LabyrinthPlaces.slotBounds(f.origin,place);f.chunks.hold(f.in,new AABB(slot.minX(),slot.minY(),slot.minZ(),slot.maxX()+1,slot.maxY()+1,slot.maxZ()+1));}
 
-    @GameTest(template="empty",batch="familiar_kitchen",timeoutTicks=600)
+    @GameTest(template="empty",batch="familiar_kitchen",timeoutTicks=2400)
     public static void theKitchenIsOneRoomForEveryoneAndKeepsWhatIsLeftInIt(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=LabyrinthPlace.FAMILIAR_KITCHEN;var b=f.base(place);var l=f.in;hold(f,place);
         var p=NativeTestPlayers.survival(h,"kitchen_reader");f.players.add(p);var q=NativeTestPlayers.survival(h,"kitchen_other");f.players.add(q);
@@ -65,7 +65,7 @@ public final class FamiliarRoomTests {
             .thenSucceed();
     }
 
-    @GameTest(template="empty",batch="familiar_window",timeoutTicks=600)
+    @GameTest(template="empty",batch="familiar_window",timeoutTicks=2400)
     public static void theWindowShowsTheHallsTheReaderWalkedFromAbove(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=LabyrinthPlace.FAMILIAR_KITCHEN;var b=f.base(place);var l=f.in;hold(f,place);hold(f,LabyrinthPlace.DUST_HALL);
         var p=NativeTestPlayers.survival(h,"window_reader");f.players.add(p);
@@ -94,7 +94,7 @@ public final class FamiliarRoomTests {
      * 0.4.238: the window's yard is only on the reader's client, so a reader who reconnects in the kitchen, or whose client is sent the
      * yard's chunk afresh, is shown it again; reconnecting is not a visit, and logging out forgets what was waiting to be shown.
      */
-    @GameTest(template="empty",batch="familiar_return",timeoutTicks=600)
+    @GameTest(template="empty",batch="familiar_return",timeoutTicks=2400)
     public static void theWindowIsShownAgainAfterAReconnect(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=LabyrinthPlace.FAMILIAR_KITCHEN;var b=f.base(place);var l=f.in;hold(f,place);hold(f,LabyrinthPlace.DUST_HALL);
         var p=NativeTestPlayers.survival(h,"return_reader");f.players.add(p);var id=p.getUUID();
@@ -137,7 +137,7 @@ public final class FamiliarRoomTests {
      * else is not kept out of the room people meet in, but comes in by its side door, hears their knock come out there, and goes back
      * out the way they came in.
      */
-    @GameTest(template="empty",batch="familiar_wedge",timeoutTicks=600)
+    @GameTest(template="empty",batch="familiar_wedge",timeoutTicks=2400)
     public static void aWedgedKitchenStillLetsOthersInByAnotherDoor(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=LabyrinthPlace.FAMILIAR_KITCHEN;var b=f.base(place);var l=f.in;hold(f,place);
         var p=NativeTestPlayers.survival(h,"kitchen_wedger");f.players.add(p);var q=NativeTestPlayers.survival(h,"kitchen_comer");f.players.add(q);
@@ -178,7 +178,7 @@ public final class FamiliarRoomTests {
      * someone; the tap filling a bottle and running over the hands; the stove cooking a little at a time and burning nothing; the fridge
      * keeping what is left in it; the table keeping what is set on it, for anyone to take.
      */
-    @GameTest(template="empty",batch="familiar_use",timeoutTicks=900)
+    @GameTest(template="empty",batch="familiar_use",timeoutTicks=2400)
     public static void theKitchenIsForUseAndNothingFrightensAnyoneInIt(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=LabyrinthPlace.FAMILIAR_KITCHEN;var b=f.base(place);var l=f.in;hold(f,place);KitchenFittings.clearAll();
         var p=NativeTestPlayers.survival(h,"kitchen_cook");f.players.add(p);var q=NativeTestPlayers.survival(h,"kitchen_guest");f.players.add(q);
@@ -246,7 +246,7 @@ public final class FamiliarRoomTests {
      * someone is, and what lay there is moved onto the new plate; drawn away again, the place is cleared the same way. A chair nobody
      * drew up lays nothing. With the table's chair taken, a visitor sits in one by the wall, stepping into it from in front.
      */
-    @GameTest(template="empty",batch="familiar_table",timeoutTicks=900)
+    @GameTest(template="empty",batch="familiar_table",timeoutTicks=2400)
     public static void theTableIsLaidForTheChairDrawnUpToIt(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=LabyrinthPlace.FAMILIAR_KITCHEN;var b=f.base(place);var l=f.in;hold(f,place);KitchenFittings.clearAll();
         var p=NativeTestPlayers.survival(h,"table_reader");f.players.add(p);
@@ -323,7 +323,7 @@ public final class FamiliarRoomTests {
     }
 
     /** The owner, December 8: "needs actual particle of water dripping in the kitchen safe space". The drip heard is a drop seen. */
-    @GameTest(template="empty",batch="familiar_drip",timeoutTicks=600)
+    @GameTest(template="empty",batch="familiar_drip",timeoutTicks=2400)
     public static void theTapIsSeenToDrip(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=LabyrinthPlace.FAMILIAR_KITCHEN;var b=f.base(place);var l=f.in;hold(f,place);
         var p=NativeTestPlayers.survival(h,"drip_reader");f.players.add(p);

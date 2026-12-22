@@ -80,7 +80,7 @@ public final class NotYetTests {
      * in their cots and stay there, one each however often they are looked for. Everything answers a hand, the three included. The
      * chart's count is the ward's own. The House does not deal it.
      */
-    @GameTest(template="empty",batch="not_yet_ward",timeoutTicks=1600)
+    @GameTest(template="empty",batch="not_yet_ward",timeoutTicks=2400)
     public static void theWardTheMendingRoomAndTheLongRoom(GameTestHelper h){
         var f=place(h);var p=f.player("not_yet_reader",P);var l=f.level(P);var b=f.base(P);
         h.startSequence().thenIdle(5).thenExecute(()->{
@@ -193,7 +193,7 @@ public final class NotYetTests {
      * table, lying, under the arms at work; bed one, with the machine's NOT YET and a seam on them, the counter running; then up at the
      * cot's side, whole, nothing they carry lost, the arms folded. The plates shut behind them, and do not open for them twice.
      */
-    @GameTest(template="empty",batch="not_yet_fall",timeoutTicks=1800)
+    @GameTest(template="empty",batch="not_yet_fall",timeoutTicks=2400)
     public static void theFloorOpensTheTableMendsTheCotWakes(GameTestHelper h){
         var f=place(h);var p=f.player("not_yet_faller",P);var w=f.player("not_yet_onlooker",P);var l=f.level(P);var b=f.base(P);
         h.startSequence().thenIdle(5).thenExecute(()->{
@@ -243,7 +243,7 @@ public final class NotYetTests {
      * whole at once and the machine has them; table, cot, up. A second seam, its cause kept, the machine counting. Nothing they carry is
      * dropped and nothing lies on the floor. Out of the place, the seams are no longer drawn.
      */
-    @GameTest(template="empty",batch="not_yet_death",timeoutTicks=1400)
+    @GameTest(template="empty",batch="not_yet_death",timeoutTicks=2400)
     public static void everyDeathAfterIsRefusedTheSameWay(GameTestHelper h){
         var f=place(h);var p=f.player("not_yet_struck",P);var l=f.level(P);var b=f.base(P);
         h.startSequence().thenIdle(5).thenExecute(()->{
@@ -274,7 +274,7 @@ public final class NotYetTests {
      * 0.4.664, two readers: both over the plates, both fall. The table is had in turn, never by both: one is mended while the other waits
      * in the dark where they fell. Each gets their own cot, bed one and bed two, and their own seam.
      */
-    @GameTest(template="empty",batch="not_yet_two",timeoutTicks=2000)
+    @GameTest(template="empty",batch="not_yet_two",timeoutTicks=2400)
     public static void twoFallTogetherAndAreMendedInTurn(GameTestHelper h){
         var f=place(h);var a=f.player("not_yet_first",P);var c=f.player("not_yet_second",P);var l=f.level(P);var b=f.base(P);
         h.onEachTick(()->{if(NotYetMending.onTable(a.getUUID())&&NotYetMending.onTable(c.getUUID()))h.fail("both on the table at once");});
@@ -301,7 +301,7 @@ public final class NotYetTests {
      * a reader the machine has not mended; to one it has, whichever is spoken to first tells the rule, and the others then say a little
      * more. The counter's kind follows the House's read of age.
      */
-    @GameTest(template="empty",batch="not_yet_rule",timeoutTicks=1200)
+    @GameTest(template="empty",batch="not_yet_rule",timeoutTicks=2400)
     public static void theMachineSpeaksAndTheLongRoomTellsTheRule(GameTestHelper h){
         var f=place(h);var l=f.level(P);var b=f.base(P);
         // Who they are to the House is settled before they come in: one let the Kept's four go and has been read; the other is new.

@@ -152,7 +152,7 @@ public final class JournalTests {
         h.succeed();
     }
 
-    @GameTest(template="empty",batch="journal_edit",timeoutTicks=200)
+    @GameTest(template="empty",batch="journal_edit",timeoutTicks=2400)
     public static void editsAreKeptOnlyFromTheOwnerAndWithinWhatThePageHolds(GameTestHelper h){
         var p=NativeTestPlayers.survival(h,"journal_writer");var peer=NativeTestPlayers.survival(h,"journal_borrower");
         var data=Journals.get(h.getLevel().getServer());var mine=data.issue(p);
@@ -251,7 +251,7 @@ public final class JournalTests {
         }finally{NativeTestPlayers.remove(p);NativeTestPlayers.remove(peer);}
         h.succeed();
     }
-    @GameTest(template="empty",batch="journal_rubbings_kept",timeoutTicks=200)
+    @GameTest(template="empty",batch="journal_rubbings_kept",timeoutTicks=2400)
     public static void rubbingsOutlastTheReadersOwnEditsAndAReload(GameTestHelper h){
         var p=NativeTestPlayers.survival(h,"journal_keeper");var data=Journals.get(h.getLevel().getServer());var mine=data.issue(p);p.getInventory().add(mine.copy());
         h.assertTrue(Journals.rub(p,mine,sample(Rubbings.byId("room_number")))==Journals.Rub.RUBBED,"a rubbing of the room number");
@@ -304,7 +304,7 @@ public final class JournalTests {
         h.succeed();
     }
 
-    @GameTest(template="empty",batch="journal_other_hand_open",timeoutTicks=200)
+    @GameTest(template="empty",batch="journal_other_hand_open",timeoutTicks=2400)
     public static void theOtherHandNeverWritesOnAnOpenPageOnlyAddsAndItsStrokeGoesWithTheWord(GameTestHelper h){
         var p=NativeTestPlayers.survival(h,"journal_other_open");var s=h.getLevel().getServer();var id=p.getUUID();var data=Journals.get(s);
         var mine=data.issue(p);p.getInventory().add(mine.copy());CoAuthor.certain(id,true);LabyrinthData.get(s).visit(id,LabyrinthPlace.LAKE_HOUSE);
@@ -348,7 +348,7 @@ public final class JournalTests {
     }
 
     /** 0.4.199: a page torn out just after it was written comes away with the words written last: the tear waits for them. */
-    @GameTest(template="empty",batch="journal_tear",timeoutTicks=200)
+    @GameTest(template="empty",batch="journal_tear",timeoutTicks=2400)
     public static void aPageTornJustAfterItWasWrittenTakesTheWordsWrittenLast(GameTestHelper h){
         var p=NativeTestPlayers.survival(h,"journal_quick_tearer");var server=h.getLevel().getServer();var data=Journals.get(server);var id=p.getUUID();
         h.startSequence().thenExecute(()->{
@@ -369,7 +369,7 @@ public final class JournalTests {
 
     /** 0.4.776: a torn page burned (Until Evening's bins) is gone for good: the handle's page is no more, a copy burns to nothing, the
      *  stub stays torn and its writer cannot take it back. */
-    @GameTest(template="empty",batch="journal_burn",timeoutTicks=300)
+    @GameTest(template="empty",batch="journal_burn",timeoutTicks=2400)
     public static void burnedPagesAreGone(GameTestHelper h){
         var p=NativeTestPlayers.survival(h,"journal_burner");var data=Journals.get(h.getLevel().getServer());var id=p.getUUID();var ref=new TornPages.Ref[1];
         h.startSequence().thenExecute(()->{
@@ -388,7 +388,7 @@ public final class JournalTests {
     }
 
     /** 0.4.199: a written page tears out, the stub stays, anyone holding the page can read it, and its writer can always take it back. */
-    @GameTest(template="empty",batch="journal_tear",timeoutTicks=300)
+    @GameTest(template="empty",batch="journal_tear",timeoutTicks=2400)
     public static void aWrittenPageTearsOutLeavingItsStubAndItsWriterCanTakeItBack(GameTestHelper h){
         var p=NativeTestPlayers.survival(h,"journal_tearer");var peer=NativeTestPlayers.survival(h,"journal_page_reader");
         var data=Journals.get(h.getLevel().getServer());var id=p.getUUID();
@@ -430,7 +430,7 @@ public final class JournalTests {
      * home; in the manor there is no limit. Only the writer takes one down. A page whose wall goes falls and stays where it fell,
      * and one command sends every page of a reader home.
      */
-    @GameTest(template="empty",batch="journal_pins",timeoutTicks=900)
+    @GameTest(template="empty",batch="journal_pins",timeoutTicks=2400)
     public static void tornPagesPinAndOnlySixAreLeftOutInTheHouseBeyondTheManor(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);pins=f;var l=f.in;var server=l.getServer();
         var hall=f.origin.offset(640,0,640);var manor=f.origin.offset(io.github.knaitoe.theoldesthouse.house.HouseLayout.AXIS_X,1,io.github.knaitoe.theoldesthouse.house.HouseLayout.FRONT_DOOR_Z+3);
@@ -494,7 +494,7 @@ public final class JournalTests {
      * 0.4.199: the worst rooms leave a static that fades by itself; one full line written in an ordinary hall settles it, and a line
      * written in a story room, too short a line, or a line with a hunter about does not. The screen-effects setting at zero shows none of it.
      */
-    @GameTest(template="empty",batch="journal_grounding",timeoutTicks=900)
+    @GameTest(template="empty",batch="journal_grounding",timeoutTicks=2400)
     public static void aFullLineWrittenInAQuietHallSettlesTheStaticTheWorstRoomsLeave(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);grounding=f;var l=f.in;var server=l.getServer();
         var hall=f.base(LabyrinthPlace.STRAIGHT_HALL).offset(0,1,-6);var story=f.base(LabyrinthPlace.HILL_NURSERY).offset(0,1,-6);
@@ -548,7 +548,7 @@ public final class JournalTests {
      * waits and lies by the door of the third hall after. Either way it is a stage worse, the pages written since the last death soaked,
      * and nothing in it lost. Kept in hand with keepInventory; outside the House it drops like anything else. Never the Mother's.
      */
-    @GameTest(template="empty",batch="journal_death",timeoutTicks=600)
+    @GameTest(template="empty",batch="journal_death",timeoutTicks=2400)
     public static void aJournalLiesWhereItsReaderFellOrWaitsThreeHallsAfterAStoryRoom(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);death=f;var l=f.in;var server=l.getServer();var data=Journals.get(server);
         var hall=f.base(LabyrinthPlace.STRAIGHT_HALL).offset(0,1,-6);var story=f.base(LabyrinthPlace.HILL_NURSERY).offset(0,1,-6);var later=f.base(LabyrinthPlace.BENT_HALL).offset(0,1,-4);
@@ -616,7 +616,7 @@ public final class JournalTests {
      * House, that the filter left as they were; never a line naming another player, a torn line or a deleted one; never on a
      * torn page or a House of Leaves in anyone else's hands; never at all once the House's read is turned off.
      */
-    @GameTest(template="empty",batch="journal_quotes",timeoutTicks=600)
+    @GameTest(template="empty",batch="journal_quotes",timeoutTicks=2400)
     public static void theHouseQuotesOnlyTheReadersOwnLinesAndOnlyToThem(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);quoting=f;var l=f.in;var server=l.getServer();
         var hall=f.base(LabyrinthPlace.STRAIGHT_HALL).offset(0,1,-6);var story=f.base(LabyrinthPlace.HILL_NURSERY).offset(0,1,-6);

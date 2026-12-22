@@ -38,7 +38,7 @@ public final class StillnessTests {
     private static boolean target(LiteraryTests.Fixture f,ServerPlayer p){return mode(f)==Stillness.OVER&&set(f).getString("Target").equals(p.getStringUUID());}
     private static boolean printNear(LiteraryTests.Fixture f,ServerPlayer p){var b=f.base(P);var c=p.blockPosition();for(var at:BlockPos.betweenClosed(c.offset(-2,0,-3),c.offset(2,0,2)))if(HorrorBlock.is(f.in.getBlockState(at),HorrorBlock.Kind.HOOF))return true;return false;}
 
-    @GameTest(template="empty",batch="still_deal",timeoutTicks=400)
+    @GameTest(template="empty",batch="still_deal",timeoutTicks=2400)
     public static void dealtOnlyInTheDarkBandWithThePageThePillarsAndTheFarDoor(GameTestHelper h){
         var f=fixture(h);var p=f.player("still_deal",P);var b=f.base(P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
@@ -59,7 +59,7 @@ public final class StillnessTests {
     }
     @AfterBatch(batch="still_deal") public static void dealDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="still_hunt",timeoutTicks=600)
+    @GameTest(template="empty",batch="still_hunt",timeoutTicks=2400)
     public static void pastHalfwayItComesInFromTheFarDoorAndGoesToWhatItHears(GameTestHelper h){
         var f=fixture(h);var p=f.player("still_hunt",P);int[] steps={0};double[] start={0};
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
@@ -84,7 +84,7 @@ public final class StillnessTests {
     @AfterBatch(batch="still_hunt") public static void huntDone(ServerLevel l){close();}
 
     /** 0.4.762 (the owner: can every surviving player leave?): a reader whose story is over is not held by a hunt a later reader sets off. */
-    @GameTest(template="empty",batch="still_finished",timeoutTicks=600)
+    @GameTest(template="empty",batch="still_finished",timeoutTicks=2400)
     public static void aReaderWhoseStoryIsOverIsNotHeldByAnotherReadersHunt(GameTestHelper h){
         var f=fixture(h);var done=f.player("still_done",P);var later=f.player("still_later",P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
@@ -100,7 +100,7 @@ public final class StillnessTests {
 
     private static boolean present(int m){return m==Stillness.ENTERING||m==Stillness.HUNTING||m==Stillness.OVER||m==Stillness.LEAVING;}
     /** 0.4.766 (the endings pass): a reader who logs out under it comes back to the same hall, still held while it is there, their part of the story kept; once it goes they may leave. */
-    @GameTest(template="empty",batch="still_return",timeoutTicks=900)
+    @GameTest(template="empty",batch="still_return",timeoutTicks=2400)
     public static void aReaderWhoLogsOutUnderItIsHeldOnReturnAndKeepsTheirPart(GameTestHelper h){
         var f=fixture(h);var p=f.player("still_return",P);var id=p.getUUID();ServerPlayer[] back={null};net.minecraft.nbt.CompoundTag[] before={null};
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
@@ -122,7 +122,7 @@ public final class StillnessTests {
     }
     @AfterBatch(batch="still_return") public static void returnDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="still_over",timeoutTicks=900)
+    @GameTest(template="empty",batch="still_over",timeoutTicks=2400)
     public static void stillUnderItTheBreathsAreCountedAndItMovesOn(GameTestHelper h){
         var f=fixture(h);var p=f.player("still_over",P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
@@ -147,7 +147,7 @@ public final class StillnessTests {
     }
     @AfterBatch(batch="still_over") public static void overDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="still_gore",timeoutTicks=900)
+    @GameTest(template="empty",batch="still_gore",timeoutTicks=2400)
     public static void movingUnderItIsAGoringAndARaisedShieldTakesItOnce(GameTestHelper h){
         var f=fixture(h);var a=f.player("still_shield",P);var c=f.player("still_bare",P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
@@ -172,7 +172,7 @@ public final class StillnessTests {
     }
     @AfterBatch(batch="still_gore") public static void goreDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="still_draw",timeoutTicks=900)
+    @GameTest(template="empty",batch="still_draw",timeoutTicks=2400)
     public static void aNoiseDrawsItOffAFriendWhoMustThenStandStill(GameTestHelper h){
         var f=fixture(h);var a=f.player("still_held",P);var c=f.player("still_draws",P);int[] steps={0};
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))

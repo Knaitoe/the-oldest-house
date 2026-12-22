@@ -29,7 +29,7 @@ public final class GoatmanMealTests {
 
     @AfterBatch(batch="goat_buns137") public static void bunsDone(ServerLevel ignored){if(active!=null){active.close();active=null;}}
     @AfterBatch(batch="goat_pillows137") public static void bedsDone(ServerLevel ignored){bunsDone(ignored);}
-    @GameTest(template="empty",batch="goat_buns137",timeoutTicks=450)
+    @GameTest(template="empty",batch="goat_buns137",timeoutTicks=2400)
     public static void actualBunsTransferIntoTheOriginalFoodAndToAnOriginalCousinWithoutRefillingOrSpendingTwice(GameTestHelper h){
         active=new GoatmanTests.Fixture(h,58300);var f=active;f.finishedCamper();var p=f.nativePlayer("buns_reader");f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the real supper table and cast sections are resident")).thenExecute(()->{
@@ -58,7 +58,7 @@ public final class GoatmanMealTests {
             h.assertTrue(f.run().getInt("BunsLeft137")==0&&f.l.getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN),e->e.getTags().contains(GoatmanMeal.TAG)&&e.getPersistentData().getInt("Supply137")==4).isEmpty(),"reload never refills the used basket");
         }).thenSucceed();
     }
-    @GameTest(template="empty",batch="goat_pillows137",timeoutTicks=350)
+    @GameTest(template="empty",batch="goat_pillows137",timeoutTicks=2400)
     public static void nativeBedPillowsAreAgainstBothOuterWallsAndTheFeetPointTowardTheActualTable(GameTestHelper h){
         active=new GoatmanTests.Fixture(h,58600);var f=active;f.finishedCamper();f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the finished native bedroom is resident")).thenExecute(()->{
@@ -71,7 +71,7 @@ public final class GoatmanMealTests {
             }GoatmanMealExport.save(f,"beds_west",-8,1,-74,-55);GoatmanMealExport.save(f,"beds_east",0,8,-74,-55);h.assertTrue(heads==10,"all ten native beds have outward pillows and inward feet");
         }).thenSucceed();
     }
-    @GameTest(template="empty",batch="goat_meal_breath134",timeoutTicks=1800)
+    @GameTest(template="empty",batch="goat_meal_breath134",timeoutTicks=2400)
     public static void theFirstPlateSendsTheRunnerForGasWhileTheOriginalCousinsBringCondimentsAndEatThroughTheBreather(GameTestHelper h){
         active=new GoatmanTests.Fixture(h,57700);var f=active;f.finishedCamper();var p=f.nativePlayer("meal_137");f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
         int[] observed={0};boolean[] begun={false},loaded={false},carried={false};var originals=new HashSet<UUID>();

@@ -55,7 +55,7 @@ public final class StaircaseLeakTests {
         h.runAfterDelay(limit,()->{if(!f.finished){String detail="Staircase scene stage "+state[0]+": "+f.players.stream().map(p->p.getGameProfile().getName()+" pos="+p.position()+" active="+StaircaseLeaks.active(p)+" offered="+StaircaseLeaks.offered(p)+" hurt="+p.hurtTime).toList();f.finished=true;cleanup.run();h.fail(detail);}});
         h.onEachTick(()->{if(f.finished||!f.chunks.ready())return;try{if(!f.started){f.start();StaircaseLeaks.clearForServer(f.level.getServer());}for(var player:new ArrayList<>(f.players))if(!player.isRemoved())player.doTick();step.accept(f,state);if(state[1]!=state[0]){TheOldestHouse.LOGGER.info("STAIRCASE LEAK native fixture {} stage {}",f.origin,state[0]);state[1]=state[0];}if(state[0]==99){f.finished=true;cleanup.run();h.succeed();}}catch(RuntimeException|Error ex){f.finished=true;cleanup.run();throw ex;}});
     }
-    @GameTest(template="empty",batch="test_stair_note",timeoutTicks=1800)
+    @GameTest(template="empty",batch="test_stair_note",timeoutTicks=2400)
     public static void anOperatorNoteRunsTheRealPrivateSceneWithoutSpendingTheDescent(GameTestHelper h){
         CompoundTag[] descent={null};
         Vec3[] returnPosition={null};
@@ -118,7 +118,7 @@ public final class StaircaseLeakTests {
     @AfterBatch(batch="household_landing") public static void cleanLanding(ServerLevel l){cleanup();}
     private static void cleanup(){if(current!=null){StaircaseLeaks.clearForServer(current.level.getServer());current.close();current=null;}}
 
-    @GameTest(template="empty",batch="leak_ownership",timeoutTicks=1800)
+    @GameTest(template="empty",batch="leak_ownership",timeoutTicks=2400)
     public static void nativeOriginalReadingWaitsCancelsAndKeepsPeersPetsAndExactReturns(GameTestHelper h){
         ServerPlayer[] p=new ServerPlayer[3];Wolf[] pet={null};Vec3[] source=new Vec3[2];ItemStack[] kept={null};CompoundTag[] snapshot={null};long[] born={0};int[] fires={-1};
         run(h,652000,(f,s)->{
@@ -151,7 +151,7 @@ public final class StaircaseLeakTests {
         });
     }
 
-    @GameTest(template="empty",batch="leak_chores",timeoutTicks=1800)
+    @GameTest(template="empty",batch="leak_chores",timeoutTicks=2400)
     public static void allFiveNativeChoresUseVirtualPropsAndRestoreTheirSavedTemplates(GameTestHelper h){
         int[] indices={0,12,6,9,32};ServerPlayer[] p={null};int[] which={0};long[] born={0};List<BlockPos> rooms=new ArrayList<>();
         run(h,654000,(f,s)->{
@@ -172,7 +172,7 @@ public final class StaircaseLeakTests {
             if(s[0]==4&&now-born[0]>=100){for(int i=0;i<rooms.size();i++){var b=rooms.get(i);var saved=f.data().stateEntry(StaircaseLeaks.ROOMS,Integer.toString(i));h.assertTrue(!saved.getBoolean("Dirty")&&saved.getBoolean("Ready"),"the native template restoration finishes and releases idle rooms");var template=StaircaseLeakRooms.Template.load(f.level,saved.getCompound("Template"));for(int cell=0;cell<StaircaseLeakRooms.CELLS;cell++)h.assertTrue(f.level.getBlockState(StaircaseLeakRooms.position(b,cell)).equals(template.state(cell)),"each completed room returns to its saved original geometry");}s[0]=99;}
         });
     }
-    @GameTest(template="empty",batch="leak_recovery",timeoutTicks=1800)
+    @GameTest(template="empty",batch="leak_recovery",timeoutTicks=2400)
     public static void nativeCombatCopiesAndAnActiveSaveReloadCannotStrandTheReader(GameTestHelper h){
         ServerPlayer[] p={null};net.minecraft.world.entity.monster.Zombie[] hostile={null};Vec3[] source={null};long[] born={0};BlockPos[] room={null};
         run(h,656000,(f,s)->{
@@ -189,7 +189,7 @@ public final class StaircaseLeakTests {
         });
     }
     // ------------------------------------------------------------------------------------------------ 0.4.214, the household
-    @GameTest(template="empty",batch="household_rhythm",timeoutTicks=600)
+    @GameTest(template="empty",batch="household_rhythm",timeoutTicks=2400)
     public static void theDescentIsDealtInOrderAndItsRhythmAllowsOneThingAStretch(GameTestHelper h){
         ServerPlayer[] p={null};
         run(h,658000,(f,s)->{

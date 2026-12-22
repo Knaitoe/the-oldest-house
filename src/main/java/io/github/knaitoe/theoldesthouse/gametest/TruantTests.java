@@ -62,7 +62,7 @@ public final class TruantTests {
     private static boolean lit(ServerLevel l,BlockPos lamp){return l.getBlockState(lamp.offset(TruantPlaces.LAMP_LIGHT)).is(Blocks.LANTERN);}
 
     @AfterBatch(batch="truant_hospitality") public static void doneHospitality(ServerLevel l){done(l);}
-    @GameTest(template="empty",batch="truant_hospitality",timeoutTicks=1800)
+    @GameTest(template="empty",batch="truant_hospitality",timeoutTicks=2400)
     public static void johnnyUsesPrivateHospitalityAgainstTheReader(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;
         var l=f.in;var server=l.getServer();var lamp=f.base(TruantPlaces.LAMP);

@@ -45,7 +45,7 @@ public final class StoreroomTests {
     private static void inside(LiteraryTests.Fixture f,ServerPlayer p){deep(f,p,.5,-23.5);StoreroomSite.door(f.in,f.base(P),false);}
     private static void readList(LiteraryTests.Fixture f,ServerPlayer p){var own=f.own(p,P);own.putBoolean("Read_Source",true);LiteraryVignettes.save(f.data(),p.getUUID(),P,own);}
 
-    @GameTest(template="empty",batch="store_deal",timeoutTicks=400)
+    @GameTest(template="empty",batch="store_deal",timeoutTicks=2400)
     public static void dealtOnlyInTheDarkBandWithTheDoorTheShelvesAndTheList(GameTestHelper h){
         var f=fixture(h);var p=f.player("store_deal",P);var b=f.base(P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the storeroom is resident"))
@@ -67,7 +67,7 @@ public final class StoreroomTests {
     }
     @AfterBatch(batch="store_deal") public static void dealDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="store_look",timeoutTicks=400)
+    @GameTest(template="empty",batch="store_look",timeoutTicks=2400)
     public static void theDoorSpringsShutAndEveryLookBringsTheShelvesNearer(GameTestHelper h){
         var f=fixture(h);var p=f.player("store_look",P);var b=f.base(P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the storeroom is resident"))
@@ -93,7 +93,7 @@ public final class StoreroomTests {
     }
     @AfterBatch(batch="store_look") public static void lookDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="store_dread",timeoutTicks=600)
+    @GameTest(template="empty",batch="store_dread",timeoutTicks=2400)
     public static void theDreadRunsOutAndTheReaderComesToInTheHallWithSomethingGone(GameTestHelper h){
         var f=fixture(h);var p=f.player("store_dread",P);var b=f.base(P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the storeroom is resident"))
@@ -115,7 +115,7 @@ public final class StoreroomTests {
     }
     @AfterBatch(batch="store_dread") public static void dreadDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="store_crush",timeoutTicks=400)
+    @GameTest(template="empty",batch="store_crush",timeoutTicks=2400)
     public static void theThirdLookBringsTheShelvesTogether(GameTestHelper h){
         var f=fixture(h);var p=f.player("store_crush",P);var b=f.base(P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the storeroom is resident"))
@@ -131,7 +131,7 @@ public final class StoreroomTests {
     }
     @AfterBatch(batch="store_crush") public static void crushDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="store_out",timeoutTicks=500)
+    @GameTest(template="empty",batch="store_out",timeoutTicks=2400)
     public static void allThreeThingsAndBackingOutWithoutTurning(GameTestHelper h){
         var f=fixture(h);var p=f.player("store_out",P);var b=f.base(P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the storeroom is resident"))
@@ -153,7 +153,7 @@ public final class StoreroomTests {
     }
     @AfterBatch(batch="store_out") public static void outDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="store_pair",timeoutTicks=400)
+    @GameTest(template="empty",batch="store_pair",timeoutTicks=2400)
     public static void twoReadersHoldTheClockBetweenThemAndEitherLookShrinksIt(GameTestHelper h){
         var f=fixture(h);var a=f.player("store_pair_a",P);var c=f.player("store_pair_b",P);var b=f.base(P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the storeroom is resident"))

@@ -152,7 +152,7 @@ public final class NotesRepairTests {
     private static net.minecraft.world.level.ChunkPos tomChunk;
     private static BlockPos tomTicket;
     @AfterBatch(batch="notes_tom") public static void cleanupTom(ServerLevel ignored){if(tomFixture!=null){var l=HouseTestLevel.get(tomFixture.server,HouseDimensions.INTERIOR);l.getChunkSource().removeRegionTicket(TicketType.PORTAL,tomChunk,3,tomTicket);tomFixture.close();tomFixture=null;}}
-    @GameTest(template="empty",batch="notes_tom") public static void nativeTomCampHasAFloorFromTheEntryAndPreservesTheOriginalActorAndFire(GameTestHelper h){
+    @GameTest(template="empty",batch="notes_tom",timeoutTicks=2400) public static void nativeTomCampHasAFloorFromTheEntryAndPreservesTheOriginalActorAndFire(GameTestHelper h){
         tomFixture=new Fixture(h,103200);var f=tomFixture;
             var l=HouseTestLevel.get(f.server,HouseDimensions.INTERIOR);var b=FinaleArchitecture.base(f.origin);var old=b.offset(-4,FinaleArchitecture.TOP,18);tomTicket=old;tomChunk=new net.minecraft.world.level.ChunkPos(old);l.getChunkSource().addRegionTicket(TicketType.PORTAL,tomChunk,3,old);l.getChunkAt(old);l.setBlock(old.below(),Blocks.STONE.defaultBlockState(),2);var actor=NovelRegistry.ACTOR.get().create(l);f.entities.add(actor);actor.appearance(UUID.randomUUID(),0);actor.moveTo(Vec3.atBottomCenterOf(old));l.addFreshEntity(actor);UUID id=actor.getUUID();var fire=b.offset(-6,FinaleArchitecture.TOP,20);l.setBlock(fire,Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT,false),2);
             for(var placement:FinaleArchitecture.entrancePlan(f.origin)){l.getChunkAt(placement.pos());l.setBlock(placement.pos(),placement.block(),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);}

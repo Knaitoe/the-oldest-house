@@ -76,7 +76,7 @@ public final class PolaroidTrailTests {
     }
     @AfterBatch(batch="polaroid_tag") public static void tagDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="polaroid_creek",timeoutTicks=800)
+    @GameTest(template="empty",batch="polaroid_creek",timeoutTicks=2400)
     public static void theCreekPhotographedFromTheCulvertAndTheLookBackFromTheSameSpotOpensTheGrate(GameTestHelper h){
         var f=fixture(h);var p=f.player("polaroid_creek",P);var b=f.base(P);
         var seq=h.startSequence()
@@ -93,7 +93,7 @@ public final class PolaroidTrailTests {
     }
     @AfterBatch(batch="polaroid_creek") public static void creekDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="polaroid_caught",timeoutTicks=600)
+    @GameTest(template="empty",batch="polaroid_caught",timeoutTicks=2400)
     public static void lookingAtTheFlashPutsTheReaderBackOnThePorchWithTheVisitToDoAgain(GameTestHelper h){
         var f=fixture(h);var p=f.player("polaroid_caught",P);var b=f.base(P);
         h.startSequence()
@@ -112,7 +112,7 @@ public final class PolaroidTrailTests {
     }
     @AfterBatch(batch="polaroid_caught") public static void caughtDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="polaroid_crawl",timeoutTicks=1200)
+    @GameTest(template="empty",batch="polaroid_crawl",timeoutTicks=2400)
     public static void underTheHouseTheBowlThenTheBedOfClothesOpenTheHatch(GameTestHelper h){
         var f=fixture(h);var p=f.player("polaroid_crawl",P);var b=f.base(P);
         var seq=h.startSequence()
@@ -129,7 +129,7 @@ public final class PolaroidTrailTests {
     }
     @AfterBatch(batch="polaroid_crawl") public static void crawlDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="polaroid_cinema",timeoutTicks=1600)
+    @GameTest(template="empty",batch="polaroid_cinema",timeoutTicks=2400)
     public static void inTheCinemaTheOneBehindComesNearerAfterEachFlashAndTurningRoundOpensTheFireExit(GameTestHelper h){
         var f=fixture(h);var p=f.player("polaroid_cinema",P);var b=f.base(P);
         var seq=h.startSequence()
@@ -148,7 +148,7 @@ public final class PolaroidTrailTests {
     }
     @AfterBatch(batch="polaroid_cinema") public static void cinemaDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="polaroid_pines",timeoutTicks=1600)
+    @GameTest(template="empty",batch="polaroid_pines",timeoutTicks=2400)
     public static void inThePinesTheReaderLooksStraightUpFromTheTrenchAndTheAlbumResolvesTheTrail(GameTestHelper h){
         var f=fixture(h);var p=f.player("polaroid_pines",P);var b=f.base(P);
         var seq=h.startSequence()

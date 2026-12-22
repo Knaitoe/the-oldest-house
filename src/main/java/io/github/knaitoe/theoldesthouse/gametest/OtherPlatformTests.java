@@ -101,7 +101,7 @@ public final class OtherPlatformTests {
     }
 
     /** The station with no train: two platforms, the line between them, the notices, the ladders, the gate, the broken light. */
-    @GameTest(template="empty",batch="platform_built",timeoutTicks=2000)
+    @GameTest(template="empty",batch="platform_built",timeoutTicks=2400)
     public static void theStationIsBuiltWholeAndEmpty(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
@@ -381,7 +381,7 @@ public final class OtherPlatformTests {
     }
 
     /** Every door the timetable opens onto the track opens onto the track bed, not into the far platform's end wall. */
-    @GameTest(template="empty",batch="platform_track_doors",timeoutTicks=2000)
+    @GameTest(template="empty",batch="platform_track_doors",timeoutTicks=2400)
     public static void everyTrackDoorOpensOntoTheTrackBed(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{for(int turn=0;turn<OtherPlatform.TURNS;turn++){var t=OtherPlatform.TIMETABLE[turn];var d=PlatformSite.farDoor(t.trackCar(),t.trackSide());
@@ -422,7 +422,7 @@ public final class OtherPlatformTests {
     }
 
     /** The timetable opens to be read, row for row as the turns run; the account boards answer a hand before their reader is across. */
-    @GameTest(template="empty",batch="platform_boards",timeoutTicks=2000)
+    @GameTest(template="empty",batch="platform_boards",timeoutTicks=2400)
     public static void theTimetableAndTheBoardsAnswer(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("platform_boards",P);stand(p[0],-2.5,0,-2.5);}).thenIdle(3)

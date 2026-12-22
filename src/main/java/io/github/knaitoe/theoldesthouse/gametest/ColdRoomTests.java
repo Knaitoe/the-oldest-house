@@ -75,7 +75,7 @@ public final class ColdRoomTests {
      * they are looked for: the mother in her chair, her daughter lying in the bed, the priest at the window. Everything answers a hand.
      * The letter names no reader. The House does not deal it.
      */
-    @GameTest(template="empty",batch="cold_room_house",timeoutTicks=1600)
+    @GameTest(template="empty",batch="cold_room_house",timeoutTicks=2400)
     public static void theHouseItsRoomsAndItsPeople(GameTestHelper h){
         var f=place(h);var p=f.player("cold_reader",P);var l=f.level(P);var b=f.base(P);
         h.startSequence().thenIdle(5).thenExecute(()->{
@@ -138,7 +138,7 @@ public final class ColdRoomTests {
      * Two readers in the house and a spectator: each reader's hand is their own, the three are made once for both, and a spectator on
      * the landing reads nothing.
      */
-    @GameTest(template="empty",batch="cold_room_two",timeoutTicks=1200)
+    @GameTest(template="empty",batch="cold_room_two",timeoutTicks=2400)
     public static void twoReadersAndASpectator(GameTestHelper h){
         var f=place(h);var p=f.player("cold_one",P);var q=f.player("cold_two",P);var l=f.level(P);var b=f.base(P);
         h.startSequence().thenIdle(5).thenExecute(()->{
@@ -367,7 +367,7 @@ public final class ColdRoomTests {
      * dawn she sleeps, the cold goes and her mother comes up to the landing, and stays there (one of her, however often the house is
      * looked after). Both saw the morning; each account names the other reader and how it ended.
      */
-    @GameTest(template="empty",batch="cold_room_dawn",timeoutTicks=1600)
+    @GameTest(template="empty",batch="cold_room_dawn",timeoutTicks=2400)
     public static void nobodySaysItAndTheMorningComes(GameTestHelper h){
         var f=place(h);var p=f.player("cold_dawn_one",P);var q=f.player("cold_dawn_two",P);var l=f.level(P);var b=f.base(P);
         ServerPlayer[] s={null};

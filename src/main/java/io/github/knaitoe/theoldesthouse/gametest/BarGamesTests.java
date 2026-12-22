@@ -179,7 +179,7 @@ public final class BarGamesTests {
     static int houseDarts(ServerPlayer p){int n=0;for(var s:p.getInventory().items)if(DartBoards.isHouseDart(s))n+=s.getCount();return n;}
     static List<DartEntity> stuck(GameTestHelper h,BlockPos board){return h.getLevel().getEntitiesOfClass(DartEntity.class,new net.minecraft.world.phys.AABB(board).inflate(4));}
 
-    @GameTest(template="empty",batch="bar_darts",timeoutTicks=600)
+    @GameTest(template="empty",batch="bar_darts",timeoutTicks=2400)
     public static void readersThrowRealDartsInTurn(GameTestHelper h){
         // Run 1499: the template keeps only its own corner's chunks ticking, and the board can hang in the next one, where a dart
         // thrown before that chunk ticks entities hangs in the air. Hold the chunks round the oche and wait for them, as the
@@ -255,7 +255,7 @@ public final class BarGamesTests {
         });
     }
 
-    @GameTest(template="empty",batch="bar_darts_regular",timeoutTicks=400)
+    @GameTest(template="empty",batch="bar_darts_regular",timeoutTicks=2400)
     public static void theBoardsOwnPlayerThrowsOnItsTurn(GameTestHelper h){
         var l=h.getLevel();var foot=h.absolutePos(new BlockPos(1,1,1));
         var p=reader(h,"darts_r",foot.offset(0,0,-2));

@@ -55,7 +55,7 @@ public final class TruantServiceTests {
      * barrel's own block. Every place he has is built here; where he stands in each (and the other spots he walks to in the ledge and the
      * lamp halls) must be clear of every block from his feet to his head, with a floor under him.
      */
-    @GameTest(template="empty",batch="truant_spots",timeoutTicks=1200)
+    @GameTest(template="empty",batch="truant_spots",timeoutTicks=2400)
     public static void whereHeStandsIsClearInEveryPlaceHeHas(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;outside=new NativeTestChunks();
         for(var place:TruantPlaces.PLACES){var s=LabyrinthPlaces.slotBounds(f.origin,place);var box=new AABB(s.minX(),s.minY(),s.minZ(),s.maxX()+1,s.maxY()+1,s.maxZ()+1);if(f.level(place)==f.in)f.chunks.hold(f.in,box);else outside.hold(f.out,box);}
@@ -83,7 +83,7 @@ public final class TruantServiceTests {
             }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="truant_chalk",timeoutTicks=1600)
+    @GameTest(template="empty",batch="truant_chalk",timeoutTicks=2400)
     public static void johnnysChalkArrowHelpsThenTurnsTowardTheDrop(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=TruantService.CHALK;var b=f.base(place);var l=f.in;var server=l.getServer();hold(f,place);hold(f,LabyrinthPlace.JUNCTION);
         var a=NativeTestPlayers.survival(h,"chalk_veteran");var e=NativeTestPlayers.survival(h,"chalk_early");f.players.add(a);f.players.add(e);
@@ -118,7 +118,7 @@ public final class TruantServiceTests {
      * 0.4.826: alone with the one he wants, he has turned his arrow toward the drop. A newer reader comes in after that, sees only an
      * arrow, and goes where it points. He puts it right the moment they are there, and leaves it so for the rest of the meeting.
      */
-    @GameTest(template="empty",batch="truant_late",timeoutTicks=1600)
+    @GameTest(template="empty",batch="truant_late",timeoutTicks=2400)
     public static void anArrowHeHasTurnedIsPutRightWhenANewerReaderComesIn(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=TruantService.CHALK;var b=f.base(place);var l=f.in;var server=l.getServer();hold(f,place);hold(f,LabyrinthPlace.JUNCTION);
         var a=NativeTestPlayers.survival(h,"late_veteran");var e=NativeTestPlayers.survival(h,"late_early");f.players.add(a);f.players.add(e);

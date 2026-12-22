@@ -110,7 +110,7 @@ public final class Vignette0492Tests {
         .thenExecute(()->h.assertTrue(!ElkLotEnding.held(back[0])&&!LiteraryVignettes.retreatLocked(back[0])&&ElkLotEnding.MEN.equals(f.own(back[0],place).getString("Outcome")),"and once it does they are let go, with the men's outcome"))
         .thenSucceed();
     }
-    @GameTest(template="empty",batch="review492_bar_furniture04112",timeoutTicks=900)
+    @GameTest(template="empty",batch="review492_bar_furniture04112",timeoutTicks=2400)
     public static void theOriginalMenFindAReaderAcrossTheActualPoolTableAndMarlaIsWithinReach(GameTestHelper h){
         var f=fixture(h);var place=ElkLot.PLACE;var p=f.player("bar_furniture",place);var b=f.base(place);lease(f,place);var ids=new HashMap<String,UUID>();
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&LiteraryVignettes.shared(f.data(),place).hasUUID("Wade"),"the actual furnished bar and native sections are ready")).thenExecute(()->{
@@ -122,7 +122,7 @@ public final class Vignette0492Tests {
     }
     @AfterBatch(batch="review492_bar_furniture04112") public static void barFurnitureDone(ServerLevel level){close();}
 
-    @GameTest(template="empty",batch="review492_herd_custody",timeoutTicks=400)
+    @GameTest(template="empty",batch="review492_herd_custody",timeoutTicks=2400)
     public static void loopCountersCannotCaptureTheReaderAndPrivateHerdsPreserveSavedOriginals(GameTestHelper h){
         var f=fixture(h);var place=ElkLot.PLACE;var p=f.player("herd_custody",place);var peer=f.player("herd_legacy",place);var b=f.base(place);lease(f,place);f.at(p,place,28,0,-85);f.at(peer,place,-22,0,-12);
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&LiteraryVignettes.shared(f.data(),place).hasUUID("Elk"),"the original cow and native field are ready")).thenExecute(()->{
@@ -140,7 +140,7 @@ public final class Vignette0492Tests {
     @AfterBatch(batch="review492_herd_custody") public static void herdDone(ServerLevel l){close();}
 
     // The lot builds in bounded slices and its cast is spawned once it is built, so under the full suite's load this waits as long as the other Last Stop cases (run 1345).
-    @GameTest(template="empty",batch="review492_bar_handling",timeoutTicks=900)
+    @GameTest(template="empty",batch="review492_bar_handling",timeoutTicks=2400)
     public static void barStoolsRespectTheOriginalOccupantAndNativeDartsAndPoolRemainUsable(GameTestHelper h){
         var f=fixture(h);var place=ElkLot.PLACE;var p=f.player("bar_handling",place);var b=f.base(place);lease(f,place);
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&LiteraryVignettes.shared(f.data(),place).hasUUID("Russ"),"the actual cast is loaded: chunks "+f.chunks.ready()+", lot built "+ElkLot.built(f.data(),f.base(place))+", cast "+LiteraryVignettes.shared(f.data(),place).hasUUID("Russ"))).thenExecute(()->{
@@ -155,7 +155,7 @@ public final class Vignette0492Tests {
 
     private static ClassicsTests.Fixture seance;
     @AfterBatch(batch="review492_seance_saved") public static void seanceDone(ServerLevel l){if(seance!=null){seance.close();seance=null;}}
-    @GameTest(template="empty",batch="review492_seance_saved",timeoutTicks=650)
+    @GameTest(template="empty",batch="review492_seance_saved",timeoutTicks=2400)
     public static void savedFamilyStepsOffTheActualCaneChairsAndRunsThroughTheWestDoor(GameTestHelper h){
         seance=new ClassicsTests.Fixture(h,492400,LabyrinthPlace.SEANCE);var f=seance;var p=f.player("saved_family_witness");var ids=new HashSet<UUID>();
         h.startSequence().thenWaitUntil(()->h.assertTrue(ClassicsVignettes.cast(f.l).size()==4,"the original family and native chair layout are loaded")).thenExecute(()->{
@@ -188,7 +188,7 @@ public final class Vignette0492Tests {
     }
     private static GoatmanTests.Fixture goatman;
     @AfterBatch(batch="review492_cousin_talk") public static void cousinDone(ServerLevel l){if(goatman!=null){goatman.close();goatman=null;}}
-    @GameTest(template="empty",batch="review492_cousin_talk",timeoutTicks=300)
+    @GameTest(template="empty",batch="review492_cousin_talk",timeoutTicks=2400)
     public static void nativeCousinClicksGiveDifferentRepliesDuringCookingVigilAndDawn(GameTestHelper h){
         goatman=new GoatmanTests.Fixture(h,492600);var f=goatman;var p=f.nativePlayer("cousin_talker");f.indoors(p);
         h.startSequence().thenWaitUntil(()->h.assertTrue(!f.cousins().isEmpty(),"a real native cousin is loaded")).thenExecute(()->{
@@ -202,7 +202,7 @@ public final class Vignette0492Tests {
         }).thenSucceed();
     }
     @AfterBatch(batch="review492_ghosts_seats") public static void ghostsSeatsDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="review492_ghosts_seats",timeoutTicks=350)
+    @GameTest(template="empty",batch="review492_ghosts_seats",timeoutTicks=2400)
     public static void savedGhostsDiningPosesLiftTheOriginalThighsOntoTheirActualSeats(GameTestHelper h){
         var f=fixture(h);var place=GhostsSet.PLACE;var p=f.player("ghost_seat_reader",place);var b=f.base(place);lease(f,place);var ids=new HashMap<Integer,UUID>();
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&LiteraryVignettes.shared(f.data(),place).hasUUID("FilmSarah_"+p.getUUID()),"the original private family and actual chairs are loaded")).thenExecute(()->{

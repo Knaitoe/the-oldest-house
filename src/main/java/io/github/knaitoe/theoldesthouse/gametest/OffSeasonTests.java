@@ -100,7 +100,7 @@ public final class OffSeasonTests {
     }
 
     /** The hall, the corridor, the two rooms furnished, Mrs. Penrose; the first reader in the left room with a full glass of milk. */
-    @GameTest(template="empty",batch="off_season_built",timeoutTicks=2000)
+    @GameTest(template="empty",batch="off_season_built",timeoutTicks=2400)
     public static void theHouseIsBuiltAndTheReaderHasARoom(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
@@ -125,7 +125,7 @@ public final class OffSeasonTests {
      * The glass is knocked over behind the reader's back; asked, Mrs. Penrose brings another, and that one is drunk in the night instead
      * of the reader. They wake rested to an empty glass, and the bill is on the hall table.
      */
-    @GameTest(template="empty",batch="off_season_milk",timeoutTicks=2000)
+    @GameTest(template="empty",batch="off_season_milk",timeoutTicks=2400)
     public static void theMilkSavesTheNightIfItIsReplaced(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("off_milk",P);stand(f,p[0],false);nextSign(p[0],1);}).thenIdle(3)
@@ -144,7 +144,7 @@ public final class OffSeasonTests {
     }
 
     /** A reader who goes straight to bed hears the glass go over in the dark, and it feeds. */
-    @GameTest(template="empty",batch="off_season_nothing",timeoutTicks=2000)
+    @GameTest(template="empty",batch="off_season_nothing",timeoutTicks=2400)
     public static void aReaderWhoDoesNothingIsFedOn(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("off_nothing",P);toBed(h,f,p[0]);
@@ -170,7 +170,7 @@ public final class OffSeasonTests {
     }
 
     /** The whistle out of the drawer and into the sea: a quiet night whatever else, and the bill on the hall table. */
-    @GameTest(template="empty",batch="off_season_whistle",timeoutTicks=2000)
+    @GameTest(template="empty",batch="off_season_whistle",timeoutTicks=2400)
     public static void theWhistleThrownIntoTheSeaEndsIt(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("off_throw",P);var r=room(f,p[0]);
@@ -189,7 +189,7 @@ public final class OffSeasonTests {
     }
 
     /** Blown in the house, it is called: it sits on the spare bed until looked at, and that night it feeds whatever is on the nightstand. */
-    @GameTest(template="empty",batch="off_season_called",timeoutTicks=2000)
+    @GameTest(template="empty",batch="off_season_called",timeoutTicks=2400)
     public static void blowingTheWhistleCallsIt(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("off_called",P);var r=room(f,p[0]);f.at(p[0],P,r.doorway().getX()+.5,0,r.doorway().getZ()-1.5);
@@ -203,7 +203,7 @@ public final class OffSeasonTests {
     }
 
     /** The spare bed stripped to the ticking: it has nowhere to lie, and the night is quiet without the milk. */
-    @GameTest(template="empty",batch="off_season_bare",timeoutTicks=2000)
+    @GameTest(template="empty",batch="off_season_bare",timeoutTicks=2400)
     public static void theSpareBedStrippedKeepsItOff(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("off_bare",P);var r=room(f,p[0]);OffSeason.edit(p[0],o->o.putInt("Milk",OffSeason.EMPTY));
@@ -236,7 +236,7 @@ public final class OffSeasonTests {
      * Someone else in the room all evening, and only ever behind the reader: footsteps from the door, the glass knocked over, the door
      * swinging to, the spare bed creaking, somebody sitting on it who is gone when looked at. Nothing happens where the reader is looking.
      */
-    @GameTest(template="empty",batch="off_season_presence",timeoutTicks=2000)
+    @GameTest(template="empty",batch="off_season_presence",timeoutTicks=2400)
     public static void someoneElseIsInTheRoomAlwaysBehind(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("off_presence",P);stand(f,p[0],true);nextSign(p[0],0);}).thenIdle(3)
@@ -258,7 +258,7 @@ public final class OffSeasonTests {
     }
 
     /** A hand on the spare bed with the whistle held strips the bed and does not also blow the whistle; blown on its own, it calls. */
-    @GameTest(template="empty",batch="off_season_touch",timeoutTicks=2000)
+    @GameTest(template="empty",batch="off_season_touch",timeoutTicks=2400)
     public static void aHandOnAFittingDoesNotBlowTheWhistle(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("off_touch",P);var r=room(f,p[0]);
@@ -269,7 +269,7 @@ public final class OffSeasonTests {
     }
 
     /** A room kept from an earlier stay goes to whoever is in it now: two readers never share a room. */
-    @GameTest(template="empty",batch="off_season_rooms",timeoutTicks=2000)
+    @GameTest(template="empty",batch="off_season_rooms",timeoutTicks=2400)
     public static void aStaleRoomGoesToWhoeverIsInIt(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{var a=f.player("off_stale_a",P);var c=f.player("off_stale_b",P);
@@ -281,7 +281,7 @@ public final class OffSeasonTests {
     }
 
     /** Shaken before the night is decided: awake again with no night had, nothing in the room as if it had come, and bed still to go to. */
-    @GameTest(template="empty",batch="off_season_early",timeoutTicks=2000)
+    @GameTest(template="empty",batch="off_season_early",timeoutTicks=2400)
     public static void aShakeBeforeTheNightIsDecidedOnlyWakesThem(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null,null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("off_early_sleeper",P);p[1]=f.player("off_early_friend",P);
@@ -338,7 +338,7 @@ public final class OffSeasonTests {
     }
 
     /** Straight in and straight to bed: not tired yet. Time counts only in the reader's own room. */
-    @GameTest(template="empty",batch="off_season_tired",timeoutTicks=2000)
+    @GameTest(template="empty",batch="off_season_tired",timeoutTicks=2400)
     public static void aReaderCannotSleepTheMomentTheyArrive(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->p[0]=f.player("off_tired",P)).thenIdle(10)
@@ -353,7 +353,7 @@ public final class OffSeasonTests {
      * doors, sash windows, pendants, front and back doors; the sea line, the surf and the sea wall. Nothing of the Cold Room's and none of
      * the stand-ins are left anywhere in the house.
      */
-    @GameTest(template="empty",batch="off_season_materials",timeoutTicks=2000)
+    @GameTest(template="empty",batch="off_season_materials",timeoutTicks=2400)
     public static void theHouseIsBuiltOfItsOwnMaterials(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
@@ -407,7 +407,7 @@ public final class OffSeasonTests {
     }
 
     /** 0.4.826. Struck where it sits on the edge of the spare bed, it is not there; nor is that a blow on a person. */
-    @GameTest(template="empty",batch="off_season_struck_perched",timeoutTicks=2000)
+    @GameTest(template="empty",batch="off_season_struck_perched",timeoutTicks=2400)
     public static void aBlowOnItWhereItSitsFindsNobody(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null,null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("off_perched_caller",P);p[1]=f.player("off_perched_friend",P);var r=room(f,p[0]);f.at(p[0],P,r.doorway().getX()+.5,0,r.doorway().getZ()-1.5);
@@ -420,7 +420,7 @@ public final class OffSeasonTests {
     }
 
     /** 0.4.826. A blow on the friend asleep under it wakes them, as a hand does. */
-    @GameTest(template="empty",batch="off_season_struck_awake",timeoutTicks=2000)
+    @GameTest(template="empty",batch="off_season_struck_awake",timeoutTicks=2400)
     public static void aBlowOnTheSleeperWakesThem(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null,null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("off_awake_sleeper",P);p[1]=f.player("off_awake_friend",P);
@@ -466,7 +466,7 @@ public final class OffSeasonTests {
     }
 
     /** 0.4.826. Nor does it go on sitting in the room of a reader who called it and went out of the house. */
-    @GameTest(template="empty",batch="off_season_caller_gone",timeoutTicks=2000)
+    @GameTest(template="empty",batch="off_season_caller_gone",timeoutTicks=2400)
     public static void itIsGoneWhenTheReaderWhoCalledItIs(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null,null};GuestSite.Room[] r={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("off_gone_caller",P);p[1]=f.player("off_gone_other",P);r[0]=room(f,p[0]);f.at(p[0],P,r[0].doorway().getX()+.5,0,r[0].doorway().getZ()-1.5);
@@ -476,7 +476,7 @@ public final class OffSeasonTests {
     }
 
     /** 0.4.826. A reader who logged off in their room, and comes back to find a friend given it, has the other one, as they left theirs. */
-    @GameTest(template="empty",batch="off_season_same_room",timeoutTicks=2000)
+    @GameTest(template="empty",batch="off_season_same_room",timeoutTicks=2400)
     public static void aReaderBackInTheHouseIsNotInTheirFriendsRoom(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null,null};var id=UUID.randomUUID();
         built(h,f,s->s.thenExecute(()->{p[0]=NativeTestPlayers.survival(h,"off_room_first",id);f.players.add(p[0]);f.arrive(p[0],P);

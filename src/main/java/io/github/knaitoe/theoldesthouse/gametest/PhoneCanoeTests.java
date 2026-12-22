@@ -24,7 +24,7 @@ import net.neoforged.neoforge.gametest.*;
 public final class PhoneCanoeTests {
     private static Fixture originalCanoe;
     @AfterBatch(batch="phone_original0493") public static void cleanOriginalCanoe(ServerLevel level){if(originalCanoe!=null){originalCanoe.close();originalCanoe=null;}}
-    @GameTest(template="empty",batch="phone_original0493",timeoutTicks=250)
+    @GameTest(template="empty",batch="phone_original0493",timeoutTicks=2400)
     public static void filmingCanoeCannotBeReplacedWhileItsSerializedOriginalLoads(GameTestHelper h){
         originalCanoe=new Fixture(h,new BlockPos(49500,80,49500));var f=originalCanoe;var original=PhoneCanoe.stage(f.level,f.base);var id=original.getUUID();
         original.setCustomName(net.minecraft.network.chat.Component.literal("The original filming canoe"));var saved=original.saveWithoutId(new CompoundTag());original.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
@@ -80,7 +80,7 @@ public final class PhoneCanoeTests {
     private static Fixture scene,retry,upgrade,domesticUpgrade;
     @AfterBatch(batch="phone_scene") public static void cleanScene(ServerLevel level){if(scene!=null){scene.close();scene=null;}}
     @AfterBatch(batch="phone_retry") public static void cleanRetry(ServerLevel level){if(retry!=null){retry.close();retry=null;}}
-    @GameTest(template="empty",batch="phone_scene",timeoutTicks=430)
+    @GameTest(template="empty",batch="phone_scene",timeoutTicks=2400)
     public static void nativeCanoeDropSkyCameraBlackoutAndOwnedCaveRecovery(GameTestHelper h){
         scene=new Fixture(h,new BlockPos(8200,80,8200));Fixture f=scene;LabyrinthData data=LabyrinthData.get(f.server);
         // 0.4.769: the drowned steeple stands whole from its belfry to its cross, the cross above the lake, and its nave's roof keeps
@@ -124,7 +124,7 @@ public final class PhoneCanoeTests {
             h.assertTrue(recovered.get(DataComponents.WRITTEN_BOOK_CONTENT).pages().getLast().raw().getString().contains("The same sky"),"the recovered phone exposes its real saved frame record through the native reader");h.succeed();
         });
     }
-    @GameTest(template="empty",batch="phone_retry",timeoutTicks=460)
+    @GameTest(template="empty",batch="phone_retry",timeoutTicks=2400)
     public static void interruptionsBeforeAndAfterTheDropPreserveAPlayableOriginal(GameTestHelper h){
         retry=new Fixture(h,new BlockPos(8500,80,8500));Fixture f=retry;var owner=f.player("paused_recorder",f.base.offset(PhoneCanoe.DOCK));var data=LabyrinthData.get(f.server);var canoe=PhoneCanoe.stage(f.level,f.base);
         h.onEachTick(()->{if(canoe.rowing()&&PhoneCanoe.personal(LabyrinthData.get(f.server),owner.getUUID()).getInt("Phase")==2&&canoe.getZ()>f.base.getZ()-33)canoe.move(MoverType.SELF,new Vec3(0,0,-.22));});

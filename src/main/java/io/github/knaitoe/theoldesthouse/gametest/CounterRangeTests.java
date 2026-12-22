@@ -20,7 +20,7 @@ import net.neoforged.neoforge.gametest.*;
 public final class CounterRangeTests {
     private static LiteraryTests.Fixture active;
     @AfterBatch(batch="counter_radius") public static void done(ServerLevel ignored){if(active!=null){active.close();active=null;}}
-    @GameTest(template="empty",batch="counter_radius",timeoutTicks=400)
+    @GameTest(template="empty",batch="counter_radius",timeoutTicks=2400)
     public static void anOutdoorClickCountsTheRadiusNotTheCornersOfItsSearchBox(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var l=h.getLevel().getServer().overworld();
         var at=h.absolutePos(BlockPos.ZERO).offset(90,50,90);

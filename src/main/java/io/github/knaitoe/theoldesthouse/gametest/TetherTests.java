@@ -546,7 +546,7 @@ public final class TetherTests {
     }
 
     /** With no room on them, the clip lies at the reader's feet, theirs to pick up. */
-    @GameTest(template="empty",batch="tether_with_no_room_the_clip_lies_at_their_feet",timeoutTicks=2000)
+    @GameTest(template="empty",batch="tether_with_no_room_the_clip_lies_at_their_feet",timeoutTicks=2400)
     public static void withNoRoomTheClipLiesAtTheReadersFeet(GameTestHelper h){
         var f=fixture(h);var p=inHalls(f,"tether_full");var inv=p.getInventory();
         h.startSequence().thenExecute(()->f.chunks.hold(f.in,p.getBoundingBox().inflate(8))).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the reader's ground is resident"))

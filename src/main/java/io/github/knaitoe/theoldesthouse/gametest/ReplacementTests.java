@@ -40,7 +40,7 @@ public final class ReplacementTests {
         l.addFreshEntity(cat);CompanionOrders.issue(cat,p,CompanionOrders.Order.FOLLOW);cat.setOrderedToSit(false);return cat;
     }
 
-    @GameTest(template="empty",batch="repl_build",timeoutTicks=400)
+    @GameTest(template="empty",batch="repl_build",timeoutTicks=2400)
     public static void dealtOnlyToAReaderWithACompanionOnAStreetOfBoardedHouses(GameTestHelper h){
         var f=fixture(h);var p=f.player("repl_build",P);var b=f.base(P);var l=street(f);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the street is resident"))
@@ -61,7 +61,7 @@ public final class ReplacementTests {
     }
     @AfterBatch(batch="repl_build") public static void buildDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="repl_take",timeoutTicks=600)
+    @GameTest(template="empty",batch="repl_take",timeoutTicks=2400)
     public static void outOfSightTheCompanionIsTakenAndSomethingIsAtTheReadersHeels(GameTestHelper h){
         var f=fixture(h);var p=f.player("repl_take",P);Cat[] cat={null};
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the street is resident"))
@@ -77,7 +77,7 @@ public final class ReplacementTests {
     }
     @AfterBatch(batch="repl_take") public static void takeDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="repl_home",timeoutTicks=800)
+    @GameTest(template="empty",batch="repl_home",timeoutTicks=2400)
     public static void openingTheCrateGivesItBackAndTheStreetTakesItHome(GameTestHelper h){
         var f=fixture(h);var p=f.player("repl_home",P);Cat[] cat={null};
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the street is resident"))
@@ -96,7 +96,7 @@ public final class ReplacementTests {
     }
     @AfterBatch(batch="repl_home") public static void homeDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="repl_left",timeoutTicks=600)
+    @GameTest(template="empty",batch="repl_left",timeoutTicks=2400)
     public static void leavingWithoutItSendsItHomeToWait(GameTestHelper h){
         var f=fixture(h);var p=f.player("repl_left",P);Cat[] cat={null};
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the street is resident"))

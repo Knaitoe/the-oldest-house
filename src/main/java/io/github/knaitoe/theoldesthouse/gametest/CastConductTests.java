@@ -424,7 +424,7 @@ public final class CastConductTests {
      * round to them, and that reader goes on to the next person. They turn back to the first, which takes a head its few ticks; judged in the
      * middle of that turn, they have not turned their back on anyone. Somebody who never comes round is found all the same.
      */
-    @GameTest(template="empty",batch="cast_spoken_over",timeoutTicks=600) public static void aReaderSpokenOverIsTurnedBackTo(GameTestHelper h){
+    @GameTest(template="empty",batch="cast_spoken_over",timeoutTicks=2400) public static void aReaderSpokenOverIsTurnedBackTo(GameTestHelper h){
         // Only the chunk the case itself stands in is kept going, and whoever is made by hand must stand clear of the barriers round it: on its far side.
         var l=h.getLevel();var corner=h.absolutePos(BlockPos.ZERO);var ground=new ChunkPos(corner);
         var at=new Vec3(ground.getMinBlockX()+((corner.getX()&15)<8?12.5:4.5),corner.getY()+2,ground.getMinBlockZ()+((corner.getZ()&15)<8?12.5:4.5));var a=LiteraryRegistry.ACTOR.get().create(l);

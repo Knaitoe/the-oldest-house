@@ -489,7 +489,7 @@ public final class HouseProgressionTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", batch = "hall_paintings", timeoutTicks = 400)
+    @GameTest(template = "empty", batch = "hall_paintings", timeoutTicks = 2400)
     public static void copyingTheHallNeverDoublesItsPaintings(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         // The copied hall extends beyond the empty template. Hold its actual

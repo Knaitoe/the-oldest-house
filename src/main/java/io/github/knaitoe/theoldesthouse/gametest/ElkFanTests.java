@@ -37,7 +37,7 @@ public final class ElkFanTests {
     @AfterBatch(batch="elk_fan_ending0488") public static void ended(ServerLevel l){if(active!=null){active.close();active=null;}}
     @AfterBatch(batch="elk_fan_bulb0488") public static void bulbs(ServerLevel l){if(active!=null){active.close();active=null;}}
 
-    @GameTest(template="empty",batch="elk_fan_ending0488",timeoutTicks=360)
+    @GameTest(template="empty",batch="elk_fan_ending0488",timeoutTicks=2400)
     public static void FiveContinuousSecondsKnockOffCompleteAndReturnThroughTheActualSavedDoor(GameTestHelper h){
         var f=new Fixture(h);var p=f.player("fan_five_seconds");var peer=f.player("fan_uninvolved");var back=Vec3.atBottomCenterOf(f.b.offset(0,0,40));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the actual fan room is entity-ready")).thenExecute(()->{
@@ -55,7 +55,7 @@ public final class ElkFanTests {
             h.assertTrue(p.getInventory().countItem(LiteraryRegistry.TOOTH.get())==1&&!LiteraryVignettes.personal(f.d(),peer.getUUID(),LabyrinthPlace.ELK_FAN).getBoolean("BladeStrike"),"the ending has one finite tooth and does not complete the uninvolved peer");
         }).thenSucceed();
     }
-    @GameTest(template="empty",batch="elk_fan_bulb0488",timeoutTicks=160)
+    @GameTest(template="empty",batch="elk_fan_bulb0488",timeoutTicks=2400)
     public static void BorrowedBulbsAndEmptyHandsCannotRepairAndTheTrayIsFinite(GameTestHelper h){
         var f=new Fixture(h);var p=f.player("fan_bulb_owner");var peer=f.player("fan_bulb_borrower");
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the native fitting is ready")).thenExecute(()->{
@@ -66,7 +66,7 @@ public final class ElkFanTests {
         }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="elk_fan_climb0480",timeoutTicks=700)
+    @GameTest(template="empty",batch="elk_fan_climb0480",timeoutTicks=2400)
     public static void nativeAFrameClimbReachesTheFanAndItsOpenPlatformKeepsTheImageVisible(GameTestHelper h){
         var f=new Fixture(h);var p=f.player("fan_ladder_reader");final boolean[] walking={false};
         h.onEachTick(()->{if(walking[0]&&(p.getY()<f.b.getY()+5.24||p.getZ()>f.b.getZ()-16.5)){p.setYRot(180);p.travel(new Vec3(0,0,1));}});

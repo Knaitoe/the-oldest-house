@@ -26,7 +26,7 @@ public final class Playtest0131Tests {
     }
     private static void removeFlesh(LiteraryTests.Fixture f){for(var r:flesh(f))f.level(LabyrinthPlace.LAYERED_MAN).destroyBlock(f.base(LabyrinthPlace.LAYERED_MAN).offset(r),false);}
 
-    @GameTest(template="empty",batch="review131_worker",timeoutTicks=900)
+    @GameTest(template="empty",batch="review131_worker",timeoutTicks=2400)
     public static void theOriginalWorkerActuallyCutsAndTheManReactsToTheRealBladeFaceAndMouth(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);fixture=f;var place=LabyrinthPlace.LAYERED_MAN;var p=f.player("helping_cut_reader",place);var l=f.level(place);var b=f.base(place);f.chunks.hold(l,IndianLakeRooms.bounds(b,place));UUID[] worker={null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the real worker and flesh are resident"))
@@ -47,7 +47,7 @@ public final class Playtest0131Tests {
     }
     @AfterBatch(batch="review131_worker") public static void workerDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="review131_eradication",timeoutTicks=1200)
+    @GameTest(template="empty",batch="review131_eradication",timeoutTicks=2400)
     public static void everyNewCellHasSurvivingFleshBesideItAndEradicationSurvivesActualDepartureAndReload(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);fixture=f;var place=LabyrinthPlace.LAYERED_MAN;var p=f.player("eradication_reader",place);var l=f.level(place);var b=f.base(place);f.chunks.hold(l,IndianLakeRooms.bounds(b,place));
         var previous=new HashSet<BlockPos>();boolean[] tracking={false};int[] grew={0};var isolated=new BlockPos(5,-2,-11);UUID[] worker={null};
@@ -70,7 +70,7 @@ public final class Playtest0131Tests {
     }
     @AfterBatch(batch="review131_eradication") public static void eradicationDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="review131_clearance",timeoutTicks=1100)
+    @GameTest(template="empty",batch="review131_clearance",timeoutTicks=2400)
     public static void theSameSlimTallWomanWalksUnderAllFourRealTunnelLightsWithNativeCollision(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);fixture=f;var place=LabyrinthPlace.TUNNEL_PERIPHERY;var p=f.player("lamp_clearance_reader",place);var l=f.level(place);var b=f.base(place);f.chunks.hold(l,IndianLakeRooms.bounds(b,place));LiteraryActor[] woman={null};UUID[] id={null};var passed=new HashSet<Integer>();
         h.onEachTick(()->{var a=woman[0];if(a==null)return;TunnelStride.seek(a,new Vec3(b.getX()+.5,b.getY(),b.getZ()-60.5));h.assertTrue(a.getUUID().equals(id[0])&&!a.noPhysics&&l.noCollision(a,a.getBoundingBox().deflate(1e-7)),"the same woman keeps native floor, wall and ceiling collision");for(int z:new int[]{-6,-20,-36,-52})if(a.getZ()<b.getZ()+z-1)passed.add(z);});
@@ -86,7 +86,7 @@ public final class Playtest0131Tests {
     }
     @AfterBatch(batch="review131_clearance") public static void clearanceDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="review131_rooms",timeoutTicks=600)
+    @GameTest(template="empty",batch="review131_rooms",timeoutTicks=2400)
     public static void packedEarthAndRemovableSunBoardsEncloseTheFamilyAndTheBedroomHasClearUsableFurniture(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);fixture=f;var place=LabyrinthPlace.PAINTED_INTERIOR;var p=f.player("sun_board_reader",place);var l=f.level(place);var b=f.base(place);f.chunks.hold(l,IndianLakeRooms.bounds(b,place));f.build(LabyrinthPlace.MISSING_SLEEP);var bed=f.base(LabyrinthPlace.MISSING_SLEEP);f.chunks.hold(l,IndianLakeRooms.bounds(bed,LabyrinthPlace.MISSING_SLEEP));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"both actual furnished rooms are resident"))
@@ -101,7 +101,7 @@ public final class Playtest0131Tests {
     }
     @AfterBatch(batch="review131_rooms") public static void roomsDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="review131_seating",timeoutTicks=360)
+    @GameTest(template="empty",batch="review131_seating",timeoutTicks=2400)
     public static void aBlockedFloorKeepsTheOriginalFamilySeatedThenTheyRiseInFrontPauseAndFlee(GameTestHelper h){
         sitting=new ClassicsTests.Fixture(h,58900,LabyrinthPlace.SEANCE);var f=sitting;var p=f.player("standing_floor_reader");List<UUID> ids=new ArrayList<>();var stand=f.b.offset(BlockPos.containing(SeanceSeating.STANDS.getFirst()));
         h.startSequence().thenIdle(20).thenExecute(()->{

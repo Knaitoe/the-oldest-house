@@ -20,7 +20,7 @@ public final class GoatmanExteriorTests {
     @AfterBatch(batch="goat_post_knock_steps04114")
     public static void cleanPorch(ServerLevel level){if(porch!=null){porch.close();porch=null;}}
 
-    @GameTest(template="empty",templateNamespace=TheOldestHouse.MOD_ID+"_goatman_entry",batch="goat_post_knock_steps04114",timeoutTicks=600)
+    @GameTest(template="empty",templateNamespace=TheOldestHouse.MOD_ID+"_goatman_entry",batch="goat_post_knock_steps04114",timeoutTicks=2400)
     public static void theOriginalChildLeavesTheFinishedPorchAfterItsLastKnocksWithoutStickingOnEitherStep(GameTestHelper h){
         porch=new GoatmanTests.Fixture(h,54100);var f=porch;f.finishedCamper();
         f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));

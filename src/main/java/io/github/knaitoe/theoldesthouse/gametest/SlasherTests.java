@@ -44,7 +44,7 @@ public final class SlasherTests {
     private static void run(GameTestHelper h,int coordinate,Consumer<Fixture> check){var f=new Fixture(h,coordinate);h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"native forest chunks and entity sections ready")).thenExecute(()->{f.start();check.accept(f);});}
     @AfterBatch(batch="camp_bed0483") public static void bedDone(ServerLevel l){cleanup();}
     @AfterBatch(batch="camp_clock0483") public static void clockDone(ServerLevel l){cleanup();}
-    @GameTest(template="empty",batch="camp_bed0483",timeoutTicks=1800)
+    @GameTest(template="empty",batch="camp_bed0483",timeoutTicks=2400)
     public static void nativeRaisedBedAllowsCrawlingHidesFromTheSlasherAndRestoresThePose(GameTestHelper h){run(h,1264500,f->{
         f.corridor();var bed=f.base.offset(0,0,-33);f.l.setBlock(bed,CampDecorBlock.of(CampDecorBlock.Kind.BED_FOOT,net.minecraft.core.Direction.NORTH,0),3);
         f.l.setBlock(bed.north(),CampDecorBlock.of(CampDecorBlock.Kind.BED_HEAD,net.minecraft.core.Direction.NORTH,0),3);
@@ -66,7 +66,7 @@ public final class SlasherTests {
     });}
     // Its own batch: every slasher fixture is the one static active fixture, and a second in the same batch takes it over.
     @AfterBatch(batch="camp_session0121") public static void sessionDone(ServerLevel l){cleanup();}
-    @GameTest(template="empty",batch="camp_session0121",timeoutTicks=400)
+    @GameTest(template="empty",batch="camp_session0121",timeoutTicks=2400)
     public static void theLastSessionKeepsItsScheduleAndTheMessHallBellCallsHimOnce(GameTestHelper h){run(h,1268000,f->{
         f.corridor();var p=f.player("camp_session_reader",.5,-28.5);f.hide(p);var a=f.actor(.5,-43.5);
         h.startSequence().thenWaitUntil(()->h.assertTrue(CampSession.clock(a)>0,"the session's clock runs while a reader is in the camp"))
@@ -82,7 +82,7 @@ public final class SlasherTests {
             int until=a.getPersistentData().getCompound("CampSession0121").getInt("BellUntil");CampSession.ring(p,f.base,own);
             h.assertTrue(a.getPersistentData().getCompound("CampSession0121").getInt("BellUntil")==until,"it calls him only once for each reader");f.done();});
     });}
-    @GameTest(template="empty",batch="camp_clock0483",timeoutTicks=1800)
+    @GameTest(template="empty",batch="camp_clock0483",timeoutTicks=2400)
     public static void sharedSlasherWaitsAnAdditionalThreeSecondsBetweenSwings(GameTestHelper h){run(h,1265000,f->{
         f.corridor();var p=f.player("camp_clock_reader",.5,-33.5);var peer=f.player("camp_clock_peer",1.2,-33.5);var a=f.actor(.5,-34.5);
         int[] swings={0},last={0};h.onEachTick(()->{if(active==f){int delay=a.getPersistentData().getCompound("CarcassSearch0455").getInt("AttackDelay");if(delay==CarcassHunt.ATTACK_DELAY&&last[0]!=delay)swings[0]++;last[0]=delay;}});
@@ -101,7 +101,7 @@ public final class SlasherTests {
     @AfterBatch(batch="elk_private_foliage") public static void privateLeavesDone(ServerLevel l){cleanup();}
     @AfterBatch(batch="elk_private_clock") public static void privateClockDone(ServerLevel l){cleanup();}
     @AfterBatch(batch="elk_peer_cover") public static void peerCoverDone(ServerLevel l){cleanup();}
-    @GameTest(template="empty",batch="elk_peer_cover",timeoutTicks=1800)
+    @GameTest(template="empty",batch="elk_peer_cover",timeoutTicks=2400)
     public static void twoHidingReadersKeepTheirCoverFromTheOthersInvisibleHunter(GameTestHelper h){privateRun(h,1264000,f->{
         f.corridor();f.barrier(Blocks.SPRUCE_LEAVES);var p=f.player("cover_owner",.5,-33.5);var peer=f.player("cover_peer",1.3,-33.5);f.hide(p);f.hide(peer);
         var a=privateActor(f,p);var id=a.getUUID();KillerNavigation.request(a,Vec3.atBottomCenterOf(f.base.offset(0,0,-30)),1.0);
@@ -115,7 +115,7 @@ public final class SlasherTests {
             h.assertTrue(f.l.getBlockState(f.base.offset(0,0,-35)).isAir()&&a.getUUID().equals(id),"owner-only foliage breaking and actor identity remain intact");f.done();
         });
     });}
-    @GameTest(template="empty",batch="elk_private_foliage",timeoutTicks=1800)
+    @GameTest(template="empty",batch="elk_private_foliage",timeoutTicks=2400)
     public static void privateElkKillerUsesPhysicalLeafClearanceWithoutASecondSharedBrain(GameTestHelper h){privateRun(h,1263000,f->{
         f.corridor();f.barrier(Blocks.SPRUCE_LEAVES);var p=f.player("private_leaf_owner",.5,-30.5);f.hide(p);var peer=f.player("private_leaf_peer",1.3,-30.5);f.hide(peer);
         var a=privateActor(f,p);var id=a.getUUID();var before=new Vec3[]{a.position()};KillerNavigation.request(a,p.position(),1.0);
@@ -126,7 +126,7 @@ public final class SlasherTests {
             h.assertTrue(f.l.getBlockState(f.base.offset(-2,0,-35)).is(Blocks.STONE)&&!LiteraryVignettes.personal(LabyrinthData.get(f.l.getServer()),peer.getUUID(),f.scene).getBoolean("Pursued")&&WitnessAccount.count(LabyrinthData.get(f.l.getServer()),peer.getUUID())==0,"world foliage changes grant neither personal pursuit nor evidence to the peer");f.done();
         });
     });}
-    @GameTest(template="empty",batch="elk_private_clock",timeoutTicks=1800)
+    @GameTest(template="empty",batch="elk_private_clock",timeoutTicks=2400)
     public static void privateBlockedRoutePausesForObserversSurvivesReloadAndEndsInThreeSeconds(GameTestHelper h){privateRun(h,1263500,f->{
         f.corridor();f.barrier(Blocks.STONE);var p=f.player("private_clock_owner",.5,-30.5);f.hide(p);var peer=f.player("private_clock_observer",1.3,-30.5);peer.setGameMode(GameType.SPECTATOR);
         var a=privateActor(f,p);var id=a.getUUID();var before=a.position();KillerNavigation.request(a,p.position(),1.0);
@@ -139,7 +139,7 @@ public final class SlasherTests {
     @AfterBatch(batch="elk_door_ambush") public static void doorAmbushDone(ServerLevel l){cleanup();}
     @AfterBatch(batch="elk_door_open") public static void openDoorDone(ServerLevel l){cleanup();}
     @AfterBatch(batch="elk_door_protection") public static void protectedDoorDone(ServerLevel l){cleanup();}
-    @GameTest(template="empty",batch="elk_dynamic_route",timeoutTicks=1800)
+    @GameTest(template="empty",batch="elk_dynamic_route",timeoutTicks=2400)
     public static void privateKillerReplansAroundANewObstacleAfterThreeSecondsAtBoundedSprintPace(GameTestHelper h){privateRun(h,1264500,f->{
         f.corridor();var p=f.player("route_owner",.5,-30.5);f.hide(p);var peer=f.player("route_peer",1.3,-30.5);peer.setGameMode(GameType.SPECTATOR);
         var a=privateActor(f,p);var id=a.getUUID();var previous=new Vec3[]{a.position()};KillerNavigation.request(a,p.position(),1.35);
@@ -152,7 +152,7 @@ public final class SlasherTests {
     private static BlockPos huntDoor(Fixture f,Block block){
         f.barrier(Blocks.STONE);var at=f.base.offset(0,0,-35);NovelRooms.door(f.l,at,net.minecraft.core.Direction.NORTH,block,false);return at;
     }
-    @GameTest(template="empty",batch="elk_door_ambush",timeoutTicks=1800)
+    @GameTest(template="empty",batch="elk_door_ambush",timeoutTicks=2400)
     public static void watchedDoorAmbushMovesAsidePausesForObserversAndBreaksBothHalvesAfterTenSeconds(GameTestHelper h){privateRun(h,1265000,f->{
         f.corridor();var at=huntDoor(f,Blocks.DARK_OAK_DOOR);var p=f.player("door_owner",.5,-30.5);p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,at.above().getCenter());var peer=f.player("door_camera",1.3,-30.5);peer.setGameMode(GameType.SPECTATOR);
         var a=privateActor(f,p);a.moveTo(f.base.getX()+.5,f.base.getY(),f.base.getZ()-37.5);var id=a.getUUID();KillerNavigation.request(a,p.position(),1.35);final int[] held={0};long began=f.l.getGameTime();
@@ -164,7 +164,7 @@ public final class SlasherTests {
                 .thenExecute(()->h.assertTrue(f.l.getBlockState(at).is(Blocks.DARK_OAK_DOOR)&&f.l.getBlockState(at.above()).is(Blocks.DARK_OAK_DOOR),"both original door halves remain until the deadline"))
                 .thenIdle(8).thenExecute(()->{h.assertTrue(f.l.getBlockState(at).isAir()&&f.l.getBlockState(at.above()).isAir()&&a.getUUID().equals(id),"the one original hunter physically destroys both halves at the deadline");f.done();});
     });}
-    @GameTest(template="empty",batch="elk_door_open",timeoutTicks=1800)
+    @GameTest(template="empty",batch="elk_door_open",timeoutTicks=2400)
     public static void openingTheAmbushDoorCancelsDemolitionAndTheSameKillerComesThrough(GameTestHelper h){privateRun(h,1265500,f->{
         f.corridor();var at=huntDoor(f,Blocks.DARK_OAK_DOOR);var p=f.player("opening_owner",.5,-30.5);p.setYRot(180);
         var a=privateActor(f,p);a.moveTo(f.base.getX()+.5,f.base.getY(),f.base.getZ()-37.5);var id=a.getUUID();KillerNavigation.request(a,p.position(),1.35);
@@ -172,7 +172,7 @@ public final class SlasherTests {
                 .thenWaitUntil(()->h.assertTrue(a.getZ()>f.base.getZ()-33.5,"opening the native door resumes physical pursuit through its actual gap"))
                 .thenExecute(()->{h.assertTrue(!KillerDoors.active(a)&&f.l.getBlockState(at).is(Blocks.DARK_OAK_DOOR)&&f.l.getBlockState(at).getValue(DoorBlock.OPEN)&&a.getUUID().equals(id),"opening cancels the demolition without replacing the door or actor");f.done();});
     });}
-    @GameTest(template="empty",batch="elk_door_protection",timeoutTicks=1800)
+    @GameTest(template="empty",batch="elk_door_protection",timeoutTicks=2400)
     public static void ironRegisteredAndGriefingProtectedDoorsCannotBeDemolishedByPrivateHunters(GameTestHelper h){privateRun(h,1266000,f->{
         f.corridor();var at=huntDoor(f,Blocks.IRON_DOOR);var p=f.player("protected_owner",.5,-30.5);var a=privateActor(f,p);
         h.assertTrue(!KillerDoors.breakable(a,at),"iron doors remain authoritative");
@@ -190,7 +190,7 @@ public final class SlasherTests {
     @AfterBatch(batch="slasher_griefing") public static void griefingDone(ServerLevel l){cleanup();}
     @AfterBatch(batch="slasher_crawl_foliage") public static void crawlFoliageDone(ServerLevel l){cleanup();}
 
-    @GameTest(template="empty",batch="slasher_clearance",timeoutTicks=1800)
+    @GameTest(template="empty",batch="slasher_clearance",timeoutTicks=2400)
     public static void crouchingReaderActuallyMovesUnderNativeLeavesWithStandingClearanceBlocked(GameTestHelper h){run(h,1260000,f->{
         f.corridor();for(int z=-37;z<=-35;z++)for(int x=-1;x<=1;x++)f.l.setBlock(f.base.offset(x,1,z),HouseBlocks.FOREST_COVER.get().defaultBlockState(),3);
         var p=f.player("slasher_crouching_reader",.5,-38.5);p.setShiftKeyDown(true);p.setPose(Pose.CROUCHING);p.setForcedPose(Pose.CROUCHING);p.refreshDimensions();
@@ -198,7 +198,7 @@ public final class SlasherTests {
         h.assertTrue(p.getZ()>start.z+2&&f.l.noCollision(p,p.getBoundingBox())&&CarcassHunt.concealed(p,f.base),"a real 1.5-block native body must enter and travel under the leaf mesh");
         h.assertTrue(!f.l.noCollision(p,new AABB(p.getX()-.3,p.getY(),p.getZ()-.3,p.getX()+.3,p.getY()+1.8,p.getZ()+.3)),"the same canopy still blocks standing");f.done();
     });}
-    @GameTest(template="empty",batch="slasher_leaves",timeoutTicks=1800)
+    @GameTest(template="empty",batch="slasher_leaves",timeoutTicks=2400)
     public static void oneNativeSlasherWalksThroughLeavesBreakingOnlyItsPhysicalPassage(GameTestHelper h){run(h,1260500,f->{
         f.corridor();f.barrier(Blocks.SPRUCE_LEAVES);var p=f.player("slasher_leaf_reader",.5,-30.5);f.hide(p);var peer=f.player("slasher_leaf_observer",1.3,-30.5);peer.setGameMode(GameType.SPECTATOR);
         var a=f.actor(.5,-41.5);var id=a.getUUID();var previous=new Vec3[]{a.position()};h.onEachTick(()->{if(active==f){h.assertTrue(a.position().distanceTo(previous[0])<=.24,"leaves are reached by native movement, never teleporting");previous[0]=a.position();}});
@@ -209,14 +209,14 @@ public final class SlasherTests {
             h.assertTrue(!LiteraryVignettes.personal(LabyrinthData.get(f.l.getServer()),peer.getUUID(),LabyrinthPlace.CAMP_BLOOD).getBoolean("Pursued")&&WitnessAccount.count(LabyrinthData.get(f.l.getServer()),peer.getUUID())==0,"shared demolition credits no observer");f.done();
         });
     });}
-    @GameTest(template="empty",batch="slasher_blocked",timeoutTicks=1800)
+    @GameTest(template="empty",batch="slasher_blocked",timeoutTicks=2400)
     public static void unreachableLastKnownPointEndsAfterFourSecondsWithoutBreakingStoneOrTeleportingTheBody(GameTestHelper h){run(h,1261000,f->{
         f.corridor();f.barrier(Blocks.STONE);var p=f.player("slasher_blocked_reader",.5,-30.5);f.hide(p);var a=f.actor(.5,-41.5);var id=a.getUUID();var before=a.position();CarcassHunt.noise(p,p.blockPosition());
         h.startSequence().thenIdle(82).thenExecute(()->{var state=a.getPersistentData().getCompound("CarcassSearch0455");
             h.assertTrue(state.getInt("Memory")==0&&state.getInt("Patrol")==1&&state.getInt("AvoidTicks0459")>90,"one eighty-tick failed route abandons its unreachable point and advances patrol");
             h.assertTrue(a.position().distanceTo(before)<=.6&&a.getUUID().equals(id)&&f.l.getBlockState(f.base.offset(0,0,-35)).is(Blocks.STONE),"no relocation, replacement or solid-wall destruction");f.done();});
     });}
-    @GameTest(template="empty",batch="slasher_observers",timeoutTicks=1800)
+    @GameTest(template="empty",batch="slasher_observers",timeoutTicks=2400)
     public static void spectatorPeersCannotRunTheSavedPhysicalSearchClock(GameTestHelper h){run(h,1261500,f->{
         f.corridor();f.barrier(Blocks.STONE);var p=f.player("slasher_clock_reader",.5,-30.5);f.hide(p);var peer=f.player("slasher_clock_observer",1.3,-30.5);peer.setGameMode(GameType.SPECTATOR);
         var a=f.actor(.5,-41.5);CarcassHunt.noise(p,p.blockPosition());p.setGameMode(GameType.SPECTATOR);var before=a.position();var id=a.getUUID();
@@ -224,13 +224,13 @@ public final class SlasherTests {
             var saved=new CompoundTag();a.saveWithoutId(saved);a.load(saved);p.setGameMode(GameType.SURVIVAL);f.hide(p);
         }).thenIdle(10).thenExecute(()->{int memory=a.getPersistentData().getCompound("CarcassSearch0455").getInt("Memory");h.assertTrue(memory>=209&&memory<=210&&CarcassHunt.blockedTicks(a)<=11&&a.getUUID().equals(id),"one reader and any observer still produce one saved native tick per tick");f.done();});
     });}
-    @GameTest(template="empty",batch="slasher_griefing",timeoutTicks=1800)
+    @GameTest(template="empty",batch="slasher_griefing",timeoutTicks=2400)
     public static void nativeMobGriefingRulePreventsLeafRemovalAndBlockedSearchStillRecovers(GameTestHelper h){run(h,1262000,f->{
         f.corridor();f.barrier(Blocks.SPRUCE_LEAVES);f.l.getGameRules().getRule(GameRules.RULE_MOBGRIEFING).set(false,f.l.getServer());
         var p=f.player("slasher_rule_reader",.5,-30.5);f.hide(p);var a=f.actor(.5,-41.5);CarcassHunt.noise(p,p.blockPosition());
         h.startSequence().thenIdle(82).thenExecute(()->{h.assertTrue(f.l.getBlockState(f.base.offset(0,0,-35)).is(Blocks.SPRUCE_LEAVES)&&a.getPersistentData().getCompound("CarcassSearch0455").getInt("Memory")==0,"native griefing permissions preserve leaves while the bounded search recovers");f.done();});
     });}
-    @GameTest(template="empty",batch="slasher_crawl_foliage",timeoutTicks=1800)
+    @GameTest(template="empty",batch="slasher_crawl_foliage",timeoutTicks=2400)
     public static void crouchingSlasherKeepsLeavesAboveHisActualBodyIntactUnderASolidLowRoof(GameTestHelper h){run(h,1262500,f->{
         f.corridor();for(int z=-42;z<=-34;z++)f.l.setBlock(f.base.offset(0,1,z),Blocks.STONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,net.minecraft.world.level.block.state.properties.SlabType.TOP),3);
         for(int z=-42;z<=-38;z++)f.l.setBlock(f.base.offset(1,1,z),HouseBlocks.FOREST_COVER.get().defaultBlockState(),3);

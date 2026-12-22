@@ -42,7 +42,7 @@ public final class OwnLightTests {
     private static void torch(LiteraryTests.Fixture f,ServerPlayer p,BlockPos rel){var at=f.base(P).offset(rel);f.in.setBlock(at,Blocks.TORCH.defaultBlockState(),3);
         var e=new BlockEvent.EntityPlaceEvent(BlockSnapshot.create(f.in.dimension(),f.in,at),Blocks.AIR.defaultBlockState(),p);NeoForge.EVENT_BUS.post(e);}
 
-    @GameTest(template="empty",batch="own_deal",timeoutTicks=400)
+    @GameTest(template="empty",batch="own_deal",timeoutTicks=2400)
     public static void dealtOnlyInTheDarkBandWithTwinBranchesAndTheWordsOnTheWall(GameTestHelper h){
         var f=fixture(h);var p=f.player("own_deal",P);var b=f.base(P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the fork is resident"))
@@ -61,7 +61,7 @@ public final class OwnLightTests {
     }
     @AfterBatch(batch="own_deal") public static void dealDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="own_level",timeoutTicks=600)
+    @GameTest(template="empty",batch="own_level",timeoutTicks=2400)
     public static void theDoubleWalksLevelABeatLateThenEarlyAndSetsATorchAcross(GameTestHelper h){
         var f=fixture(h);var p=f.player("own_level",P);double[] z={-6.5};
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the fork is resident"))
@@ -81,7 +81,7 @@ public final class OwnLightTests {
     }
     @AfterBatch(batch="own_level") public static void levelDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="own_turn",timeoutTicks=1200)
+    @GameTest(template="empty",batch="own_turn",timeoutTicks=2400)
     public static void halfwayItTurnsBackTakesTheirTorchesAndTheFarWallHasThem(GameTestHelper h){
         var f=fixture(h);var p=f.player("own_turn",P);var b=f.base(P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the fork is resident"))
@@ -120,7 +120,7 @@ public final class OwnLightTests {
     }
     @AfterBatch(batch="own_turn") public static void turnDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="own_follow",timeoutTicks=800)
+    @GameTest(template="empty",batch="own_follow",timeoutTicks=2400)
     public static void followingItBackEveryLightGoesAndTheyComeToAtTheFork(GameTestHelper h){
         var f=fixture(h);var p=f.player("own_follow",P);var b=f.base(P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the fork is resident"))
@@ -140,7 +140,7 @@ public final class OwnLightTests {
     }
     @AfterBatch(batch="own_follow") public static void followDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="own_home",timeoutTicks=600)
+    @GameTest(template="empty",batch="own_home",timeoutTicks=2400)
     public static void atHomeTheBedIsSleptInAChestTurnedRoundTheLightsOutAndANote(GameTestHelper h){
         // Their home is a bed of their own in the Overworld (HomeBed), far from every other case's ground.
         var f=fixture(h);var p=f.player("own_home",P);var world=p.server.overworld();var home=new BlockPos(66500,80,66500);

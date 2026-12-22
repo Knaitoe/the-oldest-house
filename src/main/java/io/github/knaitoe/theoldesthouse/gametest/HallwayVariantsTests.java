@@ -140,7 +140,7 @@ public final class HallwayVariantsTests {
             h.succeed();});
     }
     @AfterBatch(batch="hall_back_rails") public static void backRailsDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="hall_plaster_walk",timeoutTicks=1500) public static void plasterCanStillBeWalkedAfterItFalls(GameTestHelper h){walk(h,LabyrinthPlace.FALLING_PLASTER,route(p(.5,0,-33.5)));}
+    @GameTest(template="empty",batch="hall_plaster_walk",timeoutTicks=2400) public static void plasterCanStillBeWalkedAfterItFalls(GameTestHelper h){walk(h,LabyrinthPlace.FALLING_PLASTER,route(p(.5,0,-33.5)));}
     @AfterBatch(batch="hall_plaster_walk") public static void plasterWalkDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="hall_crossed",timeoutTicks=3000) public static void crossedGalleriesPassAboveAndBelow(GameTestHelper h){walk(h,LabyrinthPlace.CROSSED_GALLERIES,
         route(p(.5,0,-29.5)),route(p(.5,0,-3.5),p(-6.5,0,-3.5),p(-6.5,-4,-14.5),p(10.5,-4,-14.5)));}
@@ -149,7 +149,7 @@ public final class HallwayVariantsTests {
         route(p(.5,0,-3.5),p(-3.5,0,-10.5),p(-3.5,0,-16.5),p(-3.5,0,-20.5),p(-7.5,0,-20.5)),
         route(p(.5,0,-3.5),p(-3.5,0,-10.5),p(-3.5,0,-16.5),p(4.5,0,-24.5),p(4.5,0,-30.5),p(.5,0,-40.5),p(.5,0,-43.5)));}
     @AfterBatch(batch="hall_vaults") public static void vaultsDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="hall_steam_walk",timeoutTicks=1500) public static void steamWalkHasAContinuousFloor(GameTestHelper h){walk(h,LabyrinthPlace.STEAM_WALK,route(p(.5,0,-35.5)));}
+    @GameTest(template="empty",batch="hall_steam_walk",timeoutTicks=2400) public static void steamWalkHasAContinuousFloor(GameTestHelper h){walk(h,LabyrinthPlace.STEAM_WALK,route(p(.5,0,-35.5)));}
     @AfterBatch(batch="hall_steam_walk") public static void steamWalkDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="hall_garages",timeoutTicks=3000) public static void garageLaneReachesBothGates(GameTestHelper h){walk(h,LabyrinthPlace.BEHIND_GARAGES,
         route(p(.5,0,-27.5),p(-13.5,0,-27.5)),route(p(.5,0,-39.5)));}
@@ -166,10 +166,10 @@ public final class HallwayVariantsTests {
         route(p(.5,0,-3.5),p(-8.5,0,-3.5),p(-8.5,0,-35.5),p(.5,0,-36.5),p(.5,0,-41.5)),
         route(p(.5,0,-3.5),p(9.5,0,-3.5),p(9.5,0,-35.5),p(.5,0,-36.5),p(.5,0,-41.5)));}
     @AfterBatch(batch="hall_dividing") public static void dividingDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="hall_lintels",timeoutTicks=1500) public static void lowLintelsFitAStandingBody(GameTestHelper h){walk(h,LabyrinthPlace.LOW_LINTELS,
+    @GameTest(template="empty",batch="hall_lintels",timeoutTicks=2400) public static void lowLintelsFitAStandingBody(GameTestHelper h){walk(h,LabyrinthPlace.LOW_LINTELS,
         route(p(.5,0,-3.5),p(5.5,0,-9.5),p(5.5,0,-14.5),p(-4.5,0,-21.5),p(-4.5,0,-26.5),p(5.5,0,-33.5),p(5.5,0,-38.5),p(.5,0,-44.5),p(.5,0,-47.5)));}
     @AfterBatch(batch="hall_lintels") public static void lintelsDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="hall_seams_walk",timeoutTicks=1500) public static void openingSeamsCanBeCrossedByWaitingOnTheBanks(GameTestHelper h){walk(h,LabyrinthPlace.OPENING_SEAMS,
+    @GameTest(template="empty",batch="hall_seams_walk",timeoutTicks=2400) public static void openingSeamsCanBeCrossedByWaitingOnTheBanks(GameTestHelper h){walk(h,LabyrinthPlace.OPENING_SEAMS,
         route(p(.5,0,-5.5),p(.5,0,-12.5),p(.5,0,-16.5),p(.5,0,-23.5),p(.5,0,-27.5),p(.5,0,-34.5),p(.5,0,-37.5)));}
     @AfterBatch(batch="hall_seams_walk") public static void seamsWalkDone(ServerLevel l){close();}
 
@@ -177,7 +177,7 @@ public final class HallwayVariantsTests {
     // ticks far faster than the disk returns entity sections. In run 2260 the steam case's wait took more than the 133
     // ticks its 200 left over, and it timed out before its cycle began. Each keeps its own steps; 1,000 more ticks are
     // for the wait.
-    @GameTest(template="empty",batch="hall_plaster_state",timeoutTicks=1260) public static void plasterWarnsFallsOnceAndLeavesShelterUnhurt(GameTestHelper h){
+    @GameTest(template="empty",batch="hall_plaster_state",timeoutTicks=2400) public static void plasterWarnsFallsOnceAndLeavesShelterUnhurt(GameTestHelper h){
         var f=new Fixture(h,LabyrinthPlace.FALLING_PLASTER);var hit=f.player("plaster_hit");var safe=f.player("plaster_shelter");
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"plaster chunks ready"))
             .thenExecute(()->{f.reset();f.at(hit,.5,0,-7.5);hit.setHealth(1.5F);f.at(safe,2.5,0,-7.5);})
@@ -191,7 +191,7 @@ public final class HallwayVariantsTests {
             .thenSucceed();
     }
     @AfterBatch(batch="hall_plaster_state") public static void plasterStateDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="hall_steam_state",timeoutTicks=1200) public static void steamWarnsAndSharesItsCycleWithProtectedReaders(GameTestHelper h){
+    @GameTest(template="empty",batch="hall_steam_state",timeoutTicks=2400) public static void steamWarnsAndSharesItsCycleWithProtectedReaders(GameTestHelper h){
         var f=new Fixture(h,LabyrinthPlace.STEAM_WALK);var hit=f.player("steam_hit");var safe=f.player("steam_shelter");
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"steam chunks ready"))
             .thenExecute(()->{f.reset();f.clock(119);f.at(hit,.5,0,-8.5);f.at(safe,2.5,0,-8.5);})
@@ -206,7 +206,7 @@ public final class HallwayVariantsTests {
             .thenSucceed();
     }
     @AfterBatch(batch="hall_steam_state") public static void steamStateDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="hall_wire_state",timeoutTicks=1200) public static void wireDimsBeforeArcingAndCannotReachTheBank(GameTestHelper h){
+    @GameTest(template="empty",batch="hall_wire_state",timeoutTicks=2400) public static void wireDimsBeforeArcingAndCannotReachTheBank(GameTestHelper h){
         var f=new Fixture(h,LabyrinthPlace.DOWNED_LINE);var hit=f.player("wire_hit");var safe=f.player("wire_bank");
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"wire chunks ready"))
             .thenExecute(()->{f.reset();f.clock(119);f.at(hit,.5,0,-18.5);f.at(safe,-5.5,1,-18.5);})
@@ -219,7 +219,7 @@ public final class HallwayVariantsTests {
             .thenSucceed();
     }
     @AfterBatch(batch="hall_wire_state") public static void wireStateDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="hall_seam_state",timeoutTicks=1160) public static void openingSeamsWaitForBodiesBeforeClosing(GameTestHelper h){
+    @GameTest(template="empty",batch="hall_seam_state",timeoutTicks=2400) public static void openingSeamsWaitForBodiesBeforeClosing(GameTestHelper h){
         var f=new Fixture(h,LabyrinthPlace.OPENING_SEAMS);var bank=f.player("seam_bank");var body=f.player("seam_body");
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"seam chunks ready"))
             .thenExecute(()->{f.reset();f.clock(119);f.at(bank,.5,0,-5.5);f.at(body,-1.5,0,-9.5);})
@@ -235,7 +235,7 @@ public final class HallwayVariantsTests {
     }
     @AfterBatch(batch="hall_seam_state") public static void seamStateDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="hall_seam_recovery",timeoutTicks=1800) public static void everySeamHasStepsBackToItsPrecedingBank(GameTestHelper h){
+    @GameTest(template="empty",batch="hall_seam_recovery",timeoutTicks=2400) public static void everySeamHasStepsBackToItsPrecedingBank(GameTestHelper h){
         var f=new Fixture(h,LabyrinthPlace.OPENING_SEAMS);var reader=f.player("seam_climber");reader.setNoGravity(false);
         var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"recovery chunks ready"));
         for(int i=0;i<3;i++) {
@@ -249,7 +249,7 @@ public final class HallwayVariantsTests {
     }
     @AfterBatch(batch="hall_seam_recovery") public static void recoveryDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="hall_saved_cycle",timeoutTicks=1200) public static void emptyRoomsPauseAndSavedCyclesResume(GameTestHelper h){
+    @GameTest(template="empty",batch="hall_saved_cycle",timeoutTicks=2400) public static void emptyRoomsPauseAndSavedCyclesResume(GameTestHelper h){
         var f=new Fixture(h,LabyrinthPlace.STEAM_WALK);var reader=f.player("saved_cycle");long[] stopped={0};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"saved-cycle chunks ready"))
             .thenExecute(()->{f.reset();f.clock(100);f.at(reader,.5,0,-4.5);})

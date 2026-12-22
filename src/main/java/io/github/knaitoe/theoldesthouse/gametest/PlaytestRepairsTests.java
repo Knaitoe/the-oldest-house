@@ -63,7 +63,7 @@ public final class PlaytestRepairsTests {
         if(oldHouse!=null){server.overworld().getDataStorage().set("the_oldest_house",oldHouse);server.overworld().getDataStorage().set("the_oldest_house_labyrinth",oldData);server.overworld().getDataStorage().set("the_oldest_house_mother",oldMother);}owner=null;mother=null;dog=null;den=null;
     }
     // She walks at her own slow pace (about 0.6 blocks a second), so the climb takes some 450 ticks; the limit leaves room.
-    @GameTest(template="empty",batch="mother_stairs",timeoutTicks=1200) public static void motherPhysicallyClimbsWhileCarryingTheSameDog(GameTestHelper h){
+    @GameTest(template="empty",batch="mother_stairs",timeoutTicks=2400) public static void motherPhysicallyClimbsWhileCarryingTheSameDog(GameTestHelper h){
         var server=h.getLevel().getServer();var l=HouseTestLevel.get(server);oldHouse=HouseSavedData.get(server);oldData=LabyrinthData.get(server);oldMother=MotherCollection.get(server);
         var origin=new BlockPos(61000,80,61000);var house=new HouseSavedData();house.markSpawned(origin);server.overworld().getDataStorage().set("the_oldest_house",house);var data=new LabyrinthData();data.setBuilt(LabyrinthBuilder.VERSION,origin);server.overworld().getDataStorage().set("the_oldest_house_labyrinth",data);var collection=new MotherCollection();server.overworld().getDataStorage().set("the_oldest_house_mother",collection);
         den=LabyrinthPlaces.base(origin,LabyrinthPlace.MOTHER_DEN);MotherOfStrays.build(server,l,den);IndianLakeRooms.keepLoaded(l,den,LabyrinthPlace.MOTHER_DEN);

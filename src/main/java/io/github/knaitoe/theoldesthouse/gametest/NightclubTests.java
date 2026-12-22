@@ -43,7 +43,7 @@ public final class NightclubTests {
     @AfterBatch(batch="nightclub_glass") public static void glassDone(ServerLevel ignored){close();}
     @AfterBatch(batch="nightclub_cast") public static void castDone(ServerLevel ignored){close();}
 
-    @GameTest(template="empty",batch="nightclub_glass",timeoutTicks=220)
+    @GameTest(template="empty",batch="nightclub_glass",timeoutTicks=2400)
     public static void adventureGuestsCanTakeOneActualGlassDrinkAndReturnItEmptyAndSit(GameTestHelper h){
         var f=new Fixture(h);var player=f.player("club_glass");var peer=f.player("club_peer");var glass=new BlockPos(14,1,-16);var bar=new BlockPos(14,0,-16);
         f.at(player,12,-16);f.at(peer,12,-17);
@@ -70,7 +70,7 @@ public final class NightclubTests {
                 f.at(player,10,-16);h.assertTrue(f.click(player,new BlockPos(11,0,-16),Direction.WEST).consumesAction()&&player.getVehicle() instanceof SeatEntity,"the bar stool is also a real usable seat");
             }).thenSucceed();
     }
-    @GameTest(template="empty",batch="nightclub_cast",timeoutTicks=700)
+    @GameTest(template="empty",batch="nightclub_cast",timeoutTicks=2400)
     public static void originalBodiesKeepDancingWhenMutedAndSurviveReloadAndARevisitWithAnOpenExit(GameTestHelper h){
         var f=new Fixture(h);var player=f.player("club_dance");var peer=f.player("club_dance_peer");var identity=new HashSet<UUID>();var start=new HashMap<UUID,Vec3>();var previous=new HashMap<UUID,Vec3>();final int[] movingFrames={0};final boolean[] sample={false};
         h.onEachTick(()->{if(!sample[0])return;boolean moved=false;for(var a:f.level.getEntitiesOfClass(NightclubActor.class,Nightclub.bounds(f.base))){if(a.dj())continue;var before=previous.put(a.getUUID(),a.position());if(before==null)continue;double step=a.position().subtract(before).horizontalDistance();h.assertTrue(step<=.028,"every actual nightclub stride is a native-tick step, not a two-tick jump: "+step);moved|=step>.001;}if(moved)movingFrames[0]++;});

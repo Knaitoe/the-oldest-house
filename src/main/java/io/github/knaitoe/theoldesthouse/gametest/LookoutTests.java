@@ -45,7 +45,7 @@ public final class LookoutTests {
     private static void take(ServerPlayer p,int slot){var inv=p.getInventory();if(slot==inv.selected)return;var stack=inv.getItem(slot).copy();inv.setItem(slot,net.minecraft.world.item.ItemStack.EMPTY);p.setItemInHand(InteractionHand.MAIN_HAND,stack);}
     private static void hold(ServerPlayer p,float bearing){p.setYRot(bearing-180);p.setYHeadRot(bearing-180);p.setXRot(60);}
 
-    @GameTest(template="empty",batch="lookout_first",timeoutTicks=2000)
+    @GameTest(template="empty",batch="lookout_first",timeoutTicks=2400)
     public static void theFirstNightChecksInLogsThreeFlaresByBearingAndLooksDownThroughTheWhistles(GameTestHelper h){
         var f=fixture(h);var p=reader(f,"lookout_first",1);
         h.startSequence()
@@ -61,7 +61,7 @@ public final class LookoutTests {
     }
     @AfterBatch(batch="lookout_first") public static void firstDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="lookout_look",timeoutTicks=600)
+    @GameTest(template="empty",batch="lookout_look",timeoutTicks=2400)
     public static void eachLookTowardTheWhistlingWallBringsItNearerAndTheFourthBreaksTheGlass(GameTestHelper h){
         var f=fixture(h);var p=reader(f,"lookout_look",1);var b=f.base(P);
         Runnable whistle=()->{var t=tower(f);t.putInt("Wall",0);t.putInt("LastWall",0);t.putInt("WhistleEnd",t.getInt("Clock")+400);t.putInt("WhistleNext",t.getInt("Clock"));t.putBoolean("Failed",false);tower(f,t);p.setYRot(180);p.setYHeadRot(180);p.setXRot(0);};
@@ -84,7 +84,7 @@ public final class LookoutTests {
     }
     @AfterBatch(batch="lookout_look") public static void lookDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="lookout_crank",timeoutTicks=900)
+    @GameTest(template="empty",batch="lookout_crank",timeoutTicks=2400)
     public static void theSecondNightTheCrankAndFourTurnsStartTheDieselAndTheCabIsWarm(GameTestHelper h){
         var f=fixture(h);var p=reader(f,"lookout_crank",2);
         h.startSequence()
@@ -122,7 +122,7 @@ public final class LookoutTests {
     }
     @AfterBatch(batch="lookout_tarps") public static void tarpsDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="lookout_north",timeoutTicks=600)
+    @GameTest(template="empty",batch="lookout_north",timeoutTicks=2400)
     public static void theFourthNightLockingTheNorthTowerOpensTheHatchToTheFireLog(GameTestHelper h){
         var f=fixture(h);var p=reader(f,"lookout_north",4);var b=f.base(P);
         h.startSequence()

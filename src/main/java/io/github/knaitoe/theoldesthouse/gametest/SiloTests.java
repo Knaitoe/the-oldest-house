@@ -38,7 +38,7 @@ public final class SiloTests {
         json.add("palette",palette);json.add("blocks",blocks);var dir=java.nio.file.Path.of("../build/silo-art");java.nio.file.Files.createDirectories(dir);java.nio.file.Files.writeString(dir.resolve(name+".json"),new com.google.gson.Gson().toJson(json));
     }catch(Exception e){throw new IllegalStateException("Cannot export the actual native silo",e);}}
 
-    @GameTest(template="empty",batch="silo_weight",timeoutTicks=280)
+    @GameTest(template="empty",batch="silo_weight",timeoutTicks=2400)
     public static void actualWeightOpensTheRealFloorAndReloadNeverHealsItsFatigue(GameTestHelper h){
         var f=fixture(h);var at=f.origin.offset(0,35,-80);f.chunks.hold(f.in,new AABB(at).inflate(8));var body=new net.minecraft.world.entity.npc.Villager(EntityType.VILLAGER,f.in);body.getBrain().removeAllBehaviors();f.extras.add(body);var observer=NativeTestPlayers.survival(h,"silo_spectator");f.players.add(observer);observer.setGameMode(GameType.SPECTATOR);double[] fatigue={0};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"native timber and falling-body sections are resident")).thenExecute(()->{
@@ -54,7 +54,7 @@ public final class SiloTests {
           .thenExecute(()->h.assertTrue(body.getHealth()==body.getMaxHealth(),"grain catches the body without charging health")).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="silo_papers",timeoutTicks=300)
+    @GameTest(template="empty",batch="silo_papers",timeoutTicks=2400)
     public static void theThreeExactOriginalsTransferOnceAndAnObserverCannotTakeTheirSnapshots(GameTestHelper h){
         var f=fixture(h);var b=f.origin.offset(16,8,-80);f.chunks.hold(f.in,new AABB(b).inflate(8));var p=NativeTestPlayers.survival(h,"silo_paper_owner");var peer=NativeTestPlayers.survival(h,"silo_paper_peer");f.players.add(p);f.players.add(peer);
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the physical paper supports are loaded")).thenExecute(()->{

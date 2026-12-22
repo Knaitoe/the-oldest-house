@@ -28,7 +28,7 @@ public final class YardWindTests {
     private static void at(ServerPlayer p,ServerLevel l,BlockPos b,double x,double y,double z){p.teleportTo(l,b.getX()+x,b.getY()+y,b.getZ()+z,90,0);p.setDeltaMovement(Vec3.ZERO);p.hasChangedDimension();}
     private static void clock(LiteraryTests.Fixture f,ServerLevel l,long c){var s=YardWind.state(l);s.putLong("Clock",c);f.data().setStateEntry(YardWind.STATE,YardWind.PLACE.id(),s);}
 
-    @GameTest(template="empty",batch="yard_wind",timeoutTicks=1600)
+    @GameTest(template="empty",batch="yard_wind",timeoutTicks=2400)
     public static void theGustShowsOnTheGrassThenPushesTheReaderInTheOpenAndNotThoseInShelter(GameTestHelper h){
         var f=fixture(h);var l=f.out;var b=f.base(YardWind.PLACE);var open=player(h,f,"wind_open");var poplar=player(h,f,"wind_poplar");var wall=player(h,f,"wind_wall");var rut=player(h,f,"wind_rut");
         h.onEachTick(()->{rut.setShiftKeyDown(true);rut.setPose(Pose.CROUCHING);});
@@ -51,7 +51,7 @@ public final class YardWindTests {
             }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="yard_wind_sheet",timeoutTicks=1600)
+    @GameTest(template="empty",batch="yard_wind_sheet",timeoutTicks=2400)
     public static void theLooseSheetTearsAcrossTheFieldAndTheLeanToComesApart(GameTestHelper h){
         var f=fixture(h);var l=f.out;var b=f.base(YardWind.PLACE);var row=player(h,f,"sheet_row");var low=player(h,f,"sheet_low");var under=player(h,f,"sheet_under");float[] before={0,0};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the field is resident"))

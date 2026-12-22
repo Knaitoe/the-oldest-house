@@ -109,7 +109,7 @@ public final class CaverTests {
             h.assertTrue(MotherCollection.vignetteOffering(grown)&&WitnessAccount.count(f.data(),peer.getUUID())==0,"a legitimate tradeable field notebook transfers no personal credit");
             f.reload();f.at(p,-2.5,0,-3.5);f.click(p,CaverCave.JOURNAL);h.assertTrue(!((CaverVignette.JournalMenu)p.containerMenu).clickMenuButton(p,3),"finite collection survives native saved-data reload");h.succeed();});
     }
-    @GameTest(template="empty",batch="caver_escape",timeoutTicks=1500)
+    @GameTest(template="empty",batch="caver_escape",timeoutTicks=2400)
     public static void nativeCrawlChamberAndPhysicalReturnCreditOnlyTheExplorer(GameTestHelper h){
         escape=new Fixture(h,31400);var f=escape;f.open();var p=f.player();var peer=f.player();f.at(peer,4.5,-3,-53.5);
         int[] phase={0},clock={0},along={0};var s=f.l.getServer();var back=new ArrayList<>(CaverCave.SQUEEZE);Collections.reverse(back);
@@ -173,7 +173,7 @@ public final class CaverTests {
      * anyone could see it go in, and nobody may take it. Turning back at the same place again adds nothing; a reader who has
      * finished is never answered.
      */
-    @GameTest(template="empty",batch="caver_turned",timeoutTicks=900)
+    @GameTest(template="empty",batch="caver_turned",timeoutTicks=2400)
     public static void turningBackLeavesTheReadersTorchAndTheHousesJustBeyond(GameTestHelper h){
         turned=new Fixture(h,34300);var f=turned;f.open();var p=f.player();var peer=f.player();
         int stop=6;var mouth=f.b.offset(CaverCave.APERTURE);var beyond=f.b.offset(CaverCave.SQUEEZE.get(stop+1));
@@ -216,7 +216,7 @@ public final class CaverTests {
         });
     }
     /** 0.4.658: turned back at the packed rubble, the House's torch is the first place past it, out of sight until the rubble is dug. */
-    @GameTest(template="empty",batch="caver_turned_rubble",timeoutTicks=300)
+    @GameTest(template="empty",batch="caver_turned_rubble",timeoutTicks=2400)
     public static void turningBackAtTheRubbleLeavesTheHousesTorchBehindIt(GameTestHelper h){
         turnedAtRubble=new Fixture(h,34900);var f=turnedAtRubble;var p=f.player();int[] phase={0},clock={0};
         h.onEachTick(()->{

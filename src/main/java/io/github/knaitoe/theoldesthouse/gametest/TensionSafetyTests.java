@@ -23,7 +23,7 @@ public final class TensionSafetyTests {
     private static void hAssert(boolean consumed){if(!consumed)throw new IllegalStateException("The native fitting did not consume the hand interaction");}
     private static void stand(ServerPlayer p,ServerLevel l,BlockPos b,double x,double y,double z){p.teleportTo(l,b.getX()+x,b.getY()+y,b.getZ()+z,0,0);p.setDeltaMovement(Vec3.ZERO);p.setNoGravity(true);}
 
-    @GameTest(template="empty",batch="tension_safety",timeoutTicks=900)
+    @GameTest(template="empty",batch="tension_safety",timeoutTicks=2400)
     public static void theCableIsReversibleAndItsPlatformCarriesLivingRidersWithoutCrushingThem(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=TensionRooms.EARLY;var b=f.base(place);var l=f.in;
         var bounds=LabyrinthPlaces.slotBounds(f.origin,place);

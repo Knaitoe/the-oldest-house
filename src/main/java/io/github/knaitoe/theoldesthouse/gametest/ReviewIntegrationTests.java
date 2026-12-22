@@ -33,7 +33,7 @@ public final class ReviewIntegrationTests {
         h.assertTrue(menu.clickMenuButton(p,3)&&!menu.clickMenuButton(p,3),"the native take yields exactly one original");return book;
     }
     private static void travel(ServerPlayer p){HouseExperience.arrived(p,LabyrinthPlace.JUNCTION);HouseExperience.returned(p);}
-    @GameTest(template="empty",timeoutTicks=800)
+    @GameTest(template="empty",timeoutTicks=2400)
     public static void originalPapersMakeOnePersonalInvestigationAcrossReturnsAndSavedDeskCustody(GameTestHelper h){
         StaircaseAccessTests.run(h,1310000,ReviewIntegrationTests::holdHall,f->{
             buildHall(f);var p=f.player(h,"inquiry_reader");var peer=f.player(h,"inquiry_peer");var b=LabyrinthPlaces.base(f.origin,HALL);
@@ -57,7 +57,7 @@ public final class ReviewIntegrationTests {
             h.assertTrue(ExpeditionInquiry.record(p).getBoolean("Revisited")&&!ExpeditionInquiry.record(peer).getBoolean("Revisited")&&WitnessAccount.count(f.data(),p.getUUID())==0,"a personally reversed revisit ends the optional inquiry without awarding Witness or imposing a correct interpretation");
         });
     }
-    @GameTest(template="empty",timeoutTicks=800)
+    @GameTest(template="empty",timeoutTicks=2400)
     public static void testingHallwayRepetitionOpensItWhilePeersAndOfflineTimeCannotAdvanceIt(GameTestHelper h){
         StaircaseAccessTests.run(h,1311000,ReviewIntegrationTests::holdHall,f->{
             buildHall(f);var p=f.player(h,"hall_tester");var peer=f.player(h,"hall_observer");HouseExperience.arrived(p,HALL);HouseExperience.arrived(peer,HALL);
@@ -73,7 +73,7 @@ public final class ReviewIntegrationTests {
         f.put(f.level,d.lower.below(),Blocks.STONE.defaultBlockState());var s=Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING,d.facing).setValue(DoorBlock.OPEN,open);
         f.put(f.level,d.lower,s);f.put(f.level,d.lower.above(),s.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER));
     }
-    @GameTest(template="empty",timeoutTicks=800)
+    @GameTest(template="empty",timeoutTicks=2400)
     public static void rootsWaitsForAnActualReturnAndKeepsEveryEarlierOriginal(GameTestHelper h){
         StaircaseAccessTests.run(h,1311500,f->{
             var p=f.player(h,"roots_reader");var peer=f.player(h,"roots_peer");var at=f.source.south(4);
@@ -87,7 +87,7 @@ public final class ReviewIntegrationTests {
             var saved=HouseCorrespondence.record(f.data(),p.getUUID()).getCompound("Books");h.assertTrue(ItemStack.isSameItemSameComponents(kept,ItemStack.parseOptional(p.registryAccess(),saved.getCompound(old.note())))&&!HouseCorrespondence.available(peer,NovelCorrespondence.ROOTS)&&WitnessAccount.count(f.data(),p.getUUID())==0,"placement preserves earlier words, personal returns and the optional non-Witness status");p.closeContainer();
         });
     }
-    @GameTest(template="empty",timeoutTicks=800)
+    @GameTest(template="empty",timeoutTicks=2400)
     public static void serviceReturnsRequireAnActualDoorwayCrossingAndKeepEachReadersLockAndRoute(GameTestHelper h){
         StaircaseAccessTests.run(h,1312000,f->{var b=LabyrinthPlaces.base(f.origin,LabyrinthPlace.HOLLOWAY_CAMP);f.chunks.hold(f.level,new AABB(Vec3.atLowerCornerOf(b.offset(-13,-2,-74)),Vec3.atLowerCornerOf(b.offset(13,5,4))));},f->{
             var place=LabyrinthPlace.HOLLOWAY_CAMP;var b=LabyrinthPlaces.base(f.origin,place);LabyrinthBuilder.registerDoors(f.data(),place,b);

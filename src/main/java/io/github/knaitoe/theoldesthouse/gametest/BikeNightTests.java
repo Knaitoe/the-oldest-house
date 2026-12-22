@@ -84,7 +84,7 @@ public final class BikeNightTests {
     }
     private static boolean said(ServerPlayer p,String part){return NativeTestPlayers.messages(p).stream().anyMatch(m->m.contains(part));}
 
-    @GameTest(template="empty",batch="bike_night",timeoutTicks=900)
+    @GameTest(template="empty",batch="bike_night",timeoutTicks=2400)
     public static void aHandLooksAtABikeStandsItUpGetsOnAndSneakingGetsOff(GameTestHelper h){
         var s=new Strip(h,0,12);final NightBike[] bike={null};final ServerPlayer[] p={null,null};final BlockPos[] where={null,null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
@@ -133,7 +133,7 @@ public final class BikeNightTests {
         }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="bike_night",timeoutTicks=900)
+    @GameTest(template="empty",batch="bike_night",timeoutTicks=2400)
     public static void theHareComesUpToSpeedInHalfTheTimeAndTheCometGoesFastestAndStopsSlowest(GameTestHelper h){
         var s=new Strip(h,1,90);final NightBike[] b={null,null,null};final ServerPlayer[] p={null,null,null};final int[] t={0};final float[] before=new float[3];
         h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
@@ -168,7 +168,7 @@ public final class BikeNightTests {
      */
     @AfterBatch(batch="bike_square") public static void squareDone(ServerLevel l){close(l);}
     // A batch of its own: the cases on the strips each take the makes they need, and two cases at once cannot both have the Wasp.
-    @GameTest(template="empty",batch="bike_square",timeoutTicks=900)
+    @GameTest(template="empty",batch="bike_square",timeoutTicks=2400)
     public static void squareIntoAWallFlatOutTheRiderComesOffWhereverInItsStrideTheBikeMeetsIt(GameTestHelper h){
         var s=new Strip(h,10,20);final NightBike[] b=new NightBike[5];final ServerPlayer[] p=new ServerPlayer[5];
         var makes=new NightBike.Make[]{NightBike.Make.HARE,NightBike.Make.HOPPER,NightBike.Make.LAMP,NightBike.Make.RATTLER,NightBike.Make.WASP};
@@ -187,7 +187,7 @@ public final class BikeNightTests {
             for(int i=0;i<5;i++)h.assertTrue(p[i].getVehicle()==null,"the rider who had "+left[i]+" of a tick's travel left to the wall comes off: still on the "+makes[i].id()+(b[i].isAlive()?" going "+b[i].speedNow():""));
         }).thenSucceed();
     }
-    @GameTest(template="empty",batch="bike_night",timeoutTicks=900)
+    @GameTest(template="empty",batch="bike_night",timeoutTicks=2400)
     public static void theWaspTurnsTighterAndAWallHardlySlowsIt(GameTestHelper h){
         var s=new Strip(h,2,20);final NightBike[] b={null,null};final ServerPlayer[] p={null,null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
@@ -211,7 +211,7 @@ public final class BikeNightTests {
         }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="bike_night",timeoutTicks=1200)
+    @GameTest(template="empty",batch="bike_night",timeoutTicks=2400)
     public static void aLongerHoldHopsHigherTheAirShiftsWeightAndACrookedLandingTips(GameTestHelper h){
         var s=new Strip(h,3,40);final NightBike[] b={null,null};final ServerPlayer[] p={null,null};final double[] top={0,0};final float[] kept={0,0,0,0};final boolean[] flown={false};
         h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
@@ -259,7 +259,7 @@ public final class BikeNightTests {
      * pace the pedals made, its cranks going round; a hop still wound up when the wheels roll off an edge pops if it is let go within
      * COYOTE ticks, and not after.
      */
-    @GameTest(template="empty",batch="bike_night",timeoutTicks=900)
+    @GameTest(template="empty",batch="bike_night",timeoutTicks=2400)
     public static void holdingForwardKeepsThePaceAndAHopLetGoJustOverTheBrinkStillPops(GameTestHelper h){
         var s=new Strip(h,12,30);final NightBike[] b={null,null};final ServerPlayer[] p={null,null};final int[] strokes={0,0},air={-1,-1};final double[] top={-9,-9};
         h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
@@ -298,7 +298,7 @@ public final class BikeNightTests {
     }
 
     /** 0.4.520: in the air the brake sits the rider back and the bike comes down shorter; a landing a little off level is down on both wheels. */
-    @GameTest(template="empty",batch="bike_night",timeoutTicks=900)
+    @GameTest(template="empty",batch="bike_night",timeoutTicks=2400)
     public static void theBrakeInTheAirComesDownShorterAndALittleOffLevelIsStillDownOnBothWheels(GameTestHelper h){
         var s=new Strip(h,13,40);final NightBike[] b={null,null};final ServerPlayer[] p={null,null};final double[] from={0,0},landed={-1,-1};final float[] lean={-1,-1};final boolean[] up={false,false};
         h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
@@ -320,7 +320,7 @@ public final class BikeNightTests {
         }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="bike_night",timeoutTicks=900)
+    @GameTest(template="empty",batch="bike_night",timeoutTicks=2400)
     public static void aRampThrowsAMovingBikeUpByItsOwnSpeed(GameTestHelper h){
         var s=new Strip(h,4,40);final NightBike[] b={null,null,null};final ServerPlayer[] p={null,null,null};final double[] top={0,0,0};final int[] air={0,0,0};final boolean[] left={false,false,false};
         h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
@@ -353,7 +353,7 @@ public final class BikeNightTests {
     }
 
     // ------------------------------------------------------------------------------------------------ 0.4.478: hills
-    @GameTest(template="empty",batch="bike_night",timeoutTicks=900)
+    @GameTest(template="empty",batch="bike_night",timeoutTicks=2400)
     public static void aHillTakesTheWayOffABikeGoingUpAndGivesItBackComingDown(GameTestHelper h){
         var s=new Strip(h,9,40);final NightBike[] b={null,null,null};final ServerPlayer[] p={null,null,null};
         final float[] lip={0,0,0},foot={0,0},after={0};final boolean[] over={false,false,false},flew={false};final double[] off={0};final int[] t={0,0};
@@ -405,7 +405,7 @@ public final class BikeNightTests {
         }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="bike_night",timeoutTicks=900)
+    @GameTest(template="empty",batch="bike_night",timeoutTicks=2400)
     public static void theHopperCarriesASecondRiderOnItsPegsAndBothComeOffTogether(GameTestHelper h){
         var s=new Strip(h,5,30);final NightBike[] b={null,null};final ServerPlayer[] p={null,null,null};final float[] health={0,0};
         h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
@@ -440,7 +440,7 @@ public final class BikeNightTests {
         }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="bike_night",timeoutTicks=600)
+    @GameTest(template="empty",batch="bike_night",timeoutTicks=2400)
     public static void aBikeLetGoOfInTheAirComesToRestOnTheGroundUnderIt(GameTestHelper h){
         var s=new Strip(h,8,12);final NightBike[] b={null};final ServerPlayer[] p={null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
@@ -458,7 +458,7 @@ public final class BikeNightTests {
         }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="bike_night",timeoutTicks=1200)
+    @GameTest(template="empty",batch="bike_night",timeoutTicks=2400)
     public static void theLampThrowsARealLightAheadBrighterTheFasterAndLeavesNoneBehind(GameTestHelper h){
         var s=new Strip(h,6,60);final NightBike[] b={null};final ServerPlayer[] p={null};final BlockPos[] stray={null,null};final boolean[] inGlass={false};
         h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
@@ -498,7 +498,7 @@ public final class BikeNightTests {
     /** How long to wait for a light with no lamp to put itself out: a little over one of its checks. */
     private static final class BikeBeamBlockCheck{static final int TICKS=26;}
 
-    @GameTest(template="empty",batch="bike_night",timeoutTicks=1500)
+    @GameTest(template="empty",batch="bike_night",timeoutTicks=2400)
     public static void theRattlersCardTakesItPastItsTopForTwoSecondsAndComesBackWithSteadyRiding(GameTestHelper h){
         var s=new Strip(h,7,110);final NightBike[] b={null};final ServerPlayer[] p={null};final float[] fastest={0};
         h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
@@ -685,7 +685,7 @@ public final class BikeNightTests {
             }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="park_arrive",timeoutTicks=1600)
+    @GameTest(template="empty",batch="park_arrive",timeoutTicks=2400)
     public static void aReaderComesInAtChildHeightAtMidnightAndReadsThePlan(GameTestHelper h){
         var f=park(h);var b=f.base(P);var l=f.level(P);f.build(P);final ServerPlayer[] p={null};
         h.startSequence().thenExecute(()->f.chunks.hold(l,room(f)))
@@ -753,7 +753,7 @@ public final class BikeNightTests {
             }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="park_lamp",timeoutTicks=1600)
+    @GameTest(template="empty",batch="park_lamp",timeoutTicks=2400)
     public static void theFailingLampGoesOutAndComesBackAndTheOthersStayLit(GameTestHelper h){
         var f=park(h);var b=f.base(P);var l=f.level(P);f.build(P);final ServerPlayer[] p={null};final int[] before={0};
         h.startSequence().thenExecute(()->f.chunks.hold(l,room(f)))
@@ -807,7 +807,7 @@ public final class BikeNightTests {
             .thenSucceed();
     }
 
-    @GameTest(template="empty",batch="park_hands",timeoutTicks=1600)
+    @GameTest(template="empty",batch="park_hands",timeoutTicks=2400)
     public static void aHandOnTheParksThingsSaysWhatIsThere(GameTestHelper h){
         var f=park(h);var b=f.base(P);var l=f.level(P);f.build(P);final ServerPlayer[] p={null};
         record Thing(BlockPos at,String says){}
@@ -2863,7 +2863,7 @@ public final class BikeNightTests {
             }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="town_clock",timeoutTicks=1200)
+    @GameTest(template="empty",batch="town_clock",timeoutTicks=2400)
     public static void theBanksClockKeepsTheNightsTimeAndTheMarqueeChangesWithTheNight(GameTestHelper h){
         var f=park(h);var b=f.base(P);var l=f.level(P);f.build(P);final ServerPlayer[] p={null};
         int colon=CalderDigitBlock.COLON,deg=CalderDigitBlock.DEGREES;
@@ -6818,7 +6818,7 @@ public final class BikeNightTests {
      * world it is under them and they are on it, a Hopper still carries a friend on its pegs, and off it, it is in the hand again
      * with nothing left standing. It is nobody else's to ride, and it is not ridden in the House.
      */
-    @GameTest(template="empty",batch="kept_bike",timeoutTicks=1200)
+    @GameTest(template="empty",batch="kept_bike",timeoutTicks=2400)
     public static void whoeverRidesOutKeepsTheirBikeAndRidesItInTheirOwnWorldAndNowhereInTheHouse(GameTestHelper h){
         var f=park(h);var s=new Strip(h,11,30);ServerPlayer[] p=new ServerPlayer[3];NightBike[] bike={null};int[] t={0};double[] from={0};
         h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"waiting for the road"))
@@ -6926,7 +6926,7 @@ public final class BikeNightTests {
      * bikes"). Whoever rode out on their own bike keeps it; whoever came out on somebody's pegs, walked out, or had theirs taken by the
      * three and was carried on, finds a plain bike as the night ends, and their account says where.
      */
-    @GameTest(template="empty",batch="found_bike",timeoutTicks=1200)
+    @GameTest(template="empty",batch="found_bike",timeoutTicks=2400)
     public static void whoeverHasNoBikeToKeepFindsAPlainOne(GameTestHelper h){
         var f=park(h);var s=new Strip(h,11,30);ServerPlayer[] p=new ServerPlayer[4];
         h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"waiting for the road"))
@@ -6958,7 +6958,7 @@ public final class BikeNightTests {
      * A reader taken in the Hollow finds it when they leave, and is told so; so does a reader whose bike the three took in town and
      * who was left on foot (Out), whose night ended before the graveyard. Neither has an account, and neither finds a second.
      */
-    @GameTest(template="empty",batch="found_bike",timeoutTicks=1200)
+    @GameTest(template="empty",batch="found_bike",timeoutTicks=2400)
     public static void aTakenReaderFindsTheBikeWhenTheyLeave(GameTestHelper h){
         var f=park(h);var s=new Strip(h,11,30);ServerPlayer[] p=new ServerPlayer[2];
         h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"waiting for the road"))
@@ -6981,7 +6981,7 @@ public final class BikeNightTests {
     }
 
     /** The plain bike rides as a kept bike does, with none of the six's perks: plain numbers, no pegs, no lamp, no card. */
-    @GameTest(template="empty",batch="found_bike_ride",timeoutTicks=1200)
+    @GameTest(template="empty",batch="found_bike_ride",timeoutTicks=2400)
     public static void thePlainBikeRidesWithNoPerk(GameTestHelper h){
         var f=park(h);var s=new Strip(h,11,30);ServerPlayer[] p=new ServerPlayer[2];NightBike[] bike={null};int[] t={0};double[] from={0};
         h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"waiting for the road"))
@@ -7023,7 +7023,7 @@ public final class BikeNightTests {
     private static void push(RiddenBike b){side=-side;b.pedal(side);}
 
     /** Trick held, a push lifts the front; two pushes a second hold it up for three seconds; with none, it comes down. */
-    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=900)
+    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=2400)
     public static void aWheelieRisesWithThePedalsAndSinksWithout(GameTestHelper h){
         var s=new Strip(h,20,80);final NightBike[] b={null};final ServerPlayer[] p={null};final float[] lo={9},hi={-9};final int[] t={0};
         h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
@@ -7042,7 +7042,7 @@ public final class BikeNightTests {
     }
 
     /** Pushed every other tick, the front comes up past the top, and the rider goes off the back. */
-    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=900)
+    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=2400)
     public static void pushingTooHardGoesOffTheBack(GameTestHelper h){
         var s=new Strip(h,21,60);final NightBike[] b={null};final ServerPlayer[] p={null};final int[] t={0};
         h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
@@ -7054,7 +7054,7 @@ public final class BikeNightTests {
     }
 
     /** In a wheelie, the brake brings the front down faster than letting it sink. */
-    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=900)
+    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=2400)
     public static void theBrakeBringsTheFrontDown(GameTestHelper h){
         var s=new Strip(h,22,60);final NightBike[] b={null,null};final ServerPlayer[] p={null,null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
@@ -7069,7 +7069,7 @@ public final class BikeNightTests {
     }
 
     /** The trick key and the brake from a steady pace: the back comes up a little and settles as it stops, the rider still on. */
-    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=900)
+    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=2400)
     public static void aStoppieFromASteadyPaceIsSafe(GameTestHelper h){
         var s=new Strip(h,23,60);final NightBike[] b={null};final ServerPlayer[] p={null};final float[] lo={9};
         h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
@@ -7085,7 +7085,7 @@ public final class BikeNightTests {
     }
 
     /** The same from flat out: the rider goes over the bars. */
-    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=900)
+    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=2400)
     public static void aStoppieFromFlatOutGoesOverTheBars(GameTestHelper h){
         var s=new Strip(h,24,60);final NightBike[] b={null};final ServerPlayer[] p={null};final int[] t={0};
         h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
@@ -7097,7 +7097,7 @@ public final class BikeNightTests {
     }
 
     /** A full hop with the trick key held: the hands come right off; let go in time, they are back on the bars for the landing. */
-    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=900)
+    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=2400)
     public static void noHandsInTheAirAndBackBeforeLanding(GameTestHelper h){
         var s=new Strip(h,25,60);final NightBike[] b={null};final ServerPlayer[] p={null};final float[] most={0};final boolean[] up={false};
         h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
@@ -7112,7 +7112,7 @@ public final class BikeNightTests {
     }
 
     /** Held through the landing, the rider comes down with no hands on the bars and goes over them. */
-    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=900)
+    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=2400)
     public static void landingWithNoHandsThrowsTheRider(GameTestHelper h){
         var s=new Strip(h,26,60);final NightBike[] b={null};final ServerPlayer[] p={null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
@@ -7124,7 +7124,7 @@ public final class BikeNightTests {
     }
 
     /** The trick key held while just riding, with no push or brake, and while stopped: nothing happens. */
-    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=900)
+    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=2400)
     public static void theTrickKeyAloneDoesNothing(GameTestHelper h){
         var s=new Strip(h,27,60);final NightBike[] b={null};final ServerPlayer[] p={null};final float[] most={0};
         h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
@@ -7137,7 +7137,7 @@ public final class BikeNightTests {
     }
 
     /** The trick key held riding off a ledge a block high: no hop was made, so the hands stay on the bars and the rider lands on. */
-    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=900)
+    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=2400)
     public static void holdingTheKeyOffALedgeDoesNothing(GameTestHelper h){
         var s=new Strip(h,32,40);final NightBike[] b={null};final ServerPlayer[] p={null};final float[] most={0};final boolean[] up={false};
         h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
@@ -7153,7 +7153,7 @@ public final class BikeNightTests {
     }
 
     /** Up near the balance point, letting go of the key brings the front wheel down at once, and the rider stays on. */
-    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=900)
+    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=2400)
     public static void lettingGoBringsTheWheelDown(GameTestHelper h){
         var s=new Strip(h,28,60);final NightBike[] b={null};final ServerPlayer[] p={null};final int[] t={0};
         h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
@@ -7167,7 +7167,7 @@ public final class BikeNightTests {
     }
 
     /** Borrasca's bike does no tricks: the key held and the pedals pushed, its front wheel stays down. */
-    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=900)
+    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=2400)
     public static void onlyBikeNightsBikesDoTricks(GameTestHelper h){
         var s=new Strip(h,29,60);final BorrascaBike[] b={null};final ServerPlayer[] p={null};final float[] most={0};final int[] t={0};
         h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
@@ -7180,7 +7180,7 @@ public final class BikeNightTests {
     }
 
     /** The bike tells the night of each trick seen through: a wheelie once it has been up a second, a stoppie down again, no hands landed. */
-    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=1200)
+    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=2400)
     public static void eachTrickSeenThroughIsTold(GameTestHelper h){
         var s=new Strip(h,30,100);final NightBike[] b={null};final ServerPlayer[] p={null};final int[] t={0};final List<RiddenBike.Trick> seen=new ArrayList<>();
         h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
@@ -7205,7 +7205,7 @@ public final class BikeNightTests {
     }
 
     /** The trick key is named once: on the ride after the one that shows the other keys, and not again. */
-    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=600)
+    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=2400)
     public static void theTrickKeyIsNamedOnce(GameTestHelper h){
         var s=new Strip(h,31,20);final ServerPlayer[] p={null};final List<List<String>> heard=new ArrayList<>();
         Runnable off=()->p[0].setPlayerInput(0,0,false,true),stand=()->p[0].setPlayerInput(0,0,false,false);

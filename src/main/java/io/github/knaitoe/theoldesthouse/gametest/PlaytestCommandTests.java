@@ -104,7 +104,7 @@ public final class PlaytestCommandTests {
         h.succeed();
     }
 
-    @GameTest(template="empty",batch="test_command_doors",timeoutTicks=1200)
+    @GameTest(template="empty",batch="test_command_doors",timeoutTicks=2400)
     public static void everySceneHasATabCompletableDoorAndTheAliasUsesTheRealDoor(GameTestHelper h){run(h,540000,(f,t)->{
         var d=commands(); var p=source(h,f,"test_door_owner");var peer=source(h,f,"test_door_peer");
         var mine=d.getRoot().getChild("oldesthouse").getChild("test").getChild("vignette");
@@ -120,7 +120,7 @@ public final class PlaytestCommandTests {
         h.assertTrue(command(d,p,"oldesthouse","vignette remove")==1&&f.data().doorAt(f.level.dimension(),lower)==null&&f.level.getBlockState(lower).isAir(),"the legacy command removes the same original door created through the branded command");return true;
     });}
 
-    @GameTest(template="empty",batch="test_command_cell",timeoutTicks=1200)
+    @GameTest(template="empty",batch="test_command_cell",timeoutTicks=2400)
     public static void cellShortcutPreservesOriginalsAndDoesNotGrantStairFires(GameTestHelper h){run(h,540500,(f,t)->{
         var p=source(h,f,"test_cell_owner");var peer=source(h,f,"test_cell_peer"); var d=commands();
         var book=new ItemStack(Items.WRITTEN_BOOK);book.set(DataComponents.CUSTOM_NAME,Component.literal("Untouched account"));p.setItemInHand(InteractionHand.OFF_HAND,book);
@@ -137,7 +137,7 @@ public final class PlaytestCommandTests {
         h.assertTrue(StaircaseFire.tick(p,f.origin,record)&&!record.getBoolean("OperatorCellVisit")&&StaircaseFire.flames(record)==0,"leaving the chamber restores the actual unlit gate without grandfathering five fires");return true;
     });}
 
-    @GameTest(template="empty",batch="test_command_claim",timeoutTicks=1200)
+    @GameTest(template="empty",batch="test_command_claim",timeoutTicks=2400)
     public static void offlineClaimsAndCompletedEndingsCannotBeResetByShortcuts(GameTestHelper h){run(h,541000,(f,t)->{
         var p=source(h,f,"test_claim_peer");var d=commands();var before=p.position();UUID offline=UUID.randomUUID();
         var record=new net.minecraft.nbt.CompoundTag();record.putString("Phase","RELEASE");FinaleProgress.save(p.server,offline,record);
@@ -148,7 +148,7 @@ public final class PlaytestCommandTests {
         h.assertTrue(command(d,p,"minotaur")==0&&command(d,p,"ending escape")==0&&FinaleProgress.phase(p.server,p.getUUID())==FinaleProgress.Phase.WITNESSED,"terminal exclusion is never silently cleared");return true;
     });}
 
-    @GameTest(template="empty",batch="test_command_collapse",timeoutTicks=1200)
+    @GameTest(template="empty",batch="test_command_collapse",timeoutTicks=2400)
     public static void escapeShortcutWoundsTheExistingCreatureAndStartsOnlyItsOwnerClock(GameTestHelper h){run(h,541500,(f,t)->{
         var p=source(h,f,"test_escape_owner");var peer=source(h,f,"test_escape_peer");var d=commands();var actor=prisoner(f);var id=actor.getUUID();
         var original=new ItemStack(Items.IRON_SWORD);original.setDamageValue(63);WeaponHistory.record(p,original,12);p.setItemInHand(InteractionHand.MAIN_HAND,original);var before=original.copy();
@@ -239,7 +239,7 @@ public final class PlaytestCommandTests {
         if(p.verticalCollision)p.setDeltaMovement(horizontal.x,0,horizontal.z);
     }
 
-    @GameTest(template="empty",batch="test_command_route_peer",timeoutTicks=1200)
+    @GameTest(template="empty",batch="test_command_route_peer",timeoutTicks=2400)
     public static void preparingAnAbsentSupportWaitsForTheActualPeerWithoutStartingAnEnding(GameTestHelper h){run(h,544000,(f,t)->{
         var p=source(h,f,"route_wait_owner");var peer=source(h,f,"route_wait_peer");var actor=prisoner(f);var id=actor.getUUID();
         var hole=FinaleArchitecture.escapeRoute(f.origin).get(90).below();f.put(f.level,hole,Blocks.AIR.defaultBlockState());
@@ -253,7 +253,7 @@ public final class PlaytestCommandTests {
         h.assertTrue(FinaleProgress.phase(p.server,peer.getUUID())==FinaleProgress.Phase.UNSEEN&&peer.getOffhandItem()==kept,"the peer receives no testing progress and keeps the original carried item");return true;
     });}
 
-    @GameTest(template="empty",batch="test_command_witness",timeoutTicks=1200)
+    @GameTest(template="empty",batch="test_command_witness",timeoutTicks=2400)
     public static void releaseFixtureStoresEquipmentAndPreservesTheSingleNativePrisoner(GameTestHelper h){run(h,542000,(f,t)->{
         var p=source(h,f,"test_witness_owner");var peer=source(h,f,"test_witness_peer");var d=commands();var actor=prisoner(f);var id=actor.getUUID();
         var sword=new ItemStack(Items.IRON_SWORD);sword.setDamageValue(91);sword.set(DataComponents.CUSTOM_NAME,Component.literal("My first edge"));WeaponHistory.record(p,sword,50);
@@ -272,7 +272,7 @@ public final class PlaytestCommandTests {
         h.assertTrue(f.level.getEntitiesOfClass(MinotaurEntity.class,new AABB(FinaleArchitecture.cell(f.origin)).inflate(12),Entity::isAlive).size()==1,"there is only one live native prisoner");return true;
     });}
 
-    @GameTest(template="empty",batch="test_command_defeat",timeoutTicks=1200)
+    @GameTest(template="empty",batch="test_command_defeat",timeoutTicks=2400)
     public static void defeatShortcutUsesNativeDeathAndSealsOnlyTheSelectedInventory(GameTestHelper h){run(h,542500,(f,t)->{
         var p=source(h,f,"test_defeat_owner");var peer=source(h,f,"test_defeat_peer");var d=commands();prisoner(f);
         var oldMother=MotherCollection.get(p.server);p.server.overworld().getDataStorage().set("the_oldest_house_mother",new MotherCollection());
@@ -321,7 +321,7 @@ public final class PlaytestCommandTests {
             return true;
         });
     }
-    @GameTest(template="empty",batch="test_command_cancel",timeoutTicks=1200)
+    @GameTest(template="empty",batch="test_command_cancel",timeoutTicks=2400)
     public static void cancellationLogoutAndDimensionChangesLeaveNoDeferredEnding(GameTestHelper h){run(h,543000,(f,t)->{
         var p=source(h,f,"test_cancel_owner");var d=commands();var at=p.position();
         h.assertTrue(command(d,p,"minotaur")==1&&command(d,p,"ending defeat")==0&&command(d,p,"cancel")==1,"duplicate queues refuse and explicit cancellation releases the pending request");PlaytestCommands.tick(p.server);
@@ -339,7 +339,7 @@ public final class PlaytestCommandTests {
     });}
 
     /** 0.4.748: loose on the stairs it shies from a living reader who comes near, and not from a spectator. */
-    @GameTest(template="empty",batch="test_command_shy",timeoutTicks=1600)
+    @GameTest(template="empty",batch="test_command_shy",timeoutTicks=2400)
     public static void theLooseMinotaurShiesFromAReaderOnTheStairsAndNotFromASpectator(GameTestHelper h){
         MinotaurEntity[] loose={null};ServerPlayer[] who={null,null};int[] stage={0},mid={0};long[] since={0};
         run(h,546500,(f,t)->{

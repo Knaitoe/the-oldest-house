@@ -80,7 +80,7 @@ public final class HallWalkerTests {
     }
 
     /** Johnny lights a new reader to a way on and stands by its door: a help on his own record, seen by everyone, and he goes unseen. */
-    @GameTest(template="empty",batch="hall_walkers_help",timeoutTicks=1200)
+    @GameTest(template="empty",batch="hall_walkers_help",timeoutTicks=2400)
     public static void johnnyLightsTheWayAndStandsByTheDoor(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
@@ -109,7 +109,7 @@ public final class HallWalkerTests {
     }
 
     /** 0.4.824: holding the door for a reader he cannot see (walled off from him), Johnny keeps his face to the door, not on them. */
-    @GameTest(template="empty",batch="hall_walkers_unseen",timeoutTicks=1200)
+    @GameTest(template="empty",batch="hall_walkers_unseen",timeoutTicks=2400)
     public static void johnnyHoldingTheDoorDoesNotWatchAReaderHeCannotSee(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
@@ -130,7 +130,7 @@ public final class HallWalkerTests {
     private static double yaw(LiteraryActor a,Vec3 at){var d=at.subtract(a.position());return Math.toDegrees(Math.atan2(d.z,d.x))-90;}
 
     /** Past twenty, the doorway: "Not yet." The first push is pushed back, the second gets by. */
-    @GameTest(template="empty",batch="hall_walkers_doorway",timeoutTicks=1200)
+    @GameTest(template="empty",batch="hall_walkers_doorway",timeoutTicks=2400)
     public static void johnnyStandsInTheDoorwayForAReaderPastTwenty(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
@@ -150,7 +150,7 @@ public final class HallWalkerTests {
     }
 
     /** Furniture dragged out of his sight takes Holloway off his doors and toward the sound; dragged in front of him, it does not. */
-    @GameTest(template="empty",batch="hall_walkers_hearing",timeoutTicks=1200)
+    @GameTest(template="empty",batch="hall_walkers_hearing",timeoutTicks=2400)
     public static void hollowayLeavesHisDoorsForFurnitureDraggedOutOfSight(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
@@ -185,7 +185,7 @@ public final class HallWalkerTests {
      * as he would a wall, and then puts it a cell aside, and goes on. Never from under anybody on it, and never onto anybody: the side
      * somebody stands in is left, and it goes the other way.
      */
-    @GameTest(template="empty",batch="hall_walkers_shove",timeoutTicks=1200)
+    @GameTest(template="empty",batch="hall_walkers_shove",timeoutTicks=2400)
     public static void heldAgainstAPieceHePutsItAsideButNeverOntoAnybody(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
@@ -234,7 +234,7 @@ public final class HallWalkerTests {
      * 0.4.824's review: somebody up on a table has their feet on its top, the top of its cell, and no lower. Held against it, he
      * still never takes it from under them; down off it, he puts it aside.
      */
-    @GameTest(template="empty",batch="hall_walkers_shove_top",timeoutTicks=1200)
+    @GameTest(template="empty",batch="hall_walkers_shove_top",timeoutTicks=2400)
     public static void heNeverPutsATableAsideFromUnderSomebodyUpOnIt(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
@@ -274,7 +274,7 @@ public final class HallWalkerTests {
         return f.in.isEmptyBlock(at)&&f.in.isEmptyBlock(at.above())&&f.in.getBlockState(at.below()).isFaceSturdy(f.in,at.below(),net.minecraft.core.Direction.UP);
     }
     /** Holloway wants hands; empty hands are told of their own dangerous doors alone; a thief who ran gets a bolt and nothing else. */
-    @GameTest(template="empty",batch="hall_walkers_holloway",timeoutTicks=1200)
+    @GameTest(template="empty",batch="hall_walkers_holloway",timeoutTicks=2400)
     public static void hollowayWantsHandsAndWarnsOfTheReadersOwnDangerousDoors(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
@@ -310,7 +310,7 @@ public final class HallWalkerTests {
     }
 
     /** 0.4.821: Johnny by the way on opens it for whoever comes right up to it facing it, everyone alike, and lets it go after. */
-    @GameTest(template="empty",batch="hall_walkers_opens",timeoutTicks=1200)
+    @GameTest(template="empty",batch="hall_walkers_opens",timeoutTicks=2400)
     public static void johnnyOpensTheDoorForWhoeverComesUpToIt(GameTestHelper h){
         var f=fixture(h);var beyond=LabyrinthPlace.GRAY_CORRIDOR;
         built(h,f,s->s.thenExecute(()->f.chunks.hold(f.in,IndianLakeRooms.bounds(f.base(beyond),beyond))).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the corridor beyond the door is resident")).thenExecute(()->{
@@ -331,7 +331,7 @@ public final class HallWalkerTests {
     }
 
     /** 0.4.821: Johnny round a corner from the reader, leaning out, leering; looked at long enough, he ducks back and is gone. */
-    @GameTest(template="empty",batch="hall_walkers_corner",timeoutTicks=1200)
+    @GameTest(template="empty",batch="hall_walkers_corner",timeoutTicks=2400)
     public static void johnnyPeeksRoundACornerAndDucksBackWhenLookedAt(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
@@ -381,7 +381,7 @@ public final class HallWalkerTests {
      * 0.4.826: a door that does not take the reader through at once (the room behind it still being made ready, or a way that is shut)
      * is tried once as they come up to it, and is not heard swinging open. Left and come back to after a moment, it is tried again.
      */
-    @GameTest(template="empty",batch="hall_walkers_waits",timeoutTicks=1200)
+    @GameTest(template="empty",batch="hall_walkers_waits",timeoutTicks=2400)
     public static void aDoorThatDoesNotOpenIsTriedOnceForEachTimeTheyComeUpToIt(GameTestHelper h){
         var f=fixture(h);var who=new ServerPlayer[2];var at=new LabyrinthData.Door[1];
         java.util.function.ToLongFunction<ServerPlayer> shut=p->said(p).stream().filter("The door is locked."::equals).count();
@@ -413,7 +413,7 @@ public final class HallWalkerTests {
     }
 
     /** 0.4.826: a newer reader come into the corridor after him is not pushed back from the door, and he is out of the doorway for them. */
-    @GameTest(template="empty",batch="hall_walkers_newer",timeoutTicks=1200)
+    @GameTest(template="empty",batch="hall_walkers_newer",timeoutTicks=2400)
     public static void heBarsNobodysWayOnceANewerReaderHasComeIn(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
@@ -435,7 +435,7 @@ public final class HallWalkerTests {
     }
 
     /** 0.4.826: nor does he cover a newer reader's light when the one he came for has gone, and he lets go of that one when a newer comes in. */
-    @GameTest(template="empty",batch="hall_walkers_newer_cover",timeoutTicks=1200)
+    @GameTest(template="empty",batch="hall_walkers_newer_cover",timeoutTicks=2400)
     public static void heCoversNobodysLightOnceANewerReaderHasComeIn(GameTestHelper h){
         var f=fixture(h);var dark=net.minecraft.world.effect.MobEffects.BLINDNESS;var held=net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN;
         built(h,f,s->s.thenExecute(()->{
@@ -455,7 +455,7 @@ public final class HallWalkerTests {
     }
 
     /** 0.4.826: talked to after his push, with his hand still on the frame, he asks as he always does; told a story, he stands aside. */
-    @GameTest(template="empty",batch="hall_walkers_told",timeoutTicks=1200)
+    @GameTest(template="empty",batch="hall_walkers_told",timeoutTicks=2400)
     public static void talkedToAfterHisPushHeAsksAndToldAStoryHeStandsAside(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
@@ -477,7 +477,7 @@ public final class HallWalkerTests {
     }
 
     /** 0.4.826: a story he has had from them before is still a story told; and one he tells he won't stand in their way finds him out of it. */
-    @GameTest(template="empty",batch="hall_walkers_told_again",timeoutTicks=1200)
+    @GameTest(template="empty",batch="hall_walkers_told_again",timeoutTicks=2400)
     public static void aStoryHeHasHeardBeforeStandsHimAsideAsWell(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{

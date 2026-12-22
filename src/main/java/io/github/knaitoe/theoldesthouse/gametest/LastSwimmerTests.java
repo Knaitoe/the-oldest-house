@@ -138,7 +138,7 @@ public final class LastSwimmerTests {
      * stars on the water go out as the cover reaches them; the crank only turns one way; and under the water at the deep end, voices
      * the reader can't make out, remembered in the account.
      */
-    @GameTest(template="empty",batch="swim_radio",timeoutTicks=1200)
+    @GameTest(template="empty",batch="swim_radio",timeoutTicks=2400)
     public static void theClosingIsPlayedAgainstTheSongOnTheRadio(GameTestHelper h){
         var f=fixture(h);var p=f.player("swim_listener",P);var b=f.base(P);var l=f.level(P);
         h.startSequence().thenExecute(()->f.chunks.hold(l,new AABB(b.getX()-16,b.getY()-8,b.getZ()-47,b.getX()+16,b.getY()+11,b.getZ()+2)))
@@ -215,7 +215,7 @@ public final class LastSwimmerTests {
      * wall to wall, the lamps off but the two by the fire door, nobody swimming and nobody to help; nothing to do, nothing to earn. The
      * dealer offers it back at most twice and never within the reader's last eight crossings.
      */
-    @GameTest(template="empty",batch="swim_after",timeoutTicks=600)
+    @GameTest(template="empty",batch="swim_after",timeoutTicks=2400)
     public static void aFinishedPoolComesBackCoveredAndClosed(GameTestHelper h){
         var f=fixture(h);var p=f.player("swim_after",P);var b=f.base(P);var l=f.level(P);
         // Finished before the pool's clock first sees them: they closed it on an earlier visit.

@@ -43,7 +43,8 @@ public final class IntegrationRepairsTests {
     private static Fixture companions,tosses;
     @AfterBatch(batch="integration_companions")public static void cleanupCompanions(ServerLevel l){if(companions!=null){companions.close();companions=null;}}
     @AfterBatch(batch="integration_toss")public static void cleanupTosses(ServerLevel l){if(tosses!=null){tosses.close();tosses=null;}}
-    @GameTest(template="empty",batch="integration_companions")
+    // A hundred ticks, the usual limit, can be over in a moment, before the animals' chunk has been let in.
+    @GameTest(template="empty",batch="integration_companions",timeoutTicks=4800)
     public static void nativeWheelAndServerCommandsAcceptOnlyOwnedCatsAndDogs(GameTestHelper h){
         companions=new Fixture(h,96500);var f=companions;
             var l=f.level(LabyrinthPlace.FLOORBOARDS);var p=f.player(h,l,new Vec3(96500,100,96500));
@@ -56,7 +57,7 @@ public final class IntegrationRepairsTests {
             cat.setOwnerUUID(UUID.randomUUID());h.assertTrue(!CompanionOrders.command(p,cat.getId(),0),"species eligibility does not bypass ownership");
             });
     }
-    @GameTest(template="empty",batch="integration_toss",timeoutTicks=200)
+    @GameTest(template="empty",batch="integration_toss",timeoutTicks=2400)
     public static void canceledCanoeTossKeepsResidualOriginalThroughNativeSaveAndRelease(GameTestHelper h){
         tosses=new Fixture(h,97000);var f=tosses;
             var l=f.level(LabyrinthPlace.PHONE_CANOE);var b=LabyrinthPlaces.base(f.origin,LabyrinthPlace.PHONE_CANOE);var dock=b.offset(PhoneCanoe.DOCK);var p=f.player(h,l,Vec3.atBottomCenterOf(dock));

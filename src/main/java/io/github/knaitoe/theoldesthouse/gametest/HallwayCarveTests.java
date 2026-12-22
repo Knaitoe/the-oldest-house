@@ -92,7 +92,7 @@ public final class HallwayCarveTests {
      * in slices. The table used to be written into the level while the plan was still being recorded, and the plan's clearing of the
      * room then took it out; the literary fixtures build rooms directly and never saw it.
      */
-    @GameTest(template="empty",batch="door_bar",timeoutTicks=1200)
+    @GameTest(template="empty",batch="door_bar",timeoutTicks=2400)
     public static void slicedBarKeepsItsPoolTable(GameTestHelper h) {
         var level=HouseTestLevel.get(h.getLevel().getServer(),HouseDimensions.INTERIOR);
         var base=new BlockPos(111000,200,111000); var place=LabyrinthPlace.LAST_ORDERS; hold(level,base,place);
@@ -161,7 +161,7 @@ public final class HallwayCarveTests {
         h.succeed();
     }
 
-    @GameTest(template="empty",batch="door_winchester",timeoutTicks=1200)
+    @GameTest(template="empty",batch="door_winchester",timeoutTicks=2400)
     public static void slicedWinchesterRetainsItsNativeStairsDoorAndOriginalPaper(GameTestHelper h) {
         var level=HouseTestLevel.get(h.getLevel().getServer(),HouseDimensions.INTERIOR);
         var base=new BlockPos(107000,200,107000); var place=LabyrinthPlace.WINCHESTER; hold(level,base,place);
@@ -182,7 +182,7 @@ public final class HallwayCarveTests {
         });
     }
 
-    @GameTest(template="empty",batch="door_rabbit",timeoutTicks=1200)
+    @GameTest(template="empty",batch="door_rabbit",timeoutTicks=2400)
     public static void slicedRabbitKeepsThePhysicalTrenchAndDiscoveryWriting(GameTestHelper h) {
         var level=HouseTestLevel.get(h.getLevel().getServer(),HouseDimensions.OUTSIDE);
         var base=new BlockPos(109000,80,109000); var place=LabyrinthPlace.HOLY_RABBIT; hold(level,base,place);

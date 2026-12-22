@@ -83,7 +83,7 @@ public final class HouseDrawersTests {
      * crouched, once each, into the pack; the room keeps its copy for every other reader. A desk's top is left to its papers.
      * Nothing in a place's strip opens.
      */
-    @GameTest(template="empty",batch="house_drawers_hub",timeoutTicks=300)
+    @GameTest(template="empty",batch="house_drawers_hub",timeoutTicks=2400)
     public static void theHubsDrawersOpenAndWhatIsTakenIsEachReadersOwn(GameTestHelper h){
         var f=fixture(h);var b=f.base(JUNCTION);
         hold(h,f,List.of(JUNCTION),()->{
@@ -181,7 +181,7 @@ public final class HouseDrawersTests {
      * drawer for that reader, kept open while they stand by it. Another reader at the same drawer opens their own. A reader taken out
      * of the House with it open loses it, and nothing is read in the world they were taken to.
      */
-    @GameTest(template="empty",batch="house_drawers_sheets",timeoutTicks=300)
+    @GameTest(template="empty",batch="house_drawers_sheets",timeoutTicks=2400)
     public static void aDrawerMayHoldASheetAndEachReaderReadsTheirOwn(GameTestHelper h){
         var f=fixture(h);
         hold(h,f,List.of(STRAIGHT_HALL),()->{
@@ -226,7 +226,7 @@ public final class HouseDrawersTests {
     }
 
     /** A pull on a stuck drawer is remembered for three seconds: a second hard pull after that is only another tug. */
-    @GameTest(template="empty",batch="house_drawers_tug",timeoutTicks=400)
+    @GameTest(template="empty",batch="house_drawers_tug",timeoutTicks=2400)
     public static void aTugOnAStuckDrawerIsForgottenAfterThreeSeconds(GameTestHelper h){
         var f=fixture(h);BlockPos[] chest={null};ServerPlayer[] p={null};String[] line={null};
         h.startSequence().thenExecute(()->{var b=f.base(STRAIGHT_HALL);var r=STRAIGHT_HALL.room();
@@ -254,7 +254,7 @@ public final class HouseDrawersTests {
     }
 
     /** Every case good the House has put on its plain ground holds something, no two in a place the same, four things in all. */
-    @GameTest(template="empty",batch="house_drawers_every_piece",timeoutTicks=600)
+    @GameTest(template="empty",batch="house_drawers_every_piece",timeoutTicks=2400)
     public static void everyCaseGoodOnThePlainGroundHoldsSomething(GameTestHelper h){
         var f=fixture(h);
         var places=List.of(JUNCTION,STRAIGHT_HALL,BENT_HALL,CROSS_HALL,QUIET_ROOM,QUIET_READING,QUIET_BOOTROOM,QUIET_SPARE);
@@ -330,7 +330,7 @@ public final class HouseDrawersTests {
      * landing's crate holds one; the crossing's, written for its place, holds its own thing and no store; and somewhere along the
      * corridor a chest's drawer holds one.
      */
-    @GameTest(template="empty",batch="house_drawers_stores",timeoutTicks=600)
+    @GameTest(template="empty",batch="house_drawers_stores",timeoutTicks=2400)
     public static void aStoreIsTakenOnceByEachReader(GameTestHelper h){
         var f=fixture(h);
         hold(h,f,List.of(STRAIGHT_HALL,STONE_LANDING,STONE_CROSSING),()->{

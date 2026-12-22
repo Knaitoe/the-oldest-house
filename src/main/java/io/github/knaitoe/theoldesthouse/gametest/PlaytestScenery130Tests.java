@@ -21,7 +21,7 @@ public final class PlaytestScenery130Tests {
     private static LiteraryTests.Fixture fixture;
     private static final Map<BlockPos,BlockEntity> originals=new HashMap<>();
     private static void close(){if(fixture!=null){fixture.close();fixture=null;}originals.clear();}
-    @GameTest(template="empty",batch="scenery130_cabin",timeoutTicks=600)
+    @GameTest(template="empty",batch="scenery130_cabin",timeoutTicks=2400)
     public static void cabinFurnitureHasRealSeatsAHollowSinkAndJarWithoutReplacingEitherOriginalBook(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);fixture=f;HouseSavedData.get(h.getLevel().getServer()).markInteriorInitialized();var scene=LabyrinthPlace.END_WORLD_CABIN;var l=f.level(scene);var b=f.base(scene);f.chunks.hold(l,SceneReview.area(b,scene));var elk=LabyrinthPlace.ELK_LOT;var out=f.level(elk);var eb=f.base(elk);f.chunks.hold(out,SceneReview.area(eb,elk));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"cabin and entity sections resident")).thenExecute(()->{

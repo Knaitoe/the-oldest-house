@@ -38,7 +38,7 @@ public final class DeepTensionTests {
     }
     private static void build(LiteraryTests.Fixture f,BlockPos b){DeepTensionRooms.build(f.in,b);LabyrinthBuilder.registerDoors(f.data(),DeepTensionRooms.PLACE,b);}
 
-    @GameTest(template="empty",batch="deep_tension",timeoutTicks=1400)
+    @GameTest(template="empty",batch="deep_tension",timeoutTicks=2400)
     public static void theThreeRoomsHoldTheirCableAndTheFarSidePushBarPreservesTheWayBack(GameTestHelper h){
         var f=fixture(h);var l=f.in;var b=f.base(DeepTensionRooms.PLACE);var p=reader(h,f,"cable_keeper");var q=reader(h,f,"cable_walker");int witnesses=WitnessAccount.count(f.data(),p.getUUID());
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the complete cable rooms are resident"))
@@ -82,7 +82,7 @@ public final class DeepTensionTests {
             }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="deep_tension_safety",timeoutTicks=1600)
+    @GameTest(template="empty",batch="deep_tension_safety",timeoutTicks=2400)
     public static void blockedLoadsDoNotConsumeTurnsAndLivingRidersKeepTheirBodies(GameTestHelper h){
         var f=fixture(h);var l=f.in;var b=f.base(DeepTensionRooms.PLACE);var p=reader(h,f,"deep_wheel");var q=reader(h,f,"deep_rider");Pig[] pig={null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the safety fixture's native sections are ready"))

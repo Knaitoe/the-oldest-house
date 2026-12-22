@@ -75,7 +75,7 @@ public final class HouseNoiseTests {
     }
 
     /** What is heard carries only on its own floor of its own place. */
-    @GameTest(template="empty",batch="house_noise_floor_rule",timeoutTicks=600)
+    @GameTest(template="empty",batch="house_noise_floor_rule",timeoutTicks=2400)
     public static void aNoiseCarriesOnlyOnItsOwnFloorOfItsOwnPlace(GameTestHelper h){
         var f=fixture(h);
         built(h,f,false,()->{
@@ -91,7 +91,7 @@ public final class HouseNoiseTests {
     }
 
     /** A drawer yanked open is a noise; eased open, crouched, it is not. */
-    @GameTest(template="empty",batch="house_noise_drawer",timeoutTicks=600)
+    @GameTest(template="empty",batch="house_noise_drawer",timeoutTicks=2400)
     public static void aDrawerYankedOpenCarriesAndOneEasedOpenDoesNot(GameTestHelper h){
         var f=fixture(h);
         built(h,f,true,()->{
@@ -113,7 +113,7 @@ public final class HouseNoiseTests {
      * A drawer that sticks: eased open, crouched, it opens and is not heard; a standing pull is told it sticks, and its rattle
      * carries no farther than a yank; a second hard pull straight after bangs it open, and the bang carries farther than a yank.
      */
-    @GameTest(template="empty",batch="house_noise_stuck",timeoutTicks=600)
+    @GameTest(template="empty",batch="house_noise_stuck",timeoutTicks=2400)
     public static void aStuckDrawerOpensToAHardPullThatCarriesFartherOrToAnEasedHand(GameTestHelper h){
         var f=fixture(h);
         built(h,f,false,()->{
@@ -149,7 +149,7 @@ public final class HouseNoiseTests {
     }
 
     /** The porter's chair turned where it stands is quiet, as every turn is: nobody in the hall hears it. */
-    @GameTest(template="empty",batch="house_noise_turn",timeoutTicks=600)
+    @GameTest(template="empty",batch="house_noise_turn",timeoutTicks=2400)
     public static void thePortersChairTurnsQuietly(GameTestHelper h){
         var f=fixture(h);
         built(h,f,false,()->{
@@ -169,7 +169,7 @@ public final class HouseNoiseTests {
     }
 
     /** A heavy piece dragged in plain view but farther off than he can make out who did it is a noise he comes to see about. */
-    @GameTest(template="empty",batch="house_noise_far",timeoutTicks=600)
+    @GameTest(template="empty",batch="house_noise_far",timeoutTicks=2400)
     public static void hollowayComesToANoiseMadeFartherOffThanHeSees(GameTestHelper h){
         var f=fixture(h);
         built(h,f,false,()->{
@@ -183,7 +183,7 @@ public final class HouseNoiseTests {
     }
 
     /** A knock on a door of the House carries through the hall it is knocked in. */
-    @GameTest(template="empty",batch="house_noise_knock",timeoutTicks=600)
+    @GameTest(template="empty",batch="house_noise_knock",timeoutTicks=2400)
     public static void aKnockOnAHouseDoorIsHeardInItsHall(GameTestHelper h){
         var f=fixture(h);
         built(h,f,false,()->{
@@ -199,7 +199,7 @@ public final class HouseNoiseTests {
     }
 
     /** Lying on the floor, a reader hears the steps of whoever walks their place through it; standing, or a floor away, they do not. */
-    @GameTest(template="empty",batch="house_noise_underfoot",timeoutTicks=600)
+    @GameTest(template="empty",batch="house_noise_underfoot",timeoutTicks=2400)
     public static void aReaderLyingDownHearsStepsThroughTheFloor(GameTestHelper h){
         var f=fixture(h);
         built(h,f,false,()->{

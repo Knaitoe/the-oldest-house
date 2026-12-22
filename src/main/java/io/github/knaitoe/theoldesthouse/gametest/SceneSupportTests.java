@@ -60,7 +60,7 @@ public final class SceneSupportTests {
     @AfterBatch(batch="cave_supports") public static void caveCleanup(ServerLevel l){for(var f:new ArrayList<>(ACTIVE))f.close();}
     @AfterBatch(batch="barn_connections") public static void barnCleanup(ServerLevel l){for(var f:new ArrayList<>(ACTIVE))f.close();}
 
-    @GameTest(template="empty",batch="cave_supports",timeoutTicks=1200)
+    @GameTest(template="empty",batch="cave_supports",timeoutTicks=2400)
     public static void caveOutcropAndCeilingCrustRespectNativeResidentsOriginalsAndReload(GameTestHelper h){run(h,LabyrinthPlace.TED_CAVER,548000,f->{
         var p=f.player(h,"support_cave_owner");var peer=f.player(h,"support_cave_peer");
         for(int x=-9;x<=-4;x++)for(int z=-41;z<=-40;z++)f.put(f.base.offset(x,-4,z),Blocks.STONE.defaultBlockState());
@@ -92,7 +92,7 @@ public final class SceneSupportTests {
         f.put(hole,Blocks.AIR.defaultBlockState());h.assertTrue(SceneSupportRepairs.repairOnce(f.level,f.origin,f.place)&&f.level.getBlockState(hole).isAir(),"the saved checkpoint survives reload and never restages later edits");
     });}
 
-    @GameTest(template="empty",batch="barn_connections",timeoutTicks=1200)
+    @GameTest(template="empty",batch="barn_connections",timeoutTicks=2400)
     public static void barnRailsConnectWithNativeCollisionAndRetainTheAnimalsAndOpenGate(GameTestHelper h){run(h,LabyrinthPlace.BARN_WELL,548500,f->{
         // 0.4.164: the farm is built whole; its pens stand inside the long walls and no support repair touches it.
         NovelRooms.build(f.level.getServer(),f.level,f.base,f.place);

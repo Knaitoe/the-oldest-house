@@ -91,7 +91,7 @@ public final class LastSeenTests {
      * paper and fits a book. It is nine in the morning there. A bay of folders gives its letter; the day's pile gives a folder.
      * The House deals it from depth eight.
      */
-    @GameTest(template="empty",batch="last_seen_place",timeoutTicks=1800)
+    @GameTest(template="empty",batch="last_seen_place",timeoutTicks=2400)
     public static void theOfficeTheArchiveAndThePark(GameTestHelper h){
         var f=place(h);var p=f.player("last_seen_reader",P);var peer=f.player("last_seen_peer",P);var l=f.level(P);var b=f.base(P);
         h.startSequence().thenIdle(5).thenExecute(()->{

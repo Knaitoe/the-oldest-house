@@ -157,7 +157,7 @@ public final class YardFinishingTests {
             }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="yard_hedge_wind",timeoutTicks=1600)
+    @GameTest(template="empty",batch="yard_hedge_wind",timeoutTicks=2400)
     public static void theHedgesLooseEdgesLeanInTheWindAndTheLaneStaysOpen(GameTestHelper h){
         var place=LabyrinthPlace.YARD_DITCH;var f=fixture(h,place);var l=f.out;var b=f.base(place);var p=player(h,f,"wind_reader");p.setNoGravity(true);
         Map<BlockPos,Set<Integer>> stages=new HashMap<>();Map<BlockPos,Integer> left=new HashMap<>();

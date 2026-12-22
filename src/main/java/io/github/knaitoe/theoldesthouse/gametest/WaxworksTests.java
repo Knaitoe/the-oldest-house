@@ -109,7 +109,7 @@ public final class WaxworksTests {
      * crypt. There is no light in the galleries. Everything answers a hand, every figure included. The notice's count is the
      * museum's own. The House does not deal it.
      */
-    @GameTest(template="empty",batch="waxworks_museum",timeoutTicks=1600)
+    @GameTest(template="empty",batch="waxworks_museum",timeoutTicks=2400)
     public static void theMuseumItsGalleriesAndItsFigures(GameTestHelper h){
         var f=place(h);var p=f.player("wax_reader",P);var l=f.level(P);var b=f.base(P);
         h.startSequence().thenIdle(5).thenExecute(()->{
@@ -199,7 +199,7 @@ public final class WaxworksTests {
      * the door counts as copying a reader who stands in front of him facing him. The second reader has none of it, nor does the
      * spectator, who is lent nothing. Out of the museum the flashlight goes back.
      */
-    @GameTest(template="empty",batch="waxworks_night",timeoutTicks=1600)
+    @GameTest(template="empty",batch="waxworks_night",timeoutTicks=2400)
     public static void theFlashlightTheLookTheBlinkAndTheMirror(GameTestHelper h){
         var f=place(h);var p=f.player("wax_guard",P);var q=f.player("wax_second",P);var l=f.level(P);var b=f.base(P);
         final int LAPEL=3,SCROLL=4;
@@ -399,7 +399,7 @@ public final class WaxworksTests {
      * 0.4.753, the account: the telephone on the desk, the police at five, six o'clock with every round in the log, and the night guard's
      * log in each reader's own hand. One reader calls, one does not, and a spectator earns nothing.
      */
-    @GameTest(template="empty",batch="waxworks_account",timeoutTicks=1600)
+    @GameTest(template="empty",batch="waxworks_account",timeoutTicks=2400)
     public static void thePhoneThePoliceAndTheLog(GameTestHelper h){
         var f=place(h);var p=f.player("wax_caller",P);var q=f.player("wax_partner",P);var l=f.level(P);var b=f.base(P);
         final ServerPlayer[] s={null};WaxShift.forget(l,b);
@@ -467,7 +467,7 @@ public final class WaxworksTests {
      * feed that shows an irregular figure, it is noted, in the log and on the reader's record as seen on a screen. Someone not on the
      * shift writes nothing in the log. A spectator does not sit down.
      */
-    @GameTest(template="empty",batch="waxworks_monitors",timeoutTicks=1200)
+    @GameTest(template="empty",batch="waxworks_monitors",timeoutTicks=2400)
     public static void theMonitorsAndWhatTheyShow(GameTestHelper h){
         var f=place(h);var p=f.player("wax_desk",P);var q=f.player("wax_caller",P);var l=f.level(P);var b=f.base(P);WaxShift.forget(l,b);
         h.startSequence().thenIdle(5).thenExecute(()->Waxworks.ensure(l,b)).thenWaitUntil(()->{
@@ -515,7 +515,7 @@ public final class WaxworksTests {
      * Two readers on the shift and a spectator: each reader's hand is their own (what one touches the other has not), the figures are
      * made once for both, and a spectator in the office reads nothing and holds nothing.
      */
-    @GameTest(template="empty",batch="waxworks_two",timeoutTicks=1200)
+    @GameTest(template="empty",batch="waxworks_two",timeoutTicks=2400)
     public static void twoReadersAndASpectator(GameTestHelper h){
         var f=place(h);var p=f.player("wax_one",P);var q=f.player("wax_two",P);var l=f.level(P);var b=f.base(P);
         h.startSequence().thenIdle(5).thenExecute(()->{

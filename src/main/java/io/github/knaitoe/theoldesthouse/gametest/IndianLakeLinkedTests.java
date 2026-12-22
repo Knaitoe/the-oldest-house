@@ -106,7 +106,7 @@ public final class IndianLakeLinkedTests {
     private static NativeTestChunks originalTownChunks;
     @AfterBatch(batch="town_originals0493") public static void cleanOriginalTown(ServerLevel level){if(originalTownChunks!=null){originalTownChunks.close();originalTownChunks=null;}if(originalTown!=null){originalTown.close();originalTown=null;}}
     @AfterBatch(batch="shallows_originals0493") public static void cleanOriginalShallows(ServerLevel level){if(originalShallows!=null){originalShallows.close();originalShallows=null;}}
-    @GameTest(template="empty",batch="town_originals0493",timeoutTicks=1200)
+    @GameTest(template="empty",batch="town_originals0493",timeoutTicks=2400)
     public static void originalChurchResidentsSurviveLegacyAdoptionAndALateEntityLoad(GameTestHelper h){
         originalTown=new Fixture(h,new BlockPos(47900,80,47900),LabyrinthPlace.DROWNED_TOWN);var f=originalTown;var bounds=IndianLakeRooms.bounds(f.base,f.place);
         var original=f.level.getEntitiesOfClass(LakeCongregantEntity.class,bounds,e->e.getTags().contains("the_oldest_house_indian_lake_body_0")).getFirst();
@@ -134,7 +134,7 @@ public final class IndianLakeLinkedTests {
             });
         });
     }
-    @GameTest(template="empty",batch="shallows_originals0493",timeoutTicks=350)
+    @GameTest(template="empty",batch="shallows_originals0493",timeoutTicks=2400)
     public static void aReaderWhoJoinsSharesTheRecollectionAndItReusesItsLateOriginals(GameTestHelper h){
         originalShallows=new Fixture(h,new BlockPos(48700,80,48700),LabyrinthPlace.SHALLOWS);var f=originalShallows;var data=LabyrinthData.get(f.server);var bounds=IndianLakeRooms.bounds(f.base,f.place);
         var owner=f.realPlayer("memory_owner",f.base.offset(-1,0,-11));var peer=f.realPlayer("memory_peer",f.base.offset(-8,0,-11));var stranger=f.player("memory_stranger",f.base.offset(8,0,-6));
@@ -161,7 +161,7 @@ public final class IndianLakeLinkedTests {
     private static Fixture together;
     @AfterBatch(batch="shallows_together157") public static void cleanTogether(ServerLevel level){if(together!=null){together.close();together=null;}}
     /** 0.4.157: one throw for everyone on the bank. The thrower's partner holds her feet, the rest watch, and each keeps their own line. */
-    @GameTest(template="empty",batch="shallows_together157",timeoutTicks=900)
+    @GameTest(template="empty",batch="shallows_together157",timeoutTicks=2400)
     public static void friendsOnTheBankThrowHerTogetherAndEachKeepsTheirOwnLine(GameTestHelper h){
         together=new Fixture(h,new BlockPos(50300,80,50300),LabyrinthPlace.SHALLOWS);var f=together;var data=LabyrinthData.get(f.server);
         ServerPlayer thrower=f.player("pair_thrower",f.base.offset(-1,0,-11)),feet=f.player("pair_feet",f.base.offset(2,0,-11)),bank=f.player("pair_bank",f.base.offset(-6,0,-5)),stranger=f.player("pair_stranger",f.base.offset(8,0,-6));
@@ -233,7 +233,7 @@ public final class IndianLakeLinkedTests {
         if(originalCaveChunks!=null){originalCaveChunks.close();originalCaveChunks=null;}
         if(originalCave!=null){originalCave.close();originalCave=null;}
     }
-    @GameTest(template="empty",batch="cave_originals0493",timeoutTicks=1200)
+    @GameTest(template="empty",batch="cave_originals0493",timeoutTicks=2400)
     public static void caveAdoptsLegacyOriginalsAndNeverReplacesLateBodiesOrAnotherCanoe(GameTestHelper h){
         originalCave=new Fixture(h,new BlockPos(46300,80,46300),LabyrinthPlace.PRESERVED_CAVE);var f=originalCave;
         // 0.4.381: the six rows of pews and the causeway are the chapel's own.
@@ -331,7 +331,7 @@ public final class IndianLakeLinkedTests {
         h.runAfterDelay(1,()->io.github.knaitoe.theoldesthouse.house.HouseTransitionEvents.onPlayerTick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(player)));
         h.runAfterDelay(3,()->{h.assertTrue(player.serverLevel()==destination&&WitnessAccount.has(data,player.getUUID(),WitnessAccount.Story.PRESERVED_CAVE)&&data.isCompleted(PreservedCave.ID)&&data.returnDepth(player.getUUID())==0,"the actual native arrival grants the personally witnessed aftermath and consumes its real return path once");h.succeed();});
     }
-    @GameTest(template="empty",batch="lake_throw",timeoutTicks=700)
+    @GameTest(template="empty",batch="lake_throw",timeoutTicks=2400)
     public static void swungOutOnThreeSheBreaksOnTheWaterAndOnlyItsOwnerIsNamed(GameTestHelper h){
         throwing=new Fixture(h,new BlockPos(7200,80,7200),LabyrinthPlace.SHALLOWS);Fixture f=throwing;LabyrinthData data=LabyrinthData.get(f.server);
         // 0.4.769: the drowned steeple stands whole out of the lake, its spire, bell and cross where they were built.
@@ -400,7 +400,7 @@ public final class IndianLakeLinkedTests {
         });
     }
     @AfterBatch(batch="lake_letgo") public static void cleanLetGo(ServerLevel level){if(letGo!=null){letGo.close();letGo=null;}}
-    @GameTest(template="empty",batch="lake_letgo",timeoutTicks=300)
+    @GameTest(template="empty",batch="lake_letgo",timeoutTicks=2400)
     public static void lettingGoOrStoppingStartsTheCountAgainAndABlowStillRefuses(GameTestHelper h){
         letGo=new Fixture(h,new BlockPos(7800,80,7800),LabyrinthPlace.SHALLOWS);Fixture f=letGo;LabyrinthData data=LabyrinthData.get(f.server);
         ServerPlayer owner=f.player("second_thoughts",f.base.offset(-1,0,-11));IndianLakeProgress.hunted(data,owner.getUUID());

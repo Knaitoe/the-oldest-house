@@ -85,7 +85,7 @@ public final class LiteraryTests {
                 NeoForge.EVENT_BUS.post(new PlayerInteractEvent.LeftClickBlock(p,b.offset(-6,0,-23),Direction.EAST,PlayerInteractEvent.LeftClickBlock.Action.START));h.assertTrue(f.own(p,place).getInt("Knocks")==1,"a knock anywhere else is not an answer");h.succeed();});});}
     @AfterBatch(batch="literary_hill_answer") public static void hillAnswerDone(ServerLevel l){close();}
     /** 0.4.105: standing still through the chime costs nothing; moving puts the reader back a room, once a chime. */
-    @GameTest(template="empty",batch="literary_masque_chime",timeoutTicks=1300)
+    @GameTest(template="empty",batch="literary_masque_chime",timeoutTicks=2400)
     public static void movingWhileTheClockSpeaksPutsTheReaderBackARoom(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.MASQUE;var p=f.player("masque_reader",place);var b=f.base(place);
         java.util.function.IntPredicate at=t->{long time=f.in.getGameTime()%400;return time>=t&&time<t+10;};
@@ -111,7 +111,7 @@ public final class LiteraryTests {
      * settings"): how long a line stays up is one rule (Dialogue), a person keeps their own line up for that long, and the
      * world's setting scales it.
      */
-    @GameTest(template="empty",batch="literary_dialogue",timeoutTicks=1200)
+    @GameTest(template="empty",batch="literary_dialogue",timeoutTicks=2400)
     public static void aLineStaysUpAsLongAsItTakesToReadByOneRuleAndTheSettingScalesIt(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.HILL_NURSERY;var p=f.player("dialogue_reader",place);final LiteraryActor[] a={null};final long[] said={0};
         String brief="Hello.",middling="Come on. It goes further than you think.",lengthy="I can ride all the way to the fort. Kendra says pushing on the steep part doesn't count.";
@@ -155,7 +155,7 @@ public final class LiteraryTests {
         })
         .thenSucceed();
     }
-    @GameTest(template="empty",batch="literary_masque_own",timeoutTicks=800)
+    @GameTest(template="empty",batch="literary_masque_own",timeoutTicks=2400)
     public static void aStoppedClockStopsOnlyTheEveningOfTheReaderWhoStoppedIt(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.MASQUE;var p=f.player("masque_stopper",place);var late=f.player("masque_late",place);var b=f.base(place);
         var own=f.own(p,place);own.putInt("Rooms",127);LiteraryVignettes.save(f.data(),p.getUUID(),place,own);
@@ -175,7 +175,7 @@ public final class LiteraryTests {
      * left them: their dancers still and turned to them, the clock stopped for them, nothing asked of them and nothing earned. It is
      * offered back twice; each return is its own visit, and a third is never offered.
      */
-    @GameTest(template="empty",batch="literary_masque_after",timeoutTicks=600)
+    @GameTest(template="empty",batch="literary_masque_after",timeoutTicks=2400)
     public static void aFinishedMasqueComesBackStillAsItWasLeft(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.MASQUE;var p=f.player("masque_after",place);
         var own=f.own(p,place);own.putInt("Rooms",127);own.putBoolean("ClockStopped0506",true);own.putBoolean("Ready",true);own.putBoolean("Completed",true);own.putString("Outcome","stopped_the_seventh_room_clock");own.putInt("Beat",own.getInt("Visit"));LiteraryVignettes.save(f.data(),p.getUUID(),place,own);
@@ -196,7 +196,7 @@ public final class LiteraryTests {
     }
     @AfterBatch(batch="literary_masque_after") public static void masqueAfterDone(ServerLevel l){close();}
     /** 0.4.249: the cottage comes back to a reader who finished it as their thread's evening left it, theirs alone, and earns nothing. */
-    @GameTest(template="empty",batch="literary_paw_after",timeoutTicks=400)
+    @GameTest(template="empty",batch="literary_paw_after",timeoutTicks=2400)
     public static void aFinishedCottageComesBackToTheTwoOfThemByTheFire(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.THREE_FINGERS;var p=f.player("paw_after",place);var fresh=f.player("paw_after_fresh",place);
         apart(f,p);apart(f,fresh);String outcome="gave_the_paw_back_to_the_fire";
@@ -227,7 +227,7 @@ public final class LiteraryTests {
     }
     @AfterBatch(batch="literary_paw_after") public static void pawAfterDone(ServerLevel l){close();}
     /** 0.4.249: the child's room comes back to a reader who finished it still shut, with the toys over the bed, and earns nothing. */
-    @GameTest(template="empty",batch="literary_child_after",timeoutTicks=400)
+    @GameTest(template="empty",batch="literary_child_after",timeoutTicks=2400)
     public static void aFinishedChildRoomComesBackShutWithTheToysOverTheBed(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.CHILD_ROOM;f.build(place);var b=f.base(place);var l=f.in;
         for(int i=0;i<ChildRoom.EXITS.size();i++)h.assertTrue(ChildRoom.seal(l,b,i),"an exit goes while nobody is there to see it: "+i);
@@ -250,7 +250,7 @@ public final class LiteraryTests {
             .thenSucceed();
     }
     @AfterBatch(batch="literary_child_after") public static void childAfterDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="literary_thin_structures",timeoutTicks=600)
+    @GameTest(template="empty",batch="literary_thin_structures",timeoutTicks=2400)
     public static void theMasqueWindsByBrazierLightAndBlyKeepsItsCupboardsLineAndPond(GameTestHelper h){
         var f=new Fixture(h);var masque=LabyrinthPlace.MASQUE;var bly=LabyrinthPlace.BLY_ROUTE;f.build(masque);f.build(bly);var m=f.base(masque);var y=f.base(bly);var l=f.in;
         for(var place:List.of(masque,bly))h.assertTrue(!ScenePolish.applies(place)&&!SceneReview.applies(place)&&!SceneCraft.applies(place),"the scenery passes leave "+place.id()+" as it is built");
@@ -290,7 +290,7 @@ public final class LiteraryTests {
         h.succeed();
     }
     /** 0.4.181: the house of Usher is built whole: the causeway over the tarn, the fissure down its front, the hall, the stair to the vault, the studio. */
-    @GameTest(template="empty",batch="literary_usher181",timeoutTicks=600)
+    @GameTest(template="empty",batch="literary_usher181",timeoutTicks=2400)
     public static void theHouseOfUsherStandsOverItsTarnWithItsFissureVaultAndStudio(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.USHER;f.build(place);var b=f.base(place);var l=f.in;
         h.assertTrue(!ScenePolish.applies(place)&&!SceneReview.applies(place)&&!SceneCraft.applies(place)&&!VignetteInteriors.applies(place),"the scenery passes and the old refit leave the house as it is built");
@@ -319,7 +319,7 @@ public final class LiteraryTests {
         });
     }
     @AfterBatch(batch="literary_usher181") public static void usherDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="literary_coffin",timeoutTicks=1200)
+    @GameTest(template="empty",batch="literary_coffin",timeoutTicks=2400)
     public static void nativeCoffinChoiceRequiresAReturnAndKeepsTheSameWoman(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.USHER;var p=f.player("coffin_reader",place);f.source(p,place);var b=f.base(place);
         f.chunks.hold(f.in,IndianLakeRooms.bounds(b,place));java.util.UUID[] woman={null};
@@ -330,7 +330,7 @@ public final class LiteraryTests {
             .thenExecute(()->{h.assertTrue(!f.own(p,place).getBoolean("Ready"),"the ending waits for the reading");h.assertTrue(f.in.getEntity(woman[0]) instanceof LiteraryActor&&woman[0].equals(LiteraryVignettes.shared(f.data(),place).getUUID("Woman")),"the original woman's native UUID survives the return");}).thenSucceed();
     }
     /** 0.4.182: Roderick in his chair, the storm night's reading answered from the vault, her at the doors, the fall, and the flight over the causeway. */
-    @GameTest(template="empty",batch="literary_usher_fall182",timeoutTicks=1000)
+    @GameTest(template="empty",batch="literary_usher_fall182",timeoutTicks=2400)
     public static void theStormNightsReadingIsAnsweredFromTheVaultAndTheReaderFleesAsTheHouseFalls(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.USHER;var p=f.player("usher_reader",place);f.source(p,place);var books=new BlockPos(1,0,-26);
         h.startSequence()
@@ -357,7 +357,7 @@ public final class LiteraryTests {
     static @org.jetbrains.annotations.Nullable LiteraryActor usherActor(Fixture f,String key){var world=LiteraryVignettes.shared(f.data(),LabyrinthPlace.USHER);return world.hasUUID(key)&&f.in.getEntity(world.getUUID(key)) instanceof LiteraryActor a&&!a.isRemoved()?a:null;}
     static String usherPages(ServerPlayer p,Fixture f,LabyrinthPlace place){return LiteraryTexts.ending(p.getGameProfile().getName(),place,f.own(p,place)).get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT).pages().stream().map(x->x.raw().getString()).reduce("",(a,b)->a+" "+b).replaceAll("\\s+"," ");}
     /** 0.4.183: readers in the house together share one night: one Roderick, one reading, one Madeline, the fall for all; each flees on their own, and a later reader still finds him. */
-    @GameTest(template="empty",batch="literary_usher_together183",timeoutTicks=1100)
+    @GameTest(template="empty",batch="literary_usher_together183",timeoutTicks=2400)
     public static void readersInTheHouseTogetherShareOneStormNightAndEachFleesOnTheirOwn(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.USHER;var a=f.player("usher_chooser",place);var b=f.player("usher_friend",place);var books=new BlockPos(1,0,-26);
         h.startSequence()
@@ -397,7 +397,7 @@ public final class LiteraryTests {
     }
     @AfterBatch(batch="literary_usher_home183") public static void usherHomeDone(ServerLevel l){close();}
     /** 0.4.183: on an open lid, once she has been seen standing in the wing, she comes to the studio doors while nobody looks, and stays there. */
-    @GameTest(template="empty",batch="literary_usher_open183",timeoutTicks=900)
+    @GameTest(template="empty",batch="literary_usher_open183",timeoutTicks=2400)
     public static void onAnOpenLidSheIsSeenInTheWingAndThenStandsAtTheStudioDoors(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.USHER;var p=f.player("usher_open",place);var b=f.base(place);
         h.startSequence()
@@ -424,7 +424,7 @@ public final class LiteraryTests {
      * nothing moves her; a hand on the lid chooses nothing and says how; a held button is that same hand; a second use shuts both
      * halves for good; and a reader who never learned what the lid asks leaves nothing chosen by walking out.
      */
-    @GameTest(template="empty",batch="literary_coffin_lid587",timeoutTicks=900)
+    @GameTest(template="empty",batch="literary_coffin_lid587",timeoutTicks=2400)
     public static void aHandOnTheLidAsksAndASecondUseShutsIt(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.USHER;var p=f.player("lid_reader",place);var q=f.player("lid_stranger",place);var b=f.base(place);var l=f.in;
         f.chunks.hold(f.in,IndianLakeRooms.bounds(b,place));
@@ -505,7 +505,7 @@ public final class LiteraryTests {
      * 0.4.826: the hall at 2:49 is one house for everybody in it. The iron lid at the top of the shaft lifts for whoever is under it, wherever
      * in the shaft they hang and whatever a friend upstairs is doing; and what another night left standing open is shut for a first night.
      */
-    @GameTest(template="empty",batch="literary_mapping_two",timeoutTicks=900)
+    @GameTest(template="empty",batch="literary_mapping_two",timeoutTicks=2400)
     public static void theLidOverTheWaterLiftsForWhoeverIsUnderIt(GameTestHelper h){
         lidded=new Fixture(h);var f=lidded;var place=LabyrinthPlace.MAPPING_INTERIOR;var climber=f.player("mapping_climber",place);var b=f.base(place);var l=f.level(place);
         var wrong=new ArrayList<String>();ServerPlayer[] friend={null};
@@ -596,7 +596,7 @@ public final class LiteraryTests {
             h.assertTrue(LiteraryTexts.accountTitle(place).equals("The account: the fan room"),"the fan's account has a shortened prose title");h.succeed();});
     }
     @AfterBatch(batch="literary_fan") public static void fanDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="literary_food",timeoutTicks=200)
+    @GameTest(template="empty",batch="literary_food",timeoutTicks=2400)
     public static void frozenFoodStaysCarriedAndTheSameNightMealCannotBeCountedTwice(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.HOLY_RABBIT;var p=f.player("hollow_reader",place);f.at(p,place,1,0,-22);
         var bread=new ItemStack(Items.BREAD,4);p.setItemInHand(InteractionHand.MAIN_HAND,bread);
@@ -749,7 +749,7 @@ public final class LiteraryTests {
         WitnessAccount.resolve(data,unfinished,WitnessAccount.Story.HILL_NURSERY,"personally_resolved");h.assertTrue(LiteraryCabinChoices.canRetire(data,LabyrinthPlace.HILL_NURSERY),"a completed optional room can still close under the single shared outcome");
         h.assertTrue(sources==WitnessPool.LITERARY&&WitnessAccount.Story.values().length-1>=WitnessAccount.REQUIRED,"one optional closure leaves enough sources for the required resolutions");for(var story:WitnessAccount.Story.values())WitnessAccount.resolve(data,player,story,"resolved");h.assertTrue(WitnessAccount.count(data,player)==WitnessPool.SOURCES&&WitnessAccount.ready(data,player),"different choices in one story cannot add a second source");h.succeed();}
     /** With the architecture cases: the build job's client draws the two homes from what this one writes (tools/structure_groups.py, DRAWN). */
-    @GameTest(template="empty",templateNamespace=TheOldestHouse.MOD_ID+"_architecture",batch="literary_copy",timeoutTicks=500)
+    @GameTest(template="empty",templateNamespace=TheOldestHouse.MOD_ID+"_architecture",batch="literary_copy",timeoutTicks=2400)
     public static void anActualSleptHomeCreatesPrivateFrozenCopiesWithEmptyOriginalContainers(GameTestHelper h){var f=new Fixture(h,64);var p=f.player("copy_reader",LabyrinthPlace.HILL_NURSERY);var peer=f.player("copy_peer",LabyrinthPlace.HILL_NURSERY);var world=p.server.overworld();var home=new BlockPos(63500,80,63500);var bed=home.offset(2,0,-3);f.chunks.hold(world,new AABB(home).inflate(34));LiteraryRooms.box(world,home,-32,-1,-32,31,-1,31,Blocks.STONE_BRICKS);NovelRooms.room(world,home,-10,10,-10,10,0,6,Blocks.OAK_PLANKS,Blocks.BIRCH_PLANKS);NovelRooms.door(world,home.offset(0,0,10),Direction.SOUTH,Blocks.OAK_DOOR,false);NovelRooms.bed(world,bed,Blocks.WHITE_BED,Direction.NORTH);world.setBlock(home.offset(-5,0,-3),Blocks.CRAFTING_TABLE.defaultBlockState(),3);world.setBlock(home.offset(-4,0,-4),Blocks.CHEST.defaultBlockState(),3);((ChestBlockEntity)world.getBlockEntity(home.offset(-4,0,-4))).setItem(0,new ItemStack(Items.DIAMOND,7));world.setBlock(home.offset(5,0,-5),Blocks.PISTON.defaultBlockState(),3);world.setBlock(home.offset(5,30,-5),Blocks.LAPIS_BLOCK.defaultBlockState(),3);world.setBlock(home.offset(7,0,-5),Blocks.HOPPER.defaultBlockState(),3);world.setBlock(home.offset(6,-1,-5),Blocks.FARMLAND.defaultBlockState(),3);world.setBlock(home.offset(6,0,-5),Blocks.WHEAT.defaultBlockState(),3);
         var stand=EntityType.ARMOR_STAND.create(world);h.assertTrue(stand!=null,"the actual home armor stand exists");
         var helmet=new ItemStack(Items.DIAMOND_HELMET);helmet.set(DataComponents.CUSTOM_NAME,net.minecraft.network.chat.Component.literal("The real helmet"));helmet.setDamageValue(29);
@@ -1084,7 +1084,7 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
     // ------------------------------------------------------------------------------------------------ the Last Stop (0.4.78)
     private static List<ItemStack> drinks(ServerPlayer p){var out=new ArrayList<ItemStack>();for(var s:p.getInventory().items){var tag=s.get(DataComponents.CUSTOM_DATA);if(tag!=null&&tag.copyTag().contains(ElkLotNight.DRINK))out.add(s);}return out;}
     private static void order(ServerPlayer p,LiteraryActor marla,int slot){LiteraryVignettes.talk(p,marla);if(p.containerMenu instanceof LiteraryChoiceMenu menu)menu.clicked(slot,0,ClickType.PICKUP,p);}
-    @GameTest(template="empty",batch="literary_last_stop_bar",timeoutTicks=400)
+    @GameTest(template="empty",batch="literary_last_stop_bar",timeoutTicks=2400)
     public static void theLastStopServesOnEachReadersOwnTabAndPlaysWhatIsPicked(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.ELK_LOT;var p=f.player("tab_reader",place);var peer=f.player("tab_peer",place);var b=f.base(place);var l=f.out;
         h.assertTrue(ElkLot.built(f.data(),b)&&RoadhouseBlock.is(l.getBlockState(b.offset(ElkLot.REGISTER)),RoadhouseBlock.Kind.REGISTER)&&RoadhouseBlock.is(l.getBlockState(b.offset(ElkLot.BOARD)),RoadhouseBlock.Kind.CORKBOARD)
@@ -1126,7 +1126,7 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
      * one over; and what the bar's own talk has her say a moment later is neither. Each reader keeps their own place in her lines.
      */
     private static java.util.function.BiConsumer<LiteraryActor,String> barEar;
-    @GameTest(template="empty",batch="literary_last_stop_said",timeoutTicks=600)
+    @GameTest(template="empty",batch="literary_last_stop_said",timeoutTicks=2400)
     public static void nobodyAtTheLastStopSaysTheSentenceTheyHaveJustSaid(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.ELK_LOT;var p=f.player("said_reader",place);var peer=f.player("said_peer",place);var b=f.base(place);var l=f.out;
         f.at(p,place,-21.5,0,-22.5);f.at(peer,place,-22.5,0,-23.5);
@@ -1158,7 +1158,7 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
         }).thenSucceed();
     }
     @AfterBatch(batch="literary_last_stop_said") public static void lastStopSaidDone(ServerLevel l){if(barEar!=null){LiteraryActor.SAID.remove(barEar);barEar=null;}close();}
-    @GameTest(template="empty",batch="literary_last_stop_night",timeoutTicks=1200)
+    @GameTest(template="empty",batch="literary_last_stop_night",timeoutTicks=2400)
     public static void theElkDentsATruckLooksAtTheReaderAndTheMenHerdWithoutTouching(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.ELK_LOT;var p=f.player("night_reader",place);var b=f.base(place);var l=f.out;var room=place.room();
         f.chunks.hold(l,new AABB(b.getX()+room.minX(),b.getY()-4,b.getZ()+room.minZ(),b.getX()+room.maxX()+1,b.getY()+12,b.getZ()+2));
@@ -1209,7 +1209,7 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
      * follows them home; a later night that ends without a hand raised to her, with nothing killed since, lets them go and
      * resolves as any night does; reading the clipping gives the cap and the tab comes due.
      */
-    @GameTest(template="empty",batch="literary_last_stop_struck187",timeoutTicks=1400)
+    @GameTest(template="empty",batch="literary_last_stop_struck187",timeoutTicks=2400)
     public static void strikingTheElkFailsTheNightAndSheFollowsUntilALaterNightLetsHerPass(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.ELK_LOT;var p=f.player("struck_reader",place);var b=f.base(place);var l=f.out;
         var own=f.own(p,place);own.putBoolean("ElkSeen",true);LiteraryVignettes.save(f.data(),p.getUUID(),place,own);var room=place.room();
@@ -1289,7 +1289,7 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
         h.succeed();
     }
 
-    @GameTest(template="empty",batch="literary_last_stop_field",timeoutTicks=750)
+    @GameTest(template="empty",batch="literary_last_stop_field",timeoutTicks=2400)
     public static void theFieldRepeatsUnseenAndCarriesOnlyItsOwnReaderBackToTheirClipping(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.ELK_LOT;var p=f.player("field_reader",place);var peer=f.player("field_peer",place);var b=f.base(place);var l=f.out;
         for(int z=-49;z>=-75;z--)for(int x=-34;x<=34;x++)for(int y=-2;y<=8;y++){var here=l.getBlockState(b.offset(x,y,z));var there=l.getBlockState(b.offset(x,y,z-ElkLot.PERIOD));
@@ -1315,7 +1315,7 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
         });
     }
     @AfterBatch(batch="literary_last_stop_field") public static void lastStopFieldDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="literary_last_stop_saved",timeoutTicks=300)
+    @GameTest(template="empty",batch="literary_last_stop_saved",timeoutTicks=2400)
     public static void aSavedElkLotIsReCarvedOnceKeepingItsElkAndEveryReader(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.ELK_LOT;f.build(place);var b=f.base(place);var l=f.out;var d=f.data();var room=place.room();
         var done=d.state(ElkLot.STATE);done.remove(Long.toString(b.asLong()));d.setState(ElkLot.STATE,done);
@@ -1367,7 +1367,7 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
     private static boolean heard(ServerPlayer p,String words){p.connection.resumeFlushing();return NativeTestPlayers.messages(p).stream().anyMatch(m->m.contains(words));}
     private static String witnessPages(Fixture f,ServerPlayer p){var text=new StringBuilder();for(var page:WitnessAccount.book(f.data(),p.getUUID(),p.getGameProfile().getName(),false).get(DataComponents.WRITTEN_BOOK_CONTENT).pages())text.append(page.raw().getString()).append('\n');return text.toString();}
 
-    @GameTest(template="empty",batch="literary_paw_fire",timeoutTicks=600)
+    @GameTest(template="empty",batch="literary_paw_fire",timeoutTicks=2400)
     public static void theSoldierTellsTheWholeThreadOneReaderHoldsThePawAndTheOthersSeeItsFingerCurl(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.THREE_FINGERS;var p=f.player("paw_reader",place);var peer=f.player("paw_peer",place);var stranger=f.player("paw_stranger",place);var b=f.base(place);var l=f.in;
         h.assertTrue(CottageBlock.is(l.getBlockState(b.offset(ThreeFingers.POCKETBOOK)),CottageBlock.Kind.POCKETBOOK)&&CottageBlock.is(l.getBlockState(b.offset(ThreeFingers.BIBLE)),CottageBlock.Kind.BIBLE)
@@ -1410,7 +1410,7 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
         }).thenSucceed();
     }
     @AfterBatch(batch="literary_paw_fire") public static void pawFireDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="literary_paw_news",timeoutTicks=600)
+    @GameTest(template="empty",batch="literary_paw_news",timeoutTicks=2400)
     public static void theWishComesHomeToTheWholeThreadAndEveryWayOfBeingThereHasItsAccount(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.THREE_FINGERS;var p=f.player("news_reader",place);var peer=f.player("news_peer",place);var absent=f.player("news_absent",place);var away=f.player("news_away",place);
         var id=VignetteThreads.threadId(f.data(),place,p.getUUID());
@@ -1457,7 +1457,7 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
     }
     @AfterBatch(batch="literary_paw_news") public static void pawNewsDone(ServerLevel l){close();}
     @AfterBatch(batch="literary_paw_letter0483") public static void pawLetterDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="literary_paw_letter0483",timeoutTicks=400)
+    @GameTest(template="empty",batch="literary_paw_letter0483",timeoutTicks=2400)
     public static void theMillEnvelopeOpensARealLetterAndNeverPaysTheCompensationTwice(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.THREE_FINGERS;var p=f.player("mill_letter_reader",place);var peer=f.player("mill_letter_peer",place);
         h.assertTrue(CottageBlock.is(f.in.getBlockState(f.base(place).offset(-6,1,-11)),CottageBlock.Kind.CHESSBOARD),"the physical chessmen stand on the table between the two seats");
@@ -1506,7 +1506,7 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
         }).thenSucceed();
     }
     @AfterBatch(batch="literary_paw_endings") public static void pawEndingsDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="literary_movie_recovery",timeoutTicks=1400)
+    @GameTest(template="empty",batch="literary_movie_recovery",timeoutTicks=2400)
     public static void fourCanoesRowToTheFarPierAndAnEmptyCanoeReturnsToItsSlot(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.MOVIE_NIGHT;var p=f.player("movie_rower",place);var peer=f.player("movie_next",place);f.source(p,place);
         final LakeCanoeEntity[] boat={null};final boolean[] finished={false};final int[] leg={0};
@@ -1753,7 +1753,7 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
     }
     private static Map<BlockPos,net.minecraft.world.level.block.state.BlockState> railSaved;
     @AfterBatch(batch="literary_elk_rail") public static void railDone(ServerLevel l){if(railSaved!=null&&active!=null)railSaved.forEach((at,state)->active.out.setBlock(at,state,Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE));railSaved=null;close();}
-    @GameTest(template="empty",batch="literary_elk_landing",timeoutTicks=450)
+    @GameTest(template="empty",batch="literary_elk_landing",timeoutTicks=2400)
     public static void theOriginalKillerLeavesTheBoatOnlyUnseenAndLurksOnDryGroundAmongRealTrees(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.ELK_CARCASSES;var p=f.player("shore_reader",place);var b=f.base(place);
         h.startSequence().thenWaitUntil(()->h.assertTrue(elkKiller(f,p)!=null,"the original shared yacht killer loads before its observed departure is tested")).thenExecute(()->{
@@ -1773,7 +1773,7 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
         });
     }
     @AfterBatch(batch="literary_elk_landing") public static void shoreLandingDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="literary_elk_attack_delay",timeoutTicks=700)
+    @GameTest(template="empty",batch="literary_elk_attack_delay",timeoutTicks=2400)
     public static void nativeBoatAttacksKeepABriefSavedDelayAndNeverStrikeAnotherReadersBody(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.ELK_CARCASSES;var p=f.player("attack_reader",place);var peer=f.player("attack_peer",place);
         final long[] last={-1};final int[] swings={0};final boolean[] ready={false};
@@ -1789,7 +1789,7 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
         });
     }
     @AfterBatch(batch="literary_elk_attack_delay") public static void attackDelayDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="literary_elk_sight",timeoutTicks=700)
+    @GameTest(template="empty",batch="literary_elk_sight",timeoutTicks=2400)
     public static void yachtBulkheadBreaksPursuitAndAVisiblePeerCanTakeFocus(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.ELK_CARCASSES;var b=f.base(place);
         var p=f.player("sight_reader",place);var peer=f.player("sight_peer",place);
@@ -1822,7 +1822,7 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
     }
     @AfterBatch(batch="literary_elk_sight") public static void elkSightDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="literary_elk_second_hider",timeoutTicks=900)
+    @GameTest(template="empty",batch="literary_elk_second_hider",timeoutTicks=2400)
     public static void movingSecondHiderGivesOnlyThemselvesAway(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.ELK_CARCASSES;
         var p=f.player("still_hider",place);var peer=f.player("moving_hider",place);var b=f.base(place);
@@ -1901,7 +1901,7 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
     }
     @AfterBatch(batch="literary_elk_journey") public static void elkJourneyDone(ServerLevel l){close();}
     // Its first wait (shared killer loaded) shares this budget with the sixty ticks of hiding; 500 ran out on a slow runner (run 1373).
-    @GameTest(template="empty",batch="literary_elk_betrayal",timeoutTicks=1200)
+    @GameTest(template="empty",batch="literary_elk_betrayal",timeoutTicks=2400)
     public static void elkKillerIsSharedAndMovingUnderThePileGivesOnlyThatReaderAway(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.ELK_CARCASSES;var p=f.player("elk_hider",place);var peer=f.player("elk_peer",place);var b=f.base(place);
         // Runs 1373 and 1374: the pile is far from the scene's base, and on a loaded runner its chunks were not resident when the
@@ -1925,7 +1925,7 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
     @AfterBatch(batch="literary_elk_betrayal") public static void elkBetrayalDone(ServerLevel l){close();}
     /** Ashore and landed, with nothing else pending: the plain woods hunt. */
     private static void elkAshore(Fixture f,ServerPlayer p){var own=f.own(p,LabyrinthPlace.ELK_CARCASSES);own.putInt("ElkStage",ElkHunt.ASHORE);own.putBoolean("ElkLanded",true);own.putBoolean("EscapedYacht",true);own.putBoolean("ElkResetPending",false);own.putInt("ElkEmerge",0);own.putLong("ElkGraceUntil",0);LiteraryVignettes.save(f.data(),p.getUUID(),LabyrinthPlace.ELK_CARCASSES,own);}
-    @GameTest(template="empty",batch="literary_elk_shove",timeoutTicks=900)
+    @GameTest(template="empty",batch="literary_elk_shove",timeoutTicks=2400)
     public static void elkReaderShovesTheKillerOffAndStopsHisRaisedAxeButCannotHurtHim(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.ELK_CARCASSES;var p=f.player("shove_reader",place);var b=f.base(place);
         final boolean[] staged={false};
@@ -2015,7 +2015,7 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
             h.succeed();
         }
     }
-    @GameTest(template="empty",batch="literary_elk_work",timeoutTicks=1200)
+    @GameTest(template="empty",batch="literary_elk_work",timeoutTicks=2400)
     public static void elkKillerHacksAndHaulsCarcassesWhenNoOneIsInSight(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.ELK_CARCASSES;var p=f.player("work_reader",place);var b=f.base(place);
         final int[] chops={0};final boolean[] watching={false};

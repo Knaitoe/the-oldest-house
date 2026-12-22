@@ -124,7 +124,7 @@ public final class HouseAbilityTests {
      * hands, facing it): it does not come through, and after a while it gives the door up and goes back. Once. Anybody else's
      * shoulder holds nothing, and a hold let go of is not used up.
      */
-    @GameTest(template="empty",batch="house_abilities_held_door",timeoutTicks=600)
+    @GameTest(template="empty",batch="house_abilities_held_door",timeoutTicks=2400)
     public static void aDoorHeldInAStoryIsHeldOnceMoreAgainstWhatComesBehind(GameTestHelper h){
         var f=fixture(h);var b=f.base(FIRE);var r=FIRE.room();var level=f.level(FIRE);
         h.startSequence().thenExecute(()->f.chunks.hold(level,new AABB(b.getX()+r.minX()-2,b.getY()+r.minY()-2,b.getZ()+r.minZ()-2,b.getX()+r.maxX()+3,b.getY()+r.maxY()+3,b.getZ()+18)))

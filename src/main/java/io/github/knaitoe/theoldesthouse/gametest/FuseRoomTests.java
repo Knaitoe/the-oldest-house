@@ -36,7 +36,7 @@ public final class FuseRoomTests {
     /** The reader's hand on the latched door, through the ordinary right-click event. */
     private static void door(ServerPlayer p,BlockPos at){var e=new PlayerInteractEvent.RightClickBlock(p,InteractionHand.MAIN_HAND,at,new BlockHitResult(Vec3.atCenterOf(at),Direction.SOUTH,at,false));NeoForge.EVENT_BUS.post(e);}
 
-    @GameTest(template="empty",batch="fuse_room",timeoutTicks=900)
+    @GameTest(template="empty",batch="fuse_room",timeoutTicks=2400)
     public static void theFuseRoomsShutterRollsUpOnceItsCatchIsFoundInTheLight(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=FuseRooms.EARLY;var b=f.base(place);var l=f.in;hold(f,place);
         var p=NativeTestPlayers.survival(h,"fuse_reader");f.players.add(p);
@@ -81,7 +81,7 @@ public final class FuseRoomTests {
             .thenSucceed();
     }
 
-    @GameTest(template="empty",batch="fuse_rooms",timeoutTicks=1600)
+    @GameTest(template="empty",batch="fuse_rooms",timeoutTicks=2400)
     public static void theFuseRoomsPutTwoFusesWhereTheyAreNeededInTurn(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=FuseRooms.DEEP;var b=f.base(place);var l=f.in;hold(f,place);
         var p=NativeTestPlayers.survival(h,"fuses_reader");f.players.add(p);

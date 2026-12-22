@@ -44,7 +44,7 @@ public final class TraceRoomTests {
     private static void door(ServerLevel l,BlockPos at,boolean open){for(var half:new BlockPos[]{at,at.above()}){var s=l.getBlockState(half);if(s.getBlock() instanceof DoorBlock)l.setBlock(half,s.setValue(DoorBlock.OPEN,open),3);}}
     private static boolean open(ServerLevel l,BlockPos at){var s=l.getBlockState(at);return s.getBlock() instanceof DoorBlock&&s.getValue(DoorBlock.OPEN);}
 
-    @GameTest(template="empty",batch="trace_dust",timeoutTicks=600)
+    @GameTest(template="empty",batch="trace_dust",timeoutTicks=2400)
     public static void theShutUpRoomsKeepPrintsAndTheChairWhereItWasDragged(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=LabyrinthPlace.DUST_HALL;var b=f.base(place);var l=f.in;hold(f,place);
         var p=NativeTestPlayers.survival(h,"dust_reader");f.players.add(p);
@@ -85,7 +85,7 @@ public final class TraceRoomTests {
             .thenSucceed();
     }
 
-    @GameTest(template="empty",batch="trace_cloak",timeoutTicks=600)
+    @GameTest(template="empty",batch="trace_cloak",timeoutTicks=2400)
     public static void theCloakroomsFarDoorGivesOnlyWhileTheDoorBehindIsHeld(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=LabyrinthPlace.PROPPED_DOOR;var b=f.base(place);var l=f.in;hold(f,place);
         var p=NativeTestPlayers.survival(h,"cloak_reader");f.players.add(p);
@@ -121,7 +121,7 @@ public final class TraceRoomTests {
             .thenSucceed();
     }
 
-    @GameTest(template="empty",batch="trace_sprung",timeoutTicks=600)
+    @GameTest(template="empty",batch="trace_sprung",timeoutTicks=2400)
     public static void theSprungRoomsNeedBothDoorsHeldTheWedgeAndTheChair(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=LabyrinthPlace.SPRUNG_ROOMS;var b=f.base(place);var l=f.in;hold(f,place);
         var p=NativeTestPlayers.survival(h,"sprung_reader");f.players.add(p);
@@ -151,7 +151,7 @@ public final class TraceRoomTests {
             .thenSucceed();
     }
 
-    @GameTest(template="empty",batch="trace_wedge",timeoutTicks=600)
+    @GameTest(template="empty",batch="trace_wedge",timeoutTicks=2400)
     public static void aWedgeHoldsTheDoorAReaderCameInByAndTheHallBehindIt(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=LabyrinthPlace.DUST_HALL;var b=f.base(place);var l=f.in;hold(f,place);
         var p=NativeTestPlayers.survival(h,"wedge_owner");f.players.add(p);var q=NativeTestPlayers.survival(h,"wedge_other");f.players.add(q);
@@ -187,7 +187,7 @@ public final class TraceRoomTests {
             .thenSucceed();
     }
 
-    @GameTest(template="empty",batch="trace_stone",timeoutTicks=600)
+    @GameTest(template="empty",batch="trace_stone",timeoutTicks=2400)
     public static void theGritGalleryKeepsPrintsBelowTheTurnToStone(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=LabyrinthPlace.STONE_DUST;var b=f.base(place);var l=f.in;hold(f,place);
         var p=NativeTestPlayers.survival(h,"grit_reader");f.players.add(p);

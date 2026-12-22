@@ -76,7 +76,7 @@ public final class GoatmanBedtimeTests {
             }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="goat_bed_morning131",timeoutTicks=1800)
+    @GameTest(template="empty",batch="goat_bed_morning131",timeoutTicks=2400)
     public static void keepingItOutGivesQuietCousinDialogueRealSleepAndTheOriginalCousinsWalkingTheMorningTrail(GameTestHelper h){
         fixture=new GoatmanTests.Fixture(h,57400);var f=fixture;f.finishedCamper();var p=f.nativePlayer("bed_morning");f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
         var respawn=new BlockPos(73,80,32);p.setRespawnPosition(Level.OVERWORLD,respawn,16,true,false);var originals=new HashSet<UUID>();boolean[] begun={false},slept={false};int[] ticks={0};

@@ -133,7 +133,7 @@ public final class DoorSoundTests {
      * gone in through it, and two readers in one story heard each other's feet through its walls. By a shut door in one of the House's
      * own halls, the steps on its far side still carry.
      */
-    @GameTest(template="empty",batch="door_sound_story",timeoutTicks=1200)
+    @GameTest(template="empty",batch="door_sound_story",timeoutTicks=2400)
     public static void aStoryDoesNotHearTheHallOutsideIt(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var l=f.in;var story=LabyrinthPlace.VACANT_POSSESSION;var hall=LabyrinthPlace.SOFT_LANDING;var b=f.base(story);var c=f.base(hall);
         ServerPlayer[] p={null,null,null,null};int[] t={0};

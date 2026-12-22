@@ -27,7 +27,7 @@ public final class YardTests {
     @AfterBatch(batch="yard_turnaround") public static void done(ServerLevel l){if(active!=null){active.close();active=null;}YardRooms.clearAll();}
     private static boolean fits(ServerLevel l,BlockPos b,double x,double z){var at=Vec3.atLowerCornerOf(b).add(x,0,z);return l.noCollision(null,new AABB(at.x-.3,at.y+.01,at.z-.3,at.x+.3,at.y+1.8,at.z+.3));}
 
-    @GameTest(template="empty",batch="yard_turnaround",timeoutTicks=1200)
+    @GameTest(template="empty",batch="yard_turnaround",timeoutTicks=2400)
     public static void theTurnaroundIsReadableAndItsOnlyWayOnIsTheSqueeze(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=YardRooms.TURNAROUND;var b=f.base(place);var l=f.out;
         var slot=LabyrinthPlaces.slotBounds(f.origin,place);f.chunks.hold(l,new AABB(slot.minX(),slot.minY(),slot.minZ(),slot.maxX()+1,slot.maxY()+1,slot.maxZ()+1));

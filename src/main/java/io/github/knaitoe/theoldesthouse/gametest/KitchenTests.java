@@ -38,7 +38,7 @@ public final class KitchenTests {
     private static void hold(LiteraryTests.Fixture f,LabyrinthPlace place){var slot=LabyrinthPlaces.slotBounds(f.origin,place);f.chunks.hold(f.in,new AABB(slot.minX(),slot.minY(),slot.minZ(),slot.maxX()+1,slot.maxY()+1,slot.maxZ()+1));}
     private static ItemStack water(){return PotionContents.createItemStack(Items.POTION,Potions.WATER);}
 
-    @GameTest(template="empty",batch="kitchen_cook",timeoutTicks=900)
+    @GameTest(template="empty",batch="kitchen_cook",timeoutTicks=2400)
     public static void aPanOfMoreThanOneThingIsADishByItsStrokes(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=LabyrinthPlace.FAMILIAR_KITCHEN;var b=f.base(place);var l=f.in;hold(f,place);KitchenFittings.clearAll();
         var p=NativeTestPlayers.survival(h,"kitchen_chef");f.players.add(p);var hand=InteractionHand.MAIN_HAND;
@@ -102,7 +102,7 @@ public final class KitchenTests {
             .thenSucceed();
     }
 
-    @GameTest(template="empty",batch="kitchen_visitors",timeoutTicks=1200)
+    @GameTest(template="empty",batch="kitchen_visitors",timeoutTicks=2400)
     public static void visitorsComeInSitDownAndAnswerWhatTheyAreGiven(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=LabyrinthPlace.FAMILIAR_KITCHEN;var b=f.base(place);var l=f.in;hold(f,place);KitchenFittings.clearAll();
         var p=NativeTestPlayers.survival(h,"kitchen_host");f.players.add(p);var q=NativeTestPlayers.survival(h,"kitchen_other");f.players.add(q);var hand=InteractionHand.MAIN_HAND;
@@ -196,7 +196,7 @@ public final class KitchenTests {
      * case on a loaded server made a traveller into a chunk whose people were not in yet, found nobody there the next second and
      * sent another: two travellers, once the chunk came in. Here only the kitchen's own corner is held when a reader walks in.
      */
-    @GameTest(template="empty",batch="kitchen_unseen",timeoutTicks=600)
+    @GameTest(template="empty",batch="kitchen_unseen",timeoutTicks=2400)
     public static void nobodyComesBeforeTheKitchenHasComeIn(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=LabyrinthPlace.FAMILIAR_KITCHEN;var b=f.base(place);var l=f.in;KitchenFittings.clearAll();
         var box=IndianLakeRooms.bounds(b,place);

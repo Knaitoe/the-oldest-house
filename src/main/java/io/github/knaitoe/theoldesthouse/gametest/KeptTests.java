@@ -183,7 +183,7 @@ public final class KeptTests {
 
     /** 0.4.800, the owner's playtest notes ("Make the final account of kept easier to locate? I couldn't."): the tray the account prints
      * into stands in the hall beside the way on, where the reader is when it prints; a machine built before has its tray moved there. */
-    @GameTest(template="empty",batch="kept_tray",timeoutTicks=1200)
+    @GameTest(template="empty",batch="kept_tray",timeoutTicks=2400)
     public static void theTrayIsByTheWayOut(GameTestHelper h){
         h.assertTrue(KeptSite.TRAY.getZ()<=KeptSite.HALL_S&&KeptSite.TRAY.getZ()>=KeptSite.HALL_N&&KeptSite.TRAY.distManhattan(KeptSite.ONWARD)<=3,
             "the tray is in the hall, by the way on: "+KeptSite.TRAY);

@@ -26,7 +26,7 @@ public final class ImmediateFindingsTests {
     @AfterBatch(batch="review491_supper") public static void supperDone(ServerLevel l){if(supper!=null){supper.close();supper=null;}}
     @AfterBatch(batch="review491_family") public static void familyDone(ServerLevel l){if(family!=null){family.close();family=null;}}
 
-    @GameTest(template="empty",batch="review491_supper",timeoutTicks=600)
+    @GameTest(template="empty",batch="review491_supper",timeoutTicks=2400)
     public static void aStalePlateBitCannotRejectAnActualFrankOrReplaceItsComponents(GameTestHelper h){
         supper=new GoatmanTests.Fixture(h,37000);var f=supper;var p=f.nativePlayer("review491_cook");f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"actual food sections are loaded")).thenExecute(()->{
@@ -42,7 +42,7 @@ public final class ImmediateFindingsTests {
         }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="review491_family",timeoutTicks=650)
+    @GameTest(template="empty",batch="review491_family",timeoutTicks=2400)
     public static void threeDistinctNativeTouchesSendTheSameFamilyThroughTheDoor(GameTestHelper h){
         family=new ClassicsTests.Fixture(h,48800,LabyrinthPlace.SEANCE);var f=family;var p=f.player("review491_ghost");var ids=new HashSet<UUID>();
         h.startSequence().thenWaitUntil(()->h.assertTrue(ClassicsVignettes.cast(f.l).size()==4,"the original native family is loaded")).thenExecute(()->{

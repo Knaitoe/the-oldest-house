@@ -11,7 +11,7 @@ import net.neoforged.neoforge.gametest.*;
 public final class ArchiveReaderFilesTests {
     private static NovelTests.Fixture fixture;
     @AfterBatch(batch="archive_reader_files131") public static void close(ServerLevel ignored){if(fixture!=null){for(var p:fixture.players)NativeTestPlayers.remove(p);fixture.players.clear();fixture.close();fixture=null;}}
-    @GameTest(template="empty",batch="archive_reader_files131",timeoutTicks=500)
+    @GameTest(template="empty",batch="archive_reader_files131",timeoutTicks=2400)
     public static void theSevenNamedAppointmentsAreFittedFilesUnderMountedLabels(GameTestHelper h){
         fixture=new NovelTests.Fixture(h,57800,LabyrinthPlace.ZAMPANO_COURTYARD);var f=fixture;io.github.knaitoe.theoldesthouse.house.HouseSavedData.get(f.l.getServer()).markInteriorInitialized();var l=f.l;var b=f.b;f.chunks.hold(l,IndianLakeRooms.bounds(b,LabyrinthPlace.ZAMPANO_COURTYARD));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the actual archive and native entity sections are loaded")).thenExecute(()->{

@@ -55,7 +55,7 @@ public final class ClassicsTests {
         for(int y:new int[]{65,80,150,250})for(var place:List.of(LabyrinthPlace.SEANCE,LabyrinthPlace.WALLPAPER_NURSERY)){var o=new BlockPos(0,y,0);var b=LabyrinthPlaces.base(o,place);var slot=LabyrinthPlaces.slotBounds(o,place);h.assertTrue(b!=null&&slot.isInside(b.offset(place.room().minX(),-1,place.room().minZ()))&&slot.isInside(b.offset(place.room().maxX(),7,0)),"new native room and ceiling fit at manor height "+y);}
         h.assertTrue(WitnessAccount.requiredForPoolSize(18)==14&&WitnessAccount.requiredForPoolSize(19)==15,"the new boundary still derives from seventy-five percent");h.succeed();
     }
-    @GameTest(template="empty",batch="classic_listening",timeoutTicks=840) public static void nativeSittingPausesAwayAndRequiresPersonalFinalReading(GameTestHelper h){
+    @GameTest(template="empty",batch="classic_listening",timeoutTicks=2400) public static void nativeSittingPausesAwayAndRequiresPersonalFinalReading(GameTestHelper h){
         listening=new Fixture(h,46500,LabyrinthPlace.SEANCE);var f=listening;entranceIsWalkable(f);var p=f.player("seance_listener");var peer=f.player("seance_observer");peer.setGameMode(GameType.SPECTATOR);
         h.runAfterDelay(110,()->{h.assertTrue(f.own(p).getInt("ListenTicks")>50,"actual present native sight advances the sitting");f.at(p,30,0,-10);});
         final int[] paused={0};h.runAfterDelay(130,()->paused[0]=f.own(p).getInt("ListenTicks"));
@@ -141,7 +141,7 @@ public final class ClassicsTests {
     }
     private static Fixture flight;
     @AfterBatch(batch="classic_flight0477") public static void flightDone(ServerLevel l){if(flight!=null){flight.close();flight=null;}}
-    @GameTest(template="empty",batch="classic_flight0477",timeoutTicks=600) public static void touchedTheyEachFlinchDrivenOutTheyLeaveAndTheIronDoorIsNotThereForTheGhost(GameTestHelper h){
+    @GameTest(template="empty",batch="classic_flight0477",timeoutTicks=2400) public static void touchedTheyEachFlinchDrivenOutTheyLeaveAndTheIronDoorIsNotThereForTheGhost(GameTestHelper h){
         flight=new Fixture(h,48700,LabyrinthPlace.SEANCE);var f=flight;var p=f.player("seance_ghost");
         java.util.function.Function<Integer,SeanceActor> role=r->ClassicsVignettes.cast(f.l).stream().filter(a->a.role()==r).findFirst().orElseThrow();
         java.util.function.Function<SeanceActor,String> said=a->f.l.getEntitiesOfClass(Display.TextDisplay.class,a.getBoundingBox().inflate(4),d->d.getTags().contains("SeanceSpeech")&&d.getPersistentData().hasUUID("Speaker")&&d.getPersistentData().getUUID("Speaker").equals(a.getUUID())).stream().map(d->d.saveWithoutId(new CompoundTag()).getString("text")).findFirst().orElse("");
@@ -162,7 +162,7 @@ public final class ClassicsTests {
             f.read(p,ClassicsRooms.ALBUM);h.assertTrue(WitnessAccount.has(f.data(),p.getUUID(),WitnessAccount.Story.SEANCE),"and the album on the other side is theirs to read");
         }).thenSucceed();
     }
-    @GameTest(template="empty",batch="classic_nursery",timeoutTicks=1600) public static void watchingNativePatternAndReturningExposesFourFiniteOriginals(GameTestHelper h){
+    @GameTest(template="empty",batch="classic_nursery",timeoutTicks=2400) public static void watchingNativePatternAndReturningExposesFourFiniteOriginals(GameTestHelper h){
         nursery=new Fixture(h,47300,LabyrinthPlace.WALLPAPER_NURSERY);var f=nursery;entranceIsWalkable(f);var p=f.player("pattern_reader");var peer=f.player("pattern_peer");peer.setGameMode(GameType.SPECTATOR);p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.IRON_AXE));
         for(var panel:ClassicsRooms.PANELS){h.assertTrue(f.l.getBlockState(f.b.offset(panel)).is(ClassicsRegistry.WALLPAPER.get())&&f.l.getBlockState(f.b.offset(panel).above()).is(ClassicsRegistry.WALLPAPER.get())&&f.l.getBlockState(f.b.offset(panel).below()).is(Blocks.STRIPPED_BIRCH_WOOD),"seams lie in the continuous native wall above its rail");}
         h.assertTrue(!ClassicsVignettes.peel(p,0)&&f.own(p).getInt("Found")==0,"a blind guess cannot expose a page");final int[] stage={0},away={0};

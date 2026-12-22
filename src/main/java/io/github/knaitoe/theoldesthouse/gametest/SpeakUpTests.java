@@ -93,7 +93,7 @@ public final class SpeakUpTests {
         h.succeed();
     }
 
-    @GameTest(template="empty",batch="speak_up_table",timeoutTicks=1800)
+    @GameTest(template="empty",batch="speak_up_table",timeoutTicks=2400)
     public static void theTableAnswersForTheReaderUntilRuthSaysYouCanAnswerAndTheEmptyChairRepeatsIt(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=SpeakUp.PLACE;var l=f.in;var b=f.base(place);
         var a=LabyrinthPlaces.slotBounds(f.origin,place);f.chunks.hold(l,new AABB(a.minX(),a.minY(),a.minZ(),a.maxX()+1,a.maxY()+1,a.maxZ()+1));

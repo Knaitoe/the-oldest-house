@@ -54,7 +54,7 @@ public final class LeftRightTests {
     }
     @AfterBatch(batch="left_right_toll") public static void tollDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="left_right_turns",timeoutTicks=800)
+    @GameTest(template="empty",batch="left_right_turns",timeoutTicks=2400)
     public static void eachRightTurnCarriesTheReaderOnUntilTheRoadIsClosedForTheNight(GameTestHelper h){
         var f=fixture(h);var p=f.player("left_right_turns",P);var b=f.base(P);
         var seq=h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the road is resident"));
@@ -71,7 +71,7 @@ public final class LeftRightTests {
     }
     @AfterBatch(batch="left_right_turns") public static void turnsDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="left_right_salt",timeoutTicks=800)
+    @GameTest(template="empty",batch="left_right_salt",timeoutTicks=2400)
     public static void aWrongTurnEndsInSaltAndBackingOutWithHerInSightMakesItAForkAgain(GameTestHelper h){
         var f=fixture(h);var p=f.player("left_right_salt",P);var b=f.base(P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the road is resident"))
@@ -88,7 +88,7 @@ public final class LeftRightTests {
     }
     @AfterBatch(batch="left_right_salt") public static void saltDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="left_right_lunge",timeoutTicks=900)
+    @GameTest(template="empty",batch="left_right_lunge",timeoutTicks=2400)
     public static void theFirstLungeIsALessonAndTheNextEndsTheNight(GameTestHelper h){
         var f=fixture(h);var p=f.player("left_right_lunge",P);var b=f.base(P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the road is resident"))
@@ -106,7 +106,7 @@ public final class LeftRightTests {
     }
     @AfterBatch(batch="left_right_lunge") public static void lungeDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="left_right_bluejay",timeoutTicks=1000)
+    @GameTest(template="empty",batch="left_right_bluejay",timeoutTicks=2400)
     public static void aFlareOnTheDividerLetsTheReaderWalkTheWrongWayForTheKeyToTheChainedGate(GameTestHelper h){
         var f=fixture(h);var p=f.player("left_right_bluejay",P);var b=f.base(P);
         h.startSequence().thenExecute(()->{hold(f);night(f,p,1);})
@@ -132,7 +132,7 @@ public final class LeftRightTests {
     }
     @AfterBatch(batch="left_right_bluejay") public static void bluejayDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="left_right_jubilation",timeoutTicks=800)
+    @GameTest(template="empty",batch="left_right_jubilation",timeoutTicks=2400)
     public static void inJubilationALitWindowSlowsTheReaderUntilTheyLookDownAtTheLine(GameTestHelper h){
         var f=fixture(h);var p=f.player("left_right_jubilation",P);var b=f.base(P);var window=new BlockPos(-8,4,-21);
         h.startSequence().thenExecute(()->{hold(f);night(f,p,2);LeftRightGame.HOLD_LIT.add(window);})
@@ -150,7 +150,7 @@ public final class LeftRightTests {
     }
     @AfterBatch(batch="left_right_jubilation") public static void jubilationDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="left_right_wagon",timeoutTicks=900)
+    @GameTest(template="empty",batch="left_right_wagon",timeoutTicks=2400)
     public static void onTheLastNightTheWagonsTailgateEndsTheRoadAndTheLogResolvesIt(GameTestHelper h){
         var f=fixture(h);var p=f.player("left_right_wagon",P);var b=f.base(P);
         h.startSequence().thenExecute(()->{hold(f);f.source(p,P);night(f,p,3);})

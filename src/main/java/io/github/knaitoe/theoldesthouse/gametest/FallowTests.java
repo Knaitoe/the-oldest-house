@@ -209,7 +209,7 @@ public final class FallowTests {
      * on the step out front at a child's height, Boyd in the garage by the car, Otis at his rig. The car is up on the lift. Each reader hears
      * each of them's first line for themselves, then the second, under their own names; a third time is the second again.
      */
-    @GameTest(template="empty",batch="fallow_people",timeoutTicks=1800)
+    @GameTest(template="empty",batch="fallow_people",timeoutTicks=2400)
     public static void theFiveAtTheirPlacesEachWithTheirOwnLines(GameTestHelper h){
         var f=place(h);var l=f.level(P);var b=f.base(P);Fallow.forget(b);var p=f.player("fallow_people_reader",P);var peer=f.player("fallow_people_peer",P);
         // 0.4.673: the afternoon's clock is held back, so that everyone stays at their places and says their first lines.

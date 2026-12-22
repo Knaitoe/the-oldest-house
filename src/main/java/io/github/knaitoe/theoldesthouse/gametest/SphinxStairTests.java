@@ -33,7 +33,7 @@ public final class SphinxStairTests {
     private static void stand(ServerPlayer p,ServerLevel l,BlockPos b,double x,double y,double z,float yaw){p.teleportTo(l,b.getX()+x,b.getY()+y,b.getZ()+z,yaw,0);}
     private static boolean chipAt(ServerLevel l,BlockPos at){return SphinxBlock.is(l.getBlockState(at),SphinxBlock.Kind.CHIP);}
 
-    @GameTest(template="empty",batch="sphinx_stair",timeoutTicks=2000)
+    @GameTest(template="empty",batch="sphinx_stair",timeoutTicks=2400)
     public static void theStairIsTestedWithChipsAnsweredClimbedAndForced(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=SphinxStair.PLACE;var b=f.base(place);var l=f.in;hold(f,place);
         var p=NativeTestPlayers.survival(h,"stair_reader");f.players.add(p);

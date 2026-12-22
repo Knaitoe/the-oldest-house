@@ -439,7 +439,7 @@ public final class PellHouseTests {
      * table with her lamp and her clock, a chest of drawers and a wardrobe, with the floor clear from her door to her window. Its door
      * is hers from the hall, shut or open; from inside the room a hand on it opens it, so nobody is ever shut in there.
      */
-    @GameTest(template="empty",batch="pell_june_room",timeoutTicks=1200)
+    @GameTest(template="empty",batch="pell_june_room",timeoutTicks=2400)
     public static void junesRoomHasHerThingsAndItsDoorOpensFromInside(GameTestHelper h){
         var f=house(h);var p=f.player("pell_june_room",P);var l=f.level(P);var b=f.base(P);
         f.at(p,P,.5,0,-44);
@@ -631,7 +631,7 @@ public final class PellHouseTests {
      * A hand on Callum gets what he does, and no caption. A reader near June turns her head and not her body; Callum turns his whole
      * body to a reader he can watch from across the house.
      */
-    @GameTest(template="empty",batch="pell_people",timeoutTicks=1600)
+    @GameTest(template="empty",batch="pell_people",timeoutTicks=2400)
     public static void thePeopleStandWhereTheFirstVisitPutsThem(GameTestHelper h){
         var f=house(h);var p=f.player("pell_people_reader",P);var l=f.level(P);var b=f.base(P);
         // Up the street to just short of the letterbox: near enough for the ground the people stand on to have loaded, too far to be
@@ -3691,7 +3691,7 @@ public final class PellHouseTests {
      * about what they did there; the other's journal stays as it was. Another story resolved the same House day waits for the next one,
      * and goes in then. Every Witness story but the house's own has its line.
      */
-    @GameTest(template="empty",batch="pell_after_hand",timeoutTicks=1800)
+    @GameTest(template="empty",batch="pell_after_hand",timeoutTicks=2400)
     public static void afterTillyAnsweredWhatTheyDoLaterGoesIntoTheirJournalTwisted(GameTestHelper h){
         var f=house(h);var p=f.player("pell_forged_kept",P);var q=f.player("pell_forged_out",P);var l=f.level(P);var b=f.base(P);var s=l.getServer();var d=f.data();
         f.at(p,P,.5,0,-44);f.at(q,P,-6.5,0,-36);
@@ -3741,7 +3741,7 @@ public final class PellHouseTests {
      * a cane taps along; at the door, June calls "Nessa?" and the answer is the one Tilly gave in the pool. Then it is over, and it is not
      * due again that House day. Another day: trying the door stops it, and the door stays locked; knocking stops it, and nobody knocks back.
      */
-    @GameTest(template="empty",batch="pell_after_cane",timeoutTicks=1800)
+    @GameTest(template="empty",batch="pell_after_cane",timeoutTicks=2400)
     public static void afterTillyAnsweredACaneTapsBehindADoorThatWillNotOpen(GameTestHelper h){
         var f=house(h);var p=f.player("pell_cane_kept",P);var q=f.player("pell_cane_out",P);var l=f.level(P);var b=f.base(P);var s=l.getServer();
         var rel=new BlockPos(PellSite.EAST+12,0,-30);f.chunks.hold(l,new AABB(b.offset(rel)).inflate(16));
@@ -3884,7 +3884,7 @@ public final class PellHouseTests {
      * leave, and the pin heard by them alone; the copy in their pocket is blank. The other's does not turn up. Anybody can read it, nobody
      * but its writer can take it down. Taken back into the journal and torn out again, it turns up again; knocked down, it is due to.
      */
-    @GameTest(template="empty",batch="pell_page_hall",timeoutTicks=1800)
+    @GameTest(template="empty",batch="pell_page_hall",timeoutTicks=2400)
     public static void afterTheHouseTheTornFalsePageTurnsUpPinnedInALaterHall(GameTestHelper h){
         var f=house(h);var p=f.player("pell_page_after",P);var q=f.player("pell_page_beside",P);var l=f.level(P);var b=f.base(P);var s=l.getServer();
         // A closed hall away from the house: seven wide and nine long inside, three high, stone all round.

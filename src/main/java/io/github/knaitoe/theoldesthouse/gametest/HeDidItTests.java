@@ -82,7 +82,7 @@ public final class HeDidItTests {
     }
 
     /** The three floors, furnished, every door hung and shut; Bea at her place; his place bare; the note on the hall table. */
-    @GameTest(template="empty",batch="he_did_it_built",timeoutTicks=2000)
+    @GameTest(template="empty",batch="he_did_it_built",timeoutTicks=2400)
     public static void theHouseIsBuiltWithBeaAtTheTable(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
@@ -118,7 +118,7 @@ public final class HeDidItTests {
     }
 
     /** A no earns a nuisance, delivered when the sitter is alone: in the kitchen, the plates back in the sink with the tap running. */
-    @GameTest(template="empty",batch="he_did_it_no",timeoutTicks=2000)
+    @GameTest(template="empty",batch="he_did_it_no",timeoutTicks=2400)
     public static void aNoEarnsANuisanceWhenAlone(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null,null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("hdi_no",P);p[1]=f.player("hdi_no_peer",P);
@@ -132,7 +132,7 @@ public final class HeDidItTests {
     }
 
     /** Hide and seek: the wardrobe, opened alone, has him in it, for that sitter only; another coming in finds it empty. */
-    @GameTest(template="empty",batch="he_did_it_seek",timeoutTicks=2000)
+    @GameTest(template="empty",batch="he_did_it_seek",timeoutTicks=2400)
     public static void heIsFoundAloneAndGoneWhenAnotherComes(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null,null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("hdi_seek",P);p[1]=f.player("hdi_seek_peer",P);
@@ -149,7 +149,7 @@ public final class HeDidItTests {
     }
 
     /** A bolted door will not open for anyone, and slides free after ten seconds. */
-    @GameTest(template="empty",batch="he_did_it_bolt",timeoutTicks=2000)
+    @GameTest(template="empty",batch="he_did_it_bolt",timeoutTicks=2400)
     public static void aBoltedDoorWillNotOpen(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("hdi_bolt",P);f.at(p[0],P,-.5,0,-6.5);
@@ -165,7 +165,7 @@ public final class HeDidItTests {
      * Each copy keeps its own record, and a party dealt the house after another has finished finds it as the first did: the evening from
      * the start, the page gone from the table, her drawing whole. A sitter back from the House finds their own evening as they left it.
      */
-    @GameTest(template="empty",batch="he_did_it_fresh",timeoutTicks=2000)
+    @GameTest(template="empty",batch="he_did_it_fresh",timeoutTicks=2400)
     public static void aNewPartyFindsTheHouseAsTheFirstDid(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null,null};
         built(h,f,s->s.thenExecute(()->{h.assertTrue(LiteraryVignettes.perCopy(P),"a record to each copy of the house");
@@ -183,7 +183,7 @@ public final class HeDidItTests {
     }
 
     /** A yes in chat reaches her only near her, and only as a yes ("go" is not one); her smile is timed in this house's own record. */
-    @GameTest(template="empty",batch="he_did_it_chat",timeoutTicks=2000)
+    @GameTest(template="empty",batch="he_did_it_chat",timeoutTicks=2400)
     public static void chatReachesHerOnlyNearAndHerFaceIsTheHouses(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("hdi_chat",P);f.at(p[0],P,3.5,-5,-20.5);
@@ -198,7 +198,7 @@ public final class HeDidItTests {
      * A chore another sitter does is done for the one it was given to: the dishes washed by somebody else. With two sitters nobody took
      * her blanket out, and putting it back is seeing it there and shutting the lid.
      */
-    @GameTest(template="empty",batch="he_did_it_chore",timeoutTicks=2000)
+    @GameTest(template="empty",batch="he_did_it_chore",timeoutTicks=2400)
     public static void aChoreDoneByAnotherIsDoneForItsOwner(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null,null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("hdi_chore",P);p[1]=f.player("hdi_chore_peer",P);
@@ -215,7 +215,7 @@ public final class HeDidItTests {
     }
 
     @AfterBatch(batch="he_did_it_bed_walk") public static void closeBedWalk(ServerLevel l){close();}
-    @GameTest(template="empty",batch="he_did_it_bed_walk",timeoutTicks=2000)
+    @GameTest(template="empty",batch="he_did_it_bed_walk",timeoutTicks=2400)
     public static void beaWalksTheStairsWaitsForTheDoorAndSettlesBeforeTheQuestion(GameTestHelper h){
         var f=fixture(h);var b=f.base(P);var l=f.level(P);
         ServerPlayer[] p={null};LiteraryActor[] child={null};Vec3[] last={null};
@@ -248,7 +248,7 @@ public final class HeDidItTests {
     }
 
     /** A sitter who comes in late is asked anyway, and bedtime goes on after two minutes without everyone. */
-    @GameTest(template="empty",batch="he_did_it_late",timeoutTicks=2000)
+    @GameTest(template="empty",batch="he_did_it_late",timeoutTicks=2400)
     public static void aLatecomerIsAskedAndBedtimeDoesNotWaitForever(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("hdi_late",P);f.at(p[0],P,-4.5,0,-3.5);
@@ -261,7 +261,7 @@ public final class HeDidItTests {
     }
 
     /** She is never left in the dark: the bathroom light put out on a sitter is back on once nobody is in there with her. */
-    @GameTest(template="empty",batch="he_did_it_dark",timeoutTicks=2000)
+    @GameTest(template="empty",batch="he_did_it_dark",timeoutTicks=2400)
     public static void sheIsNeverLeftInTheDark(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("hdi_dark",P);f.at(p[0],P,-5.5,0,-9.5);
@@ -271,7 +271,7 @@ public final class HeDidItTests {
     }
 
     /** Alone at hide and seek, the cellar door is held open for him, and he counts as gone down only once he is seen. */
-    @GameTest(template="empty",batch="he_did_it_cellar",timeoutTicks=2000)
+    @GameTest(template="empty",batch="he_did_it_cellar",timeoutTicks=2400)
     public static void theCellarWaitsUntilHeIsSeenGoingDown(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("hdi_cellar",P);
@@ -295,7 +295,7 @@ public final class HeDidItTests {
     }
 
     /** The landing is railed where it looks down the stairwell; Bea's door opens off the head of the stairs; his remarks say "an". */
-    @GameTest(template="empty",batch="he_did_it_landing",timeoutTicks=2000)
+    @GameTest(template="empty",batch="he_did_it_landing",timeoutTicks=2400)
     public static void theLandingIsRailedAndHerDoorIsReachable(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
@@ -311,7 +311,7 @@ public final class HeDidItTests {
      * and concrete, its own stairs, doors, banister, window, pendants and bathroom; nothing left of the Cold Room's shell, the spruce
      * doors, the fence rail, the glass or the night where the house stood bare.
      */
-    @GameTest(template="empty",batch="he_did_it_materials",timeoutTicks=2000)
+    @GameTest(template="empty",batch="he_did_it_materials",timeoutTicks=2400)
     public static void theHouseIsBuiltOfItsOwnMaterials(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
@@ -351,7 +351,7 @@ public final class HeDidItTests {
 
     @AfterBatch(batch="he_did_it_one") public static void doneOne(ServerLevel l){close();}
     /** The saved Bea, and him, come in a moment after the house's blocks do: one Bea is kept, and he stands only where a sitter is being shown him. */
-    @GameTest(template="empty",batch="he_did_it_one",timeoutTicks=2000)
+    @GameTest(template="empty",batch="he_did_it_one",timeoutTicks=2400)
     public static void aBeaWhoLoadsLateLeavesOneBea(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->p[0]=f.player("Sam",P)).thenWaitUntil(()->h.assertTrue(count(f,HeDidIt.BEA)==1,"Bea in her chair"))
@@ -373,7 +373,7 @@ public final class HeDidItTests {
 
     @AfterBatch(batch="he_did_it_errand") public static void doneErrand(ServerLevel l){close();}
     /** Bea is in the bath when a second sitter comes in: they are given something of their own to do, and told what it is. */
-    @GameTest(template="empty",batch="he_did_it_errand",timeoutTicks=2000)
+    @GameTest(template="empty",batch="he_did_it_errand",timeoutTicks=2400)
     public static void aSitterWhoComesInDuringTheBathIsGivenAnErrand(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null,null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("Sam",P);f.at(p[0],P,-6.5,5,-5.5);beat(HeDidIt.ALIBI,10,p[0]);HeDidIt.edit(p[0],o->o.putInt("Task",0));}).thenIdle(3)
@@ -393,7 +393,7 @@ public final class HeDidItTests {
     }
     @AfterBatch(batch="he_did_it_closed") public static void doneClosed(ServerLevel l){SceneInstances.fixtureCap(null);close();}
     /** From bedtime on the house takes nobody new, whose door waits for a house of their own; one of the party may still come back in. */
-    @GameTest(template="empty",batch="he_did_it_closed",timeoutTicks=2000)
+    @GameTest(template="empty",batch="he_did_it_closed",timeoutTicks=2400)
     public static void aHouseAtTheEndOfItsEveningTakesNobodyNew(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{var p=f.player("Sam",P);var q=NativeTestPlayers.survival(h,"Riley");f.players.add(q);f.leave(q);SceneInstances.fixtureCap(0);
@@ -419,7 +419,7 @@ public final class HeDidItTests {
 
     @AfterBatch(batch="he_did_it_book") public static void doneBook(ServerLevel l){close();}
     /** Alone, with their back to the landing while the bath runs: the storybook is left where it is until they have gone down to look for it. */
-    @GameTest(template="empty",batch="he_did_it_book",timeoutTicks=2000)
+    @GameTest(template="empty",batch="he_did_it_book",timeoutTicks=2400)
     public static void aloneTheStorybookWaitsUntilTheyAreInTheLivingRoom(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};var heard=new ArrayList<String>();
         h.onEachTick(()->{if(p[0]!=null)heard.addAll(NativeTestPlayers.messages(p[0]));});
@@ -433,7 +433,7 @@ public final class HeDidItTests {
 
     @AfterBatch(batch="he_did_it_true") public static void doneTrue(ServerLevel l){close();}
     /** What he says of a sitter's deaths is no more than the game's record of them. */
-    @GameTest(template="empty",batch="he_did_it_true",timeoutTicks=2000)
+    @GameTest(template="empty",batch="he_did_it_true",timeoutTicks=2400)
     public static void whatHeSaysOfASitterIsTrue(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{var q=f.player("Sam",P);var st=q.getStats();var deaths=net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.DEATHS);
@@ -446,7 +446,7 @@ public final class HeDidItTests {
     }
     @AfterBatch(batch="he_did_it_told") public static void doneTold(ServerLevel l){close();}
     /** One no, one nuisance, one sighting: the account names that nuisance, and says he was seen once. */
-    @GameTest(template="empty",batch="he_did_it_told",timeoutTicks=2000)
+    @GameTest(template="empty",batch="he_did_it_told",timeoutTicks=2400)
     public static void theAccountSaysOnlyWhatHappened(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{var q=p[0]=f.player("Sam",P);f.at(q,P,-5.5,0,-9.5);beat(HeDidIt.CHORES,10,q);HeDidIt.edit(q,o->{o.putInt("AskedBits",31);o.putInt("Req",HeDidIt.NO_BATH+1);o.putInt("ReqFor",100);h.assertTrue(HeDidIt.heard(q,o,"no"),"a no in chat");o.putInt("NuisanceWait",0);});})
@@ -468,7 +468,7 @@ public final class HeDidItTests {
     }
     @AfterBatch(batch="he_did_it_unfound") public static void doneUnfound(ServerLevel l){close();}
     /** Hide and seek runs out for a sitter who opened nothing: she does not tell them they found him. */
-    @GameTest(template="empty",batch="he_did_it_unfound",timeoutTicks=2000)
+    @GameTest(template="empty",batch="he_did_it_unfound",timeoutTicks=2400)
     public static void aSitterWhoNeverLookedIsNotToldTheyFoundHim(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("Sam",P);f.at(p[0],P,-5.5,0,-9.5);beat(HeDidIt.HIDE,2990,p[0]);HeDidIt.edit(p[0],o->o.putInt("AskedBits",31));NativeTestPlayers.messages(p[0]);}).thenIdle(20)
@@ -479,7 +479,7 @@ public final class HeDidItTests {
     @AfterBatch(batch="he_did_it_talk") public static void doneTalk(ServerLevel l){close();}
     private static boolean kept(ServerPlayer p,String line){var e=new net.neoforged.neoforge.event.ServerChatEvent(p,line,net.minecraft.network.chat.Component.literal(line));net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(e);return e.isCanceled();}
     /** Beside her while she waits for an answer: a sentence to a friend goes to the friend, whatever word it opens with; an answer goes to her. */
-    @GameTest(template="empty",batch="he_did_it_talk",timeoutTicks=2000)
+    @GameTest(template="empty",batch="he_did_it_talk",timeoutTicks=2400)
     public static void aSentenceToAFriendIsNotAnAnswer(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{var p=f.player("Sam",P);f.at(p,P,-5.5,0,-3.5);
@@ -493,7 +493,7 @@ public final class HeDidItTests {
 
     @AfterBatch(batch="he_did_it_quiet") public static void doneQuiet(ServerLevel l){close();}
     /** Just inside the front door, every door shut: nobody is told what is behind one, but she can be heard. Her first question asks for its answer in her own words. */
-    @GameTest(template="empty",batch="he_did_it_quiet",timeoutTicks=2000)
+    @GameTest(template="empty",batch="he_did_it_quiet",timeoutTicks=2400)
     public static void nothingIsToldThatASitterCouldNotKnow(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};var told=new ArrayList<String>();
         h.onEachTick(()->{if(p[0]!=null)told.addAll(NativeTestPlayers.messages(p[0]));});

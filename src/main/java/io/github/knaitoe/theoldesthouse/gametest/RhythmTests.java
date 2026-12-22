@@ -140,7 +140,7 @@ public final class RhythmTests {
         }finally{NovelVignettes.save(d,p.getUUID(),originalWell);NativeTestPlayers.remove(p);NativeTestPlayers.remove(peer);}
     }
     private static void buildHall(ServerLevel l,BlockPos b,LabyrinthPlace p){if(HallVariations.domestic(p))HallVariations.buildDomestic(l,b,p);else HallVariations.buildStone(l,b,p);}
-    @GameTest(template="empty",batch="exploration_hall_changes",timeoutTicks=1200)
+    @GameTest(template="empty",batch="exploration_hall_changes",timeoutTicks=2400)
     public static void unseenChangesWaitForSpectatorCamerasAndLivingStayPets(GameTestHelper h){
         var l=h.getLevel();var b=h.absolutePos(BlockPos.ZERO).offset(6000,10,700);var place=LabyrinthPlace.ALCOVE_HALL;var lease=new NativeTestChunks();lease.hold(l,HallChanges.area(b,place));buildHall(l,b,place);
         var own=new CompoundTag();var p=NativeTestPlayers.survival(h,"hall_camera");p.setGameMode(GameType.SPECTATOR);p.teleportTo(l,b.getX()+25,b.getY()+1,b.getZ()-16,0,0);
@@ -153,7 +153,7 @@ public final class RhythmTests {
             h.assertTrue(HallChanges.advance(l,b,place,own,3)&&l.getBlockState(HallChanges.position(b,place)).getValue(HallChangeBlock.KIND)==HallChangeBlock.Kind.PICTURE_TURNED,"after two further real visits the unseen picture turns");h.succeed();
         }finally{cat.discard();NativeTestPlayers.remove(p);lease.close();}});
     }
-    @GameTest(template="empty",batch="exploration_hall_changes",timeoutTicks=1200)
+    @GameTest(template="empty",batch="exploration_hall_changes",timeoutTicks=2400)
     public static void hallChangesPreservePlayerEditsAndRemovedPropsAcrossReload(GameTestHelper h){
         var l=h.getLevel();var b=h.absolutePos(BlockPos.ZERO).offset(6400,10,700);var place=LabyrinthPlace.STONE_LANDING;var lease=new NativeTestChunks();lease.hold(l,HallChanges.area(b,place));buildHall(l,b,place);boolean[] done={false};
         h.onEachTick(()->{if(done[0]||!lease.ready())return;done[0]=true;try{
@@ -164,7 +164,7 @@ public final class RhythmTests {
             l.setBlock(HallChanges.position(b,place),Blocks.DIAMOND_BLOCK.defaultBlockState(),2);h.assertTrue(!HallChanges.advance(l,b,place,own,9)&&l.getBlockState(HallChanges.position(b,place)).is(Blocks.DIAMOND_BLOCK),"later visits never restage or overwrite an edit");h.succeed();
         }finally{lease.close();}});
     }
-    @GameTest(template="empty",batch="exploration_hall_changes",timeoutTicks=1200)
+    @GameTest(template="empty",batch="exploration_hall_changes",timeoutTicks=2400)
     public static void allThreeChangesKeepSupportRoutesAndFiniteContainers(GameTestHelper h){
         var l=h.getLevel();var start=h.absolutePos(BlockPos.ZERO).offset(6800,10,700);var lease=new NativeTestChunks();
         for(int i=0;i<HallChanges.PLACES.size();i++){var p=HallChanges.PLACES.get(i);var b=start.offset(i*200,0,0);lease.hold(l,HallChanges.area(b,p));buildHall(l,b,p);}

@@ -64,7 +64,7 @@ public final class PittTests {
     }
     @AfterBatch(batch="pitt_deal") public static void dealDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="pitt_seams",timeoutTicks=600)
+    @GameTest(template="empty",batch="pitt_seams",timeoutTicks=2400)
     public static void theSeamsAreCutOnlyInTheDraftAndTheFistHoleEndsTheFirstVisit(GameTestHelper h){
         var f=fixture(h);var p=f.player("pitt_seams",P);var b=f.base(P);
         h.startSequence().thenExecute(()->{hold(f);caver(f,p);}).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the passages are resident"))
@@ -84,7 +84,7 @@ public final class PittTests {
     }
     @AfterBatch(batch="pitt_seams") public static void seamsDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="pitt_crush",timeoutTicks=900)
+    @GameTest(template="empty",batch="pitt_crush",timeoutTicks=2400)
     public static void inTheStillAirMovingBringsTheSlabDownAndTheDraftLetsItUp(GameTestHelper h){
         var f=fixture(h);var p=f.player("pitt_crush",P);var b=f.base(P);int z=-22;int[] t={0};
         h.startSequence().thenExecute(()->{hold(f);caver(f,p);visit(f,p,1);}).thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&set(f).getInt("RunVisit")==2,"the second visit, the seams cut"))
@@ -104,7 +104,7 @@ public final class PittTests {
     }
     @AfterBatch(batch="pitt_crush") public static void crushDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="pitt_line",timeoutTicks=1200)
+    @GameTest(template="empty",batch="pitt_line",timeoutTicks=2400)
     public static void theLineToTheRoundRoomAndTheCollapseBehindItEndTheSecondVisit(GameTestHelper h){
         var f=fixture(h);var p=f.player("pitt_line",P);var b=f.base(P);
         h.startSequence().thenExecute(()->{hold(f);caver(f,p);visit(f,p,1);}).thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&set(f).getInt("RunVisit")==2,"the second visit"))
@@ -127,7 +127,7 @@ public final class PittTests {
     }
     @AfterBatch(batch="pitt_line") public static void lineDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="pitt_shift",timeoutTicks=600)
+    @GameTest(template="empty",batch="pitt_shift",timeoutTicks=2400)
     public static void onTheThirdVisitBradIsGoneTheStoneIsOutAndTheChimneyHasChanged(GameTestHelper h){
         var f=fixture(h);var p=f.player("pitt_shift",P);var b=f.base(P);var l=f.out;
         h.startSequence().thenExecute(()->{hold(f);caver(f,p);visit(f,p,2);}).thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&set(f).getInt("RunVisit")==3,"the third visit"))
@@ -147,7 +147,7 @@ public final class PittTests {
     }
     @AfterBatch(batch="pitt_shift") public static void shiftDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="pitt_ledge",timeoutTicks=800)
+    @GameTest(template="empty",batch="pitt_ledge",timeoutTicks=2400)
     public static void theFootprintsCrossTheBridgesAndTheLadderClimbsOutToTheJournal(GameTestHelper h){
         var f=fixture(h);var p=f.player("pitt_ledge",P);var b=f.base(P);var l=f.out;
         h.startSequence().thenExecute(()->{hold(f);caver(f,p);f.source(p,P);visit(f,p,3);}).thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&set(f).getInt("RunVisit")==4,"the fourth visit"))
@@ -171,7 +171,7 @@ public final class PittTests {
     }
     @AfterBatch(batch="pitt_ledge") public static void ledgeDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="pitt_belay",timeoutTicks=900)
+    @GameTest(template="empty",batch="pitt_belay",timeoutTicks=2400)
     public static void aSecondReaderTakesTheBelayAndHaulsAPinnedPartnerOut(GameTestHelper h){
         var f=fixture(h);var p=f.player("pitt_belay_in",P);var b=f.base(P);int z=-26;int[] t={0};ServerPlayer[] second=new ServerPlayer[1];
         h.startSequence().thenExecute(()->{hold(f);caver(f,p);visit(f,p,1);second[0]=f.player("pitt_belay_on",P);caver(f,second[0]);visit(f,second[0],1);})

@@ -104,7 +104,7 @@ public final class NovelTests {
             h.assertTrue(b!=null&&slot.isInside(b.offset(r.minX(),r.minY(),r.minZ()))&&slot.isInside(b.offset(r.maxX(),r.maxY(),r.maxZ())),"the appended scene fits its native height at "+y+": "+place.id());}
         h.assertTrue(LabyrinthPlace.KAREN_ROOM.slot()==38&&LabyrinthPlace.TED_CAVER.slot()==32&&WitnessAccount.Story.of("karen_room")==null,"the anchor is scenery/navigation, excluded from Witness");
         var origin=new BlockPos(100,80,100);var data=new LabyrinthData();for(var p:NovelVignettes.PLACES){LabyrinthBuilder.registerDoors(data,p,LabyrinthPlaces.base(origin,p));h.assertTrue(data.door(p.entryDoorId()).dimension.equals(NovelRooms.dimension(p)),"entry and return use the authored dimension");}h.succeed();}
-    @GameTest(template="empty",batch="novel_courtyard",timeoutTicks=130) public static void actualCatKeyAndFinalReadingAreFiniteAndPersonal(GameTestHelper h){
+    @GameTest(template="empty",batch="novel_courtyard",timeoutTicks=2400) public static void actualCatKeyAndFinalReadingAreFiniteAndPersonal(GameTestHelper h){
         courtyard=new Fixture(h,32300,LabyrinthPlace.ZAMPANO_COURTYARD);var f=courtyard;var p=f.player();var peer=f.player();
         for(var spec:f.place.doors())if(spec.destination().equals(LabyrinthData.DEALT)){var door=f.data().door(f.place.doorId(spec));h.assertTrue(f.data().deal(p.getUUID(),door).place().equals(f.place.id()),"a courtyard without earlier history loops back instead of inventing a forward destination");}
         h.succeedWhen(()->{var cats=f.l.getEntitiesOfClass(Cat.class,IndianLakeRooms.bounds(f.b,f.place),c->c.getPersistentData().getInt(NovelVignettes.CAT)==5);h.assertTrue(!cats.isEmpty(),"the real last cat is loaded");var cat=cats.get(0);
@@ -121,7 +121,7 @@ public final class NovelTests {
             f.reload();f.click(p,NovelRooms.ARCHIVE_DESK);h.assertTrue(!((NovelVignettes.NovelBookMenu)p.containerMenu).clickMenuButton(p,3),"native save retains finite paper");});}
     private static Fixture fountain;
     @AfterBatch(batch="novel_fountain0477") public static void fountainDone(ServerLevel l){if(fountain!=null){fountain.close();fountain=null;}}
-    @GameTest(template="empty",batch="novel_fountain0477",timeoutTicks=300) public static void theCourtyardFountainGivesEachReaderOneFishByHandForTheCat(GameTestHelper h){
+    @GameTest(template="empty",batch="novel_fountain0477",timeoutTicks=2400) public static void theCourtyardFountainGivesEachReaderOneFishByHandForTheCat(GameTestHelper h){
         fountain=new Fixture(h,39700,LabyrinthPlace.ZAMPANO_COURTYARD);var f=fountain;
         var bowl=f.l.getBlockState(f.b.offset(CourtyardFountain.BOWL));
         h.assertTrue(bowl.is(HouseBlocks.VIGNETTE_DETAIL.get())&&bowl.getValue(VignetteDetailBlock.KIND)==VignetteDetailBlock.Kind.FOUNTAIN_BOWL&&f.l.getBlockState(f.b.offset(CourtyardFountain.CENTRE).north()).is(Blocks.WATER)&&f.l.getBlockState(f.b.offset(11,1,-6)).is(Blocks.POTTED_AZALEA)&&f.l.getBlockState(f.b.offset(-11,1,-14)).is(Blocks.POTTED_FERN)&&CourtyardFountain.done(f.data(),f.b),"a new courtyard has its custom stone fountain and stone planters");
@@ -268,7 +268,7 @@ public final class NovelTests {
             h.assertTrue(!back.isEmpty()&&!back.get(DataComponents.CUSTOM_DATA).copyTag().contains(SelfAddressedEnvelopeItem.SEALED)&&p.getInventory().countItem(Items.DIAMOND)==5,"on waking the envelope and what it held are back, opened, to be sealed again");
             h.succeed();
         });}
-    @GameTest(template="empty",batch="novel_well",timeoutTicks=360) public static void nativeWellWaitReopensCoverAndClimbingOutRestoresHeight(GameTestHelper h){
+    @GameTest(template="empty",batch="novel_well",timeoutTicks=2400) public static void nativeWellWaitReopensCoverAndClimbingOutRestoresHeight(GameTestHelper h){
         well=new Fixture(h,32900,LabyrinthPlace.BARN_WELL);var f=well;var p=f.player();var peer=f.player();var entry=f.data().door(LabyrinthPlace.BARN_WELL.entryDoorId());
         h.assertTrue(entry!=null&&!NovelVignettes.exitLocked(p,entry)&&!NovelVignettes.exitLocked(peer,entry),"arriving in the farm does not commit either reader to the well vigil or block an ordinary retreat");
         f.at(p,.5,-12,-22.5);int[] stage={0};

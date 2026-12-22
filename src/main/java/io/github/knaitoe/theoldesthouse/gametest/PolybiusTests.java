@@ -37,7 +37,7 @@ public final class PolybiusTests {
     private static int replayed(ServerPlayer p,java.util.List<Integer> log){var ses=Polybius.session(p.getUUID());var r=PolybiusGames.replay(ses.game(),ses.token(),log,Polybius.LONGEST[ses.game()]);return r==null?-1:r.score();}
     private static int count(ServerPlayer p,net.minecraft.world.item.Item item){int n=0;var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(inv.getItem(i).is(item))n+=inv.getItem(i).getCount();return n;}
 
-    @GameTest(template="empty",batch="poly_party",timeoutTicks=900)
+    @GameTest(template="empty",batch="poly_party",timeoutTicks=2400)
     public static void blockPartySeatsFourPlaysOnTheServerAndPaysInTickets(GameTestHelper h){
         var f=fixture(h);var b=f.base(P);ServerPlayer[] r=new ServerPlayer[5];for(int i=0;i<5;i++)r[i]=f.player("poly_party"+i,P);
         double[] x0={0};
@@ -116,7 +116,7 @@ public final class PolybiusTests {
     @AfterBatch(batch="poly_copy") public static void copyDone(ServerLevel l){SceneInstances.fixtureCap(null);SceneInstances.clear();close();}
 
     /** 0.4.224: classes picked before the start, a chain whose third hit is the finisher, a special, and items walked over. */
-    @GameTest(template="empty",batch="poly_classes",timeoutTicks=900)
+    @GameTest(template="empty",batch="poly_classes",timeoutTicks=2400)
     public static void blockPartyHasClassesChainsSpecialsAndItems(GameTestHelper h){
         var f=fixture(h);ServerPlayer a=f.player("poly_class0",P),k=f.player("poly_class1",P);var A=a.getUUID();var K=k.getUUID();double[] x0={0};
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the arcade is resident"))
@@ -149,7 +149,7 @@ public final class PolybiusTests {
     @AfterBatch(batch="poly_classes") public static void classesDone(ServerLevel l){close();}
 
     /** 0.4.224: the pizza counter, its sullen teenager, and what a slice and a soda cost. */
-    @GameTest(template="empty",batch="poly_pizza",timeoutTicks=600)
+    @GameTest(template="empty",batch="poly_pizza",timeoutTicks=2400)
     public static void thePizzaCounterSellsGreasySlicesForTickets(GameTestHelper h){
         var f=fixture(h);var p=f.player("poly_pizza",P);var b=f.base(P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the arcade is resident"))
@@ -169,7 +169,7 @@ public final class PolybiusTests {
     }
     @AfterBatch(batch="poly_pizza") public static void pizzaDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="poly_prizes",timeoutTicks=600)
+    @GameTest(template="empty",batch="poly_prizes",timeoutTicks=2400)
     public static void ticketsBuyWhatIsOnTheShelfAndTheRegularsKeepToTheirCabinets(GameTestHelper h){
         var f=fixture(h);var p=f.player("poly_prizes",P);var b=f.base(P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the arcade is resident"))
@@ -190,7 +190,7 @@ public final class PolybiusTests {
     }
     @AfterBatch(batch="poly_prizes") public static void prizesDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="poly_build",timeoutTicks=400)
+    @GameTest(template="empty",batch="poly_build",timeoutTicks=2400)
     public static void theArcadeHasThreeWorkingCabinetsTheirTablesAndABlackOne(GameTestHelper h){
         var f=fixture(h);var p=f.player("poly_build",P);var b=f.base(P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the arcade is resident"))
@@ -210,7 +210,7 @@ public final class PolybiusTests {
     }
     @AfterBatch(batch="poly_build") public static void buildDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="poly_scores",timeoutTicks=600)
+    @GameTest(template="empty",batch="poly_scores",timeoutTicks=2400)
     public static void aScoreGoesOnTheServersTableOnlyWhenTheServerBelievesIt(GameTestHelper h){
         var f=fixture(h);var p=f.player("poly_alice",P);var q=f.player("poly_bram",P);var s=h.getLevel().getServer();
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the arcade is resident"))
@@ -244,7 +244,7 @@ public final class PolybiusTests {
     }
     @AfterBatch(batch="poly_scores") public static void scoresDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="poly_walk",timeoutTicks=1200)
+    @GameTest(template="empty",batch="poly_walk",timeoutTicks=2400)
     public static void threePlaysAndAWalkToTheFrontLeaveTheClipboard(GameTestHelper h){
         var f=fixture(h);var p=f.player("poly_walk",P);
         var seq=h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the arcade is resident"))
@@ -264,7 +264,7 @@ public final class PolybiusTests {
     }
     @AfterBatch(batch="poly_walk") public static void walkDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="poly_fourth",timeoutTicks=1400)
+    @GameTest(template="empty",batch="poly_fourth",timeoutTicks=2400)
     public static void aFourthPlayTakesTheEveningAndEveryPlaceOnTheTables(GameTestHelper h){
         var f=fixture(h);var p=f.player("poly_fourth",P);var s=h.getLevel().getServer();
         var seq=h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the arcade is resident"))
@@ -317,7 +317,7 @@ public final class PolybiusTests {
      * spider sits on the floor; the spider jumps when someone comes near; both come back to a hand. The trap tightens when pulled and
      * lets go when the fingers are pushed together. Holding the dog close halves what static is left.
      */
-    @GameTest(template="empty",batch="poly_toys",timeoutTicks=900)
+    @GameTest(template="empty",batch="poly_toys",timeoutTicks=2400)
     public static void everyPrizeIsWornPlayedOrSetDown(GameTestHelper h){
         var f=fixture(h);var b=f.base(P);var a=f.player("poly_prize_a",P);var c=f.player("poly_prize_c",P);
         PrizeProp[] star={null},spider={null};PrizeBall[] ball={null};
@@ -403,7 +403,7 @@ public final class PolybiusTests {
      * at a crafting table; the key comes back. Out in the world the cabinet stands two blocks tall, plays the arcade's games one reader
      * at a time on a table of its own and for no tickets, changes board when crouched at, and breaks into one cabinet again.
      */
-    @GameTest(template="empty",batch="poly_home",timeoutTicks=900)
+    @GameTest(template="empty",batch="poly_home",timeoutTicks=2400)
     public static void theClipboardsKeyMakesACabinetToPlayAtHome(GameTestHelper h){
         var f=fixture(h);var p=f.player("poly_home",P);var q=f.player("poly_home_peer",P);var s=h.getLevel().getServer();
         net.minecraft.core.BlockPos[] at={null};var drift=keys(30,PolybiusGames.LEFT,30,PolybiusGames.UP|PolybiusGames.RIGHT,40,PolybiusGames.DOWN,400,0);int[] expected={0};

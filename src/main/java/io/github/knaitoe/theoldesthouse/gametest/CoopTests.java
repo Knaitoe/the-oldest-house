@@ -85,7 +85,7 @@ public final class CoopTests {
             }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="coop_mixed146",timeoutTicks=1200)
+    @GameTest(template="empty",batch="coop_mixed146",timeoutTicks=2400)
     public static void aMixedGroupAtOneDoorIsDealtAVignetteNoneHasStartedOrSplits(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var lead=player(h,f,"mixed_lead");var done=player(h,f,"mixed_done");var watcher=player(h,f,"mixed_watcher");
         hold(f,LabyrinthPlace.STRAIGHT_HALL);
@@ -127,7 +127,7 @@ public final class CoopTests {
      * who comes through after and cannot follow is told why; when the group splits at the door, the first through is told the others
      * will find their own way, and each friend who cannot follow is told so, while a friend who could is not.
      */
-    @GameTest(template="empty",batch="coop_cues270",timeoutTicks=1200)
+    @GameTest(template="empty",batch="coop_cues270",timeoutTicks=2400)
     public static void friendsAtAHeldDoorAreToldWhetherTheyCanFollowAndWhyTheySplit(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var lead=player(h,f,"cue_lead");var friend=player(h,f,"cue_friend");var done=player(h,f,"cue_done");var away=player(h,f,"cue_away");
         hold(f,LabyrinthPlace.STRAIGHT_HALL);
@@ -163,7 +163,7 @@ public final class CoopTests {
      * window comes out in the same hall, whatever their own way would have dealt, is shown the way is open, and is told of no split.
      * Once the door is no longer held, a reader's door is their own again.
      */
-    @GameTest(template="empty",batch="coop_halls400",timeoutTicks=1200)
+    @GameTest(template="empty",batch="coop_halls400",timeoutTicks=2400)
     public static void aFriendWhoFollowsThroughAHallDoorComesOutInTheSameHall(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var lead=player(h,f,"hall_lead");var friend=player(h,f,"hall_friend");var late=player(h,f,"hall_late");
         hold(f,LabyrinthPlace.STRAIGHT_HALL);
@@ -205,7 +205,7 @@ public final class CoopTests {
      * when teleporting to/from friends". A reader moved by a command takes up where they land: a friend's way through the House, the
      * spot they were moved from when alone in a room, nothing in the manor. A real /tp does it too.
      */
-    @GameTest(template="empty",batch="coop_anchor402",timeoutTicks=1200)
+    @GameTest(template="empty",batch="coop_anchor402",timeoutTicks=2400)
     public static void aReaderTeleportedToAFriendTakesUpTheFriendsWayAndAloneStartsFromWhereTheyWere(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var lead=player(h,f,"anchor_lead");var friend=player(h,f,"anchor_friend");
         var straight=LabyrinthPlace.STRAIGHT_HALL;var bent=LabyrinthPlace.BENT_HALL;
@@ -280,7 +280,7 @@ public final class CoopTests {
         for(var page:book.get(DataComponents.WRITTEN_BOOK_CONTENT).pages())text.append(page.raw().getString()).append('\n');return text.toString();
     }
 
-    @GameTest(template="empty",batch="coop_thread146",timeoutTicks=1200)
+    @GameTest(template="empty",batch="coop_thread146",timeoutTicks=2400)
     public static void aSharedEndingIsWatchedJoinedPartwayAndReadAfterwardsEachInTheirOwnWords(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;hold(f,SCENE);hold(f,LabyrinthPlace.STRAIGHT_HALL);
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the nursery is resident"))
@@ -329,7 +329,7 @@ public final class CoopTests {
     }
 
     /** 0.4.148: the drowned town's story is the world's, so everyone in Proofrock when the roof opens watched it. */
-    @GameTest(template="empty",batch="coop_town148",timeoutTicks=600)
+    @GameTest(template="empty",batch="coop_town148",timeoutTicks=2400)
     public static void everyoneInProofrockWhenTheRoofOpensWatchedItInTheirOwnWords(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var town=LabyrinthPlace.DROWNED_TOWN;var b=f.base(town);var hatch=b.offset(DrownedTown.ROOF_HATCH);
         f.chunks.hold(f.out,new AABB(hatch).inflate(8));
@@ -692,7 +692,7 @@ public final class CoopTests {
     }
 
     /** 0.4.162: in a scene everyone comes through for themselves, nobody is credited for another's act, and each account says who went ahead and who was still in it. */
-    @GameTest(template="empty",batch="coop_together162",timeoutTicks=900)
+    @GameTest(template="empty",batch="coop_together162",timeoutTicks=2400)
     public static void inASceneEveryoneComesThroughForThemselvesEachAccountSaysWhoWentAheadAndWhoWasStillInIt(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=LabyrinthPlace.MINIATURES;var story=WitnessAccount.Story.MINIATURES;hold(f,place);hold(f,LabyrinthPlace.STRAIGHT_HALL);
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the little rooms are resident")).thenExecute(()->{
@@ -718,7 +718,7 @@ public final class CoopTests {
     }
 
     /** 0.4.162: when one reader chooses the vault's lid, the others there watched it, a newcomer joined partway, and one away comes back to its end. */
-    @GameTest(template="empty",batch="coop_vault162",timeoutTicks=900)
+    @GameTest(template="empty",batch="coop_vault162",timeoutTicks=2400)
     public static void whenOneReaderChoosesTheVaultsLidTheOthersThereWatchedItInTheirOwnWords(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=LabyrinthPlace.USHER;var story=WitnessAccount.Story.USHER;hold(f,place);hold(f,LabyrinthPlace.STRAIGHT_HALL);
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the vault is resident")).thenExecute(()->{

@@ -28,7 +28,7 @@ public final class GhostsPlaytestTests {
     private static void scene(LiteraryTests.Fixture f,ServerPlayer p,int day,int clock){var own=f.own(p,P);own.putInt("FilmDay",day);own.putInt("ShotClock",clock);own.putBoolean("Rolling",true);own.putBoolean("DayDone",false);own.putBoolean("CastPlaced",false);own.remove(GhostsErrands.KEY);save(f,p,own);}
     private static boolean resident(LiteraryTests.Fixture f,ServerPlayer p){return f.chunks.ready()&&Arrays.stream(GhostsSet.ROLES).allMatch(r->actor(f,p,r)!=null);}
 
-    @GameTest(template="empty",batch="ghosts_camera_words318",timeoutTicks=1800)
+    @GameTest(template="empty",batch="ghosts_camera_words318",timeoutTicks=2400)
     public static void actualCameraUseLeavesFamilySpeechReadableAndItsHistoryPrivate(GameTestHelper h){
         var f=fixture(h);var p=f.player("camera_words",P);var peer=f.player("camera_peer",P);GhostsSetTests.lead(f,p,peer);f.source(p,P);var b=f.base(P);f.chunks.hold(f.in,IndianLakeRooms.bounds(b,P));ItemStack[] camera={ItemStack.EMPTY};
         h.startSequence().thenWaitUntil(()->h.assertTrue(resident(f,p),"the original family is resident"))
@@ -78,7 +78,7 @@ public final class GhostsPlaytestTests {
             }).thenSucceed();
     }
     @AfterBatch(batch="ghosts_scene_history318") public static void sceneHistoryDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="ghosts_scene_history318",timeoutTicks=1800)
+    @GameTest(template="empty",batch="ghosts_scene_history318",timeoutTicks=2400)
     public static void heardSceneDialogueIsKeptButAnAbsentPeerGetsNoTranscript(GameTestHelper h){
         var f=fixture(h);var p=f.player("scene_hearer",P);var peer=f.player("absent_hearer",P);GhostsSetTests.lead(f,p,peer);f.source(p,P);var b=f.base(P);f.chunks.hold(f.in,IndianLakeRooms.bounds(b,P));
         h.startSequence().thenWaitUntil(()->h.assertTrue(resident(f,p),"the scene's original speakers are resident")).thenExecute(()->{

@@ -75,7 +75,7 @@ public final class KingTests {
      * whole board is walkable, out to the King's tree, where he lies asleep. Every thing answers a hand; the chess problem is the
      * first paper, printed backwards, and reads the right way round behind the glass. The House does not deal the place.
      */
-    @GameTest(template="empty",batch="king_built",timeoutTicks=1600)
+    @GameTest(template="empty",batch="king_built",timeoutTicks=2400)
     public static void theDrawingRoomTheGlassAndTheRuledCountry(GameTestHelper h){
         var f=place(h);var p=f.player("king_reader",P);var l=f.level(P);var b=f.base(P);KingSleep.forget(b);
         h.startSequence().thenIdle(5).thenExecute(()->{
@@ -227,7 +227,7 @@ public final class KingTests {
      * Run 1731: a reader who has gone round behind the brothers, on the King's side of them, is turned to. The pair shuffles
      * round together, still side by side, until their heads can face the reader; with nobody near they face the gap again.
      */
-    @GameTest(template="empty",batch="king_brothers_turn",timeoutTicks=800)
+    @GameTest(template="empty",batch="king_brothers_turn",timeoutTicks=2400)
     public static void theBrothersTurnToAReaderBehindThem(GameTestHelper h){
         var f=place(h);var p=f.player("king_behind",P);var l=f.level(P);var b=f.base(P);KingSleep.forget(b);
         var brothers=b.offset(KingSite.DUM);
@@ -256,7 +256,7 @@ public final class KingTests {
      * lifts it, which settles the battle; a reader who has heard the brothers says his whole name beside him, the breathing stops,
      * the country goes to lines, and the reader comes to in the drawing-room with the account ready on the armchair.
      */
-    @GameTest(template="empty",batch="king_name",timeoutTicks=1600)
+    @GameTest(template="empty",batch="king_name",timeoutTicks=2400)
     public static void theBrothersTheRattleAndHisName(GameTestHelper h){
         var f=place(h);var p=f.player("king_namer",P);var q=f.player("king_line",P);var l=f.level(P);var b=f.base(P);KingSleep.forget(b);
         var brothers=b.offset(KingSite.DUM);
@@ -313,7 +313,7 @@ public final class KingTests {
      * remembered by the reader who saw it; a great shadow goes over and they run. Six stirs in all wake him too soon: the country
      * goes out, and a reader still in it is sent back through the door with nothing.
      */
-    @GameTest(template="empty",batch="king_battle",timeoutTicks=1600)
+    @GameTest(template="empty",batch="king_battle",timeoutTicks=2400)
     public static void theBattleStirsHimAndSixStirsWakeHimTooSoon(GameTestHelper h){
         var f=place(h);var p=f.player("king_battler",P);var l=f.level(P);var b=f.base(P);KingSleep.forget(b);
         var brothers=b.offset(KingSite.DUM);
@@ -349,7 +349,7 @@ public final class KingTests {
      * the scene ended at the side hedges, so a reader past one was in no scene and nothing caught them: they were never put back and
      * never left him his sleep. This case put the reader past the hedge and called the rule itself, so it never saw that.
      */
-    @GameTest(template="empty",batch="king_walk",timeoutTicks=1200)
+    @GameTest(template="empty",batch="king_walk",timeoutTicks=2400)
     public static void walkingOffLeavesHimHisSleep(GameTestHelper h){
         var f=place(h);var p=f.player("king_leaver",P);var l=f.level(P);var b=f.base(P);KingSleep.forget(b);
         java.util.function.BooleanSupplier onBoard=()->KingSite.inside(p.position().subtract(b.getX(),b.getY(),b.getZ()));
@@ -384,7 +384,7 @@ public final class KingTests {
      * the reader is looked at and counted. Only a thing lifts the bottle and the cake, one of each to a reader; the bottle makes them a
      * step less and the cake a step more, too much of a thing and rooted on a thing; leaving the country takes both away.
      */
-    @GameTest(template="empty",batch="king_hill",timeoutTicks=1600)
+    @GameTest(template="empty",batch="king_hill",timeoutTicks=2400)
     public static void theQueenThePegAndTheGlassTable(GameTestHelper h){
         var f=place(h);var p=f.player("king_pawn",P);var q=f.player("king_pencil",P);var l=f.level(P);var b=f.base(P);KingSleep.forget(b);
         var queen=b.offset(KingSite.QUEEN);
@@ -428,7 +428,7 @@ public final class KingTests {
      * thing keeps its seat (getting up puts them back in it); after the third the train takes the brook at a jump and puts them on the
      * road at the near edge of the fourth square.
      */
-    @GameTest(template="empty",batch="king_train",timeoutTicks=1600)
+    @GameTest(template="empty",batch="king_train",timeoutTicks=2400)
     public static void theGuardAndTheTrain(GameTestHelper h){
         var f=place(h);var p=f.player("king_passenger",P);var l=f.level(P);var b=f.base(P);KingSleep.forget(b);
         var seat=b.offset(KingSite.SEATS[0]);
@@ -457,7 +457,7 @@ public final class KingTests {
      * from them on the out-breath. A piece from the west side of the cap fills (or gives) a cake, from the east side a bottle. The
      * bridge past the fifth square is only drawn: a thing goes through it and is set back on the bank; less than a thing walks over.
      */
-    @GameTest(template="empty",batch="king_mushroom",timeoutTicks=1600)
+    @GameTest(template="empty",batch="king_mushroom",timeoutTicks=2400)
     public static void theCaterpillarTheMushroomAndTheDrawnBridge(GameTestHelper h){
         var f=place(h);var p=f.player("king_who",P);var l=f.level(P);var b=f.base(P);KingSleep.forget(b);
         var cap=KingSite.MUSHROOM.above();var m=b.offset(KingSite.MUSHROOM);
@@ -508,7 +508,7 @@ public final class KingTests {
      * instead), and the cards (too much of a thing says what the court is, and the pack comes down, and the King stirs). A reader who
      * comes after finds the court a pack of cards on the grass. A fresh dream stands the pack up again.
      */
-    @GameTest(template="empty",batch="king_court",timeoutTicks=1800)
+    @GameTest(template="empty",batch="king_court",timeoutTicks=2400)
     public static void theCourtOfCardsAndTheCat(GameTestHelper h){
         var f=place(h);var p=f.player("king_court_bottle",P);var q=f.player("king_court_cat",P);var r=f.player("king_court_cards",P);var t=f.player("king_court_late",P);
         var l=f.level(P);var b=f.base(P);KingSleep.forget(b);

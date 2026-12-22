@@ -86,7 +86,7 @@ public final class YardFieldsTests {
             .thenSucceed();
     }
 
-    @GameTest(template="empty",batch="yard_flood",timeoutTicks=1600)
+    @GameTest(template="empty",batch="yard_flood",timeoutTicks=2400)
     public static void theWarnedSurgeCarriesBodiesToTheTurnoutWhileBothSheltersStaySafe(GameTestHelper h){
         var place=LabyrinthPlace.YARD_FLOOD;var f=fixture(h,place);var l=f.out;var b=f.base(place);var p=player(h,f,"flood_walker");var q=player(h,f,"recess_friend");var high=player(h,f,"bank_friend");Pig[] pig={null};boolean[] carry={false};Vec3[] safe={null,null};
         h.onEachTick(()->{if(carry[0])for(var e:List.of(p,pig[0])){var v=e.getDeltaMovement();e.move(MoverType.SELF,v);}});

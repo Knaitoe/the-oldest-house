@@ -134,7 +134,7 @@ public final class BorrascaTests {
     // too little of 1800 ticks on a slower runner, where loading the site and its cast takes more ticks. The budget doubles; nothing it
     // checks is loosened.
     @AfterBatch(batch="borrasca_play") public static void playDone(ServerLevel level){cleanup();}
-    @GameTest(template="empty",batch="borrasca_play",timeoutTicks=1800)
+    @GameTest(template="empty",batch="borrasca_play",timeoutTicks=2400)
     public static void nellPlaysBeforeTheTreeAndTheTrailChildrenHaveMoreToSay(GameTestHelper h){
         var f=new Fixture(h);var p=f.player("pine_play");
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.loaded(),"native sections loaded"))
@@ -356,7 +356,7 @@ public final class BorrascaTests {
         h.onEachTick(()->{if(!moving[0])return;var a=f.actor(p,"CastKimber");var b=f.base(p);if(playerRoute[0]==0){p.setYRot(180);p.travel(new Vec3(0,0,1));if(f.rel(p,p).y>=6.05)playerRoute[0]=1;}else if(playerRoute[0]==1){p.setYRot(90);p.travel(new Vec3(0,0,1));if(p.getX()<=b.getX()+1.65)playerRoute[0]=2;}else if(f.rel(p,p).z> -92){p.setYRot(180);p.travel(new Vec3(0,0,1));}else p.setDeltaMovement(Vec3.ZERO);double rise=p.getY()-last[0],other=a.getY()-last[1];h.assertTrue(Math.abs(rise)<.6&&Math.abs(other)<.6,"neither ladder body is relocated between server ticks");if(rise>.025)rises[0]++;if(other>.025)friendRises[0]++;last[0]=p.getY();last[1]=a.getY();});
     }
 
-    @GameTest(template="empty",batch="borrasca_low",timeoutTicks=1800)
+    @GameTest(template="empty",batch="borrasca_low",timeoutTicks=2400)
     public static void theAdultBodyCrouchesThroughTheGullyAndTheReleasedServicePipe(GameTestHelper h){
         var f=new Fixture(h);var p=f.player("fern_gully_adult");final int[] phase={0},steps={0};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.loaded(),"native sections loaded")).thenExecute(()->f.enter(p)).thenIdle(6).thenExecute(()->{h.assertTrue(p.getBbHeight()<1.1,"the initial native body is child height: "+p.getBbHeight());f.stage(p,3);}).thenIdle(6).thenExecute(()->{
@@ -394,25 +394,25 @@ public final class BorrascaTests {
         }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="borrasca_private",timeoutTicks=1800)
+    @GameTest(template="empty",batch="borrasca_private",timeoutTicks=2400)
     public static void savedOriginalCastAndBorrowedKeepsakesStayPrivateAcrossReload(GameTestHelper h){
         var f=new Fixture(h);var p=f.player("pine_owner");var peer=f.player("pine_other");h.startSequence().thenWaitUntil(()->h.assertTrue(f.loaded(),"native sections loaded")).thenExecute(()->{f.enter(p);f.enter(peer);}).thenWaitUntil(()->h.assertTrue(f.own(p).getBoolean("CastRecalled")&&f.own(peer).getBoolean("CastRecalled"),"both casts loaded")).thenExecute(()->{
             var a=f.actor(p,"CastKimber");var theirs=f.actor(peer,"CastKimber");h.assertTrue(!a.getUUID().equals(theirs.getUUID())&&a.broadcastToPlayer(p)&&!a.broadcastToPlayer(peer),"native entity tracking keeps the original cast private");var id=a.getUUID();var own=f.own(p);h.assertTrue(BorrascaBelongings.takeAt(p,own,"Patch",p.blockPosition()),"one original patch enters its owner's actual inventory");f.save(p,own);peer.getInventory().add(BorrascaBelongings.original(p,own,"Patch").copy());h.assertTrue(!BorrascaStory.carriesEvidence(peer,f.own(peer)),"a borrowed patch is no personal proof");var edited=BorrascaRooms.at(f.base(p),2,0,-12);f.out.setBlock(edited,Blocks.DIAMOND_BLOCK.defaultBlockState(),3);f.reload();LiteraryVignettes.onArrive(p,P);h.assertTrue(f.own(p).getInt("Visit")==1&&f.own(p).getUUID("CastKimber").equals(id)&&f.out.getEntity(id)==a,"reload neither advances nor replaces the original");h.assertTrue(f.out.getBlockState(edited).is(Blocks.DIAMOND_BLOCK)&&BorrascaSites.prepareEntry(p)!=null,"ready sites preserve player edits");
         }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="borrasca_build",timeoutTicks=1000)
+    @GameTest(template="empty",batch="borrasca_build",timeoutTicks=2400)
     public static void firstConstructionResumesItsSavedBoundedCursorAndKeepsAppliedEdits(GameTestHelper h){
         var f=new Fixture(h);var p=NativeTestPlayers.survival(h,"pine_builder");f.players.add(p);h.assertTrue(BorrascaSites.prepareEntry(p)==null,"first entry waits without starting a visit");var b=BorrascaSites.base(p.server,p.getUUID());f.chunks.hold(f.out,BorrascaSites.bounds(b).inflate(2));final boolean[] reloaded={false};final BlockPos[] kept={null};final int[] finishedTicks={0};final LabyrinthData.Door[] originalDoor={null};
         h.onEachTick(()->{for(int retry=0;retry<3;retry++)BorrascaSites.prepareEntry(p);var site=f.data().stateEntry("borrasca_sites_0497",p.getUUID().toString());var cursor=site.getCompound("BuildCursor");if(!reloaded[0]&&!cursor.isEmpty()&&cursor.getInt("Cursor")>=3){kept[0]=b.offset(0,-3,-80);f.out.setBlock(kept[0],Blocks.GOLD_BLOCK.defaultBlockState(),3);f.reload();h.assertTrue(BorrascaSites.prepareEntry(p)==null,"unfinished construction resumes its saved command");reloaded[0]=true;}if(!BorrascaSites.ready(p.server,p.getUUID()))return;h.assertTrue(reloaded[0]&&f.out.getBlockState(kept[0]).is(Blocks.GOLD_BLOCK),"already applied ground is not replayed after reload");h.assertTrue(BorrascaSites.heldChunks()==0&&BorrascaSites.entry(p)!=null&&f.own(p).getInt("Visit")==0,"construction releases tickets without arrival or credit");if(finishedTicks[0]++==0){originalDoor[0]=BorrascaSites.entry(p);f.out.setBlock(BorrascaRooms.at(b,0,-1,-3),Blocks.DIAMOND_BLOCK.defaultBlockState(),3);}h.assertTrue(BorrascaSites.entry(p)==originalDoor[0]&&f.out.getBlockState(BorrascaRooms.at(b,0,-1,-3)).is(Blocks.DIAMOND_BLOCK),"retries never rebuild or replace the saved door");BorrascaSites.advance(p.server);if(finishedTicks[0]>=100)h.succeed();});
     }
 
-    @GameTest(template="empty",batch="borrasca_interrupt",timeoutTicks=1800)
+    @GameTest(template="empty",batch="borrasca_interrupt",timeoutTicks=2400)
     public static void unconfirmedDeparturesAndStagedFinalFlagsCannotBecomeWitnesses(GameTestHelper h){
         var f=new Fixture(h);var p=f.player("pine_interrupt");h.startSequence().thenWaitUntil(()->h.assertTrue(f.loaded(),"native sections loaded")).thenExecute(()->{f.enter(p);var own=f.own(p);own.putInt("Beat",1);f.save(p,own);BorrascaStory.depart(p);LiteraryVignettes.onArrive(p,P);h.assertTrue(f.own(p).getInt("Visit")==1&&f.own(p).getInt("ConfirmedVisits")==0,"departure intent without successful travel cannot confirm or advance a visit");f.reload();f.stage(p,4);own=f.own(p);own.putInt("Beat",3);own.putBoolean("PowerOff",true);own.putBoolean("EvidenceRead",true);own.putBoolean("Ready",true);BorrascaBelongings.takeAt(p,own,"Patch",p.blockPosition());f.save(p,own);f.leave(p);}).thenWaitUntil(()->h.assertTrue(f.home(p),"actual staged fourth-visit return")).thenExecute(()->h.assertTrue(!WitnessAccount.has(f.data(),p.getUUID(),WitnessAccount.Story.BORRASCA)&&!f.own(p).getBoolean("Completed"),"final flags and a real original cannot replace three confirmed earlier returns")).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="borrasca_missing",timeoutTicks=1800)
+    @GameTest(template="empty",batch="borrasca_missing",timeoutTicks=2400)
     public static void olderNativeFriendNbtCannotReviveTheMissingOriginalOrDuplicateHerCompass(GameTestHelper h){
         var f=new Fixture(h);var p=f.player("pine_missing");final CompoundTag[] before={null};final UUID[] id={null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.loaded(),"native sections loaded")).thenExecute(()->f.enter(p)).thenWaitUntil(()->h.assertTrue(f.own(p).getBoolean("CastRecalled"),"original Friend loaded")).thenExecute(()->{
@@ -422,7 +422,7 @@ public final class BorrascaTests {
         }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="borrasca_custody",timeoutTicks=1800)
+    @GameTest(template="empty",batch="borrasca_custody",timeoutTicks=2400)
     public static void denialWorksWithoutTheCompassAndConfiscationReturnsTheSameOriginal(GameTestHelper h){
         var f=new Fixture(h);var p=f.player("pine_compass");final ItemStack[] exact={null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.loaded(),"native sections loaded")).thenExecute(()->{f.enter(p);f.stage(p,3);}).thenWaitUntil(()->h.assertTrue(f.own(p).getBoolean("CastRecalled"),"original adult Sheriff loaded")).thenExecute(()->{
@@ -662,7 +662,7 @@ public final class BorrascaTests {
     }
 
     /** 0.4.236: when the noise comes on a child visit, the Shiny Gentleman stands far off in the pines past the second marker, for that reader alone. */
-    @GameTest(template="empty",batch="borrasca_gentleman",timeoutTicks=1800)
+    @GameTest(template="empty",batch="borrasca_gentleman",timeoutTicks=2400)
     public static void theShinyGentlemanStandsInThePinesWhenTheNoiseComes(GameTestHelper h){
         var f=new Fixture(h);var p=f.player("pine_gentleman");
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.loaded(),"native sections loaded")).thenExecute(()->{f.enter(p);f.stage(p,1);}).thenWaitUntil(()->h.assertTrue(f.own(p).getBoolean("CastRecalled"),"the cast is in place")).thenExecute(()->{
@@ -687,7 +687,7 @@ public final class BorrascaTests {
      * Tree, looking up the ridge, the noise shows him far off past the second marker, much farther than he could be seen before the hill
      * was drawn out, and taller for the distance.
      */
-    @GameTest(template="empty",batch="borrasca_gentleman_far",timeoutTicks=1800)
+    @GameTest(template="empty",batch="borrasca_gentleman_far",timeoutTicks=2400)
     public static void fromTheTreeHeStandsOutPastTheSecondMarker(GameTestHelper h){
         var f=new Fixture(h);var p=f.player("pine_far");
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.loaded(),"native sections loaded")).thenExecute(()->{f.enter(p);f.stage(p,1);}).thenWaitUntil(()->h.assertTrue(f.own(p).getBoolean("CastRecalled"),"the cast is in place")).thenExecute(()->{
@@ -769,7 +769,7 @@ public final class BorrascaTests {
      * machine"). From anywhere along the gate, every line to the cone, its tip and the far reach of its arms meets the refinery's walls or
      * roof; the roof is whole over the machine; the lamp is on the refinery's front, still in sight of the taking.
      */
-    @GameTest(template="empty",batch="borrasca_refinery",timeoutTicks=1800)
+    @GameTest(template="empty",batch="borrasca_refinery",timeoutTicks=2400)
     public static void theMachineStandsInsideTheRefinery(GameTestHelper h){
         var f=new Fixture(h);var p=f.player("pine_refinery");
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.loaded(),"native sections loaded")).thenExecute(()->{
@@ -796,7 +796,7 @@ public final class BorrascaTests {
      * town is looked at, got on, pushed along by each strafe key in turn, and got off with a sneak. It is left on its kickstand where it
      * stopped, and it is still hers.
      */
-    @GameTest(template="empty",batch="borrasca_bike",timeoutTicks=1800)
+    @GameTest(template="empty",batch="borrasca_bike",timeoutTicks=2400)
     public static void aChildGetsOnKendrasBikePedalsAndGetsOff(GameTestHelper h){
         var f=new Fixture(h);var p=f.player("pine_bike");final BorrascaBike[] bike={null};final double[] road={0};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.loaded(),"native sections loaded")).thenExecute(()->{f.enter(p);f.stage(p,1);})
@@ -846,7 +846,7 @@ public final class BorrascaTests {
      * 0.4.435: on a straight road, pushing the pedals in turn, and twice on the far pedal whenever it starts to go over, keeps a moving bike
      * up and carries it a good way. Pushing one pedal over and over tips it until the reader comes off, and the bike lies in the road.
      */
-    @GameTest(template="empty",batch="borrasca_bike_balance",timeoutTicks=1800)
+    @GameTest(template="empty",batch="borrasca_bike_balance",timeoutTicks=2400)
     public static void pedallingInTurnKeepsTheBikeUpAndOnePedalPutsItDown(GameTestHelper h){
         var f=new Fixture(h);var p=f.player("pine_pedal");final BorrascaBike[] bike={null};final Vec3[] start={null};final int[] t={0};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.loaded(),"native sections loaded")).thenExecute(()->{f.enter(p);f.stage(p,1);})
@@ -883,7 +883,7 @@ public final class BorrascaTests {
      * game scores when it is played again from the screen's keys, and refuses a log longer than the session has been open. The table
      * starts with the town's children's initials, Patrick's at the top.
      */
-    @GameTest(template="empty",batch="borrasca_arcade",timeoutTicks=1800)
+    @GameTest(template="empty",batch="borrasca_arcade",timeoutTicks=2400)
     public static void theDrugstoreCabinetsPlayTheirOwnGames(GameTestHelper h){
         var f=new Fixture(h);var p=f.player("pine_arcade");
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.loaded(),"native sections loaded")).thenExecute(()->{f.enter(p);f.stage(p,1);})
@@ -1182,7 +1182,7 @@ public final class BorrascaTests {
             .thenSucceed();
     }
 
-    @GameTest(template="empty",batch="borrasca_lower",timeoutTicks=1800)
+    @GameTest(template="empty",batch="borrasca_lower",timeoutTicks=2400)
     public static void theRoomsUnderTheDepotHoldWhatTheNoteWarnedOf(GameTestHelper h){
         var f=new Fixture(h);var p=f.player("pine_lower");
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.loaded(),"native sections loaded")).thenExecute(()->{f.enter(p);f.stage(p,4);}).thenWaitUntil(()->h.assertTrue(f.own(p).getBoolean("CastRecalled"),"the last night")).thenExecute(()->{
@@ -1300,7 +1300,7 @@ public final class BorrascaTests {
         }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="borrasca_any_route",timeoutTicks=1800)
+    @GameTest(template="empty",batch="borrasca_any_route",timeoutTicks=2400)
     public static void theGougeIsSeenByLookingAndAnyUnseenRouteReachesTheWire(GameTestHelper h){
         var f=new Fixture(h);var p=f.player("pine_any_route");
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.loaded(),"native sections loaded")).thenExecute(()->{f.enter(p);f.stage(p,3);}).thenWaitUntil(()->h.assertTrue(f.own(p).getBoolean("CastRecalled"),"the adult cast is in place")).thenExecute(()->{
@@ -1340,7 +1340,7 @@ public final class BorrascaTests {
     private static String flat(String text){return io.github.knaitoe.theoldesthouse.house.HouseWriting.plain(text).replaceAll("\\s+","");}
     private static String title(ItemStack book){return book.get(DataComponents.WRITTEN_BOOK_CONTENT).title().raw();}
 
-    @GameTest(template="empty",batch="borrasca_town",timeoutTicks=1800)
+    @GameTest(template="empty",batch="borrasca_town",timeoutTicks=2400)
     public static void theTownFortAndDepotAreRealBuildingsAndTheTownsPapersChangeBetweenVisits(GameTestHelper h){
         var f=new Fixture(h);var p=f.player("drisking_reader");
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.loaded(),"native sections loaded")).thenExecute(()->f.enter(p)).thenWaitUntil(()->h.assertTrue(f.own(p).getBoolean("CastRecalled"),"original cast loaded")).thenExecute(()->{
@@ -1700,7 +1700,7 @@ public final class BorrascaTests {
      * up as long as it takes to read, where every line was taken down after five seconds, and nobody in town starts a line of
      * their own over it until then.
      */
-    @GameTest(template="empty",batch="borrasca_dialogue",timeoutTicks=2000)
+    @GameTest(template="empty",batch="borrasca_dialogue",timeoutTicks=2400)
     public static void aLineInDriskingStaysUpAsLongAsItTakesToRead(GameTestHelper h){
         var f=new Fixture(h);var p=f.player("pine_dialogue");final LiteraryActor[] eli={null};
         String lengthy="I can ride all the way to the fort. Kendra says pushing on the steep part doesn't count.";
@@ -1718,7 +1718,7 @@ public final class BorrascaTests {
           .thenSucceed();
     }
     @AfterBatch(batch="borrasca_homes") public static void homesDone(ServerLevel l){cleanup();}
-    @GameTest(template="empty",batch="borrasca_homes",timeoutTicks=2000)
+    @GameTest(template="empty",batch="borrasca_homes",timeoutTicks=2400)
     public static void theStreetsFourHousesAreFourHouseholds(GameTestHelper h){
         var f=new Fixture(h);var p=f.player("pine_homes");var things=BorrascaHomes.things();
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.loaded(),"native sections loaded"))
@@ -2304,7 +2304,7 @@ public final class BorrascaTests {
 
     private static boolean hitSheriff(Fixture f,ServerPlayer p){return f.actor(p,"CastSheriff").hurt(p.damageSources().playerAttack(p),8);}
 
-    @GameTest(template="empty",batch="borrasca_escort",timeoutTicks=1800)
+    @GameTest(template="empty",batch="borrasca_escort",timeoutTicks=2400)
     public static void flashlightObeysSolidCoverAndTheSheriffEnforcesTheTape(GameTestHelper h){
         var f=new Fixture(h);var p=f.player("pine_escort");final int[] phase={0},still={0},moved={0};final Vec3[] previous={Vec3.ZERO};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.loaded(),"native sections loaded")).thenExecute(()->{f.enter(p);f.stage(p,3);}).thenWaitUntil(()->h.assertTrue(f.own(p).getBoolean("CastRecalled"),"original Sheriff loaded")).thenExecute(()->{

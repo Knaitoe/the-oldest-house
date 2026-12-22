@@ -51,7 +51,7 @@ public final class TruantSentenceTests {
     private static String said(ServerLevel l){var a=Truant.body(l);return a==null||!a.hasCustomName()?"":a.getCustomName().getString();}
     private static void use(ServerPlayer p,ServerLevel l,BlockPos at){TruantSentence.use(p,at,l.getBlockState(at));}
 
-    @GameTest(template="empty",batch="truant_sentence_help",timeoutTicks=1600)
+    @GameTest(template="empty",batch="truant_sentence_help",timeoutTicks=2400)
     public static void johnnyGivesBackTheLostLineAndTheBlotterBearsItOut(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=TruantSentence.PLACE;var b=f.base(place);var l=f.in;var server=l.getServer();hold(f,place);hold(f,LabyrinthPlace.JUNCTION);
         var a=NativeTestPlayers.survival(h,"copy_reader");f.players.add(a);

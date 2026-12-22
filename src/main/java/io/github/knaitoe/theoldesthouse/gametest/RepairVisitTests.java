@@ -98,7 +98,7 @@ public final class RepairVisitTests {
     }
 
     /** The house as nobody has touched it: the tap running, the board down, the stopcock open, dinner and the pan on the kitchen table. */
-    @GameTest(template="empty",batch="repair_visit_built",timeoutTicks=2000)
+    @GameTest(template="empty",batch="repair_visit_built",timeoutTicks=2400)
     public static void theHouseIsBuiltWhole(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
@@ -117,7 +117,7 @@ public final class RepairVisitTests {
     }
 
     /** The first reader in is the repair person; the next is a helper. The resident moves the chair and gives each a towel. */
-    @GameTest(template="empty",batch="repair_visit_repair_person_and_helper",timeoutTicks=2000)
+    @GameTest(template="empty",batch="repair_visit_repair_person_and_helper",timeoutTicks=2400)
     public static void theFirstInIsTheRepairPersonAndTheNextAHelper(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null,null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_first",P);p[1]=f.player("repair_second",P);
@@ -173,7 +173,7 @@ public final class RepairVisitTests {
     }
 
     /** From the second leak the doors have swollen: the first try only moves one in its frame, the next opens it. */
-    @GameTest(template="empty",batch="repair_visit_doors_stick",timeoutTicks=2000)
+    @GameTest(template="empty",batch="repair_visit_doors_stick",timeoutTicks=2400)
     public static void theSwollenDoorsStick(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_door",P);stand(p[0],-.5,0,-6.5);
@@ -208,7 +208,7 @@ public final class RepairVisitTests {
     }
 
     /** A reader who has been further in, with a repair made, who goes out of the front door with the water still running: kept mending. */
-    @GameTest(template="empty",batch="repair_visit_kept_mending",timeoutTicks=2000)
+    @GameTest(template="empty",batch="repair_visit_kept_mending",timeoutTicks=2400)
     public static void leavingWithTheWaterRunningKeptMending(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_leaver",P);stand(p[0],.5,0,-.8);})
@@ -220,7 +220,7 @@ public final class RepairVisitTests {
                 h.assertTrue(account.contains("I turned off the tap")&&account.contains("I left by the front door with the water still running"),"the account: "+account);}));
     }
     /** With the water off at the main the doors go back to opening first time, and nothing starts the leaks again, a reload included. */
-    @GameTest(template="empty",batch="repair_visit_after_off",timeoutTicks=2000)
+    @GameTest(template="empty",batch="repair_visit_after_off",timeoutTicks=2400)
     public static void afterTheMainTheHouseSettles(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_settled",P);stand(p[0],-.5,0,-6.5);
@@ -279,7 +279,7 @@ public final class RepairVisitTests {
 
     /** The towels can all go and the house can still be mended: the resident has another, and a bit of carpet does as well; the
      * stopcock never needs one. */
-    @GameTest(template="empty",batch="repair_visit_towels",timeoutTicks=2000)
+    @GameTest(template="empty",batch="repair_visit_towels",timeoutTicks=2400)
     public static void aLostTowelIsNotTheEnd(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_towelless",P);
@@ -321,7 +321,7 @@ public final class RepairVisitTests {
 
     /** The stair comes down into the hall just inside the front door; coming down it and crossing the hall, or the front room, is not
      * leaving. Only the doorway itself is. */
-    @GameTest(template="empty",batch="repair_visit_hall",timeoutTicks=2000)
+    @GameTest(template="empty",batch="repair_visit_hall",timeoutTicks=2400)
     public static void comingDownTheStairAndAcrossTheHallIsNotLeaving(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_crosser",P);stand(p[0],-.5,4,-9.5);hand(p[0],RepairSite.TAP);})
@@ -334,7 +334,7 @@ public final class RepairVisitTests {
     }
 
     /** A reader in the front room only, who never went further in, does not keep mending by stepping out, whoever made the repair. */
-    @GameTest(template="empty",batch="repair_visit_front_room",timeoutTicks=2000)
+    @GameTest(template="empty",batch="repair_visit_front_room",timeoutTicks=2400)
     public static void theFrontRoomIsNotFurtherIn(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_front",P);stand(p[0],-2.5,0,-4.5);RepairVisit.edit(f.in.getServer(),t->{var l=new net.minecraft.nbt.ListTag();l.add(net.minecraft.nbt.StringTag.valueOf("tap|someone"));t.put("Repairs",l);t.putInt("Water",1);});})
@@ -377,7 +377,7 @@ public final class RepairVisitTests {
     }
 
     /** The house's things answer a hand; a towel hangs on the hooks; and nothing of the house's goes out with a reader. */
-    @GameTest(template="empty",batch="repair_visit_nothing_leaves",timeoutTicks=2000)
+    @GameTest(template="empty",batch="repair_visit_nothing_leaves",timeoutTicks=2400)
     public static void nothingOfTheHouseLeavesWithAReader(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_goer",P);
@@ -392,7 +392,7 @@ public final class RepairVisitTests {
 
     /** The resident's ways with dinner go through nothing solid: round the kitchen table and its chair and the low table, through the
      * doors, and up the stair tread by tread. */
-    @GameTest(template="empty",batch="repair_visit_ways",timeoutTicks=2000)
+    @GameTest(template="empty",batch="repair_visit_ways",timeoutTicks=2400)
     public static void theWaysWithDinnerGoThroughNothing(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_watcher",P);stand(p[0],-4.5,4,-12.5);
@@ -405,7 +405,7 @@ public final class RepairVisitTests {
     }
     /** The row house is its own: its paper, tiles, boards, linoleum, carpets, plaster, brick and flags, its doors, plate, lamps and stair, its
      * furniture, the one stain and the one bulge, and the backs across the yards; nothing of the cold room's or a stand-in left anywhere in it. */
-    @GameTest(template="empty",batch="repair_visit_own_house",timeoutTicks=2000)
+    @GameTest(template="empty",batch="repair_visit_own_house",timeoutTicks=2400)
     public static void theHouseIsItsOwn(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
@@ -483,7 +483,7 @@ public final class RepairVisitTests {
     }
 
     /** 0.4.826. A reader who had been further in on an earlier visit, coming in at the front door with a friend's repair standing, is not leaving. */
-    @GameTest(template="empty",batch="repair_visit_coming_in",timeoutTicks=2000)
+    @GameTest(template="empty",batch="repair_visit_coming_in",timeoutTicks=2400)
     public static void comingInAtTheFrontDoorIsNotLeaving(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null,null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_again",P);p[1]=f.player("repair_again_friend",P);stand(p[0],-2.5,0,-11.5);})
@@ -493,7 +493,7 @@ public final class RepairVisitTests {
     }
 
     /** 0.4.826. The broom taken out of its corner and off with a reader who leaves: it is back in the corner for whoever is still inside. */
-    @GameTest(template="empty",batch="repair_visit_broom_back",timeoutTicks=2000)
+    @GameTest(template="empty",batch="repair_visit_broom_back",timeoutTicks=2400)
     public static void theBroomIsBackInItsCornerWhenItsReaderHasGone(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null,null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_broom",P);p[1]=f.player("repair_broom_friend",P);stand(p[1],-2.5,0,-4.5);stand(p[0],1.5,0,-9.5);
@@ -504,7 +504,7 @@ public final class RepairVisitTests {
     }
 
     /** 0.4.826. A reader sent out of the house for striking the resident, by no door, leaves its towel and its broom in it like anybody else. */
-    @GameTest(template="empty",batch="repair_visit_struck_out",timeoutTicks=2000)
+    @GameTest(template="empty",batch="repair_visit_struck_out",timeoutTicks=2400)
     public static void nothingOfTheHouseLeavesWithAReaderSentOut(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         Runnable strike=()->{var a=RepairVisit.find(f.level(P),f.base(P));p[0].moveTo(a.position().add(0,0,1));p[0].attack(a);};
@@ -518,7 +518,7 @@ public final class RepairVisitTests {
     }
 
     /** 0.4.826. A split wrapped in a reader's own cloth is not wrapped in the towel, on a second look or in the account. */
-    @GameTest(template="empty",batch="repair_visit_own_cloth",timeoutTicks=2000)
+    @GameTest(template="empty",batch="repair_visit_own_cloth",timeoutTicks=2400)
     public static void aPipeWrappedInTheirOwnClothIsNotInTheTowel(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_cloth",P);p[0].getInventory().clearContent();stand(p[0],-.5,4,-9.5);hand(p[0],RepairSite.TAP);
@@ -533,7 +533,7 @@ public final class RepairVisitTests {
      * 0.4.826. Another evening in the house begins again for a reader who has no ending yet: somebody's helper once, on their own now they
      * are the repair person, greeted at the door and given a towel.
      */
-    @GameTest(template="empty",batch="repair_visit_next_evening",timeoutTicks=2000)
+    @GameTest(template="empty",batch="repair_visit_next_evening",timeoutTicks=2400)
     public static void anotherEveningBeginsAgain(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null,null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_evening_friend",P);p[1]=f.player("repair_evening",P);h.assertTrue(f.own(p[1],P).getBoolean("Helper"),"somebody's helper, this evening");

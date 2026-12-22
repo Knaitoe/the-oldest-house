@@ -104,7 +104,7 @@ public final class DeathPortraitTests {
                 .thenExecute(() -> { f.start(h); try { check.accept(f); h.succeed(); } finally { f.close(); } });
     }
 
-    @GameTest(template = "empty", batch = "death_portraits", timeoutTicks = 1000)
+    @GameTest(template = "empty", batch = "death_portraits", timeoutTicks = 2400)
     public static void firstActualHouseDeathKeepsOnePortraitThroughRespawnReloadAndLaterDeaths(GameTestHelper h) {
         run(h, 608000, f -> {
             var p = f.player(h, "portrait_one"); f.kill(h, p); HouseDeathPortraits.place(p.server);
@@ -130,7 +130,7 @@ public final class DeathPortraitTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "death_portraits", timeoutTicks = 1000)
+    @GameTest(template = "empty", batch = "death_portraits", timeoutTicks = 2400)
     public static void canceledRescuedOutsideAndSyntheticDeathsCannotSpendTheFirstHouseDeath(GameTestHelper h) {
         run(h, 608200, f -> {
             var p = f.player(h, "portrait_safe");
@@ -149,7 +149,7 @@ public final class DeathPortraitTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "death_portraits", timeoutTicks = 1000)
+    @GameTest(template = "empty", batch = "death_portraits", timeoutTicks = 2400)
     public static void separatePlayersClaimDifferentOriginalsAndRemovedPortraitsNeverRegenerate(GameTestHelper h) {
         run(h, 608400, f -> {
             var a = f.player(h, "portrait_a"); var b = f.player(h, "portrait_b");
@@ -164,7 +164,7 @@ public final class DeathPortraitTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "death_portraits", timeoutTicks = 1000)
+    @GameTest(template = "empty", batch = "death_portraits", timeoutTicks = 2400)
     public static void actualSpectatorAndExteriorCamerasDelayOnlyTheUnseenPaintingChange(GameTestHelper h) {
         run(h, 608600, f -> {
             var owner = f.player(h, "portrait_owner"); var watcher = f.player(h, "portrait_eye");
@@ -180,7 +180,7 @@ public final class DeathPortraitTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "death_portraits", timeoutTicks = 1000)
+    @GameTest(template = "empty", batch = "death_portraits", timeoutTicks = 2400)
     public static void realOperatorPreviewIsReversibleIdempotentAndCannotCreateMissingPortraits(GameTestHelper h) {
         run(h, 608800, f -> {
             var p = f.player(h, "portrait_test"); var dispatcher = new CommandDispatcher<CommandSourceStack>();

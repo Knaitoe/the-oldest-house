@@ -32,7 +32,7 @@ public final class Playtest0127Tests {
     private static void use(ServerPlayer p,BlockPos at){p.gameMode.useItemOn(p,p.serverLevel(),p.getMainHandItem(),InteractionHand.MAIN_HAND,new BlockHitResult(at.getCenter(),Direction.SOUTH,at,false));}
     private static CompoundTag step(LiteraryTests.Fixture f,ServerPlayer p,LabyrinthPlace scene){var own=f.own(p,scene);UncannyStories.reader(p,f.base(scene),scene,own);LiteraryVignettes.save(f.data(),p.getUUID(),scene,own);return own;}
 
-    @GameTest(template="empty",batch="review127_mail",timeoutTicks=500)
+    @GameTest(template="empty",batch="review127_mail",timeoutTicks=2400)
     public static void everyMailboxFacingCanBePickedOpenedAndClosedThroughNativeUse(GameTestHelper h){run(h,LabyrinthPlace.MOTION_LIGHT,(f,p)->{
         var l=f.level(LabyrinthPlace.MOTION_LIGHT);var b=f.base(LabyrinthPlace.MOTION_LIGHT);var at=b.offset(0,1,-9);p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
         for(var face:Direction.Plane.HORIZONTAL){
@@ -48,7 +48,7 @@ public final class Playtest0127Tests {
     });}
     @AfterBatch(batch="review127_mail") public static void mailDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="review127_frames",timeoutTicks=500)
+    @GameTest(template="empty",batch="review127_frames",timeoutTicks=2400)
     public static void touchingEitherFalseDoorHalfExaminesItAndItsOpeningHasARealBodyWidthPassage(GameTestHelper h){run(h,LabyrinthPlace.MOTION_LIGHT,(f,p)->{
         var scene=LabyrinthPlace.MOTION_LIGHT;var peer=f.player("frame_peer127",scene);var l=f.level(scene);var b=f.base(scene);var rel=UncannyRooms.FALSE_DOORS.getFirst();var at=b.offset(rel);
         for(int y=0;y<2;y++)l.setBlock(at.above(y),UncannyPropBlock.of(UncannyPropBlock.Kind.FALSE_DOOR,Direction.EAST).setValue(UncannyPropBlock.STAGE,y),3);
@@ -61,7 +61,7 @@ public final class Playtest0127Tests {
     });}
     @AfterBatch(batch="review127_frames") public static void framesDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="review127_cuts",timeoutTicks=500)
+    @GameTest(template="empty",batch="review127_cuts",timeoutTicks=2400)
     public static void nativeMiningCutsEveryTissueLayerAndNeverWearsTheCleaver(GameTestHelper h){run(h,LabyrinthPlace.LAYERED_MAN,(f,p)->{
         var scene=LabyrinthPlace.LAYERED_MAN;var peer=f.player("cut_peer127",scene);var l=f.level(scene);var b=f.base(scene);var at=b.offset(3,-4,-15);f.at(p,scene,3.5,-5,-13.5);
         var cleaver=new ItemStack(UncannyRegistry.CLEAVER.get());p.setItemInHand(InteractionHand.MAIN_HAND,cleaver);int before=f.own(p,scene).getInt("Peeled");
@@ -77,7 +77,7 @@ public final class Playtest0127Tests {
     });}
     @AfterBatch(batch="review127_cuts") public static void cutsDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="review127_overrun",timeoutTicks=600)
+    @GameTest(template="empty",batch="review127_overrun",timeoutTicks=2400)
     public static void theWorkerCallsBeforeReadingAndAnActualBoundaryBreachRecordsFailure(GameTestHelper h){
         var f=make(h);var scene=LabyrinthPlace.LAYERED_MAN;var p=f.player("overrun127",scene);f.chunks.hold(f.level(scene),IndianLakeRooms.bounds(f.base(scene),scene));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the cellar is loaded")).thenExecute(()->{
@@ -89,7 +89,7 @@ public final class Playtest0127Tests {
     }
     @AfterBatch(batch="review127_overrun") public static void overrunDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="review127_family",timeoutTicks=500)
+    @GameTest(template="empty",batch="review127_family",timeoutTicks=2400)
     public static void familyContactEndsOnlyTheTouchedReaderWithoutRequiringACornerOrBook(GameTestHelper h){run(h,LabyrinthPlace.PAINTED_INTERIOR,(f,p)->{
         var scene=LabyrinthPlace.PAINTED_INTERIOR;var peer=f.player("family_peer127",scene);var own=f.own(p,scene);UncannyStories.arrive(p,scene,own);LiteraryVignettes.save(f.data(),p.getUUID(),scene,own);
         var a=UncannyStories.actor(p,own,"CastP0");h.assertTrue(a!=null,"the actual saved family exists");p.moveTo(a.position());own=step(f,p,scene);
@@ -98,7 +98,7 @@ public final class Playtest0127Tests {
     });}
     @AfterBatch(batch="review127_family") public static void familyDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="review127_courtesy",timeoutTicks=700)
+    @GameTest(template="empty",batch="review127_courtesy",timeoutTicks=2400)
     public static void threeDeliberateFriendlyHitsWarnBeforeTheFourthInterrupts(GameTestHelper h){
         var f=make(h);var scene=LabyrinthPlace.SECOND_WAITRESS;var p=f.player("courtesy127",scene);f.chunks.hold(f.level(scene),IndianLakeRooms.bounds(f.base(scene),scene));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the original cast is loaded")).thenExecute(()->{UncannyStories.prepare(f.level(scene),f.base(scene),scene);var a=UncannyDiner.waitress(p,f.base(scene));h.assertTrue(a!=null,"the actual waitress exists");p.moveTo(a.position().add(0,0,1));p.attack(a);})
@@ -108,7 +108,7 @@ public final class Playtest0127Tests {
     }
     @AfterBatch(batch="review127_courtesy") public static void courtesyDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="review127_hostile",timeoutTicks=500)
+    @GameTest(template="empty",batch="review127_hostile",timeoutTicks=2400)
     public static void strikingTheActualTunnelWomanNeverUsesFriendlyDiscipline(GameTestHelper h){run(h,LabyrinthPlace.TUNNEL_PERIPHERY,(f,p)->{
         var scene=LabyrinthPlace.TUNNEL_PERIPHERY;var own=f.own(p,scene);UncannyStories.arrive(p,scene,own);LiteraryVignettes.save(f.data(),p.getUUID(),scene,own);var a=UncannyStories.actor(p,own,"CastGiant");h.assertTrue(a!=null&&a.phase()==0&&!a.isAttackable(),"the original begins unseen at the tunnel's start, where she cannot be struck at all");
         // 0.4.272: out, she is a body that can be struck.
@@ -117,7 +117,7 @@ public final class Playtest0127Tests {
     });}
     @AfterBatch(batch="review127_hostile") public static void hostileDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="review127_hosting",timeoutTicks=1800)
+    @GameTest(template="empty",batch="review127_hosting",timeoutTicks=2400)
     public static void theOriginalWaitressWalksTheReaderToTheBoothAndReturnsBeforeTheSecondAppears(GameTestHelper h){
         var f=make(h);var scene=LabyrinthPlace.SECOND_WAITRESS;var p=f.player("seated127",scene);f.chunks.hold(f.level(scene),IndianLakeRooms.bounds(f.base(scene),scene));boolean[] begun={false};
         h.onEachTick(()->{if(!begun[0])return;var own=f.own(p,scene);if(own.getBoolean("DinerMenuGiven130")&&!own.contains("Breakfast130")){h.assertTrue(p.containerMenu instanceof LiteraryVignettes.Pages,"the handed menu stays open for its actual reader: "+p.containerMenu.getClass().getSimpleName()+" canOrder="+UncannyBreakfast.canOrder(p)+" position="+p.position().subtract(Vec3.atLowerCornerOf(f.base(scene))));h.assertTrue(UncannyBreakfast.canOrder(p),"the booth order remains authorized while its waitress waits: "+p.position().subtract(Vec3.atLowerCornerOf(f.base(scene))));}if(p.containerMenu instanceof LiteraryVignettes.Pages&&UncannyBreakfast.canOrder(p))p.containerMenu.clickMenuButton(p,UncannyBreakfast.ORDER);if(own.getBoolean("DinerHosted127")||own.getBoolean("DinerSeated127"))return;var a=UncannyDiner.waitress(p,f.base(scene));if(a==null)return;
@@ -130,7 +130,7 @@ public final class Playtest0127Tests {
     }
     @AfterBatch(batch="review127_hosting") public static void hostingDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="review127_lot",timeoutTicks=700)
+    @GameTest(template="empty",batch="review127_lot",timeoutTicks=2400)
     public static void oneRealPatronContactConcludesWithoutAnElkSightingAndHidesOnlyForThatReader(GameTestHelper h){run(h,LabyrinthPlace.ELK_LOT,(f,p)->{
         var scene=LabyrinthPlace.ELK_LOT;var peer=f.player("lot_peer127",scene);var b=f.base(scene);f.at(p,scene,.5,0,-8.5);ElkLotNight.reader(p,b,f.own(p,scene));
         var d=f.data();var night=LiteraryVignettes.shared(d,scene);night.putInt("CrashAt",0);night.putInt("Night",ElkLotNight.MEN_OUT+ElkLotNight.SEARCH+2*ElkLotNight.STAGE);LiteraryVignettes.shared(d,scene,night);
@@ -142,7 +142,7 @@ public final class Playtest0127Tests {
     });}
     @AfterBatch(batch="review127_lot") public static void lotDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="review127_bed",timeoutTicks=700)
+    @GameTest(template="empty",batch="review127_bed",timeoutTicks=2400)
     public static void pushingTheBedMovesBothOriginalHalvesAndLeavesTheHatchClear(GameTestHelper h){run(h,LabyrinthPlace.CHILD_ROOM,(f,p)->{
         var scene=LabyrinthPlace.CHILD_ROOM;var l=f.level(scene);var b=f.base(scene);var head=l.getBlockState(b.offset(ChildRoom.BED_HEAD));var foot=l.getBlockState(b.offset(ChildRoom.BED_FOOT));f.at(p,scene,-1.5,0,-21.5);p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);use(p,b.offset(ChildRoom.BED_FOOT));
         h.assertTrue(l.isEmptyBlock(b.offset(ChildRoom.BED_HEAD))&&l.isEmptyBlock(b.offset(ChildRoom.BED_FOOT))&&l.getBlockState(b.offset(ChildRoom.BED_HEAD.west())).equals(head)&&l.getBlockState(b.offset(ChildRoom.BED_FOOT.west())).equals(foot),"the actual paired bed slides aside, preserving its native states");

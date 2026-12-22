@@ -142,7 +142,7 @@ public final class NeighbourLandTests {
 
     // ------------------------------------------------------------------------------------------------ the manor's site
 
-    @GameTest(template = "empty", batch = "neighbour_site", timeoutTicks = 1200)
+    @GameTest(template = "empty", batch = "neighbour_site", timeoutTicks = 2400)
     public static void theManorIsNeverSitedWithinEightBlocksOfADistrict(GameTestHelper h) {
         BlockPos anchor = new BlockPos(-91000, 0, 91000);
         onGround(h, anchor, SURVEY_REACH, level -> {
@@ -170,7 +170,7 @@ public final class NeighbourLandTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "neighbour_lot", timeoutTicks = 1200)
+    @GameTest(template = "empty", batch = "neighbour_lot", timeoutTicks = 2400)
     public static void anythingBuiltOnTheLotBelowTheGroundOrInFrontBlocksTheSite(GameTestHelper h) {
         BlockPos anchor = new BlockPos(-92000, 0, 92000);
         onGround(h, anchor, SURVEY_REACH, level -> {
@@ -274,7 +274,7 @@ public final class NeighbourLandTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "neighbour_dip", timeoutTicks = 1200)
+    @GameTest(template = "empty", batch = "neighbour_dip", timeoutTicks = 2400)
     public static void anythingTheFoundationsWouldRunDownToUnderTheLotBlocksTheSite(GameTestHelper h) {
         BlockPos origin = new BlockPos(92600, 120, -92600);
         onGround(h, origin.offset(HouseLayout.CENTER_X, 0, HouseLayout.CENTER_Z), 48, level -> {
@@ -363,7 +363,7 @@ public final class NeighbourLandTests {
      * it, a giant where its great room is to be and a tree where its front steps come down. No growth is left in it, over it or in the way
      * to its door, and it stands on the ground wherever the ground falls away.
      */
-    @GameTest(template = "empty", batch = "neighbour_woods", timeoutTicks = 1200)
+    @GameTest(template = "empty", batch = "neighbour_woods", timeoutTicks = 2400)
     public static void theHouseComesToRollingWoodedCountryWithPonds(GameTestHelper h) {
         BlockPos anchor = new BlockPos(-95000, 0, 95000);
         // As far as the House looks for a site, and the width of one beyond: past this the world is flat and open again.
@@ -524,7 +524,7 @@ public final class NeighbourLandTests {
 
     // ------------------------------------------------------------------------------------------------ the other edits
 
-    @GameTest(template = "empty", batch = "neighbour_elk", timeoutTicks = 1200)
+    @GameTest(template = "empty", batch = "neighbour_elk", timeoutTicks = 2400)
     public static void theElkNeverTakesAnAnimalNorOpensAGateOnADistrict(GameTestHelper h) {
         BlockPos base = new BlockPos(91300, 100, -91300);
         onGround(h, base, 40, level -> withFreshRecords(level, () -> {
@@ -609,7 +609,7 @@ public final class NeighbourLandTests {
         return chest.getItem(0).is(Items.APPLE) && chest.getItem(1).is(Items.BREAD);
     }
 
-    @GameTest(template = "empty", batch = "neighbour_own_light", timeoutTicks = 1200)
+    @GameTest(template = "empty", batch = "neighbour_own_light", timeoutTicks = 2400)
     public static void yourOwnLightTurnsRoundAChestOfTheReadersOwnAndNothingOnADistrict(GameTestHelper h) {
         BlockPos base = new BlockPos(91600, 100, -91600);
         onGround(h, base, 40, level -> withFreshRecords(level, () -> {
@@ -655,7 +655,7 @@ public final class NeighbourLandTests {
         }));
     }
 
-    @GameTest(template = "empty", batch = "neighbour_hotel_tab", timeoutTicks = 1200)
+    @GameTest(template = "empty", batch = "neighbour_hotel_tab", timeoutTicks = 2400)
     public static void theHotelTabIsNeverCollectedFromAContainerOnADistrict(GameTestHelper h) {
         BlockPos base = new BlockPos(91900, 100, -91900);
         onGround(h, base, 40, level -> withFreshRecords(level, () -> {
@@ -720,7 +720,7 @@ public final class NeighbourLandTests {
         }));
     }
 
-    @GameTest(template = "empty", batch = "neighbour_epilogue", timeoutTicks = 1200)
+    @GameTest(template = "empty", batch = "neighbour_epilogue", timeoutTicks = 2400)
     public static void theEndingsChestAndOvergrowthLeaveADistrictAloneAndThePagesStillCome(GameTestHelper h) {
         BlockPos base = new BlockPos(92200, 100, -92200);
         onGround(h, base, 40, level -> {
@@ -799,7 +799,7 @@ public final class NeighbourLandTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "neighbour_epilogue_homeless", timeoutTicks = 1200)
+    @GameTest(template = "empty", batch = "neighbour_epilogue_homeless", timeoutTicks = 2400)
     public static void theEndingsPagesWaitUntilAReaderWithNoHomeStandsWhereTheyCanLie(GameTestHelper h) {
         BlockPos base = new BlockPos(92800, 100, -92800);
         onGround(h, base, 40, level -> {

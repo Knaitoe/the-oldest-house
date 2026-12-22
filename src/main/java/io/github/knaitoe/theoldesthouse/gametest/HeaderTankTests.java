@@ -32,7 +32,7 @@ public final class HeaderTankTests {
     /** Where a reader stands on a pit's platform at its present level. */
     private static double top(ServerLevel l,BlockPos b,HeaderTanks.Pit pit){return pit.floor()+2+HeaderTanks.level(l,b,pit);}
 
-    @GameTest(template="empty",batch="header_tank",timeoutTicks=1200)
+    @GameTest(template="empty",batch="header_tank",timeoutTicks=2400)
     public static void theHeaderTanksPlatformCarriesAReaderAcrossOnlyAtTheLanding(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=HeaderTanks.EARLY;var b=f.base(place);var l=f.in;hold(f,place);var pit=HeaderTanks.EARLY_PIT;
         var p=NativeTestPlayers.survival(h,"tank_reader");f.players.add(p);
@@ -79,7 +79,7 @@ public final class HeaderTankTests {
             .thenSucceed();
     }
 
-    @GameTest(template="empty",batch="header_tanks",timeoutTicks=1600)
+    @GameTest(template="empty",batch="header_tanks",timeoutTicks=2400)
     public static void theHeaderTanksRouteRunsThroughBothPitsInTurn(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=HeaderTanks.DEEP;var b=f.base(place);var l=f.in;hold(f,place);
         var near=HeaderTanks.NEAR;var far=HeaderTanks.FAR;

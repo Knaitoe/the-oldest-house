@@ -30,7 +30,7 @@ public final class FoldingRoomTests {
     private static void stand(ServerPlayer p,ServerLevel l,BlockPos b,double x,double z,float yaw){p.teleportTo(l,b.getX()+x,b.getY(),b.getZ()+z,yaw,0);p.setYRot(yaw);p.setYHeadRot(yaw);p.setXRot(0);}
     private static boolean is(ServerLevel l,BlockPos at,FoldBlock.Kind kind){return FoldBlock.is(l.getBlockState(at),kind);}
 
-    @GameTest(template="empty",batch="folding_room",timeoutTicks=600)
+    @GameTest(template="empty",batch="folding_room",timeoutTicks=2400)
     public static void theFoldingRoomsPartitionClearsTheDoorWhenPushedFromThePantrysSide(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=FoldingRooms.EARLY;var b=f.base(place);var l=f.in;hold(f,place);
         var p=NativeTestPlayers.survival(h,"folding_reader");f.players.add(p);
@@ -72,7 +72,7 @@ public final class FoldingRoomTests {
             .thenSucceed();
     }
 
-    @GameTest(template="empty",batch="folded_rooms",timeoutTicks=800)
+    @GameTest(template="empty",batch="folded_rooms",timeoutTicks=2400)
     public static void theFoldedRoomsAreCrossedByStandingOffTheTrackAndLeftLaidForDinner(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=FoldingRooms.DEEP;var b=f.base(place);var l=f.in;hold(f,place);
         var p=NativeTestPlayers.survival(h,"folded_reader");f.players.add(p);

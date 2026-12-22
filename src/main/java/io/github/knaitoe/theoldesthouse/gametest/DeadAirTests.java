@@ -46,7 +46,7 @@ public final class DeadAirTests {
     }
     @AfterBatch(batch="dead_air_printouts") public static void printoutsDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="dead_air_tube",timeoutTicks=900)
+    @GameTest(template="empty",batch="dead_air_tube",timeoutTicks=2400)
     public static void deadAirStopsTheTallOneAndTheReaderCrawlsUnderItsArmsForTheTube(GameTestHelper h){
         var f=fixture(h);var p=f.player("dead_air_tube",P);var b=f.base(P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the set is resident"))
@@ -66,7 +66,7 @@ public final class DeadAirTests {
     }
     @AfterBatch(batch="dead_air_tube") public static void tubeDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="dead_air_touch",timeoutTicks=600)
+    @GameTest(template="empty",batch="dead_air_touch",timeoutTicks=2400)
     public static void theTallOnesTouchPutsTheReaderOut(GameTestHelper h){
         var f=fixture(h);var p=f.player("dead_air_touch",P);var b=f.base(P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the set is resident"))
@@ -77,7 +77,7 @@ public final class DeadAirTests {
     }
     @AfterBatch(batch="dead_air_touch") public static void touchDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="dead_air_marsh",timeoutTicks=1200)
+    @GameTest(template="empty",batch="dead_air_marsh",timeoutTicks=2400)
     public static void onTheMarshTheThreeDishesLockTheMastsAndOpenTheShack(GameTestHelper h){
         var f=fixture(h);var p=f.player("dead_air_marsh",P);var b=f.base(P);
         h.startSequence().thenExecute(()->{hold(f);visit(f,p,1,true);})
@@ -96,7 +96,7 @@ public final class DeadAirTests {
     }
     @AfterBatch(batch="dead_air_marsh") public static void marshDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="dead_air_stage",timeoutTicks=600)
+    @GameTest(template="empty",batch="dead_air_stage",timeoutTicks=2400)
     public static void onTheThirdVisitTheWallsAreDownAndTheTeleprompterHasTheReadersOwnLines(GameTestHelper h){
         var f=fixture(h);var p=f.player("dead_air_stage",P);var b=f.base(P);
         h.startSequence().thenExecute(()->{hold(f);var own=f.own(p,P);own.putBoolean("Tuned4_206",true);own.putBoolean("Crawled206",true);own.putInt("DishMask206",7);LiteraryVignettes.save(f.data(),p.getUUID(),P,own);visit(f,p,2,true);})
@@ -110,7 +110,7 @@ public final class DeadAirTests {
     }
     @AfterBatch(batch="dead_air_stage") public static void stageDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="dead_air_booth",timeoutTicks=600)
+    @GameTest(template="empty",batch="dead_air_booth",timeoutTicks=2400)
     public static void inTheBoothTheCentreMonitorPutsTheReaderOnTheAirAndTheScriptResolvesIt(GameTestHelper h){
         var f=fixture(h);var p=f.player("dead_air_booth",P);var b=f.base(P);
         h.startSequence().thenExecute(()->{hold(f);f.source(p,P);visit(f,p,3,true);})

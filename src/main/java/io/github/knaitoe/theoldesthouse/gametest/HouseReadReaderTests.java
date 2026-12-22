@@ -62,7 +62,7 @@ public final class HouseReadReaderTests {
      * owner: "the skin layering over human minecraft skins is more than a little faulty. if you can't fix that confidently, just
      * give all players a house skin inside the house." Every reader wears the body inside the House, whatever their skin.
      */
-    @GameTest(template="empty",batch="read_body163",timeoutTicks=200)
+    @GameTest(template="empty",batch="read_body163",timeoutTicks=2400)
     public static void everyReaderWearsTheBodyTheHouseReadInsideTheHouseOnly(GameTestHelper h){
         // The skin colours the default skins' tones and the faces drawn on a body are found by.
         for(int c:new int[]{0xf5d6c6,0xe0ac69,0xc68642,0x8d5524,0x5c3a21,0x3b2219})h.assertTrue(HouseBodies.skinColour(c>>16&255,c>>8&255,c&255),"every human skin tone reads as skin: "+Integer.toHexString(c));

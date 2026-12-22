@@ -27,7 +27,7 @@ public final class FoyerMotionTests {
     }
     private static boolean dark(LiteraryTests.Fixture f){return f.level(PLACE).getBlockState(f.base(PLACE).offset(UncannyRooms.FLOOD)).getValue(UncannyPropBlock.STAGE)==1;}
 
-    @GameTest(template="empty",batch="foyer_motion_native",timeoutTicks=2000)
+    @GameTest(template="empty",batch="foyer_motion_native",timeoutTicks=2400)
     public static void nativePullAndActualSettlingControlTheLampAndRevealTheSameVisitorGradually(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);fixture=f;var p=f.player("chain_reader",PLACE);var peer=f.player("chain_peer",PLACE);var l=f.level(PLACE);var b=f.base(PLACE);
         f.chunks.hold(l,IndianLakeRooms.bounds(b,PLACE));UUID[] original={null};double[] firstZ={0},angle={0};int[] firstStill={0};

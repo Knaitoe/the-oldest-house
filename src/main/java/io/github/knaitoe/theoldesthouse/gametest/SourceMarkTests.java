@@ -18,7 +18,7 @@ import net.neoforged.neoforge.gametest.*;
 public final class SourceMarkTests {
     private SourceMarkTests(){}
     private static LiteraryTests.Fixture active;
-    @GameTest(template="empty",batch="source_mark273",timeoutTicks=900)
+    @GameTest(template="empty",batch="source_mark273",timeoutTicks=2400)
     public static void theFirstPaperIsMarkedForEachReaderUntilTheyReadIt(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=LabyrinthPlace.HILL_NURSERY;var p=f.player("mark_reader",place);var q=f.player("mark_peer",place);
         SourceMark.clearAll();

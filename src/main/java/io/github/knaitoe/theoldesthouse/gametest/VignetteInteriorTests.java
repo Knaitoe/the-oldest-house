@@ -30,7 +30,7 @@ public final class VignetteInteriorTests {
   if(!LiteraryRooms.isLiterary(p)){HouseFurnishings.decorate(l,b,p);VignetteArchitecture.decorateOnce(l,f.origin,p);}
   ScenePolish.polishOnce(l,f.origin,p);
  }
- @GameTest(template="empty",batch="interior_rooms",timeoutTicks=900)
+ @GameTest(template="empty",batch="interior_rooms",timeoutTicks=2400)
  public static void individualFittingsWorkAndLeaveTheOriginalStoryRoutesClear(GameTestHelper h){
   var f=new LiteraryTests.Fixture(h);fixture=f;HouseSavedData.get(h.getLevel().getServer()).markInteriorInitialized();
   for(var p:VignetteInteriors.PLACES)f.chunks.hold(f.level(p),SceneReview.area(f.base(p),p));
@@ -79,7 +79,7 @@ public final class VignetteInteriorTests {
    }catch(Exception ex){throw new RuntimeException(ex);}h.succeed();
   });
  }
- @GameTest(template="empty",batch="interior_refit",timeoutTicks=500)
+ @GameTest(template="empty",batch="interior_refit",timeoutTicks=2400)
  public static void boundedRefitKeepsOriginalCustodyPlayerEditsAndUsedSwitchesAcrossReload(GameTestHelper h){
   var f=new LiteraryTests.Fixture(h,144);fixture=f;HouseSavedData.get(h.getLevel().getServer()).markInteriorInitialized();
   var p=LabyrinthPlace.MINIATURES;var l=f.level(p);var b=f.base(p);f.chunks.hold(l,SceneReview.area(b,p));

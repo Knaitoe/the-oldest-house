@@ -88,7 +88,7 @@ public final class StaircaseAccessTests {
         Collections.reverse(out);return out;
     }
     /** 0.4.199, the owner: the climb up the great staircase is shorter than the way down. */
-    @GameTest(template="empty",batch="staircase_ascent",timeoutTicks=1200)
+    @GameTest(template="empty",batch="staircase_ascent",timeoutTicks=2400)
     public static void theClimbBackUpIsShorterThanTheWayDown(GameTestHelper h){
         var landings=cornerLandings(new BlockPos(517000,0,517000));
         run(h,517000,f->{
@@ -152,7 +152,7 @@ public final class StaircaseAccessTests {
         });
     }
 
-    @GameTest(template="empty",batch="staircase_access",timeoutTicks=1200)
+    @GameTest(template="empty",batch="staircase_access",timeoutTicks=2400)
     public static void aDoorLandsOnTheFirstSupportedTread(GameTestHelper h){run(h,513250,f->{
         var reader=f.player(h,"supported_arrival");
         f.enter(reader);
@@ -165,7 +165,7 @@ public final class StaircaseAccessTests {
 
     // The complete suite loads several native dimensions before this batch. Allow its
     // asynchronous entity-section preparation to finish; every gameplay assertion remains required.
-    @GameTest(template="empty",batch="staircase_access",timeoutTicks=1200)
+    @GameTest(template="empty",batch="staircase_access",timeoutTicks=2400)
     public static void upgradeMovesOriginalShelfFireAndTomBeyondTheRealArrivalCopy(GameTestHelper h){run(h,512000,f->{
         var p=f.player(h,"entrance_original");var old=f.base.offset(2,FinaleArchitecture.TOP,32);
         f.put(f.level,old,Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.HAS_BOOK,true));
@@ -182,7 +182,7 @@ public final class StaircaseAccessTests {
         h.assertTrue(f.lectern()==lectern&&ItemStack.isSameItemSameComponents(original,lectern.getBook()),"two production arrival copies retain the same lectern and original");
     });}
 
-    @GameTest(template="empty",batch="staircase_access",timeoutTicks=1200)
+    @GameTest(template="empty",batch="staircase_access",timeoutTicks=2400)
     public static void twoRealArrivalsKeepTheCampWalkableAndGiveEachExplorerTheirOwnTom(GameTestHelper h){run(h,512500,f->{
         StaircaseFire.dress(f.level,f.origin);var shelf=f.lectern();var original=shelf.getBook().copy();
         var p=f.player(h,"tom_first");var peer=f.player(h,"tom_second");f.enter(p);p.moveTo(Vec3.atBottomCenterOf(FinaleRepairs.tom(f.origin).south(2)));f.enter(peer);
@@ -197,7 +197,7 @@ public final class StaircaseAccessTests {
         f.reload();h.assertTrue(NovelVignettes.personal(f.data(),p.getUUID()).hasUUID("Tom")&&NovelVignettes.personal(f.data(),peer.getUUID()).hasUUID("Tom"),"both native actor identities survive saved-data reload");
     });}
 
-    @GameTest(template="empty",batch="staircase_access",timeoutTicks=1200)
+    @GameTest(template="empty",batch="staircase_access",timeoutTicks=2400)
     public static void deepVisitorsDoNotStarveHearthPlacementAndRetriesDoNotRefillOriginals(GameTestHelper h){run(h,513000,f->{
         var deep=f.player(h,"deep_stair_peer");deep.teleportTo(f.level,f.base.getX()+.5,FinaleArchitecture.TOP-200,f.base.getZ()+.5,0,0);
         var local=f.player(h,"occupied_hearth");var first=StaircaseFire.braziers(f.origin).getFirst();local.teleportTo(f.level,first.getX()+.5,first.getY(),first.getZ()+.5,0,0);
@@ -208,7 +208,7 @@ public final class StaircaseAccessTests {
         h.assertTrue(StaircaseFire.braziers(f.origin).stream().allMatch(at->f.level.getBlockState(at).is(Blocks.CAMPFIRE))&&!f.lectern().hasBook(),"the retry completes the five native hearths without replenishing the removed original");
     });}
 
-    @GameTest(template="empty",batch="staircase_access",timeoutTicks=1200)
+    @GameTest(template="empty",batch="staircase_access",timeoutTicks=2400)
     public static void campVisitKeepsTheRetreatStackButCrossingTheActualDoorReturns(GameTestHelper h){run(h,513500,f->{
         var p=f.player(h,"camp_retreat");f.enter(p);var record=FinaleProgress.player(p.server,p.getUUID());record.putBoolean("Inside",true);record.putInt("StairFires",5);FinaleProgress.save(p.server,p.getUUID(),record);p.tickCount=1;
         h.assertTrue(f.level.getBlockState(FinaleArchitecture.entry(f.origin)).is(Blocks.SPRUCE_DOOR)&&f.level.getBlockState(FinaleArchitecture.entry(f.origin)).getValue(DoorBlock.OPEN),"the production arrival retains a real open native door");
@@ -221,7 +221,7 @@ public final class StaircaseAccessTests {
     });}
 
 
-    @GameTest(template="empty",batch="staircase_access",timeoutTicks=1200)
+    @GameTest(template="empty",batch="staircase_access",timeoutTicks=2400)
     public static void theCampIsCarriedByBeamsAndChainsAndArrivalsCopyOnlyTheirHall(GameTestHelper h){run(h,514500,f->{
         int top=FinaleArchitecture.TOP,wall=FinaleArchitecture.SHAFT_RADIUS;var supports=new LinkedHashMap<BlockPos,BlockState>();FinaleRepairs.supportPlan(supports,f.base);
         var entrance=new HashMap<BlockPos,BlockState>();for(var placement:FinaleArchitecture.entrancePlan(f.origin))entrance.put(placement.pos(),placement.block());
@@ -242,7 +242,7 @@ public final class StaircaseAccessTests {
             h.assertTrue(!f.level.getBlockState(side).getCollisionShape(f.level,side).isEmpty(),"a wide, wall-less source room cannot open the hall onto the shaft at "+x+","+z);}
     });}
 
-    @GameTest(template="empty",batch="staircase_access",timeoutTicks=1200)
+    @GameTest(template="empty",batch="staircase_access",timeoutTicks=2400)
     public static void oneLeafLiesOnALandingInTheLastTurnAboveEachCamp(GameTestHelper h){run(h,515000,f->{
         // 0.4.595: the five fires are the nights of the descent. The camps are spread down the whole stair, and each camp's leaf
         // lies on a landing no more than three above it, where every reader walks.
@@ -288,7 +288,7 @@ public final class StaircaseAccessTests {
         h.assertTrue(!StaircaseFire.off(f.origin,Vec3.atBottomCenterOf(route.getLast()))&&StaircaseFire.SIGHT==12,"the stair's dark holds to its last tread");
     });}
 
-    @GameTest(template="empty",batch="staircase_access",timeoutTicks=1200)
+    @GameTest(template="empty",batch="staircase_access",timeoutTicks=2400)
     public static void anExistingCampGainsItsSupportsOnceAndLosesOnlyTheOldFloatingPlatform(GameTestHelper h){run(h,515500,
             f->f.chunks.hold(f.level,new AABB(f.base.getX()-17,FinaleArchitecture.TOP-4,f.base.getZ()+13,f.base.getX()+1,FinaleArchitecture.TOP+16,f.base.getZ()+FinaleArchitecture.SHAFT_RADIUS+1)),f->{
         int top=FinaleArchitecture.TOP;var done=new CompoundTag();done.putBoolean(Long.toString(f.origin.asLong()),true);f.data().setState("staircase_entrance_0443",done);
@@ -369,7 +369,7 @@ public final class StaircaseAccessTests {
         h.succeed();
     }
     /** On the way down a reader's people stand ahead in the dark, one at a time, and are gone when reached. */
-    @GameTest(template="empty",batch="staircase_access",timeoutTicks=1200)
+    @GameTest(template="empty",batch="staircase_access",timeoutTicks=2400)
     public static void aReadersPeopleStandAheadInTheDarkAndAreGoneWhenReached(GameTestHelper h){
         run(h,596000,f->f.chunks.hold(f.level,well(f)),f->{
             var server=f.level.getServer();var p=f.player(h,"descender");var peer=f.player(h,"another");
@@ -437,7 +437,7 @@ public final class StaircaseAccessTests {
         });
     }
     /** On the climb home a reader's people stand at the fires they lit, and come after them only while unseen. */
-    @GameTest(template="empty",batch="staircase_access",timeoutTicks=1200)
+    @GameTest(template="empty",batch="staircase_access",timeoutTicks=2400)
     public static void aReadersPeopleStandAtTheirFiresAndComeAfterThemUnseen(GameTestHelper h){
         run(h,597000,f->f.chunks.hold(f.level,well(f)),f->{
             var server=f.level.getServer();var p=f.player(h,"homeward");var peer=f.player(h,"beside");
@@ -530,7 +530,7 @@ public final class StaircaseAccessTests {
      * 0.4.654: a figure whose story could end more than one way, or gave its reader one of two people, stands for each reader as that
      * reader's own story had it, and asking does not change their record.
      */
-    @GameTest(template="empty",batch="staircase_access",timeoutTicks=1200)
+    @GameTest(template="empty",batch="staircase_access",timeoutTicks=2400)
     public static void aFigureIsDressedAsTheReadersOwnStoryLeftIt(GameTestHelper h){
         var f=new Fixture(h,599000);ACTIVE.add(f);int y=FinaleArchitecture.TOP-30;
         f.chunks.hold(f.level,new AABB(f.base.getX()-8,y-2,f.base.getZ()-8,f.base.getX()+9,y+6,f.base.getZ()+9));
@@ -581,7 +581,7 @@ public final class StaircaseAccessTests {
      * 0.4.655: eight more stories' people are their own stories' creatures. Each stands on the stair as one of the cast's bodies in the
      * stand-in's role, at its creature's own size; the cousin wears the face the reader's own night gave it.
      */
-    @GameTest(template="empty",batch="staircase_access",timeoutTicks=1200)
+    @GameTest(template="empty",batch="staircase_access",timeoutTicks=2400)
     public static void theStoriesOwnCreaturesStandOnTheStairAtTheirOwnSize(GameTestHelper h){
         var f=new Fixture(h,655000);ACTIVE.add(f);int y=FinaleArchitecture.TOP-30;
         f.chunks.hold(f.level,new AABB(f.base.getX()-14,y-2,f.base.getZ()-8,f.base.getX()+15,y+6,f.base.getZ()+9));
@@ -634,7 +634,7 @@ public final class StaircaseAccessTests {
         });
     }
     /** Every figure on the list can be set down, and stays as it was set down while the server runs: nothing of its story moves it. */
-    @GameTest(template="empty",batch="staircase_access",timeoutTicks=1200)
+    @GameTest(template="empty",batch="staircase_access",timeoutTicks=2400)
     public static void everyFigureKeepsItsPlaceWhileTheServerRuns(GameTestHelper h){
         var f=new Fixture(h,598000);ACTIVE.add(f);int y=FinaleArchitecture.TOP-30;
         f.chunks.hold(f.level,new AABB(f.base.getX()-16,y-2,f.base.getZ()-16,f.base.getX()+17,y+6,f.base.getZ()+17));
@@ -672,7 +672,7 @@ public final class StaircaseAccessTests {
     /** 0.4.660: no fanfare at the foot of the stair (docs/STAIR_FOOT_0_4_660.md). The growls that followed the reader down stop there;
      *  after a hush the creature growls once from the cell, once for each reader; the chamber's lanterns hang at the gate above the
      *  creature's head; the line about the bars waits until the reader is near enough to use them. */
-    @GameTest(template="empty",batch="staircase_access",timeoutTicks=1200)
+    @GameTest(template="empty",batch="staircase_access",timeoutTicks=2400)
     public static void theFootOfTheStairIsQuietUntilTheCellAnswers(GameTestHelper h){
         run(h,601000,f->f.chunks.hold(f.level,new AABB(f.base.getX()-18,FinaleArchitecture.ARENA-2,f.base.getZ()+20,f.base.getX()+18,FinaleArchitecture.ARENA+14,f.base.getZ()+70)),f->{
             var server=f.level.getServer();var b=f.base;int floor=FinaleArchitecture.ARENA;

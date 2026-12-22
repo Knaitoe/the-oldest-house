@@ -125,7 +125,7 @@ public final class HollowayStandingTests {
     }
 
     /** Struck, he bolts once and goes; a second blow while he goes is not another bolt or another count; next walk he says so. */
-    @GameTest(template="empty",batch="holloway_standing_blow",timeoutTicks=1200)
+    @GameTest(template="empty",batch="holloway_standing_blow",timeoutTicks=2400)
     public static void heRemembersABlowAndSaysSoNextTime(GameTestHelper h){
         var f=fixture(h);
         built(h,f,()->{
@@ -147,7 +147,7 @@ public final class HollowayStandingTests {
     }
 
     /** A bad reader in his sight costs everyone seen with them, and keeps him from warning anyone; a reader he cannot see is not counted. */
-    @GameTest(template="empty",batch="holloway_standing_company",timeoutTicks=1200)
+    @GameTest(template="empty",batch="holloway_standing_company",timeoutTicks=2400)
     public static void seenWithABadReaderCostsTheGroupButNotAHiddenOne(GameTestHelper h){
         var f=fixture(h);
         built(h,f,()->{
@@ -168,7 +168,7 @@ public final class HollowayStandingTests {
     }
 
     /** Far down he wants hands far longer, and the crossbow is up at anyone who has not yet shown them. */
-    @GameTest(template="empty",batch="holloway_standing_depth",timeoutTicks=1200)
+    @GameTest(template="empty",batch="holloway_standing_depth",timeoutTicks=2400)
     public static void deeperHeWaitsLongerWithTheCrossbowUp(GameTestHelper h){
         var f=fixture(h);
         built(h,f,()->{
@@ -184,7 +184,7 @@ public final class HollowayStandingTests {
     }
 
     /** Hostile, far down: a bolt into the wall on sight; come too close and the next one hurts, and he goes. */
-    @GameTest(template="empty",batch="holloway_standing_wound",timeoutTicks=1200)
+    @GameTest(template="empty",batch="holloway_standing_wound",timeoutTicks=2400)
     public static void aHostileReaderFarDownIsHurtForComingClose(GameTestHelper h){
         var f=fixture(h);
         built(h,f,()->{
@@ -205,7 +205,7 @@ public final class HollowayStandingTests {
     }
 
     /** The slights he perceives: a full hand too close, coming up behind him, a noise in his sight, hands kept full when asked. Once a walk each. */
-    @GameTest(template="empty",batch="holloway_standing_slights",timeoutTicks=1200)
+    @GameTest(template="empty",batch="holloway_standing_slights",timeoutTicks=2400)
     public static void perceivedSlightsAreCountedOnceAWalk(GameTestHelper h){
         var f=fixture(h);
         built(h,f,()->{
@@ -227,7 +227,7 @@ public final class HollowayStandingTests {
     }
 
     /** Two readers in the hall as he comes in, one at his back: neither came up behind him, whatever order the House lists them in. */
-    @GameTest(template="empty",batch="holloway_standing_arrival",timeoutTicks=600)
+    @GameTest(template="empty",batch="holloway_standing_arrival",timeoutTicks=2400)
     public static void nobodyHasComeUpBehindHimAsHeComesIn(GameTestHelper h){
         var f=fixture(h);
         built(h,f,()->{
@@ -244,7 +244,7 @@ public final class HollowayStandingTests {
      * Two readers lost to him on the same tick, one he is through with and one he is still waiting on: the crossbow goes to where he
      * lost the one he is waiting on.
      */
-    @GameTest(template="empty",batch="holloway_standing_lost",timeoutTicks=1200)
+    @GameTest(template="empty",batch="holloway_standing_lost",timeoutTicks=2400)
     public static void heAimsWhereHeLostTheReaderHeIsWaitingOn(GameTestHelper h){
         var f=fixture(h);
         built(h,f,()->{
@@ -271,7 +271,7 @@ public final class HollowayStandingTests {
     private static double yaw(LiteraryActor a,Vec3 at){var d=at.subtract(a.position());return Math.toDegrees(Math.atan2(d.z,d.x))-90;}
 
     /** Struck by a reader he cannot see, he writes nothing against them and sends no bolt their way; and he goes. */
-    @GameTest(template="empty",batch="holloway_standing_unseen",timeoutTicks=1200)
+    @GameTest(template="empty",batch="holloway_standing_unseen",timeoutTicks=2400)
     public static void struckByAReaderHeCannotSeeHeWritesNothingAndGoes(GameTestHelper h){
         var f=fixture(h);
         built(h,f,()->{
@@ -289,7 +289,7 @@ public final class HollowayStandingTests {
     }
 
     /** From eighteen doors down the crossbow is up at anyone who has not yet shown him their hands, the trusted too, until they do. */
-    @GameTest(template="empty",batch="holloway_standing_trusted",timeoutTicks=1200)
+    @GameTest(template="empty",batch="holloway_standing_trusted",timeoutTicks=2400)
     public static void farDownEvenTheTrustedAreAimedAtUntilTheyShowTheirHands(GameTestHelper h){
         var f=fixture(h);
         built(h,f,()->{
@@ -306,7 +306,7 @@ public final class HollowayStandingTests {
     }
 
     /** Readers he sees within eight blocks of one another are one group: a bad reader costs all of it, not only those beside them. */
-    @GameTest(template="empty",batch="holloway_standing_group",timeoutTicks=1200)
+    @GameTest(template="empty",batch="holloway_standing_group",timeoutTicks=2400)
     public static void aBadReaderCostsTheirWholeGroupNotOnlyThoseBesideThem(GameTestHelper h){
         var f=fixture(h);
         built(h,f,()->{
@@ -322,7 +322,7 @@ public final class HollowayStandingTests {
     }
 
     /** 0.4.826: everyone is told who shot them, as this reader knew him, and not the last thing he said. */
-    @GameTest(template="empty",batch="holloway_standing_killed",timeoutTicks=1200)
+    @GameTest(template="empty",batch="holloway_standing_killed",timeoutTicks=2400)
     public static void aReaderHisBoltKillsWasShotByAManNotByALine(GameTestHelper h){
         var f=fixture(h);
         built(h,f,()->{

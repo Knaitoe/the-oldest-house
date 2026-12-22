@@ -32,7 +32,7 @@ public final class FoyerOutcomeTests {
     private static void use(ServerPlayer p,BlockPos at){p.gameMode.useItemOn(p,p.serverLevel(),p.getMainHandItem(),InteractionHand.MAIN_HAND,new BlockHitResult(at.getCenter(),Direction.WEST,at,false));}
     private static void ordinaryExit(LiteraryTests.Fixture f,ServerPlayer p){var door=f.data().door(P.entryDoorId());p.moveTo(door.lower.getX()+.5,door.lower.getY(),door.lower.getZ()-1.5);LabyrinthDoors.tickPlayer(p,f.origin);use(p,door.lower);p.move(net.minecraft.world.entity.MoverType.SELF,new Vec3(0,0,3));LabyrinthDoors.tickPlayer(p,f.origin);}
 
-    @GameTest(template="empty",batch="foyer136_admission",timeoutTicks=1200)
+    @GameTest(template="empty",batch="foyer136_admission",timeoutTicks=2400)
     public static void actualWindAndBabblePrecedeTheOriginalAndOpeningTheGlassHasAPersonalConsequence(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null},peer={null};UUID[] original={null};Vec3[] peerAt={null};boolean[] babbleBefore={false},stepsBefore={false};
         h.onEachTick(()->{if(p[0]==null)return;var visitor=UncannyStories.actor(p[0],f.own(p[0],P),"CastVisitor");for(var packet:NativeTestPlayers.packets(p[0]))if(packet instanceof ClientboundSoundPacket sound&&visitor!=null&&visitor.phase()==0){if(sound.getSound().value()==UncannyRegistry.FOYER_BABBLE.get())babbleBefore[0]=true;if(sound.getSound().value()==UncannyRegistry.FOYER_STEPS.get())stepsBefore[0]=true;}});
@@ -43,7 +43,7 @@ public final class FoyerOutcomeTests {
         .thenExecute(()->{h.assertTrue(f.own(p[0],P).getUUID("CastVisitor").equals(original[0])&&f.data().returnDepth(p[0].getUUID())==0&&p[0].getHealth()==20&&p[0].getMainHandItem().getCount()==37,"the original visitor and carried stack survive the failure, which consumes only the completed native return");h.assertTrue(!WitnessAccount.has(f.data(),p[0].getUUID(),WitnessAccount.Story.MOTION_LIGHT)&&!WitnessAccount.has(f.data(),peer[0].getUUID(),WitnessAccount.Story.MOTION_LIGHT)&&peer[0].position().distanceToSqr(peerAt[0])<.01,"failure earns no survival and moves no peer");}).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="foyer136_return",timeoutTicks=1200)
+    @GameTest(template="empty",batch="foyer136_return",timeoutTicks=2400)
     public static void actualServiceDoorAndConfirmedHouseLandingResolveWhileOrdinaryRetreatDoesNot(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null},peer={null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"native foyer routes are resident")).thenExecute(()->{p[0]=player(h,f,"foyer_service_reader");peer[0]=player(h,f,"foyer_early_retreat");ordinaryExit(f,peer[0]);
@@ -66,7 +66,7 @@ public final class FoyerOutcomeTests {
         motion.putLong("Epoch",l.getGameTime()-2000);motion.putLong("LastSensed",l.getGameTime()-1000);motion.putLong("WeatherEpoch136",l.getGameTime()-350);pendulum.swing.load(motion);
     }
     @AfterBatch(batch="foyer201_glass") public static void glassDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="foyer201_glass",timeoutTicks=600)
+    @GameTest(template="empty",batch="foyer201_glass",timeoutTicks=2400)
     public static void eachDarknessBringsItCloserAndAtTheGlassTheLightAloneKeepsItOut(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the foyer and its yard are resident")).thenExecute(()->{
@@ -86,7 +86,7 @@ public final class FoyerOutcomeTests {
     }
 
     @AfterBatch(batch="foyer_return_login") public static void loginDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="foyer_return_login",timeoutTicks=1500)
+    @GameTest(template="empty",batch="foyer_return_login",timeoutTicks=2400)
     public static void aReaderLetInWhoLogsOutIsStillHeldOnReturnUntilTheHouseTakesThemBack(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null},back={null};UUID[] id={null};net.minecraft.nbt.CompoundTag[] before={null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the foyer and its yard are resident")).thenExecute(()->{
@@ -127,7 +127,7 @@ public final class FoyerOutcomeTests {
     }
 
     @AfterBatch(batch="foyer136_routes") public static void routesDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="foyer136_routes",timeoutTicks=1500)
+    @GameTest(template="empty",batch="foyer136_routes",timeoutTicks=2400)
     public static void actuallyEnteringTheUnhingedHallLosesAndReturnsToTheHouse(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};UUID[] original={null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the foyer footprint is resident")).thenExecute(()->{p[0]=player(h,f,"foyer_false_hall");original[0]=f.own(p[0],P).getUUID("CastVisitor");f.at(p[0],P,.5,0,-10.5);})

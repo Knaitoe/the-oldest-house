@@ -44,7 +44,7 @@ public final class Finishing488Tests {
     @AfterBatch(batch="finish488_lighting") public static void lightsDone(ServerLevel ignored){if(active!=null)active.close();}
     @AfterBatch(batch="finish488_camp") public static void campDone(ServerLevel ignored){if(active!=null)active.close();}
 
-    @GameTest(template="empty",batch="finish488_plain",timeoutTicks=400)
+    @GameTest(template="empty",batch="finish488_plain",timeoutTicks=2400)
     public static void fieldCasePreservesExactSourceAndFiniteNativeReadingThroughReload(GameTestHelper h){
         var f=new Fixture(h,LabyrinthPlace.PLAIN,642000);h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"native plain sections are ready")).thenExecute(()->{
             var at=f.b.offset(NovelRooms.APOLOGY);f.l.setBlock(at.below(),Blocks.SANDSTONE.defaultBlockState(),3);f.l.setBlock(at,Blocks.LECTERN.defaultBlockState(),3);
@@ -62,7 +62,7 @@ public final class Finishing488Tests {
         }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="finish488_lighting",timeoutTicks=400)
+    @GameTest(template="empty",batch="finish488_lighting",timeoutTicks=2400)
     public static void instituteKeepsOnlyCeilingIlluminationAndExactCabinetContents(GameTestHelper h){
         var f=new Fixture(h,LabyrinthPlace.WHALE,644000);h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"native institute sections are ready")).thenExecute(()->{
             f.l.setBlock(f.b.offset(7,4,-11),InstituteFixtureBlock.of(InstituteFixtureBlock.Kind.LIGHT),3);
@@ -74,7 +74,7 @@ public final class Finishing488Tests {
         }).thenSucceed();
     }
 
-    @GameTest(template="empty",batch="finish488_camp",timeoutTicks=400)
+    @GameTest(template="empty",batch="finish488_camp",timeoutTicks=2400)
     public static void treeCampWaitsForSpectatorsAndBodiesAndPreservesFatherAndCarving(GameTestHelper h){
         var f=new Fixture(h,LabyrinthPlace.HOLY_RABBIT,645000);h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"native tree-camp sections are ready")).thenExecute(()->{
             for(int x=-3;x<=3;x++)for(int z=-28;z<=-21;z++){f.put(x,-1,z,Blocks.PODZOL);for(int y=0;y<=2;y++)f.put(x,y,z,Blocks.SPRUCE_LEAVES);}

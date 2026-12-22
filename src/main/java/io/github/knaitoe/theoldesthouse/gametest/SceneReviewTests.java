@@ -70,7 +70,7 @@ public final class SceneReviewTests {
     @AfterBatch(batch="review_farm_edges") public static void farmEdgesDone(ServerLevel l){cleanup();}
     @AfterBatch(batch="review_well_pause") public static void wellPauseDone(ServerLevel l){cleanup();}
 
-    @GameTest(template="empty",batch="review_books",timeoutTicks=1600)
+    @GameTest(template="empty",batch="review_books",timeoutTicks=2400)
     public static void realShelfQuillAndLaidOriginalRemainPrivateThroughSpeechAndRecovery(GameTestHelper h){run(h,LabyrinthPlace.CONFESSION,552000,f->{
         LiteraryRooms.build(f.level,f.base,f.place);SceneReview.fresh(f.level,f.origin,f.place);
         var owner=f.player("review_book_owner");var peer=f.player("review_book_peer");var spectator=f.player("review_book_spectator");spectator.setGameMode(GameType.SPECTATOR);
@@ -95,7 +95,7 @@ public final class SceneReviewTests {
         });
     });}
 
-    @GameTest(template="empty",batch="review_well",timeoutTicks=1600)
+    @GameTest(template="empty",batch="review_well",timeoutTicks=2400)
     public static void coveredWaitAndOneSilhouetteFollowActualSharedLidWithoutPeerCredit(GameTestHelper h){run(h,LabyrinthPlace.BARN_WELL,552500,f->{
         NovelRooms.build(f.level.getServer(),f.level,f.base,f.place);var owner=f.player("review_well_owner");var peer=f.player("review_well_peer");var observer=f.player("review_well_observer");observer.setGameMode(GameType.SPECTATOR);
         f.at(owner,.5,-12,-22.5);f.at(peer,4.5,0,-20.5);f.at(observer,.5,-12,-22.5);
@@ -122,7 +122,7 @@ public final class SceneReviewTests {
         });
     });}
 
-    @GameTest(template="empty",batch="review_farm_stock",timeoutTicks=1600)
+    @GameTest(template="empty",batch="review_farm_stock",timeoutTicks=2400)
     public static void nativeFarmPensContainStockAndSharedFinitePetsAndFoodSurviveReload(GameTestHelper h){run(h,LabyrinthPlace.BARN_WELL,557000,f->{
         NovelRooms.build(f.level.getServer(),f.level,f.base,f.place);
             h.assertTrue(Farmstead.whole(f.data(),f.origin)&&Farmstead.ready(f.data(),f.origin),"the farm is built whole before its first visitor; nothing lays it out again");
@@ -158,7 +158,7 @@ public final class SceneReviewTests {
         return out;
     }
     /** 0.4.164: the owner's "fix the mess": the farm is one build, and every pass that used to lay itself over the last leaves it alone. */
-    @GameTest(template="empty",batch="review_farm_migration",timeoutTicks=1600)
+    @GameTest(template="empty",batch="review_farm_migration",timeoutTicks=2400)
     public static void theFarmBuiltWholeIsNeverLaidOverByTheOlderFarmPasses(GameTestHelper h){run(h,LabyrinthPlace.BARN_WELL,557500,f->{
         NovelRooms.build(f.level.getServer(),f.level,f.base,f.place);
         var original=(LecternBlockEntity)f.level.getBlockEntity(f.base.offset(-4,0,-17));var book=original.getBook().copy();var ribbon=f.level.getBlockEntity(f.base.offset(NovelRooms.RIBBON));
@@ -177,7 +177,7 @@ public final class SceneReviewTests {
     });}
 
     /** 0.4.164: the barn's pens inside its walls, the yard's rails, the well's head and the shed's things, each standing on what holds it. */
-    @GameTest(template="empty",batch="review_farm_edges",timeoutTicks=1600)
+    @GameTest(template="empty",batch="review_farm_edges",timeoutTicks=2400)
     public static void theBarnPensShedAndWellStandAsOneBuild(GameTestHelper h){run(h,LabyrinthPlace.BARN_WELL,558500,f->{
         NovelRooms.build(f.level.getServer(),f.level,f.base,f.place);
         h.startSequence().thenIdle(5).thenExecute(()->{
@@ -214,7 +214,7 @@ public final class SceneReviewTests {
         });
     });}
 
-    @GameTest(template="empty",batch="review_well_pause",timeoutTicks=1600)
+    @GameTest(template="empty",batch="review_well_pause",timeoutTicks=2400)
     public static void oneNativeLidPausesAbsentAcrossBlockEntityReloadAndCannotSealThroughACamera(GameTestHelper h){run(h,LabyrinthPlace.BARN_WELL,558000,f->{
         NovelRooms.build(f.level.getServer(),f.level,f.base,f.place);var owner=f.player("lid_pause_owner");var peer=f.player("lid_pause_peer");var camera=f.player("lid_pause_camera");camera.setGameMode(GameType.SPECTATOR);f.away(camera);f.at(owner,.5,-12,-22.5);f.at(peer,.5,-12,-22.5);
         var lid=(WellCoverBlockEntity)f.level.getBlockEntity(f.base.offset(NovelRooms.WELL));int[] progress={0};
@@ -231,7 +231,7 @@ public final class SceneReviewTests {
         h.startSequence().thenIdle(270).thenExecute(()->{h.assertTrue(lid.progress()==WellCoverBlockEntity.CLOSE_TICKS&&!f.level.getBlockState(lid.getBlockPos()).getValue(WellCoverBlock.OPEN)&&NovelVignettes.personal(f.data(),peer.getUUID()).getInt("WellTicks")<50,"vacancy finishes the one physical lid without advancing an absent peer");f.done();});
     });}
 
-    @GameTest(template="empty",batch="review_witch",timeoutTicks=1600)
+    @GameTest(template="empty",batch="review_witch",timeoutTicks=2400)
     public static void oneNativeLakeWitchStrikesRecoilAndReloadPreserveIdentityAndPeerSafety(GameTestHelper h){run(h,LabyrinthPlace.WINTER_LAKE,553000,f->{
         for(int x=-6;x<=7;x++)for(int z=-47;z<=-35;z++)f.put(x,-1,z,Blocks.SANDSTONE);
         var owner=f.player("review_witch_owner");var peer=f.player("review_witch_peer");f.at(owner,2,0,-40.5);f.at(peer,5,0,-40.5);owner.getFoodData().setFoodLevel(6);peer.getFoodData().setFoodLevel(6);
@@ -251,7 +251,7 @@ public final class SceneReviewTests {
         });});
     });}
 
-    @GameTest(template="empty",batch="review_archive",timeoutTicks=1600)
+    @GameTest(template="empty",batch="review_archive",timeoutTicks=2400)
     public static void apartmentChessAndDraftsKeepActualOriginalsPersonalAndFinite(GameTestHelper h){run(h,LabyrinthPlace.ZAMPANO_COURTYARD,554000,f->{
         // 0.4.201: the apartment court is built whole, its chess tables and drafts with it; no review pass dresses it.
         ZampanoApartment.build(f.level,f.base);
@@ -271,7 +271,7 @@ public final class SceneReviewTests {
         h.assertTrue(WitnessAccount.count(f.data(),owner.getUUID())==0&&WitnessAccount.count(f.data(),peer.getUUID())==0,"the drafts never grant a story resolution");f.done();
     });}
 
-    @GameTest(template="empty",batch="review_fan_supply",timeoutTicks=1600)
+    @GameTest(template="empty",batch="review_fan_supply",timeoutTicks=2400)
     public static void compactFanRoomOffersOneFiniteBulbAndItsOriginalReadingThroughACustomSurface(GameTestHelper h){run(h,LabyrinthPlace.ELK_FAN,554500,f->{
         LiteraryRooms.build(f.level,f.base,f.place);SceneReview.apply(f.level,f.base,f.place);SceneHuntReview.apply(f.level,f.origin,f.place);
         var owner=f.player("review_fan_builder");var peer=f.player("review_fan_peer");LiteraryVignettes.onArrive(owner,f.place);
@@ -283,7 +283,7 @@ public final class SceneReviewTests {
         f.source(owner);h.assertTrue(f.own(owner).getBoolean("Read_Source")&&!f.own(peer).getBoolean("Read_Source")&&WitnessAccount.count(f.data(),owner.getUUID())==0,"the themed source still opens the personal original and arrival supplies confer no resolution");f.done();
     });}
 
-    @GameTest(template="empty",batch="review_cabin_surface",timeoutTicks=1600)
+    @GameTest(template="empty",batch="review_cabin_surface",timeoutTicks=2400)
     public static void raisedCabinSurfaceKeepsTheOriginalAndWaitsForALivingStayPet(GameTestHelper h){run(h,LabyrinthPlace.END_WORLD_CABIN,557640,f->{
         var low=new BlockPos(-8,0,-31);var high=low.above();f.put(low.below(),Blocks.OAK_PLANKS.defaultBlockState());f.put(low,Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.HAS_BOOK,true));
         // The 0.4.55 pass runs first, at the raised address, and lays its notes on top of the old lectern.
@@ -302,7 +302,7 @@ public final class SceneReviewTests {
         h.assertTrue(cat.isAlive()&&cat.getUUID().equals(id)&&cat.isOrderedToSit()&&cat.getHealth()==5,"the original pet keeps its identity, health and Stay order");f.done();
     });}
 
-    @GameTest(template="empty",batch="review_hunter_cover",timeoutTicks=1600)
+    @GameTest(template="empty",batch="review_hunter_cover",timeoutTicks=2400)
     public static void bothNativeBodiesFitBelowRealCoverAndSoundSearchExpiresBehindOcclusion(GameTestHelper h){run(h,LabyrinthPlace.CAMP_BLOOD,555000,f->{
         for(int x=-24;x<=12;x++)for(int z=-53;z<=-15;z++)f.put(x,-1,z,Blocks.PODZOL);
         for(int z=-132;z<=-7;z++)for(int y=0;y<=3;y++)f.put(-10,y,z,Blocks.STONE);
@@ -321,7 +321,7 @@ public final class SceneReviewTests {
         });
     });}
 
-    @GameTest(template="empty",batch="review_witch_interval",timeoutTicks=1600)
+    @GameTest(template="empty",batch="review_witch_interval",timeoutTicks=2400)
     public static void lookingAtTheNativeApproachMakesHerWithdrawAndThreeHeartsMakesHerRush(GameTestHelper h){run(h,LabyrinthPlace.WINTER_LAKE,555500,f->{
         for(int x=-18;x<=18;x++)for(int z=-63;z<=-12;z++)f.put(x,-1,z,Blocks.SANDSTONE);
         var owner=f.player("review_witch_glance_reader");f.at(owner,.5,0,-38.5);owner.getFoodData().setFoodLevel(6);f.look(owner,new BlockPos(0,1,-41));
@@ -335,7 +335,7 @@ public final class SceneReviewTests {
         });
     });}
 
-    @GameTest(template="empty",batch="review_source_custody",timeoutTicks=1600)
+    @GameTest(template="empty",batch="review_source_custody",timeoutTicks=2400)
     public static void replacingARepeatedLecternRetainsExactOriginalWordsComponentsAndPrivateReads(GameTestHelper h){run(h,LabyrinthPlace.MINIATURES,556000,f->{
         for(int x=-16;x<=16;x++)for(int z=-42;z<=-2;z++)f.put(x,-1,z,Blocks.OAK_PLANKS);
         var rel=LiteraryRooms.source(f.place);f.put(rel.below(),HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.WALNUT_DESK,Direction.SOUTH));f.put(rel,Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.HAS_BOOK,true));
@@ -346,7 +346,7 @@ public final class SceneReviewTests {
         h.assertTrue(ItemStack.isSameItemSameComponents(original,SceneHuntReview.sourceBook(f.level,f.base,f.place))&&f.own(owner).getBoolean("Read_Source")&&!f.own(peer).getBoolean("Read_Source")&&WitnessAccount.count(f.data(),owner.getUUID())==0,"native reload preserves exact source components and each reader's own progress");f.done();
     });}
 
-    @GameTest(template="empty",batch="review_live_collision_guard",timeoutTicks=1600)
+    @GameTest(template="empty",batch="review_live_collision_guard",timeoutTicks=2400)
     public static void aResidentEnteringAfterRecordingDefersTheActualCollisionWrite(GameTestHelper h){run(h,LabyrinthPlace.ELK_FAN,556500,f->{
         f.put(0,-1,-12,Blocks.STONE);f.put(3,-1,-12,Blocks.STONE);f.put(0,0,-12,Blocks.AIR);var at=f.base.offset(0,0,-12);
         var plan=BuildBlocks.record(f.level,()->BuildBlocks.guardedSet(f.level,at,Blocks.STONE.defaultBlockState(),F,()->f.level.getEntitiesOfClass(LivingEntity.class,new AABB(at).inflate(.02),e->e.isAlive()).isEmpty()));

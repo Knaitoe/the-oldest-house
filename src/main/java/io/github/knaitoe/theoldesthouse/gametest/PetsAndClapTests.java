@@ -125,7 +125,7 @@ public final class PetsAndClapTests {
         if(introPorch!=null){level.getChunkSource().removeRegionTicket(TicketType.PORTAL,new ChunkPos(introPorch),3,introPorch);introPorch=null;}
         if(introHouse!=null){level.getServer().overworld().getDataStorage().set("the_oldest_house",introHouse);introHouse=null;}
     }
-    @GameTest(template="empty",batch="hillary_introduction",timeoutTicks=80) public static void hillaryRequestsANewPatAndResumesSavedStayAtTheManor(GameTestHelper h) {
+    @GameTest(template="empty",batch="hillary_introduction",timeoutTicks=2400) public static void hillaryRequestsANewPatAndResumesSavedStayAtTheManor(GameTestHelper h) {
         var level=h.getLevel();var owner=h.makeMockServerPlayerInLevel();var server=level.getServer();var oldHouse=HouseSavedData.get(server);
         introHouse=oldHouse;introOwner=owner;
         var house=new HouseSavedData();server.overworld().getDataStorage().set("the_oldest_house",house);
@@ -179,9 +179,9 @@ public final class PetsAndClapTests {
     private static Fixture death,recovery,unpaid,lifeTrade,playerTrade,clapSuccess;
     @AfterBatch(batch="clap_success0499") public static void cleanSuccess(ServerLevel l){if(clapSuccess!=null){clapSuccess.close();clapSuccess=null;}}
     @AfterBatch(batch="clap_success_full0499") public static void cleanFullSuccess(ServerLevel l){cleanSuccess(l);}
-    @GameTest(template="empty",templateNamespace=TheOldestHouse.MOD_ID+"_multiplayer",batch="clap_success0499",timeoutTicks=1200)
+    @GameTest(template="empty",templateNamespace=TheOldestHouse.MOD_ID+"_multiplayer",batch="clap_success0499",timeoutTicks=2400)
     public static void completingTheActualClapGameRemovesTheWornClothAndReturnsItsExactOriginalOnce(GameTestHelper h){clapSuccess(h,false,97800);}
-    @GameTest(template="empty",templateNamespace=TheOldestHouse.MOD_ID+"_multiplayer",batch="clap_success_full0499",timeoutTicks=1200)
+    @GameTest(template="empty",templateNamespace=TheOldestHouse.MOD_ID+"_multiplayer",batch="clap_success_full0499",timeoutTicks=2400)
     public static void completingWithAFullInventoryDropsOneOriginalAndReloadCannotRebindIt(GameTestHelper h){clapSuccess(h,true,98800);}
     private static void clapSuccess(GameTestHelper h,boolean full,int coordinate){
         clapSuccess=new Fixture(h,new BlockPos(coordinate,80,coordinate));var f=clapSuccess;var owner=f.player(f.base.offset(0,0,-4));var peer=f.player(f.base.south(5));

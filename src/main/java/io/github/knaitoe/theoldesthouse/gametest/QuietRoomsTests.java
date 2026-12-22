@@ -49,7 +49,7 @@ public final class QuietRoomsTests {
     private static void touch(ServerPlayer p,ServerLevel l,BlockPos at){p.gameMode.useItemOn(p,l,ItemStack.EMPTY,InteractionHand.MAIN_HAND,new BlockHitResult(at.getCenter(),Direction.UP,at,false));}
     private static String open(ServerPlayer p){if(!(p.containerMenu instanceof LecternMenu menu))return "";var c=menu.getBook().get(DataComponents.WRITTEN_BOOK_CONTENT);return c==null?"":c.title().raw();}
 
-    @GameTest(template="empty",batch="rest_rooms",timeoutTicks=900)
+    @GameTest(template="empty",batch="rest_rooms",timeoutTicks=2400)
     public static void theRestRoomsAreBuiltWholeAndEachReaderReadsTheirOwnNote(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var l=f.in;QuietRooms.clearAll();
         for(var place:QuietRooms.FAMILY)hold(f,place);

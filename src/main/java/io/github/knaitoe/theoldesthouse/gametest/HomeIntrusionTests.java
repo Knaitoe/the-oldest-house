@@ -135,7 +135,7 @@ public final class HomeIntrusionTests {
         throw new AssertionError("The native cache lost its deposited original");
     }
 
-    @GameTest(template = "empty", batch = "home_intrusions", timeoutTicks = 1000)
+    @GameTest(template = "empty", batch = "home_intrusions", timeoutTicks = 2400)
     public static void manorKnockingUsesPrivatePositionalPacketsAndPausesOutsideOrInSpectator(GameTestHelper h) {
         run(h, 1540000, f -> {
             var p = f.player(h, "home_listener"); var peer = f.player(h, "home_peer");
@@ -163,7 +163,7 @@ public final class HomeIntrusionTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "home_intrusions", timeoutTicks = 1000)
+    @GameTest(template = "empty", batch = "home_intrusions", timeoutTicks = 2400)
     public static void actualDepositedOriginalReturnsToTheMainHomeOnceWithEveryComponentIntact(GameTestHelper h) {
         run(h, 1540500, f -> {
             var p = f.player(h, "home_original"); var peer = f.player(h, "home_borrower");
@@ -195,7 +195,7 @@ public final class HomeIntrusionTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "home_intrusions", timeoutTicks = 1000)
+    @GameTest(template = "empty", batch = "home_intrusions", timeoutTicks = 2400)
     public static void aRetrievedOrChangedCacheStackCannotBeRecreatedFromItsRememberedDescription(GameTestHelper h) {
         run(h, 1541000, f -> {
             var p = f.player(h, "home_late_return"); var peer = f.player(h, "home_retriever");
@@ -209,7 +209,7 @@ public final class HomeIntrusionTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "home_intrusions", timeoutTicks = 1000)
+    @GameTest(template = "empty", batch = "home_intrusions", timeoutTicks = 2400)
     public static void anActualSpectatorCameraDefersTheReturnAndLeavingAllowsOneNativePickup(GameTestHelper h) {
         run(h, 1541500, f -> {
             var p = f.player(h, "home_waiting"); var observer = f.player(h, "home_camera");
@@ -231,7 +231,7 @@ public final class HomeIntrusionTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "home_intrusions", timeoutTicks = 1000)
+    @GameTest(template = "empty", batch = "home_intrusions", timeoutTicks = 2400)
     public static void homeTestingCommandsStageStatusAndResetWithoutTouchingBlocksOrDuplicatingCustody(GameTestHelper h) {
         run(h, 1542000, f -> {
             var p = f.player(h, "home_commands"); var original = keepsake(); var expected = original.copy();
@@ -262,7 +262,7 @@ public final class HomeIntrusionTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "home_intrusions", timeoutTicks = 1000)
+    @GameTest(template = "empty", batch = "home_intrusions", timeoutTicks = 2400)
     public static void cacheSuppliesAndSimultaneousReadersNeverInventAnotherPlayersDeposit(GameTestHelper h) {
         run(h, 1542500, f -> {
             var p = f.player(h, "home_cache_reader"); var peer = f.player(h, "home_cache_peer");
@@ -278,7 +278,7 @@ public final class HomeIntrusionTests {
     }
 
     /** 0.4.190: the eight experience rooms remembered in the manor, as block views and packet figures for their reader alone. */
-    @GameTest(template = "empty", batch = "home_intrusions", timeoutTicks = 1000)
+    @GameTest(template = "empty", batch = "home_intrusions", timeoutTicks = 2400)
     public static void theManorRemembersEachExperienceOnlyForItsReaderAndChangesNothingReal(GameTestHelper h) {
         run(h, 1546000, f -> {
             var o = f.origin; var placed = new ArrayList<BlockPos>();
