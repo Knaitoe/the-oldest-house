@@ -427,6 +427,12 @@ def courses(seed, palette, edge, widths, lichen=0, crack=False, course=4):
         put(px, x, y, r.choice((C('#6e7a3c'), C('#8a8c4a'), C('#a8a888'))))
     if crack:
         walk(px, r, r.randint(3, 12), r.randint(0, 4), 7, C('#1a1b1e'))
+    # What the courses leave over at the bottom belongs to the last of them: its tiles run on, and its edge is the block's.
+    left = 16 % course; edge_y = 16 - left - 1; rest = random.Random(seed + 500)
+    for y in range(edge_y, edge_y + left):
+        for x in range(16): put(px, x, y, lift(px[x, y - 1][:3], rest.randint(-3, 3)))
+    if left:
+        for x in range(16): put(px, x, 15, C(edge))
     return im
 
 

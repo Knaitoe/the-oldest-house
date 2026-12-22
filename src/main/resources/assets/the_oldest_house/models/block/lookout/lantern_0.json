@@ -1,6 +1,6 @@
 {
   "ambientocclusion": false,
-  "render_type": "minecraft:cutout",
+  "render_type": "minecraft:translucent",
   "textures": {
     "l": "the_oldest_house:block/lookout/lantern_0",
     "c": "the_oldest_house:block/lookout/iron_dark",

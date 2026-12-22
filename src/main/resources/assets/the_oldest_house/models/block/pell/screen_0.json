@@ -1,6 +1,6 @@
 {
   "ambientocclusion": false,
-  "render_type": "minecraft:cutout",
+  "render_type": "minecraft:translucent",
   "textures": {
     "o": "the_oldest_house:block/pell/screen_0",
     "i": "the_oldest_house:block/pell/screen_0",

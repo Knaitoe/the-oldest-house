@@ -1,6 +1,6 @@
 {
   "ambientocclusion": false,
-  "render_type": "minecraft:cutout",
+  "render_type": "minecraft:translucent",
   "textures": {
     "s": "the_oldest_house:block/crossing/stain",
     "particle": "the_oldest_house:block/crossing/stain"

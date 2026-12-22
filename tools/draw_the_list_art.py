@@ -1635,7 +1635,7 @@ def kitchen_model(stage):
                       element([5, -8, 12], [7, 4, 12], {'north': 'o', 'south': 'o'}, uv={'north': [7, 0, 9, 12], 'south': [7, 0, 9, 12]})], t, 'phone_face')
     t.update({'n': 'canisters', 'o': 'toaster'})
     return model(base + [element([1, 16, 10], [12, 26, 15], {'north': 'n', 'south': 'n'}, uv={'north': [1, 6, 15, 16], 'south': [1, 6, 15, 16]}),
-                         element([12.5, 16, 4], [15.5, 20, 10], {'north': 'o', 'south': 'o', 'east': 'o', 'west': 'o', 'up': 'o'})], t, 'counter_top', render=None)
+                         element([12.5, 16, 4], [15.5, 20, 10], {'north': 'o', 'south': 'o', 'east': 'o', 'west': 'o', 'up': 'o'})], t, 'counter_top')
 
 
 def table_model(stage):

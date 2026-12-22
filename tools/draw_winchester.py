@@ -901,7 +901,7 @@ def model_json(name):
             glow = GLOWING.get(textures.get(face['texture'][1:], ''))
             if glow:
                 face['neoforge_data'] = {'block_light': glow, 'sky_light': 0}
-    return {'parent': 'minecraft:block/block', 'render_type': 'minecraft:translucent' if name == 'spider_window' else 'minecraft:cutout', 'ambientocclusion': False, 'textures': tex, 'elements': elements}
+    return {'parent': 'minecraft:block/block', 'render_type': 'minecraft:translucent' if name in ('spider_window', 'spare_window') else 'minecraft:cutout', 'ambientocclusion': False, 'textures': tex, 'elements': elements}
 
 
 

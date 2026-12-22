@@ -1305,7 +1305,7 @@ def fitting_models():
                 w = thick[1] - thick[0]
                 els = [element([0, 0, 0], [w, 16, 16], {'east': 'i', 'west': 'o', 'north': 'o', 'south': 'o', 'up': 'o', 'down': 'o'},
                                uv={'north': [0, 0, 1, 16], 'south': [15, 0, 16, 16], 'up': [0, 0, 1, 16], 'down': [0, 0, 1, 16]})]
-            m[f'{name}_{stage}'] = model(els, {'o': o, 'i': i, 'k': 'door_knob'}, o)
+            m[f'{name}_{stage}'] = model(els, {'o': o, 'i': i, 'k': 'door_knob'}, o, 'minecraft:translucent' if name == 'screen' else 'minecraft:cutout')
     for stage, tex in enumerate(('roller', 'roller_rail', 'roller_handle')):
         m[f'roller_{stage}'] = model([element([0, 0, 6], [16, 16, 10], {'north': 'r', 'south': 'r', 'east': 'r', 'west': 'r', 'up': 'r', 'down': 'r'})], {'r': tex}, tex)
     # A window: an aluminium frame in the wall's thickness, and a pane. Clear; blinds down; painted over from inside. Clear glass

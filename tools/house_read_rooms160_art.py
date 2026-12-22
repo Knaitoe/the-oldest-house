@@ -111,7 +111,12 @@ def models(model,cube,faced):
  M('table_end',[C([0,14,0],[16,16,16],'tabletop'),C([1,0,1],[3,14,3],'oak'),C([13,0,1],[15,14,3],'oak'),C([1,12,3],[3,14,15],'oak'),C([13,12,3],[15,14,15],'oak')])
  M('table_mid',[C([0,14,0],[16,16,16],'tabletop'),C([0,12,1],[16,14,3],'oak'),C([0,12,13],[16,14,15],'oak')])
  M('sign',[C([3,0,6],[13,1,10],'oak'),faced([2,1,7.5],[14,11,8.5],'cream',north='placard'),C([7,1,8.5],[9,6,10],'oak')])
- M('wall_clock',[faced([2,2,0],[14,14,1.5],'metal',south='wallclock')])
+ # The clock is as round as its picture: a square body would show black in the corners the picture leaves clear.
+ clock=[]
+ for top,bottom,first,last in [(0,1,5,11),(1,2,4,12),(2,4,2,14),(4,5,1,15),(5,11,0,16),(11,12,1,15),(12,14,2,14),(14,15,4,12),(15,16,5,11)]:
+  part={'from':[2+first*.75,14-bottom*.75,0],'to':[2+last*.75,14-top*.75,1.5],'faces':{side:{'texture':'#metal','uv':[0,0,2,2]} for side in ('east','west','up' if top<8 else 'down')}}
+  part['faces']['south']={'texture':'#wallclock','uv':[first,top,last,bottom]};clock.append(part)
+ clock[4]['faces'].pop('up');M('wall_clock',clock)
  M('outlet',[faced([6,3,0],[10,9,.4],'cream',south='outlet'),C([7,4,.4],[9,6,1.6],'rubber'),C([7.6,0,1],[8.4,4,1.6],'rubber')])
  M('ceiling_panel',[faced([0,0,0],[16,16,16],'cream',down='panel_light')])
  M('vanity',[faced([0,0,1],[16,14,16],'cream',south='vanity_front'),C([0,14,0],[16,16,16],'countertop')])

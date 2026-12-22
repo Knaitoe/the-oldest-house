@@ -802,7 +802,7 @@ def fitting_models():
     m['pizza_counter_0'] = model([element([0, 0, 0], [16, 16, 16], {'all': 's', 'north': 'f', 'up': 't'})], {'s': 'pizza_counter_side', 'f': 'pizza_counter_front', 't': 'pizza_counter_top'}, 'pizza_counter_front')
     m['back_counter_0'] = model([element([0, 0, 0], [16, 16, 16], {'all': 's', 'north': 'f', 'up': 't'})], {'s': 'back_counter_side', 'f': 'back_counter_front', 't': 'warmer_top'}, 'back_counter_front')
     m['pizza_warmer_0'] = model([element([1, 0, 3], [15, 11, 13], {'all': 's', 'north': 'f', 'south': 'f', 'up': 't', 'down': 't'}),
-                                 element([1, 11, 3], [15, 12, 13], {'all': 't'})], {'s': 'warmer_side', 'f': 'warmer_front', 't': 'warmer_top'}, 'warmer_front')
+                                 element([1, 11, 3], [15, 12, 13], {'all': 't'})], {'s': 'warmer_side', 'f': 'warmer_front', 't': 'warmer_top'}, 'warmer_front', 'translucent')
     m['soda_0'] = model([element([1, 0, 3], [15, 14, 15], {'all': 's', 'north': 'f', 'up': 't'}),
                          element([3, 6, 2], [13, 7, 3], {'all': 't'})], {'s': 'soda_side', 'f': 'soda_front', 't': 'soda_top'}, 'soda_front')
     m['pizza_oven_0'] = model([element([0, 0, 1], [16, 10, 15], {'all': 's', 'north': 'f'}),

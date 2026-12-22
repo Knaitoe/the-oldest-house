@@ -485,7 +485,7 @@ def model(elements, textures, particle, cutout=True):
         return v if ':' in v else P + v
     m = {'ambientocclusion': False, 'textures': {**{k: where(v) for k, v in textures.items()}, 'particle': where(particle)}, 'elements': elements}
     if cutout:
-        m['render_type'] = 'minecraft:cutout'
+        m['render_type'] = 'minecraft:' + (cutout if isinstance(cutout, str) else 'cutout')
     return m
 
 
@@ -550,7 +550,7 @@ def nightstand_model(stage):
               element([5, 15, 5], [11, 20, 11], {'north': 's', 'south': 's', 'east': 's', 'west': 's', 'up': 's'})]
     else:
         e += [element([6, 10, 6], [10, 15, 10], {'all': 'g'}), element([7, 15, 7], [9, 17, 9], {'all': 'g'}), element([7, 17, 7], [9, 18, 9], {'all': 'k'})]
-    return model(e, t, 'table_wood')
+    return model(e, t, 'table_wood', 'translucent' if stage else 'cutout')
 
 
 def radiator_model():

@@ -1997,7 +1997,7 @@ def tyre_tread():
 
 
 def hub():
-    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    im = Image.new('RGBA', (16, 16), '#1e1c1a')
     for y in range(16):
         for x in range(16):
             r = math.hypot(x - 7.5, y - 7.5)

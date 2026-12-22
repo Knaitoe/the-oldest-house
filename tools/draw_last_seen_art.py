@@ -1198,7 +1198,7 @@ def model(elements, textures, particle, cutout=True):
         return v if ':' in v else P + v
     m = {'ambientocclusion': False, 'textures': {**{k: where(v) for k, v in textures.items()}, 'particle': where(particle)}, 'elements': elements}
     if cutout:
-        m['render_type'] = 'minecraft:cutout'
+        m['render_type'] = 'minecraft:' + (cutout if isinstance(cutout, str) else 'cutout')
     return m
 
 
@@ -1508,7 +1508,7 @@ def shelter_model(stage):
         e = [element([7, 0, 7], [9, 16, 9], {'all': 'i'}), element([3, 8, 7.75], [13, 18, 8.25], {'north': 's', 'south': 's'})]
     else:
         e = [element([0, 6, 8], [16, 7, 14], {'all': 'p'}), element([1, 0, 12], [2, 6, 13], {'all': 'i'}), element([14, 0, 12], [15, 6, 13], {'all': 'i'})]
-    return model(e, t, 'tube_steel')
+    return model(e, t, 'tube_steel', 'translucent' if stage == 0 else 'cutout')
 
 
 SHUTTER_FACES = ['shutter', 'shutter_lit', 'shutter_low', 'shutter_top', 'shutter_low_lit', 'shutter_top_lit']

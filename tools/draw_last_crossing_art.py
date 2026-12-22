@@ -741,8 +741,8 @@ def element(lo, hi, textures, uv=None, rot=None):
     return e
 
 
-def model(elements, textures, particle):
-    return {'ambientocclusion': False, 'render_type': 'minecraft:cutout', 'textures': {**{k: P + v for k, v in textures.items()}, 'particle': P + particle}, 'elements': elements}
+def model(elements, textures, particle, render='cutout'):
+    return {'ambientocclusion': False, 'render_type': 'minecraft:' + render, 'textures': {**{k: P + v for k, v in textures.items()}, 'particle': P + particle}, 'elements': elements}
 
 
 def legs(top, leg, height=14, inset=1):
@@ -896,13 +896,13 @@ def fitting_models():
                                      element([6.5, 9.5, 0], [9.5, 12.5, 2], {'all': 'g'}, rot=rot)], {'i': 'iron', 'r': 'roller', 'g': 'grip'}, 'iron')
     # The water stain on the boards under the fairlead, fresh and drying.
     for stage, tex in enumerate(('stain', 'stain_dry')):
-        m[f'stain_{stage}'] = model([element([0, 0, 0], [16, .1, 16], {'up': 's'})], {'s': tex}, tex)
+        m[f'stain_{stage}'] = model([element([0, 0, 0], [16, .1, 16], {'up': 's'})], {'s': tex}, tex, 'translucent')
     # Night Two: the floor grate pinned shut, a pin driven through its bars into the frame.
     m['floor_grate_3'] = model([element([0, 0, 0], [16, 16, 16], {'up': 'g', 'down': 'g', 'north': 'i', 'south': 'i', 'east': 'i', 'west': 'i'}),
                                 element([1, 16, 7], [15, 17, 9], {'all': 'r'}), element([0, 16, 6.5], [2, 18, 9.5], {'all': 'i'})], {'g': 'grate_wet', 'i': 'iron', 'r': 'roller'}, 'iron')
     # Wet prints on the boards, and dried to a tidemark.
     for stage, tex in enumerate(('prints', 'prints_dry')):
-        m[f'prints_{stage}'] = model([element([0, 0, 0], [16, .1, 16], {'up': 'p'})], {'p': tex}, tex)
+        m[f'prints_{stage}'] = model([element([0, 0, 0], [16, .1, 16], {'up': 'p'})], {'p': tex}, tex, 'translucent')
     # The fairlead's throat seen from the flooded passage under it: a block of the passage roof, the collar and the cable in its underside.
     for stage, tex in enumerate(('throat_kinked', 'throat_clear')):
         m[f'underside_{stage}'] = model([element([0, 0, 0], [16, 16, 16], {'down': 't', 'up': 'i', 'north': 'i', 'south': 'i', 'east': 'i', 'west': 'i'})], {'t': tex, 'i': 'iron'}, tex)

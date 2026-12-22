@@ -523,7 +523,7 @@ def fitting_models():
     for stage in range(3):
         m[f'teleprinter_{stage}'] = model([element([1, 0, 1], [15, 14, 15], {'all': 's', 'north': 'f', 'up': 't'})], {'s': 'tty_side', 'f': f'tty_front_{stage}', 't': 'tty_side'}, 'tty_side')
         m[f'lantern_{stage}'] = model([element([5, 1, 5], [11, 12, 11], {'all': 'l', 'up': 'c', 'down': 'c'}, None, {'north': [3, 2, 13, 14], 'south': [3, 2, 13, 14], 'east': [3, 2, 13, 14], 'west': [3, 2, 13, 14]}),
-                                       element([7.5, 12, 7.5], [8.5, 16, 8.5], {'all': 'c'})], {'l': f'lantern_{stage}', 'c': 'iron_dark'}, f'lantern_{stage}')
+                                       element([7.5, 12, 7.5], [8.5, 16, 8.5], {'all': 'c'})], {'l': f'lantern_{stage}', 'c': 'iron_dark'}, f'lantern_{stage}', 'translucent')
     m['radio_0'] = model([element([2, 0, 4], [14, 8, 12], {'all': 's', 'north': 'f'}), element([12, 8, 9], [12.5, 15, 9.5], {'all': 's'})], {'s': 'radio_side', 'f': 'radio_front'}, 'radio_front')
     m['desk_0'] = model([element([0, 0, 0], [16, 16, 16], {'all': 's', 'up': 't', 'north': 'f'})], {'s': 'desk_side', 't': 'desk_top', 'f': 'desk_front'}, 'desk_top')
     m['binder_0'] = model([element([3, 0, 2], [13, 4, 14], {'all': 'p', 'up': 'c', 'down': 'c', 'west': 'c'})], {'p': 'binder_pages', 'c': 'binder_cover'}, 'binder_cover')

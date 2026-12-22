@@ -605,7 +605,7 @@ def model(elements, textures, particle, cutout=True):
         return v if ':' in v else P + v
     m = {'ambientocclusion': False, 'textures': {**{k: where(v) for k, v in textures.items()}, 'particle': where(particle)}, 'elements': elements}
     if cutout:
-        m['render_type'] = 'minecraft:cutout'
+        m['render_type'] = 'minecraft:' + (cutout if isinstance(cutout, str) else 'cutout')
     return m
 
 
@@ -701,7 +701,8 @@ def booth_model():
 
 
 def booth_top_model():
-    return model([element([0, 0, 7], [16, 16, 9], {'north': 'g', 'south': 'g', 'up': 'w', 'east': 'w', 'west': 'w'})], {'g': 'booth_glass', 'w': 'booth_wood'}, 'booth_wood')
+    # The ticket woman sits behind this glass: under cutout it was a gray sheet, and nobody ever saw her.
+    return model([element([0, 0, 7], [16, 16, 9], {'north': 'g', 'south': 'g', 'up': 'w', 'east': 'w', 'west': 'w'})], {'g': 'booth_glass', 'w': 'booth_wood'}, 'booth_wood', 'translucent')
 
 
 def table_model(stage):

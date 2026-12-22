@@ -1,6 +1,6 @@
 {
  "parent": "minecraft:block/block",
- "render_type": "minecraft:cutout",
+ "render_type": "minecraft:translucent",
  "ambientocclusion": false,
  "textures": {
   "g": "the_oldest_house:block/winchester/leaded_glass",
