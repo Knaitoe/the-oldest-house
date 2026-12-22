@@ -32,6 +32,7 @@ public final class UntilEveningBlowsTests {
     @AfterBatch(batch="until_evening_blows_boy_aboard") public static void boyAboard(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_day_one") public static void dayOne(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_old") public static void old(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_blows_gannett") public static void gannett(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_reader_held") public static void readerHeld(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_home") public static void home(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_held_down") public static void heldDown(ServerLevel l){UntilEveningTests.close();}
@@ -298,6 +299,19 @@ public final class UntilEveningBlowsTests {
         s=blows(s,f,c,od,LowryBlows.WEAK_DOWN);
         s.thenExecute(()->{h.assertFalse(LowryBeat.downed(f.base(P),od),"well, two do not put her down");UntilEveningCarryTests.strong(f.base(P),od,5);})
             .thenExecuteFor(20,()->h.assertFalse(LowryBeat.downed(f.base(P),od),"down with nobody near her"))
+            .thenSucceed();
+    }
+
+    /** 0.4.826: the last of Gannett's crowd, struck dead by a reader on day 7, is gone at the next dawn for good: not on the floor on day
+     * 17, where Corliss would have left him, nor on the break room's table on day 19. */
+    @GameTest(template="empty",batch="until_evening_blows_gannett",timeoutTicks=4000)
+    public static void struckDeadBeforeCorlissCome(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];int gd=LowryPeople.GANNETT_D;
+        var s=nearOther(h,f,c,"blowsgannett",gd);
+        s=blows(s,f,c,gd,LowryBlows.DOWN_AT+LowryBlows.KILL_AT);
+        s.thenExecute(()->{var l=f.level(P);var b=f.base(P);h.assertTrue(LowryDeaths.cause(b,gd)==LowryDeaths.STRUCK,"struck to death: "+LowryDeaths.cause(b,gd));
+                while(UntilEvening.day(b)<UntilEvening.LAST){UntilEvening.dawnNow(l,b);var spot=LowryPeople.spot(UntilEvening.people(b),gd);
+                    h.assertTrue(spot==null,"dead since day 7, he lies there again on day "+UntilEvening.BOARD[UntilEvening.day(b)]+": "+spot);}})
             .thenSucceed();
     }
 

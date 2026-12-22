@@ -202,7 +202,7 @@ public final class LowryPeople {
             // 0.4.794: the last of Gannett's crowd, killed by Corliss in the night of day 17: on the floor where it was done, that night; cut
             // on the break room's table on day 19 (LowryGannett).
             if(who==GANNETT_D){
-                if(!s.off()||s.leg()!=LowryRide.Leg.AT_BAY)return null;
+                if((s.bodies()>>>who&1L)==0||!s.off()||s.leg()!=LowryRide.Leg.AT_BAY)return null;
                 return s.day()>=UntilEvening.LAST?LowryGannett.TABLE_BODY:s.day()==LowryLetter.ON?LowryGannett.KILLED_BODY:null;
             }
             if((s.bodies()>>>who&1L)==0||!ashby(who)||!s.off()||s.leg()!=LowryRide.Leg.AT_BAY)return null;

@@ -77,8 +77,12 @@ public final class LowryDeaths {
     /** 0.4.795: one of the other camps' crowd struck to death by a reader (LowryBlows); they lie where LowryBlows keeps them until the dawn. */
     static void struck(UntilEvening.Run r,int who){die(r,who,STRUCK);}
     public static void fall(BlockPos b,int who,int cause){var r=UntilEvening.run(b);if(r!=null&&who>=0&&who<LowryBox.SIX){fall(r,who,cause);r.share.get(who).clear();}}
-    /** 0.4.788: the dead whose bodies lie where they fell, as LowryPeople.State's mask. */
-    static long bodies(UntilEvening.Run r){long m=0;for(int w:r.bodies)if(gone(r,w))m|=1L<<w;return m;}
+    /** 0.4.788: the dead whose bodies lie where they fell, as LowryPeople.State's mask; 0.4.826: and the last of Gannett's crowd, where
+     * Corliss killed him (LowryGannett), but not dead of a reader's blows days before. */
+    static long bodies(UntilEvening.Run r){
+        long m=0;for(int w:r.bodies)if(gone(r,w))m|=1L<<w;
+        return cause(r,LowryPeople.GANNETT_D)==KILLED?m|1L<<LowryPeople.GANNETT_D:m;
+    }
 
     /** The day's death lines, first of the room's talk: for each who died at this day's dawn, in cast order, their line said by the first
      * living of those who would say it. */
