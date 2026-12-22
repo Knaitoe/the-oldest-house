@@ -333,9 +333,14 @@ public final class SubmergedDoorway {
             var d=shown.get(TAG+".look"+i);
             if(d==null){d=display(l,abs,PIECES[i].look(),centred(PIECES[i].size,null));if(d!=null){d.addTag(TAG);d.addTag(TAG+".look"+i);l.addFreshEntity(d);}}
             else if(d.position().distanceToSqr(abs)>1e-4)d.moveTo(abs.x,abs.y,abs.z);
-            var box=shown.get(TAG+".box"+i);double h=Math.max(.6,PIECES[i].size.y());
-            if(box==null){box=interaction(l,abs.add(0,-h/2,0),Math.max(PIECES[i].size.x(),PIECES[i].size.z())+.2F,(float)h);if(box!=null){box.addTag(TAG);box.addTag(TAG+".box"+i);l.addFreshEntity(box);}}
-            else if(box.position().distanceToSqr(abs.add(0,-h/2,0))>1e-4)box.moveTo(abs.x,abs.y-h/2,abs.z);
+            // 0.4.826: lodged, a piece is taken hold of all over the cell it fills, just proud of what shuts it, or a hand would meet that first; and no wider, or it would cover the pieces beside it.
+            boolean in=mode(room,i)==LODGED;float w=in?GRIP:Math.max(PIECES[i].size.x(),PIECES[i].size.z())+.2F,h=in?GRIP:Math.max(.6F,PIECES[i].size.y());
+            var box=shown.get(TAG+".box"+i);
+            if(box==null){box=interaction(l,abs.add(0,-h/2,0),w,h);if(box!=null){box.addTag(TAG);box.addTag(TAG+".box"+i);l.addFreshEntity(box);}}
+            else{
+                var was=box.getBoundingBox();if(Math.abs(was.getXsize()-w)>1e-3||Math.abs(was.getYsize()-h)>1e-3)resize(box,w,h);
+                if(box.position().distanceToSqr(abs.add(0,-h/2,0))>1e-4)box.moveTo(abs.x,abs.y-h/2,abs.z);
+            }
         }
         int dir=current(room);
         if(!shown.containsKey(TAG+".weed")){var w=display(l,Vec3.atLowerCornerOf(b.offset(0,-3,-12)).add(.5,.5,.5),Blocks.KELP_PLANT.defaultBlockState(),weed(dir));if(w!=null){w.addTag(TAG);w.addTag(TAG+".weed");l.addFreshEntity(w);}}
@@ -365,6 +370,10 @@ public final class SubmergedDoorway {
         var e=EntityType.loadEntityRecursive(tag,l,c->{c.moveTo(at.x,at.y,at.z,0,0);return c;});
         return e instanceof Interaction i?i:null;
     }
+    /** The box a lodged piece is right-clicked by, a little more than its cell each way. */
+    static final float GRIP=1.04F;
+    /** An interaction box takes its size only as it is read. */
+    static void resize(Entity box,float w,float h){var tag=box.saveWithoutId(new CompoundTag());tag.putFloat("width",w);tag.putFloat("height",h);box.load(tag);}
     static void retransform(Display.BlockDisplay d,Transformation t,int ticks){
         var tag=d.saveWithoutId(new CompoundTag());tag.put("transformation",encode(t));tag.putInt("interpolation_duration",ticks);tag.putInt("start_interpolation",0);d.load(tag);
     }

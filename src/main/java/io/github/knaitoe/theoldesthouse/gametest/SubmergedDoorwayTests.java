@@ -46,6 +46,7 @@ public final class SubmergedDoorwayTests {
         Fixture live(){HallwayVariants.build(level,base,P);var d=LabyrinthData.get(level.getServer());d.setBuilt(LabyrinthBuilder.VERSION,origin);d.setReady(P.id(),true);return this;}
         /** The hall's own record as the House keeps it. */
         CompoundTag kept(){return HallwayHazards.state(level,base);}
+        void keep(CompoundTag t){LabyrinthData.get(level.getServer()).setStateEntry(HallwayHazards.STATE,Long.toString(base.asLong()),t);}
         void at(ServerPlayer p,double x,double y,double z){p.teleportTo(level,base.getX()+x,base.getY()+y,base.getZ()+z,180,0);p.hasChangedDimension();p.setDeltaMovement(Vec3.ZERO);}
         /** Out of the hall altogether, as a door takes a reader. */
         void out(ServerPlayer p){var to=h.absolutePos(BlockPos.ZERO);p.teleportTo(h.getLevel(),to.getX()+.5,to.getY()+2,to.getZ()+.5,0,0);p.hasChangedDimension();p.setDeltaMovement(Vec3.ZERO);}
@@ -343,7 +344,8 @@ public final class SubmergedDoorwayTests {
             .thenWaitUntil(()->h.assertTrue(s[3]!=null&&s[3].done,"swimming for the shut doorway: "+s[3]))
             .thenExecute(()->{
                 h.assertTrue(s[3].up()&&s[3].pulls==SubmergedDoorway.PULLS&&s[3].least>=10,"with a piece to pull clear of the doorway first, they still come up beyond it on one breath, and a little over: "+s[3]);
-                for(var x:s)h.assertTrue(x.sent==0&&x.told>0,"nothing takes the place of a swimmer's own motion: "+x);})
+                for(var x:s)h.assertTrue(x.sent==0&&x.told>0,"nothing takes the place of a swimmer's own motion: "+x);
+                for(var e:f.shown())if(e instanceof Interaction box&&SubmergedDoorway.index(box)==s[3].piece)h.assertTrue(box.getBoundingBox().getXsize()>1.1||box.getBoundingBox().getYsize()<1,"the piece pulled clear is taken hold of by its own size again: "+box.getBoundingBox());})
             .thenSucceed();
     }
     @AfterBatch(batch="sunk_crossing") public static void crossingDone(ServerLevel l){close();}
@@ -381,5 +383,31 @@ public final class SubmergedDoorwayTests {
         var hit=pick(p);
         if(hit instanceof EntityHitResult e)p.interactOn(e.getEntity(),InteractionHand.MAIN_HAND);
         else if(hit instanceof BlockHitResult b&&b.getType()==HitResult.Type.BLOCK)p.gameMode.useItemOn(p,p.serverLevel(),p.getMainHandItem(),InteractionHand.MAIN_HAND,b);
+    }
+
+    /** 0.4.826: whichever piece in the doorway a reader has their crosshair on is the one their hand pulls, from the room and from the channel
+     * beyond. What shuts a cell used to stop a hand before the crate in it, and the door's broad box covered the pieces beside it. */
+    @GameTest(template="empty",batch="sunk_grip",timeoutTicks=2400)
+    public static void aHandOnALodgedPiecePullsThatPiece(GameTestHelper h){
+        var f=new Fixture(h,175500);
+        f.run(()->{
+            var l=f.level;var b=f.base;for(int n=0;n<SubmergedDoorway.DOORWAY.length;n++)f.turnAndSettle();
+            h.assertTrue(SubmergedDoorway.shut(f.room),"the doorway is shut");SubmergedDoorway.show(l,b,f.room);var shut=f.room.copy();
+            var p=f.reader("sunk_grip",.5,-4,-18.5);
+            var wrong=new ArrayList<String>();int tried=0;
+            for(int i=0;i<SubmergedDoorway.PIECES.length;i++){
+                if(SubmergedDoorway.mode(shut,i)!=SubmergedDoorway.LODGED)continue;
+                double x=SubmergedDoorway.DOORWAY[SubmergedDoorway.slot(shut,i)]+.5;int missed=0,of=0;
+                // From the pool and from the channel beyond, a little to either side, at the middle of the piece and near its edges.
+                for(double z:new double[]{-18.2,-21.7})for(double off:new double[]{-.6,0,.6})for(double ax:new double[]{-.35,0,.35})for(double ay:new double[]{-.3,0,.3}){
+                    var eye=new Vec3(b.getX()+x+off,b.getY()-2.5,b.getZ()+z);f.at(p,x+off,-2.5-p.getEyeHeight(),z);
+                    var d=new Vec3(b.getX()+x+ax,b.getY()-2.5+ay,b.getZ()+(z>-20?-20:-21)).subtract(eye);
+                    p.setYRot((float)Math.toDegrees(Math.atan2(-d.x,d.z)));p.setXRot((float)-Math.toDegrees(Math.atan2(d.y,Math.hypot(d.x,d.z))));p.setYHeadRot(p.getYRot());
+                    f.keep(shut.copy());press(p);of++;tried++;if(SubmergedDoorway.pulls(f.kept(),i)!=1)missed++;
+                }
+                if(missed>0)wrong.add(SubmergedDoorway.PIECES[i]+" "+missed+" of "+of);
+            }
+            h.assertTrue(tried==54*3&&wrong.isEmpty(),"a hand on a piece lodged in the doorway pulls that piece; it does not for "+wrong);
+        });
     }
 }
