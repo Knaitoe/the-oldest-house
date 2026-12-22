@@ -479,9 +479,12 @@ public final class ArchitectureTests {
         var craft=data.state(SceneCraft.STATE);
         for(var scene:LabyrinthPlace.values())if(SceneCraft.applies(scene))h.assertTrue(craft.getBoolean(origin.asLong()+":"+scene.id()),scene.id()+" records its one-time composition");
         for(var scene:LabyrinthPlace.values()){
-            if(!LiteraryRooms.isLiterary(scene)||NovelRooms.outside(scene))continue;
+            if(!LiteraryRooms.isLiterary(scene))continue;
+            // 0.4.826: a scene with an outside of its own is looked at for the line it has below, and for nothing else. It was passed over
+            // here, and eleven such lines with it: the club's had been out of date since its floor was laid anew, and nothing said so.
+            boolean out=NovelRooms.outside(scene);
             var level=HouseTestLevel.get(server,NovelRooms.dimension(scene));var b=LabyrinthPlaces.base(origin,scene);var r=scene.room();int rugs=0,squares=0;
-            for(var at:BlockPos.betweenClosed(b.offset(r.minX(),r.minY(),r.minZ()),b.offset(r.maxX(),r.maxY(),r.maxZ()))){
+            if(!out)for(var at:BlockPos.betweenClosed(b.offset(r.minX(),r.minY(),r.minZ()),b.offset(r.maxX(),r.maxY(),r.maxZ()))){
                 var s=level.getBlockState(at);
                 if(s.is(HouseBlocks.RUG_FLOOR.get())||NurseryBlock.is(s,NurseryBlock.Kind.RUG)||ManorBlock.is(s,ManorBlock.Kind.RUG))rugs++;
                 if(scene!=LabyrinthPlace.MASQUE&&s.is(net.minecraft.tags.BlockTags.WOOL_CARPETS)&&!level.getBlockState(at.below()).is(Blocks.SCULK_SENSOR)){
@@ -525,8 +528,8 @@ public final class ArchitectureTests {
             // 0.4.667: the park lays no rug of the House's: its own paving on the path, the office's own floor inside the door.
             // 0.4.749: the waxworks lays no rug of the House's: the staff's linoleum in the corridor, parquet in the galleries.
             // 0.4.807: the row house lays no rug of the House's: boards in the front room, linoleum in the kitchen, carpet upstairs.
-            // 0.4.810: the club lays no rug of the House's: its own boards, and the dance floor's checker of two woods.
-            else if(scene==LabyrinthPlace.GOOD_NIGHT_OUT)h.assertTrue(level.getBlockState(b.offset(0,-1,-12)).is(net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS)&&level.getBlockState(b.offset(0,-1,-18)).is(net.minecraft.world.level.block.Blocks.STRIPPED_BIRCH_WOOD),"the club lays its own boards and its dance floor, no rug of the House");
+            // 0.4.810: the club lays no rug of the House's: its own parquet, and the dance floor's boards.
+            else if(scene==LabyrinthPlace.GOOD_NIGHT_OUT)h.assertTrue(level.getBlockState(b.offset(0,-1,-12)).equals(ClubBlock.of(ClubBlock.Kind.FLOOR,Direction.NORTH,0,1))&&level.getBlockState(b.offset(0,-1,-18)).equals(ClubBlock.of(ClubBlock.Kind.FLOOR,Direction.NORTH,0,2)),"the club lays its own parquet and its dance floor, no rug of the House: "+level.getBlockState(b.offset(0,-1,-12))+" / "+level.getBlockState(b.offset(0,-1,-18)));
             else if(scene==LabyrinthPlace.NIGHT_COLLECTION)h.assertTrue(level.getBlockState(b.offset(0,-1,-8)).is(io.github.knaitoe.theoldesthouse.labyrinth.OrdinaryHallRegistry.collectionMaterial("paving"))&&level.getBlockState(b.offset(0,-1,-4)).is(io.github.knaitoe.theoldesthouse.labyrinth.OrdinaryHallRegistry.collectionMaterial("tarmac")),"the street lays its own pavement and road, no rug of the House");
             else if(scene==LabyrinthPlace.OTHER_PLATFORM)h.assertTrue(level.getBlockState(b.offset(0,-1,-3)).is(io.github.knaitoe.theoldesthouse.labyrinth.PlatformRegistry.material("floor"))&&level.getBlockState(b.offset(0,-1,-13)).is(io.github.knaitoe.theoldesthouse.labyrinth.PlatformRegistry.material("floor")),"the station lays its own platforms, no rug of the House's");
             else if(scene==LabyrinthPlace.REPAIR_VISIT)h.assertTrue(level.getBlockState(b.offset(-1,-1,-3)).is(io.github.knaitoe.theoldesthouse.labyrinth.OrdinaryHallRegistry.repairMaterial("boards"))&&level.getBlockState(b.offset(-2,-1,-11)).is(io.github.knaitoe.theoldesthouse.labyrinth.OrdinaryHallRegistry.repairMaterial("lino"))&&level.getBlockState(b.offset(-1,3,-3)).is(io.github.knaitoe.theoldesthouse.labyrinth.OrdinaryHallRegistry.repairMaterial("bedroom_floor")),"the row house lays its own boards, linoleum and carpet, no rug of the House's");
@@ -549,7 +552,8 @@ public final class ArchitectureTests {
             else if(scene==LabyrinthPlace.LITTLE_LONGER)h.assertTrue(level.getBlockState(b.offset(0,-1,-12)).is(io.github.knaitoe.theoldesthouse.labyrinth.LongerRegistry.material("boards"))&&level.getBlockState(b.offset(-2,io.github.knaitoe.theoldesthouse.labyrinth.LongerSite.UP-1,-15)).is(io.github.knaitoe.theoldesthouse.labyrinth.LongerRegistry.material("flatboards"))&&level.getBlockState(b.offset(0,io.github.knaitoe.theoldesthouse.labyrinth.LongerSite.ROOF-1,-14)).is(io.github.knaitoe.theoldesthouse.labyrinth.LongerRegistry.material("felt")),"the radio shop lays its own boards in the shop and the flat and its felt on the roof, no rug of the House's");
             // 0.4.641: the drawing-room's own hearthrug before the fire, on its own boards.
             else if(scene==LabyrinthPlace.SLEEPING_KING)h.assertTrue(level.getBlockState(b.offset(0,-1,-5)).is(io.github.knaitoe.theoldesthouse.labyrinth.KingRegistry.material("floorboards"))&&io.github.knaitoe.theoldesthouse.labyrinth.KingBlock.is(level.getBlockState(b.offset(io.github.knaitoe.theoldesthouse.labyrinth.KingSite.RUG)),io.github.knaitoe.theoldesthouse.labyrinth.KingBlock.Kind.RUG),"the drawing-room has its own boards and its own hearthrug");
-            else if(scene!=LabyrinthPlace.WINCHESTER&&scene!=LabyrinthPlace.MASQUE)h.assertTrue(rugs>=9,scene.id()+" has a laid rug: "+rugs);
+            else if(!out&&scene!=LabyrinthPlace.WINCHESTER&&scene!=LabyrinthPlace.MASQUE)h.assertTrue(rugs>=9,scene.id()+" has a laid rug: "+rugs);
+            if(out)continue;
             // The discovery paper and the ending can both be reached from the entrance.
             var reached=reachable(level,b,scene);
             for(var paper:List.of(LiteraryRooms.source(scene),LiteraryRooms.ending(scene))){
