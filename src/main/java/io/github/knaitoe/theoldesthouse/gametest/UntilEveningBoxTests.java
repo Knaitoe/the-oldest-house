@@ -37,6 +37,7 @@ public final class UntilEveningBoxTests {
     @AfterBatch(batch="until_evening_box_put_back") public static void putBack(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_box_dark") public static void dark(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_box_arrives") public static void arrives(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_box_lap_left") public static void lapLeft(ServerLevel l){UntilEveningTests.close();}
 
     static BlockPos box(LiteraryTests.Fixture f){return f.base(P).offset(LowrySite.BOX);}
     /** A reader puts a hand on the box's cell, as a click would. */
@@ -374,6 +375,23 @@ public final class UntilEveningBoxTests {
             .thenExecute(()->{
                 var p=c[0];atBox(f,p);turn(f,p,LowryPeople.RO);var ro=LowryPeople.find(l,f.base(P),LowryPeople.RO);h.assertTrue(ro!=null,"Ro");ro.gesture(LowryPeople.SIT);
                 h.assertTrue(LowryPeople.seenBy(l,f.base(P),p)==-1,"nobody sees in the dark: "+LowryPeople.seenBy(l,f.base(P),p));})
+            .thenSucceed();
+    }
+
+    /** 0.4.826: Ro, his share in his lap, is put down on the floor: it does not stay up in the air over his empty chair. */
+    @GameTest(template="empty",batch="until_evening_box_lap_left",timeoutTicks=4000)
+    public static void noShareOverAnEmptyChair(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);int ro=LowryPeople.RO;
+        java.util.function.Supplier<java.util.List<net.minecraft.world.entity.Display.ItemDisplay>> his=()->l.getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class,IndianLakeRooms.bounds(f.base(P),P),d->d.getTags().contains(LowryBox.SHARE_TAG+ro));
+        UntilEveningPeopleTests.inside(h,f,c,"boxlap")
+            .thenExecute(()->UntilEvening.toDay(l,f.base(P),2))
+            .thenWaitUntil(()->h.assertTrue(LowryBox.box(f.base(P))!=null&&UntilEveningPeopleTests.placed(f,ro),"the box, and Ro in his chair"))
+            .thenExecute(()->{UntilEveningCarryTests.allStrong(f.base(P));LowryRation.setOut(l,f.base(P));})
+            .thenWaitUntil(()->h.assertTrue(his.get().size()==1,"his share in his lap: "+his.get().size()))
+            .thenExecute(()->h.assertTrue(LowryBeat.beat(f.base(P),ro,new int[]{LowryPeople.BENNY},false),"beaten"))
+            .thenWaitUntil(()->h.assertTrue(LowryBeat.beatings(f.base(P))==0&&LowryBeat.downed(f.base(P),ro)&&UntilEveningPeopleTests.placed(f,ro),"Ro on the floor"))
+            .thenIdle(25)
+            .thenExecute(()->{var a=LowryPeople.find(l,f.base(P),ro);for(var d:his.get())h.assertTrue(d.position().distanceTo(a.position())<1,"his share in the air "+d.position().distanceTo(a.position())+" from him, over his empty chair");})
             .thenSucceed();
     }
 }

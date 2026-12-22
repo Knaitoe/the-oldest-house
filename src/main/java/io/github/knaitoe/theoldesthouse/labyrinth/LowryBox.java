@@ -196,30 +196,34 @@ public final class LowryBox {
         int n=0;for(var s:lap){var food=s.get(DataComponents.FOOD);if(food!=null)n+=food.nutrition()*s.getCount();}
         r.need[who]=Math.min(LowryHunger.MAX,r.need[who]+n);lap.clear();
     }
-    /** Every lap holding a share shows it, and no other: a display each, made where it is missing and let go where the lap is empty. */
+    /** Every lap holding a share shows it, and no other: a display each, made where it is missing and let go where the lap is empty; 0.4.826:
+     * or is not there any more, so nothing is left in the air over an empty chair. */
     static void shares(ServerLevel l,UntilEvening.Run r){
-        var have=new Display.ItemDisplay[SIX];
+        var have=new Display.ItemDisplay[SIX];var st=UntilEvening.state(r);
         for(var d:l.getEntitiesOfClass(Display.ItemDisplay.class,IndianLakeRooms.bounds(r.base,UntilEvening.PLACE),d->d.getTags().contains(SHARE_TAG))){
-            int w=whose(d);
-            if(w<0||r.share.get(w).isEmpty()||have[w]!=null)d.discard();else have[w]=d;
+            int w=whose(d);var at=w<0?null:lap(r,st,w);
+            if(at==null||have[w]!=null||d.position().distanceToSqr(at)>.01)d.discard();else have[w]=d;
         }
-        var st=UntilEvening.state(r);
         for(int w=0;w<SIX;w++){
-            if(have[w]!=null||r.share.get(w).isEmpty())continue;
-            var spot=LowryPeople.spot(st,w);if(spot==null)continue;
-            double yaw=Math.toRadians(spot.yaw());
-            var at=spot.at().add(r.base.getX()-Math.sin(yaw)*.22,r.base.getY()+LAP,r.base.getZ()+Math.cos(yaw)*.22);
-            if(!Chunks.here(l,BlockPos.containing(at)))continue;
+            var at=have[w]!=null?null:lap(r,st,w);if(at==null||!Chunks.here(l,BlockPos.containing(at)))continue;
             var d=EntityType.ITEM_DISPLAY.create(l);if(d==null)continue;
             var t=d.saveWithoutId(new CompoundTag());
             t.put("item",r.share.get(w).get(0).copyWithCount(1).save(l.registryAccess()));t.putString("item_display","fixed");
             var tr=new CompoundTag();tr.put("scale",floats(.38f,.38f,.38f));tr.put("translation",floats(0,0,0));tr.put("left_rotation",floats(0,0,0,1));tr.put("right_rotation",floats(0,0,0,1));
-            t.put("transformation",tr);d.load(t);d.moveTo(at.x,at.y,at.z,spot.yaw(),-90);
+            t.put("transformation",tr);d.load(t);d.moveTo(at.x,at.y,at.z,LowryPeople.spot(st,w).yaw(),-90);
             d.addTag(SHARE_TAG);d.addTag(SHARE_TAG+w);l.addFreshEntity(d);
         }
     }
     /** How far above a seat's foot a lap is. */
     private static final double LAP=.62;
+    /** 0.4.826: where the share of one of the six shows, in their lap as they sit or lie across their chair now; null with none, or with
+     * them out of the chair: beaten down, run to hide, asleep on the floor, or up in a scene. */
+    private static @Nullable Vec3 lap(UntilEvening.Run r,LowryPeople.State st,int w){
+        if(r.share.get(w).isEmpty()||LowryBlows.inScene(r,w))return null;
+        var spot=LowryPeople.spot(st,w);var c=LowryPeople.cell(r.day,w);
+        if(spot==null||c==null||Math.floor(spot.at().x)!=c[0]||Math.floor(spot.at().z)!=c[1])return null;
+        double yaw=Math.toRadians(spot.yaw());return spot.at().add(r.base.getX()-Math.sin(yaw)*.22,r.base.getY()+LAP,r.base.getZ()+Math.cos(yaw)*.22);
+    }
     private static int whose(Display.ItemDisplay d){for(int w=0;w<SIX;w++)if(d.getTags().contains(SHARE_TAG+w))return w;return -1;}
     private static ListTag floats(float... v){var list=new ListTag();for(float f:v)list.add(FloatTag.valueOf(f));return list;}
 
