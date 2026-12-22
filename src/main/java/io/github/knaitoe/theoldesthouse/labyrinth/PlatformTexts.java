@@ -26,7 +26,7 @@ public final class PlatformTexts {
         GOES_DARK="The lights in one of the cars go out.",LIGHTS_BACK="The lights come back on in every car.",LOCKED="The end door is locked.",SHUT="The door is shut. There is no handle on this side.",
         FELL="You step out into nothing and land on the track bed. The rails are dead.",TOO_HIGH="The platform edge is above your head. There is nothing to hold.",
         LADDER="A ladder, at the end of the platform.",HOLDING="It is holding the door open. It is looking at the platform, not at you.",
-        LET_GO="Behind you, the door it was holding slides shut.",THROUGH="You go through, past it. Then you are at the foot of the exit stairs, and it is not anywhere.",
+        LET_GO="Behind you, the door it was holding slides shut.",THROUGH="You go through, past it. Then you are at the foot of the exit stairs, and it is not anywhere.",THROUGH_NEAR="You go through, past it. Then you are on the other platform, and it is not anywhere.",
         YOU_HOLD="You hold the door.",HELD_FOR_YOU="Someone is holding the door.",PASSED="They go through, past you.",TIMETABLE="A timetable. Every train on it is this one.",
         NO_FIGURE="Under the broken light, someone is standing very still.",GATE="The gate to the exit stairs.",
         NOT_YOURS="Somebody else's name is on this one.",NOT_YET="It has your name on it, and nothing else yet.",

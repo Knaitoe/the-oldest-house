@@ -165,7 +165,8 @@ public final class OtherPlatformTests {
 
     /**
      * Twenty seconds on the train and the figure is holding the door the reader needs in their carriage, open whatever the timetable says,
-     * facing the platform; going through past it puts the reader at the foot of the exit stairs, and the figure is gone.
+     * facing the platform; going through past it, the reader looks back at themselves a moment and is at the foot of the exit stairs, and the
+     * figure is gone.
      */
     @GameTest(template="empty",batch="platform_held_door",timeoutTicks=3000)
     public static void theFigureHoldsTheDoorAndTheReaderLetsIt(GameTestHelper h){
@@ -188,10 +189,11 @@ public final class OtherPlatformTests {
                 stand(p[0],held[0].getX()+.5,0,PlatformSite.FAR_Z1+.5);}).thenIdle(3)
             .thenExecute(()->{var own=f.own(p[0],P);h.assertTrue(own.getBoolean("Ready")&&own.getString("Outcome").equals(OtherPlatform.LET),"let it hold the door");
                 h.assertTrue(own.getBoolean("LookedBack")&&open(f,held[0]),"they look back out through the door it held, still open a moment");
-                var r=rel(p[0]);h.assertTrue(Math.abs(r.x-(PlatformSite.EXIT_FOOT.getX()+.5))<.6&&Math.abs(r.z-(PlatformSite.EXIT_FOOT.getZ()+.5))<.6,"at the foot of the exit stairs: "+r);
                 var gone=OtherPlatform.figure(f.level(P),f.base(P));h.assertTrue(gone==null||gone.isInvisible(),"it is gone");
                 var account=text(PlatformTexts.account("platform_let",own));h.assertTrue(account.contains("I let it")&&account.contains("by the exit stairs")&&account.contains("with my own face")&&account.contains("looking out through that door at myself"),"the account: "+account);})
-            .thenIdle(OtherPlatform.LOOK_BACK).thenExecute(()->h.assertFalse(open(f,held[0])&&OtherPlatform.open(OtherPlatform.turn(OtherPlatform.world(f.in.getServer()))).stream().noneMatch(held[0]::equals),"and then it shuts")));
+            .thenIdle(OtherPlatform.LOOK_BACK).thenExecute(()->{h.assertFalse(open(f,held[0])&&OtherPlatform.open(OtherPlatform.turn(OtherPlatform.world(f.in.getServer()))).stream().noneMatch(held[0]::equals),"and then it shuts");
+                var r=rel(p[0]);h.assertTrue(Math.abs(r.x-(PlatformSite.EXIT_FOOT.getX()+.5))<.6&&Math.abs(r.z-(PlatformSite.EXIT_FOOT.getZ()+.5))<.6,"at the foot of the exit stairs: "+r);
+                h.assertTrue(shown(p[0]).contains(PlatformTexts.THROUGH),"and told so");}));
     }
 
     /** Offered the door and going back along the train: out of its carriage, it lets the door go; across by another door, the long way. */
@@ -490,6 +492,7 @@ public final class OtherPlatformTests {
     @AfterBatch(batch="platform_logged_off") public static void done24(ServerLevel l){close();}
     @AfterBatch(batch="platform_no_train") public static void done25(ServerLevel l){close();}
     @AfterBatch(batch="platform_toes_over") public static void done26(ServerLevel l){close();}
+    @AfterBatch(batch="platform_look_back") public static void done27(ServerLevel l){close();}
 
     /** What a reader has been shown since the last look, chat and action bar; the held-back packets let out first. */
     private static List<String> shown(ServerPlayer p){p.connection.resumeFlushing();return NativeTestPlayers.messages(p);}
@@ -581,5 +584,30 @@ public final class OtherPlatformTests {
             .thenWaitUntil(()->h.assertTrue(OtherPlatform.figure(f.level(P),f.base(P))!=null,"the figure is there")).thenIdle(OtherPlatform.OFFER+10)
             .thenExecute(()->{var own=f.own(p[0],P);h.assertTrue(own.getInt("TrainTicks")==0&&!own.getBoolean("Offered")&&world(f).getString("HeldFor").isEmpty(),"held a door open over an empty line");
                 var r=OtherPlatform.figure(f.level(P),f.base(P)).position().subtract(Vec3.atLowerCornerOf(f.base(P)));h.assertTrue(Math.abs(r.x-6.5)<.1&&r.z<PlatformSite.FAR_Z1+1,"across the line, where they stand: "+r);}));
+    }
+
+    /**
+     * 0.4.826. Gone through the door it held, the reader looks back from the carriage and sees themselves outside it, whichever door it was
+     * and whichever way they were crossing: nothing solid between, and in the middle of what they see. Then they are at the foot of the stairs.
+     */
+    @GameTest(template="empty",batch="platform_look_back",timeoutTicks=8000)
+    public static void theLookBackShowsTheReaderFromEveryCarriage(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};BlockPos[] held={null};
+        built(h,f,s->{var q=s;
+            for(int n=0;n<5;n++){int i=n;boolean far=i>=3;int car=far?(i==3?0:3):i+1;
+                q=trainIn(h,f,q.thenExecute(()->{p[0]=f.player("platform_look_"+i,P);if(far){p[1]=p[0];p[0]=f.player("platform_look_far_"+i,P);f.leave(p[1]);}h.assertTrue(f.own(p[0],P).getBoolean("Far")==far,"the platform they came down on");}))
+                    .thenExecute(()->{var a=aisle(car);stand(p[0],a.x,0,a.z);longAboard(f,p[0]);}).thenIdle(3)
+                    .thenExecute(()->{h.assertTrue(world(f).getString("HeldFor").equals(p[0].getStringUUID()),"it holds a door in carriage "+car);held[0]=BlockPos.of(world(f).getLong("HeldDoor"));
+                        stand(p[0],held[0].getX()+.5,0,far?PlatformSite.TRAIN_NEAR-.5:PlatformSite.TRAIN_FAR+1.5);}).thenIdle(6)
+                    .thenExecute(()->{NativeTestPlayers.packets(p[0]);stand(p[0],held[0].getX()+.5,0,far?PlatformSite.NEAR_Z0+.5:PlatformSite.FAR_Z1+.5);}).thenIdle(3)
+                    .thenExecute(()->{h.assertTrue(f.own(p[0],P).getString("Outcome").equals(OtherPlatform.LET),"let it hold the door");p[0].connection.resumeFlushing();io.github.knaitoe.theoldesthouse.network.HeldViewPayload view=null;
+                        for(var packet:NativeTestPlayers.packets(p[0]))if(packet instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket c&&c.payload() instanceof io.github.knaitoe.theoldesthouse.network.HeldViewPayload v&&v.ticks()>0)view=v;
+                        h.assertTrue(view!=null,"back in the carriage for a moment");
+                        var from=new Vec3(view.x(),view.y(),view.z());var to=p[0].getEyePosition();var way=to.subtract(from);
+                        var hit=f.level(P).clip(new net.minecraft.world.level.ClipContext(from,to,net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,p[0]));
+                        h.assertTrue(hit.getType()==net.minecraft.world.phys.HitResult.Type.MISS,"out of the door at "+held[0]+" the view to themselves meets "+f.level(P).getBlockState(hit.getBlockPos())+" at "+hit.getBlockPos().subtract(f.base(P)));
+                        h.assertTrue(Vec3.directionFromRotation(view.pitch(),view.yaw()).dot(way.normalize())>.9,"and they are off to the side of it: "+way);}).thenIdle(OtherPlatform.LOOK_BACK)
+                    .thenExecute(()->{var foot=far?new BlockPos(-2,0,-3):PlatformSite.EXIT_FOOT;var r=rel(p[0]);h.assertTrue(Math.abs(r.x-(foot.getX()+.5))<.6&&Math.abs(r.z-(foot.getZ()+.5))<.6,"and then at the foot of the stairs: "+r);f.leave(p[0]);putBack(h,f);});}
+            return q;});
     }
 }

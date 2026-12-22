@@ -9,6 +9,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 
 /**
@@ -32,6 +33,8 @@ public final class HeldViewClient {
     public static float yaw(){return yaw;}
     public static float pitch(){return pitch;}
     @SubscribeEvent public static void hud(RenderGuiLayerEvent.Pre e){if(watching())e.setCanceled(true);}
+    /** 0.4.826: a reader up and about has a hand the game draws over the world, wherever the camera is; one asleep has none. */
+    @SubscribeEvent public static void hand(RenderHandEvent e){if(watching())e.setCanceled(true);}
     @SubscribeEvent public static void bedScreen(ScreenEvent.Render.Pre e){if(watching()&&e.getScreen() instanceof InBedChatScreen)e.setCanceled(true);}
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){until=-1;}
 }

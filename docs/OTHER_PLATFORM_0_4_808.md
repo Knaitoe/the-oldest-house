@@ -109,8 +109,8 @@ The owner's notes of December 12 asked for the station to be punchier. Six chang
   carriage or two away again. With no reader on the train or the platforms, the old order (2, 0, 3, 1, 4) is kept.
 - **It turns round if you wait.** While it holds the door, if the reader it holds it for stands still within five blocks for a second
   and a half, it turns round, slowly, to look at them, and stays turned while it holds the door.
-- **The look back.** Going through the door it held, the reader is at the foot of the exit stairs, and for a second and a half their
-  view is back in the carriage, looking out through that door at themselves, before the door shuts. It is the same held view as Off
+- **The look back.** Going through the door it held, for a second and a half the reader's view is back in the carriage, looking out
+  through that door at themselves, before the door shuts. Then they are at the foot of the exit stairs. It is the same held view as Off
   Season's view from above (network.HeldViewPayload, client.HeldViewClient), sent to that reader only. The figure is gone.
 - **The long way leaves a mark.** A reader it offered the door to who crosses by another door finds it standing where they came down,
   turned to them, for thirty seconds while they are in the station, and the account says so. It stands there only once nobody else is

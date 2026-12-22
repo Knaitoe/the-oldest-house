@@ -130,7 +130,7 @@ public final class OtherPlatform {
     // ------------------------------------------------------------------------------------------------ coming in
     /** A reader down the stair: the first onto the near platform, every second one down the other stair onto the far platform. */
     public static void arrive(ServerPlayer p,@Nullable BlockPos b,CompoundTag own){
-        if(b==null)return;var t=world(p.server);t.putLong("Base",b.asLong());t.putInt("Empty",0);
+        if(b==null)return;var t=world(p.server);t.putLong("Base",b.asLong());t.putInt("Empty",0);own.remove("LookFor");
         SceneEvening.begin(p,PLACE,t,own,"Offered","TrainTicks","FellSinceOffer","Boarded","Looked","LookedBack","Falls","HeldFor","Helper","SawHeld","SawBehind","Mirrored","PastIt");
         if(!own.getBoolean("Met")){own.putBoolean("Met",true);int n=t.getInt("Arrivals");t.putInt("Arrivals",n+1);if(n%2==1)own.putBoolean("Far",true);}
         if(own.getBoolean("Far")&&!own.getBoolean("Ready")){var a=PlatformSite.FAR_ARRIVAL;p.teleportTo(p.serverLevel(),b.getX()+a.getX()+.5,b.getY(),b.getZ()+a.getZ()+.5,0,0);p.setDeltaMovement(Vec3.ZERO);}
@@ -360,7 +360,12 @@ public final class OtherPlatform {
     }
     /** What becomes of one reader this tick: where they are, what they came through, a fall, the door held for them. */
     static void reader(ServerLevel l,BlockPos b,CompoundTag t,ServerPlayer q){
-        var own=own(q);var r=rel(q,b);int now=side(t,r);int was=own.contains("Side")?own.getInt("Side"):now;
+        var own=own(q);
+        // The look back over (crossed): they are at the foot of the exit stairs, or on the near platform for a reader who came down on the far one.
+        int look=own.getInt("LookFor");if(look>1)own.putInt("LookFor",look-1);
+        else if(look==1){own.remove("LookFor");boolean back=own.getBoolean("Far");var foot=back?new BlockPos(-2,0,-3):PlatformSite.EXIT_FOOT;
+            q.teleportTo(l,b.getX()+foot.getX()+.5,b.getY(),b.getZ()+foot.getZ()+.5,back?0:180,0);cue(q,back?PlatformTexts.THROUGH_NEAR:PlatformTexts.THROUGH);}
+        var r=rel(q,b);int now=side(t,r);int was=own.contains("Side")?own.getInt("Side"):now;
         if(now==PlatformSite.ELSEWHERE){save(q,own);return;}
         if(now!=was){
             // 0.4.826: a fall is out of a door of the train; getting down off a platform is not one.
@@ -428,12 +433,13 @@ public final class OtherPlatform {
     static void crossed(ServerLevel l,BlockPos b,CompoundTag t,ServerPlayer q,CompoundTag own,@Nullable BlockPos door){
         if(door!=null&&q.getStringUUID().equals(t.getString("HeldFor"))&&door.equals(BlockPos.of(t.getLong("HeldDoor")))){
             t.putString("HeldFor","");t.putBoolean("Gone",true);var a=figure(l,b);if(a!=null)a.discard();
-            var foot=own.getBoolean("Far")?new BlockPos(-2,0,-3):PlatformSite.EXIT_FOOT;q.teleportTo(l,b.getX()+foot.getX()+.5,b.getY(),b.getZ()+foot.getZ()+.5,own.getBoolean("Far")?0:180,0);
             // 0.4.815: for a moment they are back in the carriage, looking out through the door it held at themselves, and then it shuts.
+            // 0.4.826: until it has they stand just outside it, so that they are what is seen through it whichever carriage it is in; the foot of the exit stairs comes after (reader).
             var held=BlockPos.of(t.getLong("HeldDoor"));boolean far=held.getZ()==PlatformSite.TRAIN_FAR;
+            q.teleportTo(l,b.getX()+held.getX()+.5,b.getY(),b.getZ()+held.getZ()+(far?-1.5:2.5),far?180:0,0);own.putInt("LookFor",LOOK_BACK-2);
             t.putLong("KeepDoor",held.asLong());t.putInt("KeepFor",LOOK_BACK-8);own.putBoolean("LookedBack",true);
             HousePackets.send(q,new HeldViewPayload(b.getX()+held.getX()+.5,b.getY()+1.6,b.getZ()+PlatformSite.AISLE+.5,far?180F:0F,4F,LOOK_BACK));
-            cue(q,PlatformTexts.THROUGH);mark(q,own,LET);return;
+            mark(q,own,LET);return;
         }
         var by=door==null?null:holder(q.server,t,door);
         // One who held a door for someone has held it for someone, however they come across themselves.
