@@ -534,7 +534,7 @@ public final class UntilEvening {
     /** A reader who has stepped down is never put back aboard. They stay where they are, unless that is in a coach, where they are put
      * down on the bay at B's step. Once the bay doors are down (0.4.772), one who was aboard or on the bay, or who has been away while the
      * camp slept (their own LowryDay is not the stay's), wakes across their own chair, as if they had slept through it; 0.4.776: or at Rudd's
-     * table, fed, if they have a place at it. */
+     * table, fed, if they have a place at it. 0.4.826: once the doors are open on day 19, one aboard B or on the bay is where they should be. */
     private static void placeCommitted(ServerLevel l,Run r,ServerPlayer p,CompoundTag own){
         // 0.4.795: one in the snow is where they stood, and the snow goes on (LowrySnow); the final review of part 6: on the road out too.
         if(LowrySnow.in(r,p.getUUID()))return;
@@ -544,6 +544,7 @@ public final class UntilEvening {
         boolean coach=false;for(char c:new char[]{'R','K','B'})coach|=LowryCoach.aboard(r.base.offset(origin(c)),p.position());
         boolean bay=LowrySite.BAY.move(Vec3.atLowerCornerOf(r.base)).contains(p.position());
         boolean missed=own.getInt("LowryDay")!=r.day;
+        if(r.doorsAt>=0&&!missed&&(bay||LowryCoach.aboard(r.base.offset(LowrySite.B),p.position())))return;
         if(r.bayDown&&(coach||bay||missed)){
             wake(l,r,p,List.copyOf(r.roll));LowryHunger.charge(own,r.day);
             // The final review of part 6: a reader at Rudd's table who was away over a dawn wakes at the table, fed, as at the dawn itself.
@@ -867,6 +868,11 @@ public final class UntilEvening {
             if(sat!=null&&io.github.knaitoe.theoldesthouse.house.HouseSitting.sit(p,sat)){p.setYRot(yaw);p.setYHeadRot(yaw);}
             if(to!='B')CardTables.moved(p,new Vec3(d.getX(),d.getY(),d.getZ()));
         }
+    }
+    /** 0.4.826: sat in one of the coach's own seats, which a reader held to the stay may do as well as anyone (LiteraryVignettes stands a held
+     * reader up out of whatever else they ride). */
+    static boolean seated(ServerPlayer p){
+        return LiteraryVignettes.current(p)==PLACE&&p.getVehicle() instanceof io.github.knaitoe.theoldesthouse.house.SeatEntity s&&LowryBlock.is(p.serverLevel().getBlockState(s.support()),LowryBlock.Kind.SEAT);
     }
 
     /** The ride as {@code p} has it; 0.4.775: with whether they are keeping a watch night, their lights low. */

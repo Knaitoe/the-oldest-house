@@ -62,7 +62,7 @@ part 6's. Lying across the chairs, the House's own fade is the dark; the game's 
 **Day 19** is part 7's. It has no evening and no night, and nobody lies down on it.
 
 **A reader who comes back** after the camp has slept wakes across their own chair on the day the camp has reached, as if they had
-slept through it. So does one who logs back in aboard a coach or on the bay.
+slept through it. So does one who logs back in aboard a coach or on the bay while the bay doors are shut.
 
 ## Thinner
 

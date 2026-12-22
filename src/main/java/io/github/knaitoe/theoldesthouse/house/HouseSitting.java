@@ -97,10 +97,10 @@ public final class HouseSitting {
             height=state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.LongerBlock.KIND).seatHeight()/16.;
         }
         if(state.is(io.github.knaitoe.theoldesthouse.labyrinth.LiteraryRegistry.INTERIOR.get())&&state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.VignetteInteriorBlock.KIND).seat())height=9/16.;
-        // 0.4.792: a seat on the night coach, the cushion seven pixels up; never one a passenger sits in.
+        // 0.4.792: a seat on the night coach, the cushion seven pixels up; never one a passenger sits in, nor (0.4.826) the one Rudd's sack is on.
         boolean coach=io.github.knaitoe.theoldesthouse.labyrinth.LowryBlock.is(state,io.github.knaitoe.theoldesthouse.labyrinth.LowryBlock.Kind.SEAT);
         if(coach){
-            if(!player.level().getEntitiesOfClass(io.github.knaitoe.theoldesthouse.labyrinth.LiteraryActor.class,new AABB(pos),a->a.isAlive()&&a.blockPosition().equals(pos)).isEmpty())return false;
+            if(io.github.knaitoe.theoldesthouse.labyrinth.LowryBlock.stage(state)>0||!player.level().getEntitiesOfClass(io.github.knaitoe.theoldesthouse.labyrinth.LiteraryActor.class,new AABB(pos),a->a.isAlive()&&a.blockPosition().equals(pos)).isEmpty())return false;
             height=7/16.;
         }
         // 0.4.644: the carriage's seats in the King's country.

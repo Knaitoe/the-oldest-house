@@ -21,9 +21,10 @@ import net.minecraft.world.phys.Vec3;
  * After the doors on day 19, a committed reader stepping aboard coach B is boarded once: the driver asks for the ticket and tears it (the
  * ticket of this run becomes a stub, the reader's own) and their receipt of this run is theirs now; with no ticket on them he says "Get
  * on." B's door shuts {@link #SHUT_AFTER} after every living committed reader in the copy is aboard, and never before; the white-out and
- * the move to R follow, as at the kiosk, and the leg is OUT. Aboard R the readers stand in the aisle from the fifth row back; Rudd sits two
- * rows up with his sack on the seat beside him, Lyle across the aisle if he was saved, the living Ashby in their seats, the driver at the
- * wheel. A living committed reader in the copy and not aboard R (back from logging out) is put aboard.
+ * the move to R follow, as at the kiosk, and the leg is OUT. Aboard R the readers stand in the aisle from the fifth row back, or sit in the
+ * seat they took in B, if it is nobody else's (0.4.826); Rudd sits two rows up with his sack on the seat beside him, Lyle across the aisle
+ * if he was saved, the living Ashby in their seats, the driver at the wheel. A living committed reader in the copy and not aboard R (back
+ * from logging out) is put aboard.
  *
  * {@link #CANDY_AT} into the road out Rudd turns round to each reader in turn, {@link #CANDY_EVERY} apart, and opens the sack: "Let's all
  * stay friends." Take it (own "TookCandy" 1), or leave his hand out there (2). Once every reader aboard has answered, or {@link #CANDY_WAIT}
@@ -96,8 +97,14 @@ public final class LowryOut {
      * and the clock on the dash as it reads by day. */
     static void away(ServerLevel l,UntilEvening.Run r,List<ServerPlayer> in){
         var o=r.base.offset(LowrySite.R);int i=0;
-        for(var p:order(r,in))if(LowryCoach.aboard(o,p.position()))stand(l,o,p,i++);
+        for(var p:order(r,in))if(LowryCoach.aboard(o,p.position())&&!keepsSeat(l,o,p))stand(l,o,p,i++);
         sack(l,r.base,true);clock(l,r.base,true);
+    }
+    /** 0.4.826: a reader sat in a seat has their place already, unless it is where the sack goes, or somebody sits in it on the road out:
+     * B stood empty in the bay, and its passengers are only now in their seats. */
+    private static boolean keepsSeat(ServerLevel l,BlockPos o,ServerPlayer p){
+        if(!UntilEvening.seated(p)||!(p.getVehicle() instanceof io.github.knaitoe.theoldesthouse.house.SeatEntity s))return false;
+        var at=s.support();return !at.equals(o.offset(SACK_SEAT))&&l.getEntitiesOfClass(LiteraryActor.class,new net.minecraft.world.phys.AABB(at),a->a.isAlive()&&a.blockPosition().equals(at)).isEmpty();
     }
     /** A reader put in the {@code i}th place aboard R, facing the front. */
     private static void stand(ServerLevel l,BlockPos o,ServerPlayer p,int i){

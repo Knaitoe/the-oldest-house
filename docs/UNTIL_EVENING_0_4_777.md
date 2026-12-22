@@ -103,10 +103,10 @@ B waits. Its door shuts five seconds after every living reader who stepped down 
 white as it did at the kiosk, and the readers are on coach R, on the road out, by day: the poles and banks go by, nothing falls,
 no headlights, a grey sky.
 
-Aboard R the readers stand in the aisle from the fifth row back, in the order they boarded. The Ashby still living are in their
-seats. Rudd sits two rows ahead with his sack on the seat beside him, and Lyle across the aisle from him if he was saved. The
-driver is at the wheel. A hand on the clock on the dash: "The clock on the dash says 10:52 AM." (On the way in: "The clock on the
-dash says 11:40 PM.")
+Aboard R the readers stand in the aisle from the fifth row back, in the order they boarded; one who sat down in B is still in the same
+seat, if it is nobody else's. The Ashby still living are in their seats. Rudd sits two rows ahead with his sack on the seat beside him,
+and Lyle across the aisle from him if he was saved. The driver is at the wheel. A hand on the clock on the dash: "The clock on the dash
+says 10:52 AM." (On the way in: "The clock on the dash says 11:40 PM.")
 
 Fifteen seconds out, Rudd turns round in his seat to each reader in turn, three seconds apart, and opens the sack: "He opens the
 sack. It is half full of candy bars, of a make the machines never sold." Then Rudd: "Let's all stay friends." "Take it" gives the

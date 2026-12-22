@@ -34,6 +34,8 @@ public final class UntilEveningOutTests {
     @AfterBatch(batch="until_evening_out_went") public static void went(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_out_with_me") public static void withMe(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_out_not_with_me") public static void notWithMe(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_out_seat") public static void seatAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_out_back_aboard") public static void backAboardAfter(ServerLevel l){UntilEveningTests.close();}
 
     /** The readers in the waiting room on day 19 (one reader, or a party), nobody standing in front of Lyle. */
     static GameTestSequence onNineteen(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String name){
@@ -330,6 +332,47 @@ public final class UntilEveningOutTests {
             .thenIdle(25)
             .thenExecute(()->{String a=witness(f,c[0]),b=witness(f,c[1]);
                 h.assertTrue(a.contains(c[1].getGameProfile().getName()+" rode out on the coach with me.")||b.contains(c[0].getGameProfile().getName()+" rode out on the coach with me."),"one of them has the other on the coach: "+a+" | "+b);})
+            .thenSucceed();
+    }
+    /** The coach home has seats, and a reader who has stayed may sit in one: they stay sat in the bay, go out on the road in the same seat,
+     * and can get up and sit down again, though not on Rudd's sack. Another sat down where Odile rides: she has her seat on the road, and
+     * they stand. */
+    @GameTest(template="empty",batch="until_evening_out_seat",timeoutTicks=16000)
+    public static void aSeatOnTheWayOut(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];var back=new Vec3[2];var hers=new net.minecraft.core.BlockPos(1,0,-6);
+        java.util.function.BiConsumer<net.minecraft.core.BlockPos,String> sit=(coach,where)->{var p=c[0];
+            h.assertTrue(io.github.knaitoe.theoldesthouse.house.HouseSitting.sit(p,f.base(P).offset(coach).offset(UntilEveningBusTests.FREE)),"sat down "+where);
+            for(int i=0;i<5;i++)net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Pre(p));
+            h.assertTrue(p.getVehicle() instanceof io.github.knaitoe.theoldesthouse.house.SeatEntity,"and stays sat "+where);};
+        atTheDoors(h,f,c,"seat")
+            .thenExecute(()->{h.assertFalse(LowryDeaths.gone(f.base(P),LowryPeople.ODILE),"Odile rides out");aboardB(f,c[0],9);h.assertTrue(UntilEvening.locked(c[0]),"stepped down once, and held");sit.accept(LowrySite.B,"in the bay");
+                aboardB(f,c[1],6);h.assertTrue(io.github.knaitoe.theoldesthouse.house.HouseSitting.sit(c[1],f.base(P).offset(LowrySite.B).offset(hers)),"sat where Odile rides");})
+            .thenWaitUntil(()->h.assertTrue(UntilEvening.leg(f.base(P))==LowryRide.Leg.OUT,"on the road out"))
+            .thenIdle(5)
+            .thenExecute(()->{for(int i=0;i<2;i++)back[i]=UntilEveningTests.sendable(f,c[i]);var o=f.base(P).offset(LowrySite.R);
+                h.assertTrue(o.offset(UntilEveningBusTests.FREE).equals(UntilEveningBusTests.seat(c[0])),"sat in the same seat on the road: "+UntilEveningBusTests.seat(c[0]));c[0].stopRiding();
+                var odile=LowryPeople.find(f.level(P),f.base(P),LowryPeople.ODILE);h.assertTrue(odile!=null&&odile.blockPosition().equals(o.offset(hers)),"Odile in her seat: "+(odile==null?null:odile.position()));
+                h.assertTrue(!c[1].isPassenger()&&LowryCoach.aboard(o,c[1].position()),"and nobody sat in her: "+UntilEveningBusTests.seat(c[1]));})
+            .thenIdle(3)
+            .thenExecute(()->{UntilEveningStaffTests.at(f,c[0],LowrySite.R.getX()+.5,LowrySite.R.getZ()-5.5);
+                h.assertFalse(io.github.knaitoe.theoldesthouse.house.HouseSitting.sit(c[0],f.base(P).offset(LowrySite.R).offset(LowryOut.SACK_SEAT)),"nobody sits down on Rudd's sack");sit.accept(LowrySite.R,"on the road");})
+            .thenWaitUntil(()->h.assertTrue(Talk.waiting(c[0],LowryOut.KEY),"the offer"))
+            .thenExecute(()->Talk.choose(c[0],LowryTexts.LEAVE_IT))
+            .thenWaitUntil(()->h.assertTrue(UntilEveningTests.home(c[0],back[0]),"home from their seat"))
+            .thenSucceed();
+    }
+    /** Day 19, the bay doors open: a reader who drops out aboard the coach, or out on the bay, is back where they were, not across a chair inside. */
+    @GameTest(template="empty",batch="until_evening_out_back_aboard",timeoutTicks=16000)
+    public static void backAboardTheBus(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];
+        atTheDoors(h,f,c,"backaboard")
+            .thenExecute(()->{aboardB(f,c[0],0);logOut(c[0]);})
+            .thenIdle(5)
+            .thenExecute(()->{logIn(f,c[0]);h.assertFalse(c[0].isSleeping(),"not lying across a chair");h.assertTrue(UntilEveningTests.aboard(f,c[0],LowrySite.B),"still aboard: "+UntilEveningSnowTests.rel(f,c[0]));
+                UntilEveningTests.stepDown(f,c[0]);logOut(c[0]);})
+            .thenIdle(5)
+            .thenExecute(()->{logIn(f,c[0]);h.assertFalse(c[0].isSleeping(),"nor off the bay");
+                h.assertTrue(LowrySite.BAY.move(Vec3.atLowerCornerOf(f.base(P))).contains(c[0].position()),"still out on the bay: "+UntilEveningSnowTests.rel(f,c[0]));})
             .thenSucceed();
     }
 }
