@@ -752,4 +752,21 @@ public final class PeopleLightsTests {
             .thenSucceed();
     }
     @AfterBatch(batch="people_eyes_lunch") public static void eyesLunchDone(ServerLevel l){close();}
+
+    /** A line that says where to go next is there long enough to be read: three seconds, whatever else there is to say. */
+    @GameTest(template="empty",batch="people_cues",timeoutTicks=8000)
+    public static void aLineThatSaysWhatIsNextIsNotWipedByAnother(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_cues",P);var b=f.base(P);var l=f.level(P);var screen=new Screen(p);h.onEachTick(screen::tick);
+        walkIn(h,f,p)
+            .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.SECOND_DAY)).thenIdle(140)
+            .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.LAST_NIGHT))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.LAST_NIGHT&&!PeopleLights.asleep(p),"lain down in the bedroom"))
+            .thenExecute(()->{at(f,p,-.5,0,-19.5,180,0);PeopleLights.skip(b,PeopleLights.DOOR_CUE_AFTER);}).thenIdle(140)
+            .thenExecute(()->h.assertTrue(click(f,p,PeopleLightsSite.BEDROOM_DOOR),"the door shut"))
+            .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("Completed"),"the morning in the bed, and the closing lines")).thenIdle(140)
+            .thenExecute(()->{var wiped=screen.wiped(PeopleLightsTexts.C_SHOWER)+screen.wiped(PeopleLightsTexts.C_THE_DOOR)+screen.wiped(PeopleLightsTexts.C_WINDOW);h.assertTrue(wiped.isEmpty(),wiped);
+                var said=screen.corner.stream().map(Screen.Line::text).toList();h.assertTrue(said.contains(PeopleLightsTexts.C_HEARTBEAT)&&said.contains(PeopleLightsTexts.C_CATCH_ONE)&&said.contains(PeopleLightsTexts.ended("stayed",true)),"and what waited for them is said after: "+said);})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_cues") public static void cuesDone(ServerLevel l){close();}
 }

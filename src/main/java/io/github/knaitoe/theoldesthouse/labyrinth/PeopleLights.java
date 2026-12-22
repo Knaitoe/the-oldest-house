@@ -136,7 +136,10 @@ public final class PeopleLights {
     private static final Map<Long,Evening> HOUSES=new HashMap<>();
     /** Readers asleep, by the server tick they wake at; readers on their bellies after a straw; the last tick each reader stood on the loft; readers crawling out. */
     private static final Map<UUID,Long> SLEEPERS=new HashMap<>(),BELLY=new HashMap<>(),LAST_LOFT=new HashMap<>(),CRAWLERS=new HashMap<>();
-    public static void clearAll(){HOUSES.clear();SLEEPERS.clear();BELLY.clear();LAST_LOFT.clear();CRAWLERS.clear();}
+    /** 0.4.826: the corner of the screen holds one line. Until which of the server's ticks each reader is still reading the last one said there, and the line that comes after it. */
+    private static final Map<UUID,Integer> READING=new HashMap<>();private static final Map<UUID,String> WAITING=new HashMap<>();
+    static final int READ=60;
+    public static void clearAll(){HOUSES.clear();SLEEPERS.clear();BELLY.clear();LAST_LOFT.clear();CRAWLERS.clear();READING.clear();WAITING.clear();}
 
     // ------------------------------------------------------------------------------------------------ for tests
     @Nullable static Evening evening(BlockPos b){return HOUSES.get(b.asLong());}
@@ -173,7 +176,11 @@ public final class PeopleLights {
     static Vec3 rel(Vec3 at,BlockPos b){return at.subtract(b.getX(),b.getY(),b.getZ());}
     /** 0.4.822: a line told for this reader's Kelly (a man or a woman, PeopleLightsTexts.as). */
     static String told(ServerPlayer p,String s){return s.indexOf('{')<0?s:PeopleLightsTexts.as(s,own(p).getString(PeopleLightsTexts.PARTNER));}
-    static void cue(ServerPlayer p,String line){line=told(p,line);p.displayClientMessage(Component.literal(line).withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),true);}
+    private static void corner(ServerPlayer p,String line){p.displayClientMessage(Component.literal(told(p,line)).withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),true);}
+    static boolean reading(ServerPlayer p){return p.server.getTickCount()<READING.getOrDefault(p.getUUID(),0);}
+    static void cue(ServerPlayer p,String line){corner(p,line);READING.put(p.getUUID(),p.server.getTickCount()+READ);}
+    /** 0.4.826: a line that comes once the one before it has been read. "The door." and "The window." were wiped in the tick they were said. */
+    static void then(ServerPlayer p,String line){if(reading(p))WAITING.put(p.getUUID(),line);else cue(p,line);}
     /** Speech stays in chat: who said it, then what they said. */
     static Component line(String who,String said){return Component.literal(who+": ").withStyle(ChatFormatting.GRAY).append(Component.literal(said).withStyle(ChatFormatting.WHITE));}
     static Component narration(String what){return Component.literal(what).withStyle(ChatFormatting.DARK_GRAY,ChatFormatting.ITALIC);}
@@ -427,6 +434,7 @@ public final class PeopleLights {
         var server=event.getServer();var seen=new HashSet<Long>();long now=server.getTickCount();
         for(var p:server.getPlayerList().getPlayers()){
             var until=SLEEPERS.get(p.getUUID());if(until!=null&&now>=until)wake(p);
+            if(!WAITING.isEmpty()&&!reading(p)){var line=WAITING.remove(p.getUUID());if(line!=null)cue(p,line);}
             var belly=BELLY.get(p.getUUID());if(belly!=null&&now>=belly){BELLY.remove(p.getUUID());if(p.getForcedPose()==Pose.SWIMMING){p.setForcedPose(null);p.refreshDimensions();}}
             boolean here=p.isAlive()&&!p.isSpectator()&&LiteraryVignettes.current(p)==PLACE;var b=here?LiteraryVignettes.base(p,PLACE):null;
             if(b==null||!PeopleLightsSite.inside(rel(p.position(),b))){if(CRAWLERS.containsKey(p.getUUID()))uncrawl(p);continue;}
@@ -461,7 +469,7 @@ public final class PeopleLights {
     /** A reader who logs out is left with nothing forced on them. */
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event){
         if(!(event.getEntity() instanceof ServerPlayer p))return;
-        wake(p);LAST_LOFT.remove(p.getUUID());
+        wake(p);LAST_LOFT.remove(p.getUUID());READING.remove(p.getUUID());WAITING.remove(p.getUUID());
         if(BELLY.remove(p.getUUID())!=null||CRAWLERS.remove(p.getUUID())!=null){if(p.getForcedPose()==Pose.SWIMMING)p.setForcedPose(null);p.refreshDimensions();}
         if(p.getVehicle() instanceof PeopleLightsChair c)c.stand(p);
     }
@@ -644,10 +652,10 @@ public final class PeopleLights {
     }
 
     // ------------------------------------------------------------------------------------------------ the second day
-    /** The heartbeat when he stands still; the other behind the chair at the lip; late lunch. */
+    /** The heartbeat when he stands still, and is not being told something; the other behind the chair at the lip; late lunch. */
     static void secondDay(ServerLevel l,Evening e,@Nullable LiteraryActor k){
         var b=e.base;var m=mark(l,e);
-        if(m!=null){var at=m.position();if(e.markLast!=null&&at.distanceToSqr(e.markLast)<1e-4){if(++e.stillFor>=40&&(e.stillFor-40)%30==0)cue(m,PeopleLightsTexts.C_HEARTBEAT);}else e.stillFor=0;e.markLast=at;}
+        if(m!=null){var at=m.position();if(e.markLast!=null&&at.distanceToSqr(e.markLast)<1e-4){if(++e.stillFor>=40&&(e.stillFor-40)%30==0&&!reading(m))corner(m,PeopleLightsTexts.C_HEARTBEAT);}else e.stillFor=0;e.markLast=at;}
         ServerPlayer rider=null;for(var r:readers(l,b))if(r.getVehicle() instanceof PeopleLightsChair c&&c.pushes()>=1){rider=r;break;}
         var like=actor(l,e.likeness);
         if(rider!=null){var behind=rel(rider.getVehicle().position(),b).add(0,0,-1);
@@ -740,7 +748,7 @@ public final class PeopleLights {
                 if(!e.dropsOn){e.dropsOn=true;e.beat=0;}
                 if(e.since%60==0)sound(l,b,v(.5,0,-7.5),PeopleLightsRegistry.DROPS.get(),.8F);
                 if(e.since%90==0)sound(l,b,at(PeopleLightsSite.LIKENESS_AT),PeopleLightsRegistry.GIGGLE.get(),.6F);
-                if(!e.teaSaid){e.teaSaid=true;note(l,e,PeopleLightsTexts.N_TEA);if(m!=null)cue(m,PeopleLightsTexts.C_CATCH_ONE);}
+                if(!e.teaSaid){e.teaSaid=true;note(l,e,PeopleLightsTexts.N_TEA);if(m!=null)then(m,PeopleLightsTexts.C_CATCH_ONE);}
             }
             // Left open, the door shuts itself.
             if(e.since>=BEAT)shutDoor(l,e,null);
@@ -775,7 +783,7 @@ public final class PeopleLights {
         var b=e.base;if(e.doorShut)return;e.doorShut=true;
         PeopleLightsSite.door(l,b,-1,0,-20,Blocks.OAK_DOOR,Direction.NORTH,false);sound(l,b,at(PeopleLightsSite.BEDROOM_DOOR),PeopleLightsRegistry.LATCH.get(),.8F);
         if(by==null)note(l,e,PeopleLightsTexts.N_SWUNG);note(l,e,PeopleLightsTexts.N_LINE);
-        var m=mark(l,e);var o=new Vec3(b.getX(),b.getY(),b.getZ());e.backFrom=m==null?BEDROOM.add(o):m.position();e.backAt=e.tick;e.beat=1;e.since=0;
+        var m=mark(l,e);if(m!=null)WAITING.remove(m.getUUID());var o=new Vec3(b.getX(),b.getY(),b.getZ());e.backFrom=m==null?BEDROOM.add(o):m.position();e.backAt=e.tick;e.beat=1;e.since=0;
         // 0.4.826: the walk is out of the hall or across the bedroom. If he is anywhere else when the door shuts itself, a short dark sets him in the doorway first: the
         // straight way to the bed was through the floors and the walls.
         if(m!=null&&!byTheDoor(rel(m.position(),b))){blink(m);e.backFrom=DOORWAY.add(o);e.backAt=e.tick+BLINK;}
@@ -1071,6 +1079,6 @@ public final class PeopleLights {
         var book=LiteraryTexts.ending(p.getGameProfile().getName(),PLACE,own);if(!p.getInventory().add(book))p.drop(book,false);
         var story=WitnessAccount.Story.of(PLACE.id());if(story!=null)WitnessAccount.resolve(p,story,own.getString("Outcome"));
         own.putBoolean("Completed",true);LabyrinthData.get(p.server).setCompleted(PLACE.id(),true);
-        cue(p,PeopleLightsTexts.ended(own.getString("Outcome"),!"companion".equals(own.getString("Role"))));
+        then(p,PeopleLightsTexts.ended(own.getString("Outcome"),!"companion".equals(own.getString("Role"))));
     }
 }
