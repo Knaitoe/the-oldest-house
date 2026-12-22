@@ -118,6 +118,8 @@ public final class StaircaseFire {
         var data=book.get(DataComponents.CUSTOM_DATA);if(data==null)return 0;
         var tag=data.copyTag();return tag.hasUUID("StairReader")&&reader.equals(tag.getUUID("StairReader"))?Math.max(0,tag.getInt(LEAVES)):0;
     }
+    /** The well was laid again where a camp may stand: what is missing there is set out again, once. */
+    static void dressAgain(LabyrinthData data,BlockPos origin){var state=data.state(DRESS);state.remove(Long.toString(origin.asLong()));data.setState(DRESS,state);}
     /** Adding props never rebuilds the shaft, refills a cache or replaces an attached original. */
     public static void dress(ServerLevel level,BlockPos origin){
         var data=LabyrinthData.get(level.getServer());var state=data.state(DRESS);String key=Long.toString(origin.asLong());

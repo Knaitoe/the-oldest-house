@@ -39,7 +39,13 @@ public final class LabyrinthPlaces {
     /** New interior columns stand north of the saved rooms and the fixed staircase. */
     private static final int APPENDED_INTERIOR_FIRST_SLOT = 45;
     private static final int APPENDED_INTERIOR_NORTH = 1024;
-    // Slot 32 starts a fifth column at low/common manor heights; older slots never move.
+    /**
+     * The first column the great staircase's well and its mazes reach, 512 blocks east (FinaleArchitecture.base). 0.4.826: where a column
+     * holds only eight slots, four of the older ones come to this column, and stood in the well. An indoor room this far east stands
+     * north, whatever its slot; a world saved with them there is put right once (RoomsInTheWell).
+     */
+    private static final int STAIRCASE_COLUMN = 5;
+    // Slot 32 starts a fifth column at low/common manor heights; the slots before it never move.
     // Slots 96–97 require column twelve at common house heights. Earlier columns and layers never move.
     // 0.4.168's kitchen (slot 112) needs a fifteenth column at the lowest supported manor heights.
     // 0.4.199's first puzzle room (slot 120) needs a sixteenth at common ones; earlier slots never move.
@@ -148,8 +154,15 @@ public final class LabyrinthPlaces {
                 origin.getX() + HouseLayout.CENTER_X + column(origin, place.slot()) * COLUMN_SPACING,
                 place == LabyrinthPlace.BORRASCA ? 80 : place == LabyrinthPlace.BIKE_NIGHT ? BikeNightSite.BASE_Y : place == LabyrinthPlace.BLACK_CITY ? CitySite.BASE_Y : place == LabyrinthPlace.THE_LIST ? TheListSite.BASE_Y : place == LabyrinthPlace.WHISTLERS ? LookoutTower.BASE_Y : place == LabyrinthPlace.PITT ? PittCave.BASE_Y : (place == LabyrinthPlace.LAKE_HOUSE || place == LabyrinthPlace.LAKE_HOUSE_EMPTY) ? LakeHouse.BASE_Y : slotBottom(origin, place.slot()) + (place == LabyrinthPlace.DROWNED_TOWN || place == LabyrinthPlace.LAST_CROSSING || place == LabyrinthPlace.BARN_WELL || place == LabyrinthPlace.DARK_SPIRAL || place == LabyrinthPlace.DARK_EDGE || place == LabyrinthPlace.SPHINX_STAIR || place == LabyrinthPlace.SPHINX_SHELF ? 14 : place == LabyrinthPlace.SPHINX_VESTIBULE ? 1 : floorInSlot(place)),
                 origin.getZ() + HouseLayout.CENTER_Z - (NovelRooms.outside(place) ? 4096 + place.slot()*spacing
-                        : place.slot() >= APPENDED_INTERIOR_FIRST_SLOT ? APPENDED_INTERIOR_NORTH : 0)
+                        : place.slot() >= APPENDED_INTERIOR_FIRST_SLOT || column(origin, place.slot()) >= STAIRCASE_COLUMN ? APPENDED_INTERIOR_NORTH : 0)
         );
+    }
+    /** Where the layouts before 0.4.826 had an indoor room that came to stand in the great staircase's well; null for every other. */
+    @Nullable
+    static BoundingBox formerSlot(BlockPos origin, LabyrinthPlace place) {
+        if (place.slot() < 0 || place.slot() >= APPENDED_INTERIOR_FIRST_SLOT || NovelRooms.outside(place) || column(origin, place.slot()) < STAIRCASE_COLUMN) return null;
+        BoundingBox slot = slotBounds(origin, place);
+        return slot == null ? null : slot.moved(0, 0, APPENDED_INTERIOR_NORTH);
     }
 
     private static final java.util.Map<LabyrinthPlace, Integer> FLOORS = new java.util.concurrent.ConcurrentHashMap<>();

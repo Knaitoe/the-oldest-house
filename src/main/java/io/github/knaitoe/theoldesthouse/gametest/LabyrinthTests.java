@@ -6,6 +6,8 @@ import io.github.knaitoe.theoldesthouse.house.HouseBlocks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseLabyrinth;
 import io.github.knaitoe.theoldesthouse.labyrinth.CrayonDrawing;
+import io.github.knaitoe.theoldesthouse.labyrinth.NovelRooms;
+import io.github.knaitoe.theoldesthouse.labyrinth.FinaleArchitecture;
 import io.github.knaitoe.theoldesthouse.labyrinth.Growl;
 import io.github.knaitoe.theoldesthouse.labyrinth.StanleyBlock;
 import io.github.knaitoe.theoldesthouse.labyrinth.HideAndClap;
@@ -330,8 +332,8 @@ public final class LabyrinthTests {
     @GameTest(template = "empty")
     public static void everyPlaceHasASlotThatOverlapsNoOther(GameTestHelper helper) {
         // Including the heights where one column above and below the manor
-        // is too short for every place, and the stack carries on in another.
-        for (int y : new int[]{-20, 36, 55, 64, 78, 100, 120, 180, 230}) {
+        // is too short for every place, and the stack carries on in another. Every height: how many slots a column holds changes every few blocks.
+        for (int y = -20; y <= 230; y++) {
             BlockPos origin = new BlockPos(1_000, y, -2_000);
             List<BoundingBox> slots = new ArrayList<>();
             for (LabyrinthPlace place : LabyrinthPlace.values()) {
@@ -349,6 +351,33 @@ public final class LabyrinthTests {
                 slots.add(slot);
             }
         }
+        helper.succeed();
+    }
+
+    /**
+     * 0.4.826: the great staircase stands in the rooms' own dimension, at one distance from the manor, and runs far over and under the
+     * stack. At thirty-odd heights of the manor a column holds eight slots, and the hotel, the séance, the nursery and the blind stretch
+     * stood in its well: filled solid and carved out of the stair by whichever was built second, and a reader who came in was told
+     * the stairs vanished into the dark and set down on them. No room stands there, its walls included, whatever the height.
+     */
+    @GameTest(template = "empty")
+    public static void noRoomStandsInTheGreatStaircase(GameTestHelper helper) {
+        var wrong = new java.util.TreeMap<String, List<Integer>>();
+        for (int y = -20; y <= 230; y++) {
+            BlockPos manor = new BlockPos(1_000, y, -2_000), stair = FinaleArchitecture.base(manor);
+            for (LabyrinthPlace place : LabyrinthPlace.values()) {
+                if (place.slot() < 0 || NovelRooms.outside(place)) continue;
+                BoundingBox slot = LabyrinthPlaces.slotBounds(manor, place);
+                boolean met = false;
+                // Its side mazes reach furthest east and west of it, and its lower escape furthest south.
+                for (int x = Math.max(slot.minX(), stair.getX() - 80); x <= Math.min(slot.maxX(), stair.getX() + 80) && !met; x++)
+                    for (int z = Math.max(slot.minZ(), stair.getZ() - 40); z <= Math.min(slot.maxZ(), stair.getZ() + 125) && !met; z++)
+                        for (int at = slot.minY(); at <= slot.maxY() && !met; at++)
+                            met = FinaleArchitecture.contains(manor, new BlockPos(x, at, z));
+                if (met) wrong.computeIfAbsent(place.id(), k -> new ArrayList<>()).add(y);
+            }
+        }
+        helper.assertTrue(wrong.isEmpty(), "rooms standing in the great staircase, and the heights of the manor they do it at: " + wrong);
         helper.succeed();
     }
 

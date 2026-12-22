@@ -80,6 +80,12 @@ public final class HotelVignette {
         world.putBoolean("Migrated",true);d.setState(STATE,legacy);saveWorld(d,world);return world;
     }
     public static void saveWorld(LabyrinthData d,CompoundTag world){d.setState(WORLD_STATE,world);}
+    /** 0.4.826: the hotel is made again on other ground (RoomsInTheWell): its people, its hose and its boiler start there afresh. The graves are outdoors and stay. */
+    static void moved(LabyrinthData d){
+        var world=world(d);for(int i=0;i<6;i++){world.remove("Actor"+i);world.remove("Dancer"+i);}
+        for(var key:List.of("BathGhost","DancersMade","Hose","Cold","VentedAt","PlantFound","NumberTurned","TorchOwners"))world.remove(key);
+        saveWorld(d,world);d.setState(HotelBathHaunt.STATE,new CompoundTag());
+    }
     private static boolean participant(ServerPlayer p){return p.isAlive()&&p.gameMode.getGameModeForPlayer()!=GameType.SPECTATOR&&!FinaleProgress.terminal(FinaleProgress.phase(p.server,p.getUUID()));}
     public static boolean inside(ServerPlayer p,LabyrinthPlace place){var b=IndianLakeRooms.base(p.server,place);return participant(p)&&b!=null&&p.level().dimension().equals(NovelRooms.dimension(place))&&IndianLakeRooms.bounds(b,place).contains(p.position());}
     public static @Nullable LabyrinthPlace current(ServerPlayer p){for(var place:List.of(LabyrinthPlace.HOTEL,LabyrinthPlace.HOTEL_GROUNDS,LabyrinthPlace.HOTEL_HALLWAY))if(inside(p,place))return place;return null;}

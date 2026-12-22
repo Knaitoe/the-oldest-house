@@ -549,6 +549,15 @@ public final class SceneInstances {
         if(p==LabyrinthPlace.HIDE_AND_CLAP){HideAndClap.build(s,l,b);io.github.knaitoe.theoldesthouse.house.HouseFurnishings.decorate(l,b,p);}
         if(p==LabyrinthPlace.GOATMAN){GoatmanVignette.build(s,l,b);io.github.knaitoe.theoldesthouse.house.HouseFurnishings.decorate(l,b,p);}
     }
+    /** 0.4.826: the séance's copies follow their original to its new address (RoomsInTheWell): made again there, family and all. Whose each one is stays. */
+    static void remake(MinecraftServer s,LabyrinthData d,LabyrinthPlace p){
+        var l=s.getLevel(NovelRooms.dimension(p));var o=HouseSavedData.get(s).houseOrigin();if(l==null||o==null)return;
+        for(int k=1;k<=copies(d,p);k++){
+            var shifted=shiftedOrigin(o,k);if(RoomsInTheWell.stands(entry(d,p,k),shifted,p))continue;
+            copy(d,p,k,new CompoundTag());for(var spec:p.doors())d.removeDoor(doorId(p,k,spec.name()));
+            ScenePolish.forget(s,shifted,p);VignetteArchitecture.forget(l,shifted,p);ClassicsVignettes.moved(d,k);
+        }
+    }
     private static @Nullable Job next(MinecraftServer s,LabyrinthData d){
         var o=HouseSavedData.get(s).houseOrigin();if(o==null)return null;
         for(var p:COPYABLE)for(int k=1;k<=copies(d,p);k++){

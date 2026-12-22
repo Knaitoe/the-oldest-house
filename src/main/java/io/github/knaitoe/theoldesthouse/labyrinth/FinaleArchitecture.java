@@ -133,14 +133,19 @@ public final class FinaleArchitecture {
         LabyrinthData data = LabyrinthData.get(server); CompoundTag state = data.state(STATE);
         if (!state.getBoolean("Requested")) { state.putBoolean("Requested", true); data.setState(STATE, state); }
     }
-    public static boolean ready(MinecraftServer server) { var s=LabyrinthData.get(server).state(STATE);return s.getBoolean("Ready")&&s.getInt("CarveVersion")==CARVE_VERSION; }
+    public static boolean ready(MinecraftServer server) { var data=LabyrinthData.get(server);var s=data.state(STATE);return s.getBoolean("Ready")&&s.getInt("CarveVersion")==CARVE_VERSION&&!RoomsInTheWell.waiting(data); }
+    /** Whether a stair stands for this manor, of this version or of one before it: where none does, nobody in the well is on one. */
+    public static boolean standing(MinecraftServer server,BlockPos manor){var s=LabyrinthData.get(server).state(STATE);return s.getBoolean("Ready")&&(!s.contains("Origin")||s.getLong("Origin")==manor.asLong());}
     public static void tick(MinecraftServer server) {
         BlockPos manor = HouseSavedData.get(server).houseOrigin(); if (manor == null) return;
         ServerLevel level = server.getLevel(HouseDimensions.INTERIOR); if (level == null) return;
+        RoomsInTheWell.leave(server);
         LabyrinthData data = LabyrinthData.get(server); CompoundTag state = data.state(STATE);
         if (state.contains("Origin") && state.getLong("Origin") != manor.asLong()) { boolean requested=state.getBoolean("Requested"); state = new CompoundTag(); state.putBoolean("Requested",requested); PLANS.remove(server); }
         if (!state.getBoolean("Requested")) return;
+        boolean cleared=RoomsInTheWell.cleared(level,data,manor);
         if(state.getBoolean("Ready") && state.getInt("CarveVersion")==CARVE_VERSION){retirePreparationShield(level,manor);connectCell(level,manor);FinaleCollapse.dress(level,manor);FinaleRepairs.repairEntrance(level,manor);FinaleRepairs.repairSupports(level,manor);FinaleRepairs.tick(level,manor);StaircaseFire.dress(level,manor);StaircaseLeaves.dress(level,manor);return;}
+        if(!cleared)return;
         // Existing explorers finish their visit before an old physical descent is replaced.
         if(state.getBoolean("Ready")&&level.players().stream().anyMatch(p->contains(manor,p.blockPosition())))return;
         if(state.getInt("PlanVersion")!=CARVE_VERSION){
@@ -471,5 +476,5 @@ public final class FinaleArchitecture {
     public static void closeCell(ServerLevel level,BlockPos manor){
         BlockPos door=cell(manor);for(int x=-GATE_HALF;x<=GATE_HALF;x++)for(int y=0;y<GATE_HIGH;y++)level.setBlock(door.offset(x,y,0),cellBars(),FLAGS);
     }
-    public static void clearAll(){StaircaseLeaves.clearCache();StaircaseFire.clearCache();PLANS.clear();routeOrigin=null;stepsCache=null;fullCache=null;descentCache=null;continuationCache=null;}
+    public static void clearAll(){RoomsInTheWell.clear();StaircaseLeaves.clearCache();StaircaseFire.clearCache();PLANS.clear();routeOrigin=null;stepsCache=null;fullCache=null;descentCache=null;continuationCache=null;}
 }

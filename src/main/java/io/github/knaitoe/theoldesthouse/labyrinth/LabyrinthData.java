@@ -477,6 +477,10 @@ public final class LabyrinthData extends SavedData {
     /** Translate saved graph positions when an existing landscape moves to an outdoor pocket. */
     public boolean hasReturn(UUID player,java.util.function.Predicate<Waypoint> test){Deque<Waypoint> stack=returns.get(player);return stack!=null&&stack.stream().anyMatch(test);}
     public boolean hasReturn(java.util.function.Predicate<Waypoint> test){return returns.values().stream().flatMap(java.util.Collection::stream).anyMatch(test);}
+    /** Crossings that lead to where nothing stands any more are taken off every reader's way back; the rest of it is as it was. */
+    void dropReturns(java.util.function.Predicate<Waypoint> gone){
+        boolean any=false;for(Deque<Waypoint> stack:returns.values())any|=stack.removeIf(gone);if(any)setDirty();
+    }
     public void remapReturns(java.util.function.UnaryOperator<Waypoint> mapper){
         returns.replaceAll((id,stack)->{Deque<Waypoint> moved=new ArrayDeque<>();for(Waypoint point:stack)moved.addLast(mapper.apply(point));return moved;});setDirty();
     }

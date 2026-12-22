@@ -57,6 +57,11 @@ public final class ClassicsVignettes {
      */
     public static CompoundTag world(LabyrinthData d,int k){return d.state(k<=0?STATE:STATE+"@"+k);}
     static void world(LabyrinthData d,int k,CompoundTag all){d.setState(k<=0?STATE:STATE+"@"+k,all);}
+    /** 0.4.826: the séance is made again on other ground (RoomsInTheWell), and so is the family, there. One that has been driven out stays gone. */
+    static void moved(LabyrinthData d,int k){
+        var all=world(d,k);if(all.getBoolean("SittingEnded")&&"drove_the_family_out".equals(all.getString("SharedOutcome")))return;
+        for(var key:List.of("CastMade","Actor0","Actor1","Actor2","Actor3","SeanceSeats131"))all.remove(key);world(d,k,all);
+    }
     /** Whether a copy's family has not yet moved this server tick; the first reader in it to ask moves them. */
     private static boolean ticked(net.minecraft.server.MinecraftServer s,int k){if(seanceTick!=s.getTickCount()){seanceTick=s.getTickCount();TICKED.clear();}return TICKED.add(k);}
     public static boolean isClassic(LabyrinthPlace place){return place==LabyrinthPlace.SEANCE||place==LabyrinthPlace.WALLPAPER_NURSERY;}

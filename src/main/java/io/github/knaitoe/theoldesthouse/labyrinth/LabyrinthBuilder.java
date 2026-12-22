@@ -41,7 +41,7 @@ import net.minecraft.world.phys.AABB;
  */
 public final class LabyrinthBuilder {
     /** Bump for a layout upgrade; start() chooses structural rebuilds or in-place decoration. */
-    public static final int VERSION = 155;
+    public static final int VERSION = 156;
 
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
@@ -221,6 +221,7 @@ public final class LabyrinthBuilder {
         active = true;
         gatingActive = gated(server);
         LabyrinthData data = LabyrinthData.get(server);
+        RoomsInTheWell.leave(server);
         if (force) {
             data.setState(PROGRESS, new net.minecraft.nbt.CompoundTag());
             data.setState(CARVED, new net.minecraft.nbt.CompoundTag());

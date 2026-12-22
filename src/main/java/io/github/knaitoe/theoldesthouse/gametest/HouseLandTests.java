@@ -2,15 +2,32 @@ package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
+import io.github.knaitoe.theoldesthouse.house.HouseLayout;
+import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.*;
+import net.minecraft.nbt.*;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.*;
 import net.minecraft.util.Unit;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.BorderChangeListener;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.*;
 
 /** 0.4.826: the ground the House stands on, as the game keeps it: how far it goes, and that a world still making some of it can be closed. */
@@ -84,4 +101,179 @@ public final class HouseLandTests {
         int n=0;for(int x=-20;x<=20;x++)for(int z=-20;z<=20;z++){var holder=land.chunkMap.getVisibleChunkIfPresent(ChunkPos.asLong(LAND.x+x,LAND.z+z));if(holder!=null&&holder.getGenerationRefCount()>0)n++;}
         return n;
     }
+
+    /** The four rooms that stood in the great staircase's well, at the heights of the manor where a column of the stack holds eight. */
+    private static final List<LabyrinthPlace> WELL=List.of(LabyrinthPlace.SEANCE,LabyrinthPlace.WALLPAPER_NURSERY,LabyrinthPlace.BLIND_STRETCH,LabyrinthPlace.HOTEL);
+
+    /** A House of the case's own, at an ordinary height; what the bench had is put back when the batch is over, however the case ended. */
+    private static final class Manor implements AutoCloseable{
+        static Manor open;
+        final MinecraftServer server;final ServerLevel inside;final BlockPos origin;final HouseSavedData oldHouse;final LabyrinthData oldData;
+        final NativeTestChunks chunks=new NativeTestChunks();
+        Manor(GameTestHelper h,int coordinate){this(h,new BlockPos(coordinate,80,coordinate));}
+        Manor(GameTestHelper h,BlockPos at){
+            server=h.getLevel().getServer();inside=HouseTestLevel.get(server,HouseDimensions.INTERIOR);HouseTestLevel.get(server,HouseDimensions.OUTSIDE);
+            origin=at;oldHouse=HouseSavedData.get(server);oldData=LabyrinthData.get(server);
+            var house=new HouseSavedData();house.markSpawned(origin);house.markInteriorInitialized();
+            var store=server.overworld().getDataStorage();store.set("the_oldest_house",house);store.set("the_oldest_house_labyrinth",new LabyrinthData());
+            LabyrinthBuilder.clearAll();open=this;
+        }
+        LabyrinthData data(){return LabyrinthData.get(server);}
+        /** Where a room stood before: in line with the manor, as every room of the older slots does. */
+        BlockPos was(LabyrinthPlace place){var now=LabyrinthPlaces.base(origin,place);return now==null?null:WELL.contains(place)?new BlockPos(now.getX(),now.getY(),origin.getZ()+HouseLayout.CENTER_Z):now;}
+        BoundingBox slotWas(LabyrinthPlace place){var by=was(place).subtract(LabyrinthPlaces.base(origin,place));return LabyrinthPlaces.slotBounds(origin,place).moved(by.getX(),by.getY(),by.getZ());}
+        @Override public void close(){
+            if(open!=this)return;open=null;chunks.close();LabyrinthBuilder.gateForGameTest(null);LabyrinthBuilder.clearAll();LabyrinthDoors.clearAll();FinaleArchitecture.clearAll();
+            var store=server.overworld().getDataStorage();store.set("the_oldest_house",oldHouse);store.set("the_oldest_house_labyrinth",oldData);
+        }
+    }
+    @AfterBatch(batch="house_land_well") public static void wellDone(ServerLevel l){if(Manor.open!=null)Manor.open.close();}
+    @AfterBatch(batch="house_land_well_held") public static void heldDone(ServerLevel l){if(Manor.open!=null)Manor.open.close();}
+    @AfterBatch(batch="house_land_well_halfway") public static void halfwayDone(ServerLevel l){if(Manor.open!=null)Manor.open.close();}
+    @AfterBatch(batch="house_land_well_saved") public static void savedWellDone(ServerLevel l){if(Manor.open!=null)Manor.open.close();}
+
+    /**
+     * At ten heights of the manor in every twenty-four the séance, the nursery, the blind stretch and the hotel stood in the great
+     * staircase's well. A reader who came into one was taken for someone on the stair, whether there was a stair yet or not, and put at the
+     * head of it; and as often as they fell from there, put back.
+     */
+    @GameTest(template="empty",batch="house_land_well",timeoutTicks=200)
+    public static void aReaderWhoComesIntoARoomIsNotPutOnTheStaircase(GameTestHelper h){
+        var m=new Manor(h,305000);var p=NativeTestPlayers.survival(h,"in_the_room");var put=new ArrayList<String>();
+        try{
+            for(var place:WELL){
+                var at=Vec3.atBottomCenterOf(LabyrinthPlaces.base(m.origin,place).offset(0,0,-2));p.teleportTo(m.inside,at.x,at.y,at.z,180,0);
+                if(FinaleController.tickPlayer(p,m.origin)||p.position().distanceTo(at)>.01)put.add(place.id()+", from "+BlockPos.containing(at).toShortString()+" to "+p.blockPosition().toShortString());
+            }
+        }finally{NativeTestPlayers.remove(p);m.close();}
+        h.assertTrue(put.isEmpty(),"readers who had come into a room were put on the staircase: "+put);h.succeed();
+    }
+
+    /**
+     * Whoever such a room had already put there was held at the head of a stair that is only built nine halls in: they fell, and were put
+     * back, for as long as they stayed. Where no stair stands nobody is on one, and the House brings them back by the door they came by.
+     */
+    @GameTest(template="empty",batch="house_land_well_held",timeoutTicks=200)
+    public static void aReaderHeldWhereNoStairStandsIsBroughtBack(GameTestHelper h){
+        var m=new Manor(h,307000);var p=NativeTestPlayers.survival(h,"held_in_the_well");var q=NativeTestPlayers.survival(h,"held_with_no_door");
+        try{
+            var head=StaircaseFire.threshold(m.origin);
+            var hall=Vec3.atBottomCenterOf(LabyrinthPlaces.base(m.origin,LabyrinthPlace.GRAY_CORRIDOR).offset(0,0,-3));
+            m.data().pushReturn(p.getUUID(),new LabyrinthData.Waypoint(HouseDimensions.INTERIOR,hall,180,false,false));
+            for(var reader:List.of(p,q)){
+                var record=new CompoundTag();record.putString("Phase",FinaleProgress.Phase.STAIRCASE.name());record.putBoolean("Discovered",true);FinaleProgress.save(m.server,reader.getUUID(),record);
+                reader.teleportTo(m.inside,head.getX()+.5,head.getY(),head.getZ()+.5,180,0);FinaleController.tickPlayer(reader,m.origin);
+            }
+            h.assertTrue(p.position().distanceTo(hall)<1.5,"a reader held where no stair stands is brought back by the door they came by: "+p.position());
+            h.assertTrue(q.position().distanceTo(HideAndClap.manorRespawn(m.origin))<1.5,"and one who has no such door left, to the manor: "+q.position());
+            for(var reader:List.of(p,q))h.assertTrue(FinaleProgress.phase(m.server,reader.getUUID())==FinaleProgress.Phase.UNSEEN,"neither is still on a stair");
+        }finally{NativeTestPlayers.remove(p);NativeTestPlayers.remove(q);m.close();}
+        h.succeed();
+    }
+
+    /**
+     * A world saved while those rooms stood in the well. They are carved again where they belong, with their people and with what each reader
+     * has done there, and no other room is touched; and the well is laid again where they were: no tread shut, nobody left hanging in it, and
+     * what is a reader's own still there.
+     */
+    @GameTest(template="empty",batch="house_land_well_saved",timeoutTicks=12000)
+    public static void aWorldSavedWithRoomsInTheStaircaseIsPutRight(GameTestHelper h){
+        var m=new Manor(h,309000);var reader=UUID.randomUUID();var l=m.inside;var data=m.data();int copyWest=SceneInstances.shiftedOrigin(BlockPos.ZERO,1).getX();
+        // The layout of the version before, every place standing, and one more séance made for a second reader.
+        data.setBuilt(155,m.origin);var standing=new ListTag();
+        for(var place:LabyrinthPlace.values()){var b=m.was(place);if(b==null)continue;standing.add(StringTag.valueOf(place.id()));
+            for(var spec:place.doors())data.putDoor(new LabyrinthData.Door(place.doorId(spec),NovelRooms.dimension(place),b.offset(spec.rel()),spec.facing(),spec.destination(),false));}
+        var carved=new CompoundTag();carved.putLong("Origin",m.origin.asLong());carved.put("Places",standing);data.setState("labyrinth_places",carved);
+        var one=new CompoundTag();for(var key:List.of("Filled","Carved","Built"))one.putBoolean(key,true);var kept=new CompoundTag();kept.putInt(reader.toString(),1);
+        var copies=new CompoundTag();copies.putInt("Copies",1);copies.put("C1",one);copies.put("Kept",kept);copies.putBoolean("Settled",true);data.setStateEntry(SceneInstances.STATE,LabyrinthPlace.SEANCE.id(),copies);
+        for(var spec:LabyrinthPlace.SEANCE.doors())data.putDoor(new LabyrinthData.Door(SceneInstances.doorId(LabyrinthPlace.SEANCE,1,spec.name()),HouseDimensions.INTERIOR,m.was(LabyrinthPlace.SEANCE).offset(copyWest,0,0).offset(spec.rel()),spec.facing(),spec.destination(),false));
+        // Its people had been made, and the reader had found something there.
+        for(var state:List.of(ClassicsVignettes.STATE,ClassicsVignettes.STATE+"@1")){var all=new CompoundTag();all.putBoolean("CastMade",true);for(int i=0;i<4;i++)all.putUUID("Actor"+i,UUID.randomUUID());data.setState(state,all);}
+        var own=new CompoundTag();own.putInt("Found",1);ClassicsVignettes.save(data,reader,own);
+        var guests=new CompoundTag();guests.putBoolean("Migrated",true);guests.putUUID("Actor0",UUID.randomUUID());data.setState(HotelVignette.WORLD_STATE,guests);
+        var stair=new CompoundTag();stair.putBoolean("Requested",true);stair.putBoolean("Ready",true);stair.putInt("CarveVersion",FinaleArchitecture.CARVE_VERSION);stair.putLong("Origin",m.origin.asLong());data.setState("finale_architecture_049",stair);
+        // The reader had gone on from the hotel, which they had come to from a plain hall.
+        var hall=new LabyrinthData.Waypoint(HouseDimensions.INTERIOR,Vec3.atBottomCenterOf(m.was(LabyrinthPlace.GRAY_CORRIDOR).offset(0,0,-3)),180,true,false);
+        data.pushReturn(reader,hall);data.pushReturn(reader,new LabyrinthData.Waypoint(HouseDimensions.INTERIOR,Vec3.atBottomCenterOf(m.was(LabyrinthPlace.HOTEL).offset(0,1,-3)),180,true,false));
+        // What the hotel left on the stair.
+        var hotel=m.slotWas(LabyrinthPlace.HOTEL);var room=m.was(LabyrinthPlace.HOTEL);var chest=room.offset(3,1,-6);
+        var treads=FinaleArchitecture.staircaseRoute(m.origin).stream().filter(hotel::isInside).limit(3).toList();h.assertTrue(treads.size()==3,"the stair passes where the hotel stood: "+treads);
+        m.chunks.request(l,AABB.of(hotel));Entity[] left=new Entity[4];
+        h.startSequence()
+            .thenWaitUntil(()->h.assertTrue(m.chunks.ready(),"the ground the hotel stood on"))
+            .thenExecute(()->{
+                for(var at:treads)l.setBlock(at,Blocks.WHITE_TERRACOTTA.defaultBlockState(),2);
+                l.setBlock(chest.below(),Blocks.WHITE_TERRACOTTA.defaultBlockState(),2);l.setBlock(chest,Blocks.CHEST.defaultBlockState(),2);((ChestBlockEntity)l.getBlockEntity(chest)).setItem(0,new ItemStack(Items.CANDLE,3));
+                var guest=ClassicsRegistry.ACTOR.get().create(l);guest.appearance(1,true,false);left[0]=guest;left[1]=HotelRegistry.HOSE.get().create(l);
+                var wolf=EntityType.WOLF.create(l);wolf.setOwnerUUID(reader);wolf.setTame(true,false);wolf.setOrderedToSit(true);left[2]=wolf;left[3]=new ItemEntity(l,0,0,0,new ItemStack(Items.DIAMOND));
+                for(int i=0;i<4;i++){left[i].moveTo(room.getX()+6.5+i,room.getY()+1,room.getZ()-20.5,0,0);left[i].setNoGravity(true);h.assertTrue(l.addFreshEntity(left[i]),"left in the well: "+left[i]);}
+                // As the server is started again: nothing is held, and nothing has been asked for.
+                m.chunks.close();LabyrinthBuilder.gateForGameTest(true);
+                h.assertTrue(LabyrinthBuilder.ensureReachable(m.server),"every hall that stood is open as before");
+                var queued=Arrays.stream(LabyrinthPlace.values()).filter(LabyrinthBuilder::isQueued).toList();
+                h.assertTrue(new HashSet<>(queued).equals(new HashSet<>(WELL)),"the four rooms, and only they, are to be carved again: "+queued);
+                for(var place:WELL)h.assertTrue(!LabyrinthBuilder.isPlaceReady(m.data(),place),"nobody is led to "+place.id()+" before it stands");
+                h.assertTrue(!SceneInstances.built(m.data(),LabyrinthPlace.SEANCE,1),"nor to the second reader's séance");
+                h.assertTrue(!FinaleArchitecture.ready(m.server),"nor onto a stair with a hotel in it");
+                h.assertTrue(m.data().returns(reader).equals(List.of(hall)),"and nobody's way back leads into the well: "+m.data().returns(reader));
+            })
+            .thenWaitUntil(()->h.assertTrue(FinaleArchitecture.ready(m.server),"the stair is whole again"))
+            .thenExecute(()->{for(var place:WELL)m.chunks.request(l,AABB.of(m.slotWas(place)));})
+            .thenWaitUntil(()->h.assertTrue(m.chunks.ready(),"the ground where the rooms stood"))
+            .thenExecute(()->{
+                var plan=new HashMap<BlockPos,BlockState>();for(var placement:FinaleArchitecture.plan(m.origin))plan.put(placement.pos(),placement.block());
+                int wrong=0;BlockPos first=null;var air=Blocks.AIR.defaultBlockState();
+                for(var place:WELL)for(var at:BlockPos.betweenClosed(corner(m.slotWas(place),false),corner(m.slotWas(place),true)))if(!l.getBlockState(at).equals(plan.getOrDefault(at,air))&&++wrong==1)first=at.immutable();
+                h.assertTrue(wrong==0,"the well is as it is drawn where the rooms stood: "+wrong+" blocks are not, the first "+(first==null?"":l.getBlockState(first)+" at "+first.toShortString()));
+                h.assertTrue(l.getEntity(left[0].getUUID())==null&&l.getEntity(left[1].getUUID())==null,"nobody of the séance's and nothing of the hotel's is left hanging in the well");
+                h.assertTrue(l.getEntity(left[2].getUUID()) instanceof Wolf&&l.getEntity(left[3].getUUID()) instanceof ItemEntity,"a reader's dog, and what a reader dropped, are");
+                var spilled=l.getEntitiesOfClass(ItemEntity.class,AABB.of(hotel),e->e.getItem().is(Items.CANDLE));h.assertTrue(spilled.isEmpty(),"and the hotel's cupboards are not emptied down the stair: "+spilled);
+                m.chunks.close();
+                LabyrinthBuilder.ensureBuilt(m.server);LabyrinthBuilder.drainDueGameTest(m.server);var now=m.data();
+                h.assertTrue(LabyrinthBuilder.isBuilt(m.server),"the four rooms stand, and the layout is current");
+                for(var place:WELL)for(var spec:place.doors()){var door=now.door(place.doorId(spec));h.assertTrue(door!=null&&door.lower.equals(LabyrinthPlaces.base(m.origin,place).offset(spec.rel())),"the door "+place.doorId(spec)+" is where the room is: "+(door==null?null:door.lower));}
+                h.assertTrue(!LabyrinthPlaces.slotBounds(m.origin,LabyrinthPlace.HOTEL).intersects(hotel),"and the hotel is not where it was");
+                ClassicsVignettes.ensureCast(l,LabyrinthPlaces.base(m.origin,LabyrinthPlace.SEANCE));
+                var family=ClassicsVignettes.cast(l);h.assertTrue(family.size()==4&&family.stream().allMatch(a->LabyrinthPlaces.slotBounds(m.origin,LabyrinthPlace.SEANCE).isInside(a.blockPosition())),"the family sits at its table again: "+family);
+                h.assertTrue(!HotelVignette.world(now).hasUUID("Actor0"),"and the hotel's people are to be made there");
+                h.assertTrue(ClassicsVignettes.personal(now,reader).getInt("Found")==1,"what a reader found there is still theirs");
+            })
+            .thenWaitUntil(()->h.assertTrue(SceneInstances.built(m.data(),LabyrinthPlace.SEANCE,1),"the second reader's séance stands again"))
+            .thenExecute(()->{
+                var door=SceneInstances.entry(m.data(),LabyrinthPlace.SEANCE,1);var b=SceneInstances.base(m.server,LabyrinthPlace.SEANCE,1);
+                h.assertTrue(door.lower.equals(b.offset(LabyrinthPlace.SEANCE.doors().getFirst().rel())),"its door is where it is: "+door.lower+", "+b);
+                h.assertTrue(SceneInstances.kept(m.data(),reader,LabyrinthPlace.SEANCE)==1&&!ClassicsVignettes.world(m.data(),1).getBoolean("CastMade"),"it is still that reader's, and its family is to be made there");
+                // Once: a stair somebody has walked since is not laid again, and no room is carved a third time.
+                var mark=treads.getFirst();l.setBlock(mark,Blocks.GOLD_BLOCK.defaultBlockState(),2);LabyrinthBuilder.clearAll();LabyrinthBuilder.gateForGameTest(true);
+                h.assertTrue(LabyrinthBuilder.ensureBuilt(m.server)&&LabyrinthBuilder.pendingCount()==0&&FinaleArchitecture.ready(m.server),"started again, the world has nothing more to put right");
+                for(int i=0;i<4;i++)FinaleArchitecture.tick(m.server);h.assertTrue(l.getBlockState(mark).is(Blocks.GOLD_BLOCK),"and the stair is left as it is");
+                m.close();
+            })
+            .thenSucceed();
+    }
+
+    /**
+     * Most worlds are saved before every place in them stands: their layout has no number yet, only the list of what has been carved. It is
+     * no different there; and where a manor's height never brought a room into the well, nothing is touched.
+     */
+    @GameTest(template="empty",batch="house_land_well_halfway",timeoutTicks=200)
+    public static void aWorldStillBeingCarvedLosesOnlyTheRoomsInTheWell(GameTestHelper h){
+        for(int y:new int[]{80,90}){
+            var m=new Manor(h,new BlockPos(311000,y,311000));
+            try{
+                boolean inTheWell=y==80;
+                // All but two halls stood, by the record the version before kept while it carved.
+                var waiting=Set.of(LabyrinthPlace.STONE_LANDING,LabyrinthPlace.DARK_EDGE);var built=new ListTag();
+                for(var place:LabyrinthPlace.values())if(place.slot()>=0&&!waiting.contains(place))built.add(StringTag.valueOf(place.id()));
+                var progress=new CompoundTag();progress.putLong("Origin",m.origin.asLong());progress.putInt("Version",155);progress.put("Built",built);m.data().setState(LabyrinthBuilder.PROGRESS,progress);
+                LabyrinthBuilder.gateForGameTest(true);LabyrinthBuilder.ensureReachable(m.server);
+                var queued=Arrays.stream(LabyrinthPlace.values()).filter(LabyrinthBuilder::isQueued).collect(Collectors.toSet());
+                var expected=new HashSet<>(waiting);if(inTheWell)expected.addAll(WELL);
+                h.assertTrue(queued.equals(expected),"with the manor at "+y+", to be carved: "+queued+", and not "+expected);
+                h.assertTrue(m.data().state(LabyrinthBuilder.PROGRESS).getList("Built",Tag.TAG_STRING).size()==built.size()-(inTheWell?WELL.size():0),"and the rest of the record is as it was");
+            }finally{m.close();}
+        }
+        h.succeed();
+    }
+    private static BlockPos corner(BoundingBox box,boolean far){return far?new BlockPos(box.maxX(),box.maxY(),box.maxZ()):new BlockPos(box.minX(),box.minY(),box.minZ());}
 }

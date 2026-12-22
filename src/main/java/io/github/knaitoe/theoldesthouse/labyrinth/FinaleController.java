@@ -136,6 +136,9 @@ public final class FinaleController {
         if(phase==FinaleProgress.Phase.UNSEEN){record.putString("Phase",FinaleProgress.Phase.STAIRCASE.name());record.putBoolean("Discovered",true);}
         BlockPos b=FinaleArchitecture.base(origin);long now=player.serverLevel().getGameTime();
         if(phase==FinaleProgress.Phase.STAIRCASE||phase==FinaleProgress.Phase.UNSEEN){
+            // 0.4.826: four rooms could stand in the well (RoomsInTheWell), and whoever came into one was held where the head of the stair
+            // would be. With no stair there yet there is nothing to hold them to: they go back by the door they came by.
+            if(!FinaleArchitecture.standing(player.server,origin)){returnFromStaircase(player);return true;}
             if(StaircaseFire.tick(player,origin,record)){FinaleProgress.save(player.server,player.getUUID(),record);return true;}
             StairCompany.down(player,origin,record);
         }
