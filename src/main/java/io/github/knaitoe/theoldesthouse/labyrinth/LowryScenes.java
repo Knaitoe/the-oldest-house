@@ -204,6 +204,9 @@ public final class LowryScenes {
         boolean scripted=scripted(s.body);
         s.rest=scripted?restOf(s.body):rest(s.to,slot(r,s.body,s.to));
         s.way.clear();s.doors.clear();
+        // 0.4.826: one killed on the first day may lie in the gap between the two rows by the bay (LowryBeat.fellAt): along it first, not over
+        // the chairs.
+        if(from!=null&&from.gesture()==LowryPeople.FLOOR&&from.at().x<-3&&from.at().z>-162&&from.at().z<-161)point(s,-1.5,-161.5,0);
         if(scripted)scriptedWay(s);
         else if(s.to==WASHROOM){point(s,15,-162.5,0);point(s,17.5,-162.5,BACK_DOOR);}
         // 0.4.794: Corliss's claim goes the way they take Gil, along the camp's south end and through the staff door.

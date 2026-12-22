@@ -26,7 +26,8 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
  * <li>{@link #DOWN_AT} blows put one of the six down where they sit (LowryBeat's {@code downed}, until the dawn); {@link #KILL_AT} more,
  * while they are down, kill them ({@link LowryDeaths#STRUCK}), and they lie where they fell until they are carried. The weak and worse
  * go down sooner and die sooner. Benny, and Walt before the night after day 17, go down and stay down until the dawn (builder's call
- * 1). One in a scene takes the blow, but is downed or killed only by a blow once they are out of it.</li>
+ * 1). One in a scene takes the blow, but is downed or killed only by a blow once they are out of it. 0.4.826: on a coach, and until the
+ * readers are off it at the bay, a blow is felt and answered and counts for nothing.</li>
  * <li>They answer by temperament: Walt and Odile plead; Benny calls Ro; Ro and Mrs. Tran hit back. Daniel is not hurt: he cries out and
  * runs to his mother, and stands with his face to her a while (the owner's answer 1), and Mrs. Tran hits back for him.</li>
  * <li>Task 3: the game's own blows between two readers in the stay are held at down (builder's call 13): no harm, and {@link #DOWN_AT}
@@ -56,6 +57,9 @@ public final class LowryBlows {
     private static boolean able(UntilEvening.Run r,int w){
         return six(w)&&!LowryDeaths.gone(r,w)&&!r.dying.containsKey(w)&&(r.downed>>>w&1)==0&&LowryCamp.state(r.need[w],r.warmth[w])>=LowryCamp.WEAK;
     }
+    /** 0.4.826: whether a blow counts: only at the bay, once the readers are off the coach. Before it, and on the road out, nobody is put
+     * down or killed by one, nor sent across the terminal: they keep their seats. */
+    private static boolean counts(UntilEvening.Run r){return r.bayDown&&r.leg==LowryRide.Leg.AT_BAY;}
     /** Whether one of Lowry's people is in a scene under way, and so is not downed or killed by a blow until they are out of it. */
     static boolean inScene(UntilEvening.Run r,int w){
         return LowryScenes.busy(r,w)||LowryBeat.busy(r,w)||LowryMeal.busy(r,w)||LowryGannett.busy(r,w)||LowryWatch.busy(r,w)||LowryLast.busy(r,w);
@@ -75,7 +79,8 @@ public final class LowryBlows {
         if(!six(who)){other(l,r,p,a,who);UntilEvening.save(l,r);return true;}
         LowryRegard.change(r,id,who,STRUCK);
         for(int w=0;w<LowryBox.SIX;w++)if(w!=who&&!LowryDeaths.gone(r,w))LowryRegard.change(r,id,w,SAW);
-        if(who==LowryPeople.DANIEL){hide(r);say(l,r,a,LowryTexts.DANIEL_CRY);hitBack(l,r,p,LowryPeople.TRAN,LowryTexts.TRAN_FOR_HIM);UntilEvening.save(l,r);return true;}
+        if(who==LowryPeople.DANIEL){if(counts(r))hide(r);say(l,r,a,LowryTexts.DANIEL_CRY);hitBack(l,r,p,LowryPeople.TRAN,LowryTexts.TRAN_FOR_HIM);UntilEvening.save(l,r);return true;}
+        if(!counts(r)){answer(l,r,p,a,who);UntilEvening.save(l,r);return true;}
         r.hits[who]++;
         if(!inScene(r,who)){
             int down=weak(r,who)?WEAK_DOWN:DOWN_AT,kill=down+(weak(r,who)?WEAK_KILL:KILL_AT);
@@ -132,12 +137,13 @@ public final class LowryBlows {
     /** Corliss's three, fed and strong: a blow does not put them down. */
     private static boolean corliss(int w){return w==LowryPeople.RUDD||w==LowryPeople.DENA||w==LowryPeople.COPE;}
     /**
-     * Task 2: a blow on one not of the six. The driver, the clerk and Lonnie have no camp at the terminal: a blow is only a blow. Anyone
-     * else goes down at {@link #DOWN_AT} and is up at the dawn, and the unnamed among them die at {@link #KILL_AT} more, lying on the floor
-     * in front of their chair until the dawn. Their camp answers: in the waking day, Cope (or Dena, or Rudd) beats the reader down.
+     * Task 2: a blow on one not of the six. The driver, the clerk and Lonnie have no camp at the terminal: a blow is only a blow, as it is
+     * on anyone where it does not count (0.4.826). Anyone else goes down at {@link #DOWN_AT} and is up at the dawn, and the unnamed among
+     * them die at {@link #KILL_AT} more, lying on the floor in front of their chair until the dawn. Their camp answers: in the waking day,
+     * Cope (or Dena, or Rudd) beats the reader down.
      */
     private static void other(ServerLevel l,UntilEvening.Run r,ServerPlayer p,LiteraryActor a,int who){
-        if(who==LowryPeople.DRIVER||who==LowryPeople.CLERK||who==LowryPeople.LONNIE){say(l,r,a,LowryTexts.BLOW_HEY);return;}
+        if(!counts(r)||who==LowryPeople.DRIVER||who==LowryPeople.CLERK||who==LowryPeople.LONNIE){say(l,r,a,LowryTexts.BLOW_HEY);return;}
         r.hits[who]++;
         boolean down=(r.struck>>>who&1L)!=0;
         if(!corliss(who)&&!inScene(r,who)){

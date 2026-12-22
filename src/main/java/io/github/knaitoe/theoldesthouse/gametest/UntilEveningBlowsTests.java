@@ -28,9 +28,13 @@ public final class UntilEveningBlowsTests {
     @AfterBatch(batch="until_evening_blows_readers") public static void readers(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_after_scene") public static void afterScene(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_outsiders") public static void outsiders(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_blows_aboard") public static void aboard(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_blows_boy_aboard") public static void boyAboard(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_blows_day_one") public static void dayOne(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_held_down") public static void heldDown(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_walker") public static void walker(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_bedtime") public static void bedtime(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_blows_day_one_dead") public static void dayOneDead(ServerLevel l){UntilEveningTests.close();}
 
     /** A blow as the game lands it: the reader's attack on them. */
     static void blow(LiteraryTests.Fixture f,ServerPlayer p,int who){
@@ -241,6 +245,48 @@ public final class UntilEveningBlowsTests {
             .thenSucceed();
     }
 
+    // ------------------------------------------------------------------------------------------------ 0.4.826: aboard, and on the first day
+    /** 0.4.826: on the ride in, a blow is felt and answered and that is all: Ro hits back, and is neither put down nor killed, and none of
+     * it is counted against him later. */
+    @GameTest(template="empty",batch="until_evening_blows_aboard",timeoutTicks=4000)
+    public static void aboardABlowIsOnlyABlow(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];int ro=LowryPeople.RO;
+        var s=UntilEveningTests.riding(h,f,c,"blowsaboard").thenWaitUntil(()->h.assertTrue(UntilEveningPeopleTests.in(f,ro,LowrySite.R),"Ro aboard"));
+        s=blows(s,f,c,ro,LowryBlows.DOWN_AT+LowryBlows.KILL_AT+1);
+        s.thenExecute(()->{var b=f.base(P);var a=LowryPeople.find(f.level(P),b,ro);
+                h.assertFalse(LowryDeaths.gone(b,ro),"killed in his seat on the coach");h.assertFalse(LowryBeat.downed(b,ro),"beaten down in his seat on the coach");
+                h.assertTrue(LowryBlows.hits(b,ro)==0,"counted aboard: "+LowryBlows.hits(b,ro));
+                h.assertTrue(a!=null&&a.saidWithin(LowryTexts.HIT_BACK,40),"he hits back");
+                h.assertTrue(UntilEveningPeopleTests.in(f,ro,LowrySite.R)&&UntilEveningPeopleTests.placed(f,ro),"in his seat");})
+            .thenSucceed();
+    }
+
+    /** 0.4.826: struck on the ride in, the boy cries out and stays in his seat, his mother beside him. */
+    @GameTest(template="empty",batch="until_evening_blows_boy_aboard",timeoutTicks=4000)
+    public static void theBoyStaysAboard(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];int dan=LowryPeople.DANIEL;
+        UntilEveningTests.riding(h,f,c,"blowsboyaboard").thenWaitUntil(()->h.assertTrue(UntilEveningPeopleTests.in(f,dan,LowrySite.R),"the boy aboard"))
+            .thenExecute(()->{blow(f,c[0],dan);var a=LowryPeople.find(f.level(P),f.base(P),dan);h.assertTrue(a!=null&&a.saidWithin(LowryTexts.DANIEL_CRY,40),"he cries out");})
+            .thenExecuteFor(LowryBlows.RUN_LONGEST+20,()->h.assertTrue(UntilEveningPeopleTests.in(f,dan,LowrySite.R),"gone from the coach"))
+            .thenExecute(()->h.assertTrue(UntilEveningPeopleTests.placed(f,dan),"out of his seat"))
+            .thenSucceed();
+    }
+
+    /** 0.4.826: on the first day in the terminal, Ro struck down lies by the chair he has that day, not by the one he takes the next. */
+    @GameTest(template="empty",batch="until_evening_blows_day_one",timeoutTicks=3000)
+    public static void downWhereTheySatOnDayOne(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];int ro=LowryPeople.RO;var sat=new net.minecraft.world.phys.Vec3[1];
+        var s=UntilEveningPeopleTests.inside(h,f,c,"blowsdayone")
+            .thenWaitUntil(()->h.assertTrue(UntilEveningPeopleTests.placed(f,ro),"in his seat"))
+            .thenExecute(()->{var b=f.base(P);UntilEveningCarryTests.allStrong(b);sat[0]=LowryPeople.find(f.level(P),b,ro).position();
+                UntilEveningStaffTests.at(f,c[0],sat[0].x-b.getX()-3,sat[0].z-b.getZ());});
+        s=blows(s,f,c,ro,LowryBlows.DOWN_AT);
+        s.thenExecute(()->{var b=f.base(P);var a=LowryPeople.find(f.level(P),b,ro);
+                h.assertTrue(LowryBeat.downed(b,ro)&&a!=null&&a.gesture()==LowryPeople.DOWN,"down");
+                h.assertTrue(a.position().distanceTo(sat[0])<2.5,"down across the room from where he sat: "+a.position().distanceTo(sat[0]));})
+            .thenSucceed();
+    }
+
     /** 0.4.826: a reader who struck Gil and then, before Cope has reached them, is held down in the dark for stealing: Cope leaves them there. */
     @GameTest(template="empty",batch="until_evening_blows_held_down",timeoutTicks=4000)
     public static void copeLeavesOneHeldDown(GameTestHelper h){
@@ -283,6 +329,27 @@ public final class UntilEveningBlowsTests {
         s.thenExecute(()->{var b=f.base(P);h.assertTrue(LowryBeat.downed(b,od)&&UntilEveningPickTests.gesture(f,od)==LowryPeople.DOWN,"down");
                 UntilEvening.skip(f.level(P),b,UntilEvening.DAY_LENGTH+LowryBedtime.TELL_AT);})
             .thenExecuteFor(100,()->h.assertTrue(UntilEveningPickTests.gesture(f,od)==LowryPeople.DOWN,"beaten down, she got up to see them to bed: gesture "+UntilEveningPickTests.gesture(f,od)))
+            .thenSucceed();
+    }
+
+    /** 0.4.826: killed on the first day, Mrs. Tran lies by the chair she had on it, that day and at the next dawn; and she is carried from
+     * there along the gap between the rows, those carrying her coming to her on their feet, clear of the chairs. */
+    @GameTest(template="empty",batch="until_evening_blows_day_one_dead",timeoutTicks=6000)
+    public static void deadWhereTheySatOnDayOne(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];int tr=LowryPeople.TRAN;var sat=new net.minecraft.world.phys.Vec3[1];var began=new long[1];
+        var s=UntilEveningPeopleTests.inside(h,f,c,"blowsdayonedead")
+            .thenWaitUntil(()->h.assertTrue(UntilEveningPeopleTests.placed(f,tr),"in her seat"))
+            .thenExecute(()->{var b=f.base(P);UntilEveningCarryTests.allStrong(b);sat[0]=LowryPeople.find(f.level(P),b,tr).position();LowryHunger.gauge(c[0],16);});
+        s=blows(s,f,c,tr,LowryBlows.DOWN_AT+LowryBlows.KILL_AT);
+        s.thenExecute(()->{var l=f.level(P);var b=f.base(P);h.assertTrue(LowryDeaths.cause(b,tr)==LowryDeaths.STRUCK,"killed");
+                double off=LowryPeople.find(l,b,tr).position().distanceTo(sat[0]);h.assertTrue(off<2.5,"dead across the room from where she sat: "+off);
+                UntilEvening.dawnNow(l,b);UntilEveningCarryTests.allStrong(b);
+                off=LowryPeople.find(l,b,tr).position().distanceTo(sat[0]);h.assertTrue(off<2.5,"moved in the night, dead: "+off);
+                UntilEveningWatchTests.lookAt(f,c[0],new net.minecraft.world.phys.Vec3(-4.5,0,-161.5));UntilEvening.skip(l,b,LowryCarry.CARRY_AT);})
+            .thenWaitUntil(()->h.assertTrue(LowryScenes.beat(f.base(P))==LowryScenes.GATHER,"they come for her"))
+            .thenExecute(()->began[0]=f.level(P).getGameTime())
+            .thenWaitUntil(()->h.assertTrue(LowryScenes.beat(f.base(P))>=LowryScenes.LIFT,"lifted"))
+            .thenExecute(()->{long t=f.level(P).getGameTime()-began[0];h.assertTrue(t<LowryScenes.LEG_LONGEST-20,"nobody could stand where she is lifted from: "+t);})
             .thenSucceed();
     }
 }

@@ -131,7 +131,8 @@ public final class LowryPeople {
      * and {@code eating}, a mask of those eating their midday meal now. {@code lies}, where each body of the six lies (LowryScenes), five bits
      * each by who: the place in the low two, the slot above; and {@code cut}, a mask of the bodies cut. */
     /** 0.4.792: {@code lonnie}, where Lonnie is in being put off the coach (LowryLonnie): his stage, and the seat he took. */
-    /** 0.4.793: {@code beaten}, the six beaten down until the dawn in the low six bits and those beaten to death eight above (LowryBeat). */
+    /** 0.4.793: {@code beaten}, the six beaten down until the dawn in the low six bits and those beaten to death eight above (LowryBeat);
+     * 0.4.826: and sixteen above, those of them dead since the first day. */
     public record State(LowryRide.Leg leg,boolean off,int day,boolean walked,boolean evening,long gone,boolean doors,long bodies,int thin,int how,long eating,long lies,long cut,long moved,int lonnie,int beaten,long struck){
         /** A state with nobody beaten. */
         public State(LowryRide.Leg leg,boolean off,int day,boolean walked,boolean evening,long gone,boolean doors,long bodies,int thin,int how,long eating,long lies,long cut,long moved,int lonnie){
@@ -207,7 +208,7 @@ public final class LowryPeople {
             if((s.bodies()>>>who&1L)==0||!ashby(who)||!s.off()||s.leg()!=LowryRide.Leg.AT_BAY)return null;
             int lie=(int)(s.lies()>>>(5*who)&31);
             // 0.4.793: one beaten to death, or who died beaten down, lies on the floor where they fell (LowryBeat).
-            if((lie&3)==LowryScenes.SEAT&&(s.beaten()>>>who&0x101)!=0){var fell=LowryBeat.fellAt(who);return new Spot(fell.at(),fell.yaw(),FLOOR);}
+            if((lie&3)==LowryScenes.SEAT&&(s.beaten()>>>who&0x101)!=0){var fell=LowryBeat.fellAt((s.beaten()>>>who&0x10000)!=0?0:1,who);return new Spot(fell.at(),fell.yaw(),FLOOR);}
             if((lie&3)==LowryScenes.SEAT)return seat(s.day()==0?DAY1[who]:DAY2[who],DEAD);
             var rest=LowryScenes.rest(lie&3,lie>>>2);
             return (s.cut()>>>who&1L)!=0?new Spot(rest.at(),rest.yaw(),CUT):rest;
@@ -236,7 +237,7 @@ public final class LowryPeople {
         // 0.4.789: the six sit by how they are. The failing and the dying shiver, and cannot sleep for it; the weak lie curled across their
         // own chair's two seats by day; those with something to eat at midday eat it where they sit.
         // 0.4.793: one beaten down lies where they fell until the dawn, evening or not (LowryBeat).
-        if((s.beaten()>>>who&1)!=0)return LowryBeat.fellAt(who);
+        if((s.beaten()>>>who&1)!=0)return LowryBeat.fellAt(s.day(),who);
         // 0.4.795: the boy, after a blow, by his mother (LowryBlows).
         if(who==DANIEL&&(s.struck()>>>DANIEL&1L)!=0){var by=LowryBlows.hideAt(s);if(by!=null)return by;}
         int how=s.how()>>>(3*who)&7;boolean cold=how<=LowryCamp.FAILING;

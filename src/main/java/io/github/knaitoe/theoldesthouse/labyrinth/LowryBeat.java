@@ -115,6 +115,14 @@ public final class LowryBeat {
     /** 0.4.826: able, and not lying beaten down until the dawn: who may beat another, hold them or stand by. */
     private static boolean up(UntilEvening.Run r,int w){return able(r,w)&&!down(r,w);}
 
+    /** 0.4.826: where one of the six lies beaten down, or dead of it, on day index {@code day}. On the first day they sit elsewhere, and lie
+     * on the floor in front of that day's chair, along the row, as the other camps' people do (LowryBlows): Odile and Benny a step further
+     * along it, clear of the one beside them. */
+    static LowryPeople.Spot fellAt(int day,int who){
+        var c=day==0?LowryPeople.cell(0,who):null;if(c==null)return fellAt(who);
+        var s=LowryBlows.downAt(c,LowryPeople.DOWN);
+        return who==LowryPeople.ODILE||who==LowryPeople.BENNY?new LowryPeople.Spot(s.at().add(-1,0,0),s.yaw(),s.gesture()):s;
+    }
     /** One of the six's place on the floor in front of their seat (from day 2), two steps out from their row, facing west, down. */
     public static LowryPeople.Spot fellAt(int who){
         var c=LowryPeople.cell(1,who);double z=c==null?-168.5:c[1]+.5;
@@ -161,19 +169,19 @@ public final class LowryBeat {
     public static int scripted(BlockPos b){var r=UntilEvening.run(b);return r==null?0:r.scripted;}
     /** For tests and the camp's thefts (LowryTheft): one of the six beaten where they fell, by the camp's rule. */
     public static boolean beat(BlockPos b,int victim,int[] by,boolean kill){
-        var r=UntilEvening.run(b);if(r==null||!six(victim))return false;var at=fellAt(victim);
+        var r=UntilEvening.run(b);if(r==null||!six(victim))return false;var at=fellAt(r.day,victim);
         return queue(r,victim,by,new int[0],at.at(),at.yaw(),kill,kill?KILL_BLOWS:BLOWS,Policy.REGARD);
     }
     /** 0.4.794, for LowryPick: one of the six held down where they fell by {@code holders} and struck to death with a slat by
      * {@code striker}. False if it cannot be queued. */
     static boolean pinned(UntilEvening.Run r,int victim,int striker,int[] holders){
-        if(!six(victim))return false;var at=fellAt(victim);
+        if(!six(victim))return false;var at=fellAt(r.day,victim);
         var s=add(r,victim,new int[]{striker},holders,at.at(),at.yaw(),true,KILL_BLOWS,Policy.REGARD);if(s==null)return false;
         s.mode=PIN;return true;
     }
     /** 0.4.794, for LowryPick: one of the six who gave their leave held still where they fell by {@code holder} until they are dead. */
     static boolean held(UntilEvening.Run r,int victim,int holder){
-        if(!six(victim))return false;var at=fellAt(victim);
+        if(!six(victim))return false;var at=fellAt(r.day,victim);
         var s=add(r,victim,new int[]{holder},new int[0],at.at(),at.yaw(),true,1,Policy.REGARD);if(s==null)return false;
         s.mode=HOLD;return true;
     }
@@ -232,8 +240,12 @@ public final class LowryBeat {
     public static boolean fell(BlockPos b,int who){var r=UntilEvening.run(b);return r!=null&&six(who)&&(r.fell>>>who&1)!=0;}
     /** 0.4.826: whether one of Lowry's people lies beaten down until the dawn: one of the six, or one of the other camps' (LowryBlows). */
     static boolean down(UntilEvening.Run r,int w){return w>=0&&w<LowryPeople.CAST&&(six(w)?(r.downed>>>w&1)!=0:(r.struck>>>w&1L)!=0);}
-    /** As LowryPeople.State's {@code beaten}: the downed in the low six bits, those beaten to death eight above. */
-    static int mask(UntilEvening.Run r){return r.downed&63|(r.fell&63)<<8;}
+    /** As LowryPeople.State's {@code beaten}: the downed in the low six bits, those beaten to death eight above; 0.4.826: and sixteen above,
+     * those dead since the first day, who lie by the chair they had on it. */
+    static int mask(UntilEvening.Run r){
+        int first=0;for(int w=0;w<LowryBox.SIX;w++){var g=r.gone.get(w);if(g!=null&&g[0]==0)first|=1<<w;}
+        return r.downed&63|(r.fell&63)<<8|first<<16;
+    }
 
     /** What one of the six thinks of another, -10 to 10 (0 if the copy is not running). */
     public static int among(BlockPos b,int from,int to){var r=UntilEvening.run(b);return r==null||!six(from)||!six(to)?0:r.among[from][to];}
