@@ -283,7 +283,8 @@ public final class LabyrinthDoors {
      * A dealt door that cannot take this player anywhere (a quiet source, a
      * story closed to them, a place still being built) in a place with no other
      * way on opens onto an ordinary way on instead, so going deeper never
-     * depends on luck. Returns true when it took them through.
+     * depends on luck. Returns true when it took them through. A story that is
+     * still theirs is behind the door again when they come back (0.4.826).
      */
     private static boolean reroute(ServerPlayer player, LabyrinthData.Door door) {
         if (rerouting || !LabyrinthData.DEALT.equals(door.destination)) return false;
@@ -291,7 +292,7 @@ public final class LabyrinthDoors {
         LabyrinthPlace here = placeOf(player.server, door);
         if (here == null || here == LabyrinthPlace.FAMILY_COPY || here == LabyrinthPlace.OLD_CABIN
                 || LabyrinthDealer.hasWayOn(data, player.getUUID(), here, door)) return false;
-        LabyrinthDealer.openWayOn(data, player.getUUID(), door, here, player.getRandom());
+        LabyrinthDealer.openWayRound(data, player.getUUID(), door, here, player.getRandom());
         rerouting = true;
         try {
             use(player, door);
@@ -319,12 +320,20 @@ public final class LabyrinthDoors {
         return true;
     }
 
-    /** A private scene someone else is in: this reader's door opens onto an ordinary way on instead, and the scene stays theirs to find. */
+    /** 0.4.826: a reader is back in the hall they took a door from. If it led them round a story, the story is behind it again. */
+    private static void backIn(ServerPlayer player, LabyrinthData.Waypoint back) {
+        LabyrinthData data = LabyrinthData.get(player.server);
+        LabyrinthData.Door door = back.door() ? data.doorAt(back.dimension(), BlockPos.containing(back.pos())) : null;
+        LabyrinthPlace here = door == null || door.command || !LabyrinthData.DEALT.equals(door.destination) ? null : placeOf(player.server, door);
+        if (here != null) LabyrinthDealer.backFrom(data, player.getUUID(), door, here);
+    }
+
+    /** A private scene someone else is in: this reader's door opens onto an ordinary way on instead, and the scene waits behind it for them. */
     private static boolean elsewhere(ServerPlayer player, LabyrinthData.Door door) {
         if (rerouting || !LabyrinthData.DEALT.equals(door.destination)) return false;
         LabyrinthPlace here = placeOf(player.server, door);
         if (here == null) return false;
-        LabyrinthDealer.openWayOn(LabyrinthData.get(player.server), player.getUUID(), door, here, player.getRandom());
+        LabyrinthDealer.openWayRound(LabyrinthData.get(player.server), player.getUUID(), door, here, player.getRandom());
         rerouting = true;
         try {
             use(player, door);
@@ -685,6 +694,7 @@ public final class LabyrinthDoors {
             caveDeparture.accept(p);if(entry.id.equals("borrasca/"+p.getUUID()+"/entry"))BorrascaStory.returned(p);
             INSIDE.remove(p.getUUID());
             io.github.knaitoe.theoldesthouse.house.HouseExperience.returned(p);
+            backIn(p,back);
             VignetteGate.departed(p,back,entry);
             io.github.knaitoe.theoldesthouse.house.HouseCorrespondence.returnedSafely(p,correspondenceSource);
         };

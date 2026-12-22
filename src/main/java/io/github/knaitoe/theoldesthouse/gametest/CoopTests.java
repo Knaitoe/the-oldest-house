@@ -428,7 +428,7 @@ public final class CoopTests {
         var junction=f.base(LabyrinthPlace.JUNCTION);f.chunks.hold(f.in,new AABB(junction).inflate(8,4,16));
         for(var hall:halls)hold(f,hall);hold(f,LabyrinthPlace.HARRIGAN);
         var scenes=List.of(LabyrinthPlace.HARRIGAN,LabyrinthPlace.CONFESSION,LabyrinthPlace.HOLY_RABBIT,LabyrinthPlace.WHEEL,LabyrinthPlace.WHALE,LabyrinthPlace.PHONE_CANOE,LabyrinthPlace.SECOND_WAITRESS,LabyrinthPlace.MISSING_SLEEP);
-        boolean[] ticking={false};LabyrinthData.Door[] west={null};
+        boolean[] ticking={false};LabyrinthData.Door[] west={null};LabyrinthPlace[] round={null};
         h.onEachTick(()->{if(ticking[0])HouseTransitionEvents.onPlayerTick(new PlayerTickEvent.Post(next));});
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the junction, its halls and Harrigan's study are resident"))
             .thenExecute(()->{
@@ -436,7 +436,7 @@ public final class CoopTests {
                 h.assertTrue(SharedVignettes.followable(LabyrinthPlace.LAKE_HOUSE)&&SharedVignettes.followable(LabyrinthPlace.GHOSTS_SET),"the lake house and the film set stay shared");
                 LabyrinthBuilder.buildJunction(f.in,junction);LabyrinthBuilder.registerDoors(f.data(),LabyrinthPlace.JUNCTION,junction);f.built.add(LabyrinthPlace.JUNCTION);
                 for(var hall:halls)EntrancePlaytestTests.buildHall(f,hall);
-                var study=f.base(LabyrinthPlace.HARRIGAN);
+                var study=f.base(LabyrinthPlace.HARRIGAN);HarriganVignette.build(f.in.getServer(),f.in,study);LabyrinthBuilder.registerDoors(f.data(),LabyrinthPlace.HARRIGAN,study);
                 at(inside,f.in,study.offset(0,0,-10));at(watcher,f.in,study.offset(2,0,-10));watcher.setGameMode(GameType.SPECTATOR);
                 h.assertTrue(SharedVignettes.occupant(f.in.getServer(),LabyrinthPlace.HARRIGAN,next.getUUID())==inside,"a reader in Harrigan's study has it");
                 h.assertTrue(SharedVignettes.occupant(f.in.getServer(),LabyrinthPlace.HARRIGAN,inside.getUUID())==null,"a spectator watching does not take it from them");
@@ -451,7 +451,15 @@ public final class CoopTests {
                 h.assertTrue(!f.data().visited(next.getUUID()).contains(LabyrinthPlace.HARRIGAN.id())&&WitnessAccount.Story.of(LabyrinthPlace.HARRIGAN.id())!=null&&!WitnessAccount.begun(f.data(),next.getUUID(),WitnessAccount.Story.of(LabyrinthPlace.HARRIGAN.id())),"the study waits for them: they have not been in it");
                 h.assertTrue(where(f,inside)==LabyrinthPlace.HARRIGAN&&inside.isAlive()&&inside.getHealth()==20,"the reader inside is left alone");
                 away(f,inside);h.assertTrue(SharedVignettes.occupant(f.in.getServer(),LabyrinthPlace.HARRIGAN,next.getUUID())==null,"once they leave, the study is free");
-            }).thenSucceed();
+                round[0]=where(f,next);EntrancePlaytestTests.open(f,next,round[0]);
+            }).thenIdle(2).thenExecute(()->EntrancePlaytestTests.out(f,next,round[0]))
+            // 0.4.826: "It will wait for you." The hall had taken the study's place behind the door for good.
+            .thenWaitUntil(()->h.assertTrue(!LabyrinthDoors.isBusy(next)&&where(f,next)==LabyrinthPlace.JUNCTION,"the next reader comes back to the junction"))
+            .thenExecute(()->{
+                var deal=f.data().deal(next.getUUID(),west[0]);h.assertTrue(deal!=null&&deal.place().equals(LabyrinthPlace.HARRIGAN.id()),"the study is behind the door again: "+deal);
+                at(next,f.in,west[0].lower.relative(west[0].facing));click(next,west[0].lower);
+            })
+            .thenWaitUntil(()->h.assertTrue(!LabyrinthDoors.isBusy(next)&&where(f,next)==LabyrinthPlace.HARRIGAN,"and lets them in: "+where(f,next))).thenSucceed();
     }
 
     @GameTest(template="empty",batch="coop_copies153",timeoutTicks=6000)

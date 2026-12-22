@@ -14,6 +14,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 @EventBusSubscriber(modid=TheOldestHouse.MOD_ID)
 public final class VignetteGate {
     private static final String ID="vignette_thresholds_0427";
+    /** How far off, in blocks, a reader has been from a quiet door before it wakes for them. */
+    public static final double AWAY=10;
     private VignetteGate(){}
     private static CompoundTag own(LabyrinthData d,UUID id){return d.state(ID).getCompound(id.toString()).copy();}
     private static void save(LabyrinthData d,UUID id,CompoundTag own){var all=d.state(ID);all.put(id.toString(),own);d.setState(ID,all);}
@@ -84,11 +86,15 @@ public final class VignetteGate {
         for(var level:e.getServer().getAllLevels())for(var p:List.copyOf(level.players())){
             var d=LabyrinthData.get(p.server);var o=own(d,p.getUUID());var dormant=o.getCompound("Dormant");var away=o.getCompound("Away");var rediscover=new ArrayList<LabyrinthData.Door>();if(dormant.isEmpty())continue;
             for(String key:List.copyOf(dormant.getAllKeys())){var door=d.door(key);if(door==null)continue;
-                if(!door.dimension.equals(p.level().dimension())||p.distanceToSqr(door.lower.getCenter())>144)away.putBoolean(key,true);
+                if(!door.dimension.equals(p.level().dimension())||p.distanceToSqr(door.lower.getCenter())>AWAY*AWAY)away.putBoolean(key,true);
                 else if(away.getBoolean(key)&&p.distanceToSqr(door.lower.getCenter())<36){dormant.remove(key);away.remove(key);rediscover.add(door);}
             }
             o.put("Dormant",dormant);o.put("Away",away);save(d,p.getUUID(),o);
-            for(var door:rediscover)if(LabyrinthData.DEALT.equals(door.destination))LabyrinthDealer.deal(d,p.getUUID(),List.of(door),null,p.getRandom());
+            for(var door:rediscover)if(LabyrinthData.DEALT.equals(door.destination)){
+                // 0.4.826: the story is behind the door they left it by, as they were told. Only one that is no longer theirs is dealt over.
+                var held=d.deal(p.getUUID(),door);if(held!=null&&LabyrinthDealer.stillThere(d,p.getUUID(),held))continue;
+                LabyrinthDealer.deal(d,p.getUUID(),List.of(door),null,p.getRandom());
+            }
         }
     }
     public static void explain(ServerPlayer p){p.displayClientMessage(Component.literal("The service latch is farther inside. Footsteps follow the light."),true);}

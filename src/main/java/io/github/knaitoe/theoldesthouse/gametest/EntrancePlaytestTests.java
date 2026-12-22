@@ -372,6 +372,111 @@ public final class EntrancePlaytestTests {
             .thenSucceed();
     }
 
+    /** A door from inside a place, opened, and the step through it that takes a reader back to where they came from. */
+    static void open(LiteraryTests.Fixture f,ServerPlayer p,LabyrinthPlace place){var e=f.data().door(place.entryDoorId());at(p,f.level(place),e.lower.relative(e.facing.getOpposite(),2));click(p,e.lower);}
+    static void out(LiteraryTests.Fixture f,ServerPlayer p,LabyrinthPlace place){var e=f.data().door(place.entryDoorId());at(p,f.level(place),e.lower.relative(e.facing,2));}
+    private static LabyrinthPlace place(LiteraryTests.Fixture f,ServerPlayer p){return LabyrinthDoors.isBusy(p)?null:LabyrinthPlaces.placeAt(f.origin,p.blockPosition());}
+    /** The door, as a reader standing before it finds it. */
+    private static void go(LiteraryTests.Fixture f,ServerPlayer p,LabyrinthData.Door door){at(p,f.in,door.lower.relative(door.facing));click(p,door.lower);}
+    /**
+     * 0.4.826: a story a reader stepped back out of is behind its door when they have walked a little way off and come back, as they are
+     * told at the door. The door was dealt afresh as they came back to it, and with a story so lately seen that was an ordinary hall.
+     */
+    @GameTest(template="empty",batch="quiet_back0826",timeoutTicks=4000)
+    public static void aStoryTheySteppedOutOfIsThereWhenTheyHaveWalkedOffAndComeBack(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var p=player(h,f,"quiet_back");var scene=LabyrinthPlace.HILL_NURSERY;
+        var junction=f.base(LabyrinthPlace.JUNCTION);f.chunks.hold(f.in,new AABB(junction).inflate(8,4,16));for(var hall:HALLS)hold(f,hall);hold(f,scene);
+        boolean[] ticking={false};LabyrinthData.Door[] west={null};
+        h.onEachTick(()->{if(ticking[0])tick(p);});
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the junction, the ordinary halls and the nursery are resident"))
+            .thenExecute(()->{
+                LabyrinthBuilder.buildJunction(f.in,junction);LabyrinthBuilder.registerDoors(f.data(),LabyrinthPlace.JUNCTION,junction);f.built.add(LabyrinthPlace.JUNCTION);
+                for(var hall:HALLS)buildHall(f,hall);f.build(scene);west[0]=f.data().door(LabyrinthPlace.JUNCTION.id()+"/west");
+                at(p,f.in,west[0].lower.relative(west[0].facing));LabyrinthDealer.arriveAt(f.data(),p.getUUID(),LabyrinthPlace.JUNCTION,0);
+                f.data().deal(p.getUUID(),west[0],scene.id(),false);ticking[0]=true;go(f,p,west[0]);
+            })
+            .thenWaitUntil(()->h.assertTrue(place(f,p)==scene,"the reader comes into the story"))
+            .thenExecute(()->open(f,p,scene)).thenIdle(2).thenExecute(()->out(f,p,scene))
+            .thenWaitUntil(()->h.assertTrue(place(f,p)==LabyrinthPlace.JUNCTION,"and steps back out of it"))
+            .thenExecute(()->{
+                h.assertTrue(VignetteGate.dormant(f.data(),p.getUUID(),west[0])&&LabyrinthDealer.hasWayOn(f.data(),p.getUUID(),LabyrinthPlace.JUNCTION,west[0]),"it is quiet behind the door, and there is another way on");
+                at(p,f.in,f.base(HALLS.get(0)).offset(0,0,-3));
+            })
+            .thenIdle(41).thenExecute(()->at(p,f.in,west[0].lower.relative(west[0].facing,2))).thenIdle(41)
+            .thenExecute(()->{
+                var deal=f.data().deal(p.getUUID(),west[0]);
+                h.assertTrue(!VignetteGate.dormant(f.data(),p.getUUID(),west[0])&&deal!=null&&deal.place().equals(scene.id()),"they have walked off and come back, and the story is there: "+deal);
+                go(f,p,west[0]);
+            })
+            .thenWaitUntil(()->h.assertTrue(place(f,p)==scene,"and lets them in again")).thenSucceed();
+    }
+    @AfterBatch(batch="quiet_back0826") public static void quietBackDone(ServerLevel l){close();}
+    /**
+     * 0.4.826: where the only door leads to a story, it takes a reader who has stepped back out of it on by an ordinary hall, so that they
+     * can always go deeper. The story is behind it again when they come back, and the way round is the same hall each time, the story
+     * finished or not. The hall had taken the story's place for good, in the reader's record of the road as well.
+     */
+    @GameTest(template="empty",batch="way_round0826",timeoutTicks=4000)
+    public static void theOnlyDoorLeadsRoundAQuietStoryAndToItAgainWhenTheyComeBack(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var p=player(h,f,"way_round");var scene=LabyrinthPlace.HILL_NURSERY;
+        var here=HALLS.stream().filter(x->x.doors().stream().filter(d->LabyrinthData.DEALT.equals(d.destination())).count()==1).findFirst().orElseThrow();
+        for(var hall:HALLS)hold(f,hall);hold(f,scene);boolean[] ticking={false};LabyrinthData.Door[] only={null};LabyrinthPlace[] round={null,null};
+        h.onEachTick(()->{if(ticking[0])tick(p);});
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the ordinary halls and the nursery are resident"))
+            .thenExecute(()->{
+                for(var hall:HALLS)buildHall(f,hall);f.build(scene);
+                for(var spec:here.doors())if(LabyrinthData.DEALT.equals(spec.destination()))only[0]=f.data().door(here.doorId(spec));
+                at(p,f.in,only[0].lower.relative(only[0].facing));LabyrinthDealer.arriveAt(f.data(),p.getUUID(),here,0);
+                f.data().deal(p.getUUID(),only[0],scene.id(),false);f.data().rememberNode(p.getUUID(),f.data().nodeKey(p.getUUID(),here),java.util.Map.of(only[0].id,f.data().deal(p.getUUID(),only[0])));
+                ticking[0]=true;go(f,p,only[0]);
+            })
+            .thenWaitUntil(()->h.assertTrue(place(f,p)==scene,"the reader comes into the story"))
+            .thenExecute(()->open(f,p,scene)).thenIdle(2).thenExecute(()->out(f,p,scene))
+            .thenWaitUntil(()->h.assertTrue(place(f,p)==here,"and steps back out of it"))
+            .thenExecute(()->go(f,p,only[0]))
+            .thenWaitUntil(()->h.assertTrue(HALLS.contains(place(f,p))&&place(f,p)!=here,"the only door leads them on by an ordinary hall: "+place(f,p)))
+            .thenExecute(()->{round[0]=place(f,p);open(f,p,round[0]);}).thenIdle(2).thenExecute(()->out(f,p,round[0]))
+            .thenWaitUntil(()->h.assertTrue(place(f,p)==here,"they come back by it"))
+            .thenExecute(()->{
+                var deal=f.data().deal(p.getUUID(),only[0]);var node=f.data().node(p.getUUID(),f.data().nodeKey(p.getUUID(),here));
+                h.assertTrue(deal!=null&&deal.place().equals(scene.id())&&!VignetteGate.dormant(f.data(),p.getUUID(),only[0]),"the story is behind the door again: "+deal);
+                h.assertTrue(node!=null&&node.get(only[0].id)!=null&&node.get(only[0].id).place().equals(scene.id()),"and in what they remember of the hall: "+node);
+                go(f,p,only[0]);
+            })
+            .thenWaitUntil(()->h.assertTrue(place(f,p)==scene,"it lets them in again"))
+            .thenExecute(()->open(f,p,scene)).thenIdle(2).thenExecute(()->out(f,p,scene))
+            .thenWaitUntil(()->h.assertTrue(place(f,p)==here,"and out"))
+            .thenExecute(()->go(f,p,only[0]))
+            .thenWaitUntil(()->h.assertTrue(HALLS.contains(place(f,p))&&place(f,p)!=here,"the door leads them on again"))
+            .thenExecute(()->{
+                h.assertTrue(place(f,p)==round[0],"by the same hall as before: "+place(f,p)+", not "+round[0]);
+                var story=WitnessAccount.Story.of(scene.id());WitnessAccount.resolve(f.data(),p.getUUID(),story,"kept");open(f,p,round[0]);
+            }).thenIdle(2).thenExecute(()->out(f,p,round[0]))
+            .thenWaitUntil(()->h.assertTrue(place(f,p)==here,"back once more, the story finished"))
+            .thenExecute(()->go(f,p,only[0]))
+            .thenWaitUntil(()->h.assertTrue(HALLS.contains(place(f,p))&&place(f,p)!=here,"its door is a way between halls now"))
+            .thenExecute(()->h.assertTrue(place(f,p)==round[0],"to the hall they know: "+place(f,p)+", not "+round[0])).thenSucceed();
+    }
+    @AfterBatch(batch="way_round0826") public static void wayRoundDone(ServerLevel l){close();}
+    /**
+     * 0.4.826: "Walk a little way off, then come back." There is room to, in every hall with another way on (where there is none the door
+     * leads round the story instead). In the junction the far corner is eleven blocks from its side doors, and it took more than twelve.
+     */
+    @GameTest(template="empty")
+    public static void inEveryHallThereIsAWayOffFromAQuietDoor(GameTestHelper h){
+        var close=new java.util.ArrayList<String>();
+        for(var place:LabyrinthPlace.values()){
+            if(place.isVignette()||place.doors().stream().filter(d->LabyrinthData.DEALT.equals(d.destination())).count()<2)continue;
+            var room=place.room();
+            for(var d:place.doors())if(LabyrinthData.DEALT.equals(d.destination())){
+                double most=0;
+                for(int x:new int[]{room.minX()+1,room.maxX()-1})for(int z:new int[]{room.minZ()+1,room.maxZ()-1})most=Math.max(most,Math.hypot(x-d.rel().getX(),z-d.rel().getZ()));
+                if(most<=VignetteGate.AWAY+.5)close.add(place+"/"+d.name()+" "+String.format(java.util.Locale.ROOT,"%.1f",most));
+            }
+        }
+        h.assertTrue(close.isEmpty(),"halls with nowhere far enough off from a door of theirs: "+close);h.succeed();
+    }
+
     /**
      * 0.4.599: the two other roads out. A story that sends a reader back under a fade without failing them (the end of a take) is
      * still behind its door; one that fails them and sends them back is gone from it. And a reader the story has failed who goes on

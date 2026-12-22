@@ -426,7 +426,10 @@ public final class LabyrinthDealer {
             List<LabyrinthData.Door> closed = new ArrayList<>();
             for (LabyrinthData.Door door : doors) {
                 LabyrinthData.Deal deal = remembered.get(door.id);
-                if (deal == null || !stillDealable(data, player, deal.place())) closed.add(door);
+                if (deal == null || !stillDealable(data, player, deal.place())) {
+                    LabyrinthPlace known = known(data, player, key, door, place);
+                    if (known == null) closed.add(door); else data.deal(player, door, known.id(), false);
+                }
                 else data.deal(player, door, deal.place(), deal.leak(), false);
             }
             if (!closed.isEmpty()) deal(data, player, closed, place, random);
@@ -456,7 +459,7 @@ public final class LabyrinthDealer {
             String pinned = Wedges.pin(data, player, door.id);
             if (pinned != null && LabyrinthPlace.byId(pinned) != null) { data.deal(player, door, pinned, false, false); now.put(door.id, data.deal(player, door)); }
         }
-        data.rememberNode(player, key, now);
+        remember(data, player, key, now);
         if(breathe)ExpeditionRhythm.consumed(data,player);
         dealOnward(data, player, place, salt, remembered);
         // A remembered map never strands anyone: if nothing here leads on, an ordinary door does.
@@ -513,6 +516,19 @@ public final class LabyrinthDealer {
 
     /** As above, remembered under {@code key}: the hall's place on the reader's road when they are not standing in it (0.4.599). */
     public static void openWayOn(LabyrinthData data, UUID player, LabyrinthData.Door door, LabyrinthPlace here, RandomSource random, long key) {
+        LabyrinthPlace known = known(data, player, key, door, here);
+        LabyrinthPlace next = known == null ? newWayOn(data, player, here, random) : known;
+        data.deal(player, door, next.id(), false);
+        Map<String, LabyrinthData.Deal> now = new LinkedHashMap<>();
+        for (LabyrinthData.Door each : dealtDoors(data, here)) {
+            LabyrinthData.Deal deal = data.deal(player, each);
+            if (deal != null) now.put(each.id, deal);
+        }
+        remember(data, player, key, now);
+    }
+
+    /** An ordinary hall that leads on, for a door of {@code here}. */
+    private static LabyrinthPlace newWayOn(LabyrinthData data, UUID player, LabyrinthPlace here, RandomSource random) {
         List<LabyrinthPlace> gray = new ArrayList<>(grayAvailable(data, player));
         gray.remove(here);
         gray.removeIf(p -> !onward(p) || LabyrinthPacing.anomaly(p) || LabyrinthPacing.physicalTrial(p));
@@ -523,14 +539,60 @@ public final class LabyrinthDealer {
         standing.removeIf(p -> !LabyrinthBuilder.isPlaceReady(data, p));
         if (!standing.isEmpty()) gray = standing;
         unrepeated(gray, data, player);
-        LabyrinthPlace next = gray.isEmpty() ? LabyrinthPlace.JUNCTION : weightedGray(gray, data, player, random);
-        data.deal(player, door, next.id(), false);
-        Map<String, LabyrinthData.Deal> now = new LinkedHashMap<>();
-        for (LabyrinthData.Door each : dealtDoors(data, here)) {
-            LabyrinthData.Deal deal = data.deal(player, each);
-            if (deal != null) now.put(each.id, deal);
+        return gray.isEmpty() ? LabyrinthPlace.JUNCTION : weightedGray(gray, data, player, random);
+    }
+
+    // ------------------------------------------------------------------
+    // 0.4.826: the way round. A hall with a single way on whose door holds a story the reader cannot go into now (one they have only
+    // just stepped back out of, or one somebody else is in) leads them on by an ordinary hall. That hall used to take the story's
+    // place, in their record of the road as well, though they had been told that it would be there when they came back. The record
+    // keeps both now: the story under the door, and the hall that leads round it under the door's name and this mark. The way round
+    // is the same hall each time, and what the door leads to once the story is finished.
+    private static final String ROUND = "#round";
+
+    /** The hall this reader knows to lead round what is behind a door, if it can still be gone into. */
+    @Nullable
+    private static LabyrinthPlace known(LabyrinthData data, UUID player, long key, LabyrinthData.Door door, LabyrinthPlace here) {
+        Map<String, LabyrinthData.Deal> node = data.node(player, key);
+        LabyrinthData.Deal round = node == null ? null : node.get(door.id + ROUND);
+        LabyrinthPlace known = round == null ? null : LabyrinthPlace.byId(round.place());
+        return known != null && known != here && onward(known) && LabyrinthBuilder.isPlaceReady(data, known) ? known : null;
+    }
+
+    /** Writes what a reader remembers of a hall. The way round a door goes with it for as long as the door leads to what it led to. */
+    private static void remember(LabyrinthData data, UUID player, long key, Map<String, LabyrinthData.Deal> now) {
+        Map<String, LabyrinthData.Deal> before = data.node(player, key);
+        if (before != null) for (String door : List.copyOf(now.keySet())) {
+            LabyrinthData.Deal round = before.get(door + ROUND), held = before.get(door);
+            if (round != null && held != null && held.place().equals(now.get(door).place())) now.put(door + ROUND, round);
         }
         data.rememberNode(player, key, now);
+    }
+
+    /** Leads a reader on by an ordinary hall round what is behind a door, which stays there for them if it is still theirs to be dealt. */
+    static void openWayRound(LabyrinthData data, UUID player, LabyrinthData.Door door, LabyrinthPlace here, RandomSource random) {
+        LabyrinthData.Deal held = data.deal(player, door);
+        long key = data.nodeKey(player, here);
+        openWayOn(data, player, door, here, random, key);
+        if (held == null || !stillThere(data, player, held)) return;
+        Map<String, LabyrinthData.Deal> now = new LinkedHashMap<>(data.node(player, key));
+        now.put(door.id + ROUND, data.deal(player, door));
+        now.put(door.id, held);
+        data.rememberNode(player, key, now);
+    }
+
+    /** A reader has come back into a hall by one of its doors: if they had been led round a story by it, the story is there again. */
+    static void backFrom(LabyrinthData data, UUID player, LabyrinthData.Door door, LabyrinthPlace here) {
+        Map<String, LabyrinthData.Deal> node = data.node(player, data.nodeKey(player, here));
+        LabyrinthData.Deal round = node == null ? null : node.get(door.id + ROUND), held = node == null ? null : node.get(door.id), now = data.deal(player, door);
+        if (round != null && held != null && now != null && now.place().equals(round.place()) && stillThere(data, player, held))
+            data.deal(player, door, held.place(), held.leak(), false);
+    }
+
+    /** Whether a story dealt to a reader's door is still theirs to be let into. */
+    static boolean stillThere(LabyrinthData data, UUID player, LabyrinthData.Deal held) {
+        LabyrinthPlace place = LabyrinthPlace.byId(held.place());
+        return place != null && place.isVignette() && stillDealable(data, player, held.place());
     }
 
     /**
