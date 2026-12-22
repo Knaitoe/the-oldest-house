@@ -1266,4 +1266,23 @@ public final class GoodNightOutTests {
             .thenIdle(12).thenExecute(()->{h.assertTrue(world(f).getInt("Phase")==GoodNightOut.PRODROME,"but not for good: clock "+world(f).getInt("Clock"));
                 Talk.choose(p[0],GoodNightTexts.R_LONG);var heard=said(p[0]);h.assertTrue(!heard.contains(GoodNightTexts.TOO_LATE)&&heard.contains(GoodNightTexts.BUSY),"with Ruth there in front of them, nobody says she is not: "+heard);}));
     }
+
+    /** A reader who steps out while he is going through the wall, and comes back once the club has been let go of: he is where he was
+     *  in it, and goes on into the woods. */
+    @AfterBatch(batch="good_night_breach_return") public static void breachReturnDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_breach_return",timeoutTicks=6000)
+    public static void hisWayOutWaitsForAReaderWhoComesBack(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};UUID[] id={null};boolean[] going={false};var l=f.level(P);var server=f.in.getServer();
+        built(h,f,s->rampage(h,f,s.thenExecute(()->p[0]=f.player("good_night_breach_return",P)).thenIdle(10))
+            .thenExecute(()->{stand(p[0],.5,-1.5);var d=dan(f);put(f,d,15.5,-20.5);id[0]=d.getUUID();
+                GoodNightOut.edit(server,t->{GoodNightBeast.smash(l,f.base(P),t,List.of(),ClubSite.BREACH_GROUP);t.putBoolean("Breached",true);t.putInt("Phase",GoodNightOut.BREACH);t.putInt("Clock",200);t.putInt("BreachStage",3);t.putInt("BreachAt",200);});})
+            .thenIdle(3).thenExecute(()->{h.assertTrue(world(f).getInt("Phase")==GoodNightOut.BREACH,"he is out through the wall, looking at the trees");f.leave(p[0]);f.chunks.close();})
+            // Pacing for the test host only: the game lets chunks go on threads of its own, and a bare wait here could outrun them.
+            .thenWaitUntil(()->{GoodNightOut.edit(server,t->t.putInt("Empty",0));java.util.concurrent.locks.LockSupport.parkNanos(2_000_000L);h.assertTrue(l.getEntity(id[0])==null,"the club is let go of, and he with it");})
+            .thenExecute(()->f.arrive(p[0],P))
+            .thenWaitUntil(()->{var t=world(f);if(t.getInt("Phase")==GoodNightOut.BREACH&&l.getEntity(id[0])!=null)going[0]=true;java.util.concurrent.locks.LockSupport.parkNanos(1_000_000L);
+                h.assertTrue(t.getInt("Phase")==GoodNightOut.AFTER,"on into the woods: phase "+t.getInt("Phase")+" stage "+t.getInt("BreachStage")+" clock "+t.getInt("Clock")+" there "+(l.getEntity(id[0])!=null));})
+            .thenExecute(()->h.assertTrue(going[0],"he was still on his way when they came back, not taken for gone before he had been looked for"))
+            .thenIdle(40).thenExecute(()->h.assertTrue(daniel(f)==null,"and nothing of him is left standing on the lot")));
+    }
 }

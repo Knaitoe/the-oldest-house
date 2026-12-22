@@ -183,10 +183,11 @@ public final class GoodNightOut {
             if(empty>=RESET){world(s,SceneReset.due(l,area(b),t,()->reset(l,b,t))?new CompoundTag():t);return;}
             var d=daniel(l,b,t,false);if(d!=null){d.getNavigation().stop();d.setDeltaMovement(Vec3.ZERO);}
             world(s,t);return;}
-        if(SceneReset.pending(t)){
-            // Put back before anyone plays on; until the whole site is loaded, the scene waits.
-            if(SceneReset.readyForReaders(l,area(b))){reset(l,b,t);world(s,new CompoundTag());for(var q:group){standClear(l,b,q);var own=own(q);arrive(q,b,own);save(q,own);}}
-            return;}
+        // 0.4.826: nothing goes on until the whole site is loaded, and everyone in it. A Daniel not there yet was taken for one who had gone,
+        // and a reader who came back while he was going through the wall never saw him go.
+        if(!SceneReset.readyForReaders(l,area(b)))return;
+        // Put back before anyone plays on.
+        if(SceneReset.pending(t)){reset(l,b,t);world(s,new CompoundTag());for(var q:group){standClear(l,b,q);var own=own(q);arrive(q,b,own);save(q,own);}return;}
         if(again(group,t)){t.putBoolean(SceneReset.PENDING,true);world(s,t);return;}
         run(t);t.putInt("Empty",0);
         int phase=t.getInt("Phase"),c=t.getInt("Clock")+1;t.putInt("Clock",c);t.putInt("Total",t.getInt("Total")+1);
