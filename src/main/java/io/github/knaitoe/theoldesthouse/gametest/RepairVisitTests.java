@@ -434,4 +434,40 @@ public final class RepairVisitTests {
         for(var box:l.getBlockState(pos).getCollisionShape(l,pos).toAabbs())if(box.move(pos.getX(),pos.getY(),pos.getZ()).contains(at))return false;
         return true;
     }
+
+    @AfterBatch(batch="repair_visit_logged_off") public static void done18(ServerLevel l){close();}
+    @AfterBatch(batch="repair_visit_next_evening") public static void done24(ServerLevel l){close();}
+
+    /** What a reader has been shown since the last look, chat and action bar; the held-back packets let out first. */
+    private static List<String> shown(ServerPlayer p){p.connection.resumeFlushing();return NativeTestPlayers.messages(p);}
+
+    /** 0.4.826. A reader who logged off in the house, and comes back after it was put back with its ground still loaded by a friend: the visit begins again. */
+    @GameTest(template="empty",batch="repair_visit_logged_off",timeoutTicks=3000)
+    public static void aReaderBackInAHousePutBackMeanwhileFindsItGoingOn(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};var id=UUID.randomUUID();
+        built(h,f,s->s.thenExecute(()->{p[0]=NativeTestPlayers.survival(h,"repair_logged_off",id);f.players.add(p[0]);f.arrive(p[0],P);stand(p[0],-2.5,0,-11.5);})
+            .thenWaitUntil(()->h.assertTrue(RepairVisit.find(f.level(P),f.base(P))!=null,"the resident in the house"))
+            .thenExecute(()->{f.players.remove(p[0]);NativeTestPlayers.remove(p[0]);
+                for(int i=0;i<=RepairVisit.RESET;i++)RepairVisit.step(f.in.getServer(),i);
+                h.assertTrue(!RepairVisit.world(f.in.getServer()).contains("Base")&&RepairVisit.find(f.level(P),f.base(P))==null,"two minutes empty, the house is put back and nobody is in it");
+                p[0]=NativeTestPlayers.survival(h,"repair_logged_off",id);f.players.add(p[0]);})
+            .thenIdle(5).thenExecute(()->h.assertTrue(LiteraryVignettes.inside(p[0],P),"back where they were, inside it"))
+            .thenWaitUntil(()->{h.assertTrue(RepairVisit.world(f.in.getServer()).contains("Base"),"the house goes on round the reader who came back");
+                h.assertTrue(RepairVisit.find(f.level(P),f.base(P))!=null,"the resident in it again");}));
+    }
+
+    /**
+     * 0.4.826. Another evening in the house begins again for a reader who has no ending yet: somebody's helper once, on their own now they
+     * are the repair person, greeted at the door and given a towel.
+     */
+    @GameTest(template="empty",batch="repair_visit_next_evening",timeoutTicks=2000)
+    public static void anotherEveningBeginsAgain(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_evening_friend",P);p[1]=f.player("repair_evening",P);h.assertTrue(f.own(p[1],P).getBoolean("Helper"),"somebody's helper, this evening");
+                for(var q:p){RepairVisit.depart(q);f.leave(q);}
+                for(int i=0;i<=RepairVisit.RESET;i++)RepairVisit.step(f.in.getServer(),i);h.assertFalse(RepairVisit.world(f.in.getServer()).contains("Base"),"the house put back");
+                shown(p[1]);f.arrive(p[1],P);var heard=shown(p[1]);
+                h.assertTrue(heard.stream().anyMatch(m->m.contains(RepairTexts.WELCOME))&&!f.own(p[1],P).getBoolean("Helper"),"alone the next evening, they are the repair person: "+heard);
+                h.assertTrue(holds(p[1],"A tea towel"),"with a towel in their hands");}));
+    }
 }

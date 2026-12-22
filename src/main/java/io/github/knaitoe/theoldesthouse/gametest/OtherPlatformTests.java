@@ -482,4 +482,40 @@ public final class OtherPlatformTests {
                 h.assertTrue(OtherPlatform.click(p[0],b,PlatformSite.GATE,f.own(p[0],P))&&PlatformSite.gateOpen(at(f,PlatformSite.GATE))&&PlatformSite.gateOpen(at(f,PlatformSite.GATE.east())),"the grille folds back");
                 h.assertTrue(OtherPlatform.click(p[0],b,PlatformSite.GATE.east(),f.own(p[0],P))&&!PlatformSite.gateOpen(at(f,PlatformSite.GATE))&&PlatformSite.gate(at(f,PlatformSite.GATE)),"and shuts again");}));
     }
+
+    @AfterBatch(batch="platform_next_evening") public static void done23(ServerLevel l){close();}
+    @AfterBatch(batch="platform_logged_off") public static void done24(ServerLevel l){close();}
+
+    /** What a reader has been shown since the last look, chat and action bar; the held-back packets let out first. */
+    private static List<String> shown(ServerPlayer p){p.connection.resumeFlushing();return NativeTestPlayers.messages(p);}
+    private static net.minecraft.nbt.CompoundTag world(LiteraryTests.Fixture f){return OtherPlatform.world(f.in.getServer());}
+    /** A reader nearly ten seconds on the train. */
+    private static void longAboard(LiteraryTests.Fixture f,ServerPlayer p){var own=f.own(p,P);own.putInt("TrainTicks",OtherPlatform.OFFER-1);LiteraryVignettes.save(f.data(),p.getUUID(),P,own);}
+    /** The station left empty for its two minutes, and put back. */
+    private static void putBack(GameTestHelper h,LiteraryTests.Fixture f){for(int i=0;i<=OtherPlatform.RESET;i++)OtherPlatform.step(f.in.getServer(),i);h.assertFalse(world(f).contains("Base"),"the station put back");}
+
+    /** 0.4.826. Offered the door on one evening and gone home without crossing, a reader is offered it again on another. */
+    @GameTest(template="empty",batch="platform_next_evening",timeoutTicks=4000)
+    public static void theDoorIsOfferedAgainOnAnotherEvening(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};int[] aboard={-1};
+        built(h,f,s->{var q=trainIn(h,f,s.thenExecute(()->p[0]=f.player("platform_evening",P)))
+                .thenExecute(()->{var a=aisle(2);stand(p[0],a.x,0,a.z);longAboard(f,p[0]);}).thenIdle(3)
+                .thenExecute(()->{h.assertTrue(world(f).getString("HeldFor").equals(p[0].getStringUUID()),"offered");var a=aisle(3);stand(p[0],a.x,0,a.z);}).thenIdle(3)
+                .thenExecute(()->{h.assertTrue(world(f).getString("HeldFor").isEmpty()&&f.own(p[0],P).getBoolean("Offered"),"they walk on, and it lets the door go");f.leave(p[0]);putBack(h,f);f.arrive(p[0],P);});
+            return trainIn(h,f,q).thenExecute(()->{var a=aisle(2);stand(p[0],a.x,0,a.z);aboard[0]=f.own(p[0],P).getInt("TrainTicks");longAboard(f,p[0]);}).thenIdle(3)
+                .thenExecute(()->{h.assertTrue(world(f).getString("HeldFor").equals(p[0].getStringUUID()),"it holds the door for them again");h.assertTrue(aboard[0]==0,"their time aboard begun again: "+aboard[0]);});});
+    }
+
+    /** 0.4.826. A reader who logged off in the station, and comes back after it was put back with its ground still loaded by a friend: the evening begins again. */
+    @GameTest(template="empty",batch="platform_logged_off",timeoutTicks=3000)
+    public static void aReaderBackInAStationPutBackMeanwhileFindsItGoingOn(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};var id=UUID.randomUUID();
+        built(h,f,s->{var q=trainIn(h,f,s.thenExecute(()->{p[0]=NativeTestPlayers.survival(h,"platform_logged_off",id);f.players.add(p[0]);f.arrive(p[0],P);}))
+                .thenExecute(()->{var a=aisle(2);stand(p[0],a.x,0,a.z);}).thenIdle(3)
+                .thenExecute(()->{f.players.remove(p[0]);NativeTestPlayers.remove(p[0]);putBack(h,f);h.assertTrue(OtherPlatform.figure(f.level(P),f.base(P))==null&&at(f,new BlockPos(0,-1,PlatformSite.AISLE)).isAir(),"no train, and nobody across the line");
+                    p[0]=NativeTestPlayers.survival(h,"platform_logged_off",id);f.players.add(p[0]);}).thenIdle(5)
+                .thenExecute(()->{h.assertTrue(LiteraryVignettes.inside(p[0],P),"back where they were, inside it");stand(p[0],.5,0,-3);})
+                .thenWaitUntil(()->{h.assertTrue(world(f).contains("Base"),"the station goes on round the reader who came back");h.assertTrue(OtherPlatform.figure(f.level(P),f.base(P))!=null,"somebody across the line again");});
+            return trainIn(h,f,q);});
+    }
 }

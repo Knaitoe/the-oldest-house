@@ -297,6 +297,7 @@ public final class NightCollection {
         if(b==null)return;var t=world(p.server);
         if(!t.contains("Base")){t.putDouble("Nose",CollectionSite.START_NOSE);t.putInt("Stop",0);}
         t.putLong("Base",b.asLong());t.putInt("Empty",0);t.putBoolean("Going",true);own.putBoolean("Met",true);
+        SceneEvening.begin(p,PLACE,t,own,"Pulled","Lights","Opened","Seen","Heard","PanelAnswers","Bins","Rounds","Asked","Answered","StreetAsked","TruckWas","SawTurn");
         world(p.server,t);
     }
     /** Where a reader's account is: on the alley wall. */
@@ -542,7 +543,7 @@ public final class NightCollection {
         if(!q.isAlive()||!run.equals(t.getString("Run"))||t.getInt("Stop")!=stop||t.getInt("PanelEpoch")!=epoch||t.getBoolean("Halted"))return false;
         return q.position().distanceTo(Vec3.atCenterOf(b.offset(CollectionSite.panel(stop,which))))<=REACH;
     }
-    static String run(CompoundTag t){if(!t.contains("Run"))t.putString("Run",UUID.randomUUID().toString());return t.getString("Run");}
+    static String run(CompoundTag t){return SceneEvening.id(t);}
     static void pull(ServerPlayer q,int which,String run,int stop,int epoch){
         var b=base(q);if(b==null)return;var t=world(q.server);if(!t.getBoolean("AtStop")||(t.getInt("Panels")&bit(which))==0||!still(q,b,t,which,run,stop,epoch)){cue(q,CollectionTexts.GONE);return;}
         // Somebody else pulled first: nothing comes to this hand.
@@ -660,7 +661,7 @@ public final class NightCollection {
         if(!outcome.equals(own.getString("Outcome"))||own.getBoolean("StreetAsked")!=t.getBoolean("Asked")){own.putString("Outcome",outcome);own.putBoolean("StreetAsked",t.getBoolean("Asked"));save(q,own);}
     }
     /** The account, once opened, is kept as it was read (LiteraryVignettes.open). */
-    static final String ACCOUNT_OPENED="Original_Ending";
+    static final String ACCOUNT_OPENED=SceneEvening.ACCOUNT;
     static String outcome(CompoundTag t,CompoundTag own){return own.getInt("Pulled")>0?LET_OUT:t.getBoolean("Favor")?FAVOR:WALKED;}
 
     /** The street put back: no truck, no collectors, every bin and thing in its place. */

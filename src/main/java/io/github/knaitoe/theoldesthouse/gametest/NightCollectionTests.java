@@ -597,6 +597,7 @@ public final class NightCollectionTests {
     @AfterBatch(batch="collection_walled_in") public static void done24(ServerLevel l){close();}
     @AfterBatch(batch="collection_lamp_post") public static void done25(ServerLevel l){close();}
     @AfterBatch(batch="collection_inside_truck") public static void done26(ServerLevel l){close();}
+    @AfterBatch(batch="collection_next_evening") public static void done31(ServerLevel l){close();}
 
     /** Whether somebody at a point of the road can walk off it: through cells open at their feet and at their head, to the middle of the road or the pavement. */
     private static boolean wayOut(LiteraryTests.Fixture f,double x,double z){
@@ -652,5 +653,20 @@ public final class NightCollectionTests {
                 p[0]=NativeTestPlayers.survival(h,"collection_in_truck",id);f.players.add(p[0]);p[0].setNoGravity(true);})
             .thenIdle(3)
             .thenExecute(()->{var r=from(f,p[0]);h.assertTrue(r.distanceTo(new Vec3(x,0,-4.5))<1.5,"back where they stood: "+r);h.assertTrue(wayOut(f,r.x,r.z),"a way out of the truck");}));
+    }
+
+    /** 0.4.826. Something pulled out on one evening is not what the next evening's ending tells: the street put back, the bins brought home, it is the favor. */
+    @GameTest(template="empty",batch="collection_next_evening",timeoutTicks=4000)
+    public static void anEarlierEveningDoesNotSettleTheNext(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->{var q=pulled(h,f,toStop(h,f,s.thenExecute(()->{p[0]=f.player("collection_next_evening",P);watch(p[0],0);}),0),p,0)
+                .thenExecute(()->{f.leave(p[0]);for(int i=0;i<=NightCollection.RESET;i++)NightCollection.step(f.in.getServer(),i);h.assertFalse(world(f).contains("Base"),"the street put back");
+                    f.arrive(p[0],P);NightCollection.edit(f.in.getServer(),t->t.putBoolean("Going",false));
+                    for(int k=4;k<=6;k++){f.level(P).setBlock(f.base(P).offset(CollectionSite.binHome(k)),Blocks.AIR.defaultBlockState(),3);f.level(P).setBlock(f.base(P).offset(CollectionSite.kerbSpot(k)),CollectionBlock.of(CollectionBlock.Kind.BIN,Direction.SOUTH),3);}});
+            for(int k=4;k<=6;k++){int n=k;q=q.thenExecute(()->{stand(p[0],CollectionSite.path(n)-1.5,0,-8.5);h.assertTrue(hand(p[0],CollectionSite.kerbSpot(n)),"the bin at number "+(n+1));stand(p[0],CollectionSite.path(n)-1.5,0,-13.5);})
+                .thenIdle(2).thenExecute(()->h.assertTrue(hand(p[0],CollectionSite.binHome(n).below()),"set down at number "+(n+1)));}
+            return q.thenExecute(()->{h.assertTrue(world(f).getBoolean("Favor"),"the three bins home");alley(p[0]);}).thenIdle(3)
+                .thenExecute(()->{var own=f.own(p[0],P);h.assertTrue(own.getBoolean("Ready")&&own.getString("Outcome").equals(NightCollection.FAVOR),"the favor, this evening: "+own.getString("Outcome"));
+                    h.assertTrue(own.getInt("Bins")==3&&own.getInt("Opened")==0,"only what they did tonight: "+own.getInt("Bins")+" bins, "+own.getInt("Opened")+" panels");});});
     }
 }

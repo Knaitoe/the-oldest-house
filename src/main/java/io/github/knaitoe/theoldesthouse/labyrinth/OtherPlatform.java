@@ -131,6 +131,7 @@ public final class OtherPlatform {
     /** A reader down the stair: the first onto the near platform, every second one down the other stair onto the far platform. */
     public static void arrive(ServerPlayer p,@Nullable BlockPos b,CompoundTag own){
         if(b==null)return;var t=world(p.server);t.putLong("Base",b.asLong());t.putInt("Empty",0);
+        SceneEvening.begin(p,PLACE,t,own,"Offered","TrainTicks","FellSinceOffer","Boarded","Looked","LookedBack","Falls","HeldFor","Helper","SawHeld","SawBehind","Mirrored","PastIt");
         if(!own.getBoolean("Met")){own.putBoolean("Met",true);int n=t.getInt("Arrivals");t.putInt("Arrivals",n+1);if(n%2==1)own.putBoolean("Far",true);}
         if(own.getBoolean("Far")&&!own.getBoolean("Ready")){var a=PlatformSite.FAR_ARRIVAL;p.teleportTo(p.serverLevel(),b.getX()+a.getX()+.5,b.getY(),b.getZ()+a.getZ()+.5,0,0);p.setDeltaMovement(Vec3.ZERO);}
         own.putInt("Side",PlatformSite.side(rel(p,b)));

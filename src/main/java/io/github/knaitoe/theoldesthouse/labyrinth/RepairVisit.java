@@ -156,6 +156,7 @@ public final class RepairVisit {
             else{t.putBoolean(SceneReset.PENDING,true);world(p.server,t);return;}
         }
         t.putLong("Base",b.asLong());t.putInt("Empty",0);
+        if(SceneEvening.begin(p,PLACE,t,own,"Met","Helper","Towel","Spares","Talked","Ate","Wrung","Beats"))depart(p);
         ensure(l,b,t);
         if(!own.getBoolean("Met")){
             own.putBoolean("Met",true);

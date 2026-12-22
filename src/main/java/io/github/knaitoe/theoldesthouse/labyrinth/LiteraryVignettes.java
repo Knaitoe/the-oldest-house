@@ -605,17 +605,17 @@ public final class LiteraryVignettes {
      */
     private static void returned(ServerPlayer p,LabyrinthPlace place,LabyrinthData d){
         var id=p.getUUID();int waited=RETURNED.get(id);var b=base(p,place);
-        if(b==null||running(place,b)||!personal(d,id,place).getBoolean("Here")){RETURNED.remove(id);return;}
+        if(b==null||running(d,id,place,b)||!personal(d,id,place).getBoolean("Here")){RETURNED.remove(id);return;}
         if(waited<40&&!standing(p.serverLevel(),b,place)){IndianLakeRooms.keepLoaded(p.serverLevel(),b,place);RETURNED.put(id,waited+1);return;}
         RETURNED.remove(id);onArrive(p,place);
     }
-    /** Whether a story that keeps its day in memory has one for this place. Every other story answers yes. */
-    private static boolean running(LabyrinthPlace place,BlockPos b){
+    /** Whether a story that keeps its day in memory has one for this place; 0.4.826: and whether the evening a reader came into goes on, in one that is put back when it stands empty. Every other story answers yes. */
+    private static boolean running(LabyrinthData d,UUID id,LabyrinthPlace place,BlockPos b){
         return switch(place){
             case FALLOW->Fallow.running(b);case THE_LIST->TheList.running(b);case LAST_SEEN->LastSeen.running(b);case PINEHOOK->Pinehook.running(b);case UNTIL_EVENING->UntilEvening.running(b);
             case LAST_CROSSING->LastCrossing.running(b);case THE_DRAWING->Drawing.running(b);case CORNER_HOUSE->Corner.running(b);case BLACK_CITY->BlackCity.running(b);
             case KEPT->Kept.running(b);case LAST_ORDERS->LastOrders.running(b);case MARSH_SUPPER->MarshSupper.running(b);case TALL_GRASS->TallGrass.running(b);
-            case GROWING_THINGS->GrowingThings.running(b);default->true;};
+            case GROWING_THINGS->GrowingThings.running(b);case REPAIR_VISIT,OTHER_PLATFORM,NIGHT_COLLECTION->SceneEvening.goesOn(shared(d,place),personal(d,id,place));default->true;};
     }
     /** Whether every chunk a place stands on is loaded. */
     private static boolean standing(ServerLevel l,BlockPos b,LabyrinthPlace place){
