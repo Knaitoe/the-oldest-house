@@ -22,8 +22,6 @@ import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.MapItem;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -68,6 +66,7 @@ public final class MappingNights {
     // ------------------------------------------------------------------------------------------------ every five ticks
     public static void reader(ServerPlayer p, BlockPos b, CompoundTag own) {
         var l = p.serverLevel();int visit = own.getInt("Visit"), night = night(own), t = own.getInt("ThisVisitTicks");
+        openings(p, b, own);
         if (night == 4 && own.getBoolean("Chosen") && visit > own.getInt("ChoiceVisit")) { after(p, b, own);return; }
         // 2:49, at the front window.
         if (own.getInt("WokeVisit201") != visit && t >= 5) {
@@ -89,8 +88,20 @@ public final class MappingNights {
             own.putBoolean("BeyondRoof", true);if (night == 2) own.putInt("Beat", visit);
             cue(p, "The house stopped a long way back. The dirt keeps going.");
         }
-        // The shaft's lid lifts for whoever is climbing it.
-        MappingHouse.lid(l, b, MappingHouse.inShaft(p, b));
+    }
+    /**
+     * 0.4.826: it is one house for everybody in it, on whatever night each of them is, and what opens in it stands as those who are there have
+     * it: the iron lid lifted for anyone who is climbing the shaft, the plywood off the water once he has gone down through the floor for one
+     * of them, the seam in the utility room and the empty dog run from the night that shows them. On a first night with nobody further on in the
+     * house, all of it is shut and whole again.
+     */
+    private static void openings(ServerPlayer p, BlockPos b, CompoundTag own) {
+        var l = p.serverLevel();boolean climbing = false, down = false, seam = false, gone = false;
+        for (var q : IndianLakeRooms.visitors(l, b, PLACE)) {
+            var theirs = q == p ? own : LiteraryVignettes.personal(LabyrinthData.get(q.server), q.getUUID(), PLACE);
+            climbing |= MappingHouse.inShaft(q, b);down |= theirs.getBoolean("FatherWent201");seam |= theirs.getBoolean("Deadfooted201");gone |= night(theirs) >= 3;
+        }
+        MappingHouse.lid(l, b, climbing);MappingHouse.plywood(l, b, down);MappingHouse.hatch(l, b, seam);MappingHouse.dogsGone(l, b, gone);
     }
 
     /** Nights one and two: once he has been looked for, he crosses from the kitchen doorway down the hall, bells first. */
@@ -257,12 +268,10 @@ public final class MappingNights {
 
     /** The neighbour's dogs: in their run on the first two nights, gone after. */
     static void dogs(ServerPlayer p, BlockPos b, CompoundTag own, int night) {
-        var l = p.serverLevel();var gate = b.offset(MappingHouse.DOG_GATE);var s = l.getBlockState(gate);
+        var l = p.serverLevel();
         if (night >= 3) {
             for (int i = 0; i < 2; i++) if (own.hasUUID("Dog201_" + i) && l.getEntity(own.getUUID("Dog201_" + i)) instanceof Wolf w) w.discard();
-            if (s.getBlock() instanceof FenceGateBlock && !s.getValue(FenceGateBlock.OPEN)) l.setBlock(gate, s.setValue(FenceGateBlock.OPEN, true), 3);
             var at = b.offset(MappingHouse.REMAINS);
-            if (!l.getBlockState(at.below()).is(Blocks.BONE_BLOCK)) { l.setBlock(at.below(), Blocks.BONE_BLOCK.defaultBlockState(), 3);l.setBlock(at, Blocks.SKELETON_SKULL.defaultBlockState(), 3); }
             if (!own.getBoolean("RemainsSeen201") && p.distanceToSqr(Vec3.atCenterOf(at)) < 9) { own.putBoolean("RemainsSeen201", true);cue(p, "What is left of the neighbour's dogs. Somebody tied a rag over the eyes of the one that still has a face."); }
             return;
         }
@@ -280,7 +289,7 @@ public final class MappingNights {
 
     /** Hands on the floor plan, the plywood door before it will lift. */
     public static boolean click(ServerPlayer p, BlockPos b, BlockPos rel, CompoundTag own) {
-        if (rel.equals(MappingHouse.PLYWOOD) && !own.getBoolean("FatherWent201")) { cue(p, "It won't lift. Something underneath is holding it shut.");return true; }
+        if (rel.equals(MappingHouse.PLYWOOD) && !own.getBoolean("FatherWent201") && !p.serverLevel().getBlockState(b.offset(rel)).getValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN)) { cue(p, "It won't lift. Something underneath is holding it shut.");return true; }
         if (rel.equals(MappingHouse.MOM_DOOR) || rel.equals(MappingHouse.MOM_DOOR.above())) { cue(p, "Her door is shut. She has work in the morning.");return true; }
         return false;
     }

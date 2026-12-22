@@ -42,7 +42,7 @@ public final class MappingHouse {
     /** The water under the plywood door, where he lies; the shaft up to the tetherball pole and its lid. */
     public static final Vec3 WATER = new Vec3(4.5, -5, -64.5);
     public static final BlockPos SHAFT_LID = new BlockPos(8, -1, -64), POLE = new BlockPos(10, 0, -64);
-    /** The neighbour's dog run, its gate, and the pocket in the tunnel where what is left of the dogs turns up. */
+    /** The neighbor's dog run, its gate, and the pocket in the tunnel where what is left of the dogs turns up. */
     public static final BlockPos DOG_GATE = new BlockPos(13, 0, -14), REMAINS = new BlockPos(6, -2, -42);
     public static final Vec3[] DOGS = {new Vec3(16.5, 0, -11.5), new Vec3(17.5, 0, -17.5)};
     /** The mother's door, which stays shut. */
@@ -71,10 +71,10 @@ public final class MappingHouse {
         double x = p.getX() - b.getX(), y = p.getY() - b.getY(), z = p.getZ() - b.getZ();
         return y < -3.5 && y > -6 && x > 1.7 && x < 8.3 && z < -60.3 && z > -67.7;
     }
-    /** Climbing the shaft to the pole. */
+    /** Climbing the shaft to the pole: anywhere on its ladder. 0.4.826: whoever hung in the middle of it was not counted, and the lid stayed shut. */
     public static boolean inShaft(Player p, BlockPos b) {
         double x = p.getX() - b.getX(), y = p.getY() - b.getY(), z = p.getZ() - b.getZ();
-        return x > 7.6 && x < 9 && z < -63.6 && z > -64.6 && y < -.5 && y > -5.6;
+        return x > 7.6 && x < 9 && z < -62.9 && z > -64.1 && y < -.5 && y > -5.6;
     }
     /** Inside the house's walls, upstairs of the crawl. */
     public static boolean indoors(Player p, BlockPos b) {
@@ -278,9 +278,19 @@ public final class MappingHouse {
     }
 
     /** The utility room's hatch, shown by deadfooting: the floor there becomes a trapdoor onto the slope below. */
-    public static void showHatch(ServerLevel l, BlockPos b) {
-        var at = b.offset(HATCH);
-        if (!(l.getBlockState(at).getBlock() instanceof TrapDoorBlock)) l.setBlock(at, trapdoor(Blocks.SPRUCE_TRAPDOOR, Direction.SOUTH, Half.TOP, false), Block.UPDATE_ALL);
+    public static void showHatch(ServerLevel l, BlockPos b) { hatch(l, b, true); }
+    /** The hatch in the utility room's floor, or the floor whole over it. */
+    static void hatch(ServerLevel l, BlockPos b, boolean shown) {
+        if (hatchShown(l, b) != shown) l.setBlock(b.offset(HATCH), shown ? trapdoor(Blocks.SPRUCE_TRAPDOOR, Direction.SOUTH, Half.TOP, false) : RoomShell.MAPPING_LINO.get().defaultBlockState(), Block.UPDATE_ALL);
+    }
+    /** The neighbor's dog run: its gate shut and nothing in the crawl, or its gate open and what is left of the dogs under the yard. */
+    static void dogsGone(ServerLevel l, BlockPos b, boolean gone) {
+        var gate = b.offset(DOG_GATE);var s = l.getBlockState(gate);var at = b.offset(REMAINS);
+        if (s.getBlock() instanceof FenceGateBlock && s.getValue(FenceGateBlock.OPEN) != gone) l.setBlock(gate, s.setValue(FenceGateBlock.OPEN, gone), 3);
+        if (l.getBlockState(at.below()).is(Blocks.BONE_BLOCK) != gone) {
+            l.setBlock(at.below(), gone ? Blocks.BONE_BLOCK.defaultBlockState() : RoomShell.MAPPING_TUNNEL.get().defaultBlockState(), 3);
+            l.setBlock(at, gone ? Blocks.SKELETON_SKULL.defaultBlockState() : Blocks.AIR.defaultBlockState(), 3);
+        }
     }
     public static boolean hatchShown(ServerLevel l, BlockPos b) { return l.getBlockState(b.offset(HATCH)).getBlock() instanceof TrapDoorBlock; }
     /** The plywood door: shut and held from below until the last night, open over the water then. */

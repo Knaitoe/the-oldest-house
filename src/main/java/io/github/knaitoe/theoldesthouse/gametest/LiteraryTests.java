@@ -499,6 +499,37 @@ public final class LiteraryTests {
         for(int n=0;n<3;n++){final int index=n;h.runAfterDelay(10+n*210,()->{var disc=p.getInventory().items.stream().filter(s->s.is(records[index])).findFirst().orElseThrow().copy();box.setItem(0,disc);h.assertTrue(box.getSongPlayer().isPlaying(),"the owned cylinder starts native audio");});}
         h.runAfterDelay(25,()->h.assertTrue(f.own(p,place).getInt("HeardCylinders")==0,"a few present ticks cannot complete the first voice"));h.runAfterDelay(635,()->{h.assertTrue(f.own(p,place).getInt("HeardCylinders")==7&&f.own(p,place).getBoolean("Ready"),"all three actual native song lengths and the shovel action resolve the hall");f.read(p,place,LiteraryRooms.ending(place));h.succeed();});}
     @AfterBatch(batch="literary_cylinders") public static void cylindersDone(ServerLevel l){close();}
+    private static Fixture lidded;
+    @AfterBatch(batch="literary_mapping_two") public static void mappingTwoDone(ServerLevel l){if(lidded!=null){lidded.close();lidded=null;}}
+    /**
+     * 0.4.826: the hall at 2:49 is one house for everybody in it. The iron lid at the top of the shaft lifts for whoever is under it, wherever
+     * in the shaft they hang and whatever a friend upstairs is doing; and what another night left standing open is shut for a first night.
+     */
+    @GameTest(template="empty",batch="literary_mapping_two",timeoutTicks=900)
+    public static void theLidOverTheWaterLiftsForWhoeverIsUnderIt(GameTestHelper h){
+        lidded=new Fixture(h);var f=lidded;var place=LabyrinthPlace.MAPPING_INTERIOR;var climber=f.player("mapping_climber",place);var b=f.base(place);var l=f.level(place);
+        var wrong=new ArrayList<String>();ServerPlayer[] friend={null};
+        java.util.function.Predicate<BlockPos> open=at->{var s=l.getBlockState(b.offset(at));return s.getBlock() instanceof TrapDoorBlock&&s.getValue(TrapDoorBlock.OPEN);};
+        java.util.function.BiPredicate<ServerPlayer,Integer> woke=(p,v)->f.own(p,place).getInt("WokeVisit201")==v;
+        h.startSequence()
+          .thenWaitUntil(()->h.assertTrue(woke.test(climber,1),"their first night"))
+          .thenExecute(()->{for(int night=1;night<=3;night++){var own=f.own(climber,place);own.putInt("Beat",night);LiteraryVignettes.save(f.data(),climber.getUUID(),place,own);f.arrive(climber,place);}}).thenWaitUntil(()->h.assertTrue(woke.test(climber,4),"their fourth night"))
+          .thenExecute(()->{f.at(climber,place,-3.5,2,-22.5);f.look(climber,b.offset(-6,3,-25));})
+          .thenWaitUntil(()->h.assertTrue(f.own(climber,place).getBoolean("FatherWent201")&&open.test(MappingHouse.PLYWOOD),"he goes down through the floor, and the plywood stands open"))
+          // In the middle of the shaft, on the ladder, alone in the house.
+          .thenExecute(()->f.at(climber,place,8.5,-2.4,-63.5)).thenIdle(10)
+          .thenExecute(()->{if(!open.test(MappingHouse.SHAFT_LID))wrong.add("alone in the shaft, the lid stays shut");
+              friend[0]=f.player("mapping_friend",place);h.assertTrue(b.equals(LiteraryVignettes.base(friend[0],place)),"one house for both of them");})
+          .thenWaitUntil(()->h.assertTrue(woke.test(friend[0],1),"a friend's first night, at the front window"))
+          .thenExecute(()->f.at(climber,place,8.5,-2.4,-63.68)).thenIdle(10)
+          .thenExecute(()->{if(!open.test(MappingHouse.SHAFT_LID))wrong.add("with a friend in the house, the lid stays shut over the one in the shaft");
+              f.at(climber,place,-3.5,2,-22.5);}).thenIdle(10)
+          .thenExecute(()->{if(open.test(MappingHouse.SHAFT_LID))wrong.add("the lid stands open over nobody");f.leave(climber);}).thenIdle(10)
+          .thenExecute(()->{if(open.test(MappingHouse.PLYWOOD))wrong.add("the plywood stands open on the friend's first night, once the other has gone");
+              if(l.getBlockState(b.offset(MappingHouse.REMAINS)).is(Blocks.SKELETON_SKULL)||l.getBlockState(b.offset(MappingHouse.DOG_GATE)).getValue(FenceGateBlock.OPEN))wrong.add("the dogs are dead under the yard on the night they growl in their run");
+              h.assertTrue(wrong.isEmpty(),"one house, right for everybody in it: "+wrong);})
+          .thenSucceed();
+    }
     /** 0.4.201 (docs/MAPPING_INTERIOR_REWORK.md): five visits to the house. The window at 2:49, the crossing and the bead; the
      *  map, the crawl past the roofline, the seizure and deadfooting; the dogs gone and him over the bed; the water; Dino. */
     @GameTest(template="empty",batch="literary_mapping",timeoutTicks=4000)
