@@ -455,4 +455,24 @@ public final class HeDidItTests {
                 h.assertTrue(said.contains("my work undone")&&!said.contains("the light out")&&!said.contains("shut on me"),"only the nuisance they were given: "+said);
                 h.assertTrue(said.contains("I saw someone in the house")&&!said.contains("a few times"),"one sighting is once: "+said);}));
     }
+
+    @AfterBatch(batch="he_did_it_theirs") public static void doneTheirs(ServerLevel l){close();}
+    /** The first sitter's page is on the table; the second, not finished yet, puts a hand on it. */
+    @GameTest(template="empty",batch="he_did_it_theirs",timeoutTicks=3000)
+    public static void anothersPageIsNotNothing(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("Sam",P);p[1]=f.player("Riley",P);beat(HeDidIt.LEAVING,10,p[0],p[1]);f.at(p[0],P,.5,0,-2.5);f.at(p[1],P,-5.5,0,-9.5);}).thenIdle(HeDidIt.HALL_WAIT+20)
+            .thenExecute(()->{h.assertTrue(f.own(p[0],P).getBoolean("Ready")&&!f.own(p[1],P).getBoolean("Ready")&&stage(f,SitterSite.ENDING)==2,"one of the two is finished, and the page is out");
+                NativeTestPlayers.flush(p[1]);NativeTestPlayers.messages(p[1]);f.click(p[1],P,SitterSite.ENDING);NativeTestPlayers.flush(p[1]);var told=NativeTestPlayers.messages(p[1]);
+                h.assertTrue(!told.isEmpty()&&!told.contains("Nothing on this end of the table yet."),"a page is lying there: "+told);}));
+    }
+    @AfterBatch(batch="he_did_it_unfound") public static void doneUnfound(ServerLevel l){close();}
+    /** Hide and seek runs out for a sitter who opened nothing: she does not tell them they found him. */
+    @GameTest(template="empty",batch="he_did_it_unfound",timeoutTicks=2000)
+    public static void aSitterWhoNeverLookedIsNotToldTheyFoundHim(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("Sam",P);f.at(p[0],P,-5.5,0,-9.5);beat(HeDidIt.HIDE,2990,p[0]);HeDidIt.edit(p[0],o->o.putInt("AskedBits",31));NativeTestPlayers.messages(p[0]);}).thenIdle(20)
+            .thenExecute(()->{var told=NativeTestPlayers.messages(p[0]);h.assertTrue(HeDidIt.beat(HeDidIt.house(p[0]))==HeDidIt.BEDTIME,"the game is over");
+                h.assertTrue(told.stream().anyMatch(m->m.startsWith("Bea: ")&&m.contains("Bedtime"))&&told.stream().noneMatch(m->m.contains("You found him")),"bedtime, and nobody found: "+told);}));
+    }
 }

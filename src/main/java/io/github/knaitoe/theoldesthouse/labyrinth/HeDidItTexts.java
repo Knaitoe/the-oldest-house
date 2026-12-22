@@ -39,6 +39,7 @@ public final class HeDidItTexts {
         COUNT_DONE="Ready or not.",
         HIDE_HINT="He likes small places.",
         FOUND="You found him. He's not very good at hiding. Bedtime.",
+        NOT_FOUND="You never found him. He won. Bedtime.",
         EVERYONE="Everyone has to come. He wants to say goodnight to everyone.",
         GOODNIGHT="He says goodnight.",
         ONE_AT_A_TIME="He wants to say goodbye. One at a time.",
@@ -101,6 +102,7 @@ public final class HeDidItTexts {
         NOBODY_HERE="Nobody here.",
         BED="Her bed. The covers have cartoon foxes on them.",
         NOTE_HELD="Nothing on this end of the table yet.",
+        NOT_YOURS="A page from her drawing pad, with somebody else's name on it.",
         HELD_OPEN="The door stays open behind you.",
         MOVED="Something you put down is on his chair now.";
 

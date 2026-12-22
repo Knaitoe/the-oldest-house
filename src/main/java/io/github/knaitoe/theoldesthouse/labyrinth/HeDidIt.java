@@ -506,7 +506,9 @@ public final class HeDidIt {
                 if(begin(l,b,q,o,abs(b,.5,-3,-16.5),180,STAND))o.putBoolean("DownNow",true);}}
         boolean done=true;for(var o:owns)if(!o.getBoolean("Looked"))done=false;
         if(!done&&clock==1400&&!w.getBoolean("Hint")){w.putBoolean("Hint",true);sayAll(g,HeDidItTexts.HIDE_HINT);}
-        if((done&&clock>300||clock>3000)&&!anyPending(owns)){next(w,BEDTIME);sayAll(g,HeDidItTexts.FOUND);for(var o:owns)enter(o,BEDTIME);}
+        if((done&&clock>300||clock>3000)&&!anyPending(owns)){next(w,BEDTIME);
+            // 0.4.826: a sitter who never found him is not told they did.
+            for(int i=0;i<g.size();i++){say(g.get(i),owns.get(i).getBoolean("Looked")?HeDidItTexts.FOUND:HeDidItTexts.NOT_FOUND);enter(owns.get(i),BEDTIME);}}
     }
     /** Opening one of hide and seek's places: the first sitter there alone, whose look is still owed, finds him. */
     static void seek(ServerPlayer p,BlockPos b,CompoundTag own,int spot,String empty){
@@ -843,7 +845,8 @@ public final class HeDidIt {
                 if(!open)seek(p,b,own,WARDROBE_SPOT,HeDidItTexts.WARDROBE_EMPTY);
                 else if(own.getInt("Sight")>0&&own.getBoolean("Looked"))end(l,b,p,own,own.getInt("SightSeen")>0);
             }
-            case HALL_TABLE->{if(!rel.equals(SitterSite.ENDING))return false;cue(p,HeDidItTexts.NOTE_HELD);}
+            // 0.4.826: a sitter who is finished opens the page itself (LiteraryVignettes); to anybody else it is somebody's.
+            case HALL_TABLE->{if(!rel.equals(SitterSite.ENDING))return false;cue(p,stage==2?HeDidItTexts.NOT_YOURS:HeDidItTexts.NOTE_HELD);}
             case LAUNDRY->{if(stage==1){SitterSite.stage(l,b,rel,0);cue(p,HeDidItTexts.LAUNDRY_TIPPED);}else cue(p,HeDidItTexts.LAUNDRY);}
             case SOFA->{
                 if(stage==2){SitterSite.stage(l,b,rel,0);cue(p,HeDidItTexts.BOOK_UNDER);if(beat==CHORES&&task==BOOK){own.putBoolean("TaskDone",true);own.putInt("TaskStep",1);own.putBoolean("HasBook",true);}}
