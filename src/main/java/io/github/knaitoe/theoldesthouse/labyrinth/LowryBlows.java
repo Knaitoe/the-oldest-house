@@ -14,6 +14,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.RelativeMovement;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -167,11 +169,12 @@ public final class LowryBlows {
         home(l,r,who);
     }
     /** Their camp answers, in the terminal in the waking day: Cope, or Dena, or Rudd, whoever is free, beats the reader down where they
-     * stood when they struck. One answer at a time. */
+     * stood when they struck. One answer at a time. 0.4.826: on what was under their feet, though they struck in a jump. */
     private static void answered(ServerLevel l,UntilEvening.Run r,ServerPlayer p){
         if(!r.bayDown||r.nightAt>=0||r.leg!=LowryRide.Leg.AT_BAY)return;
         for(var s:r.beatings)if(p.getUUID().equals(s.reader))return;
-        var at=new Vec3(p.getX()-r.base.getX(),p.getY()-r.base.getY(),p.getZ()-r.base.getZ());
+        var feet=p.position().add(0,.1,0);var under=l.clip(new ClipContext(feet,feet.add(0,-4,0),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
+        var at=new Vec3(p.getX()-r.base.getX(),under.getType()==HitResult.Type.MISS?0:under.getLocation().y-r.base.getY(),p.getZ()-r.base.getZ());
         for(int by:new int[]{LowryPeople.COPE,LowryPeople.DENA,LowryPeople.RUDD})
             if(!inScene(r,by)&&LowryBeat.beatDown(r,p.getUUID(),at,p.getYRot(),new int[]{by}))return;
     }

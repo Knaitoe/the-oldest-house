@@ -33,6 +33,8 @@ public final class UntilEveningBlowsTests {
     @AfterBatch(batch="until_evening_blows_day_one") public static void dayOne(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_old") public static void old(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_gannett") public static void gannett(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_blows_jump") public static void jump(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_blows_coach_out") public static void coachOut(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_reader_held") public static void readerHeld(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_home") public static void home(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_held_down") public static void heldDown(ServerLevel l){UntilEveningTests.close();}
@@ -315,6 +317,34 @@ public final class UntilEveningBlowsTests {
             .thenSucceed();
     }
 
+    /** 0.4.826: a blow struck at the top of a jump is answered on the floor: Cope and the reader both have their feet on it. */
+    @GameTest(template="empty",batch="until_evening_blows_jump",timeoutTicks=4000)
+    public static void answeredOnTheFloor(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];int gil=LowryPeople.GIL;
+        nearOther(h,f,c,"blowsjump",gil)
+            .thenExecute(()->{var p=c[0];p.teleportTo(f.level(P),p.getX(),p.getY()+1,p.getZ(),java.util.Set.of(),p.getYRot(),p.getXRot());blow(f,p,gil);})
+            .thenWaitUntil(()->{var b=f.base(P);h.assertTrue(LowryBeat.beatings(b)==1&&LowryBeat.beating(b,0)[1]==LowryBeat.BLOWING,"the blows");})
+            .thenExecute(()->{var b=f.base(P);var cope=LowryPeople.find(f.level(P),b,LowryPeople.COPE);
+                h.assertTrue(Math.abs(cope.getY()-b.getY())<.1,"Cope up in the air: "+(cope.getY()-b.getY()));
+                h.assertTrue(Math.abs(c[0].getY()-b.getY())<.1,"the reader held up in the air: "+(c[0].getY()-b.getY()));})
+            .thenExecute(()->h.assertTrue(Boolean.TRUE.equals(lies(c[0])),"on the floor on their own screen too"))
+            .thenWaitUntil(()->h.assertTrue(LowryBeat.beatings(f.base(P))==0||LowryBeat.beating(f.base(P),0)[1]>LowryBeat.BLOWING,"the last blow"))
+            .thenExecute(()->h.assertTrue(c[0].getForcedPose()==null&&Boolean.FALSE.equals(lies(c[0])),"and let up on it"))
+            .thenSucceed();
+    }
+
+    /** 0.4.826: on day 19, a blow on one of another camp and then the coach: nobody takes the reader back off it, in the bay or on the road. */
+    @GameTest(template="empty",batch="until_evening_blows_coach_out",timeoutTicks=16000)
+    public static void notFollowedOntoTheCoach(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];int who=LowryPeople.CORLISS_C;
+        UntilEveningOutTests.atTheDoors(h,f,c,"blowscoachout")
+            .thenWaitUntil(()->h.assertTrue(UntilEveningPeopleTests.placed(f,who),"in his chair"))
+            .thenExecute(()->{var at=LowryBlows.frontOf(who);UntilEveningStaffTests.at(f,c[0],at.x,at.z);blow(f,c[0],who);
+                h.assertTrue(LowryBeat.beatings(f.base(P))==1,"one of Corliss comes for them");UntilEveningOutTests.aboardB(f,c[0],0);})
+            .thenExecuteFor(420,()->h.assertTrue(UntilEveningTests.aboard(f,c[0],LowrySite.B)||UntilEveningTests.aboard(f,c[0],LowrySite.R),"taken back off the coach, "+UntilEvening.leg(f.base(P))+", to "+UntilEveningSnowTests.rel(f,c[0])))
+            .thenSucceed();
+    }
+
     // ------------------------------------------------------------------------------------------------ 0.4.826: a reader put down by another
     /** What a reader's own client was last told of lying down, since the last look: down, let up, or null for nothing. */
     static Boolean lies(ServerPlayer p){
@@ -323,7 +353,6 @@ public final class UntilEveningBlowsTests {
             if(x instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket k&&k.payload() instanceof io.github.knaitoe.theoldesthouse.network.YardCrawlPayload crawl)last=crawl.active();
         return last;
     }
-
     /** 0.4.826: put down by another reader's blows, a reader is down on their own screen too, is held where they fell though they would walk
      * off, and puts nobody down from the floor; and is let up, on their own screen too. */
     @GameTest(template="empty",batch="until_evening_blows_reader_held",timeoutTicks=4000)

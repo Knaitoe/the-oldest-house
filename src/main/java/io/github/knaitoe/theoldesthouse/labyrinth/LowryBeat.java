@@ -207,6 +207,8 @@ public final class LowryBeat {
         if(s.reader==null)return null;var p=l.getServer().getPlayerList().getPlayer(s.reader);
         // 0.4.826: one held down in the dark until the dawn is not pulled out of it to be beaten for a blow as well.
         if(!s.kill&&r.down.contains(s.reader))return null;
+        // 0.4.826: nor is one aboard the coach at the doors followed onto it, or taken back off it on the road.
+        if(p!=null&&(r.leg!=LowryRide.Leg.AT_BAY||LowryCoach.aboard(r.base.offset(LowrySite.B),p.position())))return null;
         // The final review of part 6: one who has gone into the snow is not followed into it.
         return p!=null&&p.isAlive()&&!p.isSpectator()&&p.level()==l&&!LowrySnow.in(r,p.getUUID())&&UntilEvening.readers(l,r.base).contains(p)?p:null;
     }
@@ -344,7 +346,8 @@ public final class LowryBeat {
             for(int i=0;i<m.length;i++)s.faces[i]=yaw(s.marks[i],s.at);
             return;
         }
-        for(int i=0;i<s.by.length;i++)s.marks[i]=i==0?s.at.add(dir.scale(OVER)):s.at.add(side.scale(i==1?OVER:-OVER));
+        // 0.4.826: on the floor, though the one beaten is a reader who stood on something when they struck.
+        for(int i=0;i<s.by.length;i++)s.marks[i]=(i==0?s.at.add(dir.scale(OVER)):s.at.add(side.scale(i==1?OVER:-OVER))).multiply(1,0,1);
         for(int i=0;i<s.near.length;i++)s.marks[s.by.length+i]=s.at.subtract(dir.scale(NEAR)).add(side.scale((i-(s.near.length-1)/2.0)*1.2));
         if(s.fixed!=null)for(int i=0;i<Math.min(m.length,s.fixed.length);i++)s.marks[i]=s.fixed[i];
         for(int i=0;i<m.length;i++)s.faces[i]=yaw(s.marks[i],s.at);
