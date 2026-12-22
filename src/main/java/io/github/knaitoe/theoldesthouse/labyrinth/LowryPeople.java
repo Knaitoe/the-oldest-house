@@ -548,7 +548,8 @@ public final class LowryPeople {
     /**
      * Half a minute into day 2, one of the Gannett bus stands and walks out down the cut, seen by whoever looks. The front leaves open for
      * them and shut behind them, unless a reader is in the way or out in the cut, when the leaves wait. Round the bend, once nobody can
-     * see them, they are gone, and the stay keeps that they went (true when that has just happened, for the caller to save).
+     * see them, they are gone, and the stay keeps that they went (true when that has just happened, for the caller to save). 0.4.826: one
+     * beaten down until the dawn does not get up to go; they are gone by it (UntilEvening.dawn).
      */
     static boolean walker(ServerLevel l,UntilEvening.Run r,List<ServerPlayer> in){
         if(r.day<1)return false;
@@ -560,7 +561,7 @@ public final class LowryPeople {
         // logged out in the cut comes back to them), and shut as soon as no reader is out there.
         if(r.walked){if(open!=held)LowrySite.frontLeaves(l,b,held,true);return false;}
         var a=find(l,b,WALKER);
-        if(r.walk<0){if(a==null||r.now-r.dayStart<WALK_AFTER)return false;r.walk=0;r.walkStart=r.now;a.gesture(STAND);}
+        if(r.walk<0){if(a==null||r.now-r.dayStart<WALK_AFTER||LowryBeat.down(r,WALKER))return false;r.walk=0;r.walkStart=r.now;a.gesture(STAND);}
         boolean near=a!=null&&Math.abs(a.getX()-b.getX()-.5)<2&&a.getZ()-b.getZ()<-177&&a.getZ()-b.getZ()>-182.5;
         LowrySite.frontLeaves(l,b,near||held,true);
         if(a==null)return false;

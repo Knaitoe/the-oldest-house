@@ -37,6 +37,8 @@ public final class UntilEveningCarryTests {
     @AfterBatch(batch="until_evening_carry_gil") public static void gilAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_carry_ada") public static void adaAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_carry_ada_night") public static void adaNightAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_carry_beaten_down") public static void beatenDownAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_carry_gannett_down") public static void gannettDownAfter(ServerLevel l){UntilEveningTests.close();}
 
     /** Day 7, the six in their seats. */
     static GameTestSequence day7(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String prefix){
@@ -430,6 +432,41 @@ public final class UntilEveningCarryTests {
                 h.assertTrue(LowryScenes.moved(b,LowryPeople.ADA),"in her corner");
                 UntilEvening.dawnNow(l,b);
                 h.assertTrue(UntilEvening.day(b)==UntilEvening.LAST&&LowryPeople.spot(UntilEvening.people(b),LowryPeople.ADA)==null,"day 19 does not show her");})
+            .thenSucceed();
+    }
+
+    /** 0.4.826: one beaten down until the dawn carries nobody: the strongest of those on their feet do. */
+    @GameTest(template="empty",batch="until_evening_carry_beaten_down",timeoutTicks=3000)
+    public static void theBeatenDownDoNotCarry(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        day7(h,f,c,"carrydown")
+            .thenExecute(()->{var b=f.base(P);LowryDeaths.fall(b,LowryPeople.ODILE,LowryDeaths.HUNGER);strong(b,LowryPeople.BENNY,20);strong(b,LowryPeople.RO,12);strong(b,LowryPeople.TRAN,10);
+                h.assertTrue(Arrays.equals(LowryCarry.bearers(b,LowryPeople.ODILE),new int[]{LowryPeople.BENNY,LowryPeople.RO}),"Benny and Ro: "+Arrays.toString(LowryCarry.bearers(b,LowryPeople.ODILE)));
+                h.assertTrue(LowryBeat.beat(b,LowryPeople.BENNY,new int[]{LowryPeople.RO},false),"beaten");})
+            .thenWaitUntil(()->h.assertTrue(LowryBeat.downed(f.base(P),LowryPeople.BENNY),"Benny down"))
+            .thenExecute(()->{var b=f.base(P);
+                h.assertTrue(Arrays.equals(LowryCarry.bearers(b,LowryPeople.ODILE),new int[]{LowryPeople.RO,LowryPeople.TRAN}),"not Benny, beaten down: "+Arrays.toString(LowryCarry.bearers(b,LowryPeople.ODILE)));})
+            .thenSucceed();
+    }
+
+    /** 0.4.826: nor do the other camps' people, struck down by a reader: on day 17, the man who would carry Ada and cut her beaten down, he
+     * lies where he is until the dawn, and she is carried and cut by the others. */
+    @GameTest(template="empty",batch="until_evening_carry_gannett_down",timeoutTicks=5000)
+    public static void struckDownTheyDoNotCarryTheirDead(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);int gc=LowryPeople.GANNETT_C;var up=new int[]{-1};
+        var s=UntilEveningPeopleTests.inside(h,f,c,"carrygannett")
+            .thenExecute(()->{var b=f.base(P);UntilEvening.toDay(l,b,6);allStrong(b);LowryTheft.doneToday(b);LowryHours.stage(b,0);})
+            .thenIdle(2)
+            .thenExecute(()->{var at=LowryBlows.frontOf(gc);UntilEveningStaffTests.at(f,c[0],at.x,at.z);LowryHunger.gauge(c[0],16);});
+        s=UntilEveningBlowsTests.blows(s,f,c,gc,LowryBlows.DOWN_AT);
+        s.thenExecute(()->{var b=f.base(P);h.assertTrue(LowryBlows.down(b,gc)&&UntilEveningPickTests.gesture(f,gc)==LowryPeople.DOWN,"the man down");})
+            .thenWaitUntil(()->h.assertTrue(LowryBeat.beatings(f.base(P))==0,"Cope done with them"))
+            .thenExecute(()->{var b=f.base(P);UntilEvening.skip(l,b,LowryCarry.ADA_CARRY_AT-UntilEvening.dayTime(b));
+                UntilEveningWatchTests.lookAt(f,c[0],LowryBlows.frontOf(gc));})
+            .thenWaitUntil(()->{int g=UntilEveningPickTests.gesture(f,gc);if(g!=LowryPeople.DOWN)up[0]=g;h.assertTrue(LowryScenes.moved(f.base(P),LowryPeople.ADA)&&LowryScenes.scenes(f.base(P))==0,"Ada in the corner");})
+            .thenExecute(()->{h.assertTrue(up[0]<0,"beaten down, he got up to carry her: gesture "+up[0]);UntilEvening.skip(l,f.base(P),LowryGannett.ADA_CUT_AT-UntilEvening.dayTime(f.base(P)));})
+            .thenWaitUntil(()->{int g=UntilEveningPickTests.gesture(f,gc);if(g!=LowryPeople.DOWN)up[0]=g;h.assertTrue(LowryMeal.adaCut(f.base(P)),"Ada cut");})
+            .thenExecute(()->h.assertTrue(up[0]<0,"beaten down, he got up to cut her: gesture "+up[0]))
             .thenSucceed();
     }
 }

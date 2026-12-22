@@ -29,6 +29,7 @@ public final class UntilEveningMealTests {
     @AfterBatch(batch="until_evening_meal_refused") public static void refusedAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_meal_three") public static void threeAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_meal_tran") public static void tranAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_meal_beaten_down") public static void beatenDownAfter(ServerLevel l){UntilEveningTests.close();}
 
     /** Day 10 at {@code stage}, Odile dead with her leave given and lying in the back room, the morning's ration counted as set. */
     static GameTestSequence odileInTheBackRoom(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String prefix,int stage){
@@ -168,6 +169,19 @@ public final class UntilEveningMealTests {
                 h.assertFalse(LowryMeal.eats(b,LowryPeople.WALT,LowryPeople.ODILE),"never Walt");
                 LowryDeaths.fall(b,LowryPeople.DANIEL,LowryDeaths.HUNGER);
                 h.assertFalse(LowryMeal.eats(b,LowryPeople.TRAN,LowryPeople.ODILE),"Mrs. Tran, the boy gone");})
+            .thenSucceed();
+    }
+
+    /** 0.4.826: Benny, beaten down that day, does not get up to cut: Ro does, and Benny lies where he fell all through it. */
+    @GameTest(template="empty",batch="until_evening_meal_beaten_down",timeoutTicks=6000)
+    public static void theBeatenDownDoNotCut(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var up=new int[]{-1};
+        odileInTheBackRoom(h,f,c,"mealdown",3)
+            .thenExecute(()->{var b=f.base(P);UntilEveningCarryTests.allStrong(b);h.assertTrue(LowryBeat.beat(b,LowryPeople.BENNY,new int[]{LowryPeople.RO},false),"beaten");})
+            .thenWaitUntil(()->{var b=f.base(P);h.assertTrue(LowryBeat.beatings(b)==0&&LowryBeat.downed(b,LowryPeople.BENNY)&&UntilEveningPeopleTests.placed(f,LowryPeople.BENNY),"Benny down");})
+            .thenExecute(()->{var b=f.base(P);UntilEveningWatchTests.lookAt(f,c[0],LowryBeat.fellAt(LowryPeople.BENNY).at());LowryMeal.now(b);h.assertTrue(LowryMeal.underWay(b),"played out");})
+            .thenWaitUntil(()->{int g=UntilEveningPickTests.gesture(f,LowryPeople.BENNY);if(g!=LowryPeople.DOWN)up[0]=g;h.assertFalse(LowryMeal.underWay(f.base(P)),"the meal over");})
+            .thenExecute(()->{h.assertTrue(up[0]<0,"beaten down, Benny got up to cut: gesture "+up[0]);h.assertTrue(LowryScenes.wasCut(f.base(P),LowryPeople.ODILE),"cut by another");})
             .thenSucceed();
     }
 }

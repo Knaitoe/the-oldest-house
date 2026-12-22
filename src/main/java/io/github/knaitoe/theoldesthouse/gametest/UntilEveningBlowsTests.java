@@ -29,6 +29,8 @@ public final class UntilEveningBlowsTests {
     @AfterBatch(batch="until_evening_blows_after_scene") public static void afterScene(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_outsiders") public static void outsiders(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_held_down") public static void heldDown(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_blows_walker") public static void walker(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_blows_bedtime") public static void bedtime(ServerLevel l){UntilEveningTests.close();}
 
     /** A blow as the game lands it: the reader's attack on them. */
     static void blow(LiteraryTests.Fixture f,ServerPlayer p,int who){
@@ -249,6 +251,38 @@ public final class UntilEveningBlowsTests {
             .thenWaitUntil(()->{if(UntilEveningEatenTests.lastFade(c[0])!=null)laid[0]++;h.assertTrue(LowryBeat.beatings(f.base(P))==0,"Cope done with them");})
             .thenIdle(2)
             .thenExecute(()->{h.assertTrue(laid[0]==0,"pulled out of the dark for his blows and laid down again "+laid[0]+" times");h.assertTrue(c[0].isSleeping(),"still held down");})
+            .thenSucceed();
+    }
+
+    /** 0.4.826: the passenger who would walk out on day 2, beaten down that morning, does not get up to go: they lie there until the dawn,
+     * and are gone by it. */
+    @GameTest(template="empty",batch="until_evening_blows_walker",timeoutTicks=4000)
+    public static void theBeatenDownDoNotWalkOut(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];int wk=LowryPeople.WALKER;
+        var s=UntilEveningPeopleTests.inside(h,f,c,"blowswalker")
+            .thenExecute(()->UntilEvening.toDay(f.level(P),f.base(P),1))
+            .thenWaitUntil(()->h.assertTrue(UntilEveningPeopleTests.placed(f,wk),"in their chair"))
+            .thenExecute(()->{var at=LowryBlows.frontOf(wk);UntilEveningStaffTests.at(f,c[0],at.x,at.z);LowryHunger.gauge(c[0],16);});
+        s=blows(s,f,c,wk,LowryBlows.DOWN_AT);
+        s.thenExecute(()->{var b=f.base(P);h.assertTrue(LowryBlows.down(b,wk)&&UntilEveningPickTests.gesture(f,wk)==LowryPeople.DOWN,"down");
+                UntilEvening.skip(f.level(P),b,600);})
+            .thenExecuteFor(100,()->h.assertTrue(UntilEveningPickTests.gesture(f,wk)==LowryPeople.DOWN,"beaten down, they got up to walk out: gesture "+UntilEveningPickTests.gesture(f,wk)))
+            .thenExecute(()->{var b=f.base(P);UntilEvening.dawnNow(f.level(P),b);
+                h.assertTrue(UntilEvening.people(b).walked()&&LowryPeople.find(f.level(P),b,wk)==null,"gone by the dawn");})
+            .thenSucceed();
+    }
+
+    /** 0.4.826: Odile, beaten down on the first day, does not get up in its evening to see the reader to bed. */
+    @GameTest(template="empty",batch="until_evening_blows_bedtime",timeoutTicks=4000)
+    public static void theBeatenDownSeeNobodyToBed(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];int od=LowryPeople.ODILE;
+        var s=UntilEveningPeopleTests.inside(h,f,c,"blowsbedtime")
+            .thenWaitUntil(()->h.assertTrue(UntilEveningPeopleTests.placed(f,od),"Odile in her chair"))
+            .thenExecute(()->{f.at(c[0],P,.5,0,-168.5);LowryHunger.gauge(c[0],16);});
+        s=blows(s,f,c,od,LowryBlows.DOWN_AT);
+        s.thenExecute(()->{var b=f.base(P);h.assertTrue(LowryBeat.downed(b,od)&&UntilEveningPickTests.gesture(f,od)==LowryPeople.DOWN,"down");
+                UntilEvening.skip(f.level(P),b,UntilEvening.DAY_LENGTH+LowryBedtime.TELL_AT);})
+            .thenExecuteFor(100,()->h.assertTrue(UntilEveningPickTests.gesture(f,od)==LowryPeople.DOWN,"beaten down, she got up to see them to bed: gesture "+UntilEveningPickTests.gesture(f,od)))
             .thenSucceed();
     }
 }

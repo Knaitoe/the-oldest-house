@@ -124,7 +124,7 @@ public final class LowryMeal {
      * on her feet and not the one cutting, else Mrs. Tran; -1 for nobody. */
     static int objector(UntilEvening.Run r,int body,int cutter){
         if(!six(body)||gave(r,body)||r.used[body]>0)return -1;
-        for(int w:new int[]{LowryPeople.ODILE,LowryPeople.TRAN})if(w!=body&&w!=cutter&&!LowryDeaths.gone(r,w)&&!r.dying.containsKey(w))return w;
+        for(int w:new int[]{LowryPeople.ODILE,LowryPeople.TRAN})if(w!=body&&w!=cutter&&!LowryDeaths.gone(r,w)&&!r.dying.containsKey(w)&&!LowryBeat.down(r,w))return w;
         return -1;
     }
 

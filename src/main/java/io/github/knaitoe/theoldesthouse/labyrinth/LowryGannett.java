@@ -69,9 +69,9 @@ public final class LowryGannett {
 
     private static boolean living(UntilEvening.Run r,int w){return !LowryDeaths.gone(r,w)&&!r.dying.containsKey(w);}
     static boolean cut(UntilEvening.Run r){return (r.cut>>>LowryPeople.ADA&1L)!=0;}
-    /** Who cuts Ada: the second of Gannett's men, else the last, else the first; -1 for nobody. */
+    /** Who cuts Ada: the second of Gannett's men, else the last, else the first, one not beaten down (0.4.826); -1 for nobody. */
     static int cutter(UntilEvening.Run r){
-        for(int w:new int[]{LowryPeople.GANNETT_C,LowryPeople.GANNETT_D,LowryPeople.GANNETT_A})if(living(r,w)&&!LowryScenes.busy(r,w))return w;
+        for(int w:new int[]{LowryPeople.GANNETT_C,LowryPeople.GANNETT_D,LowryPeople.GANNETT_A})if(living(r,w)&&!LowryBeat.down(r,w)&&!LowryScenes.busy(r,w))return w;
         return -1;
     }
     /** Whether Ada is owed her cutting: day 17, dead and lying in her corner, not yet cut. */
@@ -211,7 +211,7 @@ public final class LowryGannett {
         var n=r.corliss;
         if(n==null){
             if(r.now-r.nightAt<UP_AT)return;
-            for(int w:new int[]{LowryPeople.GANNETT_A,LowryPeople.GANNETT_C,LowryPeople.GANNETT_D,LowryPeople.COPE,LowryPeople.DENA})if(!living(r,w))return;
+            for(int w:new int[]{LowryPeople.GANNETT_A,LowryPeople.GANNETT_C,LowryPeople.GANNETT_D,LowryPeople.COPE,LowryPeople.DENA})if(!living(r,w)||LowryBeat.down(r,w))return;
             n=new Night();n.at=r.now;n.legAt[LowryPeople.COPE]=r.now;n.legAt[LowryPeople.DENA]=r.now+DENA_AFTER;r.corliss=n;
             var cope=LowryPeople.find(l,r.base,LowryPeople.COPE);if(cope!=null)LowryPeople.hold(cope,LowryPeople.STAND);
         }

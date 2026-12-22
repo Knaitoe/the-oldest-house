@@ -41,10 +41,11 @@ public final class LowryCarry {
 
     /** How strong one of the six is: the lower of their food and their warmth. */
     static int strength(UntilEvening.Run r,int who){return Math.min(r.need[who],r.warmth[who]);}
-    /** Whether one of the six can carry: living, not dying, weak or better, and neither Walt nor the boy. */
+    /** Whether one of the six can carry: living, not dying, not beaten down until the dawn (0.4.826), weak or better, and neither Walt nor
+     * the boy. */
     static boolean able(UntilEvening.Run r,int who){
         if(who<0||who>=LowryBox.SIX||who==LowryPeople.WALT||who==LowryPeople.DANIEL)return false;
-        if(LowryDeaths.gone(r,who)||r.dying.containsKey(who))return false;
+        if(LowryDeaths.gone(r,who)||r.dying.containsKey(who)||LowryBeat.down(r,who))return false;
         return LowryCamp.state(r.need[who],r.warmth[who])>=LowryCamp.WEAK;
     }
     /** The able other than {@code body}, strongest first, ties in {@link #ORDER}. */
@@ -86,8 +87,8 @@ public final class LowryCarry {
             if(LowryDeaths.gone(r,w)&&LowryScenes.shown(w,r.day)&&!LowryScenes.moved(r,w)&&!LowryScenes.queued(r,w))out.add(w);
         return out;
     }
-    /** 0.4.791: who carries one of the other camps' dead, {feet, head}, the first two living: Ruth by a Gannett man at her feet, leading,
-     * and Ada at her head; Gil by Cope and Dena of Corliss; Ada by Gannett's men. */
+    /** 0.4.791: who carries one of the other camps' dead, {feet, head}, the first two living and not beaten down (0.4.826): Ruth by a
+     * Gannett man at her feet, leading, and Ada at her head; Gil by Cope and Dena of Corliss; Ada by Gannett's men. */
     static int[] theirBearers(UntilEvening.Run r,int body){
         int[] order=switch(body){
             case LowryPeople.GANNETT_B->new int[]{LowryPeople.GANNETT_C,LowryPeople.ADA,LowryPeople.GANNETT_D,LowryPeople.GANNETT_A};
@@ -96,7 +97,7 @@ public final class LowryCarry {
             case LowryPeople.ADA->new int[]{LowryPeople.GANNETT_C,LowryPeople.GANNETT_D,LowryPeople.GANNETT_A};
             default->new int[0];
         };
-        var out=new ArrayList<Integer>();for(int w:order)if(out.size()<2&&!LowryDeaths.gone(r,w))out.add(w);
+        var out=new ArrayList<Integer>();for(int w:order)if(out.size()<2&&!LowryDeaths.gone(r,w)&&!LowryBeat.down(r,w))out.add(w);
         return out.stream().mapToInt(Integer::intValue).toArray();
     }
     /** One of the other camps' dead carried to their place by their own, or dragged by one; with none of their own left, simply there. */

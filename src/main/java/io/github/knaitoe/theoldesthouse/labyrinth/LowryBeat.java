@@ -112,6 +112,8 @@ public final class LowryBeat {
     }
     private static boolean striker(int w){return w!=LowryPeople.DANIEL&&w!=LowryPeople.WALT&&w!=LowryPeople.ODILE;}
     private static boolean able(UntilEvening.Run r,int w){return w>=0&&w<LowryPeople.CAST&&!LowryDeaths.gone(r,w)&&!r.dying.containsKey(w);}
+    /** 0.4.826: able, and not lying beaten down until the dawn: who may beat another, hold them or stand by. */
+    private static boolean up(UntilEvening.Run r,int w){return able(r,w)&&!down(r,w);}
 
     /** One of the six's place on the floor in front of their seat (from day 2), two steps out from their row, facing west, down. */
     public static LowryPeople.Spot fellAt(int who){
@@ -121,34 +123,36 @@ public final class LowryBeat {
 
     /** Queues a beating: {@code victim} beaten by {@code by}, those {@code near} standing by, at {@code at} (from the copy's base), the one
      * beaten facing {@code yaw}; {@code blows} blows, to the death if {@code kill} and they may die so. False if anyone in it is dead or
-     * dying, named twice or not of the cast; if the boy is beaten, or the boy, Walt or Odile strikes; or if the one beaten is already in
-     * one. */
+     * dying, named twice or not of the cast; if anyone but the one beaten lies beaten down; if the boy is beaten, or the boy, Walt or Odile
+     * strikes; or if the one beaten is already in one. */
     static boolean queue(UntilEvening.Run r,int victim,int[] by,int[] near,Vec3 at,float yaw,boolean kill,int blows,Policy p){
         return add(r,victim,by,near,at,yaw,kill,blows,p)!=null;
     }
     private static @Nullable Beating add(UntilEvening.Run r,int victim,int[] by,int[] near,Vec3 at,float yaw,boolean kill,int blows,Policy p){
         if(by.length==0||victim==LowryPeople.DANIEL||!able(r,victim))return null;
         var seen=new HashSet<Integer>();seen.add(victim);
-        for(int w:by)if(!able(r,w)||!striker(w)||!seen.add(w))return null;
-        for(int w:near)if(!able(r,w)||!seen.add(w))return null;
+        for(int w:by)if(!up(r,w)||!striker(w)||!seen.add(w))return null;
+        for(int w:near)if(!up(r,w)||!seen.add(w))return null;
         for(var s:r.beatings)if(s.victim==victim)return null;
         var s=new Beating(victim,by.clone(),near.clone(),at,yaw,kill&&killable(r,victim),Math.max(1,blows),p);r.beatings.add(s);
         return s;
     }
     /** In the waking day, before the evening: on day 4 at {@link #GIL_AT} Gil's beating, and on day 7 at {@link #SUMNER_AT} the Sumner
      * man's, each once a stay. A day passed by without them (moved on, or let go into its evening) has neither; the night keeps Gil's
-     * outcome (LowryWatch.end). */
+     * outcome (LowryWatch.end). 0.4.826: nor does one come for a man already lying beaten down; and Marnie, or the woman robbed, lying so
+     * is not got up for it. */
     static void scripts(UntilEvening.Run r){
         if(r.nightAt>=0||!r.bayDown||r.dayT()>=UntilEvening.DAY_LENGTH)return;
         if(r.day==GIL_DAY&&(r.scripted&GIL)==0&&r.dayT()>=GIL_AT){
             r.scripted|=GIL;
-            var s=add(r,LowryPeople.GIL,new int[]{LowryPeople.COPE},new int[]{LowryPeople.RUDD,LowryPeople.DENA,LowryPeople.MARNIE},LowryWatch.GIL_AT,
-                Direction.WEST.toYRot(),false,GIL_BLOWS,Policy.STOPS);
+            var near=down(r,LowryPeople.MARNIE)?new int[]{LowryPeople.RUDD,LowryPeople.DENA}:new int[]{LowryPeople.RUDD,LowryPeople.DENA,LowryPeople.MARNIE};
+            var s=down(r,LowryPeople.GIL)?null:add(r,LowryPeople.GIL,new int[]{LowryPeople.COPE},near,LowryWatch.GIL_AT,Direction.WEST.toYRot(),false,GIL_BLOWS,Policy.STOPS);
             if(s==null){if(r.gilHurt==0)r.gilHurt=1;}else{s.script=GIL;s.fixed=new Vec3[]{LowryWatch.COPE_AT,LowryWatch.RUDD_AT,LowryWatch.DENA_AT,MARNIE_AT};}
         }
         if(r.day==SUMNER_DAY&&(r.scripted&SUMNER)==0&&r.dayT()>=SUMNER_AT){
             r.scripted|=SUMNER;
-            var s=add(r,LowryPeople.SUMNER_A,new int[]{LowryPeople.GANNETT_C,LowryPeople.GANNETT_D},new int[]{LowryPeople.GANNETT_A},SUMNER_DOWN,
+            var near=down(r,LowryPeople.GANNETT_A)?new int[0]:new int[]{LowryPeople.GANNETT_A};
+            var s=down(r,LowryPeople.SUMNER_A)?null:add(r,LowryPeople.SUMNER_A,new int[]{LowryPeople.GANNETT_C,LowryPeople.GANNETT_D},near,SUMNER_DOWN,
                 Direction.NORTH.toYRot(),false,BLOWS,Policy.NEVER);
             if(s!=null){s.script=SUMNER;s.fixed=SUMNER_MARKS.clone();}
         }
@@ -177,8 +181,8 @@ public final class LowryBeat {
      * struck by {@code by} ({@link #PIN}), or held still by {@code by} ({@link #HOLD}). False if it cannot be queued. */
     static boolean reader(UntilEvening.Run r,UUID id,Vec3 at,float yaw,int[] by,int[] near,int mode,int leave){
         if(by.length==0||mode==BEATEN)return false;var seen=new HashSet<Integer>();
-        for(int w:by)if(!able(r,w)||!striker(w)||!seen.add(w))return false;
-        for(int w:near)if(!able(r,w)||!seen.add(w))return false;
+        for(int w:by)if(!up(r,w)||!striker(w)||!seen.add(w))return false;
+        for(int w:near)if(!up(r,w)||!seen.add(w))return false;
         for(var s:r.beatings)if(id.equals(s.reader))return false;
         var s=new Beating(READER,by.clone(),near.clone(),at,yaw,true,mode==HOLD?1:KILL_BLOWS,Policy.REGARD);s.mode=mode;s.reader=id;s.leave=leave;
         r.beatings.add(s);return true;
@@ -187,7 +191,7 @@ public final class LowryBeat {
      * one of the other camps: {@link #DOWN_BLOWS} blows, and up again; no stand stops it. False if it cannot be queued, or one is already
      * queued for them. */
     static boolean beatDown(UntilEvening.Run r,UUID id,Vec3 at,float yaw,int[] by){
-        if(by.length==0)return false;var seen=new HashSet<Integer>();for(int w:by)if(!able(r,w)||!striker(w)||!seen.add(w))return false;
+        if(by.length==0)return false;var seen=new HashSet<Integer>();for(int w:by)if(!up(r,w)||!striker(w)||!seen.add(w))return false;
         for(var s:r.beatings)if(id.equals(s.reader))return false;
         var s=new Beating(READER,by.clone(),new int[0],at,yaw,false,DOWN_BLOWS,Policy.NEVER);s.reader=id;r.beatings.add(s);return true;
     }
@@ -226,6 +230,8 @@ public final class LowryBeat {
     /** Whether one of the six lies beaten down until the dawn, and whether one lies where a beating killed them. */
     public static boolean downed(BlockPos b,int who){var r=UntilEvening.run(b);return r!=null&&six(who)&&(r.downed>>>who&1)!=0;}
     public static boolean fell(BlockPos b,int who){var r=UntilEvening.run(b);return r!=null&&six(who)&&(r.fell>>>who&1)!=0;}
+    /** 0.4.826: whether one of Lowry's people lies beaten down until the dawn: one of the six, or one of the other camps' (LowryBlows). */
+    static boolean down(UntilEvening.Run r,int w){return w>=0&&w<LowryPeople.CAST&&(six(w)?(r.downed>>>w&1)!=0:(r.struck>>>w&1L)!=0);}
     /** As LowryPeople.State's {@code beaten}: the downed in the low six bits, those beaten to death eight above. */
     static int mask(UntilEvening.Run r){return r.downed&63|(r.fell&63)<<8;}
 
@@ -282,7 +288,7 @@ public final class LowryBeat {
     }
     private static boolean valid(ServerLevel l,UntilEvening.Run r,Beating s){
         if(!present(l,r,s))return false;
-        for(int w:s.movers())if(!able(r,w))return false;
+        for(int w:s.movers())if(!up(r,w))return false;
         return true;
     }
     private static boolean strikersAble(UntilEvening.Run r,Beating s){for(int w:s.by)if(able(r,w))return true;return false;}
@@ -363,7 +369,7 @@ public final class LowryBeat {
                     }
                     for(int w:s.by){var a=LowryPeople.find(l,r.base,w);if(a!=null)LowryPeople.hold(a,LowryPeople.STRIKE);}
                     // Marnie reaches toward Gil, as if to pull Cope off.
-                    if(s.script==GIL){var a=LowryPeople.find(l,r.base,LowryPeople.MARNIE);if(a!=null)LowryPeople.hold(a,LowryPeople.REACH);}
+                    if(s.script==GIL&&s.has(LowryPeople.MARNIE)){var a=LowryPeople.find(l,r.base,LowryPeople.MARNIE);if(a!=null)LowryPeople.hold(a,LowryPeople.REACH);}
                     s.beat=BLOWING;s.blowAt=r.now;
                 }
             }

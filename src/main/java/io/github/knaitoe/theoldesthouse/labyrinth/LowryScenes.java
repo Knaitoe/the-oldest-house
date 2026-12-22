@@ -111,7 +111,7 @@ public final class LowryScenes {
     public static int[] scene(BlockPos b,int i){var r=UntilEvening.run(b);if(r==null||i<0||i>=r.scenes.size())return new int[0];var s=r.scenes.get(i);return new int[]{s.kind.ordinal(),s.body,s.head,s.feet,s.to,s.beat};}
 
     private static boolean six(int w){return w>=0&&w<LowryBox.SIX;}
-    private static boolean able(UntilEvening.Run r,int w){return w>=0&&w<LowryPeople.CAST&&!LowryDeaths.gone(r,w)&&!r.dying.containsKey(w);}
+    private static boolean able(UntilEvening.Run r,int w){return w>=0&&w<LowryPeople.CAST&&!LowryDeaths.gone(r,w)&&!r.dying.containsKey(w)&&!LowryBeat.down(r,w);}
     /** Whether a scene may be queued, or begin: its body a body still in its seat, its bearers able and each named once. A body laid in the
      * back room or out in the cut is not moved again (the final review of part 2): no way out of either is walked. */
     private static boolean valid(UntilEvening.Run r,Scene s){

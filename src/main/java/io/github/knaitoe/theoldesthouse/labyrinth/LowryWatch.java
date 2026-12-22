@@ -108,6 +108,8 @@ public final class LowryWatch {
         r.kept.clear();r.kept.addAll(r.watchers);r.watch=!r.watchers.isEmpty();
     }
 
+    /** 0.4.826: whether Ro or Benny can get up this night at all: living, not dying, and not beaten down until the dawn. */
+    private static boolean up(UntilEvening.Run r,int w){return !LowryDeaths.gone(r,w)&&!r.dying.containsKey(w)&&!LowryBeat.down(r,w);}
     /** Each tick of a watch night: Ro's walk to the box and back, or (from day 10) Benny's to the staff door. */
     static void tick(ServerLevel l,UntilEvening.Run r){
         if(!r.watch||r.nightAt<0)return;
@@ -117,7 +119,7 @@ public final class LowryWatch {
         if(r.day>=BENNY_FROM){benny(l,r);return;}
         if(r.day<RO_FROM||r.ro==-2)return;
         var ro=LowryPeople.find(l,b,LowryPeople.RO);if(ro==null)return;
-        if(r.ro==-1){if(t<RO_UP)return;r.ro=0;r.roLeg=r.now;ro.gesture(LowryPeople.STAND);}
+        if(r.ro==-1){if(t<RO_UP)return;if(!up(r,LowryPeople.RO)){r.ro=-2;return;}r.ro=0;r.roLeg=r.now;ro.gesture(LowryPeople.STAND);}
         if(r.ro<RO_AT_BOX){if(walk(ro,world(b,RO_WAY[r.ro]),r)){r.ro++;r.roLeg=r.now;if(r.ro==RO_AT_BOX)atBox(l,r,ro);}return;}
         if(r.ro==RO_AT_BOX){if(r.now-r.roLeg>=RO_STAYS){r.ro++;r.roLeg=r.now;}return;}
         int back=RO_WAY.length-2-(r.ro-RO_AT_BOX-1);
@@ -138,7 +140,7 @@ public final class LowryWatch {
         if(r.benny==-2)return;
         var b=r.base;var a=LowryPeople.find(l,b,LowryPeople.BENNY);if(a==null)return;
         int t=t(r);long leg=r.now-r.bennyLeg;
-        if(r.benny==-1){if(t>=BENNY_UP){step(r,0);a.gesture(LowryPeople.STAND);}return;}
+        if(r.benny==-1){if(t>=BENNY_UP){if(!up(r,LowryPeople.BENNY)){r.benny=-2;return;}step(r,0);a.gesture(LowryPeople.STAND);}return;}
         if(r.benny<AT_DOOR){
             if(walk(a,world(b,BENNY_WAY[r.benny]),leg)){step(r,r.benny+1);if(r.benny==AT_DOOR){var at=world(b,BENNY_WAY[AT_DOOR-1]);l.playSound(null,at.x,at.y+1,at.z,LowryRegistry.KNOCK.get(),SoundSource.BLOCKS,1F,1F);}}
             return;
@@ -173,9 +175,9 @@ public final class LowryWatch {
         }
         UntilEvening.save(l,r);
     }
-    /** One thing out of the box for Ro, once a night; his gauge rises by it. */
+    /** One thing out of the box for Ro, once a night, if he can get up for it; his gauge rises by it. */
     private static void roTakes(UntilEvening.Run r){
-        if(r.roTook||r.box==null)return;r.roTook=true;
+        if(r.roTook||r.box==null||!up(r,LowryPeople.RO))return;r.roTook=true;
         var s=LowryBox.take(r.box);var food=s.get(DataComponents.FOOD);
         if(food!=null)r.need[LowryPeople.RO]=Math.min(LowryHunger.MAX,r.need[LowryPeople.RO]+food.nutrition());
     }
@@ -210,7 +212,7 @@ public final class LowryWatch {
     static void end(ServerLevel l,UntilEvening.Run r){
         if(r.day==LowryBeat.GIL_DAY&&r.gilHurt==0)r.gilHurt=1;
         if(r.day>=RO_FROM)roTakes(r);
-        if(r.day>=BENNY_FROM)r.need[LowryPeople.BENNY]=Math.min(LowryHunger.MAX,r.need[LowryPeople.BENNY]+BENNY_FED);
+        if(r.day>=BENNY_FROM&&up(r,LowryPeople.BENNY))r.need[LowryPeople.BENNY]=Math.min(LowryHunger.MAX,r.need[LowryPeople.BENNY]+BENNY_FED);
         r.watchers.clear();r.kept.clear();r.watch=false;r.stopped=false;r.roTook=false;r.ro=-1;r.benny=-1;
     }
 }

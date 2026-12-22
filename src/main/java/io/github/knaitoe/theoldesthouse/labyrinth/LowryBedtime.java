@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
  * <li>A reader she cannot come to in {@link #LEG_LONGEST} ticks she tells from where she is. Each reader is told once a stay (own
  * {@code ToldSleep}); one lying down, on watch or outside the waiting room is let be.</li>
  * <li>While she is up she is this scene's, not LowryPeople.ensure's. When the night comes, or she is gone, she is laid down at once, in the
- * dark.</li>
+ * dark. 0.4.826: beaten down until the dawn, she does not get up.</li>
  * </ul>
  */
 public final class LowryBedtime {
@@ -38,7 +38,7 @@ public final class LowryBedtime {
         boolean evening=r.bayDown&&r.day==0&&UntilEvening.evening(r);
         if(r.bed==DOWN&&(!evening||r.dayT()<UntilEvening.DAY_LENGTH+TELL_AT||r.tick%20!=3))return;
         var b=r.base;var a=LowryPeople.find(l,b,LowryPeople.ODILE);
-        if(!evening||a==null||LowryDeaths.gone(r,LowryPeople.ODILE)){if(r.bed!=DOWN){r.bed=DOWN;if(a!=null)down(l,r);}return;}
+        if(!evening||a==null||LowryDeaths.gone(r,LowryPeople.ODILE)||LowryBeat.down(r,LowryPeople.ODILE)){if(r.bed!=DOWN){r.bed=DOWN;if(a!=null)down(l,r);}return;}
         if(r.bed==DOWN){var p=next(l,r,in,a);if(p!=null)go(l,r,a,p,true);return;}
         long leg=r.now-r.bedAt;
         if(r.bed==GOING){

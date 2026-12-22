@@ -30,6 +30,10 @@ public final class UntilEveningWatchTests {
     @AfterBatch(batch="until_evening_watch_seen") public static void seen(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_watch_benny") public static void benny(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_watch_benny_fed") public static void bennyFed(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_watch_ro_dead") public static void roDead(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_watch_benny_down") public static void bennyDown(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_watch_benny_not_fed") public static void bennyNotFed(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_watch_marnie_down") public static void marnieDown(ServerLevel l){UntilEveningTests.close();}
 
     static boolean use(LiteraryTests.Fixture f,ServerPlayer p,BlockPos at){return UntilEvening.use(p,at,f.level(P).getBlockState(at));}
     static BlockPos endChair(LiteraryTests.Fixture f){return f.base(P).offset(LowrySite.END_CHAIR);}
@@ -266,6 +270,71 @@ public final class UntilEveningWatchTests {
                 var b=f.base(P);h.assertTrue(LowryBox.share(b,LowryPeople.BENNY).isEmpty(),"nothing in his lap");
                 LowryBox.need(b,LowryPeople.BENNY,1);UntilEvening.dawnNow(f.level(P),b);
                 h.assertTrue(LowryBox.need(b,LowryPeople.BENNY)>1,"fed: "+LowryBox.need(b,LowryPeople.BENNY));})
+            .thenSucceed();
+    }
+
+    /** 0.4.826: Ro, dead in his chair, stays there through a watch night, and nothing leaves the box for him, that night or at its dawn. */
+    @GameTest(template="empty",batch="until_evening_watch_ro_dead",timeoutTicks=4000)
+    public static void theDeadDoNotGetUpInTheNight(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var before=new int[1];var lay=new net.minecraft.world.phys.Vec3[1];
+        UntilEveningPeopleTests.inside(h,f,c,"rodead")
+            .thenExecute(()->evening(f,2))
+            .thenWaitUntil(()->h.assertTrue(LowryBox.box(f.base(P))!=null,"the box"))
+            .thenExecute(()->{var b=f.base(P);LowryRation.done(b);LowryDeaths.fall(b,LowryPeople.RO,LowryDeaths.STRUCK);h.assertTrue(use(f,c[0],endChair(f)),"on watch");})
+            .thenWaitUntil(()->h.assertTrue(UntilEvening.night(f.base(P)),"the night"))
+            .thenExecute(()->{lay[0]=actor(f,LowryPeople.RO).position();before[0]=LowryBox.count(LowryBox.box(f.base(P)));})
+            .thenExecuteFor(400,()->{var ro=actor(f,LowryPeople.RO);
+                h.assertTrue(ro!=null&&ro.position().distanceTo(lay[0])<.3,"dead, he got up and walked: "+(ro==null?"gone":ro.position().distanceTo(lay[0])));
+                h.assertTrue(LowryBox.count(LowryBox.box(f.base(P)))==before[0],"something taken for a dead man in the night");})
+            .thenExecute(()->{var b=f.base(P);UntilEvening.dawnNow(f.level(P),b);
+                h.assertTrue(LowryBox.count(LowryBox.box(b))==before[0],"something taken for a dead man at the dawn: "+before[0]+" to "+LowryBox.count(LowryBox.box(b)));})
+            .thenSucceed();
+    }
+
+    /** 0.4.826: Benny, beaten down in the evening of day 10, lies where he fell through the night, and nobody comes to the staff door. */
+    @GameTest(template="empty",batch="until_evening_watch_benny_down",timeoutTicks=4000)
+    public static void theBeatenDownStayDownAllNight(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPeopleTests.inside(h,f,c,"bennydown")
+            .thenExecute(()->{evening(f,4);h.assertTrue(LowryBeat.beat(f.base(P),LowryPeople.BENNY,new int[]{LowryPeople.RO},false),"beaten");})
+            .thenWaitUntil(()->{var b=f.base(P);h.assertTrue(LowryBeat.beatings(b)==0&&LowryBeat.downed(b,LowryPeople.BENNY)&&UntilEveningPeopleTests.placed(f,LowryPeople.BENNY),"down where he fell");})
+            .thenExecute(()->{LowryHunger.gauge(c[0],16);h.assertTrue(use(f,c[0],endChair(f)),"on watch");})
+            .thenWaitUntil(()->h.assertTrue(UntilEvening.night(f.base(P)),"the night"))
+            .thenExecuteFor(400,()->{var benny=actor(f,LowryPeople.BENNY);var fell=UntilEveningBeatTests.fell(f.base(P),LowryPeople.BENNY);
+                h.assertTrue(benny!=null&&benny.gesture()==LowryPeople.DOWN&&benny.position().distanceTo(fell)<.3,"beaten down, he got up in the night: "+(benny==null?"gone":benny.gesture()+" "+benny.position().distanceTo(fell)));
+                h.assertFalse(UntilEveningStaffTests.open(f),"let in at the staff door");})
+            .thenSucceed();
+    }
+
+    /** 0.4.826: and so he is not fed behind it: at one on day 10 with nothing in his lap, beaten down, he is no better at the dawn. */
+    @GameTest(template="empty",batch="until_evening_watch_benny_not_fed",timeoutTicks=4000)
+    public static void theBeatenDownAreNotFedAtTheDoor(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPeopleTests.inside(h,f,c,"bennynotfed")
+            .thenExecute(()->{UntilEvening.toDay(f.level(P),f.base(P),4);h.assertTrue(LowryBeat.beat(f.base(P),LowryPeople.BENNY,new int[]{LowryPeople.RO},false),"beaten");})
+            .thenWaitUntil(()->h.assertTrue(LowryBeat.downed(f.base(P),LowryPeople.BENNY),"down"))
+            .thenExecute(()->{var b=f.base(P);h.assertTrue(LowryBox.share(b,LowryPeople.BENNY).isEmpty(),"nothing in his lap");
+                LowryBox.need(b,LowryPeople.BENNY,1);UntilEvening.dawnNow(f.level(P),b);
+                h.assertTrue(LowryBox.need(b,LowryPeople.BENNY)==1,"beaten down, he was fed behind the staff door: "+LowryBox.need(b,LowryPeople.BENNY));})
+            .thenSucceed();
+    }
+
+    /** 0.4.826: Marnie, beaten down by a reader first, lies where she is while Cope beats Gil on the morning of day 4. */
+    @GameTest(template="empty",batch="until_evening_watch_marnie_down",timeoutTicks=5000)
+    public static void theBeatenDownDoNotStandBy(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];int mar=LowryPeople.MARNIE;var up=new int[]{-1};
+        var s=UntilEveningPeopleTests.inside(h,f,c,"marniedown")
+            .thenExecute(()->UntilEvening.toDay(f.level(P),f.base(P),2))
+            .thenWaitUntil(()->h.assertTrue(UntilEveningPeopleTests.placed(f,mar),"Marnie in her seat"))
+            .thenExecute(()->{var at=LowryBlows.frontOf(mar);UntilEveningStaffTests.at(f,c[0],at.x,at.z);LowryHunger.gauge(c[0],16);});
+        s=UntilEveningBlowsTests.blows(s,f,c,mar,LowryBlows.DOWN_AT);
+        // The morning put back a while, so that Cope is done with the reader before he starts on Gil.
+        s.thenExecute(()->{h.assertTrue(LowryBlows.down(f.base(P),mar),"Marnie down");UntilEvening.skip(f.level(P),f.base(P),-1000);})
+            .thenWaitUntil(()->h.assertTrue(LowryBeat.beatings(f.base(P))==0,"Cope done with the reader"))
+            .thenExecute(()->{var b=f.base(P);lookAt(f,c[0],LowryWatch.GIL_AT);UntilEvening.skip(f.level(P),b,Math.max(0,LowryBeat.GIL_AT-UntilEvening.dayTime(b)));})
+            .thenWaitUntil(()->{int g=actor(f,mar).gesture();if(g!=LowryPeople.DOWN)up[0]=g;
+                h.assertTrue(LowryWatch.gilHurt(f.base(P))==1&&LowryBeat.beatings(f.base(P))==0,"Gil beaten");})
+            .thenExecute(()->h.assertTrue(up[0]<0,"beaten down, she got up to stand by: gesture "+up[0]))
             .thenSucceed();
     }
 }
