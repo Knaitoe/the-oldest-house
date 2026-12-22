@@ -51,7 +51,7 @@ It is written from what was recorded, in this order:
 - the night coach, the ticket with no destination, and the kiosk (coffee, candy, or nothing);
 - a reader who never stepped down: they went back up the aisle, and that is all;
 - the people off the Ashby coach they sat with;
-- food: whom they fed, a share taken more than once, what they stole and from which camp, being caught at another camp's box, the
+- food: whom they fed, a share taken more than once, what they stole and from which camp, being caught stealing by another camp, the
   trades, the cards lost, and Rudd's table (*"On day {d} Rudd gave me a chair at his table in the staff room, and I ate there.
   Nobody said what it was."*) or the table refused;
 - the beating (joined, stood against, watched); the calls; what they put on the fire; Walt's letter, and his leave;

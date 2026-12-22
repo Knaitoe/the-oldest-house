@@ -24,6 +24,7 @@ public final class UntilEveningRobTests {
     @AfterBatch(batch="until_evening_rob_camp") public static void campAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_rob_dead") public static void deadAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_rob_living") public static void livingAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_rob_said") public static void saidAfter(ServerLevel l){UntilEveningTests.close();}
 
     /** How many of a thing lent in this stay a reader carries. */
     static int held(ServerPlayer p,Item item){
@@ -138,5 +139,15 @@ public final class UntilEveningRobTests {
         h.assertTrue(LowryCamp.warm(10,true,false,true)==LowryCamp.MAX,"the power on: warm");
         h.assertTrue(LowryCamp.warm(10,false,true,true)==LowryCamp.warm(10,false,true),"by a lit fire as before");
         h.succeed();
+    }
+    /** 0.4.826: caught with a hand in Marnie's pocket, no box near: the account says that they were caught, and of no box. */
+    @GameTest(template="empty",batch="until_evening_rob_said",timeoutTicks=4000)
+    public static void theAccountSpeaksOfNoBox(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningStealTests.day10(h,f,c,"robsaid",2)
+            .thenExecute(()->{var p=c[0];stoop(f,p,LowryPeople.MARNIE);var own=f.own(p,P);h.assertTrue(own.getInt("Caught")==1,"caught: "+own.getInt("Caught"));
+                var said=LowryAccount.lines(own);h.assertTrue(said.stream().anyMatch(s->s.toLowerCase(java.util.Locale.ROOT).contains("caught")),"the account has it: "+said);
+                h.assertTrue(said.stream().noneMatch(s->s.toLowerCase(java.util.Locale.ROOT).contains("box")),"and speaks of no box: "+said);})
+            .thenSucceed();
     }
 }

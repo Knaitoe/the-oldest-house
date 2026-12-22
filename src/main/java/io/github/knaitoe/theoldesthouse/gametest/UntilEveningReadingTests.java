@@ -32,6 +32,7 @@ public final class UntilEveningReadingTests {
     @AfterBatch(batch="until_evening_reading_list") public static void list(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_reading_crossed") public static void crossed(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_reading_fresh") public static void fresh(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_reading_ruth") public static void ruthAfter(ServerLevel l){UntilEveningTests.close();}
 
     /** Every page of a held paper, as plain text. */
     static List<String> pages(ItemStack s){
@@ -247,5 +248,24 @@ public final class UntilEveningReadingTests {
                 UntilEvening.lose(b,p);
                 var s=LowryReading.list(p.server,b);h.assertTrue(struckOnList(s,n),"crossed off: "+n);})
             .thenSucceed();
+    }
+    /** 0.4.826: Ruth, whom Gannett's camp carried out to the cut and Ada answers for, is on the passenger list by her name, and crossed off it. */
+    @GameTest(template="empty",batch="until_evening_reading_ruth",timeoutTicks=4000)
+    public static void ruthIsOnTheList(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningStaffTests.onDay(h,f,c,"readruth",3)
+            .thenExecute(()->UntilEvening.dawnNow(f.level(P),f.base(P)))
+            .thenIdle(2)
+            .thenExecute(()->{var p=c[0];var b=f.base(P);h.assertTrue(LowryDeaths.gone(b,LowryPeople.GANNETT_B),"Ruth has died");
+                var list=LowryReading.list(p.server,b);h.assertTrue(text(list).contains("Ruth"),"on the list by her name: "+text(list));h.assertTrue(struckOnList(list,"Ruth Fogle"),"and crossed off");})
+            .thenSucceed();
+    }
+    /** 0.4.826: a name written with its own period inside a paperback's cover ends there, with no second one after it. */
+    @GameTest(template="empty",batch="until_evening_reading_pure",timeoutTicks=200)
+    public static void onePeriodAfterAName(GameTestHelper h){
+        var first=pages(LowryTrade.goods(LowryPeople.LYLE)).get(0);
+        h.assertTrue(first.contains(LowryReading.LYLE_INSIDE),"Lyle's name inside the cover: "+first);h.assertFalse(first.contains(".."),"one period after it: "+first);
+        h.assertTrue(pages(LowryReading.paperback(LowryReading.BIRDS,LowryReading.BENNY_INSIDE)).get(0).contains("in pen: "+LowryReading.BENNY_INSIDE+"."),"and one after a name without");
+        h.succeed();
     }
 }

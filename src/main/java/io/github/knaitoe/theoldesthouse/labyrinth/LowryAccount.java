@@ -218,7 +218,8 @@ public final class LowryAccount {
         s.add(fed.isEmpty()?"I gave nobody food.":"I gave food to "+list(fed)+".");
         if(own.getInt("TookMore")>0)s.add("I took more than my share from our box.");
         var stole=own.getCompound("Stole");for(var c:LowryPeople.Camp.values())if(stole.getInt(c.name())>0)s.add("I took from the "+LowryTexts.campName(c)+" box.");
-        int caught=own.getInt("Caught");if(caught>0)s.add("I was caught at another camp's box "+times(caught)+".");
+        // 0.4.826: not always at a box: a pocket, Walt's lap and another reader are answered for alike (LowryBox.caught).
+        int caught=own.getInt("Caught");if(caught>0)s.add("Another camp caught me stealing "+times(caught)+".");
         var traded=names(own.getCompound("Traded"));if(!traded.isEmpty())s.add("I made a bargain with "+list(traded)+".");
         // A record from before 0.4.799 has no hands, only that the reader lost.
         if(own.getInt("LostAtCards")>0&&!own.contains("Hands"))s.add("I lost at cards.");

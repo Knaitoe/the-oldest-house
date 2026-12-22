@@ -146,7 +146,7 @@ public final class LowryReading {
     public static ItemStack paperback(int title,String inside){
         var s=new ItemStack(LowryRegistry.PAPERBACK.get());
         var pages=new ArrayList<Component>();
-        pages.add(page(TITLE[title]+"\n"+AUTHOR[title]+"\n\nInside the cover, in pen: "+inside+"."));
+        pages.add(page(TITLE[title]+"\n"+AUTHOR[title]+"\n\nInside the cover, in pen: "+inside+(inside.endsWith(".")?"":".")));
         for(var t:split(TEXT[title]))pages.add(page(t));
         var book=HouseWriting.book(TITLE[title],AUTHOR[title],pages);
         s.set(DataComponents.WRITTEN_BOOK_CONTENT,book.get(DataComponents.WRITTEN_BOOK_CONTENT));
@@ -207,9 +207,11 @@ public final class LowryReading {
     }
 
     // ------------------------------------------------------------------------------------------------ the passenger list
-    /** The crowd's names, as the list has them (LowryPeople.CORLISS_A to GANNETT_D): nowhere else are they named. */
+    /** The crowd's names, as the list has them (LowryPeople.CORLISS_A to GANNETT_D): nowhere else are they named, but for Ruth, whom Ada
+     * and the others speak of. 0.4.826: she was down here under another name, and the last, the man killed in the night of day 17, under a
+     * woman's. */
     static final String[] CROWD={"Harold Beck","June Ostrowski","Victor Dunn","Carla Mays","Dennis Ruiz","Arthur Combs","Sal Benedetto",
-        "Irene Fogle","Tom Kask","Lois Pratt"};
+        "Ruth Fogle","Tom Kask","Louis Pratt"};
     /** Lonnie's line: he was put off at the kiosk. */
     static final String SET_DOWN=" - set down at the kiosk",WALKED=" - walked out";
 
