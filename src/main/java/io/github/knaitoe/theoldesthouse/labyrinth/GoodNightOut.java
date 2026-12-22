@@ -860,6 +860,8 @@ public final class GoodNightOut {
             Talk.reply(GoodNightTexts.D_DRINK,q->{Talk.close(q);if(!still(q,round,d))return;danielReply(q,d,GoodNightTexts.D_BOUGHT);if(own(q).getBoolean("OnDaniel")){say(q,GoodNightTexts.BAR,GoodNightTexts.B_HAD);return;}drink(q,GoodNightTexts.GREY_WOLF);}),
             Talk.reply(GoodNightTexts.D_DANCE,q->{Talk.close(q);if(still(q,round,d))danielReply(q,d,GoodNightTexts.D_FEET);}),Talk.act(GoodNightTexts.D_LEAVE,Talk::close));
     }
+    /** From when he is no longer a man: what is swung in there is swung at him. */
+    static boolean loose(MinecraftServer s){return world(s).getInt("Phase")>=EUPHORIA;}
     /** Hit while he is still a man. */
     public static void shoved(ServerPlayer p,DanielEntity d){if(d.tickCount-d.getPersistentData().getInt("Shoved")>60){d.getPersistentData().putInt("Shoved",d.tickCount);danielReply(p,d,GoodNightTexts.D_SHOVED);}}
     /** Someone got out with a reader's arm round them. */

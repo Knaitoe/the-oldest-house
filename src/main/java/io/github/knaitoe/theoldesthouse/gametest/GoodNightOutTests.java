@@ -1346,4 +1346,18 @@ public final class GoodNightOutTests {
                 stand(p[0],.5,-9.45);p[0].setPose(net.minecraft.world.entity.Pose.CROUCHING);look.from(.5,-14.5,0,"");})
             .thenIdle(2).thenExecute(()->h.assertTrue(p[0].getUUID().equals(dan(f).target),"crouched with nothing in front of them, they are: mind "+dan(f).mind)));
     }
+
+    /** A sword swung at it catches whoever lies beside it as well. That is no offense against them, and nobody is put out for it. */
+    @AfterBatch(batch="good_night_sweep") public static void sweepDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_sweep",timeoutTicks=3000)
+    public static void fightingItOverABodyPutsNobodyOut(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};int G=GoodNightPeople.GUEST6;int[] touched={0};
+        Runnable hold=()->{var d=dan(f);put(f,d,.5,-16);d.setYRot(0);d.setHealth(d.getMaxHealth());d.invulnerableTime=0;d.mind=GoodNightBeast.FEED;d.mindTicks=1;GoodNightOut.edit(f.in.getServer(),t->{t.putDouble("FedX",.5);t.putDouble("FedZ",-15.2);});
+            var a=person(f,G);put(f,a,.5,-15.2);if(LiteraryVignettes.inside(p[0],P)){stand(p[0],.5,-13.8);p[0].doTick();stand(p[0],.5,-13.8);p[0].setOnGround(true);}};
+        built(h,f,s->{rampage(h,f,s.thenExecute(()->p[0]=f.player("good_night_sweep",P)).thenIdle(10))
+                .thenExecute(()->{alone(f);p[0].setInvulnerable(true);p[0].setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.IRON_SWORD));
+                    var a=person(f,G);GoodNightOut.edit(f.in.getServer(),t->GoodNightPeople.struck(f.level(P),f.base(P),t,G,a,List.of()));h.assertTrue(GoodNightPeople.state(world(f),G)==GoodNightPeople.DEAD,"a guest dead at its feet");});
+            for(int blow=0;blow<4;blow++)s.thenExecuteFor(13,hold).thenExecute(()->{if(!LiteraryVignettes.inside(p[0],P))return;var d=dan(f);float was=d.getHealth();said(p[0]);p[0].attack(d);h.assertTrue(d.getHealth()<was,"a full swing at it lands");touched[0]++;});
+            return s.thenIdle(3).thenExecute(()->h.assertTrue(touched[0]==4&&LiteraryVignettes.inside(p[0],P)&&!f.own(p[0],P).getBoolean("Interrupted"),"after four good blows at it they are still in the fight: "+touched[0]+" landed, put out of the club for hitting people "+f.own(p[0],P).getBoolean("Interrupted")));});
+    }
 }
