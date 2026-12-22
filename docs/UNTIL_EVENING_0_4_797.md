@@ -48,9 +48,9 @@ Two new payloads, a table's view and what a seat did; protocol 231. A client and
 - **Given once.** The first dealer a reader finishes a game with gives them his pack as they get up, said aloud. It is theirs, not lent,
   and leaves with them however the stay ends.
 - **Signed inside the lid.** Ro: "Cut first. Then deal. Ro". Rudd: "Practice up. Rudd". Lyle: "Better luck than mine. Lyle".
-- **After the stay.** Used on another player within four blocks, out of any story, it deals them in: "Sit in" or "No thanks". Up to four
-  seats, twenty shells each, one in the pot each to start and again whenever the pot is empty. Turns go round. Getting up, or going more
-  than six blocks off, leaves; under two, the table closes. The game is "Ro's pack" (or Rudd's, or Lyle's).
+- **After the stay.** Used on another player within four blocks who has nothing open, out of any story, it deals them in: "Sit in" or
+  "No thanks". Up to four seats, twenty shells each, one in the pot each to start and again whenever the pot is empty. Turns go round.
+  Getting up, or going more than six blocks off, leaves; under two, the table closes. The game is "Ro's pack" (or Rudd's, or Lyle's).
 
 ### Also: the final reviews of parts 6 and 7
 

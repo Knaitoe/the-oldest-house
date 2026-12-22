@@ -258,14 +258,14 @@ public final class CardTables {
         if(t.host!=null){if(t.seats.get(0).equals(p.getUUID())){up(t);t.said=t.host.dealt(t,p);if(TABLES.containsKey(t.id))sendAll(t);}}else turn(t);
     }
 
-    /** A players' table: the next seat with something to stake gets two cards; an empty pot is put in again by everyone. For fun, one
-     * seat holding every shell starts a new game; for emeralds, under two seats with any ends it. */
+    /** A players' table: the next seat with something to stake gets two cards; an empty pot is put in again by everyone. For fun, only one
+     * seat with any shells left starts a new game, whatever the pot holds; for emeralds, under two seats with any ends it. */
     static void turn(Table t){
         if(t.seats.size()<2){t.phase=WAIT;sendAll(t);return;}
         int with=0;UUID last=null;for(var s:t.seats)if(held(t,s)>0){with++;last=s;}
         if(with<2){
             if(t.emeralds){close(t,(t.said.isEmpty()?"":t.said+" ")+"Not enough emeralds between you."+(t.pot>0?SHARED:""));return;}
-            if(last!=null)t.said=t.name(last)+" has every shell. A new game.";
+            if(last!=null)t.said=t.name(last)+" is the last with shells. A new game.";
             for(var s:t.seats)t.shells.put(s,SHELLS);t.pot=0;
         }
         if(t.pot<=0){for(var s:t.seats)t.pot+=take(t,s,1);t.said=(t.said.isEmpty()?"":t.said+" ")+"Everyone puts one in.";}
@@ -365,7 +365,8 @@ public final class CardTables {
 
     /**
      * A pack is dealt to another player: the holder sits (at a table of theirs, or one opened now) and the other is asked. What the holder
-     * is told where it cannot be (the other at a table, too far, the seats full); empty when the other is asked.
+     * is told where it cannot be (the other at a table, too far, the seats full); empty when the other is asked. 0.4.826: someone with a
+     * chest open is busy: the cards would come up over it, and leave it standing open behind them.
      */
     public static String invite(ServerPlayer holder,ServerPlayer other,String title,boolean emeralds){
         if(other==holder)return "Nobody to deal to.";
@@ -374,6 +375,7 @@ public final class CardTables {
         if(mine!=null&&mine.emeralds!=emeralds)return mine.emeralds?FOR_EMERALDS_GAME:FOR_FUN_GAME;
         if(SEATED.containsKey(other.getUUID())||askedAnywhere(other.getUUID()))return other.getGameProfile().getName()+" is at a table already.";
         if(other.level()!=holder.level()||other.distanceTo(holder)>4||!other.isAlive()||other.isSpectator())return "Nobody to deal to.";
+        if(other.containerMenu!=other.inventoryMenu)return other.getGameProfile().getName()+" is busy.";
         // Not asked again at once after a no.
         Long no=NO_THANKS.get(holder.getUUID()+">"+other.getUUID());
         if(no!=null&&holder.server.overworld().getGameTime()-no<ASK_AGAIN)return other.getGameProfile().getName()+" said no thanks.";

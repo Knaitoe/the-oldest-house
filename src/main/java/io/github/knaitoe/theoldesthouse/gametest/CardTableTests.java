@@ -336,4 +336,34 @@ public final class CardTableTests {
         }finally{CardTables.forgetAll();done(a,b);}
         h.succeed();
     }
+    /** 0.4.826: someone with a chest open is not dealt in over it: the holder is told, and the chest stays open; shut, they are asked. */
+    @GameTest(template="empty",batch="card_players",timeoutTicks=200)
+    public static void notOutOfAnOpenChest(GameTestHelper h){
+        var ps=two(h,2);var a=ps[0];var b=ps[1];
+        try{
+            b.openMenu(new net.minecraft.world.SimpleMenuProvider((id,inv,p)->net.minecraft.world.inventory.ChestMenu.threeRows(id,inv),net.minecraft.network.chat.Component.literal("Chest")));
+            var open=b.containerMenu;h.assertTrue(open!=b.inventoryMenu,"a chest open");
+            var said=PackOfCards.deal(a,b,pack());h.assertTrue(said.equals(b.getGameProfile().getName()+" is busy."),"the holder is told: \""+said+"\"");
+            h.assertTrue(CardTables.at(a.getUUID())==null&&b.containerMenu==open,"no table, and the chest still open");
+            b.closeContainer();h.assertTrue(PackOfCards.deal(a,b,pack()).isEmpty(),"asked once it is shut");
+        }finally{b.closeContainer();done(a,b);}
+        h.succeed();
+    }
+    /** 0.4.826: one has lost their last shells into the pot: the other is not said to have every shell while most of them lie there. */
+    @GameTest(template="empty",batch="card_players",timeoutTicks=200)
+    public static void theLastWithShells(GameTestHelper h){
+        var ps=two(h,2);var a=ps[0];var b=ps[1];
+        try{
+            PackOfCards.deal(a,b,pack());var t=CardTables.at(a.getUUID());act(b,t,CardTables.SIT,0);
+            stakeOn(h,t,a,"Stake 2",InBetween.LOSE);act(a,t,CardTables.AGAIN,0);
+            stakeOn(h,t,b,"Stake 2",InBetween.POST);act(b,t,CardTables.AGAIN,0);
+            act(a,t,CardTables.PASS,0);stakeOn(h,t,b,"Stake 5",InBetween.POST);act(b,t,CardTables.AGAIN,0);
+            act(a,t,CardTables.PASS,0);stakeOn(h,t,b,"Stake 5",InBetween.LOSE);
+            int held=t.shells.get(a.getUUID()),pot=t.pot;h.assertTrue(t.shells.get(b.getUUID())==0&&pot>held,"one out, and most of the shells in the pot: "+t.shells+" "+pot);
+            act(b,t,CardTables.AGAIN,0);
+            h.assertFalse(t.said.contains("every shell"),"holding "+held+" with "+pot+" in the pot: "+t.said);
+            h.assertTrue(t.said.startsWith(a.getGameProfile().getName()+" is the last with shells. A new game."),"said: "+t.said);
+        }finally{done(a,b);}
+        h.succeed();
+    }
 }
