@@ -19,14 +19,11 @@ import net.minecraft.world.phys.*;
 public final class DomesticChairs {
     private DomesticChairs(){}
     static final String TOLD="chairs_told:";
-    public static final String HINT="It is light enough to drag. A hand on it brings it toward you. Crouched, a low grip pushes it away and a grip on the back turns it.",
-        HINT_TABLE="There is room under a table for someone crouched at its edge. The furniture round it can be dragged.";
-    /** 0.4.824, the halls' own pieces: told once, by what the hand found; a piece that stays put says so. */
     /** 0.4.824: what a reader is told when a piece will not move for somebody, or will not turn without swinging into somebody. */
     public static final String IN_THE_WAY="Something's in the way.",NO_TURN="There's no room to turn it.";
+    /** 0.4.824: told once, by what the hand found; a piece that stays put says so. 0.4.826: the homes' pieces too, and never what to do with the hand. */
     public static final String LIGHT="It is light enough to drag.",HEAVY="It is heavy, but it moves.",
-        UNDER="There is room under a table for someone crouched at its edge.",UNDER_SLAB="There is room under the slab for someone crouched at its edge.",
-        STAYS="It does not move for one pair of hands.";
+        UNDER="There is room under it for somebody.",STAYS="It does not move for one pair of hands.";
     static boolean movable(BlockState s){
         if(HallFurnitureBlock.is(s))return s.getValue(HallFurnitureBlock.KIND).moves!=HallFurnitureBlock.Moves.FIXED;
         if(OrdinaryHallBlock.is(s,OrdinaryHallBlock.Kind.STOOL))return true;
@@ -71,12 +68,8 @@ public final class DomesticChairs {
             var data=LabyrinthData.get(p.server);var tag=data.state(DomesticLives.STATE);var key=DomesticLives.key(b,h);
             if(!tag.getBoolean(key)||tag.contains(key+":join"))return false;
             if(crawl(p,hit,at,table))return true;
-            // 0.4.824: the first time a hand goes on any of it, the reader is told what a hand can do. Once each, for good.
-            if(!tag.getBoolean(TOLD+p.getUUID())){
-                tag.putBoolean(TOLD+p.getUUID(),true);data.setState(DomesticLives.STATE,tag);
-                if(!HouseHands.told(data,p.getUUID(),HouseHands.FURNITURE)){say(p,table);if(table)HouseHands.mark(p,HouseHands.UNDER);}
-            }
-            HouseHands.mark(p,HouseHands.FURNITURE);
+            first(p,table);
+            if(!table&&!tag.getBoolean(TOLD+p.getUUID())){tag.putBoolean(TOLD+p.getUUID(),true);data.setState(DomesticLives.STATE,tag);}
             // Only the students' table stands alone. The family has a joined table and
             // the grandmother's table must remain under its original recipe on a rebuild.
             if(table&&(!h.id().equals("students")||joinedExcept(l,at,at)))return false;
@@ -97,11 +90,7 @@ public final class DomesticChairs {
         var place=HouseHands.plain(l,at);int y=at.getY();
         Predicate<BlockPos> in=place!=null?q->q.getY()==y&&HouseHands.plain(l,q)==place:q->q.getY()==y&&HouseGround.manor(l,q);
         if(crawl(p,hit,at,table))return true;
-        var data=LabyrinthData.get(p.server);
-        if(!HouseHands.told(data,p.getUUID(),HouseHands.FURNITURE)){
-            if(data.state(DomesticLives.STATE).getBoolean(TOLD+p.getUUID()))HouseHands.mark(p,HouseHands.FURNITURE);
-            else if(HouseHands.tell(p,HouseHands.FURNITURE,table?HINT_TABLE:HINT)&&table)HouseHands.mark(p,HouseHands.UNDER);
-        }
+        first(p,table);
         if(table&&joinedExcept(l,at,at))return false;
         move(p,at,s,table,push,turn,in,q->!HouseHands.kept(l,q),new BlockPos[1]);
         return true;
@@ -131,7 +120,7 @@ public final class DomesticChairs {
                     else if(face==Direction.UP)for(var d:Direction.Plane.HORIZONTAL)if(d.getAxis()==axis&&p.blockPosition().equals(at.relative(d)))side=d;}
                 if(side!=null&&under(p,at,side))return true;
             }
-            HouseHands.tell(p,HouseHands.UNDER,kind==HallFurnitureBlock.Kind.SLAB?UNDER_SLAB:UNDER);
+            HouseHands.tell(p,HouseHands.UNDER,UNDER);
         }
         if(kind.moves==HallFurnitureBlock.Moves.FIXED){
             if(!face.getAxis().isHorizontal())return false;
@@ -240,8 +229,12 @@ public final class DomesticChairs {
         var k=HallFurnitureBlock.kind(l.getBlockState(at));
         return l.isEmptyBlock(at)||k!=null&&k.coats();
     }
-    private static void say(ServerPlayer p,boolean table){
-        p.displayClientMessage(net.minecraft.network.chat.Component.literal(table?HINT_TABLE:HINT).withStyle(net.minecraft.ChatFormatting.GRAY,net.minecraft.ChatFormatting.ITALIC),false);
+    /** The first hand on a chair, and the first on a table: the reader is told what the piece is like, once each, for good. One told of a chair in a home before 0.4.824 is not told again. */
+    private static void first(ServerPlayer p,boolean table){
+        var data=LabyrinthData.get(p.server);String what=table?HouseHands.UNDER:HouseHands.FURNITURE;
+        if(HouseHands.told(data,p.getUUID(),what))return;HouseHands.mark(p,what);
+        if(!table&&data.state(DomesticLives.STATE).getBoolean(TOLD+p.getUUID()))return;
+        p.displayClientMessage(net.minecraft.network.chat.Component.literal(table?UNDER:LIGHT).withStyle(net.minecraft.ChatFormatting.GRAY,net.minecraft.ChatFormatting.ITALIC),false);
     }
     /** Crouched, a hand low on a table's edge from the square beside it: the reader is put under it, and vanilla keeps them low until they crawl clear. */
     private static boolean crawl(ServerPlayer p,BlockHitResult hit,BlockPos at,boolean table){

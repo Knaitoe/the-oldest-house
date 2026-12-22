@@ -156,7 +156,7 @@ public final class DomesticLivesTests {
             p.gameMode.useItemOn(p,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,back);
             h.assertTrue(f.in.isEmptyBlock(chair)&&f.in.getBlockState(next)==original,"pull the original one square toward its reader");
             var toldTo=f.data().state(DomesticLives.STATE);
-            h.assertTrue(toldTo.getBoolean("chairs_told:"+p.getUUID())&&!toldTo.getBoolean("chairs_told:"+peer.getUUID())&&DomesticChairs.HINT.contains("Crouched"),"the reader whose hand went on the chair is told once what a hand can do; the other is not");
+            h.assertTrue(toldTo.getBoolean("chairs_told:"+p.getUUID())&&!toldTo.getBoolean("chairs_told:"+peer.getUUID())&&NativeTestPlayers.messages(p).contains(DomesticChairs.LIGHT)&&!NativeTestPlayers.messages(peer).contains(DomesticChairs.LIGHT),"the reader whose hand went on the chair is told once that it is light; the other is not");
             p.setShiftKeyDown(true);
             p.gameMode.useItemOn(p,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,new BlockHitResult(next.getCenter(),Direction.UP,next,false));
             p.setShiftKeyDown(false);

@@ -34,6 +34,7 @@ public final class HouseHandsTests {
     private static void close(){if(active!=null){active.close();active=null;}}
     @AfterBatch(batch="house_hands_furniture") public static void done0(ServerLevel l){close();}
     @AfterBatch(batch="house_hands_route") public static void done1(ServerLevel l){close();}
+    @AfterBatch(batch="house_hands_told") public static void doneTold(ServerLevel l){close();}
     private static final LabyrinthPlace HALL=LabyrinthPlace.STRAIGHT_HALL;
 
     /** The list is literal and every place on it is the House's own; the halls and rooms with verbs of their own are not on it. */
@@ -109,7 +110,7 @@ public final class HouseHandsTests {
             // Not into another reader.
             hand(p,chair,Direction.SOUTH,.8,false);
             h.assertTrue(f.in.getBlockState(chair)==original&&f.in.isEmptyBlock(closer),"a chair is never pulled into somebody");
-            h.assertTrue(HouseHands.told(data,p.getUUID(),HouseHands.FURNITURE),"the first hand on any of it is told what a hand can do, once");
+            h.assertTrue(HouseHands.told(data,p.getUUID(),HouseHands.FURNITURE),"the first hand on it is told what it is like, once");
             stand(f,peer,-5.5,-7.5);
             hand(p,chair,Direction.SOUTH,.8,false);
             h.assertTrue(f.in.isEmptyBlock(chair)&&f.in.getBlockState(closer)==original,"a hand on its back brings it a square closer");
@@ -257,5 +258,22 @@ public final class HouseHandsTests {
 
     private static final class FurnitureCheck{
         static boolean table(BlockState s){return s.getBlock() instanceof HouseholdFurnitureBlock&&s.getValue(HouseholdFurnitureBlock.KIND)==HouseholdFurnitureBlock.Kind.FORMICA_TABLE;}
+    }
+
+    /** 0.4.826: a first touch is told what the piece is like, and never how to use a hand on it. */
+    @GameTest(template="empty",batch="house_hands_told",timeoutTicks=300)
+    public static void aFirstTouchTellsOfThePieceAndNotOfTheHand(GameTestHelper h){
+        var f=fixture(h);var b=f.base(HALL);
+        hold(h,f,()->{
+            ground(f,-7,-1,-15,-5,cells(-6,-2,-14,-6));
+            var chair=b.offset(-4,0,-12);var table=b.offset(-2,0,-7);
+            f.in.setBlock(chair,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.NORTH),3);
+            f.in.setBlock(table,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.FORMICA_TABLE,Direction.NORTH),3);
+            var p=reader(h,f,"hands_chair",-3.5,-9.5);NativeTestPlayers.messages(p);hand(p,chair,Direction.SOUTH,.8,false);var ofChair=NativeTestPlayers.messages(p);
+            var q=reader(h,f,"hands_table",-1.5,-4.5);NativeTestPlayers.messages(q);hand(q,table,Direction.SOUTH,.95,false);var ofTable=NativeTestPlayers.messages(q);
+            h.assertTrue(ofChair.size()==1&&ofTable.size()==1,"each is told one thing: "+ofChair+" / "+ofTable);
+            for(var line:java.util.List.of(ofChair.get(0),ofTable.get(0)))for(var control:new String[]{"rouch","hand on it","grip","dragged"})
+                h.assertTrue(!line.contains(control),"a line about the piece, not about what to hold: "+line);
+        });
     }
 }
