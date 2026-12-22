@@ -418,7 +418,7 @@ public final class RepairVisit {
     public static void step(MinecraftServer s,long tick){
         var t=world(s);if(!t.contains("Base"))return;var b=BlockPos.of(t.getLong("Base"));
         var l=s.getLevel(NovelRooms.dimension(PLACE));if(l==null)return;
-        var group=group(s,b);
+        var group=group(s,b);within(s,t,group);
         if(group.isEmpty()){
             int empty=t.getInt("Empty")+1;t.putInt("Empty",empty);
             if(empty>=RESET){world(s,SceneReset.due(l,house(b),t,()->reset(l,b))?new CompoundTag():t);return;}
@@ -434,8 +434,22 @@ public final class RepairVisit {
         if(t.getInt("Wring")>0)wring(l,b,t,group);
         for(var q:group)reader(l,b,t,q,tick);
         if(tick%40==0)ensure(l,b,t);
-        if(tick%20==0)dry(l,b,t);
+        if(tick%20==0){dry(l,b,t);broomBack(l,b,group);}
         world(s,t);
+    }
+    /** 0.4.826: whoever was in the house a moment ago and is not in it now, whichever way they went (by a door, or sent out by the House): nothing of the house's goes with them. One who has only logged off is still in it. */
+    static void within(MinecraftServer s,CompoundTag t,List<ServerPlayer> group){
+        var now=new ListTag();for(var q:group)now.add(StringTag.valueOf(q.getStringUUID()));
+        var was=t.getList("Within",Tag.TAG_STRING);
+        for(int i=0;i<was.size();i++){var id=was.get(i);if(now.contains(id))continue;ServerPlayer gone=null;for(var q:s.getPlayerList().getPlayers())if(q.getStringUUID().equals(id.getAsString()))gone=q;
+            if(gone==null||inside(gone))now.add(id.copy());else depart(gone);}
+        t.put("Within",now);
+    }
+    /** 0.4.826: the broom is back in its corner once nobody in the house has it and it lies nowhere in it: it is the only thing of the house's that reaches the ceiling. */
+    static void broomBack(ServerLevel l,BlockPos b,List<ServerPlayer> group){
+        if(!Chunks.here(l,b.offset(RepairSite.BROOM)))return;var s=state(l,b,RepairSite.BROOM);if(!RepairBlock.is(s,Kind.BROOM)||s.getValue(RepairBlock.STAGE)==0)return;
+        for(var q:group)if(carries(q,"broom"))return;
+        if(l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,house(b),e->is(e.getItem(),"broom")).isEmpty())stage(l,b,RepairSite.BROOM,0);
     }
     /** RV-05: now and then, while nothing is being carried, the resident has a moment with their own house: a word about the napkins,
      * dinner or the wallpaper, said to whoever is near enough to hear, and the table straightened. It changes nothing in the repairs,

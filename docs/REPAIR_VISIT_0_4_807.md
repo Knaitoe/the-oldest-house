@@ -110,6 +110,7 @@ mending, and the tenant's moments with the house heard on their floor and holdin
 - Once the water is off, the tenant waits downstairs in the front room. A hand on dinner where it was laid last sits the reader down
   to it ("There. Eat it while it's warm."), and the account says so.
 - The sink, stove, dresser, beds, hooks and bin answer a hand. The hooks hold a spare towel, from the same three as the tenant's.
-- Nothing tagged as the house's (the towel, the broom) leaves with a reader.
+- Nothing tagged as the house's (the towel, the broom) leaves with a reader, by whatever way they go, and the broom is back in its corner
+  once nobody in the house has it (0.4.826).
 - The crawl space has joists every other row, faint drips, and a little light by the stopcock. The back wall is two thick, so the
   kitchen and box room are papered and the yard side is brick.

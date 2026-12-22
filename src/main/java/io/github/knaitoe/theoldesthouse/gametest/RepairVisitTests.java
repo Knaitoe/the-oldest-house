@@ -438,6 +438,8 @@ public final class RepairVisitTests {
     @AfterBatch(batch="repair_visit_logged_off") public static void done18(ServerLevel l){close();}
     @AfterBatch(batch="repair_visit_looked_out") public static void done19(ServerLevel l){close();}
     @AfterBatch(batch="repair_visit_coming_in") public static void done20(ServerLevel l){close();}
+    @AfterBatch(batch="repair_visit_broom_back") public static void done21(ServerLevel l){close();}
+    @AfterBatch(batch="repair_visit_struck_out") public static void done22(ServerLevel l){close();}
     @AfterBatch(batch="repair_visit_next_evening") public static void done24(ServerLevel l){close();}
 
     /** What a reader has been shown since the last look, chat and action bar; the held-back packets let out first. */
@@ -487,6 +489,31 @@ public final class RepairVisitTests {
             .thenIdle(12).thenExecute(()->{h.assertTrue(f.own(p[0],P).getBoolean("In"),"further in than the front room");f.leave(p[0]);stand(p[1],-.5,4,-9.5);h.assertTrue(hand(p[1],RepairSite.TAP),"the friend mends the tap");})
             .thenIdle(3).thenExecute(()->{f.arrive(p[0],P);stand(p[0],.5,0,.3);})
             .thenIdle(5).thenExecute(()->h.assertFalse(f.own(p[0],P).getBoolean("Ready"),"in at the door again, with the visit to come")));
+    }
+
+    /** 0.4.826. The broom taken out of its corner and off with a reader who leaves: it is back in the corner for whoever is still inside. */
+    @GameTest(template="empty",batch="repair_visit_broom_back",timeoutTicks=2000)
+    public static void theBroomIsBackInItsCornerWhenItsReaderHasGone(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_broom",P);p[1]=f.player("repair_broom_friend",P);stand(p[1],-2.5,0,-4.5);stand(p[0],1.5,0,-9.5);
+                h.assertTrue(hand(p[0],RepairSite.BROOM)&&holds(p[0],"A broom")&&stage(f,RepairSite.BROOM)==1,"the broom out of its corner");})
+            .thenIdle(45).thenExecute(()->{h.assertTrue(stage(f,RepairSite.BROOM)==1&&holds(p[0],"A broom"),"one broom, while they have it");RepairVisit.depart(p[0]);f.leave(p[0]);})
+            .thenIdle(45).thenExecute(()->{h.assertFalse(holds(p[0],"A broom"),"it stays in the house");h.assertTrue(stage(f,RepairSite.BROOM)==0,"and stands in its corner again");
+                stand(p[1],1.5,0,-9.5);h.assertTrue(hand(p[1],RepairSite.BROOM)&&holds(p[1],"A broom"),"for the one still inside to take");}));
+    }
+
+    /** 0.4.826. A reader sent out of the house for striking the resident, by no door, leaves its towel and its broom in it like anybody else. */
+    @GameTest(template="empty",batch="repair_visit_struck_out",timeoutTicks=2000)
+    public static void nothingOfTheHouseLeavesWithAReaderSentOut(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        Runnable strike=()->{var a=RepairVisit.find(f.level(P),f.base(P));p[0].moveTo(a.position().add(0,0,1));p[0].attack(a);};
+        built(h,f,s->{var q=s.thenExecute(()->{p[0]=f.player("repair_struck_out",P);stand(p[0],1.5,0,-9.5);h.assertTrue(hand(p[0],RepairSite.BROOM)&&holds(p[0],"A broom")&&holds(p[0],"A tea towel"),"the house's broom and towel in their hands");})
+                .thenWaitUntil(()->h.assertTrue(RepairVisit.find(f.level(P),f.base(P))!=null,"the resident in the house"));
+            for(int i=0;i<4;i++)q=q.thenExecute(strike).thenIdle(12);
+            return q.thenExecute(()->{h.assertTrue(f.own(p[0],P).getBoolean("Interrupted"),"four blows end the visit");
+                    // The way out it takes needs the junction, which this world may not have dealt yet; the reader is put out as it puts them.
+                    if(LiteraryVignettes.inside(p[0],P))f.leave(p[0]);})
+                .thenIdle(5).thenExecute(()->h.assertFalse(holds(p[0],"A tea towel")||holds(p[0],"A broom"),"out of the house, with nothing of it in their hands"));});
     }
 
     /**
