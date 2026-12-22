@@ -141,8 +141,9 @@ public final class LowryPick {
     /** The reader settled on, asked: aloud by {@code by}, and on the panel. */
     private static void ask(ServerLevel l,UntilEvening.Run r,ServerPlayer p,int by){
         r.pickedReader=p.getUUID();r.readerAsk=true;r.readerAskAt=r.now;
-        // Lying down, they are got up to be asked.
-        if(p.isSleeping())p.stopSleepInBed(true,true);r.laid.remove(p.getUUID());
+        // Lying down, they are got up to be asked. 0.4.826: held down for stealing too, or they were laid down again each tick, through the
+        // asking and the killing; and the dark is taken off them as from anyone who gets up (UntilEvening.days).
+        r.down.remove(p.getUUID());if(p.isSleeping())p.stopSleepInBed(true,true);
         var name=LowryTexts.NAMES[by];var a=LowryPeople.find(l,r.base,by);
         if(a!=null){
             var to=p.position().subtract(a.position());float yaw=(float)Math.toDegrees(Math.atan2(-to.x,to.z));

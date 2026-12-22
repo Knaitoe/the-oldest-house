@@ -194,6 +194,8 @@ public final class LowryBeat {
     /** The reader held, if they are still in the copy, alive and in play. */
     private static @Nullable ServerPlayer reader(ServerLevel l,UntilEvening.Run r,Beating s){
         if(s.reader==null)return null;var p=l.getServer().getPlayerList().getPlayer(s.reader);
+        // 0.4.826: one held down in the dark until the dawn is not pulled out of it to be beaten for a blow as well.
+        if(!s.kill&&r.down.contains(s.reader))return null;
         // The final review of part 6: one who has gone into the snow is not followed into it.
         return p!=null&&p.isAlive()&&!p.isSpectator()&&p.level()==l&&!LowrySnow.in(r,p.getUUID())&&UntilEvening.readers(l,r.base).contains(p)?p:null;
     }

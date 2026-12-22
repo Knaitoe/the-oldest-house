@@ -31,6 +31,8 @@ public final class UntilEveningEatenTests {
     @AfterBatch(batch="until_evening_eaten_nineteen") public static void nineteenAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_eaten_seventeen") public static void seventeenAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_eaten_said_no") public static void saidNoAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_eaten_got_up") public static void gotUpAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_eaten_floor") public static void floorAfter(ServerLevel l){UntilEveningTests.close();}
 
     /** Day 14 with two readers inside, the six fed and warm, the camp at stage 4, the readers facing the bay door. */
     static GameTestSequence day14two(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String prefix){
@@ -293,6 +295,45 @@ public final class UntilEveningEatenTests {
                 h.assertTrue("Bo".equals(LowryMeal.nextReader(b)),"then Bo: "+LowryMeal.nextReader(b));
                 LowryMeal.serveReader(l,b);
                 h.assertTrue("Bo".equals(LowryMeal.nextReader(b)),"Bo's not before the next day: "+LowryMeal.nextReader(b));})
+            .thenSucceed();
+    }
+
+    // ------------------------------------------------------------------------------------------------ 0.4.826: held down, then settled on
+    /** The last dark a reader's screen was told of since the last look, or null. */
+    static io.github.knaitoe.theoldesthouse.network.HouseFadePayload lastFade(ServerPlayer p){
+        NativeTestPlayers.flush(p);io.github.knaitoe.theoldesthouse.network.HouseFadePayload last=null;
+        for(var x:NativeTestPlayers.packets(p))
+            if(x instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket k&&k.payload() instanceof io.github.knaitoe.theoldesthouse.network.HouseFadePayload fade)last=fade;
+        return last;
+    }
+
+    /** 0.4.826: held down in the dark for stealing and settled on the same day, a reader is got up to be asked, the dark gone from them,
+     * and left up while the camp waits for their answer. */
+    @GameTest(template="empty",batch="until_evening_eaten_got_up",timeoutTicks=4000)
+    public static void heldDownIsGotUpToBeAsked(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPickTests.day14(h,f,c,"eatengotup",4)
+            .thenExecute(()->{var b=f.base(P);LowryTheft.caught(b,c[0],LowryPeople.ODILE);
+                h.assertTrue(LowryBox.down(b,c[0].getUUID())&&c[0].isSleeping(),"held down in the dark");lastFade(c[0]);LowryPick.now(b);})
+            .thenWaitUntil(()->h.assertTrue(Talk.waiting(c[0],LowryPick.KEY),"asked"))
+            .thenIdle(3)
+            .thenExecute(()->{h.assertFalse(c[0].isSleeping(),"laid down again as they are asked");
+                var fade=lastFade(c[0]);h.assertTrue(fade!=null&&fade.hold()==0,"the dark gone from them: "+fade);})
+            .thenExecuteFor(40,()->h.assertFalse(c[0].isSleeping(),"laid down again while they are asked"))
+            .thenSucceed();
+    }
+
+    /** 0.4.826: held down for stealing, settled on, and refusing: held on the floor while the blows fall, never back across their chair. */
+    @GameTest(template="empty",batch="until_evening_eaten_floor",timeoutTicks=6000)
+    public static void heldDownIsKilledOnTheFloor(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPickTests.day14(h,f,c,"eatenfloor",4)
+            .thenExecute(()->{var b=f.base(P);LowryTheft.caught(b,c[0],LowryPeople.ODILE);LowryPick.now(b);})
+            .thenWaitUntil(()->h.assertTrue(Talk.waiting(c[0],LowryPick.KEY),"asked"))
+            .thenExecute(()->Talk.choose(c[0],LowryTexts.PICK_REFUSE))
+            .thenWaitUntil(()->h.assertTrue(UntilEveningBeatTests.falling(f.base(P),1),"the blows falling"))
+            .thenExecuteFor(20,()->{var b=f.base(P);var p=c[0];var floor=new Vec3(b.getX()-9.5,b.getY(),UntilEvening.ownChair(b,p.getUUID()).getZ()+.5);
+                h.assertTrue(!p.isSleeping()&&p.position().distanceTo(floor)<.3,"thrown back across their chair: "+(p.isSleeping()?"lying there":"")+" "+p.position().distanceTo(floor)+" from the floor they are held on");})
             .thenSucceed();
     }
 }

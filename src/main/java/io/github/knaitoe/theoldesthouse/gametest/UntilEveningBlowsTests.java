@@ -28,6 +28,7 @@ public final class UntilEveningBlowsTests {
     @AfterBatch(batch="until_evening_blows_readers") public static void readers(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_after_scene") public static void afterScene(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_outsiders") public static void outsiders(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_blows_held_down") public static void heldDown(ServerLevel l){UntilEveningTests.close();}
 
     /** A blow as the game lands it: the reader's attack on them. */
     static void blow(LiteraryTests.Fixture f,ServerPlayer p,int who){
@@ -235,6 +236,19 @@ public final class UntilEveningBlowsTests {
                 h.assertTrue(LowryRegard.of(f.base(P),c[0].getUUID(),LowryPeople.ODILE)<before[0],"Odile thinks less of the one who struck");})
             .thenWaitUntil(()->h.assertFalse(LowryBlows.readerDown(f.base(P),c[1].getUUID()),"up again"))
             .thenExecute(()->h.assertTrue(c[1].getForcedPose()==null,"let up"))
+            .thenSucceed();
+    }
+
+    /** 0.4.826: a reader who struck Gil and then, before Cope has reached them, is held down in the dark for stealing: Cope leaves them there. */
+    @GameTest(template="empty",batch="until_evening_blows_held_down",timeoutTicks=4000)
+    public static void copeLeavesOneHeldDown(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];int gil=LowryPeople.GIL;var laid=new int[1];
+        nearOther(h,f,c,"blowsheldown",gil)
+            .thenExecute(()->{var b=f.base(P);LowryHours.stage(b,3);blow(f,c[0],gil);h.assertTrue(LowryBeat.beatings(b)==1,"Cope comes");
+                LowryTheft.caught(b,c[0],LowryPeople.ODILE);h.assertTrue(LowryBox.down(b,c[0].getUUID())&&c[0].isSleeping(),"held down in the dark");UntilEveningEatenTests.lastFade(c[0]);})
+            .thenWaitUntil(()->{if(UntilEveningEatenTests.lastFade(c[0])!=null)laid[0]++;h.assertTrue(LowryBeat.beatings(f.base(P))==0,"Cope done with them");})
+            .thenIdle(2)
+            .thenExecute(()->{h.assertTrue(laid[0]==0,"pulled out of the dark for his blows and laid down again "+laid[0]+" times");h.assertTrue(c[0].isSleeping(),"still held down");})
             .thenSucceed();
     }
 }
