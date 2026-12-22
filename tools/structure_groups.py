@@ -132,11 +132,12 @@ def miscounted(workflow):
     """The steps that run some namespaces alone and do not hold the result against `count` for those very namespaces.
 
     A step that counts @GameTest( in files it names goes wrong as soon as a case of its namespace is written in another file, and as soon as
-    a case in one of its files is given another namespace (literary-gameplay in run 2318, multiplayer-story in run 2320: all passed, red)."""
+    a case in one of its files is given another namespace (literary-gameplay in run 2318, multiplayer-story in run 2320: all passed, red).
+    Cases picked by name (the_oldest_house_selected) are counted by their names."""
     wrong = []
     for step in re.split(r'\n      - ', workflow):
-        run = re.search(r'-PgameTestNamespaces=(\S+)', step)
-        if not run or 'declared' not in step:
+        run = re.search(r'-PgameTestNamespaces=(' + MOD + r'\S*)', step)
+        if not run or run.group(1) == MOD + '_selected':
             continue
         names = ','.join(name.removeprefix(MOD + '_') for name in run.group(1).split(','))
         if f"'tools/structure_groups.py','count','{names}']" not in step or '@GameTest' in step:

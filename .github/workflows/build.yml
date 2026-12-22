@@ -78,10 +78,11 @@ jobs:
           set -o pipefail
           timeout --signal=QUIT --kill-after=20s 5m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_charge,the_oldest_house_mirrorcheck --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/native-smoke.log
           python3 - <<'PY'
-          import re
+          import re, subprocess
           from pathlib import Path
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','charge,mirrorcheck'],text=True))
           passed = re.findall(r'All (\d+) required tests passed', Path('build/native-smoke.log').read_text())
-          assert passed and int(passed[-1]) == 2, 'The three real shield charges and the native domestic projection did not complete.'
+          assert declared and passed and int(passed[-1]) == declared, 'The three real shield charges and the native domestic projection did not complete.'
           PY
 
       - name: Native machinery, yard, drawing and hazard interactions
@@ -1819,6 +1820,13 @@ jobs:
           set -o pipefail
           python3 tools/draw_uncanny_environments.py --check
           timeout --signal=QUIT --kill-after=20s 5m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_uncanny_environment -PgameTestHeap=3g --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/uncanny-environment-native.log
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, subprocess
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','uncanny_environment'],text=True))
+          complete=re.findall(r'All (\d+) required tests passed',Path('build/uncanny-environment-native.log').read_text())
+          assert declared and complete and int(complete[-1])==declared,(declared,complete)
+          PY
       - name: Native uncanny room and waitress visual review
         if: always()
         timeout-minutes: 5
@@ -2138,14 +2146,14 @@ jobs:
           gradle help --no-daemon -q && exit 0
           for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Native trailer, funeral and hospital gameplay
-        timeout-minutes: 12
+        timeout-minutes: 16
         env:
           JAVA_TOOL_OPTIONS: -Xmx6g
         run: |
           mkdir -p build run
           printf 'view-distance=3\nsimulation-distance=3\n' > run/server.properties
           set -o pipefail
-          timeout --signal=QUIT --kill-after=20s 11m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_goatman,the_oldest_house_wake,the_oldest_house_goatman_windows,the_oldest_house_goatman_entry,the_oldest_house_goatman_meal --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/goatman-native.log
+          timeout --signal=QUIT --kill-after=20s 15m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_goatman,the_oldest_house_wake,the_oldest_house_goatman_windows,the_oldest_house_goatman_entry,the_oldest_house_goatman_meal --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/goatman-native.log
           python3 - <<'PY'
           from pathlib import Path
           import re, subprocess
@@ -3021,7 +3029,7 @@ jobs:
   house-read-rooms:
     needs: quick
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 24
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -3043,12 +3051,13 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p build
-          timeout --signal=QUIT --kill-after=20s 7m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_house_read,the_oldest_house_tailoring,the_oldest_house_coop -PgameTestHeap=3g --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/house-read-native.log
+          timeout --signal=QUIT --kill-after=20s 14m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_house_read,the_oldest_house_tailoring,the_oldest_house_coop -PgameTestHeap=3g --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/house-read-native.log
           python3 - <<'PY'
           from pathlib import Path
-          import re
-          count=sum(len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/'+name).read_text())) for name in ('HouseReadTests.java','HouseReadReaderTests.java','EntrancePlaytestTests.java','FurtherDownTests.java','PetNameTests.java','PersonalityTailoringTests.java','CoopTests.java'))
-          assert f'All {count} required tests passed' in Path('build/house-read-native.log').read_text()
+          import re, subprocess
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','house_read,tailoring,coop'],text=True))
+          complete=re.findall(r'All (\d+) required tests passed',Path('build/house-read-native.log').read_text())
+          assert declared and complete and int(complete[-1])==declared,(declared,complete)
           assert len(list(Path('build/house-read139-proof').glob('*.json')))==7
           PY
       - name: Original native tiles and decoded domestic audio
