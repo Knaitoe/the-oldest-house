@@ -189,34 +189,38 @@ public final class PeopleLightsTests {
     @GameTest(template="empty",batch="people_chair",timeoutTicks=2400)
     public static void theSpareChairRollsWhereItsRiderWalksAndNeverOffTheStudy(GameTestHelper h){
         var f=fixture(h);var p=f.player("people_rider",P);var b=f.base(P);var l=f.level(P);
+        // 0.4.826: moved by the keys its rider holds, as the game sends them. It was pushed and set down by the test itself, and so it was not seen that no key rocked it.
+        float[] keys={0,0};Vec3[] lip={null};h.onEachTick(()->{if(p.getVehicle() instanceof PeopleLightsChair)p.connection.handlePlayerInput(new ServerboundPlayerInputPacket(keys[0],keys[1],false,false));});
+        Supplier<Vec3> chair=()->p.getVehicle() instanceof PeopleLightsChair c?c.position().subtract(b.getX(),b.getY(),b.getZ()):Vec3.ZERO;java.util.function.IntSupplier pushes=()->p.getVehicle() instanceof PeopleLightsChair c?c.pushes():-1;
         // The chair is hers to sit in from the second day; before an evening begins, its first tick clears the lot.
         walkIn(h,f,p)
             .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.SECOND_DAY))
             .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.SECOND_DAY&&PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.SPARE_CHAIR)),PeopleLightsBlock.Kind.CHAIR),"the second day, her chair in the study"))
             .thenExecute(()->{at(f,p,-3.5,PeopleLightsSite.STUDY,-13.5,0,0);
-                var chair=PeopleLightsChair.sit(p,b,PeopleLightsSite.SPARE_CHAIR,Direction.SOUTH);
-                h.assertTrue(chair!=null&&p.getVehicle()==chair&&l.getBlockState(b.offset(PeopleLightsSite.SPARE_CHAIR)).isAir(),"the reader sits in the spare chair and the block is gone");
-                p.zza=1F;p.setYRot(0);})
-            .thenIdle(30)
-            .thenExecute(()->{var chair=(PeopleLightsChair)p.getVehicle();var r=chair.position().subtract(b.getX(),b.getY(),b.getZ());
-                h.assertTrue(r.z>-13.4&&r.z<=-11.6+1e-6&&r.y>=PeopleLightsSite.STUDY-.01,"rolled south toward the stair by walking, and stopped short of the lip: "+r);
-                for(int i=0;i<3;i++)chair.push(.3);var lip=chair.position().subtract(b.getX(),b.getY(),b.getZ());
-                h.assertTrue(chair.pushes()==3&&lip.z>-11.6&&lip.z<=-10.9+1e-6&&lip.y>=PeopleLightsSite.STUDY-.01,"three pushes bring it to the lip and no further: "+lip);
-                chair.haulBack();var back=chair.position().subtract(b.getX(),b.getY(),b.getZ());h.assertTrue(chair.pushes()==0&&back.z<lip.z-.9,"hauled back a block");
-                p.zza=0F;p.xxa=1F;p.setYRot(180);})
+                h.assertTrue(click(f,p,PeopleLightsSite.SPARE_CHAIR)&&p.getVehicle() instanceof PeopleLightsChair&&l.getBlockState(b.offset(PeopleLightsSite.SPARE_CHAIR)).isAir(),"the reader sits in the spare chair and the block is gone");
+                keys[1]=1F;p.setYRot(0);p.setXRot(0);})
+            .thenIdle(18)
+            .thenExecute(()->{var r=chair.get();h.assertTrue(pushes.getAsInt()==0&&r.z>-12.2&&r.z<=-11.6+1e-6&&r.y>=PeopleLightsSite.STUDY-.01,"rolled south toward the stair by walking, and stopped short of the lip: "+r);p.setYRot(180);})
+            // The review of 0.4.817: no push away from the lip; never over the rail's end; sat in again where it stands; a rider who logs out stands.
+            .thenIdle(8).thenExecute(()->p.setYRot(-90))
+            .thenWaitUntil(()->h.assertTrue(chair.get().x>.2,"rolled along to the rail: "+chair.get())).thenExecute(()->p.setYRot(0)).thenIdle(60)
+            .thenExecute(()->{var byRail=chair.get();h.assertTrue(pushes.getAsInt()==0&&byRail.z<-12.0&&floored(l,(PeopleLightsChair)p.getVehicle()),"held against the rail it does nothing, and the chair stays over the floor: "+byRail);p.setYRot(180);})
+            .thenIdle(8).thenExecute(()->p.setYRot(90))
+            .thenWaitUntil(()->h.assertTrue(chair.get().x<-2.1,"back along to the rail's end: "+chair.get())).thenExecute(()->p.setYRot(0))
+            .thenWaitUntil(()->h.assertTrue(p.getVehicle() instanceof PeopleLightsChair c&&c.atLip(),"and south to the lip: "+chair.get())).thenIdle(5)
+            .thenExecute(()->{var end=chair.get();h.assertTrue(end.z<=PeopleLightsChair.LIP_Z+1e-6&&floored(l,(PeopleLightsChair)p.getVehicle()),"at the rail's end the chair stops at the lip like anywhere over the stair: "+end);p.setYRot(90);})
+            .thenWaitUntil(()->h.assertTrue(chair.get().x<-3,"along the lip: "+chair.get())).thenExecute(()->p.setYRot(0))
+            .thenWaitUntil(()->h.assertTrue(pushes.getAsInt()==3,"held against the lip, it is pushed: "+pushes.getAsInt()))
+            .thenExecute(()->{lip[0]=chair.get();h.assertTrue(lip[0].z>-11.6&&lip[0].z<=-10.9+1e-6&&lip[0].y>=PeopleLightsSite.STUDY-.01,"three pushes bring it to the lip and no further: "+lip[0]);})
+            .thenWaitUntil(()->h.assertTrue(pushes.getAsInt()==0,"the push that would go over"))
+            .thenExecute(()->{var back=chair.get();h.assertTrue(back.z<lip[0].z-.9,"hauled back a block: "+back);keys[1]=0F;keys[0]=1F;p.setYRot(180);})
             .thenIdle(40)
-            .thenExecute(()->{var chair=(PeopleLightsChair)p.getVehicle();var r=chair.position().subtract(b.getX(),b.getY(),b.getZ());
-                h.assertTrue(PeopleLightsSite.onStudy(r),"strafing toward the rail's end never leaves the study floor: "+r);
-                chair.stand(p);h.assertTrue(p.getVehicle()==null&&!chair.isAlive()&&PeopleLightsBlock.is(l.getBlockState(b.offset(BlockPos.containing(r.x,PeopleLightsSite.STUDY,r.z))),PeopleLightsBlock.Kind.CHAIR),"standing up leaves the chair where it stood");
-                // The review of 0.4.817: sat in again where it stands; no push away from the lip; never over the rail's end; a rider who logs out stands.
+            .thenExecute(()->{var r=chair.get();h.assertTrue(PeopleLightsSite.onStudy(r),"strafing toward the rail's end never leaves the study floor: "+r);keys[0]=0F;
+                var c=(PeopleLightsChair)p.getVehicle();c.stand(p);h.assertTrue(p.getVehicle()==null&&!c.isAlive()&&PeopleLightsBlock.is(l.getBlockState(b.offset(BlockPos.containing(r.x,PeopleLightsSite.STUDY,r.z))),PeopleLightsBlock.Kind.CHAIR),"standing up leaves the chair where it stood");
                 h.assertTrue(click(f,p,BlockPos.containing(r.x,PeopleLightsSite.STUDY,r.z))&&p.getVehicle() instanceof PeopleLightsChair,"sat in it again where it stood");
-                var again=(PeopleLightsChair)p.getVehicle();again.setPos(b.getX()+1.5,b.getY()+PeopleLightsSite.STUDY,b.getZ()-12.2);p.setYRot(0);p.zza=0F;p.xxa=0F;
-                for(int i=0;i<4;i++)PeopleLights.rock(p,again);var byRail=again.position().subtract(b.getX(),b.getY(),b.getZ());
-                h.assertTrue(again.pushes()==0&&byRail.z<-12.0&&floored(l,again),"pushes away from the lip do nothing, and the chair stays over the floor: "+byRail);
-                again.setPos(b.getX()-2.2,b.getY()+PeopleLightsSite.STUDY,b.getZ()-12.5);p.zza=1F;p.setYRot(0);})
-            .thenIdle(40)
-            .thenExecute(()->{var again=(PeopleLightsChair)p.getVehicle();var end=again.position().subtract(b.getX(),b.getY(),b.getZ());p.zza=0F;
-                h.assertTrue(end.z<=PeopleLightsChair.LIP_Z+1e-6&&floored(l,again),"at the rail's end the chair stops at the lip like anywhere over the stair: "+end);
+                lip[0]=chair.get();p.setYRot(-90);p.setXRot(0);keys[1]=1F;})
+            .thenIdle(20)
+            .thenExecute(()->{var again=(PeopleLightsChair)p.getVehicle();var on=chair.get();keys[1]=0F;h.assertTrue(on.x>lip[0].x+1&&floored(l,again),"and it rolls on from there: from "+lip[0]+" to "+on);
                 PeopleLights.logout(new PlayerEvent.PlayerLoggedOutEvent(p));h.assertTrue(p.getVehicle()==null&&!again.isAlive(),"a rider who logs out stands, and the chair is put down");})
             .thenSucceed();
     }
@@ -352,7 +356,8 @@ public final class PeopleLightsTests {
 
     @GameTest(template="empty",batch="people_lip",timeoutTicks=6000)
     public static void theLipHaulsBackAndNeverLetsAReaderOver(GameTestHelper h){
-        var f=fixture(h);var p=f.player("people_lip",P);var b=f.base(P);var l=f.level(P);
+        var f=fixture(h);var p=f.player("people_lip",P);var b=f.base(P);var l=f.level(P);float[] key={0};double[] y={0};
+        h.onEachTick(()->{if(p.getVehicle() instanceof PeopleLightsChair)forward(p,key[0]);});
         walkIn(h,f,p)
             .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.STAN_MORNING))
             .thenWaitUntil(()->h.assertTrue(PeopleLights.stanActor(l,b)!=null&&PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.CAR_AT)),PeopleLightsBlock.Kind.TRUCK_FRONT),"Stan on the porch, his truck on the drive"))
@@ -369,10 +374,13 @@ public final class PeopleLightsTests {
                 h.assertTrue(f.own(p,P).getBoolean("LiedAtBreakfast")&&PeopleLightsSite.checkThere(l,b),"the lie, and Stan's check on the table");})
             .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.SECOND_DAY,"the second day"))
             .thenExecute(()->{at(f,p,-3.5,PeopleLightsSite.STUDY,-13.5,180,0);h.assertTrue(click(f,p,PeopleLightsSite.SPARE_CHAIR)&&p.getVehicle() instanceof PeopleLightsChair&&f.own(p,P).getBoolean("SatInHerChair"),"in her chair");
-                var chair=(PeopleLightsChair)p.getVehicle();PeopleLights.rock(p,chair);h.assertTrue(chair.pushes()==0&&!f.own(p,P).getBoolean("RockedAtTheLip"),"no push from the chair's spot: the lip is where it rocks");
-                chair.setPos(b.getX()-3.5,b.getY()+PeopleLightsSite.STUDY,b.getZ()+PeopleLightsChair.LIP_Z);for(int i=0;i<2;i++)PeopleLights.rock(p,chair);h.assertTrue(f.own(p,P).getBoolean("RockedAtTheLip")&&!f.own(p,P).getBoolean("PushedPast"),"rocking is counted; not yet over");
-                float y=(float)chair.getY();for(int i=0;i<3;i++)PeopleLights.rock(p,chair);
-                h.assertTrue(f.own(p,P).getBoolean("PushedPast")&&chair.pushes()==0&&chair.getY()>=y-.01&&chair.position().subtract(b.getX(),b.getY(),b.getZ()).z<-11.6&&p.hasEffect(MobEffects.CONFUSION),"the push that would go over is hauled back; he throws up");
+                var chair=(PeopleLightsChair)p.getVehicle();p.connection.handleInteract(ServerboundInteractPacket.createInteractionPacket(chair,false,InteractionHand.MAIN_HAND));h.assertTrue(chair.pushes()==0&&!f.own(p,P).getBoolean("RockedAtTheLip"),"no push from the chair's spot: the lip is where it rocks");
+                p.setYRot(0);p.setXRot(0);key[0]=1;})
+            .thenWaitUntil(()->h.assertTrue(p.getVehicle() instanceof PeopleLightsChair c&&c.pushes()==2,"held forward at the lip, it rocks"))
+            .thenExecute(()->{y[0]=p.getVehicle().getY();h.assertTrue(f.own(p,P).getBoolean("RockedAtTheLip")&&!f.own(p,P).getBoolean("PushedPast"),"rocking is counted; not yet over");})
+            .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("PushedPast"),"and is pushed on"))
+            .thenExecute(()->{key[0]=0;var chair=(PeopleLightsChair)p.getVehicle();
+                h.assertTrue(chair.pushes()==0&&chair.getY()>=y[0]-.01&&chair.position().subtract(b.getX(),b.getY(),b.getZ()).z<-11.6&&p.hasEffect(MobEffects.CONFUSION),"the push that would go over is hauled back; he throws up");
                 PeopleLights.skip(b,PeopleLights.BEAT*2);})
             .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.LAST_EVENING&&p.getVehicle()==null,"late lunch: just one more night; out of the chair"))
             .thenExecute(()->{h.assertTrue(l.getBlockState(b.offset(PeopleLightsSite.MAINTENANCE.get(0))).is(Blocks.OAK_DOOR)&&click(f,p,PeopleLightsSite.MAINTENANCE.get(0))&&f.own(p,P).getBoolean("DidTheMaintenance"),"the hinge screws, on a door that is there");
@@ -458,11 +466,13 @@ public final class PeopleLightsTests {
 
     @GameTest(template="empty",batch="people_two",timeoutTicks=6000)
     public static void twoReadersTheSecondSeesTheOtherAndIsNotAddressed(GameTestHelper h){
-        var f=fixture(h);var p=f.player("people_two_mark",P);var q=f.player("people_two_friend",P);var b=f.base(P);var l=f.level(P);
+        var f=fixture(h);var p=f.player("people_two_mark",P);var q=f.player("people_two_friend",P);var b=f.base(P);var l=f.level(P);float[] key={1};
+        h.onEachTick(()->{if(p.getVehicle() instanceof PeopleLightsChair)forward(p,key[0]);});
         walkIn(h,f,p,q)
             .thenExecute(()->{h.assertTrue("companion".equals(f.own(q,P).getString("Role")),"the second one in is a companion");PeopleLights.advance(l,b,PeopleLights.SECOND_DAY);})
             .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.SECOND_DAY&&!PeopleLights.asleep(p)&&!PeopleLights.asleep(q),"the second day, both awake"))
-            .thenExecute(()->{at(f,q,2.5,PeopleLightsSite.STUDY,-15.5,0,0);at(f,p,-3.5,PeopleLightsSite.STUDY,-13.5,180,0);h.assertTrue(click(f,p,PeopleLightsSite.SPARE_CHAIR),"Mark in the chair");var chair=(PeopleLightsChair)p.getVehicle();chair.setPos(b.getX()-3.5,b.getY()+PeopleLightsSite.STUDY,b.getZ()+PeopleLightsChair.LIP_Z);PeopleLights.rock(p,chair);})
+            .thenExecute(()->{at(f,q,2.5,PeopleLightsSite.STUDY,-15.5,0,0);at(f,p,-3.5,PeopleLightsSite.STUDY,-13.5,180,0);h.assertTrue(click(f,p,PeopleLightsSite.SPARE_CHAIR),"Mark in the chair");p.setYRot(0);p.setXRot(0);})
+            .thenWaitUntil(()->h.assertTrue(p.getVehicle() instanceof PeopleLightsChair c&&c.pushes()>0,"rolled to the lip, and rocked there")).thenExecute(()->key[0]=0)
             .thenWaitUntil(()->h.assertTrue(PeopleLights.likenessActor(l,b)!=null&&PeopleLights.seesTheOther(q)&&!PeopleLights.seesTheOther(p)&&f.own(q,P).getBoolean("SawTheOther")&&f.own(q,P).getBoolean("SawBehindTheChair"),"the other behind his chair: plain to the companion, not to Mark"))
             .thenExecute(()->{PeopleLights.advance(l,b,PeopleLights.LAST_EVENING);at(f,q,5.5,0,-9.5,0,0);})
             .thenWaitUntil(()->{var o=PeopleLights.likenessActor(l,b);h.assertTrue(PeopleLights.stage(b)==PeopleLights.LAST_EVENING&&o!=null&&o.position().subtract(b.getX(),b.getY(),b.getZ()).distanceTo(Vec3.atBottomCenterOf(PeopleLightsSite.LIKENESS_AT))<1&&PeopleLights.seesTheOther(q)&&!PeopleLights.seesTheOther(p),"the other at the loft rail all the last evening, plain to the companion, not to Mark");})
@@ -477,7 +487,9 @@ public final class PeopleLightsTests {
         var f=fixture(h);var p=f.player("people_pass_mark",P);var q=f.player("people_pass_next",P);var b=f.base(P);var l=f.level(P);
         walkIn(h,f,p,q)
             .thenExecute(()->{PeopleLights.advance(l,b,PeopleLights.FIRST_DAY);})
-            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.FIRST_DAY&&!PeopleLights.asleep(q),"the first day"))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.FIRST_DAY&&!PeopleLights.asleep(q)&&!PeopleLights.asleep(p),"the first day"))
+            .thenExecute(()->at(f,p,-3.5,3,-7.5,270,25))
+            .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("LookedOverTheRail"),"he looks down the well on the way up"))
             .thenExecute(()->f.leave(p))
             .thenWaitUntil(()->h.assertTrue(q.getUUID().equals(PeopleLights.mark(b))&&"mark".equals(f.own(q,P).getString("Role"))&&"mark".equals(f.own(p,P).getString("Role")),"Mark left; the next reader is Mark; the first keeps their record"))
             .thenExecute(()->f.leave(q))
@@ -485,7 +497,8 @@ public final class PeopleLightsTests {
             // The review of 0.4.817: a reader who starts over starts clean; the old Mark coming in second is a companion with nothing counted.
             .thenExecute(()->at(f,p,.5,0,-6.5,180,0))
             .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.PROLOGUE&&p.getUUID().equals(PeopleLights.mark(b)),"a new evening, and the first one in is Mark again"))
-            .thenExecute(()->at(f,q,.5,0,-6.5,180,0))
+            .thenIdle(5)
+            .thenExecute(()->{var own=f.own(p,P);h.assertTrue("mark".equals(own.getString("Role"))&&!own.getBoolean("LookedOverTheRail"),"and nothing of his last evening is in his record of this one: "+own);at(f,q,.5,0,-6.5,180,0);})
             .thenWaitUntil(()->h.assertTrue("companion".equals(f.own(q,P).getString("Role"))&&f.own(q,P).getInt("GotUpAfter")==-1,"the old Mark starts over as a companion, with nothing counted: "+f.own(q,P)))
             .thenSucceed();
     }
