@@ -8,12 +8,9 @@ import io.github.knaitoe.theoldesthouse.journal.JournalRegistry;
 import io.github.knaitoe.theoldesthouse.network.GroundingPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
-import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -47,7 +44,7 @@ public final class GroundingClient {
         if(settling>0){level=Math.max(0F,level-level/settling);settling--;if(settling==0)level=0;}
         else level+=(target-level)*.05F;
         if(level<.002F&&target<=0)level=0;
-        if(ring!=null&&(level<=0||mc.level!=ring.world)){mc.getSoundManager().stop(ring);ring=null;}
+        if(ring!=null&&(level<=0||mc.level!=ring.world||ring.lost())){mc.getSoundManager().stop(ring);ring=null;}
         if(ring==null&&strength()>0&&mc.level!=null&&mc.player!=null){ring=new Ring(mc.level);mc.getSoundManager().play(ring);}
     }
     /** The view is not quite steady: a slow, small drift, never a shake. */
@@ -58,9 +55,9 @@ public final class GroundingClient {
         e.setPitch(e.getPitch()+(Mth.sin(t*.17F+.6F)+.4F*Mth.sin(t*.29F))*a*.7F);
         e.setRoll(e.getRoll()+Mth.sin(t*.11F+2F)*a*.6F);
     }
-    private static final class Ring extends AbstractTickableSoundInstance {
+    private static final class Ring extends KeptLoop {
         final ClientLevel world;
-        Ring(ClientLevel w){super(JournalRegistry.STATIC.get(),SoundSource.MASTER,RandomSource.create());world=w;looping=true;relative=true;attenuation=SoundInstance.Attenuation.NONE;volume=.01F;x=y=z=0;}
+        Ring(ClientLevel w){super(JournalRegistry.STATIC.get(),SoundSource.MASTER);world=w;volume=.01F;}
         @Override public void tick(){if(level<=0||Minecraft.getInstance().level!=world){stop();return;}volume=Math.max(.001F,.16F*strength());}
     }
     @EventBusSubscriber(modid=TheOldestHouse.MOD_ID,bus=EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)

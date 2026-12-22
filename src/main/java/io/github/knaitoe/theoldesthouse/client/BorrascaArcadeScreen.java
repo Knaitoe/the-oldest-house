@@ -124,7 +124,7 @@ public final class BorrascaArcadeScreen extends Screen {
     static void rect(GuiGraphics g,float x,float y,float w,float h,int colour){g.fill(Math.round(x),Math.round(y),Math.round(x+w),Math.round(y+h),colour);}
 
     // ------------------------------------------------------------------------------------------------ DEEP SEAM
-    static void seam(GuiGraphics g,Font font,BorrascaArcade.DeepSeam s,int ticks){
+    static void seam(GuiGraphics g,Font font,BorrascaArcade.DeepSeam s,int ticks){Cells.draw(g,()->{
         rect(g,0,0,W,H,0xFF0E0A07);
         // The seam's walls going by: a scatter of lighter rock and coal glints.
         for(int i=0;i<60;i++){int hash=i*1103515245+12345;float x=(((hash>>>8)%(W+20))-s.dist*.6F)%(W+20);if(x<0)x+=W+20;int y=((hash>>>3)*31)%H;if(y<0)y+=H;rect(g,x-10,y,i%3==0?3:2,2,i%7==0?0xFF3A3A44:0xFF2A2018);}
@@ -154,7 +154,7 @@ public final class BorrascaArcadeScreen extends Screen {
         text(g,font,Integer.toString(s.score()),4,4,0xFFF0E8D0);
         for(int i=0;i<s.lives;i++){rect(g,W-12-i*12,6,9,4,0xFF8A8E96);rect(g,W-11-i*12,10,2,2,0xFF505058);rect(g,W-6-i*12,10,2,2,0xFF505058);}
         rect(g,W-46,16,40,3,0xFF201810);rect(g,W-46,16,s.light*.4F,3,s.light<25?0xFFE06040:0xFFF0C048);
-    }
+    });}
     /** Darkens everything outside a box, to build the lamp's light out of rings. */
     static void shadeOutside(GuiGraphics g,float x0,float y0,float x1,float y1,int colour){
         rect(g,0,0,W,Math.max(0,y0),colour);rect(g,0,y1,W,H-y1,colour);rect(g,0,Math.max(0,y0),Math.max(0,x0),y1-Math.max(0,y0),colour);rect(g,x1,Math.max(0,y0),W-x1,y1-Math.max(0,y0),colour);
@@ -162,7 +162,7 @@ public final class BorrascaArcadeScreen extends Screen {
 
     // ------------------------------------------------------------------------------------------------ BIG CAT
     static final int[][] FISH={{7,3,0xFFC8C040},{10,4,0xFF4A7A3A},{22,6,0xFF6A5E50},{9,5,0xFF2E4A26}};
-    static void cat(GuiGraphics g,Font font,BorrascaArcade.BigCat c,int ticks){
+    static void cat(GuiGraphics g,Font font,BorrascaArcade.BigCat c,int ticks){Cells.draw(g,()->{
         float dawn=Mth.clamp(c.ticks/(float)BorrascaArcade.LONGEST[BorrascaArcade.CAT],0,1);
         int sky=0xFF000000|lerp(0x0A0E24,0x5A4A6A,dawn);rect(g,0,0,W,BorrascaArcade.BigCat.SURFACE,sky);
         rect(g,160,6,6,6,0xFFE8E4C8);for(int i=0;i<10;i++)rect(g,(i*41)%W,(i*7)%14+2,1,1,0xFFC0C0D0);
@@ -179,14 +179,14 @@ public final class BorrascaArcadeScreen extends Screen {
         text(g,font,Integer.toString(c.score),4,4,0xFFF0F0F0);
         for(int i=0;i<c.worms;i++)rect(g,W-10-i*7,6,5,2,0xFFE08090);
         if(c.hooked>=0){rect(g,4,140,62,6,0xFF101010);rect(g,5,141,c.tension*.6F,4,c.tension>70?0xFFE04030:c.tension>40?0xFFE0B040:0xFF60C060);}
-    }
+    });}
     static void fish(GuiGraphics g,int kind,float x,float y,boolean right,int ticks){
         int w=FISH[kind][0],h=FISH[kind][1],colour=FISH[kind][2];float x0=x-w/2F,y0=y-h/2F;
         rect(g,x0,y0,w,h,colour);rect(g,right?x0-3:x0+w,y0+(ticks/6%2==0?0:1),3,h-1,colour);
         rect(g,right?x0+w-2:x0+1,y0+1,1,1,0xFF101010);
         if(kind==BorrascaArcade.BigCat.CATFISH){rect(g,right?x0+w:x0-4,y0+h-2,4,1,0xFF9A8E7E);rect(g,right?x0+w:x0-4,y0+h,3,1,0xFF9A8E7E);rect(g,x0+4,y0-1,w-8,1,0xFF4A4036);}
         if(kind==BorrascaArcade.BigCat.TURTLE){rect(g,x0+1,y0,w-2,2,0xFF4A6A36);rect(g,right?x0+w:x0-2,y0+2,2,2,0xFF5A7A46);}
-        if(kind==BorrascaArcade.BigCat.PERCH)for(int i=1;i<w-1;i+=2)rect(g,x0+i,y0,1,h,0xFF8A8A20);
+        if(kind==BorrascaArcade.BigCat.PERCH)Cells.draw(g,()->{for(int i=1;i<w-1;i+=2)rect(g,x0+i,y0,1,h,0xFF8A8A20);});
     }
     static int lerp(int a,int b,float t){int r=(int)Mth.lerp(t,a>>16&255,b>>16&255),gr=(int)Mth.lerp(t,a>>8&255,b>>8&255),bl=(int)Mth.lerp(t,a&255,b&255);return r<<16|gr<<8|bl;}
 }

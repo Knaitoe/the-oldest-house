@@ -2,13 +2,11 @@ package io.github.knaitoe.theoldesthouse.client;
 
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.RandomSource;
 
 /** One continuous, owner-only cabin whistle, following the actual acceleration. */
-final class BackseatWindSound extends AbstractTickableSoundInstance {
-    BackseatWindSound(){super(BackseatRegistry.WIND.get(),SoundSource.BLOCKS,RandomSource.create());looping=true;relative=true;attenuation=Attenuation.NONE;volume=.025F;pitch=.75F;}
+final class BackseatWindSound extends KeptLoop {
+    BackseatWindSound(){super(BackseatRegistry.WIND.get(),SoundSource.BLOCKS);volume=.025F;pitch=.75F;}
     void end(){stop();}
     @Override public boolean canStartSilent(){return true;}
     @Override public void tick(){

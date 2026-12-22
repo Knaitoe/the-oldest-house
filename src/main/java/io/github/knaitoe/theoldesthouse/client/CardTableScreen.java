@@ -86,10 +86,10 @@ public final class CardTableScreen extends Screen {
 
     void card(GuiGraphics g,int x,int y,int card){
         g.fill(x+2,y+3,x+CW+2,y+CH+3,0x70000000);
-        if(card<0){
+        if(card<0){Cells.draw(g,()->{
             g.fill(x,y,x+CW,y+CH,BACK_EDGE);g.fill(x+1,y+1,x+CW-1,y+CH-1,BACK);g.fill(x+3,y+3,x+CW-3,y+CH-3,BACK_EDGE);g.fill(x+4,y+4,x+CW-4,y+CH-4,BACK);
             for(int i=6;i<CW-6;i+=4)for(int j=6;j<CH-6;j+=4)if((i+j)/4%2==0)g.fill(x+i,y+j,x+i+2,y+j+2,BACK_LACE);
-            return;
+            });return;
         }
         int ink=InBetween.red(card)?RED:BLACK;String r=InBetween.rankName(card),s=InBetween.suitSign(card);
         g.fill(x,y,x+CW,y+CH,FACE_EDGE);g.fill(x+1,y+1,x+CW-1,y+CH-1,FACE);
@@ -121,8 +121,8 @@ public final class CardTableScreen extends Screen {
         }
         // Darker toward the edges, as if the light is on the cards.
         int band=Math.max(24,height/4);
-        g.fillGradient(0,0,width,band,0x90000000,0x00000000);g.fillGradient(0,height-band,width,height,0x00000000,0x90000000);
-        for(int i=0;i<band;i+=4){int a=(int)(0x90*(1-i/(float)band));g.fill(i,0,i+4,height,a<<24);g.fill(width-i-4,0,width-i,height,a<<24);}
+        Cells.draw(g,()->{g.fillGradient(0,0,width,band,0x90000000,0x00000000);g.fillGradient(0,height-band,width,height,0x00000000,0x90000000);
+        for(int i=0;i<band;i+=4){int a=(int)(0x90*(1-i/(float)band));g.fill(i,0,i+4,height,a<<24);g.fill(width-i-4,0,width-i,height,a<<24);}});
     }
     /** The layout drafted in chalk: a line round where the cards lie and round each card's place. */
     void outline(GuiGraphics g){
@@ -163,12 +163,12 @@ public final class CardTableScreen extends Screen {
     void flakes(GuiGraphics g,float partial){
         float f=snow(partial);float age=view.age()+ticks+partial;if(f<0||age<CardTables.SNOW_AFTER)return;
         int n=8+(int)(72*f);float t=age-CardTables.SNOW_AFTER;
-        for(int i=0;i<n;i++){
+        Cells.draw(g,()->{for(int i=0;i<n;i++){
             float x0=unit(view.snow(),i,1)*width,speed=.25F+.6F*unit(view.snow(),i,2),phase=unit(view.snow(),i,3)*(height+10);
             int size=unit(view.snow(),i,4)<.3F?2:1;
             float y=(phase+t*speed)%(height+10)-5,x=x0+Mth.sin((t+i*13)*.04F)*4;
             g.fill((int)x,(int)y,(int)x+size,(int)y+size,0xE0FFFFFF);
-        }
+        }});
     }
 
     /** The lowest edge of any button: the drift along the foot stays below it. */
@@ -176,7 +176,7 @@ public final class CardTableScreen extends Screen {
 
     void settled(GuiGraphics g,float partial){
         float f=snow(partial);if(f<=0)return;
-        int top=lowestButton()+1;float depth=2+14*f;
+        int top=lowestButton()+1;float depth=2+14*f;Cells.draw(g,()->{
         for(int x=0;x<width;x+=2){
             float wave=.6F+.25F*Mth.sin(x*.05F+unit(view.snow(),x/16,5)*6)+.15F*unit(view.snow(),x/4,6);
             int y=Math.max(top,height-(int)(depth*wave));if(y>=height)continue;
@@ -187,5 +187,6 @@ public final class CardTableScreen extends Screen {
         for(int cx:cardXs()){int y=cardY();
             for(int i=1;i<CW-1;i++){int h=Math.max(1,(int)(cap*(.55F+.45F*unit(view.snow(),cx+i/3,7))));if(i<3||i>CW-4)h=Math.max(1,h-1);g.fill(cx+i,y-h,cx+i+1,y,SNOW);}
         }
+        });
     }
 }

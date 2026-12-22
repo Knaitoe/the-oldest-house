@@ -119,7 +119,7 @@ public final class PolybiusScreen extends Screen {
     }
 
     // ------------------------------------------------------------------------------------------------ Mothlight
-    void moth(GuiGraphics g,PolybiusGames.Moth m){
+    void moth(GuiGraphics g,PolybiusGames.Moth m){Cells.draw(g,()->{
         float LX=PolybiusGames.Moth.LX,LY=PolybiusGames.Moth.LY,LAMP=PolybiusGames.Moth.LAMP;
         rect(g,0,0,W,H,0xFF06060E);
         for(int r=26;r>LAMP;r-=4)rect(g,LX-r,LY-r*.8F,r*2,r*1.6F,0x10F0D080);
@@ -128,10 +128,10 @@ public final class PolybiusScreen extends Screen {
         for(var b:m.bats){boolean up=(ticks/4)%2==0;rect(g,b[0]-1,b[1]-1,3,3,0xFF302838);rect(g,b[0]-4,b[1]+(up?-2:0),3,2,0xFF302838);rect(g,b[0]+2,b[1]+(up?-2:0),3,2,0xFF302838);}
         if(m.hurt%8<4){rect(g,m.x-1,m.y-1,3,3,0xFFC8B8A0);rect(g,m.x-3,m.y-2+(ticks/3%2),2,3,0xFFE8DCC8);rect(g,m.x+2,m.y-2+(ticks/3%2),2,3,0xFFE8DCC8);}
         text(g,Integer.toString(m.score),4,4,0xFFFFFFFF);for(int i=0;i<m.lives;i++)rect(g,W-10-i*8,5,5,4,0xFFE8DCC8);
-    }
+    });}
 
     // ------------------------------------------------------------------------------------------------ Undertow
-    void undertow(GuiGraphics g,PolybiusGames.Undertow u){
+    void undertow(GuiGraphics g,PolybiusGames.Undertow u){Cells.draw(g,()->{
         float Y=PolybiusGames.Undertow.Y;
         for(int y=0;y<H;y+=10)rect(g,0,y,W,10,0xFF000000|(8+y/12)<<8|(12+y/8));
         for(var d:u.debris){rect(g,d[0],d[1],d[2],6,0xFF4A3A2A);rect(g,d[0]+1,d[1]+1,d[2]-2,1,0xFF6A5A42);}
@@ -139,10 +139,10 @@ public final class PolybiusScreen extends Screen {
         if(u.hurt%6<3){rect(g,u.x-3,Y-2,6,4,0xFFD8C0A0);rect(g,u.x-5+(ticks/5%2)*2,Y+2,2,3,0xFFD8C0A0);rect(g,u.x+3-(ticks/5%2)*2,Y+2,2,3,0xFFD8C0A0);}
         rect(g,4,4,52,5,0xFF203040);rect(g,5,5,Math.max(0,u.air)/2,3,u.air<25?0xFFE06060:0xFF80D0F0);
         text(g,Integer.toString(u.score),W-4-font.width(Integer.toString(u.score)),3,0xFFFFFFFF);
-    }
+    });}
 
     // ------------------------------------------------------------------------------------------------ Signal
-    void signal(GuiGraphics g,PolybiusGames.Signal s){
+    void signal(GuiGraphics g,PolybiusGames.Signal s){Cells.draw(g,()->{
         rect(g,0,0,W,H,0xFF0C0A08);
         rect(g,8,60,184,30,0xFF2A2218);rect(g,10,62,180,26,0xFFD8C890);
         for(int i=0;i<=18;i++)rect(g,10+i*10,i%2==0?62:66,1,i%2==0?8:4,0xFF3A3020);
@@ -153,11 +153,11 @@ public final class PolybiusScreen extends Screen {
         text(g,Integer.toString(s.score),6,6,0xFFFFFFFF);
         // the snow, when the station is lost
         if(Math.abs(s.needle-s.centre)>half)for(int i=0;i<40;i++)rect(g,fx.nextInt(W),fx.nextInt(50),1,1,0x60FFFFFF);
-    }
+    });}
 
     // ------------------------------------------------------------------------------------------------ the black cabinet
     int colour(float t){float h=(ticks*.002F+t)%1;int r=(int)(80+60*Mth.sin(h*Mth.TWO_PI)),gr=(int)(170+60*Mth.sin(h*Mth.TWO_PI+2)),b=(int)(150+80*Mth.sin(h*Mth.TWO_PI+4));return 0xFF000000|r<<16|gr<<8|b;}
-    void spiral(GuiGraphics g,PolybiusGames.Spiral s){
+    void spiral(GuiGraphics g,PolybiusGames.Spiral s){Cells.draw(g,()->{
         float CX=PolybiusGames.Spiral.CX,CY=PolybiusGames.Spiral.CY,A=PolybiusGames.Spiral.A,B=PolybiusGames.Spiral.B,TURNS=PolybiusGames.Spiral.TURNS;
         rect(g,0,0,W,H,0xFF000000);
         for(float t=0;t<TURNS*Mth.TWO_PI;t+=.045F){float rr=A+B*t,a=t+s.rot;rect(g,CX+rr*Mth.cos(a),CY+rr*Mth.sin(a),1,1,colour(t/40));}
@@ -166,5 +166,5 @@ public final class PolybiusScreen extends Screen {
         if(s.word!=null&&s.ticks-s.wordAt<(gentle?14:2))centred(g,s.word,(int)CY-4,gentle?0x40FFFFFF:0xFFFFFFFF);
         if(taken&&s.ticks>=90){rect(g,0,0,W,H,0xC0000000);centred(g,name.toUpperCase(Locale.ROOT),60,0xFFB0FFE0);centred(g,"PLAY AGAIN",76,0xFFB0FFE0);}
         String count=String.format(Locale.ROOT,"%06d",s.score*7+plays*1000);text(g,count,4,4,0xFF406050);
-    }
+    });}
 }

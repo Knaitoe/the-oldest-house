@@ -105,7 +105,7 @@ public final class PhonePlaybackScreen extends Screen {
         return x>w-.35F?mix(c,0xffb8bcae,.18F):x<.35F-w?mix(c,0xff000000,.3F):c;
     }
     /** A picture drawn into a box: cells, then grain, scanlines, a dark edge and the crack across the glass. */
-    static void picture(GuiGraphics g,int x0,int y0,int w,int h,Shot shot,Shot previous,float fade,float t){
+    static void picture(GuiGraphics g,int x0,int y0,int w,int h,Shot shot,Shot previous,float fade,float t){Cells.draw(g,()->{
         for(int y=0;y<ROWS;y++)for(int x=0;x<COLS;x++){
             float u=(x+.5F)/COLS,v=(y+.5F)/ROWS;int c=cell(shot,u,v,t,x,y);if(previous!=null&&fade<1)c=mix(cell(previous,u,v,t,x,y),c,fade);
             float grain=(hash(x,y,(int)t*31)-.5F)*.09F;float edge=Math.max(Math.abs(u-.5F)*1.6F,Math.abs(v-.5F)*1.9F);float dark=Mth.clamp((edge-.55F)*1.4F,0,.6F)+(y%3==0?.06F:0);
@@ -115,8 +115,8 @@ public final class PhonePlaybackScreen extends Screen {
         // The crack: from the lower left corner into the glass, with two branches.
         int[][] crack={{0,46},{14,40},{23,41},{31,33},{40,30},{52,24}, {23,41},{27,50},{31,54}, {31,33},{29,22},{33,12}};
         for(int i=0;i+1<crack.length;i++){if(i==5||i==8)continue;line(g,x0+crack[i][0]*w/COLS,y0+crack[i][1]*h/ROWS,x0+crack[i+1][0]*w/COLS,y0+crack[i+1][1]*h/ROWS,0x8CDDE6E8);}
-    }
-    static void line(GuiGraphics g,int x0,int y0,int x1,int y1,int c){int steps=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(int i=0;i<=steps;i++){int x=x0+(x1-x0)*i/Math.max(1,steps),y=y0+(y1-y0)*i/Math.max(1,steps);g.fill(x,y,x+1,y+1,c);}}
+    });}
+    static void line(GuiGraphics g,int x0,int y0,int x1,int y1,int c){Cells.draw(g,()->{int steps=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(int i=0;i<=steps;i++){int x=x0+(x1-x0)*i/Math.max(1,steps),y=y0+(y1-y0)*i/Math.max(1,steps);g.fill(x,y,x+1,y+1,c);}});}
 
     int index(){return proof>=0?Math.min(proof,Math.max(0,frames.size()-1)):Math.min(age/FRAME,Math.max(0,frames.size()-1));}
     boolean ended(){return proof<0&&age>=frames.size()*FRAME;}

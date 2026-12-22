@@ -45,10 +45,10 @@ public final class CompanionWheel extends Screen {
     }
     @Override public void render(GuiGraphics gui,int mouseX,int mouseY,float partial) {
         int cx=width/2,cy=height/2,r=radius(),offset=(int)(r*.65),hover=selection(mouseX,mouseY);
-        for(int y=-r;y<=r;y++) {
+        Cells.draw(gui,()->{for(int y=-r;y<=r;y++) {
             int span=(int)Math.sqrt(r*r-y*y);
             gui.fill(cx-span,cy+y,cx+span+1,cy+y+1,0xFF171B1C);
-        }
+        }});
         gui.fill(cx-1,cy-r+6,cx+1,cy+r-5,0xFF424941);
         gui.fill(cx-r+6,cy-1,cx+r-5,cy+1,0xFF424941);
         var entity=minecraft.level==null?null:minecraft.level.getEntity(entityId);

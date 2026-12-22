@@ -3,6 +3,7 @@ package io.github.knaitoe.theoldesthouse.client;
 import com.mojang.blaze3d.systems.RenderSystem;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.PellCutPayload;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -41,18 +42,21 @@ public final class PellCutClient {
                 if(under>0)g.fill(0,0,w,h,under<<24);
                 float strength=left*Comfort.effects();if(strength<=0)return;
                 RenderSystem.enableBlend();
-                var r=RandomSource.create(net.minecraft.Util.getMillis()/40);
-                int cell=3;
-                for(int y=0;y<h;y+=cell){
-                    boolean band=r.nextInt(16)==0;int shift=band?r.nextInt(9)-4:0;
-                    for(int x=0;x<w;x+=cell){
-                        if(r.nextFloat()>strength)continue;
-                        int v=50+r.nextInt(206);int a=(int)(Mth.clamp(strength*(band?1.1F:.9F),0F,1F)*255);
-                        g.fill(x+shift,y,x+shift+cell,y+cell,(a<<24)|(v<<16)|(v<<8)|v);
-                    }
-                }
+                snow(g,w,h,strength,RandomSource.create(net.minecraft.Util.getMillis()/40));
                 RenderSystem.disableBlend();
             });
         }
+        /** The static at a strength, a square at a time. */
+        static void snow(GuiGraphics g,int w,int h,float strength,RandomSource r){Cells.draw(g,()->{
+            int cell=3;
+            for(int y=0;y<h;y+=cell){
+                boolean band=r.nextInt(16)==0;int shift=band?r.nextInt(9)-4:0;
+                for(int x=0;x<w;x+=cell){
+                    if(r.nextFloat()>strength)continue;
+                    int v=50+r.nextInt(206);int a=(int)(Mth.clamp(strength*(band?1.1F:.9F),0F,1F)*255);
+                    g.fill(x+shift,y,x+shift+cell,y+cell,(a<<24)|(v<<16)|(v<<8)|v);
+                }
+            }
+        });}
     }
 }

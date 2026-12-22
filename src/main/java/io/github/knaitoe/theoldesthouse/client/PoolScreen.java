@@ -61,7 +61,7 @@ public final class PoolScreen extends Screen {
         // The aim line and the cue, on this reader's shot.
         if(mine&&(!hand||placed)){
             double[] hit=PoolScreen.firstHit(game,cx,cy,aim);
-            for(double d=PoolGame.R*2;d<hit[0];d+=5){double px=cx+Math.cos(aim)*d,py=cy+Math.sin(aim)*d;g.fill((int)sx(px),(int)sy(py),(int)sx(px)+1,(int)sy(py)+1,0x90FFFFFF);}
+            Cells.draw(g,()->{for(double d=PoolGame.R*2;d<hit[0];d+=5){double px=cx+Math.cos(aim)*d,py=cy+Math.sin(aim)*d;g.fill((int)sx(px),(int)sy(py),(int)sx(px)+1,(int)sy(py)+1,0x90FFFFFF);}});
             if(hit[1]>=0)disc(g,BALL,cx+Math.cos(aim)*hit[0],cy+Math.sin(aim)*hit[0],PoolGame.R,0x60FFFFFF);
             cue(g,cx,cy,aim,power());
         }

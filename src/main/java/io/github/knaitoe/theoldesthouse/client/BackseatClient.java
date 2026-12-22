@@ -62,7 +62,7 @@ public final class BackseatClient {
         if(mc.player==null||!mc.player.isAlive()||!(mc.player.getVehicle() instanceof BackseatSeat seat)||seat.owner().filter(mc.player.getUUID()::equals).isEmpty()){restore();return;}
         if(previous==null)previous=mc.options.getCameraType();mc.options.setCameraType(CameraType.FIRST_PERSON);
         var car=driving();
-        if(car!=null&&car.phase==BackseatCarBlock.Car.REVEAL){if(wind==null||wind.isStopped()){wind=new BackseatWindSound();wind.tick();mc.getSoundManager().play(wind);}}
+        if(car!=null&&car.phase==BackseatCarBlock.Car.REVEAL){if(wind==null||wind.lost()){wind=new BackseatWindSound();wind.tick();mc.getSoundManager().play(wind);}}
         else if(wind!=null){wind.end();mc.getSoundManager().stop(wind);wind=null;}
     }
     @SubscribeEvent public static void fov(ViewportEvent.ComputeFov e){if(e.usedConfiguredFov()&&driving()!=null)e.setFOV(e.getFOV()+5*cameraPullback((float)e.getPartialTick())/.18);}

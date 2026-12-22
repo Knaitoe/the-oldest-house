@@ -59,7 +59,7 @@ public final class ElkDragClient {
         var g=e.getGuiGraphics();int w=mc.getWindow().getGuiScaledWidth(),h=mc.getWindow().getGuiScaledHeight();
         g.fill(0,0,w,h,((int)(alpha*255)<<24)|0x050101);
         // A dark red-black edge closing in, thickest while dragged.
-        if(active()&&phase==1){int edge=Math.max(8,h/5);for(int i=0;i<edge;i+=2){int a=(int)(150*(1-i/(float)edge));int c=(a<<24)|0x1a0303;g.fill(0,i,w,i+2,c);g.fill(0,h-i-2,w,h-i,c);g.fill(i,0,i+2,h,c);g.fill(w-i-2,0,w-i,h,c);}}
+        if(active()&&phase==1){int edge=Math.max(8,h/5);Cells.draw(g,()->{for(int i=0;i<edge;i+=2){int a=(int)(150*(1-i/(float)edge));int c=(a<<24)|0x1a0303;g.fill(0,i,w,i+2,c);g.fill(0,h-i-2,w,h-i,c);g.fill(i,0,i+2,h,c);g.fill(w-i-2,0,w-i,h,c);}});}
     }
     /** The body bumps over the ground on every heave and rolls a little; the reader cannot steer. */
     @SubscribeEvent public static void camera(ViewportEvent.ComputeCameraAngles e){

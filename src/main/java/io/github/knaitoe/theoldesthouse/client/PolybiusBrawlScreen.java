@@ -103,7 +103,7 @@ public final class PolybiusBrawlScreen extends Screen {
         g.drawString(font,hint,(width-font.width(hint))/2,y0+sh+10,0xFF9A8A70,false);
     }
     /** The street: night sky, a row of houses with their windows lit going by as the waves go on, the sidewalk and the kerb. */
-    void street(GuiGraphics g){
+    void street(GuiGraphics g){Cells.draw(g,()->{
         g.fill(0,0,W,PolybiusBrawl.TOP-14,0xFF0A0C1E);
         int shift=(state.getInt("Wave")*37)%60;
         for(int i=-1;i<6;i++){int x=i*44-shift%44,top=22+((i+state.getInt("Wave"))*13&15);
@@ -113,7 +113,7 @@ public final class PolybiusBrawlScreen extends Screen {
         g.fill(0,PolybiusBrawl.TOP-10,W,H,0xFF2C2C30);
         for(int x=0;x<W;x+=20)g.fill(x,PolybiusBrawl.TOP-10,x+1,H,0xFF242428);
         g.fill(0,H-6,W,H,0xFF55504A);
-    }
+    });}
     /** Where a body's parts are in its picture: the picture's height, then each leg's and arm's front face and their widths. */
     record Rig(int texH,int legW,int legRU,int legRV,int legLU,int legLV,int armW,int armRU,int armRV,int armLU,int armLV,boolean overlay){}
     static final Rig PLAYER=new Rig(64,4,4,20,20,52,4,44,20,36,52,true),SKELETON_RIG=new Rig(32,2,2,18,2,18,2,42,18,42,18,false),
@@ -299,11 +299,11 @@ public final class PolybiusBrawlScreen extends Screen {
         if(kind==PolybiusBrawl.POTION)bottle(g,true,x,y-16-lift,7,ticks*24%360,HARM_TINT);else icon(g,TNT,x,y-16-lift,7,ticks*18%360,-1);
     }
     /** A splash, a blast or an enderman's step, a ring that widens and fades over half a second. */
-    void ring(GuiGraphics g,CompoundTag c){
+    void ring(GuiGraphics g,CompoundTag c){Cells.draw(g,()->{
         float x=c.getInt("X")/4F,y=c.getInt("Y")/4F;int age=c.getInt("Age"),kind=c.getInt("Kind");float r=c.getInt("R")*Math.min(1,age/6F);
         int colour=switch(kind){case 1->0xF070A0;case 2->0xFF9030;case 3->0xA040FF;default->0xC050E0;};int alpha=Math.max(0,220-age*20);
         for(int i=0;i<36;i++){double a=Math.PI*2*i/36;int px=Math.round((float)(x+Math.cos(a)*r)),py=Math.round((float)(y-8+Math.sin(a)*r/1.5));g.fill(px,py,px+1,py+1,alpha<<24|colour);}
-    }
+    });}
     /** This screen's own fighter while it waits to come back in with lives left, or null. */
     CompoundTag waiting(){
         for(Tag t:state.getList("Fighters",Tag.TAG_COMPOUND)){var c=(CompoundTag)t;if(c.getInt("Seat")==seat&&c.getInt("Respawn")>0)return c;}
@@ -323,10 +323,7 @@ public final class PolybiusBrawlScreen extends Screen {
             g.pose().pushPose();g.pose().translate(x+9,2,0);g.pose().scale(.5F,.5F,1);
             g.drawString(font,name,0,0,COLOURS[i],false);g.drawString(font,Integer.toString(c.getInt("Score")),0,10,0xFFE0E0E0,false);
             g.pose().popPose();
-            int max=Math.max(1,c.getInt("Max")),wait=Math.max(1,c.getInt("Wait"));
-            g.fill(x+31,3,x+48,5,0xFF401010);g.fill(x+31,3,x+31+17*Math.max(0,c.getInt("Hp"))/max,5,0xFFE04030);
-            g.fill(x+31,6,x+48,7,0xFF102040);g.fill(x+31,6,x+31+17*(wait-c.getInt("Special"))/wait,7,0xFF40A0F0);
-            for(int l=0;l<Math.min(4,c.getInt("Lives"));l++)g.fill(x+31+l*4,9,x+34+l*4,12,COLOURS[i]);
+            bars(g,x,c,COLOURS[i]);
             float bx=x+11;
             if(c.getInt("Swift")>0){bottle(g,false,bx,15.5F,5,0,SWIFT_TINT);bx+=5;}
             if(c.getInt("Strong")>0){bottle(g,false,bx,15.5F,5,0,STRENGTH_TINT);bx+=5;}
@@ -338,5 +335,12 @@ public final class PolybiusBrawlScreen extends Screen {
         else if(waiting()!=null)centred(g,"BACK IN "+(waiting().getInt("Respawn")/20+1)+"   < "+PolybiusBrawl.CLASS_NAMES[waiting().getInt("Class")]+" >",60,0xFFFFE060);
         else if(banner>0)centred(g,"WAVE "+state.getInt("Wave")+(state.getInt("Wave")%5==0?"  -  SOMETHING TALL":""),60,0xFFFFE060);
     }
+    /** A panel's health, its special's wait and its lives. */
+    private static void bars(GuiGraphics g,int x,CompoundTag c,int colour){Cells.draw(g,()->{
+        int max=Math.max(1,c.getInt("Max")),wait=Math.max(1,c.getInt("Wait"));
+        g.fill(x+31,3,x+48,5,0xFF401010);g.fill(x+31,3,x+31+17*Math.max(0,c.getInt("Hp"))/max,5,0xFFE04030);
+        g.fill(x+31,6,x+48,7,0xFF102040);g.fill(x+31,6,x+31+17*(wait-c.getInt("Special"))/wait,7,0xFF40A0F0);
+        for(int l=0;l<Math.min(4,c.getInt("Lives"));l++)g.fill(x+31+l*4,9,x+34+l*4,12,colour);
+    });}
     void centred(GuiGraphics g,String s,int y,int colour){g.drawString(font,s,(W-font.width(s))/2,y,colour,true);}
 }

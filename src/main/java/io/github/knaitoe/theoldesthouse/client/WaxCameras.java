@@ -133,9 +133,9 @@ public final class WaxCameras {
                     g.fill(px+1,py+1,px+w-1,py+h-1,0xff070908);
                     if(i!=selected)g.drawCenteredString(font,"NO FEED",px+w/2,py+h/2-4,0xff4a524c);
                 }
-                for(int line=py;line<py+h;line+=3)g.fill(px,line,px+w,line+1,0x2a000000);
                 int edge=i==selected?0xffe6e2b8:0xff3a423c;
-                g.fill(px,py,px+w,py+1,edge);g.fill(px,py+h-1,px+w,py+h,edge);g.fill(px,py,px+1,py+h,edge);g.fill(px+w-1,py,px+w,py+h,edge);
+                Cells.draw(g,()->{for(int line=py;line<py+h;line+=3)g.fill(px,line,px+w,line+1,0x2a000000);
+                    g.fill(px,py,px+w,py+1,edge);g.fill(px,py+h-1,px+w,py+h,edge);g.fill(px,py,px+1,py+h,edge);g.fill(px+w-1,py,px+w,py+h,edge);});
                 g.drawString(font,"CAM "+(i+1)+"  "+NAMES[i],px+4,py+4,i==selected?0xffe6e2b8:0xffb9c2b9,false);
                 if(i==selected)g.drawString(font,"LIVE  "+time,px+w-4-font.width("LIVE  "+time),py+h-12,0xffd9a08a,false);
             }
@@ -144,10 +144,10 @@ public final class WaxCameras {
             g.drawCenteredString(font,"Something's moved",width/2,by+3,0xffe6e2b8);
             super.render(g,mx,my,partial);
         }
-        private void snow(GuiGraphics g,int x,int y,int w,int h,long t){
+        private void snow(GuiGraphics g,int x,int y,int w,int h,long t){Cells.draw(g,()->{
             long seed=t*7919;
             for(int yy=y+1;yy<y+h-1;yy+=3)for(int xx=x+1;xx<x+w-1;xx+=3){seed=seed*6364136223846793005L+1442695040888963407L;int v=(int)((seed>>>40)&255);g.fill(xx,yy,Math.min(xx+3,x+w-1),Math.min(yy+3,y+h-1),0xff000000|v<<16|v<<8|v);}
-        }
+        });}
     }
     public static void clear(){
         var mc=Minecraft.getInstance();for(int i=0;i<FEEDS;i++){if(ids[i]!=null)mc.getTextureManager().release(ids[i]);ids[i]=null;images[i]=null;frames[i]=0;}

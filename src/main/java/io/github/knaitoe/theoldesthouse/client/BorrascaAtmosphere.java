@@ -14,7 +14,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.*;
 import net.minecraft.util.*;
@@ -32,7 +31,6 @@ public final class BorrascaAtmosphere {
     private static BorrascaViewPayload state;
     private static ClientLevel world;
     private static Loop clear,muffled,wind;
-    private static int retry;
     private static long received;
     private record SheriffLens(Vec3 position,Vec3 direction){}
     private static SheriffLens sheriffLens;
@@ -64,9 +62,10 @@ public final class BorrascaAtmosphere {
     public static boolean playing(){var mc=Minecraft.getInstance();return clear!=null&&muffled!=null&&mc.getSoundManager().isActive(clear)&&mc.getSoundManager().isActive(muffled);}
     public static long time(long normal){return !active()?normal:switch(state.visit()){case 1->10000;case 2->11500;case 3->800;default->18000;};}
     public static BlockPos source(){return state==null?BlockPos.ZERO:state.source();}
-    private static void stop(){var mc=Minecraft.getInstance();for(var s:new Loop[]{clear,muffled,wind})if(s!=null)mc.getSoundManager().stop(s);clear=muffled=wind=null;retry=0;}
+    private static void stop(){var mc=Minecraft.getInstance();for(var s:new Loop[]{clear,muffled,wind})if(s!=null)mc.getSoundManager().stop(s);clear=muffled=wind=null;}
     @SubscribeEvent public static void tick(ClientTickEvent.Post e){var mc=Minecraft.getInstance();if(!active()){stop();state=null;world=null;return;}mc.getMusicManager().stopPlaying();
-        if(clear!=null&&mc.options.getSoundSourceVolume(SoundSource.MASTER)>0&&mc.options.getSoundSourceVolume(SoundSource.AMBIENT)>0&&!playing()){if(++retry>=40)stop();}else retry=0;
+        // The two of the grinder run in step, so all three begin again together.
+        if(clear!=null&&(clear.lost()|muffled.lost()|wind.lost()))stop();
         if(clear==null){clear=new Loop(BorrascaRegistry.GRINDER.get(),0);muffled=new Loop(BorrascaRegistry.GRINDER_MUFFLED.get(),1);wind=new Loop(BorrascaRegistry.TOWN_WIND.get(),2);mc.getSoundManager().play(clear);mc.getSoundManager().play(muffled);mc.getSoundManager().play(wind);}
     }
     @SubscribeEvent public static void choose(SelectMusicEvent e){if(active())e.setMusic(null);}
@@ -113,9 +112,9 @@ public final class BorrascaAtmosphere {
         for(int i=0;i<=16;i++){double a=i*Math.PI/8;var end=start.add(direction.scale(length)).add(side.scale(Math.cos(a)*radius)).add(up.scale(Math.sin(a)*radius));var hit=mc.level.clip(new ClipContext(start,end,ClipContext.Block.VISUAL,ClipContext.Fluid.NONE,mc.player));ring[i]=hit.getType()==HitResult.Type.MISS?end:hit.getLocation();}
         pose.pushPose();pose.translate(-camera.x,-camera.y,-camera.z);for(int i=0;i<16;i++){for(var at:new Vec3[]{start,ring[i],ring[i+1],start})v.addVertex(pose.last(),(float)at.x,(float)at.y,(float)at.z).setColor(240,232,202,(int)(opacity*255));}pose.popPose();buffers.endBatch(type);
     }
-    private static final class Loop extends AbstractTickableSoundInstance {
+    private static final class Loop extends KeptLoop {
         final int band;
-        Loop(SoundEvent event,int band){super(event,SoundSource.AMBIENT,RandomSource.create());this.band=band;looping=true;delay=0;relative=band==2;attenuation=Attenuation.NONE;volume=.001F;}
+        Loop(SoundEvent event,int band){super(event,SoundSource.AMBIENT);this.band=band;relative=band==2;volume=.001F;}
         @Override public boolean canStartSilent(){return true;}
         @Override public void tick(){if(!active()){stop();return;}var mc=Minecraft.getInstance();var p=mc.player;var at=state.source().getCenter();x=band==2?0:at.x;y=band==2?0:at.y;z=band==2?0:at.z;
             double distance=p.getEyePosition().distanceTo(at);var obstruction=mc.level.clip(new ClipContext(p.getEyePosition(),at,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));boolean enclosed=!mc.level.canSeeSky(p.blockPosition())||obstruction.getType()!=HitResult.Type.MISS&&!obstruction.getBlockPos().equals(state.source());

@@ -34,7 +34,7 @@ public final class JournalPageRenderer {
     static int width(Font font,String text,Style hand){return font.width(FormattedText.of(text,hand));}
 
     /** The paper, its rules and, by wear: water rings, a dog-eared corner, swollen ripples, then a tide line and a torn corner. */
-    public static void paper(GuiGraphics g,int x,int y,boolean left,boolean cover,int wear,int seed){
+    public static void paper(GuiGraphics g,int x,int y,boolean left,boolean cover,int wear,int seed){Cells.draw(g,()->{
         g.fill(x,y,x+W,y+H,cover?ENDPAPER:PAPER);
         // The gutter's shadow.
         for(int i=0;i<6;i++){int a=(6-i)*7;int gx=left?x+W-1-i:x+i;g.fill(gx,y,gx+1,y+H,a<<24);}
@@ -54,10 +54,10 @@ public final class JournalPageRenderer {
             // The torn corner, at the page's foot on its outer edge.
             for(int i=0;i<18;i++){int cx=left?x+i:x+W-1-i;int h=18-i+(i%3==0?2:0);g.fill(cx,y+H-h,cx+1,y+H,0xFF1E1A16);}
         }
-    }
-    static void ring(GuiGraphics g,int cx,int cy,int r,int color){
+    });}
+    static void ring(GuiGraphics g,int cx,int cy,int r,int color){Cells.draw(g,()->{
         for(int a=0;a<360;a+=3){double t=Math.toRadians(a);int px=cx+(int)Math.round(Math.cos(t)*r),py=cy+(int)Math.round(Math.sin(t)*r);g.fill(px,py,px+1,py+1,color);}
-    }
+    });}
 
     /** The name inside the cover, in the reader's own hand. */
     public static void cover(GuiGraphics g,Font font,int x,int y,String name){
@@ -169,18 +169,18 @@ public final class JournalPageRenderer {
         ragged(g,x,y,H,true,0xFF1E1A16);
     }
     /** What a torn page leaves in the book: a strip of paper along the gutter, ragged where it came away, and the dark beyond. */
-    public static void stub(GuiGraphics g,int x,int y,boolean left,int seed){
+    public static void stub(GuiGraphics g,int x,int y,boolean left,int seed){Cells.draw(g,()->{
         g.fill(x,y,x+W,y+H,0xFF231D17);
         int strip=11,sx=left?x+W-strip:x;
         g.fill(sx,y,sx+strip,y+H,PAPER);
         for(int i=0;i<6;i++){int a=(6-i)*7;int gx=left?x+W-1-i:x+i;g.fill(gx,y,gx+1,y+H,a<<24);}
         // The tear runs along the strip's outer edge.
         for(int row=0;row<H;row++){int bite=bite(row,seed);int ex=left?sx:sx+strip;g.fill(left?ex:ex-bite,y+row,left?ex+bite:ex,y+row+1,0xFF231D17);}
-    }
+    });}
     /** One edge of a page torn away: little bites of the dark behind it, never quite the same twice. */
-    static void ragged(GuiGraphics g,int x,int y,int h,boolean leftEdge,int dark){
+    static void ragged(GuiGraphics g,int x,int y,int h,boolean leftEdge,int dark){Cells.draw(g,()->{
         for(int row=0;row<h;row++){int bite=bite(row,3);int ex=leftEdge?x:x+W;g.fill(leftEdge?ex:ex-bite,y+row,leftEdge?ex+bite:ex,y+row+1,dark);}
-    }
+    });}
     static int bite(int row,int seed){return 1+Math.floorMod(row*7+(row/3)*13+seed*5,4)+(Math.floorMod(row/5+seed,7)==0?2:0);}
 
     /** The other hand: its own lettering, in ink rather than the reader's graphite (journal/CoAuthor). */

@@ -118,7 +118,7 @@ public final class HallFeedVisualProof extends Screen {
         walked.close();
         if(bright<20)throw new IllegalStateException("The feed's clock is missing ("+bright+" lit pixels)");
         Files.writeString(dir.resolve("hall-feed-passed.txt"),"The feed's monitor through its production model and the feed through its production compositor: "+darker+" of the "+inView+" footprints in view darken the picture where they fall; the clock is lit.\n");
-        TheOldestHouse.LOGGER.info("HALL FEED CHECK PASSED: monitor model, "+darker+" footprints, clock");if(direct)mc.stop();else mc.setScreen(new SceneVisualProof());
+        TheOldestHouse.LOGGER.info("HALL FEED CHECK PASSED: monitor model, "+darker+" footprints, clock");if(direct)mc.stop();else mc.setScreen(new OwnSideProof());
     }
     private static NativeImage copy(NativeImage from){var out=new NativeImage(from.getWidth(),from.getHeight(),false);out.copyFrom(from);return out;}
     private static int lum(int c){return ((c&255)*30+(c>>8&255)*59+(c>>16&255)*11)/100;}

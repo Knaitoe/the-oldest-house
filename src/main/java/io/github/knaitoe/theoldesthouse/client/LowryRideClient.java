@@ -14,7 +14,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -165,15 +164,15 @@ public final class LowryRideClient {
 
     // ------------------------------------------------------------------ sound
     /** One looping sound at the listener, easing toward the loudness and pitch it is asked for, and stopping once it has faded out. */
-    private static final class Loop extends AbstractTickableSoundInstance {
+    static final class Loop extends KeptLoop {
         float want,wantPitch=1F;
-        Loop(SoundEvent e,SoundSource s,float pitch){super(e,s,SoundInstance.createUnseededRandom());looping=true;relative=true;attenuation=Attenuation.NONE;volume=.001F;this.pitch=pitch;wantPitch=pitch;}
+        Loop(SoundEvent e,SoundSource s,float pitch){super(e,s);volume=.001F;this.pitch=pitch;wantPitch=pitch;}
         @Override public boolean canStartSilent(){return true;}
         @Override public void tick(){volume=Math.max(0,volume+(want-volume)*.12F);pitch+=(wantPitch-pitch)*.2F;if(want<=0&&volume<.003F)stop();}
     }
     /** A loop started only once it is to be heard, so its subtitle comes when it does. */
-    @Nullable private static Loop loop(Minecraft mc,@Nullable Loop l,SoundEvent e,SoundSource s,float want,float pitch){
-        if(l==null||l.isStopped()){if(want<=0)return null;l=new Loop(e,s,pitch);mc.getSoundManager().play(l);}
+    @Nullable static Loop loop(Minecraft mc,@Nullable Loop l,SoundEvent e,SoundSource s,float want,float pitch){
+        if(l==null||l.lost()){if(want<=0)return null;l=new Loop(e,s,pitch);mc.getSoundManager().play(l);}
         l.want=want;l.wantPitch=pitch;return l;
     }
     /** The engine pulling while the coach moves, idling while it stands with the reader aboard (0.4.777: or, at {@code running}, heard from

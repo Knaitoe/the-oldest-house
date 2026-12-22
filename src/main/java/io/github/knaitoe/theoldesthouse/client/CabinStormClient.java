@@ -46,6 +46,7 @@ public final class CabinStormClient {
         // Real bolts, more often and nearer as the storm grows: the crack, then the thunder. They strike nothing.
         if(storm>.3F&&--nextBolt<=0){bolt(mc,false);nextBolt=(int)(50+mc.level.random.nextInt(220)*(1.25F-storm));}
         // Under everything, the gale; over it, gusts that swell and pass.
+        if(gale!=null&&gale.lost())gale=null;
         if(gale==null&&storm>.06F&&mc.options.getSoundSourceVolume(SoundSource.WEATHER)>0){gale=new Gale(mc.level);mc.getSoundManager().play(gale);}
         if(storm>.35F&&--nextGust<=0){nextGust=60+mc.level.random.nextInt(120);mc.level.playLocalSound(mc.player.getX()-WIND_X*6,mc.player.getY()+2,mc.player.getZ()-WIND_Z*6,LiteraryRegistry.CABIN_WIND.get(),SoundSource.WEATHER,.4F+storm*.7F,.85F+mc.level.random.nextFloat()*.3F,false);}
     }
@@ -105,19 +106,19 @@ public final class CabinStormClient {
                 else if(t<DONE){float k=(float)((DONE-t)/(DONE-WAKE));g.fill(0,0,w,h,((int)(k*235)<<24));edges(g,w,h,(int)(80+k*120),0x3A0000);}
             }
         });}
-        private static void edges(net.minecraft.client.gui.GuiGraphics g,int w,int h,int alpha,int rgb){alpha=Mth.clamp(alpha,0,255);int band=Math.max(8,Math.min(w,h)/5);
-            for(int i=0;i<band;i+=2){int a=(int)(alpha*(1-i/(float)band));int c=(a<<24)|rgb;g.fill(0,i,w,i+2,c);g.fill(0,h-i-2,w,h-i,c);g.fill(i,0,i+2,h,c);g.fill(w-i-2,0,w-i,h,c);}}
+        private static void edges(net.minecraft.client.gui.GuiGraphics g,int w,int h,int alpha,int rgb){int most=Mth.clamp(alpha,0,255),band=Math.max(8,Math.min(w,h)/5);
+            Cells.draw(g,()->{for(int i=0;i<band;i+=2){int a=(int)(most*(1-i/(float)band));int c=(a<<24)|rgb;g.fill(0,i,w,i+2,c);g.fill(0,h-i-2,w,h-i,c);g.fill(i,0,i+2,h,c);g.fill(w-i-2,0,w-i,h,c);}});}
     }
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){lease=0;scene=0;storm=0;oStorm=0;target=0;flash=0;world=null;if(gale!=null){Minecraft.getInstance().getSoundManager().stop(gale);gale=null;}}
     /** The storm's wind, looped under everything at the storm's own strength; it dies away when the storm does. */
-    private static final class Gale extends net.minecraft.client.resources.sounds.AbstractTickableSoundInstance {
+    private static final class Gale extends KeptLoop {
         private final ClientLevel level;
-        Gale(ClientLevel level){super(LiteraryRegistry.CABIN_GALE.get(),SoundSource.WEATHER,net.minecraft.util.RandomSource.create());this.level=level;looping=true;delay=0;relative=true;attenuation=Attenuation.NONE;volume=.01F;x=y=z=0;}
+        Gale(ClientLevel level){super(LiteraryRegistry.CABIN_GALE.get(),SoundSource.WEATHER);this.level=level;volume=.01F;}
         @Override public boolean canStartSilent(){return true;}
         @Override public void tick(){
-            var mc=Minecraft.getInstance();if(mc.level!=level){stop();gale=null;return;}
+            var mc=Minecraft.getInstance();if(mc.level!=level){stop();return;}
             float want=active()?Mth.clamp(storm*1.15F,0,1):0;volume+=Mth.clamp(want-volume,-.02F,.02F);pitch=.82F+storm*.25F;
-            if(!active()&&volume<=.01F){stop();gale=null;}
+            if(!active()&&volume<=.01F)stop();
         }
     }
 }

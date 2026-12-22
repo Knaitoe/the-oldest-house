@@ -35,7 +35,7 @@ public final class PittClient {
     public static final class Layers {
         @SubscribeEvent public static void register(RegisterGuiLayersEvent e){e.registerBelowAll(ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"pitt"),(g,d)->{
             if(phase<0||(flags&8)==0)return;int w=g.guiWidth(),h=g.guiHeight();
-            if((flags&4)!=0){for(int i=0;i<6;i++){int m=i*Math.min(w,h)/14;g.fill(0,0,w,m,0x28000000);g.fill(0,h-m,w,h,0x28000000);g.fill(0,0,m,h,0x28000000);g.fill(w-m,0,w,h,0x28000000);}}
+            if((flags&4)!=0)Cells.draw(g,()->{for(int i=0;i<6;i++){int m=i*Math.min(w,h)/14;g.fill(0,0,w,m,0x28000000);g.fill(0,h-m,w,h,0x28000000);g.fill(0,0,m,h,0x28000000);g.fill(w-m,0,w,h,0x28000000);}});
             if((flags&2)!=0){int m=Math.min(w,h)/10;g.fill(0,0,w,m,0x30500000);g.fill(0,h-m,w,h,0x30500000);g.fill(0,0,m,h,0x30500000);g.fill(w-m,0,w,h,0x30500000);}
             if((flags&1)==0)return;
             int size=48,x=w-size-10,y=10;

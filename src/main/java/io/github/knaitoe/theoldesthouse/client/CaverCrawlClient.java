@@ -11,7 +11,6 @@ import io.github.knaitoe.theoldesthouse.network.CaverCrawlPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
@@ -69,8 +68,8 @@ public final class CaverCrawlClient {
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){clear();}
     @SubscribeEvent public static void tick(ClientTickEvent.Post e){
         var mc=Minecraft.getInstance();
-        if(breath!=null&&(!active()||mc.level!=breath.world)){mc.getSoundManager().stop(breath);breath=null;}
-        if(wheeze!=null&&(!wheezing()||mc.level!=wheeze.world)){mc.getSoundManager().stop(wheeze);wheeze=null;}
+        if(breath!=null&&(!active()||mc.level!=breath.world||breath.lost())){mc.getSoundManager().stop(breath);breath=null;}
+        if(wheeze!=null&&(!wheezing()||mc.level!=wheeze.world||wheeze.lost())){mc.getSoundManager().stop(wheeze);wheeze=null;}
         if(player==null)return;lease--;
         double rx=player.getX()-x,ry=player.getY()-y,rz=player.getZ()-z;
         if(lease<=0||mc.player!=player||!player.isAlive()||player.isSpectator()||mc.level==null||!mc.level.dimension().equals(HouseDimensions.INTERIOR)
@@ -95,17 +94,17 @@ public final class CaverCrawlClient {
         e.setPitch(e.getPitch()+(Mth.sin(t*2.6F+.7F)+.5F*Mth.sin(t*5.9F))*a*.45F);
         e.setRoll(e.getRoll()+Mth.sin(t*3.3F+2.1F)*a*.8F);
     }
-    private static final class Breath extends AbstractTickableSoundInstance {
+    private static final class Breath extends KeptLoop {
         final ClientLevel world;final LocalPlayer reader;
-        Breath(ClientLevel w,LocalPlayer p){super(NovelRegistry.WELL_BREATH.get(),SoundSource.PLAYERS,RandomSource.create());world=w;reader=p;looping=true;relative=true;attenuation=Attenuation.NONE;volume=.05F;x=y=z=0;}
+        Breath(ClientLevel w,LocalPlayer p){super(NovelRegistry.WELL_BREATH.get(),SoundSource.PLAYERS);world=w;reader=p;volume=.05F;}
         @Override public boolean canPlaySound(){return reader.isAlive();}
         @Override public void tick(){if(!active()||Minecraft.getInstance().player!=reader||Minecraft.getInstance().level!=world){stop();return;}
             float strain=strain();volume=strain<.1F||choke>0?0:.06F+strain*.34F;pitch=1+strain*.25F;}
     }
     /** Strangled, wheezing breaths that will not go in, louder and tighter as the choking goes on. */
-    private static final class Wheeze extends AbstractTickableSoundInstance {
+    private static final class Wheeze extends KeptLoop {
         final ClientLevel world;final LocalPlayer reader;
-        Wheeze(ClientLevel w,LocalPlayer p){super(LabyrinthRegistry.CAVER_CHOKE.get(),SoundSource.PLAYERS,RandomSource.create());world=w;reader=p;looping=true;relative=true;attenuation=Attenuation.NONE;volume=.45F;x=y=z=0;}
+        Wheeze(ClientLevel w,LocalPlayer p){super(LabyrinthRegistry.CAVER_CHOKE.get(),SoundSource.PLAYERS);world=w;reader=p;volume=.45F;}
         @Override public boolean canPlaySound(){return reader.isAlive();}
         @Override public void tick(){if(!wheezing()||Minecraft.getInstance().player!=reader||Minecraft.getInstance().level!=world){stop();return;}
             float c=choking();volume=.45F+c*.55F;pitch=1.05F-c*.12F;}

@@ -8,9 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.RandomSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -36,21 +34,20 @@ public final class StaircaseScore {
     public static boolean foot(){var mc=Minecraft.getInstance();var origin=HouseSightlineState.origin();return origin!=null&&mc.level!=null&&mc.player!=null&&mc.player.isAlive()
             &&!mc.player.isSpectator()&&mc.level.dimension().equals(HouseDimensions.INTERIOR)&&FinaleArchitecture.atFoot(origin,mc.player.position());}
     public static final int FADE_TICKS=40;
-    private static int retry;
     @SubscribeEvent public static void tick(ClientTickEvent.Post e){
         var mc=Minecraft.getInstance();boolean foot=foot();
         if(sound!=null&&(mc.level!=sound.world||mc.player!=sound.reader||sound.finished||!foot&&!inside()&&!StaircaseLeakClient.active())){mc.getSoundManager().stop(sound);sound=null;}
         // The engine can drop the score (music muted and restored, a sound reload); start it again once it can be heard.
-        if(sound!=null&&!mc.getSoundManager().isActive(sound)&&++retry>=40){retry=0;sound=null;}
+        if(sound!=null&&sound.lost())sound=null;
         if(sound==null&&inside()&&!foot&&mc.options.getSoundSourceVolume(SoundSource.MUSIC)>0&&mc.options.getSoundSourceVolume(SoundSource.MASTER)>0){
-            retry=0;mc.getMusicManager().stopPlaying();sound=new Score(mc.level,mc.player);mc.getSoundManager().play(sound);}
+            mc.getMusicManager().stopPlaying();sound=new Score(mc.level,mc.player);mc.getSoundManager().play(sound);}
     }
     /** No game music starts over the score while the listener is in the shaft, nor in the silence at its foot. */
     @SubscribeEvent public static void music(net.neoforged.neoforge.client.event.SelectMusicEvent e){if(inside()||foot()||StaircaseLeakClient.active())e.setMusic(null);}
-    private static final class Score extends AbstractTickableSoundInstance {
+    private static final class Score extends KeptLoop {
         final ClientLevel world;final LocalPlayer reader;boolean finished;
-        Score(ClientLevel world,LocalPlayer reader){super(LabyrinthRegistry.STAIRCASE_SCORE.get(),SoundSource.MUSIC,RandomSource.create());
-            this.world=world;this.reader=reader;looping=true;delay=0;relative=true;attenuation=Attenuation.NONE;volume=.28F;x=y=z=0;
+        Score(ClientLevel world,LocalPlayer reader){super(LabyrinthRegistry.STAIRCASE_SCORE.get(),SoundSource.MUSIC);
+            this.world=world;this.reader=reader;volume=.28F;
         }
         @Override public boolean canPlaySound(){return reader.isAlive();}
         @Override public void tick(){if(Minecraft.getInstance().level!=world||Minecraft.getInstance().player!=reader){finished=true;stop();return;}if(foot()){volume=Math.max(0,volume-.28F/FADE_TICKS);if(volume==0){finished=true;stop();}}else if(inside())volume=Math.min(.28F,volume+.028F);else if(StaircaseLeakClient.active()){volume=Math.max(0,volume-.028F);if(volume==0){finished=true;stop();}}else{finished=true;stop();}}

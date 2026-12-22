@@ -311,11 +311,11 @@ public final class JournalScreen extends Screen {
         if(progress>=1)tear(side);
     }
     /** The page's bottom outer corner turned up by {@code size} pixels, the dark of the desk showing under it. */
-    private static void curl(GuiGraphics g,int side,int x,int y,int size){
+    private static void curl(GuiGraphics g,int side,int x,int y,int size){Cells.draw(g,()->{
         int outer=side==0?x:x+JournalPageRenderer.W-1,dir=side==0?1:-1,foot=y+JournalPageRenderer.H;
         for(int i=0;i<size;i++){int cx=outer+dir*i,h=size-i;g.fill(cx,foot-h,cx+1,foot,0xFF231D17);g.fill(cx,foot-h-2,cx+1,foot-h,0x50000000);}
         for(int i=0;i<size;i++){int cx=outer+dir*(size-1-i),h=i;g.fill(cx,foot-size,cx+1,foot-size+h,0xFFD8CBAE);}
-    }
+    });}
     /** The page comes away in the reader's hand; the server tears it out and the stub is all that is left here. */
     private void tear(int side){
         int i=index(side);holding=-1;send();

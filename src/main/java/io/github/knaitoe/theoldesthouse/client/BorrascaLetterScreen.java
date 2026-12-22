@@ -56,12 +56,12 @@ public final class BorrascaLetterScreen extends Screen {
         return null;
     }
     private static void outline(GuiGraphics g,int x0,int y0,int x1,int y1,int colour){g.fill(x0,y0,x1,y0+1,colour);g.fill(x0,y1-1,x1,y1,colour);g.fill(x0,y0+1,x0+1,y1-1,colour);g.fill(x1-1,y0+1,x1,y1-1,colour);}
-    private static void line(GuiGraphics g,int x0,int y0,int x1,int y1,int colour){
+    private static void line(GuiGraphics g,int x0,int y0,int x1,int y1,int colour){Cells.draw(g,()->{
         int n=Math.max(1,Math.max(Math.abs(x1-x0),Math.abs(y1-y0)));
         for(int i=0;i<=n;i++){int x=x0+Math.round((x1-x0)*i/(float)n),y=y0+Math.round((y1-y0)*i/(float)n);g.fill(x,y,x+1,y+1,colour);}
-    }
+    });}
     /** The envelope from its top left corner, in its own units: its face, or its back. */
-    public static void envelope(GuiGraphics g,Font font,boolean aged,boolean back){
+    public static void envelope(GuiGraphics g,Font font,boolean aged,boolean back){Cells.draw(g,()->{
         int paper=aged?OLD_PAPER:PAPER,edge=aged?OLD_EDGE:EDGE;
         g.fill(4,4,EW+4,EH+4,0x70000000);g.fill(0,0,EW,EH,paper);outline(g,0,0,EW,EH,edge);
         if(aged){
@@ -102,7 +102,7 @@ public final class BorrascaLetterScreen extends Screen {
         for(int k=0;k<4;k++)for(int x=cx+r+1;x<EW-6;x++){int y=cy-9+k*6+(int)Math.round(1.5*Math.sin(x*.7+k));g.fill(x,y,x+1,y+1,cancel);}
         // Who it is to, typed.
         g.drawString(font,TO_ONE,58,56,ink,false);g.drawString(font,TO_TWO,58,67,ink,false);
-    }
+    });}
     private void sound(float pitch){Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN,pitch));}
     private void turn(){turned=!turned;before=0;sound(1.4F);}
     @Override public void renderBackground(GuiGraphics g,int mx,int my,float partial){}

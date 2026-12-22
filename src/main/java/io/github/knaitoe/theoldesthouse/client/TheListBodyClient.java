@@ -127,11 +127,11 @@ public final class TheListBodyClient {
     /** A band of the pull down one side of the screen, darkest at the edge, in twelve steps as the House draws everything. */
     static void edge(GuiGraphics g,int x,int band,int h,float alpha,boolean fromLeft){
         int steps=12;
-        for(int i=0;i<steps;i++){
+        Cells.draw(g,()->{for(int i=0;i<steps;i++){
             float k=1-(i+.5F)/steps;k*=k;int a=(int)(Mth.clamp(alpha*k,0,1)*210);if(a<=0)continue;
             int x0=fromLeft?x+i*band/steps:x+band-(i+1)*band/steps,x1=fromLeft?x+(i+1)*band/steps:x+band-i*band/steps;
             g.fill(x0,0,x1,h,(a<<24)|0x3A0806);
-        }
+        }});
     }
 
     @EventBusSubscriber(modid=TheOldestHouse.MOD_ID,bus=EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)

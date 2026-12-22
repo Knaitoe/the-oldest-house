@@ -159,7 +159,7 @@ public final class UncannyCameras {
             for(int i=0;i<4;i++){
                 int px=left+i%2*panelW,py=top+i/2*panelH;
                 if(ids[i]!=null)g.blit(ids[i],px,py,0,0,panelW,panelH,panelW,panelH);
-                for(int line=0;line<panelH;line+=3)g.fill(px,py+line,px+panelW,py+line+1,0x3a07110b);
+                Cells.draw(g,()->{for(int line=0;line<panelH;line+=3)g.fill(px,py+line,px+panelW,py+line+1,0x3a07110b);});
                 g.drawString(font,"CAM 0"+(i+1)+" / "+new String[]{"BED","HALLWAY","PARENTS","STAIR"}[i],px+5,py+5,i==selected?0xffece9b8:0xffc9d5ca,false);
             }
             g.drawCenteredString(font,UncannyClient.sign(),width/2,height-17,0xffc9d5ca);super.render(g,x,y,partial);

@@ -47,7 +47,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
-import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
@@ -87,7 +86,7 @@ public final class TetherClient {
     static final ResourceLocation EARTH=ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"textures/environment/tether_earth.png");
     static final ResourceLocation VISOR=ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"textures/gui/tether_visor.png");
     private static BlockPos cachedAt,cachedBase;private static boolean was;private static Object cachedLevel;
-    private static Breath breath;private static int retry;private static VertexBuffer stars;
+    private static Breath breath;private static VertexBuffer stars;
 
     /** Whether the camera stands in Tether's place, in the dimension outside the House. */
     public static boolean here(){
@@ -141,8 +140,8 @@ public final class TetherClient {
         if(!now)lastReel=-1;
         if(!held)return;
         mc.getMusicManager().stopPlaying();
-        if(breath!=null&&!mc.getSoundManager().isActive(breath)&&++retry>=40){retry=0;breath=null;}
-        if(breath==null&&wanted!=TetherReel.Breath.NONE&&mc.player!=null&&mc.level!=null){breath=new Breath(mc.level,mc.player,wanted);retry=0;mc.getSoundManager().play(breath);}
+        if(breath!=null&&breath.lost())breath=null;
+        if(breath==null&&wanted!=TetherReel.Breath.NONE&&mc.player!=null&&mc.level!=null){breath=new Breath(mc.level,mc.player,wanted);mc.getSoundManager().play(breath);}
         if(!now)return;
         // The growl, once, when the reel comes to it: close, and the same in both ears.
         int t=reeling()?reelTicks():-1;
@@ -457,11 +456,11 @@ public final class TetherClient {
     }
 
     /** Close and inside the helmet, heard by this reader alone: steady, or quick and shallow. After a save it fades as the second ends. */
-    private static final class Breath extends AbstractTickableSoundInstance {
+    private static final class Breath extends KeptLoop {
         final ClientLevel world;final LocalPlayer reader;final TetherReel.Breath kind;
         Breath(ClientLevel w,LocalPlayer p,TetherReel.Breath kind){
-            super(kind==TetherReel.Breath.QUICK?TetherRegistry.BREATH_QUICK.get():TetherRegistry.BREATH.get(),TetherSound.SOURCE,RandomSource.create());
-            world=w;reader=p;this.kind=kind;looping=true;relative=true;attenuation=Attenuation.NONE;volume=.32F;x=y=z=0;
+            super(kind==TetherReel.Breath.QUICK?TetherRegistry.BREATH_QUICK.get():TetherRegistry.BREATH.get(),TetherSound.SOURCE);
+            world=w;reader=p;this.kind=kind;volume=.32F;
         }
         @Override public boolean canPlaySound(){return reader.isAlive();}
         @Override public void tick(){

@@ -194,7 +194,7 @@ public final class LakePhoneClient {
     }
 
     /** The phone's viewfinder, shared by the overlay and the native proof: frame corners, REC, timecode, battery, grain. */
-    static void viewfinder(GuiGraphics g,Font font,int w,int h,int ticks,boolean wet){
+    static void viewfinder(GuiGraphics g,Font font,int w,int h,int ticks,boolean wet){Cells.draw(g,()->{
         int bar=Math.max(10,h/16);g.fill(0,0,w,bar,0x8C050709);g.fill(0,h-bar,w,h,0x8C050709);
         int inset=Math.max(14,w/28),arm=Math.max(10,w/40),c=0xD8F2F0EA;
         for(int sx:new int[]{-1,1})for(int sy:new int[]{-1,1}){int x=sx<0?inset:w-inset,y=sy<0?bar+inset/2:h-bar-inset/2;
@@ -208,23 +208,23 @@ public final class LakePhoneClient {
         g.drawString(font,"NIGHT  ISO 6400",12,h-bar+(bar-8)/2,0xB8F0EDE6,false);String q=wet?"LENS WET":"1080p 30";g.drawString(font,q,w-12-font.width(q),h-bar+(bar-8)/2,wet?0xFFE0B04A:0xB8F0EDE6,false);
         // Night grain: a scatter of faint specks, new every frame.
         var random=java.util.concurrent.ThreadLocalRandom.current();for(int i=0;i<60;i++){int x=random.nextInt(w),y=random.nextInt(h);g.fill(x,y,x+1,y+1,(random.nextBoolean()?0x22FFFFFF:0x22000000));}
-    }
+    });}
     /** The view from under the water: a teal dark, and the moon above broken into drifting bands. */
-    static void waterline(GuiGraphics g,int w,int h,float t){
+    static void waterline(GuiGraphics g,int w,int h,float t){Cells.draw(g,()->{
         g.fillGradient(0,0,w,h,0x30163A44,0x7A031015);
         int cx=w/2+(int)(Mth.sin(t*.031F)*6),cy=(int)(h*.36F),r=Math.max(10,h/12);
         for(int y=-r*2;y<=r*2;y++){float d=Math.abs(y)/(r*2F);int half=(int)(Math.sqrt(Math.max(0,1-d*d))*r*2);int shift=(int)(Mth.sin(t*.22F+y*.31F)*3);g.fill(cx-half+shift,cy+y,cx+half+shift,cy+y+1,0x1CC8E0E0);}
         for(int y=-r;y<=r;y++){float d=Math.abs(y)/(float)r;int half=(int)(Math.sqrt(Math.max(0,1-d*d))*r);float wave=Mth.sin(t*.25F+y*.42F);int shift=(int)(wave*3.5F);
             int alpha=(int)(150+60*Mth.sin(t*.13F+y*.2F));if((y+((int)t/3))%5==0)continue;g.fill(cx-half+shift,cy+y,cx+half+shift,cy+y+1,(alpha<<24)|0xE9EED8);}
         for(int i=0;i<5;i++){int y=(int)(h*.15F+i*h*.12F+Mth.sin(t*.05F+i)*4);int x0=(int)(w*.1F+Mth.sin(t*.04F+i*2)*20);g.fill(x0,y,x0+w/3,y+1,0x10E0F0F0);}
-    }
+    });}
     @EventBusSubscriber(modid=TheOldestHouse.MOD_ID,bus=EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
     public static final class Overlay {
         @SubscribeEvent public static void register(RegisterGuiLayersEvent event){
             event.registerAboveAll(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"lake_phone"),(g,delta)->{
                 int w=g.guiWidth(),h=g.guiHeight();var mc=Minecraft.getInstance();
                 if(waking>0){float k=waking/(float)WAKE;g.fill(0,0,w,h,((int)(Mth.clamp(k*1.3F,0,1)*255)<<24)|0x020405);
-                    int edge=(int)(h*.35F*k);for(int i=0;i<edge;i+=2){int a=(int)(140*k*(1-i/(float)Math.max(1,edge)));g.fill(0,i,w,i+2,(a<<24)|0x02080A);g.fill(0,h-i-2,w,h-i,(a<<24)|0x02080A);}return;}
+                    int edge=(int)(h*.35F*k);Cells.draw(g,()->{for(int i=0;i<edge;i+=2){int a=(int)(140*k*(1-i/(float)Math.max(1,edge)));g.fill(0,i,w,i+2,(a<<24)|0x02080A);g.fill(0,h-i-2,w,h-i,(a<<24)|0x02080A);}});return;}
                 if(!bound()&&!up)return;float partial=delta.getGameTimeDeltaPartialTick(false),t=sinceDrop(partial);
                 if(phase>=3&&t>TUMBLE*.5F)waterline(g,w,h,t);
                 if(phase>=3&&t<TUMBLE)g.fill(0,0,w,h,((int)(90*Mth.abs(Mth.sin(t*.8F)))<<24)|0x0A1C24);

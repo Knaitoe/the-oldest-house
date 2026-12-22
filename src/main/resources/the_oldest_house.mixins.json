@@ -33,6 +33,7 @@
     "ModelUvRangeMixin",
     "KingShadowMixin",
     "DeadenedChannelMixin",
+    "HelmetSoundMixin",
     "ListWalkMixin",
     "HouseDoorSwingMixin",
     "LevelRendererAccess",

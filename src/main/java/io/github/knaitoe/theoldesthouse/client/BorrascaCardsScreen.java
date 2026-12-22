@@ -119,10 +119,10 @@ public final class BorrascaCardsScreen extends Screen {
     }
     private static void outline(GuiGraphics g,int x0,int y0,int x1,int y1,int colour){g.fill(x0,y0,x1,y0+1,colour);g.fill(x0,y1-1,x1,y1,colour);g.fill(x0,y0+1,x0+1,y1-1,colour);g.fill(x1-1,y0+1,x1,y1-1,colour);}
     /** A straight line a pixel wide, by steps. */
-    private static void line(GuiGraphics g,int x0,int y0,int x1,int y1,int colour){
+    private static void line(GuiGraphics g,int x0,int y0,int x1,int y1,int colour){Cells.draw(g,()->{
         int n=Math.max(1,Math.max(Math.abs(x1-x0),Math.abs(y1-y0)));
         for(int i=0;i<=n;i++){int x=x0+Math.round((x1-x0)*i/(float)n),y=y0+Math.round((y1-y0)*i/(float)n);g.fill(x,y,x+1,y+1,colour);}
-    }
+    });}
 
     /** The board: its frame, its cork, and every piece but one (the one in the hand), the one under the pointer lifted. */
     public static void board(GuiGraphics g,Font font,List<BorrascaCards.Piece> pieces,int hover,int skip){
@@ -142,7 +142,7 @@ public final class BorrascaCardsScreen extends Screen {
         g.fill(x+2,y+2+(lifted?1:0),x+CW+2,y+CH+2+(lifted?1:0),0x58000000);g.fill(x,y,x+CW,y+CH,paper);
         if(p.envelope()){
             // Its face: the doctor's name, and the edges of the flap behind showing through the paper.
-            int edge=aged(paper);outline(g,x,y,x+CW,y+CH,edge);line(g,x+1,y+1,x+CW/2,y+CH/2-2,edge);line(g,x+CW-2,y+1,x+CW/2,y+CH/2-2,edge);
+            int edge=aged(paper);Cells.draw(g,()->{outline(g,x,y,x+CW,y+CH,edge);line(g,x+1,y+1,x+CW/2,y+CH/2-2,edge);line(g,x+CW-2,y+1,x+CW/2,y+CH/2-2,edge);});
             var to=written(p,p.signed());g.drawString(font,to,x+(CW-font.width(to))/2,y+38,ink,false);
         }else{
             outline(g,x+2,y+2,x+CW-2,y+CH-2,accent);picture(g,x+6,y+6,p.picture());
@@ -162,7 +162,7 @@ public final class BorrascaCardsScreen extends Screen {
         int fold=p.envelope()&&turned?20:0;
         g.fill(4,4+fold,HW+4,HH+4,0x70000000);g.fill(0,fold,HW,HH,paper);
         if(p.envelope()){
-            int edge=aged(paper),inside=0xFFB5A98C;outline(g,0,fold,HW,HH,edge);
+            int edge=aged(paper),inside=0xFFB5A98C;Cells.draw(g,()->{outline(g,0,fold,HW,HH,edge);
             if(turned){
                 // Its back. The flap is lifted and seen from inside, leaning away: its gum a paler line along its edges.
                 for(int y=1;y<fold;y++){int w=(HW/2-3)*y/fold;g.fill(HW/2-w,y,HW/2+w,y+1,0xFFE4DCC6);}
@@ -177,7 +177,7 @@ public final class BorrascaCardsScreen extends Screen {
                 line(g,1,1,HW/2,54,edge);line(g,HW-2,1,HW/2,54,edge);
                 var to=written(p,p.signed());
                 pose.pushPose();pose.translate(HW/2F-font.width(to),68,0);pose.scale(2,2,1);g.drawString(font,to,0,0,ink,false);pose.popPose();
-            }
+            }});
             if(p.old()){pose.pushPose();pose.translate(HW-16,HH-16,0);pose.scale(2,2,1);sheet(g,0,0,48,34,8,8);pose.popPose();}
             return;
         }

@@ -6,10 +6,9 @@ import io.github.knaitoe.theoldesthouse.journal.JournalRegistry;
 import io.github.knaitoe.theoldesthouse.labyrinth.WayOut;
 import io.github.knaitoe.theoldesthouse.network.WayOutPayload;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -64,13 +63,13 @@ public final class WayOutClient {
         if(card>0)card--;
         if(ending>0&&ending<endLength*3)ending++;
         if(!inside||ending>0){if(ending==0&&tape!=null&&!inside)stopTape();return;}
-        if(tape!=null&&(tape.isStopped()||tape.age>20&&!mc.getSoundManager().isActive(tape))){tape=null;rest=100+mc.level.random.nextInt(200);}
+        if(tape!=null&&tape.lost()){tape=null;rest=100+mc.level.random.nextInt(200);}
         if(tape==null&&--rest<=0){tape=new Tape(mc.level);mc.getSoundManager().play(tape);}
     }
     /** The game's own music, a little flat, and wavering the way a worn tape does; at the end it slides down and away. */
-    static final class Tape extends AbstractTickableSoundInstance {
+    static final class Tape extends KeptLoop {
         final ClientLevel world;int age;
-        Tape(ClientLevel w){super(SoundEvents.MUSIC_GAME.value(),SoundSource.MUSIC,RandomSource.create());world=w;relative=true;attenuation=SoundInstance.Attenuation.NONE;x=y=z=0;pitch=.94F;volume=1F;}
+        Tape(ClientLevel w){super(SoundEvents.MUSIC_GAME.value(),SoundSource.MUSIC);world=w;looping=false;pitch=.94F;volume=1F;}
         @Override public void tick(){
             if(Minecraft.getInstance().level!=world){stop();return;}
             age++;float t=age;pitch=.94F+.012F*Mth.sin(t*.07F)+.006F*Mth.sin(t*.23F+1.3F);
@@ -99,19 +98,21 @@ public final class WayOutClient {
                 // 0.4.271: no floor under the setting, and the ending's static scales with it like the rest (Comfort).
                 float strength=s*Comfort.effects();if(strength<=0)return;
                 RenderSystem.enableBlend();
-                var r=RandomSource.create(net.minecraft.Util.getMillis()/40);
-                int cell=3;
-                for(int y=0;y<h;y+=cell){
-                    // Rolling bands, as on a set losing its signal.
-                    boolean band=r.nextInt(18)==0;int shift=band?r.nextInt(9)-4:0;
-                    for(int x=0;x<w;x+=cell){
-                        if(r.nextFloat()>strength)continue;
-                        int v=60+r.nextInt(196);int a=(int)(Mth.clamp(strength*(band?1.1F:.85F),0F,1F)*255);
-                        g.fill(x+shift,y,x+shift+cell,y+cell,(a<<24)|(v<<16)|(v<<8)|v);
-                    }
-                }
+                snow(g,w,h,strength,RandomSource.create(net.minecraft.Util.getMillis()/40));
                 RenderSystem.disableBlend();
             });
         }
+        /** The static at a strength, a square at a time, in rolling bands, as on a set losing its signal. */
+        static void snow(GuiGraphics g,int w,int h,float strength,RandomSource r){Cells.draw(g,()->{
+            int cell=3;
+            for(int y=0;y<h;y+=cell){
+                boolean band=r.nextInt(18)==0;int shift=band?r.nextInt(9)-4:0;
+                for(int x=0;x<w;x+=cell){
+                    if(r.nextFloat()>strength)continue;
+                    int v=60+r.nextInt(196);int a=(int)(Mth.clamp(strength*(band?1.1F:.85F),0F,1F)*255);
+                    g.fill(x+shift,y,x+shift+cell,y+cell,(a<<24)|(v<<16)|(v<<8)|v);
+                }
+            }
+        });}
     }
 }
