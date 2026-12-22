@@ -27,11 +27,17 @@ final class LowryDay {
         if(r.day==LowryBeat.SUMNER_DAY&&(r.scripted&LowryBeat.SUMNER)==0)best=at(best,now,LowryBeat.SUMNER_AT);
         // The day's theft, once the camp has come to it.
         if(r.stole<r.day&&r.day>=3&&r.stage>=2)best=at(best,now,LowryTheft.THEFT_AT);
-        // Day 17: Walt's leave and Ada's, Ada's death, and her cutting.
+        // Day 17: Walt's leave and Ada's, Ada's death, and (0.4.826: they were left out, and slept through) her carrying and her cutting.
         if(r.day==LowryLetter.ON){
             if((r.leave&1)==0)best=at(best,now,LowryLetter.LEAVE_AT);
             if((r.leave&2)==0)best=at(best,now,LowryLetter.ADA_AT);
             if(!LowryDeaths.gone(r,LowryPeople.ADA))best=at(best,now,LowryDeaths.ADA_DIES_AT);
+            else{
+                boolean carried=LowryScenes.queued(r,LowryPeople.ADA);
+                if(!carried&&!LowryScenes.moved(r,LowryPeople.ADA))best=at(best,now,LowryCarry.ADA_CARRY_AT);
+                // While she is carried her bearers are busy, and one of them cuts her.
+                if(r.gannettAda==null&&!LowryGannett.cut(r)&&(carried||LowryGannett.cutter(r)>=0))best=at(best,now,LowryGannett.ADA_CUT_AT);
+            }
         }
         // The afternoon's meal, and the day's choice.
         if(LowryMeal.due(r))best=at(best,now,LowryMeal.CUT_AT);
@@ -59,5 +65,6 @@ final class LowryDay {
         if(hour>r.dayT()){r.dayStart=r.now-hour;UntilEvening.save(l,r);UntilEvening.send(l,r);}
         return true;
     }
-    static boolean underWay(UntilEvening.Run r){return LowryMeal.underWay(r)||LowryScenes.underWay(r)||LowryBeat.underWay(r)||LowryGannett.underWay(r.base);}
+    /** Whether something is going on that holds the camp from bedding down. 0.4.826: Ada's afternoon among them, short of the eating. */
+    static boolean underWay(UntilEvening.Run r){return LowryMeal.underWay(r)||LowryScenes.underWay(r)||LowryBeat.underWay(r)||r.gannettAda!=null&&r.gannettAda.beat<LowryGannett.EATING;}
 }

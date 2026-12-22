@@ -666,12 +666,12 @@ public final class UntilEvening {
         // 0.4.791: the camp does not bed down while it has its dead to carry, or a scene under way; the evening's limit ends the day anyway.
         // 0.4.793: nor while a beating is (LowryBeat). 0.4.794: nor while the afternoon meal is, short of the eating (LowryMeal).
         // The final review of part 5: nor while the day's killing or its meal is still due; lying down early brings them on now.
-        // Each is brought on whatever else is under way or due; it waits on those in its own turn.
+        // Each is brought on whatever else is under way or due; it waits on those in its own turn. 0.4.826: nor while Ada is being cut (LowryDay).
         if(asleep>0&&awake==0){
             boolean meal=LowryMeal.due(r),pick=LowryPick.due(r);
             if(meal)r.mealNow=true;
             if(pick)r.pickNow=true;
-            if(!meal&&!pick&&!LowryScenes.underWay(r)&&!LowryBeat.underWay(r)&&!LowryMeal.underWay(r)&&!LowryCarry.due(r))night(l,r,in);
+            if(!meal&&!pick&&!LowryDay.underWay(r)&&!LowryCarry.due(r))night(l,r,in);
         }
     }
     /** The loudspeaker gives the day's line, once: each reader in the building hears it (LowryRideClient chimes and captions it) and

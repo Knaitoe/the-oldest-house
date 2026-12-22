@@ -36,6 +36,7 @@ public final class UntilEveningDaysTests {
     @AfterBatch(batch="until_evening_days_comes_back") public static void comesBack(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_days_let_go") public static void letGo(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_days_later_talk") public static void laterTalk(ServerLevel l){LiteraryActor.SAID.remove(LATER_HEARD);UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_days_ada") public static void adaAfter(ServerLevel l){UntilEveningTests.close();}
     /** What the people say aloud after day 2, for the later-talk test. */
     static final java.util.Map<String,Integer> LATER_SAID=new java.util.concurrent.ConcurrentHashMap<>();
     static final java.util.function.BiConsumer<LiteraryActor,String> LATER_HEARD=(a,t)->{if(LowryPeople.is(a))LATER_SAID.merge(t,1,Integer::sum);};
@@ -319,6 +320,30 @@ public final class UntilEveningDaysTests {
                 var ada=UntilEveningPeopleTests.talkTo(f,c[0],LowryPeople.ADA);
                 h.assertFalse(ada.saidWithin(LowryTexts.ADA_GONE,5)||ada.saidWithin(LowryTexts.ADA_SACK,5),"Ada's warning is day 2's");
                 h.assertFalse(f.own(c[0],P).getBoolean("AdaDay2"),"not marked as warned");})
+            .thenSucceed();
+    }
+
+    /** 0.4.826: on day 17, with Ada dead in her chair, lying down brings on the carrying of her, and then the cutting; only after them does it
+     * sleep. */
+    @GameTest(template="empty",batch="until_evening_days_ada",timeoutTicks=8000)
+    public static void adaIsNotSleptThrough(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPeopleTests.inside(h,f,c,"daysada")
+            .thenExecute(()->{var b=f.base(P);UntilEvening.toDay(l,b,6);UntilEveningCarryTests.allStrong(b);LowryTheft.doneToday(b);UntilEvening.skip(l,b,LowryDeaths.ADA_DIES_AT+20);})
+            .thenWaitUntil(()->h.assertTrue(LowryDeaths.gone(f.base(P),LowryPeople.ADA),"Ada dead, her leave and Walt's said before it"))
+            .thenIdle(5)
+            .thenExecute(()->{var b=f.base(P);LowryHours.stage(b,0);h.assertFalse(LowryScenes.moved(b,LowryPeople.ADA),"still in her chair");
+                h.assertTrue(use(f,c[0],-14,-169),"a hand on the chairs");
+                h.assertFalse(c[0].isSleeping(),"asleep, with Ada still to be carried");
+                h.assertTrue(Math.abs(UntilEvening.dayTime(b)-LowryCarry.ADA_CARRY_AT)<=2,"her carrying brought on: "+UntilEvening.dayTime(b));})
+            .thenWaitUntil(()->h.assertTrue(LowryScenes.moved(f.base(P),LowryPeople.ADA)&&LowryScenes.scenes(f.base(P))==0,"Ada in the corner"))
+            .thenExecute(()->{var b=f.base(P);h.assertFalse(UntilEvening.night(b)||LowryMeal.adaCut(b),"by day, not yet cut");LowryHours.stage(b,0);
+                h.assertTrue(use(f,c[0],-14,-169),"a hand on the chairs");
+                h.assertFalse(c[0].isSleeping(),"asleep, with Ada still to be cut");
+                h.assertTrue(Math.abs(UntilEvening.dayTime(b)-LowryGannett.ADA_CUT_AT)<=2,"the cutting brought on: "+UntilEvening.dayTime(b));})
+            .thenWaitUntil(()->h.assertTrue(LowryMeal.adaCut(f.base(P)),"Ada cut"))
+            .thenExecute(()->h.assertFalse(UntilEvening.night(f.base(P)),"cut by day"))
+            .thenWaitUntil(()->{LowryHours.stage(f.base(P),0);if(!c[0].isSleeping())use(f,c[0],-14,-169);h.assertTrue(UntilEvening.night(f.base(P)),"then the night");})
             .thenSucceed();
     }
 }
