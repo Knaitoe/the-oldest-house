@@ -29,6 +29,7 @@ public final class EntrancePlaytestTests {
     @AfterBatch(batch="put_out599") public static void putOutDone(ServerLevel l){close();}
     @AfterBatch(batch="put_out_back599") public static void putOutBackDone(ServerLevel l){close();}
     @AfterBatch(batch="put_out_family599") public static void putOutFamilyDone(ServerLevel l){close();}
+    @AfterBatch(batch="panel_doors0826") public static void panelDone(ServerLevel l){close();}
     private static ServerPlayer player(GameTestHelper h,LiteraryTests.Fixture f,String name){var p=NativeTestPlayers.survival(h,name);f.players.add(p);return p;}
     private static void at(ServerPlayer p,ServerLevel l,BlockPos at){p.stopRiding();p.teleportTo(l,at.getX()+.5,at.getY(),at.getZ()+.5,180,0);p.setDeltaMovement(Vec3.ZERO);p.connection.resetPosition();p.hasChangedDimension();p.resetFallDistance();}
     private static void click(ServerPlayer p,BlockPos at){p.gameMode.useItemOn(p,p.serverLevel(),p.getMainHandItem(),InteractionHand.MAIN_HAND,new BlockHitResult(at.getCenter(),Direction.SOUTH,at,false));}
@@ -529,5 +530,51 @@ public final class EntrancePlaytestTests {
         var to=Vec3.atBottomCenterOf(at);p.move(net.minecraft.world.entity.MoverType.SELF,to.subtract(p.position()));
         h.assertTrue(p.position().distanceToSqr(to)<.001,"real native collision permits the cross_hall tread "+at);
         tick(p);h.assertTrue(p.getHealth()==20&&!HouseTransitionEvents.isPending(p),"a cross_hall tread is valid living House space");
+    }
+
+    /**
+     * 0.4.826: a door made from the testing panel is its maker's alone. Nobody else gets through it, it is gone once they have come back
+     * through it, and one they never used goes when they leave the server.
+     */
+    @GameTest(template="empty",batch="panel_doors0826",timeoutTicks=2400)
+    public static void aDoorFromTheTestingPanelIsItsMakersAloneAndGoesWhenTheyAreDoneWithIt(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var p=player(h,f,"panel_maker");var q=player(h,f,"panel_friend");var hall=LabyrinthPlace.CROSS_HALL;
+        var b=f.base(hall);var where=f.origin.offset(-30,1,-30);var wrong=new java.util.ArrayList<String>();
+        f.chunks.hold(f.in,IndianLakeRooms.bounds(b,hall));f.chunks.hold(f.out,new AABB(where).inflate(6));
+        boolean[] ticking={false};LabyrinthData.Door[] made={null},entry={null};
+        h.onEachTick(()->{if(ticking[0]){tick(p);tick(q);}});
+        // Two steps in front of them, as they stand facing north.
+        java.util.function.Function<BlockPos,LabyrinthData.Door> make=spot->{
+            at(p,f.out,spot.south(2));h.assertTrue(LabyrinthDoors.placeCommandDoor(p,hall.id())==null,"the panel stands a door in front of them");
+            var door=f.data().doorAt(f.out.dimension(),spot);h.assertTrue(door!=null&&door.command&&f.out.getBlockState(spot).getBlock() instanceof DoorBlock,"a test door, where they looked: "+door);return door;
+        };
+        java.util.function.Predicate<LabyrinthData.Door> stands=d->f.data().door(d.id)!=null||!f.out.getBlockState(d.lower).isAir()||!f.out.getBlockState(d.lower.above()).isAir();
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall and the ground they stand on are resident"))
+          .thenExecute(()->{
+              LabyrinthHalls.build(f.in,b,hall);LabyrinthBuilder.registerDoors(f.data(),hall,b);f.built.add(hall);entry[0]=f.data().door(hall.entryDoorId());
+              for(var pos:BlockPos.betweenClosed(where.offset(-4,-1,-4),where.offset(4,-1,4)))f.out.setBlock(pos,Blocks.OAK_PLANKS.defaultBlockState(),2);
+              for(var r:new ServerPlayer[]{p,q})io.github.knaitoe.theoldesthouse.opening.OpeningSequence.state(r).markEntered();
+              made[0]=make.apply(where);at(p,f.out,where.offset(3,0,3));
+              at(q,f.out,where.south());click(q,where);ticking[0]=true;
+          }).thenIdle(20).thenExecute(()->{
+              if(q.serverLevel()!=f.out||LabyrinthDoors.isBusy(q)||f.data().returnDepth(q.getUUID())!=0)wrong.add("somebody else goes through it");
+              at(q,f.out,where.offset(-3,0,3));h.assertTrue(stands.test(made[0]),"it stands there for its maker");
+              at(p,f.out,where.south());click(p,where);
+          }).thenWaitUntil(()->h.assertTrue(!LabyrinthDoors.isBusy(p)&&p.serverLevel()==f.in&&LabyrinthPlaces.placeAt(f.origin,p.blockPosition())==hall,"its maker goes through it"))
+          .thenIdle(20).thenExecute(()->{
+              h.assertTrue(stands.test(made[0]),"while they are in there it stands: it is their way back");
+              // From inside, the entry only opens; walking back out through it is what takes a reader back.
+              at(p,f.in,entry[0].lower.relative(entry[0].facing.getOpposite(),2));click(p,entry[0].lower);
+          }).thenIdle(2).thenExecute(()->at(p,f.in,entry[0].lower.relative(entry[0].facing,2)))
+          .thenWaitUntil(()->h.assertTrue(!LabyrinthDoors.isBusy(p)&&p.serverLevel()==f.out&&f.data().returnDepth(p.getUUID())==0,"walking back out of the hall takes them to where they came from"))
+          .thenIdle(20).thenExecute(()->{
+              if(stands.test(made[0]))wrong.add("it stands there after they have come back through it");
+              made[0]=make.apply(where.offset(3,0,0));
+          }).thenIdle(20).thenExecute(()->{
+              h.assertTrue(stands.test(made[0]),"another, not used yet, stands there for as long as they are about");
+              ticking[0]=false;NativeTestPlayers.remove(p);f.players.remove(p);
+              if(stands.test(made[0]))wrong.add("one they never used stands there after they have left the server");
+              h.assertTrue(wrong.isEmpty(),"a door from the testing panel is its maker's alone, and goes when they are done with it: "+wrong);
+          }).thenSucceed();
     }
 }

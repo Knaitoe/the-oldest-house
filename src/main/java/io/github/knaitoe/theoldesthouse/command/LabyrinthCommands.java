@@ -318,7 +318,7 @@ public final class LabyrinthCommands {
         }
         boolean noRoom = RedRoom.ID.equals(destination) && HomeRooms.get(source.getServer()).choiceFor(player.getUUID()) == null;
         source.sendSuccess(() -> Component.literal("A door to " + destination
-                + " stands in front of you. Open it to go through; walk back out through the door you arrive at to come back."
+                + " stands in front of you, for you alone. Open it to go through; walk back out through the door you arrive at to come back, and it is gone."
                 + (LabyrinthBuilder.isCarving() ? " The labyrinth is being carved; give it a moment." : "")
                 + (noRoom ? " No room has been copied yet, so it stays locked: stand in a room of yours and run"
                         + " /ghosthouse vignette red_room capture first." : "")), true);

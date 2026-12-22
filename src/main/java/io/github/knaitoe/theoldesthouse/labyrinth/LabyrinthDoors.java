@@ -26,6 +26,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.MinecraftServer;
@@ -123,6 +124,11 @@ public final class LabyrinthDoors {
     /** Where a door takes this player, and goes there. */
     public static void use(ServerPlayer player, LabyrinthData.Door door) {
         if (!player.isAlive() || isBusy(player)) {
+            return;
+        }
+        // 0.4.826: a door from the testing panel is its maker's alone, whatever is behind it.
+        if (!mayUse(player, door)) {
+            locked(player);
             return;
         }
         // 0.4.229: whoever last used a door is who its shutting is heard for, on their far side.
@@ -1143,7 +1149,7 @@ public final class LabyrinthDoors {
                 pending.arrived().accept(player);
             }
         }
-
+        clearCommandDoors(server, null);
     }
 
     private static void playTo(ServerPlayer player, SoundEvent sound, Vec3 at, float volume, float pitch) {
@@ -1206,8 +1212,65 @@ public final class LabyrinthDoors {
         LabyrinthPlace place = LabyrinthPlace.byId(destination);
         door.leak = place != null && (place.isVignette() || place == LabyrinthPlace.HOTEL_HALLWAY || place == LabyrinthPlace.FLOODED_PASSAGE);
         data.putDoor(door);
+        CompoundTag made = new CompoundTag();
+        made.putUUID("Maker", player.getUUID());
+        data.setStateEntry(COMMAND_DOORS, door.id, made);
         syncSealedDoors(player.server);
         return null;
+    }
+
+    /** 0.4.826: who made each test door, whether they have gone through it, and whether they are done with it. */
+    private static final String COMMAND_DOORS = "command_doors_0826";
+
+    /** Whether a door opens for this reader at all: a test door only does for whoever made it, until they are done with it. */
+    private static boolean mayUse(ServerPlayer player, LabyrinthData.Door door) {
+        if (!door.command) return true;
+        CompoundTag made = LabyrinthData.get(player.server).stateEntry(COMMAND_DOORS, door.id);
+        return made.isEmpty() || !made.getBoolean("Done") && made.getUUID("Maker").equals(player.getUUID());
+    }
+
+    /**
+     * 0.4.826: a test door is taken away once its maker has come back through it (it is on their way back no longer) or is gone from
+     * the server: at once where its ground is there, and otherwise when it next is.
+     */
+    private static void clearCommandDoors(MinecraftServer server, @Nullable UUID leaving) {
+        LabyrinthData data = LabyrinthData.get(server);
+        boolean cleared = false;
+        for (String id : data.stateKeys(COMMAND_DOORS)) {
+            LabyrinthData.Door door = data.door(id);
+            CompoundTag made = data.stateEntry(COMMAND_DOORS, id);
+            if (door != null && !made.getBoolean("Done")) {
+                UUID maker = made.getUUID("Maker");
+                boolean there = !maker.equals(leaving) && server.getPlayerList().getPlayer(maker) != null;
+                boolean wayBack = data.hasReturn(maker, back -> back.door() && back.dimension().equals(door.dimension) && BlockPos.containing(back.pos()).equals(door.lower));
+                if (there && (wayBack || !made.getBoolean("Through"))) {
+                    if (wayBack && !made.getBoolean("Through")) {
+                        made.putBoolean("Through", true);
+                        data.setStateEntry(COMMAND_DOORS, id, made);
+                    }
+                    continue;
+                }
+                made.putBoolean("Done", true);
+                data.setStateEntry(COMMAND_DOORS, id, made);
+            }
+            if (door != null) {
+                ServerLevel level = server.getLevel(door.dimension);
+                if (level != null && !Chunks.here(level, door.lower)) continue;
+                takeAway(server, door);
+            } else data.setStateEntry(COMMAND_DOORS, id, new CompoundTag());
+            cleared = true;
+        }
+        if (cleared) syncSealedDoors(server);
+    }
+
+    /** Takes a test door out of the world and off the record, and leaves alone whatever else has been stood where it was. */
+    private static void takeAway(MinecraftServer server, LabyrinthData.Door door) {
+        ServerLevel level = server.getLevel(door.dimension);
+        if (level != null) for (BlockPos half : new BlockPos[]{door.lower.above(), door.lower})
+            if (level.getBlockState(half).getBlock() instanceof DoorBlock) level.setBlock(half, Blocks.AIR.defaultBlockState(), FLAGS);
+        LabyrinthData data = LabyrinthData.get(server);
+        data.removeDoor(door.id);
+        data.setStateEntry(COMMAND_DOORS, door.id, new CompoundTag());
     }
 
     /** Removes the nearest test door within eight blocks. Returns its id, or null. */
@@ -1228,10 +1291,7 @@ public final class LabyrinthDoors {
         if (nearest == null) {
             return null;
         }
-        ServerLevel level = player.serverLevel();
-        level.setBlock(nearest.lower.above(), Blocks.AIR.defaultBlockState(), FLAGS);
-        level.setBlock(nearest.lower, Blocks.AIR.defaultBlockState(), FLAGS);
-        data.removeDoor(nearest.id);
+        takeAway(player.server, nearest);
         syncSealedDoors(player.server);
         return nearest.id;
     }
@@ -1350,6 +1410,7 @@ public final class LabyrinthDoors {
         LabyrinthLoops.forget(event.getEntity().getUUID());
         LabyrinthMaze.forget(event.getEntity().getUUID());
         LabyrinthLighting.clearPlayer(event.getEntity().getUUID());
+        if (event.getEntity() instanceof ServerPlayer player) clearCommandDoors(player.server, player.getUUID());
     }
 
     public static void clearAll() {

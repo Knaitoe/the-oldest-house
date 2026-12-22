@@ -4,7 +4,7 @@ Run `/oldesthouse test` for help. These require operator permission (level 2), a
 
 | Command | What it tests |
 | --- | --- |
-| `/oldesthouse test vignette <id>` | Places a normal registered door two blocks ahead, leading to the selected authored scene. Tab lists all room IDs, including hazard rooms. The existing `/oldesthouse door <id>` remains available. |
+| `/oldesthouse test vignette <id>` | Places a registered door two blocks ahead, leading to the selected authored scene. Only whoever placed it can use it, and it is gone once they have come back through it or left the server (0.4.826). Tab lists all room IDs, including hazard rooms. The existing `/oldesthouse door <id>` remains available. |
 | `/oldesthouse test vignette remove` | Removes the nearest testing door within eight blocks. |
 | `/oldesthouse test minotaur` | Teleports to the preparation side of the boy/Minotaur's closed cell. `/oldesthouse test boy` is equivalent. No fight begins. |
 | `/oldesthouse test ending defeat` | Opens and commits the actual finale, then invokes native death. Respawn follows the real defeat route: permanent personal exclusion and sealed inventory/cursor custody. |
