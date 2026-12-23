@@ -8129,5 +8129,23 @@
       }
     ],
     "subtitle": "subtitles.the_oldest_house.bleed.off_season"
+  },
+  "literary.camp_radio": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:literary/camp_radio",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.literary.camp_radio"
+  },
+  "literary.camp_pingpong": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:literary/camp_pingpong",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.literary.camp_pingpong"
   }
 }

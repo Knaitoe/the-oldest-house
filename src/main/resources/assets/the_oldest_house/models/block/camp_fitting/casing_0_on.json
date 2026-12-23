@@ -1,0 +1,412 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "casing_sill": "the_oldest_house:block/camp_fitting/casing_sill",
+    "casing_y": "the_oldest_house:block/camp_fitting/casing_y",
+    "planks": "minecraft:block/spruce_planks",
+    "particle": "the_oldest_house:block/camp_fitting/casing_sill"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#planks"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#planks"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#planks"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#planks"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#planks"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#planks"
+        }
+      }
+    },
+    {
+      "from": [
+        12.5,
+        0,
+        -1
+      ],
+      "to": [
+        16.02,
+        16,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.48,
+            0,
+            16.0,
+            16
+          ],
+          "texture": "#casing_y"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#casing_y"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#casing_y"
+        }
+      }
+    },
+    {
+      "from": [
+        12.5,
+        0,
+        15
+      ],
+      "to": [
+        16.02,
+        16,
+        17
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            12.48,
+            0,
+            16.0,
+            16
+          ],
+          "texture": "#casing_y"
+        },
+        "east": {
+          "uv": [
+            14,
+            0,
+            16,
+            16
+          ],
+          "texture": "#casing_y"
+        },
+        "west": {
+          "uv": [
+            14,
+            0,
+            16,
+            16
+          ],
+          "texture": "#casing_y"
+        }
+      }
+    },
+    {
+      "from": [
+        11.5,
+        -3,
+        -2.4
+      ],
+      "to": [
+        16.02,
+        0.02,
+        13.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.48,
+            12.98,
+            16.0,
+            16.0
+          ],
+          "texture": "#casing_sill"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            12.98,
+            16.0,
+            16.0
+          ],
+          "texture": "#casing_sill"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            12.98,
+            16.0,
+            16.0
+          ],
+          "texture": "#casing_sill"
+        },
+        "up": {
+          "uv": [
+            11.48,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#casing_sill"
+        },
+        "down": {
+          "uv": [
+            11.48,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#casing_sill"
+        }
+      }
+    },
+    {
+      "from": [
+        11.5,
+        -3,
+        13.6
+      ],
+      "to": [
+        16.02,
+        0.02,
+        18.4
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            11.48,
+            12.98,
+            16.0,
+            16.0
+          ],
+          "texture": "#casing_sill"
+        },
+        "east": {
+          "uv": [
+            11.2,
+            12.98,
+            16.0,
+            16.0
+          ],
+          "texture": "#casing_sill"
+        },
+        "west": {
+          "uv": [
+            11.2,
+            12.98,
+            16.0,
+            16.0
+          ],
+          "texture": "#casing_sill"
+        },
+        "up": {
+          "uv": [
+            11.48,
+            11.2,
+            16.0,
+            16.0
+          ],
+          "texture": "#casing_sill"
+        },
+        "down": {
+          "uv": [
+            11.48,
+            11.2,
+            16.0,
+            16.0
+          ],
+          "texture": "#casing_sill"
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        16.02,
+        -3,
+        -2.4
+      ],
+      "to": [
+        16.04,
+        0.02,
+        13.6
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0.0,
+            12.98,
+            16.0,
+            16.0
+          ],
+          "texture": "#casing_sill"
+        },
+        "down": {
+          "texture": "#casing_sill",
+          "uv": [
+            16,
+            0,
+            15.98,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#casing_sill",
+          "uv": [
+            11.5,
+            12.98,
+            11.48,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        16.02,
+        -3,
+        13.6
+      ],
+      "to": [
+        16.04,
+        0.02,
+        18.4
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            11.2,
+            12.98,
+            16.0,
+            16.0
+          ],
+          "texture": "#casing_sill"
+        },
+        "down": {
+          "texture": "#casing_sill",
+          "uv": [
+            16,
+            11.2,
+            15.98,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#casing_sill",
+          "uv": [
+            16,
+            12.98,
+            15.98,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        16.02,
+        0.02,
+        -2.4
+      ],
+      "to": [
+        16.04,
+        0.02,
+        -1
+      ],
+      "faces": {
+        "up": {
+          "texture": "#casing_sill",
+          "uv": [
+            16,
+            0,
+            15.98,
+            1.4
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        16.02,
+        0.02,
+        17
+      ],
+      "to": [
+        16.04,
+        0.02,
+        18.4
+      ],
+      "faces": {
+        "up": {
+          "texture": "#casing_sill",
+          "uv": [
+            16,
+            14.6,
+            15.98,
+            16
+          ]
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

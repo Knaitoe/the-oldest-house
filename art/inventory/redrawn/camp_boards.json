@@ -1,0 +1,23 @@
+{
+ "authorization": "Owner, 23 December 2026: \"when you come across textures like this, where the quality is out of whack with the rest of the mod/minecraft, please revise them.\"",
+ "repainted": [
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/camp/cedar.png",
+   "review_04100_sha256": "3c68854bf914197e749e1db44c91e001e136a80aa7560c693775a86b46ea382e",
+   "sha256": "80a63a8440bffd0c27c57125270ef64f7fd44c1d4f84ccb0b3c20403e9ef0404",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/camp/floor.png",
+   "review_04100_sha256": "1ab18544267ec8c4de0e21f9404cb873a4a6bda5418c35c38397034b9b289822",
+   "sha256": "1715dfe70d41179ce737877d4c83d3fbbffd90adbaf1f9d4975f604d1610d7e9",
+   "size": [
+    16,
+    16
+   ]
+  }
+ ]
+}

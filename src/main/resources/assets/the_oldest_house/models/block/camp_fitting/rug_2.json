@@ -1,0 +1,33 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "rug_2": "the_oldest_house:block/camp_fitting/rug_2",
+    "particle": "the_oldest_house:block/camp_fitting/rug_2"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        0.6,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#rug_2"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

@@ -23,11 +23,7 @@ def wood(im,d,r):
             im.putpixel((x,y),(104+n+v,83+n+v,56+n+v,255))
     for x,y in [(2,2),(13,2),(2,10),(13,10)]:d.point((x,y),fill='#453f34')
     d.line((5,5,10,5),fill='#4b3f2d');d.point((10,4),fill='#4b3f2d')
-save('cedar',wood)
-def floor(im,d,r):
-    wood(im,d,r)
-    for x in (3,6,10,12):d.line((x,2,x+1,6),fill='#837255');d.line((x,10,x+1,14),fill='#776647')
-save('floor',floor)
+# The cabins' walls and floors have been tools/draw_camp_boards.py's since 0.4.828.
 def iron(im,d,r):
     for y in range(16):
         for x in range(16):
@@ -94,17 +90,16 @@ for i in range(6):
     save(f'notice_{i}',notice)
 
 BOXES={
- 'wall':[(0,0,0,16,16,16)],'floor':[(0,0,0,16,16,16)],
  'bed_head':[(0,12,0,16,16,16),(0,0,0,2,21,2),(14,0,0,16,21,2),(2,17,0,14,21,2)],
  'bed_foot':[(0,12,0,16,16,16),(0,0,14,2,17,16),(14,0,14,16,17,16),(2,15,14,14,17,16)],
  'sign':[(1,3,14,15,11,16)],'notice':[(1,1,14,15,15,16)],'first_aid':[(3,3,11,13,12,16)],
  'oar':[(7,0,14,9,16,16),(5,10,13,11,16,15)],'ring':[(3,3,13,6,13,16),(10,3,13,13,13,16),(6,3,13,10,6,16),(6,10,13,10,13,16)],
  'trunk':[(1,0,2,15,7,14),(1,7,2,15,9,14)],'boots':[(3,0,4,6,3,11),(3,3,7,6,7,11),(10,0,4,13,3,11),(10,3,7,13,7,11)],
  'lantern':[(4,1,4,12,11,12),(3,0,3,13,2,13),(3,11,3,13,13,13),(7,13,7,9,16,9)]}
-variants={}
+variants={k:v for k,v in json.loads((A/'blockstates/camp_decor.json').read_text())['variants'].items() if 'kind=wall' in k or 'kind=floor' in k}
 for kind,boxes in BOXES.items():
     for stage in range(6):
-        tex='cedar' if kind=='wall' else 'floor' if kind=='floor' else 'canvas' if kind=='trunk' else f'{kind}_{stage}' if kind in ('sign','notice') else kind if kind in ('oar','ring','boots','first_aid') else 'iron'
+        tex='canvas' if kind=='trunk' else f'{kind}_{stage}' if kind in ('sign','notice') else kind if kind in ('oar','ring','boots','first_aid') else 'iron'
         textures={'main':NS+tex,'iron':NS+'iron','mattress':NS+f'blanket_{stage}','particle':NS+tex}
         els=[]
         for n,b in enumerate(boxes):

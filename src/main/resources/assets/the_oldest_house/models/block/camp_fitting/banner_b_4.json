@@ -1,0 +1,33 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "banner_4b": "the_oldest_house:block/camp_fitting/banner_4b",
+    "particle": "the_oldest_house:block/camp_fitting/banner_4b"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        15.3
+      ],
+      "to": [
+        16,
+        16,
+        15.7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#banner_4b"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

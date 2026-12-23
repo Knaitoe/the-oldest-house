@@ -1,0 +1,147 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "iron": "the_oldest_house:block/camp_fitting/iron",
+    "stove_black": "the_oldest_house:block/camp_fitting/stove_black",
+    "particle": "the_oldest_house:block/camp_fitting/iron"
+  },
+  "elements": [
+    {
+      "from": [
+        6.5,
+        0,
+        8
+      ],
+      "to": [
+        9.5,
+        16,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.5,
+            0,
+            9.5,
+            16
+          ],
+          "texture": "#stove_black"
+        },
+        "south": {
+          "uv": [
+            6.5,
+            0,
+            9.5,
+            16
+          ],
+          "texture": "#stove_black"
+        },
+        "east": {
+          "uv": [
+            5,
+            0,
+            8,
+            16
+          ],
+          "texture": "#stove_black"
+        },
+        "west": {
+          "uv": [
+            8,
+            0,
+            11,
+            16
+          ],
+          "texture": "#stove_black"
+        },
+        "up": {
+          "uv": [
+            6.5,
+            8,
+            9.5,
+            11
+          ],
+          "texture": "#stove_black"
+        },
+        "down": {
+          "uv": [
+            6.5,
+            5,
+            9.5,
+            8
+          ],
+          "texture": "#stove_black"
+        }
+      }
+    },
+    {
+      "from": [
+        6.2,
+        7,
+        7.7
+      ],
+      "to": [
+        9.8,
+        8,
+        11.3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.2,
+            8,
+            9.8,
+            9
+          ],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [
+            6.2,
+            8,
+            9.8,
+            9
+          ],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [
+            4.7,
+            8,
+            8.3,
+            9
+          ],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [
+            7.7,
+            8,
+            11.3,
+            9
+          ],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [
+            6.2,
+            7.7,
+            9.8,
+            11.3
+          ],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [
+            6.2,
+            4.7,
+            9.8,
+            8.3
+          ],
+          "texture": "#iron"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

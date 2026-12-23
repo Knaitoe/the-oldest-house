@@ -1,0 +1,78 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "boards_y": "the_oldest_house:block/camp_fitting/boards_y",
+    "particle": "the_oldest_house:block/camp_fitting/boards_y"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        7.2
+      ],
+      "to": [
+        16,
+        16,
+        8.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#boards_y"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#boards_y"
+        },
+        "east": {
+          "uv": [
+            7.2,
+            0,
+            8.8,
+            16
+          ],
+          "texture": "#boards_y"
+        },
+        "west": {
+          "uv": [
+            7.2,
+            0,
+            8.8,
+            16
+          ],
+          "texture": "#boards_y"
+        },
+        "up": {
+          "uv": [
+            0,
+            7.2,
+            16,
+            8.8
+          ],
+          "texture": "#boards_y"
+        },
+        "down": {
+          "uv": [
+            0,
+            7.2,
+            16,
+            8.8
+          ],
+          "texture": "#boards_y"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

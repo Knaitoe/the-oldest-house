@@ -91,6 +91,20 @@ public final class SlasherTests {
         .thenWaitUntil(()->h.assertTrue(swings[0]==2,"the same hunter attacks again after the full interval, not every 1.5 seconds"))
         .thenExecute(()->{h.assertTrue(ElkHunt.ATTACK_DELAY==CarcassHunt.ATTACK_DELAY&&Math.abs(KillerNavigation.CHASE_STEP-.2403)<.000001,"both slasher circuits share the longer interval and ten-percent speed reduction");f.done();});
     });}
+    /** 0.4.828: the camp's bunks have an upper tier, its boards two blocks off the floor. Nobody is out of his reach up there. */
+    @AfterBatch(batch="camp_top_bunk") public static void topBunkDone(ServerLevel l){cleanup();}
+    @GameTest(template="empty",batch="camp_top_bunk",timeoutTicks=2400)
+    public static void aReaderOnAnUpperBunkIsStillWithinTheSlashersReach(GameTestHelper h){run(h,1266000,f->{
+        f.corridor();var north=net.minecraft.core.Direction.NORTH;
+        for(var part:List.of(CampFittingBlock.Kind.LOW_HEAD,CampFittingBlock.Kind.LOW_FOOT,CampFittingBlock.Kind.TOP_HEAD,CampFittingBlock.Kind.TOP_FOOT))
+            f.l.setBlock(f.base.offset(0,part.top()?1:0,part==CampFittingBlock.Kind.LOW_HEAD||part==CampFittingBlock.Kind.TOP_HEAD?-34:-33),CampFittingBlock.of(part,north),3);
+        var p=f.player("camp_top_bunk_reader",.5,-32.5);p.moveTo(f.base.getX()+.5,f.base.getY()+2,f.base.getZ()-32.5);var a=f.actor(.5,-39.5);
+        java.util.function.IntSupplier swing=()->a.getPersistentData().getCompound("CarcassSearch0455").getInt("AttackDelay");
+        h.startSequence().thenWaitUntil(()->h.assertTrue(swing.getAsInt()>0,"he strikes at a reader on the upper bunk: he is "+a.position().subtract(Vec3.atLowerCornerOf(f.base))+", the reader "+p.position().subtract(Vec3.atLowerCornerOf(f.base))))
+        .thenExecute(()->{h.assertTrue(a.getY()==f.base.getY()&&Math.hypot(a.getX()-p.getX(),a.getZ()-p.getZ())<1.9,"from the floor beside it");p.moveTo(f.base.getX()+.5,f.base.getY()+3.2,f.base.getZ()-32.5);})
+        .thenWaitUntil(()->h.assertTrue(swing.getAsInt()==0,"waiting for his arm to come down"))
+        .thenIdle(30).thenExecute(()->{h.assertTrue(swing.getAsInt()==0,"a reader up among the rafters is over his head");f.done();});
+    });}
     private static void privateRun(GameTestHelper h,int coordinate,Consumer<Fixture> check){var f=new Fixture(h,coordinate,LabyrinthPlace.ELK_CARCASSES);h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"native private hunt chunks ready")).thenExecute(()->{f.start();check.accept(f);});}
     private static LiteraryActor privateActor(Fixture f,ServerPlayer reader){
         for(var p:f.players){var d=LabyrinthData.get(f.l.getServer());var own=LiteraryVignettes.personal(d,p.getUUID(),f.scene);own.putBoolean("Interrupted",true);LiteraryVignettes.save(d,p.getUUID(),f.scene,own);}

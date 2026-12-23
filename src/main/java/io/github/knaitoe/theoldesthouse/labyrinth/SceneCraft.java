@@ -1306,10 +1306,12 @@ public final class SceneCraft {
     }
 
     /**
-     * 0.4.284, the Pine Barrens' ground cover: bracken and sparse grass on the litter, lichen and moss in patches, a dead bush on
-     * bare sand, and low huckleberry and scrub out in the woods. No boulders: the Barrens are sand, with no stone to turn up.
+     * 0.4.284, the Pine Barrens' ground cover: bracken and sparse grass on the litter, moss in patches under the trees, a dead bush on
+     * bare sand, and low huckleberry and scrub out in the woods. No boulders: the Barrens are sand, with no stone to turn up. Nothing
+     * grows where a summer's feet have gone (0.4.828).
      */
     private void barrensCover(int x, int g, int z, BlockState top, int h, boolean feature) {
+        if (CampCabins.trodden(x, z)) return;
         // The sand road keeps its two ruts bare; a little grass grows on its crown.
         if (Math.abs(x) <= 2 && z <= -8) {
             if (x == 0 && h < 120) put(x, g + 1, z, Blocks.SHORT_GRASS);
@@ -1322,8 +1324,8 @@ public final class SceneCraft {
         }
         if (h < 75) put(x, g + 1, z, Blocks.FERN);
         else if (h < 100) put(x, g + 1, z, Blocks.SHORT_GRASS);
-        else if (h < 118) put(x, g + 1, z, Blocks.MOSS_CARPET);
-        else if (h < 124) put(x, g + 1, z, Blocks.DEAD_BUSH);
+        else if (feature && Landscapes.moss(x, z, 307)) put(x, g + 1, z, Blocks.MOSS_CARPET);
+        else if (h < 124 && h >= 118) put(x, g + 1, z, Blocks.DEAD_BUSH);
         else if (feature && h < 150) bush(x, g, z, Blocks.OAK_LEAVES, h);
     }
 
@@ -1358,14 +1360,20 @@ public final class SceneCraft {
                 } else if (top.is(Blocks.PODZOL) || top.is(Blocks.COARSE_DIRT)) {
                     if (h < 100) put(x, g + 1, z, Blocks.FERN);
                     else if (h < 115) tall(x, g + 1, z, Blocks.LARGE_FERN);
-                    else if (h < 140) put(x, g + 1, z, Blocks.MOSS_CARPET);
-                    else if (h < 154) put(x, g + 1, z, Blocks.BROWN_MUSHROOM);
-                    else if (h < 158) put(x, g + 1, z, Blocks.RED_MUSHROOM);
-                    else if (feature && h < 166) bush(x, g, z, Blocks.SPRUCE_LEAVES, h);
+                    else if (Landscapes.moss(x, z, 307)) put(x, g + 1, z, Blocks.MOSS_CARPET);
+                    else if (h < 154 && h >= 140) put(x, g + 1, z, Blocks.BROWN_MUSHROOM);
+                    else if (h < 158 && h >= 154) put(x, g + 1, z, Blocks.RED_MUSHROOM);
+                    else if (feature && h < 166 && h >= 158) bush(x, g, z, Blocks.SPRUCE_LEAVES, h);
                 } else if (top.is(Blocks.SNOW_BLOCK)) {
                     if (h < 160) put(x, g + 1, z, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 1 + h % 2));
                     else if (feature && h < 166) bush(x, g, z, Blocks.SPRUCE_LEAVES, h);
                 }
+            }
+        // What a trunk or a wall has left of a patch of moss: a last square by itself goes too.
+        for (int x = r.minX() + 1; x < r.maxX(); x++)
+            for (int z = r.minZ() + 1; z < -1; z++) {
+                int g = ground(x, z);
+                if (g != Integer.MIN_VALUE && at(x, g + 1, z).is(Blocks.MOSS_CARPET) && isolated(p(x, g + 1, z), Blocks.MOSS_CARPET)) remove(p(x, g + 1, z));
             }
     }
 
@@ -1443,7 +1451,7 @@ public final class SceneCraft {
             pole.add(x, 6, -34, fence(Blocks.SPRUCE_FENCE, Direction.NORTH)).add(x, 5, -34, lantern(true));
             pole.place();
         }
-        roof(-23, -7, -24, -5, 6, Blocks.DARK_OAK_SLAB, Blocks.DARK_OAK_PLANKS, Blocks.STRIPPED_DARK_OAK_LOG);
+        roof(-23, -7, -24, -5, 6, Blocks.DARK_OAK_SLAB, Blocks.DARK_OAK_PLANKS.defaultBlockState(), Blocks.STRIPPED_DARK_OAK_LOG);
         for (int[] corner : new int[][]{{-23, -24}, {-7, -24}, {-23, -5}, {-7, -5}})
             for (int y = 0; y <= 5; y++) wallTrim(corner[0], y, corner[1], log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Y), LiteraryRegistry.SIDING.get());
     }
@@ -1513,7 +1521,7 @@ public final class SceneCraft {
         chimney.add(-11, 11, -38, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true)).add(-10, 11, -38, slab(Blocks.BRICK_SLAB, SlabType.BOTTOM));
         chimney.place();
         woodpile(14, -14, -10);
-        roof(-13, 13, -36, -8, 5, Blocks.SPRUCE_SLAB, Blocks.SPRUCE_PLANKS, Blocks.STRIPPED_SPRUCE_LOG);
+        roof(-13, 13, -36, -8, 5, Blocks.SPRUCE_SLAB, Blocks.SPRUCE_PLANKS.defaultBlockState(), Blocks.STRIPPED_SPRUCE_LOG);
         for (int[] corner : new int[][]{{-13, -36}, {13, -36}, {-13, -8}, {13, -8}})
             for (int y = 0; y <= 4; y++) wallTrim(corner[0], y, corner[1], log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Y), LiteraryRegistry.SIDING.get());
     }
@@ -1546,7 +1554,7 @@ public final class SceneCraft {
         woodpile(13, -34, -32);
         // 0.4.406: the cabin's own roof (docs/TEXTURE_PASS_CABIN_0_4_406.md), cedar shakes over board-and-batten gables; its corner
         // posts are laid with its walls.
-        roof(-12, 12, -35, -13, 6, RoomShell.CABIN_SHAKE_SLAB.get(), RoomShell.CABIN_GABLE.get(), Blocks.STRIPPED_DARK_OAK_LOG);
+        roof(-12, 12, -35, -13, 6, RoomShell.CABIN_SHAKE_SLAB.get(), RoomShell.CABIN_GABLE.get().defaultBlockState(), Blocks.STRIPPED_DARK_OAK_LOG);
         // The porch roof keeps every slab of its plate where the old eave had cut into it.
         for (int x = -12; x <= 12; x++) for (int z = -12; z <= -8; z++) cover(x, 6, z, slab(RoomShell.CABIN_SHAKE_SLAB.get(), SlabType.BOTTOM));
         // A jetty out over the lake on pilings, decked as the porch is.
@@ -1558,7 +1566,7 @@ public final class SceneCraft {
         put(8, 1, -49, lantern(false));
     }
 
-    /** Camp cabins: each its own porch, number, shutters and corner posts; two re-roofed so the row is not six of one. */
+    /** Camp cabins: each its own porch, number, shutters and corner posts; every other one re-roofed, and three kinds of boards in the gables, so the row is not six of one. */
     private void cabins() {
         int n = 0;
         for (int cx : new int[]{-20, 20})
@@ -1575,44 +1583,20 @@ public final class SceneCraft {
                     }
                 for (int z : new int[]{cz - 2, cz + 2}) for (int y = 0; y <= 2; y++) put(door + 3 * s, y, z, Blocks.SPRUCE_FENCE);
                 for (int i = 1; i <= 3; i++) for (int z = cz - 2; z <= cz + 2; z++) put(door + s * i, 3, z, slab(Blocks.SPRUCE_SLAB, SlabType.BOTTOM));
-                put(door + 2 * s, 2, cz, lantern(true));
+                // Hung by hand: put() keeps the reach of every door clear, and so no porch had ever had the light that was meant for it.
+                if (at(door + 2 * s, 2, cz).isAir()) set(p(door + 2 * s, 2, cz), lantern(true));
                 put(door + s, 0, cz - 2, stairs(Blocks.SPRUCE_STAIRS, out.getOpposite()));
                 // 0.4.677: the cabin's number is a painted plate by its door, hung by the camp's own builder (LiteraryRooms.camp, BoardSigns).
                 shutters(cx - 3, cz - 8, Direction.NORTH, 2, 3, Blocks.SPRUCE_TRAPDOOR);
                 shutters(cx + 3, cz - 8, Direction.NORTH, 2, 3, Blocks.SPRUCE_TRAPDOOR);
                 for (int x : new int[]{cx - 8, cx + 8}) for (int z : new int[]{cz - 7, cz + 7})
                     for (int y = 0; y <= 4; y++) wallTrim(x, y, z, log(Blocks.SPRUCE_LOG, Direction.Axis.Y), Blocks.SPRUCE_PLANKS);
-                for (int x = cx - 8; x <= cx + 8; x++) for (int z = cz - 7; z <= cz + 7; z++)
-                    if (x == cx - 8 || x == cx + 8 || z == cz - 7 || z == cz + 7) wallTrim(x, 0, z, Blocks.POLISHED_ANDESITE.defaultBlockState(), Blocks.SPRUCE_PLANKS, Blocks.DARK_OAK_PLANKS);
-                Block[] boards = {Blocks.SPRUCE_PLANKS, Blocks.DARK_OAK_PLANKS, Blocks.BIRCH_PLANKS};
+                BlockState[] boards = {Blocks.SPRUCE_PLANKS.defaultBlockState(), Blocks.DARK_OAK_PLANKS.defaultBlockState(), CampDecorBlock.of(CampDecorBlock.Kind.WALL, Direction.NORTH, n - 1)};
                 roof(cx - 8, cx + 8, cz - 7, cz + 7, 5, n % 2 == 1 ? Blocks.DARK_OAK_SLAB : Blocks.SPRUCE_SLAB, boards[n % 3], Blocks.STRIPPED_SPRUCE_LOG);
                 if (n == 1 || n == 4) chimney(cx - 1, cz + 8, 13, Blocks.BRICKS, Blocks.BRICK_WALL);
                 if (n == 3 || n == 6) woodshed(cx - 8 * s, cz, -s);
             }
     }
-
-    private record Roof(int x0, int x1, int z0, int z1, int eaves, Block slab, Block boards, Block ridge) {}
-
-    private List<Roof> repairRoofs() {
-        return switch (scene) {
-            case ELK_LOT -> List.of(new Roof(-23, -7, -24, -5, 6, Blocks.DARK_OAK_SLAB, Blocks.DARK_OAK_PLANKS, Blocks.STRIPPED_DARK_OAK_LOG));
-            case MAPPING_INTERIOR -> List.of(new Roof(-13, 13, -36, -8, 5, Blocks.SPRUCE_SLAB, Blocks.SPRUCE_PLANKS, Blocks.STRIPPED_SPRUCE_LOG));
-            case END_WORLD_CABIN -> List.of(new Roof(-12, 12, -35, -13, 6, RoomShell.CABIN_SHAKE_SLAB.get(), RoomShell.CABIN_GABLE.get(), Blocks.STRIPPED_DARK_OAK_LOG));
-            case CAMP_BLOOD -> {
-                List<Roof> roofs = new ArrayList<>();
-                Block[] boards = {Blocks.SPRUCE_PLANKS, Blocks.DARK_OAK_PLANKS, Blocks.BIRCH_PLANKS};
-                int n = 0;
-                for (int cx : new int[]{-20, 20}) for (int cz : new int[]{-26, -57, -83}) {
-                    n++;
-                    roofs.add(new Roof(cx - 8, cx + 8, cz - 7, cz + 7, 5, n % 2 == 1 ? Blocks.DARK_OAK_SLAB : Blocks.SPRUCE_SLAB, boards[n % 3], Blocks.STRIPPED_SPRUCE_LOG));
-                }
-                yield roofs;
-            }
-            default -> List.of();
-        };
-    }
-
-
 
     private boolean legacyThicket() {
         int mixed = 0, grid = 0;
@@ -1634,13 +1618,13 @@ public final class SceneCraft {
      * half-pitch roof of alternating slabs over an overhanging eave, boarded gables, and a
      * ridge beam. The ceiling and everything under it stay as they are.
      */
-    private void roof(int x0, int x1, int z0, int z1, int eaves, Block slab, Block boards, Block ridge) {
+    private void roof(int x0, int x1, int z0, int z1, int eaves, Block slab, BlockState boards, Block ridge) {
         for (int x = x0 - 1; x <= x1 + 1; x++) {
             int y = eaves + Math.min(x - x0 + 1, x1 + 1 - x) / 2;
             for (int z = z0 - 1; z <= z1 + 1; z++) {
                 BlockState old = at(x, y, z);
                 if (old.is(Blocks.DARK_OAK_STAIRS) || old.is(Blocks.SPRUCE_STAIRS))
-                    set(p(x, y, z), (x == x0 || x == x1) && y == eaves && z >= z0 && z <= z1 ? boards.defaultBlockState() : AIR);
+                    set(p(x, y, z), (x == x0 || x == x1) && y == eaves && z >= z0 && z <= z1 ? boards : AIR);
             }
             if (x >= x0 && x <= x1) for (int zz : new int[]{z0, z1}) for (int yy = eaves + 1; yy < y; yy++) if (at(x, yy, zz).is(Blocks.SPRUCE_PLANKS)) set(p(x, yy, zz), AIR);
         }
@@ -1657,8 +1641,9 @@ public final class SceneCraft {
             BlockState cover = centre ? log(ridge, Direction.Axis.Z) : slab(slab, d % 2 == 0 ? SlabType.TOP : SlabType.BOTTOM);
             for (int z = z0 - 1; z <= z1 + 1; z++) {
                 if ((z == z0 || z == z1) && x >= x0 && x <= x1) {
-                    for (int yy = eaves + 1; yy < y; yy++) cover(x, yy, z, boards.defaultBlockState());
-                    cover(x, y, z, !centre && d % 2 == 0 ? boards.defaultBlockState() : cover);
+                    for (int yy = eaves + 1; yy < y; yy++) cover(x, yy, z, boards);
+                    // 0.4.828: a whole block of the roof's own, for the gable to close against. Boards there had shown on top, square after square.
+                    cover(x, y, z, !centre && d % 2 == 0 ? slab(slab, SlabType.DOUBLE) : cover);
                 } else cover(x, y, z, cover);
             }
         }
@@ -1772,18 +1757,15 @@ public final class SceneCraft {
         return false;
     }
 
-    /** The camp's fire ring with log benches, a picnic table, a sign at the gate and lamps along the road. */
+    /** The camp's fire ring with log benches, and lamps along the road. */
     private void campGround() {
         for (int x = 5; x <= 7; x++)
             for (int z = -46; z <= -44; z++)
-                if ((x != 6 || z != -45) && natural(at(x, -1, z))) set(p(x, -1, z), (Math.floorMod(x + z, 2) == 0 ? Blocks.PACKED_MUD : Blocks.GRANITE).defaultBlockState());
+                // Earth baked hard, inside the ring of stones (CampCabins); a checkerboard of two stones had stood for both.
+                if ((x != 6 || z != -45) && natural(at(x, -1, z))) set(p(x, -1, z), Blocks.PACKED_MUD.defaultBlockState());
         for (int x = 5; x <= 7; x++) { put(x, 0, -48, log(Blocks.OAK_LOG, Direction.Axis.X)); put(x, 0, -42, log(Blocks.OAK_LOG, Direction.Axis.X)); }
         for (int z = -46; z <= -44; z++) { put(3, 0, z, log(Blocks.OAK_LOG, Direction.Axis.Z)); put(9, 0, z, log(Blocks.OAK_LOG, Direction.Axis.Z)); }
-        for (int x = 11; x <= 13; x++) {
-            put(x, 0, -41, slab(Blocks.SPRUCE_SLAB, SlabType.TOP));
-            put(x, 0, -42, slab(Blocks.SPRUCE_SLAB, SlabType.BOTTOM));
-            put(x, 0, -40, slab(Blocks.SPRUCE_SLAB, SlabType.BOTTOM));
-        }
+        // 0.4.828: the picnic table was three slabs in the air; it is a table with its benches now (CampCabins.grounds).
         // 0.4.677: the gate's board is painted and stands on its own two posts, hung by the camp's own builder (LiteraryRooms.camp, BoardSigns).
         for (int z : new int[]{-20, -40, -60, -80})
             for (int x : new int[]{-4, 4})

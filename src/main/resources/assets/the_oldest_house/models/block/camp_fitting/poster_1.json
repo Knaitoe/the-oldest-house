@@ -1,0 +1,33 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "s": "the_oldest_house:block/camp_fitting/papers",
+    "particle": "the_oldest_house:block/camp_fitting/papers"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        1,
+        15.8
+      ],
+      "to": [
+        15,
+        15,
+        15.9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.6667,
+            0.0,
+            9.3333,
+            4.6667
+          ],
+          "texture": "#s"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

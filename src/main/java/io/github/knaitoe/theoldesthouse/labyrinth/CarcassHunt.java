@@ -163,18 +163,21 @@ public final class CarcassHunt {
         if(found!=null){remember(a,found);s=state(a);}else if(s.getInt("Memory")>0)s.putInt("Memory",s.getInt("Memory")-1);
         var walk=camp?CampSession.walk(a):PATROL;
         boolean chasing=s.getInt("Memory")>0&&s.contains("Point");a.appearance(LiteraryActor.KILLER,chasing?ElkHunt.RUN:ElkHunt.WALK);int stop=Math.floorMod(s.getInt("Patrol"),walk.size());
-        var goal=chasing?new BlockPos(BlockPos.of(s.getLong("Point")).getX(),b.getY(),BlockPos.of(s.getLong("Point")).getZ()):b.offset(walk.get(stop));
+        // 0.4.828: what he finds open, lit or running on his rounds he puts right before he goes on (CampThings).
+        var chore=camp&&!chasing?CampThings.chore(l,b,a):null;
+        var goal=chasing?new BlockPos(BlockPos.of(s.getLong("Point")).getX(),b.getY(),BlockPos.of(s.getLong("Point")).getZ()):chore!=null?chore:b.offset(walk.get(stop));
         if(!walkable(a,b,goal)){double best=Double.MAX_VALUE;BlockPos fallback=null;
             for(var n:BlockPos.betweenClosed(goal.offset(-3,0,-3),goal.offset(3,0,3)))if(walkable(a,b,n)&&n.distSqr(goal)<best){best=n.distSqr(goal);fallback=n.immutable();}
             if(fallback!=null)goal=fallback;}
         if(a.tickCount%20==0||routeGoal==null||!routeGoal.equals(goal)){routeGoal=goal;route.clear();route.addAll(path(a,b,BlockPos.containing(a.getX(),b.getY(),a.getZ()),goal));}
         boolean arrived=a.position().distanceToSqr(Vec3.atBottomCenterOf(goal))<1.5;
-        if(arrived){if(!chasing)s.putInt("Patrol",stop+1);
+        if(arrived){if(!chasing){if(chore==null){s.putInt("Patrol",stop+1);if(camp)CampSession.answered(a,walk.get(stop));}}
             else if(a.tickCount%40==0){int side=(a.tickCount/40)%4;var around=goal.relative(Direction.from2DDataValue(side),3);
                 if(walkable(a,b,around)){route.clear();route.addAll(path(a,b,BlockPos.containing(a.getX(),b.getY(),a.getZ()),around));}}}
         while(!route.isEmpty()&&a.position().distanceToSqr(Vec3.atBottomCenterOf(route.peekFirst()))<.12)route.removeFirst();
         var before=a.position();
-        if(!route.isEmpty()){var next=route.peekFirst();var delta=Vec3.atBottomCenterOf(next).subtract(before).multiply(1,0,1);
+        // 0.4.828: a cabin's shut door had stopped him for good; now it holds him while he lifts the latch.
+        if(!route.isEmpty()&&!(camp&&CampThings.latch(l,a,route.peekFirst()))){var next=route.peekFirst();var delta=Vec3.atBottomCenterOf(next).subtract(before).multiply(1,0,1);
             if(delta.lengthSqr()>.001){var movement=delta.normalize().scale(Math.min((chasing?.23:.12)*.9,delta.length()));
                 var standing=box(before,a.getDimensions(Pose.STANDING).height());boolean low=!fits(a,standing.minmax(standing.move(movement)));
                 a.setPose(low?Pose.CROUCHING:Pose.STANDING);a.refreshDimensions();clearLeaves(a,movement);a.move(MoverType.SELF,movement);
@@ -183,8 +186,8 @@ public final class CarcassHunt {
         boolean blocked=!arrived&&a.position().distanceToSqr(before)<.0001;
         int failures=blocked?s.getInt("BlockedTicks0459")+1:0;s.putInt("BlockedTicks0459",failures);
         if(failures>=BLOCKED_LIMIT){if(chasing){s.putLong("RejectedPoint0459",s.getLong("Point"));s.putInt("AvoidTicks0459",100);s.putInt("Memory",0);s.remove("Point");}
-            s.putInt("Patrol",stop+1);s.putInt("BlockedTicks0459",0);route.clear();routeGoal=null;}
-        if(found!=null&&a.distanceToSqr(found)<3.5&&s.getInt("AttackDelay")==0&&(sees(a,found)||byEar&&CampBedCrawl.under(found))){
+            if(chore==null)s.putInt("Patrol",stop+1);s.putInt("BlockedTicks0459",0);route.clear();routeGoal=null;}
+        if(found!=null&&(camp?CampThings.reach(a,found):a.distanceToSqr(found)<3.5)&&s.getInt("AttackDelay")==0&&(sees(a,found)||byEar&&CampBedCrawl.under(found))){
             a.swing(InteractionHand.MAIN_HAND);if(found.hurt(found.damageSources().mobAttack(a),5)&&a.level() instanceof net.minecraft.server.level.ServerLevel sl)ElkHunt.blood(sl,found,a);s.putInt("AttackDelay",ATTACK_DELAY);}
         a.getPersistentData().put(STATE,s);
     }

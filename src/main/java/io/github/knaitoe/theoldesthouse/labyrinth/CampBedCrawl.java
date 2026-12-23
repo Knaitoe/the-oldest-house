@@ -17,14 +17,16 @@ public final class CampBedCrawl {
     private record Lease(Pose forced,Pose pose,BlockPos bed,int grace){}
     private static final Map<ServerPlayer,Lease> ACTIVE=new WeakHashMap<>();
     private CampBedCrawl(){}
+    /** What there is to lie under: the camp's cots, and the lower tier of its bunks (0.4.828). */
+    private static boolean bed(net.minecraft.world.level.block.state.BlockState s){return CampDecorBlock.bed(s)||CampFittingBlock.low(s);}
     public static boolean under(Player p){if(p.getPose()!=Pose.SWIMMING||p.getBbHeight()>.7)return false;
-        for(var at:BlockPos.betweenClosed(p.blockPosition().offset(-1,0,-1),p.blockPosition().offset(1,0,1)))if(CampDecorBlock.bed(p.level().getBlockState(at))){
+        for(var at:BlockPos.betweenClosed(p.blockPosition().offset(-1,0,-1),p.blockPosition().offset(1,0,1)))if(bed(p.level().getBlockState(at))){
             var roof=new AABB(at.getX(),at.getY()+.75,at.getZ(),at.getX()+1,at.getY()+1,at.getZ()+1);
             var body=p.getBoundingBox();if(p.getY()>=at.getY()-.04&&body.maxY<roof.minY&&body.minX<roof.maxX&&body.maxX>roof.minX&&body.minZ<roof.maxZ&&body.maxZ>roof.minZ)return true;
         }return false;
     }
     public static void begin(ServerPlayer p,BlockPos bed){if(!LiteraryVignettes.participant(p)||!LiteraryVignettes.inside(p,LabyrinthPlace.CAMP_BLOOD)
-            ||!CampDecorBlock.bed(p.level().getBlockState(bed))||p.distanceToSqr(bed.getCenter())>16)return;
+            ||!bed(p.level().getBlockState(bed))||p.distanceToSqr(bed.getCenter())>16)return;
         if(!ACTIVE.containsKey(p))ACTIVE.put(p,new Lease(p.getForcedPose(),p.getPose(),bed.immutable(),80));
         p.setForcedPose(Pose.SWIMMING);p.setPose(Pose.SWIMMING);p.refreshDimensions();HousePackets.send(p,new CampBedPayload(true));
     }

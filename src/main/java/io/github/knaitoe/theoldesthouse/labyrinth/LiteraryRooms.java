@@ -213,7 +213,7 @@ public final class LiteraryRooms {
     private static void terrain(ServerLevel l,BlockPos b,LabyrinthPlace p,Block ground){var r=p.room();if(ground==Blocks.SAND)box(l,b,r.minX(),-4,r.minZ(),r.maxX(),-4,0,Blocks.SANDSTONE);box(l,b,r.minX(),-3,r.minZ(),r.maxX(),-1,0,ground);for(int x=r.minX()+1;x<r.maxX();x+=6)for(int z=r.minZ()+3;z<-10;z+=9){if(Math.abs(x)<9)continue;int ox=Math.floorMod(x*31+z*17,5)-2,oz=Math.floorMod(x*13-z*7,5)-2;if(buildingClearing(p,x+ox,z+oz))continue;tree(l,b,x+ox,0,z+oz,4+(Math.abs(x+z)%3));}}
     /** Reserve the whole canopy around roofs and walls before planting the forest. */
     static boolean buildingClearing(LabyrinthPlace p,int x,int z){return switch(p){
-        case CAMP_BLOOD->{boolean cabin=false;for(int cx:new int[]{-20,20})for(int cz:new int[]{-26,-57,-83})if(Math.abs(x-cx)<=12&&Math.abs(z-cz)<=11)cabin=true;yield cabin;}
+        case CAMP_BLOOD->{boolean cabin=false;for(int cx:new int[]{-20,20})for(int cz:new int[]{-26,-57,-83})if(Math.abs(x-cx)<=12&&Math.abs(z-cz)<=11)cabin=true;yield cabin||CampCabins.cleared(x,z);}
         case MAPPING_INTERIOR->Math.abs(x)<=17&&z>=-41&&z<=-3;
         case END_WORLD_CABIN->Math.abs(x)<=17&&z>=-40&&z<=-8;
         case ELK_LOT->(x>=-27&&x<=-3&&z>=-28&&z<=0)||((Math.abs(x-9)<=6||Math.abs(x-21)<=6)&&z>=-33&&z<=-16);
@@ -245,7 +245,7 @@ public final class LiteraryRooms {
     }
     private static void carcasses(ServerLevel l,BlockPos b){ElkCarcassMap.build(l,b);}
     private static void camp(ServerLevel l,BlockPos b){
-        terrain(l,b,LabyrinthPlace.CAMP_BLOOD,Blocks.PODZOL);int cabinNo=0;for(int x:new int[]{-20,20})for(int z:new int[]{-26,-57,-83}){room(l,b,x-8,x+8,z-7,z+7,0,5,Blocks.SPRUCE_PLANKS,Blocks.SPRUCE_PLANKS);door(l,b,x+(x<0?8:-8),0,z,Direction.EAST,true);for(int dx:new int[]{-5,5}){NovelRooms.bed(l,b.offset(x+dx,0,z-4),Blocks.RED_BED,Direction.NORTH);furniture(l,b,x+(dx<0?-7:7),0,z+3,HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,dx<0?Direction.EAST:Direction.WEST);}for(int zz=z-8;zz<=z+8;zz++)box(l,b,x-9,5,zz,x+9,5,zz,Blocks.SPRUCE_SLAB);roof(l,b,x-8,x+8,z-7,z+7,5);window(l,b,x,z-7,false);light(l,b,x,3,z);
+        terrain(l,b,LabyrinthPlace.CAMP_BLOOD,Blocks.PODZOL);int cabinNo=0;for(int x:new int[]{-20,20})for(int z:new int[]{-26,-57,-83}){room(l,b,x-8,x+8,z-7,z+7,0,5,Blocks.SPRUCE_PLANKS,Blocks.SPRUCE_PLANKS);door(l,b,x+(x<0?8:-8),0,z,Direction.EAST,true);for(int zz=z-8;zz<=z+8;zz++)box(l,b,x-9,5,zz,x+9,5,zz,Blocks.SPRUCE_SLAB);roof(l,b,x-8,x+8,z-7,z+7,5);window(l,b,x,z-7,false);light(l,b,x,3,z);
             // 0.4.677: the cabin's number on a plate by its door, at eye height, painted (BoardSigns).
             BoardSigns.hang(l,b.offset(x+(x<0?9:-9),1,z+1),BoardSigns.Sign.cabin(++cabinNo),x<0?Direction.EAST:Direction.WEST);}
         // 0.4.677: the camp's board at the gate, east of the road across from the flagpole, on two posts, painted (BoardSigns).
@@ -256,7 +256,8 @@ public final class LiteraryRooms {
         for(int y=0;y<=1;y++){at(l,b,3,y,-97,Blocks.SPRUCE_LOG);at(l,b,8,y,-97,Blocks.SPRUCE_LOG);}BoardSigns.centred(l,b.offset(5,1,-97),BoardSigns.Sign.CAMP_ROAD,Direction.SOUTH);
         // 0.4.121: the mess hall the schedule sends everyone to, west of the path between the middle and last cabins.
         room(l,b,5,11,-74,-66,0,5,Blocks.SPRUCE_PLANKS,Blocks.SPRUCE_PLANKS);door(l,b,5,0,-70,Direction.WEST,true);for(int zz=-75;zz<=-65;zz++)box(l,b,4,5,zz,12,5,zz,Blocks.SPRUCE_SLAB);roof(l,b,5,11,-74,-66,5);window(l,b,8,-74,false);light(l,b,7,3,-67);
-        CampBloodDecor.build(l,b);CampSession.build(l,b);
+        // 0.4.828: the cabins held two beds, two trunks and two chests of drawers apiece. CampCabins fills them, and the grounds.
+        CampBloodDecor.build(l,b);CampCabins.build(l,b);CampSession.build(l,b);
     }
     /**
      * A lake cabin at dusk (0.4.52). A front door onto a deep porch; a bedroom with two beds against the lake; a kitchen;

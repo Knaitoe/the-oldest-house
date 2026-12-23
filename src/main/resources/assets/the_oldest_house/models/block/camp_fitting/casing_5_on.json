@@ -1,0 +1,161 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "casing_x": "the_oldest_house:block/camp_fitting/casing_x",
+    "planks": "minecraft:block/spruce_planks",
+    "particle": "the_oldest_house:block/camp_fitting/casing_x"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#planks"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#planks"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#planks"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#planks"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#planks"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#planks"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        -0.02,
+        -1.4
+      ],
+      "to": [
+        16,
+        3.5,
+        14.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            12.48,
+            16,
+            16.0
+          ],
+          "texture": "#casing_x"
+        },
+        "up": {
+          "uv": [
+            0,
+            0.0,
+            16,
+            16.0
+          ],
+          "texture": "#casing_x"
+        },
+        "down": {
+          "uv": [
+            0,
+            0.0,
+            16,
+            16.0
+          ],
+          "texture": "#casing_x"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        -0.02,
+        14.6
+      ],
+      "to": [
+        16,
+        3.5,
+        17.4
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            12.48,
+            16,
+            16.0
+          ],
+          "texture": "#casing_x"
+        },
+        "up": {
+          "uv": [
+            0,
+            13.2,
+            16,
+            16.0
+          ],
+          "texture": "#casing_x"
+        },
+        "down": {
+          "uv": [
+            0,
+            13.2,
+            16,
+            16.0
+          ],
+          "texture": "#casing_x"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

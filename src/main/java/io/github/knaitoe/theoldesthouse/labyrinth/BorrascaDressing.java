@@ -312,7 +312,7 @@ final class BorrascaDressing {
         // Under it: ferns and moss over the leaves, clear of the forks and the ladder.
         for(int x=-8;x<=7;x++)for(int z=-104;z<=-82;z++){
             if(Math.abs(x+4)<=1&&z>=-102&&z<=-96||Math.abs(x-3)<=1&&z>=-102&&z<=-84||x>=-3&&x<=2&&z>=-102&&z<=-97||Math.abs(x)<=2)continue;
-            int k=hash(x,11,z)%14;if(k==0)set(l,b,x,0,z,Blocks.FERN);else if(k==1)set(l,b,x,0,z,Blocks.MOSS_CARPET);else if(k==2)set(l,b,x,-1,z,Blocks.MOSS_BLOCK);
+            int k=hash(x,11,z)%14;if(k==0)set(l,b,x,0,z,Blocks.FERN);else if(Landscapes.moss(x,z,315)){if(k%3==0)set(l,b,x,-1,z,Blocks.MOSS_BLOCK);else set(l,b,x,0,z,Blocks.MOSS_CARPET);}
         }
     }
 

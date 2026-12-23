@@ -29,14 +29,17 @@ New builds only.
   - coarse sandy dirt where it is thin;
   - patches of bare white sand out in the woods, with pines growing out of them.
 - Ground cover is bracken, sparse grass, lichen and moss, a dead bush on bare sand, and low huckleberry and scrub out in the woods.
+  Since 0.4.828 the moss grows in patches, out in the woods only, and nothing grows on the ways to the doors or round the fire.
 - There are **no boulders**: the Barrens are sand, with no stone to turn up. The occasional fallen trunk stays.
 
 ## The road and the camp
 
 - **The service road** is a white sand road. Its two ruts stay bare, and a little grass grows on its crown.
 - **The cabins** stand on a concrete-block course instead of fieldstone. The two chimneys are brick.
-- **The fire ring** is a ring of brown ironstone. That is the Barrens' own stone, the bog-iron rock of the old furnace towns.
-- Everything else is unchanged: the porches, the signs, the lamps, the woodsheds, the roofs, the mess hall and the beds.
+- **The fire ring** is a ring of brown ironstone. That is the Barrens' own stone, the bog-iron rock of the old furnace towns. It was a
+  checkerboard of two stones in the ground until 0.4.828; now stones lie round a floor of baked earth.
+- Everything else is unchanged: the porches, the signs, the lamps, the woodsheds, the roofs, the mess hall and the beds. (What fills the
+  cabins since 0.4.828 is on [their own page](CAMP_BLOOD_CABINS_0_4_828.md).)
 
 ## The edge (ScenePolish, Camp Blood only)
 

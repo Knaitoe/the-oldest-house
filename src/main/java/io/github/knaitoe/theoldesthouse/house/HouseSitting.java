@@ -44,6 +44,8 @@ public final class HouseSitting {
                 || io.github.knaitoe.theoldesthouse.labyrinth.KingBlock.seat(state)
                 // 0.4.827: the plaid couch in the Dead Air basement.
                 || io.github.knaitoe.theoldesthouse.labyrinth.DeadAirBlock.seat(state)
+                // 0.4.828: Camp Wanaki's benches and sawn logs.
+                || io.github.knaitoe.theoldesthouse.labyrinth.CampFittingBlock.seat(state)
                 // 0.4.792: the night coach's seats in Until Evening.
                 || io.github.knaitoe.theoldesthouse.labyrinth.LowryBlock.is(state,io.github.knaitoe.theoldesthouse.labyrinth.LowryBlock.Kind.SEAT)
                 || io.github.knaitoe.theoldesthouse.labyrinth.NurseryBlock.is(state,io.github.knaitoe.theoldesthouse.labyrinth.NurseryBlock.Kind.CHAIR)
@@ -111,7 +113,8 @@ public final class HouseSitting {
         // 0.4.644: the carriage's seats in the King's country.
         if(io.github.knaitoe.theoldesthouse.labyrinth.KingBlock.seat(state))height=io.github.knaitoe.theoldesthouse.labyrinth.KingBlock.SEAT_HEIGHT;
         if(io.github.knaitoe.theoldesthouse.labyrinth.UncannyFurnitureBlock.isSeat(state))height=state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.UncannyFurnitureBlock.KIND).seatHeight()/16.;
-        if(io.github.knaitoe.theoldesthouse.labyrinth.DeadAirBlock.seat(state))height=9/16.;
+        if(io.github.knaitoe.theoldesthouse.labyrinth.DeadAirBlock.seat(state)||io.github.knaitoe.theoldesthouse.labyrinth.CampFittingBlock.seat(state))height=9/16.;
+        if(io.github.knaitoe.theoldesthouse.labyrinth.CampFittingBlock.is(state,io.github.knaitoe.theoldesthouse.labyrinth.CampFittingBlock.Kind.CHAIR))height=io.github.knaitoe.theoldesthouse.labyrinth.CampFittingBlock.CHAIR_SEAT;
         seat.moveTo(pos.getX() + 0.5, pos.getY() + height, pos.getZ() + 0.5);
         // 0.4.172: the porch swing seats the reader in the middle of its plank and swings them.
         boolean swing=io.github.knaitoe.theoldesthouse.labyrinth.HouseReadSwing.is(state);

@@ -385,7 +385,7 @@ public final class CostumeNight {
         for(int x=r.minX();x<=r.maxX();x++)for(int z=r.minZ();z<=-3;z++){
             if(!woods(x,z))continue;int y=bank(x,z);if(!s.at(x,y,z).isAir())continue;int k=Math.floorMod(x*48271+z*16807,200);
             if(k<3){IdahoShore.boulder(s.l(),s.b(),x,y,z,1+k);continue;}
-            if(k>=22)continue;var below=s.at(x,y-1,z);if(!below.is(Blocks.PODZOL)&&!below.is(Blocks.GRASS_BLOCK)&&!below.is(Blocks.COARSE_DIRT)&&!below.is(Blocks.MOSS_BLOCK))continue;
+            if(k>=17&&!Landscapes.moss(x,z,389))continue;var below=s.at(x,y-1,z);if(!below.is(Blocks.PODZOL)&&!below.is(Blocks.GRASS_BLOCK)&&!below.is(Blocks.COARSE_DIRT)&&!below.is(Blocks.MOSS_BLOCK))continue;
             s.set(x,y,z,k<12?Blocks.SHORT_GRASS:k<17?Blocks.FERN:Blocks.MOSS_CARPET);
         }
     }

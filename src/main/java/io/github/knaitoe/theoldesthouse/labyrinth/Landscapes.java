@@ -35,6 +35,17 @@ public final class Landscapes {
                 + Math.sin((x + z) * 0.071 + seed * 0.3) * 0.2 + Math.sin((x - z) * 0.193 + seed * 2.1) * 0.1);
     }
 
+    /** Where moss creeps over the floor of a wood: patches of some five to a dozen squares. Scattered singly, as grass is, squares of it lie about like doormats. */
+    static boolean moss(int x, int z, int seed) {
+        for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) {
+            int cx = Math.floorDiv(x, 11) + i, cz = Math.floorDiv(z, 11) + k, h = hash(cx, cz, seed);
+            if (h % 5 > 2) continue;
+            int dx = x - cx * 11 - 2 - h / 5 % 7, dz = z - cz * 11 - 2 - h / 35 % 7;
+            if (dx * dx * (1 + h / 245 % 2) + dz * dz * (1 + h / 490 % 2) + hash(x, z, seed + 1) % 3 <= 5) return true;
+        }
+        return false;
+    }
+
     private static int hash(int x, int z, int seed) {
         return Math.floorMod((x * 73856093) ^ (z * 19349663) ^ (seed * 83492791), 1 << 20);
     }

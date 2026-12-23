@@ -73,6 +73,9 @@ public final class LiteraryRegistry {
     // 0.4.121: the camp's last session: its radio and horn, the mess hall, the schedule and the papers' surfaces.
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<CampSessionBlock>> CAMP_SESSION_TYPE=CODECS.register("camp_session",()->CampSessionBlock.CODEC);
     public static final DeferredBlock<CampSessionBlock> CAMP_SESSION=BLOCKS.registerBlock("camp_session",CampSessionBlock::new,BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_PLANKS).noOcclusion().noLootTable());
+    // 0.4.828: what fills the camp's cabins: two-tier bunks, footlockers, the stove, the waterfront's canoe, crafts, luggage, the mess hall's kitchen.
+    public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<CampFittingBlock>> CAMP_FITTING_TYPE=CODECS.register("camp_fitting",()->CampFittingBlock.CODEC);
+    public static final DeferredBlock<CampFittingBlock> CAMP_FITTING=BLOCKS.registerBlock("camp_fitting",CampFittingBlock::new,BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_PLANKS).noOcclusion().noLootTable().lightLevel(CampFittingBlock::light));
     // 0.4.121: the Winchester house's Victorian paper, the séance room's blue, parquet and leaded glass.
     public static final DeferredBlock<Block> WINCHESTER_WALLPAPER=BLOCKS.registerBlock("winchester_wallpaper",Block::new,BlockBehaviour.Properties.ofFullCopy(Blocks.RED_TERRACOTTA).noLootTable());
     public static final DeferredBlock<Block> WINCHESTER_SEANCE_PAPER=BLOCKS.registerBlock("winchester_seance_paper",Block::new,BlockBehaviour.Properties.ofFullCopy(Blocks.BLUE_TERRACOTTA).noLootTable());
@@ -134,6 +137,8 @@ public final class LiteraryRegistry {
     private static DeferredItem<Item> item(String id){var props=new Item.Properties().stacksTo(1);if(id.startsWith("wax_cylinder_")||id.equals("family_film"))props.jukeboxPlayable(net.minecraft.resources.ResourceKey.create(Registries.JUKEBOX_SONG,ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,id.replace("one","1").replace("two","2").replace("three","3"))));return ITEMS.registerSimpleItem(id,props);}
     // The Winchester house (0.4.121): the carpenters behind the walls and the clock that strikes thirteen.
     public static final DeferredHolder<SoundEvent,SoundEvent> WINCHESTER_HAMMER=sound("winchester_hammer"),WINCHESTER_SAW=sound("winchester_saw"),WINCHESTER_CHIME=sound("winchester_chime");
+    /** 0.4.828, Camp Blood: a small radio in one of the cabins, playing the same few bars. */
+    public static final DeferredHolder<SoundEvent,SoundEvent> CAMP_RADIO=sound("camp_radio"),CAMP_PINGPONG=sound("camp_pingpong");
     private static DeferredHolder<SoundEvent,SoundEvent> sound(String name){return SOUNDS.register("literary."+name,()->SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"literary."+name)));}
     public static void register(IEventBus bus){CODECS.register(bus);BLOCKS.register(bus);ITEMS.register(bus);TYPES.register(bus);BES.register(bus);SOUNDS.register(bus);PARTICLES.register(bus);bus.addListener(LiteraryRegistry::attributes);bus.addListener(LiteraryRegistry::lecterns);}
     /** The stands keep the lectern's own block entity, so their book, menu and every check of it stay native. */

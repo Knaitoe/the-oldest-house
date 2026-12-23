@@ -1,0 +1,69 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "s": "the_oldest_house:block/camp_fitting/woods",
+    "particle": "the_oldest_house:block/camp_fitting/woods"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        3.4
+      ],
+      "to": [
+        14,
+        0.5,
+        12.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            8.0,
+            0.1667
+          ],
+          "texture": "#s"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            8.0,
+            0.1667
+          ],
+          "texture": "#s"
+        },
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            7.0,
+            0.1667
+          ],
+          "texture": "#s"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            7.0,
+            0.1667
+          ],
+          "texture": "#s"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            3.0,
+            0.0,
+            0.0
+          ],
+          "texture": "#s"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

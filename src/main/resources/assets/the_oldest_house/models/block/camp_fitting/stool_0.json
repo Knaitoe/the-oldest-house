@@ -1,0 +1,351 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "log_bark": "the_oldest_house:block/camp_fitting/log_bark",
+    "log_end": "the_oldest_house:block/camp_fitting/log_end",
+    "particle": "the_oldest_house:block/camp_fitting/log_bark"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        13,
+        9,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            7,
+            13,
+            16
+          ],
+          "texture": "#log_bark"
+        },
+        "south": {
+          "uv": [
+            3,
+            7,
+            13,
+            16
+          ],
+          "texture": "#log_bark"
+        },
+        "east": {
+          "uv": [
+            3,
+            7,
+            13,
+            16
+          ],
+          "texture": "#log_bark"
+        },
+        "west": {
+          "uv": [
+            3,
+            7,
+            13,
+            16
+          ],
+          "texture": "#log_bark"
+        },
+        "up": {
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ],
+          "texture": "#log_end"
+        },
+        "down": {
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ],
+          "texture": "#log_end"
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        0,
+        2.3
+      ],
+      "to": [
+        11.5,
+        8.4,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.5,
+            7.6,
+            11.5,
+            16.0
+          ],
+          "texture": "#log_bark"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            7.6,
+            11.5,
+            16.0
+          ],
+          "texture": "#log_bark"
+        },
+        "east": {
+          "uv": [
+            13,
+            7.6,
+            13.7,
+            16.0
+          ],
+          "texture": "#log_bark"
+        },
+        "west": {
+          "uv": [
+            2.3,
+            7.6,
+            3.0,
+            16.0
+          ],
+          "texture": "#log_bark"
+        },
+        "up": {
+          "uv": [
+            4.5,
+            2.3,
+            11.5,
+            3.0
+          ],
+          "texture": "#log_bark"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            13,
+            11.5,
+            13.7
+          ],
+          "texture": "#log_bark"
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        0,
+        13
+      ],
+      "to": [
+        11.5,
+        8.4,
+        13.7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.5,
+            7.6,
+            11.5,
+            16.0
+          ],
+          "texture": "#log_bark"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            7.6,
+            11.5,
+            16.0
+          ],
+          "texture": "#log_bark"
+        },
+        "east": {
+          "uv": [
+            2.3,
+            7.6,
+            3.0,
+            16.0
+          ],
+          "texture": "#log_bark"
+        },
+        "west": {
+          "uv": [
+            13,
+            7.6,
+            13.7,
+            16.0
+          ],
+          "texture": "#log_bark"
+        },
+        "up": {
+          "uv": [
+            4.5,
+            13,
+            11.5,
+            13.7
+          ],
+          "texture": "#log_bark"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            2.3,
+            11.5,
+            3.0
+          ],
+          "texture": "#log_bark"
+        }
+      }
+    },
+    {
+      "from": [
+        2.3,
+        0,
+        4.5
+      ],
+      "to": [
+        3,
+        8.4,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13,
+            7.6,
+            13.7,
+            16.0
+          ],
+          "texture": "#log_bark"
+        },
+        "south": {
+          "uv": [
+            2.3,
+            7.6,
+            3.0,
+            16.0
+          ],
+          "texture": "#log_bark"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            7.6,
+            11.5,
+            16.0
+          ],
+          "texture": "#log_bark"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            7.6,
+            11.5,
+            16.0
+          ],
+          "texture": "#log_bark"
+        },
+        "up": {
+          "uv": [
+            2.3,
+            4.5,
+            3.0,
+            11.5
+          ],
+          "texture": "#log_bark"
+        },
+        "down": {
+          "uv": [
+            2.3,
+            4.5,
+            3.0,
+            11.5
+          ],
+          "texture": "#log_bark"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        0,
+        4.5
+      ],
+      "to": [
+        13.7,
+        8.4,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.3,
+            7.6,
+            3.0,
+            16.0
+          ],
+          "texture": "#log_bark"
+        },
+        "south": {
+          "uv": [
+            13,
+            7.6,
+            13.7,
+            16.0
+          ],
+          "texture": "#log_bark"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            7.6,
+            11.5,
+            16.0
+          ],
+          "texture": "#log_bark"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            7.6,
+            11.5,
+            16.0
+          ],
+          "texture": "#log_bark"
+        },
+        "up": {
+          "uv": [
+            13,
+            4.5,
+            13.7,
+            11.5
+          ],
+          "texture": "#log_bark"
+        },
+        "down": {
+          "uv": [
+            13,
+            4.5,
+            13.7,
+            11.5
+          ],
+          "texture": "#log_bark"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

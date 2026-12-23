@@ -1,0 +1,178 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "s": "the_oldest_house:block/camp_fitting/kitchen",
+    "particle": "the_oldest_house:block/camp_fitting/kitchen"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        6
+      ],
+      "to": [
+        7,
+        3,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.5,
+            5.75,
+            9.25,
+            6.5
+          ],
+          "texture": "#s"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            3.75,
+            0.75,
+            4.5
+          ],
+          "texture": "#s"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            3.75,
+            0.75,
+            4.5
+          ],
+          "texture": "#s"
+        },
+        "west": {
+          "uv": [
+            4.25,
+            5.25,
+            5.0,
+            6.0
+          ],
+          "texture": "#s"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            3.75,
+            0.75,
+            4.5
+          ],
+          "texture": "#s"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            3.75,
+            0.75,
+            4.5
+          ],
+          "texture": "#s"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        5.4
+      ],
+      "to": [
+        4,
+        0.2,
+        9.4
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            9.5,
+            4.75,
+            10.25,
+            5.75
+          ],
+          "texture": "#s"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        0,
+        5
+      ],
+      "to": [
+        14,
+        0.4,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.5,
+            3.75,
+            3.75,
+            3.85
+          ],
+          "texture": "#s"
+        },
+        "south": {
+          "uv": [
+            2.5,
+            3.75,
+            3.75,
+            3.85
+          ],
+          "texture": "#s"
+        },
+        "east": {
+          "uv": [
+            2.5,
+            3.75,
+            3.75,
+            3.85
+          ],
+          "texture": "#s"
+        },
+        "west": {
+          "uv": [
+            2.5,
+            3.75,
+            3.75,
+            3.85
+          ],
+          "texture": "#s"
+        },
+        "up": {
+          "uv": [
+            2.5,
+            3.75,
+            3.75,
+            5.0
+          ],
+          "texture": "#s"
+        },
+        "down": {
+          "uv": [
+            2.5,
+            3.75,
+            3.75,
+            5.0
+          ],
+          "texture": "#s"
+        }
+      },
+      "rotation": {
+        "origin": [
+          11,
+          0,
+          8
+        ],
+        "axis": "y",
+        "angle": 22.5
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

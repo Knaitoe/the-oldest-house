@@ -16,7 +16,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.WallBannerBlock;
 import net.minecraft.world.level.block.entity.BellBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -35,40 +34,54 @@ public final class CampSession {
     private static final int F = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     private static final LabyrinthPlace PLACE = LabyrinthPlace.CAMP_BLOOD;
     private static final String STATE = "CampSession0121";
-    /** One period of the schedule, in ticks of time spent in the camp; and how long the bell keeps him at the mess hall. */
-    public static final int PERIOD = 900, BELL = 600;
+    /**
+     * One period of the schedule, in ticks of time spent in the camp; and how long the bell keeps him at the mess hall. 0.4.828: the two
+     * that take him down a whole row of cabins last twice as long. In one period's time he had seen the first cabin and part of the way
+     * to the second, so that nobody in Cabins Three and Six ever had him at the door.
+     */
+    public static final int PERIOD = 900, ROW = 1800, BELL = 600;
     /** 0.4.563: the readers one camp holds, a counselor to each of its six cabins (SceneInstances.PARTIES); a seventh has a camp of their own. */
     public static final int PLACES = 6;
-    /** A period: its name on the schedule, where it is held, what the PA says, and where he walks during it. */
-    public record Period(String name, String place, String call, List<BlockPos> walk) {}
+    /** A period: its name on the schedule, where it is held, what the PA says, how long it lasts, and where he walks during it. */
+    public record Period(String name, String place, String call, int length, List<BlockPos> walk) {}
     public static final List<Period> PERIODS = List.of(
-            new Period("Reveille and flag", "Flagpole", "Reveille. All campers to the flagpole.",
+            new Period("Reveille and flag", "Flagpole", "Reveille. All campers to the flagpole.", PERIOD,
                     List.of(new BlockPos(-5, 0, -16), new BlockPos(-10, 0, -10), new BlockPos(-3, 0, -10))),
-            new Period("Breakfast", "Mess hall", "Breakfast. Cabins to the mess hall, in order.",
+            new Period("Breakfast", "Mess hall", "Breakfast. Cabins to the mess hall, in order.", PERIOD,
                     List.of(new BlockPos(3, 0, -70), new BlockPos(6, 0, -68), new BlockPos(3, 0, -66))),
-            new Period("Cabin inspection", "West row", "Cabin inspection, west row. Beds made, trunks shut.",
-                    List.of(new BlockPos(-20, 0, -26), new BlockPos(-20, 0, -57), new BlockPos(-20, 0, -83))),
-            new Period("Crafts", "East row", "Crafts. East row.",
-                    List.of(new BlockPos(20, 0, -26), new BlockPos(20, 0, -57), new BlockPos(20, 0, -83))),
-            new Period("Campfire", "Fire circle", "Campfire. Fire circle.",
+            new Period("Cabin inspection", "West row", "Cabin inspection, west row. Beds made, trunks shut.", ROW,
+                    List.of(new BlockPos(-20, 0, -85), new BlockPos(-20, 0, -57), new BlockPos(-20, 0, -26))),
+            new Period("Crafts", "East row", "Crafts. East row.", ROW,
+                    List.of(new BlockPos(20, 0, -26), new BlockPos(20, 0, -57), new BlockPos(20, 0, -82))),
+            new Period("Campfire", "Fire circle", "Campfire. Fire circle.", PERIOD,
                     List.of(new BlockPos(4, 0, -45), new BlockPos(6, 0, -48), new BlockPos(8, 0, -43))),
-            new Period("Lights out", "Rounds to the road", "Lights out. Counselors, rounds to the road.",
+            new Period("Lights out", "Rounds to the road", "Lights out. Counselors, rounds to the road.", PERIOD,
                     List.of(new BlockPos(0, 0, -30), new BlockPos(0, 0, -60), new BlockPos(0, 0, -88), new BlockPos(2, 0, -96))));
     /** The mess hall, its door and its bell; the flagpole and the schedule's stand; the PA pole. */
     public static final BlockPos BELL_AT = new BlockPos(3, 0, -68), STAND = new BlockPos(-5, 0, -14), FLAGPOLE = new BlockPos(-7, 0, -12),
             CLIPBOARD = new BlockPos(8, 1, -70), RADIO = new BlockPos(10, 0, -73), PA = new BlockPos(4, 0, -75);
-    /** The three counselors' journals, in the first west cabin, the middle east cabin and the last west cabin. */
-    public static final List<BlockPos> JOURNALS = List.of(new BlockPos(-20, 0, -21), new BlockPos(20, 0, -52), new BlockPos(-20, 0, -78));
+    /** The three counselors' journals: Dana's and Ray's on the crates beside their cots in Cabins One and Five, Pat's on the floor of Cabin Three. */
+    public static final List<BlockPos> JOURNALS = List.of(new BlockPos(-26, 0, -32), new BlockPos(14, 0, -63), CampCabins.PATS_JOURNAL);
+    /** The cabins they are in. 0.4.828: a journal is known by its cabin, since a camp built before then has it on a crate by the south wall. */
+    private static final List<Integer> JOURNAL_CABINS = List.of(0, 4, 2);
+    /** The whole day, from one reveille to the next. */
+    private static final int DAY = PERIODS.stream().mapToInt(Period::length).sum();
     private CampSession() {}
 
     // ------------------------------------------------------------------------------------------------ the clock
 
-    private static CompoundTag state(LiteraryActor a) { return a.getPersistentData().getCompound(STATE); }
-    private static void state(LiteraryActor a, CompoundTag s) { a.getPersistentData().put(STATE, s); }
+    static CompoundTag state(LiteraryActor a) { return a.getPersistentData().getCompound(STATE); }
+    static void state(LiteraryActor a, CompoundTag s) { a.getPersistentData().put(STATE, s); }
     public static int clock(LiteraryActor a) { return state(a).getInt("Clock"); }
     /** Sets the session's clock: for tests, which cannot wait out a period. */
     public static void clock(LiteraryActor a, int clock) { var s = state(a); s.putInt("Clock", clock); state(a, s); }
-    public static int period(LiteraryActor a) { return Math.floorMod(clock(a) / PERIOD, PERIODS.size()); }
+    public static int period(LiteraryActor a) { return periodAt(clock(a)); }
+    /** Which period of the schedule this tick of the clock falls in. */
+    public static int periodAt(int clock) {
+        int t = Math.floorMod(clock, DAY), i = 0;
+        while (t >= PERIODS.get(i).length()) t -= PERIODS.get(i++).length();
+        return i;
+    }
     public static boolean bellCalling(LiteraryActor a) { var s = state(a); return s.getInt("Clock") < s.getInt("BellUntil"); }
 
     /**
@@ -77,20 +90,39 @@ public final class CampSession {
      */
     public static boolean advance(ServerLevel l, BlockPos b, LiteraryActor a, List<ServerPlayer> readers) {
         var s = state(a);
-        int clock = s.getInt("Clock") + 1, before = Math.floorMod((clock - 1) / PERIOD, PERIODS.size()), now = Math.floorMod(clock / PERIOD, PERIODS.size());
+        int clock = s.getInt("Clock") + 1, now = periodAt(clock);
         s.putInt("Clock", clock);
         state(a, s);
-        if (clock % PERIOD != 0 && clock != 1) return false;
+        if (now == periodAt(clock - 1) && clock != 1) return false;
         var bell = b.offset(BELL_AT);
         l.playSound(null, bell, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 4, 1);
         if (l.getBlockEntity(bell) instanceof BellBlockEntity entity) entity.onHit(Direction.EAST);
         var period = PERIODS.get(now);
         for (var p : readers) p.displayClientMessage(Component.literal("The PA crackles, and a tired voice reads from a list: “" + period.call() + "”").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), false);
-        return before != now || clock == 1;
+        return true;
     }
 
-    /** Where he walks now: the period's places, or the mess hall while the bell is calling him. */
-    public static List<BlockPos> walk(LiteraryActor a) { return bellCalling(a) ? PERIODS.get(1).walk() : PERIODS.get(period(a)).walk(); }
+    /** Where he walks now: the mess hall while the bell is calling him, a sound he has heard in the camp (0.4.828), or the period's places: cells of the camp's floor, whatever table the sound is on. */
+    public static List<BlockPos> walk(LiteraryActor a) {
+        if (bellCalling(a)) return PERIODS.get(1).walk();
+        var s = state(a);
+        return s.getInt("Clock") < s.getInt("HeardUntil") ? List.of(BlockPos.of(s.getLong("Heard")).atY(0)) : PERIODS.get(period(a)).walk();
+    }
+    /** He has heard something running that nobody ought to be running, and goes to see to it. */
+    static void lure(LiteraryActor a, BlockPos rel) {
+        var s = state(a);
+        s.putLong("Heard", rel.asLong());
+        s.putInt("HeardUntil", s.getInt("Clock") + CampThings.LURE);
+        state(a, s);
+    }
+    /** He has been where he heard it, and goes back to his rounds. */
+    static void answered(LiteraryActor a, BlockPos rel) {
+        var s = state(a);
+        if (s.getInt("HeardUntil") <= 0 || !BlockPos.of(s.getLong("Heard")).closerThan(rel, 2)) return;
+        s.remove("HeardUntil");
+        s.remove("Heard");
+        state(a, s);
+    }
 
     /** Under a bunk, his boots going by: heard close, never seen; a reader who keeps still is passed. */
     public static void boots(LiteraryActor a, List<ServerPlayer> readers, boolean moving) {
@@ -104,7 +136,7 @@ public final class CampSession {
 
     // ------------------------------------------------------------------------------------------------ the camp's papers and the bell
 
-    private static @Nullable LiteraryActor killer(ServerPlayer p) {
+    static @Nullable LiteraryActor killer(ServerPlayer p) {
         var world = LiteraryVignettes.shared(LabyrinthData.get(p.server), PLACE);
         // 0.4.563: the man of the camp the reader is in; each copy of the camp keeps its own under its own key.
         var id = LiteraryVignettes.actorId(p, PLACE, "Killer", false);
@@ -122,8 +154,8 @@ public final class CampSession {
             LiteraryVignettes.open(p, PLACE, own, "Schedule", schedule(), at);
             return true;
         }
-        if (CampSessionBlock.is(s, CampSessionBlock.Kind.JOURNAL)) {
-            int i = JOURNALS.indexOf(rel);
+        if (CampSessionBlock.is(s, CampSessionBlock.Kind.JOURNAL) || CampFittingBlock.is(s, CampFittingBlock.Kind.NOTEBOOK)) {
+            int i = JOURNAL_CABINS.indexOf(CampThings.cabin(rel));
             if (i < 0) return false;
             LiteraryVignettes.open(p, PLACE, own, "Journal" + i, journal(i), at);
             return true;
@@ -137,7 +169,7 @@ public final class CampSession {
             if (kind == CampDecorBlock.Kind.TRUNK) { int i = s.getValue(CampDecorBlock.STAGE); LiteraryVignettes.open(p, PLACE, own, "Letter" + i, letter(i), at); return true; }
             if (kind == CampDecorBlock.Kind.FIRST_AID) { LiteraryVignettes.open(p, PLACE, own, "NurseLog", nurse(), at); return true; }
         }
-        return false;
+        return CampThings.click(p, b, rel, own, s);
     }
 
     /** The mess-hall bell: it calls him there, once for each reader. After that it is only a bell. */
@@ -159,8 +191,9 @@ public final class CampSession {
     }
 
     public static ItemStack schedule() {
-        var lines = new StringBuilder("CAMP WANAKI\nSESSION THREE\nDAILY SCHEDULE\n\n");
-        for (var period : PERIODS) lines.append(period.name()).append("\n  ").append(period.place()).append('\n');
+        // 0.4.828: fourteen lines, which is all a page shows. With two more in its heading the last period had fallen off the foot of it.
+        var lines = new StringBuilder("CAMP WANAKI\nSESSION THREE");
+        for (var period : PERIODS) lines.append('\n').append(period.name()).append("\n  ").append(period.place());
         return HouseWriting.book("Daily schedule", "R. Hale, Director", HouseWriting.WritingStyle.PLAIN, List.of(lines.toString(),
                 "The bell in the mess hall is for emergencies only. Do not ring it for a joke.\n\nR. Hale, Director\n\n"
                         + "Someone has crossed out THREE and written it in again, darker, and dated it every day since."));
@@ -211,12 +244,7 @@ public final class CampSession {
 
     /** What the last session left: the mess hall's inside, the bell, the flagpole and its schedule, the PA, journals and carved planks. */
     public static void build(ServerLevel l, BlockPos b) {
-        // The mess hall (its walls and roof are LiteraryRooms'): two long benches either side of a table, the radio, the report.
-        for (int z = -72; z <= -68; z++) {
-            piece(l, b, new BlockPos(8, 0, z), CampSessionBlock.Kind.MESS_TABLE, Direction.EAST);
-            piece(l, b, new BlockPos(7, 0, z), CampSessionBlock.Kind.BENCH, Direction.EAST);
-            piece(l, b, new BlockPos(9, 0, z), CampSessionBlock.Kind.BENCH, Direction.EAST);
-        }
+        // The mess hall (its walls and roof are LiteraryRooms', its table and kitchen CampCabins'): the radio, the report.
         piece(l, b, CLIPBOARD, CampSessionBlock.Kind.CLIPBOARD, Direction.EAST);
         piece(l, b, new BlockPos(8, 1, -72), CampSessionBlock.Kind.FLASHLIGHT, Direction.NORTH);
         piece(l, b, RADIO, CampSessionBlock.Kind.RADIO, Direction.WEST);
@@ -226,10 +254,10 @@ public final class CampSession {
         piece(l, b, PA.above(3), CampSessionBlock.Kind.PA_HORN, Direction.SOUTH);
         // The flagpole at the gate, its flag, and the schedule on its stand.
         for (int y = 0; y < 7; y++) set(l, b, FLAGPOLE.above(y), Blocks.SPRUCE_FENCE.defaultBlockState());
-        set(l, b, FLAGPOLE.above(6).east(), Blocks.RED_WALL_BANNER.defaultBlockState().setValue(WallBannerBlock.FACING, Direction.EAST));
+        // 0.4.828: at the top of the pole, toward whoever comes in. It had hung beside it, a hand's breadth from the wood.
+        set(l, b, FLAGPOLE.above(7), Blocks.RED_BANNER.defaultBlockState());
         piece(l, b, STAND, CampSessionBlock.Kind.SCHEDULE_STAND, Direction.SOUTH);
-        // A journal on a crate by the door in three of the cabins, initials cut into every cabin's walls.
-        for (var at : JOURNALS) piece(l, b, at, CampSessionBlock.Kind.JOURNAL, Direction.NORTH);
+        // Initials cut into every cabin's walls.
         for (int x : new int[]{-20, 20}) for (int z : new int[]{-26, -57, -83}) {
             piece(l, b, new BlockPos(x - 3, 1, z - 6), CampSessionBlock.Kind.INITIALS, Direction.SOUTH);
             piece(l, b, new BlockPos(x + 2, 1, z + 6), CampSessionBlock.Kind.INITIALS, Direction.NORTH);

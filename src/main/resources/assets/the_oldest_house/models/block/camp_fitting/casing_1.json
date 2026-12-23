@@ -1,0 +1,280 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "casing_x": "the_oldest_house:block/camp_fitting/casing_x",
+    "casing_y": "the_oldest_house:block/camp_fitting/casing_y",
+    "wall": "the_oldest_house:block/camp/cedar_3",
+    "particle": "the_oldest_house:block/camp_fitting/casing_x"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#wall"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#wall"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#wall"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#wall"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#wall"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#wall"
+        }
+      }
+    },
+    {
+      "from": [
+        12.5,
+        0,
+        -1
+      ],
+      "to": [
+        16.02,
+        16,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.48,
+            0,
+            16.0,
+            16
+          ],
+          "texture": "#casing_y"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#casing_y"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#casing_y"
+        }
+      }
+    },
+    {
+      "from": [
+        12.5,
+        0,
+        15
+      ],
+      "to": [
+        16.02,
+        16,
+        17
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            12.48,
+            0,
+            16.0,
+            16
+          ],
+          "texture": "#casing_y"
+        },
+        "east": {
+          "uv": [
+            14,
+            0,
+            16,
+            16
+          ],
+          "texture": "#casing_y"
+        },
+        "west": {
+          "uv": [
+            14,
+            0,
+            16,
+            16
+          ],
+          "texture": "#casing_y"
+        }
+      }
+    },
+    {
+      "from": [
+        11.5,
+        16,
+        -1.4
+      ],
+      "to": [
+        16.02,
+        19.5,
+        14.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.48,
+            12.5,
+            16.0,
+            16.0
+          ],
+          "texture": "#casing_x"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            12.5,
+            16.0,
+            16.0
+          ],
+          "texture": "#casing_x"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            12.5,
+            16.0,
+            16.0
+          ],
+          "texture": "#casing_x"
+        },
+        "up": {
+          "uv": [
+            11.48,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#casing_x"
+        },
+        "down": {
+          "uv": [
+            11.48,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#casing_x"
+        }
+      }
+    },
+    {
+      "from": [
+        11.5,
+        16,
+        14.6
+      ],
+      "to": [
+        16.02,
+        19.5,
+        17.4
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            11.48,
+            12.5,
+            16.0,
+            16.0
+          ],
+          "texture": "#casing_x"
+        },
+        "east": {
+          "uv": [
+            13.2,
+            12.5,
+            16.0,
+            16.0
+          ],
+          "texture": "#casing_x"
+        },
+        "west": {
+          "uv": [
+            13.2,
+            12.5,
+            16.0,
+            16.0
+          ],
+          "texture": "#casing_x"
+        },
+        "up": {
+          "uv": [
+            11.48,
+            13.2,
+            16.0,
+            16.0
+          ],
+          "texture": "#casing_x"
+        },
+        "down": {
+          "uv": [
+            11.48,
+            13.2,
+            16.0,
+            16.0
+          ],
+          "texture": "#casing_x"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

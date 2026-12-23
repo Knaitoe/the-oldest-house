@@ -129,6 +129,9 @@ resolutions / two kinds / three endings.
 
 ## Part three: Camp Blood
 
+Since 0.4.828 the cabins have bunks, and the two periods that take him down a row of cabins last 90 seconds: see
+[the cabins' page](CAMP_BLOOD_CABINS_0_4_828.md).
+
 - **Its history.** Camp Wanaki's third session was closed the morning after a camper went missing at lights out, and
   nobody told the director, R. Hale. He keeps its day still. The camp's papers tell it, and J.'s essay is still the source:
   - the daily schedule, on a stand by the flagpole and on every cabin's noticeboard;

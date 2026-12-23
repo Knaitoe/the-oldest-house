@@ -1,0 +1,79 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "chart": "the_oldest_house:block/camp_fitting/chart",
+    "pine_x": "the_oldest_house:block/camp_fitting/pine_x",
+    "particle": "the_oldest_house:block/camp_fitting/chart"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        1,
+        15.5
+      ],
+      "to": [
+        15,
+        15,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ],
+          "texture": "#chart"
+        },
+        "south": {
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ],
+          "texture": "#pine_x"
+        },
+        "east": {
+          "uv": [
+            0,
+            1,
+            0.5,
+            15
+          ],
+          "texture": "#pine_x"
+        },
+        "west": {
+          "uv": [
+            15.5,
+            1,
+            16.0,
+            15
+          ],
+          "texture": "#pine_x"
+        },
+        "up": {
+          "uv": [
+            1,
+            15.5,
+            15,
+            16.0
+          ],
+          "texture": "#pine_x"
+        },
+        "down": {
+          "uv": [
+            1,
+            0,
+            15,
+            0.5
+          ],
+          "texture": "#pine_x"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

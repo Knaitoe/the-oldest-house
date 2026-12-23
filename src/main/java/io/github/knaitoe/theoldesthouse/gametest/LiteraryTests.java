@@ -1730,7 +1730,7 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
                 h.assertTrue(SceneInstances.of(six[0],place)==0,"and the six are still in the first");
                 // A copy is laid down from a recorded plan (0.4.557): its bell, schedule, papers and bunks stand where the first camp's do.
                 var marks=new ArrayList<BlockPos>(List.of(CampSession.BELL_AT,CampSession.STAND,CampSession.CLIPBOARD,CampSession.RADIO,CampSession.PA,LiteraryRooms.source(place),LiteraryRooms.ending(place)));marks.addAll(CampSession.JOURNALS);
-                for(int x:new int[]{-20,20})for(int z:new int[]{-26,-57,-83})for(int dx:new int[]{-5,5})marks.add(new BlockPos(x+dx,0,z-5));
+                for(int x:new int[]{-20,20})for(int z:new int[]{-26,-57,-83})for(int dx:new int[]{-4,4})marks.add(new BlockPos(x+dx,0,z-6));
                 for(var mark:marks){var mine=f.out.getBlockState(theirs[0].offset(mark));var hers=f.out.getBlockState(b.offset(mark));h.assertTrue(!mine.isAir()&&mine.equals(hers),"the second camp has the first's block at "+mark.toShortString()+": "+mine+" where the first has "+hers);}
             })
             .thenWaitUntil(()->{

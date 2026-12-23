@@ -1,0 +1,149 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "boards_x": "the_oldest_house:block/camp_fitting/boards_x",
+    "pine_end": "the_oldest_house:block/camp_fitting/pine_end",
+    "pine_x": "the_oldest_house:block/camp_fitting/pine_x",
+    "stained_1": "the_oldest_house:block/camp_fitting/stained_1",
+    "particle": "the_oldest_house:block/camp_fitting/boards_x"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        14,
+        1
+      ],
+      "to": [
+        16,
+        16,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#pine_x"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#pine_x"
+        },
+        "east": {
+          "uv": [
+            1,
+            0,
+            15,
+            2
+          ],
+          "texture": "#pine_end"
+        },
+        "west": {
+          "uv": [
+            1,
+            0,
+            15,
+            2
+          ],
+          "texture": "#pine_end"
+        },
+        "up": {
+          "uv": [
+            0,
+            1,
+            16,
+            15
+          ],
+          "texture": "#stained_1"
+        },
+        "down": {
+          "uv": [
+            0,
+            1,
+            16,
+            15
+          ],
+          "texture": "#boards_x"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        5,
+        7.2
+      ],
+      "to": [
+        16,
+        7,
+        8.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            9,
+            16,
+            11
+          ],
+          "texture": "#pine_x"
+        },
+        "south": {
+          "uv": [
+            0,
+            9,
+            16,
+            11
+          ],
+          "texture": "#pine_x"
+        },
+        "east": {
+          "uv": [
+            7.2,
+            9,
+            8.8,
+            11
+          ],
+          "texture": "#pine_end"
+        },
+        "west": {
+          "uv": [
+            7.2,
+            9,
+            8.8,
+            11
+          ],
+          "texture": "#pine_end"
+        },
+        "up": {
+          "uv": [
+            0,
+            7.2,
+            16,
+            8.8
+          ],
+          "texture": "#pine_x"
+        },
+        "down": {
+          "uv": [
+            0,
+            7.2,
+            16,
+            8.8
+          ],
+          "texture": "#pine_x"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

@@ -1,0 +1,79 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "beam_x": "the_oldest_house:block/camp_fitting/beam_x",
+    "photos_2": "the_oldest_house:block/camp_fitting/photos_2",
+    "particle": "the_oldest_house:block/camp_fitting/beam_x"
+  },
+  "elements": [
+    {
+      "from": [
+        0.5,
+        2.5,
+        15.2
+      ],
+      "to": [
+        15.5,
+        13.5,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.5,
+            2.5,
+            15.5,
+            13.5
+          ],
+          "texture": "#photos_2"
+        },
+        "south": {
+          "uv": [
+            0.5,
+            2.5,
+            15.5,
+            13.5
+          ],
+          "texture": "#beam_x"
+        },
+        "east": {
+          "uv": [
+            0,
+            2.5,
+            0.8,
+            13.5
+          ],
+          "texture": "#beam_x"
+        },
+        "west": {
+          "uv": [
+            15.2,
+            2.5,
+            16.0,
+            13.5
+          ],
+          "texture": "#beam_x"
+        },
+        "up": {
+          "uv": [
+            0.5,
+            15.2,
+            15.5,
+            16.0
+          ],
+          "texture": "#beam_x"
+        },
+        "down": {
+          "uv": [
+            0.5,
+            0,
+            15.5,
+            0.8
+          ],
+          "texture": "#beam_x"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

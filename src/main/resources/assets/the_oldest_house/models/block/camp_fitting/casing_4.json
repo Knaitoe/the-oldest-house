@@ -1,0 +1,161 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "casing_sill": "the_oldest_house:block/camp_fitting/casing_sill",
+    "wall": "the_oldest_house:block/camp/cedar_3",
+    "particle": "the_oldest_house:block/camp_fitting/casing_sill"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#wall"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#wall"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#wall"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#wall"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#wall"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#wall"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        13,
+        -2.4
+      ],
+      "to": [
+        16,
+        16.02,
+        13.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            12.98,
+            16,
+            16.0
+          ],
+          "texture": "#casing_sill"
+        },
+        "up": {
+          "uv": [
+            0,
+            0.0,
+            16,
+            16.0
+          ],
+          "texture": "#casing_sill"
+        },
+        "down": {
+          "uv": [
+            0,
+            0.0,
+            16,
+            16.0
+          ],
+          "texture": "#casing_sill"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        13,
+        13.6
+      ],
+      "to": [
+        16,
+        16.02,
+        18.4
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            12.98,
+            16,
+            16.0
+          ],
+          "texture": "#casing_sill"
+        },
+        "up": {
+          "uv": [
+            0,
+            11.2,
+            16,
+            16.0
+          ],
+          "texture": "#casing_sill"
+        },
+        "down": {
+          "uv": [
+            0,
+            11.2,
+            16,
+            16.0
+          ],
+          "texture": "#casing_sill"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

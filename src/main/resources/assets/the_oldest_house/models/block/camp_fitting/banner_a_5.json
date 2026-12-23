@@ -1,0 +1,102 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "banner_5a": "the_oldest_house:block/camp_fitting/banner_5a",
+    "iron": "the_oldest_house:block/camp_fitting/iron",
+    "particle": "the_oldest_house:block/camp_fitting/banner_5a"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        15.3
+      ],
+      "to": [
+        16,
+        16,
+        15.7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#banner_5a"
+        }
+      }
+    },
+    {
+      "from": [
+        15,
+        13.4,
+        14.8
+      ],
+      "to": [
+        15.8,
+        14.6,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.2,
+            1.4,
+            1.0,
+            2.6
+          ],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [
+            15,
+            1.4,
+            15.8,
+            2.6
+          ],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [
+            0,
+            1.4,
+            1.2,
+            2.6
+          ],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [
+            14.8,
+            1.4,
+            16.0,
+            2.6
+          ],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [
+            15,
+            14.8,
+            15.8,
+            16.0
+          ],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [
+            15,
+            0,
+            15.8,
+            1.2
+          ],
+          "texture": "#iron"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}
