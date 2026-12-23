@@ -13,7 +13,7 @@ public final class HouseNetwork {
     }
 
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("234")
+        event.registrar("235")
                 // TEMPORARY testing aid: the vignette panel (client.VignettePanelScreen, command.PlaytestCommands "panel").
                 .playToClient(VignettePanelPayload.TYPE,VignettePanelPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.VignettePanelScreen.accept(payload)))
                 // 0.4.812: Starward's record holder, written in the sky (StarwardClient).

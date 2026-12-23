@@ -3,7 +3,7 @@
 The owner, 13 November: "confirm intended and functional multiplayer compatibility for each", after "All multiplayer vignettes should
 be hooked through that system".
 
-Every story in the Witness pool (94), how it holds more than one reader, and the case that takes two readers into it. Kept current:
+Every story in the Witness pool (104), how it holds more than one reader, and the case that takes two readers into it. Kept current:
 a story that changes how it holds readers changes its row here.
 
 ## How the stories hold readers
@@ -25,9 +25,9 @@ a story that changes how it holds readers changes its row here.
   welcome run for each (`LabyrinthDoors.scenesArrived`). The second must be where the story says; where there is a paper, each reads
   their own and one reader's reading is never the other's; then both go round the scene's people for a quarter of a minute, and the
   people are held to the cast checks for each reader (`CastConduct`).
-- **`TogetherConductTests`** (namespace `together`, 18 cases, 0.4.564): the same for the talking scenes, with both readers walking the
+- **`TogetherConductTests`** (namespace `together`, 32 cases, 0.4.564): the same for the talking scenes, with both readers walking the
   conversation panel's branches.
-- **`GroupSweepTests`** (namespace `group`, 90 cases, 0.4.740, its own CI job `group-sweep`): more than two. Each story is built as
+- **`GroupSweepTests`** (namespace `group`, 99 cases, 0.4.740, in the CI job `structure (sweep)`): more than two. Each story is built as
   the House builds it and readers come in one at a time through the House's door: a party's story takes a full party and one more
   (two, three and the full party are each checked in one copy, the one more goes to a second); the lake house and the Pell house take
   three (the pair together, the third in a second house); a private story takes three, each in a copy of their own, and a fourth is
@@ -35,6 +35,9 @@ a story that changes how it holds readers changes its row here.
   nobody's reading is anybody else's. A spectator walks into the first copy: not in the story, no place held, nothing read or earned at
   the paper. The first reader drops out of the game: every copy stands, nobody else is put out of their copy or loses what they read.
   The first reader comes back as the same player: their door opens onto the copy they were in, with their reading still theirs.
+- **`SecondReaderTests`** (namespace `together`, 0.4.826): a second reader after the first has finished. The cases above bring readers in
+  together, so they cannot see a room handed on used, or a story whose one key went with the reader before. When a story keeps
+  anything in its room, give it a case here.
 - **The copy cases** (`LiteraryTests`, and each story's own): a party or a one-at-a-time story full to the next reader, who goes to a
   copy that matches the first block for block, with its own people and clock.
 
@@ -44,13 +47,13 @@ a story that changes how it holds readers changes its row here.
 | 2 | The wardrobe (hide and clap) | One reader at a time: the next has a copy of their own. | `TogetherSceneTests#hideAndClap` |
 | 3 | The study (harrigan) | One reader at a time: the next has a copy of their own. | `TogetherConductTests` (a talking scene) |
 | 4 | The window (model home) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#modelHome` |
-| 5 | The lake (drowned town) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#drownedTown` |
+| 5 | The lake (drowned town) | One town for everyone, and its story is told once: the essays, the church key and the open roof are the town's. Anything the story still waits for comes back once it is nowhere in the town (0.4.826), and whoever comes after the roof is open looks into the hatch. Each account is the reader's own. | `TogetherSceneTests#drownedTown` |
 | 6 | The congregation (preserved cave) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#preservedCave` |
 | 7 | The boys (shallows) | Up to six at the bank: one takes her wrists, the next her feet, the rest are the boys; the next reader goes to another copy. | `TogetherSceneTests#shallows` |
 | 8 | The recording (phone canoe) | One reader at a time: the next has a copy of their own. | `TogetherSceneTests#phoneCanoe` |
 | 9 | The trailer (goatman) | Up to sixteen in one trailer, readers in the cousins' places; the next reader goes to another copy. | `TogetherSceneTests#goatman` |
-| 10 | The small passage (ted caver) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#tedCaver` |
-| 11 | The readers (zampano courtyard) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#zampano` |
+| 10 | The small passage (ted caver) | One cave for everyone; the work on the crack is shared and stays done, and the barrel has a pickaxe for whoever comes next while it is closed (0.4.826). What each reader sees, writes and finds past it is their own. | `TogetherSceneTests#tedCaver` |
+| 11 | The readers (zampano courtyard) | One courtyard for everyone: the cats, the mat and the archive door are shared. The last cat lives until it has shown somebody the key, the mat keeps a key while the archive is shut (0.4.826), and an open archive is open to all. What each reader reads is their own. | `TogetherSceneTests#zampano` |
 | 12 | Return to sender (whale) | One reader at a time: the next has a copy of their own. | `TogetherSceneTests#whale` |
 | 13 | The cover (barn well) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#barnWell` |
 | 14 | The distant frame (plain) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#plain` |
@@ -63,17 +66,17 @@ a story that changes how it holds readers changes its row here.
 | 21 | The returned knocks (hill nursery) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#hillNursery` |
 | 22 | The little rooms (miniatures) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#miniatures` |
 | 23 | The last clock (masque) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#masque` |
-| 24 | The coffin lid (usher) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#usher` |
+| 24 | The coffin lid (usher) | One house for everyone: the lid and the storm are shared, and a night read through is had by all who stood in the room. When their storm nights begin, what each heard and the way they got out are their own. | `TogetherSceneTests#usher` |
 | 25 | The upper ledger (winchester) | A copy of their own for each reader. | `TogetherSceneTests#winchester` |
 | 26 | The disappearing exits (child room) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#childRoom` |
-| 27 | The recorded voices (crimson hall) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#crimsonHall` |
+| 27 | The recorded voices (crimson hall) | One hall for everyone; the snow is shared, and lies again for a reader who has cleared none of it (0.4.826). What each reader has heard, cleared and read is their own. | `TogetherSceneTests#crimsonHall` |
 | 28 | The wet boards (bly route) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#bly` |
 | 29 | The looping field (elk lot) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#elkLot` |
 | 30 | The broken light (elk fan) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#elkFan` |
-| 31 | The hall at 2:49 (mapping interior) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#mapping` |
+| 31 | The hall at 2:49 (mapping interior) | One house and one pair of dogs for everyone; the lid stays open while anybody is in the shaft (0.4.826). What each reader does and reads is their own. | `TogetherSceneTests#mapping` |
 | 32 | The food in the hollow (holy rabbit) | One reader at a time: the next has a copy of their own. | `TogetherSceneTests#holyRabbit` |
 | 33 | The listener's signature (confession) | One reader at a time: the next has a copy of their own. | `TogetherConductTests` (a talking scene) |
-| 34 | The passing boots (elk carcasses) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#elkCarcasses` |
+| 34 | The passing boots (elk carcasses) | One yacht and one killer for everybody aboard. He goes after one reader at a time, and once he is ashore he is there for the next to swim in, though the first has gone (0.4.826). Each reader's hunt, wounds and account are their own. | `TogetherSceneTests#elkCarcasses` |
 | 35 | The thirteenth witch (costume night) | Up to six on the beach; the next reader goes to another copy. | `TogetherSceneTests#costumeNight` |
 | 36 | The flashes over water (movie night) | Up to four, one to each canoe; the next reader goes to another copy. | `TogetherSceneTests#movieNight` |
 | 37 | The dare (winter lake) | Up to four, one to each boy at the fire; the next reader goes to another copy. | `TogetherSceneTests#winterLake` |
@@ -90,8 +93,8 @@ a story that changes how it holds readers changes its row here.
 | 48 | The second apron (second waitress) | One reader at a time: the next has a copy of their own. | `TogetherSceneTests#secondWaitress` |
 | 49 | Under the green lights (tunnel periphery) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#tunnelPeriphery` |
 | 50 | The empty mattress (missing sleep) | One reader at a time: the next has a copy of their own. | `TogetherSceneTests#missingSleep` |
-| 51 | The cellar shift (layered man) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#layeredMan` |
-| 52 | The unhinged door (motion light) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#motionLight` |
+| 51 | The cellar shift (layered man) | One cellar for everyone; what grows and what is cut away are shared, and a cellar lost to it is put back for whoever comes next. Each reader's shift and account are their own. | `TogetherSceneTests#layeredMan` |
+| 52 | The unhinged door (motion light) | One foyer for everyone: the light, the wind and the false doors are shared, and a frame opens only when nobody there is looking (0.4.826). The visitor behind the glass, and letting it in, are each reader's own. | `TogetherSceneTests#motionLight` |
 | 53 | Twenty seconds (backseat) | Each reader's own place, built for them. | `BackseatCarTests` and the live two-client `BackseatSocketProof` |
 | 54 | Yellow dust (silo) | Each reader's own place, built for them. | `SiloTests` (only the readers who went in come back) |
 | 55 | The third count (dare in the dark) | One reader at a time: the next has a copy of their own. | `TogetherSceneTests#dare` |
@@ -100,12 +103,12 @@ a story that changes how it holds readers changes its row here.
 | 58 | Work print (work print) | A copy of their own for each reader. | `TogetherSceneTests#workPrint` |
 | 59 | The yellow balloons (polaroid trail) | A copy of their own for each reader. | `TogetherSceneTests#polaroidTrail` |
 | 60 | The left-right game (left right) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#leftRight` |
-| 61 | Dead air (dead air) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#deadAir` |
+| 61 | Dead air (dead air) | One studio for everyone, and the show is whoever's came first: a friend on another visit is told whose show it is and has their own another time (0.4.826). | `TogetherSceneTests#deadAir` |
 | 62 | The closing hall (closing hall) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#closingHall` |
-| 63 | The storeroom (storeroom) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#storeroom` |
+| 63 | The storeroom (storeroom) | One storeroom for everyone; its shelves and its dread are shared, and two readers back to back hold it between them. For a friend waiting in its hall it is put back once those who were in it are gone (0.4.826). The list, the three things and the outcome are each reader's own. | `TogetherSceneTests#storeroom` |
 | 64 | The stillness (stillness) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#stillness` |
 | 65 | The line (line) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#line` |
-| 66 | Your own light (own light) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#ownLight` |
+| 66 | Your own light (own light) | One hall for everyone, and it holds only the torches of the readers in it (0.4.826). Each reader's double, and the wall of torches in the far room, are theirs alone. | `TogetherSceneTests#ownLight` |
 | 67 | Polybius (polybius) | Up to four, one to each seat at the cabinet; the next reader goes to another copy. | `TogetherSceneTests#polybius` |
 | 68 | The replacement (replacement) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#replacement` |
 | 69 | After the people lights (people lights) | A copy of their own for each reader. | `TogetherConductTests` (a talking scene) |
@@ -113,7 +116,7 @@ a story that changes how it holds readers changes its row here.
 | 71 | A place for you (place for you) | A copy of their own for each reader. | `TogetherConductTests` (a talking scene) |
 | 72 | Vacant possession (vacant possession) | Up to three, whoever lifts and two more pairs of hands; the next reader goes to another copy. | `TogetherSceneTests#vacantPossession`, `VacantPossessionTests#friendsEmptyTheFlatTogether` |
 | 73 | The last swimmer (last swimmer) | A copy of their own for each reader. | `TogetherSceneTests#lastSwimmer` |
-| 74 | A deer in the road (deer road) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#deerRoad` |
+| 74 | A deer in the road (deer road) | One road for everyone: the car, the doe and both women are shared. A friend who comes after the first woman has died has the second for theirs (0.4.826). What each reader saw, and their account, are their own. | `TogetherSceneTests#deerRoad` |
 | 75 | The median (state route) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#stateRoute` |
 | 76 | The household (staircase) | Each reader's own, on the staircase. | `StaircaseLeakTests` |
 | 77 | Growing things (growing things) | Up to four; the next reader goes to another copy. | `TogetherConductTests` (a talking scene) |
@@ -123,7 +126,7 @@ a story that changes how it holds readers changes its row here.
 | 81 | The weekend at Pinehook (pinehook) | One to six in the party (0.4.598: dealt to a reader on their own); the next reader goes to another copy. | `TogetherConductTests` (a talking scene) |
 | 82 | The drawing (the drawing) | One room for everyone; what each reader does and reads is their own. | `TogetherConductTests` (a talking scene) |
 | 83 | The house on the corner (corner house) | One room for everyone; what each reader does and reads is their own. | `TogetherConductTests` (a talking scene) |
-| 84 | The city on the ice (black city) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#blackCity` |
+| 84 | The city on the ice (black city) | One shore, city and tunnel for everyone; what comes up the tunnel comes for whoever is below. The lamps come on again fifteen seconds after the tunnel is empty, and after twenty at the latest whoever is below (0.4.826). | `TogetherSceneTests#blackCity` |
 | 85 | The kept (kept) | One room for everyone; what each reader does and reads is their own. | `TogetherConductTests` (a talking scene) |
 | 86 | Last orders (last orders) | Up to five in the bar; the next reader goes to another copy. | `TogetherConductTests` (a talking scene) |
 | 87 | Bike night (bike night) | Up to six, one to each bike; the next reader goes to another copy. | `TogetherConductTests` (a talking scene) |
@@ -134,6 +137,17 @@ a story that changes how it holds readers changes its row here.
 | 92 | Not yet (not yet) | One ward for everyone; each reader who stays down has their own cot and drawer. | `TogetherConductTests#notYet`, `NotYetTests#twoLieDownAndTheMachineUsesEachOnTheOther` |
 | 93 | Last seen (last seen) | One park for everyone; each reader's folder and night are their own. | `TogetherConductTests#lastSeen`, `LastSeenTests#threeReadersOneNight` |
 | 94 | Fallow (fallow) | One station for everyone; each reader's chore, shadow, answer and account are their own. | `TogetherConductTests#fallow`, `FallowTests#theStepsKeepHer` |
+| 95 | The list (the list) | Up to five to a town, one hunt for all of them; the next reader has a town of their own. | `TheListTests`, `GroupSweepTests#theList` |
+| 96 | The night shift (waxworks) | Up to four on one shift: one clock, one set of rounds and twenty-four figures. Each reader's card, marks and account are their own; the next reader goes to another copy. | `TogetherConductTests#waxworks`, `GroupSweepTests#waxworks` |
+| 97 | The back bedroom (cold room) | Up to three in one house: the night, the cold and the book are shared, and the voice speaks to one of them at a time. A party finds the room at rest (0.4.826); the next reader goes to another copy. | `TogetherConductTests#coldRoom`, `ColdRoomTests#theNextPartyBeginsWithTheRoomAtRest` |
+| 98 | Until evening (until evening) | Up to six in one terminal and one count of days, with a seat and a camp each; the next reader goes to another copy. | `TogetherConductTests#untilEvening`, `GroupSweepTests#untilEvening` |
+| 99 | The repair visit (repair visit) | One house for everyone: the water, the tenant and dinner are shared, and any reader's repair moves the water on for all. The first in is the repair person, the rest are helpers. | `TogetherConductTests#repairVisit`, `GroupSweepTests#repairVisit` |
+| 100 | The other platform (other platform) | One station, train and timetable for everyone. Readers come down on the near and the far platform in turn, and while anybody stands on the far one there is no figure. | `TogetherConductTests#otherPlatform`, `GroupSweepTests#otherPlatform` |
+| 101 | The night collection (night collection) | One street for everyone: the truck, the bins and the gates are shared, and the favor is done whoever wheels the last bin back. What each reader heard, opened and pulled out is their own. | `TogetherConductTests#nightCollection`, `GroupSweepTests#nightCollection` |
+| 102 | A good night out (good night out) | One club and one evening for everyone. Ruth dances with one reader at a time; each reader's ending is worked out from what they did. | `TogetherConductTests#goodNightOut`, `GroupSweepTests#goodNightOut` |
+| 103 | Off season (off season) | Two to a house, with a room, a spare bed and a whistle each; the next reader goes to another copy. | `TogetherConductTests#offSeason`, `GroupSweepTests#offSeason` |
+| 104 | He did it (he did it) | Up to four sitters in one house until bedtime; whoever comes after that has a house of their own. The doors, lamps and tap are shared, and each sitter's answer to her decides only their own account. | `TogetherConductTests#heDidIt`, `GroupSweepTests#heDidIt` |
+| - | The Pitt (god of the pitt), which has no account in the pool | One descent for everyone, and it is whoever's came first: a friend on another visit is told whose it is and has their own another time (0.4.826). | `PittTests` |
 
 ## What the audit found (0.4.565)
 

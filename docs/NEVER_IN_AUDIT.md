@@ -8,7 +8,7 @@ owner can rule on.
 
 How it was checked:
 
-- The eight crossings recorded while reading the House (design section 8, `docs/superpowers/specs/2026-12-20-house-hands-design.md`)
+- The eight crossings recorded while reading the House (design section 8, `docs/design/specs/2026-12-20-house-hands-design.md`)
   were each traced through the code. Four are real, three are not crossings, and one runs outward only.
 - Then state, events and things were swept for crossings nobody had recorded. Thirty were found. A second reader tried to
   refute each one: 28 stood and 2 were already recorded. Duplicates are merged below, so there are 21 entries.
@@ -109,3 +109,26 @@ something earned or set in one story acting inside another. Both break the rule,
   Cold Room, Last Seen and the corner house, and the Indian Lake stories. These need the owner's word before anything changes.
 - Two found in the sweep were already recorded and are left out above: the House's read of the reader casting stories, and the
   House's body worn in stories (both "who the reader is, not what they can do", house-hands notes, `maps/bleed.md`).
+
+## Found by the review of December 22
+
+Eight more, by reading the code at 0.4.826. Like the rest, none of them was changed: they wait for the same ruling.
+
+1. **The Cabin's snow globe** (story into story, high). A reader who kept the whole globe is refused their death in any place, a story's
+   own ending included: the horns in Stillness, the closing storeroom, the car on the state route (`SnowGlobeItem.caught`, 70). It
+   works again every day. `CABIN_BARGAIN_0_4_51.md` lists where it never works and does not say anything about stories.
+2. **The House's sealed envelope** (the House into a story, medium). Sealed in one place, it gives what was put in it back in another,
+   so it carries an outside tool past the hall's drawers and into a story.
+3. **Usher's stone** (story into story, low). Held to the ear in any story, it answers with a knock from the nearest hidden thing within
+   32 blocks (`UsherStoneItem`, 34).
+4. **The arcade's prizes and the diner's plate** (story into story, low). A rubber spider, a plush dog, a glow star or a plate can be set
+   down in any story and stay there (`PolybiusPrize`, 77; `DinerPlate`, 82).
+5. **Josh's walkie-talkie** (story into story, medium). In any story he says which way the way in is, and a beam of light points to it
+   (`PolaroidTrail.walkie`, 229).
+6. **The Grey Wolf and Drisking's coffee** (story into story, low). A minute of night vision, or twenty seconds of speed, in a story that
+   rests on the dark or on a chase (`GoodNightOut`, 782; `BorrascaFood`, 36).
+7. **The Pell house's line in the journal** (story into story, low). After it has failed a reader, a line in their own hand turns up in
+   their journal while they stand in another story (`PellEntries.anywhere`).
+8. **Three more systems in the annexes** (the House into a story, low). The Sphinx's survey, the Pell house's torn pages and June's cane
+   ask whether a place is gray, and so act in the hotel's hallway and grounds, in Speak Up and in the later house of Feet Up
+   (`SphinxDream`, 116; `PellPages`, 146; `PellAfterlife`, 82). `HouseGround.own` is the question to ask.

@@ -63,7 +63,8 @@ The Witness line: "I let it take them." Kind: understanding.
 ## Co-op
 
 Each reader's double is their own. A peer sees an empty branch, and the torches it sets across the wall are only those of the reader
-it walks beside.
+it walks beside. Since 0.4.826 the hall holds only the torches of the readers who are in it, and the far room's wall only those of
+the reader who came to it: a reader who has gone takes theirs along, so the next begins with a bare hall.
 
 ## Literature
 

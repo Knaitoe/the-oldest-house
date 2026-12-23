@@ -109,6 +109,8 @@ The room, its shelves and its dread are shared; the list, the three things and t
 - Two readers back to back hold the clock between them: with two or more in the storeroom it climbs at half the rate.
 - The room shortens whenever either of them looks.
 - The pinch closes on both.
+- A friend who waits in the hall has a storeroom of their own to go into (0.4.826): five seconds after the last of those who were in it
+  has gone, been shut in or finished, it is put back as it was built, with the way on where it was.
 
 ## Literature
 

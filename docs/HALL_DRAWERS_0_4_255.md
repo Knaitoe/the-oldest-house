@@ -27,7 +27,9 @@ books written outside, shulker boxes. What the House gave a reader comes back in
 ## Where a reader is
 
 - **Outside:** in none of the House's dimensions.
-- **In the manor:** the Navidsons' own rooms, past the front door but not past the impossible door at the end of the hall.
+- **In the manor:** the Navidsons' own rooms, past the front door but not past the impossible door at the end of the hall. Since 0.4.826
+  also the doorstep and the yard as they lie inside the House, the room between rooms, and the end of a hall that has grown a step
+  longer: a reader crosses each for a moment on the way in, and used to have their things put away there.
 - **Beyond:** the impossible hallway and everything after it, including the outdoor scenes.
 
 The House acts only when a reader crosses from one to another, and speaks on the action bar. It has never seen some readers before, such as a new arrival or a test
@@ -77,6 +79,9 @@ drawer of more than six rows turns in pages, and a button takes everything back 
 back, it comes off. Every change is written straight back, so nothing is lost or doubled if the server stops with the drawer open.
 
 **Closing.** The drawer closes if the reader walks away or leaves the House.
+
+**The two pieces stay.** Since 0.4.826 nothing breaks, moves or burns the chest of drawers or the hall stand beside it, on either side of
+the mirror, and either is set back where it stood if a manor has lost it. With one gone, everything in it was out of reach for good.
 
 **Set down in the manor.** A reader's own thing tossed in the manor is followed. Picked up again in the manor, it is loose in the
 picker's hands. Picked up past the hall, it goes back to its owner's drawer: "The House takes it back to the chest of drawers in the

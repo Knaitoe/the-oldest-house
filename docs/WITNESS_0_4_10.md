@@ -18,7 +18,7 @@ Three different personal resolutions earn another passage in the play at the gre
 
 Each source counts once. Three sources already provide different kinds of experience; the Mother is optional and two stories can be missed. A written account grows after each resolution and uses the existing authored handwriting. Copies and traded accounts never confer their owner's progress. Losing the book does not erase knowledge: crouch while speaking to the old man, or visit the cell's lectern, to recover a current account.
 
-The shared rooms remain physically exhausted. Another player, or an explorer upgrading an older save, can still record a personal afterword by crouching and using the exposed floor beneath the missing board, the opened wardrobe, Harrigan's casket, or the model home's child's window. The dealer may offer these finished rooms until that explorer has inspected the actual ending prop. Arrival provides a short prompt. Visits, ordinary loot pickup, and global completion flags alone count for nothing.
+The shared rooms remain physically exhausted. Another player, or an explorer upgrading an older save, can still record a personal afterword by crouching and using the exposed floor beneath the missing board, the opened wardrobe, Harrigan's casket, the model home's child's window, or (since 0.4.826) the record in the Mother's empty den. The dealer may offer these finished rooms until that explorer has inspected the actual ending prop. Arrival provides a short prompt. Visits, ordinary loot pickup, and global completion flags alone count for nothing.
 
 At the cell:
 

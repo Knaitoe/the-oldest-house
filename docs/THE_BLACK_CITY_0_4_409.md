@@ -77,7 +77,7 @@ The tunnel is shared too.
    - **The route:** it comes up the tunnel and then the ramp, to the rim.
 4. **Escaping.** A reader who gets out of the pit ahead of it has survived.
 5. **Being taken.** A reader it reaches is taken into the dark. They wake on the ice by the hut, unharmed, with every carving still read. A reader can be taken more than once.
-6. **Afterwards.** When nobody is left in it, it goes back down and the tunnel empties. The lamps are lit again once the tunnel has been empty for fifteen seconds.
+6. **Afterwards.** When nobody is left in it, it goes back down and the tunnel empties. The lamps are lit again once the tunnel has been empty for fifteen seconds, or twenty seconds after it has gone down, whoever is below by then (0.4.826).
 
 The mass is a non-colliding block that fills empty cells, slice by slice along the chase. It never stops anyone, and never replaces anything that is there.
 

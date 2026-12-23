@@ -88,6 +88,6 @@ Three, in `BikeNightTests` (64 in all):
 ## Not seen
 
 None of this has been seen or heard in a client. The frames were looked at laid out side by side
-(`scratchpad` render), which shows what each frame draws and not how it reads in motion at riding height. The five
+(a rough render), which shows what each frame draws and not how it reads in motion at riding height. The five
 sounds were checked only as numbers (length, level, that they begin and end quietly). Whether the woman reads as
 folding, whether the film reads as a film, and whether the radio's tune is a tune, are the owner's to judge.

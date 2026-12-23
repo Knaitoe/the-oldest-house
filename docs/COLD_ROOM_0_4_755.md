@@ -7,7 +7,8 @@ and the voice in the bed speaks. The rite, the offer and the end come in parts 3
 ## The clock (`ColdNight`)
 
 One clock for each copy of the house, running while a living reader is anywhere in it. When the house has been empty for half a
-minute, the room is put back as it was built (the bed down, the drawers shut, the cross upright) and the clock forgets it.
+minute, the room is put back as it was built (the bed down, the drawers shut, the cross upright) and the clock forgets it. Since
+0.4.826 a night also begins by putting it back, for a house that went out of reach before that half minute was up.
 
 ## What moves
 
