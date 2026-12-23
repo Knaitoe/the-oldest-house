@@ -116,7 +116,7 @@ final class SceneDressing {
 
     private static boolean storyKept(LabyrinthPlace place, BlockPos base, BlockPos pos) {
         int x = pos.getX() - base.getX(), y = pos.getY() - base.getY(), z = pos.getZ() - base.getZ();
-        if (VignetteArchitecture.storyReserved(place, x, y, z)) return true;
+        if (VignetteInteriors.claimed(place, x, y, z) || VignetteArchitecture.storyReserved(place, x, y, z)) return true;
         if (LiteraryRooms.isLiterary(place)) {
             for (BlockPos kept : List.of(LiteraryRooms.source(place), LiteraryRooms.ending(place)))
                 if (Math.abs(kept.getX() - x) <= 2 && Math.abs(kept.getZ() - z) <= 2 && Math.abs(kept.getY() - y) <= 2) return true;

@@ -28,6 +28,14 @@ public final class VignetteInteriors {
  private VignetteInteriors(){}
  private static String key(BlockPos o,LabyrinthPlace p){return o.asLong()+":"+p.id();}
  public static boolean applies(LabyrinthPlace p){return PLACES.contains(p);}
+ private static final Map<LabyrinthPlace,Set<BlockPos>> CLAIMS=new java.util.concurrent.ConcurrentHashMap<>();
+ /**
+  * 0.4.827: whether one of the room's own partitions or fittings goes into this open cell. The passes before this one hang lamps and set furniture
+  * wherever they find room; a lantern in the line of the confession's wall had left a hole in it.
+  */
+ static boolean claimed(LabyrinthPlace p,int x,int y,int z){
+  return applies(p)&&CLAIMS.computeIfAbsent(p,k->{var cells=new HashSet<BlockPos>();for(var e:plan(k))if(e.expected().isAir())cells.add(e.relative());return Set.copyOf(cells);}).contains(new BlockPos(x,y,z));
+ }
  private static void fill(List<Edit> e,int x0,int y0,int z0,int x1,int y1,int z1,Block old,VignetteInteriorBlock.Kind next){
   for(int y=y0;y<=y1;y++)for(int z=z0;z<=z1;z++)for(int x=x0;x<=x1;x++)e.add(new Edit(new BlockPos(x,y,z),old.defaultBlockState(),VignetteInteriorBlock.of(next,Direction.NORTH)));
  }

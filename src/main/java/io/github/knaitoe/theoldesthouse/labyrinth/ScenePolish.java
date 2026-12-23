@@ -242,7 +242,7 @@ public final class ScenePolish {
         for (var door : place.doors())
             if (Math.abs(x - door.rel().getX()) <= 1 && Math.abs(z - door.rel().getZ()) <= 2
                     && y >= door.rel().getY() - 1 && y <= door.rel().getY() + 2) return true;
-        return VignetteArchitecture.storyReserved(place, x, y, z);
+        return VignetteInteriors.claimed(place, x, y, z) || VignetteArchitecture.storyReserved(place, x, y, z);
     }
 
     private static boolean vanilla(BlockState state) {
