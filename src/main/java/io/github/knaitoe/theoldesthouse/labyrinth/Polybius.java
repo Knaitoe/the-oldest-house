@@ -83,7 +83,7 @@ public final class Polybius {
         boolean lost=own.getBoolean("Lost217");
         // Another night: the black cabinet starts again from nothing.
         if(lost||!own.getBoolean("Ready")){own.remove("Lost217");own.putInt("Plays217",0);own.remove("Call217");}
-        PolybiusSite.boards(p.serverLevel(),b);
+        if(PolybiusSite.boards(p.serverLevel(),b))own.remove("Boards0826");else own.putBoolean("Boards0826",true);
         if(own.getBoolean("Ready")&&!own.getBoolean("Completed"))cue(p,"The clipboard is still on the change machine by the door.");
         else if(lost)cue(p,"The arcade again, another night. Your name is not on any of the tables. At the back, the black cabinet's screen is dark until you look at it.");
         else cue(p,"An arcade at the end of a strip mall, on a weeknight. Every machine is playing to itself. At the back, two men in suits stand either side of a black cabinet.");
@@ -321,6 +321,7 @@ public final class Polybius {
         for(var p:s.getPlayerList().getPlayers()){
             if(!LiteraryVignettes.inside(p,PLACE))continue;var b=base(p);if(b==null)continue;var own=own(p);
             tend(p,b,own);regulars(p.serverLevel(),b);
+            if(own.getBoolean("Boards0826")&&PolybiusSite.boards(p.serverLevel(),b)){own.remove("Boards0826");save(p,own);}
             if(!own.contains("Call217")||own.getBoolean("Ready")||own.getBoolean("Lost217"))continue;
             if(PolybiusSite.front(rel(p,b))&&!playing(p.getUUID())){walkAway(p,b,own);continue;}
             long since=p.serverLevel().getGameTime()-own.getLong("Call217");

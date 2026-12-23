@@ -277,6 +277,8 @@ public final class ThreeFingers {
             default->{}
         }
         var have=cast(l,n.story,key);if(have!=null){float yaw=facing.toYRot();have.moveTo(b.getX()+spot.getX()+.5,b.getY()+spot.getY(),b.getZ()+spot.getZ()+.5,yaw,0);have.setYHeadRot(yaw);have.yBodyRot=yaw;return have;}
+        // 0.4.826: whoever is saved here comes in a little after the cottage does.
+        if(!RoomActors.ready(l,RoomActors.box(b,PLACE)))return null;
         var a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return null;
         a.appearance(LiteraryActor.STRANGER,phase);a.bind(PLACE,null);a.getPersistentData().putString(VignetteThreads.ACTOR_TAG,n.id);float yaw=facing.toYRot();
         a.moveTo(b.getX()+spot.getX()+.5,b.getY()+spot.getY(),b.getZ()+spot.getZ()+.5,yaw,0);a.setYHeadRot(yaw);a.yBodyRot=yaw;

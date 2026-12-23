@@ -307,7 +307,8 @@ public final class LakeHouseCanoe extends Boat {
         var b=LakeHouse.readerBase(p);if(b==null)return;var l=p.serverLevel();
         if(l.dimension()!=NovelRooms.dimension(LakeHouse.PLACE))return;
         var box=LakeHouse.box(b);
-        if(!l.getEntitiesOfClass(LakeHouseCanoe.class,box,c->p.getUUID().equals(c.owner)).isEmpty())return;
+        // 0.4.826: the one they left here comes in a little after the lake does. The scene asks again (LakeHouse.reader).
+        if(!RoomActors.readyHere(l,box)||!l.getEntitiesOfClass(LakeHouseCanoe.class,box,c->p.getUUID().equals(c.owner)).isEmpty())return;
         var c=LakeHouseRegistry.CANOE.get().create(l);if(c==null)return;
         c.owner=p.getUUID();c.addTag(TAG);c.home(b);
         var at=b.offset(SPOTS[0]);

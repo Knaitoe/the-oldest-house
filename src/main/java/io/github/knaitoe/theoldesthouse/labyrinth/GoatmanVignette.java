@@ -922,7 +922,11 @@ public final class GoatmanVignette {
         else if(phase==VIGIL){clock++;night(l,b,r,enrolled,clock);if(dawnReady(r,clock)&&GoatmanBedtime.canDawn(r,enrolled)){r.putInt("Clock",clock);dawn(l,b,r,enrolled,d);phase=DAWN;}}
         r.putInt("Clock",clock);
         // Restore saved actors, never reroll a tell or duplicate a cousin after a restart.
-        if(server.getTickCount()%20==0||r.getBoolean("StagePending0469"))r.putBoolean("StagePending0469",!stage(l,b,r));cousins(l,b,r,enrolled);
+        if(server.getTickCount()%20==0||r.getBoolean("StagePending0469")){
+            boolean waited=r.getBoolean("StagePending0469"),stands=stage(l,b,r);r.putBoolean("StagePending0469",!stands);
+            if(waited&&stands&&phase<VIGIL)GoatmanWoods.supplies(l,b,expected);
+        }
+        cousins(l,b,r,enrolled);
         if(phase==GATHERING||phase==VIGIL){GoatmanFear.tick(r,cousinsOf(l,b),clock);GoatmanBedtime.tick(l,b,r,enrolled,cousinsOf(l,b));}
         saveRun(d,r);
         if(server.getTickCount()%20==0||speaking(r)||clock==r.getInt("FearAt0472"))for(var p:enrolled)scene(p,r);

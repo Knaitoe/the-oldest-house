@@ -492,13 +492,18 @@ public final class HarriganVignette {
                 }
                 return found;
             }
-            // An unloaded original is not a missing one: wait until both his places are loaded to know.
-            for (BlockPos place : List.of(base.offset(CHAIR), base.offset(CASKET)))
-                if (!Chunks.column(level, place) || !level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(place.getX() >> 4, place.getZ() >> 4))) return null;
         }
         if (createAs < 0) return null;
-        BlockPos chair = base.offset(CHAIR);
-        if (!Chunks.column(level, chair) || !level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(chair.getX() >> 4, chair.getZ() >> 4))) return null;
+        // An unloaded original is not a missing one: wait until both his places are loaded to know.
+        for (BlockPos place : List.of(base.offset(CHAIR), base.offset(CASKET)))
+            if (!Chunks.column(level, place) || !level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(place.getX() >> 4, place.getZ() >> 4))) return null;
+        // 0.4.826: a body of his that the House has no record of (its records put back from an older copy, say) is him all the same.
+        var his = RoomActors.one(level, HarriganWake.bounds(base), state, ACTOR, a -> a.role() == LiteraryActor.HARRIGAN);
+        if (his != null) {
+            data.setState(room(), state);
+            pose(his, base, createAs);
+            return his;
+        }
         LiteraryActor actor = LiteraryRegistry.ACTOR.get().create(level);
         if (actor == null) return null;
         actor.bind(LabyrinthPlace.HARRIGAN, null);

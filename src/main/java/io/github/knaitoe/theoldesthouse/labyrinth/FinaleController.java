@@ -362,9 +362,11 @@ public final class FinaleController {
         if(pet.distanceToSqr(player)>100){pet.getNavigation().stop();pet.getLookControl().setLookAt(player);return;}
         BlockPos next=path.get(step);if(player.tickCount%5==0)pet.getNavigation().moveTo(next.getX()+.5,next.getY(),next.getZ()+.5,.8);
     }
-    private static void ensureWitness(ServerLevel level,@Nullable BlockPos origin){
+    public static void ensureWitness(ServerLevel level,@Nullable BlockPos origin){
         if(origin==null)return;BlockPos at=FinaleArchitecture.base(origin).offset(-12,FinaleArchitecture.ARENA,43);
-        if(!level.getEntitiesOfClass(FinaleWitness.class,new AABB(at).inflate(5)).isEmpty())return;
+        // 0.4.826: the one saved here comes in a little after the ground does. Made again before that, there were two, and then three.
+        var place=new AABB(at).inflate(5);if(!RoomActors.ready(level,place))return;
+        var here=level.getEntitiesOfClass(FinaleWitness.class,place);for(int i=1;i<here.size();i++)here.get(i).discard();if(!here.isEmpty())return;
         FinaleWitness witness=FinaleRegistry.WITNESS.get().create(level);if(witness!=null){witness.moveTo(Vec3.atBottomCenterOf(at));level.addFreshEntity(witness);}
     }
     /** 0.4.704: the witness, of the thing on the hall stand (new). */

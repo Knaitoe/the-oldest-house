@@ -105,14 +105,19 @@ public final class PolybiusSite {
     static String tag(int g){return "polybius_board_"+g;}
     /** Where each table hangs: over its cabinet's marquee, a little out from it, facing the way the cabinet does. */
     static Vec3 boardAt(BlockPos b,int g){var c=CABINETS.get(g);var f=FACING.get(g);return Vec3.atBottomCenterOf(b.offset(c)).add(f.getStepX()*.2,2.15,f.getStepZ()*.2);}
-    /** Puts every table up to date, putting one up where there is none. */
-    public static void boards(ServerLevel l,BlockPos b){
+    /**
+     * Puts every table up to date, putting one up where there is none. False while the tables saved here are still on their way in with
+     * their chunk (0.4.826): put up before that, each hung there twice.
+     */
+    public static boolean boards(ServerLevel l,BlockPos b){
+        for(int g=0;g<GAMES;g++){var at=boardAt(b,g);if(!RoomActors.ready(l,new AABB(at,at).inflate(.6)))return false;}
         for(int g=0;g<GAMES;g++){var at=boardAt(b,g);String name=tag(g);var found=l.getEntitiesOfClass(Display.TextDisplay.class,new AABB(at,at).inflate(.6),e->e.getTags().contains(name));
             Display.TextDisplay d=found.isEmpty()?null:found.get(0);
             if(d==null){d=EntityType.TEXT_DISPLAY.create(l);if(d==null)continue;d.addTag(name);d.moveTo(at.x,at.y,at.z,FACING.get(g).toYRot(),0);l.addFreshEntity(d);}
             text(l,d,PolybiusScores.board(l.getServer(),g));
             for(int i=1;i<found.size();i++)found.get(i).discard();
         }
+        return true;
     }
     static void text(ServerLevel l,Display.TextDisplay d,Component text){
         var t=new net.minecraft.nbt.CompoundTag();d.saveWithoutId(t);

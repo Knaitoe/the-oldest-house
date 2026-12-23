@@ -326,6 +326,7 @@ public final class SubmergedDoorway {
     /** Each piece's display and the box it is right-clicked by, made if missing and moved to where the piece is; the weed and the lamp. */
     public static void show(ServerLevel l,BlockPos b,CompoundTag room){
         var area=new AABB(b.offset(-SIDE-1,FLOOR_Y-1,WALL-1).getCenter(),b.offset(SIDE+1,1,POOL_NEAR+1).getCenter());
+        if(!RoomActors.ready(l,area.inflate(1)))return; // 0.4.826: those saved here come in a little after the room does
         var shown=new HashMap<String,Entity>();
         // One of each stands here, and another of the same is a stray nothing would ever move again.
         for(var e:l.getEntities((Entity)null,area.inflate(1),e->e.getTags().contains(TAG)))for(var t:e.getTags())if(t.startsWith(TAG+".")&&!t.startsWith(TAG+".dir")){var first=shown.putIfAbsent(t,e);if(first!=null&&first!=e)e.discard();}

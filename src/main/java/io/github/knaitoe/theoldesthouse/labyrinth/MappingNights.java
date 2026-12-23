@@ -3,6 +3,7 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 import io.github.knaitoe.theoldesthouse.house.HouseWatchers;
 import io.github.knaitoe.theoldesthouse.network.HouseFadePayload;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -11,6 +12,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -266,24 +268,37 @@ public final class MappingNights {
         }
     }
 
-    /** The neighbour's dogs: in their run on the first two nights, gone after. */
+    /** The dog at its place in the run, whoever's night it was put there on; any other at the same place is let go. */
+    private static @Nullable Wolf dog(ServerLevel l, BlockPos b, int i) {
+        var at = at(b, MappingHouse.DOGS[i]);Wolf kept = null;
+        for (var w : l.getEntitiesOfClass(Wolf.class, new AABB(at, at).inflate(1.5), w -> w.isAlive() && w.isNoAi() && w.isInvulnerable())) if (kept == null) kept = w;else w.discard();
+        return kept;
+    }
+    /**
+     * The neighbor's dogs: in their run on the first two nights, gone after. 0.4.826: there are two, for everybody in the house. Each reader
+     * had two of their own in the same run, and two more whenever they came back before the saved ones had come in with their chunk.
+     */
     static void dogs(ServerPlayer p, BlockPos b, CompoundTag own, int night) {
         var l = p.serverLevel();
+        boolean here = RoomActors.ready(l, new AABB(at(b, MappingHouse.DOGS[0]), at(b, MappingHouse.DOGS[1])).inflate(1.5));
         if (night >= 3) {
-            for (int i = 0; i < 2; i++) if (own.hasUUID("Dog201_" + i) && l.getEntity(own.getUUID("Dog201_" + i)) instanceof Wolf w) w.discard();
+            if (here && IndianLakeRooms.visitors(l, b, PLACE).stream().noneMatch(q -> night(LiteraryVignettes.personal(LabyrinthData.get(q.server), q.getUUID(), PLACE)) < 3))
+                for (int i = 0; i < 2; i++) { var w = dog(l, b, i);if (w != null) w.discard(); }
             var at = b.offset(MappingHouse.REMAINS);
             if (!own.getBoolean("RemainsSeen201") && p.distanceToSqr(Vec3.atCenterOf(at)) < 9) { own.putBoolean("RemainsSeen201", true);cue(p, "What is left of the neighbour's dogs. Somebody tied a rag over the eyes of the one that still has a face."); }
             return;
         }
+        if (!here) return;
         for (int i = 0; i < 2; i++) {
-            if (own.hasUUID("Dog201_" + i) && l.getEntity(own.getUUID("Dog201_" + i)) instanceof Wolf w && w.isAlive()) {
+            var w = dog(l, b, i);
+            if (w != null) {
                 w.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, p.getEyePosition());
                 if (p.distanceToSqr(w) < 144 && l.getGameTime() % 30 == i * 15) sound(p, w.position(), SoundEvents.WOLF_GROWL, .8F, .9F);
                 continue;
             }
             var dog = EntityType.WOLF.create(l);if (dog == null) continue;
             var at = at(b, MappingHouse.DOGS[i]);dog.moveTo(at.x, at.y, at.z, 90, 0);dog.setNoAi(true);dog.setPersistenceRequired();dog.setInvulnerable(true);dog.setSilent(true);
-            dog.setRemainingPersistentAngerTime(Integer.MAX_VALUE);l.addFreshEntity(dog);own.putUUID("Dog201_" + i, dog.getUUID());
+            dog.setRemainingPersistentAngerTime(Integer.MAX_VALUE);l.addFreshEntity(dog);
         }
     }
 

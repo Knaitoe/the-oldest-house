@@ -436,7 +436,7 @@ public final class CoopTests {
                 h.assertTrue(SharedVignettes.followable(LabyrinthPlace.LAKE_HOUSE)&&SharedVignettes.followable(LabyrinthPlace.GHOSTS_SET),"the lake house and the film set stay shared");
                 LabyrinthBuilder.buildJunction(f.in,junction);LabyrinthBuilder.registerDoors(f.data(),LabyrinthPlace.JUNCTION,junction);f.built.add(LabyrinthPlace.JUNCTION);
                 for(var hall:halls)EntrancePlaytestTests.buildHall(f,hall);
-                var study=f.base(LabyrinthPlace.HARRIGAN);HarriganVignette.build(f.in.getServer(),f.in,study);LabyrinthBuilder.registerDoors(f.data(),LabyrinthPlace.HARRIGAN,study);
+                var study=f.base(LabyrinthPlace.HARRIGAN);HarriganVignette.build(f.in.getServer(),f.in,study);LabyrinthBuilder.registerDoors(f.data(),LabyrinthPlace.HARRIGAN,study);f.built.add(LabyrinthPlace.HARRIGAN); // or its Harrigan sits there for the next case
                 at(inside,f.in,study.offset(0,0,-10));at(watcher,f.in,study.offset(2,0,-10));watcher.setGameMode(GameType.SPECTATOR);
                 h.assertTrue(SharedVignettes.occupant(f.in.getServer(),LabyrinthPlace.HARRIGAN,next.getUUID())==inside,"a reader in Harrigan's study has it");
                 h.assertTrue(SharedVignettes.occupant(f.in.getServer(),LabyrinthPlace.HARRIGAN,inside.getUUID())==null,"a spectator watching does not take it from them");

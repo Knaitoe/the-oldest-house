@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.List;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -36,6 +37,12 @@ public final class RoomActors {
     public static boolean ready(ServerLevel l,AABB box){
         for(int x=Mth.floor(box.minX)>>4;x<=Mth.floor(box.maxX)>>4;x++)for(int z=Mth.floor(box.minZ)>>4;z<=Mth.floor(box.maxZ)>>4;z++)
             if(!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return false;
+        return true;
+    }
+    /** The same of as much of the box as is here: for ground so wide that a reader never has all of it at once (the lake, 0.4.826). */
+    public static boolean readyHere(ServerLevel l,AABB box){
+        for(int x=Mth.floor(box.minX)>>4;x<=Mth.floor(box.maxX)>>4;x++)for(int z=Mth.floor(box.minZ)>>4;z<=Mth.floor(box.maxZ)>>4;z++)
+            if(Chunks.chunk(l,x,z)&&!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return false;
         return true;
     }
     /** Every live actor of this kind in the box. */

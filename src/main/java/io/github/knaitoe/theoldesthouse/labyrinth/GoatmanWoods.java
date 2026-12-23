@@ -215,11 +215,18 @@ public final class GoatmanWoods {
                 if(upper)for(var at:new BlockPos[]{bed.below(),bed.below().east()})if(l.getBlockState(at).is(GoatmanRegistry.BUNK.get()))l.setBlock(at,Blocks.AIR.defaultBlockState(),F);}
         }
     }
+    /**
+     * One plate at each place, and any other at the same place let go. 0.4.826: not before the plates saved on the table are back with
+     * their chunk, or the table was laid again on top of them each evening; the vignette lays it once they are (GoatmanVignette.stage).
+     */
     private static void plates(ServerLevel l,BlockPos b,int count){
-        var displays=l.getEntitiesOfClass(Display.ItemDisplay.class,IndianLakeRooms.bounds(b,LabyrinthPlace.GOATMAN),e->e.getTags().contains(PLATE)&&!e.getTags().contains(BRAT));
-        for(var d:displays)if(d.getPersistentData().getInt("Plate")>=count)d.discard();
+        var trailer=IndianLakeRooms.bounds(b,LabyrinthPlace.GOATMAN);if(!RoomActors.ready(l,trailer))return;
+        var laid=new HashMap<Integer,Display.ItemDisplay>();
+        for(var d:l.getEntitiesOfClass(Display.ItemDisplay.class,trailer,e->e.getTags().contains(PLATE)&&!e.getTags().contains(BRAT))){
+            int place=d.getPersistentData().getInt("Plate");if(place>=count||laid.putIfAbsent(place,d)!=null)d.discard();
+        }
         for(int i=0;i<count;i++){
-            final int index=i;var existing=displays.stream().filter(d->d.getPersistentData().getInt("Plate")==index&&!d.isRemoved()).findFirst();if(existing.isPresent()){positionPlate(existing.get(),b,index);continue;}
+            var there=laid.get(i);if(there!=null){positionPlate(there,b,i);continue;}
             var d=flat(l,new ItemStack(GoatmanRegistry.PLATE.get()),.85F);if(d==null)continue;
             d.addTag(PLATE);d.getPersistentData().putInt("Plate",i);d.moveTo(plate(i).add(b.getX(),b.getY(),b.getZ()));l.addFreshEntity(d);
         }
