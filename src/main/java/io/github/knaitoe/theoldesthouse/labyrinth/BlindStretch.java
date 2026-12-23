@@ -19,6 +19,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class BlindStretch {
     public static final String STATE="blind_stretch_0435";
     public static final List<BlockPos> TURNS=List.of(new BlockPos(0,0,-10),new BlockPos(10,0,-10),new BlockPos(10,0,-24),new BlockPos(-10,0,-24),new BlockPos(-10,0,-38),new BlockPos(0,0,-38));
+    /** The electrician's note, on a stand just inside. It was laid there without the stand knowing (0.4.826): unseen, and nobody could read it. */
+    static final BlockPos NOTE=new BlockPos(-2,0,-2);
     private BlindStretch(){}
     public static void build(ServerLevel l,BlockPos b){
         int f=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
@@ -27,7 +29,7 @@ public final class BlindStretch {
         // Two blind spurs join the same route again. The continuous wall is a usable return aid.
         NovelRooms.box(l,b,-1,0,-17,1,2,-10,Blocks.AIR.defaultBlockState());NovelRooms.box(l,b,-1,-1,-17,1,-1,-10,Blocks.SMOOTH_STONE.defaultBlockState());
         NovelRooms.box(l,b,-1,0,-41,1,2,-38,Blocks.AIR.defaultBlockState());NovelRooms.box(l,b,-1,-1,-41,1,-1,-38,Blocks.SMOOTH_STONE.defaultBlockState());
-        l.setBlock(b.offset(-2,0,-2),Blocks.LECTERN.defaultBlockState(),f);if(l.getBlockEntity(b.offset(-2,0,-2)) instanceof LecternBlockEntity e)e.setBook(HotelTexts.blind());
+        l.setBlock(b.offset(NOTE),Blocks.LECTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LecternBlock.HAS_BOOK,true),f);if(l.getBlockEntity(b.offset(NOTE)) instanceof LecternBlockEntity e)e.setBook(HotelTexts.blind());
         LabyrinthBuilder.entrance(l,b,Blocks.GRAY_CONCRETE.defaultBlockState(),Blocks.SMOOTH_STONE.defaultBlockState(),Blocks.GRAY_CONCRETE.defaultBlockState());LabyrinthBuilder.doors(l,b,LabyrinthPlace.BLIND_STRETCH);
         // 0.4.375: its own linoleum and paint, though the reader seldom sees them (docs/TEXTURE_PASS_PAINT_0_4_375.md).
         PaintFinish.finish(l,b,LabyrinthPlace.BLIND_STRETCH);

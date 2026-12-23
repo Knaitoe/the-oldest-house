@@ -759,11 +759,16 @@ public final class HarriganVignette {
         }
         if (!event.getLevel().isClientSide() && event.getEntity() instanceof ServerPlayer reader
                 && event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND && inVignette(reader)
-                && reader.isAlive()&&!reader.isSpectator()
-                && event.getPos().equals(base(reader.server).offset(LECTERN))
-                && visitFor(LabyrinthData.get(reader.server)) == 1
-                && event.getLevel().getBlockEntity(event.getPos()) instanceof LecternBlockEntity lectern && lectern.hasBook()) {
-            READERS.add(reader.getUUID());
+                && reader.isAlive()&&!reader.isSpectator()) {
+            // 0.4.826: the book he is read to from, and the funeral's guest book, stay on their stands (OpenBooks). Carried off on the first
+            // visit, his was gone for good, and his story with it.
+            var data = LabyrinthData.get(reader.server);var base = base(reader.server);int visit = visitFor(data);
+            boolean study = visit < FINAL_VISIT && event.getPos().equals(base.offset(LECTERN));
+            if ((study || visit == FINAL_VISIT && event.getPos().equals(base.offset(GUEST_BOOK)))
+                    && OpenBooks.open(reader, event.getPos(), study ? readingBook() : guestBook(), visit == 1 && !readingFinished(data.state(room())) ? data.state(room()).getInt("ReadingPage") : 0)) {
+                if (visit == 1) READERS.add(reader.getUUID());
+                event.setCanceled(true);event.setCancellationResult(InteractionResult.SUCCESS);return;
+            }
         }
         if (!(event.getEntity() instanceof ServerPlayer player) || !player.isAlive()||player.isSpectator()||!inVignette(player)
                 || visitFor(LabyrinthData.get(player.server)) != FINAL_VISIT

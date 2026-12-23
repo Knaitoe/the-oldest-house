@@ -95,6 +95,6 @@ public final class NovelRooms {
     }
     public static BlockState prop(NovelPropBlock.Kind kind,Direction facing){return NovelRegistry.PROP.get().defaultBlockState().setValue(NovelPropBlock.KIND,kind).setValue(NovelPropBlock.FACING,facing);}
     public static void furniture(ServerLevel l,BlockPos at,HouseholdFurnitureBlock.Kind kind,Direction facing){BuildBlocks.set(l,at,HouseBlocks.HOUSEHOLD_FURNITURE.get().defaultBlockState().setValue(HouseholdFurnitureBlock.KIND,kind).setValue(HouseholdFurnitureBlock.FACING,facing),F);}
-    static void lectern(ServerLevel l,BlockPos at,ItemStack book){BuildBlocks.set(l,at,Blocks.LECTERN.defaultBlockState(),F);BuildBlocks.after(l,()->{if(l.getBlockEntity(at) instanceof LecternBlockEntity d){d.setBook(book);d.setChanged();}});}
+    static void lectern(ServerLevel l,BlockPos at,ItemStack book){BuildBlocks.set(l,at,Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.HAS_BOOK,true),F);BuildBlocks.after(l,()->{if(l.getBlockEntity(at) instanceof LecternBlockEntity d){d.setBook(book);d.setChanged();}});}
     public static void sign(ServerLevel l,BlockPos at,Direction facing,String[] lines){BuildBlocks.set(l,at,Blocks.OAK_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING,facing),F);BuildBlocks.after(l,()->{if(l.getBlockEntity(at) instanceof SignBlockEntity s){var text=s.getFrontText();for(int i=0;i<4;i++)text=text.setMessage(i,net.minecraft.network.chat.Component.literal(lines[i]));s.setText(text,true);}});}
 }

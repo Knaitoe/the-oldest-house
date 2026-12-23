@@ -4,6 +4,7 @@ import io.github.knaitoe.theoldesthouse.house.HouseWriting;
 import java.util.List;
 import net.minecraft.core.*;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -40,10 +41,7 @@ public final class IndianLakeArchitecture {
         for(int x=-3;x<=3;x++)for(int z=-44;z<=-39;z++)
             BuildBlocks.set(level,base.offset(x,-1,z),Blocks.GRAVEL.defaultBlockState(),F);
         light(level,base.offset(0,3,-42),7);
-        lectern(level,base.offset(11,0,-5),List.of(
-                "THE WATERLINE\n\nThey are not bones. The oldest coat has brass buttons. The youngest still has a red mark from its collar.\n\nThe lake keeps them as they were.",
-                "I crossed between the pews with my knees bent. When I stood and hurried, one more voice joined the song.\n\nAt the back, something wooden scraped against the stone.",
-                "Doors, food, a fall, a shot: they hear those too. Crouching quiets your feet. It does not quiet everything you do.\n\nThe way out is still behind you."));
+        lectern(level,base.offset(WATERLINE),waterline());
         LabyrinthBuilder.doors(level,base,LabyrinthPlace.PRESERVED_CAVE);
     }
     public static void shallows(ServerLevel level,BlockPos base) {
@@ -104,8 +102,16 @@ public final class IndianLakeArchitecture {
         return (Math.floorMod(x*17+y*3+z*7,11)<3?Blocks.MOSSY_COBBLESTONE:Math.floorMod(x+z,5)==0?Blocks.TUFF:Blocks.DEEPSLATE).defaultBlockState();
     }
     public static void light(ServerLevel level,BlockPos pos,int value){BuildBlocks.set(level,pos,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,value),F);}
-    private static void lectern(ServerLevel level,BlockPos at,List<String> pages){
+    /** The stand on the near shore of the cave, and what an explorer left on it. */
+    static final BlockPos WATERLINE=new BlockPos(11,0,-5);
+    static ItemStack waterline(){
+        return HouseWriting.book("At the waterline","An explorer",List.of(
+                "THE WATERLINE\n\nThey are not bones. The oldest coat has brass buttons. The youngest still has a red mark from its collar.\n\nThe lake keeps them as they were.",
+                "I crossed between the pews with my knees bent. When I stood and hurried, one more voice joined the song.\n\nAt the back, something wooden scraped against the stone.",
+                "Doors, food, a fall, a shot: they hear those too. Crouching quiets your feet. It does not quiet everything you do.\n\nThe way out is still behind you.").stream().map(p->HouseWriting.page(HouseWriting.WritingStyle.PLAIN,p)).toList());
+    }
+    private static void lectern(ServerLevel level,BlockPos at,ItemStack book){
         BuildBlocks.set(level,at,Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING,Direction.SOUTH).setValue(LecternBlock.HAS_BOOK,true),F);
-        BuildBlocks.after(level,()->{if(level.getBlockEntity(at) instanceof LecternBlockEntity desk){desk.setBook(HouseWriting.book("At the waterline","An explorer",pages.stream().map(p->HouseWriting.page(HouseWriting.WritingStyle.PLAIN,p)).toList()));desk.setChanged();}});
+        BuildBlocks.after(level,()->{if(level.getBlockEntity(at) instanceof LecternBlockEntity desk){desk.setBook(book);desk.setChanged();}});
     }
 }

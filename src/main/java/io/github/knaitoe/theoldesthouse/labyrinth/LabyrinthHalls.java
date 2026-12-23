@@ -13,6 +13,16 @@ import net.minecraft.world.level.block.Blocks;
 /** Familiar hallways come first. Corners and side doors make choices without folding space. */
 public final class LabyrinthHalls {
     public static final BlockPos QUIET_CACHE = new BlockPos(4, 0, -11);
+    /** The stand by the seats, and what lies on it for whoever sits down. */
+    static final BlockPos QUIET_NOTE=new BlockPos(4,0,-13);
+    static net.minecraft.world.item.ItemStack quietNote(){
+        return io.github.knaitoe.theoldesthouse.house.HouseWriting.book("A place to stop","No name",
+                io.github.knaitoe.theoldesthouse.house.HouseWriting.WritingStyle.PLAIN,
+                java.util.List.of("Sit down. Eat something. The corridor will still be there when you stand.\n\n"+
+                        "Tie the string at each door. Compare your marks with the chipped pillars, not with another mark.",
+                        "Let the animal listen before you follow. If it waits, catch up.\n\n"+
+                        "I found a cat here. It was more frightened than I was."));
+    }
     private LabyrinthHalls() {}
     public static boolean isHall(LabyrinthPlace place) {
         return place == LabyrinthPlace.STRAIGHT_HALL || place == LabyrinthPlace.BENT_HALL
@@ -95,17 +105,12 @@ public final class LabyrinthHalls {
                 cache.setItem(1,new ItemStack(Items.APPLE,2));
                 cache.setItem(2,new ItemStack(Items.PAPER,3));
             }
-            BlockPos note=base.offset(4,0,-13);
+            BlockPos note=base.offset(QUIET_NOTE);
             level.setBlock(note,Blocks.LECTERN.defaultBlockState()
                     .setValue(net.minecraft.world.level.block.LecternBlock.FACING,Direction.WEST)
                     .setValue(net.minecraft.world.level.block.LecternBlock.HAS_BOOK,true),flags);
             if(level.getBlockEntity(note) instanceof net.minecraft.world.level.block.entity.LecternBlockEntity lectern)
-                lectern.setBook(io.github.knaitoe.theoldesthouse.house.HouseWriting.book("A place to stop","No name",
-                        io.github.knaitoe.theoldesthouse.house.HouseWriting.WritingStyle.PLAIN,
-                        java.util.List.of("Sit down. Eat something. The corridor will still be there when you stand.\n\n"+
-                                "Tie the string at each door. Compare your marks with the chipped pillars, not with another mark.",
-                                "Let the animal listen before you follow. If it waits, catch up.\n\n"+
-                                "I found a cat here. It was more frightened than I was.")));
+                lectern.setBook(quietNote());
             LabyrinthBuilder.hangLantern(level,base.offset(-3,4,-7),false);
         }
         LabyrinthBuilder.entrance(level,base,LabyrinthDomestic.WALL,LabyrinthDomestic.FLOOR,LabyrinthDomestic.CEILING);
