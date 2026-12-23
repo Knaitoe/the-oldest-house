@@ -17,6 +17,8 @@ final class CanoeSocketProof {
     private static final Map<UUID,UUID> BOATS=new HashMap<>();
     private static final Map<UUID,Float> HEALTH=new HashMap<>();
     private static final Map<UUID,Integer> SIDES=new HashMap<>();
+    /** The tick at which each reader's canoe was brought to the culvert. */
+    private static final Map<UUID,Integer> MOVED=new HashMap<>();
     private static BlockPos lake,empty;private static UUID tess;private static Vec3 previousTess;
     private CanoeSocketProof(){}
     private static void require(boolean yes,String text){if(!yes)throw new IllegalStateException("LIVE CANOE: "+text);}
@@ -37,13 +39,17 @@ final class CanoeSocketProof {
     }
     /**
      * Whether this reader sits in the canoe lent to them. It is lent once whatever lies saved in the lake has come in, so that nobody
-     * is lent a second (LakeHouseCanoe.ensure), and the scene goes on asking until then; so does this.
+     * is lent a second (LakeHouseCanoe.ensure), and the scene goes on asking until then; so does this. The proof then brings the canoe
+     * from where the scene moors it, and seats its reader a second later: a client steers what it sits in from where it last saw it.
      */
     private static boolean aboard(ServerPlayer p){
         if(BOATS.containsKey(p.getUUID()))return true;
         var at=base(p);LakeHouseCanoe.ensure(p);
         var originals=p.serverLevel().getEntitiesOfClass(LakeHouseCanoe.class,LakeHouse.box(at),c->p.getUUID().equals(c.owner()));if(originals.isEmpty())return false;
-        require(originals.size()==1,"each reader has exactly one actual lent canoe");var c=originals.getFirst();c.moveTo(at.getX()+1,at.getY()-.35,at.getZ()-104.5,180,0);c.setDeltaMovement(Vec3.ZERO);p.setAirSupply(p.getMaxAirSupply());require(p.startRiding(c),"the actual socket reader boards their original");c.positionRider(p);BOATS.put(p.getUUID(),c.getUUID());HEALTH.put(p.getUUID(),p.getHealth());SIDES.put(p.getUUID(),0);
+        require(originals.size()==1,"each reader has exactly one actual lent canoe");var c=originals.getFirst();int now=p.server.getTickCount();
+        if(MOVED.putIfAbsent(p.getUUID(),now)==null){c.moveTo(at.getX()+1,at.getY()-.35,at.getZ()-104.5,180,0);c.setDeltaMovement(Vec3.ZERO);}
+        if(now-MOVED.get(p.getUUID())<20)return false;
+        p.setAirSupply(p.getMaxAirSupply());require(p.startRiding(c),"the actual socket reader boards their original");c.positionRider(p);BOATS.put(p.getUUID(),c.getUUID());HEALTH.put(p.getUUID(),p.getHealth());SIDES.put(p.getUUID(),0);
         return true;
     }
     static boolean ready(ServerPlayer a,ServerPlayer b){
