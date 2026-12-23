@@ -50,3 +50,9 @@ No Witness, layout, protocol or story change: 74 / 56 / two kinds / three ending
 
 Both Second Person cases pass locally, and so do the architecture pass (`nativeEverySceneHasSupportedDetailAndPreservesOriginalsOnUpgrade`)
 and `everyGenericPassLeavesRoomsBuiltWholeAlone`. The street was rendered from both sides and checked.
+
+## Since 0.4.827
+
+The windows of this page were tinted glass, and those of the houses that close the street's ends had the sky behind them. All of them are
+drawn sash windows now, with nets, curtains, a blind or a dark room behind, and the front doors are painted doors with a fanlight in place
+of iron ones ([the textures](TEXTURES_0_4_827.md)).

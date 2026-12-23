@@ -555,4 +555,28 @@ public final class SecondPersonTests {
         h.succeed();
     }
     @AfterBatch(batch="second_guests") public static void guestsDone(ServerLevel l){close();}
+
+    /**
+     * 0.4.827: the street is made of house fronts a block thick with nothing behind them. Their windows had been clear dark glass and
+     * their doors iron ones with two panes, and through both the reader saw the sky behind the street. Every cell of every front is
+     * something nobody can see or walk through; only the door they came out of stands open.
+     */
+    @GameTest(template="empty",batch="second_street",timeoutTicks=3000)
+    public static void nobodySeesTheSkyThroughAHouse(GameTestHelper h){
+        var f=fixture(h);var p=f.player("flat_street",P);var b=f.base(P);var l=f.level(P);
+        resident(h,f,p)
+            .thenExecute(()->{
+                var open=new java.util.TreeSet<String>();int sashes=0,doors=0;
+                for(int[] front:new int[][]{{-17,0,0,17,9,0},{-16,0,-12,-10,7,-12},{9,0,-12,16,7,-12},{-17,0,-31,-17,9,-1},{17,0,-31,17,9,-1}})
+                    for(int x=front[0];x<=front[3];x++)for(int y=front[1];y<=front[4];y++)for(int z=front[2];z<=front[5];z++){
+                        if(x==0&&z==0&&y<=1)continue;
+                        var at=b.offset(x,y,z);var s=l.getBlockState(at);
+                        if(SecondPersonBlock.is(s,SecondPersonBlock.Kind.SASH))sashes++;if(SecondPersonBlock.is(s,SecondPersonBlock.Kind.FRONT))doors++;
+                        if(!s.isCollisionShapeFullBlock(l,at)||s.getBlock() instanceof net.minecraft.world.level.block.HalfTransparentBlock)
+                            open.add(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath()+" at "+x+","+y+","+z);}
+                h.assertTrue(open.isEmpty(),open.size()+" cells of the street's fronts can be seen or walked through: "+open.stream().limit(12).toList());
+                h.assertTrue(sashes>=100&&doors==14,"the houses have their windows and seven front doors: "+sashes+", "+doors);})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="second_street") public static void streetDone(ServerLevel l){close();}
 }

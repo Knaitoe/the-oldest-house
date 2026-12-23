@@ -10,7 +10,9 @@ over itself; the sixteen routine items lying flat, each from that item's own pic
 bus stop flag on its pole; the shift rota on the wall; the tablecloth rumpled, straightened and laid for two; and the telephone on
 its hook and off it. 0.4.369, winter: Iris's sewing tin, shut, open with the half-finished sleeve on its needles, and open with
 only buttons and needles left; the train ticket in its envelope; the sleeve lying on the armchair's arm, the finished cardigan folded
-on the seat, and the sleeve set down flat. Writes the models and block states, the carried thing's item models and the blocks' names. --check verifies
+on the seat, and the sleeve set down flat. 0.4.827: the street's sash windows (dark, with nets, with curtains, with a blind down) and
+its painted front doors with their fanlights, in place of clear glass one block thick that showed the sky behind the houses; and the bus
+stop at a person's height, its flag beside the pole. Writes the models and block states, the carried thing's item models and the blocks' names. --check verifies
 everything.
 """
 from pathlib import Path
@@ -359,14 +361,89 @@ def fascia(part):
     return im
 
 
+def written(rows, ink, w=16, h=16):
+    """A picture written out, a letter to a pixel; what is left of the sixteen by sixteen stays clear."""
+    rows = [x.strip() for x in rows.strip().split('\n')]
+    assert len(rows) <= h and all(len(x) == len(rows[0]) <= w for x in rows), [len(x) for x in rows]
+    im = new(); px = im.load()
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c in ink:
+                px[x, y] = shade(ink[c], 0)
+    return im
+
+
 def stop_flag():
-    im = new(base='#e8e8e0', seed=2786, spread=1)
-    frame(im, 0, 0, 16, 16, '#b02828'); frame(im, 1, 1, 15, 15, '#b02828')
-    fill(im, 4, 4, 12, 8, '#b02828')
-    for x in range(5, 11):
-        dot(im, x, 6, '#e8e8e0') if x % 2 else None
-    for x in range(4, 12):
-        dot(im, x, 11, '#2a2a2a')
+    # Ten by twelve, at the game's own scale: a red panel with a white bus on it over a strip of route numbers.
+    return written('''
+        RRRRRRRRRR
+        RrrrrrrrrR
+        RrWWWWWWrR
+        RrWbbbbWrR
+        RrWbbbbWrR
+        RrWWWWWWrR
+        RryWWWWyrR
+        RrWWWWWWrR
+        RrkrrrrkrR
+        RRRRRRRRRR
+        wkwkkwkwkw
+        wwwwwwwwww''', {'R': '#8f1f1f', 'r': '#b02828', 'W': '#e8e8e0', 'b': '#3a4650', 'y': '#e6c75a', 'k': '#2a2a2a', 'w': '#d8d8d0'})
+
+
+# 0.4.827: the street's windows and doors. A sash is one cell wide and two high: what can be seen of the room, then the frame over it.
+SASH_LOOKS = ('dark', 'nets', 'curtains', 'blind')
+
+
+def sash(look, low):
+    im = new(base='#1d2328', seed=2830 + 2 * SASH_LOOKS.index(look) + low, spread=1)
+    # The day in the glass: two short slanting lights, never at the same place in the two halves.
+    for x, y in (((4, 5), (5, 4), (6, 3), (10, 8), (11, 7)) if low else ((10, 6), (11, 5), (12, 4), (4, 11), (5, 10))):
+        dot(im, x, y, '#39444c')
+    if look == 'nets':
+        for y in range(16):
+            for x in range(16):
+                fold = x % 4
+                dot(im, x, y, shade('#b9bab2', {0: -26, 1: 0, 2: 8, 3: -8}[fold] - (6 if (x + y * 3) % 7 == 0 else 0)))
+        if low:
+            for x in range(16):
+                dot(im, x, 11, '#8b8d86' if x % 2 else '#c9cac2')
+    elif look == 'curtains':
+        for y in range(16):
+            for x in (*range(0, 6), *range(10, 16)):
+                dot(im, x, y, shade('#8c5a3c', {0: -14, 1: 6, 2: -4}[x % 3]))
+    elif look == 'blind':
+        for y in range(16 if not low else 4):
+            for x in range(16):
+                dot(im, x, y, shade('#c8bd9c', -10 if y % 5 == 4 else (x * 5 + y) % 3 - 1))
+        if low:
+            for x in range(16):
+                dot(im, x, 3, '#9a8f70')
+            dot(im, 8, 4, '#c8bd9c'); dot(im, 8, 5, '#9a8f70')
+    return im
+
+
+def fanlight():
+    im = new(base='#1d2328', seed=2840, spread=1)
+    for x, y in ((3, 6), (4, 5), (11, 8), (12, 7)):
+        dot(im, x, y, '#39444c')
+    return im
+
+
+DOORS = {'green': '#2e4a3a', 'red': '#6e2c2a', 'blue': '#2c3c58', 'black': '#2a2b2f'}
+
+
+def front_door(paint, low):
+    """A painted door of four panels, its half: the letter flap over the lock rail, the knocker above it."""
+    c = DOORS[paint]; im = new(base=c, seed=2850 + 2 * list(DOORS).index(paint) + low, spread=2)
+    for x0, x1 in ((3, 7), (9, 13)):
+        y0, y1 = (6, 14) if low else (3, 15)
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                edge = -16 if x == x0 or y == y0 else 12 if x == x1 - 1 or y == y1 - 1 else -4
+                dot(im, x, y, shade(c, edge))
+    if low:
+        for x in range(2, 14):
+            dot(im, x, 15, shade(c, -12))
     return im
 
 
@@ -617,7 +694,10 @@ def textures():
         'bakelite': bakelite(), 'dial': dial(), 'cream': new(base='#e8e2d0', seed=2803, spread=2), 'frame': new(base='#3a2c22', seed=2804, spread=2),
         'tin_lid': tin_lid(), 'tin_side': tin_side(), 'tin_in': tin_in(), 'wool': wool(), 'needle': needle(), 'envelope': envelope(),
         'ticket': ticket(), 'knit_folded': knit_folded(), 'form': form(), 'form_signed': form_signed(), 'mug': mug(), 'forwarding': forwarding(), 'mug_full': mug_top(1), 'mug_empty': mug_top(0), 'form_back': form_back(), 'hardboard': hardboard(),
+        'sash_paint': new(base='#d9d7cd', seed=2860, spread=3), 'brass': new(base='#b08d3f', seed=2861, spread=6), 'fanlight': fanlight(),
     }
+    t.update({f'sash_{look}_{part}': sash(look, low) for look in SASH_LOOKS for low, part in enumerate(('high', 'low'))})
+    t.update({f'door_{paint}_{part}': front_door(paint, part == 'low') for paint in DOORS for part in ('low', 'high')})
     out.update({f'block/second/{k}.png': v for k, v in t.items()})
     return out
 
@@ -641,6 +721,15 @@ def element(lo, hi, textures, uv=None, rot=None):
 def model(elements, textures, particle):
     tex = {k: (v if ':' in v else P + v) for k, v in textures.items()}
     return {'ambientocclusion': False, 'render_type': 'minecraft:cutout', 'textures': {**tex, 'particle': tex.get(particle, P + particle)}, 'elements': elements}
+
+
+def sash_frame(low):
+    """The front of a sash window's upper or lower cell: the box at both sides, the bar down the middle, the rail where the two sashes meet."""
+    parts = [element([0, 0, 4], [16, 16, 16], {'all': 'w', 'north': 'g'}), element([0, 0, 1], [2, 16, 4], {'all': 'w'}), element([14, 0, 1], [16, 16, 4], {'all': 'w'})]
+    if low:
+        return parts + [element([2, 15, 3], [14, 16, 4], {'all': 'w'}), element([7.5, 3, 3.5], [8.5, 15, 4], {'all': 'w', 'up': None, 'down': None}),
+                        element([2, 1, 2], [14, 3, 4], {'all': 'w'}), element([0, 0, -1], [16, 1, 1], {'all': 's', 'south': None}), element([2, 0, 1], [14, 1, 4], {'all': 's'})]
+    return parts + [element([2, 14, 1], [14, 16, 4], {'all': 'w'}), element([7.5, 1, 3], [8.5, 14, 4], {'all': 'w', 'up': None, 'down': None}), element([2, 0, 2], [14, 1, 4], {'all': 'w'})]
 
 
 def fitting_models():
@@ -678,8 +767,26 @@ def fitting_models():
     for i in range(3):
         m[f'sign_{i}'] = model([element([0, 0, 14], [16, 16, 16], {'north': 'f', 'south': 'g', 'east': 'g', 'west': 'g', 'up': 'g', 'down': 'g'}, uv={'north': [0, 0, 16, 16]})],
                                {'f': f'fascia_{i}', 'g': 'pole'}, f'fascia_{i}')
-    m['stop_0'] = model([element([7, 0, 7], [9, 16, 9], {'all': 'p'}), element([3, 8, 8], [13, 16, 9], {'north': 'f', 'south': 'f', 'east': 'p', 'west': 'p', 'up': 'p', 'down': 'p'}, uv={'north': [0, 0, 16, 16], 'south': [0, 0, 16, 16]})],
+    # A pole a person's height, a collar at its foot, and the flag standing out from one side of it: the same picture whichever way it is met.
+    m['stop_0'] = model([element([7, 0, 7], [9, 32, 9], {'all': 'p', 'down': None}, uv={**{f: [7, 0, 9, 16] for f in ('north', 'south', 'east', 'west')}, 'up': [7, 7, 9, 9]}),
+                         element([6, 0, 6], [10, 2, 10], {'all': 'p', 'down': None}, uv={**{f: [6, 0, 10, 2] for f in ('north', 'south', 'east', 'west')}, 'up': [6, 6, 10, 10]}),
+                         element([9, 19, 7.5], [19, 31, 8.5], {'north': 'f', 'south': 'f', 'east': 'p', 'up': 'p', 'down': 'p'},
+                                 uv={'north': [0, 0, 10, 12], 'south': [0, 0, 10, 12], 'east': [0, 0, 1, 12], 'up': [0, 0, 10, 1], 'down': [0, 0, 10, 1]})],
                         {'p': 'pole', 'f': 'flag'}, 'flag')
+    # 0.4.827: a sash's cell. The room behind is a picture four pixels back in the wall; the box, the bars and the sill are paint and stone.
+    for i, look in enumerate(SASH_LOOKS):
+        for low, part in enumerate(('high', 'low')):
+            m[f'sash_{2 * i + low}'] = model(sash_frame(low), {'w': 'sash_paint', 'g': f'sash_{look}_{part}', 's': 'minecraft:block/smooth_stone'}, 'sash_paint')
+    m['sash_8'] = model([element([0, 0, 4], [16, 16, 16], {'all': 'w', 'north': 'g'}), element([0, 0, 1], [2, 16, 4], {'all': 'w'}), element([14, 0, 1], [16, 16, 4], {'all': 'w'}),
+                         element([2, 13, 1], [14, 16, 4], {'all': 'w'}), element([2, 0, 1], [14, 2, 4], {'all': 'w'}),
+                         element([5.5, 2, 3], [6.5, 13, 4], {'all': 'w', 'up': None, 'down': None}), element([9.5, 2, 3], [10.5, 13, 4], {'all': 'w', 'up': None, 'down': None})],
+                        {'w': 'sash_paint', 'g': 'fanlight'}, 'sash_paint')
+    for i, paint in enumerate(DOORS):
+        for high, part in enumerate(('low', 'high')):
+            leaf = [element([0, 0, 3], [16, 16, 16], {'all': 'w', 'north': 'd'}), element([0, 0, 1], [2, 16, 3], {'all': 'w'}), element([14, 0, 1], [16, 16, 3], {'all': 'w'})]
+            leaf += [element([5, 0, 2.5], [11, 2, 3], {'all': 'b', 'south': None}), element([7, 5, 2], [9, 9, 3], {'all': 'b', 'south': None})] if high else \
+                [element([2, 0, 2], [14, 1, 3], {'all': 'b', 'south': None}), element([3, 13, 1.5], [4.5, 14.5, 3], {'all': 'b', 'south': None})]
+            m[f'front_{2 * i + high}'] = model(leaf, {'w': 'sash_paint', 'd': f'door_{paint}_{part}', 'b': 'brass'}, f'door_{paint}_{part}')
     m['rota_0'] = model([element([3, 2, 15.5], [13, 14, 16], {'north': 'r', 'south': 'r', 'east': 'r', 'west': 'r', 'up': 'r', 'down': 'r'}, uv={'north': [0, 0, 16, 16]})], {'r': 'rota'}, 'rota')
     m['cloth_0'] = model([element([0, 0, 0], [16, 0.5, 16], {'up': 'c', 'down': 'c', 'north': 'c', 'south': 'c', 'east': 'c', 'west': 'c'}, rot={'origin': [8, 0, 8], 'axis': 'y', 'angle': 22.5})], {'c': 'cloth_rumpled'}, 'cloth_rumpled')
     m['cloth_1'] = model([element([0, 0, 0], [16, 0.5, 16], {'up': 'c', 'down': 'c', 'north': 'c', 'south': 'c', 'east': 'c', 'west': 'c'})], {'c': 'cloth'}, 'cloth')
@@ -741,8 +848,8 @@ def fitting_models():
     return m
 
 
-KINDS = ['book', 'shelf', 'box', 'glass', 'mirror', 'tank', 'photo', 'sheet', 'coat', 'routine', 'sign', 'stop', 'rota', 'cloth', 'phone', 'tin', 'ticket', 'sleeve', 'application', 'cups']
-STAGES = {'book': 2, 'box': 4, 'glass': 2, 'mirror': 2, 'tank': 2, 'photo': 2, 'routine': 16, 'sign': 3, 'cloth': 3, 'phone': 3, 'tin': 3, 'sleeve': 3, 'application': 4, 'cups': 2}
+KINDS = ['book', 'shelf', 'box', 'glass', 'mirror', 'tank', 'photo', 'sheet', 'coat', 'routine', 'sign', 'stop', 'rota', 'cloth', 'phone', 'tin', 'ticket', 'sleeve', 'application', 'cups', 'sash', 'front']
+STAGES = {'book': 2, 'box': 4, 'glass': 2, 'mirror': 2, 'tank': 2, 'photo': 2, 'routine': 16, 'sign': 3, 'cloth': 3, 'phone': 3, 'tin': 3, 'sleeve': 3, 'application': 4, 'cups': 2, 'sash': 9, 'front': 8}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 MAX_STAGE = 16
 DISPLAY = {

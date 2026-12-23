@@ -110,10 +110,8 @@ public final class SecondPersonSite {
         var air=Blocks.AIR.defaultBlockState();var brick=mat("brick");var paper=mat("paper");var stone=Blocks.STONE.defaultBlockState();
         // The ground and the open sky; stone under everything.
         box(l,b,-17,-3,-31,17,12,0,air);box(l,b,-17,-3,-31,17,-2,0,stone);
-        // The terrace the reader comes out of: stock brick, its front doors and dark windows, a parapet.
+        // The terrace the reader comes out of: stock brick; its doors and windows are SecondPersonStreet's.
         box(l,b,-17,-1,0,17,9,0,brick);box(l,b,-17,10,0,17,10,0,Blocks.STONE_BRICK_SLAB.defaultBlockState());
-        for(int x:new int[]{-12,6,12}){door(l,b,new BlockPos(x,0,0),Blocks.IRON_DOOR,Direction.NORTH,false);set(l,b,x,2,0,Blocks.BLACK_STAINED_GLASS.defaultBlockState());}
-        for(int x:new int[]{-15,-14,-9,-8,-3,-2,2,3,8,9,14,15})for(int y:new int[]{1,2,5,6,7})set(l,b,x,y,0,Blocks.BLACK_STAINED_GLASS.defaultBlockState());
         for(int x=-16;x<=16;x+=4)set(l,b,x,4,0,Blocks.STONE_BRICK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.TOP));
         // Its pavement, the kerb, the road a step down, the far kerb and pavement.
         box(l,b,-16,-1,-2,16,-1,-1,mat("paving"));box(l,b,-16,-1,-3,16,-1,-3,mat("kerb"));box(l,b,-16,-2,-7,16,-2,-4,mat("road"));box(l,b,-16,-1,-7,16,-1,-4,air);

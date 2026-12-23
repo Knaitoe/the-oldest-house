@@ -17,7 +17,9 @@ import net.minecraft.world.phys.shapes.*;
  * steamed (1); the tank's lower (0) and upper (1) halves; the photograph standing (0) or face down (1); the routine item by its number
  * (0-15, as HouseReadMoments.ROUTINES); the fascia's three parts; the tablecloth rumpled (0), straight (1) or laid for two (2); the
  * telephone on its hook (0) or off it (1); 0.4.369: Iris's tin shut (0), open with the sleeve (1) or open without it (2); the sleeve on the
- * armchair's arm (0, drawn down onto the arm from the cell above), finished and folded on the seat (1) or set down flat anywhere (2).
+ * armchair's arm (0, drawn down onto the arm from the cell above), finished and folded on the seat (1) or set down flat anywhere (2);
+ * 0.4.827: the street's sash windows, a cell wide and two high, the upper cell and then the lower for a dark room (0, 1), nets (2, 3),
+ * curtains (4, 5) and a blind down (6, 7), and a fanlight (8); its front doors, lower and upper, in green (0, 1), red, blue and black.
  */
 public final class SecondPersonBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<SecondPersonBlock> CODEC=simpleCodec(SecondPersonBlock::new);
@@ -28,11 +30,14 @@ public final class SecondPersonBlock extends HorizontalDirectionalBlock {
         /** 0.4.633, spring: the application on the mat, face up (0) or turned face down (1). */
         APPLICATION,
         /** 0.4.636, E4: two cups on the kitchen table, one at each chair; stage 1, theirs drunk and the reader's still full. */
-        CUPS;
+        CUPS,
+        /** 0.4.827: the street's houses. */
+        SASH,FRONT;
         public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
     }
     public static final EnumProperty<Kind> KIND=EnumProperty.create("kind",Kind.class);
     public static final IntegerProperty STAGE=IntegerProperty.create("stage",0,15);
+    public static final int FANLIGHT=8;
     public SecondPersonBlock(Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(FACING,Direction.NORTH).setValue(KIND,Kind.BOOK).setValue(STAGE,0));}
     public static BlockState of(Kind kind,Direction facing){return of(kind,facing,0);}
     public static BlockState of(Kind kind,Direction facing,int stage){return SecondPersonRegistry.FITTING.get().defaultBlockState().setValue(KIND,kind).setValue(FACING,facing).setValue(STAGE,stage);}
@@ -59,7 +64,7 @@ public final class SecondPersonBlock extends HorizontalDirectionalBlock {
             case SHEET,ROUTINE->Block.box(2,0,2,14,1,14);
             case COAT->Block.box(2,0,3,14,3,13);
             case SIGN->box(f,0,0,14,16,16,16);
-            case STOP->Block.box(6,0,6,10,16,10);
+            case STOP->Shapes.or(Block.box(6,0,6,10,2,10),Block.box(7,2,7,9,32,9),box(f,9,19,7.5,19,31,8.5));
             case ROTA->box(f,3,2,15,13,14,16);
             case CLOTH->Block.box(0,0,0,16,1,16);
             case PHONE->box(f,2.5,0,4,13.5,5,12);
@@ -68,13 +73,14 @@ public final class SecondPersonBlock extends HorizontalDirectionalBlock {
             case SLEEVE->stage==2?Block.box(3,0,2,13,1,14):Block.box(2,0,2,14,1,14);
             case APPLICATION->Block.box(2,0,2,14,1,14);
             case CUPS->Block.box(2,0,4.5,14,5,11.5);
+            case SASH,FRONT->Shapes.block();
         };
     }
     @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){
         return switch(s.getValue(KIND)){
             case SHELF,SIGN->getShape(s,l,p,c);
             case BOX->s.getValue(STAGE)==3?Shapes.empty():getShape(s,l,p,c);
-            case TANK,STOP->getShape(s,l,p,c);
+            case TANK,STOP,SASH,FRONT->getShape(s,l,p,c);
             case BOOK->s.getValue(STAGE)==1?getShape(s,l,p,c):Shapes.empty();
             default->Shapes.empty();
         };

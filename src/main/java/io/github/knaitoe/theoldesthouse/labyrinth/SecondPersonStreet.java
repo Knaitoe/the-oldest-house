@@ -20,6 +20,8 @@ import net.minecraft.world.level.block.state.properties.*;
  * <li>the launderette's flat roof keeps its parapet, with two chimney stacks above it;</li>
  * <li>the street tree has an iron grille round its foot.</li>
  * </ul>
+ * 0.4.827: the houses have sash windows and painted front doors of their own. Their windows had been clear dark glass in a wall one block
+ * thick, with an iron door's panes beside them, and the sky behind the street showed through both.
  * Everything stays inside the scene's room (y up to 12), so the near terrace and the end houses, whose roofs would slope away outside
  * it, show their eaves and chimneys. No story position, door, window or walking surface of the street or the flat changes.
  */
@@ -31,11 +33,16 @@ final class SecondPersonStreet {
     static BlockState tiles(){return Blocks.DEEPSLATE_TILES.defaultBlockState();}
     static BlockState brick(){return SecondPersonSite.mat("brick");}
     static BlockState stone(){return Blocks.SMOOTH_STONE.defaultBlockState();}
-    static BlockState glass(){return Blocks.BLACK_STAINED_GLASS.defaultBlockState();}
     static BlockState pot(){return Blocks.FLOWER_POT.defaultBlockState();}
-    static void door(ServerLevel l,BlockPos b,int x,int z,Direction facing){
-        var s=Blocks.IRON_DOOR.defaultBlockState().setValue(DoorBlock.FACING,facing).setValue(DoorBlock.HINGE,DoorHingeSide.LEFT).setValue(DoorBlock.OPEN,false);
-        set(l,b,x,0,z,s.setValue(DoorBlock.HALF,DoubleBlockHalf.LOWER));set(l,b,x,1,z,s.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER));
+    /** A house's front door, shut, with its fanlight and the stone head over them. paint: green, red, blue, black. */
+    static void door(ServerLevel l,BlockPos b,int x,int z,Direction facing,int paint){
+        for(int high=0;high<=1;high++)set(l,b,x,high,z,SecondPersonBlock.of(SecondPersonBlock.Kind.FRONT,facing,2*paint+high));
+        set(l,b,x,2,z,SecondPersonBlock.of(SecondPersonBlock.Kind.SASH,facing,SecondPersonBlock.FANLIGHT));set(l,b,x,3,z,stone());
+    }
+    /** A sash window a cell wide and two high from its sill at y, a stone head over it. look: a dark room, nets, curtains, a blind down. */
+    static void sash(ServerLevel l,BlockPos b,int x,int y,int z,Direction facing,int look){
+        for(int high=0;high<=1;high++)set(l,b,x,y+high,z,SecondPersonBlock.of(SecondPersonBlock.Kind.SASH,facing,2*Math.floorMod(look,4)+1-high));
+        set(l,b,x,y+2,z,stone());
     }
 
     static void dress(ServerLevel l,BlockPos b){
@@ -50,15 +57,14 @@ final class SecondPersonStreet {
     }
 
     /**
-     * The terrace the reader comes out of (z 0, facing north): a stone head over every window and door,
+     * The terrace the reader comes out of (z 0, facing north): its windows in pairs, its doors, a stone head over each,
      * a slate eave along the top in place of the parapet, and a chimney stack at each party wall with two pots.
      */
     static void nearTerrace(ServerLevel l,BlockPos b){
-        // A stone head over each window, and brick between the floors: the first-floor windows are two panes high.
-        int[] windows={-15,-14,-9,-8,-3,-2,2,3,8,9,14,15};
-        for(int x:windows){set(l,b,x,3,0,stone());set(l,b,x,5,0,brick());set(l,b,x,8,0,stone());}
+        int[][] pairs={{-15,-14},{-9,-8},{-3,-2},{2,3},{8,9},{14,15}};
+        for(int i=0;i<pairs.length;i++)for(int x:pairs[i]){sash(l,b,x,1,0,Direction.NORTH,i*3+1);sash(l,b,x,6,0,Direction.NORTH,i*3+2);}
         for(int x=-16;x<=16;x+=4)set(l,b,x,4,0,brick());
-        for(int x:new int[]{-12,6,12})set(l,b,x,3,0,stone());
+        door(l,b,-12,0,Direction.NORTH,0);door(l,b,6,0,Direction.NORTH,3);door(l,b,12,0,Direction.NORTH,1);
         for(int x=-17;x<=17;x++)set(l,b,x,10,0,stair(Direction.SOUTH));
         for(int x:new int[]{-17,-11,-6,0,5,11,16})chimney(l,b,x,10,0);
     }
@@ -74,9 +80,9 @@ final class SecondPersonStreet {
      */
     static void neighbour(ServerLevel l,BlockPos b,int x0,int x1,int doorX,int[] groundWindows,int[] upperWindows){
         for(int x=x0;x<=x1;x++)for(int z=-18;z<=-12;z++)for(int y=-1;y<=7;y++)set(l,b,x,y,z,brick());
-        door(l,b,doorX,-12,Direction.SOUTH);set(l,b,doorX,2,-12,glass());set(l,b,doorX,3,-12,stone());
-        for(int x:groundWindows){set(l,b,x,1,-12,glass());set(l,b,x,2,-12,glass());set(l,b,x,3,-12,stone());}
-        for(int x:upperWindows){set(l,b,x,5,-12,glass());set(l,b,x,6,-12,glass());set(l,b,x,7,-12,stone());}
+        door(l,b,doorX,-12,Direction.SOUTH,x0<0?2:1);
+        for(int x:groundWindows)sash(l,b,x,1,-12,Direction.SOUTH,Math.floorDiv(x,3)+1);
+        for(int x:upperWindows)sash(l,b,x,5,-12,Direction.SOUTH,Math.floorDiv(x+1,3)*3);
         for(int x=x0;x<=x1;x++){
             set(l,b,x,8,-12,stair(Direction.NORTH));set(l,b,x,9,-13,stair(Direction.NORTH));
             for(int z=-16;z<=-14;z++)set(l,b,x,10,z,tiles());
@@ -105,9 +111,9 @@ final class SecondPersonStreet {
     static void roadEnd(ServerLevel l,BlockPos b,int x,Direction facing){
         int in=facing==Direction.EAST?1:-1;
         for(int z=-7;z<=-4;z++)set(l,b,x+in,-1,z,SecondPersonSite.mat("kerb"));
-        door(l,b,x,-6,facing);set(l,b,x,2,-6,glass());set(l,b,x,3,-6,stone());
-        for(int z:new int[]{-2,-3,-9,-10}){set(l,b,x,1,z,glass());set(l,b,x,2,z,glass());set(l,b,x,3,z,stone());}
-        for(int z:new int[]{-2,-3,-6,-9,-10}){set(l,b,x,6,z,glass());set(l,b,x,7,z,glass());set(l,b,x,8,z,stone());}
+        door(l,b,x,-6,facing,x<0?3:0);
+        for(int z:new int[]{-2,-3,-9,-10})sash(l,b,x,1,z,facing,(z<-5?1:0)+(x<0?0:1));
+        for(int z:new int[]{-2,-3,-6,-9,-10})sash(l,b,x,6,z,facing,z==-6?0:(z<-5?2:1)+(x<0?0:1));
         for(int z=-11;z<=-1;z++)set(l,b,x,10,z,stair(facing.getOpposite()));
         for(int dz=0;dz<=1;dz++){set(l,b,x,10,-5-dz,brick());set(l,b,x,11,-5-dz,brick());set(l,b,x,12,-5-dz,pot());}
     }
@@ -117,8 +123,7 @@ final class SecondPersonStreet {
      */
     static void backs(ServerLevel l,BlockPos b,int x,Direction facing){
         for(int z:new int[]{-21,-24,-27,-30}){
-            set(l,b,x,1,z,glass());set(l,b,x,2,z,glass());set(l,b,x,3,z,stone());
-            set(l,b,x,6,z,glass());set(l,b,x,7,z,glass());set(l,b,x,8,z,stone());
+            sash(l,b,x,1,z,facing,-z/3);sash(l,b,x,6,z,facing,-z/3+2);
         }
         for(int z=-31;z<=-12;z++)set(l,b,x,10,z,stair(facing.getOpposite()));
         for(int dz=0;dz<=1;dz++){set(l,b,x,10,-25-dz,brick());set(l,b,x,11,-25-dz,brick());set(l,b,x,12,-25-dz,pot());}
