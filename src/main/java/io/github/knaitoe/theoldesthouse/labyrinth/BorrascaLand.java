@@ -221,7 +221,7 @@ public final class BorrascaLand {
         return (hash(x,1,z)%6==0?Blocks.COARSE_DIRT:Blocks.GRASS_BLOCK).defaultBlockState();
     }
     /** 0.4.277: Ozark dolomite, grey and bedded, with white chert in it and moss on its shaded faces. */
-    private static BlockState rock(int x,int y,int z){int k=hash(x,y,z)%20;return (k<9?Blocks.STONE:k<13?Blocks.ANDESITE:k<15?Blocks.COBBLESTONE:k<18?Blocks.MOSSY_COBBLESTONE:Blocks.DIORITE).defaultBlockState();}
+    static BlockState rock(int x,int y,int z){int k=hash(x,y,z)%20;return (k<9?Blocks.STONE:k<13?Blocks.ANDESITE:k<15?Blocks.COBBLESTONE:k<18?Blocks.MOSSY_COBBLESTONE:Blocks.DIORITE).defaultBlockState();}
 
     /** The ground itself, every column but the front strip the station and the House's door stand on. */
     static void terrain(ServerLevel l,BlockPos b){

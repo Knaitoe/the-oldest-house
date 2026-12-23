@@ -200,9 +200,24 @@ public final class BorrascaRooms {
         NovelRooms.safeApproach(l,b);LabyrinthBuilder.entrance(l,b,Blocks.SPRUCE_PLANKS.defaultBlockState(),Blocks.STONE_BRICKS.defaultBlockState(),Blocks.DARK_OAK_PLANKS.defaultBlockState());NovelRooms.door(l,b.offset(0,0,1),Direction.SOUTH,Blocks.DARK_OAK_DOOR,false);
     }
     private static void gully(ServerLevel l,BlockPos b){
-        // 0.4.276: the gully's bed, banks and steps come with the ground (BorrascaLand.terrain), as one channel the water cut. 0.4.827: the
-        // flat stone that had lain over the older, narrower bed was left hanging over this one.
+        // 0.4.276: the gully's bed, banks and steps come with the ground (BorrascaLand.terrain), as one channel the water cut.
+        lowStone(l,b);
         BorrascaLand.rock(l,b,-6.5,7.4,-122,2.2,2.1,2.6,null,null);box(l,b,-15,4,-130,-13,4,-129,Blocks.SPRUCE_LOG);
+    }
+    /**
+     * The flat stone across the gully where its bed steps up: a grown reader stoops to pass under it. 0.4.827: it had been laid over an older,
+     * narrower bed and hung over this one, with a way round it on either side. One end lies on the bank now, the other on a boulder on the
+     * low side.
+     */
+    private static void lowStone(ServerLevel l,BlockPos b){
+        for(int z=-120;z<=-118;z++){
+            for(int x=-17;x<=-14;x++)BuildBlocks.set(l,b.offset(x,4,z),(Math.floorMod(x+z,3)==0?Blocks.MOSSY_COBBLESTONE_SLAB:Math.floorMod(x*z,5)==1?Blocks.ANDESITE_SLAB:Blocks.STONE_SLAB).defaultBlockState().setValue(SlabBlock.TYPE,SlabType.TOP),F);
+            BuildBlocks.set(l,b.offset(-13,4,z),BorrascaLand.rock(-13,4,z),F);
+            for(int x=-19;x<=-18;x++)for(int y=Math.min(4,BorrascaLand.ground(x,z));y<=(x==-18?4:z==-119?3:2);y++)BuildBlocks.set(l,b.offset(x,y,z),BorrascaLand.rock(x,y,z),F);
+        }
+        // Its back is thicker than its edges, and mossed.
+        for(var at:new int[][]{{-18,-119},{-17,-119},{-16,-119},{-15,-119},{-14,-119},{-16,-120},{-15,-118}})BuildBlocks.set(l,b.offset(at[0],5,at[1]),BorrascaLand.rock(at[0],5,at[1]),F);
+        for(var at:new int[][]{{-17,6,-119},{-15,6,-119},{-16,6,-120},{-14,5,-118},{-17,5,-120},{-18,5,-118}})BuildBlocks.set(l,b.offset(at[0],at[1],at[2]),Blocks.MOSS_CARPET.defaultBlockState(),F);
     }
     private static void compound(ServerLevel l,BlockPos b){
         box(l,b,-30,11,-214,27,11,-165,Blocks.GRAVEL);box(l,b,-30,12,-214,27,24,-166,Blocks.AIR);
