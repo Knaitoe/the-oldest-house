@@ -90,6 +90,11 @@ those are worth one mend each:
 - the wall behind the front door, filled in with plain blocks and seen from outside;
 - the little building a reader arrives in, standing in a field as a bare box.
 
+*Since then:* 0.4.827 took the second of these ([the sky](SKY_0_4_827.md)). The pictures themselves had a hole in them. They were taken
+before the rooms got their last pass of dressing, so nothing that pass set down wrong was in them; the owner saw it in the elk fan's
+room. All 111 stories have been photographed again as they stand in play, and the case that walks every place has rules now for what
+floats, what hangs on nothing and what stands free in the floor ([the furniture](DECOR_0_4_827.md)).
+
 ### 4. The words still teach
 
 The owner asked for fewer stories that feel like tutorials. After the first paper of 22 of them a gray line gives away the rule or the
