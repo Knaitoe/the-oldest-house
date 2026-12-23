@@ -76,6 +76,9 @@ him there, by a reader who has stepped down and has no plate yet this stay: "It'
 it." The plate goes into their inventory, or at their feet if it is full. At Rudd's table: "You've eaten." With one already: "That
 one's yours."
 
+Since 0.4.826, Benny beaten down that day stays on the floor, and the plate and what he says are had from him there. Ro beaten down
+is not the one Rudd takes in Lyle's place: it is one who is on their feet.
+
 The plate is the reader's own, not lent. Each of its uses happens once and is recorded once:
 
 - **eaten,** like food: the bar filled;

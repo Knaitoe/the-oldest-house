@@ -102,7 +102,7 @@ public final class LowryLast {
     /** Whether one of Lowry's people is in Rudd's coming for Lyle, and left alone by LowryPeople.ensure until it is done. */
     static boolean busy(UntilEvening.Run r,int who){
         return r.rudd>=OUT&&r.rudd<DONE&&(who==LowryPeople.RUDD||who==LowryPeople.COPE||who==LowryPeople.DENA||who==LowryPeople.LYLE||r.ruddTakes>=0&&who==r.ruddTakes)
-            ||who==LowryPeople.BENNY&&r.plate>=0&&r.leg==LowryRide.Leg.AT_BAY;
+            ||who==LowryPeople.BENNY&&r.plate>=0&&r.leg==LowryRide.Leg.AT_BAY&&!LowryBeat.down(r,who);
     }
     private static void step(UntilEvening.Run r,int to){r.rudd=to;r.ruddLeg=r.now;java.util.Arrays.fill(r.walkAt,0);}
     /** One tick of {@code who} along {@code way} (Run.walkAt keeps how far, Run.ruddLeg when the step began); true once at its end, or
@@ -189,13 +189,13 @@ public final class LowryLast {
             if(i<way.length&&(way[i]==INSIDE||way[i]==DOOR_OUT)&&LowryPeople.find(l,r.base,who)!=null){LowryStaff.letIn(l,r);return;}
         }
     }
-    /** 0.4.794: whom Rudd takes in Lyle's place: Ro, living and not dying; else the stronger of Odile and Mrs. Tran, living, not dying and
-     * not lying beaten (Mrs. Tran between equals); else nobody (-1). */
+    /** 0.4.794: whom Rudd takes in Lyle's place: Ro, living, not dying and, since 0.4.826, not lying beaten; else the stronger of Odile and
+     * Mrs. Tran, living, not dying and not lying beaten (Mrs. Tran between equals); else nobody (-1). */
     static int taker(UntilEvening.Run r){
-        if(!LowryDeaths.gone(r,LowryPeople.RO)&&!r.dying.containsKey(LowryPeople.RO))return LowryPeople.RO;
+        if(!LowryDeaths.gone(r,LowryPeople.RO)&&!r.dying.containsKey(LowryPeople.RO)&&!LowryBeat.down(r,LowryPeople.RO))return LowryPeople.RO;
         int best=-1;
         for(int w:new int[]{LowryPeople.TRAN,LowryPeople.ODILE}){
-            if(LowryDeaths.gone(r,w)||r.dying.containsKey(w)||(r.downed>>>w&1)!=0)continue;
+            if(LowryDeaths.gone(r,w)||r.dying.containsKey(w)||LowryBeat.down(r,w))continue;
             if(best<0||LowryCarry.strength(r,w)>LowryCarry.strength(r,best))best=w;
         }
         return best;
@@ -246,15 +246,17 @@ public final class LowryLast {
     }
     /** For tests: whether Rudd's coming for Lyle is over. */
     public static boolean settled(BlockPos b){var r=UntilEvening.run(b);return r!=null&&r.settledAt>=0;}
-    /** For tests: whether Benny is standing by Ashby's bin with the plates. */
+    /** For tests: whether the plates are out: Benny stands by Ashby's bin with them, or lies where he was beaten down. */
     public static boolean bennyAtBin(BlockPos b){var r=UntilEvening.run(b);return r!=null&&r.plate==1;}
     private static ItemStack plateOf(UntilEvening.Run r){
         var s=new ItemStack(LowryRegistry.PLATE.get());CustomData.update(DataComponents.CUSTOM_DATA,s,t->t.putLong(PLATE_RUN,r.id));return s;
     }
-    /** Day 19, {@link #PLATE_AT} after the stand is settled: Benny gets up, walks to Ashby's bin and stands by it, facing the rows. */
+    /** Day 19, {@link #PLATE_AT} after the stand is settled: Benny gets up, walks to Ashby's bin and stands by it, facing the rows. 0.4.826:
+     * beaten down that day he stays on the floor, and the plate is had from him there. */
     private static void benny(ServerLevel l,UntilEvening.Run r){
         if(r.settledAt<0||r.plate==1)return;
         if(r.plate<0){if(r.now-r.settledAt<PLATE_AT)return;r.plate=0;r.walkAt[LowryPeople.BENNY]=0;r.plateLeg=r.now;UntilEvening.save(l,r);}
+        if(LowryBeat.down(r,LowryPeople.BENNY)){r.plate=1;r.plateAt=r.now;UntilEvening.save(l,r);return;}
         if(!along(l,r,LowryPeople.BENNY,BENNY_WAY,r.plateLeg))return;
         var a=LowryPeople.find(l,r.base,LowryPeople.BENNY);
         if(a!=null){float yaw=Direction.SOUTH.toYRot();a.moveTo(a.getX(),a.getY(),a.getZ(),yaw,0);a.setYBodyRot(yaw);a.setYHeadRot(yaw);a.gesture(LowryPeople.STAND);}

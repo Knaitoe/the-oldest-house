@@ -25,6 +25,8 @@ public final class UntilEveningLastTests {
     @AfterBatch(batch="until_evening_last_taken") public static void taken(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_last_stand") public static void stand(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_last_one") public static void one(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_last_ro_down") public static void roDown(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_last_benny_down") public static void bennyDown(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_last_table") public static void table(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_last_plate") public static void plate(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_last_plate_table") public static void plateTable(ServerLevel l){UntilEveningTests.close();}
@@ -161,6 +163,32 @@ public final class UntilEveningLastTests {
             .thenSucceed();
     }
 
+    /** Beaten down that morning by a reader's own hands: on the floor where they fell, and so they stay. */
+    private static void beatenDown(GameTestHelper h,LiteraryTests.Fixture f,int who){
+        var b=f.base(P);var a=LowryPeople.find(f.level(P),b,who);
+        h.assertTrue(LowryBeat.downed(b,who)&&!LowryDeaths.gone(b,who)&&a!=null&&a.gesture()==LowryPeople.DOWN&&UntilEveningPeopleTests.placed(f,who),
+            "on the floor where they fell: "+who+", down "+LowryBeat.downed(b,who)+", gone "+LowryDeaths.gone(b,who)+(a==null?", not there":", gesture "+a.gesture()+" at "+a.position().subtract(b.getX(),b.getY(),b.getZ())));
+    }
+    /** From when {@code from} says so: the first time they are not on the floor where they fell. */
+    private static String[] gotUp(GameTestHelper h,LiteraryTests.Fixture f,int who,boolean[] from){
+        var up=new String[1];
+        h.onEachTick(()->{if(from[0]&&up[0]==null)try{beatenDown(h,f,who);}catch(GameTestAssertException x){up[0]=x.getMessage();}});return up;
+    }
+    /** 0.4.826: Ro lies beaten down when a reader stands for Lyle. He walked over to be beaten down again; now Rudd takes one who is on their feet. */
+    @GameTest(template="empty",batch="until_evening_last_ro_down",timeoutTicks=8000)
+    public static void roIsNotGotUpOffTheFloorForRudd(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];int ro=LowryPeople.RO;var from=new boolean[1];var up=gotUp(h,f,ro,from);
+        var s=onNineteen(h,f,c,"ro_down").thenExecute(()->{UntilEveningCarryTests.allStrong(f.base(P));var at=LowryBeat.fellAt(ro).at();UntilEveningStaffTests.at(f,c[0],at.x+1,at.z);});
+        UntilEveningBlowsTests.blows(s,f,c,ro,LowryBlows.DOWN_AT)
+            .thenExecute(()->{beatenDown(h,f,ro);from[0]=true;byLyle(f,c[0],0);nearlyRudd(f);})
+            .thenWaitUntil(()->h.assertTrue(LowryLast.stand(f.base(P))==1,"a stand"))
+            .thenWaitUntil(()->h.assertTrue(LowryLast.settled(f.base(P)),"the stand settled"))
+            .thenExecute(()->{var b=f.base(P);
+                h.assertTrue(up[0]==null,"Ro was got up: "+up[0]);
+                h.assertTrue(LowryDeaths.gone(b,LowryPeople.TRAN)!=LowryDeaths.gone(b,LowryPeople.ODILE),"one of the two women in his place");
+                h.assertFalse(LowryDeaths.gone(b,LowryPeople.LYLE),"Lyle left");})
+            .thenSucceed();
+    }
     /** Two readers, one in front of Lyle: one stand is enough; the other reader stood for nothing and is left alone. */
     @GameTest(template="empty",batch="until_evening_last_one",timeoutTicks=6000)
     public static void oneStandIsEnough(GameTestHelper h){
@@ -221,6 +249,24 @@ public final class UntilEveningLastTests {
                 h.assertTrue(benny.saidWithin(LowryTexts.PLATE,20),"it's Walt");
                 benny=UntilEveningPeopleTests.talkTo(f,p,LowryPeople.BENNY);
                 h.assertTrue(plates(p)==1&&benny.saidWithin(LowryTexts.PLATE_HAD,20),"that one's yours");})
+            .thenSucceed();
+    }
+
+    /** 0.4.826: Benny beaten down that morning got up with the plates and walked to the bin. He stays where he fell, and the plate is had from him there. */
+    @GameTest(template="empty",batch="until_evening_last_benny_down",timeoutTicks=8000)
+    public static void bennyBeatenDownGivesThePlateFromTheFloor(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];int benny=LowryPeople.BENNY;var from=new boolean[1];var up=gotUp(h,f,benny,from);
+        var s=onNineteen(h,f,c,"benny_down").thenExecute(()->{UntilEveningCarryTests.allStrong(f.base(P));var at=LowryBeat.fellAt(benny).at();UntilEveningStaffTests.at(f,c[0],at.x+1,at.z);});
+        UntilEveningBlowsTests.blows(s,f,c,benny,LowryBlows.DOWN_AT)
+            .thenExecute(()->{beatenDown(h,f,benny);from[0]=true;UntilEveningStaffTests.byTheDoor(f,c[0]);nearlyRudd(f);})
+            .thenWaitUntil(()->h.assertTrue(LowryLast.settled(f.base(P)),"the stand settled"))
+            .thenWaitUntil(()->h.assertTrue(LowryLast.bennyAtBin(f.base(P)),"the plates are out"))
+            .thenIdle(40)
+            .thenExecute(()->{
+                h.assertTrue(up[0]==null,"Benny got up: "+up[0]);
+                var p=c[0];var a=UntilEveningPeopleTests.talkTo(f,p,benny);
+                h.assertTrue(plates(p)==1&&f.own(p,P).getInt("Plate")==1&&a.saidWithin(LowryTexts.PLATE,20),"it's Walt, from the floor: "+plates(p));
+                beatenDown(h,f,benny);})
             .thenSucceed();
     }
 
