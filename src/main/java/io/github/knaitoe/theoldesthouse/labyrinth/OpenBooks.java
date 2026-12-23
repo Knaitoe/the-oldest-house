@@ -34,10 +34,12 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 public final class OpenBooks {
     private OpenBooks(){}
     private record Stand(LabyrinthPlace place,BlockPos rel,Supplier<ItemStack> book){}
-    /** The stands no story opens itself. Mr. Harrigan's two are opened by his own story, which counts the pages. */
+    /**
+     * The stands no story opens itself. Mr. Harrigan's two are opened by his own story, which counts the pages, and the quiet room's by
+     * QuietRooms, which has another note there for each rest.
+     */
     private static final List<Stand> STANDS=List.of(
         new Stand(LabyrinthPlace.JUNCTION,LabyrinthLighting.TOM_NOTE,LabyrinthLighting::tomsNote),
-        new Stand(LabyrinthPlace.QUIET_ROOM,LabyrinthHalls.QUIET_NOTE,LabyrinthHalls::quietNote),
         new Stand(LabyrinthPlace.PRESERVED_CAVE,IndianLakeArchitecture.WATERLINE,IndianLakeArchitecture::waterline),
         new Stand(LabyrinthPlace.BLIND_STRETCH,BlindStretch.NOTE,HotelTexts::blind));
 
@@ -61,10 +63,19 @@ public final class OpenBooks {
         var l=p.serverLevel();if(!(l.getBlockEntity(at) instanceof LecternBlockEntity stand))return false;
         if(!stand.hasBook())stand.setBook(original.copy());
         var book=stand.getBook().copy();if(!title(book).equals(title(original)))return false;
-        var s=l.getBlockState(at);if(s.hasProperty(LecternBlock.HAS_BOOK)&&!s.getValue(LecternBlock.HAS_BOOK))l.setBlock(at,s.setValue(LecternBlock.HAS_BOOK,true),Block.UPDATE_ALL);
+        shown(l,at);
         CustomData.update(DataComponents.CUSTOM_DATA,book,t->t.putBoolean("HouseReadNote",true)); // the reader's screen has no "Take Book" for it
         p.openMenu(new SimpleMenuProvider((id,inv,reader)->new View(id,p,at.immutable(),book,page,new SimpleContainer(1)),Component.literal(title(original))));
         return true;
+    }
+    /** A stand that holds a book shows it. */
+    private static void shown(ServerLevel l,BlockPos at){
+        var s=l.getBlockState(at);if(s.hasProperty(LecternBlock.HAS_BOOK)&&!s.getValue(LecternBlock.HAS_BOOK))l.setBlock(at,s.setValue(LecternBlock.HAS_BOOK,true),Block.UPDATE_ALL);
+    }
+    /** A stand whose book was carried off in an older world has it again. */
+    static void again(ServerLevel l,BlockPos at,Supplier<ItemStack> original){
+        if(!(l.getBlockEntity(at) instanceof LecternBlockEntity stand)||stand.hasBook())return;
+        stand.setBook(original.get());shown(l,at);
     }
     private static String title(ItemStack book){var content=book.get(DataComponents.WRITTEN_BOOK_CONTENT);return content==null?"":content.title().raw();}
     private static final class View extends LecternMenu {

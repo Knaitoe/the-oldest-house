@@ -106,7 +106,12 @@ public final class QuietRoomsTests {
             .thenWaitUntil(()->h.assertTrue(QuietRooms.rests(f.data(),p.getUUID())==5,"the garden room is a rest too"))
             .thenExecute(()->{
                 touch(p,l,f.base(LabyrinthPlace.QUIET_SUNROOM).offset(QuietRooms.SUN_NOTE));
-                h.assertTrue(open(p).equals(QuietNotes.title(4)),"the note on the table: "+open(p));p.closeContainer();})
+                h.assertTrue(open(p).equals(QuietNotes.title(4)),"the note on the table: "+open(p));p.closeContainer();
+                stand(p,f,LabyrinthPlace.QUIET_ROOM,.5,-7.5);})
+            .thenWaitUntil(()->h.assertTrue(QuietRooms.rests(f.data(),p.getUUID())==6,"and so is the quiet room, seen again"))
+            .thenExecute(()->{
+                touch(p,l,f.base(LabyrinthPlace.QUIET_ROOM).offset(QuietRooms.ROOM_NOTE));
+                h.assertTrue(open(p).equals(QuietNotes.title(5)),"the quiet room's stand has the next note too, not its first for ever: "+open(p));p.closeContainer();})
             .thenSucceed();
     }
 

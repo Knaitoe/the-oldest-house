@@ -127,6 +127,8 @@ public final class QuietRooms {
     /** The reader's own note, open in their hands: nobody else's page turns with it, and it stays where it lies. */
     public static void read(ServerPlayer p,BlockPos at,LabyrinthPlace place){
         var book=noteFor(p);var content=book.get(DataComponents.WRITTEN_BOOK_CONTENT);if(content==null)return;
+        // Until 0.4.261 the quiet room's stand was the game's own, and gave its note to whoever took it.
+        if(place==LabyrinthPlace.QUIET_ROOM)OpenBooks.again(p.serverLevel(),at,LabyrinthHalls::quietNote);
         String where=switch(place){case QUIET_BOOTROOM->"A card pinned up by the hooks.";case QUIET_SUNROOM->"A folded note on the table.";case QUIET_SPARE->"A note on the pillow.";default->"";};
         if(!where.isEmpty())p.displayClientMessage(Component.literal(where).withStyle(net.minecraft.ChatFormatting.GRAY,net.minecraft.ChatFormatting.ITALIC),true);
         p.openMenu(new SimpleMenuProvider((id,inv,reader)->new NoteMenu(id,p,at.immutable(),book),Component.literal(content.title().raw())));
