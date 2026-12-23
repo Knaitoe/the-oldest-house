@@ -1826,6 +1826,9 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
             ElkHunt.group(List.of(p,peer));
             h.assertTrue(elkKiller(f,p).getPersistentData().getBoolean("ElkOnLand"),"he has come ashore after the first");
             f.leave(p);
+            // Over the side, away from the hull, and out again on the shore.
+            f.at(peer,place,24.5,-1.6,-20.5);ElkHunt.group(List.of(peer));
+            h.assertTrue(f.own(peer,place).getInt("ElkStage")==ElkHunt.IN_WATER,"the one who was left has gone into the lake: "+f.own(peer,place));
             f.at(peer,place,shore.getX()+2.5,shore.getY(),shore.getZ()+.5);peer.setOnGround(true);
             for(int i=0;i<4;i++)ElkHunt.group(List.of(peer));
             var after=f.own(peer,place);
