@@ -377,7 +377,7 @@ public final class ArchitectureTests {
                 export(HouseTestLevel.get(server,NovelRooms.dimension(scene)),LabyrinthPlaces.base(origin,scene),scene,scene.id()+"_exterior");
             literaryRoutes(h,interior,LabyrinthPlaces.base(origin,LabyrinthPlace.WINCHESTER));
             var newCamp=LabyrinthPlaces.base(origin,LabyrinthPlace.CAMP_BLOOD);var woods=HouseTestLevel.get(server,HouseDimensions.OUTSIDE);
-            for(int x:new int[]{-20,20})for(int z:new int[]{-26,-57,-83})for(var at:BlockPos.betweenClosed(newCamp.offset(x-7,0,z-6),newCamp.offset(x+7,10,z+6)))h.assertTrue(!woods.getBlockState(at).is(Blocks.SPRUCE_LEAVES)&&!woods.getBlockState(at).is(Blocks.SPRUCE_LOG),"the camp's forest cannot grow through a furnished cabin or roof");
+            for(int x:new int[]{-20,20})for(int z:new int[]{-26,-57,-83})for(var at:BlockPos.betweenClosed(newCamp.offset(x-7,0,z-6),newCamp.offset(x+7,10,z+6)))h.assertTrue(!woods.getBlockState(at).is(Blocks.SPRUCE_LEAVES)&&!woods.getBlockState(at).is(Blocks.SPRUCE_LOG)&&!woods.getBlockState(at).is(HouseBlocks.FOREST_COVER.get()),"the camp's forest cannot grow through a furnished cabin or roof");
             // The hotel and its grounds (0.4.105) are built whole by HotelRooms, the barn well's farm (0.4.164) by BarnWell, the night ward (0.4.199) by NightWard and Zampano's apartment court and Karen's room (0.4.201) by ZampanoApartment and KarenRoom, outside the generic dressing.
             h.assertTrue(dressed==15&&props>=60,"all fifteen generically dressed scenes/camps receive supported detail (0.4.226: the model home and the copied Red Room are built whole; 0.4.240: the plain keeps no clutter): "+dressed+" / "+props);
             shellsAndEdges(h,server,origin,data);
@@ -524,6 +524,8 @@ public final class ArchitectureTests {
             // 0.4.410: the machine lays no rug: grating down the corridor, a chequered floor under the hall's tables.
             else if(scene==LabyrinthPlace.KEPT)h.assertTrue(level.getBlockState(b.offset(0,-1,-10)).is(io.github.knaitoe.theoldesthouse.labyrinth.KeptRegistry.material("grating"))&&level.getBlockState(b.offset(0,-1,-80)).is(io.github.knaitoe.theoldesthouse.labyrinth.KeptRegistry.material("checker")),"the machine lays no rug, only its grating and the hall's chequered floor");
             // 0.4.416: the bar lays no rug: bare dark boards, swept, from the door to the board.
+            // 0.4.827: the fan room has one bound carpet let into its boards, and no rug of the House's on it.
+            else if(scene==LabyrinthPlace.ELK_FAN)h.assertTrue(level.getBlockState(b.offset(-4,-1,-22)).equals(ElkFanBlock.Carpet.at(-4,-22,-4,-22,4,-12))&&level.getBlockState(b.offset(0,-1,-17)).equals(ElkFanBlock.Carpet.at(0,-17,-4,-22,4,-12))&&level.getBlockState(b.offset(6,-1,-14)).equals(ElkFanRegistry.state("boards")),"the fan room keeps its one bound carpet on its boards");
             // 0.4.663: the machine's ward lays no rug of the House's: its own tile in the ward, the machine's grating in the passage.
             else if(scene==LabyrinthPlace.NOT_YET)h.assertTrue(level.getBlockState(b.offset(0,-1,-20)).is(io.github.knaitoe.theoldesthouse.labyrinth.NotYetRegistry.material("tile"))&&level.getBlockState(b.offset(0,-1,-2)).is(io.github.knaitoe.theoldesthouse.labyrinth.KeptRegistry.material("grating"))&&io.github.knaitoe.theoldesthouse.labyrinth.NotYetBlock.is(level.getBlockState(b.offset(io.github.knaitoe.theoldesthouse.labyrinth.NotYetSite.CHART)),io.github.knaitoe.theoldesthouse.labyrinth.NotYetBlock.Kind.CHART),"the machine's ward lays no rug: its own tile, the machine's grating in the passage, and the chart on the wall");
             // 0.4.667: the park lays no rug of the House's: its own paving on the path, the office's own floor inside the door.
@@ -632,7 +634,7 @@ public final class ArchitectureTests {
             var at=b.offset(rel);var floor=level.getBlockState(at);
             h.assertTrue(floor.is(expected)&&floor.isCollisionShapeFullBlock(level,at),scene.id()+" retains its continuous, supporting authored floor at "+rel+": "+floor);
         }
-        if(scene==LabyrinthPlace.MISSING_SLEEP)h.assertTrue(level.getBlockState(b.offset(0,-1,-20)).is(Blocks.SPRUCE_PLANKS),"the bedroom keeps a supported ground floor beneath its real upper hallway");
+        if(scene==LabyrinthPlace.MISSING_SLEEP)h.assertTrue(level.getBlockState(b.offset(0,-1,-20)).is(HouseBlocks.RUG_FLOOR.get())&&level.getBlockState(b.offset(4,-1,-20)).is(Blocks.SPRUCE_PLANKS),"the bedroom keeps a supported ground floor beneath its real upper hallway, with its rug let into the boards");
         if(scene==LabyrinthPlace.MOTION_LIGHT)h.assertTrue(level.getBlockState(b.offset(0,-1,-20)).is(Blocks.GRAVEL),"the foyer gives way to the actual gravel floodlight courtyard");
     }
     /** Open space connected to a scene's doorways, through its doors. */

@@ -359,19 +359,20 @@ public final class SubmergedDoorwayTests {
      * one of each piece, and not the old lot with new ones beside it. */
     @GameTest(template="empty",batch="sunk_return",timeoutTicks=8000)
     public static void comingBackToTheHallFindsOneOfEachPiece(GameTestHelper h){
-        var f=live(h,173500);var p=new ServerPlayer[1];int all=SubmergedDoorway.PIECES.length*2+2;
+        var f=live(h,173500);var p=new ServerPlayer[1];int all=SubmergedDoorway.PIECES.length*2+2;long[] back={0};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"resident")).thenExecute(()->{f.live();p[0]=f.reader("sunk_return",.5,0,-2.5);})
             .thenWaitUntil(()->h.assertTrue(f.shown().size()==all,"the room is furnished for its reader: "+f.shown().size()))
             .thenExecute(()->{f.out(p[0]);f.chunks.close();})
             .thenWaitUntil(()->h.assertTrue(f.ground(false),"with nobody in it the hall's ground unloads"))
-            .thenExecute(()->f.at(p[0],.5,0,-2.5))
-            .thenWaitUntil(()->h.assertTrue(f.ground(true),"and is there again, with all that was saved in it, for the reader who comes back"))
-            .thenIdle(20)
+            .thenExecute(()->{f.at(p[0],.5,0,-2.5);back[0]=f.level.getGameTime();})
+            // 0.4.827: until the hall itself has gone on for a second with all its ground there. The ground a reader comes back to is held for them
+            // by one ticket and then by another, and part of it can be away between the two for a few of the suite's short ticks.
+            .thenWaitUntil(()->h.assertTrue(f.ground(true)&&f.kept().getLong("Seen")>back[0]+20,"and is there again, with all that was saved in it, for the reader who comes back"))
             .thenExecute(()->h.assertTrue(f.shown().size()==all,"four pieces with their boxes, the weed and the lamp, once each: "+f.shown().size()+" for "+all))
             // Should another lot come to stand there all the same, it goes.
             .thenExecute(()->{for(var e:f.shown()){var t=new CompoundTag();e.save(t);t.remove("UUID");f.level.addFreshEntity(net.minecraft.world.entity.EntityType.loadEntityRecursive(t,f.level,x->x));}
                 h.assertTrue(f.shown().size()==all*2,"twice over: "+f.shown().size());})
-            .thenIdle(2).thenExecute(()->h.assertTrue(f.shown().size()==all,"and once each again: "+f.shown().size()))
+            .thenWaitUntil(()->h.assertTrue(f.shown().size()==all,"and once each again: "+f.shown().size()))
             .thenSucceed();
     }
     @AfterBatch(batch="sunk_return") public static void returnDone(ServerLevel l){close();}

@@ -216,7 +216,8 @@ public final class HouseProgressionTests {
     @GameTest(template = "empty", timeoutTicks = 2400)
     public static void theGreatRoomsRugIsOneRug(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(48, 8, 148);
+        // In a column of its own: a manor beside the one HouseStructureTests builds puts its cellar in that one's yard, or not, as the cases' places fall out.
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(300, 8, 148);
         HouseBuilder.build(level, origin);
         bordered(helper, level, origin, HouseRugs.GREAT_ROOM.authoredBlock());
         HouseRugs.shift(level, origin);

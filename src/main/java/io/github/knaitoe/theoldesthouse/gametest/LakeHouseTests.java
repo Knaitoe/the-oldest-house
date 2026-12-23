@@ -32,8 +32,9 @@ public final class LakeHouseTests {
             oldHouse=HouseSavedData.get(in.getServer());oldData=LabyrinthData.get(in.getServer());origin=new BlockPos(59000,80,59000);
             var house=new HouseSavedData();house.markSpawned(origin);house.markInteriorInitialized();var store=in.getServer().overworld().getDataStorage();store.set("the_oldest_house",house);store.set("the_oldest_house_labyrinth",new LabyrinthData());
             data().setBuilt(LabyrinthBuilder.VERSION,origin);LiteraryRooms.build(out,base(),PLACE);LabyrinthBuilder.registerDoors(data(),PLACE,base());lease.hold(out,held());}
-        // Native scheduling removes the executing Runnable after it returns; requeue a fresh wrapper.
-        void ready(Runnable action){Runnable[] await=new Runnable[1];await[0]=()->{if(!lease.ready()){h.runAfterDelay(1,()->await[0].run());return;}action.run();};await[0].run();}
+        // Native scheduling removes the executing Runnable after it returns; requeue a fresh wrapper. 0.4.827: and not before what is saved on
+        // the lake can be found, for until then no canoe is lent (LakeHouseCanoe.ensure).
+        void ready(Runnable action){Runnable[] await=new Runnable[1];await[0]=()->{if(!lease.ready()||!RoomActors.readyHere(out,LakeHouse.box(base()))){java.util.concurrent.locks.LockSupport.parkNanos(1_000_000L);h.runAfterDelay(1,()->await[0].run());return;}action.run();};await[0].run();}
         LabyrinthData data(){return LabyrinthData.get(in.getServer());}
         /** The part of the lake house the fixture keeps loaded: the house, the dock and the lakes between. */
         AABB held(){return new AABB(Vec3.atLowerCornerOf(base().offset(-12,-44,-183)),Vec3.atLowerCornerOf(base().offset(12,12,8)));}
