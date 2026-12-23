@@ -5,8 +5,8 @@ run 1575 took 97m48s for it and run 1576 was stopped by the job's limit. It then
 half alone took 66 minutes. The parts, each with its minutes in run 2309:
 
   drawn  the cases that write what the build job's client draws, in the build job (20);
-  books  the literary cases, the ordinary halls' and The List's, in the structure job (26);
-  rest   the long vignettes in REST, in the structure job (28);
+  books  the literary cases, the ordinary halls', The List's and Borrasca's, in the structure job (36 since 0.4.826);
+  rest   the long vignettes in REST, in the structure job (43 since 0.4.826);
   main   every other namespace in the default list, in the structure job (25);
   sweep  the multiplayer sweep and the checks of every place in SWEEP (0.4.740), in the structure job (22 since 0.4.826).
 
@@ -35,10 +35,11 @@ SOURCES = 'src/main/java'
 # for the two homes copied for a reader alone) and the serial pages (WritingTests). They run in that job, before the client. With them the
 # base namespace, the shortest cases there are, and the two October 12 groups that ran there on their own.
 DRAWN = ['', 'architecture', 'multiplayer', 'interior_review', 'writing', 'playtest488', 'nightclub', 'house_read']
-BOOKS = ['literary', 'exploration', 'the_list']
+# 0.4.826: borrasca, a quarter of an hour of cases, moved here from the longest part: run 2322 took 57 of its 70 minutes there.
+BOOKS = ['literary', 'exploration', 'the_list', 'borrasca']
 # 0.4.564: together, the two-reader cast checks (each builds a copy for a private story's second reader). 0.4.770: until_evening, whose
 # rides run minutes each. All of them but together have a focused job of their own besides.
-REST = ['bike_night', 'borrasca', 'together', 'until_evening']
+REST = ['bike_night', 'together', 'until_evening']
 # 0.4.740: the multiplayer sweep (GroupSweepTests), every story with as many readers as its door is written for and one more. 0.4.826:
 # with it, the checks that walk every place there is: each built and looked over (BuiltPlacesTests), and each one's ground still on its
 # way (GroundAskedForTests).
