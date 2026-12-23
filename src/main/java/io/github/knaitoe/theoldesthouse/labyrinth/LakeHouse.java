@@ -397,15 +397,16 @@ public final class LakeHouse {
         // A reader in Tess's place (0.4.156) has no partner of their own and rides in their diver's canoe.
         if(LakeHousePairs.isPartner(p)){LakeHouseStory.arrive(p,own);LakeHousePairs.takeTessPlace(p,own);return;}
         LakeHousePartner.choose(p,own);LakeHouseStory.arrive(p,own);
-        LakeHouseCanoe.ensure(p);
+        own.putBoolean("CanoeLent",LakeHouseCanoe.ensure(p));
     }
     /** Every five ticks while the reader is in the scene. */
     public static void reader(ServerPlayer p,BlockPos b,CompoundTag own){
         own.putInt("T",own.getInt("T")+5);
         if(LakeHousePairs.partner(p,b,own))return;
         if(LakeHouseStory.reader(p,b,own))return;
-        // A reader who arrived before their level did, or whose canoe was put away, finds one waiting again.
-        if(own.getInt("T")%100==5)LakeHouseCanoe.ensure(p);
+        // A reader who arrived before the lake's people did is lent one as soon as they are here; one whose canoe was put away finds
+        // another waiting within five seconds.
+        if(!own.getBoolean("CanoeLent")||own.getInt("T")%100==5)own.putBoolean("CanoeLent",LakeHouseCanoe.ensure(p));
         var r=p.position().subtract(Vec3.atLowerCornerOf(b));int visit=Math.max(1,own.getInt("Visit"));
         // The flashlight hangs by the boathouse door. The visit's diving gear waits on the raft: the helmet on the second
         // visit, the tanks from the third.

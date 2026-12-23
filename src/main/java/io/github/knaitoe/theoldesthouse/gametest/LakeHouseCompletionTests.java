@@ -263,6 +263,7 @@ public final class LakeHouseCompletionTests {
     }
     private static java.util.function.Predicate<LiteraryActor> tessSwims(){return a->LiteraryActor.lakePartner(a.role())&&(a.phase()==2||a.phase()==6);}
     private static LakeHouseCanoe canoeOf(LakeHouseTests.Fixture f,ServerPlayer p){return f.out.getEntitiesOfClass(LakeHouseCanoe.class,LakeHouse.box(f.base()),c->p.getUUID().equals(c.owner())).getFirst();}
+    private static boolean hasCanoe(LakeHouseTests.Fixture f,ServerPlayer p){return !f.out.getEntitiesOfClass(LakeHouseCanoe.class,LakeHouse.box(f.base()),c->p.getUUID().equals(c.owner())).isEmpty();}
     private static List<Vec3> toTheRaft(BlockPos b){
         return List.of(new Vec3(4.5,-.35,-24),new Vec3(1,-.35,-30),new Vec3(1,-.35,-96),new Vec3(1,-.35,-131),new Vec3(1,-.35,-160),new Vec3(1.6,-.35,-173.5))
             .stream().map(v->v.add(b.getX(),b.getY(),b.getZ())).toList();
@@ -349,13 +350,33 @@ public final class LakeHouseCompletionTests {
         tessCulvert=once(f::close);
         f.ready(()->SceneReady.whenTicking(h,f.out,f.held(),600,()->{
             var b=f.base();var watch=new CastConduct(h,f.out,LakeHouse.box(b),()->List.of(p)).swimming(tessSwims());Runnable done=once(()->{watch.close();f.close();});tessCulvert=done;
+            // The lake's people come in a little after its water does, and the canoe is lent once they have (0.4.826).
+            await(h,40,()->hasCanoe(f,p),()->"the reader is lent a canoe",done,()->{
             var canoe=canoeOf(f,p);at(f,p,1,.2,-104.5);canoe.moveTo(b.getX()+1,b.getY()-.35,b.getZ()-104.5,180,0);canoe.setDeltaMovement(Vec3.ZERO);
             h.assertTrue(p.startRiding(canoe),"the reader sits in their canoe in the culvert's mouth");
             await(h,1600,()->{var t=LakeHouseTess.actor(p,own(f,p));return t!=null&&t.getVehicle()==canoe;},()->{var t=LakeHouseTess.actor(p,own(f,p));return "Tess comes out to the canoe under the roof and climbs in; she is "+(t==null?"not there":"at "+t.position().subtract(Vec3.atLowerCornerOf(b))+" in phase "+t.phase()+(t.isInWater()?", in the water":""))+", the canoe at "+canoe.position().subtract(Vec3.atLowerCornerOf(b))+"; "+watch.faults();},done,()->{
                 try{watch.assertClean("the lake house, Tess swimming out to the culvert");}finally{done.run();}
                 h.succeed();
             });
+            });
         }));
+    }
+    private static Runnable lateLake;
+    @AfterBatch(batch="lake_house_late_lake") public static void lateLakeDone(ServerLevel l){if(lateLake!=null){lateLake.run();lateLake=null;}}
+    /**
+     * 0.4.826 (run 2323): a reader can be on the boathouse floor before the lake's own people can be found, and no canoe is lent until they
+     * can, or a second one would be. The scene used to ask again only every hundred ticks, so a reader walked down the dock to an empty
+     * lake and the canoe appeared in front of them five seconds later. It asks at every turn until they have one.
+     */
+    @GameTest(template="empty",batch="lake_house_late_lake",timeoutTicks=2400)
+    public static void theCanoeIsAtTheDockAsSoonAsTheLakesPeopleAre(GameTestHelper h){
+        var f=new LakeHouseTests.Fixture(h);var p=f.player("lake_late");lateLake=once(f::close);
+        // The first turns go by while the lake is still coming in: the reader's clock stands past them until it is here.
+        boolean[] here={false};h.onEachTick(()->{if(here[0])return;var o=own(f,p);o.putInt("T",10);LiteraryVignettes.save(f.data(),p.getUUID(),PLACE,o);});
+        f.ready(()->SceneReady.whenTicking(h,f.out,f.held(),600,()->{here[0]=true;await(h,20,()->hasCanoe(f,p),()->"a second after the lake is here the reader's canoe is not at the dock; their clock is at "+own(f,p).getInt("T"),lateLake,()->{
+            h.assertTrue(f.out.getEntitiesOfClass(LakeHouseCanoe.class,LakeHouse.box(f.base())).size()==1,"one canoe for one reader");
+            lateLake.run();h.succeed();
+        });}));
     }
     @GameTest(template="empty",batch="lake_house_rule",timeoutTicks=800)
     public static void miningLiftsAnOriginalWarnsThenBreaksTheRuleAndPersists(GameTestHelper h){

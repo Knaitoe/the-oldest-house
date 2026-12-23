@@ -302,21 +302,22 @@ public final class LakeHouseCanoe extends Boat {
     @Override public void readAdditionalSaveData(CompoundTag tag){super.readAdditionalSaveData(tag);owner=tag.hasUUID("Owner")?tag.getUUID("Owner"):null;chips(tag.getInt("Chips"));if(tag.contains("Home"))home(BlockPos.of(tag.getLong("Home")));}
 
     // ------------------------------------------------------------------------------------------------ lending
-    /** Puts a canoe by the dock for this reader unless one of theirs is already in the scene. */
-    public static void ensure(ServerPlayer p){
-        var b=LakeHouse.readerBase(p);if(b==null)return;var l=p.serverLevel();
-        if(l.dimension()!=NovelRooms.dimension(LakeHouse.PLACE))return;
+    /** Puts a canoe by the dock for this reader unless one of theirs is already in the scene; whether they have one now. */
+    public static boolean ensure(ServerPlayer p){
+        var b=LakeHouse.readerBase(p);if(b==null)return false;var l=p.serverLevel();
+        if(l.dimension()!=NovelRooms.dimension(LakeHouse.PLACE))return false;
         var box=LakeHouse.box(b);
         // 0.4.826: the one they left here comes in a little after the lake does. The scene asks again (LakeHouse.reader).
-        if(!RoomActors.readyHere(l,box)||!l.getEntitiesOfClass(LakeHouseCanoe.class,box,c->p.getUUID().equals(c.owner)).isEmpty())return;
-        var c=LakeHouseRegistry.CANOE.get().create(l);if(c==null)return;
+        if(!RoomActors.readyHere(l,box))return false;
+        if(!l.getEntitiesOfClass(LakeHouseCanoe.class,box,c->p.getUUID().equals(c.owner)).isEmpty())return true;
+        var c=LakeHouseRegistry.CANOE.get().create(l);if(c==null)return false;
         c.owner=p.getUUID();c.addTag(TAG);c.home(b);
         var at=b.offset(SPOTS[0]);
         for(var spot:SPOTS){var cell=b.offset(spot);
             if(l.getEntitiesOfClass(LakeHouseCanoe.class,new net.minecraft.world.phys.AABB(cell).inflate(1.5)).isEmpty()){at=cell;break;}}
         // Bow to the north, toward the culvert and the third lake.
         c.moveTo(at.getX()+.5,at.getY()+.5,at.getZ()+.5,180,0);
-        l.addFreshEntity(c);
+        return l.addFreshEntity(c);
     }
     /** Puts away every empty canoe whose reader is no longer in the scene. */
     public static void tidy(ServerLevel l,BlockPos b){
