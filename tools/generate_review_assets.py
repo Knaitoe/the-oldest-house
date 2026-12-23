@@ -10,6 +10,8 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSET = ROOT / 'src/main/resources/assets/the_oldest_house'
+# 0.4.827: the rest of the sheet, the models and the costume are drawn as pixel art by tools/draw_story_details.py now. Run again, this
+# would put the painted squares back, so it no longer runs; it stays as the record of how they were cut.
 # 0.4.241: reading_wood, bear, pier and missing_notice (and the bear, missing notice and cassette models) are drawn as pixel art by
 # tools/draw_devils_rock_props.py now; this script leaves them alone.
 DRAWN = {'reading_wood','bear','pier','missing_notice'}
@@ -101,4 +103,4 @@ SHAPES
  (ROOT/'src/main/java/io/github/knaitoe/theoldesthouse/house/VignetteDetailBlock.java').write_text(source)
  lang=ASSET/'lang/en_us.json';j=json.loads(lang.read_text());j['block.the_oldest_house.vignette_detail']='Vignette detail';lang.write_text(flicker.dumps(j,indent=2,ensure_ascii=False)+'\n')
  print(f'Packed {len(NAMES)} painted texture tiles, {len(PROPS)} native prop models, reading desk and native costume skin.')
-if __name__=='__main__': run(Path(sys.argv[1]) if len(sys.argv)>1 else ROOT/'art/review_0454/material-atlas.png')
+if __name__=='__main__':sys.exit('Superseded in 0.4.827 by tools/draw_story_details.py.')

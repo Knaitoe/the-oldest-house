@@ -1,8 +1,7 @@
 {
   "ambientocclusion": true,
   "textures": {
-    "diary": "the_oldest_house:block/review_diary",
-    "reading_wood": "the_oldest_house:block/review_reading_wood",
+    "s": "the_oldest_house:block/review_diary",
     "particle": "the_oldest_house:block/review_diary"
   },
   "elements": [
@@ -20,57 +19,57 @@
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            5.0,
+            11.0,
+            11.5,
+            11.5
           ],
-          "texture": "#diary"
+          "texture": "#s"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            5.0,
+            11.0,
+            11.5,
+            11.5
           ],
-          "texture": "#diary"
+          "texture": "#s"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            5.0,
+            11.0,
+            11.0,
+            11.5
           ],
-          "texture": "#diary"
+          "texture": "#s"
         },
         "west": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            5.0,
+            11.0,
+            11.0,
+            11.5
           ],
-          "texture": "#diary"
+          "texture": "#s"
         },
         "up": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            6.5,
+            6.0
           ],
-          "texture": "#diary"
+          "texture": "#s"
         },
         "down": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            6.5,
+            6.0
           ],
-          "texture": "#diary"
+          "texture": "#s"
         }
       }
     },
@@ -88,57 +87,57 @@
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            5.0,
+            11.0,
+            11.0,
+            11.5
           ],
-          "texture": "#diary"
+          "texture": "#s"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            5.0,
+            11.0,
+            11.0,
+            11.5
           ],
-          "texture": "#diary"
+          "texture": "#s"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            5.0,
+            11.0,
+            10.5,
+            11.5
           ],
-          "texture": "#diary"
+          "texture": "#s"
         },
         "west": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            5.0,
+            11.0,
+            10.5,
+            11.5
           ],
-          "texture": "#diary"
+          "texture": "#s"
         },
         "up": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            12.5,
+            5.5,
+            6.5,
+            0.0
           ],
-          "texture": "#diary"
+          "texture": "#s"
         },
         "down": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            6.0,
+            5.5
           ],
-          "texture": "#diary"
+          "texture": "#s"
         }
       }
     },
@@ -156,57 +155,48 @@
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            12.5,
+            7.0,
+            15.5,
+            7.35
           ],
-          "texture": "#reading_wood"
+          "texture": "#s"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            12.5,
+            7.0,
+            15.5,
+            7.35
           ],
-          "texture": "#reading_wood"
+          "texture": "#s"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            15.0,
+            7.0,
+            15.25,
+            7.35
           ],
-          "texture": "#reading_wood"
+          "texture": "#s"
         },
         "west": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            12.5,
+            7.0,
+            12.75,
+            7.35
           ],
-          "texture": "#reading_wood"
+          "texture": "#s"
         },
         "up": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            12.5,
+            7.0,
+            15.5,
+            7.25
           ],
-          "texture": "#reading_wood"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#reading_wood"
+          "texture": "#s"
         }
       }
     }

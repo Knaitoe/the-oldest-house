@@ -1,9 +1,9 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
     "black": "minecraft:block/black_concrete",
     "sign": "the_oldest_house:block/nightclub_exit0490",
-    "particle": "minecraft:block/black_concrete"
+    "particle": "the_oldest_house:block/nightclub_wall"
   },
   "elements": [
     {
@@ -22,43 +22,43 @@
           "texture": "#black",
           "uv": [
             0,
-            0,
+            7,
             16,
-            16
+            13
           ]
         },
         "south": {
           "texture": "#black",
           "uv": [
             0,
-            0,
+            7,
             16,
-            16
+            13
           ]
         },
         "east": {
           "texture": "#black",
           "uv": [
             0,
-            0,
-            16,
-            16
+            7,
+            2,
+            13
           ]
         },
         "west": {
           "texture": "#black",
           "uv": [
-            0,
-            0,
+            14,
+            7,
             16,
-            16
+            13
           ]
         },
         "up": {
           "texture": "#black",
           "uv": [
             0,
-            0,
+            14,
             16,
             16
           ]
@@ -69,7 +69,7 @@
             0,
             0,
             16,
-            16
+            2
           ]
         }
       }
@@ -89,10 +89,10 @@
         "north": {
           "texture": "#sign",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.3,
+            0.1,
+            15.7,
+            5.9
           ]
         }
       },

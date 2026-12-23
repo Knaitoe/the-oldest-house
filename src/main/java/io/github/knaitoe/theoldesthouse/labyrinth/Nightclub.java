@@ -44,9 +44,10 @@ public final class Nightclub {
         for(int z=-21;z>=-35;z-=7)prop(l,b,-14,0,z,NightclubBlock.Kind.BENCH,Direction.EAST);
         lights(l,b,true);
         prop(l,b,0,3,-1,NightclubBlock.Kind.EXIT,Direction.NORTH);
-        for(int x:new int[]{-2,2})prop(l,b,x,5,-45,NightclubBlock.Kind.DJ_LIGHT,Direction.NORTH);
-
+        for(int x:new int[]{-2,2}){prop(l,b,x,5,-45,NightclubBlock.Kind.DJ_LIGHT,Direction.NORTH);chain(l,b,x,6,-45);}
     }
+    /** 0.4.827: what hangs in the club hangs on a chain from its ceiling; the strips and the desk's two lights had hung on nothing. */
+    private static void chain(ServerLevel l,BlockPos b,int x,int from,int z){for(int y=from;y<=8;y++)l.setBlock(b.offset(x,y,z),Blocks.CHAIN.defaultBlockState(),3);}
     /** Three brief flashes every 130 seconds; the steady coloured lights never go dark. */
     public static boolean strobe(long tick,boolean music){long phase=Math.floorMod(tick,2600L);return music&&phase<22&&phase%10<2;}
     private static void lights(ServerLevel l,BlockPos b,boolean fresh){
@@ -59,6 +60,7 @@ public final class Nightclub {
         for(int z:new int[]{-12,-26,-39})for(int x:new int[]{-14,14}){
             var at=b.offset(x,7,z);if(fresh||l.getBlockState(at).is(NightclubRegistry.BLOCK.get())&&l.getBlockState(at).getValue(NightclubBlock.KIND)==NightclubBlock.Kind.STRIP)
                 l.setBlock(at,NightclubBlock.of(NightclubBlock.Kind.STRIP,Direction.NORTH).setValue(NightclubBlock.STAGE,colour++%3),3);
+            if(fresh)chain(l,b,x,8,z);
         }
         for(int z:new int[]{-18,-32})for(int x:new int[]{-7,0,7}){
             var old=b.offset(x,8,z);var lower=b.offset(x,4,z);
@@ -68,7 +70,7 @@ public final class Nightclub {
             l.setBlock(lower,NightclubBlock.of(NightclubBlock.Kind.SPOT,Direction.NORTH).setValue(NightclubBlock.STAGE,colour++%3),3);
         }
         for(int z:new int[]{-21,-35}){var at=b.offset(0,8,z);if(fresh||l.getBlockState(at).isAir())l.setBlock(at,NightclubBlock.of(NightclubBlock.Kind.STROBE,Direction.NORTH).setValue(NightclubBlock.STAGE,0),3);}
-        if(fresh)prop(l,b,0,4,-2,NightclubBlock.Kind.STRIP,Direction.SOUTH);
+        if(fresh){prop(l,b,0,4,-2,NightclubBlock.Kind.STRIP,Direction.SOUTH);chain(l,b,0,5,-2);}
         state.putBoolean(key,true);d.setState(STATE,state);
     }
     /** Add only to expected vacant fixtures; preserve the old sign and every player edit. */

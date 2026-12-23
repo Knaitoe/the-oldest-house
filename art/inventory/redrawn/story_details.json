@@ -1,0 +1,185 @@
+{
+ "authorization": "Owner, 23 December 2026: \"when you come across textures like this, where the quality is out of whack with the rest of the mod/minecraft, please revise them.\"",
+ "repainted": [
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/hunt_child_fabric.png",
+   "review_04100_sha256": "39f435f6ad018c283615a6d7eb0740a0fc8d3e76e505f7f7cdacfdc4cf2f4863",
+   "sha256": "555d8107371eb2324a87945f6ef5a2330c9844613be4ac556b61cab1e485879d",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/hunt_curtain.png",
+   "review_04100_sha256": "fa956db8fcaac2136f0cb33a5e2034bb4d8ee3fed865eea5198fcd0f13835a28",
+   "sha256": "95b208a7e80adc005e1c3119974e41553bbb48922f14a499ae0bacde3173ea27",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/hunt_cushion.png",
+   "review_04100_sha256": "aac8e30bc4f28e8425bfdc48788e72fdb88830b497e66523173efde818152aa5",
+   "sha256": "a81c65b87f0fef819e9853d2c3774f43d534b27902c4dea11fe42f60460e158b",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/hunt_family_board.png",
+   "review_04100_sha256": "5360280b4b5b40d4e4c9411447a6c9c1732d7dd3b1079627ba33b89db5ace8cd",
+   "sha256": "58968bbec20bb01711bcb69f878773c0f80cc30d46d375c05074a76b978fa09c",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/hunt_fan_diagram.png",
+   "review_04100_sha256": "5a36bae7335ba0decf22a6a9b192d4af3c9162e85e08c3b9da910e9d6c53e4e4",
+   "sha256": "427e807f562a7a253d23dd4438219113471a96190983f4a30d462466ed9aae6f",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/hunt_fan_wallpaper.png",
+   "review_04100_sha256": "14e6d1e3106164ac95cfaf31617801f1e945d2fa2e634a34beda19fca83f266e",
+   "sha256": "2b9d1fea2d24ea25e7b813536a7df109b0bfb796e6b3b94bade460aadf8ad1f7",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/hunt_hide.png",
+   "review_04100_sha256": "08f1538629e443a4b1639cd384acd0763d7f6f2bf617adf46ea942bfd88b7fe0",
+   "sha256": "8ec054e9e5a55806b682e67c300091a62af0798fad6782590e5db21b41608251",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/hunt_hunter_canvas.png",
+   "review_04100_sha256": "506864ec6530f4e0143ec987d96596a433f81fd4f282ac6a6933b67c755ffd15",
+   "sha256": "060142bb100c42e638d9fc265a161a8e7390fe8be656f32b2ccd5194d385bc65",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/hunt_recorder.png",
+   "review_04100_sha256": "e3228e0e4ba4c8c7e97b53e5f5f7e006c131a414677e1f7c46d76542dbf56bf2",
+   "sha256": "8460b96785885a6b7d42243a5a1d671e3d05b81bb2d63e9369b17e7038e467cd",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/hunt_skull.png",
+   "review_04100_sha256": "05740fbc29a95b695ecb884f0bdc1f0f6945e98bbb0d31a4bced041698b2ff32",
+   "sha256": "742d01b594936ffe7cffe8d743888012170662a892b1fd6bcc8f333736f8545a",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/hunt_tools.png",
+   "review_04100_sha256": "49b6355de4bb90a1bfc39e419c3e0b93784816aa700743e250ad59c55dfc66cf",
+   "sha256": "6cabd55dad7448c3d665787f4e6a49fd5b5bd508034c62523251776932459656",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/review_chess.png",
+   "review_04100_sha256": "7cd278c494bb0c79b0ffaa23a7ab8fd75866bdc5a2d8a6ae5593ec1d9f525222",
+   "sha256": "367183f602f44d6c5f4c0430872517a3ab5400d54a06268555d50d942307aa92",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/review_child_wall.png",
+   "review_04100_sha256": "20c0a09f0437dd17a03c8e857aa6d1a350058af51ba1801fee381ff953b59466",
+   "sha256": "c41e25cbd1cb2841b60ecdfa93083fa676ee38421f09482ed80c33d4bc48fa8d",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/review_diary.png",
+   "review_04100_sha256": "619866dc4b057da3c8da9119edb302be59af954ef9fd222e595091f3af506ca6",
+   "sha256": "852735a901762852d9051a993e40d5ab4ee4455081b95e8ec387e55b69612dc1",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/review_doll.png",
+   "review_04100_sha256": "5c1cac3eb1a45543a5b8a6e736f0961ca8d2a3911dc5fb29aa623044017e1646",
+   "sha256": "711ab7fdcbbe0c1979d4900f9d6ead7345107568731258af5b44897bab2e5560",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/review_lake_map.png",
+   "review_04100_sha256": "75090714625f6a7fd0bb36c051432b7788ad1245cc31017b46658b56fc3bd8d9",
+   "sha256": "0dd29752bb89b421977868b3dee4b2070276645ba2a28b37269e2ecbba51e6ac",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/review_notice.png",
+   "review_04100_sha256": "5c6b67d669c7bbd15ead3ddacb23f925557d2639efdc80cf6e3f18b497f57e20",
+   "sha256": "13360bf520d87af6ce12e654eabb9443a22ab0f3572aeca197d3dc7fbf9a183e",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/review_toy_blocks.png",
+   "review_04100_sha256": "570a1dfa888f8285ba36e311f7183d56a2a4b278910b5d21cb6e62fee7912bab",
+   "sha256": "1338b95cffaff8a555c46e9a168d45f56bbec3f9a954cee1fefc039a0073ce31",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/review_train.png",
+   "review_04100_sha256": "ac99d70aa7fdf52eed629afa8d81d6f67fdafc40a42e66267238aaf9f342d3e3",
+   "sha256": "ebeed6374b7c490577a4be421801bcca0d65c323ca1f0cdb4f8f4fb9c384e1a8",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/entity/costume_scarecrow.png",
+   "review_04100_sha256": "d7ca486aace43933dd494b9034a31438781b5c02a4d056f180765d8cd978ac23",
+   "sha256": "e4049e601dee51eb955d52134d9f386f010a1b08742d36b5b1d0bba6f531ef8a",
+   "size": [
+    64,
+    64
+   ]
+  }
+ ]
+}

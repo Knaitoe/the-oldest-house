@@ -31,6 +31,7 @@ ELK_PATHS={'src/main/resources/assets/the_oldest_house/textures/entity/literary_
 GIRL_REVIEW=ROOT/'art/inventory/clap_girl_04656.json'
 STAIR_REVIEW=ROOT/'art/inventory/staircase_stone_04657.json'
 HALVED_REVIEW=ROOT/'art/inventory/halved_sheets_04826.json'
+REDRAWN_REVIEWS=ROOT/'art/inventory/redrawn'
 NPC_REVIEW=ROOT/'art/inventory/npc_variety_04679.json'
 GIRL_PATH='src/main/resources/assets/the_oldest_house/textures/entity/clap_ghost_girl.png'
 GIRL_MODEL=ROOT/'art/clap_ghost_girl.model.json'
@@ -146,7 +147,18 @@ def main():
     # 0.4.826: seven paintings on sheets of 512, which the game can halve; the same paintings, averaged down (see the record's note).
     halved={r['path']:r for r in json.loads(HALVED_REVIEW.read_text())['resized']}
     assert len(halved)==7 and all('/block/' in path for path in halved)
+    # 0.4.827: the painted pictures drawn again at the game's own scale, a record for each family of them (tools/redrawn.py).
+    redrawn={}
+    for record in sorted(REDRAWN_REVIEWS.glob('*.json')):
+        for row in json.loads(record.read_text())['repainted']:
+            assert row['path'] not in redrawn,('Drawn again by two tools',row['path']);redrawn[row['path']]=row
+    assert not set(redrawn)-set(review['unchanged_png_sha256']),'A record of a picture the review never knew'
     for path,digest in review['unchanged_png_sha256'].items():
+        if path in redrawn:
+            row=redrawn[path];assert row['review_04100_sha256']==digest,('Historical review of a redrawn picture changed',path)
+            raw=read(path);assert hashlib.sha256(raw).hexdigest()==row['sha256'],('A picture changed since it was drawn again',path)
+            assert list(Image.open(BytesIO(raw)).size)==row['size'],path
+            continue
         if path in halved:
             row=halved[path];assert row['review_04100_sha256']==digest,('Historical review of a resized sheet changed',path)
             raw=read(path);assert hashlib.sha256(raw).hexdigest()==row['sha256'],('A resized sheet changed since it was resized',path)

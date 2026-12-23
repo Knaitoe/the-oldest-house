@@ -10,6 +10,8 @@ The actual mixer selects normal, soft or silent music; touching a playing speake
 
 Artwork uses a paint program output copied directly, with no scripted raster editing or resizing. Earlier painterly environment attempts were rejected. The three supplied vanilla textures were visual references for new custom pixel assets, not shipped replacements for the new wall/floor/speaker IDs. NPC edits retain everyday clothing, identity, complexion and the established painted style.
 
+In 0.4.827 the floor, the wall, the speakers and the exit sign were drawn again at 16 pixels to a block ([the textures](TEXTURES_0_4_827.md)).
+
 | Shipped asset | Original painted source |
 | --- | --- |
 | `textures/block/nightclub_wall.png` | `exec-f8b0282d-76d4-4553-86af-487b52577f90.png` |

@@ -1,7 +1,7 @@
 {
   "ambientocclusion": true,
   "textures": {
-    "child_fabric": "the_oldest_house:block/hunt_child_fabric",
+    "s": "the_oldest_house:block/hunt_child_fabric",
     "particle": "the_oldest_house:block/hunt_child_fabric"
   },
   "elements": [
@@ -19,12 +19,62 @@
       "faces": {
         "north": {
           "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#s"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        15.8
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            15.8,
+            16,
+            16.0
+          ],
+          "texture": "#s"
+        },
+        "down": {
+          "uv": [
             0,
             0,
             16,
+            0.2
+          ],
+          "texture": "#s"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0.2,
             16
           ],
-          "texture": "#child_fabric"
+          "texture": "#s"
+        },
+        "west": {
+          "uv": [
+            15.8,
+            0,
+            16.0,
+            16
+          ],
+          "texture": "#s"
         },
         "south": {
           "uv": [
@@ -33,43 +83,7 @@
             16,
             16
           ],
-          "texture": "#child_fabric"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#child_fabric"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#child_fabric"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#child_fabric"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#child_fabric"
+          "texture": "#s"
         }
       }
     }

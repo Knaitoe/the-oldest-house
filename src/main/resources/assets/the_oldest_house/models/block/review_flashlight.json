@@ -1,76 +1,75 @@
 {
   "ambientocclusion": true,
   "textures": {
-    "pier": "the_oldest_house:block/review_pier",
-    "reading_wood": "the_oldest_house:block/review_reading_wood",
-    "particle": "the_oldest_house:block/review_pier"
+    "s": "the_oldest_house:block/review_flashlight",
+    "particle": "the_oldest_house:block/review_flashlight"
   },
   "elements": [
     {
       "from": [
         2,
-        0,
+        0.5,
         5
       ],
       "to": [
         12,
-        3,
+        3.5,
         8
       ],
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            10.0,
+            3.0
           ],
-          "texture": "#pier"
+          "texture": "#s"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            10.0,
+            3.0
           ],
-          "texture": "#pier"
+          "texture": "#s"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            6.0,
+            6.0,
+            9.0,
+            9.0
           ],
-          "texture": "#pier"
+          "texture": "#s"
         },
         "west": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            6.0,
+            6.0,
+            9.0,
+            9.0
           ],
-          "texture": "#pier"
+          "texture": "#s"
         },
         "up": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            3.0,
+            10.0,
+            6.0
           ],
-          "texture": "#pier"
+          "texture": "#s"
         },
         "down": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            10.0,
+            3.0
           ],
-          "texture": "#pier"
+          "texture": "#s"
         }
       }
     },
@@ -88,57 +87,57 @@
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            3.0,
+            6.0,
+            6.0,
+            10.0
           ],
-          "texture": "#reading_wood"
+          "texture": "#s"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            3.0,
+            6.0,
+            6.0,
+            10.0
           ],
-          "texture": "#reading_wood"
+          "texture": "#s"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            11.0,
+            0.0,
+            16.0,
+            4.0
           ],
-          "texture": "#reading_wood"
+          "texture": "#s"
         },
         "west": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            11.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#reading_wood"
+          "texture": "#s"
         },
         "up": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            6.0,
+            3.0,
+            11.0
           ],
-          "texture": "#reading_wood"
+          "texture": "#s"
         },
         "down": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            6.0,
+            3.0,
+            11.0
           ],
-          "texture": "#reading_wood"
+          "texture": "#s"
         }
       }
     }

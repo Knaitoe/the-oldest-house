@@ -10,7 +10,8 @@ def write(path,data):
 def cube(bounds,texture):
  return {'from':bounds[:3],'to':bounds[3:],'faces':{face:{'texture':'#'+texture} for face in ['up','down','north','south','east','west']}}
 # sealed_window, archive_paper and the archive key and ribbon sprites belong to generate_playtest_assets.py (0.4.64).
-for name in ['cell_gouges','institute_paint','collapse_plaster','well_carvings']:
+# The institute's paint, in three pictures, belongs to draw_painted_rooms.py (0.4.827).
+for name in ['cell_gouges','collapse_plaster','well_carvings']:
  write(f'blockstates/{name}.json',{'variants':{'':{'model':f'the_oldest_house:block/{name}'}}})
  write(f'models/block/{name}.json',{'parent':'minecraft:block/cube_all','textures':{'all':f'the_oldest_house:block/{name}'}})
 from generate_well_model import write_model

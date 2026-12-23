@@ -1,0 +1,131 @@
+{
+ "authorization": "Owner, 23 December 2026: \"when you come across textures like this, where the quality is out of whack with the rest of the mod/minecraft, please revise them.\"",
+ "repainted": [
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/great_room_rug_authored.png",
+   "review_04100_sha256": "2ced10f8397d84931281cd6437fc5275a4f6605cca66c53b5aee7b2d45957f90",
+   "sha256": "3245d6da41db2303b6dd4a67e6350a19e3ad68d5dacda4dc0d00d020b48c1ac1",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/great_room_rug_shifted.png",
+   "review_04100_sha256": "ead1ff3f70f145dbbd93a4ab62e4d3312dba7daccbd07aba6755a1ccbcb1c7b7",
+   "sha256": "5ec65cb7a228669362894052f4a57b76a7ac07f2098b78d497eb9c5ff5c3129d",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/harrigan_carpet0490.png",
+   "review_04100_sha256": "1081fd76f65a2d43ac8d65faf494193e1b24193b121e512eeaa5da7869dca8d2",
+   "sha256": "e8f57f746fcce9de9179225429e01ad6095c3162477c39297d1620744ff27a8f",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/harrigan_wallpaper0490.png",
+   "review_04100_sha256": "1bb3d6fa54bee99a71cd8313ea23819ddf44896ef8c702aa052cfd05851c108b",
+   "sha256": "ed35339cc68c325af8c9294bafa77ab718c0d1650fc664e295ea9b088cf9cc3c",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/institute_paint.png",
+   "review_04100_sha256": "2e32bd46ffc2502fb628ab8a22c05a43b9bba2ff1f5c299e8bf8f97e3c92bbc0",
+   "sha256": "1e319e8ecc736d2ff68cb4e7a6ea61d84622e15d7abd8951e28a968ef144b6e9",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/leak_wallpaper.png",
+   "review_04100_sha256": "a263d454c38b368590a9960d101f0f31ff95cb5f9f8a057e64e7e5aae3daa1f8",
+   "sha256": "977de8306627014e93f7bd5039ed34329e0fdefd23bcf2a29ca243f76d333187",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/mail_plaque.png",
+   "review_04100_sha256": "3a8210ba8076ba15fa8cbc87ce7185f30e03bbe91b811c0fbc3f75d0ef222459",
+   "sha256": "ea751e59261e7fef54efe2be2ed3017b082a179f4e79c2f8fa2b6a8165bbf3b1",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/model_home_materials.png",
+   "review_04100_sha256": "409b76fb9508c9333f368e814935de842bbb61b84395950aa0a205c7fe923617",
+   "sha256": "d82a7c8525c83c3aedf56854571f461a68fd050e0df00b694cf88ba1395d99ed",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/model_home_static.png",
+   "review_04100_sha256": "d5ca312ac5b8e740d57f0d0e5606883d05e8fbe24250d89f87581a063f3bba8f",
+   "sha256": "2a437c83d40d85b5aa69149439f31656ddd5b4743998a241554b4a3e870267a0",
+   "size": [
+    16,
+    192
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/nightclub_exit0490.png",
+   "review_04100_sha256": "1a06452a98ea8530ff5c70cc4687da0e043f17b012ec5dc1690993dee2d0bf31",
+   "sha256": "9e0f93982768267c8e98d6db7716d0c96919b22e9d1a526360b26f07c813ae6d",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/nightclub_floor.png",
+   "review_04100_sha256": "815b3c0b072209e5c13909ac278a07434e700c5f375d3fba7a96ed90e22d8487",
+   "sha256": "87fa4e6b36972d95ada4576c9757c012e3a91127524d6fc42035934f869aa0d1",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/nightclub_speaker.png",
+   "review_04100_sha256": "d9286e6ab66db9696bfeb5ae58553b837a655a9944c03fb9d75d11ece97eb0c4",
+   "sha256": "7086c0dac61dc645d9dfe8b381019642e6af30d97a90da6a4d5958b6948cfb59",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/nightclub_wall.png",
+   "review_04100_sha256": "6c87575c46b8a345887ac77a555f65165ecc069a723ad6622f39d4eadb1e892b",
+   "sha256": "c6901cc1ddf4b643b5cc98f8d8519a8e918ed0ec6195225be9a76e09a5a8a3ce",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/whale_mail_slot.png",
+   "review_04100_sha256": "03afc5e0fc5b2ac66d63cc30397d32934e0bf0c6b94b27f8528d1b45c4d60d49",
+   "sha256": "e964feec528927ba5dfef4b1eb20c7493bc8ba5f412a2024716da4b5914048bc",
+   "size": [
+    16,
+    16
+   ]
+  }
+ ]
+}

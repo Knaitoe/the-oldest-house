@@ -1,7 +1,16 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/institute_paint"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/institute_paint",
+        "weight": 14
+      },
+      {
+        "model": "the_oldest_house:block/institute_paint_peeling"
+      },
+      {
+        "model": "the_oldest_house:block/institute_paint_cracked"
+      }
+    ]
   }
 }

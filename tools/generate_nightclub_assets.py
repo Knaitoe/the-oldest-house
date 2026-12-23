@@ -1,14 +1,17 @@
 """Native club meshes and an original loop; supplied painted pixel textures are preserved."""
 from pathlib import Path
 import json, math, random, struct, subprocess, tempfile, wave
+import sys
 import flicker
+from redrawn import _where
 
 ROOT=Path(__file__).resolve().parents[1]
 A=ROOT/'src/main/resources/assets/the_oldest_house'
 def save(path,data):
     p=A/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(flicker.dumps(data,indent=2)+'\n')
 def cube(lo,hi,texture='wall',front=None):
-    faces={d:{'texture':'#'+texture,'uv':[0,0,16,16]} for d in ['north','south','east','west','up','down']}
+    # Each face takes the pixels at its own place, sixteen to a block, and never a whole picture squeezed onto a thin part (0.4.827).
+    faces={d:{'texture':'#'+texture,'uv':_where(lo,hi,d)} for d in ['north','south','east','west','up','down']}
     if front:faces['north']['texture']='#'+front
     return {'from':lo,'to':hi,'faces':faces}
 
@@ -40,22 +43,27 @@ for stage in range(3):
 # Full bright native emissive faces preserve the coarse vanilla concrete palette.
 for kind in ('strip','spot'):
     for stage,colour in enumerate(('pink','blue','green')):
-        panels=json.loads(flicker.dumps(meshes[kind]));panels[-1]['faces']={d:{'texture':'#'+colour,'uv':[0,0,16,16]} for d in panels[-1]['faces']};panels[-1]['neoforge_data']={'block_light':15,'sky_light':0};panels[-1]['shade']=False
+        panels=json.loads(flicker.dumps(meshes[kind]));panels[-1]['faces']={d:{'texture':'#'+colour,'uv':panels[-1]['faces'][d]['uv']} for d in panels[-1]['faces']};panels[-1]['neoforge_data']={'block_light':15,'sky_light':0};panels[-1]['shade']=False
         meshes[kind+'_'+str(stage)]=panels
 for stage in range(3):
     panel=cube([4,13.8,4],[12,14,12],'metal' if stage==0 else 'glass');panel['shade']=False;panel['neoforge_data']={'block_light':0 if stage==0 else 15,'sky_light':0}
     meshes['strobe_'+str(stage)]=[cube([3,14,3],[13,16,13],'black'),panel]
 for authored in ("exit","dj_light"):
-    original=json.loads((A/f"models/block/nightclub_{authored}.json").read_text());meshes[authored]=original["elements"];textures.update({k:v for k,v in original["textures"].items() if k!="particle"})
+    original=json.loads((A/f"models/block/nightclub_{authored}.json").read_text());meshes[authored]=original["elements"]
+    for part in original["elements"]:
+        for side,face in part["faces"].items():face["uv"]=[.3,.1,15.7,5.9] if face["texture"]=="#sign" else _where(part["from"],part["to"],side)
+    textures.update({k:v for k,v in original["textures"].items() if k!="particle"})
 variants={}
 for kind in ('wall','floor','ceiling','trim','speaker','mixer','bar','glass','strip','spot','bench','strobe','exit','dj_light'):
     for face,rotation in (('north',0),('east',90),('south',180),('west',270)):
         for stage in range(3):variants[f'kind={kind},facing={face},stage={stage}']={'model':'the_oldest_house:block/nightclub_'+(f'{kind}_{stage}' if kind in ('mixer','strip','spot','strobe') else 'glass_empty' if kind=='glass' and stage==0 else kind),'y':rotation}
-for name,elements in meshes.items():save('models/block/nightclub_'+name+'.json',{'ambientocclusion':not(name.startswith(('strip','spot','strobe'))),'textures':dict(textures,particle=textures['floor'] if name=='floor' else textures['wall']),'elements':elements})
+for name in ('glass','glass_empty','strobe_1','strobe_2'):del meshes[name]  # drawn with their own picture by tools/draw_painted_rooms.py
+for name,elements in meshes.items():save('models/block/nightclub_'+name+'.json',{'ambientocclusion':not(name.startswith(('strip','spot','strobe'))),'textures':dict({k:v for k,v in textures.items() if any(f['texture']=='#'+k for e in elements for f in e['faces'].values())},particle=textures['floor'] if name=='floor' else textures['wall']),'elements':elements})
 save('blockstates/nightclub.json',{'variants':variants})
 display={'gui':{'rotation':[30,225,0],'scale':[1.4,1.4,1.4]},'firstperson_righthand':{'rotation':[0,0,0],'translation':[0,3,0],'scale':[1.5,1.5,1.5]},'thirdperson_righthand':{'rotation':[0,0,0],'translation':[0,3,0],'scale':[1.2,1.2,1.2]}}
 save('models/item/nightclub_glass.json',{'parent':'the_oldest_house:block/nightclub_glass','display':display,'overrides':[{'predicate':{'the_oldest_house:empty':1},'model':'the_oldest_house:item/nightclub_glass_empty'}]})
 save('models/item/nightclub_glass_empty.json',{'parent':'the_oldest_house:block/nightclub_glass_empty','display':display})
+if '--models' in sys.argv:sys.exit()  # the pieces alone; the words, the sounds list and the loop stay as they are
 langpath=A/'lang/en_us.json';lang=json.loads(langpath.read_text());lang.update({'block.the_oldest_house.nightclub':'Nightclub furnishing','entity.the_oldest_house.nightclub_actor':'Clubgoer','subtitles.the_oldest_house.nightclub.beat':'A bass rhythm repeats','item.the_oldest_house.nightclub_glass':'Glass of water','item.the_oldest_house.nightclub_glass_empty':'Empty glass'});langpath.write_text(flicker.dumps(lang,indent=2)+'\n')
 soundpath=A/'sounds.json';sounds=json.loads(soundpath.read_text());sounds['nightclub.beat']={'subtitle':'subtitles.the_oldest_house.nightclub.beat','sounds':[{'name':'the_oldest_house:nightclub/beat','stream':True}]};soundpath.write_text(flicker.dumps(sounds,indent=2)+'\n')
 

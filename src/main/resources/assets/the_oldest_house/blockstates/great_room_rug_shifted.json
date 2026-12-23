@@ -1,7 +1,37 @@
 {
   "variants": {
-    "": {
+    "rim=center": {
       "model": "the_oldest_house:block/great_room_rug_shifted"
+    },
+    "rim=north": {
+      "model": "the_oldest_house:block/great_room_rug_shifted_edge"
+    },
+    "rim=east": {
+      "model": "the_oldest_house:block/great_room_rug_shifted_edge",
+      "y": 90
+    },
+    "rim=south": {
+      "model": "the_oldest_house:block/great_room_rug_shifted_edge",
+      "y": 180
+    },
+    "rim=west": {
+      "model": "the_oldest_house:block/great_room_rug_shifted_edge",
+      "y": 270
+    },
+    "rim=north_west": {
+      "model": "the_oldest_house:block/great_room_rug_shifted_corner"
+    },
+    "rim=north_east": {
+      "model": "the_oldest_house:block/great_room_rug_shifted_corner",
+      "y": 90
+    },
+    "rim=south_east": {
+      "model": "the_oldest_house:block/great_room_rug_shifted_corner",
+      "y": 180
+    },
+    "rim=south_west": {
+      "model": "the_oldest_house:block/great_room_rug_shifted_corner",
+      "y": 270
     }
   }
 }

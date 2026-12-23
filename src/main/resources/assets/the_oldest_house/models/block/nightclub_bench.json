@@ -1,17 +1,8 @@
 {
   "ambientocclusion": true,
   "textures": {
-    "wall": "the_oldest_house:block/nightclub_wall",
-    "floor": "the_oldest_house:block/nightclub_floor",
-    "speaker": "the_oldest_house:block/nightclub_speaker",
     "black": "minecraft:block/black_concrete",
     "cloth": "minecraft:block/black_wool",
-    "metal": "minecraft:block/gray_concrete",
-    "pink": "minecraft:block/red_concrete",
-    "blue": "minecraft:block/blue_concrete",
-    "glass": "minecraft:block/glass",
-    "green": "minecraft:block/lime_concrete",
-    "water": "minecraft:block/blue_stained_glass",
     "particle": "the_oldest_house:block/nightclub_wall"
   },
   "elements": [
@@ -30,55 +21,55 @@
         "north": {
           "texture": "#black",
           "uv": [
-            0,
-            0,
-            16,
+            1,
+            13,
+            15,
             16
           ]
         },
         "south": {
           "texture": "#black",
           "uv": [
-            0,
-            0,
-            16,
+            1,
+            13,
+            15,
             16
           ]
         },
         "east": {
           "texture": "#black",
           "uv": [
-            0,
-            0,
-            16,
+            1,
+            13,
+            14,
             16
           ]
         },
         "west": {
           "texture": "#black",
           "uv": [
-            0,
-            0,
-            16,
+            2,
+            13,
+            15,
             16
           ]
         },
         "up": {
           "texture": "#black",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            1,
+            2,
+            15,
+            15
           ]
         },
         "down": {
           "texture": "#black",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            1,
+            1,
+            15,
+            14
           ]
         }
       }
@@ -99,36 +90,36 @@
           "texture": "#cloth",
           "uv": [
             0,
-            0,
+            8,
             16,
-            16
+            13
           ]
         },
         "south": {
           "texture": "#cloth",
           "uv": [
             0,
-            0,
+            8,
             16,
-            16
+            13
           ]
         },
         "east": {
           "texture": "#cloth",
           "uv": [
             0,
-            0,
+            8,
             16,
-            16
+            13
           ]
         },
         "west": {
           "texture": "#cloth",
           "uv": [
             0,
-            0,
+            8,
             16,
-            16
+            13
           ]
         },
         "up": {
@@ -167,7 +158,7 @@
           "texture": "#cloth",
           "uv": [
             0,
-            0,
+            7,
             16,
             16
           ]
@@ -176,7 +167,7 @@
           "texture": "#cloth",
           "uv": [
             0,
-            0,
+            7,
             16,
             16
           ]
@@ -185,16 +176,16 @@
           "texture": "#cloth",
           "uv": [
             0,
-            0,
-            16,
+            7,
+            4,
             16
           ]
         },
         "west": {
           "texture": "#cloth",
           "uv": [
-            0,
-            0,
+            12,
+            7,
             16,
             16
           ]
@@ -203,7 +194,7 @@
           "texture": "#cloth",
           "uv": [
             0,
-            0,
+            12,
             16,
             16
           ]
@@ -214,7 +205,7 @@
             0,
             0,
             16,
-            16
+            4
           ]
         }
       }

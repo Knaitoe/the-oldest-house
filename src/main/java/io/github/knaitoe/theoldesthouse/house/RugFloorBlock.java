@@ -11,7 +11,13 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 public final class RugFloorBlock extends Block {
     public static final MapCodec<RugFloorBlock> CODEC=simpleCodec(RugFloorBlock::new);
     public enum Tone implements StringRepresentable{GRAY,BROWN,RED,SLATE;public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}}
-    public enum Rim implements StringRepresentable{CENTER,NORTH,SOUTH,EAST,WEST,NORTH_EAST,NORTH_WEST,SOUTH_EAST,SOUTH_WEST;public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}}
+    public enum Rim implements StringRepresentable{CENTER,NORTH,SOUTH,EAST,WEST,NORTH_EAST,NORTH_WEST,SOUTH_EAST,SOUTH_WEST;public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
+        /** The piece at x,z of a rug that covers x0,z0 to x1,z1. */
+        public static Rim at(int x,int z,int x0,int z0,int x1,int z1){
+            String ns=z==z0?"north":z==z1?"south":"",ew=x==x0?"west":x==x1?"east":"";
+            return ns.isEmpty()?(ew.isEmpty()?CENTER:valueOf(ew.toUpperCase(java.util.Locale.ROOT))):valueOf((ns+(ew.isEmpty()?"":"_"+ew)).toUpperCase(java.util.Locale.ROOT));
+        }
+    }
     public static final EnumProperty<Tone> TONE=EnumProperty.create("tone",Tone.class);public static final EnumProperty<Rim> RIM=EnumProperty.create("rim",Rim.class);
     public RugFloorBlock(BlockBehaviour.Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(TONE,Tone.GRAY).setValue(RIM,Rim.CENTER));}
     @Override protected MapCodec<? extends Block> codec(){return CODEC;}
@@ -21,8 +27,7 @@ public final class RugFloorBlock extends Block {
         for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++){
             var floor=b.offset(x,-1,z);var old=level.getBlockState(floor);if(level.getBlockEntity(floor)!=null)continue;
             if(!old.is(BlockTags.PLANKS)&&!old.is(Blocks.SMOOTH_STONE)&&!old.is(Blocks.STONE)&&!old.is(Blocks.STONE_BRICKS)&&!old.is(HouseBlocks.RUG_FLOOR.get()))continue;
-            String ns=z==z0?"north":z==z1?"south":"",ew=x==x0?"west":x==x1?"east":"";
-            Rim rim=ns.isEmpty()?(ew.isEmpty()?Rim.CENTER:Rim.valueOf(ew.toUpperCase(java.util.Locale.ROOT))):Rim.valueOf((ns+(ew.isEmpty()?"":"_"+ew)).toUpperCase(java.util.Locale.ROOT));
+            Rim rim=Rim.at(x,z,x0,z0,x1,z1);
             level.setBlock(floor,HouseBlocks.RUG_FLOOR.get().defaultBlockState().setValue(TONE,tone).setValue(RIM,rim),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);
             var at=floor.above();if(level.getBlockState(at).is(edge)||level.getBlockState(at).is(centre))level.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);
         }

@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Authored rugs and the alternate palettes the House gives them overnight.
@@ -18,6 +19,13 @@ public final class HouseRugs {
         }
         public Block authoredBlock() { return authored.get(); }
         public Block shiftedBlock() { return shifted.get(); }
+
+        /** How a piece of this rug lies at a place: a bordered rug has its border on the outside. */
+        public BlockState laid(Block block, int x, int z) {
+            BlockState piece = block.defaultBlockState();
+            return piece.hasProperty(RugFloorBlock.RIM)
+                    ? piece.setValue(RugFloorBlock.RIM, RugFloorBlock.Rim.at(x, z, x0, z0, x1, z1)) : piece;
+        }
     }
 
     public static final Rug GREAT_ROOM = new Rug("great_room", 4, 1, 6, 6, 9,
@@ -41,7 +49,7 @@ public final class HouseRugs {
                 for (int z = rug.z0(); z <= rug.z1(); z++) {
                     pos.set(origin.getX() + x, origin.getY() + rug.y(), origin.getZ() + z);
                     if (level.getBlockState(pos).is(rug.authoredBlock())) {
-                        level.setBlock(pos, rug.shiftedBlock().defaultBlockState(), Block.UPDATE_CLIENTS);
+                        level.setBlock(pos, rug.laid(rug.shiftedBlock(), x, z), Block.UPDATE_CLIENTS);
                         changed++;
                     }
                 }

@@ -1,17 +1,8 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "wall": "the_oldest_house:block/nightclub_wall",
-    "floor": "the_oldest_house:block/nightclub_floor",
-    "speaker": "the_oldest_house:block/nightclub_speaker",
     "black": "minecraft:block/black_concrete",
-    "cloth": "minecraft:block/black_wool",
-    "metal": "minecraft:block/gray_concrete",
-    "pink": "minecraft:block/red_concrete",
     "blue": "minecraft:block/blue_concrete",
-    "glass": "minecraft:block/glass",
-    "green": "minecraft:block/lime_concrete",
-    "water": "minecraft:block/blue_stained_glass",
     "particle": "the_oldest_house:block/nightclub_wall"
   },
   "elements": [
@@ -33,7 +24,7 @@
             0,
             0,
             16,
-            16
+            2
           ]
         },
         "south": {
@@ -42,7 +33,7 @@
             0,
             0,
             16,
-            16
+            2
           ]
         },
         "east": {
@@ -51,7 +42,7 @@
             0,
             0,
             16,
-            16
+            2
           ]
         },
         "west": {
@@ -60,7 +51,7 @@
             0,
             0,
             16,
-            16
+            2
           ]
         },
         "up": {
@@ -98,55 +89,55 @@
         "north": {
           "texture": "#blue",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            1,
+            2,
+            15,
+            2.2
           ]
         },
         "south": {
           "texture": "#blue",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            1,
+            2,
+            15,
+            2.2
           ]
         },
         "east": {
           "texture": "#blue",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            5,
+            2,
+            11,
+            2.2
           ]
         },
         "west": {
           "texture": "#blue",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            5,
+            2,
+            11,
+            2.2
           ]
         },
         "up": {
           "texture": "#blue",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            1,
+            5,
+            15,
+            11
           ]
         },
         "down": {
           "texture": "#blue",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            1,
+            5,
+            15,
+            11
           ]
         }
       },

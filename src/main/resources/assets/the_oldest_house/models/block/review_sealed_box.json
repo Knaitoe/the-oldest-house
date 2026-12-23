@@ -1,8 +1,8 @@
 {
   "ambientocclusion": true,
   "textures": {
-    "reading_wood": "the_oldest_house:block/review_reading_wood",
-    "diary": "the_oldest_house:block/review_diary",
+    "s": "the_oldest_house:block/review_diary",
+    "w": "the_oldest_house:block/review_reading_wood",
     "particle": "the_oldest_house:block/review_reading_wood"
   },
   "elements": [
@@ -20,57 +20,57 @@
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            16,
+            1,
+            5,
+            15,
             16
           ],
-          "texture": "#reading_wood"
+          "texture": "#w"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            16,
+            1,
+            5,
+            15,
             16
           ],
-          "texture": "#reading_wood"
+          "texture": "#w"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            16,
+            1,
+            5,
+            15,
             16
           ],
-          "texture": "#reading_wood"
+          "texture": "#w"
         },
         "west": {
           "uv": [
-            0,
-            0,
-            16,
+            1,
+            5,
+            15,
             16
           ],
-          "texture": "#reading_wood"
+          "texture": "#w"
         },
         "up": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            1,
+            1,
+            15,
+            15
           ],
-          "texture": "#reading_wood"
+          "texture": "#w"
         },
         "down": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            1,
+            1,
+            15,
+            15
           ],
-          "texture": "#reading_wood"
+          "texture": "#w"
         }
       }
     },
@@ -86,59 +86,37 @@
         15
       ],
       "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#diary"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#diary"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#diary"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#diary"
-        },
         "up": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            12.5,
+            0.0,
+            14.5,
+            7.0
           ],
-          "texture": "#diary"
-        },
-        "down": {
+          "texture": "#s"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        6.5,
+        0.8
+      ],
+      "to": [
+        10,
+        11.2,
+        1
+      ],
+      "faces": {
+        "north": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            12.5,
+            4.5,
+            14.5,
+            6.85
           ],
-          "texture": "#diary"
+          "texture": "#s"
         }
       }
     }

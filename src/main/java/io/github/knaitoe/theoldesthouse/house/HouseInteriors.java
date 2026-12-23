@@ -656,7 +656,11 @@ final class HouseInteriors {
     // ------------------------------------------------------------------
 
     private static void rug(HouseCanvas c, HouseRugs.Rug rug) {
-        rug(c, rug.x0(), rug.y(), rug.z0(), rug.x1(), rug.z1(), rug.authoredBlock().defaultBlockState());
+        for (int x = rug.x0(); x <= rug.x1(); x++) {
+            for (int z = rug.z0(); z <= rug.z1(); z++) {
+                c.setIfAir(x, rug.y(), z, rug.laid(rug.authoredBlock(), x, z));
+            }
+        }
     }
 
     private static void rug(HouseCanvas c, int x0, int y, int z0, int x1, int z1, BlockState carpet) {

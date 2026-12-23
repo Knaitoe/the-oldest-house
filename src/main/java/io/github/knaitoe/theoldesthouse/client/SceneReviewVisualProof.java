@@ -25,7 +25,7 @@ public final class SceneReviewVisualProof extends Screen {
     public SceneReviewVisualProof(){super(Component.literal("Reviewed scene assets"));}
     @Override public void renderBackground(GuiGraphics g,int x,int y,float partial){}
     @Override public void render(GuiGraphics g,int x,int y,float partial){
-        var mc=Minecraft.getInstance();g.fill(0,0,width,height,0xFF252321);g.drawString(font,"Custom scene meshes / painted material UVs / original native costume stand",12,12,0xFFE8DFCF,false);g.flush();
+        var mc=Minecraft.getInstance();g.fill(0,0,width,height,0xFF252321);g.drawString(font,"The story details, the reading desk and the costume stand",12,12,0xFFE8DFCF,false);g.flush();
         var buffers=mc.renderBuffers().bufferSource();var kinds=VignetteDetailBlock.Kind.values();
         for(int i=0;i<kinds.length;i++){int column=i%8,row=i/8;int rows=(kinds.length+7)/8;float xx=12+column*(width-24)/8F,yy=36+row*(height-60)/(float)rows;
             var pose=g.pose();pose.pushPose();pose.translate(xx+36,yy+32,150);pose.scale(20,-20,20);pose.mulPose(Axis.XP.rotationDegrees(20));pose.mulPose(Axis.YP.rotationDegrees(25));

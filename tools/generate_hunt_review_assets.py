@@ -1,4 +1,8 @@
-"""Package the original painted material atlas into game UVs and native meshes."""
+"""Package the original painted material atlas into game UVs and native meshes.
+
+0.4.827: everything this sheet put on a model is drawn as pixel art by tools/draw_story_details.py now. Run again, this would put the
+painted squares back, so it no longer runs; it stays as the record of how they were cut.
+"""
 from pathlib import Path
 import json, re, shutil, sys
 import flicker
@@ -51,4 +55,4 @@ def run(sheet):
     # tools/draw_reading_desk.py writes its model.
     art=ROOT/'art/hunt_review_0455';art.mkdir(parents=True,exist_ok=True);shutil.copy2(sheet,art/'material-atlas.png')
     print(f'Packed {len(NAMES)} original painted materials and {len(PROPS)} distinct native prop meshes.')
-if __name__=='__main__':run(Path(sys.argv[1]))
+if __name__=='__main__':sys.exit('Superseded in 0.4.827 by tools/draw_story_details.py.')

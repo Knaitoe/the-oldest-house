@@ -1,7 +1,7 @@
 {
   "ambientocclusion": true,
   "textures": {
-    "fan_wallpaper": "the_oldest_house:block/hunt_fan_wallpaper",
+    "s": "the_oldest_house:block/hunt_fan_wallpaper",
     "particle": "the_oldest_house:block/hunt_fan_wallpaper"
   },
   "elements": [
@@ -19,12 +19,62 @@
       "faces": {
         "north": {
           "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#s"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        15.8
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            15.8,
+            16,
+            16.0
+          ],
+          "texture": "#s"
+        },
+        "down": {
+          "uv": [
             0,
             0,
             16,
+            0.2
+          ],
+          "texture": "#s"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0.2,
             16
           ],
-          "texture": "#fan_wallpaper"
+          "texture": "#s"
+        },
+        "west": {
+          "uv": [
+            15.8,
+            0,
+            16.0,
+            16
+          ],
+          "texture": "#s"
         },
         "south": {
           "uv": [
@@ -33,43 +83,7 @@
             16,
             16
           ],
-          "texture": "#fan_wallpaper"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#fan_wallpaper"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#fan_wallpaper"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#fan_wallpaper"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#fan_wallpaper"
+          "texture": "#s"
         }
       }
     }

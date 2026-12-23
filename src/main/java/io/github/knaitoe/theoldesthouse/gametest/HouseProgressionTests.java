@@ -2,6 +2,7 @@ package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.HouseBetweenRoom;
+import io.github.knaitoe.theoldesthouse.house.HouseBuilder;
 import io.github.knaitoe.theoldesthouse.house.HouseCalendar;
 import io.github.knaitoe.theoldesthouse.house.HouseConfig;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensionMirror;
@@ -209,6 +210,38 @@ public final class HouseProgressionTests {
                 "each rug keeps its pattern but changes to its paired palette");
         helper.assertTrue(changed > 0, "some carpet should have changed");
         helper.succeed();
+    }
+
+    /** 0.4.827: the great room has one rug with a border round it, not twelve small ones, and it is still one rug in its other colors. */
+    @GameTest(template = "empty", timeoutTicks = 2400)
+    public static void theGreatRoomsRugIsOneRug(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(48, 8, 148);
+        HouseBuilder.build(level, origin);
+        bordered(helper, level, origin, HouseRugs.GREAT_ROOM.authoredBlock());
+        HouseRugs.shift(level, origin);
+        bordered(helper, level, origin, HouseRugs.GREAT_ROOM.shiftedBlock());
+        helper.succeed();
+    }
+
+    private static void bordered(GameTestHelper helper, ServerLevel level, BlockPos origin, Block carpet) {
+        HouseRugs.Rug rug = HouseRugs.GREAT_ROOM;
+        int laid = 0;
+        for (int x = rug.x0(); x <= rug.x1(); x++) {
+            for (int z = rug.z0(); z <= rug.z1(); z++) {
+                BlockState state = level.getBlockState(origin.offset(x, rug.y(), z));
+                if (!state.is(carpet)) {
+                    continue; // something stands there
+                }
+                laid++;
+                String side = z == rug.z0() ? "north" : z == rug.z1() ? "south" : "";
+                String end = x == rug.x0() ? "west" : x == rug.x1() ? "east" : "";
+                String meant = side.isEmpty() && end.isEmpty() ? "center" : side + (side.isEmpty() || end.isEmpty() ? "" : "_") + end;
+                String rim = state.getProperties().stream().filter(p -> p.getName().equals("rim")).map(p -> state.getValue(p).toString().toLowerCase(java.util.Locale.ROOT)).findFirst().orElse("no border at all");
+                helper.assertTrue(rim.equals(meant), "The rug's piece at " + x + "," + z + " is its " + meant + ", and is laid with " + rim);
+            }
+        }
+        helper.assertTrue(laid >= 6, "The great room's rug is laid: " + laid + " pieces of " + carpet);
     }
 
     // ------------------------------------------------------------------

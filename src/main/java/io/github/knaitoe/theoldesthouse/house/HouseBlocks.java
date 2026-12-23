@@ -74,8 +74,10 @@ public final class HouseBlocks {
     public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.BlockItem> FURNITURE_ITEM = ITEMS.registerSimpleBlockItem(HOUSEHOLD_FURNITURE);
     public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.BlockItem> NOTE_ITEM = ITEMS.registerSimpleBlockItem(NOTE_SURFACE);
 
-    public static final DeferredBlock<CarpetBlock> GREAT_ROOM_RUG_AUTHORED = carpet("great_room_rug_authored", Blocks.BROWN_CARPET);
-    public static final DeferredBlock<CarpetBlock> GREAT_ROOM_RUG_SHIFTED = carpet("great_room_rug_shifted", Blocks.RED_CARPET);
+    public static final DeferredHolder<MapCodec<? extends Block>, MapCodec<HouseRugBlock>> HOUSE_RUG_TYPE =
+            BLOCK_TYPES.register("house_rug", () -> HouseRugBlock.CODEC);
+    public static final DeferredBlock<HouseRugBlock> GREAT_ROOM_RUG_AUTHORED = bordered("great_room_rug_authored", Blocks.BROWN_CARPET);
+    public static final DeferredBlock<HouseRugBlock> GREAT_ROOM_RUG_SHIFTED = bordered("great_room_rug_shifted", Blocks.RED_CARPET);
     public static final DeferredBlock<CarpetBlock> STUDY_RUG_AUTHORED = carpet("study_rug_authored", Blocks.RED_CARPET);
     public static final DeferredBlock<CarpetBlock> STUDY_RUG_SHIFTED = carpet("study_rug_shifted", Blocks.LIGHT_BLUE_CARPET);
     public static final DeferredBlock<CarpetBlock> PRINCIPAL_RUG_AUTHORED = carpet("principal_rug_authored", Blocks.RED_CARPET);
@@ -159,6 +161,11 @@ public final class HouseBlocks {
 
     private static DeferredBlock<CarpetBlock> carpet(String id, Block vanilla) {
         return BLOCKS.registerBlock(id, CarpetBlock::new,
+                BlockBehaviour.Properties.ofFullCopy(vanilla));
+    }
+
+    private static DeferredBlock<HouseRugBlock> bordered(String id, Block vanilla) {
+        return BLOCKS.registerBlock(id, HouseRugBlock::new,
                 BlockBehaviour.Properties.ofFullCopy(vanilla));
     }
 

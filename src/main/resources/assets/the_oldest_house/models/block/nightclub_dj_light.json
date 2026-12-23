@@ -1,9 +1,9 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
     "black": "minecraft:block/black_concrete",
     "warm": "minecraft:block/white_concrete",
-    "particle": "minecraft:block/black_concrete"
+    "particle": "the_oldest_house:block/nightclub_wall"
   },
   "elements": [
     {
@@ -21,55 +21,55 @@
         "north": {
           "texture": "#black",
           "uv": [
+            3,
             0,
-            0,
-            16,
-            16
+            13,
+            3
           ]
         },
         "south": {
           "texture": "#black",
           "uv": [
+            3,
             0,
-            0,
-            16,
-            16
+            13,
+            3
           ]
         },
         "east": {
           "texture": "#black",
           "uv": [
+            3,
             0,
-            0,
-            16,
-            16
+            13,
+            3
           ]
         },
         "west": {
           "texture": "#black",
           "uv": [
+            3,
             0,
-            0,
-            16,
-            16
+            13,
+            3
           ]
         },
         "up": {
           "texture": "#black",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            3,
+            3,
+            13,
+            13
           ]
         },
         "down": {
           "texture": "#black",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            3,
+            3,
+            13,
+            13
           ]
         }
       }
@@ -89,55 +89,55 @@
         "north": {
           "texture": "#warm",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            4,
+            3,
+            12,
+            3.1
           ]
         },
         "south": {
           "texture": "#warm",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            4,
+            3,
+            12,
+            3.1
           ]
         },
         "east": {
           "texture": "#warm",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            4,
+            3,
+            12,
+            3.1
           ]
         },
         "west": {
           "texture": "#warm",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            4,
+            3,
+            12,
+            3.1
           ]
         },
         "up": {
           "texture": "#warm",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            4,
+            4,
+            12,
+            12
           ]
         },
         "down": {
           "texture": "#warm",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            4,
+            4,
+            12,
+            12
           ]
         }
       },

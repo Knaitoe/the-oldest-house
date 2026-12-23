@@ -1,18 +1,9 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "wall": "the_oldest_house:block/nightclub_wall",
-    "floor": "the_oldest_house:block/nightclub_floor",
-    "speaker": "the_oldest_house:block/nightclub_speaker",
+    "s": "the_oldest_house:block/nightclub_pieces",
     "black": "minecraft:block/black_concrete",
-    "cloth": "minecraft:block/black_wool",
-    "metal": "minecraft:block/gray_concrete",
-    "pink": "minecraft:block/red_concrete",
-    "blue": "minecraft:block/blue_concrete",
-    "glass": "minecraft:block/glass",
-    "green": "minecraft:block/lime_concrete",
-    "water": "minecraft:block/blue_stained_glass",
-    "particle": "the_oldest_house:block/nightclub_wall"
+    "particle": "minecraft:block/black_concrete"
   },
   "elements": [
     {
@@ -28,58 +19,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#black",
           "uv": [
+            3,
             0,
-            0,
-            16,
-            16
-          ]
+            13,
+            2
+          ],
+          "texture": "#black"
         },
         "south": {
-          "texture": "#black",
           "uv": [
+            3,
             0,
-            0,
-            16,
-            16
-          ]
+            13,
+            2
+          ],
+          "texture": "#black"
         },
         "east": {
-          "texture": "#black",
           "uv": [
+            3,
             0,
-            0,
-            16,
-            16
-          ]
+            13,
+            2
+          ],
+          "texture": "#black"
         },
         "west": {
-          "texture": "#black",
           "uv": [
+            3,
             0,
-            0,
-            16,
-            16
-          ]
+            13,
+            2
+          ],
+          "texture": "#black"
         },
         "up": {
-          "texture": "#black",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            3,
+            3,
+            13,
+            13
+          ],
+          "texture": "#black"
         },
         "down": {
-          "texture": "#black",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            3,
+            3,
+            13,
+            13
+          ],
+          "texture": "#black"
         }
       }
     },
@@ -96,58 +87,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#glass",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            0.0,
+            0.0,
+            8.0,
+            0.2
+          ],
+          "texture": "#s"
         },
         "south": {
-          "texture": "#glass",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            0.0,
+            0.0,
+            8.0,
+            0.2
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#glass",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            0.0,
+            0.0,
+            8.0,
+            0.2
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#glass",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            0.0,
+            0.0,
+            8.0,
+            0.2
+          ],
+          "texture": "#s"
         },
         "up": {
-          "texture": "#glass",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            0.0,
+            0.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#s"
         },
         "down": {
-          "texture": "#glass",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            0.0,
+            0.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#s"
         }
       },
       "shade": false,

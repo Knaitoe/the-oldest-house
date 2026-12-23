@@ -1,7 +1,7 @@
 {
   "ambientocclusion": true,
   "textures": {
-    "family_board": "the_oldest_house:block/hunt_family_board",
+    "s": "the_oldest_house:block/hunt_family_board",
     "particle": "the_oldest_house:block/hunt_family_board"
   },
   "elements": [
@@ -19,12 +19,62 @@
       "faces": {
         "north": {
           "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#s"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        15
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
             0,
+            15,
+            16,
+            16
+          ],
+          "texture": "#s"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ],
+          "texture": "#s"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ],
+          "texture": "#s"
+        },
+        "west": {
+          "uv": [
+            15,
             0,
             16,
             16
           ],
-          "texture": "#family_board"
+          "texture": "#s"
         },
         "south": {
           "uv": [
@@ -33,43 +83,7 @@
             16,
             16
           ],
-          "texture": "#family_board"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#family_board"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#family_board"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#family_board"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#family_board"
+          "texture": "#s"
         }
       }
     }
