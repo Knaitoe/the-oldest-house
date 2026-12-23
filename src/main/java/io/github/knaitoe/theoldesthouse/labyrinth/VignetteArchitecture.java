@@ -53,8 +53,8 @@ public final class VignetteArchitecture {
         // 0.4.67: Proofrock is authored whole.
         case PRESERVED_CAVE->chapel();case DROWNED_TOWN->{ }case SHALLOWS->shore(false);
         case PHONE_CANOE->shore(true);
-        case SEANCE->{detail(7,3,-29,SceneDetailBlock.Kind.BOOKS,Direction.WEST);detail(7,3,-18,SceneDetailBlock.Kind.BOOKS,Direction.WEST);}
-        case WALLPAPER_NURSERY->{detail(-5,1,-23,SceneDetailBlock.Kind.BOOKS,Direction.SOUTH);detail(-5,3,-10,SceneDetailBlock.Kind.BOOKS,Direction.EAST);}
+        case SEANCE->{detail(10,3,-29,SceneDetailBlock.Kind.BOOKS,Direction.WEST);detail(10,3,-18,SceneDetailBlock.Kind.BOOKS,Direction.WEST);}
+        case WALLPAPER_NURSERY->{detail(-5,1,-23,SceneDetailBlock.Kind.BOOKS,Direction.SOUTH);detail(-8,3,-10,SceneDetailBlock.Kind.BOOKS,Direction.EAST);}
         // This room belongs to the player: its actual copied home is its architecture.
         case RED_ROOM->{ }default->{ }
     }}
@@ -69,7 +69,8 @@ public final class VignetteArchitecture {
         return switch(scene){
             case FLOORBOARDS->x==2&&z==-6&&y<=1||x==5&&z==-1&&y<=1;
             case MODEL_HOME->x<=-10&&x>=-21&&z>=-15&&z<=-11;
-            case MOTHER_DEN->(x>=-6&&x<=0&&z<=-9&&z>=-24)||(Math.abs(x)<=2&&z>=-22&&z<=-18);
+            // 0.4.827: up to the beams under the ceiling, which had stopped in the air over the stair and the gallery.
+            case MOTHER_DEN->y<12&&((x>=-6&&x<=0&&z<=-9&&z>=-24)||(Math.abs(x)<=2&&z>=-22&&z<=-18));
             case HOSPITAL->Math.abs(x)<=2&&z>=-16&&z<=-12;
             case KAREN_ROOM->Math.abs(x)<=3&&z>=-15&&z<=-6;
             // The route, (0.4.71) the stone's wall, the passage behind it and the low chamber, and (0.4.73) both winding crawls.
@@ -103,7 +104,9 @@ public final class VignetteArchitecture {
     }
     private void detail(int x,int y,int z,SceneDetailBlock.Kind kind){detail(x,y,z,kind,Direction.NORTH);}
     private void table(int x,int y,int z,SceneDetailBlock.Kind kind){furniture(x,y,z,WALNUT_DESK,Direction.SOUTH);detail(x,y+1,z,kind);}
-    private void cabinet(int x,int y,int z,SceneDetailBlock.Kind kind){furniture(x,y,z,CHEST_OF_DRAWERS,Direction.SOUTH);detail(x,y+1,z,kind);}
+    private void cabinet(int x,int y,int z,SceneDetailBlock.Kind kind){cabinet(x,y,z,kind,Direction.SOUTH);}
+    /** A chest of drawers stands with its back to a wall: it looks {@code facing}, away from it (0.4.827). */
+    private void cabinet(int x,int y,int z,SceneDetailBlock.Kind kind,Direction facing){furniture(x,y,z,CHEST_OF_DRAWERS,facing);detail(x,y+1,z,kind,facing.getOpposite());}
     private void wardBed(int x,int z){
         if(rugsOnly)return;
         var foot=p(x,0,z);var head=foot.north();
@@ -132,7 +135,7 @@ public final class VignetteArchitecture {
     }
     private void floorboards(){
         wainscot(-6,6,-10,0,3,Blocks.DARK_OAK_PLANKS,Blocks.STRIPPED_DARK_OAK_WOOD);
-        cabinet(4,0,-8,CROCK);table(-4,0,-3,INK_PAPERS);detail(-3,1,-9,TABLE_LAMP);
+        cabinet(5,0,-8,CROCK,Direction.WEST);table(-4,0,-3,INK_PAPERS);detail(-3,1,-9,TABLE_LAMP);
         furniture(-3,0,-4,CANE_CHAIR,Direction.NORTH);detail(-4,0,-5,SHOES);
         detail(5,2,-5,CLOCK,Direction.WEST);detail(-5,2,-8,FRAME,Direction.EAST);
         rug(-1,1,-4,-2,Blocks.BROWN_CARPET,Blocks.RED_CARPET);detail(4,0,-3,BLANKET);
@@ -140,7 +143,7 @@ public final class VignetteArchitecture {
     }
     private void childRoom(){
         wainscot(-6,6,-13,0,3,Blocks.BIRCH_PLANKS,Blocks.STRIPPED_BIRCH_WOOD);
-        cabinet(4,0,-10,TOYS);furniture(-5,0,-8,BEDSIDE_TABLE,Direction.EAST);detail(-5,1,-8,TABLE_LAMP);
+        cabinet(5,0,-10,TOYS,Direction.WEST);furniture(-5,0,-8,BEDSIDE_TABLE,Direction.EAST);detail(-5,1,-8,TABLE_LAMP);
         detail(-4,0,-9,SHOES);detail(5,2,-9,FRAME,Direction.WEST);
         table(4,0,-5,INK_PAPERS);detail(4,1,-8,BOOKS);pendant(0,3,-6,4);
         // The open middle remains available to the dynamically placed wardrobe and clap cues.
@@ -150,7 +153,7 @@ public final class VignetteArchitecture {
         if(l.getBlockState(p(0,0,1)).is(Blocks.DARK_OAK_PLANKS)&&l.getBlockState(p(0,1,1)).is(Blocks.DARK_OAK_PLANKS))
             LabyrinthBuilder.placeDoor(l,p(0,0,1),Direction.SOUTH);
         wainscot(-8,8,-25,1,5,Blocks.DARK_OAK_PLANKS,Blocks.STRIPPED_DARK_OAK_WOOD);
-        table(6,0,-10,INK_PAPERS);cabinet(6,0,-4,TEA_SET);furniture(5,0,-6,FLORAL_ARMCHAIR,Direction.WEST);
+        table(6,0,-10,INK_PAPERS);cabinet(7,0,-4,TEA_SET,Direction.WEST);furniture(5,0,-6,FLORAL_ARMCHAIR,Direction.WEST);
         furniture(2,0,-9,FOOTSTOOL,Direction.NORTH);detail(-6,2,-2,FRAME,Direction.EAST);
         detail(7,2,-8,CLOCK,Direction.WEST);table(-5,0,-2,TABLE_LAMP);detail(5,0,-2,SHOES);
         rug(-2,2,-11,-4,Blocks.BROWN_CARPET,Blocks.RED_CARPET);
@@ -170,7 +173,8 @@ public final class VignetteArchitecture {
         for(int z:new int[]{-4,-8,-12,-20})for(int x:new int[]{-9,9})detail(x,3,z,z==-8?CROCK:BOOKS);
         for(int z:new int[]{-3,-9,-16,-24})for(int x:new int[]{-10,10})for(int y=0;y<=12;y++)trim(x,y,z,Blocks.STRIPPED_DARK_OAK_WOOD);
         for(int z:new int[]{-3,-16,-24})for(int x=-9;x<=9;x++)add(x,12,z,Blocks.DARK_OAK_PLANKS);
-        cabinet(7,0,-6,BOOKS);cabinet(7,0,-7,CROCK);table(-7,0,-4,TEA_SET);
+        // Between the frames, which hang at every other block: what stands on them hides none.
+        cabinet(8,0,-6,BOOKS,Direction.WEST);cabinet(8,0,-8,CROCK,Direction.WEST);table(-7,0,-4,TEA_SET);
         detail(6,0,-3,BLANKET);detail(-7,0,-6,CRATE);detail(7,0,-15,SATCHEL);
         table(7,0,-22,TABLE_LAMP);pendant(0,11,-6,14);pendant(6,10,-18,14);
     }

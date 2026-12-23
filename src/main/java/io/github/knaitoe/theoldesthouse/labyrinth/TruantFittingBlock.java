@@ -59,7 +59,7 @@ public final class TruantFittingBlock extends HorizontalDirectionalBlock {
             case WEDGE->box(f,2,0,2,13,3,14);
             case HATCH->s.getValue(STAGE)==0?box(f,0,0,13,16,16,16):box(f,0,13,0,16,16,16);
             case SPLIT->Shapes.or(box(f,0,0,13,7,16,16),box(f,9,0,13,16,16,16));
-            case BOUGH->box(f,0,1,6,16,15,10);
+            case BOUGH->box(f,1,1,1,15,15,16);
             case PAGE->Block.box(2,0,2.5,14,1,14);
             case BLOTTER->Block.box(1,0,2,15,1,14);
             case PIGEONHOLES->Shapes.block();

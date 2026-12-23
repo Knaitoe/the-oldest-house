@@ -84,6 +84,24 @@ public final class LiteraryTests {
             h.runAfterDelay(40,()->{var after=f.own(p,place);h.assertTrue(after.getInt("Knocks")==1&&after.getInt("Echoes")==1,"one knock back is answered once: "+after.getInt("Knocks")+"/"+after.getInt("Echoes"));
                 NeoForge.EVENT_BUS.post(new PlayerInteractEvent.LeftClickBlock(p,b.offset(-6,0,-23),Direction.EAST,PlayerInteractEvent.LeftClickBlock.Action.START));h.assertTrue(f.own(p,place).getInt("Knocks")==1,"a knock anywhere else is not an answer");h.succeed();});});}
     @AfterBatch(batch="literary_hill_answer") public static void hillAnswerDone(ServerLevel l){close();}
+    /**
+     * 0.4.827: the cold spot inside the left nursery's door was powder snow with nothing under it. Whoever walked in sank through the floor,
+     * into the hollow under the room, and no way leads out of that. The snow is trodden hard now. In a House that stands already it is
+     * put right as soon as somebody is there, and a reader who is down in the hollow is set on the nursery's floor again.
+     */
+    @GameTest(template="empty",batch="literary_hill_cold",timeoutTicks=2400)
+    public static void whoeverWalksIntoTheColdNurseryStaysOnItsFloor(GameTestHelper h){
+        var f=new Fixture(h);var place=LabyrinthPlace.HILL_NURSERY;var p=f.player("hill_cold",place);var b=f.base(place);
+        ScenePolish.polishOnce(f.in,f.origin,place);
+        java.util.function.Supplier<Vec3> rel=()->p.position().subtract(Vec3.atLowerCornerOf(b));
+        h.startSequence().thenExecute(()->{f.at(p,place,-1.5,0,-15.5);p.setNoGravity(false);})
+            .thenExecuteFor(60,()->{p.setYRot(90);p.travel(new Vec3(0,0,1));})
+            .thenExecute(()->h.assertTrue(rel.get().y>-.01&&rel.get().x<-5.7,"a reader walks in over the cold spot: "+rel.get()))
+            .thenExecute(()->{p.setNoGravity(true);f.in.setBlock(b.offset(-5,-1,-16),Blocks.POWDER_SNOW.defaultBlockState(),3);f.at(p,place,-9.5,-5,-15.5);})
+            .thenWaitUntil(()->h.assertTrue(rel.get().y>-.01&&!f.in.getBlockState(b.offset(-5,-1,-16)).is(Blocks.POWDER_SNOW),"an older House is put right, and the reader is up again: "+rel.get()))
+            .thenExecute(()->h.assertTrue(f.in.noCollision(p,p.getBoundingBox())&&rel.get().x<-4&&rel.get().z>-24&&rel.get().z<-10,"they stand free in the nursery: "+rel.get())).thenSucceed();
+    }
+    @AfterBatch(batch="literary_hill_cold") public static void hillColdDone(ServerLevel l){close();}
     /** 0.4.105: standing still through the chime costs nothing; moving puts the reader back a room, once a chime. */
     @GameTest(template="empty",batch="literary_masque_chime",timeoutTicks=2400)
     public static void movingWhileTheClockSpeaksPutsTheReaderBackARoom(GameTestHelper h){
@@ -275,6 +293,21 @@ public final class LiteraryTests {
         });
     }
     @AfterBatch(batch="literary_thin_structures") public static void thinStructuresDone(ServerLevel l){close();}
+    /** 0.4.827: each cell of Bly's rugs was a small rug of its own, border and all, nine of them side by side. */
+    @GameTest(template="empty",batch="literary_bly_rugs",timeoutTicks=2400)
+    public static void everyRugAtBlyIsOneRugWithABorderRoundIt(GameTestHelper h){
+        var f=new Fixture(h);var bly=LabyrinthPlace.BLY_ROUTE;f.build(bly);var b=f.base(bly);var l=f.in;
+        h.succeedWhen(()->{int cells=0;
+            for(int x=-13;x<=13;x++)for(int z=-36;z<=-1;z++){var at=b.offset(x,0,z);var s=l.getBlockState(at);if(!ManorBlock.is(s,ManorBlock.Kind.RUG))continue;cells++;
+                var open=EnumSet.noneOf(Direction.class);for(var d:Direction.Plane.HORIZONTAL)if(!ManorBlock.is(l.getBlockState(at.relative(d)),ManorBlock.Kind.RUG))open.add(d);
+                var way=s.getValue(ManorBlock.FACING);
+                // As the four pieces are drawn: the old small rug with a border on every side, the field, an edge, and a corner.
+                var border=switch(s.getValue(ManorBlock.STAGE)){case 0->EnumSet.copyOf(Direction.Plane.HORIZONTAL.stream().toList());case 1->EnumSet.noneOf(Direction.class);case 2->EnumSet.of(way);default->EnumSet.of(way,way.getCounterClockWise());};
+                h.assertTrue(border.equals(open),"the rug's cell at "+x+","+z+" lies open to "+open+" and has its border to "+border);}
+            h.assertTrue(cells>=39,"Bly has its four rugs, "+cells+" cells of them");
+        });
+    }
+    @AfterBatch(batch="literary_bly_rugs") public static void blyRugsDone(ServerLevel l){close();}
     @GameTest(template="empty")
     public static void theOldManTellsOnePartForEachWholeNameAnsweredOnAVisit(GameTestHelper h){
         var own=new CompoundTag();own.putString("Name","Elias");own.putInt("Visit",1);

@@ -110,6 +110,8 @@ public final class YardFields {
         for(int col=-14;col<=14;col++)put(l,b,col,0,-25,Blocks.OAK_FENCE.defaultBlockState().setValue(FenceBlock.EAST,true).setValue(FenceBlock.WEST,true));
         for(int gate:GATES){
             put(l,b,gate,0,-25,Blocks.OAK_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING,Direction.NORTH));
+            // 0.4.827: each gate hangs between two posts, and its latch lies on the right-hand one; the latches had hung over the fence.
+            for(int side:new int[]{-1,1})for(int y=0;y<=1;y++)put(l,b,gate+side,y,-25,Blocks.STRIPPED_OAK_LOG.defaultBlockState());
             put(l,b,gate+1,1,-24,YardBlock.of(YardBlock.Kind.GATE_LATCH,Direction.SOUTH,0));
         }
         // All gates enter the pasture. Only the aligned line continues into the dip and under the hill beyond.

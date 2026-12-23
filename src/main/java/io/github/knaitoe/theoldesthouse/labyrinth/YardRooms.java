@@ -11,6 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
@@ -132,7 +133,7 @@ public final class YardRooms {
         // And over the apron's rim, so the clearing's edge is branches against the sky, not a wall.
         for(int x=-APRON_R;x<=APRON_R;x++)for(int z=APRON.getZ()-APRON_R;z<=APRON.getZ()+APRON_R;z++){
             double d=Math.hypot(x,z-APRON.getZ());if(d<APRON_R-.6||d>APRON_R+.5||rnd.nextInt(10)>=4)continue;
-            for(int y=3+rnd.nextInt(2);y<=5+rnd.nextInt(3);y++)if(l.getBlockState(b.offset(x,y,z)).isAir())set(l,b,x,y,z,leaves());
+            boolean held=held(l,b,x,z);for(int y=3+rnd.nextInt(2);y<=5+rnd.nextInt(3);y++)if(held&&l.getBlockState(b.offset(x,y,z)).isAir())set(l,b,x,y,z,leaves());
         }
         // The sky over the crowns, where passing headlights sweep.
         box(l,b,-20,SWEEP_Y,-40,48,14,-26,air());
@@ -160,8 +161,14 @@ public final class YardRooms {
     static void overhang(ServerLevel l,BlockPos b,Random rnd,int x0,int z0,int x1,int z1){
         for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++){
             if(x!=x0&&x!=x1&&z!=z0&&z!=z1)continue;
-            if(rnd.nextInt(10)<4)for(int y=3+rnd.nextInt(2);y<=5+rnd.nextInt(3);y++)if(l.getBlockState(b.offset(x,y,z)).isAir())set(l,b,x,y,z,leaves());
+            if(rnd.nextInt(10)>=4)continue;
+            boolean held=held(l,b,x,z);for(int y=3+rnd.nextInt(2);y<=5+rnd.nextInt(3);y++)if(held&&l.getBlockState(b.offset(x,y,z)).isAir())set(l,b,x,y,z,leaves());
         }
+    }
+    /** 0.4.827: a branch reaches out only where the trees hold it, leaves or a trunk beside it at its own height; columns of leaves had hung alone over the drive. */
+    private static boolean held(ServerLevel l,BlockPos b,int x,int z){
+        for(int y=4;y<=5;y++)for(var side:Direction.Plane.HORIZONTAL){var s=l.getBlockState(b.offset(x,y,z).relative(side));if(s.is(BlockTags.LEAVES)||s.is(BlockTags.LOGS))return true;}
+        return false;
     }
     static void doors(ServerLevel l,BlockPos b){
         doors(l,b,TURNAROUND);

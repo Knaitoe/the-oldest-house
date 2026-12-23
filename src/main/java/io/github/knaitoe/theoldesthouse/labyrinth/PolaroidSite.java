@@ -187,6 +187,8 @@ public final class PolaroidSite {
         box(l,b,-14,3,-71,14,12,-71,wall);box(l,b,-1,3,-71,1,5,-71,AIR);
         box(l,b,-3,8,-70,3,11,-68,AIR);box(l,b,-4,8,-71,4,12,-67,wall);box(l,b,-3,8,-70,3,11,-68,AIR);
         set(l,b,PORT,AIR);set(l,b,PROJECTOR,fit(PolaroidBlock.Kind.PROJECTOR,Direction.NORTH,0));
+        // 0.4.827: on its stand; the booth's floor is a block below the port, and the projector had hung before it.
+        set(l,b,PROJECTOR.getX(),PROJECTOR.getY()-1,PROJECTOR.getZ(),fit(PolaroidBlock.Kind.PROJECTOR,Direction.NORTH,2));
         // The rows, K at the back to A at the front, with an aisle down the middle and a light at each row's end.
         for(int i=0;i<ROWS.length();i++){int z=rowZ(i);
             for(int x=-9;x<=9;x++)if(Math.abs(x)>=2)set(l,b,x,3,z,fit(PolaroidBlock.Kind.SEAT,Direction.NORTH,0));

@@ -236,7 +236,7 @@ public final class ZampanoApartment {
         // ---- the bathroom: toilet and basin, a towel, no mirror
         set(l, b, -6, 0, -27, ServiceFittingBlock.of(ServiceFittingBlock.Kind.TOILET, Direction.EAST));
         set(l, b, -6, 0, -30, ServiceFittingBlock.of(ServiceFittingBlock.Kind.BASIN, Direction.EAST));
-        set(l, b, -3, 0, -30, ServiceFittingBlock.of(ServiceFittingBlock.Kind.SOAP, Direction.NORTH));
+        set(l, b, -5, 1, -30, ServiceFittingBlock.of(ServiceFittingBlock.Kind.SOAP, Direction.SOUTH));
         detail(l, b, -3, 1, -27, SceneDetailBlock.Kind.TOWELS, Direction.WEST);
         // ---- the study: shelves on the west wall, desks crowded with drafts, his reading desk with the survey on it
         for (int z : new int[]{-29, -30, -33, -34, -36, -37}) for (int y = 0; y <= 2; y++) set(l, b, -11, y, z, Blocks.BOOKSHELF.defaultBlockState());
@@ -262,7 +262,7 @@ public final class ZampanoApartment {
         // the two chests at the foot of the paper wall
         NovelRooms.bed(l, b.offset(10, 0, -34), Blocks.BROWN_BED, Direction.EAST);
         furniture(l, b, 11, 0, -33, HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE, Direction.WEST);
-        furniture(l, b, 4, 0, -30, HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS, Direction.SOUTH);detail(l, b, 4, 1, -30, SceneDetailBlock.Kind.COAT, Direction.SOUTH);
+        furniture(l, b, 4, 0, -30, HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS, Direction.NORTH);detail(l, b, 4, 2, -30, SceneDetailBlock.Kind.COAT, Direction.NORTH);
         furniture(l, b, 10, 0, -30, HouseholdFurnitureBlock.Kind.CANE_CHAIR, Direction.SOUTH);detail(l, b, 11, 2, -31, SceneDetailBlock.Kind.COAT, Direction.WEST);
         for (int x : new int[]{7, 8}) furniture(l, b, x, 0, -37, HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS, Direction.SOUTH);
         // The trunk, the marks in the floor beside it, and the readers' appointments inside.

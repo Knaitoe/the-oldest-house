@@ -67,7 +67,8 @@ public final class PolybiusSite {
 
     public static void build(ServerLevel l,BlockPos b){
         var air=Blocks.AIR.defaultBlockState();
-        BuildBlocks.box(l,b.offset(-SIDE-1,-1,FAR-1),b.offset(SIDE+1,HIGH,0),mat("wall"),F);
+        // 0.4.827: the front wall as well, on the line the way in is laid in: both corners beside it had shown bare filling.
+        BuildBlocks.box(l,b.offset(-SIDE-1,-1,FAR-1),b.offset(SIDE+1,HIGH,1),mat("wall"),F);
         for(int z=FAR;z<=0;z++)for(int x=-SIDE;x<=SIDE;x++){
             set(l,b,x,-1,z,mat("carpet"));set(l,b,x,HIGH,z,mat("ceiling"));
             for(int y=0;y<HIGH;y++)set(l,b,x,y,z,air);

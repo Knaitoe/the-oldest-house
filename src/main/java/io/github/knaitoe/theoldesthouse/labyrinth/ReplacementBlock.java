@@ -41,7 +41,7 @@ public final class ReplacementBlock extends HorizontalDirectionalBlock {
         return switch(s.getValue(KIND)){
             case BOARDS,BOARD_DOOR,CRATE_SIDE->Shapes.block();
             case CRATE->s.getValue(STAGE)==0?Shapes.block():box(f,0,0,15,2,16,16);
-            case POSTER->box(f,2,2,15,14,14,16);
+            case POSTER->box(f,2,2,21,14,14,22); // 0.4.827: on the pole behind its cell, not in the air beside it
             case LAMP->Block.box(4,0,4,12,6,12);
             case MAILBOX->Block.box(4,0,3,12,14,13);
             case COLLARS->box(f,0,6,14,16,14,16);

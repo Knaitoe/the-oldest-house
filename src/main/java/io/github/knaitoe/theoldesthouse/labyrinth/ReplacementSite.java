@@ -70,7 +70,8 @@ public final class ReplacementSite {
     /** A boarded house: siding, a slab roof with a ridge, the door and every window boarded, and a path to the sidewalk. */
     static void house(ServerLevel l,BlockPos b,int x0,int x1,int z0,int z1,Direction faces,String paint){
         box(l,b,x0,0,z0,x1,3,z1,mat(paint));box(l,b,x0-1,4,z0-1,x1+1,4,z1+1,Blocks.DARK_OAK_SLAB.defaultBlockState());
-        int ridgeX=(x0+x1)/2;box(l,b,ridgeX,5,z0,ridgeX+1,5,z1,Blocks.DARK_OAK_SLAB.defaultBlockState());
+        // 0.4.827: the ridge is the roof's own middle, a half block higher; it had hovered over it.
+        int ridgeX=(x0+x1)/2;box(l,b,ridgeX,4,z0-1,ridgeX+1,4,z1+1,Blocks.DARK_OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,net.minecraft.world.level.block.state.properties.SlabType.DOUBLE));
         int front=faces==Direction.EAST?x1:x0,mid=(z0+z1)/2;
         set(l,b,front,0,mid,ReplacementBlock.of(BOARD_DOOR,faces,0));set(l,b,front,1,mid,ReplacementBlock.of(BOARD_DOOR,faces,1));
         for(int z:new int[]{mid-2,mid+2})set(l,b,front,1,z,ReplacementBlock.of(BOARDS,faces));

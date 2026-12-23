@@ -2539,8 +2539,8 @@ def sign_model(stage):
     if stage == 0:
         return model([pole], t, 'sign_pole')
     board = 'b' if stage == 1 else 'n'
-    e = [pole if stage == 1 else element([6, 0, 6], [10, 1, 10], {'north': 'p', 'south': 'p', 'east': 'p', 'west': 'p'}),
-         element([-16, 0, 6.5], [32, 16, 9.5], {'north': board, 'south': board, 'east': 'r', 'west': 'r', 'down': 'r', 'up': 'r'},
+    # 0.4.827: the pole ends under the boards. It ran up through them half a pixel out on either side, over the middle of the prices.
+    e = [element([-16, 0, 6.5], [32, 16, 9.5], {'north': board, 'south': board, 'east': 'r', 'west': 'r', 'down': 'r', 'up': 'r'},
                  uv={'north': [0, 0, 16, 16], 'south': [0, 0, 16, 16], 'east': [0, 0, 3, 16], 'west': [0, 0, 3, 16], 'up': [0, 0, 16, 3], 'down': [0, 0, 16, 3]})]
     if stage == 2:
         # The trim caps the board, lying on its top edge rather than over it, so its ends do not share the board's ends.

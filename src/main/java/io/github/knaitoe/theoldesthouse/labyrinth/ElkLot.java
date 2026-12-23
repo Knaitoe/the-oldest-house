@@ -84,7 +84,7 @@ public final class ElkLot {
         void pole(int x,int z){for(int y=0;y<=6;y++)set(x,y,z,Blocks.DARK_OAK_LOG);for(int dz:new int[]{-1,1})set(x,6,z+dz,Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS,Direction.Axis.Z));}
         /** 0.4.286: a corrugated steel grain bin, five across, under a shallow cone with a cap. */
         void bin(int cx,int cz){for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){int d2=dx*dx+dz*dz;if(d2>5)continue;boolean wall=d2>=4;
-            for(int y=0;y<=5;y++)if(wall||y==0)set(cx+dx,y,cz+dz,Blocks.IRON_BLOCK);if(d2<=2)set(cx+dx,6,cz+dz,Blocks.SMOOTH_STONE_SLAB);}
+            for(int y=0;y<=5;y++)if(wall||y==0)set(cx+dx,y,cz+dz,Blocks.IRON_BLOCK);if(d2<=2)set(cx+dx,6,cz+dz,d2==0?Blocks.SMOOTH_STONE:Blocks.SMOOTH_STONE_SLAB);} // 0.4.827: a full cap in the middle; the rod had hovered over a slab
             set(cx,7,cz,Blocks.LIGHTNING_ROD);set(cx-2,1,cz,Blocks.IRON_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.FACING,Direction.WEST).setValue(TrapDoorBlock.OPEN,true));}
         void oak(int x,int z,int h){for(int y=0;y<h;y++)set(x,y,z,Blocks.OAK_LOG);for(int y=h-2;y<=h+1;y++){int r=y>=h+1?1:2;for(int dx=-r;dx<=r;dx++)for(int dz=-r;dz<=r;dz++)if((dx!=0||dz!=0||y>=h)&&!(Math.abs(dx)==2&&Math.abs(dz)==2))leaves(x+dx,y,z+dz,Blocks.OAK_LEAVES);}}
     }

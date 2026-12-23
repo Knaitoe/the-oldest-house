@@ -21,7 +21,8 @@ import net.minecraft.world.phys.shapes.*;
  * <li>STEPS: the back step, bare with shoots at its edges (0), grown over (1), and gone under (2).</li>
  * <li>FLOOR: the kitchen floor over its boards: flat (0), a ridge (1), a tent with shoots in the gap (2), heaved and broken (3).</li>
  * <li>FRAME: the kitchen window, square (0), bowing in at the sill (1), split with shoots through the pane (2).</li>
- * <li>WASHING: on the line, a sheet (0), a shirt (1), a towel (2), a small dress (3). LINE: the bare line.</li>
+ * <li>WASHING: on the line, a sheet (0), a shirt (1), a towel (2), a small dress (3). LINE: the bare line (0), the head of its post with the line
+ * made fast to it (1), the post's foot (2).</li>
  * <li>TABLE: the kitchen table's west (0) and east (1) halves. UP_TABLE: the girls' card table's halves.</li>
  * <li>COUNTER: the kitchen counter by the hall door. SPADE: a spade standing in the ground. NOTE: the Saturday list on the gate post.</li>
  * <li>DRAWING: a child's drawing held by a magnet to the fridge door behind it. BASKET: the washing basket, empty (0) and full (1).</li>
@@ -51,9 +52,10 @@ public final class GrowingBlock extends HorizontalDirectionalBlock {
             case STEPS->Block.box(0,0,0,16,st==2?12:8,16);
             case FLOOR->Block.box(0,0,0,16,new int[]{1,4,9,14}[st],16);
             case FRAME->f.getAxis()==Direction.Axis.Z?Block.box(0,0,6,16,16,10):Block.box(6,0,0,10,16,16);
-            case WASHING,LINE->f.getAxis()==Direction.Axis.Z?Block.box(0,1,7,16,16,9):Block.box(7,1,0,9,16,16);
-            case TABLE->Block.box(0,12,0,16,14,16);
-            case UP_TABLE->Block.box(0,10,0,16,12,16);
+            case WASHING,LINE->st>0&&s.getValue(KIND)==Kind.LINE?Block.box(6,0,6,10,16,10):f.getAxis()==Direction.Axis.Z?Block.box(0,1,7,16,16,9):Block.box(7,1,0,9,16,16);
+            // 0.4.827: with their legs; only the tops were outlined, which hung in the air under a look.
+            case TABLE->Shapes.or(Block.box(0,12,0,16,14,16),st==1?Block.box(12,0,1,14,12,3):Block.box(1,0,1,3,12,3),st==1?Block.box(12,0,13,14,12,15):Block.box(1,0,13,3,12,15));
+            case UP_TABLE->Shapes.or(Block.box(0,10,0,16,12,16),st==1?Block.box(11,0,2,13,10,4):Block.box(2,0,2,4,10,4),st==1?Block.box(11,0,12,13,10,14):Block.box(2,0,12,4,10,14));
             case COUNTER->Shapes.block();
             case SPADE->Block.box(5,0,7,11,16,9);
             case NOTE->Block.box(4,0,4,12,16,12);
@@ -64,7 +66,8 @@ public final class GrowingBlock extends HorizontalDirectionalBlock {
     /** The shoots, the washing, the line and the drawing are walked through; the tables are walked under; the rest stand. */
     @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){
         return switch(s.getValue(KIND)){
-            case SHOOT,WASHING,LINE,DRAWING->Shapes.empty();
+            case SHOOT,WASHING,DRAWING->Shapes.empty();
+            case LINE->s.getValue(STAGE)==0?Shapes.empty():getShape(s,l,p,c);
             case TABLE->Shapes.or(Block.box(0,12,0,16,14,16),Block.box(1,0,1,15,12,15));
             case UP_TABLE->Shapes.or(Block.box(0,10,0,16,12,16),Block.box(2,0,2,14,10,14));
             case SPADE->Block.box(6,0,7,10,16,9);

@@ -47,12 +47,14 @@ public final class WritingCommands {
         give(player,book);source.sendSuccess(()->Component.literal("Gave one correspondence specimen. Reading progress is unchanged."),false);return 1;
     }
     private static int giveFurniture(CommandSourceStack source,ServerPlayer player) {
+        int given=0;
         for(var kind:HouseholdFurnitureBlock.Kind.values()) {
+            if(kind.cell())continue;given++;
             ItemStack piece=new ItemStack(HouseBlocks.FURNITURE_ITEM.get());
             piece.set(net.minecraft.core.component.DataComponents.BLOCK_STATE,new net.minecraft.world.item.component.BlockItemStateProperties(java.util.Map.of("kind",kind.getSerializedName())));
             piece.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,Component.literal(kind.getSerializedName().replace('_',' '))); give(player,piece);
         }
-        source.sendSuccess(()->Component.literal("Gave twelve placeable furniture samples."),false);return HouseholdFurnitureBlock.Kind.values().length;
+        int count=given;source.sendSuccess(()->Component.literal("Gave "+count+" placeable furniture samples."),false);return count;
     }
 
     private static int giveSamples(CommandSourceStack source, ServerPlayer player) throws CommandSyntaxException {

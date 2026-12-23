@@ -153,8 +153,20 @@ def textures():
     t = {f'arrow_{d}': arrow(d) for d in range(3)}
     t.update({f'paper_{k}': paper(k) for k in range(3)})
     t.update({'blotter_0': blotter(False), 'blotter_1': blotter(True), 'pigeonholes': pigeonholes(), 'oak': noisy(['#3e2a18', '#382614', '#44301c'], 3596)})
-    t.update({'pipe_0': iron_pipe(0), 'pipe_1': iron_pipe(1), 'plume': plume(), 'iron': lever_iron(), 'grip': grip(), 'boards': boards(), 'leaf': noisy(['#324228','#3d502e','#4a5c36'],3161)})
+    t.update({'pipe_0': iron_pipe(0), 'pipe_1': iron_pipe(1), 'plume': plume(), 'iron': lever_iron(), 'grip': grip(), 'boards': boards(), 'leaf': leaves(), 'twig': noisy(['#6b5a44','#5a4a37','#7a6850'],3163)})
     return {f'block/truant_service/{k}.png': v for k, v in t.items()}
+
+
+def leaves():
+    """0.4.827: a spray of birch leaves, see-through between them, in the four greens the game gives its birches. The boughs of the
+    windbreak had been flat boards of solid green, standing off their trunks like doors."""
+    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); rnd = random.Random(8271)
+    for n in range(64):
+        x, y, wide = rnd.randrange(16), rnd.randrange(16), rnd.random() < .6
+        for k, ink in enumerate(('#5b793d', '#4c6432', '#44582d') if n % 3 else ('#4c6432', '#44582d', '#384725')):
+            dx, dy = ((k, 0) if k < 2 else (rnd.randrange(2), 1)) if wide else ((0, k) if k < 2 else (1, rnd.randrange(2)))
+            im.putpixel(((x + dx) % 16, (y + dy) % 16), tuple(int(ink[i:i + 2], 16) for i in (1, 3, 5)) + (255,))
+    return im
 
 
 def model(elements, textures, particle):
@@ -189,9 +201,11 @@ def fitting_models():
         m[f'stock_chain_{stage}'] = model([element([2,7,14],[14,9,16],{'all':'i'})] if stage == 0 else [element([6,0,14],[8,13,16],{'all':'i'})], {'i':'iron'}, 'iron')
     m['split_0'] = model([element([0,0,13],[7,16,16],{'all':'b'}),element([9,0,13],[16,16,16],{'all':'b'})], {'b':'boards'}, 'boards')
     for stage in range(3):
-        e=element([0,0,7],[16,16,9],{'all':'l'})
-        if stage:e['rotation']={'origin':[8,0,8],'axis':'z','angle':-22.5 if stage==2 else 22.5,'rescale':False}
-        m[f'bough_{stage}']=model([e],{'l':'leaf'},'leaf')
+        # A twig out of the trunk behind it and three sprays of leaves on it; the wind lifts the whole of it, or bears it down.
+        els = [element([7, 7, 9], [9, 9, 16], {'all': 't'}), element([1, 4, 3], [15, 12, 12], {'all': 'l'}), element([4, 1, 1], [12, 4, 9], {'all': 'l'}), element([3, 12, 5], [12, 15, 14], {'all': 'l'})]
+        for one in els if stage else ():
+            one['rotation'] = {'origin': [8, 8, 16], 'axis': 'x', 'angle': 22.5 if stage == 1 else -22.5, 'rescale': False}
+        m[f'bough_{stage}'] = model(els, {'l': 'leaf', 't': 'twig'}, 'leaf')
     # 0.4.359, the copying room: a sheaf of pages lying on the desk, the blotter, and a run of pigeonholes (a whole block).
     for k in range(3):
         under = element([3, 0, 3.5], [14, .25, 14], {'up': 'b', 'north': 'b', 'south': 'b', 'east': 'b', 'west': 'b'})

@@ -220,7 +220,7 @@ public final class LiteraryCopies extends SavedData {
         for(int x=-3;x<=3;x++)BuildBlocks.set(l,b.offset(x,3,-8),post.setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS,Direction.Axis.X),F);
         for(int x:new int[]{-4,4})for(int z=-7;z<=-2;z++)BuildBlocks.set(l,b.offset(x,3,z),post.setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS,Direction.Axis.Z),F);
         NovelRooms.furniture(l,b.offset(-3,0,-3),io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.EAST);
-        for(int x=-1;x<=1;x++)for(int z=-3;z<=-2;z++)BuildBlocks.set(l,b.offset(x,0,z),ManorBlock.of(ManorBlock.Kind.RUG,Direction.NORTH),F);
+        ManorBlock.rug(l,b,-1,-3,1,-2);
         NovelRooms.safeApproach(l,b);
         LabyrinthBuilder.entrance(l,b,Blocks.SPRUCE_PLANKS.defaultBlockState(),boards,Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState());
     }

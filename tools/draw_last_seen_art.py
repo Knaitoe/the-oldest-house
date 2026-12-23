@@ -637,15 +637,27 @@ def iron():
 
 
 def railing_face():
-    # Bars with spear tops, a rail near the foot and one under the spears, painted iron with the odd rust bloom.
+    # The tall railing's upper half: bars with spear tops and the rail under the spears, painted iron with the odd rust bloom.
     im = new(None)
     for x in range(1, 16, 3):
         for y in range(2, 16):
             dot(im, x, y, IRON); dot(im, x + 1, y, '#3a3d40')
         dot(im, x, 1, IRON); dot(im, x + 1, 1, IRON); dot(im, x, 0, '#44484b')
     for x in range(16):
-        dot(im, x, 3, '#3a3d40'); dot(im, x, 4, IRON); dot(im, x, 13, '#3a3d40'); dot(im, x, 14, IRON)
+        dot(im, x, 3, '#3a3d40'); dot(im, x, 4, IRON)
     dot(im, 7, 9, '#6a4632'); dot(im, 13, 6, '#6a4632')
+    return im
+
+
+def railing_foot():
+    # The tall railing's lower half: the same bars, running up out of the picture, and the rail near the foot.
+    im = new(None)
+    for x in range(1, 16, 3):
+        for y in range(16):
+            dot(im, x, y, IRON); dot(im, x + 1, y, '#3a3d40')
+    for x in range(16):
+        dot(im, x, 13, '#3a3d40'); dot(im, x, 14, IRON)
+    dot(im, 4, 5, '#6a4632'); dot(im, 10, 10, '#6a4632')
     return im
 
 
@@ -1298,8 +1310,12 @@ def railing_model(stage):
     t = {'r': 'railing', 'i': 'iron'}
     if stage == 1:
         return model([element([6, 0, 6], [10, 15, 10], {'all': 'i'}), element([5.5, 15, 5.5], [10.5, 16, 10.5], {'all': 'i'})], t, 'iron')
-    return model([element([0, 0, 7.5], [16, 16, 8.5], {'north': 'r', 'south': 'r'}),
-                  element([0, 0, 7], [16, 1, 9], {'all': 'i'})], t, 'iron')
+    if stage == 2:
+        # The lower half of the same railing, on its curb.
+        t['r'] = 'railing_foot'
+        return model([element([0, 0, 7.5], [16, 16, 8.5], {'north': 'r', 'south': 'r'}),
+                      element([0, 0, 7], [16, 1, 9], {'all': 'i'})], t, 'iron')
+    return model([element([0, 0, 7.5], [16, 16, 8.5], {'north': 'r', 'south': 'r'})], t, 'iron')
 
 
 def gate_model(stage):
@@ -1451,6 +1467,20 @@ def chain_piece(x0, x1, y0, y1=16):
     return element([x0, y0, 7.5], [x1, y1, 8.5], {'north': 'c', 'south': 'c', 'east': 'c', 'west': 'c'}, uv=col['uv'])
 
 
+def slide_run(x0, x1, y0, y1):
+    # One length of the slide, corner to corner of its block, so that it runs on into the next: 22.6 pixels of it to a block, in two halves,
+    # each with its picture at its own size and the worn streak running down it.
+    half = 8 * math.sqrt(2); out = []
+    for z0, z1, outer in ((8 - half, 8, 'north'), (8, 8 + half, 'south')):
+        e = element([x0, y0, z0], [x1, y1, z1], {k: 'h' for k in ('up', 'down', 'east', 'west', outer)},
+                    uv={'up': [0, x0, half, x1], 'down': [0, x0, half, x1], 'east': [0, 16 - y1, half, 16 - y0], 'west': [0, 16 - y1, half, 16 - y0]},
+                    rotation={'origin': [8, 8, 8], 'axis': 'x', 'angle': -45})
+        for k in ('up', 'down'):
+            e['faces'][k]['rotation'] = 90
+        out.append(e)
+    return out
+
+
 def play_model(stage):
     t = {'p': 'paint_red', 'c': 'chain', 'r': 'rubber', 'h': 'chute', 'w': 'plank', 'b': 'paint_blue', 'i': 'iron'}
     if stage == 0:
@@ -1464,28 +1494,63 @@ def play_model(stage):
         e = [element([3, 0, 7], [4.5, 16, 9], {'all': 'i'}), element([11.5, 0, 7], [13, 16, 9], {'all': 'i'})] + \
             [element([4.5, y, 7.5], [11.5, y + 1, 8.5], {'all': 'i'}) for y in (2, 6, 10, 14)]
     elif stage == 3:
-        e = [element([2, 0, 0], [14, 1, 16], {'all': 'h'}, rotation={'origin': [8, 8, 8], 'axis': 'x', 'angle': -45}),
-             element([2, 1, 0], [3, 3, 16], {'all': 'h'}, rotation={'origin': [8, 8, 8], 'axis': 'x', 'angle': -45}),
-             element([13, 1, 0], [14, 3, 16], {'all': 'h'}, rotation={'origin': [8, 8, 8], 'axis': 'x', 'angle': -45})]
-    elif stage == 4:
-        e = [element([0, 5, 6.5], [16, 6.5, 9.5], {'all': 'w'}), element([6.5, 0, 6.5], [9.5, 5, 9.5], {'all': 'p'}),
-             element([2, 6.5, 7.5], [3, 9, 8.5], {'all': 'i'}), element([13, 6.5, 7.5], [14, 9, 8.5], {'all': 'i'})]
+        e = slide_run(2, 14, 0, 1) + slide_run(2, 3, 1, 3) + slide_run(13, 14, 1, 3)
+    elif stage in (4, 8, 9):
+        # The see-saw, one plank over three blocks, turning on its post in the middle one (4): the end down on the ground (8), the end in the
+        # air (9). Each block draws its own third of the plank, all three turned about the same bolt.
+        tilt = {'origin': [{4: 8, 8: 24, 9: -8}[stage], 10, 8], 'axis': 'z', 'angle': 22.5}
+        ends = {4: (), 8: ('west',), 9: ('east',)}[stage]
+        e = [element([0, 9.25, 6.5], [16, 10.75, 9.5], {k: 'w' for k in ('up', 'down', 'north', 'south') + ends}, rotation=tilt)]
+        if stage == 4:
+            e += [element([6.5, 0, 6.5], [9.5, 9, 9.5], {'all': 'p'}), element([7.25, 9.25, 6], [8.75, 10.75, 10], {'all': 'i'})]
+        else:
+            x = 6 if stage == 8 else 9
+            e += [element([x, 10.75, 7.5], [x + 1, 14, 8.5], {'all': 'i'}, rotation=tilt), element([x, 14, 5.5], [x + 1, 15, 10.5], {'all': 'i'}, rotation=tilt)]
     elif stage == 5:
         e = [element([0, 0, 7.5], [1, 10, 8.5], {'all': 'b'}), element([15, 0, 7.5], [16, 10, 8.5], {'all': 'b'}),
              element([0, 8.5, 7.5], [16, 9.5, 8.5], {'all': 'b'}), element([0, 3, 7.5], [16, 4, 8.5], {'all': 'b'})]
     elif stage == 6:
-        e = [element([0, 12, 6.5], [16, 15, 9.5], {'all': 'p'})]
+        e = [element([0, 0, 6.5], [16, 3, 9.5], {'all': 'p'})]
     else:
         e = [chain_piece(4.5, 5, 0), chain_piece(11, 11.5, 0)]
     return model(e, t, 'paint_red')
 
 
+def balustrade(x0, x1, rotation=None):
+    # The bandstand's rail from x0 to x1, past its own block where it has to reach a post, its lattice repeating every sixteen pixels.
+    e = []; a = x0
+    while a < x1:
+        b = min(x1, (math.floor(a / 16) + 1) * 16); m = a % 16; w = b - a
+        south, north = (m, m + w), (16 - m - w, 16 - m)
+        e.append(element([a, 0, 7.5], [b, 11, 8.5], {'north': 'l', 'south': 'l'}, uv={'north': [north[0], 5, north[1], 16], 'south': [south[0], 5, south[1], 16]}, rotation=rotation))
+        ends = tuple(k for k, at in (('west', a == x0), ('east', b == x1)) if at)
+        e.append(element([a, 11, 7], [b, 12.5, 9], {k: 'i' for k in ('north', 'south', 'up', 'down') + ends},
+                         uv={'north': [north[0], 3.5, north[1], 5], 'south': [south[0], 3.5, south[1], 5], 'up': [south[0], 7, south[1], 9], 'down': [south[0], 7, south[1], 9]}, rotation=rotation))
+        a = b
+    return e
+
+
 def bandstand_model(stage):
     t = {'i': 'iron', 'l': 'lattice', 'f': 'fret', 's': 'stone'}
     if stage == 0:
-        e = [element([6.5, 0, 6.5], [9.5, 16, 9.5], {'all': 'i'}), element([5.5, 0, 5.5], [10.5, 2, 10.5], {'all': 'i'}), element([5.5, 14, 5.5], [10.5, 16, 10.5], {'all': 'i'})]
+        e = [element([6.5, 0, 6.5], [9.5, 16, 9.5], {k: 'i' for k in ('north', 'south', 'east', 'west')})]
+    elif stage == 6:
+        # A post's foot: a plinth and a ring over it.
+        e = [element([6.5, 3, 6.5], [9.5, 16, 9.5], {k: 'i' for k in ('north', 'south', 'east', 'west')}), element([5, 0, 5], [11, 2, 11], {'all': 'i'}), element([5.5, 2, 5.5], [10.5, 3, 10.5], {'all': 'i'})]
+    elif stage == 7:
+        # A post's head runs on through the block over it, up to the eave's boards: a collar, the shaft, and a cap that carries them.
+        above = {k: [6.5, 4, 9.5, 16] for k in ('north', 'south', 'east', 'west')}
+        e = [element([6.5, 0, 6.5], [9.5, 16, 9.5], {k: 'i' for k in ('north', 'south', 'east', 'west')}),
+             element([6.5, 16, 6.5], [9.5, 28, 9.5], {k: 'i' for k in ('north', 'south', 'east', 'west')}, uv=above),
+             element([5.5, 20, 5.5], [10.5, 21.5, 10.5], {'all': 'i'}, uv={k: [5.5, 0, 10.5, 1.5] for k in ('north', 'south', 'east', 'west')}),
+             element([5.5, 28, 5.5], [10.5, 29, 10.5], {k: 'i' for k in ('north', 'south', 'east', 'west', 'down')}, uv={k: [5.5, 3, 10.5, 4] for k in ('north', 'south', 'east', 'west')}),
+             element([4.5, 29, 4.5], [11.5, 31, 11.5], {k: 'i' for k in ('north', 'south', 'east', 'west', 'down')}, uv={k: [4.5, 1, 11.5, 3] for k in ('north', 'south', 'east', 'west')})]
     elif stage == 1:
-        e = [element([0, 0, 7.5], [16, 12, 8.5], {'north': 'l', 'south': 'l'}), element([0, 11, 7], [16, 12.5, 9], {'all': 'i'})]
+        # Its runs are three blocks between two posts: each length reaches on by the seven pixels the end ones need to meet them.
+        e = balustrade(-7, 23)
+    elif stage == 5:
+        # Across a cut corner, aslant through this block's middle from one post to the other.
+        e = balustrade(8 - 16 * math.sqrt(2), 8 + 16 * math.sqrt(2), {'origin': [8, 8, 8], 'axis': 'y', 'angle': 45})
     elif stage in (2, 4):
         # The eave: boards under the tiles, and the fret hung from their outer edge (the corners on both their outer faces).
         t['e'] = 'fascia'
@@ -1503,9 +1568,14 @@ def shelter_model(stage):
     if stage == 0:
         e = [element([0, 0, 7.5], [16, 16, 8.5], {'north': 'g', 'south': 'g', 'east': 'i', 'west': 'i'})]
     elif stage == 1:
-        e = [element([0, 13, 0], [16, 15, 16], {'all': 'r'})]
+        # The roof lies on the glass below it.
+        e = [element([0, 0, 0], [16, 2, 16], {'all': 'r'})]
     elif stage == 2:
-        e = [element([7, 0, 7], [9, 16, 9], {'all': 'i'}), element([3, 8, 7.75], [13, 18, 8.25], {'north': 's', 'south': 's'})]
+        # The stop's sign on the top of its pole (4).
+        e = [element([7, 0, 7], [9, 5, 9], {'all': 'i'}),
+             element([1, 4, 7.75], [15, 18, 8.25], {'north': 's', 'south': 's'}, uv={'north': [1, 1, 15, 15], 'south': [1, 1, 15, 15]})]
+    elif stage == 4:
+        e = [element([7, 0, 7], [9, 16, 9], {'all': 'i'})]
     else:
         e = [element([0, 6, 8], [16, 7, 14], {'all': 'p'}), element([1, 0, 12], [2, 6, 13], {'all': 'i'}), element([14, 0, 12], [15, 6, 13], {'all': 'i'})]
     return model(e, t, 'tube_steel', 'translucent' if stage == 0 else 'cutout')
@@ -1543,20 +1613,23 @@ def fitting_models():
         m[f'bench_{s}'] = bench_model(s); m[f'leaves_{s}'] = leaves_model(s)
     for s in (3, 4):
         m[f'table_{s}'] = table_model(s)
+    for s in range(3):
+        m[f'railing_{s}'] = railing_model(s)
     for s in range(2):
-        m[f'railing_{s}'] = railing_model(s); m[f'kiosk_{s}'] = kiosk_model(s)
+        m[f'kiosk_{s}'] = kiosk_model(s)
     for s in range(len(SHUTTER_FACES)):
         m[f'shutter_{s}'] = shutter_model(s)
     for s in range(4):
         m[f'fountain_{s}'] = fountain_model(s); m[f'trunk_{s}'] = trunk_model(s)
+    for s in range(5):
         m[f'shelter_{s}'] = shelter_model(s)
     for s in range(6):
         m[f'lamp_post_{s}'] = lamp_post_model(s)
     for s in range(8):
         m[f'fence_{s}'] = fence_model(s)
-    for s in range(5):
-        m[f'bandstand_{s}'] = bandstand_model(s)
     for s in range(8):
+        m[f'bandstand_{s}'] = bandstand_model(s)
+    for s in range(10):
         m[f'play_{s}'] = play_model(s)
     return m
 
@@ -1707,7 +1780,7 @@ def textures():
         'shelf_c': shelf_face(77273), 'shelf_out': shelf_face(77271, True), 'boxes': boxes(), 'wood': wood(), 'drawer_0': drawer_front(0),
         'drawer_1': drawer_front(1), 'typewriter': typewriter(), 'sheet': sheet(), 'lamp_shade': lamp_shade(), 'lamp_brass': lamp_brass(),
         'folder_side': folder_side(), 'louvre': louvre(), 'tube_light': tube_light(),
-        'iron': iron(), 'railing': railing_face(), 'gate': gate_face(False), 'gate_chained': gate_face(True), 'lamp_iron': lamp_iron(),
+        'iron': iron(), 'railing': railing_face(), 'railing_foot': railing_foot(), 'gate': gate_face(False), 'gate_chained': gate_face(True), 'lamp_iron': lamp_iron(),
         'globe_lit': globe(1), 'globe_dark': globe(0), 'slats': slats(), 'stone': stone(), 'fountain_top': fountain_top(), 'basin': basin(),
         'kiosk_shutter': kiosk_shutter(), 'kiosk_side': kiosk_side(), 'kiosk_roof': kiosk_roof(), 'silk_bark': silk_bark(),
         'silk_foot': silk_bark(True), 'leaves_plane': leaves(0), 'leaves_silk': leaves(1), 'leaves_edge': leaves(2),
@@ -1738,9 +1811,9 @@ def textures():
 
 KINDS = ['counter', 'card', 'chair', 'shelf', 'poster', 'poster_b', 'table', 'desk', 'louvre', 'tube', 'railing', 'gate', 'lamp_post', 'bench',
          'fountain', 'kiosk', 'trunk', 'leaves', 'play', 'bandstand', 'shelter', 'shutter', 'fence']
-STAGES = {'counter': 2, 'shelf': 5, 'poster': 8, 'poster_b': 8, 'table': 5, 'desk': 3, 'railing': 2, 'gate': 3, 'lamp_post': 6, 'bench': 3,
-          'fountain': 4, 'kiosk': 2, 'trunk': 4, 'leaves': 3, 'play': 8, 'bandstand': 5, 'shelter': 4, 'shutter': 6, 'fence': 8}
-STAGE_MAX = 8
+STAGES = {'counter': 2, 'shelf': 5, 'poster': 8, 'poster_b': 8, 'table': 5, 'desk': 3, 'railing': 3, 'gate': 3, 'lamp_post': 6, 'bench': 3,
+          'fountain': 4, 'kiosk': 2, 'trunk': 4, 'leaves': 3, 'play': 10, 'bandstand': 8, 'shelter': 5, 'shutter': 6, 'fence': 8}
+STAGE_MAX = 10
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 NAMES = {'last_seen_fitting': 'Park Fitting', 'last_seen_paving': 'Park Paving', 'last_seen_curb': 'Curbstone', 'last_seen_earth': 'Trodden Earth',
          'last_seen_render': 'Office Render', 'last_seen_plinth': 'Office Plinth', 'last_seen_floor': 'Office Floor', 'last_seen_ceiling': 'Office Ceiling',

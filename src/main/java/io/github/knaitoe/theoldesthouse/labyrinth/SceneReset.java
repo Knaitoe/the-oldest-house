@@ -54,8 +54,8 @@ public final class SceneReset {
             var door=d.doorAt(l.dimension(),at);
             if(door!=null){if(OnwardDoors.isOnward(door)&&now.getBlock() instanceof DoorBlock&&now.getValue(DoorBlock.OPEN))l.setBlock(at,now.setValue(DoorBlock.OPEN,false),flags);continue;}
             // What joins its neighbors was joined when the plan had run: one that still stands is left as it is.
-            if(BuildBlocks.joins(laid)){if(now.is(laid.getBlock()))continue;laid=Block.updateFromNeighbourShapes(laid,l,at);}
-            l.setBlock(at,laid,flags);
+            boolean joins=BuildBlocks.joins(laid);if(joins&&now.is(laid.getBlock()))continue;
+            l.setBlock(at,laid,flags);if(joins)BuildBlocks.join(l,at.immutable());
         }
     }
 }

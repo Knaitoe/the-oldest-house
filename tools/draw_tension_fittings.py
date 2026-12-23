@@ -164,6 +164,13 @@ def fitting_models():
         m[f'pin_{stage}'] = model([element([4, 4, 15], [12, 12, 16], {'all': 'i'}), element([6, 6, out], [10, 10, 15], {'all': 'b'})], {'i': 'iron', 'b': 'brass'}, 'brass')
     m['cable_0'] = model([element([0, 7, 7], [16, 9, 9], {'all': 'r'})], {'r': 'rope'}, 'rope')
     m['cable_1'] = model([element([7, 0, 7], [9, 16, 9], {'all': 'r'})], {'r': 'rope'}, 'rope')
+    # 0.4.827: the run where something holds it or it lets go: held by an eye in the ceiling with the drop to a station below it, the
+    # eye's rod as long as the ceiling is high (2, 3); and sagging, with the head of the slack's loop (4). The runs had hung on nothing.
+    run, drop = element([0, 7, 7], [16, 9, 9], {'all': 'r'}), element([7, 0, 7], [9, 7, 9], {'all': 'r'})
+    for stage, top in ((2, 16), (3, 32)):
+        rod = element([7.5, 10, 7.5], [8.5, top, 8.5], {'all': 'i'}, uv={k: [7, 0, 8, min(16, top - 10)] for k in ('north', 'south', 'east', 'west')})
+        m[f'cable_{stage}'] = model([run, drop, element([6, 6, 6], [10, 10, 10], {'all': 'i'}), rod], {'r': 'rope', 'i': 'iron'}, 'rope')
+    m['cable_4'] = model([run, element([7, 0, 7], [9, 7, 9], {'all': 'r'})], {'r': 'rope'}, 'rope')
     m['sheave_0'] = model([element([7, 0, 4], [9, 10, 12], {'all': 'i'}), element([4, 10, 7], [12, 16, 9], {'all': 'i'}), element([7.5, 0, 0], [8.5, 1, 16], {'all': 'r'})],
                           {'i': 'iron', 'r': 'rope'}, 'iron')
     m['platform_0'] = model([element([0, 13, 0], [16, 16, 16], {'up': 's', 'down': 's', 'north': 'f', 'south': 'f', 'east': 'f', 'west': 'f'},
@@ -174,7 +181,7 @@ def fitting_models():
 
 
 KINDS = ['wheel', 'cleat', 'weight', 'pin', 'cable', 'sheave', 'platform', 'release_bar']
-STAGES = {'wheel': 3, 'cleat': 2, 'weight': 1, 'pin': 3, 'cable': 2, 'sheave': 1, 'platform': 1, 'release_bar': 1}
+STAGES = {'wheel': 3, 'cleat': 2, 'weight': 1, 'pin': 3, 'cable': 5, 'sheave': 1, 'platform': 1, 'release_bar': 1}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 MAX_STAGE = 5
 NAMES = {'tension_fitting': 'Cable Gear', 'tension_plaster': 'Limewashed Plaster', 'tension_boards': 'Painted Loft Boards', 'tension_mark': 'Marked Plaster'}

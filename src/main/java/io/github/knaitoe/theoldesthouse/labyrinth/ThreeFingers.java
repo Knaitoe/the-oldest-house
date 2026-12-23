@@ -29,6 +29,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
@@ -87,6 +88,8 @@ public final class ThreeFingers {
         void furniture(BlockPos at,HouseholdFurnitureBlock.Kind k,Direction f){set(at.getX(),at.getY(),at.getZ(),HouseholdFurnitureBlock.state(k,f));}
         BlockState at(int x,int y,int z){return BuildBlocks.state(l,b.offset(x,y,z));}
         void leaves(int x,int y,int z,Block leaf){if(at(x,y,z).isAir())set(x,y,z,leaf.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true));}
+        /** One hedge with a darker bush grown into it here and there. 0.4.827: it had been striped, row by row. */
+        void hedge(int x,int y,int z){leaves(x,y,z,Math.floorMod(Mth.getSeed(Math.floorDiv(x,2),Math.floorDiv(y,3),Math.floorDiv(z,3))>>20,5)==0?Blocks.SPRUCE_LEAVES:Blocks.DARK_OAK_LEAVES);}
         void log(int x,int y,int z,Direction.Axis axis){set(x,y,z,Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS,axis));}
         void pane(int x,int y,int z){set(x,y,z,Blocks.GLASS_PANE);}
         /** A rug laid into the floor, its edge drawn as the household rugs are, set through the build so it is laid in order. */
@@ -109,11 +112,12 @@ public final class ThreeFingers {
         // The night closes in on every side: hedges up to the dark, the dark itself overhead.
         s.fill(-14,-1,-34,14,-1,-18,Blocks.GRASS_BLOCK);
         var night=Blocks.BLACK_CONCRETE.defaultBlockState();
-        s.fill(-14,10,-34,14,10,-19,night);
+        // 0.4.827: over the cottage as well. It had ended at the eaves, and the bare filling of the ground stood over the thatch.
+        s.fill(-14,10,-34,14,10,0,night);
         for(int z=-34;z<=-18;z++)for(int y=5;y<=9;y++){s.set(-14,y,z,night);s.set(14,y,z,night);}
         for(int x=-14;x<=14;x++)for(int y=5;y<=9;y++)s.set(x,y,-34,night);
-        for(int z=-34;z<=-18;z++)for(int y=0;y<=4;y++){s.leaves(-14,y,z,y%2==0?Blocks.DARK_OAK_LEAVES:Blocks.SPRUCE_LEAVES);s.leaves(14,y,z,y%2==0?Blocks.SPRUCE_LEAVES:Blocks.DARK_OAK_LEAVES);}
-        for(int x=-13;x<=13;x++)for(int y=0;y<=4;y++)s.leaves(x,y,-34,Math.floorMod(x,3)==0?Blocks.SPRUCE_LEAVES:Blocks.DARK_OAK_LEAVES);
+        for(int z=-34;z<=-18;z++)for(int y=0;y<=4;y++){s.hedge(-14,y,z);s.hedge(14,y,z);}
+        for(int x=-13;x<=13;x++)for(int y=0;y<=4;y++)s.hedge(x,y,-34);
         // Either side of the cottage: hedge to the eaves, dark above.
         for(int side:new int[]{-1,1})for(int x=10;x<=14;x++)for(int z=-17;z<=0;z++){
             s.set(side*x,-1,z,Blocks.GRASS_BLOCK);
@@ -202,13 +206,14 @@ public final class ThreeFingers {
         s.set(FRONT_DOOR.getX(),0,-24,Blocks.SPRUCE_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING,Direction.NORTH).setValue(FenceGateBlock.OPEN,true));
     }
     private static void road(Site s){
-        // The mill road: ruts, stones and puddles, east to west into the hedges, the lamp on the near verge and a milestone across it.
-        for(int x=-13;x<=13;x++)for(int z=-29;z<=-25;z++){int h=Math.floorMod(x*73+z*19,11);
-            s.set(x,-1,z,h<2?Blocks.MUD.defaultBlockState():h<5?Blocks.GRAVEL.defaultBlockState():Blocks.COARSE_DIRT.defaultBlockState());}
+        // The mill road: two wet ruts and stones between them, east to west into the hedges, the lamp on the near verge and a milestone
+        // across it. 0.4.827: every cell of it had been one of the three by lot, and it read as a chessboard.
+        for(int x=-13;x<=13;x++)for(int z=-29;z<=-25;z++){long h=Mth.getSeed(Math.floorDiv(x+z*2,4),0,z)>>20;boolean rut=z==-26||z==-28;
+            s.set(x,-1,z,(rut?Math.floorMod(h,5)<3?Blocks.MUD:Blocks.COARSE_DIRT:Math.floorMod(h,3)==0?Blocks.GRAVEL:Blocks.COARSE_DIRT).defaultBlockState());}
         for(int y=0;y<=2;y++)s.set(LAMP.getX(),y,LAMP.getZ(),Blocks.DARK_OAK_FENCE);
         s.c(LAMP.getX(),LAMP.getY(),LAMP.getZ(),Kind.LAMP_HEAD,Direction.NORTH);
         s.c(-7,0,-30,Kind.MILESTONE,Direction.SOUTH);
-        for(int x=-13;x<=13;x++)for(int z=-33;z<=-31;z++)for(int y=0;y<=2+(Math.floorMod(x*7+z,3)==0?1:0);y++)s.leaves(x,y,z,Math.floorMod(x+z,4)==0?Blocks.SPRUCE_LEAVES:Blocks.DARK_OAK_LEAVES);
+        for(int x=-13;x<=13;x++)for(int z=-33;z<=-31;z++)for(int y=0;y<=2+(Math.floorMod(x*7+z,3)==0?1:0);y++)s.hedge(x,y,z);
     }
 
     // ------------------------------------------------------------------------------------------------ helpers

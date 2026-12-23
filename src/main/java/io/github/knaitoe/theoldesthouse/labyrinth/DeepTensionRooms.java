@@ -70,7 +70,8 @@ public final class DeepTensionRooms {
         box(l,b,-5,0,-8,-5,4,-8,air);
         put(l,b,SHAFT.above(5),TensionBlock.of(SHEAVE,Direction.EAST));
         for(int z:new int[]{-7,-9})put(l,b,new BlockPos(-5,MARK,z),PuzzleRegistry.tensionMaterial("mark").defaultBlockState());
-        for(int z=-3;z>=-37;z--)put(l,b,new BlockPos(-4,3,z),TensionBlock.of(CABLE,Direction.EAST,TensionBlock.RUN));
+        // 0.4.827: held by an eye over each station, as in the early room; the run had hung on nothing.
+        for(int z=-3;z>=-37;z--)put(l,b,new BlockPos(-4,3,z),TensionBlock.of(CABLE,Direction.EAST,z==ENTRY.getZ()||z==MIDDLE.getZ()||z==FAR.getZ()?TensionBlock.HELD_LOW:TensionBlock.RUN));
         for(var at:List.of(ENTRY,MIDDLE,FAR))put(l,b,at.above(),TensionBlock.of(CABLE,Direction.NORTH,TensionBlock.RISE));
         // The five-block gap spans the room: there is no strip of floor to walk around the last mechanism.
         box(l,b,-4,DOWN-1,PIT_FAR,4,UP,PIT_NEAR,wall);
@@ -85,7 +86,9 @@ public final class DeepTensionRooms {
         put(l,b,ENTRY,TensionBlock.of(WHEEL,Direction.EAST,h%3));
         put(l,b,MIDDLE,TensionBlock.of(WHEEL,Direction.EAST,m));put(l,b,FAR,TensionBlock.of(WHEEL,Direction.EAST,f));
         put(l,b,PIN_AT,TensionBlock.of(PIN,Direction.WEST,pinTravel(h,m,f)));
-        for(int i=0;i<SLACK;i++)put(l,b,LOOP.below(i),i<Math.max(0,SLACK-h-m-f)?Blocks.CHAIN.defaultBlockState():Blocks.AIR.defaultBlockState());
+        // 0.4.827: the loop's first block is the run's own, which sags while there is slack and is drawn straight without; it had been cut in two there.
+        int slack=Math.max(0,SLACK-h-m-f);put(l,b,LOOP,TensionBlock.of(CABLE,Direction.EAST,slack>0?TensionBlock.SAG:TensionBlock.RUN));
+        for(int i=1;i<SLACK;i++)put(l,b,LOOP.below(i),i<slack?Blocks.CHAIN.defaultBlockState():Blocks.AIR.defaultBlockState());
         // A sheave over the door shows the cable's travel even before the door is held fully open.
         put(l,b,GATE.above(3),TensionBlock.of(SHEAVE,Direction.NORTH,gateTravel(h,m,f)));
     }
@@ -108,7 +111,7 @@ public final class DeepTensionRooms {
         var s=state(l);int old=s.getInt("Weight");
         for(var at:List.of(ENTRY,MIDDLE,FAR))if(!TensionBlock.is(l.getBlockState(b.offset(at)),WHEEL))return blocked(operator);
         if(!TensionBlock.is(l.getBlockState(b.offset(PIN_AT)),PIN)||!l.getBlockState(b.offset(GATE)).is(Blocks.IRON_DOOR)||!l.getBlockState(b.offset(GATE.above())).is(Blocks.IRON_DOOR))return blocked(operator);
-        for(int i=0;i<SLACK;i++){var block=l.getBlockState(b.offset(LOOP.below(i)));if(!block.isAir()&&!block.is(Blocks.CHAIN))return blocked(operator);}
+        for(int i=0;i<SLACK;i++){var block=l.getBlockState(b.offset(LOOP.below(i)));if(!block.isAir()&&!block.is(Blocks.CHAIN)&&!(i==0&&TensionBlock.is(block,CABLE)))return blocked(operator);}
         if(h!=old){
             var low=b.offset(SHAFT.above(Math.min(h,old)));var high=b.offset(SHAFT.above(Math.max(h,old)));
             var shaft=new AABB(low.getX(),low.getY(),low.getZ(),high.getX()+1,high.getY()+1,high.getZ()+1);

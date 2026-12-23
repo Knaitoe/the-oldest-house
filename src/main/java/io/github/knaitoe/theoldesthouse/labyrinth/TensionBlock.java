@@ -24,7 +24,8 @@ import net.minecraft.world.phys.shapes.*;
  * <li>The cleat on the shaft: cast off (0) or made fast, the cable's turns round it (1).</li>
  * <li>The counterweight: a cast-iron block on its shackle, riding the shaft.</li>
  * <li>The locking pin in the pit wall: seated (0), half drawn (1), drawn free (2).</li>
- * <li>The cable: a run along the ceiling (0), a rise down a wall (1).</li>
+ * <li>The cable: a run along the ceiling (0), a rise down a wall (1). 0.4.827: a run held by an eye, with a drop from it, the eye's rod
+ * up to a ceiling right over it (2) or a block higher (3), and a run that sags, the slack's loop hanging from it (4).</li>
  * <li>The sheave at the head of the shaft.</li>
  * <li>The sprung platform in front of the far door.</li>
  * </ul>
@@ -38,7 +39,7 @@ public final class TensionBlock extends HorizontalDirectionalBlock {
     public static final EnumProperty<Kind> KIND=EnumProperty.create("kind",Kind.class);
     public static final IntegerProperty STAGE=IntegerProperty.create("stage",0,4);
     /** A cable's stages. */
-    public static final int RUN=0,RISE=1;
+    public static final int RUN=0,RISE=1,HELD=2,HELD_LOW=3,SAG=4;
     public TensionBlock(Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(FACING,Direction.NORTH).setValue(KIND,Kind.CABLE).setValue(STAGE,0));}
     public static BlockState of(Kind kind,Direction facing){return of(kind,facing,0);}
     public static BlockState of(Kind kind,Direction facing,int stage){return PuzzleRegistry.TENSION.get().defaultBlockState().setValue(KIND,kind).setValue(FACING,facing).setValue(STAGE,Math.max(0,Math.min(4,stage)));}

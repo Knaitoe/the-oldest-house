@@ -29,10 +29,15 @@ public final class HouseholdFurnitureBlock extends HorizontalDirectionalBlock {
         /** 0.4.704: the hall stand in the Navidsons' front hall, which keeps one thing of each reader's for the cell door (HouseKeeping). */
         HALL_STAND(false, 0),
         /** 0.4.778: the pay phone on the hall's wall and the mailbox on the porch, for what a reader keeps from Lowry Transfer (LowryKeepsakes). */
-        PAY_PHONE(false, 0), MAILBOX(false, 0);
+        PAY_PHONE(false, 0), MAILBOX(false, 0),
+        /** 0.4.827: the cells of a formica table longer than one block ({@link #table}): an end with two legs, a corner with one, a top with none. */
+        FORMICA_TABLE_END(false, 0), FORMICA_TABLE_CORNER(false, 0), FORMICA_TABLE_TOP(false, 0);
         public final boolean seat;
         public final int seatHeight;
         Kind(boolean seat, int height) { this.seat = seat; this.seatHeight = height; }
+        /** A cell of a longer table, never a piece of furniture by itself. */
+        public boolean cell() { return this == FORMICA_TABLE_END || this == FORMICA_TABLE_CORNER || this == FORMICA_TABLE_TOP; }
+        public boolean formica() { return this == FORMICA_TABLE || cell(); }
         @Override public String getSerializedName() { return name().toLowerCase(java.util.Locale.ROOT); }
     }
     public static final EnumProperty<Kind> KIND = EnumProperty.create("kind", Kind.class);
@@ -54,6 +59,9 @@ public final class HouseholdFurnitureBlock extends HorizontalDirectionalBlock {
                 case HALL_STAND -> new double[][]{{1,0,13,15,16,15},{1,0,3,3,9,5},{13,0,3,15,9,5},{3,7,3,13,9,5},{1,7,5,3,9,13},{13,7,5,15,9,13},{3,0,5,13,2,13}};
                 case PAY_PHONE -> new double[][]{{4,1,11,12,15,16}};
                 case MAILBOX -> new double[][]{{5,0,1,11,16,15}};
+                case FORMICA_TABLE_END -> new double[][]{{0,14,0,16,16,16},{2,0,2,3,14,3},{13,0,2,14,14,3}};
+                case FORMICA_TABLE_CORNER -> new double[][]{{0,14,0,16,16,16},{2,0,2,3,14,3}};
+                case FORMICA_TABLE_TOP -> new double[][]{{0,14,0,16,16,16}};
             };
             // Leave just over a player's width between the inner edges of the four legs.
             if(kind==Kind.FORMICA_TABLE)boxes=new double[][]{{0,14,0,16,16,16},{2,0,2,3,14,3},{13,0,2,14,14,3},{2,0,13,3,14,14},{13,0,13,14,14,14}};
@@ -81,4 +89,20 @@ public final class HouseholdFurnitureBlock extends HorizontalDirectionalBlock {
     @Override protected BlockState rotate(BlockState state, Rotation rotation) { return state.setValue(FACING,rotation.rotate(state.getValue(FACING))); }
     @Override protected BlockState mirror(BlockState state, Mirror mirror) { return rotate(state,mirror.getRotation(state.getValue(FACING))); }
     public static BlockState state(Kind kind, Direction facing) { return HouseBlocks.HOUSEHOLD_FURNITURE.get().defaultBlockState().setValue(KIND,kind).setValue(FACING,facing); }
+    /**
+     * 0.4.827: what stands at x, z of one formica table that covers x0 to x1 and z0 to z1. Only the table's own corners have legs; every
+     * block of a long table had stood on four legs of its own. An end's legs are on the side it faces, a corner's leg on the side it
+     * faces and the one to the left of that.
+     */
+    public static BlockState table(int x, int z, int x0, int z0, int x1, int z1) {
+        boolean west = x == x0, east = x == x1, north = z == z0, south = z == z1;
+        if (x0 == x1 && z0 == z1) return state(Kind.FORMICA_TABLE, Direction.NORTH);
+        if (x0 == x1) return north ? state(Kind.FORMICA_TABLE_END, Direction.NORTH) : south ? state(Kind.FORMICA_TABLE_END, Direction.SOUTH) : state(Kind.FORMICA_TABLE_TOP, Direction.NORTH);
+        if (z0 == z1) return west ? state(Kind.FORMICA_TABLE_END, Direction.WEST) : east ? state(Kind.FORMICA_TABLE_END, Direction.EAST) : state(Kind.FORMICA_TABLE_TOP, Direction.NORTH);
+        if (north && west) return state(Kind.FORMICA_TABLE_CORNER, Direction.NORTH);
+        if (north && east) return state(Kind.FORMICA_TABLE_CORNER, Direction.EAST);
+        if (south && east) return state(Kind.FORMICA_TABLE_CORNER, Direction.SOUTH);
+        if (south && west) return state(Kind.FORMICA_TABLE_CORNER, Direction.WEST);
+        return state(Kind.FORMICA_TABLE_TOP, Direction.NORTH);
+    }
 }

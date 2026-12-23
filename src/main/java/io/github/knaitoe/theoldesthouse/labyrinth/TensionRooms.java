@@ -80,7 +80,8 @@ public final class TensionRooms {
         set(l,b,FAR_WHEEL,TensionBlock.of(WHEEL,Direction.EAST,solved?DRUM:0));
         set(l,b,PIN_AT,TensionBlock.of(PIN,Direction.WEST,solved?FREE:0));
         for(int y=2;y<=3;y++)for(var at:new BlockPos[]{ENTRY_WHEEL,CLEAT_AT,FAR_WHEEL})set(l,b,at.getX(),y,at.getZ(),TensionBlock.of(CABLE,Direction.NORTH,TensionBlock.RISE));
-        for(int z=-2;z>=-12;z--)set(l,b,-4,4,z,TensionBlock.of(CABLE,Direction.EAST,TensionBlock.RUN));
+        // 0.4.827: an eye in the ceiling holds the run over each station, and the cable drops from it; both had hung on nothing.
+        for(int z=-2;z>=-12;z--)set(l,b,-4,4,z,TensionBlock.of(CABLE,Direction.EAST,z==ENTRY_WHEEL.getZ()||z==CLEAT_AT.getZ()||z==FAR_WHEEL.getZ()?TensionBlock.HELD:TensionBlock.RUN));
         // The loft's things: a lantern on each rafter, boxes and a coil of old rope along the east wall.
         for(int z=-3;z>=-13;z-=4)set(l,b,1,3,z,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
         set(l,b,4,0,-2,Blocks.BARREL.defaultBlockState());set(l,b,4,0,-5,Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING,Direction.WEST));
@@ -107,7 +108,10 @@ public final class TensionRooms {
     }
 
     /** The slack loop hanging from the ceiling between the cleat and the far wheel, one chain link block per turn of slack. */
-    static void loop(ServerLevel l,BlockPos b,int s){for(int i=0;i<4;i++)set(l,b,LOOP.below(i),i<s?Blocks.CHAIN.defaultBlockState():Blocks.AIR.defaultBlockState());}
+    static void loop(ServerLevel l,BlockPos b,int s){
+        for(int i=0;i<4;i++)set(l,b,LOOP.below(i),i<s?Blocks.CHAIN.defaultBlockState():Blocks.AIR.defaultBlockState());
+        set(l,b,LOOP.above(),TensionBlock.of(CABLE,Direction.EAST,s>0?TensionBlock.SAG:TensionBlock.RUN)); // 0.4.827: the loop hangs from the run over it
+    }
 
     // ------------------------------------------------------------------ reading the room
     /** How high the counterweight rides in its shaft, 0 (the bottom) to 4 (the painted mark). */

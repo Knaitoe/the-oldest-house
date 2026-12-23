@@ -138,7 +138,7 @@ public final class DevilsRockHouse {
         furniture(l, b, -9, 0, -13, HouseholdFurnitureBlock.Kind.FOOTSTOOL, Direction.EAST);
         furniture(l, b, -11, 0, -18, HouseholdFurnitureBlock.Kind.FLORAL_ARMCHAIR, Direction.SOUTH);
         furniture(l, b, -12, 0, -18, HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE, Direction.SOUTH);set(l, b, -12, 1, -18, SceneDetailBlock.state(SceneDetailBlock.Kind.TABLE_LAMP, Direction.SOUTH));
-        LiteraryRooms.prop(l, b, CAMERA, LiteraryPropBlock.Kind.CAMERA, Direction.WEST);
+        BuildBlocks.set(l, b.offset(CAMERA), LiteraryPropBlock.camera(LiteraryPropBlock.CAMCORDER, Direction.WEST), F);
         fit(l, b, -3, 0, -17, VignetteInteriorBlock.Kind.WATCHROOM_TRIPOD_CASE, Direction.WEST);fit(l, b, -3, 1, -17, VignetteInteriorBlock.Kind.WATCHROOM_TAPE, Direction.WEST);
         set(l, b, -12, 2, -11, SceneDetailBlock.state(SceneDetailBlock.Kind.FRAME, Direction.EAST));
         set(l, b, -6, 2, -9, SceneDetailBlock.state(SceneDetailBlock.Kind.CLOCK, Direction.NORTH));
@@ -313,7 +313,9 @@ public final class DevilsRockHouse {
         // The tree the boys sat against, and the trail camera strapped to another, facing the rock.
         tree(l, b, 8, -69, 0);
         for (int y = 0; y <= 4; y++) set(l, b, -8, y, -66, Blocks.OAK_LOG);
-        LiteraryRooms.prop(l, b, TRAIL_CAMERA, LiteraryPropBlock.Kind.CAMERA, Direction.EAST);
+        // 0.4.827: its back on the bark and its strap round the trunk; it had been a camera for a table, in the air beside the tree.
+        BuildBlocks.set(l, b.offset(TRAIL_CAMERA), LiteraryPropBlock.camera(LiteraryPropBlock.STRAPPED, Direction.EAST), F);
+        BuildBlocks.set(l, b.offset(TRAIL_CAMERA).west(2), LiteraryPropBlock.camera(LiteraryPropBlock.STRAP, Direction.WEST), F);
     }
 
     /** The highest cell of the boulder over a column (the same ellipsoid the build fills). */

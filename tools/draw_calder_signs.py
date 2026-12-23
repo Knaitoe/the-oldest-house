@@ -697,6 +697,14 @@ def piece(name, im, glow, mount, light, window, left, bottom):
     w, h = im.size
     if mount == 'free' and w > 16:
         x0, y0, x1, y1 = signs.bounds(im, window)
+        if name == 'drive_thru':
+            # 0.4.827: the board is held by its two posts, which stand in the middle of the blocks to either side of it: a red arm
+            # from each end to the post. It had hung between them with a gap at both ends.
+            red = {'texture': '#a', 'uv': [round((x0 + 2) * 16 / w, 4), round((y0 + .25) * 16 / h, 4), round((x0 + 9) * 16 / w, 4), round((y0 + .75) * 16 / h, 4)]}
+            arms = {k: dict(red) for k in ('north', 'south', 'up', 'down')}
+            for at in ([[16, 23]] if window[0] == 0 else []) + ([[-7, 0]] if window[2] == w else []):
+                for low in (3, 11):
+                    m['elements'].append(signs.element([at[0], low, 7.5], [at[1], low + 1.5, 8.5], dict(arms)))
         m['elements'][0]['faces']['south'] = {'texture': '#a', 'uv': [round((w - x1) * 16 / w, 4), round(y0 * 16 / h, 4), round((w - x0) * 16 / w, 4), round(y1 * 16 / h, 4)]}
         if glow is not None:
             # 0.4.481: what is lit on such a board is lit on its back as well. The drive-thru's board is lettered in its light, and

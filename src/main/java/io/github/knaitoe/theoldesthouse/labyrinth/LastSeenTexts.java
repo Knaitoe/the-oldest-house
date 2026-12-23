@@ -69,7 +69,7 @@ public final class LastSeenTexts {
             case 1->"A swing, hanging still on its chains.";
             case 2->"The slide's ladder. Its rungs are worn smooth in the middle.";
             case 3->"The slide. The chute is worn smooth from top to bottom.";
-            case 4->"A see-saw, one end down on the ground.";
+            case 4,8,9->"A see-saw, one end down on the ground.";
             case 5->"The playground's low fence.";
             default->"The swing frame.";
         };

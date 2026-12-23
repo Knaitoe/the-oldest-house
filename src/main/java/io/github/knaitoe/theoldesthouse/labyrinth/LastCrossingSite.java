@@ -468,7 +468,8 @@ public final class LastCrossingSite {
         for(int x=LEVEE_E+2;x<23;x++)set(l,b,x,5,-34,chain(Direction.Axis.X));
         for(int y=FLOOD_FLOOR+1;y<=5;y++)set(l,b,23,y,-34,pole);
         for(int z=-35;z>PUMP_S;z--)set(l,b,23,5,z,chain(Direction.Axis.Z));
-        set(l,b,23,6,PUMP_S,s(Blocks.LIGHTNING_ROD));
+        // 0.4.827: the line ends on a full block at the roof's edge and the rod stands on it; it had hovered over a slab.
+        set(l,b,23,5,PUMP_S,s(Blocks.STONE_BRICKS));set(l,b,23,6,PUMP_S,s(Blocks.LIGHTNING_ROD));
     }
     /** The flooded chamber behind the feed gate as it stands before anyone bars the gate: full of black water, weed standing in it, the
      * source at the bottom, the glass in the wall either side of the gate, and the gate shut in its housing. */

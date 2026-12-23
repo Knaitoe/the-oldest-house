@@ -263,7 +263,8 @@ def fitting_models():
     m['crate_0'] = model([element([0, 0, 0], [16, 16, 16], {'all': 'm'})], {'m': 'mesh'}, 'mesh')
     m['crate_1'] = model([element([0, 0, 15], [2, 16, 16], {'all': 'm'}), element([0, 0, 0], [1, 16, 16], {'all': 'm'})], {'m': 'mesh'}, 'mesh')
     m['crate_side_0'] = model([element([0, 0, 0], [16, 16, 16], {'all': 'm'})], {'m': 'mesh'}, 'mesh')
-    m['poster_0'] = model([element([2, 2, 15.5], [14, 14, 16], {'north': 'p', 'south': 'p'}, {'north': [2, 2, 14, 14], 'south': [2, 2, 14, 14]})], {'p': 'poster'}, 'poster')
+    # 0.4.827: on the pole that stands in the middle of the next block, not in the air before it.
+    m['poster_0'] = model([element([2, 2, 21.5], [14, 14, 22], {'north': 'p', 'south': 'p'}, {'north': [2, 2, 14, 14], 'south': [2, 2, 14, 14]})], {'p': 'poster'}, 'poster')
     m['collars_0'] = model([element([0, 6, 15.5], [16, 14, 16], {'north': 'c', 'south': 'c'}, {'north': [0, 2, 16, 12], 'south': [0, 2, 16, 12]})], {'c': 'collars'}, 'collars')
     m['cat_0'] = model([element([4, 0, 4], [12, 4, 11], {'all': 'f'}), element([9, 0, 9], [13, 4, 13], {'all': 'f', 'north': 'h'}), element([3, 0, 10], [9, 1, 12], {'all': 'f'})],
                        {'f': 'cat_fur', 'h': 'cat_face'}, 'cat_fur')

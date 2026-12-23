@@ -130,10 +130,10 @@ public final class BlyManor {
         set(l,b,-12,0,-13,Blocks.CAMPFIRE.defaultBlockState().setValue(net.minecraft.world.level.block.CampfireBlock.FACING,Direction.EAST));
         set(l,b,-11,1,-13,of(Kind.MANTEL,Direction.EAST));set(l,b,-11,3,-13,of(Kind.PORTRAIT,Direction.EAST,3));
         furniture(l,b,-10,0,-12,HouseholdFurnitureBlock.Kind.GREEN_ARMCHAIR,Direction.WEST);furniture(l,b,-10,0,-14,HouseholdFurnitureBlock.Kind.FLORAL_ARMCHAIR,Direction.WEST);
-        fill(l,b,-9,0,-15,-7,0,-12,of(Kind.RUG));
+        ManorBlock.rug(l,b,-9,-15,-7,-12);
         furniture(l,b,-11,0,-18,HouseholdFurnitureBlock.Kind.BLUE_SOFA,Direction.NORTH);furniture(l,b,-10,0,-18,HouseholdFurnitureBlock.Kind.BLUE_SOFA,Direction.NORTH);
         furniture(l,b,-9,0,-18,HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE,Direction.NORTH);
-        for(int z:new int[]{-9,-17})fill(l,b,-13,1,z,-13,2,z,Blocks.BLACK_STAINED_GLASS.defaultBlockState());
+        for(int z:new int[]{-9,-17})window(l,b,-13,z);
         for(int z:new int[]{-10,-16})set(l,b,-12,2,z,of(Kind.SCONCE,Direction.EAST));
     }
 
@@ -141,7 +141,7 @@ public final class BlyManor {
         fill(l,b,-12,0,-32,-12,3,-23,Blocks.BOOKSHELF.defaultBlockState());
         furniture(l,b,-9,0,-27,HouseholdFurnitureBlock.Kind.WALNUT_DESK,Direction.EAST);furniture(l,b,-10,0,-27,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.EAST);
         furniture(l,b,-10,0,-32,HouseholdFurnitureBlock.Kind.GREEN_ARMCHAIR,Direction.EAST);
-        fill(l,b,-11,0,-26,-9,0,-24,of(Kind.RUG));
+        ManorBlock.rug(l,b,-11,-26,-9,-24);
         set(l,b,-5,2,-27,of(Kind.PORTRAIT,Direction.WEST,0));
         set(l,b,-5,2,-23,of(Kind.SCONCE,Direction.WEST));set(l,b,-11,2,-34,of(Kind.SCONCE,Direction.SOUTH));
     }
@@ -150,19 +150,23 @@ public final class BlyManor {
         for(int z=-14;z<=-12;z++)set(l,b,12,1,z,of(Kind.BLACKBOARD,Direction.WEST));
         for(int z:new int[]{-12,-14}){set(l,b,9,0,z,of(Kind.SCHOOL_DESK,Direction.EAST));furniture(l,b,8,0,z,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.EAST);}
         set(l,b,12,0,-17,of(Kind.DOLLHOUSE,Direction.WEST));set(l,b,11,0,-8,of(Kind.GLOBE));
-        fill(l,b,8,0,-17,10,0,-15,of(Kind.RUG));
+        ManorBlock.rug(l,b,8,-17,10,-15);
         set(l,b,5,2,-12,of(Kind.PORTRAIT,Direction.EAST,1));set(l,b,5,2,-17,of(Kind.PORTRAIT,Direction.EAST,2));
         set(l,b,12,2,-9,of(Kind.SCONCE,Direction.WEST));
-        fill(l,b,13,1,-10,13,2,-10,Blocks.BLACK_STAINED_GLASS.defaultBlockState());
+        window(l,b,13,-10);
     }
 
     private static void nursery(ServerLevel l,BlockPos b){
         bed(l,b,11,-24,Direction.EAST,Blocks.LIGHT_BLUE_BED);bed(l,b,11,-28,Direction.EAST,Blocks.PINK_BED);
         furniture(l,b,12,0,-26,HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE,Direction.WEST);
-        furniture(l,b,9,0,-33,HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.NORTH);
-        fill(l,b,9,0,-27,11,0,-25,of(Kind.RUG));
+        furniture(l,b,9,0,-33,HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.EAST);
+        ManorBlock.rug(l,b,9,-27,11,-25);
         set(l,b,5,2,-27,of(Kind.PORTRAIT,Direction.EAST,0));set(l,b,12,2,-26,of(Kind.SCONCE,Direction.WEST));
-        fill(l,b,13,1,-31,13,2,-31,Blocks.BLACK_STAINED_GLASS.defaultBlockState());
+        window(l,b,13,-31);
+    }
+    /** A narrow window two high in an outer wall, and the night right behind it (0.4.827; there had been nothing there). */
+    private static void window(ServerLevel l,BlockPos b,int x,int z){
+        int out=x<0?x-1:x+1;fill(l,b,x,1,z,x,2,z,Blocks.BLACK_STAINED_GLASS.defaultBlockState());fill(l,b,out,1,z,out,2,z,Blocks.BLACK_CONCRETE.defaultBlockState());
     }
 
     private static void conservatory(ServerLevel l,BlockPos b){

@@ -54,7 +54,7 @@ public final class VignetteDetailBlock extends HorizontalDirectionalBlock {
             case TRAIN -> new double[][]{{1,2,3,15,6,12},{1,6,4,6,11,11},{9,6,5,12,9,10},{10,9,6,12,13,8},{2,0,2,5,3,13},{11,0,2,14,3,13}};
             case TOY_BLOCKS -> new double[][]{{1,0,2,6,5,7},{7,0,6,12,5,11},{3,5,4,8,10,9},{10,0,1,15,5,6}};
             case DOLL -> new double[][]{{4,0,5,7,5,8},{9,0,5,12,5,8},{4,5,4,12,11,10},{5,11,4,11,16,10},{1,6,5,4,10,8},{12,6,5,15,10,8}};
-            case CHESS -> new double[][]{{1,0,1,15,1,15},{1,1,1,15,1.2,15},{3,1.2,3,4,3,4},{11,1.2,11,12,4,12}};
+            case CHESS -> new double[][]{{1,0,1,15,1.2,15},{2,1.2,2,14,3.6,14}};
             case NOTICE_BOARD -> new double[][]{{7,0,7,9,14,9},{1,10,7,15,25,9},{2,11,6.8,14,24,7}};
             case MAP_BOARD -> new double[][]{{7,0,7,9,14,9},{1,10,7,15,25,9},{2,11,6.8,14,24,7}};
             case MISSING_NOTICE -> new double[][]{{.5,0,13,15.5,16,16},{1,1,12.8,15,15,13}};
@@ -72,7 +72,7 @@ public final class VignetteDetailBlock extends HorizontalDirectionalBlock {
             case CURTAIN -> new double[][]{{0,0,15,16,16,16}};
             case CUSHION -> new double[][]{{3,-8,3,13,-5,10}};
             case CARCASS -> new double[][]{{1,0,1,15,5,15},{3,5,4,13,7,12}};
-            case ELK_SKULL -> new double[][]{{3,0,3,13,5,13},{1,4,2,4,7,5},{12,4,2,15,7,5}};
+            case ELK_SKULL -> new double[][]{{5,.5,6.5,11,6.2,12.5},{6,.5,.5,10,3.5,6.5},{1.5,6,4.5,5.5,14.5,15},{10.5,6,4.5,14.5,14.5,15}};
             case LOW_BRANCH -> new double[][]{{0,8,0,16,16,16}};
             case FAMILY_BOARD -> new double[][]{{0,0,15,16,16,16}};
             case RECORDER -> new double[][]{{2,0,3,14,3,12}};

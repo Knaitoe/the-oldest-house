@@ -164,7 +164,8 @@ public final class SceneExteriors {
         }
         // The rounded stepped roof: one course over the whole, the middle raised a half block more. Its underside is the ceiling.
         var roof=RoomShell.TRAILER_ROOF.get().defaultBlockState();
-        for(int x=-8;x<=8;x++)for(int z=-77;z<=-55;z++){set(x,6,z,roof);if(Math.abs(x)<=5)set(x,7,z,roof);}
+        // 0.4.827: the middle is raised by a double course; a second course a block up had left a gap to look through.
+        for(int x=-8;x<=8;x++)for(int z=-77;z<=-55;z++)set(x,6,z,Math.abs(x)<=5?roof.setValue(SlabBlock.TYPE,SlabType.DOUBLE):roof);
         for(int side:new int[]{-1,1})for(int z:new int[]{-59,-67,-73}){
             // 0.4.53: the east wall's last window became the bathroom's small awning window, framed by a sill alone.
             if(side>0&&z==-73)continue;
@@ -214,8 +215,8 @@ public final class SceneExteriors {
             int height=6+Math.max(0,2-Math.abs(x)/2);set(x,height,z,Math.floorMod(x*13+z*7,5)==0?Blocks.MOSS_BLOCK:Blocks.COARSE_DIRT);
             if(Math.abs(x)==7)set(x,5,z,Blocks.SPRUCE_SLAB);
         }
-        for(int x:new int[]{-5,5}){add(x,0,-1,Blocks.SPRUCE_LOG);add(x,1,-1,Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.TOP));}
-        // Bundle and tools stay beside the entrance, clear of his real patrol and supply barrel.
-        prop(5,2,-1,SceneDetailBlock.Kind.ROPE_COIL,Direction.NORTH);prop(-5,2,-1,SceneDetailBlock.Kind.TOOLS,Direction.NORTH);
+        // Bundle and tools stay beside the entrance, each on its log, clear of his real patrol and supply barrel.
+        for(int x:new int[]{-5,5})add(x,0,-1,Blocks.SPRUCE_LOG);
+        prop(5,1,-1,SceneDetailBlock.Kind.ROPE_COIL,Direction.NORTH);prop(-5,1,-1,SceneDetailBlock.Kind.TOOLS,Direction.NORTH);
     }
 }

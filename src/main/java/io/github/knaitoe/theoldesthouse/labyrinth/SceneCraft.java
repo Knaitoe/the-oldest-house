@@ -76,8 +76,7 @@ public final class SceneCraft {
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
     // The Masque and Bly (0.4.105) are built whole by MasqueSuite and BlyManor, the Wheel, the Winchester house and the Barretts' house (0.4.121) by WheelHouse, WinchesterHouse and BarrettHome, and the house of Usher (0.4.181) by UsherHouse.
     static final Set<LabyrinthPlace> ROOMS = EnumSet.of(LabyrinthPlace.HILL_NURSERY, LabyrinthPlace.MINIATURES,
-            LabyrinthPlace.CRIMSON_HALL,
-            LabyrinthPlace.ELK_FAN, LabyrinthPlace.CONFESSION);
+            LabyrinthPlace.CRIMSON_HALL, LabyrinthPlace.CONFESSION);
     // The elk carcasses (0.4.50) author their own two-stage woods, stream and shore, the Last Stop (0.4.78) its own road,
     // lot, field and woods, Movie Night (0.4.102) its own banks, woods and piers, Costume Night (0.4.103) its beach, lake and
     // park, and Winter Lake (0.4.104) its frozen lake and snowy banks: nothing generic is planted over them. The barn well's
@@ -223,9 +222,9 @@ public final class SceneCraft {
             case MASQUE -> new int[][]{{-2, 2, -78, 0, 0, 4}, {-6, -4, -78, 0, 0, 3}, {4, 6, -78, 0, 0, 3}};
             case USHER -> new int[][]{{-2, 2, -24, -13, -4, 3}, {-6, 6, -33, -22, -4, 2}, {-2, 2, -12, -1, 0, 3}, {10, 14, -36, -32, 0, 3}};
             case CHILD_ROOM -> new int[][]{{-5, 5, -23, -21, 0, 4}, {-2, 2, -19, -13, -3, 3}, {-10, -7, -13, -9, 0, 3}, {-1, 1, -12, -1, 0, 3}};
-            case CRIMSON_HALL -> new int[][]{{-3, 3, -31, -1, 0, 3}, {-13, -9, -18, -6, 0, 8}, {-17, 17, -41, -35, 6, 9}, {-17, -14, -35, -6, 6, 9}, {14, 17, -35, -6, 6, 9}};
+            case CRIMSON_HALL -> new int[][]{{-3, 3, -31, -1, 0, 3}, {-13, -9, -18, -6, 0, 8}, {-17, 17, -41, -35, 6, 9}, {-17, -14, -35, -6, 6, 9}, {14, 17, -35, -6, 6, 9},
+                    {-3, 3, -27, -21, 4, 15}}; // 0.4.827: the hole in the roof; a chandelier had hung in it
             case BLY_ROUTE -> new int[][]{{-1, 1, -39, -1, 0, 3}};
-            case ELK_FAN -> new int[][]{{-2, 2, -20, -14, 0, 8}, {-1, 1, -13, -1, 0, 3}};
             case CONFESSION -> new int[][]{{0, 2, -23, -16, 0, 3}, {-1, 1, -15, -1, 0, 3}};
             default -> new int[0][];
         };
@@ -494,6 +493,9 @@ public final class SceneCraft {
             break;
         }
         if (ceiling == Integer.MIN_VALUE || ceiling - y < 5) return false;
+        // 0.4.827: never a second one within an arm's reach of the first; the crimson hall had two whose arms nearly touched.
+        for (BlockPos near : BlockPos.betweenClosed(p(x - 4, y + 2, z - 4), p(x + 4, ceiling - 1, z + 4)))
+            if (l.getBlockState(near).is(Blocks.CHAIN) && l.getBlockState(near.below()).is(metal)) return false;
         int drop = Math.min(3, Math.max(0, ceiling - y - 6)), hub = ceiling - 1 - drop;
         Plan plan = new Plan();
         for (int c = hub + 1; c < ceiling; c++) plan.add(x, c, z, Blocks.CHAIN);
@@ -581,10 +583,19 @@ public final class SceneCraft {
             if (!built[0]) undo(mark);
         });
         if (!built[0]) return false;
-        for (int a = -1; a <= 1; a++) floor(mx + ax * a, y, mz + az * a, hearth.defaultBlockState());
+        // 0.4.827: the hearthstone runs in under the fire, and the breast's own stone stands behind it: the fires burned on boards, against paneling.
+        for (int a = -1; a <= 1; a++) { floor(mx + ax * a, y, mz + az * a, hearth.defaultBlockState()); floor(x + ax * a, y, z + az * a, hearth.defaultBlockState()); }
+        for (int h = y; h <= y + 1; h++) fireback(p(x - out.getStepX(), h, z - out.getStepZ()), breast);
         for (int a : new int[]{-1, 1}) put(mx + ax * a, y + 3, mz + az * a, candle(a < 0 ? 2 : 3));
         detail(mx, y + 3, mz, SceneDetailBlock.Kind.FRAME, out);
         return true;
+    }
+
+    /** The wall behind a fire, if it is wood or paper, gives way to the breast's stone. */
+    private void fireback(BlockPos at, Block breast) {
+        BlockState s = l.getBlockState(at);
+        if (l.getBlockEntity(at) != null || kept(at.getX() - b.getX(), at.getY() - b.getY(), at.getZ() - b.getZ())) return;
+        if (s.is(BlockTags.PLANKS) || s.is(BlockTags.LOGS) || net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getNamespace().equals(TheOldestHouse.MOD_ID)) set(at, breast.defaultBlockState());
     }
 
     /** Built-in shelving along a wall, stacked on the floor or on what is already there, under a slab cornice. */
@@ -624,7 +635,6 @@ public final class SceneCraft {
             case USHER -> { panel(rooms().get(0), Blocks.POLISHED_DEEPSLATE, Blocks.DEEPSLATE_TILES, Blocks.POLISHED_DEEPSLATE); windows(rooms().get(0), 2, 6, false, false, true, true); }
             case CRIMSON_HALL -> { panel(rooms().get(0), Blocks.DARK_OAK_PLANKS, Blocks.STRIPPED_DARK_OAK_WOOD, Blocks.POLISHED_BLACKSTONE); windows(rooms().get(0), 2, 4, false, false, true, true); }
             case BLY_ROUTE -> { panel(rooms().get(0), Blocks.DARK_OAK_PLANKS, Blocks.STRIPPED_DARK_OAK_WOOD, Blocks.STRIPPED_DARK_OAK_WOOD); windows(rooms().get(0), 2, 4, false, false, true, true); }
-            case ELK_FAN -> windows(rooms().get(0), 2, 4, false, false, true, true);
             default -> { }
         }
     }
@@ -734,15 +744,9 @@ public final class SceneCraft {
             case CHILD_ROOM -> List.of(new Rect(-11, 11, -24, 0, 0, 6));
             case CRIMSON_HALL -> List.of(new Rect(-18, 18, -43, 0, 0, 13));
             case BLY_ROUTE -> List.of(new Rect(-12, 12, -53, 0, 0, 7));
-            case ELK_FAN -> List.of(new Rect(-11, 11, -28, 0, 0, 9));
             case CONFESSION -> List.of(new Rect(-12, 12, -33, 0, 0, 9));
             default -> List.of();
         };
-    }
-
-    /** The rooms the chandeliers are spaced over: a scene's own, but for the fan room, which is two rooms once its last walls are up. */
-    private List<Rect> lit() {
-        return scene == LabyrinthPlace.ELK_FAN ? List.of(new Rect(-8, 8, -24, -8, 0, 9), new Rect(-11, 11, -6, 0, 0, 9)) : rooms();
     }
 
     /** The lanterns each room was authored with; every other hanging lantern came from the generic lighting pass. */
@@ -771,7 +775,6 @@ public final class SceneCraft {
             case CHILD_ROOM -> child();
             case CRIMSON_HALL -> crimson();
             case BLY_ROUTE -> bly();
-            case ELK_FAN -> fan();
             case CONFESSION -> confession();
             default -> { }
         }
@@ -790,7 +793,7 @@ public final class SceneCraft {
         double allowed = ScenePolish.darkAllowed(scene);
         if (ScenePolish.darkFraction(l, b, scene) <= allowed) return;
         Block metal = scene == LabyrinthPlace.USHER || scene == LabyrinthPlace.CRIMSON_HALL ? Blocks.IRON_BARS : Blocks.DARK_OAK_FENCE;
-        for (Rect room : lit()) {
+        for (Rect room : rooms()) {
             if (room.h() < 5) continue;
             int nx = Math.max(1, (int) Math.round((room.x1() - room.x0()) / 8.0)), nz = Math.max(1, (int) Math.round((room.z1() - room.z0()) / 8.0));
             for (int i = 0; i < nx; i++)
@@ -1026,27 +1029,6 @@ public final class SceneCraft {
         seat(-8, 0, -39, GREEN_ARMCHAIR, Direction.WEST);
         seat(-8, 0, -37, GREEN_ARMCHAIR, Direction.WEST);
         piece(-8, 0, -38, BEDSIDE_TABLE, Direction.WEST, SceneDetailBlock.Kind.BOOKS);
-    }
-
-    private void fan() {
-        // 0.4.826: by the time anybody sees this room it ends at x -9 and 9 and at z -25 (SceneHuntReview lays those walls last), so
-        // nothing of it stands in their line.
-        // The free-standing hearth becomes a chimney with a mantel.
-        for (int y = 3; y < 9; y++) for (int x = 7; x <= 8; x++) put(x, y, -23, Blocks.STONE_BRICKS);
-        for (int x = 6; x <= 8; x++) put(x, 3, -22, slab(Blocks.STONE_BRICK_SLAB, SlabType.TOP));
-        for (int x : new int[]{6, 8}) put(x, 4, -22, candle(2));
-        // A sofa and a footstool facing the fire.
-        rug(5, 9, -21, -16, 0, BROWN);
-        for (int x = 6; x <= 8; x++) seat(x, 0, -18, BLUE_SOFA, Direction.NORTH);
-        seat(7, 0, -20, FOOTSTOOL, Direction.NORTH);
-        // The armchair gets a lamp table; the kitchen table gets stools.
-        piece(-7, 0, -22, BEDSIDE_TABLE, Direction.EAST, SceneDetailBlock.Kind.TABLE_LAMP);
-        lamp(-8, 0, -23);
-        seat(-6, 0, -13, KITCHEN_STOOL, Direction.WEST);
-        seat(-7, 0, -12, KITCHEN_STOOL, Direction.NORTH);
-        seat(-7, 0, -14, KITCHEN_STOOL, Direction.SOUTH);
-        shelves(-10, -9, Direction.SOUTH, 6, Direction.WEST, 0, 2);
-        lamp(8, 0, -13);
     }
 
     private void confession() {

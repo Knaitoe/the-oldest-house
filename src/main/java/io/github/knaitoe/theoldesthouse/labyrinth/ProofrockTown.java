@@ -205,7 +205,7 @@ public final class ProofrockTown {
         // Inside: shelves and a till; pigeonholes behind the post counter; the machines along the wall.
         for(int z=-8;z>=-13;z-=2)for(int y=0;y<=1;y++)set(-11,y,z,Blocks.BOOKSHELF);
         counter(-8,-13,-15,Direction.EAST);detail(-8,1,-14,SceneDetailBlock.Kind.FILE_TRAY,Direction.EAST);
-        for(int z=-19;z>=-24;z--){set(-9,0,z,Blocks.SPRUCE_PLANKS);set(-9,1,z,Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.TOP));}
+        for(int z=-19;z>=-24;z--){set(-9,0,z,Blocks.SPRUCE_PLANKS);set(-9,1,z,Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.BOTTOM));} // 0.4.827: on the counter, not over it
         for(int z=-19;z>=-24;z--)for(int y=1;y<=2;y++)set(-13,y,z,NovelRegistry.PIGEONHOLE.get().defaultBlockState().setValue(PigeonholeBlock.FACING,Direction.EAST).setValue(PigeonholeBlock.NUMBER,1+Math.floorMod(z*3+y,12)));
         for(int z=-30;z>=-35;z--)furniture(-13,0,z,HouseholdFurnitureBlock.Kind.WASHING_MACHINE,Direction.EAST);
         for(int z=-30;z>=-34;z-=2)furniture(-9,0,z,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.WEST);
@@ -231,7 +231,7 @@ public final class ProofrockTown {
         for(int y=0;y<=3;y++)for(int z=-46;z>=-57;z--)set(16,y,z,Blocks.WHITE_CONCRETE);
         for(int x=9;x<=14;x+=2)for(int z=-47;z>=-56;z--)if(z!=-51&&z!=-52)set(x,0,z,LabyrinthBuilder.stairs(Blocks.RED_NETHER_BRICK_STAIRS,Direction.WEST));
         for(int x=8;x<=12;x++)for(int z=-62;z>=-68;z-=3)if(hash(x,z)%3==0)set(x,0,z,Blocks.BARREL);
-        for(int z=-74;z>=-81;z-=2){set(12,0,z,LabyrinthBuilder.stairs(Blocks.SPRUCE_STAIRS,Direction.EAST));set(13,0,z,LabyrinthBuilder.stairs(Blocks.SPRUCE_STAIRS,Direction.EAST));}
+        for(int z=-74;z>=-81;z-=2){set(12,0,z,LabyrinthBuilder.stairs(Blocks.SPRUCE_STAIRS,Direction.EAST));if(z!=-78)set(13,0,z,LabyrinthBuilder.stairs(Blocks.SPRUCE_STAIRS,Direction.EAST));} // the door to the back is at -78
         set(8,0,-77,Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING,Direction.EAST));
         poster(6,1,-59,Direction.SOUTH);poster(17,1,-64,Direction.EAST);
     }
@@ -416,8 +416,9 @@ public final class ProofrockTown {
         fill(x0,4,z0,x1,4,z1,Blocks.SPRUCE_SLAB);
         set(16,0,-91,Blocks.BARREL);set(16,0,-92,Blocks.BARREL);set(11,3,-93,Blocks.CHAIN);set(11,2,-93,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
         // Picnic tables she can lie under, and a cold fire pit.
-        // No benches: a table top two blocks up is out of a reader's jump, so it is never somewhere to stand above her.
-        for(int x:new int[]{-20,-14})for(int dx=0;dx<=2;dx++){set(x+dx,1,-90,slab(Blocks.SPRUCE_PLANKS).setValue(SlabBlock.TYPE,SlabType.TOP));
+        // No benches: a table top a block and a half up is out of a reader's jump, so it is never somewhere to stand above her.
+        // 0.4.827: the tops lie on their posts, with one block of room under them; they had hovered half a block over them.
+        for(int x:new int[]{-20,-14})for(int dx=0;dx<=2;dx++){set(x+dx,1,-90,slab(Blocks.SPRUCE_PLANKS).setValue(SlabBlock.TYPE,SlabType.BOTTOM));
             if(dx!=1)set(x+dx,0,-90,fence(Blocks.SPRUCE_FENCE,null));}
         set(-32,0,-90,Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT,false));
         lamp(-5,-88,Direction.EAST);lamp(37,-60,Direction.WEST);

@@ -1,0 +1,146 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "l": "the_oldest_house:block/left_right/lamp",
+    "particle": "the_oldest_house:block/left_right/lamp"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        8,
+        4
+      ],
+      "to": [
+        12,
+        16,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#l",
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#l",
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#l",
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#l",
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#l",
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#l",
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        16,
+        7
+      ],
+      "to": [
+        9,
+        20,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#l",
+          "uv": [
+            9,
+            1,
+            11,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#l",
+          "uv": [
+            9,
+            1,
+            11,
+            5
+          ]
+        },
+        "east": {
+          "texture": "#l",
+          "uv": [
+            9,
+            1,
+            11,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#l",
+          "uv": [
+            9,
+            1,
+            11,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#l",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#l",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ]
+        }
+      }
+    }
+  ]
+}

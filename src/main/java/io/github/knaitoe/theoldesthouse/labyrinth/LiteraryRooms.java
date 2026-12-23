@@ -125,12 +125,12 @@ public final class LiteraryRooms {
         if(p==LabyrinthPlace.POLAROID_TRAIL){PolaroidSite.build(l,b);LabyrinthBuilder.entrance(l,b,PolaroidRegistry.material("siding").defaultBlockState(),Blocks.SPRUCE_PLANKS.defaultBlockState(),Blocks.SPRUCE_SLAB.defaultBlockState());LabyrinthBuilder.doors(l,b,p);ScenePlaytestRepairs.arrivalGround(l,b);return;}
         if(FeetUpRooms.is(p)){FeetUpRooms.build(l,b);NovelRooms.safeApproach(l,b);LabyrinthBuilder.entrance(l,b,FeetUpRegistry.material("paper").defaultBlockState(),FeetUpRegistry.material("hall_tile").defaultBlockState(),FeetUpRegistry.material("plaster").defaultBlockState());LabyrinthBuilder.doors(l,b,p);return;}
         var r=p.room();if(p==LabyrinthPlace.ELK_LOT)BuildBlocks.after(l,()->ElkLot.empty(l,b));box(l,b,r.minX(),r.minY(),r.minZ(),r.maxX(),r.maxY(),r.maxZ(),Blocks.AIR);
-        switch(p){case HILL_NURSERY->hill(l,b);case MINIATURES->miniatures(l,b);case MASQUE->MasqueSuite.build(l,b);case USHER->UsherHouse.build(l,b);case WINCHESTER->winchester(l,b);case CHILD_ROOM->ChildRoom.build(l,b);case CRIMSON_HALL->crimson(l,b);case BLY_ROUTE->BlyManor.build(l,b);case ELK_LOT->ElkLot.build(l,b);case THREE_FINGERS->ThreeFingers.build(l,b);case LAKE_HOUSE->LakeHouse.build(l,b);case ELK_FAN->fan(l,b);case MAPPING_INTERIOR->MappingHouse.build(l,b);case HOLY_RABBIT->rabbit(l,b);case CONFESSION->confession(l,b);case ELK_CARCASSES->carcasses(l,b);case WINTER_LAKE->WinterLake.build(l,b);case COSTUME_NIGHT->CostumeNight.build(l,b);case MOVIE_NIGHT->MovieNight.build(l,b);case CAMP_BLOOD->camp(l,b);case DEVILS_ROCK->DevilsRockHouse.build(l,b);case WHEEL->WheelHouse.build(l,b);case GHOSTS_SET->GhostsSetRooms.build(l,b);case END_WORLD_CABIN->endCabin(l,b);case FAMILY_COPY,OLD_CABIN->copyLanding(l,b,p);default->throw new IllegalArgumentException(p.id());}
+        switch(p){case HILL_NURSERY->hill(l,b);case MINIATURES->miniatures(l,b);case MASQUE->MasqueSuite.build(l,b);case USHER->UsherHouse.build(l,b);case WINCHESTER->winchester(l,b);case CHILD_ROOM->ChildRoom.build(l,b);case CRIMSON_HALL->crimson(l,b);case BLY_ROUTE->BlyManor.build(l,b);case ELK_LOT->ElkLot.build(l,b);case THREE_FINGERS->ThreeFingers.build(l,b);case LAKE_HOUSE->LakeHouse.build(l,b);case ELK_FAN->ElkFanRoom.build(l,b);case MAPPING_INTERIOR->MappingHouse.build(l,b);case HOLY_RABBIT->rabbit(l,b);case CONFESSION->confession(l,b);case ELK_CARCASSES->carcasses(l,b);case WINTER_LAKE->WinterLake.build(l,b);case COSTUME_NIGHT->CostumeNight.build(l,b);case MOVIE_NIGHT->MovieNight.build(l,b);case CAMP_BLOOD->camp(l,b);case DEVILS_ROCK->DevilsRockHouse.build(l,b);case WHEEL->WheelHouse.build(l,b);case GHOSTS_SET->GhostsSetRooms.build(l,b);case END_WORLD_CABIN->endCabin(l,b);case FAMILY_COPY,OLD_CABIN->copyLanding(l,b,p);default->throw new IllegalArgumentException(p.id());}
         // Papers are original scene-specific texts; reading surfaces generate immutable reader originals.
         // The child's room (0.4.74) sets its own bedtime card and exercise book, and the Last Stop (0.4.78) its till receipt and
         // noticeboard, and Three Fingers (0.4.81) the soldier's pocketbook and the family Bible, and the Wheel (0.4.121) the daughter's notebook; the Masque's invitation and Bly's note
-        // (0.4.105) are their builders' own; every other room gets a lectern and a ledger.
-        var note=source(p);if(p!=LabyrinthPlace.CHILD_ROOM&&p!=LabyrinthPlace.WHEEL&&p!=LabyrinthPlace.ELK_LOT&&p!=LabyrinthPlace.THREE_FINGERS&&p!=LabyrinthPlace.MASQUE&&p!=LabyrinthPlace.BLY_ROUTE){if(note.getY()>0&&BuildBlocks.state(l,b.offset(note.below())).isAir())furniture(l,b,note.getX(),note.getY()-1,note.getZ(),HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE,Direction.SOUTH);paper(l,b,note,LiteraryTexts.source(p),holder(p));}
+        // (0.4.105) are their builders' own, and so is the tenant's notebook in the fan room (0.4.827); every other room gets a lectern and a ledger.
+        var note=source(p);if(p!=LabyrinthPlace.CHILD_ROOM&&p!=LabyrinthPlace.ELK_FAN&&p!=LabyrinthPlace.WHEEL&&p!=LabyrinthPlace.ELK_LOT&&p!=LabyrinthPlace.THREE_FINGERS&&p!=LabyrinthPlace.MASQUE&&p!=LabyrinthPlace.BLY_ROUTE){if(note.getY()>0&&BuildBlocks.state(l,b.offset(note.below())).isAir())furniture(l,b,note.getX(),note.getY()-1,note.getZ(),HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE,Direction.SOUTH);paper(l,b,note,LiteraryTexts.source(p),holder(p));}
         if(p!=LabyrinthPlace.OLD_CABIN&&p!=LabyrinthPlace.FAMILY_COPY&&p!=LabyrinthPlace.CHILD_ROOM&&p!=LabyrinthPlace.ELK_LOT&&p!=LabyrinthPlace.THREE_FINGERS){var end=ending(p);if(end.getY()>0&&BuildBlocks.state(l,b.offset(end.below())).isAir())furniture(l,b,end.getX(),end.getY()-1,end.getZ(),HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE,Direction.SOUTH);prop(l,b,end,LiteraryPropBlock.Kind.LEDGER,Direction.SOUTH);}
         NovelRooms.safeApproach(l,b);LabyrinthBuilder.entrance(l,b,wall(p).defaultBlockState(),floor(p).defaultBlockState(),Blocks.DARK_OAK_PLANKS.defaultBlockState());LabyrinthBuilder.doors(l,b,p);
         if(p==LabyrinthPlace.ELK_CARCASSES)ElkCarcassMap.deckhouse(l,b);
@@ -162,7 +162,8 @@ public final class LiteraryRooms {
     private static void room(ServerLevel l,BlockPos b,int x0,int x1,int z0,int z1,int y,int h,Block walls,Block flooring){
         NovelRooms.room(l,b,x0,x1,z0,z1,y,h,walls,flooring);
         // Timber bays, sills and a recessed coffer construction rather than featureless boxes.
-        for(int z=z0+2;z<z1;z+=5)for(int x:new int[]{x0,x1}){box(l,b,x,y,z,x,y+h,z,Blocks.STRIPPED_DARK_OAK_LOG);at(l,b,x,y+h-1,z,Blocks.DARK_OAK_SLAB);}
+        // 0.4.827: the head of each post is a whole block; a half slab in the wall had left a slit to look out through.
+        for(int z=z0+2;z<z1;z+=5)for(int x:new int[]{x0,x1}){box(l,b,x,y,z,x,y+h,z,Blocks.STRIPPED_DARK_OAK_LOG);at(l,b,x,y+h-1,z,Blocks.DARK_OAK_PLANKS);}
         for(int x=x0+2;x<x1;x+=5)for(int z:new int[]{z0,z1})box(l,b,x,y,z,x,y+h,z,Blocks.STRIPPED_DARK_OAK_LOG);
         for(int x=x0+1;x<x1;x++)for(int z=z0+1;z<z1;z++)if((x-x0)%5==0||(z-z0)%5==0)at(l,b,x,y+h,z,Blocks.DARK_OAK_PLANKS);
         for(int z=z0+1;z<z1;z++)for(int x:new int[]{x0,x1})at(l,b,x,y,z,Blocks.DARK_OAK_PLANKS);
@@ -174,8 +175,10 @@ public final class LiteraryRooms {
     private static void steps(ServerLevel l,BlockPos b,int x,int z,int y,int count,boolean down){for(int i=0;i<count;i++){int yy=y+(down?-i:i);box(l,b,x-1,yy-2,z-i,x+1,yy-1,z-i,Blocks.STONE_BRICKS);box(l,b,x-1,yy,z-i,x+1,yy+2,z-i,Blocks.AIR);for(int xx=x-1;xx<=x+1;xx++)BuildBlocks.set(l,b.offset(xx,yy-1,z-i),Blocks.STONE_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,down?Direction.SOUTH:Direction.NORTH),F);}}
     private static void hill(ServerLevel l,BlockPos b){
         room(l,b,-3,3,-43,0,0,5,Blocks.CALCITE,Blocks.DARK_OAK_PLANKS);
-        for(int side:new int[]{-1,1}){room(l,b,side<0?-14:4,side<0?-4:14,-24,-10,0,6,Blocks.CALCITE,Blocks.DARK_OAK_PLANKS);door(l,b,side*4,0,-16,side<0?Direction.EAST:Direction.WEST,true);NovelRooms.bed(l,b.offset(side*10,0,-22),Blocks.WHITE_BED,Direction.NORTH);furniture(l,b,side*11,0,-12,HouseholdFurnitureBlock.Kind.FLORAL_ARMCHAIR,Direction.SOUTH);box(l,b,side*14,2,-22,side*14,3,-19,Blocks.BLACK_STAINED_GLASS);}
-        box(l,b,-4,-1,-16,-4,2,-16,Blocks.POWDER_SNOW);door(l,b,-4,0,-16,Direction.EAST,true);
+        for(int side:new int[]{-1,1}){room(l,b,side<0?-14:4,side<0?-4:14,-24,-10,0,6,Blocks.CALCITE,Blocks.DARK_OAK_PLANKS);door(l,b,side*4,0,-16,side<0?Direction.EAST:Direction.WEST,true);NovelRooms.bed(l,b.offset(side*10,0,-22),Blocks.WHITE_BED,Direction.NORTH);furniture(l,b,side*11,0,-12,HouseholdFurnitureBlock.Kind.FLORAL_ARMCHAIR,Direction.SOUTH);box(l,b,side*14,2,-22,side*14,3,-19,Blocks.BLACK_STAINED_GLASS);
+            box(l,b,side*15,2,-22,side*15,3,-19,Blocks.BLACK_CONCRETE);} // 0.4.827: the night behind the glass
+        // The cold spot, just inside the left nursery's door. 0.4.827: trodden snow; powder snow over the hollow below let everybody through the floor.
+        at(l,b,-5,-1,-16,Blocks.SNOW_BLOCK);
         // The corridor's own wall stands behind each nursery door: open it, or the nurseries are sealed.
         for(int x:new int[]{-3,3})box(l,b,x,0,-16,x,1,-16,Blocks.AIR);
         room(l,b,-13,13,-42,-30,-4,3,Blocks.MOSSY_STONE_BRICKS,Blocks.STONE_BRICKS);steps(l,b,0,-25,0,5,true);box(l,b,-1,-4,-33,1,-2,-30,Blocks.AIR);box(l,b,-1,-5,-33,1,-5,-30,Blocks.STONE_BRICKS);
@@ -186,7 +189,7 @@ public final class LiteraryRooms {
     private static void miniatures(ServerLevel l,BlockPos b){
         room(l,b,-14,14,-30,0,0,7,Blocks.CALCITE,Blocks.BIRCH_PLANKS);
         for(int x:new int[]{-8,0,8}){furniture(l,b,x,0,-18,HouseholdFurnitureBlock.Kind.WALNUT_DESK,Direction.SOUTH);prop(l,b,new BlockPos(x,1,-18),LiteraryPropBlock.Kind.MINIATURE,Direction.SOUTH);BuildBlocks.set(l,b.offset(x,1,-18),BuildBlocks.state(l,b.offset(x,1,-18)).setValue(LiteraryPropBlock.STAGE,x<0?0:x==0?1:2),F);furniture(l,b,x,0,-15,HouseholdFurnitureBlock.Kind.KITCHEN_STOOL,Direction.NORTH);light(l,b,x,4,-18);}
-        for(int z=-26;z<=-7;z+=4){at(l,b,13,0,z,Blocks.BARREL);at(l,b,13,1,z,Blocks.BOOKSHELF);furniture(l,b,-12,0,z,HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.EAST);}
+        for(int z=-26;z<=-7;z+=4){at(l,b,13,0,z,Blocks.BARREL);at(l,b,13,1,z,Blocks.BOOKSHELF);furniture(l,b,z==-26?-13:-12,0,z,HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.EAST);}
         desk(l,b,0,0,-25);box(l,b,-8,2,-30,8,4,-30,Blocks.GLASS);box(l,b,-8,2,-31,8,4,-31,Blocks.LIGHT_GRAY_CONCRETE);
     }
     private static void winchester(ServerLevel l,BlockPos b){
@@ -196,6 +199,8 @@ public final class LiteraryRooms {
     }
     private static void crimson(ServerLevel l,BlockPos b){
         room(l,b,-18,18,-43,0,0,13,Blocks.POLISHED_BLACKSTONE_BRICKS,LiteraryRegistry.RED_FLOOR.get());box(l,b,-3,13,-27,3,15,-21,Blocks.AIR);
+        // 0.4.827: the night stands over the hole the snow comes in by.
+        box(l,b,-4,14,-28,4,15,-20,Blocks.BLACK_CONCRETE);box(l,b,-3,14,-27,3,14,-21,Blocks.AIR);
         for(int x:new int[]{-14,14})for(int z=-38;z<-6;z+=8)box(l,b,x,0,z,x,11,z,Blocks.POLISHED_BASALT);
         box(l,b,-17,6,-41,17,6,-35,Blocks.DARK_OAK_PLANKS);box(l,b,-17,6,-35,-14,6,-6,Blocks.DARK_OAK_PLANKS);box(l,b,14,6,-35,17,6,-6,Blocks.DARK_OAK_PLANKS);
         // 0.4.77: eight treads up to the gallery's own level, a landing beyond the last, and a gap in the railing onto the gallery.
@@ -224,11 +229,6 @@ public final class LiteraryRooms {
     private static void window(ServerLevel l,BlockPos b,int x,int z,boolean east){
         for(int w=-2;w<=2;w++)for(int y=1;y<=4;y++){var at=east?b.offset(x,y,z+w):b.offset(x+w,y,z);BuildBlocks.set(l,at,(Math.abs(w)==2||y==1||y==4?Blocks.STRIPPED_SPRUCE_LOG:Blocks.GLASS_PANE).defaultBlockState(),F);}
     }
-    private static void fan(ServerLevel l,BlockPos b){
-        room(l,b,-11,11,-28,0,0,9,LiteraryRegistry.SIDING.get(),Blocks.BIRCH_PLANKS);prop(l,b,FAN,LiteraryPropBlock.Kind.FAN,Direction.SOUTH);ElkFanRoom.build(l,b);
-        furniture(l,b,-5,0,-15,HouseholdFurnitureBlock.Kind.FORMICA_TABLE,Direction.SOUTH);BuildBlocks.set(l,b.offset(SceneHuntReview.TOOLS),io.github.knaitoe.theoldesthouse.house.VignetteDetailBlock.state(io.github.knaitoe.theoldesthouse.house.VignetteDetailBlock.Kind.TOOL_TRAY,Direction.SOUTH),F);
-        box(l,b,-4,-1,-21,4,-1,-12,Blocks.GRAY_WOOL);box(l,b,6,0,-23,8,2,-23,Blocks.STONE_BRICKS);at(l,b,7,0,-22,Blocks.CAMPFIRE);furniture(l,b,-7,0,-21,HouseholdFurnitureBlock.Kind.GREEN_ARMCHAIR,Direction.EAST);furniture(l,b,-7,0,-13,HouseholdFurnitureBlock.Kind.FORMICA_TABLE,Direction.EAST);box(l,b,6,2,-28,9,4,-28,Blocks.BLACK_STAINED_GLASS);BuildBlocks.after(l,()->ElkFanSequence.markDressed(l,b));
-    }
     private static void rabbit(ServerLevel l,BlockPos b){
         terrain(l,b,LabyrinthPlace.HOLY_RABBIT,Blocks.SNOW_BLOCK);tree(l,b,0,0,-25,19);box(l,b,-5,0,-29,5,4,-20,Blocks.SPRUCE_LEAVES);box(l,b,-3,0,-28,3,0,-21,Blocks.AIR);box(l,b,-3,-1,-28,3,-1,-21,Blocks.PODZOL);box(l,b,-2,0,-20,2,2,-18,Blocks.AIR);
         HolyRabbit.shelter(l,b);
@@ -240,11 +240,11 @@ public final class LiteraryRooms {
     }
     private static void confession(ServerLevel l,BlockPos b){
         room(l,b,-12,12,-33,0,0,9,LiteraryRegistry.DARK_PANEL.get(),Blocks.DARK_OAK_PLANKS);for(int x:new int[]{-11,11})for(int z=-29;z<-8;z++)at(l,b,x,0,z,Blocks.BOOKSHELF);
-        desk(l,b,-8,0,-25);paper(l,b,JOURNAL,LiteraryTexts.source(LabyrinthPlace.CONFESSION));furniture(l,b,1,0,-22,HouseholdFurnitureBlock.Kind.GREEN_ARMCHAIR,Direction.SOUTH);furniture(l,b,1,0,-17,HouseholdFurnitureBlock.Kind.GREEN_ARMCHAIR,Direction.NORTH);box(l,b,-3,2,-33,4,5,-33,Blocks.BLACK_STAINED_GLASS);light(l,b,0,4,-21);box(l,b,9,0,-29,11,3,-29,Blocks.DARK_OAK_PLANKS);
+        desk(l,b,-8,0,-25);paper(l,b,JOURNAL,LiteraryTexts.source(LabyrinthPlace.CONFESSION));furniture(l,b,1,0,-22,HouseholdFurnitureBlock.Kind.GREEN_ARMCHAIR,Direction.SOUTH);furniture(l,b,1,0,-17,HouseholdFurnitureBlock.Kind.GREEN_ARMCHAIR,Direction.NORTH);box(l,b,-3,2,-33,4,5,-33,Blocks.BLACK_STAINED_GLASS);box(l,b,-3,2,-34,4,5,-34,Blocks.BLACK_CONCRETE);light(l,b,0,4,-21);box(l,b,9,0,-29,11,3,-29,Blocks.DARK_OAK_PLANKS);
     }
     private static void carcasses(ServerLevel l,BlockPos b){ElkCarcassMap.build(l,b);}
     private static void camp(ServerLevel l,BlockPos b){
-        terrain(l,b,LabyrinthPlace.CAMP_BLOOD,Blocks.PODZOL);int cabinNo=0;for(int x:new int[]{-20,20})for(int z:new int[]{-26,-57,-83}){room(l,b,x-8,x+8,z-7,z+7,0,5,Blocks.SPRUCE_PLANKS,Blocks.SPRUCE_PLANKS);door(l,b,x+(x<0?8:-8),0,z,Direction.EAST,true);for(int dx:new int[]{-5,5}){NovelRooms.bed(l,b.offset(x+dx,0,z-4),Blocks.RED_BED,Direction.NORTH);furniture(l,b,x+dx,0,z+3,HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.NORTH);}for(int zz=z-8;zz<=z+8;zz++)box(l,b,x-9,5,zz,x+9,5,zz,Blocks.SPRUCE_SLAB);roof(l,b,x-8,x+8,z-7,z+7,5);window(l,b,x,z-7,false);light(l,b,x,3,z);
+        terrain(l,b,LabyrinthPlace.CAMP_BLOOD,Blocks.PODZOL);int cabinNo=0;for(int x:new int[]{-20,20})for(int z:new int[]{-26,-57,-83}){room(l,b,x-8,x+8,z-7,z+7,0,5,Blocks.SPRUCE_PLANKS,Blocks.SPRUCE_PLANKS);door(l,b,x+(x<0?8:-8),0,z,Direction.EAST,true);for(int dx:new int[]{-5,5}){NovelRooms.bed(l,b.offset(x+dx,0,z-4),Blocks.RED_BED,Direction.NORTH);furniture(l,b,x+(dx<0?-7:7),0,z+3,HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,dx<0?Direction.EAST:Direction.WEST);}for(int zz=z-8;zz<=z+8;zz++)box(l,b,x-9,5,zz,x+9,5,zz,Blocks.SPRUCE_SLAB);roof(l,b,x-8,x+8,z-7,z+7,5);window(l,b,x,z-7,false);light(l,b,x,3,z);
             // 0.4.677: the cabin's number on a plate by its door, at eye height, painted (BoardSigns).
             BoardSigns.hang(l,b.offset(x+(x<0?9:-9),1,z+1),BoardSigns.Sign.cabin(++cabinNo),x<0?Direction.EAST:Direction.WEST);}
         // 0.4.677: the camp's board at the gate, east of the road across from the flagpole, on two posts, painted (BoardSigns).
@@ -278,6 +278,8 @@ public final class LiteraryRooms {
         furniture(l,b,-8,0,-18,HouseholdFurnitureBlock.Kind.FORMICA_TABLE,Direction.SOUTH);furniture(l,b,-8,0,-17,HouseholdFurnitureBlock.Kind.KITCHEN_STOOL,Direction.NORTH);furniture(l,b,-8,0,-19,HouseholdFurnitureBlock.Kind.KITCHEN_STOOL,Direction.SOUTH);light(l,b,-8,4,-19);
         // Living room: the television on its cabinet, seats facing it, the hearth, and the dining table.
         furniture(l,b,7,0,-24,HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.SOUTH);prop(l,b,TV,LiteraryPropBlock.Kind.TELEVISION,Direction.SOUTH);
+        // 0.4.827: a low bookcase behind it parts the seats from the table; the cabinet had stood by itself in the middle of the floor.
+        for(int x=6;x<=8;x++)at(l,b,x,0,-25,Blocks.BOOKSHELF);
         furniture(l,b,5,0,-20,HouseholdFurnitureBlock.Kind.GREEN_ARMCHAIR,Direction.NORTH);furniture(l,b,7,0,-20,HouseholdFurnitureBlock.Kind.BLUE_SOFA,Direction.NORTH);furniture(l,b,9,0,-20,HouseholdFurnitureBlock.Kind.FLORAL_ARMCHAIR,Direction.NORTH);furniture(l,b,7,0,-22,HouseholdFurnitureBlock.Kind.FOOTSTOOL,Direction.NORTH);
         furniture(l,b,2,0,-30,HouseholdFurnitureBlock.Kind.FORMICA_TABLE,Direction.SOUTH);furniture(l,b,2,0,-29,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.NORTH);furniture(l,b,2,0,-31,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.SOUTH);
         furniture(l,b,1,0,-30,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.EAST);furniture(l,b,3,0,-30,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.WEST);

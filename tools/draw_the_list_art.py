@@ -2449,9 +2449,11 @@ def drivein_model(stage):
     t = {'u': 'canopy_under', 'e': 'canopy_edge', 'l': 'canopy_light', 'g': 'galv', 'm': 'menu_board', 's': 'speaker', 'o': 'order_window',
          'f': 'fryer', 'd': 'griddle', 'p': 'picnic', 't': 'steel', 'r': NS + 'block/list_flat_roof'}
     if stage in (0, 1):
-        e = [element([0, 12, 0], [16, 16, 16], {'down': 'u', 'up': 'r', 'north': 'e', 'south': 'e', 'east': 'e', 'west': 'e'})]
+        # 0.4.827: at the foot of its block, on the heads of its posts; it had hung three quarters of a block over them.
+        e = [element([0, 0, 0], [16, 4, 16], {'down': 'u', 'up': 'r', 'north': 'e', 'south': 'e', 'east': 'e', 'west': 'e'},
+                     uv={k: [0, 0, 16, 4] for k in ('north', 'south', 'east', 'west')})]
         if stage == 1:
-            e += glow([element([3, 11.8, 3], [13, 12, 13], {'down': 'l'})], 15)
+            e += glow([element([3, -.2, 3], [13, 0, 13], {'down': 'l'})], 15)
         return model(e, t, 'canopy_under', render=None)
     if stage == 2:
         return model([element([6, 0, 6], [10, 16, 10], {'all': 'g'})], t, 'galv', render=None)

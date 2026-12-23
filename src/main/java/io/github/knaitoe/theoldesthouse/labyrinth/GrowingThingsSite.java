@@ -182,6 +182,8 @@ public final class GrowingThingsSite {
             }
             for(int z=HOUSE_S-i;z>=HOUSE_N+i;z--)for(int x:new int[]{HOUSE_W,HOUSE_E})if(y>11)set(l,b,x,y-1,z,clapboard());
         }
+        // 0.4.827: the ridge, where the two slopes had left a row open.
+        box(l,b,HOUSE_W-1,15,(HOUSE_S+HOUSE_N)/2,HOUSE_E+1,15,(HOUSE_S+HOUSE_N)/2,Blocks.DARK_OAK_PLANKS.defaultBlockState());
         // Inner walls: the partition between the kitchen and front room (west) and the hall (east), and the wall between kitchen and front room.
         box(l,b,PARTITION_X,1,HOUSE_S-2,PARTITION_X,4,HOUSE_N+2,paint());box(l,b,PARTITION_X,6,HOUSE_S-2,PARTITION_X,9,HOUSE_N+2,paint());
         box(l,b,HOUSE_W+2,1,KITCHEN_WALL_Z,PARTITION_X-1,4,KITCHEN_WALL_Z,paint());box(l,b,HOUSE_W+2,6,KITCHEN_WALL_Z,PARTITION_X-1,9,KITCHEN_WALL_Z,paint());
@@ -238,12 +240,14 @@ public final class GrowingThingsSite {
     static void yard(ServerLevel l,BlockPos b){
         var rnd=new Random(3642);
         // The washing line's two posts.
-        for(int x:new int[]{LINE_W-1,LINE_E+1})for(int y=0;y<=1;y++)set(l,b,x,y,LINE_Z,Blocks.OAK_FENCE.defaultBlockState());
+        // 0.4.827: two posts of its own, the line made fast to each; it had stopped short of two fence posts.
+        for(int x:new int[]{LINE_W-1,LINE_E+1}){var toLine=x<LINE_W?Direction.NORTH:Direction.SOUTH;set(l,b,x,0,LINE_Z,GrowingBlock.of(Kind.LINE,toLine,2));set(l,b,x,1,LINE_Z,GrowingBlock.of(Kind.LINE,toLine,1));}
         // The swing on its frame.
         for(int x:new int[]{5,9})for(int y=0;y<=2;y++)set(l,b,x,y,-10,Blocks.OAK_FENCE.defaultBlockState());
         box(l,b,5,3,-10,9,3,-10,Blocks.OAK_SLAB.defaultBlockState());
-        set(l,b,7,2,-10,Blocks.CHAIN.defaultBlockState());
-        set(l,b,7,1,-10,Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.HALF,Half.TOP));
+        // 0.4.827: its seat low enough to sit on. It had hung level with a grown person's head.
+        for(int y=1;y<=2;y++)set(l,b,7,y,-10,Blocks.CHAIN.defaultBlockState());
+        set(l,b,7,0,-10,Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.HALF,Half.TOP));
         // The shed in the corner, its door on the yard side.
         box(l,b,YARD_W,0,YARD_S,SHED_DOOR.getX(),2,-9,Blocks.SPRUCE_PLANKS.defaultBlockState());
         box(l,b,YARD_W+1,0,YARD_S-1,SHED_DOOR.getX()-1,1,-8,air());

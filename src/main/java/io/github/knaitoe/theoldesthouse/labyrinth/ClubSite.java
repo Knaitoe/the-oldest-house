@@ -260,7 +260,8 @@ public final class ClubSite {
             int tx=x+r.nextInt(2),tz=z+r.nextInt(2);if(tz>=BREACH_Z0-2&&tz<=BREACH_Z1+2&&tx<FENCE_X+8)continue;
             var log=(r.nextBoolean()?Blocks.SPRUCE_LOG:Blocks.DARK_OAK_LOG).defaultBlockState();int h=9+r.nextInt(4);
             box(l,b,tx,0,tz,tx,h,tz,log);
-            box(l,b,tx-1,h-3,tz-1,tx+1,h,tz+1,Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT,true));
+            // 0.4.827: a crown stops at the last column of the woods. Leaves past it were left hanging when their trees went behind the dark.
+            box(l,b,tx-1,h-3,tz-1,Math.min(EAST,tx+1),h,tz+1,Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT,true));
         }
         for(int z=NORTH;z<SOUTH;z++)for(int y=0;y<=TOP;y++)set(l,b,WOODS_END,y,z,Blocks.BARRIER.defaultBlockState());
         box(l,b,WOODS_END+2,0,NORTH,EAST,TOP,SOUTH-1,AIR);

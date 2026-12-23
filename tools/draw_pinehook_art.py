@@ -755,15 +755,18 @@ def fitting_models():
                                  element([3, 7, 9], [4, 11, 11], {'all': 'b'}), element([12, 7, 9], [13, 11, 11], {'all': 'b'}),
                                  element([3, 3, 9], [13, 4, 11], {'all': 'b'}), element([3, 4, 9], [4, 7, 11], {'all': 'b'}), element([12, 4, 9], [13, 7, 11], {'all': 'b'}),
                                  element([7, 0, 9], [9, 3, 11], {'all': 'b'})], {'f': f'flood_{n}', 'b': 'flood_body'}, 'flood_body')
+        # 0.4.827: the one over the back step, bolted to the cabin's wall by its back.
+        m[f'flood_wall_{n}'] = model([element([4, 5, 7], [12, 13, 13], front('f', 'b')), element([5, 6, 13], [11, 12, 15], {'all': 'b'}),
+                                      element([4, 5, 15], [12, 13, 16], {'all': 'b'})], {'f': f'flood_{n}', 'b': 'flood_body'}, 'flood_body')
     m['cooler_0'] = model([element([1, 0, 3], [15, 11, 13], {'all': 'c'})], {'c': 'cooler'}, 'cooler')
     m['tapes_0'] = model([element([0, 0, 9], [16, 16, 16], front('f', 'o'))], {'f': 'tapes', 'o': 'oak'}, 'oak')
     return m
 
 
-KINDS = ['stereo', 'tv', 'breaker', 'lamp', 'stove', 'duffel', 'bag', 'cooler', 'tapes', 'kit', 'boat_bow', 'boat_stern', 'prints', 'blood', 'tie', 'suitcase', 'safe', 'recorder', 'junction', 'flood', 'brace', 'gate', 'release', 'rack', 'paddle']
+KINDS = ['stereo', 'tv', 'breaker', 'lamp', 'stove', 'duffel', 'bag', 'cooler', 'tapes', 'kit', 'boat_bow', 'boat_stern', 'prints', 'blood', 'tie', 'suitcase', 'safe', 'recorder', 'junction', 'flood', 'brace', 'gate', 'release', 'rack', 'paddle', 'flood_wall']
 STAGES = {'stereo': 2, 'tv': 3, 'breaker': 2, 'lamp': 2, 'stove': 3, 'duffel': 3, 'bag': 2, 'cooler': 1, 'tapes': 1, 'kit': 2,
           'boat_bow': 3, 'boat_stern': 4, 'prints': 1, 'blood': 1, 'tie': 1, 'suitcase': 2, 'safe': 3, 'recorder': 2, 'junction': 4, 'flood': 2,
-          'brace': 2, 'gate': 1, 'release': 2, 'rack': 4, 'paddle': 1}
+          'brace': 2, 'gate': 1, 'release': 2, 'rack': 4, 'paddle': 1, 'flood_wall': 2}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 
 

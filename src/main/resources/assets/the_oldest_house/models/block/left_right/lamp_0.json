@@ -19,22 +19,128 @@
       ],
       "faces": {
         "north": {
-          "texture": "#l"
+          "texture": "#l",
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ]
         },
         "south": {
-          "texture": "#l"
+          "texture": "#l",
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ]
         },
         "east": {
-          "texture": "#l"
+          "texture": "#l",
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ]
         },
         "west": {
-          "texture": "#l"
+          "texture": "#l",
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ]
         },
         "up": {
-          "texture": "#l"
+          "texture": "#l",
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ]
         },
         "down": {
-          "texture": "#l"
+          "texture": "#l",
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        13,
+        12
+      ],
+      "to": [
+        9,
+        15,
+        23
+      ],
+      "faces": {
+        "north": {
+          "texture": "#l",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#l",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#l",
+          "uv": [
+            9,
+            1,
+            11,
+            12
+          ],
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#l",
+          "uv": [
+            9,
+            1,
+            11,
+            12
+          ],
+          "rotation": 90
+        },
+        "up": {
+          "texture": "#l",
+          "uv": [
+            9,
+            1,
+            11,
+            12
+          ]
+        },
+        "down": {
+          "texture": "#l",
+          "uv": [
+            9,
+            1,
+            11,
+            12
+          ]
         }
       }
     }

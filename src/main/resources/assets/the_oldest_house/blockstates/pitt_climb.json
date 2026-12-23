@@ -29,6 +29,36 @@
     "facing=west,kind=ladder": {
       "model": "the_oldest_house:block/pitt/climb_ladder",
       "y": 270
+    },
+    "facing=north,kind=tied": {
+      "model": "the_oldest_house:block/pitt/climb_tied"
+    },
+    "facing=east,kind=tied": {
+      "model": "the_oldest_house:block/pitt/climb_tied",
+      "y": 90
+    },
+    "facing=south,kind=tied": {
+      "model": "the_oldest_house:block/pitt/climb_tied",
+      "y": 180
+    },
+    "facing=west,kind=tied": {
+      "model": "the_oldest_house:block/pitt/climb_tied",
+      "y": 270
+    },
+    "facing=north,kind=over": {
+      "model": "the_oldest_house:block/pitt/climb_over"
+    },
+    "facing=east,kind=over": {
+      "model": "the_oldest_house:block/pitt/climb_over",
+      "y": 90
+    },
+    "facing=south,kind=over": {
+      "model": "the_oldest_house:block/pitt/climb_over",
+      "y": 180
+    },
+    "facing=west,kind=over": {
+      "model": "the_oldest_house:block/pitt/climb_over",
+      "y": 270
     }
   }
 }

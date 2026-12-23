@@ -70,8 +70,11 @@ public final class HouseFurnishings {
                 });
                 dressFragment(level,back,f.entrance().getOpposite(),f.room(),i++);
                 // A second piece in a room's unused rear corner gives the fragment a different silhouette.
-                BlockPos corner=base.offset(f.x0(),0,f.z0());
-                if(corner.equals(back)) corner=base.offset(f.x1(),0,f.z1());
+                // 0.4.827: the rear is the side away from the entrance; seen from the west or the north it was the front corner, and the piece faced the wall.
+                boolean across=f.entrance().getAxis()==Direction.Axis.X;
+                int rearX=f.entrance()==Direction.WEST?f.x1():f.x0(),rearZ=f.entrance()==Direction.NORTH?f.z1():f.z0();
+                BlockPos corner=base.offset(rearX,0,rearZ);
+                if(corner.equals(back)) corner=across?base.offset(rearX,0,f.z1()):base.offset(f.x1(),0,rearZ);
                 add(level,corner,f.room()==LabyrinthDomestic.Room.BEDROOM ? HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS
                         : f.room()==LabyrinthDomestic.Room.LAUNDRY ? HouseholdFurnitureBlock.Kind.RADIATOR
                         : HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE,f.entrance());
@@ -85,8 +88,8 @@ public final class HouseFurnishings {
                 for(int z=-8;z>=-11;z--) replace(level,base.offset(-4,0,z),Blocks.SPRUCE_STAIRS,kinds.get(-z-8),Direction.EAST);
                 table(level,base.offset(-3,0,-12),Blocks.DARK_OAK_FENCE,HouseholdFurnitureBlock.Kind.WALNUT_DESK,Direction.SOUTH);
                 paper(level,base.offset(-3,1,-12),HouseMarginalia.Thread.POEMS,Direction.SOUTH);
-                add(level,base.offset(2,0,-13),HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.NORTH);
-                paper(level,base.offset(2,1,-13),HouseMarginalia.Thread.HOUSEKEEPING,Direction.NORTH);
+                add(level,base.offset(2,0,-14),HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.SOUTH);
+                paper(level,base.offset(2,1,-14),HouseMarginalia.Thread.HOUSEKEEPING,Direction.SOUTH);
             }
         } else if(LabyrinthMaze.isMaze(place)) {
             int i=place.slot();

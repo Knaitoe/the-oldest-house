@@ -47,7 +47,7 @@ public final class PinehookBlock extends HorizontalDirectionalBlock implements L
     @Override public boolean placeLiquid(LevelAccessor level,BlockPos pos,BlockState state,FluidState fluid){return false;}
     public static final MapCodec<PinehookBlock> CODEC=simpleCodec(PinehookBlock::new);
     public enum Kind implements StringRepresentable {
-        STEREO,TV,BREAKER,LAMP,STOVE,DUFFEL,BAG,COOLER,TAPES,KIT,BOAT_BOW,BOAT_STERN,PRINTS,BLOOD,TIE,SUITCASE,SAFE,RECORDER,JUNCTION,FLOOD,BRACE,GATE,RELEASE,RACK,PADDLE;
+        STEREO,TV,BREAKER,LAMP,STOVE,DUFFEL,BAG,COOLER,TAPES,KIT,BOAT_BOW,BOAT_STERN,PRINTS,BLOOD,TIE,SUITCASE,SAFE,RECORDER,JUNCTION,FLOOD,BRACE,GATE,RELEASE,RACK,PADDLE,FLOOD_WALL;
         public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
     }
     public static final EnumProperty<Kind> KIND=EnumProperty.create("kind",Kind.class);
@@ -61,7 +61,7 @@ public final class PinehookBlock extends HorizontalDirectionalBlock implements L
     public static boolean is(BlockState s,Kind kind){return s.is(PinehookRegistry.FITTING.get())&&s.getValue(KIND)==kind;}
     public static int stage(BlockState s){return s.is(PinehookRegistry.FITTING.get())?s.getValue(STAGE):-1;}
     /** A lit lamp lights the room; a playing television glows. */
-    public static int light(BlockState s){return switch(s.getValue(KIND)){case LAMP->s.getValue(STAGE)==1?13:0;case TV->s.getValue(STAGE)>=1?5:0;case STOVE->s.getValue(STAGE)==1?4:0;case FLOOD->s.getValue(STAGE)==1?15:0;default->0;};}
+    public static int light(BlockState s){return switch(s.getValue(KIND)){case LAMP->s.getValue(STAGE)==1?13:0;case TV->s.getValue(STAGE)>=1?5:0;case STOVE->s.getValue(STAGE)==1?4:0;case FLOOD,FLOOD_WALL->s.getValue(STAGE)==1?15:0;default->0;};}
     @Override protected MapCodec<? extends HorizontalDirectionalBlock> codec(){return CODEC;}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(FACING,KIND,STAGE,WATERLOGGED);}
     @Override public BlockState getStateForPlacement(BlockPlaceContext c){return defaultBlockState().setValue(FACING,c.getHorizontalDirection().getOpposite());}
@@ -90,6 +90,8 @@ public final class PinehookBlock extends HorizontalDirectionalBlock implements L
             case RECORDER->box(f,4,0,5,12,4,11);
             case JUNCTION->box(f,3,2,12,13,14,16);
             case FLOOD->box(f,4,4,8,12,12,16);
+            // 0.4.827: the same lamp bolted to a wall by its back. The one over the back step had hung a block off the cabin and shone into it.
+            case FLOOD_WALL->box(f,4,5,7,12,13,16);
             case BRACE->s.getValue(STAGE)==1?box(f,0,6,0,16,10,4):box(f,6,0,12,10,16,16);
             case GATE->Block.box(0,0,6,16,16,10);
             case RELEASE->Block.box(5,0,5,11,12,11);

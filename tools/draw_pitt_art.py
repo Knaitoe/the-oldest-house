@@ -452,9 +452,41 @@ def fitting_models():
     return m
 
 
+def rock_bolt(y):
+    """The bolt in the rock behind a rope, its head to the rope: the same gray square of the picture on every face."""
+    e = element([6, y, 0], [10, y + 4, 3], {'all': 'b'})
+    for k, f in e['faces'].items():
+        f['uv'] = [6, 6, 10, 10] if k in ('north', 'south') else [6, 6, 9, 10] if k in ('east', 'west') else [6, 6, 10, 9]
+    return e
+
+
+def lying(lo, hi, axis):
+    """A length of the rope lying along x or z. Its picture is one upright strand (columns 6 to 9), so the long faces show the strand
+    turned to lie along it, and the ends its cut."""
+    size = [h - l for l, h in zip(lo, hi)]
+    dims = {'north': (0, 1), 'south': (0, 1), 'east': (2, 1), 'west': (2, 1), 'up': (0, 2), 'down': (0, 2)}
+    e = element(lo, hi, {'all': 'r'})
+    for k, f in e['faces'].items():
+        u, v = dims[k]
+        if u == axis:
+            f['uv'] = [6, 0, 6 + size[v], size[u]]
+            f['rotation'] = 90
+        else:
+            f['uv'] = [6, 0, 6 + min(4, size[u]), size[v]]
+    return e
+
+
 def climb_models():
     return {'rope': model([element([6.5, 0, 6.5], [9.5, 16, 9.5], {'all': 'r'})], {'r': 'rope'}, 'rope'),
-            'ladder': model([element([0, 0, 15], [16, 16, 15.6], {'north': 'l', 'south': 'l'})], {'l': 'ladder'}, 'ladder')}
+            'ladder': model([element([0, 0, 15], [16, 16, 15.6], {'north': 'l', 'south': 'l'})], {'l': 'ladder'}, 'ladder'),
+            # 0.4.827: the head of a rope, made fast: to a bolt in the rock behind it, by a sling; or over the sinkhole's lip, in
+            # two turns round the post in the next block. The heads had ended in the air.
+            'tied': model([element([6.5, 0, 6.5], [9.5, 10, 9.5], {'all': 'r'}), element([6, 9, 6], [10, 12, 10], {'all': 'r'}), rock_bolt(9.5),
+                           along([7, 10.5, 3], [9, 11.5, 6], 2)], {'r': 'rope', 'b': 'bolt_0', 'c': 'cord'}, 'rope'),
+            'over': model([element([6.5, 0, 6.5], [9.5, 3, 9.5], {'all': 'r'}), lying([6.5, 1, -5], [9.5, 3, 6.5], 2)]
+                          + [t for y in (1, 3.5) for t in (lying([5, y, -11], [11, y + 2, -10], 0), lying([5, y, -6], [11, y + 2, -5], 0),
+                                                           lying([5, y, -10], [6, y + 2, -6], 2), lying([10, y, -10], [11, y + 2, -6], 2))],
+                          {'r': 'rope'}, 'rope')}
 
 
 def textures():
@@ -508,7 +540,7 @@ def files():
                 variants[f'facing={facing},kind={kind},stage={stage}'] = v
     out['blockstates/pitt_fitting.json'] = {'variants': variants}
     climb = {}
-    for kind in ('rope', 'ladder'):
+    for kind in ('rope', 'ladder', 'tied', 'over'):
         for facing, y in FACING_Y.items():
             v = {'model': NS + f'block/pitt/climb_{kind}'}
             if y:

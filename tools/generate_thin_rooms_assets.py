@@ -489,6 +489,35 @@ def rug():
     return img
 
 
+def rug_piece(which):
+    """0.4.827: the same faded rug laid as one, cell by cell: its field, an edge (the border to the north) or a corner (north and west).
+    The pattern is one drawing of three cells by three, the same whichever way a piece is turned: a dark binding, a cream line, a blue
+    band with gold and red knots every eight pixels, another cream line, and lozenges on the red."""
+    red, blue, cream, gold, dark = (150, 46, 40), (44, 58, 104), (214, 194, 154), (206, 164, 70), (92, 28, 28)
+    left, top = {'field': (16, 16), 'edge': (16, 0), 'corner': (0, 0)}[which]
+    rnd = random.Random({'field': 1101, 'edge': 1102, 'corner': 1103}[which])
+    img = canvas()
+    for v in range(16):
+        for u in range(16):
+            x, y = left + u, top + v
+            across, along = min(x, y), max(x, y)
+            knot = abs(along % 8 - 3.5)
+            if across == 0:
+                c = dark
+            elif across in (1, 6):
+                c = cream
+            elif across < 6:
+                turn = along < 6
+                c = gold if across in (3, 4) and (along in (3, 4) if turn else knot < 1) else red if across in (3, 4) and not turn and knot > 3 else blue
+            elif across == 7:
+                c = dark
+            else:
+                far = abs(x % 16 - 7.5) + abs(y % 16 - 7.5) if x >= 16 and y >= 16 else 99
+                c = gold if far < 2 else red if far < 4 else blue if far < 6 else cream if far < 7 else red
+            px(img, u, v, mul(c, 1 + rnd.choice((0, 0, 0, .04, -.05))))
+    return img
+
+
 def frame_with(paint):
     """A gilt frame around a 12x13 painted canvas."""
     img = canvas()
@@ -738,6 +767,7 @@ TEXTURES = {
     'manor/boards': boards, 'manor/wet_boards': lambda: wet(boards(), 1080), 'manor/damask': damask, 'manor/wainscot': wainscot,
     'manor/cornice': plaster_cornice, 'manor/plaster': lambda: plaster(1062, True), 'manor/flags': flags,
     'manor/wet_flags': lambda: wet(flags(), 1081, (4, 11)), 'manor/glazing': glazing, 'manor/rug': rug,
+    **{f'manor/rug_{w}': (lambda w=w: rug_piece(w)) for w in ('field', 'edge', 'corner')},
     **{f'manor/portrait_{i}': (lambda i=i: portrait(i)) for i in range(4)},
     'manor/brass': brass, 'manor/wax': wax, 'manor/flame': flame, 'manor/linen': linen, 'manor/bench': bench_wood, 'manor/note': note,
     'manor/dollhouse_front': lambda: dollhouse('front'), 'manor/dollhouse_side': lambda: dollhouse('side'), 'manor/dollhouse_roof': lambda: dollhouse('roof'),
@@ -853,7 +883,11 @@ def manor_models():
     side = ('east', 'west', 'up', 'down')
     m('glazing_0', [box((0, 0, 7), (16, 16, 9), 'g', cull=side)], {'g': 'manor/glazing'}, 'manor/glazing', 'translucent')
     m('glazing_1', [box((0, 7, 0), (16, 9, 16), 'g', cull=('north', 'south', 'east', 'west'))], {'g': 'manor/glazing'}, 'manor/glazing', 'translucent')
-    m('rug', [box((0, 0, 0), (16, 1, 16), 'r', cull=('down',))], {'r': 'manor/rug'}, 'manor/rug')
+    # Its sides are a pixel high and show the binding, the picture's first row.
+    hem = {d: (0, 0, 16, 1) for d in side}
+    m('rug', [box((0, 0, 0), (16, 1, 16), 'r', cull=('down',), uv=hem)], {'r': 'manor/rug'}, 'manor/rug')
+    for piece in ('field', 'edge', 'corner'):
+        m(f'rug_{piece}', [box((0, 0, 0), (16, 1, 16), 'r', cull=('down',), uv=hem)], {'r': f'manor/rug_{piece}'}, f'manor/rug_{piece}')
     for i in range(4):
         m(f'portrait_{i}', [box((2, 2, 15), (14, 15, 16), 'p', overrides={d: 'g' for d in ('south', 'east', 'west', 'up', 'down')})],
           {'p': f'manor/portrait_{i}', 'g': 'masque/gilt'}, f'manor/portrait_{i}')
@@ -915,6 +949,8 @@ def manor_model(kind, stage):
         return f'manor_glazing_{1 if stage == 1 else 0}'
     if kind == 'signal_lamp':
         return f'manor_signal_lamp_{1 if stage == 1 else 0}'
+    if kind == 'rug':
+        return 'manor_rug' + ('', '_field', '_edge', '_corner')[stage]
     return f'manor_{kind}'
 
 

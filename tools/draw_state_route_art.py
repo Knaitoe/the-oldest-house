@@ -434,7 +434,11 @@ def fitting_models():
                                    {'w': 'post', 'f': f'mailbox_front_{st}', 's': 'mailbox_side', 'g': f'flag_{st}'}, 'mailbox_side')
         m[f'shield_{st}'] = model([pole_el(0, 4), element([1, 2, 7.5], [15, 16, 8.5], {'north': 's', 'south': 's'})], {'p': 'pole', 's': f'shield_{st}'}, 'pole')
         m[f'mile_{st}'] = model([element([6.5, 0, 7], [9.5, 13, 9], {'north': 'm', 'south': 'm', 'east': 'm', 'west': 'm', 'up': 'm'})], {'m': f'mile_{st}'}, f'mile_{st}')
-        m[f'lamp_{st}'] = model([element([7, 13, 0], [9, 15, 16], {'all': 'p'}), element([3, 10, 3], [13, 13, 13], {'down': 'l', 'up': 'p', 'north': 'p', 'south': 'p', 'east': 'p', 'west': 'p'})],
+        # 0.4.827: the pole runs up into the lamp's own cell and holds the head out over the road (it hung over a pole ten pixels short of it).
+        head = {'north': [3, 3, 13, 6], 'south': [3, 3, 13, 6], 'east': [3, 3, 13, 6], 'west': [3, 3, 13, 6], 'up': [3, 3, 13, 13], 'down': [3, 3, 13, 13]}
+        arm = {'north': [7, 1, 9, 3], 'south': [7, 1, 9, 3], 'east': [1, 1, 13, 3], 'west': [1, 1, 13, 3], 'up': [7, 1, 9, 13], 'down': [7, 1, 9, 13]}
+        m[f'lamp_{st}'] = model([pole_el(0, 15), element([7, 13, -5], [9, 15, 7], {'all': 'p'}, uv=arm),
+                                 element([3, 10, -13], [13, 13, -3], {'down': 'l', 'up': 'p', 'north': 'p', 'south': 'p', 'east': 'p', 'west': 'p'}, uv=head)],
                                 {'p': 'pole', 'l': f'lamp_{st}'}, 'pole')
         m[f'chain_{st}'] = model([element([0, 0, 7.5], [16, 16, 8.5], {'north': 'c', 'south': 'c'})], {'c': f'chain_{st}'}, f'chain_{st}')
         m[f'post_{st}'] = model([element([6, 0, 6], [10, 14, 10], {'north': 'g', 'south': 'g', 'east': 'b', 'west': 'b', 'up': 'b'}, rotation=None)],

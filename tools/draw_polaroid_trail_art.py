@@ -393,6 +393,9 @@ def fitting_models():
                                     {'b': 'projector_body', 'l': 'projector_lit' if s else 'projector_lens'}, 'projector_body')
         m[f'screen_{s}'] = model([element([0, 0, 15], [16, 16, 16], {'north': 's', 'south': 's'})], {'s': 'screen_lit' if s else 'screen_dark'}, 'screen_dark')
         m[f'exit_sign_{s}'] = model([element([2, 4, 15], [14, 12, 16], {'all': 's'})], {'s': 'exit_lit' if s == 0 else 'exit_off'}, 'exit_lit')
+    # 0.4.827: the projector's stand, a block high: a foot, a column and the plate the body sits on.
+    m['projector_2'] = model([element([3, 0, 3], [13, 1, 13], {'all': 'b'}), element([6, 1, 6], [10, 14, 10], {'all': 'b'}), element([3, 14, 2], [13, 16, 14], {'all': 'b'})],
+                             {'b': 'projector_body'}, 'projector_body')
     m['raft_0'] = model([element([0, 0, 0], [16, 2, 16], {'all': 'p'}), element([0, 2, 2], [16, 3, 5], {'all': 'p'}), element([0, 2, 11], [16, 3, 14], {'all': 'p'})], {'p': 'pallet'}, 'pallet')
     m['bowl_0'] = model([element([4, 0, 4], [12, 3, 12], {'all': 's', 'up': 't'})], {'s': 'bowl_side', 't': 'bowl_top'}, 'bowl_top')
     m['clothes_0'] = model([element([0, 0, 0], [16, 4, 16], {'all': 'c'})], {'c': 'clothes'}, 'clothes')
@@ -440,7 +443,7 @@ def textures():
 
 KINDS = ['tag', 'photo', 'balloon', 'raft', 'grate', 'vent', 'bowl', 'clothes', 'hatch', 'drain', 'batt', 'seat', 'aisle_light', 'projector', 'screen',
          'counter', 'poster', 'album', 'lunchbox', 'exit_sign']
-STAGES = {'photo': 2, 'balloon': 2, 'grate': 2, 'vent': 2, 'hatch': 2, 'seat': 3, 'aisle_light': 2, 'projector': 2, 'screen': 2, 'exit_sign': 2}
+STAGES = {'photo': 2, 'balloon': 2, 'grate': 2, 'vent': 2, 'hatch': 2, 'seat': 3, 'aisle_light': 2, 'projector': 3, 'screen': 2, 'exit_sign': 2}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 ITEMS = ('polaroid_photo', 'polaroid_walkie')
 

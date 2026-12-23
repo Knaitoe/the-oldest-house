@@ -48,7 +48,7 @@ public final class CityBlock extends HorizontalDirectionalBlock {
             case RADIO->MarshBlock.turned(f,2,0,5,14,9,13);
             case LOGBOOK->Block.box(4,0,4,12,2,12);
             case PAD->Block.box(4,0,5,12,1,11);
-            case LAMP->Block.box(5,3,5,11,16,11);
+            case LAMP->Block.box(5,0,5,11,16,11);
             case CRATE,FABRIC->Shapes.block();
             case STOVE->Block.box(3,0,3,13,12,13);
             case HARNESS->Block.box(2,0,2,14,2,14);

@@ -28,7 +28,7 @@ public final class DeadAirSet {
     /** The receiver and the printouts on the folding table, the Zenith, Percy on his crate. */
     public static final BlockPos RECEIVER=new BlockPos(0,1,-7),PRINTOUTS=new BlockPos(1,1,-7),CRT=new BlockPos(5,0,-12),PERCY=new BlockPos(3,1,-12);
     /** The bulkhead in the basement's north wall, and the wall-breaker levers in the hallway and in the stage's end room. */
-    public static final BlockPos BULKHEAD=new BlockPos(0,0,-14),LEVER=new BlockPos(-2,1,-16),STAGE_LEVER=new BlockPos(8,1,-22);
+    public static final BlockPos BULKHEAD=new BlockPos(0,0,-14),LEVER=new BlockPos(-2,1,-16),STAGE_LEVER=new BlockPos(9,1,-22);
     /** The hallway's interior, its far wall, the stage's end room and its chest. */
     public static final int HALL_X=2,HALL_Z0=-15,HALL_Z1=-26,HALL_END=-27;
     public static final BlockPos CHEST=new BlockPos(8,0,-25);
@@ -90,7 +90,7 @@ public final class DeadAirSet {
         set(l,b,CRT,fit(DeadAirBlock.Kind.CRT,Direction.SOUTH,0));
         set(l,b,3,0,-12,fit(CRATE,Direction.SOUTH));set(l,b,PERCY,fit(DeadAirBlock.Kind.PERCY,Direction.SOUTH,0));set(l,b,PERCY.above(),fit(DeadAirBlock.Kind.PERCY,Direction.SOUTH,1));
         // A plaid couch and a lamp, a rug on the shag.
-        for(int z=-4;z>=-6;z--)set(l,b,6,0,z,Blocks.BROWN_WOOL.defaultBlockState());
+        for(int k=0;k<3;k++)set(l,b,6,0,-4-k,fit(COUCH,Direction.WEST,k));
         for(var at:List.of(new BlockPos(-4,4,-4),new BlockPos(4,4,-4),new BlockPos(-4,4,-10),new BlockPos(4,4,-10)))set(l,b,at,fit(LAMP,Direction.NORTH,0));
         set(l,b,BULKHEAD,fit(DeadAirBlock.Kind.BULKHEAD,Direction.SOUTH,1));set(l,b,BULKHEAD.above(),fit(DeadAirBlock.Kind.BULKHEAD,Direction.SOUTH,1));
     }
@@ -170,8 +170,10 @@ public final class DeadAirSet {
             for(int y=0;y<5;y++)set(l,b,m.getX(),MAST_TOP+1+y,m.getZ(),fit(BULB,Direction.NORTH,0));
             for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)set(l,b,m.getX()+dx,-1,m.getZ()+dz,mud);
             set(l,b,DISHES[i],fit(DeadAirBlock.Kind.DISH,Direction.NORTH,0));
-            var post=BREAKERS[i].below();set(l,b,post,Blocks.SPRUCE_FENCE.defaultBlockState());set(l,b,BREAKERS[i],fit(BREAKER,Direction.NORTH));
-            for(int c:new int[]{-1,1})for(int y=4;y<=MAST_TOP;y+=5){set(l,b,m.getX()+c,y,m.getZ(),Blocks.CHAIN.defaultBlockState().setValue(ChainBlock.AXIS,Direction.Axis.Y));}
+            // Its breaker on a pole beside the walk, looking at whoever comes along it.
+            var way=i==2?Direction.SOUTH:Direction.NORTH;var pole=BREAKERS[i].relative(way.getOpposite());
+            set(l,b,pole.getX(),-1,pole.getZ(),mud);for(int y=0;y<=2;y++)set(l,b,pole.getX(),y,pole.getZ(),Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState());
+            set(l,b,BREAKERS[i],fit(BREAKER,way));
         }
         // The transmitter shack at the far end, its door shut until all three masts lock.
         box(l,b,-4,0,-64,2,3,-68,mat("drain"));box(l,b,-3,0,-65,1,2,-67,AIR);box(l,b,-4,4,-64,2,4,-68,Blocks.SMOOTH_STONE_SLAB.defaultBlockState());

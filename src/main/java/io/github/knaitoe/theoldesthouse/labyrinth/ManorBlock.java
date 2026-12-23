@@ -1,10 +1,12 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import com.mojang.serialization.MapCodec;
+import io.github.knaitoe.theoldesthouse.house.RugFloorBlock;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -22,7 +24,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * Bly (0.4.105): the manor's boards and damask, its wet line, cupboards, schoolroom and conservatory, in vanilla-style pixels;
  * and the old man's signal lamp. {@link Kind} picks the piece, {@code facing} turns it and {@code stage} is its variant (which
- * portrait hangs, the lamp dark or lit).
+ * portrait hangs, the lamp dark or lit; of a rug, the field, an edge or a corner, and 0 the small rug of a single block).
  * <p>Wall pieces face the room they are seen from; everything else faces the way its front looks.
  */
 public final class ManorBlock extends Block {
@@ -44,6 +46,14 @@ public final class ManorBlock extends Block {
     @Override public BlockState getStateForPlacement(BlockPlaceContext c){return defaultBlockState().setValue(FACING,c.getHorizontalDirection().getOpposite());}
     public static BlockState of(Kind kind,Direction facing){return LiteraryRegistry.MANOR.get().defaultBlockState().setValue(KIND,kind).setValue(FACING,facing);}
     public static BlockState of(Kind kind,Direction facing,int stage){return of(kind,facing).setValue(STAGE,stage);}
+    /** 0.4.827: a rug laid as one over the floor from x0,z0 to x1,z1: its field, and the border round it. */
+    public static void rug(ServerLevel l,BlockPos b,int x0,int z0,int x1,int z1){
+        for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++)BuildBlocks.set(l,b.offset(x,0,z),switch(RugFloorBlock.Rim.at(x,z,x0,z0,x1,z1)){
+            case CENTER->of(Kind.RUG,Direction.NORTH,1);
+            case NORTH->of(Kind.RUG,Direction.NORTH,2);case EAST->of(Kind.RUG,Direction.EAST,2);case SOUTH->of(Kind.RUG,Direction.SOUTH,2);case WEST->of(Kind.RUG,Direction.WEST,2);
+            case NORTH_WEST->of(Kind.RUG,Direction.NORTH,3);case NORTH_EAST->of(Kind.RUG,Direction.EAST,3);case SOUTH_EAST->of(Kind.RUG,Direction.SOUTH,3);case SOUTH_WEST->of(Kind.RUG,Direction.WEST,3);
+        },Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE|Block.UPDATE_SUPPRESS_DROPS);
+    }
     public static boolean is(BlockState s,Kind kind){return s.is(LiteraryRegistry.MANOR.get())&&s.getValue(KIND)==kind;}
     /** Candles in the sconces burn low; the old man's lamp is bright when it is on. */
     public static int light(BlockState s){return switch(s.getValue(KIND)){case SCONCE->8;case SIGNAL_LAMP->s.getValue(STAGE)==1?15:0;default->0;};}

@@ -25,12 +25,13 @@ import net.minecraft.world.phys.shapes.*;
  * <li>A pipe under the ceiling, bare (0) to thick with frost (3); the thermometer at four heights.</li>
  * <li>The cold store's door, lower and upper, shut (0) or open (1).</li>
  * <li>The cake under its bell: perfect (0), slumped (1), sunk and furred (2).</li>
+ * <li>0.4.827: the long scrubbed table, a cell to each piece: its left end (0), its middle with the drawer (1), its right end (2).</li>
  * </ul>
  */
 public final class PantryBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<PantryBlock> CODEC=simpleCodec(PantryBlock::new);
     public enum Kind implements StringRepresentable {
-        ICEBOX,TUB,SHUTTER,PIPE,THERMO,STORE_DOOR,STORE_DOOR_TOP,CAKE;
+        ICEBOX,TUB,SHUTTER,PIPE,THERMO,STORE_DOOR,STORE_DOOR_TOP,CAKE,TABLE;
         public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
     }
     public static final EnumProperty<Kind> KIND=EnumProperty.create("kind",Kind.class);
@@ -58,11 +59,13 @@ public final class PantryBlock extends HorizontalDirectionalBlock {
             case THERMO->box(f,5,1,15,11,15,16);
             case STORE_DOOR,STORE_DOOR_TOP->s.getValue(STAGE)==0?box(f,0,0,13,16,16,16):box(f,0,0,0,3,16,16);
             case CAKE->Block.box(1,0,1,15,15,15);
+            case TABLE->{var top=box(f,0,11,1,16,16,15);int end=s.getValue(STAGE);if(end==1)yield top;double x=end==0?1:12;
+                yield Shapes.or(top,box(f,x,0,2,x+3,11,5),box(f,x,0,11,x+3,11,14));}
         };
     }
     @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){
         return switch(s.getValue(KIND)){
-            case ICEBOX,TUB,STORE_DOOR,STORE_DOOR_TOP,CAKE->getShape(s,l,p,c);
+            case ICEBOX,TUB,STORE_DOOR,STORE_DOOR_TOP,CAKE,TABLE->getShape(s,l,p,c);
             default->Shapes.empty();
         };
     }

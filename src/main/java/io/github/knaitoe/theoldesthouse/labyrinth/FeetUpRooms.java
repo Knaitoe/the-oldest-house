@@ -143,6 +143,8 @@ public final class FeetUpRooms {
     public static void build(ServerLevel l,BlockPos b){
         // The whole house is papered wall, then every room is carved from it; the floors are laid as the carving goes.
         box(l,b,X0-1,-1,Z0-1,X1+1,ROOF,0,mat("paper"));
+        // 0.4.827: the front wall past the way in, which is papered seven to either side and no further.
+        box(l,b,X0-1,0,1,-8,4,1,mat("paper"));box(l,b,8,0,1,X1+1,4,1,mat("paper"));
         ground(l,b);first(l,b);attic(l,b);
     }
 
@@ -154,7 +156,7 @@ public final class FeetUpRooms {
         box(l,b,-1,0,LANDING_Z,1,4,Z0,mat("paper_dark"));box(l,b,HALL_X0,0,LANDING_Z,HALL_X1,4,Z0,mat("paper_dark")); // the cupboard under the landing
         box(l,b,-2,0,STAIR_Z0,-2,4,STAIR_Z1,Blocks.AIR);box(l,b,2,0,STAIR_Z0,2,4,STAIR_Z1,Blocks.AIR);
         furniture(l,b,-2,0,-1,HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE,Direction.EAST);fit(l,b,-2,1,-1,LAMP,Direction.EAST);
-        furniture(l,b,-2,0,-5,HouseholdFurnitureBlock.Kind.KITCHEN_STOOL,Direction.EAST);furniture(l,b,-1,0,-5,HouseholdFurnitureBlock.Kind.FORMICA_TABLE,Direction.NORTH);furniture(l,b,0,0,-5,HouseholdFurnitureBlock.Kind.FORMICA_TABLE,Direction.NORTH);
+        furniture(l,b,-2,0,-5,HouseholdFurnitureBlock.Kind.KITCHEN_STOOL,Direction.EAST);for(int x=-1;x<=0;x++)set(l,b,x,0,-5,HouseholdFurnitureBlock.table(x,-5,-1,-5,0,-5));
         furniture(l,b,1,0,-5,HouseholdFurnitureBlock.Kind.KITCHEN_STOOL,Direction.WEST);furniture(l,b,2,0,-5,HouseholdFurnitureBlock.Kind.KITCHEN_STOOL,Direction.WEST);
         set(l,b,RULES,FeetUpBlock.of(RULES_PAGE,Direction.SOUTH));
         NovelRooms.door(l,b.offset(PARLOUR_DOOR),Direction.EAST,Blocks.DARK_OAK_DOOR,false);
@@ -179,7 +181,7 @@ public final class FeetUpRooms {
         box(l,b,EAST_X0,0,FRONT_Z0,EAST_X1,4,0,Blocks.AIR);box(l,b,EAST_X0,-1,FRONT_Z0,EAST_X1,-1,0,mat("floor"));
         arch(l,b,3,0,-5,3,-4);
         furniture(l,b,4,0,-5,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.WEST);
-        for(int x=5;x<=9;x++){furniture(l,b,x,0,-4,HouseholdFurnitureBlock.Kind.FORMICA_TABLE,Direction.NORTH);furniture(l,b,x,0,-3,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.SOUTH);furniture(l,b,x,0,-5,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.NORTH);}
+        for(int x=5;x<=9;x++){set(l,b,x,0,-4,HouseholdFurnitureBlock.table(x,-4,5,-4,9,-4));furniture(l,b,x,0,-3,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.SOUTH);furniture(l,b,x,0,-5,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.NORTH);}
         LiteraryRooms.prop(l,b,FAN,LiteraryPropBlock.Kind.FAN,Direction.NORTH);set(l,b,7,3,-4,Blocks.CHAIN.defaultBlockState());set(l,b,7,4,-4,Blocks.CHAIN.defaultBlockState());
         furniture(l,b,10,0,-3,HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.WEST);furniture(l,b,SIDEBOARD.getX(),0,SIDEBOARD.getZ(),HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.WEST);fit(l,b,10,1,-3,LAMP,Direction.WEST);
         set(l,b,HELP_B_FAR,chairHelperState());
@@ -187,7 +189,7 @@ public final class FeetUpRooms {
         // The kitchen: the table, the counters along the east wall, the stove, the fridge, the rack of pots and the dumbwaiter.
         box(l,b,EAST_X0,0,Z0,EAST_X1,4,BACK_Z1,Blocks.AIR);box(l,b,EAST_X0,-1,Z0,EAST_X1,-1,BACK_Z1,mat("floor"));
         arch(l,b,6,0,PART_Z,7,PART_Z);
-        for(int x=7;x<=8;x++)for(int z=-11;z<=-10;z++)furniture(l,b,x,0,z,HouseholdFurnitureBlock.Kind.FORMICA_TABLE,Direction.NORTH);
+        for(int x=7;x<=8;x++)for(int z=-11;z<=-10;z++)set(l,b,x,0,z,HouseholdFurnitureBlock.table(x,z,7,-11,8,-10));
         for(int z=-12;z>=-17;z--)if(z!=STOVE_AT.getZ())fit(l,b,10,0,z,COUNTER,Direction.WEST);
         set(l,b,STOVE_AT,FeetUpBlock.of(STOVE,Direction.WEST));
         tall(l,b,10,0,-18,FRIDGE,Direction.WEST);
@@ -272,7 +274,7 @@ public final class FeetUpRooms {
      * in from nowhere in particular. The parlour door stands open on an empty room. The chalk jar in the attic is empty.
      */
     public static void buildLater(ServerLevel l,BlockPos b){
-        box(l,b,X0-1,PIT,Z0-1,X1+1,-2,0,mat("paper"));
+        box(l,b,X0-1,PIT,Z0-1,X1+1,-2,1,mat("paper"));
         build(l,b);
         // The first floor's boards, wherever a room stands over them: the hall, the landing and the west rooms, but the walls'
         // feet between those rooms (where no arch is) and every cell the route or the long way stands on (the rail included).

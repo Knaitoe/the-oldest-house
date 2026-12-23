@@ -1143,8 +1143,13 @@ def fitting_models():
     for stage, face in ((0, 'pad_blank'), (1, 'pad_written')):
         m[f'pad_{stage}'] = model([element([4, 0, 5], [12, 1, 11], {'all': 'e', 'up': 'p'})], {'e': 'paper_edge', 'p': face}, face)
     for stage, glass in ((0, 'lamp_off'), (1, 'lamp_on')):
-        m[f'lamp_{stage}'] = model([element([7.5, 13, 7.5], [8.5, 16, 8.5], {'all': 'm'}), element([5, 11, 5], [11, 12, 11], {'all': 'm'}),
-                                    element([6, 5, 6], [10, 11, 10], {'all': 'g'}), element([5, 3, 5], [11, 5, 11], {'all': 'm'})], {'m': 'lamp_metal', 'g': glass}, glass)
+        # 0.4.827: as tall as its block, a foot at the bottom and a bail at the top, so that it stands on a post and hangs from a roof
+        # alike; the ones on posts had hung three pixels over them.
+        m[f'lamp_{stage}'] = model([element([5, 0, 5], [11, 2, 11], {'all': 'm'}),
+                                    element([6, 2, 6], [10, 8, 10], {'north': 'g', 'south': 'g', 'east': 'g', 'west': 'g'}, uv={k: [6, 5, 10, 11] for k in ('north', 'south', 'east', 'west')}),
+                                    element([5, 8, 5], [11, 9, 11], {'all': 'm'}), element([6.5, 9, 6.5], [9.5, 11, 9.5], {'all': 'm'}),
+                                    element([5, 9, 7.5], [5.75, 15, 8.5], {'all': 'm'}), element([10.25, 9, 7.5], [11, 15, 8.5], {'all': 'm'}),
+                                    element([5, 15, 7.5], [11, 16, 8.5], {'all': 'm'})], {'m': 'lamp_metal', 'g': glass}, glass)
     m['crate_0'] = model([element([0, 0, 0], [16, 16, 16], {'all': 'c'})], {'c': 'crate'}, 'crate', False)
     m['stove_0'] = model([element([3, 0, 3], [13, 12, 13], {'all': 'm', 'north': 's'}), element([7, 12, 7], [9, 16, 9], {'all': 'm'})], {'m': 'lamp_metal', 's': 'stove'}, 'stove')
     m['harness_0'] = model([element([1, .1, 1], [15, .3, 15], {'up': 'h', 'down': 'h'})], {'h': 'harness'}, 'harness')

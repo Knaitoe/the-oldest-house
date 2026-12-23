@@ -211,7 +211,8 @@ public final class RoomAbove {
         HallwayVariants.set(l,b,1,CEILING+1,-30,VacantBlock.of(VacantBlock.Kind.BED,Direction.NORTH));
         HallwayVariants.set(l,b,2,CEILING+1,-31,VacantBlock.of(VacantBlock.Kind.BED,Direction.NORTH));
         HallwayVariants.set(l,b,1,CEILING+1,-27,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.EAST));
-        HallwayVariants.set(l,b,2,CEILING+1,-33,VacantBlock.of(VacantBlock.Kind.TABLE,Direction.NORTH));
+        // 0.4.827: a table a whole block high, so that the cups stand on it; they had hung over a lower one.
+        HallwayVariants.set(l,b,2,CEILING+1,-33,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.FORMICA_TABLE,Direction.NORTH));
         HallwayVariants.set(l,b,CUP[0],CEILING+2,CUP[1],PlaceForYouBlock.of(PlaceForYouBlock.Kind.CUPS,Direction.NORTH));
         HallwayVariants.set(l,b,2,CEILING+1,-28,VacantBlock.of(VacantBlock.Kind.RUG,Direction.NORTH));
         HallwayVariants.set(l,b,3,CEILING+1,-29,VacantBlock.of(VacantBlock.Kind.LAMP,Direction.WEST));

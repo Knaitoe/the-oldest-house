@@ -59,6 +59,8 @@ public final class BuiltPlacesTests {
             ServerLevel l=NovelRooms.outside(place)?out:in;var source=l.getChunkSource();var base=LabyrinthPlaces.base(origin,place);var ground=LabyrinthBuilder.ground(origin,place);
             if(held.isEmpty())for(var box:ground)for(int x=box[0]>>4;x<=box[1]>>4;x++)for(int z=box[2]>>4;z<=box[3]>>4;z++){var c=new ChunkPos(x,z);if(held.add(c))source.addRegionTicket(HELD,c,1,c);}
             if(!LabyrinthBuilder.groundHere(l,origin,place))return;
+            // A chunk's people come some ticks after its blocks, and the last pass of dressing is left out until they are here.
+            for(var c:held)if(!l.areEntitiesLoaded(c.toLong()))return;
             var own=LabyrinthPlaces.reach(origin,place);
             boolean planned=LabyrinthBuilder.planned(place);
             if(planned||SceneInstances.copyable(place))asPlanned(l,base,planned?place+"":"a copy of "+place,own,held,()->{LabyrinthBuilder.prefillGameTest(l,origin,place);StaceyCover.forget(l,base,place);},
@@ -70,7 +72,9 @@ public final class BuiltPlacesTests {
             var made=states(l,held);
             var past=new ArrayList<String>();for(long c:here(l,ground))if(!before.contains(c))past.add("["+(ChunkPos.getX(c)*16-base.getX())+","+(ChunkPos.getZ(c)*16-base.getZ())+"]");
             if(!past.isEmpty())wrong.add(place+" went on to "+past.size()+" chunks it had not asked for: "+String.join(" ",past.subList(0,Math.min(6,past.size()))));
-            look(l,base,place+"",own,held,wrong);leftAlone(l,base,place+"",own,held,made,wrong);
+            look(l,base,place+"",own,held,wrong);furnished(l,base,place+"",!NovelRooms.outside(place),own,held,wrong);hangs(l,base,place+"",own,held,wrong);
+            if(planned&&!NovelRooms.outside(place))bare(l,base,place,own,()->LabyrinthBuilder.author(server,l,base,place),wrong);
+            leftAlone(l,base,place+"",own,held,made,wrong);
             for(var c:held)source.removeRegionTicket(HELD,c,1,c);
             held.clear();places.remove();
         });
@@ -92,7 +96,7 @@ public final class BuiltPlacesTests {
             if(held.stream().anyMatch(c->source.getChunkNow(c.x,c.z)==null||!l.areEntitiesLoaded(c.toLong())))return;
             asPlanned(l,b,site.name(),own,held,()->{},()->site.author().accept(l,b),wrong);
             clear(l,own,held);BuildBlocks.whole(l,()->site.author().accept(l,b));var made=states(l,held);
-            look(l,b,site.name(),own,held,wrong);leftAlone(l,b,site.name(),own,held,made,wrong);
+            look(l,b,site.name(),own,held,wrong);furnished(l,b,site.name(),!site.outside(),own,held,wrong);hangs(l,b,site.name(),own,held,wrong);leftAlone(l,b,site.name(),own,held,made,wrong);
             for(var c:held)source.removeRegionTicket(HELD,c,1,c);
             held.clear();sites.remove();at[0]++;
         });
@@ -109,17 +113,282 @@ public final class BuiltPlacesTests {
         for(var c:chunks){
             var chunk=l.getChunkSource().getChunkNow(c.x,c.z);if(chunk==null)continue;
             for(int i=0;i<chunk.getSectionsCount();i++){
-                var section=chunk.getSection(i);if(section.hasOnlyAir()||!section.maybeHas(s->rules(s.getBlock())||paired(s)))continue;
+                var section=chunk.getSection(i);if(section.hasOnlyAir()||!section.maybeHas(s->rules(s.getBlock())||paired(s)||s.is(Blocks.IRON_BARS)))continue;
                 int y0=chunk.getSectionYFromSectionIndex(i)<<4;
                 for(int y=Math.max(0,own.minY()-y0);y<=Math.min(15,own.maxY()-y0);y++)for(int z=0;z<16;z++)for(int x=0;x<16;x++){
                     var s=section.getBlockState(x,y,z);if(s.isAir())continue;at.set(c.getMinBlockX()+x,y0+y,c.getMinBlockZ()+z);
                     if(paired(s)&&!otherHalf(l,at,s))add(found,"half of",s,at,b);
+                    else if(s.is(Blocks.IRON_BARS)&&loose(l,at,s))add(found,"beside another and not joined to it:",s,at,b);
                     else if(rules(s.getBlock())&&!s.canSurvive(l,at)&&!meant(s))add(found,"on "+BuiltInRegistries.BLOCK.getKey(l.getBlockState(at.below()).getBlock()).getPath()+" cannot stand:",s,at,b);
                 }
             }
         }
         found.forEach((what,where)->wrong.add(place+" "+where.size()+" "+what+" "+String.join(" ",where.subList(0,Math.min(3,where.size())))));
     }
+    /**
+     * 0.4.827: bars in a row are a fence or a grille, each joined to the next. Left as they were placed they stood as single posts that a
+     * reader could walk between: round Dead Air's marsh, along the landing of the crossing, across the cemetery's front.
+     */
+    private static boolean loose(ServerLevel l,BlockPos at,BlockState s){
+        for(var d:net.minecraft.core.Direction.Plane.HORIZONTAL)if(l.getBlockState(at.relative(d)).is(Blocks.IRON_BARS)&&!s.getValue(PipeBlock.PROPERTY_BY_DIRECTION.get(d)))return true;
+        return false;
+    }
+    /**
+     * 0.4.827: a room is furnished as somebody would have left it. The owner saw the elk fan's curtains hung on a blank wall, a block out
+     * from it, and no rule here had looked. So: every piece is near something that holds it, by way of other pieces if need be; a curtain
+     * hangs at a window or an opening; what is made to stand against a wall has something behind it; what has feet of its own stands on a
+     * floor and not on a table; a fire indoors is not laid on boards or carpet; and nobody has to climb over furniture to go through a door.
+     */
+    static void furnished(ServerLevel l,BlockPos b,String place,boolean indoors,BoundingBox own,Set<ChunkPos> chunks,List<String> wrong){
+        var pieces=pieces(l,own,chunks);var held=held(l,pieces,NEAR);
+        var found=new TreeMap<String,List<String>>();
+        pieces.forEach((at,s)->{
+            if(ours(s)&&!held.contains(at)&&!boxes(l,at,s).isEmpty())found.computeIfAbsent("hung on nothing: "+piece(s),k->new ArrayList<>()).add(rel(at,b));
+            if(curtain(s)){var back=thinSide(l,at,s);if(back!=null&&!atOpening(l,pieces,at,back))found.computeIfAbsent("over a blank wall: "+piece(s),k->new ArrayList<>()).add(rel(at,b));}
+            if(backed(s)&&l.getBlockState(at.relative(s.getValue(HorizontalDirectionalBlock.FACING).getOpposite())).getCollisionShape(l,at.relative(s.getValue(HorizontalDirectionalBlock.FACING).getOpposite())).isEmpty())
+                found.computeIfAbsent("with nothing behind it: "+piece(s),k->new ArrayList<>()).add(rel(at,b));
+            var under=l.getBlockState(at.below());
+            if(footed(s)&&ours(under)&&!whole(l,under)&&under.getCollisionShape(l,at.below()).max(net.minecraft.core.Direction.Axis.Y)>.3&&!FLOORS.matcher(piece(under)).find())
+                found.computeIfAbsent("stood on top of "+piece(under)+": "+piece(s),k->new ArrayList<>()).add(rel(at,b));
+            if(indoors&&s.getBlock() instanceof CampfireBlock&&s.getValue(CampfireBlock.LIT)&&burns(l.getBlockState(at.below())))found.computeIfAbsent("burning on boards: "+piece(s),k->new ArrayList<>()).add(rel(at,b));
+            if(s.getBlock() instanceof DoorBlock&&s.getValue(DoorBlock.HALF)==DoubleBlockHalf.LOWER)for(var d:new net.minecraft.core.Direction[]{s.getValue(DoorBlock.FACING),s.getValue(DoorBlock.FACING).getOpposite()})for(int y=0;y<2;y++){
+                var o=pieces.get(at.relative(d).above(y));if(o!=null&&!(o.getBlock() instanceof DoorBlock)&&o.getCollisionShape(l,at.relative(d).above(y)).max(net.minecraft.core.Direction.Axis.Y)>.51)found.computeIfAbsent("in a doorway: "+piece(o),k->new ArrayList<>()).add(rel(at.relative(d).above(y),b));
+            }
+        });
+        found.forEach((what,where)->{if(!meant(place,what))wrong.add(place+" "+where.size()+" "+what+" "+String.join(" ",where.subList(0,Math.min(4,where.size()))));});
+    }
+    /**
+     * 0.4.827: nothing a reader sees hangs in the air by itself. The owner saw a breaker box over its post, chains beside their masts and a
+     * shelf over its log; a bandstand's roof hung a whole block over its posts, and a lookout's rail outside its catwalk.
+     */
+    private static void hangs(ServerLevel l,BlockPos b,String place,BoundingBox own,Set<ChunkPos> chunks,List<String> wrong){
+        var found=new TreeMap<String,List<String>>();
+        for(var island:islands(l,b,own,chunks,NEAR)){
+            // What reaches the edge of the place's own ground is cut there, or goes on: a tree's last leaves, a lamp under the next floor.
+            var box=island.box.moved(b.getX(),b.getY(),b.getZ());
+            if(box.minX()<=own.minX()||box.maxX()>=own.maxX()||box.minY()<=own.minY()||box.maxY()>=own.maxY()||box.minZ()<=own.minZ()||box.maxZ()>=own.maxZ())continue;
+            found.computeIfAbsent("in the air by itself: "+String.join(", ",island.kinds.keySet()),k->new ArrayList<>()).add("["+island.box.minX()+","+island.box.minY()+","+island.box.minZ()+(island.size>1?" to "+island.box.maxX()+","+island.box.maxY()+","+island.box.maxZ():"")+"]");
+        }
+        found.forEach((what,where)->{if(!meant(place,what))wrong.add(place+" "+where.size()+" "+what+" "+String.join(" ",where.subList(0,Math.min(4,where.size()))));});
+    }
+    private static boolean meant(String place,String what){return MEANT.getOrDefault(place,Set.of()).stream().anyMatch(what::startsWith);}
+    /**
+     * 0.4.827: the ground an indoor place is cut from is filled with plain clay first, and nobody sees that clay. It had stood for a sky over
+     * the yard behind the motion light and over the roof of the inn on the mill road, and lined the well in the Mother's floor. What a
+     * builder sets itself is its own, clay or not. What it leaves is looked for from wherever a reader can walk to.
+     */
+    private static void bare(ServerLevel l,BlockPos b,LabyrinthPlace place,BoundingBox own,Runnable author,List<String> wrong){
+        record Face(BlockPos clay,net.minecraft.core.Direction side){}
+        var plan=BuildBlocks.record(l,author);var faces=new ArrayList<Face>();
+        for(var at:BlockPos.betweenClosed(own.minX()-1,own.minY()-1,own.minZ()-1,own.maxX()+1,own.maxY()+1,own.maxZ()+1)){
+            if(!l.getBlockState(at).is(Blocks.WHITE_TERRACOTTA)||plan.plannedState(at)!=null)continue;
+            for(var d:net.minecraft.core.Direction.values()){var front=at.relative(d);if(own.isInside(front)&&!l.getBlockState(front).isSolidRender(l,front))faces.add(new Face(at.immutable(),d));}
+        }
+        if(faces.isEmpty())return;
+        // The House's own doors are clicked and lead somewhere else. Behind the way in stands a copy of wherever the reader came from.
+        var shut=new HashSet<BlockPos>();for(var door:place.doors()){shut.add(b.offset(door.rel()));shut.add(b.offset(door.rel()).above());}
+        var stands=walked(l,b,own,shut);
+        // The hollow between a room's walls and the ground is no part of the air a reader stands in, and its filling is never in sight.
+        var air=new HashSet<BlockPos>();var next=new ArrayDeque<BlockPos>();for(var stand:stands)if(air.add(stand.above()))next.add(stand.above());
+        while(!next.isEmpty()){
+            var at=next.poll();
+            for(var d:net.minecraft.core.Direction.values()){var to=at.relative(d);if(own.isInside(to)&&!shut.contains(to)&&!l.getBlockState(to).isSolidRender(l,to)&&air.add(to))next.add(to);}
+        }
+        faces.removeIf(face->!air.contains(face.clay().relative(face.side())));if(faces.isEmpty())return;
+        var seen=new ArrayList<String>();int looked=0,stride=Math.max(1,stands.size()/90);
+        for(int i=0;i<faces.size();i+=Math.max(1,faces.size()/500)){
+            var face=faces.get(i);var side=face.side();looked++;
+            var to=face.clay().getCenter().add(side.getStepX()*.52,side.getStepY()*.52,side.getStepZ()*.52);
+            for(int k=i%stride;k<stands.size();k+=stride){
+                var eye=stands.get(k).getBottomCenter().add(0,1.62,0);var way=eye.subtract(to);
+                if(way.x*side.getStepX()+way.y*side.getStepY()+way.z*side.getStepZ()<=.05||way.lengthSqr()>64*64)continue;
+                if(l.clip(new net.minecraft.world.level.ClipContext(eye,to,net.minecraft.world.level.ClipContext.Block.VISUAL,net.minecraft.world.level.ClipContext.Fluid.NONE,net.minecraft.world.phys.shapes.CollisionContext.empty())).getType()!=net.minecraft.world.phys.HitResult.Type.MISS)continue;
+                seen.add(rel(face.clay(),b)+" from "+rel(stands.get(k),b));break;
+            }
+        }
+        if(!seen.isEmpty()&&!meant(place+"",BARE))wrong.add(place+" "+BARE+": "+seen.size()+" of "+looked+" faces of it, "+String.join(", ",seen.subList(0,Math.min(4,seen.size()))));
+    }
+    /** Wherever a reader can walk to from the way in: a block up, any way down, up a ladder, and through a door. */
+    private static List<BlockPos> walked(ServerLevel l,BlockPos b,BoundingBox own,Set<BlockPos> shut){
+        var seen=new LinkedHashSet<BlockPos>();var next=new ArrayDeque<BlockPos>();seen.add(b);next.add(b);
+        while(!next.isEmpty()){
+            var at=next.poll();
+            for(var d:net.minecraft.core.Direction.Plane.HORIZONTAL)for(int up=open(l,at.above(2))?1:0;;up--){
+                var to=at.relative(d).above(up);if(!own.isInside(to)||shut.contains(to))break;
+                if(!low(l,to)||!open(l,to.above())){if(up==1)continue;break;}
+                if(low(l,to.below()))continue;
+                if(seen.add(to))next.add(to);break;
+            }
+            if(l.getBlockState(at).is(net.minecraft.tags.BlockTags.CLIMBABLE)&&open(l,at.above())&&own.isInside(at.above())&&seen.add(at.above()))next.add(at.above());
+        }
+        return List.copyOf(seen);
+    }
+    private static boolean low(ServerLevel l,BlockPos at){return open(l,at)||l.getBlockState(at).getCollisionShape(l,at).max(net.minecraft.core.Direction.Axis.Y)<=.6;}
+    private static boolean open(ServerLevel l,BlockPos at){var s=l.getBlockState(at);return s.getBlock() instanceof DoorBlock||s.getBlock() instanceof FenceGateBlock||s.getCollisionShape(l,at).isEmpty();}
+    private static final String BARE="the bare filling of the ground shows",AIR="in the air by itself",NOTHING="hung on nothing",SHEETS="draft_fitting/sheet",SEAM="over a blank wall: draft_fitting/curtain";
+    /** Where a room is meant to break a rule, and which; or where a piece is drawn beyond its outline, up to what holds it. */
+    private static final Map<String,Set<String>> MEANT=Map.ofEntries(
+            // Everything in these two rooms stands on the ceiling, or is stacked as nobody would stack it: that is the story.
+            Map.entry("FEET_UP",Set.of(NOTHING,AIR,"stood on top of","with nothing behind it")),Map.entry("FEET_UP_LATER",Set.of(NOTHING,AIR,"stood on top of","with nothing behind it")),
+            // "Dark draperies hung upon the walls."
+            Map.entry("USHER",Set.of("over a blank wall")),
+            // A stair that winds down with nothing under it, and one that is broken off.
+            Map.entry("SPIRAL_WALKWAY",Set.of(AIR)),Map.entry("FRACTURED_WALKWAY",Set.of(AIR)),
+            // Out past the station there is nothing to stand on.
+            Map.entry("STARWARD",Set.of(AIR)),
+            // On the fourth night each of the towers has lost its legs.
+            Map.entry("WHISTLERS",Set.of(AIR+": lookout_")),
+            // A sheet is drawn up to its line, a block over its cell; and one curtain is pulled flat over the seam the draft comes through.
+            Map.entry("DRAFT_ROOM",Set.of(NOTHING+": "+SHEETS,AIR+": "+SHEETS)),Map.entry("SETTLING_FLOOR",Set.of(NOTHING+": "+SHEETS,AIR+": "+SHEETS)),
+            Map.entry("AIRING_ROOMS",Set.of(NOTHING+": "+SHEETS,AIR+": "+SHEETS,SEAM)),Map.entry("VENT_ROOMS",Set.of(NOTHING+": "+SHEETS,AIR+": "+SHEETS,SEAM)),
+            Map.entry("LAUNDRY_HALL",Set.of(AIR+": hall_sheet/")),
+            // The shutter fills its opening, level with the wall, and the lamp stands behind it.
+            Map.entry("BORROWED_LIGHT",Set.of(NOTHING+": borrowed_light/shutter",AIR+": borrowed_light/shutter")),Map.entry("LAMP_ROOMS",Set.of(NOTHING+": borrowed_light/shutter",AIR+": borrowed_light/shutter")),
+            // The rail each cot's curtain runs on goes back to the wall, three cells of it with the curtain bunched at the first.
+            Map.entry("NOT_YET",Set.of(NOTHING+": not_yet_fitting/curtain",AIR+": not_yet_fitting/curtain")),
+            // The columns' heads are drawn up into the canopy out of the cell below it; and washing hangs on its line between two posts.
+            Map.entry("FALLOW",Set.of(NOTHING+": fallow_fitting/canopy",AIR+": fallow_fitting/canopy",NOTHING+": fallow_fitting/trailer",AIR+": fallow_fitting/trailer")),
+            // The gauge is on the boiler's front, which is drawn two blocks high.
+            Map.entry("HOTEL",Set.of(NOTHING+": hotel_prop/gauge",AIR+": hotel_prop/gauge")),
+            // The slide goes down a block and along a block at a time: its lengths meet corner to corner.
+            Map.entry("LAST_SEEN",Set.of(NOTHING+": last_seen_fitting/play")),
+            // Goalposts, a windmill, two pumps and the mesquite are each drawn whole from the cell they stand in, larger than a cell.
+            Map.entry("THE_LIST",Set.of(NOTHING+": list_fitting/field",NOTHING+": list_fitting/mesquite",NOTHING+": list_fitting/poster",NOTHING+": list_fitting/windmill",NOTHING+": list_machine",
+                    AIR+": list_fitting/field",AIR+": list_fitting/mesquite",AIR+": list_fitting/windmill",AIR+": list_machine")),
+            // The hollow is "a course of floating ground, high and low, over nothing": its turf, lids and stones hang there. The monkey
+            // bars run between their ends, and every row of the bleachers between its frames.
+            Map.entry("BIKE_NIGHT",Set.of(AIR+": calder_",AIR+": dirt",NOTHING+": calder_coffin_lid",NOTHING+": calder_grave_turf_slab",NOTHING+": calder_stone_step",NOTHING+": calder_play/rungs",NOTHING+": calder_town/bleacher")),
+            // The door behind the wall opens on a room smaller than the door.
+            Map.entry("CORNER_HOUSE",Set.of("in a doorway: smooth_quartz_slab")),
+            // The linen closet is all shelves behind its door, and the folding room folds across its own.
+            Map.entry("GHOSTS_SET",Set.of("in a doorway: barrett_home/linen_shelves")),Map.entry("FOLDING_ROOM",Set.of("in a doorway: fold_fitting/panel")),
+            // The room upstairs hangs through its floor: a hole under every piece of it.
+            Map.entry("ROOM_ABOVE",Set.of(NOTHING,AIR)),
+            // One handrail in three lengths, each a step above the last: the newel at its foot bears it, and the lengths meet corner to corner.
+            Map.entry("LITTLE_LONGER",Set.of(NOTHING+": longer_fitting/rail")),
+            // One hanger left on the rail, which is a cell and a half over the cell it is kept in.
+            Map.entry("SECOND_PERSON",Set.of(NOTHING+": read_fitting/empty_hanger",AIR+": read_fitting/empty_hanger")));
+    /** Whatever stands on this ground and is not a whole block. */
+    static Map<BlockPos,BlockState> pieces(ServerLevel l,BoundingBox own,Set<ChunkPos> chunks){
+        var pieces=new LinkedHashMap<BlockPos,BlockState>();
+        for(var c:chunks){
+            var chunk=l.getChunkSource().getChunkNow(c.x,c.z);if(chunk==null)continue;
+            for(int i=0;i<chunk.getSectionsCount();i++){
+                var section=chunk.getSection(i);if(section.hasOnlyAir()||!section.maybeHas(s->!s.isAir()&&!whole(l,s)))continue;
+                int y0=chunk.getSectionYFromSectionIndex(i)<<4;
+                for(int y=Math.max(0,own.minY()-y0);y<=Math.min(15,own.maxY()-y0);y++)for(int z=0;z<16;z++)for(int x=0;x<16;x++){
+                    var s=section.getBlockState(x,y,z);if(!s.isAir()&&!whole(l,s))pieces.put(new BlockPos(c.getMinBlockX()+x,y0+y,c.getMinBlockZ()+z),s);
+                }
+            }
+        }
+        return pieces;
+    }
+    /** What a wall, a floor or a ceiling holds, and on to whatever that holds in its turn. */
+    static Set<BlockPos> held(ServerLevel l,Map<BlockPos,BlockState> pieces,double near){
+        var held=new HashSet<BlockPos>();var next=new ArrayDeque<BlockPos>();
+        pieces.forEach((at,s)->{for(var d:net.minecraft.core.Direction.values()){var o=l.getBlockState(at.relative(d));if(!o.getFluidState().isEmpty()||!o.isAir()&&whole(l,o)&&touch(l,at,s,at.relative(d),o,near)){held.add(at);next.add(at);return;}}});
+        while(!next.isEmpty()){var at=next.poll();var s=pieces.get(at);for(var d:net.minecraft.core.Direction.values()){var to=at.relative(d);var o=pieces.get(to);if(o!=null&&!held.contains(to)&&touch(l,at,s,to,o,near)){held.add(to);next.add(to);}}}
+        return held;
+    }
+    /** A mass of blocks by itself: how many, the cells they lie between, and what they are, the most of it first. */
+    record Island(int size,BoundingBox box,Map<String,Integer> kinds){}
+    /**
+     * What hangs in the air: every mass of blocks that nothing joins to the rest, whole blocks and pieces alike. Last Seen's bandstand had
+     * its roof a block over its posts, and the rule for pieces could not see it: each piece lay against the next, up to the tiles, and
+     * the tiles against nothing. Whole blocks join over an edge or a corner too, as a tree's boughs do; a piece joins what it is near.
+     */
+    static List<Island> islands(ServerLevel l,BlockPos b,BoundingBox own,Set<ChunkPos> chunks,double near){
+        int cx0=Integer.MAX_VALUE,cz0=Integer.MAX_VALUE,cx1=Integer.MIN_VALUE,cz1=Integer.MIN_VALUE;
+        for(var c:chunks){cx0=Math.min(cx0,c.x);cx1=Math.max(cx1,c.x);cz0=Math.min(cz0,c.z);cz1=Math.max(cz1,c.z);}
+        int x0=cx0<<4,z0=cz0<<4,y0=own.minY(),wide=(cx1-cx0+1)<<4,deep=(cz1-cz0+1)<<4,high=own.maxY()-y0+1;
+        var left=new BitSet(wide*deep*high);var wet=new BitSet(wide*deep*high);var small=new HashMap<Integer,BlockState>();
+        for(var c:chunks){
+            var chunk=l.getChunkSource().getChunkNow(c.x,c.z);if(chunk==null)continue;
+            for(int i=0;i<chunk.getSectionsCount();i++){
+                var section=chunk.getSection(i);if(section.hasOnlyAir())continue;int from=chunk.getSectionYFromSectionIndex(i)<<4;
+                for(int y=Math.max(0,own.minY()-from);y<=Math.min(15,own.maxY()-from);y++)for(int z=0;z<16;z++)for(int x=0;x<16;x++){
+                    var s=section.getBlockState(x,y,z);if(s.isAir()||s.is(Blocks.LIGHT)||s.is(Blocks.BARRIER)||s.is(Blocks.STRUCTURE_VOID))continue;
+                    int at=((from+y-y0)*deep+(c.getMinBlockZ()+z-z0))*wide+c.getMinBlockX()+x-x0;
+                    if(!s.getFluidState().isEmpty()){left.set(at);wet.set(at);continue;}
+                    // A mark on a wall, or an edge nobody sees, has no outline and is not looked for.
+                    if(!whole(l,s)){if(s.getShape(l,BlockPos.ZERO).isEmpty())continue;small.put(at,s);}
+                    left.set(at);
+                }
+            }
+        }
+        var found=new ArrayList<Island>();int[] queue=new int[1<<16];
+        for(int start=left.nextSetBit(0);start>=0;start=left.nextSetBit(start)){
+            int head=0,tail=0,size=0;int[] low={wide,high,deep},top={-1,-1,-1};var kinds=new HashMap<String,Integer>();queue[tail++]=start;left.clear(start);
+            while(head<tail){
+                int at=queue[head++],x=at%wide,z=at/wide%deep,y=at/wide/deep;size++;var s=small.get(at);
+                low[0]=Math.min(low[0],x);low[1]=Math.min(low[1],y);low[2]=Math.min(low[2],z);top[0]=Math.max(top[0],x);top[1]=Math.max(top[1],y);top[2]=Math.max(top[2],z);
+                if(size<=4000)kinds.merge(piece(s!=null?s:l.getBlockState(new BlockPos(x0+x,y0+y,z0+z))),1,Integer::sum);
+                for(int dy=-1;dy<=1;dy++)for(int dz=-1;dz<=1;dz++)for(int dx=-1;dx<=1;dx++){
+                    int nx=x+dx,ny=y+dy,nz=z+dz;if(nx<0||ny<0||nz<0||nx>=wide||ny>=high||nz>=deep)continue;
+                    int to=(ny*deep+nz)*wide+nx;if(!left.get(to))continue;var o=small.get(to);
+                    // Water bears what floats on it.
+                    if(wet.get(at)||wet.get(to)){if(Math.abs(dx)+Math.abs(dy)+Math.abs(dz)!=1)continue;}
+                    else if(s!=null||o!=null){
+                        var one=new BlockPos(x0+x,y0+y,z0+z);var two=new BlockPos(x0+nx,y0+ny,z0+nz);boolean beside=Math.abs(dx)+Math.abs(dy)+Math.abs(dz)==1;
+                        if(!touch(l,one,s!=null?s:l.getBlockState(one),two,o!=null?o:l.getBlockState(two),beside?near:1.2/16))continue;
+                    }
+                    left.clear(to);if(tail==queue.length){System.arraycopy(queue,head,queue=new int[Math.max(queue.length,(tail-head)*2)],0,tail-head);tail-=head;head=0;}
+                    queue[tail++]=to;
+                }
+            }
+            var most=new LinkedHashMap<String,Integer>();kinds.entrySet().stream().sorted((k,o)->o.getValue()-k.getValue()).limit(6).forEach(k->most.put(k.getKey(),k.getValue()));
+            found.add(new Island(size,new BoundingBox(x0+low[0]-b.getX(),y0+low[1]-b.getY(),z0+low[2]-b.getZ(),x0+top[0]-b.getX(),y0+top[1]-b.getY(),z0+top[2]-b.getZ()),most));
+        }
+        found.sort((k,o)->o.size-k.size);if(!found.isEmpty())found.remove(0);
+        return found;
+    }
+    private static final Map<BlockState,Boolean> WHOLE=new IdentityHashMap<>();
+    /** A whole block by its outline: a wall, a floor, a ceiling, or something as big. */
+    private static boolean whole(ServerLevel l,BlockState s){return WHOLE.computeIfAbsent(s,k->k.getFluidState().isEmpty()&&Block.isShapeFullBlock(k.getShape(l,BlockPos.ZERO)));}
+    private static List<net.minecraft.world.phys.AABB> boxes(ServerLevel l,BlockPos at,BlockState s){var out=s.getShape(l,at).toAabbs();return out;}
+    /** Half a block: near enough that a hook, a bracket or a short chain explains it. */
+    static final double NEAR=7.9/16;
+    /** Whether two neighbors are so near each other. */
+    private static boolean touch(ServerLevel l,BlockPos a,BlockState s,BlockPos b,BlockState o,double near){
+        var there=boxes(l,b,o);
+        for(var one:boxes(l,a,s)){var about=one.move(a).inflate(near);for(var two:there)if(about.intersects(two.move(b)))return true;}
+        return false;
+    }
+    private static String piece(BlockState s){
+        var name=BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
+        for(var p:s.getProperties())if(p.getName().equals("kind")||p.getName().equals("part"))name+="/"+s.getValue(p).toString().toLowerCase(Locale.ROOT);
+        return name;
+    }
+    private static boolean curtain(BlockState s){var name=piece(s);return ours(s)&&(name.contains("curtain")||name.contains("drape"))&&!name.contains("shower")&&!name.contains("bath")&&!name.contains("ward");}
+    /** Which side of its cell a thin upright piece lies flat against. */
+    private static net.minecraft.core.Direction thinSide(ServerLevel l,BlockPos at,BlockState s){
+        var shape=s.getShape(l,at);if(shape.isEmpty())return null;var box=shape.bounds();
+        if(box.getZsize()<=.32)return box.minZ<=.1?net.minecraft.core.Direction.NORTH:box.maxZ>=.9?net.minecraft.core.Direction.SOUTH:null;
+        if(box.getXsize()<=.32)return box.minX<=.1?net.minecraft.core.Direction.WEST:box.maxX>=.9?net.minecraft.core.Direction.EAST:null;
+        return null;
+    }
+    /** Whether a curtain, or one it hangs with, is in front of a window or an opening, or beside one. */
+    private static boolean atOpening(ServerLevel l,Map<BlockPos,BlockState> pieces,BlockPos from,net.minecraft.core.Direction back){
+        var seen=new HashSet<BlockPos>();var next=new ArrayDeque<BlockPos>(List.of(from));
+        while(!next.isEmpty()&&seen.size()<400){var at=next.poll();if(!seen.add(at))continue;
+            for(int i=-1;i<=1;i++){var behind=at.relative(back).relative(back.getClockWise(),i);var s=l.getBlockState(behind);if(!s.canOcclude()||piece(s).contains("window"))return true;}
+            for(var d:net.minecraft.core.Direction.values()){var o=pieces.get(at.relative(d));if(o!=null&&curtain(o))next.add(at.relative(d));}
+        }
+        return false;
+    }
+    /** What is made to stand with its back to a wall. */
+    private static boolean backed(BlockState s){
+        return s.is(io.github.knaitoe.theoldesthouse.house.HouseBlocks.HOUSEHOLD_FURNITURE.get())&&switch(s.getValue(io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.KIND)){
+            case CHEST_OF_DRAWERS,HALL_STAND,RADIATOR,WASHING_MACHINE,PAY_PHONE->true;default->false;};
+    }
+    /** What has feet or a post of its own and stands on a floor. */
+    private static boolean footed(BlockState s){
+        if(s.is(io.github.knaitoe.theoldesthouse.house.HouseBlocks.HOUSEHOLD_FURNITURE.get()))return true;
+        return s.is(io.github.knaitoe.theoldesthouse.house.HouseBlocks.VIGNETTE_DETAIL.get())&&switch(s.getValue(io.github.knaitoe.theoldesthouse.house.VignetteDetailBlock.KIND)){
+            case NOTICE_BOARD,MAP_BOARD,BOOK_TRAY->true;default->false;};
+    }
+    private static final java.util.regex.Pattern FLOORS=java.util.regex.Pattern.compile("slab|stair|step|deck|floor|board|plank|path|rug|carpet|mat|dock|platform|stage|curb|snow|ice|soil|ground");
+    private static boolean burns(BlockState s){return s.is(net.minecraft.tags.BlockTags.PLANKS)||s.is(net.minecraft.tags.BlockTags.WOOL)||s.is(net.minecraft.tags.BlockTags.WOOL_CARPETS)||s.is(net.minecraft.tags.BlockTags.LOGS);}
     /**
      * The game wears at any ground a reader stays near: it dries tilled earth, melts snow and ice by a lamp, spreads grass and vines,
      * ripens what is planted. Seven minutes of that by the game's own hand, about six turns for every block, and the place is as it was
@@ -133,13 +402,13 @@ public final class BuiltPlacesTests {
      * Most places are built from a plan, a slice a tick, and so is every further copy of a story and every room a reader has to themselves:
      * the builder runs once and only says what to set. Built in one go on the same ground, the place comes out the same. What a builder
      * writes to the level itself the plan clears away, and what it reads there is the ground from before the House, so in play those
-     * things are missing or wrong. Only a fence, a wall or a pane may stand otherwise: a plan joins them all once it has run. And what is
+     * things are missing or wrong. Only a fence, a wall, a pane or a bar may stand otherwise: a plan joins them all once it has run. And what is
      * handed out once in a world may lie in the first of the two.
      */
     private static void asPlanned(ServerLevel l,BlockPos b,String place,BoundingBox own,Set<ChunkPos> chunks,Runnable ground,Runnable author,List<String> wrong){
         ground.run();BuildBlocks.whole(l,author);var made=states(l,chunks);var filled=filled(l,chunks);
         clear(l,own,chunks);ground.run();author.run();
-        changed(l,b,place,own,chunks,made,"is not in the plan:",(before,after)->!before.is(after.getBlock())||!BuildBlocks.joins(before),wrong);
+        changed(l,b,place,own,chunks,made,"is not in the plan:",(before,after)->!before.is(after.getBlock())||!before.is(Blocks.IRON_BARS)&&!BuildBlocks.joins(before),wrong);
         var found=new TreeMap<String,List<String>>();
         filled(l,chunks).forEach((at,holds)->{if(own.isInside(at)&&filled.containsKey(at)&&!NbtUtils.compareNbt(holds,filled.get(at),true))found.computeIfAbsent(BuiltInRegistries.BLOCK.getKey(l.getBlockState(at).getBlock()).getPath(),k->new ArrayList<>()).add(rel(at,b));});
         found.forEach((what,where)->wrong.add(place+" "+where.size()+" hold other things than the plan gives them: "+what+" "+String.join(" ",where.subList(0,Math.min(3,where.size())))));

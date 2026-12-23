@@ -112,8 +112,9 @@ public final class WindowCleaner {
         // The rooms over the corridor, with no door to any of them: a landing, a kitchen, a bedroom, each lit, each with its window on the well.
         fill(l,b,-2,4,-13,2,15,-1,brick);
         room(l,b,3,Blocks.OAK_PLANKS.defaultBlockState(),plaster);
-        for(int i=0;i<3;i++)set(l,b,-1,4+i,-7+i,Blocks.OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.NORTH));
-        for(int i=0;i<3;i++)set(l,b,0,5+i,-7+i,Blocks.OAK_FENCE.defaultBlockState());
+        // 0.4.827: the flight faces the way it climbs, and its banister stands on the landing's floor; the posts had hung in the air.
+        for(int i=0;i<3;i++)set(l,b,-1,4+i,-7+i,Blocks.OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.SOUTH));
+        for(int i=0;i<3;i++)for(int y=4;y<=Math.min(6,5+i);y++)set(l,b,0,y,-7+i,Blocks.OAK_FENCE.defaultBlockState());
         set(l,b,1,4,-4,Blocks.LANTERN.defaultBlockState());
         room(l,b,7,Blocks.SMOOTH_QUARTZ.defaultBlockState(),plaster);
         set(l,b,0,8,-6,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.FORMICA_TABLE,Direction.EAST));set(l,b,0,8,-5,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.KITCHEN_STOOL,Direction.NORTH));

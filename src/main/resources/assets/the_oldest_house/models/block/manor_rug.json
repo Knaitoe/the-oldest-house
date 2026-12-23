@@ -25,17 +25,41 @@
      "texture": "#r"
     },
     "east": {
-     "texture": "#r"
+     "texture": "#r",
+     "uv": [
+      0,
+      0,
+      16,
+      1
+     ]
     },
     "west": {
-     "texture": "#r"
+     "texture": "#r",
+     "uv": [
+      0,
+      0,
+      16,
+      1
+     ]
     },
     "up": {
-     "texture": "#r"
+     "texture": "#r",
+     "uv": [
+      0,
+      0,
+      16,
+      1
+     ]
     },
     "down": {
      "texture": "#r",
-     "cullface": "down"
+     "cullface": "down",
+     "uv": [
+      0,
+      0,
+      16,
+      1
+     ]
     }
    }
   }

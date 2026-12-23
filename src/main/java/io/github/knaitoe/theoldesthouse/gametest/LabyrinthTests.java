@@ -520,6 +520,37 @@ public final class LabyrinthTests {
         helper.succeed();
     }
 
+    /**
+     * 0.4.827: iron bars laid with no side of their own join the bars beside them once the build is done (a railing of them had stood as a
+     * row of single posts). One that stands alone between two walls is a pipe and stays one, and bars the builder gave their sides keep them.
+     */
+    @GameTest(template = "empty")
+    public static void aRowOfBarsIsOneRailingAndASingleOneStaysAPost(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos row = helper.absolutePos(BlockPos.ZERO).above(3), pipe = row.offset(0, 0, 4), given = row.offset(0, 0, 8);
+        int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+        var north = net.minecraft.world.level.block.IronBarsBlock.NORTH;var east = net.minecraft.world.level.block.IronBarsBlock.EAST;
+        var south = net.minecraft.world.level.block.IronBarsBlock.SOUTH;var west = net.minecraft.world.level.block.IronBarsBlock.WEST;
+        BlockState bars = Blocks.IRON_BARS.defaultBlockState(), stone = Blocks.STONE.defaultBlockState();
+        io.github.knaitoe.theoldesthouse.labyrinth.BuildBlocks.whole(level, () -> {
+            for (int x = 0; x < 3; x++) io.github.knaitoe.theoldesthouse.labyrinth.BuildBlocks.set(level, row.offset(x, 0, 0), bars, flags);
+            for (int x : new int[]{-1, 1}) io.github.knaitoe.theoldesthouse.labyrinth.BuildBlocks.set(level, pipe.offset(x, 0, 0), stone, flags);
+            io.github.knaitoe.theoldesthouse.labyrinth.BuildBlocks.set(level, pipe, bars, flags);
+            io.github.knaitoe.theoldesthouse.labyrinth.BuildBlocks.set(level, given, bars.setValue(north, true), flags);
+            io.github.knaitoe.theoldesthouse.labyrinth.BuildBlocks.set(level, given.east(), bars.setValue(south, true), flags);
+        });
+        BlockState first = level.getBlockState(row), middle = level.getBlockState(row.east()), alone = level.getBlockState(pipe);
+        BlockState own = level.getBlockState(given);
+        for (BlockPos pos : List.of(row, row.east(), row.east(2), pipe, pipe.west(), pipe.east(), given, given.east()))
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), flags);
+        helper.assertTrue(first.getValue(east) && !first.getValue(west) && middle.getValue(east) && middle.getValue(west),
+                "the row is one railing: " + first + ", " + middle);
+        helper.assertTrue(alone.is(Blocks.IRON_BARS) && !alone.getValue(east) && !alone.getValue(west) && !alone.getValue(north) && !alone.getValue(south),
+                "one between two walls stays a pipe: " + alone);
+        helper.assertTrue(own.getValue(north) && !own.getValue(east), "bars whose sides were given keep them: " + own);
+        helper.succeed();
+    }
+
     /** The wardrobe goes two blocks directly behind the player, or within 45 degrees of it. */
     @GameTest(template = "empty")
     public static void wardrobeStandsBehindThePlayer(GameTestHelper helper) {

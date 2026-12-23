@@ -11,7 +11,8 @@ import net.minecraft.world.level.block.state.properties.*;
 /** Furnished, framed wings with real supports, clear approaches and physical reading surfaces. */
 public final class ClassicsRooms {
     private static final int F=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
-    public static final BlockPos CUPBOARD=new BlockPos(-8,0,-13),GRACE=new BlockPos(-5,0,-26),ALBUM=new BlockPos(6,0,-27),SITTING=new BlockPos(-5,0,-11),GATE=new BlockPos(5,0,-22);
+    /** 0.4.827: against the wall beside the chimney. In rooms built before that it stands out in the floor (CUPBOARD_BEFORE), and still opens. */
+    public static final BlockPos CUPBOARD=new BlockPos(-10,0,-15),CUPBOARD_BEFORE=new BlockPos(-8,0,-13),GRACE=new BlockPos(-5,0,-26),ALBUM=new BlockPos(6,0,-27),SITTING=new BlockPos(-5,0,-11),GATE=new BlockPos(5,0,-22);
     public static final List<BlockPos> CANDLES=List.of(new BlockPos(-1,1,-15),new BlockPos(0,1,-16),new BlockPos(-7,1,-19));
     public static final List<BlockPos> SHUTTERS=List.of(new BlockPos(10,2,-24),new BlockPos(10,2,-25),new BlockPos(10,2,-26));
     public static final List<BlockPos> PANELS=List.of(new BlockPos(-4,1,-28),new BlockPos(-1,1,-28),new BlockPos(2,1,-28),new BlockPos(5,1,-28));
@@ -41,13 +42,16 @@ public final class ClassicsRooms {
         box(l,b,0,0,-31,0,6,-23,Blocks.DARK_OAK_PLANKS);
         frame(l,b,-5,-22,Direction.SOUTH);NovelRooms.door(l,b.offset(-5,0,-22),Direction.SOUTH,Blocks.DARK_OAK_DOOR,false);
         frame(l,b,5,-22,Direction.SOUTH);NovelRooms.door(l,b.offset(GATE),Direction.SOUTH,Blocks.IRON_DOOR,false);
+        // 0.4.827: boarded over each of the two doors, which had left a hole a block high above them.
+        for(int x:new int[]{-5,5})at(l,b,x,2,-22,Blocks.DARK_OAK_PLANKS);
         // A marquetry table sits on its own modeled legs. Candle blocks have actual support.
         for(int x=-1;x<=0;x++)for(int z=-16;z<=-15;z++)at(l,b,x,0,z,ClassicsRegistry.TABLE.get());
         furniture(l,b,-3,0,-15,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.EAST);
         furniture(l,b,2,0,-15,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.WEST);
         furniture(l,b,0,0,-13,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.NORTH);
         furniture(l,b,0,0,-18,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.SOUTH);
-        for(int z=-19;z<=-17;z++)box(l,b,7,0,z,7,2,z,Blocks.BOOKSHELF);
+        // 0.4.827: the bookcases, here and in the room behind, stand against the wall; they had stood out in the floor.
+        for(int z=-19;z<=-17;z++)box(l,b,10,0,z,10,2,z,Blocks.BOOKSHELF);
         furniture(l,b,-7,0,-19,HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE,Direction.EAST);
         for(BlockPos candle:CANDLES)BuildBlocks.set(l,b.offset(candle),Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.LIT,true).setValue(CandleBlock.CANDLES,2),F);
         // The cupboard the family watches, her letters on a side table, the medium's record on its stand and the album.
@@ -56,16 +60,19 @@ public final class ClassicsRooms {
         BuildBlocks.set(l,b.offset(GRACE),SeanceFittingBlock.of(SeanceFittingBlock.Kind.LETTERS,Direction.SOUTH),F);
         BuildBlocks.set(l,b.offset(ALBUM),SeanceFittingBlock.of(SeanceFittingBlock.Kind.ALBUM,Direction.SOUTH),F);
         furniture(l,b,-7,0,-27,HouseholdFurnitureBlock.Kind.GREEN_ARMCHAIR,Direction.EAST);
-        box(l,b,7,0,-29,7,2,-29,Blocks.BOOKSHELF);
+        box(l,b,10,0,-29,10,2,-29,Blocks.BOOKSHELF);
         for(int z=-26;z<=-24;z++){at(l,b,11,2,z,Blocks.GLASS);at(l,b,12,2,z,Blocks.BLACK_CONCRETE);}
-        for(BlockPos shutter:SHUTTERS)BuildBlocks.set(l,b.offset(shutter),Blocks.DARK_OAK_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.FACING,Direction.EAST).setValue(TrapDoorBlock.HALF,Half.TOP).setValue(TrapDoorBlock.OPEN,false),F);
+        for(BlockPos shutter:SHUTTERS)BuildBlocks.set(l,b.offset(shutter),Blocks.DARK_OAK_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.FACING,Direction.WEST).setValue(TrapDoorBlock.HALF,Half.TOP).setValue(TrapDoorBlock.OPEN,false),F);
         // The landing and both rear rooms have lamps chained to their real ceilings.
         box(l,b,0,3,-6,0,4,-6,Blocks.CHAIN);BuildBlocks.set(l,b.offset(0,2,-6),Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true),F);
         for(int x:new int[]{-5,5}){box(l,b,x,5,-25,x,6,-25,Blocks.CHAIN);BuildBlocks.set(l,b.offset(x,4,-25),Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true),F);}
-        // A fireplace with a closed iron hearth, mantel, stone jambs and soot above it.
-        box(l,b,-9,0,-12,-7,0,-10,Blocks.POLISHED_ANDESITE);
-        box(l,b,-9,1,-12,-9,3,-12,Blocks.STONE_BRICKS);box(l,b,-7,1,-12,-7,3,-12,Blocks.STONE_BRICKS);
-        box(l,b,-9,3,-12,-7,3,-12,Blocks.DARK_OAK_SLAB);at(l,b,-8,1,-12,Blocks.IRON_BARS);at(l,b,-8,2,-12,Blocks.COAL_BLOCK);
+        // A fireplace that has gone cold. 0.4.827: a chimney breast in the west wall, stone from the floor to the ceiling, a black
+        // fireback, a mantel over the opening and the hearthstone level with the floor. Two jambs and a slab had stood by themselves out in the room.
+        box(l,b,-10,0,-13,-10,5,-9,Blocks.STONE_BRICKS);for(int z=-13;z<=-9;z++)if(z!=-10)at(l,b,-10,6,z,Blocks.STONE_BRICKS);
+        box(l,b,-10,0,-12,-10,1,-10,Blocks.AIR);box(l,b,-11,0,-12,-11,1,-10,Blocks.POLISHED_BLACKSTONE_BRICKS);
+        box(l,b,-10,-1,-13,-9,-1,-9,Blocks.POLISHED_ANDESITE);
+        BuildBlocks.set(l,b.offset(-10,0,-11),Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT,false).setValue(CampfireBlock.FACING,Direction.EAST),F);
+        for(int z=-13;z<=-9;z++)BuildBlocks.set(l,b.offset(-9,2,z),Blocks.DARK_OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,net.minecraft.world.level.block.state.properties.SlabType.TOP),F);
         LabyrinthBuilder.entrance(l,b,ClassicsRegistry.SEANCE_WALL.get().defaultBlockState(),Blocks.DARK_OAK_PLANKS.defaultBlockState(),Blocks.BIRCH_PLANKS.defaultBlockState());LabyrinthBuilder.doors(l,b,LabyrinthPlace.SEANCE);
     }
     private static void nursery(ServerLevel l,BlockPos b){
@@ -83,11 +90,12 @@ public final class ClassicsRooms {
         NovelRooms.bed(l,b.offset(4,0,-24),Blocks.WHITE_BED,Direction.NORTH);
         for(int z=-25;z<=-24;z++)for(int x:new int[]{3,5})at(l,b,x,0,z,Blocks.IRON_BARS);
         furniture(l,b,-5,0,-23,HouseholdFurnitureBlock.Kind.WALNUT_DESK,Direction.SOUTH);
-        furniture(l,b,-5,0,-21,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.NORTH);
-        furniture(l,b,5,0,-10,HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.WEST);
-        box(l,b,-5,0,-10,-5,2,-10,Blocks.BOOKSHELF);
-        furniture(l,b,4,0,-19,HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE,Direction.WEST);
-        at(l,b,4,1,-19,Blocks.FLOWER_POT);
+        furniture(l,b,-5,0,-22,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.NORTH);
+        // 0.4.827: the rest stands against the walls, between the windows; it stood about the floor.
+        furniture(l,b,8,0,-10,HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.WEST);
+        box(l,b,-8,0,-10,-8,2,-10,Blocks.BOOKSHELF);
+        furniture(l,b,8,0,-17,HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE,Direction.WEST);
+        at(l,b,8,1,-17,Blocks.FLOWER_POT);
         for(int z=-16;z<=-13;z++)for(int x=-3;x<=3;x++)at(l,b,x,0,z,(x==-3||x==3||z==-16||z==-13)?Blocks.BROWN_CARPET:Blocks.YELLOW_CARPET);
         // Four low seams can be watched from the floor. Ordinary wallpaper remains around them.
         for(BlockPos panel:PANELS){BuildBlocks.set(l,b.offset(panel),ClassicsRegistry.WALLPAPER.get().defaultBlockState(),F);at(l,b,panel.getX(),2,panel.getZ(),ClassicsRegistry.WALLPAPER.get());}

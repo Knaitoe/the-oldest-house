@@ -8,7 +8,8 @@ facing: the workbench in three parts; the parts trays; the mended lamp, off and 
 the twice-mended chair; the work order on its spike; the parts shelf with three loads; the shop counter; the kettle, cold and on the
 boil; the two cups together, the cracked one alone and the whole one alone; the toaster up and down; the kitchen table; the armchair;
 the kitchen chair; the coat hook with the coat and without; the rain window's two halves (the rain an animated strip); the worktop and
-the worktop with its sink; the basin; the lavatory; the roof bench; the awning; the water tank. Writes the models, the block states and
+the worktop with its sink; the basin; the lavatory; the roof bench; the awning; the water tank; the stair's rail, its run and its foot
+(0.4.827). Writes the models, the block states and
 the blocks' names. --check verifies everything, and fails if the game's lists of materials and kinds are not its own.
 """
 from pathlib import Path
@@ -641,6 +642,29 @@ def legs(x0, z0, x1, z1, top, t='w', w=2):
     return [element([x, 0, z], [x + w, top, z + w], {'all': t}) for x in (x0, x1 - w) for z in (z0, z1 - w)]
 
 
+def stair_rail(foot):
+    """The rail of the stair behind the shop: a string board along the flight's open side, two spindles to a tread and a sloped hand
+    rail over them, a tread and a half up from the nosings. As drawn the flight stands to the south of it and rises to the east."""
+    els = []
+    for lo, hi, z0, y, t in ((-6, 0, 14.5, -3, 'k'), (13, 15, 13.5, 14, 'w')):
+        turn = {'origin': [8, y, 15], 'axis': 'z', 'angle': 45}
+        for x0, x1, u in ((-3.3, 8, 0), (8, 19.3, 4.7)):
+            h, d = hi - lo, 16 - z0
+            side = [u, 0, u + 11.3, h]
+            els.append(element([x0, lo, z0], [x1, hi, 16], {'all': t}, uv={'north': side, 'south': side, 'up': [u, 0, u + 11.3, d],
+                                                                           'down': [u, 0, u + 11.3, d]}, rot=turn))
+    for x, y0, y1 in ((3, -4.5, 9.5), (11, 3.5, 17.5)):
+        faces = {f: [6, 1, 7.5, 1 + y1 - y0] for f in ('north', 'south', 'east', 'west')}
+        els.append(element([x, y0, 14.25], [x + 1.5, y1, 15.75], {k: 'w' for k in faces}, uv=faces))
+    if foot:
+        for lo, hi, x0, x1, z0, t in ((-16, 0, -1, 2, 13, 'k'), (0, 11, -1, 2, 13, 'k'), (11, 12.5, -1.5, 2.5, 12.5, 'w')):
+            wide, h = x1 - x0, hi - lo
+            faces = {f: [5, 0, 5 + wide, h] for f in ('north', 'south', 'east', 'west')}
+            faces['up'] = [5, 5, 5 + wide, 5 + 16 - z0]
+            els.append(element([x0, lo, z0], [x1, hi, 16], {k: t for k in faces}, uv=faces))
+    return els
+
+
 def fitting_models():
     m = {}
     # The workbench: a thick scarred top over a drawer front, its ends closed; three parts, left end (0), middle (1), right end (2).
@@ -735,13 +759,16 @@ def fitting_models():
     m['bench_0'] = model([element([0, 6, 3], [16, 8, 13], {'all': 'w', 'up': 's'}), element([0, 8, 11], [16, 16, 12.5], {'all': 'w', 'north': 's'}, uv={'north': [0, 0, 16, 8]})]
                          + [element([x, 0, z], [x + 2, 6, z + 2], {'all': 'k'}) for x in (1, 13) for z in (4, 10)], {'w': 'wood_dark', 's': 'slats', 'k': 'iron'}, 'slats')
     m['awning_0'] = model([element([0, 0, 0], [16, 2, 16], {'all': 'c'})], {'c': 'corrugated'}, 'corrugated')
+    for stage in range(2):
+        m[f'rail_{stage}'] = model(stair_rail(stage == 1), {'w': 'wood', 'k': 'wood_dark'}, 'wood')
     m['tank_0'] = model([element([1, 3, 1], [15, 16, 15], {'all': 'g'})] + legs(1, 1, 15, 15, 3, 'k'), {'g': 'galvanised', 'k': 'iron'}, 'galvanised')
     return m
 
 
 KINDS = ['workbench', 'trays', 'lamp', 'radio', 'chair', 'order', 'shelf', 'counter', 'kettle', 'cups', 'toaster', 'table', 'armchair',
-         'kitchen_chair', 'hook', 'window', 'worktop', 'basin', 'lavatory', 'bench', 'awning', 'tank']
-STAGES = {'workbench': 3, 'lamp': 3, 'radio': 3, 'shelf': 3, 'kettle': 2, 'cups': 3, 'toaster': 2, 'hook': 2, 'window': 2, 'worktop': 2}
+         'kitchen_chair', 'hook', 'window', 'worktop', 'basin', 'lavatory', 'bench', 'awning', 'tank', 'rail']
+STAGES = {'workbench': 3, 'lamp': 3, 'radio': 3, 'shelf': 3, 'kettle': 2, 'cups': 3, 'toaster': 2, 'hook': 2, 'window': 2, 'worktop': 2,
+          'rail': 2}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 MAX_STAGE = 4
 NAMES = {'longer_fitting': "Rowan's Things", 'longer_brick': 'Soot Brick', 'longer_coping': 'Parapet Coping', 'longer_felt': 'Roofing Felt',

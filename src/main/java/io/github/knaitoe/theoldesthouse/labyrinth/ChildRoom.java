@@ -128,6 +128,8 @@ public final class ChildRoom {
         for(int x:new int[]{-7,6})set(l,b,x,1,-23,Blocks.BIRCH_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,net.minecraft.world.level.block.state.properties.SlabType.TOP));
         for(int x:new int[]{-6,7})set(l,b,x,1,-23,Blocks.BIRCH_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,net.minecraft.world.level.block.state.properties.SlabType.TOP));
         NovelRooms.door(l,b.offset(-11,0,-12),Direction.EAST,Blocks.BIRCH_DOOR,false);NovelRooms.door(l,b.offset(11,0,-8),Direction.WEST,Blocks.BIRCH_DOOR,false);
+        // Behind the doors it is as dark as behind the windows (0.4.827).
+        fill(l,b,-12,0,-12,-12,1,-12,Blocks.BLACK_CONCRETE.defaultBlockState());fill(l,b,12,0,-8,12,1,-8,Blocks.BLACK_CONCRETE.defaultBlockState());
         // The bed stands against the north wall on short legs. A child who gets down can crawl under it, to a gap in the boards.
         toy(l,b,BED_HEAD,Kind.BED_HEAD,Direction.NORTH);toy(l,b,BED_FOOT,Kind.BED_FOOT,Direction.NORTH);
         // The way down is a floorboard like the others until somebody gets down and looks under the bed.

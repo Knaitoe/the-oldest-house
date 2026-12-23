@@ -239,6 +239,8 @@ def files():
         model(name, {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'the_oldest_house:block/uncanny/{name}'}})
     # The upstairs floor: carpet on top, the downstairs' popcorn ceiling underneath.
     model('home_floor', {'parent': 'minecraft:block/cube_bottom_top', 'textures': {'top': 'the_oldest_house:block/uncanny/home_carpet', 'bottom': 'the_oldest_house:block/uncanny/home_ceiling', 'side': 'the_oldest_house:block/uncanny/home_floor_side'}})
+    # 0.4.827: the bathroom's floor: its tile on top, the kitchen's popcorn ceiling underneath.
+    model('home_bath_floor', {'parent': 'minecraft:block/cube_bottom_top', 'textures': {'top': 'the_oldest_house:block/uncanny/home_bath_tile', 'bottom': 'the_oldest_house:block/uncanny/home_ceiling', 'side': 'the_oldest_house:block/uncanny/home_floor_side'}})
     return out
 
 

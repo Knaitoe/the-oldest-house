@@ -63,6 +63,8 @@ public final class PittCave {
     static BlockState fit(PittBlock.Kind k,Direction f){return PittBlock.of(k,f,0);}
     static BlockState fit(PittBlock.Kind k,Direction f,int stage){return PittBlock.of(k,f,stage);}
     static BlockState rope(){return PittClimbBlock.of(PittClimbBlock.Kind.ROPE,Direction.NORTH);}
+    /** A drop's rope at one height: its head, at {@code head}, is made fast to the rock on the north. */
+    static BlockState rope(int y,int head){return y==head?PittClimbBlock.of(PittClimbBlock.Kind.TIED,Direction.NORTH):rope();}
     public static Vec3 at(BlockPos b,double x,double y,double z){return new Vec3(b.getX()+x,b.getY()+y,b.getZ()+z);}
 
     public static void build(ServerLevel l,BlockPos b){
@@ -76,6 +78,7 @@ public final class PittCave {
         moor(l,b,rnd);staging(l,b);tomb(l,b);windTunnel(l,b);room(l,b);chimneyA(l,b);chimneyB(l,b);ledge(l,b);
         // Brad's rope, tied off at the lip, hangs down the throat to the ledge's floor; hung last, after everything is carved.
         for(int y=0;y<=MOOR_Y;y++)set(l,b,ROPE_X.getX(),y,ROPE_X.getZ(),rope());
+        set(l,b,ROPE_X.getX(),MOOR_Y+1,ROPE_X.getZ(),PittClimbBlock.of(PittClimbBlock.Kind.OVER,Direction.NORTH));
         visit(l,b,1);
     }
     /** The moor over the cave: grass, a rocky rim, spruce, the sinkhole's throat with Brad's rope tied off at its lip, and the hatch. */
@@ -91,7 +94,7 @@ public final class PittCave {
         // The sinkhole's throat, a ring of mossy stones round it, and the post Brad's rope is tied to.
         for(int y=3;y<=MOOR_Y;y++)set(l,b,0,y,-8,AIR);
         for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)if(dx!=0||dz!=0)set(l,b,dx,MOOR_Y+1,-8+dz,Blocks.MOSSY_COBBLESTONE_SLAB.defaultBlockState());
-        set(l,b,0,MOOR_Y+1,-10,Blocks.SPRUCE_FENCE.defaultBlockState());
+        set(l,b,0,MOOR_Y+1,-9,Blocks.SPRUCE_FENCE.defaultBlockState()); // 0.4.827: at the lip, within the rope's reach; it had stood a block off with no rope to it
         // The hatch at the top of the ladder, and the field journal on its stone a few steps from it.
         set(l,b,HATCH,Blocks.IRON_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.FACING,Direction.SOUTH).setValue(TrapDoorBlock.HALF,Half.TOP).setValue(TrapDoorBlock.OPEN,false));set(l,b,HATCH.above(),Blocks.AIR.defaultBlockState()); // a fern had grown on the lid
         set(l,b,JOURNAL,fit(PittBlock.Kind.JOURNAL,Direction.SOUTH));set(l,b,JOURNAL.getX()+1,MOOR_Y+1,JOURNAL.getZ(),Blocks.COBBLESTONE_WALL.defaultBlockState());
@@ -148,19 +151,19 @@ public final class PittCave {
     }
     /** The first chimney: one drop on a rope from the room's north-east corner to a landing, and a squeeze west that pinches out into a fissure. */
     private static void chimneyA(ServerLevel l,BlockPos b){
-        for(int y=-8;y<=-3;y++)set(l,b,MOUTH_A.getX(),y,MOUTH_A.getZ(),rope());
+        for(int y=-8;y<=-3;y++)set(l,b,MOUTH_A.getX(),y,MOUTH_A.getZ(),rope(y,-4));
         box(l,b,3,-9,-49,5,-8,-51,AIR);box(l,b,3,-10,-49,5,-10,-51,mat("clay"));
         for(int x=2;x>=0;x--){set(l,b,x,-9,-50,AIR);set(l,b,x,-10,-50,mat("clay"));}
         set(l,b,-1,-9,-50,fit(FISSURE,Direction.EAST));
     }
     /** The second chimney: three drops on Brad's ropes and three squeezes, fissures beside them, his line down it and into a crack. */
     private static void chimneyB(ServerLevel l,BlockPos b){
-        for(int y=-8;y<=-3;y++)set(l,b,MOUTH_B.getX(),y,MOUTH_B.getZ(),rope());
+        for(int y=-8;y<=-3;y++)set(l,b,MOUTH_B.getX(),y,MOUTH_B.getZ(),rope(y,-4));
         box(l,b,-8,-9,-45,-6,-8,-47,AIR);box(l,b,-8,-10,-45,-6,-10,-47,mat("clay"));
         for(int x=-5;x<=-3;x++){set(l,b,x,-9,-46,AIR);set(l,b,x,-10,-46,mat("clay"));set(l,b,x,-9,-45,fit(FISSURE,Direction.NORTH));}
         for(int y=-14;y<=-9;y++)set(l,b,-2,y,-46,rope());set(l,b,-2,-9,-46,AIR);
         box(l,b,-3,-15,-45,-1,-14,-47,AIR);box(l,b,-3,-16,-45,-1,-16,-47,mat("clay"));
-        for(int y=-14;y<=-10;y++)set(l,b,-2,y,-46,rope());
+        for(int y=-14;y<=-10;y++)set(l,b,-2,y,-46,rope(y,-10));
         for(int x=0;x<=2;x++){set(l,b,x,-15,-46,AIR);set(l,b,x,-16,-46,mat("clay"));set(l,b,x,-15,-45,fit(FISSURE,Direction.NORTH));}
         set(l,b,CUT,fit(PittBlock.Kind.CUT,Direction.SOUTH));
         for(int y=-20;y<=-15;y++)set(l,b,3,y,-46,rope());
@@ -202,7 +205,7 @@ public final class PittCave {
         // Brad's line, across the alcove's floor from where the stone stood to the hole, and on down.
         if(visit>=3)set(l,b,LINE_AT,fit(LINE,Direction.WEST));
         set(l,b,MOUTH_A,visit>=3?fit(RUBBLE,Direction.NORTH):AIR);
-        for(int y=-8;y<=-4;y++)set(l,b,MOUTH_A.getX(),y,MOUTH_A.getZ(),visit>=3?fit(RUBBLE,Direction.NORTH):rope());
+        for(int y=-8;y<=-4;y++)set(l,b,MOUTH_A.getX(),y,MOUTH_A.getZ(),visit>=3?fit(RUBBLE,Direction.NORTH):rope(y,-4));
         set(l,b,HELMET,visit>=3?fit(PittBlock.Kind.HELMET,Direction.WEST,1):AIR);
         rubble(l,b,false);
         var hatch=BuildBlocks.state(l,b.offset(HATCH));if(hatch.is(Blocks.IRON_TRAPDOOR)&&hatch.getValue(TrapDoorBlock.OPEN))set(l,b,HATCH,hatch.setValue(TrapDoorBlock.OPEN,false));

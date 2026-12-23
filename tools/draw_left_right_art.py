@@ -219,7 +219,17 @@ def sign(right, sector):
 
 
 def lamp(lit):
-    im = new(base='#3c3c3a', seed=131, spread=3); fill(im, 2, 9, 14, 15, AMBER if lit else '#4a3a28', 132, 6 if lit else 2); return im
+    """0.4.827: its side at the top left, the housing over the glass; its underside below that, the glass in its rim; the plain housing
+    on the right, for its top and its arm. (The glass lay across the top of the lamp, where no light came from.)"""
+    glass, spread = (AMBER, 6) if lit else ('#4a3a28', 2)
+    im = new(base='#3c3c3a', seed=131, spread=3); fill(im, 0, 5, 8, 8, glass, 132, spread); line(im, 0, 4, 7, 4, '#2c2c2a')
+    fill(im, 1, 9, 7, 15, glass, 133, spread)
+    if lit:
+        fill(im, 3, 11, 5, 13, '#ffe6b0', 134, 4)
+    return im
+
+
+LAMP_UV = {**{f: [0, 0, 8, 8] for f in ('north', 'south', 'east', 'west')}, 'up': [8, 0, 16, 8], 'down': [0, 8, 8, 16]}
 
 
 def tube(lit):
@@ -388,6 +398,17 @@ def model(elements, textures, particle, render='cutout'):
     return {'ambientocclusion': False, 'render_type': 'minecraft:' + render, 'textures': {**{k: P + v for k, v in textures.items()}, 'particle': P + particle}, 'elements': elements}
 
 
+def arm_of_lamp(lo, hi):
+    """A thin bar in the lamp's own dark housing, from the plain right half of its picture."""
+    w, h, d = (hi[k] - lo[k] for k in range(3))
+    faces = {'north': (w, h), 'south': (w, h), 'east': (d, h), 'west': (d, h), 'up': (w, d), 'down': (w, d)}
+    e = element(lo, hi, {'all': 'l'}, None, {f: [9, 1, 9 + min(a, b), 1 + max(a, b)] for f, (a, b) in faces.items()})
+    for f, (a, b) in faces.items():
+        if a > b:
+            e['faces'][f]['rotation'] = 90
+    return e
+
+
 def cube(tex, top=None, front=None):
     t = {'all': 'a'}; texs = {'a': tex}
     if top:
@@ -402,12 +423,15 @@ def fitting_models():
     m['tty_0'] = model([element([3, 0, 3], [13, 8, 13], {'all': 's', 'up': 't'}), element([5, 8, 9], [11, 12, 10], {'all': 'p'})], {'s': 'steel', 't': 'tty', 'p': 'paper'}, 'tty')
     for s in range(2):
         m[f'radio_{s}'] = model([element([2, 0, 4], [14, 7, 12], {'all': 's', 'north': 'f'})], {'s': 'steel', 'f': 'radio_live' if s else 'radio'}, 'radio')
-        m[f'lamp_{s}'] = model([element([4, 8, 4], [12, 16, 12], {'all': 'l'})], {'l': 'lamp' if s == 0 else 'lamp_off'}, 'lamp')
+        # 0.4.827: the lamp's arm reaches back to the post in the next cell (it hung eleven pixels off it).
+        m[f'lamp_{s}'] = model([element([4, 8, 4], [12, 16, 12], {'all': 'l'}, None, LAMP_UV), arm_of_lamp([7, 13, 12], [9, 15, 23])], {'l': 'lamp' if s == 0 else 'lamp_off'}, 'lamp')
         m[f'fluorescent_{s}'] = model([element([2, 13, 6], [14, 16, 10], {'all': 't'})], {'t': 'tube' if s == 0 else 'tube_off'}, 'tube')
         m[f'key_hook_{s}'] = model([element([5, 3, 15], [11, 13, 16], {'north': 'k', 'south': 'k'})], {'k': 'key_hook' if s == 0 else 'key_hook_empty'}, 'key_hook')
         m[f'gate_{s}'] = model([element([0, 0, 7.5], [16, 16, 8.5], {'north': 'g', 'south': 'g'})] if s == 0 else [element([0, 0, 7], [2, 16, 9], {'all': 'p'})], {'g': 'gate', 'p': 'steel'}, 'gate')
         m[f'wagon_{s}'] = model([element([0, 0, 0], [16, 16, 16], {'all': 'w', 'up': 'r'})], {'w': 'wagon_on' if s else 'wagon', 'r': 'wagon_roof'}, 'wagon', 'solid')
         m[f'tailgate_{s}'] = model([element([0, 0, 12], [16, 14, 16], {'all': 't'})] if s == 0 else [element([0, 0, 0], [16, 3, 16], {'all': 't'})], {'t': 'tailgate'}, 'tailgate')
+    # Under the gantry it hangs from the beam by a stem.
+    m['lamp_2'] = model([element([4, 8, 4], [12, 16, 12], {'all': 'l'}, None, LAMP_UV), arm_of_lamp([7, 16, 7], [9, 20, 9])], {'l': 'lamp'}, 'lamp')
     m['marjorie_0'] = model([element([4, 0, 5], [12, 16, 11], {'all': 'c', 'north': 'l', 'south': 'l'})], {'c': 'marjorie_coat', 'l': 'marjorie_low'}, 'marjorie_coat')
     m['marjorie_1'] = model([element([4, 0, 5], [12, 9, 11], {'all': 'c'}), element([5, 9, 5.5], [11, 15, 10.5], {'all': 'h', 'north': 'f'}), element([3, 6, 6], [4, 9, 10], {'all': 'c'}), element([12, 6, 6], [13, 9, 10], {'all': 'c'})],
                             {'c': 'marjorie_coat', 'h': 'marjorie_hair', 'f': 'marjorie_face'}, 'marjorie_coat')
@@ -458,7 +482,7 @@ def textures():
 
 KINDS = ['tty', 'radio', 'logbook', 'crate', 'jersey', 'gantry', 'sign_l', 'sign_r', 'lamp', 'fluorescent', 'arm', 'sedan', 'payphone', 'key_hook', 'gate',
          'dormer', 'sign_bent', 'wagon', 'tailgate', 'marjorie', 'flare', 'pole', 'reeds', 'barricade']
-STAGES = {'sign_l': 4, 'sign_r': 4, 'sedan': 4, 'payphone': 4, 'dormer': 3, 'radio': 2, 'lamp': 2, 'fluorescent': 2, 'key_hook': 2, 'gate': 2, 'wagon': 2, 'tailgate': 2, 'marjorie': 2}
+STAGES = {'sign_l': 4, 'sign_r': 4, 'sedan': 4, 'payphone': 4, 'dormer': 3, 'radio': 2, 'lamp': 3, 'fluorescent': 2, 'key_hook': 2, 'gate': 2, 'wagon': 2, 'tailgate': 2, 'marjorie': 2}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 ITEMS = ('left_right_flare', 'left_right_key')
 

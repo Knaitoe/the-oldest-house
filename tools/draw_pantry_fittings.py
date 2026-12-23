@@ -1,4 +1,5 @@
-"""The Cold Pantry (0.4.363): the ice-box, the zinc tub, the shutters, frosted pipes, the thermometer, the cold store's door and the cake.
+"""The Cold Pantry (0.4.363): the ice-box, the zinc tub, the shutters, frosted pipes, the thermometer, the cold store's door, the cake
+and the scrubbed table (0.4.827).
 
 16x16 textures in vanilla's manner, from small palettes with per-pixel noise and fixed seeds:
 - the ice-box's front with its lid, and inside, nothing to three blocks of ice;
@@ -7,7 +8,8 @@
 - a pipe bare and under three thicknesses of frost;
 - a wall thermometer at four heights;
 - the cold store's heavy door, shut and standing open;
-- a wedding cake under a glass bell, perfect, slumped and sweating, and sunk and furred.
+- a wedding cake under a glass bell, perfect, slumped and sweating, and sunk and furred;
+- a long deal table scrubbed pale, in three pieces, its two ends on their legs and its middle with the drawer.
 
 Writes the pantry_fitting block's models and states and its name. --check verifies everything.
 """
@@ -27,6 +29,8 @@ NS = 'the_oldest_house:'
 P = NS + 'block/pantry/'
 
 OAK = ['#8a6a44', '#846440', '#906e48']
+DEAL = ['#cdb48a', '#c8ae84', '#d2ba92']
+DEAL_LEG = ['#a5875c', '#9f8157', '#ab8d62']
 ZINC = ['#9aa0a4', '#94999e', '#a2a8ac']
 ICE = ['#b8d4e8', '#c4dcee', '#acc8de']
 FROST = '#eef4f8'
@@ -167,6 +171,37 @@ def marble():
     return noisy(['#e4e2dc', '#dcdad4', '#eceae4'], 3811)
 
 
+def table_top(seed):
+    """Three deal boards side by side, scrubbed pale down their middles, with a few cuts from a knife."""
+    im = noisy(DEAL, seed); rnd = random.Random(seed + 1)
+    for y in (5, 10):
+        for x in range(16):
+            dot(im, x, y, '#a98d62')
+    for board in (0, 5, 10):
+        for x in range(16):
+            if rnd.random() < .45:
+                dot(im, x, board + 3, '#dcc8a2')
+            if rnd.random() < .22:
+                dot(im, x, board + 1, '#bca277')
+    knot = rnd.randrange(3, 13), rnd.choice((2, 7, 12))
+    dot(im, *knot, '#8e7048'); dot(im, knot[0] + 1, knot[1], '#a98d62')
+    for _ in range(2):
+        x, y = rnd.randrange(3, 11), rnd.choice((3, 8, 13))
+        for k in range(3):
+            dot(im, x + k, y, '#b09469')
+    return im
+
+
+def table_side():
+    """The same wood edge on and in the legs, darker where nobody scrubs it."""
+    im = noisy(DEAL_LEG, 3820); rnd = random.Random(3821)
+    for x in range(16):
+        dot(im, x, 0, '#bfa47a')
+        if rnd.random() < .4:
+            dot(im, x, 9, '#8d7048')
+    return im
+
+
 def textures():
     t = {'icebox_front': icebox_front(), 'store_door': store_door(), 'glass': glass(), 'marble': marble(), 'oak': noisy(OAK, 3812), 'zinc': noisy(ZINC, 3813)}
     t.update({f'icebox_top_{n}': icebox_top(n) for n in range(4)})
@@ -175,6 +210,8 @@ def textures():
     t.update({f'pipe_{n}': pipe(n) for n in range(4)})
     t.update({f'thermo_{n}': thermo(n) for n in range(4)})
     t.update({f'cake_{n}': cake_tex(n) for n in range(3)})
+    t.update({f'table_top_{n}': table_top(3830 + n) for n in range(3)})
+    t['table_side'] = table_side()
     return {f'block/pantry/{k}.png': v for k, v in t.items()}
 
 
@@ -205,11 +242,29 @@ def fitting_models():
                                 element([8, 2, 3], [8, 14, 13], {'east': 'c', 'west': 'c'}),
                                 element([2, 2, 2], [14, 15, 14], {'north': 'g', 'south': 'g', 'east': 'g', 'west': 'g', 'up': 'g'})],
                                {'m': 'marble', 'c': f'cake_{n}', 'g': 'glass'}, 'marble', 'translucent')
+        m[f'table_{n}'] = model(table(n), {'t': f'table_top_{n}', 's': 'table_side', 'd': 'table_top_1', 'k': 'oak'}, 'table_side')
     return m
 
 
-KINDS = ['icebox', 'tub', 'shutter', 'pipe', 'thermo', 'store_door', 'store_door_top', 'cake']
-STAGES = {'icebox': 4, 'tub': 4, 'shutter': 2, 'pipe': 4, 'thermo': 4, 'store_door': 2, 'store_door_top': 2, 'cake': 3}
+def table(piece):
+    """One cell of the long table: the end to the west as drawn (0), its middle (1), the end to the east (2)."""
+    els = [element([0, 14, 1], [16, 16, 15], {'all': 's', 'up': 't'})]
+    x0, x1 = (4 if piece == 0 else 0), (12 if piece == 2 else 16)
+    for z in (2.5, 12):
+        els.append(element([x0, 11, z], [x1, 14, z + 1.5], {f: 's' for f in ('north', 'south', 'down')}))
+    if piece != 1:
+        x = 1 if piece == 0 else 12
+        for z in (2, 11):
+            els.append(element([x, 0, z], [x + 3, 14, z + 3], {f: 's' for f in ('north', 'south', 'east', 'west', 'down')}))
+        els.append(element([x + .5, 11, 5], [x + 2, 14, 11], {f: 's' for f in ('east', 'west', 'down')}))
+    else:
+        els.append(element([3, 11.25, 2], [13, 13.75, 2.5], {'all': 'd'}))
+        els.append(element([7.5, 12, 1.25], [8.5, 13, 2], {'all': 'k'}))
+    return els
+
+
+KINDS = ['icebox', 'tub', 'shutter', 'pipe', 'thermo', 'store_door', 'store_door_top', 'cake', 'table']
+STAGES = {'icebox': 4, 'tub': 4, 'shutter': 2, 'pipe': 4, 'thermo': 4, 'store_door': 2, 'store_door_top': 2, 'cake': 3, 'table': 3}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 
 

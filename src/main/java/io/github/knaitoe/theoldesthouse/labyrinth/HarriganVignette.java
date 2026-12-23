@@ -199,19 +199,19 @@ public final class HarriganVignette {
             }
         }
 
-        // Study shelving and furniture.
-        for (int z = -11; z <= -3; z++) {
-            BuildBlocks.set(level, base.offset(-6, 0, z), Blocks.BOOKSHELF.defaultBlockState(), flags);
-            BuildBlocks.set(level, base.offset(-6, 1, z), Blocks.BOOKSHELF.defaultBlockState(), flags);
-        }
+        // Study shelving and furniture. 0.4.827: the low bookcases stand against the back wall, either side of its panels. In a row out in
+        // the floor they had hidden the fireplace, which came to the west wall after them.
+        for (int x : new int[]{-6, -5, -4, -3, 3, 4, 5, 6}) for (int y = 0; y <= 1; y++)
+            BuildBlocks.set(level, base.offset(x, y, -12), Blocks.BOOKSHELF.defaultBlockState(), flags);
         BuildBlocks.set(level, base.offset(CHAIR), LabyrinthBuilder.stairs(Blocks.DARK_OAK_STAIRS, Direction.SOUTH), flags);
         BuildBlocks.set(level, base.offset(READER_CHAIR), LabyrinthBuilder.stairs(Blocks.DARK_OAK_STAIRS, Direction.SOUTH), flags);
-        BlockState table = Blocks.DARK_OAK_SLAB.defaultBlockState().setValue(net.minecraft.world.level.block.SlabBlock.TYPE,
-                net.minecraft.world.level.block.state.properties.SlabType.TOP);
-        BuildBlocks.set(level, base.offset(SIDE_TABLE), table, flags);
-        BuildBlocks.set(level, base.offset(SIDE_TABLE).east(), table, flags);
-        BuildBlocks.set(level, base.offset(SIDE_TABLE).south(), table, flags);
-        BuildBlocks.set(level, base.offset(SIDE_TABLE).east().south(), table, flags);
+        // 0.4.827: one table on one foot in its middle. Four half slabs had hung here with nothing under them.
+        BlockState table = Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.HALF, Half.TOP)
+                .setValue(StairBlock.SHAPE, net.minecraft.world.level.block.state.properties.StairsShape.OUTER_LEFT);
+        BuildBlocks.set(level, base.offset(SIDE_TABLE), table.setValue(StairBlock.FACING, Direction.SOUTH), flags);
+        BuildBlocks.set(level, base.offset(SIDE_TABLE).east(), table.setValue(StairBlock.FACING, Direction.WEST), flags);
+        BuildBlocks.set(level, base.offset(SIDE_TABLE).south(), table.setValue(StairBlock.FACING, Direction.EAST), flags);
+        BuildBlocks.set(level, base.offset(SIDE_TABLE).east().south(), table.setValue(StairBlock.FACING, Direction.NORTH), flags);
         BuildBlocks.set(level, base.offset(LECTERN), Blocks.LECTERN.defaultBlockState()
                 .setValue(LecternBlock.FACING, Direction.SOUTH)
                 .setValue(LecternBlock.HAS_BOOK, true), flags);

@@ -990,7 +990,7 @@ public final class TheListSite {
         for(int x:new int[]{x0+2,x0+4})set(l,b,x,0,-129,fit(Kind.DRIVEIN,Direction.NORTH,7));
         // The sign at the corner on its pole: the board three across and two down, its arrow below.
         int px=x0+1,pz=WALK_N_N-1;
-        for(int y=0;y<5;y++)set(l,b,px,y,pz,fit(Kind.SIGN_DRIVEIN,Direction.SOUTH,0));
+        for(int y=0;y<6;y++)set(l,b,px,y,pz,fit(Kind.SIGN_DRIVEIN,Direction.SOUTH,0)); // 0.4.827: up to the board; it had stopped a block short
         set(l,b,px+1,5,pz,fit(Kind.SIGN_DRIVEIN,Direction.SOUTH,7));
         for(int col=0;col<3;col++){
             set(l,b,px-1+col,7,pz,fit(Kind.SIGN_DRIVEIN,Direction.SOUTH,1+col));

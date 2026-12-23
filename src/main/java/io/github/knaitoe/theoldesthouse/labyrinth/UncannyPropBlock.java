@@ -41,8 +41,16 @@ public final class UncannyPropBlock extends BaseEntityBlock {
             case PULL_CHAIN->box(5,1,6,11,16,10);
             case COURTYARD_PENDULUM->box(0,0,6,16,16,10);
             case PAPER,RECEIPT,CLIPBOARD,LEDGER,CLEAVER->box(1,0,2,15,1,14);
+            // 0.4.827: as they are drawn, against the wall behind them, and the camera on its stem.
+            case SCRAWL->turned(s.getValue(FACING),2,3,0,14,15,1);
+            case BUZZER->turned(s.getValue(FACING),3,3,0,13,14,4);
+            case CAMERA->Shapes.or(turned(s.getValue(FACING),4,8,6,12,13,14),turned(s.getValue(FACING),7,13,8,9,16,10));
             default->box(2,3,6,14,15,10);
         };
+    }
+    /** A box as the renderer draws it, its front to the south, turned to the way the piece faces. */
+    private static VoxelShape turned(Direction f,double x0,double y0,double z0,double x1,double y1,double z1){
+        return switch(f){case NORTH->box(16-x1,y0,16-z1,16-x0,y1,16-z0);case EAST->box(z0,y0,16-x1,z1,y1,16-x0);case WEST->box(16-z1,y0,x0,16-z0,y1,x1);default->box(x0,y0,z0,x1,y1,z1);};
     }
     @Override public BlockEntity newBlockEntity(BlockPos at,BlockState s){return new Fitting(at,s);}
     @Override protected void onRemove(BlockState old,Level l,BlockPos at,BlockState next,boolean moved){

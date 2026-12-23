@@ -28,16 +28,27 @@ public final class BuildBlocks {
      * placed before its neighbour never joined it. These blocks are recorded as they are placed and, once the whole plan has
      * run, each is given the connections vanilla would give it against what now stands beside it. Iron bars keep the shape
      * they were placed with (pipes and grilles are drawn by hand), and a fence under a carpet or pressure plate is a table leg.
+     * 0.4.827: iron bars placed with no side at all that stand beside others are a row, and join like the rest: round Dead Air's marsh, along
+     * the crossing's landing and before the cemetery each stood as a post by itself. One with no other beside it is a pipe, and stays one.
      */
     public static boolean joins(BlockState state){
         var block=state.getBlock();
         return block instanceof net.minecraft.world.level.block.FenceBlock||block instanceof net.minecraft.world.level.block.WallBlock
-                ||block instanceof net.minecraft.world.level.block.IronBarsBlock&&!state.is(net.minecraft.world.level.block.Blocks.IRON_BARS);
+                ||block instanceof net.minecraft.world.level.block.IronBarsBlock&&(!state.is(net.minecraft.world.level.block.Blocks.IRON_BARS)||bare(state));
+    }
+    private static boolean bare(BlockState state){
+        return state.is(net.minecraft.world.level.block.Blocks.IRON_BARS)&&!state.getValue(net.minecraft.world.level.block.IronBarsBlock.NORTH)&&!state.getValue(net.minecraft.world.level.block.IronBarsBlock.EAST)
+                &&!state.getValue(net.minecraft.world.level.block.IronBarsBlock.SOUTH)&&!state.getValue(net.minecraft.world.level.block.IronBarsBlock.WEST);
+    }
+    private static boolean pipe(ServerLevel level,BlockPos at,BlockState state){
+        if(!bare(state))return false;
+        for(var side:net.minecraft.core.Direction.Plane.HORIZONTAL)if(level.getBlockState(at.relative(side)).is(net.minecraft.world.level.block.Blocks.IRON_BARS))return false;
+        return true;
     }
     private static final int JOIN_FLAGS=net.minecraft.world.level.block.Block.UPDATE_CLIENTS|net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE|net.minecraft.world.level.block.Block.UPDATE_SUPPRESS_DROPS;
     /** Give a fence, wall or pane the connections vanilla would, against its neighbours as they stand now. */
     public static void join(ServerLevel level,BlockPos at){
-        var state=level.getBlockState(at);if(!joins(state))return;
+        var state=level.getBlockState(at);if(!joins(state)||pipe(level,at,state))return;
         if(state.getBlock() instanceof net.minecraft.world.level.block.FenceBlock){var above=level.getBlockState(at.above());
             if(above.getBlock() instanceof net.minecraft.world.level.block.CarpetBlock||above.getBlock() instanceof net.minecraft.world.level.block.BasePressurePlateBlock)return;}
         var shaped=state;

@@ -93,6 +93,8 @@ public final class MotherOfStrays {
                 result.add(new Shelf(new BlockPos(9, y, z), Direction.WEST));
             }
             for (int x = -8; x <= 8; x += 2) {
+                // 0.4.827: none before the way on. One had hung there across the door, with no wall behind it.
+                if (x == 0 && y == 1) continue;
                 result.add(new Shelf(new BlockPos(x, y, -24), Direction.SOUTH));
             }
         }
@@ -119,6 +121,9 @@ public final class MotherOfStrays {
         level.setBlock(base.offset(CHAIR).east(), Blocks.DARK_OAK_TRAPDOOR.defaultBlockState(), FLAGS);
         level.setBlock(base.offset(0, 0, -13), Blocks.DARK_OAK_PLANKS.defaultBlockState(), FLAGS);
         // An upper gallery looks down into a dry well. Both people and a carrying keeper can climb.
+        // 0.4.827: the well and the steps out of it are dug through stone; their sides were the bare filling the House's rooms stand in.
+        for (int x = -6; x <= 3; x++) for (int z = -17; z >= -23; z--) for (int y = -4; y <= -2; y++)
+            level.setBlock(base.offset(x, y, z), Blocks.COBBLED_DEEPSLATE.defaultBlockState(), FLAGS);
         for (int x = -2; x <= 2; x++) for (int z = -18; z >= -22; z--) {
             level.setBlock(base.offset(x, -4, z), Blocks.DEEPSLATE.defaultBlockState(), FLAGS);
             for (int y = -3; y <= 0; y++) level.setBlock(base.offset(x, y, z), Blocks.AIR.defaultBlockState(), FLAGS);

@@ -119,7 +119,9 @@ public final class HazardMaps {
     }
     public static List<BlockPos> pressureRoute(){return line(new int[][]{{0,-2},{0,-14},{-18,-14}});}
     private static void pressure(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,HazardBlock.of(PRESSURE_PANEL));box(l,b,-18,0,-17,3,4,-2,HazardBlock.of(PRESSURE_PANEL));
-        for(var at:pressureRoute())box(l,b,at.getX()-1,0,at.getZ()-1,at.getX()+1,3,at.getZ()+1,AIR);lamp(l,b,0,3,-4);lamp(l,b,-16,3,-14);}
+        for(var at:pressureRoute())box(l,b,at.getX()-1,0,at.getZ()-1,at.getX()+1,3,at.getZ()+1,AIR);
+        box(l,b,-19,0,-15,-19,3,-13,HazardBlock.of(PRESSURE_PANEL)); // 0.4.827: the wall the way on stands in, which the last step had cut away
+        lamp(l,b,0,3,-4);lamp(l,b,-16,3,-14);}
     private static void receding(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,HazardBlock.of(PRESSURE_PANEL));for(int z=-6;z>=-62;z-=8)lamp(l,b,0,4,z);box(l,b,-2,0,-34,2,3,-34,WALL);}
     private static void sconce(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,Blocks.GRAY_TERRACOTTA.defaultBlockState());box(l,b,-1,0,-25,1,3,-12,Blocks.DEEPSLATE_BRICKS.defaultBlockState());set(l,b,-8,2,-7,HazardBlock.of(SCONCE));}
     private static void threshold(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,WALL);lamp(l,b,0,underCeiling(p),-11);}
@@ -130,7 +132,9 @@ public final class HazardMaps {
     }
     private static void gravity(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,HazardBlock.of(DRIFT_TILE));box(l,b,-11,-1,-26,11,-1,-3,AIR);box(l,b,-11,-2,-26,11,-2,-3,AIR);box(l,b,-11,-3,-26,11,-3,-3,FLOOR);
         box(l,b,-1,-1,-28,1,-1,-1,FLOOR);box(l,b,-11,-1,-15,11,-1,-13,FLOOR);
-        for(int x:new int[]{-11,11})for(int z:new int[]{-6,-22}){set(l,b,x,0,z,HazardBlock.of(RAIL));for(int y=-2;y<=0;y++){set(l,b,x+(x<0?-1:1),y,z-1,HazardBlock.of(DRIFT_TILE));set(l,b,x,y,z-1,Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,x<0?Direction.EAST:Direction.WEST));}}
+        for(int x:new int[]{-11,11})for(int z:new int[]{-6,-22}){set(l,b,x,0,z,HazardBlock.of(RAIL));
+            for(int y=-2;y<0;y++)set(l,b,x,y,z,HazardBlock.of(DRIFT_TILE)); // 0.4.827: each rail stands on a pier of its own; they had hung over the pit
+            for(int y=-2;y<=0;y++){set(l,b,x+(x<0?-1:1),y,z-1,HazardBlock.of(DRIFT_TILE));set(l,b,x,y,z-1,Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,x<0?Direction.EAST:Direction.WEST));}}
         lamp(l,b,0,underCeiling(p),-14);
     }
     private static List<BlockPos> line(int[][] corners){var out=new ArrayList<BlockPos>();for(int i=0;i<corners.length-1;i++){int x=corners[i][0],z=corners[i][1];while(x!=corners[i+1][0]||z!=corners[i+1][1]){out.add(new BlockPos(x,0,z));x+=Integer.signum(corners[i+1][0]-x);z+=Integer.signum(corners[i+1][1]-z);}}var last=corners[corners.length-1];out.add(new BlockPos(last[0],0,last[1]));return List.copyOf(out);}

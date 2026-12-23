@@ -307,13 +307,13 @@
       "model": "the_oldest_house:block/tension/cable_1"
     },
     "facing=north,kind=cable,stage=2": {
-      "model": "the_oldest_house:block/tension/cable_0"
+      "model": "the_oldest_house:block/tension/cable_2"
     },
     "facing=north,kind=cable,stage=3": {
-      "model": "the_oldest_house:block/tension/cable_0"
+      "model": "the_oldest_house:block/tension/cable_3"
     },
     "facing=north,kind=cable,stage=4": {
-      "model": "the_oldest_house:block/tension/cable_0"
+      "model": "the_oldest_house:block/tension/cable_4"
     },
     "facing=east,kind=cable,stage=0": {
       "model": "the_oldest_house:block/tension/cable_0",
@@ -324,15 +324,15 @@
       "y": 90
     },
     "facing=east,kind=cable,stage=2": {
-      "model": "the_oldest_house:block/tension/cable_0",
+      "model": "the_oldest_house:block/tension/cable_2",
       "y": 90
     },
     "facing=east,kind=cable,stage=3": {
-      "model": "the_oldest_house:block/tension/cable_0",
+      "model": "the_oldest_house:block/tension/cable_3",
       "y": 90
     },
     "facing=east,kind=cable,stage=4": {
-      "model": "the_oldest_house:block/tension/cable_0",
+      "model": "the_oldest_house:block/tension/cable_4",
       "y": 90
     },
     "facing=south,kind=cable,stage=0": {
@@ -344,15 +344,15 @@
       "y": 180
     },
     "facing=south,kind=cable,stage=2": {
-      "model": "the_oldest_house:block/tension/cable_0",
+      "model": "the_oldest_house:block/tension/cable_2",
       "y": 180
     },
     "facing=south,kind=cable,stage=3": {
-      "model": "the_oldest_house:block/tension/cable_0",
+      "model": "the_oldest_house:block/tension/cable_3",
       "y": 180
     },
     "facing=south,kind=cable,stage=4": {
-      "model": "the_oldest_house:block/tension/cable_0",
+      "model": "the_oldest_house:block/tension/cable_4",
       "y": 180
     },
     "facing=west,kind=cable,stage=0": {
@@ -364,15 +364,15 @@
       "y": 270
     },
     "facing=west,kind=cable,stage=2": {
-      "model": "the_oldest_house:block/tension/cable_0",
+      "model": "the_oldest_house:block/tension/cable_2",
       "y": 270
     },
     "facing=west,kind=cable,stage=3": {
-      "model": "the_oldest_house:block/tension/cable_0",
+      "model": "the_oldest_house:block/tension/cable_3",
       "y": 270
     },
     "facing=west,kind=cable,stage=4": {
-      "model": "the_oldest_house:block/tension/cable_0",
+      "model": "the_oldest_house:block/tension/cable_4",
       "y": 270
     },
     "facing=north,kind=sheave,stage=0": {

@@ -121,7 +121,8 @@ public final class CostumeNight {
     public static List<BlockPos> bulbs(){
         var out=new ArrayList<BlockPos>();
         for(int x=-16;x<=10;x++){out.add(new BlockPos(x,4,-13));out.add(new BlockPos(x,4,-33));}
-        for(int z=-14;z>=-25;z--)out.add(new BlockPos(-3,4,z));
+        // 0.4.827: on to the backdrop's top board; the string had stopped short of it in the air.
+        for(int z=-14;z>=-30;z--)out.add(new BlockPos(-3,4,z));
         return out;
     }
 
@@ -397,11 +398,11 @@ public final class CostumeNight {
     }
     private static void party(Site s){
         // The judges' table where readers come in, with the card on it (placed by LiteraryRooms) and a chair.
-        NovelRooms.furniture(s.l(),s.b().offset(4,0,-6),HouseholdFurnitureBlock.Kind.WALNUT_DESK,Direction.SOUTH);NovelRooms.furniture(s.l(),s.b().offset(4,0,-4),HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.NORTH);
+        NovelRooms.furniture(s.l(),s.b().offset(4,0,-6),HouseholdFurnitureBlock.Kind.WALNUT_DESK,Direction.SOUTH);NovelRooms.furniture(s.l(),s.b().offset(4,0,-5),HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.NORTH);
         // The stage: a plank platform with steps at the front and a backdrop of orange and black.
         s.fill(-6,0,-30,2,0,-27,Blocks.SPRUCE_PLANKS);
         for(int x=-3;x<=-1;x++)s.set(x,0,-26,Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.NORTH).setValue(StairBlock.HALF,Half.BOTTOM));
-        for(int x:new int[]{-6,2})s.fill(x,1,-31,x,4,-31,Blocks.SPRUCE_FENCE);
+        for(int x:new int[]{-6,2})s.fill(x,0,-31,x,4,-31,Blocks.SPRUCE_FENCE); // 0.4.827: from the ground; the backdrop had hung behind the stage
         for(int x=-5;x<=1;x++){s.set(x,2,-31,x%2==0?Blocks.ORANGE_WOOL:Blocks.BLACK_WOOL);s.set(x,3,-31,x%2==0?Blocks.BLACK_WOOL:Blocks.ORANGE_WOOL);s.set(x,4,-31,Blocks.SPRUCE_SLAB);}
         for(int x:new int[]{-6,2})s.set(x,5,-31,Blocks.SPRUCE_SLAB);
         for(int x:new int[]{-6,-5,1,2})s.set(x,0,-26,Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(CarvedPumpkinBlock.FACING,Direction.SOUTH));

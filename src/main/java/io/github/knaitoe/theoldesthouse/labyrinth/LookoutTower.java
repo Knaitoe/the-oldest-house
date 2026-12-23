@@ -214,7 +214,8 @@ public final class LookoutTower {
         var timber=LookoutRegistry.material("timber").defaultBlockState();var boards=LookoutRegistry.material("boards").defaultBlockState();
         var panel=LookoutRegistry.material("panel").defaultBlockState();var roof=LookoutRegistry.material("roof").defaultBlockState();var air=Blocks.AIR.defaultBlockState();
         box(l,b,CX-7,FLOOR,cz-7,CX+7,FLOOR+10,cz+7,air);
-        box(l,b,CX-6,FLOOR,cz-6,CX+6,FLOOR,cz+6,boards);
+        // 0.4.827: the catwalk reaches out under its rail; the rail had hung in the air a block off its edge.
+        box(l,b,CX-7,FLOOR,cz-7,CX+7,FLOOR,cz+7,boards);
         for(int a=-7;a<=7;a++)for(int[] e:new int[][]{{a,-7},{a,7},{-7,a},{7,a}})set(l,b,CX+e[0],20,cz+e[1],Blocks.SPRUCE_FENCE.defaultBlockState());
         for(int dx=-5;dx<=5;dx++)for(int dz=-5;dz<=5;dz++){
             if(Math.abs(dx)!=5&&Math.abs(dz)!=5)continue;boolean corner=Math.abs(dx)==5&&Math.abs(dz)==5;

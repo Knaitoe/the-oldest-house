@@ -98,7 +98,8 @@ public final class ColdPantry {
             set(l,b,-5,0,z,z%3==0?Blocks.BARREL.defaultBlockState():air());set(l,b,-5,1,z,slate);
             set(l,b,-5,2,z,z%2==0?Blocks.DECORATED_POT.defaultBlockState():Blocks.FLOWER_POT.defaultBlockState());set(l,b,-5,3,z,slate);
         }
-        for(int x=-1;x<=1;x++)set(l,b,x,0,-6,Blocks.BIRCH_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.TOP));
+        // 0.4.827: a table of its own, on its legs, the drawer toward the way in. Three half slabs had hung here.
+        for(int x=-1;x<=1;x++)set(l,b,x,0,-6,fit(TABLE,Direction.SOUTH,1-x));
         // The ice-box, the tub under the shutters, the pipes under the ceiling and the thermometer on the far wall.
         set(l,b,ICEBOX_AT,fit(ICEBOX,Direction.WEST,ICE));set(l,b,TUB_AT,fit(TUB,Direction.WEST,0));
         for(var sh:SHUTTERS)set(l,b,sh,fit(SHUTTER,Direction.WEST,0));

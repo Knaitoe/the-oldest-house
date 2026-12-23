@@ -18,13 +18,14 @@ import net.minecraft.world.phys.shapes.*;
  * Stages: the workbench's left end (0), middle (1) and right end (2); the lamp off (0), on (1) or on and turned onto the radio (2, 0.4.623); the radio off (0), playing (1) or with
  * its back panel off (2); the shelf's three loads (0-2); the kettle cold (0) or boiling (1); the two cups together (0), the cracked one
  * alone (1) or the whole one alone (2); the toaster up (0) or down (1); the coat hook with Rowan's coat (0) or empty (1); the window's
- * lower (0) and upper (1) halves; the worktop (0) or the worktop with the sink (1).
+ * lower (0) and upper (1) halves; the worktop (0) or the worktop with the sink (1); 0.4.827: the stair's rail along its run (0), and at
+ * its foot with the newel post (1).
  */
 public final class LongerBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<LongerBlock> CODEC=simpleCodec(LongerBlock::new);
     public enum Kind implements StringRepresentable {
         WORKBENCH,TRAYS,LAMP,RADIO,CHAIR,ORDER,SHELF,COUNTER,KETTLE,CUPS,TOASTER,TABLE,ARMCHAIR,KITCHEN_CHAIR,HOOK,WINDOW,WORKTOP,BASIN,
-        LAVATORY,BENCH,AWNING,TANK;
+        LAVATORY,BENCH,AWNING,TANK,RAIL;
         public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
         /** Something a body sits in. */
         public boolean seat(){return this==CHAIR||this==ARMCHAIR||this==KITCHEN_CHAIR||this==BENCH;}
@@ -69,6 +70,10 @@ public final class LongerBlock extends HorizontalDirectionalBlock {
             case BASIN->box(f,3,0,7,13,14,16);
             case LAVATORY->box(f,3,0,2,13,15,16);
             case AWNING->Block.box(0,0,0,16,2,16);
+            // One step of the outline to each half tread; at the foot the newel post, standing on the floor below.
+            case RAIL->{var rail=s.getValue(STAGE)==1?box(f,-1,-16,13,2,12.5,16):Shapes.empty();
+                for(int k=0;k<4;k++)rail=Shapes.or(rail,box(f,4*k,4*k-12,13.5,4*k+4,4*k+12,16));
+                yield rail;}
         };
     }
     @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){

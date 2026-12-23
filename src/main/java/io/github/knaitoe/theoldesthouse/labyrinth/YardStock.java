@@ -135,7 +135,8 @@ public final class YardStock {
         box(l,b,-11,0,-38,11,2,-38,Blocks.SPRUCE_PLANKS.defaultBlockState());
         // The posts the gates hang on stand a little above the sides, so their plan reads from the platform.
         for(var g:GATES)box(l,b,g.post().getX(),0,g.post().getZ(),g.post().getX(),3,g.post().getZ(),Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState());
-        for(var g:PEN_GATES)put(l,b,g.getX(),3,g.getZ(),Blocks.SPRUCE_FENCE.defaultBlockState());
+        // 0.4.827: a head rail across each pen gate, borne by the sides. A single length of fence had hung in the air over it.
+        for(var g:PEN_GATES)for(int k=-1;k<=1;k++)put(l,b,g.getX(),3,g.getZ()+k,fence(k>-1,false,k<1,false));
         var s=state(l);
         if(!s.contains("GateN"))s.putInt("GateN",1+Math.floorMod(Long.hashCode(b.asLong()),2));
         s.putInt("GateK",1);s.putInt("GateL",1);

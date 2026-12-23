@@ -25,38 +25,6 @@
           "texture": "#r"
         }
       }
-    },
-    {
-      "from": [
-        0,
-        0,
-        7
-      ],
-      "to": [
-        16,
-        1,
-        9
-      ],
-      "faces": {
-        "north": {
-          "texture": "#i"
-        },
-        "south": {
-          "texture": "#i"
-        },
-        "east": {
-          "texture": "#i"
-        },
-        "west": {
-          "texture": "#i"
-        },
-        "up": {
-          "texture": "#i"
-        },
-        "down": {
-          "texture": "#i"
-        }
-      }
     }
   ],
   "render_type": "minecraft:cutout"

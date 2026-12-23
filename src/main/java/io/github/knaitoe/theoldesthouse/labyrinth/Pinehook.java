@@ -1507,7 +1507,7 @@ public final class Pinehook {
                 if(r.junction!=2)replies.add(Talk.act(PinehookTexts.THROW_REAR,q->{Talk.close(q);var rr=runOf(q);if(rr!=null)throwJunction(q,rr,2);}));
                 replies.add(Talk.act(PinehookTexts.MEND,q->{Talk.close(q);var rr=runOf(q);if(rr!=null&&rr.repair<MENDS){rr.repairing.put(q.getUUID(),0);cue(q,"You pull the cover open and start on the burnt wire. Stay put.");}}));
                 replies.add(Talk.act("Leave it.",Talk::close));Talk.ask(p,replies);}
-            case FLOOD->cue(p,stage==1?"A floodlight, lit.":"A floodlight, dark.");
+            case FLOOD,FLOOD_WALL->cue(p,stage==1?"A floodlight, lit.":"A floodlight, dark.");
             case RECORDER->{
                 var rec=r.recorders.remove(relPos.asLong());set(l,r.base,relPos,Blocks.AIR.defaultBlockState());
                 var heard=new ListTag();String last="";

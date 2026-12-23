@@ -312,6 +312,17 @@ def hall_stand():
             'elements': parts}
 
 
+def table_cells():
+    """0.4.827: the cells of a formica table longer than one block (HouseholdFurnitureBlock.table), cut from the table's own model: an end
+    keeps the two legs on the side it faces, a corner the one on its left there, a top none."""
+    import json
+    whole = json.loads((ASSETS / 'models/block/furniture_formica_table.json').read_text())
+    top = [e for e in whole['elements'] if e['from'][1] == 14]
+    front = sorted((e for e in whole['elements'] if e['from'][1] == 0 and e['from'][2] < 8), key=lambda e: e['from'][0])
+    assert len(top) == 1 and len(front) == 2
+    return {name: {**whole, 'elements': top + legs} for name, legs in (('end', front), ('corner', front[:1]), ('top', []))}
+
+
 def stand_files():
     """The stand's model, and the furniture's block states with its four facings, as the tool writes them."""
     import json
@@ -320,10 +331,12 @@ def stand_files():
     states = json.loads(states_path.read_text())
     # 0.4.778: the pay phone and the mailbox (LowryKeepsakes) too. Each faces where its front looks, the mailbox's door and flag on its
     # model's north side as the phone's dial is.
-    for kind, model in (('hall_stand', 'furniture_hall_stand'), ('pay_phone', 'lowry/phone_0'), ('mailbox', 'read_mailbox')):
+    cells = {f'formica_table_{name}': m for name, m in table_cells().items()}
+    for kind, model in (('hall_stand', 'furniture_hall_stand'), ('pay_phone', 'lowry/phone_0'), ('mailbox', 'read_mailbox'), *((k, f'furniture_{k}') for k in cells)):
         for facing, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
             states['variants'][f'facing={facing},kind={kind}'] = {'model': f'{MOD}:block/{model}', 'y': y, 'uvlock': False}
-    return {model_path: json.dumps(hall_stand(), indent=2) + '\n', states_path: json.dumps(states, indent=2) + '\n'}
+    return {model_path: json.dumps(hall_stand(), indent=2) + '\n', states_path: json.dumps(states, indent=2) + '\n',
+            **{ASSETS / f'models/block/furniture_{k}.json': json.dumps(m, indent=2) + '\n' for k, m in cells.items()}}
 
 
 def pointed():
@@ -362,7 +375,7 @@ def main():
             raise SystemExit(f'{len(stale)} models still name a 32-pixel household picture, {next(iter(stale)).relative_to(ROOT)} among them')
         for path, text in stand_files().items():
             if not path.exists() or path.read_text() != text:
-                raise SystemExit(f'{path.relative_to(ROOT)} is not what the tool writes for the hall stand')
+                raise SystemExit(f'{path.relative_to(ROOT)} is not what the tool writes for the hall stand and the long table')
         print(f'the household furniture: {len(pics)} pictures at sixteen pixels, and no model on the old ones')
         return
     FOLDER.mkdir(parents=True, exist_ok=True)

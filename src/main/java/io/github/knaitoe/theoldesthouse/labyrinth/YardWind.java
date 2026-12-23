@@ -80,7 +80,8 @@ public final class YardWind {
         var crown=Blocks.BIRCH_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true);
         for(int z=-14;z<=-4;z++)for(int y=1;y<=9;y++)if(l.getBlockState(b.offset(SHELTER_X,y,z)).isAir())put(l,b,SHELTER_X,y,z,crown);
         for(int z=-13;z<=-5;z++)for(int y=4;y<=9;y++)put(l,b,SHELTER_X-1,y,z,crown);
-        for(int z=-13;z<=-5;z+=2)for(int y=5;y<=8;y++)put(l,b,SHELTER_X+1,y,z,TruantFittingBlock.of(TruantFittingBlock.Kind.BOUGH,Direction.EAST,0));
+        // 0.4.827: two boughs to a trunk, at other heights than on the next one; four in a column had read as a plank.
+        for(int z=-13;z<=-5;z+=2)for(int y=5;y<=8;y++)if((y+(z+13)/2)%2!=0)put(l,b,SHELTER_X+1,y,z,TruantFittingBlock.of(TruantFittingBlock.Kind.BOUGH,Direction.EAST,0));
         // The lean-to: back boards to the wind, two posts, the roof of barn sheets with one loose at its east edge.
         leanTo(l,b);
         // The stone wall, chest high.

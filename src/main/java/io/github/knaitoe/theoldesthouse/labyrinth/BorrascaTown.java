@@ -267,7 +267,7 @@ final class BorrascaTown {
     }
     private static void sorting(ServerLevel l,BlockPos b){
         for(int z=-192;z<=-183;z++)box(l,b,-28,12,z,-28,14,z,fit(BorrascaFittingBlock.Kind.DRAWERS,Direction.EAST));
-        for(int x=-23;x<=-20;x++)for(int z=-189;z<=-188;z++)furniture(l,b,x,12,z,HouseholdFurnitureBlock.Kind.FORMICA_TABLE,Direction.SOUTH);
+        for(int x=-23;x<=-20;x++)for(int z=-189;z<=-188;z++)set(l,b,x,12,z,HouseholdFurnitureBlock.table(x,z,-23,-189,-20,-188));
         doc(l,b,BorrascaRooms.INTAKE,BorrascaShopBlock.Kind.DOC_INTAKE,Direction.SOUTH);doc(l,b,BorrascaRooms.TAGS,BorrascaShopBlock.Kind.DOC_TAGS,Direction.NORTH);
         prop(l,b,-22,13,-188,LiteraryPropBlock.Kind.BELONGINGS,Direction.SOUTH,1);prop(l,b,-20,13,-189,LiteraryPropBlock.Kind.BELONGINGS,Direction.WEST,2);prop(l,b,-23,13,-189,LiteraryPropBlock.Kind.BELONGINGS,Direction.NORTH,0);
         for(var at:new BlockPos[]{BorrascaRooms.EVIDENCE,BorrascaRooms.PACK})NovelRooms.furniture(l,b.offset(at.below()),HouseholdFurnitureBlock.Kind.WALNUT_DESK,Direction.SOUTH);

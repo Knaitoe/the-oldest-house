@@ -194,6 +194,8 @@ public final class BorrascaRooms {
         for(var tree0:new BlockPos[]{BorrascaPlay.EAST_TREE,BorrascaPlay.WEST_TREE})BorrascaLand.oak(l,b,tree0.getX(),tree0.getY(),tree0.getZ(),BorrascaPlay.TREE_HIGH);
         BorrascaGames.plant(l,b); // 0.4.515: two more oaks and a cord of firewood in the trees behind the store, where the four play
         furniture(l,b,SOURCE.below(),HouseholdFurnitureBlock.Kind.WALNUT_DESK);furniture(l,b,ACCOUNT.below(),HouseholdFurnitureBlock.Kind.WALNUT_DESK);
+        // 0.4.827: a clerk's chair behind each; the two desks stood in the depot's floor facing the door with nothing behind them.
+        for(var desk:new BlockPos[]{SOURCE,ACCOUNT})furniture(l,b,desk.offset(0,-1,-1),HouseholdFurnitureBlock.Kind.CANE_CHAIR);
         LiteraryRooms.paper(l,b,SOURCE,BorrascaTexts.source(),LiteraryRooms.holder(LabyrinthPlace.BORRASCA));LiteraryRooms.prop(l,b,ACCOUNT,LiteraryPropBlock.Kind.LEDGER,Direction.SOUTH);
         NovelRooms.safeApproach(l,b);LabyrinthBuilder.entrance(l,b,Blocks.SPRUCE_PLANKS.defaultBlockState(),Blocks.STONE_BRICKS.defaultBlockState(),Blocks.DARK_OAK_PLANKS.defaultBlockState());NovelRooms.door(l,b.offset(0,0,1),Direction.SOUTH,Blocks.DARK_OAK_DOOR,false);
     }

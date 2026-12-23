@@ -70,7 +70,9 @@ final class IdahoShore {
     static void aspen(ServerLevel l,BlockPos b,int x,int y,int z,int height){
         for(int k=0;k<height;k++)set(l,b,x,y+k,z,Blocks.BIRCH_LOG.defaultBlockState());
         for(int k=height-3;k<=height;k++){int r=k==height?0:k==height-3?1:2;
-            for(int dx=-r;dx<=r;dx++)for(int dz=-r;dz<=r;dz++){if(Math.abs(dx)+Math.abs(dz)>r+(r==2?0:1))continue;if(dx==0&&dz==0&&k<height)continue;if(hash(x+dx,y+k,z+dz)%5==0)continue;leafAt(l,b,x+dx,y+k,z+dz,Blocks.BIRCH_LEAVES);}}
+            for(int dx=-r;dx<=r;dx++)for(int dz=-r;dz<=r;dz++){if(Math.abs(dx)+Math.abs(dz)>r+(r==2?0:1))continue;if(dx==0&&dz==0&&k<height)continue;
+                // 0.4.827: never the leaf over the trunk itself; without it the top one hung in the air.
+                if((dx!=0||dz!=0)&&hash(x+dx,y+k,z+dz)%5==0)continue;leafAt(l,b,x+dx,y+k,z+dz,Blocks.BIRCH_LEAVES);}}
         leafAt(l,b,x,y+height+1,z,Blocks.BIRCH_LEAVES);
     }
     /** A quaking aspen in winter: the pale trunk bare, a few grey twigs at its top. */

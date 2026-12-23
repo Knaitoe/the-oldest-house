@@ -648,7 +648,19 @@ public final class LiteraryVignettes {
     static void sound(ServerPlayer p,SoundEvent sound,BlockPos at,float volume,float pitch){p.serverLevel().playSound(null,at,sound,SoundSource.BLOCKS,volume,pitch);}
     /** A sound only this reader hears, at the block. */
     static void heard(ServerPlayer p,SoundEvent sound,BlockPos at,float volume,float pitch){p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound),SoundSource.BLOCKS,at.getX()+.5,at.getY()+.5,at.getZ()+.5,volume,pitch,p.getRandom().nextLong()));}
-    private static void hill(ServerPlayer p,BlockPos b,CompoundTag own){var place=LabyrinthPlace.HILL_NURSERY;var rel=p.blockPosition().subtract(b);if(rel.getX()<-3&&rel.getZ()<-10&&rel.getZ()>-25){p.setTicksFrozen(Math.min(150,p.getTicksFrozen()+20));own.putBoolean("ColdDoor",true);}
+    /**
+     * The cold spot inside the left nursery's door. Until 0.4.827 it was powder snow with nothing under it: whoever walked in sank through the
+     * floor into the hollow below, and no way leads out of that. A House that stands already is put right here, and a reader who is down
+     * there is set inside the door again.
+     */
+    private static void coldSpot(ServerPlayer p,BlockPos b){
+        var l=p.serverLevel();
+        for(int x=-5;x<=-4;x++){var at=b.offset(x,-1,-16);if(l.getBlockState(at).is(Blocks.POWDER_SNOW))l.setBlock(at,Blocks.SNOW_BLOCK.defaultBlockState(),3);}
+        var rel=p.blockPosition().subtract(b);
+        // Beside the cellar stair the hollow reaches back to the cellar's own wall.
+        if(rel.getY()<0&&(rel.getZ()>-24||rel.getZ()>-30&&Math.abs(rel.getX())>2)){p.teleportTo(l,b.getX()-4.5,b.getY(),b.getZ()-15.5,p.getYRot(),p.getXRot());p.setDeltaMovement(Vec3.ZERO);}
+    }
+    private static void hill(ServerPlayer p,BlockPos b,CompoundTag own){coldSpot(p,b);var place=LabyrinthPlace.HILL_NURSERY;var rel=p.blockPosition().subtract(b);if(rel.getX()<-3&&rel.getZ()<-10&&rel.getZ()>-25){p.setTicksFrozen(Math.min(150,p.getTicksFrozen()+20));own.putBoolean("ColdDoor",true);}
         if(HouseWatchers.sees(p,b.offset(LiteraryRooms.HILL_WALL).getCenter()))own.putBoolean("NameSeen",true);
         // The pounding comes to the wall nearest the reader, then waits. Knocking back on that wall is answered, knock for knock.
         if(own.getInt("Present")%80==0&&own.getInt("Present")>=own.getInt("QuietUntil")){int z=Math.max(-41,Math.min(-4,rel.getZ()));var at=new BlockPos(rel.getX()<-3?-4:rel.getX()>3?4:3,1,z);sound(p,SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR,b.offset(at),.75F,.75F);own.putLong("PoundAt",at.asLong());own.putInt("PoundTick",own.getInt("Present"));

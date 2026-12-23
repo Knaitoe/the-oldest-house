@@ -19,7 +19,8 @@ import net.minecraft.world.phys.shapes.*;
 /** The actual occupied timber groans, sags and opens beneath the actual feet. Nothing heals on reload. */
 public final class SiloTimberBlock extends BaseEntityBlock {
     public static final MapCodec<SiloTimberBlock> CODEC=simpleCodec(SiloTimberBlock::new);
-    public enum Kind implements StringRepresentable {DOOR_LOW,DOOR_HIGH,TABLE,JOIST,SWING;public String getSerializedName(){return name().toLowerCase(Locale.ROOT);}}
+    /** 0.4.827: a table's boards are its TOP, and its four corners have a leg each, TABLE_LEFT and TABLE_RIGHT; TABLE, four legs to a board, is in older worlds. */
+    public enum Kind implements StringRepresentable {DOOR_LOW,DOOR_HIGH,TABLE,JOIST,SWING,TABLE_TOP,TABLE_LEFT,TABLE_RIGHT;public String getSerializedName(){return name().toLowerCase(Locale.ROOT);}}
     public static final EnumProperty<Kind> KIND=EnumProperty.create("kind",Kind.class);
     public static final DirectionProperty FACING=HorizontalDirectionalBlock.FACING;
     public static final IntegerProperty STRAIN=IntegerProperty.create("strain",0,4);

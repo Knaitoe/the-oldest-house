@@ -7,7 +7,9 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'src/main/resources/assets/the_oldest_house'
-KINDS = ('door_low', 'door_high', 'table', 'joist', 'swing')
+# 0.4.827: table_top is a board of a table, table_left and table_right its corners with the one leg at their left or right hand; 'table',
+# four legs to every board, stands in older worlds only.
+KINDS = ('door_low', 'door_high', 'table', 'joist', 'swing', 'table_top', 'table_left', 'table_right')
 
 
 def paintings():
@@ -67,9 +69,9 @@ def paintings():
 
 def boxes(kind, strain):
     """Model pixels; all slopes are actual stepped native surfaces, including the broken opening."""
-    top = 15 if kind == 'table' else 16 if kind == 'door_high' else 8 if kind == 'swing' else 12
+    top = 15 if kind.startswith('table') else 16 if kind == 'door_high' else 8 if kind == 'swing' else 12
     lo, hi = (5, 11) if kind == 'joist' else (1, 15)
-    surface = 'table' if kind == 'table' else 'door' if kind.startswith('door') else 'wood'
+    surface = 'table' if kind.startswith('table') else 'door' if kind.startswith('door') else 'wood'
     out = []
     for x in range(0, 16, 4):
         if strain == 4 and x in (4, 8):
@@ -83,6 +85,9 @@ def boxes(kind, strain):
         for x in (1, 13):
             for z in (1, 13):
                 out.append(([x, 0, z], [x+1.5, 12.5, z+1.5], 'wood'))
+    if kind in ('table_left', 'table_right'):
+        x = 1 if kind == 'table_left' else 13
+        out.append(([x, 0, 1], [x+1.5, 12.5, 2.5], 'wood'))
     if kind == 'swing':
         out.extend([([0, 8, 0], [1.5, 16, 2], 'steel'), ([14.5, 8, 0], [16, 16, 2], 'steel')])
         out.append(([1.5, 11, 0], [14.5, 15, 1.5], 'wood'))
@@ -148,7 +153,7 @@ def main():
             assert path.is_file() and path.read_text()==text,f'Stale silo geometry {path}'
         else:
             path.parent.mkdir(parents=True,exist_ok=True);path.write_text(text)
-    print('Nine authored 16px tiles; 25 native timber states with matching render/collision cuboids; ladder, hatch and finite paper mounts.')
+    print(f'Nine authored 16px tiles; {5*len(KINDS)} native timber states with matching render/collision cuboids; ladder, hatch and finite paper mounts.')
 
 
 if __name__=='__main__':main()

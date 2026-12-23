@@ -130,8 +130,10 @@ public final class SphinxStair {
         }
         set(l,b,TRAY,SphinxBlock.of(SphinxBlock.Kind.TRAY,Direction.NORTH));
         // The landing: an iron grating over the flights' heads, a stone lip along its south edge, a rail along the drop to the north.
-        for(int x=-9;x<=9;x++)for(int z=LANDING_Z0;z>=LANDING_Z1;z--)set(l,b,x,LANDING_Y,z,SphinxBlock.of(GRATE,Direction.NORTH,z==LANDING_Z0?1:0));
+        // 0.4.827: the grating runs on under that rail, which had stood over the drop, and both rails' bars join from wall to wall.
+        for(int x=-9;x<=9;x++)for(int z=LANDING_Z0;z>=LANDING_Z1-1;z--)set(l,b,x,LANDING_Y,z,SphinxBlock.of(GRATE,Direction.NORTH,z==LANDING_Z0?1:0));
         for(int x=-9;x<=9;x++)set(l,b,x,LANDING_Y+1,LANDING_Z1-1,Blocks.IRON_BARS.defaultBlockState());
+        for(int x=-9;x<=9;x++){BuildBlocks.join(l,b.offset(x,LANDING_Y+1,LANDING_Z1-1));BuildBlocks.join(l,b.offset(x,0,RAIL_Z));}
         set(l,b,0,LANDING_Y+3,-10,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));for(int y=LANDING_Y+4;y<TOP;y++)set(l,b,0,y,-10,Blocks.CHAIN.defaultBlockState());
         // From the landing a short stair goes down to the way onward; its opening is plain stone until the crossing is made.
         box(l,b,11,LANDING_Y+1,-10,12,LANDING_Y+2,-10,air);

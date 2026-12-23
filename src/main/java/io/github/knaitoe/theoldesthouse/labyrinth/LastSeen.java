@@ -458,7 +458,7 @@ public final class LastSeen {
             case LEAVES->stage==1?LastSeenTexts.SILK:LastSeenTexts.PLANE;
             case PLAY->LastSeenTexts.play(stage);
             case BANDSTAND->LastSeenTexts.BANDSTAND;
-            case SHELTER->stage==2?LastSeenTexts.STOP:LastSeenTexts.SHELTER;
+            case SHELTER->stage==2||stage==4?LastSeenTexts.STOP:LastSeenTexts.SHELTER;
             case SHUTTER->LastSeenTexts.SHUTTER;
             case FENCE->stage>=LastSeenBlock.FALLEN?LastSeenTexts.FENCE_DOWN:LastSeenTexts.FENCE;
         };

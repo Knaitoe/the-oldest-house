@@ -99,8 +99,12 @@ public final class LastOrdersSite {
     }
     /** A lantern hung on a short chain from the ceiling. */
     static void hang(ServerLevel l,BlockPos b,BlockPos at){
-        for(int y=at.getY()+1;y<TOP;y++)set(l,b,at.getX(),y,at.getZ(),Blocks.CHAIN.defaultBlockState());
+        chain(l,b,at.getX(),at.getY()+1,at.getZ());
         set(l,b,at,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
+    }
+    /** 0.4.827: up to the ceiling, or to the beam that crosses there. The chains had been hung through the beams, each with a gap sawn in it. */
+    private static void chain(ServerLevel l,BlockPos b,int x,int from,int z){
+        for(int y=from;y<TOP&&BuildBlocks.state(l,b.offset(x,y,z)).isAir();y++)set(l,b,x,y,z,Blocks.CHAIN.defaultBlockState());
     }
     static void bar(ServerLevel l,BlockPos b){
         for(int z=COUNTER_S;z>=COUNTER_N;z--){
@@ -147,7 +151,7 @@ public final class LastOrdersSite {
     static void pool(ServerLevel l,BlockPos b){
         PoolTableBlock.place(l,b.offset(TABLE),Direction.NORTH);
         // One lamp over the cloth, low.
-        for(int z=TABLE.getZ();z>=TABLE.getZ()-1;z--){for(int y=4;y<TOP;y++)set(l,b,TABLE.getX(),y,z,Blocks.CHAIN.defaultBlockState());set(l,b,TABLE.getX(),3,z,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));}
+        for(int z=TABLE.getZ();z>=TABLE.getZ()-1;z--){chain(l,b,TABLE.getX(),4,z);set(l,b,TABLE.getX(),3,z,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));}
         // The cue rack on the west side.
         set(l,b,-6,1,-12,Blocks.DARK_OAK_FENCE.defaultBlockState());set(l,b,-6,0,-12,Blocks.DARK_OAK_FENCE.defaultBlockState());
     }

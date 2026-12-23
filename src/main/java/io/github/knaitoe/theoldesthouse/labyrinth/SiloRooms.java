@@ -20,10 +20,10 @@ public final class SiloRooms {
         var out=new LinkedHashMap<BlockPos,Board>();
         // Doors and joists are still attached to the same portions of the old house; none float as numbered steps.
         patch(out,-7,10,-6,1,-4,SiloTimberBlock.Kind.DOOR_LOW,Direction.NORTH);
-        patch(out,3,19,-2,6,1,SiloTimberBlock.Kind.TABLE,Direction.EAST);
+        table(out,3,19,-2,6,1,Direction.EAST);
         patch(out,-3,30,-8,1,-7,SiloTimberBlock.Kind.DOOR_HIGH,Direction.NORTH);
         patch(out,-3,30,-6,-1,-4,SiloTimberBlock.Kind.DOOR_HIGH,Direction.SOUTH);
-        patch(out,-5,30,-5,-1,-3,SiloTimberBlock.Kind.TABLE,Direction.NORTH);
+        table(out,-5,30,-5,-1,-3,Direction.NORTH);
         patch(out,-1,42,4,1,5,SiloTimberBlock.Kind.SWING,Direction.SOUTH);
         patch(out,-8,51,-2,-4,-1,SiloTimberBlock.Kind.JOIST,Direction.NORTH);
         patch(out,-2,61,-9,1,-6,SiloTimberBlock.Kind.DOOR_HIGH,Direction.EAST);
@@ -31,6 +31,15 @@ public final class SiloRooms {
         return List.copyOf(out.values());
     }
     private static void patch(Map<BlockPos,Board> out,int x,int y,int z,int X,int Z,SiloTimberBlock.Kind kind,Direction face){for(int a=x;a<=X;a++)for(int c=z;c<=Z;c++){var p=new BlockPos(a,y,c);out.put(p,new Board(p,kind,face));}}
+    /** 0.4.827: one table, a leg at each of its corners. Its boards run along z when it faces north, along x when it faces east. */
+    private static void table(Map<BlockPos,Board> out,int x,int y,int z,int X,int Z,Direction face){
+        patch(out,x,y,z,X,Z,SiloTimberBlock.Kind.TABLE_TOP,face);boolean north=face==Direction.NORTH;
+        leg(out,new BlockPos(x,y,z),north?SiloTimberBlock.Kind.TABLE_LEFT:SiloTimberBlock.Kind.TABLE_RIGHT,north?Direction.NORTH:Direction.WEST);
+        leg(out,new BlockPos(X,y,z),north?SiloTimberBlock.Kind.TABLE_RIGHT:SiloTimberBlock.Kind.TABLE_LEFT,north?Direction.NORTH:Direction.EAST);
+        leg(out,new BlockPos(X,y,Z),north?SiloTimberBlock.Kind.TABLE_LEFT:SiloTimberBlock.Kind.TABLE_RIGHT,north?Direction.SOUTH:Direction.EAST);
+        leg(out,new BlockPos(x,y,Z),north?SiloTimberBlock.Kind.TABLE_RIGHT:SiloTimberBlock.Kind.TABLE_LEFT,north?Direction.SOUTH:Direction.WEST);
+    }
+    private static void leg(Map<BlockPos,Board> out,BlockPos at,SiloTimberBlock.Kind kind,Direction face){out.put(at,new Board(at,kind,face));}
     private static void put(ServerLevel l,BlockPos b,int x,int y,int z,net.minecraft.world.level.block.state.BlockState state){BuildBlocks.set(l,b.offset(x,y,z),state,F);}
     private static void box(ServerLevel l,BlockPos b,int x,int y,int z,int X,int Y,int Z,net.minecraft.world.level.block.state.BlockState state){BuildBlocks.box(l,b.offset(x,y,z),b.offset(X,Y,Z),state,F);}
     public static void build(ServerLevel l,BlockPos b){
@@ -43,7 +52,7 @@ public final class SiloRooms {
         }
         // The native maintenance ladder remains after wood fails: a fall cannot destroy access to the history.
         for(int y=0;y<=61;y++)put(l,b,0,y,-9,SiloRegistry.LADDER.get().defaultBlockState().setValue(LadderBlock.FACING,Direction.SOUTH));
-        for(int x:new int[]{-6,6})for(int z:new int[]{-4,4})for(int y=0;y<=63;y++)if(y<3||y%8!=5)put(l,b,x,y,z,SiloRegistry.STEEL.get().defaultBlockState());
+        for(int x:new int[]{-6,6})for(int z:new int[]{-4,4})for(int y=0;y<=63;y++)put(l,b,x,y,z,SiloRegistry.STEEL.get().defaultBlockState()); // 0.4.827: whole posts; every eighth block of them was missing
         for(int y:new int[]{10,19,30,42,51,61}){
             for(int x=-10;x<=10;x++)put(l,b,x,y,2,SiloRegistry.STEEL.get().defaultBlockState());
             for(int z=-8;z<=7;z++)put(l,b,7,y,z,SiloRegistry.STEEL.get().defaultBlockState());

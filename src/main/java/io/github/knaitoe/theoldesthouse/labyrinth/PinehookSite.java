@@ -104,7 +104,7 @@ public final class PinehookSite {
     }
     /** The floodlights: the dock's pair, the back step's, lit or dark. */
     public static void floods(ServerLevel l,BlockPos b,boolean dock,boolean rear){
-        set(l,b,FLOOD_BEACH,fit(Kind.FLOOD,Direction.NORTH,dock?1:0));set(l,b,FLOOD_T,fit(Kind.FLOOD,Direction.NORTH,dock?1:0));set(l,b,FLOOD_REAR,fit(Kind.FLOOD,Direction.SOUTH,rear?1:0));
+        set(l,b,FLOOD_BEACH,fit(Kind.FLOOD,Direction.NORTH,dock?1:0));set(l,b,FLOOD_T,fit(Kind.FLOOD,Direction.NORTH,dock?1:0));set(l,b,FLOOD_REAR,fit(Kind.FLOOD_WALL,Direction.NORTH,rear?1:0));
     }
     public static boolean inBoathouse(Vec3 r){return r.x>BOAT_W&&r.x<BOAT_E&&r.z<BOAT_S&&r.z>BOAT_N&&r.y>-.5&&r.y<4;}
 
@@ -263,6 +263,8 @@ public final class PinehookSite {
         box(l,b,CAB_W,-1,PORCH_S,CAB_E,-1,CAB_S+1,s(Blocks.SPRUCE_PLANKS));
         for(int y=0;y<=2;y++){set(l,b,CAB_W,y,PORCH_S,post);set(l,b,CAB_E,y,PORCH_S,post);set(l,b,-3,y,PORCH_S,post);set(l,b,3,y,PORCH_S,post);}
         box(l,b,CAB_W,3,PORCH_S,CAB_E,3,CAB_S+1,top(Blocks.SPRUCE_SLAB));
+        // 0.4.827: a beam along the porch roof, and the porch lamp hangs from it; it hung half a block under the boards.
+        box(l,b,CAB_W,3,-18,CAB_E,3,-18,s(Blocks.STRIPPED_SPRUCE_LOG).setValue(RotatedPillarBlock.AXIS,Direction.Axis.X));
         for(int x=-7;x<=-4;x++)set(l,b,x,0,PORCH_S,s(Blocks.SPRUCE_FENCE));for(int x=4;x<=7;x++)set(l,b,x,0,PORCH_S,s(Blocks.SPRUCE_FENCE));
         LiteraryRooms.paper(l,b,SOURCE,LiteraryTexts.source(PLACE));
         set(l,b,6,0,-19,stairs(Blocks.SPRUCE_STAIRS,Direction.NORTH));set(l,b,7,0,-19,stairs(Blocks.SPRUCE_STAIRS,Direction.NORTH));

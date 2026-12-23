@@ -101,8 +101,9 @@ public final class LongerSite {
         box(l,b,-16,18,-27,-3,29,-1,facade);box(l,b,3,18,-27,16,29,-1,facade);
         // Behind: over the House's corridor, and out over the roof from the eighteenth row.
         box(l,b,-16,-1,-6,16,29,-2,facade);box(l,b,-16,18,-10,16,29,-6,facade);
-        // A lamp post on the near and the far pavement.
-        for(int x:new int[]{-9,9}){box(l,b,x,0,-22+(x<0?0:-5),x,3,-22+(x<0?0:-5),Blocks.DARK_OAK_FENCE.defaultBlockState());set(l,b,x,4,-22+(x<0?0:-5),Blocks.LANTERN.defaultBlockState());}
+        // A lamp post on the near and the far curb. 0.4.827: the far one had stood against the wall and grown a rail into it at every
+        // height, and the near one had stood in the road.
+        for(int x:new int[]{-9,9}){int z=x<0?-21:-26;box(l,b,x,0,z,x,3,z,Blocks.DARK_OAK_FENCE.defaultBlockState());set(l,b,x,4,z,Blocks.LANTERN.defaultBlockState());}
     }
     /** Every face of the buildings round the yard and across the street that looks out on air gets its windows, one in four lit. */
     private static void windows(ServerLevel l,BlockPos b){
@@ -147,7 +148,8 @@ public final class LongerSite {
         for(var at:COUNTER)set(l,b,at,fit(LongerBlock.Kind.COUNTER,Direction.NORTH));
         // The stair up the back wall, rising east, its underside boarded and a rail on its open side.
         for(int i=0;i<6;i++){int x=1+i;for(int z=-9;z<=-8;z++){set(l,b,x,i,z,stair(Blocks.DARK_OAK_STAIRS,Direction.EAST));for(int u=0;u<i;u++)set(l,b,x,u,z,plaster);}
-            if(i<3)set(l,b,x,i+1,-10,Blocks.DARK_OAK_FENCE.defaultBlockState());}
+            // 0.4.827: a rail that climbs with the treads. Three loose fence posts had stood in the air beside them.
+            if(i<3)set(l,b,x,i+1,-10,fit(LongerBlock.Kind.RAIL,Direction.NORTH,i==0?1:0));}
         // The well through the shop's ceiling over the treads; the top tread is level with the flat's floor.
         box(l,b,1,4,-9,4,4,-8,air);
         set(l,b,0,3,-13,light(9));set(l,b,-3,3,-16,light(6));

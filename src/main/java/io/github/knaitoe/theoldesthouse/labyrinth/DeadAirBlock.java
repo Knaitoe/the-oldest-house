@@ -18,12 +18,12 @@ import net.minecraft.world.phys.shapes.*;
  * pulled (1); the bulkhead locked (0) or open (1); the stage chest with its tube (0) or empty (1); the Skin-Taker's legs, body and head
  * (0 to 2 loose, 3 to 5 frozen in dead air); its arm loose (0) or frozen solid (1); a dish's bearing in eighths (0 to 7, 0 north); a signal bulb off
  * (0), red (1), amber low (2), amber high (3), green (4) or cyan (5); a curtain shut (0) or open (1); a monitor's snow (0) or
- * Percy's marquee (1).
+ * Percy's marquee (1); a length of the basement's couch: its right-hand end as you face it (0), the middle (1), its left-hand end (2).
  */
 public final class DeadAirBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<DeadAirBlock> CODEC=simpleCodec(DeadAirBlock::new);
     public enum Kind implements StringRepresentable {
-        RECEIVER,CRT,PERCY,CRATE,LAMP,LEVER,BREAKER,BULKHEAD,CHEST,SKIN,ARM,DISH,MAST,BULB,TELEPROMPTER,CURTAIN,MONITOR,HIGHCHAIR,STRINGS,FLAT,BRACE,WAVE,SPOT,GRASS,PRINTOUTS,TABLE;
+        RECEIVER,CRT,PERCY,CRATE,LAMP,LEVER,BREAKER,BULKHEAD,CHEST,SKIN,ARM,DISH,MAST,BULB,TELEPROMPTER,CURTAIN,MONITOR,HIGHCHAIR,STRINGS,FLAT,BRACE,WAVE,SPOT,GRASS,PRINTOUTS,TABLE,COUCH;
         public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
     }
     public static final EnumProperty<Kind> KIND=EnumProperty.create("kind",Kind.class);
@@ -32,8 +32,10 @@ public final class DeadAirBlock extends HorizontalDirectionalBlock {
     public static BlockState of(Kind kind,Direction facing){return of(kind,facing,0);}
     public static BlockState of(Kind kind,Direction facing,int stage){return DeadAirRegistry.FITTING.get().defaultBlockState().setValue(KIND,kind).setValue(FACING,facing).setValue(STAGE,stage);}
     public static boolean is(BlockState s,Kind kind){return s.is(DeadAirRegistry.FITTING.get())&&s.getValue(KIND)==kind;}
+    /** 0.4.827: the couch in the basement can be sat on. */
+    public static boolean seat(BlockState s){return is(s,Kind.COUCH);}
     public static Kind kind(BlockState s){return s.is(DeadAirRegistry.FITTING.get())?s.getValue(KIND):null;}
-    public static int stages(Kind k){return switch(k){case DISH->8;case BULB->6;case RECEIVER,LAMP,CRT->4;case SKIN->6;case PERCY,LEVER,BREAKER,BULKHEAD,CHEST,ARM,CURTAIN,MONITOR,SPOT->2;default->1;};}
+    public static int stages(Kind k){return switch(k){case DISH->8;case BULB->6;case RECEIVER,LAMP,CRT->4;case SKIN->6;case COUCH->3;case PERCY,LEVER,BREAKER,BULKHEAD,CHEST,ARM,CURTAIN,MONITOR,SPOT->2;default->1;};}
     @Override protected MapCodec<? extends HorizontalDirectionalBlock> codec(){return CODEC;}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(FACING,KIND,STAGE);}
     public static int light(BlockState s){
@@ -81,6 +83,8 @@ public final class DeadAirBlock extends HorizontalDirectionalBlock {
             case BRACE->Block.box(2,0,2,14,10,14);
             case WAVE->box(f,0,0,6,16,10,10);
             case SPOT->Block.box(4,10,4,12,16,12);
+            case COUCH->{var seat=Shapes.or(box(f,0,2,1,16,9,12),box(f,0,2,12,16,16,16));
+                yield stage==1?seat:Shapes.or(seat,stage==0?box(f,0,0,1,3,12,16):box(f,13,0,1,16,12,16));}
         };
     }
     @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){

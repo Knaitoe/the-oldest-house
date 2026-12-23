@@ -66,6 +66,10 @@ public final class HallwayVariants {
         BuildBlocks.box(l, b.offset(x0,y0,z0), b.offset(x1,y1,z1), s, FLAGS);
     }
     private static void lamp(ServerLevel l, BlockPos b, int x, int y, int z) { set(l,b,x,y,z,TrialBlock.of(TrialBlock.Kind.STILL_LAMP,1)); }
+    /** A lamp on a chain from the roof, whose lowest course stands on {@code top} (0.4.827; these hung on nothing). */
+    private static void hung(ServerLevel l, BlockPos b, int x, int y, int z, int top) {
+        lamp(l,b,x,y,z);for(int c=y+1;c<=top;c++)set(l,b,x,c,z,Blocks.CHAIN.defaultBlockState());
+    }
     private static void shell(ServerLevel l, BlockPos b, LabyrinthPlace p, BlockState wall) {
         var r = p.room(); box(l,b,r.minX(),r.minY(),r.minZ(),r.maxX(),r.maxY(),0,wall);
     }
@@ -203,6 +207,8 @@ public final class HallwayVariants {
         // The bridge retains its floor across the lower gallery, with open sightlines at either edge.
         box(l,b,-2,-1,-17,2,-1,-13,flags());
         for(int x:new int[]{-3,3})box(l,b,x,0,-17,x,5,-13,air());
+        // 0.4.827: the lower gallery's ceiling is left out over the bridge. Fifteen of its stones had hung there at head height.
+        box(l,b,-2,3,-16,2,3,-14,air());
         for(int z=-13;z>=-17;z--)for(int x:new int[]{-2,2})rail(l,b,x,0,z,x<0?Direction.WEST:Direction.EAST);
         passage(l,b,-8,-2,-5,-3,0,5,flags(),stone());
         box(l,b,-8,-4,-13,-6,6,-6,air()); box(l,b,-8,-5,-13,-6,-5,-6,flags());
@@ -210,7 +216,7 @@ public final class HallwayVariants {
         for(int n=0;n<8;n++)tread(l,b,-8,-6,-6-n,-4,7-n,stone(),half);
         // The lower walk continues out east, under the bridge.
         passage(l,b,9,9,-16,-14,-4,4,flags(),stone());
-        lamp(l,b,0,5,-5);lamp(l,b,0,5,-25);lamp(l,b,8,1,-15);lamp(l,b,-7,4,-8);
+        lamp(l,b,0,5,-5);lamp(l,b,0,5,-25);lamp(l,b,8,2,-15);hung(l,b,-7,4,-8,6);
     }
 
     private static void vaults(ServerLevel l, BlockPos b, LabyrinthPlace p) {
@@ -221,7 +227,8 @@ public final class HallwayVariants {
                 int top=8-(i%2==0?Math.abs(x):Math.abs(z-centre))/2;
                 passage(l,b,x,x,z,z,0,top,flags(),stone());
             }
-            lamp(l,b,i%2==0?-6:6,3,centre);
+            // The outer vaults come down low at their sides; the middle one is at its full height there.
+            if(i%2==0)lamp(l,b,-6,4,centre);else hung(l,b,6,3,centre,7);
         }
         for(int i=0;i<2;i++) {
             int z=-14-i*14,side=i==0?-1:1;

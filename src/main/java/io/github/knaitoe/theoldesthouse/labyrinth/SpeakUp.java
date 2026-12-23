@@ -90,7 +90,7 @@ public final class SpeakUp {
         box(l,b,6,0,-7,6,3,-5,Blocks.BLACK_CONCRETE.defaultBlockState());
         for(int z=-7;z<=-5;z++)for(int y=1;y<=2;y++)set(l,b,5,y,z,Blocks.GLASS_PANE.defaultBlockState().setValue(IronBarsBlock.NORTH,z>-7).setValue(IronBarsBlock.SOUTH,z<-5));
         // The table and its six places.
-        for(int x=0;x<=1;x++)for(int z=EMPTY.getZ();z<=JOAN_CHAIR.getZ();z++)set(l,b,x,0,z,chair(HouseholdFurnitureBlock.Kind.FORMICA_TABLE,Direction.NORTH));
+        for(int x=0;x<=1;x++)for(int z=EMPTY.getZ();z<=JOAN_CHAIR.getZ();z++)set(l,b,x,0,z,HouseholdFurnitureBlock.table(x,z,0,EMPTY.getZ(),1,JOAN_CHAIR.getZ()));
         for(var at:List.of(GUEST,EMPTY,JOAN_CHAIR))set(l,b,at,chair(HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.EAST));
         for(var at:List.of(PAT_CHAIR,RUTH_CHAIR))set(l,b,at,chair(HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.WEST));
         set(l,b,DELL_CHAIR,chair(HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.SOUTH));

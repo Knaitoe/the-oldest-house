@@ -112,13 +112,13 @@
    "model": "the_oldest_house:block/manor_rug"
   },
   "facing=north,kind=rug,stage=1": {
-   "model": "the_oldest_house:block/manor_rug"
+   "model": "the_oldest_house:block/manor_rug_field"
   },
   "facing=north,kind=rug,stage=2": {
-   "model": "the_oldest_house:block/manor_rug"
+   "model": "the_oldest_house:block/manor_rug_edge"
   },
   "facing=north,kind=rug,stage=3": {
-   "model": "the_oldest_house:block/manor_rug"
+   "model": "the_oldest_house:block/manor_rug_corner"
   },
   "facing=north,kind=portrait,stage=0": {
    "model": "the_oldest_house:block/manor_portrait_0"
@@ -429,15 +429,15 @@
    "y": 90
   },
   "facing=east,kind=rug,stage=1": {
-   "model": "the_oldest_house:block/manor_rug",
+   "model": "the_oldest_house:block/manor_rug_field",
    "y": 90
   },
   "facing=east,kind=rug,stage=2": {
-   "model": "the_oldest_house:block/manor_rug",
+   "model": "the_oldest_house:block/manor_rug_edge",
    "y": 90
   },
   "facing=east,kind=rug,stage=3": {
-   "model": "the_oldest_house:block/manor_rug",
+   "model": "the_oldest_house:block/manor_rug_corner",
    "y": 90
   },
   "facing=east,kind=portrait,stage=0": {
@@ -813,15 +813,15 @@
    "y": 180
   },
   "facing=south,kind=rug,stage=1": {
-   "model": "the_oldest_house:block/manor_rug",
+   "model": "the_oldest_house:block/manor_rug_field",
    "y": 180
   },
   "facing=south,kind=rug,stage=2": {
-   "model": "the_oldest_house:block/manor_rug",
+   "model": "the_oldest_house:block/manor_rug_edge",
    "y": 180
   },
   "facing=south,kind=rug,stage=3": {
-   "model": "the_oldest_house:block/manor_rug",
+   "model": "the_oldest_house:block/manor_rug_corner",
    "y": 180
   },
   "facing=south,kind=portrait,stage=0": {
@@ -1197,15 +1197,15 @@
    "y": 270
   },
   "facing=west,kind=rug,stage=1": {
-   "model": "the_oldest_house:block/manor_rug",
+   "model": "the_oldest_house:block/manor_rug_field",
    "y": 270
   },
   "facing=west,kind=rug,stage=2": {
-   "model": "the_oldest_house:block/manor_rug",
+   "model": "the_oldest_house:block/manor_rug_edge",
    "y": 270
   },
   "facing=west,kind=rug,stage=3": {
-   "model": "the_oldest_house:block/manor_rug",
+   "model": "the_oldest_house:block/manor_rug_corner",
    "y": 270
   },
   "facing=west,kind=portrait,stage=0": {

@@ -334,6 +334,66 @@
       "model": "the_oldest_house:block/read_mailbox",
       "y": 270,
       "uvlock": false
+    },
+    "facing=north,kind=formica_table_end": {
+      "model": "the_oldest_house:block/furniture_formica_table_end",
+      "y": 0,
+      "uvlock": false
+    },
+    "facing=east,kind=formica_table_end": {
+      "model": "the_oldest_house:block/furniture_formica_table_end",
+      "y": 90,
+      "uvlock": false
+    },
+    "facing=south,kind=formica_table_end": {
+      "model": "the_oldest_house:block/furniture_formica_table_end",
+      "y": 180,
+      "uvlock": false
+    },
+    "facing=west,kind=formica_table_end": {
+      "model": "the_oldest_house:block/furniture_formica_table_end",
+      "y": 270,
+      "uvlock": false
+    },
+    "facing=north,kind=formica_table_corner": {
+      "model": "the_oldest_house:block/furniture_formica_table_corner",
+      "y": 0,
+      "uvlock": false
+    },
+    "facing=east,kind=formica_table_corner": {
+      "model": "the_oldest_house:block/furniture_formica_table_corner",
+      "y": 90,
+      "uvlock": false
+    },
+    "facing=south,kind=formica_table_corner": {
+      "model": "the_oldest_house:block/furniture_formica_table_corner",
+      "y": 180,
+      "uvlock": false
+    },
+    "facing=west,kind=formica_table_corner": {
+      "model": "the_oldest_house:block/furniture_formica_table_corner",
+      "y": 270,
+      "uvlock": false
+    },
+    "facing=north,kind=formica_table_top": {
+      "model": "the_oldest_house:block/furniture_formica_table_top",
+      "y": 0,
+      "uvlock": false
+    },
+    "facing=east,kind=formica_table_top": {
+      "model": "the_oldest_house:block/furniture_formica_table_top",
+      "y": 90,
+      "uvlock": false
+    },
+    "facing=south,kind=formica_table_top": {
+      "model": "the_oldest_house:block/furniture_formica_table_top",
+      "y": 180,
+      "uvlock": false
+    },
+    "facing=west,kind=formica_table_top": {
+      "model": "the_oldest_house:block/furniture_formica_table_top",
+      "y": 270,
+      "uvlock": false
     }
   }
 }

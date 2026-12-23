@@ -184,13 +184,14 @@ public final class LastSeenSite {
         for(int x=x0;x<=x1;x++){set(l,b,x,0,z0,fit(LastSeenBlock.Kind.PLAY,Direction.NORTH,5));if(x<12||x>14)set(l,b,x,0,z1,fit(LastSeenBlock.Kind.PLAY,Direction.NORTH,5));}
         for(int z=z0+1;z<z1;z++){set(l,b,x0,0,z,fit(LastSeenBlock.Kind.PLAY,Direction.EAST,5));set(l,b,x1,0,z,fit(LastSeenBlock.Kind.PLAY,Direction.EAST,5));}
         // The swing frame: two posts and the bar between them, two swings on their chains.
-        for(int y=0;y<=2;y++){set(l,b,9,y,-27,fit(LastSeenBlock.Kind.PLAY,Direction.EAST,0));set(l,b,15,y,-27,fit(LastSeenBlock.Kind.PLAY,Direction.EAST,0));}
-        for(int x=9;x<=15;x++)set(l,b,x,3,-27,fit(LastSeenBlock.Kind.PLAY,Direction.EAST,6));
-        for(int x:new int[]{11,13}){set(l,b,x,2,-27,fit(LastSeenBlock.Kind.PLAY,Direction.EAST,7));set(l,b,x,1,-27,fit(LastSeenBlock.Kind.PLAY,Direction.EAST,1));}
+        for(int y=0;y<=2;y++){set(l,b,9,y,-27,fit(LastSeenBlock.Kind.PLAY,Direction.NORTH,0));set(l,b,15,y,-27,fit(LastSeenBlock.Kind.PLAY,Direction.NORTH,0));}
+        for(int x=9;x<=15;x++)set(l,b,x,3,-27,fit(LastSeenBlock.Kind.PLAY,Direction.NORTH,6));
+        for(int x:new int[]{11,13}){for(int y=1;y<=2;y++)set(l,b,x,y,-27,fit(LastSeenBlock.Kind.PLAY,Direction.NORTH,7));set(l,b,x,0,-27,fit(LastSeenBlock.Kind.PLAY,Direction.NORTH,1));}
         // The slide: its ladder at the top end, the chute coming down to the south.
         for(int y=0;y<=2;y++)set(l,b,17,y,-34,fit(LastSeenBlock.Kind.PLAY,Direction.SOUTH,2));
         set(l,b,17,2,-33,fit(LastSeenBlock.Kind.PLAY,Direction.SOUTH,3));set(l,b,17,1,-32,fit(LastSeenBlock.Kind.PLAY,Direction.SOUTH,3));set(l,b,17,0,-31,fit(LastSeenBlock.Kind.PLAY,Direction.SOUTH,3));
-        for(int x=8;x<=10;x++)set(l,b,x,0,-34,fit(LastSeenBlock.Kind.PLAY,Direction.EAST,4));
+        // The see-saw, one plank over three blocks: its west end on the ground.
+        set(l,b,8,0,-34,fit(LastSeenBlock.Kind.PLAY,Direction.NORTH,8));set(l,b,9,0,-34,fit(LastSeenBlock.Kind.PLAY,Direction.NORTH,4));set(l,b,10,0,-34,fit(LastSeenBlock.Kind.PLAY,Direction.NORTH,9));
     }
     /** The bandstand to the west: a raised octagon of stone, posts and a balustrade, steps up from the east, and a tiled roof. */
     static void bandstand(ServerLevel l,BlockPos b){
@@ -200,7 +201,9 @@ public final class LastSeenSite {
             int m=Math.abs(dx)+Math.abs(dz);boolean edge=(Math.abs(dx)==4||Math.abs(dz)==4)&&m<=6||m==6;
             if(!edge)continue;
             boolean post=Math.abs(dx)==4&&Math.abs(dz)==2||Math.abs(dz)==4&&Math.abs(dx)==2;
-            if(post){for(int y=1;y<=3;y++)set(l,b,cx+dx,y,cz+dz,fit(LastSeenBlock.Kind.BANDSTAND,Direction.NORTH,0));}
+            if(post)for(int y=1;y<=3;y++)set(l,b,cx+dx,y,cz+dz,fit(LastSeenBlock.Kind.BANDSTAND,Direction.NORTH,y==1?6:y==2?0:7));
+            // Across a cut corner the rail runs aslant from post to post.
+            else if(Math.abs(dx)==3)set(l,b,cx+dx,1,cz+dz,fit(LastSeenBlock.Kind.BANDSTAND,dx==dz?Direction.NORTH:Direction.EAST,5));
             else if(!(dx==4&&Math.abs(dz)<=1))set(l,b,cx+dx,1,cz+dz,fit(LastSeenBlock.Kind.BANDSTAND,Math.abs(dx)>=Math.abs(dz)?Direction.EAST:Direction.NORTH,1));
         }
         for(int dz=-1;dz<=1;dz++)set(l,b,cx+5,0,cz+dz,fit(LastSeenBlock.Kind.BANDSTAND,Direction.EAST,3));
@@ -243,6 +246,8 @@ public final class LastSeenSite {
             set(l,b,t[0],-1,t[1],mat("earth"));
             for(int y=0;y<=3;y++)set(l,b,t[0],y,t[1],fit(LastSeenBlock.Kind.TRUNK,Direction.from2DDataValue(rnd.nextInt(4)),y));
             canopy(l,b,t[0],4,t[1],2,1,rnd);
+            // 0.4.827: these trunks end under the crown, and the cell over each was left open, so that the crown touched nothing.
+            set(l,b,t[0],4,t[1],fit(LastSeenBlock.Kind.LEAVES,Direction.NORTH,1));
         }
     }
     /** A crown of leaves: a smaller layer under it round the trunk so it rounds off below, its widest in the middle, a smaller layer on top,
@@ -294,7 +299,7 @@ public final class LastSeenSite {
         for(int z=PARK_N+1;z<OFFICE_N;z++){run(l,b,PARK_W,z,Direction.EAST,(z-PARK_N)%4==0);run(l,b,PARK_E,z,Direction.EAST,(z-PARK_N)%4==0);}
         gate(l,b,LastSeenBlock.SHUT);
     }
-    static void run(ServerLevel l,BlockPos b,int x,int z,Direction along,boolean post){set(l,b,x,0,z,fit(LastSeenBlock.Kind.RAILING,along,post?1:0));set(l,b,x,1,z,fit(LastSeenBlock.Kind.RAILING,along,post?1:0));}
+    static void run(ServerLevel l,BlockPos b,int x,int z,Direction along,boolean post){set(l,b,x,0,z,fit(LastSeenBlock.Kind.RAILING,along,post?1:2));set(l,b,x,1,z,fit(LastSeenBlock.Kind.RAILING,along,post?1:0));}
     /** The north gates, two leaves between their posts: shut, shut and chained, or open. */
     public static void gate(ServerLevel l,BlockPos b,int stage){
         for(var at:List.of(GATE_W,GATE_E))for(int y=0;y<=1;y++)set(l,b,at.getX(),y,at.getZ(),fit(LastSeenBlock.Kind.GATE,at==GATE_W?Direction.NORTH:Direction.SOUTH,stage));
@@ -340,7 +345,7 @@ public final class LastSeenSite {
         for(int y=0;y<=2;y++){set(l,b,12,y,NEAR_PAVE,fit(LastSeenBlock.Kind.SHELTER,Direction.EAST,0));set(l,b,16,y,NEAR_PAVE,fit(LastSeenBlock.Kind.SHELTER,Direction.EAST,0));}
         for(int x=12;x<=16;x++)set(l,b,x,3,NEAR_PAVE,fit(LastSeenBlock.Kind.SHELTER,Direction.NORTH,1));
         for(int x=13;x<=15;x++)set(l,b,x,0,NEAR_PAVE,fit(LastSeenBlock.Kind.SHELTER,Direction.SOUTH,3));
-        for(int y=0;y<=2;y++)set(l,b,18,y,NEAR_PAVE-1,fit(LastSeenBlock.Kind.SHELTER,Direction.NORTH,2));
+        for(int y=0;y<=2;y++)set(l,b,18,y,NEAR_PAVE-1,fit(LastSeenBlock.Kind.SHELTER,Direction.NORTH,y<2?4:2));
         // The scene's ends: a house's side across each end of the avenue, so it turns out of sight.
         for(int x:new int[]{WEST,EAST})box(l,b,x,-1,HOUSE_FRONT,x,8,PARK_N-1,mat("house"));
         // West and east of the park, beyond the railing: a strip of pavement, then the sides and backs of houses, which run on along the

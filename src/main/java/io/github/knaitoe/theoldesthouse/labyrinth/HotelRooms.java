@@ -210,7 +210,8 @@ public final class HotelRooms {
         fill(l,b,-21,2,-33,-19,4,-33,Blocks.STONE_BRICKS);
         for(int x=-22;x<=-18;x++)topSlab(l,b,x,2,-32,Blocks.DARK_OAK_SLAB);
         detail(l,b,-20,3,-32,SceneDetailBlock.Kind.CLOCK,Direction.SOUTH);
-        fill(l,b,-21,-1,-32,-19,-1,-32,Blocks.POLISHED_ANDESITE);
+        // 0.4.827: the hearthstone runs in under the fire, and stone stands behind it in place of the paneling.
+        fill(l,b,-21,-1,-33,-19,-1,-32,Blocks.POLISHED_ANDESITE);fill(l,b,-20,0,-34,-20,1,-34,Blocks.STONE_BRICKS);
         // The orchestra's dais in the far corner: music on the stands, the chairs empty.
         fill(l,b,-16,0,-32,-13,0,-28,Blocks.DARK_OAK_PLANKS);
         for(int x=-16;x<=-13;x++)stairs(l,b,x,0,-27,Blocks.DARK_OAK_STAIRS,Direction.NORTH);
@@ -228,9 +229,9 @@ public final class HotelRooms {
         detail(l,b,15,1,-9,SceneDetailBlock.Kind.BOTTLES,Direction.SOUTH);
         put(l,b,19,4,-8,Kind.CHANDELIER,Direction.NORTH);
         for(int z:new int[]{-5,-13})put(l,b,13,1,z,Kind.SCONCE,Direction.EAST);
-        // A dark mirror above the bottles.
-        for(int z=-4;z>=-12;z--)set(l,b,27,2,z,Blocks.BLACK_STAINED_GLASS);
-        for(int z=-4;z>=-12;z--)set(l,b,28,2,z,Blocks.BLACK_CONCRETE);
+        // A dark mirror above the bottles. 0.4.827: let into the wall like the ballroom's; it had stood out into the bar as a row of glass blocks.
+        for(int z=-4;z>=-12;z--)set(l,b,28,2,z,Blocks.BLACK_STAINED_GLASS);
+        for(int z=-4;z>=-12;z--)set(l,b,29,2,z,Blocks.BLACK_CONCRETE);
     }
 
     private static void ballroom(ServerLevel l,BlockPos b){
@@ -316,10 +317,11 @@ public final class HotelRooms {
         put(l,b,LOG,Kind.BOOK,Direction.SOUTH);
         furniture(l,b,-27,0,-63,HouseholdFurnitureBlock.Kind.WALNUT_DESK,Direction.EAST);prop(l,b,TYPEWRITER,HotelPropBlock.Kind.TYPEWRITER,Direction.EAST);
         furniture(l,b,-26,0,-63,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.WEST);
-        furniture(l,b,-20,0,-62,HouseholdFurnitureBlock.Kind.FLORAL_ARMCHAIR,Direction.EAST);furniture(l,b,-19,0,-62,HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE,Direction.WEST);
-        detail(l,b,-19,1,-62,SceneDetailBlock.Kind.BOTTLES,Direction.WEST);
-        furniture(l,b,-15,0,-60,HouseholdFurnitureBlock.Kind.RADIATOR,Direction.WEST);furniture(l,b,-18,0,-66,HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.SOUTH);
+        // 0.4.827: the carpet first, then the armchair on it with the bottles at its elbow. Laid last, the carpet had taken the chair away.
         fill(l,b,-24,0,-64,-20,0,-61,Blocks.BROWN_CARPET);
+        furniture(l,b,-20,0,-62,HouseholdFurnitureBlock.Kind.FLORAL_ARMCHAIR,Direction.WEST);furniture(l,b,-20,0,-63,HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE,Direction.WEST);
+        detail(l,b,-20,1,-63,SceneDetailBlock.Kind.BOTTLES,Direction.WEST);
+        furniture(l,b,-15,0,-60,HouseholdFurnitureBlock.Kind.RADIATOR,Direction.WEST);furniture(l,b,-18,0,-66,HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.SOUTH);
         detail(l,b,-15,2,-63,SceneDetailBlock.Kind.CLOCK,Direction.WEST);
         lantern(l,b,-21,4,-62);
     }

@@ -196,6 +196,8 @@ public final class UncannyRooms {
         furnishing(l,b,-2,1,-7,UncannyFurnitureBlock.Kind.SWITCHBOX,Direction.EAST);
         at(l,b,-3,0,-5,material("workshop_wall"));note(l,b,LabyrinthPlace.TUNNEL_PERIPHERY,CLIPBOARD);
         at(l,b,3,0,TunnelPassage.ACCOUNT.getZ(),material("workshop_wall"));box(l,b,-3,3,TunnelPassage.WALL,3,6,TunnelPassage.WALL+8,material("workshop_wall"));
+        // 0.4.827: the two niches in the wall have backs.
+        at(l,b,-4,1,-5,material("workshop_wall"));at(l,b,4,1,TunnelPassage.ACCOUNT.getZ(),material("workshop_wall"));
         box(l,b,-3,3,TunnelPassage.WALL,3,3,-1,material("workshop_wall"));
         for(int z:new int[]{-6,-20,-36,-52,-68,-84,-100,-116,-132})furnishing(l,b,0,3,z,UncannyFurnitureBlock.Kind.FLUSH_LIGHT);
         fit(l,b,new BlockPos(0,1,TunnelPassage.WALL+1),STOPLIGHT,Direction.SOUTH);
@@ -230,7 +232,8 @@ public final class UncannyRooms {
         for(int x=-5;x<=-4;x++){at(l,b,x,5,-11,wainscot);box(l,b,x,6,-11,x,9,-11,child);}
         // The bathroom off the landing: a tiled box inside the landing's papered wall.
         for(int z=-2;z>=-9;z--){at(l,b,4,5,z,wainscot);box(l,b,4,6,z,4,9,z,hall);box(l,b,5,5,z,5,9,z,tile);}
-        box(l,b,5,5,-9,8,9,-9,tile);box(l,b,6,4,-8,8,4,-2,tile);
+        // 0.4.827: its floor is tile above and plaster below; the kitchen's ceiling had a patch of green tile in it.
+        box(l,b,5,5,-9,8,9,-9,tile);box(l,b,6,4,-8,8,4,-2,material("home_bath_floor"));
         for(int i=0;i<5;i++){int z=-4-i;box(l,b,-8,0,z,-6,i-1,z,Blocks.SPRUCE_PLANKS);for(int x=-8;x<=-6;x++)state(l,b,new BlockPos(x,i,z),Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.NORTH));box(l,b,-8,i+1,z,-6,5,z,Blocks.AIR);}
         box(l,b,-8,4,-11,-4,4,-9,material("home_floor"));
         door(l,b,new BlockPos(-3,5,-16),Direction.WEST,true);door(l,b,PARENTS_DOOR,Direction.EAST,true);
@@ -258,7 +261,8 @@ public final class UncannyRooms {
         // A furnished home below the five real stair treads, rather than an empty plinth.
         box(l,b,-8,0,-12,8,3,-12,hall);for(int x=-8;x<=8;x++)at(l,b,x,0,-12,wainscot);door(l,b,new BlockPos(1,0,-12),Direction.SOUTH,true);
         sofa(l,b,6,0,-18,Direction.WEST);
-        for(int x=-2;x<=2;x++)for(int z=-23;z<=-17;z++)at(l,b,x,0,z,Blocks.LIGHT_GRAY_CARPET);
+        // 0.4.827: a rug laid in the floor, so that the table and the chair stand on it. The carpet had a hole under each.
+        for(int x=-2;x<=2;x++)for(int z=-23;z<=-17;z++)state(l,b,new BlockPos(x,-1,z),HouseBlocks.RUG_FLOOR.get().defaultBlockState().setValue(RugFloorBlock.TONE,RugFloorBlock.Tone.GRAY).setValue(RugFloorBlock.RIM,RugFloorBlock.Rim.at(x,z,-2,-23,2,-17)));
         furnishing(l,b,0,0,-20,UncannyFurnitureBlock.Kind.COFFEE_TABLE);
         furnishing(l,b,1,0,-20,UncannyFurnitureBlock.Kind.COFFEE_TABLE);
         furnishing(l,b,-7,0,-24,UncannyFurnitureBlock.Kind.DESK,Direction.EAST);
@@ -270,14 +274,15 @@ public final class UncannyRooms {
         furnishing(l,b,6,0,-10,UncannyFurnitureBlock.Kind.FRIDGE,Direction.SOUTH);
         furnishing(l,b,3,0,-4,UncannyFurnitureBlock.Kind.SIDEBOARD,Direction.SOUTH);
         // The kitchen table, set for three.
-        for(int x=2;x<=3;x++){NovelRooms.furniture(l,b.offset(x,0,-7),HouseholdFurnitureBlock.Kind.FORMICA_TABLE,Direction.NORTH);NovelRooms.furniture(l,b.offset(x,0,-8),HouseholdFurnitureBlock.Kind.KITCHEN_STOOL,Direction.SOUTH);}
+        for(int x=2;x<=3;x++){state(l,b,new BlockPos(x,0,-7),HouseholdFurnitureBlock.table(x,-7,2,-7,3,-7));NovelRooms.furniture(l,b.offset(x,0,-8),HouseholdFurnitureBlock.Kind.KITCHEN_STOOL,Direction.SOUTH);}
         NovelRooms.furniture(l,b.offset(2,0,-6),HouseholdFurnitureBlock.Kind.KITCHEN_STOOL,Direction.NORTH);
         furnishing(l,b,8,2,-11,UncannyFurnitureBlock.Kind.PICTURE,Direction.WEST);
         for(int z:new int[]{-8,-18,-27})state(l,b,new BlockPos(0,3,z),Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
         // The child's room: the bed under the window, a lamp beside it, a rug, books, the wardrobe and the hamper, and the desk
         // with the monitor where the house's cameras come in.
         NovelRooms.bed(l,b.offset(BED_AT),Blocks.GRAY_BED,Direction.NORTH);
-        furnishing(l,b,-6,5,-28,UncannyFurnitureBlock.Kind.HEADBOARD,Direction.SOUTH);
+        // 0.4.827: each headboard stands at its bed. It had stood at the far side of its block, most of a block away.
+        furnishing(l,b,-6,5,-28,UncannyFurnitureBlock.Kind.HEADBOARD,Direction.NORTH);
         furnishing(l,b,-7,5,-27,UncannyFurnitureBlock.Kind.BEDSIDE,Direction.SOUTH);furnishing(l,b,-7,6,-27,UncannyFurnitureBlock.Kind.DESK_LAMP);
         for(int x=-5;x<=-4;x++)furnishing(l,b,x,5,-28,UncannyFurnitureBlock.Kind.BOOKCASE,Direction.SOUTH);
         for(int x=-8;x<=-7;x++)for(int z=-22;z>=-23;z--)at(l,b,x,5,z,Blocks.LIGHT_BLUE_CARPET);
@@ -292,14 +297,16 @@ public final class UncannyRooms {
         // The parents' room: two singles pushed together under the window, a parent asleep in each, a lamp on each side (one
         // left on), the wardrobe, a chest of drawers by the door wall and a rug where the floor is walked.
         NovelRooms.bed(l,b.offset(SplitFeedNight.BED_A.south()),Blocks.BLUE_BED,Direction.NORTH);NovelRooms.bed(l,b.offset(SplitFeedNight.BED_B.south()),Blocks.BLUE_BED,Direction.NORTH);
-        for(int x=6;x<=7;x++)furnishing(l,b,x,5,-27,UncannyFurnitureBlock.Kind.HEADBOARD,Direction.SOUTH);
+        for(int x=6;x<=7;x++)furnishing(l,b,x,5,-27,UncannyFurnitureBlock.Kind.HEADBOARD,Direction.NORTH);
         for(int x:new int[]{5,8}){furnishing(l,b,x,5,-26,UncannyFurnitureBlock.Kind.BEDSIDE,Direction.SOUTH);state(l,b,new BlockPos(x,6,-26),UncannyFurnitureBlock.of(UncannyFurnitureBlock.Kind.DESK_LAMP,Direction.NORTH).setValue(UncannyFurnitureBlock.OPEN,x==5));}
         for(int x=5;x<=8;x++)for(int z=-22;z>=-24;z--)at(l,b,x,5,z,Blocks.LIGHT_GRAY_CARPET);
         furnishing(l,b,8,5,-19,UncannyFurnitureBlock.Kind.WARDROBE,Direction.WEST);
         furnishing(l,b,8,7,-23,UncannyFurnitureBlock.Kind.PICTURE,Direction.WEST);
         NovelRooms.furniture(l,b.offset(7,5,-11),HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.NORTH);furnishing(l,b,7,7,-11,UncannyFurnitureBlock.Kind.PICTURE,Direction.NORTH);
         for(int x=6;x<=7;x++)for(int y=6;y<=7;y++)furnishing(l,b,x,y,-29,UncannyFurnitureBlock.Kind.WINDOW_FRAME,Direction.SOUTH);
-        for(var camera:List.of(new BlockPos(-8,8,-24),new BlockPos(0,8,-28),new BlockPos(8,8,-12),new BlockPos(0,3,-4)))fit(l,b,camera,CAMERA,Direction.SOUTH);
+        // 0.4.827: night outside the three windows upstairs, which had looked at the filling behind the wall; the cameras up at the ceiling.
+        for(int x:new int[]{-7,-6,1,2,6,7})box(l,b,x,6,-30,x,7,-30,Blocks.BLACK_CONCRETE);
+        for(var camera:List.of(new BlockPos(-8,9,-24),new BlockPos(0,9,-28),new BlockPos(8,9,-12),new BlockPos(0,3,-4)))fit(l,b,camera,CAMERA,Direction.SOUTH);
         // Domestic ceiling lights in the plaster; the parents' and the bathroom's are off.
         for(var light:List.of(new BlockPos(0,10,-6),new BlockPos(1,10,-14),new BlockPos(1,10,-24),new BlockPos(-6,10,-18),new BlockPos(6,10,-19),new BlockPos(7,10,-5)))
             state(l,b,light,UncannyFurnitureBlock.of(UncannyFurnitureBlock.Kind.FLUSH_LIGHT,Direction.NORTH).setValue(UncannyFurnitureBlock.OPEN,light.getX()>=5));
@@ -362,6 +369,8 @@ public final class UncannyRooms {
         room(l,b,-7,7,-25,-15,0,7,material("courtyard_wall"),Blocks.GRAVEL);
         // An open service yard. Its one working light remains the reverse-motion floodlight.
         box(l,b,-6,7,-24,6,7,-16,Blocks.AIR);
+        // 0.4.827: the night over it. The yard had ended at the bare filling the House's rooms stand in.
+        box(l,b,-7,8,-25,7,8,-15,Blocks.BLACK_CONCRETE);
         for(int x=-6;x<=6;x++)furnishing(l,b,x,4,-20,UncannyFurnitureBlock.Kind.PIPE_HORIZONTAL,Direction.NORTH);
         // Join the yard through its front wall; glass alone left solid masonry immediately behind it.
         box(l,b,-3,0,-15,3,3,-15,Blocks.AIR);
@@ -369,7 +378,8 @@ public final class UncannyRooms {
         fit(l,b,INTERCOM,BUZZER,Direction.WEST);fit(l,b,source(LabyrinthPlace.MOTION_LIGHT),SCRAWL,Direction.WEST);fit(l,b,FLOOD,FLOODLIGHT,Direction.SOUTH);
         fit(l,b,FoyerMotion.PULL,PULL_CHAIN,Direction.SOUTH);fit(l,b,FoyerMotion.PENDULUM,COURTYARD_PENDULUM,Direction.SOUTH);
         for(int y=2;y<=3;y++)state(l,b,new BlockPos(3,y,-13),Blocks.CHAIN.defaultBlockState());
-        for(int z=-13;z>=-19;z--)state(l,b,new BlockPos(3,4,z),Blocks.CHAIN.defaultBlockState().setValue(ChainBlock.AXIS,Direction.Axis.Z));
+        // 0.4.827: the chain goes through the wall over the glass, and leaves the wall there.
+        for(int z=-13;z>=-19;z--)if(z!=-14&&z!=-15)state(l,b,new BlockPos(3,4,z),Blocks.CHAIN.defaultBlockState().setValue(ChainBlock.AXIS,Direction.Axis.Z));
         for(int z=-3;z>=-9;z--)box(l,b,5,0,z,7,3,z,Blocks.AIR);
         box(l,b,5,-1,-10,8,-1,-1,Blocks.DARK_OAK_PLANKS);box(l,b,5,4,-10,7,4,-1,material("lobby_wall"));
         box(l,b,8,0,-10,8,4,-1,material("lobby_wall"));box(l,b,5,0,-10,7,4,-10,material("lobby_wall"));

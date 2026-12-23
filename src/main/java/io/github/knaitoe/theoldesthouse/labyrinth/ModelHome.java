@@ -316,7 +316,9 @@ public final class ModelHome {
         furnish(level, base, -3, 2, -1, Kind.PHOTO_BEACH, Direction.NORTH);
         furnish(level, base, 2, 2, -1, Kind.PHOTO_SCHOOL, Direction.NORTH);
         furnish(level, base, 5, 2, -1, Kind.PHOTO_DOG, Direction.NORTH);
-        furnish(level, base, -8, 2, -5, Kind.CURTAIN_LEFT, Direction.EAST);
+        // 0.4.827: a pair over the window's panes, on one rod. The one there had hung beside it on a rod that ran away along the wall.
+        furnish(level, base, -8, 2, -7, Kind.CURTAIN_LEFT, Direction.EAST);
+        furnish(level, base, -8, 2, -6, Kind.CURTAIN_RIGHT, Direction.EAST);
         put(level, base, 8, 0, -7, Blocks.POTTED_FERN.defaultBlockState());
         put(level, base, 8, 0, -1, Blocks.POTTED_FERN.defaultBlockState());
 
@@ -333,8 +335,8 @@ public final class ModelHome {
 
         // The child's room: the bed under the window, curtains either side of it, the toy chest, the clown on the floor.
         LabyrinthBuilder.bed(level, base.offset(BED_FOOT), Direction.NORTH, Blocks.PINK_BED);
-        furnish(level, base, -8, 2, -15, Kind.CURTAIN_RIGHT, Direction.EAST);
-        furnish(level, base, -8, 2, -12, Kind.CURTAIN_LEFT, Direction.EAST);
+        furnish(level, base, -8, 2, -14, Kind.CURTAIN_LEFT, Direction.EAST);
+        furnish(level, base, -8, 2, -13, Kind.CURTAIN_RIGHT, Direction.EAST);
         furnish(level, base, -5, 0, -18, Kind.TOY_CHEST, Direction.SOUTH);
         furnish(level, base, -7, 0, -16, Kind.CLOWN_DOLL, Direction.EAST);
 

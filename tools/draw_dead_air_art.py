@@ -232,15 +232,45 @@ def burlap(frozen, part):
     return im
 
 
-def dish():
-    im = new(base='#d8d8d0', seed=191, spread=3); frame_rect(im, 0, 0, 16, 16, '#8a8a84'); fill(im, 7, 7, 9, 9, '#5a5a54'); return im
+def dish(back=False):
+    # A shallow dish ten across, its corners cut: a pale face darker toward the rim, or its back with ribs running in to the hub.
+    im = new(); px = im.load(); r = random.Random(192 if back else 191)
+    for y in range(3, 13):
+        for x in range(3, 13):
+            if min(x - 3, 12 - x) + min(y - 3, 12 - y) < 1:
+                continue
+            d = max(abs(x - 7.5), abs(y - 7.5)); rim = d > 4 or min(x - 3, 12 - x) + min(y - 3, 12 - y) == 1
+            c = (104, 106, 108) if back else (206, 206, 198) if d < 2 else (190, 191, 186) if d < 3.5 else (172, 174, 172)
+            if rim:
+                c = (78, 80, 84) if back else (134, 136, 138)
+            elif back and (x in (7, 8) or y in (7, 8) or abs(x - 7.5) == abs(y - 7.5)):
+                c = (138, 140, 142)
+            k = r.choice((-4, 0, 0, 3)); px[x, y] = tuple(max(0, min(255, v + k)) for v in c) + (255,)
+    return im
+
+
+def steel():
+    # Galvanized steel for the uprights, the lamps' rod and the dish's bracket: dull, a little streaked, a lighter edge.
+    im = new(base='#7c8186', seed=193, spread=4); px = im.load()
+    for y in range(16):
+        for x in range(16):
+            if x % 4 == 0:
+                px[x, y] = shade(px[x, y], 18)
+            elif x % 4 == 3:
+                px[x, y] = shade(px[x, y], -16)
+    for x, y in ((2, 5), (9, 11), (13, 2), (6, 14)):
+        px[x, y] = (122, 96, 74, 255)
+    return im
 
 
 def mast():
+    # The lattice between two uprights, eight across: two crosses to a block, and a rail under each.
     im = new(); px = im.load()
-    for i in range(16):
-        for (x, y) in ((i, i), (15 - i, i), (0, i), (15, i)):
-            px[x, y] = (110, 104, 96, 255)
+    for half in (0, 8):
+        for i in range(8):
+            px[4 + i, half + i] = (118, 123, 128, 255); px[11 - i, half + i] = (92, 97, 102, 255)
+        for x in range(4, 12):
+            px[x, half + 7] = (134, 139, 143, 255)
     return im
 
 
@@ -331,18 +361,25 @@ def table():
     im = new(base='#8a8478', seed=301, spread=3); frame_rect(im, 0, 0, 16, 16, '#5a5650'); return im
 
 
+def couch(cushion):
+    """0.4.827: the plaid of the basement's couch, brown and ochre, eight pixels to the repeat; a cushion's is a little lighter, with the
+    seam at its two ends."""
+    yarn = [rgb(c) for c in ('#6b4326', '#6b4326', '#6b4326', '#3d2415', '#b07c34', '#b07c34', '#3d2415', '#6b4326')]
+    im = new(); px = im.load(); rnd = random.Random(311 if cushion else 312)
+    for y in range(16):
+        for x in range(16):
+            a, b = yarn[x % 8], yarn[(y + 3) % 8]
+            k = rnd.randint(-3, 3) + (9 if cushion else 0) - (30 if cushion and x in (0, 15) else 0)
+            px[x, y] = shade(tuple((p + q) // 2 for p, q in zip(a, b)), k)
+    return im
+
+
 def item_tube():
     im = new(); fill(im, 6, 2, 10, 13, '#c8a040'); fill(im, 7, 3, 9, 11, '#f0e0a0'); fill(im, 5, 13, 11, 15, '#5a4a30'); return im
 
 
 def item_breaker():
     im = new(); fill(im, 3, 3, 13, 13, '#2a2a26'); frame_rect(im, 3, 3, 13, 13, '#00e5ff'); fill(im, 7, 4, 9, 11, '#c8c8c0'); return im
-
-
-def stalk(tall):
-    """The sides of a short stalk drawn with the mast's picture: its rail, the one solid column of the lattice (0.4.651; from where
-    they lie they fell on the open middle of the lattice and drew nothing)."""
-    return {k: [0, 16 - tall, 1, 16] for k in ('north', 'south', 'east', 'west')}
 
 
 def element(lo, hi, textures, rotation=None, uv=None):
@@ -406,11 +443,19 @@ def fitting_models():
             els = [element([4, 0, 4], [12, 8, 12], {'all': 'a', 'north': 'h'}), element([3, 8, 3], [13, 9, 13], {'all': 'k'}), element([5, 9, 5], [11, 16, 11], {'all': 'k'})]
         m[f'skin_{s}'] = model(els, {'a': t, 'h': ('skin_head_frozen' if frozen else 'skin_head'), 'k': 'cape'}, t)
     for s in range(2):
-        m[f'dish_{s}'] = model([element([7, 0, 7], [9, 6, 9], {'all': 'p'}, uv=stalk(6)), element([1, 4, 7], [15, 14, 9], {'north': 'd', 'south': 'p', 'up': 'p', 'down': 'p', 'east': 'p', 'west': 'p'}, {'angle': 45, 'axis': 'y', 'origin': [8, 8, 8]} if s else None)],
-                               {'p': 'mast', 'd': 'dish'}, 'dish')
-    m['mast_0'] = model([element([4, 0, 4], [12, 16, 12], {'north': 'm', 'south': 'm', 'east': 'm', 'west': 'm'})], {'m': 'mast'}, 'mast')
+        turn = {'angle': 45, 'axis': 'y', 'origin': [8, 8, 8]} if s else None; face = {'all': 'p', 'north': 'd', 'south': 'k'}
+        m[f'dish_{s}'] = model([element([7, 0, 8], [9, 5, 10], {'all': 'p'}), element([6, 5, 8], [10, 11, 10], {'all': 'p'}, turn),
+                                # The dish in three courses, so that its cut corners have a rim; the arm to the horn before it.
+                                element([4, 3, 7], [12, 4, 8], face, turn), element([3, 4, 7], [13, 12, 8], face, turn), element([4, 12, 7], [12, 13, 8], face, turn),
+                                element([7.5, 4.5, 3], [8.5, 5.5, 7], {'all': 'p'}, turn), element([7, 5, 2], [9, 9, 4], {'all': 'p'}, turn)],
+                               {'p': 'steel', 'd': 'dish', 'k': 'dish_back'}, 'dish')
+    # Four uprights and the lattice between them, a flat sheet on each side that shows from within as well.
+    m['mast_0'] = model([element([x, 0, z], [x + 1, 16, z + 1], {k: 'p' for k in ('north', 'south', 'east', 'west')}) for x in (4, 11) for z in (4, 11)]
+                        + [element([5, 0, z], [11, 16, z], {'north': 'm', 'south': 'm'}) for z in (4.5, 11.5)]
+                        + [element([x, 0, 5], [x, 16, 11], {'east': 'm', 'west': 'm'}) for x in (4.5, 11.5)], {'m': 'mast', 'p': 'steel'}, 'steel')
     for s in range(6):
-        m[f'bulb_{s}'] = model([element([5, 4, 5], [11, 12, 11], {'all': 'b'}), element([7, 0, 7], [9, 4, 9], {'all': 'p'}, uv=stalk(4))], {'b': f'bulb_{s}', 'p': 'mast'}, f'bulb_{s}')
+        # A lamp on the rod that runs up through all of them.
+        m[f'bulb_{s}'] = model([element([5, 4, 5], [11, 12, 11], {'all': 'b'}), element([7, 0, 7], [9, 4, 9], {'all': 'p'}), element([7, 12, 7], [9, 16, 9], {'all': 'p'})], {'b': f'bulb_{s}', 'p': 'steel'}, f'bulb_{s}')
     m['teleprompter_0'] = model([element([2, 0, 2], [14, 16, 14], {'all': 'b', 'north': 'f'})], {'b': 'zenith', 'f': 'teleprompter'}, 'teleprompter')
     m['highchair_0'] = model([element([3, 0, 3], [4, 9, 4], {'all': 'r'}), element([12, 0, 3], [13, 9, 4], {'all': 'r'}), element([3, 0, 12], [4, 9, 13], {'all': 'r'}), element([12, 0, 12], [13, 9, 13], {'all': 'r'}),
                              element([3, 9, 3], [13, 10, 13], {'all': 'r'}), element([3, 10, 12], [13, 16, 13], {'all': 'r'}), element([2, 11, 2], [14, 12, 5], {'all': 'r'})], {'r': 'highchair'}, 'highchair')
@@ -420,7 +465,23 @@ def fitting_models():
     m['wave_0'] = model([element([0, 0, 8], [16, 10, 8], {'north': 'w', 'south': 'w'})], {'w': 'wave'}, 'wave')
     m['grass_0'] = model([element([0.8, 0, 8], [15.2, 16, 8], {'north': 'g', 'south': 'g'}, {'angle': 45, 'axis': 'y', 'origin': [8, 8, 8]}), element([8, 0, 0.8], [8, 16, 15.2], {'east': 'g', 'west': 'g'}, {'angle': 45, 'axis': 'y', 'origin': [8, 8, 8]})], {'g': 'grass'}, 'grass')
     m['printouts_0'] = model([element([3, 0, 2], [13, 3, 14], {'all': 'p'})], {'p': 'printouts'}, 'printouts')
+    m.update(couch_models())
     return m
+
+
+def couch_models():
+    """One end, the middle and the other end, looking north, the back to the south."""
+    out = {}
+    for stage in range(3):
+        x0, x1 = (3 if stage == 0 else 0), (13 if stage == 2 else 16)
+        parts = [element([0, 2, 2], [16, 6, 16], {'all': 'p'}), element([0, 6, 12], [16, 16, 16], {'all': 'p', 'north': 'c'}), element([x0, 6, 1], [x1, 9, 12], {'all': 'c'})]
+        if stage != 1:
+            a = 0 if stage == 0 else 13
+            parts.append(element([a, 6, 1], [a + 3, 12, 12], {'all': 'p'}))
+            f = 1 if stage == 0 else 13
+            parts += [element([f, 0, z], [f + 2, 2, z + 2], {'all': 'w'}) for z in (3, 13)]
+        out[f'couch_{stage}'] = model(parts, {'p': 'couch', 'c': 'couch_cushion', 'w': 'walnut_dark'}, 'couch')
+    return out
 
 
 def textures():
@@ -428,9 +489,9 @@ def textures():
     t = {'walnut': walnut(), 'walnut_dark': new(base='#2a1810', seed=12, spread=3), 'zenith': new(base='#1f1a17', seed=13, spread=2), 'percy_wood': new(base='#b8986a', seed=113, spread=6),
          'percy_body': percy('body'), 'percy_head': percy('head'), 'crate': crate(), 'table': table(), 'lever': lever(False), 'lever_on': lever(True), 'breaker': breaker(False), 'breaker_on': breaker(True),
          'bulkhead': bulkhead(False), 'bulkhead_open': bulkhead(True), 'chest': chest(False), 'chest_open': chest(True), 'burlap': burlap(False, 'legs'), 'burlap_frozen': burlap(True, 'legs'),
-         'skin_head': burlap(False, 'head'), 'skin_head_frozen': burlap(True, 'head'), 'cape': velvet(), 'dish': dish(), 'mast': mast(), 'teleprompter': teleprompter(), 'curtain': curtain(),
+         'skin_head': burlap(False, 'head'), 'skin_head_frozen': burlap(True, 'head'), 'cape': velvet(), 'dish': dish(), 'dish_back': dish(True), 'mast': mast(), 'steel': steel(), 'teleprompter': teleprompter(), 'curtain': curtain(),
          'monitor': monitor(False), 'monitor_marquee': monitor(True), 'highchair': highchair(), 'strings': strings(), 'flat': flat(), 'brace': brace(), 'wave': wave(), 'spot': spot(False), 'spot_on': spot(True),
-         'grass': grass(), 'printouts': printouts()}
+         'grass': grass(), 'printouts': printouts(), 'couch': couch(False), 'couch_cushion': couch(True)}
     for c in range(4):
         t[f'receiver_{c}'] = receiver(c); t[f'crt_{c}'] = crt(c); t[f'lamp_{c}'] = lamp(c)
     for s in range(6):
@@ -442,8 +503,8 @@ def textures():
 
 
 KINDS = ['receiver', 'crt', 'percy', 'crate', 'lamp', 'lever', 'breaker', 'bulkhead', 'chest', 'skin', 'arm', 'dish', 'mast', 'bulb', 'teleprompter', 'curtain', 'monitor', 'highchair', 'strings',
-         'flat', 'brace', 'wave', 'spot', 'grass', 'printouts', 'table']
-STAGES = {'receiver': 4, 'crt': 4, 'lamp': 4, 'skin': 6, 'bulb': 6, 'percy': 2, 'lever': 2, 'breaker': 2, 'bulkhead': 2, 'chest': 2, 'arm': 2, 'curtain': 2, 'monitor': 2, 'spot': 2}
+         'flat', 'brace', 'wave', 'spot', 'grass', 'printouts', 'table', 'couch']
+STAGES = {'receiver': 4, 'crt': 4, 'lamp': 4, 'skin': 6, 'bulb': 6, 'percy': 2, 'lever': 2, 'breaker': 2, 'bulkhead': 2, 'chest': 2, 'arm': 2, 'curtain': 2, 'monitor': 2, 'spot': 2, 'couch': 3}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 ITEMS = ('dead_air_tube', 'dead_air_breaker')
 

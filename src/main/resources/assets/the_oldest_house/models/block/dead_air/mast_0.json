@@ -3,7 +3,8 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "m": "the_oldest_house:block/dead_air/mast",
-    "particle": "the_oldest_house:block/dead_air/mast"
+    "p": "the_oldest_house:block/dead_air/steel",
+    "particle": "the_oldest_house:block/dead_air/steel"
   },
   "elements": [
     {
@@ -13,9 +14,113 @@
         4
       ],
       "to": [
+        5,
+        16,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#p"
+        },
+        "south": {
+          "texture": "#p"
+        },
+        "east": {
+          "texture": "#p"
+        },
+        "west": {
+          "texture": "#p"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        0,
+        11
+      ],
+      "to": [
+        5,
+        16,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#p"
+        },
+        "south": {
+          "texture": "#p"
+        },
+        "east": {
+          "texture": "#p"
+        },
+        "west": {
+          "texture": "#p"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        16,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#p"
+        },
+        "south": {
+          "texture": "#p"
+        },
+        "east": {
+          "texture": "#p"
+        },
+        "west": {
+          "texture": "#p"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        0,
+        11
+      ],
+      "to": [
         12,
         16,
         12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#p"
+        },
+        "south": {
+          "texture": "#p"
+        },
+        "east": {
+          "texture": "#p"
+        },
+        "west": {
+          "texture": "#p"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        0,
+        4.5
+      ],
+      "to": [
+        11,
+        16,
+        4.5
       ],
       "faces": {
         "north": {
@@ -23,7 +128,61 @@
         },
         "south": {
           "texture": "#m"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        0,
+        11.5
+      ],
+      "to": [
+        11,
+        16,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#m"
         },
+        "south": {
+          "texture": "#m"
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        0,
+        5
+      ],
+      "to": [
+        4.5,
+        16,
+        11
+      ],
+      "faces": {
+        "east": {
+          "texture": "#m"
+        },
+        "west": {
+          "texture": "#m"
+        }
+      }
+    },
+    {
+      "from": [
+        11.5,
+        0,
+        5
+      ],
+      "to": [
+        11.5,
+        16,
+        11
+      ],
+      "faces": {
         "east": {
           "texture": "#m"
         },

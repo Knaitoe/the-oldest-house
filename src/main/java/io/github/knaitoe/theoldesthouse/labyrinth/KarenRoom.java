@@ -45,6 +45,13 @@ public final class KarenRoom {
             for (int y = 1; y <= 2; y++) { set(l, b, -9, y, z, air);set(l, b, -10, y, z, Blocks.GLASS_PANE.defaultBlockState().setValue(IronBarsBlock.NORTH, true).setValue(IronBarsBlock.SOUTH, true)); }
             set(l, b, -10, 0, z, paper);set(l, b, -10, 3, z, paper);set(l, b, -9, 0, z, Blocks.BIRCH_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
         }
+        // 0.4.827: the wall closed round each pane, and a night beyond it. The room stands in open dark, and the brick of the next room
+        // along had looked in at both.
+        for (int z0 : new int[]{-6, -12}) {
+            for (int y = 0; y <= 3; y++) for (int z : new int[]{z0 - 1, z0 + 2}) set(l, b, -10, y, z, paper);
+            box(l, b, -12, 0, z0 - 1, -11, 3, z0 + 2, Blocks.BLACK_CONCRETE.defaultBlockState());
+            box(l, b, -11, 1, z0, -11, 2, z0 + 1, air);
+        }
         // Between them, the bookshelves; a fern in the corner by the door.
         for (int z : new int[]{-8, -9}) for (int y = 0; y <= 1; y++) set(l, b, -8, y, z, Blocks.BOOKSHELF.defaultBlockState());
         set(l, b, -8, 0, -2, Blocks.POTTED_FERN.defaultBlockState());

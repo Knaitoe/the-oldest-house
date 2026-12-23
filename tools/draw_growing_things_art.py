@@ -422,6 +422,10 @@ def fitting_models():
     m['washing_2'] = model(hanging('w', 2, 14, 5), {'w': 'towel', 't': 'twine', 'p': 'post'}, 'towel')
     m['washing_3'] = model(hanging('w', 4, 12, 4), {'w': 'dress', 't': 'twine', 'p': 'post'}, 'dress')
     m['line_0'] = model([element([0, 15, 7.75], [16, 15.5, 8.25], {'all': 't'})], {'t': 'twine'}, 'twine')
+    # 0.4.827: its posts, the line made fast to the head of each; it had stopped short of two plain fence posts.
+    m['line_1'] = model([element([6, 0, 6], [10, 16, 10], {'all': 'p'}), element([10, 15, 7.75], [16, 15.5, 8.25], {'all': 't'}),
+                         element([5.75, 14.75, 5.75], [10.25, 15.5, 10.25], {'all': 't'})], {'p': 'post', 't': 'twine'}, 'post')
+    m['line_2'] = model([element([6, 0, 6], [10, 16, 10], {'all': 'p'})], {'p': 'post'}, 'post')
     # The kitchen table, two blocks long east to west: the west half (0) and the east half (1), oilcloth over the top.
     def table(east, top, leg, height=14, inset=1):
         lx = 15 - inset - 2 if east else inset
@@ -459,7 +463,7 @@ def fitting_models():
 
 
 KINDS = ['shoot', 'steps', 'floor', 'frame', 'washing', 'line', 'table', 'up_table', 'counter', 'spade', 'note', 'drawing', 'basket']
-STAGES = {'shoot': 4, 'steps': 3, 'floor': 4, 'frame': 3, 'washing': 4, 'table': 2, 'up_table': 2, 'basket': 2}
+STAGES = {'shoot': 4, 'steps': 3, 'floor': 4, 'frame': 3, 'washing': 4, 'line': 3, 'table': 2, 'up_table': 2, 'basket': 2}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 MAX_STAGE = 4
 NAMES = {'growing_fitting': 'Barretts\' Fitting'}

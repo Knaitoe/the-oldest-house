@@ -787,7 +787,7 @@
       "model": "the_oldest_house:block/polaroid/projector_1"
     },
     "facing=north,kind=projector,stage=2": {
-      "model": "the_oldest_house:block/polaroid/projector_0"
+      "model": "the_oldest_house:block/polaroid/projector_2"
     },
     "facing=north,kind=projector,stage=3": {
       "model": "the_oldest_house:block/polaroid/projector_0"
@@ -801,7 +801,7 @@
       "y": 90
     },
     "facing=east,kind=projector,stage=2": {
-      "model": "the_oldest_house:block/polaroid/projector_0",
+      "model": "the_oldest_house:block/polaroid/projector_2",
       "y": 90
     },
     "facing=east,kind=projector,stage=3": {
@@ -817,7 +817,7 @@
       "y": 180
     },
     "facing=south,kind=projector,stage=2": {
-      "model": "the_oldest_house:block/polaroid/projector_0",
+      "model": "the_oldest_house:block/polaroid/projector_2",
       "y": 180
     },
     "facing=south,kind=projector,stage=3": {
@@ -833,7 +833,7 @@
       "y": 270
     },
     "facing=west,kind=projector,stage=2": {
-      "model": "the_oldest_house:block/polaroid/projector_0",
+      "model": "the_oldest_house:block/polaroid/projector_2",
       "y": 270
     },
     "facing=west,kind=projector,stage=3": {

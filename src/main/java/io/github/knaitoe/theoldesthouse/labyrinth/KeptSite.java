@@ -155,12 +155,15 @@ public final class KeptSite {
         for(int z=CAVE_N-1;z<=CAVE_S+1;z++)for(int x=-10;x<=10;x++)for(int y=0;y<=7;y++){
             var at=b.offset(x,y,z);if(!BuildBlocks.state(l,at).is(casing))continue;
             Direction open=null;
-            for(var d:Direction.Plane.HORIZONTAL){var n=at.relative(d);int nz=n.getZ()-b.getZ();if(nz<=CAVE_S&&nz>=CAVE_N&&BuildBlocks.state(l,n).isAir()){open=d;break;}}
+            for(var d:Direction.Plane.HORIZONTAL){var n=at.relative(d);int nz=n.getZ()-b.getZ();var there=BuildBlocks.state(l,n);
+                // 0.4.827: an icicle hangs in the open too; the casing behind one was left bare, and the icicle stood off its rime.
+                if(nz<=CAVE_S&&nz>=CAVE_N&&(there.isAir()||KeptBlock.is(there,KeptBlock.Kind.ICICLE))){open=d;break;}}
             if(open==null)continue;
             if(y<=2&&hash(x,z)%3==0)BuildBlocks.set(l,at,fit(KeptBlock.Kind.CABINET,open,1),F);
             else BuildBlocks.set(l,at,mat("rime"),F);
         }
-        for(int z=CAVE_S-3;z>=CAVE_N+2;z-=6)set(l,b,0,4,z,fit(KeptBlock.Kind.TUBE,Direction.NORTH));
+        // 0.4.827: each lamp close under the cave's own roof, which rises and falls; where it was high they had hung on nothing.
+        for(int z=CAVE_S-3;z>=CAVE_N+2;z-=6){int y=4;while(y<7&&BuildBlocks.state(l,b.offset(0,y+1,z)).isAir())y++;set(l,b,0,y,z,fit(KeptBlock.Kind.TUBE,Direction.NORTH));}
     }
 
     /** A thicket of wire too dense to push through, with one crawl under it. */

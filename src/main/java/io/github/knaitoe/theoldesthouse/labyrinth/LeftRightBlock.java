@@ -37,13 +37,13 @@ public final class LeftRightBlock extends HorizontalDirectionalBlock {
     public static BlockState of(Kind kind,Direction facing,int stage){return LeftRightRegistry.FITTING.get().defaultBlockState().setValue(KIND,kind).setValue(FACING,facing).setValue(STAGE,stage);}
     public static boolean is(BlockState s,Kind kind){return s.is(LeftRightRegistry.FITTING.get())&&s.getValue(KIND)==kind;}
     public static Kind kind(BlockState s){return s.is(LeftRightRegistry.FITTING.get())?s.getValue(KIND):null;}
-    public static int stages(Kind k){return switch(k){case SIGN_L,SIGN_R,SEDAN,PAYPHONE->4;case DORMER->3;case RADIO,LAMP,FLUORESCENT,KEY_HOOK,GATE,WAGON,TAILGATE,MARJORIE->2;default->1;};}
+    public static int stages(Kind k){return switch(k){case SIGN_L,SIGN_R,SEDAN,PAYPHONE->4;case DORMER,LAMP->3;case RADIO,FLUORESCENT,KEY_HOOK,GATE,WAGON,TAILGATE,MARJORIE->2;default->1;};}
     @Override protected MapCodec<? extends HorizontalDirectionalBlock> codec(){return CODEC;}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(FACING,KIND,STAGE);}
     public static int light(BlockState s){
         int stage=s.getValue(STAGE);
         return switch(s.getValue(KIND)){
-            case LAMP->stage==0?12:0;
+            case LAMP->stage==1?0:12;
             case FLUORESCENT->stage==0?10:0;
             case DORMER->stage==1?9:stage==2?5:0;
             case FLARE->15;
@@ -76,7 +76,8 @@ public final class LeftRightBlock extends HorizontalDirectionalBlock {
             case JERSEY->box(f,0,0,3,16,13,13);
             case GANTRY->Block.box(0,4,4,16,12,12);
             case SIGN_L,SIGN_R->box(f,0,0,14,16,16,16);
-            case LAMP->Block.box(4,8,4,12,16,12);
+            // On an arm from the post behind it, or (stage 2) on a stem from the gantry over it.
+            case LAMP->stage==2?Shapes.or(Block.box(4,8,4,12,16,12),Block.box(7,16,7,9,20,9)):Shapes.or(Block.box(4,8,4,12,16,12),box(f,7,13,12,9,15,23));
             case FLUORESCENT->Block.box(2,13,6,14,16,10);
             case ARM->Block.box(7,0,7,9,16,9);
             case SEDAN,BARRICADE,WAGON->Shapes.block();

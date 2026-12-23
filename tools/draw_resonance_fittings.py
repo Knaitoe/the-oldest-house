@@ -83,7 +83,22 @@ def model(elements, textures, particle):
 
 
 def pipe_along_z(tex):
-    return [element([5, 5, 0], [11, 11, 16], {'north': tex, 'south': tex, 'east': tex, 'west': tex, 'up': tex, 'down': tex})]
+    return [element([5, 5, 0], [11, 11, 16], {'north': tex, 'south': tex, 'east': tex, 'west': tex, 'up': tex, 'down': tex})] + sleeves(tex, 2)
+
+
+def sleeves(tex, axis):
+    """0.4.827: each run's thinner sleeve, five pixels past both ends of its block. Along a run it is hidden inside the next pipe; where a
+    run meets one that crosses it, or a drum, it closes the gap between the two, which had been left open at every corner."""
+    out = []
+    for a, b in ((-5, 0), (16, 21)):
+        lo, hi = [5.5, 5.5, 5.5], [10.5, 10.5, 10.5]
+        lo[axis], hi[axis] = a, b
+        ends = ('north', 'south') if axis == 2 else ('down', 'up')
+        faces = {k: tex for k in ('north', 'south', 'east', 'west', 'up', 'down') if k != ends[a < 0]}
+        long = [0, 5.5, 5, 10.5] if axis == 2 else [5.5, 0, 10.5, 5]
+        out.append(element(lo, hi, faces, uv={**{k: long for k in faces}, **({'up': [5.5, 0, 10.5, 5], 'down': [5.5, 0, 10.5, 5]} if axis == 2 else {}),
+                                              **{k: [5.5, 5.5, 10.5, 10.5] for k in ends if k in faces}}))
+    return out
 
 
 def fitting_models():
@@ -94,7 +109,7 @@ def fitting_models():
                                {'f': f'drum_{s}', 'i': 'iron'}, 'iron')
     for s in range(2):
         m[f'pipe_{s}'] = model(pipe_along_z('b'), {'b': f'brass_{s}'}, f'brass_{s}')
-        m[f'riser_{s}'] = model([element([5, 0, 5], [11, 16, 11], {'all': 'b'})], {'b': f'brass_{s}'}, f'brass_{s}')
+        m[f'riser_{s}'] = model([element([5, 0, 5], [11, 16, 11], {'all': 'b'})] + sleeves('b', 1), {'b': f'brass_{s}'}, f'brass_{s}')
         # A valve: a fatter body on the run, a spindle and a wheel; the handle bar along the run when open, across when shut.
         bar = element([7, 13, 3], [9, 14, 13], {'all': 'w'}) if s == 1 else element([3, 13, 7], [13, 14, 9], {'all': 'w'})
         m[f'valve_{s}'] = model(pipe_along_z('b') + [element([4, 4, 5], [12, 12, 11], {'all': 'i'}), element([7, 12, 7], [9, 13, 9], {'all': 'i'}), bar],

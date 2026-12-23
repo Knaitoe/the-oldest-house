@@ -44,7 +44,8 @@ public final class StateRouteBlock extends HorizontalDirectionalBlock {
         return switch(s.getValue(KIND)){
             case MAILBOX->Block.box(3,0,2,13,14,14);
             case SHIELD,MILE,POLE,POST->Block.box(6,0,6,10,16,10);
-            case LAMP->Block.box(3,10,3,13,16,13);
+            // The top of the pole, and the arm it holds out over the road.
+            case LAMP->Shapes.or(Block.box(7,0,7,9,15,9),switch(s.getValue(FACING)){case EAST->Block.box(9,13,7,16,15,9);case WEST->Block.box(0,13,7,7,15,9);case SOUTH->Block.box(7,13,9,9,15,16);default->Block.box(7,13,0,9,15,7);});
             case CHAIN->switch(s.getValue(FACING)){case EAST,WEST->Block.box(7,0,0,9,16,16);default->Block.box(0,0,7,16,16,9);};
             case CORN->Block.box(2,0,2,14,16,14);
         };

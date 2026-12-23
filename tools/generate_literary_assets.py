@@ -95,6 +95,7 @@ for kind,els in base.items():
   if kind=='coffin':elements.append(cube([1,8,0],[15,9,16],rot=None if stage else {'origin':[1,8,0],'axis':'z','angle':-45}))
   model={'textures':tex,'elements':elements,'ambientocclusion':True}
   if kind=='camera':
+   if stage:continue  # The camcorder, the trail camera and its strap are drawn by tools/draw_rock_cameras.py (0.4.827).
    from draw_optical_fittings import camera_model
    model=camera_model(elements,tex)
   name='literary_'+kind+'_'+str(stage);write('models/block/'+name+'.json',model)

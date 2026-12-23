@@ -76,7 +76,7 @@ public final class LeftRightRoad {
     }
     private static void lamp(ServerLevel l,BlockPos b,int x,int z,int lean){
         for(int y=0;y<=4;y++)set(l,b,x,y,z,Blocks.IRON_BARS.defaultBlockState());
-        set(l,b,x,5,z,Blocks.IRON_BARS.defaultBlockState());set(l,b,x+lean,5,z,fit(LAMP,Direction.NORTH));
+        set(l,b,x,5,z,Blocks.IRON_BARS.defaultBlockState());set(l,b,x+lean,5,z,fit(LAMP,lean<0?Direction.WEST:Direction.EAST));
     }
     /** The Bristol Ferry toll: the booth on its island, the canopy and its tubes, the drop-arm gates raised. */
     private static void toll(ServerLevel l,BlockPos b){
@@ -101,7 +101,7 @@ public final class LeftRightRoad {
         for(int x:new int[]{-12,12})box(l,b,x,0,FORK_Z,x,6,FORK_Z,mat("concrete"));
         for(int x=-11;x<=11;x++)set(l,b,x,6,FORK_Z,fit(GANTRY,Direction.SOUTH));
         signs(l,b,0);
-        for(int x:new int[]{-3,3})set(l,b,x,5,FORK_Z,fit(LAMP,Direction.NORTH));
+        for(int x:new int[]{-3,3})set(l,b,x,5,FORK_Z,fit(LAMP,Direction.NORTH,2));
         for(int z=DIVIDER_END-1;z>=FAR_Z;z--)for(int x=-2;x<=2;x++)for(int y=0;y<=4;y++)set(l,b,x,y,z,(x==0&&Math.floorMod(z,5)==0&&y<4)?Blocks.SPRUCE_LOG.defaultBlockState():leaves());
     }
     static void signs(ServerLevel l,BlockPos b,int sector){
@@ -127,7 +127,7 @@ public final class LeftRightRoad {
             for(int y=0;y<=5;y++)set(l,b,x,y,z,edge?leaves():AIR);
         }
         for(int x=SAC_X0;x<=SAC_X1;x++)for(int z=SAC_Z0;z<=SAC_Z0+2;z++)for(int y=0;y<=2;y++)set(l,b,x,y,z,Math.floorMod(x+y*3+z,4)==0?fit(SEDAN,Direction.NORTH,Math.floorMod(x+z,4)):fit(BARRICADE,Direction.NORTH));
-        for(int z=-14;z>=-38;z-=8)for(int x:new int[]{SAC_X0,SAC_X1}){for(int y=0;y<=4;y++)set(l,b,x,y,z,Blocks.IRON_BARS.defaultBlockState());set(l,b,x+(x==SAC_X0?1:-1),5,z,fit(LAMP,Direction.NORTH,1));}
+        for(int z=-14;z>=-38;z-=8)for(int x:new int[]{SAC_X0,SAC_X1}){for(int y=0;y<=5;y++)set(l,b,x,y,z,Blocks.IRON_BARS.defaultBlockState());set(l,b,x+(x==SAC_X0?1:-1),5,z,fit(LAMP,x==SAC_X0?Direction.EAST:Direction.WEST,1));}
         set(l,b,31,0,-21,fit(SEDAN,Direction.EAST,2));set(l,b,32,0,-21,fit(SEDAN,Direction.EAST,2));set(l,b,39,0,-30,fit(SEDAN,Direction.NORTH,1));set(l,b,39,0,-31,fit(SEDAN,Direction.NORTH,1));
     }
     /** The maintenance shed beside the toll, whose door is the way on. */

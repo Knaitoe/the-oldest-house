@@ -175,7 +175,9 @@ public final class Landscapes {
             if (get(l, b, x + dx, ground + y, z + dz).isAir()) set(l, b, x + dx, ground + y, z + dz, log.defaultBlockState());
         }
         if (type == 3) {
-            if (get(l, b, x + 1, ground + height - 1, z).isAir()) set(l, b, x + 1, ground + height - 1, z, Blocks.SPRUCE_FENCE.defaultBlockState());
+            // 0.4.827: the branch grows out of the trunk's leaning upper half and is joined to it; it had hung beside a leaning trunk.
+            int bx = x + leanX + 1, bz = z + leanZ;
+            if (get(l, b, bx, ground + height - 1, bz).isAir()) set(l, b, bx, ground + height - 1, bz, Blocks.SPRUCE_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true));
             return;
         }
         int low = type == 0 ? height / 2 : height - 3;
