@@ -61,6 +61,7 @@ public final class SceneReviewTests {
     @AfterBatch(batch="review_witch") public static void witchDone(ServerLevel l){cleanup();}
     @AfterBatch(batch="review_archive") public static void archiveDone(ServerLevel l){cleanup();}
     @AfterBatch(batch="review_fan") public static void fanDone(ServerLevel l){cleanup();}
+    @AfterBatch(batch="review_fan_way_on") public static void fanWayOnDone(ServerLevel l){cleanup();}
     @AfterBatch(batch="review_hunter_cover") public static void hunterCoverDone(ServerLevel l){cleanup();}
     @AfterBatch(batch="review_witch_interval") public static void witchIntervalDone(ServerLevel l){cleanup();}
     @AfterBatch(batch="review_source_custody") public static void sourceCustodyDone(ServerLevel l){cleanup();}
@@ -282,6 +283,41 @@ public final class SceneReviewTests {
         h.assertTrue(f.level.getBlockState(f.base.offset(-9,2,-19)).is(LiteraryRegistry.SIDING.get())&&f.level.getBlockState(f.base.offset(LiteraryRooms.FAN)).is(LiteraryRegistry.PROP.get()),"the new compact wall preserves the actual fan interaction address");
         f.source(owner);h.assertTrue(f.own(owner).getBoolean("Read_Source")&&!f.own(peer).getBoolean("Read_Source")&&WitnessAccount.count(f.data(),owner.getUUID())==0,"the themed source still opens the personal original and arrival supplies confer no resolution");f.done();
     });}
+
+    /**
+     * 0.4.827: the fan room's last pass lays a second set of walls inside the first. The wall across the back shut the way on away behind
+     * it, and the one across the front stopped a block short at both ends: a reader found their way out, if at all, by squeezing round
+     * behind the set. What already stood in the walls' line stayed there, each thing in a hole of its own.
+     */
+    @GameTest(template="empty",batch="review_fan_way_on",timeoutTicks=2400)
+    public static void theFanRoomsWayOnOpensOffTheRoomItself(GameTestHelper h){run(h,LabyrinthPlace.ELK_FAN,555500,f->{
+        var l=f.level;h.assertTrue(LabyrinthBuilder.buildOne(l.getServer(),f.place)&&f.data().state(SceneHuntReview.STATE).getBoolean(f.origin.asLong()+":"+f.place.id()),"the room is built as play builds it, its last pass with it");
+        h.assertTrue(l.getBlockState(f.base.offset(4,0,-28)).getBlock() instanceof DoorBlock,"the way on stands in the far wall");
+        // Where somebody on their feet gets to from the middle of the room, and from the hall one comes in by. The floor is flat.
+        var room=walked(f,new BlockPos(0,0,-10));var hall=walked(f,new BlockPos(0,0,-3));
+        h.assertTrue(room.contains(new BlockPos(4,0,-27)),"the way on can be walked to");
+        var behind=new ArrayList<>(hall);behind.removeIf(at->Math.abs(at.getX())<10||at.getZ()>-7);
+        h.assertTrue(behind.isEmpty(),"and nobody walks round behind the walls: "+behind);
+        var holes=new ArrayList<String>();
+        java.util.function.Consumer<BlockPos> whole=rel->{var s=l.getBlockState(f.base.offset(rel));if(!s.isCollisionShapeFullBlock(l,f.base.offset(rel)))holes.add(rel.toShortString()+" "+s.getBlock().getDescriptionId());};
+        for(int y=0;y<=8;y++){
+            for(int z=-25;z<=-7;z++)for(int x:new int[]{-9,9})whole.accept(new BlockPos(x,y,z));
+            for(int x=-10;x<=10;x++)if(Math.abs(x)>1||y>2)whole.accept(new BlockPos(x,y,-7));
+            for(int x=-9;x<=9;x++)if(x<3||x>5||y>2)whole.accept(new BlockPos(x,y,-25));
+        }
+        for(int x=-8;x<=8;x++)for(int z=-24;z<=-8;z++)whole.accept(new BlockPos(x,8,z));
+        h.assertTrue(holes.isEmpty(),"the room's walls and ceiling are whole: "+holes);
+        f.done();
+    });}
+    /** Every cell of the floor a reader on their feet can get to from one, by the four sides, with every door shut. */
+    private static Set<BlockPos> walked(Fixture f,BlockPos from){
+        var seen=new HashSet<BlockPos>();var next=new ArrayDeque<BlockPos>(List.of(from));var r=f.place.room();
+        while(!next.isEmpty()){var at=next.poll();var cell=f.base.offset(at);
+            if(at.getX()<r.minX()||at.getX()>r.maxX()||at.getZ()<r.minZ()||at.getZ()>r.maxZ()||seen.contains(at)||f.level.getBlockState(cell).getBlock() instanceof DoorBlock||!f.level.noCollision(new AABB(cell.getX()+.2,cell.getY()+.1,cell.getZ()+.2,cell.getX()+.8,cell.getY()+1.8,cell.getZ()+.8)))continue;
+            seen.add(at);for(var d:Direction.Plane.HORIZONTAL)next.add(at.relative(d));
+        }
+        return seen;
+    }
 
     @GameTest(template="empty",batch="review_cabin_surface",timeoutTicks=2400)
     public static void raisedCabinSurfaceKeepsTheOriginalAndWaitsForALivingStayPet(GameTestHelper h){run(h,LabyrinthPlace.END_WORLD_CABIN,557640,f->{

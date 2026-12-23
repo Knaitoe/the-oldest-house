@@ -740,6 +740,11 @@ public final class SceneCraft {
         };
     }
 
+    /** The rooms the chandeliers are spaced over: a scene's own, but for the fan room, which is two rooms once its last walls are up. */
+    private List<Rect> lit() {
+        return scene == LabyrinthPlace.ELK_FAN ? List.of(new Rect(-8, 8, -24, -8, 0, 9), new Rect(-11, 11, -6, 0, 0, 9)) : rooms();
+    }
+
     /** The lanterns each room was authored with; every other hanging lantern came from the generic lighting pass. */
     private List<BlockPos> authoredLamps() {
         return switch (scene) {
@@ -785,7 +790,7 @@ public final class SceneCraft {
         double allowed = ScenePolish.darkAllowed(scene);
         if (ScenePolish.darkFraction(l, b, scene) <= allowed) return;
         Block metal = scene == LabyrinthPlace.USHER || scene == LabyrinthPlace.CRIMSON_HALL ? Blocks.IRON_BARS : Blocks.DARK_OAK_FENCE;
-        for (Rect room : rooms()) {
+        for (Rect room : lit()) {
             if (room.h() < 5) continue;
             int nx = Math.max(1, (int) Math.round((room.x1() - room.x0()) / 8.0)), nz = Math.max(1, (int) Math.round((room.z1() - room.z0()) / 8.0));
             for (int i = 0; i < nx; i++)
@@ -1024,22 +1029,24 @@ public final class SceneCraft {
     }
 
     private void fan() {
+        // 0.4.827: by the time anybody sees this room it ends at x -9 and 9 and at z -25 (SceneHuntReview lays those walls last), so
+        // nothing of it stands in their line.
         // The free-standing hearth becomes a chimney with a mantel.
         for (int y = 3; y < 9; y++) for (int x = 7; x <= 8; x++) put(x, y, -23, Blocks.STONE_BRICKS);
-        for (int x = 6; x <= 9; x++) put(x, 3, -22, slab(Blocks.STONE_BRICK_SLAB, SlabType.TOP));
-        for (int x : new int[]{6, 9}) put(x, 4, -22, candle(2));
+        for (int x = 6; x <= 8; x++) put(x, 3, -22, slab(Blocks.STONE_BRICK_SLAB, SlabType.TOP));
+        for (int x : new int[]{6, 8}) put(x, 4, -22, candle(2));
         // A sofa and a footstool facing the fire.
         rug(5, 9, -21, -16, 0, BROWN);
         for (int x = 6; x <= 8; x++) seat(x, 0, -18, BLUE_SOFA, Direction.NORTH);
         seat(7, 0, -20, FOOTSTOOL, Direction.NORTH);
         // The armchair gets a lamp table; the kitchen table gets stools.
         piece(-7, 0, -22, BEDSIDE_TABLE, Direction.EAST, SceneDetailBlock.Kind.TABLE_LAMP);
-        lamp(-9, 0, -23);
+        lamp(-8, 0, -23);
         seat(-6, 0, -13, KITCHEN_STOOL, Direction.WEST);
         seat(-7, 0, -12, KITCHEN_STOOL, Direction.NORTH);
         seat(-7, 0, -14, KITCHEN_STOOL, Direction.SOUTH);
         shelves(-10, -9, Direction.SOUTH, 6, Direction.WEST, 0, 2);
-        lamp(9, 0, -14);
+        lamp(8, 0, -13);
     }
 
     private void confession() {

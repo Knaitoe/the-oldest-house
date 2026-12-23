@@ -88,18 +88,24 @@ public final class SceneHuntReview {
         if(p==LabyrinthPlace.END_WORLD_CABIN&&l.getBlockEntity(b.offset(-8,0,-31)) instanceof LecternBlockEntity old&&!old.getBook().isEmpty())return old.getBook().copy();
         return p==LabyrinthPlace.ZAMPANO_COURTYARD?NovelTexts.archive():LiteraryTexts.source(p);
     }
+    /** Where the fan room's back wall opens: the way on ({@link OnwardPlacements}) with a block to either side of it. */
+    private static boolean onward(int x){return x>=3&&x<=5;}
     private static boolean fan(ServerLevel l,BlockPos b){boolean ready=true;
         // A smaller drawing room and three-wide connecting hall retain every interaction address.
         for(int y=0;y<=8;y++)for(int z=-25;z<=-7;z++)for(int x:new int[]{-9,9}){
             var at=b.offset(x,y,z);var s=BuildBlocks.state(l,at);
             if(s.isAir()||s.is(HouseBlocks.SCENE_DETAIL.get())||s.is(Blocks.DARK_OAK_SLAB))ready&=set(l,at,LiteraryRegistry.SIDING.get().defaultBlockState());
         }
-        for(int x=-9;x<=9;x++)for(int y=0;y<=8;y++)for(int z:new int[]{-25,-7}){
-            if(z==-7&&Math.abs(x)<=1&&y<3)continue;var at=b.offset(x,y,z);var s=BuildBlocks.state(l,at);
-            if(s.isAir()||s.is(HouseBlocks.SCENE_DETAIL.get()))ready&=set(l,at,LiteraryRegistry.SIDING.get().defaultBlockState());
+        // 0.4.827: the wall across the front runs on to the old side walls, so nobody sees or walks round behind the new ones, and the wall
+        // across the back opens on the way on, by a passage as deep as the gap it left. It had shut that door away for good.
+        for(int x=-10;x<=10;x++)for(int y=0;y<=8;y++)for(int z:new int[]{-25,-7}){
+            if(z==-7&&Math.abs(x)<=1&&y<3||z==-25&&(Math.abs(x)>9||onward(x)&&y<3))continue;var at=b.offset(x,y,z);var s=BuildBlocks.state(l,at);
+            if(s.isAir()||s.is(HouseBlocks.SCENE_DETAIL.get())||s.is(Blocks.DARK_OAK_SLAB))ready&=set(l,at,LiteraryRegistry.SIDING.get().defaultBlockState());
         }
+        for(int z=-27;z<=-26;z++)for(int x=2;x<=6;x++)for(int y=0;y<=3;y++)if(y==3||!onward(x))ready&=set(l,b.offset(x,y,z),LiteraryRegistry.SIDING.get().defaultBlockState());
         for(int x=-8;x<=8;x++)for(int z=-24;z<=-8;z++){
-            var at=b.offset(x,8,z);if(BuildBlocks.state(l,at).isAir())ready&=set(l,at,Blocks.BIRCH_PLANKS.defaultBlockState());
+            // Through the old ceiling the lamps and the fan hang on chains; the new one is under it, and they hang from that.
+            var at=b.offset(x,8,z);var s=BuildBlocks.state(l,at);if(s.isAir()||s.is(Blocks.CHAIN))ready&=set(l,at,Blocks.BIRCH_PLANKS.defaultBlockState());
         }
         for(int z:new int[]{-10,-14,-21})for(int y=1;y<=3;y++){
             ready&=add(l,b.offset(-8,y,z),VignetteDetailBlock.state(FAN_WALLPAPER,Direction.EAST));
