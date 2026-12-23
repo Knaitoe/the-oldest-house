@@ -138,7 +138,7 @@ public final class ArcheryRanges {
     /** Whether an arrow still belongs to a sitting at its target (one that does not is gone). */
     static boolean knows(RangeArrow a){var r=a.target==null?null:RANGES.get(GlobalPos.of(a.level().dimension(),a.target));return r!=null&&r.sitting==a.sitting;}
     /** An arrow has come down: in the face, in the straw or wide of it. */
-    static void landed(RangeArrow a,Ring ring,double distance,boolean stays){
+    static void landed(RangeArrow a,Ring ring,double distance){
         if(!(a.level() instanceof ServerLevel l)||a.target==null)return;var r=at(l,a.target);if(r==null||!r.flying.remove(a))return;
         r.standing.add(a);r.ready=l.getGameTime()+PAUSE;int who=a.place();
         if(!r.pair()||r.game==null){
@@ -195,8 +195,8 @@ public final class ArcheryRanges {
             var b=l==null||!Chunks.here(l,r.at.pos())?null:l.getBlockState(r.at.pos());
             if(b==null||!ArcheryTargetBlock.is(b)||b.getValue(ArcheryTargetBlock.FACING)!=r.facing){r.takeAll(s);clear(r);it.remove();continue;}
             long now=l.getGameTime();
-            // One that went out of the world on its way is wide like any other.
-            for(var a:List.copyOf(r.flying))if(a.isRemoved())landed(a,Ring.MISS,0,false);
+            // One that went out of the world on its way, or on and on, is wide like any other.
+            for(var a:List.copyOf(r.flying))if(a.lost(now)){a.discard();landed(a,Ring.MISS,0);}
             if(r.count&&now>=r.ready)pull(l,r);
             turns(l,r);
             if(s.getTickCount()%10!=0)continue;

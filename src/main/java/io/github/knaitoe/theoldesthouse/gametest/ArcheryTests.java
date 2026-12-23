@@ -62,13 +62,15 @@ public final class ArcheryTests {
     /** Its ground, held for as long as a case runs: an arrow flies only where the world ticks, and a test's players hold nothing by standing there. */
     private static final List<NativeTestChunks> held=new ArrayList<>();
     /** A floor of its own, high over the rows the cases stand in; the target stands at its west end and looks east. */
-    private static BlockPos ground(GameTestHelper h){
-        var l=h.getLevel();var at=h.absolutePos(new BlockPos(1,90,1));var c=new NativeTestChunks();held.add(c);c.hold(l,new AABB(at).inflate(20,4,6));
+    private static BlockPos ground(GameTestHelper h){return ground(h,90);}
+    private static BlockPos ground(GameTestHelper h,int up){
+        var l=h.getLevel();var at=h.absolutePos(new BlockPos(1,up,1));var c=new NativeTestChunks();held.add(c);c.hold(l,new AABB(at).inflate(20,4,6));
         for(int x=-3;x<=20;x++)for(int z=-4;z<=4;z++){l.setBlock(at.offset(x,-1,z),Blocks.STONE.defaultBlockState(),2);for(int y=0;y<6;y++)l.setBlock(at.offset(x,y,z),Blocks.AIR.defaultBlockState(),2);}
         return at;
     }
     private static Runnable ticks(GameTestHelper h,BlockPos at){return ()->h.assertTrue(held.stream().allMatch(c->c.entityTicking(h.getLevel(),at.west(3),at,at.east(12))),"the ground ticks");}
-    private static BlockPos target(GameTestHelper h){var at=ground(h);ArcheryTargetBlock.place(h.getLevel(),at,Direction.EAST);return at;}
+    private static BlockPos target(GameTestHelper h){return target(h,90);}
+    private static BlockPos target(GameTestHelper h,int up){var at=ground(h,up);ArcheryTargetBlock.place(h.getLevel(),at,Direction.EAST);return at;}
     private static ServerPlayer reader(GameTestHelper h,String name,Vec3 at){var p=NativeTestPlayers.survival(h,name);made.add(p);stand(p,at);return p;}
     private static void stand(ServerPlayer p,Vec3 at){p.teleportTo(p.serverLevel(),at.x,at.y,at.z,90,0);}
     private static Vec3 back(BlockPos foot,double blocks,double z){return new Vec3(foot.getX()+blocks,foot.getY(),foot.getZ()+.5+z);}
@@ -159,6 +161,28 @@ public final class ArcheryTests {
         }).thenSucceed();
     }
     @AfterBatch(batch="archery_match") public static void matchDone(ServerLevel l){done(l);}
+
+    /**
+     * 0.4.829: an arrow flies farther than the ground round a target ticks, and out there it stops in the air: never down, and the match with it. In
+     * the first full run a neighbor's floor was no longer there to catch the one that goes wide in the case above.
+     */
+    @GameTest(template="empty",batch="archery_away",timeoutTicks=2400)
+    public static void anArrowThatFliesOutOfTheGroundThatTicksIsWide(GameTestHelper h){
+        // Higher than any other case builds, with nothing beyond the floor's end for as far as an arrow goes.
+        var l=h.getLevel();var at=target(h,170);var p=reader(h,"archery_m",back(at,2,1));var q=reader(h,"archery_n",back(at,2,-1));
+        ArcheryRanges.use(p,at);ArcheryRanges.use(q,at);var r=ArcheryRanges.at(l,at);stand(p,back(at,11,1));stand(q,back(at,11,-1));var w=new RangeArrow[1];
+        h.startSequence().thenWaitUntil(ticks(h,at)).thenIdle(ArcheryRanges.PAUSE+2).thenExecute(()->{
+            p.setXRot(-30);var bow=p.getMainHandItem();bow.releaseUsing(l,p,bow.getUseDuration(p)-24);
+            var a=l.getEntitiesOfClass(RangeArrow.class,new AABB(at).inflate(24));h.assertTrue(a.size()==1&&r.game!=null&&r.game.shot[0]==0,"over the target and away: "+a.size());w[0]=a.get(0);
+        }).thenIdle(RangeArrow.FLIGHT+3).thenExecute(()->{
+            h.assertTrue(!l.isPositionEntityTicking(w[0].blockPosition()),"it has left the ground that ticks: "+w[0].position().subtract(Vec3.atLowerCornerOf(at)));
+            h.assertTrue(r.game!=null&&r.game.shot[0]==1&&r.game.total[0]==0&&r.turn()==1,"and is wide all the same: "+(r.game==null?"none":Arrays.toString(r.game.shot)));
+            h.assertTrue(w[0].isRemoved(),"and does not hang in the air");
+        }).thenIdle(ArcheryRanges.PAUSE+1).thenExecute(()->{
+            h.assertTrue(LentThings.free(q.getMainHandItem()),"the second may shoot");shoot(q,at,0,.4,.4);
+        }).thenWaitUntil(()->h.assertTrue(r.game.shot[1]==1&&r.game.total[1]==9,"and does")).thenSucceed();
+    }
+    @AfterBatch(batch="archery_away") public static void awayDone(ServerLevel l){done(l);}
 
     @GameTest(template="empty",batch="archery_lent",timeoutTicks=2400)
     public static void whatATargetLendsComesBackToIt(GameTestHelper h){

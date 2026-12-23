@@ -24,13 +24,13 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class RangeArrow extends AbstractArrow {
     private static final EntityDataAccessor<Integer> PLACE=SynchedEntityData.defineId(RangeArrow.class,EntityDataSerializers.INT);
-    /** How long one may fly before it counts as wide. */
-    static final int FLIGHT=80;
-    @Nullable BlockPos target;long sitting;private boolean down;
+    /** How long one may fly before it counts as wide. Its range keeps that time and not the arrow: one that has left the ground that ticks does not. */
+    public static final int FLIGHT=80;
+    @Nullable BlockPos target;long sitting;private long loosed;private boolean down;
     public RangeArrow(EntityType<? extends RangeArrow> type,Level l){super(type,l);pickup=Pickup.DISALLOWED;setBaseDamage(0);}
     RangeArrow(Level l,@Nullable LivingEntity archer,Vec3 from,BlockPos target,long sitting,int place){
         this(CampGamesRegistry.ARROW.get(),l);setPos(from.x,from.y,from.z);if(archer!=null)setOwner(archer);
-        this.target=target.immutable();this.sitting=sitting;entityData.set(PLACE,place);
+        this.target=target.immutable();this.sitting=sitting;loosed=l.getGameTime();entityData.set(PLACE,place);
     }
     @Override protected void defineSynchedData(SynchedEntityData.Builder b){super.defineSynchedData(b);b.define(PLACE,0);}
     /** Which of the two loosed it, for the color of its feathers. */
@@ -39,9 +39,9 @@ public final class RangeArrow extends AbstractArrow {
     @Override protected SoundEvent getDefaultHitGroundSoundEvent(){return CampGamesRegistry.ARROW_WIDE.get();}
     @Override public void tick(){
         super.tick();if(level().isClientSide)return;
-        if(!ArcheryRanges.knows(this)){discard();return;}
-        if(!down&&tickCount>FLIGHT)land(ArcheryGame.Ring.MISS,0);
+        if(!ArcheryRanges.knows(this))discard();
     }
+    boolean lost(long now){return isRemoved()||now-loosed>FLIGHT;}
     @Override protected void onHitBlock(BlockHitResult hit){
         var ring=ArcheryGame.Ring.MISS;double distance=0;var s=level().getBlockState(hit.getBlockPos());boolean straw=ArcheryTargetBlock.is(s);
         if(straw&&hit.getDirection()==s.getValue(ArcheryTargetBlock.FACING)&&ArcheryTargetBlock.foot(s,hit.getBlockPos()).equals(target)){
@@ -65,6 +65,6 @@ public final class RangeArrow extends AbstractArrow {
         if(hit.getEntity() instanceof LiteraryActor a&&getOwner() instanceof net.minecraft.server.level.ServerPlayer p)CarcassHunt.arrow(a,p);
         land(ArcheryGame.Ring.MISS,0);
     }
-    private void land(ArcheryGame.Ring ring,double distance){if(down)return;down=true;ArcheryRanges.landed(this,ring,distance,inGround);}
+    private void land(ArcheryGame.Ring ring,double distance){if(down)return;down=true;ArcheryRanges.landed(this,ring,distance);}
     @Override public boolean shouldBeSaved(){return false;}
 }

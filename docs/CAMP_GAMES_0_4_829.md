@@ -32,7 +32,8 @@ its own, so three matches can be shot side by side.
   very pixel the arrow stands in. A tie is settled by one arrow more each, nearest the middle.
 - **The line** is wherever the first arrow of the match was loosed from, eight blocks from the target at the least. The other archer may not
   step over it.
-- The arrows of an end stand in the straw until it is counted. They do no harm, and they fly by anybody who walks in front of them.
+- The arrows of an end stand in the straw until it is counted. They do no harm, and they fly by anybody who walks in front of them. One that
+  is still on its way after four seconds is lost, and counts as wide.
 
 One reader alone can serve, or shoot at the target for practice. A game of either kind takes two.
 
@@ -90,7 +91,7 @@ Nothing else in the story changes. Neither game has to be played to get past the
   `CampGames` is the camp's side: where everything stands, the sheets, and what an older camp needs.
 - The pictures come from `tools/draw_camp_games.py` and, for the two sheets on the wall, `tools/draw_camp_fittings.py`, sixteen pixels to a
   block. The sounds come from `tools/generate_camp_games_audio.py`.
-- **Tests:** `TableTennisTests` (11), `ArcheryTests` (7), `CampGamesTests` (5) and
+- **Tests:** `TableTennisTests` (11), `ArcheryTests` (8), `CampGamesTests` (5) and
   `HouseDrawersTests#theSheetsLeftBehindAtTheCampTurnUpInTheHousesDrawers`. Both games were also played through once by two running games on a
   server of their own: eleven to nine in two and a half minutes, 97 strokes and none refused, and 79 to 77 in under a minute.
 
