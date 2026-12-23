@@ -426,8 +426,11 @@ public final class CastConductTests {
      */
     @GameTest(template="empty",batch="cast_spoken_over",timeoutTicks=2400) public static void aReaderSpokenOverIsTurnedBackTo(GameTestHelper h){
         // Only the chunk the case itself stands in is kept going, and whoever is made by hand must stand clear of the barriers round it: on its far side.
+        // The cases stand in rows, and another's barriers may reach into this chunk: these three stand over the top of them.
         var l=h.getLevel();var corner=h.absolutePos(BlockPos.ZERO);var ground=new ChunkPos(corner);
-        var at=new Vec3(ground.getMinBlockX()+((corner.getX()&15)<8?12.5:4.5),corner.getY()+2,ground.getMinBlockZ()+((corner.getZ()&15)<8?12.5:4.5));var a=LiteraryRegistry.ACTOR.get().create(l);
+        var spot=new Vec3(ground.getMinBlockX()+((corner.getX()&15)<8?12.5:4.5),corner.getY()+2,ground.getMinBlockZ()+((corner.getZ()&15)<8?12.5:4.5));
+        while(!l.noCollision(new AABB(spot.x-1,spot.y,spot.z-3,spot.x+1.5,spot.y+2,spot.z+3)))spot=spot.add(0,1,0);
+        var at=spot;var a=LiteraryRegistry.ACTOR.get().create(l);
         a.bind(LabyrinthPlace.MASQUE,null);a.appearance(LiteraryActor.STRANGER,0);a.setNoAi(true);a.setNoGravity(true);a.moveTo(at.x,at.y,at.z,180,0);l.addFreshEntity(a);
         var first=NativeTestPlayers.survival(h,"asks_first");SPOKEN_OVER.add(first);var second=NativeTestPlayers.survival(h,"speaks_over");SPOKEN_OVER.add(second);
         for(var p:SPOKEN_OVER)p.setNoGravity(true);first.teleportTo(l,at.x,at.y,at.z-2.4,0,0);second.teleportTo(l,at.x+.4,at.y,at.z+2.4,180,0);

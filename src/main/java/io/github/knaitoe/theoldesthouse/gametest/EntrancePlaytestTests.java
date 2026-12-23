@@ -420,10 +420,14 @@ public final class EntrancePlaytestTests {
     public static void theOnlyDoorLeadsRoundAQuietStoryAndToItAgainWhenTheyComeBack(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var p=player(h,f,"way_round");var scene=LabyrinthPlace.HILL_NURSERY;
         var here=HALLS.stream().filter(x->x.doors().stream().filter(d->LabyrinthData.DEALT.equals(d.destination())).count()==1).findFirst().orElseThrow();
+        // The way round may be any ordinary hall, and the junction is one of them.
+        var junction=f.base(LabyrinthPlace.JUNCTION);f.chunks.hold(f.in,new AABB(junction).inflate(8,4,16));
+        java.util.function.BooleanSupplier onward=()->{var now=place(f,p);return now!=null&&now!=here&&(now==LabyrinthPlace.JUNCTION||HALLS.contains(now));};
         for(var hall:HALLS)hold(f,hall);hold(f,scene);boolean[] ticking={false};LabyrinthData.Door[] only={null};LabyrinthPlace[] round={null,null};
         h.onEachTick(()->{if(ticking[0])tick(p);});
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the ordinary halls and the nursery are resident"))
             .thenExecute(()->{
+                LabyrinthBuilder.buildJunction(f.in,junction);LabyrinthBuilder.registerDoors(f.data(),LabyrinthPlace.JUNCTION,junction);f.built.add(LabyrinthPlace.JUNCTION);
                 for(var hall:HALLS)buildHall(f,hall);f.build(scene);
                 for(var spec:here.doors())if(LabyrinthData.DEALT.equals(spec.destination()))only[0]=f.data().door(here.doorId(spec));
                 at(p,f.in,only[0].lower.relative(only[0].facing));LabyrinthDealer.arriveAt(f.data(),p.getUUID(),here,0);
@@ -434,7 +438,7 @@ public final class EntrancePlaytestTests {
             .thenExecute(()->open(f,p,scene)).thenIdle(2).thenExecute(()->out(f,p,scene))
             .thenWaitUntil(()->h.assertTrue(place(f,p)==here,"and steps back out of it"))
             .thenExecute(()->go(f,p,only[0]))
-            .thenWaitUntil(()->h.assertTrue(HALLS.contains(place(f,p))&&place(f,p)!=here,"the only door leads them on by an ordinary hall: "+place(f,p)))
+            .thenWaitUntil(()->h.assertTrue(onward.getAsBoolean(),"the only door leads them on by an ordinary hall: "+place(f,p)+", behind it "+f.data().deal(p.getUUID(),only[0])))
             .thenExecute(()->{round[0]=place(f,p);open(f,p,round[0]);}).thenIdle(2).thenExecute(()->out(f,p,round[0]))
             .thenWaitUntil(()->h.assertTrue(place(f,p)==here,"they come back by it"))
             .thenExecute(()->{
@@ -447,14 +451,14 @@ public final class EntrancePlaytestTests {
             .thenExecute(()->open(f,p,scene)).thenIdle(2).thenExecute(()->out(f,p,scene))
             .thenWaitUntil(()->h.assertTrue(place(f,p)==here,"and out"))
             .thenExecute(()->go(f,p,only[0]))
-            .thenWaitUntil(()->h.assertTrue(HALLS.contains(place(f,p))&&place(f,p)!=here,"the door leads them on again"))
+            .thenWaitUntil(()->h.assertTrue(onward.getAsBoolean(),"the door leads them on again"))
             .thenExecute(()->{
                 h.assertTrue(place(f,p)==round[0],"by the same hall as before: "+place(f,p)+", not "+round[0]);
                 var story=WitnessAccount.Story.of(scene.id());WitnessAccount.resolve(f.data(),p.getUUID(),story,"kept");open(f,p,round[0]);
             }).thenIdle(2).thenExecute(()->out(f,p,round[0]))
             .thenWaitUntil(()->h.assertTrue(place(f,p)==here,"back once more, the story finished"))
             .thenExecute(()->go(f,p,only[0]))
-            .thenWaitUntil(()->h.assertTrue(HALLS.contains(place(f,p))&&place(f,p)!=here,"its door is a way between halls now"))
+            .thenWaitUntil(()->h.assertTrue(onward.getAsBoolean(),"its door is a way between halls now"))
             .thenExecute(()->h.assertTrue(place(f,p)==round[0],"to the hall they know: "+place(f,p)+", not "+round[0])).thenSucceed();
     }
     @AfterBatch(batch="way_round0826") public static void wayRoundDone(ServerLevel l){close();}

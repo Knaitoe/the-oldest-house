@@ -397,7 +397,7 @@ public final class SeamDoorTests {
      * 0.4.826: the manor's own boxes stay shut from outside, for what is in them is in the House. What a reader sets down on the grass
      * in front of it is theirs: a chest there opens and breaks, and a furnace burns.
      */
-    @GameTest(template="empty",batch="seam_yard",timeoutTicks=200)
+    @GameTest(template="empty",batch="seam_yard",timeoutTicks=2400)
     public static void whatAReaderSetsDownInFrontOfTheHouseOpensBurnsAndBreaks(GameTestHelper h){
         fixture=new Fixture(h,291000);var f=fixture;var wrong=new ArrayList<String>();
         var chest=f.lower.offset(1,0,-4);var furnace=f.lower.offset(-1,0,-4);var barrel=f.lower.offset(-1,0,3);
@@ -405,24 +405,22 @@ public final class SeamDoorTests {
         f.player=NativeTestPlayers.survival(h,"yard_reader");var p=f.player;p.setNoGravity(true);
         p.teleportTo(f.outside,f.lower.getX()+.5,f.lower.getY(),f.lower.getZ()-2.5,0,0);p.setDeltaMovement(Vec3.ZERO);
         use(p,chest.below(),Direction.UP,new ItemStack(Items.CHEST));use(p,furnace.below(),Direction.UP,new ItemStack(Items.FURNACE));
-        h.runAfterDelay(30,()->{
+        // A fire burns only where the ground ticks, and that is some ticks after the ground is there.
+        h.startSequence().thenIdle(30).thenWaitUntil(()->h.assertTrue(SceneReady.notTicking(f.outside,new AABB(furnace))==null,"the yard: "+SceneReady.notTicking(f.outside,new AABB(furnace)))).thenExecute(()->{
             h.assertTrue(f.outside.getBlockState(chest).is(Blocks.CHEST)&&f.outside.getBlockState(furnace).is(Blocks.FURNACE),"a chest and a furnace set down in the yard stand there");
             use(p,chest,Direction.UP,ItemStack.EMPTY);if(!(p.containerMenu instanceof net.minecraft.world.inventory.ChestMenu))wrong.add("the chest does not open");p.closeContainer();
             use(p,furnace,Direction.UP,ItemStack.EMPTY);if(!(p.containerMenu instanceof net.minecraft.world.inventory.FurnaceMenu))wrong.add("the furnace does not open");p.closeContainer();
             var fire=(net.minecraft.world.level.block.entity.FurnaceBlockEntity)f.outside.getBlockEntity(furnace);fire.setItem(0,new ItemStack(Items.BEEF,8));fire.setItem(1,new ItemStack(Items.COAL,8));
-        });
-        h.runAfterDelay(70,()->{
+        }).thenWaitUntil(()->{
             var fire=(net.minecraft.world.level.block.entity.FurnaceBlockEntity)f.outside.getBlockEntity(furnace);
             h.assertTrue(fire.getItem(1).getCount()==7,"the furnace has taken its first coal: "+fire.getItem(1));
+        }).thenIdle(40).thenExecute(()->{
             if(!f.outside.getBlockState(furnace).getValue(net.minecraft.world.level.block.AbstractFurnaceBlock.LIT))wrong.add("the furnace goes dark while it burns");
             p.gameMode.destroyBlock(chest);if(!f.outside.getBlockState(chest).isAir())wrong.add("the chest does not break");
             use(p,barrel,Direction.UP,ItemStack.EMPTY);p.gameMode.destroyBlock(barrel);
             h.assertTrue(p.containerMenu==p.inventoryMenu&&f.outside.getBlockState(barrel).is(Blocks.BARREL),"a barrel of the manor's own, inside the walls, neither opens nor breaks from out here");
             h.assertTrue(wrong.isEmpty(),"what a reader sets down in front of the House is theirs to use: "+wrong);
-        });
-        h.runAfterDelay(110,()->{
-            h.assertTrue(f.outside.getBlockState(chest).isAir()&&f.inside.getBlockState(chest).isAir(),"taken up again, the chest is gone from both sides");h.succeed();
-        });
+        }).thenIdle(40).thenExecute(()->h.assertTrue(f.outside.getBlockState(chest).isAir()&&f.inside.getBlockState(chest).isAir(),"taken up again, the chest is gone from both sides")).thenSucceed();
     }
 
     /** 0.4.826: a fuse or a drawing hung on a wall near the House is seen from both sides, and is given back once, on the side it was hung on. */
