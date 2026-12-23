@@ -6,7 +6,8 @@ synthesized here from oscillators and noise. No recordings.
 
 Run from the repository root. Existing files are kept, so the committed sounds only change when they are deleted first.
 `--check` needs nothing but the files: it looks for each sound, its entry in sounds.json and its subtitle, and reads
-DoorBleed.java for the `bleed.` sounds, so a sound named there with none here (or one here that no door lets out) fails.
+DoorBleed.java for the `bleed.` sounds, so a sound named there with none here (or one here that no door lets out) fails. So does a
+door that would be heard again before its sound is over.
 """
 import json
 import re
@@ -116,6 +117,7 @@ ROWS = {
     'other_platform': 'A train hums in a tunnel, behind a door',
     'night_collection': 'A truck idles in a street, behind a door',
     'good_night_out': 'Dance music, muffled, behind a door',
+    'off_season': 'Waves run up sand and draw back, behind a door',
     'last_seen': 'Traffic passes and pigeons coo, behind a door',
     'fallow': 'Wind goes over wheat behind a door',
     'the_list': 'Crickets and a dog behind a door',
@@ -125,6 +127,42 @@ ROWS = {
 def java_sounds():
     """The `bleed.` sounds DoorBleed.java gives its doors."""
     return set(re.findall(r'\.sound\("bleed\.([a-z0-9_]+)"\)', JAVA.read_text()))
+
+
+# The game's own sounds that a door may let out, and how many seconds the longest of each lasts.
+THE_GAMES = {'minecraft:entity.cat.purr': 3.5, 'minecraft:block.water.ambient': 2.6, 'minecraft:block.note_block.chime': 1.1,
+             'minecraft:block.amethyst_block.chime': 4.3}
+
+
+def length(path):
+    """How long an Ogg Vorbis file is, in seconds: where its last page ends, at the rate its first one names."""
+    data = path.read_bytes()
+    rate = int.from_bytes(data[data.index(b'\x01vorbis') + 12:][:4], 'little')
+    last = data.rindex(b'OggS')
+    return int.from_bytes(data[last + 6:last + 14], 'little') / rate
+
+
+def heard_out(sounds):
+    """Every door's sound is over before the door is heard again (LabyrinthDoorLeaks; every four seconds unless it says otherwise)."""
+    doors = re.findall(r'^    ([A-Z0-9_]+)\((new Spec\(\).*)\)[,;]', JAVA.read_text(), re.M)
+    assert len(doors) > 100, len(doors)
+    late = []
+    for door, spec in doors:
+        name = re.search(r'\.sound\("([^"]+)"\)', spec).group(1)
+        every = re.search(r'\.every\((\d+)\)', spec)
+        every = int(every.group(1)) / 20 if every else 4
+        pitch = re.search(r'\.pitch\(([\d.]+)F\)', spec)
+        pitch = float(pitch.group(1)) if pitch else 1 if name.startswith('bleed.') else .85
+        if name.startswith('minecraft:'):
+            assert name in THE_GAMES, f'{door}: how long does {name} last?'
+            lasts = THE_GAMES[name] / pitch
+        else:
+            files = [(s if isinstance(s, str) else s['name']).removeprefix('the_oldest_house:') for s in sounds[name]['sounds']]
+            lasts = max(length(ASSETS / f'sounds/{file}.ogg') for file in files) / pitch
+        if lasts > every + .25:
+            late.append(f'{door}: {name} lasts {lasts:.1f} seconds and is begun again every {every:g}')
+    assert not late, '\n'.join(late)
+    return len(doors)
 
 
 def check():
@@ -142,7 +180,8 @@ def check():
         assert subtitle.endswith('behind a door'), name
     stale = sorted(f.name for f in (ASSETS / 'sounds/bleed').iterdir() if f.stem not in ROWS)
     assert not stale, stale
-    print(f"Verified the doors' bleeds: {len(ROWS)} sounds.")
+    doors = heard_out(sounds)
+    print(f"Verified the doors' bleeds: {len(ROWS)} sounds, {doors} doors.")
 
 
 if __name__ == '__main__' and '--check' in sys.argv:
@@ -649,6 +688,23 @@ def seal_hiss():
     return (hiss / np.max(np.abs(hiss)) + whistle) * adsr(n, .4, .5)
 
 
+def surf():
+    # A flat beach with nobody on it: a wave that gathers and falls, the sheet of water running up the sand, and the long draw of it
+    # going back, with the next one already low under it.
+    n = seconds(3.6)
+    t = times(n)
+    fall = np.exp(-((t - .95) / np.where(t < .95, .5, .42)) ** 2)
+    run = np.exp(-((t - 1.45) / np.where(t < 1.45, .3, .5)) ** 2)
+    draw = np.exp(-((t - 2.45) / np.where(t < 2.45, .45, .6)) ** 2)
+    under = .3 + .25 * np.exp(-((t - 3.5) / .5) ** 2)
+    body = band(noise(n), 90, 420)
+    sheet = band(noise(n), 700, 2600)
+    # What the water pulls back over the sand: the same hiss, broken small.
+    grain = band(noise(n), 1500, 3800) * (.45 + .55 * np.clip(band(noise(n), 6, 26) * 14, 0, 1))
+    return (body / np.max(np.abs(body)) * (fall + under) + sheet / np.max(np.abs(sheet)) * run * .55
+            + grain / np.max(np.abs(grain)) * draw * .5) * adsr(n, .25, .4)
+
+
 def own(*parts, length=3.4):
     """A room's own sounds through its door: each (file, when it starts, how loud, what it is cut above, where in the file it
     begins, how much of it)."""
@@ -754,6 +810,7 @@ MAKERS = {
     'other_platform': tunnel_hum,
     'night_collection': truck_idle,
     'good_night_out': own(('good_night/hall', 0, 1, 700, 0, 3.4)),
+    'off_season': surf,
     'until_evening': own(('backseat/idle', 0, .7, 700, 0, 3.4), ('fallow/wind', 0, .9, 1600, .3, 3.4)),
     'last_seen': own(('last_seen/traffic', 0, .8, 1800, .5, 3.4), ('last_seen/pigeons', 1.3, .7, 2400)),
     'fallow': own(('fallow/wind', 0, 1, 1600, .3, 3.4), ('fallow/insects', 1.0, .5, 2600, .4, 2.0)),

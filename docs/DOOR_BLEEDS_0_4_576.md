@@ -197,6 +197,9 @@ and a little over half for the instant of the Polaroid's flash.
   some room and never a label on this one. They now borrow one of ninety-five.
 - **How far.** Seen from twelve blocks and heard from six, a quarter as loud as an ordinary sound, from just behind the door.
   Hillary behind a door is heard every four seconds, as before.
+- **How often** (0.4.826). Every four seconds, unless the sound is longer than that: then the door waits until it is over. Off
+  Season's door had no sound of its own and let out the game's half-minute loop from under water, begun again every four seconds
+  on top of itself; it is now waves running up sand.
 - **Sound through a door from close to** (0.4.229: a clock, water, music, voices, somebody moving, nothing moving) is a
   separate thing at under two blocks, and is left as it was.
 
@@ -213,9 +216,9 @@ and a little over half for the instant of the Polaroid's flash.
 
 - `tools/draw_door_bleeds.py` draws the sixty pictures. `--check` redraws them and compares, and reads `DoorBleed.java`: a
   drawn bleed there with no picture, or a picture no door lets out, fails.
-- `tools/generate_door_bleed_audio.py` makes the eighty-three sounds, their entries in `sounds.json` and their subtitles.
+- `tools/generate_door_bleed_audio.py` makes the doors' own sounds, their entries in `sounds.json` and their subtitles.
   `--check` looks for each file, entry and subtitle, reads `DoorBleed.java` in the same way, and fails if two rooms are heard
-  as the same words.
+  as the same words, or if a door is heard again before its sound is over.
 - Both run in the quick checks at the head of every CI run.
 - **Extended case** `MazeTests.everyCurrentVignetteAndTheHotelHaveTheirOwnCue`:
   - every story has a bleed of its own, and lets it out whatever the seed;

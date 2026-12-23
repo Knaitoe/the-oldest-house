@@ -8120,5 +8120,14 @@
       }
     ],
     "subtitle": "subtitles.the_oldest_house.people.deer"
+  },
+  "bleed.off_season": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:bleed/off_season",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.bleed.off_season"
   }
 }

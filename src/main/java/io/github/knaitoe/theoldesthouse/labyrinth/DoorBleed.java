@@ -29,10 +29,10 @@ public enum DoorBleed {
     MOTHER_DEN(new Spec().strip(Strip.FUR).sound("minecraft:entity.cat.purr")),
     FLOODED_PASSAGE(new Spec().water(0x6E9DD6).air(Air.DRIP).sound("minecraft:block.water.ambient")),
     DROWNED_TOWN(new Spec().water(0x5E8FB8).air(Air.DRIP).sound("leak.indian_lake")),
-    PRESERVED_CAVE(new Spec().water(0x8FB8C8).air(Air.DRIP).sound("leak.preserved_cave")),
-    SHALLOWS(new Spec().water(0x86B0A0).air(Air.DRIP).sound("leak.shallows")),
+    PRESERVED_CAVE(new Spec().water(0x8FB8C8).air(Air.DRIP).sound("leak.preserved_cave").every(160)),
+    SHALLOWS(new Spec().water(0x86B0A0).air(Air.DRIP).sound("leak.shallows").every(100)),
     PHONE_CANOE(new Spec().water(0x6E9DD6).light(0xBFD4FF,Rhythm.BREATHE).glow(.6F).air(Air.DRIP).sound("leak.phone_canoe")),
-    GOATMAN(new Spec().drawn(1).sound("goatman.woods")),
+    GOATMAN(new Spec().drawn(1).sound("goatman.woods").every(120)),
     TED_CAVER(new Spec().drawn(1).air(Air.DUST,0x9A9A94).sound("bleed.ted_caver")),
     // -------------------------------------------------------------------------------------------------- the novel's sites
     ZAMPANO_COURTYARD(new Spec().drawn(1).sound("bleed.zampano_courtyard")),
@@ -45,7 +45,7 @@ public enum DoorBleed {
     // --------------------------------------------------------------------------------------------- the classics and after
     SEANCE(new Spec().light(0xFFC36B,Rhythm.CANDLE).glow(.7F).sound("bleed.seance")),
     WALLPAPER_NURSERY(new Spec().drawn(2).sound("bleed.wallpaper_nursery")),
-    HOTEL(new Spec().strip(Strip.CARPET).sound("leak.hotel_music")),
+    HOTEL(new Spec().strip(Strip.CARPET).sound("leak.hotel_music").every(100)),
     HILL_NURSERY(new Spec().drawn(2).air(Air.SNOW).sound("bleed.hill_nursery")),
     MINIATURES(new Spec().drawn(1).sound("bleed.miniatures")),
     MASQUE(new Spec().light(0x3A5AC8,Rhythm.CYCLE).sound("bleed.masque")),
@@ -128,11 +128,12 @@ public enum DoorBleed {
     OTHER_PLATFORM(new Spec().light(0xDDE8E2,Rhythm.TUBE).glow(.25F).sound("bleed.other_platform")),
     NIGHT_COLLECTION(new Spec().light(0xE8A848,Rhythm.STEADY).glow(.2F).sound("bleed.night_collection")),
     GOOD_NIGHT_OUT(new Spec().light(0xD86A9A,Rhythm.STEADY).glow(.22F).sound("bleed.good_night_out")),
-    // 0.4.812: the same hiss of air, and a light that comes and goes like stars going past.
-    OFF_SEASON(new Spec().light(0xE8DCC0,Rhythm.STEADY).glow(.18F).sound("minecraft:ambient.underwater.loop")),
+    // 0.4.826: the sea on the sand past the guesthouse. It was the game's own half-minute loop from under water, begun again every four
+    // seconds on top of itself.
+    OFF_SEASON(new Spec().light(0xE8DCC0,Rhythm.STEADY).glow(.18F).sound("bleed.off_season")),
     // 0.4.819: a night-light's warm glow under a bedroom door, and a music box winding down somewhere past it.
     HE_DID_IT(new Spec().light(0xF2D49A,Rhythm.STEADY).glow(.16F).sound("minecraft:block.note_block.chime").pitch(.7F)),
-    STARWARD(new Spec().light(0xC8D8FF,Rhythm.STEADY).glow(.3F).sound("minecraft:block.amethyst_block.chime")),
+    STARWARD(new Spec().light(0xC8D8FF,Rhythm.STEADY).glow(.3F).sound("minecraft:block.amethyst_block.chime").every(120)),
     TETHER(new Spec().light(0xDCE8FF,Rhythm.STEADY).glow(.25F).sound("bleed.tether")),
     NOT_YET(new Spec().light(0xD8E2DC,Rhythm.STEADY).glow(.4F).sound("bleed.not_yet")),
     // 0.4.667: morning daylight under the door, and the avenue beyond it.
