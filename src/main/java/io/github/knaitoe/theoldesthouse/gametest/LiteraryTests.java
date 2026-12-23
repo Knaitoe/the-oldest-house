@@ -1701,6 +1701,12 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
             .thenExecute(()->{ScenePolish.polishOnce(f.out,f.origin,place);dressing[0]=SceneHuntReview.prepareFresh(f.out,f.origin,place);h.assertTrue(dressing[0]!=null,"the House finishes the first camp as it finishes a copy");})
             .thenWaitUntil(()->h.assertTrue(dressing[0].tick(),"the first camp is being finished"))
             .thenExecute(()->{
+                // 0.4.827: the low cover is out in the woods. Two thickets of the first camp had stayed where the cabins were set down later, boughs over a chest of drawers.
+                for(int x:new int[]{-20,20})for(int z:new int[]{-26,-57,-83})for(var at:BlockPos.betweenClosed(b.offset(x-8,0,z-7),b.offset(x+8,4,z+7))){var s=f.out.getBlockState(at);
+                    h.assertTrue(!s.is(HouseBlocks.FOREST_COVER.get())&&!s.is(Blocks.SPRUCE_LOG),"nothing grows inside a cabin: "+s+" at "+at.subtract(b).toShortString());}
+                int boughs=0;for(var at:BlockPos.betweenClosed(b.offset(-33,1,-104),b.offset(33,1,0)))if(f.out.getBlockState(at).is(HouseBlocks.FOREST_COVER.get()))boughs++;
+                h.assertTrue(boughs==40,"five thickets to hide under, eight boughs round each stem: "+boughs);
+                for(var at:BlockPos.betweenClosed(b.offset(3,1,-9),b.offset(7,2,-4)))h.assertTrue(f.out.getBlockState(at).isAir(),"the camp's name can be read from the way in: "+f.out.getBlockState(at)+" at "+at.subtract(b).toShortString());
                 h.assertTrue(SceneInstances.copyable(place)&&SceneInstances.party(place)==CampSession.PLACES&&CampSession.PLACES==6,"a camp has copies, six readers to a camp: a counselor to each cabin");
                 for(int i=0;i<six.length;i++){six[i]=f.player("camp_copy"+i,place);six[i].setInvulnerable(true);}
                 seventh[0]=NativeTestPlayers.survival(h,"camp_copy_seventh");f.players.add(seventh[0]);seventh[0].setInvulnerable(true);

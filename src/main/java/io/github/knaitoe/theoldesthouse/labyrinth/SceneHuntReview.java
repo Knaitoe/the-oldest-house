@@ -118,7 +118,8 @@ public final class SceneHuntReview {
         BuildBlocks.after(l,()->SceneReview.dressCostume(l,b));return ready;
     }
     public static boolean apply(ServerLevel l,BlockPos origin,LabyrinthPlace p){if(p==LabyrinthPlace.ELK_CARCASSES)return true;var b=LabyrinthPlaces.base(origin,p);boolean ready=true;
-        if(p==LabyrinthPlace.CAMP_BLOOD)for(int[] node:new int[][]{{-4,-8},{4,-8},{10,-29},{27,-81},{-27,-77}})ready&=cover(l,b,node[0],node[1]);
+        // 0.4.827: beside the camp's sign and in the strips of woods between the cabins. They had stayed where the cabins were set down later: two of them indoors, one on a porch, and one across the camp's name.
+        if(p==LabyrinthPlace.CAMP_BLOOD)for(int[] node:new int[][]{{-4,-8},{9,-7},{18,-42},{24,-70},{-26,-69}})ready&=cover(l,b,node[0],node[1]);
         if(p==LabyrinthPlace.COSTUME_NIGHT)ready&=costumeLake(l,b);
         ready&=source(l,origin,b,p);
         return ready;
