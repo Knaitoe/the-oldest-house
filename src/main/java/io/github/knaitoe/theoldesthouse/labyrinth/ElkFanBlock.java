@@ -45,7 +45,7 @@ public final class ElkFanBlock extends HorizontalDirectionalBlock {
                 case WINDOW->Shapes.block();
                 case CURTAIN->MarshBlock.turned(f,0,k.getValue(STAGE)%3==0?1:0,12.75,16,16,16);
                 case ROD->MarshBlock.turned(f,0,13,13,16,15,16);
-                case MANTEL->MarshBlock.turned(f,0,10,6,16,16,16);
+                case MANTEL->MarshBlock.turned(f,0,10,5,16,16,16);
                 case GRATE->MarshBlock.turned(f,0,0,3,16,7,13);
                 case CASING->switch(k.getValue(STAGE)){case 0->MarshBlock.turned(f,0,0,15,3,16,16);case 1->MarshBlock.turned(f,13,0,15,16,16,16);case 2->MarshBlock.turned(f,0,0,14.75,3.5,3.5,16);
                     case 4->MarshBlock.turned(f,12.5,0,14.75,16,3.5,16);default->MarshBlock.turned(f,0,0,14.75,16,3.5,16);};

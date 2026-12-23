@@ -395,8 +395,8 @@ def rod():
 
 
 def mantel(stage):
-    # The oak shelf stands ten pixels out from the brick, wide enough to put a thing on; an iron bracket under each end.
-    e = [element([0, 10, 8], [16, 14, 16], {'all': 'o'}), element([0, 14, 6], [16, 16, 16], {'all': 'o'})]
+    # The oak shelf stands eleven pixels out from the brick, wide enough to put a vase on; an iron bracket under each end.
+    e = [element([0, 10, 8], [16, 14, 16], {'all': 'o'}), element([0, 14, 5], [16, 16, 16], {'all': 'o'})]
     if stage != 1:
         x = 11 if stage == 0 else 3
         e += [element([x, 3, 14.5], [x + 2, 10, 16], {'all': 'i'}), element([x, 8.5, 9.5], [x + 2, 10, 14.5], {'all': 'i'})]
