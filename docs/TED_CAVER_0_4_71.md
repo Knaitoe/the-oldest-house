@@ -21,7 +21,7 @@ There is no new eligible source: 43 sources / 33 resolutions / two kinds / three
   - **How it is worked.** Normal pickaxe mining works on the front block only. The first block can be mined from the mouth. The rest must be mined while crawling inside the opened squeeze, one block at a time.
   - **Strokes.** The timed right-click strokes remain: five strokes, 25 ticks apart, take out each block. That is 25 in total, where there were 24 before.
   - **Shared progress.** The work is shared and saved, and the opened run stays open for later readers.
-  - **The hint.** Without a pickaxe, the reader is told so. The camp barrel is mentioned only while it still holds one.
+  - **The hint.** Without a pickaxe, the reader is told so. The camp barrel is mentioned only while it still holds one. Since 0.4.826 it always does while the crack is closed, unless there is another in the cave.
 - **The House's no-breaking rule.** It still protects everything else. Inside the cave a reader may break only two things: the front rubble block, with a pickaxe, and a torch they placed. A torch placed by someone else is refused with "That torch isn't yours to take." Torches placed before this version have no recorded owner, and anyone may take them.
 - **The stone.** It is set into the bowl's back wall. Nothing behind it can be reached on foot or crouching until it moves. The passage behind it is two blocks high and leads to the low chamber.
 - **The low chamber.** One block of air sits under a tuff-slab ceiling, so a reader must crouch to enter and stays crouched.

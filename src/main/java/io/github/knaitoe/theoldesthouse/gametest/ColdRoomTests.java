@@ -405,4 +405,21 @@ public final class ColdRoomTests {
             done();h.succeed();
         });
     }
+
+    /**
+     * 0.4.826: a party goes, and the house's ground is let go before the half minute after which its bedroom would have been put back.
+     * Whoever comes next begins their night with the drawers shut, the cross upright and the priest's book closed.
+     */
+    @GameTest(template="empty",batch="cold_room_next",timeoutTicks=2400)
+    public static void theNextPartyBeginsWithTheRoomAtRest(GameTestHelper h){
+        var f=place(h);var before=f.player("cold_before",P);var l=f.level(P);var b=f.base(P);var moved=List.of(ColdSite.DRESSER,ColdSite.CRUCIFIX,ColdSite.BOOK);
+        h.startSequence().thenIdle(5).thenExecute(()->{
+            for(var at:moved)l.setBlock(b.offset(at),l.getBlockState(b.offset(at)).setValue(ColdBlock.STAGE,1),2);
+            f.leave(before);ColdNight.forget(b);
+            var next=NativeTestPlayers.survival(h,"cold_next");f.players.add(next);f.arrive(next,P);
+        }).thenIdle(5).thenExecute(()->{
+            for(var at:moved)h.assertTrue(stage(l,b,at)==0,"the bedroom is at rest for the next party: "+l.getBlockState(b.offset(at)));
+            done();
+        }).thenSucceed();
+    }
 }

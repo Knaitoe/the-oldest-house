@@ -103,7 +103,10 @@ public final class LongerRowan {
 
     /** A reader arrives in their copy: the copy is kept ticking, and their Rowan is decided now if not already. */
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
-        if(b==null)return;var s=shop(b);s.phase=LongerCut.gone(own)?-1:castFor(p,own);ensure(p.serverLevel(),b);LongerBench.arrive(p,b,own);LongerKettle.arrive(p,b,own);LongerRadio.arrive(p,b,own);LongerRoof.arrive(p,b,own);LongerReturn.arrive(p,b,own);LongerTomorrow.arrive(p,b,own);LongerCut.arrive(p,b,own);LongerEarly.arrive(p,b,own);if(LongerCut.gone(own))s.phase=-1;
+        if(b==null)return;var l=p.serverLevel();
+        // 0.4.826: a shop the last reader is done with is the next one's as it was: the back door where it was, the toaster on the worktop.
+        if(LongerCut.stage(own)<LongerCut.CUTTING&&(LongerCut.been(l,b)||LongerTomorrow.shifted(l,b)&&!own.getBoolean(LongerTomorrow.SHIFTED))){reset(l,b);SceneReset.asBuilt(l,b,PLACE);}
+        var s=shop(b);s.phase=LongerCut.gone(own)?-1:castFor(p,own);ensure(p.serverLevel(),b);LongerBench.arrive(p,b,own);LongerKettle.arrive(p,b,own);LongerRadio.arrive(p,b,own);LongerRoof.arrive(p,b,own);LongerReturn.arrive(p,b,own);LongerTomorrow.arrive(p,b,own);LongerCut.arrive(p,b,own);LongerEarly.arrive(p,b,own);if(LongerCut.gone(own))s.phase=-1;
     }
     /** Rowan at this copy, if their body is here. */
     public static @Nullable LiteraryActor find(ServerLevel l,BlockPos b){
@@ -122,7 +125,7 @@ public final class LongerRowan {
         if(!l.addFreshEntity(a))return;
         s.id=a.getUUID();s.leg=-1;
     }
-    /** Nobody at this copy: for a shop built again from nothing, and for tests. */
+    /** Nobody at this copy: for a shop put back for its next reader (0.4.826), and for tests. */
     public static void reset(ServerLevel l,BlockPos b){for(var old:l.getEntitiesOfClass(LiteraryActor.class,area(b),LongerRowan::is))old.discard();SHOPS.remove(b);LongerBench.forget(b);LongerKettle.forget(b);LongerRadio.forget(b);LongerRoof.forget(b);LongerReturn.forget(b);LongerTomorrow.forget(b);LongerCut.forget(b);LongerAfter.forget(b);LongerEarly.forget(b);}
 
     /** Readers in this copy of the place. */

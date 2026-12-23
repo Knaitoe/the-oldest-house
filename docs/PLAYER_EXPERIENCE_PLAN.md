@@ -307,9 +307,9 @@ This lists what the first pass found. The full audit in workstream B completes i
 
 | Situation | Today | To verify |
 |---|---|---|
-| Caver crack | "The crack needs a pickaxe. There is one in the camp barrel." | That any pickaxe works, and that the barrel's single pickaxe taken by one player does not block another. |
-| Hotel service door | "The service door needs the master key from the maze." | That the key has a recovery path if lost. |
-| Drowned Town church | "The church door needs its key. The school kept it." — shown even when the player holds the key but the essays are not yet dried. | **Done in 0.4.56 source:** before the second visit and the three dried essays, it now says "The church door won't move yet. The school's essays come first." **Found:** the key is placed on the school desk once (`KeyPlaced`). A key lost before the church is unlocked has no recovery path. The church is shared state, so the fix (re-placing the key when the desk is empty and the church is still sealed) needs an owner decision. |
+| Caver crack | "The crack needs a pickaxe. There is one in the camp barrel." | **Done in 0.4.826:** any pickaxe works, and while the crack is closed and there is no pickaxe in the cave, the barrel has one again. |
+| Hotel service door | "The service door needs the master key from the maze." | **Done in 0.4.826:** until the account is closed, a guest who has lost the key finds it under the snow again. |
+| Drowned Town church | "The church door needs its key. The school kept it." — shown even when the player holds the key but the essays are not yet dried. | **Done in 0.4.56 source:** before the second visit and the three dried essays, it now says "The church door won't move yet. The school's essays come first." **Done in 0.4.826:** the key was placed in the school's desk once (`KeyPlaced`), and one lost before the church was unlocked left it sealed for everybody. While the church is sealed and the key is nowhere in the town, it is in the desk again. |
 | Harrigan's phone | "No answer." once a day | That the player understands the daily limit. |
 | Staircase hearth without a flame | (fixed) "The hearth needs a flame. Tom carries a lighter." | — |
 | Lost lighter | Tom gives one finite original; the handoff dialogue flag is repaired. | Recovery is deferred: the original may be stored, dropped or held by a peer. Repeated interactions must not mint replacements. |

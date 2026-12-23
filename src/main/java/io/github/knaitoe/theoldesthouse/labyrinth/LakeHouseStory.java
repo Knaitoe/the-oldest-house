@@ -41,7 +41,19 @@ public final class LakeHouseStory {
     private static void save(ServerPlayer p,CompoundTag own){LiteraryVignettes.save(LabyrinthData.get(p.server),p.getUUID(),LakeHouse.PLACE,own);}
     /** Whether the house is lit for this reader: a partner sees their diver's house (0.4.156). */
     public static boolean lit(ServerPlayer p){return LakeHousePairs.story(p).getBoolean("Lit");}
+    /**
+     * 0.4.826: the wardrobe stands before its stair again for whoever has not moved it, in a house where others have been before them. It
+     * does not come back on a reader who swung it away, on somebody down there with them, or on anyone beside it.
+     */
+    private static void wardrobe(ServerPlayer p,BlockPos b,CompoundTag own){
+        if(own.getBoolean("ClosetOpened"))return;var l=p.serverLevel();var at=b.offset(LakeHouseInterior.CLOSET);
+        if(!io.github.knaitoe.theoldesthouse.house.Chunks.here(l,at)||!l.getBlockState(at).is(Blocks.WATER))return;
+        for(var q:l.players())if(q!=p&&b.equals(LakeHouse.readerBase(q))&&LakeHouse.inside(q)&&own(q).getBoolean("ClosetOpened"))return;
+        if(!l.getEntitiesOfClass(ServerPlayer.class,new net.minecraft.world.phys.AABB(at).inflate(2)).isEmpty())return;
+        l.setBlock(at,LakeHouseFittingBlock.of(LakeHouseFittingBlock.Kind.WARDROBE,Direction.SOUTH),Block.UPDATE_CLIENTS);
+    }
     public static void arrive(ServerPlayer p,CompoundTag own){
+        var house=LakeHouse.readerBase(p);if(house!=null&&!LakeHouse.empty(p))wardrobe(p,house,own);
         if(!own.getBoolean("LakeFreshVisit"))return;own.putBoolean("LakeDeparted",false);
         own.putBoolean("SoloGone",false);own.putBoolean("PartnerStoodIn0156",false);own.putBoolean("TessGreeting",false);own.putBoolean(LakeHouseTess.PLACED,false);own.putInt("TessLeaving",0);own.putInt("SaunaWait",0);own.putInt("SeatWait",0);own.putBoolean("InsideLit0505",false);
         if(own.getInt("Visit")>=3)own.putBoolean("FlashlightOut",false);
@@ -106,7 +118,7 @@ public final class LakeHouseStory {
         if(own.getInt("Finish")>0){finishTick(p,b,own);return true;}
         if(LakeHouse.empty(p))return true;
         var r=p.position().subtract(Vec3.atLowerCornerOf(b));boolean inside=house(r);
-        lightView(p,b,own,inside);dresses(p,b,own);figure(p,b,own);if(inside)VignetteRoutineEchoes.lake(p,b,own);
+        lightView(p,b,own,inside);wardrobe(p,b,own);dresses(p,b,own);figure(p,b,own);if(inside)VignetteRoutineEchoes.lake(p,b,own);
         if(own.getBoolean("Ready"))return false;
         int visit=own.getInt("Visit");
         cues(p,b,own,visit);

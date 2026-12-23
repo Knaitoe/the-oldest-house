@@ -87,7 +87,11 @@ public final class ColdNight {
             ColdEnd.taken(l,b,n);
             var w=who(l,b);var readers=w.get(0);var watchers=w.get(1);
             if(readers.isEmpty()){if(++n.empty>=EMPTY){putBack(l,b);NIGHTS.remove(s);ColdRoom.ensure(l,b);}continue;}
-            n.empty=0;n.t++;
+            n.empty=0;
+            // 0.4.826: a night begins in a room at rest. The half minute above seldom gets to see to it: the house's ground is let go before
+            // that, and a server that stops forgets its nights. Until the bedroom is here to be put right, the night waits.
+            if(n.t==0&&!putBack(l,b))continue;
+            n.t++;
             if(n.t%40==15)ColdRoom.ensure(l,b,true);
             if(n.t%20==10)ColdRite.tick(l,b,n,readers);
             if(ColdRite.quiet(n)||n.rite.over())continue;
@@ -154,11 +158,12 @@ public final class ColdNight {
         }
         if(moved)l.playSound(null,b.offset(ColdSite.BED_HEAD),ColdRegistry.BED.get(),SoundSource.BLOCKS,1F,up?1F:.85F);
     }
-    /** The bedroom as it was: the bed down, the drawers shut, the cross upright. Only where the house is loaded. */
-    public static void putBack(ServerLevel l,BlockPos b){
-        if(!Chunks.here(l,b.offset(ColdSite.BED_HEAD)))return;
+    /** The bedroom as it was: the bed down, the drawers shut, the cross upright. False where the house is not loaded: nothing is done. */
+    public static boolean putBack(ServerLevel l,BlockPos b){
+        if(!Chunks.here(l,b.offset(ColdSite.BED_HEAD)))return false;
         bed(l,b,false);ColdRite.putBack(l,b);
         for(var rel:new BlockPos[]{ColdSite.DRESSER,ColdSite.CRUCIFIX}){var at=b.offset(rel);var st=l.getBlockState(at);if(ColdBlock.is(st)&&st.getValue(ColdBlock.STAGE)!=0)l.setBlock(at,st.setValue(ColdBlock.STAGE,0),Block.UPDATE_CLIENTS);}
+        return true;
     }
 
     // ------------------------------------------------------------------------------------------------ the voice

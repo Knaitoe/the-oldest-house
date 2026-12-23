@@ -88,6 +88,15 @@ public final class DareRooms {
         fit(l,b,NOTE.getX(),NOTE.getY(),NOTE.getZ(),DareFittingBlock.Kind.NOTE,Direction.NORTH);
     }
 
+    /** 0.4.826: what the last dare left, put right for the next: the glass whole, no sheets on the floor, the stair door shut and the bathroom's standing open. */
+    static void putBack(ServerLevel l,BlockPos b){
+        int flags=net.minecraft.world.level.block.Block.UPDATE_CLIENTS|net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE;
+        for(int x=0;x<DareMirrorBlock.WIDTH;x++)for(int y=0;y<DareMirrorBlock.HEIGHT;y++){var at=b.offset(MIRROR).offset(x,y,0);var s=l.getBlockState(at);if(s.is(DareRegistry.MIRROR.get())&&s.getValue(DareMirrorBlock.SHATTERED))l.setBlock(at,s.setValue(DareMirrorBlock.SHATTERED,false),flags);}
+        for(var kid:new BlockPos[]{KID_A,KID_B})if(DareFittingBlock.is(l.getBlockState(b.offset(kid)),DareFittingBlock.Kind.SHEET))l.setBlock(b.offset(kid),Blocks.AIR.defaultBlockState(),flags);
+        for(int y=0;y<2;y++){swing(l,b.offset(0,y,EXIT_Z),false,flags);swing(l,b.offset(DOOR).above(y),true,flags);}
+    }
+    private static void swing(ServerLevel l,BlockPos at,boolean open,int flags){var s=l.getBlockState(at);if(s.getBlock() instanceof DoorBlock&&s.getValue(DoorBlock.OPEN)!=open)l.setBlock(at,s.setValue(DoorBlock.OPEN,open),flags);}
+
     // ---------------------------------------------------------------------------------------------- where the reader is
     public static boolean inBathroom(BlockPos b,Vec3 at){
         double x=at.x-b.getX(),z=at.z-b.getZ();return x>=BATH_X0-1&&x<=BATH_X1+1&&z>=BATH_Z0&&z<=BATH_Z1+1;

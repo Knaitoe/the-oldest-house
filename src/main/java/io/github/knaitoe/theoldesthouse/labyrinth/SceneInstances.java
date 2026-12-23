@@ -289,7 +289,8 @@ public final class SceneInstances {
         // 0.4.551: a story written for a party fills a copy before the next is begun.
         if(party(place)>0)return crowd(p,d,me,place,party(place));
         int mine=kept(d,me,place);
-        if(mine>=0&&built(d,place,mine)){
+        // 0.4.826: a reader whose story is over does not hold the room it was in: somebody else may have begun theirs there since.
+        if(mine>=0&&built(d,place,mine)&&(unfinished(d,me,place)||!keptByAnother(d,place,mine,me))){
             // A copy they keep and nobody else is in. Only an original shared by readers from before copies can be busy.
             if(!occupied(s,place,mine,me)){ahead(s,d,place,mine);return new Entry(entry(d,place,mine),mine,false);}
             return new Entry(null,mine,false);

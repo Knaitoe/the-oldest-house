@@ -198,6 +198,8 @@ public final class SecondPersonSite {
         phone(l,b,false);lamp(l,b,false);mirror(l,b,false);set(l,b,CLOTH,Blocks.AIR.defaultBlockState());set(l,b,ROTA,Blocks.AIR.defaultBlockState());set(l,b,RADIO,Blocks.AIR.defaultBlockState());
         set(l,b,BENCH_BOOK,Blocks.SPRUCE_SLAB.defaultBlockState());set(l,b,TIN_AT,Blocks.AIR.defaultBlockState());set(l,b,TICKET_HOME,Blocks.AIR.defaultBlockState());set(l,b,ARM,Blocks.AIR.defaultBlockState());set(l,b,LANDING_CHAIR,Blocks.AIR.defaultBlockState());season(l,b,0);
     }
+    /** 0.4.826: whether somebody has lived here since it was let: a box they came with opened, or gone. */
+    public static boolean livedIn(ServerLevel l,BlockPos b){for(var at:List.of(PHOTO_BOX,COAT_BOX,DRAWING_BOX))if(!l.getBlockState(b.offset(at)).equals(fit(BOX,Direction.NORTH,0)))return true;return false;}
     /** The street through the window: in leaf (0), autumn with leaves down (1), winter, bare, with snow lying (2), the last morning, bare (3);
      *  0.4.633, spring, the tree in blossom (4). */
     public static void season(ServerLevel l,BlockPos b,int season){

@@ -1,10 +1,13 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.house.Chunks;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.phys.AABB;
 
 /**
@@ -38,4 +41,21 @@ public final class SceneReset {
         return false;
     }
     public static boolean pending(CompoundTag t){return t.getBoolean(PENDING);}
+    /**
+     * 0.4.826: a private story's room for its next reader, as it was built, whatever the last one's story left in it for good: boxes
+     * unpacked, a door moved, a wall gone. Only what stands otherwise is laid again. The House's own doors are its own business, but a way
+     * on the last reader left standing open is shut.
+     */
+    static void asBuilt(ServerLevel l,BlockPos b,LabyrinthPlace place){
+        var d=LabyrinthData.get(l.getServer());var room=place.room();var plan=BuildBlocks.record(l,()->LiteraryRooms.build(l,b,place));
+        int flags=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE|Block.UPDATE_SUPPRESS_DROPS;
+        for(var at:BlockPos.betweenClosed(b.offset(room.minX(),room.minY(),room.minZ()),b.offset(room.maxX(),room.maxY(),room.maxZ()))){
+            var laid=plan.plannedState(at);if(laid==null)continue;var now=l.getBlockState(at);if(now.equals(laid))continue;
+            var door=d.doorAt(l.dimension(),at);
+            if(door!=null){if(OnwardDoors.isOnward(door)&&now.getBlock() instanceof DoorBlock&&now.getValue(DoorBlock.OPEN))l.setBlock(at,now.setValue(DoorBlock.OPEN,false),flags);continue;}
+            // What joins its neighbors was joined when the plan had run: one that still stands is left as it is.
+            if(BuildBlocks.joins(laid)){if(now.is(laid.getBlock()))continue;laid=Block.updateFromNeighbourShapes(laid,l,at);}
+            l.setBlock(at,laid,flags);
+        }
+    }
 }

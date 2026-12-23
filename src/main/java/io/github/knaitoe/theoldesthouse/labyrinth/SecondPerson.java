@@ -162,6 +162,8 @@ public final class SecondPerson {
 
     // ------------------------------------------------------------------------------------------------ arrival
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
+        // 0.4.826: the flat is let to the next as it was to the last: their boxes to unpack, the street in summer, and nobody else's things about.
+        if(!own.contains("Snap")&&SecondPersonSite.livedIn(p.serverLevel(),b)){SceneReset.asBuilt(p.serverLevel(),b,PLACE);FLATS.remove(b.asLong());}
         if(!own.contains("Snap")){own.put("Snap",snapshot(p));own.putInt("Season",SUMMER);go(own,ARRIVE);}
         SecondPersonAfter.arrive(own);
         var f=FLATS.computeIfAbsent(b.asLong(),k->new Flat(b));f.sent=Long.MIN_VALUE;f.empty=0;

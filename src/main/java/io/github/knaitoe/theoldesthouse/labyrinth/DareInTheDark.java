@@ -103,8 +103,9 @@ public final class DareInTheDark {
         PRESENT.add(p.getUUID());if(done(own)){send(p,own,true);return;}
         // A visit begins the dare again; the candle was handed back on the way out.
         for(String k:new String[]{STARE,COUNT,GRACE_KEY,INSIDE_OPEN})own.putInt(k,0);own.putBoolean(LATCHED,false);own.putBoolean(HOLDING,false);own.remove(GIGGLE_AT);
-        // Gone before crossing back out: the sheets are picked up and the kids are there again.
-        if(own.getBoolean(BURST)){var b=base(p);var l=p.serverLevel();if(b!=null)for(var rel:List.of(DareRooms.KID_A,DareRooms.KID_B))if(DareFittingBlock.is(l.getBlockState(b.offset(rel)),DareFittingBlock.Kind.SHEET))l.setBlock(b.offset(rel),Blocks.AIR.defaultBlockState(),Block.UPDATE_ALL);own.putBoolean(BURST,false);}
+        // Gone before crossing back out: the sheets are picked up and the kids are there again. 0.4.826: and so for whoever comes after
+        // somebody who did cross: the glass is whole again, and the stair door shut.
+        own.putBoolean(BURST,false);var b=base(p);if(b!=null)DareRooms.putBack(p.serverLevel(),b);
         if(!hasCandle(p))own.putBoolean(CANDLE_GIVEN,false);own.remove(SENT);send(p,own,true);
     }
     public static void talk(ServerPlayer p,LiteraryActor a,CompoundTag own){

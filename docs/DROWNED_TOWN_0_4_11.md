@@ -16,6 +16,7 @@ Minecraft’s own air supply, water breathing, Respiration and turtle shells app
 ## What persists
 
 - Visit, three-bit drying progress, finite desks, church key placement, unlocked gate, opened roof, placed air tools, defeated hunter for the current visit and completion survive saving. Arrivals preserve furnace contents, dropped items and placed doors.
+- 0.4.826: an essay, the coal or the church key that is nowhere in the town while the town still waits for it is in its drawer again when that drawer is opened. An essay dried in any furnace counts once it is brought back.
 - A genuine hunt is recorded per explorer, providing the future shallows’ prerequisite. The future shallows completion API records its participants; reopening a dried essay afterward adds a page with the boys’ names, including that explorer’s username.
 - Opening the roof saves the escaped hymn. The future cave’s next-arrival API empties its congregation and marks the dead as standing on shore. The shared congregation model supports both poses, and the town can stage their shore positions when that consequence has occurred.
 - The actual roof opening records a personal **understanding** resolution for the Witness ending. A later explorer can crouch and inspect the open hatch to record the aftermath. A traded essay or key supplies no Witness credit.
