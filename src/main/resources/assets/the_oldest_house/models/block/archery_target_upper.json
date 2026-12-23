@@ -1,0 +1,136 @@
+{
+  "ambientocclusion": true,
+  "textures": {
+    "s": "the_oldest_house:block/archery_target",
+    "particle": "the_oldest_house:block/archery_target"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        5
+      ],
+      "to": [
+        16,
+        9,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            0.0,
+            12.0,
+            2.25
+          ],
+          "texture": "#s"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            2.25
+          ],
+          "texture": "#s"
+        },
+        "east": {
+          "uv": [
+            11.0,
+            3.25,
+            12.25,
+            5.5
+          ],
+          "texture": "#s"
+        },
+        "west": {
+          "uv": [
+            11.0,
+            3.25,
+            12.25,
+            5.5
+          ],
+          "texture": "#s"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            2.25,
+            11.0,
+            3.5
+          ],
+          "texture": "#s"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        9,
+        6
+      ],
+      "to": [
+        15,
+        16,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            2.25,
+            3.5,
+            4.0
+          ],
+          "texture": "#s"
+        },
+        "south": {
+          "uv": [
+            3.5,
+            2.25,
+            7.0,
+            4.0
+          ],
+          "texture": "#s"
+        },
+        "east": {
+          "uv": [
+            15.0,
+            2.25,
+            15.5,
+            4.0
+          ],
+          "texture": "#s"
+        },
+        "west": {
+          "uv": [
+            15.0,
+            2.25,
+            15.5,
+            4.0
+          ],
+          "texture": "#s"
+        },
+        "up": {
+          "uv": [
+            11.0,
+            2.25,
+            14.5,
+            2.75
+          ],
+          "texture": "#s"
+        },
+        "down": {
+          "uv": [
+            11.0,
+            2.25,
+            14.5,
+            2.75
+          ],
+          "texture": "#s"
+        }
+      }
+    }
+  ]
+}

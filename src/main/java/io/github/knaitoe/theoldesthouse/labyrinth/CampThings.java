@@ -19,11 +19,11 @@ import static io.github.knaitoe.theoldesthouse.labyrinth.CampFittingBlock.*;
  * 0.4.828 (docs/CAMP_BLOOD_CABINS_0_4_828.md): what a hand does with the camp's gear, and what the director does about it.
  * <p>
  * Readers open trunks, light lamps, work the stoves, the taps and the small radio, turn the buddy board's tags and the chore wheel,
- * serve the ping-pong ball off the end of its table, and look at the rest. All of that stands in the one camp its readers share; the letters and journals are each reader's own copies.
+ * and look at the rest. The table tennis and the archery range are games of their own ({@link CampGames}). All of that stands in the one camp its
+ * readers share; the letters and journals are each reader's own copies.
  * <p>
  * He keeps the last session's day still. Whatever he finds open, lit or running in a cabin he walks through he goes to and puts right
- * with his own hand before he goes on, so a lid left up holds him for a moment, the lamps go out one by one behind him, and the ball
- * is back on its table. The radio
+ * with his own hand before he goes on, so a lid left up holds him for a moment, and the lamps go out one by one behind him. The radio
  * and a running tap he hears from farther off, and leaves his rounds for: once for each reader, as with the mess hall's bell. A man on
  * somebody's track stops for none of it.
  */
@@ -126,7 +126,6 @@ public final class CampThings {
         case MEAL->new String[]{"A full tray. The milk has turned.","A pitcher, and cups nobody filled.","Two plates, scraped.","Ketchup, mustard, a cup.","A cup on its side. The spill has dried around it."}[Math.min(stage,4)];
         case MAIL->"Letters home, tied by cabin. The stamps are on, and none of them has been canceled.";
         case BOARDS->"Three boards, pushed off from the inside. The nails are bent outward.";
-        case TARGET->stage==0?"Not a mark on it.":"The arrows are still in it. Somebody was called away.";
         case STICKS->"Peeled sticks, black at the ends.";
         case FIRESTONE->"The stones are warm on the side toward the fire.";
         case BANNER_A,BANNER_B,BANNER_C->stage<5?"A bed sheet, hemmed by hand and painted. It has hung here all session.":"The paint stops at the third letter. The rest is still in pencil.";
@@ -149,17 +148,14 @@ public final class CampThings {
             case TAGS->{int next=Math.floorMod(stage+1,4);l.setBlock(at,s.setValue(STAGE,next),Block.UPDATE_ALL);hear(l,at,SoundEvents.ITEM_FRAME_ROTATE_ITEM,.8F,1.2F);
                 say(p,next==0?"Every tag is turned back but one. Its nail has rusted through it.":"You turn a row of tags to red: in the water.");return true;}
             case WHEEL->{int next=Math.floorMod(stage+1,6);l.setBlock(at,s.setValue(STAGE,next),Block.UPDATE_ALL);hear(l,at,SoundEvents.ITEM_FRAME_ROTATE_ITEM,.8F,.8F);say(p,"The pointer clicks round to "+CHORES[next]+".");return true;}
-            case PINGPONG->{var ball=ball(at,s);var t=l.getBlockState(ball);if(!is(t,Kind.PINGPONG))return true;
-                if(t.getValue(ON)){say(p,"The ball is somewhere under the bunks.");return true;}
-                turn(l,ball,t,true);say(p,"You serve. The ball goes off the far end and keeps on clicking.");CarcassHunt.noise(p,at);return true;}
+            case PLAN->{CampGames.take(p,CampPlanItem.Plan.TABLE_TENNIS,at);return true;}
+            case RULES->{CampGames.take(p,CampPlanItem.Plan.ARCHERY,at);return true;}
+            case PINGPONG,TARGET->{CampGames.renew(l,b);return true;}
             case GUITAR->{for(float pitch:new float[]{.595F,.794F,1.059F,1.3F})l.playSound(null,at,SoundEvents.NOTE_BLOCK_GUITAR.value(),SoundSource.RECORDS,.8F,pitch);say(p,"Four strings of the six. It carries.");CarcassHunt.noise(p,at);return true;}
             default->{}
         }
         var seen=p.getMainHandItem().isEmpty()&&!seat(s)&&!kind.low()?look(kind,stage):null;if(seen==null)return false;say(p,seen);return true;
     }
-
-    /** The cell of the ping-pong table that its ball lies on, by the net. */
-    private static BlockPos ball(BlockPos at,BlockState s){int col=s.getValue(STAGE)%3,row=s.getValue(STAGE)/3;var f=s.getValue(FACING);return at.relative(f.getClockWise(),1-col).relative(f,row);}
 
     /** Opens it, lights it or sets it going, or puts it back, with the sound it makes. One tap runs along the whole trough. */
     private static void turn(ServerLevel l,BlockPos at,BlockState s,boolean on){
@@ -167,7 +163,6 @@ public final class CampThings {
             case TROUGH->{var along=s.getValue(FACING).getClockWise();for(int i=-2;i<=2;i++){var q=at.relative(along,i);var t=l.getBlockState(q);if(is(t,Kind.TROUGH)&&t.getValue(FACING)==s.getValue(FACING))l.setBlock(q,t.setValue(ON,on),Block.UPDATE_ALL);}
                 hear(l,at,SoundEvents.LEVER_CLICK,.6F,on?.8F:.7F);}
             case TRANSISTOR->{hear(l,at,SoundEvents.LEVER_CLICK,.4F,on?1.5F:1.3F);play(l,at,s,on);}
-            case PINGPONG->{l.setBlock(at,s.setValue(ON,on),Block.UPDATE_ALL);if(on)hear(l,at,LiteraryRegistry.CAMP_PINGPONG.get(),.9F,1);else hear(l,at,SoundEvents.WOODEN_BUTTON_CLICK_OFF,.5F,2);}
             case TRUNK->{l.setBlock(at,s.setValue(ON,on),Block.UPDATE_ALL);hear(l,at,on?SoundEvents.CHEST_OPEN:SoundEvents.CHEST_CLOSE,.45F,1.05F);}
             case LAMP->{l.setBlock(at,s.setValue(ON,on),Block.UPDATE_ALL);hear(l,at,on?SoundEvents.FLINTANDSTEEL_USE:SoundEvents.CANDLE_EXTINGUISH,on?.5F:1,1);}
             case STOVE->{l.setBlock(at,s.setValue(ON,on),Block.UPDATE_ALL);hear(l,at,on?SoundEvents.IRON_TRAPDOOR_OPEN:SoundEvents.IRON_TRAPDOOR_CLOSE,.5F,.8F);}

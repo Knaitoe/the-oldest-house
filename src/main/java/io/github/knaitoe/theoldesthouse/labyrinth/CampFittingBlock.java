@@ -28,7 +28,8 @@ import net.minecraft.world.phys.shapes.*;
  * ladder has its back to the bunk it climbs. {@link #STAGE} is the look: a bunk's bedding, a trunk's color, a shelf's load, which
  * end of a table. {@link #ON} is what a hand can change (a lid, a tap, a lamp, a radio, the stove's door), and for a few pieces the other
  * way of lying: a blanket let down over a bunk's sides or its mattress rolled, a bench set up on a table, a canoe keel up on its two
- * sawhorses, the last cubby of a row, a ping-pong table that has lost its ball, a window in the mess hall's plank wall.
+ * sawhorses, the last cubby of a row, a window in the mess hall's plank wall. PINGPONG and TARGET are the table and the targets of 0.4.828, which were
+ * only to be looked at; no camp is built with them now, and one that has them is put right ({@link CampGames#renew}).
  * <p>
  * The lower tier keeps twelve pixels free beneath it, as the camp's cots do, and hides a reader in the same way ({@link CampBedCrawl}).
  */
@@ -40,17 +41,17 @@ public final class CampFittingBlock extends HorizontalDirectionalBlock {
         CANOE,PADDLES,VESTS,TAGS,CHART,WHEEL,PENNANT,POSTER,PHOTOS,
         GAMES,CRAFT,NATURE,GUITAR,TRANSISTOR,SPORTS,BAGS,SHOES,NOTEBOOK,PRINTS,
         RANGE,COUNTER,MEAL,MAIL,TROUGH,PRIVY,BOARDS,TARGET,STICKS,
-        PINGPONG,BANNER_A,BANNER_B,BANNER_C,EASEL,CHAIR,CASING,FIRESTONE;
+        PINGPONG,BANNER_A,BANNER_B,BANNER_C,EASEL,CHAIR,CASING,FIRESTONE,PLAN,RULES;
         public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
         /** The tier a reader lies under. The upper one hides nobody. */
         public boolean low(){return this==LOW_HEAD||this==LOW_FOOT;}
         public boolean top(){return this==TOP_HEAD||this==TOP_FOOT;}
         /** Something a hand opens, lights or sets running, and which the director puts right again as he passes (CampThings). */
-        public boolean moves(){return this==TRUNK||this==STOVE||this==LAMP||this==TRANSISTOR||this==TROUGH||this==PRIVY||this==PINGPONG;}
+        public boolean moves(){return this==TRUNK||this==STOVE||this==LAMP||this==TRANSISTOR||this==TROUGH||this==PRIVY;}
         /** What hangs on a wall, lies on a table or stands in a corner stops nobody. */
         public boolean light(){return switch(this){
             case SHELF,PEGS,LINE,RUG,LAMP,BROOM,PADDLES,VESTS,TAGS,CHART,WHEEL,PENNANT,POSTER,PHOTOS,GAMES,CRAFT,NATURE,GUITAR,TRANSISTOR,
-                    SPORTS,SHOES,NOTEBOOK,PRINTS,MEAL,MAIL,STICKS,BANNER_A,BANNER_B,BANNER_C,FIRESTONE->true;
+                    SPORTS,SHOES,NOTEBOOK,PRINTS,MEAL,MAIL,STICKS,BANNER_A,BANNER_B,BANNER_C,FIRESTONE,PLAN->true;
             default->false;};}
     }
     public static final EnumProperty<Kind> KIND=EnumProperty.create("kind",Kind.class);
@@ -127,6 +128,8 @@ public final class CampFittingBlock extends HorizontalDirectionalBlock {
         case EASEL->new double[][]{{2,0,3,14,9,13},{2,9,6,14,20,13}};
         case CASING->new double[][]{{0,0,0,16,16,16}};
         case FIRESTONE->stage%2==0?new double[][]{{0,0,3,16,5,10}}:new double[][]{{9,0,4,16,5,11},{4,0,9,11,5,16}};
+        case PLAN->new double[][]{{2,1,15,14,15,16}};
+        case RULES->new double[][]{{1,8,7,15,20,9},{2.5,0,7.4,4,8,8.8},{12,0,7.4,13.5,8,8.8}};
         case CHAIR->new double[][]{{0,0,1,16,7,14},{0,7,1,2.4,11.5,14},{13.6,7,1,16,11.5,14},{2.6,7,11,13.4,20,16}};
     };}
     private static final java.util.Map<BlockState,VoxelShape> SHAPES=new java.util.concurrent.ConcurrentHashMap<>();

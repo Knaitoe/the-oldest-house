@@ -130,6 +130,34 @@ public final class HouseDrawersTests {
     }
 
     /**
+     * 0.4.829: Camp Blood is not dealt again. A reader who came away from it without the sheets of its two games finds them in the drawers of
+     * the House, one after the other, as their own; nobody else does, nor whoever took theirs from its nail.
+     */
+    @AfterBatch(batch="house_drawers_plans") public static void done6(ServerLevel l){close();}
+    @GameTest(template="empty",batch="house_drawers_plans",timeoutTicks=2400)
+    public static void theSheetsLeftBehindAtTheCampTurnUpInTheHousesDrawers(GameTestHelper h){
+        var f=fixture(h);var b=f.base(JUNCTION);
+        hold(h,f,List.of(JUNCTION),()->{
+            build(f,JUNCTION);var chest=b.offset(-2,0,-12);String gloves="Gloves, all for the same hand.";var d=f.data();
+            var p=reader(h,f,"plans_left_behind",JUNCTION,-1.5,-10.5);var q=reader(h,f,"plans_not_there_yet",JUNCTION,-2.5,-10.5);var r=reader(h,f,"plans_taken",JUNCTION,-2,-9.5);
+            for(var who:List.of(p,r)){var own=LiteraryVignettes.personal(d,who.getUUID(),CAMP_BLOOD);own.putBoolean("Completed",true);LiteraryVignettes.save(d,who.getUUID(),CAMP_BLOOD,own);}
+            for(var plan:CampPlanItem.Plan.values())r.getInventory().setItem(9+plan.ordinal(),LiteraryVignettes.mark(r,CAMP_BLOOD,plan.key,new ItemStack(CampGamesRegistry.plan(plan))));
+            for(var who:List.of(p,q,r))NativeTestPlayers.messages(who);
+            hand(q,chest,Direction.SOUTH,.25,false);h.assertTrue(NativeTestPlayers.messages(q).contains(gloves),"a reader who has yet to see the camp finds what is always in there");
+            hand(r,chest,Direction.SOUTH,.25,false);h.assertTrue(NativeTestPlayers.messages(r).contains(gloves),"and so does one who has both sheets");
+            for(var plan:CampPlanItem.Plan.values()){
+                var item=CampGamesRegistry.plan(plan);String makes=plan==CampPlanItem.Plan.ARCHERY?"an archery target":"table tennis";
+                hand(p,chest,Direction.SOUTH,.25,false);var said=NativeTestPlayers.messages(p);
+                h.assertTrue(said.stream().anyMatch(m->m.startsWith(gloves)&&m.contains(makes)&&m.endsWith(HouseDrawers.TAKE))&&count(p,item)==0,"one who left it behind sees it folded in with the rest: "+said);
+                hand(p,chest,Direction.SOUTH,.25,true);var mine=p.getInventory().items.stream().filter(s->s.is(item)).toList();
+                h.assertTrue(mine.size()==1&&KeepsakeKeyItem.mine(mine.get(0),p)&&p.getRecipeBook().contains(CampGamesRegistry.recipe(plan)),"crouched, it is theirs, and they know how to build from it: "+plan+", "+mine);
+                NativeTestPlayers.messages(p);
+            }
+            p.getInventory().clearContent();hand(p,chest,Direction.SOUTH,.25,true);h.assertTrue(NativeTestPlayers.messages(p).contains(gloves)&&p.getInventory().isEmpty(),"once each: what they do with it after is their own affair");
+        });
+    }
+
+    /**
      * Which drawers stick and which hold a sheet. About one upper drawer in five sticks, and nothing else does; about one drawer in
      * four holds a sheet, read on a desk's or a table's drawer as a message left and elsewhere as the household's; never a shelf, a
      * kneehole, a wardrobe's doors or top; and nothing sticks and no sheet lies in a rest room.

@@ -178,10 +178,7 @@ public final class CampCabinTests {
                 else if(said.stream().allMatch(String::isBlank))faults.add(who+": an open trunk with nothing to be seen in it at "+say(t));
                 use(f,p,t,stand);if(at(f,t).getValue(CampFittingBlock.ON))faults.add(who+": the lid does not come down at "+say(t));p.closeContainer();}
             if(letters!=1)faults.add(who+": "+letters+" letters home");}
-        // The ping-pong table, from whichever end: the ball is off it, and stays off. A chair is for sitting in.
-        var ball=all(f,0,Kind.PINGPONG).stream().filter(q->at(f,q).getValue(CampFittingBlock.STAGE)==1).findFirst().orElse(null);if(ball==null)faults.add("Cabin 1 has no ping-pong table");
-        else for(int stage:new int[]{5,0}){var hand=all(f,0,Kind.PINGPONG).stream().filter(q->at(f,q).getValue(CampFittingBlock.STAGE)==stage).findFirst().orElseThrow();NativeTestPlayers.messages(p);use(f,p,hand,beside(f,0,hand));NativeTestPlayers.flush(p);
-            if(!at(f,ball).getValue(CampFittingBlock.ON)||NativeTestPlayers.messages(p).stream().allMatch(String::isBlank))faults.add("the ball stays where it is for a hand on the table's cell "+stage);}
+        // A chair is for sitting in.
         var chair=all(f,0,Kind.CHAIR);if(chair.isEmpty())faults.add("Cabin 1 has no chair");else{use(f,p,chair.get(0),beside(f,0,chair.get(0)));if(!(p.getVehicle() instanceof SeatEntity))faults.add("nobody can sit in the chair at "+say(chair.get(0)));p.stopRiding();}
         // The three journals: one of them on the floor beside a bunk with its blanket let down, where it was written.
         int i=0;for(int n:new int[]{0,4,2}){var c=center(n);BlockPos found=null;for(var q:inside(n))if(CampFittingBlock.is(at(f,q),Kind.NOTEBOOK)||at(f,q).is(LiteraryRegistry.CAMP_SESSION.get())&&at(f,q).getValue(CampSessionBlock.KIND)==CampSessionBlock.Kind.JOURNAL)found=q;
@@ -212,9 +209,9 @@ public final class CampCabinTests {
     @GameTest(template="empty",batch="literary_camp_order",timeoutTicks=6000)
     public static void hePutsRightWhatStandsOpenOrLitInACabinHeInspects(GameTestHelper h){camp(h,f->{
         var b=f.base(CAMP);var p=f.player("camp_order_reader",CAMP);p.setInvulnerable(true);hide(f,p);
-        var trunks=all(f,0,Kind.TRUNK);var lamps=all(f,0,Kind.LAMP);var balls=all(f,0,Kind.PINGPONG).stream().filter(q->at(f,q).getValue(CampFittingBlock.STAGE)==1).toList();
-        h.assertTrue(trunks.size()>=2&&!lamps.isEmpty()&&!balls.isEmpty(),"Cabin One has its trunks, its lamp and its ping-pong ball: "+trunks+", "+lamps+", "+balls);
-        var open=List.of(trunks.get(0),trunks.get(trunks.size()-1),lamps.get(0),balls.get(0));final Vec3[] last={null};
+        var trunks=all(f,0,Kind.TRUNK);var lamps=all(f,0,Kind.LAMP);
+        h.assertTrue(trunks.size()>=3&&!lamps.isEmpty(),"Cabin One has its trunks and its lamp: "+trunks+", "+lamps);
+        var open=List.of(trunks.get(0),trunks.get(trunks.size()/2),trunks.get(trunks.size()-1),lamps.get(0));final Vec3[] last={null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(man(f)!=null,"waiting for the camp's man"))
         .thenExecute(()->{var a=man(f);a.setNoGravity(true);stand(f,a,new BlockPos(-8,0,-26));CampSession.clock(a,start(2));
             for(var o:open)f.out.setBlock(b.offset(o),at(f,o).setValue(CampFittingBlock.ON,true),3);last[0]=a.position();

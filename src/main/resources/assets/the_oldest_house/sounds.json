@@ -8139,13 +8139,131 @@
     ],
     "subtitle": "subtitles.the_oldest_house.literary.camp_radio"
   },
-  "literary.camp_pingpong": {
+  "table_tennis.hit": {
     "sounds": [
       {
-        "name": "the_oldest_house:literary/camp_pingpong",
+        "name": "the_oldest_house:table_tennis/hit_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "the_oldest_house:table_tennis/hit_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "the_oldest_house:table_tennis/hit_3",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.table_tennis.hit"
+  },
+  "table_tennis.table": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:table_tennis/table_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "the_oldest_house:table_tennis/table_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "the_oldest_house:table_tennis/table_3",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.table_tennis.table"
+  },
+  "table_tennis.net": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:table_tennis/net",
+        "attenuation_distance": 14
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.table_tennis.net"
+  },
+  "table_tennis.floor": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:table_tennis/floor_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "the_oldest_house:table_tennis/floor_2",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.table_tennis.floor"
+  },
+  "table_tennis.paddle": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:table_tennis/paddle",
+        "attenuation_distance": 14
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.table_tennis.paddle"
+  },
+  "archery.draw": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:archery/draw",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.archery.draw"
+  },
+  "archery.loose": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:archery/loose_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "the_oldest_house:archery/loose_2",
         "attenuation_distance": 24
       }
     ],
-    "subtitle": "subtitles.the_oldest_house.literary.camp_pingpong"
+    "subtitle": "subtitles.the_oldest_house.archery.loose"
+  },
+  "archery.straw": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:archery/straw_1",
+        "attenuation_distance": 28
+      },
+      {
+        "name": "the_oldest_house:archery/straw_2",
+        "attenuation_distance": 28
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.archery.straw"
+  },
+  "archery.wide": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:archery/wide",
+        "attenuation_distance": 28
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.archery.wide"
+  },
+  "archery.pull": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:archery/pull",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.archery.pull"
+  },
+  "camp_plan.taken": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:camp_plan/taken",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.camp_plan.taken"
   }
 }

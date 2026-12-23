@@ -74,6 +74,20 @@ public final class CarcassHunt {
         if(world.hasUUID(id)&&p.serverLevel().getEntity(world.getUUID(id)) instanceof LiteraryActor a
                 &&a.position().distanceToSqr(at.getCenter())<32*32){remember(a,p);var s=state(a);s.putLong("Point",at.asLong());a.getPersistentData().put(STATE,s);}
     }
+    /** 0.4.829: how long an arrow of the camp's range stops its man, and how long it is before another can. */
+    static final int STRUCK=45,UNSTRUCK=400;
+    /**
+     * An arrow of the camp's archery range has struck its man (RangeArrow). It is blunt and does him no harm. He stands a moment and pulls it out, and
+     * then he knows where it came from.
+     */
+    static void arrow(LiteraryActor a,ServerPlayer p){
+        if(a.role()!=LiteraryActor.KILLER||scene(a)!=LabyrinthPlace.CAMP_BLOOD||!eligible(p,LabyrinthPlace.CAMP_BLOOD))return;
+        remember(a,p);var s=state(a);long now=a.level().getGameTime();
+        if(now<s.getLong("Struck0829")+UNSTRUCK&&s.contains("Struck0829"))return;
+        s.putLong("Struck0829",now);a.getPersistentData().put(STATE,s);
+        PairGame.cue(p,"He stops. He pulls the arrow out and looks at it, and then he looks at you.");
+    }
+    private static boolean struck(LiteraryActor a){var s=state(a);return s.contains("Struck0829")&&a.level().getGameTime()<s.getLong("Struck0829")+STRUCK;}
     private static boolean foliage(BlockState s){return s.is(HouseBlocks.FOREST_COVER.get())||s.getBlock() instanceof LeavesBlock;}
     static AABB box(Vec3 foot,double height){return new AABB(foot.x-.3,foot.y,foot.z-.3,foot.x+.3,foot.y+height,foot.z+.3);}
     /** Check the actual body shape; only leaves can be cleared, and only when native griefing permits it. */
@@ -152,6 +166,11 @@ public final class CarcassHunt {
         // 0.4.121: Camp Blood keeps its last session's schedule; each new period starts his walk over.
         boolean camp=scene(a)==LabyrinthPlace.CAMP_BLOOD;
         if(camp&&CampSession.advance(l,b,a,readers)){s.putInt("Patrol",0);a.getPersistentData().put(STATE,s);}
+        if(camp&&struck(a)){
+            route.clear();routeGoal=null;CampSession.boots(a,readers,false);var id=s.hasUUID("Reader")?s.getUUID("Reader"):null;
+            for(var p:readers){lastPositions.put(p.getUUID(),p.position());if(p.getUUID().equals(id)){a.setYRot((float)Math.toDegrees(Math.atan2(a.getX()-p.getX(),p.getZ()-a.getZ())));a.yBodyRot=a.getYRot();a.setYHeadRot(a.getYRot());}}
+            return;
+        }
         ServerPlayer found=null;double nearest=Double.MAX_VALUE;boolean byEar=false;
         for(var p:readers){var last=lastPositions.put(p.getUUID(),p.position());double moved=last==null?0:last.distanceToSqr(p.position());
             // Under a bunk only stillness hides a reader: the boards tell on anyone moving close by.

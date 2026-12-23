@@ -138,7 +138,7 @@ public final class LiteraryRegistry {
     // The Winchester house (0.4.121): the carpenters behind the walls and the clock that strikes thirteen.
     public static final DeferredHolder<SoundEvent,SoundEvent> WINCHESTER_HAMMER=sound("winchester_hammer"),WINCHESTER_SAW=sound("winchester_saw"),WINCHESTER_CHIME=sound("winchester_chime");
     /** 0.4.828, Camp Blood: a small radio in one of the cabins, playing the same few bars. */
-    public static final DeferredHolder<SoundEvent,SoundEvent> CAMP_RADIO=sound("camp_radio"),CAMP_PINGPONG=sound("camp_pingpong");
+    public static final DeferredHolder<SoundEvent,SoundEvent> CAMP_RADIO=sound("camp_radio");
     private static DeferredHolder<SoundEvent,SoundEvent> sound(String name){return SOUNDS.register("literary."+name,()->SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"literary."+name)));}
     public static void register(IEventBus bus){CODECS.register(bus);BLOCKS.register(bus);ITEMS.register(bus);TYPES.register(bus);BES.register(bus);SOUNDS.register(bus);PARTICLES.register(bus);bus.addListener(LiteraryRegistry::attributes);bus.addListener(LiteraryRegistry::lecterns);}
     /** The stands keep the lectern's own block entity, so their book, menu and every check of it stay native. */

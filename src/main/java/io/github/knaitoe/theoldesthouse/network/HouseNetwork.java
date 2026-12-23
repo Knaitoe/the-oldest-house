@@ -13,7 +13,7 @@ public final class HouseNetwork {
     }
 
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("235")
+        event.registrar("236")
                 // TEMPORARY testing aid: the vignette panel (client.VignettePanelScreen, command.PlaytestCommands "panel").
                 .playToClient(VignettePanelPayload.TYPE,VignettePanelPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.VignettePanelScreen.accept(payload)))
                 // 0.4.812: Starward's record holder, written in the sky (StarwardClient).
@@ -38,6 +38,11 @@ public final class HouseNetwork {
                 .playToServer(SwingJumpPayload.TYPE,SwingJumpPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->{if(context.player() instanceof net.minecraft.server.level.ServerPlayer p){if(p.getVehicle() instanceof io.github.knaitoe.theoldesthouse.labyrinth.SeesawSeat)io.github.knaitoe.theoldesthouse.labyrinth.SeesawSeat.jump(p);else io.github.knaitoe.theoldesthouse.labyrinth.HouseReadSwing.jump(p);}}))
                 .playToClient(PoolStatePayload.TYPE,PoolStatePayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.PoolClient.state(payload)))
                 .playToClient(PoolShotPayload.TYPE,PoolShotPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.PoolClient.shot(payload)))
+                // 0.4.829: the camp's two games (TableTennisTables, ArcheryRanges).
+                .playToClient(TableTennisPayload.TYPE,TableTennisPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.TableTennisClient.state(payload)))
+                .playToServer(TableTennisStrokePayload.TYPE,TableTennisStrokePayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->{if(context.player() instanceof net.minecraft.server.level.ServerPlayer p)io.github.knaitoe.theoldesthouse.labyrinth.TableTennisTables.stroke(p,payload.table(),payload.serial(),payload.time(),payload.depth(),payload.across(),payload.drive());}))
+                .playToClient(ArcheryPayload.TYPE,ArcheryPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.ArcheryClient.state(payload)))
+                .playToClient(CampPlanPayload.TYPE,CampPlanPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.CampPlanScreen.open(payload.plan())))
                 .playToClient(DartsStatePayload.TYPE,DartsStatePayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.DartsClient.state(payload)))
                 .playToServer(PoolShootPayload.TYPE,PoolShootPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->{if(context.player() instanceof net.minecraft.server.level.ServerPlayer p)io.github.knaitoe.theoldesthouse.labyrinth.PoolTables.shoot(p,payload.table(),payload.angle(),payload.power(),payload.placeX(),payload.placeY());}))
                 .playToClient(PrizeWearPayload.TYPE,PrizeWearPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.labyrinth.PrizeWear.clientSet(payload.player(),payload.worn())))

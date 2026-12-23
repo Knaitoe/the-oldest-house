@@ -93,6 +93,7 @@ public final class CampSession {
         int clock = s.getInt("Clock") + 1, now = periodAt(clock);
         s.putInt("Clock", clock);
         state(a, s);
+        if (clock % 100 == 1) CampGames.renew(l, b);
         if (now == periodAt(clock - 1) && clock != 1) return false;
         var bell = b.offset(BELL_AT);
         l.playSound(null, bell, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 4, 1);
@@ -194,7 +195,9 @@ public final class CampSession {
         // 0.4.828: fourteen lines, which is all a page shows. With two more in its heading the last period had fallen off the foot of it.
         var lines = new StringBuilder("CAMP WANAKI\nSESSION THREE");
         for (var period : PERIODS) lines.append('\n').append(period.name()).append("\n  ").append(period.place());
+        // 0.4.829: where the two games are, and that anyone may have the sheet of either.
         return HouseWriting.book("Daily schedule", "R. Hale, Director", HouseWriting.WritingStyle.PLAIN, List.of(lines.toString(),
+                "FREE TIME\n\nTable tennis\n  Cabin One\nArchery\n  Between One and Two\n\nThe plans for both hang beside them. One sheet to a camper, to build your own at home.",
                 "The bell in the mess hall is for emergencies only. Do not ring it for a joke.\n\nR. Hale, Director\n\n"
                         + "Someone has crossed out THREE and written it in again, darker, and dated it every day since."));
     }

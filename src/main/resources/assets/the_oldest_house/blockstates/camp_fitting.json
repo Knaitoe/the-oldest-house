@@ -10259,6 +10259,366 @@
     "facing=west,kind=firestone,on=true,stage=5": {
       "model": "the_oldest_house:block/camp_fitting/firestone_0",
       "y": 270
+    },
+    "facing=north,kind=plan,on=false,stage=0": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0"
+    },
+    "facing=east,kind=plan,on=false,stage=0": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 90
+    },
+    "facing=south,kind=plan,on=false,stage=0": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 180
+    },
+    "facing=west,kind=plan,on=false,stage=0": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 270
+    },
+    "facing=north,kind=plan,on=false,stage=1": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0"
+    },
+    "facing=east,kind=plan,on=false,stage=1": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 90
+    },
+    "facing=south,kind=plan,on=false,stage=1": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 180
+    },
+    "facing=west,kind=plan,on=false,stage=1": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 270
+    },
+    "facing=north,kind=plan,on=false,stage=2": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0"
+    },
+    "facing=east,kind=plan,on=false,stage=2": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 90
+    },
+    "facing=south,kind=plan,on=false,stage=2": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 180
+    },
+    "facing=west,kind=plan,on=false,stage=2": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 270
+    },
+    "facing=north,kind=plan,on=false,stage=3": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0"
+    },
+    "facing=east,kind=plan,on=false,stage=3": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 90
+    },
+    "facing=south,kind=plan,on=false,stage=3": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 180
+    },
+    "facing=west,kind=plan,on=false,stage=3": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 270
+    },
+    "facing=north,kind=plan,on=false,stage=4": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0"
+    },
+    "facing=east,kind=plan,on=false,stage=4": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 90
+    },
+    "facing=south,kind=plan,on=false,stage=4": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 180
+    },
+    "facing=west,kind=plan,on=false,stage=4": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 270
+    },
+    "facing=north,kind=plan,on=false,stage=5": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0"
+    },
+    "facing=east,kind=plan,on=false,stage=5": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 90
+    },
+    "facing=south,kind=plan,on=false,stage=5": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 180
+    },
+    "facing=west,kind=plan,on=false,stage=5": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 270
+    },
+    "facing=north,kind=plan,on=true,stage=0": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0"
+    },
+    "facing=east,kind=plan,on=true,stage=0": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 90
+    },
+    "facing=south,kind=plan,on=true,stage=0": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 180
+    },
+    "facing=west,kind=plan,on=true,stage=0": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 270
+    },
+    "facing=north,kind=plan,on=true,stage=1": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0"
+    },
+    "facing=east,kind=plan,on=true,stage=1": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 90
+    },
+    "facing=south,kind=plan,on=true,stage=1": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 180
+    },
+    "facing=west,kind=plan,on=true,stage=1": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 270
+    },
+    "facing=north,kind=plan,on=true,stage=2": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0"
+    },
+    "facing=east,kind=plan,on=true,stage=2": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 90
+    },
+    "facing=south,kind=plan,on=true,stage=2": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 180
+    },
+    "facing=west,kind=plan,on=true,stage=2": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 270
+    },
+    "facing=north,kind=plan,on=true,stage=3": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0"
+    },
+    "facing=east,kind=plan,on=true,stage=3": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 90
+    },
+    "facing=south,kind=plan,on=true,stage=3": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 180
+    },
+    "facing=west,kind=plan,on=true,stage=3": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 270
+    },
+    "facing=north,kind=plan,on=true,stage=4": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0"
+    },
+    "facing=east,kind=plan,on=true,stage=4": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 90
+    },
+    "facing=south,kind=plan,on=true,stage=4": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 180
+    },
+    "facing=west,kind=plan,on=true,stage=4": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 270
+    },
+    "facing=north,kind=plan,on=true,stage=5": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0"
+    },
+    "facing=east,kind=plan,on=true,stage=5": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 90
+    },
+    "facing=south,kind=plan,on=true,stage=5": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 180
+    },
+    "facing=west,kind=plan,on=true,stage=5": {
+      "model": "the_oldest_house:block/camp_fitting/plan_0",
+      "y": 270
+    },
+    "facing=north,kind=rules,on=false,stage=0": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0"
+    },
+    "facing=east,kind=rules,on=false,stage=0": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 90
+    },
+    "facing=south,kind=rules,on=false,stage=0": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 180
+    },
+    "facing=west,kind=rules,on=false,stage=0": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 270
+    },
+    "facing=north,kind=rules,on=false,stage=1": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0"
+    },
+    "facing=east,kind=rules,on=false,stage=1": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 90
+    },
+    "facing=south,kind=rules,on=false,stage=1": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 180
+    },
+    "facing=west,kind=rules,on=false,stage=1": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 270
+    },
+    "facing=north,kind=rules,on=false,stage=2": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0"
+    },
+    "facing=east,kind=rules,on=false,stage=2": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 90
+    },
+    "facing=south,kind=rules,on=false,stage=2": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 180
+    },
+    "facing=west,kind=rules,on=false,stage=2": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 270
+    },
+    "facing=north,kind=rules,on=false,stage=3": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0"
+    },
+    "facing=east,kind=rules,on=false,stage=3": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 90
+    },
+    "facing=south,kind=rules,on=false,stage=3": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 180
+    },
+    "facing=west,kind=rules,on=false,stage=3": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 270
+    },
+    "facing=north,kind=rules,on=false,stage=4": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0"
+    },
+    "facing=east,kind=rules,on=false,stage=4": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 90
+    },
+    "facing=south,kind=rules,on=false,stage=4": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 180
+    },
+    "facing=west,kind=rules,on=false,stage=4": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 270
+    },
+    "facing=north,kind=rules,on=false,stage=5": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0"
+    },
+    "facing=east,kind=rules,on=false,stage=5": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 90
+    },
+    "facing=south,kind=rules,on=false,stage=5": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 180
+    },
+    "facing=west,kind=rules,on=false,stage=5": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 270
+    },
+    "facing=north,kind=rules,on=true,stage=0": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0"
+    },
+    "facing=east,kind=rules,on=true,stage=0": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 90
+    },
+    "facing=south,kind=rules,on=true,stage=0": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 180
+    },
+    "facing=west,kind=rules,on=true,stage=0": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 270
+    },
+    "facing=north,kind=rules,on=true,stage=1": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0"
+    },
+    "facing=east,kind=rules,on=true,stage=1": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 90
+    },
+    "facing=south,kind=rules,on=true,stage=1": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 180
+    },
+    "facing=west,kind=rules,on=true,stage=1": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 270
+    },
+    "facing=north,kind=rules,on=true,stage=2": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0"
+    },
+    "facing=east,kind=rules,on=true,stage=2": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 90
+    },
+    "facing=south,kind=rules,on=true,stage=2": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 180
+    },
+    "facing=west,kind=rules,on=true,stage=2": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 270
+    },
+    "facing=north,kind=rules,on=true,stage=3": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0"
+    },
+    "facing=east,kind=rules,on=true,stage=3": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 90
+    },
+    "facing=south,kind=rules,on=true,stage=3": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 180
+    },
+    "facing=west,kind=rules,on=true,stage=3": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 270
+    },
+    "facing=north,kind=rules,on=true,stage=4": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0"
+    },
+    "facing=east,kind=rules,on=true,stage=4": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 90
+    },
+    "facing=south,kind=rules,on=true,stage=4": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 180
+    },
+    "facing=west,kind=rules,on=true,stage=4": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 270
+    },
+    "facing=north,kind=rules,on=true,stage=5": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0"
+    },
+    "facing=east,kind=rules,on=true,stage=5": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 90
+    },
+    "facing=south,kind=rules,on=true,stage=5": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 180
+    },
+    "facing=west,kind=rules,on=true,stage=5": {
+      "model": "the_oldest_house:block/camp_fitting/rules_0",
+      "y": 270
     }
   }
 }

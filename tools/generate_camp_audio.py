@@ -1,8 +1,8 @@
-"""Camp Blood's small radio and its ping-pong ball (0.4.828, docs/CAMP_BLOOD_CABINS_0_4_828.md).
+"""Camp Blood's small radio (0.4.828, docs/CAMP_BLOOD_CABINS_0_4_828.md).
 
 The radio: six seconds of a slow dance band on a summer night, through a speaker the size of a jam jar lid. It joins on to itself, so the
-set can play it over until somebody turns it off or its batteries go. An original tune over a plain round of four chords. The ball: a
-serve, a bounce on either side of the net, and then the floor, quicker and quieter, until it rolls.
+set can play it over until somebody turns it off or its batteries go. An original tune over a plain round of four chords. The camp's two
+games have their own sounds (tools/generate_camp_games_audio.py).
 
 Synthesized from oscillators and noise with Movie Night's building blocks; no recordings. Mono, so Minecraft places them where they are.
 Run from the repository root. An existing file is kept, so a committed sound only changes when it is deleted first.
@@ -11,7 +11,7 @@ import json
 import sys
 from pathlib import Path
 
-ROWS = {'camp_radio': ('A small radio plays a slow tune', 24), 'camp_pingpong': ('A ball bounces away', 24)}
+ROWS = {'camp_radio': ('A small radio plays a slow tune', 24)}
 ASSET_ROOT = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/the_oldest_house'
 LENGTH = 6.0  # seconds: CampFittingBlock.TUNE, 120 ticks
 
@@ -24,7 +24,7 @@ def check():
         assert path.exists() and path.stat().st_size > 1000, path
         assert sounds[f'literary.{name}'] == {'sounds': [{'name': f'the_oldest_house:literary/{name}', 'attenuation_distance': reach}], 'subtitle': f'subtitles.the_oldest_house.literary.{name}'}, name
         assert lang[f'subtitles.the_oldest_house.literary.{name}'] == subtitle, name
-    print("Verified Camp Blood's radio and its ping-pong ball.")
+    print("Verified Camp Blood's radio.")
 
 
 if __name__ == '__main__' and '--check' in sys.argv:
@@ -90,36 +90,7 @@ def camp_radio():
     return x + hiss * .012
 
 
-def camp_pingpong():
-    out = np.zeros(seconds(3.0))
-
-    def knock(at, freq, low, loud, length=.045):
-        """A hollow ball on something hard: its own ring, the board's knock under it, and the tick of the shell."""
-        n = seconds(length * 3)
-        t = times(n)
-        ring = np.sin(2 * np.pi * freq * t) * envelope(n, .0004, length * .42) + .45 * np.sin(2 * np.pi * freq * 1.62 * t) * envelope(n, .0004, length * .25)
-        under = np.sin(2 * np.pi * low * t) * envelope(n, .001, length * .7)
-        tick = band(rng.standard_normal(n), 2500, 9000) * envelope(n, .0003, .006)
-        i = seconds(at)
-        out[i:i + n] += ((ring + .7 * under + .5 * tick) * loud)[:len(out) - i]
-    knock(.02, 720, 240, 1, .06)
-    knock(.17, 1180, 420, .8)
-    knock(.44, 1150, 400, .62)
-    at, gap, loud = .86, .36, .7
-    while gap > .024:
-        knock(at, 930 + rng.uniform(-25, 25), 175, loud)
-        at, gap, loud = at + gap, gap * .8, loud * .83
-    # It rolls the last of the way, over the joints between the boards.
-    n = seconds(.5)
-    roll = band(rng.standard_normal(n), 300, 1500) * np.linspace(1, 0, n) ** 1.5 * .035
-    i = seconds(at)
-    out[i:i + n] += roll[:max(0, len(out) - i)]
-    for k in range(3):
-        knock(at + .09 + k * .13, 880, 160, .05 - k * .012, .02)
-    return out
-
-
-MAKERS = {'camp_radio': camp_radio, 'camp_pingpong': camp_pingpong}
+MAKERS = {'camp_radio': camp_radio}
 
 
 def main():

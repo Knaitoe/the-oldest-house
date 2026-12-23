@@ -2445,6 +2445,60 @@ def ring_corner():
 
 
 # ------------------------------------------------------------------------------------------------ states
+# ---- the sheets the camp's two games were built from (0.4.829, CampGames): one nailed up by the table in Cabin One, one on the board at the archers' line
+SHEET_INK = {'p': '#e4dabd', 'q': '#cbbf9f', 'x': '#54524f', 'o': '#96907f', 'g': '#7f9c86', 'n': '#6f6650', 'r': '#b5483a', 'b': '#5b83ad', 'y': '#d9b34a', 'k': '#3a3a3c'}
+SHEETS['sheets'] = Patches(HOME + 'sheets', 48)
+SHEETS['sheets'].put('table', art("""
+    ppppnnpppp
+    pppppppppq
+    ppxxxxxxpq
+    pxggoggxpq
+    pxgggoggxq
+    xxxxxxxxxq
+    pxpppppxpq
+    pppppppppq
+    pxoxopppoq
+    poxoxoxxxq
+    pxoxopppoq
+    qqqqqqqqqq""", SHEET_INK))
+SHEETS['sheets'].put('under', speck(flat(10, 12, '#d2c7a8', 8291, 2), 8291, ['#c2b694'], .06))
+SHEETS['sheets'].put('target', art("""
+    pppppq
+    ppxxpq
+    pxrrxq
+    pxrrxq
+    ppxxpq
+    pppppq
+    xoxpxq
+    oxopoq""", SHEET_INK))
+SHEETS['sheets'].put('board', art("""
+    wwwwwwwwwwwwww
+    wggggggggggggw
+    wrrsssssssiigw
+    wggggggggggggw
+    wgwwwwgggggggw
+    wwbbbbwggggggw
+    wwbrrbwggggggw
+    wwbrrbwggggggw
+    wwbbbbwggggggw
+    wgwwwwgggggggw
+    wggggggggggggw
+    wwwwwwwwwwwwww""", {'w': '#d6d0bd', 'g': '#3d5a49', 'r': '#a83c30', 's': '#c9a468', 'i': '#a9aeb0', 'b': '#3f74a8'}))
+
+
+@piece('plan')
+def plan():
+    s = SHEETS['sheets']
+    return 'sheets', [b(3.6, 1.4, 15.9, 13.6, 13.4, 15.95, None, s, north='@under'), b(3, 2, 15.7, 13, 14, 15.75, None, s, north='@table'), b(7.6, 13, 15.2, 8.4, 13.8, 15.9, 'iron')]
+
+
+@piece('rules')
+def rules():
+    s = SHEETS['sheets']
+    return 'sheets', [b(1, 8, 6.9, 15, 20, 7.6, 'pine_x', s, north='@board', south='boards_x'), b(2.4, 0, 7.6, 4, 19, 8.8, 'pine_y', up='pine_end'), b(12, 0, 7.6, 13.6, 19, 8.8, 'pine_y', up='pine_end'),
+                      b(2.2, 9, 6.75, 8.2, 17, 6.8, None, s, north='@target'), b(4.8, 16.2, 6.4, 5.6, 17, 6.8, 'iron')]
+
+
 def java_kinds():
     text = JAVA.read_text(); at = text.index('enum Kind implements StringRepresentable {') + len('enum Kind implements StringRepresentable {')
     return [k.strip().lower() for k in text[at:text.index(';', at)].split(',') if k.strip()]

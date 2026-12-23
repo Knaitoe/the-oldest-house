@@ -63,8 +63,6 @@ final class CampCabins {
         void rug(int u0,int z0){int lo=Math.min(rel(u0,0,0).getX(),rel(u0+2,0,0).getX());for(int dx=0;dx<3;dx++)for(int dz=0;dz<2;dz++)BuildBlocks.set(l,b.offset(lo+dx,0,cz+z0+dz),CampFittingBlock.of(Kind.RUG,NORTH,dx+3*dz),F);}
         /** A blanket hung two high round a counselor's corner, three cells of it. */
         void screen(int u,int z0){for(int z=z0;z<z0+3;z++)for(int y=0;y<2;y++)fit(u,y,z,Kind.SCREEN,EAST,y);}
-        /** The ping-pong table, three cells by two. */
-        void pingpong(int u0,int z0){int lo=Math.min(rel(u0,0,0).getX(),rel(u0+2,0,0).getX());for(int dx=0;dx<3;dx++)for(int dz=0;dz<2;dz++)BuildBlocks.set(l,b.offset(lo+dx,0,cz+z0+dz),CampFittingBlock.of(Kind.PINGPONG,NORTH,dx+3*dz),F);}
         /** The cabin's own banner, high on the wall one sees from the door: three cells of it, read from the left. */
         void banner(){var f=to(EAST);int left=f==EAST?1:-1;put(-7,3,left,CampFittingBlock.of(Kind.BANNER_A,f,number));put(-7,3,0,CampFittingBlock.of(Kind.BANNER_B,f,number));put(-7,3,-left,CampFittingBlock.of(Kind.BANNER_C,f,number));}
         /** A canoe of five cells along the cabin: both ends, both shoulders and the middle. */
@@ -102,8 +100,8 @@ final class CampCabins {
         c.bunk(4,-1,2,0);c.bunk(7,-1,0,2);c.bunk(-7,1,0,2);c.bunk(-4,1,2,0);c.bunk(4,1,0,0);c.bunk(7,1,2,2);
         c.trunks(4,-1,2,3,0);c.trunks(-7,1,3,5,1);c.trunks(4,1,4,0,2);
         c.fit(5,0,-6,Kind.SHOES,SOUTH,1);c.fit(5,1,-6,Kind.PENNANT,SOUTH,1);c.fit(7,2,-6,Kind.POSTER,SOUTH,4);c.fit(5,0,6,Kind.BAGS,NORTH,1);c.fit(-5,0,6,Kind.SHOES,NORTH,5);c.fit(-5,1,6,Kind.PENNANT,NORTH,2);c.fit(7,2,6,Kind.POSTER,NORTH,4);
-        // In the middle: the chairs brought in off the porch when it rained, and the ping-pong table.
-        c.rug(-3,-2);c.fit(-4,0,-2,Kind.CHAIR,EAST,2);c.fit(0,0,-1,Kind.CHAIR,WEST,1);c.pingpong(2,-2);
+        // In the middle: the table for table tennis, room for a player behind each end of it, and the chairs brought in off the porch for whoever watches.
+        c.rug(-3,-2);c.fit(-4,0,-2,Kind.CHAIR,EAST,2);CampGames.table(c.l,c.b);
         c.stove(false);c.fit(-1,0,6,Kind.WOODBOX,NORTH,0);c.fit(1,0,6,Kind.BROOM,NORTH,0);
         c.row(Kind.TABLE,-2,2,0,3,false);c.row(Kind.BENCH,-2,2,0,2,false);c.row(Kind.BENCH,-2,2,0,4,false);c.fit(-4,0,3,Kind.CHAIR,EAST,3);c.fit(4,0,3,Kind.CHAIR,WEST,4);
         c.fit(-2,1,3,Kind.GAMES,NORTH,4);c.fit(-1,1,3,Kind.GAMES,NORTH,0);c.fit(1,1,3,Kind.GAMES,SOUTH,1);c.fit(2,1,3,Kind.GAMES,NORTH,2);
@@ -247,7 +245,7 @@ final class CampCabins {
         for(int i=0;i<3;i++){at(l,b,-10,0,-42+i,Kind.TROUGH,EAST,i);at(l,b,-10,-1,-42+i,Blocks.GRAVEL);at(l,b,-9,-1,-42+i,Blocks.GRAVEL);}
         // The archery range beyond it: three butts before a bank of hay, and the line nobody may stand past.
         for(int z=-46;z<=-38;z++){at(l,b,-25,0,z,Blocks.HAY_BLOCK);at(l,b,-13,-1,z,Blocks.SAND);}
-        for(int i=0;i<3;i++){int z=-45+3*i;at(l,b,-25,1,z,Blocks.HAY_BLOCK);at(l,b,-24,0,z,Kind.TARGET,EAST,new int[]{2,5,0}[i]);}
+        for(int i=0;i<3;i++)at(l,b,-25,1,-45+3*i,Blocks.HAY_BLOCK);CampGames.range(l,b);
         for(int z=-47;z<=-45;z++)at(l,b,-12,0,z,Kind.BENCH,EAST,z==-47?0:z==-45?2:1);
         // Two canoes keel up on their sawhorses, behind the waterfront's cabin.
         for(int z:new int[]{-73,-70})for(int i=0;i<5;i++)at(l,b,-22+i,0,z,CampFittingBlock.of(Kind.CANOE,i<3?WEST:EAST,new int[]{0,1,2,1,0}[i],true));
@@ -282,11 +280,11 @@ final class CampCabins {
         for(int y=0;y<=1;y++)at(l,b,x1,y,-96,Blocks.AIR);at(l,b,x1+1,0,-96,Kind.BOARDS,EAST,0);
         for(int z=-97;z<=-95;z++)at(l,b,x1+1,-1,z,Blocks.COARSE_DIRT);
     }
-    /** What a summer's feet keep bare: the ways from the road to every door, the ring round the fire, and the ground about the picnic table. */
+    /** What a summer's feet keep bare: the ways from the road to every door, the ring round the fire, the ground about the picnic table, and the archery range from its line to its targets. */
     static boolean trodden(int x,int z){
         if(Math.abs(x)>2&&Math.abs(x)<=10)for(int door:new int[]{-26,-57,-83})if(z==door||z==door-1)return true;
         for(var t:TRODDEN)if(x>=t[0]&&x<=t[1]&&z>=t[2]&&z<=t[3])return true;return false;}
-    private static final List<int[]> TRODDEN=List.of(new int[]{4,8,-47,-43},new int[]{10,14,-43,-39},new int[]{3,4,-71,-70},new int[]{-9,-3,-41,-41},new int[]{3,10,-96,-95});
+    private static final List<int[]> TRODDEN=List.of(new int[]{4,8,-47,-43},new int[]{10,14,-43,-39},new int[]{3,4,-71,-70},new int[]{-9,-3,-41,-41},new int[]{3,10,-96,-95},new int[]{-24,-12,-46,-38});
     /** Where no tree may stand, beyond the cabins' own clearings: the mess hall and everything {@link #grounds} sets out. */
     static boolean cleared(int x,int z){for(var c:CLEARINGS)if(x>=c[0]&&x<=c[1]&&z>=c[2]&&z<=c[3])return true;return false;}
     private static final List<int[]> CLEARINGS=List.of(new int[]{2,14,-77,-63},new int[]{-26,-3,-48,-36},new int[]{-24,-9,-75,-68},new int[]{8,21,-101,-92});

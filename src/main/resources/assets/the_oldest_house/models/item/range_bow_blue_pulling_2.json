@@ -1,0 +1,6 @@
+{
+  "parent": "the_oldest_house:item/range_bow_blue",
+  "textures": {
+    "layer0": "the_oldest_house:item/range_bow_blue_pulling_2"
+  }
+}

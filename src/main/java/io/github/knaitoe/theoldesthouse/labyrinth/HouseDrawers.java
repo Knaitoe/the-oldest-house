@@ -38,6 +38,9 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * every other reader, and nothing taken is kept anywhere but in the taker's own pack. Nothing here opens in a home (DomesticSearch
  * has those), in the manor, in a place's strip or in a story. A desk is left to the hallway papers of a reader who keeps some in it
  * (ExpeditionInquiry), and a desk's top is always left to its papers.
+ * <p>
+ * 0.4.829: a reader who came away from Camp Blood without the sheets of its two games finds them in the drawers, one after the other
+ * ({@link CampGames#left}).
  */
 @EventBusSubscriber(modid=io.github.knaitoe.theoldesthouse.TheOldestHouse.MOD_ID)
 public final class HouseDrawers {
@@ -183,10 +186,18 @@ public final class HouseDrawers {
      * What is in a drawer with a sheet in it: its line, and the sheet, opened to be read as a paper on a table is, the reader's own
      * note bound to this drawer. A sheet the reader has taken is gone from it for them, until the House deals them another.
      */
-    private static boolean bare(ServerPlayer p,BlockPos at,Find find){
-        if(find.paper()!=null)read(p,at,find);else say(p,find.line());
+    private static boolean bare(ServerPlayer p,BlockPos at,String piece,String slot,Find find,boolean eased){
+        if(find.paper()!=null){read(p,at,find);return true;}
+        var plan=SHEETED.contains(piece+"/"+slot)?CampGames.left(p):null;
+        if(plan==null){say(p,find.line());return true;}
+        if(!eased){say(p,find.line()+(plan==CampPlanItem.Plan.ARCHERY?TARGET_SHEET:TABLE_SHEET)+TAKE);return true;}
+        if(!stow(p,CampGames.sheet(p,plan))){say(p,FULL);return true;}
+        CampGames.had(p,plan);say(p,TAKEN);
         return true;
     }
+    /** After the line of a drawer that holds nothing else to take: a sheet its reader left on its nail at the camp. */
+    public static final String TABLE_SHEET=" Under it all, a sheet from the camp's crafts binder, in pencil: how to build a table for table tennis.",
+            TARGET_SHEET=" Under it all, a sheet from the camp's crafts binder, in pencil: how to build an archery target.";
     private static void read(ServerPlayer p,BlockPos at,Find find){
         var met=HouseCorrespondence.bind(p,at,find.paper());
         if(met.taken()){say(p,find.line());return;}
@@ -519,7 +530,7 @@ public final class HouseDrawers {
             if(!eased)HallWalkers.heard(l,p,at,HallWalkers.LIGHT);
         }
         if(find.store()!=null)return store(p,l,at,slot,find,eased);
-        if(find.thing()==null)return bare(p,at,find);
+        if(find.thing()==null)return bare(p,at,piece,slot,find,eased);
         var data=LabyrinthData.get(p.server);var own=data.stateEntry(HouseHands.STATE,p.getStringUUID());var taken=own.getCompound(RECORD);
         if(taken.getBoolean(find.thing())){say(p,slot.equals("top")?TAKEN_TOP:EMPTIED);return true;}
         if(!p.isShiftKeyDown()){say(p,find.line()+TAKE);return true;}
@@ -569,7 +580,7 @@ public final class HouseDrawers {
             say(p,"You push the stone back into its place.");return true;
         }
         if(find.store()!=null)return store(p,l,at,slot,find,eased);
-        if(find.thing()==null)return bare(p,at,find);
+        if(find.thing()==null)return bare(p,at,piece,slot,find,eased);
         if(had){say(p,find.after()!=null?find.after():HIGH_SLOTS.contains(slot)?TAKEN_TOP:EMPTIED);return true;}
         if(!eased||kind==HallFurnitureBlock.Kind.LOOSE_STONE){say(p,find.line()+TAKE);return true;}
         if(!stow(p,new ItemStack(DomesticRegistry.find(find.thing())))){say(p,FULL);return true;}
