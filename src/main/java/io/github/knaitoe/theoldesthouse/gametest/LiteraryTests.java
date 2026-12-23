@@ -1858,7 +1858,10 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
     public static void yachtBulkheadBreaksPursuitAndAVisiblePeerCanTakeFocus(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.ELK_CARCASSES;var b=f.base(place);
         var p=f.player("sight_reader",place);var peer=f.player("sight_peer",place);
-        h.startSequence().thenWaitUntil(()->h.assertTrue(elkKiller(f,p)!=null&&f.out.getGameTime()>50,"killer ready")).thenExecute(()->{
+        // Run 2324: he waits two chunks away and is set down in this corridor. In a chunk whose people are not up yet nobody finds him, and
+        // no axe is raised; so the corridor is held and waited for. In a world just begun he cannot strike before the delay is over either.
+        f.chunks.hold(f.out,new AABB(Vec3.atLowerCornerOf(b.offset(0,0,-10)),Vec3.atLowerCornerOf(b.offset(2,2,-6))));
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&elkKiller(f,p)!=null&&f.out.getGameTime()>ElkHunt.ATTACK_DELAY,"the corridor and the killer are ready")).thenExecute(()->{
             var a=elkKiller(f,p);KillerNavigation.stop(a);
             a.moveTo(b.getX()+.5,b.getY(),b.getZ()-9.5);
             for(var reader:List.of(p,peer)){
