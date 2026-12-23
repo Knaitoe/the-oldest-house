@@ -1,7 +1,7 @@
 # The Repair Visit (0.4.807)
 
 The first of the three vignettes from the owner's list of December 7 (design:
-[superpowers/specs/2026-12-07-three-vignettes-design.md](superpowers/specs/2026-12-07-three-vignettes-design.md)). The reader is
+[design/specs/2026-12-07-three-vignettes-design.md](design/specs/2026-12-07-three-vignettes-design.md)). The reader is
 expected at a row house with water coming through the kitchen ceiling. The tenant takes them for the repair person. Every repair moves
 the water somewhere else, and the tenant keeps moving dinner ahead of it. The real job is under the house.
 

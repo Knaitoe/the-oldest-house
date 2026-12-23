@@ -14,7 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * 0.4.794, Until Evening, the camp, part 5 (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-5.md): a living one.
+ * 0.4.794, Until Evening, the camp, part 5 (docs/design/plans/2026-12-07-until-evening-the-camp-part-5.md): a living one.
  * <ul>
  * <li>At stage 4, once a day toward evening ({@link #PICK_AT}), with no meal under way, the camp settles on one of its own: the thief seen
  * today (LowryTheft), else, of the six failing, the one the rest think least of (LowryBeat.among, summed). Never the boy, nor Benny, nor

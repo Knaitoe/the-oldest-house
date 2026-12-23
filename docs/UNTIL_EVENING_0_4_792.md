@@ -6,7 +6,7 @@ on the bus. NPCs seated next to them should speak as appropriate to their person
 on and on. Add some interaction to the small vendor at the last stop before Lowry. Maybe add the creep getting thrown off the bus, from
 the original story."*
 
-The plan is `docs/superpowers/plans/2026-12-07-until-evening-the-bus-and-the-first-night.md`. Nothing in the camp's parts changes; this
+The plan is `docs/design/plans/2026-12-07-until-evening-the-bus-and-the-first-night.md`. Nothing in the camp's parts changes; this
 release sits between the camp's third part (0.4.791) and its fourth.
 
 Protocol 228: two new gestures, so a client and a server must both be 0.4.792.

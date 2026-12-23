@@ -1,7 +1,7 @@
 # The Other Platform (0.4.808)
 
 The second of the three vignettes from the owner's list of December 7 (design:
-[superpowers/specs/2026-12-07-three-vignettes-design.md](superpowers/specs/2026-12-07-three-vignettes-design.md)). The reader comes down
+[design/specs/2026-12-07-three-vignettes-design.md](design/specs/2026-12-07-three-vignettes-design.md)). The reader comes down
 onto an empty underground platform. Across the line, under a broken light, somebody stands very still. The only way across is through the
 train, and the train's doors keep changing.
 

@@ -1,6 +1,6 @@
 # Tether, part 1 (0.4.779)
 
-The owner's story in space (`docs/superpowers/specs/2026-12-06-tether-design.md`, from the owner's design, begun December 6), built
+The owner's story in space (`docs/design/specs/2026-12-06-tether-design.md`, from the owner's design, begun December 6), built
 in the three parts the design lists. This is the first:
 
 > *"The door, the copy and beat 1: the deal from depth 8, the module and airlock, the visor, the silence and the breathing, low

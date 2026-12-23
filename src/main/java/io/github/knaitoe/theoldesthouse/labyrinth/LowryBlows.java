@@ -22,7 +22,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 /**
- * 0.4.795, Until Evening, the camp, part 6 (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-6.md): a blow. Everyone at
+ * 0.4.795, Until Evening, the camp, part 6 (docs/design/plans/2026-12-07-until-evening-the-camp-part-6.md): a blow. Everyone at
  * Lowry can be hit, and nobody has a health bar.
  * <ul>
  * <li>Every blow a reader lands on one of Lowry's people comes here (LiteraryActor.hurt), and nowhere else: inside Lowry the House's

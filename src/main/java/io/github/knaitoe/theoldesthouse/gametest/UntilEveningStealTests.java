@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.gametest.*;
 
 /**
- * 0.4.793, Until Evening, the camp, part 4 (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-4.md): the camp steals and
+ * 0.4.793, Until Evening, the camp, part 4 (docs/design/plans/2026-12-07-until-evening-the-camp-part-4.md): the camp steals and
  * punishes. Who steals, from where, seen or not; a seen thief beaten, to the death at stage 3 if they were weak; a reader caught by one
  * of the six, by the camp's stage.
  */

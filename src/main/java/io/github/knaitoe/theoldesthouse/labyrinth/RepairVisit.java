@@ -51,7 +51,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * 0.4.807, the Repair Visit (docs/REPAIR_VISIT_0_4_807.md, from docs/superpowers/specs/2026-12-07-three-vignettes-design.md): a row
+ * 0.4.807, the Repair Visit (docs/REPAIR_VISIT_0_4_807.md, from docs/design/specs/2026-12-07-three-vignettes-design.md): a row
  * house with water coming through the kitchen ceiling, and a resident who takes the reader for the repair person.
  * <p>
  * The water is a chain of leaks ({@code "Water"} in the shared record): 0, the kitchen ceiling drips onto the table and a puddle spreads

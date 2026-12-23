@@ -13,7 +13,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * 0.4.824, House hands (docs/superpowers/specs/2026-12-20-house-hands-design.md, 6.3 and 7.4): under the hall table, on what
+ * 0.4.824, House hands (docs/design/specs/2026-12-20-house-hands-design.md, 6.3 and 7.4): under the hall table, on what
  * the elk carcasses taught the reader ({@link Ability#HID_UNDER}).
  * <p>
  * Cover for everyone needs nothing here: a shut cupboard door, the porter's hood and the stone of a niche stop a walker's sight by

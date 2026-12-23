@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.*;
 
 /**
- * 0.4.779, Tether, part 1 (docs/TETHER_0_4_779.md, from docs/superpowers/specs/2026-12-06-tether-design.md): the station built whole in
+ * 0.4.779, Tether, part 1 (docs/TETHER_0_4_779.md, from docs/design/specs/2026-12-06-tether-design.md): the station built whole in
  * the void, a reader coming in through a hallway door into the module in the suit, low gravity, nothing that hurts, and the airlock
  * that commits them. 0.4.780 (docs/TETHER_0_4_780.md): the deal, the walk, the second tether, the reel, waking with the clip, and what
  * the client is told. 0.4.781 (docs/TETHER_0_4_781.md): the Tether Clip's saves.

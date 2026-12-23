@@ -9,7 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * 0.4.792, Until Evening, the bus and the first night (docs/superpowers/plans/2026-12-07-until-evening-the-bus-and-the-first-night.md):
+ * 0.4.792, Until Evening, the bus and the first night (docs/design/plans/2026-12-07-until-evening-the-bus-and-the-first-night.md):
  * on the first evening Odile sees the readers to bed.
  * <ul>
  * <li>{@link #TELL_AT} ticks into the evening of the board's day 1, with the room lying down around them (LowryPeople.rest), she gets up

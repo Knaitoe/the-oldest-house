@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.gametest.*;
 
 /**
- * 0.4.791, Until Evening, the camp, part 3 (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-3.md): the dead carried. Leave,
+ * 0.4.791, Until Evening, the camp, part 3 (docs/design/plans/2026-12-07-until-evening-the-camp-part-3.md): the dead carried. Leave,
  * where a body goes and who carries it; the morning carry; the other camps' dead as the script has them.
  */
 @GameTestHolder(TheOldestHouse.MOD_ID+"_until_evening") @PrefixGameTestTemplate(false)

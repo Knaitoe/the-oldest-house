@@ -26,7 +26,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * 0.4.824, the House's hands, slice 3 (docs/HOUSE_HANDS_0_4_824.md; docs/superpowers/specs/2026-12-20-house-hands-design.md, 4.2):
+ * 0.4.824, the House's hands, slice 3 (docs/HOUSE_HANDS_0_4_824.md; docs/design/specs/2026-12-20-house-hands-design.md, 4.2):
  * the drawers of what already stands on the House's plain ground ({@link HouseHands#PLAIN}) open to a bare hand. The owner: "My
  * concern is that we're introducing too many "tutorial" vignettes which wouldn't be as much a problem if the mechanics weren't so
  * sparse throughout the mod".

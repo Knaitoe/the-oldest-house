@@ -1,4 +1,4 @@
-"""He Did It (docs/superpowers/specs/2026-12-13-he-did-it-design.md): the family house's fittings (HeDidItBlock), drawn facing north,
+"""He Did It (docs/design/specs/2026-12-13-he-did-it-design.md): the family house's fittings (HeDidItBlock), drawn facing north,
 and the drawing hung on a wall (TheDrawing.Hung). An evening in a family house: the furniture cozy and a little worn, the light warm.
 
 - TABLE: a cell of the kitchen table, bare (0), a place laid with supper, a fork and a cup of milk (1), the cup knocked over and the

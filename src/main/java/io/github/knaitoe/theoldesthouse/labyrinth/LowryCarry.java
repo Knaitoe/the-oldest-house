@@ -9,7 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * 0.4.791, Until Evening, the camp, part 3 (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-3.md): who of the reader's camp
+ * 0.4.791, Until Evening, the camp, part 3 (docs/design/plans/2026-12-07-until-evening-the-camp-part-3.md): who of the reader's camp
  * is carried where, and by whom.
  * <ul>
  * <li>Leave, kept for each of the six: none, given or refused. Walt gives his on day 17 as he says it; the asking is part 5's.</li>

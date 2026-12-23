@@ -1,11 +1,11 @@
 # Until Evening, the camp, part 10 (0.4.799)
 
-The last of the ten parts of the camp (`docs/superpowers/specs/2026-12-07-until-evening-the-camp-design.md`, under "How it would be
+The last of the ten parts of the camp (`docs/design/specs/2026-12-07-until-evening-the-camp-design.md`, under "How it would be
 built"):
 
 > *"The account, more than one reader, docs."*
 
-The plan is `docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-10.md`. With it, the final review of part 9 is fixed.
+The plan is `docs/design/plans/2026-12-07-until-evening-the-camp-part-10.md`. With it, the final review of part 9 is fixed.
 
 No new payload; protocol 231. A client and a server must both be 0.4.799.
 

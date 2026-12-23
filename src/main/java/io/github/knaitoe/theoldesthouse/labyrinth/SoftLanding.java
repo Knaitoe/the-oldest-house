@@ -27,7 +27,7 @@ import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import javax.annotation.Nullable;
 
 /**
- * 0.4.802, the Soft Landing (docs/superpowers/specs/2026-12-07-new-halls-and-hazards-design.md, the owner: "A corridor carpeted over
+ * 0.4.802, the Soft Landing (docs/design/specs/2026-12-07-new-halls-and-hazards-design.md, the owner: "A corridor carpeted over
  * missing floorboards. Carpet depresses underfoot; loose edges reveal the gap. Players test footing with dropped objects and cross
  * using the surviving joists. A fall leads into a cramped maintenance route rather than an automatic death.").
  *

@@ -27,7 +27,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 0.4.824, House hands (docs/superpowers/specs/2026-12-20-house-hands-design.md 7.3; the content design, 4.4 to 4.8): the halls'
+ * 0.4.824, House hands (docs/design/specs/2026-12-20-house-hands-design.md 7.3; the content design, 4.4 to 4.8): the halls'
  * own pieces, where each place keeps them. The plan is authored, not rolled: a fixed list a place, held by a test to the rules
  * below, so a hall dressed in a new world and a hall settled into a standing one agree to the cell.
  *

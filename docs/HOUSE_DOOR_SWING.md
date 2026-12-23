@@ -1,7 +1,7 @@
 # The front and back doors swing
 
-The owner's design (`docs/superpowers/specs/2026-12-05-house-door-swing-design.md`, approach A, agreed on December 5) and the
-plan it was built from (`docs/superpowers/plans/2026-12-05-house-door-swing.md`).
+The owner's design (`docs/design/specs/2026-12-05-house-door-swing-design.md`, approach A, agreed on December 5) and the
+plan it was built from (`docs/design/plans/2026-12-05-house-door-swing.md`).
 
 Going in or out by the House's front or back door changes dimension. Until now the view froze on the shut door while the other
 side loaded (up to a second and a half). Then the door jumped open, the reader walked through, and it jumped shut behind them.

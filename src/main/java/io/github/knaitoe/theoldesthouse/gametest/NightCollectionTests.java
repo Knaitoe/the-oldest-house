@@ -23,7 +23,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.gametest.*;
 
 /**
- * 0.4.809, The Night Collection (docs/NIGHT_COLLECTION_0_4_809.md, from docs/superpowers/specs/2026-12-07-three-vignettes-design.md):
+ * 0.4.809, The Night Collection (docs/NIGHT_COLLECTION_0_4_809.md, from docs/design/specs/2026-12-07-three-vignettes-design.md):
  * the street built with every bin and thing put out by its porch; a stop's round, the gate opened and shut and the bin back by the porch
  * at numbers 1 to 4 and left at the kerb at 5 to 7, the porch light going out when something answers; number 4's window asking only the
  * first reader; the three bins brought back and the alley; "Mind your back"; a panel opened while both collectors are up the path, the

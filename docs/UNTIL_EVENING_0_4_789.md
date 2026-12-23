@@ -1,6 +1,6 @@
 # Until Evening, the camp, part 2 (0.4.789)
 
-The second of the ten parts of the camp (`docs/superpowers/specs/2026-12-07-until-evening-the-camp-design.md`, under "How it would be
+The second of the ten parts of the camp (`docs/design/specs/2026-12-07-until-evening-the-camp-design.md`, under "How it would be
 built"):
 
 > *"Poses and the scene player. Carry (two bearers and a body), drag, pin, strike with a slat, kneel and cut, cook, eat, shiver, lie
@@ -8,7 +8,7 @@ built"):
 
 The owner, December 7: *"show the npcs dying, starving, and being carried - either outside or to a back room by other npcs."* This
 part draws the camp's bodies and moves them. Part 3 decides when the camp carries its dead and where; until then a body stays in its
-seat, as in 0.4.788. The plan is `docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-2.md`.
+seat, as in 0.4.788. The plan is `docs/design/plans/2026-12-07-until-evening-the-camp-part-2.md`.
 
 Protocol 225: the fittings gain blood, so a client and a server must both be 0.4.789.
 

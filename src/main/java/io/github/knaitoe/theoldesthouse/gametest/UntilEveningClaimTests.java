@@ -9,7 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.gametest.*;
 
 /**
- * 0.4.794, Until Evening, the camp, part 5 (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-5.md): the dead without leave,
+ * 0.4.794, Until Evening, the camp, part 5 (docs/design/plans/2026-12-07-until-evening-the-camp-part-5.md): the dead without leave,
  * and Corliss's claim. At stage 4 a body that never gave its leave is argued over before it is first cut, and cut anyway; from day 14 a
  * body the six cannot carry between two is Corliss's, carried through the staff door by Cope and Dena, and never eaten by the six.
  */

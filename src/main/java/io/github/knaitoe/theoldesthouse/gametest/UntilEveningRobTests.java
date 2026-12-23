@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.gametest.*;
 
 /**
- * 0.4.793, Until Evening, the camp, part 4 (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-4.md): robbing anyone. What
+ * 0.4.793, Until Evening, the camp, part 4 (docs/design/plans/2026-12-07-until-evening-the-camp-part-4.md): robbing anyone. What
  * each person carries; a sleeper robbed unseen; one awake, or of another camp, catching the reader at it; a coat from the dead; a coat
  * put on the living, and the cold it keeps off.
  */

@@ -9,7 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.gametest.*;
 
-/** 0.4.797, Until Evening, the camp, part 8: cards with Lowry's dealers (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-8.md). */
+/** 0.4.797, Until Evening, the camp, part 8: cards with Lowry's dealers (docs/design/plans/2026-12-07-until-evening-the-camp-part-8.md). */
 @GameTestHolder(TheOldestHouse.MOD_ID+"_until_evening") @PrefixGameTestTemplate(false)
 public final class UntilEveningCardsTests {
     private UntilEveningCardsTests(){}

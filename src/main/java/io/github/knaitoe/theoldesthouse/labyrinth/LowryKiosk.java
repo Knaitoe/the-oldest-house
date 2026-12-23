@@ -6,7 +6,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * 0.4.792, Until Evening, the bus and the first night (docs/superpowers/plans/2026-12-07-until-evening-the-bus-and-the-first-night.md):
+ * 0.4.792, Until Evening, the bus and the first night (docs/design/plans/2026-12-07-until-evening-the-bus-and-the-first-night.md):
  * the clerk at the last stop, spoken to. Her panel sells what the rack does, one thing a reader and a ride (UntilEvening.sell), and
  * answers what a reader asks about Lowry, the road and the buses, as often as they ask.
  */

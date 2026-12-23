@@ -9,7 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.gametest.*;
 
 /**
- * 0.4.794, Until Evening, the camp, part 5 (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-5.md): a living one. At stage
+ * 0.4.794, Until Evening, the camp, part 5 (docs/design/plans/2026-12-07-until-evening-the-camp-part-5.md): a living one. At stage
  * 4, toward evening, the camp settles on one of its own: the thief caught today, else the failing one the rest think least of; never the
  * boy, Benny, or Walt before his night. Asked, one who gives leave is held still; one who refuses is held down by two and killed by a
  * third with a slat. A stand by a reader the camp thinks well of stops it. On day 19 with Ro gone, Rudd takes the strongest left.

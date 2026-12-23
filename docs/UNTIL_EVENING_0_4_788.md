@@ -1,6 +1,6 @@
 # Until Evening, the camp, part 1 (0.4.788)
 
-The first of the ten parts of the camp (`docs/superpowers/specs/2026-12-07-until-evening-the-camp-design.md`, under "How it would be
+The first of the ten parts of the camp (`docs/design/specs/2026-12-07-until-evening-the-camp-design.md`, under "How it would be
 built"):
 
 > *"The camp's state and the keeper: food and warmth through the day; how they are, and the paintings by state; the fire burning down;
@@ -8,7 +8,7 @@ built"):
 
 The owner, December 7: *"make sure the player realizes it's their responsibility to keep their 'tribe' warm and fed."* The reader's
 camp of six (Walt, Odile, Benny, Ro, Mrs. Tran and Daniel) is now simulated through the day, not only at the dawn. From day 4 the
-morning's ration is the reader's to set. The plan is `docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-1.md`.
+morning's ration is the reader's to set. The plan is `docs/design/plans/2026-12-07-until-evening-the-camp-part-1.md`.
 
 Protocol 224 adds two messages: the ration panel to the reader (`lowry_ration`) and the shares they set back to the server
 (`lowry_ration_set`). A client and a server must both be 0.4.788.

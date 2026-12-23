@@ -3,7 +3,7 @@
 The second hall from the owner's list of December 7 (`docs/OWNER_IDEAS_2026_12_07.md`). The owner's words: *"A corridor carpeted over
 missing floorboards. Carpet depresses underfoot; loose edges reveal the gap. Players test footing with dropped objects and cross using
 the surviving joists. A fall leads into a cramped maintenance route rather than an automatic death."* The design is
-`docs/superpowers/specs/2026-12-07-new-halls-and-hazards-design.md`.
+`docs/design/specs/2026-12-07-new-halls-and-hazards-design.md`.
 
 ## What a reader finds
 

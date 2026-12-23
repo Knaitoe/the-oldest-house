@@ -1,6 +1,6 @@
 # Until Evening, the camp, part 5 (0.4.794)
 
-The fifth of the ten parts of the camp (`docs/superpowers/specs/2026-12-07-until-evening-the-camp-design.md`, under "How it would be
+The fifth of the ten parts of the camp (`docs/design/specs/2026-12-07-until-evening-the-camp-design.md`, under "How it would be
 built"):
 
 > *"The ladder: leave asked and answered; the dead cut, cooked and eaten, by leave and then without it; a living one settled on; a
@@ -8,7 +8,7 @@ built"):
 
 The owner, December 7: *"make the cannibalism less ambiguous. it wasn't ambiguous in the core story"*, and *"make sure the player
 realizes it's their responsibility to keep their 'tribe' warm and fed"*. Later the same day: *"If a group overpowers another, they could
-claim their dead as food"*. The plan is `docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-5.md`.
+claim their dead as food"*. The plan is `docs/design/plans/2026-12-07-until-evening-the-camp-part-5.md`.
 
 Protocol 229: new gestures (held down, holding, the slat, kneeling, cooking, cut) and three new things (raw meat, cooked meat, the box
 cutter). A client and a server must both be 0.4.794.

@@ -4,7 +4,7 @@ The owner's note: "A haunting that results in the player sometimes watching them
 seconds of the player watching themselves sleep." The sources are Maupassant's "The Horla" (something drinks the milk and water by the
 bed at night, and feeds on the sleeper) and the spare bed in M. R. James's "Oh, Whistle, and I'll Come to You, My Lad" (a whistle found
 by the sea calls something that makes use of the other bed's linen). The design is
-docs/superpowers/specs/2026-12-12-off-season-design.md.
+docs/design/specs/2026-12-12-off-season-design.md.
 
 ## What it is
 

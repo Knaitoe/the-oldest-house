@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.gametest.*;
 
 /**
- * 0.4.788, Until Evening, the camp, part 1 (docs/superpowers/specs/2026-12-07-until-evening-the-camp-design.md): the reader's camp of
+ * 0.4.788, Until Evening, the camp, part 1 (docs/design/specs/2026-12-07-until-evening-the-camp-design.md): the reader's camp of
  * six simulated through the day. Its rules as plain arithmetic (LowryCamp); the hours that step them (LowryHours); the count; the ration
  * set by a reader.
  */

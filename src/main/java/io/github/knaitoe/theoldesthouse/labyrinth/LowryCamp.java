@@ -1,7 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 /**
- * 0.4.788, Until Evening, the camp, part 1 (docs/superpowers/specs/2026-12-07-until-evening-the-camp-design.md). The owner: "show the
+ * 0.4.788, Until Evening, the camp, part 1 (docs/design/specs/2026-12-07-until-evening-the-camp-design.md). The owner: "show the
  * npcs dying, starving ... make sure the player realizes it's their responsibility to keep their 'tribe' warm and fed." The reader's camp
  * of six is simulated; these are its rules, as plain arithmetic with no part of the game in them, so they can be checked on their own
  * (UntilEveningCampTests). LowryHours steps the saved run by them.

@@ -19,7 +19,7 @@ import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.Level;
 
 /**
- * 0.4.797, Until Evening, the camp, part 8 (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-8.md): the pack a dealer at
+ * 0.4.797, Until Evening, the camp, part 8 (docs/design/plans/2026-12-07-until-evening-the-camp-part-8.md): the pack a dealer at
  * Lowry gives a reader who played. The owner: "Ensure that players who play cards are given a pack of cards they can use to play with
  * other players after the vignette." and "The pack could be signed by the npc who gave it to them too". It is the reader's own, not
  * lent, and leaves with them. Used on another player within four blocks, out of any story's copy, it deals them in (CardTables).

@@ -11,7 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.AABB;
 
 /**
- * 0.4.792, Until Evening, the bus and the first night (docs/superpowers/plans/2026-12-07-until-evening-the-bus-and-the-first-night.md):
+ * 0.4.792, Until Evening, the bus and the first night (docs/design/plans/2026-12-07-until-evening-the-bus-and-the-first-night.md):
  * whoever a reader sits beside on the coach talks to them, unasked, in their own way.
  * <ul>
  * <li>Beside means the other seat of the pair; a reader on the aisle with nobody beside them has whoever sits across the aisle.</li>

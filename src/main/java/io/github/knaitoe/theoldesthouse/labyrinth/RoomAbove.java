@@ -21,7 +21,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * 0.4.803, the Room Above (docs/superpowers/specs/2026-12-07-new-halls-and-hazards-design.md, the owner: "A low corridor beneath an
+ * 0.4.803, the Room Above (docs/design/specs/2026-12-07-new-halls-and-hazards-design.md, the owner: "A low corridor beneath an
  * occupied room. Chair legs scrape overhead, footsteps cross, and plaster falls where someone stands. Later, the ceiling opens enough
  * to reveal the underside of furniture resting directly on it. No occupant appears.").
  *

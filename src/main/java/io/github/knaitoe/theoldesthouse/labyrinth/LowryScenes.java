@@ -16,7 +16,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * 0.4.789, Until Evening, the camp, part 2 (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-2.md): where the camp's bodies
+ * 0.4.789, Until Evening, the camp, part 2 (docs/design/plans/2026-12-07-until-evening-the-camp-part-2.md): where the camp's bodies
  * lie. One of the six dead of hunger or cold stays in their seat until they are moved: to the north washroom, the back room, where they
  * lie on the floor, or out of the front door into the cut through the drift. Each place has its slots, taken in order, the lowest free
  * first. A body may also be cut, and is then drawn cut where it lies.

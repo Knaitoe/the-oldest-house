@@ -1,7 +1,7 @@
 # The Night Collection (0.4.809)
 
 The last of the three vignettes from the owner's list of December 7 (design:
-[superpowers/specs/2026-12-07-three-vignettes-design.md](superpowers/specs/2026-12-07-three-vignettes-design.md)). The reader comes out
+[design/specs/2026-12-07-three-vignettes-design.md](design/specs/2026-12-07-three-vignettes-design.md)). The reader comes out
 onto one side of a residential street at night. Something is put out by every porch, and a refuse truck is working its way down. The
 collectors are careful with every bin and every gate. Each time the hopper shuts, something inside the truck answers the house.
 

@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
 
 /**
- * 0.4.804, the closing fire doors (docs/superpowers/specs/2026-12-07-new-halls-and-hazards-design.md, 5). The owner: "A long
+ * 0.4.804, the closing fire doors (docs/design/specs/2026-12-07-new-halls-and-hazards-design.md, 5). The owner: "A long
  * institutional hall divided by heavy doors on closers. Opening each door gives you a clear view of the next stretch. When the door
  * behind shuts, the next one begins closing too. You can wedge them with nearby objects, but carrying wedges takes time and leaves you
  * exposed. Establish the mechanism safely before introducing anything approaching from behind."

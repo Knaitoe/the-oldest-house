@@ -12,7 +12,7 @@ import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
 import net.neoforged.neoforge.gametest.*;
 
 /**
- * 0.4.794, Until Evening, the camp, part 5 (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-5.md): the afternoon meal.
+ * 0.4.794, Until Evening, the camp, part 5 (docs/design/plans/2026-12-07-until-evening-the-camp-part-5.md): the afternoon meal.
  * A body in the back room the stage allows is cut, cooked at the camp's bin and eaten by those whose temperament lets them; each reader is
  * offered a piece by name, to eat or set down; a body feeds the camp three afternoons.
  */

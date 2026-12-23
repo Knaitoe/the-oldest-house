@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** 0.4.798, Until Evening, the camp, part 9: reading (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-9.md). */
+/** 0.4.798, Until Evening, the camp, part 9: reading (docs/design/plans/2026-12-07-until-evening-the-camp-part-9.md). */
 @GameTestHolder(TheOldestHouse.MOD_ID+"_until_evening")
 @PrefixGameTestTemplate(false)
 public final class UntilEveningReadingTests {

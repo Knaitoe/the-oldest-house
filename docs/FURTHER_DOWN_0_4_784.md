@@ -1,6 +1,6 @@
 # Further Down, part 3 (0.4.784)
 
-The owner's knock hall (`docs/superpowers/specs/2026-12-06-further-down-design.md`), built in three parts. Part 1 is in
+The owner's knock hall (`docs/design/specs/2026-12-06-further-down-design.md`), built in three parts. Part 1 is in
 [FURTHER_DOWN_0_4_782.md](FURTHER_DOWN_0_4_782.md), part 2 in [FURTHER_DOWN_0_4_783.md](FURTHER_DOWN_0_4_783.md). This is the third:
 
 > *"The dog's collar tag carries the name of one of the reader's own pets."*

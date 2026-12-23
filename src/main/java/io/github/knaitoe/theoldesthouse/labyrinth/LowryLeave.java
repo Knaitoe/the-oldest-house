@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * 0.4.794, Until Evening, the camp, part 5 (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-5.md): leave, asked and
+ * 0.4.794, Until Evening, the camp, part 5 (docs/design/plans/2026-12-07-until-evening-the-camp-part-5.md): leave, asked and
  * answered.
  * <ul>
  * <li>From stage 3, in the waking day, the camp asks each of the six who is failing, once: Benny asks, or Ro, or Mrs. Tran, whoever of

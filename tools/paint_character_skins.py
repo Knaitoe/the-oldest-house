@@ -439,7 +439,7 @@ LOOKS = {
     'literary_goodnight_guest_g': Look('#9a6a4c','#22201c','close','#4a4e44','#2a2a2a','jacket','#9a9a8a',eyes='#2e2a22',age=1,jaw='square'),
     # 0.4.814, Off Season: Mrs. Penrose, who keeps Gull House, in her gray cardigan with her hair pinned up.
     'literary_offseason_landlady': Look('#e4c4aa','#a8a49c','bun','#7a7a78','#3e3c3a','cardigan','#d8d2c4',eyes='#5a6a72',age=2,mouth='thin'),
-    # He Did It (docs/superpowers/specs/2026-12-13-he-did-it-design.md): Bea, about six, the child the readers are minding: short brown
+    # He Did It (docs/design/specs/2026-12-13-he-did-it-design.md): Bea, about six, the child the readers are minding: short brown
     # hair with a red clip, a yellow cardigan over a blue dress to the knee, white socks and brown shoes. Her face plain, scowling (brows
     # down, mouth turned down) and smiling wide; the three are one girl, and her mark picks the sheet.
     'literary_hedidit_bea': Look('#e6c0a2','#6a4428','short','#e2b83a','#3e5a9a','cardigan','#3e5a9a',eyes='#4a5a6a',sleeve=10,face_style='child',mark='hedidit_bea',shoes='#6a4226'),

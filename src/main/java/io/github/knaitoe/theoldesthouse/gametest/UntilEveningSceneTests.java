@@ -10,7 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.gametest.*;
 
 /**
- * 0.4.789, Until Evening, the camp, part 2 (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-2.md): how the camp is shown.
+ * 0.4.789, Until Evening, the camp, part 2 (docs/design/plans/2026-12-07-until-evening-the-camp-part-2.md): how the camp is shown.
  * The poses and what is held in them; how each of the six sits by how they are; where a body lies; the scenes that carry and drag; blood.
  */
 @GameTestHolder(TheOldestHouse.MOD_ID+"_until_evening") @PrefixGameTestTemplate(false)

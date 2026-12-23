@@ -3,7 +3,7 @@
 The first of the six halls and hazards on the owner's list of December 7 (`docs/OWNER_IDEAS_2026_12_07.md`). The owner's words:
 *"A narrow service corridor crowded with parcels on wheeled cages. Moving one cage opens the route but blocks a different doorway.
 Behind the last cage is a room already furnished with the objects pictured on the boxes."* The owner also asked that the list focus
-on interactivity. The design is `docs/superpowers/specs/2026-12-07-new-halls-and-hazards-design.md`.
+on interactivity. The design is `docs/design/specs/2026-12-07-new-halls-and-hazards-design.md`.
 
 ## What a reader finds
 

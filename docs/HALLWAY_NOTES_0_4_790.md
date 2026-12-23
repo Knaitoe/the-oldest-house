@@ -2,7 +2,7 @@
 
 The owner sent two design documents on December 7, "The Solitary Hand: hallway notes design" and "Hallway notes: six short stories",
 with: *"I've got a few more hallway notes to integrate too."* The texts are the owner's drafts, used word for word. The design is
-`docs/superpowers/specs/2026-12-07-hallway-notes-design.md`, and the plan is `docs/superpowers/plans/2026-12-07-hallway-notes.md`.
+`docs/design/specs/2026-12-07-hallway-notes-design.md`, and the plan is `docs/design/plans/2026-12-07-hallway-notes.md`.
 
 The owner settled four calls first: page eight, **"Drop it"**; taking pages, **"Can be taken"**; the first page, **"From the first
 ordinary hall"**; the six stories, **"By form"**. While the Solitary Hand was being built, the owner added: *"these should have just

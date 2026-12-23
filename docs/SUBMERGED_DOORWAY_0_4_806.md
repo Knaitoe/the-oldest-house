@@ -4,7 +4,7 @@ The second of the two further hazards on the owner's list of December 7 (`docs/O
 and hazards. The owner's words: *"A flooded passage with a visible air pocket beyond a low doorway. Floating furniture gradually
 obstructs the opening as the water moves. Players can secure furniture before swimming through or move it underwater at greater risk.
 Give them a retreat and unmistakable signs of the current."* The design is
-`docs/superpowers/specs/2026-12-07-new-halls-and-hazards-design.md`.
+`docs/design/specs/2026-12-07-new-halls-and-hazards-design.md`.
 
 ## What a reader finds
 

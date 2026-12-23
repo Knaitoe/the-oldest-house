@@ -15,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 
 /**
- * 0.4.798, Until Evening, the camp, part 9 (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-9.md): reading.
+ * 0.4.798, Until Evening, the camp, part 9 (docs/design/plans/2026-12-07-until-evening-the-camp-part-9.md): reading.
  * <ul>
  * <li>The paperbacks: six on the break room's shelf, one of each {@link #TITLE}, and one in each other camp: Ada's hymns, Benny's
  * crosswords, a Corliss passenger's romance, and the western Lyle trades. Each has a name written inside its cover.</li>

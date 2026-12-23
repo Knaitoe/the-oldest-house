@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.*;
 
 /**
- * 0.4.793, Until Evening, the camp, part 4 (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-4.md): a beating. Played out
+ * 0.4.793, Until Evening, the camp, part 4 (docs/design/plans/2026-12-07-until-evening-the-camp-part-4.md): a beating. Played out
  * where a reader can see it and otherwise done at once; down until the dawn, or dead where they fell; a stand that holds or fails, by
  * one reader or two together; a hand that joins in; never at once with a carry; finished by the night and by a stay brought back.
  */

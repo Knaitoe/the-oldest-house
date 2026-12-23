@@ -24,7 +24,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.gametest.*;
 
 /**
- * 0.4.807, the Repair Visit (docs/REPAIR_VISIT_0_4_807.md, from docs/superpowers/specs/2026-12-07-three-vignettes-design.md): the row
+ * 0.4.807, the Repair Visit (docs/REPAIR_VISIT_0_4_807.md, from docs/design/specs/2026-12-07-three-vignettes-design.md): the row
  * house built whole; the first reader in the repair person and the next a helper; every repair moving the water on and dinner ahead of
  * it; the swollen doors; the stopcock ending it for everyone inside, and the towel wrung overhead; a reader who leaves by the front door
  * with the water running; the account.

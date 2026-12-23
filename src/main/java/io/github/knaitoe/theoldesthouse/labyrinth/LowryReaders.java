@@ -15,7 +15,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
- * 0.4.799, Until Evening, the camp, part 10 (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-10.md): one reader going
+ * 0.4.799, Until Evening, the camp, part 10 (docs/design/plans/2026-12-07-until-evening-the-camp-part-10.md): one reader going
  * through another's pockets.
  * <ul>
  * <li>A crouching, empty-handed use on another reader of the same stay who is asleep or down from blows ({@link #dozing}) goes through

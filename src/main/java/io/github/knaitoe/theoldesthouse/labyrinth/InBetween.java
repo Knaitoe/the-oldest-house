@@ -1,7 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 /**
- * 0.4.797, cards (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-8.md): the rules of In-Between, pure. A card is packed as
+ * 0.4.797, cards (docs/design/plans/2026-12-07-until-evening-the-camp-part-8.md): the rules of In-Between, pure. A card is packed as
  * {@code rank*4+suit}, rank 2 to 14 (the ace high), suit 0 to 3 (clubs, diamonds, hearts, spades). Two cards are dealt face up; a third
  * strictly between them wins the stake, outside it loses, and equal to either (the post) loses twice the stake.
  */

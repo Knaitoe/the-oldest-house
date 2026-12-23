@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.DoorBlock;
 import static io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlace.*;
 
 /**
- * 0.4.824, the House's hands (docs/HOUSE_HANDS_0_4_824.md; docs/superpowers/specs/2026-12-20-house-hands-design.md, 4). The owner:
+ * 0.4.824, the House's hands (docs/HOUSE_HANDS_0_4_824.md; docs/design/specs/2026-12-20-house-hands-design.md, 4). The owner:
  * "Each vignette is its own isolated world. Things can bleed out, but never in". The House's own verbs answer on the House's own
  * ground ({@link HouseGround}) and, of that, only in the places named in {@link #PLAIN}, where a loose hand breaks nothing, and in the
  * manor. Loops, mazes, hazard and scripted halls, puzzle rooms, Johnny's and the Sphinx's places, the yards and the familiar kitchen

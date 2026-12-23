@@ -29,7 +29,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
- * 0.4.805, the Rainward Fence (docs/superpowers/specs/2026-12-07-new-halls-and-hazards-design.md, 3). The owner: "Wind drives rain
+ * 0.4.805, the Rainward Fence (docs/design/specs/2026-12-07-new-halls-and-hazards-design.md, 3). The owner: "Wind drives rain
  * through a line of fences. Something heavy moves through the vegetation whenever the gusts rise. Players advance between solid
  * windbreaks, using flattened grass and rattling wire to judge its approach. The shelter ahead must remain visible."
  *

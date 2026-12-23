@@ -1,12 +1,12 @@
 # Until Evening, the camp, part 7 (0.4.796)
 
-The seventh of the ten parts of the camp (`docs/superpowers/specs/2026-12-07-until-evening-the-camp-design.md`, under "How it would be
+The seventh of the ten parts of the camp (`docs/design/specs/2026-12-07-until-evening-the-camp-design.md`, under "How it would be
 built"):
 
 > *"Words."*
 
 The owner, December 7: *"add more dialogue to each npc in the whitefall vignette. make each npc a character with its own pool of lines for
-each series of days."* The plan is `docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-7.md`.
+each series of days."* The plan is `docs/design/plans/2026-12-07-until-evening-the-camp-part-7.md`.
 
 No new payload; protocol 230, as in 0.4.795. A client and a server must both be 0.4.796.
 

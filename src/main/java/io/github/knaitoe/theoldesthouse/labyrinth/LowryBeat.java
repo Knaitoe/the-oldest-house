@@ -16,7 +16,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * 0.4.793, Until Evening, the camp, part 4 (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-4.md): a beating.
+ * 0.4.793, Until Evening, the camp, part 4 (docs/design/plans/2026-12-07-until-evening-the-camp-part-4.md): a beating.
  * <ul>
  * <li>Queued on the run beside the scenes that carry the dead (LowryScenes), and never at once with one: a beating does not begin while
  * one of its people is in a carry under way, and a carry does not begin while one of its people is in a beating.</li>

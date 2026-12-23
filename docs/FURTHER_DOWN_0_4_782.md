@@ -1,6 +1,6 @@
 # Further Down, part 1 (0.4.782)
 
-The owner's knock hall (`docs/superpowers/specs/2026-12-06-further-down-design.md`, from the owner's design, begun December 6), built
+The owner's knock hall (`docs/design/specs/2026-12-06-further-down-design.md`, from the owner's design, begun December 6), built
 in three parts. This is the first:
 
 > *"The room in the chain, its lines on black, the locks, the seven doors and their listening, the kid's door with the dad, and doors

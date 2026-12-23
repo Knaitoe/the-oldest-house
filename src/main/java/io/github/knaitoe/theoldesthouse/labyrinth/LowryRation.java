@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * 0.4.788, Until Evening, the camp, part 1 (docs/superpowers/specs/2026-12-07-until-evening-the-camp-design.md): the morning's ration,
+ * 0.4.788, Until Evening, the camp, part 1 (docs/design/specs/2026-12-07-until-evening-the-camp-design.md): the morning's ration,
  * set by a reader. The owner: "make sure the player realizes it's their responsibility to keep their 'tribe' warm and fed." From day 4
  * the box is not shared out at the dawn. The readers are told it is to be done, and the first committed reader to put a hand on it that
  * morning is shown who there is to feed, how each of them is, and what the box holds, with even shares to start from, and sets them as

@@ -1,7 +1,7 @@
 # He Did It (0.4.819)
 
 The owner, with the design document "He Did It: imaginary friend vignette design" attached: "can you implement this next?" The
-decisions and the calls left to the builder are in docs/superpowers/specs/2026-12-13-he-did-it-design.md. The source is Shirley
+decisions and the calls left to the builder are in docs/design/specs/2026-12-13-he-did-it-design.md. The source is Shirley
 Jackson's "Charles"; no text from the story is used.
 
 ## What it is

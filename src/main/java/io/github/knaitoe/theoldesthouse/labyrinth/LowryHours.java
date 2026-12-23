@@ -6,7 +6,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 
 /**
- * 0.4.788, Until Evening, the camp, part 1 (docs/superpowers/specs/2026-12-07-until-evening-the-camp-design.md): the camp's hours. The
+ * 0.4.788, Until Evening, the camp, part 1 (docs/design/specs/2026-12-07-until-evening-the-camp-design.md): the camp's hours. The
  * reader's camp of six is stepped by quarter-days, by LowryCamp's rules: through the waking day as its clock passes each quarter; at the
  * night's start for whatever quarters of the day were left; and at the dawn for every day the board skips. Each step lowers food, moves
  * warmth, and burns the camp's fire down once the power has gone.

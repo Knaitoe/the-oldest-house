@@ -16,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * 0.4.797, Until Evening, the camp, part 8 (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-8.md): In-Between with Lowry's
+ * 0.4.797, Until Evening, the camp, part 8 (docs/design/plans/2026-12-07-until-evening-the-camp-part-8.md): In-Between with Lowry's
  * dealers, at a table of {@link CardTables}.
  * <ul>
  * <li><b>Ro</b> deals on the ride in and in the bay while he has his cards out, to day 17, lying weak across his chair as well (0.4.826);

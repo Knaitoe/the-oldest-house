@@ -766,7 +766,7 @@ public enum LabyrinthPlace {
     DIVIDING_WALL("dividing_wall",Kind.GRAY,256,new BoundingBox(-11,-1,-42,11,16,0),grayDoors(0,0,-42)),
     LOW_LINTELS("low_lintels",Kind.GRAY,257,new BoundingBox(-8,-1,-48,8,15,0),grayDoors(0,0,-48)),
     OPENING_SEAMS("opening_seams",Kind.GRAY,258,new BoundingBox(-4,-6,-38,5,12,0),grayDoors(0,0,-38)),
-    /** 0.4.801 (docs/superpowers/specs/2026-12-07-new-halls-and-hazards-design.md, the owner's list of December 7): the Delivery Passage. */
+    /** 0.4.801 (docs/design/specs/2026-12-07-new-halls-and-hazards-design.md, the owner's list of December 7): the Delivery Passage. */
     DELIVERY_PASSAGE("delivery_passage",Kind.GRAY,264,new BoundingBox(-7,-1,-36,7,4,0),List.of(
         new DoorSpec("entry",new BlockPos(0,0,1),Direction.SOUTH,LabyrinthData.RETURN),
         new DoorSpec("west",new BlockPos(-7,0,-10),Direction.EAST,LabyrinthData.DEALT),

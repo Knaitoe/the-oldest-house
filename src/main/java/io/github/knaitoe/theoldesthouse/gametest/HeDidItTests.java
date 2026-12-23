@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.*;
 
 /**
- * 0.4.819, He Did It (docs/HE_DID_IT_0_4_819.md, from docs/superpowers/specs/2026-12-13-he-did-it-design.md): the family house built
+ * 0.4.819, He Did It (docs/HE_DID_IT_0_4_819.md, from docs/design/specs/2026-12-13-he-did-it-design.md): the family house built
  * whole with Bea at the table; supper laid, the milk over, his plate emptied unseen, her first request answered in chat; a no earning
  * its nuisance when the sitter is alone; him found in the wardrobe by one sitter alone and by nobody else, and gone when another comes;
  * a bolted door that will not open.

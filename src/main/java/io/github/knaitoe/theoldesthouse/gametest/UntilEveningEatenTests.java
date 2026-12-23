@@ -9,7 +9,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.*;
 
 /**
- * 0.4.794, Until Evening, the camp, part 5 (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-5.md): eaten at Lowry. At
+ * 0.4.794, Until Evening, the camp, part 5 (docs/design/plans/2026-12-07-until-evening-the-camp-part-5.md): eaten at Lowry. At
  * stage 4 the camp settles on a reader before its own: one caught stealing today, one who killed one of the camp, or one the six think
  * least of. Asked on the panel, they give their leave or refuse; either way they are held on the floor and killed, and the House takes
  * them back to the hall. The next meal hands the other readers a piece of them, by name. One who leaves is passed over; a stand stops it.

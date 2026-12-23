@@ -13,7 +13,7 @@ import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.gametest.*;
 
 /**
- * 0.4.799, Until Evening, the camp, part 10 (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-10.md): more than one reader.
+ * 0.4.799, Until Evening, the camp, part 10 (docs/design/plans/2026-12-07-until-evening-the-camp-part-10.md): more than one reader.
  * One reader going through another's pockets while they doze; only Lowry's own things; once a day; the camp seeing it and telling the
  * one robbed; Walt's letter changing hands; Walt asking another reader when the first can't; and the account's lines for both.
  */

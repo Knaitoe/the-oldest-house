@@ -31,7 +31,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * 0.4.808, The Other Platform (docs/OTHER_PLATFORM_0_4_808.md, from docs/superpowers/specs/2026-12-07-three-vignettes-design.md): an
+ * 0.4.808, The Other Platform (docs/OTHER_PLATFORM_0_4_808.md, from docs/design/specs/2026-12-07-three-vignettes-design.md): an
  * empty underground platform; across the line, under a broken light, somebody in the reader's own body, moving about on their own.
  * <p>
  * Eight seconds (0.4.815; it was twenty) after a reader first stands on a platform, a train comes in slowly from the tunnel and stops between the platforms. The

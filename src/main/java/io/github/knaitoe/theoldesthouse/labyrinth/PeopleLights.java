@@ -41,7 +41,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * 0.4.817, After the People Lights Have Gone Off, the reader as Mark (docs/PEOPLE_LIGHTS_0_4_817.md; the design in
- * docs/superpowers/specs/2026-12-12-people-lights-rework-design.md), after the title story of Stephen Graham Jones's collection. The
+ * docs/design/specs/2026-12-12-people-lights-rework-design.md), after the title story of Stephen Graham Jones's collection. The
  * houseguest's evening of 0.4.253 is gone. The reader walks in off the drive to a house still unfinished, with the loft open over the
  * foyer and a mattress on its boards, and sleeps there as Mark, on the left; Kelly goes over the edge in the night and the reader is
  * counted on how long they took to reach the stair. Two days and two nights follow in the finished house: the first pull heard from

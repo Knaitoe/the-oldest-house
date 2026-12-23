@@ -1,6 +1,6 @@
 # Tether, part 3 (0.4.781)
 
-The owner's story in space (`docs/superpowers/specs/2026-12-06-tether-design.md`, from the owner's design, begun December 6), built
+The owner's story in space (`docs/design/specs/2026-12-06-tether-design.md`, from the owner's design, begun December 6), built
 in the three parts the design lists. Part 1 is `docs/TETHER_0_4_779.md` and part 2 is `docs/TETHER_0_4_780.md`. This is the third:
 
 > *"The Tether Clip's saves outside and inside, the taut line, logging out mid-beat, and the docs."*

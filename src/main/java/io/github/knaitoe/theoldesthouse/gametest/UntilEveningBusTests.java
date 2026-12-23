@@ -12,7 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.gametest.*;
 
 /**
- * 0.4.792, Until Evening, the bus and the first night (docs/superpowers/plans/2026-12-07-until-evening-the-bus-and-the-first-night.md):
+ * 0.4.792, Until Evening, the bus and the first night (docs/design/plans/2026-12-07-until-evening-the-bus-and-the-first-night.md):
  * the readers sit on the coach, and stay sat through each change of coach; whoever sits beside them talks in their own way; the clerk;
  * Lonnie put off at the kiosk; and the first night, the room lying down and Odile seeing the readers to bed.
  */

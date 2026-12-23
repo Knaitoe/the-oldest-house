@@ -4,7 +4,7 @@ The first of the two further hazards on the owner's list of December 7 (`docs/OW
 long institutional hall divided by heavy doors on closers. Opening each door gives you a clear view of the next stretch. When the door
 behind shuts, the next one begins closing too. You can wedge them with nearby objects, but carrying wedges takes time and leaves you
 exposed. Establish the mechanism safely before introducing anything approaching from behind."* The design is
-`docs/superpowers/specs/2026-12-07-new-halls-and-hazards-design.md`.
+`docs/design/specs/2026-12-07-new-halls-and-hazards-design.md`.
 
 ## What a reader finds
 

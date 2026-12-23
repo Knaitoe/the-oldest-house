@@ -10,7 +10,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * 0.4.794, Until Evening, the camp, part 5 (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-5.md), Task 6: the other camps
+ * 0.4.794, Until Evening, the camp, part 5 (docs/design/plans/2026-12-07-until-evening-the-camp-part-5.md), Task 6: the other camps
  * eat.
  * <ul>
  * <li>Day 17, from {@link #ADA_CUT_AT}, Ada dead in Gannett's corner: the second of Gannett's men goes to her and kneels at her side with

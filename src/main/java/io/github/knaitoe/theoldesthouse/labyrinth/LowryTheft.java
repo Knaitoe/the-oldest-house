@@ -11,7 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * 0.4.793, Until Evening, the camp, part 4 (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-4.md): the camp steals, and
+ * 0.4.793, Until Evening, the camp, part 4 (docs/design/plans/2026-12-07-until-evening-the-camp-part-4.md): the camp steals, and
  * punishes stealing.
  * <ul>
  * <li>Once a waking day, from day 7 to day 17, at {@link #THEFT_AT} and with the camp at stage 2 or worse, one of the six steals: Mrs. Tran

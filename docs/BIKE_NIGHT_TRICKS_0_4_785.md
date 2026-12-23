@@ -4,7 +4,7 @@ The owner, December 6: "the player should find a bike after their night in the g
 not. If it was stolen, they find a normal bike - no special stats, but still something to take with them. If they succeeded in
 keeping their bike, they keep the special variant. I'd also like to add the ability for players to do tricks on their bikes?" Asked
 who counts: "yes, all readers find a bike but only successful readers keep their special bikes". Asked how the bike is found and
-which tricks: "Use your own judgment for bike night." The design is `docs/superpowers/specs/2026-12-06-bike-night-found-bike-and-tricks-design.md`.
+which tricks: "Use your own judgment for bike night." The design is `docs/design/specs/2026-12-06-bike-night-found-bike-and-tricks-design.md`.
 
 It covers:
 

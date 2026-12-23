@@ -3,7 +3,7 @@
 The third hall from the owner's list of December 7 (`docs/OWNER_IDEAS_2026_12_07.md`). The owner's words: *"A low corridor beneath an
 occupied room. Chair legs scrape overhead, footsteps cross, and plaster falls where someone stands. Later, the ceiling opens enough to
 reveal the underside of furniture resting directly on it. No occupant appears."* The design is
-`docs/superpowers/specs/2026-12-07-new-halls-and-hazards-design.md`.
+`docs/design/specs/2026-12-07-new-halls-and-hazards-design.md`.
 
 ## What a reader finds
 

@@ -35,7 +35,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 /**
- * 0.4.779, Tether (docs/TETHER_0_4_779.md, from docs/superpowers/specs/2026-12-06-tether-design.md, the owner's design of December 5):
+ * 0.4.779, Tether (docs/TETHER_0_4_779.md, from docs/design/specs/2026-12-06-tether-design.md, the owner's design of December 5):
  * a hallway door opens into a station module, and the reader is a lone astronaut in four short beats. This part: the place, the
  * station built whole, coming in in the suit, the weight of it, and the airlock. Each reader has a copy of their own. 0.4.780
  * (docs/TETHER_0_4_780.md): the walk, the second tether and the reel; dealt from depth 8 once the reader has heard the growl.

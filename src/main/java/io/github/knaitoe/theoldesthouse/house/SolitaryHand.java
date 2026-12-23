@@ -6,7 +6,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * 0.4.790: The Solitary Hand (docs/superpowers/specs/2026-12-07-hallway-notes-design.md). Seven pages, read in order, found on the
+ * 0.4.790: The Solitary Hand (docs/design/specs/2026-12-07-hallway-notes-design.md). Seven pages, read in order, found on the
  * papers in an ordinary hall's side rooms. A reader owed a page has a chance of it in each ordinary hall they arrive in: one in four in
  * the first, rising by one in four a hall, certain from the fourth. Once dealt, the page is on the papers that reader opens in that
  * hall until they read it or cross. Each reader has their own place in the chain.

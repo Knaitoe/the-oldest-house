@@ -3,7 +3,7 @@
 The yard hazard from the owner's list of December 7 (`docs/OWNER_IDEAS_2026_12_07.md`). The owner's words: *"Wind drives rain through a
 line of fences. Something heavy moves through the vegetation whenever the gusts rise. Players advance between solid windbreaks, using
 flattened grass and rattling wire to judge its approach. The shelter ahead must remain visible."* The design is
-`docs/superpowers/specs/2026-12-07-new-halls-and-hazards-design.md`.
+`docs/design/specs/2026-12-07-new-halls-and-hazards-design.md`.
 
 ## What a reader finds
 

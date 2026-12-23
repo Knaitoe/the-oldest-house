@@ -34,7 +34,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * 0.4.814, Off Season (docs/OFF_SEASON_0_4_814.md, from docs/superpowers/specs/2026-12-12-off-season-design.md; after Maupassant's
+ * 0.4.814, Off Season (docs/OFF_SEASON_0_4_814.md, from docs/design/specs/2026-12-12-off-season-design.md; after Maupassant's
  * "The Horla" and the spare bed of M. R. James's "Oh, Whistle, and I'll Come to You, My Lad"): a room at a guesthouse by the sea out of
  * season, with two beds in it, for one night. Something feeds on the reader while they sleep.
  * <p>

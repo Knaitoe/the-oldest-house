@@ -21,7 +21,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.gametest.*;
 
 /**
- * 0.4.808, The Other Platform (docs/OTHER_PLATFORM_0_4_808.md, from docs/superpowers/specs/2026-12-07-three-vignettes-design.md): the
+ * 0.4.808, The Other Platform (docs/OTHER_PLATFORM_0_4_808.md, from docs/design/specs/2026-12-07-three-vignettes-design.md): the
  * station built whole and empty; the train coming in after twenty seconds on a platform, and waiting for anybody on the line; the
  * timetable's turns, the lights going out a carriage at a time and coming round again; a fall to the track costing two hearts and never the
  * last; the figure holding the door the reader needs and going through past it; going the long way; two readers split between the

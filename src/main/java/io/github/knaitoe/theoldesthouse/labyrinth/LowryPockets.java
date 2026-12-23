@@ -8,7 +8,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * 0.4.793, Until Evening, the camp, part 4 (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-4.md): a reader may rob
+ * 0.4.793, Until Evening, the camp, part 4 (docs/design/plans/2026-12-07-until-evening-the-camp-part-4.md): a reader may rob
  * anyone.
  * <ul>
  * <li>Each person carries one thing ({@link #pocket}), once a stay. A stoop on one living, with nothing in their lap, goes through their

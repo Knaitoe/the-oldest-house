@@ -5,7 +5,7 @@ after Stephen Graham Jones's story of that title. The first build sat the reader
 Stan carried the night between them. The story is Mark's, told from inside his head, and its force is complicity: he slept through
 her fall, mistook her scream for a squirrel, and then, night after night, heard her and did not get up. Now the reader is Mark.
 Every small thing he does, the reader does, and the house keeps count. The design is
-docs/superpowers/specs/2026-12-12-people-lights-rework-design.md; the first build's write-up, docs/PEOPLE_LIGHTS_0_4_253.md, is kept as
+docs/design/specs/2026-12-12-people-lights-rework-design.md; the first build's write-up, docs/PEOPLE_LIGHTS_0_4_253.md, is kept as
 history.
 
 ## What it is

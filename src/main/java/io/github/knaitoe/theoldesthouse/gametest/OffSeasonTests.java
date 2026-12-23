@@ -21,7 +21,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.gametest.*;
 
 /**
- * 0.4.814, Off Season (docs/OFF_SEASON_0_4_814.md, from docs/superpowers/specs/2026-12-12-off-season-design.md): the guesthouse built
+ * 0.4.814, Off Season (docs/OFF_SEASON_0_4_814.md, from docs/design/specs/2026-12-12-off-season-design.md): the guesthouse built
  * whole, a room to each reader; someone else in the room all evening, always behind; the one night's order (called, gone, bare, the milk,
  * or it feeds); the view from above, five seconds and then out of the story; the whistle into the sea and the bill on the hall table; one
  * reader shaking the other awake.

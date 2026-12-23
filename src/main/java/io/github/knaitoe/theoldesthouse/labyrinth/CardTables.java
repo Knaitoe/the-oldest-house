@@ -32,7 +32,7 @@ import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * 0.4.797, cards (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-8.md): the tables where In-Between ({@link InBetween}) is
+ * 0.4.797, cards (docs/design/plans/2026-12-07-until-evening-the-camp-part-8.md): the tables where In-Between ({@link InBetween}) is
  * played, on the server. A table is a dealer's, with a {@link Host} who deals to one reader at a time (a second may watch), or players',
  * dealt from a pack, with up to four seats round a pot of shells. Each seat and watcher is sent its own view ({@link CardTablePayload});
  * the screen answers with what they did ({@link CardActionPayload}). The stake is settled in the same act as the third card is turned, so

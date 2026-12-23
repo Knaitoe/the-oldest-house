@@ -1,6 +1,6 @@
 # Further Down, part 2 (0.4.783)
 
-The owner's knock hall (`docs/superpowers/specs/2026-12-06-further-down-design.md`), built in three parts. Part 1 is in
+The owner's knock hall (`docs/design/specs/2026-12-06-further-down-design.md`), built in three parts. Part 1 is in
 [FURTHER_DOWN_0_4_782.md](FURTHER_DOWN_0_4_782.md). This is the second:
 
 > *"The old woman, the television door behind, the hallway darkening, and the silent door's ending."*

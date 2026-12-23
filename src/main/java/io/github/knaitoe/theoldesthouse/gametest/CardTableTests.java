@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.gametest.framework.*;
 import net.neoforged.neoforge.gametest.*;
 
-/** 0.4.797, cards: In-Between and its tables (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-8.md). */
+/** 0.4.797, cards: In-Between and its tables (docs/design/plans/2026-12-07-until-evening-the-camp-part-8.md). */
 @GameTestHolder(TheOldestHouse.MOD_ID+"_until_evening")
 @PrefixGameTestTemplate(false)
 public final class CardTableTests {

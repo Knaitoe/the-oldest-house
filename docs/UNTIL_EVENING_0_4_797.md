@@ -1,6 +1,6 @@
 # Until Evening, the camp, part 8 (0.4.797)
 
-The eighth of the ten parts of the camp (`docs/superpowers/specs/2026-12-07-until-evening-the-camp-design.md`, under "How it would be
+The eighth of the ten parts of the camp (`docs/design/specs/2026-12-07-until-evening-the-camp-design.md`, under "How it would be
 built"):
 
 > *"Cards."*
@@ -9,7 +9,7 @@ The owner, December 7: *"allow the player to play cards with some of the npcs."*
 pack of cards they can use to play with other players after the vignette. Should be a small chance of snow settling in as an overlay during
 some games"*, *"The pack could be signed by the npc who gave it to them too as further emotional weight?"* and *"Can you ensure the
 players play cards on whatever surface is underneath them? You can draft an outline for the layout but it should render what's under them.
-Playing at a table is optional"*. The plan is `docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-8.md`.
+Playing at a table is optional"*. The plan is `docs/design/plans/2026-12-07-until-evening-the-camp-part-8.md`.
 
 Two new payloads, a table's view and what a seat did; protocol 231. A client and a server must both be 0.4.797.
 

@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 
 /**
- * 0.4.788, Until Evening, the camp, part 1 (docs/superpowers/specs/2026-12-07-until-evening-the-camp-design.md): what each of the
+ * 0.4.788, Until Evening, the camp, part 1 (docs/design/specs/2026-12-07-until-evening-the-camp-design.md): what each of the
  * reader's camp of six thinks of each reader, from -10 to 10 (LowryCamp.regard). Given food, it rises; warmed by what a reader burns, it
  * rises a little; robbed of their share, it falls. Each reader is held apart. What it moves comes in the later parts: who will sit with a
  * reader, who speaks up for them, who will let them eat.

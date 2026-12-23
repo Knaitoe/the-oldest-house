@@ -7,7 +7,7 @@ stuck drawers, a folded sheet in some drawers, the laundry's overalls and stool,
 that holds for good. 0.4.825 adds the House's stores: a stub of chalk or a ball of string in some drawers and in the
 stone halls' crates. On the owner's word there is no crack at dealt doors, no ability beyond the two, and no line that
 knows one reader. The full record, the findings, the design and the owner's calls are in
-`docs/superpowers/specs/2026-12-20-house-hands-design.md` (section 7).
+`docs/design/specs/2026-12-20-house-hands-design.md` (section 7).
 
 ## The House's own ground
 

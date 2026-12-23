@@ -47,7 +47,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * 0.4.806, the submerged doorway (docs/superpowers/specs/2026-12-07-new-halls-and-hazards-design.md, 6). The owner: "A flooded passage
+ * 0.4.806, the submerged doorway (docs/design/specs/2026-12-07-new-halls-and-hazards-design.md, 6). The owner: "A flooded passage
  * with a visible air pocket beyond a low doorway. Floating furniture gradually obstructs the opening as the water moves. Players can
  * secure furniture before swimming through or move it underwater at greater risk. Give them a retreat and unmistakable signs of the
  * current."

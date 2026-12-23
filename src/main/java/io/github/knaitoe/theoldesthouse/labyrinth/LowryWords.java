@@ -16,7 +16,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * 0.4.796, Until Evening, the camp, part 7 (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-7.md): what Lowry's named
+ * 0.4.796, Until Evening, the camp, part 7 (docs/design/plans/2026-12-07-until-evening-the-camp-part-7.md): what Lowry's named
  * people say when a reader speaks to them. Each has a pool of lines for each stretch of days ({@link Stretch}), read from
  * {@code /the_oldest_house/lowry_words/<who>.json}, given in turn without repeats until it is spent. For the reader's six the line fits
  * the moment first: what the camp has just seen that day ({@link #saw}), then, every other line, how they are ({@link #state}) or how

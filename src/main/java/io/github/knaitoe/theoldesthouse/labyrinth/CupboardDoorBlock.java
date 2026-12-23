@@ -19,7 +19,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * 0.4.824, House hands (docs/superpowers/specs/2026-12-20-house-hands-design.md, 7.4): a linen cupboard's door, cut into a hall
+ * 0.4.824, House hands (docs/design/specs/2026-12-20-house-hands-design.md, 7.4): a linen cupboard's door, cut into a hall
  * wall by HouseSets. Room behind it for one reader standing. The door is the reader's to work from either side; it will not shut on
  * anybody, and it will not shut on two. Eased shut (crouched) it is barely heard; let go, it carries as far as a drawer yanked open.
  * Its FACING points from the hall into the recess, so the shut door lies flush with the hall wall.

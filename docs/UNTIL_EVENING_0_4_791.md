@@ -1,6 +1,6 @@
 # Until Evening, the camp, part 3 (0.4.791)
 
-The third of the ten parts of the camp (`docs/superpowers/specs/2026-12-07-until-evening-the-camp-design.md`, under "How it would be
+The third of the ten parts of the camp (`docs/design/specs/2026-12-07-until-evening-the-camp-design.md`, under "How it would be
 built"):
 
 > *"The dead. Carrying in the reader's camp by stage and leave. The other camps' deaths and carrying as scripted."*
@@ -8,7 +8,7 @@ built"):
 The owner, December 7: *"show the npcs dying, starving, and being carried - either outside or to a back room by other npcs."* Part 2
 drew the bodies and built the scene player that moves them. This part decides when the camp carries its dead, where to, and who does
 it, and gives the other camps' dead the story keeps (Ruth, Gil and Ada) bodies of their own. The plan is
-`docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-3.md`.
+`docs/design/plans/2026-12-07-until-evening-the-camp-part-3.md`.
 
 Protocol 227: two new gestures, so a client and a server must both be 0.4.791.
 

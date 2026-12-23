@@ -1,12 +1,12 @@
 # Until Evening, the camp, part 9 (0.4.798)
 
-The ninth of the ten parts of the camp (`docs/superpowers/specs/2026-12-07-until-evening-the-camp-design.md`, under "How it would be
+The ninth of the ten parts of the camp (`docs/design/specs/2026-12-07-until-evening-the-camp-design.md`, under "How it would be
 built"):
 
 > *"Reading."*
 
 The owner, December 7: *"Also let the player read the books and letter in the Whitefall vignette."* The plan is
-`docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-9.md`. With it, cards after the stay can be played for emeralds, and the
+`docs/design/plans/2026-12-07-until-evening-the-camp-part-9.md`. With it, cards after the stay can be played for emeralds, and the
 final review of part 8 is fixed.
 
 No new payload; protocol 231. A client and a server must both be 0.4.798.

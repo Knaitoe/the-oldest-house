@@ -1,6 +1,6 @@
 # Tether, part 2 (0.4.780)
 
-The owner's story in space (`docs/superpowers/specs/2026-12-06-tether-design.md`, from the owner's design, begun December 6), built
+The owner's story in space (`docs/design/specs/2026-12-06-tether-design.md`, from the owner's design, begun December 6), built
 in the three parts the design lists. Part 1 is `docs/TETHER_0_4_779.md`. This is the second:
 
 > *"Beats 2 to 4: the hull and moving hand over hand, Earth shrinking, the second tether and the gap, the reel, the suit with its

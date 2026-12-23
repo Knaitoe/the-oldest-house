@@ -42,7 +42,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * 0.4.809, The Night Collection (docs/NIGHT_COLLECTION_0_4_809.md, from docs/superpowers/specs/2026-12-07-three-vignettes-design.md): a
+ * 0.4.809, The Night Collection (docs/NIGHT_COLLECTION_0_4_809.md, from docs/design/specs/2026-12-07-three-vignettes-design.md): a
  * dark street, something put out on every porch, and a refuse truck working its way down it.
  * <p>
  * The truck is pictures of itself (block displays) moved on the server: cab, body, hopper, and two access panels on its kerb side. It

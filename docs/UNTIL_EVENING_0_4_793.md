@@ -1,13 +1,13 @@
 # Until Evening, the camp, part 4 (0.4.793)
 
-The fourth of the ten parts of the camp (`docs/superpowers/specs/2026-12-07-until-evening-the-camp-design.md`, under "How it would be
+The fourth of the ten parts of the camp (`docs/design/specs/2026-12-07-until-evening-the-camp-design.md`, under "How it would be
 built"):
 
 > *"Theft and punishment: the camp stealing and punishing by stage; the reader robbing anyone; the other camps' scripted beatings
 > shown."*
 
 The owner, December 7: *"show the violent retribution when one npc is perceived as stealing from another npc"*, and *"let the player
-have more agency - attacking npcs, stealing from npcs"*. The plan is `docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-4.md`.
+have more agency - attacking npcs, stealing from npcs"*. The plan is `docs/design/plans/2026-12-07-until-evening-the-camp-part-4.md`.
 
 Protocol 228, as 0.4.792: no new gestures. A client and a server must both be 0.4.792 or later.
 

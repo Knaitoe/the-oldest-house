@@ -33,7 +33,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * 0.4.819, He Did It (docs/HE_DID_IT_0_4_819.md, from docs/superpowers/specs/2026-12-13-he-did-it-design.md; after Shirley Jackson's
+ * 0.4.819, He Did It (docs/HE_DID_IT_0_4_819.md, from docs/design/specs/2026-12-13-he-did-it-design.md; after Shirley Jackson's
  * "Charles", reversed): an evening minding Bea, about six, who has a friend nobody else can see. Whatever goes wrong, he did it.
  * <p>
  * <b>The evening</b>, in six short beats: supper (together: his place laid, the milk over, his plate going down while nobody looks);

@@ -1,13 +1,13 @@
 # Until Evening, the camp, part 6 (0.4.795)
 
-The sixth of the ten parts of the camp (`docs/superpowers/specs/2026-12-07-until-evening-the-camp-design.md`, under "How it would be
+The sixth of the ten parts of the camp (`docs/design/specs/2026-12-07-until-evening-the-camp-design.md`, under "How it would be
 built"):
 
 > *"Hitting, and the snow."*
 
 The owner, December 7: *"let the player have more agency - attacking npcs, stealing from npcs, or even wondering out into the endless
 snow outside. venturing far into the snow is an end of its own"*. The plan is
-`docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-6.md`.
+`docs/design/plans/2026-12-07-until-evening-the-camp-part-6.md`.
 
 Protocol 230: the snow's payload (where the reader is in the snow, whether the light is gone, whom not to draw). A client and a server
 must both be 0.4.795.

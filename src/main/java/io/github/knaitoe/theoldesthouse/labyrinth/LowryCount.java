@@ -19,7 +19,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * 0.4.788, Until Evening, the camp, part 1 (docs/superpowers/specs/2026-12-07-until-evening-the-camp-design.md): the count. The owner:
+ * 0.4.788, Until Evening, the camp, part 1 (docs/design/specs/2026-12-07-until-evening-the-camp-design.md): the count. The owner:
  * "make sure the player realizes it's their responsibility to keep their 'tribe' warm and fed." Odile has kept a tally on the back of a
  * sheet of the route map since the bus stopped. On day 2, a little into the morning, she gives it to the reader in the building nearest
  * her: she cannot keep it, she says; she would give it all to the boy. It is lent, like everything of the terminal's, but it alone can be

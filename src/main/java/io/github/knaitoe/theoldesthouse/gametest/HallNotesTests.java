@@ -15,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.gametest.*;
 
 /**
- * 0.4.790, the owner's hallway notes (docs/superpowers/specs/2026-12-07-hallway-notes-design.md): The Solitary Hand, seven pages on a
+ * 0.4.790, the owner's hallway notes (docs/design/specs/2026-12-07-hallway-notes-design.md): The Solitary Hand, seven pages on a
  * sheet pinned to a bare hall wall, and six short stories among the hall papers, in ten new hands.
  */
 @GameTestHolder(TheOldestHouse.MOD_ID)

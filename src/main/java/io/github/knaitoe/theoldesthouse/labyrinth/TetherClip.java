@@ -34,7 +34,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * 0.4.781, the Tether Clip's saves (docs/TETHER_0_4_781.md, from docs/superpowers/specs/2026-12-06-tether-design.md, The Tether Clip):
+ * 0.4.781, the Tether Clip's saves (docs/TETHER_0_4_781.md, from docs/design/specs/2026-12-06-tether-design.md, The Tether Clip):
  * once a House day, a fall that would kill the clip's owner is caught.
  * <p>
  * Where it acts ({@link #acts}): out in the world, and in the House's halls and on its great staircase; never within a story, where a
