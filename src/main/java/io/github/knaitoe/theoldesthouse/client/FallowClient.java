@@ -38,27 +38,36 @@ public final class FallowClient {
     }
     /** Under the store's, the garage's or the cellar's roof. */
     static boolean indoors(Vec3 r){return FallowSite.inStore(r)||FallowSite.inGarage(r)||FallowSite.inCellar(r);}
+    /** 0.4.827: from under a roof the haze outside is what it is at the door, seen past the windows; only the room itself is clear of it. The sky
+     * takes the haze's color now, so a store that put it aside had a blue sky at its windows and a dun one over its forecourt. */
+    public static final float ROOM=30F;
+    /** Down in the cellar there is no window. */
+    private static boolean shut(Vec3 r){return FallowSite.inCellar(r);}
     @SubscribeEvent public static void colour(ViewportEvent.ComputeFogColor e){
         float partial=(float)e.getPartialTick();var a=ash(partial);
         if(a!=null){
-            var r=at();if(r==null||indoors(r))return;var c=ashColour(a[1]);
+            var r=at();if(r==null||shut(r))return;var c=ashColour(a[1]);
             // The dust's haze gives way to the ash's over the first seconds after the light.
             e.setRed(Mth.lerp(a[0],.80F,c[0]));e.setGreen(Mth.lerp(a[0],.72F,c[1]));e.setBlue(Mth.lerp(a[0],.54F,c[2]));return;
         }
-        var r=here();if(r==null||indoors(r))return;
+        var r=here();if(r==null||shut(r))return;
         e.setRed(.80F);e.setGreen(.72F);e.setBlue(.54F);
     }
     @SubscribeEvent(priority=EventPriority.LOW) public static void haze(ViewportEvent.RenderFog e){
         if(e.getMode()!=FogRenderer.FogMode.FOG_TERRAIN)return;
         var a=ash((float)e.getPartialTick());
         if(a!=null){
-            var r=at();if(r==null||indoors(r))return;
+            var r=at();if(r==null||shut(r))return;
             float near=Mth.lerp(a[1],ASH_NEAR,ASH_NIGHT_NEAR),far=Mth.lerp(a[1],ASH_FAR,ASH_NIGHT_FAR);
             near=Mth.lerp(a[0],HAZE_NEAR,near);far=Math.min(e.getFarPlaneDistance(),Mth.lerp(a[0],HAZE_FAR,far));
-            e.setNearPlaneDistance(Math.min(near,far*.5F));e.setFarPlaneDistance(far);e.setCanceled(true);return;
+            close(e,indoors(r),Math.min(near,far*.5F),far);return;
         }
-        var r=here();if(r==null||indoors(r))return;
-        float far=Math.min(e.getFarPlaneDistance(),HAZE_FAR),near=Math.min(HAZE_NEAR,far*.5F);
+        var r=here();if(r==null||shut(r))return;
+        float far=Math.min(e.getFarPlaneDistance(),HAZE_FAR);close(e,indoors(r),Math.min(HAZE_NEAR,far*.5F),far);
+    }
+
+    private static void close(ViewportEvent.RenderFog e,boolean indoors,float near,float far){
+        if(indoors){near=ROOM;far=Math.min(e.getFarPlaneDistance(),Math.max(far,ROOM+6));}
         e.setNearPlaneDistance(near);e.setFarPlaneDistance(far);e.setCanceled(true);
     }
 

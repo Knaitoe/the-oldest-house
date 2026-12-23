@@ -32,6 +32,8 @@ public final class GoatmanRegistry {
     public static final DeferredBlock<StairBlock> CHAIR=BLOCKS.register("trailer_chair",()->new StairBlock(Blocks.SPRUCE_PLANKS.defaultBlockState(),BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_STAIRS).noOcclusion().noLootTable()));
     public static final DeferredBlock<TrailerBunkBlock> BUNK=BLOCKS.register("trailer_bunk_frame",()->new TrailerBunkBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_PLANKS).noOcclusion().noLootTable()));
     public static final DeferredBlock<TrailerTableBlock> TABLE=BLOCKS.register("trailer_supper_table",()->new TrailerTableBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).noOcclusion().noLootTable()));
+    /** 0.4.827: where the woods end, under the sky. */
+    public static final DeferredBlock<OpenSkyBlock> OPEN_SKY=BLOCKS.registerBlock("goatman_open_sky",OpenSkyBlock::new,BlockBehaviour.Properties.ofFullCopy(Blocks.BLACK_CONCRETE).strength(-1,3600000).noLootTable());
     public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<TrailerDoorBlockEntity>> DOOR_ENTITY=BLOCK_ENTITIES.register("trailer_door",()->BlockEntityType.Builder.of(TrailerDoorBlockEntity::new,DOOR.get()).build(null));
     private static final DeferredRegister<ParticleType<?>> PARTICLES=DeferredRegister.create(Registries.PARTICLE_TYPE,TheOldestHouse.MOD_ID);
     public static final DeferredItem<Item> PLATE=ITEMS.registerSimpleItem("trailer_plate",new Item.Properties().stacksTo(1));

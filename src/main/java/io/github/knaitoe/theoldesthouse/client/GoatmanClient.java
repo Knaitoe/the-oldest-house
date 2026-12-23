@@ -4,8 +4,14 @@ import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import io.github.knaitoe.theoldesthouse.network.GoatmanScenePayload;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -48,6 +54,7 @@ public final class GoatmanClient {
         var sleeper=Minecraft.getInstance().player;
         if(sleeper==null||!sleeper.isSleeping())bedFade=0;else if(active()&&(flags&GoatmanScenePayload.BED_FADE)!=0)bedFade=Math.min(1,bedFade+1/60F);
         bedOpen=clearBedScreen()?Math.min(1,bedOpen+1/30F):0;
+        skies();
         if(lease>0)lease--;if(remaining>0)remaining--;if(cousinRemaining>0)cousinRemaining--;if(!active()){phase=0;demand=0;flags=0;cousinLine=0;cousinRemaining=0;return;}
         // Once the woods go quiet the air fills with copper motes, thickest at dusk.
         var mc=Minecraft.getInstance();if(mc.isPaused()||!quiet()&&phase!=GoatmanVignette.VIGIL)return;
@@ -55,13 +62,63 @@ public final class GoatmanClient {
         for(int i=0;i<count;i++){double x=p.getX()+(p.getRandom().nextDouble()-.5)*16,y=p.getY()+p.getRandom().nextDouble()*3,z=p.getZ()+(p.getRandom().nextDouble()-.5)*16;
             mc.level.addParticle(GoatmanRegistry.COPPER.get(),x,y,z,(p.getRandom().nextDouble()-.5)*.01,.003,(p.getRandom().nextDouble()-.5)*.01);}
     }
+    /** Whatever is far enough off to go into the haze goes into the sky's own color at the horizon. */
     @SubscribeEvent public static void fog(ViewportEvent.ComputeFogColor e){
-        if(!active())return;boolean night=phase==GoatmanVignette.VIGIL;
-        if(night){e.setRed(.03F);e.setGreen(.03F);e.setBlue(.05F);return;}
-        if(phase==GoatmanVignette.DAWN){e.setRed(.28F);e.setGreen(.16F);e.setBlue(.19F);return;}
-        // The quiet turns the dusk a little rusty.
-        e.setRed(quiet()?.22F:.18F);e.setGreen(quiet()?.13F:.16F);e.setBlue(quiet()?.11F:.19F);
+        if(!active())return;var c=sky(0,night,dawn,rust);e.setRed((float)c.x);e.setGreen((float)c.y);e.setBlue((float)c.z);
     }
+    /**
+     * 0.4.827 (docs/SKY_0_4_827.md): the sky over the woods. They stand in a room deep in the House, and until now its walls and its lid were
+     * painted in bands of dusk, and black at night. How far it has gone into night, into the dawn after it, and into the rust that comes over
+     * the dusk once the woods go quiet: each takes about three seconds.
+     */
+    private static float night,dawn,rust;private static boolean under;
+    private static void skies(){
+        boolean in=active();float n=in&&phase==GoatmanVignette.VIGIL?1:0,d=in&&phase==GoatmanVignette.DAWN?1:0,q=in&&quiet()?1:0;
+        if(in&&!under){night=n;dawn=d;rust=q;}else{night=toward(night,n);dawn=toward(dawn,d);rust=toward(rust,q);}
+        under=in;
+    }
+    private static float toward(float from,float to){return from<to?Math.min(to,from+1/60F):Math.max(to,from-1/60F);}
+    /** What color each of them is by height, from the horizon to straight up. */
+    private static final float[] HEIGHTS={0,.09F,.22F,.38F,.58F,.8F,1};
+    private static final Vec3[] DUSK={new Vec3(.50,.26,.13),new Vec3(.48,.24,.14),new Vec3(.39,.19,.17),new Vec3(.27,.15,.21),new Vec3(.16,.12,.21),new Vec3(.09,.09,.17),new Vec3(.06,.07,.14)},
+        NIGHT={new Vec3(.034,.036,.056),new Vec3(.032,.034,.054),new Vec3(.027,.029,.048),new Vec3(.022,.024,.042),new Vec3(.017,.019,.035),new Vec3(.013,.015,.030),new Vec3(.011,.013,.027)},
+        DAWN={new Vec3(.62,.43,.33),new Vec3(.59,.40,.33),new Vec3(.49,.34,.34),new Vec3(.37,.29,.35),new Vec3(.26,.25,.35),new Vec3(.18,.20,.31),new Vec3(.14,.17,.28)};
+    static Vec3 sky(float up,float night,float dawn,float rust){
+        int i=0;up=Math.clamp(up,0,1);while(i+2<HEIGHTS.length&&up>HEIGHTS[i+1])i++;
+        float k=(up-HEIGHTS[i])/(HEIGHTS[i+1]-HEIGHTS[i]);var dusk=DUSK[i].lerp(DUSK[i+1],k);dusk=dusk.lerp(dusk.multiply(1.08,.80,.62),rust);
+        return dusk.lerp(NIGHT[i].lerp(NIGHT[i+1],k),night).lerp(DAWN[i].lerp(DAWN[i+1],k),dawn);
+    }
+    private static BlockPos lastEye,lastOrigin,woods;
+    /** Where the woods stand that this eye is in, whichever copy of them, or null out of them. */
+    static @org.jetbrains.annotations.Nullable BlockPos woods(BlockPos eye){
+        var origin=HouseSightlineState.origin();if(origin==null)return null;
+        if(!eye.equals(lastEye)||!origin.equals(lastOrigin)){lastEye=eye.immutable();lastOrigin=origin;woods=LabyrinthPlaces.placeAt(origin,eye)==LabyrinthPlace.GOATMAN?LabyrinthPlaces.base(SceneInstances.originAt(origin,eye),LabyrinthPlace.GOATMAN):null;}
+        return woods;
+    }
+    static void drawSky(Matrix4f view,Vec3 eye,BlockPos b){drawSky(view,eye,b,night,dawn,rust);}
+    /** The sky from this eye in the woods that stand here. */
+    static void drawSky(Matrix4f view,Vec3 eye,BlockPos b,float night,float dawn,float rust){
+        SkyDome.draw(view,up->sky(up,night,dawn,rust));
+        if(night>.05F)SkyDome.stars(view,new SkyDome.Haze(0,0,0,192),night*(1-dawn)*.8F);
+        edge(view,eye,b);
+    }
+    /**
+     * The woods end where the sky begins, though the House goes on past them, floors and all: this marks how far off that is without any color,
+     * so that nothing built beyond it is drawn over the sky. The way in is left out, and is seen through.
+     */
+    private static void edge(Matrix4f view,Vec3 eye,BlockPos b){
+        float x0=(float)(b.getX()-eye.x-22.95),x1=(float)(b.getX()-eye.x+23.95),y0=(float)(b.getY()-eye.y-1),y1=(float)(b.getY()-eye.y+13.95),z0=(float)(b.getZ()-eye.z-81.95),z1=(float)(b.getZ()-eye.z+.95);
+        float in0=(float)(b.getX()-eye.x-1),in1=in0+3,top=y0+4;
+        RenderSystem.colorMask(false,false,false,false);RenderSystem.enableDepthTest();RenderSystem.depthFunc(515);RenderSystem.depthMask(true);RenderSystem.disableCull();RenderSystem.setShader(GameRenderer::getPositionShader);
+        try{
+            var out=Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION);
+            quad(out,view,x0,y0,z0, x0,y0,z1, x0,y1,z1, x0,y1,z0);quad(out,view,x1,y0,z0, x1,y0,z1, x1,y1,z1, x1,y1,z0);
+            quad(out,view,x0,y0,z0, x1,y0,z0, x1,y1,z0, x0,y1,z0);quad(out,view,x0,y1,z0, x1,y1,z0, x1,y1,z1, x0,y1,z1);
+            quad(out,view,x0,y0,z1, in0,y0,z1, in0,y1,z1, x0,y1,z1);quad(out,view,in1,y0,z1, x1,y0,z1, x1,y1,z1, in1,y1,z1);quad(out,view,in0,top,z1, in1,top,z1, in1,y1,z1, in0,y1,z1);
+            BufferUploader.drawWithShader(out.buildOrThrow());
+        }finally{RenderSystem.enableCull();RenderSystem.colorMask(true,true,true,true);}
+    }
+    private static void quad(BufferBuilder out,Matrix4f view,float... at){for(int i=0;i<12;i+=3)out.addVertex(view,at[i],at[i+1],at[i+2]);}
     static String line(int demand){
         if(demand==-99)return "Let me—";
         if(demand<0)return GoatmanVignette.RUNNER_LINES[Math.min(GoatmanVignette.RUNNER_LINES.length,-demand)-1];

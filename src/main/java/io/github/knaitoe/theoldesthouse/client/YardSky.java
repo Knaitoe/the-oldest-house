@@ -75,9 +75,12 @@ public final class YardSky {
         for(int i=0;i<centres.size();i++){System.arraycopy(centres.get(i),0,home,i*3,3);System.arraycopy(corners.get(i),0,quads,i*12,12);}
     }
 
-    /** The yard's stars into a position-colour quad buffer, as bright as the night allows. */
-    public static void stars(BufferBuilder b,Matrix4f view,float night){
-        var q=quads();float light=.85F*night;
-        for(int i=0;i<q.length;i+=3)b.addVertex(view,q[i],q[i+1],q[i+2]).setColor(light,light,light,1);
+    /** The yard's stars into a position-color quad buffer, as bright as the night and the haze in front of them allow. */
+    static void stars(BufferBuilder b,Matrix4f view,SkyDome.Haze haze,float night){
+        var q=quads();
+        for(int i=0;i+12<=q.length;i+=12){
+            float light=.85F*night*(1-haze.over((q[i+1]+q[i+4]+q[i+7]+q[i+10])/4/RADIUS));if(light<=.01F)continue;
+            for(int c=0;c<12;c+=3)b.addVertex(view,q[i+c],q[i+c+1],q[i+c+2]).setColor(light,light,light,1);
+        }
     }
 }

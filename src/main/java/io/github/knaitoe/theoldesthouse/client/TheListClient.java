@@ -17,7 +17,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 /**
  * 0.4.699, The list (docs/THE_LIST_0_4_699.md): Lamesa's night on its reader's screen. Outside, a dark haze with a little of the street
  * lights' warmth in it, near enough that the cotton runs on into it; it draws in closer as a reader nears the town's edge, so that no edge
- * is ever seen. Under a roof (the house, a store, the gin, the seed house) the ordinary air. 0.4.706 (docs/THE_LIST_0_4_706.md): the night's
+ * is ever seen. Under a roof (the house, a store, the gin, the seed house) the room is clear of it and the night past the windows is not. 0.4.706 (docs/THE_LIST_0_4_706.md): the night's
  * own hour while a night runs in the town ({@link #time}), and the ground shaking under the reader while the auger turns ({@link #shake}).
  */
 @EventBusSubscriber(modid=TheOldestHouse.MOD_ID,value=Dist.CLIENT)
@@ -42,6 +42,8 @@ public final class TheListClient {
     }
     /** Where the haze is whole at its farthest, and the least it ever closes to, in blocks. */
     public static final float HAZE_FAR=52F,HAZE_CLOSEST=12F;
+    /** 0.4.827: how far the air under a roof is clear. Past that it is the night outdoors, so that a window shows the same sky as the door. */
+    public static final float ROOM=30F;
     /** Where this reader is, relative to the town's base, if they are in it (a spectator watching counts too). */
     @Nullable static Vec3 at(){
         var mc=Minecraft.getInstance();if(mc.player==null||mc.level==null||!HouseSightlineState.hasOrigin())return null;
@@ -56,13 +58,13 @@ public final class TheListClient {
         return (float)Math.max(HAZE_CLOSEST,Math.min(HAZE_FAR,edge+4));
     }
     @SubscribeEvent public static void colour(ViewportEvent.ComputeFogColor e){
-        var r=at();if(r==null||TheListSite.indoors(r))return;
+        if(at()==null)return;
         e.setRed(.06F);e.setGreen(.06F);e.setBlue(.09F);
     }
     @SubscribeEvent(priority=EventPriority.LOW) public static void haze(ViewportEvent.RenderFog e){
         if(e.getMode()!=FogRenderer.FogMode.FOG_TERRAIN)return;
-        var r=at();if(r==null||TheListSite.indoors(r))return;
-        float far=Math.min(e.getFarPlaneDistance(),far(r)),near=far*.3F;
+        var r=at();if(r==null)return;boolean indoors=TheListSite.indoors(r);
+        float far=Math.min(e.getFarPlaneDistance(),indoors?Math.max(far(r),ROOM+6):far(r)),near=indoors?Math.min(ROOM,far*.9F):far*.3F;
         e.setNearPlaneDistance(near);e.setFarPlaneDistance(far);e.setCanceled(true);
     }
 }

@@ -40,7 +40,7 @@ public final class StarwardClient {
         return cachedBase!=null;
     }
     public static void drawSky(Matrix4f view,Matrix4f projection,float partial){
-        HouseOutsideEffects.drawAsh(view,Vec3.ZERO);
+        HouseOutsideEffects.drawBlack(view);
         RenderSystem.depthMask(false);RenderSystem.disableCull();RenderSystem.enableBlend();RenderSystem.defaultBlendFunc();RenderSystem.setShaderColor(1,1,1,1);
         try{
             if(stars==null)stars=TetherClient.buildStars(false);

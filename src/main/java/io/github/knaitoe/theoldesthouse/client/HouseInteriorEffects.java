@@ -44,7 +44,9 @@ public final class HouseInteriorEffects extends DimensionSpecialEffects {
     }
     @Override public boolean renderSky(ClientLevel level,int ticks,float partial,Matrix4f view,Camera camera,Matrix4f projection,boolean foggy,Runnable setupFog){
         setupFog.run();if(foggy||camera.getFluidInCamera()!=FogType.NONE)return true;
-        drawSkyAt(HouseSightlineState.origin(),camera.getBlockPosition(),view,level.getSkyColor(camera.getPosition(),partial),level.getTimeOfDay(partial));return true;
+        // 0.4.827: the Goatman's woods have a sky of their own.
+        var woods=GoatmanClient.woods(camera.getBlockPosition());if(woods!=null){GoatmanClient.drawSky(view,camera.getPosition(),woods);return true;}
+        SkyDome.inTheLandsAir(camera,partial,foggy,setupFog,()->drawSkyAt(HouseSightlineState.origin(),camera.getBlockPosition(),view,level.getSkyColor(camera.getPosition(),partial),level.getTimeOfDay(partial)));return true;
     }
     @SubscribeEvent(priority=EventPriority.LOWEST) public static void color(ViewportEvent.ComputeFogColor e){
         // A scene that authors its own fog colour (the Goatman vigil and dawn, the hospital, the side mazes) keeps it.

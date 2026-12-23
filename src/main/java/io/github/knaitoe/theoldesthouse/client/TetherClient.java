@@ -413,7 +413,7 @@ public final class TetherClient {
     /** Tether's sky, drawn from client.HouseOutsideEffects in place of the House's: black all round, the yard's fixed stars and Tether's
      * own faint ones but those in the gap, steady, and Earth as wide as the camera's place along the hull gives it. */
     public static void drawSky(Matrix4f view,Matrix4f projection,Vec3 camera){
-        HouseOutsideEffects.drawAsh(view,Vec3.ZERO);
+        HouseOutsideEffects.drawBlack(view);
         RenderSystem.depthMask(false);RenderSystem.disableCull();RenderSystem.enableBlend();RenderSystem.defaultBlendFunc();RenderSystem.setShaderColor(1,1,1,1);
         try{
             if(stars==null)stars=buildStars(true);

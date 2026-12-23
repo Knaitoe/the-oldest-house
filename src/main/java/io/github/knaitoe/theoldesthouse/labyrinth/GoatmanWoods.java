@@ -58,7 +58,7 @@ public final class GoatmanWoods {
     public static void build(ServerLevel l,BlockPos b){
         for(int x=-23;x<=23;x++)for(int z=-82;z<=0;z++){
             put(l,b,x,-1,z,(Math.floorMod(x*11+z*7,9)<3?Blocks.COARSE_DIRT:Blocks.GRASS_BLOCK).defaultBlockState());
-            for(int y=0;y<=13;y++)put(l,b,x,y,z,(y==13||Math.abs(x)==23||z==-82||z==0?sky(y,false):Blocks.AIR.defaultBlockState()));
+            for(int y=0;y<=13;y++)put(l,b,x,y,z,edge(x,y,z)?GoatmanRegistry.OPEN_SKY.get():Blocks.AIR);
         }
         // Continuous foliage and solid trunks make edges tangible. Bends interrupt the sightline.
         BlockState leaves=Blocks.DARK_OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true);
@@ -76,20 +76,35 @@ public final class GoatmanWoods {
         }
         // Two little hollows open off the trail; whoever stands in them stands facing away.
         box(l,b,-4,0,-18,-2,2,-17,Blocks.AIR.defaultBlockState());box(l,b,2,0,-28,3,2,-27,Blocks.AIR.defaultBlockState());
-        // A dim warm horizon is seen between the trunks; the canopy hides the enclosing roof.
+        // What light the dusk still gives the woods.
         for(int z=-6;z>=-78;z-=8)for(int x:new int[]{-18,18})light(l,b.offset(x,5,z),6);
         for(int z=-4;z>=-42;z-=6){Vec3 p=path(-z);light(l,BlockPos.containing(p.add(b.getX(),b.getY()+4,b.getZ())),6);}
         trailer(l,b);camp(l,b);shed(l,b);
         BuildBlocks.after(l,()->supplies(l,b,5));
-        LabyrinthBuilder.entrance(l,b,Blocks.WHITE_TERRACOTTA.defaultBlockState(),Blocks.DIRT_PATH.defaultBlockState(),Blocks.DARK_OAK_PLANKS.defaultBlockState());
+        LabyrinthBuilder.entrance(l,b,WAY_IN,Blocks.DIRT_PATH.defaultBlockState(),Blocks.DARK_OAK_PLANKS.defaultBlockState());gate(l,b);
         BuildBlocks.after(l,()->repairEntrance(l,b));LabyrinthBuilder.doors(l,b,LabyrinthPlace.GOATMAN);
         BuildBlocks.after(l,()->GoatmanWindowCircuit.built(l,b));
+    }
+    /** The cells round the woods and over them: they end here, and past them there is only the sky. */
+    private static boolean edge(int x,int y,int z){return y==13||Math.abs(x)==23||z==-82||z==0&&(Math.abs(x)>1||y>2);}
+    /** 0.4.827: the boards the way in is let into. It stood in a bare white wall. */
+    private static final BlockState WAY_IN=Blocks.SPRUCE_PLANKS.defaultBlockState();
+    /** 0.4.827: a rough gate round the way in, two posts and a beam, with the hedge grown over it. */
+    private static void gate(ServerLevel l,BlockPos b){
+        BlockState post=Blocks.DARK_OAK_LOG.defaultBlockState(),leaves=Blocks.DARK_OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true);
+        for(int x=-1;x<=1;x++)put(l,b,x,-1,0,Blocks.DIRT_PATH);
+        for(int x=-4;x<=4;x++)for(int y=0;y<=6;y++){
+            int side=Math.abs(x);if(side<=1&&y<=2)continue;
+            if(side==2&&y<=3)put(l,b,x,y,0,post);
+            else if(side<=1&&y==3)put(l,b,x,y,0,post.setValue(RotatedPillarBlock.AXIS,Direction.Axis.X));
+            else if(y<=(side<=1?6:side<=3?5:4))put(l,b,x,y,0,leaves);
+        }
     }
     /** Remove only the original painted horizon across the return door's actual throat. */
     public static void repairEntrance(ServerLevel l,BlockPos b){
         for(int x=-1;x<=1;x++)for(int y=0;y<=2;y++){
             var at=b.offset(x,y,0);var s=l.getBlockState(at);
-            if(s.is(Blocks.ORANGE_TERRACOTTA)||s.is(Blocks.PURPLE_TERRACOTTA)||s.is(Blocks.BLUE_TERRACOTTA)||s.is(Blocks.BLACK_CONCRETE)||s.is(Blocks.WHITE_TERRACOTTA))l.setBlock(at,Blocks.AIR.defaultBlockState(),F);
+            if(painted(s)||s.is(Blocks.WHITE_TERRACOTTA))l.setBlock(at,Blocks.AIR.defaultBlockState(),F);
         }
         for(int x=-1;x<=1;x++){var at=b.offset(x,-1,0);if(l.getBlockState(at).isAir())l.setBlock(at,Blocks.DIRT_PATH.defaultBlockState(),F);}
     }
@@ -313,12 +328,18 @@ public final class GoatmanWoods {
         transform.put("left_rotation",floats(-.70710677F,0,0,.70710677F));transform.put("right_rotation",floats(0,0,0,1));tag.put("transformation",transform);d.load(tag);return d;
     }
     private static ListTag floats(float... values){ListTag list=new ListTag();for(float value:values)list.add(FloatTag.valueOf(value));return list;}
+    /** Night, dawn and dusk come over the woods in the sky each reader sees (GoatmanClient); here only the fire burns or is out. */
     public static void atmosphere(ServerLevel l,BlockPos b,boolean night){
-        for(int y=3;y<=13;y++)for(int z=-82;z<=0;z++)for(int x:new int[]{-23,23})l.setBlock(b.offset(x,y,z),sky(y,night),F);
-        for(int y=3;y<=13;y++)for(int x=-23;x<=23;x++)for(int z:new int[]{-82,0})if(z!=0||y>7)l.setBlock(b.offset(x,y,z),sky(y,night),F);
-        for(int x=-23;x<=23;x++)for(int z=-82;z<=0;z++)l.setBlock(b.offset(x,13,z),sky(13,night),F);
+        takeDownPaintedSky(l,b);
         if(l.getBlockState(b.offset(FIRE)).is(Blocks.CAMPFIRE))l.setBlock(b.offset(FIRE),Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT,!night),F);
     }
-    private static BlockState sky(int y,boolean night){return (night?Blocks.BLACK_CONCRETE:y<5?Blocks.ORANGE_TERRACOTTA:y<8?Blocks.PURPLE_TERRACOTTA:Blocks.BLUE_TERRACOTTA).defaultBlockState();}
+    /** Until 0.4.827 the woods stood in a room painted in bands of dusk, black at night. */
+    private static boolean painted(BlockState s){return s.is(Blocks.ORANGE_TERRACOTTA)||s.is(Blocks.PURPLE_TERRACOTTA)||s.is(Blocks.BLUE_TERRACOTTA)||s.is(Blocks.BLACK_CONCRETE);}
+    private static void takeDownPaintedSky(ServerLevel l,BlockPos b){
+        if(!painted(l.getBlockState(b.offset(0,13,-41))))return;
+        for(int x=-23;x<=23;x++)for(int z=-82;z<=0;z++)for(int y=0;y<=13;y++)if(edge(x,y,z)&&painted(l.getBlockState(b.offset(x,y,z))))put(l,b,x,y,z,GoatmanRegistry.OPEN_SKY.get());
+        for(int x=-1;x<=1;x++)for(int y=0;y<=2;y++)if(l.getBlockState(b.offset(x,y,1)).is(Blocks.WHITE_TERRACOTTA))put(l,b,x,y,1,WAY_IN);
+        gate(l,b);
+    }
     private static void light(ServerLevel l,BlockPos at,int brightness){BuildBlocks.set(l,at,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,brightness),F);}
 }

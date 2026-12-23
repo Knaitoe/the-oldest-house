@@ -1357,6 +1357,40 @@ public final class GoatmanTests {
         creeper.discard();world.setBlock(bed,Blocks.AIR.defaultBlockState(),2);behind.discard();pretender.discard();dog.discard();h.succeed();
     }
 
+    private static Fixture openWoods;
+    @AfterBatch(batch="goat_sky0827") public static void cleanOpenWoods(ServerLevel l){if(openWoods!=null){openWoods.close();openWoods=null;}}
+    /**
+     * 0.4.827 (docs/SKY_0_4_827.md): the woods stood in a room painted in bands of orange, purple and blue, with a flat lid over the crowns.
+     * They end in an edge nobody sees now, which stops a body and the light as the walls did, and the sky behind it is drawn on each reader's
+     * own screen. The way in stands in a gate under the hedge. Walls an older House painted come down at the next nightfall, dawn or evening.
+     */
+    @GameTest(template="empty",batch="goat_sky0827",timeoutTicks=2400)
+    public static void theWoodsEndUnderAnOpenSkyAndNotAtPaintedWalls(GameTestHelper h){
+        var f=openWoods=new Fixture(h,107800);f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the woods are here")).thenExecute(()->{
+            openSky(f,"as they are built");
+            GoatmanWoods.atmosphere(f.l,f.b,true);openSky(f,"at night");
+            GoatmanWoods.atmosphere(f.l,f.b,false);openSky(f,"at dawn");
+            for(var at:BlockPos.betweenClosed(f.b.offset(-23,0,-82),f.b.offset(23,13,0))){var r=at.subtract(f.b);
+                if(r.getY()==13||Math.abs(r.getX())==23||r.getZ()==-82||r.getZ()==0&&(Math.abs(r.getX())>1||r.getY()>2))
+                    f.l.setBlock(at,(r.getY()<5?Blocks.ORANGE_TERRACOTTA:r.getY()<8?Blocks.PURPLE_TERRACOTTA:Blocks.BLUE_TERRACOTTA).defaultBlockState(),2);}
+            GoatmanWoods.atmosphere(f.l,f.b,true);openSky(f,"once the walls an older House painted have come down");
+        }).thenSucceed();
+    }
+    private static void openSky(Fixture f,String when){
+        int unseen=0;
+        for(var at:BlockPos.betweenClosed(f.b.offset(-23,0,-82),f.b.offset(23,13,0))){
+            var r=at.subtract(f.b);if(r.getY()!=13&&Math.abs(r.getX())!=23&&r.getZ()!=-82&&r.getZ()!=0)continue;
+            var s=f.l.getBlockState(at);boolean throat=r.getZ()==0&&Math.abs(r.getX())<=1&&r.getY()<=2,gate=r.getZ()==0&&Math.abs(r.getX())<=4&&r.getY()<=6;
+            if(throat){f.h.assertTrue(s.getCollisionShape(f.l,at).isEmpty(),when+", the way in is free at "+r.toShortString()+": "+s);continue;}
+            f.h.assertTrue(Block.isShapeFullBlock(s.getCollisionShape(f.l,at)),when+", nobody walks out of the woods at "+r.toShortString()+": "+s);
+            if(s.getRenderShape()==RenderShape.INVISIBLE&&s.getShape(f.l,at).isEmpty()&&s.isSolidRender(f.l,at))unseen++;
+            else f.h.assertTrue(gate&&(s.is(net.minecraft.tags.BlockTags.LOGS)||s.is(net.minecraft.tags.BlockTags.LEAVES)),when+", a wall can be seen at "+r.toShortString()+": "+s);
+        }
+        f.h.assertTrue(unseen>7000,when+", the woods end in the unseen edge all round: "+unseen);
+        for(int x=-1;x<=1;x++)for(int y=0;y<=2;y++){var s=f.l.getBlockState(f.b.offset(x,y,1));f.h.assertTrue(!s.is(Blocks.WHITE_TERRACOTTA),when+", the way in stands in bare white wall at "+x+", "+y);}
+    }
+
     @GameTest(template="empty",batch="goat_resume",timeoutTicks=100)
     public static void savedVigilPausesWithoutVisitorsAndDoesNotCreditSomeoneWhoLeft(GameTestHelper h){
         resume=new Fixture(h,29800);var f=resume;var a=f.player();var b=f.player();GoatmanVignette.enter(a);GoatmanVignette.enter(b);f.night(List.of(a,b),GoatmanVignette.VIGIL_TICKS-30,true);
