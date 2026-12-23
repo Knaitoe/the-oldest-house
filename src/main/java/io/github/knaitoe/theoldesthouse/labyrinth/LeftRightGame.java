@@ -189,7 +189,9 @@ public final class LeftRightGame {
     static void emptyTick(MinecraftServer s){
         var t=road(s);if(!t.getBoolean("Run"))return;int empty=t.getInt("Empty")+2;t.putInt("Empty",empty);
         if(empty<100){road(s,t);return;}
-        var l=s.getLevel(NovelRooms.dimension(PLACE));var b=BlockPos.of(t.getLong("Base"));if(l==null||!Chunks.here(l,b)){road(s,new CompoundTag());return;}
+        var l=s.getLevel(NovelRooms.dimension(PLACE));var b=BlockPos.of(t.getLong("Base"));
+        // 0.4.830: with its ground not there the record is kept, and with it where she stands: the next night takes her off the salt first (start).
+        if(l==null||!Chunks.here(l,b))return;
         reset(l,b,t);
     }
     static CompoundTag roadTick(MinecraftServer s,ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,long tick){

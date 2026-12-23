@@ -43,6 +43,8 @@ public final class StoreroomSite {
     public static boolean inHall(Vec3 r){return r.x>=-1&&r.x<2&&r.z>=HALL_END&&r.z<1;}
     public static Vec3 doorCentre(BlockPos b){return Vec3.atCenterOf(b.offset(DOOR)).add(0,.5,0);}
 
+    /** Everything the plan lays, hall and store. */
+    static net.minecraft.world.phys.AABB area(BlockPos b){return new net.minecraft.world.phys.AABB(b.getX()-4,b.getY()-1,b.getZ()-35,b.getX()+4.5,b.getY()+5.5,b.getZ()+.5);}
     public static void build(ServerLevel l,BlockPos b){
         BuildBlocks.box(l,b.offset(-4,-1,-35),b.offset(4,5,0),ash(),F);
         for(int z=HALL_END;z<=0;z++)for(int x=-1;x<=1;x++){BuildBlocks.set(l,b.offset(x,-1,z),floor(),F);BuildBlocks.set(l,b.offset(x,3,z),ceiling(),F);for(int y=0;y<3;y++)BuildBlocks.set(l,b.offset(x,y,z),Blocks.AIR.defaultBlockState(),F);}

@@ -171,12 +171,14 @@ public final class Storeroom {
         if(b==null){
             if(!t.contains("Base"))return;
             int empty=t.getInt("Empty")+1;t.putInt("Empty",empty);if(empty<100){set(s,t);return;}
-            var l=s.getLevel(NovelRooms.dimension(PLACE));var rb=BlockPos.of(t.getLong("Base"));
+            var l=s.getLevel(NovelRooms.dimension(PLACE));var rb=BlockPos.of(t.getLong("Base"));if(l==null||SceneReset.pending(t)&&!SceneReset.ready(l,StoreroomSite.area(rb)))return;
             // 0.4.826: and its way on with it, which had been put in after the hall was carved and went under the ash with the rest.
-            if(l!=null&&Chunks.here(l,rb)&&used(t)){StoreroomSite.build(l,rb);OnwardDoors.restore(l,rb,PLACE);}
-            set(s,new CompoundTag());return;
+            // 0.4.830: or, with its ground not there, when the next reader comes: the record says what is still to be put back.
+            set(s,!used(t)||SceneReset.due(l,StoreroomSite.area(rb),t,()->{StoreroomSite.build(l,rb);OnwardDoors.restore(l,rb,PLACE);})?new CompoundTag():t);return;
         }
-        var l=group.get(0).serverLevel();t.putInt("Empty",0);t.putLong("Base",b.asLong());
+        var l=group.get(0).serverLevel();
+        if(SceneReset.pending(t)){if(SceneReset.readyForReaders(l,StoreroomSite.area(b))){StoreroomSite.store(l,b);set(s,new CompoundTag());}return;}
+        t.putInt("Empty",0);t.putLong("Base",b.asLong());
         spring(l,b,t,group);
         var inStore=new ArrayList<ServerPlayer>();for(var q:group)if(StoreroomSite.inStore(rel(q,b)))inStore.add(q);
         if(again(l,b,t,group,inStore)){set(s,t);return;}

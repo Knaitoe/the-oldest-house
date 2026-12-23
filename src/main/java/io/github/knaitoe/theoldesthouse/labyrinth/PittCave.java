@@ -208,6 +208,8 @@ public final class PittCave {
         for(int y=-8;y<=-4;y++)set(l,b,MOUTH_A.getX(),y,MOUTH_A.getZ(),visit>=3?fit(RUBBLE,Direction.NORTH):rope(y,-4));
         set(l,b,HELMET,visit>=3?fit(PittBlock.Kind.HELMET,Direction.WEST,1):AIR);
         rubble(l,b,false);
+        // 0.4.830: and whatever had its eyes open in a chimney's squeeze has gone from it.
+        for(var c:CHIMNEY_FISSURES){var s=BuildBlocks.state(l,b.offset(c));if(PittBlock.is(s,FISSURE)&&s.getValue(PittBlock.STAGE)!=0)set(l,b,c,s.setValue(PittBlock.STAGE,0));}
         var hatch=BuildBlocks.state(l,b.offset(HATCH));if(hatch.is(Blocks.IRON_TRAPDOOR)&&hatch.getValue(TrapDoorBlock.OPEN))set(l,b,HATCH,hatch.setValue(TrapDoorBlock.OPEN,false));
     }
     /**

@@ -1,6 +1,5 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
-import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import io.github.knaitoe.theoldesthouse.network.NovelScenePayload;
@@ -130,12 +129,14 @@ public final class Stillness {
         if(b==null){
             if(!t.contains("Base"))return;
             int empty=t.getInt("Empty")+1;t.putInt("Empty",empty);if(empty<100){set(s,t);return;}
-            var l=s.getLevel(NovelRooms.dimension(PLACE));var rb=BlockPos.of(t.getLong("Base"));
-            // 0.4.826: and its way on with it, which had been put in after the room was carved and went under the ash with the rest.
-            if(l!=null&&Chunks.here(l,rb)&&t.getBoolean("Printed")){StillnessSite.build(l,rb);OnwardDoors.restore(l,rb,PLACE);}
-            set(s,new CompoundTag());return;
+            var l=s.getLevel(NovelRooms.dimension(PLACE));var rb=BlockPos.of(t.getLong("Base"));if(l==null||SceneReset.pending(t)&&!SceneReset.ready(l,StillnessSite.area(rb)))return;
+            // 0.4.830: the prints alone are taken up. The whole hall was carved again for them, its doors put in anew (0.4.826). With its ground
+            // not there it is done when the next reader comes: the record says that there are some.
+            set(s,!t.getBoolean("Printed")||SceneReset.due(l,StillnessSite.area(rb),t,()->StillnessSite.sweep(l,rb))?new CompoundTag():t);return;
         }
-        var l=group.get(0).serverLevel();t.putInt("Empty",0);t.putLong("Base",b.asLong());
+        var l=group.get(0).serverLevel();
+        if(SceneReset.pending(t)){if(SceneReset.readyForReaders(l,StillnessSite.area(b))){StillnessSite.sweep(l,b);set(s,new CompoundTag());}return;}
+        t.putInt("Empty",0);t.putLong("Base",b.asLong());
         var noise=new HashMap<ServerPlayer,Double>();for(var q:group)noise.put(q,noise(q,tick));
         var done=done(t);
         switch(mode(t)){

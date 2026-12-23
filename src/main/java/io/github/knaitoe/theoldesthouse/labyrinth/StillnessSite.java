@@ -48,6 +48,12 @@ public final class StillnessSite {
         BuildBlocks.set(l,b.offset(LOG),HorrorBlock.of(HorrorBlock.Kind.LOG,Direction.EAST),F);
         BuildBlocks.set(l,b.offset(TALLY),HorrorBlock.of(HorrorBlock.Kind.TALLY,Direction.SOUTH),F);
     }
+    /** Everything the plan lays. */
+    static net.minecraft.world.phys.AABB area(BlockPos b){return new net.minecraft.world.phys.AABB(b.getX()-SIDE-2,b.getY()-1,b.getZ()+DOOR_Z-2,b.getX()+SIDE+2.5,b.getY()+HIGH+1.5,b.getZ()+.5);}
+    /** The dust smoothed over: every print taken up. */
+    static void sweep(ServerLevel l,BlockPos b){
+        for(var at:BlockPos.betweenClosed(b.offset(-SIDE,0,FAR_Z),b.offset(SIDE,0,NEAR_Z)))if(HorrorBlock.is(l.getBlockState(at),HorrorBlock.Kind.HOOF))l.setBlock(at,Blocks.AIR.defaultBlockState(),F);
+    }
     /** A cloven print pressed into the dust, where it stood or walked; only ever in an empty cell on the hall floor. */
     public static boolean print(ServerLevel l,BlockPos b,double x,double z,float yaw){
         var at=b.offset((int)Math.floor(x),0,(int)Math.floor(z));
