@@ -13,9 +13,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LightBlock;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -31,7 +30,8 @@ import net.minecraft.world.phys.Vec3;
  * On night three, if the House read the one who went in as DANGER (HOME), all three walk to the street in front of that reader's house
  * first and stand there with their lights on it for half a minute, and that reader alone is told so.
  * <p>
- * They are never saved: made each night three and night four when the hunt begins, put away at first light and when the night ends.
+ * They are made each night three and night four when the hunt begins, and put away at first light and when the night ends. The night is
+ * saved and the search is not: 0.4.830, whoever of them a stopped server left in the street goes home when others come out in their place.
  */
 public final class TheListSearch{
     private TheListSearch(){}
@@ -52,8 +52,10 @@ public final class TheListSearch{
     public static final double WALK=.5,SEES=16,FACING=50,BEAM=4;
     /** Ticks a searcher keeps the light on them once they are out of sight; ticks before shouting for them again; ticks at the house. */
     public static final int LOST=40,AGAIN=300,AT_HOUSE=600,STUCK=100,RADIO=400;
+    /** How high over the streets a flashlight's or a headlamp's light ever hung. */
+    private static final int LIT=12;
 
-    static final class One{@Nullable UUID id;int step;int still;@Nullable Vec3 last;@Nullable BlockPos beam;boolean seeing;int unseen;long shoutedAt=Long.MIN_VALUE/2;}
+    static final class One{@Nullable UUID id;int step;int still;@Nullable Vec3 last;boolean seeing;int unseen;long shoutedAt=Long.MIN_VALUE/2;}
     static final class Search{final One[] ones={new One(),new One(),new One()};boolean house;long houseUntil=-1;boolean houseTold;@Nullable UUID on;}
     static final Map<Long,Search> SEARCHES=new HashMap<>();
     public static void clearAll(){SEARCHES.clear();}
@@ -69,7 +71,7 @@ public final class TheListSearch{
             var o=s.ones[i];var a=actor(l,o);
             if(a==null){a=make(l,b,i);if(a==null){allThere=false;continue;}o.id=a.getUUID();}
             if(!a.getMainHandItem().is(BorrascaRegistry.FLASHLIGHT.get()))a.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(BorrascaRegistry.FLASHLIGHT.get()));
-            beam(l,a,o);
+            beam(l,b,i,a);
             boolean sees=slasher!=null&&sees(a,slasher);
             if(sees){
                 o.unseen=0;
@@ -94,6 +96,7 @@ public final class TheListSearch{
             }
             walk(a,b,i,o);
         }
+        if(now%20==0)Leftovers.people(l,TheListBody.bounds(b),TheListSearch::is,s.ones[0].id,s.ones[1].id,s.ones[2].id);
         if(s.house&&s.houseUntil<0&&allThere){
             s.houseUntil=now+AT_HOUSE;
             if(slasher!=null&&!s.houseTold){s.houseTold=true;TheList.cue(slasher,TheListTexts.SEARCH_HOUSE);}
@@ -133,29 +136,26 @@ public final class TheListSearch{
         double yaw=Math.toDegrees(Math.atan2(-d.x,d.z));
         return Math.abs(Mth.wrapDegrees(yaw-a.getYHeadRot()))<=FACING&&a.hasLineOfSight(p);
     }
+    static boolean is(LiteraryActor a){return a.role()==LiteraryActor.STRANGER&&cast(a.phase());}
+    static HeldLights.Holder beam(BlockPos b,int i){return new HeldLights.Holder("list_searcher",b,i);}
     /** The flashlight's beam: a light a few blocks ahead at chest height, moved as they move. */
-    static void beam(ServerLevel l,LiteraryActor a,One o){
+    static void beam(ServerLevel l,BlockPos b,int i,LiteraryActor a){
         var look=Vec3.directionFromRotation(0,a.getYHeadRot());
-        var cell=BlockPos.containing(a.getX()+look.x*BEAM,a.getY()+1,a.getZ()+look.z*BEAM);
-        if(cell.equals(o.beam))return;
-        clear(l,o);
-        if(Chunks.here(l,cell)&&l.getBlockState(cell).isAir()){l.setBlock(cell,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,11),Block.UPDATE_CLIENTS);o.beam=cell;}
+        HeldLights.hang(l,beam(b,i),BlockPos.containing(a.getX()+look.x*BEAM,a.getY()+1,a.getZ()+look.z*BEAM),11);
     }
-    static void clear(ServerLevel l,One o){
-        if(o.beam!=null&&Chunks.here(l,o.beam)&&l.getBlockState(o.beam).is(Blocks.LIGHT))l.setBlock(o.beam,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
-        o.beam=null;
-    }
-    /** The night over: everyone home, their lights out. */
+    /** The night over: everyone home, their lights out, and with them whatever a night cut off before 0.4.830 left lit in the town. */
     static void reset(ServerLevel l,BlockPos b){
-        var s=SEARCHES.remove(b.asLong());if(s==null)return;
-        for(var o:s.ones){clear(l,o);var a=actor(l,o);if(a!=null)a.discard();}
+        SEARCHES.remove(b.asLong());for(int i=0;i<COUNT;i++)HeldLights.out(l.getServer(),beam(b,i));
+        Leftovers.people(l,TheListBody.bounds(b),TheListSearch::is);
+        Leftovers.blocks(l,new BoundingBox(b.getX()+TheListSite.WEST,b.getY(),b.getZ()+TheListSite.NORTH,b.getX()+TheListSite.EAST,b.getY()+LIT,b.getZ()+TheListSite.SOUTH),st->st.is(Blocks.LIGHT),
+            at->at.equals(b.offset(TheListNight.BEAM))||TheListHuddle.LIGHTS.contains(at.subtract(b)));
     }
     /** Whether a searcher has their light on this reader now: the hunt reads it as standing in light. */
     public static boolean spotting(ServerPlayer q){for(var s:SEARCHES.values())if(q.getUUID().equals(s.on))for(var o:s.ones)if(o.seeing&&o.unseen==0)return true;return false;}
     /** For checks. */
     public static @Nullable LiteraryActor searcher(ServerLevel l,BlockPos b,int i){var s=SEARCHES.get(b.asLong());return s==null?null:actor(l,s.ones[i]);}
     public static boolean seeing(BlockPos b,int i){var s=SEARCHES.get(b.asLong());return s!=null&&s.ones[i].seeing;}
-    public static @Nullable BlockPos beamAt(BlockPos b,int i){var s=SEARCHES.get(b.asLong());return s==null?null:s.ones[i].beam;}
+    public static @Nullable BlockPos beamAt(BlockPos b,int i){return HeldLights.of(beam(b,i));}
     public static boolean atHouse(BlockPos b){var s=SEARCHES.get(b.asLong());return s!=null&&s.house&&s.houseUntil>=0;}
     public static boolean goingToHouse(BlockPos b){var s=SEARCHES.get(b.asLong());return s!=null&&s.house;}
     /** For a check: end the wait at the house now. */

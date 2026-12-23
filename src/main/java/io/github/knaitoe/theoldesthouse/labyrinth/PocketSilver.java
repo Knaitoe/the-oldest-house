@@ -71,10 +71,9 @@ public final class PocketSilver {
         var hit=level.clip(new ClipContext(eye,end,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
         Vec3 stop=hit.getType()==HitResult.Type.MISS?end:hit.getLocation();double length=stop.distanceTo(eye);
         // Light where it rests: the first open cell back along it from what it hits (a crop or a flower stands in the cell itself).
-        // 0.4.826: a light somebody else has hung is not open to it: it was taken for the beam's own, and put out after it.
-        for(double back=.3;back<=2.5&&back<length;back+=.5){BlockPos lit=BlockPos.containing(stop.subtract(look.scale(back)));var there=level.getBlockState(lit);
-            if(there.isAir())level.setBlock(lit,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,15),3);else if(!lit(level,lit))continue;
-            if(level.getBlockState(lit).is(Blocks.LIGHT)){LIGHTS.put(GlobalPos.of(level.dimension(),lit.immutable()),level.getGameTime()+LIGHT_TICKS);break;}}
+        // A light somebody else has hung is not open to it.
+        var cell=HeldLights.back(level,eye,stop,.3);
+        if(cell!=null&&HeldLights.hang(level,light(level,cell),cell,15))LIGHTS.put(GlobalPos.of(level.dimension(),cell),level.getGameTime()+LIGHT_TICKS);
         // Growing things along it and about where it ends.
         var seen=new HashSet<BlockPos>();
         for(double d=.5;d<=length+.5;d+=.5){BlockPos at=BlockPos.containing(eye.add(look.scale(Math.min(d,length+.2))));seen.add(at);seen.add(at.below());}
@@ -102,6 +101,8 @@ public final class PocketSilver {
     }
     static boolean vanilla(Mob m){return BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).getNamespace().equals("minecraft");}
 
+    /** Every cell the beam has rested in is lit by itself, for as long as its own time runs. */
+    private static HeldLights.Holder light(ServerLevel level,BlockPos at){return new HeldLights.Holder("silver",GlobalPos.of(level.dimension(),at));}
     /** The light goes when the beam has left it; in ground that has been let go of, when that is loaded again, or as the world is closed. */
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){if(!LIGHTS.isEmpty())out(e.getServer(),false);}
     @SubscribeEvent public static void stopping(ServerStoppingEvent e){out(e.getServer(),true);}
@@ -109,7 +110,7 @@ public final class PocketSilver {
         for(var it=LIGHTS.entrySet().iterator();it.hasNext();){var en=it.next();ServerLevel level=server.getLevel(en.getKey().dimension());
             if(level==null){it.remove();continue;}if(!all&&level.getGameTime()<en.getValue())continue;
             BlockPos at=en.getKey().pos();if(!all&&!Chunks.here(level,at))continue;
-            if(level.getBlockState(at).is(Blocks.LIGHT))level.setBlock(at,Blocks.AIR.defaultBlockState(),3);it.remove();}
+            HeldLights.out(server,light(level,at));it.remove();}
     }
     public static boolean lit(ServerLevel level,BlockPos at){return LIGHTS.containsKey(GlobalPos.of(level.dimension(),at));}
 }

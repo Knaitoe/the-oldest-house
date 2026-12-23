@@ -32,14 +32,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
-import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
@@ -181,10 +179,10 @@ public final class LastSeen {
         final ArrayDeque<BlockPos> fence=new ArrayDeque<>();final ArrayDeque<BlockPos> notices=new ArrayDeque<>();boolean meshed;
         /** What the fence went up over (a tuft of grass, a flower), to be put back when the day is put back. */
         final Map<BlockPos,net.minecraft.world.level.block.state.BlockState> under=new HashMap<>();
-        /** 0.4.670, the night: the three men and what they are doing; their flashlights' lit cells (the last is the one along the shelves);
+        /** 0.4.670, the night: the three men and what they are doing;
          * which of the eight each reader has by the hand; who stands at their shelf in the archive, and who was in the park when the men
          * came; the door tried, and whether it held; dawn. */
-        final UUID[] men=new UUID[MEN];final BlockPos[] beams=new BlockPos[MEN+1];int menBeat,menAt,said;
+        final UUID[] men=new UUID[MEN];int menBeat,menAt,said;
         final Map<Integer,UUID> led=new HashMap<>();int inside,taken;
         boolean chained,over,kept,dawn;int dawnAt=-1,triedAt=-1;
         /** At dawn, the folders lying open on the long table, by the table cell they lie on. */
@@ -232,11 +230,6 @@ public final class LastSeen {
     public static int since(BlockPos b){var d=day(b);return d==null?0:d.since;}
     public static void at(BlockPos b,int since){var d=day(b);if(d!=null&&d.number>=2)d.since=Math.max(d.since,since);}
     @SubscribeEvent public static void stopped(ServerStoppedEvent e){clearAll();}
-    /** 0.4.670: the flashlights' light is taken out of the world before it is saved. */
-    @SubscribeEvent public static void stopping(ServerStoppingEvent e){
-        var l=e.getServer().getLevel(NovelRooms.dimension(PLACE));if(l==null)return;
-        for(var d:DAYS.values())for(int i=0;i<d.beams.length;i++)unbeam(l,d,i);
-    }
 
     static CompoundTag own(ServerPlayer p){return LiteraryVignettes.personal(LabyrinthData.get(p.server),p.getUUID(),PLACE);}
     static void save(ServerPlayer p,CompoundTag own){LiteraryVignettes.save(LabyrinthData.get(p.server),p.getUUID(),PLACE,own);}
@@ -582,6 +575,11 @@ public final class LastSeen {
         for(var at:List.of(d.base.offset(0,0,-8),d.base.offset(-16,0,-8),BlockPos.containing(world(d.base,RIM))))if(!Chunks.here(l,at)||!l.areEntitiesLoaded(ChunkPos.asLong(at)))return false;
         return true;
     }
+    /** 0.4.830: whoever a stopped server left in the park is gone. The office's three stay: they are found again by who they are (ensure). */
+    static void strays(ServerLevel l,Day d){
+        var ours=new ArrayList<UUID>(Arrays.asList(d.kids));ours.addAll(Arrays.asList(d.others));ours.addAll(Arrays.asList(d.men));ours.add(d.romina);ours.add(d.nacho);
+        Leftovers.people(l,area(d.base),a->is(a)&&!office(a.phase())||corner(a),ours.toArray(UUID[]::new));
+    }
     /** The morning begins: the pile on the table and its gaps on the shelves, every other folder in its bay, the front door shut, the three in
      * their chairs. A second day begins with the table bare and the front door open, and the park's eight are made as soon as nobody sees. */
     static void start(ServerLevel l,Day d,List<ServerPlayer> here){
@@ -631,7 +629,7 @@ public final class LastSeen {
         for(var lamp:LastSeenSite.LAMPS){var at=d.base.offset(lamp);var st=l.getBlockState(at);if(LastSeenBlock.is(st,LastSeenBlock.Kind.LAMP_POST)&&(st.getValue(LastSeenBlock.STAGE)==LastSeenBlock.NOTICE||st.getValue(LastSeenBlock.STAGE)==LastSeenBlock.TORN))l.setBlock(at,LastSeenBlock.of(LastSeenBlock.Kind.LAMP_POST,Direction.NORTH,LastSeenBlock.SHAFT),3);}
         // 0.4.670: the night's men and lights gone, the lamps lit, the gates shut and unchained, the long table as it was, the back door shut.
         for(var id:d.men){var a=actor(l,id);if(a!=null)a.discard();}
-        for(int i=0;i<d.beams.length;i++)unbeam(l,d,i);
+        beamsOut(l,d);
         globes(l,d,true);
         var gate=l.getBlockState(d.base.offset(LastSeenSite.GATE_W));if(LastSeenBlock.is(gate,LastSeenBlock.Kind.GATE)&&gate.getValue(LastSeenBlock.STAGE)!=LastSeenBlock.SHUT)LastSeenSite.gate(l,d.base,LastSeenBlock.SHUT);
         for(int x=TABLE_W;x<=TABLE_E;x++)tableCell(l,d,x,x==LAMP_X?2:x==PILE_AT.getX()?1:0);
@@ -1188,7 +1186,7 @@ public final class LastSeen {
         d.dawn=true;
         for(var id:d.men){var a=actor(l,id);if(a!=null)a.discard();}Arrays.fill(d.men,null);d.menBeat=7;
         d.routes.keySet().removeIf(k->k>=300);d.leg.keySet().removeIf(k->k>=300);d.stall.keySet().removeIf(k->k>=300);
-        for(int i=0;i<d.beams.length;i++)unbeam(l,d,i);
+        beamsOut(l,d);
         var gone=new ArrayList<Integer>();
         for(int c:EIGHT){
             var a=actor(l,d.kids[c]);if(a!=null)a.discard();d.kids[c]=null;
@@ -1227,7 +1225,7 @@ public final class LastSeen {
     static void beams(ServerLevel l,Day d){
         for(int i=0;i<MEN;i++){
             var a=actor(l,d.men[i]);
-            if(a==null||d.dawn){unbeam(l,d,i);continue;}
+            if(a==null||d.dawn){HeldLights.out(l.getServer(),beam(d,i));continue;}
             var eye=a.position().add(0,1.45,0);Vec3 end;
             if(d.menBeat>=4&&d.menBeat<6&&i>0&&!busy(d,300+i))end=Vec3.atCenterOf(d.base.offset(i==1?-20:-11,1,LastSeenSite.OFFICE_N)).add(0,0,-.55);
             else if(d.menBeat>=4&&d.menBeat<6&&i==0&&!busy(d,300))end=Vec3.atCenterOf(d.base.offset(LastSeenSite.BACK_DOOR).above()).add(0,0,-.55);
@@ -1238,19 +1236,12 @@ public final class LastSeen {
             if(l.getGameTime()%4==i){var to=hit.getLocation();var dust=new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(1F,.96F,.8F),.6F);for(int k=1;k<=5;k++){var at=eye.lerp(to,k/6.0);l.sendParticles(dust,at.x,at.y,at.z,1,0,0,0,0);}}
         }
         if(d.menBeat==5&&d.triedAt>=0&&!d.kept&&d.since-d.triedAt<TRY_WAIT-10){int t=d.since-d.triedAt;light(l,d,MEN,d.base.offset(-10-Math.min(12,t/6),1,-10));}
-        else unbeam(l,d,MEN);
+        else HeldLights.out(l.getServer(),beam(d,MEN));
     }
-    static void light(ServerLevel l,Day d,int i,BlockPos cell){
-        if(cell.equals(d.beams[i]))return;
-        unbeam(l,d,i);
-        var st=l.getBlockState(cell);
-        if(st.isAir()||st.is(Blocks.LIGHT)){if(st.isAir())l.setBlock(cell,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,11),Block.UPDATE_CLIENTS);d.beams[i]=cell.immutable();}
-    }
-    static void unbeam(ServerLevel l,Day d,int i){
-        var old=d.beams[i];if(old==null)return;d.beams[i]=null;
-        for(var other:d.beams)if(old.equals(other))return;
-        if(Chunks.here(l,old)&&l.getBlockState(old).is(Blocks.LIGHT))l.setBlock(old,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
-    }
+    /** Each flashlight's light, by its man; the last is the one along the shelves. */
+    static HeldLights.Holder beam(Day d,int i){return new HeldLights.Holder("last_seen",d.base,i);}
+    static void light(ServerLevel l,Day d,int i,BlockPos cell){HeldLights.hang(l,beam(d,i),cell,11);}
+    static void beamsOut(ServerLevel l,Day d){for(int i=0;i<=MEN;i++)HeldLights.out(l.getServer(),beam(d,i));}
 
     /** Everyone in the scene: inside its railing, in the office or on the avenue. */
     // ------------------------------------------------------------------------------------------------ 0.4.671, after
@@ -1385,8 +1376,10 @@ public final class LastSeen {
             if(server.getTickCount()%10==0&&!d.fresh)release(l,d,here);
             if(here.isEmpty()){if(++d.empty>=EMPTY_RESET&&loaded(l,d)){reset(l,d);DAYS.remove(d.base.asLong());}continue;}
             d.empty=0;
-            if(d.fresh){if(!loaded(l,d))continue;d.fresh=false;start(l,d,here);}
+            boolean fresh=d.fresh;
+            if(fresh){if(!loaded(l,d))continue;d.fresh=false;start(l,d,here);}
             d.tick++;d.since++;
+            if(fresh||d.tick%20==0)strays(l,d);
             walk(l,d,here);
             if(d.number<2)morning(l,d,here);else if(d.number>=AFTER)after(l,d,here);else if(d.number>=NIGHT)night(l,d,here);else secondDay(l,d,here);
             holding(l,d);

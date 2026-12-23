@@ -14,6 +14,7 @@ import io.github.knaitoe.theoldesthouse.labyrinth.GoatmanHaunt;
 import io.github.knaitoe.theoldesthouse.labyrinth.GoatmanVignette;
 import io.github.knaitoe.theoldesthouse.labyrinth.HarriganPhones;
 import io.github.knaitoe.theoldesthouse.labyrinth.HarriganVignette;
+import io.github.knaitoe.theoldesthouse.labyrinth.HeldLights;
 import io.github.knaitoe.theoldesthouse.labyrinth.HotelVignette;
 import io.github.knaitoe.theoldesthouse.labyrinth.Keepsakes;
 import io.github.knaitoe.theoldesthouse.labyrinth.KeptBikeItem;
@@ -795,7 +796,7 @@ public final class NotOwnWorldTests {
     private static int lights(ServerLevel level, AABB box) {
         int n = 0;
         for (BlockPos at : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ), BlockPos.containing(box.maxX, box.maxY, box.maxZ))) {
-            if (level.getBlockState(at).is(Blocks.LIGHT)) {
+            if (HeldLights.is(level.getBlockState(at))) {
                 n++;
             }
         }

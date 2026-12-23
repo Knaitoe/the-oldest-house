@@ -34,8 +34,9 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -133,7 +134,8 @@ public final class Pinehook {
         /** The turn: its tick and the figure on the dock. */
         int turn=-1,turnWait;boolean figureCrossed,ninaBack;int hold=-1;
         boolean bandaged;
-        final Map<UUID,Long> torches=new HashMap<>();
+        /** Whose flashlight is lit, and has its light somewhere (HeldLights). */
+        final Set<UUID> torches=new HashSet<>();
         /** 0.4.365, the night: its tick; whether Casey was told to let Jude talk; Len inside his boathouse; the plan taken, burned, in
          * Casey's hands; what Casey has been told and whether he has turned; his walk to burn the plan; the costume and the tie taken; the
          * spare player found; when Nina's wet return reaches the back door; the shed's back window broken. */
@@ -328,8 +330,10 @@ public final class Pinehook {
             r.empty=0;
             var anchor=r.base.offset(PinehookSite.STOVE);
             if(!Chunks.here(l,anchor)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(anchor)))continue;
-            if(r.fresh){r.fresh=false;reset(l,r);}
+            boolean fresh=r.fresh;
+            if(fresh){r.fresh=false;reset(l,r);leftBehind(l,r);}
             ensureCast(l,r);
+            if(fresh||r.tick%20==0)Leftovers.people(l,AABB.of(bounds(r.base)),a->a.role()==LiteraryActor.STRANGER&&cast(a.phase()),r.casey,r.jude,r.nina,r.len);
             if(r.tick%10==0)leavers(l,r,here);
             if(r.ninaInAt>=0&&r.tick>=r.ninaInAt){r.ninaInAt=-1;log(r,PinehookSite.BACK_DOOR,"nina_in");}
             for(var id:Arrays.asList(r.casey,r.jude,r.nina,r.len))walk(l,r,id);
@@ -396,6 +400,10 @@ public final class Pinehook {
     @Nullable static ServerPlayer nearest(ServerLevel l,Run r,Vec3 from,double reach){ServerPlayer best=null;double d=reach*reach;for(var p:living(l,r.base)){double q=p.position().distanceToSqr(from);if(q<d){d=q;best=p;}}return best;}
 
     // ------------------------------------------------------------------------------------------------ setting the cabin back
+    /** Everything of the place, from the road's edge to the far shore. */
+    static BoundingBox bounds(BlockPos b){return new BoundingBox(b.getX()+PinehookSite.WEST,b.getY()+PinehookSite.LOW,b.getZ()+PinehookSite.NORTH,b.getX()+PinehookSite.EAST,b.getY()+PinehookSite.HIGH,b.getZ()+1);}
+    /** 0.4.830: what a weekend that a stopped server cut off left lying: a player set down to record, and, in a world from before, the flashlights' light. The plan lays neither. */
+    static void leftBehind(ServerLevel l,Run r){Leftovers.blocks(l,bounds(r.base),st->PinehookBlock.is(st,Kind.RECORDER)||st.is(Blocks.LIGHT),at->false);}
     static void reset(ServerLevel l,Run r){
         for(var id:new UUID[]{r.casey,r.jude,r.nina,r.len}){var a=actor(l,id);if(a!=null)a.discard();}
         r.casey=r.jude=r.nina=r.len=null;r.walkers.clear();
@@ -407,7 +415,7 @@ public final class Pinehook {
         set(l,b,PinehookSite.KIT,PinehookBlock.of(Kind.KIT,Direction.WEST,0));
         set(l,b,PinehookSite.COOLER_START,PinehookBlock.of(Kind.COOLER,Direction.SOUTH,0));set(l,b,PinehookSite.COOLER_SPOT,Blocks.AIR.defaultBlockState());
         for(var d:List.of(PinehookSite.FRONT_DOOR,PinehookSite.BACK_DOOR,PinehookSite.SHED_DOOR,PinehookSite.BATH_DOOR,PinehookSite.BED_DOOR,PinehookSite.BOATHOUSE_DOOR)){var pos=b.offset(d);var st=l.getBlockState(pos);if(st.getBlock() instanceof DoorBlock door&&st.getValue(DoorBlock.OPEN))door.setOpen(null,l,st,pos,false);}
-        for(var cell:r.torches.values()){var at=BlockPos.of(cell);if(l.getBlockState(at).is(Blocks.LIGHT))l.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);}
+        for(var id:r.torches)HeldLights.out(l.getServer(),beam(id));
         r.torches.clear();
         stopMusic(l,r);
         // The night's evidence and the boat, the bag, the safe, the shed's window and any player left recording.
@@ -1109,19 +1117,19 @@ public final class Pinehook {
         if(r.tick%20!=0)return;
         for(var p:here)if(carries(p,"cooler"))p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,30,1,false,false,true));
     }
+    static HeldLights.Holder beam(UUID reader){return new HeldLights.Holder("pinehook",reader);}
     static void torches(ServerLevel l,Run r,List<ServerPlayer> here){
         if(r.tick%2!=0)return;
-        var keep=new HashSet<UUID>();
+        var lit=new HashSet<UUID>();
         for(var p:here){
-            if(p.isSpectator()||!holdingLitTorch(p))continue;keep.add(p.getUUID());
+            if(p.isSpectator()||!holdingLitTorch(p))continue;
             var eye=p.getEyePosition();var hit=l.clip(new net.minecraft.world.level.ClipContext(eye,eye.add(p.getLookAngle().scale(8)),net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,p));
-            var cell=BlockPos.containing(hit.getLocation().subtract(p.getLookAngle().scale(.6)));
-            Long old=r.torches.get(p.getUUID());
-            if(old!=null&&old==cell.asLong())continue;
-            if(old!=null){var o=BlockPos.of(old);if(l.getBlockState(o).is(Blocks.LIGHT))l.setBlock(o,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);r.torches.remove(p.getUUID());}
-            if(open(l.getBlockState(cell))){l.setBlock(cell,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,12),Block.UPDATE_CLIENTS);r.torches.put(p.getUUID(),cell.asLong());}
+            // 0.4.830: in the open cell nearest to what it strikes: it took the place of the grass, and of the lake's water, and left air there.
+            var cell=HeldLights.back(l,eye,hit.getLocation(),.6);
+            if(cell!=null&&HeldLights.hang(l,beam(p.getUUID()),cell,12))lit.add(p.getUUID());
         }
-        for(var id:List.copyOf(r.torches.keySet()))if(!keep.contains(id)){var o=BlockPos.of(r.torches.remove(id));if(l.getBlockState(o).is(Blocks.LIGHT))l.setBlock(o,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);}
+        for(var id:r.torches)if(!lit.contains(id))HeldLights.out(l.getServer(),beam(id));
+        r.torches.clear();r.torches.addAll(lit);
     }
     static void idle(ServerLevel l,Run r,List<ServerPlayer> here){
         if(r.phase!=EVENING||r.tick%400!=200)return;

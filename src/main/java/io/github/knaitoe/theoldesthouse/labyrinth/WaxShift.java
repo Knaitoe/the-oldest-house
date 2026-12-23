@@ -278,7 +278,7 @@ public final class WaxShift {
         for(var p:shift)if(WaxMonitors.WATCHING.containsKey(p.getUUID()))io.github.knaitoe.theoldesthouse.network.HousePackets.send(p,new io.github.knaitoe.theoldesthouse.network.WaxMonitorPayload(b,true,time(n.t)));
         l.playSound(null,b.offset(0,1,-14),SoundEvents.BEACON_DEACTIVATE,SoundSource.BLOCKS,.6F,.5F);
         for(var p:shift){
-            WaxNight.reclaim(p);WaxNight.unbeam(l,p.getUUID());
+            WaxNight.reclaim(p);WaxNight.unbeam(p.server,p.getUUID());
             var own=LiteraryVignettes.personal(data,p.getUUID(),Waxworks.PLACE);own.putBoolean("Failed",true);own.putInt("Fails",own.getInt("Fails")+1);LiteraryVignettes.save(data,p.getUUID(),Waxworks.PLACE,own);
             Waxworks.cue(p,WaxTexts.FAILED);
             LabyrinthDoors.sendBack(p,30,40,30);

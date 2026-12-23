@@ -46,7 +46,6 @@ public final class DareInTheDark {
     public static final String STARE="Stare173",COUNT="Count173",GRACE_KEY="Grace173",LATCHED="Latched173",HOLDING="Holding173",HOLD_AT="HoldAt173",BURST="Burst173",CROSSED="Crossed173",
         LOST="Lost173",OPENED_EARLY="OpenedEarly173",CANDLE_GIVEN="Candle173",LINE_AT="LineAt173",GIGGLE_AT="GiggleAt173",INSIDE_OPEN="OpenFor173",SENT="Sent173",LAST_X="LastX173";
     private static final String CANDLE_TAG="DareCandle173";
-    private static final Map<UUID,GlobalPos> LIGHTS=new HashMap<>();
     private static final Set<UUID> PRESENT=new HashSet<>();
 
     // ------------------------------------------------------------------------------------------------ the reader's place
@@ -216,24 +215,12 @@ public final class DareInTheDark {
     // ------------------------------------------------------------------------------------------------ the candle's light
     /** A small warm light at the reader's face while the candle is in their hand. */
     private static void light(ServerPlayer p,boolean on){
-        var l=p.serverLevel();var head=BlockPos.containing(p.getEyePosition());var old=LIGHTS.get(p.getUUID());
-        if(old!=null&&(!on||!old.pos().equals(head)||!old.dimension().equals(l.dimension()))){clear(p.server.getLevel(old.dimension()),old.pos());LIGHTS.remove(p.getUUID());}
-        if(!on||LIGHTS.containsKey(p.getUUID()))return;
-        if(l.getBlockState(head).isAir()){l.setBlock(head,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,9),Block.UPDATE_CLIENTS);LIGHTS.put(p.getUUID(),GlobalPos.of(l.dimension(),head));}
+        if(on)HeldLights.hang(p.serverLevel(),candle(p),BlockPos.containing(p.getEyePosition()),9);else HeldLights.out(p.server,candle(p));
     }
-    private static void clear(@Nullable ServerLevel l,BlockPos at){if(l!=null&&l.getBlockState(at).is(Blocks.LIGHT))l.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);}
-    /**
-     * 0.4.767: the candle's light is an invisible block at the reader's face, remembered only in memory. A reader who left the
-     * game holding the candle lit, or a server that stopped, left that block in the world for good, in a room meant to be
-     * dark, and one more each time. It is taken away when its reader leaves and before the server saves and stops.
-     */
-    @SubscribeEvent public static void logout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e){
-        var id=e.getEntity().getUUID();PRESENT.remove(id);var old=LIGHTS.remove(id);var server=e.getEntity().getServer();
-        if(old!=null&&server!=null)clear(server.getLevel(old.dimension()),old.pos());
-    }
-    @SubscribeEvent public static void stopping(net.neoforged.neoforge.event.server.ServerStoppingEvent e){
-        for(var old:LIGHTS.values())clear(e.getServer().getLevel(old.dimension()),old.pos());LIGHTS.clear();PRESENT.clear();
-    }
+    private static HeldLights.Holder candle(ServerPlayer p){return new HeldLights.Holder("candle",p.getUUID());}
+    /** The candle's light goes with its reader, and with the server (HeldLights). */
+    @SubscribeEvent public static void logout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e){PRESENT.remove(e.getEntity().getUUID());}
+    @SubscribeEvent public static void stopping(net.neoforged.neoforge.event.server.ServerStoppingEvent e){PRESENT.clear();}
 
     // ------------------------------------------------------------------------------------------------ the client's glass
     private static void send(ServerPlayer p,CompoundTag own,boolean force){
@@ -249,10 +236,10 @@ public final class DareInTheDark {
         for(var p:server.getPlayerList().getPlayers()){
             if(LiteraryVignettes.inside(p,PLACE))continue;
             if(PRESENT.remove(p.getUUID()))HousePackets.send(p,new DareStatePayload(0,false,false));
-            var old=LIGHTS.remove(p.getUUID());if(old!=null)clear(server.getLevel(old.dimension()),old.pos());
+            light(p,false);
             var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(inv.getItem(i).is(DareRegistry.CANDLE.get()))inv.setItem(i,ItemStack.EMPTY);
         }
     }
     /** Fixtures only. */
-    public static void clearAll(){LIGHTS.clear();PRESENT.clear();}
+    public static void clearAll(){PRESENT.clear();}
 }

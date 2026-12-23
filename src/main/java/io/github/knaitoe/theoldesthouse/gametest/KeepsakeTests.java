@@ -90,7 +90,7 @@ public final class KeepsakeTests {
                 p.teleportTo(h.getLevel(), at.x, at.y, at.z, 0, 0);
                 var head = p.blockPosition().above();
                 h.assertTrue(Keepsakes.bulb(p, bulb), "the bulb hangs a light: the reader at " + h.relativePos(p.blockPosition()) + ", in " + LiteraryVignettes.current(p) + ", over their head " + h.getLevel().getBlockState(head));
-                h.assertTrue(h.getLevel().getBlockState(head).is(Blocks.LIGHT), "where the reader stands: over their head " + h.getLevel().getBlockState(head) + ", at their feet " + h.getLevel().getBlockState(p.blockPosition()));
+                h.assertTrue(HeldLights.is(h.getLevel().getBlockState(head)), "where the reader stands: over their head " + h.getLevel().getBlockState(head) + ", at their feet " + h.getLevel().getBlockState(p.blockPosition()));
                 h.assertTrue(!Keepsakes.bulb(p, bulb), "and only once in a while");
                 Keepsakes.lightsOut(h.getLevel().getServer(), true);
                 h.assertTrue(h.getLevel().getBlockState(p.blockPosition().above()).isAir(), "and the light goes out");
@@ -124,6 +124,27 @@ public final class KeepsakeTests {
         });
     }
 
+    private static NativeTestChunks away;
+    /** 0.4.830: a bulb hung where nobody is any more when its two minutes are up, or when the server stops: it was forgotten there, and burned for good. */
+    @GameTest(template = "empty", batch = "bulb_left", timeoutTicks = 3000)
+    public static void theBulbsLightIsNotLeftBehindInGroundThatWasLetGoOf(GameTestHelper h) {
+        var p = NativeTestPlayers.survival(h, "bulb_leaver");var l = h.getLevel();var home = p.position();
+        var stand = new BlockPos(h.absolutePos(BlockPos.ZERO).getX() + 900, 200, h.absolutePos(BlockPos.ZERO).getZ() - 900);var hung = stand.above();away = new NativeTestChunks();
+        h.startSequence().thenExecute(() -> away.hold(l, new net.minecraft.world.phys.AABB(stand).inflate(2)))
+            .thenWaitUntil(() -> h.assertTrue(away.ready(), "the far ground is there"))
+            .thenExecute(() -> {
+                p.moveTo(stand.getX() + .5, stand.getY(), stand.getZ() + .5, 0, 0);
+                var bulb = keepsake(p, LabyrinthPlace.ELK_FAN, "Lightbulb", new ItemStack(LiteraryRegistry.LIGHTBULB.get()));p.setItemInHand(InteractionHand.MAIN_HAND, bulb);
+                h.assertTrue(Keepsakes.bulb(p, bulb) && l.getBlockState(hung).getLightEmission(l, hung) == Keepsakes.BULB_LIGHT, "the bulb hangs its light: " + l.getBlockState(hung));
+                p.moveTo(home);NativeTestPlayers.remove(p);away.close();
+            })
+            .thenWaitUntil(() -> {java.util.concurrent.locks.LockSupport.parkNanos(1_000_000L);h.assertTrue(!io.github.knaitoe.theoldesthouse.house.Chunks.here(l, stand), "that ground is let go of");})
+            .thenExecute(() -> {Keepsakes.lightsOut(l.getServer(), true);away = new NativeTestChunks();away.hold(l, new net.minecraft.world.phys.AABB(stand).inflate(2));})
+            .thenWaitUntil(() -> h.assertTrue(away.ready() && away.ticking(), "and is there again"))
+            .thenIdle(30).thenExecute(() -> {var s = l.getBlockState(hung);l.setBlock(hung, Blocks.AIR.defaultBlockState(), 3);h.assertTrue(s.isAir(), "nothing of the bulb's light is left in it: " + s);})
+            .thenSucceed();
+    }
+    @AfterBatch(batch = "bulb_left") public static void bulbLeftDone(net.minecraft.server.level.ServerLevel l) {if (away != null) {away.close();away = null;}}
     /**
      * 0.4.198: four more keepsakes. A leaf held in a plain hall marks the door back; the vulture photograph, held still, keeps
      * far monsters from fixing on its keeper; her compass points to where they last fell; her patch keeps what is in hand,

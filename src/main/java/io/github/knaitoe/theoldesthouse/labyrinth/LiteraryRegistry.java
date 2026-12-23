@@ -23,6 +23,10 @@ public final class LiteraryRegistry {
     private static final DeferredRegister<net.minecraft.core.particles.ParticleType<?>> PARTICLES=DeferredRegister.create(Registries.PARTICLE_TYPE,TheOldestHouse.MOD_ID);
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<GhostsSetBlock>> GHOST_SET_TYPE=CODECS.register("ghosts_set",()->GhostsSetBlock.CODEC);
     public static final DeferredBlock<GhostsSetBlock> GHOST_SET=BLOCKS.registerBlock("ghosts_set",GhostsSetBlock::new,BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).noOcclusion().noLootTable().lightLevel(GhostsSetBlock::light));
+    /** 0.4.830: the light a flashlight or a lamp in the hand throws where it points: nothing to see or touch, and out by itself once nobody holds it (HeldLights). */
+    public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<HeldLightBlock>> HELD_LIGHT_TYPE=CODECS.register("held_light",()->HeldLightBlock.CODEC);
+    public static final DeferredBlock<HeldLightBlock> HELD_LIGHT=BLOCKS.registerBlock("held_light",HeldLightBlock::new,BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.NONE)
+        .replaceable().noCollission().noOcclusion().noLootTable().instabreak().lightLevel(s->s.getValue(HeldLightBlock.LEVEL)).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY));
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<GhostsCaseBlock>> GHOST_CASE_TYPE=CODECS.register("ghosts_case",()->GhostsCaseBlock.CODEC);
     public static final DeferredBlock<GhostsCaseBlock> GHOST_CASE=BLOCKS.registerBlock("ghosts_case",GhostsCaseBlock::new,BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).noOcclusion().noLootTable());
     public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<GhostsCaseBlockEntity>> GHOST_CASE_ENTITY=BES.register("ghosts_case",()->BlockEntityType.Builder.of(GhostsCaseBlockEntity::new,GHOST_CASE.get()).build(null));

@@ -1,6 +1,5 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
-import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import io.github.knaitoe.theoldesthouse.network.WaxBlinkPayload;
@@ -12,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -19,8 +19,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -61,7 +59,8 @@ public final class WaxNight {
     public static final double MIRROR_NEAR=7,MIRROR_CONE=60,MIRROR_FACE=35;public static final int MIRROR_SEEN=40;
 
     /** Every reader's lit cell, and where each figure's head has got to at each museum. */
-    static final Map<UUID,BlockPos> BEAMS=new ConcurrentHashMap<>();
+    /** Whose flashlight has its light somewhere (HeldLights). */
+    static final Set<UUID> BEAMS=new HashSet<>();
     /** 0.4.751: each reader's own head turns, figure by figure, and what was last sent to them. */
     static final Map<UUID,float[]> TURNED=new ConcurrentHashMap<>();
     /** The museum each reader's turns belong to: a move in one copy never sets another's figures back. */
@@ -136,7 +135,7 @@ public final class WaxNight {
         var l=server.getLevel(NovelRooms.dimension(Waxworks.PLACE));
         if(l==null){return;}
         // Lights out where the readers have gone, and lent lights back from anyone outside the museum.
-        for(var id:List.copyOf(BEAMS.keySet())){var p=server.getPlayerList().getPlayer(id);if(p==null||p.level()!=l||!onShift(p)||!holding(p)||site(p)==null)unbeam(l,id);}
+        for(var id:List.copyOf(BEAMS)){var p=server.getPlayerList().getPlayer(id);if(p==null||p.level()!=l||!onShift(p)||!holding(p)||site(p)==null)unbeam(server,id);}
         if(server.getTickCount()%10==3)for(var p:server.getPlayerList().getPlayers())if(site(p)==null&&has(p))reclaim(p);
         if(Waxworks.SITES.isEmpty()){if(!TURNED.isEmpty()){TURNED.clear();TURNED_AT.clear();SENT.clear();}return;}
         // A reader who has left forgets what turned.
@@ -154,8 +153,6 @@ public final class WaxNight {
         }
     }
     @SubscribeEvent public static void stopping(ServerStoppingEvent e){
-        var l=e.getServer().getLevel(NovelRooms.dimension(Waxworks.PLACE));
-        if(l!=null)for(var id:List.copyOf(BEAMS.keySet()))unbeam(l,id);
         BEAMS.clear();TURNED.clear();TURNED_AT.clear();SENT.clear();FOCUS.clear();MIRRORED.clear();
     }
 
@@ -164,19 +161,12 @@ public final class WaxNight {
         var eye=p.getEyePosition();var end=eye.add(p.getLookAngle().scale(BEAM));
         var hit=l.clip(new ClipContext(eye,end,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
         var cell=hit.getType()==HitResult.Type.BLOCK?hit.getBlockPos().relative(hit.getDirection()):BlockPos.containing(end);
-        var old=BEAMS.get(p.getUUID());if(cell.equals(old))return;
-        var st=l.getBlockState(cell);
-        if(!st.isAir()&&!st.is(Blocks.LIGHT)){cell=BlockPos.containing(hit.getLocation().subtract(p.getLookAngle().scale(.5)));st=l.getBlockState(cell);if(cell.equals(old))return;}
-        unbeam(l,p.getUUID());
-        if(st.isAir()){l.setBlock(cell,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,BEAM_LIGHT),Block.UPDATE_CLIENTS);BEAMS.put(p.getUUID(),cell.immutable());}
-        else if(st.is(Blocks.LIGHT))BEAMS.put(p.getUUID(),cell.immutable());
+        if(!HeldLights.open(l,cell))cell=BlockPos.containing(hit.getLocation().subtract(p.getLookAngle().scale(.5)));
+        if(HeldLights.hang(l,beam(p.getUUID()),cell,BEAM_LIGHT))BEAMS.add(p.getUUID());else BEAMS.remove(p.getUUID());
     }
-    static void unbeam(ServerLevel l,UUID id){
-        var old=BEAMS.remove(id);if(old==null)return;
-        for(var other:BEAMS.values())if(old.equals(other))return;
-        if(Chunks.here(l,old)&&l.getBlockState(old).is(Blocks.LIGHT))l.setBlock(old,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
-    }
-    public static @Nullable BlockPos beamOf(UUID id){return BEAMS.get(id);}
+    private static HeldLights.Holder beam(UUID id){return new HeldLights.Holder("wax_night",id);}
+    static void unbeam(MinecraftServer s,UUID id){BEAMS.remove(id);HeldLights.out(s,beam(id));}
+    public static @Nullable BlockPos beamOf(UUID id){return HeldLights.of(beam(id));}
 
     /** The look, each reader's own: a figure nobody is looking straight at, that a reader has at the edge of their sight, turns its head
      *  a little toward that reader. */

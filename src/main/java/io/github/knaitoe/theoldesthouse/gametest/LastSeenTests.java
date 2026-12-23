@@ -12,6 +12,7 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -585,7 +586,7 @@ public final class LastSeenTests {
         p.setXRot(0);
     }
     private static int lights(ServerLevel l,BlockPos b){
-        int n=0;for(var at:BlockPos.betweenClosed(b.offset(-40,0,-99),b.offset(24,4,-14)))if(l.getBlockState(at).is(net.minecraft.world.level.block.Blocks.LIGHT))n++;return n;
+        int n=0;for(var at:BlockPos.betweenClosed(b.offset(-40,0,-99),b.offset(24,4,-14)))if(HeldLights.is(l.getBlockState(at)))n++;return n;
     }
     private static void shut(ServerLevel l,BlockPos b,BlockPos door){var at=b.offset(door);l.setBlock(at,l.getBlockState(at).setValue(DoorBlock.OPEN,false),2);l.setBlock(at.above(),l.getBlockState(at.above()).setValue(DoorBlock.OPEN,false),2);}
     private static boolean doorOpen(ServerLevel l,BlockPos b,BlockPos door){return l.getBlockState(b.offset(door)).getValue(DoorBlock.OPEN);}
@@ -665,6 +666,41 @@ public final class LastSeenTests {
         });
     }
 
+    private static List<LiteraryActor> people(LiteraryTests.Fixture f,java.util.function.IntPredicate phase){
+        return f.level(P).getEntitiesOfClass(LiteraryActor.class,new AABB(f.base(P)).inflate(120),a->a.isAlive()&&a.role()==LiteraryActor.STRANGER&&phase.test(a.phase()));}
+    /**
+     * 0.4.830: the night is kept in memory only, and whoever stands in the park is saved with the world. A server that stopped with the three
+     * men there left them at the gate, and three more came; the same with the girl and her brother on the day after.
+     */
+    @GameTest(template="empty",batch="last_seen_night_again",timeoutTicks=5000)
+    public static void aNightBegunAgainAfterAStopHasThreeMen(GameTestHelper h){
+        var f=place(h);var p=f.player("last_seen_night_again",P);nightOf(f,p,2);var l=f.level(P);var b=f.base(P);
+        h.startSequence().thenIdle(2).thenExecute(()->archive(f,p))
+        .thenWaitUntil(()->h.assertTrue(LastSeen.dayNumber(b)==LastSeen.NIGHT&&LastSeen.kid(l,b,LastSeen.LAUTARO)!=null,"the night"))
+        .thenExecute(()->LastSeen.at(b,LastSeen.MEN_AT))
+        .thenWaitUntil(()->{for(int i=0;i<LastSeen.MEN;i++)h.assertTrue(LastSeen.man(l,b,i)!=null,"waiting for the men: "+i);})
+        .thenExecute(()->{
+            for(int phase:new int[]{Corner.ROMINA,Corner.NACHO_GROWN}){var a=LiteraryRegistry.ACTOR.get().create(l);a.bind(P,null);a.appearance(LiteraryActor.STRANGER,phase);a.moveTo(b.getX()-15.5,b.getY(),b.getZ()-9.5,0,0);l.addFreshEntity(a);}
+            h.assertTrue(people(f,LastSeen::man).size()==3,"three men");
+            // The server stops, and the reader is back.
+            LastSeen.clearAll();LiteraryVignettes.onArrive(p,P);archive(f,p);
+        })
+        .thenWaitUntil(()->h.assertTrue(LastSeen.dayNumber(b)==LastSeen.NIGHT&&LastSeen.kid(l,b,LastSeen.LAUTARO)!=null,"the night begun again"))
+        .thenIdle(30)
+        .thenExecute(()->{
+            h.assertTrue(people(f,LastSeen::man).isEmpty(),"nobody at the gate before their time: "+people(f,LastSeen::man).size());
+            h.assertTrue(people(f,x->x==Corner.ROMINA||x==Corner.NACHO_GROWN).isEmpty(),"and nobody of the day after");
+            LastSeen.at(b,LastSeen.MEN_AT);
+        })
+        .thenWaitUntil(()->{for(int i=0;i<LastSeen.MEN;i++)h.assertTrue(LastSeen.man(l,b,i)!=null,"waiting for the men again: "+i);})
+        .thenIdle(30)
+        .thenExecute(()->{
+            h.assertTrue(people(f,LastSeen::man).size()==3,"three men: "+people(f,LastSeen::man).size());
+            for(int c=0;c<LastSeen.CHILDREN;c++){int kid=LastSeen.CHILDREN_FIRST+c;h.assertTrue(people(f,x->x==kid).size()<=1,"no child twice: "+c);}
+            done();h.succeed();
+        });
+    }
+    @AfterBatch(batch="last_seen_night_again") public static void nightAgainDone(ServerLevel l){done();}
     /**
      * Three readers and a spectator through one night. One takes Lautaro's hand; another cannot take a hand already held; the first cannot
      * take a second; crouching lets go, and he goes back to his place. The second leaves before taking a hand, and the way back was open
@@ -708,7 +744,7 @@ public final class LastSeenTests {
         }).thenWaitUntil(()->h.assertTrue(LastSeen.tried(b),"the back door is tried: beat "+LastSeen.menBeat(b)+" leg "+LastSeen.leg(b,0)+" "+(LastSeen.man(l,b,0)==null?null:LastSeen.man(l,b,0).position().subtract(Vec3.atLowerCornerOf(b)))))
         .thenExecute(()->{
             h.assertTrue(!LastSeen.held(b)&&doorOpen(l,b,LastSeenSite.BACK_DOOR)&&told(r).contains(LastSeenTexts.TRY_OPEN),"nobody keeps it: it opens");
-        }).thenIdle(20).thenExecute(()->{int n=0;for(int x=-22;x<=-10;x++)if(l.getBlockState(b.offset(x,1,-10)).is(net.minecraft.world.level.block.Blocks.LIGHT))n++;h.assertTrue(n==1,"a light goes along the shelves: "+n);})
+        }).thenIdle(20).thenExecute(()->{int n=0;for(int x=-22;x<=-10;x++)if(HeldLights.is(l.getBlockState(b.offset(x,1,-10))))n++;h.assertTrue(n==1,"a light goes along the shelves: "+n);})
         .thenWaitUntil(()->h.assertTrue(!doorOpen(l,b,LastSeenSite.BACK_DOOR),"and it is shut again"))
         .thenExecute(()->LastSeen.at(b,LastSeen.DAWN_AT+400))
         .thenWaitUntil(()->h.assertTrue(LastSeen.dawn(b),"dawn"))

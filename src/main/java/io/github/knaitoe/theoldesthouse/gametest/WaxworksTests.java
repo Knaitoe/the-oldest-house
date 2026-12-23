@@ -223,7 +223,7 @@ public final class WaxworksTests {
             hold(p);
         }).thenIdle(4).thenExecute(()->{
             var at=WaxNight.beamOf(p.getUUID());
-            h.assertTrue(at!=null&&l.getBlockState(at).is(net.minecraft.world.level.block.Blocks.LIGHT)&&at.getX()-b.getX()>=-12&&at.getX()-b.getX()<=-10,"held, it lights where it points: "+(at==null?null:at.subtract(b))+" from "+p.position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(b))+" yaw "+p.getYRot()+" pitch "+p.getXRot());
+            h.assertTrue(at!=null&&HeldLights.is(l.getBlockState(at))&&at.getX()-b.getX()>=-12&&at.getX()-b.getX()<=-10,"held, it lights where it points: "+(at==null?null:at.subtract(b))+" from "+p.position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(b))+" yaw "+p.getYRot()+" pitch "+p.getXRot());
             pocket(p);
         }).thenIdle(4).thenExecute(()->{
             h.assertTrue(WaxNight.beamOf(p.getUUID())==null,"put away, it lights nothing");

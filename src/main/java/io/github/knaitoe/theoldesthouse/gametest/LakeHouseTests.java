@@ -238,7 +238,7 @@ public final class LakeHouseTests {
             for(int i=0;i<p.getInventory().items.size();i++)if(LakeHouseGear.mine(p.getInventory().items.get(i),p,LakeHouseRegistry.FLASHLIGHT.get())){p.getInventory().selected=i<9?i:0;if(i>=9){p.getInventory().items.set(0,p.getInventory().items.get(i));p.getInventory().items.set(i,net.minecraft.world.item.ItemStack.EMPTY);}break;}
             at(f,p,-19.5,-10,-171.5);LakeHouseDive.light(p);
             var cell=LakeHouseDive.lightAt(id);
-            h.assertTrue(cell!=null&&f.out.getBlockState(cell).is(Blocks.LIGHT)&&f.out.getBlockState(cell).getValue(LightBlock.WATERLOGGED),"the beam lands as a real light in the water: "+cell);
+            h.assertTrue(cell!=null&&HeldLights.is(f.out.getBlockState(cell))&&f.out.getFluidState(cell).isSource(),"the beam lands as a real light in the water: "+cell);
             p.getInventory().selected=8;p.getInventory().items.set(8,net.minecraft.world.item.ItemStack.EMPTY);LakeHouseDive.light(p);
             h.assertTrue(LakeHouseDive.lightAt(id)==null&&f.out.getFluidState(cell).isSource()&&f.out.getBlockState(cell).is(Blocks.WATER),"put away, the light goes and the water is as it was");
             // Out of the scene, every lent piece goes back.

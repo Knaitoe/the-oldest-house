@@ -147,11 +147,11 @@ public final class EndingKeepsakeTests {
             h.assertTrue(crop.getAge(l.getBlockState(theirs))==0,"another reader holding the same glass grows nothing");
             h.assertTrue(zombie.getRemainingFireTicks()>0&&zombie.getTarget()==null,"the zombie in the beam is set alight");
             h.assertTrue(aside.getRemainingFireTicks()<=0,"the zombie off to the side is not");
-            boolean lit=false;for(var at:BlockPos.betweenClosed(wheat.offset(-1,0,-3),wheat.offset(1,3,0)))if(l.getBlockState(at).is(Blocks.LIGHT))lit=true;
+            boolean lit=false;for(var at:BlockPos.betweenClosed(wheat.offset(-1,0,-3),wheat.offset(1,3,0)))if(HeldLights.is(l.getBlockState(at)))lit=true;
             h.assertTrue(lit,"where the beam rests, it is as light as day");
             p.stopUsingItem();
             h.runAfterDelay(PocketSilver.LIGHT_TICKS+4,()->{
-                boolean still=false;for(var at:BlockPos.betweenClosed(wheat.offset(-1,0,-3),wheat.offset(1,3,0)))if(l.getBlockState(at).is(Blocks.LIGHT))still=true;
+                boolean still=false;for(var at:BlockPos.betweenClosed(wheat.offset(-1,0,-3),wheat.offset(1,3,0)))if(HeldLights.is(l.getBlockState(at)))still=true;
                 h.assertTrue(!still,"and the light goes when the beam has left it");
                 NativeTestPlayers.remove(p);NativeTestPlayers.remove(other);h.succeed();
             });
@@ -169,7 +169,7 @@ public final class EndingKeepsakeTests {
             at(h,p,4.5,1.5);p.lookAt(EntityAnchorArgument.Anchor.EYES,Vec3.atCenterOf(wall));
             p.setItemInHand(InteractionHand.MAIN_HAND,EndingKeepsakes.own(p,Kind.SILVER));p.startUsingItem(InteractionHand.MAIN_HAND);
             EndingKeepsakeRegistry.SILVER.get().onUseTick(l,p,p.getUseItem(),72000);p.stopUsingItem();
-            java.util.function.Supplier<java.util.List<BlockPos>> bright=()->{var out=new java.util.ArrayList<BlockPos>();for(var at:BlockPos.betweenClosed(wall.offset(-1,-1,-3),wall.offset(1,1,-1)))if(l.getBlockState(at).is(Blocks.LIGHT)&&l.getBlockState(at).getValue(net.minecraft.world.level.block.LightBlock.LEVEL)==15)out.add(at.immutable());return out;};
+            java.util.function.Supplier<java.util.List<BlockPos>> bright=()->{var out=new java.util.ArrayList<BlockPos>();for(var at:BlockPos.betweenClosed(wall.offset(-1,-1,-3),wall.offset(1,1,-1)))if(HeldLights.is(l.getBlockState(at))&&l.getBlockState(at).getLightEmission(l,at)==15)out.add(at.immutable());return out;};
             var lit=bright.get();
             h.runAfterDelay(PocketSilver.LIGHT_TICKS+4,()->{
                 NativeTestPlayers.remove(p);var s=l.getBlockState(hung);
@@ -188,7 +188,7 @@ public final class EndingKeepsakeTests {
             .thenWaitUntil(()->h.assertTrue(noon.ready(),"the far ground is there"))
             .thenExecute(()->{l.setBlock(wall,Blocks.STONE.defaultBlockState(),3);p.moveTo(wall.getX()+.5,wall.getY()-1,wall.getZ()-5.5,0,0);p.lookAt(EntityAnchorArgument.Anchor.EYES,Vec3.atCenterOf(wall));
                 p.setItemInHand(InteractionHand.MAIN_HAND,EndingKeepsakes.own(p,Kind.SILVER));p.startUsingItem(InteractionHand.MAIN_HAND);EndingKeepsakeRegistry.SILVER.get().onUseTick(l,p,p.getUseItem(),72000);
-                for(var at:BlockPos.betweenClosed(wall.offset(-1,-1,-3),wall.offset(1,1,-1)))if(l.getBlockState(at).is(Blocks.LIGHT))lit[0]=at.immutable();
+                for(var at:BlockPos.betweenClosed(wall.offset(-1,-1,-3),wall.offset(1,1,-1)))if(HeldLights.is(l.getBlockState(at)))lit[0]=at.immutable();
                 h.assertTrue(lit[0]!=null&&PocketSilver.lit(l,lit[0]),"the beam rests there");p.moveTo(home);NativeTestPlayers.remove(p);noon.close();})
             .thenWaitUntil(()->{java.util.concurrent.locks.LockSupport.parkNanos(1_000_000L);h.assertTrue(!io.github.knaitoe.theoldesthouse.house.Chunks.here(l,wall),"that ground is let go of");})
             .thenIdle(PocketSilver.LIGHT_TICKS+4)

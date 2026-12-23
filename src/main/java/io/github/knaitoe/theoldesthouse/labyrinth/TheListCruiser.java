@@ -1,6 +1,5 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
-import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,9 +12,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -41,7 +37,7 @@ public final class TheListCruiser{
     public static final double SPEED=.25,SEES=18,FACING=40,AHEAD=5,TURN=2.5;
     public static final int HOLD=100,AGAIN=300,RADIO=400;
 
-    static final class Patrol{@Nullable UUID car,on;double along;int hold;long nextSpot=Long.MIN_VALUE;@Nullable BlockPos beam,spot;}
+    static final class Patrol{@Nullable UUID car,on;double along;int hold;long nextSpot=Long.MIN_VALUE;}
     static final Map<Long,Patrol> PATROLS=new HashMap<>();
     public static void clearAll(){PATROLS.clear();}
 
@@ -81,10 +77,10 @@ public final class TheListCruiser{
         boolean sees=car!=null&&slasher!=null&&sees(l,car,slasher);
         if(p.hold>0){
             p.hold--;
-            if(sees)spot(l,p,slasher);
-            if(p.hold==0){light(l,p.spot);p.spot=null;p.on=null;p.nextSpot=now+AGAIN;}
+            if(sees)spot(l,b,p,slasher);
+            if(p.hold==0){HeldLights.out(l.getServer(),light(b,SPOT));p.on=null;p.nextSpot=now+AGAIN;}
         }else if(sees&&now>=p.nextSpot){
-            p.hold=HOLD;spot(l,p,slasher);
+            p.hold=HOLD;spot(l,b,p,slasher);
             l.playSound(null,car.getX(),car.getY()+1,car.getZ(),SoundEvents.NOTE_BLOCK_BELL.value(),SoundSource.NEUTRAL,.6F,.5F);
             TheList.cue(slasher,TheListTexts.CRUISER_SPOT);
             for(var q:here)if(q!=slasher&&LiteraryVignettes.participant(q)&&q.distanceTo(car)<16)TheList.cue(q,TheListTexts.CRUISER_RADIO);
@@ -107,37 +103,29 @@ public final class TheListCruiser{
         else{var c=CalderTraffic.make(l,TownCar.CRUISER,at,yaw);p.car=c==null?null:c.getUUID();}
         // The headlights: a light on the road ahead of its nose, moved as it moves.
         var look=Vec3.directionFromRotation(0,yaw);
-        var cell=BlockPos.containing(at.x+look.x*AHEAD,at.y+1,at.z+look.z*AHEAD);
-        if(!cell.equals(p.beam)){light(l,p.beam);p.beam=lit(l,cell)?cell:null;}
+        HeldLights.hang(l,light(b,HEADLIGHTS),BlockPos.containing(at.x+look.x*AHEAD,at.y+1,at.z+look.z*AHEAD),14);
     }
     /** The spotlight on them: a light where they stand, moved with them. */
-    static void spot(ServerLevel l,Patrol p,ServerPlayer q){
+    static void spot(ServerLevel l,BlockPos b,Patrol p,ServerPlayer q){
         p.on=q.getUUID();
         var cell=BlockPos.containing(q.getEyePosition());
-        if(cell.equals(p.spot))return;
-        light(l,p.spot);p.spot=lit(l,cell)?cell:lit(l,cell.above())?cell.above():null;
+        HeldLights.hang(l,light(b,SPOT),HeldLights.open(l,cell)?cell:cell.above(),14);
     }
-    static boolean lit(ServerLevel l,BlockPos cell){
-        if(!Chunks.here(l,cell)||!l.getBlockState(cell).isAir())return false;
-        l.setBlock(cell,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,14),Block.UPDATE_CLIENTS);return true;
-    }
-    static void light(ServerLevel l,@Nullable BlockPos cell){
-        if(cell!=null&&Chunks.here(l,cell)&&l.getBlockState(cell).is(Blocks.LIGHT))l.setBlock(cell,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
-    }
+    private static final int HEADLIGHTS=0,SPOT=1;
+    static HeldLights.Holder light(BlockPos b,int which){return new HeldLights.Holder("list_car",b,which);}
     static @Nullable TownCar car(ServerLevel l,BlockPos b,Patrol p){return p.car!=null&&l.getEntity(p.car) instanceof TownCar c&&c.isAlive()?c:null;}
 
     /** The night over: the car gone, its lights out, its way forgotten. */
     static void reset(ServerLevel l,BlockPos b){
-        var p=PATROLS.remove(b.asLong());if(p==null)return;
-        light(l,p.beam);light(l,p.spot);
-        if(car(l,b,p) instanceof TownCar c)c.discard();
+        HeldLights.out(l.getServer(),light(b,HEADLIGHTS));HeldLights.out(l.getServer(),light(b,SPOT));
+        var p=PATROLS.remove(b.asLong());if(p!=null&&car(l,b,p) instanceof TownCar c)c.discard();
     }
     /** For checks: the car, whether it is holding its spotlight on someone, and where the spotlight is. */
     public static @Nullable TownCar car(ServerLevel l,BlockPos b){var p=PATROLS.get(b.asLong());return p==null?null:car(l,b,p);}
     public static boolean holding(BlockPos b){var p=PATROLS.get(b.asLong());return p!=null&&p.hold>0;}
     /** Whether a patrol car is holding its spotlight on them: the hunt reads that as standing in light, whatever the light has reached. */
     public static boolean spotting(ServerPlayer q){for(var p:PATROLS.values())if(p.hold>0&&q.getUUID().equals(p.on))return true;return false;}
-    public static @Nullable BlockPos spotAt(BlockPos b){var p=PATROLS.get(b.asLong());return p==null?null:p.spot;}
+    public static @Nullable BlockPos spotAt(BlockPos b){return HeldLights.of(light(b,SPOT));}
     /** For a check: put the car this far along its loop. */
     public static void moveTo(BlockPos b,double along){var p=PATROLS.get(b.asLong());if(p!=null)p.along=along;}
 }

@@ -1623,6 +1623,7 @@
   "block.the_oldest_house.bike_rack": "Bike rack",
   "block.the_oldest_house.bike_ramp": "Plank ramp",
   "block.the_oldest_house.bike_beam": "Lamplight",
+  "block.the_oldest_house.held_light": "Lamplight",
   "entity.the_oldest_house.night_bike": "Bike",
   "subtitles.the_oldest_house.bike.hop": "Bike hops",
   "subtitles.the_oldest_house.bike.land": "Bike lands",

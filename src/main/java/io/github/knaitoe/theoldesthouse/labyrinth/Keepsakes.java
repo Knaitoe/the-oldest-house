@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -35,9 +36,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.JukeboxBlock;
-import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.entity.JukeboxBlockEntity;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -88,7 +87,8 @@ public final class Keepsakes {
     /** The tooth's knockback resistance, the bulb's light and its times, and the reaches. */
     public static final double TOOTH_RESIST = .6, PHOTO_REACH = 16, WARD = 48, UNDEAD_NOTICE = 4, HERD = 12;
     public static final int BULB_LIGHT = 12, BULB_TICKS = 2400, BULB_COOLDOWN = 6000;
-    private static final Map<BlockPos, Light> LIGHTS = new HashMap<>();
+    /** The bulbs' lights, and when each has burned its two minutes. */
+    private static final Map<GlobalPos, Long> LIGHTS = new HashMap<>();
     private static final List<Ward> WARDS = new ArrayList<>();
     /** 0.4.198: the photograph's reach, how long a keeper must stand still, and where the patch keeps its stitch. */
     public static final double STILL_REACH = 6;
@@ -96,7 +96,6 @@ public final class Keepsakes {
     public static final String STATE = "keepsakes_0198";
     private static final Map<UUID, Still> STILL = new HashMap<>();
     record Still(net.minecraft.world.phys.Vec3 at, long since) {}
-    record Light(ResourceKey<Level> level, long until) {}
     record Ward(ResourceKey<Level> level, BlockPos pos, UUID owner) {}
 
     /** True if the stack is this reader's own keepsake from that room. */
@@ -215,20 +214,18 @@ public final class Keepsakes {
         var at = p.blockPosition().above();var level = p.serverLevel();
         if (!level.getBlockState(at).isAir()) at = p.blockPosition();
         if (!level.getBlockState(at).isAir()) return false;
-        level.setBlock(at, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, BULB_LIGHT), 3);
-        LIGHTS.put(at.immutable(), new Light(level.dimension(), level.getGameTime() + BULB_TICKS));
+        var hung = GlobalPos.of(level.dimension(), at.immutable());
+        HeldLights.hang(level, new HeldLights.Holder("bulb", hung), hung.pos(), BULB_LIGHT);LIGHTS.put(hung, level.getGameTime() + BULB_TICKS);
         p.getCooldowns().addCooldown(s.getItem(), BULB_COOLDOWN);
         level.playSound(null, at, net.minecraft.sounds.SoundEvents.COPPER_BULB_TURN_ON, net.minecraft.sounds.SoundSource.PLAYERS, .6F, 1.2F);
         return true;
     }
-    /** Lights hung by bulbs go out when their two minutes are up. */
+    /** Lights hung by bulbs go out when their two minutes are up; in ground that is away, as soon as it is back (HeldLightBlock). */
     public static void lightsOut(net.minecraft.server.MinecraftServer server, boolean all) {
         for (var it = LIGHTS.entrySet().iterator(); it.hasNext(); ) {
-            var e = it.next();var level = server.getLevel(e.getValue().level());
-            if (level == null) { it.remove();continue; }
-            if (!all && level.getGameTime() < e.getValue().until()) continue;
-            if (Chunks.here(level, e.getKey()) && level.getBlockState(e.getKey()).is(Blocks.LIGHT)) level.setBlock(e.getKey(), Blocks.AIR.defaultBlockState(), 3);
-            it.remove();
+            var e = it.next();var level = server.getLevel(e.getKey().dimension());
+            if (!all && level != null && level.getGameTime() < e.getValue()) continue;
+            HeldLights.out(server, new HeldLights.Holder("bulb", e.getKey()));it.remove();
         }
     }
 

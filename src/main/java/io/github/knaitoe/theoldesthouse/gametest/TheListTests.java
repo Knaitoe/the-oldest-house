@@ -2407,7 +2407,7 @@ public final class TheListTests {
             h.assertTrue(d.getMainHandItem().is(io.github.knaitoe.theoldesthouse.labyrinth.BorrascaRegistry.FLASHLIGHT.get()),"a flashlight in his hand");})
         .thenExecute(()->{
             var beam=TheListDeputy.beamAt(b);
-            h.assertTrue(beam!=null&&l.getBlockState(beam).is(net.minecraft.world.level.block.Blocks.LIGHT),"its beam is a light ahead of him");
+            h.assertTrue(beam!=null&&HeldLights.is(l.getBlockState(beam)),"its beam is a light ahead of him");
             // Another reader just in front of him in the street.
             var d=TheListPeople.find(l,b,TheListPeople.DEPUTY);var look=Vec3.directionFromRotation(0,d.getYHeadRot());
             var at=d.position().add(look.scale(3)).subtract(Vec3.atLowerCornerOf(b));
@@ -2625,7 +2625,7 @@ public final class TheListTests {
             h.assertTrue(cues(p).contains(TheListTexts.CRUISER_SPOT),"the one who went in is told");
             var heard=cues(peer);h.assertTrue(heard.contains(TheListTexts.CRUISER_RADIO),"the reader by the car hears the radio: "+heard);
             spot[0]=TheListCruiser.spotAt(b);
-            h.assertTrue(spot[0]!=null&&l.getBlockState(spot[0]).is(net.minecraft.world.level.block.Blocks.LIGHT),"the spotlight is a light on them");
+            h.assertTrue(spot[0]!=null&&HeldLights.is(l.getBlockState(spot[0])),"the spotlight is a light on them");
             h.assertTrue(TheListDeputy.called(b)!=null,"the deputy is called there");
             seen[0]=TheListCruiser.car(l,b).position();
             h.assertTrue(TheListBody.lit(p,l)&&!TheListBody.lit(peer,l),"the hunt reads the one in the spotlight as standing in light, and nobody else");
@@ -2636,7 +2636,7 @@ public final class TheListTests {
         }).thenWaitUntil(()->h.assertTrue(!TheListCruiser.holding(b),"waiting for it to let them go"))
         .thenWaitUntil(()->{var c=TheListCruiser.car(l,b);h.assertTrue(c!=null&&c.position().distanceTo(seen[0])>=2,"waiting for it to drive on");})
         .thenExecute(()->{
-            h.assertFalse(l.getBlockState(spot[0]).is(net.minecraft.world.level.block.Blocks.LIGHT),"the spotlight is out");
+            h.assertFalse(HeldLights.is(l.getBlockState(spot[0])),"the spotlight is out");
             TheListNights.dawn(l,b);
             h.assertTrue(TheListCruiser.car(l,b)==null,"first light: the car is gone");
             TheListNight.end(l,b);
@@ -2673,7 +2673,7 @@ public final class TheListTests {
                 h.assertTrue(a.position().distanceTo(Vec3.atLowerCornerOf(b).add(TheListSearch.HOUSE[i]))<1,"each in the street in front of the house: "+i);}
             h.assertTrue(cues(p).contains(TheListTexts.SEARCH_HOUSE),"the one who went in is told");
             h.assertFalse(cues(peer).contains(TheListTexts.SEARCH_HOUSE),"nobody else is");
-            h.assertTrue(TheListSearch.beamAt(b,0)!=null&&l.getBlockState(TheListSearch.beamAt(b,0)).is(net.minecraft.world.level.block.Blocks.LIGHT),"a flashlight's beam is a light");
+            h.assertTrue(TheListSearch.beamAt(b,0)!=null&&HeldLights.is(l.getBlockState(TheListSearch.beamAt(b,0))),"a flashlight's beam is a light");
             TheListSearch.leaveHouse(b);
         }).thenWaitUntil(()->h.assertTrue(TheListSearch.searcher(l,b,1).position().distanceTo(Vec3.atLowerCornerOf(b).add(TheListSearch.HOUSE[1]))>3,"waiting for them to go off along their streets"))
         .thenWaitUntil(()->{
@@ -2694,6 +2694,41 @@ public final class TheListTests {
             done();h.succeed();
         });
     }
+    /**
+     * 0.4.830: the night is saved and the search is not, but the searchers are in the world like anybody else. A server that stopped with
+     * them out had three more come out beside them, and those first three stayed in the street when the night was over. So did every light
+     * of the hunt: theirs, the deputy's and the patrol car's.
+     */
+    @GameTest(template="empty",batch="the_list_search_again",timeoutTicks=4000)
+    public static void theSearchersOfANightGoneOnWithAreThree(GameTestHelper h){
+        var f=place(h);var l=f.level(P);var b=f.base(P);var p=f.player("list_search_again",P);var lights=new ArrayList<BlockPos>();
+        java.util.function.Supplier<List<LiteraryActor>> out=()->l.getEntitiesOfClass(LiteraryActor.class,new AABB(b).inflate(170),a->a.isAlive()&&a.role()==LiteraryActor.STRANGER&&TheListSearch.cast(a.phase()));
+        hold(f,b,TheListDen.DEN_AT,TheListSite.BED_HEAD,TheListSite.FRONT_DOOR);hold(f,b,TheListPeople.AT);
+        for(int z=-120;z<=-24;z+=16){hold(f,b,new BlockPos(21,0,z));hold(f,b,new BlockPos(5,0,z));}
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"waiting for the ground"))
+        .thenExecute(()->{f.at(p,P,-3.5,0,-3.5);h.assertTrue(TheListNights.begin(p,b,3),"night three begins");})
+        .thenWaitUntil(()->{for(int i=0;i<TheListSearch.COUNT;i++)h.assertTrue(TheListSearch.searcher(l,b,i)!=null,"waiting for searcher "+i);})
+        .thenExecute(()->{
+            h.assertTrue(out.get().size()==3,"three with flashlights");
+            for(int i=0;i<TheListSearch.COUNT;i++)lights.add(TheListSearch.beamAt(b,i));lights.add(TheListDeputy.beamAt(b));
+            for(var at:lights)h.assertTrue(at!=null&&l.getBlockState(at).getLightEmission(l,at)>0,"each with their light ahead of them: "+lights);
+            // The server stops and starts again: the night goes on, the search has forgotten them, and so has the deputy his round.
+            TheListSearch.clearAll();TheListDeputy.clearAll();TheListCruiser.clearAll();
+        }).thenWaitUntil(()->{for(int i=0;i<TheListSearch.COUNT;i++)h.assertTrue(TheListSearch.searcher(l,b,i)!=null,"waiting for searcher "+i+" again");})
+        .thenIdle(30)
+        .thenExecute(()->{
+            h.assertTrue(out.get().size()==3,"still three with flashlights: "+out.get().size());
+            // And stopped once more, with the night over by the time anybody looks.
+            TheListSearch.clearAll();TheListNights.dawn(l,b);
+            h.assertTrue(out.get().isEmpty(),"first light: home, whoever sent them out: "+out.get().size());
+            TheListNight.end(l,b);
+        }).thenIdle(30).thenExecute(()->{
+            var left=lights.stream().filter(at->l.getBlockState(at).getLightEmission(l,at)>0).toList();
+            h.assertTrue(left.isEmpty(),"and none of their lights left in the street: "+left.size()+" of "+lights.size());
+            done();h.succeed();
+        });
+    }
+    @AfterBatch(batch="the_list_search_again") public static void searchAgainDone(ServerLevel l){done();}
     /**
      * 0.4.728, part 7c: the dawn bus. Three readers and a spectator: the one who went in and one on Amber's side are both read as
      * running, the third is not. Late in night four only the one who went in is told the bus is due. At first light, all at the bench,

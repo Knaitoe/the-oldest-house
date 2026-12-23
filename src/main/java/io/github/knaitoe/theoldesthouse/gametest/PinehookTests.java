@@ -58,6 +58,8 @@ public final class PinehookTests {
     @AfterBatch(batch="pinehook_rowed") public static void rowedDone(ServerLevel l){close();}
     @AfterBatch(batch="pinehook_hook") public static void hookDone(ServerLevel l){close();}
     @AfterBatch(batch="pinehook_dropped") public static void droppedDone(ServerLevel l){close();}
+    @AfterBatch(batch="pinehook_again") public static void againDone(ServerLevel l){close();}
+    @AfterBatch(batch="pinehook_beam") public static void beamDone(ServerLevel l){close();}
     private static boolean near(LiteraryTests.Fixture f,String who,Vec3 rel,double d){var a=cast(f,who);var b=f.base(P);return a!=null&&a.position().distanceTo(new Vec3(b.getX()+rel.x,b.getY()+rel.y,b.getZ()+rel.z))<d;}
     private static String account(LiteraryTests.Fixture f,ServerPlayer p){return String.join(" ",LiteraryTexts.ending(p.getGameProfile().getName(),P,f.own(p,P)).get(DataComponents.WRITTEN_BOOK_CONTENT).pages().stream().map(pg->pg.raw().getString()).toList());}
     private static void look(LiteraryTests.Fixture f,ServerPlayer p,Vec3 rel){var b=f.base(P);p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,new Vec3(b.getX()+rel.x,b.getY()+rel.y,b.getZ()+rel.z));}
@@ -660,6 +662,70 @@ public final class PinehookTests {
             }).thenSucceed();
     }
     @AfterBatch(batch="pinehook_copy") public static void copyDone(ServerLevel l){SceneInstances.fixtureCap(null);SceneInstances.clear();close();}
+
+    private static List<LiteraryActor> people(LiteraryTests.Fixture f,int phase){return f.level(P).getEntitiesOfClass(LiteraryActor.class,box(f),a->a.isAlive()&&a.role()==LiteraryActor.STRANGER&&a.phase()==phase);}
+    /** Somebody of the weekend's who stands in the place without the weekend knowing, as after a stop. */
+    private static LiteraryActor leftover(LiteraryTests.Fixture f,int phase,Vec3 rel){
+        var l=f.level(P);var b=f.base(P);var a=LiteraryRegistry.ACTOR.get().create(l);a.bind(P,null);a.appearance(LiteraryActor.STRANGER,phase);
+        a.moveTo(b.getX()+rel.x,b.getY()+rel.y,b.getZ()+rel.z,0,0);l.addFreshEntity(a);return a;
+    }
+    /**
+     * 0.4.830: a weekend is kept in memory only, and whoever stands in it is saved with the world. A server that stopped in the middle left
+     * its people there and a set-down player with them, and the weekend begun again made everybody beside them a second time, for good.
+     */
+    @GameTest(template="empty",batch="pinehook_again",timeoutTicks=4000)
+    public static void aWeekendBegunAgainAfterAStopHasEverybodyOnce(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.level(P);f.build(P);
+        var c=new ServerPlayer[1];var first=new UUID[1];var set=PinehookSite.CASEY_PORCH;var player=BlockPos.containing(set.x+2,set.y,set.z);
+        parts(f,h,c,"phagain","The Skeptic")
+            .thenExecute(()->{
+                first[0]=cast(f,"casey").getUUID();
+                // The night's Len, a masked figure and somebody's player, set down on the porch.
+                leftover(f,Pinehook.LEN,PinehookSite.BOAT_INSIDE);leftover(f,Pinehook.MASKED,PinehookSite.LEN_PORCH);
+                h.assertTrue(l.getBlockState(b.offset(player)).isAir(),"the porch is clear at "+player+": "+l.getBlockState(b.offset(player)));
+                l.setBlock(b.offset(player),PinehookBlock.of(Kind.RECORDER,net.minecraft.core.Direction.NORTH,1),3);
+                // The server stops, and the reader is back.
+                Pinehook.clearAll();LiteraryVignettes.onArrive(c[0],P);})
+            .thenWaitUntil(()->h.assertTrue(cast(f,"casey")!=null&&cast(f,"jude")!=null&&cast(f,"nina")!=null,"the weekend begins again"))
+            .thenIdle(30)
+            .thenExecute(()->{
+                for(int phase:new int[]{Pinehook.CASEY,Pinehook.JUDE,Pinehook.NINA})h.assertTrue(people(f,phase).size()==1,"one of each: "+people(f,phase).size()+" of "+phase);
+                h.assertTrue(people(f,Pinehook.LEN).isEmpty()&&people(f,Pinehook.MASKED).isEmpty(),"and nobody of the weekend before");
+                h.assertTrue(l.getBlockState(b.offset(player)).isAir(),"nor what somebody had set down: "+l.getBlockState(b.offset(player)));
+                // One who comes in late, with a far corner of the lake.
+                leftover(f,Pinehook.CASEY,PinehookSite.LEN_PORCH);h.assertTrue(people(f,Pinehook.CASEY).size()==2,"a second Casey, for a moment");})
+            .thenIdle(30)
+            .thenExecute(()->h.assertTrue(people(f,Pinehook.CASEY).size()==1&&people(f,Pinehook.CASEY).getFirst()==cast(f,"casey"),"and only the weekend's own stays"))
+            .thenSucceed();
+    }
+
+    /**
+     * 0.4.830: the flashlight's light was put wherever a block may be put, so it took the place of the grass it was pointed at, and of
+     * the lake's water, and left air behind it. It lights the open cell before the grass, and the water where it is.
+     */
+    @GameTest(template="empty",batch="pinehook_beam",timeoutTicks=4000)
+    public static void aFlashlightTakesNeitherTheGrassNorTheLakeAway(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.level(P);f.build(P);
+        var c=new ServerPlayer[1];var tuft=new BlockPos(-22,0,-48);var lake=new java.util.ArrayList<BlockPos>();var lit=new boolean[2];
+        java.util.function.BooleanSupplier shining=()->{for(var at:BlockPos.betweenClosed(b.offset(-34,-4,-64),b.offset(-14,4,-44)))if(l.getBlockState(at).getLightEmission(l,at)>0)return true;return false;};
+        parts(f,h,c,"phbeam","The Skeptic")
+            .thenExecute(()->{
+                l.setBlock(b.offset(tuft).below(),net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(),3);l.setBlock(b.offset(tuft),net.minecraft.world.level.block.Blocks.SHORT_GRASS.defaultBlockState(),3);
+                for(var at:BlockPos.betweenClosed(b.offset(-34,-4,-64),b.offset(-14,-1,-50)))if(l.getBlockState(at).is(net.minecraft.world.level.block.Blocks.WATER))lake.add(at.immutable());
+                h.assertTrue(lake.size()>300&&!shining.getAsBoolean(),"a stretch of the lake, and no light on it: "+lake.size());
+                f.at(c[0],P,-24.5,0,-47.5);var s=thing(c[0],"torch");c[0].setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,s.copy());s.setCount(0);
+                h.assertTrue(Pinehook.useThing(c[0],c[0].getMainHandItem(),null),"the flashlight clicked on");
+                look(f,c[0],new Vec3(-21.3,0,-47.5));})
+            .thenIdle(6).thenExecute(()->{lit[0]=shining.getAsBoolean();look(f,c[0],new Vec3(-24.5,-4.5,-53.5));})
+            .thenIdle(6).thenExecute(()->{lit[1]=shining.getAsBoolean();look(f,c[0],new Vec3(-26.5,-3.5,-54.5));})
+            .thenIdle(6).thenExecute(()->look(f,c[0],new Vec3(-24.5,9,-47.5)))
+            .thenIdle(6).thenExecute(()->h.assertTrue(Pinehook.useThing(c[0],c[0].getMainHandItem(),null),"and off again"))
+            .thenIdle(6).thenExecute(()->{
+                int dry=0;for(var at:lake)if(!l.getBlockState(at).is(net.minecraft.world.level.block.Blocks.WATER))dry++;
+                h.assertTrue(l.getBlockState(b.offset(tuft)).is(net.minecraft.world.level.block.Blocks.SHORT_GRASS)&&dry==0,"the grass stands and the lake is whole: "+l.getBlockState(b.offset(tuft))+", "+dry+" cells of it dry");
+                h.assertTrue(lit[0]&&lit[1]&&!shining.getAsBoolean(),"it lit the ground by the grass and the bottom of the lake, and is out now: "+lit[0]+", "+lit[1]);})
+            .thenSucceed();
+    }
 
     /** A reader who drops out carrying the cooler leaves it on the porch for the others; back on the same id, their part is theirs. */
     @GameTest(template="empty",batch="pinehook_dropped",timeoutTicks=3000)

@@ -260,7 +260,6 @@ public final class PittGame {
     // ------------------------------------------------------------------------------------------------ every tick
     private static final Map<UUID,Vec3> PINS=new HashMap<>();
     private static final Map<UUID,Vec3> LAST=new HashMap<>();
-    private static final Map<UUID,BlockPos> LIGHTS=new HashMap<>();
     private static final Map<UUID,Long> STROKED=new HashMap<>();
     private static final Map<UUID,Integer> PRINTS=new HashMap<>();
     private static final Set<UUID> SENT=new HashSet<>();
@@ -453,12 +452,10 @@ public final class PittGame {
     }
     /** The lamp's light: a light block at the reader's eyes while the lamp is in their hand, gone when it is not. */
     static void light(ServerLevel l,ServerPlayer p,boolean lit){
-        var old=LIGHTS.get(p.getUUID());var want=lit?BlockPos.containing(p.getEyePosition()):null;
-        if(Objects.equals(old,want))return;
-        if(old!=null&&l.getBlockState(old).is(Blocks.LIGHT))l.setBlock(old,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
-        if(want!=null&&l.getBlockState(want).isAir()){l.setBlock(want,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,12),Block.UPDATE_CLIENTS);LIGHTS.put(p.getUUID(),want);}else LIGHTS.remove(p.getUUID());
+        if(lit)HeldLights.hang(l,lamp(p.getUUID()),BlockPos.containing(p.getEyePosition()),12);else unlight(p.server,p.getUUID());
     }
-    static void unlight(MinecraftServer s,UUID id){var old=LIGHTS.remove(id);if(old==null)return;var l=s.getLevel(NovelRooms.dimension(PLACE));if(l!=null&&Chunks.here(l,old)&&l.getBlockState(old).is(Blocks.LIGHT))l.setBlock(old,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);}
+    private static HeldLights.Holder lamp(UUID id){return new HeldLights.Holder("carbide_lamp",id);}
+    static void unlight(MinecraftServer s,UUID id){HeldLights.out(s,lamp(id));}
     /** Brad's tools stay in the passages: a reader who leaves without them in hand has left them in the crate. */
     static void tools(MinecraftServer s){
         for(var p:s.getPlayerList().getPlayers()){if(inside(p))continue;var inv=p.getInventory();
@@ -471,5 +468,5 @@ public final class PittGame {
         float yaw=Mth.wrapDegrees(p.getYRot()-into.toYRot());return Math.abs(yaw)<70&&p.onGround();
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){var id=e.getEntity().getUUID();unlight(e.getEntity().getServer(),id);SENT.remove(id);PINS.remove(id);LAST.remove(id);STROKED.remove(id);PRINTS.remove(id);}
-    public static void clearAll(){DEEP.clear();CAUGHT.clear();SENT.clear();PINS.clear();LAST.clear();LIGHTS.clear();STROKED.clear();PRINTS.clear();TEST_FAST=false;}
+    public static void clearAll(){DEEP.clear();CAUGHT.clear();SENT.clear();PINS.clear();LAST.clear();STROKED.clear();PRINTS.clear();TEST_FAST=false;}
 }

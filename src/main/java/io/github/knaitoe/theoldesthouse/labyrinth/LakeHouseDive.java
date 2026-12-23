@@ -1,7 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
-import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -23,8 +22,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -63,7 +60,6 @@ public final class LakeHouseDive {
     enum Source{AIR,HOSE,TANKS,NONE}
     private record Light(ServerLevel level,BlockPos at,boolean water){}
     private static final Map<UUID,Integer> AIR=new HashMap<>(),CHOKING=new HashMap<>(),OUT=new HashMap<>();
-    private static final Map<UUID,Light> LIGHTS=new HashMap<>();
     /** Divers whose hose is caught or stretched to its end: the helmet gives them nothing. */
     private static final Set<UUID> HOSE_BLOCKED=new HashSet<>();
     private LakeHouseDive(){}
@@ -71,9 +67,9 @@ public final class LakeHouseDive {
     // ------------------------------------------------------------------------------------------------ every tick
     @SubscribeEvent public static void tick(PlayerTickEvent.Post e){
         if(!(e.getEntity() instanceof ServerPlayer p))return;
-        if(p.level().dimension()!=HouseDimensions.OUTSIDE){if(LIGHTS.containsKey(p.getUUID())||AIR.containsKey(p.getUUID()))forget(p.getUUID());return;}
+        if(p.level().dimension()!=HouseDimensions.OUTSIDE){if(lightAt(p.getUUID())!=null||AIR.containsKey(p.getUUID()))forget(p);return;}
         var b=LakeHouse.readerBase(p);
-        if(b==null||p.isSpectator()||!LakeHouse.box(b).contains(p.position())){forget(p.getUUID());return;}
+        if(b==null||p.isSpectator()||!LakeHouse.box(b).contains(p.position())){forget(p);return;}
         breathe(p,b);light(p);
     }
     public static void breathe(ServerPlayer p,BlockPos b){
@@ -221,36 +217,24 @@ public final class LakeHouseDive {
     // ------------------------------------------------------------------------------------------------ the flashlight
     /** The lent flashlight: a light where the beam lands, moved as it swings. */
     public static void light(ServerPlayer p){
-        var id=p.getUUID();var old=LIGHTS.get(id);
+        var id=p.getUUID();
         boolean holding=LakeHouseGear.mine(p.getMainHandItem(),p,LakeHouseRegistry.FLASHLIGHT.get())||LakeHouseGear.mine(p.getOffhandItem(),p,LakeHouseRegistry.FLASHLIGHT.get());
-        if(!holding||OUT.containsKey(id)||LakeHouse.flashlightOut(p)){if(old!=null){restore(old);LIGHTS.remove(id);}return;}
-        if(old!=null&&p.tickCount%2!=0)return;
+        if(!holding||OUT.containsKey(id)||LakeHouse.flashlightOut(p)){HeldLights.out(p.server,beam(id));return;}
+        if(lightAt(id)!=null&&p.tickCount%2!=0)return;
         var l=p.serverLevel();var eye=p.getEyePosition();var end=eye.add(p.getLookAngle().scale(10));
         var hit=l.clip(new ClipContext(eye,end,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
         var cell=hit.getType()==HitResult.Type.BLOCK?hit.getBlockPos().relative(hit.getDirection()):BlockPos.containing(end);
-        if(old!=null&&old.at().equals(cell))return;
-        var there=l.getBlockState(cell);boolean water=there.is(Blocks.WATER)&&there.getFluidState().isSource();
-        if(!water&&!there.isAir())return;
-        if(old!=null)restore(old);
-        l.setBlock(cell,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,13).setValue(LightBlock.WATERLOGGED,water),Block.UPDATE_CLIENTS);
-        LIGHTS.put(id,new Light(l,cell,water));
+        if(HeldLights.open(l,cell))HeldLights.hang(l,beam(id),cell,13);
     }
-    private static void restore(Light light){
-        var l=light.level();if(!Chunks.column(l,light.at())||!l.getBlockState(light.at()).is(Blocks.LIGHT))return;
-        for(var other:LIGHTS.values())if(other!=light&&other.level()==l&&other.at().equals(light.at()))return;
-        l.setBlock(light.at(),light.water()?Blocks.WATER.defaultBlockState():Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
-    }
+    private static HeldLights.Holder beam(UUID id){return new HeldLights.Holder("diver",id);}
     /** For tests: where the reader's beam has put its light. */
-    public static @Nullable BlockPos lightAt(UUID id){var light=LIGHTS.get(id);return light==null?null:light.at();}
+    public static @Nullable BlockPos lightAt(UUID id){return HeldLights.of(beam(id));}
 
     // ------------------------------------------------------------------------------------------------ leaving
-    static void forget(UUID id){
-        AIR.remove(id);CHOKING.remove(id);OUT.remove(id);HOSE_BLOCKED.remove(id);
-        var light=LIGHTS.remove(id);if(light!=null)restore(light);
-    }
+    static void forget(ServerPlayer p){HeldLights.out(p.server,beam(p.getUUID()));forget(p.getUUID());}
+    private static void forget(UUID id){AIR.remove(id);CHOKING.remove(id);OUT.remove(id);HOSE_BLOCKED.remove(id);}
     @SubscribeEvent public static void left(PlayerEvent.PlayerLoggedOutEvent e){forget(e.getEntity().getUUID());}
     @SubscribeEvent public static void stopping(ServerStoppingEvent e){
-        for(var light:new java.util.ArrayList<>(LIGHTS.values()))restore(light);
-        LIGHTS.clear();AIR.clear();CHOKING.clear();OUT.clear();HOSE_BLOCKED.clear();
+        AIR.clear();CHOKING.clear();OUT.clear();HOSE_BLOCKED.clear();
     }
 }

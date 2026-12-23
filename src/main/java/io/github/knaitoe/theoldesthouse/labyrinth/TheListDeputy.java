@@ -1,6 +1,5 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
-import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -12,9 +11,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -41,7 +37,7 @@ public final class TheListDeputy{
     /** Never fired: far enough back that the wait before firing again is long over. */
     static final long NEVER=-1_000_000L;
 
-    static final class Patrol{int step;int still;@Nullable Vec3 last;@Nullable BlockPos beam;int seen;int unseen;long firedAt=NEVER;boolean called;@Nullable Vec3 radio;long radioUntil;}
+    static final class Patrol{int step;int still;@Nullable Vec3 last;int seen;int unseen;long firedAt=NEVER;boolean called;@Nullable Vec3 radio;long radioUntil;}
     static final Map<Long,Patrol> PATROLS=new HashMap<>();
     public static void clearAll(){PATROLS.clear();}
 
@@ -59,7 +55,7 @@ public final class TheListDeputy{
         if(found.isEmpty())return;
         var a=found.get(0);
         var p=PATROLS.computeIfAbsent(b.asLong(),k->{var q=new Patrol();q.step=nearest(a,b);return q;});
-        beam(l,a,p);
+        beam(l,b,a);
         var slasher=TheListNight.slasher(l,n);
         long now=l.getGameTime();
         boolean sees=slasher!=null&&sees(a,slasher);
@@ -123,23 +119,17 @@ public final class TheListDeputy{
     static void face(LiteraryActor a,Vec3 at){var d=at.subtract(a.getEyePosition());float yaw=(float)Math.toDegrees(Math.atan2(-d.x,d.z));a.setYRot(yaw);a.setYBodyRot(yaw);a.setYHeadRot(yaw);}
     static void say(LiteraryActor a,String line){a.say(TheListTexts.NAMES[TheListPeople.DEPUTY],line);a.speaks(line);}
     /** The flashlight's beam: a light where it falls, a few blocks ahead of him at chest height, moved as he moves. */
-    static void beam(ServerLevel l,LiteraryActor a,Patrol p){
+    static void beam(ServerLevel l,BlockPos b,LiteraryActor a){
         var look=Vec3.directionFromRotation(0,a.getYHeadRot());
-        var cell=BlockPos.containing(a.getX()+look.x*BEAM,a.getY()+1,a.getZ()+look.z*BEAM);
-        if(cell.equals(p.beam))return;
-        clear(l,p);
-        if(Chunks.here(l,cell)&&l.getBlockState(cell).isAir()){l.setBlock(cell,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,12),Block.UPDATE_CLIENTS);p.beam=cell;}
+        HeldLights.hang(l,beam(b),BlockPos.containing(a.getX()+look.x*BEAM,a.getY()+1,a.getZ()+look.z*BEAM),12);
     }
-    static void clear(ServerLevel l,Patrol p){
-        if(p.beam!=null&&Chunks.here(l,p.beam)&&l.getBlockState(p.beam).is(Blocks.LIGHT))l.setBlock(p.beam,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
-        p.beam=null;
-    }
+    static HeldLights.Holder beam(BlockPos b){return new HeldLights.Holder("list_deputy",b);}
     /** His round put away: the beam out, his way forgotten. */
-    static void reset(ServerLevel l,BlockPos b){var p=PATROLS.remove(b.asLong());if(p!=null)clear(l,p);}
+    static void reset(ServerLevel l,BlockPos b){PATROLS.remove(b.asLong());HeldLights.out(l.getServer(),beam(b));}
     /** Whether he is aiming at the one who went in now, and when he last fired (for a check). */
     public static boolean aiming(BlockPos b){var p=PATROLS.get(b.asLong());return p!=null&&p.seen>0;}
     public static boolean fired(BlockPos b){var p=PATROLS.get(b.asLong());return p!=null&&p.firedAt!=NEVER;}
-    public static @Nullable BlockPos beamAt(BlockPos b){var p=PATROLS.get(b.asLong());return p==null?null:p.beam;}
+    public static @Nullable BlockPos beamAt(BlockPos b){return HeldLights.of(beam(b));}
     /** 0.4.736: the patrol car has seen the one who went in: the deputy goes there, for so many ticks at most. */
     static void radio(ServerLevel l,BlockPos b,Vec3 at,int ticks){var p=PATROLS.get(b.asLong());if(p==null)return;p.radio=at;p.radioUntil=l.getGameTime()+ticks;p.still=0;p.last=null;}
     /** Where the patrol car last called him to, if he is still on his way (for a check). */
