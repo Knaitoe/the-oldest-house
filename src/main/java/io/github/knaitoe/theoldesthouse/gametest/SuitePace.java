@@ -27,13 +27,13 @@ public final class SuitePace {
     private static final int LOOK_EVERY = 4, SAY_EVERY = 1200;
     private static long ended, waited;
     private static int held;
-    private static boolean coming;
+    private static boolean coming, byHand;
 
     private SuitePace() {
     }
 
     public static void onServerTick(ServerTickEvent.Post event) {
-        if (!(event.getServer() instanceof GameTestServer server)) {
+        if (byHand || !(event.getServer() instanceof GameTestServer server)) {
             return;
         }
         if (server.getTickCount() % LOOK_EVERY == 0) {
@@ -52,6 +52,19 @@ public final class SuitePace {
                     server.getTickCount(), held, SAY_EVERY, waited / 1_000_000L);
             held = 0;
             waited = 0;
+        }
+    }
+
+    /**
+     * Work that sends the server's tick round by hand, many at once and with ground on its way on purpose: those are no ticks of the
+     * server's, and waiting in each made one case take half an hour (run 2320).
+     */
+    static void byHand(Runnable work) {
+        byHand = true;
+        try {
+            work.run();
+        } finally {
+            byHand = false;
         }
     }
 

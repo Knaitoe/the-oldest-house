@@ -143,7 +143,7 @@ public final class GroundAskedForTests {
             if(waiting>=0)for(int i=waiting;i<stack.length;i++)if(stack[i].getClassName().startsWith("io.github.knaitoe")&&!stack[i].getClassName().endsWith("GroundAskedForTests")){names.add(stack[i].getFileName()+":"+stack[i].getLineNumber());break;}
             try{Thread.sleep(1);}catch(InterruptedException x){return;}}},"ground-asked-for");
         watch.setDaemon(true);watch.start();
-        try{work.run();}finally{done[0]=true;try{watch.join(100);}catch(InterruptedException x){here.interrupt();}}
+        try{SuitePace.byHand(work);}finally{done[0]=true;try{watch.join(100);}catch(InterruptedException x){here.interrupt();}}
         return names;
     }
 }
