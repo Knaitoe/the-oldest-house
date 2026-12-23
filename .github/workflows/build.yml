@@ -570,7 +570,7 @@ jobs:
                   skin = Image.open(BytesIO(z.read(f'assets/the_oldest_house/textures/entity/{name}.png')))
                   assert skin.size == (256, 256) and skin.mode == 'RGBA'
               static = Image.open(BytesIO(z.read('assets/the_oldest_house/textures/block/model_home_static.png')))
-              assert static.size == (32, 384)
+              assert static.size == (16, 192), static.size
               assert json.loads(z.read('assets/the_oldest_house/textures/block/model_home_static.png.mcmeta'))['animation']['frametime'] == 2
               assert 'assets/the_oldest_house/sounds/vignette/heartbeat.ogg' in z.namelist()
               assert 'vignette.heartbeat' in json.loads(z.read('assets/the_oldest_house/sounds.json'))
@@ -702,7 +702,7 @@ jobs:
                       if texture.startswith('the_oldest_house:'):
                           assert z.read('assets/the_oldest_house/textures/'+texture.split(':',1)[1]+'.png').startswith(b'\x89PNG\r\n\x1a\n')
               furniture=json.loads(z.read('assets/the_oldest_house/blockstates/household_furniture.json'))['variants']
-              assert len(furniture)==68, 'four directions for all seventeen furniture kinds'
+              assert len(furniture)==80, 'four directions for all twenty furniture kinds'
               for variant in furniture.values():
                   name=variant['model'].split(':',1)[1]
                   model=json.loads(z.read(f'assets/the_oldest_house/models/{name}.json'))

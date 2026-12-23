@@ -66,7 +66,7 @@ public final class LastSeenTexts {
     /** The playground's parts, by their stage. */
     public static String play(int stage){
         return switch(stage){
-            case 1->"A swing, hanging still on its chains.";
+            case 1,7->"A swing, hanging still on its chains.";
             case 2->"The slide's ladder. Its rungs are worn smooth in the middle.";
             case 3->"The slide. The chute is worn smooth from top to bottom.";
             case 4,8,9->"A see-saw, one end down on the ground.";

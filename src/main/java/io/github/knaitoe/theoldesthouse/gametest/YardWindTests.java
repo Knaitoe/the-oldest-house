@@ -41,7 +41,8 @@ public final class YardWindTests {
             })
             .thenWaitUntil(()->h.assertTrue(YardWind.phase(YardWind.state(l).getLong("Clock"))==1,"the gust is coming"))
             .thenExecute(()->{h.assertTrue(open.getDeltaMovement().x==0,"the grass shows it before it hits: nobody is pushed yet");
-                h.assertTrue(TruantFittingBlock.stage(l.getBlockState(b.offset(YardWind.SHELTER_X+1,6,-9)))==1,"the poplars' boughs lean with it");
+                int boughs=0;for(int z=-13;z<=-5;z+=2)for(int y=5;y<=8;y++){var st=l.getBlockState(b.offset(YardWind.SHELTER_X+1,y,z));if(!TruantFittingBlock.is(st,TruantFittingBlock.Kind.BOUGH))continue;boughs++;h.assertTrue(TruantFittingBlock.stage(st)==1,"the poplars' boughs lean with it: "+y+" up, "+z);}
+                h.assertTrue(boughs==10,"two boughs to each of the five poplars: "+boughs);
                 h.assertTrue(YardWind.sheltered(l,b,rut),"crouched in a rut is out of the wind");clock(f,l,YardWind.GUST-1);})
             .thenIdle(6)
             .thenExecute(()->{

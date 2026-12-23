@@ -741,7 +741,7 @@ public final class LiteraryTests {
                     h.assertTrue(s.getValue(RoomShell.Skin.FACING)==out,"the wall faces out at "+at);
                     h.assertTrue(s.is(RoomShell.CABIN_SILL.get())==(y==0),"the foot is fieldstone and the rest shiplap at "+at);
                     if(y==0)feet++;else clad++;
-                }else h.assertTrue(s.is(Blocks.STRIPPED_DARK_OAK_LOG)||s.is(Blocks.STRIPPED_SPRUCE_LOG)||s.is(Blocks.DARK_OAK_SLAB)||s.getBlock() instanceof IronBarsBlock||s.getBlock() instanceof DoorBlock,
+                }else h.assertTrue(s.is(Blocks.STRIPPED_DARK_OAK_LOG)||s.is(Blocks.STRIPPED_SPRUCE_LOG)||y==5&&s.is(Blocks.DARK_OAK_PLANKS)||s.getBlock() instanceof IronBarsBlock||s.getBlock() instanceof DoorBlock,
                     "the walls are clad, framed, glazed or a door at "+at+": "+s);
             }
             h.assertTrue(clad>=100&&feet>=60,"the cabin is clad all round "+when+": "+clad+" shiplap, "+feet+" fieldstone");};

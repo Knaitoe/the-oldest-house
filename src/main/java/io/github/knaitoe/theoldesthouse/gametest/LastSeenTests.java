@@ -5,6 +5,7 @@ import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -166,7 +167,8 @@ public final class LastSeenTests {
             var front=new BlockPos(-8,0,-18);var plaza=new BlockPos(-8,0,-45);
             use(p,b,new BlockPos(LastSeenSite.PATH_X-2,3,-22),front);use(p,b,new BlockPos(-5,0,-50),plaza);use(p,b,LastSeenSite.FOUNTAIN.above(),plaza);
             use(p,b,new BlockPos(-24,0,-30),new BlockPos(-22,0,-30));use(p,b,new BlockPos(-4,0,-58),new BlockPos(-6,0,-56));
-            use(p,b,new BlockPos(11,1,-27),new BlockPos(11,0,-30));use(p,b,new BlockPos(17,0,-34),new BlockPos(15,0,-33));use(p,b,new BlockPos(17,0,-31),new BlockPos(15,0,-31));
+            // The swing by its chains and by its seat.
+            use(p,b,new BlockPos(11,1,-27),new BlockPos(11,0,-30));use(p,b,new BlockPos(11,0,-27),new BlockPos(11,0,-30));use(p,b,new BlockPos(17,0,-34),new BlockPos(15,0,-33));use(p,b,new BlockPos(17,0,-31),new BlockPos(15,0,-31));
             use(p,b,new BlockPos(8,0,-34),new BlockPos(10,0,-32));use(p,b,new BlockPos(6,0,-30),new BlockPos(8,0,-30));
             use(p,b,new BlockPos(-24,1,-60),new BlockPos(-21,0,-60));
             use(p,b,new BlockPos(-39,0,LastSeenSite.PARK_N),new BlockPos(-37,0,-82));use(p,b,new BlockPos(-40,0,LastSeenSite.PARK_N+4),new BlockPos(-37,0,-80));
@@ -193,6 +195,7 @@ public final class LastSeenTests {
                 LastSeenTexts.FOUNTAIN,LastSeenTexts.BOWL,LastSeenTexts.TRUNK,LastSeenTexts.KIOSK,LastSeenTexts.play(1),LastSeenTexts.play(2),LastSeenTexts.play(3),LastSeenTexts.play(4),
                 LastSeenTexts.play(5),LastSeenTexts.BANDSTAND,LastSeenTexts.RAILING,LastSeenTexts.POST,LastSeenTexts.GATE))
                 h.assertTrue(why.contains(line),"each says what it is: missing \""+line+"\" in "+why);
+            h.assertTrue(Collections.frequency(why,LastSeenTexts.play(1))==2,"the swing says so by its chains and by its seat: "+why);
             h.assertTrue(LastSeenTexts.poster(0).contains("Rocío")&&LastSeenTexts.poster(9).contains("Santino")&&!LastSeenTexts.poster(12).contains("Last seen"),"the ten by name; the older posters' names gone into the paper");
             for(int who=0;who<LastSeen.PEOPLE;who++)h.assertTrue(f.own(p,P).getInt("Heard"+who)==2&&f.own(peer,P).getInt("Heard"+who)==1,"each reader's own count of what they heard from "+LastSeenTexts.NAMES[who]);
             // The card: the office's own words, and it fits a book.
