@@ -32,12 +32,22 @@ final class CanoeSocketProof {
             GoatmanVignette.depart(p);p.stopRiding();CanoeRiderPose.apply(p,false);p.setGameMode(GameType.SURVIVAL);p.setInvulnerable(false);p.setNoGravity(false);p.getFoodData().setFoodLevel(20);p.setHealth(p.getMaxHealth());p.setAirSupply(p.getMaxAirSupply());p.setItemSlot(EquipmentSlot.HEAD,net.minecraft.world.item.ItemStack.EMPTY);p.setItemSlot(EquipmentSlot.CHEST,net.minecraft.world.item.ItemStack.EMPTY);
             var at=base(p);p.teleportTo(level,at.getX()+1,at.getY()+.2,at.getZ()-104.5,180,0);p.hasChangedDimension();p.connection.resetPosition();
             if(p==b){var own=LiteraryVignettes.personal(data,p.getUUID(),LakeHouse.PLACE);own.putInt("Visit",1);own.putInt("EndVisit",1);own.putBoolean("Ready",true);own.putString("Outcome",LakeHouse.SAID_HELLO);own.putInt("Finish",0);LiteraryVignettes.save(data,p.getUUID(),LakeHouse.PLACE,own);}
-            LiteraryVignettes.onArrive(p,p==a?LabyrinthPlace.LAKE_HOUSE:LabyrinthPlace.LAKE_HOUSE_EMPTY);LakeHouseCanoe.ensure(p);
-            var originals=level.getEntitiesOfClass(LakeHouseCanoe.class,LakeHouse.box(at),c->p.getUUID().equals(c.owner()));require(originals.size()==1,"each reader has exactly one actual lent canoe");var c=originals.getFirst();c.moveTo(at.getX()+1,at.getY()-.35,at.getZ()-104.5,180,0);c.setDeltaMovement(Vec3.ZERO);require(p.startRiding(c),"the actual socket reader boards their original");c.positionRider(p);BOATS.put(p.getUUID(),c.getUUID());HEALTH.put(p.getUUID(),p.getHealth());SIDES.put(p.getUUID(),0);
+            LiteraryVignettes.onArrive(p,p==a?LabyrinthPlace.LAKE_HOUSE:LabyrinthPlace.LAKE_HOUSE_EMPTY);
         }
     }
+    /**
+     * Whether this reader sits in the canoe lent to them. It is lent once whatever lies saved in the lake has come in, so that nobody
+     * is lent a second (LakeHouseCanoe.ensure), and the scene goes on asking until then; so does this.
+     */
+    private static boolean aboard(ServerPlayer p){
+        if(BOATS.containsKey(p.getUUID()))return true;
+        var at=base(p);LakeHouseCanoe.ensure(p);
+        var originals=p.serverLevel().getEntitiesOfClass(LakeHouseCanoe.class,LakeHouse.box(at),c->p.getUUID().equals(c.owner()));if(originals.isEmpty())return false;
+        require(originals.size()==1,"each reader has exactly one actual lent canoe");var c=originals.getFirst();c.moveTo(at.getX()+1,at.getY()-.35,at.getZ()-104.5,180,0);c.setDeltaMovement(Vec3.ZERO);p.setAirSupply(p.getMaxAirSupply());require(p.startRiding(c),"the actual socket reader boards their original");c.positionRider(p);BOATS.put(p.getUUID(),c.getUUID());HEALTH.put(p.getUUID(),p.getHealth());SIDES.put(p.getUUID(),0);
+        return true;
+    }
     static boolean ready(ServerPlayer a,ServerPlayer b){
-        if(!CHUNKS.ready())return false;var own=LiteraryVignettes.personal(LabyrinthData.get(a.server),a.getUUID(),LakeHouse.PLACE);var actor=LakeHouseTess.actor(a,own);
+        if(!CHUNKS.ready()||!aboard(a)||!aboard(b))return false;var own=LiteraryVignettes.personal(LabyrinthData.get(a.server),a.getUUID(),LakeHouse.PLACE);var actor=LakeHouseTess.actor(a,own);
         if(actor==null||actor.getVehicle()!=boat(a)||actor.phase()!=1)return false;tess=actor.getUUID();return a.getVehicle()==boat(a)&&b.getVehicle()==boat(b);
     }
     static void observe(ServerPlayer a,ServerPlayer b,int phase,int age){

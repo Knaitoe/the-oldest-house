@@ -1029,7 +1029,7 @@ public final class SceneCraft {
     }
 
     private void fan() {
-        // 0.4.827: by the time anybody sees this room it ends at x -9 and 9 and at z -25 (SceneHuntReview lays those walls last), so
+        // 0.4.826: by the time anybody sees this room it ends at x -9 and 9 and at z -25 (SceneHuntReview lays those walls last), so
         // nothing of it stands in their line.
         // The free-standing hearth becomes a chimney with a mantel.
         for (int y = 3; y < 9; y++) for (int x = 7; x <= 8; x++) put(x, y, -23, Blocks.STONE_BRICKS);

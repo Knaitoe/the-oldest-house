@@ -436,7 +436,8 @@ public final class LiveExpeditionProof {
         }else if(phase==46&&a!=null&&b!=null&&ACKS.size()==2){
             SupperSocketProof.served(a,b,LabyrinthPlaces.base(ORIGIN,LabyrinthPlace.GOATMAN));
             CanoeSocketProof.begin(a,b,ORIGIN);step(s,47,CanoeSocketProof.base(a));marker(b,47,CanoeSocketProof.base(b));
-        }else if(phase==47&&a!=null&&b!=null&&ACKS.size()==2&&CanoeSocketProof.ready(a,b)){
+        }else if(phase==47&&a!=null&&b!=null&&CanoeSocketProof.ready(a,b)&&ACKS.size()==2){
+            // Asked in this order: a client says so only once it sits in its canoe, and it is ready(a,b) that seats it.
             step(s,48,CanoeSocketProof.base(a));marker(b,48,CanoeSocketProof.base(b));
         }else if(phase==48&&a!=null&&b!=null&&ACKS.size()==2&&s.getTickCount()-changed>=340){
             CanoeSocketProof.waited(a,b,s.getTickCount()-changed);step(s,49,CanoeSocketProof.base(a));marker(b,49,CanoeSocketProof.base(b));

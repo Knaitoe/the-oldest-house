@@ -96,7 +96,7 @@ public final class SceneHuntReview {
             var at=b.offset(x,y,z);var s=BuildBlocks.state(l,at);
             if(s.isAir()||s.is(HouseBlocks.SCENE_DETAIL.get())||s.is(Blocks.DARK_OAK_SLAB))ready&=set(l,at,LiteraryRegistry.SIDING.get().defaultBlockState());
         }
-        // 0.4.827: the wall across the front runs on to the old side walls, so nobody sees or walks round behind the new ones, and the wall
+        // 0.4.826: the wall across the front runs on to the old side walls, so nobody sees or walks round behind the new ones, and the wall
         // across the back opens on the way on, by a passage as deep as the gap it left. It had shut that door away for good.
         for(int x=-10;x<=10;x++)for(int y=0;y<=8;y++)for(int z:new int[]{-25,-7}){
             if(z==-7&&Math.abs(x)<=1&&y<3||z==-25&&(Math.abs(x)>9||onward(x)&&y<3))continue;var at=b.offset(x,y,z);var s=BuildBlocks.state(l,at);

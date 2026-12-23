@@ -285,7 +285,7 @@ public final class SceneReviewTests {
     });}
 
     /**
-     * 0.4.827: the fan room's last pass lays a second set of walls inside the first. The wall across the back shut the way on away behind
+     * 0.4.826: the fan room's last pass lays a second set of walls inside the first. The wall across the back shut the way on away behind
      * it, and the one across the front stopped a block short at both ends: a reader found their way out, if at all, by squeezing round
      * behind the set. What already stood in the walls' line stayed there, each thing in a hole of its own.
      */
