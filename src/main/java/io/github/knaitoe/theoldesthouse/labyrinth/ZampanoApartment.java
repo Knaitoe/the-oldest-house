@@ -237,7 +237,7 @@ public final class ZampanoApartment {
         set(l, b, -6, 0, -27, ServiceFittingBlock.of(ServiceFittingBlock.Kind.TOILET, Direction.EAST));
         set(l, b, -6, 0, -30, ServiceFittingBlock.of(ServiceFittingBlock.Kind.BASIN, Direction.EAST));
         set(l, b, -5, 1, -30, ServiceFittingBlock.of(ServiceFittingBlock.Kind.SOAP, Direction.SOUTH));
-        detail(l, b, -3, 1, -27, SceneDetailBlock.Kind.TOWELS, Direction.WEST);
+        furniture(l, b, -3, 0, -27, HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE, Direction.WEST);detail(l, b, -3, 1, -27, SceneDetailBlock.Kind.TOWELS, Direction.WEST);
         // ---- the study: shelves on the west wall, desks crowded with drafts, his reading desk with the survey on it
         for (int z : new int[]{-29, -30, -33, -34, -36, -37}) for (int y = 0; y <= 2; y++) set(l, b, -11, y, z, Blocks.BOOKSHELF.defaultBlockState());
         detail(l, b, -10, 0, -27, SceneDetailBlock.Kind.CRATE, Direction.NORTH);detail(l, b, -9, 0, -27, SceneDetailBlock.Kind.BOOKS, Direction.NORTH);

@@ -101,7 +101,6 @@ public final class SitterSite {
             box(l,b,a.x0()-1,y,a.z0()-1,a.x1()+1,y,a.z0()-1,s);box(l,b,a.x0()-1,y,a.z1()+1,a.x1()+1,y,a.z1()+1,s);
             box(l,b,a.x0()-1,y,a.z0(),a.x0()-1,y,a.z1(),s);box(l,b,a.x1()+1,y,a.z0(),a.x1()+1,y,a.z1(),s);}
     }
-    static BlockState banister(Direction run,boolean newel){return fit(HeDidItBlock.Kind.BANISTER,run,newel?1:0);}
 
     public static void build(ServerLevel l,BlockPos b){
         box(l,b,WEST,BOTTOM,NORTH,EAST,TOP,SOUTH,NIGHT);
@@ -135,8 +134,9 @@ public final class SitterSite {
         box(l,b,5,0,-11,7,1,-10,AIR);box(l,b,5,-1,-11,7,-1,-10,mat("hall_boards"));box(l,b,8,0,-11,8,3,-10,mat("hall_paper"));
         box(l,b,8,4,-11,9,4,-10,mat("landing_carpet"));
         // A banister down the open side of the landing, and along the stairwell where the landing looks down more than a step.
-        set(l,b,2,5,-10,banister(Direction.EAST,false));set(l,b,2,5,-11,banister(Direction.NORTH,true));
-        for(int x=3;x<=5;x++)set(l,b,x,5,-11,banister(Direction.NORTH,x==5));
+        // 0.4.828: it is fixed to the side of the landing's floor. It had stood in the middle of the open stairwell, its big post over nothing.
+        set(l,b,2,5,-10,fit(HeDidItBlock.Kind.EDGE_RAIL,Direction.WEST,0));set(l,b,2,5,-11,fit(HeDidItBlock.Kind.EDGE_RAIL,Direction.NORTH,1));
+        for(int x=3;x<=5;x++)set(l,b,x,5,-11,fit(HeDidItBlock.Kind.EDGE_RAIL,Direction.NORTH,x==5?2:0));
         // The cellar stair, narrow, under the cellar door.
         for(int i=0;i<5;i++){int z=-14-i,y=-1-i;
             set(l,b,0,y,z,HeDidItRegistry.CELLAR_STEPS.get().defaultBlockState().setValue(StairBlock.FACING,Direction.SOUTH));box(l,b,0,y+1,z,0,y+3,z,AIR);}

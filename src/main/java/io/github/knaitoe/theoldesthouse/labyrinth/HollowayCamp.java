@@ -25,7 +25,7 @@ public final class HollowayCamp {
         for(int z:new int[]{-17,-21})for(int x:new int[]{-4,4})for(int y=0;y<4;y++)level.setBlock(base.offset(x,y,z),stone,3);
         for(int z:new int[]{-30,-39})for(int x=-2;x<=2;x++)for(int y=0;y<2;y++)level.setBlock(base.offset(x,y,z),Blocks.BOOKSHELF.defaultBlockState(),3);
         level.setBlock(base.offset(6,0,-34),LabyrinthBuilder.stairs(Blocks.SPRUCE_STAIRS,Direction.WEST),3);
-        level.setBlock(base.offset(7,0,-34),Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.HALF,Half.TOP),3);
+        level.setBlock(base.offset(7,0,-34),VignetteInteriorBlock.of(VignetteInteriorBlock.Kind.CAMP_WORKTABLE,Direction.WEST),3);
         for(int z:new int[]{-53,-58})for(int x:new int[]{-5,4})for(int y=0;y<3;y++)level.setBlock(base.offset(x,y,z),Blocks.COBBLED_DEEPSLATE.defaultBlockState(),3);
         level.setBlock(base.offset(0,0,-5),Blocks.CAMPFIRE.defaultBlockState(),3);
         level.setBlock(base.offset(-4,0,-4),Blocks.WHITE_BED.defaultBlockState().setValue(BedBlock.PART,BedPart.FOOT).setValue(BedBlock.FACING,Direction.NORTH),3);

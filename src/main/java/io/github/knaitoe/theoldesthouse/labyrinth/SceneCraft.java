@@ -879,7 +879,8 @@ public final class SceneCraft {
             shelves(s < 0 ? -6 : 6, -11, Direction.EAST, 2, Direction.SOUTH, 0, 2);
             chandelier(s * 9, -17, 0, Blocks.DARK_OAK_FENCE);
             detail(s * 13, 2, -14, SceneDetailBlock.Kind.FRAME, in);
-            detail(s * 13, 2, -20, SceneDetailBlock.Kind.CLOCK, in);
+            // 0.4.828: on the papered wall across from the window. It had hung on the window's glass.
+            detail(s * 5, 3, -20, SceneDetailBlock.Kind.CLOCK, in.getOpposite());
         }
         piece(-9, 0, -23, BEDSIDE_TABLE, Direction.SOUTH, SceneDetailBlock.Kind.TABLE_LAMP);
         seat(-12, 0, -21, CANE_CHAIR, Direction.EAST);

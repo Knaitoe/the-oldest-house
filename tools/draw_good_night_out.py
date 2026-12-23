@@ -991,12 +991,14 @@ def restaurant_models(out, M):
     put('shelf_0_v0', tex(f='cupboard', w='mahogany'), [el((0, 0, 0), (16, 16, 16), faced('f', 'w'))])
     frame = [elx((0, 0, 15), (16, 16, 16), {'north': 'm', 'south': 'w', 'east': 'w', 'west': 'w', 'up': 'w', 'down': 'w'}),
              elx((0, 0, 0), (16, 1, 16), every('w')), elx((0, 0, 0), (1, 16, 15), every('w')), elx((15, 0, 0), (16, 16, 15), every('w'))]
+    # Every shelf is closed at the top, so that glasses can stand on the highest row.
+    lid = elx((1, 15, 0), (15, 16, 15), {'north': 'w', 'up': 'w', 'down': 'w'})
     # A bare shelf: the mirror and the wood, nothing on it; the bottles stand together in the middle of the back bar.
-    put('shelf_0_v%d' % SHELF_BARE, tex(m='mirror', w='mahogany'), frame + [elx((1, 7.5, 2), (15, 8.5, 15), every('w'))])
+    put('shelf_0_v%d' % SHELF_BARE, tex(m='mirror', w='mahogany'), frame + [lid, elx((1, 7.5, 2), (15, 8.5, 15), every('w'))])
     for v in range(1, SHELF_SETS + 1):
         b, back = 'bottles_%d' % (2 * v - 2), 'bottles_%d' % (2 * v - 1)
         put('shelf_0_v%d' % v, tex(m='mirror', w='mahogany', b=b, k=back), [elx((0, 0, 15), (16, 16, 16), {'north': 'm', 'south': 'w', 'east': 'w', 'west': 'w', 'up': 'w', 'down': 'w'}),
-            elx((0, 0, 0), (16, 1, 16), every('w')), elx((0, 0, 0), (1, 16, 15), every('w')), elx((15, 0, 0), (16, 16, 15), every('w')),
+            elx((0, 0, 0), (16, 1, 16), every('w')), elx((0, 0, 0), (1, 16, 15), every('w')), elx((15, 0, 0), (16, 16, 15), every('w')), lid,
             el((1, 1, 9), (15, 15, 9), {'north': 'b', 'south': 'b'}), el((1, 1, 5), (15, 14, 5), {'north': 'k', 'south': 'k'})])
     put('counter_0', tex(f='cabinet', t='steel_top'), [el((0, 0, 0), (16, 16, 16), {'north': 'f', 'south': 'f', 'east': 'f', 'west': 'f', 'up': 't', 'down': 'f'})])
     put('stove_0', tex(f='range', t='hob', s='range_side', p='pan'), [el((0, 0, 0), (16, 16, 16), {'north': 'f', 'south': 's', 'east': 's', 'west': 's', 'up': 't', 'down': 's'}),

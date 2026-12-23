@@ -2340,7 +2340,8 @@ def signdrivein_model(stage):
         return model([element([5, 0, 5], [11, 16, 11], {'all': 'g'})], t, 'galv', render=None)
     if stage == 7:
         t['a'] = 'drivein_arrow'
-        e = glow([element([0, 2, 7.5], [16, 14, 8.5], {'north': 'a', 'south': 'a'}, uv={'north': [0, 2, 16, 14], 'south': [0, 2, 16, 14]})], 14)
+        # 0.4.828: up against the boards that it hangs from.
+        e = glow([element([0, 4, 7.5], [16, 16, 8.5], {'north': 'a', 'south': 'a'}, uv={'north': [0, 2, 16, 14], 'south': [0, 2, 16, 14]})], 14)
         return model(e, t, 'drivein_arrow')
     t['b'] = f'drivein_board_{stage}'
     # Lit on its face; its back is the frame, so the name is never read backwards from behind.

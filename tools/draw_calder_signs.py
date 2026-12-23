@@ -690,6 +690,8 @@ SIGNS = [
 ]
 
 _piece = signs.piece
+# The blades on a post, and how high the post goes up through each: to the blade over it, or to its own end just over the last one.
+POSTED = {**{k: 16 for k in ('park_st', 'main_st', 'elm_st', 'church_ln')}, **{k: 13 for k in ('mill_st', 'west_ave', 'east_ave', 'elm_ct', 'to_cemetery')}}
 
 
 def piece(name, im, glow, mount, light, window, left, bottom):
@@ -705,6 +707,18 @@ def piece(name, im, glow, mount, light, window, left, bottom):
             for at in ([[16, 23]] if window[0] == 0 else []) + ([[-7, 0]] if window[2] == w else []):
                 for low in (3, 11):
                     m['elements'].append(signs.element([at[0], low, 7.5], [at[1], low + 1.5, 8.5], dict(arms)))
+        if name in ('arch', 'cemetery') and (window[0] == 0 or window[2] == w):
+            # 0.4.828: a foot at each end, on the cap of the gate's pier. The boards had hung a finger's breadth over them.
+            iron = {'texture': '#k', 'uv': [1, 1, 2, 2]}
+            m['textures']['k'] = f'{signs.MOD}:block/calder/park'
+            m['elements'].append(signs.element([7, -1.5, 7], [9, 2.5, 9], {side: dict(iron) for side in ('north', 'south', 'east', 'west', 'up', 'down')}))
+        if name in POSTED and window[0] == 16:
+            # 0.4.828: the post goes on up through the middle of the blade and holds it, over and under. Every street's name in the town
+            # had hovered over its post, the lower of the two by a hand's breadth and the upper by three.
+            iron = {'texture': '#k', 'uv': [1, 1, 2, 2]}
+            m['textures']['k'] = f'{signs.MOD}:block/calder/park'
+            for low, high in ((0, 4.5), (11.5, POSTED[name])):
+                m['elements'].append(signs.element([7, low, 7], [9, high, 9], {side: dict(iron) for side in ('north', 'south', 'east', 'west', 'up', 'down')}))
         m['elements'][0]['faces']['south'] = {'texture': '#a', 'uv': [round((w - x1) * 16 / w, 4), round(y0 * 16 / h, 4), round((w - x0) * 16 / w, 4), round(y1 * 16 / h, 4)]}
         if glow is not None:
             # 0.4.481: what is lit on such a board is lit on its back as well. The drive-thru's board is lettered in its light, and

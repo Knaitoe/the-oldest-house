@@ -1319,6 +1319,66 @@
     "facing=west,kind=pendant,stage=3": {
       "model": "the_oldest_house:block/he_did_it/pendant_0",
       "y": 270
+    },
+    "facing=north,kind=edge_rail,stage=0": {
+      "model": "the_oldest_house:block/he_did_it/edge_rail_0"
+    },
+    "facing=north,kind=edge_rail,stage=1": {
+      "model": "the_oldest_house:block/he_did_it/edge_rail_1"
+    },
+    "facing=north,kind=edge_rail,stage=2": {
+      "model": "the_oldest_house:block/he_did_it/edge_rail_2"
+    },
+    "facing=north,kind=edge_rail,stage=3": {
+      "model": "the_oldest_house:block/he_did_it/edge_rail_0"
+    },
+    "facing=east,kind=edge_rail,stage=0": {
+      "model": "the_oldest_house:block/he_did_it/edge_rail_0",
+      "y": 90
+    },
+    "facing=east,kind=edge_rail,stage=1": {
+      "model": "the_oldest_house:block/he_did_it/edge_rail_1",
+      "y": 90
+    },
+    "facing=east,kind=edge_rail,stage=2": {
+      "model": "the_oldest_house:block/he_did_it/edge_rail_2",
+      "y": 90
+    },
+    "facing=east,kind=edge_rail,stage=3": {
+      "model": "the_oldest_house:block/he_did_it/edge_rail_0",
+      "y": 90
+    },
+    "facing=south,kind=edge_rail,stage=0": {
+      "model": "the_oldest_house:block/he_did_it/edge_rail_0",
+      "y": 180
+    },
+    "facing=south,kind=edge_rail,stage=1": {
+      "model": "the_oldest_house:block/he_did_it/edge_rail_1",
+      "y": 180
+    },
+    "facing=south,kind=edge_rail,stage=2": {
+      "model": "the_oldest_house:block/he_did_it/edge_rail_2",
+      "y": 180
+    },
+    "facing=south,kind=edge_rail,stage=3": {
+      "model": "the_oldest_house:block/he_did_it/edge_rail_0",
+      "y": 180
+    },
+    "facing=west,kind=edge_rail,stage=0": {
+      "model": "the_oldest_house:block/he_did_it/edge_rail_0",
+      "y": 270
+    },
+    "facing=west,kind=edge_rail,stage=1": {
+      "model": "the_oldest_house:block/he_did_it/edge_rail_1",
+      "y": 270
+    },
+    "facing=west,kind=edge_rail,stage=2": {
+      "model": "the_oldest_house:block/he_did_it/edge_rail_2",
+      "y": 270
+    },
+    "facing=west,kind=edge_rail,stage=3": {
+      "model": "the_oldest_house:block/he_did_it/edge_rail_0",
+      "y": 270
     }
   }
 }

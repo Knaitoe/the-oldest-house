@@ -162,7 +162,7 @@ public final class TheListBlock extends HorizontalDirectionalBlock {
             case FIXTURE->switch(stage){case 2->Block.box(1,13,5,15,16,11);case 4->t(f,3,4,8,13,12,16);default->Block.box(4,12,4,12,16,12);};
             case FRONT->switch(stage){case 2->t(f,0,8,0,16,16,16);case 3->t(f,0,9,0,16,16,2);case 5->Shapes.block();default->t(f,0,0,0,16,16,2);};
             case SIGN_DRUG,SIGN_FEED,SIGN_VIDEO,SIGN_LAW->t(f,0,0,13,16,16,16);
-            case SIGN_DRIVEIN->stage==0?Block.box(5,0,5,11,16,11):stage==7?t(f,0,2,7,16,14,9):t(f,0,0,6,16,16,10);
+            case SIGN_DRIVEIN->stage==0?Block.box(5,0,5,11,16,11):stage==7?t(f,0,4,7,16,16,9):t(f,0,0,6,16,16,10);
             case DRUG->switch(stage){case 5->Block.box(4,0,4,12,12,12);case 6,7->Block.box(3,0,3,13,16,13);case 4->t(f,0,0,6,16,16,16);default->Shapes.block();};
             case VIDEO->switch(stage){case 0,1->t(f,0,0,6,16,16,16);case 5->t(f,3,2,12,13,12,16);case 6->t(f,2,0,7,14,16,9);case 7->t(f,2,4,4,14,14,16);default->Shapes.block();};
             case LAW->switch(stage){case 3->t(f,0,0,3,16,8,13);case 4->Block.box(7,0,7,9,16,9);case 5->t(f,8,4,7,16,14,9);case 6->t(f,1,2,14,15,14,16);case 7->Block.box(4,0,4,12,16,12);default->Shapes.block();};

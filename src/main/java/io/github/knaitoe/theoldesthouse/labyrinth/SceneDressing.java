@@ -186,6 +186,7 @@ final class SceneDressing {
             placed.add(cell);
             index++;
             if (!theme.walls().isEmpty() && index % 3 == 0) {
+                if (cell.getY() < base.getY()) continue; // 0.4.828: no clocks and framed pictures among the casks of a cellar
                 SceneDetailBlock.Kind kind = theme.walls().get(h % theme.walls().size());
                 level.setBlock(cell.above(), detail(kind, out), FLAGS);
                 changed++;

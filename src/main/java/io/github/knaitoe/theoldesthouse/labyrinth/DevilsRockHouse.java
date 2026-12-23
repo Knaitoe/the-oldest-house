@@ -86,7 +86,7 @@ public final class DevilsRockHouse {
         for (int z = -1; z >= -20; z--) for (int x : new int[]{-21, 21}) { set(l, b, x, 0, z, leaves(Blocks.OAK_LEAVES));if (z % 3 != 0) set(l, b, x, 1, z, leaves(Blocks.OAK_LEAVES)); }
         // The street lamp at the corner of the lot.
         for (int y = 0; y <= 4; y++) set(l, b, -7, y, -2, Blocks.DARK_OAK_FENCE);
-        set(l, b, -7, 5, -2, Blocks.DARK_OAK_SLAB);set(l, b, -7, 4, -3, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));set(l, b, -7, 5, -3, Blocks.DARK_OAK_FENCE);
+        set(l, b, -7, 5, -2, Blocks.DARK_OAK_FENCE);set(l, b, -7, 4, -3, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));set(l, b, -7, 5, -3, Blocks.DARK_OAK_FENCE);
     }
 
     private static void house(ServerLevel l, BlockPos b) {
@@ -139,7 +139,9 @@ public final class DevilsRockHouse {
         furniture(l, b, -11, 0, -18, HouseholdFurnitureBlock.Kind.FLORAL_ARMCHAIR, Direction.SOUTH);
         furniture(l, b, -12, 0, -18, HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE, Direction.SOUTH);set(l, b, -12, 1, -18, SceneDetailBlock.state(SceneDetailBlock.Kind.TABLE_LAMP, Direction.SOUTH));
         BuildBlocks.set(l, b.offset(CAMERA), LiteraryPropBlock.camera(LiteraryPropBlock.CAMCORDER, Direction.WEST), F);
-        fit(l, b, -3, 0, -17, VignetteInteriorBlock.Kind.WATCHROOM_TRIPOD_CASE, Direction.WEST);fit(l, b, -3, 1, -17, VignetteInteriorBlock.Kind.WATCHROOM_TAPE, Direction.WEST);
+        fit(l, b, -3, 0, -17, VignetteInteriorBlock.Kind.WATCHROOM_TRIPOD_CASE, Direction.WEST);
+        // 0.4.828: the tape lies on a table of its own. It had lain over its case, with a hand's breadth of air between them.
+        furniture(l, b, -3, 0, -16, HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE, Direction.WEST);fit(l, b, -3, 1, -16, VignetteInteriorBlock.Kind.WATCHROOM_TAPE, Direction.WEST);
         set(l, b, -12, 2, -11, SceneDetailBlock.state(SceneDetailBlock.Kind.FRAME, Direction.EAST));
         set(l, b, -6, 2, -9, SceneDetailBlock.state(SceneDetailBlock.Kind.CLOCK, Direction.NORTH));
         // 0.4.241 (the owner: "add more family details to the house... the same lived-in nature as the barret home", their own

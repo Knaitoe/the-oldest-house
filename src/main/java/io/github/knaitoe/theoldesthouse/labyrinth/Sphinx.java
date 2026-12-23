@@ -102,6 +102,11 @@ public final class Sphinx {
     public static BlockPos chamberTile(int i,boolean a){return new BlockPos(DOORS[i]+(a?-1:1),0,CHAMBER_MID);}
 
     static BlockState mat(String name){return PuzzleRegistry.sphinxMaterial(name).defaultBlockState();}
+    /** 0.4.828: a lantern on a post of two rails that stands on the floor. The post had begun a block above it. */
+    private static void lamp(ServerLevel l,BlockPos b,int x,int z){
+        for(int y=0;y<=1;y++)set(l,b,x,y,z,Blocks.SPRUCE_FENCE.defaultBlockState());
+        set(l,b,x,2,z,Blocks.LANTERN.defaultBlockState());
+    }
     static void set(ServerLevel l,BlockPos b,BlockPos at,BlockState s){l.setBlock(b.offset(at),s,FLAGS);}
     static void set(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){l.setBlock(b.offset(x,y,z),s,FLAGS);}
     static void box(ServerLevel l,BlockPos b,int x0,int y0,int z0,int x1,int y1,int z1,BlockState s){
@@ -137,7 +142,7 @@ public final class Sphinx {
         set(l,b,TILE_A.below(),mat("marked"));set(l,b,TILE_B.below(),mat("marked"));
         set(l,b,r.getBoolean("StandB")?TILE_B:TILE_A,SphinxBlock.of(STAND,Direction.NORTH));
         set(l,b,-2,0,-5,Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.EAST));
-        set(l,b,2,2,-1,Blocks.LANTERN.defaultBlockState());set(l,b,2,1,-1,Blocks.SPRUCE_FENCE.defaultBlockState());
+        lamp(l,b,2,-1);
         box(l,b,0,0,-6,0,1,-7,air);
         set(l,b,GRILLE_AT,SphinxBlock.of(GRILLE,Direction.EAST));
         set(l,b,JIB_IN,solved?air:wall);set(l,b,JIB_IN.above(),solved?air:wall);
@@ -155,7 +160,7 @@ public final class Sphinx {
             box(l,b,c-2,0,DOOR_Z-1,c+2,3,DOOR_Z-5,air);box(l,b,c-2,4,DOOR_Z-1,c+2,4,DOOR_Z-5,ceiling);
             set(l,b,c-1,-1,CHAMBER_MID,mat("marked"));set(l,b,c+1,-1,CHAMBER_MID,mat("marked"));
             set(l,b,c-2,0,DOOR_Z-5,Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.EAST));
-            set(l,b,c+2,2,DOOR_Z-1,Blocks.LANTERN.defaultBlockState());set(l,b,c+2,1,DOOR_Z-1,Blocks.SPRUCE_FENCE.defaultBlockState());
+            lamp(l,b,c+2,DOOR_Z-1);
             boolean onA=i==live?!r.getBoolean("StandB"):staged(live,i);
             set(l,b,chamberTile(i,onA),SphinxBlock.of(STAND,Direction.NORTH));
             if(sealed(l,i)){set(l,b,door(i),mat("seam"));set(l,b,door(i).above(),mat("seam"));}

@@ -24,10 +24,12 @@ public final class SiloRooms {
         patch(out,-3,30,-8,1,-7,SiloTimberBlock.Kind.DOOR_HIGH,Direction.NORTH);
         patch(out,-3,30,-6,-1,-4,SiloTimberBlock.Kind.DOOR_HIGH,Direction.SOUTH);
         table(out,-5,30,-5,-1,-3,Direction.NORTH);
-        patch(out,-1,42,4,1,5,SiloTimberBlock.Kind.SWING,Direction.SOUTH);
+        // 0.4.828: one seat with one back, and a chain to each of its ends. It had been six small swings, two deep.
+        for(int x=-1;x<=1;x++)leg(out,new BlockPos(x,42,4),x==0?SiloTimberBlock.Kind.SWING:SiloTimberBlock.Kind.SWING_END,Direction.SOUTH);
         patch(out,-8,51,-2,-4,-1,SiloTimberBlock.Kind.JOIST,Direction.NORTH);
         patch(out,-2,61,-9,1,-6,SiloTimberBlock.Kind.DOOR_HIGH,Direction.EAST);
         out.remove(new BlockPos(-2,30,-4));out.remove(new BlockPos(-2,61,-7));out.remove(new BlockPos(0,61,-9));
+        out.remove(new BlockPos(-6,10,-4)); // 0.4.828: the post goes on up through the doors; it had been cut off under them
         return List.copyOf(out.values());
     }
     private static void patch(Map<BlockPos,Board> out,int x,int y,int z,int X,int Z,SiloTimberBlock.Kind kind,Direction face){for(int a=x;a<=X;a++)for(int c=z;c<=Z;c++){var p=new BlockPos(a,y,c);out.put(p,new Board(p,kind,face));}}
@@ -64,7 +66,7 @@ public final class SiloRooms {
         // A porch swing's old suspension and a bare window frame remain recognizable in the wreckage.
         for(int x:new int[]{-1,1})for(int y=43;y<=48;y++)put(l,b,x,y,4,Blocks.CHAIN.defaultBlockState());
         box(l,b,-6,49,4,6,49,4,SiloRegistry.STEEL.get().defaultBlockState());
-        put(l,b,-9,51,-1,SiloRegistry.STEEL.get().defaultBlockState());
+        for(int z=-2;z<=-1;z++)put(l,b,-9,51,z,SiloRegistry.STEEL.get().defaultBlockState()); // 0.4.828: one for each of the two joists
         for(int y=52;y<=54;y++)for(int x=-8;x<=-5;x++)if(x==-8||x==-5||y==52||y==54)put(l,b,x,y,-2,Blocks.STRIPPED_SPRUCE_WOOD.defaultBlockState());
         // The twisted auger runs through, rather than sitting beside, the remnants of a kitchen.
         for(int y=0;y<60;y++)put(l,b,4,y,0,(y%3==0?SiloRegistry.TIN:SiloRegistry.STEEL).get().defaultBlockState());

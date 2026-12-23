@@ -137,7 +137,9 @@ public final class YardStorm {
     static void edge(ServerLevel l,BlockPos b){
         for(int z=-12;z>=-58;z--){put(l,b,FENCE_X,0,z,Blocks.OAK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH,z>-58).setValue(FenceBlock.SOUTH,z<-12));}
         var log=Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState();var wire=Blocks.CHAIN.defaultBlockState().setValue(ChainBlock.AXIS,Direction.Axis.Z);
-        for(int z=-12;z>=-56;z-=11){box(l,b,18,0,z,18,7,z,log);put(l,b,17,6,z,Blocks.SPRUCE_FENCE.defaultBlockState());put(l,b,19,6,z,Blocks.SPRUCE_FENCE.defaultBlockState());}
+        // 0.4.828: the arms reach the pole and the wires. This yard lays its blocks as they are, so nothing had joined them, and wood and wire hung apart in the air.
+        var arm=Blocks.SPRUCE_FENCE.defaultBlockState().setValue(FenceBlock.NORTH,true);
+        for(int z=-12;z>=-56;z-=11){box(l,b,18,0,z,18,7,z,log);var on=arm.setValue(FenceBlock.SOUTH,z<-12);put(l,b,17,6,z,on.setValue(FenceBlock.EAST,true));put(l,b,19,6,z,on.setValue(FenceBlock.WEST,true));}
         for(int z=-12;z>=-59;z--)for(int x:new int[]{17,19})if(l.getBlockState(b.offset(x,6,z)).isAir())put(l,b,x,6,z,wire);
     }
     /** An open-fronted machine shed in a clearing: plank sides, a roof of barn sheets, a lamp, hay and the gear under cover. */

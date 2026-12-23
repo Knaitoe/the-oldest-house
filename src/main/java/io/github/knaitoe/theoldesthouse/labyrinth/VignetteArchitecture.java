@@ -254,8 +254,12 @@ public final class VignetteArchitecture {
             add(x,0,z,Blocks.TUFF);add(x,1,z,Blocks.MOSSY_COBBLESTONE);
         }
         table(-10,0,-17,HYMNALS);table(10,0,-32,HYMNALS);detail(-11,0,-40,ROPE_COIL);
-        for(int x:new int[]{-7,7})for(int z:new int[]{-14,-26,-38}){
-            for(int y=7;y>=4;y--)if(l.getBlockState(p(x,y+1,z)).isSolid())add(x,y,z,Blocks.POINTED_DRIPSTONE.defaultBlockState().setValue(PointedDripstoneBlock.TIP_DIRECTION,Direction.DOWN));
+        // 0.4.828: one stalactite in each place, two or three long, thick at the rock and thin at its end. Each had been four tips, hung one from the other.
+        for(int x:new int[]{-7,7})for(int z:new int[]{-14,-26,-38})for(int y=7;y>=4;y--)if(l.getBlockState(p(x,y,z)).isAir()&&l.getBlockState(p(x,y+1,z)).isSolid()){
+            int lengths=x<0==(z==-26)?3:2;
+            for(int i=0;i<lengths;i++)add(x,y-i,z,Blocks.POINTED_DRIPSTONE.defaultBlockState().setValue(PointedDripstoneBlock.TIP_DIRECTION,Direction.DOWN)
+                    .setValue(PointedDripstoneBlock.THICKNESS,i==lengths-1?DripstoneThickness.TIP:i==lengths-2?DripstoneThickness.FRUSTUM:DripstoneThickness.BASE));
+            break;
         }
         // Moisture and rubble stay at the perimeter, away from the pews and canoe alcove.
         for(int z=-35;z<=-15;z+=5)for(int x:new int[]{-11,11})trim(x,-1,z,Blocks.MOSSY_COBBLESTONE);

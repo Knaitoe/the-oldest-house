@@ -72,7 +72,7 @@ public final class BuiltPlacesTests {
             var made=states(l,held);
             var past=new ArrayList<String>();for(long c:here(l,ground))if(!before.contains(c))past.add("["+(ChunkPos.getX(c)*16-base.getX())+","+(ChunkPos.getZ(c)*16-base.getZ())+"]");
             if(!past.isEmpty())wrong.add(place+" went on to "+past.size()+" chunks it had not asked for: "+String.join(" ",past.subList(0,Math.min(6,past.size()))));
-            look(l,base,place+"",own,held,wrong);furnished(l,base,place+"",!NovelRooms.outside(place),own,held,wrong);hangs(l,base,place+"",own,held,wrong);
+            look(l,base,place+"",own,held,wrong);furnished(l,base,place+"",!NovelRooms.outside(place),own,held,wrong);hangs(l,base,place+"",own,held,wrong);borne(l,base,place+"",own,held,wrong);
             if(planned&&!NovelRooms.outside(place))bare(l,base,place,own,()->LabyrinthBuilder.author(server,l,base,place),wrong);
             leftAlone(l,base,place+"",own,held,made,wrong);
             for(var c:held)source.removeRegionTicket(HELD,c,1,c);
@@ -96,7 +96,7 @@ public final class BuiltPlacesTests {
             if(held.stream().anyMatch(c->source.getChunkNow(c.x,c.z)==null||!l.areEntitiesLoaded(c.toLong())))return;
             asPlanned(l,b,site.name(),own,held,()->{},()->site.author().accept(l,b),wrong);
             clear(l,own,held);BuildBlocks.whole(l,()->site.author().accept(l,b));var made=states(l,held);
-            look(l,b,site.name(),own,held,wrong);furnished(l,b,site.name(),!site.outside(),own,held,wrong);hangs(l,b,site.name(),own,held,wrong);leftAlone(l,b,site.name(),own,held,made,wrong);
+            look(l,b,site.name(),own,held,wrong);furnished(l,b,site.name(),!site.outside(),own,held,wrong);hangs(l,b,site.name(),own,held,wrong);borne(l,b,site.name(),own,held,wrong);leftAlone(l,b,site.name(),own,held,made,wrong);
             for(var c:held)source.removeRegionTicket(HELD,c,1,c);
             held.clear();sites.remove();at[0]++;
         });
@@ -147,6 +147,10 @@ public final class BuiltPlacesTests {
             if(curtain(s)){var back=thinSide(l,at,s);if(back!=null&&!atOpening(l,pieces,at,back))found.computeIfAbsent("over a blank wall: "+piece(s),k->new ArrayList<>()).add(rel(at,b));}
             if(backed(s)&&l.getBlockState(at.relative(s.getValue(HorizontalDirectionalBlock.FACING).getOpposite())).getCollisionShape(l,at.relative(s.getValue(HorizontalDirectionalBlock.FACING).getOpposite())).isEmpty())
                 found.computeIfAbsent("with nothing behind it: "+piece(s),k->new ArrayList<>()).add(rel(at,b));
+            // A clock on the glass of a window, a coat on nothing.
+            if(hung(s)){var side=s.getValue(HorizontalDirectionalBlock.FACING);var to=at.relative(side.getOpposite());var wall=l.getBlockState(to);if(glass(wall)||!wall.isFaceSturdy(l,to,side))found.computeIfAbsent("with no wall behind it: "+piece(s),k->new ArrayList<>()).add(rel(at,b));}
+            // A dining chair with its back to the table it stands at.
+            if(chair(s)&&table(l.getBlockState(at.relative(s.getValue(HorizontalDirectionalBlock.FACING).getOpposite())))&&!table(l.getBlockState(at.relative(s.getValue(HorizontalDirectionalBlock.FACING)))))found.computeIfAbsent("with its back to the table: "+piece(s),k->new ArrayList<>()).add(rel(at,b));
             var under=l.getBlockState(at.below());
             if(footed(s)&&ours(under)&&!whole(l,under)&&under.getCollisionShape(l,at.below()).max(net.minecraft.core.Direction.Axis.Y)>.3&&!FLOORS.matcher(piece(under)).find())
                 found.computeIfAbsent("stood on top of "+piece(under)+": "+piece(s),k->new ArrayList<>()).add(rel(at,b));
@@ -171,6 +175,84 @@ public final class BuiltPlacesTests {
         }
         found.forEach((what,where)->{if(!meant(place,what))wrong.add(place+" "+where.size()+" "+what+" "+String.join(" ",where.subList(0,Math.min(4,where.size()))));});
     }
+    /** How far a piece may be from what bears it and still be seen to rest on it, to lean against it or to hang from it. */
+    private static final double UNDER=2.6/16,BESIDE=1.1/16,SPECK=.4/16;
+    /** How one box stands to another: how far it is over it, beside it and under it, or no way at all where they only pass at a corner. */
+    private static void gaps(net.minecraft.world.phys.AABB a,net.minecraft.world.phys.AABB o,double[] least){
+        double x=Math.min(a.maxX,o.maxX)-Math.max(a.minX,o.minX),y=Math.min(a.maxY,o.maxY)-Math.max(a.minY,o.minY),z=Math.min(a.maxZ,o.maxZ)-Math.max(a.minZ,o.minZ);
+        if(x>SPECK&&z>SPECK){if(y>SPECK)least[1]=0;else if(a.minY>=o.maxY-SPECK)least[0]=Math.min(least[0],Math.max(0,-y));else least[2]=Math.min(least[2],Math.max(0,-y));}
+        else if(y>SPECK&&(x>SPECK||z>SPECK))least[1]=Math.min(least[1],Math.max(0,-Math.min(x,z)));
+        // Edge to edge, as one course of a roof lies against the next.
+        else if(y>-SPECK&&x>-SPECK&&z>-SPECK&&Math.max(x,z)>=.5)least[1]=0;
+    }
+    private static boolean bears(double[] gap){return gap[0]<=UNDER||gap[1]<=BESIDE||gap[2]<=BESIDE;}
+    /**
+     * 0.4.828: near is not enough. What stands rests on something, what leans touches what it leans against, and what hangs touches what it
+     * hangs from, by way of other pieces if need be: a lamp stood on one length of post that stood on air, a stone tip hung from the tip
+     * over it. And what is laid down lies on something: a tape deck lay eleven pixels over its case with one edge to the wall. A piece is
+     * taken as it is drawn, for its outline may touch the floor where the thing itself does not.
+     */
+    private static void borne(ServerLevel l,BlockPos b,String place,BoundingBox own,Set<ChunkPos> chunks,List<String> wrong){
+        var pieces=pieces(l,own,chunks);var seen=new HashMap<BlockPos,List<net.minecraft.world.phys.AABB>>();
+        Function<BlockPos,List<net.minecraft.world.phys.AABB>> drawn=p->seen.computeIfAbsent(p.immutable(),k->drawn(l,k,l.getBlockState(k)));
+        BiFunction<BlockPos,BlockPos,double[]> gap=(p,o)->{var least=new double[]{9,9,9};for(var one:drawn.apply(p))for(var two:drawn.apply(o))gaps(one,two,least);return least;};
+        Predicate<BlockPos> firm=o->{var s=l.getBlockState(o);return !s.isAir()&&(!pieces.containsKey(o)||!s.getFluidState().isEmpty());};
+        // Much of it is drawn past the cell it stands in, a long arm or a whole windmill: so it is known in every cell that it reaches, and what bears it is looked for round all of it.
+        var into=new HashMap<BlockPos,List<BlockPos>>();
+        for(var p:pieces.keySet())for(var cell:cells(drawn.apply(p),0))if(!cell.equals(p))into.computeIfAbsent(cell,k->new ArrayList<>()).add(p);
+        Function<BlockPos,Set<BlockPos>> about=p->{var out=new LinkedHashSet<BlockPos>();for(var cell:cells(drawn.apply(p),UNDER)){out.add(cell);out.addAll(into.getOrDefault(cell,List.of()));}out.remove(p);return out;};
+        var held=new HashSet<BlockPos>();var next=new ArrayDeque<BlockPos>();
+        for(var p:pieces.keySet())for(var o:about.apply(p))if(firm.test(o)&&bears(gap.apply(p,o))){held.add(p);next.add(p);break;}
+        while(!next.isEmpty()){var p=next.poll();for(var o:about.apply(p))if(pieces.containsKey(o)&&!held.contains(o)&&bears(gap.apply(o,p))){held.add(o);next.add(o);}}
+        var found=new TreeMap<String,List<String>>();
+        pieces.forEach((p,s)->{
+            if(drawn.apply(p).isEmpty())return;
+            // A curtain has a rule of its own: that it hangs at a window or a doorway, from the wall over it.
+            if(!held.contains(p)){if(!reaches(s)&&!curtain(s))found.computeIfAbsent(AIRY+": "+piece(s),k->new ArrayList<>()).add(rel(p,b));return;}
+            if(!laid(s))return;
+            var least=new double[]{9,9,9};
+            for(var o:about.apply(p))if(firm.test(o)||held.contains(o)){var one=gap.apply(p,o);for(int i=0;i<3;i++)least[i]=Math.min(least[i],one[i]);}
+            var box=drawn.apply(p).stream().reduce(net.minecraft.world.phys.AABB::minmax).get();
+            if(least[0]>UNDER&&least[2]>BESIDE&&box.getXsize()>=.5&&box.getZsize()>=.5)found.computeIfAbsent(LAID+": "+piece(s),k->new ArrayList<>()).add(rel(p,b));
+        });
+        found.forEach((what,where)->{if(!meant(place,what))wrong.add(place+" "+where.size()+" "+what+" "+String.join(" ",where.subList(0,Math.min(SHOWN,where.size()))));});
+    }
+    /** How many cells a find names: every one of them when somebody asks about a few places. */
+    private static final int SHOWN=System.getProperty("the_oldest_house.builtPlaces","").isBlank()?4:200;
+    /** The cells these boxes lie in, each box taken so much larger all round. */
+    private static Set<BlockPos> cells(List<net.minecraft.world.phys.AABB> boxes,double more){
+        var out=new LinkedHashSet<BlockPos>();double edge=more-1e-6;
+        for(var box:boxes)for(var at:BlockPos.betweenClosed(net.minecraft.util.Mth.floor(box.minX-edge),net.minecraft.util.Mth.floor(box.minY-edge),net.minecraft.util.Mth.floor(box.minZ-edge),net.minecraft.util.Mth.floor(box.maxX+edge),net.minecraft.util.Mth.floor(box.maxY+edge),net.minecraft.util.Mth.floor(box.maxZ+edge)))out.add(at.immutable());
+        return out;
+    }
+    /** What there is to see in a cell, where it stands: the parts of its model, or its outline where the game itself draws it. */
+    private static List<net.minecraft.world.phys.AABB> drawn(ServerLevel l,BlockPos at,BlockState s){
+        if(s.isAir()||s.is(Blocks.LIGHT)||s.is(Blocks.BARRIER)||s.is(Blocks.STRUCTURE_VOID))return List.of();
+        if(!s.getFluidState().isEmpty())return List.of(new net.minecraft.world.phys.AABB(at));
+        var parts=DrawnShapes.of(s);if(parts.isPresent())return parts.get().stream().map(one->one.move(at)).toList();
+        var shape=s.getShape(l,at);
+        // The hook a hanging lantern hangs by is not in its outline.
+        if(s.getBlock() instanceof LanternBlock&&s.getValue(LanternBlock.HANGING))shape=net.minecraft.world.phys.shapes.Shapes.or(shape,Block.box(7,10,7,9,16,9));
+        return shape.isEmpty()?List.of():shape.move(at.getX(),at.getY(),at.getZ()).toAabbs();
+    }
+    /** What a hand has put down somewhere: furniture, and the small things on it. */
+    private static boolean laid(BlockState s){
+        var name=BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
+        return Set.of("scene_detail","vignette_detail","vignette_handling","vignette_interior","literary_prop","household_furniture").contains(name)&&!piece(s).contains("table_top")&&!strapped(s);
+    }
+    /** The camera on the trail is strapped round a trunk. */
+    private static boolean strapped(BlockState s){
+        return s.is(LiteraryRegistry.PROP.get())&&s.getValue(LiteraryPropBlock.KIND)==LiteraryPropBlock.Kind.CAMERA&&s.getValue(LiteraryPropBlock.STAGE)>=LiteraryPropBlock.STRAPPED;
+    }
+    private static boolean glass(BlockState s){return s.getBlock() instanceof TransparentBlock||s.getBlock() instanceof IronBarsBlock||BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath().contains("glass");}
+    /** What hangs flat on a wall. */
+    private static boolean hung(BlockState s){
+        return s.is(io.github.knaitoe.theoldesthouse.house.HouseBlocks.SCENE_DETAIL.get())&&switch(s.getValue(io.github.knaitoe.theoldesthouse.house.SceneDetailBlock.KIND)){case CLOCK,FRAME,COAT->true;default->false;};
+    }
+    private static boolean chair(BlockState s){
+        return s.is(io.github.knaitoe.theoldesthouse.house.HouseBlocks.HOUSEHOLD_FURNITURE.get())&&s.getValue(io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.KIND)==io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.Kind.CANE_CHAIR;
+    }
+    private static boolean table(BlockState s){var name=piece(s);return ours(s)&&name.contains("table")&&!name.contains("bedside");}
     private static boolean meant(String place,String what){return MEANT.getOrDefault(place,Set.of()).stream().anyMatch(what::startsWith);}
     /**
      * 0.4.827: the ground an indoor place is cut from is filled with plain clay first, and nobody sees that clay. It had stood for a sky over
@@ -230,19 +312,19 @@ public final class BuiltPlacesTests {
     }
     private static boolean low(ServerLevel l,BlockPos at){return open(l,at)||l.getBlockState(at).getCollisionShape(l,at).max(net.minecraft.core.Direction.Axis.Y)<=.6;}
     private static boolean open(ServerLevel l,BlockPos at){var s=l.getBlockState(at);return s.getBlock() instanceof DoorBlock||s.getBlock() instanceof FenceGateBlock||s.getCollisionShape(l,at).isEmpty();}
-    private static final String BARE="the bare filling of the ground shows",AIR="in the air by itself",NOTHING="hung on nothing",SHEETS="draft_fitting/sheet",SEAM="over a blank wall: draft_fitting/curtain";
+    private static final String BARE="the bare filling of the ground shows",AIR="in the air by itself",NOTHING="hung on nothing",AIRY="with nothing that bears it",LAID="laid down on nothing",SHEETS="draft_fitting/sheet",SEAM="over a blank wall: draft_fitting/curtain";
     /** Where a room is meant to break a rule, and which; or where a piece is drawn beyond its outline, up to what holds it. */
     private static final Map<String,Set<String>> MEANT=Map.ofEntries(
-            // Everything in these two rooms stands on the ceiling, or is stacked as nobody would stack it: that is the story.
-            Map.entry("FEET_UP",Set.of(NOTHING,AIR,"stood on top of","with nothing behind it")),Map.entry("FEET_UP_LATER",Set.of(NOTHING,AIR,"stood on top of","with nothing behind it")),
+            // The way through this house goes over its furniture, piece on piece; and when a reader comes again its floors are gone from under it.
+            Map.entry("FEET_UP",Set.of(NOTHING,AIR,"stood on top of","with nothing behind it")),Map.entry("FEET_UP_LATER",Set.of(NOTHING,AIR,AIRY,LAID,"stood on top of","with nothing behind it")),
             // "Dark draperies hung upon the walls."
             Map.entry("USHER",Set.of("over a blank wall")),
             // A stair that winds down with nothing under it, and one that is broken off.
-            Map.entry("SPIRAL_WALKWAY",Set.of(AIR)),Map.entry("FRACTURED_WALKWAY",Set.of(AIR)),
+            Map.entry("SPIRAL_WALKWAY",Set.of(AIR)),Map.entry("FRACTURED_WALKWAY",Set.of(AIR,AIRY+": stone_brick_stairs")),
             // Out past the station there is nothing to stand on.
             Map.entry("STARWARD",Set.of(AIR)),
             // On the fourth night each of the towers has lost its legs.
-            Map.entry("WHISTLERS",Set.of(AIR+": lookout_")),
+            Map.entry("WHISTLERS",Set.of(AIR+": lookout_",AIRY+": iron_bars")),
             // A sheet is drawn up to its line, a block over its cell; and one curtain is pulled flat over the seam the draft comes through.
             Map.entry("DRAFT_ROOM",Set.of(NOTHING+": "+SHEETS,AIR+": "+SHEETS)),Map.entry("SETTLING_FLOOR",Set.of(NOTHING+": "+SHEETS,AIR+": "+SHEETS)),
             Map.entry("AIRING_ROOMS",Set.of(NOTHING+": "+SHEETS,AIR+": "+SHEETS,SEAM)),Map.entry("VENT_ROOMS",Set.of(NOTHING+": "+SHEETS,AIR+": "+SHEETS,SEAM)),
@@ -262,21 +344,38 @@ public final class BuiltPlacesTests {
                     AIR+": list_fitting/field",AIR+": list_fitting/mesquite",AIR+": list_fitting/windmill",AIR+": list_machine")),
             // The hollow is "a course of floating ground, high and low, over nothing": its turf, lids and stones hang there. The monkey
             // bars run between their ends, and every row of the bleachers between its frames.
-            Map.entry("BIKE_NIGHT",Set.of(AIR+": calder_",AIR+": dirt",NOTHING+": calder_coffin_lid",NOTHING+": calder_grave_turf_slab",NOTHING+": calder_stone_step",NOTHING+": calder_play/rungs",NOTHING+": calder_town/bleacher")),
+            Map.entry("BIKE_NIGHT",Set.of(AIR+": calder_",AIR+": dirt",NOTHING+": calder_coffin_lid",NOTHING+": calder_grave_turf_slab",NOTHING+": calder_stone_step",NOTHING+": calder_play/rungs",NOTHING+": calder_town/bleacher",AIRY+": calder_coffin_lid")),
             // The door behind the wall opens on a room smaller than the door.
             Map.entry("CORNER_HOUSE",Set.of("in a doorway: smooth_quartz_slab")),
             // The linen closet is all shelves behind its door, and the folding room folds across its own.
             Map.entry("GHOSTS_SET",Set.of("in a doorway: barrett_home/linen_shelves")),Map.entry("FOLDING_ROOM",Set.of("in a doorway: fold_fitting/panel")),
             // The room upstairs hangs through its floor: a hole under every piece of it.
-            Map.entry("ROOM_ABOVE",Set.of(NOTHING,AIR)),
+            Map.entry("ROOM_ABOVE",Set.of(NOTHING,AIR,AIRY,LAID)),
+            // The chain from the pull runs along under the ceiling to the lamp, and the ferry's cable over its rollers and out to its anchor.
+            Map.entry("MOTION_LIGHT",Set.of(AIRY+": chain")),Map.entry("LAST_CROSSING",Set.of(AIRY+": chain")),
+            // The copper pipes under the joists, from wall to wall.
+            Map.entry("YARD_JOISTS",Set.of(AIRY+": lightning_rod")),
+            // The mound of them in the cave, with room under it for a body: each is drawn larger than its block, over the edge of the ones it lies on.
+            Map.entry("ELK_CARCASSES",Set.of(AIRY+": literary_prop/carcass",LAID+": literary_prop/carcass")),
             // One handrail in three lengths, each a step above the last: the newel at its foot bears it, and the lengths meet corner to corner.
             Map.entry("LITTLE_LONGER",Set.of(NOTHING+": longer_fitting/rail")),
             // Two rooms off this hall are only to be looked into: an unseen stop stands in each of their doorways.
             Map.entry("FURTHER_DOWN",Set.of("in a doorway: read_fitting/threshold")),
             // The way out behind the depot is "roofed low enough that an adult must crouch", from the one iron door to the other.
-            Map.entry("BORRASCA",Set.of("in a doorway: smooth_stone_slab")),
+            // Behind the houses a washing line is strung from post to post.
+            Map.entry("BORRASCA",Set.of("in a doorway: smooth_stone_slab",AIRY+": tripwire")),
             // One hanger left on the rail, which is a cell and a half over the cell it is kept in.
             Map.entry("SECOND_PERSON",Set.of(NOTHING+": read_fitting/empty_hanger",AIR+": read_fitting/empty_hanger")));
+    /** Drawn beyond the cell they stand in, up to what holds them, or strung from one support to the next. */
+    private static final List<String> REACHING=List.of(
+            // Strung: the wires between their poles, a string of bulbs, the long roller of the pool's cover, the lift's cables, a chain across a gate.
+            "list_fitting/pole","fallow_fitting/pole","fallow_fitting/lift","costume_prop/bulbs","swimmer_fitting/reel","truant_fitting/stock_chain",
+            // Drawn whole from the one cell they stand in: a row of stands, a water tower's legs, a score board, a tree, a trailer, a panel out in space.
+            "list_fitting/stands","list_fitting/tower","list_fitting/score","list_fitting/mesquite","list_fitting/poster","fallow_fitting/trailer","tether_fitting/radiator",
+            // Over their cell or beside it, up to the line, the beam, the frame or the gantry that has them.
+            "hall_sheet/","borrowed_light/shutter","clockwork_fitting/catch","lookout_fitting/crank_hook","crossing_fitting/hook","crossing_fitting/run","left_right_fitting/sign_",
+            "uncanny_fitting/courtyard_pendulum","uncanny_fitting/floodlight","uncanny_fitting/pull_chain","uncanny_fitting/stoplight");
+    private static boolean reaches(BlockState s){var name=piece(s);return REACHING.stream().anyMatch(name::startsWith);}
     /** Whatever stands on this ground and is not a whole block. */
     static Map<BlockPos,BlockState> pieces(ServerLevel l,BoundingBox own,Set<ChunkPos> chunks){
         var pieces=new LinkedHashMap<BlockPos,BlockState>();

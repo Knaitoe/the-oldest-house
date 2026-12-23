@@ -120,7 +120,8 @@ public final class LastOrdersSite {
         // The counter's end turns back to the wall at the far end; the flap by the till lets staff in.
         set(l,b,COUNTER_X+1,0,COUNTER_N,road(RoadhouseBlock.Kind.COUNTER,Direction.NORTH));
         set(l,b,COUNTER_X+2,0,COUNTER_N,road(RoadhouseBlock.Kind.COUNTER,Direction.NORTH));
-        set(l,b,BACK_X,3,-11,road(RoadhouseBlock.Kind.NEON_BEER,Direction.WEST));
+        // 0.4.828: it hangs from the beam that crosses there. Its straps had ended in the air a block over the shelves.
+        set(l,b,BACK_X,TOP-2,-12,road(RoadhouseBlock.Kind.NEON_BEER,Direction.WEST));
     }
     static void booths(ServerLevel l,BlockPos b){
         for(int i=0;i<BOOTHS.length;i++){

@@ -270,8 +270,9 @@ public final class CitySite {
     static void camp(ServerLevel l,BlockPos b){
         var canvas=mat("canvas");var boards=mat("boards");
         tent(l,b,-24,-14,94091);tent(l,b,-30,-24,94092);tent(l,b,-18,-22,94093);
-        // The dog line: stakes, the tether between them, the empty harnesses beside it.
-        for(int x=6;x<=18;x++)set(l,b,x,0,-12,(x-6)%4==0?Blocks.SPRUCE_FENCE.defaultBlockState():Blocks.CHAIN.defaultBlockState().setValue(ChainBlock.AXIS,Direction.Axis.X));
+        // The dog line: stakes, the tether between them, the empty harnesses beside it. 0.4.828: the expedition's own rope, made fast to its
+        // stakes; it was lengths of chain, each ending a hand's breadth short of a fence post.
+        for(int x=6;x<=18;x++)set(l,b,x,0,-12,CityRopeBlock.of(Direction.EAST,CityRopeBlock.Slope.FLAT,x==6?CityRopeBlock.Stake.AHEAD:x==18?CityRopeBlock.Stake.BEHIND:(x-6)%4==0?CityRopeBlock.Stake.BOTH:CityRopeBlock.Stake.NONE));
         for(int x=7;x<=17;x+=3)set(l,b,x,0,-13,fit(CityBlock.Kind.HARNESS,Direction.from2DDataValue((x-7)/3)));
         // The geology tent, open at the front, its cores in their boxes.
         tent(l,b,14,-14,94094);for(int z=-13;z>=-15;z--)set(l,b,14,0,z,fit(CityBlock.Kind.CORES,Direction.EAST));

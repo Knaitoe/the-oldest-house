@@ -32,13 +32,15 @@ import net.minecraft.world.phys.shapes.*;
  * <li>COATS: a coat rail on the wall, the hall's by the front door with boots under it (0), the cupboard's under the stairs (1).</li>
  * <li>VACUUM: the upright vacuum cleaner in the cupboard. WINDOW: the landing window set in the wall, its lower (0) and upper (1)
  * halves, the evening outside. PENDANT: a glass pendant light from the ceiling, lit (0) or out (1).</li>
+ * <li>EDGE_RAIL: the banister round a hole in a floor, fixed to the floor's own side in the cell beside it: a run along the edge its
+ * facing names (0), the post where that edge meets the next one counterclockwise, with a run from either side (1), the post a run ends at (2).</li>
  * </ul>
  */
 public final class HeDidItBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<HeDidItBlock> CODEC=simpleCodec(HeDidItBlock::new);
     public enum Kind implements StringRepresentable {
         TABLE,FRIENDS_PLACE,CHAIR,SINK,FRIDGE,BATH,KID_BED,WARDROBE,HALL_TABLE,LAUNDRY,SOFA,CHEST,LAMP,BULB,
-        TOILET,BASIN,TOWEL_RAIL,BANISTER,COATS,VACUUM,WINDOW,PENDANT;
+        TOILET,BASIN,TOWEL_RAIL,BANISTER,COATS,VACUUM,WINDOW,PENDANT,EDGE_RAIL;
         public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
     }
     public static final EnumProperty<Kind> KIND=EnumProperty.create("kind",Kind.class);
@@ -76,13 +78,19 @@ public final class HeDidItBlock extends HorizontalDirectionalBlock {
             case VACUUM->t(f,4,0,2.5,12,16,12);
             case WINDOW->Shapes.block();
             case PENDANT->Block.box(4.5,7,4.5,11.5,16,11.5);
+            case EDGE_RAIL->edge(f,s.getValue(STAGE),16);
         };
+    }
+    /** The banister at a floor's edge, so high: along the edge itself, and where two edges meet along both. */
+    private static VoxelShape edge(Direction f,int stage,double high){
+        var run=t(f,0,0,0,16,high,3);return stage==1?Shapes.or(run,t(f,0,0,0,3,high,16),t(f,0,0,0,5,high,5)):stage==2?Shapes.or(run,t(f,11,0,0,16,high,5)):run;
     }
     /** Tipped laundry, hanging lights, a dropped towel and coats on their hooks are in nobody's way; the banister stands as high as a fence. */
     @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){
         var k=s.getValue(KIND);
         if(k==Kind.BULB||k==Kind.PENDANT||k==Kind.COATS||(k==Kind.LAUNDRY||k==Kind.TOWEL_RAIL)&&s.getValue(STAGE)==1)return Shapes.empty();
         if(k==Kind.BANISTER)return s.getValue(STAGE)==1?Block.box(4.5,0,4.5,11.5,24,11.5):t(s.getValue(FACING),0,0,6.5,16,24,9.5);
+        if(k==Kind.EDGE_RAIL)return edge(s.getValue(FACING),s.getValue(STAGE),24);
         return getShape(s,l,p,c);
     }
     @Override protected boolean propagatesSkylightDown(BlockState s,BlockGetter l,BlockPos p){return true;}

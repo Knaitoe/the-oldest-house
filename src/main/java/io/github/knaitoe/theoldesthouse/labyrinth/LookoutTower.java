@@ -153,7 +153,7 @@ public final class LookoutTower {
         box(l,b,-15,0,-28,-11,2,-24,iron);box(l,b,-14,0,-27,-12,2,-25,air);box(l,b,-15,3,-28,-11,3,-24,iron);
         for(int y=0;y<=1;y++)set(l,b,-11,y,-26,air);
         set(l,b,GENERATOR.getX(),0,GENERATOR.getZ(),LookoutBlock.of(LookoutBlock.Kind.GENERATOR,Direction.EAST,0));
-        set(l,b,-14,1,-27,Blocks.CHAIN.defaultBlockState());
+        for(int y=1;y<=2;y++)set(l,b,-14,y,-27,Blocks.CHAIN.defaultBlockState());
         set(l,b,SHED_LAMP.getX(),SHED_LAMP.getY(),SHED_LAMP.getZ(),LookoutBlock.of(LookoutBlock.Kind.SHED_LAMP,Direction.EAST,0));
         // The exhaust stack through the roof.
         for(int y=3;y<=4;y++)set(l,b,-14,y,-25,Blocks.IRON_BARS.defaultBlockState());

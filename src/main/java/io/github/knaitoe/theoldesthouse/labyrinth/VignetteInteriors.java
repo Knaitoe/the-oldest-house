@@ -61,10 +61,15 @@ public final class VignetteInteriors {
   case SEANCE->{fit(e,8,0,-12,SEANCE_SIDEBOARD);fit(e,8,1,-12,TEA_SERVICE);fit(e,7,0,-12,SEANCE_SIDEBOARD);fit(e,7,1,-12,PARLOUR_MUSIC_BOX);fit(e,8,0,-29,LINEN_PRESS);fit(e,8,1,-29,SEWING_BASKET);}
   case WALLPAPER_NURSERY->{
    // The original yellow paper, peel seams and all their textures are the story.
-   fit(e,6,0,-25,LINEN_PRESS,Direction.WEST);fit(e,6,1,-25,SEWING_BASKET,Direction.WEST);fit(e,-7,0,-16,ROCKING_HORSE,Direction.EAST);
+   fit(e,8,0,-24,LINEN_PRESS,Direction.WEST);fit(e,8,1,-24,SEWING_BASKET,Direction.WEST);fit(e,-7,0,-16,ROCKING_HORSE,Direction.EAST);
   }
   case HILL_NURSERY->{
    shell(e,-3,3,-43,0,1,4,Blocks.CALCITE,HILL_ROSES);
+   // 0.4.828: the hall's wainscot goes on beside its two doors. A strip of paper over a white stone had been left there.
+   for(int z:new int[]{-43,0}){
+    for(int y=0;y<=1;y++)e.add(new Edit(new BlockPos(1,y,z),Blocks.CALCITE.defaultBlockState(),Blocks.SPRUCE_PLANKS.defaultBlockState()));
+    e.add(new Edit(new BlockPos(1,2,z),Blocks.CALCITE.defaultBlockState(),Blocks.STRIPPED_DARK_OAK_WOOD.defaultBlockState()));
+   }
    for(int side:new int[]{-1,1}){int x0=side<0?-14:4,x1=side<0?-4:14;
     shell(e,x0,x1,-24,-10,1,5,Blocks.CALCITE,HILL_ROSES);shell(e,x0,x1,-24,-10,0,0,Blocks.DARK_OAK_PLANKS,HILL_DADO);
     fill(e,x0+1,-1,-23,x1-1,-1,-11,Blocks.DARK_OAK_PLANKS,HILL_FLOOR);

@@ -123,8 +123,10 @@ def models(out,model,cube):
  for written in [False,True]:M('postcard'+('_written' if written else ''),[C([0,4,0],[10,12,.3],'postcard_written' if written else 'postcard')])
  jukebox=[C([1,0,1],[15,2,15],'rubber'),C([2,2,2],[14,20,14],'oak'),C([1,4,14.05],[3,22,15.2],'brass'),C([13,4,14.05],[15,22,15.2],'brass'),C([3,20.1,14.05],[13,22,15.2],'brass'),C([3.1,12,14.05],[12.9,19.9,14.3],'songstrips'),C([4,4,14.1],[12,11,14.4],'rubber')]
  M('jukebox',jukebox);jukebox[-2]=C([3.1,12,14.05],[12.9,19.9,14.3],'songstrips_written');M('jukebox_written',jukebox)
- M('string_light',[C([0,14,7],[16,14.4,8],'rubber'),C([7,11,7],[9,13.9,9],'cream')])
- M('rowboat',[C([-12,3,3],[28,5,13],'oak'),C([-14,5,1],[-12,9,15],'oak'),C([28,5,1],[30,9,15],'oak'),C([-12,5,0],[28,9,2],'oak'),C([-12,5,14],[28,9,16],'oak'),C([-11.9,5.05,2.1],[27.9,8.5,13.9],'sage')])
+ # 0.4.828: the string is stapled to the beam over it; it had hung a finger's breadth under it, on nothing.
+ M('string_light',[C([0,14,7],[16,14.4,8],'rubber'),C([7,11,7],[9,13.9,9],'cream')]+[C([x,14.4,7.2],[x+.5,16,7.8],'rubber') for x in [.5,15]])
+ # 0.4.828: the boat lies in the water and is made fast to the dock. It had floated a hand's breadth over the lake.
+ M('rowboat',[C([-12,-4,3],[28,-2,13],'oak'),C([-14,-2,1],[-12,2,15],'oak'),C([28,-2,1],[30,2,15],'oak'),C([-12,-2,0],[28,2,2],'oak'),C([-12,-2,14],[28,2,16],'oak'),C([-11.9,-1.95,2.1],[27.9,1.5,13.9],'sage'),C([-16,-.6,7.6],[-14,-.1,8.4],'rubber')])
  M('ashtray',[C([4,0,4],[12,.5,12],'glass'),C([4,.5,4],[12,1.4,5],'glass'),C([4,.5,11],[12,1.4,12],'glass'),C([4,.5,5],[5,1.4,11],'glass'),C([11,.5,5],[12,1.4,11],'glass'),C([6,.5,7],[9.5,.95,7.6],'cream')])
  M('bottle',[C([6,0,6],[10,7,10],'glass'),C([7,7.05,7],[9,10,9],'amber'),C([6.5,2,10.05],[9.5,5,10.2],'label')])
  # Worn glasses and the bottle keep their authored cuboids; everything held in the hand is a flat sprite (0.4.160).

@@ -1984,6 +1984,35 @@ def banister_model(stage):
     return model(e, t, 'banister_paint')
 
 
+def edge_rail_model(stage):
+    # The same banister round the stairwell, fixed to the side of the landing's floor: a painted board on the floor's edge, the spindles
+    # standing out of it and the handrail over them, all in the first three texels of the open cell. A run along the edge (0); the post
+    # where two edges meet, with the run that comes to it from either side (1); the post a run ends at (2).
+    t = {'w': 'banister_paint', 'r': 'handrail'}
+
+    def spindle(at, turned=False):
+        out = []
+        for y0, y1, thin in ((-4, 4, 0), (4, 11.5, .25), (6, 7, 0), (11.5, 14, 0)):
+            lo, hi = [at + thin, y0, .75 + thin], [at + 1.5 - thin, y1, 2.25 - thin]
+            if turned:
+                lo, hi = [lo[2], lo[1], lo[0]], [hi[2], hi[1], hi[0]]
+            out.append(element(lo, hi, {'all': 'w'}))
+        return out
+
+    def post(x):
+        return [element([x, -6, 0], [x + 5, 13, 5], {'all': 'w'}), element([x + .5, 13, .5], [x + 4.5, 15, 4.5], {'all': 'w'}),
+                element([x - .5, 15, -.5], [x + 5.5, 17, 5.5], {'all': 'r'}), element([x + .5, 17, .5], [x + 4.5, 18, 4.5], {'all': 'r'})]
+    x0, x1 = (5, 16) if stage == 1 else (0, 11) if stage == 2 else (0, 16)
+    e = [element([x0, 14, 0], [x1, 16, 3], {'all': 'r'}), element([x0, -6, 0], [x1, 0, 1], {'all': 'w'})]
+    for x in {0: (1.25, 5.25, 9.25, 13.25), 1: (9.25, 13.25), 2: (1.25, 5.25)}[stage]:
+        e += spindle(x)
+    if stage == 1:
+        e += [element([0, 14, 5], [3, 16, 16], {'all': 'r'}), element([0, -6, 5], [1, 0, 16], {'all': 'w'})] + spindle(9.25, True) + spindle(13.25, True) + post(0)
+    if stage == 2:
+        e += post(11)
+    return model(e, t, 'banister_paint')
+
+
 def coats_model(stage):
     # A coat rail on the wall with its hooks. By the front door (0): Bea's yellow raincoat on a low hook, a grown-up's navy coat, her
     # red boots and a pair of big green ones under them. In the cupboard under the stairs (1): an old tweed coat, a green anorak, a
@@ -2059,6 +2088,8 @@ def new_kind_models():
         m[f'banister_{s}'] = banister_model(s); m[f'coats_{s}'] = coats_model(s); m[f'window_{s}'] = window_model(s)
         m[f'pendant_{s}'] = pendant_model(s)
     m['vacuum_0'] = vacuum_model(0)
+    for s in range(3):
+        m[f'edge_rail_{s}'] = edge_rail_model(s)
     return m
 
 
@@ -2187,10 +2218,10 @@ def models():
 
 
 KINDS = ['table', 'friends_place', 'chair', 'sink', 'fridge', 'bath', 'kid_bed', 'wardrobe', 'hall_table', 'laundry', 'sofa', 'chest',
-         'lamp', 'bulb', 'toilet', 'basin', 'towel_rail', 'banister', 'coats', 'vacuum', 'window', 'pendant']
+         'lamp', 'bulb', 'toilet', 'basin', 'towel_rail', 'banister', 'coats', 'vacuum', 'window', 'pendant', 'edge_rail']
 STAGES = {'table': 3, 'friends_place': 4, 'chair': 3, 'sink': 4, 'fridge': 3, 'bath': 4, 'kid_bed': 2, 'wardrobe': 4, 'hall_table': 3,
           'laundry': 2, 'sofa': 3, 'chest': 3, 'lamp': 2, 'bulb': 2,
-          'toilet': 2, 'basin': 2, 'towel_rail': 2, 'banister': 2, 'coats': 2, 'vacuum': 1, 'window': 2, 'pendant': 2}
+          'toilet': 2, 'basin': 2, 'towel_rail': 2, 'banister': 2, 'coats': 2, 'vacuum': 1, 'window': 2, 'pendant': 2, 'edge_rail': 3}
 # His place bare is the table bare.
 SAME = {'friends_place_0': 'table_0'}
 STAGE_MAX = 4

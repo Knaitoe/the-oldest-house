@@ -8,8 +8,8 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'src/main/resources/assets/the_oldest_house'
 # 0.4.827: table_top is a board of a table, table_left and table_right its corners with the one leg at their left or right hand; 'table',
-# four legs to every board, stands in older worlds only.
-KINDS = ('door_low', 'door_high', 'table', 'joist', 'swing', 'table_top', 'table_left', 'table_right')
+# four legs to every board, stands in older worlds only. 0.4.828: swing_end is the end of the porch swing's seat that a chain comes down to.
+KINDS = ('door_low', 'door_high', 'table', 'joist', 'swing', 'table_top', 'table_left', 'table_right', 'swing_end')
 
 
 def paintings():
@@ -69,7 +69,8 @@ def paintings():
 
 def boxes(kind, strain):
     """Model pixels; all slopes are actual stepped native surfaces, including the broken opening."""
-    top = 15 if kind.startswith('table') else 16 if kind == 'door_high' else 8 if kind == 'swing' else 12
+    # 0.4.828: the joists lie level with the steel they are let into, and carry the window frame that stands on them.
+    top = 15 if kind.startswith('table') else 16 if kind in ('door_high', 'joist') else 8 if kind.startswith('swing') else 12
     lo, hi = (5, 11) if kind == 'joist' else (1, 15)
     surface = 'table' if kind.startswith('table') else 'door' if kind.startswith('door') else 'wood'
     out = []
@@ -88,7 +89,13 @@ def boxes(kind, strain):
     if kind in ('table_left', 'table_right'):
         x = 1 if kind == 'table_left' else 13
         out.append(([x, 0, 1], [x+1.5, 12.5, 2.5], 'wood'))
-    if kind == 'swing':
+    if kind.startswith('door') and strain < 4:
+        # 0.4.828: the doors lie between joists, which go on from one to the next and are caught in the wall. They had lain side by side
+        # on the air. Where the boards give way at last the joists break with them.
+        out.extend([([0, top-3.5, 0], [16, top, 1], 'wood'), ([0, top-3.5, 15], [16, top, 16], 'wood')])
+    if kind == 'swing_end':
+        out.append(([7.25, 8, 7.25], [8.75, 16, 8.75], 'steel'))
+    if kind.startswith('swing'):
         out.extend([([0, 8, 0], [1.5, 16, 2], 'steel'), ([14.5, 8, 0], [16, 16, 2], 'steel')])
         out.append(([1.5, 11, 0], [14.5, 15, 1.5], 'wood'))
     return out

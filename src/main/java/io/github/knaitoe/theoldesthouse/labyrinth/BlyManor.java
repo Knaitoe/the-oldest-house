@@ -182,7 +182,8 @@ public final class BlyManor {
         for(int x=-12;x<=12;x+=4)fill(l,b,x,0,-53,x,6,-53,post);
         fill(l,b,-12,7,-53,12,7,-35,Blocks.QUARTZ_BLOCK.defaultBlockState());
         fill(l,b,-11,7,-52,11,7,-36,of(Kind.GLAZING,Direction.NORTH,1));
-        for(int x=-11;x<=11;x+=4)fill(l,b,x,7,-52,x,7,-36,Blocks.QUARTZ_BLOCK.defaultBlockState());
+        // 0.4.828: each beam from one of the front's posts to the house. They had run a block to the side of the posts, and the lamps hung under bare glass.
+        for(int x=-8;x<=8;x+=4)fill(l,b,x,7,-52,x,7,-36,Blocks.QUARTZ_BLOCK.defaultBlockState());
         // The house wall it leans on, with a wide arch from the corridor.
         for(int x=-12;x<=12;x++)for(int y=0;y<=6;y++)set(l,b,x,y,-35,Blocks.BRICKS.defaultBlockState());
         fill(l,b,-2,0,-35,2,3,-35,air);set(l,b,0,-1,-35,of(Kind.WET_FLAGS));for(int x:new int[]{-2,-1,1,2})set(l,b,x,-1,-35,of(Kind.FLAGS));
@@ -200,6 +201,6 @@ public final class BlyManor {
         furniture(l,b,6,0,-44,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.WEST);furniture(l,b,6,0,-46,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.WEST);
         for(var at:new int[][]{{-10,-38},{10,-41},{-10,-50},{10,-51},{-7,-52},{7,-52},{-10,-44}})
             set(l,b,at[0],0,at[1],(at[0]+at[1])%3==0?Blocks.POTTED_FERN.defaultBlockState():(at[0]+at[1])%3==1?Blocks.POTTED_AZALEA.defaultBlockState():Blocks.POTTED_FLOWERING_AZALEA.defaultBlockState());
-        for(int x:new int[]{-6,6})for(int z:new int[]{-42,-49})lantern(l,b,x,5,z);
+        for(int x:new int[]{-8,8})for(int z:new int[]{-42,-49})lantern(l,b,x,5,z);
     }
 }

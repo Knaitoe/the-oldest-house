@@ -32,8 +32,9 @@ public final class BorrascaSignBlock extends HorizontalDirectionalBlock {
     @Override protected VoxelShape getShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){
         var f=s.getValue(FACING);
         return switch(sign(s).mount){
-            case WALL,DECAL->MarshBlock.turned(f,0,0,14,16,16,16);
-            case WINDOW->MarshBlock.turned(f,0,1,0,16,15,2);
+            // 0.4.828: on the fence's wire, and on the pane's glass, which stand in the middle of the blocks behind and before them.
+            case WALL,DECAL->sign(s)==BorrascaSigns.Sign.NO_ENTRY?MarshBlock.turned(f,0,0,22,16,16,24):MarshBlock.turned(f,0,0,14,16,16,16);
+            case WINDOW->MarshBlock.turned(f,0,1,-7,16,15,-5);
             case FREE->MarshBlock.turned(f,0,0,7,16,16,9);
         };
     }

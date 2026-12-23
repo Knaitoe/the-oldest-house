@@ -699,15 +699,20 @@ def piece(name, im, glow, mount, light, window, left, bottom):
     sides = {'east': {'texture': '#a', 'uv': uv(x0, y0, x0 + 1, y1)}, 'west': {'texture': '#a', 'uv': uv(x1 - 1, y0, x1, y1)},
              'up': {'texture': '#a', 'uv': uv(x1, y0, x0, y0 + 1)}, 'down': {'texture': '#a', 'uv': uv(x1, y1 - 1, x0, y1)}}
     textures = {'a': f'{MOD}:block/{DIR}/{name}', 'particle': f'{MOD}:block/{DIR}/{name}'}
-    if mount == 'wall':
+    if name.startswith('no_entry'):
+        # 0.4.828: wired to the fence, whose mesh is in the middle of the block behind. It had hung half a block in front of it.
+        elements = [element([lo_x, lo_y, 22.6], [hi_x, hi_y, 23.4], {'north': front, 'south': back, **sides})]
+        proud = 22.35
+    elif mount == 'wall':
         elements = [element([lo_x, lo_y, 15], [hi_x, hi_y, 16], {'north': front, **sides})]
         proud = 14.75
     elif mount == 'decal':
         elements = [element([lo_x, lo_y, 15.75], [hi_x, hi_y, 15.75], {'north': front})]
         proud = 15.5
     elif mount == 'window':
-        elements = [element([lo_x, lo_y, .5], [hi_x, hi_y, 1.5], {'north': front, 'south': back, **sides})]
-        proud = .25
+        # 0.4.828: against the pane itself, which stands in the middle of the block before it. The signs had hung well back from the glass.
+        elements = [element([lo_x, lo_y, -6.6], [hi_x, hi_y, -5.6], {'north': front, 'south': back, **sides})]
+        proud = -6.85
     else:   # free: read from both sides
         elements = [element([lo_x, lo_y, 7.5], [hi_x, hi_y, 8.5], {'north': front, 'south': dict(front), **sides})]
         proud = 7.25
