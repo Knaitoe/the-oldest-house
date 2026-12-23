@@ -176,7 +176,7 @@ public final class PetsAndClapTests {
             server.overworld().getDataStorage().set("the_oldest_house",oldHouse);server.overworld().getDataStorage().set("the_oldest_house_labyrinth",oldData);server.overworld().getDataStorage().set("the_oldest_house_mother",oldMother);LabyrinthBuilder.clearAll();LabyrinthDoors.clearAll();
         }
     }
-    private static Fixture death,recovery,unpaid,lifeTrade,playerTrade,clapSuccess;
+    private static Fixture death,recovery,unpaid,lifeTrade,playerTrade,motherGone,clapSuccess;
     @AfterBatch(batch="clap_success0499") public static void cleanSuccess(ServerLevel l){if(clapSuccess!=null){clapSuccess.close();clapSuccess=null;}}
     @AfterBatch(batch="clap_success_full0499") public static void cleanFullSuccess(ServerLevel l){cleanSuccess(l);}
     @GameTest(template="empty",templateNamespace=TheOldestHouse.MOD_ID+"_multiplayer",batch="clap_success0499",timeoutTicks=2400)
@@ -327,6 +327,23 @@ public final class PetsAndClapTests {
             h.assertTrue(given[0].isRemoved()&&stored.contents.getUUID("UUID").equals(given[0].getUUID())&&stored.contents.getFloat("Health")==5,"the actual stray is kept, including its identity and health");
             h.assertTrue(f.level.getEntity(nextId[0]) instanceof Wolf&&!collection.holdsLivingPet(owner.getUUID())&&!collection.salved(),"the second original returns without granting a peaceful resolution");h.succeed();
         });
+    }
+    @AfterBatch(batch="mother_gone0826") public static void cleanMotherGone(ServerLevel level){if(motherGone!=null){motherGone.close();motherGone=null;}}
+    /** 0.4.826: one reader was kind to her and let her go. What is left of her, the record in her empty den, still tells the others how it ended. */
+    @GameTest(template="empty",batch="mother_gone0826",timeoutTicks=100)
+    public static void herRecordStillTellsTheOthersOnceSheHasGone(GameTestHelper h) {
+        motherGone=new Fixture(h,new BlockPos(11200,80,11200),LabyrinthPlace.MOTHER_DEN);var f=motherGone;var collection=MotherCollection.get(f.server);var registries=f.level.registryAccess();
+        var late=f.player(f.base.offset(-3,0,-4));late.setNoGravity(true);var stand=f.base.offset(-4,0,-4);late.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+        h.assertTrue(f.level.getBlockState(stand).is(net.minecraft.world.level.block.Blocks.LECTERN),"her record is on its stand");
+        Runnable bow=()->{late.setShiftKeyDown(true);late.gameMode.useItemOn(late,f.level,late.getMainHandItem(),InteractionHand.MAIN_HAND,new BlockHitResult(stand.getCenter(),Direction.UP,stand,false));late.setShiftKeyDown(false);};
+        java.util.function.BooleanSupplier told=()->WitnessAccount.has(LabyrinthData.get(f.server),late.getUUID(),WitnessAccount.Story.MOTHER);
+        bow.run();h.assertTrue(!told.getAsBoolean(),"while she is there it is she who has to be met");
+        var kind=UUID.randomUUID();var kept=collection.keepItem(new ItemStack(Items.CLOCK),registries,null,0);
+        collection.returnItem(kind,collection.claimItem(kind,kept.id,registries),registries);
+        var gift=new ItemStack(Items.STRING);gift.set(DataComponents.CUSTOM_NAME,Component.literal("A bracelet"));collection.offer(kind,gift,registries,0);collection.recordDogRecovery(kind);
+        h.assertTrue(collection.salved(),"somebody else has been kind to her");bow.run();h.assertTrue(!told.getAsBoolean(),"and she can still be met");
+        h.assertTrue(collection.banish(),"and has let her go");bow.run();
+        h.assertTrue(told.getAsBoolean(),"a reader who comes to the empty den after that has her story from her record");h.succeed();
     }
     @AfterBatch(batch="trapped_player_offering") public static void cleanPlayerTrade(ServerLevel level){if(playerTrade!=null){playerTrade.close();playerTrade=null;}}
     @GameTest(template="empty",batch="trapped_player_offering",timeoutTicks=100)

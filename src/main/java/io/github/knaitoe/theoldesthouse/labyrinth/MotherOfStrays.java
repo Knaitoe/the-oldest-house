@@ -66,6 +66,8 @@ public final class MotherOfStrays {
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     public static final BlockPos CHAIR = new BlockPos(0, 0, -12);
     public static final BlockPos SHELF_BELL = new BlockPos(4, 0, -4);
+    /** The stand by the door, with her record on it. */
+    public static final BlockPos RECORD = new BlockPos(-4, 0, -4);
     public static final String RELEASED = "the_oldest_house_mother_released";
     private static final String LITTLE_DOG = "the_oldest_house_bandaged_dog";
     private static final Map<UUID, Long> NEXT_LURK = new HashMap<>();
@@ -125,7 +127,7 @@ public final class MotherOfStrays {
             level.setBlock(base.offset(x, 8, z), Blocks.DARK_OAK_PLANKS.defaultBlockState(), FLAGS);
         galleryStairs(level,base);
         level.setBlock(base.offset(SHELF_BELL), Blocks.BELL.defaultBlockState(), FLAGS);
-        BlockPos note = base.offset(-4, 0, -4);
+        BlockPos note = base.offset(RECORD);
         level.setBlock(note, Blocks.LECTERN.defaultBlockState()
                 .setValue(LecternBlock.FACING, Direction.SOUTH).setValue(LecternBlock.HAS_BOOK, true), FLAGS);
         if (level.getBlockEntity(note) instanceof LecternBlockEntity lectern) lectern.setBook(denNote());

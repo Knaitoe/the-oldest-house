@@ -462,7 +462,9 @@ public final class WitnessAccount {
         }
         LabyrinthPlace place=LabyrinthPlaces.placeAt(origin,player.blockPosition());
         if(place==null||Story.of(place.id())==null||!player.isShiftKeyDown())return;
-        if(aftermathTarget(data,place,LabyrinthPlaces.base(origin,place),event.getPos())){
+        // 0.4.826: once somebody has let her go there is nobody in the den to meet. Her record on its stand is what is left of her.
+        boolean gone=place==LabyrinthPlace.MOTHER_DEN&&player.getMainHandItem().isEmpty()&&MotherCollection.get(player.server).banished()&&event.getPos().equals(LabyrinthPlaces.base(origin,place).offset(MotherOfStrays.RECORD));
+        if(gone||aftermathTarget(data,place,LabyrinthPlaces.base(origin,place),event.getPos())){
             resolve(player,Story.of(place.id()),"aftermath");event.setCanceled(true);event.setCancellationResult(InteractionResult.SUCCESS);
         }
     }
