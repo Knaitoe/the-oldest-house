@@ -50,6 +50,30 @@ public final class ClassicsTests {
         h.assertTrue(!use.isCanceled()&&f.l.getBlockState(at).is(Blocks.GOLD_BLOCK),"an edited block at the old seam is left to its own native interaction without reading a missing wallpaper property");
         h.assertTrue(f.own(p).equals(before)&&WitnessAccount.count(f.data(),p.getUUID())==0,"the edit neither produces a hidden original nor invents personal reading or ending credit");h.succeed();
     }
+    /**
+     * 0.4.828: each landing ran on past the room's own wall and stood two blocks deep inside the room, a bare box round the door with a gap over
+     * it. Its doorstep was a strip of wall, one lone panel sat low in each of its side walls, and its lamp hung at the height of a reader's eyes.
+     */
+    @GameTest(template="empty") public static void eachLandingEndsAtItsRoomsOwnWall(GameTestHelper h){
+        record Room(LabyrinthPlace place,int wall,int half,Block paper,Block foot,Block boards){}
+        var l=HouseTestLevel.get(h.getLevel().getServer(),HouseDimensions.INTERIOR);var b=new BlockPos(50700,80,50700);var wrong=new TreeSet<String>();
+        for(var r:List.of(new Room(LabyrinthPlace.SEANCE,-7,10,ClassicsRegistry.SEANCE_WALL.get(),ClassicsRegistry.WAINSCOT.get(),Blocks.DARK_OAK_PLANKS),
+                new Room(LabyrinthPlace.WALLPAPER_NURSERY,-6,8,ClassicsRegistry.WALLPAPER.get(),Blocks.STRIPPED_BIRCH_WOOD,Blocks.BIRCH_PLANKS))){
+            var plan=BuildBlocks.record(l,()->ClassicsRooms.build(l,b,r.place()));var name=r.place().id();
+            java.util.function.Function<BlockPos,net.minecraft.world.level.block.state.BlockState> at=rel->{var s=plan.plannedState(b.offset(rel));return s==null?Blocks.AIR.defaultBlockState():s;};
+            for(int x=-5;x<=5;x++)for(int y=0;y<=5;y++)for(int z=r.wall()-2;z<r.wall();z++)if(!at.apply(new BlockPos(x,y,z)).isAir())wrong.add(name+": the landing stands inside the room");
+            for(int x=-r.half();x<=r.half();x++)for(int y=0;y<=6;y++){
+                if(Math.abs(x)<=1&&y<=3)continue; // the doorway and its frame
+                var is=at.apply(new BlockPos(x,y,r.wall()));var ought=y==0?r.foot():y==6?r.boards():r.paper();
+                if(!is.is(ought))wrong.add(name+": "+(y==0?"the wainscot":y==6?"the cornice":"the paper")+" does not run along the whole wall round the door");
+            }
+            for(int z:new int[]{r.wall(),0})if(!at.apply(new BlockPos(0,-1,z)).is(r.boards()))wrong.add(name+": the doorstep at z "+z+" is "+at.apply(new BlockPos(0,-1,z)).getBlock());
+            for(int x:new int[]{-4,4})for(int z=r.wall()+1;z<=-1;z++)if(!at.apply(new BlockPos(x,0,z)).is(r.foot()))wrong.add(name+": the landing's wainscot has gaps");
+            int lamp=-1;for(int x=-3;x<=3;x++)for(int y=0;y<=4;y++)for(int z=r.wall()+1;z<=-1;z++)if(at.apply(new BlockPos(x,y,z)).is(Blocks.LANTERN))lamp=y;
+            if(lamp<3)wrong.add(name+": the landing's lamp hangs at "+lamp);
+        }
+        h.assertTrue(wrong.isEmpty(),wrong.size()+": "+String.join("; ",wrong));h.succeed();
+    }
     @GameTest(template="empty") public static void twoCompleteSourcesAppendAndQuotaRoundsUp(GameTestHelper h){
         h.assertTrue(LabyrinthPlace.SEANCE.slot()==40&&LabyrinthPlace.WALLPAPER_NURSERY.slot()==41&&WitnessAccount.Story.values().length==WitnessPool.SOURCES&&WitnessAccount.REQUIRED==WitnessPool.REQUIRED,"two complete native sources append without renumbering the original places");
         for(int y:new int[]{65,80,150,250})for(var place:List.of(LabyrinthPlace.SEANCE,LabyrinthPlace.WALLPAPER_NURSERY)){var o=new BlockPos(0,y,0);var b=LabyrinthPlaces.base(o,place);var slot=LabyrinthPlaces.slotBounds(o,place);h.assertTrue(b!=null&&slot.isInside(b.offset(place.room().minX(),-1,place.room().minZ()))&&slot.isInside(b.offset(place.room().maxX(),7,0)),"new native room and ceiling fit at manor height "+y);}

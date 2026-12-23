@@ -877,7 +877,7 @@ public final class ArchitectureTests {
             if(s.is(Blocks.WATER)&&(!LakeLandscape.isLake(scene)&&!LiteraryRooms.outside(scene)&&scene!=LabyrinthPlace.USHER||!l.getBlockState(at.above()).isAir()))continue;
             if(exterior&&s.is(net.minecraft.tags.BlockTags.LEAVES))continue;
             // A documented cutaway removes roofs and the near walls, not interior contents.
-            if(!exterior&&y>=0&&(x==maxX||z==maxZ||(scene==LabyrinthPlace.WALLPAPER_NURSERY&&x==9)||(scene==LabyrinthPlace.SEANCE&&z==-7&&Math.abs(x)>3)||(scene==LabyrinthPlace.WALLPAPER_NURSERY&&z==-6&&Math.abs(x)>3)))continue;
+            if(!exterior&&y>=0&&(x==maxX||z==maxZ||(scene==LabyrinthPlace.WALLPAPER_NURSERY&&x==9)||(scene==LabyrinthPlace.SEANCE&&z==-7)||(scene==LabyrinthPlace.WALLPAPER_NURSERY&&z==-6)))continue;
             if(y>=0&&((scene==LabyrinthPlace.WHALE&&x==13)||(scene==LabyrinthPlace.HOSPITAL&&x==9)
                     ||(scene==LabyrinthPlace.KAREN_ROOM&&x==9)||(scene==LabyrinthPlace.ZAMPANO_COURTYARD&&x==12&&z<=-19)))continue;
             if(!exterior&&y>2&&s.is(Blocks.BIRCH_PLANKS))continue;
