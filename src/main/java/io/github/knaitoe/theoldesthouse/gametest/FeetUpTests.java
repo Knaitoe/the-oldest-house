@@ -348,6 +348,31 @@ public final class FeetUpTests {
             h.succeed();});
     }
 
+    /** 0.4.828: the children wrote on the walls. Five of their ten marks were put a cell off them, in the air, and their faces to the wall; a house built then is put right once a reader is in it. */
+    @AfterBatch(batch="feet_up_marks") public static void marksDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="feet_up_marks",timeoutTicks=2400)
+    public static void everyChalkMarkIsOnAWallInAHouseBuiltBeforeToo(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.in;
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the house is resident"))
+        .thenExecute(()->{
+            onTheWalls(h,l,b);
+            for(int i:new int[]{1,2,4,6,7})l.setBlock(b.offset(FeetUpRooms.CHALK_MARKS.get(i).at()),Blocks.AIR.defaultBlockState(),3);
+            adrift(l,b,-5,2,-7,Direction.NORTH,FeetUpBlock.CHALK_ARROW);adrift(l,b,-8,2,0,Direction.SOUTH,FeetUpBlock.CHALK_SCRAWL);adrift(l,b,1,7,-25,Direction.NORTH,FeetUpBlock.CHALK_BASE);
+            adrift(l,b,-6,7,-25,Direction.NORTH,FeetUpBlock.CHALK_BASE);adrift(l,b,-7,7,-14,Direction.SOUTH,FeetUpBlock.CHALK_SCRAWL);
+            stand(f,"chalk_reader",FeetUpRooms.BIG_CHAIR);
+        }).thenWaitUntil(()->onTheWalls(h,l,b)).thenSucceed();
+    }
+    private static void adrift(ServerLevel l,BlockPos b,int x,int y,int z,Direction facing,int stage){l.setBlock(b.offset(x,y,z),FeetUpBlock.of(FeetUpBlock.Kind.CHALK,facing,stage),3);}
+    /** Each mark where the list has it, a wall behind it, and no other mark in the house. */
+    private static void onTheWalls(GameTestHelper h,ServerLevel l,BlockPos b){
+        for(var mark:FeetUpRooms.CHALK_MARKS){
+            var at=b.offset(mark.at());var behind=at.relative(mark.facing().getOpposite());
+            h.assertTrue(l.getBlockState(at)==FeetUpBlock.of(FeetUpBlock.Kind.CHALK,mark.facing(),mark.stage()),"chalk at "+mark.at()+", not "+l.getBlockState(at));
+            h.assertTrue(l.getBlockState(behind).isFaceSturdy(l,behind,mark.facing()),"a wall to write on behind the mark at "+mark.at()+", not "+l.getBlockState(behind));
+        }
+        int marks=0;for(var at:BlockPos.betweenClosed(b.offset(-10,0,-26),b.offset(10,13,0)))if(FeetUpBlock.is(l.getBlockState(at),FeetUpBlock.Kind.CHALK))marks++;
+        h.assertTrue(marks==FeetUpRooms.CHALK_MARKS.size(),"no mark but these: "+marks);
+    }
     /** 0.4.383: one stub of the children's chalk from the attic jar for a reader who reached it; carried in the House, a short fall costs nothing. */
     @GameTest(template="empty",batch="feet_up_chalk",timeoutTicks=2400)
     public static void theAtticJarGivesOneStubAndItKeepsAShortFallFree(GameTestHelper h){

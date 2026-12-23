@@ -524,6 +524,11 @@ def fitting_models():
     m['pot_0'] = model([element([4, 6, 4], [12, 12, 12], {'all': 'p'}, uv={'north': side, 'south': side, 'east': side, 'west': side, 'up': base, 'down': base}),
                         element([5, 12, 7.5], [11, 13, 8.5], {'all': 'i'}), element([7.5, 13, 7.5], [8.5, 16, 8.5], {'all': 'i'})], {'p': 'pot', 'i': 'iron'}, 'pot')
     m['pot_rail_0'] = model([element([0, 12, 6], [16, 14, 10], {'all': 'i'}), element([7.5, 0, 7.5], [8.5, 12, 8.5], {'all': 'i'})], {'i': 'iron'}, 'iron')
+    # 0.4.828: hung from the ceiling a cell over it, by a yoke that stands off to both sides of whoever goes along the pots.
+    for stage, x in ((1, 2), (2, 13)):
+        long = {'north': [7, 0, 8, 16], 'south': [7, 0, 8, 16], 'east': [7, 0, 8, 16], 'west': [7, 0, 8, 16], 'up': [7, 7, 8, 8], 'down': [7, 7, 8, 8]}
+        rods = [element([x, 15, z], [x + 1, 32, z + 1], {'all': 'i'}, uv=long) for z in (1, 14)]
+        m[f'pot_rail_{stage}'] = model(m['pot_rail_0']['elements'] + [element([x, 14, 1], [x + 1, 15, 15], {'all': 'i'})] + rods, {'i': 'iron'}, 'iron')
     m['cage_0'] = cube('cage', up='board', down='board')
     m['window_seat_0'] = model([element([0, 0, 0], [16, 8, 16], {'all': 's', 'up': 'c'})], {'s': 'seat_panel', 'c': 'cushion'}, 'cushion')
     m['counter_0'] = model([element([0, 0, 0], [16, 15, 16], {'all': 's', 'north': 'f', 'up': 't'})], {'s': 'counter_side', 'f': 'counter_front', 't': 'counter_top'}, 'counter_front')
@@ -590,7 +595,7 @@ def textures():
 
 KINDS = ['loose_board', 'mattress', 'pot', 'pot_rail', 'cage', 'window_seat', 'counter', 'stove', 'fridge', 'press', 'lamp', 'floor_lamp', 'ceiling_light', 'bath',
          'rules_page', 'notebook', 'chalk', 'tally', 'blankets', 'cobweb_corner', 'chalk_jar']
-STAGES = {'loose_board': 2, 'fridge': 2, 'press': 2, 'lamp': 2, 'ceiling_light': 2, 'bath': 2, 'floor_lamp': 3, 'chalk': 4, 'chalk_jar': 2}
+STAGES = {'loose_board': 2, 'fridge': 2, 'press': 2, 'lamp': 2, 'ceiling_light': 2, 'bath': 2, 'floor_lamp': 3, 'pot_rail': 3, 'chalk': 4, 'chalk_jar': 2}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 
 

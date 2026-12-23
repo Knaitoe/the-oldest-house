@@ -204,7 +204,7 @@ public final class FeetUp {
         if(!h.loaded){h.loaded=true;h.fallenAt.clear();for(long at:w.getLongArray(FALLEN))h.fallenAt.add(BlockPos.of(at));}
         if(readers.isEmpty()){if(h.occupiedLast&&h.lastBase!=null){reset(l,h,h.lastBase,w);world(s,h.place,w);}h.occupiedLast=false;return;}
         // 0.4.767: the lamps are found once and remembered by where they stand; a house found at another base looks again.
-        h.occupiedLast=true;if(!b.equals(h.lastBase))h.lamps=null;h.lastBase=b;
+        h.occupiedLast=true;if(!b.equals(h.lastBase)){h.lamps=null;marks(l,b);}h.lastBase=b;
         long clock=w.getLong(CLOCK)+1;w.putLong(CLOCK,clock);
         for(var p:readers)reader(p,l,h,b,w,clock,readers);
         boards(l,h,b,readers,w);fan(l,h,b,readers);lift(l,h,b,readers,w);help(l,h,b,w);
@@ -339,6 +339,12 @@ public final class FeetUp {
     }
 
     // ------------------------------------------------------------------------------------------------ the house
+    /** 0.4.828: the children wrote on the walls. In a house built before, five of the marks hung in the air or turned their backs to the room. */
+    private static void marks(ServerLevel l,BlockPos b){
+        for(var at:FeetUpRooms.CHALK_ADRIFT)if(FeetUpBlock.is(l.getBlockState(b.offset(at)),FeetUpBlock.Kind.CHALK))l.setBlock(b.offset(at),Blocks.AIR.defaultBlockState(),F);
+        for(var mark:FeetUpRooms.CHALK_MARKS){var at=b.offset(mark.at());var there=l.getBlockState(at);var chalk=FeetUpBlock.of(FeetUpBlock.Kind.CHALK,mark.facing(),mark.stage());
+            if(there!=chalk&&(there.isAir()||FeetUpBlock.is(there,FeetUpBlock.Kind.CHALK)))l.setBlock(at,chalk,F);}
+    }
     /** The parlour door: shut on the voices, thrown open when a reader is out. */
     static void parlour(ServerLevel l,BlockPos b,boolean open){var at=b.offset(FeetUpRooms.PARLOUR_DOOR);var s=l.getBlockState(at);if(s.getBlock() instanceof DoorBlock d&&s.getValue(DoorBlock.OPEN)!=open)d.setOpen(null,l,s,at,open);}
     /** Every lamp in the house, found once. */

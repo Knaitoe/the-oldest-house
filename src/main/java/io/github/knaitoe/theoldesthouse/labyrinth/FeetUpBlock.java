@@ -43,8 +43,8 @@ public final class FeetUpBlock extends HorizontalDirectionalBlock {
     public static BlockState of(Kind kind,Direction facing){return of(kind,facing,0);}
     public static BlockState of(Kind kind,Direction facing,int stage){return FeetUpRegistry.FITTING.get().defaultBlockState().setValue(KIND,kind).setValue(FACING,facing).setValue(STAGE,stage);}
     public static boolean is(BlockState s,Kind kind){return s.is(FeetUpRegistry.FITTING.get())&&s.getValue(KIND)==kind;}
-    /** Which stages a kind is drawn in: the two halves, a lamp lit or out (the floor lamp: its base, its shade lit, its shade out), the bath's two ends, the four chalk words; a loose board that has fallen lies flat (1); the chalk jar with its stubs, or empty (1). */
-    public static int stages(Kind k){return switch(k){case LOOSE_BOARD,FRIDGE,PRESS,LAMP,CEILING_LIGHT,BATH,CHALK_JAR->2;case FLOOR_LAMP->3;case CHALK->4;default->1;};}
+    /** Which stages a kind is drawn in: the two halves, a lamp lit or out (the floor lamp: its base, its shade lit, its shade out), the bath's two ends, the four chalk words, the pots' rail (1 hung from the ceiling at its left end, 2 at its right); a loose board that has fallen lies flat (1); the chalk jar with its stubs, or empty (1). */
+    public static int stages(Kind k){return switch(k){case LOOSE_BOARD,FRIDGE,PRESS,LAMP,CEILING_LIGHT,BATH,CHALK_JAR->2;case FLOOR_LAMP,POT_RAIL->3;case CHALK->4;default->1;};}
     @Override protected MapCodec<? extends HorizontalDirectionalBlock> codec(){return CODEC;}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(FACING,KIND,STAGE);}
     public static int light(BlockState s){

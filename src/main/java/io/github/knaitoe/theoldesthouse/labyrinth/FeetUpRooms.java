@@ -76,15 +76,17 @@ public final class FeetUpRooms {
     public record Chalk(BlockPos at,Direction facing,int stage,int line){}
     public static final List<Chalk> CHALK_MARKS=List.of(
         new Chalk(new BlockPos(-4,1,-6),Direction.WEST,FeetUpBlock.CHALK_BASE,0),      // the big chair
-        new Chalk(new BlockPos(-5,2,-7),Direction.NORTH,FeetUpBlock.CHALK_ARROW,1),    // JUMP FROM THE ARM NOT THE SEAT
-        new Chalk(new BlockPos(-8,2,0),Direction.SOUTH,FeetUpBlock.CHALK_SCRAWL,2),    // DON'T LOOK AT THE CHAIRS
+        new Chalk(new BlockPos(-5,2,-8),Direction.SOUTH,FeetUpBlock.CHALK_ARROW,1),    // JUMP FROM THE ARM NOT THE SEAT
+        new Chalk(new BlockPos(-8,2,0),Direction.NORTH,FeetUpBlock.CHALK_SCRAWL,2),    // DON'T LOOK AT THE CHAIRS
         new Chalk(new BlockPos(10,1,-5),Direction.WEST,FeetUpBlock.CHALK_BASE,0),      // the sideboard
-        new Chalk(new BlockPos(1,7,-25),Direction.NORTH,FeetUpBlock.CHALK_BASE,0),     // the window seat (on the back wall)
+        new Chalk(new BlockPos(1,7,-26),Direction.SOUTH,FeetUpBlock.CHALK_BASE,0),     // the window seat (on the back wall)
         new Chalk(new BlockPos(2,7,-15),Direction.WEST,FeetUpBlock.CHALK_SCRAWL,3),    // SNEAK ON THE RAIL
-        new Chalk(new BlockPos(-6,7,-25),Direction.NORTH,FeetUpBlock.CHALK_BASE,0),    // the children's bed
-        new Chalk(new BlockPos(-7,7,-14),Direction.SOUTH,FeetUpBlock.CHALK_SCRAWL,4),  // THE BOARDS GO. KEEP GOING
+        new Chalk(new BlockPos(-6,7,-26),Direction.SOUTH,FeetUpBlock.CHALK_BASE,0),    // the children's bed
+        new Chalk(new BlockPos(-8,7,-16),Direction.NORTH,FeetUpBlock.CHALK_SCRAWL,4),  // THE BOARDS GO. KEEP GOING
         new Chalk(new BlockPos(2,8,-4),Direction.WEST,FeetUpBlock.CHALK_BASE,0),       // the press
         new Chalk(new BlockPos(2,8,-3),Direction.WEST,FeetUpBlock.CHALK_WAIT,5));      // WAIT FOR ME
+    /** 0.4.828: where four of them hung before, in the air a cell or more off their wall. A house that still has them there is put right (FeetUp.marks). */
+    static final List<BlockPos> CHALK_ADRIFT=List.of(new BlockPos(-5,2,-7),new BlockPos(1,7,-25),new BlockPos(-6,7,-25),new BlockPos(-7,7,-14));
     /**
      * The required line, each cell the reader stands on, from the big chair to the press, with the helping chairs where
      * they stop. Arches and the ladder are not footings: the game goes through them in the air.
@@ -181,7 +183,7 @@ public final class FeetUpRooms {
         box(l,b,EAST_X0,0,FRONT_Z0,EAST_X1,4,0,Blocks.AIR);box(l,b,EAST_X0,-1,FRONT_Z0,EAST_X1,-1,0,mat("floor"));
         arch(l,b,3,0,-5,3,-4);
         furniture(l,b,4,0,-5,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.WEST);
-        for(int x=5;x<=9;x++){set(l,b,x,0,-4,HouseholdFurnitureBlock.table(x,-4,5,-4,9,-4));furniture(l,b,x,0,-3,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.SOUTH);furniture(l,b,x,0,-5,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.NORTH);}
+        for(int x=5;x<=9;x++){set(l,b,x,0,-4,HouseholdFurnitureBlock.table(x,-4,5,-4,9,-4));furniture(l,b,x,0,-3,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.NORTH);furniture(l,b,x,0,-5,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.SOUTH);}
         LiteraryRooms.prop(l,b,FAN,LiteraryPropBlock.Kind.FAN,Direction.NORTH);set(l,b,7,3,-4,Blocks.CHAIN.defaultBlockState());set(l,b,7,4,-4,Blocks.CHAIN.defaultBlockState());
         furniture(l,b,10,0,-3,HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.WEST);furniture(l,b,SIDEBOARD.getX(),0,SIDEBOARD.getZ(),HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.WEST);fit(l,b,10,1,-3,LAMP,Direction.WEST);
         set(l,b,HELP_B_FAR,chairHelperState());
@@ -193,7 +195,8 @@ public final class FeetUpRooms {
         for(int z=-12;z>=-17;z--)if(z!=STOVE_AT.getZ())fit(l,b,10,0,z,COUNTER,Direction.WEST);
         set(l,b,STOVE_AT,FeetUpBlock.of(STOVE,Direction.WEST));
         tall(l,b,10,0,-18,FRIDGE,Direction.WEST);
-        for(int x=4;x<=9;x++){fit(l,b,x,3,-18,POT_RAIL,Direction.EAST);fit(l,b,x,2,-18,POT,Direction.NORTH);}
+        // One rail over the pots, hung from the ceiling at both ends and in the middle.
+        for(int x=4;x<=9;x++){fit(l,b,x,3,-18,POT_RAIL,Direction.NORTH,x==4?1:x==6||x==9?2:0);fit(l,b,x,2,-18,POT,Direction.NORTH);}
         fit(l,b,7,4,-14,CEILING_LIGHT,Direction.NORTH);fit(l,b,7,4,-22,CEILING_LIGHT,Direction.NORTH);
         // The shaft: the wall cell hollow from the kitchen floor to above the landing, the cage resting at the bottom of its travel.
         box(l,b,SHAFT_X,0,SHAFT_Z,SHAFT_X,7,SHAFT_Z,Blocks.AIR);set(l,b,SHAFT_X,-1,SHAFT_Z,mat("brick").defaultBlockState());
@@ -256,7 +259,7 @@ public final class FeetUpRooms {
         for(int x=-1;x<=1;x++)set(l,b,x,11,-23,FeetUpBlock.of(BLANKETS,Direction.NORTH));
         furniture(l,b,0,11,-22,HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.SOUTH);set(l,b,NOTEBOOK_AT,FeetUpBlock.of(NOTEBOOK,Direction.SOUTH));
         set(l,b,CHALK_JAR_AT,FeetUpBlock.of(CHALK_JAR,Direction.SOUTH,0));
-        fit(l,b,-1,12,-22,LAMP,Direction.SOUTH,1);
+        furniture(l,b,-1,11,-22,HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE,Direction.SOUTH);fit(l,b,-1,12,-22,LAMP,Direction.SOUTH,1);
         fit(l,b,-1,12,-26,TALLY,Direction.SOUTH);
         // Cobwebs in the attic's corners (the web hangs across the cell's corner behind its facing) and two under the roof.
         set(l,b,-10,13,-26,FeetUpBlock.of(COBWEB_CORNER,Direction.SOUTH));set(l,b,10,13,-26,FeetUpBlock.of(COBWEB_CORNER,Direction.WEST));
