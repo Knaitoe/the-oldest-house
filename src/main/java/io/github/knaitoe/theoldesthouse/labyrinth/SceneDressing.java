@@ -59,7 +59,6 @@ final class SceneDressing {
             case CHILD_ROOM -> new Theme(Blocks.PINK_CARPET, List.of(DRAWERS, STOOL), List.of(TOYS, BOOKS), List.of(FRAME), false, false, false);
             case CRIMSON_HALL -> new Theme(null, List.of(FLORAL, BEDSIDE), List.of(VASE, TEA, BOTTLES), List.of(FRAME, CLOCK), true, true, false);
             case BLY_ROUTE -> new Theme(Blocks.GREEN_CARPET, List.of(DRAWERS, BEDSIDE, CANE), List.of(BOOKS, VASE, LAMP), List.of(FRAME, COAT), false, false, false);
-            case ELK_FAN -> new Theme(Blocks.GRAY_CARPET, List.of(DRAWERS, GREEN), List.of(BOTTLES, CRATE), List.of(COAT), false, false, false);
             case CONFESSION -> new Theme(Blocks.RED_CARPET, List.of(DESK, GREEN), List.of(BOOKS, INK, LAMP), List.of(FRAME, CLOCK), true, true, false);
             case GHOSTS_SET -> new Theme(null, List.of(FORMICA, KITCHEN), List.of(FILES, CRATE, INK), List.of(), false, false, false);
             case HOSPITAL -> new Theme(null, List.of(BEDSIDE, RADIATOR, CANE), List.of(MEDICAL, TOWELS, VASE), List.of(CLOCK), false, false, false);

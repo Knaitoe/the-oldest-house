@@ -114,7 +114,7 @@ public final class VignetteInteriors {
  private static boolean loaded(ServerLevel l,AABB a){
   for(int x=(int)Math.floor(a.minX)>>4;x<=((int)Math.ceil(a.maxX)-1)>>4;x++)for(int z=(int)Math.floor(a.minZ)>>4;z<=((int)Math.ceil(a.maxZ)-1)>>4;z++)if(!Chunks.chunk(l,x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return false;return true;
  }
- private static boolean vacant(ServerLevel l,AABB a){return l.players().stream().noneMatch(p->a.inflate(24).intersects(p.getCamera().getBoundingBox()));}
+ private static boolean vacant(ServerLevel l,AABB a){return SceneReview.vacant(l,a);}
  /** At most 256 visits or 3ms per tick. Modified cells and all BEs are skipped, never rebuilt or restocked. */
  public static boolean step(ServerLevel l,BlockPos o,LabyrinthPlace p){
   if(!applies(p))return true;var d=LabyrinthData.get(l.getServer());if(d.state(STATE).getBoolean(key(o,p)))return true;

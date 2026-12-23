@@ -49,7 +49,7 @@ public final class ArchitectureTests {
         for(var p:List.of(LabyrinthPlace.RED_ROOM,LabyrinthPlace.MODEL_HOME,LabyrinthPlace.HOTEL,LabyrinthPlace.HOTEL_GROUNDS,LabyrinthPlace.HOSPITAL,LabyrinthPlace.KAREN_ROOM,
                 LabyrinthPlace.ZAMPANO_COURTYARD,LabyrinthPlace.BARN_WELL,LabyrinthPlace.WAY_OUT,LabyrinthPlace.NIGHTCLUB,LabyrinthPlace.SILO,LabyrinthPlace.BACKSEAT,
                 LabyrinthPlace.CHILD_ROOM,LabyrinthPlace.MASQUE,LabyrinthPlace.BLY_ROUTE,LabyrinthPlace.USHER,LabyrinthPlace.WINCHESTER,LabyrinthPlace.WHEEL,LabyrinthPlace.GHOSTS_SET,
-                LabyrinthPlace.MAPPING_INTERIOR,LabyrinthPlace.DEVILS_ROCK,LabyrinthPlace.ELK_LOT,LabyrinthPlace.THREE_FINGERS,LabyrinthPlace.MOVIE_NIGHT,LabyrinthPlace.COSTUME_NIGHT,
+                LabyrinthPlace.MAPPING_INTERIOR,LabyrinthPlace.DEVILS_ROCK,LabyrinthPlace.ELK_LOT,LabyrinthPlace.ELK_FAN,LabyrinthPlace.THREE_FINGERS,LabyrinthPlace.MOVIE_NIGHT,LabyrinthPlace.COSTUME_NIGHT,
                 LabyrinthPlace.WINTER_LAKE,LabyrinthPlace.LAKE_HOUSE,LabyrinthPlace.LAKE_HOUSE_EMPTY,LabyrinthPlace.BORRASCA,LabyrinthPlace.FAMILY_COPY,LabyrinthPlace.OLD_CABIN,
                 LabyrinthPlace.WHISTLERS,LabyrinthPlace.WORK_PRINT,LabyrinthPlace.POLAROID_TRAIL,LabyrinthPlace.LEFT_RIGHT,LabyrinthPlace.DEAD_AIR,LabyrinthPlace.PITT,
                 LabyrinthPlace.POLYBIUS,LabyrinthPlace.REPLACEMENT,LabyrinthPlace.LAST_SWIMMER,LabyrinthPlace.VACANT_POSSESSION,LabyrinthPlace.PEOPLE_LIGHTS,LabyrinthPlace.MARSH_SUPPER,LabyrinthPlace.THE_DRAWING,LabyrinthPlace.CORNER_HOUSE,LabyrinthPlace.BLACK_CITY,LabyrinthPlace.KEPT,LabyrinthPlace.LAST_ORDERS,LabyrinthPlace.BIKE_NIGHT,LabyrinthPlace.PELL_HOUSE,LabyrinthPlace.ONES_INSIDE,LabyrinthPlace.TALL_GRASS,LabyrinthPlace.GROWING_THINGS,LabyrinthPlace.LAST_CROSSING,LabyrinthPlace.PINEHOOK,LabyrinthPlace.PLACE_FOR_YOU,LabyrinthPlace.SECOND_PERSON,LabyrinthPlace.DEER_ROAD,LabyrinthPlace.STATE_ROUTE,LabyrinthPlace.UNTIL_EVENING,LabyrinthPlace.TETHER,LabyrinthPlace.REPAIR_VISIT,LabyrinthPlace.OTHER_PLATFORM,LabyrinthPlace.NIGHT_COLLECTION,LabyrinthPlace.GOOD_NIGHT_OUT,LabyrinthPlace.OFF_SEASON,LabyrinthPlace.HE_DID_IT,LabyrinthPlace.HALLWAY_END))
@@ -58,7 +58,7 @@ public final class ArchitectureTests {
             h.assertTrue(p.authored(),p.id()+" belongs to a family built whole");
         for(var p:VignetteInteriors.PLACES)h.assertTrue(!p.authored(),"the old refit names only dressed rooms: "+p.id());
         for(var p:PlaytestScenery130.PLACES)h.assertTrue(!p.authored(),"the 0.4.130 furnishing names only dressed rooms: "+p.id());
-        h.assertTrue(whole>0&&dressed==61,"the dressed rooms are the older halls, hazards and scenes ("+dressed+"), the rest are built whole ("+whole+")");
+        h.assertTrue(whole>0&&dressed==60,"the dressed rooms are the older halls, hazards and scenes ("+dressed+"), the rest are built whole ("+whole+")");
         h.succeed();
     }
 
@@ -450,7 +450,8 @@ public final class ArchitectureTests {
         h.assertTrue(town.getBlockState(gap.above()).is(DrownedTownRegistry.FIXTURE.get())&&!town.noCollision(null,new AABB(gap.getX()+.2,gap.getY()+.01,gap.getZ()+.2,gap.getX()+.8,gap.getY()+1.8,gap.getZ()+.8))
             &&town.noCollision(null,new AABB(gap.getX()+.11,gap.getY()+.01,gap.getZ()+.03,gap.getX()+.89,gap.getY()+.95,gap.getZ()+.97)),"the bleachers leave a gap only the witch fits under");
         var interior=HouseTestLevel.get(server);var trailer=LabyrinthPlaces.base(origin,LabyrinthPlace.GOATMAN);var hut=LabyrinthPlaces.base(origin,LabyrinthPlace.HOLLOWAY_CAMP);var archive=LabyrinthPlaces.base(origin,LabyrinthPlace.ZAMPANO_COURTYARD);
-        h.assertTrue(interior.getBlockState(trailer.offset(0,7,-65)).is(io.github.knaitoe.theoldesthouse.labyrinth.RoomShell.TRAILER_ROOF.get())&&interior.getBlockState(trailer.offset(5,0,-51)).is(Blocks.IRON_BARS),"the trailer has a stepped metal roof and a physical tow frame");
+        var ridge=interior.getBlockState(trailer.offset(0,6,-65));
+        h.assertTrue(ridge.is(io.github.knaitoe.theoldesthouse.labyrinth.RoomShell.TRAILER_ROOF.get())&&ridge.getValue(SlabBlock.TYPE)==net.minecraft.world.level.block.state.properties.SlabType.DOUBLE&&interior.getBlockState(trailer.offset(5,0,-51)).is(Blocks.IRON_BARS),"the trailer has a stepped metal roof and a physical tow frame");
         // 0.4.382: the trailer wears its own skin. Every wall block faces away from the trailer, the roof is its own sheet over the
         // whole, and the floor is linoleum; no vanilla terracotta, concrete, iron or smooth stone is left in its walls, roof or floor.
         int[] skin=new int[3];List<String> vanilla=new ArrayList<>();
@@ -466,7 +467,7 @@ public final class ArchitectureTests {
             if(state.is(Blocks.WHITE_TERRACOTTA)||state.is(Blocks.LIGHT_GRAY_TERRACOTTA)||state.is(Blocks.CYAN_TERRACOTTA)||state.is(Blocks.IRON_BLOCK)
                     ||state.is(Blocks.LIGHT_GRAY_CONCRETE)||state.is(Blocks.WHITE_CONCRETE)||state.is(Blocks.SMOOTH_STONE_SLAB))vanilla.add(x+","+y+","+z+"="+state.getBlock());
         }
-        h.assertTrue(skin[0]>300&&skin[1]>600&&skin[2]>150&&vanilla.isEmpty(),"the trailer wears its own walls, roof and floor (walls "+skin[0]+", roof "+skin[1]+", floor "+skin[2]+"; vanilla left "+vanilla.size()+(vanilla.isEmpty()?"":", first "+vanilla.getFirst())+")");
+        h.assertTrue(skin[0]>300&&skin[1]==17*23&&skin[2]>150&&vanilla.isEmpty(),"the trailer wears its own walls, roof and floor (walls "+skin[0]+", roof "+skin[1]+", floor "+skin[2]+"; vanilla left "+vanilla.size()+(vanilla.isEmpty()?"":", first "+vanilla.getFirst())+")");
         h.assertTrue(interior.getBlockState(hut.offset(3,3,0)).is(Blocks.STRIPPED_SPRUCE_LOG)&&!interior.getBlockState(hut.offset(0,8,-5)).isAir(),"the dugout has a braced entry and an earth-covered roof");
         // 0.4.201: Zampano's court is one apartment building, built whole: galleries on posts down both wings, a hood over his
         // door, the upper storey's windows, and no exterior pass of its own.

@@ -34,7 +34,15 @@ public final class SceneReview {
     private static String key(BlockPos o,LabyrinthPlace p){return o.asLong()+":"+p.id();}
     private static boolean loaded(ServerLevel l,AABB a){for(int x=(int)Math.floor(a.minX)>>4;x<=((int)Math.ceil(a.maxX)-1)>>4;x++)
         for(int z=(int)Math.floor(a.minZ)>>4;z<=((int)Math.ceil(a.maxZ)-1)>>4;z++)if(!Chunks.chunk(l,x,z)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(x,z)))return false;return true;}
-    private static boolean vacant(ServerLevel l,AABB a){return l.players().stream().noneMatch(p->a.inflate(24).intersects(p.getCamera().getBoundingBox()));}
+    /**
+     * Whether nobody can see this ground change. Out of doors that is twenty-four blocks. Indoors the House's rooms are closed boxes in
+     * solid rock, and only somebody in the room itself can. 0.4.827: twenty-four were asked for there too, and a reader in the next room
+     * up or down, whose floor is twenty-four blocks off, kept a new room from ever being finished (the last two passes, and the shells').
+     */
+    static boolean vacant(ServerLevel l,AABB a){
+        double near=l.dimension()==io.github.knaitoe.theoldesthouse.house.HouseDimensions.INTERIOR?0:24;
+        return l.players().stream().noneMatch(p->a.inflate(near).intersects(p.getCamera().getBoundingBox()));
+    }
     private static boolean safe(ServerLevel l,BlockPos at,BlockState next){
         var before=BuildBlocks.state(l,at);if(l.getBlockEntity(at)!=null)return false;
         var old=before.getCollisionShape(l,at);var fresh=next.getCollisionShape(l,at);

@@ -70,6 +70,28 @@ public final class SceneReviewTests {
     @AfterBatch(batch="review_farm_migration") public static void farmMigrationDone(ServerLevel l){cleanup();}
     @AfterBatch(batch="review_farm_edges") public static void farmEdgesDone(ServerLevel l){cleanup();}
     @AfterBatch(batch="review_well_pause") public static void wellPauseDone(ServerLevel l){cleanup();}
+    @AfterBatch(batch="review_next_room0827") public static void nextRoomDone(ServerLevel l){cleanup();}
+
+    /**
+     * 0.4.827: a room is finished while a reader stands in the next one. The House's rooms lie one over the other, twenty-four blocks
+     * from floor to floor, and the last two passes over a new room were left out for good when a reader was within twenty-four blocks of
+     * it, rock between them or not: the miniatures' room kept a lectern standing on its bedside table.
+     */
+    @GameTest(template="empty",batch="review_next_room0827",timeoutTicks=2400)
+    public static void aRoomIsFinishedThoughAReaderStandsInTheOneAboveIt(GameTestHelper h){run(h,LabyrinthPlace.MINIATURES,559500,f->{
+        var reader=f.player("review_next_room");f.at(reader,.5,24,-12.5);
+        LiteraryRooms.build(f.level,f.base,f.place);SceneReview.fresh(f.level,f.origin,f.place);
+        var last=SceneHuntReview.prepareFresh(f.level,f.origin,f.place);
+        h.assertTrue(last!=null,"a reader in the room above keeps this one from being finished");
+        h.startSequence().thenWaitUntil(()->h.assertTrue(last.tick(),"the last pass is being laid")).thenExecute(()->{
+            var paper=f.level.getBlockState(f.base.offset(LiteraryRooms.source(f.place)));
+            h.assertTrue(paper.is(HouseBlocks.VIGNETTE_DETAIL.get()),"its paper lies on its table, where a lectern stood: "+paper);
+            // Somebody in the room itself still keeps every pass out of it.
+            SceneHuntReview.forget(f.level.getServer(),f.origin,f.place);f.at(reader,.5,0,-12.5);
+            h.assertTrue(SceneHuntReview.prepareFresh(f.level,f.origin,f.place)==null,"nothing in a room changes round a reader who is in it");
+            f.done();
+        });
+    });}
 
     @GameTest(template="empty",batch="review_books",timeoutTicks=2400)
     public static void realShelfQuillAndLaidOriginalRemainPrivateThroughSpeechAndRecovery(GameTestHelper h){run(h,LabyrinthPlace.CONFESSION,552000,f->{
@@ -274,24 +296,25 @@ public final class SceneReviewTests {
 
     @GameTest(template="empty",batch="review_fan_supply",timeoutTicks=2400)
     public static void compactFanRoomOffersOneFiniteBulbAndItsOriginalReadingThroughACustomSurface(GameTestHelper h){run(h,LabyrinthPlace.ELK_FAN,554500,f->{
-        LiteraryRooms.build(f.level,f.base,f.place);SceneReview.apply(f.level,f.base,f.place);SceneHuntReview.apply(f.level,f.origin,f.place);
+        LiteraryRooms.build(f.level,f.base,f.place);
         var owner=f.player("review_fan_builder");var peer=f.player("review_fan_peer");LiteraryVignettes.onArrive(owner,f.place);
         f.click(owner,SceneHuntReview.TOOLS);f.click(owner,SceneHuntReview.TOOLS);
         h.assertTrue(owner.getInventory().countItem(LiteraryRegistry.LIGHTBULB.get())==1&&owner.getInventory().countItem(Items.OAK_PLANKS)==0,"the real tool tray gives one original replacement bulb and no boards");
         owner.getInventory().clearContent();f.click(owner,SceneHuntReview.TOOLS);
         h.assertTrue(owner.getInventory().countItem(LiteraryRegistry.LIGHTBULB.get())==0&&owner.getInventory().countItem(Items.OAK_PLANKS)==0,"depleting the original bulb cannot refill the tray");
-        h.assertTrue(f.level.getBlockState(f.base.offset(-9,2,-19)).is(LiteraryRegistry.SIDING.get())&&f.level.getBlockState(f.base.offset(LiteraryRooms.FAN)).is(LiteraryRegistry.PROP.get()),"the new compact wall preserves the actual fan interaction address");
+        h.assertTrue(f.level.getBlockState(f.base.offset(-9,2,-19)).is(ElkFanRegistry.material("paper"))&&f.level.getBlockState(f.base.offset(LiteraryRooms.FAN)).is(LiteraryRegistry.PROP.get()),"the papered room preserves the actual fan interaction address");
         f.source(owner);h.assertTrue(f.own(owner).getBoolean("Read_Source")&&!f.own(peer).getBoolean("Read_Source")&&WitnessAccount.count(f.data(),owner.getUUID())==0,"the themed source still opens the personal original and arrival supplies confer no resolution");f.done();
     });}
 
     /**
-     * 0.4.826: the fan room's last pass lays a second set of walls inside the first. The wall across the back shut the way on away behind
+     * 0.4.826: the fan room's last pass laid a second set of walls inside the first. The wall across the back shut the way on away behind
      * it, and the one across the front stopped a block short at both ends: a reader found their way out, if at all, by squeezing round
-     * behind the set. What already stood in the walls' line stayed there, each thing in a hole of its own.
+     * behind the set. What already stood in the walls' line stayed there, each thing in a hole of its own. Since 0.4.827 the room is built
+     * whole, and the same is asked of it.
      */
     @GameTest(template="empty",batch="review_fan_way_on",timeoutTicks=2400)
     public static void theFanRoomsWayOnOpensOffTheRoomItself(GameTestHelper h){run(h,LabyrinthPlace.ELK_FAN,555500,f->{
-        var l=f.level;h.assertTrue(LabyrinthBuilder.buildOne(l.getServer(),f.place)&&f.data().state(SceneHuntReview.STATE).getBoolean(f.origin.asLong()+":"+f.place.id()),"the room is built as play builds it, its last pass with it");
+        var l=f.level;h.assertTrue(LabyrinthBuilder.buildOne(l.getServer(),f.place),"the room is built as play builds it");
         h.assertTrue(l.getBlockState(f.base.offset(4,0,-28)).getBlock() instanceof DoorBlock,"the way on stands in the far wall");
         // Where somebody on their feet gets to from the middle of the room, and from the hall one comes in by. The floor is flat.
         var room=walked(f,new BlockPos(0,0,-10));var hall=walked(f,new BlockPos(0,0,-3));
@@ -301,13 +324,27 @@ public final class SceneReviewTests {
         var holes=new ArrayList<String>();
         java.util.function.Consumer<BlockPos> whole=rel->{var s=l.getBlockState(f.base.offset(rel));if(!s.isCollisionShapeFullBlock(l,f.base.offset(rel)))holes.add(rel.toShortString()+" "+s.getBlock().getDescriptionId());};
         for(int y=0;y<=8;y++){
-            for(int z=-25;z<=-7;z++)for(int x:new int[]{-9,9})whole.accept(new BlockPos(x,y,z));
+            // Behind the fire the wall stands a block further back.
+            for(int z=-25;z<=-7;z++)for(int x:new int[]{-9,9})whole.accept(new BlockPos(x==9&&y<2&&Math.abs(z+19)<2?10:x,y,z));
             for(int x=-10;x<=10;x++)if(Math.abs(x)>1||y>2)whole.accept(new BlockPos(x,y,-7));
             for(int x=-9;x<=9;x++)if(x<3||x>5||y>2)whole.accept(new BlockPos(x,y,-25));
         }
         for(int x=-8;x<=8;x++)for(int z=-24;z<=-8;z++)whole.accept(new BlockPos(x,8,z));
         h.assertTrue(holes.isEmpty(),"the room's walls and ceiling are whole: "+holes);
         f.done();
+    });}
+
+    /** 0.4.827: in the fan room as play builds it a lantern stood jammed against the table lamp, and two iron rings of them hung in the fan's own light. */
+    @GameTest(template="empty",batch="review_fan_lights",timeoutTicks=2400)
+    public static void inTheFanRoomEveryLightHasAPlaceOfItsOwn(GameTestHelper h){run(h,LabyrinthPlace.ELK_FAN,556000,f->{
+        var l=f.level;h.assertTrue(LabyrinthBuilder.buildOne(l.getServer(),f.place),"the room is built as play builds it");
+        var lights=new ArrayList<BlockPos>();var r=f.place.room();
+        for(var rel:BlockPos.betweenClosed(r.minX(),r.minY(),r.minZ(),r.maxX(),r.maxY(),r.maxZ()))if(l.getBlockState(f.base.offset(rel)).getLightEmission(l,f.base.offset(rel))>0)lights.add(rel.immutable());
+        h.assertTrue(lights.contains(LiteraryRooms.FAN)&&lights.size()>=5,"the fan's bulb, the fire and the lamps are lit: "+lights);
+        var crowded=new ArrayList<String>();
+        for(var a:lights)for(var b:lights)if(a.compareTo(b)<0&&Math.max(Math.max(Math.abs(a.getX()-b.getX()),Math.abs(a.getY()-b.getY())),Math.abs(a.getZ()-b.getZ()))<3)
+            crowded.add(a.toShortString()+" and "+b.toShortString());
+        h.assertTrue(crowded.isEmpty(),"no two lights stand within two cells of each other: "+crowded);f.done();
     });}
     /** Every cell of the floor a reader on their feet can get to from one, by the four sides, with every door shut. */
     private static Set<BlockPos> walked(Fixture f,BlockPos from){

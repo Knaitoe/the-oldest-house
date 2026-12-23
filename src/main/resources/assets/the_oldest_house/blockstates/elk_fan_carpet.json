@@ -1,0 +1,87 @@
+{
+  "variants": {
+    "facing=north,part=middle": [
+      {
+        "model": "the_oldest_house:block/elk_fan/carpet_0"
+      },
+      {
+        "model": "the_oldest_house:block/elk_fan/carpet_1"
+      },
+      {
+        "model": "the_oldest_house:block/elk_fan/carpet_2"
+      }
+    ],
+    "facing=east,part=middle": [
+      {
+        "model": "the_oldest_house:block/elk_fan/carpet_0",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/elk_fan/carpet_1",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/elk_fan/carpet_2",
+        "y": 90
+      }
+    ],
+    "facing=south,part=middle": [
+      {
+        "model": "the_oldest_house:block/elk_fan/carpet_0",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/elk_fan/carpet_1",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/elk_fan/carpet_2",
+        "y": 180
+      }
+    ],
+    "facing=west,part=middle": [
+      {
+        "model": "the_oldest_house:block/elk_fan/carpet_0",
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/elk_fan/carpet_1",
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/elk_fan/carpet_2",
+        "y": 270
+      }
+    ],
+    "facing=north,part=edge": {
+      "model": "the_oldest_house:block/elk_fan/carpet_edge"
+    },
+    "facing=east,part=edge": {
+      "model": "the_oldest_house:block/elk_fan/carpet_edge",
+      "y": 90
+    },
+    "facing=south,part=edge": {
+      "model": "the_oldest_house:block/elk_fan/carpet_edge",
+      "y": 180
+    },
+    "facing=west,part=edge": {
+      "model": "the_oldest_house:block/elk_fan/carpet_edge",
+      "y": 270
+    },
+    "facing=north,part=corner": {
+      "model": "the_oldest_house:block/elk_fan/carpet_corner"
+    },
+    "facing=east,part=corner": {
+      "model": "the_oldest_house:block/elk_fan/carpet_corner",
+      "y": 90
+    },
+    "facing=south,part=corner": {
+      "model": "the_oldest_house:block/elk_fan/carpet_corner",
+      "y": 180
+    },
+    "facing=west,part=corner": {
+      "model": "the_oldest_house:block/elk_fan/carpet_corner",
+      "y": 270
+    }
+  }
+}

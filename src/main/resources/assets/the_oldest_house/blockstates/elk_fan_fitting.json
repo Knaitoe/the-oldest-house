@@ -1,0 +1,634 @@
+{
+  "variants": {
+    "facing=north,kind=window,stage=0": {
+      "model": "the_oldest_house:block/elk_fan/window_0"
+    },
+    "facing=north,kind=window,stage=1": {
+      "model": "the_oldest_house:block/elk_fan/window_1"
+    },
+    "facing=north,kind=window,stage=2": {
+      "model": "the_oldest_house:block/elk_fan/window_2"
+    },
+    "facing=north,kind=window,stage=3": {
+      "model": "the_oldest_house:block/elk_fan/window_3"
+    },
+    "facing=north,kind=window,stage=4": {
+      "model": "the_oldest_house:block/elk_fan/window_4"
+    },
+    "facing=north,kind=window,stage=5": {
+      "model": "the_oldest_house:block/elk_fan/window_5"
+    },
+    "facing=east,kind=window,stage=0": {
+      "model": "the_oldest_house:block/elk_fan/window_0",
+      "y": 90
+    },
+    "facing=east,kind=window,stage=1": {
+      "model": "the_oldest_house:block/elk_fan/window_1",
+      "y": 90
+    },
+    "facing=east,kind=window,stage=2": {
+      "model": "the_oldest_house:block/elk_fan/window_2",
+      "y": 90
+    },
+    "facing=east,kind=window,stage=3": {
+      "model": "the_oldest_house:block/elk_fan/window_3",
+      "y": 90
+    },
+    "facing=east,kind=window,stage=4": {
+      "model": "the_oldest_house:block/elk_fan/window_4",
+      "y": 90
+    },
+    "facing=east,kind=window,stage=5": {
+      "model": "the_oldest_house:block/elk_fan/window_5",
+      "y": 90
+    },
+    "facing=south,kind=window,stage=0": {
+      "model": "the_oldest_house:block/elk_fan/window_0",
+      "y": 180
+    },
+    "facing=south,kind=window,stage=1": {
+      "model": "the_oldest_house:block/elk_fan/window_1",
+      "y": 180
+    },
+    "facing=south,kind=window,stage=2": {
+      "model": "the_oldest_house:block/elk_fan/window_2",
+      "y": 180
+    },
+    "facing=south,kind=window,stage=3": {
+      "model": "the_oldest_house:block/elk_fan/window_3",
+      "y": 180
+    },
+    "facing=south,kind=window,stage=4": {
+      "model": "the_oldest_house:block/elk_fan/window_4",
+      "y": 180
+    },
+    "facing=south,kind=window,stage=5": {
+      "model": "the_oldest_house:block/elk_fan/window_5",
+      "y": 180
+    },
+    "facing=west,kind=window,stage=0": {
+      "model": "the_oldest_house:block/elk_fan/window_0",
+      "y": 270
+    },
+    "facing=west,kind=window,stage=1": {
+      "model": "the_oldest_house:block/elk_fan/window_1",
+      "y": 270
+    },
+    "facing=west,kind=window,stage=2": {
+      "model": "the_oldest_house:block/elk_fan/window_2",
+      "y": 270
+    },
+    "facing=west,kind=window,stage=3": {
+      "model": "the_oldest_house:block/elk_fan/window_3",
+      "y": 270
+    },
+    "facing=west,kind=window,stage=4": {
+      "model": "the_oldest_house:block/elk_fan/window_4",
+      "y": 270
+    },
+    "facing=west,kind=window,stage=5": {
+      "model": "the_oldest_house:block/elk_fan/window_5",
+      "y": 270
+    },
+    "facing=north,kind=curtain,stage=0": {
+      "model": "the_oldest_house:block/elk_fan/curtain_0"
+    },
+    "facing=north,kind=curtain,stage=1": {
+      "model": "the_oldest_house:block/elk_fan/curtain_1"
+    },
+    "facing=north,kind=curtain,stage=2": {
+      "model": "the_oldest_house:block/elk_fan/curtain_2"
+    },
+    "facing=north,kind=curtain,stage=3": {
+      "model": "the_oldest_house:block/elk_fan/curtain_3"
+    },
+    "facing=north,kind=curtain,stage=4": {
+      "model": "the_oldest_house:block/elk_fan/curtain_4"
+    },
+    "facing=north,kind=curtain,stage=5": {
+      "model": "the_oldest_house:block/elk_fan/curtain_5"
+    },
+    "facing=east,kind=curtain,stage=0": {
+      "model": "the_oldest_house:block/elk_fan/curtain_0",
+      "y": 90
+    },
+    "facing=east,kind=curtain,stage=1": {
+      "model": "the_oldest_house:block/elk_fan/curtain_1",
+      "y": 90
+    },
+    "facing=east,kind=curtain,stage=2": {
+      "model": "the_oldest_house:block/elk_fan/curtain_2",
+      "y": 90
+    },
+    "facing=east,kind=curtain,stage=3": {
+      "model": "the_oldest_house:block/elk_fan/curtain_3",
+      "y": 90
+    },
+    "facing=east,kind=curtain,stage=4": {
+      "model": "the_oldest_house:block/elk_fan/curtain_4",
+      "y": 90
+    },
+    "facing=east,kind=curtain,stage=5": {
+      "model": "the_oldest_house:block/elk_fan/curtain_5",
+      "y": 90
+    },
+    "facing=south,kind=curtain,stage=0": {
+      "model": "the_oldest_house:block/elk_fan/curtain_0",
+      "y": 180
+    },
+    "facing=south,kind=curtain,stage=1": {
+      "model": "the_oldest_house:block/elk_fan/curtain_1",
+      "y": 180
+    },
+    "facing=south,kind=curtain,stage=2": {
+      "model": "the_oldest_house:block/elk_fan/curtain_2",
+      "y": 180
+    },
+    "facing=south,kind=curtain,stage=3": {
+      "model": "the_oldest_house:block/elk_fan/curtain_3",
+      "y": 180
+    },
+    "facing=south,kind=curtain,stage=4": {
+      "model": "the_oldest_house:block/elk_fan/curtain_4",
+      "y": 180
+    },
+    "facing=south,kind=curtain,stage=5": {
+      "model": "the_oldest_house:block/elk_fan/curtain_5",
+      "y": 180
+    },
+    "facing=west,kind=curtain,stage=0": {
+      "model": "the_oldest_house:block/elk_fan/curtain_0",
+      "y": 270
+    },
+    "facing=west,kind=curtain,stage=1": {
+      "model": "the_oldest_house:block/elk_fan/curtain_1",
+      "y": 270
+    },
+    "facing=west,kind=curtain,stage=2": {
+      "model": "the_oldest_house:block/elk_fan/curtain_2",
+      "y": 270
+    },
+    "facing=west,kind=curtain,stage=3": {
+      "model": "the_oldest_house:block/elk_fan/curtain_3",
+      "y": 270
+    },
+    "facing=west,kind=curtain,stage=4": {
+      "model": "the_oldest_house:block/elk_fan/curtain_4",
+      "y": 270
+    },
+    "facing=west,kind=curtain,stage=5": {
+      "model": "the_oldest_house:block/elk_fan/curtain_5",
+      "y": 270
+    },
+    "facing=north,kind=rod,stage=0": {
+      "model": "the_oldest_house:block/elk_fan/rod_0"
+    },
+    "facing=north,kind=rod,stage=1": {
+      "model": "the_oldest_house:block/elk_fan/rod_0"
+    },
+    "facing=north,kind=rod,stage=2": {
+      "model": "the_oldest_house:block/elk_fan/rod_0"
+    },
+    "facing=north,kind=rod,stage=3": {
+      "model": "the_oldest_house:block/elk_fan/rod_0"
+    },
+    "facing=north,kind=rod,stage=4": {
+      "model": "the_oldest_house:block/elk_fan/rod_0"
+    },
+    "facing=north,kind=rod,stage=5": {
+      "model": "the_oldest_house:block/elk_fan/rod_0"
+    },
+    "facing=east,kind=rod,stage=0": {
+      "model": "the_oldest_house:block/elk_fan/rod_0",
+      "y": 90
+    },
+    "facing=east,kind=rod,stage=1": {
+      "model": "the_oldest_house:block/elk_fan/rod_0",
+      "y": 90
+    },
+    "facing=east,kind=rod,stage=2": {
+      "model": "the_oldest_house:block/elk_fan/rod_0",
+      "y": 90
+    },
+    "facing=east,kind=rod,stage=3": {
+      "model": "the_oldest_house:block/elk_fan/rod_0",
+      "y": 90
+    },
+    "facing=east,kind=rod,stage=4": {
+      "model": "the_oldest_house:block/elk_fan/rod_0",
+      "y": 90
+    },
+    "facing=east,kind=rod,stage=5": {
+      "model": "the_oldest_house:block/elk_fan/rod_0",
+      "y": 90
+    },
+    "facing=south,kind=rod,stage=0": {
+      "model": "the_oldest_house:block/elk_fan/rod_0",
+      "y": 180
+    },
+    "facing=south,kind=rod,stage=1": {
+      "model": "the_oldest_house:block/elk_fan/rod_0",
+      "y": 180
+    },
+    "facing=south,kind=rod,stage=2": {
+      "model": "the_oldest_house:block/elk_fan/rod_0",
+      "y": 180
+    },
+    "facing=south,kind=rod,stage=3": {
+      "model": "the_oldest_house:block/elk_fan/rod_0",
+      "y": 180
+    },
+    "facing=south,kind=rod,stage=4": {
+      "model": "the_oldest_house:block/elk_fan/rod_0",
+      "y": 180
+    },
+    "facing=south,kind=rod,stage=5": {
+      "model": "the_oldest_house:block/elk_fan/rod_0",
+      "y": 180
+    },
+    "facing=west,kind=rod,stage=0": {
+      "model": "the_oldest_house:block/elk_fan/rod_0",
+      "y": 270
+    },
+    "facing=west,kind=rod,stage=1": {
+      "model": "the_oldest_house:block/elk_fan/rod_0",
+      "y": 270
+    },
+    "facing=west,kind=rod,stage=2": {
+      "model": "the_oldest_house:block/elk_fan/rod_0",
+      "y": 270
+    },
+    "facing=west,kind=rod,stage=3": {
+      "model": "the_oldest_house:block/elk_fan/rod_0",
+      "y": 270
+    },
+    "facing=west,kind=rod,stage=4": {
+      "model": "the_oldest_house:block/elk_fan/rod_0",
+      "y": 270
+    },
+    "facing=west,kind=rod,stage=5": {
+      "model": "the_oldest_house:block/elk_fan/rod_0",
+      "y": 270
+    },
+    "facing=north,kind=mantel,stage=0": {
+      "model": "the_oldest_house:block/elk_fan/mantel_0"
+    },
+    "facing=north,kind=mantel,stage=1": {
+      "model": "the_oldest_house:block/elk_fan/mantel_1"
+    },
+    "facing=north,kind=mantel,stage=2": {
+      "model": "the_oldest_house:block/elk_fan/mantel_2"
+    },
+    "facing=north,kind=mantel,stage=3": {
+      "model": "the_oldest_house:block/elk_fan/mantel_0"
+    },
+    "facing=north,kind=mantel,stage=4": {
+      "model": "the_oldest_house:block/elk_fan/mantel_0"
+    },
+    "facing=north,kind=mantel,stage=5": {
+      "model": "the_oldest_house:block/elk_fan/mantel_0"
+    },
+    "facing=east,kind=mantel,stage=0": {
+      "model": "the_oldest_house:block/elk_fan/mantel_0",
+      "y": 90
+    },
+    "facing=east,kind=mantel,stage=1": {
+      "model": "the_oldest_house:block/elk_fan/mantel_1",
+      "y": 90
+    },
+    "facing=east,kind=mantel,stage=2": {
+      "model": "the_oldest_house:block/elk_fan/mantel_2",
+      "y": 90
+    },
+    "facing=east,kind=mantel,stage=3": {
+      "model": "the_oldest_house:block/elk_fan/mantel_0",
+      "y": 90
+    },
+    "facing=east,kind=mantel,stage=4": {
+      "model": "the_oldest_house:block/elk_fan/mantel_0",
+      "y": 90
+    },
+    "facing=east,kind=mantel,stage=5": {
+      "model": "the_oldest_house:block/elk_fan/mantel_0",
+      "y": 90
+    },
+    "facing=south,kind=mantel,stage=0": {
+      "model": "the_oldest_house:block/elk_fan/mantel_0",
+      "y": 180
+    },
+    "facing=south,kind=mantel,stage=1": {
+      "model": "the_oldest_house:block/elk_fan/mantel_1",
+      "y": 180
+    },
+    "facing=south,kind=mantel,stage=2": {
+      "model": "the_oldest_house:block/elk_fan/mantel_2",
+      "y": 180
+    },
+    "facing=south,kind=mantel,stage=3": {
+      "model": "the_oldest_house:block/elk_fan/mantel_0",
+      "y": 180
+    },
+    "facing=south,kind=mantel,stage=4": {
+      "model": "the_oldest_house:block/elk_fan/mantel_0",
+      "y": 180
+    },
+    "facing=south,kind=mantel,stage=5": {
+      "model": "the_oldest_house:block/elk_fan/mantel_0",
+      "y": 180
+    },
+    "facing=west,kind=mantel,stage=0": {
+      "model": "the_oldest_house:block/elk_fan/mantel_0",
+      "y": 270
+    },
+    "facing=west,kind=mantel,stage=1": {
+      "model": "the_oldest_house:block/elk_fan/mantel_1",
+      "y": 270
+    },
+    "facing=west,kind=mantel,stage=2": {
+      "model": "the_oldest_house:block/elk_fan/mantel_2",
+      "y": 270
+    },
+    "facing=west,kind=mantel,stage=3": {
+      "model": "the_oldest_house:block/elk_fan/mantel_0",
+      "y": 270
+    },
+    "facing=west,kind=mantel,stage=4": {
+      "model": "the_oldest_house:block/elk_fan/mantel_0",
+      "y": 270
+    },
+    "facing=west,kind=mantel,stage=5": {
+      "model": "the_oldest_house:block/elk_fan/mantel_0",
+      "y": 270
+    },
+    "facing=north,kind=grate,stage=0": {
+      "model": "the_oldest_house:block/elk_fan/grate_0"
+    },
+    "facing=north,kind=grate,stage=1": {
+      "model": "the_oldest_house:block/elk_fan/grate_0"
+    },
+    "facing=north,kind=grate,stage=2": {
+      "model": "the_oldest_house:block/elk_fan/grate_0"
+    },
+    "facing=north,kind=grate,stage=3": {
+      "model": "the_oldest_house:block/elk_fan/grate_0"
+    },
+    "facing=north,kind=grate,stage=4": {
+      "model": "the_oldest_house:block/elk_fan/grate_0"
+    },
+    "facing=north,kind=grate,stage=5": {
+      "model": "the_oldest_house:block/elk_fan/grate_0"
+    },
+    "facing=east,kind=grate,stage=0": {
+      "model": "the_oldest_house:block/elk_fan/grate_0",
+      "y": 90
+    },
+    "facing=east,kind=grate,stage=1": {
+      "model": "the_oldest_house:block/elk_fan/grate_0",
+      "y": 90
+    },
+    "facing=east,kind=grate,stage=2": {
+      "model": "the_oldest_house:block/elk_fan/grate_0",
+      "y": 90
+    },
+    "facing=east,kind=grate,stage=3": {
+      "model": "the_oldest_house:block/elk_fan/grate_0",
+      "y": 90
+    },
+    "facing=east,kind=grate,stage=4": {
+      "model": "the_oldest_house:block/elk_fan/grate_0",
+      "y": 90
+    },
+    "facing=east,kind=grate,stage=5": {
+      "model": "the_oldest_house:block/elk_fan/grate_0",
+      "y": 90
+    },
+    "facing=south,kind=grate,stage=0": {
+      "model": "the_oldest_house:block/elk_fan/grate_0",
+      "y": 180
+    },
+    "facing=south,kind=grate,stage=1": {
+      "model": "the_oldest_house:block/elk_fan/grate_0",
+      "y": 180
+    },
+    "facing=south,kind=grate,stage=2": {
+      "model": "the_oldest_house:block/elk_fan/grate_0",
+      "y": 180
+    },
+    "facing=south,kind=grate,stage=3": {
+      "model": "the_oldest_house:block/elk_fan/grate_0",
+      "y": 180
+    },
+    "facing=south,kind=grate,stage=4": {
+      "model": "the_oldest_house:block/elk_fan/grate_0",
+      "y": 180
+    },
+    "facing=south,kind=grate,stage=5": {
+      "model": "the_oldest_house:block/elk_fan/grate_0",
+      "y": 180
+    },
+    "facing=west,kind=grate,stage=0": {
+      "model": "the_oldest_house:block/elk_fan/grate_0",
+      "y": 270
+    },
+    "facing=west,kind=grate,stage=1": {
+      "model": "the_oldest_house:block/elk_fan/grate_0",
+      "y": 270
+    },
+    "facing=west,kind=grate,stage=2": {
+      "model": "the_oldest_house:block/elk_fan/grate_0",
+      "y": 270
+    },
+    "facing=west,kind=grate,stage=3": {
+      "model": "the_oldest_house:block/elk_fan/grate_0",
+      "y": 270
+    },
+    "facing=west,kind=grate,stage=4": {
+      "model": "the_oldest_house:block/elk_fan/grate_0",
+      "y": 270
+    },
+    "facing=west,kind=grate,stage=5": {
+      "model": "the_oldest_house:block/elk_fan/grate_0",
+      "y": 270
+    },
+    "facing=north,kind=casing,stage=0": {
+      "model": "the_oldest_house:block/elk_fan/casing_0"
+    },
+    "facing=north,kind=casing,stage=1": {
+      "model": "the_oldest_house:block/elk_fan/casing_1"
+    },
+    "facing=north,kind=casing,stage=2": {
+      "model": "the_oldest_house:block/elk_fan/casing_2"
+    },
+    "facing=north,kind=casing,stage=3": {
+      "model": "the_oldest_house:block/elk_fan/casing_3"
+    },
+    "facing=north,kind=casing,stage=4": {
+      "model": "the_oldest_house:block/elk_fan/casing_4"
+    },
+    "facing=north,kind=casing,stage=5": {
+      "model": "the_oldest_house:block/elk_fan/casing_0"
+    },
+    "facing=east,kind=casing,stage=0": {
+      "model": "the_oldest_house:block/elk_fan/casing_0",
+      "y": 90
+    },
+    "facing=east,kind=casing,stage=1": {
+      "model": "the_oldest_house:block/elk_fan/casing_1",
+      "y": 90
+    },
+    "facing=east,kind=casing,stage=2": {
+      "model": "the_oldest_house:block/elk_fan/casing_2",
+      "y": 90
+    },
+    "facing=east,kind=casing,stage=3": {
+      "model": "the_oldest_house:block/elk_fan/casing_3",
+      "y": 90
+    },
+    "facing=east,kind=casing,stage=4": {
+      "model": "the_oldest_house:block/elk_fan/casing_4",
+      "y": 90
+    },
+    "facing=east,kind=casing,stage=5": {
+      "model": "the_oldest_house:block/elk_fan/casing_0",
+      "y": 90
+    },
+    "facing=south,kind=casing,stage=0": {
+      "model": "the_oldest_house:block/elk_fan/casing_0",
+      "y": 180
+    },
+    "facing=south,kind=casing,stage=1": {
+      "model": "the_oldest_house:block/elk_fan/casing_1",
+      "y": 180
+    },
+    "facing=south,kind=casing,stage=2": {
+      "model": "the_oldest_house:block/elk_fan/casing_2",
+      "y": 180
+    },
+    "facing=south,kind=casing,stage=3": {
+      "model": "the_oldest_house:block/elk_fan/casing_3",
+      "y": 180
+    },
+    "facing=south,kind=casing,stage=4": {
+      "model": "the_oldest_house:block/elk_fan/casing_4",
+      "y": 180
+    },
+    "facing=south,kind=casing,stage=5": {
+      "model": "the_oldest_house:block/elk_fan/casing_0",
+      "y": 180
+    },
+    "facing=west,kind=casing,stage=0": {
+      "model": "the_oldest_house:block/elk_fan/casing_0",
+      "y": 270
+    },
+    "facing=west,kind=casing,stage=1": {
+      "model": "the_oldest_house:block/elk_fan/casing_1",
+      "y": 270
+    },
+    "facing=west,kind=casing,stage=2": {
+      "model": "the_oldest_house:block/elk_fan/casing_2",
+      "y": 270
+    },
+    "facing=west,kind=casing,stage=3": {
+      "model": "the_oldest_house:block/elk_fan/casing_3",
+      "y": 270
+    },
+    "facing=west,kind=casing,stage=4": {
+      "model": "the_oldest_house:block/elk_fan/casing_4",
+      "y": 270
+    },
+    "facing=west,kind=casing,stage=5": {
+      "model": "the_oldest_house:block/elk_fan/casing_0",
+      "y": 270
+    },
+    "facing=north,kind=sconce,stage=0": {
+      "model": "the_oldest_house:block/elk_fan/sconce_0"
+    },
+    "facing=north,kind=sconce,stage=1": {
+      "model": "the_oldest_house:block/elk_fan/sconce_0"
+    },
+    "facing=north,kind=sconce,stage=2": {
+      "model": "the_oldest_house:block/elk_fan/sconce_0"
+    },
+    "facing=north,kind=sconce,stage=3": {
+      "model": "the_oldest_house:block/elk_fan/sconce_0"
+    },
+    "facing=north,kind=sconce,stage=4": {
+      "model": "the_oldest_house:block/elk_fan/sconce_0"
+    },
+    "facing=north,kind=sconce,stage=5": {
+      "model": "the_oldest_house:block/elk_fan/sconce_0"
+    },
+    "facing=east,kind=sconce,stage=0": {
+      "model": "the_oldest_house:block/elk_fan/sconce_0",
+      "y": 90
+    },
+    "facing=east,kind=sconce,stage=1": {
+      "model": "the_oldest_house:block/elk_fan/sconce_0",
+      "y": 90
+    },
+    "facing=east,kind=sconce,stage=2": {
+      "model": "the_oldest_house:block/elk_fan/sconce_0",
+      "y": 90
+    },
+    "facing=east,kind=sconce,stage=3": {
+      "model": "the_oldest_house:block/elk_fan/sconce_0",
+      "y": 90
+    },
+    "facing=east,kind=sconce,stage=4": {
+      "model": "the_oldest_house:block/elk_fan/sconce_0",
+      "y": 90
+    },
+    "facing=east,kind=sconce,stage=5": {
+      "model": "the_oldest_house:block/elk_fan/sconce_0",
+      "y": 90
+    },
+    "facing=south,kind=sconce,stage=0": {
+      "model": "the_oldest_house:block/elk_fan/sconce_0",
+      "y": 180
+    },
+    "facing=south,kind=sconce,stage=1": {
+      "model": "the_oldest_house:block/elk_fan/sconce_0",
+      "y": 180
+    },
+    "facing=south,kind=sconce,stage=2": {
+      "model": "the_oldest_house:block/elk_fan/sconce_0",
+      "y": 180
+    },
+    "facing=south,kind=sconce,stage=3": {
+      "model": "the_oldest_house:block/elk_fan/sconce_0",
+      "y": 180
+    },
+    "facing=south,kind=sconce,stage=4": {
+      "model": "the_oldest_house:block/elk_fan/sconce_0",
+      "y": 180
+    },
+    "facing=south,kind=sconce,stage=5": {
+      "model": "the_oldest_house:block/elk_fan/sconce_0",
+      "y": 180
+    },
+    "facing=west,kind=sconce,stage=0": {
+      "model": "the_oldest_house:block/elk_fan/sconce_0",
+      "y": 270
+    },
+    "facing=west,kind=sconce,stage=1": {
+      "model": "the_oldest_house:block/elk_fan/sconce_0",
+      "y": 270
+    },
+    "facing=west,kind=sconce,stage=2": {
+      "model": "the_oldest_house:block/elk_fan/sconce_0",
+      "y": 270
+    },
+    "facing=west,kind=sconce,stage=3": {
+      "model": "the_oldest_house:block/elk_fan/sconce_0",
+      "y": 270
+    },
+    "facing=west,kind=sconce,stage=4": {
+      "model": "the_oldest_house:block/elk_fan/sconce_0",
+      "y": 270
+    },
+    "facing=west,kind=sconce,stage=5": {
+      "model": "the_oldest_house:block/elk_fan/sconce_0",
+      "y": 270
+    }
+  }
+}

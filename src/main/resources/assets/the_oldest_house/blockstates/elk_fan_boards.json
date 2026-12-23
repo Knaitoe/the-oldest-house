@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/elk_fan_boards_0",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/elk_fan_boards_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/elk_fan_boards_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/elk_fan_boards_3",
+        "weight": 1
+      }
+    ]
+  }
+}

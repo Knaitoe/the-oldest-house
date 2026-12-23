@@ -120,6 +120,7 @@ public final class TheOldestHouse {
         io.github.knaitoe.theoldesthouse.labyrinth.ColdRegistry.register(modEventBus);
         io.github.knaitoe.theoldesthouse.labyrinth.PlatformRegistry.register(modEventBus);
         io.github.knaitoe.theoldesthouse.labyrinth.OffSeasonRegistry.register(modEventBus);
+        io.github.knaitoe.theoldesthouse.labyrinth.ElkFanRegistry.register(modEventBus);
         io.github.knaitoe.theoldesthouse.labyrinth.HeDidItRegistry.register(modEventBus);
         io.github.knaitoe.theoldesthouse.labyrinth.EndingKeepsakeRegistry.register(modEventBus);
         // 0.4.758: the stories' pieces, for building outside the House (docs/BUILDING_OUTSIDE_0_4_758.md).

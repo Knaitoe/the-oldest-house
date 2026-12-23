@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/elk_fan_ceiling_0",
+        "weight": 30
+      },
+      {
+        "model": "the_oldest_house:block/elk_fan_ceiling_1",
+        "weight": 30
+      },
+      {
+        "model": "the_oldest_house:block/elk_fan_ceiling_2",
+        "weight": 1
+      }
+    ]
+  }
+}

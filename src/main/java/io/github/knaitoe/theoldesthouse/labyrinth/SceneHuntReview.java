@@ -36,7 +36,7 @@ public final class SceneHuntReview {
             for(int z=(int)Math.floor(a.minZ)>>4;z<=((int)Math.ceil(a.maxZ)-1)>>4;z++)
                 if(!Chunks.chunk(l,x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return false;return true;
     }
-    private static boolean vacant(ServerLevel l,AABB a){return l.players().stream().noneMatch(p->a.inflate(24).intersects(p.getCamera().getBoundingBox()));}
+    private static boolean vacant(ServerLevel l,AABB a){return SceneReview.vacant(l,a);}
     /** A lectern replaced while it holds a book drops that book; the original is archived first, so it is emptied in place. */
     static void emptyLectern(ServerLevel l,BlockPos at){var s=l.getBlockState(at);if(!s.is(Blocks.LECTERN))return;
         if(l.getBlockEntity(at) instanceof LecternBlockEntity lectern)lectern.clearContent();
@@ -58,12 +58,12 @@ public final class SceneHuntReview {
         var support=wall?at.relative(face.getOpposite()):at.below();if(BuildBlocks.state(l,support).getShape(l,support).isEmpty())return true;
         return add(l,at,VignetteDetailBlock.state(kind,face));
     }
-    private static boolean surface(ServerLevel l,BlockPos b,int x,int y,int z,VignetteDetailBlock.Kind kind,Direction face){return detail(l,b,new BlockPos(x,y,z),kind,face);}
     /** The exact former native source is archived once, before its reading surface changes. */
     private static boolean source(ServerLevel l,BlockPos origin,BlockPos b,LabyrinthPlace p){
         if((!LiteraryRooms.isLiterary(p)||p==LabyrinthPlace.FAMILY_COPY||p==LabyrinthPlace.OLD_CABIN))return true;
         var rel=LiteraryRooms.source(p);var at=b.offset(rel);var old=BuildBlocks.state(l,at);
-        var kind=SceneReview.readingKind(p);if(rel.getY()>0&&kind==BOOK_TRAY)kind=FIELD_NOTEBOOK;
+        // What has feet or posts of its own does not go on a table: a notebook lies there instead.
+        var kind=SceneReview.readingKind(p);if(rel.getY()>0&&(kind==BOOK_TRAY||kind==NOTICE_BOARD||kind==MAP_BOARD))kind=FIELD_NOTEBOOK;
         var next=VignetteDetailBlock.state(kind,Direction.SOUTH);
         if(old.is(Blocks.LECTERN)){
             if(!safe(l,at,next,true))return false;
@@ -88,72 +88,15 @@ public final class SceneHuntReview {
         if(p==LabyrinthPlace.END_WORLD_CABIN&&l.getBlockEntity(b.offset(-8,0,-31)) instanceof LecternBlockEntity old&&!old.getBook().isEmpty())return old.getBook().copy();
         return p==LabyrinthPlace.ZAMPANO_COURTYARD?NovelTexts.archive():LiteraryTexts.source(p);
     }
-    /** Where the fan room's back wall opens: the way on ({@link OnwardPlacements}) with a block to either side of it. */
-    private static boolean onward(int x){return x>=3&&x<=5;}
-    private static boolean fan(ServerLevel l,BlockPos b){boolean ready=true;
-        // A smaller drawing room and three-wide connecting hall retain every interaction address.
-        for(int y=0;y<=8;y++)for(int z=-25;z<=-7;z++)for(int x:new int[]{-9,9}){
-            var at=b.offset(x,y,z);var s=BuildBlocks.state(l,at);
-            if(s.isAir()||s.is(HouseBlocks.SCENE_DETAIL.get())||s.is(Blocks.DARK_OAK_SLAB))ready&=set(l,at,LiteraryRegistry.SIDING.get().defaultBlockState());
-        }
-        // 0.4.826: the wall across the front runs on to the old side walls, so nobody sees or walks round behind the new ones, and the wall
-        // across the back opens on the way on, by a passage as deep as the gap it left. It had shut that door away for good.
-        for(int x=-10;x<=10;x++)for(int y=0;y<=8;y++)for(int z:new int[]{-25,-7}){
-            if(z==-7&&Math.abs(x)<=1&&y<3||z==-25&&(Math.abs(x)>9||onward(x)&&y<3))continue;var at=b.offset(x,y,z);var s=BuildBlocks.state(l,at);
-            if(s.isAir()||s.is(HouseBlocks.SCENE_DETAIL.get())||s.is(Blocks.DARK_OAK_SLAB))ready&=set(l,at,LiteraryRegistry.SIDING.get().defaultBlockState());
-        }
-        for(int z=-27;z<=-26;z++)for(int x=2;x<=6;x++)for(int y=0;y<=3;y++)if(y==3||!onward(x))ready&=set(l,b.offset(x,y,z),LiteraryRegistry.SIDING.get().defaultBlockState());
-        for(int x=-8;x<=8;x++)for(int z=-24;z<=-8;z++){
-            // Through the old ceiling the lamps and the fan hang on chains; the new one is under it, and they hang from that.
-            var at=b.offset(x,8,z);var s=BuildBlocks.state(l,at);if(s.isAir()||s.is(Blocks.CHAIN))ready&=set(l,at,Blocks.BIRCH_PLANKS.defaultBlockState());
-        }
-        for(int z:new int[]{-10,-14,-21})for(int y=1;y<=3;y++){
-            ready&=add(l,b.offset(-8,y,z),VignetteDetailBlock.state(FAN_WALLPAPER,Direction.EAST));
-            ready&=add(l,b.offset(8,y,z),VignetteDetailBlock.state(FAN_WALLPAPER,Direction.WEST));
-        }
-        for(int x=-5;x<=-2;x++)for(int y=2;y<=4;y++)ready&=add(l,b.offset(x,y,-24),VignetteDetailBlock.state(CURTAIN,Direction.NORTH));
-        ready&=add(l,b.offset(TOOLS.below()),HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE,Direction.SOUTH));
-        ready&=detail(l,b,TOOLS,TOOL_TRAY,Direction.SOUTH);
-        ready&=surface(l,b,-8,2,-16,REPAIR_DIAGRAM,Direction.EAST);
-        for(int z:new int[]{-10,-11}){
-            ready&=add(l,b.offset(6,0,z),HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.GREEN_ARMCHAIR,Direction.WEST));
-            ready&=surface(l,b,6,1,z,CUSHION,Direction.WEST);
-        }
-        ready&=add(l,b.offset(-4,0,-22),HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.SOUTH));
-        ready&=surface(l,b,-4,1,-22,RECORDER,Direction.SOUTH);
-        return ready;
-    }
+    /** Low boughs a crouched reader fits under, on the stem of a young spruce (0.4.827; they hung in the air). */
     private static boolean cover(ServerLevel l,BlockPos b,int x,int z){boolean ready=true;
+        if(BuildBlocks.state(l,b.offset(x,-1,z)).isSolid()){
+            for(int y=0;y<=1;y++)ready&=add(l,b.offset(x,y,z),Blocks.SPRUCE_LOG.defaultBlockState());
+            ready&=add(l,b.offset(x,2,z),Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true));
+        }
         for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++){
             var at=b.offset(x+dx,1,z+dz);if(BuildBlocks.state(l,at).isAir())ready&=set(l,at,HouseBlocks.FOREST_COVER.get().defaultBlockState());
         }return ready;
-    }
-    private static boolean forest(ServerLevel l,BlockPos b){boolean ready=true;
-        // Only new ground beyond the saved footprint is filled; the original pit remains open.
-        for(int x=-55;x<=55;x++)for(int z=-131;z<=-2;z++)if(Math.abs(x)>30||z<-77){
-            for(int y=-3;y<=-1;y++){var at=b.offset(x,y,z);if(BuildBlocks.state(l,at).isAir())
-                ready&=set(l,at,(y==-1?(Math.floorMod(x*7+z*11,17)<3?Blocks.COARSE_DIRT:Blocks.PODZOL):Blocks.DIRT).defaultBlockState());}
-        }
-        // Low cover at arrival hides the visitor from the first clearing without obstructing the door.
-        for(int side:new int[]{-2,2})for(int z=-9;z<=-4;z++)for(int y=0;y<=2;y++)
-            ready&=add(l,b.offset(side,y,z),Blocks.BIRCH_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true));
-        for(int[] node:new int[][]{{-4,-8},{4,-8},{-18,-46},{-8,-24},{10,-29},{-20,-65},{27,-81},{-33,-103},{16,-111}})ready&=cover(l,b,node[0],node[1]);
-        // ELK_HIDE owns a native block entity: its new low hide mesh changes presentation, retaining that original.
-        for(int x=-1;x<=1;x++)for(int z=-34;z<=-33;z++){
-            var at=b.offset(x,1,z);if(BuildBlocks.state(l,at).is(Blocks.SPRUCE_TRAPDOOR))ready&=set(l,at,HouseBlocks.FOREST_COVER.get().defaultBlockState());
-        }
-        for(int[] node:new int[][]{{-4,-35},{14,-66},{-27,-104}})ready&=surface(l,b,node[0],0,node[1],ELK_SKULL,Direction.SOUTH);
-        // Distinct rooted groves and connected three-wide trails in the expanded ground.
-        for(int[] node:new int[][]{{-42,-30},{43,-39},{-40,-63},{42,-77},{-45,-97},{37,-110},{-22,-123},{17,-126}}){
-            int x=node[0],z=node[1];var root=b.offset(x,-1,z);if(BuildBlocks.state(l,root).getCollisionShape(l,root).isEmpty())continue;
-            for(int y=0;y<=5;y++)ready&=add(l,b.offset(x,y,z),Blocks.BIRCH_LOG.defaultBlockState());
-            for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)for(int y=4;y<=7;y++)
-                if(Math.abs(dx)+Math.abs(dz)<=4-(y-4)/2)ready&=add(l,b.offset(x+dx,y,z+dz),Blocks.BIRCH_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true));
-        }
-        for(int z=-126;z<=-30;z++){int x=32+(int)Math.round(Math.sin(z*.065)*5);
-            for(int dx=-1;dx<=1;dx++){var at=b.offset(x+dx,-1,z);var s=BuildBlocks.state(l,at);
-                if(s.is(Blocks.PODZOL)||s.is(Blocks.COARSE_DIRT))ready&=set(l,at,Blocks.ROOTED_DIRT.defaultBlockState());}}
-        return ready;
     }
     private static boolean costumeLake(ServerLevel l,BlockPos b){boolean ready=true;
         // An eroded peninsula, three islands and deep coves replace the featureless beach rectangle.
@@ -175,9 +118,7 @@ public final class SceneHuntReview {
         BuildBlocks.after(l,()->SceneReview.dressCostume(l,b));return ready;
     }
     public static boolean apply(ServerLevel l,BlockPos origin,LabyrinthPlace p){if(p==LabyrinthPlace.ELK_CARCASSES)return true;var b=LabyrinthPlaces.base(origin,p);boolean ready=true;
-        if(p==LabyrinthPlace.ELK_FAN)ready&=fan(l,b);
         if(p==LabyrinthPlace.CAMP_BLOOD)for(int[] node:new int[][]{{-4,-8},{4,-8},{10,-29},{27,-81},{-27,-77}})ready&=cover(l,b,node[0],node[1]);
-        if(p==LabyrinthPlace.ELK_CARCASSES)ready&=forest(l,b);
         if(p==LabyrinthPlace.COSTUME_NIGHT)ready&=costumeLake(l,b);
         ready&=source(l,origin,b,p);
         return ready;
