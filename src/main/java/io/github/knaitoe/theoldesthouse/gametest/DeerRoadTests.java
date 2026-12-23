@@ -105,6 +105,34 @@ public final class DeerRoadTests {
     }
     @AfterBatch(batch="deer_road_catch") public static void caughtDone(ServerLevel l){close();}
 
+    /**
+     * 0.4.826: one road for everybody, so a friend can come onto it once the first woman has come and gone. The second,
+     * out of the back seat, is theirs to have seen: they leave with an account like anybody's.
+     */
+    @GameTest(template="empty",batch="deer_road_late",timeoutTicks=4000)
+    public static void aFriendWhoComesLateLeavesWithTheSecondWoman(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.level(P);f.build(P);ServerPlayer[] late={null};
+        h.startSequence().thenExecute(()->f.chunks.hold(l,box(f)))
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&scene(f)!=null,"the road is resident"))
+            .thenExecute(()->{var p=f.player("deer_first",P);tunnelDone(f,p);})
+            .thenWaitUntil(()->h.assertTrue(scene(f).car==DeerRoadScene.STOPPED,"the car stops"))
+            .thenExecute(()->{var s=scene(f);var p=f.players.get(0);p.stopRiding();f.at(p,P,DeerRoadSite.DITCH+.5,-2,DeerRoadSite.GRATE.getZ()+1.5);s.story=DeerRoadScene.DEAD1;s.clock=DeerRoad.DEAD1_TICKS-1;})
+            .thenWaitUntil(()->h.assertTrue(scene(f).story==DeerRoadScene.LIFE2,"out of the back seat"))
+            .thenExecute(()->{late[0]=f.player("deer_late",P);tunnelDone(f,late[0]);})
+            .thenWaitUntil(()->{
+                var p=late[0];var w=woman(f,scene(f).second);h.assertTrue(w!=null,"the second woman is up on the road");
+                // Out of her reach, with her in view: she comes on a step at a time, and they go back a step at a time.
+                f.at(p,P,w.getX()-b.getX(),0,w.getZ()-b.getZ()+9);look(p,w.position().add(0,2,0));
+                h.assertTrue(f.own(p,P).getBoolean("DeerSawSecond"),"she is seen, from nine blocks up the road: "+f.own(p,P));
+            })
+            .thenExecute(()->{var p=late[0];var before=f.own(p,P);
+                h.assertTrue(!before.getBoolean("DeerSawHand")&&!before.getBoolean("DeerSawRise")&&!before.getBoolean("Caught"),"what they came too late for is not in their record: "+before);
+                DeerRoad.leave(p,"drain");var o=f.own(p,P);
+                h.assertTrue(o.getBoolean("Completed")&&WitnessAccount.has(f.data(),p.getUUID(),WitnessAccount.Story.DEER_ROAD),"a friend who came late has the story of the second woman: "+o);})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="deer_road_late") public static void lateDone(ServerLevel l){close();}
+
     /** 0.4.826: the triangle out of the boot, set on the road by hand, through the use that the House's guard answers. */
     @GameTest(template="empty",batch="deer_road_triangle",timeoutTicks=3000)
     public static void theTriangleStandsWhereItIsSetBehindTheCar(GameTestHelper h){

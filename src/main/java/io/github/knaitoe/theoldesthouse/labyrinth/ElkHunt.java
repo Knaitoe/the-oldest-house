@@ -161,8 +161,9 @@ public final class ElkHunt {
             var own=r.own();var p=r.p();var pos=rel(p,b);
             if(!fresh)own.putBoolean("ElkResetPending",false);
             if(revealed&&r.stage()==ABOARD)setStage(own,HUNTED);
-            if(group.size()>1&&r.stage()==HUNTED&&own.getInt("ElkEmerge")==0&&!ElkCarcassMap.aboard(pos)&&(p.isInWater()||pos.y<-.5))setStage(own,IN_WATER);
-            if(group.size()>1&&r.stage()==IN_WATER&&ashore(p,pos)){
+            // 0.4.826: with him ashore, whoever is still on the yacht is nobody's lead: their own way off it is counted here, alone or not.
+            if((group.size()>1||landed)&&r.stage()==HUNTED&&own.getInt("ElkEmerge")==0&&!ElkCarcassMap.aboard(pos)&&(p.isInWater()||pos.y<-.5))setStage(own,IN_WATER);
+            if((group.size()>1||landed)&&r.stage()==IN_WATER&&ashore(p,pos)){
                 setStage(own,ASHORE);own.remove("ElkLastSeen");own.putBoolean("EscapedYacht",true);own.putInt("ElkLand",0);
             }
             if(landed&&r.stage()==ASHORE)own.putBoolean("ElkLanded",true);

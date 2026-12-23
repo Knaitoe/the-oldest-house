@@ -1813,6 +1813,28 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
         });
     }
     @AfterBatch(batch="literary_elk_landing") public static void shoreLandingDone(ServerLevel l){close();}
+    /** 0.4.826: one killer for everybody on the yacht. Once he is ashore after one reader, the one who swims in after them is hunted too, though their friend has gone. */
+    @GameTest(template="empty",batch="literary_elk_left",timeoutTicks=2400)
+    public static void aReaderWhoSwimsInAfterTheirFriendHasGoneIsHuntedToo(GameTestHelper h){
+        var f=new Fixture(h);var place=LabyrinthPlace.ELK_CARCASSES;var p=f.player("ashore_first",place);var peer=f.player("still_aboard",place);var b=f.base(place);
+        var shore=ElkCarcassMap.standAt(-32,-100);
+        f.chunks.hold(f.out,new AABB(Vec3.atLowerCornerOf(b.offset(shore)),Vec3.atLowerCornerOf(b.offset(shore))).inflate(40,10,40));
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&elkKiller(f,p)!=null,"the one killer and the shore are here")).thenExecute(()->{
+            elkAshore(f,p);f.at(p,place,shore.getX()+.5,shore.getY(),shore.getZ()+.5);p.setOnGround(true);
+            var own=f.own(peer,place);own.putInt("ElkStage",ElkHunt.HUNTED);own.putBoolean("ElkResetPending",false);own.putInt("ElkEmerge",0);LiteraryVignettes.save(f.data(),peer.getUUID(),place,own);
+            f.at(peer,place,.5,ElkCarcassMap.MAIN,-3.5);
+            ElkHunt.group(List.of(p,peer));
+            h.assertTrue(elkKiller(f,p).getPersistentData().getBoolean("ElkOnLand"),"he has come ashore after the first");
+            f.leave(p);
+            f.at(peer,place,shore.getX()+2.5,shore.getY(),shore.getZ()+.5);peer.setOnGround(true);
+            for(int i=0;i<4;i++)ElkHunt.group(List.of(peer));
+            var after=f.own(peer,place);
+            h.assertTrue(after.getInt("ElkStage")==ElkHunt.ASHORE&&after.getBoolean("EscapedYacht"),"the one who was left is off the yacht and ashore: "+after);
+            h.assertTrue(elkKiller(f,peer).getPersistentData().hasUUID("ElkFocus")&&elkKiller(f,peer).getPersistentData().getUUID("ElkFocus").equals(peer.getUUID()),"and he is after them now: "+elkKiller(f,peer).getPersistentData());
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch="literary_elk_left") public static void elkLeftDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="literary_elk_attack_delay",timeoutTicks=2400)
     public static void nativeBoatAttacksKeepABriefSavedDelayAndNeverStrikeAnotherReadersBody(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.ELK_CARCASSES;var p=f.player("attack_reader",place);var peer=f.player("attack_peer",place);

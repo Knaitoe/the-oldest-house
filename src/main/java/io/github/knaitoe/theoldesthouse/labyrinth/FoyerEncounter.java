@@ -69,18 +69,23 @@ public final class FoyerEncounter {
         }
         own.putDouble("FoyerLastX136",p.getX());own.putDouble("FoyerLastZ136",p.getZ());
     }
+    /**
+     * The frames with nothing to hang on. 0.4.826: they are the foyer's, the same for everybody in it. In the dark one comes open while
+     * nobody there has it in sight, stays open for as long as the dark lasts, and creaks the once for all of them. Each reader's own
+     * view used to open and shut it by turns.
+     */
     private static void falseFrames(ServerPlayer p,BlockPos b,CompoundTag own,boolean dark){
-        int auto=own.getInt("FalseAuto");
+        int auto=own.getInt("FalseAuto");var there=IndianLakeRooms.visitors(p.serverLevel(),b,LabyrinthPlace.MOTION_LIGHT);
         for(int i=0;i<UncannyRooms.FALSE_DOORS.size();i++){
             var rel=UncannyRooms.FALSE_DOORS.get(i);var at=b.offset(rel);var s=p.serverLevel().getBlockState(at);
             if(dark&&(s.isAir()||s.is(Blocks.SMOOTH_SANDSTONE)||s.is(UncannyRegistry.material("lobby_wall")))&&!LiteraryVignettes.watched(p.serverLevel(),at.getCenter())){
                 for(int y=0;y<2;y++)p.serverLevel().setBlock(at.above(y),UncannyPropBlock.of(UncannyPropBlock.Kind.FALSE_DOOR,Direction.EAST).setValue(UncannyPropBlock.STAGE,y),UncannyRooms.FLAGS);s=p.serverLevel().getBlockState(at);
             }
             if(!s.is(UncannyRegistry.PROP.get())||s.getValue(UncannyPropBlock.KIND)!=UncannyPropBlock.Kind.FALSE_DOOR)continue;
-            int bit=1<<i;boolean behind=UncannySenses.angle(p,at.getCenter())>UncannySenses.halfFov(p),open=dark&&(behind||(auto&bit)!=0);
-            if(open!=(s.getValue(UncannyPropBlock.STAGE)>=2)){
+            int bit=1<<i;boolean was=s.getValue(UncannyPropBlock.STAGE)>=2,open=dark&&(was||there.stream().noneMatch(q->UncannySenses.angle(q,at.getCenter())<=UncannySenses.halfFov(q)));
+            if(open!=was){
                 for(int y=0;y<2;y++){var old=p.serverLevel().getBlockState(at.above(y));if(old.is(UncannyRegistry.PROP.get())&&old.getValue(UncannyPropBlock.KIND)==UncannyPropBlock.Kind.FALSE_DOOR)p.serverLevel().setBlock(at.above(y),old.setValue(UncannyPropBlock.STAGE,(open?2:0)+y),UncannyRooms.FLAGS);}
-                if(open)cue(p,SoundEvents.WOODEN_TRAPDOOR_OPEN,at,.25F,.6F);
+                if(open)for(var q:there)cue(q,SoundEvents.WOODEN_TRAPDOOR_OPEN,at,.25F,.6F);
             }
             if(open)auto|=bit;else auto&=~bit;
         }own.putInt("FalseAuto",auto);

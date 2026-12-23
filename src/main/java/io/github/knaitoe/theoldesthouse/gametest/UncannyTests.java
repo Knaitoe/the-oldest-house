@@ -5,6 +5,7 @@ import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import io.github.knaitoe.theoldesthouse.network.UncannyCameraPayload;
 import java.util.*;
 import java.util.function.*;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.*;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.*;
@@ -363,6 +364,32 @@ public final class UncannyTests {
         h.assertTrue(l.getBlockState(door).getValue(UncannyPropBlock.STAGE)==0&&f.own(p,place).getInt("FalseAuto")==0,"the frame shuts again when the floodlight comes back on");
     });}
     @AfterBatch(batch="uncanny_light") public static void lightDone(ServerLevel l){close();}
+    /** 0.4.826: the frames are the foyer's, for everybody in it: one opens when nobody there is looking, once, however the readers stand. */
+    @GameTest(template="empty",batch="uncanny_frames",timeoutTicks=2400) public static void aFrameOpensOnceWhenNobodyThereIsLooking(GameTestHelper h){run(h,LabyrinthPlace.MOTION_LIGHT,(f,p)->{
+        var place=LabyrinthPlace.MOTION_LIGHT;var peer=f.player("frames_peer",place);var l=f.level(place);var b=f.base(place);var door=b.offset(UncannyRooms.FALSE_DOORS.get(0));
+        for(int y=0;y<2;y++)l.setBlock(door.above(y),UncannyPropBlock.of(UncannyPropBlock.Kind.FALSE_DOOR,Direction.EAST).setValue(UncannyPropBlock.STAGE,y),3);
+        var pendulum=FoyerMotion.fitting(l,b);var motion=pendulum.swing.save();motion.putBoolean("Initialized",true);motion.putLong("Epoch",l.getGameTime()-2000);motion.putLong("LastSensed",l.getGameTime()-1000);motion.putLong("WeatherEpoch136",l.getGameTime()-350);pendulum.swing.load(motion);
+        h.assertTrue(FoyerMotion.dark(l,b),"the floodlight is out");
+        f.at(p,place,.5,0,-6.5);f.at(peer,place,.5,0,-7.5);turn(p,door);away(peer,door);
+        NativeTestPlayers.flush(p);NativeTestPlayers.flush(peer);creaks(p);creaks(peer);
+        for(int i=0;i<10;i++){
+            step(f,p,place);h.assertTrue(l.getBlockState(door).getValue(UncannyPropBlock.STAGE)==0,"while one of them has the frame in sight it stays shut, after the one who looks, step "+i);
+            step(f,peer,place);h.assertTrue(l.getBlockState(door).getValue(UncannyPropBlock.STAGE)==0,"while one of them has the frame in sight it stays shut, after the one who does not, step "+i);
+        }
+        away(p,door);
+        for(int i=0;i<10;i++){step(f,p,place);step(f,peer,place);h.assertTrue(l.getBlockState(door).getValue(UncannyPropBlock.STAGE)==2,"with both their backs to it, it stands open, step "+i);}
+        turn(p,door);
+        for(int i=0;i<10;i++){step(f,p,place);step(f,peer,place);h.assertTrue(l.getBlockState(door).getValue(UncannyPropBlock.STAGE)==2,"and is still open when one of them looks round, step "+i);}
+        NativeTestPlayers.flush(p);NativeTestPlayers.flush(peer);
+        int mine=creaks(p),theirs=creaks(peer);
+        h.assertTrue(mine>0&&theirs>0,"both of them heard it: "+mine+" and "+theirs);
+        h.assertTrue(mine<=UncannyRooms.FALSE_DOORS.size()&&theirs<=UncannyRooms.FALSE_DOORS.size(),"each frame creaks once: "+mine+" and "+theirs);
+    });}
+    private static void turn(ServerPlayer p,BlockPos at){p.lookAt(EntityAnchorArgument.Anchor.EYES,at.getCenter());p.setYHeadRot(p.getYRot());}
+    private static void away(ServerPlayer p,BlockPos at){turn(p,at);p.setYRot(p.getYRot()+180);p.setYHeadRot(p.getYRot());p.setXRot(0);}
+    /** The creaks sent to a reader since the last time this was asked. */
+    private static int creaks(ServerPlayer p){int n=0;for(var packet:NativeTestPlayers.packets(p))if(packet instanceof net.minecraft.network.protocol.game.ClientboundSoundPacket sound&&sound.getSound().value()==net.minecraft.sounds.SoundEvents.WOODEN_TRAPDOOR_OPEN)n++;return n;}
+    @AfterBatch(batch="uncanny_frames") public static void framesDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="uncanny_buzzer",timeoutTicks=2400) public static void invitingTheVisitorDoesNotInviteOrResolveThePeer(GameTestHelper h){run(h,LabyrinthPlace.MOTION_LIGHT,(f,p)->{
         var place=LabyrinthPlace.MOTION_LIGHT;var peer=f.player("buzzer_peer",place);click(f,peer,place,UncannyRooms.INTERCOM);
         // 0.4.201: as the 0.4.116 canon has it, the button admits nothing before the warning scratched beside it is read.

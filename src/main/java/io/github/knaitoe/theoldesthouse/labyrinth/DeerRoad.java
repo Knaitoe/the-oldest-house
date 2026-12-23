@@ -424,7 +424,6 @@ public final class DeerRoad {
         if(s.doe>=DeerRoadScene.DOE_STEP&&seen(p,at(s,s.doeX,.6,s.doeZ),.45))own.putBoolean("DeerSawDoe",true);
         if(s.story==DeerRoadScene.BIRTH1&&s.clock>=30&&s.clock<140&&seen(p,at(s,s.doeX,.3,s.doeZ),.5))own.putBoolean("DeerSawHand",true);
         if(first!=null&&(s.story==DeerRoadScene.BIRTH1&&s.clock>=140||s.story==DeerRoadScene.LIFE1)&&seen(p,first.position().add(0,2,0),.45))own.putBoolean("DeerSawRise",true);
-        if(own.getBoolean("DeerSawHand")||own.getBoolean("DeerSawRise"))own.putBoolean("DeerWitnessed",true);
         if(s.story==DeerRoadScene.REEL&&p.position().distanceTo(s.carCentre())<20)own.putBoolean("DeerHeardReel",true);
         if(s.story==DeerRoadScene.BIRTH2){
             if(second!=null&&seen(p,s.carCentre().add(DeerCarMesh.BENCH).add(0,.4,0),.6))own.putBoolean("DeerSawBirth2",true);
@@ -434,6 +433,8 @@ public final class DeerRoad {
         }
         if(second!=null&&first!=null&&s.story>=DeerRoadScene.BIRTH2&&seen(p,second.position().add(0,s.story==DeerRoadScene.BIRTH2?.6:1.8,0),.6)&&seen(p,first.position().add(0,.6,0),.6))own.putBoolean("DeerBothAtOnce",true);
         if(second!=null&&s.story==DeerRoadScene.LIFE2&&seen(p,second.position().add(0,2,0),.45))own.putBoolean("DeerSawSecond",true);
+        // 0.4.826: whoever came onto the road once the first had died there has the second, out of the back seat, for theirs.
+        if(own.getBoolean("DeerSawHand")||own.getBoolean("DeerSawRise")||own.getBoolean("DeerSawBirth2")||own.getBoolean("DeerSawSecond"))own.putBoolean("DeerWitnessed",true);
         if(s.story>=DeerRoadScene.LIFE2&&own.getBoolean("DeerWitnessed")&&!own.getBoolean("DeerSecondLine")&&p.position().distanceTo(s.carCentre())<30){own.putBoolean("DeerSecondLine",true);}
         if(DeerRoadSite.inDitch(r))own.putBoolean("DeerInDitch",true);
         if(r.distanceTo(Vec3.atCenterOf(DeerRoadSite.NOTICE))<3&&!own.getBoolean("DeerNoticeHint")&&!own.getBoolean("Read_Source")&&s.stopped()){own.putBoolean("DeerNoticeHint",true);say(p,"A county notice on the post, under the crossing sign. It is wet through but readable.");}
