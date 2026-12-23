@@ -299,7 +299,7 @@ public final class HeDidItTests {
     public static void theLandingIsRailedAndHerDoorIsReachable(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
-            for(int x=2;x<=5;x++)h.assertTrue(HeDidItBlock.is(at(f,new BlockPos(x,5,-11)),HeDidItBlock.Kind.BANISTER),"a banister along the stairwell at x "+x);
+            for(int x=2;x<=5;x++)h.assertTrue(HeDidItBlock.is(at(f,new BlockPos(x,5,-11)),HeDidItBlock.Kind.EDGE_RAIL),"a banister along the stairwell at x "+x);
             var door=SitterSite.Door.BEDROOM.at;
             h.assertTrue(!f.level(P).getBlockState(f.base(P).offset(door.north().below())).isAir()&&f.level(P).getBlockState(f.base(P).offset(door.north())).isAir(),"floor to stand on in front of her door");
             h.assertTrue(HeDidItTexts.remark("Sam",2,"enderman",false).contains("mostly to an enderman")&&HeDidItTexts.remark("Sam",2,"zombie",false).contains("mostly to a zombie"),"a and an");

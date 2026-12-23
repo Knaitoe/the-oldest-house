@@ -484,8 +484,10 @@ jobs:
               camp = json.loads(z.read('assets/the_oldest_house/blockstates/camp_decor.json'))['variants']
               assert len(camp) == 288, len(camp)
               for variant in camp.values():
-                  model = json.loads(z.read(variant['model'].replace('the_oldest_house:', 'assets/the_oldest_house/models/') + '.json'))
-                  assert model['elements'], variant
+                  # 0.4.828: a cabin's wall and floor boards are several drawings, one of them for each place.
+                  for drawn in variant if isinstance(variant, list) else [variant]:
+                      model = json.loads(z.read(drawn['model'].replace('the_oldest_house:', 'assets/the_oldest_house/models/') + '.json'))
+                      assert model['elements'], drawn
               for name in ('bed_head', 'bed_foot'):
                   mesh = json.loads(z.read(f'assets/the_oldest_house/models/block/camp_{name}_0.json'))
                   assert mesh['elements'][0]['from'][1] == 12, name
