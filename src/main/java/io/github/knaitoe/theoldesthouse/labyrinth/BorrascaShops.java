@@ -246,6 +246,8 @@ public final class BorrascaShops {
         PoolTableBlock.place(l,b.offset(POOL),Direction.EAST);road(l,b,14,4,-111,RoadhouseBlock.Kind.POOL_LAMP,Direction.SOUTH);
         set(l,b,DARTS,BarRegistry.DARTBOARD.get().defaultBlockState().setValue(DartboardBlock.FACING,Direction.WEST));
         road(l,b,20,0,-109,RoadhouseBlock.Kind.BOOTH,Direction.SOUTH);road(l,b,20,0,-110,RoadhouseBlock.Kind.BOOTH_TABLE,Direction.SOUTH);road(l,b,20,0,-111,RoadhouseBlock.Kind.BOOTH,Direction.NORTH);
+        // 0.4.827: a shelf over each front window, and the sign hangs from the one; it had hung from nothing.
+        for(int z:new int[]{-111,-117})box(l,b,8,3,z-1,8,3,z+1,slab(Blocks.DARK_OAK_SLAB,SlabType.BOTTOM));
         road(l,b,8,2,-111,RoadhouseBlock.Kind.NEON_BEER,Direction.WEST);road(l,b,12,1,-109,RoadhouseBlock.Kind.CORKBOARD,Direction.NORTH);
         set(l,b,12,4,-113,hanging());set(l,b,18,4,-116,hanging());
         joists(l,b,8,21,Blocks.DARK_OAK_LOG,-119,-115,-110);

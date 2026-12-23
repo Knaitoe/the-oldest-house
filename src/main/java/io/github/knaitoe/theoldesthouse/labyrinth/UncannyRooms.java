@@ -190,6 +190,8 @@ public final class UncannyRooms {
         }
         for(int z=-12;z>=TunnelPassage.WALL+5;z-=16){
             fit(l,b,new BlockPos(-3,2,z),SIGNAL,Direction.EAST);fit(l,b,new BlockPos(3,1,z-2),SIGN,Direction.WEST);
+            // 0.4.827: both are let into the wall, which goes on behind them.
+            at(l,b,-4,2,z,material("workshop_wall"));at(l,b,4,1,z-2,material("workshop_wall"));
             at(l,b,-1,-1,z,Blocks.YELLOW_CONCRETE);at(l,b,1,-1,z,Blocks.YELLOW_CONCRETE);
             furnishing(l,b,2,2,z-4,UncannyFurnitureBlock.Kind.VENT,Direction.WEST);
         }

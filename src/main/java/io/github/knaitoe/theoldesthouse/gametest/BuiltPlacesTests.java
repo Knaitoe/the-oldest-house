@@ -175,7 +175,8 @@ public final class BuiltPlacesTests {
     /**
      * 0.4.827: the ground an indoor place is cut from is filled with plain clay first, and nobody sees that clay. It had stood for a sky over
      * the yard behind the motion light and over the roof of the inn on the mill road, and lined the well in the Mother's floor. What a
-     * builder sets itself is its own, clay or not. What it leaves is looked for from wherever a reader can walk to.
+     * builder sets itself is its own, clay or not. What it leaves is looked for from wherever a reader can walk to: each face from every so
+     * many of those spots, the same ones whatever furniture a room was given, so that what is found once is found every time.
      */
     private static void bare(ServerLevel l,BlockPos b,LabyrinthPlace place,BoundingBox own,Runnable author,List<String> wrong){
         record Face(BlockPos clay,net.minecraft.core.Direction side){}
@@ -195,19 +196,23 @@ public final class BuiltPlacesTests {
             for(var d:net.minecraft.core.Direction.values()){var to=at.relative(d);if(own.isInside(to)&&!shut.contains(to)&&!l.getBlockState(to).isSolidRender(l,to)&&air.add(to))next.add(to);}
         }
         faces.removeIf(face->!air.contains(face.clay().relative(face.side())));if(faces.isEmpty())return;
-        var seen=new ArrayList<String>();int looked=0,stride=Math.max(1,stands.size()/90);
-        for(int i=0;i<faces.size();i+=Math.max(1,faces.size()/500)){
-            var face=faces.get(i);var side=face.side();looked++;
+        var seen=new ArrayList<String>();int looked=0,some=Integer.highestOneBit(Math.max(1,faces.size()/500)),few=Integer.highestOneBit(Math.max(1,stands.size()/90));
+        for(var face:faces){
+            if((mixed(face.clay().relative(face.side(),2),b)&some-1)!=0)continue;
+            var side=face.side();looked++;
             var to=face.clay().getCenter().add(side.getStepX()*.52,side.getStepY()*.52,side.getStepZ()*.52);
-            for(int k=i%stride;k<stands.size();k+=stride){
-                var eye=stands.get(k).getBottomCenter().add(0,1.62,0);var way=eye.subtract(to);
+            for(var stand:stands){
+                if((mixed(face.clay(),stand)&few-1)!=0)continue;
+                var eye=stand.getBottomCenter().add(0,1.62,0);var way=eye.subtract(to);
                 if(way.x*side.getStepX()+way.y*side.getStepY()+way.z*side.getStepZ()<=.05||way.lengthSqr()>64*64)continue;
                 if(l.clip(new net.minecraft.world.level.ClipContext(eye,to,net.minecraft.world.level.ClipContext.Block.VISUAL,net.minecraft.world.level.ClipContext.Fluid.NONE,net.minecraft.world.phys.shapes.CollisionContext.empty())).getType()!=net.minecraft.world.phys.HitResult.Type.MISS)continue;
-                seen.add(rel(face.clay(),b)+" from "+rel(stands.get(k),b));break;
+                seen.add(rel(face.clay(),b)+" from "+rel(stand,b));break;
             }
         }
         if(!seen.isEmpty()&&!meant(place+"",BARE))wrong.add(place+" "+BARE+": "+seen.size()+" of "+looked+" faces of it, "+String.join(", ",seen.subList(0,Math.min(4,seen.size()))));
     }
+    /** Two cells, stirred into a number that goes with them alone. */
+    private static int mixed(BlockPos one,BlockPos other){long n=(one.asLong()*31+other.asLong())*0x9E3779B97F4A7C15L;return (int)(n>>>40);}
     /** Wherever a reader can walk to from the way in: a block up, any way down, up a ladder, and through a door. */
     private static List<BlockPos> walked(ServerLevel l,BlockPos b,BoundingBox own,Set<BlockPos> shut){
         var seen=new LinkedHashSet<BlockPos>();var next=new ArrayDeque<BlockPos>();seen.add(b);next.add(b);
@@ -266,6 +271,10 @@ public final class BuiltPlacesTests {
             Map.entry("ROOM_ABOVE",Set.of(NOTHING,AIR)),
             // One handrail in three lengths, each a step above the last: the newel at its foot bears it, and the lengths meet corner to corner.
             Map.entry("LITTLE_LONGER",Set.of(NOTHING+": longer_fitting/rail")),
+            // Two rooms off this hall are only to be looked into: an unseen stop stands in each of their doorways.
+            Map.entry("FURTHER_DOWN",Set.of("in a doorway: read_fitting/threshold")),
+            // The way out behind the depot is "roofed low enough that an adult must crouch", from the one iron door to the other.
+            Map.entry("BORRASCA",Set.of("in a doorway: smooth_stone_slab")),
             // One hanger left on the rail, which is a cell and a half over the cell it is kept in.
             Map.entry("SECOND_PERSON",Set.of(NOTHING+": read_fitting/empty_hanger",AIR+": read_fitting/empty_hanger")));
     /** Whatever stands on this ground and is not a whole block. */

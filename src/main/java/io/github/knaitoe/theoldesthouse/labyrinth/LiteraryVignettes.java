@@ -651,10 +651,10 @@ public final class LiteraryVignettes {
     /**
      * The cold spot inside the left nursery's door. Until 0.4.827 it was powder snow with nothing under it: whoever walked in sank through the
      * floor into the hollow below, and no way leads out of that. A House that stands already is put right here, and a reader who is down
-     * there is set inside the door again.
+     * there is set inside the door again. The post behind the photograph was missing too, and one saw past the frame.
      */
     private static void coldSpot(ServerPlayer p,BlockPos b){
-        var l=p.serverLevel();
+        var l=p.serverLevel();var post=b.offset(LiteraryRooms.HILL_WALL).west();if(l.getBlockState(post).isAir())l.setBlock(post,Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState(),3);
         for(int x=-5;x<=-4;x++){var at=b.offset(x,-1,-16);if(l.getBlockState(at).is(Blocks.POWDER_SNOW))l.setBlock(at,Blocks.SNOW_BLOCK.defaultBlockState(),3);}
         var rel=p.blockPosition().subtract(b);
         // Beside the cellar stair the hollow reaches back to the cellar's own wall.

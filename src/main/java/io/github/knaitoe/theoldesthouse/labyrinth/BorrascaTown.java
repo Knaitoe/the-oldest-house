@@ -299,8 +299,9 @@ final class BorrascaTown {
         box(l,b,0,13,-196,0,13,-196,AIR);
         door(l,b,4,12,-190,Direction.EAST,Blocks.IRON_DOOR);set(l,b,5,11,-190,Blocks.SMOOTH_STONE);
         box(l,b,0,17,-193,0,19,-193,Blocks.CHAIN);set(l,b,0,16,-193,BorrascaShopBlock.of(BorrascaShopBlock.Kind.HOOK,Direction.NORTH)); // 0.4.460: a crane's block and hook (a heavy core)
+        set(l,b,0,20,-193,slab(Blocks.WAXED_EXPOSED_CUT_COPPER_SLAB,SlabType.DOUBLE)); // 0.4.827: the plate it is bolted to; it had ended half a block short of the roof
         fitAt(l,b,new BlockPos(3,12,-194),BorrascaFittingBlock.Kind.BREAKER,Direction.WEST);
-        for(int z:new int[]{-188,-194}){box(l,b,-3,17,z,-3,19,z,Blocks.CHAIN);set(l,b,-3,16,z,hanging());}
+        for(int z:new int[]{-188,-194}){box(l,b,-3,17,z,-3,18,z,Blocks.CHAIN);set(l,b,-3,16,z,hanging());} // 0.4.827: from the roof, not up through it
         // 0.4.439: a concrete apron where the outflow belt ends, open above, for what comes off it to pile on (BorrascaFeeding.PILE_*).
         // It used to be a raised pad with a bin on it, which stood in the pile's way and over the third grave's stake and mound.
         box(l,b,-1,11,-201,1,11,-201,Blocks.GRAY_CONCRETE);box(l,b,-1,12,-201,1,12,-201,AIR);

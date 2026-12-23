@@ -97,8 +97,8 @@ public final class LiteraryTests {
         h.startSequence().thenExecute(()->{f.at(p,place,-1.5,0,-15.5);p.setNoGravity(false);})
             .thenExecuteFor(60,()->{p.setYRot(90);p.travel(new Vec3(0,0,1));})
             .thenExecute(()->h.assertTrue(rel.get().y>-.01&&rel.get().x<-5.7,"a reader walks in over the cold spot: "+rel.get()))
-            .thenExecute(()->{p.setNoGravity(true);f.in.setBlock(b.offset(-5,-1,-16),Blocks.POWDER_SNOW.defaultBlockState(),3);f.at(p,place,-9.5,-5,-15.5);})
-            .thenWaitUntil(()->h.assertTrue(rel.get().y>-.01&&!f.in.getBlockState(b.offset(-5,-1,-16)).is(Blocks.POWDER_SNOW),"an older House is put right, and the reader is up again: "+rel.get()))
+            .thenExecute(()->{p.setNoGravity(true);f.in.setBlock(b.offset(-5,-1,-16),Blocks.POWDER_SNOW.defaultBlockState(),3);f.in.removeBlock(b.offset(LiteraryRooms.HILL_WALL).west(),false);f.at(p,place,-9.5,-5,-15.5);})
+            .thenWaitUntil(()->h.assertTrue(rel.get().y>-.01&&!f.in.getBlockState(b.offset(-5,-1,-16)).is(Blocks.POWDER_SNOW)&&!f.in.getBlockState(b.offset(LiteraryRooms.HILL_WALL).west()).isAir(),"an older House is put right, and the reader is up again: "+rel.get()))
             .thenExecute(()->h.assertTrue(f.in.noCollision(p,p.getBoundingBox())&&rel.get().x<-4&&rel.get().z>-24&&rel.get().z<-10,"they stand free in the nursery: "+rel.get())).thenSucceed();
     }
     @AfterBatch(batch="literary_hill_cold") public static void hillColdDone(ServerLevel l){close();}

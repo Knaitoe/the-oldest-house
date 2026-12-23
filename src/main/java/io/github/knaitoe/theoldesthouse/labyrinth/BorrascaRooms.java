@@ -200,8 +200,8 @@ public final class BorrascaRooms {
         NovelRooms.safeApproach(l,b);LabyrinthBuilder.entrance(l,b,Blocks.SPRUCE_PLANKS.defaultBlockState(),Blocks.STONE_BRICKS.defaultBlockState(),Blocks.DARK_OAK_PLANKS.defaultBlockState());NovelRooms.door(l,b.offset(0,0,1),Direction.SOUTH,Blocks.DARK_OAK_DOOR,false);
     }
     private static void gully(ServerLevel l,BlockPos b){
-        // 0.4.276: the gully's bed, banks and steps come with the ground (BorrascaLand.terrain), as one channel the water cut.
-        for(int x=-17;x<=-15;x++)for(int z=-120;z<=-118;z++)BuildBlocks.set(l,b.offset(x,4,z),Blocks.MOSSY_COBBLESTONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.TOP),F);
+        // 0.4.276: the gully's bed, banks and steps come with the ground (BorrascaLand.terrain), as one channel the water cut. 0.4.827: the
+        // flat stone that had lain over the older, narrower bed was left hanging over this one.
         BorrascaLand.rock(l,b,-6.5,7.4,-122,2.2,2.1,2.6,null,null);box(l,b,-15,4,-130,-13,4,-129,Blocks.SPRUCE_LOG);
     }
     private static void compound(ServerLevel l,BlockPos b){
