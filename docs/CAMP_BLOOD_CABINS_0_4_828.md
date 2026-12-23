@@ -36,8 +36,9 @@ Three boards of its back wall have been pushed out from the inside.
 - **Bunks.** The ladder goes up to the upper tier, where there is room to stand. A hand on the lower tier and the reader is down on the
   floor and can crawl in under it, where he does not see them; the rules are the camp cots' own (`CampBedCrawl`).
 - **Trunks** open. One in each cabin holds the letter home, the rest whatever its owner thought worth a trunk.
-- Lamps, stoves, the latrine's doors, the taps and the small radio go on and off. The wheel turns, the tags turn, the guitar has four
-  strings left, and the ping-pong ball can be served off the end of its table.
+- Lamps, stoves, the latrine's doors, the taps and the small radio go on and off. The wheel turns, the tags turn, and the guitar has four
+  strings left.
+- **The table tennis and the archery range** are games for two since 0.4.829 ([their page](CAMP_GAMES_0_4_829.md)).
 - Benches, stools and chairs are seats. Nearly everything else has a line for an empty hand.
 
 All of it stands in the one camp its readers share, up to six. The letters and the journals are each reader's own.
@@ -78,10 +79,10 @@ For whoever changes a cabin next. `CampCabinTests` asks for all of it.
 
 ## How it is made
 
-- `CampCabins` lays it out, after the older pieces and before the general passes. `CampFittingBlock` is one block with 57 kinds, six looks
+- `CampCabins` lays it out, after the older pieces and before the general passes. `CampFittingBlock` is one block with 59 kinds, six looks
   to a kind and one switch (open, lit, running). `CampThings` is what a hand does with them and what he does about it.
 - `tools/draw_camp_fittings.py` draws the gear, `tools/draw_camp_boards.py` the cabins' walls and floors, sixteen pixels to a block as the
-  game's own are. `tools/generate_camp_audio.py` makes the radio's tune and the ping-pong ball.
+  game's own are. `tools/generate_camp_audio.py` makes the radio's tune.
 - Tests: the eight of `CampCabinTests`, and `SlasherTests#aReaderOnAnUpperBunkIsStillWithinTheSlashersReach`.
 
 ## Worlds that already have a camp

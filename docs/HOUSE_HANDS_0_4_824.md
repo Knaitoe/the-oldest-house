@@ -70,6 +70,10 @@ up; with no spool, or only full ones, it is kept and the reader is told why (`Na
 House's own ground and in the reader's own world, never in a story, where the ball is kept. Tests:
 `gametest/HouseDrawersTests`.
 
+**The camp's two sheets** (0.4.829, December 23). A reader who has finished Camp Blood and came away without the plan for its
+table or its target finds them in any drawer that has nothing else to take, one after the other, under what is always in
+there ([the camp's games](CAMP_GAMES_0_4_829.md)).
+
 **What the halls hear** (`HallWalkers.heard`, `carries`). Whoever walks a corridor hears only what is made in that
 place and on that floor (three blocks up or down), and only when they cannot see who made it. A drawer yanked open and
 a knock on a door of the House's own carry 10 blocks; a chair dragged carries 14 and a heavy piece 24. A drawer eased
