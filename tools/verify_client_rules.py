@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""0.4.826: four rules for what the mod does on a reader's own screen and speakers, read from the sources, because no server test can.
+"""0.4.826: rules for what the mod does on a reader's own screen and speakers, read from the sources, because no server test can.
 
 1. Words. A reader drawn as somebody else (Tilly at the Pell house, the diver's partner at the lake) is drawn by StandInLook.draw, which
    puts the words they say aloud over the figure. A handler that refuses a reader's own body and draws no words either leaves them
@@ -11,6 +11,9 @@
    silent from then on.
 4. Fills. A picture made of many small fills goes to the screen as one, through Cells.draw. By itself each fill is a drawing of its own:
    a screen of static was some twenty thousand of them a frame.
+5. Turn (0.4.827). The game puts the camera's turn on the shared matrix only when it comes to the people, after the solid and the cut-out
+   blocks. A thing drawn through the shared buffers before that keeps its place on the screen and not in the world, wherever the reader
+   looks: draw it at AFTER_ENTITIES or later, or put the turn there first (HouseReadReflection does).
 """
 import pathlib
 import re
@@ -31,6 +34,12 @@ HIDDEN = {
 HANDLESS = {
     'StateRouteClient': 'the shot is held with the interface hidden, and the hand with it',
 }
+# Classes that only get something ready at an early stage, and draw it once the turn is there.
+READYING = {
+    'FurnitureSlideClient': 'the moved piece is built before the frame is compiled, and drawn after the people',
+    'HouseDoorSwingClient': 'the door leaf, the same',
+}
+EARLY = ('AFTER_SKY', 'AFTER_SOLID_BLOCKS', 'AFTER_CUTOUT_MIPPED_BLOCKS_BLOCKS', 'AFTER_CUTOUT_BLOCKS')
 # How many times a loop may send a fill by itself, and what a list of things to draw is taken to hold: a few replies, a few people.
 FEW, LIST = 12, 6
 
@@ -180,6 +189,15 @@ def fills(sources):
                 yield name, text, around[0][0], 'sends its fills to the screen one at a time: draw them inside Cells.draw'
 
 
+def turn(sources):
+    for name, text in sources.items():
+        turned = re.search(r'\bgetModelViewStack\s*\(\s*\)', text) and re.search(r'\.mul\s*\(\s*\w+\.getModelViewMatrix\s*\(\s*\)', text)
+        if name in READYING or turned:
+            continue
+        for m in re.finditer(r'\bStage\s*\.\s*(?:' + '|'.join(EARLY) + r')\b', text):
+            yield name, text, m.start(), "draws before the camera's turn is on the shared matrix, so it sticks to the screen: draw it at AFTER_ENTITIES"
+
+
 def itself():
     """Each rule on a few lines of its own, wrong and right, so that a rule that has gone blind is noticed."""
     stand = {'StandInLook': 'static void draw(RenderPlayerEvent.Pre e){e.setCanceled(true);SpokenClient.draw(p);}'}
@@ -190,6 +208,7 @@ def itself():
         sounds: ['class Hum extends AbstractTickableSoundInstance {Hum(){looping=true;}}', 'void a(){play(new SimpleSoundInstance(HUM,AMBIENT,1,1,r,true,0,NONE,0,0,0,true));}', loop + 'void a(){if(hum==null)hum=new Hum();}'],
         fills: ['void a(GuiGraphics g){for(int y=0;y<h;y+=2)g.fill(0,y,w,y+1,c);}', 'void dot(GuiGraphics g,int x){g.fill(x,0,x+1,1,c);}void a(GuiGraphics g){for(int x=0;x<w;x++)dot(g,x);}',
                 'void a(GuiGraphics g){for(int y=0;y<h;y++)Cells.draw(g,()->{for(int x=0;x<w;x++)g.fill(x,y,x+1,y+1,c);});}', 'static final int ROWS=24;void a(GuiGraphics g){for(int i=0;i<ROWS;i++)g.fill(0,i,9,i+1,c);}'],
+        turn: ['void a(RenderLevelStageEvent e){if(e.getStage()!=RenderLevelStageEvent.Stage.AFTER_SOLID_BLOCKS)return;buffers.endBatch(type);}'],
     }
     right = {
         words: ['@SubscribeEvent static void a(RenderPlayerEvent.Pre e){StandInLook.draw(e,figure,0);}', '@SubscribeEvent static void a(RenderPlayerEvent.Pre e){e.getPoseStack().pushPose();}'],
@@ -197,6 +216,8 @@ def itself():
         sounds: [loop + 'void a(){if(hum==null||hum.lost())hum=new Hum();}', 'class Clip extends AbstractTickableSoundInstance {Clip(){looping=false;}}'],
         fills: ['void a(GuiGraphics g){Cells.draw(g,()->{for(int y=0;y<h;y+=2)g.fill(0,y,w,y+1,c);});}', 'void a(GuiGraphics g){for(int i=0;i<4;i++)g.fill(i,0,i+1,9,c);}', 'void a(GuiGraphics g){for(var row:rows)g.fill(0,0,9,9,c);}',
                 'void a(GuiGraphics g){for(int c:new int[]{1,2,3})g.fill(c,0,9,9,c);}', 'static final int ROWS=9;void a(GuiGraphics g){for(int i=0;i<ROWS;i++)g.fill(0,i,9,i+1,c);}'],
+        turn: ['void a(RenderLevelStageEvent e){if(e.getStage()!=RenderLevelStageEvent.Stage.AFTER_ENTITIES)return;buffers.endBatch(type);}',
+               'void a(RenderLevelStageEvent e){if(e.getStage()!=RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS)return;var s=RenderSystem.getModelViewStack();s.pushMatrix();s.mul(e.getModelViewMatrix());buffers.endBatch(type);}'],
     }
     for cases, broken in ((wrong, True), (right, False)):
         for rule, lines in cases.items():
@@ -210,16 +231,16 @@ def main():
     # What only proves things is not what a reader plays.
     sources = {p.stem: code(p) for p in sorted(CLIENT.rglob('*.java')) if not re.search(r'(?:Proof|Smoke|SocketClient|Filmstrip)$', p.stem)}
     found = []
-    for rule in (words, hands, sounds, fills):
+    for rule in (words, hands, sounds, fills, turn):
         # One line for a place, however many ways it breaks the rule there.
         found += dict.fromkeys(f'{name}.java:{text.count(chr(10), 0, at) + 1}: {why}' for name, text, at, why in rule(sources))
-    gone = sorted((set(HIDDEN) | set(HANDLESS)) - set(sources))
+    gone = sorted((set(HIDDEN) | set(HANDLESS) | set(READYING)) - set(sources))
     if gone:
         found.append(f'excused here and no longer there: {gone}')
     if found:
         print('\n'.join(found))
         sys.exit(f"{len(found)} places break the client's rules (tools/verify_client_rules.py)")
-    print('client rules: stand-ins speak, borrowed cameras hide the hand, loops come back, and grids are drawn as one')
+    print('client rules: stand-ins speak, borrowed cameras hide the hand, loops come back, grids are drawn as one, and what is drawn stays in the world')
 
 
 if __name__ == '__main__':

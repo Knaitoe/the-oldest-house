@@ -101,7 +101,9 @@ public final class NotYetClient {
     }
     /** The windows' figures, drawn in each window's slot (two pixels in from the sides, one from top and bottom, at the plate's face). */
     @SubscribeEvent public static void render(RenderLevelStageEvent e){
-        if(e.getStage()!=RenderLevelStageEvent.Stage.AFTER_SOLID_BLOCKS||!counterHere())return;
+        // 0.4.827: with the people, when the camera's turn is on the shared matrix. Drawn after the solid blocks the figures hung in front of
+        // the reader wherever they looked, and the windows over the arch stayed dark.
+        if(e.getStage()!=RenderLevelStageEvent.Stage.AFTER_ENTITIES||!counterHere())return;
         var mc=Minecraft.getInstance();var cam=e.getCamera().getPosition();float partial=e.getPartialTick().getGameTimeDeltaPartialTick(false);
         long now=mc.level.getGameTime();
         if(!primed){long years=years(now);for(int i=0;i<7;i++){shown[i]=digit(years,i);from[i]=shown[i];}}

@@ -74,7 +74,8 @@ public final class PinehookFilm {
 
     /** The picture over each playing set's screen: texture pixels 3 to 13 across and 3 to 10 down of the set's front, a hair in front of it. */
     @SubscribeEvent public static void draw(RenderLevelStageEvent e){
-        if(e.getStage()!=RenderLevelStageEvent.Stage.AFTER_SOLID_BLOCKS||SETS.isEmpty())return;
+        // 0.4.827: with the people, when the camera's turn is on the shared matrix (after the solid blocks the film hung before the reader).
+        if(e.getStage()!=RenderLevelStageEvent.Stage.AFTER_ENTITIES||SETS.isEmpty())return;
         var mc=Minecraft.getInstance();if(mc.level==null)return;
         var cam=e.getCamera().getPosition();var buffers=mc.renderBuffers().bufferSource();
         int f=frame(mc.level.getGameTime());float v0=f/(float)FRAMES,v1=(f+1)/(float)FRAMES;

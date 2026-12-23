@@ -6,6 +6,7 @@ import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -35,7 +36,9 @@ public final class TallGrassClient {
         return HerePlace.get()==TallGrass.PLACE;
     }
     @SubscribeEvent public static void render(RenderLevelStageEvent e){
-        if(e.getStage()!=RenderLevelStageEvent.Stage.AFTER_SOLID_BLOCKS||!onRoad())return;
+        // 0.4.827: with the people, when the camera's turn is on the shared matrix. Drawn after the solid blocks the poles and their wires
+        // kept their place on the reader's screen whichever way they looked.
+        if(e.getStage()!=RenderLevelStageEvent.Stage.AFTER_ENTITIES||!onRoad())return;
         // 0.4.555: the road the reader stands on, whichever copy it is.
         var mc=Minecraft.getInstance();var base=LabyrinthPlaces.base(SceneInstances.originAt(HouseSightlineState.origin(),mc.player.blockPosition()),TallGrass.PLACE);if(base==null)return;
         var camera=e.getCamera().getPosition();var pose=e.getPoseStack();var buffers=mc.renderBuffers().bufferSource();
@@ -61,7 +64,7 @@ public final class TallGrassClient {
             for(double ix:new double[]{-.8,1.6}){pose.pushPose();pose.translate(ix,TALL-.9,.38);pose.scale(.25F,.3F,.25F);mc.getBlockRenderer().renderSingleBlock(cap,pose,buffers,light,OverlayTexture.NO_OVERLAY);pose.popPose();}
             pose.popPose();
         }
-        buffers.endBatch();
+        buffers.endBatch(Sheets.cutoutBlockSheet());
         // The wires, sagging between the insulators.
         var lines=buffers.getBuffer(RenderType.lines());var last=pose.last();
         for(int i=-REACH;i<REACH;i++)for(double ix:new double[]{-.7,1.7}){

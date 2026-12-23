@@ -55,6 +55,9 @@ The seven windows over the arch show the years the machine has kept the reader. 
 
 Each reader's game draws its own count, so two readers looking at the same counter see two different numbers.
 
+Until 0.4.827 the figures hung in front of the reader whichever way they looked, and the seven windows stayed black
+([why](DECOR_0_4_827.md#four-things-that-were-drawn-on-the-readers-screen)).
+
 The kind of window follows the House's read of the reader's age (`HouseRead` AGE):
 
 - **Drums** (analog, and any reader with no read): each figure rolls the next one up over eight ticks.

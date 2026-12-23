@@ -13,6 +13,8 @@ import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
@@ -225,7 +227,9 @@ public final class LowryRideClient {
      * {@code FROM} ahead of the coach's rear wall and go by toward the back, and are drawn up to {@code TO} behind it. */
     static double along(int j,int every,int count,double d){return FROM+((j*every+d)%(every*count));}
     @SubscribeEvent public static void draw(RenderLevelStageEvent e){
-        if(e.getStage()!=RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS)return;
+        // 0.4.827: with the people, when the camera's turn is on the shared matrix. Drawn after the cut-out blocks the road came at the
+        // reader from wherever they looked, and not past the coach's windows.
+        if(e.getStage()!=RenderLevelStageEvent.Stage.AFTER_ENTITIES)return;
         var r=ride;var mc=Minecraft.getInstance();if(r==null||mc.level==null)return;
         var o=r.coachOrigin();var cam=e.getCamera().getPosition();var pose=e.getPoseStack();var buffers=mc.renderBuffers().bufferSource();
         float partial=e.getPartialTick().getGameTimeDeltaPartialTick(false);
@@ -247,7 +251,7 @@ public final class LowryRideClient {
             float x0=(float)(o.getX()+(side<0?-2:1)-cam.x),x1=(float)(o.getX()+(side<0?0:3)-cam.x);
             StateRouteRenderer.flat(pose,buffers,"beam",x0,far,x1,near,y,.5F);
         }
-        buffers.endBatch();
+        buffers.endBatch(Sheets.cutoutBlockSheet());buffers.endBatch(RenderType.entityTranslucentEmissive(StateRouteRenderer.texture("beam")));
     }
     private static void block(Minecraft mc,com.mojang.blaze3d.vertex.PoseStack pose,net.minecraft.client.renderer.MultiBufferSource buffers,Vec3 cam,net.minecraft.world.level.block.state.BlockState s,double x,double y,double z,int light){
         pose.pushPose();pose.translate(x-cam.x,y-cam.y,z-cam.z);

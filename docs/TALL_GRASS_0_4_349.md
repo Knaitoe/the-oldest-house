@@ -139,7 +139,9 @@ Once the road has been empty for ten seconds, it stands as it was: the grass sta
 
   The voices are shaped buzz through vowel-like resonances, calling without words; the words are on the screen.
 - One skin, `literary_grass_driver`, from `tools/paint_character_skins.py`, catalogued at stranger phase 115.
-- `TallGrassClient` draws the telegraph poles and their wires from vanilla's spruce, and hides name tags on the road.
+- `TallGrassClient` draws the telegraph poles and their wires from vanilla's spruce, and hides name tags on the road. Until 0.4.827 it drew
+  them too early in the frame, so they hung across the reader's view in every direction. This was the overlay the owner asked about;
+  0.4.675 had looked for it elsewhere ([why](DECOR_0_4_827.md#four-things-that-were-drawn-on-the-readers-screen)).
 
 ## Witness
 

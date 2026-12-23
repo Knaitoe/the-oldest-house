@@ -135,6 +135,10 @@ the snow and the loops, **has not been seen in a client frame**. The client star
 virtual display), but no proof stages a live ride, and writing one (a server staging Lowry and a client taking frames, as
 `SceneReviewSocketProof` does) is work of its own. A misplaced pole or beam, or a wrong fog distance, will show in play first.
 
+*0.4.827:* one was misplaced. The poles, the banks and the beams stood in front of the reader whichever window they looked out of. They
+have been seen in a client frame since, on the drive to the kiosk, and stand along the road
+([why](DECOR_0_4_827.md#four-things-that-were-drawn-on-the-readers-screen)). The white-out and the loops are still unseen.
+
 ## More than one reader
 
 - **One copy for the party,** one to six readers, with one ride: everyone aboard is moved together, in the white only.
