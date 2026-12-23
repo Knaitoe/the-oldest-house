@@ -184,6 +184,23 @@ public final class DeliveryPassageTests {
     }
     @AfterBatch(batch="delivery_roll") public static void rollDone(ServerLevel l){close();}
 
+    /** 0.4.826: a cage pushed within a quarter of a second of leaving the game was rolled on by the next world opened, which asked the
+     * closed one for its blocks and waited for ever. What another server left rolling is let go; its own hall mends itself. */
+    @GameTest(template="empty",batch="delivery_roll_left",timeoutTicks=600)
+    public static void aCageLeftRollingIsNotRolledOnByAnotherServer(GameTestHelper h){
+        var f=new Fixture(h);
+        f.ready(()->{
+            f.build();var p=f.reader("cage_leaver",-.5,-3.5);DeliveryPassage.handle(f.level,f.at(-1,0,-5),p);
+            h.assertTrue(f.level.getBlockState(f.at(-1,0,-6)).getValue(DeliveryCageBlock.ROLLING),"seen to roll");
+            DeliveryPassage.roll(null);
+            // With nothing rolling, the hall's own look round clears what slid and draws the cage again.
+            DeliveryPassage.idle(f.level.getServer());
+            int left=f.level.getEntities((net.minecraft.world.entity.Entity)null,new AABB(f.at(-3,-1,-10)).inflate(6),e->e.getTags().contains(DeliveryPassage.ROLL_TAG)).size();
+            h.assertTrue(left==0&&!f.level.getBlockState(f.at(-1,0,-6)).getValue(DeliveryCageBlock.ROLLING)&&cage(f,-1,-6),"let go by a server it is not on: "+left+" still sliding");
+        });
+    }
+    @AfterBatch(batch="delivery_roll_left") public static void rollLeftDone(ServerLevel l){close();}
+
     /** The cages go back where they started once nobody has been in the hall for a minute, and not while somebody is. */
     @GameTest(template="empty",batch="delivery_reset",timeoutTicks=600)
     public static void anEmptyHallPutsItsCagesBack(GameTestHelper h){

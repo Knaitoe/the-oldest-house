@@ -28,7 +28,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * 0.4.801, the Delivery Passage (docs/superpowers/specs/2026-12-07-new-halls-and-hazards-design.md, the owner: "A narrow service corridor
+ * 0.4.801, the Delivery Passage (docs/design/specs/2026-12-07-new-halls-and-hazards-design.md, the owner: "A narrow service corridor
  * crowded with parcels on wheeled cages. Moving one cage opens the route but blocks a different doorway. Behind the last cage is a room
  * already furnished with the objects pictured on the boxes.").
  *
@@ -235,7 +235,10 @@ public final class DeliveryPassage {
     }
     /** Every tick: what is seen of each rolling cage slides over, the wheels rattle, and once it is there the cage is drawn again. */
     public static void roll(MinecraftServer server){
-        for(var it=ROLLS.values().iterator();it.hasNext();){var r=it.next();int age=++r.age()[0];var l=r.level();
+        for(var it=ROLLS.values().iterator();it.hasNext();){var r=it.next();var l=r.level();
+            // 0.4.826: left rolling by a world since closed, whose blocks nobody answers for any more. That hall draws its own cage again.
+            if(l.getServer()!=server){it.remove();continue;}
+            int age=++r.age()[0];
             if(age==1)for(int y=0;y<r.seen().size();y++){var at=r.to().above(y);r.seen().get(y).moveTo(at.getX(),at.getY(),at.getZ());}
             if(age<=ROLL&&age%2==1)l.playSound(null,r.to(),SoundEvents.CHAIN_STEP,SoundSource.BLOCKS,.35F,.7F+.05F*age);
             // There: the cage is drawn again first, and what slid over is taken away only once the client has surely drawn it,
