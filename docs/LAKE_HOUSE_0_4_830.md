@@ -100,7 +100,8 @@ them, the rugs in three colors and the papered wall. The old ones are all still 
 
 ## The cases
 
-`LakeHouseTests` (31), `LakeHouseCompletionTests` (23) and `LakeHouseRoomsTests` (10). The last asks of every piece in the house that what is
+`LakeHouseTests` (31), `LakeHouseCompletionTests` (23) and `LakeHouseRoomsTests` (11). The last asks of every piece in the house that what is
 made of two halves or of ends is whole, that a chair stands to its table, that what belongs against a wall has one behind it, that every
 window has its curtains and every wall its paper, and that the flue goes up to the chimney. It also builds with the pieces at home: three
 rugs in a row are one rug there too, and a wall has its wainscot below and its cornice under the ceiling. And it walks up to the way on.
+And it asks for the water's color before a House is known to stand anywhere, which is what a client is told where none does.

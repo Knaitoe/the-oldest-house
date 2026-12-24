@@ -194,6 +194,19 @@ public final class LakeHouseRoomsTests {
         h.succeed();
     }
 
+    /**
+     * A client that comes into a world whose House does not stand yet, or does not stand any more, is told so as a House at the world's middle: before the House was
+     * known to be anywhere else, the first drop of water drawn out of doors threw, and the game with it.
+     */
+    @GameTest(template="empty",timeoutTicks=100)
+    public static void waterIsDrawnBeforeTheHouseIsKnownToStandAnywhere(GameTestHelper h){
+        var at=LabyrinthPlaces.base(BlockPos.ZERO,LabyrinthPlace.LAKE_HOUSE).offset(0,-1,-40);
+        h.assertTrue(HouseWaters.at(BlockPos.ZERO,at)==HouseWaters.color(LabyrinthPlace.LAKE_HOUSE,-40),"the clear lake's, for a House at the middle of the world");
+        h.assertTrue(HouseWaters.at(BlockPos.ZERO,new BlockPos(-30000,60,30000))==HouseWaters.OWN,"and the game's own where nothing of the House stands");
+        h.assertTrue(HouseWaters.at(new BlockPos(6000,80,6000),at)==HouseWaters.OWN&&HouseWaters.at(BlockPos.ZERO,at)!=HouseWaters.OWN,"a House that comes to stand somewhere else takes its lakes with it, there and back");
+        h.succeed();
+    }
+
     private static LakeHouseTests.Fixture boathouse;
     @AfterBatch(batch="lake_house_boathouse0830") public static void boathouseDone(ServerLevel ignored){if(boathouse!=null){boathouse.close();boathouse=null;}}
     /** The account lies on the counter now. In a boathouse that has stood since before it lies on the floor, and is read there. */

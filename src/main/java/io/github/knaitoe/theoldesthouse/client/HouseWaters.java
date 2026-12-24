@@ -25,7 +25,8 @@ public final class HouseWaters {
     private static final int CLEAR=0x4F86A0,MURKY=0x566B45,MARSH=0x5F7352;
     private record Spot(@Nullable LabyrinthPlace place,int z){}
     private record Known(BlockPos origin,Map<Long,Spot> spots){}
-    private static volatile Known known=new Known(BlockPos.ZERO,Map.of());
+    /** What has been worked out for the House as it is known to stand. One that stands nowhere is told to a client as one at the world's middle: what this begins with has to hold spots as well. */
+    private static volatile Known known=new Known(BlockPos.ZERO,new ConcurrentHashMap<>());
     private HouseWaters(){}
 
     /** The color of water at {@code z} blocks from a place's base, or {@link #OWN}. */
@@ -40,7 +41,11 @@ public final class HouseWaters {
     /** The color of the water in a cell of the world the reader is in, or {@link #OWN}. Asked by the threads that build what is drawn: what a chunk belongs to is worked out once. */
     public static int at(BlockPos pos){
         var level=Minecraft.getInstance().level;if(level==null||!HouseDimensions.OUTSIDE.equals(level.dimension())||!HouseSightlineState.hasOrigin())return OWN;
-        var origin=HouseSightlineState.origin();var k=known;if(!k.origin().equals(origin))known=k=new Known(origin,new ConcurrentHashMap<>());
+        return at(HouseSightlineState.origin(),pos);
+    }
+    /** The same for a House that stands at {@code origin}. */
+    public static int at(BlockPos origin,BlockPos pos){
+        var k=known;if(!k.origin().equals(origin))known=k=new Known(origin,new ConcurrentHashMap<>());
         var spot=k.spots().computeIfAbsent(ChunkPos.asLong(pos),key->{
             var place=LabyrinthPlaces.placeAt(origin,pos);return place==null?new Spot(null,0):new Spot(place,LabyrinthPlaces.base(SceneInstances.originAt(origin,pos),place).getZ());
         });
