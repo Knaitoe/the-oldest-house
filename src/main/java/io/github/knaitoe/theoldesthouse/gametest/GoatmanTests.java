@@ -1238,7 +1238,7 @@ public final class GoatmanTests {
             // Run 1483: the overworld's day is shared with the rest of the suite and can roll over while the glimpse is awaited,
             // and it eats again on the new day, so the pack is checked against what the haunting has eaten.
             h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the home floor's native sections are loaded")).thenExecute(()->{
-                var own=GoatmanVignette.personal(data,a.getUUID());own.putLong("HauntDay",f.server.overworld().getDayTime()/24000-1);own.putLong("NextGlimpse",0);
+                var own=GoatmanVignette.personal(data,a.getUUID());own.putLong("HauntDay",HouseCalendar.today(f.server)-1);own.putLong("NextGlimpse",0);
                 CompoundTag all=data.state(GoatmanVignette.ID),players=all.getCompound("Players");players.put(a.getUUID().toString(),own);all.put("Players",players);data.setState(GoatmanVignette.ID,all);
             }).thenWaitUntil(()->home(h,f,a)).thenExecute(h::succeed);
         });

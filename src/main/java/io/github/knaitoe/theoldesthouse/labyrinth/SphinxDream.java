@@ -2,6 +2,7 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.Chunks;
+import io.github.knaitoe.theoldesthouse.house.HouseCalendar;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.Neighbours;
@@ -126,7 +127,7 @@ public final class SphinxDream {
     static void pocket(ServerPlayer p){
         if(p.isSpectator()||!p.level().dimension().equals(Level.OVERWORLD))return;var u=p.getUUID();
         if(!met(p.server,u)||!closed(p.server,u))return;var r=record(p.server,u);if(r.getInt("Stage")!=NONE||SphinxField.carries(p))return;
-        long day=p.level().getDayTime()/24000L;if(r.contains("PocketDay")&&r.getLong("PocketDay")==day)return;
+        long day=HouseCalendar.today(p.server);if(r.contains("PocketDay")&&r.getLong("PocketDay")==day)return;
         r.putLong("PocketDay",day);r.putBoolean("Surveyed",true);record(p.server,u,r);
         p.getInventory().placeItemBackInInventory(SphinxField.surveyFor(p));
         PuzzleRooms.say(p,"There is a field survey in your pocket, folded small.");
@@ -164,7 +165,7 @@ public final class SphinxDream {
         r.putInt("Stage",INVITED);r.putInt("Invite",invite);r.putLong("Bed",head.asLong());r.putLong("Frame",spot.asLong());r.putUUID("FrameId",frame.getUUID());
         r.put("Survey",shown.save(l.registryAccess()));
         // Their bedroom, as it is now, for the first waking.
-        var room=RedRoom.capture(l,p.blockPosition(),l.getGameTime(),l.getDayTime()/24000L,0);
+        var room=RedRoom.capture(l,p.blockPosition(),l.getGameTime(),HouseCalendar.today(p.server),0);
         if(room!=null&&bedIn(room)!=null)r.put("Room",room.save());else r.remove("Room");
         if(!r.contains("Index"))r.putInt("Index",nextIndex(p.server));
         r.putBoolean("Built",false);r.putInt("Cursor",0);r.remove("Sleep");

@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.HouseCalendar;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.Neighbours;
 import java.util.*;
@@ -103,7 +104,7 @@ public final class BlyFollows {
         for(var p:server.getPlayerList().getPlayers()){var c=CARRIES.get(p.getUUID());if(c==null)continue;
             if(!p.isAlive())CARRIES.remove(p.getUUID());else if(Neighbours.notOwnWorld(p.level())){CARRIES.remove(p.getUUID());letGo(p);}else step(p,c);}
         if(server.getTickCount()%20!=0)return;
-        long time=server.overworld().getDayTime();int night=(int)(time/24000L);
+        int night=(int)HouseCalendar.today(server);
         for(var p:server.getPlayerList().getPlayers()){
             if(!p.isAlive()||p.isSpectator()||carrying(p)||!p.serverLevel().isNight())continue;
             var own=own(p).get();if(!own.getBoolean(FOLLOWS)||own.getInt(NIGHT)==night+1)continue;

@@ -74,8 +74,8 @@ public final class PellEntries {
         var own=LiteraryVignettes.personal(d,reader,PellHouse.PLACE);if(!failed(own))return;
         own.putString("ForgeNext",story.id);LiteraryVignettes.save(d,reader,PellHouse.PLACE,own);
     }
-    /** The House day, as the journal counts them: the Overworld's, from one. */
-    static long day(ServerPlayer p){return p.server.overworld().getDayTime()/24000L+1;}
+    /** The House day, as the journal counts them: the House's own calendar, from one. */
+    static long day(ServerPlayer p){return io.github.knaitoe.theoldesthouse.house.HouseCalendar.today(p.server)+1;}
     /**
      * A reader anywhere in the House, every TRY ticks: an entry still due goes in if it can (at the house itself PellHouse.reader looks
      * after those, so that one goes in at a time); otherwise, after a failure, the latest later story's line, if none has gone in today.

@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.journal;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.HouseCalendar;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlace;
@@ -285,7 +286,7 @@ public final class Journals extends SavedData {
         if(origin==null||!p.level().dimension().equals(HouseDimensions.INTERIOR))return "";
         var place=LabyrinthPlaces.placeAt(origin,p.blockPosition());return place==null?"":place.id();
     }
-    static int day(ServerPlayer p){return (int)(p.server.overworld().getDayTime()/24000L)+1;}
+    static int day(ServerPlayer p){return (int)HouseCalendar.today(p.server)+1;}
     /** The day a page begun now is headed with: the board's, in the stay at Lowry; otherwise the world's (day). */
     static int pageDay(ServerPlayer p){int board=io.github.knaitoe.theoldesthouse.labyrinth.UntilEvening.journalDay(p);return board>0?board:day(p);}
 

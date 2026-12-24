@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.HouseCalendar;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.Neighbours;
 import io.github.knaitoe.theoldesthouse.labyrinth.Artifacts;
@@ -261,7 +262,7 @@ public final class NotOwnWorldTests {
                 });
 
                 // The morning in kind: owed one, at dawn in the Games nothing comes and the day is not marked, so it waits for their first dawn back.
-                int dawn = (int) (time / 24000L) + 1;
+                int dawn = (int) HouseCalendar.today(overworld.getServer()) + 1;
                 h.assertTrue(!ElkFollows.dawn(p, dawn)
                                 && LiteraryVignettes.personal(d, p.getUUID(), LabyrinthPlace.ELK_LOT).getInt(ElkFollows.IN_KIND_DAY) != dawn,
                         "at dawn in the Games the morning in kind does not come, and the day is not spent");
@@ -278,7 +279,7 @@ public final class NotOwnWorldTests {
                 overworld.setDayTime(night);
                 overworld.updateSkyBrightness();
                 own = LiteraryVignettes.personal(d, p.getUUID(), LabyrinthPlace.ELK_LOT);
-                own.putLong(ElkFollows.CALF_UNTIL, night + 24000L);
+                own.putLong(ElkFollows.CALF_DAY, HouseCalendar.today(overworld.getServer()));
                 LiteraryVignettes.save(d, p.getUUID(), LabyrinthPlace.ELK_LOT, own);
                 // A fixed template offset can still be under a roof left by an earlier batch.
                 // Use the actual surface of a lit column. Leave the open-sky assertion in place.
@@ -307,7 +308,7 @@ public final class NotOwnWorldTests {
                 overworld.updateSkyBrightness();
                 CompoundTag own = LiteraryVignettes.personal(d, p.getUUID(), LabyrinthPlace.ELK_LOT);
                 own.remove(ElkFollows.FOLLOWS);
-                own.remove(ElkFollows.CALF_UNTIL);
+                own.remove(ElkFollows.CALF_DAY);
                 own.remove(ElkFollows.IN_KIND);
                 own.remove(ElkFollows.IN_KIND_DAY);
                 LiteraryVignettes.save(d, p.getUUID(), LabyrinthPlace.ELK_LOT, own);
@@ -347,7 +348,7 @@ public final class NotOwnWorldTests {
                 // The storeroom: the pocket return waits in the Games, and finds them in their own world.
                 CompoundTag store = LiteraryVignettes.personal(d, p.getUUID(), Storeroom.PLACE);
                 store.put("Return210", new ItemStack(Items.COMPASS).save(p.registryAccess()));
-                store.putLong("ReturnDay210", nether.getDayTime() / 24000L - 3);
+                store.putLong("ReturnDay210", HouseCalendar.today(nether.getServer()) - 3);
                 LiteraryVignettes.save(d, p.getUUID(), Storeroom.PLACE, store);
                 h.assertTrue(!Storeroom.returnTo(p) && p.getInventory().countItem(Items.COMPASS) == 0
                                 && LiteraryVignettes.personal(d, p.getUUID(), Storeroom.PLACE).contains("Return210"),
@@ -519,7 +520,7 @@ public final class NotOwnWorldTests {
                 // The Goatman: it is not with them there, and does not eat with them.
                 CompoundTag all = d.state(GoatmanVignette.ID), players = all.getCompound("Players");
                 CompoundTag goat = players.getCompound(p.getUUID().toString());
-                long today = nether.getServer().overworld().getDayTime() / 24000L;
+                long today = HouseCalendar.today(nether.getServer());
                 goat.putBoolean("Haunted", true);
                 goat.putLong("HauntDay", today - 1);
                 goat.putLong("NextGlimpse", 0L);

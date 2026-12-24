@@ -59,7 +59,7 @@ public final class UntilEveningOutTests {
     }
     /** The kiosk's receipt, lent in this run, as a reader who stopped at the last stop has it. */
     static void withReceipt(LiteraryTests.Fixture f,ServerPlayer p){
-        var own=f.own(p,P);long day=p.server.overworld().getDayTime()/24000L;
+        var own=f.own(p,P);long day=io.github.knaitoe.theoldesthouse.house.HouseCalendar.today(p.server);
         LowryThings.lend(p,LowryThings.receipt(LowryThings.Purchase.COFFEE,day,f.level(P).getGameTime()),own.getLong("LowryRun"),own);
         LiteraryVignettes.save(f.data(),p.getUUID(),P,own);
     }
@@ -217,7 +217,9 @@ public final class UntilEveningOutTests {
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var back=new Vec3[1];var morning=new long[2];
         ridingOut(h,f,c,name)
             .thenExecute(()->{back[0]=UntilEveningTests.sendable(f,c[0]);long day=LowryOut.rideDay(f.base(P));h.assertTrue(day>=0,"the ride's day");
-                morning[0]=(day+1)*24000L+1000;morning[1]=morning[0]+from;c[0].server.overworld().setDayTime(morning[1]);})
+                // 0.4.830: still the day they rode in on, whatever the suite has done with the clock since: a calendar that begins with the world's own number.
+                var w=c[0].server.overworld();w.getDataStorage().set("the_oldest_house_calendar",new io.github.knaitoe.theoldesthouse.house.HouseCalendar());
+                morning[0]=(day+1)*24000L+1000;morning[1]=morning[0]+from;w.setDayTime(morning[1]);})
             .thenWaitUntil(()->h.assertTrue(Talk.waiting(c[0],LowryOut.KEY),"the offer"))
             .thenExecute(()->Talk.choose(c[0],LowryTexts.LEAVE_IT))
             .thenWaitUntil(()->h.assertTrue(UntilEveningTests.home(c[0],back[0]),"in the hall"))

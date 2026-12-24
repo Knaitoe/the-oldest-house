@@ -78,7 +78,7 @@ public final class SelfAddressedEnvelopeItem extends Item {
         p.displayClientMessage(Component.literal("Returned to sender."),true);
         return true;
     }
-    private static long day(ServerPlayer p){return p.server.overworld().getDayTime()/24000;}
+    private static long day(ServerPlayer p){return HouseCalendar.today(p.server);}
 
     // ------------------------------------------------------------------------------------------------ outside: one sealed stack
     static void seal(ServerPlayer p,ItemStack envelope,InteractionHand hand){

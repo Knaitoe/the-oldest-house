@@ -185,7 +185,7 @@ public final class Line {
     static void reach(ServerLevel l,BlockPos b,CompoundTag t,ServerPlayer q,CompoundTag own,List<ServerPlayer> group){
         t.putInt("Phase",3);
         LiteraryVignettes.ready(q,PLACE,own,"held_on");
-        own.putLong("Found212",l.getDayTime()/24000);
+        own.putLong("Found212",io.github.knaitoe.theoldesthouse.house.HouseCalendar.today(l.getServer()));
         cue(q,"The line goes slack in your hand. At the end of it, an explorer's pack, and a tape recorder with its tape run out.");
         if(own.contains("Tied212")){var item=ItemStack.parseOptional(q.registryAccess(),own.getCompound("Tied212"));own.remove("Tied212");LiteraryVignettes.give(q,item);
             cue(q,"Tied to the pack's strap with another length of the same line: your "+item.getHoverName().getString().toLowerCase(Locale.ROOT)+".");}

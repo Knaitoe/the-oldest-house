@@ -107,7 +107,7 @@ public final class StoreroomTests {
             .thenWaitUntil(()->h.assertTrue(StoreroomSite.inHall(p.position().subtract(Vec3.atLowerCornerOf(b))),"a hand, the head turned, a blow, and the reader comes to on the hall floor"))
             .thenExecute(()->{var own=f.own(p,P);
                 h.assertTrue(p.getInventory().getItem(0).isEmpty()&&own.getString("Gone210").equals("Bread"),"one thing of theirs is gone: "+own.getString("Gone210"));
-                h.assertTrue(own.contains("Return210")&&own.getLong("ReturnDay210")>=f.in.getDayTime()/24000+3&&Storeroom.has(own)==0,"the thing on the tag is gone too, to be found later");
+                h.assertTrue(own.contains("Return210")&&own.getLong("ReturnDay210")==io.github.knaitoe.theoldesthouse.house.HouseCalendar.today(p.server)+3&&Storeroom.has(own)==0,"the thing on the tag is gone too, to be found later");
                 boolean carried=false;var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++){var c=inv.getItem(i).get(DataComponents.CUSTOM_DATA);if(c!=null&&c.copyTag().contains("Storeroom210"))carried=true;}
                 h.assertTrue(!carried,"nothing from the shelves is left on them");
                 h.assertTrue(!own.getBoolean("Ready"),"and nothing is ready");})

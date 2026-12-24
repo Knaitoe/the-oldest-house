@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.HouseCalendar;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.Neighbours;
 import net.minecraft.ChatFormatting;
@@ -268,7 +269,7 @@ public final class Artifacts {
     record Steps(BlockPos from,Vec3 dir,int start){}
     private static final Map<UUID,Steps> STAIRS=new HashMap<>();
 
-    public static long day(ServerPlayer p){return p.server.overworld().getDayTime()/24000L;}
+    public static long day(ServerPlayer p){return HouseCalendar.today(p.server);}
     static String ending(ServerPlayer p,WitnessAccount.Story story){return WitnessAccount.record(LabyrinthData.get(p.server),p.getUUID()).getCompound("Stories").getString(story.id);}
     public static boolean heardHerOut(ServerPlayer p){return HEARD.equals(ending(p,WitnessAccount.Story.SEANCE));}
     public static boolean refused(ServerPlayer p){return REFUSED.equals(ending(p,WitnessAccount.Story.FAMILY_COPY));}

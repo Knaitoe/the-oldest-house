@@ -18,6 +18,7 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -34,7 +35,7 @@ import java.util.Set;
  * <ul>
  * <li>Food a reader carries, from anywhere but the House itself, keeps {@link #LIFE} ticks (twenty minutes, one of the game's days)
  * once it is inside the House: in their pack, their hand, their crafting grid, held on the cursor, or packed in a box or bundle they
- * carry. Out of the House the clock stops and keeps what was left; back inside it runs on.</li>
+ * carry. Out of the House, and while they are logged out (0.4.830), the clock stops and keeps what was left; back inside it runs on.</li>
  * <li>The clock is the game's own tick count (the overworld's, which every dimension shares), the same for every reader, so food handed over, dropped or put in
  * a chest inside the House goes on going off at the same pace. A reader's fresh food joins the same kind they already carry while that
  * is still fresh, so it stacks; the clocks are rounded to {@link #BUCKET} ticks for the same reason.</li>
@@ -102,6 +103,14 @@ public final class FoodGoesOff {
             if(Math.floorMod(n+p.getUUID().hashCode(),SWEEP)!=0||!p.isAlive()||p.isCreative()||p.isSpectator())continue;
             sweep(p,HouseDimensions.isHouseDimension(p.level().dimension()),e.getServer().overworld().getGameTime());
         }
+    }
+
+    /**
+     * 0.4.830: it stands still too for a reader who is logged out inside. On a server the world's clock runs on without them, and
+     * everything they had with them had gone off by the time they were back. This comes before the game saves them.
+     */
+    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){
+        if(e.getEntity() instanceof ServerPlayer p&&p.isAlive()&&!p.isCreative()&&!p.isSpectator())sweep(p,false,p.server.overworld().getGameTime());
     }
 
     /** What one look at a reader's food found: the kinds that went off, the kinds starting to turn. */

@@ -484,12 +484,12 @@ public final class UntilEveningTests {
         riding(h,f,c,"kiosk")
             .thenExecute(()->{
                 h.assertTrue(LowryThings.date(0).equals("01/01")&&LowryThings.date(31).equals("02/01")&&LowryThings.date(364).equals("12/31")&&LowryThings.date(365).equals("01/01"),"the receipt's date runs on a year without a leap day");
-                long day=f.level(P).getServer().overworld().getDayTime()/24000L;
+                long day=io.github.knaitoe.theoldesthouse.house.HouseCalendar.today(f.level(P).getServer());
                 h.assertTrue(use(f,c[0],LowrySite.KIOSK_COFFEE),"the coffee bought");
                 h.assertTrue(count(c[0],LowryRegistry.COFFEE.get())==1&&count(c[0],LowryRegistry.QUARTER.get())==6&&count(c[0],LowryRegistry.RECEIPT.get())==1,"a coffee, six quarters and the receipt");
                 var r=find(c[0],LowryRegistry.RECEIPT.get());var lines=lore(r);
                 h.assertTrue(lines.equals(List.of("LAST STOP",LowryThings.date(day)+"  11:52 PM","COFFEE        .50","THANK YOU")),"the receipt: "+lines);
-                h.assertTrue(custom(r).getLong("Day")==day&&custom(r).contains("At"),"dated the overworld's day, and the hour kept");
+                h.assertTrue(custom(r).getLong("Day")==day&&custom(r).contains("At"),"dated the day it is, as the House counts them, and the hour kept");
                 h.assertTrue(f.own(c[0],P).getString("Kiosk").equals("COFFEE"),"the purchase kept");
                 h.assertTrue(LowryThings.lent(find(c[0],LowryRegistry.COFFEE.get()))&&LowryThings.lent(find(c[0],LowryRegistry.QUARTER.get()))&&LowryThings.lent(r),"all of it lent");
                 h.assertTrue(use(f,c[0],LowrySite.KIOSK_CANDY)&&count(c[0],LowryRegistry.CANDY.get())==0&&count(c[0],LowryRegistry.QUARTER.get())==6&&count(c[0],LowryRegistry.RECEIPT.get())==1,"a second go at the rack gives nothing");

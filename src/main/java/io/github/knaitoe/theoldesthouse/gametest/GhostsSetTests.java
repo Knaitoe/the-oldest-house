@@ -345,14 +345,15 @@ public final class GhostsSetTests {
         var f=fixture(h);var p=f.player("ghost_call_sheet",P);
         var photo=io.github.knaitoe.theoldesthouse.opening.NavidsonLetter.createSnapshot(f.in,NovelVignettes.plainPixels());
         net.minecraft.world.item.component.CustomData.update(DataComponents.CUSTOM_DATA,photo,t->{t.putUUID(NovelVignettes.PHOTO_OWNER,p.getUUID());t.putUUID(NovelVignettes.PHOTO_ID,UUID.randomUUID());});
-        var own=NovelVignettes.personal(f.data(),p.getUUID());own.put("Photo",photo.save(p.registryAccess()));own.putLong("PhotoDay",0);NovelVignettes.save(f.data(),p.getUUID(),own);
+        var own=NovelVignettes.personal(f.data(),p.getUUID());own.put("Photo",photo.save(p.registryAccess()));own.putLong("PhotoDay",io.github.knaitoe.theoldesthouse.house.HouseCalendar.today(p.server));NovelVignettes.save(f.data(),p.getUUID(),own);
         var chestAt=f.base(P).offset(-6,0,-7);f.in.setBlock(chestAt,Blocks.CHEST.defaultBlockState(),3);
         var chest=(net.minecraft.world.level.block.entity.ChestBlockEntity)f.in.getBlockEntity(chestAt);chest.setItem(0,photo.copy());
         f.click(p,P,new BlockPos(-6,0,-7));p.getInventory().selected=1;f.click(p,P,LiteraryRooms.source(P));
         h.assertTrue(p.containerMenu instanceof LiteraryVignettes.Pages,"the actual call-sheet surface opens its own native reader");
         var menu=(LiteraryVignettes.Pages)p.containerMenu;var paper=menu.original();
         h.assertTrue(paper.is(Items.WRITTEN_BOOK)&&paper.get(DataComponents.WRITTEN_BOOK_CONTENT).title().raw().equals("Call sheet"),"the open original is the producer's call sheet");
-        p.server.overworld().setDayTime(24000);
+        // 0.4.830: the morning comes as it does when the night is ended with /time set day, which takes the world's own count of days back.
+        for(long hour:new long[]{18000,1000}){p.server.overworld().setDayTime(hour);io.github.knaitoe.theoldesthouse.house.HouseCalendar.today(p.server);}
         h.runAfterDelay(25,()->{
             h.assertTrue(p.containerMenu==menu&&ItemStack.matches(chest.getItem(0),photo)&&p.getInventory().countItem(Items.FILLED_MAP)==0,"a due morning recall waits while the reader is open instead of intruding on paper collection");
             h.assertTrue(menu.clickMenuButton(p,3)&&!menu.clickMenuButton(p,3),"taking the call sheet yields its finite original exactly once");

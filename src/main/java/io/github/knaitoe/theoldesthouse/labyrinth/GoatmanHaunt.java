@@ -2,6 +2,7 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.Chunks;
+import io.github.knaitoe.theoldesthouse.house.HouseCalendar;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.PlaytestLog;
@@ -51,7 +52,7 @@ public final class GoatmanHaunt {
     public static boolean haunted(LabyrinthData d,UUID id){return GoatmanVignette.personal(d,id).getBoolean("Haunted");}
     private static CompoundTag own(ServerPlayer p){return GoatmanVignette.personal(LabyrinthData.get(p.server),p.getUUID());}
     private static void save(ServerPlayer p,CompoundTag own){GoatmanVignette.savePersonal(LabyrinthData.get(p.server),p.getUUID(),own);}
-    private static long day(ServerPlayer p){return p.server.overworld().getDayTime()/24000;}
+    private static long day(ServerPlayer p){return HouseCalendar.today(p.server);}
 
     /** It is coming home with them. Remembers whose shape it wore, for the morning it leaves. */
     public static void haunt(ServerPlayer p,int skin,int tells){
@@ -177,7 +178,7 @@ public final class GoatmanHaunt {
             boolean shown=glimpse(p);own.putLong("NextGlimpse",now+(shown?GLIMPSE_MIN+p.getRandom().nextInt(GLIMPSE_SPREAD):GLIMPSE_RETRY));changed=true;
         }
         // Some nights it tries a door they are standing by.
-        long night=p.server.overworld().getDayTime()/24000;long time=p.server.overworld().getDayTime()%24000;
+        long night=today,time=HouseCalendar.timeOfDay(p.server);
         if(p.level().dimension().equals(Level.OVERWORLD)&&time>=13000&&time<23000&&own.getLong("KnockNight")!=night+1&&p.getRandom().nextInt(30)==0){
             BlockPos door=door(p);
             if(door!=null){own.putLong("KnockNight",night+1);changed=true;

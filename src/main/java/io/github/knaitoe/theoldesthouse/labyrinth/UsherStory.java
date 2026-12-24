@@ -250,7 +250,7 @@ public final class UsherStory {
         own.putBoolean("BuriedOnce0507", true);
         own.putInt("BuriedVisit0507", own.getInt("Visit"));
         own.putInt("Beat", own.getInt("Visit"));
-        own.putInt("BuriedDay0507", (int) (p.server.overworld().getDayTime() / 24000L) + 1);
+        own.putInt("BuriedDay0507", (int) io.github.knaitoe.theoldesthouse.house.HouseCalendar.today(p.server) + 1);
         own.putInt("Buried0507Count", own.getInt("Buried0507Count") + 1);
         for (var cell : opened()) p.connection.send(new ClientboundBlockUpdatePacket(l, b.offset(cell)));
         for (int i = 0; i < 2; i++) for (int y = 0; y < 2; y++) p.connection.send(new ClientboundBlockUpdatePacket(l, b.offset(UsherHouse.STUDIO_DOOR.getX() + i, y, UsherHouse.STUDIO_DOOR.getZ())));

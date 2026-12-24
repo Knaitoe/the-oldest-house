@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.house.Chunks;
+import io.github.knaitoe.theoldesthouse.house.HouseCalendar;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -185,10 +186,10 @@ public final class LowryOut {
         for(var id:r.boarded){if(id.equals(p.getUUID())||LowrySnow.in(r,id))continue;var name=LowryCount.name(l.getServer(),id);if(name!=null)out.add(StringTag.valueOf(name));}
         return out;
     }
-    /** The world's day time moved on to the morning after the night the reader rode in, and never back. */
+    /** The world's day time moved on to the morning after the night the reader rode in; one that has come of itself since is left as it is. */
     static void morning(MinecraftServer s,long rideDay){
-        if(rideDay<0)return;var w=s.overworld();long at=(rideDay+1)*24000L+1000;
-        if(w.getDayTime()<at)w.setDayTime(at);
+        if(rideDay<0||HouseCalendar.today(s)>rideDay)return;
+        var w=s.overworld();long at=(w.getDayTime()/24000L+1)*24000L+1000;w.setDayTime(at);
     }
 
     // ------------------------------------------------------------------------------------------------ R's fittings

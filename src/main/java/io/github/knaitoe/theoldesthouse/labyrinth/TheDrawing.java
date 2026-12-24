@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.house.Chunks;
+import io.github.knaitoe.theoldesthouse.house.HouseCalendar;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensionMirror;
 import com.mojang.serialization.MapCodec;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
@@ -127,7 +128,7 @@ public final class TheDrawing {
     /** Now and then, for a reader whose drawing hangs, a door the House would shut behind them stays open. */
     public static boolean holdsOpen(ServerPlayer p,BlockPos door){
         if(!hung(p.server,p.getUUID()))return false;
-        long day=p.server.overworld().getDayTime()/24000L;
+        long day=HouseCalendar.today(p.server);
         if(Math.floorMod(java.util.Objects.hash(p.getUUID(),door.asLong(),day),HELD_ONE_IN)!=0)return false;
         cue(p,DOOR_HELD);return true;
     }

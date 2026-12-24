@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.house.Chunks;
+import io.github.knaitoe.theoldesthouse.house.HouseCalendar;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.HouseFadePayload;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
@@ -275,7 +276,7 @@ public final class Storeroom {
         HousePackets.send(q,new HouseFadePayload(2,10,40));
         var inv=q.getInventory();var candidates=new ArrayList<Integer>();
         for(int i=0;i<inv.getContainerSize();i++){var s=inv.getItem(i);var c=s.get(DataComponents.CUSTOM_DATA);
-            if(c!=null&&c.copyTag().contains("Storeroom210")){if(c.copyTag().getString("Storeroom210").equals("own")){own.put("Return210",s.save(q.registryAccess()));own.putLong("ReturnDay210",l.getDayTime()/24000+3);}inv.setItem(i,ItemStack.EMPTY);continue;}
+            if(c!=null&&c.copyTag().contains("Storeroom210")){if(c.copyTag().getString("Storeroom210").equals("own")){own.put("Return210",s.save(q.registryAccess()));own.putLong("ReturnDay210",HouseCalendar.today(q.server)+3);}inv.setItem(i,ItemStack.EMPTY);continue;}
             if(plain(s))candidates.add(i);}
         String gone="";if(!candidates.isEmpty()){int i=candidates.get(q.getRandom().nextInt(candidates.size()));gone=inv.getItem(i).getHoverName().getString();inv.setItem(i,ItemStack.EMPTY);}
         own.putInt("Has210",0);own.putInt("Knocked210",own.getInt("Knocked210")+1);if(!gone.isEmpty())own.putString("Gone210",gone);
@@ -306,7 +307,7 @@ public final class Storeroom {
      */
     public static boolean returnTo(ServerPlayer p){
         var own=own(p);if(!own.contains("Return210"))return false;
-        long day=p.serverLevel().getDayTime()/24000;if(day<own.getLong("ReturnDay210"))return false;
+        long day=HouseCalendar.today(p.server);if(day<own.getLong("ReturnDay210"))return false;
         var item=ItemStack.parseOptional(p.registryAccess(),own.getCompound("Return210"));var bed=io.github.knaitoe.theoldesthouse.opening.HomeBed.of(p).orElse(null);
         if(bed!=null&&p.level().dimension().equals(net.minecraft.world.level.Level.OVERWORLD)&&p.blockPosition().closerThan(bed,32)){
             var e=new ItemEntity(p.serverLevel(),bed.getX()+.5,bed.getY()+.7,bed.getZ()+.5,item);e.setDeltaMovement(Vec3.ZERO);p.serverLevel().addFreshEntity(e);

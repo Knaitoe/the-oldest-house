@@ -71,6 +71,26 @@ public final class FoodGoesOffTests {
             .thenSucceed();
     }
 
+    /** 0.4.830: on a server the world's clock runs on without them, and all they had with them had gone off by the time they were back. */
+    @GameTest(template="empty",timeoutTicks=2400)
+    public static void foodKeepsWhileItsReaderIsLoggedOut(GameTestHelper h){
+        var id=java.util.UUID.randomUUID();ServerPlayer[] reader={NativeTestPlayers.survival(h,"food_away",id)};
+        h.startSequence()
+            .thenExecute(()->{var p=reader[0];intoTheHouse(h,p,90080);var bread=new ItemStack(Items.BREAD,5);FoodGoesOff.setAt(bread,now(h)+600);var beef=new ItemStack(Items.COOKED_BEEF,8);FoodGoesOff.setAt(beef,now(h)+600);
+                var box=new ItemStack(Items.SHULKER_BOX);box.set(DataComponents.CONTAINER,ItemContainerContents.fromItems(NonNullList.of(ItemStack.EMPTY,beef)));
+                p.getInventory().setItem(0,bread);p.getInventory().setItem(1,box);NativeTestPlayers.remove(p);})
+            .thenIdle(700)
+            .thenExecute(()->{var p=reader[0]=NativeTestPlayers.survival(h,"food_away",id);
+                h.assertTrue(HouseDimensions.isHouseDimension(p.level().dimension())&&p.getInventory().getItem(0).getCount()==5,"back in the House where they left it, with what they had: "+p.level().dimension().location()+" "+p.getInventory().getItem(0));
+                intoTheHouse(h,p,90080);})
+            .thenIdle(40)
+            .thenExecute(()->{var p=reader[0];var bread=p.getInventory().getItem(0);var beef=inBox(p);
+                h.assertTrue(bread.is(Items.BREAD)&&beef.is(Items.COOKED_BEEF),"nothing went off while they were away: "+bread+", and in the box "+beef);
+                for(var food:java.util.List.of(bread,beef)){var at=FoodGoesOff.at(food);h.assertTrue(at!=null&&at>now(h)&&at<=now(h)+600,"and its clock runs on from where it stood: "+(at==null?null:at-now(h))+" ticks left");}
+                NativeTestPlayers.remove(p);})
+            .thenSucceed();
+    }
+
     @GameTest(template="empty",timeoutTicks=2400)
     public static void foodHandedOverKeepsItsClockAndFreshFoodJoinsTheOlder(GameTestHelper h){
         var p=NativeTestPlayers.survival(h,"food_giver");var q=NativeTestPlayers.survival(h,"food_taker");long[] at=new long[1];

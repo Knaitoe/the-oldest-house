@@ -126,12 +126,12 @@ public final class LiteraryCopies extends SavedData {
     public static void projectionDrops(LivingDropsEvent event) {
         if (event.getEntity().getTags().contains(PROJECTION)) { event.getDrops().clear(); event.setCanceled(true); }
     }
-    public static @Nullable LabyrinthData.Door prepareEntry(ServerPlayer p,LabyrinthPlace place){var c=get(p.server).copy(p.getUUID(),place);if(c==null||!c.built||place==LabyrinthPlace.FAMILY_COPY&&p.server.overworld().getDayTime()/24000-c.day<14)return null;return LabyrinthData.get(p.server).door(c.key()+"/entry");}
+    public static @Nullable LabyrinthData.Door prepareEntry(ServerPlayer p,LabyrinthPlace place){var c=get(p.server).copy(p.getUUID(),place);if(c==null||!c.built||place==LabyrinthPlace.FAMILY_COPY&&HouseCalendar.today(p.server)-c.day<14)return null;return LabyrinthData.get(p.server).door(c.key()+"/entry");}
     public static @Nullable LabyrinthData.Door entry(ServerPlayer p,LabyrinthPlace place){var c=get(p.server).copy(p.getUUID(),place);return c==null?null:LabyrinthData.get(p.server).door(c.key()+"/entry");}
     public static void tick(MinecraftServer server){var data=get(server);if(leasedData!=data){clearAll();leasedData=data;}var lab=LabyrinthData.get(server);for(var p:server.getPlayerList().getPlayers()){
             if(!LiteraryVignettes.participant(p))continue;var own=data.readers.computeIfAbsent(p.getUUID(),id->new CompoundTag());if(!own.getBoolean("HouseSeen")&&(HouseDimensions.isHouseDimension(p.level().dimension())||!lab.visited(p.getUUID()).isEmpty())){own.putBoolean("HouseSeen",true);data.setDirty();}
             // Only a night in their own bed (HomeBed) is copied or counted: a bed they were given, or one on a district's land, is not their home.
-            if(!p.level().dimension().equals(Level.OVERWORLD)||!p.isSleeping()||p.getSleepingPos().isEmpty()||!io.github.knaitoe.theoldesthouse.opening.HomeBed.isHomeBed(p.serverLevel(),p.getSleepingPos().get()))continue;var bed=p.getSleepingPos().get();long day=server.overworld().getDayTime()/24000;boolean newNight=own.getLong("SleepDay")!=day+1;if(newNight){own.putLong("SleepDay",day+1);own.putInt("Nights",own.getInt("Nights")+1);data.setDirty();}
+            if(!p.level().dimension().equals(Level.OVERWORLD)||!p.isSleeping()||p.getSleepingPos().isEmpty()||!io.github.knaitoe.theoldesthouse.opening.HomeBed.isHomeBed(p.serverLevel(),p.getSleepingPos().get()))continue;var bed=p.getSleepingPos().get();long day=HouseCalendar.today(server);boolean newNight=own.getLong("SleepDay")!=day+1;if(newNight){own.putLong("SleepDay",day+1);own.putInt("Nights",own.getInt("Nights")+1);data.setDirty();}
             if(data.copy(p.getUUID(),LabyrinthPlace.OLD_CABIN)==null){var c=new Copy(p.getUUID(),LabyrinthPlace.OLD_CABIN,data.nextIndex++,bed,day);data.copies.put(c.key(),c);data.setDirty();}
             var front=newNight&&own.getBoolean("HouseSeen")?front(p):null;
             if(newNight&&own.getBoolean("HouseSeen")&&(own.getInt("Nights")>=3||front!=null)&&hasHomeDoor(server.overworld(),bed)&&data.copy(p.getUUID(),LabyrinthPlace.FAMILY_COPY)==null){var c=new Copy(p.getUUID(),LabyrinthPlace.FAMILY_COPY,data.nextIndex++,bed,day);if(front!=null)c.meta.putLong("OriginalFront",front.asLong());data.copies.put(c.key(),c);data.setDirty();}
@@ -139,7 +139,7 @@ public final class LiteraryCopies extends SavedData {
         int budget=2,buildBudget=4096;for(var c:data.copies.values()){
             if(!c.captured&&budget>0){int used=data.capture(server,c,budget);budget-=used;}
             if(c.captured&&!c.built&&buildBudget>0){int used=data.construct(server,c,buildBudget);buildBudget-=used;}
-            if(c.built){boolean ready=c.place==LabyrinthPlace.OLD_CABIN||server.overworld().getDayTime()/24000-c.day>=14;String key="literary_copy_"+c.reader+"_"+c.place.id();if(lab.isReady(key)!=ready)lab.setReady(key,ready);}
+            if(c.built){boolean ready=c.place==LabyrinthPlace.OLD_CABIN||HouseCalendar.today(server)-c.day>=14;String key="literary_copy_"+c.reader+"_"+c.place.id();if(lab.isReady(key)!=ready)lab.setReady(key,ready);}
         }
     }
     private int capture(MinecraftServer s,Copy c,int budget){var l=s.overworld();int half=c.place==LabyrinthPlace.FAMILY_COPY?32:8,below=c.place==LabyrinthPlace.FAMILY_COPY?16:8,height=c.place==LabyrinthPlace.FAMILY_COPY?48:24;int size=half*2;int minX=c.bed.getX()-half,minZ=c.bed.getZ()-half;int cols=((minX+size-1)>>4)-(minX>>4)+1,rows=((minZ+size-1)>>4)-(minZ>>4)+1,total=cols*rows,used=0;

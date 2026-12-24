@@ -294,7 +294,7 @@ public final class JournalTests {
             var struck=data.page(id,2);
             h.assertTrue(struck.notes().size()==1&&struck.notes().get(0).mark()==JournalPage.Mark.STRUCK&&struck.notes().get(0).word().equals("Tess")&&struck.notes().get(0).use()==0,"after the trailer's night it strikes through a name the reader wrote, one of the people they met: "+notes(struck));
             h.assertTrue(struck.text().equals("The hall was longer than it was. I followed Tess down to the water.")&&struck.notes().get(0).anchor(struck.text())>=0,"the word stays under the stroke");
-            h.assertTrue(data.inked(id)==(int)(s.overworld().getDayTime()/24000L)+1,"and the day is spent");
+            h.assertTrue(data.inked(id)==(int)io.github.knaitoe.theoldesthouse.house.HouseCalendar.today(s)+1,"and the day is spent");
             var registries=h.getLevel().registryAccess();var back=Journals.load(data.save(new CompoundTag(),registries),registries);
             h.assertTrue(back.page(id,2).equals(struck)&&back.page(id,3).equals(blank)&&back.inked(id)==data.inked(id),"the other hand's ink and its day survive a save and reload");
             CoAuthor.certain(id,false);data.inked(id,0);int wrote=0;

@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.HouseCalendar;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
@@ -42,7 +43,7 @@ public final class TalkHistory {
         return StaircaseProse.named(id)?StaircaseProse.place(id):"";
     }
     /** The day it is, counted the way the reader's own pages count it. */
-    static long day(ServerPlayer p){return p.server.overworld().getDayTime()/24000L+1;}
+    static long day(ServerPlayer p){return HouseCalendar.today(p.server)+1;}
 
     /** The exchange as the panel has just shown it, kept under its number (replacing what was kept of it before). */
     static void keep(ServerPlayer p,int number,String who,String where,long day,List<String[]> lines){

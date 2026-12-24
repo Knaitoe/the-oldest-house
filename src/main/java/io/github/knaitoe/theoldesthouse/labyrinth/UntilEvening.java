@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.house.Chunks;
+import io.github.knaitoe.theoldesthouse.house.HouseCalendar;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.LowryRidePayload;
 import java.util.*;
@@ -465,7 +466,7 @@ public final class UntilEvening {
         var r=run(b);long run=r!=null?r.id:own.getLong("LowryRun");long now=p.serverLevel().getGameTime();
         if(what!=LowryThings.Purchase.NOTHING)LowryThings.lend(p,LowryThings.bought(what),run,own);
         LowryThings.lend(p,LowryThings.quarters(what==LowryThings.Purchase.NOTHING?8:6),run,own);
-        LowryThings.lend(p,LowryThings.receipt(what,p.server.overworld().getDayTime()/24000L,now),run,own);
+        LowryThings.lend(p,LowryThings.receipt(what,HouseCalendar.today(p.server),now),run,own);
         own.putString("Kiosk",what.name());LiteraryVignettes.save(d,p.getUUID(),PLACE,own);
         p.serverLevel().playSound(null,pos,LowryRegistry.REGISTER.get(),net.minecraft.sounds.SoundSource.BLOCKS,1F,1F);
         return true;
@@ -503,7 +504,7 @@ public final class UntilEvening {
         if(closed(l.getServer(),b,p.getUUID())){TURNED_AWAY.put(p.getUUID(),b);return;}
         var r=RUNS.computeIfAbsent(b.asLong(),k->restore(l,b,p.getUUID(),now));r.now=now;
         // 0.4.777: the night the stay's readers rode in, for the morning after it (LowryOut).
-        if(r.rideDay<0)r.rideDay=l.getServer().overworld().getDayTime()/24000L;
+        if(r.rideDay<0)r.rideDay=HouseCalendar.today(l.getServer());
         if(own.getLong("LowryRun")!=r.id){
             // A new ride: nothing of an old one is the reader's on it, neither what they carry nor what they bought, were owed or chose.
             LowryThings.reclaim(p);forget(own);own.putLong("LowryRun",r.id);

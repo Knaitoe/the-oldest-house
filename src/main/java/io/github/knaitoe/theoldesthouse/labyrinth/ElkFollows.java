@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.HouseCalendar;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.Neighbours;
 import java.util.*;
@@ -52,7 +53,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class ElkFollows {
     private ElkFollows(){}
     static final LabyrinthPlace PLACE=LabyrinthPlace.ELK_LOT;
-    public static final String FOLLOWS="Follows0187",STRUCK_VISIT="StruckVisit0187",WOKE_VISIT="WokeVisit0187",BASE="KillBase0187",IN_KIND="InKind0187",IN_KIND_DAY="InKindDay0187",CALF_UNTIL="CalfUntil0187";
+    public static final String FOLLOWS="Follows0187",STRUCK_VISIT="StruckVisit0187",WOKE_VISIT="WokeVisit0187",BASE="KillBase0187",IN_KIND="InKind0187",IN_KIND_DAY="InKindDay0187",CALF_DAY="CalfDay0830";
     /** How far the field lets a reader walk from where the night found them before it brings them back. */
     public static final int FIELD_REACH=24;
     /** The animals the men count, in the order they name them, with their plurals. */
@@ -150,7 +151,7 @@ public final class ElkFollows {
     public static void passed(ServerPlayer p,CompoundTag own){
         if(!own.getBoolean(FOLLOWS)||struckTonight(own))return;
         int now=kills(p);
-        if(now<=own.getInt(BASE)){own.putBoolean(FOLLOWS,false);own.remove(IN_KIND);own.remove(CALF_UNTIL);ANCHOR.remove(p.getUUID());hint(p,"She passes you in the dark and does not look back. She does not follow you now.");}
+        if(now<=own.getInt(BASE)){own.putBoolean(FOLLOWS,false);own.remove(IN_KIND);own.remove(CALF_DAY);ANCHOR.remove(p.getUUID());hint(p,"She passes you in the dark and does not look back. She does not follow you now.");}
         else{own.putInt(BASE,now);hint(p,"She passes you in the dark, and looks back at you. There is more blood on you than there was.");}
     }
 
@@ -189,11 +190,11 @@ public final class ElkFollows {
     @SubscribeEvent public static void death(LivingDeathEvent e){
         LivingEntity a=e.getEntity();if(!game(a)||!outside(a.level()))return;var p=killer(e.getSource());if(p==null)return;var own=own(p);if(!own.getBoolean(FOLLOWS))return;
         own.putInt(IN_KIND,own.getInt(IN_KIND)+1);
-        if(a.isBaby()){long now=p.server.overworld().getDayTime();own.putLong(CALF_UNTIL,(now/24000L+1)*24000L);hint(p,"That one was young. She will come for your night.");}
+        if(a.isBaby()){own.putLong(CALF_DAY,HouseCalendar.today(p.server));hint(p,"That one was young. She will come for your night.");}
         save(p,own);
     }
-    /** A reader whose night she has taken. */
-    public static boolean restless(ServerPlayer p){var own=own(p);return own.getBoolean(FOLLOWS)&&own.contains(CALF_UNTIL)&&p.server.overworld().getDayTime()<own.getLong(CALF_UNTIL);}
+    /** A reader whose night she has taken: until the next dawn, however it comes. */
+    public static boolean restless(ServerPlayer p){var own=own(p);return own.getBoolean(FOLLOWS)&&own.contains(CALF_DAY)&&own.getLong(CALF_DAY)==HouseCalendar.today(p.server);}
     @SubscribeEvent public static void sleep(CanPlayerSleepEvent e){
         if(e.getProblem()!=null||!restless(e.getEntity()))return;
         e.setProblem(Player.BedSleepingProblem.OTHER_PROBLEM);hint(e.getEntity(),"You can't sleep. Something is standing out in the field, waiting.");
@@ -236,7 +237,7 @@ public final class ElkFollows {
     }
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){
         var server=e.getServer();if(server.getTickCount()%5!=0)return;
-        long time=server.overworld().getDayTime();int day=(int)(time/24000L);boolean dawn=time%24000L<1000;
+        int day=(int)HouseCalendar.today(server);boolean dawn=HouseCalendar.timeOfDay(server)<1000;
         for(var p:server.getPlayerList().getPlayers()){
             if(!p.isAlive()||p.isSpectator()){ANCHOR.remove(p.getUUID());continue;}
             var own=own(p);if(!own.getBoolean(FOLLOWS)){ANCHOR.remove(p.getUUID());continue;}
