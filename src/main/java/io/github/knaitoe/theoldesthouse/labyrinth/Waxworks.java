@@ -71,12 +71,23 @@ public final class Waxworks {
         var ids=FOUND.computeIfAbsent(b.asLong(),k->{var a=new int[FIGURES];java.util.Arrays.fill(a,-1);return a;});
         if(ids[who]>=0&&l.getEntity(ids[who]) instanceof LiteraryActor a&&a.isAlive()&&is(a)&&a.phase()==FIRST+who&&a.distanceToSqr(Vec3.atCenterOf(b))<110*110)return a;
         var at=b.offset(WaxSite.FIGURES.get(who).at());
-        var box=WaxShift.place(b,who)==null?new AABB(at).inflate(3):new AABB(b.offset(WaxSite.WEST,-1,WaxSite.NORTH)).minmax(new AABB(b.offset(WaxSite.EAST,WaxSite.TOP,1)));
+        var box=WaxShift.place(b,who)==null?new AABB(at).inflate(3):museum(b);
         for(var a:l.getEntitiesOfClass(LiteraryActor.class,box,x->is(x)&&x.phase()==FIRST+who))if(a.isAlive()){ids[who]=a.getId();return a;}
         return null;
     }
-    /** Each figure is made on its mark if it is not there; nothing is made where the galleries' entities are not loaded. */
+    static AABB museum(BlockPos b){return new AABB(b.offset(WaxSite.WEST,-1,WaxSite.NORTH)).minmax(new AABB(b.offset(WaxSite.EAST,WaxSite.TOP,1)));}
+    /**
+     * Each figure is made on its mark if it is not there; nothing is made where the galleries' entities are not loaded. 0.4.830: and of each
+     * there is one. A server that stops forgets its night, and whoever had come out of their gallery by then stood in the ring or the office
+     * for good, beside another of themselves on their mark.
+     */
     public static void ensure(ServerLevel l,BlockPos b){
+        put(l,b);
+        var ours=new UUID[FIGURES];
+        for(int who=0;who<FIGURES;who++){var a=find(l,b,who);if(a!=null)ours[who]=a.getUUID();}
+        Leftovers.people(l,museum(b),Waxworks::is,ours);
+    }
+    private static void put(ServerLevel l,BlockPos b){
         for(int who=0;who<FIGURES;who++){
             var f=WaxSite.FIGURES.get(who);var at=b.offset(f.at());
             if(!Chunks.here(l,at)||!l.areEntitiesLoaded(ChunkPos.asLong(at)))continue;

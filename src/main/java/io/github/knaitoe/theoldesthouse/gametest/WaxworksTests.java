@@ -512,6 +512,37 @@ public final class WaxworksTests {
     }
 
     /**
+     * 0.4.830: a night forgets itself when the server stops, but its figures are saved with the world where they had come to. One turned on
+     * its mark, one in the ring and one in the office: with the reader back there are twenty-four again, each on its mark, seen, and once.
+     */
+    @GameTest(template="empty",batch="waxworks_stopped",timeoutTicks=2400)
+    public static void aNightTheServerStoppedInLeavesNobodyInTheOffice(GameTestHelper h){
+        var f=place(h);var p=f.player("wax_stopped",P);var l=f.level(P);var b=f.base(P);
+        h.startSequence().thenIdle(5).thenWaitUntil(()->{
+            Waxworks.ensure(l,b);
+            for(int who=0;who<Waxworks.FIGURES;who++)h.assertTrue(Waxworks.find(l,b,who)!=null,"figure "+who+" is on its mark");
+        }).thenExecute(()->{
+            Waxworks.arrive(p,b,f.own(p,P));p.teleportTo(l,b.getX()+.5,b.getY(),b.getZ()-3.5,90,0);
+            f.click(p,P,WaxSite.TIMECLOCK);
+            var n=WaxShift.night(b);var moved=new java.util.ArrayList<LiteraryActor>();
+            for(int who=0,stage=0;stage<=WaxShift.ARRIVED;who++){
+                if(who==WaxSite.STRANGER||who==WaxSite.MIRROR||WaxSite.FIGURES.get(who).pose()==WaxSite.COVERED)continue;
+                var i=new WaxShift.Irr(who,stage==0?1:0);i.stage=stage++;n.irregular.add(i);
+                Waxworks.ensure(l,b);moved.add(Waxworks.find(l,b,who));
+            }
+            h.assertTrue(moved.get(0).isInvisible()&&WaxShift.night(b).arrived()==1&&moved.get(3).position().distanceTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(b.offset(0,0,-16)))<3,
+                    "one gone from its plinth, one by its gallery, one by the office and one in it: "+moved.stream().map(a->a.blockPosition().subtract(b).toShortString()).toList());
+            Uptime.stopped(l.getServer(),Waxworks.class,WaxNight.class,WaxShift.class,WaxMonitors.class);
+            Waxworks.arrive(p,b,f.own(p,P));
+        }).thenIdle(25).thenExecute(()->{
+            var all=l.getEntitiesOfClass(LiteraryActor.class,new AABB(b).inflate(96),a->Waxworks.is(a)&&a.isAlive());
+            var off=all.stream().filter(a->a.isInvisible()||a.position().distanceTo(WaxSite.feet(WaxSite.FIGURES.get(Waxworks.which(a))).add(b.getX(),b.getY(),b.getZ()))>.1)
+                    .map(a->WaxSite.FIGURES.get(Waxworks.which(a)).key()+" at "+a.blockPosition().subtract(b).toShortString()).toList();
+            h.assertTrue(all.size()==Waxworks.FIGURES&&off.isEmpty(),"one of each, and all on their marks: "+all.size()+", off theirs "+off);
+        }).thenIdle(1).thenExecute(()->{done();h.succeed();});
+    }
+
+    /**
      * Two readers on the shift and a spectator: each reader's hand is their own (what one touches the other has not), the figures are
      * made once for both, and a spectator in the office reads nothing and holds nothing.
      */
