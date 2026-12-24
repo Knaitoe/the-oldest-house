@@ -70,6 +70,8 @@ public final class SceneInstances {
      * 0.4.563: Camp Blood six, a counselor to each cabin. 0.4.707: The list five, the one who comes back wrong and four on Amber's side. 0.4.749: the waxworks four, a guard and three more on the night shift. 0.4.754: the cold room three.
      * 0.4.826 (the owner, of Moving Day: "A second or third player should be able to help the first player"): the flat three, whoever lifts and two more pairs of hands;
      * once its last chair has been dealt with it takes nobody new ({@link #fits}). A copy for each reader had kept every helper out of it.
+     * 0.4.830: the People Lights house four, as it was written: one of them is Mark, and the friends with him can see who is standing behind his chair. Each had been given a house
+     * of their own, so there was nobody to tell him.
      */
     private static final Map<LabyrinthPlace,Integer> PARTIES=Map.ofEntries(Map.entry(LabyrinthPlace.BIKE_NIGHT,BikeNight.RIDERS),Map.entry(LabyrinthPlace.LAST_CROSSING,LastCrossing.MAX_CREW),
         Map.entry(LabyrinthPlace.PINEHOOK,Pinehook.MAX_PARTY),Map.entry(LabyrinthPlace.ONES_INSIDE,LodgingHouse.PARTY),Map.entry(LabyrinthPlace.GOATMAN,GoatmanVignette.MAX_PLAYERS),
@@ -77,7 +79,7 @@ public final class SceneInstances {
         Map.entry(LabyrinthPlace.MARSH_SUPPER,MarshSupper.PLACES),Map.entry(LabyrinthPlace.TALL_GRASS,TallGrass.PLACES),Map.entry(LabyrinthPlace.GROWING_THINGS,GrowingThings.PLACES),
         Map.entry(LabyrinthPlace.POLYBIUS,Polybius.PLACES),Map.entry(LabyrinthPlace.LAST_ORDERS,LastOrders.PLACES),Map.entry(LabyrinthPlace.SEANCE,ClassicsVignettes.PLACES),
         Map.entry(LabyrinthPlace.MOVIE_NIGHT,MovieNight.PLACES),Map.entry(LabyrinthPlace.COSTUME_NIGHT,CostumeNight.PLACES),Map.entry(LabyrinthPlace.WINTER_LAKE,WinterLake.PLACES),
-        Map.entry(LabyrinthPlace.CAMP_BLOOD,CampSession.PLACES),Map.entry(LabyrinthPlace.SLEEPING_KING,King.PARTY),Map.entry(LabyrinthPlace.THE_LIST,TheList.PARTY),Map.entry(LabyrinthPlace.WAXWORKS,Waxworks.PARTY),Map.entry(LabyrinthPlace.COLD_ROOM,ColdRoom.PARTY),Map.entry(LabyrinthPlace.UNTIL_EVENING,UntilEvening.MAX_PARTY),Map.entry(LabyrinthPlace.VACANT_POSSESSION,VacantPossession.PARTY),Map.entry(LabyrinthPlace.OFF_SEASON,OffSeason.PARTY),Map.entry(LabyrinthPlace.HE_DID_IT,HeDidIt.PARTY));
+        Map.entry(LabyrinthPlace.CAMP_BLOOD,CampSession.PLACES),Map.entry(LabyrinthPlace.SLEEPING_KING,King.PARTY),Map.entry(LabyrinthPlace.THE_LIST,TheList.PARTY),Map.entry(LabyrinthPlace.WAXWORKS,Waxworks.PARTY),Map.entry(LabyrinthPlace.COLD_ROOM,ColdRoom.PARTY),Map.entry(LabyrinthPlace.UNTIL_EVENING,UntilEvening.MAX_PARTY),Map.entry(LabyrinthPlace.VACANT_POSSESSION,VacantPossession.PARTY),Map.entry(LabyrinthPlace.OFF_SEASON,OffSeason.PARTY),Map.entry(LabyrinthPlace.HE_DID_IT,HeDidIt.PARTY),Map.entry(LabyrinthPlace.PEOPLE_LIGHTS,PeopleLights.PARTY));
     /** How many readers one copy of a party's story holds, or 0 for a scene that is not one. */
     public static int party(@Nullable LabyrinthPlace p){return p==null?0:PARTIES.getOrDefault(p,0);}
     /**
@@ -93,6 +95,7 @@ public final class SceneInstances {
             case GOATMAN->GoatmanVignette.places(s,k);
             // 0.4.826: Lamesa's one who went in, until their four nights are over.
             case THE_LIST->{var whose=TheListNight.keeper(s,b);yield whose==null?Set.of():Set.of(whose);}
+            case PEOPLE_LIGHTS->PeopleLights.places(b);
             default->Set.of();
         };
     }
@@ -116,7 +119,9 @@ public final class SceneInstances {
             &&(place!=LabyrinthPlace.HE_DID_IT||!HeDidIt.closed(s,k,reader))
             // 0.4.826: and Lamesa, while its nights are somebody else's who is not there.
             &&(place!=LabyrinthPlace.THE_LIST||!TheListNight.closed(s,base(s,place,k),reader))
-            &&(place!=LabyrinthPlace.VACANT_POSSESSION||!VacantPossession.closed(s,base(s,place,k),reader));
+            &&(place!=LabyrinthPlace.VACANT_POSSESSION||!VacantPossession.closed(s,base(s,place,k),reader))
+            // 0.4.830: and the People Lights house from its last night on.
+            &&(place!=LabyrinthPlace.PEOPLE_LIGHTS||!PeopleLights.closed(s,base(s,place,k),reader));
     }
     private static final TicketType<ChunkPos> TICKET=TicketType.create("scene_copy",Comparator.comparingLong(ChunkPos::toLong));
     private static final int F=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE|Block.UPDATE_SUPPRESS_DROPS;

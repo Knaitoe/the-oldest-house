@@ -27,8 +27,9 @@ history.
   the difference.
 - **Two endings.** The phone on the kitchen wall sells the house from the first finished morning until Mark lies down on the last
   night. Staying is the trade.
-- **When it is dealt.** As before: slot 160, the Witness story `people_lights` in the `understanding` pool, copied for readers alone
-  (`SceneInstances`), shared by readers together. About twelve to fifteen minutes for a reader who does everything.
+- **When it is dealt.** As before: slot 160, the Witness story `people_lights` in the `understanding` pool. One evening for up to four
+  readers together (0.4.830); a fifth has a house of their own (`SceneInstances`). About twelve to fifteen minutes for a reader who
+  does everything.
 - **The content note** is the entry hint, shown on the walk in and not gated: the woman who crawls in her sleep, a bite, blood on a
   floor, a deer struck by a car beyond the trees, a man being sick, a man's legs failing him. What the story does in bed, this house
   only tells.
@@ -40,7 +41,9 @@ in through the front door. Stages, in order, with what is counted. Every counted
 
 1. **The walk in.** The drive at night. "My wife says she woke falling." The car's headlights, the cue to go in, the house unfinished.
 2. **The first night (the prologue).** Kelly on the air mattress in the loft, giggling, with the chicken bucket, the wine and the drinks
-   with straws. Right-click a drink at the edge: Mark lies bellydown and the drop falls three storeys to the sawdust (`DroppedStraws`).
+   with straws. Mark lies beside her in the dark and gets up on his own side of the mattress, looking at her (0.4.830). What there is to
+   do is said on the action bar once the narration has gone from the chat, ten seconds on: four lines of chat reach as high as that
+   line, and it was written over them. Right-click a drink at the edge: Mark lies bellydown and the drop falls three storeys to the sawdust (`DroppedStraws`).
    Set the bucket at the edge for a railing, the car's lighter rattling in it once (`SetTheBucket`; Kelly says "Railing first" until it
    is). A reader who goes over the open edge lands in the sawdust unharmed, hears "But that's not how any of it went," and walks back
    up (`WentOverTheEdge`). Right-click the mattress: Mark lies on the left, and the night passes in ten seconds of dark. With the
@@ -116,16 +119,25 @@ know what I was afraid of."
   the rail, the first pull, the runner, the night round, the word he could or couldn't say, his reply to the offer, breakfast, her
   chair, the lip, the maintenance, the look up, the drop, and the ending's own lines. A reader who did everything the story's Mark did
   gets the full confession back; one who got up at once, went down, followed her, told the truth and sold gets a shorter, stranger one.
-- A companion's account is theirs: "I was in the house with him," what they saw standing behind his chair, and how it ended.
+- A companion's account is theirs: "I was in the house with Mark," what they saw standing behind his chair, and how it ended.
 - The Witness line, `understanding` pool: for `stayed`, "I was Mark. I slept through it. Then I was awake for it and still did nothing.
   The house offered me a trade and I called it love."; for `sold`, "I was Mark. I slept through it. In the end I picked up the phone,
-  and Stan bought the house back." Readers who were in the house together get the shared line (`CoopAccounts`).
-- The advancement is reworded through the generator: "I was Mark, and I slept through it."
+  and Stan bought the house back." A companion was not Mark and does not say so (0.4.830): "I was in the house with Mark. He slept
+  through it.", and for `stayed`, "Then he was awake for it and still did nothing. I was awake too."
+- Readers who were in the house together are named at the end (`CoopAccounts.PEOPLE`). Mark's says who was with him, and that he was told
+  who was standing behind the chair, only if one of them saw her there. A companion's says which of them was Mark.
+- The advancement is reworded through the generator: "I was in the house, and I slept through it."
 
 ## Multiplayer
 
-- Alone, a copy. Together, one Mark: the first reader through the front door. Kelly and Stan address only Mark; the porch, breakfast,
+- One evening for up to four (0.4.830). It was written to be shared, but until then the code gave every reader a house of their own, so
+  there was never anybody to tell Mark who was standing behind his chair. A fifth reader, or one who comes when the last night has
+  begun, goes to another copy of the house.
+- One Mark: the first reader through the front door. Kelly and Stan address only Mark; the porch, breakfast,
   bedtime and the phone are his, and a companion who tries gets "She's talking to Mark." or "He's talking to Mark."
+- A companion comes in whenever they like. On the first evening the dark comes down for them alone, and they wake on the loft with the
+  others; if the others are asleep they sleep until they wake; the morning after, or on any day, they walk in on their own feet, and
+  nobody counts the seconds they took to come down the stair.
 - Everything physical is anyone's: the straws, the bucket, the runner, following her at night, touching her (anyone can be bitten),
   the maintenance, the chair at the lip.
 - Companions see the other plainly whenever she is out: behind Mark's chair while he rocks it, at the loft rail all the last evening.
@@ -134,13 +146,28 @@ know what I was afraid of."
   tell him; the house does not. A companion's account says which they saw: behind his chair (`SawBehindTheChair`) or at the rail.
 - A reader who joins an evening without having finished one starts with a clean record: nothing from an earlier, abandoned evening
   is told as this one's. A reader of the first build keeps a guest's Witness line for their old outcome.
-- The three darks take every reader inside: each is put to sleep and set down at the matching place, and the house is rebuilt around
-  them all. On the last night everyone inside is put in the bedroom and the door shuts on all of them. In the final morning only Mark's
-  legs go and only Mark leaves by the window; companions take the stairs to the garage.
+- The darks take every reader inside: each is put to sleep and set down at a place of their own (`PeopleLightsRest`), and the house is
+  rebuilt around them all. Nobody lies in anybody else, and nobody is moved while they can see it. On the last night everyone inside is
+  put in the bedroom and the door shuts on all of them. In the final morning only Mark's legs go and only Mark leaves by the window;
+  companions take the stairs to the garage.
 - If Mark leaves the house or the server for five seconds, the next reader inside becomes Mark; the record of what the first Mark did
-  stays with them. The evening resets when nobody has been inside for five seconds.
+  stays with them. Once the evening is over nobody becomes Mark after him. The evening resets when none of its own has been inside for
+  five seconds; anybody else who is still there sees a short dark, not the house changing round them.
+- One of its own who had stepped out can always come back in, on the last night too. If it is over by then, they are told how it ended,
+  and it is theirs as well.
 - A reader who has finished the house and comes back alone finds it quiet and finished: no evening starts for them, the sawdust
   does not come back, and they are never made Mark. In company they are a guest in someone else's evening, as before.
+
+## Lying down (0.4.830)
+
+- Whoever is asleep lies down: on their own screen their eyes are at the height of the mattress, their hand is out of sight and they can
+  look round a little; then they are on their feet. Mark gets up beside the bed, looking at her side of it. He used to stand on the bed
+  and look at the wall over her.
+- The game lays a sleeper along the bed they are in, and here nobody is in a bed the game knows of. So everybody lay to the west of where
+  they were, inside one another and sunk into the boards. `PeopleLightsRest` says which way each place's head points; the server puts
+  readers there, and `client.PeopleLightsSleep` (with `client.mixin.PeopleLightsBedMixin`) draws them by it.
+- The air mattress is one double bed of four cells with two pillows, and it bears whoever is on it. It was four single blocks, and Kelly
+  lay with her head at its foot and her legs off its end.
 
 ## Code
 
@@ -160,3 +187,6 @@ know what I was afraid of."
   sees the other and is not addressed; Mark passes to the next reader and the evening resets empty; a reader who has finished walks
   into a quiet house. Also the shared sweeps
   (`CastConductTests`, `TogetherConductTests`, `GroupSweepTests`, `ArchitectureTests`).
+- `PeopleLightsTogetherTests` (0.4.830), eleven cases with up to five readers: four share the nights; everybody has a place of their own
+  to lie down, clear of walls, furniture and one another; getting up; coming in late, by the hour of the evening; the last night takes
+  nobody new; coming back when it is over; and Kelly and Mark on the mattress.

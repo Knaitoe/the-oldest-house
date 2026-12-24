@@ -45,14 +45,14 @@ public final class PeopleLightsTests {
     private PeopleLightsTests(){}
     private static final LabyrinthPlace P=LabyrinthPlace.PEOPLE_LIGHTS;
     private static LiteraryTests.Fixture active;
-    private static LiteraryTests.Fixture fixture(GameTestHelper h){if(active!=null)active.close();active=new LiteraryTests.Fixture(h);PeopleLights.clearAll();return active;}
-    private static void close(){if(active!=null){active.close();active=null;}PeopleLights.clearAll();}
-    private static void at(LiteraryTests.Fixture f,ServerPlayer p,double x,double y,double z,float yaw,float pitch){var b=f.base(P);p.teleportTo(f.level(P),b.getX()+x,b.getY()+y,b.getZ()+z,yaw,pitch);}
-    private static boolean click(LiteraryTests.Fixture f,ServerPlayer p,BlockPos rel){var own=f.own(p,P);boolean handled=PeopleLights.click(p,f.base(P),rel,own);LiteraryVignettes.save(f.data(),p.getUUID(),P,own);return handled;}
+    static LiteraryTests.Fixture fixture(GameTestHelper h){if(active!=null)active.close();active=new LiteraryTests.Fixture(h);PeopleLights.clearAll();return active;}
+    static void close(){if(active!=null){active.close();active=null;}PeopleLights.clearAll();}
+    static void at(LiteraryTests.Fixture f,ServerPlayer p,double x,double y,double z,float yaw,float pitch){var b=f.base(P);p.teleportTo(f.level(P),b.getX()+x,b.getY()+y,b.getZ()+z,yaw,pitch);}
+    static boolean click(LiteraryTests.Fixture f,ServerPlayer p,BlockPos rel){var own=f.own(p,P);boolean handled=PeopleLights.click(p,f.base(P),rel,own);LiteraryVignettes.save(f.data(),p.getUUID(),P,own);return handled;}
     /** Picks a slot in whatever choice the reader has open. */
     private static void choose(GameTestHelper h,ServerPlayer p,int slot,String what){h.assertTrue(p.containerMenu instanceof LiteraryChoiceMenu,"a choice is open: "+what);p.containerMenu.clicked(slot,0,ClickType.PICKUP,p);}
-    private static String book(ServerPlayer p,String needle){for(var s:p.getInventory().items)if(s.is(Items.WRITTEN_BOOK)){var c=s.get(DataComponents.WRITTEN_BOOK_CONTENT);if(c!=null){var all=String.join(" ",c.pages().stream().map(pg->pg.raw().getString()).toList());if(all.contains(needle))return all;}}return "";}
-    private static AABB lot(BlockPos b){return new AABB(b.getX()-17,b.getY()-4,b.getZ()-32,b.getX()+19,b.getY()+17,b.getZ()+2);}
+    static String book(ServerPlayer p,String needle){for(var s:p.getInventory().items)if(s.is(Items.WRITTEN_BOOK)){var c=s.get(DataComponents.WRITTEN_BOOK_CONTENT);if(c!=null){var all=String.join(" ",c.pages().stream().map(pg->pg.raw().getString()).toList());if(all.contains(needle))return all;}}return "";}
+    static AABB lot(BlockPos b){return new AABB(b.getX()-17,b.getY()-4,b.getZ()-32,b.getX()+19,b.getY()+17,b.getZ()+2);}
 
     @GameTest(template="empty",batch="people_site",timeoutTicks=2400)
     public static void theHouseStandsFinishedAndCanBeUnfinishedAndFinishedAgain(GameTestHelper h){
@@ -226,10 +226,16 @@ public final class PeopleLightsTests {
     }
     @AfterBatch(batch="people_chair") public static void chairDone(ServerLevel l){close();}
 
-    /** The lot resident, every reader on the walk, then in through the front door; the first one in is Mark. */
     /** Solid floor under all four wheels. */
     private static boolean floored(ServerLevel l,PeopleLightsChair c){for(double dx:new double[]{-.3,.3})for(double dz:new double[]{-.3,.3}){var at=BlockPos.containing(c.getX()+dx,c.getY()-.5,c.getZ()+dz);if(l.getBlockState(at).getCollisionShape(l,at).isEmpty())return false;}return true;}
-    private static GameTestSequence walkIn(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer... readers){
+    /** The lot resident, every reader on the walk, then in through the gate, and up on the loft when the dark lifts; the first one in is Mark. */
+    static GameTestSequence walkIn(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer... readers){
+        var b=f.base(P);
+        return stepIn(h,f,readers)
+            .thenWaitUntil(()->h.assertTrue(!PeopleLights.asleep(readers[0])&&PeopleLightsSite.onLoft(readers[0].position().subtract(b.getX(),b.getY(),b.getZ())),"the dark lifts on the loft, the two of them up in the rafters"));
+    }
+    /** As far as the dark coming down. */
+    static GameTestSequence stepIn(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer... readers){
         var b=f.base(P);var l=f.level(P);
         for(var r:readers)at(f,r,.5,0,2.5,180,0); // off the lot before the story's first tick: a reader joins wherever the fixture spawns them
         return h.startSequence().thenExecute(()->f.chunks.hold(l,lot(b)))
@@ -237,8 +243,7 @@ public final class PeopleLightsTests {
             .thenExecute(()->{for(int i=0;i<readers.length;i++)at(f,readers[i],.5,0,-1.2+.8*i,180,0);}) // apart in the gate, so one is not pushed over the threshold by the other
             .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.WALK_IN&&l.getBlockState(b.offset(0,-1,-8)).is(PeopleLightsRegistry.material("sawdust")),"the walk in, the house unfinished: "+PeopleLights.debug(b)+" floor="+l.getBlockState(b.offset(0,-1,-8))))
             .thenExecute(()->{for(var r:readers)at(f,r,.5,0,-6.5,180,0);})
-            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.PROLOGUE&&readers[0].getUUID().equals(PeopleLights.mark(b)),"a step in through the gate: the prologue, and the first one in is Mark"))
-            .thenWaitUntil(()->h.assertTrue(!PeopleLights.asleep(readers[0])&&PeopleLightsSite.onLoft(readers[0].position().subtract(b.getX(),b.getY(),b.getZ())),"the dark lifts on the loft, the two of them up in the rafters"));
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.PROLOGUE&&readers[0].getUUID().equals(PeopleLights.mark(b)),"a step in through the gate: the prologue, and the first one in is Mark"));
     }
 
     @GameTest(template="empty",batch="people_prologue",timeoutTicks=4000)
@@ -459,7 +464,7 @@ public final class PeopleLightsTests {
             .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("Completed")&&f.own(q,P).getBoolean("Completed")&&"sold".equals(f.own(p,P).getString("Outcome"))&&"sold".equals(f.own(q,P).getString("Outcome")),"out past the truck: the three leave by the garage; both readers resolved"))
             .thenExecute(()->{h.assertTrue(!PeopleLights.crawling(p)&&p.getForcedPose()==null,"legs intact");h.assertTrue(PeopleLightsSite.checkThere(l,b),"Stan's check on the table in both endings");
                 var mine=book(p,"I sold before I'd heard anything");h.assertTrue(mine.contains("I don't know what I was afraid of")&&mine.contains("Her foot never curled"),"Mark's account of selling early: "+mine);
-                var theirs=book(q,"I was in the house with him");h.assertTrue(!theirs.isEmpty()&&!theirs.contains("I sold"),"the companion's account is the companion's: "+theirs);})
+                var theirs=book(q,"I was in the house with Mark");h.assertTrue(!theirs.isEmpty()&&!theirs.contains("I sold"),"the companion's account is the companion's: "+theirs);})
             .thenSucceed();
     }
     @AfterBatch(batch="people_sold") public static void soldDone(ServerLevel l){close();}
@@ -506,7 +511,7 @@ public final class PeopleLightsTests {
 
     // ------------------------------------------------------------------------------------------------ 0.4.826, the review's findings
     /** Everything sent to one reader's screen, by the tick: the chat, the line in the corner, and when it was dark. */
-    private static final class Screen{
+    static final class Screen{
         final ServerPlayer p;final List<String> chat=new ArrayList<>();record Line(int tick,String text){}
         final List<Line> corner=new ArrayList<>();int tick,darkFrom=-1,darkTo=-1;
         Screen(ServerPlayer p){this.p=p;}
@@ -765,6 +770,23 @@ public final class PeopleLightsTests {
             .thenSucceed();
     }
     @AfterBatch(batch="people_eyes_lunch") public static void eyesLunchDone(ServerLevel l){close();}
+
+    /** Up on the loft the story tells four lines and more in the chat, which then reaches as high as the line over the hotbar: what to do next is said once they have gone, ten seconds on. */
+    @GameTest(template="empty",batch="people_cues_loft",timeoutTicks=4000)
+    public static void whatToDoOnTheLoftIsNotWrittenOverWhatIsTold(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_cues_loft",P);var b=f.base(P);var l=f.level(P);var screen=new Screen(p);
+        // When something was last told in the chat, and every line over the hotbar that came too soon after it.
+        int[] told={-1000,0};var over=new ArrayList<String>();
+        h.onEachTick(()->{int was=screen.chat.size(),lines=screen.corner.size();screen.tick();int now=p.server.getTickCount();if(screen.chat.size()>was)told[0]=now;
+            for(int i=lines;i<screen.corner.size();i++){var line=screen.corner.get(i).text();if((line.equals(PeopleLightsTexts.C_LIE_DOWN)||line.equals(PeopleLightsTexts.C_SLEEP))&&now-told[0]<200)over.add("\""+line+"\" "+(now-told[0])+" ticks after "+screen.chat.get(screen.chat.size()-1));}});
+        walkIn(h,f,p).thenIdle(230)
+            .thenExecute(()->{h.assertTrue(screen.corner.stream().anyMatch(s->s.text().equals(PeopleLightsTexts.C_LIE_DOWN)),"and then it does say what there is to do: "+screen.corner.stream().map(Screen.Line::text).toList());
+                h.assertTrue(PeopleLights.talk(p,PeopleLights.kellyActor(l,b)),"the moment between them");}).thenIdle(230)
+            .thenExecute(()->{h.assertTrue(screen.corner.stream().anyMatch(s->s.text().equals(PeopleLightsTexts.C_SLEEP)),"and what comes after it: "+screen.corner.stream().map(Screen.Line::text).toList());
+                h.assertTrue(over.isEmpty(),"written over what is told: "+over);})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_cues_loft") public static void cuesLoftDone(ServerLevel l){close();}
 
     /** A line that says where to go next is there long enough to be read: three seconds, whatever else there is to say. */
     @GameTest(template="empty",batch="people_cues",timeoutTicks=8000)

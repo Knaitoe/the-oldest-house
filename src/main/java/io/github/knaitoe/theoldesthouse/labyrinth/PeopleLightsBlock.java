@@ -127,7 +127,8 @@ public final class PeopleLightsBlock extends HorizontalDirectionalBlock {
     }
     @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){
         return switch(s.getValue(KIND)){
-            case MIRROR,PHOTO,OFFER,CARDS,PHONE,GRAB_RAIL,RUNNER,MATTRESS,CUP,STREAK,BATH_MAT,SUMP,PENDANT,CEILING_LIGHT,TOWEL_BAR,COAT_HOOKS,UPPER,HOOD,
+            // 0.4.830: not the air mattress: it bears whoever lies on it.
+            case MIRROR,PHOTO,OFFER,CARDS,PHONE,GRAB_RAIL,RUNNER,CUP,STREAK,BATH_MAT,SUMP,PENDANT,CEILING_LIGHT,TOWEL_BAR,COAT_HOOKS,UPPER,HOOD,
                  GUTTER,PORCH_LIGHT,SHOP_LIGHT,MED_CABINET,TOWEL_BAR_B,SHOWER_CURTAIN,BATH_CURTAIN,TP_HOLDER,TOILETRIES,RUG,CURTAINS->Shapes.empty();
             // A banister and a rail hold a body back as the loft's does.
             case BANISTER->box(s.getValue(FACING),5,0,0,11,24,16);

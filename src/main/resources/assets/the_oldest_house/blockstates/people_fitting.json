@@ -274,21 +274,21 @@
       "model": "the_oldest_house:block/people/mattress_0"
     },
     "facing=north,kind=mattress,stage=1": {
-      "model": "the_oldest_house:block/people/mattress_0"
+      "model": "the_oldest_house:block/people/mattress_1"
     },
     "facing=north,kind=mattress,stage=2": {
-      "model": "the_oldest_house:block/people/mattress_0"
+      "model": "the_oldest_house:block/people/mattress_2"
     },
     "facing=east,kind=mattress,stage=0": {
       "model": "the_oldest_house:block/people/mattress_0",
       "y": 90
     },
     "facing=east,kind=mattress,stage=1": {
-      "model": "the_oldest_house:block/people/mattress_0",
+      "model": "the_oldest_house:block/people/mattress_1",
       "y": 90
     },
     "facing=east,kind=mattress,stage=2": {
-      "model": "the_oldest_house:block/people/mattress_0",
+      "model": "the_oldest_house:block/people/mattress_2",
       "y": 90
     },
     "facing=south,kind=mattress,stage=0": {
@@ -296,11 +296,11 @@
       "y": 180
     },
     "facing=south,kind=mattress,stage=1": {
-      "model": "the_oldest_house:block/people/mattress_0",
+      "model": "the_oldest_house:block/people/mattress_1",
       "y": 180
     },
     "facing=south,kind=mattress,stage=2": {
-      "model": "the_oldest_house:block/people/mattress_0",
+      "model": "the_oldest_house:block/people/mattress_2",
       "y": 180
     },
     "facing=west,kind=mattress,stage=0": {
@@ -308,11 +308,11 @@
       "y": 270
     },
     "facing=west,kind=mattress,stage=1": {
-      "model": "the_oldest_house:block/people/mattress_0",
+      "model": "the_oldest_house:block/people/mattress_1",
       "y": 270
     },
     "facing=west,kind=mattress,stage=2": {
-      "model": "the_oldest_house:block/people/mattress_0",
+      "model": "the_oldest_house:block/people/mattress_2",
       "y": 270
     },
     "facing=north,kind=offer,stage=0": {

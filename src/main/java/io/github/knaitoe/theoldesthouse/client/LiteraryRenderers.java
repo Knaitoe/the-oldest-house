@@ -1782,9 +1782,11 @@ for(var part:new ModelPart[]{head,body,leftLeg,rightLeg,leftArm,rightArm})part.g
         var at=a.blockPosition();var s=a.level().getBlockState(at);var B=io.github.knaitoe.theoldesthouse.labyrinth.PeopleLightsBlock.Kind.BED;var M=io.github.knaitoe.theoldesthouse.labyrinth.PeopleLightsBlock.Kind.MATTRESS;
         var kind=io.github.knaitoe.theoldesthouse.labyrinth.PeopleLightsBlock.kind(s);
         if(kind!=B&&kind!=M){at=at.below();s=a.level().getBlockState(at);kind=io.github.knaitoe.theoldesthouse.labyrinth.PeopleLightsBlock.kind(s);if(kind!=B&&kind!=M)return false;}
-        if(kind==M){lie(a,p,scale,at,net.minecraft.core.Direction.fromYRot(a.getYRot()),.16);return true;}
-        var head=s.getValue(io.github.knaitoe.theoldesthouse.labyrinth.PeopleLightsBlock.FACING);
-        lie(a,p,scale,s.getValue(io.github.knaitoe.theoldesthouse.labyrinth.PeopleLightsBlock.STAGE)==0?at:at.relative(head),head,.625);
+        var head=kind==M?net.minecraft.core.Direction.fromYRot(a.getYRot()):s.getValue(io.github.knaitoe.theoldesthouse.labyrinth.PeopleLightsBlock.FACING);
+        // 0.4.830: a little further down it. Her head is turned to one side, and its corner was in the headboard, and out over the mattress's end.
+        p.translate(-head.getStepX()*.15F/scale,0,-head.getStepZ()*.15F/scale);
+        if(kind==M)lie(a,p,scale,at,head,io.github.knaitoe.theoldesthouse.labyrinth.PeopleLightsRest.MATTRESS);
+        else lie(a,p,scale,s.getValue(io.github.knaitoe.theoldesthouse.labyrinth.PeopleLightsBlock.STAGE)==0?at:at.relative(head),head,io.github.knaitoe.theoldesthouse.labyrinth.PeopleLightsRest.BED);
         return true;
     }
     public static boolean lieInBed(net.minecraft.world.entity.LivingEntity a,PoseStack p,float scale){

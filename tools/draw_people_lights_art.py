@@ -5,7 +5,7 @@ the living room's oak boards, the bedroom's and study's carpet, the plaster, the
 shingles, the garage's concrete and the driveway), and every fitting of the people_fitting block, its models facing north and turned
 by its facing: the wheelchair (facing the way its sitter would, footrests to the front, the seat's top at eight pixels); the newel
 post; the bathroom mirror hung where Stan put it and lowered where she can see herself; Mark's work case; the photograph in the
-foyer; the loft's rail; the old air mattress; Stan's folded offer; the wall phone; the cards, squared and dealt; the grab rail; and
+foyer; the loft's rail; the old air mattress, a quarter of it to a cell, with their pillows and without; Stan's folded offer; the wall phone; the cards, squared and dealt; the grab rail; and
 the hall runner laid and rolled up. 0.4.817 (the reader is Mark) adds the unfinished house's plywood and sawdust, the chicken bucket
 standing, standing at the edge and on its side, the drinks with straws, the streaks on the night's tile, the newel without its finial,
 and the rolled runner carried on a shoulder. 0.4.818 furnishes the house with pieces drawn for it alone, in its own palette (honey oak,
@@ -244,16 +244,31 @@ def photograph():
     return im
 
 
+# 0.4.830: an air mattress for two, four cells of it: its channels run from their heads to their feet, each one lit along its middle and
+# dark down its sides, and half a one at either edge of a cell makes a whole one with the cell beside it. It was one dark-striped tile
+# with a pale corner, laid twice.
+AIRBED = '#5a6e88'
+
+
 def mattress():
-    base = '#5a6e88'
-    im = new(base=base, seed=2553, spread=3)
-    for x in range(1, 16, 4):
+    im = new(base=AIRBED, seed=2553, spread=2)
+    for x, k in enumerate((10, 6, -6, -26, -26, -8, 3, 10, 10, 3, -8, -26, -26, -6, 6, 10)):
         for y in range(16):
-            dot(im, x, y, shade(base, -22)[:3])
-    for y in (0, 15):
-        for x in range(16):
-            dot(im, x, y, shade(base, -14)[:3])
-    dot(im, 13, 2, '#d8d4c8'); dot(im, 14, 2, '#d8d4c8')
+            dot(im, x, y, shade(im.getpixel((x, y)), k)[:3])
+    return im
+
+
+def mattress_side():
+    return new(base=shade(AIRBED, -26)[:3], seed=2554, spread=2)
+
+
+def mattress_pillow():
+    # An old pillow in its ticking: cream, with thin blue lines along it.
+    base = '#e2dccb'
+    im = new(base=base, seed=2555, spread=2)
+    for x in (1, 5, 10, 14):
+        for y in range(16):
+            dot(im, x, y, '#a3aebb')
     return im
 
 
@@ -1455,6 +1470,7 @@ def textures():
         'gloss': materials()['trim'], 'newel_cap': new(base='#4a3220', seed=2563, spread=3),
         'glass': mirror_glass(), 'case': case_side(), 'case_top': new(base='#2a2624', seed=2564, spread=3),
         'photo': photograph(), 'frame': new(base='#3a2c22', seed=2565, spread=2), 'mattress': mattress(),
+        'mattress_side': mattress_side(), 'mattress_pillow': mattress_pillow(),
         'offer': offer(), 'cards_0': cards(False), 'cards_1': cards(True), 'phone': phone_body(),
         'cord': new(base='#c4b898', seed=2566, spread=3), 'steel': new(base='#c4c8cc', seed=2567, spread=3),
         'runner': runner(False), 'runner_roll': runner(True), 'runner_end': runner_end(),
@@ -1509,6 +1525,22 @@ def chair():
     return model(e, {'w': 'wheel', 'k': 'caster', 'c': 'chrome', 's': 'sling', 't': 'tyre'}, 'sling')
 
 
+def airbed(stage):
+    # A quarter of it, the heads to the north: the head end with a pillow on it (0) or bare (2), or the foot end (1), with this side's valve.
+    foot = stage == 1; z0, z1 = (0, 15) if foot else (1, 16)
+    e = [element([0, 0, 0], [16, 2, 16], {'all': 's'})]
+    e += [element([x0, 2, z0], [x1, 3, z1], {'all': 's', 'up': 'm'}) for x0, x1 in ((0, 3), (5, 11), (13, 16))]
+    # Along either end they run into one that goes across.
+    e += [element([x0, 2, 13 if foot else 1], [x1, 3, 15 if foot else 3], {'up': 's', 'north': 's', 'south': 's'}) for x0, x1 in ((3, 5), (11, 13))]
+    t = {'m': 'mattress', 's': 'mattress_side'}
+    if stage == 0:
+        e += [element([1.5, 3, 1.5], [14.5, 4, 9.5], {'all': 'p'}), element([2.5, 4, 2.5], [13.5, 5, 8.5], {'all': 'p'})]
+        t['p'] = 'mattress_pillow'
+    if foot:
+        e.append(element([7, 3, 11], [9, 3.5, 13], {'all': 'p'})); t['p'] = 'mattress_pillow'
+    return model(e, t, 'mattress')
+
+
 def fitting_models():
     m = {}
     m['chair_0'] = chair()
@@ -1525,8 +1557,8 @@ def fitting_models():
     rail = [element([0, 0, 13], [16, 1, 15], {'all': 'g'}), element([0, 14, 12], [16, 16, 16], {'all': 'g'})]
     rail += [element([x, 1, 13.5], [x + 1, 14, 14.5], {'all': 'g'}) for x in (1.5, 5.5, 9.5, 13.5)]
     m['railing_0'] = model(rail, {'g': 'gloss'}, 'gloss')
-    m['mattress_0'] = model([element([0, 0, 0], [16, 2, 16], {'all': 'm'}, uv={'north': [0, 0, 16, 2], 'south': [0, 0, 16, 2], 'east': [0, 0, 16, 2], 'west': [0, 0, 16, 2]}),
-                             element([1, 2, 1], [15, 2.5, 15], {'up': 'm'})], {'m': 'mattress'}, 'mattress')
+    for stage in range(3):
+        m[f'mattress_{stage}'] = airbed(stage)
     m['offer_0'] = model([element([3, 0, 3], [13, 0.25, 13], {'up': 'o', 'down': 'o'}, uv={'up': [3, 3, 13, 13], 'down': [3, 3, 13, 13]})], {'o': 'offer'}, 'offer')
     # The stack's sides show the cards' own edges: left to the game they fell on the clear margin and drew nothing (0.4.656).
     for stage in range(2):
@@ -3931,7 +3963,7 @@ def house_models():
 
 
 KINDS = ['chair', 'newel', 'mirror', 'case', 'photo', 'railing', 'mattress', 'offer', 'phone', 'cards', 'grab_rail', 'runner', 'bucket', 'cup', 'streak']
-STAGES = {'mirror': 2, 'cards': 2, 'runner': 2, 'bucket': 3, 'streak': 2, 'newel': 2}
+STAGES = {'mirror': 2, 'mattress': 3, 'cards': 2, 'runner': 2, 'bucket': 3, 'streak': 2, 'newel': 2}
 KINDS += HOUSE_KINDS
 STAGES.update(HOUSE_STAGES)
 KINDS += REVIEW_KINDS

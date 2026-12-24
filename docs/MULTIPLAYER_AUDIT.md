@@ -111,7 +111,7 @@ a story that changes how it holds readers changes its row here.
 | 66 | Your own light (own light) | One hall for everyone, and it holds only the torches of the readers in it (0.4.826). Each reader's double, and the wall of torches in the far room, are theirs alone. | `TogetherSceneTests#ownLight` |
 | 67 | Polybius (polybius) | Up to four, one to each seat at the cabinet; the next reader goes to another copy. | `TogetherSceneTests#polybius` |
 | 68 | The replacement (replacement) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#replacement` |
-| 69 | After the people lights (people lights) | A copy of their own for each reader. | `TogetherConductTests` (a talking scene) |
+| 69 | After the people lights (people lights) | Up to four in one house: one of them is Mark (0.4.830). The next reader, or one who comes on its last night, goes to another copy. | `TogetherConductTests` (a talking scene), `PeopleLightsTogetherTests` |
 | 70 | Second person (second person) | A copy of their own for each reader. | `TogetherConductTests` (a talking scene) |
 | 71 | A place for you (place for you) | A copy of their own for each reader. | `TogetherConductTests` (a talking scene) |
 | 72 | Vacant possession (vacant possession) | Up to three, whoever lifts and two more pairs of hands; the next reader goes to another copy. | `TogetherSceneTests#vacantPossession`, `VacantPossessionTests#friendsEmptyTheFlatTogether` |

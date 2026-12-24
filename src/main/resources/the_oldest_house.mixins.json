@@ -37,7 +37,8 @@
     "ListWalkMixin",
     "HouseDoorSwingMixin",
     "LevelRendererAccess",
-    "ViewAreaAccess"
+    "ViewAreaAccess",
+    "PeopleLightsBedMixin"
   ],
   "injectors": {
     "defaultRequire": 1

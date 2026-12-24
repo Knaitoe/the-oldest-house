@@ -50,6 +50,7 @@ public final class EndingKeepsakeClient {
 
     public static void accept(EndingKeepsakePayload p){
         if(p.what()==EndingKeepsakePayload.DEADENED)deadened=p.value()>0;
+        else if(p.what()==EndingKeepsakePayload.LIE)PeopleLightsSleep.accept(p.value());
         else if(p.what()==EndingKeepsakePayload.CRAWL){var player=Minecraft.getInstance().player;if(player==null)return;
             if(player.getForcedPose()==null||player.getForcedPose()==Pose.SWIMMING){crawler=player;crawl=p.value();player.setForcedPose(Pose.SWIMMING);player.setPose(Pose.SWIMMING);player.refreshDimensions();}}
     }

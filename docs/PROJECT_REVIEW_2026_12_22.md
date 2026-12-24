@@ -137,8 +137,8 @@ files can move into a folder of their own when they are next touched, and a chec
 
 ## For the owner to decide
 
-1. Whether the repository should stay open to everybody while the novel's text is in it.
-2. Whether People Lights is one evening shared by whoever is there, or one each.
+1. Whether the repository should stay open to everybody while the novel's text is in it. *Decided on December 24: it is to be private.*
+2. Whether People Lights is one evening shared by whoever is there, or one each. *Decided on December 24: shared, by up to four (0.4.830).*
 3. Whether the manor should also change if nobody sleeps in one of its beds. Karen's letter is the only thing that says so.
 4. The steps under point 1: the older hazards' weight, and the count of depth.
 5. The crossings in [NEVER_IN_AUDIT.md](NEVER_IN_AUDIT.md), eight more of them now.

@@ -307,7 +307,7 @@ public final class PeopleLightsSite {
         for(var at:new int[][]{{0,-25,0,0},{1,-25,1,0},{0,-24,2,3},{3,-25,0,0},{6,-24,1,1},{6,-25,0,1},{2,-22,1,0}})
             set(l,b,at[0],STUDY,at[1],fit(BOXES,Direction.from2DDataValue(at[3]),at[2]));
         // The loft: the boxes, the old air mattress where it was left.
-        set(l,b,MATTRESS,PeopleLightsBlock.of(PeopleLightsBlock.Kind.MATTRESS,Direction.SOUTH));set(l,b,MATTRESS.east(),PeopleLightsBlock.of(PeopleLightsBlock.Kind.MATTRESS,Direction.NORTH));
+        mattress(l,b,false);
         for(var at:new int[][]{{-5,-24,0,0},{-4,-24,1,0},{-5,-23,2,3},{3,-24,1,0},{4,-24,0,0},{4,-20,2,1},{-5,-17,1,3}})set(l,b,at[0],LOFT,at[1],fit(BOXES,Direction.from2DDataValue(at[3]),at[2]));
         // The foyer: a bench for shoes under the sidelight, coats on hooks by the door, the photograph in the hall.
         set(l,b,1,0,-5,fit(SHOE_BENCH,Direction.NORTH));set(l,b,2,1,-5,fit(COAT_HOOKS,Direction.NORTH));
@@ -386,7 +386,14 @@ public final class PeopleLightsSite {
         set(l,b,NEWEL,PeopleLightsBlock.of(PeopleLightsBlock.Kind.NEWEL,Direction.SOUTH,1));
         for(int y=0;y<=2;y++){set(l,b,-7,y,-22,air);set(l,b,-8,y,-22,air);}
         set(l,b,LOFT_LAMP,fit(FLOOR_LAMP,Direction.SOUTH,1));
-        cups(l,b,0);bucket(l,b,1);car(l,b,true);
+        cups(l,b,0);bucket(l,b,1);car(l,b,true);mattress(l,b,true);
+    }
+    /**
+     * 0.4.830: the air mattress on the loft, one bed for two: their heads to the west, his side the north, hers the south, nearer the edge; with their pillows on it
+     * while they sleep there. It was two halves end to end, with hers half off it and nothing at all under him.
+     */
+    static void mattress(ServerLevel l,BlockPos b,boolean pillows){
+        for(var side:new BlockPos[]{MATTRESS,MATTRESS.north()}){set(l,b,side,PeopleLightsBlock.of(PeopleLightsBlock.Kind.MATTRESS,Direction.WEST,pillows?0:2));set(l,b,side.east(),PeopleLightsBlock.of(PeopleLightsBlock.Kind.MATTRESS,Direction.WEST,1));}
     }
     /** The finished house back around the readers: everything {@link #unfinish} changed put back, the floors laid, every room furnished again, the loft's things gone, the car gone, the two wheelchairs where they wait. */
     public static void finish(ServerLevel l,BlockPos b){

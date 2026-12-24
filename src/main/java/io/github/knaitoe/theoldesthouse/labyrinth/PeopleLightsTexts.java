@@ -25,6 +25,8 @@ public final class PeopleLightsTexts {
      * tenderness without the kiss). Every line with Kelly in it is written with the tokens below and told through {@link #as}.
      */
     public static final String PARTNER="Partner0822";
+    /** 0.4.830: the name of whoever was Mark, in the record of a friend who was in the house with him. */
+    public static final String MARK="Mark0830";
     public static String partner(String drawnTo){return switch(drawnTo){case "MEN"->"man";case "NO_ONE"->"friend";default->"woman";};}
     public static boolean man(String partner){return "man".equals(partner);}
     /** A line told for this reader's Kelly: {she} {She} {her} (whose) {Her} {him} (whom) {hers} {herself} {wife}. */
@@ -186,6 +188,11 @@ public final class PeopleLightsTexts {
             default->"I was Mark. I slept through it. Then I was awake for it and still did nothing. The house offered me a trade and I called it love.";
         };
     }
+    /** 0.4.830: the same for one reader: a friend who was in the house with Mark was not Mark, and does not say so. */
+    public static String witness(CompoundTag own,String outcome){
+        if(!"companion".equals(own.getString("Role"))||guest(outcome))return witness(outcome);
+        return "I was in the house with Mark. He slept through it. "+("sold".equals(outcome)?"In the end he picked up the phone, and Stan bought the house back.":"Then he was awake for it and still did nothing. I was awake too.");
+    }
     static boolean guest(String outcome){return switch(outcome){case "left_together","shared_the_downstairs","gave_them_the_night","one_more_night"->true;default->false;};}
     /** What the reader sees in the corner of their screen when it is over; 0.4.823: only Mark crawls, a companion walks out. */
     public static String ended(String outcome,boolean mark){
@@ -200,7 +207,7 @@ public final class PeopleLightsTexts {
         var outcome=own.getString("Outcome");boolean sold="sold".equals(outcome);
         if(guest(outcome))return "I was a guest in the house, before it was Mark's to answer for. "+witness(outcome).substring("I was a guest in the house. ".length());
         if("companion".equals(own.getString("Role"))){
-            var c=new StringBuilder("I was in the house with him. ");
+            var c=new StringBuilder("I was in the house with Mark. ");
             c.append(own.getBoolean("SawBehindTheChair")?"{She} stood behind his chair the whole time he rocked it. I said so. He didn't turn round. ":own.getBoolean("SawTheOther")?"I saw {him} standing at the loft rail. I said so. Mark never looked. ":"I never saw what Mark was listening to. ");
             c.append(sold?"Mark sold.":"Mark stayed. Mark's legs went in the night, and I took the stairs.");
             return c.toString();

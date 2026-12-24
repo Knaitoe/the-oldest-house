@@ -113,7 +113,7 @@ final class CoopAccounts {
         // 0.4.213: each reader's double is theirs alone; a peer sees an empty branch.
         // 0.4.218: each reader's replacement is their own; a peer sees nobody at their heels.
         // 0.4.228: readers who came in together empty the same flat, and take the other ends of the heavy things.
-        together(PEOPLE_LIGHTS,with("%s {was} in the house with me those nights. They saw her standing behind the chair. I didn't turn round.")); // 0.4.817
+        together(PEOPLE_LIGHTS,PEOPLE); // 0.4.817, 0.4.830
         together(SECOND_PERSON,with("%s {was} in a flat of their own above the same shut launderette, as unseen there as I was. When we compared what we had moved, none of it was the same.")); // 0.4.274
         // 0.4.310: one wreck for the party; each says what they saw from where they stood.
         // 0.4.333: one road for the party; whoever crossed and whoever watched from the fence.
@@ -217,6 +217,22 @@ final class CoopAccounts {
             var own=LiteraryVignettes.personal(data,reader,UNTIL_EVENING);if(!own.contains(LowryOut.RODE_WITH))return coda(outcome,ahead,behind);
             var all=new ArrayList<String>();for(var n:own.getList(LowryOut.RODE_WITH,net.minecraft.nbt.Tag.TAG_STRING))all.add(n.getAsString());
             return coda(outcome,all,List.of());
+        }
+    };
+
+    /**
+     * 0.4.830: the People Lights house: one of them was Mark, and the others say who. He says that he was told who was standing behind his chair only if one of them saw it. It
+     * had been every reader's line, whoever they had been there, and whether anybody had seen anything or not.
+     */
+    static final SharedVignettes.Together PEOPLE=new SharedVignettes.Together(){
+        @Override public String coda(String outcome,List<String> ahead,List<String> behind){return with("%s {was} in the house with me those nights.").coda(outcome,ahead,behind);}
+        @Override public String coda(LabyrinthData data,UUID reader,String outcome,List<String> ahead,List<String> behind){
+            var own=LiteraryVignettes.personal(data,reader,PEOPLE_LIGHTS);
+            if(!"companion".equals(own.getString("Role")))
+                return coda(outcome,ahead,behind)+(own.getBoolean("SeenBehindHim")?" "+PeopleLightsTexts.as("I was told {she} was standing behind the chair. I didn't turn round.",own.getString(PeopleLightsTexts.PARTNER)):"");
+            var mark=own.getString(PeopleLightsTexts.MARK);if(mark.isEmpty())return coda(outcome,ahead,behind);
+            var others=new ArrayList<>(ahead);others.addAll(behind);others.remove(mark);
+            return (mark+" was Mark. "+fill("%s {was} there too.",others)).trim();
         }
     };
 

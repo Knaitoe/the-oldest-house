@@ -18,7 +18,7 @@ readers. Each comes in as a player would, through the House's door (`SceneInstan
 | Into the same scene, written for a party | Pinehook, The Last Crossing, The Supper, Growing Things, Last orders, Bike night, the Ghosts set |
 | In with the first, two to a house | The Pell house |
 | Into the one room the House has for everyone | The House on the Corner, The Kept, The Drawing, Three Fingers, Speak Up |
-| Into a copy of their own, a million blocks west, while their door waits | A Place for You, Second Person, People Lights, Mr. Harrigan's study, the Confession |
+| Into a copy of their own, a million blocks west, while their door waits | A Place for You, Second Person, People Lights (one evening for up to four since 0.4.830), Mr. Harrigan's study, the Confession |
 
 Each case checks that the second reader went where the story says they should. Then both readers go round everyone they find at
 once, for the same half a minute, each speaking to people and answering whatever the conversation panel asks. The cast is held to the
