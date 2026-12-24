@@ -13,7 +13,7 @@ public final class HouseNetwork {
     }
 
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("237")
+        event.registrar("238")
                 // TEMPORARY testing aid: the vignette panel (client.VignettePanelScreen, command.PlaytestCommands "panel").
                 .playToClient(VignettePanelPayload.TYPE,VignettePanelPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.VignettePanelScreen.accept(payload)))
                 // 0.4.812: Starward's record holder, written in the sky (StarwardClient).
@@ -96,6 +96,8 @@ public final class HouseNetwork {
                 .playToClient(LastSeenTimePayload.TYPE,LastSeenTimePayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.LastSeenClient.accept(payload)))
                 .playToClient(FallowStrikePayload.TYPE,FallowStrikePayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.FallowStrikeClient.accept(payload)))
                 .playToClient(WorkPrintFilmPayload.TYPE,WorkPrintFilmPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.WorkPrintClient.film(payload)))
+                // 0.4.831: a film from the shop's shelves on a set nearby (ShelfFilms).
+                .playToClient(ShelfFilmPayload.TYPE,ShelfFilmPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.ShelfFilmClient.accept(payload)))
                 .playToClient(WorkPrintHauntPayload.TYPE,WorkPrintHauntPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.WorkPrintClient.haunt(payload)))
                 .playToClient(WayOutPayload.TYPE,WayOutPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.WayOutClient.accept(payload)))
                 .playToClient(GroundingPayload.TYPE,GroundingPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.GroundingClient.accept(payload)))

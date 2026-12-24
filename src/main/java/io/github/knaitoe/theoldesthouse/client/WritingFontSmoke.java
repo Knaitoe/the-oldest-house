@@ -45,6 +45,8 @@ public final class WritingFontSmoke {
         mc.options.guiScale().set(2);
         mc.resizeDisplay();
         NativeModelTextures.verify();
+        // 0.4.831: the films from the closed shop's shelves, each from beginning to end.
+        TheOldestHouse.LOGGER.info("SHELF FILM CHECK: {} pictures drawn", io.github.knaitoe.theoldesthouse.client.film.FilmCheck.verify());
         List<ItemStack> books = new ArrayList<>(HouseWriting.samples());
         books.add(NavidsonLetter.createBook());
         books.add(io.github.knaitoe.theoldesthouse.opening.ContentWarning.book());

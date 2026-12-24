@@ -167,8 +167,11 @@ public final class HouseSitting {
         if (event.getHand() == InteractionHand.MAIN_HAND && event.getEntity().isSecondaryUseActive()
                 && whateverIsHeld(event.getLevel().getBlockState(event.getPos()).getBlock()))
             event.setUseBlock(net.neoforged.neoforge.common.util.TriState.TRUE);
+        // 0.4.831: whoever has put a tape into the film shop's set has its case in the hand. It is good for nothing at a chair, and they sit down with it.
+        boolean withItsCase = io.github.knaitoe.theoldesthouse.labyrinth.ShelfFilms.film(event.getItemStack()) != null
+                && io.github.knaitoe.theoldesthouse.labyrinth.WorkPrintBlock.seat(event.getLevel().getBlockState(event.getPos()));
         if (event.getLevel().isClientSide() || event.getHand() != InteractionHand.MAIN_HAND
-                || !event.getItemStack().isEmpty() || !(event.getEntity() instanceof ServerPlayer player)) return;
+                || !event.getItemStack().isEmpty() && !withItsCase || !(event.getEntity() instanceof ServerPlayer player)) return;
         if (io.github.knaitoe.theoldesthouse.labyrinth.ServiceCut.handle(player,event.getHitVec())
                 || io.github.knaitoe.theoldesthouse.labyrinth.DomesticSearch.handle(player,event.getHitVec())
                 || io.github.knaitoe.theoldesthouse.labyrinth.HouseDrawers.handle(player,event.getHitVec())

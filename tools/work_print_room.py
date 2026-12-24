@@ -449,11 +449,14 @@ def card():
 
 
 def poster():
-    """A poster in the shop's snap frame."""
-    s = Sheet(HOME + 'poster_frame', 16); s.put('rail', steel(16, 2, '#8b9098', 398, 16)); s.put('stile', steel(2, 14, '#8b9098', 399, 16))
-    es = [box(s, .5, 14.5, 15.25, 15.5, 15.5, 16, 'rail', south=None), box(s, .5, .5, 15.25, 15.5, 1.5, 16, 'rail', south=None), box(s, .5, 1.5, 15.25, 1.5, 14.5, 16, 'stile', only=('north', 'east', 'west')), box(s, 14.5, 1.5, 15.25, 15.5, 14.5, 16, 'stile', only=('north', 'east', 'west')),
-          box(s, 1.5, 1.5, 15.6, 14.5, 14.5, 15.6, only=('north',), north='#p')]
-    return s, {f'poster_{i}': es for i in range(4)}
+    """A poster in the shop's snap frame: upright, as posters are, so that its foot is in the cell below."""
+    s = Sheet(HOME + 'poster_frame', 32); s.put('rail', steel(16, 2, '#8b9098', 398, 16)); s.put('stile', steel(2, 20, '#8b9098', 399, 16))
+    out = {}
+    for i in range(4):
+        picture = box(s, 1.5, 0, 15.6, 14.5, 14.5, 15.6, only=('north',), north='#p'); picture['from'][1] = -5.5; picture['faces']['north']['uv'] = [0, 0, 13, 10]
+        out[f'poster_{i}'] = [box(s, .5, 14.5, 15.25, 15.5, 15.5, 16, 'rail', south=None), box(s, .5, -6.5, 15.25, 15.5, -5.5, 16, 'rail', south=None),
+                              box(s, .5, -5.5, 15.25, 1.5, 14.5, 16, 'stile', only=('north', 'east', 'west')), box(s, 14.5, -5.5, 15.25, 15.5, 14.5, 16, 'stile', only=('north', 'east', 'west')), picture]
+    return s, out
 
 
 # ------------------------------------------------------------------------------------------------ the back room
@@ -520,38 +523,47 @@ def cart():
 
 
 def glass(lit):
-    """A curved tube: darker toward its corners, a window's shine across the upper left. Only its middle ten by eight show."""
+    """A curved tube: darker toward its corners, a window's shine across the upper left. Its upper left fifteen by twelve are the glass."""
     base = '#5c6462' if lit else '#121715'; im = flat(16, 16, base, 214, 1)
-    for x in range(3, 13):
-        for y in range(5, 13):
-            bump(im, x, y, -round(((x - 7.5) ** 2 / 20 + (y - 8.5) ** 2 / 14) * (5 if lit else 2)))
-    for x, y in ((4, 6), (5, 6), (6, 6), (4, 7), (5, 7), (4, 8)):
-        bump(im, x, y, 14 if lit else 26)
+    for x in range(15):
+        for y in range(12):
+            bump(im, x, y, -round(((x - 7) ** 2 / 46 + (y - 5.5) ** 2 / 30) * (7 if lit else 3)))
+    for x, y in ((2, 1), (3, 1), (4, 1), (5, 1), (6, 1), (2, 2), (3, 2), (4, 2), (5, 2), (2, 3), (3, 3), (4, 3), (2, 4), (3, 4), (2, 5)):
+        bump(im, x, y, 12 if lit else 22)
     return im
 
 
 def crt():
-    """The set: a wooden cabinet with its tube set back behind the frame, knobs and a speaker under it, the works behind, and a pair of rods on top."""
-    s = Sheet(HOME + 'crt', 48)
+    """
+    The set: a wooden cabinet with its tube set back behind the frame, knobs and a speaker under it, the works behind, and a pair of rods on top.
+    A little wider and higher than its cell, so that a picture can be made out from the chairs (WorkPrintClient.rect).
+    """
+    s = Sheet(HOME + 'crt', 64)
     s.put('front', pic("""
-        gGGGGGGGGGGGGg
-        GkkkkkkkkkkkkK
-        GkkkkkkkkkkkkK
-        Gk..........hK
-        Gk..........hK
-        Gk..........hK
-        Gk..........hK
-        Gk..........hK
-        Gk..........hK
-        Gk..........hK
-        Gk..........hK
-        GkGGGGsSsGGGkK
-        GkekhGhGhkSkSK
-        KKKKKKKKKKKKKK"""))
-    s.put('wood', edged(grain(14, 14, '#5a3f2b', 211), 10, -14)); s.put('case', edged(flat(12, 12, '#26272b', 212, 1), 10, -8)); s.put('in', flat(10, 1, '#0d0e10', 213, 1))
+        gGGGGGGGGGGGGGGGGGg
+        GkkkkkkkkkkkkkkkkkK
+        Gk...............hK
+        Gk...............hK
+        Gk...............hK
+        Gk...............hK
+        Gk...............hK
+        Gk...............hK
+        Gk...............hK
+        Gk...............hK
+        Gk...............hK
+        Gk...............hK
+        Gk...............hK
+        Gk...............hK
+        GkGGGGGGsSsGGGGGGkK
+        GkekhGhGhGhkSkSkSkK
+        KKKKKKKKKKKKKKKKKKK""")); s.put('on', pic("""
+        GkGGGGGGsSsGGGGGGkK
+        GkEkhGhGhGhkSkSkSkK
+        KKKKKKKKKKKKKKKKKKK"""))
+    s.put('wood', edged(grain(19, 17, '#5a3f2b', 211), 10, -14)); s.put('case', edged(flat(16, 14, '#26272b', 212, 1), 10, -8)); s.put('in', flat(15, 1, '#0d0e10', 213, 1))
     vents = s.pictures['case'].copy()
-    for y in (3, 5, 7):
-        for x in range(2, 10):
+    for y in (3, 5, 7, 9):
+        for x in range(2, 14):
             dot(vents, x, y, '#0f1012')
     s.put('vents', vents); s.put('rod', pic("""
         W
@@ -565,15 +577,20 @@ def crt():
         GGGG
         gggg
         KKKK"""))
-    frame = [box(s, 1, 11, 0, 15, 14, 1, 'front', north='front', south=None, up='wood', down='in', east='wood', west='wood', only=('north', 'east', 'west', 'up')),
-             box(s, 1, 0, 0, 15, 3, 1, 'front', north=('front', 0, 11), only=('north', 'east', 'west', 'down'), east=('wood', 0, 11), west=('wood', 0, 11), down='wood'),
-             box(s, 13, 3, 0, 15, 11, 1, 'front', north=('front', 0, 3), east=('wood', 0, 3), only=('north', 'east')), box(s, 1, 3, 0, 3, 11, 1, 'front', north=('front', 12, 3), west=('wood', 0, 3), only=('north', 'west')),
-             box(s, 3, 11, 0, 13, 11, 1, only=('down',), down='in'), box(s, 3, 3, 0, 13, 3, 1, only=('up',), up='in'),
-             box(s, 13, 3, 0, 13, 11, 1, only=('west',), west=('case', 1, 1)), box(s, 3, 3, 0, 3, 11, 1, only=('east',), east=('case', 1, 1))]
-    shell = [box(s, 1, 0, 1, 15, 14, 7, 'wood', south='case', only=('east', 'west', 'up', 'down')), box(s, 1, 0, 7, 15, 14, 7, only=('south',), south='wood'),
-             box(s, 2, .5, 7, 14, 12.5, 12, 'case', south='vents', only=('south', 'east', 'west', 'up', 'down')), box(s, 5, 3, 12, 11, 9, 15, 'case', only=('south', 'east', 'west', 'up', 'down')),
-             box(s, 6, 14, 3, 10, 15, 6, 'foot'), box(s, 6.6, 15, 4.25, 7.1, 23, 4.75, 'rod', spin=turned(7, 15, 4.5, 'z', 22.5)), box(s, 8.9, 15, 4.25, 9.4, 23, 4.75, 'rod', spin=turned(9, 15, 4.5, 'z', -22.5))]
-    return s, {f'crt_{i}': frame + shell + [box(s, 3, 3, 1, 13, 11, 1, only=('north',), north='#v')] for i in range(3)}
+    def frame(foot):
+        return [box(s, -1.5, 15, 0, 17.5, 17, 1, 'front', north='front', south=None, up='wood', down='in', east='wood', west='wood', only=('north', 'east', 'west', 'up')),
+                box(s, -1.5, 0, 0, 17.5, 3, 1, 'front', north=foot, only=('north', 'east', 'west', 'down'), east=('wood', 0, 14), west=('wood', 0, 14), down='wood'),
+                box(s, 15.5, 3, 0, 17.5, 15, 1, 'front', north=('front', 0, 2), east=('wood', 0, 2), only=('north', 'east')), box(s, -1.5, 3, 0, .5, 15, 1, 'front', north=('front', 17, 2), west=('wood', 0, 2), only=('north', 'west')),
+                box(s, .5, 15, 0, 15.5, 15, 1, only=('down',), down='in'), box(s, .5, 3, 0, 15.5, 3, 1, only=('up',), up='in'),
+                box(s, 15.5, 3, 0, 15.5, 15, 1, only=('west',), west=('case', 1, 1)), box(s, .5, 3, 0, .5, 15, 1, only=('east',), east=('case', 1, 1))]
+    shell = [box(s, -1.5, 0, 1, 17.5, 17, 8, 'wood', only=('east', 'west', 'up', 'down')), box(s, -1.5, 0, 8, 17.5, 17, 8, only=('south',), south='wood'),
+             box(s, 0, 1, 8, 16, 15, 12, 'case', south='vents', only=('south', 'east', 'west', 'up', 'down')), box(s, 4, 3, 12, 12, 11, 15.5, 'case', only=('south', 'east', 'west', 'up', 'down')),
+             box(s, 6, 17, 3, 10, 18, 6, 'foot'), box(s, 6.6, 18, 4.25, 7.1, 26, 4.75, 'rod', spin=turned(7, 18, 4.5, 'z', 22.5)), box(s, 8.9, 18, 4.25, 9.4, 26, 4.75, 'rod', spin=turned(9, 18, 4.5, 'z', -22.5))]
+    out = {}
+    for i in range(3):
+        tube = box(s, .5, 3, 1, 15.5, 15, 1, only=('north',), north='#v'); tube['faces']['north']['uv'] = [0, 0, 15, 12]
+        out[f'crt_{i}'] = frame('on' if i else ('front', 0, 14)) + shell + [tube]
+    return s, out
 
 
 def blanks():

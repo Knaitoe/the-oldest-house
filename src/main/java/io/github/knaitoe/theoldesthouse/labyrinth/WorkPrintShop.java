@@ -3,6 +3,7 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 import java.util.List;
 import net.minecraft.core.*;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
@@ -57,6 +58,13 @@ public final class WorkPrintShop {
         // The boxes over the shelves gave no light then: only a block that is new there is asked how much it gives.
         for(int x:new int[]{-7,7})set(l,b,x,2,-5,Blocks.AIR.defaultBlockState());
         furnish(l,b);
+    }
+    /** The row of chairs before the set. */
+    static final int[] CHAIRS={-2,-1,1,2};static final int CHAIRS_Z=-18;
+    /** 0.4.831: the shops of 0.4.830 have the chairs a step further off, from where nothing written under a picture could be read. They are brought up while nobody is in that room. */
+    static void drawUp(ServerLevel l,BlockPos b,List<ServerPlayer> readers){
+        if(readers.stream().anyMatch(p->p.getZ()<b.getZ()-13))return;
+        for(int x:CHAIRS)if(WorkPrintBlock.is(l.getBlockState(b.offset(x,0,CHAIRS_Z+1)),WorkPrintBlock.Kind.CHAIR)){set(l,b,x,0,CHAIRS_Z+1,Blocks.AIR.defaultBlockState());set(l,b,x,0,CHAIRS_Z,fit(WorkPrintBlock.Kind.CHAIR,Direction.NORTH));}
     }
     /** 0.4.830: the suit, the camera and the flatbed's screen reach into the cells over them. In a shop built before, those are empty. */
     static void standUp(ServerLevel l,BlockPos b){
@@ -122,7 +130,7 @@ public final class WorkPrintShop {
 
         // The back room.
         set(l,b,CART,fit(WorkPrintBlock.Kind.CART,SCREEN_FACING,0));set(l,b,CRT,fit(WorkPrintBlock.Kind.CRT,SCREEN_FACING,1));
-        for(int x:new int[]{-2,-1,1,2})set(l,b,x,0,-17,fit(WorkPrintBlock.Kind.CHAIR,Direction.NORTH));
+        for(int x:CHAIRS)set(l,b,x,0,CHAIRS_Z,fit(WorkPrintBlock.Kind.CHAIR,Direction.NORTH));
         // The shop's stock along the walls: nobody is coming for it.
         for(int y=0;y<=2;y++){for(int z=-21;z<=-19;z++)set(l,b,4,y,z,fit(WorkPrintBlock.Kind.RACK,Direction.WEST,1));for(int z=-22;z<=-21;z++)set(l,b,-4,y,z,fit(WorkPrintBlock.Kind.RACK,Direction.EAST,1));}
         set(l,b,BLANKS,fit(WorkPrintBlock.Kind.BLANKS,Direction.SOUTH));set(l,b,3,0,-15,fit(WorkPrintBlock.Kind.TAPES,Direction.WEST));set(l,b,4,0,-22,fit(WorkPrintBlock.Kind.TAPES,Direction.SOUTH));

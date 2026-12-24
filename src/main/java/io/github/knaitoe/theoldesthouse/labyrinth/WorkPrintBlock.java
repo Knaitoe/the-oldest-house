@@ -2,11 +2,20 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.*;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.level.block.state.properties.*;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 
 /**
@@ -102,10 +111,10 @@ public final class WorkPrintBlock extends HorizontalDirectionalBlock {
             case PHONE->box(f,3,0,4.25,13.25,5.5,11.5);
             case MANNEQUIN->s.getValue(STAGE)==0?Shapes.or(box(f,3,0,4,13,1,12),box(f,1,1,4.75,15,16,10.25)):Shapes.or(Block.box(3,0,3,13,1,13),Block.box(7,1,7,9,10,9),box(f,4,10,5.5,12,16,10.5));
             case TRIPOD->Block.box(2,0,2,14,16,14);
-            case POSTER->box(f,1,1,15,15,15,16);
+            case POSTER->box(f,.5,0,15.25,15.5,15.5,16);
             case SECTION->box(f,0,4,14,16,12,16);
             case TUBE->box(f,1,14,5,15,16,11);
-            case CRT->box(f,1,0,0,15,14,15);
+            case CRT->box(f,0,0,0,16,16,15.5);
             case CART->Block.box(0,0,0,16,16,16);
             case TRIM_BIN->Shapes.or(box(f,1,0,2,15,10.25,14),box(f,.5,10.25,7,15.5,16,9));
             case BLANKS->box(f,3,0,4,13,6,12);
@@ -134,6 +143,20 @@ public final class WorkPrintBlock extends HorizontalDirectionalBlock {
     /** The camera does not stand in its own picture: HouseLens looks out of this cell. */
     @Override protected VoxelShape getVisualShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){return upper(s)&&is(s,Kind.TRIPOD)?Shapes.empty():super.getVisualShape(s,l,p,c);}
     @Override protected VoxelShape getOcclusionShape(BlockState s,BlockGetter l,BlockPos p){return s.getValue(KIND)==Kind.FLAT?Shapes.block():Shapes.empty();}
+    /** 0.4.831: a set at home plays the shop's films as well: a hand with a case puts its tape in, any other on a playing set takes it out. In the shop a hand on it is the story's (WorkPrint.deck). */
+    @Override protected ItemInteractionResult useItemOn(ItemStack held,BlockState s,Level l,BlockPos p,Player who,InteractionHand hand,BlockHitResult hit){
+        var film=ShelfFilms.film(held);if(film==null||!is(s,Kind.CRT))return super.useItemOn(held,s,l,p,who,hand,hit);
+        if(l instanceof ServerLevel here)ShelfFilms.play(here,p,film);return ItemInteractionResult.sidedSuccess(l.isClientSide);
+    }
+    @Override protected InteractionResult useWithoutItem(BlockState s,Level l,BlockPos p,Player who,BlockHitResult hit){
+        if(!is(s,Kind.CRT)||s.getValue(STAGE)!=2)return super.useWithoutItem(s,l,p,who,hit);
+        if(l instanceof ServerLevel here)ShelfFilms.stop(here,p);return InteractionResult.sidedSuccess(l.isClientSide);
+    }
+    /** A playing set asks now and then whether it still has something to play: one whose world was closed in the middle of a film goes dark once it is opened again. */
+    @Override protected void tick(BlockState s,ServerLevel l,BlockPos p,RandomSource r){
+        if(!is(s,Kind.CRT)||s.getValue(STAGE)!=2)return;
+        if(ShelfFilms.on(l,p)!=null||WorkPrint.screenBusy(p))l.scheduleTick(p,this,ShelfFilms.ASKS);else l.setBlock(p,s.setValue(STAGE,0),Block.UPDATE_CLIENTS);
+    }
     @Override protected BlockState rotate(BlockState s,Rotation r){return s.setValue(FACING,r.rotate(s.getValue(FACING)));}
     @Override protected BlockState mirror(BlockState s,Mirror m){return s.rotate(m.getRotation(s.getValue(FACING)));}
 }

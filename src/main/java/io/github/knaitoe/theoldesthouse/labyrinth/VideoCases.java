@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -24,13 +25,18 @@ public final class VideoCases {
     private static final Map<String,Title> TITLES=new LinkedHashMap<>();
     /** By the shelf's kind and stage: the upper row and the lower one, three cases to a row from the left, an empty name for a gap. */
     private static final Map<String,List<String>> LOOKS=new HashMap<>();
+    /** What the shop's posters are for, by the poster's stage. */
+    private static final List<String> POSTERS=new ArrayList<>();
     static{
         try(var in=VideoCases.class.getResourceAsStream("/the_oldest_house/video_cases.json")){
             var root=JsonParser.parseReader(new InputStreamReader(Objects.requireNonNull(in),StandardCharsets.UTF_8)).getAsJsonObject();
             for(var e:root.getAsJsonObject("titles").entrySet()){var o=e.getValue().getAsJsonObject();TITLES.put(e.getKey(),new Title(e.getKey(),o.get("name").getAsString(),o.get("line").getAsString()));}
             for(var e:root.getAsJsonObject("shelves").entrySet()){var row=new ArrayList<String>();for(var one:e.getValue().getAsJsonArray())row.add(one.getAsString());LOOKS.put(e.getKey(),List.copyOf(row));}
+            for(var one:root.getAsJsonArray("posters"))POSTERS.add(one.getAsString());
         }catch(java.io.IOException ex){throw new IllegalStateException(ex);}
     }
+    /** A film that can be watched, as its case has it. */
+    public static Title title(ShelfFilm film){return TITLES.get(film.key);}
     public static Collection<Title> titles(){return Collections.unmodifiableCollection(TITLES.values());}
     /** What stands on a shelf, upper row first, from the left; null for a gap. Empty for anything that is no shelf. */
     public static List<Title> on(BlockState s){
@@ -49,9 +55,13 @@ public final class VideoCases {
         double x=hit.x-pos.getX(),z=hit.z-pos.getZ(),across=16*switch(side){case SOUTH->x;case EAST->1-z;case WEST->z;default->1-x;};
         return row.get((hit.y-pos.getY()>=8.5/16?0:3)+Math.clamp((long)Math.floor((across-.2)/5.2),0,2));
     }
-    /** A hand on a case: what it is called, what it promises, and that there is no tape in it. */
+    /** A hand on a case: what it is called, what it promises, and whether there is a tape in it. Six of them are to be had (0.4.831, {@link ShelfFilms}): one of each at a time. */
     static boolean look(ServerPlayer p,BlockPos pos,Vec3 hit,Direction side){
-        var film=at(p.level().getBlockState(pos),pos,hit,side);if(film==null)return false;
-        p.displayClientMessage(Component.literal(film.name().toUpperCase(Locale.ROOT)+". \""+film.line()+"\" The case is empty."),true);return true;
+        var state=p.level().getBlockState(pos);
+        if(WorkPrintBlock.is(state,WorkPrintBlock.Kind.POSTER)){var t=TITLES.get(POSTERS.get(state.getValue(WorkPrintBlock.STAGE)));p.displayClientMessage(Component.literal("A poster. "+t.name().toUpperCase(Locale.ROOT)+". \""+t.line()+"\""),true);return true;}
+        var film=at(state,pos,hit,side);if(film==null)return false;
+        var reel=ShelfFilm.of(film.id());boolean has=reel!=null&&StoryThings.carries(p,s->ShelfFilms.film(s)==reel);
+        if(reel!=null&&!has)LiteraryVignettes.give(p,new ItemStack(WorkPrintRegistry.FILMS.get(reel).get()));
+        p.displayClientMessage(Component.literal(film.name().toUpperCase(Locale.ROOT)+". \""+film.line()+"\" "+(reel==null?"The case is empty.":has?"You have it with you.":"The tape is still in it. You take it down.")),true);return true;
     }
 }

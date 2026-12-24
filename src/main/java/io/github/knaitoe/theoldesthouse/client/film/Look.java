@@ -1,5 +1,7 @@
 package io.github.knaitoe.theoldesthouse.client.film;
 
+import io.github.knaitoe.theoldesthouse.client.Comfort;
+
 /** 0.4.831: what a print and a rented tape do to a film: grain, scratches and dust, the frame that never quite sits still, colors that run to the side, the torn lines at the foot. */
 final class Look {
     private Look(){}
@@ -34,9 +36,9 @@ final class Look {
             }
         }
     }
-    /** The print a silent film has come down on: it flickers, it is scratched, and there is dust in the gate. */
+    /** The print a silent film has come down on: it flickers (as far as Distortion Effects allow), it is scratched, and there is dust in the gate. */
     static void old(int[] rgb,int w,int h,int t){
-        roll(t/2*31L+5);float lit=.86F+rand()*.18F;int hop=rand()<.25F?1:0;
+        roll(t/2*31L+5);float lit=.95F+(rand()-.5F)*.13F*Comfort.effects();int hop=rand()<.25F?1:0;
         for(int y=0;y<h;y++)for(int x=0;x<w;x++){int c=rgb[Math.min(h-1,y+hop)*w+x];float n=(rand()-.5F)*20;rgb[y*w+x]=clip((c>>16&255)*lit+n)<<16|clip((c>>8&255)*lit+n)<<8|clip((c&255)*lit+n);}
         for(int k=0;k<2;k++)if(rand()<.24F){int x=(int)(rand()*w),light=rand()<.6F?0xE8E0D0:0x101010;int top=(int)(rand()*h/2),foot=top+(int)(rand()*h);for(int y=top;y<Math.min(h,foot);y++)rgb[y*w+x]=Raster.mix(rgb[y*w+x],light,.45F);}
         for(int k=(int)(rand()*5);k>0;k--){int x=(int)(rand()*(w-2)),y=(int)(rand()*(h-2)),light=rand()<.5F?0xF0E8D8:0x181410;rgb[y*w+x]=light;if(rand()<.5F)rgb[y*w+x+1]=light;if(rand()<.4F)rgb[(y+1)*w+x]=light;}

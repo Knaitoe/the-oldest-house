@@ -145,7 +145,7 @@ public final class WorkPrint {
 
     static void start(ServerPlayer p,BlockPos b,CompoundTag own,int kind,ItemStack held){
         var l=p.serverLevel();boolean reel=kind==3;var screen=b.offset(reel?WorkPrintShop.FLATBED:WorkPrintShop.CRT);var facing=reel?WorkPrintShop.FLATBED_FACING:WorkPrintShop.SCREEN_FACING;
-        int length=kind==3?REEL_TICKS:kind==4?STAINED_TICKS:FILM_TICKS;long now=l.getGameTime();boolean runs=screenBusy(screen);
+        if(!reel)ShelfFilms.stop(l,screen);int length=kind==3?REEL_TICKS:kind==4?STAINED_TICKS:FILM_TICKS;long now=l.getGameTime();boolean runs=screenBusy(screen);
         VIEWING.put(p.getUUID(),new Viewing(kind,now,length,screen,facing,held));
         if(reel)stage(l,screen,2);else{stage(l,screen,2);stage(l,b.offset(WorkPrintShop.CART),kind==2?3:1);}
         if(!runs){sound(l,screen,WorkPrintRegistry.INSERT.get(),.8F,1F);sound(l,screen,reel?WorkPrintRegistry.FLATBED.get():WorkPrintRegistry.DECK.get(),.7F,1F);}
@@ -337,6 +337,10 @@ public final class WorkPrint {
         var l=p.serverLevel();
         if(viewing(p.getUUID())){cue(p,"The deck is running.");return;}
         if(screenBusy(b.offset(WorkPrintShop.CRT))){cue(p,"Somebody else's tape is playing. The screen is dark from where you stand.");return;}
+        // 0.4.831: a film from the shop's shelves, for everybody who is here. The case stays in the hand.
+        var film=ShelfFilms.film(held);var crt=b.offset(WorkPrintShop.CRT);boolean on=ShelfFilms.on(l,crt)!=null;
+        if(film!=null){ShelfFilms.play(l,crt,film);settle(l,b);cue(p,on?"The other tape comes out, and this one goes in.":"The tape goes into the top deck. The case stays with you.");return;}
+        if(on&&held.isEmpty()){ShelfFilms.stop(l,crt);settle(l,b);cue(p,"You stop the tape, and there is snow again.");return;}
         if(held.is(WorkPrintRegistry.BLANK.get())){if(own.getBoolean("DeckB")){cue(p,"There is a blank in the second deck already.");return;}
             held.shrink(1);own.putBoolean("DeckB",true);stage(l,b.offset(WorkPrintShop.CART),2);sound(l,b.offset(WorkPrintShop.CART),WorkPrintRegistry.INSERT.get(),.7F,1.1F);cue(p,"The blank goes into the second deck. Put the tape in the first and it will dub.");return;}
         if(held.is(WorkPrintRegistry.TAPE.get())){
@@ -352,7 +356,7 @@ public final class WorkPrint {
         cue(p,"A TV cart with two decks, one over the other, and an old set on top showing snow.");
     }
     static void startCopy(ServerPlayer p,BlockPos b,CompoundTag own,ItemStack copy){
-        var l=p.serverLevel();long now=l.getGameTime();var screen=b.offset(WorkPrintShop.CRT);
+        var l=p.serverLevel();long now=l.getGameTime();var screen=b.offset(WorkPrintShop.CRT);ShelfFilms.stop(l,screen);
         VIEWING.put(p.getUUID(),new Viewing(5,now,FILM_TICKS,screen,WorkPrintShop.SCREEN_FACING,copy));
         stage(l,screen,2);stage(l,b.offset(WorkPrintShop.CART),1);sound(l,screen,WorkPrintRegistry.INSERT.get(),.8F,1F);
         HousePackets.send(p,new WorkPrintFilmPayload(1,now,Math.max(1,own.getInt("Viewings")+1),screen,WorkPrintShop.SCREEN_FACING.get2DDataValue(),footage(own),new byte[0],p.getGameProfile().getName()));
@@ -407,6 +411,7 @@ public final class WorkPrint {
     static void strip(ServerPlayer p){var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(inv.getItem(i).is(WorkPrintRegistry.CAMERA_ITEM.get()))inv.setItem(i,ItemStack.EMPTY);}
     static void reset(MinecraftServer s,BlockPos b){
         var l=s.getLevel(NovelRooms.dimension(PLACE));if(l==null||!Chunks.here(l,b))return;
+        ShelfFilms.stop(l,b.offset(WorkPrintShop.CRT));
         for(var e:l.getEntitiesOfClass(ItemEntity.class,IndianLakeRooms.bounds(b,PLACE),e->e.getItem().is(WorkPrintRegistry.CAMERA_ITEM.get())))e.discard();
         stage(l,b.offset(WorkPrintShop.MANNEQUIN),0);stage(l,b.offset(WorkPrintShop.CART),0);stage(l,b.offset(WorkPrintShop.CRT),1);
         stage(l,b.offset(WorkPrintShop.FLATBED),0);stage(l,b.offset(WorkPrintShop.TRIPOD),0);stage(l,b.offset(WorkPrintShop.PHONE),0);
@@ -429,9 +434,10 @@ public final class WorkPrint {
             var v=VIEWING.get(p.getUUID());if(v!=null){if(v.kind==3)bed=v;else set=v;}
             var own=own(p);blank|=own.getBoolean("DeckB");rings|=own.getBoolean("Ringing");spliced|=own.getBoolean("Spliced");suit|=suitless(p,b,own);marked|=onMark(p,b);
         }
-        stage(l,b.offset(WorkPrintShop.CRT),set==null?1:2);stage(l,b.offset(WorkPrintShop.CART),set!=null?set.kind==2?3:1:blank?2:0);
+        boolean shelf=ShelfFilms.on(l,b.offset(WorkPrintShop.CRT))!=null;
+        stage(l,b.offset(WorkPrintShop.CRT),set==null&&!shelf?1:2);stage(l,b.offset(WorkPrintShop.CART),set!=null?set.kind==2?3:1:shelf?1:blank?2:0);
         stage(l,b.offset(WorkPrintShop.FLATBED),bed!=null?2:spliced?1:0);stage(l,b.offset(WorkPrintShop.PHONE),rings?1:0);
-        WorkPrintShop.standUp(l,b);var tripod=b.offset(WorkPrintShop.TRIPOD);var mannequin=b.offset(WorkPrintShop.MANNEQUIN);
+        WorkPrintShop.standUp(l,b);WorkPrintShop.drawUp(l,b,readers);var tripod=b.offset(WorkPrintShop.TRIPOD);var mannequin=b.offset(WorkPrintShop.MANNEQUIN);
         if(shows(l,tripod,1)&&!marked||shows(l,tripod,2)&&unwatched(readers,tripod)&&!StoryThings.there(l,IndianLakeRooms.bounds(b,PLACE),s->s.is(WorkPrintRegistry.CAMERA_ITEM.get())))stage(l,tripod,0);
         if(suit&&shows(l,mannequin,1)&&unwatched(readers,mannequin))stage(l,mannequin,0);
     }
@@ -448,7 +454,7 @@ public final class WorkPrint {
             if(since>400){own.putBoolean("Ringing",false);dirty=true;}else rings=since>=40&&since%40<20;
         }
         // After the last call, a reader who stays and watches the snow sees hands on the inside of the glass.
-        if(own.getBoolean("LastCallHeard")&&!own.getBoolean("SawHands")&&!viewing(p.getUUID())&&watching(p,b.offset(WorkPrintShop.CRT))){
+        if(own.getBoolean("LastCallHeard")&&!own.getBoolean("SawHands")&&!viewing(p.getUUID())&&ShelfFilms.on(l,b.offset(WorkPrintShop.CRT))==null&&watching(p,b.offset(WorkPrintShop.CRT))){
             own.putInt("SnowWatched",own.getInt("SnowWatched")+20);
             if(own.getInt("SnowWatched")>=100){own.putBoolean("SawHands",true);HousePackets.send(p,new WorkPrintHauntPayload(2,120,new byte[0]));}
             dirty=true;

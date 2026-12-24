@@ -14,6 +14,8 @@ import net.minecraft.resources.ResourceLocation;
  */
 public final class Tex {
     private static final Map<String,Tex> READ=new ConcurrentHashMap<>();
+    /** What was asked for and is not there. */
+    static final java.util.Set<String> MISSED=ConcurrentHashMap.newKeySet();
     public final int w,h;final int[][] mips;
     /** Whether any of it lets through what is behind it, rather than only being there or not. */
     final boolean clear;
@@ -46,7 +48,7 @@ public final class Tex {
             if(!moves)return new Tex(w,h,all);
             var frames=new Tex[h/w];for(int i=0;i<frames.length;i++)frames[i]=new Tex(w,w,java.util.Arrays.copyOfRange(all,i*w*w,(i+1)*w*w));
             frames[0].frames=frames;return frames[0];
-        }catch(Exception e){TheOldestHouse.LOGGER.warn("A film's picture {} could not be read",at,e);return new Tex(2,2,new int[]{0xFF000000,0xFFF800F8,0xFFF800F8,0xFF000000});}
+        }catch(Exception e){MISSED.add(at.toString());TheOldestHouse.LOGGER.warn("A film's picture {} could not be read",at,e);return new Tex(2,2,new int[]{0xFF000000,0xFFF800F8,0xFFF800F8,0xFF000000});}
     }
     public Tex now(int t){return frames==null?this:frames[Math.floorMod(t/ticks,frames.length)];}
     public int at(int x,int y){return mips[0][Math.floorMod(y,h)*w+Math.floorMod(x,w)];}

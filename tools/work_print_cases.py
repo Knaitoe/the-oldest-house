@@ -313,6 +313,194 @@ TITLES = {
 W, H = 5, 7
 
 
+# 0.4.831: the six whose tapes are still in them, as they lie in a hand: the same pictures, nine by twelve.
+IN_HAND = {
+    'mining': """
+        kkkkkkkkk
+        kWkWWkWWk
+        aDaaDaaDa
+        aLLELLEDa
+        DLkkLkkLa
+        aEkkLkkLD
+        aLLLkLLEa
+        DELkkkLLa
+        aLLkkkELD
+        aDLkEkLDa
+        aDaDDaDaa
+        DaaDaaDaa""",
+    'nightmare': """
+        nnnnnnnYY
+        nWnnnnYYY
+        nnnnnnnYY
+        bnnnnnnnb
+        bbNnnnNbb
+        NbbNNNbbN
+        nNNLNLNNn
+        nnnNNNnnn
+        nnnnNnnnn
+        WWnnnnnnn
+        WWRRRRRRR
+        drrrrrrrd""",
+    'him': """
+        GgGGgGRRG
+        gGgGgRRRR
+        kkkkkRRRR
+        kkkkkrRRr
+        kWWkWWkGk
+        kkkkkkkGk
+        kkkkkkkkk
+        gkkkkkkkg
+        bBbbDbbBb
+        bbDAADbBb
+        BbbDDbbbb
+        bbBbbbBbb""",
+    'chickens': """
+        BBBRRRBBB
+        BBWWWWWBB
+        BBkWWWkBB
+        BBWOOOWBB
+        BBWoooWBB
+        BWWWRWWWB
+        WWiWRWiWW
+        WWWWWWWWW
+        BWWiWiWWB
+        AAAAAAAAA
+        BDBBDBBDB
+        EEeEEEeEE""",
+    'nosferender': """
+        wWwwwwwwG
+        wwkkkkkwG
+        wwkkkkkwG
+        wwVVkVVwG
+        GwkkkkkwG
+        GwwkkkwwG
+        GkkkkkkkG
+        kwGkkkGwk
+        kwGkkkGwk
+        kGgkgkgGk
+        GGgkgkgGG
+        gggkgkggg""",
+    'quiet': """
+        kCkkkkkCk
+        CCkkkkkCC
+        kCTTTTTCk
+        kkTTTTTkk
+        kkTtttTkk
+        kkSSSSSkk
+        tTSkSkSTt
+        tTTtCtTTt
+        tTtCtCtTt
+        kTTtCtTTk
+        kkkkkkkkk
+        WiWWiWWiW"""}
+
+
+# 0.4.831: the shop's four posters, thirteen by twenty in their frames, each for a film somebody can put on.
+POSTERS = {
+    'chickens': """
+        OOOOOOOOOOOOO
+        OkkkOkkkkkkkO
+        OOOOOOOOOOOOO
+        OOOOORRROOOOO
+        OOOOWWRWWOOOO
+        oOOWWWWWWWOOo
+        oOOWkWWWkWOOo
+        oOOWkWWWkWOOo
+        oooWWOOOWWooo
+        oooWWoooWWooo
+        oooiWWRWWiooo
+        ooiWWWRWWWioo
+        ooWWWWWWWWWoo
+        oiWWWWWWWWWio
+        oWWiWWWWWiWWo
+        rWWiWWWWWiWWr
+        AAAAAAAAAAAAA
+        DDaDDDaDDDaDD
+        eEaEeEaEEeaEe
+        eedeeedeeedee""",
+    'nosferender': """
+        wwwwwwwwwwwww
+        wkkkkkkkkkkkw
+        wwwwwwwwwwwww
+        WWWWkkkkkWWWW
+        WWWkkkkkkkWWW
+        WWWkkkkkkkWWW
+        WWWVVVkVVVWWW
+        WWWkkkkkkkWWW
+        kWkWkkkkkWkWk
+        kkkWWkkkWWkkk
+        WkWWWkkkWWWkW
+        WkkWkkkkkWkkW
+        wwkkkkkkkkkww
+        wwGGkkkkkGGww
+        wwGGGkkkGGGGG
+        wwGGGkkkGGggg
+        GGGGgkgkggggg
+        GGGGgkgkggKKK
+        ggggKkKkKKKKK
+        ggggKkKkKKKKK""",
+    'nightmare': """
+        nnnnnnnnnnnnn
+        nRRnRRRRnRRRn
+        nnnnnnnnnnnnn
+        nnWnnnnnnYYYn
+        nnnnnnnnnYYYn
+        bnnnnnnnnYYYn
+        bbnnnnnnnnnbb
+        NbbNnnnnnNbbN
+        nNbbNNNNNbbNn
+        nnNbNLNLNbNnn
+        nnnNNNNNNNnnn
+        nnnnnNNNnnnnn
+        nWnnnnNnnnnnn
+        nnnnnnnnnnWnn
+        DnnnDDDDDnnnD
+        DWWDfffffDWWD
+        DWWfWkfWkfWWD
+        DRRfffffffRRD
+        DRRRRRRRRRRRD
+        DrrrrrrrrrrrD""",
+    'mining': """
+        yyyyyyyyyyyyy
+        ykkkykkkkkkky
+        yyyyyyyyyyyyy
+        aaDaaaDaaaDaa
+        aDLLaLLLLDaDa
+        aLLLLLLLLLEaa
+        DELkkLLLkkLDa
+        aLLkkLLLkkLLD
+        aLELLLkLLLELa
+        DLLLLkkkLLLLa
+        aELLkkkkkLLED
+        aLLLkkkkkLLLa
+        DLELkkEkkLELa
+        aDLLkLLLkLLDa
+        aaELLLELLLEaD
+        DaDLLaDLLDaaa
+        aaDaaaDaaGGaa
+        aaDaaaDaaGGaa
+        aaDaaaDaaaDaa
+        DDDDDDDDDDDDD"""}
+SHEETS = tuple(POSTERS)
+
+
+def one_sheet(name):
+    """A poster on a picture of its own, in the upper left corner."""
+    im = Image.new('RGBA', (16, 32), INK['k']); im.paste(art(POSTERS[name], INK), (0, 0)); return im
+
+
+def in_hand(name):
+    """A case as an item: its shell, the strip of its spine at the left, and the cover."""
+    im = Image.new('RGBA', (16, 16)); px = im.load(); ink = {k: tuple(int(v[i:i + 2], 16) for i in (1, 3, 5)) + (255,) for k, v in INK.items()}
+    for y in range(1, 15):
+        for x in range(2, 14):
+            px[x, y] = ink['g'] if y == 1 and x < 13 or x == 2 and y < 14 else ink['k'] if x == 13 or y == 14 else ink['K']
+    spine = ink[TITLES[name][2]]
+    for y in range(2, 14):
+        px[3, y] = spine
+    im.paste(art(IN_HAND[name], INK), (4, 2)); return im
+
+
 def boards(w, h, base, seed):
     """Dark shop shelving: a grain a shade apart from row to row."""
     rnd = random.Random(seed); im = Image.new('RGBA', (w, h))
@@ -362,9 +550,9 @@ def case(s, name, x, y, z, deep=3.75):
 
 
 def table():
-    """What the game reads (labyrinth/VideoCases.java): every film's name and line, and which stands where, the upper row first, an empty name for a gap."""
+    """What the game reads (labyrinth/VideoCases.java): every film's name and line, which stands where, the upper row first, an empty name for a gap, and which the four posters are for."""
     return {'titles': {k: {'name': v[0], 'line': v[1]} for k, v in TITLES.items()},
-            'shelves': {**{k: [n or '' for n in v] for k, v in LOOKS.items()}, 'shelf_3': ['', '', '', *DISPLAY]}}
+            'shelves': {**{k: [n or '' for n in v] for k, v in LOOKS.items()}, 'shelf_3': ['', '', '', *DISPLAY]}, 'posters': list(SHEETS)}
 
 
 def on_sheet(s, names):

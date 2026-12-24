@@ -182,7 +182,7 @@ public final class WorkPrintClient {
 
     // ------------------------------------------------------------------------------------------------ the screen in the world
     /** A screen's rectangle in its block, in sixteenths, as drawn facing north: x0, y0, x1, y1 and how far in front of the block's north face. */
-    static float[] rect(boolean flatbed){return flatbed?new float[]{3,17,13,25,11.9F}:new float[]{3,3,13,11,0.9F};}
+    static float[] rect(boolean flatbed){return flatbed?new float[]{3,17,13,25,11.9F}:new float[]{.5F,3,15.5F,15,.9F};}
     @SubscribeEvent public static void render(RenderLevelStageEvent e){
         if(e.getStage()!=RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS)return;var mc=Minecraft.getInstance();if(mc.level==null)return;
         boolean showFilm=kind!=0&&mc.level.getGameTime()<start+length();boolean showHands=hands>0&&lastScreen!=null;
@@ -208,7 +208,7 @@ public final class WorkPrintClient {
         return new float[]{rx+.5F,y/16,rz+.5F};
     }
     /** The picture, seen from in front of the screen: its left edge is the drawn x1, its right the drawn x0. */
-    private static void quad(VertexConsumer out,Matrix4f m,Direction f,float[] r,float u0,float v0,float u1,float v1,int alpha){
+    static void quad(VertexConsumer out,Matrix4f m,Direction f,float[] r,float u0,float v0,float u1,float v1,int alpha){
         float[] a=turn(f,r[2],r[1],r[4]),b=turn(f,r[0],r[1],r[4]),c=turn(f,r[0],r[3],r[4]),d=turn(f,r[2],r[3],r[4]);
         int light=LightTexture.FULL_BRIGHT,col=alpha<<24|0xFFFFFF;
         out.addVertex(m,a[0],a[1],a[2]).setColor(col).setUv(u0,v1).setLight(light);out.addVertex(m,b[0],b[1],b[2]).setColor(col).setUv(u1,v1).setLight(light);

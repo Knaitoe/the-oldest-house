@@ -8,9 +8,9 @@ of 128 by 96 shots, the figure at three distances, the writing hand and the hand
 one frame, once in a long cycle, that is not snow. Writes the models and block states with them. --check verifies everything
 already written.
 
-Drawn here are the tape shelves, the till, the posters, the papers on the walls, the items and the film. Since 0.4.830 the
-suit, its form and the camera, which stand as tall as a person, are in work_print_figures.py, and the rest of the furniture
-and most of the materials in work_print_room.py.
+Drawn here are the till, the papers on the walls, the items and the film. Since 0.4.830 the suit, its form and the camera,
+which stand as tall as a person, are in work_print_figures.py, the rest of the furniture and most of the materials in
+work_print_room.py, and what stands on the shelves, the posters and the cases with a tape in them in work_print_cases.py.
 """
 from pathlib import Path
 import argparse
@@ -144,50 +144,23 @@ def slot():
     return im
 
 
-def poster(stage):
-    """Four posters for films that do not exist: a face in shadow, a car's headlights, a house with one lit window, a hand."""
-    rnd = random.Random(181 + stage)
-    base = ('#2a1a1a', '#10182a', '#1a2a1a', '#2a2210')[stage]
-    im = new(base=base, seed=181 + stage, spread=3); px = im.load()
-    frame_rect(im, 0, 0, 16, 16, '#e8e0d0')
-    if stage == 0:
-        for y in range(3, 11):
-            for x in range(4, 12):
-                if (x - 8) ** 2 / 12 + (y - 7) ** 2 / 18 < 1:
-                    px[x, y] = shade('#c8a088' if x < 8 else '#3a2a24', rnd.randint(-6, 6))
-    elif stage == 1:
-        fill(im, 3, 7, 13, 10, '#2a2a3a'); px[4, 8] = shade('#fff4c0', 0); px[11, 8] = shade('#fff4c0', 0)
-        for x in range(1, 15):
-            px[x, 10] = shade('#3a3a3a', 0)
-    elif stage == 2:
-        fill(im, 4, 5, 12, 11, '#0c0c0c'); line(im, 3, 5, 8, 2, '#0c0c0c'); line(im, 8, 2, 12, 5, '#0c0c0c'); px[9, 7] = shade(BULB, 0)
-    else:
-        for y in range(4, 11):
-            for x in range(5, 11):
-                if y > 7 or (x - 5) % 2 == 0:
-                    px[x, y] = shade('#c8b098', rnd.randint(-8, 8))
-    fill(im, 2, 12, 14, 14, '#c8c0b0'); line(im, 3, 12, 10, 12, '#8a2a2a')
-    return im
-
-
 def snow_frames():
     """The empty channel, twelve frames; the last, shown once in a long cycle, is a well in a clearing."""
     frames = []
     for f in range(12):
         im = room.glass(False); px = im.load(); rnd = random.Random(221 + f)
-        for y in range(5, 13):
-            for x in range(3, 13):
+        for y in range(12):
+            for x in range(15):
                 v = rnd.randint(40, 220)
+                if f == 11:
+                    # Trees on both sides, the sky between them, and the ring of stones with its mouth.
+                    trees = x < 3 + (y + x) % 2 or x > 11 - (y * 2 + x) % 2
+                    v = (38 if trees else 120) if y < 5 else 58 if trees else 74
+                    if 5 <= y <= 9 and 4 <= x <= 10 and not (y in (5, 9) and x in (4, 10)):
+                        v = 152 - 14 * ((x + y) % 2)
+                    if y in (6, 7) and 5 <= x <= 9 and not (y == 7 and x in (5, 9)):
+                        v = 16
                 px[x, y] = (v, v, v, 255)
-        if f == 11:
-            for y in range(5, 13):
-                for x in range(3, 13):
-                    v = 120 if y < 8 else 70
-                    if 9 <= y <= 11 and 6 <= x <= 9:
-                        v = 150
-                    if y == 9 and 7 <= x <= 8:
-                        v = 18
-                    px[x, y] = (v, v, v, 255)
         frames.append(im)
     strip = Image.new('RGBA', (16, 16 * len(frames)))
     for i, im in enumerate(frames):
@@ -571,8 +544,8 @@ def textures():
     out['block/work_print/till_front.png'] = till(0); out['block/work_print/till_side.png'] = till(1)
     out['block/work_print/till_display.png'] = till(2); out['block/work_print/till_drawer.png'] = till(3); out['block/work_print/till_open.png'] = till(4)
     out['block/work_print/slot.png'] = slot()
-    for s in range(4):
-        out[f'block/work_print/poster_{s}.png'] = poster(s)
+    for i, name in enumerate(cases.SHEETS):
+        out[f'block/work_print/poster_{i}.png'] = cases.one_sheet(name)
     out['block/work_print/crt_dark.png'] = room.glass(False); out['block/work_print/crt_lit.png'] = room.glass(True); out['block/work_print/crt_snow.png'] = snow_frames()
     out['block/work_print/script.png'] = paper(341, 2, '#2a3a8a'); out['block/work_print/call_sheet.png'] = paper(342, 3)
     out['block/work_print/flat_paper.png'] = room.paper(); out['block/work_print/flat_back.png'] = room.batten(); out['block/work_print/flat_edge.png'] = new(base='#c8a878', seed=362, spread=3)
@@ -585,6 +558,8 @@ def textures():
     out['item/work_print_stained.png'] = cassette(stain=True, seed=404)
     out['item/work_print_scene.png'] = item_scene()
     out['item/work_print_camera.png'] = figures.carried()
+    for name in cases.IN_HAND:
+        out[f'item/video_{name}.png'] = cases.in_hand(name)
     out['item/work_print_costume.png'] = figures.folded()
     out['entity/work_print_costume.png'] = figures.worn()
     out['work_print/hallstand.png'] = atlas()
@@ -607,7 +582,7 @@ LAID = {'concrete': [{'model': NS + 'block/work_print_concrete', **({'y': y} if 
 # What stands behind the counter and on the racks: one of three, by where the block stands, so that a run of them is not one cell over and over.
 BY_CHANCE = ('counter_0', 'rack_0', 'rack_1')
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
-ITEMS = ('work_print_tape', 'work_print_blank', 'work_print_copy', 'work_print_scene', 'work_print_camera', 'work_print_costume', 'work_print_stained')
+ITEMS = ('work_print_tape', 'work_print_blank', 'work_print_copy', 'work_print_scene', 'work_print_camera', 'work_print_costume', 'work_print_stained', *(f'video_{name}' for name in cases.IN_HAND))
 
 
 def files():

@@ -426,17 +426,46 @@ public final class WorkPrintTests {
     }
     @AfterBatch(batch="work_print_cases") public static void casesDone(ServerLevel l){close();}
 
+    /** 0.4.831: each of the posters is for a film that somebody can put on here, and a hand on it says which; with the three on the lit stand, all six are to be seen by whoever looks round. */
+    @GameTest(template="empty",batch="work_print_posters",timeoutTicks=2400)
+    public static void thePostersAreForFilmsThatCanBeSeenHere(GameTestHelper h){
+        var f=fixture(h);var p=f.player("work_print_posters",P);var l=f.in;var b=f.base(P);var shown=new java.util.TreeSet<String>();said(p);
+        for(var at:new BlockPos[]{b.offset(-5,1,-1),b.offset(5,1,-1),b.offset(-7,1,-10),b.offset(7,1,-10)}){
+            var side=l.getBlockState(at).getValue(WorkPrintBlock.FACING);p.moveTo(at.getX()+.5+side.getStepX()*1.5,b.getY(),at.getZ()+.5+side.getStepZ()*1.5);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock(p,net.minecraft.world.InteractionHand.MAIN_HAND,at,new net.minecraft.world.phys.BlockHitResult(at.getCenter(),side,at,false)));
+            var line=said(p);String one=null;for(var film:ShelfFilm.values()){var t=VideoCases.title(film);if(line.contains(t.name().toUpperCase(java.util.Locale.ROOT))&&line.contains(t.line()))one=film.key;}
+            h.assertTrue(one!=null,"the poster at "+at.subtract(b).toShortString()+" says what it is for: "+line);shown.add(one);
+        }
+        h.assertTrue(shown.size()==4,"four films: "+shown);
+        for(var title:VideoCases.on(WorkPrintBlock.of(WorkPrintBlock.Kind.SHELF,Direction.NORTH,3)))if(title!=null)shown.add(title.id());
+        for(var film:ShelfFilm.values())h.assertTrue(shown.contains(film.key),film.key+" is on a poster or on the stand: "+shown);
+        h.succeed();
+    }
+    @AfterBatch(batch="work_print_posters") public static void postersDone(ServerLevel l){close();}
+
     /** Four chairs before the set, for four readers, and each can be sat on. */
     @GameTest(template="empty",batch="work_print_chairs",timeoutTicks=2400)
     public static void fourReadersCanSitDownBeforeTheSet(GameTestHelper h){
         var f=fixture(h);int x=0;var seats=new int[]{-2,-1,1,2};
         for(var name:new String[]{"work_print_sits_a","work_print_sits_b","work_print_sits_c","work_print_sits_d"}){
-            var p=f.player(name,P);var chair=f.base(P).offset(seats[x++],0,-17);p.moveTo(chair.getX()+.5,chair.getY(),chair.getZ()+1.5,35,0);
+            var p=f.player(name,P);var chair=f.base(P).offset(seats[x++],0,-18);p.moveTo(chair.getX()+.5,chair.getY(),chair.getZ()+1.5,35,0);
             h.assertTrue(io.github.knaitoe.theoldesthouse.house.HouseSitting.sit(p,chair)&&p.isPassenger()&&Math.abs(net.minecraft.util.Mth.wrapDegrees(p.getYRot()-180))<1,"a chair each, turned to the set: "+name+" "+p.getYRot());
         }
         h.succeed();
     }
     @AfterBatch(batch="work_print_chairs") public static void chairsDone(ServerLevel l){close();}
+
+    /** 0.4.831: what is written under a picture could not be read from where the chairs of 0.4.830 stand. A shop that has them gets them nearer, while nobody is in that room. */
+    @GameTest(template="empty",batch="work_print_chairs_up",timeoutTicks=2400)
+    public static void theChairsOfAnEarlierShopAreBroughtNearerToTheSet(GameTestHelper h){
+        var f=fixture(h);var p=f.player("work_print_early",P);var l=f.in;var b=f.base(P);var seats=new int[]{-2,-1,1,2};
+        java.util.function.IntFunction<Integer> row=z->{int n=0;for(int x:seats)if(WorkPrintBlock.is(l.getBlockState(b.offset(x,0,z)),WorkPrintBlock.Kind.CHAIR))n++;return n;};
+        h.startSequence().thenExecute(()->{
+            f.at(p,P,.5,0,-15.5);for(int x:seats){l.setBlockAndUpdate(b.offset(x,0,-18),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());l.setBlockAndUpdate(b.offset(x,0,-17),WorkPrintBlock.of(WorkPrintBlock.Kind.CHAIR,Direction.NORTH));}
+        }).thenIdle(45).thenExecute(()->{h.assertTrue(row.apply(-17)==4&&row.apply(-18)==0,"not before the eyes of somebody who stands behind them");f.at(p,P,.5,0,-3);})
+            .thenIdle(45).thenExecute(()->h.assertTrue(row.apply(-17)==0&&row.apply(-18)==4,"all four, once they have gone out into the shop: "+row.apply(-17)+", "+row.apply(-18))).thenSucceed();
+    }
+    @AfterBatch(batch="work_print_chairs_up") public static void chairsUpDone(ServerLevel l){close();}
 
     /** Over the counter only its upper half can be seen, and the suit had come back onto its form for whoever stood looking at it. */
     @GameTest(template="empty",batch="work_print_seen",timeoutTicks=2400)

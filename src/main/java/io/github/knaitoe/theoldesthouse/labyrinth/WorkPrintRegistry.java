@@ -56,6 +56,9 @@ public final class WorkPrintRegistry {
     public static final DeferredItem<WorkPrintCostume> COSTUME=ITEMS.registerItem("work_print_costume",WorkPrintCostume::new,new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
     /** Once, a second tape in the returns slot, with nothing on it but a ring-shaped water stain. */
     public static final DeferredItem<Item> STAINED=ITEMS.registerSimpleItem("work_print_stained",new Item.Properties().stacksTo(1));
+    /** 0.4.831: the films on the shelves whose tapes are still in their cases, each in its own. */
+    public static final Map<ShelfFilm,DeferredItem<VideoCaseItem>> FILMS=new EnumMap<>(ShelfFilm.class);
+    static{for(var film:ShelfFilm.values())FILMS.put(film,ITEMS.registerItem("video_"+film.key,p->new VideoCaseItem(p,film),new Item.Properties().stacksTo(1)));}
     private WorkPrintRegistry(){}
     public static void register(IEventBus bus){CODECS.register(bus);BLOCKS.register(bus);ITEMS.register(bus);SOUNDS.register(bus);}
 }
