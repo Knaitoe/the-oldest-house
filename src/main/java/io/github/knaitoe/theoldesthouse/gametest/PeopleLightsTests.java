@@ -3,6 +3,7 @@ package io.github.knaitoe.theoldesthouse.gametest;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.HouseWatchers;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
+import io.github.knaitoe.theoldesthouse.network.EndingKeepsakePayload;
 import io.github.knaitoe.theoldesthouse.network.HouseFadePayload;
 import java.util.ArrayList;
 import java.util.List;
@@ -514,10 +515,13 @@ public final class PeopleLightsTests {
     static final class Screen{
         final ServerPlayer p;final List<String> chat=new ArrayList<>();record Line(int tick,String text){}
         final List<Line> corner=new ArrayList<>();int tick,darkFrom=-1,darkTo=-1;
+        /** Whether they have been told that they lie; and how often a dark has come down from the top over one that had not lifted, which is a moment of light. */
+        boolean lies;int flashed;
         Screen(ServerPlayer p){this.p=p;}
         void tick(){tick++;for(var packet:NativeTestPlayers.packets(p)){
             if(packet instanceof ClientboundSystemChatPacket c){if(c.overlay())corner.add(new Line(tick,c.content().getString()));else chat.add(c.content().getString());}
-            else if(packet instanceof ClientboundCustomPayloadPacket c&&c.payload() instanceof HouseFadePayload fade){darkFrom=tick+fade.fadeIn()-2;darkTo=tick+fade.fadeIn()+fade.hold()+2;}}}
+            else if(packet instanceof ClientboundCustomPayloadPacket c&&c.payload() instanceof HouseFadePayload fade){if(fade.fadeIn()>0&&dark())flashed++;darkFrom=tick+fade.fadeIn()-2;darkTo=tick+fade.fadeIn()+fade.hold()+2;}
+            else if(packet instanceof ClientboundCustomPayloadPacket c&&c.payload() instanceof EndingKeepsakePayload k&&k.what()==EndingKeepsakePayload.LIE)lies=k.value()>0;}}
         boolean dark(){return tick>=darkFrom&&tick<=darkTo;}
         /** How long a line stood in the corner before another took its place, or that it was never there. */
         String wiped(String text){for(int i=0;i<corner.size();i++)if(corner.get(i).text().equals(text)){
@@ -545,7 +549,7 @@ public final class PeopleLightsTests {
     /** Everybody of the cast in the lot, whether the evening knows them or not. */
     private static List<LiteraryActor> cast(LiteraryTests.Fixture f){return RoomActors.all(f.level(P),lot(f.base(P)),a->P.id().equals(a.scene())&&PeopleLights.cast(a.phase()));}
     /** The key a rider holds, as the game sends it. */
-    private static void forward(ServerPlayer p,float how){p.connection.handlePlayerInput(new ServerboundPlayerInputPacket(0,how,false,false));}
+    static void forward(ServerPlayer p,float how){p.connection.handlePlayerInput(new ServerboundPlayerInputPacket(0,how,false,false));}
 
     /** A reader quits in the evening's second day, the house is put away with Kelly at the table, and they come back into the game: the evening begins again, and only its own Kelly is there. */
     @GameTest(template="empty",batch="people_restart",timeoutTicks=20000)

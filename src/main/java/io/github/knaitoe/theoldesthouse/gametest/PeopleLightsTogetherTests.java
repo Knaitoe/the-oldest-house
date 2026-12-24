@@ -68,11 +68,17 @@ public final class PeopleLightsTogetherTests {
     private static GameTestSequence awake(GameTestSequence s,GameTestHelper h,LiteraryTests.Fixture f,String when,int stage,ServerPlayer... p){
         return s.thenWaitUntil(()->{h.assertTrue(PeopleLights.stage(f.base(P))==stage,when+": "+PeopleLights.debug(f.base(P)));for(var r:p)h.assertTrue(!PeopleLights.asleep(r)&&r.getPose()==Pose.STANDING,when+": "+name(r)+" is up");}).thenIdle(2);
     }
-    /** Every time somebody is somewhere else from one tick to the next while they can see it, other than by getting up out of the bed they lay in. */
+    /**
+     * Every time somebody is somewhere else from one tick to the next while they can see it, other than by getting up out of the bed they lay in; that a dark lifts for a
+     * moment and comes down again; and that somebody lies there for the others and stands on their own screen, or the other way about.
+     */
     private static final class Moves{
-        final LiteraryTests.Fixture f;final ServerPlayer[] p;final Screen[] screens;final Vec3[] last;final List<String> seen=new ArrayList<>();
-        Moves(LiteraryTests.Fixture f,ServerPlayer... p){this.f=f;this.p=p;screens=new Screen[p.length];last=new Vec3[p.length];for(int i=0;i<p.length;i++)screens[i]=new Screen(p[i]);}
-        void tick(){for(int i=0;i<p.length;i++){screens[i].tick();var at=rel(f,p[i]);if(last[i]!=null&&at.distanceTo(last[i])>1&&!screens[i].dark()&&!gotUp(last[i],at))seen.add(name(p[i])+" from "+spot(last[i])+" to "+spot(at));last[i]=at;}}
+        final LiteraryTests.Fixture f;final ServerPlayer[] p;final Screen[] screens;final Vec3[] last;final int[] untold;final List<String> seen=new ArrayList<>();
+        Moves(LiteraryTests.Fixture f,ServerPlayer... p){this.f=f;this.p=p;screens=new Screen[p.length];last=new Vec3[p.length];untold=new int[p.length];for(int i=0;i<p.length;i++)screens[i]=new Screen(p[i]);}
+        void tick(){for(int i=0;i<p.length;i++){screens[i].tick();var at=rel(f,p[i]);
+            if(last[i]!=null&&screens[i].flashed>0)seen.add(name(p[i])+" at "+spot(at)+" sees the dark lift and come down again");screens[i].flashed=0;
+            if(screens[i].lies==(p[i].getPose()==Pose.SLEEPING))untold[i]=0;else if(++untold[i]==3)seen.add(name(p[i])+" at "+spot(at)+(screens[i].lies?" is up, and still lies":" lies, and does not")+" on their own screen");
+            if(last[i]!=null&&at.distanceTo(last[i])>1&&!screens[i].dark()&&!gotUp(last[i],at))seen.add(name(p[i])+" from "+spot(last[i])+" to "+spot(at));last[i]=at;}}
         private static boolean gotUp(Vec3 from,Vec3 to){for(var places:List.of(PeopleLightsRest.LOFT,PeopleLightsRest.BEDROOM))for(var place:places)if(place.up()!=null&&place.at().distanceTo(from)<.05&&place.up().at().distanceTo(to)<.05)return true;return false;}
         /** Moved by the case itself, as a reader walks. */
         void put(int i,double x,double y,double z){at(f,p[i],x,y,z);last[i]=rel(f,p[i]);}
@@ -147,7 +153,8 @@ public final class PeopleLightsTogetherTests {
         s=awake(s,h,f,"in the night",PeopleLights.FIRST_NIGHT,p).thenExecute(()->PeopleLights.skip(b,PeopleLights.ROUND_LENGTH));
         s=dark(s,h,f,"till morning",true,60,p);
         s=awake(s,h,f,"Stan's morning",PeopleLights.STAN_MORNING,p)
-            .thenExecute(()->{h.assertTrue(moves.seen.isEmpty(),"the second night, in plain sight: "+moves.seen);PeopleLights.advance(l,b,PeopleLights.LAST_EVENING);PeopleLights.skip(b,PeopleLights.LONG_WAIT);}).thenIdle(5)
+            .thenExecute(()->{h.assertTrue(moves.seen.isEmpty(),"the second night, in plain sight: "+moves.seen);PeopleLights.advance(l,b,PeopleLights.LAST_EVENING);
+                for(int i=0;i<4;i++){var down=PeopleLightsRest.FOYER.get(i).at();moves.put(i,down.x,down.y,down.z);}PeopleLights.skip(b,PeopleLights.LONG_WAIT);}).thenIdle(5)
             .thenExecute(()->PeopleLights.skip(b,PeopleLights.BEAT));
         s=awake(s,h,f,"up to bed",PeopleLights.LAST_NIGHT,p)
             .thenExecute(()->{look(h,f,"in the bedroom on the last night",false,p);h.assertTrue(moves.seen.isEmpty(),"up to bed, in plain sight: "+moves.seen);PeopleLights.skip(b,PeopleLights.BEAT);});
@@ -302,7 +309,7 @@ public final class PeopleLightsTogetherTests {
             .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("Completed"),"it ends for Mark: "+PeopleLights.debug(b)))
             .thenIdle(3).thenExecute(()->{h.assertTrue(!f.own(q,P).getBoolean("Completed")&&PeopleLightsTests.book(q,"I was in the house").isEmpty(),"and not for somebody who only walked in on it: "+f.own(q,P));at(f,q,.5,0,-6.5);f.leave(p);})
             .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.PROLOGUE&&q.getUUID().equals(PeopleLights.mark(b))&&!PeopleLights.asleep(q),"their own evening, as Mark, up on the loft: "+PeopleLights.debug(b)))
-            .thenExecute(()->h.assertTrue(wrong.isEmpty()&&PeopleLightsSite.onLoft(rel(f,q)),"the house is not put back in front of them: "+wrong))
+            .thenExecute(()->h.assertTrue(wrong.isEmpty()&&screen.flashed==0&&PeopleLightsSite.onLoft(rel(f,q)),"the house is not put back in front of them: "+wrong+(screen.flashed==0?"":", and the dark lifts in the middle of it")))
             .thenSucceed();
     }
     @AfterBatch(batch="people_guest") public static void guestDone(ServerLevel l){PeopleLightsTests.close();}
@@ -325,6 +332,38 @@ public final class PeopleLightsTogetherTests {
             .thenSucceed();
     }
     @AfterBatch(batch="people_back_over") public static void backOverDone(ServerLevel l){PeopleLightsTests.close();}
+
+    // ------------------------------------------------------------------------------------------------ who stood behind his chair
+    /**
+     * She stands behind Mark's chair at the lip, and he is not shown her. A friend who sees her there is why his account can say that he was told. Somebody who has been through the
+     * house before, and only looks in, tells him nothing, and nothing of this evening is put down in their own account.
+     */
+    @GameTest(template="empty",batch="people_told",timeoutTicks=8000)
+    public static void markIsToldWhoStandsBehindHimByAFriendOfTheEvening(GameTestHelper h){
+        var f=PeopleLightsTests.fixture(h);var p=f.player("people_rocks",P);var q=f.player("people_tells",P);var s=f.player("people_before",P);var b=f.base(P);var l=f.level(P);float[] key={1};
+        // In play the door counts whoever comes through it among the readers of that house; the fixture sets them down without one.
+        VignetteThreads.arrived(p,P);VignetteThreads.arrived(q,P);
+        var before=f.own(s,P);before.putBoolean("Completed",true);before.putString("Outcome","sold");LiteraryVignettes.save(f.data(),s.getUUID(),P,before);at(f,s,.5,0,3.5);
+        h.onEachTick(()->{if(p.getVehicle() instanceof PeopleLightsChair)PeopleLightsTests.forward(p,key[0]);});
+        var seq=PeopleLightsTests.walkIn(h,f,p,q).thenExecute(()->PeopleLights.advance(l,b,PeopleLights.SECOND_DAY));
+        seq=awake(seq,h,f,"the second day",PeopleLights.SECOND_DAY,p,q)
+            .thenExecute(()->{at(f,q,.5,0,-6.5);PeopleLightsTests.at(f,s,2.5,PeopleLightsSite.STUDY,-15.5,0,0);PeopleLightsTests.at(f,p,-3.5,PeopleLightsSite.STUDY,-13.5,180,0);
+                h.assertTrue(PeopleLightsTests.click(f,p,PeopleLightsSite.SPARE_CHAIR),"Mark in her chair");p.setYRot(0);p.setXRot(0);})
+            .thenWaitUntil(()->h.assertTrue(p.getVehicle() instanceof PeopleLightsChair c&&c.pushes()>0,"rolled to the lip, and rocked there")).thenExecute(()->key[0]=0)
+            .thenWaitUntil(()->{var other=PeopleLights.likenessActor(l,b);h.assertTrue(other!=null&&s.hasLineOfSight(other),"she stands behind him, in sight of whoever only looks in");}).thenIdle(10)
+            .thenExecute(()->{h.assertTrue(!f.own(p,P).getBoolean("SeenBehindHim")&&!f.own(q,P).getBoolean("SawTheOther"),"nobody of the evening has seen her yet: "+f.own(p,P)+" "+f.own(q,P));
+                h.assertTrue(!f.own(s,P).getBoolean("SawTheOther")&&!f.own(s,P).getBoolean("SawBehindTheChair")&&!f.own(s,P).contains("Role"),"and nothing of it is put down for whoever has been through the house before: "+f.own(s,P));
+                f.leave(s);PeopleLightsTests.at(f,q,2.5,PeopleLightsSite.STUDY,-15.5,0,0);})
+            .thenWaitUntil(()->h.assertTrue(f.own(q,P).getBoolean("SawBehindTheChair")&&f.own(p,P).getBoolean("SeenBehindHim"),"the friend comes up, and sees her, and says so"))
+            .thenExecute(()->{if(p.getVehicle() instanceof PeopleLightsChair c)c.stand(p);at(f,p,3.5,0,-14.5);h.assertTrue(PeopleLightsTests.click(f,p,PeopleLightsSite.PHONE_AT)&&PeopleLights.stage(b)==PeopleLights.SOLD_MORNING,"Mark rings Stan");});
+        awake(seq,h,f,"by the side door",PeopleLights.SOLD_MORNING,p,q)
+            .thenExecute(()->{at(f,p,10.5,PeopleLightsSite.YARD,-2.5);at(f,q,11.5,PeopleLightsSite.YARD,-2.5);})
+            .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("Completed")&&f.own(q,P).getBoolean("Completed"),"out past the truck: it is over"))
+            .thenExecute(()->{var his=witness(f,p);h.assertTrue(his.contains("people_tells was in the house with me those nights. I was told she was standing behind the chair. I didn't turn round."),"his account: he was told, and who was there: "+his);
+                var theirs=witness(f,q);h.assertTrue(theirs.contains("people_rocks was Mark.")&&!theirs.contains("I was told she was standing"),"the friend's: who was Mark, and not his line: "+theirs);})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_told") public static void toldDone(ServerLevel l){PeopleLightsTests.close();}
 
     // ------------------------------------------------------------------------------------------------ the bed on the loft
     /** Kelly lies on the air mattress, all of her, and Mark's side of it is beside hers; it bears whoever is on it. In a house built before, too, from its first evening on. */
