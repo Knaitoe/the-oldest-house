@@ -29,6 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.EventHooks;
 
 /**
  * Seamless loops: identical copies of a stretch of the house, and a
@@ -42,8 +43,8 @@ import net.minecraft.world.phys.Vec3;
  *   blocks. Two forward repeats and a reversed repeat allow the far door;
  *   otherwise the repetition ends after ninety occupied seconds. Walking back
  *   unwinds only the laps already walked, so the space is always
- *   consistent. Anything placed in it or dropped in it is gone on the next
- *   pass.</li>
+ *   consistent. Anything placed in it is gone on the next pass, and so is
+ *   what the walker throws down while nobody else is there.</li>
  *   <li><b>The hotel hallway.</b> The same bends, in carpet and wallpaper,
  *   with locked numbered doors. The numbers climb as you walk on, and
  *   repeat; forward never ends. The way out is to walk against the rising
@@ -192,6 +193,7 @@ public final class LabyrinthLoops {
             level.setBlock(base.offset(c.getX(), 3, c.getZ()), ceiling, flags);
         }
         restore(level, base, place);
+        level.getEntitiesOfClass(ItemEntity.class, floor(base)).forEach(ItemEntity::discard);
         LabyrinthBuilder.entrance(level, base, wall, floorFor(hotel, 0, 0), ceiling);
         LabyrinthBuilder.doors(level, base, place);
     }
@@ -216,8 +218,8 @@ public final class LabyrinthLoops {
 
     /**
      * Puts every open cell of a hallway back as built: the floor, the air
-     * over it, its lamps and plaques. Whatever was placed or dropped in it is
-     * gone. Cheap when nothing has changed.
+     * over it, its lamps and plaques. Whatever was placed in it is gone.
+     * Cheap when nothing has changed.
      */
     static void restore(ServerLevel level, BlockPos base, LabyrinthPlace place) {
         boolean hotel = place == LabyrinthPlace.HOTEL_HALLWAY;
@@ -233,8 +235,32 @@ public final class LabyrinthLoops {
                 }
             }
         }
-        AABB bounds = new AABB(base.offset(-2, -1, -50).getCenter(), base.offset(15, 3, 0).getCenter()).inflate(1.0D);
-        level.getEntitiesOfClass(ItemEntity.class, bounds).forEach(item -> item.discard());
+    }
+
+    /** All of a hallway, from under its floor to its ceiling. */
+    private static AABB floor(BlockPos base) {
+        return new AABB(base.offset(-2, -1, -50).getCenter(), base.offset(15, 3, 0).getCenter()).inflate(1.0D);
+    }
+
+    /**
+     * What a walker lets fall is behind them for good: a lap on, the floor
+     * is as bare as where nobody has been. 0.4.830: only what they threw down
+     * themselves, and only while nobody else is there. It was everything that
+     * lay anywhere in the hallway, a friend's stack and the pack of somebody
+     * who had died there with it. It goes as a thing left lying goes, so that
+     * what meant something is kept where the House keeps such things.
+     */
+    private static void bare(ServerPlayer walker, BlockPos base) {
+        ServerLevel level = walker.serverLevel();
+        AABB floor = floor(base);
+        if (level.players().stream().anyMatch(other -> other != walker && !other.isSpectator() && floor.contains(other.position()))) {
+            return;
+        }
+        for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, floor, item -> item.getOwner() == walker)) {
+            if (EventHooks.onItemExpire(item) <= 0) {
+                item.discard();
+            }
+        }
     }
 
     private static void set(ServerLevel level, BlockPos pos, BlockState state, int flags) {
@@ -436,6 +462,7 @@ public final class LabyrinthLoops {
         state.last = k + shift;
         ServerLevel level = player.serverLevel();
         restore(level, base, place);
+        bare(player, base);
         if (place == LabyrinthPlace.HOTEL_HALLWAY) {
             sendNumbers(player, base, state.laps);
             HotelVignette.reverse(player,shift,state.laps);

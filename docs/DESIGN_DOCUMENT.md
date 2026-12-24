@@ -1344,7 +1344,7 @@ These behaviors belong to the house itself, independent of any vignette, and car
 - **Echoes:** the mod logs the player's door, furnace, and mining sounds and replays them later from deep inside.
 - **Holloway's markers:** torches go out or vanish when unseen, and string trails get cut.
 - **The spiral staircase:** a loop that takes longer to climb than to descend. An anvil dropped down it never lands.
-- **The long hallway (0.4.61):** its repetition can be tested: two forward repeats and one reverse repeat reveal the way on. Otherwise it ends after ninety occupied seconds; disconnects do not advance the clock. A personal field note can begin the optional recurring desk investigation. A torch placed in it is gone on the next pass.
+- **The long hallway (0.4.61):** its repetition can be tested: two forward repeats and one reverse repeat reveal the way on. Otherwise it ends after ninety occupied seconds; disconnects do not advance the clock. A personal field note can begin the optional recurring desk investigation. A torch placed in it is gone on the next pass, and so is what the walker throws down while nobody else is there; what a friend put down, and what fell with somebody who died there, stays where it lies (0.4.830).
 - **Maps:** a custom map item shows only the house's exterior footprint, with the player still inside it after 2,000 blocks.
 - **The compass:** points somewhere deep in the house where the player hasn't died yet. It's a compass aimed at a coordinate, styled as a recovery compass.
 - **Lost time:** some doors cost days. The player comes home to overgrown crops, mobs in the yard, and pets gone to the Mother, faked with targeted edits around the base. Single-player only.
