@@ -186,7 +186,8 @@ public final class LiteraryRenderers {
             if(LiteraryActor.lakePartner(role)){
                 if(phase==2||phase==6){float stroke=age*.095F;body.xRot=0;head.xRot=-.8F;leftArm.xRot=rightArm.xRot=-2.65F+(float)Math.sin(stroke)*.55F;leftArm.zRot=-.18F-Math.max(0,(float)Math.cos(stroke))*.5F;rightArm.zRot=-leftArm.zRot;leftLeg.xRot=(float)Math.sin(age*.18)*.18F;rightLeg.xRot=-leftLeg.xRot;hat.copyFrom(head);}
                 else if(phase==1){leftLeg.xRot=rightLeg.xRot=-1.45F;leftLeg.yRot=.12F;rightLeg.yRot=-.12F;leftArm.xRot=rightArm.xRot=-.35F;leftArm.zRot=-.12F;rightArm.zRot=.12F;}
-                else if(phase==3){rightArm.xRot=-1.6F;head.xRot=-.25F;}
+                // Hanging upright in the water: one arm straight up, the other out for balance, treading slowly.
+                else if(phase==3){float tread=age*.14F;rightArm.xRot=-2.95F+(float)Math.sin(age*.22F)*.07F;rightArm.zRot=.1F;leftArm.xRot=-.3F+(float)Math.sin(tread)*.2F;leftArm.zRot=-.5F-(float)Math.cos(tread)*.15F;leftLeg.xRot=(float)Math.sin(tread)*.3F;rightLeg.xRot=-leftLeg.xRot;head.xRot=-.25F;hat.copyFrom(head);}
                 else if(phase==4){body.xRot=.2F;leftArm.xRot=-.75F;rightArm.xRot=-1.2F;}
             }
             if(role==LiteraryActor.LAKE_WAX){head.xRot=.2F;leftArm.xRot=-.9F;rightArm.xRot=-1.7F+(float)Math.sin(age*.035)*.18F;}

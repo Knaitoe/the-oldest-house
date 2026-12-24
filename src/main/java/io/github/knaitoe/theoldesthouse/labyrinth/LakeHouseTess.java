@@ -40,6 +40,8 @@ public final class LakeHouseTess {
      */
     private static final Vec3 DOOR=new Vec3(.5,-24.3,-160.5),STEP=new Vec3(.5,-24,-159.5),HALL=new Vec3(.5,-24,-163.5);
     private static final double DOOR_ROOM=5.5;
+    /** Where she waits once every lamp is on, from the scene's base: in the upstairs hall, across from the dressing room's doorway. */
+    private static final Vec3 UPSTAIRS=new Vec3(1,-18.8,-166.4);
     private static final Vec3[] BESIDE_THE_STEP={new Vec3(3.1,-23.8,-158.9),new Vec3(-2.1,-23.8,-158.9)},OFF_THE_HALL={new Vec3(-2.5,-24.2,-164),new Vec3(3.5,-23.7,-164)};
     /** Where her reader was when she last looked, and the way they last swam. */
     private static final class Wake{Vec3 was,way=new Vec3(0,0,-1);Wake(Vec3 was){this.was=was;}}
@@ -85,7 +87,7 @@ public final class LakeHouseTess {
         var mate=LakeHousePairs.partnerHere(p);if(mate!=null){LakeHousePairs.prompt(mate,text);return;}
         var partner=LakeHousePartner.of(LiteraryVignettes.personal(LabyrinthData.get(p.server),p.getUUID(),LakeHouse.PLACE));
         if(p.isEyeInFluid(net.minecraft.tags.FluidTags.WATER)){
-            p.displayClientMessage(Component.literal(LakeHousePartner.mouths(partner)).withStyle(ChatFormatting.ITALIC),true);if(a!=null)a.appearance(a.role(),3);return;
+            p.displayClientMessage(Component.literal(LakeHousePartner.mouths(partner)).withStyle(ChatFormatting.ITALIC),true);if(a!=null)point(a);return;
         }
         // 0.4.675 (owner: "doubled dialogue"): the caption, with her name; in chat only while she is not there to say it.
         if(a!=null){a.say(partner.name,text);a.getPersistentData().putLong("LakeSayUntil",p.level().getGameTime()+100);}
@@ -93,6 +95,23 @@ public final class LakeHouseTess {
     }
     private static void move(LiteraryActor a,Vec3 to,double step){
         LakeHouseSwimNavigation.move(a,to,step);
+    }
+    /** 0.4.830: she points up, and goes on doing it long enough to be seen; the scene's next turn used to have her swimming again. */
+    static void point(LiteraryActor a){a.getPersistentData().putLong("LakePointUntil",a.level().getGameTime()+60);pointing(a);}
+    /** Hanging upright in the water with an arm up, for as long as that lasts; swimming, where there is no room to be upright. */
+    private static boolean pointing(LiteraryActor a){
+        if(a.level().getGameTime()>=a.getPersistentData().getLong("LakePointUntil")||!a.isInWater()||!a.level().noCollision(a,EntityDimensions.scalable(.6F,1.8F).makeBoundingBox(a.position())))return false;
+        LakeHouseSwimNavigation.forget(a);a.appearance(a.role(),3);return true;
+    }
+    /**
+     * 0.4.830: she swims to a place in the lake or in the house, from the scene's base, by the house's own rooms and stairs, and faster the farther she
+     * has to go: a reader swims a block in five ticks, and half as much again on the way down; she keeps up.
+     */
+    private static void swim(LiteraryActor a,BlockPos b,Vec3 to,double apart){
+        var o=Vec3.atLowerCornerOf(b);var from=a.position().subtract(o);var turns=LakeHouseWays.way(a,b,from,to);
+        double left=turns==null?apart:Math.max(apart,LakeHouseWays.length(from,turns));
+        double step=left>7?1.6:left>4?1.25:left>2.8?1:.6;
+        if(turns==null)move(a,to.add(o),step);else LakeHouseSwimNavigation.along(a,turns.stream().map(o::add).toList(),step);
     }
     /** Ground to stand on near a point: a floor with room for her over it and no water in it; the top of the floor, or none. */
     static @Nullable Vec3 ground(Level l,double x,double y,double z){
@@ -182,6 +201,22 @@ public final class LakeHouseTess {
     private static boolean clear(ServerPlayer p,BlockPos b,Vec3 r){
         return p.serverLevel().clip(new net.minecraft.world.level.ClipContext(p.getEyePosition(),r.add(b.getX(),b.getY()+.3,b.getZ()),net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,p)).getType()==net.minecraft.world.phys.HitResult.Type.MISS;
     }
+    /** 0.4.830: whether she is there with her reader: near them, with nothing between the two. */
+    static boolean by(ServerPlayer p,CompoundTag own){var a=actor(p,own);var b=LakeHouse.readerBase(p);return a!=null&&b!=null&&a.distanceToSqr(p)<144&&clear(p,b,a.position().subtract(Vec3.atLowerCornerOf(b)));}
+    /**
+     * 0.4.830: the dark between the story's end and waking. A reader who comes to on the raft has her there with them, as her own account has it
+     * ({@link LakeHousePartner}), and she goes home with them; she used to be left in the upstairs hall for good. One who comes up in the empty lake
+     * is there alone, and the body she had in the other one goes: saved where nobody could find it, it kept her from ever coming to say her last words.
+     */
+    static void wake(ServerPlayer p,BlockPos b,CompoundTag own){
+        var a=actor(p,own);if(a!=null){a.stopRiding();CanoeRiderPose.duck(a,false);LakeHouseSwimNavigation.forget(a);}
+        if(LakeHouse.SAID_HELLO.equals(own.getString("Outcome"))){if(a!=null)a.discard();own.remove("Tess");own.putInt("TessLeaving",0);return;}
+        if(a==null)return;
+        // Before their eyes: at the raft's edge, looking down at it as they do; or between them and the light, turned to them.
+        boolean lit=LakeHouse.LEFT_THE_LIGHTS_ON.equals(own.getString("Outcome"));var at=Vec3.atLowerCornerOf(b).add(lit?7.6:9.5,0,lit?-170.35:-173.4);
+        var d=p.position().subtract(at);float yaw=lit?0:(float)Math.toDegrees(Math.atan2(-d.x,d.z));
+        a.appearance(a.role(),0);a.moveTo(at.x,at.y,at.z,yaw,lit?35:0);a.setYHeadRot(yaw);a.yBodyRot=yaw;
+    }
     /** Out of the house by its front door, wherever in it she is. */
     private static Vec3 out(Vec3 hers){return Math.abs(hers.x-.5)<.5&&Math.abs(hers.y+24)<1&&hers.z>-164.2?STEP:HALL;}
     /**
@@ -194,7 +229,7 @@ public final class LakeHouseTess {
     private static Vec3 follow(ServerPlayer p,LiteraryActor a,BlockPos b,Vec3 r,Vec3 hers){
         var wake=WAKES.computeIfAbsent(a,k->new Wake(r));var swum=r.subtract(wake.was);wake.was=r;
         boolean going=swum.lengthSqr()>.06&&swum.lengthSqr()<36;if(going)wake.way=swum.normalize();
-        boolean in=LakeHouseDive.inHouse(r),inside=LakeHouseDive.inHouse(hers);
+        boolean in=LakeHouse.within(r),inside=LakeHouse.within(hers);
         if(r.distanceToSqr(DOOR)<DOOR_ROOM*DOOR_ROOM&&(in!=inside||doorway(hers))){
             Vec3 best=hers;double nearest=Double.MAX_VALUE;
             for(var at:hers.z<DOOR.z?OFF_THE_HALL:BESIDE_THE_STEP){double d=at.distanceToSqr(hers);if(d<nearest&&open(a,b,at)){nearest=d;best=at;}}
@@ -203,15 +238,18 @@ public final class LakeHouseTess {
         if(in&&!inside)return hers.z>-160.1&&(Math.abs(hers.x-.5)>.5||Math.abs(hers.y+24)>1)?STEP:HALL;
         if(inside&&!in)return out(hers);
         double apart=hers.distanceTo(r);
-        if(!going&&apart>1.3&&apart<3.6&&!doorway(hers)&&clear(p,b,hers))return hers;
+        // Once she has come up to them she stays till they are off again; on her way, she comes a little nearer than that before she stops.
+        double near=LakeHouseSwimNavigation.moving(a)?2.8:3.6;
+        if(!going&&apart>1.3&&apart<near&&!doorway(hers)&&clear(p,b,hers))return hers;
         var ahead=wake.way.multiply(1,0,1);if(ahead.lengthSqr()<.1)ahead=Vec3.directionFromRotation(0,p.getYRot());ahead=ahead.normalize();
         var right=new Vec3(-ahead.z,0,ahead.x);double on=hers.subtract(r).dot(right)>=0?1:-1;
         for(double side:new double[]{on*1.8,on*1.1,-on*1.8,-on*1.1,0}){
             var to=r.add(right.scale(side)).add(wake.way.scale(side==0?-2.4:-1.1)).add(0,.1,0);
             if(!doorway(to)&&open(a,b,to)&&clear(p,b,to))return to;
         }
-        // Nowhere beside them that she can see her way to: near them already, she stays; else she comes as near as the water lets her.
-        return apart<3.6?hers:r.add(right.scale(on*1.8)).add(wake.way.scale(-1.1));
+        // Nowhere beside them that she can see her way to: near them already, she stays; else she comes the way they went, to where they are.
+        if(apart<near&&clear(p,b,hers))return hers;
+        return in?r:r.add(right.scale(on*1.8)).add(wake.way.scale(-1.1));
     }
     /**
      * Every tick, on the server (0.4.560): she moves a tick at a time; and when she is not going anywhere she turns her head to her
@@ -238,6 +276,8 @@ public final class LakeHouseTess {
             if(!HouseWatchers.sees(p,staging.getCenter())){own.putBoolean("SoloGone",false);own.putBoolean(STOOD_IN,false);}
         }
         boolean goodbye=ended&&own.getInt("Visit")>own.getInt("EndVisit")&&!own.getBoolean("GoodbyeDone");
+        // 0.4.830: the rest of the night the story ended on she goes home with them.
+        boolean home=ended&&!goodbye&&own.getInt("Visit")==own.getInt("EndVisit")&&!LakeHouse.SAID_HELLO.equals(own.getString("Outcome"));
         if(count>1&&a!=null&&!own.getBoolean("SoloGone")){
             // A reader in Tess's place (0.4.156) means Tess slips away without a word.
             boolean paired=LakeHousePairs.partnerHere(p)!=null;
@@ -256,15 +296,15 @@ public final class LakeHouseTess {
                 boolean dock=relative.z>LakeHouse.DOCK_END.getZ()-1&&relative.z<-2&&!a.isInWater();
                 boolean wet=a.isInWater()||!dock&&slipIn(a);a.appearance(a.role(),wet?6:0);
                 Vec3 to;
-                if(LakeHouseDive.inHouse(relative))to=new Vec3(b.getX()+.5,b.getY()-24,b.getZ()-159.5);
-                else if(dock)to=new Vec3(b.getX()+.5,b.getY(),b.getZ()-2.5);
+                if(LakeHouse.within(relative)){swim(a,b,out(relative),4);return;}
+                if(dock)to=new Vec3(b.getX()+.5,b.getY(),b.getZ()-2.5);
                 else if(relative.y<-1.5)to=new Vec3(a.getX(),surface,a.getZ());
                 else to=relative.z>LakeHouse.CHANNEL_SOUTH?new Vec3(b.getX()+20,surface,b.getZ()-60):new Vec3(b.getX()+28,surface,b.getZ()-160);
                 move(a,to,.7);
             }
             return;
         }
-        if(count!=1||own.getBoolean("SoloGone")||own.getBoolean("GoodbyeDone")||ended&&!goodbye)return;
+        if(count!=1||own.getBoolean("SoloGone")||own.getBoolean("GoodbyeDone")||ended&&!goodbye&&!home)return;
         a=ensure(p,b,own);if(a==null)return;
         // 0.4.560: a body kept from an earlier visit is where that visit left it. This visit starts her on the dock, or by the
         // compressor on the helmet visit; she is put there the first moment neither she nor the place is in the reader's sight.
@@ -304,12 +344,11 @@ public final class LakeHouseTess {
         var r=p.position().subtract(Vec3.atLowerCornerOf(b));Vec3 to;
         if(p.isEyeInFluid(net.minecraft.tags.FluidTags.WATER)){
             var ar=a.position().subtract(Vec3.atLowerCornerOf(b));
-            // Swim via the real foyer and central stair, rather than crossing a partition to follow a reader.
-            to=own.getInt("Visit")>=4&&own.getBoolean("Lit")?new Vec3(.5,-18.8,-164.5):follow(p,a,b,r,ar);
+            to=own.getInt("Visit")>=4&&own.getBoolean("Lit")&&!ended?UPSTAIRS:follow(p,a,b,r,ar);
             // 0.4.560: from the raft or the dock she goes in at the edge, rather than swimming through the air to the water.
-            var target=to.add(b.getX(),b.getY(),b.getZ());if(!a.isInWater()&&!slipIn(a))a.appearance(a.role(),0);else a.appearance(a.role(),2);
-            // 0.4.830: a reader swims a block in five ticks, and half as much again on the way down; she keeps up.
-            double apart=a.distanceTo(p);move(a,target,apart>7?1.6:apart>4?1.25:apart>2.8?1:.6);return;
+            if(pointing(a))return;
+            if(!a.isInWater()&&!slipIn(a))a.appearance(a.role(),0);else a.appearance(a.role(),2);
+            swim(a,b,to,a.distanceTo(p));return;
         }
         // 0.4.560: beside the reader on whatever they stand on; where there is nothing near them to stand on, in the water beside
         // them, swimming. She never stands on the water, and she keeps up.
@@ -319,7 +358,13 @@ public final class LakeHouseTess {
     public static void talk(ServerPlayer p,LiteraryActor a,CompoundTag own){
         if(!LiteraryActor.lakePartner(a.role()))return;
         int n=own.getInt("TessTalk");own.putInt("TessTalk",n+1);
-        String[] lines=own.getBoolean("RuleBroken")?new String[]{"Couldn't it just be ours?","You heard it too. Someone walking, upstairs.","We should have left it where it was."}:own.getBoolean("Lit")?new String[]{"All of them. Every room.","There's somebody upstairs. I won't go in without you.","We came to say hello."}:own.getInt("Visit")==2?new String[]{"There's a staircase at the back. Red carpet, all the way up.","I saw bedrooms up there. Dresses too.","The hose catches on that rail. Swim back and lift it over."}
+        // 0.4.830: once it is over, what is left to say of it: the rest of that night, and when they meet again.
+        boolean over=own.getBoolean("Ready"),same=own.getInt("Visit")==own.getInt("EndVisit");
+        String[] lines=over?switch(own.getString("Outcome")){
+                    case LakeHouse.LEFT_THE_LIGHTS_ON->same?new String[]{"All of them. Every room.","I can see it from here.","Let's go in. Please."}:new String[]{"It's still lit, isn't it."};
+                    case LakeHouse.STAYED->same?new String[]{"You didn't come up.","I sat here until it got light.","Let's go in. Please."}:new String[]{"I can't do that again."};
+                    default->new String[]{"There's nothing there."};}
+                :own.getBoolean("RuleBroken")?new String[]{"Couldn't it just be ours?","You heard it too. Someone walking, upstairs.","We should have left it where it was."}:own.getBoolean("Lit")?new String[]{"All of them. Every room.","There's somebody upstairs. I won't go in without you.","We came to say hello."}:own.getInt("Visit")==2?new String[]{"There's a staircase at the back. Red carpet, all the way up.","I saw bedrooms up there. Dresses too.","The hose catches on that rail. Swim back and lift it over."}
                 :own.getInt("Visit")==3?new String[]{"The bubbles come out round the wardrobe in the study. Something's behind it.","I saw bedrooms up there. Dresses too.","Come up when you need to. It will still be there."}
                 :own.getInt("Visit")>=4?new String[]{"The water on my floor was warm. Like that room by the pool.","We came to say hello.","Don't ask how. I mean it."}:new String[]{"Everything's still where somebody put it.","Don't ask how. I mean it.","Come up when you need to. It will still be there."};
         line(p,a,lines[n%lines.length]);

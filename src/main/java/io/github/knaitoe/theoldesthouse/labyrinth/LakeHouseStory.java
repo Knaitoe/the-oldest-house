@@ -60,9 +60,6 @@ public final class LakeHouseStory {
     }
     public static void depart(ServerPlayer p){var own=own(p);own.putBoolean("LakeDeparted",true);own.putBoolean("Here",false);save(p,own);releaseLift(p.getUUID());releaseVision(p);}
     @SubscribeEvent(priority=EventPriority.LOWEST) public static void died(net.neoforged.neoforge.event.entity.living.LivingDeathEvent e){if(e.isCanceled()||!(e.getEntity() instanceof ServerPlayer p)||!LakeHouse.inside(p))return;var own=own(p);own.putInt("Finish",0);if(own.getBoolean("Ready"))own.putBoolean("LakeDeparted",true);save(p,own);releaseLift(p.getUUID());releaseVision(p);}
-    private static boolean house(Vec3 r){return Math.abs(r.x-.5)<9&&r.z<-161&&r.z>-179&&r.y>-44&&r.y<-14;}
-    /** Inside the house's walls, basement and sauna included; relative to the base. */
-    public static boolean withinWalls(Vec3 r){return house(r);}
     private static void view(ServerPlayer p,BlockPos at,BlockState state){p.connection.send(new ClientboundBlockUpdatePacket(at,state));}
     static void lightView(ServerPlayer p,BlockPos b,CompoundTag own,boolean inside){
         boolean bright=own.getBoolean("Lit")&&inside;
@@ -94,7 +91,9 @@ public final class LakeHouseStory {
             }else if(own.getInt("T")%10==5){d.shape(d.paintedState(),(float)Math.sin((own.getInt("T")+i*37)*.025)*.12F,(float)Math.sin((own.getInt("T")+i*19)*.012)*.07F);}
         }
         if(own.getBoolean("SawPool")&&!own.getBoolean("Lit")&&own.hasUUID("Dress2")&&p.serverLevel().getEntity(own.getUUID("Dress2")) instanceof LakeHouseDress black&&p.position().distanceToSqr(b.offset(LakeHouseInterior.POOL).getCenter())<64){
-            black.moveTo(b.getX(),b.getY()-38.5,b.getZ()-175);black.shape(black.paintedState(),(float)Math.sin(own.getInt("T")*.018)*.1F,0);
+            // 0.4.830: and it does come down, from under the ceiling of the pool's hall to the water in the pool; it used to hang where it was.
+            int sunk=Math.min(300,own.getInt("DressSunk0830")+5);own.putInt("DressSunk0830",sunk);
+            black.moveTo(b.getX()+Math.sin(sunk*.03)*.35,b.getY()-35.9-4.4*sunk/300,b.getZ()-175+Math.sin(sunk*.021)*.25);black.shape(black.paintedState(),(float)Math.sin(own.getInt("T")*.018)*.1F,0);
         }
         // 0.4.105: once every lamp is on, the black dress is the figure's. It comes down over the wax while the reader climbs.
         if(own.getBoolean("Lit")&&own.hasUUID("Dress2")&&p.serverLevel().getEntity(own.getUUID("Dress2")) instanceof LakeHouseDress worn){
@@ -113,23 +112,29 @@ public final class LakeHouseStory {
     }
     /** Returns true when this reader's terminal scene takes over the ordinary gear/visit controller. */
     public static boolean reader(ServerPlayer p,BlockPos b,CompoundTag own){
-        HousePackets.send(p,new LakeHouseViewPayload(1|(own.getBoolean("Lit")?2:0)|(LakeHouse.STAYED.equals(own.getString("Outcome"))?4:0)));
+        HousePackets.send(p,new LakeHouseViewPayload(view(own)));
         LakeHouseTess.reader(p,b,own);
         if(own.getInt("Finish")>0){finishTick(p,b,own);return true;}
         if(LakeHouse.empty(p))return true;
-        var r=p.position().subtract(Vec3.atLowerCornerOf(b));boolean inside=house(r);
+        var r=p.position().subtract(Vec3.atLowerCornerOf(b));boolean inside=LakeHouse.within(r);
         lightView(p,b,own,inside);wardrobe(p,b,own);dresses(p,b,own);figure(p,b,own);if(inside)VignetteRoutineEchoes.lake(p,b,own);
         if(own.getBoolean("Ready"))return false;
         int visit=own.getInt("Visit");
         cues(p,b,own,visit);
-        if(visit==2&&r.x>2&&r.z<-162&&r.z>-170&&inside&&!own.getBoolean("FlashlightFailed")){
+        if(visit==2&&r.x>2&&r.z<-162&&r.z>-170&&r.y<LakeHouse.UPPER&&inside&&!own.getBoolean("FlashlightFailed")){
             own.putBoolean("FlashlightFailed",true);own.putBoolean("FlashlightOut",true);p.displayClientMessage(Component.literal("The flashlight clicks. Nothing comes back on."),true);
         }
+        // 0.4.830: up in the air it comes back on, so that they can go down again the same night and see the rest; it stayed dead until the next visit.
+        if(own.getBoolean("FlashlightOut")){
+            int dry=r.y>-1.5&&!p.isEyeInFluid(FluidTags.WATER)?own.getInt("FlashlightDry0830")+5:0;own.putInt("FlashlightDry0830",dry);
+            if(dry>=40){own.putBoolean("FlashlightOut",false);p.displayClientMessage(Component.literal("You shake the water out of the flashlight. It comes back on."),true);}
+        }
         if(visit>=3&&r.y>-20&&r.x<-2&&r.z>-170&&inside&&HouseWatchers.sees(p,b.offset(LakeHouseInterior.DRESSING).getCenter()))own.putBoolean("SawDresses",true);
-        if(visit>=3&&r.y>-20&&r.x>2&&inside)own.putBoolean("SawBedrooms",true);
-        if(visit>=3&&r.y<-37&&p.distanceToSqr(b.offset(LakeHouseInterior.POOL).getCenter())<64){
-            var flow=p.getDeltaMovement();p.setDeltaMovement(flow.add(0,-.018,0));p.hurtMarked=true;
-            if(!own.getBoolean("SawPool")){own.putBoolean("SawPool",true);own.putBoolean("HomePending",true);p.displayClientMessage(Component.literal("A black dress is coming down through the water."+(LakeHouseTess.actor(p,own)!=null?" "+LakeHousePartner.pointsUp(LakeHousePartner.of(own)):"")).withStyle(ChatFormatting.ITALIC),true);}
+        if(visit>=3&&r.y>-20&&r.y<LakeHouse.EAVES&&r.x>2&&inside)own.putBoolean("SawBedrooms",true);
+        // The water goes down in it: client.LakePulls.
+        if(visit>=3&&r.y<-37&&p.distanceToSqr(b.offset(LakeHouseInterior.POOL).getCenter())<64&&!own.getBoolean("SawPool")){
+            var with=LakeHouseTess.by(p,own)?LakeHouseTess.actor(p,own):null;if(with!=null)LakeHouseTess.point(with);
+            own.putBoolean("SawPool",true);own.putBoolean("HomePending",true);p.displayClientMessage(Component.literal("A black dress is coming down through the water."+(with!=null?" "+LakeHousePartner.pointsUp(LakeHousePartner.of(own)):"")).withStyle(ChatFormatting.ITALIC),true);
         }
         if(visit==3&&own.getBoolean("SawDresses")&&own.getBoolean("SawBedrooms")&&own.getBoolean("SawPool")&&r.y>-.3&&!p.isEyeInFluid(FluidTags.WATER)){
             own.putInt("Beat",3);if(!own.getBoolean("ThirdBeatSaid")){own.putBoolean("ThirdBeatSaid",true);p.displayClientMessage(Component.literal("You climb onto the raft. Water keeps dripping from the tanks."),false);}
@@ -143,7 +148,6 @@ public final class LakeHouseStory {
             own.putInt("SaunaWait",own.getInt("SaunaWait")+5);
             // It has shut behind them, and stands open again when the lamps come on.
             var at=b.offset(LakeHouseInterior.SAUNA_DOORWAY);var s=p.serverLevel().getBlockState(at);if(s.is(LakeHouseRegistry.FITTING.get()))view(p,at,s.setValue(LakeHouseFittingBlock.LIT,own.getBoolean("Lit")||own.getInt("SaunaWait")>=SAUNA_TICKS));
-            p.serverLevel().sendParticles(p,net.minecraft.core.particles.ParticleTypes.CLOUD,true,p.getX(),p.getEyeY(),p.getZ(),2,.7,.2,.7,.005);
             if(own.getInt("SaunaWait")>=SAUNA_TICKS&&!own.getBoolean("Lit")){own.putBoolean("Lit",true);own.putBoolean("HelloStage",true);own.putBoolean("FlashlightOut",false);own.putInt("T",1);p.displayClientMessage(Component.literal("Footsteps climb the stairs. Every lamp comes on, and the water in the house is suddenly easy to breathe."),false);}
         }
         if(own.getBoolean("Lit")){
@@ -171,8 +175,8 @@ public final class LakeHouseStory {
         }
         if(visit>=4&&own.getBoolean("SawPool")&&!own.getBoolean("Lit")){
             var low=Vec3.atLowerCornerOf(b).add(LakeHouseInterior.STAIR_BELOW);
-            p.serverLevel().sendParticles(p,net.minecraft.core.particles.ParticleTypes.CLOUD,true,face.x,face.y,face.z,3,.4,.6,.6,.01);
-            p.serverLevel().sendParticles(p,net.minecraft.core.particles.ParticleTypes.CLOUD,true,low.x,low.y,low.z,3,.8,1.5,1.5,.01);
+            p.serverLevel().sendParticles(p,net.minecraft.core.particles.ParticleTypes.WHITE_SMOKE,true,face.x,face.y,face.z,3,.2,.7,.7,.01);
+            p.serverLevel().sendParticles(p,net.minecraft.core.particles.ParticleTypes.WHITE_SMOKE,true,low.x,low.y,low.z,5,.8,1.5,1.5,.01);
             if(!own.getBoolean("WarmHint0505")&&p.distanceToSqr(face)<64){own.putBoolean("WarmHint0505",true);p.displayClientMessage(Component.literal("Warm water is coming up the stair behind the wardrobe."),true);}
         }
     }
@@ -221,6 +225,10 @@ public final class LakeHouseStory {
         // 0.4.156: the reader who went down in Tess's place has their own account from her side.
         LakeHousePairs.ready(p,own,ending);
     }
+    /** What a reader's own screen is told of their lake: that they are there, every lamp on, first light over it for good, or dusk, with the house shining up through the water. */
+    static int view(CompoundTag story){
+        var end=story.getString("Outcome");return 1|(story.getBoolean("Lit")?2:0)|(LakeHouse.STAYED.equals(end)?4:0)|(LakeHouse.LEFT_THE_LIGHTS_ON.equals(end)?8:0);
+    }
     static void finishTick(ServerPlayer p,BlockPos b,CompoundTag own){
         int left=own.getInt("Finish");
         if(left==65){
@@ -228,10 +236,11 @@ public final class LakeHouseStory {
             if(empty){target=LakeHouse.emptyBase(p.server);if(target==null)return;IndianLakeRooms.keepLoaded(p.serverLevel(),target,LabyrinthPlace.LAKE_HOUSE_EMPTY);
                 if(!LabyrinthBuilder.isPlaceReady(LabyrinthData.get(p.server),LabyrinthPlace.LAKE_HOUSE_EMPTY)||!Chunks.column(p.serverLevel(),target))return;}
             // 0.4.156: a reader in Tess's place comes up beside their diver.
-            boolean side=own.getBoolean(LakeHousePairs.SIDE);
-            var at=empty?Vec3.atBottomCenterOf(target.offset(LakeHouse.DOCK_END.above().east(side?1:0))):Vec3.atBottomCenterOf(target.offset(LakeHouse.RAFT.offset(side?-1:1,1,0)));
-            p.teleportTo(p.serverLevel(),at.x,at.y,at.z,180,10);p.setDeltaMovement(Vec3.ZERO);p.resetFallDistance();LakeHouseDive.setAir(p,p.getMaxAirSupply());
-            dismiss(p,own);own.putBoolean("FinishMoved",true);
+            // 0.4.830: on the raft, turned to what they are told of: the lit house under its south edge, or the east, where it is getting light.
+            boolean side=own.getBoolean(LakeHousePairs.SIDE),lit=LakeHouse.LEFT_THE_LIGHTS_ON.equals(own.getString("Outcome"));
+            var at=empty?Vec3.atBottomCenterOf(target.offset(LakeHouse.DOCK_END.above().east(side?1:0))):Vec3.atBottomCenterOf(target.offset(LakeHouse.RAFT.offset(side?-1:lit?0:1,1,lit?1:0)));
+            p.teleportTo(p.serverLevel(),at.x,at.y,at.z,empty?180:lit?0:-90,lit?42:empty?10:0);p.setDeltaMovement(Vec3.ZERO);p.resetFallDistance();LakeHouseDive.setAir(p,p.getMaxAirSupply());
+            dismiss(p,own);LakeHouseTess.wake(p,target,own);own.putBoolean("FinishMoved",true);
             p.displayClientMessage(Component.literal(own.getBoolean(LakeHousePairs.SIDE)?LakeHousePairs.surfaced(own):empty?"You come up into an empty lake. There is no roof beneath the water.":LakeHouse.STAYED.equals(own.getString("Outcome"))?"You wake on the raft. It feels like dawn. Your place is still set below.":"From the raft you can still see it, lit all the way down."),false);
         }
         own.putInt("Finish",Math.max(0,left-5));
@@ -242,7 +251,7 @@ public final class LakeHouseStory {
     @SubscribeEvent(priority=EventPriority.HIGHEST,receiveCanceled=true)
     public static void mining(PlayerInteractEvent.LeftClickBlock e){
         if(!(e.getEntity() instanceof ServerPlayer p)||p.isSpectator()||!p.isAlive()||e.getAction()!=PlayerInteractEvent.LeftClickBlock.Action.START||!LakeHouse.inside(p)||LakeHouse.empty(p))return;
-        var b=LakeHouse.readerBase(p);if(b==null||!house(Vec3.atCenterOf(e.getPos()).subtract(Vec3.atLowerCornerOf(b)))||p.distanceToSqr(e.getPos().getCenter())>36)return;
+        var b=LakeHouse.readerBase(p);if(b==null||!LakeHouse.within(Vec3.atCenterOf(e.getPos()).subtract(Vec3.atLowerCornerOf(b)))||p.distanceToSqr(e.getPos().getCenter())>36)return;
         // 0.4.156: a pair keeps one rule; a partner's test of it is the diver's too.
         e.setCanceled(true);var holder=LakeHousePairs.storyHolder(p);boolean self=holder.equals(p.getUUID());var data=LabyrinthData.get(p.server);var own=self?own(p):LiteraryVignettes.personal(data,holder,LakeHouse.PLACE);
         long now=p.level().getGameTime();if(own.contains("LastAsk")&&now-own.getLong("LastAsk")<20)return;
@@ -287,8 +296,8 @@ public final class LakeHouseStory {
         for(var b:SceneInstances.bases(e.getServer(),LakeHouse.PLACE)){
             if(!Chunks.column(l,b.offset(LakeHouse.HOUSE)))continue;
             // Vanilla normally makes dropped items bob upward. Here the exact native originals sink and lie still.
-            for(var fish:l.getEntitiesOfClass(net.minecraft.world.entity.animal.AbstractFish.class,LakeHouse.box(b),q->house(q.position().subtract(Vec3.atLowerCornerOf(b)))))fish.moveTo(b.getX()+.5,fish.getY(),b.getZ()-158.5);
-            for(var item:l.getEntitiesOfClass(ItemEntity.class,LakeHouse.box(b),q->house(q.position().subtract(Vec3.atLowerCornerOf(b))))){var v=item.getDeltaMovement();item.setDeltaMovement(item.onGround()?Vec3.ZERO:new Vec3(v.x*.8,-.065,v.z*.8));}
+            for(var fish:l.getEntitiesOfClass(net.minecraft.world.entity.animal.AbstractFish.class,LakeHouse.box(b),q->LakeHouse.within(q.position().subtract(Vec3.atLowerCornerOf(b)))))fish.moveTo(b.getX()+.5,fish.getY(),b.getZ()-158.5);
+            for(var item:l.getEntitiesOfClass(ItemEntity.class,LakeHouse.box(b),q->LakeHouse.within(q.position().subtract(Vec3.atLowerCornerOf(b))))){var v=item.getDeltaMovement();item.setDeltaMovement(item.onGround()?Vec3.ZERO:new Vec3(v.x*.8,-.065,v.z*.8));}
         }
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){releaseLift(e.getEntity().getUUID());releaseTouch(e.getEntity().getUUID());if(e.getEntity() instanceof ServerPlayer p)releaseVision(p);VIEWS.remove(e.getEntity().getUUID());}

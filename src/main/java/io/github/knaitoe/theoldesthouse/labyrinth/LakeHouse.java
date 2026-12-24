@@ -28,7 +28,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 /**
  * The house at the bottom of the lake: an adaptation of the premise of Josh Malerman's novella, in original words.
  * <p>A boathouse on a clear lake lends a canoe. A low culvert under a service drive leads into a murky third lake, and a
- * two-storey brick house stands on its bottom, the roof a few blocks under the surface, a raft already tied to the chimney.
+ * two-story brick house stands on its bottom, the roof a few blocks under the surface, a raft already tied to the chimney.
  * Readers dive to it on several visits, each with better gear, under one rule: don't ask how. See
  * docs/HOUSE_AT_THE_BOTTOM_OF_A_LAKE_DESIGN.md.
  * <p>The scene is built whole here; the polish, composition, review and playtest passes leave it alone. Its base stands at
@@ -281,7 +281,7 @@ public final class LakeHouse {
         }
     }
 
-    /** The house on the bottom of the third lake: brick, two storeys, a gabled roof a few blocks under the surface. */
+    /** The house on the bottom of the third lake: brick, two floors, a gabled roof a few blocks under the surface. */
     private static void house(Site s){
         int x0=-HX,x1=HX,zf=HZ_FRONT,zb=HZ_BACK;
         // Foundations and floors.
@@ -289,13 +289,13 @@ public final class LakeHouse {
         s.fill(x0,GROUND,zf,x1,GROUND,zb,LakeHouseRegistry.FLOOR.get());
         s.fill(x0,UPPER,zf,x1,UPPER,zb,LakeHouseRegistry.FLOOR.get());
         s.fill(x0,EAVES,zf,x1,EAVES,zb,LakeHouseRegistry.FLOOR.get());
-        // Walls: brick, with windows on both storeys.
+        // Walls: brick, with windows on both floors.
         for(int y=GROUND+1;y<EAVES;y++){
             if(y==UPPER)continue;
             for(int x=x0;x<=x1;x++){s.set(x,y,zf,LakeHouseRegistry.DROWNED_BRICK.get());s.set(x,y,zb,LakeHouseRegistry.DROWNED_BRICK.get());}
             for(int z=zb;z<=zf;z++){s.set(x0,y,z,LakeHouseRegistry.DROWNED_BRICK.get());s.set(x1,y,z,LakeHouseRegistry.DROWNED_BRICK.get());}
         }
-        for(int storey:new int[]{GROUND+2,UPPER+2})for(int y=storey;y<=storey+1;y++){
+        for(int sill:new int[]{GROUND+2,UPPER+2})for(int y=sill;y<=sill+1;y++){
             for(int x:new int[]{-6,-5,5,6}){s.wet(x,y,zf,Blocks.GLASS_PANE);s.wet(x,y,zb,Blocks.GLASS_PANE);}
             for(int z:new int[]{-165,-166,-174,-175}){s.wet(x0,y,z,Blocks.GLASS_PANE);s.wet(x1,y,z,Blocks.GLASS_PANE);}
         }
@@ -428,7 +428,7 @@ public final class LakeHouse {
             if(friend||with==null||with.distanceToSqr(p)>=144)p.displayClientMessage(Component.literal("There's a roof under the water here."),true);
         }
         // The visit's beat: how far into the house the reader got, and back up into the air.
-        if(LakeHouseDive.inHouse(r)){
+        if(within(r)){
             if(r.z>HZ_FRONT-5)own.putBoolean("SawFoyer",true);
             if(visit>=2&&r.z<HZ_FRONT-9)own.putBoolean("SawBack",true);
         }
@@ -437,6 +437,14 @@ public final class LakeHouse {
             if(visit==1&&own.getBoolean("SawFoyer")){own.putInt("Beat",visit);p.displayClientMessage(Component.literal("There's furniture down there."),false);}
             else if(visit==2&&own.getBoolean("SawBack")){own.putInt("Beat",visit);p.displayClientMessage(Component.literal("There's a staircase at the back, with a red runner on it."),false);}
         }
+    }
+    /**
+     * 0.4.830: anywhere in the house, from the scene's base: on its two floors, below them, and under its roof, which draws in a block for every block
+     * up. The parts of the scene each had an answer of their own; for some the eaves were outside, for some the pool as well.
+     */
+    public static boolean within(Vec3 r){
+        double in=Math.max(0,r.y-EAVES-1);
+        return Math.abs(r.x-.5)<HX&&r.z<HZ_FRONT-in&&r.z>HZ_BACK+1+in&&r.y>MIN_Y;
     }
     /** True when a click in the scene is used up. */
     public static boolean click(ServerPlayer p,BlockPos b,BlockPos rel,CompoundTag own){return LakeHouseStory.click(p,b,rel,own);}

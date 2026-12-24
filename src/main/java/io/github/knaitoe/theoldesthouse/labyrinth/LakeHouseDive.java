@@ -90,7 +90,7 @@ public final class LakeHouseDive {
         // A bubble column is still the lake: unlike anywhere else in Minecraft, it gives no air here.
         if(p.getVehicle() instanceof LakeHouseSeat||!p.isEyeInFluid(FluidTags.WATER))return Source.AIR;
         // 0.4.105: with every lamp on, the house breathes for the reader inside it, so each ending can be reached in it.
-        if(LakeHouseStory.lit(p)&&LakeHouseStory.withinWalls(p.position().subtract(Vec3.atLowerCornerOf(b))))return Source.AIR;
+        if(LakeHouseStory.lit(p)&&LakeHouse.within(p.position().subtract(Vec3.atLowerCornerOf(b))))return Source.AIR;
         if(LakeHouseGear.mine(p.getItemBySlot(EquipmentSlot.HEAD),p,LakeHouseRegistry.HELMET.get())&&running(p.serverLevel(),b)&&!HOSE_BLOCKED.contains(p.getUUID()))return Source.HOSE;
         var tanks=p.getItemBySlot(EquipmentSlot.CHEST);
         if(LakeHouseGear.mine(tanks,p,LakeHouseRegistry.TANKS.get())&&tanks.getDamageValue()<tanks.getMaxDamage()-1){
@@ -176,7 +176,7 @@ public final class LakeHouseDive {
         if(!LakeHouseGear.mine(p.getItemBySlot(EquipmentSlot.HEAD),p,LakeHouseRegistry.HELMET.get())){HOSE_BLOCKED.remove(id);return;}
         var top=Vec3.atCenterOf(b.offset(LakeHouse.COMPRESSOR)).add(0,.3,0);var edge=Vec3.atCenterOf(b.offset(LakeHouse.COMPRESSOR.offset(-1,-1,0)));
         var chest=p.position().add(0,p.getBbHeight()*.7,0);
-        boolean inside=inHouse(p.position().subtract(Vec3.atLowerCornerOf(b)));
+        boolean inside=LakeHouse.within(p.position().subtract(Vec3.atLowerCornerOf(b)));
         int snag=own.getInt("HoseSnag");
         if(snag==0&&inside&&own.getInt("Visit")==2){snag=1;own.putInt("HoseSnag",1);p.displayClientMessage(Component.literal("The hose pulls tight behind you. It has caught on something outside."),true);}
         Vec3 rail=null;
@@ -186,10 +186,9 @@ public final class LakeHouseDive {
         }
         double reach=chest.distanceTo(top);
         boolean blocked=snag==1;
+        // What holds them there is in their own game: client.LakePulls.
         if(reach>HOSE){
             blocked=true;
-            var pull=top.subtract(chest).normalize().scale(Math.min(.35,(reach-HOSE)*.15+.08));
-            p.setDeltaMovement(p.getDeltaMovement().add(pull));p.hurtMarked=true;
             if(p.tickCount%40<5)p.displayClientMessage(Component.literal("The hose won't give any more."),true);
         }
         if(blocked)HOSE_BLOCKED.add(id);else HOSE_BLOCKED.remove(id);
@@ -201,14 +200,10 @@ public final class LakeHouseDive {
         for(int i=0;i<=points;i++){double t=i/(double)points;var at=from.lerp(to,t).add(0,-Math.sin(t*Math.PI)*Math.min(2.5,length*.08),0);
             l.sendParticles(HOSE_DUST,at.x,at.y,at.z,1,0,0,0,0);}
     }
-    /** Inside the house's walls, either storey. Relative to the scene's base. */
-    public static boolean inHouse(Vec3 r){
-        return Math.abs(r.x-.5)<LakeHouse.HX&&r.z>LakeHouse.HZ_BACK+1&&r.z<LakeHouse.HZ_FRONT&&r.y>LakeHouse.GROUND&&r.y<LakeHouse.EAVES;
-    }
-    /** Whether a position in the world is within the walls of the house, in whichever copy of the lake it lies, from its footing to its eaves: what a reader's own screen goes by. */
+    /** Whether a position in the world is in the house, in whichever copy of the lake it lies: what a reader's own screen goes by. */
     public static boolean inHouse(BlockPos origin,Vec3 at){
         var b=LabyrinthPlaces.base(SceneInstances.originAt(origin,BlockPos.containing(at)),LabyrinthPlace.LAKE_HOUSE);if(b==null)return false;
-        var r=at.subtract(Vec3.atLowerCornerOf(b));return Math.abs(r.x-.5)<LakeHouse.HX&&r.z<LakeHouse.HZ_FRONT&&r.z>LakeHouse.HZ_BACK&&r.y>-44&&r.y<LakeHouse.EAVES;
+        return LakeHouse.within(at.subtract(Vec3.atLowerCornerOf(b)));
     }
     /** The compressor fills a reader's lent tanks, worn or carried. */
     static void refill(ServerPlayer p,BlockPos at){
@@ -220,13 +215,18 @@ public final class LakeHouseDive {
     }
 
     // ------------------------------------------------------------------------------------------------ the flashlight
+    /**
+     * How far off the beam's light hangs at the most. It was ten blocks, and wherever the beam ran along with a stair or out into the open water the one
+     * who held it saw a bright spot far off and nothing at all of what was beside them (0.4.830).
+     */
+    private static final double BEAM=6;
     /** The lent flashlight: a light where the beam lands, moved as it swings. */
     public static void light(ServerPlayer p){
         var id=p.getUUID();
         boolean holding=LakeHouseGear.mine(p.getMainHandItem(),p,LakeHouseRegistry.FLASHLIGHT.get())||LakeHouseGear.mine(p.getOffhandItem(),p,LakeHouseRegistry.FLASHLIGHT.get());
         if(!holding||OUT.containsKey(id)||LakeHouse.flashlightOut(p)){HeldLights.out(p.server,beam(id));return;}
         if(lightAt(id)!=null&&p.tickCount%2!=0)return;
-        var l=p.serverLevel();var eye=p.getEyePosition();var end=eye.add(p.getLookAngle().scale(10));
+        var l=p.serverLevel();var eye=p.getEyePosition();var end=eye.add(p.getLookAngle().scale(BEAM));
         var hit=l.clip(new ClipContext(eye,end,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
         var cell=hit.getType()==HitResult.Type.BLOCK?hit.getBlockPos().relative(hit.getDirection()):BlockPos.containing(end);
         if(HeldLights.open(l,cell))HeldLights.hang(l,beam(id),cell,13);

@@ -688,6 +688,140 @@ public final class LakeHouseTests {
         ROOMS.put("the front bedroom",new Vec3(6,-17,-164));ROOMS.put("the back bedroom",new Vec3(6,-17,-173));ROOMS.put("the child's room",new Vec3(-5,-17,-174));ROOMS.put("the eaves",new Vec3(.5,-12,-173));
         BELOW.put("the pool",Vec3.atCenterOf(LakeHouseInterior.POOL));BELOW.put("the sauna",Vec3.atCenterOf(LakeHouseInterior.SAUNA));
     }
+    private static Fixture dark;
+    @AfterBatch(batch="lake_house_dark0830") public static void darkDone(ServerLevel ignored){if(dark!=null){dark.close();dark=null;}}
+    /** 0.4.830: the flashlight dies once, in the lounge; up in the air it comes back on, and the rest of the house need not be looked for blind that night. */
+    @GameTest(template="empty",batch="lake_house_dark0830",timeoutTicks=2400)
+    public static void theFlashlightThatDiesInTheLoungeComesBackOnInTheAir(GameTestHelper h){
+        dark=new Fixture(h);var f=dark;
+        f.ready(()->{
+            var p=f.player("lake_dark");var b=f.base();var own=LiteraryVignettes.personal(f.data(),p.getUUID(),PLACE);own.putInt("Visit",2);own.putInt("Beat",1);
+            at(f,p,3.5,-23,-166);LakeHouse.reader(p,b,own);h.assertTrue(own.getBoolean("FlashlightOut"),"it dies in the lounge");
+            at(f,p,.5,-23,-166);for(int i=0;i<40;i++)LakeHouse.reader(p,b,own);h.assertTrue(own.getBoolean("FlashlightOut"),"and stays dead for as long as they are down there");
+            NativeTestPlayers.flush(p);NativeTestPlayers.messages(p);
+            at(f,p,6.5,0,-172.5);LakeHouse.reader(p,b,own);h.assertTrue(own.getBoolean("FlashlightOut"),"not the moment they are out of the water");
+            for(int i=0;i<12;i++)LakeHouse.reader(p,b,own);
+            NativeTestPlayers.flush(p);var said=NativeTestPlayers.messages(p).stream().filter(s->s.contains("flashlight")).toList();
+            h.assertTrue(!own.getBoolean("FlashlightOut")&&said.size()==1,"in the air it comes back on, and they are told once: "+said);
+            at(f,p,3.5,-23,-166);for(int i=0;i<4;i++)LakeHouse.reader(p,b,own);h.assertTrue(!own.getBoolean("FlashlightOut"),"it dies only once");
+            h.succeed();
+        });
+    }
+    /** 0.4.830: the hall of the pool is a dim, warm water one sees across: the dress that comes down through it was lost in one flat violet. */
+    @GameTest(template="empty",batch="lake_house_pool_water0830")
+    public static void theDressIsSeenComingDownThroughThePoolsWater(GameTestHelper h){
+        var dress=new Vec3(.5,-38,-174.5);
+        for(var eyes:List.of(new Vec3(2.9,-38.3,-170.6),new Vec3(-6,-38.5,-172),new Vec3(7,-39,-177),new Vec3(.5,-42.5,-173))){
+            var c=io.github.knaitoe.theoldesthouse.client.LakeWater.color(eyes,false);float light=c[0]*.3F+c[1]*.59F+c[2]*.11F,far=io.github.knaitoe.theoldesthouse.client.LakeWater.far(eyes,false);
+            h.assertTrue(far>eyes.distanceTo(dress)+2,"from "+eyes+" one sees farther than to the dress: "+far+" of "+eyes.distanceTo(dress));
+            h.assertTrue(c[0]>=c[1]&&c[1]>=c[2],"it is warm: "+Arrays.toString(c));h.assertTrue(light>.02F&&light<.1F,"and dim, but not black, behind a black dress: "+light);
+        }
+        for(var eyes:List.of(new Vec3(3,-38.3,-164),new Vec3(.5,-30,-174.5),new Vec3(.5,-23.4,-166))){
+            var c=io.github.knaitoe.theoldesthouse.client.LakeWater.color(eyes,false);var deep=io.github.knaitoe.theoldesthouse.client.LakeWater.color(-eyes.y);
+            h.assertTrue(Arrays.equals(c,deep)&&io.github.knaitoe.theoldesthouse.client.LakeWater.far(eyes,false)==io.github.knaitoe.theoldesthouse.client.LakeWater.far(-eyes.y),"in the passage's far end and on the floors above it is the lake's own: "+Arrays.toString(c)+" at "+eyes);
+        }
+        float before=io.github.knaitoe.theoldesthouse.client.LakeWater.far(new Vec3(3,-38.3,-163),false);
+        for(double z=-163;z>-175;z-=.25){float far=io.github.knaitoe.theoldesthouse.client.LakeWater.far(new Vec3(3,-38.3,z),false);h.assertTrue(Math.abs(far-before)<1.2F,"it opens up little by little on the way in: "+before+", then "+far+" at "+z);before=far;}
+        // The cedar room: a pale, close haze, and none outside its door.
+        var steam=new Vec3(6.5,-38.4,-165.5);var in=io.github.knaitoe.theoldesthouse.client.LakeWater.color(steam,false);
+        h.assertTrue(in[0]>in[2]&&in[0]*.3F+in[1]*.59F+in[2]*.11F>.1F&&io.github.knaitoe.theoldesthouse.client.LakeWater.far(steam,false)<=7,"in the cedar room there is steam: "+Arrays.toString(in));
+        // With every lamp on: clear from the front of the house to the back, and dark past its windows; and from outside it is seen a long way off.
+        for(var eyes:List.of(steam,dress,new Vec3(.5,-23.4,-163),new Vec3(-5,-17.4,-165))){
+            var c=io.github.knaitoe.theoldesthouse.client.LakeWater.color(eyes,true);h.assertTrue(io.github.knaitoe.theoldesthouse.client.LakeWater.far(eyes,true)>=30&&Math.max(c[0],Math.max(c[1],c[2]))<.08F,"lit, the rooms are clear and what is outside is dark: "+Arrays.toString(c)+" at "+eyes);
+        }
+        var garden=new Vec3(.5,-20,-150);h.assertTrue(Arrays.equals(io.github.knaitoe.theoldesthouse.client.LakeWater.color(garden,true),io.github.knaitoe.theoldesthouse.client.LakeWater.color(20))&&io.github.knaitoe.theoldesthouse.client.LakeWater.far(garden,true)>=20,"outside it is the lake's own water, and the house shows through it");
+        h.succeed();
+    }
+    private static Fixture pulled;
+    @AfterBatch(batch="lake_house_pulls0830") public static void pulledDone(ServerLevel ignored){if(pulled!=null){pulled.close();pulled=null;}}
+    /**
+     * 0.4.830: the pool draws whoever is in it down, and the hose holds whoever is at its end, in their own game. The server knows nothing of how fast a
+     * swimmer goes; every speed it sent put an end to theirs, four times a second.
+     */
+    @GameTest(template="empty",batch="lake_house_pulls0830",timeoutTicks=2400)
+    public static void theServerLeavesASwimmersSpeedToTheirOwnGame(GameTestHelper h){
+        pulled=new Fixture(h);var f=pulled;
+        f.ready(()->{
+            var p=f.player("lake_pulled");var b=f.base();var own=LiteraryVignettes.personal(f.data(),p.getUUID(),PLACE);var speed=new Vec3(.1,0,0);
+            own.putInt("Visit",3);own.putInt("Beat",2);at(f,p,LakeHouseInterior.POOL.getX()+.5,LakeHouseInterior.POOL.getY(),LakeHouseInterior.POOL.getZ()+.5);
+            for(int i=0;i<4;i++){p.setDeltaMovement(speed);p.hurtMarked=false;LakeHouse.reader(p,b,own);h.assertTrue(!p.hurtMarked&&p.getDeltaMovement().equals(speed),"in the pool, nothing is said to a swimmer about their speed: "+p.getDeltaMovement());}
+            own.putInt("Visit",2);own.putInt("Beat",1);p.setItemSlot(EquipmentSlot.HEAD,LakeHouseGear.lend(p,LakeHouseRegistry.HELMET.get()));at(f,p,4.5,-22,-146.5);
+            NativeTestPlayers.flush(p);NativeTestPlayers.messages(p);
+            for(int i=0;i<4;i++){p.setDeltaMovement(speed);p.hurtMarked=false;LakeHouse.reader(p,b,own);h.assertTrue(!p.hurtMarked&&p.getDeltaMovement().equals(speed),"nor beyond the end of the hose: "+p.getDeltaMovement());}
+            NativeTestPlayers.flush(p);
+            h.succeed();
+        });
+    }
+    /** 0.4.830: how the two of them pull: steadily, weaker than a swimmer who means to go the other way, and nowhere else. */
+    @GameTest(template="empty",batch="lake_house_draw0830")
+    public static void thePoolDrawsDownAndTheHoseHoldsAndNeitherJerks(GameTestHelper h){
+        var pool=Vec3.atBottomCenterOf(LakeHouseInterior.POOL);
+        for(double y=-43;y<=-38;y+=.5){var draw=io.github.knaitoe.theoldesthouse.client.LakePulls.pool(new Vec3(pool.x,y,pool.z));h.assertTrue(draw.y<0&&draw.y>=-.02&&draw.x==0&&draw.z==0,"over the pool and in it the water goes down: "+draw+" at "+y);}
+        for(var at:List.of(new Vec3(7,-39,-174),new Vec3(.5,-39,-171.3),new Vec3(3,-39,-166),new Vec3(.5,-30,-174.5),new Vec3(6.5,-40,-165.5)))h.assertTrue(io.github.knaitoe.theoldesthouse.client.LakePulls.pool(at).equals(Vec3.ZERO),"beside it, in the passage and above the hall it is still: "+at);
+        var r=new Vec3(pool.x,-42.9,pool.z);var v=Vec3.ZERO;int ticks=0;
+        for(;ticks<200&&r.y<-39.5;ticks++){v=swims(v.add(io.github.knaitoe.theoldesthouse.client.LakePulls.pool(r)),new Vec3(0,1,0));r=r.add(v);v=v.multiply(.9,.8,.9);}
+        h.assertTrue(ticks<60,"whoever looks up and swims is out of it in three seconds: "+ticks+" ticks");
+        var top=new Vec3(4.5,.8,-172.5);
+        for(var way:List.of(new Vec3(0,-.6,1).normalize(),new Vec3(-1,-1.2,0).normalize(),new Vec3(0,-1,0))){
+            h.assertTrue(io.github.knaitoe.theoldesthouse.client.LakePulls.hose(top.add(way.scale(LakeHouseDive.HOSE-.1))).equals(Vec3.ZERO),"within its reach the hose does not pull");
+            r=top.add(way.scale(LakeHouseDive.HOSE-3));v=way.scale(.18);double most=0,farthest=0;
+            for(int i=0;i<160;i++){
+                var was=v;var pull=io.github.knaitoe.theoldesthouse.client.LakePulls.hose(r);v=swims(v.add(pull),way);most=Math.max(most,pull.length());
+                r=r.add(v);v=v.multiply(.9,.8,.9);farthest=Math.max(farthest,r.distanceTo(top));
+            }
+            h.assertTrue(farthest<LakeHouseDive.HOSE+1.5&&r.distanceTo(top)>LakeHouseDive.HOSE-.5,"whoever swims on is held where it ends: "+r.distanceTo(top)+", at the most "+farthest);
+            h.assertTrue(most<=.1,"and never thrown back: "+most);
+        }
+        h.succeed();
+    }
+    /**
+     * 0.4.830: "The chair is dry. Air catches in your lungs." was never read: the game says how to get up again a tick after somebody sits down, in the
+     * same place on the screen. It says so once the House's line has been read.
+     */
+    @GameTest(template="empty",batch="lake_house_line0830",timeoutTicks=100)
+    public static void whatTheHouseSaysOfASeatIsReadBeforeHowToGetUpAgain(GameTestHelper h){
+        int read=Dialogue.noticed("The chair is dry. Air catches in your lungs.");
+        h.assertTrue(Dialogue.waits("mount.onboard",true,read-1),"the game's line on getting up waits for a line of the House's that has just been said");
+        h.assertTrue(!Dialogue.waits("mount.onboard",true,10),"but not for one that is going already");
+        h.assertTrue(!Dialogue.waits("mount.onboard",false,read),"nor for a line of the game's own");
+        h.assertTrue(!Dialogue.waits("block.minecraft.bed.occupied",true,read),"and what the game has to say of something else is said at once");
+        h.succeed();
+    }
+    /**
+     * 0.4.830: down the stair behind the wardrobe the flashlight's beam ran along with the steps, ten blocks off, and a swimmer with a light in their
+     * hand could not see the wall beside them. The light hangs where the beam lands, and never farther off than lets them see what is round them.
+     */
+    @AfterBatch(batch="lake_house_beam0830") public static void beamDone(ServerLevel l){if(beam!=null){beam.close();beam=null;}}
+    private static Fixture beam;
+    @GameTest(template="empty",batch="lake_house_beam0830",timeoutTicks=2400)
+    public static void theFlashlightAlsoLightsWhatIsRoundTheSwimmer(GameTestHelper h){
+        var f=beam=new Fixture(h);var p=f.player("lake_beam");p.setItemInHand(InteractionHand.MAIN_HAND,LakeHouseGear.lend(p,LakeHouseRegistry.FLASHLIGHT.get()));
+        f.ready(()->{
+            at(f,p,.45,-28.9,-172.1);p.setForcedPose(net.minecraft.world.entity.Pose.SWIMMING);p.setYRot(0);p.setXRot(45);p.tickCount=2;LakeHouseDive.light(p);
+            var far=LakeHouseDive.lightAt(p.getUUID());h.assertTrue(far!=null,"the beam has put its light somewhere down the stair");
+            double off=far.getCenter().distanceTo(p.getEyePosition());h.assertTrue(off<=6.9,"near enough that the walls beside them are not black: "+off+" blocks away");
+            p.setYRot(-90);p.setXRot(0);p.tickCount=4;LakeHouseDive.light(p);
+            var near=LakeHouseDive.lightAt(p.getUUID());h.assertTrue(near!=null&&near.getX()==f.base().getX()+1,"and at the wall, where they hold it on the wall: "+near.subtract(f.base()));h.succeed();
+        });
+    }
+    /**
+     * 0.4.830: whoever goes down in Tess's place is drawn as they are. They were drawn swimming wherever their eyes were under water, so a friend who stood
+     * beside the diver in the cedar room seemed to lie there with both arms stretched out before the diver's face.
+     */
+    @AfterBatch(batch="lake_house_bearing0830") public static void bearingDone(ServerLevel l){if(bearing!=null){bearing.close();bearing=null;}}
+    private static Fixture bearing;
+    @GameTest(template="empty",batch="lake_house_bearing0830",timeoutTicks=2400)
+    public static void whoeverStandsInTheCedarRoomIsDrawnOnTheirFeet(GameTestHelper h){
+        var f=bearing=new Fixture(h);
+        f.ready(()->{
+            var p=f.player("lake_bearing");at(f,p,6.5,-40,-164.5);
+            h.assertTrue(p.isEyeInFluid(net.minecraft.tags.FluidTags.WATER)&&LakeHousePairs.bearing(p)==0,"on their feet on its floor, with the water over their head: "+LakeHousePairs.bearing(p));
+            p.setPose(net.minecraft.world.entity.Pose.SWIMMING);h.assertTrue(LakeHousePairs.bearing(p)==2,"swimming when they swim");
+            at(f,p,1,0,-15);p.setPose(net.minecraft.world.entity.Pose.STANDING);h.assertTrue(LakeHousePairs.bearing(p)==0,"on the dock on their feet as well");
+            var canoe=f.out.getEntitiesOfClass(LakeHouseCanoe.class,LakeHouse.box(f.base()),c->p.getUUID().equals(c.owner())).getFirst();
+            h.assertTrue(p.startRiding(canoe)&&LakeHousePairs.bearing(p)==1,"and sitting in the canoe");h.succeed();
+        });
+    }
     private static Fixture ways;
     @AfterBatch(batch="lake_house_ways0830") public static void waysDone(ServerLevel ignored){if(ways!=null){ways.close();ways=null;}}
     /**

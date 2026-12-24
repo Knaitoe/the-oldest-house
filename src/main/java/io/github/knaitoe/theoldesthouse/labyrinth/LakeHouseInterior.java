@@ -15,7 +15,7 @@ import static io.github.knaitoe.theoldesthouse.labyrinth.LakeHouseFittingBlock.K
 /**
  * The rooms of the drowned house; everything in them but the chairs is wet.
  * <p>0.4.830: laid out anew, for the stair filled the hall from wall to wall in front of the only openings into the study and the kitchen, and
- * nobody could come to them, to the wardrobe or to anything below. On both storeys the front room and the back room of a side now open into
+ * nobody could come to them, to the wardrobe or to anything below. On both floors the front room and the back room of a side now open into
  * each other beside the hall, and the back bedrooms open off the head of the stair. The wardrobe in the study stands before the space under that stair, where
  * a second flight goes down the other way, thirty half steps under the hall, to a passage, the pool and the sauna.
  */
@@ -29,6 +29,10 @@ public final class LakeHouseInterior {
     static final Vec3 WARDROBE_FACE=new Vec3(-3.05,-24.1,-177);
     /** Half way down the stair behind it. */
     static final Vec3 STAIR_BELOW=new Vec3(.5,-30.5,-171.5);
+    /** The pool from its floor to the ceiling of the hall it is in, from the base: the water in it goes down. */
+    public static final AABB BASIN=new AABB(-4,-44,-176,5,-35.5,-172);
+    /** The cedar room within its walls, from the base. */
+    public static final AABB SAUNA_ROOM=new AABB(5,-40,-168,9,-37,-162);
     /** The lower stair's treads, each two of its thirty half steps: the first is level with the floor behind the wardrobe. */
     public static final int TREADS=15,FIRST_TREAD_Z=-177,FIRST_TREAD_Y=-26;
     private record Lamp(BlockPos at,Direction facing){}
@@ -46,7 +50,7 @@ public final class LakeHouseInterior {
     private static void prop(ServerLevel l,BlockPos b,int x,int y,int z,LakeHouseFittingBlock.Kind k,Direction d){at(l,b,x,y,z,LakeHouseFittingBlock.of(k,d));}
 
     /** Whether somebody is in the cedar room, whose door is on the passage; relative to the base. */
-    static boolean inSauna(Vec3 r){return r.x>=5&&r.x<9&&r.y>=-40&&r.y<-37&&r.z>=-168&&r.z<-162;}
+    static boolean inSauna(Vec3 r){return SAUNA_ROOM.contains(r);}
     /** Sets the wardrobe before its opening, or takes it away. */
     static void wardrobe(ServerLevel l,BlockPos b,boolean there){
         for(var rel:WARDROBE_CELLS)l.setBlock(b.offset(rel),there?LakeHouseFittingBlock.of(WARDROBE,Direction.WEST):Blocks.WATER.defaultBlockState(),Block.UPDATE_CLIENTS|Block.UPDATE_SUPPRESS_DROPS);
@@ -67,14 +71,14 @@ public final class LakeHouseInterior {
 
     public static void build(ServerLevel l,BlockPos b){
         var water=Blocks.WATER.defaultBlockState();var floor=LakeHouseRegistry.FLOOR.get().defaultBlockState();var wall=LakeHouseRegistry.WALL.get().defaultBlockState();
-        for(int storey:new int[]{-25,-19}){
-            fill(l,b,-8,storey-1,-162,8,storey-1,-178,floor);fill(l,b,-8,storey,-162,8,storey+4,-178,water);
+        for(int at:new int[]{-25,-19}){
+            fill(l,b,-8,at-1,-162,8,at-1,-178,floor);fill(l,b,-8,at,-162,8,at+4,-178,water);
             // A hall three wide from the front to the back, and two rooms to each side of it.
-            for(int x:new int[]{-2,2})fill(l,b,x,storey,-162,x,storey+4,-178,wall);
-            for(int x:new int[]{-8,3})fill(l,b,x,storey,-170,x+5,storey+4,-170,wall);
+            for(int x:new int[]{-2,2})fill(l,b,x,at,-162,x,at+4,-178,wall);
+            for(int x:new int[]{-8,3})fill(l,b,x,at,-170,x+5,at+4,-170,wall);
             // The front rooms open off the hall, and beside its walls into the rooms behind them.
-            for(int x:new int[]{-2,2})fill(l,b,x,storey,-164,x,storey+1,-165,water);
-            for(int x:new int[]{-4,3})fill(l,b,x,storey,-170,x+1,storey+1,-170,water);
+            for(int x:new int[]{-2,2})fill(l,b,x,at,-164,x,at+1,-165,water);
+            for(int x:new int[]{-4,3})fill(l,b,x,at,-170,x+1,at+1,-170,water);
         }
         // Upstairs the back rooms also open off the landing.
         for(int x:new int[]{-2,2})fill(l,b,x,-19,-177,x,-18,-178,water);

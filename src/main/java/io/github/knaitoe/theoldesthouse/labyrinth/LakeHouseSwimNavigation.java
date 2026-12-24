@@ -51,6 +51,13 @@ public final class LakeHouseSwimNavigation {
         return new Route(goal,points);
     }
     public static void forget(LiteraryActor a){ROUTES.remove(a);GOALS.remove(a);}
+    /**
+     * 0.4.830: sends her a way whose turns are known ({@link LakeHouseWays}), at most {@code maximum} blocks every five ticks. Given again every five
+     * ticks, from where she has got to.
+     */
+    static void along(LiteraryActor a,java.util.List<Vec3> turns,double maximum){
+        ROUTES.put(a,new Route(turns.getLast(),new ArrayDeque<>(turns)));move(a,turns.getLast(),maximum);
+    }
     /** Sends her toward a point, at most {@code maximum} blocks every five ticks; she covers it a tick at a time ({@link #tick}). */
     public static void move(LiteraryActor a,Vec3 goal,double maximum){GOALS.put(a,new Goal(goal,maximum/5,a.level().getGameTime()+6));}
     /** Whether she has somewhere to be and is not there yet. */

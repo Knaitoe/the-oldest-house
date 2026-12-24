@@ -15,6 +15,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -24,7 +25,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
  * The lake house in pairs (owner, October 28; docs/LAKE_HOUSE_PAIRS_0_4_156.md). A second reader inhabits Tess's role. To
  * the diver they look like Tess, or the young man in her place, by the diver's own partner. The house they swim through is
  * the diver's: its lights, the dresses, the figure and the dawn after staying are shown to both. Tess's lines come to the
- * partner as grey prompts to say in their own words, or not; Tess herself stays away while they are there. Each picks up
+ * partner as gray prompts to say in their own words, or not; Tess herself stays away while they are there. Each picks up
  * their own lent gear, and either may mind the compressor. When the diver's ending lands, the partner has an account of
  * their own, from Tess's side, and its Witness credit.
  * <p>Who goes down with whom is chosen by {@link SceneInstances} (the second reader joins the first, a third gets a copy
@@ -61,6 +62,8 @@ public final class LakeHousePairs {
         if(!a.isAlive()||a.isSpectator()||!b.isAlive()||b.isSpectator()||!LakeHouse.inside(a)||!LakeHouse.inside(b))return false;
         return Objects.equals(LakeHouse.readerBase(a),LakeHouse.readerBase(b));
     }
+    /** How whoever goes down in Tess's place is drawn (client.LakePartnerLook), in the poses Tess has herself: 1 sitting in the canoe, 2 swimming, 0 on their feet. */
+    public static int bearing(Player p){return p.getVehicle() instanceof LakeHouseCanoe?1:p.isVisuallySwimming()?2:0;}
     /** Whether a viewer is the partner of an actor's or display's owner, so they see what the diver sees. */
     public static boolean sharesWith(ServerPlayer viewer,UUID owner){return owner.equals(SceneInstances.diverOf(LabyrinthData.get(viewer.server),viewer.getUUID()));}
     /** Not dealt the lake while their diver is online but somewhere else. A diver who is offline leaves the partner the choice at the door. */
@@ -117,7 +120,7 @@ public final class LakeHousePairs {
                 ?"You are on the raft, by the compressor "+as.name+" keeps going while "+diver+" goes down. You have "+their+" flashlight."
                 :"You are on the dock, where "+as.name+" waits for "+diver+". You have "+their+" flashlight.").withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),false);
     }
-    /** Tess's line, offered to the partner in grey to say or not. */
+    /** Tess's line, offered to the partner in gray to say or not. */
     public static void prompt(ServerPlayer partner,String text){
         var as=LakeHousePartner.of(story(partner));
         partner.displayClientMessage(Component.literal(as.name+" might say: “"+text+"”").withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),false);
@@ -145,18 +148,18 @@ public final class LakeHousePairs {
         var diver=p.server.getPlayerList().getPlayer(diverId);boolean together=diver!=null&&together(p,diver);
         // Visits are the diver's: a partner arriving with them keeps step.
         own.putInt("Visit",story.getInt("Visit"));if(!own.getBoolean("Ready"))own.putInt("Beat",story.getInt("Beat"));
-        HousePackets.send(p,new LakeHouseViewPayload(1|(story.getBoolean("Lit")?2:0)|(LakeHouse.STAYED.equals(story.getString("Outcome"))?4:0)));
+        HousePackets.send(p,new LakeHouseViewPayload(LakeHouseStory.view(story)));
         if(own.getInt("Finish")>0){LakeHouseStory.finishTick(p,b,own);return true;}
         if(together&&own.getInt("T")%20==5){var look=new LakePartnerPayload(p.getUUID(),diverId,as.role);HousePackets.send(p,look);HousePackets.send(diver,look);}
         boolean talking=together&&!p.isEyeInFluid(FluidTags.WATER)&&p.distanceToSqr(diver)<144;
         if(talking&&!own.getBoolean(INTRO)){
             own.putBoolean(INTRO,true);
             String pronoun=as==LakeHousePartner.Partner.THEO?"His":"Her";
-            p.displayClientMessage(Component.literal("To "+diver.getGameProfile().getName()+", you are "+as.name+". "+pronoun+" lines come to you in grey: say them in your own words, or don't.").withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),false);
+            p.displayClientMessage(Component.literal("To "+diver.getGameProfile().getName()+", you are "+as.name+". "+pronoun+" lines come to you in gray: say them in your own words, or don't.").withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),false);
         }
         if(talking&&story.getBoolean("Ready")&&story.getInt("Visit")>story.getInt("EndVisit")&&!own.getBoolean(GOODBYE)){own.putBoolean(GOODBYE,true);prompt(p,goodbye(story.getString("Outcome")));}
         if(LakeHouse.empty(p))return true;
-        var r=p.position().subtract(Vec3.atLowerCornerOf(b));boolean inside=LakeHouseStory.withinWalls(r);
+        var r=p.position().subtract(Vec3.atLowerCornerOf(b));boolean inside=LakeHouse.within(r);
         var view=story.copy();view.putInt("T",own.getInt("T"));LakeHouseStory.lightView(p,b,view,inside);
         if(own.getBoolean("Ready"))return true;
         int visit=Math.max(1,story.getInt("Visit"));
@@ -197,7 +200,7 @@ public final class LakeHousePairs {
         String diver=own.getString(DIVER_NAME);
         return switch(own.getString("Outcome")){
             case LakeHouse.SAID_HELLO->"You come up beside "+diver+" into an empty lake. There is no roof beneath the water.";
-            case LakeHouse.STAYED->"It is getting light. "+diver+" is lying on the raft beside you, wet through.";
+            case LakeHouse.STAYED->"It is getting light. "+diver+" is on the raft beside you, wet through.";
             default->"From the raft you can still see it, lit all the way down.";
         };
     }

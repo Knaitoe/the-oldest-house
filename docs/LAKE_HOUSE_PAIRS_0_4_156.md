@@ -21,8 +21,8 @@ The lake house now has copies, like the private scenes (`docs/SCENE_COPIES_0_4_1
 
 - **How the partner looks.** To the diver, the partner is Tess, or the young man in her place, or Tess as a friend, whichever the diver's read chose. The partner sees themselves that way in third person too. The figure follows the player exactly: where they stand, which way they face, their stride, sitting in the canoe and swimming. Their own name and skin are not shown. Nobody else is ever near enough to see them, since each pair has its own lake.
 - **Tess stays away.** With a partner there, Tess does not come. If she had already come for the diver alone, she leaves without a word (no "I'll watch the compressor"), vanishing as soon as the diver looks away. If the partner leaves partway through a visit, Tess comes back for the rest of it, out of the diver's sight. She has to on the helmet visit, where somebody has to mind the compressor.
-- **Tess's lines come to the partner in grey,** to say in their own words or not:
-  - On meeting, once: "To <diver>, you are Tess. Her lines come to you in grey: say them in your own words, or don't."
+- **Tess's lines come to the partner in gray,** to say in their own words or not:
+  - On meeting, once: "To <diver>, you are Tess. Her lines come to you in gray: say them in your own words, or don't."
   - Each visit, on the dock, Tess's greeting for that visit, for example: "Tess might say: “I didn't think a first date would come with a culvert. We can go through that tunnel. But if there's something down there, let's not ask how.”"
   - Whenever Tess would speak to the diver (when the diver tests the rule, for example), the line goes to the partner instead of the diver.
   - On the visit after the ending, Tess's goodbye for that ending.

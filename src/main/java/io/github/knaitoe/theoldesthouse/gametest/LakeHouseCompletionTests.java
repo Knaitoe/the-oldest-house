@@ -261,7 +261,7 @@ public final class LakeHouseCompletionTests {
             h.runAfterDelay(1,()->step[0].run());
         };step[0].run();
     }
-    private static java.util.function.Predicate<LiteraryActor> tessSwims(){return a->LiteraryActor.lakePartner(a.role())&&(a.phase()==2||a.phase()==6);}
+    private static java.util.function.Predicate<LiteraryActor> tessSwims(){return a->LiteraryActor.lakePartner(a.role())&&(a.phase()==2||a.phase()==6||a.phase()==3&&a.isUnderWater());}
     private static LakeHouseCanoe canoeOf(LakeHouseTests.Fixture f,ServerPlayer p){return f.out.getEntitiesOfClass(LakeHouseCanoe.class,LakeHouse.box(f.base()),c->p.getUUID().equals(c.owner())).getFirst();}
     private static boolean hasCanoe(LakeHouseTests.Fixture f,ServerPlayer p){return !f.out.getEntitiesOfClass(LakeHouseCanoe.class,LakeHouse.box(f.base()),c->p.getUUID().equals(c.owner())).isEmpty();}
     private static List<Vec3> toTheRaft(BlockPos b){
@@ -310,14 +310,14 @@ public final class LakeHouseCompletionTests {
             });
         }));
     }
-    /** Takes a reader along a way under water a tick at a time, as they would swim it, looking where they go. */
+    /** Takes a reader along a way under water a tick at a time, as they would swim it, looking where they go. Their breath is the scene's affair, and not looked at here. */
     private static void swim(GameTestHelper h,LakeHouseTests.Fixture f,ServerPlayer p,List<Vec3> way,double perTick,java.util.function.Consumer<Vec3> each,Runnable then){
         int[] leg={0};Runnable[] step=new Runnable[1];
         step[0]=()->{
             if(leg[0]>=way.size()){then.run();return;}
             var to=way.get(leg[0]);var here=p.position().subtract(Vec3.atLowerCornerOf(f.base()));var d=to.subtract(here);var go=d.length()<=perTick?d:d.normalize().scale(perTick);
             if(d.length()<=perTick)leg[0]++;
-            var next=here.add(go);at(f,p,next.x,next.y,next.z,d.horizontalDistance()<.01?p.getYRot():(float)Math.toDegrees(Math.atan2(-d.x,d.z)));
+            var next=here.add(go);p.setAirSupply(p.getMaxAirSupply());at(f,p,next.x,next.y,next.z,d.horizontalDistance()<.01?p.getYRot():(float)Math.toDegrees(Math.atan2(-d.x,d.z)));
             each.accept(d.length()<1e-6?Vec3.ZERO:d.normalize());h.runAfterDelay(1,()->step[0].run());
         };step[0].run();
     }
@@ -409,6 +409,171 @@ public final class LakeHouseCompletionTests {
             await(h,400,()->LakeHouseTess.actor(p,own(f,p))!=null,()->"Tess is there on the first visit",tessRoof,()->
                 comesDown(h,f,p,"the ridge",new Vec3(2.499,-2.484,-169.084),new Vec3(3,-10,-161),()->
                 comesDown(h,f,p,"the eaves",new Vec3(3.401,-12.485,-159.722),new Vec3(.5,-22.8,-156.8),()->{tessRoof.run();h.succeed();})));
+        }));
+    }
+    /** How a reader swims from the study down to the pool, back up and to under the roof, from the scene's base. */
+    private static final List<Vec3> TO_THE_POOL=List.of(new Vec3(-5.4,-24,-176.6),new Vec3(-2.4,-24.2,-177),new Vec3(.3,-24.6,-176.9),new Vec3(.5,-25.2,-175.2),new Vec3(.5,-37.2,-163.4),
+        new Vec3(.7,-38.4,-162.4),new Vec3(2.9,-38.6,-164.2),new Vec3(2.95,-38.7,-170.2),new Vec3(1.6,-38.6,-172.2),new Vec3(.5,-38.6,-174.5)),
+        UNDER_THE_ROOF=List.of(new Vec3(1.6,-38.6,-171.6),new Vec3(2.9,-38.7,-170.2),new Vec3(2.9,-38.4,-164.2),new Vec3(2.2,-37.6,-162.6),new Vec3(.6,-36.4,-163.4),new Vec3(.5,-25.4,-174.8),
+        new Vec3(.2,-24.5,-176.9),new Vec3(-2.4,-24.2,-177),new Vec3(-4.8,-23.9,-176),new Vec3(-3.5,-24.1,-170),new Vec3(-3.3,-23.9,-164.8),new Vec3(.5,-23.9,-164.3),new Vec3(.5,-23.4,-168.4),
+        new Vec3(.5,-21.6,-171.4),new Vec3(.5,-18.4,-171.9),new Vec3(.5,-17.4,-172.6),new Vec3(.5,-12.4,-173),new Vec3(-3,-12.3,-170.5));
+    /** Whether a reader has somebody by them: near, and nothing between the two. */
+    private static boolean by(LakeHouseTests.Fixture f,ServerPlayer p,LiteraryActor a){
+        return a.distanceTo(p)<5&&f.out.clip(new net.minecraft.world.level.ClipContext(p.getEyePosition(),a.position().add(0,.3,0),net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,p)).getType()==HitResult.Type.MISS;
+    }
+    private static Runnable tessWays;
+    @AfterBatch(batch="lake_house_tess_ways0830") public static void tessWaysDone(ServerLevel l){if(tessWays!=null){tessWays.run();tessWays=null;}}
+    /**
+     * 0.4.830: the scene took the house for its two floors only. A reader on the hidden stair, by the pool or under the roof was outside it, so
+     * Tess left by the front door to follow them, came in again, and left again, twenty blocks away from the pool where she "points up". She goes
+     * wherever in the house her reader goes, and keeps up.
+     */
+    @GameTest(template="empty",batch="lake_house_tess_ways0830",timeoutTicks=6000)
+    public static void tessKeepsWithTheReaderToThePoolAndUnderTheRoof(GameTestHelper h){
+        var f=new LakeHouseTests.Fixture(h);var p=f.player("lake_tess_ways");p.setItemSlot(EquipmentSlot.CHEST,LakeHouseGear.lend(p,LakeHouseRegistry.TANKS.get()));
+        tessWays=once(f::close);
+        f.ready(()->SceneReady.whenTicking(h,f.out,f.held(),600,()->{
+            var b=f.base();at(f,p,.5,0,-14.5);
+            await(h,400,()->LakeHouseTess.actor(p,own(f,p))!=null,()->"Tess is there",tessWays,()->{
+                var tess=LakeHouseTess.actor(p,own(f,p));var o=own(f,p);o.putInt("Visit",3);o.putInt("Beat",2);
+                h.assertTrue(LakeHouseStory.click(p,b,LakeHouseInterior.CLOSET,o),"the wardrobe in the study swings away");LiteraryVignettes.save(f.data(),p.getUUID(),PLACE,o);
+                at(f,p,-4.6,-23.9,-172.6);tess.appearance(tess.role(),2);tess.moveTo(b.getX()-3.4,b.getY()-24.4,b.getZ()-169.8,0,0);
+                var watch=new CastConduct(h,f.out,LakeHouse.box(b),()->List.of(p)).swimming(tessSwims());Runnable done=once(()->{watch.close();f.close();});tessWays=done;
+                int[] far={0};String[] first={""};
+                java.util.function.Consumer<Vec3> look=way->{if(tess.distanceTo(p)>8&&far[0]++==0)first[0]=where(b,p,tess);};
+                swim(h,f,p,TO_THE_POOL,.22,look,()->await(h,200,()->by(f,p,tess),()->"down by the pool she is with the reader; "+where(b,p,tess)+"; first left behind when "+first[0],done,()->
+                    swim(h,f,p,UNDER_THE_ROOF,.22,look,()->await(h,200,()->by(f,p,tess),()->"under the roof she is with the reader; "+where(b,p,tess)+"; first left behind when "+first[0],done,()->{
+                        try{h.assertTrue(far[0]<40,"she keeps up with the reader: "+far[0]+" ticks more than eight blocks away, first when "+first[0]);watch.assertClean("the lake house, Tess to the pool and under the roof");}finally{done.run();}
+                        h.succeed();
+                    }))));
+            });
+        }));
+    }
+    private static String where(BlockPos b,ServerPlayer p,LiteraryActor a){var o=Vec3.atLowerCornerOf(b);return "she is at "+a.position().subtract(o)+", the reader at "+p.position().subtract(o);}
+    private static Runnable tessLit;
+    @AfterBatch(batch="lake_house_tess_lit0830") public static void tessLitDone(ServerLevel l){if(tessLit!=null){tessLit.run();tessLit=null;}}
+    /**
+     * 0.4.830: when the lamps come on she goes up, from the sauna's door as from anywhere, and waits outside the dressing room. A reader who then
+     * leaves by the front door wakes on the raft, and so does she, as her own account has it: she used to stay in the upstairs hall for good.
+     */
+    @GameTest(template="empty",batch="lake_house_tess_lit0830",timeoutTicks=6000)
+    public static void tessGoesUpWhenTheLampsComeOnAndHomeWithTheReader(GameTestHelper h){
+        var f=new LakeHouseTests.Fixture(h);var p=f.player("lake_tess_lit");p.setItemSlot(EquipmentSlot.CHEST,LakeHouseGear.lend(p,LakeHouseRegistry.TANKS.get()));
+        tessLit=once(f::close);
+        f.ready(()->SceneReady.whenTicking(h,f.out,f.held(),600,()->{
+            var b=f.base();at(f,p,.5,0,-14.5);
+            await(h,400,()->LakeHouseTess.actor(p,own(f,p))!=null&&hasCanoe(f,p),()->"Tess and the canoe are there",tessLit,()->{
+                var tess=LakeHouseTess.actor(p,own(f,p));var o=own(f,p);o.putInt("Visit",4);o.putInt("Beat",3);o.putBoolean("SawPool",true);
+                h.assertTrue(LakeHouseStory.click(p,b,LakeHouseInterior.CLOSET,o),"the wardrobe in the study swings away");LiteraryVignettes.save(f.data(),p.getUUID(),PLACE,o);
+                at(f,p,6.4,-38.9,-165.5);tess.moveTo(b.getX()+3,b.getY()-38.6,b.getZ()-164.4,0,0);
+                await(h,400,()->own(f,p).getBoolean("Lit"),()->"the lamps come on",tessLit,()->
+                await(h,600,()->tess.position().distanceTo(Vec3.atLowerCornerOf(b).add(.5,-18.8,-165.5))<2.5,()->"she waits upstairs, outside the dressing room; "+where(b,p,tess),tessLit,()->{
+                    at(f,p,.5,-24,-164);
+                    swim(h,f,p,List.of(new Vec3(.5,-24.3,-157.5)),.2,way->{},()->
+                    await(h,300,()->own(f,p).getBoolean("Ready")&&own(f,p).getInt("Finish")==0,()->"the story ends, and they wake on the raft",tessLit,()->
+                    await(h,60,()->{var a=LakeHouseTess.actor(p,own(f,p));return a!=null&&a.getY()>b.getY()-1.5&&a.distanceTo(p)<5;},()->"she is on the raft with them; "+where(b,p,tess),tessLit,()->{
+                        var canoe=canoeOf(f,p);canoe.moveTo(b.getX()+1.6,b.getY()-.35,b.getZ()-173.5,180,0);h.assertTrue(p.startRiding(canoe),"the reader gets into their canoe");
+                        await(h,300,()->{var a=LakeHouseTess.actor(p,own(f,p));return a!=null&&a.getVehicle()==canoe;},()->"and she gets in behind them; "+where(b,p,tess),tessLit,()->{tessLit.run();h.succeed();});
+                    })));
+                }));
+            });
+        }));
+    }
+    private static Runnable wakes;
+    @AfterBatch(batch="lake_house_wakes0830") public static void wakesDone(ServerLevel l){if(wakes!=null){wakes.run();wakes=null;}}
+    /**
+     * 0.4.830: "From the raft you can still see it, lit all the way down", and "It feels like dawn": whoever wakes on the raft is turned to what they are
+     * told of, and has Tess before them, not at their elbow with one arm across the edge of the screen.
+     */
+    @GameTest(template="empty",batch="lake_house_wakes0830",timeoutTicks=3000)
+    public static void whoeverWakesOnTheRaftIsTurnedToWhatTheyAreToldOf(GameTestHelper h){
+        var f=new LakeHouseTests.Fixture(h);var p=f.player("lake_wakes");wakes=once(f::close);
+        f.ready(()->SceneReady.whenTicking(h,f.out,f.held(),600,()->{
+            var b=f.base();at(f,p,.5,0,-14.5);
+            await(h,400,()->LakeHouseTess.actor(p,own(f,p))!=null,()->"Tess is there",wakes,()->{
+                var tess=LakeHouseTess.actor(p,own(f,p));
+                for(var ending:List.of(LakeHouse.LEFT_THE_LIGHTS_ON,LakeHouse.STAYED)){
+                    var o=own(f,p);o.putInt("Visit",4);o.putInt("Beat",4);o.putInt("EndVisit",4);o.putBoolean("Ready",true);o.putString("Outcome",ending);o.putBoolean("Lit",ending.equals(LakeHouse.LEFT_THE_LIGHTS_ON));o.putInt("Finish",70);o.putBoolean("FinishMoved",false);
+                    LiteraryVignettes.save(f.data(),p.getUUID(),PLACE,o);at(f,p,.5,-24,-158);tess.moveTo(b.getX()+1,b.getY()-18.8,b.getZ()-166.4,0,0);
+                    // The game goes on between one turn of the scene and the next: they are out of the water, and on their feet.
+                    for(int n=0;n<6;n++){readTick(f,p,5);if(own(f,p).getBoolean("FinishMoved")){p.setForcedPose(null);p.setPose(Pose.STANDING);p.refreshDimensions();}p.baseTick();}
+                    var r=p.position().subtract(Vec3.atLowerCornerOf(b));h.assertTrue(LakeHouse.onRaft(r)&&f.out.noCollision(p),ending+": they wake on the raft; at "+r);
+                    var look=p.getLookAngle();
+                    if(ending.equals(LakeHouse.STAYED))h.assertTrue(look.x>.9,"it feels like dawn, and they are turned to where it is getting light: "+look);
+                    else{var at=p.getEyePosition().add(look.scale((p.getEyeY()-b.getY()+.1)/-look.y)).subtract(Vec3.atLowerCornerOf(b));
+                        h.assertTrue(look.z>.4&&look.y<-.4&&at.z>-170,"they can still see it, and are turned to it, over the raft's edge: "+look+", from "+r);}
+                    var to=tess.getEyePosition().subtract(p.getEyePosition());double off=Math.abs(net.minecraft.util.Mth.wrapDegrees(Math.toDegrees(Math.atan2(-to.x,to.z))-p.getYRot()));
+                    h.assertTrue(LakeHouse.onRaft(tess.position().subtract(Vec3.atLowerCornerOf(b)))&&f.out.noCollision(tess)&&off<48&&to.horizontalDistance()>1.4&&to.horizontalDistance()<3,ending+": Tess is before them, where they see her: "+where(b,p,tess)+", "+off+" degrees off");
+                }
+                wakes.run();h.succeed();
+            });
+        }));
+    }
+    private static Runnable tessAfter;
+    @AfterBatch(batch="lake_house_tess_after0830") public static void tessAfterDone(ServerLevel l){if(tessAfter!=null){tessAfter.run();tessAfter=null;}}
+    /**
+     * 0.4.830: whoever puts a hand on the figure comes up in the empty lake, and Tess with her last words has to be able to find them there. Her body
+     * stayed behind in the drowned house, saved, and the scene waited for it to be loaded again for as long as the reader came.
+     */
+    @GameTest(template="empty",batch="lake_house_tess_after0830",timeoutTicks=3000)
+    public static void tessIsNotLeftInTheHouseWhenTheReaderComesUpInTheEmptyLake(GameTestHelper h){
+        var f=new LakeHouseTests.Fixture(h);empty(f);var end=LakeHouse.emptyBase(f.in.getServer());f.lease.hold(f.out,new AABB(Vec3.atLowerCornerOf(end.offset(-6,-1,-23)),Vec3.atLowerCornerOf(end.offset(6,8,8))));
+        var p=f.player("lake_tess_after");p.setItemSlot(EquipmentSlot.CHEST,LakeHouseGear.lend(p,LakeHouseRegistry.TANKS.get()));tessAfter=once(f::close);
+        f.ready(()->SceneReady.whenTicking(h,f.out,f.held(),600,()->{
+            var b=f.base();at(f,p,.5,0,-14.5);
+            await(h,400,()->LakeHouseTess.actor(p,own(f,p))!=null,()->"Tess is there",tessAfter,()->{
+                var tess=LakeHouseTess.actor(p,own(f,p));at(f,p,-3,-18,-164.5);tess.moveTo(b.getX()+.5,b.getY()-18.8,b.getZ()-164.5,0,0);
+                var o=own(f,p);o.putInt("Visit",4);o.putInt("Beat",3);o.putBoolean("Lit",true);o.putBoolean("HelloStage",true);LakeHouseStory.complete(p,o,LakeHouse.SAID_HELLO);
+                await(h,300,()->LakeHouse.empty(p)&&own(f,p).getInt("Finish")==0,()->"the reader comes up in the empty lake",tessAfter,()->{
+                    h.assertTrue(tess.isRemoved()&&!own(f,p).hasUUID("Tess"),"nobody of theirs is left in the drowned house; "+where(b,p,tess));
+                    LakeHouseStory.depart(p);p.teleportTo(f.in,0,90,0,0,0);p.hasChangedDimension();
+                    p.teleportTo(f.out,end.getX()+.5,end.getY(),end.getZ()-3.5,0,0);p.hasChangedDimension();p.baseTick();LiteraryVignettes.onArrive(p,PLACE);
+                    await(h,200,()->LakeHouseTess.actor(p,own(f,p))!=null,()->"on a later visit she is at the empty lake",tessAfter,()->{
+                        var her=LakeHouseTess.actor(p,own(f,p));p.teleportTo(f.out,end.getX()+.5,end.getY(),end.getZ()-15.5,180,0);p.baseTick();
+                        await(h,300,()->own(f,p).getBoolean("GoodbyeSaid"),()->"and says her last words; "+where(end,p,her),tessAfter,()->{tessAfter.run();h.succeed();});
+                    });
+                });
+            });
+        }));
+    }
+    /** 0.4.830: under its roof one is in the house as well: once every lamp is on, one breathes there too. */
+    @GameTest(template="empty",batch="lake_house_eaves0830",timeoutTicks=800)
+    public static void theLitHouseBreathesForItsReaderUnderTheRoofToo(GameTestHelper h){
+        var f=new LakeHouseTests.Fixture(h);var p=f.player("lake_eaves");f.ready(()->{try{hello(f,p);
+            p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);p.setItemSlot(EquipmentSlot.HEAD,ItemStack.EMPTY);
+            for(var at:List.of(new Vec3(-4,-24,-173.5),new Vec3(5.5,-18,-166),new Vec3(.5,-12.3,-173),new Vec3(-4,-12.3,-170),new Vec3(.5,-39,-174))){
+                at(f,p,at.x,at.y,at.z);LakeHouseDive.setAir(p,20);LakeHouseDive.breathe(p,f.base());h.assertTrue(p.getAirSupply()>20,"the reader breathes at "+at);
+            }
+            h.succeed();
+        }finally{f.close();}});
+    }
+    private static Runnable tessPoints;
+    @AfterBatch(batch="lake_house_points0830") public static void tessPointsDone(ServerLevel l){if(tessPoints!=null){tessPoints.run();tessPoints=null;}}
+    /** 0.4.830: by the pool "Tess points up", and only where she is there to be seen doing it, for longer than the quarter of a second it used to be. */
+    @GameTest(template="empty",batch="lake_house_points0830",timeoutTicks=3000)
+    public static void onlySomebodyWhoIsThereCanPointUp(GameTestHelper h){
+        var f=new LakeHouseTests.Fixture(h);var p=f.player("lake_points");tessPoints=once(f::close);
+        f.ready(()->SceneReady.whenTicking(h,f.out,f.held(),600,()->{
+            var b=f.base();at(f,p,.5,0,-14.5);
+            await(h,400,()->LakeHouseTess.actor(p,own(f,p))!=null,()->"Tess is there",tessPoints,()->{
+                var tess=LakeHouseTess.actor(p,own(f,p));var o=own(f,p);o.putInt("Visit",3);o.putInt("Beat",2);LiteraryVignettes.save(f.data(),p.getUUID(),PLACE,o);
+                at(f,p,.5,-38.6,-174.5);NativeTestPlayers.flush(p);NativeTestPlayers.messages(p);readTick(f,p,5);NativeTestPlayers.flush(p);var alone=NativeTestPlayers.messages(p);
+                h.assertTrue(alone.stream().anyMatch(s->s.contains("A black dress is coming down"))&&alone.stream().noneMatch(s->s.contains("points up")),"with Tess up on the dock, nobody points: "+alone);
+                tess.appearance(tess.role(),2);tess.moveTo(b.getX()+2.5,b.getY()-38.6,b.getZ()-173,0,0);
+                await(h,40,tess::isInWater,()->"she is in the pool's hall",tessPoints,()->{
+                    var again=own(f,p);again.putBoolean("SawPool",false);LiteraryVignettes.save(f.data(),p.getUUID(),PLACE,again);readTick(f,p,5);NativeTestPlayers.flush(p);var both=NativeTestPlayers.messages(p);
+                    h.assertTrue(both.stream().anyMatch(s->s.contains("Tess points up")),"with Tess beside them, she does: "+both);
+                    int[] shown={0};Runnable[] look=new Runnable[1];look[0]=()->{
+                        if(tess.phase()==3){h.assertTrue(++shown[0]<90,"and has done with it after a while");h.runAfterDelay(1,()->look[0].run());return;}
+                        h.assertTrue(shown[0]>=40,"and is seen to for two seconds: "+shown[0]+" ticks");
+                        // In an opening between two rooms there is a lintel over her, too low to be upright under: she stays as she is, and out of the wall.
+                        var low=Vec3.atLowerCornerOf(b).add(2.5,-24.5,-164);tess.moveTo(low.x,low.y,low.z,90,0);at(f,p,.5,-24.4,-164);
+                        h.assertTrue(f.out.noCollision(tess,EntityDimensions.scalable(.6F,.6F).makeBoundingBox(low))&&!f.out.noCollision(tess,EntityDimensions.scalable(.6F,1.8F).makeBoundingBox(low)),"there is room for a swimmer there and none for somebody upright");
+                        LakeHouseTess.talk(p,tess,own(f,p));NativeTestPlayers.flush(p);h.assertTrue(NativeTestPlayers.messages(p).stream().anyMatch(s->s.contains("points upward")),"she answers there too");
+                        h.runAfterDelay(4,()->{h.assertTrue(f.out.noCollision(tess,tess.getBoundingBox()),"and is not in the wall; phase "+tess.phase()+" at "+tess.position().subtract(Vec3.atLowerCornerOf(b)));tessPoints.run();h.succeed();});
+                    };h.runAfterDelay(1,()->look[0].run());
+                });
+            });
         }));
     }
     /** A reader hangs in the water below her, she is on her way to them, and has got as far as {@code hers}: she goes on. */

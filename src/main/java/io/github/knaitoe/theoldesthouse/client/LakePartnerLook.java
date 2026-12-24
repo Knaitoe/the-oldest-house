@@ -1,7 +1,7 @@
 package io.github.knaitoe.theoldesthouse.client;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
-import io.github.knaitoe.theoldesthouse.labyrinth.LakeHouseCanoe;
+import io.github.knaitoe.theoldesthouse.labyrinth.LakeHousePairs;
 import io.github.knaitoe.theoldesthouse.labyrinth.LiteraryActor;
 import io.github.knaitoe.theoldesthouse.labyrinth.LiteraryRegistry;
 import io.github.knaitoe.theoldesthouse.network.LakePartnerPayload;
@@ -10,7 +10,6 @@ import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -57,8 +56,7 @@ public final class LakePartnerLook {
             figure.moveTo(player.getX(),player.getY(),player.getZ(),player.getYRot(),player.getXRot());figure.setCustomNameVisible(false);
             FIGURES.put(player.getUUID(),figure);
         }
-        // Sitting in the canoe, swimming, or on foot: the partner poses Tess has herself.
-        int phase=player.getVehicle() instanceof LakeHouseCanoe?1:player.isEyeInFluid(FluidTags.WATER)?2:0;
+        int phase=LakeHousePairs.bearing(player);
         if(figure.role()!=role||figure.phase()!=phase)figure.appearance(role,phase);
         return figure;
     }
