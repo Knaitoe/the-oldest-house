@@ -38,6 +38,7 @@
     "HouseDoorSwingMixin",
     "LevelRendererAccess",
     "ViewAreaAccess",
+    "ChatLinesAccess",
     "PeopleLightsBedMixin"
   ],
   "injectors": {

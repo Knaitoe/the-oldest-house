@@ -51,6 +51,21 @@ public final class WritingTests {
         helper.succeed();
     }
 
+    /**
+     * 0.4.830: the line over the hotbar has a row of its own, nine high and two more on either side; the chat's rows, nine each, come up from forty over the
+     * bottom of the screen, and from the third on they lay over it.
+     */
+    @GameTest(template = "empty")
+    public static void whatIsSaidOverTheHotbarStandsClearOfTheChat(GameTestHelper helper) {
+        for (int usual : new int[]{68, 78, 88}) for (int rows = 0; rows <= 10; rows++) {
+            int chat = rows == 0 ? 0 : 40 + 9 * rows, row = Dialogue.row(usual, chat);
+            helper.assertTrue(row - 7 >= chat, rows + " rows of chat reach " + chat + " over the bottom of the screen, and the line's own foot stands at " + (row - 7));
+            helper.assertTrue(rows > 2 || row == usual, "with one or two rows of chat it is where the game has it: " + row);
+            helper.assertTrue(row >= usual && row <= Math.max(usual, chat + 10), "and no higher than it needs to be: " + row);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void blueWordCrossesStyledComponentsAndPreservesSinkIndices(GameTestHelper helper) {
         Style one = Style.EMPTY.withFont(HouseWriting.ZAMPANO_FONT).withBold(true);

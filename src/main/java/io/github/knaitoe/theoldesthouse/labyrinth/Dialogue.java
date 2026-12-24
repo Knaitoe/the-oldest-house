@@ -43,6 +43,24 @@ public final class Dialogue {
     public static int noticed(String text){return noticed(text,percent());}
     public static int noticed(String text,int percent){return scaled(Math.min(MOST,Math.max(NOTICED_LEAST,usual(text))),percent);}
 
+    /** The game's own line for whoever has just sat down on something: how to get up again. */
+    private static final String GET_UP="mount.onboard";
+    /**
+     * 0.4.830: whether a line of the game's own waits until the one that is up has gone. Many a scene says something as a reader sits down in it, and
+     * the game's line came a tick later and wrote over it.
+     */
+    public static boolean waits(String coming,boolean ofTheHouse,int left){return ofTheHouse&&left>20&&GET_UP.equals(coming);}
+
+    /**
+     * 0.4.830: how far over the bottom of the screen the line over the hotbar stands. The chat's lines pile up from the lower left corner, and from the
+     * third on they were drawn right over it, in a window of ordinary size: whoever was told two things at once could read neither.
+     * @param usual where the game has it, over the hearts and the breath
+     * @param chat  how high the lines still showing in the chat reach, or nothing where they leave the middle of the screen free
+     */
+    public static int row(int usual,double chat){return chat<=0?usual:Math.max(usual,(int)Math.ceil(chat)+FOOT);}
+    /** How far the line's own foot hangs below where it is counted from: the five lower rows of its letters and the two of the strip behind them. */
+    private static final int FOOT=7;
+
     private static int usual(String text){return FIND+A_CHARACTER*(text==null?0:text.codePointCount(0,text.length()));}
     private static int scaled(int usual,int percent){return Math.max(FLOOR,(int)Math.round(usual*(double)percent/100));}
 }
