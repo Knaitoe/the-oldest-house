@@ -179,8 +179,8 @@ public final class HouseLandTests {
     @GameTest(template="empty",batch="house_land_well_saved",timeoutTicks=12000)
     public static void aWorldSavedWithRoomsInTheStaircaseIsPutRight(GameTestHelper h){
         var m=new Manor(h,309000);var reader=UUID.randomUUID();var l=m.inside;var data=m.data();int copyWest=SceneInstances.shiftedOrigin(BlockPos.ZERO,1).getX();
-        // The layout of the version before, every place standing, and one more séance made for a second reader.
-        data.setBuilt(155,m.origin);var standing=new ListTag();
+        // The layout of the version before (it says so below, once everything is in place), every place standing, and one more séance made for a second reader.
+        var standing=new ListTag();
         for(var place:LabyrinthPlace.values()){var b=m.was(place);if(b==null)continue;standing.add(StringTag.valueOf(place.id()));
             for(var spec:place.doors())data.putDoor(new LabyrinthData.Door(place.doorId(spec),NovelRooms.dimension(place),b.offset(spec.rel()),spec.facing(),spec.destination(),false));}
         var carved=new CompoundTag();carved.putLong("Origin",m.origin.asLong());carved.put("Places",standing);data.setState("labyrinth_places",carved);
@@ -207,8 +207,9 @@ public final class HouseLandTests {
                 var guest=ClassicsRegistry.ACTOR.get().create(l);guest.appearance(1,true,false);left[0]=guest;left[1]=HotelRegistry.HOSE.get().create(l);
                 var wolf=EntityType.WOLF.create(l);wolf.setOwnerUUID(reader);wolf.setTame(true,false);wolf.setOrderedToSit(true);left[2]=wolf;left[3]=new ItemEntity(l,0,0,0,new ItemStack(Items.DIAMOND));
                 for(int i=0;i<4;i++){left[i].moveTo(room.getX()+6.5+i,room.getY()+1,room.getZ()-20.5,0,0);left[i].setNoGravity(true);h.assertTrue(l.addFreshEntity(left[i]),"left in the well: "+left[i]);}
-                // As the server is started again: nothing is held, and nothing has been asked for.
-                m.chunks.close();LabyrinthBuilder.gateForGameTest(true);
+                // As the server is started again: nothing is held, and nothing has been asked for. Only now is it a world of the version before: the stair is looked after every tick,
+                // and a well swept while its ground was still coming in here would have been swept before anybody was left in it.
+                data.setBuilt(155,m.origin);FinaleArchitecture.clearAll();m.chunks.close();LabyrinthBuilder.gateForGameTest(true);
                 h.assertTrue(LabyrinthBuilder.ensureReachable(m.server),"every hall that stood is open as before");
                 var queued=Arrays.stream(LabyrinthPlace.values()).filter(LabyrinthBuilder::isQueued).toList();
                 h.assertTrue(new HashSet<>(queued).equals(new HashSet<>(WELL)),"the four rooms, and only they, are to be carved again: "+queued);
