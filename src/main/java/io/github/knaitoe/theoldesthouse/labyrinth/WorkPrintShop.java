@@ -49,6 +49,11 @@ public final class WorkPrintShop {
     private static BlockState fit(WorkPrintBlock.Kind k,Direction f,int stage){return WorkPrintBlock.of(k,f,stage);}
     private static BlockState fit(WorkPrintBlock.Kind k,Direction f){return WorkPrintBlock.of(k,f,0);}
 
+    /** 0.4.830: the suit and the camera reach into the cells over them. In a shop built before, those are empty. */
+    static void standUp(ServerLevel l,BlockPos b){
+        for(var at:List.of(b.offset(MANNEQUIN),b.offset(TRIPOD))){var s=l.getBlockState(at);var kind=WorkPrintBlock.kind(s);
+            if((kind==WorkPrintBlock.Kind.MANNEQUIN||kind==WorkPrintBlock.Kind.TRIPOD)&&l.getBlockState(at.above()).isAir())l.setBlock(at.above(),WorkPrintBlock.over(s),F);}
+    }
     /** A room: walls one block thick round x0..x1, z0..z1 (interior), floor at -1 and ceiling at h. */
     private static void room(ServerLevel l,BlockPos b,int x0,int x1,int z0,int z1,int h,BlockState wall,BlockState floor,BlockState ceiling){
         box(l,b,x0-1,-1,z0-1,x1+1,h,z1+1,wall);
@@ -93,7 +98,7 @@ public final class WorkPrintShop {
         // The counter across the back, with the till, the card, the phone and the ledger on it; the mannequin at its end.
         for(int x=-5;x<=1;x++)set(l,b,x,0,-10,fit(WorkPrintBlock.Kind.COUNTER,Direction.SOUTH,x==-2?1:0));
         set(l,b,CARD,fit(WorkPrintBlock.Kind.CARD,Direction.SOUTH));set(l,b,PHONE,fit(WorkPrintBlock.Kind.PHONE,Direction.SOUTH));set(l,b,LEDGER,fit(WorkPrintBlock.Kind.LEDGER,Direction.SOUTH));
-        set(l,b,MANNEQUIN,fit(WorkPrintBlock.Kind.MANNEQUIN,Direction.SOUTH,0));
+        set(l,b,MANNEQUIN,fit(WorkPrintBlock.Kind.MANNEQUIN,Direction.SOUTH,0));set(l,b,MANNEQUIN.above(),fit(WorkPrintBlock.Kind.MANNEQUIN,Direction.SOUTH,2));
         set(l,b,-3,3,-4,fit(WorkPrintBlock.Kind.TUBE,Direction.NORTH,1));set(l,b,3,3,-4,fit(WorkPrintBlock.Kind.TUBE,Direction.NORTH,1));set(l,b,-3,3,-8,fit(WorkPrintBlock.Kind.TUBE,Direction.NORTH,1));set(l,b,0,3,-12,fit(WorkPrintBlock.Kind.TUBE,Direction.NORTH,0));
         set(l,b,4,0,-13,fit(WorkPrintBlock.Kind.TAPES,Direction.NORTH));set(l,b,-6,0,-13,fit(WorkPrintBlock.Kind.TAPES,Direction.EAST));
 
@@ -122,7 +127,7 @@ public final class WorkPrintShop {
         for(int x=-11;x<=-9;x++)for(int y=0;y<=2;y++)set(l,b,x,y,-40,fit(WorkPrintBlock.Kind.FLAT,Direction.SOUTH,0));
         box(l,b,-11,0,-39,-9,2,-31,air);
         set(l,b,MARK,fit(WorkPrintBlock.Kind.MARK,Direction.NORTH));set(l,b,BULB,fit(WorkPrintBlock.Kind.BULB,Direction.NORTH,0));
-        set(l,b,TRIPOD,fit(WorkPrintBlock.Kind.TRIPOD,Direction.NORTH,0));set(l,b,-14,0,-30,fit(WorkPrintBlock.Kind.SLATE,Direction.EAST));
+        set(l,b,TRIPOD,fit(WorkPrintBlock.Kind.TRIPOD,Direction.NORTH,0));set(l,b,TRIPOD.above(),fit(WorkPrintBlock.Kind.TRIPOD,Direction.NORTH,3));set(l,b,-14,0,-30,fit(WorkPrintBlock.Kind.SLATE,Direction.EAST));
         set(l,b,-5,0,-29,fit(WorkPrintBlock.Kind.TAPES,Direction.WEST));
     }
 }

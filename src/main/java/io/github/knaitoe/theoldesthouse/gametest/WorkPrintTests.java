@@ -117,6 +117,7 @@ public final class WorkPrintTests {
             .thenExecute(()->{h.assertTrue(WorkPrint.unseen(p),"still in the costume, nothing that hunts by sight takes the wearer for prey");
                 h.assertTrue(!f.own(p,P).getBoolean("SceneShot"),"held with the back to the camera, it has not turned yet");p.setYRot(0);p.setYHeadRot(0);})
             .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("SceneShot")&&slot(p,WorkPrintRegistry.SCENE.get())>=0&&f.own(p,P).getByteArray("SceneFrame").length==WorkPrint.FW*WorkPrint.FH,"it turns round, and the tripod's camera has the shot"))
+            .thenExecute(()->{int middle=f.own(p,P).getByteArray("SceneFrame")[WorkPrint.FW/2+WorkPrint.FH/2*WorkPrint.FW]&255;h.assertTrue(middle==14||middle==38,"with whoever turned round in the middle of it, and nothing of the camera itself: "+middle);})
             .thenExecute(()->{hold(h,p,WorkPrintRegistry.SCENE.get());f.click(p,P,WorkPrintShop.SPLICER);h.assertTrue(f.own(p,P).getBoolean("Spliced"),"88 is spliced into the work print");
                 f.click(p,P,WorkPrintShop.FLATBED);h.assertTrue(WorkPrint.viewing(p.getUUID()),"the whole film runs on the flatbed");runOut(p);})
             .thenWaitUntil(()->h.assertTrue(!WorkPrint.viewing(p.getUUID()),"to the end of 88"))
@@ -320,4 +321,37 @@ public final class WorkPrintTests {
             .thenIdle(1).thenSucceed();
     }
     @AfterBatch(batch="work_print_two") public static void twoDone(ServerLevel l){close();}
+
+    /** The suit hung knee-high beside the counter and the camera stood lower than the eye it films with. They are as tall as whoever uses them now, and a hand on the upper half of either is a hand on it. */
+    @GameTest(template="empty",batch="work_print_tall",timeoutTicks=2400)
+    public static void aHandOnTheUpperHalfIsAHandOnTheWholeOfIt(GameTestHelper h){
+        var f=fixture(h);var p=f.player("work_print_tall",P);var b=f.base(P);var suit=WorkPrintShop.MANNEQUIN;var tripod=WorkPrintShop.TRIPOD;var camera=WorkPrintRegistry.CAMERA_ITEM.get();
+        java.util.function.ToDoubleFunction<BlockPos> top=at->{var over=b.offset(at).above();var s=f.in.getBlockState(over).getShape(f.in,over);return s.isEmpty()?0:s.bounds().maxY;};
+        h.startSequence()
+            .thenExecute(()->{for(var at:new BlockPos[]{suit,tripod})h.assertTrue(WorkPrintBlock.upper(f.in.getBlockState(b.offset(at).above()))&&top.applyAsDouble(at)>.7,"it reaches into the cell over it: "+f.in.getBlockState(b.offset(at).above()));
+                f.click(p,P,suit.above());h.assertTrue(count(p,WorkPrintRegistry.COSTUME.get())==1&&stage(f,suit)==1&&WorkPrintBlock.upper(f.in.getBlockState(b.offset(suit).above())),"taken hold of by the hood it comes down off its form: "+said(p));
+                f.click(p,P,tripod.above());h.assertTrue(count(p,camera)==1&&stage(f,tripod)==2,"and the camera is lifted off by its upper half: "+said(p));
+                h.assertTrue(top.applyAsDouble(tripod)<.4,"with only the tripod's head left there to take hold of: "+top.applyAsDouble(tripod));
+                hold(h,p,camera);f.click(p,P,tripod.above());h.assertTrue(count(p,camera)==0&&stage(f,tripod)==0,"and goes back on the same way: "+said(p));
+                // A shop of an older world has nothing over them.
+                for(var at:new BlockPos[]{suit,tripod})f.in.setBlockAndUpdate(b.offset(at).above(),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());f.at(p,P,0,0,-3);})
+            .thenIdle(45)
+            .thenExecute(()->{for(var at:new BlockPos[]{suit,tripod})h.assertTrue(WorkPrintBlock.upper(f.in.getBlockState(b.offset(at).above())),"in a shop built before they stand up too, once somebody is there: "+f.in.getBlockState(b.offset(at).above()));})
+            .thenIdle(1).thenSucceed();
+    }
+    @AfterBatch(batch="work_print_tall") public static void tallDone(ServerLevel l){close();}
+
+    /** Over the counter only its upper half can be seen, and the suit had come back onto its form for whoever stood looking at it. */
+    @GameTest(template="empty",batch="work_print_seen",timeoutTicks=2400)
+    public static void theSuitIsNotHungBackBeforeAnybodysEyes(GameTestHelper h){
+        var f=fixture(h);var a=f.player("work_print_took",P);var c=f.player("work_print_watches",P);var at=WorkPrintShop.MANNEQUIN;
+        h.startSequence()
+            .thenExecute(()->{f.click(a,P,at);h.assertTrue(stage(f,at)==1,"one of them takes the suit");turnedAway(f,a);f.at(c,P,-4.5,0,-8.5);f.look(c,f.base(P).offset(at.above()));})
+            .thenIdle(45)
+            .thenExecute(()->{h.assertTrue(stage(f,at)==1,"while a friend looks at the bare form over the counter it stays bare");turnedAway(f,c);})
+            .thenIdle(45)
+            .thenExecute(()->h.assertTrue(stage(f,at)==0,"and when nobody looks, one hangs there for them"))
+            .thenIdle(1).thenSucceed();
+    }
+    @AfterBatch(batch="work_print_seen") public static void seenDone(ServerLevel l){close();}
 }

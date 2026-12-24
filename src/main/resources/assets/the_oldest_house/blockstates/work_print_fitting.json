@@ -427,7 +427,7 @@
       "model": "the_oldest_house:block/work_print/mannequin_1"
     },
     "facing=north,kind=mannequin,stage=2": {
-      "model": "the_oldest_house:block/work_print/mannequin_0"
+      "model": "the_oldest_house:block/work_print/mannequin_2"
     },
     "facing=north,kind=mannequin,stage=3": {
       "model": "the_oldest_house:block/work_print/mannequin_0"
@@ -441,7 +441,7 @@
       "y": 90
     },
     "facing=east,kind=mannequin,stage=2": {
-      "model": "the_oldest_house:block/work_print/mannequin_0",
+      "model": "the_oldest_house:block/work_print/mannequin_2",
       "y": 90
     },
     "facing=east,kind=mannequin,stage=3": {
@@ -457,7 +457,7 @@
       "y": 180
     },
     "facing=south,kind=mannequin,stage=2": {
-      "model": "the_oldest_house:block/work_print/mannequin_0",
+      "model": "the_oldest_house:block/work_print/mannequin_2",
       "y": 180
     },
     "facing=south,kind=mannequin,stage=3": {
@@ -473,7 +473,7 @@
       "y": 270
     },
     "facing=west,kind=mannequin,stage=2": {
-      "model": "the_oldest_house:block/work_print/mannequin_0",
+      "model": "the_oldest_house:block/work_print/mannequin_2",
       "y": 270
     },
     "facing=west,kind=mannequin,stage=3": {
@@ -1750,7 +1750,7 @@
       "model": "the_oldest_house:block/work_print/tripod_2"
     },
     "facing=north,kind=tripod,stage=3": {
-      "model": "the_oldest_house:block/work_print/tripod_0"
+      "model": "the_oldest_house:block/work_print/tripod_3"
     },
     "facing=east,kind=tripod,stage=0": {
       "model": "the_oldest_house:block/work_print/tripod_0",
@@ -1765,7 +1765,7 @@
       "y": 90
     },
     "facing=east,kind=tripod,stage=3": {
-      "model": "the_oldest_house:block/work_print/tripod_0",
+      "model": "the_oldest_house:block/work_print/tripod_3",
       "y": 90
     },
     "facing=south,kind=tripod,stage=0": {
@@ -1781,7 +1781,7 @@
       "y": 180
     },
     "facing=south,kind=tripod,stage=3": {
-      "model": "the_oldest_house:block/work_print/tripod_0",
+      "model": "the_oldest_house:block/work_print/tripod_3",
       "y": 180
     },
     "facing=west,kind=tripod,stage=0": {
@@ -1797,7 +1797,7 @@
       "y": 270
     },
     "facing=west,kind=tripod,stage=3": {
-      "model": "the_oldest_house:block/work_print/tripod_0",
+      "model": "the_oldest_house:block/work_print/tripod_3",
       "y": 270
     },
     "facing=north,kind=slate,stage=0": {

@@ -10,7 +10,8 @@ quota to 44.
 Night Owl Video, a rental shop on a closed street after hours (`WorkPrintShop`). The reader comes in by its front door: carpet
 tiles, tape shelves down both walls and two runs back to back, the returns bin under its slot by the door, four posters for
 films that do not exist, and the counter across the back with the till, the rental card (the source), the phone and the
-returns ledger (the account) on it. The film's monster hangs on a mannequin at the end of the counter.
+returns ledger (the account) on it. The film's monster stands on a tailor's form at the end of the counter, as tall as whoever
+wore it.
 
 Behind the counter is the back room: a TV cart with two decks, one over the other, the CRT on top showing snow, two folding
 chairs and a box of three blank tapes. Off it, the sound booth (foam walls, the mixing desk with the sound log, a microphone)
@@ -20,8 +21,13 @@ hallway built of papered flats, its bulb hanging over a chalk mark, the House's 
 down it. The way on is the crew's door in the set's far wall.
 
 One `work_print_fitting` block draws every fitting (31 kinds, 496 states), on seven materials; the art, the film and the
-costume's sheet are drawn by `tools/draw_work_print_art.py` (103 textures, 80 models and states), and nine wordless cues are
+costume's sheet are drawn by `tools/draw_work_print_art.py` (107 textures, 84 models and states), and nine wordless cues are
 made by `tools/generate_work_print_audio.py`. Both run with `--check` in CI.
+
+The suit, the form under it and the camera are nearly two blocks tall since 0.4.830 (`tools/work_print_figures.py`). Each is drawn
+whole by the cell it stands in, and the cell over that one belongs to it (`WorkPrintBlock.upper`): nothing is drawn there, a hand on
+it is a hand on the thing, and the House's camera looks out of it without seeing itself. A shop built before gets the cell the next
+time somebody is there (`WorkPrintShop.standUp`).
 
 ## The film
 
@@ -107,5 +113,6 @@ through starts the seven-day count, the phone rings and is answered with the cou
 dubbed on the two decks and watched by another reader passes the count on and gives the dubber the costume; the turn shot on the
 set in the costume and spliced into the work print finishes the film, and the ledger resolves it; a count run out in an ordinary
 hall takes the reader onto the set. 0.4.830 adds friends in one shop: the suit, the camera, the decks, the phone, the film two of
-them made, and what a stop of the server left behind. The architecture case holds the shop's carpet, the card, the CRT and the mark, and exports
+them made, and what a stop of the server left behind; and that the suit and the camera answer a hand on their upper halves and are
+not put back while those are seen. The architecture case holds the shop's carpet, the card, the CRT and the mark, and exports
 the shop under its ceiling.

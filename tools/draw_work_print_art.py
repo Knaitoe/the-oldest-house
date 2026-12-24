@@ -8,7 +8,8 @@ costume, four posters, a section sign, the ceiling tubes, the CRT dark, snowing 
 box of blanks, folding chairs, stacked tapes, the rack of film cans, the splicer, the light table, the continuity
 photographs, the script, the call sheet, the flatbed and its viewer, the trim bin, the booth's desk and microphone, the
 set's flats, its bulb, its chalk mark, the House's camera on its tripod, and the slate); the seven carried things as items;
-the costume's sheet (64 by 64, the player net, the arms two pixels longer); and the film itself, Hallstand, as an atlas of
+the costume's sheet (64 by 64, the player net, the arms two pixels longer); the suit, its form and the camera, which stand as
+tall as a person, are drawn by work_print_figures.py (0.4.830); and the film itself, Hallstand, as an atlas of
 128 by 96 shots, the figure at three distances, the writing hand and the handprints. The CRT's snow is an animation with
 one frame, once in a long cycle, that is not snow. Writes the models and block states with them. --check verifies
 everything already written.
@@ -22,6 +23,7 @@ import json
 import flicker
 import math
 import random
+import work_print_figures as figures
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -392,24 +394,6 @@ def phone(part):
     return new(base='#c8bc9c', seed=152, spread=2)
 
 
-def sack(seed=161):
-    """Sacking: a coarse weave, warp and weft, darker where the threads cross."""
-    im = new(base=SACK, seed=seed, spread=4); px = im.load()
-    for y in range(16):
-        for x in range(16):
-            if (x + y) % 2 == 0:
-                px[x, y] = shade(px[x, y], -9)
-            if x % 4 == 0 or y % 4 == 0:
-                px[x, y] = shade(px[x, y], 5)
-    return im
-
-
-def mannequin():
-    im = new(base='#d8d0c4', seed=171, spread=2)
-    line(im, 8, 0, 8, 15, '#c4bcb0')
-    return im
-
-
 def poster(stage):
     """Four posters for films that do not exist: a face in shadow, a car's headlights, a house with one lit window, a hand."""
     rnd = random.Random(181 + stage)
@@ -714,24 +698,9 @@ def mark():
     return im
 
 
-def camera(part):
-    """The House's camera: a black box with a magazine on top, its lens a dark glass eye; running, the tally light red."""
-    if part == 'front':
-        im = new(base='#1e1e20', seed=381, spread=2); px = im.load()
-        for y in range(16):
-            for x in range(16):
-                d = (x - 8) ** 2 + (y - 8) ** 2
-                if d < 16:
-                    px[x, y] = shade('#3a3e44' if d > 9 else '#0a0c10', 0)
-        px[7, 6] = (120, 140, 160, 255)
-        return im
-    if part == 'metal':
-        return new(base='#2a2a2c', seed=382, spread=2)
-    im = new(base='#242426', seed=383, spread=2)
-    fill(im, 2, 2, 6, 4, '#3a3a3c')
-    if part == 'side_lit':
-        fill(im, 12, 2, 14, 4, '#ff3020')
-    return im
+def metal():
+    """Black enamel, for the microphone's stand and the rail of the trim bin."""
+    return new(base='#2a2a2c', seed=382, spread=2)
 
 
 def slate():
@@ -781,64 +750,6 @@ def item_scene():
                 px[x, y] = shade('#c8c8c0', 0)
     for x, y in ((11, 3), (12, 3), (11, 4), (12, 5), (11, 5), (13, 3), (13, 4), (13, 5)):
         px[x, y] = shade('#f0f0e8', 0)
-    return im
-
-
-def item_camera():
-    im = new(); fill(im, 2, 6, 12, 13, '#1e1e20', 411, 2)
-    for x0 in (3, 8):
-        fill(im, x0, 2, x0 + 4, 6, '#2a2a2c')
-    fill(im, 12, 8, 15, 11, '#3a3e44'); fill(im, 13, 9, 15, 10, '#0a0c10')
-    im.load()[4, 7] = (255, 48, 32, 255)
-    return im
-
-
-def item_costume():
-    """The costume folded: sacking, a long glove hanging off it."""
-    im = new(); s = sack(421); px = im.load(); sp = s.load()
-    for y in range(4, 12):
-        for x in range(2, 14):
-            px[x, y] = sp[x, y]
-    frame_rect(im, 2, 4, 14, 12, '#4a3e2e')
-    for y in range(10, 16):
-        px[11, y] = shade('#2a2420', 0); px[12, y] = shade('#2a2420', 0)
-    px[11, 15] = (0, 0, 0, 0)
-    line(im, 4, 7, 9, 7, '#3a3024')
-    return im
-
-
-# ---------------------------------------------------------------------------------------------------- the costume's sheet
-def costume_sheet():
-    """The monster: sacking over everything, stitched seams, a hood with no face, gloves a joint too long at the arms' ends."""
-    im = Image.new('RGBA', (64, 64), (0, 0, 0, 0)); px = im.load(); rnd = random.Random(431)
-
-    def region(x0, y0, x1, y1, base=SACK):
-        for y in range(y0, y1):
-            for x in range(x0, x1):
-                k = rnd.randint(-5, 5) + (-8 if (x + y) % 2 == 0 else 0) + (4 if x % 4 == 0 or y % 4 == 0 else 0)
-                px[x, y] = shade(base, k)
-    region(0, 0, 32, 16)                  # the hood
-    region(16, 16, 40, 32)                # the body
-    region(40, 16, 56, 34)                # the arms, two pixels longer
-    region(0, 16, 16, 32, '#5e4e3a')      # the legs
-    # Seams: a stitched line down the hood's front where a face would be, round the neck, down the body's sides.
-    for y in range(8, 16):
-        px[12, y] = shade('#2a2218', 0) if y % 2 else shade('#8a7a5a', 0)
-    for x in range(8, 16):
-        px[x, 15] = shade('#2a2218', 0) if x % 2 else shade('#8a7a5a', 0)
-    for y in range(20, 32):
-        px[20, y] = shade('#2a2218', 0) if y % 2 else px[20, y]; px[27, y] = shade('#2a2218', 0) if y % 2 else px[27, y]
-    # The hood's front: no eyes, two darker stains where eyes would be, low and too far apart.
-    for x, y in ((9, 12), (10, 12), (14, 12), (15, 12)):
-        px[x, y] = shade('#3e3226', 0)
-    # The gloves: the arms' last six rows dark leather, split into fingers at the very end.
-    for y in range(28, 34):
-        for x in range(40, 56):
-            px[x, y] = shade('#241e18', rnd.randint(-3, 3)) if not (y >= 32 and (x - 40) % 4 == 3) else (0, 0, 0, 0)
-    # Boots: the legs' last three rows.
-    for y in range(29, 32):
-        for x in range(0, 16):
-            px[x, y] = shade('#2a221a', rnd.randint(-2, 2))
     return im
 
 
@@ -1157,13 +1068,6 @@ def fitting_models():
     for s in range(2):
         m[f'phone_{s}'] = model([element([4, 0, 5], [12, 3, 11], {'all': 'b', 'up': 't'}), element([4, 3, 9], [12, 5, 11], {'all': 'b'}), element([4.5, 5, 9.5], [11.5, 6, 10.5], {'all': 'b'})],
                                 {'b': 'phone_body', 't': 'phone_top_lit' if s else 'phone_top'}, 'phone_body')
-    for s in range(2):
-        es = [element([4, 0, 4], [12, 1, 12], {'all': 'm'}), element([7.5, 1, 7.5], [8.5, 6, 8.5], {'all': 'm'}),
-              element([4, 6, 6], [12, 15, 10], {'all': 'c' if s == 0 else 'b'}), element([7, 15, 7], [9, 16, 9], {'all': 'b'})]
-        if s == 0:
-            es += [element([2, 1, 7], [4, 14, 9], {'all': 'c'}), element([12, 1, 7], [14, 14, 9], {'all': 'c'}), element([5, 14.5, 5.5], [11, 16, 10.5], {'all': 'c'}),
-                   element([2, 0, 7], [4, 1, 9], {'all': 'g'}), element([12, 0, 7], [14, 1, 9], {'all': 'g'})]
-        m[f'mannequin_{s}'] = model(es, {'m': 'stand', 'c': 'sack', 'b': 'mannequin', 'g': 'glove'}, 'stand')
     for s in range(4):
         m[f'poster_{s}'] = model([element([1, 1, 15.5], [15, 15, 16], {'north': 'p', 'south': 'p'})], {'p': f'poster_{s}'}, f'poster_{s}')
     # The section's top and bottom lie on its picture's own edge rows: left to the game they fell on clear rows and drew nothing
@@ -1197,12 +1101,7 @@ def fitting_models():
         screen = element([2, 16, 12], [14, 26, 14], {'all': 'k', 'north': 'v'}, None, {'north': [0, 0, 12, 10]})
         stem = element([7, 16, 14], [9, 18, 15], {'all': 'k'})
         m[f'flatbed_{s}'] = model([top, screen, stem], {'s': 'flatbed_side', 'f': 'flatbed_front', 't': f'flatbed_top_{s}', 'k': 'flatbed_side', 'v': 'flatbed_screen_on' if s == 2 else 'flatbed_screen_off'}, 'flatbed_side')
-        legs_t = {'all': 'l'}
-        es = [element([7.5, 0, 7.5], [8.5, 11, 8.5], legs_t, {'angle': 22.5, 'axis': 'z', 'origin': [8, 11, 8]}), element([7.5, 0, 7.5], [8.5, 11, 8.5], legs_t, {'angle': -22.5, 'axis': 'z', 'origin': [8, 11, 8]}),
-              element([7.5, 0, 7.5], [8.5, 11, 8.5], legs_t, {'angle': 22.5, 'axis': 'x', 'origin': [8, 11, 8]}), element([6, 11, 6], [10, 12, 10], legs_t)]
-        if s < 2:
-            es += [element([5, 12, 4], [11, 16, 13], {'all': 'c', 'north': 'cf'}), element([6, 16, 7], [10, 19, 12], {'all': 'm'})]
-        m[f'tripod_{s}'] = model(es, {'l': 'camera_metal', 'c': 'camera_side_lit' if s == 1 else 'camera_side', 'cf': 'camera_front', 'm': 'camera_metal'}, 'camera_metal')
+    m.update(figures.models())
     m['script_0'] = model([element([2, 2, 15.5], [14, 14, 16], {'north': 'p', 'south': 'p'}, None, {'north': [2, 2, 14, 14], 'south': [2, 2, 14, 14]})], {'p': 'script'}, 'script')
     m['call_sheet_0'] = model([element([3, 3, 15.5], [13, 13, 16], {'north': 'p', 'south': 'p'}, None, {'north': [3, 3, 13, 13], 'south': [3, 3, 13, 13]})], {'p': 'call_sheet'}, 'call_sheet')
     m['trim_bin_0'] = model([element([1, 0, 1], [15, 10, 15], {'all': 's', 'up': 't'}), element([0, 15, 7.5], [16, 16, 8.5], {'all': 'm'}),
@@ -1235,8 +1134,6 @@ def textures():
     out['block/work_print/returns_front.png'] = returns('front'); out['block/work_print/returns_side.png'] = returns('side')
     out['block/work_print/slot.png'] = slot()
     out['block/work_print/phone_body.png'] = phone('body'); out['block/work_print/phone_top.png'] = phone('top'); out['block/work_print/phone_top_lit.png'] = phone('top_lit')
-    out['block/work_print/sack.png'] = sack(); out['block/work_print/mannequin.png'] = mannequin()
-    out['block/work_print/stand.png'] = new(base='#2a2a2a', seed=172, spread=2); out['block/work_print/glove.png'] = new(base='#241e18', seed=173, spread=2)
     for s in range(4):
         out[f'block/work_print/poster_{s}.png'] = poster(s)
         out[f'block/work_print/decks_{s}.png'] = decks(s)
@@ -1262,17 +1159,16 @@ def textures():
     out['block/work_print/flex.png'] = new(base='#1a1a1a', seed=372, spread=1)
     out['block/work_print/bulb_on.png'] = bulb(True); out['block/work_print/bulb_off.png'] = bulb(False)
     out['block/work_print/mark.png'] = mark()
-    out['block/work_print/camera_front.png'] = camera('front'); out['block/work_print/camera_side.png'] = camera('side')
-    out['block/work_print/camera_side_lit.png'] = camera('side_lit'); out['block/work_print/camera_metal.png'] = camera('metal')
+    out['block/work_print/camera_metal.png'] = metal(); out.update(figures.pictures())
     out['block/work_print/slate.png'] = slate()
     out['item/work_print_tape.png'] = cassette()
     out['item/work_print_blank.png'] = cassette(label='#efe8d8', wrap=True, seed=402)
     out['item/work_print_copy.png'] = cassette(label='#e8dcc0', seed=403)
     out['item/work_print_stained.png'] = cassette(stain=True, seed=404)
     out['item/work_print_scene.png'] = item_scene()
-    out['item/work_print_camera.png'] = item_camera()
-    out['item/work_print_costume.png'] = item_costume()
-    out['entity/work_print_costume.png'] = costume_sheet()
+    out['item/work_print_camera.png'] = figures.carried()
+    out['item/work_print_costume.png'] = figures.folded()
+    out['entity/work_print_costume.png'] = figures.worn()
     out['work_print/hallstand.png'] = atlas()
     return out
 
@@ -1282,8 +1178,8 @@ KINDS = ['shelf', 'counter', 'ledger', 'card', 'returns', 'slot', 'phone', 'mann
          'rack', 'splicer', 'light_table', 'photos', 'script', 'call_sheet', 'flatbed', 'trim_bin',
          'desk', 'mic',
          'flat', 'bulb', 'mark', 'tripod', 'slate']
-STAGES = {'poster': 4, 'cart': 4, 'shelf': 3, 'returns': 3, 'crt': 3, 'photos': 3, 'flatbed': 3, 'tripod': 3,
-          'counter': 3, 'phone': 2, 'mannequin': 2, 'tube': 2, 'splicer': 2, 'light_table': 2, 'bulb': 2, 'flat': 2}
+STAGES = {'poster': 4, 'cart': 4, 'shelf': 3, 'returns': 3, 'crt': 3, 'photos': 3, 'flatbed': 3, 'tripod': 4,
+          'counter': 3, 'phone': 2, 'mannequin': 3, 'tube': 2, 'splicer': 2, 'light_table': 2, 'bulb': 2, 'flat': 2}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 ITEMS = ('work_print_tape', 'work_print_blank', 'work_print_copy', 'work_print_scene', 'work_print_camera', 'work_print_costume', 'work_print_stained')
 
@@ -1308,6 +1204,7 @@ def files():
     for item in ITEMS:
         out[f'models/item/{item}.json'] = {'parent': 'minecraft:item/generated', 'textures': {'layer0': NS + f'item/{item}'}}
     out['textures/block/work_print/crt_snow.png.mcmeta'] = SNOW_META
+    out['textures/block/work_print/camera_reels_running.png.mcmeta'] = figures.TURNING
     return out
 
 

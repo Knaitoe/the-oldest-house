@@ -247,6 +247,7 @@ public final class WorkPrint {
     // ------------------------------------------------------------------------------------------------ hands
     public static boolean click(ServerPlayer p,BlockPos b,BlockPos rel,CompoundTag own){
         var l=p.serverLevel();var s=l.getBlockState(b.offset(rel));var kind=WorkPrintBlock.kind(s);if(kind==null)return false;
+        if(WorkPrintBlock.upper(s))return click(p,b,rel.below(),own);
         var held=p.getMainHandItem();
         switch(kind){
             case RETURNS->{
@@ -429,12 +430,13 @@ public final class WorkPrint {
         }
         stage(l,b.offset(WorkPrintShop.CRT),set==null?1:2);stage(l,b.offset(WorkPrintShop.CART),set!=null?set.kind==2?3:1:blank?2:0);
         stage(l,b.offset(WorkPrintShop.FLATBED),bed!=null?2:spliced?1:0);stage(l,b.offset(WorkPrintShop.PHONE),rings?1:0);
-        var tripod=b.offset(WorkPrintShop.TRIPOD);var mannequin=b.offset(WorkPrintShop.MANNEQUIN);
+        WorkPrintShop.standUp(l,b);var tripod=b.offset(WorkPrintShop.TRIPOD);var mannequin=b.offset(WorkPrintShop.MANNEQUIN);
         if(shows(l,tripod,1)&&!marked||shows(l,tripod,2)&&unwatched(readers,tripod)&&!StoryThings.there(l,IndianLakeRooms.bounds(b,PLACE),s->s.is(WorkPrintRegistry.CAMERA_ITEM.get())))stage(l,tripod,0);
         if(suit&&shows(l,mannequin,1)&&unwatched(readers,mannequin))stage(l,mannequin,0);
     }
     private static boolean shows(ServerLevel l,BlockPos at,int stage){var s=l.getBlockState(at);return s.is(WorkPrintRegistry.FITTING.get())&&s.getValue(WorkPrintBlock.STAGE)==stage;}
-    private static boolean unwatched(List<ServerPlayer> readers,BlockPos at){return readers.stream().noneMatch(p->HouseWatchers.sees(p,Vec3.atCenterOf(at)));}
+    /** Whether nobody has the suit or the camera in view, the upper half of it over a counter included. */
+    private static boolean unwatched(List<ServerPlayer> readers,BlockPos at){return readers.stream().noneMatch(p->HouseWatchers.sees(p,Vec3.atCenterOf(at))||HouseWatchers.sees(p,Vec3.atCenterOf(at.above())));}
     /** In the shop, every second: the phone rings for a new day, and lets go after twenty seconds unanswered. Whether it is to be heard now. */
     private static boolean shop(ServerPlayer p,BlockPos b,long today){
         var own=own(p);boolean dirty=false,rings=false;var l=p.serverLevel();

@@ -20,6 +20,9 @@ import net.minecraft.world.phys.shapes.*;
  * (3); the splicer bare (0) or holding a reel (1); the light table off (0) or lit (1); three walls of continuity photographs;
  * the flatbed empty (0), threaded (1) or running (2, the picture drawn by the client); the set's bulb on (0) or off (1); the
  * camera on its tripod idle (0), running (1) or gone (2); a set flat papered (0) or its plywood back (1).
+ *
+ * <p>0.4.830: the suit on its form and the camera on its tripod stand as tall as a person. Each is drawn whole by the cell it stands in, and the cell over it belongs to it
+ * ({@link #upper}: the mannequin's stage 2, the tripod's stage 3): nothing is drawn in that one, and a hand on it is a hand on the thing.
  */
 public final class WorkPrintBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<WorkPrintBlock> CODEC=simpleCodec(WorkPrintBlock::new);
@@ -39,7 +42,19 @@ public final class WorkPrintBlock extends HorizontalDirectionalBlock {
     public static boolean is(BlockState s,Kind kind){return s.is(WorkPrintRegistry.FITTING.get())&&s.getValue(KIND)==kind;}
     public static Kind kind(BlockState s){return s.is(WorkPrintRegistry.FITTING.get())?s.getValue(KIND):null;}
     /** How many stages each kind is drawn in. */
-    public static int stages(Kind k){return switch(k){case POSTER,CART->4;case SHELF,RETURNS,CRT,PHOTOS,FLATBED,TRIPOD->3;case COUNTER->3;case PHONE,MANNEQUIN,TUBE,SPLICER,LIGHT_TABLE,BULB,FLAT->2;default->1;};}
+    public static int stages(Kind k){return switch(k){case POSTER,CART,TRIPOD->4;case SHELF,RETURNS,CRT,PHOTOS,FLATBED,MANNEQUIN->3;case COUNTER->3;case PHONE,TUBE,SPLICER,LIGHT_TABLE,BULB,FLAT->2;default->1;};}
+    /** Whether this is the cell over the suit or the camera, which belongs to the thing below it. */
+    public static boolean upper(BlockState s){return is(s,Kind.MANNEQUIN)&&s.getValue(STAGE)==2||is(s,Kind.TRIPOD)&&s.getValue(STAGE)==3;}
+    /** The cell over the suit or the camera, for the one it stands in. */
+    static BlockState over(BlockState s){return s.setValue(STAGE,is(s,Kind.MANNEQUIN)?2:3);}
+    /** What reaches into the cell over it: the suit, the bare form, the camera, the tripod's empty head. */
+    private static final VoxelShape[][] OVER=new VoxelShape[4][];
+    static{for(var f:Direction.Plane.HORIZONTAL)OVER[f.get2DDataValue()]=new VoxelShape[]{Shapes.or(box(f,1,0,6,15,4,10),box(f,4,4,4,12,14.25,12)),Shapes.or(box(f,4,0,6,12,7,10),box(f,6,7,6,10,13,10)),
+        Shapes.or(box(f,5,0,5,11,3,11),box(f,3.25,3,0,12.5,15,14.5)),box(f,5,0,5,11,4,11)};}
+    private static VoxelShape over(BlockState s,BlockGetter l,BlockPos p){
+        var under=l.getBlockState(p.below());var look=OVER[s.getValue(FACING).get2DDataValue()];boolean camera=is(s,Kind.TRIPOD);
+        return !under.is(s.getBlock())?look[camera?3:1]:look[camera?under.getValue(STAGE)==2?3:2:under.getValue(STAGE)==0?0:1];
+    }
     @Override protected MapCodec<? extends HorizontalDirectionalBlock> codec(){return CODEC;}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(FACING,KIND,STAGE);}
     public static int light(BlockState s){
@@ -61,7 +76,7 @@ public final class WorkPrintBlock extends HorizontalDirectionalBlock {
         return Block.box(Math.min(a[0],b[0]),y0,Math.min(a[1],b[1]),Math.max(a[0],b[0]),y1,Math.max(a[1],b[1]));
     }
     private static double[] turn(Direction f,double x,double z){return switch(f){case SOUTH->new double[]{16-x,16-z};case EAST->new double[]{16-z,x};case WEST->new double[]{z,16-x};default->new double[]{x,z};};}
-    @Override protected VoxelShape getShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){var kept=SHAPES_0767.get(s);if(kept==null){kept=shapeBuilt0767(s);SHAPES_0767.put(s,kept);}return kept;}
+    @Override protected VoxelShape getShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){if(upper(s))return over(s,l,p);var kept=SHAPES_0767.get(s);if(kept==null){kept=shapeBuilt0767(s);SHAPES_0767.put(s,kept);}return kept;}
     // 0.4.767: the shape of each state, built once and kept; it was built again on every call (docs/REVIEW_REPAIRS_0_4_767.md).
     private static final java.util.Map<BlockState,VoxelShape> SHAPES_0767=new java.util.concurrent.ConcurrentHashMap<>();
     private VoxelShape shapeBuilt0767(BlockState s){
@@ -74,7 +89,8 @@ public final class WorkPrintBlock extends HorizontalDirectionalBlock {
             case RETURNS->Block.box(2,0,2,14,12,14);
             case SLOT->box(f,3,8,13,13,12,16);
             case PHONE->Block.box(4,0,4,12,6,12);
-            case MANNEQUIN,TRIPOD->Block.box(4,0,4,12,16,12);
+            case MANNEQUIN->s.getValue(STAGE)==0?Shapes.or(box(f,3,0,4,13,1,12),box(f,1,1,4.75,15,16,10.25)):Shapes.or(Block.box(3,0,3,13,1,13),Block.box(7,1,7,9,10,9),box(f,4,10,5.5,12,16,10.5));
+            case TRIPOD->Block.box(2,0,2,14,16,14);
             case POSTER->box(f,1,1,15,15,15,16);
             case SECTION->box(f,0,4,15,16,12,16);
             case TUBE->Block.box(2,13,6,14,16,10);
@@ -99,9 +115,13 @@ public final class WorkPrintBlock extends HorizontalDirectionalBlock {
     @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){
         return switch(s.getValue(KIND)){
             case LEDGER,CARD,SLOT,POSTER,SECTION,TUBE,PHOTOS,SCRIPT,CALL_SHEET,BULB,MARK->Shapes.empty();
+            // Whoever goes past them meets the post, not the elbows.
+            case MANNEQUIN,TRIPOD->upper(s)?Block.box(4,0,4,12,Math.min(16,16*getShape(s,l,p,c).max(Direction.Axis.Y)),12):Block.box(4,0,4,12,16,12);
             default->getShape(s,l,p,c);
         };
     }
+    /** The camera does not stand in its own picture: HouseLens looks out of this cell. */
+    @Override protected VoxelShape getVisualShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){return upper(s)&&is(s,Kind.TRIPOD)?Shapes.empty():super.getVisualShape(s,l,p,c);}
     @Override protected VoxelShape getOcclusionShape(BlockState s,BlockGetter l,BlockPos p){return s.getValue(KIND)==Kind.FLAT?Shapes.block():Shapes.empty();}
     @Override protected BlockState rotate(BlockState s,Rotation r){return s.setValue(FACING,r.rotate(s.getValue(FACING)));}
     @Override protected BlockState mirror(BlockState s,Mirror m){return s.rotate(m.getRotation(s.getValue(FACING)));}
