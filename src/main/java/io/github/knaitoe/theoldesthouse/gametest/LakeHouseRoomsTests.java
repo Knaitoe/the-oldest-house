@@ -211,6 +211,21 @@ public final class LakeHouseRoomsTests {
         });
     }
 
+    private static LakeHouseTests.Fixture onward;
+    @AfterBatch(batch="lake_house_onward0830") public static void onwardDone(ServerLevel ignored){if(onward!=null){onward.close();onward=null;}}
+    /** The House's way on is a door in the boathouse's side wall, and one can walk up to it from the middle of the floor: a window had been put where it goes, and then the lake has no way on. */
+    @GameTest(template="empty",batch="lake_house_onward0830",timeoutTicks=2400)
+    public static void theBoathouseHasRoomForTheHousesWayOn(GameTestHelper h){
+        onward=new LakeHouseTests.Fixture(h);var f=onward;var b=f.base();
+        f.ready(()->{
+            var at=OnwardDoors.lower(b,LabyrinthPlace.LAKE_HOUSE);
+            h.assertTrue(OnwardDoors.install(f.out,b,LabyrinthPlace.LAKE_HOUSE),"the way on goes into the wall at "+at.subtract(b)+", where there is "+f.out.getBlockState(at)+" and over it "+f.out.getBlockState(at.above()));
+            for(int side:new int[]{-1,1}){var wall=at.offset(0,1,side);h.assertTrue(f.out.getBlockState(wall).isFaceSturdy(f.out,wall,side<0?Direction.SOUTH:Direction.NORTH),"the wall closes up to the door on both sides: "+f.out.getBlockState(wall)+" at "+wall.subtract(b));}
+            for(double x=-4.5;x<=.5;x+=.25){var body=new AABB(x-.3,.01,-1.8,x+.3,1.8,-1.2).move(b);h.assertTrue(f.out.noCollision(body),"one can walk up to it from the middle of the floor; something is in the way at x "+x);}
+            h.succeed();
+        });
+    }
+
     /** A reader who has finished the story can cut its pieces and build with them at home: three rugs side by side are one rug there too, and a wall has its wainscot below and its cornice under the ceiling. */
     @GameTest(template="empty",batch="lake_house_home0830",timeoutTicks=200)
     public static void whatIsBuiltOfTheHouseAtHomeIsWholeThereToo(GameTestHelper h){

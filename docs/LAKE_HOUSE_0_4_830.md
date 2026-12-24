@@ -42,8 +42,9 @@ above, the first lake is clear over its sand and the third brown and green, and 
 
 The banks were steps cut with a ruler, the boathouse was a bare shed and the raft a square of planks. The land rises and falls, with stones,
 ferns and reeds along the water and woods thick enough to close it off (`labyrinth/LakeHouseShore.java`). The boathouse is a place that rents
-canoes: a counter with the rental log beside it and the account on it, paddles, vests, a workbench, a canoe up on trestles. The raft floats on
-drums under a lantern, with a rope ladder down and a bedroll (`labyrinth/LakeHouseLanding.java`).
+canoes: a counter with the rental log beside it and the account on it, paddles, vests, a workbench, a canoe up on trestles. The House's way on
+is the door in its side wall, past the counter; that bay of the wall has no window, or there would be nowhere for the door to go. The raft
+floats on drums under a lantern, with a rope ladder down and a bedroll (`labyrinth/LakeHouseLanding.java`).
 
 The house has a roof to be seen from above: shingles, thicker with silt toward the ridge, and windows in both slopes. The lamps show through
 them once they are on, and that is what whoever leaves the lights on wakes to.
@@ -99,7 +100,7 @@ them, the rugs in three colors and the papered wall. The old ones are all still 
 
 ## The cases
 
-`LakeHouseTests` (31), `LakeHouseCompletionTests` (23) and `LakeHouseRoomsTests` (9). The last asks of every piece in the house that what is
+`LakeHouseTests` (31), `LakeHouseCompletionTests` (23) and `LakeHouseRoomsTests` (10). The last asks of every piece in the house that what is
 made of two halves or of ends is whole, that a chair stands to its table, that what belongs against a wall has one behind it, that every
 window has its curtains and every wall its paper, and that the flue goes up to the chimney. It also builds with the pieces at home: three
-rugs in a row are one rug there too, and a wall has its wainscot below and its cornice under the ceiling.
+rugs in a row are one rug there too, and a wall has its wainscot below and its cornice under the ceiling. And it walks up to the way on.

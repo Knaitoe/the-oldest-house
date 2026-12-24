@@ -46,8 +46,9 @@ final class LakeHouseLanding {
         s.fill(-1,0,-9,1,2,-9,Blocks.AIR);
         for(int x:new int[]{-2,2})s.fill(x,0,-9,x,2,-9,post(Direction.Axis.Y));
         s.fill(-2,3,-9,2,3,-9,post(Direction.Axis.X));
-        // Windows: in the outer bays of the west wall, and over the workbench in the middle of the east one.
-        for(int z:new int[]{-1,-2,-7,-8})s.fill(-6,1,z,-6,2,z,Blocks.GLASS_PANE);
+        // Windows: in the bay of the west wall nearest the lake, and over the workbench in the middle of the east one. The bay nearest the entry is
+        // left whole for the House's way on (OnwardPlacements), a door out toward the beach.
+        for(int z:new int[]{-7,-8})s.fill(-6,1,z,-6,2,z,Blocks.GLASS_PANE);
         for(int z:new int[]{-4,-5})s.fill(6,1,z,6,2,z,Blocks.GLASS_PANE);
         // A pitched roof along the room, seated on the walls' top course, ridge over the middle.
         for(int i=0;i<=6;i++)for(int z=1;z>=-10;z--){
