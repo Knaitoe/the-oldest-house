@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.client.CanoeHands;
 import io.github.knaitoe.theoldesthouse.house.*;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import java.util.*;
@@ -12,6 +13,7 @@ import net.minecraft.server.level.*;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.level.material.Fluids;
@@ -124,7 +126,8 @@ public final class LakeHouseTests {
         });
     }
 
-    /** Puts a reader at a spot relative to the scene, facing north, and refreshes what their eyes are in. */
+    /** A stroke as play has it (0.4.830): the server counts it, and it gives the canoe speed where the canoe is moved, in its front rider's game. */
+    private static boolean stroke(LakeHouseCanoe canoe,ServerPlayer p,int stroke){if(!canoe.push(p,stroke))return false;canoe.stroke(Integer.signum(stroke),Math.abs(stroke)==2);return true;}
     private static Fixture pushing;
     @AfterBatch(batch="lake_house_push0491") public static void pushingDone(ServerLevel ignored){if(pushing!=null){pushing.close();pushing=null;}}
     @GameTest(template="empty",batch="lake_house_push0491",timeoutTicks=600)
@@ -139,15 +142,15 @@ public final class LakeHouseTests {
             h.assertTrue(canoe.underLowRoof()&&canoe.wallWithinReach(-1)&&canoe.wallWithinReach(1),"the actual culvert ceiling and two walls are reachable");
             h.assertTrue(p.getForcedPose()==net.minecraft.world.entity.Pose.CROUCHING&&!f.out.getBlockCollisions(p,p.getBoundingBox()).iterator().hasNext()&&p.getEyeY()>f.base().getY()&&tess.getEyeY()>f.base().getY(),"the actual ducked reader and original Tess have dry eyes and native ceiling clearance, rather than a synthetic box");
             h.assertTrue(!canoe.push(peer,-1)&&!canoe.push(p,8),"a non-rider and an invalid hand side cannot propel it");
-            float health=p.getHealth();var before=canoe.position();h.assertTrue(canoe.push(p,-1)&&canoe.getDeltaMovement().z<0&&canoe.getDeltaMovement().x>0,"the first stroke moves forward and away from the reader's own left (west) wall");canoe.move(net.minecraft.world.entity.MoverType.SELF,canoe.getDeltaMovement());
+            float health=p.getHealth();var before=canoe.position();h.assertTrue(stroke(canoe,p,-1)&&canoe.getDeltaMovement().z<0&&canoe.getDeltaMovement().x>0,"the first stroke moves forward and away from the reader's own left (west) wall");canoe.move(net.minecraft.world.entity.MoverType.SELF,canoe.getDeltaMovement());
             h.assertTrue(canoe.position().distanceTo(before)>.1&&!canoe.push(p,1),"native collision applies real movement and blocks an immediate second stroke");
             h.runAfterDelay(LakeHouseCanoe.STROKE_TICKS+1,()->{
-                canoe.moveTo(f.base().getX()+.70,canoe.getY(),canoe.getZ(),180,0);canoe.positionRider(p);canoe.positionRider(tess);h.assertTrue(!f.out.getBlockCollisions(canoe,canoe.getBoundingBox()).iterator().hasNext()&&canoe.wallWithinReach(-1)&&canoe.wallWithinReach(1),"the off-centre original clears native wall collision and can still reach the opposite wall");canoe.setDeltaMovement(Vec3.ZERO);h.assertTrue(canoe.push(p,-1)&&canoe.getDeltaMovement().x>0&&canoe.getDeltaMovement().z<0,"the same hand may push again, off the near left wall and away from it");
+                canoe.moveTo(f.base().getX()+.70,canoe.getY(),canoe.getZ(),180,0);canoe.positionRider(p);canoe.positionRider(tess);h.assertTrue(!f.out.getBlockCollisions(canoe,canoe.getBoundingBox()).iterator().hasNext()&&canoe.wallWithinReach(-1)&&canoe.wallWithinReach(1),"the off-center original clears native wall collision and can still reach the opposite wall");canoe.setDeltaMovement(Vec3.ZERO);h.assertTrue(stroke(canoe,p,-1)&&canoe.getDeltaMovement().x>0&&canoe.getDeltaMovement().z<0,"the same hand may push again, off the near left wall and away from it");
                 h.assertTrue(p.getHealth()==health&&!p.isInWall()&&!p.isEyeInFluid(net.minecraft.tags.FluidTags.WATER)&&p.getAirSupply()==p.getMaxAirSupply(),"actual rider ticks and the first two native strokes cost neither health nor breath under the roof");
             });
             h.runAfterDelay(LakeHouseCanoe.STROKE_TICKS*2+2,()->{
                 canoe.moveTo(f.base().getX()+1,canoe.getY(),f.base().getZ()-112,120,0);canoe.positionRider(p);canoe.setDeltaMovement(Vec3.ZERO);
-                h.assertTrue(canoe.channelYaw()==180&&canoe.push(p,2)&&canoe.getDeltaMovement().z>0&&canoe.getDeltaMovement().x<0,"turned askew, a back stroke still runs along the culvert, back out and away from the right wall");
+                h.assertTrue(canoe.channelYaw()==180&&stroke(canoe,p,2)&&canoe.getDeltaMovement().z>0&&canoe.getDeltaMovement().x<0,"turned askew, a back stroke still runs along the culvert, back out and away from the right wall");
                 canoe.moveTo(f.base().getX()+1,canoe.getY(),f.base().getZ()-102.6,180,0);canoe.positionRider(p);
                 h.assertTrue(canoe.underLowRoof()&&p.getForcedPose()==net.minecraft.world.entity.Pose.CROUCHING&&!p.isInWall(),"the reader ducks as the bow passes under the roof, before their head reaches it");
                 canoe.moveTo(f.base().getX()+1,canoe.getY(),f.base().getZ()-112,180,0);canoe.positionRider(p);
@@ -160,6 +163,7 @@ public final class LakeHouseTests {
         });
     }
 
+    /** Puts a reader at a spot relative to the scene, facing north, and refreshes what their eyes are in. */
     private static void at(Fixture f,ServerPlayer p,double x,double y,double z){var b=f.base();p.stopRiding();p.teleportTo(f.out,b.getX()+x,b.getY()+y,b.getZ()+z,180,0);p.setDeltaMovement(Vec3.ZERO);p.baseTick();}
     private static void breathe(Fixture f,ServerPlayer p,int ticks){for(int i=0;i<ticks;i++){p.baseTick();LakeHouseDive.breathe(p,f.base());}}
 
@@ -332,6 +336,330 @@ public final class LakeHouseTests {
             }
             p.stopRiding();q.stopRiding();h.succeed();
         });
+    }
+
+    /**
+     * 0.4.830 (the owner: "The general functionality was glitched. From the tunnel to diving into the house."): the canoe moves where it
+     * is steered, in its front rider's own game, and a speed the server gives its own copy is sent to that game over the one the stroke has
+     * just made there, a tick later as nothing at all: held forward through the culvert, the canoe stopped dead after every stroke and
+     * took thirty-seven seconds. The server counts the stroke, sounds it and leaves the speed alone.
+     */
+    private static Fixture speed;
+    @AfterBatch(batch="lake_house_speed0830") public static void speedDone(ServerLevel ignored){if(speed!=null){speed.close();speed=null;}}
+    @GameTest(template="empty",batch="lake_house_speed0830",timeoutTicks=2400)
+    public static void theServerNeverGivesASteeredCanoeASpeedOfItsOwn(GameTestHelper h){
+        speed=new Fixture(h);var f=speed;
+        f.ready(()->{
+            var p=f.player("lake_steers");var canoe=f.out.getEntitiesOfClass(LakeHouseCanoe.class,LakeHouse.box(f.base()),c->p.getUUID().equals(c.owner())).getFirst();var b=f.base();
+            h.assertTrue(p.startRiding(canoe),"the reader takes the front bench");
+            canoe.moveTo(b.getX()+1,b.getY()-.35,b.getZ()-112,180,0);canoe.setDeltaMovement(Vec3.ZERO);canoe.positionRider(p);
+            for(int stroke:new int[]{-1,1,-2,2}){
+                h.assertTrue(canoe.push(p,stroke)&&canoe.pushSide(p)==Integer.signum(stroke),"the stroke is counted, and shown to everybody: "+stroke);
+                h.assertTrue(canoe.getDeltaMovement().horizontalDistanceSqr()<1e-9,"and the server's own copy is given no speed by it: "+canoe.getDeltaMovement());
+                for(int i=0;i<LakeHouseCanoe.STROKE_TICKS;i++)canoe.tick();
+            }
+            // And whoever moves a canoe takes no speed for it from elsewhere: here the server moves the empty one, and the ridden one is moved in its rider's game.
+            canoe.lerpMotion(.1,0,.2);h.assertTrue(canoe.getDeltaMovement().z==.2,"a canoe moved elsewhere is given the speed that is sent for it");
+            p.stopRiding();canoe.setDeltaMovement(Vec3.ZERO);canoe.lerpMotion(.1,0,.2);h.assertTrue(canoe.getDeltaMovement().equals(Vec3.ZERO),"and the one moved here is not: "+canoe.getDeltaMovement());
+            h.succeed();
+        });
+    }
+    /**
+     * 0.4.830: in a game of one, the reader's body on their own screen and their body on the server count as the same one (the same
+     * number), and the pose each had before the roof was kept in one place for both. Whichever left the roof first took it, and the other
+     * then kept its own duck as what it had been before: for good. From the culvert on the server took the reader for a body a block and
+     * a half high, swimming or not, and held them back in the drowned house's doorways until their breath ran out.
+     */
+    @GameTest(template="empty",batch="lake_house_duck0830")
+    public static void theDuckEndsForBothBodiesOfOneReader(GameTestHelper h){
+        for(int first=0;first<2;first++){
+            var profile=new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"lake_two_bodies");
+            var bodies=new ServerPlayer[]{new net.neoforged.neoforge.common.util.FakePlayer(h.getLevel(),profile),new net.neoforged.neoforge.common.util.FakePlayer(h.getLevel(),profile)};
+            bodies[1].setId(bodies[0].getId());h.assertTrue(bodies[0].equals(bodies[1]),"the game takes the two bodies for one, as it does the client's and the server's");
+            var leads=bodies[first];var follows=bodies[1-first];
+            CanoeRiderPose.apply(leads,true);CanoeRiderPose.apply(follows,true);
+            h.assertTrue(leads.getForcedPose()==net.minecraft.world.entity.Pose.CROUCHING&&follows.getForcedPose()==net.minecraft.world.entity.Pose.CROUCHING,"both duck under the roof");
+            // One is out from under it a tick before the other, and the other is still seen under it.
+            CanoeRiderPose.apply(leads,false);CanoeRiderPose.apply(follows,true);CanoeRiderPose.apply(leads,false);CanoeRiderPose.apply(follows,false);
+            h.assertTrue(leads.getForcedPose()==null&&leads.getPose()==net.minecraft.world.entity.Pose.STANDING,"the first out stands up again: "+leads.getForcedPose()+", "+leads.getPose());
+            h.assertTrue(follows.getForcedPose()==null&&follows.getPose()==net.minecraft.world.entity.Pose.STANDING,"and so does the other: "+follows.getForcedPose()+", "+follows.getPose());
+        }
+        h.succeed();
+    }
+    /**
+     * 0.4.830: the canoes lay two blocks and a half off the dock's edge, so that a hand held out at one from the planks fell short unless it
+     * was held out from the one right place, and a reader swam to their canoe to get into it. From the planks' edge anywhere along the
+     * hull, a hand held out at the middle of it reaches it.
+     */
+    private static Fixture boarding;
+    @AfterBatch(batch="lake_house_board0830") public static void boardingDone(ServerLevel ignored){if(boarding!=null){boarding.close();boarding=null;}}
+    @GameTest(template="empty",batch="lake_house_board0830",timeoutTicks=2400)
+    public static void everyCanoeIsWithinReachOfTheDock(GameTestHelper h){
+        boarding=new Fixture(h);var f=boarding;
+        f.ready(()->{
+            var b=f.base();for(String name:new String[]{"lake_board_one","lake_board_two","lake_board_three","lake_board_four"})f.player(name);
+            var canoes=f.out.getEntitiesOfClass(LakeHouseCanoe.class,LakeHouse.box(b));h.assertTrue(canoes.size()==4,"four readers are lent four canoes, not "+canoes.size());
+            for(var c:canoes){
+                var rel=c.position().subtract(Vec3.atLowerCornerOf(b));
+                h.assertTrue(!f.out.getBlockCollisions(c,c.getBoundingBox()).iterator().hasNext(),"it lies clear of the dock and its posts: "+rel);
+                for(var other:canoes)h.assertTrue(other==c||!other.getBoundingBox().intersects(c.getBoundingBox()),"and of the others: "+rel);
+                var p=f.players.stream().filter(q->q.getUUID().equals(c.owner())).findFirst().orElseThrow();
+                double x=b.getX()+.5+Math.signum(c.getX()-b.getX()-.5)*1.2;
+                for(double along:new double[]{-1.5,0,1.5}){
+                    p.moveTo(x,b.getY(),c.getZ()+along,0,0);var eye=p.getEyePosition();var to=c.getBoundingBox().getCenter();
+                    var hit=c.getBoundingBox().clip(eye,eye.add(to.subtract(eye).normalize().scale(p.entityInteractionRange())));
+                    h.assertTrue(f.solid(BlockPos.containing(p.position().subtract(Vec3.atLowerCornerOf(b)).add(0,-.5,0))),"the reader stands on the planks");
+                    h.assertTrue(hit.isPresent(),"a hand held out at the middle of it from the dock's edge, "+along+" along from it, reaches it: "+rel+", "+String.format(java.util.Locale.ROOT,"%.2f",eye.distanceTo(to))+" off");
+                    h.assertTrue(f.out.clip(new net.minecraft.world.level.ClipContext(eye,hit.get(),net.minecraft.world.level.ClipContext.Block.OUTLINE,net.minecraft.world.level.ClipContext.Fluid.NONE,p)).getType()==net.minecraft.world.phys.HitResult.Type.MISS,"with nothing in between");
+                }
+            }
+            h.succeed();
+        });
+    }
+    /**
+     * 0.4.830: whoever swims down with the reader takes up room to the eye, not to their body. The house's doors are a block wide, and a
+     * partner who caught up in one shoved the reader back out of it, or against its side, a little every tick.
+     */
+    private static Fixture shoving;
+    @AfterBatch(batch="lake_house_shove0830") public static void shovingDone(ServerLevel ignored){if(shoving!=null){shoving.close();shoving=null;}}
+    @GameTest(template="empty",batch="lake_house_shove0830",timeoutTicks=2400)
+    public static void aPartnerInTheSameDoorwayDoesNotShoveTheReader(GameTestHelper h){
+        shoving=new Fixture(h);var f=shoving;
+        f.ready(()->{
+            var p=f.player("lake_doorway");at(f,p,.5,-24.6,-160.5);
+            for(int role:new int[]{LiteraryActor.LAKE_TESS,LiteraryActor.LAKE_THEO}){
+                var a=LiteraryRegistry.ACTOR.get().create(f.out);a.appearance(role,2);a.bind(PLACE,p.getUUID());a.setNoGravity(true);a.moveTo(p.getX()+.15,p.getY(),p.getZ()+.2,0,0);f.out.addFreshEntity(a);
+                h.assertTrue(a.getBoundingBox().intersects(p.getBoundingBox()),"they are in the doorway together");
+                p.setDeltaMovement(Vec3.ZERO);for(int i=0;i<5;i++)a.aiStep();
+                h.assertTrue(p.getDeltaMovement().horizontalDistanceSqr()<1e-9,"and the reader is not moved by it: "+p.getDeltaMovement());a.discard();
+            }
+            h.succeed();
+        });
+    }
+    /**
+     * 0.4.830 (client.CanoeHands): the reader's own hands in the culvert. The pushing arm used to be flung up into the corner of the view,
+     * upside down and cut off at the elbow, the other held out ahead like a post. Now a hand closes on its wall ahead of the reader and stays
+     * where it closed while the hull goes by, lets go once it has fallen behind, and comes forward again low while the other pushes.
+     */
+    @GameTest(template="empty",batch="lake_house_hands0830")
+    public static void aHandStaysWhereItClosedOnTheWallWhileTheHullGoesBy(GameTestHelper h){
+        var hands=new CanoeHands();double body=0;
+        for(int i=0;i<30;i++)hands.tick(body,1,1,0,false,0);
+        for(int side:new int[]{-1,1}){var rest=hands.at(side,1);h.assertTrue(rest[2]<-.7&&rest[1]<.7,"with nobody pushing, the hands rest low at the reader's sides: "+java.util.Arrays.toString(rest));}
+        double speed=.2;int side=-1,seen=0;
+        for(int stroke=0;stroke<6;stroke++){
+            double closed=Double.NaN;
+            for(int age=0;age<LakeHouseCanoe.HAND_OVER_HAND;age++){
+                body+=speed*Math.pow(.873,age);hands.tick(body,1.05,.95,side,false,age);
+                var on=hands.at(side,1);double wall=side<0?1.05:.95;
+                if(age<1)continue;
+                double along=body+on[0];if(Double.isNaN(closed)){closed=along;h.assertTrue(on[0]>.9&&on[0]<1.5,"it closes on the wall ahead of the reader, where they see it: "+on[0]);}
+                if(on[0]<CanoeHands.BEHIND)continue;
+                h.assertTrue(Math.abs(along-closed)<1e-6,"stroke "+stroke+", tick "+age+": the hand is still where it closed on the wall, not "+(along-closed)+" along from there");
+                h.assertTrue(Math.abs(on[1]-wall)<.13&&on[1]<=wall&&on[2]>-.5&&on[2]<0,"on the wall itself, a little under the eyes: "+java.util.Arrays.toString(on));seen++;
+                // Between two ticks it is drawn on the same spot too: the eye goes on by as much as the hull does.
+                var half=hands.at(side,.5F);double eye=body-speed*Math.pow(.873,age)*.5;
+                if(age>1)h.assertTrue(Math.abs(eye+half[0]-closed)<1e-6,"and between ticks: "+(eye+half[0]-closed));
+            }
+            var other=hands.at(-side,1);if(stroke>0)h.assertTrue(other[0]>.7&&other[1]<.9,"the other hand has come forward again, in off its wall, for its own stroke: "+java.util.Arrays.toString(other));
+            side=-side;
+        }
+        h.assertTrue(seen>=24,"the hand is on the wall for most of each stroke: "+seen);
+        // Pushing back out: it closes beside the reader and is left ahead of them.
+        double from=Double.NaN;
+        for(int age=0;age<LakeHouseCanoe.HAND_OVER_HAND;age++){
+            body-=speed*Math.pow(.873,age);hands.tick(body,1,1,side,true,age);var on=hands.at(side,1);if(age==1)from=on[0];
+            if(age>1)h.assertTrue(on[0]>from,"pushing back, the hand is left behind ahead of the reader: "+on[0]+" from "+from);
+        }
+        h.succeed();
+    }
+
+    /**
+     * 0.4.830: a stroke is made in the reader's own game and told to the server, which answers with what it has of the strokes a tick or two
+     * later. The two used to be kept in one place, so the older answer came in over the stroke just made: the hand on the wall changed
+     * back for a tick, and the same hand pushed twice running. Here the reader's own canoe, with their own body on its bench, is fed the
+     * server's answers as late as they come: the hands go one over the other, and the canoe is through at three blocks a second.
+     */
+    private static Fixture echoes;
+    @AfterBatch(batch="lake_house_echo0830") public static void echoesDone(ServerLevel ignored){if(echoes!=null){echoes.close();echoes=null;}}
+    @GameTest(template="empty",batch="lake_house_echo0830",timeoutTicks=2400)
+    public static void theStrokeJustMadeIsNotTakenBackByAnOlderAnswer(GameTestHelper h){
+        echoes=new Fixture(h);var f=echoes;
+        f.ready(()->{
+            var p=f.player("lake_echo");var b=f.base();var canoe=f.out.getEntitiesOfClass(LakeHouseCanoe.class,LakeHouse.box(b),c->p.getUUID().equals(c.owner())).getFirst();
+            var theirs=LakeHouseRegistry.CANOE.get().create(f.out);
+            var body=new ServerPlayer(f.out.getServer(),f.out,p.getGameProfile(),ClientInformation.createDefault()){@Override public boolean isLocalPlayer(){return true;}};
+            body.connection=new net.neoforged.neoforge.common.util.FakePlayer(f.out,p.getGameProfile()).connection;
+            canoe.moveTo(b.getX()+1,b.getY()-.35,b.getZ()-125.5,180,0);theirs.moveTo(b.getX()+1,b.getY()-.35,b.getZ()-103,180,0);body.moveTo(theirs.position());
+            h.assertTrue(p.startRiding(canoe)&&body.startRiding(theirs)&&canoe.pushable()&&theirs.pushable(),"one reader on the front bench, in the server's game and in their own");
+            theirs.setInput(false,false,true,false);canoe.getEntityData().packDirty();
+            var answers=new ArrayDeque<List<net.minecraft.network.syncher.SynchedEntityData.DataValue<?>>>();int told=0,last=0,lastAt=-99,strokes=0,ticks=0;
+            for(;ticks<240&&theirs.getZ()>b.getZ()-118;ticks++){
+                theirs.tick();int stroke=theirs.wanted(body);boolean pushed=stroke!=0&&theirs.push(body,stroke);
+                if(pushed){
+                    h.assertTrue(strokes==0||Integer.signum(stroke)==-last,"tick "+ticks+": the hands push one after the other, not "+last+" and then "+stroke);
+                    h.assertTrue(ticks-lastAt>=LakeHouseCanoe.HAND_OVER_HAND,"tick "+ticks+": and each when the other's stroke is all but over, not after "+(ticks-lastAt)+" ticks");
+                    last=Integer.signum(stroke);lastAt=ticks;strokes++;
+                }
+                if(strokes>0&&ticks-lastAt<LakeHouseCanoe.HAND_OVER_HAND)h.assertTrue(theirs.pushSide(body)==last&&Math.abs(theirs.pushAge(body,0)-(ticks-lastAt))<1e-3,"tick "+ticks+": the hand on the wall is still the one that pushed at tick "+lastAt+", not "+theirs.pushSide(body)+" at "+theirs.pushAge(body,0));
+                if(told!=0)h.assertTrue(canoe.push(p,told),"tick "+ticks+": the server counts every stroke it is told of");told=pushed?stroke:0;
+                canoe.tick();var said=canoe.getEntityData().packDirty();answers.add(said==null?List.of():said);
+                if(answers.size()>1)theirs.getEntityData().assignValues(answers.remove());
+            }
+            h.assertTrue(theirs.getZ()<=b.getZ()-118&&ticks<=112,"held forward, it goes fifteen blocks along the culvert at three blocks a second: "+(b.getZ()-103-theirs.getZ())+" blocks in "+ticks+" ticks, "+strokes+" strokes");
+            body.stopRiding();p.stopRiding();h.succeed();
+        });
+    }
+    /**
+     * 0.4.830: what to do in the culvert was told in a hundred and forty letters, which stay up for as long as the whole way through takes, two
+     * rows deep across both hands, and told again at every mouth. It is short now, and told once to each rider.
+     */
+    private static Fixture telling;
+    @AfterBatch(batch="lake_house_told0830") public static void tellingDone(ServerLevel ignored){if(telling!=null){telling.close();telling=null;}}
+    private static List<String> pushLines(ServerPlayer p){NativeTestPlayers.flush(p);return NativeTestPlayers.messages(p).stream().filter(s->s.contains("Hold forward")).toList();}
+    @GameTest(template="empty",batch="lake_house_told0830",timeoutTicks=2400)
+    public static void whatToDoInTheTunnelIsSaidShortAndOnceToEachRider(GameTestHelper h){
+        telling=new Fixture(h);var f=telling;
+        f.ready(()->{
+            var p=f.player("lake_told_front");var q=f.player("lake_told_back");var r=f.player("lake_told_later");var b=f.base();
+            var canoe=f.out.getEntitiesOfClass(LakeHouseCanoe.class,LakeHouse.box(b),c->p.getUUID().equals(c.owner())).getFirst();
+            h.assertTrue(p.startRiding(canoe)&&q.startRiding(canoe),"two readers on the two benches");
+            java.util.function.DoubleConsumer to=z->{canoe.moveTo(b.getX()+1,b.getY()-.35,b.getZ()+z,180,0);canoe.setDeltaMovement(Vec3.ZERO);canoe.positionRider(p);canoe.tick();canoe.tick();};
+            to.accept(-90);h.assertTrue(pushLines(p).isEmpty()&&pushLines(q).isEmpty(),"out on the lake there is nothing to say");
+            to.accept(-101.5);var first=pushLines(p);var back=pushLines(q);
+            h.assertTrue(first.size()==1&&back.equals(first),"between the walls each rider is told once what to do: "+first+", "+back);
+            h.assertTrue(first.getFirst().length()<=40&&Dialogue.noticed(first.getFirst(),100)<=160,"in words that fit one row and are read before the canoe is through: "+first.getFirst()+" ("+Dialogue.noticed(first.getFirst(),100)+" ticks)");
+            to.accept(-90);to.accept(-112);to.accept(-131);to.accept(-125);h.assertTrue(pushLines(p).isEmpty()&&pushLines(q).isEmpty(),"and not again, there or back");
+            q.stopRiding();pushLines(r);h.assertTrue(r.startRiding(canoe),"a third reader takes the back bench under the roof");to.accept(-112);
+            h.assertTrue(pushLines(r).equals(first)&&pushLines(p).isEmpty(),"who gets in there is told there, and nobody else again");
+            p.stopRiding();r.stopRiding();h.succeed();
+        });
+    }
+    /**
+     * 0.4.830: a canoe is two and a half blocks long, and the game takes hold of it by a square no wider than a boat's in the middle of it. A hand
+     * held out at its bow or its stern found nothing there. The pick is the game's own.
+     */
+    private static Fixture holding;
+    @AfterBatch(batch="lake_house_hull0830") public static void holdingDone(ServerLevel ignored){if(holding!=null){holding.close();holding=null;}}
+    @GameTest(template="empty",batch="lake_house_hull0830",timeoutTicks=2400)
+    public static void theWholeHullCanBeTakenHoldOf(GameTestHelper h){
+        holding=new Fixture(h);var f=holding;
+        f.ready(()->{
+            var p=f.player("lake_hull");var b=f.base();var canoe=f.out.getEntitiesOfClass(LakeHouseCanoe.class,LakeHouse.box(b),c->p.getUUID().equals(c.owner())).getFirst();
+            for(double along:new double[]{-1.2,-.6,0,.6,1.2}){
+                p.moveTo(b.getX()+.5+Math.signum(canoe.getX()-b.getX()-.5)*1.2,b.getY(),canoe.getZ()+along,0,0);
+                var eye=p.getEyePosition();var at=new Vec3(canoe.getX(),canoe.getY()+.3,canoe.getZ()+along);double reach=p.entityInteractionRange();var end=eye.add(at.subtract(eye).normalize().scale(reach));
+                var hit=net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(p,eye,end,p.getBoundingBox().expandTowards(end.subtract(eye)).inflate(1),e->!e.isSpectator()&&e.isPickable(),reach*reach);
+                h.assertTrue(hit!=null&&hit.getEntity()==canoe,"a hand held out at the hull "+along+" along from its middle takes hold of it");
+            }
+            h.succeed();
+        });
+    }
+    /** A tick of the game's own swimming, sprinting, by where the swimmer looks: thrust and drag as LivingEntity.travel and Player.travel have them. */
+    private static Vec3 swims(Vec3 speed,Vec3 look){
+        var ahead=new Vec3(look.x,0,look.z).normalize().scale(.98*.02);return new Vec3(speed.x+ahead.x,speed.y+(look.y-speed.y)*(look.y<-.2?.085:.06),speed.z+ahead.z);
+    }
+    /** Whether a swimmer's body, .6 each way, is in one of the handrail's posts, or in the front wall beside, over or under the opening. */
+    private static boolean againstTheDoor(double x,double y,double z){
+        if(y<-24)for(double post:new double[]{-.5,1.5})if(Math.abs(x-post)<.3625&&Math.abs(z+159.5)<.3625)return true;
+        return z-.3<-160&&z+.3>-161&&(x-.3<0||x+.3>1||y+.6>-23);
+    }
+    /**
+     * 0.4.830 (the owner: "The general functionality was glitched. From the tunnel to diving into the house."): the house's front door is one
+     * block wide, between two handrails, and the first dive one breath long. In play a swimmer who came at it half a block off was stopped
+     * dead by the rail and again by the jamb: half the time from the garden to the hall. Whoever swims for it is drawn to its middle, and
+     * nobody else is.
+     */
+    @GameTest(template="empty",batch="lake_house_doorway0830")
+    public static void whoeverSwimsForTheFrontDoorGetsThroughIt(GameTestHelper h){
+        for(int way=-1;way<=1;way+=2)for(double x=-.6;x<=1.65;x+=.2)for(double drift=-.1;drift<=.11;drift+=.05)for(double y:new double[]{-24.6,-23.9,-23.2}){
+            var r=new Vec3(x,y,way<0?-156.6:-164.4);var v=new Vec3(drift,0,way*.1);var beyond=new Vec3(.5,-24,way<0?-166:-154);int ticks=0,stopped=0;
+            for(;ticks<120&&(way<0?r.z>-161:r.z<-160);ticks++){
+                var look=beyond.subtract(r.add(0,.4,0)).normalize();
+                v=swims(v.add(io.github.knaitoe.theoldesthouse.client.LakeDoorway.help(r,v,look)),look);
+                double nx=r.x+v.x,ny=Math.max(-25,r.y+v.y),nz=r.z+v.z;
+                if(againstTheDoor(nx,r.y,r.z)){nx=r.x;v=new Vec3(0,v.y,v.z);}
+                if(againstTheDoor(nx,ny,r.z)){ny=r.y;v=new Vec3(v.x,0,v.z);}
+                if(againstTheDoor(nx,ny,nz)){nz=r.z;v=new Vec3(v.x,v.y,0);stopped++;}
+                r=new Vec3(nx,ny,nz);v=v.multiply(.9,.8,.9);
+            }
+            h.assertTrue(stopped<=1&&ticks<=32,"on the way "+(way<0?"in":"out")+" from x "+x+", y "+y+", drifting "+drift+": through the front door without being stopped by it; stopped for "+stopped+" of "+ticks+" ticks");
+        }
+        var by=new Vec3(1.2,-24,-158);
+        for(var look:List.of(new Vec3(1,0,0),new Vec3(-.95,0,-.3),new Vec3(0,1,0)))h.assertTrue(io.github.knaitoe.theoldesthouse.client.LakeDoorway.help(by,Vec3.ZERO,look).equals(Vec3.ZERO),"whoever looks along the wall or up it goes where they like: "+look);
+        for(var at:List.of(new Vec3(1.2,-24,-153),new Vec3(4,-24,-158),new Vec3(1.2,-20,-158),new Vec3(1.2,-24,-165)))h.assertTrue(io.github.knaitoe.theoldesthouse.client.LakeDoorway.help(at,Vec3.ZERO,new Vec3(0,0,-1)).equals(Vec3.ZERO),"and so does whoever is not near it, or through it: "+at);
+        h.assertTrue(io.github.knaitoe.theoldesthouse.client.LakeDoorway.help(by,Vec3.ZERO,new Vec3(0,0,-1)).length()<=.045,"and it is never stronger than the swimmer");
+        h.succeed();
+    }
+    /**
+     * 0.4.830: the canoe is drawn two and a half blocks long, and the box that floats and strikes things is half that: beside the raft, the dock or a
+     * bank the last half block of it lay inside the planks. It stops where its stem does, comes out again where it was turned into something,
+     * and the server does not argue about it with the game of whoever steers.
+     */
+    private static Fixture bows;
+    @AfterBatch(batch="lake_house_bow0830") public static void bowsDone(ServerLevel ignored){if(bows!=null){bows.close();bows=null;}}
+    @GameTest(template="empty",batch="lake_house_bow0830",timeoutTicks=2400)
+    public static void theCanoeStopsWhereItsStemDoes(GameTestHelper h){
+        bows=new Fixture(h);var f=bows;
+        f.ready(()->{
+            var p=f.player("lake_bow");var b=f.base();var canoe=f.out.getEntitiesOfClass(LakeHouseCanoe.class,LakeHouse.box(b),c->p.getUUID().equals(c.owner())).getFirst();
+            double half=21/16D,raft=b.getZ()+LakeHouse.RAFT.getZ()+3;
+            canoe.moveTo(b.getX()+6.5,b.getY()-.45,raft+4,180,0);
+            for(int i=0;i<60;i++){canoe.setDeltaMovement(0,canoe.getDeltaMovement().y,-.2);canoe.tick();}
+            double off=canoe.getZ()-half-raft;h.assertTrue(off>-.12&&off<.3,"bow on, it stops with its stem at the raft's planks, not in them: "+off+" from them");
+            canoe.moveTo(b.getX()+6.5,b.getY()-.45,raft+.8,180,0);canoe.setDeltaMovement(Vec3.ZERO);
+            for(int i=0;i<80;i++)canoe.tick();
+            off=canoe.getZ()-half-raft;h.assertTrue(off>-.12&&off<1,"turned into the planks, it comes out of them: "+off+" from them");
+            canoe.moveTo(b.getX()+6.5,b.getY()-.45,raft+1,180,0);double from=canoe.getZ();canoe.move(MoverType.PLAYER,new Vec3(0,0,-.2));
+            h.assertTrue(Math.abs(from-canoe.getZ()-.2)<1e-6,"where the game of whoever steers says it went, the server puts it: "+(from-canoe.getZ()));
+            h.succeed();
+        });
+    }
+    private static Fixture outs;
+    @AfterBatch(batch="lake_house_out0830") public static void outsDone(ServerLevel ignored){if(outs!=null){outs.close();outs=null;}}
+    /**
+     * 0.4.830: whoever gets out beside the raft or the dock stands on it. The game looks no farther than the side of a boat's box, and this
+     * hull is twice as long as its box: bow on to the raft it found water, stood the reader on the canoe, and their next step went into the gap.
+     */
+    @GameTest(template="empty",batch="lake_house_out0830",timeoutTicks=2400)
+    public static void whoeverGetsOutBesideTheRaftStandsOnIt(GameTestHelper h){
+        outs=new Fixture(h);var f=outs;
+        f.ready(()->{
+            var p=f.player("lake_out");var b=f.base();var canoe=f.out.getEntitiesOfClass(LakeHouseCanoe.class,LakeHouse.box(b),c->p.getUUID().equals(c.owner())).getFirst();
+            double raft=LakeHouse.RAFT.getZ()+3,floats=canoe.getY()-b.getY();
+            // Where the canoe lies, how it is turned, which way they look: bow on to the raft, a little askew, along it, and at its place by the dock.
+            record Way(String what,double x,double z,float yaw,float look){}
+            for(var w:List.of(new Way("bow on to the raft",6.5,raft+1.34,180,180),new Way("askew to the raft",5.2,raft+1.4,150,170),new Way("along the raft",6.5,raft+.75,90,90),new Way("lent, by the dock",3.5,-19.5,180,120))){
+                canoe.moveTo(b.getX()+w.x(),b.getY()+floats,b.getZ()+w.z(),w.yaw(),0);
+                h.assertTrue(p.startRiding(canoe,true),"they are in it, "+w.what());p.setYRot(w.look());canoe.positionRider(p);p.stopRiding();
+                var r=p.position().subtract(Vec3.atLowerCornerOf(b));boolean raftOrDock=w.what().contains("raft")?r.z<=raft&&r.z>=LakeHouse.RAFT.getZ()-2&&r.x>=3&&r.x<=10:r.x>=-1&&r.x<=2;
+                h.assertTrue(raftOrDock&&Math.abs(r.y)<.01&&f.out.noCollision(p),"they get out onto what is beside them, "+w.what()+": "+r);
+            }
+            canoe.moveTo(b.getX()+6.5,b.getY()+floats,b.getZ()-60,180,0);p.startRiding(canoe,true);p.stopRiding();
+            h.assertTrue(p.position().distanceTo(canoe.position())<1.6,"out on the water there is nowhere but the canoe: "+p.position().subtract(canoe.position()));
+            h.succeed();
+        });
+    }
+    /**
+     * 0.4.830 (client.LakeWater): the game brightens the color of its water the longer one is under it, to a blue brighter than anything at the
+     * bottom of this lake, so the drowned house's doorways and windows shone and its walls did not. The third lake's water keeps the
+     * color of its own depth: a murky green near the light, and all but black where the house stands.
+     */
+    @GameTest(template="empty",batch="lake_house_water0830")
+    public static void theDeepWaterIsDarkerThanTheHouseThatStandsInIt(GameTestHelper h){
+        float before=Float.MAX_VALUE;
+        for(double depth=0;depth<=40;depth+=.25){
+            var c=io.github.knaitoe.theoldesthouse.client.LakeWater.color(depth);float light=c[0]*.3F+c[1]*.59F+c[2]*.11F;
+            h.assertTrue(light<before,"it darkens all the way down: "+light+" after "+before+" at "+depth);before=light;
+            h.assertTrue(c[1]>=c[2]&&c[1]>c[0],"a lake's green, not the sea's blue: "+Arrays.toString(c)+" at "+depth);
+            float far=io.github.knaitoe.theoldesthouse.client.LakeWater.far(depth),next=io.github.knaitoe.theoldesthouse.client.LakeWater.far(depth+.25);
+            h.assertTrue(next<=far&&far-next<.4F,"and closes in little by little, nowhere at a step: "+far+", then "+next+" at "+depth);
+        }
+        double door=-(LakeHouse.FRONT_DOOR.getY()+.7);var there=io.github.knaitoe.theoldesthouse.client.LakeWater.color(door);
+        h.assertTrue(Math.max(there[0],Math.max(there[1],there[2]))<.03F,"at the front door it is all but black: "+Arrays.toString(there));
+        h.assertTrue(io.github.knaitoe.theoldesthouse.client.LakeWater.far(door)>=6&&io.github.knaitoe.theoldesthouse.client.LakeWater.far(door)<=8,"where a diver sees as far as the walls beside them: "+io.github.knaitoe.theoldesthouse.client.LakeWater.far(door));
+        h.assertTrue(io.github.knaitoe.theoldesthouse.client.LakeWater.far(.5)>=-LakeHouse.EAVES+6,"and from the raft's side the roof can be made out down to its eaves: "+io.github.knaitoe.theoldesthouse.client.LakeWater.far(.5));
+        h.succeed();
     }
 
     @GameTest(template="empty",batch="lake_house_account",timeoutTicks=200)

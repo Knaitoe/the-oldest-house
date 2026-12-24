@@ -34,6 +34,16 @@ public final class LakeHouseTess {
     static final BlockPos DOCK=new BlockPos(0,0,-20),BOATHOUSE=new BlockPos(0,0,-6);
     /** 0.4.560: how near the canoe she has to be to climb in. */
     static final double BOARD=2.6;
+    /**
+     * 0.4.830: the house's front door, a block wide, from the scene's base, and how near it a reader has it to themselves; the way through it, from
+     * the step to the hall; and where she waits on either side of it, out of the way: beside the step, or in the doorways off the hall.
+     */
+    private static final Vec3 DOOR=new Vec3(.5,-24.3,-160.5),STEP=new Vec3(.5,-24,-159.5),HALL=new Vec3(.5,-24,-163.5);
+    private static final double DOOR_ROOM=5.5;
+    private static final Vec3[] BESIDE_THE_STEP={new Vec3(3.1,-23.8,-158.9),new Vec3(-2.1,-23.8,-158.9)},OFF_THE_HALL={new Vec3(-2.5,-24.2,-164),new Vec3(3.5,-23.7,-164)};
+    /** Where her reader was when she last looked, and the way they last swam. */
+    private static final class Wake{Vec3 was,way=new Vec3(0,0,-1);Wake(Vec3 was){this.was=was;}}
+    private static final java.util.Map<LiteraryActor,Wake> WAKES=new java.util.WeakHashMap<>();
     /** How far under the surface she swims there: a swimmer's body lies in the six-tenths of a block above her feet. */
     static final double SWIM_DEPTH=.4;
     /** The places beside the reader she may take, in blocks across and along. */
@@ -162,6 +172,47 @@ public final class LakeHouseTess {
         if(spot!=null&&spot.distanceToSqr(canoe.position())<9){if(wet(a.level(),spot))a.appearance(a.role(),2);a.moveTo(spot.x,spot.y,spot.z,a.getYRot(),0);}
         stride(a,a.position());
     }
+    private static boolean doorway(Vec3 r){return Math.abs(r.x-.5)<1&&r.z<-158.3&&r.z>-163.3&&r.y<-22.3;}
+    /** Room for her to swim at a place, from the scene's base. */
+    private static boolean open(LiteraryActor a,BlockPos b,Vec3 r){
+        var at=r.add(b.getX(),b.getY(),b.getZ());var cell=BlockPos.containing(at.add(0,.3,0));
+        return Chunks.column(a.level(),cell)&&a.level().getFluidState(cell).is(FluidTags.WATER)&&a.level().noCollision(a,EntityDimensions.scalable(.6F,.6F).makeBoundingBox(at));
+    }
+    /** Nothing but water between a reader's eyes and a place, from the scene's base. */
+    private static boolean clear(ServerPlayer p,BlockPos b,Vec3 r){
+        return p.serverLevel().clip(new net.minecraft.world.level.ClipContext(p.getEyePosition(),r.add(b.getX(),b.getY()+.3,b.getZ()),net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,p)).getType()==net.minecraft.world.phys.HitResult.Type.MISS;
+    }
+    /** Out of the house by its front door, wherever in it she is. */
+    private static Vec3 out(Vec3 hers){return Math.abs(hers.x-.5)<.5&&Math.abs(hers.y+24)<1&&hers.z>-164.2?STEP:HALL;}
+    /**
+     * 0.4.830: where she swims when her reader does, from the scene's base: beside them and a little behind, on the side she is on already,
+     * or behind them where there is no room beside; and while they hang still with her near and in sight, nowhere. She used to make for a
+     * place a block and a half off them by the compass, which was the hall behind a reader on their way in and the doorway, before their
+     * eyes, as they turned to go out. The front door is one block wide: while the reader is at it, or in the hall behind it, it is
+     * theirs, and she waits aside on her own side of it.
+     */
+    private static Vec3 follow(ServerPlayer p,LiteraryActor a,BlockPos b,Vec3 r,Vec3 hers){
+        var wake=WAKES.computeIfAbsent(a,k->new Wake(r));var swum=r.subtract(wake.was);wake.was=r;
+        boolean going=swum.lengthSqr()>.06&&swum.lengthSqr()<36;if(going)wake.way=swum.normalize();
+        boolean in=LakeHouseDive.inHouse(r),inside=LakeHouseDive.inHouse(hers);
+        if(r.distanceToSqr(DOOR)<DOOR_ROOM*DOOR_ROOM&&(in!=inside||doorway(hers))){
+            Vec3 best=hers;double nearest=Double.MAX_VALUE;
+            for(var at:hers.z<DOOR.z?OFF_THE_HALL:BESIDE_THE_STEP){double d=at.distanceToSqr(hers);if(d<nearest&&open(a,b,at)){nearest=d;best=at;}}
+            return best;
+        }
+        if(in&&!inside)return hers.z>-160.1&&(Math.abs(hers.x-.5)>.5||Math.abs(hers.y+24)>1)?STEP:HALL;
+        if(inside&&!in)return out(hers);
+        double apart=hers.distanceTo(r);
+        if(!going&&apart>1.3&&apart<3.6&&!doorway(hers)&&clear(p,b,hers))return hers;
+        var ahead=wake.way.multiply(1,0,1);if(ahead.lengthSqr()<.1)ahead=Vec3.directionFromRotation(0,p.getYRot());ahead=ahead.normalize();
+        var right=new Vec3(-ahead.z,0,ahead.x);double on=hers.subtract(r).dot(right)>=0?1:-1;
+        for(double side:new double[]{on*1.8,on*1.1,-on*1.8,-on*1.1,0}){
+            var to=r.add(right.scale(side)).add(wake.way.scale(side==0?-2.4:-1.1)).add(0,.1,0);
+            if(!doorway(to)&&open(a,b,to)&&clear(p,b,to))return to;
+        }
+        // Nowhere beside them that she can see her way to: near them already, she stays; else she comes as near as the water lets her.
+        return apart<3.6?hers:r.add(right.scale(on*1.8)).add(wake.way.scale(-1.1));
+    }
     /**
      * Every tick, on the server (0.4.560): she moves a tick at a time; and when she is not going anywhere she turns her head to her
      * reader, and herself as well if they are behind her and she is standing, quickly while she is speaking.
@@ -254,13 +305,11 @@ public final class LakeHouseTess {
         if(p.isEyeInFluid(net.minecraft.tags.FluidTags.WATER)){
             var ar=a.position().subtract(Vec3.atLowerCornerOf(b));
             // Swim via the real foyer and central stair, rather than crossing a partition to follow a reader.
-            var mouth=new Vec3(.5,-24,-159.5);
-            if(LakeHouseDive.inHouse(r)&&!LakeHouseDive.inHouse(ar))to=ar.z>-160.1&&(Math.abs(ar.x-.5)>.5||Math.abs(ar.y+24)>1)?mouth:new Vec3(.5,-24,-163.5);
-            else to=r.add(-1.7,.1,1.4);
-            if(own.getInt("Visit")>=4&&own.getBoolean("Lit"))to=new Vec3(.5,-18.8,-164.5);
+            to=own.getInt("Visit")>=4&&own.getBoolean("Lit")?new Vec3(.5,-18.8,-164.5):follow(p,a,b,r,ar);
             // 0.4.560: from the raft or the dock she goes in at the edge, rather than swimming through the air to the water.
             var target=to.add(b.getX(),b.getY(),b.getZ());if(!a.isInWater()&&!slipIn(a))a.appearance(a.role(),0);else a.appearance(a.role(),2);
-            move(a,target,a.isInWater()?.55:.55);return;
+            // 0.4.830: a reader swims a block in five ticks, and half as much again on the way down; she keeps up.
+            double apart=a.distanceTo(p);move(a,target,apart>7?1.6:apart>4?1.25:apart>2.8?1:.6);return;
         }
         // 0.4.560: beside the reader on whatever they stand on; where there is nothing near them to stand on, in the water beside
         // them, swimming. She never stands on the water, and she keeps up.

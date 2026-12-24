@@ -310,6 +310,115 @@ public final class LakeHouseCompletionTests {
             });
         }));
     }
+    /** Takes a reader along a way under water a tick at a time, as they would swim it, looking where they go. */
+    private static void swim(GameTestHelper h,LakeHouseTests.Fixture f,ServerPlayer p,List<Vec3> way,double perTick,java.util.function.Consumer<Vec3> each,Runnable then){
+        int[] leg={0};Runnable[] step=new Runnable[1];
+        step[0]=()->{
+            if(leg[0]>=way.size()){then.run();return;}
+            var to=way.get(leg[0]);var here=p.position().subtract(Vec3.atLowerCornerOf(f.base()));var d=to.subtract(here);var go=d.length()<=perTick?d:d.normalize().scale(perTick);
+            if(d.length()<=perTick)leg[0]++;
+            var next=here.add(go);at(f,p,next.x,next.y,next.z,d.horizontalDistance()<.01?p.getYRot():(float)Math.toDegrees(Math.atan2(-d.x,d.z)));
+            each.accept(d.length()<1e-6?Vec3.ZERO:d.normalize());h.runAfterDelay(1,()->step[0].run());
+        };step[0].run();
+    }
+    /**
+     * 0.4.830 (the owner: "The general functionality was glitched. From the tunnel to diving into the house."): the house's front door is one
+     * block wide, and a reader's first dive is one breath long. Tess swam to a place a block and a half off them by the compass, whichever way
+     * they faced: into the hall behind them, and then, as they turned to go, into the doorway, before their eyes. While a reader is at
+     * the door or in the hall behind it she waits beside it, outside; and she never stops before the face of one who is swimming.
+     */
+    private static Runnable tessDoor;
+    @AfterBatch(batch="lake_house_tess_door0830") public static void tessDoorDone(ServerLevel l){if(tessDoor!=null){tessDoor.run();tessDoor=null;}}
+    @GameTest(template="empty",batch="lake_house_tess_door0830",timeoutTicks=3600)
+    public static void tessLeavesTheDoorwayToTheReader(GameTestHelper h){
+        var f=new LakeHouseTests.Fixture(h);var p=f.player("lake_tess_door");p.setItemSlot(EquipmentSlot.CHEST,LakeHouseGear.lend(p,LakeHouseRegistry.TANKS.get()));
+        tessDoor=once(f::close);
+        f.ready(()->SceneReady.whenTicking(h,f.out,f.held(),600,()->{
+            var b=f.base();at(f,p,.5,0,-14.5);
+            await(h,400,()->LakeHouseTess.actor(p,own(f,p))!=null,()->"Tess is there on the first visit",tessDoor,()->{
+                // The two of them on the raft, as the canoe leaves them.
+                var tess=LakeHouseTess.actor(p,own(f,p));at(f,p,4.5,0,-170.7);tess.moveTo(b.getX()+6.5,b.getY(),b.getZ()-172.5,0,0);
+                var watch=new CastConduct(h,f.out,LakeHouse.box(b),()->List.of(p)).swimming(tessSwims());Runnable done=once(()->{watch.close();f.close();});tessDoor=done;
+                var faults=new ArrayList<String>();int[] tick={0},near={0};
+                java.util.function.Consumer<Vec3> look=way->{
+                    tick[0]++;var r=p.position().subtract(Vec3.atLowerCornerOf(b));var t=tess.position().subtract(Vec3.atLowerCornerOf(b));
+                    boolean about=r.y<-21&&r.z>-165.6&&r.z<-156.5;if(about&&t.distanceTo(new Vec3(.5,-24,-160.5))<6)near[0]++;
+                    if(about&&Math.abs(t.x-.5)<.85&&t.z<-158.4&&t.z>-163.4&&t.y<-22.5)faults.add("tick "+tick[0]+": in the doorway at "+t+", the reader at "+r);
+                    var toHer=tess.getEyePosition().subtract(p.getEyePosition());if(way.lengthSqr()>.5&&toHer.length()<1.3&&toHer.normalize().dot(way)>.5)faults.add("tick "+tick[0]+": before the reader's face at "+t+", the reader at "+r);
+                };
+                var hall=new Vec3(.5,-24.35,-164);
+                swim(h,f,p,List.of(new Vec3(4,-1.6,-168.5),new Vec3(2,-3.6,-156.5),new Vec3(.5,-22,-156.2),new Vec3(.5,-24.35,-159),hall),.18,look,()->{
+                    // A look round from the hall, as long as a breath allows.
+                    int[] left={90};Runnable[] stay=new Runnable[1];stay[0]=()->{
+                        if(left[0]-->0){at(f,p,hall.x,hall.y,hall.z,left[0]*8);look.accept(Vec3.ZERO);h.runAfterDelay(1,()->stay[0].run());return;}
+                        swim(h,f,p,List.of(new Vec3(.5,-24.35,-157.5),new Vec3(.5,-20,-155.5),new Vec3(1,-3,-156)),.18,look,()->
+                            await(h,240,()->tess.distanceTo(p)<5,()->"she is up at the surface with the reader; she is at "+tess.position().subtract(Vec3.atLowerCornerOf(b))+", the reader at "+p.position().subtract(Vec3.atLowerCornerOf(b)),done,()->{
+                                try{h.assertTrue(faults.isEmpty(),faults.size()+" ticks in the reader's way, first "+(faults.isEmpty()?"":faults.getFirst()));
+                                    h.assertTrue(near[0]>40,"she came down with the reader and waited near the door: "+near[0]+" ticks");watch.assertClean("the lake house, Tess at the front door");}finally{done.run();}
+                                h.succeed();
+                            }));
+                    };stay[0].run();
+                });
+            });
+        }));
+    }
+    /**
+     * 0.4.830: nothing in the story told a first reader that a house stands under the raft, and from above there was only water to see. The first time
+     * they come over it, Tess says what it is; whoever has nobody with them sees it for themselves. Once, and never to a reader who has
+     * been inside it.
+     */
+    private static Runnable roofSaid;
+    @AfterBatch(batch="lake_house_roof_said0830") public static void roofSaidDone(ServerLevel l){if(roofSaid!=null){roofSaid.run();roofSaid=null;}}
+    @GameTest(template="empty",batch="lake_house_roof_said0830",timeoutTicks=3600)
+    public static void whoeverFirstComesOverTheRoofIsToldOfIt(GameTestHelper h){
+        var f=new LakeHouseTests.Fixture(h);var p=f.player("lake_over");roofSaid=once(f::close);
+        var heard=new java.util.HashMap<ServerPlayer,List<String>>();
+        Runnable listen=()->{for(var q:heard.keySet()){NativeTestPlayers.flush(q);NativeTestPlayers.messages(q).stream().filter(s->s.contains(" roof")).forEach(heard.get(q)::add);}};
+        f.ready(()->SceneReady.whenTicking(h,f.out,f.held(),600,()->{
+            var b=f.base();at(f,p,.5,0,-14.5);
+            await(h,400,()->LakeHouseTess.actor(p,own(f,p))!=null&&own(f,p).getBoolean("TessGreeting"),()->"Tess is there on the first visit and has said her first words: "+own(f,p),roofSaid,()->{
+                heard.put(p,new ArrayList<>());listen.run();h.assertTrue(heard.get(p).isEmpty(),"nobody speaks of a roof on the dock: "+heard.get(p));
+                var alone=f.player("lake_over_alone");var lone=own(f,alone);lone.putBoolean("SoloGone",true);LiteraryVignettes.save(f.data(),alone.getUUID(),PLACE,lone);if(LakeHouseTess.actor(alone,lone) instanceof LiteraryActor a)a.discard();
+                var been=f.player("lake_over_been");var before=own(f,been);before.putBoolean("SawFoyer",true);LiteraryVignettes.save(f.data(),been.getUUID(),PLACE,before);
+                heard.put(alone,new ArrayList<>());heard.put(been,new ArrayList<>());
+                var tess=LakeHouseTess.actor(p,own(f,p));at(f,p,4.5,0,-170.7);tess.moveTo(b.getX()+6.5,b.getY(),b.getZ()-172.5,0,0);at(f,alone,7.5,0,-171);at(f,been,8.5,0,-172.5);
+                await(h,300,()->{listen.run();return !heard.get(p).isEmpty()&&!heard.get(alone).isEmpty();},()->"on the raft for the first time, both are told what is under it: "+heard.get(p)+", "+heard.get(alone),roofSaid,()->h.runAfterDelay(120,()->{
+                    listen.run();
+                    try{h.assertTrue(heard.get(p).size()==1&&heard.get(p).getFirst().contains("Tess"),"by Tess, once: "+heard.get(p));
+                        h.assertTrue(heard.get(alone).size()==1&&!heard.get(alone).getFirst().contains("Tess"),"or by their own eyes, once: "+heard.get(alone));
+                        h.assertTrue(heard.get(been).isEmpty(),"not whoever has been in the house: "+heard.get(been));
+                    }finally{roofSaid.run();}
+                    h.succeed();
+                }));
+            });
+        }));
+    }
+    /**
+     * 0.4.830: a reader dives where the raft is, over the ridge and down the front slope of the roof, and Tess comes with them. Her way down was
+     * found, and its first step refused for as long as her heel was over the ridge's slab: she hung there, and the reader was alone below.
+     */
+    private static Runnable tessRoof;
+    @AfterBatch(batch="lake_house_tess_roof0830") public static void tessRoofDone(ServerLevel l){if(tessRoof!=null){tessRoof.run();tessRoof=null;}}
+    @GameTest(template="empty",batch="lake_house_tess_roof0830",timeoutTicks=3600)
+    public static void tessComesDownOverTheRoofWithTheReader(GameTestHelper h){
+        var f=new LakeHouseTests.Fixture(h);var p=f.player("lake_tess_roof");p.setItemSlot(EquipmentSlot.CHEST,LakeHouseGear.lend(p,LakeHouseRegistry.TANKS.get()));
+        tessRoof=once(f::close);
+        f.ready(()->SceneReady.whenTicking(h,f.out,f.held(),600,()->{
+            var b=f.base();at(f,p,.5,0,-14.5);
+            // The two places she hung at in play, and where the reader was by then: over the ridge, and over the edge of the eaves.
+            await(h,400,()->LakeHouseTess.actor(p,own(f,p))!=null,()->"Tess is there on the first visit",tessRoof,()->
+                comesDown(h,f,p,"the ridge",new Vec3(2.499,-2.484,-169.084),new Vec3(3,-10,-161),()->
+                comesDown(h,f,p,"the eaves",new Vec3(3.401,-12.485,-159.722),new Vec3(.5,-22.8,-156.8),()->{tessRoof.run();h.succeed();})));
+        }));
+    }
+    /** A reader hangs in the water below her, she is on her way to them, and has got as far as {@code hers}: she goes on. */
+    private static void comesDown(GameTestHelper h,LakeHouseTests.Fixture f,ServerPlayer p,String what,Vec3 hers,Vec3 theirs,Runnable then){
+        var tess=LakeHouseTess.actor(p,own(f,p));var b=Vec3.atLowerCornerOf(f.base());at(f,p,theirs.x,theirs.y,theirs.z,180);tess.moveTo(hers.x+b.x+1,hers.y+b.y+2,hers.z+b.z+1,0,0);
+        await(h,200,()->tess.phase()==2&&tess.isInWater(),()->"she swims to them; phase "+tess.phase()+" at "+tess.position().subtract(b),tessRoof,()->{
+            tess.moveTo(hers.x+b.x,hers.y+b.y,hers.z+b.z,0,0);
+            await(h,300,()->tess.distanceTo(p)<4.5,()->"from "+what+" she comes down to the reader at "+theirs+"; she hangs at "+tess.position().subtract(b),tessRoof,then);
+        });
+    }
     /**
      * 0.4.560: on the helmet visit Tess keeps the compressor going on the raft. A body kept from the first visit is put by the
      * compressor the first moment the reader is not looking, she never climbs into the reader's canoe, and the cast checks hold while

@@ -2,6 +2,7 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.*;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -60,16 +61,34 @@ public final class LakeHouseSwimNavigation {
         if(a.level().getGameTime()>g.until()||a.isPassenger()){GOALS.remove(a);a.setDeltaMovement(Vec3.ZERO);return;}
         step(a,g.at(),g.perTick());
     }
+    /**
+     * 0.4.830: as much of the way to a point as can be swum this tick: straight for it, or, where that is refused and she may slide, the level
+     * part of it, the upright part, or one side of it. Straight for a cell below and ahead of her, her heel is still over the edge she is
+     * leaving: the slab on the roof's ridge, the slates at the eaves. She hung there, with her way down already found.
+     */
+    private static @Nullable Vec3 part(LiteraryActor a,Vec3 delta,double maximum,boolean slide){
+        double length=delta.length();if(length<.01)return null;
+        var whole=delta.scale(Math.min(maximum,length)/length);if(stepClear(a,whole))return whole;
+        if(!slide)return null;
+        for(var part:new Vec3[]{new Vec3(delta.x,0,delta.z),new Vec3(0,delta.y,0),new Vec3(delta.x,0,0),new Vec3(0,0,delta.z)}){
+            double l=part.length();if(l<.02)continue;
+            var step=part.scale(Math.min(maximum,l)/l);if(stepClear(a,step))return step;
+        }
+        return null;
+    }
     private static void step(LiteraryActor a,Vec3 goal,double maximum){
         var route=ROUTES.get(a);if(route!=null&&route.goal().distanceToSqr(goal)>4){ROUTES.remove(a);route=null;}
         if(route!=null){while(!route.points().isEmpty()&&route.points().getFirst().distanceToSqr(a.position())<.08)route.points().removeFirst();if(route.points().isEmpty()){ROUTES.remove(a);route=null;}}
         var aim=route==null?goal:route.points().getFirst();var delta=aim.subtract(a.position());double length=delta.length();if(length<.05){a.setDeltaMovement(Vec3.ZERO);return;}
-        var step=delta.scale(Math.min(maximum,length)/length);
-        if(!stepClear(a,step)){
-            // A search is bounded and retry-pacing follows actual actor ticks, never a timeout teleport.
-            long now=a.level().getGameTime();if(now-a.getPersistentData().getLong("LakeRouteSearch")<20)return;
-            a.getPersistentData().putLong("LakeRouteSearch",now);route=search(a,goal);ROUTES.put(a,route);if(route.points().isEmpty())return;
-            delta=route.points().getFirst().subtract(a.position());length=delta.length();if(length<.01)return;step=delta.scale(Math.min(maximum,length)/length);if(!stepClear(a,step))return;
+        var step=part(a,delta,maximum,route!=null);
+        if(step==null){
+            // A search is bounded and retry-pacing follows actual actor ticks, never a timeout teleport; until the next she slides along what is in her way.
+            long now=a.level().getGameTime();
+            if(now-a.getPersistentData().getLong("LakeRouteSearch")>=20){
+                a.getPersistentData().putLong("LakeRouteSearch",now);route=search(a,goal);ROUTES.put(a,route);if(route.points().isEmpty())return;
+                delta=route.points().getFirst().subtract(a.position());
+            }
+            step=part(a,delta,maximum,true);if(step==null)return;
         }
         a.move(MoverType.SELF,step);a.setDeltaMovement(Vec3.ZERO);
         if(delta.horizontalDistanceSqr()>.002){float yaw=(float)Math.toDegrees(Math.atan2(-delta.x,delta.z));a.setYRot(Mth.rotateIfNecessary(a.getYRot(),yaw,12));a.setYHeadRot(a.getYRot());a.yBodyRot=a.getYRot();}

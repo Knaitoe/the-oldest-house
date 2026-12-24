@@ -1,7 +1,10 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.house.Chunks;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -17,13 +20,18 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -57,19 +65,33 @@ public final class LakeHouseCanoe extends Boat {
      * 0.4.201 (owner: "the movement through the hand-push corridor is dreadfully slow and awkward"): a stroke's arm lasts ten
      * ticks; the other hand may follow after eight, the same hand only once its stroke is done. Hand over hand the canoe now
      * averages about three blocks a second through the culvert (it was about one), gliding between strokes.
+     * 0.4.830: so it was meant, and so it goes now; see {@link #ownStroke}.
      */
     public static final int STROKE_TICKS=10,HAND_OVER_HAND=8;
     /** Each stroke's push along the culvert, the most the hull carries across the water, and how little the push sets it off its wall. */
-    static final double STROKE=.15,TOP_SPEED=.3,OFF_WALL=.03;
+    static final double STROKE=.18,TOP_SPEED=.3,OFF_WALL=.03;
     public static final int MAX_CHIPS=2;
     /** 0.4.560: how far out from a mouth of the culvert a canoe coming in is eased toward the gap, and how far either side of it. */
     static final double MOUTH_REACH=8,MOUTH_WIDE=3;
     /** How far along the hull each bench's hands meet the walls from, forward of its middle and aft, and how far across they reach. */
     static final double FRONT_BENCH=.35,BACK_BENCH=-.35,HAND_REACH=1.35;
-    /** Where the canoes wait, one per reader: either side of the dock's far end. */
-    static final BlockPos[] SPOTS={new BlockPos(4,-1,-19),new BlockPos(-4,-1,-19),new BlockPos(4,-1,-16),new BlockPos(-4,-1,-16)};
+    /**
+     * Where the canoes wait, one per reader: either side of the dock's far end, between its posts. 0.4.830: a block nearer the planks, where a
+     * hand held out from them reaches the hull; before, a reader who did not stand at the one right place swam to their canoe to get in.
+     */
+    static final BlockPos[] SPOTS={new BlockPos(3,-1,-20),new BlockPos(-3,-1,-20),new BlockPos(3,-1,-16),new BlockPos(-3,-1,-16)};
+    /** Half the hull as it is drawn, from its middle to either stem (client.LakeHouseCanoeModel: 42 pixels in all). */
+    static final double HALF_LENGTH=21/16D;
+    /** 0.4.830: what to do between the culvert's walls, told once to each rider: one row, read before the canoe is through. */
+    static final String TELL="Hold forward to push along the walls.";
+    private final Set<UUID> told=new HashSet<>();
     private @Nullable UUID owner;
-    private boolean inCulvert,underRoof;
+    /**
+     * 0.4.830: the stroke of the reader whose own game this is, and the ticks left of it, apart from what the server sends. The server's answer is a
+     * tick or two old: laid over the stroke just made, it put the other hand back on the wall and let the same hand push twice running.
+     */
+    private int ownStroke,ownTicks;
+    private boolean underRoof;
     private int scrapeTicks,backApplied=-1;
     private boolean handLeft,handRight,handForward,handBack;
 
@@ -91,6 +113,17 @@ public final class LakeHouseCanoe extends Boat {
         super.positionRider(passenger,move);
     }
     /**
+     * 0.4.830: out of it onto what there is to stand on, the way the rider looks or to either side of that. The game looks no farther than the
+     * side of a boat's box, half as long as this hull: bow on to the raft it found water there, and stood them on the canoe.
+     */
+    @Override public Vec3 getDismountLocationForPassenger(LivingEntity rider){
+        for(int off:new int[]{0,30,-30,60,-60,90,-90})for(double far:new double[]{1.3,1.8,2.3}){
+            var way=Vec3.directionFromRotation(0,rider.getYRot()+off).scale(far);var to=LakeHouseTess.ground(level(),getX()+way.x,getY()+.5,getZ()+way.z);
+            if(to!=null&&Math.abs(to.y-getY()-.5)<1.1&&DismountHelper.canDismountTo(level(),to,rider,Pose.STANDING))return to;
+        }
+        return super.getDismountLocationForPassenger(rider);
+    }
+    /**
      * Under the culvert's roof anywhere along the hull. Each bench sits well forward or aft of the hull's centre, so a
      * reader ducks before their head reaches the ceiling, whichever way the canoe is going.
      */
@@ -102,15 +135,22 @@ public final class LakeHouseCanoe extends Boat {
         }
         return false;
     }
-    public int pushSide(){return entityData.get(PUSH_TICKS)>0?entityData.get(PUSH_SIDE):0;}
-    public float pushAge(float partial){return STROKE_TICKS-entityData.get(PUSH_TICKS)+partial;}
+    /** The hand of whoever sits in front, and how far on its stroke is. */
+    public int pushSide(){var front=getFirstPassenger();return front==null?0:pushSide(front);}
+    public float pushAge(float partial){var front=getFirstPassenger();return front==null?STROKE_TICKS+partial:pushAge(front,partial);}
     /** Which bench a rider sits on (0.4.560): 0 the front, where the canoe is steered from, 1 the back; -1 for anybody else. */
     public int seat(Entity rider){int i=getPassengers().indexOf(rider);return i>1?-1:i;}
     private static EntityDataAccessor<Integer> side(int seat){return seat==1?BACK_SIDE:PUSH_SIDE;}
     private static EntityDataAccessor<Integer> ticks(int seat){return seat==1?BACK_TICKS:PUSH_TICKS;}
+    private static boolean own(Entity rider){return rider instanceof Player p&&p.isLocalPlayer();}
+    /** A rider's last stroke (±1, or ±2 pushing back out) and the ticks left of it: in their own game their own, else as the server has it. */
+    private int strokeOf(Entity rider){int s=seat(rider);return s<0?0:own(rider)?ownStroke:entityData.get(side(s));}
+    private int leftOf(Entity rider){int s=seat(rider);return s<0?0:own(rider)?ownTicks:entityData.get(ticks(s));}
     /** The hand a rider's stroke is using, -1 left, 1 right, 0 none: each bench its own. */
-    public int pushSide(Entity rider){int s=seat(rider);return s<0||entityData.get(ticks(s))<=0?0:entityData.get(side(s));}
-    public float pushAge(Entity rider,float partial){return STROKE_TICKS-entityData.get(ticks(Math.max(0,seat(rider))))+partial;}
+    public int pushSide(Entity rider){return leftOf(rider)<=0?0:Integer.signum(strokeOf(rider));}
+    /** 0.4.830: whether a rider's stroke under way pushes back out. */
+    public boolean pushBack(Entity rider){return leftOf(rider)>0&&Math.abs(strokeOf(rider))==2;}
+    public float pushAge(Entity rider,float partial){return STROKE_TICKS-leftOf(rider)+partial;}
     /**
      * 0.4.560: where the readers' hands do the work and the paddles cannot: under the culvert's roof, or between its walls where its
      * trough runs out to either lake. Only the culvert's own concrete counts, so no narrow place elsewhere takes the paddles away.
@@ -149,8 +189,8 @@ public final class LakeHouseCanoe extends Boat {
         int n=0;for(;n<3;n++){var cell=at.relative(d,n+1);if(!level().getBlockState(cell).getCollisionShape(level(),cell).isEmpty())break;}return n;
     }
     /** Along the culvert, and the reader's own right hand across it. */
-    private Vec3 forward(){return heading(channelYaw());}
-    private Vec3 right(){var f=forward();return new Vec3(-f.z,0,f.x);}
+    public Vec3 forward(){return heading(channelYaw());}
+    public Vec3 right(){var f=forward();return new Vec3(-f.z,0,f.x);}
     /** A hand must reach a real solid wall on its own side (-1 left, 1 right); air and water supply no propulsion. */
     public boolean wallWithinReach(int side){return wallWithinReach(side,0);}
     /**
@@ -159,8 +199,10 @@ public final class LakeHouseCanoe extends Boat {
      */
     public boolean wallWithinReach(int side,int seat){return (side==-1||side==1)&&wallHit(side,seat==1?BACK_BENCH:FRONT_BENCH,HAND_REACH)!=null;}
     /** How far the nearest wall is across the culvert on one side (-1 left, 1 right), up to two blocks. */
-    double wallDistance(int side){
-        var from=position().add(0,.6,0);var end=from.add(right().scale(side*2.0));
+    double wallDistance(int side){return wallDistance(position().add(0,.6,0),side);}
+    /** The same from any point in it (0.4.830: a rider's eye). */
+    public double wallDistance(Vec3 from,int side){
+        var end=from.add(right().scale(side*2.0));
         if(!Chunks.column(level(),BlockPos.containing(end)))return 2;
         var hit=level().clip(new ClipContext(from,end,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,this));
         return hit.getType()==HitResult.Type.BLOCK?hit.getLocation().distanceTo(from):2;
@@ -177,17 +219,23 @@ public final class LakeHouseCanoe extends Boat {
         if(side==0||Math.abs(stroke)>2||seat<0)return false;
         // The other hand may start before this one's stroke is over; the same hand waits for its own. The server allows a few
         // more ticks for the packet to arrive.
-        int last=entityData.get(side(seat)),wait=last==-side?STROKE_TICKS-HAND_OVER_HAND:0;
+        int last=Integer.signum(strokeOf(player)),wait=last==-side?STROKE_TICKS-HAND_OVER_HAND:0;
         if(!player.isAlive()||player.isSpectator()||player.getVehicle()!=this||!pushable()
-                ||entityData.get(ticks(seat))>wait+(level().isClientSide?0:3)||BodyLoss.missing(player)==(side<0?net.minecraft.world.entity.HumanoidArm.LEFT:net.minecraft.world.entity.HumanoidArm.RIGHT)||!wallWithinReach(side,seat))return false;
-        entityData.set(side(seat),side);entityData.set(ticks(seat),STROKE_TICKS);
-        if(seat==0)stroke(side,back);
+                ||leftOf(player)>wait+(own(player)?0:3)||BodyLoss.missing(player)==(side<0?net.minecraft.world.entity.HumanoidArm.LEFT:net.minecraft.world.entity.HumanoidArm.RIGHT)||!wallWithinReach(side,seat))return false;
+        if(own(player)){ownStroke=stroke;ownTicks=STROKE_TICKS;}
+        else{entityData.set(side(seat),stroke);entityData.set(ticks(seat),STROKE_TICKS);}
+        // 0.4.830: the canoe is moved in its front rider's game, and only there does the stroke give it speed. The server used to give its
+        // own copy the same, and nothing a tick later, and both were sent to that game over the speed the canoe really had: it stopped
+        // dead after every stroke (the owner: "The general functionality was glitched. From the tunnel to diving into the house.").
+        if(seat==0){if(own(player))stroke(side,back);}
         else if(!level().isClientSide){entityData.set(BACK_STROKE,stroke);entityData.set(BACK_STROKES,entityData.get(BACK_STROKES)+1);}
         if(!level().isClientSide)level().playSound(null,getX(),getY(),getZ(),LakeHouseRegistry.HAND_PUSH.get(),SoundSource.NEUTRAL,.55F,.9F+random.nextFloat()*.2F);
         return true;
     }
-    /** One stroke's push: along the culvert (back out, for a back stroke), and a little away from the wall the hand pushed off. */
-    private void stroke(int side,boolean back){
+    /** 0.4.830: whoever moves the canoe takes no speed for it from anywhere else (the server's copy may be nudged by another hull). */
+    @Override public void lerpMotion(double x,double y,double z){if(!isControlledByLocalInstance())super.lerpMotion(x,y,z);}
+    /** One stroke's push, where the canoe is moved: along the culvert (back out, for a back stroke), and a little away from the wall the hand pushed off. */
+    public void stroke(int side,boolean back){
         var away=right().scale(-side*OFF_WALL);
         var motion=getDeltaMovement().add(forward().scale(back?-STROKE:STROKE)).add(away);var horizontal=motion.multiply(1,0,1);
         if(horizontal.lengthSqr()>TOP_SPEED*TOP_SPEED)horizontal=horizontal.normalize().scale(TOP_SPEED);
@@ -206,11 +254,13 @@ public final class LakeHouseCanoe extends Boat {
     private int strokeFor(Player player,boolean left,boolean right,boolean forward,boolean backward,int seat){
         boolean back=backward&&!forward;int side=left&&!right?-1:right&&!left?1:0;
         if(side==0&&(forward||back)){
-            var missing=BodyLoss.missing(player);int last=entityData.get(side(seat));
+            var missing=BodyLoss.missing(player);int last=Integer.signum(strokeOf(player));
             side=missing==net.minecraft.world.entity.HumanoidArm.LEFT?1:missing==net.minecraft.world.entity.HumanoidArm.RIGHT?-1:last!=0?-last:wallWithinReach(-1,seat)?-1:1;
         }
         return side==0?0:back?side*2:side;
     }
+    /** The stroke the keys of whoever steers ask for, 0 for none. */
+    public int wanted(Player player){return strokeFor(player,handLeft,handRight,handForward,handBack,0);}
     /** 0.4.560: the back bench's keys, read by its rider's game (client.CanoePushClient); the canoe is not steered from there. */
     public void backSeat(Player player,boolean left,boolean right,boolean forward,boolean backward){
         if(!level().isClientSide||seat(player)!=1||!pushable())return;
@@ -257,6 +307,30 @@ public final class LakeHouseCanoe extends Boat {
         // Tess sits behind her reader, never at the paddle on her own.
         return e instanceof LiteraryActor&&getFirstPassenger() instanceof Player;
     }
+    /** One end of the hull as it is drawn, 1 the bow, -1 the stern. */
+    private AABB end(int way){
+        var d=Vec3.directionFromRotation(0,getYRot()).scale(way*(HALF_LENGTH-.2));double x=getX()+d.x,z=getZ()+d.z;
+        return new AABB(x-.2,getY()+.1,z-.2,x+.2,getY()+.5,z+.2);
+    }
+    /**
+     * 0.4.830: it goes no farther than the ends of the hull can. The box that floats is half as long as the hull, and beside the raft or a bank the
+     * last half block of it lay in the planks. Only where it is moved, in the game of whoever steers it: the server takes their word.
+     */
+    @Override public void move(MoverType type,Vec3 by){
+        if(type==MoverType.SELF){
+            var free=by;for(int way=-1;way<=1;way+=2)free=Entity.collideBoundingBox(this,free,end(way),level(),List.of());
+            if(free.x!=by.x||free.z!=by.z){var v=getDeltaMovement();setDeltaMovement(free.x==by.x?v.x:0,v.y,free.z==by.z?v.z:0);}
+            by=free;
+        }
+        super.move(type,by);
+    }
+    /** Turned into something, an end is drawn out of it again, along the hull. */
+    private void freeEnds(){
+        var ahead=Vec3.directionFromRotation(0,getYRot());
+        for(int way=-1;way<=1;way+=2)if(!level().noBlockCollision(this,end(way).deflate(.06)))setDeltaMovement(getDeltaMovement().add(ahead.scale(-way*.02)));
+    }
+    /** 0.4.830: a hand takes hold of it anywhere along the hull as it is drawn, two and a half blocks long; the box that floats is half that. */
+    @Override public float getPickRadius(){return .6F;}
     @Override public boolean hurt(DamageSource source,float amount){return false;}
     @Override public Item getDropItem(){return Items.AIR;}
     /** A canoe dropped onto land is only set down: no splintering into planks. */
@@ -268,10 +342,11 @@ public final class LakeHouseCanoe extends Boat {
      * between the walls of its open troughs, out to either lake.
      */
     @Override public void tick(){
+        if(ownTicks>0)ownTicks--;
         for(int s=0;s<2;s++){int remaining=entityData.get(ticks(s));if(remaining>0)entityData.set(ticks(s),remaining-1);}
         boolean low=underLowRoof(),hands=low||isVehicle()&&culvertWall(-1)&&culvertWall(1);
         if(hands&&level().isClientSide&&isControlledByLocalInstance()&&getFirstPassenger() instanceof Player player){
-            int stroke=strokeFor(player,handLeft,handRight,handForward,handBack,0);
+            int stroke=wanted(player);
             if(stroke!=0&&push(player,stroke))net.neoforged.neoforge.network.PacketDistributor.sendToServer(new io.github.knaitoe.theoldesthouse.network.CanoePushPayload(stroke));
         }
         super.tick();
@@ -285,17 +360,17 @@ public final class LakeHouseCanoe extends Boat {
                 v=v.add(across.scale(drift*.4-drift+toward));
                 setDeltaMovement(v.multiply(.97,1,.97));
                 setYRot(net.minecraft.util.Mth.approachDegrees(getYRot(),channelYaw(),4F));
-            }else easeIn();
+            }else{easeIn();freeEnds();}
         }
-        if(!hands)for(int s=0;s<2;s++){entityData.set(ticks(s),0);entityData.set(side(s),0);}
+        if(!hands){ownStroke=ownTicks=0;for(int s=0;s<2;s++){entityData.set(ticks(s),0);entityData.set(side(s),0);}}
         if(!level().isClientSide){
-            if(hands&&!inCulvert)for(var e:getPassengers())if(e instanceof ServerPlayer p)p.displayClientMessage(Component.literal((low?"Too low to paddle.":"Too narrow to paddle.")+" Hold forward to push along the walls hand over hand, or back to push out again. Left or right uses that hand."),true);
+            if(hands)for(var e:getPassengers())if(e instanceof ServerPlayer p&&told.add(p.getUUID()))p.displayClientMessage(Component.literal(TELL),true);
             if(low&&!underRoof)chip();
             // 0.4.560: the hull scrapes where it touches a wall, not every stroke.
             double dx=getX()-xo,dz=getZ()-zo;
             if(hands&&--scrapeTicks<=0&&dx*dx+dz*dz>1e-4&&Math.min(wallDistance(-1),wallDistance(1))<.76){level().playSound(null,getX(),getY(),getZ(),LakeHouseRegistry.SCRAPE.get(),SoundSource.NEUTRAL,.7F,.9F+random.nextFloat()*.2F);scrapeTicks=20;}
         }
-        inCulvert=hands;underRoof=low;
+        underRoof=low;
     }
 
     @Override public void addAdditionalSaveData(CompoundTag tag){super.addAdditionalSaveData(tag);if(owner!=null)tag.putUUID("Owner",owner);tag.putInt("Chips",chips());var b=home();if(b!=null)tag.putLong("Home",b.asLong());}

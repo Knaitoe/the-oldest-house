@@ -386,6 +386,10 @@ public final class LakeHouse {
     }
     /** Whether the reader stands on the raft. Relative to the base. */
     public static boolean onRaft(Vec3 r){return Math.abs(r.x-RAFT.getX()-.5)<=3.6&&Math.abs(r.z-RAFT.getZ()-.5)<=2.6&&r.y>=-.3&&r.y<=1.5;}
+    /** 0.4.830: that a reader has been told of the roof, and what Tess says of it. */
+    private static final String ROOF="RoofSeen0830",ROOF_SAID="Look down. That's a roof.";
+    /** Whether a reader above the water is where the roof is near enough under them to be seen: from halfway up its front slope to the raft. */
+    private static boolean overTheRoof(ServerPlayer p,Vec3 r){return Math.abs(r.x-.5)<HX+2&&r.z<-164.5&&r.z>-176&&r.y>-1.5&&!p.isEyeInFluid(net.minecraft.tags.FluidTags.WATER);}
     /** Whether the reader's flashlight has gone out (the lounge, on the helmet visit). */
     static boolean flashlightOut(ServerPlayer p){return LiteraryVignettes.personal(LabyrinthData.get(p.server),p.getUUID(),PLACE).getBoolean("FlashlightOut")&&!LakeHouseStory.lit(p);}
     static int stage(CompoundTag own){return own.getInt("Stage");}
@@ -417,6 +421,12 @@ public final class LakeHouse {
         }
         LakeHouseDive.hose(p,b,own);
         if(r.z<CHANNEL_NORTH)own.putBoolean("ReachedThird",true);
+        // 0.4.830: what lies under them, the first time they come over it.
+        if(visit==1&&overTheRoof(p,r)&&!own.getBoolean("SawFoyer")&&!own.getBoolean(ROOF)){
+            own.putBoolean(ROOF,true);var with=LakeHouseTess.actor(p,own);boolean friend=LakeHousePairs.partnerHere(p)!=null;
+            if(friend||with!=null&&with.distanceToSqr(p)<144)LakeHouseTess.line(p,with,ROOF_SAID);
+            if(friend||with==null||with.distanceToSqr(p)>=144)p.displayClientMessage(Component.literal("There's a roof under the water here."),true);
+        }
         // The visit's beat: how far into the house the reader got, and back up into the air.
         if(LakeHouseDive.inHouse(r)){
             if(r.z>HZ_FRONT-5)own.putBoolean("SawFoyer",true);
