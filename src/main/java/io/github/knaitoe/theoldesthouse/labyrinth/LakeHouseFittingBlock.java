@@ -49,5 +49,5 @@ public final class LakeHouseFittingBlock extends Block implements SimpleWaterlog
             default->box(1,0,1,15,16,15);
         };
     }
-    @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos at,CollisionContext c){return switch(s.getValue(KIND)){case HALF_DOOR,DRESS,BULB,LAMP,PAINTING->Shapes.empty();default->getShape(s,l,at,c);};}
+    @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos at,CollisionContext c){return switch(s.getValue(KIND)){case HALF_DOOR,SAUNA_DOOR,DRESS,BULB,LAMP,PAINTING->Shapes.empty();default->getShape(s,l,at,c);};}
 }

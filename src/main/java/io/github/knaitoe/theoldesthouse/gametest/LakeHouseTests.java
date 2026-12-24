@@ -662,6 +662,72 @@ public final class LakeHouseTests {
         h.succeed();
     }
 
+    /** Every spot, by quarter blocks from the base, where the body of a swimmer (.6 each way) can be who comes from the garden before the front door: in the house, under it and close about it. */
+    private static Set<Long> swum(Fixture f){
+        var b=f.base();var near=new net.minecraft.world.level.levelgen.structure.BoundingBox(-40,-176,-724,44,-8,-626);
+        var seen=new HashSet<Long>();var shut=new HashSet<Long>();var next=new ArrayDeque<BlockPos>();var from=new BlockPos(2,-96,-630);next.add(from);seen.add(from.asLong());
+        while(!next.isEmpty()){
+            var at=next.poll();
+            for(var side:Direction.values()){
+                var to=at.relative(side);long key=to.asLong();if(!near.isInside(to)||seen.contains(key)||shut.contains(key))continue;
+                double x=b.getX()+to.getX()/4D,y=b.getY()+to.getY()/4D,z=b.getZ()+to.getZ()/4D;
+                if(f.out.noCollision(new AABB(x-.3,y,z-.3,x+.3,y+.6,z+.3))){seen.add(key);next.add(to);}else shut.add(key);
+            }
+        }
+        return seen;
+    }
+    private static boolean reached(Set<Long> swum,Vec3 at){
+        for(var q:BlockPos.betweenClosed(BlockPos.containing(at.x*4-1.5,at.y*4-1.5,at.z*4-1.5),BlockPos.containing(at.x*4+1.5,at.y*4+1.5,at.z*4+1.5)))if(swum.contains(q.asLong()))return true;
+        return false;
+    }
+    private static final Map<String,Vec3> ROOMS=new LinkedHashMap<>(),BELOW=new LinkedHashMap<>();
+    static{
+        ROOMS.put("the hall",new Vec3(.5,-24,-167));ROOMS.put("the dining room",new Vec3(-3,-22.5,-167));ROOMS.put("the lounge",new Vec3(3.5,-22.5,-167.5));
+        ROOMS.put("the study",new Vec3(-5,-22.5,-174));ROOMS.put("the kitchen",new Vec3(6,-22.5,-172));
+        ROOMS.put("the head of the stair",new Vec3(.5,-18.5,-177.5));ROOMS.put("the upstairs hall",new Vec3(.5,-18.5,-164));ROOMS.put("the dressing room",new Vec3(-5,-17.5,-165));
+        ROOMS.put("the front bedroom",new Vec3(6,-17,-164));ROOMS.put("the back bedroom",new Vec3(6,-17,-173));ROOMS.put("the child's room",new Vec3(-5,-17,-174));ROOMS.put("the eaves",new Vec3(.5,-12,-173));
+        BELOW.put("the pool",Vec3.atCenterOf(LakeHouseInterior.POOL));BELOW.put("the sauna",Vec3.atCenterOf(LakeHouseInterior.SAUNA));
+    }
+    private static Fixture ways;
+    @AfterBatch(batch="lake_house_ways0830") public static void waysDone(ServerLevel ignored){if(ways!=null){ways.close();ways=null;}}
+    /**
+     * 0.4.830: every room the story asks for can be swum to from the front door. The stair filled the hall from wall to wall in front of the only
+     * openings into the study and the kitchen, so nobody ever came to the wardrobe, the pool or the sauna, and no ending could be reached, in any
+     * world. Every case had set its reader down in the rooms.
+     */
+    @GameTest(template="empty",batch="lake_house_ways0830",timeoutTicks=2400)
+    public static void everyRoomOfTheDrownedHouseCanBeSwumTo(GameTestHelper h){
+        ways=new Fixture(h);var f=ways;
+        f.ready(()->{
+            var p=f.player("lake_ways");var b=f.base();var before=swum(f);
+            ROOMS.forEach((name,at)->h.assertTrue(reached(before,at),name+" can be swum to from the front door"));
+            BELOW.forEach((name,at)->h.assertTrue(!reached(before,at),"nobody comes to "+name+" but through the wardrobe"));
+            var own=LiteraryVignettes.personal(f.data(),p.getUUID(),PLACE);own.putInt("Visit",3);
+            h.assertTrue(LakeHouseStory.click(p,b,LakeHouseInterior.CLOSET,own),"the wardrobe in the study swings away");
+            var after=swum(f);
+            BELOW.forEach((name,at)->h.assertTrue(reached(after,at),name+" can be swum to once the wardrobe is out of the way"));
+            h.succeed();
+        });
+    }
+    private static Fixture older;
+    @AfterBatch(batch="lake_house_older0830") public static void olderDone(ServerLevel ignored){if(older!=null){older.close();older=null;}}
+    /** 0.4.830: and in a house that has stood since before that, once nobody is in it: whoever is, finds the walls where they were when they came in. */
+    @GameTest(template="empty",batch="lake_house_older0830",timeoutTicks=2400)
+    public static void aHouseThatStoodBeforeIsOpenedWhenNobodyIsInIt(GameTestHelper h){
+        older=new Fixture(h);var f=older;var b=f.base();
+        f.ready(()->{
+            var p=f.player("lake_older");p.setNoGravity(true);
+            for(int x=-8;x<=-3;x++)for(int y=-25;y<=-21;y++)f.out.setBlock(b.offset(x,y,-170),LakeHouseRegistry.WALL.get().defaultBlockState(),2);
+            p.moveTo(b.getX()+.5,b.getY()-24,b.getZ()-165.5);
+            h.assertTrue(!reached(swum(f),ROOMS.get("the study")),"the study is walled up, as it was");
+            h.runAfterDelay(100,()->{
+                h.assertTrue(!reached(swum(f),ROOMS.get("the study")),"nothing changes about somebody who is in the house");
+                p.moveTo(b.getX()+7.5,b.getY(),b.getZ()-173.5);int[] waited={0};Runnable[] look=new Runnable[1];
+                look[0]=()->{if(reached(swum(f),ROOMS.get("the study"))){h.succeed();return;}h.assertTrue(++waited[0]<20,"once they are out of it, the way into the study is there");h.runAfterDelay(20,()->look[0].run());};look[0].run();
+            });
+        });
+    }
+
     @GameTest(template="empty",batch="lake_house_account",timeoutTicks=200)
     public static void theRentalLogThenTheAccountResolveTheReadersOwnStory(GameTestHelper h){
         var f=new Fixture(h);

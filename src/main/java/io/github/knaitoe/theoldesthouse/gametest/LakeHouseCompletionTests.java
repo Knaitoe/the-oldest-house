@@ -48,12 +48,12 @@ public final class LakeHouseCompletionTests {
         returnVisit(f,p);at(f,p,7.5,0,-173.5);readTick(f,p,5);f.h.assertTrue(LakeHouseGear.has(p,LakeHouseRegistry.HELMET.get()),"visit two lends the helmet at the raft");
         at(f,p,.5,-24,-175.5);readTick(f,p,5);at(f,p,7.5,0,-173.5);readTick(f,p,5);f.h.assertTrue(own(f,p).getInt("Beat")==2,"the actual back of the ground floor and return earn beat two");
         returnVisit(f,p);at(f,p,7.5,0,-173.5);readTick(f,p,5);f.h.assertTrue(LakeHouseGear.has(p,LakeHouseRegistry.TANKS.get()),"visit three lends the tanks");
-        at(f,p,-2.5,-24.5,-175.5);p.lookAt(EntityAnchorArgument.Anchor.EYES,f.base().offset(LakeHouseInterior.CLOSET).getCenter());readTick(f,p,10);
+        at(f,p,-5.5,-24.5,-175.5);p.lookAt(EntityAnchorArgument.Anchor.EYES,f.base().offset(LakeHouseInterior.CLOSET).getCenter());readTick(f,p,10);
         f.h.assertTrue(own(f,p).getBoolean("ClosetHint0505"),"bubbles round the study wardrobe show the way down without saying it");
         at(f,p,-5.5,-19,-166.5);p.lookAt(EntityAnchorArgument.Anchor.EYES,f.base().offset(LakeHouseInterior.DRESSING).getCenter());readTick(f,p,5);
         at(f,p,3.5,-19,-164.5);readTick(f,p,5);at(f,p,5.5,-40,-175.5);readTick(f,p,5);at(f,p,7.5,0,-173.5);readTick(f,p,5);
         f.h.assertTrue(own(f,p).getInt("Beat")==3&&own(f,p).getBoolean("HomePending"),"the dressing room, bedroom and pool earn the third return and the private home haunting");
-        returnVisit(f,p);at(f,p,-2.5,-24.5,-175.5);readTick(f,p,10);f.h.assertTrue(own(f,p).getBoolean("WarmHint0505"),"on the last visit warm water rising behind the wardrobe points to the sauna");
+        returnVisit(f,p);at(f,p,-5.5,-24.5,-175.5);readTick(f,p,10);f.h.assertTrue(own(f,p).getBoolean("WarmHint0505"),"on the last visit warm water rising behind the wardrobe points to the sauna");
         at(f,p,5.5,-40,-165.5);readTick(f,p,LakeHouseStory.SAUNA_TICKS+10);
         f.h.assertTrue(own(f,p).getBoolean("Lit")&&own(f,p).getBoolean("HelloStage")&&!own(f,p).getBoolean("Ready"),"the fourth visit's actual sauna wait lights the house without granting an ending");
     }

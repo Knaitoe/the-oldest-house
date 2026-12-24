@@ -463,7 +463,7 @@ public final class LakeHouse {
             LakeHouseDive.compressor(l,b,s.getTickCount());
             if(s.getTickCount()%40!=11)continue;
             if(Chunks.column(l,b.offset(CANOE)))LakeHouseCanoe.tidy(l,b);
-            LakeHouseGear.tidy(l,box(b));
+            LakeHouseGear.tidy(l,box(b));LakeHouseInterior.renew(l,b);
         }
     }
     /** The scene's box, absolute. */

@@ -47,10 +47,10 @@ public final class LakeHouseStory {
      */
     private static void wardrobe(ServerPlayer p,BlockPos b,CompoundTag own){
         if(own.getBoolean("ClosetOpened"))return;var l=p.serverLevel();var at=b.offset(LakeHouseInterior.CLOSET);
-        if(!io.github.knaitoe.theoldesthouse.house.Chunks.here(l,at)||!l.getBlockState(at).is(Blocks.WATER))return;
+        if(!io.github.knaitoe.theoldesthouse.house.Chunks.here(l,at)||!LakeHouseInterior.opened(l,b))return;
         for(var q:l.players())if(q!=p&&b.equals(LakeHouse.readerBase(q))&&LakeHouse.inside(q)&&own(q).getBoolean("ClosetOpened"))return;
         if(!l.getEntitiesOfClass(ServerPlayer.class,new net.minecraft.world.phys.AABB(at).inflate(2)).isEmpty())return;
-        l.setBlock(at,LakeHouseFittingBlock.of(LakeHouseFittingBlock.Kind.WARDROBE,Direction.SOUTH),Block.UPDATE_CLIENTS);
+        LakeHouseInterior.wardrobe(l,b,true);
     }
     public static void arrive(ServerPlayer p,CompoundTag own){
         var house=LakeHouse.readerBase(p);if(house!=null&&!LakeHouse.empty(p))wardrobe(p,house,own);
@@ -60,7 +60,7 @@ public final class LakeHouseStory {
     }
     public static void depart(ServerPlayer p){var own=own(p);own.putBoolean("LakeDeparted",true);own.putBoolean("Here",false);save(p,own);releaseLift(p.getUUID());releaseVision(p);}
     @SubscribeEvent(priority=EventPriority.LOWEST) public static void died(net.neoforged.neoforge.event.entity.living.LivingDeathEvent e){if(e.isCanceled()||!(e.getEntity() instanceof ServerPlayer p)||!LakeHouse.inside(p))return;var own=own(p);own.putInt("Finish",0);if(own.getBoolean("Ready"))own.putBoolean("LakeDeparted",true);save(p,own);releaseLift(p.getUUID());releaseVision(p);}
-    private static boolean house(Vec3 r){return Math.abs(r.x-.5)<9&&r.z<-161&&r.z>-179&&r.y>-43&&r.y<-14;}
+    private static boolean house(Vec3 r){return Math.abs(r.x-.5)<9&&r.z<-161&&r.z>-179&&r.y>-44&&r.y<-14;}
     /** Inside the house's walls, basement and sauna included; relative to the base. */
     public static boolean withinWalls(Vec3 r){return house(r);}
     private static void view(ServerPlayer p,BlockPos at,BlockState state){p.connection.send(new ClientboundBlockUpdatePacket(at,state));}
@@ -94,7 +94,7 @@ public final class LakeHouseStory {
             }else if(own.getInt("T")%10==5){d.shape(d.paintedState(),(float)Math.sin((own.getInt("T")+i*37)*.025)*.12F,(float)Math.sin((own.getInt("T")+i*19)*.012)*.07F);}
         }
         if(own.getBoolean("SawPool")&&!own.getBoolean("Lit")&&own.hasUUID("Dress2")&&p.serverLevel().getEntity(own.getUUID("Dress2")) instanceof LakeHouseDress black&&p.position().distanceToSqr(b.offset(LakeHouseInterior.POOL).getCenter())<64){
-            black.moveTo(b.getX()+4,b.getY()-38.5,b.getZ()-175);black.shape(black.paintedState(),(float)Math.sin(own.getInt("T")*.018)*.1F,0);
+            black.moveTo(b.getX(),b.getY()-38.5,b.getZ()-175);black.shape(black.paintedState(),(float)Math.sin(own.getInt("T")*.018)*.1F,0);
         }
         // 0.4.105: once every lamp is on, the black dress is the figure's. It comes down over the wax while the reader climbs.
         if(own.getBoolean("Lit")&&own.hasUUID("Dress2")&&p.serverLevel().getEntity(own.getUUID("Dress2")) instanceof LakeHouseDress worn){
@@ -139,9 +139,10 @@ public final class LakeHouseStory {
             var at=p.getEyePosition().add(p.getLookAngle().scale(.4));p.serverLevel().sendParticles(p,LakeHouseRegistry.STILL_BUBBLE.get(),true,at.x,at.y,at.z,2,.1,.12,.1,0);
             if(r.x>2&&r.z>-170&&HouseWatchers.sees(p,b.offset(LakeHouseInterior.PAINTING_AT).getCenter()))own.putBoolean("PaintingFace",true);
         }
-        if(visit>=4&&own.getBoolean("SawPool")&&r.y<-37&&r.x>2&&r.z>-170&&r.z<-162){
+        if(visit>=4&&own.getBoolean("SawPool")&&LakeHouseInterior.inSauna(r)){
             own.putInt("SaunaWait",own.getInt("SaunaWait")+5);
-            var at=b.offset(LakeHouseInterior.SAUNA_EXIT);var s=p.serverLevel().getBlockState(at);if(s.is(LakeHouseRegistry.FITTING.get()))view(p,at,s.setValue(LakeHouseFittingBlock.LIT,false));
+            // It has shut behind them, and stands open again when the lamps come on.
+            var at=b.offset(LakeHouseInterior.SAUNA_DOORWAY);var s=p.serverLevel().getBlockState(at);if(s.is(LakeHouseRegistry.FITTING.get()))view(p,at,s.setValue(LakeHouseFittingBlock.LIT,own.getBoolean("Lit")||own.getInt("SaunaWait")>=SAUNA_TICKS));
             p.serverLevel().sendParticles(p,net.minecraft.core.particles.ParticleTypes.CLOUD,true,p.getX(),p.getEyeY(),p.getZ(),2,.7,.2,.7,.005);
             if(own.getInt("SaunaWait")>=SAUNA_TICKS&&!own.getBoolean("Lit")){own.putBoolean("Lit",true);own.putBoolean("HelloStage",true);own.putBoolean("FlashlightOut",false);own.putInt("T",1);p.displayClientMessage(Component.literal("Footsteps climb the stairs. Every lamp comes on, and the water in the house is suddenly easy to breathe."),false);}
         }
@@ -162,16 +163,16 @@ public final class LakeHouseStory {
      */
     private static void cues(ServerPlayer p,BlockPos b,CompoundTag own,int visit){
         if(own.getInt("T")%10!=5)return;
-        var closet=b.offset(LakeHouseInterior.CLOSET);var face=new Vec3(closet.getX()+.5,closet.getY()+.9,closet.getZ()+1.05);
+        var closet=b.offset(LakeHouseInterior.CLOSET);var face=Vec3.atLowerCornerOf(b).add(LakeHouseInterior.WARDROBE_FACE);
         if(visit>=3&&!own.getBoolean("SawPool")&&p.serverLevel().getBlockState(closet).is(LakeHouseRegistry.FITTING.get())){
-            p.serverLevel().sendParticles(p,net.minecraft.core.particles.ParticleTypes.BUBBLE,true,face.x,face.y,face.z,6,.45,.8,.05,.02);
+            p.serverLevel().sendParticles(p,net.minecraft.core.particles.ParticleTypes.BUBBLE,true,face.x,face.y,face.z,6,.05,.8,.8,.02);
             if(own.getInt("T")%60==5&&p.distanceToSqr(face)<144)ThreeFingers.hear(p,SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT,closet,.5F,.8F);
             if(!own.getBoolean("ClosetHint0505")&&p.distanceToSqr(face)<64&&HouseWatchers.sees(p,closet.getCenter())){own.putBoolean("ClosetHint0505",true);p.displayClientMessage(Component.literal("Bubbles are leaking out round the edges of the wardrobe."),true);}
         }
         if(visit>=4&&own.getBoolean("SawPool")&&!own.getBoolean("Lit")){
-            var low=b.offset(-6,-31,-174).getCenter();
-            p.serverLevel().sendParticles(p,net.minecraft.core.particles.ParticleTypes.CLOUD,true,face.x,face.y,face.z,3,.4,.6,.4,.01);
-            p.serverLevel().sendParticles(p,net.minecraft.core.particles.ParticleTypes.CLOUD,true,low.x,low.y,low.z,3,1,1.5,1,.01);
+            var low=Vec3.atLowerCornerOf(b).add(LakeHouseInterior.STAIR_BELOW);
+            p.serverLevel().sendParticles(p,net.minecraft.core.particles.ParticleTypes.CLOUD,true,face.x,face.y,face.z,3,.4,.6,.6,.01);
+            p.serverLevel().sendParticles(p,net.minecraft.core.particles.ParticleTypes.CLOUD,true,low.x,low.y,low.z,3,.8,1.5,1.5,.01);
             if(!own.getBoolean("WarmHint0505")&&p.distanceToSqr(face)<64){own.putBoolean("WarmHint0505",true);p.displayClientMessage(Component.literal("Warm water is coming up the stair behind the wardrobe."),true);}
         }
     }
@@ -184,8 +185,9 @@ public final class LakeHouseStory {
             var seat=LakeHouseRegistry.SEAT.get().create(p.serverLevel());if(seat!=null){seat.moveTo(at.getX()+.5,at.getY()+.1,at.getZ()+.5);if(p.serverLevel().addFreshEntity(seat))p.startRiding(seat);}
             p.displayClientMessage(Component.literal("The chair is dry. Air catches in your lungs."),true);return true;
         }
-        if(kind==LakeHouseFittingBlock.Kind.WARDROBE&&rel.equals(LakeHouseInterior.CLOSET)){
-            p.serverLevel().setBlock(at,Blocks.WATER.defaultBlockState(),Block.UPDATE_CLIENTS|Block.UPDATE_SUPPRESS_DROPS);own.putBoolean("ClosetOpened",true);p.displayClientMessage(Component.literal("The wardrobe swings away. Marks run down the stair behind it."),true);return true;
+        // Before the visit with the tanks it is a wardrobe like the others.
+        if(kind==LakeHouseFittingBlock.Kind.WARDROBE&&own.getInt("Visit")>=3&&LakeHouseInterior.WARDROBE_CELLS.contains(rel)){
+            LakeHouseInterior.wardrobe(p.serverLevel(),b,false);own.putBoolean("ClosetOpened",true);p.displayClientMessage(Component.literal("The wardrobe swings away. Marks run down the stair behind it."),true);return true;
         }
         String line=switch(kind){
             case COATRACK->"The hooks turn. Nothing hanging here ever dries.";case KEY_BOWL->"The keys slide together with a small, ordinary sound.";

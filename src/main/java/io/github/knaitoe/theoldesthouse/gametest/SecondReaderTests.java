@@ -128,7 +128,7 @@ public final class SecondReaderTests {
     public static void theWardrobeStandsBeforeTheStairAgain(GameTestHelper h){
         // The lake is a great deal of water: only what stands round the wardrobe is looked at.
         play(h,LabyrinthPlace.LAKE_HOUSE,new BoundingBox(LakeHouseInterior.CLOSET).inflatedBy(8),(f,first,b)->{
-            var own=f.own(first,LabyrinthPlace.LAKE_HOUSE);h.assertTrue(LakeHouseStory.click(first,b,LakeHouseInterior.CLOSET,own),"the wardrobe swings away");
+            var own=f.own(first,LabyrinthPlace.LAKE_HOUSE);own.putInt("Visit",3);h.assertTrue(LakeHouseStory.click(first,b,LakeHouseInterior.CLOSET,own),"the wardrobe swings away");
             LiteraryVignettes.save(f.data(),first.getUUID(),LabyrinthPlace.LAKE_HOUSE,own);
         },f->{});
     }
