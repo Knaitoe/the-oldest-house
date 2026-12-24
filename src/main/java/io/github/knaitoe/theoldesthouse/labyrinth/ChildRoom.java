@@ -183,10 +183,10 @@ public final class ChildRoom {
         // The room goes on its own clock once anyone present has opened the card (0.4.121: opening it is enough; a reader who
         // closes it after the first page has still been told good night); it never goes while it is watched.
         boolean read=readCard(own);
-        if(read&&mask!=ALL&&world.getLong("SealTick")!=p.server.getTickCount()){
+        if(read&&mask!=ALL&&world.getLong("SealTick")!=l.getGameTime()){
             if(!world.getBoolean("ClockStarted0121")){world.putBoolean("ClockStarted0121",true);TheOldestHouse.LOGGER.info("The child's room is closing: {} opened the bedtime card.",p.getGameProfile().getName());}
             if(!world.hasUUID("CardBy0149")){world.putUUID("CardBy0149",p.getUUID());world.putString("CardName0149",p.getGameProfile().getName());}
-            world.putLong("SealTick",p.server.getTickCount());int clock=world.getInt("SealClock")+5;
+            world.putLong("SealTick",l.getGameTime());int clock=world.getInt("SealClock")+5;
             if(clock>=SEAL_EVERY){int i=Integer.numberOfTrailingZeros(~mask);if(i<EXITS.size()&&seal(l,b,i)){mask|=1<<i;world.putInt("Exits0474",mask);clock=0;TheOldestHouse.LOGGER.info("The child's room sealed exit {} unseen.",i);}}
             world.putInt("SealClock",clock);LiteraryVignettes.shared(d,PLACE,world);
         }

@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseInternalTeleport;
 import java.util.*;
@@ -14,6 +15,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import static io.github.knaitoe.theoldesthouse.labyrinth.TensionBlock.Kind.*;
 
 /**
@@ -38,6 +42,7 @@ import static io.github.knaitoe.theoldesthouse.labyrinth.TensionBlock.Kind.*;
  * Once risen, a catch keeps it up: solved stays solved, for everyone. Nothing counts down, hurts or is used up; every move can be
  * undone; no Witness. A ladder in the pit's near wall lets anyone climb out.
  */
+@EventBusSubscriber(modid=TheOldestHouse.MOD_ID)
 public final class TensionRooms {
     private TensionRooms(){}
     public static final LabyrinthPlace EARLY=LabyrinthPlace.TENSION_ROOM;
@@ -185,6 +190,8 @@ public final class TensionRooms {
     }
     private static final Map<UUID,Long> TURNED=new HashMap<>();
     public static void clearAll(){TURNED.clear();}
+    /** 0.4.830: a hand on a wheel in one world is no hand on a wheel in the one opened next, whose clock stands earlier. */
+    @SubscribeEvent public static void stopped(ServerStoppedEvent e){clearAll();}
     static final String[] HEIGHT={"on the bottom of the shaft","a foot up the shaft","half way up the shaft","most of the way up","at the painted mark"};
 
     public static boolean use(ServerPlayer p,BlockPos pos,BlockState s){

@@ -122,6 +122,29 @@ public final class StillnessTests {
     }
     @AfterBatch(batch="still_return") public static void returnDone(ServerLevel l){close();}
 
+    /**
+     * 0.4.830: after a push it lets them be for half a second, and until when was kept in the server's own ticks. Those begin at nothing
+     * at every start: come back to a world whose server had been up for hours, a reader could walk about under it for as long again.
+     */
+    @GameTest(template="empty",batch="still_restart",timeoutTicks=2400)
+    public static void stoodOverWhenTheServerStoppedAReaderIsStillFeltToMoveAfterIt(GameTestHelper h){
+        var f=fixture(h);var p=f.player("still_restart",P);
+        h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
+            .thenExecute(()->{f.source(p,P);place(f,p,.5,-26.5);})
+            .thenWaitUntil(()->h.assertTrue(mode(f)==Stillness.HUNTING,"it comes in: "+mode(f)))
+            .thenExecute(()->{
+                try(var up=new Uptime(p.server)){
+                    by(f,p);up.tick(20,Stillness::tick);h.assertTrue(target(f,p),"it stands over them: "+set(f));
+                    Stillness.edit(p.server,t->{t.putInt("Len",1000);t.putInt("NextNudge",t.getInt("OT")+1);});
+                    up.tick(2,Stillness::tick);h.assertTrue(target(f,p)&&set(f).getInt("Pushes")==1,"and pushes at them: "+set(f));
+                    up.restarted();up.tick(40,Stillness::tick);h.assertTrue(target(f,p)&&f.own(p,P).getInt("Gored211")==0,"the server started again, it stands there still: "+set(f));
+                    var r=rel(f,p);place(f,p,r.x+.9,r.z);up.tick(2,Stillness::tick);
+                    h.assertTrue(f.own(p,P).getInt("Gored211")==1,"and feels them move: "+set(f));
+                }
+            }).thenSucceed();
+    }
+    @AfterBatch(batch="still_restart") public static void restartDone(ServerLevel l){close();}
+
     @GameTest(template="empty",batch="still_over",timeoutTicks=2400)
     public static void stillUnderItTheBreathsAreCountedAndItMovesOn(GameTestHelper h){
         var f=fixture(h);var p=f.player("still_over",P);

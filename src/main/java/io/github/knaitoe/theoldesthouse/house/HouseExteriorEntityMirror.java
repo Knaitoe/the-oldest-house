@@ -176,6 +176,9 @@ public final class HouseExteriorEntityMirror {
             if (discoveryTick) {
                 ensureInteriorSourceTickets(interior, origin);
                 scrubOverworldProjectionsIfNeeded(overworld, view);
+                // 0.4.830: this side as well. The game writes the doubles down with the shell's ground when it stops, and ground that
+                // comes in after the first look in brought them back for good.
+                if (refreshState) scrubUnmappedProjections(overworld, view, INTERIOR_TO_OVERWORLD);
                 syncDirection(
                         interior,
                         overworld,

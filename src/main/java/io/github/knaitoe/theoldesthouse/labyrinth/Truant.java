@@ -148,7 +148,7 @@ public final class Truant {
     static final Set<LabyrinthPlace> OCCUPIED=EnumSet.noneOf(LabyrinthPlace.class);
     /** 0.4.800: who is in one of his places, as of the last tick (TruantPlaces.weight). */
     static final Set<UUID> INSIDE=new HashSet<>();
-    @SubscribeEvent public static void stopped(ServerStoppedEvent e){scene=null;WITH.clear();HELPED.clear();WITHDRAWN.clear();ASKED.clear();NEAR.clear();SIDE.clear();OCCUPIED.clear();FORCED=null;TruantBody.clear();TruantYard.clearAll();TruantSentence.clearAll();}
+    @SubscribeEvent public static void stopped(ServerStoppedEvent e){scene=null;OPENED_ALONE=-1;WITH.clear();HELPED.clear();WITHDRAWN.clear();ASKED.clear();NEAR.clear();SIDE.clear();OCCUPIED.clear();FORCED=null;TruantBody.clear();TruantYard.clearAll();TruantSentence.clearAll();}
     /** A lamp he put out is never lost to a stop. */
     @SubscribeEvent public static void stopping(ServerStoppingEvent e){var l=e.getServer().getLevel(HouseDimensions.INTERIOR);if(l!=null)relight(l,null,true);}
 

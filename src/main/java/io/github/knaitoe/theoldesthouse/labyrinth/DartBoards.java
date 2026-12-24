@@ -53,7 +53,9 @@ public final class DartBoards {
         public @Nullable DartsGame game;
         public final List<UUID> seats=new ArrayList<>();public final List<String> names=new ArrayList<>();
         final List<DartEntity> darts=new ArrayList<>();
-        int flying;long pauseUntil=-1;long serial;long touched;
+        /** 0.4.830: the darts on their way. The board keeps their time (DartEntity.lost). */
+        final List<DartEntity> flying=new ArrayList<>();
+        long pauseUntil=-1;long serial;long touched;
         final Map<UUID,Double> skills=new HashMap<>();long regularDue=-1;
         /** A story's own board, kept while only its regulars are playing. */
         public boolean house;
@@ -66,7 +68,7 @@ public final class DartBoards {
         public int shooterSeat(){return seats.isEmpty()?-1:game==null?0:Math.min(game.turn,seats.size()-1);}
         public @Nullable UUID shooter(){int s=shooterSeat();return s<0?null:seats.get(s);}
         /** Darts the thrower may still throw this turn. */
-        public int dartsLeft(){return DartsGame.DARTS-(game==null?0:game.darts)-flying;}
+        public int dartsLeft(){return DartsGame.DARTS-(game==null?0:game.darts)-flying.size();}
         public boolean paused(){return pauseUntil>=0;}
         CompoundTag info(){
             var t=new CompoundTag();t.putString("Mode",mode.name());
@@ -115,7 +117,7 @@ public final class DartBoards {
     /** Another game for the same players, once the last is over (for a story playing a match). */
     public static void again(ServerLevel l,BlockPos pos){
         var b=at(l,pos);if(b==null||b.game==null||!b.game.over())return;
-        b.game=null;b.pauseUntil=-1;pull(b);b.flying=0;hand(l,b);
+        b.game=null;b.pauseUntil=-1;pull(b);hand(l,b);
         if(b.shooter()!=null&&regular(b.shooter()))b.regularDue=l.getGameTime()+REGULAR_GAP;
         sync(l,b);
     }
@@ -191,12 +193,12 @@ public final class DartBoards {
         var d=new DartEntity(l,thrower,from.x,from.y,from.z,b.at.pos(),b.serial,seat);
         if(straight)d.setNoGravity(true);
         d.shoot(dir.x,dir.y,dir.z,DartItem.SPEED,0);
-        l.addFreshEntity(d);b.flying++;
+        l.addFreshEntity(d);b.flying.add(d);
         l.playSound(null,from.x,from.y,from.z,BarRegistry.DARTS_THROW.get(),SoundSource.PLAYERS,.6F,.9F+l.random.nextFloat()*.2F);
     }
     /** For a test's failure message: whose turn it is, the darts in the air and landed, and when the board's own player throws next. */
     public static String describe(Board b){
-        return "seats "+b.seats.size()+", shooter "+(b.shooter()==null?"none":regular(b.shooter())?"regular":"reader")+", flying "+b.flying+", landed "+b.darts.size()
+        return "seats "+b.seats.size()+", shooter "+(b.shooter()==null?"none":regular(b.shooter())?"regular":"reader")+", flying "+b.flying.size()+", landed "+b.darts.size()
             +", regular due "+b.regularDue+", paused until "+b.pauseUntil+(b.game==null?", no game":", turn "+b.game.turn+", darts "+b.game.darts+", this turn "+b.game.thisTurn.size()+", last turn "+b.game.lastTurn.size());
     }
     /** Whether a dart still belongs to a game in play (one that does not is discarded). */
@@ -208,7 +210,7 @@ public final class DartBoards {
     static void landed(DartEntity d,DartsGame.Hit hit){
         if(!(d.level() instanceof ServerLevel l)||d.board==null)return;
         var b=BOARDS.get(GlobalPos.of(l.dimension(),d.board));if(b==null||b.serial!=d.serial||b.game==null)return;
-        b.flying=Math.max(0,b.flying-1);b.darts.add(d);
+        b.flying.remove(d);b.darts.add(d);
         if(b.game.over()||b.paused()||d.seat()!=b.game.turn)return;
         b.game.dart(hit);
         var who=b.shooter();var p=who==null?null:l.getServer().getPlayerList().getPlayer(who);
@@ -218,8 +220,8 @@ public final class DartBoards {
         else if(who!=null&&regular(who))b.regularDue=l.getGameTime()+REGULAR_GAP;
         sync(l,b);
     }
-    /** The darts come out of the board and the wall. */
-    static void pull(Board b){for(var d:b.darts)if(d.isAlive())d.discard();b.darts.clear();}
+    /** The darts come out of the board and the wall, and any still on its way comes down. */
+    static void pull(Board b){for(var d:b.darts)if(d.isAlive())d.discard();b.darts.clear();for(var d:b.flying)d.discard();b.flying.clear();}
     /** The board's own player throws: aimed at what it wants, wandering by its skill, from the oche in front of the board. */
     static void regularThrows(ServerLevel l,Board b){
         var state=l.getBlockState(b.at.pos());var facing=state.getValue(DartboardBlock.FACING);
@@ -254,7 +256,7 @@ public final class DartBoards {
         if(b.game!=null&&!b.game.over()){
             if(b.seats.isEmpty()){b.game=null;return;}
             b.game=b.game.without(seat);
-            if(wasShooting){pull(b);b.pauseUntil=-1;b.flying=0;}
+            if(wasShooting){pull(b);b.pauseUntil=-1;}
         }
     }
 
@@ -264,8 +266,10 @@ public final class DartBoards {
             var b=it.next();var l=s.getLevel(b.at.dimension());
             if(l==null||!Chunks.here(l,b.at.pos())||!DartboardBlock.is(l.getBlockState(b.at.pos()))){strip(s,b);pull(b);it.remove();continue;}
             long now=l.getGameTime();
+            // One that went out of the world on its way, or on and on, is a miss like any other.
+            for(var d:List.copyOf(b.flying))if(d.lost(now)){d.discard();d.land(DartsGame.Hit.MISS);}
             if(b.paused()&&now>=b.pauseUntil){
-                b.pauseUntil=-1;pull(b);b.flying=0;
+                b.pauseUntil=-1;pull(b);
                 var c=Vec3.atCenterOf(b.at.pos());l.playSound(null,c.x,c.y,c.z,BarRegistry.DARTS_PULL.get(),SoundSource.BLOCKS,.8F,1F);
                 if(b.game!=null&&b.game.over()){
                     for(int i=0;i<b.seats.size();i++){var p=s.getPlayerList().getPlayer(b.seats.get(i));if(p!=null)cue(p,i==b.game.winner?"Game. Yours.":"Game to "+b.names.get(b.game.winner)+".");}

@@ -24,13 +24,20 @@ public final class DartEntity extends AbstractArrow {
     /** How long a dart may fly before it counts as a miss. */
     static final int FLIGHT=60;
     @Nullable BlockPos board;long serial;boolean landed;
+    /** When it was thrown, by the world's own time. */
+    private long thrown;
 
     public DartEntity(EntityType<? extends DartEntity> type,Level level){super(type,level);pickup=Pickup.DISALLOWED;setBaseDamage(0);}
     DartEntity(Level level,@Nullable LivingEntity thrower,double x,double y,double z,BlockPos board,long serial,int seat){
         this(BarRegistry.DART_ENTITY.get(),level);
         setPos(x,y,z);if(thrower!=null)setOwner(thrower);
-        this.board=board.immutable();this.serial=serial;entityData.set(SEAT,seat);
+        this.board=board.immutable();this.serial=serial;entityData.set(SEAT,seat);thrown=level.getGameTime();
     }
+    /**
+     * 0.4.830: on its way for too long, or gone out of the world. The board asks, not the dart: one that has flown out of the ground
+     * that ticks hangs there and is not told of its time any more.
+     */
+    boolean lost(long now){return isRemoved()||now-thrown>FLIGHT;}
     @Override protected void defineSynchedData(SynchedEntityData.Builder b){super.defineSynchedData(b);b.define(SEAT,0);}
     /** The seat that threw it, for the flights' colour. */
     public int seat(){return entityData.get(SEAT);}
@@ -42,8 +49,7 @@ public final class DartEntity extends AbstractArrow {
     @Override public void tick(){
         super.tick();
         if(level().isClientSide)return;
-        if(board==null||!DartBoards.knows(this)){discard();return;}
-        if(!landed&&!inGround&&tickCount>FLIGHT)land(DartsGame.Hit.MISS);
+        if(board==null||!DartBoards.knows(this))discard();
     }
     @Override protected void onHitBlock(BlockHitResult r){
         boolean onBoard=false;DartsGame.Hit hit=DartsGame.Hit.MISS;

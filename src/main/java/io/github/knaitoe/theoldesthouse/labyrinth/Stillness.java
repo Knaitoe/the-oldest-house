@@ -111,7 +111,9 @@ public final class Stillness {
         return WALK;
     }
     /** Food, a dropped thing or a door, anywhere in the hall: all of it hears. */
-    static void loud(ServerPlayer p){if(inside(p))PULSE.put(p.getUUID(),(long)p.server.getTickCount());}
+    /** 0.4.830: the world's own time. The server's ticks begin at nothing at every start, and until when it keeps still is saved with the place. */
+    private static long clock(MinecraftServer s){return s.overworld().getGameTime();}
+    static void loud(ServerPlayer p){if(inside(p))PULSE.put(p.getUUID(),clock(p.server));}
     @SubscribeEvent public static void eat(LivingEntityUseItemEvent.Start e){if(e.getEntity() instanceof ServerPlayer p&&e.getItem().has(net.minecraft.core.component.DataComponents.FOOD))loud(p);}
     @SubscribeEvent public static void toss(ItemTossEvent e){if(e.getPlayer() instanceof ServerPlayer p)loud(p);}
     @SubscribeEvent public static void door(PlayerInteractEvent.RightClickBlock e){if(e.getEntity() instanceof ServerPlayer p&&p.level().getBlockState(e.getPos()).getBlock() instanceof DoorBlock)loud(p);}
@@ -122,7 +124,7 @@ public final class Stillness {
         return false;
     }
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){
-        var s=e.getServer();long tick=s.getTickCount();
+        var s=e.getServer();long tick=clock(s);
         BlockPos b=null;var group=new ArrayList<ServerPlayer>();
         for(var p:s.getPlayerList().getPlayers())if(LiteraryVignettes.participant(p)&&inside(p)&&p.isAlive()){var pb=base(p);if(pb==null)continue;if(b==null)b=pb;if(pb.equals(b))group.add(p);}
         var t=set(s);

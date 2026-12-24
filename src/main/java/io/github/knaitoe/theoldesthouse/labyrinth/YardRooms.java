@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import static io.github.knaitoe.theoldesthouse.labyrinth.YardBlock.Kind.*;
 
@@ -188,6 +189,8 @@ public final class YardRooms {
     public static int sweep=-1000;
     public static long nextCar=-1,nextCrow=-1;
     public static void clearAll(){sweep=-1000;nextCar=-1;nextCrow=-1;}
+    /** 0.4.830: when the next car comes is no more than the closed world's business: the one opened next may be days younger. */
+    @SubscribeEvent public static void stopped(ServerStoppedEvent e){clearAll();}
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){
         var server=e.getServer();var origin=HouseSavedData.get(server).houseOrigin();var l=server.getLevel(HouseDimensions.OUTSIDE);if(origin==null||l==null)return;
         var b=base(server);if(b==null||!Chunks.here(l,b))return;

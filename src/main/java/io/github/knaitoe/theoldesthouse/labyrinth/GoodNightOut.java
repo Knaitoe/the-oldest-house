@@ -903,7 +903,7 @@ public final class GoodNightOut {
     /** From when he is no longer a man: what is swung in there is swung at him. */
     static boolean loose(MinecraftServer s){return world(s).getInt("Phase")>=EUPHORIA;}
     /** Hit while he is still a man. */
-    public static void shoved(ServerPlayer p,DanielEntity d){if(d.tickCount-d.getPersistentData().getInt("Shoved")>60){d.getPersistentData().putInt("Shoved",d.tickCount);danielReply(p,d,GoodNightTexts.D_SHOVED);}}
+    public static void shoved(ServerPlayer p,DanielEntity d){long now=d.level().getGameTime();if(now-d.getPersistentData().getLong("Shoved")>60){d.getPersistentData().putLong("Shoved",now);danielReply(p,d,GoodNightTexts.D_SHOVED);}}
     /** Someone got out with a reader's arm round them. */
     static void saved(ServerPlayer p,int phase){var own=own(p);own.putBoolean(phase==GoodNightPeople.RUTH?"SavedRuth":"SavedBar",true);save(p,own);}
 

@@ -19,6 +19,28 @@ public final class OctoberFollowupTests {
     private static LiteraryTests.Fixture active;
     @AfterBatch(batch="hotel2170488") public static void hotelDone(ServerLevel ignored){close();}
     @AfterBatch(batch="mirror_idle0488") public static void mirrorDone(ServerLevel ignored){close();}
+    @AfterBatch(batch="mirror_restart0830") public static void restartDone(ServerLevel ignored){close();}
+    /**
+     * 0.4.830: what is seen through the windows of a pet indoors is a body of its own in the shell outside, and the server writes it
+     * down with the ground it stands on when it stops. The first look in after a start took away those that were there by then; one whose
+     * ground came in later stood where it was for good, beside the pet's new one.
+     */
+    @GameTest(template="empty",batch="mirror_restart0830",timeoutTicks=2400)
+    public static void whatAStopLeftOfAPetInTheWindowsIsTakenAwayWheneverItsGroundComesIn(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var real=f.in.getServer().overworld();HouseSavedData.get(f.in.getServer()).markInteriorInitialized();
+        var hall=f.origin.offset(HouseLayout.AXIS_X,1,8);var yard=f.origin.offset(HouseLayout.AXIS_X,1,HouseLayout.FRONT_DOOR_Z-6);
+        f.chunks.hold(real,new AABB(hall).inflate(8));f.chunks.hold(f.in,new AABB(hall).inflate(8));
+        var watcher=NativeTestPlayers.survival(h,"mirror_restart_reader");f.players.add(watcher);watcher.teleportTo(real,yard.getX()+.5,yard.getY(),yard.getZ()+.5,0,0);watcher.setNoGravity(true);
+        var pet=EntityType.WOLF.create(f.in);var left=EntityType.WOLF.create(real);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is there in both worlds")).thenExecute(()->{
+            pet.moveTo(hall.getX()+.5,hall.getY(),hall.getZ()+.5);pet.setNoGravity(true);pet.setNoAi(true);pet.setPersistenceRequired();f.in.addFreshEntity(pet);f.extras.add(pet);
+        }).thenWaitUntil(()->h.assertTrue(doubles(real,hall)==1,"the pet indoors is seen from outside: "+doubles(real,hall))).thenIdle(20).thenExecute(()->{
+            // The ground comes in, with what was written down of it.
+            left.addTag(HouseExteriorEntityMirror.PROJECTION_TAG);left.moveTo(hall.getX()+2.5,hall.getY(),hall.getZ()+.5);left.setNoGravity(true);left.setNoAi(true);left.setInvulnerable(true);left.setPersistenceRequired();real.addFreshEntity(left);f.extras.add(left);
+            h.assertTrue(doubles(real,hall)==2,"and what a stop left of it");
+        }).thenIdle(45).thenExecute(()->h.assertTrue(left.isRemoved()&&doubles(real,hall)==1&&pet.isAlive(),"a second later there is the one again: "+doubles(real,hall))).thenSucceed();
+    }
+    private static int doubles(ServerLevel l,BlockPos at){return l.getEntitiesOfClass(Mob.class,new AABB(at).inflate(6),HouseExteriorEntityMirror::isProjection).size();}
     private static void close(){if(active!=null){HouseExteriorEntityMirror.clear(active.in.getServer());active.players.forEach(p->LabyrinthLoops.forget(p.getUUID()));active.close();active=null;}}
     @GameTest(template="empty",batch="hotel2170488",timeoutTicks=2400)
     public static void theActuallyDisplayed217OpensTheHotelForOnlyThatReader(GameTestHelper h){

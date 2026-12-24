@@ -60,6 +60,7 @@ jobs:
           python3 tools/verify_comfort.py
           python3 tools/verify_names.py
           python3 tools/verify_case_limits.py
+          python3 tools/verify_clocks.py
           python3 tools/verify_character_art.py
           python3 tools/check_model_particles.py
           python3 tools/verify_render_layers.py

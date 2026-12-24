@@ -372,7 +372,7 @@ public final class LastOrders {
         if(over){if(d.overSeen<0)d.overSeen=d.tick;if(!now&&d.tick-d.overSeen<DartBoards.PAUSE+40)return;}
         d.overSeen=-1;
         // The next game: whoever played the last one and whoever was waiting go on the chalk first, then the regulars.
-        if(b!=null){DartBoards.pull(b);b.game=null;b.pauseUntil=-1;b.flying=0;b.seats.removeIf(DartBoards::regular);b.names.clear();for(var id:b.seats)b.names.add(DartBoards.nameOf(l,id));}
+        if(b!=null){DartBoards.pull(b);b.game=null;b.pauseUntil=-1;b.seats.removeIf(DartBoards::regular);b.names.clear();for(var id:b.seats)b.names.add(DartBoards.nameOf(l,id));}
         for(var id:List.copyOf(d.queue)){var p=l.getServer().getPlayerList().getPlayer(id);if(p!=null&&LiteraryVignettes.current(p)==PLACE)DartBoards.use(p,boardAt(d),false);}
         d.queue.clear();
         DartBoards.seatRegular(l,boardAt(d),LastOrdersTexts.REGULARS[0],.97);

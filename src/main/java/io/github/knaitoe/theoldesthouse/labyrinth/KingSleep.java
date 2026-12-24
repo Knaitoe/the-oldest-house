@@ -73,6 +73,8 @@ public final class KingSleep {
         final java.util.Set<UUID> checking=new java.util.HashSet<>(),stood=new java.util.HashSet<>();
         // 0.4.649: what the country stands as (KingAfter: a dream going on, or what an ending left), and when that was last asked.
         int after;long afterAt;
+        // 0.4.830: whether the boughs have been looked over for a night-cap in this dream.
+        boolean bare;
         final java.util.Set<UUID> knightFellFor=new java.util.HashSet<>(),knightRaisedBy=new java.util.HashSet<>(),knightMet=new java.util.HashSet<>(),knightAskedOf=new java.util.HashSet<>(),sawKnightGo=new java.util.HashSet<>(),leftKnight=new java.util.HashSet<>();
     }
     /**
@@ -116,6 +118,8 @@ public final class KingSleep {
         // 0.4.649: a country whose every reader has had their ending stands as what that left, and nothing of the dream goes on.
         if(KingAfter.tick(l,b))return;
         s=get(b);
+        // 0.4.830: nor does a night-cap hang on a bough in a dream: one left by an aftermath that a restart has forgotten comes down.
+        if(!s.bare&&Chunks.here(l,b.offset(KingSite.TREE))){s.bare=true;KingAfter.cap(l,b,false);}
         // He is made once his tree's ground is loaded, which may be after the reader arrived in the drawing-room.
         var king=King.find(l,b);if(king==null){King.ensure(l,b);king=King.find(l,b);}
         if(king!=null){

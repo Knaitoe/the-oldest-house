@@ -256,6 +256,27 @@ public final class KingTests {
     }
 
     /**
+     * 0.4.830: his dream is kept in memory only, and is a fresh one after the server has stopped; what lies about in the country is
+     * saved with it. A rattle lifted before the stop was missing after it from a dream in which nobody had lifted it, so that the
+     * brothers' battle could not be settled any more; and the night-cap a waking had left on its bough hung there over his head.
+     */
+    @GameTest(template="empty",batch="king_restart",timeoutTicks=2400)
+    public static void aFreshDreamAfterAStopHasItsRattleAndHeHasHisCap(GameTestHelper h){
+        var f=place(h);var p=f.player("king_restart",P);var l=f.level(P);var b=f.base(P);KingSleep.forget(b);
+        h.startSequence().thenExecute(()->{beside(p,l,b);King.ensure(l,b);}).thenWaitUntil(()->h.assertTrue(King.find(l,b)!=null&&fitting(l,b,KingSite.RATTLE,KingBlock.Kind.RATTLE),"he lies under his tree, the rattle on its square"))
+        .thenExecute(()->{
+            KingBreath.STATES.put(p.getUUID(),KingBreath.THING);f.click(p,P,KingSite.RATTLE);
+            h.assertTrue(!fitting(l,b,KingSite.RATTLE,KingBlock.Kind.RATTLE)&&KingBrothers.rattleTaken(b),"a thing lifts it");
+            // As a waking leaves it: his night-cap under a bough.
+            l.setBlock(b.offset(KingSite.TREE).offset(0,KingAfter.CAP_Y,3),KingBlock.of(KingBlock.Kind.NIGHTCAP,Direction.NORTH),2);h.assertTrue(KingAfter.capAt(l,b)!=null,"his cap hangs on its bough");
+            // The server stops, and starts again.
+            KingSleep.forget(b);h.assertTrue(!KingBrothers.rattleTaken(b),"a fresh dream, in which nobody has lifted it");beside(p,l,b);
+        }).thenIdle(20).thenExecute(()->h.assertTrue(fitting(l,b,KingSite.RATTLE,KingBlock.Kind.RATTLE)&&!KingBrothers.rattleTaken(b),"and it lies on its square again"))
+        .thenExecute(()->h.assertTrue(KingAfter.capAt(l,b)==null,"and the cap is on his head, not on the bough"))
+        .thenExecute(()->{KingBreath.leave(p);done();h.succeed();});
+    }
+
+    /**
      * 0.4.643, the brothers, the rattle and his name. The brothers say what a reader is in his dream and what his name is, and that
      * readies their battle; his stirs draw the country in, a depth to every two; a line's hand goes through the rattle and a thing
      * lifts it, which settles the battle; a reader who has heard the brothers says his whole name beside him, the breathing stops,

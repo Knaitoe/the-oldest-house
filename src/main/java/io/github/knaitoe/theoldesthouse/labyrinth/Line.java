@@ -91,11 +91,13 @@ public final class Line {
     }
 
     // ------------------------------------------------------------------------------------------------ the tag and the pack
+    /** 0.4.830: the world's own time. The server's ticks begin at nothing at every start, and when it first tugged is saved with the place. */
+    private static long clock(MinecraftServer s){return s.overworld().getGameTime();}
     public static boolean click(ServerPlayer p,BlockPos b,BlockPos rel,CompoundTag own){
         if(rel.equals(LineSite.TAG)){
             if(!holding(own)){take(p,own);save(p,own);return true;}
             // already holding at the door: two pulls on it is a warning to whoever is out there
-            long now=p.server.getTickCount();Long last=PULLED.put(p.getUUID(),now);
+            long now=clock(p.server);Long last=PULLED.put(p.getUUID(),now);
             if(last!=null&&now-last<40){PULLED.remove(p.getUUID());for(var q:group(p.server,b))if(q!=p&&holding(own(q))){var oq=own(q);oq.putBoolean("Warned212",true);save(q,oq);cue(q,"Two pulls on the line, from the door. A warning.");heard(q,q.getEyePosition(),HorrorRegistry.LINE_TWANG.get(),.6F,1.3F);}cue(p,"You pull twice on the line.");}
             else cue(p,"You pull once on the line. Pull again to warn whoever is out there.");
             return true;
@@ -113,7 +115,7 @@ public final class Line {
 
     // ------------------------------------------------------------------------------------------------ the room
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){
-        var s=e.getServer();long tick=s.getTickCount();
+        var s=e.getServer();long tick=clock(s);
         BlockPos b=null;var group=new ArrayList<ServerPlayer>();
         for(var p:s.getPlayerList().getPlayers())if(LiteraryVignettes.participant(p)&&inside(p)&&p.isAlive()){var pb=base(p);if(pb==null)continue;if(b==null)b=pb;if(pb.equals(b))group.add(p);}
         var t=set(s);

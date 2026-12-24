@@ -60,6 +60,9 @@ public final class KingBrothers {
      * Run 1711: while they ran past the edge of {@link #area}, a fresh pair was made at their places and only that pair was taken
      * when they were gone, so one stayed in the wood. */
     static void ensure(ServerLevel l,BlockPos b,KingSleep.Sleep s){
+        // 0.4.830: a dream that has forgotten who lifted the rattle (a restart) has it on its square again, as the court has its pack.
+        var rattle=b.offset(KingSite.RATTLE);
+        if(!s.rattleTaken&&Chunks.here(l,rattle)&&!KingBlock.is(l.getBlockState(rattle),KingBlock.Kind.RATTLE))KingSite.rattle(l,b);
         if(s.battle==CROW||s.battle==GONE)return;
         for(int phase:new int[]{DUM,DEE}){
             var at=b.offset(spot(phase));

@@ -56,6 +56,25 @@ public final class GhostsSetTests {
     }
     @AfterBatch(batch="ghosts_room0490") public static void room0490Done(ServerLevel ignored){if(active!=null){active.close();active=null;}}
     /**
+     * 0.4.830: a picture the camera had been asked for when the server stopped was waited for by the server's own ticks, which begin at
+     * nothing at every start: no other was asked for until it had been up as long again, and the day's reel stayed empty.
+     */
+    @GameTest(template="empty",batch="ghosts_restart0830",timeoutTicks=2400)
+    public static void aPictureAskedForWhenTheServerStoppedIsNotWaitedForAfterIt(GameTestHelper h){
+        var f=fixture(h);var p=f.player("ghost_restart",P);f.source(p,P);var held=f.base(P);
+        f.chunks.hold(f.in,new AABB(Vec3.atLowerCornerOf(held.offset(-21,-5,-47)),Vec3.atLowerCornerOf(held.offset(22,13,1))));
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&GhostsSet.built(f.data(),held),"the native cast sections are ready")).thenExecute(()->{
+            var b=f.base(P);film(p,cam(p));f.at(p,P,-4,5,-19);var own=f.own(p,P);own.putInt("FilmDay",3);own.putBoolean("Rolling",true);own.putBoolean("CastPlaced",false);
+            try(var up=new Uptime(p.server)){
+                own.putInt("ShotClock",245);GhostsSet.reader(p,b,own);h.assertTrue(own.hasUUID("FrameNonce")&&own.getInt("ShotClock")==250,"the camera is asked for a picture: "+status(f,p));
+                var asked=own.getUUID("FrameNonce");up.restarted();up.tick(200,e->{});
+                own.putInt("ShotClock",415);GhostsSet.reader(p,b,own);h.assertTrue(own.hasUUID("FrameNonce")&&!own.getUUID("FrameNonce").equals(asked),"the server started again, it is asked for the next one");
+            }
+            save(f,p,own);
+        }).thenSucceed();
+    }
+    @AfterBatch(batch="ghosts_restart0830") public static void restart0830Done(ServerLevel ignored){if(active!=null){active.close();active=null;}}
+    /**
      * 0.4.404, the owner: "a head full of ghosts should allow multiple players too. only one version of the cast is rendered for the
      * primary player - the rest see nothing." The first reader filming leads; a second reader on the set is a second camera on that take
      * (GhostsCrew): they see the lead's family, not their own; follow the lead's day and clock; hear its lines; hold their own shots in
@@ -318,7 +337,7 @@ public final class GhostsSetTests {
     @GameTest(template="empty",batch="ghosts_ray",timeoutTicks=200)
     public static void TableAndWallOcclusionRemainReal(GameTestHelper h){var f=fixture(h);var p=f.player("ghost_ray",P);f.at(p,P,0,0,-17);var at=new Vec3(f.base(P).getX()+.5,f.base(P).getY()+.6,f.base(P).getZ()-19.5);p.lookAt(EntityAnchorArgument.Anchor.EYES,at);h.assertTrue(!GhostsSet.framed(p,at),"the table top occludes a body underneath even in an adjacent native block");var clear=p.getEyePosition().add(p.getLookAngle().scale(1));h.assertTrue(GhostsSet.framed(p,clear),"an unobstructed nearby point in the actual lens is usable");h.succeed();}
     @GameTest(template="empty",batch="ghosts_frames",timeoutTicks=200)
-    public static void FramesAreBoundedNonceOwnedAndSingleUse(GameTestHelper h){var f=fixture(h);var p=f.player("ghost_frame",P);var peer=f.player("ghost_other",P);film(p,cam(p));var t=f.own(p,P);var nonce=UUID.randomUUID();t.putUUID("FrameNonce",nonce);t.putInt("FrameTick",p.server.getTickCount());t.putInt("FrameDay",1);t.putDouble("FrameX",p.getX());t.putDouble("FrameY",p.getY());t.putDouble("FrameZ",p.getZ());t.putFloat("FrameYaw",p.getYRot());t.putFloat("FramePitch",p.getXRot());save(f,p,t);h.assertTrue(!GhostsSet.receiveFrame(peer,nonce,new int[384])&&!GhostsSet.receiveFrame(p,nonce,new int[385]),"wrong sender and oversized frame are refused");h.assertTrue(GhostsSet.receiveFrame(p,nonce,new int[384])&&!GhostsSet.receiveFrame(p,nonce,new int[384]),"a valid native owner frame consumes its nonce once");f.reload();h.assertTrue(f.own(p,P).getList("FramesDay1",10).size()==1,"the bounded real frame survives native SavedData reload");h.succeed();}
+    public static void FramesAreBoundedNonceOwnedAndSingleUse(GameTestHelper h){var f=fixture(h);var p=f.player("ghost_frame",P);var peer=f.player("ghost_other",P);film(p,cam(p));var t=f.own(p,P);var nonce=UUID.randomUUID();t.putUUID("FrameNonce",nonce);t.putLong("FrameTick",p.level().getGameTime());t.putInt("FrameDay",1);t.putDouble("FrameX",p.getX());t.putDouble("FrameY",p.getY());t.putDouble("FrameZ",p.getZ());t.putFloat("FrameYaw",p.getYRot());t.putFloat("FramePitch",p.getXRot());save(f,p,t);h.assertTrue(!GhostsSet.receiveFrame(peer,nonce,new int[384])&&!GhostsSet.receiveFrame(p,nonce,new int[385]),"wrong sender and oversized frame are refused");h.assertTrue(GhostsSet.receiveFrame(p,nonce,new int[384])&&!GhostsSet.receiveFrame(p,nonce,new int[384]),"a valid native owner frame consumes its nonce once");f.reload();h.assertTrue(f.own(p,P).getList("FramesDay1",10).size()==1,"the bounded real frame survives native SavedData reload");h.succeed();}
     @GameTest(template="empty",batch="ghosts_cast",timeoutTicks=240)
     public static void WholeFamilyIsPrivateInteractableAndReusesBodies(GameTestHelper h){var f=fixture(h);var p=f.player("ghost_cast",P);var peer=f.player("ghost_cast2",P);lead(f,p,peer);h.runAtTickTime(30,()->{var ids=new HashSet<UUID>();for(int r:GhostsSet.ROLES){var a=actor(f,p,r);ids.add(a.getUUID());
         // 0.4.404: one cast on the set, the lead's, seen by both; the second camera has no overlapping family of its own.

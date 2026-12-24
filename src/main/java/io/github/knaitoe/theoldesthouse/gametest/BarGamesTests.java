@@ -161,8 +161,9 @@ public final class BarGamesTests {
     }
 
     /** A stone wall and floor with a board hung on it, facing north, at eye height for a reader on the floor. Returns the board. */
-    static BlockPos hangBoard(GameTestHelper h,ServerPlayer placer){
-        var l=h.getLevel();var foot=h.absolutePos(new BlockPos(1,1,1));
+    static BlockPos hangBoard(GameTestHelper h,ServerPlayer placer){return hangBoard(h,placer,h.absolutePos(new BlockPos(1,1,1)));}
+    static BlockPos hangBoard(GameTestHelper h,ServerPlayer placer,BlockPos foot){
+        var l=h.getLevel();
         for(int x=-3;x<=3;x++)for(int z=-4;z<=1;z++){l.setBlock(foot.offset(x,-1,z),Blocks.STONE.defaultBlockState(),3);for(int y=0;y<4;y++)l.setBlock(foot.offset(x,y,z),Blocks.AIR.defaultBlockState(),3);}
         for(int x=-3;x<=3;x++)for(int y=0;y<4;y++)l.setBlock(foot.offset(x,y,2),Blocks.STONE.defaultBlockState(),3);
         var wall=foot.offset(0,1,2);
@@ -286,6 +287,26 @@ public final class BarGamesTests {
     }
     private static NativeTestChunks held;
     private static void release(){if(held!=null){held.close();held=null;}}
+    /**
+     * 0.4.830: what flies out of the ground that ticks stops in the air there and is not told of its own time any more, as an archer's
+     * arrow did (0.4.829). The board waited for it, and the turn never ended.
+     */
+    @GameTest(template="empty",batch="bar_darts_away",timeoutTicks=2400)
+    public static void aDartThatFliesOutOfTheGroundThatTicksIsAMiss(GameTestHelper h){
+        // Higher than any other case builds, and thrown away from the board's own wall: nothing is there to stop it.
+        var l=h.getLevel();var foot=h.absolutePos(new BlockPos(1,1,1)).above(190);var p=reader(h,"darts_away",foot.offset(0,0,-1));var w=new DartEntity[1];
+        var board=hangBoard(h,p,foot);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(l.isPositionEntityTicking(foot),"the oche ticks entities")).thenExecute(()->{
+            DartBoards.use(p,board,false);var b=DartBoards.at(l,board);h.assertTrue(b!=null&&p.getUUID().equals(b.shooter())&&houseDarts(p)==3,"theirs to throw");
+            p.setYRot(180);p.setXRot(-20);DartBoards.thrown(p,p.getMainHandItem(),20);
+            var all=l.getEntitiesOfClass(DartEntity.class,new net.minecraft.world.phys.AABB(foot).inflate(6));h.assertTrue(all.size()==1&&b.dartsLeft()==2,"over the shoulder: "+DartBoards.describe(b));w[0]=all.get(0);
+        }).thenIdle(65).thenExecute(()->{
+            var b=DartBoards.at(l,board);h.assertTrue(!l.isPositionEntityTicking(w[0].blockPosition()),"it has left the ground that ticks: "+w[0].position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(foot)));
+            h.assertTrue(b!=null&&b.game!=null&&b.game.darts==1&&b.game.score[0]==DartsGame.START&&b.dartsLeft()==2,"and counts for nothing: "+(b==null?"no board":DartBoards.describe(b)));
+            h.assertTrue(w[0].isRemoved(),"nor does it hang in the air");
+        }).thenSucceed();
+    }
+    @AfterBatch(batch="bar_darts_away") public static void awayDone(ServerLevel l){for(var m:made)NativeTestPlayers.remove(m);made.clear();DartBoards.clearAll();}
     @AfterBatch(batch="bar_darts") public static void dartsDone(ServerLevel l){for(var m:made)NativeTestPlayers.remove(m);made.clear();DartBoards.clearAll();release();}
     @AfterBatch(batch="bar_darts_regular") public static void regularDone(ServerLevel l){for(var m:made)NativeTestPlayers.remove(m);made.clear();DartBoards.clearAll();release();}
 }

@@ -107,6 +107,22 @@ public final class LineTests {
     }
     @AfterBatch(batch="line_tug") public static void tugDone(ServerLevel l){close();}
 
+    /** 0.4.830: when it first tugged was kept in the server's own ticks, which begin at nothing at every start: it never came along the line again. */
+    @GameTest(template="empty",batch="line_restart",timeoutTicks=2400)
+    public static void tuggedAtWhenTheServerStoppedItComesAlongTheLineAfterIt(GameTestHelper h){
+        var f=fixture(h);var p=f.player("line_restart",P);
+        h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the space is resident"))
+            .thenExecute(()->{
+                take(f,p);along(f,p,LineSite.length()*.35);
+                try(var up=new Uptime(p.server)){
+                    up.tick(2,Line::tick);h.assertTrue(Line.phase(set(f))==1,"a third of the way along, it tugs: "+set(f));
+                    up.restarted();up.tick(2*Line.TUG_GAP+2,Line::tick);
+                    h.assertTrue(Line.phase(set(f))==2,"the server started again, it pulls again, then steadily: "+set(f));
+                }
+            }).thenSucceed();
+    }
+    @AfterBatch(batch="line_restart") public static void restartDone(ServerLevel l){close();}
+
     @GameTest(template="empty",batch="line_reeled",timeoutTicks=2400)
     public static void reeledAllTheWayTheReaderLosesDepthAndTheLineIsWoundRoundTheirArm(GameTestHelper h){
         var f=fixture(h);var p=f.player("line_reeled",P);int[] depth={0};
