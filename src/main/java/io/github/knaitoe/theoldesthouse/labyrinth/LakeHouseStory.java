@@ -34,7 +34,9 @@ public final class LakeHouseStory {
     private record Lift(ServerPlayer reader,BlockPos at,BlockState original,LakeHouseDress display,long until){}
     private static final Map<UUID,Lift> LIFTS=new HashMap<>();
     private static final Set<UUID> VISION=new HashSet<>();
-    private static final Map<UUID,BlockPos> VIEWS=new HashMap<>();
+    /** What each reader was last shown of the house: which house, its lamps, and the painting's face. */
+    private record Shown(BlockPos base,boolean lit,boolean face){}
+    private static final Map<UUID,Shown> VIEWS=new HashMap<>();
     private record Touch(ServerPlayer reader,net.minecraft.server.level.ServerLevel level,List<BlockPos> cells,LakeHouseDress cue,long until){}
     /** What a hand moves in the house: the piece is shown the other way it is drawn, to that reader alone, for as long as a look at it. */
     private static final Set<Kind> MOVED=EnumSet.of(Kind.COATRACK,Kind.KEY_BOWL,Kind.BOOKCASE,Kind.BOOKS_LOW_A,Kind.BOOKS_LOW_B,Kind.BOOKS_HIGH_A,Kind.BOOKS_HIGH_B,Kind.POOL_TABLE,Kind.POOL_CUE,Kind.ISLAND,Kind.ISLAND_LEFT,Kind.ISLAND_MID,Kind.ISLAND_RIGHT,
@@ -74,8 +76,10 @@ public final class LakeHouseStory {
             if(!p.hasEffect(MobEffects.NIGHT_VISION)){p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION,220,0,false,false,false));VISION.add(p.getUUID());}
             else if(VISION.contains(p.getUUID())&&p.getEffect(MobEffects.NIGHT_VISION).getDuration()<180)p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION,220,0,false,false,false));
         }else releaseVision(p);
-        if(own.getInt("T")%40!=5&&VIEWS.containsKey(p.getUUID()))return;
-        VIEWS.put(p.getUUID(),b);
+        // At once when there is something new to see; and every two seconds again, for whoever's game has let go of the ground meanwhile.
+        var shown=new Shown(b,own.getBoolean("Lit"),own.getBoolean("PaintingFace"));
+        if(own.getInt("T")%40>=5&&shown.equals(VIEWS.get(p.getUUID())))return;
+        VIEWS.put(p.getUUID(),shown);
         for(var rel:LakeHouseInterior.LAMPS){var at=b.offset(rel);var state=p.serverLevel().getBlockState(at);if(state.is(LakeHouseRegistry.FITTING.get()))view(p,at,state.setValue(LakeHouseFittingBlock.LIT,own.getBoolean("Lit")));}
         // 0.4.830: and the windows in the roof, by which the lit house is seen from the lake.
         for(var rel:LakeHouse.SKYLIGHTS){var at=b.offset(rel);var state=p.serverLevel().getBlockState(at);if(state.is(LakeHouseRegistry.SKYLIGHT.get()))view(p,at,state.setValue(LakeSkylightBlock.LIT,own.getBoolean("Lit")));}
@@ -157,7 +161,7 @@ public final class LakeHouseStory {
             own.putInt("SaunaWait",own.getInt("SaunaWait")+5);
             // It has shut behind them, and stands open again when the lamps come on.
             var at=b.offset(LakeHouseInterior.SAUNA_DOORWAY);var s=p.serverLevel().getBlockState(at);if(s.is(LakeHouseRegistry.FITTING.get()))view(p,at,s.setValue(LakeHouseFittingBlock.LIT,own.getBoolean("Lit")||own.getInt("SaunaWait")>=SAUNA_TICKS));
-            if(own.getInt("SaunaWait")>=SAUNA_TICKS&&!own.getBoolean("Lit")){own.putBoolean("Lit",true);own.putBoolean("HelloStage",true);own.putBoolean("FlashlightOut",false);own.putInt("T",1);p.displayClientMessage(Component.literal("Footsteps climb the stairs. Every lamp comes on, and the water in the house is suddenly easy to breathe."),false);}
+            if(own.getInt("SaunaWait")>=SAUNA_TICKS&&!own.getBoolean("Lit")){own.putBoolean("Lit",true);own.putBoolean("HelloStage",true);own.putBoolean("FlashlightOut",false);own.putInt("T",0);p.displayClientMessage(Component.literal("Footsteps climb the stairs. Every lamp comes on, and the water in the house is suddenly easy to breathe."),false);}
         }
         if(own.getBoolean("Lit")){
             // 0.4.105: only leaving counts. A reader swimming back in through the half door (after a blackout, say) has
@@ -319,7 +323,7 @@ public final class LakeHouseStory {
         for(var entry:new ArrayList<>(LIFTS.entrySet())){var lift=entry.getValue();var p=lift.reader();if(p.level().getGameTime()>=lift.until()||!p.isAlive()||!LakeHouse.inside(p)){releaseLift(entry.getKey());continue;}
             float t=(40-(lift.until()-p.level().getGameTime()))/40F;lift.display().shape(lift.original(),(float)Math.sin(t*Math.PI)*.45F,(float)Math.sin(t*Math.PI*2)*.32F);}
         for(var p:e.getServer().getPlayerList().getPlayers()){
-            if(!LakeHouse.inside(p)){releaseVision(p);var b=VIEWS.remove(p.getUUID());if(b!=null&&p.serverLevel().dimension()==HouseDimensions.OUTSIDE)for(var lights:List.of(LakeHouseInterior.LAMPS,LakeHouse.SKYLIGHTS))for(var rel:lights){var at=b.offset(rel);if(Chunks.column(p.serverLevel(),at))view(p,at,p.serverLevel().getBlockState(at));}}
+            if(!LakeHouse.inside(p)){releaseVision(p);var seen=VIEWS.remove(p.getUUID());if(seen!=null&&p.serverLevel().dimension()==HouseDimensions.OUTSIDE)for(var lights:List.of(LakeHouseInterior.LAMPS,LakeHouse.SKYLIGHTS))for(var rel:lights){var at=seen.base().offset(rel);if(Chunks.column(p.serverLevel(),at))view(p,at,p.serverLevel().getBlockState(at));}}
             if(now%5!=0)continue;var own=own(p);int t=own.getInt("HomeSteps");if(t>0&&p.level().dimension()==net.minecraft.world.level.Level.OVERWORLD){
                 var bed=own.contains("HomeBed")?BlockPos.of(own.getLong("HomeBed")):io.github.knaitoe.theoldesthouse.opening.HomeBed.of(p).orElse(p.blockPosition());var door=bed;
                 double nearest=Double.MAX_VALUE;

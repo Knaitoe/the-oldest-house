@@ -166,6 +166,36 @@ public final class LakeHouseCompletionTests {
             returnVisit(f,p);at(f,p,.5,-24,-164.5);readTick(f,p,10);h.assertTrue(p.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION)&&!peer.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION),"the lit rooms have independent actual native brightness");h.succeed();
         }finally{f.close();}});
     }
+    /**
+     * 0.4.830: "Every lamp comes on", and for whoever had waited for it not one did. The story's count began again at one then, not at nought, and nothing that is done
+     * every second or eighth turn by that count was done again: the lamps, the windows in the roof, the beads of air. Asked here is what their own screen shows, from the turn itself on.
+     */
+    @GameTest(template="empty",batch="lake_house_lamps0830",timeoutTicks=800)
+    public static void everyLampComesOnForWhoeverWaitedInTheCedarRoom(GameTestHelper h){
+        var f=new LakeHouseTests.Fixture(h);var p=f.player("lake_lamps");f.ready(()->{try{
+            var lights=new HashSet<>(LakeHouseInterior.LAMPS);
+            for(var at:BlockPos.betweenClosed(-10,-14,-181,10,-3,-159))if(f.out.getBlockState(f.base().offset(at)).is(LakeHouseRegistry.SKYLIGHT.get()))lights.add(at.immutable());
+            h.assertTrue(lights.size()>=LakeHouseInterior.LAMPS.size()+24,"the house has its lamps, and windows in its roof: "+lights.size());
+            hello(f,p);var seen=new HashMap<BlockPos,Boolean>();screen(f,p,seen);readTick(f,p,40);int air=screen(f,p,seen);
+            var dark=lights.stream().filter(at->!seen.getOrDefault(at,false)).toList();
+            h.assertTrue(dark.isEmpty(),"every lamp and every window in the roof is lit on their own screen: "+dark.size()+" of "+lights.size()+" are dark, "+dark);
+            h.assertTrue(air>0,"beads of air still hang about them in the lit house: "+air);
+            at(f,p,.5,-24,-164.5);readTick(f,p,5);at(f,p,.5,-24,-159.5);readTick(f,p,110);screen(f,p,seen);
+            h.assertTrue(LakeHouse.LEFT_THE_LIGHTS_ON.equals(own(f,p).getString("Outcome"))&&LakeHouse.onRaft(p.position().subtract(Vec3.atLowerCornerOf(f.base()))),"they left through the half door and woke on the raft");
+            var out=lights.stream().filter(at->!seen.getOrDefault(at,false)).toList();h.assertTrue(out.isEmpty(),"and from there they can still see it lit: "+out.size()+" went out, "+out);h.succeed();
+        }finally{f.close();}});
+    }
+    /** What a reader's own screen last showed of the lamps and the windows in the roof; how many beads of air it was sent. */
+    private static int screen(LakeHouseTests.Fixture f,ServerPlayer p,Map<BlockPos,Boolean> seen){
+        int air=0;NativeTestPlayers.flush(p);
+        for(var sent:NativeTestPlayers.packets(p)){
+            if(sent instanceof net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket bead&&bead.getParticle()==LakeHouseRegistry.STILL_BUBBLE.get())air++;
+            if(!(sent instanceof net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket u))continue;
+            var at=u.getPos().subtract(f.base());var s=u.getBlockState();
+            if(s.is(LakeHouseRegistry.SKYLIGHT.get()))seen.put(at,s.getValue(LakeSkylightBlock.LIT));else if(LakeHouseInterior.LAMPS.contains(at)&&s.is(LakeHouseRegistry.FITTING.get()))seen.put(at,s.getValue(LakeHouseFittingBlock.LIT));
+        }
+        return air;
+    }
     @GameTest(template="empty",batch="lake_house_chair",timeoutTicks=800)
     public static void stayingInTheDryChairWakesOnTheRaftWithoutChangingWorldTime(GameTestHelper h){
         var f=new LakeHouseTests.Fixture(h);var p=f.player("lake_stayed");f.ready(()->{try{hello(f,p);var chair=f.base().offset(LakeHouseInterior.TABLE_PLACE);
