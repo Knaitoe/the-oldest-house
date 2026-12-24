@@ -252,7 +252,11 @@ public final class StaircaseLeakTests {
                 var own=StaircaseLeaks.progress(p[0]);own.putInt("Line",StaircaseHouseholdTexts.LUNCH.size()-2);StaircaseLeaks.progress(p[0],own);born[0]=now;s[0]=5;return;}
             if(s[0]==5&&!StaircaseLeaks.active(p[0])){
                 var rooms=StaircaseHousehold.own(p[0]).getCompound("Rooms").getCompound("DINING");h.assertTrue(rooms.getBoolean("Success")&&rooms.getString("Last").equals("success"),"sitting through to the chairs pushing back is the lunch's success");
-                var sheet=StaircaseHousehold.withAccount(p[0],paper,StaircaseNotes.specimen(11));h.assertTrue(sheet.get(DataComponents.WRITTEN_BOOK_CONTENT).pages().size()==2,"the household's own sheet about the reader follows The good cups");
+                // 0.4.830: on as many pages as it needs. On one, the game cut off who had signed it.
+                var sheet=StaircaseHousehold.withAccount(p[0],paper,StaircaseNotes.specimen(11)).get(DataComponents.WRITTEN_BOOK_CONTENT).pages();
+                var told=StaircaseHousehold.own(p[0]).getCompound("Accounts").getString(Long.toString(paper.asLong()));
+                var after=new StringBuilder();for(var page:sheet.subList(1,sheet.size()))after.append(page.raw().getString());
+                h.assertTrue(!told.isBlank()&&after.toString().replaceAll("\\s","").equals(told.replaceAll("\\s","")),"the household's own sheet about the reader follows The good cups, to its last word: "+after);
                 h.assertTrue(StaircaseHousehold.rooms(p[0])==1,"the lunch counts among the household's rooms");
                 // The peer reads the same sheet and gets up from the table.
                 read(f,p[1],11);born[0]=now;s[0]=6;return;}
