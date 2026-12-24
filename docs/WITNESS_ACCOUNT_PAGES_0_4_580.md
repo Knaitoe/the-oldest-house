@@ -107,7 +107,8 @@ Nothing here is new story, and no line was written or changed. Four things are c
   soon as anything is added after them. The other way is to shorten those accounts to a page, which is a change to lines
   and so is yours.
 - **Only the account's rooms are paged this way.** Each story's own account, the letters and the notes have their own
-  paging and were already drawn by the font check at their longest. If any other book reads as cut off, say which.
+  paging and were already drawn by the font check at their longest. (Twenty-two of them did run past the foot of a page. Since
+  0.4.830 `BookPages` measures every found paper; [the version](TOGETHER_0_4_830.md) says how.)
 
 ## Still to come
 

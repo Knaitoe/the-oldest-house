@@ -10,7 +10,7 @@ their pack with food and never need to leave. Now food carried in keeps only so 
 
 - **Twenty minutes inside.** Food from outside the House keeps twenty minutes, one of the game's days, once it is in the House. The
   clock starts the first time it is carried inside and runs only there. Outside the House it stops and keeps what was left; back
-  inside, it runs on from there.
+  inside, it runs on from there. It stands still as well while its reader is logged out (0.4.830).
 - **Everywhere it is carried.** In the pack, the hotbar, the offhand, the crafting grid, held on the cursor, and packed in a shulker
   box or a bundle the reader carries. Food put down inside the House, in a chest or on the floor, goes on going off at the same pace,
   and is spoiled when it is picked up if its time ran out meanwhile.
