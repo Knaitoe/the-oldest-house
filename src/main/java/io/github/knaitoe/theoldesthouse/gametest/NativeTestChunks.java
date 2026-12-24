@@ -70,6 +70,16 @@ final class NativeTestChunks implements AutoCloseable {
     }
 
     /**
+     * Something in flight, set down as far along its way as nobody holds the ground: there it neither ticks nor is found any more. How far
+     * it would fly by itself before that depends on how much of the ground round a case has come in by then, which differs from run to
+     * run (in run 2337 the ground 38 blocks off was there after all).
+     */
+    static void flownAway(net.minecraft.world.entity.Entity flying) {
+        var way = flying.getDeltaMovement().multiply(1, 0, 1).normalize().scale(600);
+        flying.setPos(flying.position().add(way));
+    }
+
+    /**
      * The block light at a place, for a case that waits for it to reach {@code want}. The game works light out on a thread of
      * its own, behind the blocks, and a test server can spend a case's whole clock in a few seconds. In run 1927 the lantern
      * of The list's party had no light yet when the case's 4,000 ticks were gone, 4.6 seconds after it began; measured here,

@@ -164,7 +164,8 @@ public final class ArcheryTests {
 
     /**
      * 0.4.829: an arrow flies farther than the ground round a target ticks, and out there it stops in the air: never down, and the match with it. In
-     * the first full run a neighbor's floor was no longer there to catch the one that goes wide in the case above.
+     * the first full run a neighbor's floor was no longer there to catch the one that goes wide in the case above. 0.4.830: this one is put out
+     * there, since it is not certain where it would stop by itself.
      */
     @GameTest(template="empty",batch="archery_away",timeoutTicks=2400)
     public static void anArrowThatFliesOutOfTheGroundThatTicksIsWide(GameTestHelper h){
@@ -174,7 +175,7 @@ public final class ArcheryTests {
         h.startSequence().thenWaitUntil(ticks(h,at)).thenIdle(ArcheryRanges.PAUSE+2).thenExecute(()->{
             p.setXRot(-30);var bow=p.getMainHandItem();bow.releaseUsing(l,p,bow.getUseDuration(p)-24);
             var a=l.getEntitiesOfClass(RangeArrow.class,new AABB(at).inflate(24));h.assertTrue(a.size()==1&&r.game!=null&&r.game.shot[0]==0,"over the target and away: "+a.size());w[0]=a.get(0);
-        }).thenIdle(RangeArrow.FLIGHT+3).thenExecute(()->{
+        }).thenIdle(2).thenExecute(()->NativeTestChunks.flownAway(w[0])).thenIdle(RangeArrow.FLIGHT+1).thenExecute(()->{
             h.assertTrue(!l.isPositionEntityTicking(w[0].blockPosition()),"it has left the ground that ticks: "+w[0].position().subtract(Vec3.atLowerCornerOf(at)));
             h.assertTrue(r.game!=null&&r.game.shot[0]==1&&r.game.total[0]==0&&r.turn()==1,"and is wide all the same: "+(r.game==null?"none":Arrays.toString(r.game.shot)));
             h.assertTrue(w[0].isRemoved(),"and does not hang in the air");

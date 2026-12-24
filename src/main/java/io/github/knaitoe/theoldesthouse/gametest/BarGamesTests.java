@@ -300,7 +300,7 @@ public final class BarGamesTests {
             DartBoards.use(p,board,false);var b=DartBoards.at(l,board);h.assertTrue(b!=null&&p.getUUID().equals(b.shooter())&&houseDarts(p)==3,"theirs to throw");
             p.setYRot(180);p.setXRot(-20);DartBoards.thrown(p,p.getMainHandItem(),20);
             var all=l.getEntitiesOfClass(DartEntity.class,new net.minecraft.world.phys.AABB(foot).inflate(6));h.assertTrue(all.size()==1&&b.dartsLeft()==2,"over the shoulder: "+DartBoards.describe(b));w[0]=all.get(0);
-        }).thenIdle(65).thenExecute(()->{
+        }).thenIdle(2).thenExecute(()->NativeTestChunks.flownAway(w[0])).thenIdle(63).thenExecute(()->{
             var b=DartBoards.at(l,board);h.assertTrue(!l.isPositionEntityTicking(w[0].blockPosition()),"it has left the ground that ticks: "+w[0].position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(foot)));
             h.assertTrue(b!=null&&b.game!=null&&b.game.darts==1&&b.game.score[0]==DartsGame.START&&b.dartsLeft()==2,"and counts for nothing: "+(b==null?"no board":DartBoards.describe(b)));
             h.assertTrue(w[0].isRemoved(),"nor does it hang in the air");
