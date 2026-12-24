@@ -1,0 +1,18 @@
+{
+ "release": "0.4.830",
+ "request": "The owner, December 24: \"please ensure tess has a navel too!\" and \"her freckles might look better even?\"; and the neckline of her swim top looked wrong.",
+ "note": "Her navel is a dark point with a softer one beside it, her freckles are two to a cheek and level, her collarbones are faint, and her swim top has a round neckline with one unbroken edge. Her two-piece goes on round the sides and the back, which had been painted as a dark shirt, and her shoulders are as bare as her arms. The size of the sheet and its opacity are unchanged.",
+ "repainted": [
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/entity/literary_lake_tess.png",
+   "previous_sha256": "d159d777d34b9771fc890a8834003fa3715816b714f4053ca586dc41fac2c33c",
+   "previous_alpha_sha256": "f8300e49739a74b0a64293bcbc7b5436889a8a552ef35769bdfd5697dd780de5",
+   "sha256": "18310352b944c6d8f97bc085961a43a3a1a997769968bf0ecab8758836caa560",
+   "alpha_sha256": "f8300e49739a74b0a64293bcbc7b5436889a8a552ef35769bdfd5697dd780de5",
+   "size": [
+    512,
+    256
+   ]
+  }
+ ]
+}

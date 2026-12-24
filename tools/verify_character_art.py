@@ -6,7 +6,7 @@ import json
 import argparse
 import zipfile
 from PIL import Image
-from paint_character_skins import LOOKS, TRUANT_INK, net, rgb
+from paint_character_skins import LOOKS, ONE_PIECE, TRUANT_INK, net, rgb
 from character_art_catalog import entries
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -33,6 +33,8 @@ STAIR_REVIEW=ROOT/'art/inventory/staircase_stone_04657.json'
 HALVED_REVIEW=ROOT/'art/inventory/halved_sheets_04826.json'
 REDRAWN_REVIEWS=ROOT/'art/inventory/redrawn'
 NPC_REVIEW=ROOT/'art/inventory/npc_variety_04679.json'
+TESS_REVIEW=ROOT/'art/inventory/lake_tess_04830.json'
+TESS_PATH='src/main/resources/assets/the_oldest_house/textures/entity/literary_lake_tess.png'
 GIRL_PATH='src/main/resources/assets/the_oldest_house/textures/entity/clap_ghost_girl.png'
 GIRL_MODEL=ROOT/'art/clap_ghost_girl.model.json'
 # The slim player model's two layers: head and hat, body and jacket, each arm and its sleeve (three pixels wide), each leg and its trouser.
@@ -113,7 +115,43 @@ def reviewed_repaints(review):
         prior=current[path]
         assert row['previous_sha256']==prior['sha256'] and row['previous_alpha_sha256']==prior['alpha_sha256'],('Previous review changed',path)
         assert row['size']==prior['size'],('A varied sheet changed its atlas size',path)
-    return {**current,**npc}
+    current={**current,**npc}
+    # 0.4.830: Tess at the lake house, at the owner's request: a navel, an even scatter of freckles, and a swimsuit that is one suit
+    # from every side (tools/paint_character_skins.py). Her sheet supersedes only its own previous painting; size and opacity are kept.
+    tess={r['path']:r for r in json.loads(TESS_REVIEW.read_text())['repainted']}
+    assert set(tess)=={TESS_PATH}
+    for path,row in tess.items():
+        prior=current[path]
+        assert row['previous_sha256']==prior['sha256'] and row['previous_alpha_sha256']==prior['alpha_sha256'],('Previous review of Tess changed',path)
+        assert row['size']==prior['size'] and row['alpha_sha256']==prior['alpha_sha256'],('Tess\'s size or opacity changed',path)
+    return {**current,**tess}
+
+
+def swimsuits(sheet):
+    """What is wrong with the swimsuits of the cast. A suit is the same suit from every side: its neckline is even about the middle,
+    a bare arm has a bare shoulder, and the bands of a two-piece go on round the corners of the body. (Until 0.4.830 the two pieces
+    were painted on the front alone, over a body that was a dark shirt from the side and from behind, and one notch stood in the
+    neckline to one side of the middle.) `sheet` gives a sheet by its name."""
+    wrong=[]
+    for name,look in LOOKS.items():
+        if look.style!='swim':continue
+        im=sheet(name);cloth,trim=rgb(look.cloth),rgb(look.accent)
+        def suit(box,x,y):
+            # x and y on the painter's grid, two pixels of the sheet to one of its own: the cloth in any of its shades, or the trim.
+            c=im.getpixel((round(box[0]*4)+x*2,round(box[1]*4)+y*2))[:3]
+            return c==trim or sum(abs(a-b) for a,b in zip(c,cloth))<60
+        body=net(16,16,8,12,4);front=body['front']
+        uneven=[(x,y) for y in range(12) for x in range(8) if suit(front,x,y)!=suit(front,15-x,y)]
+        if uneven:wrong.append((name,'the neckline is not even about the middle',uneven))
+        if look.sleeve==0:
+            for u,v in ((40,16),(32,48)):
+                top=net(u,v,4,12,4)['top']
+                if any(suit(top,x,y) for x in range(8) for y in range(8)):wrong.append((name,'a sleeve on the shoulder of a bare arm',(u,v)))
+        if look.mark in ONE_PIECE:continue
+        for one,other,a,b in (('front','right',0,7),('front','left',15,0),('back','left',0,7),('back','right',15,0)):
+            broken=[y for y in range(24) if suit(body[one],a,y)!=suit(body[other],b,y)]
+            if broken:wrong.append((name,f'the suit breaks off between the {one} and the {other} side',broken))
+    return wrong
 
 
 def main():
@@ -232,6 +270,8 @@ def main():
         ink={(x,y) for y in range(half.height) for x in range(half.width) if half.getpixel((x,y))==rgb(TRUANT_INK)}
         assert ink and all(any((x+dx,y+dy) in ink for dx,dy in ((1,0),(-1,0),(0,1),(0,-1))) for x,y in ink),('A speck of ink on the Truant',path)
         assert not any(colour==(0x2c,0x38,0x58) for _,colour in half.getcolors(half.width*half.height)),('The old bright ink is on the Truant',path)
+    wrong=swimsuits(lambda name:Image.open(BytesIO(read('src/main/resources/assets/the_oldest_house/textures/entity/'+name+'.png'))).convert('RGBA'))
+    assert not wrong,('A swimsuit that is not the same suit from every side',wrong)
     # Check the exact cell order the renderer reads, both in resources and in the packaged mod.
     from draw_ensemble_faces import build as paint_faces
     expected=paint_faces()

@@ -605,7 +605,7 @@ LOOKS = {
     'literary_bar_denny': Look('#bd9270','#343030','close','#4c6170','#425f73','vest','#8ca1ad',beard='goatee',sleeve=0),
     'literary_bar_wade': Look('#c7a18a','#75604c','receding','#854a45','#4f443e','flannel','#b58b76',age=1,beard='horseshoe'),
     'literary_bar_hollis': Look('#c3a58b','#b0a793','receding','#655544','#4c4436','coat','#baa98a',age=2,beard='chops'),
-    'literary_lake_tess': Look('#e0bda4','#28242a','long','#33445d','#33445d','swim','#d4d8d1',eyes='#415878',mark='freckles',sleeve=0),
+    'literary_lake_tess': Look('#e0bda4','#28242a','long','#33445d','#33445d','swim','#d4d8d1',eyes='#415878',mark='lake_tess',sleeve=0),
     # 0.4.152: the young man in Tess's place for a reader the House reads as drawn to men. A navy swim shirt and trunks, barefoot.
     'literary_lake_theo': Look('#d6ae8f','#3b2b22','messy','#2f4058','#2f4058','tee','#d4d8d1',eyes='#5a4636',mark='trunks',sleeve=4),
     'literary_lake_wax': Look('#caba91','#746448','long','#575443','#514b38','dress','#d3c79f',mark='wax'),
@@ -1681,6 +1681,9 @@ def face(look):
             d.line((x+1,7,x+1,8),fill='#e6ead8')
     if look.mark in ('freckles','borrasca_kimber'):
         for x,y in ((3,10),(5,10),(11,10),(12,11)):d.point((x,y),fill=shade(skin,-28))
+    if look.mark=='lake_tess':
+        # 0.4.830, the owner on Tess: "her freckles might look better even". Two to a cheek, level, the one side the other's mirror.
+        for x in (3,5):d.point((x,10),fill=shade(skin,-28));d.point((15-x,10),fill=shade(skin,-28))
     if look.mark=='scar':
         d.line((11,5,10,7,12,9,11,11),fill='#9d705e');d.point((12,8),fill=shade(skin,14))
     if look.mark=='sauce':
@@ -1782,6 +1785,16 @@ def dana_torso(size,look,side):
     return im
 
 
+# June's one-piece is drawn round her by itself; the other swimsuits are two pieces.
+ONE_PIECE=('pell_june_robe','pell_june_swim')
+
+
+def two_pieces(d,size,cloth,trim):
+    """The two bands of a swimsuit, on any side of the body: the top's under the arms, and the bottoms' from their pale waist down."""
+    w,h=size
+    d.rectangle((0,8,w-1,10),fill=cloth);d.rectangle((0,h-6,w-1,h-1),fill=cloth);d.line((0,h-6,w-1,h-6),fill=trim)
+
+
 def cloth_face(size,look,side='front'):
     if look.mark.startswith('borrasca_dana'):return dana_torso(size,look,side)
     im=panel(size,look.cloth,'cloth',side);d=ImageDraw.Draw(im);w,h=size
@@ -1819,6 +1832,14 @@ def cloth_face(size,look,side='front'):
             d.line((0,1,w-1,1),fill=lo)
             d.rectangle((0,h-3,w-1,h-1),fill=rgb(look.skin));d.line((0,h-4,w-1,h-4),fill=a)
         for x,y in ((3,12),(w-5,15),(5,18)):d.point((min(w-1,x),y),fill=hi)
+        return im
+    if look.style=='swim' and side not in ('front','bottom'):
+        # 0.4.830: the two pieces go on round the sides and the back. They had been painted on the front alone, over a dark shirt.
+        im=panel(size,look.skin,'skin',side);d=ImageDraw.Draw(im)
+        if side!='top':two_pieces(d,size,c,a)
+        if side in ('top','back'):
+            for x in (2,3,w-4,w-3):d.line((x,0,x,h-1 if side=='top' else 7),fill=c)
+        if side=='back':d.line((4,7,w-5,7),fill=a)
         return im
     if side=='back':
         d.line((1,2,w-2,2),fill=lo)
@@ -1929,10 +1950,17 @@ def cloth_face(size,look,side='front'):
         for x in (1,w-5):d.rectangle((x,7,x+3,12),outline=lo)
     elif look.style=='swim':
         im=panel(size,look.skin,'skin');d=ImageDraw.Draw(im)
-        d.rectangle((2,0,3,7),fill=c);d.rectangle((w-4,0,w-3,7),fill=c)
-        d.polygon([(2,6),(mid-1,5),(mid,7),(mid+1,5),(w-3,6),(w-3,10),(2,10)],fill=c)
-        d.line((3,6,mid-2,6),fill=a);d.line((mid+1,6,w-4,6),fill=a)
-        d.rectangle((0,h-6,w-1,h-1),fill=c);d.line((0,h-6,w-1,h-6),fill=a)
+        # Straps, and a round neckline with one unbroken pale edge, the same on either side of the middle.
+        d.rectangle((2,0,3,7),fill=c);d.rectangle((w-4,0,w-3,7),fill=c);d.rectangle((2,8,w-3,10),fill=c)
+        d.point((4,6),fill=c);d.line((4,7,5,7),fill=c);d.point((w-5,6),fill=c);d.line((w-6,7,w-5,7),fill=c)
+        for x,y in ((4,5),(5,6)):d.point((x,y),fill=a);d.point((w-1-x,y),fill=a)
+        d.line((6,7,w-7,7),fill=a)
+        if look.mark not in ONE_PIECE:d.line((1,7,2,7),fill=c);d.line((w-3,7,w-2,7),fill=c);two_pieces(d,size,c,a)
+    if look.mark=='lake_tess':
+        # 0.4.830, at the owner's request: her navel, a dark point with a softer one beside it (nothing dark under it: that reads as
+        # hair), and her collarbones, faint, with the hollow between them.
+        d.point((mid,15),fill=shade(look.skin,-62));d.point((mid-1,15),fill=shade(look.skin,-26))
+        for x,y in ((4,1),(5,1),(6,2)):d.point((x,y),fill=shade(look.skin,-15));d.point((w-1-x,y),fill=shade(look.skin,-15))
     if look.mark.startswith('diner_'):
         # A work dress, small collar/name pin, bib and tied waist apron, in the shared cast's pixel language.
         d.polygon([(mid-4,1),(mid-1,4),(mid-3,5)],fill=a)
@@ -2541,6 +2569,7 @@ def paint(look):
                     if ai==0 and side=='front':june_paint(d,look,h)
             elif side=='top' and look.mark in ('pell_june_robe','pell_june_swim'):
                 art=panel((w,h),PELL_ROBE if look.mark=='pell_june_robe' else look.skin,'cloth' if look.mark=='pell_june_robe' else 'skin',side)
+            elif side=='top' and look.style=='swim':art=panel((w,h),look.skin,'skin',side)
             elif side=='bottom' and look.mark=='pell_june_hand' and ai==0:art=panel((w,h),PELL_TOWEL,'cloth',side)
             elif side=='bottom':art=panel((w,h),'#a48f64' if look.mark=='borrasca_worker' else look.skin,'skin',side)
             if look.mark in ('truant','truant_leer') and side not in ('top','bottom'):
