@@ -97,6 +97,14 @@ public final class LabyrinthBuilder {
         return origin != null && data.builtVersion() >= VERSION && origin.equals(data.builtOrigin());
     }
 
+    /** 0.4.830: the manor the places are being carved for, or were: they stand round its origin and work round no other. Null before the first of them. */
+    @Nullable
+    public static BlockPos ground(MinecraftServer server) {
+        LabyrinthData data = LabyrinthData.get(server);
+        var progress = data.state(PROGRESS);
+        return data.builtOrigin() != null ? data.builtOrigin() : progress.contains("Origin") ? BlockPos.of(progress.getLong("Origin")) : null;
+    }
+
     /**
      * Starts carving if the places are not built for this manor yet. Returns
      * true once they all stand; while they are being carved (a place a

@@ -19,6 +19,8 @@ import io.github.knaitoe.theoldesthouse.house.HouseProgression;
 import io.github.knaitoe.theoldesthouse.house.HouseShifts;
 import io.github.knaitoe.theoldesthouse.house.HouseTransitionEvents;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
+import io.github.knaitoe.theoldesthouse.house.HouseSpawnManager;
+import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthBuilder;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthData;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthDoors;
 import io.github.knaitoe.theoldesthouse.network.HouseSightlineStatePayload;
@@ -136,6 +138,7 @@ public final class HouseCommands {
                 floorY,
                 projectedCenter.getZ() - HouseLayout.CENTER_Z
         );
+        BlockPos lot = data.lot();
 
         HouseBuilder.build(level, origin);
         data.markSpawned(origin);
@@ -149,6 +152,10 @@ public final class HouseCommands {
                 ),
                 true
         );
+        if (lot != null && !lot.equals(origin)) {
+            source.sendSuccess(() -> Component.literal("Its halls and stories belong to " + formatPosition(Optional.of(lot)) + ", where it stood. Here they are"
+                    + " carved again without their people. To put it back there: /ghosthouse reset, then /ghosthouse opening house."), false);
+        }
         return 1;
     }
 
@@ -173,7 +180,8 @@ public final class HouseCommands {
         lines.add("Day " + HouseCalendar.today(server) + " as the mod counts them (time of day "
                 + HouseCalendar.timeOfDay(server) + "). Mornings come from waking after a night's sleep, or /ghosthouse day.");
         if (!data.isSpawned()) {
-            lines.add("The House appears through the opening sequence (see /ghosthouse opening status).");
+            lines.add(data.lot() == null ? "The House appears through the opening sequence (see /ghosthouse opening status)."
+                    : "It has been reset, and comes back where it stood, at " + formatPosition(Optional.of(data.lot())) + ", the next morning somebody wakes at home.");
         } else if (data.visitCount() <= 0) {
             lines.add("Perceived age stays at " + data.houseAge() + " until somebody enters the manor.");
         }
@@ -377,7 +385,8 @@ public final class HouseCommands {
         HouseSavedData data = HouseSavedData.get(source.getServer());
         PlaytestCommands.clear(source.getServer());
         for(var player:source.getServer().getPlayerList().getPlayers())io.github.knaitoe.theoldesthouse.labyrinth.PhoneCanoe.interrupt(player);
-        data.reset();
+        data.reset(LabyrinthBuilder.ground(source.getServer()));
+        HouseSpawnManager.forgetReport();
         LabyrinthData.get(source.getServer()).setState(io.github.knaitoe.theoldesthouse.labyrinth.PhoneCanoe.ID,new net.minecraft.nbt.CompoundTag());
         LabyrinthData.get(source.getServer()).setState(io.github.knaitoe.theoldesthouse.labyrinth.FinaleProgress.STATE, new net.minecraft.nbt.CompoundTag());
         LabyrinthData.get(source.getServer()).setState("finale_architecture_049", new net.minecraft.nbt.CompoundTag());
@@ -399,11 +408,16 @@ public final class HouseCommands {
         HousePackets.sendToAll(source.getServer(), HouseBetweenRoom.doorPayload(data));
 
         source.sendSuccess(
-                () -> Component.literal(
-                        "Persistent state for the house reset. Existing prototype blocks were left untouched."
-                ),
+                () -> Component.literal("The House has forgotten its age, its visits, its changes and its end. Its halls and stories stay as they are,"
+                        + " with what each reader has done there. Anyone inside is outside its front door again."),
                 true
         );
+        if (data.lot() != null) {
+            source.sendSuccess(() -> Component.literal("It comes back where it stood, at " + formatPosition(Optional.of(data.lot()))
+                    + ", the next morning somebody wakes at home, or now with /ghosthouse opening house. The old building is taken down first and built"
+                    + " as on its first day: what readers have placed in its rooms goes, and what they kept there in boxes is left on the floor."
+                    + " It stays away while somebody sleeps, keeps something or has built on the lot outside."), false);
+        }
         return 1;
     }
 

@@ -1234,7 +1234,7 @@ Commands require permission level 2.
 | `/ghosthouse restock` | Give every empty, untouched chest and barrel in the manor its room's loot table (for houses built before the tables existed). |
 | `/ghosthouse visit` | Increment the stored visit count. |
 | `/ghosthouse reconcile` | Force an authoritative House-dimension to Overworld reconciliation and report how many positions changed. |
-| `/ghosthouse reset` | Reset persistent The Oldest House state. This does **not** erase blocks already placed in the world. |
+| `/ghosthouse reset` | Have the House forget its age, its visits, its changes and its end. Whoever is inside is let out before its front door, and the next morning somebody wakes at home it is back on the lot it stood on, built as on its first day (`/ghosthouse opening house` does it now). Its halls and stories stay, with what each reader has done there. It stays away while somebody sleeps, keeps something or has built on the lot. |
 | `/ghosthouse opening status [player]` | Show a player's opening stage, sleeps, bed, timing, Hillary, first-entry state and last photo. |
 | `/ghosthouse opening advance [player]` | Run the player's next opening step now. |
 | `/ghosthouse opening eligible [player]` | Skip the settling-in requirements; the letter arrives on the next handled morning. |

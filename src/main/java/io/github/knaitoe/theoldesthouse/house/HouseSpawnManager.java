@@ -60,10 +60,18 @@ public final class HouseSpawnManager {
             new Pass("rough", 12, 80, true)
     };
 
-    /** Why the last search went the way it did, for status and logs. */
+    /** Why the last search went the way it did, for status and logs. {@code back} says it for a House that goes back to its own lot instead. */
     public record Report(@Nullable BlockPos origin, String pass, int candidates, int unloaded, int built,
-                         int steep, int wet, int district) {
+                         int steep, int wet, int district, @Nullable String back) {
+        static Report back(BlockPos lot, @Nullable String inTheWay) {
+            return new Report(inTheWay == null ? lot : null, "", 0, 0, 0, 0, 0, 0, inTheWay == null ? "back where it stood, at " + HouseReturn.at(lot)
+                    : "it stood at " + HouseReturn.at(lot) + ", where its halls and stories are, and " + inTheWay);
+        }
+
         public String describe() {
+            if (back != null) {
+                return back;
+            }
             String result = origin == null
                     ? "no site found"
                     : "site at " + origin.getX() + "," + origin.getY() + "," + origin.getZ() + " (" + pass + " pass)";
@@ -84,9 +92,16 @@ public final class HouseSpawnManager {
         return lastReport;
     }
 
+    /** 0.4.830: at a stop, and when the House is reset: what the last search said is not about this House. */
+    public static void forgetReport() {
+        lastReport = null;
+    }
+
     /**
      * Spawns The Oldest House near {@code anchor} now, if it does not exist
      * yet (the opening sequence: the Navidsons have moved in next door).
+     * 0.4.830: one that has been reset comes back to its own lot instead,
+     * wherever that is, or not at all while somebody is in its way there.
      *
      * @return whether the House exists afterwards
      */
@@ -94,12 +109,16 @@ public final class HouseSpawnManager {
         if (data.isSpawned()) {
             return true;
         }
-        Report report = survey(level, anchor);
+        BlockPos lot = data.lot();
+        Report report = lot == null ? survey(level, anchor) : Report.back(lot, HouseReturn.inTheWay(level, lot));
         lastReport = report;
         if (report.origin() == null) {
             TheOldestHouse.LOGGER.warn("No site for the house near {}: {}. It will try again next morning.",
                     anchor, report.describe());
             return false;
+        }
+        if (lot != null) {
+            HouseReturn.takeDown(level, lot);
         }
         clearTreetopsAbove(level, report.origin());
         HouseBuilder.build(level, report.origin());
@@ -195,10 +214,10 @@ public final class HouseSpawnManager {
                 }
             }
             if (best != null) {
-                return new Report(best, pass.name(), candidates, unloaded, built, steep, wet, district);
+                return new Report(best, pass.name(), candidates, unloaded, built, steep, wet, district, null);
             }
         }
-        return new Report(null, "", candidates, unloaded, built, steep, wet, district);
+        return new Report(null, "", candidates, unloaded, built, steep, wet, district, null);
     }
 
     // ------------------------------------------------------------------

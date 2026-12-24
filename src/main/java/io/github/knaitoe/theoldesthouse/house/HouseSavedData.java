@@ -35,6 +35,10 @@ public final class HouseSavedData extends SavedData {
     private boolean interiorInitialized;
     private int visitCount;
     private int layoutVersion;
+    /** 0.4.830: how often it has been reset, and the lot it goes back to when it has been. */
+    private int resets;
+    @Nullable
+    private BlockPos lot;
 
     // After the first visit: the rugs, then the room between rooms.
     private boolean sleptInManor;
@@ -86,6 +90,8 @@ public final class HouseSavedData extends SavedData {
         data.interiorInitialized = tag.getBoolean("InteriorInitialized");
         data.visitCount = tag.getInt("VisitCount");
         data.layoutVersion = tag.contains("LayoutVersion") ? tag.getInt("LayoutVersion") : 1;
+        data.resets = tag.getInt("Resets");
+        data.lot = tag.contains("Lot") ? BlockPos.of(tag.getLong("Lot")) : null;
         data.sleptInManor = tag.getBoolean("SleptInManor");
         data.rugsShiftedAge = tag.contains("RugsShiftedAge") ? tag.getInt("RugsShiftedAge") : -1;
         data.roomRevealedAge = tag.contains("RoomRevealedAge") ? tag.getInt("RoomRevealedAge") : -1;
@@ -129,6 +135,10 @@ public final class HouseSavedData extends SavedData {
         tag.putBoolean("InteriorInitialized", interiorInitialized);
         tag.putInt("VisitCount", visitCount);
         tag.putInt("LayoutVersion", layoutVersion);
+        tag.putInt("Resets", resets);
+        if (lot != null) {
+            tag.putLong("Lot", lot.asLong());
+        }
         tag.putBoolean("SleptInManor", sleptInManor);
         tag.putInt("RugsShiftedAge", rugsShiftedAge);
         tag.putInt("RoomRevealedAge", roomRevealedAge);
@@ -210,6 +220,22 @@ public final class HouseSavedData extends SavedData {
 
     public boolean isCurrentLayout() {
         return layoutVersion == HouseLayout.LAYOUT_VERSION;
+    }
+
+    /** 0.4.830: how many times it has been reset. A reader last let into it before the latest of them is sent out (HouseTransitionEvents). */
+    public int resets() {
+        return resets;
+    }
+
+    /** 0.4.830: the lot it comes back to, since it was reset ({@link HouseReturn}); null for a House that has never been, which finds a site of its own. */
+    @Nullable
+    public BlockPos lot() {
+        return lot;
+    }
+
+    public void setLot(@Nullable BlockPos ground) {
+        lot = ground == null ? null : ground.immutable();
+        setDirty();
     }
 
     private void refreshOriginCache() {
@@ -483,7 +509,17 @@ public final class HouseSavedData extends SavedData {
         setDirty();
     }
 
-    public void reset() {
+    /**
+     * As it was before the House ever stood, but for the lot it goes back to: {@code ground}, what its halls and stories are carved round,
+     * or where it stands if they are not begun.
+     */
+    public void reset(@Nullable BlockPos ground) {
+        if (ground != null) {
+            lot = ground.immutable();
+        } else if (cachedHouseOrigin != null) {
+            lot = isCurrentLayout() ? cachedHouseOrigin : null;
+        }
+        resets++;
         collapsed = false;
         spawned = false;
         hasHousePosition = false;

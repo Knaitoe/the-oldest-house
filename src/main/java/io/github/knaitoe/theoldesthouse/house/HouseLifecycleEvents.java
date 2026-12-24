@@ -2,6 +2,7 @@ package io.github.knaitoe.theoldesthouse.house;
 
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthBuilder;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthDoors;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthHazards;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthLighting;
@@ -62,6 +63,10 @@ public final class HouseLifecycleEvents {
         HouseShifts.refreshCache(data);
         LabyrinthDoors.ensureHallwayDoor(event.getServer());
         HouseBetweenRoom.ensurePocket(event.getServer());
+        if (!data.isSpawned() && data.lot() == null && LabyrinthBuilder.ground(event.getServer()) != null) {
+            // 0.4.830: reset by an earlier version, which did not remember where its halls are.
+            data.setLot(LabyrinthBuilder.ground(event.getServer()));
+        }
         if (data.isOutdated()) {
             TheOldestHouse.LOGGER.warn(
                     "The house in this world was generated with layout v{}, but this build uses v{}. "
@@ -86,6 +91,7 @@ public final class HouseLifecycleEvents {
         HouseExteriorEntityMirror.clear(event.getServer());
         HouseBetweenRoom.clearAll();
         HouseShifts.clearCache();
+        HouseSpawnManager.forgetReport();
         HouseChunkKeeper.release(event.getServer());
         io.github.knaitoe.theoldesthouse.labyrinth.CaverVignette.clearAll();
         io.github.knaitoe.theoldesthouse.labyrinth.HollowayVignette.clearAll();

@@ -172,6 +172,7 @@ public final class TheOldestHouse {
         NeoForge.EVENT_BUS.addListener(io.github.knaitoe.theoldesthouse.gametest.SuiteMemory::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.knaitoe.theoldesthouse.gametest.SuitePace::onServerTick);
         NeoForge.EVENT_BUS.addListener(HouseTransitionEvents::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(HouseTransitionEvents::onChangedDimension);
         // The manor's doors are crossed by the handle, before anything else sees the click.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, HouseTransitionEvents::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(HouseTransitionEvents::onServerTick);

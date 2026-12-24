@@ -279,7 +279,7 @@ Multiplayer GameTests use GameTest mock players: real ServerPlayers on a connect
 
 `HouseSavedData` records the layout version the House was generated with. Every mechanism starts from `houseOrigin()` and stands down when it is null, so that method returns null for a House whose layout differs from the build's (`isOutdated()`). The mechanisms covered are crossings, the proxy mirror and entity mirror, the mornings, the room between rooms, the hallway, the labyrinth and the sound bridge. An outdated House goes quiet as a whole rather than acting on blocks that no longer mean what the code assumes. It is only an ordinary building. `housePosition()` still reports where it stands, for status and reset.
 
-Players found in any of the mod's dimensions while it is outdated are sent through the transition machinery to the Overworld spawn: nothing in there can be trusted to line up with the Overworld any more. Operators are told once at login. `/oldesthouse reset` followed by a respawn is the way back; a migration can replace that when the layouts stop changing.
+Players found in any of the mod's dimensions while it is outdated are sent through the transition machinery to the Overworld spawn: nothing in there can be trusted to line up with the Overworld any more. Operators are told once at login. `/oldesthouse reset` is the way back: the House comes back to the lot it stood on, which its halls and stories are carved round, in the current layout (0.4.830, `HouseReturn`). A migration can replace that when the layouts stop changing.
 
 
 ## Persistent client transition context

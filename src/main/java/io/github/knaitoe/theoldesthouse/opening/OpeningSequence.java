@@ -233,7 +233,8 @@ public final class OpeningSequence {
                 }
                 // Saves from before the House waited for a site: the letter
                 // and Hillary came, but the House never did. Keep trying.
-                if (state.houseDue(day) && !state.enteredHouse()) {
+                // 0.4.830: and one that was reset comes back, for a reader who has been inside it too.
+                if (state.houseDue(day)) {
                     HouseSavedData house = HouseSavedData.get(player.server);
                     if (!house.isSpawned()) {
                         HouseSpawnManager.ensureSpawnedNear(player.server.overworld(), house, bed);
@@ -441,8 +442,7 @@ public final class OpeningSequence {
         if (HouseSavedData.get(player.server).isCollapsed() && !state.enteredHouse()) {
             return name + state.stage().name().toLowerCase(java.util.Locale.ROOT) + ". The House has come down; nothing more is sent from it.";
         }
-        if (state.houseDue(currentDay(player.server)) && !state.enteredHouse()
-                && !HouseSavedData.get(player.server).isSpawned()) {
+        if (state.houseDue(currentDay(player.server)) && !HouseSavedData.get(player.server).isSpawned()) {
             return name + state.stage().name().toLowerCase(java.util.Locale.ROOT) + ", but the House has not appeared: "
                     + houseSearchSummary() + ". It tries again every morning; /ghosthouse opening house tries now.";
         }

@@ -55,7 +55,8 @@ public final class OpeningPlayerState {
             Codec.LONG.optionalFieldOf("hillary_day", -1L).forGetter(OpeningPlayerState::hillaryDay),
             Codec.LONG.optionalFieldOf("entered_day", -1L).forGetter(OpeningPlayerState::enteredDay),
             Codec.INT.optionalFieldOf("entered_time", -1).forGetter(OpeningPlayerState::enteredTime),
-            Home.CODEC.optionalFieldOf("home").forGetter(state -> Optional.ofNullable(state.home))
+            Home.CODEC.optionalFieldOf("home").forGetter(state -> Optional.ofNullable(state.home)),
+            Codec.INT.optionalFieldOf("house_resets", 0).forGetter(OpeningPlayerState::houseResets)
     ).apply(instance, OpeningPlayerState::new));
 
     private OpeningStage stage = OpeningStage.NONE;
@@ -75,6 +76,8 @@ public final class OpeningPlayerState {
     private int enteredTime = -1;
     @Nullable
     private Home home;
+    /** 0.4.830: how often the House had been reset when it last let this reader in. */
+    private int houseResets;
 
     public OpeningPlayerState() {
     }
@@ -93,7 +96,8 @@ public final class OpeningPlayerState {
             long hillaryDay,
             long enteredDay,
             int enteredTime,
-            Optional<Home> home
+            Optional<Home> home,
+            int houseResets
     ) {
         this.stage = stage;
         this.nightsSlept = nightsSlept;
@@ -109,6 +113,7 @@ public final class OpeningPlayerState {
         this.enteredDay = enteredDay;
         this.enteredTime = enteredTime;
         this.home = home.orElse(null);
+        this.houseResets = houseResets;
     }
 
     public OpeningStage stage() {
@@ -151,6 +156,9 @@ public final class OpeningPlayerState {
     public boolean enteredHouse() {
         return enteredHouse;
     }
+
+    public int houseResets() { return houseResets; }
+    public void setHouseResets(int resets) { houseResets = resets; }
 
     public long hillaryDay() { return hillaryDay; }
     public long enteredDay() { return enteredDay; }

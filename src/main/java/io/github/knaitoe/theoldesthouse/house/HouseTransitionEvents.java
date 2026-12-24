@@ -63,7 +63,8 @@ public final class HouseTransitionEvents {
         }
 
         HouseSavedData data = HouseSavedData.get(player.getServer());
-        if ((data.isOutdated() || data.isCollapsed()) && HouseDimensions.isHouseDimension(player.serverLevel().dimension())
+        if (HouseDimensions.isHouseDimension(player.serverLevel().dimension())
+                && (data.isOutdated() || data.isCollapsed() || OpeningSequence.state(player).houseResets() < data.resets())
                 && !SphinxDream.dreaming(player) && !SphinxDream.inSite(player)) {
             leaveLostHouse(player, data);
             return;
@@ -325,11 +326,33 @@ public final class HouseTransitionEvents {
     }
 
     /**
+     * 0.4.830: whoever comes into the House is in this one, and is not sent out for a reset it had before ({@link #leaveLostHouse}). A bed
+     * they had in it then is not theirs any more.
+     */
+    public static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !HouseDimensions.isHouseDimension(event.getTo())
+                || HouseDimensions.isHouseDimension(event.getFrom())) {
+            return;
+        }
+        int resets = HouseSavedData.get(player.server).resets();
+        if (OpeningSequence.state(player).houseResets() < resets) {
+            OpeningSequence.state(player).setHouseResets(resets);
+            forgetBedInside(player);
+        }
+    }
+
+    private static void forgetBedInside(ServerPlayer player) {
+        if (HouseDimensions.isHouseDimension(player.getRespawnDimension())) {
+            player.setRespawnPosition(Level.OVERWORLD, null, 0.0F, false, false);
+        }
+    }
+
+    /**
      * Someone inside a House that is not there any more. Either its layout is one this build no longer understands (see
      * {@link HouseSavedData#houseOrigin()}): nothing in there works, and nowhere in it can be trusted to match the Overworld, so they
      * are taken back to the Overworld's spawn, on the ground. Or it has come down (0.4.826): one reader's escape takes it from everybody,
      * and those who were logged out in a hall or a story then, or whose bed was in it, stand on the lot like the rest, and no bed in it
-     * calls them back.
+     * calls them back. Or it has been reset since they were let in (0.4.830), and no door in there opens: they stand before its front door.
      */
     private static void leaveLostHouse(ServerPlayer player, HouseSavedData data) {
         if (PENDING.containsKey(player.getUUID())) {
@@ -337,12 +360,13 @@ public final class HouseTransitionEvents {
         }
         ServerLevel overworld = player.getServer().overworld();
         boolean gone = data.isCollapsed();
-        if (gone && HouseDimensions.isHouseDimension(player.getRespawnDimension())) {
-            player.setRespawnPosition(Level.OVERWORLD, null, 0.0F, false, false);
+        boolean outdated = data.isOutdated();
+        if (!outdated) {
+            forgetBedInside(player);
         }
         Vec3 lot = null;
-        if (gone && data.housePosition().isPresent()) {
-            BlockPos origin = data.housePosition().get();
+        BlockPos origin = outdated ? null : data.housePosition().orElse(data.lot());
+        if (origin != null) {
             BlockPos door = origin.offset(HouseLayout.FRONT_DOOR.x(), HouseLayout.FRONT_DOOR.y(), HouseLayout.FRONT_DOOR.z());
             overworld.getChunkAt(door);
             lot = HouseProxyEntityEvacuation.frontDoorExit(overworld, origin);
@@ -352,7 +376,7 @@ public final class HouseTransitionEvents {
             lot = Vec3.atBottomCenterOf(overworld.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, overworld.getSharedSpawnPos()));
         }
         TheOldestHouse.LOGGER.warn("{} was inside the house, which {}; returning them to {}.", player.getGameProfile().getName(),
-                gone ? "has come down" : "has an outdated layout", BlockPos.containing(lot).toShortString());
+                gone ? "has come down" : outdated ? "has an outdated layout" : "has been reset", BlockPos.containing(lot).toShortString());
         beginDoorTransition(player, Level.OVERWORLD, null,
                 gone ? p -> FinaleController.words(p, p.blockPosition().above(2), "An empty lot. The House is gone.") : null,
                 lot, player.getYRot());
