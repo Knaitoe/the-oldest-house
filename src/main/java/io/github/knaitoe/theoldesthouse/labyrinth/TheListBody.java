@@ -173,7 +173,8 @@ public final class TheListBody {
             p.setForcedPose(Pose.SWIMMING);var v=p.getDeltaMovement();p.setDeltaMovement(0,Math.min(0,v.y),0);
             if(--live.down==0)up(p,live);
         }else tread(p,l,live);
-        if(live.tick%20==1)live.people=l.getEntitiesOfClass(LiteraryActor.class,bounds(b),a->TheListPeople.is(a)&&a.isAlive());
+        // 0.4.830: and at once when one of them is no longer there: of two saved from different nights one is let go, and the body went on looking for that one.
+        if(live.tick%20==1||live.people.stream().anyMatch(Entity::isRemoved))live.people=l.getEntitiesOfClass(LiteraryActor.class,bounds(b),a->TheListPeople.is(a)&&a.isAlive());
         if(live.tick%20==3){if(!comesBack(p,b,l))hook(p);}
         // 0.4.710: the blood on them, to every viewer now and then, so that one who comes into town later sees it too.
         if(live.tick%40==5&&blood(p)>0)shown(p,blood(p));

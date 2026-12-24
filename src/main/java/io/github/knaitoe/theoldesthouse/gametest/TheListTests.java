@@ -561,6 +561,8 @@ public final class TheListTests {
         var f=place(h);var p=f.player("list_body",P);var peer=f.player("list_body_peer",P);var l=f.level(P);var b=f.base(P);
         var bench=TheListPeople.AT[TheListPeople.SHANNON];var door=new BlockPos(-34,0,-37);
         h.startSequence().thenWaitUntil(()->{
+            // Run 2344: begun while the town's ground was still coming in, and the pull was toward nobody.
+            var why=SceneReady.notTicking(l,IndianLakeRooms.bounds(b,P));h.assertTrue(why==null,"waiting for the whole town and everybody in it: "+why);
             TheListPeople.ensure(l,b);
             h.assertTrue(TheListPeople.find(l,b,TheListPeople.SHANNON)!=null,"waiting for Shannon on the bus bench");
         }).thenExecute(()->{
@@ -662,6 +664,32 @@ public final class TheListTests {
             done();h.succeed();
         });
     }
+
+    /**
+     * 0.4.830: one of a night gone by may still be saved somewhere else in town. Once their ground is in, two sit on the bench until one of
+     * them is let go, and it may be the one the body was drawn to: it went on looking at nobody for up to a second.
+     */
+    @GameTest(template="empty",batch="the_list_body_second",timeoutTicks=2400)
+    public static void theBodyIsDrawnToWhoeverIsThereNow(GameTestHelper h){
+        var f=place(h);var p=f.player("list_body_second",P);var l=f.level(P);var b=f.base(P);var bench=TheListPeople.AT[TheListPeople.SHANNON];var second=new LiteraryActor[1];
+        hold(f,b,bench);
+        h.startSequence().thenWaitUntil(()->{
+            h.assertTrue(f.chunks.ready(),"waiting for the ground");TheListPeople.ensure(l,b);
+            h.assertTrue(TheListPeople.find(l,b,TheListPeople.SHANNON)!=null,"waiting for Shannon on the bus bench");
+        }).thenExecute(()->{
+            f.at(p,P,bench.getX()+.5,0,bench.getZ()-5.5);p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,Vec3.atCenterOf(b.offset(bench)));
+            h.assertTrue(TheListBody.give(p),"the body is given in the town");
+        }).thenWaitUntil(()->h.assertTrue(TheListBody.pull(p)>0,"waiting for the pull toward her")).thenExecute(()->{
+            var first=TheListPeople.find(l,b,TheListPeople.SHANNON);
+            h.assertTrue(first.getUUID().equals(TheListBody.pulled(p)),"toward Shannon");
+            var again=LiteraryRegistry.ACTOR.get().create(l);again.bind(P,null);again.appearance(LiteraryActor.STRANGER,first.phase());again.setNoGravity(true);
+            again.moveTo(first.getX(),first.getY(),first.getZ(),first.getYRot(),0);l.addFreshEntity(again);second[0]=again;first.discard();
+        }).thenIdle(6).thenExecute(()->{
+            h.assertTrue(second[0].getUUID().equals(TheListBody.pulled(p))&&TheListBody.pull(p)>0,"toward whoever sits there now: "+TheListBody.pulled(p)+", "+TheListBody.pull(p));
+            TheListBody.end(p);done();h.succeed();
+        });
+    }
+    @AfterBatch(batch="the_list_body_second") public static void bodySecondDone(ServerLevel l){done();}
 
     /** The night's clock as last sent to a reader, or null. */
     private static io.github.knaitoe.theoldesthouse.network.TheListNightPayload night(List<net.minecraft.network.protocol.Packet<?>> packets){
