@@ -9,7 +9,7 @@ quota to 44.
 
 Night Owl Video, a rental shop on a closed street after hours (`WorkPrintShop`). The reader comes in by its front door: carpet
 tiles, tape shelves down both walls and two runs back to back, a lit box over each wall's shelves (CULT and NEW), the returns bin
-under its slot by the door, four posters for films that do not exist, and the counter across the back with the till, the rental card (the source), the phone and the
+under its slot by the door, four posters for films that can be put on here (0.4.831), and the counter across the back with the till, the rental card (the source), the phone and the
 returns ledger (the account) on it. The film's monster stands on a tailor's form at the end of the counter, as tall as whoever
 wore it.
 
@@ -21,7 +21,7 @@ hallway built of papered flats, its bulb hanging over a chalk mark, the House's 
 down it. The way on is the crew's door in the set's far wall.
 
 One `work_print_fitting` block draws every fitting (33 kinds, 528 states), on seven materials; the art, the film and the
-costume's sheet are drawn by `tools/draw_work_print_art.py` (78 textures, 110 models and states), and nine wordless cues are
+costume's sheet are drawn by `tools/draw_work_print_art.py` (84 textures, 116 models and states), and nine wordless cues are
 made by `tools/generate_work_print_audio.py`. Both run with `--check` in CI.
 
 The fittings and the rooms were redrawn in 0.4.830 (`tools/work_print_room.py`), sixteen pixels to a block like everything round
@@ -42,7 +42,8 @@ craft."), *Him* ("He is down there with the pipes."), *A Quiet Cave* ("Stay on t
 the shop, and stands on the boards as a case of its own with a few more behind it. The new ones are down one wall and at the ends
 of the middle racks, the odd ones down the other, and what everybody has seen is in the middle.
 
-A hand on a case reads it: its name, its line, and that there is no tape in it. Which film stands where is one table,
+A hand on a case reads it: its name, its line, and whether there is a tape in it. In six of them there is since 0.4.831, and they can be
+watched in the back room or at home ([the six films](SHELF_FILMS_0_4_831.md)). Which film stands where is one table,
 `the_oldest_house/video_cases.json`, written by the tool that lays the cases on the shelves (`tools/work_print_cases.py`) and read
 by the game (`VideoCases`), so that what is read is what is drawn there.
 
