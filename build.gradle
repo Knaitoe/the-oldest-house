@@ -291,6 +291,22 @@ neoForge {
     }
 }
 
+// While the game starts, the loader draws a window of its own from a thread of its own. On GitHub's machines that thread has died more than
+// once ("Crash during font initialization"), and the client then waits for it until its job runs out of time. Nobody looks at it there.
+if (providers.environmentVariable('CI').isPresent()) {
+    ['client', 'proofA', 'proofB'].each { run ->
+        def folder = neoForge.runs.named(run).flatMap { it.gameDirectory }
+        tasks.matching { it.name == "run${run.capitalize()}".toString() }.configureEach {
+            doFirst {
+                def settings = folder.get().file('config/fml.toml').asFile
+                def others = settings.exists() ? settings.readLines().findAll { !it.startsWith('earlyWindowControl') } : []
+                settings.parentFile.mkdirs()
+                settings.text = (['earlyWindowControl = false'] + others).join('\n') + '\n'
+            }
+        }
+    }
+}
+
 configurations {
     runtimeClasspath.extendsFrom localRuntime
 }
