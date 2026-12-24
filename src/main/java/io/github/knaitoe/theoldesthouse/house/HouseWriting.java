@@ -167,10 +167,7 @@ public final class HouseWriting {
     }
 
     public static ItemStack book(String title, String author, List<Component> pages) {
-        List<Filterable<Component>> filtered = new ArrayList<>();
-        for (Component page : pages) {
-            filtered.add(Filterable.passThrough(HouseText.color(page)));
-        }
+        List<Filterable<Component>> filtered = pages(pages.stream().map(HouseText::color).toList());
         ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
         // The native saved/wire title is limited to 32 UTF-16 units. Keep the full
         // authored heading as the item's name without changing any original page.
@@ -182,6 +179,13 @@ public final class HouseWriting {
         book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(
                 Filterable.passThrough(savedTitle), author, 0, filtered, true));
         return book;
+    }
+
+    /** The pages as a book holds them. What is too long for one goes on overleaf in its own hand: the game shows fourteen lines and drops the rest (0.4.830, BookPages). */
+    public static List<Filterable<Component>> pages(List<Component> pages) {
+        List<Filterable<Component>> whole = new ArrayList<>();
+        for (Component page : pages) for (Component part : BookPages.whole(page)) whole.add(Filterable.passThrough(part));
+        return whole;
     }
 
     /** Six short specimens for /ghosthouse writing samples. */

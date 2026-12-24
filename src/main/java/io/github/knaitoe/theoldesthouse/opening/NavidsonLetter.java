@@ -85,19 +85,15 @@ public final class NavidsonLetter {
     }
 
     public static ItemStack createBook() {
-        List<Filterable<Component>> pages = new ArrayList<>();
-        for (String page : PAGES) {
-            pages.add(Filterable.passThrough(
-                    HouseWriting.page(HouseWriting.WritingStyle.WILL, page)
-            ));
-        }
+        List<Component> pages = new ArrayList<>();
+        for (String page : PAGES) pages.add(HouseWriting.page(HouseWriting.WritingStyle.WILL, page));
 
         ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
         book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(
                 Filterable.passThrough(TITLE),
                 AUTHOR,
                 0,
-                pages,
+                HouseWriting.pages(pages),
                 true
         ));
         return book;

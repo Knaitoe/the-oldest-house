@@ -288,9 +288,9 @@ public final class LowryReading {
         var out=new ArrayList<String>();
         for(var para:text.strip().split("\\n\\s*\\n")){
             String p=para.strip();
-            // Verse keeps its lines; prose runs on.
+            // Verse keeps its lines; prose, which only its source wraps, runs on.
             if(p.lines().count()>1&&p.lines().allMatch(l->l.strip().length()<48)){out.add(p.lines().map(String::strip).reduce((a,b)->a+"\n"+b).orElse(""));continue;}
-            out.addAll(LookoutTexts.pages(p,PAGE));
+            out.addAll(LookoutTexts.pages(p.replaceAll("\\s*\\n\\s*"," "),PAGE));
         }
         return out;
     }

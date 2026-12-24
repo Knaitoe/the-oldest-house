@@ -4,6 +4,7 @@ import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseBlocks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
+import io.github.knaitoe.theoldesthouse.house.HouseWriting;
 import io.github.knaitoe.theoldesthouse.house.WardrobeBlock;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseLayout;
@@ -1228,12 +1229,10 @@ public final class HideAndClap {
     }
 
     private static ItemStack book(String title, String... pages) {
-        List<Filterable<Component>> content = new ArrayList<>();
-        for (String page : pages) {
-            content.add(Filterable.passThrough(Component.literal(page)));
-        }
+        List<Component> content = new ArrayList<>();
+        for (String page : pages) content.add(Component.literal(page));
         ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
-        book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(title), "?", 0, content, true));
+        book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(title), "?", 0, HouseWriting.pages(content), true));
         return book;
     }
 

@@ -38,10 +38,15 @@ public final class LookoutTexts {
 
         Do not answer anything on the set that you did not call. Do not open the roof hatch from inside.""";
     private static final int PAGE=145;
+    /**
+     * A page to a paragraph, and to every {@code limit} letters of a longer one, cut between its words. 0.4.830: what is written in lines of its
+     * own (a list, a form, a map drawn with a few strokes) keeps them, and stays on one page while the page holds it (BookPages).
+     */
     static List<String> pages(String text,int limit){
         var out=new ArrayList<String>();
         for(String paragraph:text.strip().split("\\n\\s*\\n")){
-            String rest=paragraph.strip().replaceAll("[ \\t\\r\\n]+"," ");
+            if(paragraph.strip().indexOf('\n')>=0){out.add(paragraph.stripTrailing());continue;}
+            String rest=paragraph.strip().replaceAll("[ \\t\\r]+"," ");
             while(rest.length()>limit){int at=rest.lastIndexOf(' ',limit);if(at<1)at=limit;out.add(rest.substring(0,at));rest=rest.substring(at).stripLeading();}
             if(!rest.isEmpty())out.add(rest);
         }

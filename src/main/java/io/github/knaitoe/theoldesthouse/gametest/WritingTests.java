@@ -1,8 +1,10 @@
 package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.BookPages;
 import io.github.knaitoe.theoldesthouse.house.HouseText;
 import io.github.knaitoe.theoldesthouse.house.HouseWriting;
+import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -144,6 +146,115 @@ public final class WritingTests {
         List<Letter> embers = letters(HouseText.literature(Component.literal("the Minotaur")).getVisualOrderText());
         helper.assertTrue(embers.subList(4, 12).stream().allMatch(c -> c.style().getColor().getValue() == HouseText.INK_RED),
                 "literature drawn outside a book (the House of Leaves' embers) carries the red itself");
+        helper.succeed();
+    }
+
+    /**
+     * 0.4.830: the game draws fourteen lines of a page and says nothing about the rest. The notebook in the back seat lost the sentence it was
+     * written for, the household's sheets who had signed them, the den's note what to do; and in an old world the camera's print its one
+     * line of words.
+     */
+    @GameTest(template = "empty")
+    public static void noFoundPaperRunsPastTheFootOfItsPage(GameTestHelper helper) {
+        String wide = "W".repeat(16);
+        var papers = new java.util.LinkedHashMap<ItemStack, String>();
+        papers.put(BackseatNotebook.original(new java.util.UUID(0, 0)), "was the one holding the wheel steady.");
+        papers.put(CampSession.schedule(), "THREE");
+        papers.put(CampSession.incident(), "Director's signature");
+        papers.put(MotherOfStrays.denNote(), "Stairs rise beside the gallery.");
+        papers.put(ModelHome.binder(), "with buyers.");
+        ItemStack mill = new ItemStack(net.minecraft.world.item.Items.WRITTEN_BOOK);
+        mill.set(DataComponents.WRITTEN_BOOK_CONTENT, MillLetterItem.content());
+        papers.put(mill, "The company secretary");
+        CompoundTag nights = new CompoundTag();
+        for (int i = 0; i < 8; i++) nights.putLong("ArrivalTime" + i, 123_456_789L);
+        nights.putInt("ArrivalTicks4", 500);
+        var print = DevilsRockNights.motionPrint(nights);
+        papers.put(print, "before the image became mine.");
+        // A camera prints the hour, as the one at the rock does, and not what the server counts by.
+        String hours = print.get(DataComponents.WRITTEN_BOOK_CONTENT).pages().getFirst().raw().getString();
+        helper.assertTrue(hours.contains("Page 5: 1:30 AM\n") && hours.contains("Page 1: 1:06 AM\n") && !hours.contains("tick"), "the times on the print: " + hours);
+        for (var room : StaircaseLeakRooms.Kind.values()) if (room.household()) for (String result : new String[]{"success", "walked"}) for (boolean other : new boolean[]{false, true}) {
+            CompoundTag chore = new CompoundTag();
+            chore.putBoolean("Unlaid", other);chore.putBoolean("Wrong", other);
+            chore.putString("Button", "the one with the anchor on it");chore.putString("Kept", "the striped pillowcase");
+            String text = StaircaseHouseholdTexts.account(room, result, wide, chore);
+            papers.put(HouseWriting.book(room + " " + result, "The household", List.of(HouseWriting.page(HouseWriting.WritingStyle.KAREN, text))), text.substring(text.lastIndexOf('\n') + 1));
+        }
+        List<String> wrong = new ArrayList<>();
+        papers.forEach((paper, last) -> {
+            var content = paper.get(DataComponents.WRITTEN_BOOK_CONTENT);var all = new StringBuilder();int n = 0;
+            for (var page : content.pages()) {
+                n++;all.append(page.raw().getString()).append(' ');int lines = BookPages.lines(page.raw());
+                if (lines > BookPages.LINES) wrong.add(content.title().raw() + ", page " + n + ": " + lines + " lines");
+            }
+            if (!all.toString().contains(last)) wrong.add(content.title().raw() + " does not say \"" + last + "\"");
+        });
+        helper.assertTrue(papers.size() >= 30 && wrong.isEmpty(), "the game cuts these off without a word: " + wrong);
+        helper.succeed();
+    }
+
+    /** 0.4.830: what is carried over to a page of its own keeps its hand and its crossings out, and a page that was right is left alone. */
+    @GameTest(template = "empty")
+    public static void aPageTooLongGoesOnOverleafInItsOwnHand(GameTestHelper helper) {
+        var page = Component.empty().append(HouseWriting.page(HouseWriting.WritingStyle.WILL, "Measured the north wall again. Inside is still longer. Tom says the house is holding the tape wrong.\n\n"))
+                .append(HouseWriting.page(HouseWriting.WritingStyle.ZAMPANO, "The discrepancy is probably clerical. ").copy().withStyle(style -> style.withStrikethrough(true)))
+                .append(HouseWriting.page(HouseWriting.WritingStyle.ZAMPANO, "Check the third survey. Then check who made it, and whether anybody saw them do it. "))
+                .append(HouseWriting.page(HouseWriting.WritingStyle.KAREN, "I know what color the rug was yesterday, and I know how that sounds. Both things can be true, and in this house both of them are. Will has stopped writing the numbers down where I can see them.\n\nKaren"));
+        var whole = BookPages.whole(page);var were = letters(page.getVisualOrderText());var are = new ArrayList<Letter>();
+        for (var part : whole) {
+            helper.assertTrue(BookPages.lines(part) <= BookPages.LINES && !part.getString().isBlank(), "a part of it the game would cut: " + BookPages.lines(part) + " lines");
+            helper.assertTrue(part.getString().equals(part.getString().strip()), "a part that begins or ends with nothing: \"" + part.getString() + "\"");
+            are.addAll(letters(part.getVisualOrderText()));
+        }
+        helper.assertTrue(BookPages.lines(page) > BookPages.LINES && whole.size() == 2, "too long for one page and not for two: " + BookPages.lines(page) + " lines, " + whole.size() + " pages");
+        helper.assertTrue(BookPages.sentences(whole.get(0).getString().substring(whole.get(0).getString().lastIndexOf('\n') + 1)).getLast().endsWith("."), "a page ends where a sentence does: " + whole.get(0).getString());
+        were.removeIf(letter -> Character.isWhitespace(letter.cp()));are.removeIf(letter -> Character.isWhitespace(letter.cp()));
+        helper.assertTrue(were.size() == are.size(), "no letter lost or added: " + were.size() + ", " + are.size());
+        for (int i = 0; i < were.size(); i++)
+            helper.assertTrue(were.get(i).cp() == are.get(i).cp() && were.get(i).style().equals(are.get(i).style()), "another letter or another hand at " + i);
+
+        var right = HouseWriting.page(HouseWriting.WritingStyle.KAREN, "I know what color the rug was yesterday.\n\nKaren");
+        helper.assertTrue(BookPages.whole(right).size() == 1 && BookPages.whole(right).get(0) == right, "a page that was right is the same page");
+        // The game's own print, to the pixel: an i is two wide and a page a hundred and fourteen.
+        helper.assertTrue(BookPages.lines(Component.literal("i".repeat(57))) == 1 && BookPages.lines(Component.literal("i".repeat(58))) == 2, "fifty-seven letters i to a line");
+        helper.assertTrue(BookPages.lines(Component.literal("i".repeat(38)).withStyle(ChatFormatting.BOLD)) == 1 && BookPages.lines(Component.literal("i".repeat(39)).withStyle(ChatFormatting.BOLD)) == 2, "a bold letter is a pixel wider");
+        // One sentence that never ends breaks between its words, and one word that never ends anywhere at all.
+        String words = "word ".repeat(200).strip(), word = "word".repeat(200);
+        helper.assertTrue(BookPages.whole(Component.literal(words)).stream().allMatch(part -> BookPages.lines(part) <= BookPages.LINES && part.getString().startsWith("word") && part.getString().endsWith("word")), "a word was torn in two");
+        helper.assertTrue(String.join("", BookPages.whole(Component.literal(word)).stream().map(Component::getString).toList()).equals(word), "a word longer than a page keeps every letter");
+        // What only the reader's own game can spell out is not taken apart here.
+        var key = Component.translatable("the_oldest_house.no_such_line").append(words);
+        helper.assertTrue(BookPages.whole(key).size() == 1 && BookPages.whole(key).get(0) == key, "a line in the reader's own language stays as it is");
+        helper.succeed();
+    }
+
+    /** 0.4.830: a list, a form and a little map keep the lines they were written in. The stories' pager made one paragraph of them. */
+    @GameTest(template = "empty")
+    public static void aListKeepsItsLines(GameTestHelper helper) {
+        List<String> wrong = new ArrayList<>();
+        java.util.function.BiConsumer<ItemStack, String> says = (paper, lines) -> {
+            var pages = paper.get(DataComponents.WRITTEN_BOOK_CONTENT).pages().stream().map(page -> page.raw().getString()).toList();
+            if (pages.stream().noneMatch(page -> page.contains(lines))) wrong.add(paper.get(DataComponents.WRITTEN_BOOK_CONTENT).title().raw() + ": " + lines.replace("\n", " / ") + " in " + pages);
+        };
+        says.accept(DeerRoadTexts.source(), "In a collision:\n1. Hazard lights on.\n2. Set your warning triangle on the hatched shoulder behind the vehicle.\n3. Keep off the carriageway.\n4. Flag the next vehicle from the shoulder.");
+        says.accept(SwimmerTexts.source(), "\n2. Clear the pool.\n3. Cover on. Two to pull, from the reel side.\n4. Hall lights off, bank by bank.\n5. Out by the fire door. Check it shuts.");
+        says.accept(StoreroomTexts.source(), "GET:\n1. ink. black. the big bottle\n2. needles (the sterile ones, in the packs)\n3. ");
+        says.accept(LowryTexts.source(), "BAY 1 ......\nBAY 2 ......\nBAY 3 ......\nBAY 4 ......");
+        says.accept(LongerTexts.source(), "Set: table radio, walnut case.\nFault: hums. Will not hold a station.\nPromised: Friday.");
+        says.accept(NotYetTexts.source(), "BEDS: TWENTY-ONE.\nKEPT: THREE.\nGOT UP: ALL THE REST.");
+        says.accept(GrowingThingsTexts.source(), "Don't wait for me.\n\u2014 S.");
+        says.accept(LastCrossingTexts.source(), "INTAKE: E, E, H, E\nGAUGE: V, V, V, V\nCABLE: H, P, P, H\nRAMP: P, H, E, E");
+        says.accept(PolybiusTexts.account("Explorer", new CompoundTag()), "SUBJECT: Explorer\nSESSIONS: ");
+        // The maps: what stands under a thing stands under it in the book's own print too.
+        says.accept(PittTexts.account("Explorer", new CompoundTag()), "[2]-O\n     |\n     B\n     |\n    [3]");
+        says.accept(PittTexts.account("Explorer", new CompoundTag()), "[1]=TOMB=o\n          hole");
+        // Prose that only its source wraps still runs on.
+        for (int title = 0; title < LowryReading.TITLES; title++) {
+            var pages = LowryReading.paperback(title, "R. Alder").get(DataComponents.WRITTEN_BOOK_CONTENT).pages();
+            for (var page : pages) if (page.raw().getString().matches("(?s).*[a-z,] ?\n[a-z].*")) wrong.add("a line broken in the middle of a sentence: " + page.raw().getString().replace("\n", " / "));
+        }
+        helper.assertTrue(wrong.isEmpty(), "run together: " + wrong);
         helper.succeed();
     }
 

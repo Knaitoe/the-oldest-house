@@ -7,6 +7,7 @@ import io.github.knaitoe.theoldesthouse.house.HouseBlocks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseWatchers;
+import io.github.knaitoe.theoldesthouse.house.HouseWriting;
 import io.github.knaitoe.theoldesthouse.house.TractHouseBlock;
 import io.github.knaitoe.theoldesthouse.house.TractHouseBlock.Kind;
 import java.util.ArrayList;
@@ -1000,19 +1001,19 @@ public final class ModelHome {
     }
 
     public static ItemStack binder() {
-        List<Filterable<Component>> pages = new ArrayList<>();
+        List<Component> pages = new ArrayList<>();
         for (String page : new String[]{
                 "CUESTA VERDE\nPhase Four\n\nWelcome home.\n\nThree bedrooms, two baths, and a kitchen your family will gather in.\n\nAsk us about easy financing.",
                 "THE MODEL HOME\n\nEvery home in Phase Four is built to this plan.\n\nFurnishings are for display only.\n\nPlease do not sit on the chairs.",
                 "Lot 1127 backs onto the greenbelt: mature trees, left standing wherever the grading allowed.\n\nImagine the children's swing.",
-                "(clipped inside the back cover)\n\nRe: Phase Four site preparation.\n\nThe county permit covered relocating the headstones. It required nothing more, so nothing more was moved.\n\nDo not raise this with buyers.",
+                "(clipped inside the back cover)\nRe: Phase Four site preparation.\n\nThe county permit covered relocating the headstones. It required nothing more, so nothing more was moved.\n\nDo not raise this with buyers.",
                 "(in pencil, on the back of a price sheet)\n\nchairs again this morning.\n\nall of them, on the table.\n\ni put them back before the first appointment."
         }) {
-            pages.add(Filterable.passThrough(Component.literal(page)));
+            pages.add(Component.literal(page));
         }
         ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
         book.set(DataComponents.WRITTEN_BOOK_CONTENT,
-                new WrittenBookContent(Filterable.passThrough("Cuesta Verde: The Model Home"), "Sales Office", 0, pages, true));
+                new WrittenBookContent(Filterable.passThrough("Cuesta Verde: The Model Home"), "Sales Office", 0, HouseWriting.pages(pages), true));
         return VignetteYields.mark(book, ID);
     }
 

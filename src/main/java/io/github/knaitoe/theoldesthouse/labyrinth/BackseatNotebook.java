@@ -18,7 +18,8 @@ public final class BackseatNotebook {
         var book=HouseWriting.book("Twenty seconds","Anonymous",HouseWriting.WritingStyle.WILL,List.of(
             "Cars have a lie built right into the upholstery. You hunker down behind two tons of Detroit steel and safety glass, frost on the AC and four chords on the radio, and you think you’re in your own private vacuum. You think the world outside the windshield is just a movie you’re driving through.",
             "I only left the door open for twenty seconds while I went back to drop the house keys in the mailbox. Twenty seconds under the streetlamp with the dome light shining on the vinyl.",
-            "The steering column locked up a quarter-mile past the county line, right as the pines closed in over the median. I could see the oncoming headlights swerving into my lane, and I was already apologizing to my mother in my head for the dent in the fender, right up until I looked in the rearview mirror and realized the backseat wasn't empty anymore—and whatever climbed in while I was at the mailbox was the one holding the wheel steady."));
+            "The steering column locked up a quarter-mile past the county line, right as the pines closed in over the median. I could see the oncoming headlights swerving into my lane, and I was already apologizing to my mother in my head for the dent in the fender,",
+            "right up until I looked in the rearview mirror and realized the backseat wasn't empty anymore—and whatever climbed in while I was at the mailbox was the one holding the wheel steady."));
         CustomData.update(DataComponents.CUSTOM_DATA,book,t->{t.putUUID("BackseatOwner",owner);t.putUUID("BackseatOriginal",java.util.UUID.randomUUID());});return book;
     }
     public static boolean readable(BackseatCarBlock.Car car,Player p){return car.mine(p)&&car.phase<BackseatCarBlock.Car.CLOSING&&!car.notebook.isEmpty()&&p.distanceToSqr(car.getBlockPos().getCenter())<=36;}

@@ -2,8 +2,16 @@ package io.github.knaitoe.theoldesthouse.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.BookPages;
 import io.github.knaitoe.theoldesthouse.house.HouseWriting;
+import io.github.knaitoe.theoldesthouse.labyrinth.BackseatNotebook;
+import io.github.knaitoe.theoldesthouse.labyrinth.CampSession;
+import io.github.knaitoe.theoldesthouse.labyrinth.LiteraryRegistry;
+import io.github.knaitoe.theoldesthouse.labyrinth.ModelHome;
+import io.github.knaitoe.theoldesthouse.labyrinth.MotherOfStrays;
 import io.github.knaitoe.theoldesthouse.labyrinth.NovelTexts;
+import io.github.knaitoe.theoldesthouse.labyrinth.StaircaseHouseholdTexts;
+import io.github.knaitoe.theoldesthouse.labyrinth.StaircaseLeakRooms;
 import io.github.knaitoe.theoldesthouse.opening.NavidsonLetter;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -58,12 +66,29 @@ public final class WritingFontSmoke {
             books.add(NovelTexts.whaleReply(n, "WWWWWWWWWWWWWWWW", "Mmm, I measured the hallway again this morning and..."));
             books.add(NovelTexts.whaleReply(n, "Explorer", ""));
         }
+        // 0.4.830: the papers the game used to cut off at the foot of a page, at their longest.
+        books.addAll(List.of(BackseatNotebook.original(new java.util.UUID(0, 0)), CampSession.schedule(), CampSession.incident(), MotherOfStrays.denNote(), ModelHome.binder(),
+                new ItemStack(LiteraryRegistry.MILL_LETTER.get())));
+        for (var room : StaircaseLeakRooms.Kind.values()) if (room.household()) for (String result : new String[]{"success", "walked"})
+            books.add(HouseWriting.book("The household", "WWWWWWWWWWWWWWWW", HouseWriting.WritingStyle.KAREN,
+                    List.of(StaircaseHouseholdTexts.account(room, result, "WWWWWWWWWWWWWWWW", new net.minecraft.nbt.CompoundTag()))));
+        // What the server measures a page with (BookPages) is what this font draws: every letter of every hand, to the pixel.
+        int letters = 0;
+        for (var hand : BookPages.measured().entrySet()) {
+            var id = hand.getKey().equals("default") ? net.minecraft.network.chat.Style.DEFAULT_FONT
+                    : net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID, hand.getKey());
+            for (var letter : hand.getValue().entrySet()) {
+                float wide = mc.font.getSplitter().stringWidth(Component.literal(Character.toString(letter.getKey())).withStyle(style -> style.withFont(id)));
+                if (wide != letter.getValue()) throw new IllegalStateException(id + " draws " + Character.toString(letter.getKey()) + " " + wide + " wide, not " + letter.getValue());
+                letters++;
+            }
+        }
+        TheOldestHouse.LOGGER.info("WRITING FONT CHECK: {} letters are as wide as the pages are measured with", letters);
         int pages = 0;
         for (ItemStack book : books) {
             var content = book.get(DataComponents.WRITTEN_BOOK_CONTENT);
             for (var page : content.pages()) {
-                int lines = mc.font.split(page.raw(), 114).size();
-                if (lines > 14) throw new IllegalStateException(content.title().raw() + " page " + pages + " wraps to " + lines + " lines");
+                whole(mc, page.raw(), content.title().raw() + " page " + pages);
                 pages++;
             }
         }
@@ -79,13 +104,19 @@ public final class WritingFontSmoke {
                             .withBold(part.get("bold").getAsBoolean())
                             .withStrikethrough(part.get("strikethrough").getAsBoolean())));
                 }
-                int lines = mc.font.split(page,114).size();
-                if (lines > 14) throw new IllegalStateException(object.get("title").getAsString()+" serial page wraps to "+lines+" lines");
+                whole(mc, page, object.get("title").getAsString()+" serial page");
                 pages++;
             }
         } catch (java.io.IOException exception) { throw new IllegalStateException("Server serial-page corpus missing",exception); }
         TheOldestHouse.LOGGER.info("WRITING FONT CHECK: {} real book pages fit native 114px / 14-line limits", pages);
         mc.setScreen(new ProofScreen());
+    }
+
+    /** A page the game shows whole, in as many lines as the server counts for it. Empty lines at its foot are the only ones the server leaves out. */
+    private static void whole(Minecraft mc, Component page, String which) {
+        int lines = mc.font.split(page, 114).size(), counted = BookPages.lines(page);String text = page.getString();
+        if (lines > 14) throw new IllegalStateException(which + " wraps to " + lines + " lines");
+        if (counted > lines || counted < lines && text.equals(text.stripTrailing())) throw new IllegalStateException(which + " wraps to " + lines + " lines, and the server counts " + counted);
     }
 
     @SubscribeEvent public static void frame(RenderFrameEvent.Post event) throws Exception {

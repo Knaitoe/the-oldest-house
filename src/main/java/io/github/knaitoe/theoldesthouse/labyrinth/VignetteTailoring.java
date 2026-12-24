@@ -4,7 +4,6 @@ import io.github.knaitoe.theoldesthouse.house.HouseWriting;
 import java.util.*;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.Filterable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.WrittenBookContent;
 
@@ -21,7 +20,7 @@ public final class VignetteTailoring {
             case "WASHED_AND_BARBERED"->"I passed the damp comb through your hair. I left the washcloth by the basin and came back to pull up the covers.";
             default->throw new IllegalStateException("Validated hair value missing its authored card");
         };
-        var pages=new ArrayList<>(book.pages());pages.add(Math.min(1,pages.size()),Filterable.passThrough(HouseWriting.page(HouseWriting.WritingStyle.WILL,action)));
+        var pages=new ArrayList<>(book.pages());pages.addAll(Math.min(1,pages.size()),HouseWriting.pages(java.util.List.of(HouseWriting.page(HouseWriting.WritingStyle.WILL,action))));
         var original=fallback.copy();original.set(DataComponents.WRITTEN_BOOK_CONTENT,new WrittenBookContent(book.title(),book.author(),book.generation(),List.copyOf(pages),book.resolved()));return original;
     }
     public static String lastStop(ServerPlayer reader,String line){

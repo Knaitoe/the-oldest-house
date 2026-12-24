@@ -164,8 +164,8 @@ public final class MotherOfStrays {
                         + "She remembers the things nobody came back for. Some still have their names.",
                         "Take one thing, if you must. Only one each time you come.\n\n"
                         + "If she follows, bring it back, or put something you have loved into her hands. "
-                        + "Things brought back from other rooms count too. Do not offer rubble.\n\n"
-                        + "She will exchange one waiting life for another. Bring an animal beside her, "
+                        + "Things brought back from other rooms count too. Do not offer rubble.",
+                        "She will exchange one waiting life for another. Bring an animal beside her, "
                         + "or close a small room with her and another living person inside. "
                         + "Bow with empty hands to offer the life. This is a bargain, not a kindness.",
                         "I watched her hands grow wrong while she waited. Then she took a thing back, "

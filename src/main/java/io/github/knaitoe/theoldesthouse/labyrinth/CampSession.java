@@ -233,10 +233,10 @@ public final class CampSession {
                 "Aug 9: no entries after lights out.\nAug 10:\nAug 11:\nAug 12:\n\nThe lines are empty, but somebody has gone on dating them, in the same pencil, to the foot of the page and onto the next."));
     }
 
-    static ItemStack incident() {
+    public static ItemStack incident() {
         return HouseWriting.book("Incident report", "Camp Wanaki", HouseWriting.WritingStyle.PLAIN, List.of(
-                "INCIDENT REPORT\nSession Three, night of August 9.\n\nAt lights out one camper (Cabin Six) was not in bed. The director rang the emergency bell at 10:40. Campers were held in the mess hall. The director searched the cabins and the service road alone.",
-                "At six the director rang reveille as usual and was found at the flagpole. The camper was not found. Session Three was closed by the board on August 10.\n\nDirector's signature: ________"));
+                "INCIDENT REPORT\nSession Three, night of August 9.\n\nAt lights out one camper (Cabin Six) was not in bed. The director rang the emergency bell at 10:40. Campers were held in the mess hall.",
+                "The director searched the cabins and the service road alone. At six the director rang reveille as usual and was found at the flagpole. The camper was not found. Session Three was closed by the board on August 10.\n\nDirector's signature: ________"));
     }
 
     // ------------------------------------------------------------------------------------------------ building

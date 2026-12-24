@@ -53,7 +53,7 @@ public final class DrownedEssayItem extends WrittenBookItem {
                     "THE SHALLOWS\n\nThe boys who were there:\n\n" + String.join("\n", boys.subList(first, Math.min(first + 6, boys.size())))
                             + "\n\nThe shore remembers who threw her."));
         return new WrittenBookContent(Filterable.passThrough(title), "An Indian Lake student", 0,
-                pages.stream().map(Filterable::passThrough).toList(), true);
+                HouseWriting.pages(pages), true);
     }
 
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {

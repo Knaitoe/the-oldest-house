@@ -46,7 +46,8 @@ public final class PittTexts {
         if(own.getInt("Reached207")>0)b.append(" There is something in the crack beside the Tomb. It reached out of it ").append(times(own.getInt("Reached207"))).append(" and pressed down.");
         else if(own.getBoolean("Eyes207"))b.append(" There is something in the crack beside the Tomb, and it watches.");
         if(own.getBoolean("Hole207"))b.append(" At the end, a hole the size of a fist. Air out of it, steady, smelling of wet copper.");
-        b.append("\n\n[1]=TOMB=o\n        hole\n\n");
+        // The maps are drawn for the book's own print, in which a letter is six wide and a space four.
+        b.append("\n\n[1]=TOMB=o\n          hole\n\n");
         b.append("LOG #2 - 5/26/01\n\nBroke the fist hole through. A wind tunnel a crouch high, then a round room.");
         if(Integer.bitCount(own.getInt("Anchors207"))>0)b.append(" Clipped the orange line in at ").append(Integer.bitCount(own.getInt("Anchors207"))).append(" bolts.");
         b.append(" A round stone in the west wall, taller than me, on copper grooves worn bright.");
@@ -56,7 +57,7 @@ public final class PittTexts {
         if(!own.getString("BelayFor207").isEmpty())b.append(" ").append(own.getString("BelayFor207")).append(" went in; I held the belay.");
         if(!own.getString("HauledBy207").isEmpty())b.append(" It was ").append(own.getString("HauledBy207")).append(" on the belay that day, not B. They hauled me out from under it.");
         if(!own.getString("Hauled207").isEmpty())b.append(" I hauled ").append(own.getString("Hauled207")).append(" out from under the slab.");
-        b.append("\n\n[1]=A=[2]\n       O stone\n\n");
+        b.append("\n\n[1]=A=[2]\n         O stone\n\n");
         b.append("LOG #3 - 6/2/01\n\nNobody at the belay. B.'s line hung off the post, untied.");
         b.append(" The stone had been pushed out along its track, from the inside, and there was a hole behind it.");
         if(own.getBoolean("Helmet207"))b.append(" B.'s helmet on the floor, cracked across, lamp blinking amber, pointed down the hole.");
@@ -64,7 +65,7 @@ public final class PittTexts {
         if(own.getBoolean("Cut207"))b.append(" His line went down ahead of me and into a crack two fingers wide, frayed.");
         if(own.getBoolean("Eyes207"))b.append(" Eyes in the cracks beside me, keeping pace.");
         if(own.getBoolean("Landing207"))b.append(" At the bottom, a ledge over nothing.");
-        b.append("\n\n[2]-O\n    |\n    B\n    |\n   [3]\n\n");
+        b.append("\n\n[2]-O\n     |\n     B\n     |\n    [3]\n\n");
         b.append("LOG #4 - 6/9/01\n\nThe draft steady and warm. On the ledge I heard my own footsteps before I took them, and saw my prints in the dust two steps ahead of me, going out over the nothing. I walked in them.");
         if(own.getInt("Falls207")>0)b.append(" I fell ").append(times(own.getInt("Falls207"))).append(", and woke on the ledge each time, and never hit anything.");
         b.append(" There were bridges I could not see. At the far wall, a ladder, rusted, and a hatch, and grass, and the sky going grey.");

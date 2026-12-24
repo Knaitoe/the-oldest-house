@@ -1,0 +1,183 @@
+{
+ "default": {
+  "2": "!',.:;i|¡¦·ı",
+  "3": "`l´ìí‘’‚•′",
+  "4": " \"()*I[]t{}¨¹ÌÍÎÏîï‐‑‹›",
+  "5": "<>fkª°²³º“”„″",
+  "6": "#$%&+-/0123456789=?ABCDEFGHJKLMNOPQRSTUVWXYZ\\^_abcdeghjmnopqrsuvwxyz¢£¥¬¯±µ¿ÀÁÂÃÄÅÇÈÉÊËÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåçèéêëðñòóôõö÷øùúûüýþÿ†↑↓",
+  "7": "@~«¶»Ð–",
+  "8": "¤©®¼½¾…←→",
+  "9": "—",
+  "10": "ÆæŒœ"
+ },
+ "child": {
+  "2": "!',.i·",
+  "3": ":;]`l|’",
+  "4": " ()1[fjr{}‘",
+  "5": "\"-<>Iabcehnoptu–“",
+  "6": "$&*+03469=?BEHKLNQTWZ\\_dgkmqsxyz~”…",
+  "7": "#%/2578@ACDFGJMOPRSUVXY^vw—"
+ },
+ "claw": {
+  "2": ":",
+  "3": "!',.;`i|·",
+  "4": " ()[]jlr‘’",
+  "5": "\"1=Ifst{}",
+  "6": "#$-3468<>?BP^abcdeghknopquyz~–“”",
+  "7": "%&*+/02579@ACDEFGHJKLMNOQRSTUVWXYZ\\_mvwx…",
+  "8": "—"
+ },
+ "clerk": {
+  "2": "',.:;",
+  "3": "!([`il|·‘’",
+  "4": " \")1I]fjrt{",
+  "5": "<cks}“”",
+  "6": "%-/27=>?CEFJKLPRTXYZ\\^_abdeghnopquxyz~–…",
+  "7": "#$&*+0345689@ABDGHMNOQSUVWmvw",
+  "8": "—"
+ },
+ "formal": {
+  "2": ",.",
+  "3": "!':;il|·",
+  "4": " ()1[]`j‘’",
+  "5": "\"Ifrt{}",
+  "6": "-<=>L\\_abcdeghknopqsuyz–“”…",
+  "7": "#$%&*+/023456789?@ABCDEFGHJKMNOPQRSTUVWXYZ^mvwx~",
+  "8": "—"
+ },
+ "hotel": {
+  "3": "!',.:;i|·",
+  "4": " ",
+  "5": "()[]`jl‘’",
+  "6": "\"1Ifrt{}",
+  "8": "-<=>abcdeghknopqsuyz–“”",
+  "10": "#$%&*+/023456789?@ABCDEFGHJKLMNOPQRSTUVWXYZ\\^_mvwx~…",
+  "12": "—"
+ },
+ "johnny": {
+  "2": "'·",
+  "3": "!,.:;`i|‘’",
+  "4": " \"()[]fjlr}",
+  "5": "-1>It{–“”",
+  "6": "+/7<=?FJPTY^abcdeghknopqsuyz~",
+  "7": "#$%&*02345689@ABCDEGHKLMNOQRSUVWXZ\\_mvwx—…"
+ },
+ "karen": {
+  "2": ",.:;·",
+  "3": "!'il|",
+  "4": " ()1[]`jrt}‘’",
+  "5": "\"-=>Iabcefghknopqsuyz{–",
+  "6": "#&+46<L\\^_dmvwx~“”…",
+  "7": "$%*/0235789?@ABCDEFGHJKMNOPQRSTUVWXYZ—"
+ },
+ "margin": {
+  "3": ",.:;·",
+  "4": " !'il|",
+  "5": "()1[]`jrt}‘’",
+  "6": "\"-=>Iabcefghknopqsuyz{–",
+  "7": "#&+46<L\\^_dmvwx~“”…",
+  "8": "$%*/0235789?@ABCDEFGHJKMNOPQRSTUVWXYZ—"
+ },
+ "navidson": {
+  "2": ",.",
+  "3": "!':;il|·",
+  "4": " ()1[]`j‘’",
+  "5": "\"Ifrt{}",
+  "6": "&-46<=>L\\_abcdeghknopqsuyz–“”…",
+  "7": "#$%*+/0235789?@ABCDEFGHJKMNOPQRSTUVWXYZ^mvwx~",
+  "8": "—"
+ },
+ "pelafina": {
+  "2": ",.:;·",
+  "3": "!'il|",
+  "4": " ()1[]`jrt}‘’",
+  "5": "\"-=>Iabcefghknopqsuyz{–",
+  "6": "#&+46<L\\^_dmvwx~“”…",
+  "7": "$%*/0235789?@ABCDEFGHJKMNOPQRSTUVWXYZ—"
+ },
+ "redpen": {
+  "2": ",.·",
+  "3": "!':;il|",
+  "4": " ()1[]`j}‘’",
+  "5": "\"->Iabefhnoprt{–",
+  "6": "&+46<=L\\_cdgkmqsuyz“”…",
+  "7": "#$%*/0235789?@ABCDEFGHJKMNOPQRSTUVWXYZ^vwx~—"
+ },
+ "reply1": {
+  "2": "'",
+  "3": "!,.:;`i|·‘’",
+  "4": " \"()[]fjlr",
+  "5": "1It{}“”",
+  "6": "-/7<=>?FJPTY^abcdeghknopqsuyz~–",
+  "7": "#$%&*+02345689@ABCDEGHKLMNOQRSUVWXZ\\_mvwx…",
+  "8": "—"
+ },
+ "reply2": {
+  "2": "'·",
+  "3": "!,.:;`i|‘’",
+  "4": " \"()[]fjlr}",
+  "5": "-1=>Ipt{–“”",
+  "6": "#$+/47<?@FJPTVY^abcdeghknoqsuvyz~",
+  "7": "%&*0235689ABCDEGHKLMNOQRSUWXZ\\_mwx—…"
+ },
+ "reply3": {
+  "2": ",.",
+  "3": "!'(:;[`il|·‘’",
+  "4": " )1I]fj{",
+  "5": "\"<rt}“”",
+  "6": "%-/7=>CEFJKLTXYZ\\_abcdeghknopqsuyz–…",
+  "7": "#$&*+02345689?@ABDGHMNOPQRSUVW^mvwx~",
+  "8": "—"
+ },
+ "reply4": {
+  "2": "·",
+  "3": "!',.:;`i|",
+  "4": " ()[]jl}‘’",
+  "5": "\"-1>Iefrt{–",
+  "6": "*+<=abcdghknopqsuyz“”",
+  "7": "#$%&/023456789?@ABCDEFGHJKLMNOPQRSTUVWXYZ\\^_mvwx~—…"
+ },
+ "reply5": {
+  "2": ",.",
+  "3": "!':;il|·",
+  "4": " ()1[]`j‘’",
+  "5": "\"Ifrt{}",
+  "6": "&-46<=>L\\_abcdeghknopqsuyz–“”…",
+  "7": "#$%*+/0235789?@ABCDEFGHJKMNOPQRSTUVWXYZ^mvwx~",
+  "8": "—"
+ },
+ "signature": {
+  "2": ",.",
+  "3": ":;·",
+  "4": " !'il|",
+  "5": "()1[]`jrt}‘’",
+  "6": "\"-=>IL\\_abcefghknopqsuyz{–…",
+  "7": "#&+46<^dmvwx~“”",
+  "8": "$%*/0235789?@ABCDEFGHJKMNOPQRSTUVWXYZ—"
+ },
+ "solitary": {
+  "3": "!',.:;i|·",
+  "4": "()[]`jl‘’",
+  "5": "\"1Ifrt{}",
+  "6": "-<=>abcdeghknopqsuyz–“”",
+  "7": " #$%&*+/023456789?@ABCDEFGHJKLMNOPQRSTUVWXYZ\\^_mvwx~…",
+  "8": "—"
+ },
+ "will": {
+  "2": ",.",
+  "3": "!':;il|·",
+  "4": " ()1[]`j‘’",
+  "5": "\"Ifrt{}",
+  "6": "&-46<=>L\\_abcdeghknopqsuyz–“”…",
+  "7": "#$%*+/0235789?@ABCDEFGHJKMNOPQRSTUVWXYZ^mvwx~",
+  "8": "—"
+ },
+ "zampano": {
+  "2": "!',.:;i|·",
+  "3": "()[]`jl‘’",
+  "4": " \"1Ifrt{}",
+  "5": "-<=>abcdeghknopqsuyz–“”",
+  "6": "#$%&*+/023456789?@ABCDEFGHJKLMNOPQRSTUVWXYZ\\^_mvwx~…",
+  "7": "—"
+ }
+}

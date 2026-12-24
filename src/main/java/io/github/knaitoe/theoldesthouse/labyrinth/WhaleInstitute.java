@@ -246,7 +246,7 @@ public final class WhaleInstitute {
     public static ItemStack calendarBook(int stage){
         var lines=calendarLines(stage);var page=Component.literal("Thursday the 14th\n\n");
         if(stage>0){page=Component.empty();for(var line:lines)page.append(line.copy()).append("\n\n");}
-        var book=new ItemStack(Items.WRITTEN_BOOK);book.set(DataComponents.WRITTEN_BOOK_CONTENT,new WrittenBookContent(net.minecraft.server.network.Filterable.passThrough("The bedside notebook"),"Pelafina",0,java.util.List.of(net.minecraft.server.network.Filterable.passThrough(page)),true));return book;
+        var book=new ItemStack(Items.WRITTEN_BOOK);book.set(DataComponents.WRITTEN_BOOK_CONTENT,new WrittenBookContent(net.minecraft.server.network.Filterable.passThrough("The bedside notebook"),"Pelafina",0,io.github.knaitoe.theoldesthouse.house.HouseWriting.pages(java.util.List.of(page)),true));return book;
     }
     private static void post(ServerPlayer p,BlockPos b,CompoundTag own,CompoundTag w){
         var hand=p.getMainHandItem();int sent=w.getInt("Sent");

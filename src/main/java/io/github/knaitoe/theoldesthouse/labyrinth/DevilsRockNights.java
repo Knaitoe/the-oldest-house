@@ -94,7 +94,7 @@ public final class DevilsRockNights {
             var rel = DevilsRockHouse.PAGES[i];var at = b.offset(rel);
             if (LiteraryVignettes.watched(p.serverLevel(), at.getCenter()) || LiteraryVignettes.watched(p.serverLevel(), at.above().getCenter())) continue;
             LiteraryRooms.prop(p.serverLevel(), b, rel, LiteraryPropBlock.Kind.PAGE, Direction.SOUTH);
-            own.putInt("DiaryPlaced", placed | (1 << i));own.putLong("ArrivalTime" + i, p.serverLevel().getGameTime());
+            own.putInt("DiaryPlaced", placed | (1 << i));own.putLong("ArrivalTime" + i, p.serverLevel().getGameTime());own.putInt("ArrivalTicks" + i, own.getInt("ThisVisitTicks"));
             LiteraryVignettes.heard(p, SoundEvents.BOOK_PAGE_TURN, at, .4F, .7F);
             break;
         }
@@ -123,10 +123,7 @@ public final class DevilsRockNights {
         int index = DevilsRockHouse.pages().indexOf(rel);
         if (index >= 0 && (own.getInt("DiaryPlaced") & (1 << index)) != 0) { LiteraryVignettes.open(p, PLACE, own, "Diary" + index, LiteraryTexts.diary(index), b.offset(rel));return true; }
         if (rel.equals(DevilsRockHouse.CAMERA)) {
-            var prints = new StringBuilder("MOTION PRINT\n\n");
-            for (int i = 0; i < 8; i++) if (own.contains("ArrivalTime" + i)) prints.append("Page ").append(i + 1).append(": ").append(own.getLong("ArrivalTime" + i)).append(" ticks\n");
-            prints.append("\nThe paper was behind the lens before the image became mine.");
-            LiteraryVignettes.open(p, PLACE, own, "CameraPrint" + visit(own), HouseWriting.book("Motion print", "The living-room camera", HouseWriting.WritingStyle.WILL, List.of(prints.toString())), b.offset(rel));
+            LiteraryVignettes.open(p, PLACE, own, "CameraPrint" + visit(own), motionPrint(own), b.offset(rel));
             return true;
         }
         if (rel.equals(DevilsRockHouse.TRAIL_CAMERA)) {
@@ -134,6 +131,21 @@ public final class DevilsRockNights {
             return true;
         }
         return false;
+    }
+    /**
+     * 0.4.830: the hour a page came, as a camera prints it. A visit begins at one in the morning and an hour of it goes by as fast as one of the
+     * world's, a thousand ticks. A record from before then has no more than the order the pages came in.
+     */
+    private static String hour(CompoundTag own, int page) {
+        int ticks = own.contains("ArrivalTicks" + page) ? own.getInt("ArrivalTicks" + page) : 100 * (page + 1), minutes = Math.min(ticks, 3_999) * 60 / 1_000;
+        return String.format(java.util.Locale.ROOT, "%d:%02d AM", 1 + minutes / 60, minutes % 60);
+    }
+    /** What the camera in the living room has to show: when each page came. */
+    public static net.minecraft.world.item.ItemStack motionPrint(CompoundTag own) {
+        var prints = new StringBuilder("MOTION PRINT\n\n");
+        for (int i = 0; i < 8; i++) if (own.contains("ArrivalTime" + i)) prints.append("Page ").append(i + 1).append(": ").append(hour(own, i)).append('\n');
+        prints.append("\nThe paper was behind the lens before the image became mine.");
+        return HouseWriting.book("Motion print", "The living-room camera", HouseWriting.WritingStyle.WILL, List.of(prints.toString()));
     }
     public static net.minecraft.world.item.ItemStack trailPrint(int night) {
         String frames = switch (night) {
