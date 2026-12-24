@@ -88,11 +88,23 @@ way the reader came into the place they are in (ten seconds, then thirty seconds
 
 ## Multiplayer
 
-Each reader has their own watcher, trail and photographs; the scene is one copy for those in it together. Photographs show
-everyone in the frame, so in company they hold both readers. Anyone can pick up anyone's photograph, and anyone can stand in
-another reader's photographed spot and look back for them (the gate is that reader's, and opens for everyone in the copy). Two
-readers photographed on the same visit share a drop: when one picks theirs up, the other's is still there. The shared world
-state (gates, the projector, the canopy balloons) is set from everyone present and reset when the copy empties.
+Up to four walk one trail; a fifth goes to a trail of their own. (That is so since 0.4.830. Until then the House's door gave each of
+them their own, whatever this page said.) Each reader has their own watcher and photographs. Photographs show everyone in the
+frame, so in company they hold both readers. Anyone can pick up anyone's photograph, and anyone can stand in another reader's
+photographed spot and look back for them (the gate is that reader's, and opens for everyone in the copy).
+
+What stands there follows from whoever is there (`PolaroidTrail.settle`), and is put away when the trail has stood empty:
+
+- *Photographs.* Readers photographed in the same place share a balloon. Whoever bends down has their own first, and somebody else's
+  still lies there, also when a friend has looked into the flash and has their visit to do again. Whoever left the game while theirs
+  was lying there finds it there on coming back.
+- *Ways on.* The grate, the hatch and the fire exit open for everyone and are not shut while anyone is there. It had been shut by
+  whoever came in next, once the friend who had opened it was gone, on whoever had gone through.
+- *The film* is each reader's own, and so is the one who sits behind them: each sees them in the row their own film has them in, and
+  nobody else's. The projector runs while anybody is still at their film. When somebody turns round the power goes for everybody; five
+  seconds later it comes on again for whoever is left. The way out stays open.
+- *The balloons in the branches* are lit for everybody once one of them has looked up.
+- *The album* knows who stood between the trees when they lit, and who was still on the way.
 
 ## Tests
 
@@ -100,3 +112,5 @@ state (gates, the projector, the canopy balloons) is set from everyone present a
 photograph and the look back that opens the grate; looking at the flash (back on the porch, the haunting armed, a real
 photograph from behind); the crawlspace's bowl and clothes and the hatch; the cinema's four flashes, the one behind in row A and
 turning round; the trench, looking up, the walkie-talkie and the album resolving the trail. The Witness cases count 59 / 45.
+0.4.830 adds eight with friends on the trail: whose photograph is picked up, a friend caught by the flash, two at their films, the
+power, a reader who left the game and came back, a grate a friend had opened, a trail left at a stop, and the album.

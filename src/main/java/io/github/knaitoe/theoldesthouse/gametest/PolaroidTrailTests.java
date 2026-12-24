@@ -2,12 +2,16 @@ package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
+import java.util.List;
+import java.util.TreeMap;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
@@ -21,7 +25,8 @@ import net.neoforged.neoforge.gametest.*;
  * name and every way on shut; the creek photographed from the culvert, the photograph taken from under its balloon and the
  * look back down the sightline that opens the grate; looking at the flash, which puts the reader back on the porch; the
  * crawlspace's bowl and bed of clothes and the hatch; the cinema's four flashes, the one behind coming nearer, and turning round;
- * and the trench in the pines, looking straight up, and the album.
+ * and the trench in the pines, looking straight up, and the album. 0.4.830: and with friends on the same trail: each has their own
+ * photographs, their own film and the one behind them where that film has them, and what is there follows from who is there.
  */
 @GameTestHolder(TheOldestHouse.MOD_ID+"_literary") @PrefixGameTestTemplate(false)
 public final class PolaroidTrailTests {
@@ -170,4 +175,196 @@ public final class PolaroidTrailTests {
             .thenSucceed();
     }
     @AfterBatch(batch="polaroid_pines") public static void pinesDone(ServerLevel l){close();}
+
+    // ------------------------------------------------------------------------------------------------ 0.4.830: friends on the same trail
+    private static boolean lies(LiteraryTests.Fixture f,String id){return PolaroidBlock.is(f.out.getBlockState(f.base(P).offset(PolaroidTrail.shot(id).drop())),PolaroidBlock.Kind.PHOTO);}
+    private static int stage(LiteraryTests.Fixture f,BlockPos rel){return f.out.getBlockState(f.base(P).offset(rel)).getValue(PolaroidBlock.STAGE);}
+    private static boolean fireExit(LiteraryTests.Fixture f){return f.out.getBlockState(f.base(P).offset(PolaroidSite.FIRE_EXIT)).getValue(DoorBlock.OPEN);}
+    private static BlockPos grate(){return new BlockPos(PolaroidSite.CULVERT_X0,0,PolaroidSite.GRATE_Z);}
+    private static void hold(LiteraryTests.Fixture f,int x,int y,int z,int dx,int dy,int dz){f.chunks.hold(f.out,new AABB(f.base(P).offset(x,y,z)).inflate(dx,dy,dz));}
+    /** The same photograph of each of them left under its one balloon: the flash, with everybody turned away, and the half minute after it. */
+    private static GameTestSequence left(GameTestHelper h,LiteraryTests.Fixture f,GameTestSequence seq,String id,List<ServerPlayer> of){
+        return seq.thenExecute(()->{for(var p:of)if(state(f,p,id)==0)due(f,p,id);})
+            .thenWaitUntil(()->{for(var p:of)h.assertTrue(state(f,p,id)>=1,"the flash goes off for "+id+" and "+p.getGameProfile().getName()+" is not caught");})
+            .thenExecute(()->{for(var p:of)if(state(f,p,id)==1)due(f,p,id);})
+            .thenWaitUntil(()->{for(var p:of)h.assertTrue(state(f,p,id)==2&&lies(f,id),"the photograph "+id+" is left under its balloon for "+p.getGameProfile().getName());});
+    }
+
+    /** Two photographed in the same place find theirs under the same balloon. Whoever bends down first had the other one's in their hand, and nothing to say where they had been standing themselves. */
+    @GameTest(template="empty",batch="polaroid_own_first",timeoutTicks=2400)
+    public static void whoeverBendsDownHasTheirOwnPhotographFirst(GameTestHelper h){
+        var f=fixture(h);var first=f.player("polaroid_first",P);var second=f.player("polaroid_second",P);
+        var seq=h.startSequence()
+            .thenExecute(()->{hold(f,0,0,-22,30,8,22);stand(f,first,-6.5,-1,-15.5,0,0);stand(f,second,-8.5,-1,-15.5,0,0);})
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&state(f,first,"creek")>=0&&state(f,second,"creek")>=0,"both are photographed in the creek"));
+        left(h,f,seq,"creek",List.of(first,second))
+            .thenExecute(()->{var drop=PolaroidTrail.shot("creek").drop();
+                f.click(second,P,drop);h.assertTrue(state(f,second,"creek")==3&&state(f,first,"creek")==2&&lies(f,"creek"),"the second picks up the one of them, and the first's is still there: "+state(f,second,"creek")+", "+state(f,first,"creek"));
+                f.click(second,P,drop);h.assertTrue(state(f,first,"creek")==3&&!lies(f,"creek")&&count(second,PolaroidRegistry.PHOTO.get())==2,"they may take their friend's as well, and then nothing is left");})
+            .thenIdle(1).thenSucceed();
+    }
+    @AfterBatch(batch="polaroid_own_first") public static void ownFirstDone(ServerLevel l){close();}
+
+    /** Each has a watcher of their own. A friend who looks into the flash loses their own photographs of that evening, and nobody else's. */
+    @GameTest(template="empty",batch="polaroid_friend_caught",timeoutTicks=2400)
+    public static void aPhotographStaysForItsReaderWhenAFriendIsCaught(GameTestHelper h){
+        var f=fixture(h);var looks=f.player("polaroid_looks",P);var waits=f.player("polaroid_waits",P);var b=f.base(P);
+        var seq=h.startSequence()
+            .thenExecute(()->{hold(f,-13,3,-50,14,6,12);for(var p:List.of(looks,waits)){visit(f,p,1,PolaroidTrail.GRATE);stand(f,p,p==looks?-12.5:-10.5,3,-44.5,-90,0);}})
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&state(f,looks,"bowl")>=0&&state(f,waits,"bowl")>=0,"both are down under the house next door, and the camera is charging"));
+        left(h,f,seq,"bowl",List.of(looks,waits))
+            .thenExecute(()->{f.click(looks,P,PolaroidTrail.shot("bowl").drop());h.assertTrue(state(f,looks,"bowl")==3&&state(f,waits,"bowl")==2,"one of them picks theirs up");lookBack(f,looks,"bowl");})
+            .thenWaitUntil(()->h.assertTrue(state(f,looks,"clothes")>=0,"and goes on to the bed of clothes"))
+            .thenExecute(()->{stand(f,looks,-12.5,3,-52.5,90,0);looks.lookAt(EntityAnchorArgument.Anchor.EYES,PolaroidTrail.at(b,PolaroidTrail.shot("clothes").node()));due(f,looks,"clothes");})
+            .thenWaitUntil(()->h.assertTrue(f.own(looks,P).getInt("Caught204")==1&&PolaroidTrail.find(f.own(looks,P),"bowl")==null,"there they look at the flash, and have the visit to do again"))
+            .thenExecute(()->{h.assertTrue(lies(f,"bowl"),"the one of their friend is still under its balloon");
+                f.click(waits,P,PolaroidTrail.shot("bowl").drop());h.assertTrue(state(f,waits,"bowl")==3&&count(waits,PolaroidRegistry.PHOTO.get())==1,"and is theirs to pick up");})
+            .thenIdle(1).thenSucceed();
+    }
+    @AfterBatch(batch="polaroid_friend_caught") public static void friendCaughtDone(ServerLevel l){close();}
+
+    /** The rows of the cinema in which somebody sits, as the world has them. */
+    private static List<Integer> taken(LiteraryTests.Fixture f){var out=new java.util.ArrayList<Integer>();for(int i=0;i<PolaroidSite.ROWS.length();i++)if(stage(f,seat(i))==2)out.add(i);return out;}
+    private static BlockPos seat(int row){return new BlockPos(PolaroidSite.SITTER_X,PolaroidSite.PLATEAU,PolaroidSite.rowZ(row));}
+    /** And as one reader has been shown them: the last thing they were told of each seat since the last time this was asked. */
+    private static List<Integer> shown(LiteraryTests.Fixture f,ServerPlayer p){
+        var seats=new TreeMap<Integer,Boolean>();NativeTestPlayers.flush(p);
+        for(var sent:NativeTestPlayers.packets(p))if(sent instanceof ClientboundBlockUpdatePacket u)for(int i=0;i<PolaroidSite.ROWS.length();i++)if(u.getPos().equals(f.base(P).offset(seat(i))))seats.put(i,u.getBlockState().getValue(PolaroidBlock.STAGE)==2);
+        return seats.entrySet().stream().filter(e->e.getValue()).map(e->e.getKey()).toList();
+    }
+
+    /** The film is each reader's own, and so is the one who sits behind them in it: whoever is further on has them nearer, and their friend sees them where their own film has them. And it runs for as long as anybody is still in it. */
+    @GameTest(template="empty",batch="polaroid_two_films",timeoutTicks=2400)
+    public static void eachHasTheOneBehindWhereTheirOwnFilmHasThem(GameTestHelper h){
+        var f=fixture(h);var front=f.player("polaroid_front",P);var back=f.player("polaroid_back",P);var b=f.base(P);
+        var seq=h.startSequence()
+            .thenExecute(()->{hold(f,0,6,-84,18,8,22);for(var p:List.of(front,back))visit(f,p,2,PolaroidTrail.GRATE|PolaroidTrail.HATCH);stand(f,front,.5,3,-96.5,180,0);stand(f,back,4.5,3,-90.5,180,0);})
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&f.own(front,P).getBoolean("Projector204")&&f.own(back,P).getBoolean("Projector204")&&stage(f,PolaroidSite.PROJECTOR)==1,"both are in the auditorium, and the projector is on"))
+            .thenExecute(()->{NativeTestPlayers.flush(front);NativeTestPlayers.flush(back);var on=String.join(" ",NativeTestPlayers.messages(front));var already=String.join(" ",NativeTestPlayers.messages(back));
+                h.assertTrue(on.contains("clatters on behind you")&&already.contains("is running behind you"),"it comes on for the first of them, and is on already for the second: "+on+" / "+already);})
+            .thenWaitUntil(()->h.assertTrue(state(f,front,"c1")>=0,"the camera in the booth charges for the one at the front"));
+        photograph(h,f,front,seq,"c1").thenExecute(()->stand(f,front,.5,3,-96.5,180,0))
+            .thenWaitUntil(()->h.assertTrue(f.own(front,P).getInt("Sil204")==PolaroidTrail.SITTER_ROWS[1]&&f.own(back,P).getInt("Sil204")==0,"after a flash the one behind is nearer to them, and not to their friend"))
+            .thenExecute(()->{shown(f,front);shown(f,back);}).thenIdle(45)
+            .thenExecute(()->{h.assertTrue(taken(f).isEmpty(),"nobody sits there for everybody: "+taken(f));
+                var mine=shown(f,front);var theirs=shown(f,back);int row=f.own(front,P).getInt("Sil204");
+                h.assertTrue(row>0&&mine.equals(List.of(row))&&theirs.equals(List.of(0)),"each sees them where their own film has them: "+mine+" for "+row+", "+theirs);
+                front.lookAt(EntityAnchorArgument.Anchor.EYES,PolaroidTrail.at(b,PolaroidTrail.shot("c2").node()));})
+            .thenWaitUntil(()->h.assertTrue(f.own(front,P).getInt("Caught204")==1||soon(f,front),"the one at the front looks into the next flash"))
+            .thenIdle(25)
+            .thenExecute(()->{h.assertTrue(f.own(back,P).getBoolean("Projector204")&&stage(f,PolaroidSite.PROJECTOR)==1,"and the film goes on for their friend");f.leave(back);})
+            .thenIdle(45)
+            .thenExecute(()->h.assertTrue(stage(f,PolaroidSite.PROJECTOR)==0,"until nobody is in it"))
+            .thenIdle(1).thenSucceed();
+    }
+    /** Lets the pause between two flashes be over. */
+    private static boolean soon(LiteraryTests.Fixture f,ServerPlayer p){var own=f.own(p,P);own.putLong("LastFlash204",0);LiteraryVignettes.save(f.data(),p.getUUID(),P,own);return false;}
+    @AfterBatch(batch="polaroid_two_films") public static void twoFilmsDone(ServerLevel l){close();}
+
+    /** Whoever turns round first has the power go, and the fire exit open. Their friend was left in the dark with a film that never ended. */
+    @GameTest(template="empty",batch="polaroid_power",timeoutTicks=2400)
+    public static void thePowerComesOnAgainForWhoeverIsStillAtTheirFilm(GameTestHelper h){
+        var f=fixture(h);var turns=f.player("polaroid_turns",P);var stays=f.player("polaroid_stays",P);var late=f.player("polaroid_late",P);var b=f.base(P);
+        var seq=h.startSequence()
+            .thenExecute(()->{hold(f,0,6,-84,18,8,22);for(var p:List.of(turns,stays))visit(f,p,2,PolaroidTrail.GRATE|PolaroidTrail.HATCH);stand(f,turns,.5,3,-96.5,180,0);stand(f,stays,4.5,3,-90.5,180,0);})
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&f.own(turns,P).getBoolean("Projector204")&&f.own(stays,P).getBoolean("Projector204")&&state(f,turns,"c1")>=0,"both are in the auditorium, one of them at the front"));
+        for(int i=1;i<=4;i++){String id="c"+i;int n=i;
+            seq=photograph(h,f,turns,seq,id).thenExecute(()->stand(f,turns,.5,3,-96.5,180,0));
+            if(i<4)seq=seq.thenWaitUntil(()->h.assertTrue(state(f,turns,"c"+(n+1))>=0,"another flash is coming from the booth after "+id));
+        }
+        seq.thenWaitUntil(()->h.assertTrue(f.own(turns,P).getInt("Sil204")==PolaroidTrail.SITTER_ROWS[4],"the one behind is right behind them"))
+            .thenExecute(()->turns.lookAt(EntityAnchorArgument.Anchor.EYES,PolaroidTrail.sitter(b,PolaroidTrail.SITTER_ROWS[4]).add(0,1.1,0)))
+            .thenWaitUntil(()->h.assertTrue(f.own(turns,P).getInt("Beat")==3&&fireExit(f)&&stage(f,PolaroidSite.PROJECTOR)==0,"they turn round, the power goes and the fire exit stands open"))
+            .thenExecute(()->{stand(f,stays,4.5,3,-96.5,180,0);visit(f,late,2,PolaroidTrail.GRATE|PolaroidTrail.HATCH);stand(f,late,-4.5,3,-90.5,180,0);})
+            .thenIdle(PolaroidTrail.OUT/2)
+            .thenExecute(()->{h.assertTrue(stage(f,PolaroidSite.PROJECTOR)==0&&PolaroidTrail.find(f.own(stays,P),"c1")==null&&!f.own(late,P).getBoolean("Projector204"),"nobody is photographed in the dark, and whoever comes in then does not have it come on");f.leave(late);})
+            .thenIdle(PolaroidTrail.OUT/2+10)
+            .thenExecute(()->h.assertTrue(stage(f,PolaroidSite.PROJECTOR)==1&&fireExit(f),"for whoever is still at their film it comes on again, and the way out stays open"))
+            .thenWaitUntil(()->h.assertTrue(state(f,stays,"c1")>=0,"and their film goes on"))
+            .thenIdle(1).thenSucceed();
+    }
+    @AfterBatch(batch="polaroid_power") public static void powerDone(ServerLevel l){close();}
+
+    /** A trail that has stood empty is set for its next reader. Somebody who left the game in the middle of it comes back to what they had there. */
+    @GameTest(template="empty",batch="polaroid_back_again",timeoutTicks=2400)
+    public static void whatLayThereLiesThereAgainForWhoeverComesBackToIt(GameTestHelper h){
+        var f=fixture(h);var p=f.player("polaroid_quits",P);var again=new ServerPlayer[1];
+        var seq=h.startSequence()
+            .thenExecute(()->{hold(f,0,0,-22,30,8,22);stand(f,p,-6.5,-1,-15.5,0,0);})
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&state(f,p,"creek")>=0,"they are photographed in the creek"));
+        left(h,f,seq,"creek",List.of(p))
+            .thenExecute(()->{NativeTestPlayers.remove(p);f.players.remove(p);}).thenIdle(10)
+            .thenExecute(()->{h.assertTrue(!lies(f,"creek")&&state(f,p,"creek")==2,"nobody is there, and the trail is set for its next reader");
+                // They log in again where they had been, and have not come in by the door.
+                again[0]=NativeTestPlayers.survival(h,"polaroid_quits",p.getUUID());f.players.add(again[0]);stand(f,again[0],-6.5,-1,-15.5,0,0);})
+            .thenWaitUntil(()->h.assertTrue(lies(f,"creek"),"back in the creek, their photograph is under its balloon"))
+            .thenExecute(()->{f.click(again[0],P,PolaroidTrail.shot("creek").drop());h.assertTrue(state(f,again[0],"creek")==3,"and is theirs to pick up");})
+            .thenIdle(1).thenSucceed();
+    }
+    @AfterBatch(batch="polaroid_back_again") public static void backAgainDone(ServerLevel l){close();}
+
+    /** The grate a friend has opened is a way through for everybody there. It was shut again by whoever came in next, once that friend had gone, on the one who had gone through it. */
+    @GameTest(template="empty",batch="polaroid_behind",timeoutTicks=2400)
+    public static void aWayAFriendOpenedIsNotShutBehindWhoeverWentThrough(GameTestHelper h){
+        var f=fixture(h);var opens=f.player("polaroid_opens",P);var through=f.player("polaroid_through",P);
+        h.startSequence()
+            .thenExecute(()->{hold(f,-13,3,-40,14,6,18);visit(f,opens,1,PolaroidTrail.GRATE);})
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&stage(f,grate())==1,"for one of them the grate is open"))
+            .thenExecute(()->{stand(f,through,-13.5,2,-40.5,180,0);f.leave(opens);})
+            .thenIdle(25)
+            .thenExecute(()->{f.player("polaroid_next",P);h.assertTrue(stage(f,grate())==1,"whoever comes in next does not shut it on the one who has gone through");})
+            .thenIdle(25)
+            .thenExecute(()->{h.assertTrue(stage(f,grate())==1,"nor a moment later");
+                // The server stops, and only the one who had gone through comes back.
+                for(var p:List.copyOf(f.players))if(p!=through)f.leave(p);PolaroidTrail.clearAll();})
+            .thenIdle(25)
+            .thenExecute(()->{h.assertTrue(stage(f,grate())==1&&!fireExit(f),"nor is it shut on them after a stop");f.leave(through);})
+            .thenIdle(10)
+            .thenExecute(()->{h.assertTrue(stage(f,grate())==0,"it is shut when nobody is there");f.arrive(through,P);})
+            .thenIdle(10)
+            .thenExecute(()->h.assertTrue(stage(f,grate())==0,"and still, for somebody who has yet to open it"))
+            .thenIdle(1).thenSucceed();
+    }
+    @AfterBatch(batch="polaroid_behind") public static void behindDone(ServerLevel l){close();}
+
+    /** The server stopped with somebody between the trees: what was open, lit and lying there then is saved with the ground, and who had been there is not. */
+    @GameTest(template="empty",batch="polaroid_stop",timeoutTicks=2400)
+    public static void aTrailLeftAtAStopIsSetForItsNextReader(GameTestHelper h){
+        var f=fixture(h);var then=f.player("polaroid_then",P);var b=f.base(P);var lit=PolaroidSite.canopyBalloons().getFirst();
+        h.startSequence()
+            .thenExecute(()->{f.chunks.hold(f.out,new AABB(b.offset(0,4,-75)).inflate(24,16,78));visit(f,then,3,7);})
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&fireExit(f)&&stage(f,grate())==1,"for somebody on their last visit every way on is open"))
+            .thenExecute(()->{
+                f.out.setBlockAndUpdate(b.offset(PolaroidTrail.shot("p1").drop()),PolaroidBlock.of(PolaroidBlock.Kind.PHOTO,Direction.NORTH,1));f.out.setBlockAndUpdate(b.offset(lit),PolaroidBlock.of(PolaroidBlock.Kind.BALLOON,Direction.NORTH,1));
+                f.leave(then);PolaroidTrail.clearAll();f.player("polaroid_now",P);})
+            .thenIdle(25)
+            .thenExecute(()->{h.assertTrue(stage(f,grate())==0&&!fireExit(f),"for the next reader every way on is shut");
+                h.assertTrue(!lies(f,"p1"),"nobody else's photograph lies there");
+                h.assertTrue(f.out.getBlockState(b.offset(lit)).isAir(),"and no balloon is lit in the branches");})
+            .thenIdle(1).thenSucceed();
+    }
+    @AfterBatch(batch="polaroid_stop") public static void stopDone(ServerLevel l){close();}
+
+    /** Two who have come all the way together say so. Whoever read their album second had read that the first "had been down the trail before me", and the first that the other was "still in the yard". */
+    @GameTest(template="empty",batch="polaroid_together",timeoutTicks=2400)
+    public static void theAlbumKnowsWhoStoodBetweenTheTrees(GameTestHelper h){
+        var f=fixture(h);var p=f.player("polaroid_looks_up",P);var beside=f.player("polaroid_beside",P);var yard=f.player("polaroid_yard",P);
+        var seq=h.startSequence()
+            .thenExecute(()->{hold(f,0,8,-122,24,10,20);for(var q:List.of(p,beside)){visit(f,q,3,7);stand(f,q,q==p?.5:2.5,3,-123.5,0,0);}})
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&state(f,p,"p1")>=0,"in the pines the camera is somewhere up in the trees"));
+        for(int i=1;i<=3;i++){int n=i;seq=photograph(h,f,p,seq,"p"+i).thenExecute(()->{if(n<3)stand(f,p,.5,3,-123.5,0,0);else stand(f,p,-5.5,1,-123.5,0,60);}).thenWaitUntil(()->h.assertTrue(state(f,p,"p"+(n+1))>=0,"and another one after p"+n));}
+        photograph(h,f,p,seq,"p4")
+            .thenExecute(()->stand(f,p,-5.5,1,-123.5,0,-90))
+            .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("Lit204"),"looking straight up from the trench, the balloons light"))
+            .thenExecute(()->{var company=SharedVignettes.together(P);var with=beside.getGameProfile().getName();var not=yard.getGameProfile().getName();
+                for(boolean before:new boolean[]{true,false}){var line=company.coda(f.data(),p.getUUID(),"looked_up_from_the_trench",before?List.of(with):List.of(),before?List.of():List.of(with));
+                    h.assertTrue(line.contains(with)&&line.contains("between the trees")&&!line.contains("before me")&&!line.contains("in the yard"),"the one beside them was there with them: "+line);}
+                var both=company.coda(f.data(),p.getUUID(),"looked_up_from_the_trench",List.of(),List.of(with,not));
+                h.assertTrue(both.contains(with+" was between the trees")&&both.contains(not+" was still in the yard"),"and the one on the porch was not: "+both);
+                PolaroidTrail.clearAll();})
+            .thenIdle(10)
+            .thenExecute(()->h.assertTrue(PolaroidSite.canopyBalloons().stream().anyMatch(at->PolaroidBlock.is(f.out.getBlockState(f.base(P).offset(at)),PolaroidBlock.Kind.BALLOON)),"after a stop too the balloons are lit for whoever has looked up"))
+            .thenIdle(1).thenSucceed();
+    }
+    @AfterBatch(batch="polaroid_together") public static void togetherDone(ServerLevel l){close();}
 }

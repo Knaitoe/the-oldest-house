@@ -16,6 +16,7 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.*;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.*;
 import net.minecraft.sounds.SoundEvent;
@@ -62,6 +63,8 @@ import org.joml.Vector3f;
 public final class PolaroidTrail {
     private PolaroidTrail(){}
     public static final LabyrinthPlace PLACE=LabyrinthPlace.POLAROID_TRAIL;
+    /** 0.4.830: how many walk the same trail, and for how long the power stays off in the cinema when somebody is still at their film. */
+    public static final int PARTY=4,OUT=100;
     /** The flash charges for this long (the glint), and the photograph is left this long after it. */
     public static final int CHARGE=30,DEVELOP=600;
     /** How close to the photographed spot, and how straight the look back must be. */
@@ -128,8 +131,23 @@ public final class PolaroidTrail {
         var door=b.offset(PolaroidSite.FIRE_EXIT);var s=l.getBlockState(door);
         if(s.getBlock() instanceof DoorBlock d&&s.getValue(DoorBlock.OPEN)!=((mask&FIRE_EXIT)!=0))d.setOpen(null,l,s,door,(mask&FIRE_EXIT)!=0);
     }
+    /** Opens a way on, and shuts none: somebody may have gone through it. */
+    private static void open(ServerLevel l,BlockPos b,int mask){gates(l,b,mask|standing(l,b));}
+    /** The ways on that stand open. */
+    private static int standing(ServerLevel l,BlockPos b){
+        var door=l.getBlockState(b.offset(PolaroidSite.FIRE_EXIT));
+        return (shows(l,b.offset(PolaroidSite.CULVERT_X0,0,PolaroidSite.GRATE_Z))?GRATE:0)|(shows(l,b.offset(PolaroidSite.HATCH))?HATCH:0)|(door.getBlock() instanceof DoorBlock&&door.getValue(DoorBlock.OPEN)?FIRE_EXIT:0);
+    }
+    /** The ways on that lie behind whoever stands here. */
+    private static int passed(Vec3 r){
+        if(r.z<=PolaroidSite.PINES_Z||r.z<=PolaroidSite.HALL_Z&&r.x>=PolaroidSite.FIRE_EXIT.getX())return GRATE|HATCH|FIRE_EXIT;
+        if(r.z<PolaroidSite.CRAWL_Z0||r.z<PolaroidSite.CRAWL_Z1&&r.y<PolaroidSite.HATCH.getY())return GRATE|HATCH;
+        return r.z<PolaroidSite.GRATE_Z?GRATE:0;
+    }
+    private static boolean shows(ServerLevel l,BlockPos at){var s=l.getBlockState(at);return s.is(PolaroidRegistry.FITTING.get())&&s.getValue(PolaroidBlock.STAGE)==1;}
     static void stage(ServerLevel l,BlockPos at,int stage){var s=l.getBlockState(at);if(s.is(PolaroidRegistry.FITTING.get())&&s.getValue(PolaroidBlock.STAGE)!=stage)l.setBlock(at,s.setValue(PolaroidBlock.STAGE,stage),F);}
-    static int openFor(MinecraftServer s,BlockPos b){int mask=0;for(var q:scene(s,b))mask|=own(q).getInt("Gates204");return mask;}
+    /** The ways on that are open to whoever is here: what they have opened, and what they have come through. */
+    static int openFor(MinecraftServer s,BlockPos b){int mask=0;for(var q:scene(s,b))mask|=own(q).getInt("Gates204")|passed(rel(q,b));return mask;}
 
     // ------------------------------------------------------------------------------------------------ arrival
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
@@ -137,16 +155,21 @@ public final class PolaroidTrail {
         // An unfinished visit starts again from its beginning; what an earlier visit opened stays open for this reader.
         if(own.getInt("Beat")<visit)clearVisit(p,b,own,visit);
         own.putInt("CrawlTicks204",0);
-        var l=p.serverLevel();int mask=own.getInt("Gates204");for(var q:scene(p.server,b))if(q!=p)mask|=own(q).getInt("Gates204");gates(l,b,mask);
+        var l=p.serverLevel();if(Chunks.all(l,IndianLakeRooms.bounds(b,PLACE)))open(l,b,own.getInt("Gates204"));
         if(visit==1&&own.getInt("Beat")<1)josh(p,own,"start",null,null);
     }
-    /** Takes away what a visit left (its photographs, its balloons, the cinema's state) so it can be walked again. */
+    /** Takes away what a visit left (its photographs, its balloons, the cinema's state) so it can be walked again. 0.4.830: this reader's own, and nothing of anybody else's (lift, settle). */
     static void clearVisit(ServerPlayer p,BlockPos b,CompoundTag own,int visit){
-        var l=p.serverLevel();var list=shots(own);var keep=new ListTag();
-        for(int i=0;i<list.size();i++){var t=list.getCompound(i);var s=shot(t.getString("Id"));if(s!=null&&s.visit()==visit){clearDrop(l,b,s);continue;}keep.add(t);}
-        own.put("Shots204",keep);
-        if(visit==3){cinema(l,b,false);own.putBoolean("Projector204",false);own.putInt("Sil204",0);}
+        var list=shots(own);var keep=new ListTag();var gone=new ArrayList<Shot>();
+        for(int i=0;i<list.size();i++){var t=list.getCompound(i);var s=shot(t.getString("Id"));if(s!=null&&s.visit()==visit){gone.add(s);continue;}keep.add(t);}
+        own.put("Shots204",keep);for(var s:gone)lift(p,b,own,s);
+        if(visit==3){own.putBoolean("Projector204",false);own.putInt("Sil204",0);}
         own.putLong("LastFlash204",0);
+    }
+    /** What lay under this balloon is gone, unless there is somebody else's there too: readers photographed in the same place share the spot. The record of the reader this is about is given with it: it is not saved yet. */
+    private static void lift(ServerPlayer p,BlockPos b,CompoundTag mine,Shot s){
+        for(var q:scene(p.server,b))if(state(q==p?mine:own(q),s.id())==2)return;
+        clearDrop(p.serverLevel(),b,s);
     }
     static void clearDrop(ServerLevel l,BlockPos b,Shot s){
         var at=b.offset(s.drop());if(PolaroidBlock.is(l.getBlockState(at),PolaroidBlock.Kind.PHOTO))l.setBlock(at,Blocks.AIR.defaultBlockState(),F);
@@ -163,7 +186,8 @@ public final class PolaroidTrail {
             case BALLOON->{sound(l,Vec3.atCenterOf(b.offset(rel)),PolaroidRegistry.BALLOON.get(),.6F,1.2F);cue(p,"A yellow balloon on a string, tied off on something under it.");return true;}
             case BOWL->{cue(p,"A ceramic cat bowl with a name painted round the rim. The water in it is fresh.");return true;}
             case CLOTHES->{cue(p,"Sheets off somebody's line, men's shirts, a child's coat. Flattened, slept on. One of the shirts is the same as the one you had on, on the porch.");return true;}
-            case SEAT->{cue(p,s.getValue(PolaroidBlock.STAGE)==2?"Someone is sitting here. You do not look at their face.":"Velvet, worn shiny. The seat is warm.");return true;}
+            case SEAT->{boolean theirs=b.offset(rel).equals(sat(b,own));if(theirs)SITTER.remove(p.getUUID()); // a hand on it has them see it as it is, for a moment
+                cue(p,theirs?"Someone is sitting here. You do not look at their face.":"Velvet, worn shiny. The seat is warm.");return true;}
             case PROJECTOR->{return true;}
             case RAFT->{cue(p,"Pallets nailed together, half a raft. Somebody's dad's nails, bent over.");return true;}
             case LUNCHBOX->{cue(p,"A child's lunchbox, empty but for a roll of film with nothing on it yet.");return true;}
@@ -175,15 +199,14 @@ public final class PolaroidTrail {
     /** A photograph picked up from under its balloon: whoever picks it up keeps it, whoever it is of. */
     static void take(ServerPlayer p,BlockPos b,BlockPos rel,CompoundTag mine){
         var l=p.serverLevel();
-        // The clicking reader's record is the one the dispatcher saves after this; everyone else's is saved here.
-        for(var q:scene(p.server,b)){var own=q==p?mine:own(q);var list=shots(own);
+        // The clicking reader's record is the one the dispatcher saves after this; everyone else's is saved here. 0.4.830: their own photograph comes first.
+        var all=scene(p.server,b);if(all.remove(p))all.addFirst(p);
+        for(var q:all){var own=q==p?mine:own(q);var list=shots(own);
             for(int i=0;i<list.size();i++){var t=list.getCompound(i);var s=shot(t.getString("Id"));
                 if(s==null||!s.drop().equals(rel)||t.getInt("State")!=2)continue;
                 t.putInt("State",3);put(own,t);
                 if(s.visit()==3)own.putInt("Collected204",own.getInt("Collected204")+1);
-                if(q!=p)save(q,own);clearDrop(l,b,s);
-                // Two readers photographed on the same visit share the spot: the other one's photograph is still there under it.
-                for(var r:scene(p.server,b)){var other=find(r==p?mine:own(r),s.id());if(r!=q&&other!=null&&other.getInt("State")==2){place(l,b,s);break;}}
+                if(q!=p)save(q,own);lift(p,b,mine,s);
                 LiteraryVignettes.give(p,photo(t.getByteArray("Frame"),s.id(),q.getGameProfile().getName()));
                 sound(l,Vec3.atCenterOf(b.offset(rel)),PolaroidRegistry.BALLOON.get(),.5F,.8F);
                 l.sendParticles(MOTE,b.getX()+rel.getX()+.5,b.getY()+rel.getY()+2.5,b.getZ()+rel.getZ()+.5,6,.2,.6,.2,0);
@@ -248,10 +271,6 @@ public final class PolaroidTrail {
             stage(l,b.offset(-1,PolaroidSite.PLATEAU,PolaroidSite.rowZ(i)),0);stage(l,b.offset(1,PolaroidSite.PLATEAU,PolaroidSite.rowZ(i)),0);}
         stage(l,b.offset(PolaroidSite.EXIT_SIGN),0);
     }
-    static void sit(ServerLevel l,BlockPos b,int from,int to){
-        stage(l,b.offset(PolaroidSite.SITTER_X,PolaroidSite.PLATEAU,PolaroidSite.rowZ(from)),0);
-        stage(l,b.offset(PolaroidSite.SITTER_X,PolaroidSite.PLATEAU,PolaroidSite.rowZ(to)),2);
-    }
     /** The flash itself, at the end of its charge: caught, or a photograph of the reader from where he is. */
     static void flash(ServerPlayer p,BlockPos b,CompoundTag own,CompoundTag t,Shot s){
         var l=p.serverLevel();var node=at(b,s.node());
@@ -296,10 +315,10 @@ public final class PolaroidTrail {
         t.putInt("State",4);put(own,t);
         var spot=who.position();
         switch(s.id()){
-            case "creek"->{own.putInt("Gates204",own.getInt("Gates204")|GRATE);gates(l,b,openFor(p.server,b)|own.getInt("Gates204"));finishVisit(own,1);
+            case "creek"->{own.putInt("Gates204",own.getInt("Gates204")|GRATE);open(l,b,GRATE);finishVisit(own,1);
                 josh(p,own,"creek",spot,PolaroidSite.at(b,-13.5,1,-37.5));cue(who,"Somewhere inside the culvert a latch lifts.");}
             case "bowl"->{arm(p,own,"clothes",100);josh(p,own,"bowl",spot,PolaroidSite.at(b,-5,3.3,-56));}
-            case "clothes"->{own.putInt("Gates204",own.getInt("Gates204")|HATCH);gates(l,b,openFor(p.server,b)|own.getInt("Gates204"));finishVisit(own,2);
+            case "clothes"->{own.putInt("Gates204",own.getInt("Gates204")|HATCH);open(l,b,HATCH);finishVisit(own,2);
                 josh(p,own,"clothes",spot,PolaroidSite.at(b,-11.5,2.6,-56.5));cue(who,"Under the clay, a bolt draws back.");}
             default->{}
         }
@@ -309,20 +328,72 @@ public final class PolaroidTrail {
     // ------------------------------------------------------------------------------------------------ every tick
     private static final Map<Long,Set<UUID>> PRESENT=new HashMap<>();
     private static final Map<UUID,long[]> HALL=new HashMap<>();
+    /** 0.4.830: the copies whose company is all new, until their ground is there to be set for it; when the power comes on again in a cinema where somebody has turned round; and the seat each reader is shown the one behind them in. */
+    private static final Set<Long> UNSET=new HashSet<>();
+    private static final Map<Long,Long> DARK=new HashMap<>();
+    private static final Map<UUID,BlockPos> SITTER=new HashMap<>();
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){
         var s=e.getServer();long tick=s.getTickCount();
         if(tick%2==0)echoes(s);
         if(tick%5!=0)return;
-        var copies=new HashMap<Long,List<ServerPlayer>>();
+        var copies=new LinkedHashMap<Long,List<ServerPlayer>>();
         for(var p:s.getPlayerList().getPlayers()){
             if(!LiteraryVignettes.participant(p))continue;
-            if(inside(p)){var b=base(p);if(b==null)continue;copies.computeIfAbsent(b.asLong(),k->new ArrayList<>()).add(p);var own=own(p);if(reader(p,b,own))save(p,own);}
+            if(inside(p)){var b=base(p);if(b!=null)copies.computeIfAbsent(b.asLong(),k->new ArrayList<>()).add(p);}
             else if(tick%20==0&&p.level().dimension().equals(HouseDimensions.INTERIOR))away(p,tick);
         }
-        for(var entry:copies.entrySet())if(tick%10==0)motes(s,BlockPos.of(entry.getKey()),entry.getValue());
-        for(var it=PRESENT.entrySet().iterator();it.hasNext();){var t=it.next();if(!copies.containsKey(t.getKey())){reset(s,BlockPos.of(t.getKey()));it.remove();}}
-        for(var entry:copies.entrySet()){var ids=new HashSet<UUID>();for(var p:entry.getValue())ids.add(p.getUUID());PRESENT.put(entry.getKey(),ids);}
+        for(var it=PRESENT.keySet().iterator();it.hasNext();){long at=it.next();if(!copies.containsKey(at)){var b=BlockPos.of(at);var l=s.getLevel(NovelRooms.dimension(PLACE));if(l!=null&&Chunks.here(l,b))reset(l,b,0);UNSET.remove(at);DARK.remove(at);it.remove();}}
+        SITTER.keySet().removeIf(id->PRESENT.values().stream().noneMatch(ids->ids.contains(id)));
+        for(var entry:copies.entrySet()){
+            long at=entry.getKey();var b=BlockPos.of(at);var readers=entry.getValue();var l=readers.getFirst().serverLevel();
+            var ids=new HashSet<UUID>();for(var p:readers)ids.add(p.getUUID());
+            // Nobody of those here now was here a moment ago, or the server has just started: what stands here is nobody's.
+            var was=PRESENT.put(at,ids);if(was==null||Collections.disjoint(was,ids))UNSET.add(at);
+            boolean whole=tick%20==0;
+            if(UNSET.contains(at)&&Chunks.all(l,IndianLakeRooms.bounds(b,PLACE))){reset(l,b,openFor(s,b));UNSET.remove(at);DARK.remove(at);whole=true;}
+            var records=new ArrayList<CompoundTag>();
+            for(var p:readers){var own=own(p);if(reader(p,b,own))save(p,own);records.add(own);showSitter(p,sat(b,own),tick%20==0);}
+            if(!UNSET.contains(at))settle(l,b,readers,records,tick,whole);
+        }
     }
+    /**
+     * 0.4.830: what stands in a copy follows from whoever is in it: a photograph lies there for as long as it is waiting for one of them, the balloons in the branches are lit once
+     * one of them has looked up, and the projector runs while anybody is still at their film. One reader's visit had put all of that away for everybody, and whoever left the game in
+     * the middle of theirs came back to a trail with nothing in it.
+     */
+    private static void settle(ServerLevel l,BlockPos b,List<ServerPlayer> readers,List<CompoundTag> records,long tick,boolean whole){
+        boolean film=false,lit=false;int mask=0;var lying=new HashSet<String>();
+        for(int i=0;i<records.size();i++){var own=records.get(i);film|=own.getBoolean("Projector204");lit|=own.getBoolean("Lit204");mask|=own.getInt("Gates204")|passed(rel(readers.get(i),b));for(var s:SHOTS)if(state(own,s.id())==2)lying.add(s.id());}
+        if(running(l,b)&&!film)cinema(l,b,false);
+        if(film&&!running(l,b)&&!out(l,b)){
+            projector(l,b);
+            if(DARK.remove(b.asLong())!=null)for(int i=0;i<readers.size();i++)if(records.get(i).getBoolean("Projector204"))cue(readers.get(i),"The power comes back, and the projector clatters on again behind you.");
+        }
+        if(tick%40==0&&running(l,b))sound(l,PolaroidSite.at(b,.5,9.5,-70.5),PolaroidRegistry.PROJECTOR.get(),.5F,1F);
+        if(tick%10==0)motes(l,b,readers);
+        if(!whole)return;
+        for(var s:SHOTS)if(PolaroidBlock.is(l.getBlockState(b.offset(s.drop())),PolaroidBlock.Kind.PHOTO)!=lying.contains(s.id())){if(lying.contains(s.id()))place(l,b,s);else clearDrop(l,b,s);}
+        open(l,b,mask);if(lit)balloons(l,b);
+    }
+    /** Whether the projector is on; whether the power is still out; and the projector, clattering on. */
+    private static boolean running(ServerLevel l,BlockPos b){return shows(l,b.offset(PolaroidSite.PROJECTOR));}
+    private static boolean out(ServerLevel l,BlockPos b){return l.getGameTime()<DARK.getOrDefault(b.asLong(),0L);}
+    private static void projector(ServerLevel l,BlockPos b){cinema(l,b,true);sound(l,PolaroidSite.at(b,.5,9.5,-70.5),PolaroidRegistry.PROJECTOR.get(),1F,1F);}
+    /** The seat the one behind is in for this reader, while their film runs. */
+    private static @Nullable BlockPos sat(BlockPos b,CompoundTag own){return own.getBoolean("Projector204")?b.offset(PolaroidSite.SITTER_X,PolaroidSite.PLATEAU,PolaroidSite.rowZ(own.getInt("Sil204"))):null;}
+    /**
+     * The one behind, shown to the reader whose film it is and to nobody else: the seat itself is empty. Two of them had sat there for everybody, one for each film, and a friend further
+     * on had them seem to come forward and go back. Shown again every second, for ground that has been sent anew.
+     */
+    private static void showSitter(ServerPlayer p,@Nullable BlockPos at,boolean again){
+        var l=p.serverLevel();var was=SITTER.get(p.getUUID());
+        if(was!=null&&!was.equals(at)){SITTER.remove(p.getUUID());p.connection.send(new ClientboundBlockUpdatePacket(l,was));}
+        if(at==null||at.equals(was)&&!again||!Chunks.here(l,at))return;
+        var seat=l.getBlockState(at);if(!PolaroidBlock.is(seat,PolaroidBlock.Kind.SEAT))return;
+        SITTER.put(p.getUUID(),at);p.connection.send(new ClientboundBlockUpdatePacket(at,seat.setValue(PolaroidBlock.STAGE,2)));
+    }
+    /** Fifty yellow balloons in the branches, all lit. */
+    private static void balloons(ServerLevel l,BlockPos b){for(var at:PolaroidSite.canopyBalloons()){var pos=b.offset(at);if(l.getBlockState(pos).isAir())l.setBlock(pos,PolaroidBlock.of(PolaroidBlock.Kind.BALLOON,Direction.NORTH,1),F);}}
     /** One reader, every five ticks: their visit's triggers, their shots' clock, and every sightline to look back down. */
     static boolean reader(ServerPlayer p,BlockPos b,CompoundTag own){
         var l=p.serverLevel();long now=l.getGameTime();var r=rel(p,b);int visit=own.getInt("Visit");boolean open=own.getInt("Beat")<visit&&visit>=1&&visit<=4;
@@ -362,11 +433,10 @@ public final class PolaroidTrail {
     static boolean cinemaVisit(ServerPlayer p,BlockPos b,CompoundTag own,Vec3 r,long now){
         var l=p.serverLevel();boolean dirty=false;
         boolean hall=r.y>=2.5&&r.z<=PolaroidSite.HALL_Z&&r.z>=PolaroidSite.CINEMA_Z0&&Math.abs(r.x)<=14;
-        if(hall&&!own.getBoolean("Projector204")){own.putBoolean("Projector204",true);own.putInt("Sil204",0);cinema(l,b,true);sit(l,b,0,0);
-            sound(l,PolaroidSite.at(b,.5,9.5,-70.5),PolaroidRegistry.PROJECTOR.get(),1F,1F);josh(p,own,"cinema",null,null);cue(p,"The projector clatters on behind you. Someone is sitting alone in the back row.");dirty=true;}
+        if(hall&&!own.getBoolean("Projector204")&&!out(l,b)){own.putBoolean("Projector204",true);own.putInt("Sil204",0);boolean on=running(l,b);if(!on)projector(l,b);
+            josh(p,own,"cinema",null,null);cue(p,(on?"The projector is running behind you.":"The projector clatters on behind you.")+" Someone is sitting alone in the back row.");dirty=true;}
         if(!own.getBoolean("Projector204"))return dirty;
-        if(now%40==0)sound(l,PolaroidSite.at(b,.5,9.5,-70.5),PolaroidRegistry.PROJECTOR.get(),.5F,1F);
-        boolean front=hall&&r.z<=PolaroidSite.FRONT_Z;
+        boolean front=hall&&r.z<=PolaroidSite.FRONT_Z&&running(l,b);
         int fired=0;for(String id:List.of("c1","c2","c3","c4"))if(state(own,id)>=1)fired++;
         if(front&&find(own,"c1")==null){arm(p,own,"c1",40);dirty=true;}
         else if(fired>=1&&fired<4&&find(own,"c"+(fired+1))==null&&now-own.getLong("LastFlash204")>=200&&front){arm(p,own,"c"+(fired+1),20);dirty=true;}
@@ -374,13 +444,12 @@ public final class PolaroidTrail {
         int sil=own.getInt("Sil204");int want=SITTER_ROWS[Math.min(4,fired)];
         boolean allTaken=true;for(String id:List.of("c1","c2","c3","c4"))if(state(own,id)<3)allTaken=false;
         if(fired==4&&!allTaken)want=SITTER_ROWS[3];
-        if(want!=sil&&!looking(p,sitter(b,sil).add(0,1.1,0),.8)){sit(l,b,sil,want);own.putInt("Sil204",want);sil=want;dirty=true;}
+        if(want!=sil&&!looking(p,sitter(b,sil).add(0,1.1,0),.8)){own.putInt("Sil204",want);sil=want;dirty=true;}
         if(allTaken&&sil==SITTER_ROWS[4]&&looking(p,sitter(b,sil).add(0,1.1,0),LOOK)){
-            // Turning round to face them: the power goes, and the fire exit opens.
-            cinema(l,b,false);stage(l,b.offset(PolaroidSite.EXIT_SIGN),0);
+            // Turning round to face them: the power goes, and the fire exit opens. 0.4.830: for a friend whose film is not over yet it comes on again (settle).
+            cinema(l,b,false);DARK.put(b.asLong(),now+OUT);
             for(int i=0;i<PolaroidSite.ROWS.length();i++){stage(l,b.offset(-1,PolaroidSite.PLATEAU,PolaroidSite.rowZ(i)),1);stage(l,b.offset(1,PolaroidSite.PLATEAU,PolaroidSite.rowZ(i)),1);}
-            stage(l,b.offset(PolaroidSite.SITTER_X,PolaroidSite.PLATEAU,PolaroidSite.rowZ(sil)),0);
-            own.putBoolean("Projector204",false);own.putInt("Gates204",own.getInt("Gates204")|FIRE_EXIT);gates(l,b,openFor(p.server,b)|own.getInt("Gates204"));finishVisit(own,3);
+            own.putBoolean("Projector204",false);own.putInt("Gates204",own.getInt("Gates204")|FIRE_EXIT);open(l,b,FIRE_EXIT);finishVisit(own,3);
             sound(l,p.position(),PolaroidRegistry.POWER.get(),1F,1F);
             josh(p,own,"power",p.position().add(0,0,1),PolaroidSite.at(b,15,4,-97));cue(p,"You turn round. The seat behind you is empty, and the power goes.");dirty=true;
         }
@@ -395,8 +464,10 @@ public final class PolaroidTrail {
         if(state(own,"p4")>=3&&trenchA(r)&&p.getXRot()<-80&&!own.getBoolean("Lit204")){
             // Looking straight up from the trench: the beam goes up into the branches, and fifty balloons light.
             own.putBoolean("Lit204",true);
+            // 0.4.830: who else stood between the trees then, for the album (CoopAccounts.TRAIL).
+            var with=new ListTag();for(var q:scene(p.server,b))if(q!=p&&rel(q,b).z<=PolaroidSite.PINES_Z)with.add(StringTag.valueOf(q.getGameProfile().getName()));own.put(PolaroidTexts.WITH,with);
             var eye=p.getEyePosition();for(double y=0;y<16;y+=.4)l.sendParticles(MOTE,eye.x,eye.y+y,eye.z,1,.04,.04,.04,0);
-            for(var at:PolaroidSite.canopyBalloons()){var pos=b.offset(at);if(l.getBlockState(pos).isAir())l.setBlock(pos,PolaroidBlock.of(PolaroidBlock.Kind.BALLOON,Direction.NORTH,1),F);}
+            balloons(l,b);
             sound(l,eye,PolaroidRegistry.CLICK.get(),1F,.6F);sound(l,eye,PolaroidRegistry.BALLOON.get(),1F,.7F);
             finishVisit(own,4);LiteraryVignettes.ready(p,PLACE,own,"looked_up_from_the_trench");
             LiteraryVignettes.reward(p,PLACE,own,"Walkie",new ItemStack(PolaroidRegistry.WALKIE.get()));
@@ -411,16 +482,15 @@ public final class PolaroidTrail {
         var r=rel(p,b);return r.y>=1.9&&r.y<4&&r.z<=-39.3&&r.z>=PolaroidSite.CRAWL_Z0&&r.x>=PolaroidSite.CRAWL_X0&&r.x<PolaroidSite.CRAWL_X1+1;
     }
     /** Dust drifting in the projector's beam. */
-    static void motes(MinecraftServer s,BlockPos b,List<ServerPlayer> readers){
-        boolean on=false;for(var p:readers)on|=own(p).getBoolean("Projector204");if(!on)return;
-        var l=readers.get(0).serverLevel();var from=PolaroidSite.at(b,.5,9.5,-71);var to=PolaroidSite.at(b,.5,8,-100.5);var rnd=l.getRandom();
+    static void motes(ServerLevel l,BlockPos b,List<ServerPlayer> readers){
+        if(!running(l,b))return;
+        var from=PolaroidSite.at(b,.5,9.5,-71);var to=PolaroidSite.at(b,.5,8,-100.5);var rnd=l.getRandom();
         for(int i=0;i<6;i++){double k=rnd.nextDouble();var at=from.add(to.subtract(from).scale(k));for(var p:readers)l.sendParticles(p,MOTE,true,at.x,at.y,at.z,1,.4*k,.3*k,.2,0);}
     }
-    /** An empty copy is set for its next reader: no photographs, no balloons, everything shut, the projector off. */
-    static void reset(MinecraftServer s,BlockPos b){
-        var l=s.getLevel(NovelRooms.dimension(PLACE));if(l==null||!Chunks.here(l,b))return;
+    /** A copy is set for whoever comes next: no photographs, no balloons, every way on shut but those that are open to them, the projector off. What is theirs is put back at once (settle). */
+    static void reset(ServerLevel l,BlockPos b,int mask){
         for(var shot:SHOTS)clearDrop(l,b,shot);
-        gates(l,b,0);cinema(l,b,false);
+        gates(l,b,mask);cinema(l,b,false);
         for(var at:PolaroidSite.canopyBalloons()){var pos=b.offset(at);if(PolaroidBlock.is(l.getBlockState(pos),PolaroidBlock.Kind.BALLOON))l.setBlock(pos,Blocks.AIR.defaultBlockState(),F);}
     }
     /** Out in the House, until they finish: now and then a photograph of them from behind is in their pocket. */
@@ -437,5 +507,5 @@ public final class PolaroidTrail {
         HousePackets.send(p,new PolaroidFlashPayload(6,.6F));p.serverLevel().playSound(null,p.blockPosition(),PolaroidRegistry.CLICK.get(),SoundSource.AMBIENT,.5F,1F);
         cue(p,"Somewhere behind you, a click. There is a photograph in your pocket that you did not put there.");
     }
-    public static void clearAll(){ECHO.clear();PRESENT.clear();HALL.clear();}
+    public static void clearAll(){ECHO.clear();PRESENT.clear();HALL.clear();UNSET.clear();DARK.clear();SITTER.clear();}
 }

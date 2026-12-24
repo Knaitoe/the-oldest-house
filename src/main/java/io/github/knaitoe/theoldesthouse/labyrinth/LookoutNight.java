@@ -11,6 +11,9 @@ import net.minecraft.core.*;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.*;
@@ -53,6 +56,10 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * tier, the blinds, the power and the tarps are the tower's, and any reader's look raises the one tier. Each reader's own
  * record keeps what they did. A night's events are for the reader whose night it is (the first reader in, by their own
  * visit); anyone else in the tower keeps them company and is not credited for it.
+ *
+ * <p>0.4.830: up to {@link #PARTY} keep one watch. Each had been given a tower of their own. When the last of those whose night
+ * it is has gone, whoever is left comes to one of their own ({@link #unkept}); what a friend went off with is back where it was
+ * ({@link #strays}); and there is a moment to hear where it whistles from before a look counts ({@link #HEARD}).
  */
 @EventBusSubscriber(modid=TheOldestHouse.MOD_ID)
 public final class LookoutNight {
@@ -60,7 +67,11 @@ public final class LookoutNight {
     public static final LabyrinthPlace PLACE=LabyrinthPlace.WHISTLERS;
     public static final String STATE="lookout_0202";
     /** How long a whistle lasts, how often it sounds within that, and how close a look has to be to count (the dot of the look on the wall's outward direction). */
-    public static final int WHISTLE_TICKS=100,WHISTLE_EVERY=20,STAIR_TICKS=60;
+    public static final int WHISTLE_TICKS=100,WHISTLE_EVERY=20,STAIR_TICKS=90;
+    /** 0.4.830: how long it has whistled before a look toward it counts, or standing up on the stair. With four in the cab somebody always happens to be looking that way when it starts. */
+    public static final int HEARD=30;
+    /** How many keep one watch together. */
+    public static final int PARTY=4;
     public static final double LOOK_DOT=.64,LOOK_DOWN=45;
     /** The tier backs off by one after this long without a look. */
     public static final int TIER_EASE=900;
@@ -71,6 +82,8 @@ public final class LookoutNight {
     public static final int TURNS=4,TURN_WINDOW=120,FROST_EVERY=200;
     /** The third night's six whistles, by wall (north, east, west, north, west, east), and the gap before each. */
     public static final int[] ROTATION={0,1,3,0,3,1};public static final int PHASE_GAP=120,PHASE_TICKS=160;
+    /** 0.4.830: how long a night goes on for whoever is left when the last of those whose own it was has gone. After that they come to one of their own. */
+    public static final int UNKEPT=600;
     private static final int F=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
     private static final Map<Long,Set<UUID>> PRESENT=new HashMap<>();
 
@@ -90,8 +103,8 @@ public final class LookoutNight {
         var t=tower(l.getServer(),b);t.putInt("TtyLit",t.getInt("Clock")+40);t.putString("LastTape",line);tower(l.getServer(),b,t);
     }
     private static final Map<UUID,Long> QUIET=new HashMap<>();
-    /** 0.4.767: forgotten when the server stops (LiteraryVignettes.stopped); these hold the stopped world's clock. */
-    public static void clearAll(){QUIET.clear();}
+    /** 0.4.767: forgotten when the server stops (LiteraryVignettes.stopped); these hold the stopped world's clock. 0.4.830: and its towers, which the next world had set again on its own ground. */
+    public static void clearAll(){QUIET.clear();PRESENT.clear();}
     private static void quiet(ServerPlayer p,int ticks){QUIET.put(p.getUUID(),p.serverLevel().getGameTime()+ticks);}
     private static boolean barFree(ServerPlayer p){return p.serverLevel().getGameTime()>=QUIET.getOrDefault(p.getUUID(),0L);}
     static void sound(ServerLevel l,Vec3 at,SoundEvent s,float volume,float pitch){l.playSound(null,at.x,at.y,at.z,s,SoundSource.AMBIENT,volume,pitch);}
@@ -136,7 +149,11 @@ public final class LookoutNight {
         var s=l.getServer();var t=tower(s,b);
         var readers=all.stream().filter(LiteraryVignettes::participant).toList();
         if(readers.isEmpty())return;
+        // 0.4.830: a server that has just started has kept what was done up here, and who was here. For anybody else it is another evening.
+        if(!PRESENT.containsKey(b.asLong())&&t.getInt("Night")!=0&&readers.stream().noneMatch(p->was(t,p)))again(l,b,t,readers);
         if(t.getInt("Night")==0)begin(l,b,t,readers);
+        if(s.getTickCount()%20==0){unkept(l,b,t,readers);strays(l,b,t);}
+        var who=new ListTag();for(var p:readers)who.add(NbtUtils.createUUID(p.getUUID()));t.put("Who",who);
         int night=t.getInt("Night");
         boolean started=t.getBoolean("Started");
         if(!started){for(var p:readers)if(night==4?inVoidCab(p,b):inMainCab(p,b)){started=true;t.putBoolean("Started",true);break;}}
@@ -168,6 +185,42 @@ public final class LookoutNight {
         voidLights(l,b,night==4);
         for(var c:LookoutTower.TRAPDOORS)l.setBlock(b.offset(c.getX(),c.getY(),LookoutTower.VZ+(c.getZ()-LookoutTower.CZ)),LookoutBlock.of(LookoutBlock.Kind.HATCH,Direction.NORTH,0),F);
         LookoutTower.clearWindows(l,b,LookoutTower.VZ);
+    }
+    private static boolean was(CompoundTag t,ServerPlayer p){for(var id:t.getList("Who",Tag.TAG_INT_ARRAY))if(NbtUtils.loadUUID(id).equals(p.getUUID()))return true;return false;}
+    /** The tower put in order with somebody in it, for a night of their own. */
+    private static void again(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> readers){
+        for(var p:readers)if(inVoid(p,b)||inMainCab(p,b)){
+            HousePackets.send(p,new HouseFadePayload(0,20,30));cue(p,"The lamp goes out. When it comes on again the cab has been put in order, and it is another evening.");
+            if(inVoid(p,b)){var w=at(b,LookoutTower.CAB_WAKE);p.teleportTo(l,w.x,w.y,w.z,0,0);p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;p.connection.resetPosition();}
+        }
+        var here=new HashSet<UUID>();for(var p:readers)here.add(p.getUUID());
+        reset(l,b,here);for(var key:List.copyOf(t.getAllKeys()))t.remove(key);begin(l,b,t,readers);
+    }
+    /**
+     * 0.4.830: a night is for those whose own it is. When the last of them has gone and stays away, whoever is left comes to one of their own; and so, at once, does the first
+     * to come up who has one, where there was only somebody who has kept all four. They had been left in a tower where nothing was to come any more.
+     */
+    private static void unkept(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> readers){
+        if(!keepers(t,readers).isEmpty()||readers.stream().allMatch(p->done(own(p)))){t.remove("Unkept");return;}
+        int gone=t.getInt("Unkept")+20;t.putInt("Unkept",gone);if(t.getInt("Night")<0||gone>UNKEPT)again(l,b,t,readers);
+    }
+    /**
+     * 0.4.830: the crank and the tarps stay in the tower, and whoever leaves has them taken from their pack ({@link #strip}). One that is nowhere in the place any more, gone
+     * with a friend or over the rail and under the snow, is found where it was found first: there are two tarps, and there are not three.
+     */
+    private static void strays(ServerLevel l,BlockPos b,CompoundTag t){
+        var place=IndianLakeRooms.bounds(b,PLACE);
+        if(t.getBoolean("Crank")&&StoryThings.count(l,place,s->s.is(LookoutRegistry.CRANK_ITEM.get()))==0){t.putBoolean("Crank",false);LookoutTower.stage(l,b,LookoutTower.CRANK_HOOK,0);}
+        if(t.getInt("Night")!=3)return;
+        int tarps=StoryThings.count(l,place,s->s.is(LookoutRegistry.TARP_ITEM.get()));
+        for(int w=0;w<4;w++)if(LookoutTower.wall(l,b,w,LookoutTower.CZ)==LookoutBlock.Kind.TARP)tarps++;
+        for(var at:LookoutTower.TARPS)if(LookoutBlock.is(l.getBlockState(b.offset(at)),LookoutBlock.Kind.TARP_PILE))tarps++;
+        for(var at:LookoutTower.TARPS)if(tarps<LookoutTower.TARPS.size()&&l.getBlockState(b.offset(at)).isAir()){LookoutTower.kind(l,b,at,LookoutBlock.Kind.TARP_PILE,Direction.NORTH,0);tarps++;}
+    }
+    /** 0.4.830: whether the watch is over: a night kept to its end, or lost with the glass. It is set again when everyone has left the tower; whoever comes before that is given another. */
+    static boolean closed(MinecraftServer s,@Nullable BlockPos b){
+        if(b==null||!PRESENT.containsKey(b.asLong()))return false;var t=tower(s,b);if(t.getBoolean("Over"))return true;int step=t.getInt("Step");
+        return switch(t.getInt("Night")){case 1->step>=10;case 2->step>=4;case 3->step>=ROTATION.length+2;case 4->t.getBoolean("Locked");default->false;};
     }
     static void power(ServerLevel l,BlockPos b,boolean on){
         LookoutTower.stage(l,b,LookoutTower.LAMP,on?0:1);LookoutTower.stage(l,b,LookoutTower.TELEPRINTER,on?0:2);LookoutTower.stage(l,b,LookoutTower.STOVE,on?0:1);
@@ -251,7 +304,7 @@ public final class LookoutNight {
 
     // ------------------------------------------------------------------------------------------------ the whistle
     static void startWhistle(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> readers,int wall){
-        t.putInt("Wall",wall);t.putInt("LastWall",wall);t.putInt("WhistleEnd",t.getInt("Clock")+WHISTLE_TICKS);t.putBoolean("Failed",false);t.putInt("WhistleNext",t.getInt("Clock"));
+        t.putInt("Wall",wall);t.putInt("LastWall",wall);t.putInt("WhistleAt",t.getInt("Clock"));t.putInt("WhistleEnd",t.getInt("Clock")+WHISTLE_TICKS);t.putBoolean("Failed",false);t.putInt("WhistleNext",t.getInt("Clock"));
         LookoutTower.facing(l,b,LookoutTower.PENDULUM,LookoutTower.WALLS[wall],1);LookoutTower.stage(l,b,LookoutTower.quadrant(wall,LookoutTower.CZ),1);
         for(var p:readers){var own=own(p);if(!own.getBoolean("Hinted202")){own.putBoolean("Hinted202",true);save(p,own);cue(p,"A whistle, from the "+LookoutTower.WALL_NAMES[wall]+". Eyes on the floor. Find that wall's cord.");}}
     }
@@ -272,7 +325,7 @@ public final class LookoutNight {
             var glass=wallOutside(b,wall,5.7);l.sendParticles(ParticleTypes.SNOWFLAKE,glass.x,glass.y,glass.z,10,wall%2==0?1.2:.1,.6,wall%2==0?.1:1.2,.02);
             var kind=LookoutTower.wall(l,b,wall,LookoutTower.CZ);if(kind==LookoutBlock.Kind.PANE||kind==LookoutBlock.Kind.TORN)for(var c:LookoutTower.window(wall,LookoutTower.CZ))LookoutTower.stage(l,b,c,Math.min(3,t.getInt("Frost")+1+((clock/WHISTLE_EVERY)&1)));
         }
-        if(t.getBoolean("Failed"))return;
+        if(t.getBoolean("Failed")||clock-t.getInt("WhistleAt")<HEARD)return;
         var kind=LookoutTower.wall(l,b,wall,LookoutTower.CZ);if(!kind.open())return;
         for(var p:readers)if(inMainCab(p,b)&&looking(p,wall)){fail(l,b,t,readers,p,wall);return;}
     }
@@ -305,11 +358,11 @@ public final class LookoutNight {
         var outside=readers.stream().filter(p->!inMainCab(p,b)&&!inShed(p,b)).toList();
         if(landing>=0){
             if(clock>=t.getInt("StairEnd")){t.putInt("Stair",-1);for(var lt:LookoutTower.LANDINGS)LookoutTower.facing(l,b,LookoutTower.lantern(lt),Direction.NORTH,0);return;}
-            if(!t.getBoolean("StairFailed"))for(var p:outside)if(!p.isCrouching()){t.putBoolean("StairFailed",true);fail(l,b,t,readers,p,t.getInt("LastWall"));t.putBoolean("Failed",false);break;}
+            if(!t.getBoolean("StairFailed")&&clock>=t.getInt("StairEnd")-STAIR_TICKS+HEARD)for(var p:outside)if(!p.isCrouching()){t.putBoolean("StairFailed",true);fail(l,b,t,readers,p,t.getInt("LastWall"));t.putBoolean("Failed",false);break;}
             return;
         }
         if(!t.getBoolean("Crank")||t.getInt("Step")>=3||outside.isEmpty()||t.getInt("Wall")>=0||clock<t.getInt("NextStair"))return;
-        int k=l.getRandom().nextInt(4);var lt=LookoutTower.LANDINGS.get(k);t.putInt("Stair",k);t.putInt("StairEnd",clock+STAIR_TICKS);t.putBoolean("StairFailed",false);t.putInt("NextStair",clock+160+l.getRandom().nextInt(80));
+        int k=l.getRandom().nextInt(4);var lt=LookoutTower.LANDINGS.get(k);t.putInt("Stair",k);t.putInt("StairEnd",clock+STAIR_TICKS);t.putBoolean("StairFailed",false);t.putInt("NextStair",clock+100+STAIR_TICKS+l.getRandom().nextInt(80));
         // Toward it: the side of the frame the landing is on.
         int wall=lt.z()<LookoutTower.CZ?0:lt.x()>LookoutTower.CX?1:2;if(lt.x()<LookoutTower.CX&&lt.z()>LookoutTower.CZ)wall=3;t.putInt("LastWall",wall);
         for(var each:LookoutTower.LANDINGS)LookoutTower.facing(l,b,LookoutTower.lantern(each),LookoutTower.WALLS[wall],1);
@@ -380,7 +433,7 @@ public final class LookoutNight {
         sound(l,p.position(),net.minecraft.sounds.SoundEvents.LEVER_CLICK,.8F,1.3F);
         if(night==1){int i=t.getInt("Flare");t.putInt("Flare",-1);for(var r:keepers(t,readers)){var own=own(r);var list=own.getList("Flares202",3);if(list.size()<=i)list.add(IntTag.valueOf(bearing));own.put("Flares202",list);save(r,own);}
             tape(l,b,readers,LookoutTexts.logged(i,bearing));return;}
-        if(night==4){t.putBoolean("Locked",true);
+        if(night==4){t.putBoolean("Locked",true);did(p,"Sighted202");
             for(var c:LookoutTower.TRAPDOORS)l.setBlock(b.offset(c.getX(),c.getY(),LookoutTower.VZ+(c.getZ()-LookoutTower.CZ)),Blocks.AIR.defaultBlockState(),F);
             for(var r:readers)if(inVoid(r,b))cue(r,"000. The figure in the north tower lowers its binoculars. Under your feet the hatch has come open.");
         }
@@ -464,14 +517,16 @@ public final class LookoutNight {
             default->{return false;}
         }
     }
+    /** 0.4.830: what this reader's own hands did, for their fire log: with four on the watch there is still one crank. */
+    private static void did(ServerPlayer p,String what){var own=own(p);if(!own.getBoolean(what)){own.putBoolean(what,true);save(p,own);}}
     /** A wall's blind: down or up by its cord; a torn frame patched with a tarp, or its tarp taken off again. */
     static void blind(ServerLevel l,BlockPos b,CompoundTag t,ServerPlayer p,int wall,int cz){
         var kind=LookoutTower.wall(l,b,wall,cz);var name=LookoutTower.WALL_NAMES[wall];var readers=readers(l,b);
         var held=p.getMainHandItem();
         switch(kind){
-            case PANE->{LookoutTower.setWall(l,b,wall,cz,LookoutBlock.Kind.SHUTTER,0);sound(l,p.position(),LookoutRegistry.SHUTTER.get(),.9F,1F);cue(p,"You pull the "+name+" cord. The canvas comes down over the glass.");if(t.getInt("Night")==3)watched(l,b,t,readers,"pulled the "+name+" cord");}
+            case PANE->{if(t.getInt("Night")==1&&t.getInt("Wall")==wall)did(p,"Corded202");LookoutTower.setWall(l,b,wall,cz,LookoutBlock.Kind.SHUTTER,0);sound(l,p.position(),LookoutRegistry.SHUTTER.get(),.9F,1F);cue(p,"You pull the "+name+" cord. The canvas comes down over the glass.");if(t.getInt("Night")==3)watched(l,b,t,readers,"pulled the "+name+" cord");}
             case SHUTTER->{LookoutTower.setWall(l,b,wall,cz,LookoutBlock.Kind.PANE,Math.max(0,t.getInt("Frost")));sound(l,p.position(),LookoutRegistry.SHUTTER.get(),.7F,1.2F);cue(p,"You let the "+name+" blind roll up.");}
-            case TORN->{if(held.is(LookoutRegistry.TARP_ITEM.get())){held.shrink(1);LookoutTower.setWall(l,b,wall,cz,LookoutBlock.Kind.TARP,0);sound(l,p.position(),LookoutRegistry.SHUTTER.get(),.9F,.8F);cue(p,"You lash the tarp over the "+name+" frame.");if(t.getInt("Night")==3)watched(l,b,t,readers,"put a tarp on the "+name+" frame");}
+            case TORN->{if(held.is(LookoutRegistry.TARP_ITEM.get())){held.shrink(1);if(t.getInt("Night")==3)did(p,"Tarped202");LookoutTower.setWall(l,b,wall,cz,LookoutBlock.Kind.TARP,0);sound(l,p.position(),LookoutRegistry.SHUTTER.get(),.9F,.8F);cue(p,"You lash the tarp over the "+name+" frame.");if(t.getInt("Night")==3)watched(l,b,t,readers,"put a tarp on the "+name+" frame");}
                 else cue(p,"The "+name+" cord hangs loose. The canvas is gone. A tarp would hold the frame.");}
             case TARP->{if(held.isEmpty()){LookoutTower.setWall(l,b,wall,cz,LookoutBlock.Kind.TORN,t.getInt("Frost"));LiteraryVignettes.give(p,new ItemStack(LookoutRegistry.TARP_ITEM.get()));cue(p,"You unlash the tarp from the "+name+" frame.");if(t.getInt("Night")==3)watched(l,b,t,readers,"took the tarp off the "+name+" frame");}
                 else cue(p,"The tarp is lashed over the "+name+" frame. Take it off with an empty hand.");}

@@ -64,7 +64,7 @@ it.
 ## The rest
 
 - **The costume's gift.** While its wearer stands still for two seconds, nothing that hunts by sight takes them for prey (the
-  carcass ridge's killer is the first to honour it; `WorkPrint.unseen`).
+  carcass ridge's killer is the first to honor it; `WorkPrint.unseen`).
 - **The stained tape.** After the second viewing, once, there is a second tape in the returns bin with nothing on it but a
   ring-shaped water stain. Watched, it is snow, and once a well in a clearing. That is the Easter egg; it changes nothing.
 - **Handprints.** A reader who has heard the last call and stays watching the snow sees hands pressed to the inside of the
@@ -73,10 +73,22 @@ it.
 
 ## Multiplayer
 
-The shop is one for a party; unrelated readers have their own copies. Each reader's count, footage, viewings and phone calls
-are their own; one screen plays one viewing at a time. The House's camera stays in the shop. Two readers can finish one film
-together (one in the suit, one on the camera), and a copy passed between two readers is the only way for the count to leave one
-of them without a villager.
+The shop is one for a party of up to four; a fifth goes to a shop of their own. (That is so since 0.4.830. Until then the House's
+door gave each of them their own, whatever this page said.) Each reader's count, footage, viewings and phone calls are their own;
+one screen plays one viewing at a time. Two readers can finish one film together (one in the suit, one on the camera), and a copy
+passed between two readers is the only way for the count to leave one of them without a villager.
+
+What stands in the shop follows from whoever is in it (`WorkPrint.settle`, once a second):
+
+- *The suit.* The mannequin is dressed again, unseen, for as long as somebody there has no suit of their own. There had been one
+  suit for everybody, and a lost one was the last.
+- *The camera* is the shop's. It is back on its tripod when a friend has gone off with it and nobody is looking.
+- *The decks.* A friend's tape that has run out leaves the blank beside it where it is. Whoever leaves the game in the middle of a
+  tape has tape and blank with them when they come back, and no tape goes on playing in the next world opened.
+- *The phone* rings for each of those whose day it is, and goes on until all of them have picked up. Whoever it is not ringing for
+  is told so. After a tape it goes on ringing as well; it had been heard once.
+- *The film two of them made* is seen by both when it is spliced and run, and signed for by both: the ledger says who was in the suit
+  and who had the camera.
 
 ## Literature
 
@@ -86,7 +98,7 @@ blue pages, the continuity photographs, the cans, the sound log) are original. T
 written from the reader's record (how many times they watched, which papers they read, whether the count ran out, how they
 stopped it, who held the camera or took the copy), with a note from W. Darrow, who wore the suit, folded into it in a careful
 old hand. The Witness line, the co-op lines, the miniature note and the House of Leaves place name ("the video shop") follow.
-House writing never names the reader's gender, a colour of theirs or an age.
+House writing never names the reader's gender, a color of theirs or an age.
 
 ## Tests
 
@@ -94,5 +106,6 @@ House writing never names the reader's gender, a colour of theirs or an age.
 through starts the seven-day count, the phone rings and is answered with the count, and the dealer brings the shop back; a copy
 dubbed on the two decks and watched by another reader passes the count on and gives the dubber the costume; the turn shot on the
 set in the costume and spliced into the work print finishes the film, and the ledger resolves it; a count run out in an ordinary
-hall takes the reader onto the set. The architecture case holds the shop's carpet, the card, the CRT and the mark, and exports
+hall takes the reader onto the set. 0.4.830 adds friends in one shop: the suit, the camera, the decks, the phone, the film two of
+them made, and what a stop of the server left behind. The architecture case holds the shop's carpet, the card, the CRT and the mark, and exports
 the shop under its ceiling.

@@ -123,8 +123,14 @@ public final class WorkPrintTexts {
         if(own.getBoolean("Lapsed"))b.append("Seven days ran out. Came to in the hallway on the set, with lines across everything, and walked out of the shot. It followed for a while after that: a screen, a ring, the grain.\n\n");
         switch(own.getString("Outcome")){
             case "finished_the_film"->{
-                b.append("Returned: never. Finished the film instead. Wore the suit on the set and stood on the mark with my back to the camera, and turned round. Spliced 88 into the work print and ran it through to the end.");
-                if(own.contains("Partner"))b.append(" ").append(own.getString("Partner")).append(" held the camera.");
+                // 0.4.830: whoever held the camera had it written that they wore the suit.
+                String other=own.getString("Partner");b.append("Returned: never. Finished the film instead. ");
+                if(other.isEmpty())b.append("Wore the suit on the set and stood on the mark with my back to the camera, and turned round. Spliced 88 into the work print and ran it through to the end.");
+                else{
+                    if(own.getBoolean("HeldCamera"))b.append("Held the camera on the set. ").append(other).append(" wore the suit and stood on the mark with their back to me, and turned round.");
+                    else b.append("Wore the suit on the set and stood on the mark with my back to the camera, and turned round. ").append(other).append(" held the camera.");
+                    b.append(" We spliced 88 into the work print and ran it through to the end.");
+                }
                 b.append(" The count stopped.\n\n");
                 b.append("Folded into the ledger, in a careful old hand:\n\nWhoever did the turn: thank you. I could not. I wore that suit for eighteen days and it was always about to turn round, and I knew if I let it I would see the camera from the other side. Now it has, and it has someone else's name on it. Keep it. It fits whoever finishes. W. Darrow.");
             }

@@ -211,6 +211,64 @@ public final class LastSwimmerTests {
     @AfterBatch(batch="swim_prompt") public static void promptDone(ServerLevel l){close();}
 
     /**
+     * 0.4.830, friends at one pool: they all go out by the fire door once it is closed, whoever pulled: one who only stood by, and one who had stepped
+     * out while the last of the cover went across and came back when something was already walking on it. The pool takes nobody new once its cover is
+     * on: they are given another, with somebody still swimming in it. Each of them is told, in their own account, what they did there.
+     */
+    @GameTest(template="empty",batch="swim_friends",timeoutTicks=3600)
+    public static void everybodyWhoClosedThePoolGoesOutByTheFireDoor(GameTestHelper h){
+        var f=fixture(h);SceneInstances.clear();SceneInstances.fixtureCap(1);var b=f.base(P);var l=f.level(P);
+        h.assertTrue(LabyrinthBuilder.buildOne(f.in.getServer(),P),"the House builds the pool");f.built.add(P);
+        var strap=NativeTestPlayers.survival(h,"swim_strap");var by=NativeTestPlayers.survival(h,"swim_by");var out=NativeTestPlayers.survival(h,"swim_out");var late=NativeTestPlayers.survival(h,"swim_late");
+        for(var p:java.util.List.of(strap,by,out,late))f.players.add(p);
+        // One of them pulled the last of a cover across some other evening, and nobody stayed for the end of it.
+        var before=f.own(out,P);before.putBoolean("Covered227",true);before.putBoolean("OtherHand0830",true);LiteraryVignettes.save(f.data(),out.getUUID(),P,before);
+        var seq=h.startSequence().thenExecute(()->f.chunks.hold(l,new AABB(b.getX()-16,b.getY()-8,b.getZ()-47,b.getX()+16,b.getY()+11,b.getZ()+2)))
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the pool is resident"))
+            .thenExecute(()->{for(var p:java.util.List.of(strap,by,out)){int k=FriendsTogetherTests.comeIn(f,p,P);h.assertTrue(k==0,p.getGameProfile().getName()+" comes in where the others are, not at "+k);at(f,p,.5,-10.5,180);}})
+            .thenWaitUntil(()->h.assertTrue(LastSwimmer.tick(b)>5&&swimmers(l,b)==1,"the pool is closing: tick "+LastSwimmer.tick(b)+", swimmers "+swimmers(l,b)));
+        for(int i=0;i<4;i++)seq=seq.thenIdle(LastSwimmer.HAUL_GAP+1).thenExecute(()->haul(f,out));
+        seq=seq.thenExecute(()->{h.assertTrue(LastSwimmer.hauls(b)==4,"four pulls by the one who goes: "+LastSwimmer.hauls(b));f.leave(out);});
+        for(int i=4;i<SwimmerSite.COLUMNS;i++)seq=seq.thenIdle(LastSwimmer.HAUL_GAP+1).thenExecute(()->haul(f,strap));
+        seq.thenExecute(()->{h.assertTrue(LastSwimmer.closed(b),"the cover is on: "+LastSwimmer.hauls(b));LastSwimmer.hurry(b,LastSwimmer.STEPS_AFTER);
+                var other=SceneInstances.enter(late,P);h.assertTrue(other.copy()!=0,"whoever comes to a pool that is closed is given another: "+other);})
+            .thenWaitUntil(()->h.assertTrue(LastSwimmer.stepping(b)&&f.own(strap,P).getBoolean("Ready")&&f.own(by,P).getBoolean("Ready"),"something crosses the cover, and it is over for the two who are there"))
+            .thenExecute(()->{int k=FriendsTogetherTests.comeIn(f,out,P);h.assertTrue(k==0,"one of its own who stepped out comes back to it, not to "+k);at(f,out,.5,-10.5,180);})
+            .thenWaitUntil(()->h.assertTrue(f.own(out,P).getBoolean("Ready"),"it is over for them too: "+f.own(out,P)))
+            .thenWaitUntil(()->h.assertTrue(LastSwimmer.held(b),"the attendant holds the fire door"))
+            .thenExecute(()->{NativeTestPlayers.flush(out);var told=String.join(" ",NativeTestPlayers.messages(out));h.assertTrue(!told.contains("Strap's at")&&told.split("Take the strap").length<=2,"nobody is asked to take the strap of a pool that is closed: "+told);
+                for(var p:java.util.List.of(strap,by,out))at(f,p,SwimmerSite.EXIT_X+1.5,SwimmerSite.EXIT_Z+.5,90);})
+            .thenWaitUntil(()->{for(var p:java.util.List.of(strap,by,out))h.assertTrue(f.own(p,P).getBoolean("Completed"),"walking out is the ending for "+p.getGameProfile().getName());})
+            .thenExecute(()->{
+                var pulled=log(strap);var stood=log(by);var gone=log(out);
+                h.assertTrue(pulled.contains("said all the way, and I pulled."),"the last pull was theirs: "+pulled);
+                h.assertTrue(!stood.contains("I pulled")&&stood.contains("It wasn't my hand on the strap."),"whoever stood by did not pull: "+stood);
+                h.assertTrue(!gone.contains("I pulled")&&!gone.contains("said all the way")&&gone.contains("I wasn't there when the last lane went."),"whoever had gone out was not there for the end of it: "+gone);
+                var told=witness(f,strap);h.assertTrue(told.contains("swim_by and swim_out were on the deck with me")||told.contains("swim_out and swim_by were on the deck with me")||told.contains("were still in the hall"),"who was there: "+told);
+                for(var p:java.util.List.of(strap,by,out))h.assertTrue(!witness(f,p).contains("Neither of us"),"three are not two: "+witness(f,p));
+                h.assertTrue(!witness(f,by).contains("We took turns at the strap."),"whoever stood by took no turn: "+witness(f,by));})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="swim_friends") public static void friendsDone(ServerLevel l){SceneInstances.fixtureCap(null);SceneInstances.clear();close();}
+    /** A friend who was still in the changing room when the last lane went: there is nothing left for them to pull, and nobody asks them to. */
+    @GameTest(template="empty",batch="swim_dry",timeoutTicks=2400)
+    public static void whoeverComesInWhenItIsClosedIsNotAskedToPull(GameTestHelper h){
+        var f=fixture(h);var strap=f.player("swim_pulls",P);var dry=f.player("swim_dry",P);var b=f.base(P);var l=f.level(P);
+        var seq=h.startSequence().thenExecute(()->f.chunks.hold(l,new AABB(b.getX()-16,b.getY()-8,b.getZ()-47,b.getX()+16,b.getY()+11,b.getZ()+2)))
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the pool is resident")).thenExecute(()->at(f,strap,.5,-10.5,180))
+            .thenWaitUntil(()->h.assertTrue(LastSwimmer.tick(b)>5,"the pool is closing"));
+        for(int i=0;i<SwimmerSite.COLUMNS;i++)seq=seq.thenIdle(LastSwimmer.HAUL_GAP+1).thenExecute(()->haul(f,strap));
+        seq.thenExecute(()->{h.assertTrue(LastSwimmer.closed(b),"the cover is on: "+LastSwimmer.hauls(b));NativeTestPlayers.flush(dry);NativeTestPlayers.messages(dry);at(f,dry,.5,-10.5,180);})
+            .thenIdle(12)
+            .thenExecute(()->{NativeTestPlayers.flush(dry);var told=String.join(" ",NativeTestPlayers.messages(dry));h.assertTrue(f.own(dry,P).getBoolean("Hall227")&&!told.contains("Take the strap")&&!told.contains("Strap's at"),"there is nothing left to pull: "+told);LastSwimmer.hurry(b,LastSwimmer.STEPS_AFTER);})
+            .thenWaitUntil(()->h.assertTrue(f.own(dry,P).getBoolean("Ready"),"and when something crosses the cover it is over for them too")).thenIdle(1)
+            .thenSucceed();
+    }
+    @AfterBatch(batch="swim_dry") public static void dryDone(ServerLevel l){close();}
+    private static String log(ServerPlayer p){for(var s:p.getInventory().items)if(s.is(Items.WRITTEN_BOOK)){var c=s.get(DataComponents.WRITTEN_BOOK_CONTENT);var all=c==null?"":String.join(" ",c.pages().stream().map(pg->pg.raw().getString()).toList()).replaceAll("\\s+"," ");if(all.contains("IN AT CLOSE"))return all;}return "";}
+    private static String witness(LiteraryTests.Fixture f,ServerPlayer p){return String.join(" ",WitnessAccount.book(f.data(),p.getUUID(),p.getGameProfile().getName(),false).get(DataComponents.WRITTEN_BOOK_CONTENT).pages().stream().map(pg->pg.raw().getString()).toList()).replaceAll("\\s+"," ");}
+
+    /**
      * 0.4.244, aftermath (docs/AFTERMATH_0_4_244.md): a reader who closed the pool comes back to it as they left it. The cover on from
      * wall to wall, the lamps off but the two by the fire door, nobody swimming and nobody to help; nothing to do, nothing to earn. The
      * dealer offers it back at most twice and never within the reader's last eight crossings.

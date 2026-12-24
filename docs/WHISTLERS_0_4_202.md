@@ -21,8 +21,10 @@ Something in the woods whistles from one side of the cab. The pendulum swings to
 rings on its glass. A reader in the cab who looks toward that wall while its blind is up (or torn, or the glass gone) draws it
 in a tier: from the treeline to the shed roof, to the stair frame, to the catwalk glass; a look at the glass breaks it and the
 night is over (everyone comes to at the foot of the tower). Looking down is always safe, and every cord can be found with eyes on
-the boards. The tier eases back by one after 45 seconds without a look. The Whistler never paths: it is where its tier puts it,
-and moves only while nobody is watching where it is or where it goes.
+the boards. It has to have whistled for a second and a half before a look counts (0.4.830): nobody can know from which side it
+will come, and whoever happened to be looking that way had drawn it in before the sound was out. The tier eases back by one after
+45 seconds without a look. The Whistler never paths: it is where its tier puts it, and moves only while nobody is watching where it
+is or where it goes.
 
 ## The nights
 
@@ -30,7 +32,8 @@ and moves only while nobody is watching where it is or where it goes.
    flares by bearing (047, 158, 291, held within 1.5° for half a second). Two whistles, north and west, teach the blinds.
 2. **The blizzard outage.** No power, no heat, frost creeping in. The crank from its hook, down the stair to the shed, prime
    and crank the diesel (four turns close together), and back up to a warm cab. On the stair the landing lanterns burn cold when
-   it whistles there, and a reader outside the cab must be down behind the rail until they burn again.
+   it whistles there, and a reader outside the cab must be down behind the rail until they burn again. They have the same second and a
+   half to get down (0.4.830; it had been a quarter of one).
 3. **The whiteout.** The gale has torn three blinds and there are two tarps. Six whistles round the walls are survived by
    moving the tarps to whichever torn frame it whistles from, eyes down; three knocks on the roof hatch end it. The tape starts
    printing what the reader does.
@@ -41,10 +44,19 @@ and moves only while nobody is watching where it is or where it goes.
 
 ## Multiplayer
 
-The tower is one for everyone in it (a party shares a copy; unrelated readers have their own). The whistle wall, the tier,
-the blinds, the power and the tarps belong to the tower, and anyone's look raises the one tier. A night's events credit the
-readers whose night it is (by their own visit); others keep them company. The crank and tarps stay in the tower: nobody carries
-them out. Each reader's figures in the forest are their own.
+The tower is one for everyone in it: up to four keep one watch, and a fifth goes to a tower of their own. (That is so since
+0.4.830. Until then the House's door gave each of them their own, whatever this page said.) The whistle wall, the tier, the blinds,
+the power and the tarps belong to the tower, and anyone's look raises the one tier. A night's events credit the readers whose night
+it is (by their own visit); others keep them company. Each reader's figures in the forest are their own.
+
+- *What a friend went off with.* The crank and the tarps stay in the tower: they are taken out of the pack of whoever leaves, and are
+  back on the hook and by the stove a second later. Two tarps, whoever holds them, and never a third.
+- *Whose night it is.* The first of them up decides it. When the last of those whose own it was has been gone for half a minute,
+  whoever is left comes to one of their own, in a tower put in order. So does the first to come up who has a night left, where there
+  was only somebody who has kept all four.
+- *A night that is over*, kept to its end or lost with the glass, takes nobody new until the tower is empty.
+- *After a stop of the server* whoever comes back to the tower goes on with their night; for anybody else it is another evening.
+- *The fire log* says what this reader's own hands did: there is one crank, and whoever didn't turn it says so.
 
 ## Literature
 
@@ -59,4 +71,6 @@ colour of theirs or an age.
 whistles; each look raising the tier until the fourth breaks the glass, and a drawn blind making the look safe; the crank and
 four turns starting the diesel and the warm cab ending the second night; the torn blinds, a tarp lashed, six whistles survived
 and three knocks; and the fourth night's lock on the north tower, the hatch and the fire log. The architecture case exports the
-clearing, the cab and the forest of towers, and holds the binder as the source.
+clearing, the cab and the forest of towers, and holds the binder as the source. 0.4.830 adds friends on one watch: the crank and the
+tarps a friend went off with, the moment before a look counts, in the cab and on the stair, a night of their own for whoever is left,
+a night left at a stop, and a log that says what its own reader did.

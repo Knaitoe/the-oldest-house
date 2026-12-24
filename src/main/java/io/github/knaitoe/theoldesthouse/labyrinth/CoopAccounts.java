@@ -21,13 +21,19 @@ final class CoopAccounts {
         return String.join(", ",names.subList(0,names.size()-1))+" and "+names.getLast();
     }
     /** A sentence about some of the party: %s is their names, and {was} and {has} agree with how many there were. */
-    static String fill(String sentence,List<String> names){
+    static String fill(String sentence,List<String> names){return fill(sentence,names,names.size());}
+    /**
+     * 0.4.830: the same, and of "{neither|none} of us" the first when there was one other in all and the second when there were more, and of "[name was|names were]" the first when
+     * one is named and the second when several are: three friends had read that "neither of us" had said a word.
+     */
+    static String fill(String sentence,List<String> names,int others){
         if(names.isEmpty())return "";boolean one=names.size()==1;
-        return String.format(Locale.ROOT,sentence.replace("{was}",one?"was":"were").replace("{has}",one?"has":"have"),names(names));
+        return String.format(Locale.ROOT,NAMED.matcher(THERE.matcher(sentence).replaceAll(others==1?"$1":"$2")).replaceAll(one?"$1":"$2").replace("{was}",one?"was":"were").replace("{has}",one?"has":"have"),names(names));
     }
+    private static final java.util.regex.Pattern THERE=java.util.regex.Pattern.compile("\\{([^{}|]*)\\|([^{}|]*)}"),NAMED=java.util.regex.Pattern.compile("\\[([^\\[\\]|]*)\\|([^\\[\\]|]*)]");
     /** One sentence for those of the party who had come through first, one for those still in it. */
     private static SharedVignettes.Together party(String ahead,String behind){
-        return (outcome,a,b)->(fill(ahead,a)+" "+fill(behind,b)).trim();
+        return (outcome,a,b)->(fill(ahead,a,a.size()+b.size())+" "+fill(behind,b,a.size()+b.size())).trim();
     }
     /** One sentence for everyone who was there, where nobody can be said to have come through first. */
     private static SharedVignettes.Together with(String sentence){
@@ -62,8 +68,9 @@ final class CoopAccounts {
             "%s {was} still bent over the tables when I left. I did not look to see whose figure stood behind mine."));
         together(MASQUE,party("%s had reached the clock before me; for them the chimes had already stopped.",
             "%s {was} still somewhere in the colored rooms when the clock stopped for me. I could hear the music going on for them."));
-        together(WINCHESTER,party("%s had climbed the stair before me.",
-            "%s {was} still on the lower flights when I read the last name in the ledger."));
+        // 0.4.830: whoever was in the last room with the reader (WinchesterHouse.reached) had neither climbed ahead of them nor been left on the stair.
+        together(WINCHESTER,beside(WINCHESTER,WinchesterHouse.WITH,with("%s {was} in the last room with me."),party("%s had climbed the stair before me.",
+            "%s {was} still somewhere in the house when I read the last name in the ledger.")));
         together(CRIMSON_HALL,party("%s had played the voices before me; I had heard the last of them through the wall before I touched a cylinder.",
             "%s {was} still at the cylinders when I cleared the snow from the floor."));
         together(BLY_ROUTE,party("%s had gone into hiding before me. I did not open a cupboard to see.",
@@ -100,8 +107,7 @@ final class CoopAccounts {
             "%s {was} still in the courtyard when I opened the service door."));
         // 0.4.200: each reader keeps off the floor for themselves; the ladder is left down for whoever is still below.
         // 0.4.202: one tower for the party; one on the cords and one on the finder, and any look raised the one tier.
-        together(WHISTLERS,party("%s had kept watch in the cab before me. The cords were where they had left them.",
-            "%s {was} still on watch in the cab when the hatch let me down."));
+        together(WHISTLERS,with("%s {was} in tower four with me on the last night. I said the figures in the other towers moved when I moved. {They said no, when they did.|Each of the others said no, when they did.}")); // 0.4.202, 0.4.830
         // 0.4.203: one shop for the party; the count is each reader's own, and one of them may hold the camera for the other's turn.
         // 0.4.204: one trail for the party; the photographs can be of either of them, and either can stand where one was taken.
         // 0.4.205: one road for the party, one sequence; a wrong turn by any of them took them all to the salt.
@@ -154,36 +160,35 @@ final class CoopAccounts {
         together(GROWING_THINGS,with("%s {was} at the Barretts' with me."));
         together(LAST_CROSSING,with("%s {was} on the roll with me."));
         together(PINEHOOK,with("%s {was} at the cabin that weekend too."));
-        together(DEER_ROAD,party("%s {was} on the road with me. We did not see the same things, and neither of us was wrong.",
+        together(DEER_ROAD,party("%s {was} on the road with me. We did not see the same things, and {neither|none} of us was wrong.",
             "%s {was} still on the road when I left it."));
         together(PLACE_FOR_YOU,with("%s {was} expected there too, at another table. Afterwards we compared our cards: the names were different and the handwriting was the same.")); // 0.4.257
         together(VACANT_POSSESSION,with("%s {was} there with me, taking the other end of the heavy things. On the stairs nobody said much."));
-        // 0.4.227: two readers who came in together close the same pool; each pulls from the shallow end in turn.
-        together(LAST_SWIMMER,party("%s {was} on the deck with me. We took turns at the strap. Neither of us said anything about the lane that was left.",
-            "%s {was} still in the hall when I went out through the fire door."));
-        together(REPLACEMENT,party("%s {was} on the street with me. Neither of us said anything about what was following the other.",
+        together(LAST_SWIMMER,POOL); // 0.4.227, 0.4.830
+        together(REPLACEMENT,party("%s {was} on the street with me. {Neither of us said anything about what was following the other.|None of us said anything about what was following the others.}",
             "%s {was} still on the street when I came out of the open house with mine."));
         // 0.4.217: every table is the whole server's; the black cabinet's men are each reader's own.
-        together(POLYBIUS,party("%s {was} at the next machine. Our names went up the same table, a place apart. Neither of us could see the men by the other one.",
+        together(POLYBIUS,party("%s {was} at the next machine. Our names went up the same table, a place apart. {Neither of us could see the men by the other one.|None of us could see the men by the others.}",
             "%s {was} still playing when I walked out."));
         together(OWN_LIGHT,party("%s {was} at the fork with me. When I said there was someone in the other branch, they looked, and said there wasn't.",
             "%s {was} still in the dark behind me when I reached the far room."));
-        together(LINE,party("%s {was} on the line with me in the dark. When it pulled from behind, we both felt it, and neither of us let go first.",
+        together(LINE,party("%s {was} on the line with me in the dark. When it pulled from behind, we {both|all} felt it, and {neither|none} of us let go first.",
             "%s {was} still holding the line at the door when I reached the pack."));
-        together(STILLNESS,party("%s {was} in the low hall with me when it came. One sound drew it to all of us, and none of us made one we could help.",
+        together(STILLNESS,party("%s {was} in the low hall with me when it came. One sound drew it to {both|all} of us, and {neither|none} of us made one we could help.",
             "%s {was} still standing still in the hall when I reached the far door."));
-        together(STOREROOM,party("%s {was} in the storeroom with me, back to back. One of us watched the door while the other fetched, and every time either of us looked, the shelves came nearer for both.",
+        together(STOREROOM,party("%s {was} in the storeroom with me, back to back. One of us watched the door while the {other|rest} fetched, and every time {either|any} of us looked, the shelves came nearer for {both|all} of us.",
             "%s {was} still in the storeroom when I backed out."));
-        together(CLOSING_HALL,party("%s {was} in the hall with me. We took a hand each, and it closed twice as fast for there being two of us.",
+        together(CLOSING_HALL,party("%s {was} in the hall with me. {We took a hand each, and it closed twice as fast for there being two of us.|Two of us took a hand each, and it closed twice as fast for there being more than one of us.}",
             "%s {was} still in the hall when the children went through."));
-        together(DEAD_AIR,party("%s {was} on the set with me. One of us turned the dial and threw the breakers while the rest crawled.",
+        together(DEAD_AIR,party("%s {was} on the set with me. One of us turned the dial and threw the breakers while the {other|rest} crawled.",
             "%s {was} still down in the basement when the centre monitor cleared."));
-        together(LEFT_RIGHT,party("%s {was} on the road with me. When we went the wrong way one of us held her in sight while the rest walked backward off the salt.",
+        together(LEFT_RIGHT,party("%s {was} on the road with me. When we went the wrong way one of us held her in sight while the {other|rest} walked backward off the salt.",
             "%s {was} still out on the road behind me when the tailgate came down."));
-        together(POLAROID_TRAIL,party("%s had been down the trail before me. Some of the photographs under the balloons were of them.",
-            "%s {was} still in the yard with a photograph in their hand when the balloons lit."));
-        together(WORK_PRINT,party("%s had been through the shop before me. Their name was on a rental card in the drawer, crossed out.",
-            "%s {was} still in the back room with the snow on the set when I left by the set's door."));
+        // 0.4.830: whoever stood between the trees too when the balloons lit (PolaroidTrail.pinesVisit).
+        together(POLAROID_TRAIL,beside(POLAROID_TRAIL,PolaroidTexts.WITH,with("%s {was} between the trees with me when the balloons lit."),
+            party("%s had been down the trail before me. Some of the photographs under the balloons were of them.",
+                "%s {was} still in the yard with a photograph in their hand when the balloons lit.")));
+        together(WORK_PRINT,FILM);
         together(FEET_UP,party("%s had reached the attic before me. Their marks were already on the rafter beside the empty column.",
             "%s {was} still on the furniture below when I reached the attic, so I left the ladder down."));
 
@@ -217,6 +222,42 @@ final class CoopAccounts {
             var own=LiteraryVignettes.personal(data,reader,UNTIL_EVENING);if(!own.contains(LowryOut.RODE_WITH))return coda(outcome,ahead,behind);
             var all=new ArrayList<String>();for(var n:own.getList(LowryOut.RODE_WITH,net.minecraft.nbt.Tag.TAG_STRING))all.add(n.getAsString());
             return coda(outcome,all,List.of());
+        }
+    };
+
+    /** 0.4.830: the pool: whoever of them had the strap, as the reader's own record has it (LastSwimmer.reader). Everybody had read that they took turns at it. */
+    static final SharedVignettes.Together POOL=new SharedVignettes.Together(){
+        private String said(int strap,List<String> ahead,List<String> behind){
+            String who=switch(strap){case SwimmerTexts.THEIRS->"I left the strap to them.";case SwimmerTexts.MINE->"They left the strap to me.";default->"We took turns at the strap.";};
+            return party("%s {was} on the deck with me. "+who+" {Neither|None} of us said anything about the lane that was left.","%s {was} still in the hall when I went out through the fire door.").coda("",ahead,behind);
+        }
+        @Override public String coda(String outcome,List<String> ahead,List<String> behind){return said(SwimmerTexts.TURNS,ahead,behind);}
+        @Override public String coda(LabyrinthData data,UUID reader,String outcome,List<String> ahead,List<String> behind){return said(LiteraryVignettes.personal(data,reader,LAST_SWIMMER).getInt(SwimmerTexts.STRAP),ahead,behind);}
+    };
+
+    /** 0.4.830: whoever was right there with the reader when it ended, by the names their own record keeps under {@code key}, was neither ahead of them nor still on the way: {@code there} for those, {@code apart} for the rest. */
+    private static SharedVignettes.Together beside(LabyrinthPlace place,String key,SharedVignettes.Together there,SharedVignettes.Together apart){
+        return new SharedVignettes.Together(){
+            @Override public String coda(String outcome,List<String> ahead,List<String> behind){return apart.coda(outcome,ahead,behind);}
+            @Override public String coda(LabyrinthData data,UUID reader,String outcome,List<String> ahead,List<String> behind){
+                var near=new HashSet<String>();for(var n:LiteraryVignettes.personal(data,reader,place).getList(key,net.minecraft.nbt.Tag.TAG_STRING))near.add(n.getAsString());
+                var with=new ArrayList<String>();for(var n:ahead)if(near.contains(n))with.add(n);for(var n:behind)if(near.contains(n))with.add(n);
+                if(with.isEmpty())return coda(outcome,ahead,behind);
+                var line=there.coda(outcome,with,List.of());var rest=coda(outcome,ahead.stream().filter(n->!near.contains(n)).toList(),behind.stream().filter(n->!near.contains(n)).toList());
+                return rest.isEmpty()?line:line+" "+rest;
+            }
+        };
+    }
+
+    /** 0.4.830: the film shop: two who shot the end of the film between them say which of them was in the suit, as their own record has it (WorkPrint.perform). */
+    static final SharedVignettes.Together FILM=new SharedVignettes.Together(){
+        private final SharedVignettes.Together shop=party("%s had been through the shop before me. Their [name was on a rental card|names were on rental cards] in the drawer, crossed out.",
+            "%s {was} still in the back room with the snow on the set when I left by the set's door.");
+        @Override public String coda(String outcome,List<String> ahead,List<String> behind){return shop.coda(outcome,ahead,behind);}
+        @Override public String coda(LabyrinthData data,UUID reader,String outcome,List<String> ahead,List<String> behind){
+            var own=LiteraryVignettes.personal(data,reader,WORK_PRINT);String line=coda(outcome,ahead,behind),with=own.getString("Partner");
+            if(!outcome.equals("finished_the_film")||!ahead.contains(with)&&!behind.contains(with))return line;
+            return line+" We shot the end of the film between us: "+(own.getBoolean("HeldCamera")?with+" wore the suit, and I had the camera.":"I wore the suit, and "+with+" had the camera.");
         }
     };
 

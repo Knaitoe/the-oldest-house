@@ -108,9 +108,16 @@ public final class GroupCrossings {
         if(follows(data,q.getUUID(),led)){var late=late(q,led);if(late!=null)return late;}
         return why(data,q.getUUID(),led);
     }
-    /** Why a scene under way will not take this reader now, or null: the Goatman's evening once supper has started or night has fallen. */
+    /**
+     * Why a scene under way will not take this reader now, or null: the Goatman's evening once supper has started or night has fallen; 0.4.830: and any story for a party whose copy has
+     * come too far for somebody new (SceneInstances.closed). They had been shown the way open, and had come out in another copy with nobody in it.
+     */
     static @Nullable String late(ServerPlayer q,Crossing led){
-        if(led.place()!=LabyrinthPlace.GOATMAN)return null;
+        if(led.place()!=LabyrinthPlace.GOATMAN){
+            if(SceneInstances.party(led.place())==0)return null;
+            var friend=q.server.getPlayerList().getPlayer(led.leader());int in=friend!=null?SceneInstances.of(friend,led.place()):Math.max(0,SceneInstances.kept(LabyrinthData.get(q.server),led.leader(),led.place()));
+            return SceneInstances.closed(q.server,led.place(),in,q.getUUID())?"It is too late to follow "+led.name()+" where they went. This door leads you elsewhere.":null;
+        }
         // 0.4.552: the trailer the one who went through is in. One with no place left is not late: the door takes this reader to another
         // trailer, as it takes anyone when a trailer is full (SceneInstances.crowd).
         var leader=q.server.getPlayerList().getPlayer(led.leader());

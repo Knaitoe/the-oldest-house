@@ -81,7 +81,7 @@ The coffin left open:
 | The Hill nursery | *names* had knocked on the cellar wall before me, and the cellar had answered them too. | *names* was/were still at the cellar wall, knocking, when I went up the stairs. |
 | The miniatures | *names* had seen the little rooms before me. | *names* was/were still bent over the tables when I left. I did not look to see whose figure stood behind mine. |
 | The Masque | *names* had reached the clock before me; for them the chimes had already stopped. | *names* was/were still somewhere in the colored rooms when the clock stopped for me. I could hear the music going on for them. |
-| The Winchester stair | *names* had climbed the stair before me. | *names* was/were still on the lower flights when I read the last name in the ledger. |
+| The Winchester stair | *names* had climbed the stair before me. | *names* was/were still somewhere in the house when I read the last name in the ledger. (0.4.830: of whoever was there too, "*names* was/were in the last room with me.") |
 | Crimson Hall | *names* had played the voices before me; I had heard the last of them through the wall before I touched a cylinder. | *names* was/were still at the cylinders when I cleared the snow from the floor. |
 | Bly | *names* had gone into hiding before me. I did not open a cupboard to see. | When I came out, *names* was/were still shut in somewhere along the wet boards. |
 | The Last Stop | *names* had already woken on the porch. | *names* was/were still out in the field when it let me go. |

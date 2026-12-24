@@ -759,6 +759,9 @@ public final class CoopTests {
             String one=scene.coda("outcome",List.of("Ana"),List.of()),late=scene.coda("outcome",List.of(),List.of("Ana")),many=scene.coda("outcome",List.of("Ana","Ben"),List.of("Cy","Dee","Eve"));
             for(var line:List.of(one,late,many))h.assertTrue(!line.contains("%")&&!line.contains("{")&&!line.isBlank()&&line.endsWith("."),place.id()+" writes a whole sentence: "+line);
             h.assertTrue(one.contains("Ana")&&late.contains("Ana")&&List.of("Ana","Ben","Cy","Dee","Eve").stream().allMatch(many::contains)&&many.contains(" and ")&&!many.contains("Eve was ")&&!many.contains("Eve has ")&&!many.contains("Ben was ")&&!many.contains("Ben has "),place.id()+" names its party and agrees with how many: "+many);
+            // 0.4.830: six friends are not two of them. "Neither of us said anything" had been said of three.
+            for(var ofTwo:List.of("either of us","both","being two of us","while the other "))h.assertTrue(!many.contains(ofTwo),place.id()+" speaks of six as it does of two (\""+ofTwo+"\"): "+many);
+            for(var line:List.of(one,late,many))h.assertTrue(!line.contains("|")&&!line.contains("[")&&!line.contains("]")&&!line.contains("}"),place.id()+" writes a whole sentence: "+line);
         }
         for(var place:List.of(LabyrinthPlace.FLOORBOARDS,LabyrinthPlace.SEANCE,LabyrinthPlace.USHER,LabyrinthPlace.MOTHER_DEN)){var scene=SharedVignettes.drafted(place);
             if(!SharedVignettes.followable(place))continue;

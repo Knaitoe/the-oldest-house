@@ -38,6 +38,12 @@ sources / 53 required / two kinds / three endings. Layout 72.
 All of it belongs to the pool, so readers who come in together close it together; a reader on their own gets their own copy.
 It starts again from the beginning when nobody has been in it for five seconds. Nothing in it can hurt.
 
+Since 0.4.830 that is so. Until then the House's door gave each of them a pool of their own, whatever this page said. Up to four
+close one together now, and a fifth goes to another. Whoever was in the hall while the cover was still being pulled is one of those
+who closed it: each of them is given the log at the fire door, and it says whose hands were on the strap (theirs, a friend's, or
+both in turns). A friend who comes back in when the lane has gone is let out by the same door, and their page says they weren't there
+when it went. Nobody new is sent to a pool with its cover on: they get another.
+
 1. **The attendant** (stranger phase 51, a polo shirt and a whistle on a lanyard) waits at the north end of the reel: "Closing up.
    Take the strap at the shallow end, would you? We pull it across together."
 2. **The swimmer** (phase 52, a pale swimmer in a cap and dark goggles) swims lengths in lane four: fifteen seconds a length

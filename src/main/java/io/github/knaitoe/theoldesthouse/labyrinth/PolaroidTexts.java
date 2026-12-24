@@ -16,6 +16,8 @@ import net.minecraft.world.item.ItemStack;
 public final class PolaroidTexts {
     private PolaroidTexts(){}
     private static final int PAGE=150;
+    /** 0.4.830: in a reader's own record, the names of whoever stood between the trees with them when the balloons lit. */
+    static final String WITH="With0830";
 
     /** The first tag, on the porch rail: the source. */
     public static ItemStack source(){return tag(1,"(your name)");}

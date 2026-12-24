@@ -49,6 +49,10 @@ public final class LastSwimmer {
     public static final int FOOT_LIFT=3,FOOT_STAYS=STEP_EVERY+6;
     /** The lamps left on near the fire door. */
     private static final int KEEP_LIT=2;
+    /** 0.4.830: how many close one pool together. The fifth is given a pool of their own. */
+    public static final int PARTY=4;
+    /** What a reader's record says of the closing they are in: another one is another evening. */
+    private static final List<String> OF_THIS_CLOSING=List.of("Covered227",SwimmerTexts.STRAP,SwimmerTexts.OTHER_HAND,SwimmerTexts.NOT_THERE);
     /**
      * 0.4.233: the radio's clock. Ticks after the radio starts at which each part of "Falling Out the Sky" begins (Armand Hammer and
      * The Alchemist, 2021, 3:40): the first verse, the first spoken interlude, the second verse, the second spoken interlude, the
@@ -80,6 +84,8 @@ public final class LastSwimmer {
         int part=-1,flicker=-1,flickerUntil,breathUntil=-1;
         /** 0.4.238: whether each beat has come, and until when the lights waver. */
         boolean waved,breathed;int waverUntil=-1;
+        /** 0.4.830: whose closing it is: whoever was in the hall while the cover was still being pulled, and how often each of them pulled. */
+        final Map<UUID,Integer> crew=new LinkedHashMap<>();
         int song(){return radio<0?-1:(int)(tick-radio);}
         Pool(BlockPos b){base=b;}
         boolean closed(){return closedAt>=0;}
@@ -104,6 +110,10 @@ public final class LastSwimmer {
         cue(p,"Chlorine, and a radio on somewhere. Past the lockers, the slap of someone swimming lengths.");
     }
     @Nullable static Pool pool(BlockPos b){return POOLS.get(b.asLong());}
+    /** 0.4.830: whom this pool keeps a place for though they have stepped out of it ({@link SceneInstances}). */
+    static Set<UUID> places(@Nullable BlockPos b){var p=b==null?null:pool(b);return p==null?Set.of():Set.copyOf(p.crew.keySet());}
+    /** Once the cover is on, there is nothing left to pull: only whoever was there for it comes back in. */
+    static boolean closed(@Nullable BlockPos b,UUID reader){var p=b==null?null:pool(b);return p!=null&&p.closed()&&!p.crew.containsKey(reader);}
     /** For tests: this pool's closing, from the base. */
     public static int hauls(BlockPos b){var p=pool(b);return p==null?0:p.hauls;}
     public static int lane(BlockPos b){var p=pool(b);return p==null?-1:p.lane;}
@@ -175,7 +185,7 @@ public final class LastSwimmer {
         if(pool==null||pool.closed()){cue(p,"The cover is on.");return true;}
         if(!SwimmerSite.southDeck(rel(p.position(),b))){cue(p,"Pull from the shallow end. The attendant has the other end.");return true;}
         if(pool.tick-pool.lastHaul<HAUL_GAP)return true;
-        pool.lastHaul=(int)pool.tick;pool.hauls++;own.putInt("Hauled227",own.getInt("Hauled227")+1);
+        pool.lastHaul=(int)pool.tick;pool.hauls++;pool.crew.merge(p.getUUID(),1,Integer::sum);own.putInt("Hauled227",own.getInt("Hauled227")+1);
         var l=p.serverLevel();SwimmerSite.cover(l,b,pool.hauls);
         l.playSound(null,b.offset(SwimmerSite.REEL_SOUTH),SwimmerRegistry.HAUL.get(),SoundSource.BLOCKS,1F,.9F+l.random.nextFloat()*.2F);
         String line=SwimmerTexts.haul(pool.hauls);
@@ -190,7 +200,7 @@ public final class LastSwimmer {
         pool.closedAt=(int)pool.tick;
         var s=swimmerActor(l,pool);if(s!=null)s.discard();pool.swimmer=null;
         hauled.putBoolean("Covered227",true);
-        for(var r:readers(l,pool.base)){cue(r,"The cover's on. The splashing stops.");if(r==hauler)continue;var own=own(r);own.putBoolean("Covered227",true);save(r,own);}
+        for(var r:readers(l,pool.base)){cue(r,"The cover's on. The splashing stops.");if(r==hauler)continue;var own=own(r);own.putBoolean("Covered227",true);own.putBoolean(SwimmerTexts.OTHER_HAND,true);save(r,own);}
     }
 
     // ------------------------------------------------------------------------------------------------ the pool's clock
@@ -261,7 +271,8 @@ public final class LastSwimmer {
             var own=own(p);if(own.getBoolean("Completed")){finished.computeIfAbsent(b.asLong(),k->new ArrayList<>()).add(p);continue;}
             var pool=POOLS.computeIfAbsent(b.asLong(),k->new Pool(b));
             if(seen.add(b.asLong()))step(p.serverLevel(),pool);
-            reader(p,b,own,pool);
+            // Their record as it is now: the pool's own turn may have written in it.
+            reader(p,b,own(p),pool);
         }
         // 0.4.244: a pool with only finished readers in it, and no closing under way, stands as they left it. It waits a second, so
         // that a reader who has not finished it, coming in with them, starts the closing instead; a closing always starts from new.
@@ -364,7 +375,7 @@ public final class LastSwimmer {
         if(pool.stepAt==null){
             // 0.4.581: never in the column under the cover's bar and strap: a foot comes up under the cover, beside its edge.
             pool.stepAt=new BlockPos(Math.max(SwimmerSite.POOL_X0+1,SwimmerSite.POOL_X0+(pool.lane>0?1:0)+3*Math.max(0,pool.lane)),SwimmerSite.SURFACE,SwimmerSite.POOL_NORTH+2);
-            for(var r:readers(l,b)){cue(r,"Something crosses the cover. You can see where: the cover rises under each step.");var own=own(r);if(!own.getBoolean("Ready")){own.putBoolean("Ready",true);own.putString("Outcome","held_the_door");own.putInt("Beat",own.getInt("Visit"));}save(r,own);}
+            for(var r:readers(l,b))cue(r,SwimmerTexts.CROSSING);
         }
         if((since-STEPS_AFTER)%STEP_EVERY!=0||pool.stepAt==null)return;
         // Toward whoever is nearest, a cell at a time, and up under the cover at each.
@@ -443,7 +454,18 @@ public final class LastSwimmer {
     // ------------------------------------------------------------------------------------------------ each reader
     static void reader(ServerPlayer p,BlockPos b,CompoundTag own,Pool pool){
         var r=rel(p.position(),b);boolean changed=false;
-        if(SwimmerSite.inHall(r)&&!own.getBoolean("Hall227")){own.putBoolean("Hall227",true);changed=true;cue(p,"\"Closing up. Take the strap at the shallow end, would you? We pull it across together.\"");}
+        // 0.4.830: one of this closing from here on. What they did at an earlier one that nobody stayed to see the end of is not told of this one.
+        if(!pool.closed()&&pool.crew.putIfAbsent(p.getUUID(),0)==null)for(var key:OF_THIS_CLOSING)if(own.contains(key)){own.remove(key);changed=true;}
+        // Nobody is asked to take the strap once there is nothing left to pull.
+        if(SwimmerSite.inHall(r)&&!own.getBoolean("Hall227")){own.putBoolean("Hall227",true);changed=true;if(!pool.closed())cue(p,"\"Closing up. Take the strap at the shallow end, would you? We pull it across together.\"");}
+        // From the first step on, it is over for everybody who is there, whoever pulled: also for one who had stepped out and comes back to it. It was over only for whoever
+        // stood there at the moment of the first step; anybody else stayed in the hall with a held door that was no ending for them.
+        if(pool.stepAt!=null&&!own.getBoolean("Ready")){
+            int pulls=pool.crew.getOrDefault(p.getUUID(),0);
+            own.putInt(SwimmerTexts.STRAP,pulls==0?SwimmerTexts.THEIRS:pulls<pool.hauls?SwimmerTexts.TURNS:SwimmerTexts.MINE);
+            if(!own.getBoolean("Covered227")){own.putBoolean(SwimmerTexts.NOT_THERE,true);cue(p,SwimmerTexts.CROSSING);}
+            own.putBoolean("Ready",true);own.putString("Outcome","held_the_door");own.putInt("Beat",own.getInt("Visit"));changed=true;
+        }
         var s=swimmerActor(p.serverLevel(),pool);
         if(s!=null&&!s.isInvisible()&&p.hasLineOfSight(s)&&!own.getBoolean("Seen227")){own.putBoolean("Seen227",true);changed=true;cue(p,"Under the water, for a moment, something pale. Then only the splashing.");}
         // 0.4.233: under the water at the deep end, while the pool is still open, voices nobody can make out, for this reader alone.

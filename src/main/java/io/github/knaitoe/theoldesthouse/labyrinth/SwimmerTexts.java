@@ -31,6 +31,12 @@ public final class SwimmerTexts {
     public static final String BREATH="The splashing stops. Nothing comes up. Then it goes on, further down the lane, as if it hadn't.";
     public static final String VOICES="Under the water at the deep end: voices. You can't make out what they're saying.";
 
+    /** What comes over the cover when it is dark. */
+    public static final String CROSSING="Something crosses the cover. You can see where: the cover rises under each step.";
+    /** 0.4.830, friends at one pool: who had the strap ({@link #THEIRS}, {@link #MINE}, {@link #TURNS}); that somebody else made the last pull; that this reader was not in the hall for it. */
+    static final String STRAP="Strap0830",OTHER_HAND="OtherHand0830",NOT_THERE="NotThere0830";
+    static final int THEIRS=1,MINE=2,TURNS=3;
+
     /** The checklist on the counter: the printed card, and what's been written under it over the years. */
     public static ItemStack source(){
         var pages=new ArrayList<Component>();
@@ -93,8 +99,13 @@ public final class SwimmerTexts {
         t.append("Under the skylight there were stars on the water, and the cover put them out as it went.\n\n");
         if(own.getBoolean("Breath227"))t.append("Once the splashing stopped altogether, long enough that I thought it was over. Then it went on, further down, as if it hadn't.\n\n");
         if(own.getBoolean("Voices227"))t.append("I went under at the deep end, once. There were voices down there. I couldn't make out a word.\n\n");
-        t.append("At the end there was one lane left, and the attendant said all the way, and I pulled.\n\n");
-        t.append("The splashing stopped. The lights went off, one bank at a time. Then, from the far side, the cover rose and fell, one step at a time, coming toward me from underneath. ");
+        // 0.4.830: with friends there, only one of them makes the last pull, and one of them may have stepped out.
+        if(own.getBoolean(NOT_THERE))t.append("I wasn't there when the last lane went. When I came in nobody was swimming, and the lights were going off, one bank at a time. ");
+        else{
+            t.append(own.getBoolean(OTHER_HAND)?"At the end there was one lane left, and the attendant said all the way. It wasn't my hand on the strap.\n\n":"At the end there was one lane left, and the attendant said all the way, and I pulled.\n\n");
+            t.append("The splashing stopped. The lights went off, one bank at a time. ");
+        }
+        t.append("Then, from the far side, the cover rose and fell, one step at a time, coming toward me from underneath. ");
         t.append(own.getBoolean("Pressed227")?"I was standing on it when one came up under my feet.\n\n":"Wet, heavy steps, and not hurried.\n\n");
         t.append("The attendant was already at the fire door, holding it open. Neither of us said anything. I went through, and it shut behind me.\n\n");
         t.append(own.getBoolean("Read_Source")?"The card on the counter says never to put the cover on with anyone in the water. Under it, in other people's writing, it says to do it anyway, and to hold the door for whoever helped.":"I never read the card on the counter. I don't think it would have changed what we did.");

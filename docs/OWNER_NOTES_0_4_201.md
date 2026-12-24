@@ -306,9 +306,17 @@ the old shell (`LiteraryRooms.winchester` lays only the walls) and runs the nigh
   room: two skeletons."), and its last line is the reader's name, with no room yet; or, for a reader they walled in, beside
   the room they built. The account, the Witness line ("The upper ledger kept a room for everything I had killed. The last
   name was mine."), the construction ledger and a new House of Leaves fact (rooms in the ledger) say so.
-- **Multiplayer.** The house is now a copyable private scene (`SceneInstances`): unrelated readers each get their own
-  house, and a party that comes in together shares one night. The bell starts the strokes for everyone inside (spectators only
-  watch); the carpenters wait for anyone's eyes, and close nothing on anyone.
+- **Multiplayer.** Up to four share one house and one night; a fifth goes to a house of their own. (That is so since 0.4.830.
+  Until then the House's door gave each of them their own, whatever this page said.) The bell starts the strokes for everyone
+  inside (spectators only watch); the carpenters wait for anyone's eyes, and close nothing on anyone. A friend has tonight's plan
+  from the bell as well, in a robe of their own, with a hand on it while the clock strikes. Whoever comes in later can ring for a
+  night of their own, or go up behind the others and be in theirs, from the stroke it has come to. The thirteenth stroke wakes
+  each of them in a spot of their own by the front door. The account says who was in the last room too.
+- **Down again and up (0.4.830).** The upper ledger answers the one in the hall, and sends whoever has not read that one down for
+  it. The boards were gone behind them and the bell stayed quiet, so there was no way up again, then or on a later visit. Now the
+  carpenters open the way for whoever has been in the last room and has not read its ledger: unseen, as before, and with no clock
+  striking for it. Nobody is shut in on the stair either: for whoever is still there when nobody needs it any more, the wall behind
+  the brass thirteen opens. `WinchesterTests` covers both, and friends in the house.
 - The ending stand moved to the last room's desk and the onward door to its back wall. The animation case covers the house,
   the robe and the bell, each piece built only unseen and closed behind, the last room's ledger and account, and the walled
   reader; the route case walks every tread, turn, step, joist, window and board with a real player body.

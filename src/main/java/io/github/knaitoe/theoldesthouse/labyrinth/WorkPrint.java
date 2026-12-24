@@ -5,11 +5,13 @@ import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseCalendar;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
+import io.github.knaitoe.theoldesthouse.house.HouseWatchers;
 import io.github.knaitoe.theoldesthouse.network.HouseFadePayload;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import io.github.knaitoe.theoldesthouse.network.WorkPrintFilmPayload;
 import io.github.knaitoe.theoldesthouse.network.WorkPrintHauntPayload;
 import java.util.*;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.*;
@@ -36,6 +38,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -64,6 +67,9 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * <p>Failure: the count runs out. The next time the reader is in one of the House's ordinary halls, they are taken into the film:
  * they come to in the set's hallway, the grain and tracking lines over their sight, and walk out of it. The film follows them,
  * privately and harmlessly (a frame of their own footage, the grain, a ring), until they come back and stop it properly.
+ *
+ * <p>0.4.830: up to {@link #PARTY} are in one shop together, each with a count, a tape and an ending of their own. There is one suit, one
+ * camera, one phone and one pair of decks: what they show is what is so for whoever is in the shop ({@link #settle}).
  */
 @EventBusSubscriber(modid=TheOldestHouse.MOD_ID)
 public final class WorkPrint {
@@ -77,6 +83,8 @@ public final class WorkPrint {
     public static final int DAYS=7;
     /** The last scene: how long the figure stands still with its back to the camera before it turns. */
     public static final int STILL_TICKS=60;
+    /** 0.4.830: how many are in one shop together; a fifth is given another. */
+    public static final int PARTY=4;
     /** Blanks in the back room's box, for each reader. */
     public static final int BLANKS=3;
     /** How much footage the House keeps of a reader, and its size. */
@@ -137,10 +145,10 @@ public final class WorkPrint {
 
     static void start(ServerPlayer p,BlockPos b,CompoundTag own,int kind,ItemStack held){
         var l=p.serverLevel();boolean reel=kind==3;var screen=b.offset(reel?WorkPrintShop.FLATBED:WorkPrintShop.CRT);var facing=reel?WorkPrintShop.FLATBED_FACING:WorkPrintShop.SCREEN_FACING;
-        int length=kind==3?REEL_TICKS:kind==4?STAINED_TICKS:FILM_TICKS;long now=l.getGameTime();
+        int length=kind==3?REEL_TICKS:kind==4?STAINED_TICKS:FILM_TICKS;long now=l.getGameTime();boolean runs=screenBusy(screen);
         VIEWING.put(p.getUUID(),new Viewing(kind,now,length,screen,facing,held));
         if(reel)stage(l,screen,2);else{stage(l,screen,2);stage(l,b.offset(WorkPrintShop.CART),kind==2?3:1);}
-        sound(l,screen,WorkPrintRegistry.INSERT.get(),.8F,1F);sound(l,screen,reel?WorkPrintRegistry.FLATBED.get():WorkPrintRegistry.DECK.get(),.7F,1F);
+        if(!runs){sound(l,screen,WorkPrintRegistry.INSERT.get(),.8F,1F);sound(l,screen,reel?WorkPrintRegistry.FLATBED.get():WorkPrintRegistry.DECK.get(),.7F,1F);}
         HousePackets.send(p,new WorkPrintFilmPayload(kind,now,Math.max(1,own.getInt("Viewings")+(kind==1||kind==2?1:0)),screen,facing.get2DDataValue(),footage(own),own.getByteArray("SceneFrame"),credits(p,own)));
     }
     static String credits(ServerPlayer p,CompoundTag own){return own.contains("Partner")?p.getGameProfile().getName()+"\n"+own.getString("Partner"):p.getGameProfile().getName();}
@@ -155,17 +163,27 @@ public final class WorkPrint {
     static void stop(ServerPlayer p,BlockPos b,Viewing v,boolean finished){
         VIEWING.remove(p.getUUID());var l=p.serverLevel();
         HousePackets.send(p,WorkPrintFilmPayload.stop());
-        if(v.kind==3)stage(l,v.screen,1);else{stage(l,v.screen,1);stage(l,b.offset(WorkPrintShop.CART),0);}
-        sound(l,v.screen,WorkPrintRegistry.EJECT.get(),.7F,1F);
-        var own=own(p);
-        if(!v.held.isEmpty())LiteraryVignettes.give(p,v.held.copy());
-        if(v.kind==2&&finished){own.putBoolean("DeckB",false);LiteraryVignettes.give(p,copy(p,own));cue(p,"The second deck clicks off. A copy, no label.");}
-        else if(v.kind==2)LiteraryVignettes.give(p,new ItemStack(WorkPrintRegistry.BLANK.get()));
-        if(v.kind==2)own.putBoolean("DeckB",false);
+        if(!screenBusy(v.screen))sound(l,v.screen,WorkPrintRegistry.EJECT.get(),.7F,1F);
+        var own=own(p);boolean dubbed=v.kind==2&&finished;handBack(p,own,v,dubbed);
+        if(dubbed){LiteraryVignettes.give(p,copy(p,own));cue(p,"The second deck clicks off. A copy, no label.");}
         boolean watched=finished&&v.watched>=v.length*WATCHED;
         if(finished)viewed(p,b,own,v,watched);
-        save(p,own);
+        save(p,own);if(inShop(p))settle(l,b);
     }
+    /** What was in the decks goes back to whoever put it in; the blank too, unless it has been dubbed onto. */
+    private static void handBack(ServerPlayer p,CompoundTag own,Viewing v,boolean dubbed){
+        if(!v.held.isEmpty())LiteraryVignettes.give(p,v.held.copy());
+        if(v.kind!=2)return;
+        own.putBoolean("DeckB",false);if(!dubbed)LiteraryVignettes.give(p,new ItemStack(WorkPrintRegistry.BLANK.get()));
+    }
+    /** 0.4.830: whoever leaves the game in the middle of it has their tape and their blank with them when they come back. This is told before the pack is written down. */
+    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){
+        if(!(e.getEntity() instanceof ServerPlayer p))return;var id=p.getUUID();
+        var v=VIEWING.remove(id);if(v!=null){var own=own(p);handBack(p,own,v,false);save(p,own);}
+        HALL.remove(id);LAST_POS.remove(id);STILL_SINCE.remove(id);SET.remove(id);
+    }
+    /** 0.4.830: forgotten when the server stops (LiteraryVignettes.stopped). A tape that had been playing came out of the deck in the world opened next, and nobody was still or was filmed there until that world had run as long as this one. */
+    public static void clearAll(){VIEWING.clear();PRESENT.clear();HALL.clear();LAST_POS.clear();STILL_SINCE.clear();SET.clear();}
     /** What a viewing that ran to its end does, if it was watched. */
     static void viewed(ServerPlayer p,BlockPos b,CompoundTag own,Viewing v,boolean watched){
         var s=p.server;long today=HouseCalendar.today(s);
@@ -248,7 +266,8 @@ public final class WorkPrint {
                 cue(p,st==1?"No sale. The drawer opens on the float and a stack of late-fee slips.":"You push the drawer shut.");return true;
             }
             case MANNEQUIN->{
-                if(s.getValue(WorkPrintBlock.STAGE)==0&&!own.getBoolean("CostumeTaken")){own.putBoolean("CostumeTaken",true);LiteraryVignettes.give(p,costume(p,own.getBoolean("CountDone")));stage(l,b.offset(rel),1);
+                if(s.getValue(WorkPrintBlock.STAGE)!=0){cue(p,"Only the mannequin, a canvas form on its stand.");return true;}
+                if(suitless(p,b,own)){LiteraryVignettes.give(p,costume(p,own.getBoolean("CountDone")));stage(l,b.offset(rel),1);
                     cue(p,WorkPrintTexts.tag(false,p.getGameProfile().getName())+" You take it down.");}
                 else cue(p,WorkPrintTexts.tag(false,p.getGameProfile().getName()));
                 return true;
@@ -274,7 +293,10 @@ public final class WorkPrint {
                 if(!own.getBoolean("Spliced")){cue(p,"The flatbed is threaded with the work print. It ends at 87.");return true;}
                 if(own.getBoolean("CountDone")&&own.getString("Outcome").equals("finished_the_film")){cue(p,"The film is finished.");return true;}
                 if(viewing(p.getUUID())||screenBusy(b.offset(WorkPrintShop.FLATBED))){cue(p,"The flatbed is running.");return true;}
-                start(p,b,own,3,ItemStack.EMPTY);cue(p,"You run the whole film, from the leader to the end of 88.");return true;
+                start(p,b,own,3,ItemStack.EMPTY);cue(p,"You run the whole film, from the leader to the end of 88.");
+                // 0.4.830: whoever shot the end of it with them and stands there sees it through with them. Each had to run it again alone, with the other in front of a dark screen.
+                for(var q:in(l,b))if(madeWith(p,own,q,b)){var theirs=own(q);theirs.putBoolean("Spliced",true);start(q,b,theirs,3,ItemStack.EMPTY);save(q,theirs);cue(q,"The whole film runs, from the leader to the end of 88.");}
+                return true;
             }
             case TRIPOD->{
                 int st=s.getValue(WorkPrintBlock.STAGE);
@@ -286,6 +308,12 @@ public final class WorkPrint {
             default->{return false;}
         }
     }
+    /** Whether this reader and that one shot the last scene between them, and that one is at the flatbed with nothing else to see. */
+    private static boolean madeWith(ServerPlayer p,CompoundTag own,ServerPlayer q,BlockPos b){
+        if(q==p||viewing(q.getUUID())||q.distanceToSqr(Vec3.atCenterOf(b.offset(WorkPrintShop.FLATBED)))>LOOK_RANGE*LOOK_RANGE)return false;var theirs=own(q);
+        return own.getString("Partner").equals(q.getGameProfile().getName())&&theirs.getString("Partner").equals(p.getGameProfile().getName())
+            &&!(theirs.getBoolean("CountDone")&&theirs.getString("Outcome").equals("finished_the_film"));
+    }
     static void read(ServerPlayer p,BlockPos b,CompoundTag own,String key,String title,String text,BlockPos rel){
         var pages=new ArrayList<Component>();for(String page:LookoutTexts.pages(text,150))pages.add(io.github.knaitoe.theoldesthouse.house.HouseWriting.page(io.github.knaitoe.theoldesthouse.house.HouseWriting.WritingStyle.PLAIN,page));
         LiteraryVignettes.open(p,PLACE,own,key,io.github.knaitoe.theoldesthouse.house.HouseWriting.book(title,"Hallstand",pages),b.offset(rel));
@@ -293,13 +321,15 @@ public final class WorkPrint {
     static void phone(ServerPlayer p,BlockPos b,CompoundTag own){
         var l=p.serverLevel();long today=HouseCalendar.today(p.server);
         if(own.getBoolean("Ringing")){
-            own.putBoolean("Ringing",false);own.putLong("LastCall",today);stage(l,b.offset(WorkPrintShop.PHONE),0);sound(l,b.offset(WorkPrintShop.PHONE),WorkPrintRegistry.SNOW.get(),.5F,.8F);
+            own.putBoolean("Ringing",false);own.putLong("LastCall",today);stage(l,b.offset(WorkPrintShop.PHONE),ringsForAnother(p,b)?1:0);sound(l,b.offset(WorkPrintShop.PHONE),WorkPrintRegistry.SNOW.get(),.5F,.8F);
             int left=left(own,today);cue(p,"You pick up. No voice. Static, a breath of it, and then: "+WorkPrintTexts.count(left));
             own.putInt("Calls",own.getInt("Calls")+1);if(left<=1)own.putBoolean("LastCallHeard",true);
             return;
         }
+        if(ringsForAnother(p,b)){cue(p,"You pick up, and it goes on ringing. It isn't ringing for you.");return;}
         cue(p,own.getBoolean("CountDone")?"A dial tone. Only a dial tone.":running(own)?"The line is open. Nobody is on it.":"A dial tone.");
     }
+    private static boolean ringsForAnother(ServerPlayer p,BlockPos b){return in(p.serverLevel(),b).stream().anyMatch(q->q!=p&&own(q).getBoolean("Ringing"));}
     /** The TV cart and its two decks. */
     static void deck(ServerPlayer p,BlockPos b,CompoundTag own,ItemStack held){
         var l=p.serverLevel();
@@ -351,9 +381,15 @@ public final class WorkPrint {
         long today=HouseCalendar.today(s);
         for(var p:s.getPlayerList().getPlayers()){
             if(!LiteraryVignettes.participant(p))continue;
-            if(inShop(p)){var b=base(p);if(b!=null){shops.computeIfAbsent(b.asLong(),k->new ArrayList<>()).add(p);shop(p,b,today);}}
+            if(inShop(p)){var b=base(p);if(b!=null)shops.computeIfAbsent(b.asLong(),k->new ArrayList<>()).add(p);}
             else if(followsHere(p))away(p,today,tick);
             if(!inShop(p)){strip(p);}
+        }
+        for(var entry:shops.entrySet()){
+            var b=BlockPos.of(entry.getKey());var l=entry.getValue().getFirst().serverLevel();boolean rings=false;
+            for(var p:entry.getValue())rings|=shop(p,b,today);
+            if(rings)sound(l,b.offset(WorkPrintShop.PHONE),WorkPrintRegistry.RING.get(),1F,1F);
+            settle(l,b);
         }
         // A shop everyone has left is set for its next visitor.
         for(var it=PRESENT.entrySet().iterator();it.hasNext();){var t=it.next();if(!shops.containsKey(t.getKey())){reset(s,BlockPos.of(t.getKey()));it.remove();}}
@@ -369,17 +405,44 @@ public final class WorkPrint {
     static void strip(ServerPlayer p){var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(inv.getItem(i).is(WorkPrintRegistry.CAMERA_ITEM.get()))inv.setItem(i,ItemStack.EMPTY);}
     static void reset(MinecraftServer s,BlockPos b){
         var l=s.getLevel(NovelRooms.dimension(PLACE));if(l==null||!Chunks.here(l,b))return;
+        for(var e:l.getEntitiesOfClass(ItemEntity.class,IndianLakeRooms.bounds(b,PLACE),e->e.getItem().is(WorkPrintRegistry.CAMERA_ITEM.get())))e.discard();
         stage(l,b.offset(WorkPrintShop.MANNEQUIN),0);stage(l,b.offset(WorkPrintShop.CART),0);stage(l,b.offset(WorkPrintShop.CRT),1);
         stage(l,b.offset(WorkPrintShop.FLATBED),0);stage(l,b.offset(WorkPrintShop.TRIPOD),0);stage(l,b.offset(WorkPrintShop.PHONE),0);
     }
-    /** In the shop, every second: the phone rings for a new day, and lets go after twenty seconds unanswered. */
-    static void shop(ServerPlayer p,BlockPos b,long today){
-        var own=own(p);boolean dirty=false;var l=p.serverLevel();
-        if(own.getBoolean("RingOnEntry")){own.putBoolean("RingOnEntry",false);ring(p,b,own);dirty=true;}
-        if(own.getBoolean("Ringing")){
+    /** Who is in this shop. */
+    private static List<ServerPlayer> in(ServerLevel l,BlockPos b){var place=IndianLakeRooms.bounds(b,PLACE);return l.players().stream().filter(p->LiteraryVignettes.participant(p)&&place.contains(p.position())).toList();}
+    /** Whether this reader is without a suit: not on them, not with them, not anywhere in the shop. One that is lost hangs there again, until it is theirs to keep. */
+    private static boolean suitless(ServerPlayer p,BlockPos b,CompoundTag own){
+        Predicate<ItemStack> theirs=s->s.is(WorkPrintRegistry.COSTUME.get())&&ownedBy(s,p);
+        return !own.getBoolean("CostumeKept")&&!StoryThings.carries(p,theirs)&&!StoryThings.there(p.serverLevel(),IndianLakeRooms.bounds(b,PLACE),theirs);
+    }
+    /**
+     * 0.4.830: what the shop shows is what is so for whoever is in it. Every reader's count, tape and blank is their own, and there is one phone, one set and one pair of decks: whoever
+     * answered had stopped the phone for everybody, and a tape that had run to its end took a friend's blank out of the deck beside it. What a friend has taken down or gone off
+     * with is there again when nobody is looking: the camera when it is nowhere in the shop, the suit for whoever has none.
+     */
+    private static void settle(ServerLevel l,BlockPos b){
+        var readers=in(l,b);Viewing set=null,bed=null;boolean blank=false,rings=false,spliced=false,suit=false,marked=false;
+        for(var p:readers){
+            var v=VIEWING.get(p.getUUID());if(v!=null){if(v.kind==3)bed=v;else set=v;}
+            var own=own(p);blank|=own.getBoolean("DeckB");rings|=own.getBoolean("Ringing");spliced|=own.getBoolean("Spliced");suit|=suitless(p,b,own);marked|=onMark(p,b);
+        }
+        stage(l,b.offset(WorkPrintShop.CRT),set==null?1:2);stage(l,b.offset(WorkPrintShop.CART),set!=null?set.kind==2?3:1:blank?2:0);
+        stage(l,b.offset(WorkPrintShop.FLATBED),bed!=null?2:spliced?1:0);stage(l,b.offset(WorkPrintShop.PHONE),rings?1:0);
+        var tripod=b.offset(WorkPrintShop.TRIPOD);var mannequin=b.offset(WorkPrintShop.MANNEQUIN);
+        if(shows(l,tripod,1)&&!marked||shows(l,tripod,2)&&unwatched(readers,tripod)&&!StoryThings.there(l,IndianLakeRooms.bounds(b,PLACE),s->s.is(WorkPrintRegistry.CAMERA_ITEM.get())))stage(l,tripod,0);
+        if(suit&&shows(l,mannequin,1)&&unwatched(readers,mannequin))stage(l,mannequin,0);
+    }
+    private static boolean shows(ServerLevel l,BlockPos at,int stage){var s=l.getBlockState(at);return s.is(WorkPrintRegistry.FITTING.get())&&s.getValue(WorkPrintBlock.STAGE)==stage;}
+    private static boolean unwatched(List<ServerPlayer> readers,BlockPos at){return readers.stream().noneMatch(p->HouseWatchers.sees(p,Vec3.atCenterOf(at)));}
+    /** In the shop, every second: the phone rings for a new day, and lets go after twenty seconds unanswered. Whether it is to be heard now. */
+    private static boolean shop(ServerPlayer p,BlockPos b,long today){
+        var own=own(p);boolean dirty=false,rings=false;var l=p.serverLevel();
+        if(own.getBoolean("RingOnEntry")){own.putBoolean("RingOnEntry",false);own.putBoolean("Ringing",true);own.putLong("RangAt",l.getGameTime());dirty=rings=true;}
+        else if(own.getBoolean("Ringing")){
             long since=l.getGameTime()-own.getLong("RangAt");
-            if(since>400){own.putBoolean("Ringing",false);stage(l,b.offset(WorkPrintShop.PHONE),0);dirty=true;}
-            else if(since%40==0)sound(l,b.offset(WorkPrintShop.PHONE),WorkPrintRegistry.RING.get(),1F,1F);
+            // 0.4.830: every other second, whenever it began. It rang on only if that had been on this clock's own beat, and after a viewing it was heard once.
+            if(since>400){own.putBoolean("Ringing",false);dirty=true;}else rings=since>=40&&since%40<20;
         }
         // After the last call, a reader who stays and watches the snow sees hands on the inside of the glass.
         if(own.getBoolean("LastCallHeard")&&!own.getBoolean("SawHands")&&!viewing(p.getUUID())&&watching(p,b.offset(WorkPrintShop.CRT))){
@@ -387,7 +450,7 @@ public final class WorkPrint {
             if(own.getInt("SnowWatched")>=100){own.putBoolean("SawHands",true);HousePackets.send(p,new WorkPrintHauntPayload(2,120,new byte[0]));}
             dirty=true;
         }
-        if(dirty)save(p,own);
+        if(dirty)save(p,own);return rings;
     }
     /** Out in the House: the count running out, the House filming them, and the film following a reader it took. */
     static void away(ServerPlayer p,long today,long tick){
@@ -422,11 +485,12 @@ public final class WorkPrint {
     }
 
     // ------------------------------------------------------------------------------------------------ the last scene
+    /** In the suit, on the chalk mark. */
+    private static boolean onMark(ServerPlayer p,BlockPos b){var mark=Vec3.atBottomCenterOf(b.offset(WorkPrintShop.MARK));return wearing(p)&&Math.hypot(p.getX()-mark.x,p.getZ()-mark.z)<=.7&&Math.abs(p.getY()-mark.y)<=1;}
     /** On the mark in the costume: still with the back to the camera, then turned round to face it. The tripod films it. */
     static void set(ServerPlayer p){
         var b=base(p);if(b==null)return;var l=p.serverLevel();
-        var mark=Vec3.atBottomCenterOf(b.offset(WorkPrintShop.MARK));
-        if(!wearing(p)||Math.hypot(p.getX()-mark.x,p.getZ()-mark.z)>.7||Math.abs(p.getY()-mark.y)>1){
+        if(!onMark(p,b)){
             var tripod=l.getBlockState(b.offset(WorkPrintShop.TRIPOD));
             if(SET.remove(p.getUUID())!=null&&tripod.hasProperty(WorkPrintBlock.STAGE)&&tripod.getValue(WorkPrintBlock.STAGE)==1)stage(l,b.offset(WorkPrintShop.TRIPOD),0);
             return;
@@ -452,7 +516,8 @@ public final class WorkPrint {
             var l=performer.serverLevel();byte[] frame=HouseLens.shoot(l,lens,performer.getEyePosition(),List.of(new HouseLens.Figure(performer.position(),performer.getBbHeight())),FW,FH,48);
             for(var p:operator==null?List.of(performer):List.of(performer,operator)){
                 var own=own(p);own.putByteArray("SceneFrame",frame);own.putBoolean("SceneShot",true);
-                if(operator!=null)own.putString("Partner",(p==performer?operator:performer).getGameProfile().getName());
+                // Who made it with them, and which of the two was behind the camera; a scene shot again alone is nobody else's.
+                own.putBoolean("HeldCamera",p==operator);if(operator==null)own.remove("Partner");else own.putString("Partner",(p==performer?operator:performer).getGameProfile().getName());
                 LiteraryVignettes.give(p,new ItemStack(WorkPrintRegistry.SCENE.get()));save(p,own);
             }
             var b=base(performer);if(b!=null){stage(l,b.offset(WorkPrintShop.TRIPOD),operator==null?0:2);sound(l,b.offset(WorkPrintShop.MARK),WorkPrintRegistry.CAMERA.get(),.9F,1F);}

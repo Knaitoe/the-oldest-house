@@ -16,6 +16,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -33,6 +35,7 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import javax.annotation.Nullable;
 
 /**
  * The Winchester house, rebuilt whole (0.4.201; the owner agreed every change in docs/OWNER_NOTES_0_4_201.md). A warren of
@@ -75,6 +78,11 @@ public final class WinchesterHouse {
     /** Where a reader the carpenters closed in wakes. */
     public static final BlockPos WAKE = new BlockPos(0, 0, -3);
     public static final int STRIKES = 13, STRIKE_EVERY = 140, LANES = 7;
+    /** 0.4.830: how many share the house, and its one night. */
+    public static final int PARTY = 4;
+    /** 0.4.830: in a reader's own record, the names of whoever was in the last room with them (CoopAccounts). */
+    static final String WITH = "With0830";
+    private static final String RUNG = "The bell rings once. Far off in the house, the clock begins to strike.";
     /** The pieces of the way up, in order. */
     public enum Stage { DOOR13, HATCH, BOARDS1, BOARDS2, BOARDS3 }
     private static final String[] ROOMS = {"The parlour", "The dining room", "The sewing room", "The storeroom", "The Blue Room",
@@ -364,17 +372,25 @@ public final class WinchesterHouse {
         for (var o : l.players()) { var base = LiteraryVignettes.base(o, PLACE);if (base != null && base.equals(b) && LiteraryVignettes.participant(o) && LiteraryVignettes.inside(o, PLACE)) out.add(o); }
         return out;
     }
-    static boolean running(LabyrinthData d, ServerPlayer p) { return LiteraryVignettes.personal(d, p.getUUID(), PLACE).getBoolean("InRun"); }
+    /**
+     * Whom the carpenters build for: a reader in the night, and (0.4.830) one who has been in the last room and come away from it with its ledger unread. It answers the ledger in the
+     * hall and sends whoever has passed that one by down for it, and the boards were gone behind them and the bell quiet for good.
+     */
+    static boolean running(LabyrinthData d, ServerPlayer p) { var own = LiteraryVignettes.personal(d, p.getUUID(), PLACE);return own.getBoolean("InRun") || unread(own); }
+    private static boolean unread(CompoundTag own) { return own.getBoolean("Ready") && !own.getBoolean("Completed"); }
+    private static boolean aloft(Zone zone) { return zone == Zone.STAIRS || zone == Zone.UPSTAIRS || zone == Zone.BOARDS || zone == Zone.LEDGER; }
 
     /**
      * The carpenters, once a tick for the whole house: each piece somebody in the night needs goes up where nobody is looking;
-     * each piece nobody needs any more comes down again, unseen and with nobody on it.
+     * each piece nobody needs any more comes down again, unseen and with nobody on it. 0.4.830: nobody is shut in on the stair: for
+     * whoever is there in no night at all, the wall behind the brass 13 is opened too.
      */
     public static void work(ServerLevel l, BlockPos b) {
         var d = LabyrinthData.get(l.getServer());String key = Long.toString(b.asLong());var s = d.stateEntry(STATE, key);
-        var runners = readers(l, b).stream().filter(p -> running(d, p)).toList();
+        var all = readers(l, b);var runners = all.stream().filter(p -> running(d, p)).toList();
+        boolean shutIn = all.stream().anyMatch(p -> zone(p, b) == Zone.STAIRS && !runners.contains(p));
         for (var stage : Stage.values()) {
-            boolean needed = runners.stream().anyMatch(p -> wants(p, b, stage)), up = built(l, b, stage);
+            boolean needed = stage == Stage.DOOR13 && shutIn || runners.stream().anyMatch(p -> wants(p, b, stage)), up = built(l, b, stage);
             if (needed == up || !unwatched(l, b, stage) || !clear(l, b, stage)) continue;
             if (needed) build(l, b, stage); else unbuild(l, b, stage);
             s.putInt(needed ? "Built" : "Taken", s.getInt(needed ? "Built" : "Taken") + 1);
@@ -395,25 +411,38 @@ public final class WinchesterHouse {
         // Once a tick for the house, however many readers are in it.
         var d = LabyrinthData.get(p.server);String key = Long.toString(b.asLong());var s = d.stateEntry(STATE, key);
         if (s.getLong("WorkAt") != now) { s.putLong("WorkAt", now);d.setStateEntry(STATE, key, s);work(l, b); }
+        if (!own.getBoolean("InRun") && !own.getBoolean("Ready") && aloft(zone(p, b))) follow(p, b, own, d);
         if (!own.getBoolean("InRun")) {
-            // Before the night, the carpenters are only heard, behind the nearest wall.
+            // Before the night, the carpenters are only heard, behind the nearest wall; for a reader who has to come up again, where they are to work next.
             int t = own.getInt("ThisVisitTicks");
-            if (t >= own.getInt("Carpenter")) { carpenters(p, b, null);own.putInt("Carpenter", t + 100 + p.getRandom().nextInt(120)); }
+            if (t >= own.getInt("Carpenter")) { carpenters(p, b, unread(own) ? next(p, b) : null);own.putInt("Carpenter", t + 100 + p.getRandom().nextInt(120)); }
             return;
         }
         int due = (int) Math.min(STRIKES, (now - own.getLong("RunAt")) / STRIKE_EVERY + 1), struck = own.getInt("Strikes");
         for (; struck < due; struck++) sound(p, Vec3.atCenterOf(b.offset(CLOCK.above())), LiteraryRegistry.WINCHESTER_CHIME.get(), 3F, 1F);
         own.putInt("Strikes", struck);
-        if (zone(p, b) == Zone.LEDGER) { reached(p, own);return; }
+        if (zone(p, b) == Zone.LEDGER) { reached(p, b, own);return; }
         if (struck >= STRIKES && now - own.getLong("RunAt") >= (long) (STRIKES - 1) * STRIKE_EVERY + 40) { walled(p, b, own);return; }
         // Where they will work next for this reader, the hammering comes from there.
         if (now >= own.getLong("NextHammer")) {
-            for (var stage : Stage.values()) if (wants(p, b, stage) && !built(l, b, stage)) { carpenters(p, b, stage);break; }
+            var next = next(p, b);if (next != null) carpenters(p, b, next);
             own.putLong("NextHammer", now + 18 + p.getRandom().nextInt(10));
         }
     }
+    /** 0.4.830: whoever goes up behind a friend is in that friend's night, from the stroke it has come to. They had come into the last room with them, and there was nothing in it for them. */
+    private static void follow(ServerPlayer p, BlockPos b, CompoundTag own, LabyrinthData d) {
+        for (var o : readers(p.serverLevel(), b)) {
+            var t = LiteraryVignettes.personal(d, o.getUUID(), PLACE);if (o == p || !t.getBoolean("InRun")) continue;
+            start(own, t.getLong("RunAt"));own.putInt("Strikes", t.getInt("Strikes"));cue(p, "Far off in the house, the clock is already striking.");return;
+        }
+    }
+    /** The piece of the way up this reader needs and has not got yet, if there is one. */
+    private static @Nullable Stage next(ServerPlayer p, BlockPos b) {
+        for (var stage : Stage.values()) if (wants(p, b, stage) && !built(p.serverLevel(), b, stage)) return stage;
+        return null;
+    }
     /** A hammer or a saw: at the piece they will build next, or before the night behind the nearer side wall. */
-    static void carpenters(ServerPlayer p, BlockPos b, Stage next) {
+    static void carpenters(ServerPlayer p, BlockPos b, @Nullable Stage next) {
         var rng = p.getRandom();Vec3 at;
         if (next != null) { var cells = cells(next);at = centre(b, cells.get(rng.nextInt(cells.size()))); }
         else { double rx = p.getX() - b.getX(), rz = p.getZ() - b.getZ();at = Vec3.atLowerCornerOf(b).add(rx < 0 ? -30.5 : 30.5, Math.max(1, p.getY() - b.getY() + 1), Math.max(-76, Math.min(-2, rz + rng.nextInt(13) - 6))); }
@@ -430,30 +459,54 @@ public final class WinchesterHouse {
             return true;
         }
         if (!rel.equals(TABLE)) return false;
-        if (own.getBoolean("Ready")) { cue(p, "The bell is quiet. The plans are done.");return true; }
-        if (own.getBoolean("InRun")) { cue(p, "The bell rings. Far off, the clock is already striking.");return true; }
+        if (own.getBoolean("Ready")) { cue(p, unread(own) ? "The bell is quiet. The hammering goes on." : "The bell is quiet. The plans are done.");return true; }
         if (!own.getBoolean("Robed")) { cue(p, "The bell will not sound. The robes hang on their hooks.");return true; }
+        // 0.4.830: a friend whose night began with somebody else's hand on it has tonight's plan from it too.
+        if (own.getBoolean("InRun")) { bell(p, b);plan(p, own);cue(p, "The bell rings. Far off, the clock is already striking.");return true; }
         ring(p, b, own);return true;
     }
     /** The bell: the clock begins to strike, for everyone in the house not done with it, and the ringer has the plan. */
     static void ring(ServerPlayer p, BlockPos b, CompoundTag own) {
         var l = p.serverLevel();long now = l.getGameTime();var d = LabyrinthData.get(p.server);
-        l.playSound(null, b.offset(TABLE), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.BLOCKS, 1F, 1.2F);
-        start(own, now);
+        bell(p, b);start(own, now);
         for (var o : readers(l, b)) {
             if (o == p) continue;var t = LiteraryVignettes.personal(d, o.getUUID(), PLACE);
             if (t.getBoolean("Ready") || t.getBoolean("InRun")) continue;
-            start(t, now);LiteraryVignettes.save(d, o.getUUID(), PLACE, t);cue(o, "Somewhere in the house a bell rings, and the clock begins to strike.");
+            start(t, now);LiteraryVignettes.save(d, o.getUUID(), PLACE, t);cue(o, inBlueRoom(o, b) ? RUNG : "Somewhere in the house a bell rings, and the clock begins to strike.");
         }
-        if (!own.getBoolean("PlanGiven")) { own.putBoolean("PlanGiven", true);var plan = plan();if (!p.getInventory().add(plan)) p.drop(plan, false); }
-        cue(p, "The bell rings once. Far off in the house, the clock begins to strike.");
+        plan(p, own);cue(p, RUNG);
+    }
+    private static void bell(ServerPlayer p, BlockPos b) { p.serverLevel().playSound(null, b.offset(TABLE), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.BLOCKS, 1F, 1.2F); }
+    private static boolean inBlueRoom(ServerPlayer p, BlockPos b) { double x = p.getX() - b.getX(), z = p.getZ() - b.getZ();return zone(p, b) == Zone.GROUND && x >= -8 && x < 9 && z >= -58 && z < -44; }
+    /** Tonight's plan, once. */
+    private static void plan(ServerPlayer p, CompoundTag own) {
+        if (own.getBoolean("PlanGiven")) return;
+        own.putBoolean("PlanGiven", true);var plan = plan();if (!p.getInventory().add(plan)) p.drop(plan, false);
     }
     static void start(CompoundTag own, long now) { own.putBoolean("InRun", true);own.putLong("RunAt", now);own.putInt("Strikes", 0);own.putInt("Nights", own.getInt("Nights") + 1); }
 
     /** In the last room before the thirteenth stroke: the ledger can be read, and the names in it are the reader's own. */
-    static void reached(ServerPlayer p, CompoundTag own) {
+    static void reached(ServerPlayer p, BlockPos b, CompoundTag own) {
         own.putBoolean("InRun", false);own.putString("Ledger201", ledger(p));
+        // 0.4.830: whoever is in there now, and has not read it out yet, was there with them.
+        var d = LabyrinthData.get(p.server);own.remove(WITH);
+        for (var o : readers(p.serverLevel(), b)) {
+            if (o == p || zone(o, b) != Zone.LEDGER) continue;
+            with(own, o);var t = LiteraryVignettes.personal(d, o.getUUID(), PLACE);
+            if (unread(t)) { with(t, p);LiteraryVignettes.save(d, o.getUUID(), PLACE, t); }
+        }
         LiteraryVignettes.ready(p, PLACE, own, own.getInt("Walled") > 0 ? "reached_the_upper_ledger_after_a_room_was_built_round_them" : "reached_the_upper_ledger_before_the_thirteenth_stroke");
+    }
+    private static void with(CompoundTag own, ServerPlayer friend) {
+        var names = own.getList(WITH, Tag.TAG_STRING);var name = StringTag.valueOf(friend.getGameProfile().getName());if (!names.contains(name)) names.add(name);own.put(WITH, names);
+    }
+    /** 0.4.830: by the front door, each in a spot of their own. The bell was one for all of them, and so is the thirteenth stroke. */
+    private static BlockPos wakes(ServerPlayer p, BlockPos b) {
+        for (int i = 0; i <= PARTY; i++) {
+            var at = b.offset(WAKE).offset((i + 1) / 2 * (i % 2 == 0 ? -1 : 1), 0, 0);
+            if (readers(p.serverLevel(), b).stream().noneMatch(o -> o != p && o.position().distanceToSqr(Vec3.atBottomCenterOf(at)) < .81)) return at;
+        }
+        return b.offset(WAKE);
     }
     /** The thirteenth stroke: hammering close all round, the dark, and the front door. */
     static void walled(ServerPlayer p, BlockPos b, CompoundTag own) {
@@ -461,7 +514,7 @@ public final class WinchesterHouse {
         own.putBoolean("InRun", false);own.putInt("Walled", own.getInt("Walled") + 1);own.putInt("Strikes", 0);
         for (int i = 0; i < 6; i++) sound(p, p.position().add(Math.cos(i) * 1.5, 1 + (i % 2), Math.sin(i) * 1.5), LiteraryRegistry.WINCHESTER_HAMMER.get(), 1.2F, .8F + i * .07F);
         HousePackets.send(p, new HouseFadePayload(6, 30, 24));
-        var at = b.offset(WAKE);p.teleportTo(p.serverLevel(), at.getX() + .5, at.getY(), at.getZ() + .5, 180, 0);p.setDeltaMovement(Vec3.ZERO);p.connection.resetPosition();
+        var at = wakes(p, b);p.teleportTo(p.serverLevel(), at.getX() + .5, at.getY(), at.getZ() + .5, 180, 0);p.setDeltaMovement(Vec3.ZERO);p.connection.resetPosition();
         cue(p, "The thirteenth stroke. Hammering all round you, close; then the front door, and the house quiet.");
     }
 

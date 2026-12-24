@@ -80,18 +80,22 @@ public final class LookoutTexts {
 
     // ------------------------------------------------------------------------------------------------ the fire log
     private static String times(int n){return switch(n){case 0->"never";case 1->"once";case 2->"twice";case 3->"three times";default->"more than I like to write";};}
-    /** The log, night by night, from what the reader did; Seven's last tape pasted in at the end. */
+    /** The log, night by night, from what the reader did; Seven's last tape pasted in at the end. 0.4.830: what a friend's hands did is not written down as theirs. */
     public static String account(CompoundTag own){
         var b=new StringBuilder();
         b.append("Tower Four. Fire log.\n\n");
         b.append(own.getBoolean("Read_Source")?"Read the binder through on the first night. I kept to it.":"I never read the binder through. I learned the rules from the glass.").append("\n\n");
         var flares=own.getList("Flares202",3);
-        if(!flares.isEmpty()){b.append("First night. Checked in with Seven. Flares logged at ");for(int i=0;i<flares.size();i++){if(i>0)b.append(i==flares.size()-1?" and ":", ");b.append(String.format(Locale.ROOT,"%03d",flares.getInt(i)));}b.append(". It whistled twice, north and then west, and I pulled the cords with my eyes on the boards.\n\n");}
-        if(own.getBoolean("Powered202"))b.append("Second night. Power out, stove out, frost coming in at the edges. Took the crank down to the shed and got the diesel going. When the lanterns on the landings burned cold I got down behind the rail and stayed down.\n\n");
-        if(own.getBoolean("Tarps202"))b.append("Third night. The gale took three blinds. Two tarps for three frames, so I moved them round the room to wherever it whistled from, and never looked up while I did it. At the end, three knocks on the roof hatch. I did not open it.").append(own.getInt("Watched202")>0?" The tape printed what I was doing as I did it.":"").append("\n\n");
+        if(!flares.isEmpty()){b.append("First night. Checked in with Seven. Flares logged at ");for(int i=0;i<flares.size();i++){if(i>0)b.append(i==flares.size()-1?" and ":", ");b.append(String.format(Locale.ROOT,"%03d",flares.getInt(i)));}b.append(". It whistled twice, north and then west, and I ").append(own.getBoolean("Corded202")?"pulled the cords with my eyes on the boards.\n\n":"kept my eyes on the boards until it stopped.\n\n");}
+        if(own.getBoolean("Powered202"))b.append("Second night. Power out, stove out, frost coming in at the edges. ")
+            .append(own.getBoolean("Cranked202")?"Took the crank down to the shed and got the diesel going.":"It wasn't my hand on the crank. Down in the shed the diesel caught, and the lamp came on again.")
+            .append(own.getBoolean("StairHint202")?" When the lanterns on the landings burned cold I got down behind the rail and stayed down.\n\n":"\n\n");
+        if(own.getBoolean("Tarps202"))b.append("Third night. The gale took three blinds. Two tarps for three frames, ")
+            .append(own.getBoolean("Tarped202")?"so I moved them round the room to wherever it whistled from, and never looked up while I did it.":"and they went round the room to wherever it whistled from.")
+            .append(" At the end, three knocks on the roof hatch. I did not open it.").append(own.getInt("Watched202")>0?" The tape printed what I was doing as I did it.":"").append("\n\n");
         int looked=own.getInt("Looked202"),broke=own.getInt("Broke202");
         if(looked>0)b.append("I looked toward it ").append(times(looked)).append(". Each time it was nearer.").append(broke>0?" The glass went "+times(broke)+", and it was pressed against the frame when it went.":"").append("\n\n");
-        if(own.getBoolean("North202"))b.append("Fourth night. No storm and no ground. Eight towers round mine at cab height, a figure in each one standing where I stood, turning when I turned. The north one did not move. It had binoculars on me. I put the finder on it, 000, and the hatch let me down.\n\n");
+        if(own.getBoolean("North202"))b.append("Fourth night. No storm and no ground. Eight towers round mine at cab height, a figure in each one standing where I stood, turning when I turned. The north one did not move. It had binoculars on me. ").append(own.getBoolean("Sighted202")?"I put the finder on it, 000, and the hatch let me down.\n\n":"The finder was put on it, 000, and the hatch let me down.\n\n");
         b.append("Seven's last tape, pasted in:\n\n").append(lastTape(own));
         return b.toString();
     }

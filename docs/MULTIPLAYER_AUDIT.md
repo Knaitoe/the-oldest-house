@@ -67,7 +67,7 @@ a story that changes how it holds readers changes its row here.
 | 22 | The little rooms (miniatures) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#miniatures` |
 | 23 | The last clock (masque) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#masque` |
 | 24 | The coffin lid (usher) | One house for everyone: the lid and the storm are shared, and a night read through is had by all who stood in the room. When their storm nights begin, what each heard and the way they got out are their own. | `TogetherSceneTests#usher` |
-| 25 | The upper ledger (winchester) | A copy of their own for each reader. | `TogetherSceneTests#winchester` |
+| 25 | The upper ledger (winchester) | Up to four share one house and its one night (0.4.830); the next reader goes to another copy. Each reads a ledger of their own. | `WinchesterTests`, `FriendsTogetherTests#fourClimbOneStairTogether`, `TogetherSceneTests#winchester` |
 | 26 | The disappearing exits (child room) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#childRoom` |
 | 27 | The recorded voices (crimson hall) | One hall for everyone; the snow is shared, and lies again for a reader who has cleared none of it (0.4.826). What each reader has heard, cleared and read is their own. | `TogetherSceneTests#crimsonHall` |
 | 28 | The wet boards (bly route) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#bly` |
@@ -99,9 +99,9 @@ a story that changes how it holds readers changes its row here.
 | 54 | Yellow dust (silo) | Each reader's own place, built for them. | `SiloTests` (only the readers who went in come back) |
 | 55 | The third count (dare in the dark) | One reader at a time: the next has a copy of their own. | `TogetherSceneTests#dare` |
 | 56 | Feet up (feet up) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#feetUp` |
-| 57 | The north tower (whistlers) | A copy of their own for each reader. | `TogetherSceneTests#whistlers` |
-| 58 | Work print (work print) | A copy of their own for each reader. | `TogetherSceneTests#workPrint` |
-| 59 | The yellow balloons (polaroid trail) | A copy of their own for each reader. | `TogetherSceneTests#polaroidTrail` |
+| 57 | The north tower (whistlers) | Up to four keep one watch (0.4.830); the next reader, and whoever comes when the night is over, goes to another copy. A night counts for those whose own it is. | `LookoutTests`, `FriendsTogetherTests#fourKeepOneWatchTogether`, `#aWatchThatIsOverTakesNobodyNew`, `TogetherSceneTests#whistlers` |
+| 58 | Work print (work print) | Up to four share one shop (0.4.830); the next reader goes to another copy. Each has a count of their own; two of them can make the film between them. | `WorkPrintTests`, `FriendsTogetherTests#fourAreInOneShopTogether`, `TogetherSceneTests#workPrint` |
+| 59 | The yellow balloons (polaroid trail) | Up to four walk one trail (0.4.830); the next reader goes to another copy. Each has photographs and a film of their own. | `PolaroidTrailTests`, `FriendsTogetherTests#fourWalkOneTrailTogether`, `TogetherSceneTests#polaroidTrail` |
 | 60 | The left-right game (left right) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#leftRight` |
 | 61 | Dead air (dead air) | One studio for everyone, and the show is whoever's came first: a friend on another visit is told whose show it is and has their own another time (0.4.826). | `TogetherSceneTests#deadAir` |
 | 62 | The closing hall (closing hall) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#closingHall` |
@@ -115,7 +115,7 @@ a story that changes how it holds readers changes its row here.
 | 70 | Second person (second person) | A copy of their own for each reader. | `TogetherConductTests` (a talking scene) |
 | 71 | A place for you (place for you) | A copy of their own for each reader. | `TogetherConductTests` (a talking scene) |
 | 72 | Vacant possession (vacant possession) | Up to three, whoever lifts and two more pairs of hands; the next reader goes to another copy. | `TogetherSceneTests#vacantPossession`, `VacantPossessionTests#friendsEmptyTheFlatTogether` |
-| 73 | The last swimmer (last swimmer) | A copy of their own for each reader. | `TogetherSceneTests#lastSwimmer` |
+| 73 | The last swimmer (last swimmer) | Up to four close one pool (0.4.830); the next reader, and whoever comes when the cover is on, goes to another copy. Whose hands were on the strap is in each account. | `LastSwimmerTests#everybodyWhoClosedThePoolGoesOutByTheFireDoor`, `FriendsTogetherTests#fourCloseOnePoolTogether`, `TogetherSceneTests#lastSwimmer` |
 | 74 | A deer in the road (deer road) | One road for everyone: the car, the doe and both women are shared. A friend who comes after the first woman has died has the second for theirs (0.4.826). What each reader saw, and their account, are their own. | `TogetherSceneTests#deerRoad` |
 | 75 | The median (state route) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#stateRoute` |
 | 76 | The household (staircase) | Each reader's own, on the staircase. | `StaircaseLeakTests` |

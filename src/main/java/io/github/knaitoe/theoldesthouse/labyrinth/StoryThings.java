@@ -26,13 +26,20 @@ final class StoryThings {
     /** Whether it is anywhere in the place: on a reader there, on the ground, or in anything there that holds things. */
     static boolean there(ServerLevel l,AABB place,Predicate<ItemStack> thing){
         for(var p:l.players())if(place.contains(p.position())&&carries(p,thing))return true;
-        if(!l.getEntitiesOfClass(ItemEntity.class,place,e->e.isAlive()&&thing.test(e.getItem())).isEmpty())return true;
+        return count(l,place,thing)>0;
+    }
+    /** How many of it are in the place, on the readers there, on the ground, and in anything there that holds things. */
+    static int count(ServerLevel l,AABB place,Predicate<ItemStack> thing){
+        int n=0;
+        for(var p:l.players())if(place.contains(p.position())){n+=in(p.getInventory(),thing)+in(p.inventoryMenu.getCraftSlots(),thing);var held=p.containerMenu.getCarried();if(thing.test(held))n+=held.getCount();}
+        for(var e:l.getEntitiesOfClass(ItemEntity.class,place,e->e.isAlive()&&thing.test(e.getItem())))n+=e.getItem().getCount();
         for(int x=(int)Math.floor(place.minX)>>4;x<=(int)Math.floor(place.maxX)>>4;x++)for(int z=(int)Math.floor(place.minZ)>>4;z<=(int)Math.floor(place.maxZ)>>4;z++){
             var chunk=l.getChunkSource().getChunkNow(x,z);if(chunk==null)continue;
-            for(var held:chunk.getBlockEntities().values())if(held instanceof Container c&&place.contains(held.getBlockPos().getCenter())&&c.hasAnyMatching(thing))return true;
+            for(var held:chunk.getBlockEntities().values())if(held instanceof Container c&&place.contains(held.getBlockPos().getCenter()))n+=in(c,thing);
         }
-        return false;
+        return n;
     }
+    private static int in(Container c,Predicate<ItemStack> thing){int n=0;for(int i=0;i<c.getContainerSize();i++)if(thing.test(c.getItem(i)))n+=c.getItem(i).getCount();return n;}
     /** Into the first empty place of whatever stands there, or on top of it when it is full: nothing a reader has put in is moved. */
     static void putBack(ServerLevel l,BlockPos at,ItemStack thing){
         if(l.getBlockEntity(at) instanceof Container box)for(int i=0;i<box.getContainerSize();i++)if(box.getItem(i).isEmpty()){box.setItem(i,thing);box.setChanged();return;}

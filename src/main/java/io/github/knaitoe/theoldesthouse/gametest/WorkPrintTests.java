@@ -3,6 +3,7 @@ package io.github.knaitoe.theoldesthouse.gametest;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.HouseCalendar;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.nbt.CompoundTag;
@@ -14,6 +15,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.gametest.*;
 
 /**
@@ -40,6 +43,12 @@ public final class WorkPrintTests {
     }
     /** Watches the playing tape through: the reader's eyes stay on it, and the rest of it runs at once. */
     private static void runOut(ServerPlayer p){WorkPrint.fastForward(p,WorkPrint.REEL_TICKS);}
+    /** What a fitting of the shop shows. */
+    private static int stage(LiteraryTests.Fixture f,BlockPos rel){return f.in.getBlockState(f.base(P).offset(rel)).getValue(WorkPrintBlock.STAGE);}
+    /** In the back room with their backs to the shop, where nobody has an eye on the mannequin or the tripod. */
+    private static void turnedAway(LiteraryTests.Fixture f,ServerPlayer... readers){double x=-.5;for(var p:readers){f.at(p,P,x,0,-18.5);p.setYRot(180);p.setYHeadRot(180);p.setXRot(0);x+=1;}}
+    private static int count(ServerPlayer p,Item item){return p.getInventory().countItem(item);}
+    private static String said(ServerPlayer p){NativeTestPlayers.flush(p);return String.join(" / ",NativeTestPlayers.messages(p));}
 
     @GameTest(template="empty",batch="work_print_card",timeoutTicks=400)
     public static void theShopIsALiterarySurvivalSourceAndTheRentalCardHasTheReadersOwnName(GameTestHelper h){
@@ -150,4 +159,165 @@ public final class WorkPrintTests {
             .thenIdle(1).thenSucceed();
     }
     @AfterBatch(batch="work_print_lapse_copy") public static void lapseCopyDone(ServerLevel l){SceneInstances.clear();close();}
+
+    // ------------------------------------------------------------------------------------------------ 0.4.830: up to four in one shop
+    /** There was one suit for everybody: whoever came second found the mannequin bare until the shop had stood empty. And a suit that was lost had been the last. */
+    @GameTest(template="empty",batch="work_print_suits",timeoutTicks=2400)
+    public static void theSuitHangsThereAgainForWhoeverHasNoneYet(GameTestHelper h){
+        var f=fixture(h);var a=f.player("work_print_first",P);var c=f.player("work_print_next",P);var suit=WorkPrintRegistry.COSTUME.get();
+        h.startSequence()
+            .thenExecute(()->{f.click(a,P,WorkPrintShop.MANNEQUIN);h.assertTrue(count(a,suit)==1&&stage(f,WorkPrintShop.MANNEQUIN)==1,"one of them takes the suit down");said(c);
+                f.click(c,P,WorkPrintShop.MANNEQUIN);h.assertTrue(count(c,suit)==0,"there is nothing on it for the other one now");var line=said(c);h.assertTrue(!line.contains("NOT FOR HIRE"),"and nobody reads them the tag of a suit that is not there: "+line);
+                turnedAway(f,a,c);})
+            .thenIdle(45)
+            .thenExecute(()->{h.assertTrue(stage(f,WorkPrintShop.MANNEQUIN)==0,"with nobody looking the mannequin is dressed again");
+                f.click(c,P,WorkPrintShop.MANNEQUIN);h.assertTrue(count(c,suit)==1,"and the other one has one of their own");turnedAway(f,a,c);})
+            .thenIdle(45)
+            .thenExecute(()->{h.assertTrue(stage(f,WorkPrintShop.MANNEQUIN)==1,"everybody has one: it stays bare");
+                f.click(a,P,WorkPrintShop.MANNEQUIN);h.assertTrue(count(a,suit)==1,"nobody is given two");
+                a.getInventory().clearContent();turnedAway(f,a,c);})
+            .thenIdle(45)
+            .thenExecute(()->{f.click(a,P,WorkPrintShop.MANNEQUIN);h.assertTrue(count(a,suit)==1,"whoever has lost theirs finds it where it hung");})
+            .thenIdle(1).thenSucceed();
+    }
+    @AfterBatch(batch="work_print_suits") public static void suitsDone(ServerLevel l){close();}
+
+    /** The House's camera is taken from whoever carries it out of the shop, and it went back on its tripod only when everybody had left. */
+    @GameTest(template="empty",batch="work_print_camera",timeoutTicks=2400)
+    public static void theCameraAFriendWentOffWithIsOnItsTripodAgain(GameTestHelper h){
+        var f=fixture(h);var a=f.player("work_print_carrier",P);var c=f.player("work_print_stays",P);var camera=WorkPrintRegistry.CAMERA_ITEM.get();
+        h.startSequence()
+            .thenExecute(()->{f.click(a,P,WorkPrintShop.TRIPOD);h.assertTrue(count(a,camera)==1&&stage(f,WorkPrintShop.TRIPOD)==2,"one of them lifts the camera off");turnedAway(f,a,c);})
+            .thenIdle(45)
+            .thenExecute(()->{h.assertTrue(stage(f,WorkPrintShop.TRIPOD)==2,"while somebody in the shop has it the tripod is empty");f.leave(a);})
+            .thenIdle(45)
+            .thenExecute(()->h.assertTrue(count(a,camera)==0&&stage(f,WorkPrintShop.TRIPOD)==0,"gone with a friend, it is on its tripod again for whoever is still there: "+count(a,camera)+", "+stage(f,WorkPrintShop.TRIPOD)))
+            .thenIdle(1).thenSucceed();
+    }
+    @AfterBatch(batch="work_print_camera") public static void cameraDone(ServerLevel l){close();}
+
+    /** It films whoever stands on the mark in the suit. When they had left the game from there its light burned on, on an empty set. */
+    @GameTest(template="empty",batch="work_print_light",timeoutTicks=2400)
+    public static void theCamerasLightGoesOutWithWhoeverItWasFilming(GameTestHelper h){
+        var f=fixture(h);var a=f.player("work_print_filmed",P);f.player("work_print_watches",P);
+        h.startSequence()
+            .thenExecute(()->{a.setItemSlot(EquipmentSlot.CHEST,new ItemStack(WorkPrintRegistry.COSTUME.get()));var mark=Vec3.atBottomCenterOf(f.base(P).offset(WorkPrintShop.MARK));a.moveTo(mark.x,mark.y,mark.z,180,0);a.setYHeadRot(180);a.setDeltaMovement(Vec3.ZERO);})
+            .thenWaitUntil(()->h.assertTrue(stage(f,WorkPrintShop.TRIPOD)==1,"on the mark, in the suit, they are being filmed"))
+            .thenExecute(()->{NativeTestPlayers.remove(a);f.players.remove(a);}).thenIdle(45)
+            .thenExecute(()->h.assertTrue(stage(f,WorkPrintShop.TRIPOD)==0,"nobody is on the mark, and the light is out"))
+            .thenIdle(1).thenSucceed();
+    }
+    @AfterBatch(batch="work_print_light") public static void lightDone(ServerLevel l){close();}
+
+    /** The tape and the blank were in the decks and nowhere else: whoever left the game in the middle of it lost both, and there are three blanks. */
+    @GameTest(template="empty",batch="work_print_quit",timeoutTicks=2400)
+    public static void whatIsInTheDecksGoesWithWhoeverLeavesTheGame(GameTestHelper h){
+        var f=fixture(h);var a=f.player("work_print_quits",P);
+        f.click(a,P,WorkPrintShop.RETURNS);f.click(a,P,WorkPrintShop.BLANKS);hold(h,a,WorkPrintRegistry.BLANK.get());f.click(a,P,WorkPrintShop.CART);hold(h,a,WorkPrintRegistry.TAPE.get());f.click(a,P,WorkPrintShop.CART);
+        h.assertTrue(WorkPrint.viewing(a.getUUID())&&count(a,WorkPrintRegistry.TAPE.get())==0&&count(a,WorkPrintRegistry.BLANK.get())==0,"the tape and the blank are in the decks, and it dubs");
+        // The game tells of it before the pack is written down (PlayerList.remove).
+        NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(a));
+        h.assertTrue(count(a,WorkPrintRegistry.TAPE.get())==1&&count(a,WorkPrintRegistry.BLANK.get())==1,"both are in the pack they come back with: "+count(a,WorkPrintRegistry.TAPE.get())+", "+count(a,WorkPrintRegistry.BLANK.get()));
+        h.assertTrue(!WorkPrint.viewing(a.getUUID())&&!f.own(a,P).getBoolean("DeckB"),"and nothing is playing any more");
+        h.succeed();
+    }
+    @AfterBatch(batch="work_print_quit") public static void quitDone(ServerLevel l){close();}
+
+    /** What the shop kept in mind outlived the world it was in: a tape that was playing came out of the deck in the next one, into the pack of whoever was playing there. */
+    @GameTest(template="empty",batch="work_print_stop",timeoutTicks=2400)
+    public static void nothingGoesOnPlayingInTheWorldOpenedNext(GameTestHelper h){
+        var f=fixture(h);var a=f.player("work_print_stop",P);
+        f.click(a,P,WorkPrintShop.RETURNS);hold(h,a,WorkPrintRegistry.TAPE.get());f.click(a,P,WorkPrintShop.CART);h.assertTrue(WorkPrint.viewing(a.getUUID()),"the tape is playing");
+        LiteraryVignettes.stopped();h.assertTrue(!WorkPrint.viewing(a.getUUID()),"when the world is closed it stops");h.succeed();
+    }
+    @AfterBatch(batch="work_print_stop") public static void stopDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="work_print_still",timeoutTicks=2400)
+    public static void whoeverStandsStillInTheSuitIsUnseenInTheWorldOpenedNextToo(GameTestHelper h){
+        var f=fixture(h);var p=f.player("work_print_still",P);p.setItemSlot(EquipmentSlot.CHEST,new ItemStack(WorkPrintRegistry.COSTUME.get()));
+        try(var up=new Uptime(f.in.getServer())){
+            up.tick(50,WorkPrint::tick);h.assertTrue(WorkPrint.unseen(p),"standing still in the suit, nothing that hunts by sight takes them for prey");
+            LiteraryVignettes.stopped();up.restarted();up.tick(50,WorkPrint::tick);
+            h.assertTrue(WorkPrint.unseen(p),"nor in the world opened next, where the server counts its ticks from the beginning");
+        }
+        h.succeed();
+    }
+    @AfterBatch(batch="work_print_still") public static void stillDone(ServerLevel l){close();}
+
+    /** One phone, and a count for each of them: the first to pick up had stopped it for everybody, and it rang at whoever had nothing to do with it as if it were theirs. */
+    @GameTest(template="empty",batch="work_print_phone",timeoutTicks=2400)
+    public static void thePhoneRingsOnForWhoeverHasNotAnsweredIt(GameTestHelper h){
+        var f=fixture(h);var a=f.player("work_print_answers",P);var c=f.player("work_print_waits",P);var d=f.player("work_print_no_count",P);
+        for(var p:new ServerPlayer[]{a,c}){counting(f,p,2);var own=f.own(p,P);own.putLong("LastCall",HouseCalendar.today(f.in.getServer())-1);LiteraryVignettes.save(f.data(),p.getUUID(),P,own);f.arrive(p,P);}
+        h.startSequence()
+            .thenWaitUntil(()->h.assertTrue(f.own(a,P).getBoolean("Ringing")&&f.own(c,P).getBoolean("Ringing"),"it rings for both of them when they come in"))
+            .thenExecute(()->{said(d);f.click(d,P,WorkPrintShop.PHONE);var line=said(d);h.assertTrue(!line.contains("dial tone"),"whoever it is not ringing for does not hear a dial tone in a phone that rings: "+line);
+                h.assertTrue(stage(f,WorkPrintShop.PHONE)==1,"and it goes on");
+                f.click(a,P,WorkPrintShop.PHONE);h.assertTrue(f.own(a,P).getInt("Calls")==1,"the first has their number");h.assertTrue(stage(f,WorkPrintShop.PHONE)==1,"and it rings on for the second");})
+            .thenIdle(25)
+            .thenExecute(()->{h.assertTrue(stage(f,WorkPrintShop.PHONE)==1&&f.own(c,P).getBoolean("Ringing"),"a second later too");
+                f.click(c,P,WorkPrintShop.PHONE);h.assertTrue(f.own(c,P).getInt("Calls")==1&&stage(f,WorkPrintShop.PHONE)==0,"until they have picked up");})
+            .thenIdle(1).thenSucceed();
+    }
+    @AfterBatch(batch="work_print_phone") public static void phoneDone(ServerLevel l){close();}
+
+    /** After a tape it had been heard once and never again, unless the tape had happened to run out on the shop's own beat. */
+    @GameTest(template="empty",batch="work_print_rings",timeoutTicks=2400)
+    public static void afterATapeThePhoneGoesOnRinging(GameTestHelper h){
+        var f=fixture(h);var p=f.player("work_print_rings",P);var l=f.level(P);
+        h.startSequence()
+            .thenExecute(()->{f.click(p,P,WorkPrintShop.RETURNS);hold(h,p,WorkPrintRegistry.TAPE.get());f.click(p,P,WorkPrintShop.CART);f.look(p,f.base(P).offset(WorkPrintShop.CRT));runOut(p);})
+            .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("Ringing"),"the phone rings when the tape has run out"))
+            .thenExecute(()->{var own=f.own(p,P);own.putLong("RangAt",l.getGameTime()-l.getServer().getTickCount()%20-7);LiteraryVignettes.save(f.data(),p.getUUID(),P,own);NativeTestPlayers.flush(p);NativeTestPlayers.sounds(p);})
+            .thenIdle(95)
+            .thenExecute(()->{NativeTestPlayers.flush(p);long rings=NativeTestPlayers.sounds(p).stream().filter(s->s.getSound().value()==WorkPrintRegistry.RING.get()).count();
+                h.assertTrue(rings>=2&&f.own(p,P).getBoolean("Ringing"),"and it goes on ringing until it is picked up: "+rings);})
+            .thenIdle(1).thenSucceed();
+    }
+    @AfterBatch(batch="work_print_rings") public static void ringsDone(ServerLevel l){close();}
+
+    /** The decks are the shop's, and what is in them is each reader's own: a friend's tape that has run to its end does not take the blank out of the deck beside it. */
+    @GameTest(template="empty",batch="work_print_decks",timeoutTicks=2400)
+    public static void aBlankIsStillInItsDeckWhenAFriendsTapeHasRun(GameTestHelper h){
+        var f=fixture(h);var a=f.player("work_print_blank",P);var c=f.player("work_print_plays",P);
+        h.startSequence()
+            .thenExecute(()->{f.click(a,P,WorkPrintShop.BLANKS);hold(h,a,WorkPrintRegistry.BLANK.get());f.click(a,P,WorkPrintShop.CART);h.assertTrue(stage(f,WorkPrintShop.CART)==2,"one of them puts a blank into the second deck");
+                f.click(c,P,WorkPrintShop.RETURNS);hold(h,c,WorkPrintRegistry.TAPE.get());f.click(c,P,WorkPrintShop.CART);h.assertTrue(WorkPrint.viewing(c.getUUID())&&stage(f,WorkPrintShop.CART)==1,"the other one plays their tape");
+                f.look(c,f.base(P).offset(WorkPrintShop.CRT));runOut(c);})
+            .thenWaitUntil(()->h.assertTrue(!WorkPrint.viewing(c.getUUID()),"it runs to its end"))
+            .thenExecute(()->h.assertTrue(f.own(a,P).getBoolean("DeckB")&&stage(f,WorkPrintShop.CART)==2&&stage(f,WorkPrintShop.CRT)==1,"the blank is where it was, and can be seen there: "+stage(f,WorkPrintShop.CART)))
+            .thenIdle(1).thenSucceed();
+    }
+    @AfterBatch(batch="work_print_decks") public static void decksDone(ServerLevel l){close();}
+
+    /**
+     * One in the suit and one behind the camera: the film is both of theirs. The one behind it had read in the ledger that they had worn the suit and their friend had held the
+     * camera, and each had to run the whole film again alone, with the other one standing in front of a dark screen.
+     */
+    @GameTest(template="empty",batch="work_print_two",timeoutTicks=2400)
+    public static void theFilmTwoOfThemMadeIsSeenAndSignedForByBoth(GameTestHelper h){
+        var f=fixture(h);var a=f.player("work_print_suit",P);var c=f.player("work_print_lens",P);var b=f.base(P);var camera=WorkPrintRegistry.CAMERA_ITEM.get();int[] held={0};
+        Runnable film=()->{c.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,a.getEyePosition());camera.onUseTick(f.in,c,c.getMainHandItem(),camera.getUseDuration(c.getMainHandItem(),c)-held[0]++);};
+        h.startSequence()
+            .thenExecute(()->{counting(f,a,2);counting(f,c,2);f.click(c,P,WorkPrintShop.TRIPOD);hold(h,c,camera);
+                a.setItemSlot(EquipmentSlot.CHEST,new ItemStack(WorkPrintRegistry.COSTUME.get()));
+                var mark=Vec3.atBottomCenterOf(b.offset(WorkPrintShop.MARK));a.moveTo(mark.x,mark.y,mark.z,180,0);a.setYHeadRot(180);a.setDeltaMovement(Vec3.ZERO);
+                f.at(c,P,WorkPrintShop.TRIPOD.getX()+.5,0,WorkPrintShop.TRIPOD.getZ()-.5);})
+            .thenExecuteFor(80,film)
+            .thenExecute(()->{h.assertTrue(!f.own(a,P).getBoolean("SceneShot"),"with their back to it, it has not turned yet");a.setYRot(0);a.setYHeadRot(0);})
+            .thenExecuteFor(8,film)
+            .thenExecute(()->{h.assertTrue(count(a,WorkPrintRegistry.SCENE.get())==1&&count(c,WorkPrintRegistry.SCENE.get())==1&&f.own(a,P).getString("Partner").equals("work_print_lens")&&f.own(c,P).getString("Partner").equals("work_print_suit"),
+                    "it turns round, and the friend's camera has the shot, for both of them");
+                hold(h,a,WorkPrintRegistry.SCENE.get());f.click(a,P,WorkPrintShop.SPLICER);f.at(c,P,-8.5,0,-20.5);f.click(a,P,WorkPrintShop.FLATBED);
+                h.assertTrue(WorkPrint.viewing(a.getUUID()),"one of them runs the whole film");h.assertTrue(WorkPrint.viewing(c.getUUID()),"and the friend who made it with them sees it too");
+                for(var p:new ServerPlayer[]{a,c}){f.look(p,b.offset(WorkPrintShop.FLATBED));runOut(p);}})
+            .thenWaitUntil(()->h.assertTrue(!WorkPrint.viewing(a.getUUID())&&!WorkPrint.viewing(c.getUUID()),"to the end of 88"))
+            .thenExecute(()->{for(var p:new ServerPlayer[]{a,c})h.assertTrue(f.own(p,P).getBoolean("Ready")&&f.own(p,P).getString("Outcome").equals("finished_the_film"),"the count has stopped for "+p.getGameProfile().getName());
+                String mine=WorkPrintTexts.accountText("work_print_suit",f.own(a,P)),theirs=WorkPrintTexts.accountText("work_print_lens",f.own(c,P));
+                h.assertTrue(mine.contains("Wore the suit")&&mine.contains("work_print_lens held the camera"),"the ledger has who wore the suit: "+mine);
+                h.assertTrue(!theirs.contains("Wore the suit")&&!theirs.contains("work_print_suit held the camera")&&theirs.contains("work_print_suit wore the suit"),"and who held the camera: "+theirs);
+                String coda=SharedVignettes.together(P).coda(f.data(),c.getUUID(),"finished_the_film",java.util.List.of("work_print_suit"),java.util.List.of());
+                h.assertTrue(coda.contains("work_print_suit")&&coda.contains("the suit")&&coda.contains("I "),"and so has the account they give of it afterward: "+coda);})
+            .thenIdle(1).thenSucceed();
+    }
+    @AfterBatch(batch="work_print_two") public static void twoDone(ServerLevel l){close();}
 }
