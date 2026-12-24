@@ -95,6 +95,12 @@ before the rooms got their last pass of dressing, so nothing that pass set down 
 room. All 111 stories have been photographed again as they stand in play, and the case that walks every place has rules now for what
 floats, what hangs on nothing and what stands free in the floor ([the furniture](DECOR_0_4_827.md)).
 
+*And what neither of them asks:* in 0.4.830 the owner said the Lake House was glitched, from the tunnel to the dive. It was worse than
+that. Since October 13 nobody could have finished it: the way from its front door to the room that every ending needs was walled up. The
+cases had set their readers down in that room, and I had photographed the shore and left it at that. It has been played since, with real
+keys, by one player and by two, and put right ([the Lake House](LAKE_HOUSE_0_4_830.md)). How a body gets from the door to everything its
+story needs is still to be asked of every other one.
+
 ### 4. The words still teach
 
 The owner asked for fewer stories that feel like tutorials. After the first paper of 22 of them a gray line gives away the rule or the
