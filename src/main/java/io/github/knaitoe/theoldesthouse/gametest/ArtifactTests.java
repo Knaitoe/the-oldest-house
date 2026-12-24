@@ -41,6 +41,11 @@ public final class ArtifactTests {
     static ItemStack own(ServerPlayer p,Kind k){return LiteraryVignettes.mark(p,k.place(),k.key,new ItemStack(k.item()));}
     static void tick(ServerPlayer p){p.tickCount=400;Artifacts.tick(new PlayerTickEvent.Post(p));}
     static void floor(GameTestHelper h,int size){for(int x=0;x<size;x++)for(int z=0;z<size;z++)h.setBlock(new BlockPos(x,0,z),Blocks.STONE);}
+    /**
+     * The floor with nothing over it, for a case in a batch of its own. The game clears three blocks about each case's place and no more,
+     * and whatever stood in the way of an eye further out was left there by the case before (run 2336).
+     */
+    static void bare(GameTestHelper h,int size){floor(h,size);for(int x=0;x<size;x++)for(int y=1;y<5;y++)for(int z=0;z<size;z++)h.setBlock(new BlockPos(x,y,z),Blocks.AIR);}
 
     @GameTest(template="empty",timeoutTicks=200)
     public static void eachRoomsEndingGivesItsArtifactOnceAndOnlyTheEndingThatEarnsIt(GameTestHelper h){
@@ -210,7 +215,7 @@ public final class ArtifactTests {
         var f=new LiteraryTests.Fixture(h);choices=f;var l=h.getLevel();
         var heard=NativeTestPlayers.survival(h,"artifact_heard");var drove=NativeTestPlayers.survival(h,"artifact_drove");var refused=NativeTestPlayers.survival(h,"artifact_refused");var left=NativeTestPlayers.survival(h,"artifact_left");
         f.players.add(heard);f.players.add(drove);f.players.add(refused);f.players.add(left);
-        floor(h,12);var at=h.absoluteVec(new Vec3(5.5,1,5.5));for(var p:List.of(heard,drove,refused,left))p.teleportTo(l,at.x,at.y,at.z,0,0);
+        bare(h,12);var at=h.absoluteVec(new Vec3(5.5,1,5.5));for(var p:List.of(heard,drove,refused,left))p.teleportTo(l,at.x,at.y,at.z,0,0);
         // The séance.
         WitnessAccount.resolve(heard,WitnessAccount.Story.SEANCE,Artifacts.HEARD);WitnessAccount.resolve(drove,WitnessAccount.Story.SEANCE,"drove_the_family_out");
         h.assertTrue(held(heard,Kind.RECORD).isEmpty()&&held(drove,Kind.RECORD).size()==1,"hearing the medium out gives no record; driving the family out does");
