@@ -296,7 +296,9 @@ public final class BarGamesTests {
         // Higher than any other case builds, and thrown away from the board's own wall: nothing is there to stop it.
         var l=h.getLevel();var foot=h.absolutePos(new BlockPos(1,1,1)).above(190);var p=reader(h,"darts_away",foot.offset(0,0,-1));var w=new DartEntity[1];
         var board=hangBoard(h,p,foot);
-        h.startSequence().thenWaitUntil(()->h.assertTrue(l.isPositionEntityTicking(foot),"the oche ticks entities")).thenExecute(()->{
+        // Run 2343: the template's own corner stood on the last row of its chunk, the oche in the next one, which nobody held.
+        held=new NativeTestChunks();held.hold(l,new net.minecraft.world.phys.AABB(foot).inflate(2));
+        h.startSequence().thenWaitUntil(()->h.assertTrue(held.ticking()&&l.isPositionEntityTicking(foot),"the oche ticks entities")).thenExecute(()->{
             DartBoards.use(p,board,false);var b=DartBoards.at(l,board);h.assertTrue(b!=null&&p.getUUID().equals(b.shooter())&&houseDarts(p)==3,"theirs to throw");
             p.setYRot(180);p.setXRot(-20);DartBoards.thrown(p,p.getMainHandItem(),20);
             var all=l.getEntitiesOfClass(DartEntity.class,new net.minecraft.world.phys.AABB(foot).inflate(6));h.assertTrue(all.size()==1&&b.dartsLeft()==2,"over the shoulder: "+DartBoards.describe(b));w[0]=all.get(0);
@@ -306,7 +308,7 @@ public final class BarGamesTests {
             h.assertTrue(w[0].isRemoved(),"nor does it hang in the air");
         }).thenSucceed();
     }
-    @AfterBatch(batch="bar_darts_away") public static void awayDone(ServerLevel l){for(var m:made)NativeTestPlayers.remove(m);made.clear();DartBoards.clearAll();}
+    @AfterBatch(batch="bar_darts_away") public static void awayDone(ServerLevel l){for(var m:made)NativeTestPlayers.remove(m);made.clear();DartBoards.clearAll();release();}
     @AfterBatch(batch="bar_darts") public static void dartsDone(ServerLevel l){for(var m:made)NativeTestPlayers.remove(m);made.clear();DartBoards.clearAll();release();}
     @AfterBatch(batch="bar_darts_regular") public static void regularDone(ServerLevel l){for(var m:made)NativeTestPlayers.remove(m);made.clear();DartBoards.clearAll();release();}
 }
