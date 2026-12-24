@@ -46,11 +46,8 @@ public final class TheListClient {
     public static final float ROOM=30F;
     /** Where this reader is, relative to the town's base, if they are in it (a spectator watching counts too). */
     @Nullable static Vec3 at(){
-        var mc=Minecraft.getInstance();if(mc.player==null||mc.level==null||!HouseSightlineState.hasOrigin())return null;
-        var origin=HouseSightlineState.origin();var p=LabyrinthPlaces.placeAt(origin,mc.player.blockPosition());
-        if(p!=LabyrinthPlace.THE_LIST||!mc.level.dimension().equals(NovelRooms.dimension(p)))return null;
-        var b=LabyrinthPlaces.base(origin,p);if(b==null)return null;
-        var r=mc.player.position().subtract(b.getX(),b.getY(),b.getZ());return TheListSite.inScene(r)?r:null;
+        var mc=Minecraft.getInstance();if(mc.player==null||mc.level==null||!HouseSightlineState.hasOrigin()||!mc.level.dimension().equals(NovelRooms.dimension(LabyrinthPlace.THE_LIST)))return null;
+        return TheListSite.within(HouseSightlineState.origin(),mc.player.position());
     }
     /** How far the haze lets a reader see from here: its farthest, or nearer as the town's edge comes within reach of it. */
     public static float far(Vec3 r){

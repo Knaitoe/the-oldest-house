@@ -2,6 +2,7 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.labyrinth.TheListBlock.Kind;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -86,6 +87,11 @@ public final class TheListSite {
 
     // ------------------------------------------------------------------------------------------------ where things are
     public static boolean inScene(Vec3 r){return r.x>=WEST&&r.x<=EAST+1&&r.z>=NORTH&&r.z<=SOUTH+1&&r.y>=-6&&r.y<=40;}
+    /** Where a position in the world is from the base of the town it lies in, the first or another copy of it, or null outside it: what a reader's own screen goes by. */
+    @Nullable public static Vec3 within(BlockPos origin,Vec3 at){
+        var b=LabyrinthPlaces.base(SceneInstances.originAt(origin,BlockPos.containing(at)),LabyrinthPlace.THE_LIST);if(b==null)return null;
+        var r=at.subtract(b.getX(),b.getY(),b.getZ());return inScene(r)?r:null;
+    }
     /** Inside the pasture's fence. */
     public static boolean inPasture(Vec3 r){return r.x>PAST_W+1&&r.x<PAST_E&&r.z>PAST_N+1&&r.z<PAST_S;}
     /** Where a pumpjack's machine block stands: over its Samson post, two up. */

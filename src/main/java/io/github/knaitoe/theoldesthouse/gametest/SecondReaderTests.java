@@ -30,6 +30,24 @@ public final class SecondReaderTests {
     private static LiteraryTests.Fixture fixture(GameTestHelper h){close();active=new LiteraryTests.Fixture(h);SceneInstances.clear();SceneInstances.fixtureCap(0);return active;}
     private static void close(){if(active!=null){active.close();active=null;}SceneInstances.fixtureCap(null);SceneInstances.clear();}
 
+    /**
+     * 0.4.830: a reader's own screen measures a second copy from that copy's ground. It measured from the first, so that nobody in a second
+     * Lamesa was in town (no haze at its edge, a midnight that stood still, no ground shaking), and the diver's partner had her hair
+     * drifting in a second house's rooms.
+     */
+    @GameTest(template="empty")
+    public static void aReadersScreenMeasuresASecondCopyFromItsOwnGround(GameTestHelper h){
+        var origin=new BlockPos(1200,70,-800);var street=new Vec3(-30.5,0,-60.5);var parlor=new Vec3(2.5,-24,-168.5);var wrong=new ArrayList<String>();
+        for(int copy:new int[]{0,1,2,7}){
+            var town=LabyrinthPlaces.base(SceneInstances.shiftedOrigin(origin,copy),LabyrinthPlace.THE_LIST);var lake=LabyrinthPlaces.base(SceneInstances.shiftedOrigin(origin,copy),LabyrinthPlace.LAKE_HOUSE);
+            var seen=TheListSite.within(origin,Vec3.atLowerCornerOf(town).add(street));if(seen==null||seen.distanceTo(street)>1e-6)wrong.add("town "+copy+": on Main Street, the screen has them at "+seen);
+            if(TheListSite.within(origin,Vec3.atLowerCornerOf(town).add(TheListSite.EAST+30,0,0))!=null)wrong.add("town "+copy+": past its edge, still in town");
+            if(!LakeHouseDive.inHouse(origin,Vec3.atLowerCornerOf(lake).add(parlor)))wrong.add("lake "+copy+": in the parlor, out of the house");
+            if(LakeHouseDive.inHouse(origin,Vec3.atLowerCornerOf(lake).add(0,-24,-140)))wrong.add("lake "+copy+": out on the lake's bed, in the house");
+        }
+        h.assertTrue(wrong.isEmpty(),"measured from another copy's ground: "+wrong);h.succeed();
+    }
+
     /** What the first reader's story leaves in the room, done here by the story's own hand where it has one. */
     private interface Left{void by(LiteraryTests.Fixture f,ServerPlayer first,BlockPos b);}
 

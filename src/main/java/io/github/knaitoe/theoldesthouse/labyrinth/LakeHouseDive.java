@@ -205,6 +205,11 @@ public final class LakeHouseDive {
     public static boolean inHouse(Vec3 r){
         return Math.abs(r.x-.5)<LakeHouse.HX&&r.z>LakeHouse.HZ_BACK+1&&r.z<LakeHouse.HZ_FRONT&&r.y>LakeHouse.GROUND&&r.y<LakeHouse.EAVES;
     }
+    /** Whether a position in the world is within the walls of the house, in whichever copy of the lake it lies, from its footing to its eaves: what a reader's own screen goes by. */
+    public static boolean inHouse(BlockPos origin,Vec3 at){
+        var b=LabyrinthPlaces.base(SceneInstances.originAt(origin,BlockPos.containing(at)),LabyrinthPlace.LAKE_HOUSE);if(b==null)return false;
+        var r=at.subtract(Vec3.atLowerCornerOf(b));return Math.abs(r.x-.5)<LakeHouse.HX&&r.z<LakeHouse.HZ_FRONT&&r.z>LakeHouse.HZ_BACK&&r.y>-44&&r.y<LakeHouse.EAVES;
+    }
     /** The compressor fills a reader's lent tanks, worn or carried. */
     static void refill(ServerPlayer p,BlockPos at){
         var b=LakeHouse.readerBase(p);if(b==null||!b.offset(LakeHouse.COMPRESSOR).equals(at))return;

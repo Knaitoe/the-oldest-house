@@ -409,12 +409,12 @@ public final class WorkPrint {
             else HousePackets.send(p,new WorkPrintHauntPayload(kind,kind==0?40:8,kind==1?frames.get(p.getRandom().nextInt(frames.size())):new byte[0]));
         }
     }
-    /** The count ran out: into the film, and out of it again on foot. */
+    /** The count ran out: into the film, and out of it again on foot. 0.4.830: on the set of the shop they keep; it was the first shop's for everybody. */
     static void take(ServerPlayer p,CompoundTag own){
         own.putBoolean("Lapsed",true);own.putBoolean("Haunted",true);save(p,own);
         HousePackets.send(p,new HouseFadePayload(10,30,40));HousePackets.send(p,new WorkPrintHauntPayload(0,600,new byte[0]));
-        var b=LabyrinthPlaces.base(HouseSavedData.get(p.server).houseOrigin(),PLACE);var l=p.server.getLevel(NovelRooms.dimension(PLACE));
-        if(b!=null&&l!=null&&LabyrinthBuilder.isPlaceReady(p.server,PLACE)){
+        var b=base(p);var l=p.server.getLevel(NovelRooms.dimension(PLACE));
+        if(b!=null&&l!=null&&SceneInstances.built(LabyrinthData.get(p.server),PLACE,SceneInstances.of(p,PLACE))){
             var at=Vec3.atBottomCenterOf(b.offset(WorkPrintShop.TAKEN));p.teleportTo(l,at.x,at.y,at.z,180,0);p.setDeltaMovement(Vec3.ZERO);p.connection.resetPosition();
             LiteraryVignettes.onArrive(p,PLACE);
         }

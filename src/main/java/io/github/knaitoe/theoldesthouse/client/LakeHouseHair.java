@@ -30,8 +30,7 @@ public final class LakeHouseHair {
         }
     }
     public static boolean inHouse(LiteraryActor a){
-        var origin=HouseSightlineState.origin();if(origin==null)return false;var b=LabyrinthPlaces.base(origin,LabyrinthPlace.LAKE_HOUSE);var r=a.position().subtract(Vec3.atLowerCornerOf(b));
-        return Math.abs(r.x-.5)<9&&r.z<-161&&r.z>-179&&r.y>-44&&r.y<-14;
+        return HouseSightlineState.hasOrigin()&&LakeHouseDive.inHouse(HouseSightlineState.origin(),a.position());
     }
     private void apply(LakeHairDynamics d,float partial){for(int i=0;i<bones.length;i++){bones[i].xRot=d.pitch(i,partial);bones[i].zRot=d.roll(i,partial);}}
     public void pose(LiteraryActor a,float age){

@@ -5,12 +5,14 @@ import io.github.knaitoe.theoldesthouse.house.HouseCalendar;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.*;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.*;
 
@@ -130,4 +132,22 @@ public final class WorkPrintTests {
             .thenSucceed();
     }
     @AfterBatch(batch="work_print_lapse") public static void lapseDone(ServerLevel l){close();}
+
+    /** 0.4.830: the film takes a reader onto the set of the shop they keep. It took everybody to the first shop, which is somebody else's. */
+    @GameTest(template="empty",batch="work_print_lapse_copy",timeoutTicks=2400)
+    public static void aReaderWhoKeepsASecondShopIsTakenOntoItsSet(GameTestHelper h){
+        var f=fixture(h);var p=f.player("work_print_second",P);var server=f.in.getServer();
+        // A second shop stands, and it is this reader's.
+        var scene=f.data().stateEntry(SceneInstances.STATE,P.id());scene.putInt("Copies",1);var second=new CompoundTag();second.putBoolean("Built",true);scene.put("C1",second);
+        var kept=new CompoundTag();kept.putInt(p.getUUID().toString(),1);scene.put("Kept",kept);scene.putBoolean("Settled",true);f.data().setStateEntry(SceneInstances.STATE,P.id(),scene);SceneInstances.clear();
+        var own=SceneInstances.base(server,P,1);f.chunks.hold(f.level(P),new AABB(own.offset(WorkPrintShop.TAKEN)).inflate(8));
+        h.startSequence()
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the second shop's ground"))
+            .thenExecute(()->{counting(f,p,WorkPrint.DAYS);var hall=LabyrinthPlaces.base(f.origin,LabyrinthPlace.STRAIGHT_HALL);p.teleportTo(f.in,hall.getX()+.5,hall.getY(),hall.getZ()-3.5,180,0);p.hasChangedDimension();p.setDeltaMovement(Vec3.ZERO);})
+            .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("Lapsed"),"seven days out, in an ordinary hall, the film takes them"))
+            .thenExecute(()->h.assertTrue(p.position().distanceTo(Vec3.atBottomCenterOf(own.offset(WorkPrintShop.TAKEN)))<1.5,
+                "onto the set of the shop they keep, not of the first: "+p.position().subtract(Vec3.atLowerCornerOf(own))+" from their own"))
+            .thenIdle(1).thenSucceed();
+    }
+    @AfterBatch(batch="work_print_lapse_copy") public static void lapseCopyDone(ServerLevel l){SceneInstances.clear();close();}
 }
