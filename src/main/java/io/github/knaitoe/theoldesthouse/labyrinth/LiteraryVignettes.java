@@ -331,7 +331,7 @@ public final class LiteraryVignettes {
             case DARE_IN_THE_DARK->handled=DareInTheDark.click(p,b,rel,own);
             case FEET_UP->handled=FeetUp.click(p,b,rel,own);
             case WHISTLERS->handled=LookoutNight.click(p,b,rel,own);
-            case WORK_PRINT->handled=WorkPrint.click(p,b,rel,own);
+            case WORK_PRINT->handled=VideoCases.look(p,e.getPos(),e.getHitVec().getLocation(),e.getHitVec().getDirection())||WorkPrint.click(p,b,rel,own);
             case POLAROID_TRAIL->handled=PolaroidTrail.click(p,b,rel,own);
             case LEFT_RIGHT->handled=LeftRightGame.click(p,b,rel,own);
             case DEAD_AIR->handled=DeadAirGame.click(p,b,rel,own);

@@ -1,16 +1,15 @@
 {
   "ambientocclusion": false,
-  "render_type": "minecraft:cutout",
   "textures": {
-    "s": "the_oldest_house:block/work_print/section",
-    "particle": "the_oldest_house:block/work_print/section"
+    "s": "the_oldest_house:block/work_print/section_0",
+    "particle": "the_oldest_house:block/work_print/section_0"
   },
   "elements": [
     {
       "from": [
         0,
         4,
-        15.5
+        14
       ],
       "to": [
         16,
@@ -18,43 +17,108 @@
         16
       ],
       "faces": {
-        "north": {
-          "texture": "#s",
+        "east": {
           "uv": [
-            0,
-            4,
-            16,
-            12
-          ]
+            0.0,
+            0.0,
+            1.0,
+            4.0
+          ],
+          "texture": "#s"
         },
-        "south": {
-          "texture": "#s",
+        "west": {
           "uv": [
-            0,
-            4,
-            16,
-            12
-          ]
+            0.0,
+            0.0,
+            1.0,
+            4.0
+          ],
+          "texture": "#s"
         },
         "up": {
-          "texture": "#s",
           "uv": [
-            0,
-            4,
-            16,
-            4.5
-          ]
+            0.0,
+            0.0,
+            8.0,
+            1.0
+          ],
+          "texture": "#s"
         },
         "down": {
-          "texture": "#s",
           "uv": [
-            0,
-            11.5,
-            16,
-            12
-          ]
+            0.0,
+            0.0,
+            8.0,
+            1.0
+          ],
+          "texture": "#s"
         }
       }
+    },
+    {
+      "from": [
+        0,
+        4,
+        13.75
+      ],
+      "to": [
+        16,
+        12,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            0.0,
+            16.0,
+            4.0
+          ],
+          "texture": "#s"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            0.0,
+            8.125,
+            4.0
+          ],
+          "texture": "#s"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            0.0,
+            8.125,
+            4.0
+          ],
+          "texture": "#s"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            4.0,
+            8.0,
+            4.125
+          ],
+          "texture": "#s"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            4.0,
+            8.0,
+            4.125
+          ],
+          "texture": "#s"
+        }
+      },
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 0
+      }
     }
-  ]
+  ],
+  "render_type": "minecraft:cutout"
 }

@@ -1,7 +1,17 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/work_print_ceiling"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/work_print_ceiling",
+        "weight": 30
+      },
+      {
+        "model": "the_oldest_house:block/work_print_ceiling_stained"
+      },
+      {
+        "model": "the_oldest_house:block/work_print_ceiling_stained",
+        "y": 180
+      }
+    ]
   }
 }

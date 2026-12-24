@@ -1,0 +1,246 @@
+{
+ "titles": {
+  "mining": {
+   "name": "The Mining",
+   "line": "All mine and no craft."
+  },
+  "nightmare": {
+   "name": "A Nightmare on Oak Street",
+   "line": "Whatever you do, do not stay up."
+  },
+  "him": {
+   "name": "Him",
+   "line": "He is down there with the pipes."
+  },
+  "chickens": {
+   "name": "The Chickens",
+   "line": "There was one on the fence. Then there were four."
+  },
+  "nosferender": {
+   "name": "Nosferender",
+   "line": "A symphony of blocks. Do not look at him."
+  },
+  "quiet": {
+   "name": "A Quiet Cave",
+   "line": "Stay on the wool."
+  },
+  "motel": {
+   "name": "Bedrock Motel",
+   "line": "Twelve rooms, twelve vacancies."
+  },
+  "wail": {
+   "name": "Wail",
+   "line": "What is your favorite scary mob?"
+  },
+  "stonecutter": {
+   "name": "The Taiga Stonecutter",
+   "line": "Who will be left, and what will be left of the stone?"
+  },
+  "pumpkin": {
+   "name": "Pumpkin Night",
+   "line": "He wore it so nobody would mind if he looked."
+  },
+  "golem": {
+   "name": "Frankengolem",
+   "line": "Four of iron and one of pumpkin."
+  },
+  "silverfish": {
+   "name": "Silverfish",
+   "line": "In the mine, everyone can hear you dig."
+  },
+  "cleric": {
+   "name": "The Cleric",
+   "line": "One weak potion. One golden apple."
+  },
+  "static": {
+   "name": "Static",
+   "line": "It is all square in there."
+  },
+  "drowned": {
+   "name": "Dawn of the Drowned",
+   "line": "When there is no more room in the river."
+  },
+  "dirt": {
+   "name": "Evil Dirt",
+   "line": "Nobody planted that."
+  },
+  "slime": {
+   "name": "The Slime",
+   "line": "Hit it and there are two."
+  },
+  "small": {
+   "name": "Small Zombie",
+   "line": "He fits through the gap."
+  },
+  "cactus": {
+   "name": "Cactushead",
+   "line": "He has such points to show you."
+  },
+  "omen": {
+   "name": "Bad Omen",
+   "line": "You should not have hit the one with the flag."
+  },
+  "wolf": {
+   "name": "Good Boy",
+   "line": "You gave him a bone. You did not give him two."
+  },
+  "bee": {
+   "name": "The Bee",
+   "line": "Be very sorry."
+  },
+  "cat": {
+   "name": "Cat Sematary",
+   "line": "Sometimes three hearts is better."
+  },
+  "minecart": {
+   "name": "Minecartine",
+   "line": "She came with the rails."
+  },
+  "husk": {
+   "name": "The Husk",
+   "line": "He did not burn."
+  },
+  "bat": {
+   "name": "Count Bat",
+   "line": "He squeaks. Then he bites."
+  },
+  "spider": {
+   "name": "Eight Legs and a Bow",
+   "line": "It has a rider."
+  },
+  "hayman": {
+   "name": "The Hay Man",
+   "line": "The harvest wants a word."
+  },
+  "witch": {
+   "name": "The Witch of the Swamp Hut",
+   "line": "She drinks before every fight."
+  },
+  "fog": {
+   "name": "Render Distance",
+   "line": "It is out there. It has not loaded yet."
+  },
+  "dig": {
+   "name": "Never Dig Straight Down",
+   "line": "You were told."
+  },
+  "sheep": {
+   "name": "Silence of the Sheep",
+   "line": "She has stopped."
+  },
+  "stew": {
+   "name": "Suspicious Stew",
+   "line": "It depends on the flower."
+  },
+  "cabin": {
+   "name": "The Cabin in the Oaks",
+   "line": "It was three blocks high and had no door."
+  },
+  "redstone": {
+   "name": "Paranormal Redstone",
+   "line": "Nobody had wired it."
+  },
+  "later": {
+   "name": "Twenty-Eight Nights Later",
+   "line": "Nobody had slept through one of them."
+  }
+ },
+ "shelves": {
+  "shelf_0": [
+   "pumpkin",
+   "slime",
+   "fog",
+   "dig",
+   "",
+   "stew"
+  ],
+  "shelf_1": [
+   "bee",
+   "sheep",
+   "cabin",
+   "small",
+   "wail",
+   "redstone"
+  ],
+  "shelf_2": [
+   "mining",
+   "mining",
+   "later",
+   "wolf",
+   "cactus",
+   "husk"
+  ],
+  "shelf_cult_0": [
+   "nosferender",
+   "golem",
+   "bat",
+   "witch",
+   "hayman",
+   "motel"
+  ],
+  "shelf_cult_1": [
+   "chickens",
+   "chickens",
+   "husk",
+   "silverfish",
+   "cat",
+   "omen"
+  ],
+  "shelf_cult_2": [
+   "stonecutter",
+   "drowned",
+   "dirt",
+   "nosferender",
+   "spider",
+   "cleric"
+  ],
+  "shelf_cult_3": [
+   "motel",
+   "pumpkin",
+   "static",
+   "minecart",
+   "",
+   "golem"
+  ],
+  "shelf_new_0": [
+   "quiet",
+   "quiet",
+   "fog",
+   "him",
+   "wail",
+   "sheep"
+  ],
+  "shelf_new_1": [
+   "nightmare",
+   "nightmare",
+   "cabin",
+   "mining",
+   "redstone",
+   "dig"
+  ],
+  "shelf_new_2": [
+   "him",
+   "him",
+   "later",
+   "stew",
+   "quiet",
+   "small"
+  ],
+  "shelf_new_3": [
+   "mining",
+   "chickens",
+   "wail",
+   "nightmare",
+   "cactus",
+   ""
+  ],
+  "shelf_3": [
+   "",
+   "",
+   "",
+   "him",
+   "mining",
+   "quiet"
+  ]
+ }
+}

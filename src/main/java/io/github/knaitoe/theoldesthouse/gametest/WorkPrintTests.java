@@ -4,6 +4,7 @@ import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.HouseCalendar;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.nbt.CompoundTag;
@@ -13,6 +14,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
@@ -325,21 +327,116 @@ public final class WorkPrintTests {
     /** The suit hung knee-high beside the counter and the camera stood lower than the eye it films with. They are as tall as whoever uses them now, and a hand on the upper half of either is a hand on it. */
     @GameTest(template="empty",batch="work_print_tall",timeoutTicks=2400)
     public static void aHandOnTheUpperHalfIsAHandOnTheWholeOfIt(GameTestHelper h){
-        var f=fixture(h);var p=f.player("work_print_tall",P);var b=f.base(P);var suit=WorkPrintShop.MANNEQUIN;var tripod=WorkPrintShop.TRIPOD;var camera=WorkPrintRegistry.CAMERA_ITEM.get();
+        var f=fixture(h);var p=f.player("work_print_tall",P);var b=f.base(P);var suit=WorkPrintShop.MANNEQUIN;var tripod=WorkPrintShop.TRIPOD;var flatbed=WorkPrintShop.FLATBED;var camera=WorkPrintRegistry.CAMERA_ITEM.get();
         java.util.function.ToDoubleFunction<BlockPos> top=at->{var over=b.offset(at).above();var s=f.in.getBlockState(over).getShape(f.in,over);return s.isEmpty()?0:s.bounds().maxY;};
         h.startSequence()
-            .thenExecute(()->{for(var at:new BlockPos[]{suit,tripod})h.assertTrue(WorkPrintBlock.upper(f.in.getBlockState(b.offset(at).above()))&&top.applyAsDouble(at)>.7,"it reaches into the cell over it: "+f.in.getBlockState(b.offset(at).above()));
+            .thenExecute(()->{for(var at:new BlockPos[]{suit,tripod,flatbed})h.assertTrue(WorkPrintBlock.upper(f.in.getBlockState(b.offset(at).above()))&&top.applyAsDouble(at)>.6,"it reaches into the cell over it: "+f.in.getBlockState(b.offset(at).above()));
+                f.click(p,P,flatbed.above());var line=said(p);h.assertTrue(line.contains("It ends at 87."),"a hand on the flatbed's screen is a hand on the flatbed: "+line);
                 f.click(p,P,suit.above());h.assertTrue(count(p,WorkPrintRegistry.COSTUME.get())==1&&stage(f,suit)==1&&WorkPrintBlock.upper(f.in.getBlockState(b.offset(suit).above())),"taken hold of by the hood it comes down off its form: "+said(p));
                 f.click(p,P,tripod.above());h.assertTrue(count(p,camera)==1&&stage(f,tripod)==2,"and the camera is lifted off by its upper half: "+said(p));
                 h.assertTrue(top.applyAsDouble(tripod)<.4,"with only the tripod's head left there to take hold of: "+top.applyAsDouble(tripod));
                 hold(h,p,camera);f.click(p,P,tripod.above());h.assertTrue(count(p,camera)==0&&stage(f,tripod)==0,"and goes back on the same way: "+said(p));
                 // A shop of an older world has nothing over them.
-                for(var at:new BlockPos[]{suit,tripod})f.in.setBlockAndUpdate(b.offset(at).above(),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());f.at(p,P,0,0,-3);})
+                for(var at:new BlockPos[]{suit,tripod,flatbed})f.in.setBlockAndUpdate(b.offset(at).above(),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());f.at(p,P,0,0,-3);})
             .thenIdle(45)
-            .thenExecute(()->{for(var at:new BlockPos[]{suit,tripod})h.assertTrue(WorkPrintBlock.upper(f.in.getBlockState(b.offset(at).above())),"in a shop built before they stand up too, once somebody is there: "+f.in.getBlockState(b.offset(at).above()));})
+            .thenExecute(()->{for(var at:new BlockPos[]{suit,tripod,flatbed})h.assertTrue(WorkPrintBlock.upper(f.in.getBlockState(b.offset(at).above())),"in a shop built before they stand up too, once somebody is there: "+f.in.getBlockState(b.offset(at).above()));})
             .thenIdle(1).thenSucceed();
     }
     @AfterBatch(batch="work_print_tall") public static void tallDone(ServerLevel l){close();}
+
+    /** What a wall shows to the room it is looked at from; null for a door. */
+    private static String lining(net.minecraft.world.level.block.state.BlockState s,Direction room){
+        if(s.getBlock() instanceof DoorBlock)return null;
+        for(var name:WorkPrintRegistry.MATERIAL_NAMES)if(s.is(WorkPrintRegistry.material(name)))return name;
+        if(!WorkPrintBlock.is(s,WorkPrintBlock.Kind.FLAT)||s.getValue(WorkPrintBlock.STAGE)<2)return s.toString();
+        return s.getValue(WorkPrintBlock.FACING)!=room?"wall":s.getValue(WorkPrintBlock.STAGE)==2?"pegboard":"foam";
+    }
+    /** The walls two rooms share had been the shop's panels on both sides: the edit bay's pegboard and the booth's foam stopped partway. And a run of bare wall stood between the two middle racks. */
+    @GameTest(template="empty",batch="work_print_walls",timeoutTicks=400)
+    public static void eachRoomIsLinedWithItsOwnWallsAndNoWallStandsBetweenTheRacks(GameTestHelper h){
+        var f=fixture(h);f.build(P);var b=f.base(P);var l=f.in;var wrong=new java.util.TreeSet<String>();
+        record Room(String name,int x0,int x1,int z0,int z1,String north,String south,String east,String west){}
+        for(var r:new Room[]{new Room("the edit bay",-16,-6,-26,-15,"pegboard","pegboard","pegboard","pegboard"),new Room("the sound booth",6,10,-19,-15,"foam","foam","foam","foam"),
+            new Room("the back room",-4,4,-22,-15,"wall","wall","wall","wall"),new Room("the shop",-7,7,-13,-1,"wall","wall","wall","wall"),new Room("the set",-16,-4,-40,-28,"concrete","pegboard","concrete","concrete")})for(int y=0;y<4;y++){
+            for(int x=r.x0;x<=r.x1;x++)for(var side:new Direction[]{Direction.NORTH,Direction.SOUTH}){var at=new BlockPos(x,y,side==Direction.NORTH?r.z0-1:r.z1+1);if(x==0&&at.getZ()==0&&y<2)continue; // the shop's own front door
+                var shown=lining(l.getBlockState(b.offset(at)),side.getOpposite());if(shown!=null&&!shown.equals(side==Direction.NORTH?r.north:r.south))wrong.add(r.name+" "+side+" "+at.toShortString()+" "+shown);}
+            for(int z=r.z0;z<=r.z1;z++)for(var side:new Direction[]{Direction.EAST,Direction.WEST}){var at=new BlockPos(side==Direction.WEST?r.x0-1:r.x1+1,y,z);
+                var shown=lining(l.getBlockState(b.offset(at)),side.getOpposite());if(shown!=null&&!shown.equals(side==Direction.EAST?r.east:r.west))wrong.add(r.name+" "+side+" "+at.toShortString()+" "+shown);}
+        }
+        h.assertTrue(wrong.isEmpty(),"every wall is lined to its end, for the room it is seen from: "+wrong.size()+" are not, "+wrong.stream().limit(4).toList());
+        for(var at:new BlockPos[]{new BlockPos(-3,-1,-14),new BlockPos(-5,-1,-19),new BlockPos(5,-1,-17),new BlockPos(-10,-1,-27)}){
+            var under=lining(l.getBlockState(b.offset(at)),Direction.UP);h.assertTrue(l.getBlockState(b.offset(at).above()).getBlock() instanceof DoorBlock&&("concrete".equals(under)||"carpet".equals(under)),"there is a floor under the door, not a wall: "+at.toShortString()+" "+under);}
+        for(int z=-4;z>=-7;z--){var s=l.getBlockState(b.offset(0,0,z));h.assertTrue(WorkPrintBlock.is(s,WorkPrintBlock.Kind.SHELF)&&s.getValue(WorkPrintBlock.STAGE)==3,"the two middle racks stand back to back on a frame of their own: "+s);
+            if(z==-4||z==-7)h.assertTrue(s.getValue(WorkPrintBlock.FACING)==(z==-4?Direction.SOUTH:Direction.NORTH),"which shows its end to whoever comes along the aisle: "+s);}
+        h.succeed();
+    }
+    @AfterBatch(batch="work_print_walls") public static void wallsDone(ServerLevel l){close();}
+
+    /** The shelves of an older shop, its bare wall between the racks, its walls without their linings and its empty corners. */
+    private static void old(ServerLevel l,BlockPos b){
+        var wall=WorkPrintRegistry.material("wall").defaultBlockState();
+        for(int z=-2;z>=-8;z--)for(int y=0;y<=1;y++){l.setBlockAndUpdate(b.offset(-7,y,z),WorkPrintBlock.of(WorkPrintBlock.Kind.SHELF,Direction.EAST,0));l.setBlockAndUpdate(b.offset(7,y,z),WorkPrintBlock.of(WorkPrintBlock.Kind.SHELF,Direction.WEST,0));}
+        for(int z=-4;z>=-7;z--)l.setBlockAndUpdate(b.offset(0,0,z),wall);for(int z=-18;z<=-15;z++)l.setBlockAndUpdate(b.offset(-5,0,z),wall);l.setBlockAndUpdate(b.offset(4,0,-20),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+    }
+    private static boolean furnished(ServerLevel l,BlockPos b){
+        return WorkPrintBlock.is(l.getBlockState(b.offset(7,0,-2)),WorkPrintBlock.Kind.SHELF_NEW)&&WorkPrintBlock.is(l.getBlockState(b.offset(-7,1,-8)),WorkPrintBlock.Kind.SHELF_CULT)&&WorkPrintBlock.is(l.getBlockState(b.offset(0,0,-5)),WorkPrintBlock.Kind.SHELF)
+            &&WorkPrintBlock.is(l.getBlockState(b.offset(-5,0,-16)),WorkPrintBlock.Kind.FLAT)&&WorkPrintBlock.is(l.getBlockState(b.offset(4,0,-20)),WorkPrintBlock.Kind.RACK);
+    }
+    /** A world that has its shop already gets the new one when nobody is in it to see that. */
+    @GameTest(template="empty",batch="work_print_older",timeoutTicks=2400)
+    public static void aShopOfAnOlderWorldIsFurnishedAnewForWhoeverComesInFirst(GameTestHelper h){
+        var f=fixture(h);f.build(P);var l=f.in;var b=f.base(P);h.assertTrue(furnished(l,b),"a new shop is built so");
+        // The way on is hung in the set's far wall after the shop is built.
+        OnwardDoors.install(l,b,P);var on=b.offset(WorkPrintShop.EXIT_X,0,WorkPrintShop.EXIT_Z);var door=l.getBlockState(on);h.assertTrue(door.getBlock() instanceof DoorBlock,"the way on is there: "+door);
+        old(l,b);var p=f.player("work_print_first",P);h.assertTrue(l.getBlockState(on)==door,"and stays there: "+l.getBlockState(on));
+        h.assertTrue(furnished(l,b)&&l.getBlockState(b.offset(-3,0,-14)).getBlock() instanceof DoorBlock&&l.getBlockState(b.offset(WorkPrintShop.CRT)).getValue(WorkPrintBlock.STAGE)==1,"an older one is furnished anew as the first reader comes in, its doors and its set where they were");
+        old(l,b);f.player("work_print_second",P);h.assertTrue(!furnished(l,b),"and never round somebody who stands in it");
+        h.succeed();
+    }
+    @AfterBatch(batch="work_print_older") public static void olderDone(ServerLevel l){close();}
+
+    /** After hours nothing is lit before the counter but the boxes over the shelves, and by them every shelf can be read. */
+    @GameTest(template="empty",batch="work_print_lit",timeoutTicks=4800)
+    public static void whatStandsOnTheShelvesCanBeMadeOut(GameTestHelper h){
+        var f=fixture(h);f.player("work_print_reads",P);var l=f.in;var b=f.base(P);
+        h.startSequence().thenWaitUntil(()->{
+            for(var at:BlockPos.betweenClosed(b.offset(-7,0,-8),b.offset(7,1,-2))){var s=l.getBlockState(at);if(VideoCases.on(s).isEmpty())continue;var before=at.relative(s.getValue(WorkPrintBlock.FACING)).immutable();if(!l.getBlockState(before).isAir())continue;
+                int light=NativeTestChunks.blockLight(l,before,6);h.assertTrue(light>=6,"the shelf at "+at.subtract(b).toShortString()+" has "+light+" of light before it");}
+        }).thenSucceed();
+    }
+    @AfterBatch(batch="work_print_lit") public static void litDone(ServerLevel l){close();}
+
+    /** Every case on the shelves is a film with a name, and a hand on it reads what it is: what is drawn there, not what stands beside it. */
+    @GameTest(template="empty",batch="work_print_cases",timeoutTicks=2400)
+    public static void aHandOnACaseReadsWhatItIs(GameTestHelper h){
+        var f=fixture(h);var p=f.player("work_print_browses",P);var l=f.in;var b=f.base(P);var found=new java.util.TreeSet<String>();int shelves=0,gaps=0;said(p);
+        for(var at:BlockPos.betweenClosed(b.offset(-7,0,-8),b.offset(7,1,-2))){
+            var s=l.getBlockState(at);var row=VideoCases.on(s);if(row.isEmpty())continue;var side=s.getValue(WorkPrintBlock.FACING);if(!l.getBlockState(at.relative(side)).isAir())continue;shelves++;
+            p.moveTo(at.getX()+.5+side.getStepX()*1.5,b.getY(),at.getZ()+.5+side.getStepZ()*1.5);
+            for(int i=0;i<row.size();i++){
+                NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock(p,InteractionHand.MAIN_HAND,at.immutable(),
+                    new net.minecraft.world.phys.BlockHitResult(VideoCases.middle(s,i).add(at.getX(),at.getY(),at.getZ()),side,at.immutable(),false)));
+                var line=said(p);var film=row.get(i);if(film==null){gaps++;h.assertTrue(line.isEmpty(),"where nothing stands there is nothing to read: "+line);continue;}
+                h.assertTrue(line.contains(film.name().toUpperCase(java.util.Locale.ROOT))&&line.contains(film.line()),"the case at "+at.subtract(b).toShortString()+", "+i+", is "+film.name()+": "+line);found.add(film.id());
+            }
+        }
+        h.assertTrue(shelves==38&&gaps>0,"both walls, both sides of the middle racks and their two ends: "+shelves+", with gaps "+gaps);
+        h.assertTrue(found.size()==VideoCases.titles().size()&&found.size()>=36,"every film the shop has is somewhere on its shelves: "+found.size()+" of "+VideoCases.titles().size());
+        h.succeed();
+    }
+    @AfterBatch(batch="work_print_cases") public static void casesDone(ServerLevel l){close();}
+
+    /** Four chairs before the set, for four readers, and each can be sat on. */
+    @GameTest(template="empty",batch="work_print_chairs",timeoutTicks=2400)
+    public static void fourReadersCanSitDownBeforeTheSet(GameTestHelper h){
+        var f=fixture(h);int x=0;var seats=new int[]{-2,-1,1,2};
+        for(var name:new String[]{"work_print_sits_a","work_print_sits_b","work_print_sits_c","work_print_sits_d"}){
+            var p=f.player(name,P);var chair=f.base(P).offset(seats[x++],0,-17);p.moveTo(chair.getX()+.5,chair.getY(),chair.getZ()+1.5,35,0);
+            h.assertTrue(io.github.knaitoe.theoldesthouse.house.HouseSitting.sit(p,chair)&&p.isPassenger()&&Math.abs(net.minecraft.util.Mth.wrapDegrees(p.getYRot()-180))<1,"a chair each, turned to the set: "+name+" "+p.getYRot());
+        }
+        h.succeed();
+    }
+    @AfterBatch(batch="work_print_chairs") public static void chairsDone(ServerLevel l){close();}
 
     /** Over the counter only its upper half can be seen, and the suit had come back onto its form for whoever stood looking at it. */
     @GameTest(template="empty",batch="work_print_seen",timeoutTicks=2400)

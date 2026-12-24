@@ -81,10 +81,6 @@ def patch(im, x, y, w, h, cloth):
     return im
 
 
-BODY = (-20, -5, 7, 3, -9, 8, 1, -17)
-SIDE = (-14, 4, -4, -16)
-
-
 def body(side, w=8, h=12):
     if side == 'front':
         return art("""
@@ -307,7 +303,7 @@ def foot():
     for x in range(10):
         for y in range(10):
             corner = (x < 2 or x > 7) and (y < 2 or y > 7); edge = x in (0, 9) or y in (0, 9) or (x in (2, 7) and y in (0, 1, 8, 9)) or (y in (2, 7) and x in (0, 1, 8, 9))
-            im.putpixel((x, y), shade(IRON, (18 if edge else 0) + rnd.randint(-2, 2) - (0 if not corner else 0)))
+            im.putpixel((x, y), shade(IRON, (18 if edge else 0) + rnd.randint(-2, 2)))
     return im
 
 

@@ -3,9 +3,8 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "b": "the_oldest_house:block/work_print/flat_back",
-    "p": "the_oldest_house:block/work_print/flat_paper",
     "e": "the_oldest_house:block/work_print/flat_edge",
-    "particle": "the_oldest_house:block/work_print/flat_paper"
+    "particle": "the_oldest_house:block/work_print/flat_back"
   },
   "elements": [
     {

@@ -13,16 +13,21 @@ import net.minecraft.world.phys.shapes.*;
  * 0.4.203, Work print: the fittings of the closed rental shop and the rooms behind it. Models face north as drawn and turn with
  * {@link #FACING}; a fitting on a wall has its back to that wall.
  *
- * <p>Stages, where a kind has more than one: a shelf's three runs of spines; the counter plain (0) or with the till (1); the
- * returns bin empty (0), with the tape (1) or with the stained tape (2); the phone quiet (0) or ringing (1); the mannequin
- * dressed (0) or bare (1); four posters; a ceiling tube lit (0) or flickering low (1); the CRT dark (0), showing snow (1) or
- * playing (2, the picture drawn by the client); the cart's decks empty (0), the first loaded (1), both loaded (2) or dubbing
- * (3); the splicer bare (0) or holding a reel (1); the light table off (0) or lit (1); three walls of continuity photographs;
- * the flatbed empty (0), threaded (1) or running (2, the picture drawn by the client); the set's bulb on (0) or off (1); the
- * camera on its tripod idle (0), running (1) or gone (2); a set flat papered (0) or its plywood back (1).
+ * <p>Stages, where a kind has more than one: what stands on a shelf ({@link VideoCases}; three of the middle racks', four of the wall's
+ * under each of its two signs), or the frame two runs stand back to back on (3); the counter plain (0), with the till (1) or with its
+ * drawer open (2); a rack of film cans (0) or of the shop's stock (1); the returns bin empty (0), with the tape (1) or with the
+ * stained tape (2); the phone quiet (0) or ringing (1); the mannequin dressed (0) or bare (1); four posters; the sign over the
+ * shelves CULT (0) or NEW (1); a ceiling tube lit (0) or flickering low (1); the CRT dark (0), showing snow (1) or playing (2, the
+ * picture drawn by the client); the cart's decks empty (0), the first loaded (1), both loaded (2) or dubbing (3); the splicer bare
+ * (0) or holding a reel (1); the light table off (0), lit (1), or lit with slides and notes on it (2); three walls of continuity
+ * photographs; the flatbed with the work print on it as far as 87 (0), with the last scene in (1) or running (2, the picture drawn
+ * by the client); the set's bulb on (0) or off (1); the camera on its tripod idle (0), running (1) or gone (2); a set flat papered
+ * (0) or its plywood back (1), and a wall between two rooms, the shop's panels on one side and the edit bay's pegboard (2) or the
+ * booth's foam (3) on the other, which is the one it faces.
  *
- * <p>0.4.830: the suit on its form and the camera on its tripod stand as tall as a person. Each is drawn whole by the cell it stands in, and the cell over it belongs to it
- * ({@link #upper}: the mannequin's stage 2, the tripod's stage 3): nothing is drawn in that one, and a hand on it is a hand on the thing.
+ * <p>0.4.830: the suit on its form, the camera on its tripod and the flatbed with its screen are taller than a block. Each is drawn whole by the cell it stands in, and the
+ * cell over it belongs to it ({@link #upper}: the mannequin's stage 2, the tripod's and the flatbed's stage 3): nothing is drawn in that one, and a hand on it is a hand on the
+ * thing.
  */
 public final class WorkPrintBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<WorkPrintBlock> CODEC=simpleCodec(WorkPrintBlock::new);
@@ -31,7 +36,8 @@ public final class WorkPrintBlock extends HorizontalDirectionalBlock {
         CRT,CART,BLANKS,CHAIR,TAPES,
         RACK,SPLICER,LIGHT_TABLE,PHOTOS,SCRIPT,CALL_SHEET,FLATBED,TRIM_BIN,
         DESK,MIC,
-        FLAT,BULB,MARK,TRIPOD,SLATE;
+        FLAT,BULB,MARK,TRIPOD,SLATE,
+        SHELF_CULT,SHELF_NEW;
         public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
     }
     public static final EnumProperty<Kind> KIND=EnumProperty.create("kind",Kind.class);
@@ -42,17 +48,20 @@ public final class WorkPrintBlock extends HorizontalDirectionalBlock {
     public static boolean is(BlockState s,Kind kind){return s.is(WorkPrintRegistry.FITTING.get())&&s.getValue(KIND)==kind;}
     public static Kind kind(BlockState s){return s.is(WorkPrintRegistry.FITTING.get())?s.getValue(KIND):null;}
     /** How many stages each kind is drawn in. */
-    public static int stages(Kind k){return switch(k){case POSTER,CART,TRIPOD->4;case SHELF,RETURNS,CRT,PHOTOS,FLATBED,MANNEQUIN->3;case COUNTER->3;case PHONE,TUBE,SPLICER,LIGHT_TABLE,BULB,FLAT->2;default->1;};}
-    /** Whether this is the cell over the suit or the camera, which belongs to the thing below it. */
-    public static boolean upper(BlockState s){return is(s,Kind.MANNEQUIN)&&s.getValue(STAGE)==2||is(s,Kind.TRIPOD)&&s.getValue(STAGE)==3;}
-    /** The cell over the suit or the camera, for the one it stands in. */
+    public static int stages(Kind k){return switch(k){case SHELF,SHELF_CULT,SHELF_NEW,POSTER,CART,FLATBED,FLAT,TRIPOD->4;case COUNTER,RETURNS,MANNEQUIN,CRT,LIGHT_TABLE,PHOTOS->3;case PHONE,RACK,SECTION,TUBE,SPLICER,BULB->2;default->1;};}
+    /** 0.4.830: the back room's folding chairs can be sat on. */
+    public static final double SEAT=8.25/16;
+    public static boolean seat(BlockState s){return is(s,Kind.CHAIR);}
+    /** Whether this is the cell over the suit, the camera or the flatbed, which belongs to the thing below it. */
+    public static boolean upper(BlockState s){return is(s,Kind.MANNEQUIN)&&s.getValue(STAGE)==2||(is(s,Kind.TRIPOD)||is(s,Kind.FLATBED))&&s.getValue(STAGE)==3;}
+    /** The cell over the suit, the camera or the flatbed, for the one it stands in. */
     static BlockState over(BlockState s){return s.setValue(STAGE,is(s,Kind.MANNEQUIN)?2:3);}
-    /** What reaches into the cell over it: the suit, the bare form, the camera, the tripod's empty head. */
+    /** What reaches into the cell over it: the suit, the bare form, the camera, the tripod's empty head, the flatbed's screen. */
     private static final VoxelShape[][] OVER=new VoxelShape[4][];
     static{for(var f:Direction.Plane.HORIZONTAL)OVER[f.get2DDataValue()]=new VoxelShape[]{Shapes.or(box(f,1,0,6,15,4,10),box(f,4,4,4,12,14.25,12)),Shapes.or(box(f,4,0,6,12,7,10),box(f,6,7,6,10,13,10)),
-        Shapes.or(box(f,5,0,5,11,3,11),box(f,3.25,3,0,12.5,15,14.5)),box(f,5,0,5,11,4,11)};}
+        Shapes.or(box(f,5,0,5,11,3,11),box(f,3.25,3,0,12.5,15,14.5)),box(f,5,0,5,11,4,11),box(f,1.25,0,10,14.75,10.25,14.5)};}
     private static VoxelShape over(BlockState s,BlockGetter l,BlockPos p){
-        var under=l.getBlockState(p.below());var look=OVER[s.getValue(FACING).get2DDataValue()];boolean camera=is(s,Kind.TRIPOD);
+        var under=l.getBlockState(p.below());var look=OVER[s.getValue(FACING).get2DDataValue()];boolean camera=is(s,Kind.TRIPOD);if(is(s,Kind.FLATBED))return look[4];
         return !under.is(s.getBlock())?look[camera?3:1]:look[camera?under.getValue(STAGE)==2?3:2:under.getValue(STAGE)==0?0:1];
     }
     @Override protected MapCodec<? extends HorizontalDirectionalBlock> codec(){return CODEC;}
@@ -62,11 +71,13 @@ public final class WorkPrintBlock extends HorizontalDirectionalBlock {
         return switch(s.getValue(KIND)){
             case TUBE->stage==0?11:4;
             case CRT->stage==0?0:6;
-            case LIGHT_TABLE->stage==1?9:0;
+            case LIGHT_TABLE->stage==0?0:9;
             case BULB->stage==0?12:0;
             case FLATBED->stage==2?5:0;
             case PHONE->stage==1?2:0;
             case TRIPOD->stage==1?3:0;
+            // 0.4.830: the boxes over the shelves are lit, and nothing else in front of the counter is: what stands on the shelves could not be made out.
+            case SECTION->12;case SHELF->stage==3?9:0;
             default->0;
         };
     }
@@ -82,34 +93,34 @@ public final class WorkPrintBlock extends HorizontalDirectionalBlock {
     private VoxelShape shapeBuilt0767(BlockState s){
         var f=s.getValue(FACING);
         return switch(s.getValue(KIND)){
-            case SHELF->box(f,0,0,2,16,16,14);
+            case SHELF,SHELF_CULT,SHELF_NEW->is(s,Kind.SHELF)&&s.getValue(STAGE)==3?Shapes.block():box(f,0,0,2,16,16,16);
             case COUNTER,SPLICER,FLATBED,DESK->Shapes.block();
-            case LEDGER->Block.box(3,0,3,13,2,13);
-            case CARD->Block.box(4,0,4,12,1.5,12);
+            case LEDGER->box(f,2.5,0,3.5,13.5,2,12.5);
+            case CARD->box(f,3,0,4,13,1,12);
             case RETURNS->Block.box(2,0,2,14,12,14);
             case SLOT->box(f,3,8,13,13,12,16);
-            case PHONE->Block.box(4,0,4,12,6,12);
+            case PHONE->box(f,3,0,4.25,13.25,5.5,11.5);
             case MANNEQUIN->s.getValue(STAGE)==0?Shapes.or(box(f,3,0,4,13,1,12),box(f,1,1,4.75,15,16,10.25)):Shapes.or(Block.box(3,0,3,13,1,13),Block.box(7,1,7,9,10,9),box(f,4,10,5.5,12,16,10.5));
             case TRIPOD->Block.box(2,0,2,14,16,14);
             case POSTER->box(f,1,1,15,15,15,16);
-            case SECTION->box(f,0,4,15,16,12,16);
-            case TUBE->Block.box(2,13,6,14,16,10);
-            case CRT->Block.box(1,0,1,15,14,15);
+            case SECTION->box(f,0,4,14,16,12,16);
+            case TUBE->box(f,1,14,5,15,16,11);
+            case CRT->box(f,1,0,0,15,14,15);
             case CART->Block.box(0,0,0,16,16,16);
-            case TRIM_BIN->Block.box(1,0,1,15,16,15);
-            case BLANKS->Block.box(3,0,4,13,6,12);
-            case CHAIR->Block.box(3,0,3,13,15,13);
-            case TAPES->Block.box(2,0,2,14,8,14);
+            case TRIM_BIN->Shapes.or(box(f,1,0,2,15,10.25,14),box(f,.5,10.25,7,15.5,16,9));
+            case BLANKS->box(f,3,0,4,13,6,12);
+            case CHAIR->Shapes.or(box(f,3,0,3.5,13,8.25,11.5),box(f,3,8.25,8,13,16,11.75));
+            case TAPES->Shapes.or(box(f,.5,0,8,8.5,12,14),box(f,8.5,0,9,16,7.5,15),box(f,1.75,0,1.5,9,4.5,7.5),box(f,9,0,1.5,15,1.5,7.5));
             case RACK->box(f,0,0,8,16,16,16);
             case LIGHT_TABLE->Block.box(0,0,0,16,14,16);
             case PHOTOS->box(f,0,0,15,16,16,16);
             case SCRIPT->box(f,2,2,15,14,14,16);
             case CALL_SHEET->box(f,3,3,15,13,13,16);
-            case MIC->Block.box(6,0,6,10,16,10);
+            case MIC->Shapes.or(Block.box(5,0,5,11,1,11),Block.box(7.5,1,7.5,8.5,13,8.5),box(f,5.5,12.5,4.25,10.5,16,9.75));
             case FLAT->Shapes.block();
             case BULB->Block.box(6,6,6,10,16,10);
             case MARK->Block.box(0,0,0,16,0.5,16);
-            case SLATE->Block.box(4,0,4,12,10,12);
+            case SLATE->box(f,2.5,0,6.5,13,14,9.5);
         };
     }
     @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){

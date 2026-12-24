@@ -1,7 +1,17 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/work_print_plywood"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/work_print_plywood",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/work_print_plywood_other",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/work_print_plywood_patched"
+      }
+    ]
   }
 }

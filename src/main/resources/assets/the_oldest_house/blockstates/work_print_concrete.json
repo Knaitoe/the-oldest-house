@@ -1,7 +1,28 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/work_print_concrete"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/work_print_concrete",
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/work_print_concrete",
+        "y": 90,
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/work_print_concrete",
+        "y": 180,
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/work_print_concrete",
+        "y": 270,
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/work_print_concrete_cracked"
+      }
+    ]
   }
 }

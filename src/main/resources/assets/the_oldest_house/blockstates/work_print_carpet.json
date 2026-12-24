@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/work_print_carpet"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/work_print_carpet"
+      },
+      {
+        "model": "the_oldest_house:block/work_print_carpet",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/work_print_carpet",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/work_print_carpet",
+        "y": 270
+      }
+    ]
   }
 }

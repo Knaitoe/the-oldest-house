@@ -239,6 +239,7 @@ public final class WorkPrint {
     // ------------------------------------------------------------------------------------------------ arrival
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
         own.putBoolean("Ringing",false);own.putInt("Still203",0);
+        if(in(p.serverLevel(),b).stream().allMatch(q->q==p))WorkPrintShop.renew(p.serverLevel(),b);
         if(own.getBoolean("CostumeOwed"))giveCostume(p,own);
         // A new House day with the count still running: the phone rings when they come in.
         if(running(own)&&own.getLong("LastCall")<HouseCalendar.today(p.server))own.putBoolean("RingOnEntry",true);
@@ -283,7 +284,7 @@ public final class WorkPrint {
             case CALL_SHEET->{read(p,b,own,"CallSheet","Call sheet",WorkPrintTexts.CALL_SHEET,rel);return true;}
             case SCRIPT->{read(p,b,own,"Script","Hallstand, blue pages",WorkPrintTexts.SCRIPT,rel);return true;}
             case PHOTOS->{read(p,b,own,"Photos","Continuity photographs",WorkPrintTexts.PHOTOS,rel);return true;}
-            case RACK->{read(p,b,own,"Reels","Film cans",WorkPrintTexts.REELS,rel);return true;}
+            case RACK->{if(s.getValue(WorkPrintBlock.STAGE)==1){cue(p,"The shop's stock: tapes with nothing on their labels, and cartons addressed to a street that is not this one.");return true;}read(p,b,own,"Reels","Film cans",WorkPrintTexts.REELS,rel);return true;}
             case DESK->{if(rel.equals(WorkPrintShop.DESK)){read(p,b,own,"Log","Sound log",WorkPrintTexts.SOUND_LOG,rel);return true;}return false;}
             case SPLICER->{
                 if(!held.is(WorkPrintRegistry.SCENE.get())){cue(p,own.getBoolean("Spliced")?"The splice is made. The work print is on the flatbed.":"A splicer, a roll of tape, a blade. Nothing to splice.");return true;}
