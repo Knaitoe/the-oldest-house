@@ -1,6 +1,5 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
-import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.List;
 import net.minecraft.core.*;
 import net.minecraft.server.level.ServerLevel;
@@ -52,7 +51,9 @@ public final class WorkPrintShop {
 
     /** A shop of an older world is furnished anew for the first reader who comes into it by themselves: its shelves, its walls between the rooms and what stands in them. */
     static void renew(ServerLevel l,BlockPos b){
-        if(!Chunks.all(l,IndianLakeRooms.bounds(b,PLACE))||WorkPrintBlock.is(l.getBlockState(b.offset(7,0,-2)),WorkPrintBlock.Kind.SHELF_NEW)||!WorkPrintBlock.is(l.getBlockState(b.offset(7,0,-2)),WorkPrintBlock.Kind.SHELF))return;
+        if(!WorkPrintBlock.is(l.getBlockState(b.offset(7,0,-2)),WorkPrintBlock.Kind.SHELF))return;
+        // Whoever comes in is at the door before the ground at the back of the shop is there. It is asked for whole and waited for: this is done once in a world, and not again later before their eyes.
+        IndianLakeRooms.keepLoaded(l,b,PLACE);
         // The boxes over the shelves gave no light then: only a block that is new there is asked how much it gives.
         for(int x:new int[]{-7,7})set(l,b,x,2,-5,Blocks.AIR.defaultBlockState());
         furnish(l,b);
