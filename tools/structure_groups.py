@@ -19,8 +19,10 @@ Usage:
   python3 tools/structure_groups.py count NAME,NAME      how many cases the_oldest_house_NAME declares, for a job that runs those alone
   python3 tools/structure_groups.py --check              every namespace named here is in the default list and in one part, every declared
                                                          case is in a namespace the default list runs, the parts add up to every case, and
-                                                         the workflow runs every part; and every job that runs some namespaces alone
-                                                         counts its cases with this script, for the namespaces it runs
+                                                         the workflow runs every part; every job that runs some namespaces alone
+                                                         counts its cases with this script, for the namespaces it runs; and while the
+                                                         repository is private a push runs the gate alone, and the others, run by hand,
+                                                         keep no file past a day
 """
 from pathlib import Path
 import re
@@ -146,6 +148,22 @@ def miscounted(workflow):
     return wrong
 
 
+def costly(workflow):
+    """The jobs that would run at every push to a private repository, which has the minutes for about five full runs a month, and those that
+    would keep their files there for longer than a day. The gate, quick, runs at every push, and keeps main's jar alone."""
+    rule = "\n    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private\n"
+    wrong = []
+    for job in re.split(r'\n(?=  [\w-]+:\n)', '\n' + workflow.split('\njobs:\n', 1)[1])[1:]:
+        name = re.search(r'^  ([\w-]+):$', job, re.M).group(1)
+        if name == 'quick':
+            continue
+        if '\n    needs: quick\n' not in job or rule not in job:
+            wrong.append(f'{name} (its rule)')
+        if job.count('uses: actions/upload-artifact@') != job.count('retention-days: ${{ env.KEEP_DAYS }}'):
+            wrong.append(f'{name} (its files)')
+    return wrong
+
+
 def check():
     parts = groups()
     every = {n for names in parts.values() for n in names}
@@ -164,6 +182,9 @@ def check():
     wrong = miscounted(workflow)
     if wrong:
         raise SystemExit('these steps do not count the cases of the namespaces they run with this script: ' + '; '.join(wrong))
+    wrong = costly(workflow)
+    if wrong:
+        raise SystemExit('these jobs would spend a private repository\'s free minutes or room: ' + '; '.join(wrong))
     print('; '.join(f'{part} {counts[part]} cases in {len(parts[part])} namespaces' for part in GROUPS) + f'; {len(all_cases)} declared')
 
 

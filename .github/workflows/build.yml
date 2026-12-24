@@ -3,6 +3,12 @@ name: Build
 on:
   push:
   pull_request:
+  # The whole suite, run by hand from the Actions page.
+  workflow_dispatch:
+
+env:
+  # The days a job's files are kept. A private repository pays for the room they take, so there they go after one; 0 is the repository's own setting.
+  KEEP_DAYS: ${{ github.event.repository.private && 1 || 0 }}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
@@ -12,6 +18,8 @@ jobs:
   # The gate: compile and package, the asset and font checks, the playtest-log unit tests and one native server start.
   # Every other job needs it, so a push that does not compile or breaks an asset check stops here in a few minutes
   # instead of failing seventeen hour-long jobs.
+  # 0.4.830: a public repository's minutes are free. A private one has about 2,000 a month, on machines half the size, and one full run takes
+  # about 360 of them. So while the repository is private a push runs this job alone, and the others wait to be run by hand.
   quick:
     runs-on: ubuntu-latest
     steps:
@@ -99,8 +107,21 @@ jobs:
           assert passed and int(passed[-1]) == len(__import__('os').environ['NATIVE_INTERACTIONS'].split(',')), 'Every selected native interaction must pass.'
           PY
 
+      # The build job keeps the jar of every push. While the repository is private that job does not run at a push, so main's is kept here, a week.
+      - name: Upload main's jar
+        if: github.event.repository.private && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        # Without room left for it the jar is not kept. The checks above have passed all the same.
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          retention-days: 7
+          name: this-house-has-ghosts-in-it-${{ github.sha }}
+          path: build/libs/*.jar
+          if-no-files-found: error
+
   build:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
 
     steps:
@@ -759,6 +780,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: gametest-diagnostics-${{ github.sha }}
           path: |
             build/gametest-diagnostics/
@@ -770,6 +792,7 @@ jobs:
       - name: Upload mod jar
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: this-house-has-ghosts-in-it-${{ github.sha }}
           path: |
             build/libs/*.jar
@@ -972,6 +995,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: writing-proof-${{ github.sha }}
           path: |
             build/font-smoke/
@@ -990,6 +1014,7 @@ jobs:
     # the quick job if one is left out here). A part that fails does not stop the others: each says what it found.
     name: structure (${{ matrix.part }})
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -1024,6 +1049,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: structure-${{ matrix.part }}-diagnostics-${{ github.sha }}
           path: |
             build/gametest-diagnostics/
@@ -1032,6 +1058,7 @@ jobs:
 
   hotel-gameplay:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -1070,11 +1097,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: hotel-diagnostics-${{ github.sha }}
           path: build/hotel-native.log
 
   literary-gameplay:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -1109,6 +1138,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: uncanny-native-${{ github.sha }}
           path: |
             build/uncanny-native.log
@@ -1161,11 +1191,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: literary-diagnostics-${{ github.sha }}
           path: build/literary-native.log
 
   literary-neighbours:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -1231,11 +1263,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: neighbours-diagnostics-${{ github.sha }}
           path: build/neighbours-native.log
 
   hallway-carve:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -1297,11 +1331,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: hallway-diagnostics-${{ github.sha }}
           path: build/hallway-native.log
 
   seam-gameplay:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -1422,11 +1458,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: seam-diagnostics-${{ github.sha }}
           path: build/seam-native.log
       - name: Upload focused candidate
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: seam-candidate-${{ github.sha }}
           path: |
             build/libs/this_house_has_ghosts_in_it-*.jar
@@ -1436,6 +1474,7 @@ jobs:
 
   staircase-gameplay:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -1474,11 +1513,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: staircase-diagnostics-${{ github.sha }}
           path: build/staircase-native.log
 
   multiplayer-story:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -1517,12 +1558,14 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: multiplayer-diagnostics-${{ github.sha }}
           path: build/multiplayer-native.log
 
 
   exploration-pass:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -1561,11 +1604,13 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: exploration-diagnostics-${{ github.sha }}
           path: build/exploration-native.log
 
   live-multiplayer:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -1591,6 +1636,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: uncanny-socket-preflight-${{ github.sha }}
           path: |
             build/uncanny-live-proof/
@@ -1605,6 +1651,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: borrasca-socket-preflight-${{ github.sha }}
           path: |
             build/borrasca-live-proof/
@@ -1624,6 +1671,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: live-multiplayer-${{ github.sha }}
           path: |
             build/live-proof/
@@ -1635,6 +1683,7 @@ jobs:
 
   scene-review-clients:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -1664,6 +1713,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: scene-review-clients-${{ github.sha }}
           path: |
             build/scene-review-live-proof/
@@ -1673,6 +1723,7 @@ jobs:
 
   foyer-gameplay:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -1719,6 +1770,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: foyer136-native-${{ github.sha }}
           path: |
             build/foyer136-native.log
@@ -1730,6 +1782,7 @@ jobs:
 
   silo-native:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -1786,6 +1839,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: silo-native-${{ github.sha }}
           path: |
             build/silo-native.log
@@ -1797,6 +1851,7 @@ jobs:
 
   trailer-client:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -1845,6 +1900,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: uncanny-environments-${{ github.sha }}
           path: |
             build/uncanny-environment-native.log
@@ -1865,6 +1921,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: window-entry-views-${{ github.sha }}
           path: |
             build/font-smoke/native-window-entry-*.png
@@ -1906,6 +1963,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: backseat-native-art-${{ github.sha }}
           path: |
             build/backseat-art/
@@ -1926,6 +1984,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: hotel-fitting-views-${{ github.sha }}
           path: |
             build/font-smoke/native-hotel-fitting-*.png
@@ -1950,6 +2009,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: bike-night-assets-${{ github.sha }}
           path: |
             build/font-smoke/native-bike-night-*.png
@@ -1967,6 +2027,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: uncanny-assets-${{ github.sha }}
           path: |
             build/font-smoke/native-uncanny-*.png
@@ -1990,6 +2051,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: goatman-child-eyes-${{ github.sha }}
           path: |
             build/font-smoke/native-goatman-child-eyes.png
@@ -2000,6 +2062,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: first-death-portrait-views-${{ github.sha }}
           path: |
             build/font-smoke/native-death-portraits-*.png
@@ -2009,6 +2072,7 @@ jobs:
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: borrasca-native-assets-${{ github.sha }}
           path: |
             build/font-smoke/native-borrasca-*.png
@@ -2023,6 +2087,7 @@ jobs:
           python3 -c "from pathlib import Path; assert 'Missing textures in model the_oldest_house:' not in Path('run/logs/latest.log').read_text()"
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: harrigan-funeral-views-${{ github.sha }}
           path: |
             build/font-smoke/native-character-art-*.png
@@ -2094,6 +2159,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: trailer-rendering-${{ github.sha }}
           path: |
             build/font-smoke/native-ghosts-*.png
@@ -2133,6 +2199,7 @@ jobs:
 
   goatman-gameplay:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -2188,6 +2255,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: goatman137-meal-and-beds-${{ github.sha }}
           path: |
             build/goatman137-proof/
@@ -2228,6 +2296,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: goatman-diagnostics-${{ github.sha }}
           path: |
             build/goatman-native.log
@@ -2235,6 +2304,7 @@ jobs:
 
   bike-night-gameplay:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -2273,11 +2343,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: bike-night-diagnostics-${{ github.sha }}
           path: build/bike-night-native.log
 
   pell-house-gameplay:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -2316,11 +2388,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: pell-house-diagnostics-${{ github.sha }}
           path: build/pell-house-native.log
 
   lodging-house-gameplay:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -2359,11 +2433,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: lodging-house-diagnostics-${{ github.sha }}
           path: build/lodging-house-native.log
 
   longer-gameplay:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -2402,11 +2478,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: longer-diagnostics-${{ github.sha }}
           path: build/longer-native.log
 
   king-gameplay:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -2445,11 +2523,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: king-diagnostics-${{ github.sha }}
           path: build/king-native.log
 
   not-yet-gameplay:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -2488,11 +2568,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: not-yet-diagnostics-${{ github.sha }}
           path: build/not-yet-native.log
 
   last-seen-gameplay:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -2531,11 +2613,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: last-seen-diagnostics-${{ github.sha }}
           path: build/last-seen-native.log
 
   waxworks-gameplay:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -2574,11 +2658,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: waxworks-diagnostics-${{ github.sha }}
           path: build/waxworks-native.log
 
   cold-room-gameplay:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -2633,6 +2719,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: cold-room-diagnostics-${{ github.sha }}
           path: |
             build/cold-room-native.log
@@ -2640,6 +2727,7 @@ jobs:
 
   fallow-gameplay:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -2678,11 +2766,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: fallow-diagnostics-${{ github.sha }}
           path: build/fallow-native.log
 
   the-list-gameplay:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -2721,11 +2811,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: the-list-diagnostics-${{ github.sha }}
           path: build/the-list-native.log
 
   pinehook-gameplay:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -2764,10 +2856,12 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: pinehook-diagnostics-${{ github.sha }}
           path: build/pinehook-native.log
   until-evening-gameplay:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -2807,11 +2901,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: until-evening-diagnostics-${{ github.sha }}
           path: build/until-evening-native.log
 
   second-person-gameplay:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -2850,11 +2946,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: second-person-diagnostics-${{ github.sha }}
           path: build/second-person-native.log
 
   caver-gameplay:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -2893,11 +2991,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: caver-diagnostics-${{ github.sha }}
           path: build/caver-native.log
 
   interior-gameplay:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -3013,6 +3113,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: interior-review-${{ github.sha }}
           path: |
             build/service-native.log
@@ -3033,6 +3134,7 @@ jobs:
 
   house-read-rooms:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     timeout-minutes: 24
     steps:
@@ -3124,6 +3226,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: house-read-rooms-native-and-art
           path: |
             build/house-read-native.log
@@ -3138,6 +3241,7 @@ jobs:
 
   personal-scene-clients:
     needs: quick
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     timeout-minutes: 18
     steps:
@@ -3191,6 +3295,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: ${{ env.KEEP_DAYS }}
           name: six-tailoring-actual-clients
           path: |
             build/tailoring-live-proof/
