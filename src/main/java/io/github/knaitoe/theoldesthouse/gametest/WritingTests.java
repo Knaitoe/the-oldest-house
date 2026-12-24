@@ -224,7 +224,7 @@ public final class WritingTests {
         helper.assertTrue(BookPages.whole(Component.literal(words)).stream().allMatch(part -> BookPages.lines(part) <= BookPages.LINES && part.getString().startsWith("word") && part.getString().endsWith("word")), "a word was torn in two");
         helper.assertTrue(String.join("", BookPages.whole(Component.literal(word)).stream().map(Component::getString).toList()).equals(word), "a word longer than a page keeps every letter");
         // What only the reader's own game can spell out is not taken apart here.
-        var key = Component.translatable("the_oldest_house.no_such_line").append(words);
+        var key = Component.translatable("book.byAuthor").append(words);
         helper.assertTrue(BookPages.whole(key).size() == 1 && BookPages.whole(key).get(0) == key, "a line in the reader's own language stays as it is");
         helper.succeed();
     }
