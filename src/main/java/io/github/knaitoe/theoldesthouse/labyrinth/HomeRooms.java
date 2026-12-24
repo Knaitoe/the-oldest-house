@@ -66,6 +66,7 @@ public final class HomeRooms extends SavedData {
     @Nullable
     private UUID placedOwner;
     private long placedStamp = Long.MIN_VALUE;
+    private boolean cold;
 
     public HomeRooms() {
     }
@@ -182,6 +183,16 @@ public final class HomeRooms extends SavedData {
         setDirty();
     }
 
+    /** Whether the Red Room has been looked over for a portal that a version before 0.4.830 stood in it. */
+    public boolean isCold() {
+        return cold;
+    }
+
+    public void setCold() {
+        cold = true;
+        setDirty();
+    }
+
     /** The snapshot standing in the Red Room now, if it is still known. */
     @Nullable
     public Choice placed() {
@@ -235,6 +246,7 @@ public final class HomeRooms extends SavedData {
             data.placedOwner = tag.getUUID("PlacedOwner");
             data.placedStamp = tag.getLong("PlacedStamp");
         }
+        data.cold = tag.getBoolean("Cold0830");
         return data;
     }
 
@@ -263,6 +275,7 @@ public final class HomeRooms extends SavedData {
             tag.putUUID("PlacedOwner", placedOwner);
             tag.putLong("PlacedStamp", placedStamp);
         }
+        tag.putBoolean("Cold0830", cold);
         return tag;
     }
 

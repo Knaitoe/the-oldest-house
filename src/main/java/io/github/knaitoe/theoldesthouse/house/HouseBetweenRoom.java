@@ -803,7 +803,7 @@ public final class HouseBetweenRoom {
     }
 
     /** Everything in the pocket, copies and room alike, stays as built. */
-    private static boolean isProtectedInPocket(Level level, BlockPos pos) {
+    public static boolean isProtectedInPocket(Level level, BlockPos pos) {
         BlockPos origin = pocketHouse(level);
         return origin != null && isInPocket(origin, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D);
     }

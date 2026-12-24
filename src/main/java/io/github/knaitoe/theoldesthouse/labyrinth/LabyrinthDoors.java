@@ -37,6 +37,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -1309,7 +1310,8 @@ public final class LabyrinthDoors {
     // ------------------------------------------------------------------
     // Keeping doors and the stack whole, and clients informed
 
-    private static boolean isProtected(ServerLevel level, BlockPos pos) {
+    /** Whether a position belongs to the House's halls, stories or doors, or to a reader's own copy of one: nothing there is broken, built or used up. */
+    static boolean isProtected(ServerLevel level, BlockPos pos) {
         MinecraftServer server = level.getServer();
         if(HouseDimensions.isHouseDimension(level.dimension())&&HouseReadSites.protectedPosition(server,pos,level.dimension().equals(HouseDimensions.OUTSIDE)))return true;
         if (LabyrinthData.get(server).doorAt(level.dimension(), pos) != null) {
@@ -1345,17 +1347,21 @@ public final class LabyrinthDoors {
 
     public static void onPlace(BlockEvent.EntityPlaceEvent event) {
         if (event.getLevel() instanceof ServerLevel level && isProtected(level, event.getPos())
-                && !LabyrinthLoops.allowsPlacing(level, event.getPos(), event.getPlacedBlock())
-                && !LabyrinthHazards.allowsPlacing(level, event.getPos(), event.getPlacedBlock())
-                && !LabyrinthLighting.allowsPlacing(level, event.getPos(), event.getPlacedBlock())) {
-            if (!DrownedTown.allowsPlacing(level, event.getPos(), event.getPlacedBlock())
-                    && !HollowayVignette.allowsPlacing(level,event.getPos(),event.getPlacedBlock())
-                    && !HotelVignette.allowsTorchPlacing(level,event.getPos(),event.getPlacedBlock())
-                    && !(event.getEntity() instanceof ServerPlayer sp&&CaverVignette.allowsPlacing(sp,event.getPos(),event.getPlacedBlock()))
-                    && !(event.getEntity() instanceof ServerPlayer sp&&LiteraryVignettes.mayPlace(sp,event.getPos()))
-                    && !(event.getEntity() instanceof ServerPlayer sp&&standsWhereSet(sp,event.getPlacedBlock()))
-                    && !(event.getEntity() instanceof ServerPlayer sp&&OwnLight.allowsPlacing(sp,event.getPos(),event.getPlacedBlock()))) event.setCanceled(true);
+                && !maySet(event.getEntity(), level, event.getPos(), event.getPlacedBlock())) {
+            event.setCanceled(true);
         }
+    }
+
+    /** Whether somebody may set such a block down there although the ground is the House's: a light in a hall, anything in the endless hallways, what a story gives. */
+    static boolean maySet(@Nullable Entity by, ServerLevel level, BlockPos pos, BlockState placed) {
+        return LabyrinthLoops.allowsPlacing(level, pos, placed)
+                || LabyrinthHazards.allowsPlacing(level, pos, placed)
+                || LabyrinthLighting.allowsPlacing(level, pos, placed)
+                || DrownedTown.allowsPlacing(level, pos, placed)
+                || HollowayVignette.allowsPlacing(level, pos, placed)
+                || HotelVignette.allowsTorchPlacing(level, pos, placed)
+                || by instanceof ServerPlayer p && (CaverVignette.allowsPlacing(p, pos, placed)
+                        || LiteraryVignettes.mayPlace(p, pos) || standsWhereSet(p, placed) || OwnLight.allowsPlacing(p, pos, placed));
     }
 
     /**

@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.level.block.state.properties.*;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.*;
 import net.neoforged.bus.api.*;
@@ -31,7 +32,6 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
-import net.neoforged.neoforge.event.level.BlockEvent;
 /** Private frozen native homes. Capture and construction resume from saved cursors; originals never refill. */
 @EventBusSubscriber(modid=TheOldestHouse.MOD_ID)
 public final class LiteraryCopies extends SavedData {
@@ -139,9 +139,12 @@ public final class LiteraryCopies extends SavedData {
         int budget=2,buildBudget=4096;for(var c:data.copies.values()){
             if(!c.captured&&budget>0){int used=data.capture(server,c,budget);budget-=used;}
             if(c.captured&&!c.built&&buildBudget>0){int used=data.construct(server,c,buildBudget);buildBudget-=used;}
+            if(c.built&&!c.meta.getBoolean("Cold0830"))data.cool(server,c);
             if(c.built){boolean ready=c.place==LabyrinthPlace.OLD_CABIN||HouseCalendar.today(server)-c.day>=14;String key="literary_copy_"+c.reader+"_"+c.place.id();if(lab.isReady(key)!=ready)lab.setReady(key,ready);}
         }
     }
+    /** A copy laid by a version before 0.4.830 may hold a working portal of that home (RoomSnapshot): put out once, the first time its ground is there. */
+    private void cool(MinecraftServer s,Copy c){var b=address(s,c);var l=s.getLevel(HouseDimensions.OUTSIDE);var all=b==null||l==null?null:bounds(b,c);if(all==null||!Chunks.all(l,all))return;RoomSnapshot.cool(l,BoundingBox.fromCorners(BlockPos.containing(all.getMinPosition()),BlockPos.containing(all.getMaxPosition())));c.meta.putBoolean("Cold0830",true);setDirty();}
     private int capture(MinecraftServer s,Copy c,int budget){var l=s.overworld();int half=c.place==LabyrinthPlace.FAMILY_COPY?32:8,below=c.place==LabyrinthPlace.FAMILY_COPY?16:8,height=c.place==LabyrinthPlace.FAMILY_COPY?48:24;int size=half*2;int minX=c.bed.getX()-half,minZ=c.bed.getZ()-half;int cols=((minX+size-1)>>4)-(minX>>4)+1,rows=((minZ+size-1)>>4)-(minZ>>4)+1,total=cols*rows,used=0;
         // Entity sections become available after their block chunks. Keep the entire
         // bounded source loaded across capture ticks so earlier sections cannot unload
@@ -259,7 +262,6 @@ public final class LiteraryCopies extends SavedData {
     private static BlockPos extraWall(ServerLevel l,BlockPos b,BlockPos bedroom){for(int radius=3;radius<=12;radius++)for(var direction:Direction.Plane.HORIZONTAL){var at=b.offset(bedroom.relative(direction,radius));if(l.getBlockState(at).isSolid()&&l.getBlockState(at.above()).isSolid()&&l.getBlockEntity(at)==null&&l.getBlockEntity(at.above())==null)return at.subtract(b);}return bedroom.west(3);}
     @SubscribeEvent(priority=EventPriority.LOWEST) public static void projections(PlayerInteractEvent.EntityInteract e){if(e.getTarget().getTags().contains(PROJECTION))e.setCanceled(true);}
     @SubscribeEvent(priority=EventPriority.LOWEST) public static void containers(PlayerInteractEvent.RightClickBlock e){if(e.isCanceled()||!(e.getEntity() instanceof ServerPlayer p))return;if(!p.level().dimension().equals(HouseDimensions.OUTSIDE)||!protectedPosition(p.server,e.getPos()))return;var be=p.serverLevel().getBlockEntity(e.getPos());if(be instanceof net.minecraft.world.Container&&!(be instanceof LecternBlockEntity)){e.setCanceled(true);p.displayClientMessage(Component.literal("The copy is locked and empty."),true);}}
-    @SubscribeEvent public static void trample(BlockEvent.FarmlandTrampleEvent e){if(e.getLevel() instanceof ServerLevel l&&l.dimension().equals(HouseDimensions.OUTSIDE)&&protectedPosition(l.getServer(),e.getPos()))e.setCanceled(true);}
     /** One part a visit, each bought by answering that visit's whole name; the third readies the account (0.4.105). */
     public static final String[] STORY={
         "You waited for the whole name. It is only today's. The House never had the one I came in with.",

@@ -31,7 +31,8 @@
     "HouseBorderMixin",
     "UnloadOnceMixin",
     "SavedPeopleMixin",
-    "WornOutMixin"
+    "WornOutMixin",
+    "HarmlessShotMixin"
   ],
   "injectors": {
     "defaultRequire": 1

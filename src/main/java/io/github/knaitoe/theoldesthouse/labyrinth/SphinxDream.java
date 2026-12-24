@@ -104,6 +104,8 @@ public final class SphinxDream {
         int dx=pos.getX()-origin.getX()-SITE_X,dz=pos.getZ()-(origin.getZ()-SITE_ROW_Z);
         return dx>=-SITE_SPAN/2&&dz>=-220&&dz<=220&&pos.getY()>SITE_Y-48&&pos.getY()<SITE_Y+160;
     }
+    /** Whether a position stands in anybody's dream. */
+    static boolean holds(ServerLevel l,BlockPos at){var o=l.dimension().equals(HouseDimensions.OUTSIDE)?HouseSavedData.get(l.getServer()).houseOrigin():null;return o!=null&&dreamSite(o,at);}
     static @Nullable BlockPos siteOf(MinecraftServer s,UUID u){var r=record(s,u);return r.contains("Index")?site(s,r.getInt("Index")):null;}
     /** Whether a reader is inside their own dream site. */
     public static boolean inSite(ServerPlayer p){

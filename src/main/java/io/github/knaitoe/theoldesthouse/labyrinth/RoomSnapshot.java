@@ -8,12 +8,17 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Portal;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /**
  * A room of the player's, copied block by block into memory and already
@@ -23,6 +28,9 @@ import net.minecraft.world.level.block.state.BlockState;
  *
  * {@code stamp} is the game time it was taken, {@code day} the mod's day,
  * and {@code cell} the dwelling cell it was taken from (see {@link HomeRooms}).
+ * <p>
+ * 0.4.830: a portal in the room is copied cold, its frame with nothing in it. It was copied as it stood, and led out of a story to the
+ * other end of the reader's own.
  */
 public final class RoomSnapshot {
     private final BlockPos min;
@@ -42,12 +50,26 @@ public final class RoomSnapshot {
         this.sizeX = sizeX;
         this.sizeY = sizeY;
         this.sizeZ = sizeZ;
-        this.palette = List.copyOf(palette);
+        this.palette = palette.stream().map(state -> leads(state) ? Blocks.AIR.defaultBlockState() : state).toList();
         this.cells = cells;
         this.blockEntities = Map.copyOf(blockEntities);
         this.stamp = stamp;
         this.day = day;
         this.cell = cell;
+    }
+
+    /** Whether a block takes whoever stands in it somewhere else: the game's own portals, and any other mod's. */
+    private static boolean leads(BlockState state) {
+        return state.getBlock() instanceof Portal;
+    }
+
+    /** Puts out what a version before 0.4.830 copied into a room that stands already. Its ground must be there. */
+    static void cool(ServerLevel level, BoundingBox box) {
+        SectionPos.betweenClosedStream(box.minX() >> 4, box.minY() >> 4, box.minZ() >> 4, box.maxX() >> 4, box.maxY() >> 4, box.maxZ() >> 4)
+                .filter(at -> level.getChunk(at.x(), at.z()).getSection(level.getSectionIndexFromSectionY(at.y())).maybeHas(RoomSnapshot::leads))
+                .flatMap(SectionPos::blocksInside)
+                .filter(at -> box.isInside(at) && leads(level.getBlockState(at)))
+                .forEach(at -> level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
     }
 
     public BlockPos min() {

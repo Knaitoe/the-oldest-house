@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseCalendar;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseLayout;
@@ -44,6 +45,7 @@ import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -457,7 +459,21 @@ public final class RedRoom {
         if (server.getTickCount() % SAMPLE_TICKS == 0) {
             sample(server);
         }
+        cool(server);
         wakeSleepers(server);
+    }
+
+    /** A room stood by a version before 0.4.830 may hold a working portal (RoomSnapshot): put out once, the first time its ground is there. */
+    private static void cool(MinecraftServer server) {
+        HomeRooms rooms = HomeRooms.get(server);
+        ServerLevel level = server.getLevel(HouseDimensions.INTERIOR);
+        BlockPos base = rooms.isCold() || level == null ? null : base(server);
+        BoundingBox room = base == null ? null : LabyrinthPlace.RED_ROOM.room().moved(base.getX(), base.getY(), base.getZ());
+        if (room == null || !Chunks.all(level, AABB.of(room))) {
+            return;
+        }
+        RoomSnapshot.cool(level, room);
+        rooms.setCold();
     }
 
     private static void sample(MinecraftServer server) {
