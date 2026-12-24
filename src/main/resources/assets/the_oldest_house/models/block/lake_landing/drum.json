@@ -1,0 +1,284 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "drum": "the_oldest_house:block/lake_landing/drum",
+    "drum_end": "the_oldest_house:block/lake_landing/drum_end",
+    "iron": "the_oldest_house:block/lake_landing/iron",
+    "particle": "the_oldest_house:block/lake_landing/drum"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        1,
+        0
+      ],
+      "to": [
+        13,
+        15,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            1,
+            13,
+            15
+          ],
+          "texture": "#drum_end"
+        },
+        "south": {
+          "uv": [
+            3,
+            1,
+            13,
+            15
+          ],
+          "texture": "#drum_end"
+        },
+        "east": {
+          "uv": [
+            0,
+            1,
+            16,
+            15
+          ],
+          "texture": "#drum"
+        },
+        "west": {
+          "uv": [
+            0,
+            1,
+            16,
+            15
+          ],
+          "texture": "#drum"
+        },
+        "up": {
+          "uv": [
+            3,
+            0,
+            13,
+            16
+          ],
+          "texture": "#drum"
+        },
+        "down": {
+          "uv": [
+            3,
+            0,
+            13,
+            16
+          ],
+          "texture": "#drum"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        3,
+        0
+      ],
+      "to": [
+        15,
+        13,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            3,
+            15,
+            13
+          ],
+          "texture": "#drum_end"
+        },
+        "south": {
+          "uv": [
+            1,
+            3,
+            15,
+            13
+          ],
+          "texture": "#drum_end"
+        },
+        "east": {
+          "uv": [
+            0,
+            3,
+            16,
+            13
+          ],
+          "texture": "#drum"
+        },
+        "west": {
+          "uv": [
+            0,
+            3,
+            16,
+            13
+          ],
+          "texture": "#drum"
+        },
+        "up": {
+          "uv": [
+            1,
+            0,
+            15,
+            16
+          ],
+          "texture": "#drum"
+        },
+        "down": {
+          "uv": [
+            1,
+            0,
+            15,
+            16
+          ],
+          "texture": "#drum"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        2,
+        0
+      ],
+      "to": [
+        14,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "texture": "#drum_end"
+        },
+        "south": {
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "texture": "#drum_end"
+        },
+        "east": {
+          "uv": [
+            0,
+            2,
+            16,
+            14
+          ],
+          "texture": "#drum"
+        },
+        "west": {
+          "uv": [
+            0,
+            2,
+            16,
+            14
+          ],
+          "texture": "#drum"
+        },
+        "up": {
+          "uv": [
+            2,
+            0,
+            14,
+            16
+          ],
+          "texture": "#drum"
+        },
+        "down": {
+          "uv": [
+            2,
+            0,
+            14,
+            16
+          ],
+          "texture": "#drum"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        14.8,
+        6
+      ],
+      "to": [
+        8.4,
+        15.4,
+        7.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.6,
+            0.6,
+            9.0,
+            1.2
+          ],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [
+            7,
+            0.6,
+            8.4,
+            1.2
+          ],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [
+            8.6,
+            0.6,
+            10.0,
+            1.2
+          ],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [
+            6,
+            0.6,
+            7.4,
+            1.2
+          ],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [
+            7,
+            6,
+            8.4,
+            7.4
+          ],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [
+            7,
+            8.6,
+            8.4,
+            10.0
+          ],
+          "texture": "#iron"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

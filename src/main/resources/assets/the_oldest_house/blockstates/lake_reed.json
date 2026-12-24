@@ -1,0 +1,40 @@
+{
+  "variants": {
+    "clump=0,part=foot": {
+      "model": "the_oldest_house:block/lake_reed/foot_0"
+    },
+    "clump=0,part=stem": {
+      "model": "the_oldest_house:block/lake_reed/stem_0"
+    },
+    "clump=0,part=head": {
+      "model": "the_oldest_house:block/lake_reed/head_0"
+    },
+    "clump=1,part=foot": {
+      "model": "the_oldest_house:block/lake_reed/foot_1"
+    },
+    "clump=1,part=stem": {
+      "model": "the_oldest_house:block/lake_reed/stem_1"
+    },
+    "clump=1,part=head": {
+      "model": "the_oldest_house:block/lake_reed/head_1"
+    },
+    "clump=2,part=foot": {
+      "model": "the_oldest_house:block/lake_reed/foot_2"
+    },
+    "clump=2,part=stem": {
+      "model": "the_oldest_house:block/lake_reed/stem_2"
+    },
+    "clump=2,part=head": {
+      "model": "the_oldest_house:block/lake_reed/head_2"
+    },
+    "clump=3,part=foot": {
+      "model": "the_oldest_house:block/lake_reed/foot_3"
+    },
+    "clump=3,part=stem": {
+      "model": "the_oldest_house:block/lake_reed/stem_3"
+    },
+    "clump=3,part=head": {
+      "model": "the_oldest_house:block/lake_reed/head_3"
+    }
+  }
+}

@@ -10,6 +10,8 @@ a native lectern underneath), drawn here at Minecraft's own sixteen-pixel scale:
   script_stand  Ghosts         a black script stand whose desk lies where a lectern's top does, so the call sheet the
                                client draws (GhostsCallSheetRenderer) lies on it.
   trail_rack    Borrasca       the county's green leaflet box at the trailhead, a trail leaflet standing in its pocket.
+  rental_log    The Lake House (0.4.830) the rental log open on the boathouse's counter: a stretch of that counter, and so
+                               drawn with it by tools/draw_lake_landing.py.
   vault_register  Usher        (0.4.181) the vault register open on a black oak slope desk strapped in iron, its
                                columns of names and dates, a red wax seal at the foot of the last page.
 
@@ -372,6 +374,8 @@ def outputs():
             if y:
                 v['y'] = y
             variants['facing=%s,kind=%s' % (facing, kind)] = v
+    for facing, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
+        variants['facing=%s,kind=rental_log' % facing] = {'model': '%s:block/lake_landing/rental_log' % NS, **({'y': y} if y else {})}
     out['blockstates/reading_stand.json'] = (flicker.dumps({'variants': variants}, indent=2) + '\n').encode()
     return out
 

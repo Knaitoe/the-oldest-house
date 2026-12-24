@@ -1,0 +1,218 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "boards_x": "the_oldest_house:block/lake_landing/boards_x",
+    "counter": "the_oldest_house:block/lake_landing/counter",
+    "spruce_x": "the_oldest_house:block/lake_landing/spruce_x",
+    "top_x": "the_oldest_house:block/lake_landing/top_x",
+    "trim": "the_oldest_house:block/lake_landing/trim",
+    "particle": "the_oldest_house:block/lake_landing/boards_x"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        1.6,
+        2
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            2,
+            16,
+            14.4
+          ],
+          "texture": "#counter"
+        },
+        "south": {
+          "uv": [
+            0,
+            2,
+            16,
+            14.4
+          ],
+          "texture": "#counter"
+        },
+        "east": {
+          "uv": [
+            0,
+            2,
+            14,
+            14.4
+          ],
+          "texture": "#counter"
+        },
+        "west": {
+          "uv": [
+            2,
+            2,
+            16,
+            14.4
+          ],
+          "texture": "#counter"
+        },
+        "up": {
+          "uv": [
+            0,
+            2,
+            16,
+            16
+          ],
+          "texture": "#boards_x"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            14
+          ],
+          "texture": "#counter"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        3
+      ],
+      "to": [
+        16,
+        1.6,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            14.4,
+            16,
+            16.0
+          ],
+          "texture": "#spruce_x"
+        },
+        "south": {
+          "uv": [
+            0,
+            14.4,
+            16,
+            16.0
+          ],
+          "texture": "#spruce_x"
+        },
+        "east": {
+          "uv": [
+            0,
+            14.4,
+            13,
+            16.0
+          ],
+          "texture": "#spruce_x"
+        },
+        "west": {
+          "uv": [
+            3,
+            14.4,
+            16,
+            16.0
+          ],
+          "texture": "#spruce_x"
+        },
+        "up": {
+          "uv": [
+            0,
+            3,
+            16,
+            16
+          ],
+          "texture": "#spruce_x"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            13
+          ],
+          "texture": "#spruce_x"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        14,
+        0.4
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#trim"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#top_x"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            15.6,
+            2
+          ],
+          "texture": "#top_x"
+        },
+        "west": {
+          "uv": [
+            0.4,
+            0,
+            16.0,
+            2
+          ],
+          "texture": "#top_x"
+        },
+        "up": {
+          "uv": [
+            0,
+            0.4,
+            16,
+            16.0
+          ],
+          "texture": "#top_x"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            15.6
+          ],
+          "texture": "#top_x"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

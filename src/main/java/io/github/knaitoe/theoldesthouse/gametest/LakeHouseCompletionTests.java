@@ -483,7 +483,9 @@ public final class LakeHouseCompletionTests {
     @AfterBatch(batch="lake_house_wakes0830") public static void wakesDone(ServerLevel l){if(wakes!=null){wakes.run();wakes=null;}}
     /**
      * 0.4.830: "From the raft you can still see it, lit all the way down", and "It feels like dawn": whoever wakes on the raft is turned to what they are
-     * told of, and has Tess before them, not at their elbow with one arm across the edge of the screen.
+     * told of. The house was lit for them, and nothing of it was to be seen from up there: the slope they were turned to showed its edge, and every
+     * window looked the other way. Now it has windows in its roof. In the light of dawn Tess is before them, not at their elbow with one arm across the
+     * edge of the screen; at the raft's edge she stands beside them and looks where they do.
      */
     @GameTest(template="empty",batch="lake_house_wakes0830",timeoutTicks=3000)
     public static void whoeverWakesOnTheRaftIsTurnedToWhatTheyAreToldOf(GameTestHelper h){
@@ -493,17 +495,28 @@ public final class LakeHouseCompletionTests {
             await(h,400,()->LakeHouseTess.actor(p,own(f,p))!=null,()->"Tess is there",wakes,()->{
                 var tess=LakeHouseTess.actor(p,own(f,p));
                 for(var ending:List.of(LakeHouse.LEFT_THE_LIGHTS_ON,LakeHouse.STAYED)){
-                    var o=own(f,p);o.putInt("Visit",4);o.putInt("Beat",4);o.putInt("EndVisit",4);o.putBoolean("Ready",true);o.putString("Outcome",ending);o.putBoolean("Lit",ending.equals(LakeHouse.LEFT_THE_LIGHTS_ON));o.putInt("Finish",70);o.putBoolean("FinishMoved",false);
+                    var o=own(f,p);o.putInt("Visit",4);o.putInt("Beat",4);o.putInt("EndVisit",4);o.putBoolean("Ready",true);o.putString("Outcome",ending);o.putBoolean("Lit",ending.equals(LakeHouse.LEFT_THE_LIGHTS_ON));o.putInt("Finish",0);
                     LiteraryVignettes.save(f.data(),p.getUUID(),PLACE,o);at(f,p,.5,-24,-158);tess.moveTo(b.getX()+1,b.getY()-18.8,b.getZ()-166.4,0,0);
+                    // What their own screen shows of the lamps, by the time they are out of the door.
+                    NativeTestPlayers.packets(p);var lit=new java.util.HashSet<BlockPos>();for(int n=0;n<9;n++){readTick(f,p,5);p.baseTick();}NativeTestPlayers.flush(p);
+                    for(var sent:NativeTestPlayers.packets(p))if(sent instanceof net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket u&&u.getBlockState().is(LakeHouseRegistry.SKYLIGHT.get())&&u.getBlockState().getValue(LakeSkylightBlock.LIT))lit.add(u.getPos());
+                    o=own(f,p);o.putInt("Finish",70);o.putBoolean("FinishMoved",false);LiteraryVignettes.save(f.data(),p.getUUID(),PLACE,o);
                     // The game goes on between one turn of the scene and the next: they are out of the water, and on their feet.
                     for(int n=0;n<6;n++){readTick(f,p,5);if(own(f,p).getBoolean("FinishMoved")){p.setForcedPose(null);p.setPose(Pose.STANDING);p.refreshDimensions();}p.baseTick();}
                     var r=p.position().subtract(Vec3.atLowerCornerOf(b));h.assertTrue(LakeHouse.onRaft(r)&&f.out.noCollision(p),ending+": they wake on the raft; at "+r);
                     var look=p.getLookAngle();
                     if(ending.equals(LakeHouse.STAYED))h.assertTrue(look.x>.9,"it feels like dawn, and they are turned to where it is getting light: "+look);
-                    else{var at=p.getEyePosition().add(look.scale((p.getEyeY()-b.getY()+.1)/-look.y)).subtract(Vec3.atLowerCornerOf(b));
-                        h.assertTrue(look.z>.4&&look.y<-.4&&at.z>-170,"they can still see it, and are turned to it, over the raft's edge: "+look+", from "+r);}
+                    else{
+                        long before=lit.stream().filter(at->{
+                            var pane=at.getCenter().add(0,.05,f.out.getBlockState(at).getValue(LakeSkylightBlock.FACING)==net.minecraft.core.Direction.SOUTH?-.2:.2);
+                            var way=f.out.clip(new net.minecraft.world.level.ClipContext(p.getEyePosition(),pane,net.minecraft.world.level.ClipContext.Block.VISUAL,net.minecraft.world.level.ClipContext.Fluid.NONE,p));
+                            return pane.subtract(p.getEyePosition()).normalize().dot(look)>.87&&way.getBlockPos().equals(at);}).count();
+                        h.assertTrue(before>=6,"from the raft they can still see it, lit: "+before+" lit panes in the middle of their view, of "+lit.size()+" shown lit; they look "+look+" from "+r);
+                    }
                     var to=tess.getEyePosition().subtract(p.getEyePosition());double off=Math.abs(net.minecraft.util.Mth.wrapDegrees(Math.toDegrees(Math.atan2(-to.x,to.z))-p.getYRot()));
-                    h.assertTrue(LakeHouse.onRaft(tess.position().subtract(Vec3.atLowerCornerOf(b)))&&f.out.noCollision(tess)&&off<48&&to.horizontalDistance()>1.4&&to.horizontalDistance()<3,ending+": Tess is before them, where they see her: "+where(b,p,tess)+", "+off+" degrees off");
+                    h.assertTrue(LakeHouse.onRaft(tess.position().subtract(Vec3.atLowerCornerOf(b)))&&f.out.noCollision(tess),ending+": Tess is on the raft with them: "+where(b,p,tess));
+                    if(ending.equals(LakeHouse.STAYED))h.assertTrue(off<48&&to.horizontalDistance()>1.4&&to.horizontalDistance()<3,"Tess is before them, where they see her: "+where(b,p,tess)+", "+off+" degrees off");
+                    else h.assertTrue(to.horizontalDistance()>1&&to.horizontalDistance()<1.8&&tess.getLookAngle().dot(look)>.9,"Tess is beside them, looking where they do: "+where(b,p,tess)+", she looks "+tess.getLookAngle());
                 }
                 wakes.run();h.succeed();
             });

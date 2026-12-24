@@ -89,6 +89,7 @@ public final class LakeHouseTests {
                 for(int x=LakeHouse.MIN_X;x<=LakeHouse.MAX_X;x++)for(int z=LakeHouse.MIN_Z;z<=0;z++)for(int y=LakeHouse.MIN_Y;y<=LakeHouse.MAX_Y;y++){
                     var s=f.out.getBlockState(b.offset(x,y,z));
                     for(int k=0;k<kinds.length;k++)if(s.is(kinds[k]))laid[k]++;
+                    if(s.is(LakeHouseRegistry.LINED_BRICK.get()))laid[0]++;
                     if(ProofrockSurface.road(s))drive++;
                     if(s.is(Blocks.BRICKS)||s.is(Blocks.LIGHT_GRAY_CONCRETE)||s.is(Blocks.GRAY_CONCRETE)){vanilla++;if(first==null)first=new BlockPos(x,y,z);}
                 }
@@ -97,6 +98,24 @@ public final class LakeHouseTests {
             }
             h.assertTrue(f.out.getBlockState(b.offset(LakeHouse.COMPRESSOR)).is(LakeHouseRegistry.COMPRESSOR.get())&&!LakeHouseDive.running(f.out,b),"the compressor sits on the raft, idle until somebody minds it");
             h.succeed();
+        }finally{f.close();}
+    }
+
+    /** 0.4.830: from the middle of the clear lake the air goes nowhere below the water: a steep bank laid too shallow left holes, and the sky under the land showed through them. */
+    @GameTest(template="empty",batch="lake_house_banks",timeoutTicks=200)
+    public static void nothingShowsThroughTheBanksRoundTheLakes(GameTestHelper h){
+        var f=new Fixture(h);
+        try{
+            var b=f.base();var r=PLACE.room();int wide=r.maxX()-r.minX()+1,low=-12,high=20,tall=high-low+1,x0=r.minX(),z0=r.minZ(),long_=1-z0;
+            var seen=new java.util.BitSet(wide*tall*long_);var todo=new java.util.ArrayDeque<int[]>();todo.add(new int[]{0,10,-60});int open=0;
+            while(!todo.isEmpty()){
+                var at=todo.poll();int x=at[0],y=at[1],z=at[2];if(x<x0||x>r.maxX()||y<low||y>high||z<z0||z>0)continue;
+                int cell=((x-x0)*tall+y-low)*long_+z-z0;if(seen.get(cell))continue;seen.set(cell);
+                if(!f.out.getBlockState(b.offset(x,y,z)).isAir())continue;
+                h.assertTrue(y>-2,"the ground round the lakes is whole; at "+x+" "+y+" "+z+" one looks through it at the sky beneath");open++;
+                for(var d:Direction.values())todo.add(new int[]{x+d.getStepX(),y+d.getStepY(),z+d.getStepZ()});
+            }
+            h.assertTrue(open>100000,"the air over the place was looked through: "+open);h.succeed();
         }finally{f.close();}
     }
 
@@ -852,6 +871,8 @@ public final class LakeHouseTests {
         f.ready(()->{
             var p=f.player("lake_older");p.setNoGravity(true);
             for(int x=-8;x<=-3;x++)for(int y=-25;y<=-21;y++)f.out.setBlock(b.offset(x,y,-170),LakeHouseRegistry.WALL.get().defaultBlockState(),2);
+            // And the furniture of that time: its table is what tells such a house from one laid since.
+            for(int z=-167;z<=-165;z++)for(int x=-7;x<=-4;x++)f.out.setBlock(b.offset(x,-25,z),LakeHouseFittingBlock.of(LakeHouseFittingBlock.Kind.TABLE,Direction.NORTH),2);
             p.moveTo(b.getX()+.5,b.getY()-24,b.getZ()-165.5);
             h.assertTrue(!reached(swum(f),ROOMS.get("the study")),"the study is walled up, as it was");
             h.runAfterDelay(100,()->{

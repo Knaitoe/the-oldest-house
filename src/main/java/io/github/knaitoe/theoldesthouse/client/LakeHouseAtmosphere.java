@@ -28,11 +28,11 @@ public final class LakeHouseAtmosphere {
     private static final long FIRST_LIGHT=23150,DUSK=12950;
     public static long time(long normal){return (state&12)==0||!lake()?normal:(state&4)!=0?FIRST_LIGHT:DUSK;}
     @SubscribeEvent public static void tick(ClientTickEvent.Post e){if(!lake())state=0;}
-    /** The reader's eyes from the scene's base while they are under its water, or none. */
-    private static @Nullable Vec3 under(){
-        var mc=Minecraft.getInstance();if(!lake()||mc.player==null||!mc.player.isUnderWater())return null;
+    /** Where the picture is taken from, from the scene's base, while that is under its water, or none: the moment the game colors it as water, and not when the reader's body has been told. */
+    private static @Nullable Vec3 under(net.minecraft.client.Camera camera){
+        var mc=Minecraft.getInstance();if(!lake()||mc.player==null||camera.getFluidInCamera()!=net.minecraft.world.level.material.FogType.WATER)return null;
         var origin=SceneInstances.originAt(HouseSightlineState.origin(),mc.player.blockPosition());var place=LabyrinthPlaces.placeAt(origin,mc.player.blockPosition());
-        return mc.player.getEyePosition().subtract(Vec3.atLowerCornerOf(LabyrinthPlaces.base(origin,place)));
+        return camera.getPosition().subtract(Vec3.atLowerCornerOf(LabyrinthPlaces.base(origin,place)));
     }
     /** 0.4.830: what moves a diver besides themselves: the front door, for whoever swims for it ({@link LakeDoorway}), the pool and the hose ({@link LakePulls}). */
     @SubscribeEvent public static void swim(ClientTickEvent.Pre e){
@@ -47,11 +47,11 @@ public final class LakeHouseAtmosphere {
     /** How far into the third lake, and out of the clear water the culvert brings: 0 before its mouth, 1 a few strokes on. */
     private static float third(Vec3 r){return Mth.clamp((float)(-121-r.z)/10,0,1);}
     @SubscribeEvent public static void fog(ViewportEvent.RenderFog e){
-        var r=under();if(r==null)return;float third=third(r);if(third<=0)return;
+        var r=under(e.getCamera());if(r==null)return;float third=third(r);if(third<=0)return;
         e.setNearPlaneDistance(Mth.lerp(third,e.getNearPlaneDistance(),0));e.setFarPlaneDistance(Mth.lerp(third,e.getFarPlaneDistance(),LakeWater.far(r,(state&2)!=0)));e.setCanceled(true);
     }
     @SubscribeEvent public static void color(ViewportEvent.ComputeFogColor e){
-        var r=under();if(r==null)return;float third=third(r);if(third<=0)return;
+        var r=under(e.getCamera());if(r==null)return;float third=third(r);if(third<=0)return;
         // 0.4.830: outright, whatever the game's own has come to: it brightens the longer one is under, past anything that stands down here.
         var c=LakeWater.color(r,(state&2)!=0);e.setRed(Mth.lerp(third,e.getRed(),c[0]));e.setGreen(Mth.lerp(third,e.getGreen(),c[1]));e.setBlue(Mth.lerp(third,e.getBlue(),c[2]));
     }

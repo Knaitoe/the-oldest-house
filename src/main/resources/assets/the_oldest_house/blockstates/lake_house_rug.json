@@ -1,0 +1,178 @@
+{
+  "variants": {
+    "east=false,kind=green,north=false,south=false,west=false": {
+      "model": "the_oldest_house:block/lake_rooms/rug_green_none"
+    },
+    "east=false,kind=green,north=true,south=false,west=false": {
+      "model": "the_oldest_house:block/lake_rooms/rug_green_one"
+    },
+    "east=true,kind=green,north=false,south=false,west=false": {
+      "model": "the_oldest_house:block/lake_rooms/rug_green_one",
+      "y": 90
+    },
+    "east=false,kind=green,north=false,south=true,west=false": {
+      "model": "the_oldest_house:block/lake_rooms/rug_green_one",
+      "y": 180
+    },
+    "east=false,kind=green,north=false,south=false,west=true": {
+      "model": "the_oldest_house:block/lake_rooms/rug_green_one",
+      "y": 270
+    },
+    "east=false,kind=green,north=true,south=false,west=true": {
+      "model": "the_oldest_house:block/lake_rooms/rug_green_corner"
+    },
+    "east=true,kind=green,north=true,south=false,west=false": {
+      "model": "the_oldest_house:block/lake_rooms/rug_green_corner",
+      "y": 90
+    },
+    "east=true,kind=green,north=false,south=true,west=false": {
+      "model": "the_oldest_house:block/lake_rooms/rug_green_corner",
+      "y": 180
+    },
+    "east=false,kind=green,north=false,south=true,west=true": {
+      "model": "the_oldest_house:block/lake_rooms/rug_green_corner",
+      "y": 270
+    },
+    "east=true,kind=green,north=false,south=false,west=true": {
+      "model": "the_oldest_house:block/lake_rooms/rug_green_runner"
+    },
+    "east=false,kind=green,north=true,south=true,west=false": {
+      "model": "the_oldest_house:block/lake_rooms/rug_green_runner",
+      "y": 90
+    },
+    "east=true,kind=green,north=true,south=false,west=true": {
+      "model": "the_oldest_house:block/lake_rooms/rug_green_end"
+    },
+    "east=true,kind=green,north=true,south=true,west=false": {
+      "model": "the_oldest_house:block/lake_rooms/rug_green_end",
+      "y": 90
+    },
+    "east=true,kind=green,north=false,south=true,west=true": {
+      "model": "the_oldest_house:block/lake_rooms/rug_green_end",
+      "y": 180
+    },
+    "east=false,kind=green,north=true,south=true,west=true": {
+      "model": "the_oldest_house:block/lake_rooms/rug_green_end",
+      "y": 270
+    },
+    "east=true,kind=green,north=true,south=true,west=true": {
+      "model": "the_oldest_house:block/lake_rooms/rug_green_whole"
+    },
+    "east=false,kind=red,north=false,south=false,west=false": {
+      "model": "the_oldest_house:block/lake_rooms/rug_red_none"
+    },
+    "east=false,kind=red,north=true,south=false,west=false": {
+      "model": "the_oldest_house:block/lake_rooms/rug_red_one"
+    },
+    "east=true,kind=red,north=false,south=false,west=false": {
+      "model": "the_oldest_house:block/lake_rooms/rug_red_one",
+      "y": 90
+    },
+    "east=false,kind=red,north=false,south=true,west=false": {
+      "model": "the_oldest_house:block/lake_rooms/rug_red_one",
+      "y": 180
+    },
+    "east=false,kind=red,north=false,south=false,west=true": {
+      "model": "the_oldest_house:block/lake_rooms/rug_red_one",
+      "y": 270
+    },
+    "east=false,kind=red,north=true,south=false,west=true": {
+      "model": "the_oldest_house:block/lake_rooms/rug_red_corner"
+    },
+    "east=true,kind=red,north=true,south=false,west=false": {
+      "model": "the_oldest_house:block/lake_rooms/rug_red_corner",
+      "y": 90
+    },
+    "east=true,kind=red,north=false,south=true,west=false": {
+      "model": "the_oldest_house:block/lake_rooms/rug_red_corner",
+      "y": 180
+    },
+    "east=false,kind=red,north=false,south=true,west=true": {
+      "model": "the_oldest_house:block/lake_rooms/rug_red_corner",
+      "y": 270
+    },
+    "east=true,kind=red,north=false,south=false,west=true": {
+      "model": "the_oldest_house:block/lake_rooms/rug_red_runner"
+    },
+    "east=false,kind=red,north=true,south=true,west=false": {
+      "model": "the_oldest_house:block/lake_rooms/rug_red_runner",
+      "y": 90
+    },
+    "east=true,kind=red,north=true,south=false,west=true": {
+      "model": "the_oldest_house:block/lake_rooms/rug_red_end"
+    },
+    "east=true,kind=red,north=true,south=true,west=false": {
+      "model": "the_oldest_house:block/lake_rooms/rug_red_end",
+      "y": 90
+    },
+    "east=true,kind=red,north=false,south=true,west=true": {
+      "model": "the_oldest_house:block/lake_rooms/rug_red_end",
+      "y": 180
+    },
+    "east=false,kind=red,north=true,south=true,west=true": {
+      "model": "the_oldest_house:block/lake_rooms/rug_red_end",
+      "y": 270
+    },
+    "east=true,kind=red,north=true,south=true,west=true": {
+      "model": "the_oldest_house:block/lake_rooms/rug_red_whole"
+    },
+    "east=false,kind=blue,north=false,south=false,west=false": {
+      "model": "the_oldest_house:block/lake_rooms/rug_blue_none"
+    },
+    "east=false,kind=blue,north=true,south=false,west=false": {
+      "model": "the_oldest_house:block/lake_rooms/rug_blue_one"
+    },
+    "east=true,kind=blue,north=false,south=false,west=false": {
+      "model": "the_oldest_house:block/lake_rooms/rug_blue_one",
+      "y": 90
+    },
+    "east=false,kind=blue,north=false,south=true,west=false": {
+      "model": "the_oldest_house:block/lake_rooms/rug_blue_one",
+      "y": 180
+    },
+    "east=false,kind=blue,north=false,south=false,west=true": {
+      "model": "the_oldest_house:block/lake_rooms/rug_blue_one",
+      "y": 270
+    },
+    "east=false,kind=blue,north=true,south=false,west=true": {
+      "model": "the_oldest_house:block/lake_rooms/rug_blue_corner"
+    },
+    "east=true,kind=blue,north=true,south=false,west=false": {
+      "model": "the_oldest_house:block/lake_rooms/rug_blue_corner",
+      "y": 90
+    },
+    "east=true,kind=blue,north=false,south=true,west=false": {
+      "model": "the_oldest_house:block/lake_rooms/rug_blue_corner",
+      "y": 180
+    },
+    "east=false,kind=blue,north=false,south=true,west=true": {
+      "model": "the_oldest_house:block/lake_rooms/rug_blue_corner",
+      "y": 270
+    },
+    "east=true,kind=blue,north=false,south=false,west=true": {
+      "model": "the_oldest_house:block/lake_rooms/rug_blue_runner"
+    },
+    "east=false,kind=blue,north=true,south=true,west=false": {
+      "model": "the_oldest_house:block/lake_rooms/rug_blue_runner",
+      "y": 90
+    },
+    "east=true,kind=blue,north=true,south=false,west=true": {
+      "model": "the_oldest_house:block/lake_rooms/rug_blue_end"
+    },
+    "east=true,kind=blue,north=true,south=true,west=false": {
+      "model": "the_oldest_house:block/lake_rooms/rug_blue_end",
+      "y": 90
+    },
+    "east=true,kind=blue,north=false,south=true,west=true": {
+      "model": "the_oldest_house:block/lake_rooms/rug_blue_end",
+      "y": 180
+    },
+    "east=false,kind=blue,north=true,south=true,west=true": {
+      "model": "the_oldest_house:block/lake_rooms/rug_blue_end",
+      "y": 270
+    },
+    "east=true,kind=blue,north=true,south=true,west=true": {
+      "model": "the_oldest_house:block/lake_rooms/rug_blue_whole"
+    }
+  }
+}

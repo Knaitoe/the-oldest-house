@@ -337,7 +337,8 @@
     {
       "story": "lake_house",
       "prefixes": [
-        "lake_house_"
+        "lake_house_",
+        "lake_landing"
       ],
       "skip": [],
       "keepsake": "lake_house_fitting[key_bowl]",

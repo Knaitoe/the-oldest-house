@@ -1,7 +1,13 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/lake_house_wall"
+    "row=low": {
+      "model": "the_oldest_house:block/lake_rooms/wall_low"
+    },
+    "row=middle": {
+      "model": "the_oldest_house:block/lake_rooms/wall_middle"
+    },
+    "row=high": {
+      "model": "the_oldest_house:block/lake_rooms/wall_high"
     }
   }
 }

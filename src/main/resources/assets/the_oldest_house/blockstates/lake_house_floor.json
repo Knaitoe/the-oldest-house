@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "the_oldest_house:block/lake_house_floor"
+      "model": "the_oldest_house:block/lake_rooms/floor"
     }
   }
 }

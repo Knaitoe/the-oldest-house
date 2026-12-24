@@ -1,0 +1,816 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "hide": "the_oldest_house:block/lake_fitting/hide",
+    "linen": "the_oldest_house:block/lake_fitting/linen",
+    "linen_top": "the_oldest_house:block/lake_fitting/linen_top",
+    "oak_x": "the_oldest_house:block/lake_fitting/oak_x",
+    "oak_y": "the_oldest_house:block/lake_fitting/oak_y",
+    "small_quilt": "the_oldest_house:block/lake_fitting/small_quilt",
+    "particle": "the_oldest_house:block/lake_fitting/hide"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        2.4,
+        0
+      ],
+      "to": [
+        14,
+        4.6,
+        14.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            11.4,
+            14,
+            13.6
+          ],
+          "texture": "#oak_x"
+        },
+        "south": {
+          "uv": [
+            2,
+            11.4,
+            14,
+            13.6
+          ],
+          "texture": "#oak_x"
+        },
+        "east": {
+          "uv": [
+            1.4,
+            11.4,
+            16.0,
+            13.6
+          ],
+          "texture": "#oak_x"
+        },
+        "west": {
+          "uv": [
+            0,
+            11.4,
+            14.6,
+            13.6
+          ],
+          "texture": "#oak_x"
+        },
+        "up": {
+          "uv": [
+            2,
+            0,
+            14,
+            14.6
+          ],
+          "texture": "#oak_x"
+        },
+        "down": {
+          "uv": [
+            2,
+            1.4,
+            14,
+            16.0
+          ],
+          "texture": "#oak_x"
+        }
+      }
+    },
+    {
+      "from": [
+        2.2,
+        4.6,
+        0
+      ],
+      "to": [
+        13.8,
+        7.6,
+        14.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.2,
+            8.4,
+            13.8,
+            11.4
+          ],
+          "texture": "#linen"
+        },
+        "south": {
+          "uv": [
+            2.2,
+            8.4,
+            13.8,
+            11.4
+          ],
+          "texture": "#linen"
+        },
+        "east": {
+          "uv": [
+            1.4,
+            8.4,
+            16.0,
+            11.4
+          ],
+          "texture": "#linen"
+        },
+        "west": {
+          "uv": [
+            0,
+            8.4,
+            14.6,
+            11.4
+          ],
+          "texture": "#linen"
+        },
+        "up": {
+          "uv": [
+            2.2,
+            0,
+            13.8,
+            14.6
+          ],
+          "texture": "#linen_top"
+        },
+        "down": {
+          "uv": [
+            2.2,
+            1.4,
+            13.8,
+            16.0
+          ],
+          "texture": "#linen"
+        }
+      }
+    },
+    {
+      "from": [
+        1.6,
+        0,
+        14.6
+      ],
+      "to": [
+        14.4,
+        13.4,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.6,
+            2.6,
+            14.4,
+            16.0
+          ],
+          "texture": "#oak_y"
+        },
+        "south": {
+          "uv": [
+            1.6,
+            2.6,
+            14.4,
+            16.0
+          ],
+          "texture": "#oak_y"
+        },
+        "east": {
+          "uv": [
+            0,
+            2.6,
+            1.4,
+            16.0
+          ],
+          "texture": "#oak_y"
+        },
+        "west": {
+          "uv": [
+            14.6,
+            2.6,
+            16.0,
+            16.0
+          ],
+          "texture": "#oak_y"
+        },
+        "up": {
+          "uv": [
+            1.6,
+            14.6,
+            14.4,
+            16.0
+          ],
+          "texture": "#oak_y"
+        },
+        "down": {
+          "uv": [
+            1.6,
+            0,
+            14.4,
+            1.4
+          ],
+          "texture": "#oak_y"
+        }
+      }
+    },
+    {
+      "from": [
+        3.6,
+        7.6,
+        9
+      ],
+      "to": [
+        12.4,
+        9.8,
+        13.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.6,
+            6.2,
+            12.4,
+            8.4
+          ],
+          "texture": "#linen"
+        },
+        "south": {
+          "uv": [
+            3.6,
+            6.2,
+            12.4,
+            8.4
+          ],
+          "texture": "#linen"
+        },
+        "east": {
+          "uv": [
+            2.2,
+            6.2,
+            7.0,
+            8.4
+          ],
+          "texture": "#linen"
+        },
+        "west": {
+          "uv": [
+            9,
+            6.2,
+            13.8,
+            8.4
+          ],
+          "texture": "#linen"
+        },
+        "up": {
+          "uv": [
+            3.6,
+            9,
+            12.4,
+            13.8
+          ],
+          "texture": "#linen_top"
+        },
+        "down": {
+          "uv": [
+            3.6,
+            2.2,
+            12.4,
+            7.0
+          ],
+          "texture": "#linen"
+        }
+      }
+    },
+    {
+      "from": [
+        1.8,
+        6.9,
+        0
+      ],
+      "to": [
+        14.2,
+        7.7,
+        7.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.8,
+            8.3,
+            14.2,
+            9.1
+          ],
+          "texture": "#small_quilt"
+        },
+        "south": {
+          "uv": [
+            1.8,
+            8.3,
+            14.2,
+            9.1
+          ],
+          "texture": "#small_quilt"
+        },
+        "east": {
+          "uv": [
+            8.6,
+            8.3,
+            16.0,
+            9.1
+          ],
+          "texture": "#small_quilt"
+        },
+        "west": {
+          "uv": [
+            0,
+            8.3,
+            7.4,
+            9.1
+          ],
+          "texture": "#small_quilt"
+        },
+        "up": {
+          "uv": [
+            1.8,
+            0,
+            14.2,
+            7.4
+          ],
+          "texture": "#small_quilt"
+        },
+        "down": {
+          "uv": [
+            1.8,
+            8.6,
+            14.2,
+            16.0
+          ],
+          "texture": "#small_quilt"
+        }
+      }
+    },
+    {
+      "from": [
+        1.8,
+        4,
+        0
+      ],
+      "to": [
+        2.2,
+        6.9,
+        7.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.8,
+            9.1,
+            14.2,
+            12.0
+          ],
+          "texture": "#small_quilt"
+        },
+        "south": {
+          "uv": [
+            1.8,
+            9.1,
+            2.2,
+            12.0
+          ],
+          "texture": "#small_quilt"
+        },
+        "east": {
+          "uv": [
+            8.6,
+            9.1,
+            16.0,
+            12.0
+          ],
+          "texture": "#small_quilt"
+        },
+        "west": {
+          "uv": [
+            0,
+            9.1,
+            7.4,
+            12.0
+          ],
+          "texture": "#small_quilt"
+        },
+        "up": {
+          "uv": [
+            1.8,
+            0,
+            2.2,
+            7.4
+          ],
+          "texture": "#small_quilt"
+        },
+        "down": {
+          "uv": [
+            1.8,
+            8.6,
+            2.2,
+            16.0
+          ],
+          "texture": "#small_quilt"
+        }
+      }
+    },
+    {
+      "from": [
+        13.8,
+        4,
+        0
+      ],
+      "to": [
+        14.2,
+        6.9,
+        7.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.8,
+            9.1,
+            2.2,
+            12.0
+          ],
+          "texture": "#small_quilt"
+        },
+        "south": {
+          "uv": [
+            13.8,
+            9.1,
+            14.2,
+            12.0
+          ],
+          "texture": "#small_quilt"
+        },
+        "east": {
+          "uv": [
+            8.6,
+            9.1,
+            16.0,
+            12.0
+          ],
+          "texture": "#small_quilt"
+        },
+        "west": {
+          "uv": [
+            0,
+            9.1,
+            7.4,
+            12.0
+          ],
+          "texture": "#small_quilt"
+        },
+        "up": {
+          "uv": [
+            13.8,
+            0,
+            14.2,
+            7.4
+          ],
+          "texture": "#small_quilt"
+        },
+        "down": {
+          "uv": [
+            13.8,
+            8.6,
+            14.2,
+            16.0
+          ],
+          "texture": "#small_quilt"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        7.6,
+        10.4
+      ],
+      "to": [
+        6.2,
+        11.4,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.8,
+            4.6,
+            12.0,
+            8.4
+          ],
+          "texture": "#hide"
+        },
+        "south": {
+          "uv": [
+            4,
+            4.6,
+            6.2,
+            8.4
+          ],
+          "texture": "#hide"
+        },
+        "east": {
+          "uv": [
+            4,
+            4.6,
+            5.6,
+            8.4
+          ],
+          "texture": "#hide"
+        },
+        "west": {
+          "uv": [
+            10.4,
+            4.6,
+            12.0,
+            8.4
+          ],
+          "texture": "#hide"
+        },
+        "up": {
+          "uv": [
+            4,
+            10.4,
+            6.2,
+            12.0
+          ],
+          "texture": "#hide"
+        },
+        "down": {
+          "uv": [
+            4,
+            4,
+            6.2,
+            5.6
+          ],
+          "texture": "#hide"
+        }
+      }
+    },
+    {
+      "from": [
+        3.8,
+        11.4,
+        10.2
+      ],
+      "to": [
+        6.4,
+        13.4,
+        12.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.6,
+            2.6,
+            12.2,
+            4.6
+          ],
+          "texture": "#hide"
+        },
+        "south": {
+          "uv": [
+            3.8,
+            2.6,
+            6.4,
+            4.6
+          ],
+          "texture": "#hide"
+        },
+        "east": {
+          "uv": [
+            3.8,
+            2.6,
+            5.8,
+            4.6
+          ],
+          "texture": "#hide"
+        },
+        "west": {
+          "uv": [
+            10.2,
+            2.6,
+            12.2,
+            4.6
+          ],
+          "texture": "#hide"
+        },
+        "up": {
+          "uv": [
+            3.8,
+            10.2,
+            6.4,
+            12.2
+          ],
+          "texture": "#hide"
+        },
+        "down": {
+          "uv": [
+            3.8,
+            3.8,
+            6.4,
+            5.8
+          ],
+          "texture": "#hide"
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        1.8,
+        6.9,
+        -0.02
+      ],
+      "to": [
+        14.2,
+        7.7,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.8,
+            8.3,
+            14.2,
+            9.1
+          ],
+          "texture": "#small_quilt"
+        },
+        "east": {
+          "texture": "#small_quilt",
+          "uv": [
+            16,
+            8.3,
+            15.98,
+            9.1
+          ]
+        },
+        "west": {
+          "texture": "#small_quilt",
+          "uv": [
+            0.02,
+            8.3,
+            0,
+            9.1
+          ]
+        },
+        "up": {
+          "texture": "#small_quilt",
+          "uv": [
+            1.8,
+            0.02,
+            14.2,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        1.8,
+        4,
+        -0.02
+      ],
+      "to": [
+        2.2,
+        6.9,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.8,
+            9.1,
+            14.2,
+            12.0
+          ],
+          "texture": "#small_quilt"
+        },
+        "west": {
+          "texture": "#small_quilt",
+          "uv": [
+            0.02,
+            9.1,
+            0,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        13.8,
+        4,
+        -0.02
+      ],
+      "to": [
+        14.2,
+        6.9,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.8,
+            9.1,
+            2.2,
+            12.0
+          ],
+          "texture": "#small_quilt"
+        },
+        "east": {
+          "texture": "#small_quilt",
+          "uv": [
+            16,
+            9.1,
+            15.98,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        4,
+        7.58,
+        10.4
+      ],
+      "to": [
+        6.2,
+        7.6,
+        12
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            4,
+            4,
+            6.2,
+            5.6
+          ],
+          "texture": "#hide"
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        1.8,
+        4,
+        -0.02
+      ],
+      "to": [
+        2,
+        4,
+        0
+      ],
+      "faces": {
+        "down": {
+          "texture": "#small_quilt",
+          "uv": [
+            1.8,
+            16,
+            2,
+            15.98
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        14,
+        4,
+        -0.02
+      ],
+      "to": [
+        14.2,
+        4,
+        0
+      ],
+      "faces": {
+        "down": {
+          "texture": "#small_quilt",
+          "uv": [
+            14,
+            16,
+            14.2,
+            15.98
+          ]
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

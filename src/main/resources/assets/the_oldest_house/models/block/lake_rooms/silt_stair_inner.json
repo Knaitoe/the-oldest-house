@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "top": "the_oldest_house:block/lake_house/silt_stone",
+    "side": "the_oldest_house:block/lake_house/silt_stone",
+    "bottom": "the_oldest_house:block/lake_house/silt_stone"
+  }
+}

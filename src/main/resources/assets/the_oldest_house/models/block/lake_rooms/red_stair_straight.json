@@ -1,0 +1,257 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "wood": "the_oldest_house:block/lake_rooms/stair",
+    "tread": "the_oldest_house:block/lake_rooms/stair_tread",
+    "riser": "the_oldest_house:block/lake_rooms/stair_riser",
+    "particle": "the_oldest_house:block/lake_rooms/stair"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        8,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood"
+        },
+        "south": {
+          "texture": "#wood"
+        },
+        "east": {
+          "texture": "#wood"
+        },
+        "west": {
+          "texture": "#wood"
+        },
+        "up": {
+          "texture": "#wood"
+        },
+        "down": {
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        8,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood"
+        },
+        "south": {
+          "texture": "#wood"
+        },
+        "east": {
+          "texture": "#wood"
+        },
+        "west": {
+          "texture": "#wood"
+        },
+        "up": {
+          "texture": "#wood"
+        },
+        "down": {
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        16,
+        2
+      ],
+      "to": [
+        16,
+        16.5,
+        14
+      ],
+      "faces": {
+        "up": {
+          "texture": "#tread",
+          "uv": [
+            7.5,
+            2,
+            16,
+            14
+          ]
+        },
+        "north": {
+          "texture": "#tread",
+          "uv": [
+            0,
+            0,
+            8.5,
+            0.5
+          ]
+        },
+        "south": {
+          "texture": "#tread",
+          "uv": [
+            0,
+            0,
+            8.5,
+            0.5
+          ]
+        },
+        "west": {
+          "texture": "#tread",
+          "uv": [
+            2,
+            0,
+            14,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        8.5,
+        2
+      ],
+      "to": [
+        8,
+        16,
+        14
+      ],
+      "faces": {
+        "west": {
+          "texture": "#riser",
+          "uv": [
+            2,
+            0,
+            14,
+            7.5
+          ]
+        },
+        "north": {
+          "texture": "#riser",
+          "uv": [
+            0,
+            0,
+            0.5,
+            7.5
+          ]
+        },
+        "south": {
+          "texture": "#riser",
+          "uv": [
+            0,
+            0,
+            0.5,
+            7.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        -0.5,
+        8,
+        2
+      ],
+      "to": [
+        8,
+        8.5,
+        14
+      ],
+      "faces": {
+        "up": {
+          "texture": "#tread",
+          "uv": [
+            0,
+            2,
+            8.5,
+            14
+          ]
+        },
+        "north": {
+          "texture": "#tread",
+          "uv": [
+            0,
+            0,
+            8.5,
+            0.5
+          ]
+        },
+        "south": {
+          "texture": "#tread",
+          "uv": [
+            0,
+            0,
+            8.5,
+            0.5
+          ]
+        },
+        "west": {
+          "texture": "#tread",
+          "uv": [
+            2,
+            0,
+            14,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        -0.5,
+        0,
+        2
+      ],
+      "to": [
+        0,
+        8,
+        14
+      ],
+      "faces": {
+        "west": {
+          "texture": "#riser",
+          "uv": [
+            2,
+            8,
+            14,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#riser",
+          "uv": [
+            0,
+            0,
+            0.5,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#riser",
+          "uv": [
+            0,
+            0,
+            0.5,
+            8
+          ]
+        }
+      }
+    }
+  ]
+}

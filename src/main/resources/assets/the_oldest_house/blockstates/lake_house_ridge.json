@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "the_oldest_house:block/lake_house/ridge"
+    },
+    "type=top": {
+      "model": "the_oldest_house:block/lake_house/ridge_top"
+    },
+    "type=double": {
+      "model": "the_oldest_house:block/lake_house/ridge_double"
+    }
+  }
+}

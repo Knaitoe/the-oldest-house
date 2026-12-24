@@ -212,10 +212,10 @@ public final class LakeHouseTess {
         var a=actor(p,own);if(a!=null){a.stopRiding();CanoeRiderPose.duck(a,false);LakeHouseSwimNavigation.forget(a);}
         if(LakeHouse.SAID_HELLO.equals(own.getString("Outcome"))){if(a!=null)a.discard();own.remove("Tess");own.putInt("TessLeaving",0);return;}
         if(a==null)return;
-        // Before their eyes: at the raft's edge, looking down at it as they do; or between them and the light, turned to them.
-        boolean lit=LakeHouse.LEFT_THE_LIGHTS_ON.equals(own.getString("Outcome"));var at=Vec3.atLowerCornerOf(b).add(lit?7.6:9.5,0,lit?-170.35:-173.4);
-        var d=p.position().subtract(at);float yaw=lit?0:(float)Math.toDegrees(Math.atan2(-d.x,d.z));
-        a.appearance(a.role(),0);a.moveTo(at.x,at.y,at.z,yaw,lit?35:0);a.setYHeadRot(yaw);a.yBodyRot=yaw;
+        // Beside them at the raft's edge, looking down at it as they do; or before their eyes, between them and the light, turned to them.
+        boolean lit=LakeHouse.LEFT_THE_LIGHTS_ON.equals(own.getString("Outcome"));var at=Vec3.atLowerCornerOf(b).add(lit?LakeHouse.BESIDE_THEM:new Vec3(9.5,0,-171.6));
+        var d=p.position().subtract(at);float yaw=lit?LakeHouse.WESTWARD:(float)Math.toDegrees(Math.atan2(-d.x,d.z));
+        a.appearance(a.role(),0);a.moveTo(at.x,at.y,at.z,yaw,lit?LakeHouse.DOWNWARD:0);a.setYHeadRot(yaw);a.yBodyRot=yaw;
     }
     /** Out of the house by its front door, wherever in it she is. */
     private static Vec3 out(Vec3 hers){return Math.abs(hers.x-.5)<.5&&Math.abs(hers.y+24)<1&&hers.z>-164.2?STEP:HALL;}

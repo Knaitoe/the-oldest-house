@@ -45,8 +45,8 @@ public final class LakeHouse {
     public static final int MIN_X=-56,MAX_X=56,MIN_Y=-44,MAX_Y=24,MIN_Z=-230;
 
     // ------------------------------------------------------------------------------------------------ the map
-    /** The boathouse: the rental log on its lectern, the account on its shelf. */
-    public static final BlockPos SOURCE=new BlockPos(-4,0,-5),ACCOUNT=new BlockPos(4,0,-5);
+    /** The boathouse: the rental log in the middle of the counter, the account on it beside the log. */
+    public static final BlockPos SOURCE=new BlockPos(-4,0,-5),ACCOUNT=new BlockPos(-4,1,-4);
     /** Where each reader's canoe is waiting, beside the end of the dock. */
     public static final BlockPos DOCK_END=new BlockPos(0,-1,-22),CANOE=new BlockPos(3,-1,-19);
     /** The culvert under the service drive: its two mouths. Its channel runs from the clear lake to the third. */
@@ -63,10 +63,10 @@ public final class LakeHouse {
     private LakeHouse(){}
 
     // ------------------------------------------------------------------------------------------------ shape of the land
-    static boolean clearLake(int x,int z){double a=x/36.0,c=(z+58)/44.0;return a*a+c*c<=1;}
-    static double clearDepth(int x,int z){double a=x/36.0,c=(z+58)/44.0;return 1-(a*a+c*c);}
-    static boolean thirdLake(int x,int z){double a=x/42.0,c=(z+172)/46.0;return a*a+c*c<=1;}
-    static double thirdDepth(int x,int z){double a=x/42.0,c=(z+172)/46.0;return 1-(a*a+c*c);}
+    static boolean clearLake(int x,int z){return clearDepth(x,z)>=0;}
+    static double clearDepth(int x,int z){double a=x/36.0,c=(z+58)/44.0;return 1-(a*a+c*c)+LakeHouseShore.wander(x,z);}
+    static boolean thirdLake(int x,int z){return thirdDepth(x,z)>=0;}
+    static double thirdDepth(int x,int z){double a=x/42.0,c=(z+172)/46.0;return 1-(a*a+c*c)+LakeHouseShore.wander(x,z);}
     static boolean underHouse(int x,int z){return Math.abs(x)<=14&&z<=-156&&z>=-184;}
     /** The culvert's water: two wide, under the service drive. */
     static boolean channel(int x,int z){return (x==0||x==1)&&z<=CHANNEL_SOUTH&&z>=CHANNEL_NORTH;}
@@ -74,22 +74,17 @@ public final class LakeHouse {
     static boolean embankment(int x,int z){return Math.abs(x)<=26&&z<=-104&&z>=-120;}
     static boolean road(int x,int z){return Math.abs(x)<=26&&z<=-110&&z>=-114;}
     static double noise(int x,int z){long h=x*341873128712L+z*132897987541L;h=(h^(h>>>13))*0x5DEECE66DL;h^=h>>>17;return (h&0xFFFF)/65535.0;}
-    /** The lake bed under the clear lake: shelving, clean sand and gravel. */
-    static int clearBed(int x,int z){return -2-(int)Math.round(7*Math.sqrt(Math.max(0,clearDepth(x,z))));}
+    /** The lake bed under the clear lake: a step of shallows, then shelving, clean sand and gravel. */
+    static int clearBed(int x,int z){double d=Math.max(0,clearDepth(x,z)-LakeHouseShore.shelf(x,z));return -2-(int)Math.round(7*Math.sqrt(d)+LakeHouseShore.swell(x,z,d));}
     /** The third lake's bed: deep and flat where the house stands. */
-    static int thirdBed(int x,int z){if(underHouse(x,z))return GROUND-1;return Math.max(GROUND-1,-2-(int)Math.round(27*Math.pow(Math.max(0,thirdDepth(x,z)),.55)));}
+    static int thirdBed(int x,int z){if(underHouse(x,z))return GROUND-1;return Math.max(GROUND-1,thirdSlope(x,z,Math.max(0,thirdDepth(x,z)-LakeHouseShore.shelf(x,z))));}
+    private static int thirdSlope(int x,int z,double d){return -2-(int)Math.round(27*Math.pow(d,.55)+LakeHouseShore.swell(x,z,d));}
     /** Land: low and level near the water, rising into wooded banks at the edges so no edge of the world shows. */
-    static int surface(int x,int z){
-        if(embankment(x,z))return road(x,z)?2:Math.min(2,1+Math.min(Math.abs(z+104),Math.abs(z+120))/2);
-        // The south edge rises too, except where the boathouse stands against it.
-        int south=-z+Math.max(0,(14-Math.abs(x))*3/2);
-        int edge=Math.min(Math.min(x-MIN_X,MAX_X-x),Math.min(z-MIN_Z,south));
-        int rise=Math.max(0,12-edge);
-        return -1+(rise*rise)/14+(noise(x/3,z/3)<.3&&rise>0?1:0);
-    }
+    static int surface(int x,int z){return embankment(x,z)?LakeHouseShore.slope(x,z):LakeHouseShore.height(x,z);}
 
     // ------------------------------------------------------------------------------------------------ building
-    private static final class Site {
+    /** What a part of the scene is laid with: cells from its base, nothing in the vestibule, and a list of what joins its neighbors once everything stands. */
+    static final class Site {
         final ServerLevel l;final BlockPos b;final List<BlockPos> connect=new ArrayList<>();
         Site(ServerLevel l,BlockPos b){this.l=l;this.b=b;}
         boolean vestibule(int x,int z){return z>=1;}
@@ -106,12 +101,12 @@ public final class LakeHouse {
 
     public static void build(ServerLevel l,BlockPos b){
         var s=new Site(l,b);
-        land(s);culvert(s);boathouse(s);dock(s);house(s);raft(s);woods(s);LakeHouseInterior.build(l,b);
+        land(s);culvert(s);LakeHouseLanding.boathouse(s);LakeHouseLanding.dock(s);LakeHouseLanding.beach(s);house(s);LakeHouseLanding.raft(s);LakeHouseShore.grow(l,b);LakeHouseInterior.build(l,b);
         // Fences, walls and panes take their joins from what was actually built around them.
         BuildBlocks.after(l,()->{for(var at:s.connect){var st=l.getBlockState(at);var joined=Block.updateFromNeighbourShapes(st,l,at);if(!joined.equals(st))l.setBlock(at,joined,Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);}});
     }
 
-    public static void buildEmpty(ServerLevel l,BlockPos b){var r=PLACE.room();for(int x=r.minX();x<=r.maxX();x++)for(int z=r.minZ();z<=r.maxZ();z++)for(int y=r.minY();y<=r.maxY();y++)BuildBlocks.set(l,b.offset(x,y,z),Blocks.AIR.defaultBlockState(),F);var s=new Site(l,b);land(s);culvert(s);boathouse(s);dock(s);woods(s);LiteraryRooms.paper(l,b,SOURCE,LiteraryTexts.source(PLACE));LiteraryRooms.prop(l,b,ACCOUNT,LiteraryPropBlock.Kind.LEDGER,Direction.SOUTH);LabyrinthBuilder.entrance(l,b,LakeHouseRegistry.SIDING.get().defaultBlockState(),LakeHouseRegistry.DOCK.get().defaultBlockState(),Blocks.SPRUCE_PLANKS.defaultBlockState());LabyrinthBuilder.doors(l,b,LabyrinthPlace.LAKE_HOUSE_EMPTY);NovelRooms.safeApproach(l,b);}
+    public static void buildEmpty(ServerLevel l,BlockPos b){var r=PLACE.room();for(int x=r.minX();x<=r.maxX();x++)for(int z=r.minZ();z<=r.maxZ();z++)for(int y=r.minY();y<=r.maxY();y++)BuildBlocks.set(l,b.offset(x,y,z),Blocks.AIR.defaultBlockState(),F);var s=new Site(l,b);land(s);culvert(s);LakeHouseLanding.boathouse(s);LakeHouseLanding.dock(s);LakeHouseLanding.beach(s);LakeHouseShore.grow(l,b);LiteraryRooms.paper(l,b,SOURCE,LiteraryTexts.source(PLACE),LiteraryRooms.holder(PLACE));LiteraryRooms.prop(l,b,ACCOUNT,LiteraryPropBlock.Kind.LEDGER,Direction.SOUTH);LabyrinthBuilder.entrance(l,b,LakeHouseRegistry.SIDING.get().defaultBlockState(),LakeHouseRegistry.DOCK.get().defaultBlockState(),Blocks.SPRUCE_PLANKS.defaultBlockState());LabyrinthBuilder.doors(l,b,LabyrinthPlace.LAKE_HOUSE_EMPTY);NovelRooms.safeApproach(l,b);}
 
     /** The lowest water in a column, or none: the culvert's channel, then either lake. */
     static int lowestWater(int x,int z){
@@ -134,30 +129,29 @@ public final class LakeHouse {
             if(clearLake(x,z)&&!embankment(x,z)){
                 int bed=clearBed(x,z);
                 s.fill(x,footing(x,z,bed-2),z,x,bed-1,z,Blocks.STONE);
-                s.set(x,bed,z,noise(x,z)<.25?Blocks.GRAVEL:Blocks.SAND);
+                s.set(x,bed,z,LakeHouseShore.clearBottom(x,z));
                 s.fill(x,bed+1,z,x,-1,z,Blocks.WATER);
-                if(bed<-3&&noise(x+7,z)<.07)s.set(x,bed+1,z,Blocks.SEAGRASS);
-                if(clearDepth(x,z)<.08&&noise(x,z+3)<.12&&!near(x,z,0,-16,4))s.set(x,0,z,Blocks.LILY_PAD);
+                if(bed<-3&&LakeHouseShore.drift(x,z,6,40)>.62&&LakeHouseShore.chance(x,z,41)<.4)s.set(x,bed+1,z,Blocks.SEAGRASS);
                 continue;
             }
             if(thirdLake(x,z)&&!embankment(x,z)){
                 int bed=thirdBed(x,z);
                 s.fill(x,footing(x,z,bed-2),z,x,bed-1,z,Blocks.STONE);
-                s.set(x,bed,z,noise(x,z)<.4?Blocks.MUD:noise(x,z)<.7?Blocks.CLAY:Blocks.DIRT);
+                s.set(x,bed,z,LakeHouseShore.thirdBottom(x,z));
                 s.fill(x,bed+1,z,x,-1,z,Blocks.WATER);
                 continue;
             }
             int top=surface(x,z);
-            int foot=footing(x,z,top-3);
+            int low=LakeHouseShore.lowestBeside(x,z,top),foot=Math.min(footing(x,z,top-3),low);
             if(foot<top-3)s.fill(x,foot,z,x,top-4,z,Blocks.STONE);
+            var cover=road(x,z)?ProofrockSurface.ASPHALT.get().defaultBlockState():LakeHouseShore.ground(x,z);
             s.fill(x,top-3,z,x,top-1,z,Blocks.DIRT);
-            s.set(x,top,z,road(x,z)?ProofrockSurface.ASPHALT.get().defaultBlockState():Blocks.GRASS_BLOCK.defaultBlockState());
-            // Reeds and pale sand where the clear lake meets the land.
-            boolean shore=clearLake(x+1,z)||clearLake(x-1,z)||clearLake(x,z+1)||clearLake(x,z-1);
-            if(shore&&top==-1){s.set(x,top,z,Blocks.SAND);if(noise(x,z)<.18&&!near(x,z,0,-12,6))s.set(x,0,z,Blocks.SUGAR_CANE);}
+            if(cover.is(Blocks.SAND)||cover.is(Blocks.GRAVEL))s.set(x,top-1,z,cover);
+            s.set(x,top,z,cover);
+            // Too steep for soil: a ledge of the rock beneath.
+            if(top-low>2)s.fill(x,low+1,z,x,top-1,z,LakeHouseShore.ledge(x,z));
         }
     }
-    private static boolean near(int x,int z,int cx,int cz,int r){return Math.abs(x-cx)<=r&&Math.abs(z-cz)<=r;}
 
     /** 0.4.560: the culvert's cast sections meet here, every eight blocks along the covered run. */
     public static boolean joint(int z){return z==-108||z==-116;}
@@ -214,6 +208,8 @@ public final class LakeHouse {
         }
         // The drive's curbs.
         for(int x=-26;x<=26;x++){s.wet(x,3,-110,Blocks.STONE_BRICK_WALL);s.wet(x,3,-114,Blocks.STONE_BRICK_WALL);}
+        // A gate shuts it off at either end, where it goes on as a track.
+        for(int x:new int[]{-26,26})for(int z=-113;z<=-111;z++)s.set(x,3,z,Blocks.SPRUCE_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING,Direction.EAST).setValue(FenceGateBlock.IN_WALL,z!=-112));
         // 0.4.560: a concrete headwall round each mouth, coped, with stone dumped on the banks either side of the channel.
         for(int z:new int[]{COVER_SOUTH,COVER_NORTH}){
             for(int x=HEAD_WEST;x<=HEAD_EAST;x++){
@@ -233,52 +229,35 @@ public final class LakeHouse {
         }
         // What is painted on its walls, facing the water.
         for(var m:MARKS)s.set(m.x(),0,m.z(),CulvertMarkBlock.of(m.mark(),m.facing()));
-        // Brush on the banks half hides both mouths; the channel, its walls and the headwalls are left clear.
-        for(int z=CHANNEL_NORTH+1;z<=CHANNEL_SOUTH-1;z++){
-            if(z<=COVER_SOUTH&&z>=COVER_NORTH&&z!=COVER_SOUTH&&z!=COVER_NORTH)continue;
-            for(int x=-5;x<=6;x++){
-                if(x>=-1&&x<=2||lowestWater(x,z)!=Integer.MAX_VALUE||road(x,z)||noise(x*3,z)>=.7)continue;
-                if((z==COVER_SOUTH||z==COVER_NORTH)&&x>=HEAD_WEST&&x<=HEAD_EAST)continue;
-                if(s.at(x,-1,z).is(Blocks.COBBLESTONE)||s.at(x,-1,z).is(Blocks.MOSSY_COBBLESTONE)||s.at(x,-1,z).is(Blocks.ANDESITE))continue;
-                int top=surface(x,z),h=noise(x,z*5)<.45?2:1;
-                for(int y=top+1;y<=top+h;y++)s.set(x,y,z,noise(x,z+y)<.5?Blocks.AZALEA_LEAVES:Blocks.OAK_LEAVES);
-            }
-        }
     }
 
-    /** The boathouse the reader comes into from the House: the rental log, the account shelf, and the lake through the door. */
-    private static void boathouse(Site s){
-        s.fill(-6,-1,0,6,-1,-9,LakeHouseRegistry.DOCK.get());
-        s.fill(-5,0,-1,5,4,-8,Blocks.AIR);
-        for(int y=0;y<=3;y++){
-            for(int z=0;z>=-9;z--){s.set(-6,y,z,LakeHouseRegistry.SIDING.get());s.set(6,y,z,LakeHouseRegistry.SIDING.get());}
-            for(int x=-6;x<=6;x++){s.set(x,y,0,LakeHouseRegistry.SIDING.get());s.set(x,y,-9,LakeHouseRegistry.SIDING.get());}
-        }
-        for(int y=0;y<=3;y++)for(int[] c:new int[][]{{-6,0},{6,0},{-6,-9},{6,-9}})s.set(c[0],y,c[1],Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS,Direction.Axis.Y));
-        // The wide lake door and two windows.
-        s.fill(-1,0,-9,1,2,-9,Blocks.AIR);
-        for(int z:new int[]{-3,-6}){s.set(-6,1,z,Blocks.GLASS_PANE);s.set(6,1,z,Blocks.GLASS_PANE);}
-        // A pitched roof along the room, seated on the walls' top course, ridge over the middle.
-        for(int i=0;i<=6;i++)for(int z=1;z>=-10;z--){
-            int y=3+i;
-            s.set(-7+i,y,z,Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.EAST));
-            s.set(7-i,y,z,Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.WEST));
-            if(i>0)for(int x=-7+i+1;x<=7-i-1;x++){if(z==0||z==-9)s.set(x,y,z,LakeHouseRegistry.SIDING.get());}
-        }
-        s.fill(0,9,1,0,9,-10,Blocks.SPRUCE_SLAB);
-        // Inside: the rental counter with the log, the shelf with the accounts, a rack of paddles, one lamp.
-        s.set(-4,0,-4,LakeHouseRegistry.DOCK.get());s.set(-4,0,-6,LakeHouseRegistry.DOCK.get());s.set(-5,0,-5,LakeHouseRegistry.DOCK.get());
-        s.set(4,0,-4,LakeHouseRegistry.DOCK.get());s.set(4,0,-6,LakeHouseRegistry.DOCK.get());s.set(5,0,-5,LakeHouseRegistry.DOCK.get());
-        for(int z=-2;z>=-7;z-=5)s.set(5,2,z,Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.FACING,Direction.WEST).setValue(TrapDoorBlock.OPEN,true));
-        s.fill(0,3,-4,0,8,-4,Blocks.CHAIN);s.set(0,2,-4,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
+    /** The windows in the roof, two wide and two courses high: over the front slope four, over the back one those the raft does not cover. */
+    static final List<BlockPos> SKYLIGHTS=skylights();
+    private static final int SKYLIGHT=5;
+    private static List<BlockPos> skylights(){
+        var out=new ArrayList<BlockPos>();
+        for(int i=SKYLIGHT;i<=SKYLIGHT+1;i++)for(int x:new int[]{-7,-6,-3,-2,2,3,6,7}){out.add(new BlockPos(x,EAVES+i,HZ_FRONT+1-i));if(x<6)out.add(new BlockPos(x,EAVES+i,HZ_BACK-1+i));}
+        return List.copyOf(out);
     }
-
-    /** The dock runs out over the clear water to where the canoes are tied. */
-    private static void dock(Site s){
-        for(int z=-10;z>=DOCK_END.getZ();z--){
-            for(int x=-1;x<=1;x++)s.set(x,-1,z,LakeHouseRegistry.DOCK.get());
-            if(z%4==-2)for(int x:new int[]{-2,2}){for(int y=-2;y>=clearBed(x,Math.min(z,-14))+1;y--)s.wet(x,y,z,Blocks.SPRUCE_FENCE);s.set(x,-1,z,Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS,Direction.Axis.Y));s.set(x,0,z,Blocks.SPRUCE_FENCE);}
+    /**
+     * Where whoever left the lights on wakes: at the raft's west edge, over the back slope, turned to the windows in it; and where whoever is with them stands,
+     * at their left hand, looking down as they do.
+     */
+    static final Vec3 LOOKING_DOWN=new Vec3(RAFT.getX()-2.55,0,RAFT.getZ()-1.5),BESIDE_THEM=new Vec3(RAFT.getX()-2.55,0,RAFT.getZ()-.2);
+    static final float WESTWARD=90,DOWNWARD=50;
+    /** The roof laid new over a house that stands: what is told of it from the raft has to be there to be seen. */
+    static void roof(ServerLevel l,BlockPos b){roof(new Site(l,b));}
+    /** A gabled roof, ridge along the house, shingles stepping down to the eaves on both sides. What sinks out of the lake lies thickest near the ridge, so that from the raft it can be told from the bottom. */
+    private static void roof(Site s){
+        int half=(HZ_FRONT-HZ_BACK)/2+1;
+        for(int i=0;i<=half;i++){
+            int y=EAVES+i;var course=LakeHouseRegistry.SHINGLE.get().defaultBlockState().setValue(LakeShingleBlock.COAT,i>=half-2?2:i>=half/2-1?1:0);
+            for(int x=-HX-1;x<=HX+1;x++){s.wet(x,y,HZ_FRONT+1-i,course.setValue(StairBlock.FACING,Direction.NORTH));s.wet(x,y,HZ_BACK-1+i,course.setValue(StairBlock.FACING,Direction.SOUTH));}
+            // The gable ends are brick.
+            for(int z=HZ_BACK+i;z<=HZ_FRONT-i;z++){s.set(-HX,y,z,LakeHouseRegistry.DROWNED_BRICK.get());s.set(HX,y,z,LakeHouseRegistry.DROWNED_BRICK.get());}
         }
+        for(int x=-HX-1;x<=HX+1;x++)s.wet(x,EAVES+half+1,(HZ_FRONT+HZ_BACK)/2,LakeHouseRegistry.RIDGE.get());
+        for(var at:SKYLIGHTS)s.wet(at.getX(),at.getY(),at.getZ(),LakeHouseRegistry.SKYLIGHT.get().defaultBlockState().setValue(LakeSkylightBlock.FACING,at.getZ()>(HZ_FRONT+HZ_BACK)/2?Direction.NORTH:Direction.SOUTH));
     }
 
     /** The house on the bottom of the third lake: brick, two floors, a gabled roof a few blocks under the surface. */
@@ -304,18 +283,7 @@ public final class LakeHouse {
         // The stone step and its handrails.
         s.wet(0,GROUND,zf+1,Blocks.STONE_BRICK_SLAB);
         for(int x:new int[]{-1,1})s.wet(x,GROUND+1,zf+1,Blocks.IRON_BARS);
-        // A gabled roof, ridge along the house, slates stepping down to the eaves on both sides.
-        int half=(zf-zb)/2+1;
-        for(int i=0;i<=half;i++){
-            int y=EAVES+i;
-            for(int x=x0-1;x<=x1+1;x++){
-                s.wet(x,y,zf+1-i,Blocks.DEEPSLATE_TILE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.NORTH));
-                s.wet(x,y,zb-1+i,Blocks.DEEPSLATE_TILE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.SOUTH));
-            }
-            // The gable ends are brick.
-            for(int z=zb+i;z<=zf-i;z++){s.set(x0,y,z,LakeHouseRegistry.DROWNED_BRICK.get());s.set(x1,y,z,LakeHouseRegistry.DROWNED_BRICK.get());}
-        }
-        for(int x=x0-1;x<=x1+1;x++)s.wet(x,EAVES+half+1,(zf+zb)/2,Blocks.DEEPSLATE_TILE_SLAB);
+        roof(s);
         // The chimney comes up through the back slope to just under the surface.
         for(int y=EAVES;y<=CHIMNEY.getY();y++)for(int dx=0;dx<=1;dx++)s.set(CHIMNEY.getX()+dx,y,CHIMNEY.getZ(),LakeHouseRegistry.DROWNED_BRICK.get());
         // A garden under the front windows: kelp and seagrass, a glow of sea pickles, a low wall.
@@ -328,45 +296,6 @@ public final class LakeHouse {
                 else s.set(x,GROUND,z,Blocks.SEA_PICKLE.defaultBlockState().setValue(SeaPickleBlock.PICKLES,1+(int)(noise(x,z+1)*3)).setValue(SeaPickleBlock.WATERLOGGED,true));
             }
         }
-    }
-
-    /** Somebody's raft, already tied to the chimney: logs and rope, the compressor, and a bedroll to lie down on. */
-    private static void raft(Site s){
-        for(int x=RAFT.getX()-3;x<=RAFT.getX()+3;x++)for(int z=RAFT.getZ()-2;z<=RAFT.getZ()+2;z++)
-            s.set(x,-1,z,Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS,Direction.Axis.X));
-        s.wet(CHIMNEY.getX(),CHIMNEY.getY()+1,CHIMNEY.getZ(),Blocks.CHAIN);
-        s.set(COMPRESSOR.getX(),COMPRESSOR.getY(),COMPRESSOR.getZ(),LakeHouseRegistry.COMPRESSOR.get().defaultBlockState().setValue(LakeHouseCompressorBlock.FACING,Direction.EAST));
-        for(int x=RAFT.getX()+2;x<=RAFT.getX()+3;x++)s.set(x,0,RAFT.getZ()-2,Blocks.RED_CARPET);
-    }
-
-    /** Woods round both lakes: birch and oak by the clear water, spruce close round the third. */
-    private static void woods(Site s){
-        for(int x=MIN_X+1;x<=MAX_X-1;x+=1)for(int z=MIN_Z+1;z<=-11;z+=1){
-            if(clearLake(x,z)||thirdLake(x,z)||embankment(x,z)||channel(x,z)||near(x,z,0,-6,9)||near(x,z,0,-103,7)||near(x,z,0,-121,7))continue;
-            boolean edgeOfLake=clearLake(x+3,z)||clearLake(x-3,z)||clearLake(x,z+3)||clearLake(x,z-3)||thirdLake(x+3,z)||thirdLake(x-3,z)||thirdLake(x,z+3)||thirdLake(x,z-3);
-            if(edgeOfLake)continue;
-            double n=noise(x*7,z*5);
-            int edge=Math.min(Math.min(x-MIN_X,MAX_X-x),z-MIN_Z);
-            double density=edge<14?.16:.05;
-            if(n>density)continue;
-            int top=surface(x,z);
-            boolean north=z<-110;
-            tree(s,x,top+1,z,north?(n<density*.7?Blocks.SPRUCE_LOG:Blocks.DARK_OAK_LOG):(n<density*.5?Blocks.BIRCH_LOG:Blocks.OAK_LOG),
-                north?Blocks.SPRUCE_LEAVES:(n<density*.5?Blocks.BIRCH_LEAVES:Blocks.OAK_LEAVES),5+(int)(noise(z,x)*4));
-        }
-    }
-    private static void tree(Site s,int x,int y,int z,Block log,Block leaves,int height){
-        for(int i=0;i<height;i++)s.set(x,y+i,z,log.defaultBlockState().setValue(RotatedPillarBlock.AXIS,Direction.Axis.Y));
-        boolean conifer=leaves==Blocks.SPRUCE_LEAVES;
-        for(int dy=conifer?2:height-3;dy<=height;dy++){
-            int r=conifer?Math.max(0,(height-dy)/2):(dy==height?1:2);
-            for(int dx=-r;dx<=r;dx++)for(int dz=-r;dz<=r;dz++){
-                if(dx==0&&dz==0&&dy<height)continue;
-                if(Math.abs(dx)==r&&Math.abs(dz)==r&&r>1)continue;
-                if(s.at(x+dx,y+dy,z+dz).isAir())s.set(x+dx,y+dy,z+dz,leaves);
-            }
-        }
-        s.set(x,y+height,z,leaves);
     }
 
     // ------------------------------------------------------------------------------------------------ helpers

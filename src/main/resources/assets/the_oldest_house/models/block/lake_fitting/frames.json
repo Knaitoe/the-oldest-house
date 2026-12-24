@@ -1,0 +1,243 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "brass": "the_oldest_house:block/lake_fitting/brass",
+    "card": "the_oldest_house:block/lake_fitting/card",
+    "walnut_x": "the_oldest_house:block/lake_fitting/walnut_x",
+    "particle": "the_oldest_house:block/lake_fitting/brass"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        13.4
+      ],
+      "to": [
+        12,
+        14,
+        14.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            2,
+            15,
+            16
+          ],
+          "texture": "#card"
+        },
+        "south": {
+          "uv": [
+            1,
+            2,
+            12,
+            16
+          ],
+          "texture": "#walnut_x"
+        },
+        "east": {
+          "uv": [
+            1.6,
+            2,
+            2.6,
+            16
+          ],
+          "texture": "#walnut_x"
+        },
+        "west": {
+          "uv": [
+            13.4,
+            2,
+            14.4,
+            16
+          ],
+          "texture": "#walnut_x"
+        },
+        "up": {
+          "uv": [
+            1,
+            13.4,
+            12,
+            14.4
+          ],
+          "texture": "#walnut_x"
+        },
+        "down": {
+          "uv": [
+            1,
+            1.6,
+            12,
+            2.6
+          ],
+          "texture": "#walnut_x"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          15
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        5,
+        0,
+        11.8
+      ],
+      "to": [
+        15,
+        11,
+        12.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            5,
+            11,
+            16
+          ],
+          "texture": "#card"
+        },
+        "south": {
+          "uv": [
+            5,
+            5,
+            15,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            3.2,
+            5,
+            4.2,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            11.8,
+            5,
+            12.8,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            5,
+            11.8,
+            15,
+            12.8
+          ],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [
+            5,
+            3.2,
+            15,
+            4.2
+          ],
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          15
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        10.4
+      ],
+      "to": [
+        9,
+        8,
+        11.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            8,
+            14,
+            16
+          ],
+          "texture": "#card"
+        },
+        "south": {
+          "uv": [
+            2,
+            8,
+            9,
+            16
+          ],
+          "texture": "#walnut_x"
+        },
+        "east": {
+          "uv": [
+            4.8,
+            8,
+            5.6,
+            16
+          ],
+          "texture": "#walnut_x"
+        },
+        "west": {
+          "uv": [
+            10.4,
+            8,
+            11.2,
+            16
+          ],
+          "texture": "#walnut_x"
+        },
+        "up": {
+          "uv": [
+            2,
+            10.4,
+            9,
+            11.2
+          ],
+          "texture": "#walnut_x"
+        },
+        "down": {
+          "uv": [
+            2,
+            4.8,
+            9,
+            5.6
+          ],
+          "texture": "#walnut_x"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          15
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

@@ -1,0 +1,353 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "glow": "the_oldest_house:block/lake_landing/glow",
+    "hull": "the_oldest_house:block/lake_landing/hull",
+    "iron": "the_oldest_house:block/lake_landing/iron",
+    "white": "the_oldest_house:block/lake_landing/white",
+    "particle": "the_oldest_house:block/lake_landing/glow"
+  },
+  "elements": [
+    {
+      "from": [
+        7.6,
+        11.6,
+        7.6
+      ],
+      "to": [
+        8.4,
+        16,
+        8.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.6,
+            0,
+            8.4,
+            4.4
+          ],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [
+            7.6,
+            0,
+            8.4,
+            4.4
+          ],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [
+            7.6,
+            0,
+            8.4,
+            4.4
+          ],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [
+            7.6,
+            0,
+            8.4,
+            4.4
+          ],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [
+            7.6,
+            7.6,
+            8.4,
+            8.4
+          ],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [
+            7.6,
+            7.6,
+            8.4,
+            8.4
+          ],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "from": [
+        6.4,
+        10.4,
+        6.4
+      ],
+      "to": [
+        9.6,
+        12,
+        9.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.4,
+            4,
+            9.6,
+            5.6
+          ],
+          "texture": "#hull"
+        },
+        "south": {
+          "uv": [
+            6.4,
+            4,
+            9.6,
+            5.6
+          ],
+          "texture": "#hull"
+        },
+        "east": {
+          "uv": [
+            6.4,
+            4,
+            9.6,
+            5.6
+          ],
+          "texture": "#hull"
+        },
+        "west": {
+          "uv": [
+            6.4,
+            4,
+            9.6,
+            5.6
+          ],
+          "texture": "#hull"
+        },
+        "up": {
+          "uv": [
+            6.4,
+            6.4,
+            9.6,
+            9.6
+          ],
+          "texture": "#hull"
+        },
+        "down": {
+          "uv": [
+            6.4,
+            6.4,
+            9.6,
+            9.6
+          ],
+          "texture": "#hull"
+        }
+      }
+    },
+    {
+      "from": [
+        5.2,
+        9.2,
+        5.2
+      ],
+      "to": [
+        10.8,
+        10.6,
+        10.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.2,
+            5.4,
+            10.8,
+            6.8
+          ],
+          "texture": "#hull"
+        },
+        "south": {
+          "uv": [
+            5.2,
+            5.4,
+            10.8,
+            6.8
+          ],
+          "texture": "#hull"
+        },
+        "east": {
+          "uv": [
+            5.2,
+            5.4,
+            10.8,
+            6.8
+          ],
+          "texture": "#hull"
+        },
+        "west": {
+          "uv": [
+            5.2,
+            5.4,
+            10.8,
+            6.8
+          ],
+          "texture": "#hull"
+        },
+        "up": {
+          "uv": [
+            5.2,
+            5.2,
+            10.8,
+            10.8
+          ],
+          "texture": "#hull"
+        },
+        "down": {
+          "uv": [
+            5.2,
+            5.2,
+            10.8,
+            10.8
+          ],
+          "texture": "#white"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        8.2,
+        4
+      ],
+      "to": [
+        12,
+        9.4,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            6.6,
+            12,
+            7.8
+          ],
+          "texture": "#hull"
+        },
+        "south": {
+          "uv": [
+            4,
+            6.6,
+            12,
+            7.8
+          ],
+          "texture": "#hull"
+        },
+        "east": {
+          "uv": [
+            4,
+            6.6,
+            12,
+            7.8
+          ],
+          "texture": "#hull"
+        },
+        "west": {
+          "uv": [
+            4,
+            6.6,
+            12,
+            7.8
+          ],
+          "texture": "#hull"
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#hull"
+        },
+        "down": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#white"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        6.4,
+        7
+      ],
+      "to": [
+        9,
+        8.8,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            7.2,
+            9,
+            9.6
+          ],
+          "texture": "#glow"
+        },
+        "south": {
+          "uv": [
+            7,
+            7.2,
+            9,
+            9.6
+          ],
+          "texture": "#glow"
+        },
+        "east": {
+          "uv": [
+            7,
+            7.2,
+            9,
+            9.6
+          ],
+          "texture": "#glow"
+        },
+        "west": {
+          "uv": [
+            7,
+            7.2,
+            9,
+            9.6
+          ],
+          "texture": "#glow"
+        },
+        "up": {
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ],
+          "texture": "#glow"
+        },
+        "down": {
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ],
+          "texture": "#glow"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

@@ -1,0 +1,954 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "s": "the_oldest_house:block/lake_fitting/bedroom",
+    "walnut_top": "the_oldest_house:block/lake_fitting/walnut_top",
+    "walnut_x": "the_oldest_house:block/lake_fitting/walnut_x",
+    "walnut_y": "the_oldest_house:block/lake_fitting/walnut_y",
+    "particle": "the_oldest_house:block/lake_fitting/bedroom"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        4
+      ],
+      "to": [
+        1,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            0,
+            16,
+            16
+          ],
+          "texture": "#walnut_y"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ],
+          "texture": "#walnut_y"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            12,
+            16
+          ],
+          "texture": "#walnut_y"
+        },
+        "west": {
+          "uv": [
+            4,
+            0,
+            16,
+            16
+          ],
+          "texture": "#walnut_y"
+        },
+        "up": {
+          "uv": [
+            0,
+            4,
+            1,
+            16
+          ],
+          "texture": "#walnut_y"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1,
+            12
+          ],
+          "texture": "#walnut_y"
+        }
+      }
+    },
+    {
+      "from": [
+        15,
+        0,
+        4
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ],
+          "texture": "#walnut_y"
+        },
+        "south": {
+          "uv": [
+            15,
+            0,
+            16,
+            16
+          ],
+          "texture": "#walnut_y"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            12,
+            16
+          ],
+          "texture": "#walnut_y"
+        },
+        "west": {
+          "uv": [
+            4,
+            0,
+            16,
+            16
+          ],
+          "texture": "#walnut_y"
+        },
+        "up": {
+          "uv": [
+            15,
+            4,
+            16,
+            16
+          ],
+          "texture": "#walnut_y"
+        },
+        "down": {
+          "uv": [
+            15,
+            0,
+            16,
+            12
+          ],
+          "texture": "#walnut_y"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        14.6
+      ],
+      "to": [
+        15,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            0,
+            15,
+            16
+          ],
+          "texture": "#walnut_y"
+        },
+        "south": {
+          "uv": [
+            1,
+            0,
+            15,
+            16
+          ],
+          "texture": "#walnut_y"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            16
+          ],
+          "texture": "#walnut_y"
+        },
+        "west": {
+          "uv": [
+            14.6,
+            0,
+            16.0,
+            16
+          ],
+          "texture": "#walnut_y"
+        },
+        "up": {
+          "uv": [
+            1,
+            14.6,
+            15,
+            16.0
+          ],
+          "texture": "#walnut_y"
+        },
+        "down": {
+          "uv": [
+            1,
+            0,
+            15,
+            1.4
+          ],
+          "texture": "#walnut_y"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        3.6
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "texture": "#walnut_x"
+        },
+        "south": {
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "texture": "#walnut_x"
+        },
+        "east": {
+          "uv": [
+            0,
+            14,
+            12.4,
+            16
+          ],
+          "texture": "#walnut_x"
+        },
+        "west": {
+          "uv": [
+            3.6,
+            14,
+            16.0,
+            16
+          ],
+          "texture": "#walnut_x"
+        },
+        "up": {
+          "uv": [
+            0,
+            3.6,
+            16,
+            16.0
+          ],
+          "texture": "#walnut_x"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            12.4
+          ],
+          "texture": "#walnut_x"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        2,
+        3.2
+      ],
+      "to": [
+        15,
+        16,
+        4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            5.75,
+            3.5
+          ],
+          "texture": "#s"
+        },
+        "south": {
+          "uv": [
+            8,
+            0,
+            15,
+            14
+          ],
+          "texture": "#walnut_y"
+        },
+        "east": {
+          "uv": [
+            12,
+            0,
+            12.8,
+            14
+          ],
+          "texture": "#walnut_y"
+        },
+        "west": {
+          "uv": [
+            3.2,
+            0,
+            4.0,
+            14
+          ],
+          "texture": "#walnut_y"
+        },
+        "up": {
+          "uv": [
+            8,
+            3.2,
+            15,
+            4.0
+          ],
+          "texture": "#walnut_y"
+        },
+        "down": {
+          "uv": [
+            8,
+            12,
+            15,
+            12.8
+          ],
+          "texture": "#walnut_y"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        2,
+        3.2
+      ],
+      "to": [
+        8,
+        16,
+        4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.75,
+            0.0,
+            7.5,
+            3.5
+          ],
+          "texture": "#s"
+        },
+        "south": {
+          "uv": [
+            1,
+            0,
+            8,
+            14
+          ],
+          "texture": "#walnut_y"
+        },
+        "east": {
+          "uv": [
+            12,
+            0,
+            12.8,
+            14
+          ],
+          "texture": "#walnut_y"
+        },
+        "west": {
+          "uv": [
+            3.2,
+            0,
+            4.0,
+            14
+          ],
+          "texture": "#walnut_y"
+        },
+        "up": {
+          "uv": [
+            1,
+            3.2,
+            8,
+            4.0
+          ],
+          "texture": "#walnut_y"
+        },
+        "down": {
+          "uv": [
+            1,
+            12,
+            8,
+            12.8
+          ],
+          "texture": "#walnut_y"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        15,
+        4
+      ],
+      "to": [
+        15,
+        16,
+        14.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            0,
+            15,
+            1
+          ],
+          "texture": "#walnut_x"
+        },
+        "south": {
+          "uv": [
+            1,
+            0,
+            15,
+            1
+          ],
+          "texture": "#walnut_x"
+        },
+        "east": {
+          "uv": [
+            1.4,
+            0,
+            12.0,
+            1
+          ],
+          "texture": "#walnut_x"
+        },
+        "west": {
+          "uv": [
+            4,
+            0,
+            14.6,
+            1
+          ],
+          "texture": "#walnut_x"
+        },
+        "up": {
+          "uv": [
+            1,
+            4,
+            15,
+            14.6
+          ],
+          "texture": "#walnut_top"
+        },
+        "down": {
+          "uv": [
+            1,
+            1.4,
+            15,
+            12.0
+          ],
+          "texture": "#walnut_x"
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        0,
+        0,
+        16
+      ],
+      "to": [
+        1,
+        16,
+        16.04
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ],
+          "texture": "#walnut_y"
+        },
+        "up": {
+          "texture": "#walnut_y",
+          "uv": [
+            0,
+            16,
+            1,
+            15.96
+          ]
+        },
+        "down": {
+          "texture": "#walnut_y",
+          "uv": [
+            0,
+            0.04,
+            1,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        0,
+        -0.02,
+        4
+      ],
+      "to": [
+        1,
+        0,
+        16
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            1,
+            12
+          ],
+          "texture": "#walnut_y"
+        },
+        "west": {
+          "texture": "#walnut_y",
+          "uv": [
+            4,
+            16,
+            16,
+            15.98
+          ]
+        },
+        "south": {
+          "texture": "#walnut_y",
+          "uv": [
+            0,
+            16,
+            1,
+            15.98
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        15,
+        0,
+        16
+      ],
+      "to": [
+        16,
+        16,
+        16.04
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            15,
+            0,
+            16,
+            16
+          ],
+          "texture": "#walnut_y"
+        },
+        "up": {
+          "texture": "#walnut_y",
+          "uv": [
+            15,
+            16,
+            16,
+            15.96
+          ]
+        },
+        "down": {
+          "texture": "#walnut_y",
+          "uv": [
+            15,
+            0.04,
+            16,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        15,
+        -0.02,
+        4
+      ],
+      "to": [
+        16,
+        0,
+        16
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            15,
+            0,
+            16,
+            12
+          ],
+          "texture": "#walnut_y"
+        },
+        "east": {
+          "texture": "#walnut_y",
+          "uv": [
+            0,
+            16,
+            12,
+            15.98
+          ]
+        },
+        "south": {
+          "texture": "#walnut_y",
+          "uv": [
+            15,
+            16,
+            16,
+            15.98
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        1,
+        -0.02,
+        14.6
+      ],
+      "to": [
+        15,
+        0,
+        16
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            1,
+            0,
+            15,
+            1.4
+          ],
+          "texture": "#walnut_y"
+        },
+        "south": {
+          "texture": "#walnut_y",
+          "uv": [
+            1,
+            16,
+            15,
+            15.98
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        0,
+        0,
+        16
+      ],
+      "to": [
+        16,
+        2,
+        16.02
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "texture": "#walnut_x"
+        },
+        "east": {
+          "texture": "#walnut_x",
+          "uv": [
+            0.02,
+            14,
+            0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#walnut_x",
+          "uv": [
+            16,
+            14,
+            15.98,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        16,
+        0,
+        3.6
+      ],
+      "to": [
+        16.02,
+        2,
+        16
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            14,
+            12.4,
+            16
+          ],
+          "texture": "#walnut_x"
+        },
+        "down": {
+          "texture": "#walnut_x",
+          "uv": [
+            16,
+            0,
+            15.98,
+            12.4
+          ]
+        },
+        "south": {
+          "texture": "#walnut_x",
+          "uv": [
+            16,
+            14,
+            15.98,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#walnut_x",
+          "uv": [
+            0.02,
+            14,
+            0,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        -0.02,
+        0,
+        3.6
+      ],
+      "to": [
+        0,
+        2,
+        16
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            3.6,
+            14,
+            16.0,
+            16
+          ],
+          "texture": "#walnut_x"
+        },
+        "down": {
+          "texture": "#walnut_x",
+          "uv": [
+            0.02,
+            0,
+            0,
+            12.4
+          ]
+        },
+        "south": {
+          "texture": "#walnut_x",
+          "uv": [
+            0.02,
+            14,
+            0,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#walnut_x",
+          "uv": [
+            16,
+            14,
+            15.98,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        16,
+        2,
+        3.6
+      ],
+      "to": [
+        16.02,
+        2,
+        4
+      ],
+      "faces": {
+        "up": {
+          "texture": "#walnut_x",
+          "uv": [
+            16,
+            3.6,
+            15.98,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        -0.02,
+        2,
+        3.6
+      ],
+      "to": [
+        0,
+        2,
+        4
+      ],
+      "faces": {
+        "up": {
+          "texture": "#walnut_x",
+          "uv": [
+            0.02,
+            3.6,
+            0,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        0,
+        2,
+        16
+      ],
+      "to": [
+        0,
+        16,
+        16.04
+      ],
+      "faces": {
+        "west": {
+          "texture": "#walnut_y",
+          "uv": [
+            16,
+            0,
+            15.96,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        16,
+        2,
+        16
+      ],
+      "to": [
+        16,
+        16,
+        16.04
+      ],
+      "faces": {
+        "east": {
+          "texture": "#walnut_y",
+          "uv": [
+            0.04,
+            0,
+            0,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        1,
+        0,
+        16
+      ],
+      "to": [
+        15,
+        0,
+        16.02
+      ],
+      "faces": {
+        "down": {
+          "texture": "#walnut_x",
+          "uv": [
+            1,
+            0.02,
+            15,
+            0
+          ]
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

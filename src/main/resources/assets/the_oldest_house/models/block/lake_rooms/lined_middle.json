@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "south": "the_oldest_house:block/lake_house/drowned_brick",
+    "east": "the_oldest_house:block/lake_house/drowned_brick",
+    "west": "the_oldest_house:block/lake_house/drowned_brick",
+    "up": "the_oldest_house:block/lake_house/drowned_brick",
+    "down": "the_oldest_house:block/lake_house/drowned_brick",
+    "particle": "the_oldest_house:block/lake_house/drowned_brick",
+    "north": "the_oldest_house:block/lake_rooms/paper"
+  }
+}

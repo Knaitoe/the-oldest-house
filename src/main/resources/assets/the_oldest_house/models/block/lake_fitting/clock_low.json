@@ -1,0 +1,148 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "s": "the_oldest_house:block/lake_fitting/hall",
+    "walnut_x": "the_oldest_house:block/lake_fitting/walnut_x",
+    "walnut_y": "the_oldest_house:block/lake_fitting/walnut_y",
+    "particle": "the_oldest_house:block/lake_fitting/hall"
+  },
+  "elements": [
+    {
+      "from": [
+        1.6,
+        0,
+        3.6
+      ],
+      "to": [
+        14.4,
+        3,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.6,
+            13,
+            14.4,
+            16
+          ],
+          "texture": "#walnut_x"
+        },
+        "south": {
+          "uv": [
+            1.6,
+            13,
+            14.4,
+            16
+          ],
+          "texture": "#walnut_x"
+        },
+        "east": {
+          "uv": [
+            0,
+            13,
+            12.4,
+            16
+          ],
+          "texture": "#walnut_x"
+        },
+        "west": {
+          "uv": [
+            3.6,
+            13,
+            16.0,
+            16
+          ],
+          "texture": "#walnut_x"
+        },
+        "up": {
+          "uv": [
+            1.6,
+            3.6,
+            14.4,
+            16.0
+          ],
+          "texture": "#walnut_x"
+        },
+        "down": {
+          "uv": [
+            1.6,
+            0,
+            14.4,
+            12.4
+          ],
+          "texture": "#walnut_x"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        3,
+        5
+      ],
+      "to": [
+        13,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.5,
+            3.25
+          ],
+          "texture": "#s"
+        },
+        "south": {
+          "uv": [
+            3,
+            0,
+            13,
+            13
+          ],
+          "texture": "#walnut_y"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            11,
+            13
+          ],
+          "texture": "#walnut_y"
+        },
+        "west": {
+          "uv": [
+            5,
+            0,
+            16,
+            13
+          ],
+          "texture": "#walnut_y"
+        },
+        "up": {
+          "uv": [
+            3,
+            5,
+            13,
+            16
+          ],
+          "texture": "#walnut_y"
+        },
+        "down": {
+          "uv": [
+            3,
+            0,
+            13,
+            11
+          ],
+          "texture": "#walnut_y"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

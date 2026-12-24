@@ -1,0 +1,241 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "rope": "the_oldest_house:block/lake_landing/rope",
+    "spruce_end": "the_oldest_house:block/lake_landing/spruce_end",
+    "spruce_x": "the_oldest_house:block/lake_landing/spruce_x",
+    "spruce_y": "the_oldest_house:block/lake_landing/spruce_y",
+    "particle": "the_oldest_house:block/lake_landing/rope"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            0,
+            9,
+            16
+          ],
+          "texture": "#spruce_y"
+        },
+        "south": {
+          "uv": [
+            7,
+            0,
+            9,
+            16
+          ],
+          "texture": "#spruce_y"
+        },
+        "east": {
+          "uv": [
+            7,
+            0,
+            9,
+            16
+          ],
+          "texture": "#spruce_y"
+        },
+        "west": {
+          "uv": [
+            7,
+            0,
+            9,
+            16
+          ],
+          "texture": "#spruce_y"
+        },
+        "up": {
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ],
+          "texture": "#spruce_y"
+        },
+        "down": {
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ],
+          "texture": "#spruce_y"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        0,
+        5
+      ],
+      "to": [
+        11,
+        1.4,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            14.6,
+            11,
+            16.0
+          ],
+          "texture": "#spruce_x"
+        },
+        "south": {
+          "uv": [
+            5,
+            14.6,
+            11,
+            16.0
+          ],
+          "texture": "#spruce_x"
+        },
+        "east": {
+          "uv": [
+            5,
+            14.6,
+            11,
+            16.0
+          ],
+          "texture": "#spruce_x"
+        },
+        "west": {
+          "uv": [
+            5,
+            14.6,
+            11,
+            16.0
+          ],
+          "texture": "#spruce_x"
+        },
+        "up": {
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ],
+          "texture": "#spruce_end"
+        },
+        "down": {
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ],
+          "texture": "#spruce_x"
+        }
+      }
+    },
+    {
+      "from": [
+        6.2,
+        1.4,
+        6.2
+      ],
+      "to": [
+        9.8,
+        3.2,
+        9.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.2,
+            12.8,
+            9.8,
+            14.6
+          ],
+          "texture": "#rope"
+        },
+        "south": {
+          "uv": [
+            6.2,
+            12.8,
+            9.8,
+            14.6
+          ],
+          "texture": "#rope"
+        },
+        "east": {
+          "uv": [
+            6.2,
+            12.8,
+            9.8,
+            14.6
+          ],
+          "texture": "#rope"
+        },
+        "west": {
+          "uv": [
+            6.2,
+            12.8,
+            9.8,
+            14.6
+          ],
+          "texture": "#rope"
+        },
+        "up": {
+          "uv": [
+            6.2,
+            6.2,
+            9.8,
+            9.8
+          ],
+          "texture": "#rope"
+        },
+        "down": {
+          "uv": [
+            6.2,
+            6.2,
+            9.8,
+            9.8
+          ],
+          "texture": "#rope"
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        7,
+        -0.02,
+        7
+      ],
+      "to": [
+        9,
+        0,
+        9
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ],
+          "texture": "#spruce_y"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

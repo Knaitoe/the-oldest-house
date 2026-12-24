@@ -155,6 +155,7 @@ public final class LiteraryRooms {
             case BORRASCA->ReadingStandBlock.of(ReadingStandBlock.Kind.TRAIL_RACK,Direction.SOUTH);
             case USHER->ReadingStandBlock.of(ReadingStandBlock.Kind.VAULT_REGISTER,Direction.SOUTH);
             case MAPPING_INTERIOR->ReadingStandBlock.of(ReadingStandBlock.Kind.FLOOR_PLAN,Direction.SOUTH);
+            case LAKE_HOUSE->ReadingStandBlock.of(ReadingStandBlock.Kind.RENTAL_LOG,Direction.EAST);
             default->Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.HAS_BOOK,true);};
     }
     private static Block wall(LabyrinthPlace p){return switch(p){case USHER->Blocks.DEEPSLATE_BRICKS;case MAPPING_INTERIOR,DEVILS_ROCK->LiteraryRegistry.SIDING.get();case CRIMSON_HALL->Blocks.POLISHED_BLACKSTONE_BRICKS;case MINIATURES,GHOSTS_SET,WHEEL->Blocks.CALCITE;case LAKE_HOUSE->LakeHouseRegistry.SIDING.get();case WINCHESTER->LiteraryRegistry.WINCHESTER_WALLPAPER.get();default->LiteraryRegistry.DARK_PANEL.get();};}

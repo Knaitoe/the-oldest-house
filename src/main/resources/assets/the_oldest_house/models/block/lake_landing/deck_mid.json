@@ -1,0 +1,285 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "log_end": "the_oldest_house:block/lake_landing/log_end",
+    "log_side": "the_oldest_house:block/lake_landing/log_side",
+    "logs": "the_oldest_house:block/lake_landing/logs",
+    "logs_wet": "the_oldest_house:block/lake_landing/logs_wet",
+    "particle": "the_oldest_house:block/lake_landing/log_end"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        10,
+        0
+      ],
+      "to": [
+        4,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12,
+            0,
+            16,
+            6
+          ],
+          "texture": "#log_end"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            4,
+            6
+          ],
+          "texture": "#log_end"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            6
+          ],
+          "texture": "#log_side"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            6
+          ],
+          "texture": "#log_side"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            4,
+            16
+          ],
+          "texture": "#logs"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            4,
+            16
+          ],
+          "texture": "#logs_wet"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        10,
+        0
+      ],
+      "to": [
+        8,
+        15.5,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            0.5,
+            12,
+            6.0
+          ],
+          "texture": "#log_end"
+        },
+        "south": {
+          "uv": [
+            4,
+            0.5,
+            8,
+            6.0
+          ],
+          "texture": "#log_end"
+        },
+        "east": {
+          "uv": [
+            0,
+            0.5,
+            16,
+            6.0
+          ],
+          "texture": "#log_side"
+        },
+        "west": {
+          "uv": [
+            0,
+            0.5,
+            16,
+            6.0
+          ],
+          "texture": "#log_side"
+        },
+        "up": {
+          "uv": [
+            4,
+            0,
+            8,
+            16
+          ],
+          "texture": "#logs"
+        },
+        "down": {
+          "uv": [
+            4,
+            0,
+            8,
+            16
+          ],
+          "texture": "#logs_wet"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        10,
+        0
+      ],
+      "to": [
+        12,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            0,
+            8,
+            6
+          ],
+          "texture": "#log_end"
+        },
+        "south": {
+          "uv": [
+            8,
+            0,
+            12,
+            6
+          ],
+          "texture": "#log_end"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            6
+          ],
+          "texture": "#log_side"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            6
+          ],
+          "texture": "#log_side"
+        },
+        "up": {
+          "uv": [
+            8,
+            0,
+            12,
+            16
+          ],
+          "texture": "#logs"
+        },
+        "down": {
+          "uv": [
+            8,
+            0,
+            12,
+            16
+          ],
+          "texture": "#logs_wet"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        10,
+        0
+      ],
+      "to": [
+        16,
+        15.7,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0.3,
+            4,
+            6.0
+          ],
+          "texture": "#log_end"
+        },
+        "south": {
+          "uv": [
+            12,
+            0.3,
+            16,
+            6.0
+          ],
+          "texture": "#log_end"
+        },
+        "east": {
+          "uv": [
+            0,
+            0.3,
+            16,
+            6.0
+          ],
+          "texture": "#log_side"
+        },
+        "west": {
+          "uv": [
+            0,
+            0.3,
+            16,
+            6.0
+          ],
+          "texture": "#log_side"
+        },
+        "up": {
+          "uv": [
+            12,
+            0,
+            16,
+            16
+          ],
+          "texture": "#logs"
+        },
+        "down": {
+          "uv": [
+            12,
+            0,
+            16,
+            16
+          ],
+          "texture": "#logs_wet"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

@@ -119,6 +119,21 @@
     "facing=west,kind=floor_plan": {
       "model": "the_oldest_house:block/reading_stand_floor_plan",
       "y": 270
+    },
+    "facing=north,kind=rental_log": {
+      "model": "the_oldest_house:block/lake_landing/rental_log"
+    },
+    "facing=east,kind=rental_log": {
+      "model": "the_oldest_house:block/lake_landing/rental_log",
+      "y": 90
+    },
+    "facing=south,kind=rental_log": {
+      "model": "the_oldest_house:block/lake_landing/rental_log",
+      "y": 180
+    },
+    "facing=west,kind=rental_log": {
+      "model": "the_oldest_house:block/lake_landing/rental_log",
+      "y": 270
     }
   }
 }

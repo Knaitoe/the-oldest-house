@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,part=mid": {
+      "model": "the_oldest_house:block/lake_landing/deck_mid"
+    },
+    "facing=east,part=mid": {
+      "model": "the_oldest_house:block/lake_landing/deck_mid",
+      "y": 90
+    },
+    "facing=south,part=mid": {
+      "model": "the_oldest_house:block/lake_landing/deck_mid",
+      "y": 180
+    },
+    "facing=west,part=mid": {
+      "model": "the_oldest_house:block/lake_landing/deck_mid",
+      "y": 270
+    },
+    "facing=north,part=lashed": {
+      "model": "the_oldest_house:block/lake_landing/deck_lashed"
+    },
+    "facing=east,part=lashed": {
+      "model": "the_oldest_house:block/lake_landing/deck_lashed",
+      "y": 90
+    },
+    "facing=south,part=lashed": {
+      "model": "the_oldest_house:block/lake_landing/deck_lashed",
+      "y": 180
+    },
+    "facing=west,part=lashed": {
+      "model": "the_oldest_house:block/lake_landing/deck_lashed",
+      "y": 270
+    },
+    "facing=north,part=end": {
+      "model": "the_oldest_house:block/lake_landing/deck_end"
+    },
+    "facing=east,part=end": {
+      "model": "the_oldest_house:block/lake_landing/deck_end",
+      "y": 90
+    },
+    "facing=south,part=end": {
+      "model": "the_oldest_house:block/lake_landing/deck_end",
+      "y": 180
+    },
+    "facing=west,part=end": {
+      "model": "the_oldest_house:block/lake_landing/deck_end",
+      "y": 270
+    }
+  }
+}

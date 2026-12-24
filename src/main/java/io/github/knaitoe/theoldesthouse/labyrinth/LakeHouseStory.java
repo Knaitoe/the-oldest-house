@@ -2,6 +2,7 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.*;
+import io.github.knaitoe.theoldesthouse.labyrinth.LakeHouseFittingBlock.Kind;
 import io.github.knaitoe.theoldesthouse.network.*;
 import java.util.*;
 import javax.annotation.Nullable;
@@ -34,7 +35,13 @@ public final class LakeHouseStory {
     private static final Map<UUID,Lift> LIFTS=new HashMap<>();
     private static final Set<UUID> VISION=new HashSet<>();
     private static final Map<UUID,BlockPos> VIEWS=new HashMap<>();
-    private record Touch(ServerPlayer reader,net.minecraft.server.level.ServerLevel level,BlockPos at,LakeHouseDress cue,long until){}
+    private record Touch(ServerPlayer reader,net.minecraft.server.level.ServerLevel level,List<BlockPos> cells,LakeHouseDress cue,long until){}
+    /** What a hand moves in the house: the piece is shown the other way it is drawn, to that reader alone, for as long as a look at it. */
+    private static final Set<Kind> MOVED=EnumSet.of(Kind.COATRACK,Kind.KEY_BOWL,Kind.BOOKCASE,Kind.BOOKS_LOW_A,Kind.BOOKS_LOW_B,Kind.BOOKS_HIGH_A,Kind.BOOKS_HIGH_B,Kind.POOL_TABLE,Kind.POOL_CUE,Kind.ISLAND,Kind.ISLAND_LEFT,Kind.ISLAND_MID,Kind.ISLAND_RIGHT,
+        Kind.BEAVER,Kind.WARDROBE,Kind.WARDROBE_HIGH,Kind.BED,Kind.BED_HEAD_LEFT,Kind.BED_HEAD_RIGHT,Kind.BED_FOOT_LEFT,Kind.BED_FOOT_RIGHT,Kind.SMALL_BED_HEAD,Kind.SMALL_BED_FOOT,Kind.HALF_DOOR,Kind.SAUNA_DOOR);
+    private static final Set<Kind> POOL=EnumSet.of(Kind.POOL_CORNER,Kind.POOL_SIDE,Kind.POOL_RACK_LEFT,Kind.POOL_RACK_RIGHT,Kind.POOL_CUE);
+    /** The cue ball as it lies on the table (tools/draw_lake_house_rooms.py) and at the rail: the near corner of it in its cell, and how big it is. */
+    private static final Vec3 LIES=new Vec3(5.35/16,12.4/16,7.35/16),RAIL=new Vec3(11.3/16,12.4/16,9.4/16);private static final float BALL=1.3F/16;
     private static final Map<UUID,Touch> TOUCHES=new HashMap<>();
     private LakeHouseStory(){}
     private static CompoundTag own(ServerPlayer p){return LiteraryVignettes.personal(LabyrinthData.get(p.server),p.getUUID(),LakeHouse.PLACE);}
@@ -70,6 +77,8 @@ public final class LakeHouseStory {
         if(own.getInt("T")%40!=5&&VIEWS.containsKey(p.getUUID()))return;
         VIEWS.put(p.getUUID(),b);
         for(var rel:LakeHouseInterior.LAMPS){var at=b.offset(rel);var state=p.serverLevel().getBlockState(at);if(state.is(LakeHouseRegistry.FITTING.get()))view(p,at,state.setValue(LakeHouseFittingBlock.LIT,own.getBoolean("Lit")));}
+        // 0.4.830: and the windows in the roof, by which the lit house is seen from the lake.
+        for(var rel:LakeHouse.SKYLIGHTS){var at=b.offset(rel);var state=p.serverLevel().getBlockState(at);if(state.is(LakeHouseRegistry.SKYLIGHT.get()))view(p,at,state.setValue(LakeSkylightBlock.LIT,own.getBoolean("Lit")));}
         var at=b.offset(LakeHouseInterior.PAINTING_AT);var state=p.serverLevel().getBlockState(at);
         if(state.is(LakeHouseRegistry.FITTING.get()))view(p,at,state.setValue(LakeHouseFittingBlock.LIT,own.getBoolean("PaintingFace")));
     }
@@ -87,7 +96,7 @@ public final class LakeHouseStory {
             String key="Dress"+i;var have=own.hasUUID(key)?p.serverLevel().getEntity(own.getUUID(key)):null;
             if(!(have instanceof LakeHouseDress d)||have.isRemoved()){
                 if(own.hasUUID(key)||!p.serverLevel().areEntitiesLoaded(new net.minecraft.world.level.ChunkPos(b.offset(-7+i*2,-18,-168)).toLong()))continue;
-                var d=display(p,b.offset(-7+i*2,-18,-168),LakeHouseFittingBlock.of(LakeHouseFittingBlock.Kind.DRESS,Direction.SOUTH));if(d!=null)own.putUUID(key,d.getUUID());
+                var d=display(p,b.offset(-7+i*2,-18,-168),LakeHouseFittingBlock.of(Kind.DRESS,Direction.SOUTH));if(d!=null)own.putUUID(key,d.getUUID());
             }else if(own.getInt("T")%10==5){d.shape(d.paintedState(),(float)Math.sin((own.getInt("T")+i*37)*.025)*.12F,(float)Math.sin((own.getInt("T")+i*19)*.012)*.07F);}
         }
         if(own.getBoolean("SawPool")&&!own.getBoolean("Lit")&&own.hasUUID("Dress2")&&p.serverLevel().getEntity(own.getUUID("Dress2")) instanceof LakeHouseDress black&&p.position().distanceToSqr(b.offset(LakeHouseInterior.POOL).getCenter())<64){
@@ -181,37 +190,67 @@ public final class LakeHouseStory {
         }
     }
     public static boolean click(ServerPlayer p,BlockPos b,BlockPos rel,CompoundTag own){
-        var at=b.offset(rel);var state=p.serverLevel().getBlockState(at);if(!state.is(LakeHouseRegistry.FITTING.get())||LakeHouse.empty(p))return false;
+        BlockPos at=b.offset(rel);var state=p.serverLevel().getBlockState(at);if(!state.is(LakeHouseRegistry.FITTING.get())||LakeHouse.empty(p))return false;
         var kind=state.getValue(LakeHouseFittingBlock.KIND);
-        if(kind==LakeHouseFittingBlock.Kind.CHAIR){
+        if(kind==Kind.CHAIR){
             if(p.getVehicle() instanceof LakeHouseSeat&&p.getVehicle().blockPosition().equals(b.offset(LakeHouseInterior.TABLE_PLACE))){p.stopRiding();return true;}
             if(!p.serverLevel().getEntitiesOfClass(LakeHouseSeat.class,new net.minecraft.world.phys.AABB(at).inflate(.2),q->!q.getPassengers().isEmpty()).isEmpty()){p.displayClientMessage(Component.literal("Someone is already sitting there."),true);return true;}
             var seat=LakeHouseRegistry.SEAT.get().create(p.serverLevel());if(seat!=null){seat.moveTo(at.getX()+.5,at.getY()+.1,at.getZ()+.5);if(p.serverLevel().addFreshEntity(seat))p.startRiding(seat);}
-            p.displayClientMessage(Component.literal("The chair is dry. Air catches in your lungs."),true);return true;
+            p.displayClientMessage(Component.literal(found(kind,false)),true);return true;
         }
+        boolean wardrobe=kind==Kind.WARDROBE||kind==Kind.WARDROBE_HIGH;
         // Before the visit with the tanks it is a wardrobe like the others.
-        if(kind==LakeHouseFittingBlock.Kind.WARDROBE&&own.getInt("Visit")>=3&&LakeHouseInterior.WARDROBE_CELLS.contains(rel)){
+        if(wardrobe&&own.getInt("Visit")>=3&&LakeHouseInterior.WARDROBE_CELLS.contains(rel)){
             LakeHouseInterior.wardrobe(p.serverLevel(),b,false);own.putBoolean("ClosetOpened",true);p.displayClientMessage(Component.literal("The wardrobe swings away. Marks run down the stair behind it."),true);return true;
         }
-        String line=switch(kind){
-            case COATRACK->"The hooks turn. Nothing hanging here ever dries.";case KEY_BOWL->"The keys slide together with a small, ordinary sound.";
-            case BULB,LAMP->own.getBoolean("Lit")?"The switch clicks. The light stays on.":"The switch clicks. The glass stays dark.";
-            case ASH_TRAY->"Ash lies loose in the tray. None of it lifts into the water.";case BOOKCASE->"The covers open. The pages stay flat, even underwater.";
-            case POOL_TABLE->"You nudge the cue ball. It rolls to the rail and stops.";case PAINTING->"The still life has turned toward you.";
-            case BEAVER->"A porcelain beaver. A little pepper falls and lies on the counter.";case ISLAND->"The drawer opens without swelling. There are spoons inside.";
-            case WARDROBE->"A dress turns, slowly, without a current.";case BED->"The quilt settles where you touched it. You don't lie down.";
-            case SAUNA_BENCH,SAUNA_DOOR->"Warm wood. Steam, inside the water.";case HALF_DOOR->"Only the left half remains. It swings without a sound.";
-            case CANDLE,HEARTH->"The flame keeps burning under the water.";case TABLE->"One more place is set than the people who came.";
-            default->"It stays exactly where somebody left it.";};
-        if(kind==LakeHouseFittingBlock.Kind.PAINTING)own.putBoolean("PaintingFace",true);
-        if(java.util.EnumSet.of(LakeHouseFittingBlock.Kind.COATRACK,LakeHouseFittingBlock.Kind.KEY_BOWL,LakeHouseFittingBlock.Kind.BOOKCASE,LakeHouseFittingBlock.Kind.POOL_TABLE,LakeHouseFittingBlock.Kind.ISLAND,LakeHouseFittingBlock.Kind.BEAVER,LakeHouseFittingBlock.Kind.WARDROBE,LakeHouseFittingBlock.Kind.BED,LakeHouseFittingBlock.Kind.HALF_DOOR,LakeHouseFittingBlock.Kind.SAUNA_DOOR).contains(kind)){
-            releaseTouch(p.getUUID());view(p,at,state.setValue(LakeHouseFittingBlock.LIT,true));LakeHouseDress cue=null;
-            if(kind==LakeHouseFittingBlock.Kind.POOL_TABLE){cue=display(p,at,Blocks.SNOW_BLOCK.defaultBlockState());if(cue!=null)cue.small(Blocks.SNOW_BLOCK.defaultBlockState(),.375F,.8125F,.6875F,.0625F);}
-            TOUCHES.put(p.getUUID(),new Touch(p,p.serverLevel(),at.immutable(),cue,p.level().getGameTime()+40));
-            if(kind==LakeHouseFittingBlock.Kind.BEAVER)p.serverLevel().sendParticles(p,net.minecraft.core.particles.ParticleTypes.ASH,true,at.getX()+.5,at.getY()+.1,at.getZ()+.2,3,.06,0,.08,0);
+        if(kind==Kind.PAINTING)own.putBoolean("PaintingFace",true);
+        // Wherever a hand comes down on the pool table, it is the ball that moves.
+        if(POOL.contains(kind)){at=b.offset(LakeHouseInterior.CUE_BALL);state=p.serverLevel().getBlockState(at);}
+        if(MOVED.contains(kind)||POOL.contains(kind)&&LakeHouseFittingBlock.is(state,Kind.POOL_CUE)){
+            releaseTouch(p.getUUID());var cells=new ArrayList<BlockPos>(List.of(at.immutable()));
+            if(wardrobe){var half=kind==Kind.WARDROBE?at.above():at.below();if(LakeHouseFittingBlock.is(p.serverLevel().getBlockState(half),kind==Kind.WARDROBE?Kind.WARDROBE_HIGH:Kind.WARDROBE))cells.add(half);}
+            for(var c:cells)view(p,c,p.serverLevel().getBlockState(c).setValue(LakeHouseFittingBlock.LIT,true));
+            LakeHouseDress cue=null;if(LakeHouseFittingBlock.is(state,Kind.POOL_CUE)){cue=display(p,at,Blocks.SNOW_BLOCK.defaultBlockState());if(cue!=null)roll(cue,0);}
+            TOUCHES.put(p.getUUID(),new Touch(p,p.serverLevel(),List.copyOf(cells),cue,p.level().getGameTime()+40));
+            if(kind==Kind.BEAVER)p.serverLevel().sendParticles(p,net.minecraft.core.particles.ParticleTypes.ASH,true,at.getX()+.5,at.getY()+.1,at.getZ()+.2,3,.06,0,.08,0);
         }
-        p.displayClientMessage(Component.literal(line),true);ThreeFingers.hear(p,kind==LakeHouseFittingBlock.Kind.POOL_TABLE?SoundEvents.WOOD_HIT:SoundEvents.WOODEN_BUTTON_CLICK_ON,at,.4F,.8F);return true;
+        p.displayClientMessage(Component.literal(found(kind,own.getBoolean("Lit"))),true);
+        ThreeFingers.hear(p,switch(kind){
+            case POOL_TABLE,POOL_CORNER,POOL_SIDE,POOL_RACK_LEFT,POOL_RACK_RIGHT,POOL_CUE->SoundEvents.WOOD_HIT;case BOOKCASE,BOOKS_LOW_A,BOOKS_LOW_B,BOOKS_HIGH_A,BOOKS_HIGH_B->SoundEvents.BOOK_PAGE_TURN;
+            case SOFA,SOFA_LEFT,SOFA_MID,SOFA_RIGHT,ARMCHAIR,STOOL,BED,BED_HEAD_LEFT,BED_HEAD_RIGHT,BED_FOOT_LEFT,BED_FOOT_RIGHT,SMALL_BED_HEAD,SMALL_BED_FOOT,LOUNGER_HEAD,LOUNGER_FOOT,
+                CURTAIN_LOW_LEFT,CURTAIN_LOW_RIGHT,CURTAIN_HIGH_LEFT,CURTAIN_HIGH_RIGHT->SoundEvents.WOOL_HIT;
+            default->SoundEvents.WOODEN_BUTTON_CLICK_ON;},at,.4F,.8F);
+        return true;
     }
+    /** The cue ball, on its way to the rail as a ball rolls that has not been hit hard. */
+    private static void roll(LakeHouseDress cue,float t){
+        double on=1-(1-Math.min(1,t*1.6))*(1-Math.min(1,t*1.6));var at=LIES.lerp(RAIL,on);cue.small(Blocks.SNOW_BLOCK.defaultBlockState(),(float)at.x,(float)at.y,(float)at.z,BALL);
+    }
+    /** What a hand on a piece of the drowned house finds. */
+    private static String found(Kind kind,boolean lit){return switch(kind){
+        case COATRACK->"The hooks turn. Nothing hanging here ever dries.";case KEY_BOWL->"The keys slide together with a small, ordinary sound.";
+        case BULB,LAMP->lit?"The switch clicks. The light stays on.":"The switch clicks. The glass stays dark.";
+        case ASH_TRAY->"Ash lies loose in the tray. None of it lifts into the water.";case BOOKCASE,BOOKS_LOW_A,BOOKS_LOW_B,BOOKS_HIGH_A,BOOKS_HIGH_B->"The covers open. The pages stay flat, even underwater.";
+        case POOL_TABLE,POOL_CORNER,POOL_SIDE,POOL_RACK_LEFT,POOL_RACK_RIGHT,POOL_CUE->"You nudge the cue ball. It rolls to the rail and stops.";case PAINTING->"The still life has turned toward you.";
+        case BEAVER->"A porcelain beaver. A little pepper falls and lies on the counter.";case ISLAND,ISLAND_LEFT,ISLAND_MID,ISLAND_RIGHT->"The drawer opens without swelling. There are spoons inside.";
+        case WARDROBE,WARDROBE_HIGH->"A dress turns, slowly, without a current.";
+        case BED,BED_HEAD_LEFT,BED_HEAD_RIGHT,BED_FOOT_LEFT,BED_FOOT_RIGHT,SMALL_BED_HEAD,SMALL_BED_FOOT->"The quilt settles where you touched it. You don't lie down.";
+        case SAUNA_BENCH,SAUNA_DOOR->"Warm wood. Steam, inside the water.";case HALF_DOOR->"Only the left half remains. It swings without a sound.";
+        case CANDLE,HEARTH->"The flame keeps burning under the water.";case DINING_CORNER,DINING_SIDE,DINING_LAID->"One more place is set than the people who came.";
+        case TABLE->"A comb in the drawer, two buttons and a thimble.";case HALL_TABLE->"Gloves in the drawer, laid in pairs.";case CLOCK_LOW,CLOCK_HIGH->"Three o'clock. The pendulum hangs straight down.";
+        case MIRROR->"The silver has gone at the edges. What is left is enough for a face.";case PICTURE_A->"A lake, painted from the middle of it.";case PICTURE_B->"A canoe, and nobody in it.";
+        case PICTURE_C->"Somebody cut out of black paper. There is no name under it.";case SIDEBOARD_LEFT,SIDEBOARD,SIDEBOARD_RIGHT->"The glasses stand the right way up, full to the brim.";
+        case DESK_LEFT,DESK,DESK_RIGHT->"The ink has stayed in its well.";case DESK_CHAIR->"It turns a quarter round and stops.";case GLOBE->"It turns once. You can't find the lake on it.";
+        case SOFA,SOFA_LEFT,SOFA_MID,SOFA_RIGHT,ARMCHAIR,STOOL->"The cushion goes down under your hand and comes back up.";case MANTEL_LEFT,MANTEL,MANTEL_RIGHT->"The clock on the mantel says the same as the one in the hall.";
+        case LOG_BASKET->"Split birch. None of it floats.";case CUE_RACK->"Four cues, and a place for a fifth.";case COUNTER_DOOR,COUNTER_DRAWERS->"Cups behind the door, hung by their handles.";
+        case SINK->"You turn the tap. What comes out is warmer than the lake.";case CUPBOARD->"Plates, stacked by size.";case RANGE_LEFT,RANGE_RIGHT->"The coals behind the door are still red. The kettle is full.";case ICEBOX_LOW,ICEBOX_HIGH->"It is colder inside than the lake.";
+        case TOY_CHEST->"The boat on the lid stays where it is. It was made to float.";case TOY_SHELF->"A bear, a drum, some blocks. None of them has drifted.";case ROCKING_HORSE->"It rocks twice and comes to rest.";
+        case BANISTER->"The rail is smooth where a hand would go.";case TRUNK->"Blankets, folded small.";case CARTONS->"Something shifts inside and settles.";case CRADLE->"It tips, and comes level.";case FRAMES->"They have been turned to the wall.";
+        case MARKS_A,MARKS_B,MARKS_C->"A chalk line, and beside it a date you can't make out.";case SAUNA_STOVE->"The stones are hot. The water over them shakes.";case SAUNA_BUCKET->"The ladle is in the bucket, and so is the lake.";
+        case POOL_LADDER->"The rungs are warm, and warmer further down.";case LOUNGER_HEAD,LOUNGER_FOOT->"A towel, folded in three.";
+        case CURTAIN_LOW_LEFT,CURTAIN_LOW_RIGHT,CURTAIN_HIGH_LEFT,CURTAIN_HIGH_RIGHT->"The curtain hangs straight, as if there were air.";
+        case CHAIR->"The chair is dry. Air catches in your lungs.";case RED_RUNNER,DRESS->"It stays exactly where somebody left it.";
+    };}
     public static void talk(ServerPlayer p,LiteraryActor a,CompoundTag own){
         if(LiteraryActor.lakePartner(a.role()))LakeHouseTess.talk(p,a,own);
         else if(a.role()==LiteraryActor.LAKE_WAX&&own.getBoolean("HelloStage")&&own.getBoolean("Lit")&&!own.getBoolean("Ready"))complete(p,own,LakeHouse.SAID_HELLO);
@@ -236,10 +275,10 @@ public final class LakeHouseStory {
             if(empty){target=LakeHouse.emptyBase(p.server);if(target==null)return;IndianLakeRooms.keepLoaded(p.serverLevel(),target,LabyrinthPlace.LAKE_HOUSE_EMPTY);
                 if(!LabyrinthBuilder.isPlaceReady(LabyrinthData.get(p.server),LabyrinthPlace.LAKE_HOUSE_EMPTY)||!Chunks.column(p.serverLevel(),target))return;}
             // 0.4.156: a reader in Tess's place comes up beside their diver.
-            // 0.4.830: on the raft, turned to what they are told of: the lit house under its south edge, or the east, where it is getting light.
+            // 0.4.830: on the raft, turned to what they are told of: the lit house under its west edge, or the east, where it is getting light.
             boolean side=own.getBoolean(LakeHousePairs.SIDE),lit=LakeHouse.LEFT_THE_LIGHTS_ON.equals(own.getString("Outcome"));
-            var at=empty?Vec3.atBottomCenterOf(target.offset(LakeHouse.DOCK_END.above().east(side?1:0))):Vec3.atBottomCenterOf(target.offset(LakeHouse.RAFT.offset(side?-1:lit?0:1,1,lit?1:0)));
-            p.teleportTo(p.serverLevel(),at.x,at.y,at.z,empty?180:lit?0:-90,lit?42:empty?10:0);p.setDeltaMovement(Vec3.ZERO);p.resetFallDistance();LakeHouseDive.setAir(p,p.getMaxAirSupply());
+            var at=empty?Vec3.atBottomCenterOf(target.offset(LakeHouse.DOCK_END.above().east(side?1:0))):lit?Vec3.atLowerCornerOf(target).add(side?LakeHouse.BESIDE_THEM:LakeHouse.LOOKING_DOWN):Vec3.atBottomCenterOf(target.offset(LakeHouse.RAFT.offset(side?-1:1,1,0)));
+            p.teleportTo(p.serverLevel(),at.x,at.y,at.z,empty?180:lit?LakeHouse.WESTWARD:-90,lit?LakeHouse.DOWNWARD:empty?10:0);p.setDeltaMovement(Vec3.ZERO);p.resetFallDistance();LakeHouseDive.setAir(p,p.getMaxAirSupply());
             dismiss(p,own);LakeHouseTess.wake(p,target,own);own.putBoolean("FinishMoved",true);
             p.displayClientMessage(Component.literal(own.getBoolean(LakeHousePairs.SIDE)?LakeHousePairs.surfaced(own):empty?"You come up into an empty lake. There is no roof beneath the water.":LakeHouse.STAYED.equals(own.getString("Outcome"))?"You wake on the raft. It feels like dawn. Your place is still set below.":"From the raft you can still see it, lit all the way down."),false);
         }
@@ -262,7 +301,7 @@ public final class LakeHouseStory {
         if(d!=null){view(p,e.getPos(),Blocks.WATER.defaultBlockState());LIFTS.put(p.getUUID(),new Lift(p,e.getPos().immutable(),state,d,now+40));}LiteraryVignettes.save(data,holder,LakeHouse.PLACE,own);
     }
     private static void releaseLift(UUID id){var lift=LIFTS.remove(id);if(lift==null)return;lift.display().discard();if(lift.reader().connection!=null&&Chunks.column(lift.reader().serverLevel(),lift.at()))view(lift.reader(),lift.at(),lift.reader().serverLevel().getBlockState(lift.at()));}
-    private static void releaseTouch(UUID id){var a=TOUCHES.remove(id);if(a==null)return;if(a.cue()!=null)a.cue().discard();if(a.reader().serverLevel()==a.level()&&Chunks.column(a.level(),a.at()))view(a.reader(),a.at(),a.level().getBlockState(a.at()));}
+    private static void releaseTouch(UUID id){var a=TOUCHES.remove(id);if(a==null)return;if(a.cue()!=null)a.cue().discard();if(a.reader().serverLevel()==a.level())for(var c:a.cells())if(Chunks.column(a.level(),c))view(a.reader(),c,a.level().getBlockState(c));}
     /**
      * A real morning wake at home, once: in a bed of their own (HomeBed), which the footprints then lead to. Footsteps and dripping
      * are sent only to the reader; no home blocks change.
@@ -276,11 +315,11 @@ public final class LakeHouseStory {
     }
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){
         long now=e.getServer().overworld().getGameTime();
-        for(var entry:new ArrayList<>(TOUCHES.entrySet())){var a=entry.getValue();if(!a.reader().isAlive()||a.reader().serverLevel()!=a.level()||!LakeHouse.inside(a.reader())||a.level().getGameTime()>=a.until()){releaseTouch(entry.getKey());continue;}if(a.cue()!=null){float t=1-(a.until()-a.level().getGameTime())/40F;a.cue().small(Blocks.SNOW_BLOCK.defaultBlockState(),.375F,.8125F,.6875F+Math.min(1,t*2)*.25F,.0625F);}}
+        for(var entry:new ArrayList<>(TOUCHES.entrySet())){var a=entry.getValue();if(!a.reader().isAlive()||a.reader().serverLevel()!=a.level()||!LakeHouse.inside(a.reader())||a.level().getGameTime()>=a.until()){releaseTouch(entry.getKey());continue;}if(a.cue()!=null)roll(a.cue(),1-(a.until()-a.level().getGameTime())/40F);}
         for(var entry:new ArrayList<>(LIFTS.entrySet())){var lift=entry.getValue();var p=lift.reader();if(p.level().getGameTime()>=lift.until()||!p.isAlive()||!LakeHouse.inside(p)){releaseLift(entry.getKey());continue;}
             float t=(40-(lift.until()-p.level().getGameTime()))/40F;lift.display().shape(lift.original(),(float)Math.sin(t*Math.PI)*.45F,(float)Math.sin(t*Math.PI*2)*.32F);}
         for(var p:e.getServer().getPlayerList().getPlayers()){
-            if(!LakeHouse.inside(p)){releaseVision(p);var b=VIEWS.remove(p.getUUID());if(b!=null&&p.serverLevel().dimension()==HouseDimensions.OUTSIDE)for(var rel:LakeHouseInterior.LAMPS){var at=b.offset(rel);if(Chunks.column(p.serverLevel(),at))view(p,at,p.serverLevel().getBlockState(at));}}
+            if(!LakeHouse.inside(p)){releaseVision(p);var b=VIEWS.remove(p.getUUID());if(b!=null&&p.serverLevel().dimension()==HouseDimensions.OUTSIDE)for(var lights:List.of(LakeHouseInterior.LAMPS,LakeHouse.SKYLIGHTS))for(var rel:lights){var at=b.offset(rel);if(Chunks.column(p.serverLevel(),at))view(p,at,p.serverLevel().getBlockState(at));}}
             if(now%5!=0)continue;var own=own(p);int t=own.getInt("HomeSteps");if(t>0&&p.level().dimension()==net.minecraft.world.level.Level.OVERWORLD){
                 var bed=own.contains("HomeBed")?BlockPos.of(own.getLong("HomeBed")):io.github.knaitoe.theoldesthouse.opening.HomeBed.of(p).orElse(p.blockPosition());var door=bed;
                 double nearest=Double.MAX_VALUE;

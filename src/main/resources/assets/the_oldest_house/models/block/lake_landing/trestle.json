@@ -1,0 +1,924 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "spruce_end": "the_oldest_house:block/lake_landing/spruce_end",
+    "spruce_x": "the_oldest_house:block/lake_landing/spruce_x",
+    "spruce_y": "the_oldest_house:block/lake_landing/spruce_y",
+    "particle": "the_oldest_house:block/lake_landing/spruce_end"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        13.4,
+        6.6
+      ],
+      "to": [
+        15,
+        16,
+        9.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            0,
+            15,
+            2.6
+          ],
+          "texture": "#spruce_x"
+        },
+        "south": {
+          "uv": [
+            1,
+            0,
+            15,
+            2.6
+          ],
+          "texture": "#spruce_x"
+        },
+        "east": {
+          "uv": [
+            6.6,
+            0,
+            9.4,
+            2.6
+          ],
+          "texture": "#spruce_end"
+        },
+        "west": {
+          "uv": [
+            6.6,
+            0,
+            9.4,
+            2.6
+          ],
+          "texture": "#spruce_end"
+        },
+        "up": {
+          "uv": [
+            1,
+            6.6,
+            15,
+            9.4
+          ],
+          "texture": "#spruce_x"
+        },
+        "down": {
+          "uv": [
+            1,
+            6.6,
+            15,
+            9.4
+          ],
+          "texture": "#spruce_x"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        5.6,
+        7.3
+      ],
+      "to": [
+        13,
+        7.2,
+        8.7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            8.8,
+            13,
+            10.4
+          ],
+          "texture": "#spruce_x"
+        },
+        "south": {
+          "uv": [
+            3,
+            8.8,
+            13,
+            10.4
+          ],
+          "texture": "#spruce_x"
+        },
+        "east": {
+          "uv": [
+            7.3,
+            8.8,
+            8.7,
+            10.4
+          ],
+          "texture": "#spruce_x"
+        },
+        "west": {
+          "uv": [
+            7.3,
+            8.8,
+            8.7,
+            10.4
+          ],
+          "texture": "#spruce_x"
+        },
+        "up": {
+          "uv": [
+            3,
+            7.3,
+            13,
+            8.7
+          ],
+          "texture": "#spruce_x"
+        },
+        "down": {
+          "uv": [
+            3,
+            7.3,
+            13,
+            8.7
+          ],
+          "texture": "#spruce_x"
+        }
+      }
+    },
+    {
+      "from": [
+        2.2,
+        -0.2,
+        7.2
+      ],
+      "to": [
+        3.8,
+        14.2,
+        8.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.2,
+            1.6,
+            13.8,
+            16.0
+          ],
+          "texture": "#spruce_y"
+        },
+        "south": {
+          "uv": [
+            2.2,
+            1.6,
+            3.8,
+            16.0
+          ],
+          "texture": "#spruce_y"
+        },
+        "east": {
+          "uv": [
+            7.2,
+            1.6,
+            8.8,
+            16.0
+          ],
+          "texture": "#spruce_y"
+        },
+        "west": {
+          "uv": [
+            7.2,
+            1.6,
+            8.8,
+            16.0
+          ],
+          "texture": "#spruce_y"
+        },
+        "up": {
+          "uv": [
+            2.2,
+            7.2,
+            3.8,
+            8.8
+          ],
+          "texture": "#spruce_y"
+        },
+        "down": {
+          "uv": [
+            2.2,
+            7.2,
+            3.8,
+            8.8
+          ],
+          "texture": "#spruce_y"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          14,
+          8
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        2.2,
+        -0.2,
+        7.2
+      ],
+      "to": [
+        3.8,
+        14.2,
+        8.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.2,
+            1.6,
+            13.8,
+            16.0
+          ],
+          "texture": "#spruce_y"
+        },
+        "south": {
+          "uv": [
+            2.2,
+            1.6,
+            3.8,
+            16.0
+          ],
+          "texture": "#spruce_y"
+        },
+        "east": {
+          "uv": [
+            7.2,
+            1.6,
+            8.8,
+            16.0
+          ],
+          "texture": "#spruce_y"
+        },
+        "west": {
+          "uv": [
+            7.2,
+            1.6,
+            8.8,
+            16.0
+          ],
+          "texture": "#spruce_y"
+        },
+        "up": {
+          "uv": [
+            2.2,
+            7.2,
+            3.8,
+            8.8
+          ],
+          "texture": "#spruce_y"
+        },
+        "down": {
+          "uv": [
+            2.2,
+            7.2,
+            3.8,
+            8.8
+          ],
+          "texture": "#spruce_y"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          14,
+          8
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        12.2,
+        -0.2,
+        7.2
+      ],
+      "to": [
+        13.8,
+        14.2,
+        8.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.2,
+            1.6,
+            3.8,
+            16.0
+          ],
+          "texture": "#spruce_y"
+        },
+        "south": {
+          "uv": [
+            12.2,
+            1.6,
+            13.8,
+            16.0
+          ],
+          "texture": "#spruce_y"
+        },
+        "east": {
+          "uv": [
+            7.2,
+            1.6,
+            8.8,
+            16.0
+          ],
+          "texture": "#spruce_y"
+        },
+        "west": {
+          "uv": [
+            7.2,
+            1.6,
+            8.8,
+            16.0
+          ],
+          "texture": "#spruce_y"
+        },
+        "up": {
+          "uv": [
+            12.2,
+            7.2,
+            13.8,
+            8.8
+          ],
+          "texture": "#spruce_y"
+        },
+        "down": {
+          "uv": [
+            12.2,
+            7.2,
+            13.8,
+            8.8
+          ],
+          "texture": "#spruce_y"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          14,
+          8
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        12.2,
+        -0.2,
+        7.2
+      ],
+      "to": [
+        13.8,
+        14.2,
+        8.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.2,
+            1.6,
+            3.8,
+            16.0
+          ],
+          "texture": "#spruce_y"
+        },
+        "south": {
+          "uv": [
+            12.2,
+            1.6,
+            13.8,
+            16.0
+          ],
+          "texture": "#spruce_y"
+        },
+        "east": {
+          "uv": [
+            7.2,
+            1.6,
+            8.8,
+            16.0
+          ],
+          "texture": "#spruce_y"
+        },
+        "west": {
+          "uv": [
+            7.2,
+            1.6,
+            8.8,
+            16.0
+          ],
+          "texture": "#spruce_y"
+        },
+        "up": {
+          "uv": [
+            12.2,
+            7.2,
+            13.8,
+            8.8
+          ],
+          "texture": "#spruce_y"
+        },
+        "down": {
+          "uv": [
+            12.2,
+            7.2,
+            13.8,
+            8.8
+          ],
+          "texture": "#spruce_y"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          14,
+          8
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        3.8,
+        -0.2,
+        7.2
+      ],
+      "to": [
+        3.82,
+        14.2,
+        8.8
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          14,
+          8
+        ],
+        "axis": "x",
+        "angle": -22.5
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            7.2,
+            1.6,
+            8.8,
+            16.0
+          ],
+          "texture": "#spruce_y"
+        },
+        "down": {
+          "texture": "#spruce_y",
+          "uv": [
+            3.8,
+            7.2,
+            3.78,
+            8.8
+          ]
+        },
+        "south": {
+          "texture": "#spruce_y",
+          "uv": [
+            3.8,
+            1.6,
+            3.78,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        2.18,
+        -0.2,
+        7.2
+      ],
+      "to": [
+        2.2,
+        14.2,
+        8.8
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          14,
+          8
+        ],
+        "axis": "x",
+        "angle": -22.5
+      },
+      "faces": {
+        "west": {
+          "uv": [
+            7.2,
+            1.6,
+            8.8,
+            16.0
+          ],
+          "texture": "#spruce_y"
+        },
+        "down": {
+          "texture": "#spruce_y",
+          "uv": [
+            2.22,
+            7.2,
+            2.2,
+            8.8
+          ]
+        },
+        "south": {
+          "texture": "#spruce_y",
+          "uv": [
+            2.22,
+            1.6,
+            2.2,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        13.8,
+        -0.2,
+        7.2
+      ],
+      "to": [
+        13.82,
+        14.2,
+        8.8
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          14,
+          8
+        ],
+        "axis": "x",
+        "angle": -22.5
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            7.2,
+            1.6,
+            8.8,
+            16.0
+          ],
+          "texture": "#spruce_y"
+        },
+        "down": {
+          "texture": "#spruce_y",
+          "uv": [
+            13.8,
+            7.2,
+            13.78,
+            8.8
+          ]
+        },
+        "south": {
+          "texture": "#spruce_y",
+          "uv": [
+            13.8,
+            1.6,
+            13.78,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        12.18,
+        -0.2,
+        7.2
+      ],
+      "to": [
+        12.2,
+        14.2,
+        8.8
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          14,
+          8
+        ],
+        "axis": "x",
+        "angle": -22.5
+      },
+      "faces": {
+        "west": {
+          "uv": [
+            7.2,
+            1.6,
+            8.8,
+            16.0
+          ],
+          "texture": "#spruce_y"
+        },
+        "down": {
+          "texture": "#spruce_y",
+          "uv": [
+            12.22,
+            7.2,
+            12.2,
+            8.8
+          ]
+        },
+        "south": {
+          "texture": "#spruce_y",
+          "uv": [
+            12.22,
+            1.6,
+            12.2,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        3.8,
+        14.2,
+        8.08284
+      ],
+      "to": [
+        3.82,
+        14.2,
+        8.8
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          14,
+          8
+        ],
+        "axis": "x",
+        "angle": -22.5
+      },
+      "faces": {
+        "up": {
+          "texture": "#spruce_y",
+          "uv": [
+            3.8,
+            8.08284,
+            3.78,
+            8.8
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        3.8,
+        -0.2,
+        7.2
+      ],
+      "to": [
+        3.82,
+        12.01863,
+        7.2
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          14,
+          8
+        ],
+        "axis": "x",
+        "angle": -22.5
+      },
+      "faces": {
+        "north": {
+          "texture": "#spruce_y",
+          "uv": [
+            12.22,
+            3.78137,
+            12.2,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        2.18,
+        14.2,
+        8.08284
+      ],
+      "to": [
+        2.2,
+        14.2,
+        8.8
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          14,
+          8
+        ],
+        "axis": "x",
+        "angle": -22.5
+      },
+      "faces": {
+        "up": {
+          "texture": "#spruce_y",
+          "uv": [
+            2.22,
+            8.08284,
+            2.2,
+            8.8
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        2.18,
+        -0.2,
+        7.2
+      ],
+      "to": [
+        2.2,
+        12.01863,
+        7.2
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          14,
+          8
+        ],
+        "axis": "x",
+        "angle": -22.5
+      },
+      "faces": {
+        "north": {
+          "texture": "#spruce_y",
+          "uv": [
+            13.8,
+            3.78137,
+            13.78,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        13.8,
+        14.2,
+        8.08284
+      ],
+      "to": [
+        13.82,
+        14.2,
+        8.8
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          14,
+          8
+        ],
+        "axis": "x",
+        "angle": -22.5
+      },
+      "faces": {
+        "up": {
+          "texture": "#spruce_y",
+          "uv": [
+            13.8,
+            8.08284,
+            13.78,
+            8.8
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        13.8,
+        -0.2,
+        7.2
+      ],
+      "to": [
+        13.82,
+        12.01863,
+        7.2
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          14,
+          8
+        ],
+        "axis": "x",
+        "angle": -22.5
+      },
+      "faces": {
+        "north": {
+          "texture": "#spruce_y",
+          "uv": [
+            2.22,
+            3.78137,
+            2.2,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        12.18,
+        14.2,
+        8.08284
+      ],
+      "to": [
+        12.2,
+        14.2,
+        8.8
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          14,
+          8
+        ],
+        "axis": "x",
+        "angle": -22.5
+      },
+      "faces": {
+        "up": {
+          "texture": "#spruce_y",
+          "uv": [
+            12.22,
+            8.08284,
+            12.2,
+            8.8
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        12.18,
+        -0.2,
+        7.2
+      ],
+      "to": [
+        12.2,
+        12.01863,
+        7.2
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          14,
+          8
+        ],
+        "axis": "x",
+        "angle": -22.5
+      },
+      "faces": {
+        "north": {
+          "texture": "#spruce_y",
+          "uv": [
+            3.8,
+            3.78137,
+            3.78,
+            16
+          ]
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}
