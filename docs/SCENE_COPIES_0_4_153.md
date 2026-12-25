@@ -74,7 +74,7 @@ The server setting `sceneCopies` (in the House's configuration, beside the encou
 ## Where copies stand and how they are built
 
 - **Place.** Copies stand a million blocks west of the House, in the same dimension and at the same height as their original. Each further copy of a scene is another 65,536 blocks west. Both distances are wider than the whole slot grid, so no copy can overlap another scene, and readers in different copies are far out of each other's sight.
-- **Construction.** One copy is built at a time, in bounded slices, with chunk tickets held only while it is built. Every stage resumes from a saved cursor after a restart. The copy is built the way the original was:
+- **Construction.** One copy is built at a time, in bounded slices, with chunk tickets held only while it is built. The copy is built the way the original was, by the same code, and one that a stop of the server cuts short is cleared and gone through again from the beginning, as an original is ([0.4.835](BUILT_A_LITTLE_AT_A_TIME_0_4_835.md)):
   - an interior copy's slot is filled solid first, a few columns a tick;
   - the scene's own builder carves it;
   - the original's finishing passes (polish, composition, review and dressing) dress it. They run against the House origin shifted by exactly the copy's offset, so each pass's once-only checkpoint is the copy's own and never touches the original's.

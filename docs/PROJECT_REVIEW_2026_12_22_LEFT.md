@@ -2,7 +2,8 @@
 
 The faults the review of 22 December ([the page](PROJECT_REVIEW_2026_12_22.md)) confirmed and 0.4.826 did not mend. Take a line out when it is mended. Line
 numbers are as of the review and will drift. 0.4.827 took 59 lines out ([the furniture](DECOR_0_4_827.md), [the sky](SKY_0_4_827.md)).
-0.4.830 took 22 ([the version](TOGETHER_0_4_830.md)), 0.4.832 three ([the cabin](OLD_CABIN_0_4_832.md)), 0.4.834 eight ([the log](RELEASE_LOG.md)).
+0.4.830 took 22 ([the version](TOGETHER_0_4_830.md)), 0.4.832 three ([the cabin](OLD_CABIN_0_4_832.md)), 0.4.834 eight ([the log](RELEASE_LOG.md)),
+0.4.835 five ([the building](BUILT_A_LITTLE_AT_A_TIME_0_4_835.md)).
 
 ## In the code and the words
 
@@ -11,7 +12,6 @@ The worst first.
 - The pieces and keepsakes a finished story gives are named by raw code ids: "Crt", "Tty", "Pu front l", "Sign bl", "Batt", " peeled". (`labyrinth/StoryPieces.java`, 159) Add piece.the_oldest_house.<block>.<kind> entries for these kinds: "Television", "Teleprinter", "Battery light", "Sofa, left end"/"Sofa, right end", "Sideboard, left", "Pickup, front left", "Pickup, wheel", "Roadhouse sign, top left", "Main street sign: sheriff, left", "Toilet paper holder", "Medicine cabinet", "Tires", "Louver", "Loudspeaker", "Peeled tape", "Ward glass", "Crack".
 - Twenty-five older stories print their rule or their solution in chat the moment their paper is read. (`labyrinth/LiteraryVignettes.java`, 277) Return null for these places, or keep only the part that points: Lookout "The binder is on the desk."; Work Print "There is a rental card on the counter."; Polybius "The black cabinet keeps no table."; Deer Road "There is a triangle in the trunk."; Vacant "The van is at the curb."; Last Swimmer "The cover is still on its reel."; the other nineteen null (Feet Up, Dare, Lookout, Deer Road, the pool and others already have their rules on a paper in the room).
 - Lines in the House's own voice speak in game controls, server words and quest instructions. (`labyrinth/MotherOfStrays.java`, 606) Say what the thing is like and leave the hand to the reader, as "It is light enough to drag" does for a chair; about seventy lines, most of them in the older stories.
-- The Way Out is built whole in a single tick (4.9 s measured), and the other places that are not sliced, and every recording, take 0.1 to 1.2 s in one tick. (`labyrinth/LabyrinthBuilder.java`, 575) Record WAY_OUT the way :354-361 records DROWNED_TOWN, and do the same for the unsliced places over about 200 ms.
 - Lines that tell the reader what nobody there could know, or how the story is counted. (`labyrinth/FoyerEncounter.java`, 105) Cut each back to what the reader can see from where they stand: "You left the road." About a dozen lines.
 - Small slips of grammar and punctuation, a crossword that does not cross, and a story shown by its internal id. (`labyrinth/HotelVignette.java`, 268) "One place remains" at the hotel's desk; letters that cross in LowryReading's puzzle 31 and five blanks in 32; the story's own title in FinaleController (LiteraryTexts.accountTitle).
 - British spelling and words in text that is meant to be American (one list). (`labyrinth/StaircaseProse.java`, 43) One pass over the strings and the language file, with a word list for the quick job; the names of things in en_us.json and the staircase's metres (StaircaseProse) first. The stories that stand in Britain keep theirs.
@@ -26,9 +26,6 @@ look unfinished, the third are matters of taste.
 
 ### Plain faults
 
-- **BENT_CISTERN**: Water pours out at both ends. (`HazardMaps.java`, 102) End the channel in a well like the flooded passage's.
-- **BORRASCA**: A peeled log hangs in the air above the middle of the broken stump in the clearing, with a gap below it and nothing beside it. (`BorrascaLand.java`, 327) Set the log on the column's own top (its height plus one) instead of at y 13.
-- **BORRASCA**: A three-by-three sheet of mossy stone, half a block thick, hangs over the gully's bed about two and a half blocks up and touches neither bank. (`BorrascaRooms.java`, 202) Delete the line.
 - **CHILD_ROOM**: The red drawer of the child's desk hangs in the air under the desk top, a quarter of a block below it, and touches neither leg. Raise the drawer to heights 11 to 14, and its knob (line 207 on) by the same amount.
 - **CORNER_HOUSE**: The garden's east fence stands on the last column of the place. (`CornerSite.java`, 199) Put a blank rendered side wall behind or in place of each side fence, like the walls that close the cross street.
 - **DEAD_AIR**: From the third visit the basement's ceiling is gone, but its four ceiling lamps still hang there from nothing. (`DeadAirSet.java`, 104) In walls(), take the four lamps away with the ceiling, or leave a bar over each pair for them to hang from.
@@ -83,7 +80,6 @@ look unfinished, the third are matters of taste.
 ### Unfinished
 
 - **BARN_WELL**: The wood on the bank is not mixed, as its comment says it is; its front rows repeat. (`Landscapes.java`, 138) Take each from its own higher bits: the kind from (seed >> 7) % 4, the height from (seed >> 10) % 4 and the step from (seed >> 13) % 4.
-- **BENT_CISTERN**: Just inside the door, a slot one block deep and seven high runs off both ways to dead ends. (`HazardMaps.java`, 100) Lay the tile back to y 6 and z -1 on line 100: box(l,b,-10,-3,-40,10,6,-1,HazardBlock.of(CISTERN_TILE)).
 - **BLY_ROUTE**: A slot one block high and four blocks wide is open over each of the two middle linen cupboards. (`BlyManor.java`, 78) Carry the partition's cornice across x 5..8 on both sides at y 4, z -20.
 - **BORRASCA**: From the grass behind the street the shops' backs are blank boxes with flat, bare plank roofs, plain beside their careful fronts. (`BorrascaShops.java`, 100-118) Add a back door, a small window, a stove pipe or a few crates to each shop's back.
 - **CLOSING_HALL**: A flat, blacker square one block big shows at eye height in the west ash wall, right over the squeeze that is meant to stay hidden until the hall closes. (`ClosingHallSite.java`, 82) Lay that ceiling only for x -9..-5, so the wall's face stays ash.
