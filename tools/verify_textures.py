@@ -4,6 +4,7 @@ Minecraft's native decoder rejects malformed trailing chunks that permissive ima
 viewers accept. The 0.4.29 rug and wardrobe were two such files.
 """
 from pathlib import Path
+import json
 import struct
 import zlib
 from PIL import Image
@@ -42,3 +43,62 @@ for path in sorted(root.rglob('*.png')):
     count += 1
 assert not uneven, 'These cannot be halved four times over: ' + ', '.join(uneven)
 print(f'Decoded {count} native PNG textures; all chunk CRCs valid, and every block and item picture halves evenly.')
+
+# 0.4.832: from 0.4.827 on the rugs of Bly's manor lay on their floors as streaks: the hem's strip, one row of the picture, had been given to
+# the whole of their tops. No side eight pixels wide and high that can be seen from above or beside shows one row or column of a pattern
+# drawn out over all of it.
+models = root.parent / 'models'
+known, pictures = {}, {}
+
+
+def model(name):
+    if name not in known:
+        space, _, path = name.rpartition(':')
+        file = models / f'{path}.json'
+        known[name] = json.loads(file.read_text(encoding='utf-8')) if space == 'the_oldest_house' and file.exists() else {}
+    return known[name]
+
+
+def materials(document, depth=0):
+    parent = document.get('parent')
+    found = materials(model(parent), depth + 1) if parent and depth < 9 else {}
+    return {**found, **document.get('textures', {})}
+
+
+def picture(name):
+    if name not in pictures:
+        space, _, path = name.rpartition(':')
+        file = root / f'{path}.png'
+        pictures[name] = Image.open(file).convert('RGBA') if space == 'the_oldest_house' and file.exists() else None
+        if pictures[name] and file.with_name(file.name + '.mcmeta').exists():
+            pictures[name] = pictures[name].crop((0, 0, pictures[name].width, min(pictures[name].size)))
+    return pictures[name]
+
+
+drawn = 0
+streaked = []
+for path in sorted(models.rglob('*.json')):
+    document = json.loads(path.read_text(encoding='utf-8'))
+    named = materials(document) if document.get('elements') else {}
+    for element in document.get('elements', []):
+        wide, high, deep = (b - a for a, b in zip(element['from'], element['to']))
+        for side, face in element['faces'].items():
+            drawn += 1
+            if side == 'down' or 'uv' not in face:
+                continue
+            across, down = (wide, deep) if side == 'up' else (wide, high) if side in ('north', 'south') else (deep, high)
+            if min(across, down) < 8:
+                continue
+            name = face['texture']
+            while name.startswith('#'):
+                name = named.get(name[1:], '')
+            image = picture(name)
+            if not image:
+                continue
+            (left, right), (top, bottom) = (sorted((face['uv'][i] * size / 16, face['uv'][i + 2] * size / 16)) for i, size in enumerate(image.size))
+            if (bottom - top <= 1.01 and right - left >= 8) or (right - left <= 1.01 and bottom - top >= 8):
+                strip = image.crop((int(left), int(top), max(int(left) + 1, round(right)), max(int(top) + 1, round(bottom))))
+                if len(strip.getcolors()) > 1:
+                    streaked.append(f'{path.relative_to(models).with_suffix("")} {side}')
+assert not streaked, 'One row of a pattern is drawn out over the whole of these sides: ' + ', '.join(streaked)
+print(f'Looked at {drawn} sides of the models; none is one row of its picture drawn out over all of it.')

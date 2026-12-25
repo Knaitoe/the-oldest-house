@@ -183,7 +183,7 @@ def fridge_low_model():
 
 
 def fridge_high_model():
-    return model('devils_fridge_high', [box((1, 0, 1), (15, 13, 16), (0, 2, 14, 15), side=(14, 0, 16, 13), top=(0, 0, 14, 1),
+    return model('devils_fridge_high', [box((1, 0, 1), (15, 13, 16), (0, 2, 14, 15), side=(14, 0, 16, 13), top=(14, 0, 16, 2),
                                             back=(14, 0, 16, 13))])
 
 

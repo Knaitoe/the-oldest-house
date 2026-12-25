@@ -884,7 +884,7 @@ def manor_models():
     m('glazing_0', [box((0, 0, 7), (16, 16, 9), 'g', cull=side)], {'g': 'manor/glazing'}, 'manor/glazing', 'translucent')
     m('glazing_1', [box((0, 7, 0), (16, 9, 16), 'g', cull=('north', 'south', 'east', 'west'))], {'g': 'manor/glazing'}, 'manor/glazing', 'translucent')
     # Its sides are a pixel high and show the binding, the picture's first row.
-    hem = {d: (0, 0, 16, 1) for d in side}
+    hem = {d: (0, 0, 16, 1) for d in ('north', 'south', 'east', 'west')}
     m('rug', [box((0, 0, 0), (16, 1, 16), 'r', cull=('down',), uv=hem)], {'r': 'manor/rug'}, 'manor/rug')
     for piece in ('field', 'edge', 'corner'):
         m(f'rug_{piece}', [box((0, 0, 0), (16, 1, 16), 'r', cull=('down',), uv=hem)], {'r': f'manor/rug_{piece}'}, f'manor/rug_{piece}')

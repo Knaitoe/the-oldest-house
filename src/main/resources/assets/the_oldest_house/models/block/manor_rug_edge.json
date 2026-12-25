@@ -19,10 +19,22 @@
    ],
    "faces": {
     "north": {
-     "texture": "#r"
+     "texture": "#r",
+     "uv": [
+      0,
+      0,
+      16,
+      1
+     ]
     },
     "south": {
-     "texture": "#r"
+     "texture": "#r",
+     "uv": [
+      0,
+      0,
+      16,
+      1
+     ]
     },
     "east": {
      "texture": "#r",
@@ -43,23 +55,11 @@
      ]
     },
     "up": {
-     "texture": "#r",
-     "uv": [
-      0,
-      0,
-      16,
-      1
-     ]
+     "texture": "#r"
     },
     "down": {
      "texture": "#r",
-     "cullface": "down",
-     "uv": [
-      0,
-      0,
-      16,
-      1
-     ]
+     "cullface": "down"
     }
    }
   }
