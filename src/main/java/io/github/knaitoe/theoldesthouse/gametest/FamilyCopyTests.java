@@ -613,16 +613,16 @@ public final class FamilyCopyTests {
      */
     @GameTest(template="empty",batch="family_back",timeoutTicks=9600)
     public static void whoeverLeftTheGameInAnOlderCopyComesBackInTheHall(GameTestHelper h){
-        var f=fixture(h);var out=f.out;var home=FamilyHomes.of(FamilyHomes.Kind.COTTAGE);var guests=new ArrayList<Guest>();var back=new ServerPlayer[2];var spot=new Vec3[2];var fell=new ArrayList<String>();var inBed=new Vec3[1];
+        var f=fixture(h);var out=f.out;var home=FamilyHomes.of(FamilyHomes.Kind.COTTAGE);var guests=new ArrayList<Guest>();var back=new ServerPlayer[2];var spot=new Vec3[2];var bed=new BlockPos[2];var fell=new ArrayList<String>();var inBed=new Vec3[1];
         h.startSequence().thenExecute(()->{for(int i=0;i<2;i++)f.chunks.hold(out,AABB.of(ground(address(f,i))));}).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the ground is there"))
             .thenExecute(()->{
                 int offset=0;for(int i=0;i<2;i++)offset=laidBefore(out,address(f,i),home);guests.addAll(settle(f,List.of(home,home),List.of(),2));
-                for(int i=0;i<2;i++){var g=guests.get(i);h.assertTrue(g.stands(),"it stands");arrive(g);spot[i]=Vec3.atBottomCenterOf(address(f,i).offset(1,0,offset+1));g.p.teleportTo(out,spot[i].x,spot[i].y,spot[i].z,0,0);}
+                for(int i=0;i<2;i++){var g=guests.get(i);h.assertTrue(g.stands(),"it stands");bed[i]=g.at(BlockPos.ZERO);arrive(g);spot[i]=Vec3.atBottomCenterOf(address(f,i).offset(1,0,offset+1));g.p.teleportTo(out,spot[i].x,spot[i].y,spot[i].z,0,0);}
             }).thenIdle(10).thenExecute(()->guests.forEach(g->{NativeTestPlayers.remove(g.p);f.players.remove(g.p);}))
             .thenWaitUntil(()->h.assertTrue(LiteraryCopies.base(out.getServer(),guests.getFirst().p.getUUID(),P)==null,"the first is laid again"))
             .thenExecute(()->back[0]=returns(f,guests.getFirst(),spot[0])).thenIdle(1)
             .thenWaitUntil(()->{
-                if(!inTheHall(back[0],address(f,0)))fell.add(back[0].position().subtract(Vec3.atLowerCornerOf(address(f,0))).toString());for(int i=0;i<2;i++)h.assertTrue(LiteraryCopies.base(out.getServer(),guests.get(i).p.getUUID(),P)!=null,"both stand again");
+                if(!inTheHall(back[0],address(f,0)))fell.add(back[0].position().subtract(Vec3.atLowerCornerOf(address(f,0))).toString());for(int i=0;i<2;i++)h.assertTrue(guests.get(i).stands()&&!guests.get(i).at(BlockPos.ZERO).equals(bed[i]),"both are laid again");
             }).thenExecute(()->{
                 h.assertTrue(fell.isEmpty(),"whoever comes back while it is laid stands in the hall all the time, and not "+fell.size()+" times at "+fell.stream().limit(3).toList());
                 // The second comes back to a wall, wherever it was they had stood.
