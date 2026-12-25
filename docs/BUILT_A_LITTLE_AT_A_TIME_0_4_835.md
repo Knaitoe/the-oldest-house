@@ -16,6 +16,15 @@ The whole House, all 272 places one after another, built at the game's own pace 
 | ticks of a quarter of a second and more | 39 | none |
 | the longest | 0.95 s | 0.16 s |
 
+On an ordinary server, in ordinary country, with nobody in it (measured after the release):
+
+| | the version of December 22 | 0.4.835 |
+| --- | --- | --- |
+| time it takes | 9 min 16 s | 6 min 45 s |
+| ticks of 100 ms and more | 298 | 17 |
+| ticks of a quarter of a second and more | 74 | none |
+| the longest | more than 2 s | 0.23 s, the game saving the world |
+
 A tick has 50 ms. (0.4.826 had found The Way Out taking 4.9 s in one tick, on a server of its own.) Of everything the mod itself does while it builds,
 three steps still take more than 50 ms, each of them once in a session: the first maze, the first room of the Sphinx and the first look at the four
 children's games in Borrasca, when their code is read for the first time.
