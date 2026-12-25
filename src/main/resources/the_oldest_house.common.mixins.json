@@ -30,6 +30,7 @@
     "StillGroundMixin",
     "HouseBorderMixin",
     "UnloadOnceMixin",
+    "BegunGroundMixin",
     "TimeToCloseMixin",
     "SavedPeopleMixin",
     "WornOutMixin",

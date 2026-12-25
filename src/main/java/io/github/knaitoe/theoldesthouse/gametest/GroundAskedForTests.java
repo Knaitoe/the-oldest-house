@@ -7,11 +7,18 @@ import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import java.util.*;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
+import net.minecraft.world.level.levelgen.structure.structures.DesertPyramidPiece;
 import net.minecraft.world.level.storage.ServerLevelData;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -75,7 +82,7 @@ public final class GroundAskedForTests {
             if(NovelRooms.outside(place))for(var part:OutdoorRelocation.parts(b,place))ask(ground,(int)Math.floor(part.minX),(int)Math.ceil(part.maxX),(int)Math.floor(part.minZ),(int)Math.ceil(part.maxZ));
             else{var slot=LabyrinthPlaces.slotBounds(origin,place);if(slot!=null)ask(ground,slot.minX(),slot.maxX(),slot.minZ(),slot.maxZ());}
             // The chunk itself and not one beside it: a wider ticket brings in its neighbors as well.
-            source.addRegionTicket(ASKED,door,0,door);source.getChunk(door.x,door.z,net.minecraft.world.level.chunk.status.ChunkStatus.FULL,true);
+            source.addRegionTicket(ASKED,door,0,door);source.getChunk(door.x,door.z,ChunkStatus.FULL,true);
             var fresh=ground.stream().filter(c->source.getChunkNow(c.x,c.z)==null).toList();
             if(!fresh.isEmpty()){looked[0]++;var handlers=stopsDuring(()->turns(server));
                 var came=fresh.stream().filter(c->source.getChunkNow(c.x,c.z)!=null).toList();
@@ -112,7 +119,7 @@ public final class GroundAskedForTests {
                 var order=new ArrayList<@org.jetbrains.annotations.Nullable ChunkPos>(coming.order(l,b,fresh));if(order.isEmpty())order.add(null);
                 var came=new LinkedHashSet<ChunkPos>();var lines=new TreeSet<String>();
                 for(var next:order){
-                    if(next!=null)source.getChunk(next.x,next.z,net.minecraft.world.level.chunk.status.ChunkStatus.FULL,true);
+                    if(next!=null)source.getChunk(next.x,next.z,ChunkStatus.FULL,true);
                     var still=fresh.stream().filter(c->source.getChunkNow(c.x,c.z)==null).toList();if(still.isEmpty())break;
                     var handlers=stopsDuring(()->turns(server));var now=still.stream().filter(c->source.getChunkNow(c.x,c.z)!=null).toList();
                     if(!now.isEmpty()){came.addAll(now);lines.addAll(handlers);}
@@ -122,6 +129,37 @@ public final class GroundAskedForTests {
             for(var c:asked)source.removeRegionTicket(ASKED,c,1,c);
         });
     }
+    /**
+     * 0.4.835: for one chunk the game begins every other up to eleven chunks away, to ask whether a village or the like reaches over from there.
+     * Letting go of a room the House had just built wrote some seven hundred of these to disk, with nothing in them (mixin.BegunGroundMixin).
+     */
+    @GameTest(template="empty",batch="ground_let_go",timeoutTicks=12000) public static void groundThatWasOnlyBegunIsNotWrittenDown(GameTestHelper h){
+        var l=HouseTestLevel.get(h.getLevel().getServer(),HouseDimensions.INTERIOR);var source=l.getChunkSource();var made=new ChunkPos(new BlockPos(206000,0,206000));var kept=new ChunkPos(made.x+7,made.z);
+        var at=made.getMiddleBlockPosition(300);var begun=new ArrayList<ChunkPos>();
+        for(int x=-11;x<=11;x++)for(int z=-11;z<=11;z++)if(Math.max(Math.abs(x),Math.abs(z))>=4)begun.add(new ChunkPos(made.x+x,made.z+z));
+        source.addRegionTicket(ASKED,made,0,made);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(source.getChunkNow(made.x,made.z)!=null,"the chunk is made"))
+            .thenExecute(()->{
+                l.setBlock(at,Blocks.GOLD_BLOCK.defaultBlockState(),2);
+                for(var c:begun){var holder=source.chunkMap.getVisibleChunkIfPresent(c.toLong());h.assertTrue(holder!=null&&holder.getPersistedStatus()==ChunkStatus.STRUCTURE_STARTS,c+" has been begun: "+(holder==null?null:holder.getPersistedStatus()));}
+                var pyramid=l.registryAccess().registryOrThrow(Registries.STRUCTURE).getOrThrow(BuiltinStructures.DESERT_PYRAMID);
+                source.chunkMap.getVisibleChunkIfPresent(kept.toLong()).getLatestChunk().setStartForStructure(pyramid,new StructureStart(pyramid,kept,0,new PiecesContainer(List.of(new DesertPyramidPiece(l.random,kept.getMinBlockX(),kept.getMinBlockZ())))));
+                source.removeRegionTicket(ASKED,made,0,made);
+            })
+            .thenIdle(1).thenWaitUntil(()->{for(var c:begun)h.assertTrue(source.chunkMap.getVisibleChunkIfPresent(c.toLong())==null,c+" has been let go");h.assertTrue(source.chunkMap.getVisibleChunkIfPresent(made.toLong())==null,"the chunk has been let go");})
+            .thenIdle(20).thenExecute(()->{
+                h.assertTrue("minecraft:full".equals(written(source,made)),"what was made is written: "+written(source,made));
+                h.assertTrue("minecraft:structure_starts".equals(written(source,kept)),"and so is ground a structure begins in: "+written(source,kept));
+                var empty=begun.stream().filter(c->!c.equals(kept)&&written(source,c)!=null).toList();
+                h.assertTrue(empty.isEmpty(),empty.size()+" of "+(begun.size()-1)+" chunks that had only been begun were written, "+(empty.isEmpty()?"":empty.get(0)+" as "+written(source,empty.get(0))));
+            })
+            .thenIdle(1).thenExecute(()->source.addRegionTicket(ASKED,made,0,made))
+            .thenWaitUntil(()->h.assertTrue(source.getChunkNow(made.x,made.z)!=null,"the chunk is there again"))
+            .thenExecute(()->{h.assertTrue(l.getBlockState(at).is(Blocks.GOLD_BLOCK),"with what stood in it");source.removeRegionTicket(ASKED,made,0,made);})
+            .thenIdle(1).thenSucceed();
+    }
+    /** How far a chunk had been made when it was written down; null when nothing is. */
+    @org.jetbrains.annotations.Nullable private static String written(net.minecraft.server.level.ServerChunkCache source,ChunkPos chunk){return source.chunkMap.read(chunk).join().map(t->t.getString("Status")).orElse(null);}
     private static void ask(Set<ChunkPos> into,int x0,int x1,int z0,int z1){for(int x=x0>>4;x<=x1>>4;x++)for(int z=z0>>4;z<=z1>>4;z++)into.add(new ChunkPos(x,z));}
     /**
      * The server's tick as every handler of the House's sees it, without the game's own work between, at counts that begin on a whole
