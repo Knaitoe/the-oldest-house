@@ -295,6 +295,9 @@ public final class FeetUpRooms {
             box(l,b,room[0],-4,room[1],room[2],-1,room[3],Blocks.AIR);box(l,b,room[0],PIT,room[1],room[2],PIT,room[3],mat("under"));
         }
         box(l,b,-10,PIT+1,-3,-10,-1,-1,mat("brick"));
+        // 0.4.836: the steps in the ground floor's doorways go with the floors: the walls run down under them into the dark, as they do beside them.
+        set(l,b,PARLOUR_DOOR.below(),mat("paper").defaultBlockState());
+        for(int x:new int[]{-3,3})box(l,b,x,-1,-5,x,-1,-4,mat("paper"));box(l,b,6,-1,PART_Z,7,-1,PART_Z,mat("paper"));
         // The lamps out, the fire cold, the parlour's lights gone and its door open, the jar empty, and a grey light.
         for(var lamp:LAMPS)set(l,b,lamp.at(),FeetUpBlock.of(lamp.kind(),lamp.facing(),lamp.kind()==FLOOR_LAMP?2:1));
         set(l,b,-5,1,-12,Blocks.AIR.defaultBlockState());set(l,b,-5,1,-13,Blocks.AIR.defaultBlockState());
