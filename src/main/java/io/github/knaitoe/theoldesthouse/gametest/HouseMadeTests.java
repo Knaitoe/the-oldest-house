@@ -488,6 +488,43 @@ public final class HouseMadeTests {
         h.succeed();
     }
 
+    /**
+     * 0.4.834: what the House gave a reader and they let fall in the manor is not noted as their own because they have one like it lying
+     * there. A friend who picked it up beyond the hall had it taken off them again.
+     */
+    @GameTest(template = "empty", batch = "house_made_let_fall", timeoutTicks = 100)
+    public static void whatTheHouseGaveAndAReaderLetFallIsNotTakenForTheirOwn(GameTestHelper h) {
+        ServerPlayer p = reader(h, "given_let_fall");
+        var server = p.server;
+        Manor manor = manor(h);
+        try {
+            manor.put(p, manor.hall());
+            var inv = p.getInventory();
+            var keep = HouseKeeping.of(p);
+            HouseKeeping.update(p, Where.OUTSIDE);
+            inv.setItem(0, new ItemStack(Items.IRON_PICKAXE));
+            HouseKeeping.update(p, Where.MANOR);
+            inv.setItem(0, ItemStack.EMPTY);
+            HouseKeeping.update(p, Where.BEYOND);
+            inv.setItem(0, new ItemStack(Items.IRON_PICKAXE));
+            HouseKeeping.update(p, Where.MANOR);
+            h.assertTrue(count(keep.loose, Items.IRON_PICKAXE) == 1 && count(keep.given, Items.IRON_PICKAXE) == 1, "their own pickaxe lies in a chest, and they have one of the House's");
+
+            var dropped = letFall(p, Items.IRON_PICKAXE);
+            h.assertTrue(count(keep.loose, Items.IRON_PICKAXE) == 1, "let fall in the manor, it is not their own that they let fall: " + keep.loose);
+            manor.put(p, manor.rooms());
+            var picked = new ItemEntityPickupEvent.Pre(p, dropped);
+            HouseKeeping.pickup(picked);
+            h.assertTrue(HouseKeeping.where(p) == Where.BEYOND && picked.canPickup() != TriState.FALSE && !dropped.isRemoved() && keep.drawer.isEmpty(), "whoever picks it up beyond the hall has it: drawer " + keep.drawer);
+            dropped.discard();
+        } finally {
+            manor.close();
+            HouseKeeping.get(server).forget(p.getUUID());
+            NativeTestPlayers.remove(p);
+        }
+        h.succeed();
+    }
+
     // ------------------------------------------------------------------------------------------------ another mod's weapon
     private static final String WEAPONS = "house_made_weapons";
     /** The weapons case's reader, put away when the batch ends even if the case did not get as far as putting them away itself. */

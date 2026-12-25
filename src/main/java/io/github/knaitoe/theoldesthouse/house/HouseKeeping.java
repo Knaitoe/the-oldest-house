@@ -34,8 +34,10 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SolidBucketItem;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
@@ -45,6 +47,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
@@ -54,12 +58,16 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * candle), so nothing brought from outside can be built with or used to get round its rooms. It keeps them for the reader in a chest
  * of drawers in the Navidsons' front hall, just inside the front door.
  * <p>
- * The House never marks or changes an item, but for the clock it keeps on food carried in (FoodGoesOff). It keeps three lists for
+ * The House never marks or changes an item, but for the clock it keeps on food carried in (FoodGoesOff). It keeps four lists for
  * each reader:
  * <ul>
  * <li><b>The drawer.</b> What it took, exactly as it was.</li>
  * <li><b>Loose.</b> The reader's own things taken back out of the drawer and still inside the manor, in hand or put down. Carried past
- * the manor into the rest of the House, they go back to the drawer.</li>
+ * the manor into the rest of the House, they go back to the drawer. 0.4.834: what is packed in a box or a bundle is on it by itself as
+ * well, and so is what a reader makes in the manor of things that are on it; and a thing something has been done to there is still the one
+ * that is on it ({@link #kin}).</li>
+ * <li><b>Given.</b> 0.4.834: what the House gave the reader that is in the manor now, in hand or put down, so that nothing of it is taken
+ * for a like thing of their own.</li>
  * <li><b>Carried out.</b> Things the House gave the reader that they carried out into the world, so they come back in with them, however
  * long they were away (the last 256 stacks).</li>
  * </ul>
@@ -94,6 +102,7 @@ public final class HouseKeeping extends SavedData {
     /** 0.4.704: what the House says, in grey on the action bar. Every one is new in 0.4.704 except CROSSED, reworded from 0.4.255. */
     public static final String ENTERED="What you brought in goes no further than the end of the hall. The hall stand keeps one thing for you.",
         CROSSED="Not past the hall: the House has put your own things away in the chest of drawers by the front door.",
+        ANOTHERS="Not past the hall: somebody brought that in from outside. The House has put it away in the chest of drawers by the front door.",
         STAND_EMPTY="The hall stand is empty. One thing left on it goes with you to the last door.",
         STAND_LEFT="You leave the %s on the hall stand. It will be in your hand at the last door.",
         STAND_SWAPPED="You take back the %s and leave the %s on the hall stand.",
@@ -112,7 +121,7 @@ public final class HouseKeeping extends SavedData {
 
     /** One reader's lists, and where the House last saw them. */
     public static final class Keep {
-        public final List<ItemStack> drawer=new ArrayList<>(),loose=new ArrayList<>(),carried=new ArrayList<>();
+        public final List<ItemStack> drawer=new ArrayList<>(),loose=new ArrayList<>(),carried=new ArrayList<>(),given=new ArrayList<>();
         /** 0.4.267: where in the reader's inventory each thing was when the House took it, newest first, so it can go back there. */
         public final List<Home> homes=new ArrayList<>();
         @Nullable public Where where;
@@ -187,26 +196,66 @@ public final class HouseKeeping extends SavedData {
         if(tag.isEmpty())x.remove(DataComponents.CUSTOM_DATA);else x.set(DataComponents.CUSTOM_DATA,CustomData.of(tag));
         return x;
     }
+    /**
+     * 0.4.834: the same kind of thing, whatever has been done to it since: a crossbow loaded, a sword given a name, a coat dyed, a box
+     * repacked, a bucket filled. Books and maps are what is written in them, two weapons with an identity are the same only if it is the
+     * same one, and a House copy is never the thing it copies.
+     */
+    public static boolean kin(ItemStack a,ItemStack b){
+        if(a.getItem()!=b.getItem()&&!(pail(a)&&pail(b))||a.is(Items.WRITTEN_BOOK)||a.is(Items.FILLED_MAP)||copied(a)||copied(b))return false;
+        return !identified(a)||!identified(b)||Objects.equals(WeaponHistory.identity(a),WeaponHistory.identity(b));
+    }
+    private static boolean pail(ItemStack s){return s.getItem() instanceof BucketItem||s.getItem() instanceof SolidBucketItem;}
+    private static boolean copied(ItemStack s){var data=s.get(DataComponents.CUSTOM_DATA);return data!=null&&data.copyTag().getBoolean(WeaponHistory.COPY);}
+    /** How like an entry a thing has to be to be the one that was put on a list. The likest are looked for first. */
+    private enum Like{
+        EXACTLY,SAME,KIN;
+        boolean of(ItemStack a,ItemStack b){return switch(this){case EXACTLY->exactly(a,b);case SAME->same(a,b);case KIN->kin(a,b);};}
+    }
     /** Takes up to {@code count} of {@code s} off a list, and says how many it found. */
-    static int take(List<ItemStack> list,ItemStack s,int count){return take(list,s,count,false);}
-    /** Takes up to {@code count} of {@code s} off a list, only what is {@link #exactly} like it if {@code exact}, and says how many. */
-    static int take(List<ItemStack> list,ItemStack s,int count,boolean exact){
+    static int take(List<ItemStack> list,ItemStack s,int count){return take(list,s,count,Like.SAME);}
+    private static int take(List<ItemStack> list,ItemStack s,int count,Like like){
         int found=0;
-        for(var it=list.iterator();it.hasNext()&&found<count;){var e=it.next();if(exact?!exactly(e,s):!same(e,s))continue;int n=Math.min(e.getCount(),count-found);e.shrink(n);found+=n;if(e.isEmpty())it.remove();}
+        for(var it=list.iterator();it.hasNext()&&found<count;){var e=it.next();if(!like.of(e,s))continue;int n=Math.min(e.getCount(),count-found);e.shrink(n);found+=n;if(e.isEmpty())it.remove();}
         return found;
     }
-    /**
-     * How much of each thing in the reader's pockets a list accounts for, leaving aside what {@code past} lets by: first what is exactly
-     * like an entry, then, of what is left, the same thing whatever has been stamped on it since. What is found is taken off the list.
-     * So an outside sword with no identity yet does not take the entry of a listed sword that has one while that sword is there for it.
-     */
-    private static Map<ItemStack,Integer> listed(ServerPlayer p,List<ItemStack> list,java.util.function.Predicate<ItemStack> past){
-        var found=new IdentityHashMap<ItemStack,Integer>();
-        for(boolean exact:new boolean[]{true,false})for(var c:pockets(p))for(int i=0;i<c.getContainerSize();i++){
-            var s=c.getItem(i);if(past.test(s))continue;
-            int had=found.getOrDefault(s,0);int n=take(list,s,s.getCount()-had,exact);if(n>0)found.put(s,had+n);
-        }
+    /** 0.4.834: what is packed in a box or a bundle. */
+    private static List<ItemStack> packed(ItemStack s){
+        var out=new ArrayList<ItemStack>();
+        var box=s.get(DataComponents.CONTAINER);if(box!=null)box.nonEmptyItemsCopy().forEach(out::add);
+        var bundle=s.get(DataComponents.BUNDLE_CONTENTS);if(bundle!=null)bundle.itemsCopy().forEach(out::add);
+        return out;
+    }
+    /** 0.4.834: notes a thing as given by the House and in the manor. The oldest are forgotten first, as with what was carried out. */
+    private static void gave(Keep keep,ItemStack s){add(keep.given,s);while(keep.given.size()>CARRIED_LIMIT)keep.given.remove(0);}
+    /** 0.4.834: notes a thing as the reader's own and in the manor, and each thing packed in it by itself, for it is theirs once it is taken out. */
+    private static void loosen(Keep keep,ItemStack s){add(keep.loose,s);for(var in:packed(s))if(!allowed(in))loosen(keep,in);}
+    /** 0.4.834: strikes up to {@code count} of a thing off a list of a reader's own, the likest entry first, and what is packed in it. Says how many there were. */
+    private static int strike(List<ItemStack> loose,ItemStack s,int count){
+        int found=0;for(var like:Like.values())found+=take(loose,s,count-found,like);
+        if(found>0)for(var in:packed(s))strike(loose,in,in.getCount());
         return found;
+    }
+    /** How much of each thing a reader has on them the House gave them, and how much of it is their own. */
+    private record Sorted(Map<ItemStack,Integer> ours,Map<ItemStack,Integer> own){
+        int ours(ItemStack s){return ours.getOrDefault(s,0);}
+        int own(ItemStack s){return own.getOrDefault(s,0);}
+        int rest(ItemStack s){return s.getCount()-ours(s)-own(s);}
+    }
+    /**
+     * Tells what a reader has on them apart by the two lists, leaving aside what {@code past} lets by: first what is exactly like an entry of
+     * either, then, of what is left, the same thing whatever has been stamped on it since, and last (0.4.834) whatever is of the same kind.
+     * So an outside sword with no identity yet does not take the entry of a listed sword that has one while that sword is there for it.
+     * Boxes go before everything else, for what is still packed in one is not what the reader has in hand. What is found is taken off its list.
+     */
+    private static Sorted sort(ServerPlayer p,List<ItemStack> given,List<ItemStack> loose,java.util.function.Predicate<ItemStack> past,Like... likes){
+        var out=new Sorted(new IdentityHashMap<>(),new IdentityHashMap<>());
+        for(boolean boxes:new boolean[]{true,false})for(var like:likes)for(boolean theirs:new boolean[]{false,true})for(var c:pockets(p))for(int i=0;i<c.getContainerSize();i++){
+            var s=c.getItem(i);if(past.test(s))continue;var in=packed(s);if(in.isEmpty()==boxes)continue;
+            int n=take(theirs?loose:given,s,out.rest(s),like);if(n<=0)continue;
+            (theirs?out.own:out.ours).merge(s,n,Integer::sum);if(theirs)for(var x:in)strike(loose,x,x.getCount());
+        }
+        return out;
     }
     /** Adds to a list, topping up stacks of the same thing first. */
     static void add(List<ItemStack> list,ItemStack s){
@@ -315,12 +364,17 @@ public final class HouseKeeping extends SavedData {
     /** The reader is now {@code now}: whatever crossing that is, the House does its part. */
     public static void update(ServerPlayer p,Where now){
         var data=get(p.server);var keep=data.keep(p.getUUID());var was=keep.where;if(was==now)return;
-        keep.where=now;data.setDirty();
+        farChest(p,keep);keep.where=now;data.setDirty();
         if(was==null)return;
         // 0.4.704: in from outside the reader keeps everything in the manor; straight past it (a door that opens beyond), both at once.
         if(was==Where.OUTSIDE){enter(p,data,keep);if(now==Where.BEYOND)cross(p,data,keep);}
-        else if(now==Where.OUTSIDE)leave(p,data,keep);
+        else if(now==Where.OUTSIDE){if(was==Where.BEYOND)back(p,keep);leave(p,data,keep);}
         else if(was==Where.MANOR&&now==Where.BEYOND)cross(p,data,keep);
+        else if(was==Where.BEYOND)back(p,keep);
+    }
+    /** 0.4.834: back from beyond the hall. The reader's own things stayed behind, all but the weapon that went along (cross), so whatever else they carry the House gave them there. */
+    private static void back(ServerPlayer p,Keep keep){
+        for(var c:pockets(p))for(int i=0;i<c.getContainerSize();i++){var s=c.getItem(i);if(!allowed(s)&&!(identified(s)&&keep.loose.stream().anyMatch(x->identified(x)&&kin(x,s))))gave(keep,s);}
     }
     /**
      * In from outside (0.4.704): nothing is taken at the front door. What the House did not provide is the reader's own to hold in the
@@ -328,40 +382,58 @@ public final class HouseKeeping extends SavedData {
      * first, then by what it is under the House's stamps, docs/NEIGHBOURS.md R7).
      */
     static void enter(ServerPlayer p,HouseKeeping data,Keep keep){
-        int own=0;var given=listed(p,keep.carried,HouseKeeping::allowed);
+        int own=0;var sorted=sort(p,keep.carried,List.of(),HouseKeeping::allowed,Like.EXACTLY,Like.SAME);
         for(var c:pockets(p))for(int i=0;i<c.getContainerSize();i++){
             var s=c.getItem(i);if(allowed(s))continue;
-            int ours=given.getOrDefault(s,0);int theirs=s.getCount()-ours;if(theirs<=0)continue;
-            add(keep.loose,s.copyWithCount(theirs));own+=theirs;
+            int ours=sorted.ours(s),theirs=s.getCount()-ours;if(ours>0)gave(keep,s.copyWithCount(ours));
+            if(theirs>0){loosen(keep,s.copyWithCount(theirs));own+=theirs;}
         }
         if(own>0){data.setDirty();say(p,ENTERED);}
     }
     /**
      * From the manor into the rest of the House: the reader's own things go to the drawer (0.4.704: this is where the House takes what
      * was carried in from outside, and remembers the slot each came from, as the front door did before), but their favourite weapon,
-     * which passes as their own (docs/NEIGHBOURS.md R7).
+     * which passes as their own (docs/NEIGHBOURS.md R7). 0.4.834: and so does what somebody else brought in and left about in the manor.
      */
     static void cross(ServerPlayer p,HouseKeeping data,Keep keep){
-        if(keep.loose.isEmpty())return;
-        int taken=0;var theirs=listed(p,keep.loose,s->passes(p,s));
+        int own=0,others=0;var sorted=sort(p,keep.given,keep.loose,s->passes(p,s),Like.values());
         for(var c:pockets(p))for(int i=0;i<c.getContainerSize();i++){
-            var s=c.getItem(i);if(passes(p,s))continue;
-            int own=theirs.getOrDefault(s,0);if(own<=0)continue;
-            add(keep.drawer,s.copyWithCount(own));
-            if(c==p.getInventory())keep.homes.add(0,new Home(s,i,own));
-            var left=s.copyWithCount(s.getCount()-own);c.setItem(i,left.isEmpty()?ItemStack.EMPTY:left);taken+=own;
+            var s=c.getItem(i);
+            // The favorite goes along, and is noted as it is now: it is the reader's own when they come back with it, whatever they fight with by then.
+            if(passes(p,s)){if(!allowed(s)&&strike(keep.loose,s,s.getCount())>0)add(keep.loose,s);continue;}
+            int another=leftAbout(p,data,s,sorted.rest(s)),away=sorted.own(s)+another;if(away<=0)continue;
+            add(keep.drawer,s.copyWithCount(away));if(c==p.getInventory())keep.homes.add(0,new Home(s,i,away));
+            var left=s.copyWithCount(s.getCount()-away);c.setItem(i,left.isEmpty()?ItemStack.EMPTY:left);own+=sorted.own(s);others+=another;
         }
         while(keep.homes.size()>HOMES)keep.homes.remove(keep.homes.size()-1);
-        if(taken>0){data.setDirty();p.inventoryMenu.broadcastChanges();
-            say(p,CROSSED);
+        if(own+others>0){data.setDirty();p.inventoryMenu.broadcastChanges();
+            say(p,own>0?CROSSED:ANOTHERS);
             p.playNotifySound(SoundEvents.CHISELED_BOOKSHELF_INSERT,SoundSource.PLAYERS,.8F,.8F);}
     }
+    /**
+     * 0.4.834: how much, up to {@code count}, of a thing that is neither this reader's nor the House's somebody else brought in from outside
+     * and left about in the manor. It is struck off their list, for it is in this reader's drawer from now on. What they have on them does
+     * not lie about, and of somebody who is away nobody can tell which it is.
+     */
+    private static int leftAbout(ServerPlayer p,HouseKeeping data,ItemStack s,int count){
+        int found=0;
+        for(var en:data.keeps.entrySet()){
+            if(found>=count)break;
+            var keep=en.getValue();var other=keep.loose.isEmpty()?null:p.server.getPlayerList().getPlayer(en.getKey());if(other==null||other==p)continue;
+            var about=copies(keep.loose);
+            if(keep.where==Where.MANOR)sort(other,copies(keep.given),about,HouseKeeping::allowed,Like.values());
+            else if(keep.where==Where.BEYOND)sort(other,List.of(),about,x->!identified(x),Like.EXACTLY);
+            int n=strike(about,s,count-found);if(n>0){strike(keep.loose,s,n);found+=n;}
+        }
+        return found;
+    }
+    private static List<ItemStack> copies(List<ItemStack> list){var out=new ArrayList<ItemStack>();for(var s:list)out.add(s.copy());return out;}
     /** Out into the world: the reader's own things go with them; what the House gave them is noted, so it comes back in with them. */
     static void leave(ServerPlayer p,HouseKeeping data,Keep keep){
-        var theirs=listed(p,keep.loose,HouseKeeping::allowed);
+        var sorted=sort(p,keep.given,keep.loose,HouseKeeping::allowed,Like.values());
         for(var c:pockets(p))for(int i=0;i<c.getContainerSize();i++){
             var s=c.getItem(i);if(allowed(s))continue;
-            int own=theirs.getOrDefault(s,0);if(s.getCount()>own)add(keep.carried,s.copyWithCount(s.getCount()-own));
+            int own=sorted.own(s)+leftAbout(p,data,s,sorted.rest(s));if(s.getCount()>own)add(keep.carried,s.copyWithCount(s.getCount()-own));
         }
         while(keep.carried.size()>CARRIED_LIMIT)keep.carried.remove(0);
         data.setDirty();
@@ -402,7 +474,7 @@ public final class HouseKeeping extends SavedData {
         if(!held.isEmpty()&&held.is(ItemTags.ARROWS)&&quivered(keep.kept)){
             var arrows=held.copy();held.setCount(0);
             if(!keep.quiver.isEmpty())giveBack(p,keep,keep.quiver);
-            keep.quiver=arrows;if(!allowed(arrows))take(keep.loose,arrows,arrows.getCount());
+            keep.quiver=arrows;if(!allowed(arrows))strike(keep.loose,arrows,arrows.getCount());
             say(p,String.format(Locale.ROOT,STAND_ARROWS,name(keep.kept)));
         }else if(held.isEmpty()){
             if(keep.kept.isEmpty()){say(p,STAND_EMPTY);return;}
@@ -411,7 +483,7 @@ public final class HouseKeeping extends SavedData {
             giveBack(p,keep,back);
             if(!keep.quiver.isEmpty()){var q=keep.quiver;keep.quiver=ItemStack.EMPTY;giveBack(p,keep,q);}
         }else{
-            var one=held.split(1);if(!allowed(one))take(keep.loose,one,1);
+            var one=held.split(1);if(!allowed(one))strike(keep.loose,one,1);
             var old=keep.kept;var oldQuiver=keep.quiver;keep.kept=one;keep.quiver=ItemStack.EMPTY;
             if(old.isEmpty())say(p,String.format(Locale.ROOT,STAND_LEFT,name(one)));
             else{say(p,String.format(Locale.ROOT,STAND_SWAPPED,name(old),name(one)));giveBack(p,keep,old);}
@@ -424,7 +496,7 @@ public final class HouseKeeping extends SavedData {
     /** Back into the reader's hand if it is empty, else their pockets, else at their feet; their own again, loose in the manor. */
     static void giveBack(ServerPlayer p,Keep keep,ItemStack s){
         if(s.isEmpty())return;
-        if(!allowed(s))add(keep.loose,s.copy());
+        if(!allowed(s))loosen(keep,s.copy());
         if(p.getMainHandItem().isEmpty())p.setItemInHand(InteractionHand.MAIN_HAND,s);
         else if(!p.getInventory().add(s))p.drop(s,false);
     }
@@ -491,9 +563,9 @@ public final class HouseKeeping extends SavedData {
                 else continue;
                 int n=Math.min(Math.min(room,home.count),s.getCount());if(n<=0)continue;
                 if(there.isEmpty())inv.setItem(home.slot,s.copyWithCount(n));else there.grow(n);
-                s.shrink(n);home.count-=n;moved+=n;if(!allowed(stack))add(keep.loose,stack.copyWithCount(n));
+                s.shrink(n);home.count-=n;moved+=n;if(!allowed(stack))loosen(keep,stack.copyWithCount(n));
             }
-            if(!s.isEmpty()){int before=s.getCount();inv.add(s);int n=before-s.getCount();if(n>0){moved+=n;if(!allowed(stack))add(keep.loose,stack.copyWithCount(n));}}
+            if(!s.isEmpty()){int before=s.getCount();inv.add(s);int n=before-s.getCount();if(n>0){moved+=n;if(!allowed(stack))loosen(keep,stack.copyWithCount(n));}}
             if(!s.isEmpty())left.add(s);
         }
         keep.drawer.clear();keep.drawer.addAll(left);keep.homes.removeIf(h->h.count<=0);data.setDirty();
@@ -538,8 +610,8 @@ public final class HouseKeeping extends SavedData {
         private List<ItemStack> snapshot(){var out=new ArrayList<ItemStack>();for(int i=0;i<getContainerSize();i++)if(!getItem(i).isEmpty())out.add(getItem(i).copy());return out;}
         @Override public void setChanged(){
             super.setChanged();if(last==null)return;var now=snapshot();
-            for(var s:merge(last)){int after=count(now,s);if(after<s.getCount()&&!allowed(s))add(keep.loose,s.copyWithCount(s.getCount()-after));}
-            for(var s:merge(now)){int before=count(last,s);if(s.getCount()>before)take(keep.loose,s,s.getCount()-before);}
+            for(var s:merge(last)){int after=count(now,s);if(after<s.getCount()&&!allowed(s))loosen(keep,s.copyWithCount(s.getCount()-after));}
+            for(var s:merge(now)){int before=count(last,s);if(s.getCount()>before)strike(keep.loose,s,s.getCount()-before);}
             keep.drawer.clear();for(var s:before)keep.drawer.add(s.copy());for(var s:now)keep.drawer.add(s.copy());for(var s:after)keep.drawer.add(s.copy());
             last=now;data.setDirty();tell();
         }
@@ -561,11 +633,11 @@ public final class HouseKeeping extends SavedData {
      * after a restart the thing was nobody's: picked up, it was no longer counted among its reader's own, and the hall let it
      * past; picked up beyond the hall by somebody else, it was theirs.
      */
-    public static void clearAll(){}
+    public static void clearAll(){FAR_CHEST.clear();}
     @SubscribeEvent public static void tossed(ItemTossEvent e){
         if(!(e.getPlayer() instanceof ServerPlayer p)||p.level().isClientSide())return;
         var s=e.getEntity().getItem();if(allowed(s)||where(p)!=Where.MANOR)return;
-        var keep=of(p);int own=take(keep.loose,s,s.getCount());if(own<=0)return;
+        var keep=of(p);int ours=take(copies(keep.given),s,s.getCount());if(strike(keep.loose,s,s.getCount()-ours)<=0)return;
         get(p.server).setDirty();e.getEntity().getPersistentData().putUUID(SET_DOWN,p.getUUID());
     }
     @SubscribeEvent public static void pickup(ItemEntityPickupEvent.Pre e){
@@ -576,7 +648,49 @@ public final class HouseKeeping extends SavedData {
             e.setCanPickup(TriState.FALSE);add(data.keep(owner).drawer,item.getItem());item.discard();marked.remove(SET_DOWN);data.setDirty();
             say(p,"The House takes it back to the chest of drawers in the front hall.");return;
         }
-        marked.remove(SET_DOWN);add(data.keep(p.getUUID()).loose,item.getItem());data.setDirty();
+        marked.remove(SET_DOWN);loosen(data.keep(p.getUUID()),item.getItem());data.setDirty();
+    }
+
+    // ------------------------------------------------------------------ a chest that opens outside
+    /** 0.4.834: what was in the ender chest a reader in the manor has open, when they opened it. */
+    private static final Map<UUID,List<ItemStack>> FAR_CHEST=new HashMap<>();
+    @SubscribeEvent public static void opened(PlayerContainerEvent.Open e){
+        if(e.getEntity() instanceof ServerPlayer p&&counted(p)&&e.getContainer() instanceof ChestMenu menu&&menu.getContainer()==p.getEnderChestInventory())FAR_CHEST.put(p.getUUID(),inFarChest(p));
+    }
+    @SubscribeEvent public static void closed(PlayerContainerEvent.Close e){if(e.getEntity() instanceof ServerPlayer p)farChest(p,of(p));}
+    private static List<ItemStack> inFarChest(ServerPlayer p){return View.merge(p.getEnderChestInventory().getItems().stream().filter(s->!s.isEmpty()).toList());}
+    /**
+     * 0.4.834: what a reader has taken out of an ender chest in the manor came from outside past the front door, and is theirs. What they
+     * have laid in it has gone out into the world that way, and is noted as if they had carried it ({@link #leave}).
+     */
+    private static void farChest(ServerPlayer p,Keep keep){
+        var was=FAR_CHEST.remove(p.getUUID());if(was==null)return;var now=inFarChest(p);
+        for(var s:was){int out=s.getCount()-View.count(now,s);if(out>0&&!allowed(s))loosen(keep,s.copyWithCount(out));}
+        for(var s:now){int in=s.getCount()-View.count(was,s);if(in<=0||allowed(s))continue;int ours=take(keep.given,s,in),own=strike(keep.loose,s,in-ours);if(in>own)add(keep.carried,s.copyWithCount(in-own));}
+        get(p.server).setDirty();
+    }
+
+    // ------------------------------------------------------------------ things made in the manor
+    /** Whether the House keeps count of this reader's things now: in the manor, and not in a mode that is left alone. */
+    private static boolean counted(ServerPlayer p){var mode=p.gameMode.getGameModeForPlayer();return mode!=GameType.CREATIVE&&mode!=GameType.SPECTATOR&&of(p).where==Where.MANOR;}
+    /** 0.4.834: what a reader makes in the manor of anything of their own is theirs, and what it was made of is gone. Made of the House's things it is the House's. */
+    @SubscribeEvent public static void crafted(PlayerEvent.ItemCraftedEvent e){
+        if(!(e.getEntity() instanceof ServerPlayer p)||!counted(p))return;
+        var keep=of(p);boolean own=false,ours=false;
+        for(int i=0;i<e.getInventory().getContainerSize();i++){
+            var s=e.getInventory().getItem(i);if(allowed(s))continue;
+            if(take(keep.given,s,1)>0){ours=true;continue;}
+            if(strike(keep.loose,s,1)<=0)continue;
+            own=true;
+        }
+        var made=e.getCrafting();if(allowed(made))return;
+        if(own)loosen(keep,made.copy());else if(ours)gave(keep,made);
+        get(p.server).setDirty();
+    }
+    /** 0.4.834: and what they take out of a furnace there. */
+    @SubscribeEvent public static void smelted(PlayerEvent.ItemSmeltedEvent e){
+        if(!(e.getEntity() instanceof ServerPlayer p)||!counted(p)||allowed(e.getSmelting()))return;
+        loosen(of(p),e.getSmelting().copy());get(p.server).setDirty();
     }
     /** On the action bar, as the House's other lines are. */
     static void say(ServerPlayer p,String line){p.displayClientMessage(Component.literal(line).withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),true);}
@@ -587,7 +701,7 @@ public final class HouseKeeping extends SavedData {
     @Override public CompoundTag save(CompoundTag tag,HolderLookup.Provider r){
         var all=new CompoundTag();
         for(var en:keeps.entrySet()){var k=en.getValue();var t=new CompoundTag();
-            t.put("Drawer",write(k.drawer,r));t.put("Loose",write(k.loose,r));t.put("Carried",write(k.carried,r));if(k.where!=null)t.putString("Where",k.where.name());
+            t.put("Drawer",write(k.drawer,r));t.put("Loose",write(k.loose,r));t.put("Carried",write(k.carried,r));t.put("Given",write(k.given,r));if(k.where!=null)t.putString("Where",k.where.name());
             if(!k.kept.isEmpty())t.put("Kept",k.kept.save(r));if(!k.quiver.isEmpty())t.put("Quiver",k.quiver.save(r));
             var homes=new ListTag();for(var h:k.homes){if(h.count<=0)continue;var e=new CompoundTag();e.put("Item",h.like.save(r));e.putInt("Slot",h.slot);e.putInt("Count",h.count);homes.add(e);}t.put("Homes",homes);
             all.put(en.getKey().toString(),t);}
@@ -597,7 +711,7 @@ public final class HouseKeeping extends SavedData {
         var data=new HouseKeeping();var all=tag.getCompound("Readers");
         for(var key:all.getAllKeys()){UUID id;try{id=UUID.fromString(key);}catch(IllegalArgumentException ex){continue;}
             var t=all.getCompound(key);var k=data.keep(id);
-            read(t.getList("Drawer",Tag.TAG_COMPOUND),k.drawer,r);read(t.getList("Loose",Tag.TAG_COMPOUND),k.loose,r);read(t.getList("Carried",Tag.TAG_COMPOUND),k.carried,r);
+            read(t.getList("Drawer",Tag.TAG_COMPOUND),k.drawer,r);read(t.getList("Loose",Tag.TAG_COMPOUND),k.loose,r);read(t.getList("Carried",Tag.TAG_COMPOUND),k.carried,r);read(t.getList("Given",Tag.TAG_COMPOUND),k.given,r);
             if(t.contains("Where"))try{k.where=Where.valueOf(t.getString("Where"));}catch(IllegalArgumentException ex){k.where=null;}
             k.kept=ItemStack.parseOptional(r,t.getCompound("Kept"));k.quiver=ItemStack.parseOptional(r,t.getCompound("Quiver"));
             var homes=t.getList("Homes",Tag.TAG_COMPOUND);for(int i=0;i<homes.size();i++){var e=homes.getCompound(i);var like=ItemStack.parseOptional(r,e.getCompound("Item"));if(!like.isEmpty()&&e.getInt("Count")>0)k.homes.add(new Home(like,e.getInt("Slot"),e.getInt("Count")));}}

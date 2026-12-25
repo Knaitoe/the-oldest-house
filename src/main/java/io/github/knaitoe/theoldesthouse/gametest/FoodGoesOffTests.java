@@ -127,12 +127,12 @@ public final class FoodGoesOffTests {
         h.startSequence()
             .thenExecute(()->{outOfTheHouse(h,p);HouseKeeping.update(p,HouseKeeping.Where.OUTSIDE);inv.setItem(0,new ItemStack(Items.CHORUS_FRUIT,3));inv.setItem(1,box.copy());
                 intoTheHouse(h,p,90040);HouseKeeping.update(p,HouseKeeping.Where.MANOR);
-                h.assertTrue(HouseKeeping.of(p).loose.size()==2,"in the manor the fruit and the box are written down as the reader's own: "+HouseKeeping.of(p).loose);})
+                h.assertTrue(HouseKeeping.of(p).loose.stream().map(ItemStack::getItem).toList().equals(java.util.List.of(Items.CHORUS_FRUIT,Items.SHULKER_BOX,Items.COBBLESTONE)),"in the manor the fruit, the box and the stone in it are written down as the reader's own: "+HouseKeeping.of(p).loose);})
             .thenWaitUntil(()->h.assertTrue(FoodGoesOff.at(inv.getItem(0))!=null&&FoodGoesOff.at(inBox(p))!=null,"the clock starts on the fruit, and on the bread in the box"))
             .thenExecute(()->{HouseKeeping.update(p,HouseKeeping.Where.BEYOND);
                 h.assertTrue(inv.getItem(0).isEmpty()&&inv.getItem(1).isEmpty()&&HouseKeeping.of(p).drawer.size()==2,"at the end of the hall both go to the drawers: still carried "+inv.getItem(0)+" and "+inv.getItem(1)+", in the drawers "+HouseKeeping.of(p).drawer);})
             .thenExecute(()->{data.forget(p.getUUID());inv.clearContent();HouseKeeping.update(p,HouseKeeping.Where.OUTSIDE);inv.setItem(1,box.copy());HouseKeeping.update(p,HouseKeeping.Where.MANOR);
-                h.assertTrue(HouseKeeping.of(p).loose.size()==1,"in again with such a box");
+                h.assertTrue(HouseKeeping.of(p).loose.stream().anyMatch(s->s.is(Items.SHULKER_BOX)),"in again with such a box");
                 // Its bread has been in the House before, and has little left.
                 var items=NonNullList.withSize(2,ItemStack.EMPTY);inv.getItem(1).get(DataComponents.CONTAINER).copyInto(items);FoodGoesOff.setAt(items.get(0),now(h)+30);inv.getItem(1).set(DataComponents.CONTAINER,ItemContainerContents.fromItems(items));})
             .thenWaitUntil(()->h.assertTrue(FoodGoesOff.goneOff(inBox(p)),"the bread in it goes off"))
