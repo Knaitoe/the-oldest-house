@@ -9,6 +9,9 @@ import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,9 +20,15 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.ThrownTrident;
+import net.minecraft.world.inventory.LecternMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.WrittenBookContent;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LecternBlock;
+import net.minecraft.world.level.block.entity.LecternBlockEntity;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.*;
 
@@ -345,6 +354,85 @@ public final class LastRoomTests {
         });
     }
 
+    private static boolean refused(ServerPlayer p) {
+        NativeTestPlayers.flush(p);
+        return NativeTestPlayers.messages(p).stream().anyMatch(line -> line.contains("Hear more rooms"));
+    }
+
+    private static LecternMenu read(GameTestHelper h, ServerPlayer p, BlockPos stand) {
+        p.gameMode.useItemOn(p, p.serverLevel(), p.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(stand), Direction.UP, stand, false));
+        h.assertTrue(p.containerMenu instanceof LecternMenu, "the stand before the cell opens for " + p.getGameProfile().getName() + ": " + p.containerMenu);
+        return (LecternMenu) p.containerMenu;
+    }
+
+    /**
+     * The stand before the cell is there for everybody who has come down, and what each reads at it is their own account. The one copy that
+     * lay on it used to be written over at every click, so whoever read there had the next reader's pages under their eyes, turned with
+     * them, and could carry them off.
+     */
+    @GameTest(template = "empty", batch = "last_room_stand", timeoutTicks = 2400)
+    public static void twoAtTheCellsStandEachReadTheirOwnAccount(GameTestHelper h) {
+        PlaytestCommandTests.run(h, 574500, (f, t) -> {
+            var stand = FinaleArchitecture.lectern(f.origin);
+            f.put(f.level, stand, Blocks.AIR.defaultBlockState());
+            FinaleArchitecture.stand(f.level, f.origin);
+            var desk = (LecternBlockEntity) f.level.getBlockEntity(stand);
+            var play = desk.getBook().copy();
+            h.assertTrue(f.level.getBlockState(stand).getValue(LecternBlock.HAS_BOOK), "the play lies open on the stand for all to see");
+            var first = PlaytestCommandTests.source(h, f, "first_reader");
+            var second = PlaytestCommandTests.source(h, f, "second_reader");
+            for (var p : List.of(first, second)) p.teleportTo(f.level, stand.getX() + .5, stand.getY(), stand.getZ() + 2, 180, 0);
+            WitnessAccount.resolve(f.data(), first.getUUID(), WitnessAccount.Story.FLOORBOARDS, "heard");
+            WitnessAccount.resolve(f.data(), first.getUUID(), WitnessAccount.Story.CLAP, "heard");
+            WitnessAccount.resolve(f.data(), second.getUUID(), WitnessAccount.Story.HARRIGAN, "heard");
+            java.util.function.Function<ServerPlayer, WrittenBookContent> account =
+                    p -> WitnessAccount.book(f.data(), p.getUUID(), p.getGameProfile().getName(), false).get(DataComponents.WRITTEN_BOOK_CONTENT);
+            java.util.function.Function<LecternMenu, WrittenBookContent> open = menu -> menu.getBook().get(DataComponents.WRITTEN_BOOK_CONTENT);
+
+            var one = read(h, first, stand);
+            h.assertTrue(open.apply(one).equals(account.apply(first)), "the first reads their own account");
+            h.assertTrue(one.clickMenuButton(first, LecternMenu.BUTTON_NEXT_PAGE) && one.getPage() == 1, "and turns to its second page");
+            var two = read(h, second, stand);
+            h.assertTrue(open.apply(two).equals(account.apply(second)) && two.getPage() == 0, "the second opens theirs at its first page: " + two.getPage());
+            h.assertTrue(first.containerMenu == one && open.apply(one).equals(account.apply(first)) && one.getPage() == 1,
+                    "and the first still has their own before them, at the page they were on: " + open.apply(one).author() + ", page " + one.getPage());
+            h.assertTrue(two.clickMenuButton(second, LecternMenu.BUTTON_NEXT_PAGE) && one.getPage() == 1 && two.getPage() == 1, "each turns their own pages");
+            h.assertTrue(!one.clickMenuButton(first, LecternMenu.BUTTON_TAKE_BOOK) && !two.clickMenuButton(second, LecternMenu.BUTTON_TAKE_BOOK), "there is nothing to take from it");
+            for (var p : List.of(first, second)) {
+                long carried = p.getInventory().items.stream().filter(s -> s.has(DataComponents.WRITTEN_BOOK_CONTENT)).count();
+                h.assertTrue(carried == 1 && p.getInventory().items.stream().anyMatch(s -> WitnessAccount.ownedBook(s, p.getUUID())),
+                        "each has one copy of their own to carry, as before: " + carried);
+            }
+            h.assertTrue(ItemStack.isSameItemSameComponents(desk.getBook(), play), "the play is still what lies on the stand: " + desk.getBook().getHoverName().getString());
+
+            h.assertTrue(refused(second), "whoever has heard too little is told so");
+            // Whoever is past choosing reads their own there as well, not what somebody else left open, and nobody sends them back for more.
+            second.closeContainer();
+            FinaleProgress.phase(second.server, second.getUUID(), FinaleProgress.Phase.FIGHT);
+            h.assertTrue(open.apply(read(h, second, stand)).equals(account.apply(second)), "in the fight it is their own account still");
+            h.assertTrue(!refused(second), "and nobody tells them there to hear more rooms");
+            second.closeContainer();
+            FinaleProgress.phase(second.server, second.getUUID(), FinaleProgress.Phase.ESCAPED);
+            h.assertTrue(open.apply(read(h, second, stand)).equals(WitnessAccount.book(f.data(), second.getUUID(), second.getGameProfile().getName(), true).get(DataComponents.WRITTEN_BOOK_CONTENT))
+                    && !refused(second), "once it is behind them it is the completed one");
+            // A world from before, in which somebody carried the book off.
+            first.closeContainer();
+            desk.setBook(ItemStack.EMPTY);
+            f.level.setBlock(stand, f.level.getBlockState(stand).setValue(LecternBlock.HAS_BOOK, false), 3);
+            h.assertTrue(open.apply(read(h, first, stand)).equals(account.apply(first)), "at an empty stand they read their own all the same");
+            h.assertTrue(ItemStack.isSameItemSameComponents(desk.getBook(), play) && f.level.getBlockState(stand).getValue(LecternBlock.HAS_BOOK), "and the play is on it again");
+            // And the stand as it was laid until 0.4.833: the play on it, and nothing of it to be seen.
+            first.closeContainer();
+            f.level.setBlock(stand, f.level.getBlockState(stand).setValue(LecternBlock.HAS_BOOK, false), 3);
+            h.assertTrue(ItemStack.isSameItemSameComponents(desk.getBook(), play), "the play is on it all the while");
+            h.assertTrue(open.apply(read(h, first, stand)).equals(account.apply(first)) && f.level.getBlockState(stand).getValue(LecternBlock.HAS_BOOK), "and from the first reading on it is seen there");
+            first.closeContainer();
+            second.closeContainer();
+            return true;
+        });
+    }
+
+    @AfterBatch(batch = "last_room_stand") public static void standDone(ServerLevel l) { PlaytestCommandTests.cleanup(); }
     @AfterBatch(batch = "last_room_journal") public static void journalDone(ServerLevel l) { PlaytestCommandTests.cleanup(); }
     @AfterBatch(batch = "last_room_outside") public static void outsideDone(ServerLevel l) { PlaytestCommandTests.cleanup(); }
     @AfterBatch(batch = "last_room_shut") public static void shutDone(ServerLevel l) { PlaytestCommandTests.cleanup(); }

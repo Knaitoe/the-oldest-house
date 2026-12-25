@@ -448,17 +448,14 @@ public final class WitnessAccount {
                 ||!player.serverLevel().dimension().equals(HouseDimensions.INTERIOR))return;
         BlockPos origin=HouseSavedData.get(player.server).houseOrigin();if(origin==null)return;
         LabyrinthData data=LabyrinthData.get(player.server);
-        if(event.getPos().equals(FinaleArchitecture.lectern(origin))&&!FinaleProgress.committed(FinaleProgress.phase(player.server,player.getUUID()))&&!ready(data,player.getUUID())){
-            ExpeditionRhythm.refuse(player,event.getPos(),"witness_lectern",progress(data,player.getUUID())+" Hear more rooms to their end.");
-        }
-        if(event.getPos().equals(FinaleArchitecture.lectern(origin))
-                &&!FinaleProgress.committed(FinaleProgress.phase(player.server,player.getUUID()))
-                &&player.serverLevel().getBlockEntity(event.getPos()) instanceof LecternBlockEntity desk){
-            // Each reading is generated from this explorer's evidence. Sharing the page never shares its unlock.
-            desk.setBook(book(data,player.getUUID(),player.getGameProfile().getName(),false));desk.setChanged();
-            player.serverLevel().setBlock(event.getPos(),player.serverLevel().getBlockState(event.getPos()).setValue(LecternBlock.HAS_BOOK,true),3);
+        if(event.getPos().equals(FinaleArchitecture.lectern(origin))&&player.serverLevel().getBlockEntity(event.getPos()) instanceof LecternBlockEntity){
+            // Each reading is generated from this explorer's evidence, and is theirs alone: two at the stand have each their own pages before
+            // them (0.4.834). Once their ending has begun, or is behind them, it is there to read and nothing more.
+            var phase=FinaleProgress.phase(player.server,player.getUUID());boolean over=FinaleProgress.terminal(phase),choosing=!over&&!FinaleProgress.committed(phase);
+            if(choosing&&!ready(data,player.getUUID()))ExpeditionRhythm.refuse(player,event.getPos(),"witness_lectern",progress(data,player.getUUID())+" Hear more rooms to their end.");
             event.setCanceled(true);event.setCancellationResult(InteractionResult.SUCCESS);
-            if(player.openMenu(desk).isPresent())markRead(data,player.getUUID());updateBook(player,true);return;
+            OpenBooks.own(player,event.getPos(),FinaleArchitecture::play,book(data,player.getUUID(),player.getGameProfile().getName(),over));
+            if(choosing){markRead(data,player.getUUID());updateBook(player,true);}return;
         }
         LabyrinthPlace place=LabyrinthPlaces.placeAt(origin,player.blockPosition());
         if(place==null||Story.of(place.id())==null||!player.isShiftKeyDown())return;

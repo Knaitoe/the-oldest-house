@@ -71,10 +71,19 @@ public final class OpenBooks {
         var l=p.serverLevel();if(!(l.getBlockEntity(at) instanceof LecternBlockEntity stand))return false;
         if(!stand.hasBook())stand.setBook(original.copy());
         var book=stand.getBook().copy();if(!title(book).equals(title(original)))return false;
-        shown(l,at);
-        if(!along)CustomData.update(DataComponents.CUSTOM_DATA,book,t->t.putBoolean("HouseReadNote",true)); // the reader's screen has no "Take Book" for it
-        p.openMenu(new SimpleMenuProvider((id,inv,reader)->new View(id,p,at.immutable(),book,page,new SimpleContainer(1),along?original:null),Component.literal(title(original))));
+        shown(l,at);view(p,at,book,page,along?original:null);
         return true;
+    }
+    /**
+     * A paper that is this reader's alone, read at the stand here (0.4.834). What lies there for everybody stays there, and lies there again
+     * where an older world has lost it.
+     */
+    static void own(ServerPlayer p,BlockPos at,Supplier<ItemStack> lying,ItemStack paper){
+        again(p.serverLevel(),at,lying);shown(p.serverLevel(),at);view(p,at,paper.copy(),0,null);
+    }
+    private static void view(ServerPlayer p,BlockPos at,ItemStack book,int page,@Nullable ItemStack along){
+        if(along==null)CustomData.update(DataComponents.CUSTOM_DATA,book,t->t.putBoolean("HouseReadNote",true)); // the reader's screen has no "Take Book" for it
+        p.openMenu(new SimpleMenuProvider((id,inv,reader)->new View(id,p,at.immutable(),book,page,new SimpleContainer(1),along),Component.literal(title(book))));
     }
     /** A stand that holds a book shows it. */
     private static void shown(ServerLevel l,BlockPos at){

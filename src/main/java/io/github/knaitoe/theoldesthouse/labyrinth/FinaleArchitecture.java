@@ -405,21 +405,26 @@ public final class FinaleArchitecture {
         for(int x=minX;x<=maxX;x++)for(int z=minZ;z<=maxZ;z++)put(plan,b,x,y,z,block);
     }
     private static void furnish(ServerLevel level,BlockPos manor) {
-        BlockPos b=base(manor), barrel=b.offset(-10,ARENA,39), lectern=lectern(manor);
+        BlockPos b=base(manor), barrel=b.offset(-10,ARENA,39);
         level.setBlock(barrel,Blocks.BARREL.defaultBlockState(),FLAGS);
         if(level.getBlockEntity(barrel) instanceof BarrelBlockEntity chest){
             chest.setItem(1,HouseWriting.book("Holloway's last survey","Holloway",HouseWriting.WritingStyle.PLAIN,
                     List.of("The rush is straight. Face it. Raise the shield before it reaches you.\n\nWhen it stops, there is only a moment.",
                     "A copy has the weight and the edge. It has never been used.\n\nBring the thing your hand remembers. Ask the old man if you cannot tell.")));chest.setChanged();
         }
-        level.setBlock(lectern,Blocks.LECTERN.defaultBlockState(),FLAGS);
-        if(level.getBlockEntity(lectern) instanceof LecternBlockEntity desk) {
+        stand(level,manor);
+        lightArchitecture(level,manor);
+    }
+    /** The stand before the cell, with the play on it. */
+    public static void stand(ServerLevel level,BlockPos manor) {
+        BlockPos lectern=lectern(manor);level.setBlock(lectern,Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.HAS_BOOK,true),FLAGS);
+        if(level.getBlockEntity(lectern) instanceof LecternBlockEntity desk){desk.setBook(play());desk.setChanged();}
+    }
+    static ItemStack play() {
             Component page=Component.literal("A PLAY WITHOUT AN AUDIENCE\n\nTHE PRISONER: They draw a monster so that nobody will ask who locked the door.\n\nTHE KEEPER: ")
                     .append(Component.literal("There is no one inside.").withStyle(s->s.withColor(0xA52A2A).withStrikethrough(true)))
                     .append(Component.literal("\n\n[A sound from the other side. The line is struck out again.]").withStyle(s->s.withColor(0xA52A2A)));
-            desk.setBook(HouseWriting.book("The prisoner","Zampano",List.of(page)));desk.setChanged();
-        }
-        lightArchitecture(level,manor);
+            return HouseWriting.book("The prisoner","Zampano",List.of(page));
     }
     /** Remove only the untouched old authored shortcut. Held rewards and deposited custom shields survive. */
     public static void retirePreparationShield(ServerLevel level,BlockPos manor){
