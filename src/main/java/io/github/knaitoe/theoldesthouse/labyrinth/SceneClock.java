@@ -18,6 +18,8 @@ public final class SceneClock {
         }
         // 0.4.342: the Sphinx's dream is in the morning.
         if(place==null&&dimension.equals(HouseDimensions.OUTSIDE)&&SphinxDream.dreamSite(origin,position))return 11;
+        // 0.4.833: over the family's house, wherever a reader's copy of their home stands, it is one gray noon.
+        if(place==null&&dimension.equals(HouseDimensions.OUTSIDE)&&LiteraryCopies.about(origin,position)==LabyrinthPlace.FAMILY_COPY)return 4;
         if(place==null||!dimension.equals(NovelRooms.dimension(place)))return 0;
         return switch(place){
             case ZAMPANO_COURTYARD->1;

@@ -203,7 +203,6 @@ public final class LiteraryTexts {
         case USHER->"Close the coffin lid or leave it open, then come back on a later visit.";
         case DEVILS_ROCK->"Read each loose page where it lies; more appear over three visits. After the last page, the path to the rock is still there.";
         case WHEEL->"Find Mother's room, then leave by the door with no number.";
-        case FAMILY_COPY->"Knock and ask to be let in. The family's welcome lasts eight visits.";
         default->null;};}
     /** 0.4.105: an account is titled with its room's prose name, never its internal id. A book title holds 32 characters, so the longest names are shortened. */
     public static String accountTitle(LabyrinthPlace place){

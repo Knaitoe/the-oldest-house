@@ -27,7 +27,7 @@ public final class HouseOutsideEffects extends DimensionSpecialEffects {
         if(StarwardClient.here()){StarwardClient.drawSky(view,projection,partial);return true;}
         // 0.4.832: the old man's cabin is shut all round; where it is still coming in there is the dark, and no sky.
         if(HerePlace.home()==LabyrinthPlace.OLD_CABIN){drawBlack(view);return true;}
-        var sky=level.getSkyColor(camera.getPosition(),partial);var ash=FallowClient.ashSky(partial,sky);
+        var sky=level.getSkyColor(camera.getPosition(),partial);var ash=FamilyHouseClient.here()?FamilyHouseClient.GRAY:FallowClient.ashSky(partial,sky);
         SkyDome.inTheLandsAir(camera,partial,foggy,setupFog,()->{if(ash!=null)drawAsh(view,ash);else drawSky(view,sky,level.getTimeOfDay(partial),YardSky.here());});
         return true;
     }

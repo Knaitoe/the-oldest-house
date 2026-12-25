@@ -135,6 +135,21 @@
       "model": "the_oldest_house:block/reading_stand_letter_stool",
       "y": 270
     },
+    "facing=north,kind=mailbox": {
+      "model": "the_oldest_house:block/reading_stand_mailbox"
+    },
+    "facing=east,kind=mailbox": {
+      "model": "the_oldest_house:block/reading_stand_mailbox",
+      "y": 90
+    },
+    "facing=south,kind=mailbox": {
+      "model": "the_oldest_house:block/reading_stand_mailbox",
+      "y": 180
+    },
+    "facing=west,kind=mailbox": {
+      "model": "the_oldest_house:block/reading_stand_mailbox",
+      "y": 270
+    },
     "facing=north,kind=rental_log": {
       "model": "the_oldest_house:block/lake_landing/rental_log"
     },

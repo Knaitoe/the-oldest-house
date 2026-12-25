@@ -38,7 +38,7 @@ public final class LiteraryPropBlock extends BaseEntityBlock {
             case STRAP->MarshBlock.turned(f,0,7,15.75,16,9,16);
             default->Block.box(5,0,5,11,23,11);};}
         case TRIPOD,LIGHT_STAND->Block.box(5,0,5,11,23,11);
-        case TAPE_X,PAGE->Block.box(0,0,0,16,1,16);case LEDGER->s.getValue(STAGE)==3?Block.box(2,0,2,14,3.1,14):Block.box(2,0,3,14,2,13);case STAIN,LIFE_RING->Shapes.empty();case CARCASS->Block.box(0,0,0,16,13,16);case GUEST_BODY,CREW_BODY->s.getValue(STAGE)==2?Block.box(2,0,2,14,15,14):Block.box(0,0,0,16,5,16);case HARD_HAT->Block.box(3,0,3,13,5,13);case PHOTO->Block.box(1,0,13,15,16,16);case TRUNK_MARK->Shapes.block();
+        case TAPE_X,PAGE->Block.box(0,0,0,16,1,16);case LEDGER->s.getValue(STAGE)==3?Block.box(2,0,2,14,3.1,14):Block.box(2,0,3,14,2,13);case STAIN,LIFE_RING->Shapes.empty();case CARCASS->Block.box(0,0,0,16,13,16);case GUEST_BODY,CREW_BODY->s.getValue(STAGE)==2?Block.box(2,0,2,14,15,14):Block.box(0,0,0,16,5,16);case HARD_HAT->Block.box(3,0,3,13,5,13);case PHOTO->s.getValue(STAGE)==1||s.getValue(STAGE)==2?MarshBlock.turned(s.getValue(FACING),0,1,14,16,15,16):MarshBlock.turned(s.getValue(FACING),1,0,13,15,16,16);case TRUNK_MARK->Shapes.block();
         case JAR->Block.box(4,0,4,12,11.5,12);case CYLINDER->Block.box(5,0,5,11,9,11);case BELONGINGS->Block.box(1,0,1,15,12,15);
         default->Block.box(1,0,1,15,16,15);};}
 }

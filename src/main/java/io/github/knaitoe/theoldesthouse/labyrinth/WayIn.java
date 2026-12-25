@@ -4,7 +4,6 @@ import java.util.*;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -18,14 +17,13 @@ import net.minecraft.world.phys.AABB;
  * where there is not even that; a door or a bed never.
  */
 final class WayIn {
-    private static final int F=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
     /** What each thing weighs against a step on open ground. */
     private static final int STEP=2,RISE=1,DOOR=2,BOARD=3,LATCH=8,WET=14,WALL=60,PANE=80,HOLDS=400,NEVER=1<<22;
     /** One step: what has to be opened for it, which doors have to be set open, and whether it needs a board to stand on. */
     private record Step(BlockPos from,BlockPos to,int cost,Set<BlockPos> room,Set<BlockPos> open,Set<BlockPos> doors,boolean board){}
     private record Ask(BlockPos cell,int cost,int order){}
 
-    private final ServerLevel level;
+    private final Ground level;
     private final BoundingBox within;
     /** Floors that have to stay whole, and cells nobody is to go over, so that a way that winds is not cut through its own floor. */
     private final Set<BlockPos> whole,barred;
@@ -33,11 +31,11 @@ final class WayIn {
     private final List<Step> steps=new ArrayList<>();
     private final Set<BlockPos> cells=new LinkedHashSet<>(),opened=new LinkedHashSet<>(),boarded=new LinkedHashSet<>();
 
-    private WayIn(ServerLevel level,BoundingBox within,Set<BlockPos> whole,Set<BlockPos> barred){this.level=level;this.within=within;this.whole=whole;this.barred=barred;}
+    private WayIn(Ground level,BoundingBox within,Set<BlockPos> whole,Set<BlockPos> barred){this.level=level;this.within=within;this.whole=whole;this.barred=barred;}
     /** The way of least work from any of these cells to {@code to}, inside {@code within}; null if there is none at all. */
-    static @Nullable WayIn find(ServerLevel level,BoundingBox within,Collection<BlockPos> starts,BlockPos to){return find(level,within,starts,to,Set.of(to.below()),Set.of(to.above(),to.above(2)),new int[]{24});}
+    static @Nullable WayIn find(Ground level,BoundingBox within,Collection<BlockPos> starts,BlockPos to){return find(level,within,starts,to,Set.of(to.below()),Set.of(to.above(),to.above(2)),new int[]{24});}
     /** Where a way winds over or under itself, either the floor between is left whole or nobody goes over it. */
-    private static @Nullable WayIn find(ServerLevel level,BoundingBox within,Collection<BlockPos> starts,BlockPos to,Set<BlockPos> whole,Set<BlockPos> barred,int[] tries){
+    private static @Nullable WayIn find(Ground level,BoundingBox within,Collection<BlockPos> starts,BlockPos to,Set<BlockPos> whole,Set<BlockPos> barred,int[] tries){
         if(tries[0]--<=0)return null;
         var way=new WayIn(level,within,whole,barred);if(!way.search(starts,to))return null;
         var room=way.room();var over=way.cells.stream().filter(cell->room.contains(cell.below())).findFirst().orElse(null);if(over==null)return way;
@@ -48,6 +46,8 @@ final class WayIn {
     Set<BlockPos> cells(){return cells;}
     /** Every cell a body takes up on the way, head and all. */
     Set<BlockPos> room(){var room=new LinkedHashSet<BlockPos>();var first=cells.iterator().next();room.add(first);room.add(first.above());for(var step:steps)room.addAll(step.room);return room;}
+    /** All it weighs together. */
+    int cost(){return steps.stream().mapToInt(Step::cost).sum();}
     /** Of what stood there, the cells that were opened. */
     Set<BlockPos> opened(){return opened;}
     /** The cells that had nothing under them, and have boards now. */
@@ -58,22 +58,22 @@ final class WayIn {
     static boolean harms(BlockState s){
         return !s.getFluidState().isEmpty()||s.getBlock() instanceof BaseFireBlock||s.getBlock() instanceof SweetBerryBushBlock||s.getBlock() instanceof WitherRoseBlock||s.is(Blocks.COBWEB)||s.is(Blocks.POWDER_SNOW);
     }
-    private static boolean meets(ServerLevel l,BlockPos at,AABB body){for(var box:l.getBlockState(at).getCollisionShape(l,at).toAabbs())if(box.intersects(body))return true;return false;}
+    private static boolean meets(Ground l,BlockPos at,AABB body){for(var box:l.getBlockState(at).getCollisionShape(l,at).toAabbs())if(box.intersects(body))return true;return false;}
     /** The body of somebody in the middle of a cell, or on their way between it and one of its sides, between two heights in it. */
     private static AABB body(@Nullable Direction side,double low,double high){
         int x=side==null?0:side.getStepX(),z=side==null?0:side.getStepZ();
         return new AABB(x<0?0:.2,low,z<0?0:.2,x>0?1:.8,high,z>0?1:.8);
     }
     /** How high the middle of a cell is filled, from its own floor; more than 1 for a fence. */
-    private static double top(ServerLevel l,BlockPos at){double top=0;for(var box:l.getBlockState(at).getCollisionShape(l,at).toAabbs())if(box.maxX>.3&&box.minX<.7&&box.maxZ>.3&&box.minZ<.7)top=Math.max(top,box.maxY);return top;}
+    private static double top(Ground l,BlockPos at){double top=0;for(var box:l.getBlockState(at).getCollisionShape(l,at).toAabbs())if(box.maxX>.3&&box.minX<.7&&box.maxZ>.3&&box.minZ<.7)top=Math.max(top,box.maxY);return top;}
     /** How high somebody stands in a cell, from its own floor; NaN where nothing carries them. */
-    static double ground(ServerLevel l,BlockPos cell){
+    static double ground(Ground l,BlockPos cell){
         double own=top(l,cell);if(own>0&&own<=.5)return own;
         var under=l.getBlockState(cell.below());if(harms(under)||under.is(Blocks.MAGMA_BLOCK))return Double.NaN;
         double top=top(l,cell.below());return top>=.5&&top<=1.001?top-1:Double.NaN;
     }
     /** Whether there is room for somebody to stand in a cell, on whole ground, as it is. */
-    static boolean stands(ServerLevel l,BlockPos cell){
+    static boolean stands(Ground l,BlockPos cell){
         for(var at:List.of(cell,cell.above())){var s=l.getBlockState(at);if(harms(s)||s.getBlock() instanceof DoorBlock||s.getBlock() instanceof FenceGateBlock||meets(l,at,new AABB(.1,.07,.1,.9,.97,.9)))return false;}
         double ground=ground(l,cell);return ground>-.07&&ground<=.07;
     }
@@ -93,7 +93,7 @@ final class WayIn {
         }
         if(s.getBlock() instanceof FenceGateBlock&&side!=null&&side.getAxis()==s.getValue(FenceGateBlock.FACING).getAxis())return DOOR;
         if(s.getBlock() instanceof BedBlock)return NEVER;
-        open.add(at);return level.getBlockEntity(at)!=null||s.is(Blocks.OBSIDIAN)||s.is(Blocks.CRYING_OBSIDIAN)?HOLDS:s.getBlock() instanceof TransparentBlock||s.getBlock() instanceof IronBarsBlock?PANE:WALL;
+        open.add(at);return level.holds(at)||s.is(Blocks.OBSIDIAN)||s.is(Blocks.CRYING_OBSIDIAN)?HOLDS:s.getBlock() instanceof TransparentBlock||s.getBlock() instanceof IronBarsBlock?PANE:WALL;
     }
     /** The same for one step: each cell counts once, and what had to be opened to get to where one stands was counted there. */
     private final class Toll {
@@ -117,7 +117,7 @@ final class WayIn {
         if(board&&open.contains(to)){double under=top(level,to.below());board=harms(level.getBlockState(to.below()))||!(under>=.99&&under<=1.001);}
         if(board){
             var under=to.below();var s=level.getBlockState(under);if(s.getBlock() instanceof DoorBlock||s.getBlock() instanceof BedBlock)return null;
-            toll.cost+=BOARD+(s.getCollisionShape(level,under).isEmpty()?0:level.getBlockEntity(under)==null?WALL:HOLDS);
+            toll.cost+=BOARD+(s.getCollisionShape(level,under).isEmpty()?0:level.holds(under)?HOLDS:WALL);
         }
         double climb=rise+(Double.isNaN(there)?0:there)-(Double.isNaN(here)?0:here);if(Math.abs(climb)>1.2)return null;
         // Whoever stands on a slab, or steps up onto one, has their head a cell higher on both sides of the edge.
@@ -147,41 +147,39 @@ final class WayIn {
     /** Opens what is in the way, lays the boards, and shores up what would come in after. */
     void lay(){
         var room=room();for(var at:opened)take(level,at);
-        for(var step:steps){if(step.board||step.open.contains(step.to)&&level.getBlockEntity(step.to.below())==null)BuildBlocks.set(level,step.to.below(),boards(),F);for(var door:step.doors)unlatch(door);}
+        for(var step:steps){if(step.board||step.open.contains(step.to)&&!level.holds(step.to.below()))level.put(step.to.below(),level.boards());for(var door:step.doors)unlatch(door);}
         for(var at:opened)shore(level,at,room);
     }
     /** Room for somebody in one cell, whatever stood there, with boards under it; false where a bed, a door or somebody's things stand. */
-    static boolean room(ServerLevel l,BlockPos cell){
+    static boolean room(Ground l,BlockPos cell){
         var room=List.of(cell,cell.above());
-        for(var at:room){var s=l.getBlockState(at);if(l.getBlockEntity(at)!=null||s.getBlock() instanceof BedBlock||s.getBlock() instanceof DoorBlock)return false;}
+        for(var at:room){var s=l.getBlockState(at);if(l.holds(at)||s.getBlock() instanceof BedBlock||s.getBlock() instanceof DoorBlock)return false;}
         if(l.getBlockState(cell.below()).getBlock() instanceof BedBlock||l.getBlockState(cell.below()).getBlock() instanceof DoorBlock)return false;
         for(var at:room)take(l,at);
-        if(l.getBlockEntity(cell.below())==null)BuildBlocks.set(l,cell.below(),boards(),F);
+        if(!l.holds(cell.below()))l.put(cell.below(),l.boards());
         for(var at:room)shore(l,at,room);
         return true;
     }
     static BlockState boards(){return ManorBlock.of(ManorBlock.Kind.BOARDS,Direction.NORTH);}
     /** Takes a block away, and its other half with it. */
-    private static void take(ServerLevel l,BlockPos at){
+    private static void take(Ground l,BlockPos at){
         var s=l.getBlockState(at);
-        if(s.getBlock() instanceof DoublePlantBlock){var other=at.relative(s.getValue(DoublePlantBlock.HALF)==DoubleBlockHalf.LOWER?Direction.UP:Direction.DOWN);if(l.getBlockState(other).is(s.getBlock()))BuildBlocks.set(l,other,Blocks.AIR.defaultBlockState(),F);}
-        BuildBlocks.set(l,at,Blocks.AIR.defaultBlockState(),F);
+        if(s.getBlock() instanceof DoublePlantBlock){var other=at.relative(s.getValue(DoublePlantBlock.HALF)==DoubleBlockHalf.LOWER?Direction.UP:Direction.DOWN);if(l.getBlockState(other).is(s.getBlock()))l.put(other,Blocks.AIR.defaultBlockState());}
+        l.put(at,Blocks.AIR.defaultBlockState());
     }
     /** Round a cell that was opened: planks where water or sand would come in after it, and nothing left hanging where the wall was. */
-    private static void shore(ServerLevel l,BlockPos at,Collection<BlockPos> room){
+    private static void shore(Ground l,BlockPos at,Collection<BlockPos> room){
         for(var side:Direction.values()){
             var beside=at.relative(side);if(room.contains(beside))continue;var s=l.getBlockState(beside);if(s.isAir())continue;
-            if(!s.getFluidState().isEmpty()||side==Direction.UP&&s.getBlock() instanceof Fallable)BuildBlocks.set(l,beside,Blocks.SPRUCE_PLANKS.defaultBlockState(),F);
-            else if(hung(l,beside,s))take(l,beside);
+            if(!s.getFluidState().isEmpty()||side==Direction.UP&&s.getBlock() instanceof Fallable)l.put(beside,l.planks());
+            else if(l.hung(beside,s))take(l,beside);
         }
     }
-    /** Whether something held on to what is no longer there. What grows in a frozen field is as it was. */
-    private static boolean hung(ServerLevel l,BlockPos at,BlockState s){
-        if(s.getBlock() instanceof DoorBlock)return false;
-        if(s.is(LiteraryRegistry.FROZEN.get())){s=LiteraryFrozenBlock.original(l,at);if(s.getBlock() instanceof BushBlock||s.getBlock() instanceof SugarCaneBlock||s.getBlock() instanceof CactusBlock)return false;}
-        return !s.canSurvive(l,at);
+    /** Takes away what held on to a cell in which something else stands now, and whatever held on to that. */
+    static void unhang(Ground l,BlockPos at){
+        for(var side:Direction.values()){var beside=at.relative(side);var s=l.getBlockState(beside);if(!s.isAir()&&l.hung(beside,s)){take(l,beside);unhang(l,beside);}}
     }
     private void unlatch(BlockPos at){
-        for(var half:List.of(at,at.above())){var s=level.getBlockState(half);if(s.getBlock() instanceof DoorBlock)BuildBlocks.set(level,half,s.setValue(DoorBlock.OPEN,true),F);}
+        for(var half:List.of(at,at.above())){var s=level.getBlockState(half);if(s.getBlock() instanceof DoorBlock)level.put(half,s.setValue(DoorBlock.OPEN,true));}
     }
 }

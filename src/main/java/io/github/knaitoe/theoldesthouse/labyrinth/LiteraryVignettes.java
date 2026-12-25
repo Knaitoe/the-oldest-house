@@ -529,6 +529,8 @@ public final class LiteraryVignettes {
         if(SceneInstances.copyable(place)&&!perCopy(place)&&(!privateActor||SceneInstances.party(place)>0)){int copy=SceneInstances.of(p,place);if(copy>0)id+="@"+copy;}
         return id;
     }
+    /** 0.4.833: people of a reader's own who are gone for good; the next time they are asked for they are made again. */
+    static void forget(LabyrinthData d,LabyrinthPlace place,UUID reader,Collection<String> keys){var s=shared(d,place);for(var key:keys)s.remove(key+"_"+reader);shared(d,place,s);}
     public static @Nullable LiteraryActor actor(ServerPlayer p,LabyrinthPlace place,String key,int role,BlockPos relative,boolean privateActor){var d=LabyrinthData.get(p.server);int copy=copy(p,place);var s=shared(d,place,copy);String id=actorId(p,place,key,privateActor);
         if(s.hasUUID(id)){var e=p.serverLevel().getEntity(s.getUUID(id));return e instanceof LiteraryActor a?a:null;}
         var a=LiteraryRegistry.ACTOR.get().create(p.serverLevel());if(a==null)return null;a.bind(place,privateActor?p.getUUID():null);a.appearance(role,0);a.moveTo(Vec3.atBottomCenterOf(base(p,place).offset(relative)));a.setYRot(0);if(place==LabyrinthPlace.BLY_ROUTE&&role==LiteraryActor.LADY)LiteraryMotion.initialLady(a,base(p,place));if(!p.serverLevel().addFreshEntity(a))return null;s.putUUID(id,a.getUUID());shared(d,place,copy,s);return a;

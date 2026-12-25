@@ -283,7 +283,7 @@ public final class LiteraryActor extends PathfinderMob implements Voiced {
      * step at a time.
      */
     private void faceAddressee(){
-        if(addressFor<=0)return;
+        if(addressFor<=0){if(minds!=null&&addresses())turn(minds);return;}
         var reader=still(addressee);
         if(--addressFor<=0){addressee=null;before=null;ADDRESSING.remove(this);return;}
         if(reader==null){
@@ -293,6 +293,19 @@ public final class LiteraryActor extends PathfinderMob implements Voiced {
             addressee=back.getUUID();addressFor=beforeUntil-tickCount;reader=back;
         }
         face(reader);facedYaw=getYHeadRot();facedPitch=getXRot();facedAt=tickCount;
+    }
+    /** 0.4.833: what this person minds while they are turned to nobody; null for all whose scene turns them itself. */
+    private @javax.annotation.Nullable net.minecraft.world.phys.Vec3 minds;
+    void mind(net.minecraft.world.phys.Vec3 what){minds=what;}
+    /** A reader who has come near and to whom nothing is said: they are looked at all the same, for as long as the scene asks for it again. */
+    void regard(ServerPlayer reader){
+        if(reader.isSpectator()||!addresses()||addressFor>0&&!reader.getUUID().equals(addressee)||!hasLineOfSight(reader))return;
+        addressee=reader.getUUID();addressFor=Math.max(addressFor,12);ADDRESSING.add(this);
+    }
+    /** Back to their own things, more slowly than to somebody who speaks to them. */
+    private void turn(net.minecraft.world.phys.Vec3 what){
+        var d=what.subtract(getEyePosition());float yaw=(float)(net.minecraft.util.Mth.atan2(d.z,d.x)*net.minecraft.util.Mth.RAD_TO_DEG)-90F,pitch=(float)(-net.minecraft.util.Mth.atan2(d.y,d.horizontalDistance())*net.minecraft.util.Mth.RAD_TO_DEG);
+        setYHeadRot(net.minecraft.util.Mth.approachDegrees(getYHeadRot(),yaw,TURN_SPEED/2));setXRot(net.minecraft.util.Mth.approachDegrees(getXRot(),net.minecraft.util.Mth.clamp(pitch,-35F,35F),TURN_SPEED/4));
     }
     /** Another reader speaking to this person while they are turned to one: the first is remembered for as long as they were owed. */
     private void interrupted(ServerPlayer reader){

@@ -1,22 +1,26 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import java.util.*;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 
 /**
  * 0.4.832: where a reader can get to on their own feet. A body a little under a block wide and 1.8 high goes from the middle of one cell to
  * the middle of the next against the blocks' real shapes: on the level, up onto whatever is no higher than a jump, down any drop, up and
- * down what can be climbed, and through water; never into lava. A door or a gate that opens by hand counts as open. Whoever hangs on a
- * ladder or swims gets over an edge no higher than they are; for a jump one has to stand on something.
+ * down what can be climbed, and through water; never into lava. A door or a gate that opens by hand counts as open, and an open trapdoor
+ * over a ladder is climbed as the ladder is. Whoever hangs on a ladder or swims gets over an edge no higher than they are; for a jump one
+ * has to stand on something.
  */
 public final class OnFoot {
     /** Where somebody stands: the middle of a cell, at the height their feet are at. */
@@ -25,17 +29,30 @@ public final class OnFoot {
         public String from(BlockPos b){return "["+(x-b.getX())+","+Math.round((y-b.getY())*100)/100D+","+(z-b.getZ())+"]";}
     }
     private static final double HALF=.29,HIGH=1.8,JUMP=1.25,OVER=.25;
-    private final ServerLevel level;
+    private final BlockGetter level;
     private final BoundingBox within;
+    /** Cells nobody gets through, whatever stands in them. */
+    private final Predicate<BlockPos> shut;
     private final Map<Long,List<AABB>> shapes=new HashMap<>();
     /** Each spot got to, and the one it was first come from; the first of all come from themselves. */
     private final Map<Spot,Spot> from=new LinkedHashMap<>();
     private final Map<Spot,List<Spot>> before=new HashMap<>();
     private final Set<Spot> starts=new LinkedHashSet<>();
 
-    private OnFoot(ServerLevel level,BoundingBox within){this.level=level;this.within=within;}
+    private OnFoot(BlockGetter level,BoundingBox within,Predicate<BlockPos> shut){this.level=level;this.within=within;this.shut=shut;}
     /** Everywhere somebody who stands in one of these cells can get to without leaving {@code within}. */
-    public static OnFoot from(ServerLevel level,BoundingBox within,BlockPos... cells){var ways=new OnFoot(level,within);ways.walk(cells);return ways;}
+    public static OnFoot from(BlockGetter level,BoundingBox within,BlockPos... cells){return from(level,within,at->false,cells);}
+    static OnFoot from(BlockGetter level,BoundingBox within,Predicate<BlockPos> shut,BlockPos... cells){var ways=new OnFoot(level,within,shut);ways.walk(null,cells);return ways;}
+    /** From one of these cells to the nearest spot that is wanted, and how many steps it is; -1 if they do not get to one within {@code most} spots. */
+    static int steps(BlockGetter level,BoundingBox within,Predicate<BlockPos> shut,Predicate<Spot> wanted,int most,BlockPos... cells){
+        var ways=new OnFoot(level,within,shut);var at=ways.walk(spot->wanted.test(spot)||ways.from.size()>most,cells);return at!=null&&wanted.test(at)?ways.steps(at):-1;
+    }
+    /** How many steps it took to get to a spot. */
+    int steps(Spot spot){int n=0;for(var at=spot;!from.get(at).equals(at);at=from.get(at))n++;return n;}
+    /** From where a spot was first come to; a spot where somebody set out is come to from itself. */
+    Spot come(Spot spot){return from.get(spot);}
+    /** Whether one stands there on the ground, dry. */
+    boolean onGround(Spot spot){return stands(spot)&&!holds(spot.x,spot.y,spot.z)&&level.getFluidState(BlockPos.containing(spot.x,spot.y+.9,spot.z)).isEmpty();}
     public Set<Spot> reached(){return from.keySet();}
     /** Whether one stays there, on a floor, in water or on a ladder, and does not only pass through it falling. */
     public boolean carried(Spot spot){return stands(spot)||holds(spot.x,spot.y,spot.z);}
@@ -50,7 +67,7 @@ public final class OnFoot {
 
     private List<AABB> at(int x,int y,int z){
         return shapes.computeIfAbsent(BlockPos.asLong(x,y,z),key->{
-            var at=new BlockPos(x,y,z);var state=level.getBlockState(at);
+            var at=new BlockPos(x,y,z);if(shut.test(at))return List.of(new AABB(at));var state=level.getBlockState(at);
             if(state.isAir()||state.getBlock() instanceof FenceGateBlock)return List.of();
             if(state.getBlock() instanceof DoorBlock door&&door.type().canOpenByHand())return List.of();
             if(state.getFluidState().is(FluidTags.LAVA))return List.of(new AABB(at));
@@ -64,7 +81,11 @@ public final class OnFoot {
     }
     private static AABB body(double x,double y,double z){return new AABB(x-HALF,y+.001,z-HALF,x+HALF,y+HIGH,z+HALF);}
     /** Whether something there carries whoever hangs on it or swims in it. */
-    private boolean holds(int x,double y,int z){var state=level.getBlockState(BlockPos.containing(x,y+.001,z));return state.is(BlockTags.CLIMBABLE)||state.getFluidState().is(FluidTags.WATER);}
+    private boolean holds(int x,double y,int z){
+        var at=BlockPos.containing(x,y+.001,z);var state=level.getBlockState(at);if(state.is(BlockTags.CLIMBABLE)||state.getFluidState().is(FluidTags.WATER))return true;
+        if(!(state.getBlock() instanceof TrapDoorBlock)||!state.getValue(TrapDoorBlock.OPEN))return false;
+        var under=level.getBlockState(at.below());return under.getBlock() instanceof LadderBlock&&under.getValue(LadderBlock.FACING)==state.getValue(TrapDoorBlock.FACING);
+    }
     private boolean stands(Spot spot){
         for(int y=Mth.floor(spot.y+1e-6);y>=Mth.floor(spot.y+1e-6)-1;y--)for(var shape:at(spot.x,y,spot.z))
             if(Math.abs(shape.maxY-spot.y)<.02&&shape.maxX>spot.x+.21&&shape.minX<spot.x+.79&&shape.maxZ>spot.z+.21&&shape.minZ<spot.z+.79)return true;
@@ -90,14 +111,15 @@ public final class OnFoot {
     }
     private static Spot spot(int x,double y,int z){return new Spot(x,z,Math.round(y*64)/64D);}
     private void link(Spot one,Spot other,Deque<Spot> next){before.computeIfAbsent(other,key->new ArrayList<>()).add(one);if(from.putIfAbsent(other,one)==null)next.add(other);}
-    private void walk(BlockPos... cells){
+    /** Everywhere, or only until somebody comes to a spot that is enough, which is what it gives back. */
+    private Spot walk(Predicate<Spot> enough,BlockPos... cells){
         var next=new ArrayDeque<Spot>();
         for(var cell:cells){
             double y=floor(cell.getX(),cell.getY()+.6,cell.getZ());if(Double.isNaN(y)||!free(body(cell.getX()+.5,y,cell.getZ()+.5)))continue;
             var start=spot(cell.getX(),y,cell.getZ());if(from.putIfAbsent(start,start)==null){starts.add(start);next.add(start);}
         }
         while(!next.isEmpty()){
-            var spot=next.poll();double cx=spot.x+.5,cz=spot.z+.5;
+            var spot=next.poll();if(enough!=null&&enough.test(spot))return spot;double cx=spot.x+.5,cz=spot.z+.5;
             if(holds(spot.x,spot.y,spot.z)){
                 if(spot.y+1<=within.maxY()&&free(body(cx,spot.y+1,cz)))link(spot,spot(spot.x,spot.y+1,spot.z),next);
                 double low=Math.floor(spot.y+1e-6),under=spot.y-low>.01?low:stands(spot)?Double.NaN:holds(spot.x,low-1,spot.z)?low-1:floor(spot.x,low-.02,spot.z);
@@ -115,5 +137,6 @@ public final class OnFoot {
                 }
             }
         }
+        return null;
     }
 }

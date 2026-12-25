@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.*;
@@ -53,7 +52,7 @@ final class OldMansRoom {
             case 1->{
                 var within=new BoundingBox(b.getX()-7,b.getY()-3,b.getZ()-23,b.getX()+6,b.getY()+4,b.getZ()-9);
                 var starts=new ArrayList<BlockPos>();for(int x:new int[]{0,1,-1,2,-2,3,-3})starts.add(b.offset(x,0,SOUTH));
-                man=beside(l,b);way=man==null?null:WayIn.find(l,within,starts,man);
+                man=beside(l,b);way=man==null?null:WayIn.find(Ground.of(l),within,starts,man);
                 if(way==null)man=b.offset(-2,0,-6);else{way.lay();man=aside(l,b,man,way);}
             }
             case 2,4->{if(way!=null&&rounds++<16&&ladder(l,b,way))step--;else rounds=0;}
@@ -63,8 +62,8 @@ final class OldMansRoom {
         return false;
     }
     /** Of the frames and pictures that were copied with it, those whose wall was opened. */
-    static void frames(ServerLevel l,BlockPos b){
-        for(var frame:l.getEntitiesOfClass(ItemFrame.class,new AABB(b).expandTowards(0,0,-24).inflate(12),e->e.getTags().contains(LiteraryCopies.PROJECTION)))
+    static void frames(ServerLevel l,AABB home){
+        for(var frame:l.getEntitiesOfClass(ItemFrame.class,home,e->e.getTags().contains(LiteraryCopies.PROJECTION)))
             if(!l.getBlockState(frame.getPos().relative(frame.getDirection().getOpposite())).isSolid())frame.discard();
     }
 
@@ -108,14 +107,14 @@ final class OldMansRoom {
     private static boolean sees(ServerLevel l,BlockPos from,Vec3 to,ClipContext.Block past){return l.clip(new ClipContext(Vec3.atBottomCenterOf(from).add(0,1.6,0),to,past,ClipContext.Fluid.NONE,CollisionContext.empty())).getType()==HitResult.Type.MISS;}
     private static List<BlockPos> floors(ServerLevel l,BlockPos b){
         var bed=b.offset(BED);var pillow=Vec3.atBottomCenterOf(bed).add(0,.7,0);var all=new ArrayList<BlockPos>();
-        for(var at:BlockPos.betweenClosed(bed.offset(-3,-1,-3),bed.offset(3,1,3)))if(WayIn.stands(l,at)&&sees(l,at,pillow,ClipContext.Block.VISUAL))all.add(at.immutable());
+        for(var at:BlockPos.betweenClosed(bed.offset(-3,-1,-3),bed.offset(3,1,3)))if(WayIn.stands(Ground.of(l),at)&&sees(l,at,pillow,ClipContext.Block.VISUAL))all.add(at.immutable());
         all.sort(Comparator.comparingDouble(at->at.distSqr(b.offset(BESIDE))));return all;
     }
     /** The floor nearest the bed from which one sees its pillow; where it stands walled in, a cell opened beside it. */
     private static BlockPos beside(ServerLevel l,BlockPos b){
         var floors=floors(l,b);if(!floors.isEmpty())return floors.getFirst();
         var bed=b.offset(BED);
-        for(var at:List.of(b.offset(BESIDE),bed.offset(-1,0,1),bed.east(),bed.west(),bed.offset(1,0,-1),bed.offset(-1,0,-1),bed.south(),bed.north(),bed.south(2),bed.north(2)))if(WayIn.room(l,at))return at;
+        for(var at:List.of(b.offset(BESIDE),bed.offset(-1,0,1),bed.east(),bed.west(),bed.offset(1,0,-1),bed.offset(-1,0,-1),bed.south(),bed.north(),bed.south(2),bed.north(2)))if(WayIn.room(Ground.of(l),at))return at;
         return null;
     }
     /** Out of the way, if there is room: whoever comes in through a wall comes in past him, not through him. */
@@ -123,64 +122,19 @@ final class OldMansRoom {
         if(way.opened().isEmpty())return at;
         int tries=6;var near=new BoundingBox(at).inflatedBy(4);var room=way.room();
         for(var floor:floors(l,b))if(!room.contains(floor)&&!room.contains(floor.above())&&Direction.Plane.HORIZONTAL.stream().noneMatch(side->way.opened().contains(floor.relative(side)))){
-            if(tries--==0)break;var on=WayIn.find(l,near,List.of(at),floor);if(on!=null&&on.opened().isEmpty()&&on.boarded().isEmpty())return floor;
+            if(tries--==0)break;var on=WayIn.find(Ground.of(l),near,List.of(at),floor);if(on!=null&&on.opened().isEmpty()&&on.boarded().isEmpty())return floor;
         }
         return at;
     }
 
     // ------------------------------------------------------------------ holes and edges
-    private static boolean open(ServerLevel l,BlockPos at){return l.getBlockState(at).getCollisionShape(l,at).isEmpty()&&l.getFluidState(at).isEmpty();}
-    private static boolean fits(ServerLevel l,BlockPos at,Set<BlockPos> room){var s=l.getBlockState(at);return s.getCollisionShape(l,at).isEmpty()&&(s.getFluidState().isEmpty()||s.getFluidState().is(FluidTags.WATER))&&l.getBlockEntity(at)==null&&!room.contains(at);}
-    /** A ladder: from its foot up to the block whoever climbs it steps out onto, on the side it faces. */
-    private record Climb(BlockPos foot,int high,Direction facing,int cost){}
-    /**
-     * Whoever falls off an edge of that home or into a hole in it can climb out again: up the lowest wall there is, on planks where there
-     * is none to lean a ladder on. A hole no ladder will stand in is boarded over. One ladder at a time; false when there is no more to do.
-     */
     private static boolean ladder(ServerLevel l,BlockPos b,WayIn way){
-        var all=new BoundingBox(b.getX()+WEST+1,b.getY()+FLOOR+1,b.getZ()+NORTH+1,b.getX()+EAST-1,b.getY()+ROOF-1,b.getZ()-1);var room=way.room();
-        var ways=OnFoot.from(l,all,b.offset(0,0,-3));var back=ways.thereAndBack();if(back.size()==ways.reached().size())return false;
-        var lost=new HashSet<BlockPos>();for(var spot:ways.reached())if(!back.contains(spot)&&ways.carried(spot)){var at=BlockPos.containing(spot.x(),spot.y()+.01,spot.z());lost.add(l.getBlockState(at).getCollisionShape(l,at).isEmpty()?at:at.above());}
-        Climb best=null;
-        for(var rim:back)for(var facing:Direction.Plane.HORIZONTAL){var climb=climb(l,rim,facing,lost,room,all.minY());if(climb!=null&&(best==null||climb.cost<best.cost))best=climb;}
-        if(best==null)return cover(l,ways,back,room);
-        for(int i=0;i<best.high;i++){
-            var at=best.foot.above(i);var wall=at.relative(best.facing.getOpposite());
-            if(!l.getBlockState(wall).isFaceSturdy(l,wall,best.facing))BuildBlocks.set(l,wall,Blocks.SPRUCE_PLANKS.defaultBlockState(),F);
-            BuildBlocks.set(l,at,Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,best.facing).setValue(LadderBlock.WATERLOGGED,!l.getFluidState(at).isEmpty()),F);
-        }
-        return true;
+        var all=new BoundingBox(b.getX()+WEST+1,b.getY()+FLOOR+1,b.getZ()+NORTH+1,b.getX()+EAST-1,b.getY()+ROOF-1,b.getZ()-1);return Footing.round(Ground.of(l),all,way.room(),b.offset(0,0,-3));
     }
-    /** Boards over every hole one would drop into from where one can still walk, level with its edge. */
-    private static boolean cover(ServerLevel l,OnFoot ways,Set<OnFoot.Spot> back,Set<BlockPos> room){
-        var holes=new LinkedHashSet<BlockPos>();
-        for(var spot:ways.reached())if(!back.contains(spot))for(var edge:ways.before(spot))if(back.contains(edge)&&(edge.x()!=spot.x()||edge.z()!=spot.z())){
-            var hole=BlockPos.containing(spot.x(),edge.y()-.99,spot.z());if(l.getBlockState(hole).getBlock() instanceof BedBlock||l.getBlockEntity(hole)!=null)continue;
-            if(!open(l,hole))hole=hole.above();if(open(l,hole)&&!room.contains(hole)&&l.getBlockEntity(hole)==null)holes.add(hole);
-        }
-        for(var hole:holes)BuildBlocks.set(l,hole,WayIn.boards(),F);
-        return !holes.isEmpty();
-    }
-    private static @Nullable Climb climb(ServerLevel l,OnFoot.Spot rim,Direction facing,Set<BlockPos> lost,Set<BlockPos> room,int floor){
-        int top=(int)Math.ceil(rim.y()-.02)-1;
-        var edge=new BlockPos(rim.x(),top,rim.z());var side=edge.relative(facing);if(!open(l,side.above())||!open(l,side.above(2)))return null;
-        int cost=0;
-        for(int high=1;side.getY()-high+1>=floor;high++){
-            var at=side.below(high-1);var wall=edge.below(high-1);var there=l.getBlockState(at);
-            if(!fits(l,at,room)&&!(there.is(Blocks.LADDER)&&there.getValue(LadderBlock.FACING)==facing))return null;
-            var behind=l.getBlockState(wall);
-            if(!behind.isFaceSturdy(l,wall,facing)){if(room.contains(wall)||l.getBlockEntity(wall)!=null||behind.getBlock() instanceof BedBlock||behind.getBlock() instanceof DoorBlock)return null;cost+=open(l,wall)?3:20;}
-            cost+=there.isAir()?1:2;if(lost.contains(at))return new Climb(at,high,facing,cost);
-        }
-        return null;
-    }
-    /** Whether whoever steps there falls further than they can climb back. */
-    private static boolean drop(ServerLevel l,BlockPos at){return open(l,at)&&open(l,at.above())&&open(l,at.below())&&open(l,at.below(2));}
     /** A fence along the boards, and along the end of the porch, wherever there is a drop beside them. */
     private static void rails(ServerLevel l,BlockPos b,WayIn way){
-        var fences=new LinkedHashSet<BlockPos>();var room=way.room();
-        for(var cell:way.boarded())for(var side:Direction.Plane.HORIZONTAL){var at=cell.relative(side);if(!room.contains(at)&&!room.contains(at.below())&&at.getZ()<b.getZ()+SOUTH&&at.getZ()>b.getZ()+NORTH&&at.getX()>b.getX()+WEST&&at.getX()<b.getX()+EAST&&drop(l,at)){BuildBlocks.set(l,at.below(),WayIn.boards(),F);fences.add(at);}}
-        for(int x=-3;x<=3;x++){var at=b.offset(x,0,SOUTH);if(!room.contains(at)&&drop(l,at.north()))fences.add(at);}
+        var ground=Ground.of(l);var room=way.room();var fences=Footing.edges(ground,way,new BoundingBox(b.getX()+WEST+1,b.getY()+FLOOR,b.getZ()+NORTH+1,b.getX()+EAST-1,b.getY()+ROOF,b.getZ()+SOUTH-1));
+        for(int x=-3;x<=3;x++){var at=b.offset(x,0,SOUTH);if(!room.contains(at)&&Footing.drop(ground,at.north()))fences.add(at);}
         for(var at:fences)BuildBlocks.set(l,at,Blocks.SPRUCE_FENCE.defaultBlockState(),F);
         for(var at:fences)l.setBlock(at,Block.updateFromNeighbourShapes(l.getBlockState(at),l,at),F);
     }
@@ -198,8 +152,8 @@ final class OldMansRoom {
         }
         // Nothing to set it into: it stands on a post, beside the bed if it can.
         for(var from:List.of(bed,man))for(int far=1;far<=2;far++)for(var side:List.of(Direction.EAST,Direction.WEST,Direction.NORTH,Direction.SOUTH)){
-            var at=from.relative(side,far);if(room.contains(at)||!open(l,at)||!open(l,at.above())||l.getBlockState(at.below()).getBlock() instanceof BedBlock)continue;
-            if(open(l,at.below()))BuildBlocks.set(l,at.below(),WayIn.boards(),F);
+            var at=from.relative(side,far);if(room.contains(at)||!Footing.open(Ground.of(l),at)||!Footing.open(Ground.of(l),at.above())||l.getBlockState(at.below()).getBlock() instanceof BedBlock)continue;
+            if(Footing.open(Ground.of(l),at.below()))BuildBlocks.set(l,at.below(),WayIn.boards(),F);
             BuildBlocks.set(l,at,post(Direction.Axis.Y),F);BuildBlocks.set(l,at.above(),lamp,F);return at.above();
         }
         // Not even room for a post: it takes the place of the nearest whole block that is seen at all, and if there is none, of what is over his head.

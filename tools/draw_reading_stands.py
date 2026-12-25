@@ -15,6 +15,8 @@ a native lectern underneath), drawn here at Minecraft's own sixteen-pixel scale:
   vault_register  Usher        (0.4.181) the vault register open on a black oak slope desk strapped in iron, its
                                columns of names and dates, a red wax seal at the foot of the last page.
   letter_stool  the old man's cabin  (0.4.832) a three-legged stool by his chair, his letter on it under a tin cup of tea.
+  mailbox       We Used to Live Here  (0.4.833) an old enameled mailbox on its post, its flag up and its door hanging open, the
+                               letter lying out on it; the plate with the name has been taken off its side.
 
 Each face's texture is painted only where Minecraft's own automatic UV reads it, so every pixel is a native pixel.
 The models face north (the reader stands to the north), as a lectern's do; the blockstate turns them.
@@ -32,7 +34,7 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'src/main/resources/assets/the_oldest_house'
 NS = 'the_oldest_house'
-KINDS = ('program', 'scorecard', 'folded_note', 'ledger_rest', 'script_stand', 'trail_rack', 'vault_register', 'floor_plan', 'letter_stool')
+KINDS = ('program', 'scorecard', 'folded_note', 'ledger_rest', 'script_stand', 'trail_rack', 'vault_register', 'floor_plan', 'letter_stool', 'mailbox')
 
 
 def rng(name):
@@ -291,6 +293,52 @@ def textures():
     d.rectangle((10, 10, 11, 11), fill=(92, 52, 26, 255))
     d.point((10, 10), fill=(122, 72, 36, 255))
     t['tin_cup_top'] = cup
+    # We Used to Live Here (0.4.833): enamel gone yellow, rust along the seams and round the screws where the name was; the post is gray.
+    white, dull, worn, rust, deep = (203, 198, 183, 255), (190, 184, 168, 255), (214, 210, 197, 255), (139, 86, 54, 255), (104, 62, 40, 255)
+    side = speckle('mail_side', white, [dull, dull, worn], 60)
+    d = ImageDraw.Draw(side)
+    # Its sides are read at x 1..10 (east) and 5..14 (west), y 2..7: the seam along the foot, the pale place where a plate was.
+    d.line((0, 2, 15, 2), fill=worn)
+    d.line((0, 7, 15, 7), fill=dull)
+    d.rectangle((5, 4, 10, 5), fill=(224, 221, 211, 255))
+    for x in (4, 11):
+        d.point((x, 4), fill=deep)
+        d.point((x, 5), fill=rust)
+    for x, y in ((1, 7), (2, 7), (3, 7), (7, 7), (8, 7), (12, 7), (13, 7), (14, 7), (2, 6), (13, 6), (12, 6), (11, 6)):
+        d.point((x, y), fill=rust if (x + y) % 3 else deep)
+    t['mail_side'] = side
+    top = speckle('mail_top', worn, [white, white, dull], 60)
+    d = ImageDraw.Draw(top)
+    for x, y in ((5, 9), (6, 9), (10, 12), (9, 12), (10, 13)):
+        d.point((x, y), fill=(176, 160, 134, 255))
+    d.line((0, 5, 15, 5), fill=dull)
+    t['mail_top'] = top
+    t['mail_inside'] = speckle('mail_inside', (58, 54, 50, 255), [(48, 45, 42, 255), (70, 64, 58, 255), (92, 66, 48, 255)], 60)
+    flap = speckle('mail_flap', dull, [white, (176, 169, 152, 255)], 50)
+    d = ImageDraw.Draw(flap)
+    # The door hangs open: its inner face is read at x 4..11, z 0..4.
+    d.line((4, 0, 11, 0), fill=(168, 160, 142, 255))
+    d.point((7, 0), fill=deep)
+    d.point((8, 0), fill=rust)
+    d.point((4, 4), fill=rust)
+    d.point((11, 4), fill=rust)
+    t['mail_flap'] = flap
+    t['mail_flag'] = speckle('mail_flag', (164, 48, 40, 255), [(148, 40, 34, 255), (180, 62, 50, 255)], 70)
+    post = grain('mail_post', (122, 113, 101, 255), (101, 92, 81, 255), (141, 132, 119, 255), along_y=True)
+    d = ImageDraw.Draw(post)
+    for x in range(16):
+        d.point((x, 15), fill=(84, 78, 66, 255))
+        if x % 3:
+            d.point((x, 14), fill=(94, 88, 74, 255))
+    t['mail_post'] = post
+    letter = Image.new('RGBA', (16, 16), (234, 227, 208, 255))
+    d = ImageDraw.Draw(letter)
+    # The envelope is read at x 5..10, z 1..7: whoever stands before it has the stamp at the far right.
+    d.line((5, 7, 10, 7), fill=(219, 210, 187, 255))
+    d.rectangle((5, 6, 5, 6), fill=(150, 60, 50, 255))
+    text_lines(d, 6, 9, (3, 4), (108, 96, 90, 255), 'mail_address', gap=.3)
+    d.point((10, 1), fill=(214, 204, 180, 255))
+    t['mail_letter'] = letter
     return t
 
 
@@ -410,6 +458,20 @@ def models():
         el((4, 10, 3), (11, 10.25, 12), {'all': 'edge', 'up': 'letter'}, crooked),
         el((9, 10.25, 9), (13, 13.25, 13), {'all': 'tin', 'up': 'tea'}),
         el((13, 11, 10.5), (14, 12.5, 11.5), {'all': 'tin'}),
+    ])
+    # The letter is read from the north, over the open door. Walls a pixel thick, dark on the inside; the top is narrower than the box.
+    m['mailbox'] = ({'side': 'mail_side', 'top': 'mail_top', 'inside': 'mail_inside', 'flap': 'mail_flap', 'flag': 'mail_flag', 'post': 'mail_post', 'letter': 'mail_letter', 'edge': 'paper_edge'}, [
+        el((6.5, 0, 8), (9.5, 7, 11), {'all': 'post'}),
+        el((5, 7, 6), (11, 8, 14), {'all': 'post'}),
+        el((4, 8, 5), (12, 9, 15), {'all': 'side', 'up': 'inside'}),
+        el((4, 9, 5), (5, 14, 15), {'all': 'side', 'east': 'inside', 'up': 'top'}),
+        el((11, 9, 5), (12, 14, 15), {'all': 'side', 'west': 'inside', 'up': 'top'}),
+        el((5, 14, 5), (11, 15, 15), {'all': 'side', 'up': 'top', 'down': 'inside'}),
+        el((5, 9, 14), (11, 14, 15), {'all': 'side', 'north': 'inside'}),
+        el((4, 8, 0), (12, 9, 5), {'all': 'side', 'up': 'flap'}),
+        el((5, 9, 1), (11, 9.25, 8), {'all': 'edge', 'up': 'letter'}),
+        el((12, 9, 7), (12.5, 15, 8), {'all': 'flag'}),
+        el((12, 13, 8), (12.5, 15, 11), {'all': 'flag'}),
     ])
     return m
 

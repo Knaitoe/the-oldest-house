@@ -35,7 +35,10 @@ public final class IndianLakeRooms {
                 && player.isAlive() && !player.isSpectator() && bounds(base, place).contains(player.position());
     }
     public static void keepLoaded(ServerLevel level, BlockPos base, LabyrinthPlace place) {
-        AABB box = bounds(base, place);
+        keepLoaded(level, base, bounds(base, place));
+    }
+    /** The same for a box: a copy of somebody's home reaches as far as that home does, and not as far as the place it is told of by. */
+    static void keepLoaded(ServerLevel level, BlockPos base, AABB box) {
         for (int x = ((int)box.minX-1)>>4; x <= ((int)box.maxX+1)>>4; x++)
             for (int z = ((int)box.minZ-1)>>4; z <= ((int)box.maxZ+1)>>4; z++)
                 level.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(x,z), 3, base);

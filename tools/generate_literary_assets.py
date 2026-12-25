@@ -98,6 +98,9 @@ for kind,els in base.items():
    if stage:continue  # The camcorder, the trail camera and its strap are drawn by tools/draw_rock_cameras.py (0.4.827).
    from draw_optical_fittings import camera_model
    model=camera_model(elements,tex)
+  if kind=='photo' and stage in (1,2):
+   for facing,rot in [('north',0),('east',90),('south',180),('west',270)]:variants[f'facing={facing},kind=photo,stage={stage}']={'model':'the_oldest_house:block/literary_photo_'+str(stage),'y':rot}
+   continue  # The family's two photographs are drawn by tools/draw_family_photographs.py (0.4.833).
   name='literary_'+kind+'_'+str(stage);write('models/block/'+name+'.json',model)
   for facing,rot in [('north',0),('east',90),('south',180),('west',270)]:variants[f'facing={facing},kind={kind},stage={stage}']={'model':'the_oldest_house:block/'+name,'y':rot}
 # Kinds authored elsewhere (the elk hide, carcasses, bodies and evidence: tools/generate_elk_yacht_assets.py) are kept.

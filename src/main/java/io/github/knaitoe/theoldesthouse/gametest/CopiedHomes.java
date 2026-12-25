@@ -12,8 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.*;
 
 /** 0.4.832: homes as readers build them, seen from the head of their bed, and the record in which the House keeps the old man's copy of one (LiteraryCopies). */
-public final class CopiedHomes {
-    private CopiedHomes(){}
+public class CopiedHomes {
     /** What a copy takes: from the bed's head eight blocks every way, and fifteen up. */
     static final BlockPos LOW=new BlockPos(-8,-8,-8),HIGH=new BlockPos(7,15,7);
     public enum Kind {
@@ -30,16 +29,21 @@ public final class CopiedHomes {
         /** A hut on a beach: sand under all of it, the sea along two of its sides. */
         BEACH
     }
-    private final Map<BlockPos,BlockState> cells=new LinkedHashMap<>();
-    private void set(int x,int y,int z,BlockState state){if(x>=LOW.getX()&&x<=HIGH.getX()&&y>=LOW.getY()&&y<=HIGH.getY()&&z>=LOW.getZ()&&z<=HIGH.getZ())cells.put(new BlockPos(x,y,z),state);}
-    private void box(int x0,int y0,int z0,int x1,int y1,int z1,Block block){for(int x=x0;x<=x1;x++)for(int y=y0;y<=y1;y++)for(int z=z0;z<=z1;z++)set(x,y,z,block.defaultBlockState());}
-    private void bed(){
+    /** What is outside the copy is not kept. */
+    private final RoomSnapshot.Builder cells;
+    CopiedHomes(BlockPos low,BlockPos high){cells=new RoomSnapshot.Builder(low,high,Blocks.AIR.defaultBlockState());}
+    private CopiedHomes(){this(LOW,HIGH);}
+    final void set(int x,int y,int z,BlockState state){cells.set(new BlockPos(x,y,z),state,null);}
+    /** What is there so far; nothing outside the copy. */
+    final BlockState at(int x,int y,int z){var there=cells.get(new BlockPos(x,y,z));return there==null?Blocks.AIR.defaultBlockState():there;}
+    final void box(int x0,int y0,int z0,int x1,int y1,int z1,Block block){for(int x=x0;x<=x1;x++)for(int y=y0;y<=y1;y++)for(int z=z0;z<=z1;z++)set(x,y,z,block.defaultBlockState());}
+    final void bed(){
         var bed=Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING,Direction.NORTH);
         set(0,0,0,bed.setValue(BedBlock.PART,BedPart.HEAD));set(0,0,1,bed.setValue(BedBlock.PART,BedPart.FOOT));
     }
-    private void door(int x,int y,int z,Direction out){var door=Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING,out);set(x,y,z,door);set(x,y+1,z,door.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER));}
-    private void chest(int x,int y,int z,Direction to){set(x,y,z,Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING,to));}
-    private void torch(int x,int y,int z,Direction to){set(x,y,z,Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING,to));}
+    final void door(int x,int y,int z,Direction out){var door=Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING,out);set(x,y,z,door);set(x,y+1,z,door.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER));}
+    final void chest(int x,int y,int z,Direction to){set(x,y,z,Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING,to));}
+    final void torch(int x,int y,int z,Direction to){set(x,y,z,Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING,to));}
     private void cell(){
         box(-8,-8,-8,7,15,7,Blocks.STONE);var chance=new Random(4);
         for(int i=0;i<260;i++)set(chance.nextInt(16)-8,chance.nextInt(24)-8,chance.nextInt(16)-8,(i%3==0?Blocks.ANDESITE:i%3==1?Blocks.DIORITE:Blocks.COAL_ORE).defaultBlockState());
@@ -85,7 +89,7 @@ public final class CopiedHomes {
         if(chance.nextBoolean())home.door(chance.nextInt(9)-4,0,2+chance.nextInt(4),Direction.from2DDataValue(chance.nextInt(4)));
         return home.build();
     }
-    private RoomSnapshot build(){var made=new RoomSnapshot.Builder(LOW,HIGH,Blocks.AIR.defaultBlockState());cells.forEach((at,state)->made.set(at,state,null));return made.build(0,0,0);}
+    final RoomSnapshot build(){return cells.build(0,0,0);}
     static RoomSnapshot of(Kind kind){
         var home=new CopiedHomes();
         switch(kind){case CELL->home.cell();case COTTAGE->home.cottage();case UPSTAIRS->home.upstairs();case FIELD->home.field();case LAKEBED->home.lakebed();case BEACH->home.beach();}

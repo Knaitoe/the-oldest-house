@@ -17,7 +17,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Portal;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /**
@@ -116,6 +118,50 @@ public final class RoomSnapshot {
     @Nullable
     public CompoundTag blockEntityAt(BlockPos local) {
         return contains(local) ? blockEntities.get(index(local.getX(), local.getY(), local.getZ())) : null;
+    }
+
+    // ------------------------------------------------------------------
+    // Turning
+
+    /** The same room, turned about its local (0, 0, 0): every cell and every block in it, and what the blocks have kept. */
+    RoomSnapshot turned(Rotation by) {
+        if (by == Rotation.NONE) {
+            return this;
+        }
+        BlockPos one = min().rotate(by);
+        BlockPos other = max().rotate(by);
+        BlockPos low = new BlockPos(Math.min(one.getX(), other.getX()), min.getY(), Math.min(one.getZ(), other.getZ()));
+        int wide = Math.abs(one.getX() - other.getX()) + 1;
+        int deep = Math.abs(one.getZ() - other.getZ()) + 1;
+        int[] to = new int[cells.length];
+        Map<Integer, CompoundTag> kept = new HashMap<>();
+        for (int i = 0; i < cells.length; i++) {
+            BlockPos at = new BlockPos(min.getX() + i % sizeX, 0, min.getZ() + i / sizeX % sizeZ).rotate(by);
+            int j = (i / (sizeX * sizeZ) * deep + at.getZ() - low.getZ()) * wide + at.getX() - low.getX();
+            to[j] = cells[i];
+            CompoundTag data = blockEntities.get(i);
+            if (data != null) {
+                kept.put(j, data);
+            }
+        }
+        return new RoomSnapshot(low, wide, sizeY, deep, palette.stream().map(state -> turned(state, by)).toList(), to, kept, stamp, day, cell);
+    }
+
+    /** A block turned with the room it stands in; one that has a front and does not know how to turn has its front turned for it. */
+    private static BlockState turned(BlockState state, Rotation by) {
+        BlockState turned = state.rotate(by);
+        return turned == state && state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
+                ? state.setValue(BlockStateProperties.HORIZONTAL_FACING, by.rotate(state.getValue(BlockStateProperties.HORIZONTAL_FACING))) : turned;
+    }
+
+    /** The cell of this number, of as many as there are blocks in it: along x first, then z, then upward. */
+    BlockPos local(int number) {
+        return new BlockPos(min.getX() + number % sizeX, min.getY() + number / (sizeX * sizeZ), min.getZ() + number / sizeX % sizeZ);
+    }
+
+    /** Every kind of block there is in it. */
+    List<BlockState> palette() {
+        return palette;
     }
 
     /** Builds a snapshot cell by cell. */

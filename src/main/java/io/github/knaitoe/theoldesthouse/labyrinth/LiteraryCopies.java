@@ -2,7 +2,8 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.*;
 import java.util.*;
-import io.github.knaitoe.theoldesthouse.opening.CompanionOrders;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import javax.annotation.Nullable;
 import net.minecraft.core.*;
 import net.minecraft.core.component.DataComponents;
@@ -46,6 +47,10 @@ public final class LiteraryCopies extends SavedData {
         final UUID reader;final LabyrinthPlace place;final int index;final BlockPos bed;final long day;RoomSnapshot snapshot;RoomSnapshot.Builder capture;int capturedColumns,buildCursor;boolean captured,built;CompoundTag meta=new CompoundTag();ListTag entities=new ListTag();
         /** The work on what stands round it, while it is under way; a server that stops in the middle of it lays the whole copy again. */
         @Nullable OldMansRoom room;
+        /** The same for the house a family is to live in (0.4.833): what is being worked out beside the server's own thread, and what of it goes round the home. */
+        @Nullable CompletableFuture<FamilyPlan> plan;@Nullable List<BlockPos> round;private boolean failed;
+        private @Nullable FamilyHouse house;
+        @Nullable FamilyHouse house(){if(house==null&&place==LabyrinthPlace.FAMILY_COPY)house=FamilyHouse.read(meta);return house;}
         Copy(UUID reader,LabyrinthPlace p,int index,BlockPos bed,long day){this.reader=reader;place=p;this.index=index;this.bed=bed.immutable();this.day=day;int half=p==LabyrinthPlace.FAMILY_COPY?32:8,below=p==LabyrinthPlace.FAMILY_COPY?16:8,height=p==LabyrinthPlace.FAMILY_COPY?48:24;capture=new RoomSnapshot.Builder(new BlockPos(-half,-below,-half),new BlockPos(half-1,height-below-1,half-1),Blocks.AIR.defaultBlockState());}
         int offset(){return meta.contains("SceneOffset")?meta.getInt("SceneOffset"):place==LabyrinthPlace.FAMILY_COPY?-34:-16;}
         String key(){return reader+"/"+place.id();}
@@ -67,12 +72,17 @@ public final class LiteraryCopies extends SavedData {
     public static int nights(MinecraftServer s,UUID reader){var own=get(s).readers.get(reader);return own==null?0:own.getInt("Nights");}
     public static @Nullable BlockPos base(MinecraftServer s,UUID reader,LabyrinthPlace p){var c=get(s).copy(reader,p);return c==null||!c.built?null:address(s,c);}
     public static @Nullable LabyrinthPlace placeAt(MinecraftServer s,BlockPos at){for(var c:get(s).copies.values()){var b=address(s,c);if(b!=null&&c.built&&bounds(b,c).contains(Vec3.atCenterOf(at)))return c.place;}return null;}
-    private static AABB bounds(BlockPos b,Copy c){var min=c.snapshot==null?new BlockPos(-34,-17,-34):c.snapshot.min();var max=c.snapshot==null?new BlockPos(34,33,34):c.snapshot.max();return new AABB(b.getX()+min.getX()-3,b.getY()+min.getY()-3,b.getZ()+min.getZ()+c.offset()-3,b.getX()+max.getX()+4,b.getY()+max.getY()+4,b.getZ()+10);}
+    /** The family's house of this reader, once it is known how it stands. */
+    static @Nullable FamilyHouse house(ServerPlayer p){var c=get(p.server).copy(p.getUUID(),LabyrinthPlace.FAMILY_COPY);return c==null?null:c.house();}
+    private static AABB bounds(BlockPos b,Copy c){
+        var house=c.house();if(house!=null){var box=FamilyVisits.box(house,b).inflate(2);return new AABB(box.minX,box.minY,box.minZ,box.maxX,box.maxY,b.getZ()+10);}
+        var min=c.snapshot==null?new BlockPos(-34,-17,-34):c.snapshot.min();var max=c.snapshot==null?new BlockPos(34,33,34):c.snapshot.max();return new AABB(b.getX()+min.getX()-3,b.getY()+min.getY()-3,b.getZ()+min.getZ()+c.offset()-3,b.getX()+max.getX()+4,b.getY()+max.getY()+4,b.getZ()+10);
+    }
     /** Which copied home a spot lies in or hard by, by where the House stands alone ({@link #address}): all that a reader's own screen knows of it. */
     public static @Nullable LabyrinthPlace about(BlockPos origin,BlockPos at){
         for(var place:List.of(LabyrinthPlace.OLD_CABIN,LabyrinthPlace.FAMILY_COPY)){
             var b=LabyrinthPlaces.base(origin,place);if(b==null)continue;int along=at.getX()-b.getX()-4096+128,in=b.getZ()-at.getZ();
-            if(along>=0&&Math.abs(Math.floorMod(along,256)-128)<=48&&in>=-16&&in<=96)return place;
+            if(along>=0&&Math.abs(Math.floorMod(along,256)-128)<=(place==LabyrinthPlace.FAMILY_COPY?72:48)&&in>=-16&&in<=96)return place;
         }
         return null;
     }
@@ -136,7 +146,7 @@ public final class LiteraryCopies extends SavedData {
     public static void projectionDrops(LivingDropsEvent event) {
         if (event.getEntity().getTags().contains(PROJECTION)) { event.getDrops().clear(); event.setCanceled(true); }
     }
-    public static @Nullable LabyrinthData.Door prepareEntry(ServerPlayer p,LabyrinthPlace place){var c=get(p.server).copy(p.getUUID(),place);if(c==null||!c.built||place==LabyrinthPlace.FAMILY_COPY&&HouseCalendar.today(p.server)-c.day<14)return null;return LabyrinthData.get(p.server).door(c.key()+"/entry");}
+    public static @Nullable LabyrinthData.Door prepareEntry(ServerPlayer p,LabyrinthPlace place){var c=get(p.server).copy(p.getUUID(),place);if(c==null||!c.built||place==LabyrinthPlace.FAMILY_COPY&&(c.house()==null||HouseCalendar.today(p.server)-c.day<14))return null;return LabyrinthData.get(p.server).door(c.key()+"/entry");}
     public static @Nullable LabyrinthData.Door entry(ServerPlayer p,LabyrinthPlace place){var c=get(p.server).copy(p.getUUID(),place);return c==null?null:LabyrinthData.get(p.server).door(c.key()+"/entry");}
     public static void tick(MinecraftServer server){var data=get(server);if(leasedData!=data){clearAll();leasedData=data;}var lab=LabyrinthData.get(server);for(var p:server.getPlayerList().getPlayers()){
             if(!LiteraryVignettes.participant(p))continue;var own=data.readers.computeIfAbsent(p.getUUID(),id->new CompoundTag());if(!own.getBoolean("HouseSeen")&&(HouseDimensions.isHouseDimension(p.level().dimension())||!lab.visited(p.getUUID()).isEmpty())){own.putBoolean("HouseSeen",true);data.setDirty();}
@@ -150,8 +160,12 @@ public final class LiteraryCopies extends SavedData {
             if(!c.captured&&budget>0){int used=data.capture(server,c,budget);budget-=used;}
             if(c.captured&&!c.built&&buildBudget>0){int used=data.construct(server,c,buildBudget);buildBudget-=used;}
             if(c.built&&!c.meta.getBoolean("Cold0830"))data.cool(server,c);
-            if(c.built&&!again&&c.place==LabyrinthPlace.OLD_CABIN&&!c.meta.getBoolean(OldMansRoom.SETTLED)){again=true;data.layAgain(server,c);}
-            if(c.built){boolean ready=c.place==LabyrinthPlace.OLD_CABIN||HouseCalendar.today(server)-c.day>=14;String key="literary_copy_"+c.reader+"_"+c.place.id();if(lab.isReady(key)!=ready)lab.setReady(key,ready);}
+            if(c.built&&!again&&(c.place==LabyrinthPlace.OLD_CABIN?!c.meta.getBoolean(OldMansRoom.SETTLED):c.house()==null&&!c.failed)){again=true;data.layAgain(server,c);}
+            if(c.built){boolean ready=c.place==LabyrinthPlace.OLD_CABIN||c.house()!=null&&HouseCalendar.today(server)-c.day>=14;String key="literary_copy_"+c.reader+"_"+c.place.id();if(lab.isReady(key)!=ready)lab.setReady(key,ready);}
+        }
+        // A door opened by hand beside a pond in a copy would set the pond going.
+        for(var p:server.getPlayerList().getPlayers())if(p.level().dimension().equals(HouseDimensions.OUTSIDE))for(var place:List.of(LabyrinthPlace.FAMILY_COPY,LabyrinthPlace.OLD_CABIN)){
+            var c=data.copy(p.getUUID(),place);var b=c==null?null:address(server,c);if(b!=null&&c.built&&bounds(b,c).contains(p.position()))still(p.serverLevel(),bounds(b,c));
         }
     }
     /** A copy laid by a version before 0.4.830 may hold a working portal of that home (RoomSnapshot): put out once, the first time its ground is there. */
@@ -178,7 +192,7 @@ public final class LiteraryCopies extends SavedData {
             boolean entitiesReady=true;
             for(int x=minX>>4;x<=((minX+size-1)>>4);x++)for(int z=minZ>>4;z<=((minZ+size-1)>>4);z++){l.getChunk(x,z);entitiesReady&=l.areEntitiesLoaded(ChunkPos.asLong(x,z));}
             if(!entitiesReady)return used;
-            c.snapshot=c.capture.build(s.overworld().getGameTime(),c.day,c.bed.asLong());if(c.place==LabyrinthPlace.FAMILY_COPY&&c.meta.contains("Front"))c.meta.putInt("SceneOffset",Math.min(-34,-14-BlockPos.of(c.meta.getLong("Front")).getZ()));c.captured=true;c.capture=null;var box=new AABB(Vec3.atLowerCornerOf(c.bed.offset(-half,-below,-half)),Vec3.atLowerCornerOf(c.bed.offset(half,height-below,half)));for(var e:l.getEntities((Entity)null,box,LiteraryCopies::captures)){if(c.entities.size()>=48)break;var tag=captured(e);if(tag!=null){tag.putDouble("CopyX",e.getX()-c.bed.getX());tag.putDouble("CopyY",e.getY()-c.bed.getY());tag.putDouble("CopyZ",e.getZ()-c.bed.getZ());c.entities.add(tag);}}releaseCapture(c.key());setDirty();}
+            c.snapshot=c.capture.build(s.overworld().getGameTime(),c.day,c.bed.asLong());c.captured=true;c.capture=null;var box=new AABB(Vec3.atLowerCornerOf(c.bed.offset(-half,-below,-half)),Vec3.atLowerCornerOf(c.bed.offset(half,height-below,half)));for(var e:l.getEntities((Entity)null,box,LiteraryCopies::captures)){if(c.entities.size()>=48)break;var tag=captured(e);if(tag!=null){tag.putDouble("CopyX",e.getX()-c.bed.getX());tag.putDouble("CopyY",e.getY()-c.bed.getY());tag.putDouble("CopyZ",e.getZ()-c.bed.getZ());c.entities.add(tag);}}releaseCapture(c.key());setDirty();}
         return used;
     }
     /**
@@ -209,50 +223,145 @@ public final class LiteraryCopies extends SavedData {
     }
     public static int heldCaptureChunks(){return leasedData==null?0:leasedData.captureLeases.values().stream().mapToInt(lease->lease.chunks.size()).sum();}
     private static boolean hasHomeDoor(ServerLevel l,BlockPos bed){for(var at:BlockPos.betweenClosed(bed.offset(-24,-8,-24),bed.offset(24,8,24)))if(l.getBlockState(at).getBlock() instanceof DoorBlock)return true;return false;}
-    /** A grey walk ends outside the captured door. It adds supports only in air and never carves originals. */
-    private static void approach(ServerLevel l,BlockPos b,Copy c){var target=front(c);var face=Direction.byName(c.meta.getString("FrontFacing"));if(face==null)face=Direction.SOUTH;var destination=target.relative(face,2);if(!clear(l,b.offset(destination)))destination=target.relative(face.getOpposite(),2);var start=new BlockPos(0,0,-9);var todo=new ArrayDeque<BlockPos>();var previous=new HashMap<BlockPos,BlockPos>();todo.add(start);previous.put(start,start);int count=0;while(!todo.isEmpty()&&count++<24000){var at=todo.remove();if(at.equals(destination))break;for(var side:Direction.Plane.HORIZONTAL)for(int dy:new int[]{0,-1,1}){var next=at.relative(side).offset(0,dy,0);if(Math.abs(next.getX())>35||next.getZ()>-8||next.getZ()<c.offset()-35||next.getY()<-16||next.getY()>31||previous.containsKey(next)||!clear(l,b.offset(next)))continue;previous.put(next,at);todo.add(next);}}if(!previous.containsKey(destination))return;var at=destination;while(!at.equals(start)){var floor=b.offset(at).below();if(l.getBlockState(floor).isAir())l.setBlock(floor,Blocks.GRAY_CONCRETE.defaultBlockState(),F);at=previous.get(at);}}
-    private static boolean clear(ServerLevel l,BlockPos at){return l.getBlockState(at).getCollisionShape(l,at).isEmpty()&&l.getBlockState(at.above()).getCollisionShape(l,at.above()).isEmpty();}
-    private static void fixFrame(ItemFrame frame){var t=new CompoundTag();frame.saveWithoutId(t);t.putBoolean("Fixed",true);frame.readAdditionalSaveData(t);frame.setInvulnerable(true);}
+    static void fixFrame(ItemFrame frame){var t=new CompoundTag();frame.saveWithoutId(t);t.putBoolean("Fixed",true);frame.readAdditionalSaveData(t);frame.setInvulnerable(true);}
     private static BlockState freeze(BlockState s){if(s.hasProperty(BlockStateProperties.POWERED))s=s.setValue(BlockStateProperties.POWERED,false);if(s.hasProperty(BlockStateProperties.POWER))s=s.setValue(BlockStateProperties.POWER,0);if(s.hasProperty(BlockStateProperties.ENABLED))s=s.setValue(BlockStateProperties.ENABLED,false);if(s.hasProperty(BlockStateProperties.LIT)&&s.getBlock() instanceof RedstoneLampBlock)s=s.setValue(BlockStateProperties.LIT,false);return s;}
-    private int construct(MinecraftServer s,Copy c,int budget){var b=address(s,c);var l=s.getLevel(HouseDimensions.OUTSIDE);if(b==null||l==null)return 0;var min=c.snapshot.min();var max=c.snapshot.max();int sx=max.getX()-min.getX()+1,sz=max.getZ()-min.getZ()+1,used=0;int offset=c.offset();
-        while(c.buildCursor<c.snapshot.blockCount()&&used<budget){int i=c.buildCursor++;var rel=new BlockPos(min.getX()+i%sx,min.getY()+i/(sx*sz),min.getZ()+(i/sx)%sz);var at=b.offset(rel).offset(0,0,offset);var state=c.snapshot.stateAt(rel);boolean frozen=LiteraryFrozenBlock.freezes(state);l.setBlock(at,frozen?LiteraryRegistry.FROZEN.get().defaultBlockState():freeze(state),F);if(frozen&&l.getBlockEntity(at) instanceof LiteraryModelBlockEntity display){var nativeState=new CompoundTag();nativeState.put("FrozenState",NbtUtils.writeBlockState(state));display.display(nativeState);}var tag=c.snapshot.blockEntityAt(rel);var be=l.getBlockEntity(at);if(!frozen&&tag!=null&&be!=null){tag=tag.copy();tag.putInt("x",at.getX());tag.putInt("y",at.getY());tag.putInt("z",at.getZ());be.loadWithComponents(tag,l.registryAccess());be.setChanged();}if(be instanceof net.minecraft.world.Container container)container.clearContent();used++;}still(l,b,c);setDirty();
+    /** Lays one block of a copy: what runs on its own is stopped, what was written on it is written on it again, and what it held is gone. */
+    private static void lay(ServerLevel l,BlockPos at,BlockState state,@Nullable CompoundTag tag){
+        boolean frozen=LiteraryFrozenBlock.freezes(state);l.setBlock(at,frozen?LiteraryRegistry.FROZEN.get().defaultBlockState():freeze(state),F);var be=l.getBlockEntity(at);
+        if(frozen&&be instanceof LiteraryModelBlockEntity display){var nativeState=new CompoundTag();nativeState.put("FrozenState",NbtUtils.writeBlockState(state));display.display(nativeState);}
+        if(!frozen&&tag!=null&&be!=null){tag=tag.copy();tag.putInt("x",at.getX());tag.putInt("y",at.getY());tag.putInt("z",at.getZ());be.loadWithComponents(tag,l.registryAccess());be.setChanged();}
+        if(be instanceof net.minecraft.world.Container container)container.clearContent();
+    }
+    /** One of those who live in a copied home, or what hangs or stands in it, from the place's base; turned as the home is. */
+    private static void live(ServerLevel l,BlockPos b,CompoundTag tag,Vec3 rel,Rotation turn,float degrees){
+        tag.putUUID("UUID",UUID.randomUUID());var spot=rel.add(b.getX(),b.getY(),b.getZ());var target=BlockPos.containing(spot);
+        // 0.4.826: read where it is to be, not where it was taken from: the game writes an error for a frame that hangs far from where it says it is.
+        var place=new ListTag();for(double d:new double[]{spot.x,spot.y,spot.z})place.add(DoubleTag.valueOf(d));tag.put("Pos",place);if(tag.contains("TileX")){tag.putInt("TileX",target.getX());tag.putInt("TileY",target.getY());tag.putInt("TileZ",target.getZ());}
+        if(turn!=Rotation.NONE){
+            var looks=tag.getList("Rotation",Tag.TAG_FLOAT);if(looks.size()==2){var now=new ListTag();now.add(FloatTag.valueOf(looks.getFloat(0)+degrees));now.add(FloatTag.valueOf(looks.getFloat(1)));tag.put("Rotation",now);}
+            if(tag.contains("Facing",Tag.TAG_BYTE)){
+                var facing=Direction.from3DDataValue(tag.getByte("Facing"));tag.putByte("Facing",(byte)turn.rotate(facing).get3DDataValue());
+                // On a floor or a ceiling it is the thing in the frame that turns, a map by quarters and all else by eighths.
+                if(facing.getAxis().isVertical()){int quarters=(int)degrees/90*(tag.getCompound("Item").getString("id").equals("minecraft:filled_map")?1:2);tag.putByte("ItemRotation",(byte)Math.floorMod(tag.getByte("ItemRotation")+(facing==Direction.UP?quarters:-quarters),8));}
+            }
+        }
+        var e=EntityType.loadEntityRecursive(tag,l,entity->entity);if(e==null)return;e.moveTo(spot.x,spot.y,spot.z,e.getYRot(),e.getXRot());e.addTag(PROJECTION);e.setInvulnerable(true);if(e instanceof Mob mob){mob.setNoAi(true);mob.setPersistenceRequired();}if(e instanceof TamableAnimal tame)tame.setOwnerUUID(null);
+        if(e instanceof ItemFrame frame){var item=frame.getItem();if(WeaponHistory.weapon(item))markProjectionItem(item);frame.setItem(item,false);fixFrame(frame);}if(e instanceof ArmorStand stand){stand.setNoGravity(true);for(var slot:EquipmentSlot.values()){var item=stand.getItemBySlot(slot);if(WeaponHistory.weapon(item))markProjectionItem(item);}}
+        freezeProjection(e);l.addFreshEntity(e);
+    }
+    private static Vec3 home(CompoundTag entity){return new Vec3(entity.getDouble("CopyX"),entity.getDouble("CopyY"),entity.getDouble("CopyZ"));}
+    private int construct(MinecraftServer s,Copy c,int budget){var b=address(s,c);var l=s.getLevel(HouseDimensions.OUTSIDE);if(b==null||l==null)return 0;if(c.place==LabyrinthPlace.FAMILY_COPY)return family(s,l,b,c,budget);
+        var min=c.snapshot.min();int offset=c.offset(),used=0;
+        while(c.buildCursor<c.snapshot.blockCount()&&used<budget){var rel=c.snapshot.local(c.buildCursor++);lay(l,b.offset(rel).offset(0,0,offset),c.snapshot.stateAt(rel),c.snapshot.blockEntityAt(rel));used++;}
+        still(l,AABB.encapsulatingFullBlocks(b.offset(min).offset(0,0,offset),b.offset(c.snapshot.max()).offset(0,0,offset)));setDirty();
         if(c.buildCursor>=c.snapshot.blockCount()){
-            if(c.place==LabyrinthPlace.OLD_CABIN){if(c.room==null)c.room=new OldMansRoom(l,b,c.meta);if(!c.room.work())return budget;c.room=null;}
-            for(int i=0;i<c.entities.size();i++){var tag=c.entities.getCompound(i).copy();tag.putUUID("UUID",UUID.randomUUID());var spot=new Vec3(b.getX()+tag.getDouble("CopyX"),b.getY()+tag.getDouble("CopyY"),b.getZ()+offset+tag.getDouble("CopyZ"));var target=BlockPos.containing(spot);
-                // 0.4.826: read where it is to be, not where it was taken from: the game writes an error for a frame that hangs far from where it says it is.
-                var place=new ListTag();for(double d:new double[]{spot.x,spot.y,spot.z})place.add(DoubleTag.valueOf(d));tag.put("Pos",place);if(tag.contains("TileX")){tag.putInt("TileX",target.getX());tag.putInt("TileY",target.getY());tag.putInt("TileZ",target.getZ());}var e=EntityType.loadEntityRecursive(tag,l,entity->entity);if(e==null)continue;e.moveTo(spot.x,spot.y,spot.z,e.getYRot(),e.getXRot());e.addTag(PROJECTION);e.setInvulnerable(true);if(e instanceof Mob mob){mob.setNoAi(true);mob.setPersistenceRequired();}if(e instanceof TamableAnimal tame)tame.setOwnerUUID(null);if(e instanceof ItemFrame frame){var item=frame.getItem();if(WeaponHistory.weapon(item))markProjectionItem(item);frame.setItem(item,false);fixFrame(frame);}if(e instanceof ArmorStand stand){stand.setNoGravity(true);for(var slot:EquipmentSlot.values()){var item=stand.getItemBySlot(slot);if(WeaponHistory.weapon(item))markProjectionItem(item);}}freezeProjection(e);l.addFreshEntity(e);}
-            if(c.place==LabyrinthPlace.OLD_CABIN)OldMansRoom.frames(l,b);
-            else{LiteraryRooms.box(l,b,-4,-1,-9,4,-1,4,Blocks.SMOOTH_STONE);LiteraryRooms.box(l,b,-4,0,-8,4,3,-1,Blocks.AIR);NovelRooms.safeApproach(l,b);LabyrinthBuilder.entrance(l,b,Blocks.GRAY_TERRACOTTA.defaultBlockState(),Blocks.SMOOTH_STONE.defaultBlockState(),Blocks.GRAY_TERRACOTTA.defaultBlockState());}NovelRooms.door(l,b.offset(0,0,1),Direction.SOUTH,Blocks.DARK_OAK_DOOR,false);
-            LiteraryRooms.paper(l,b,LiteraryRooms.SOURCE,LiteraryTexts.source(c.place),LiteraryRooms.holder(c.place));LiteraryRooms.prop(l,b,LiteraryRooms.ending(c.place),LiteraryPropBlock.Kind.LEDGER,Direction.SOUTH);
-            LabyrinthData.get(s).putDoor(new LabyrinthData.Door(c.key()+"/entry",HouseDimensions.OUTSIDE,b.offset(0,0,1),Direction.SOUTH,LabyrinthData.RETURN,false));if(c.place==LabyrinthPlace.FAMILY_COPY)approach(l,b,c);c.built=true;setDirty();
+            if(c.room==null)c.room=new OldMansRoom(l,b,c.meta);if(!c.room.work())return budget;c.room=null;
+            for(int i=0;i<c.entities.size();i++){var tag=c.entities.getCompound(i).copy();live(l,b,tag,home(tag).add(0,0,offset),Rotation.NONE,0);}
+            OldMansRoom.frames(l,bounds(b,c));entry(s,l,b,c);
         }return used;
+    }
+    /** The door in, the paper beside it and the ledger. */
+    private void entry(MinecraftServer s,ServerLevel l,BlockPos b,Copy c){
+        NovelRooms.door(l,b.offset(0,0,1),Direction.SOUTH,Blocks.DARK_OAK_DOOR,false);LiteraryRooms.paper(l,b,LiteraryRooms.source(c.place),LiteraryTexts.source(c.place),LiteraryRooms.holder(c.place));
+        var end=LiteraryRooms.ending(c.place);if(c.place==LabyrinthPlace.FAMILY_COPY)NovelRooms.furniture(l,b.offset(end.below()),HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE,Direction.EAST);LiteraryRooms.prop(l,b,end,LiteraryPropBlock.Kind.LEDGER,c.place==LabyrinthPlace.FAMILY_COPY?Direction.EAST:Direction.SOUTH);
+        LabyrinthData.get(s).putDoor(new LabyrinthData.Door(c.key()+"/entry",HouseDimensions.OUTSIDE,b.offset(0,0,1),Direction.SOUTH,LabyrinthData.RETURN,false));c.built=true;setDirty();
+    }
+
+    // ------------------------------------------------------------------ 0.4.833: the family's house
+    /** In the record of a copy that an older version laid: how much of it has been taken away. */
+    private static final String SWEEP="Sweep0833";
+    /**
+     * How the house is to stand, worked out beside the server's own thread; null while it is not known yet. It takes seconds: on a thread of its own, or a
+     * small machine would make no land meanwhile. A home that cannot be worked out is never dealt.
+     */
+    private static @Nullable FamilyPlan plan(Copy c){
+        if(c.failed)return null;
+        if(c.plan==null){
+            var home=c.snapshot;var meta=c.meta.copy();var hung=new ArrayList<BlockPos>();for(int i=0;i<c.entities.size();i++)if(c.entities.getCompound(i).contains("TileX"))hung.add(BlockPos.containing(home(c.entities.getCompound(i))));
+            c.plan=CompletableFuture.supplyAsync(()->new FamilyPlan(home,meta,hung),net.minecraft.Util.ioPool());
+        }
+        if(!c.plan.isDone())return null;
+        try{return c.plan.join();}catch(CompletionException why){c.failed=true;c.plan=null;TheOldestHouse.LOGGER.error("The home that {} slept in cannot be made the family's",c.reader,why);return null;}
+    }
+    private int family(MinecraftServer s,ServerLevel l,BlockPos b,Copy c,int budget){
+        var plan=plan(c);if(plan==null)return 0;if(c.meta.contains(SWEEP))return sweep(l,b,c,plan,budget);
+        if(c.round==null){
+            c.meta.put(FamilyHouse.KEY,plan.house.write());c.house=plan.house;c.buildCursor=0;setDirty();
+            c.round=plan.paper.laid().keySet().stream().filter(at->plan.paper.own(at)==null).toList();
+        }
+        var all=bounds(b,c);if(s.getTickCount()%20==0)IndianLakeRooms.keepLoaded(l,b,all);if(!Chunks.all(l,all))return 0;
+        var laid=plan.paper.laid();int most=c.round.size()+plan.home.blockCount(),used=0;
+        while(c.buildCursor<most&&used<budget){
+            int i=c.buildCursor++;used++;if(i<c.round.size()){lay(l,b.offset(c.round.get(i)),laid.get(c.round.get(i)),null);continue;}
+            var rel=plan.home.local(i-c.round.size());var at=rel.offset(plan.house.shift());if(at.getZ()>FamilyPlan.END)continue;
+            var other=laid.get(at);if(other!=null)lay(l,b.offset(at),other,null);else lay(l,b.offset(at),plan.home.stateAt(rel),plan.home.blockEntityAt(rel));
+        }
+        toTheHall(l,b,all);still(l,all);setDirty();if(c.buildCursor<most)return used;
+        for(var at:laid.keySet())if(at.getZ()<=FamilyPlan.WALL)WayIn.unhang(Ground.of(l),b.offset(at));
+        for(int i=0;i<c.entities.size();i++){
+            var tag=c.entities.getCompound(i).copy();var rel=plan.house.of(home(tag));var at=BlockPos.containing(rel);var there=laid.get(at);
+            if(at.getZ()<=FamilyPlan.END&&(there==null||there.isAir()))live(l,b,tag,rel,plan.house.turn(),plan.house.degrees());
+        }
+        OldMansRoom.frames(l,all);LabyrinthBuilder.entrance(l,b,FamilyPlan.GRAY,FamilyPlan.FLOOR,FamilyPlan.CEILING);
+        var photo=plan.house.photo();var wall=b.offset(photo.at()).relative(photo.facing().getOpposite());if(!l.getBlockState(wall).isFaceSturdy(l,wall,photo.facing()))l.setBlock(wall,FamilyPlan.GRAY,F);
+        LiteraryRooms.prop(l,b,photo.at(),LiteraryPropBlock.Kind.PHOTO,photo.facing());l.setBlock(b.offset(photo.at()),l.getBlockState(b.offset(photo.at())).setValue(LiteraryPropBlock.STAGE,1),F);
+        for(var e:l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,all))e.setNoGravity(false);
+        c.meta.remove("SceneOffset");c.meta.putInt(FamilyVisits.LAID,c.meta.getInt(FamilyVisits.LAID)+1);c.plan=null;c.round=null;entry(s,l,b,c);still(l,all);return used;
+    }
+    /** Whoever is anywhere there while it is laid. */
+    private static void toTheHall(ServerLevel l,BlockPos b,AABB all){
+        for(var p:l.players()){
+            if(p.getX()<all.minX||p.getX()>all.maxX||p.getZ()<all.minZ||p.getZ()>all.maxZ||p.getY()>all.maxY)continue;var at=p.position().subtract(b.getX()+.5,b.getY(),b.getZ());
+            if(Math.abs(at.x)>2.5||at.y<0||at.y>3||at.z>0||at.z<FamilyPlan.WALL+1){p.stopRiding();p.teleportTo(l,b.getX()+.5,b.getY(),b.getZ()-2.5,180,0);p.resetFallDistance();}
+        }
+    }
+    /**
+     * A copy laid by an older version goes, with the walk to it: the home stands elsewhere now, and turned. Before any of it does the new hall stands,
+     * for whoever comes into the game meanwhile; things that lie about come to lie in it.
+     */
+    private int sweep(ServerLevel l,BlockPos b,Copy c,FamilyPlan plan,int budget){
+        var all=bounds(b,c);if(l.getServer().getTickCount()%20==0)IndianLakeRooms.keepLoaded(l,b,all);if(!Chunks.all(l,all))return 0;var laid=plan.paper.laid();
+        int x=(int)all.minX,y=(int)all.minY,z=(int)all.minZ,wide=(int)all.maxX-x,deep=(int)all.maxZ-z,most=wide*deep*((int)all.maxY-y),i=c.meta.getInt(SWEEP),used=0;
+        if(i==0)for(var one:laid.entrySet())if(one.getKey().getZ()>FamilyPlan.WALL){if(l.getBlockEntity(b.offset(one.getKey())) instanceof net.minecraft.world.Clearable held)held.clearContent();lay(l,b.offset(one.getKey()),one.getValue(),null);}
+        toTheHall(l,b,all);
+        for(var e:l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,all)){e.setNoGravity(true);e.setDeltaMovement(Vec3.ZERO);e.moveTo(b.getX()+.5,b.getY()+.1,b.getZ()-1.5);}
+        for(;i<most&&used<budget;i++,used++){
+            var at=new BlockPos(x+i%wide,y+i/(wide*deep),z+i/wide%deep);if(at.getZ()>b.getZ()+FamilyPlan.WALL&&laid.containsKey(at.subtract(b))||l.getBlockState(at).isAir())continue;
+            if(l.getBlockEntity(at) instanceof net.minecraft.world.Clearable held)held.clearContent();l.setBlock(at,Blocks.AIR.defaultBlockState(),F);
+        }
+        still(l,all);if(i<most)c.meta.putInt(SWEEP,i);else c.meta.remove(SWEEP);setDirty();return used;
     }
     /**
      * 0.4.832: what is copied stands still, as it was that night. Sand, gravel and water have nothing under them or beside them where the
      * copy ends: left to the game's own clock a beach or a desert under a home ran out into the void within a minute.
      */
-    private static void still(ServerLevel l,BlockPos b,Copy c){
-        var min=b.offset(c.snapshot.min()).offset(0,0,c.offset());var max=b.offset(c.snapshot.max()).offset(0,0,c.offset());var box=BoundingBox.fromCorners(min,max);
-        l.getBlockTicks().clearArea(box);l.getFluidTicks().clearArea(box);
+    static void still(ServerLevel l,AABB all){var box=BoundingBox.fromCorners(BlockPos.containing(all.getMinPosition()),BlockPos.containing(all.getMaxPosition()));l.getBlockTicks().clearArea(box);l.getFluidTicks().clearArea(box);}
+    /** Whether all the ground of a box is there, and whoever stands on it. */
+    static boolean whole(ServerLevel l,AABB all){
+        if(!Chunks.all(l,all))return false;
+        for(int x=net.minecraft.util.Mth.floor(all.minX)>>4;x<=net.minecraft.util.Mth.floor(all.maxX)>>4;x++)for(int z=net.minecraft.util.Mth.floor(all.minZ)>>4;z<=net.minecraft.util.Mth.floor(all.maxZ)>>4;z++)if(!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return false;
+        return true;
     }
     /**
-     * An old man's cabin laid by a version before 0.4.832 may have no way in, its lamp in the rock and its sand gone. It is laid again
-     * once, one cabin at a time, as soon as its ground is there and nobody is in it.
+     * An old man's cabin laid by a version before 0.4.832 may have no way in, its lamp in the rock and its sand gone; and a family's house laid
+     * before 0.4.833 may have the family in its walls and its front door out of reach. They are laid again once, one at a time, as soon as the
+     * ground is there and nobody is in them.
      */
     private void layAgain(MinecraftServer s,Copy c){
-        var b=address(s,c);var l=s.getLevel(HouseDimensions.OUTSIDE);if(b==null||l==null)return;
-        if(s.getTickCount()%100==0)IndianLakeRooms.keepLoaded(l,b,c.place);
-        var all=bounds(b,c);for(var p:l.players())if(all.contains(p.position()))return;
-        if(!Chunks.all(l,all))return;
-        for(int x=net.minecraft.util.Mth.floor(all.minX)>>4;x<=net.minecraft.util.Mth.floor(all.maxX)>>4;x++)for(int z=net.minecraft.util.Mth.floor(all.minZ)>>4;z<=net.minecraft.util.Mth.floor(all.maxZ)>>4;z++)if(!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return;
-        for(var e:l.getEntities((Entity)null,all,e->e.getTags().contains(PROJECTION)))e.discard();
+        var b=address(s,c);var l=s.getLevel(HouseDimensions.OUTSIDE);if(b==null||l==null)return;boolean family=c.place==LabyrinthPlace.FAMILY_COPY;
+        var plan=family?plan(c):null;if(family&&plan==null)return;var all=family?bounds(b,c).minmax(FamilyVisits.box(plan.house,b)):bounds(b,c);
+        if(s.getTickCount()%100==0)IndianLakeRooms.keepLoaded(l,b,all);
+        for(var p:l.players())if(all.contains(p.position()))return;
+        if(!whole(l,all))return;
+        for(var e:l.getEntities((Entity)null,all,e->e.getTags().contains(PROJECTION)||family&&(e.getTags().contains(HEIRLOOM)||e instanceof LiteraryActor a&&a.scene().equals(c.place.id()))))e.discard();
+        if(family){LiteraryVignettes.forget(LabyrinthData.get(s),c.place,c.reader,FamilyVisits.PEOPLE);for(var key:List.of("Extra","StairMade","Heirloom"))c.meta.remove(key);c.meta.putInt(SWEEP,0);}
         c.buildCursor=0;c.built=false;setDirty();
     }
     /** Another name every visit. It is set as they come in; he says it once he has them before him ({@link #sceneTick}): his ground may not be there yet. */
     private static final String[] NAMES={"Elias","Samuel","Joseph","Daniel","Thomas","Isaac","Jonah","Arthur"};
     public static void arrived(ServerPlayer p,LabyrinthPlace place){
-        var c=get(p.server).copy(p.getUUID(),place);if(c==null||!c.built||place!=LabyrinthPlace.OLD_CABIN)return;
-        var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),place);own.putString("Name",NAMES[Math.floorMod(own.getInt("Visit")-1,NAMES.length)]);LiteraryVignettes.save(d,p.getUUID(),place,own);
+        var c=get(p.server).copy(p.getUUID(),place);if(c==null||!c.built)return;
+        var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),place);if(place==LabyrinthPlace.FAMILY_COPY)FamilyVisits.arrived(own,c.meta);else own.putString("Name",NAMES[Math.floorMod(own.getInt("Visit")-1,NAMES.length)]);LiteraryVignettes.save(d,p.getUUID(),place,own);
     }
     /** The old man, in his place: a cabin that was laid again has him elsewhere than where he used to stand. Null while his ground is still coming in. */
     private static @Nullable LiteraryActor oldMan(ServerPlayer p,Copy c){
@@ -260,41 +369,28 @@ public final class LiteraryCopies extends SavedData {
         if(man!=null){var spot=Vec3.atBottomCenterOf(address(p.server,c).offset(at));if(man.distanceToSqr(spot)>.01)man.moveTo(spot.x,spot.y,spot.z,man.getYRot(),0);}
         return man;
     }
-    private static BlockPos front(Copy c){return c.meta.contains("Front")?BlockPos.of(c.meta.getLong("Front")).offset(0,0,c.offset()):new BlockPos(0,0,-12);}
-    public static void knock(ServerPlayer p,BlockPos at){if(!LiteraryVignettes.inside(p,LabyrinthPlace.FAMILY_COPY))return;var c=get(p.server).copy(p.getUUID(),LabyrinthPlace.FAMILY_COPY);if(c==null||at.distManhattan(address(p.server,c).offset(front(c)))>1)return;var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),LabyrinthPlace.FAMILY_COPY);own.putBoolean("Knocked",true);LiteraryVignettes.save(d,p.getUUID(),LabyrinthPlace.FAMILY_COPY,own);var a=LiteraryVignettes.actor(p,LabyrinthPlace.FAMILY_COPY,"Father",LiteraryActor.FAMILY_FATHER,front(c).north(2),true);if(a!=null)a.say("What do you want? This is our house.");p.serverLevel().playSound(null,at,net.minecraft.sounds.SoundEvents.WOOD_HIT,net.minecraft.sounds.SoundSource.BLOCKS,.6F,1);}
-    public static boolean click(ServerPlayer p,LabyrinthPlace place,BlockPos at,CompoundTag own){if(place==LabyrinthPlace.OLD_CABIN)return false;var c=get(p.server).copy(p.getUUID(),place);if(c==null)return false;var b=address(p.server,c);if(at.distManhattan(b.offset(front(c)))<=1){if(!own.getBoolean("Admitted")){own.putBoolean("Knocked",true);knock(p,at);talk(p,place,LiteraryVignettes.actor(p,place,"Father",LiteraryActor.FAMILY_FATHER,front(c).north(2),true),own);return true;}}
-        if(c.meta.contains("Extra")&&at.distManhattan(b.offset(BlockPos.of(c.meta.getLong("Extra"))))<=1){if(own.getInt("Visit")>=5){own.putBoolean("FoundChild",true);own.putInt("Beat",5);NovelRooms.door(p.serverLevel(),at,Direction.SOUTH,Blocks.IRON_DOOR,true);}else p.displayClientMessage(Component.literal("You did not build this door."),true);return true;}return false;}
+    public static void knock(ServerPlayer p,BlockPos at){
+        var c=get(p.server).copy(p.getUUID(),LabyrinthPlace.FAMILY_COPY);if(c==null||!c.built||c.house()==null||!LiteraryVignettes.inside(p,LabyrinthPlace.FAMILY_COPY))return;
+        var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),LabyrinthPlace.FAMILY_COPY);FamilyVisits.knock(p,own,address(p.server,c),c.house(),c.meta,at);LiteraryVignettes.save(d,p.getUUID(),LabyrinthPlace.FAMILY_COPY,own);
+    }
+    public static boolean click(ServerPlayer p,LabyrinthPlace place,BlockPos at,CompoundTag own){
+        var c=get(p.server).copy(p.getUUID(),place);return c!=null&&c.house()!=null&&FamilyVisits.click(p,own,address(p.server,c),c.house(),c.meta,at);
+    }
     public static void talk(ServerPlayer p,LabyrinthPlace place,@Nullable LiteraryActor a,CompoundTag own){if(a==null)return;if(place==LabyrinthPlace.OLD_CABIN){var favorite=WeaponHistory.favorite(p);var hand=p.getMainHandItem();String words=hand.isEmpty()?"Bring the weapon that remembers the most of you.":WeaponHistory.wounds(hand,favorite)?"This one is the original. It has been with you.":hand.has(DataComponents.CUSTOM_DATA)&&hand.get(DataComponents.CUSTOM_DATA).copyTag().getBoolean(WeaponHistory.COPY)?"This one is the House's copy. It has no days in it.":"That weapon is real, but it is not the one I am waiting for.";a.say(words);p.displayClientMessage(Component.literal(words),false);return;}
-        var offered=p.getMainHandItem().copy();Map<Integer,ItemStack> icons=new HashMap<>();icons.put(0,LiteraryChoiceMenu.icon(Items.OAK_DOOR,own.getInt("Visit")==8?"I will leave":"May I come in?"));if(own.getInt("Visit")==4){icons.put(2,LiteraryChoiceMenu.icon(Items.SUSPICIOUS_STEW,"Accept dinner"));icons.put(4,LiteraryChoiceMenu.icon(Items.BOWL,"Refuse dinner"));}if(own.getInt("Visit")==8)icons.put(4,LiteraryChoiceMenu.icon(Items.BARRIER,"I am staying"));
-        LiteraryChoiceMenu.open(p,"The father's welcome",icons,()->LiteraryVignettes.inside(p,place)&&p.distanceToSqr(a)<36,slot->{var d=LabyrinthData.get(p.server);var now=LiteraryVignettes.personal(d,p.getUUID(),place);var c=get(p.server).copy(p.getUUID(),place);var b=address(p.server,c);boolean done=false;
-            if(slot==0&&now.getInt("Visit")==8&&now.getBoolean("AskedToLeave")){LiteraryVignettes.ready(p,place,now,"left_when_the_family_asked");done=true;}
-            else if(slot==0&&now.getBoolean("Knocked")){now.putBoolean("Admitted",true);var frontState=p.serverLevel().getBlockState(b.offset(front(c)));if(frontState.getBlock() instanceof DoorBlock){p.serverLevel().setBlock(b.offset(front(c)),frontState.setValue(DoorBlock.OPEN,true),3);var top=p.serverLevel().getBlockState(b.offset(front(c)).above());if(top.getBlock() instanceof DoorBlock)p.serverLevel().setBlock(b.offset(front(c)).above(),top.setValue(DoorBlock.OPEN,true),3);}a.say("A quick look. We have lived here a long time.");done=true;}
-            else if(slot==2&&now.getInt("Visit")==4&&!now.getBoolean("DinnerGiven")){var meal=LiteraryVignettes.mark(p,place,"Dinner",new ItemStack(LiteraryRegistry.STEW.get()));UUID token=UUID.randomUUID();CustomData.update(DataComponents.CUSTOM_DATA,meal,t->t.putUUID("MealToken",token));now.putUUID("MealToken",token);now.putBoolean("DinnerGiven",true);LiteraryVignettes.give(p,meal);done=true;}
-            else if(slot==4&&now.getInt("Visit")==4){now.putBoolean("DinnerRefused",true);now.putInt("Beat",4);a.say("I thought you would stay for dinner.");done=true;}
-            else if(slot==4&&now.getInt("Visit")==8&&now.getBoolean("AskedToLeave")){LiteraryVignettes.ready(p,place,now,"refused_the_familys_request_to_leave");io.github.knaitoe.theoldesthouse.network.HousePackets.send(p,new io.github.knaitoe.theoldesthouse.network.HouseFadePayload(20,40,40));LabyrinthDoors.goToJunction(p);done=true;}
-            LiteraryVignettes.save(d,p.getUUID(),place,now);return done;});
+        FamilyVisits.talk(p,own,a);
     }
     public static void sceneTick(ServerPlayer p,LabyrinthPlace place,CompoundTag own){var c=get(p.server).copy(p.getUUID(),place);if(c==null)return;var b=address(p.server,c);if(place==LabyrinthPlace.OLD_CABIN){
             var man=oldMan(p,c);if(man==null)return;int visit=own.getInt("Visit");
             if(own.getInt("Met0832")!=visit&&p.distanceToSqr(man)<=36&&man.hasLineOfSight(p)){own.putInt("Met0832",visit);own.putInt("Beat",visit);man.say("My name is "+own.getString("Name")+". This was your room once.");}
             if(c.meta.getBoolean(OldMansRoom.SETTLED)&&own.getInt("Present")%30==0){String code=morse(own.getString("Name"));int i=own.getInt("Present")/30%(code.length()+8);BuildBlocks.set(p.serverLevel(),b.offset(OldMansRoom.lamp(c.meta)),ManorBlock.of(ManorBlock.Kind.SIGNAL_LAMP,Direction.NORTH,i<code.length()&&code.charAt(i)!=' '?1:0),F);}return;}
-        int visit=own.getInt("Visit");var father=LiteraryVignettes.actor(p,place,"Father",LiteraryActor.FAMILY_FATHER,front(c).north(2),true);var kitchen=c.meta.contains("Kitchen")?BlockPos.of(c.meta.getLong("Kitchen")).offset(0,0,c.offset()):new BlockPos(0,0,-32);var bedroom=c.meta.contains("Bedroom")?BlockPos.of(c.meta.getLong("Bedroom")).offset(0,0,c.offset()):new BlockPos(5,0,-37);
-        var mother=LiteraryVignettes.actor(p,place,"Mother",LiteraryActor.FAMILY_MOTHER,kitchen.east(2),true);var child=LiteraryVignettes.actor(p,place,"Youngest",LiteraryActor.FAMILY_CHILD,bedroom.east(2),true);
-        if(visit==1&&own.getBoolean("Admitted")&&p.getZ()<b.getZ()-12&&own.getInt("Present")>=100)own.putInt("Beat",1);
-        if(visit==2&&own.getBoolean("Admitted")){int rooms=own.getInt("Tour");for(int i=0;i<3;i++){var marker=b.offset(i==0?bedroom:i==1?kitchen:front(c));if(p.distanceToSqr(marker.getCenter())<36){rooms|=1<<i;if(father!=null)father.say(new String[]{"This is our bedroom. We kept the window.","We are proud of the old kitchen. We have not changed it.","This was always our front door."}[i]);}}own.putInt("Tour",rooms);if(rooms==7)own.putInt("Beat",2);}
-        if(visit>=3&&!c.meta.contains("Extra")){var extra=extraWall(p.serverLevel(),b,bedroom);var at=b.offset(extra);if(!LiteraryVignettes.watched(p.serverLevel(),at.getCenter())){NovelRooms.door(p.serverLevel(),at,Direction.SOUTH,Blocks.IRON_DOOR,false);c.meta.putLong("Extra",extra.asLong());get(p.server).setDirty();}}
-        if(visit==3&&c.meta.contains("Extra")&&HouseWatchers.sees(p,b.offset(BlockPos.of(c.meta.getLong("Extra"))).getCenter())){own.putBoolean("ExtraSeen",true);own.putInt("Beat",3);}
-        if(visit==5&&c.meta.contains("Extra")){var extra=BlockPos.of(c.meta.getLong("Extra"));if(child!=null&&!LiteraryVignettes.watched(p.serverLevel(),child.getEyePosition())){child.moveTo(Vec3.atBottomCenterOf(b.offset(extra.north(3))));if(own.getInt("Present")%100==0)p.serverLevel().playSound(null,child.blockPosition(),LiteraryRegistry.GIGGLE.get(),net.minecraft.sounds.SoundSource.BLOCKS,.65F,1);}
-            if(!c.meta.getBoolean("StairMade")&&!LiteraryVignettes.watched(p.serverLevel(),b.offset(extra).getCenter())){NovelRooms.door(p.serverLevel(),b.offset(extra),Direction.SOUTH,Blocks.IRON_DOOR,true);for(int i=1;i<=5;i++){LiteraryRooms.box(p.serverLevel(),b,extra.getX()-1,extra.getY()-i,extra.getZ()-i,extra.getX()+1,extra.getY()+2,extra.getZ()-i,Blocks.AIR);LiteraryRooms.box(p.serverLevel(),b,extra.getX()-1,extra.getY()-i-1,extra.getZ()-i,extra.getX()+1,extra.getY()-i-1,extra.getZ()-i,Blocks.STONE_BRICKS);}c.meta.putBoolean("StairMade",true);get(p.server).setDirty();}
-            if(p.getY()<b.getY()+extra.getY()-2&&p.distanceToSqr(b.offset(extra.north(4)).getCenter())<64){own.putBoolean("FoundChild",true);own.putInt("Beat",5);}}
-        if(visit==6&&father!=null&&mother!=null&&child!=null){if(!own.getBoolean("FamilyChanged")&&!LiteraryVignettes.watched(p.serverLevel(),father.getEyePosition())&&!LiteraryVignettes.watched(p.serverLevel(),mother.getEyePosition())&&!LiteraryVignettes.watched(p.serverLevel(),child.getEyePosition())&&!LiteraryVignettes.watched(p.serverLevel(),b.offset(bedroom.above().east(3)).getCenter())&&!LiteraryVignettes.watched(p.serverLevel(),b.offset(kitchen.west(2)).above().getCenter())){father.appearance(father.role(),1);mother.appearance(mother.role(),1);child.appearance(child.role(),1);LiteraryVignettes.actor(p,place,"NewChild",LiteraryActor.FAMILY_CHILD,kitchen.west(2),true);LiteraryRooms.prop(p.serverLevel(),b,bedroom.above().east(3),LiteraryPropBlock.Kind.PHOTO,Direction.SOUTH);own.putBoolean("FamilyChanged",true);}if(own.getBoolean("FamilyChanged")&&HouseWatchers.sees(p,father.getEyePosition()))own.putInt("Beat",6);}
-        if(visit==7&&!c.meta.hasUUID("Heirloom")){UUID favorite=WeaponHistory.remembered(p);ItemStack sample=favorite==null?ItemStack.EMPTY:WeaponHistory.sample(p,favorite);if(sample.isEmpty()){if(father!=null)father.say("You have not brought a weapon with days in it. Carry one before you return.");return;}WeaponHistory.markCopy(sample);var at=b.offset(kitchen.above().north());LiteraryRooms.at(p.serverLevel(),b,kitchen.getX(),kitchen.getY()+1,kitchen.getZ()-2,Blocks.DARK_OAK_PLANKS);var frame=new ItemFrame(p.serverLevel(),at,Direction.SOUTH);frame.addTag(HEIRLOOM);frame.getPersistentData().putUUID("Reader",p.getUUID());fixFrame(frame);frame.setItem(sample,false);if(p.serverLevel().addFreshEntity(frame)){c.meta.putUUID("Heirloom",frame.getUUID());get(p.server).setDirty();}}
-        if(visit==7&&own.getBoolean("HeirloomTaken"))own.putInt("Beat",7);
-        if(visit>=8&&own.getInt("ThisVisitTicks")>=300&&father!=null){own.putBoolean("AskedToLeave",true);father.say("We have been polite. It is time for you to leave.");}
+        if(c.house()!=null)FamilyVisits.tick(p,own,b,c.house(),c.meta);
     }
     @SubscribeEvent(priority=EventPriority.LOWEST) public static void latches(PlayerInteractEvent.RightClickBlock e){if(e.isCanceled()||!(e.getEntity() instanceof ServerPlayer p)||!e.getLevel().dimension().equals(HouseDimensions.OUTSIDE)||!protectedPosition(p.server,e.getPos()))return;if(e.getLevel().getBlockEntity(e.getPos()) instanceof net.minecraft.world.Container||e.getLevel().getBlockState(e.getPos()).is(Blocks.ENDER_CHEST)){e.setCanceled(true);e.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);p.displayClientMessage(Component.literal("The compartment is empty. The latch will not move."),true);}}
-    @SubscribeEvent(priority=EventPriority.LOWEST) public static void frame(PlayerInteractEvent.EntityInteract e){if(e.isCanceled()||!(e.getEntity() instanceof ServerPlayer p)||!(e.getTarget() instanceof ItemFrame frame))return;if(frame.getTags().contains(PROJECTION)){e.setCanceled(true);return;}if(!frame.getTags().contains(HEIRLOOM)||!LiteraryVignettes.inside(p,LabyrinthPlace.FAMILY_COPY)||!frame.getPersistentData().hasUUID("Reader")||!frame.getPersistentData().getUUID("Reader").equals(p.getUUID())||p.distanceToSqr(frame)>36||!p.getMainHandItem().isEmpty())return;var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),LabyrinthPlace.FAMILY_COPY);if(own.getInt("Visit")!=7||own.getBoolean("HeirloomTaken")||frame.getItem().isEmpty())return;var actual=frame.getItem().copy();WeaponHistory.markCopy(actual);frame.setItem(ItemStack.EMPTY,false);own.putBoolean("HeirloomTaken",true);own.putInt("Beat",7);LiteraryVignettes.save(d,p.getUUID(),LabyrinthPlace.FAMILY_COPY,own);LiteraryVignettes.give(p,actual);e.setCanceled(true);e.setCancellationResult(InteractionResult.SUCCESS);}
-    private static BlockPos extraWall(ServerLevel l,BlockPos b,BlockPos bedroom){for(int radius=3;radius<=12;radius++)for(var direction:Direction.Plane.HORIZONTAL){var at=b.offset(bedroom.relative(direction,radius));if(l.getBlockState(at).isSolid()&&l.getBlockState(at.above()).isSolid()&&l.getBlockEntity(at)==null&&l.getBlockEntity(at.above())==null)return at.subtract(b);}return bedroom.west(3);}
+    @SubscribeEvent(priority=EventPriority.LOWEST) public static void frame(PlayerInteractEvent.EntityInteract e){
+        if(e.isCanceled()||!(e.getEntity() instanceof ServerPlayer p)||!(e.getTarget() instanceof ItemFrame frame))return;if(frame.getTags().contains(PROJECTION)){e.setCanceled(true);return;}
+        if(!frame.getTags().contains(HEIRLOOM)||e.getHand()!=InteractionHand.MAIN_HAND||!LiteraryVignettes.inside(p,LabyrinthPlace.FAMILY_COPY)||!frame.getPersistentData().hasUUID("Reader")||!frame.getPersistentData().getUUID("Reader").equals(p.getUUID())||p.distanceToSqr(frame)>36)return;
+        if(FamilyVisits.take(p,frame)){e.setCanceled(true);e.setCancellationResult(InteractionResult.SUCCESS);}
+    }
     @SubscribeEvent(priority=EventPriority.LOWEST) public static void projections(PlayerInteractEvent.EntityInteract e){if(e.getTarget().getTags().contains(PROJECTION))e.setCanceled(true);}
     @SubscribeEvent(priority=EventPriority.LOWEST) public static void containers(PlayerInteractEvent.RightClickBlock e){if(e.isCanceled()||!(e.getEntity() instanceof ServerPlayer p))return;if(!p.level().dimension().equals(HouseDimensions.OUTSIDE)||!protectedPosition(p.server,e.getPos()))return;var be=p.serverLevel().getBlockEntity(e.getPos());if(be instanceof net.minecraft.world.Container&&!(be instanceof LecternBlockEntity)){e.setCanceled(true);p.displayClientMessage(Component.literal("The copy is locked and empty."),true);}}
     /** One part a visit, each bought by answering that visit's whole name; the third readies the account (0.4.105). */
@@ -309,5 +405,5 @@ public final class LiteraryCopies extends SavedData {
     public static void nameSpoken(ServerPlayer p,String text){var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),LabyrinthPlace.OLD_CABIN);int before=own.getInt("Told0506");String words=answer(own,text);if(words==null)return;own.putInt("Beat",Math.max(own.getInt("Beat"),own.getInt("Visit")));var c=get(p.server).copy(p.getUUID(),LabyrinthPlace.OLD_CABIN);var a=c==null?null:oldMan(p,c);if(a!=null&&own.getInt("Told0506")==before)a.say(words);p.displayClientMessage(Component.literal(words),false);if(before<STORY.length&&own.getInt("Told0506")==STORY.length)LiteraryVignettes.ready(p,LabyrinthPlace.OLD_CABIN,own,"heard_how_he_came_to_sit_here");LiteraryVignettes.save(d,p.getUUID(),LabyrinthPlace.OLD_CABIN,own);}
     private static String morse(String word){String[] code={".-","-...","-.-.","-..",".","..-.","--.","....","..",".---","-.-",".-..","--","-.","---",".--.","--.-",".-.","...","-","..-","...-",".--","-..-","-.--","--.."};var out=new StringBuilder();for(char c:word.toLowerCase(java.util.Locale.ROOT).toCharArray())if(c>='a'&&c<='z'){for(char pulse:code[c-'a'].toCharArray())out.append(pulse=='.'?"x ":"xxx ");out.append("  ");}return out.toString();}
     @Override public CompoundTag save(CompoundTag t,HolderLookup.Provider r){var list=new ListTag();for(var c:copies.values()){var s=new CompoundTag();s.putUUID("Reader",c.reader);s.putString("Place",c.place.id());s.putInt("Index",c.index);s.putLong("Bed",c.bed.asLong());s.putLong("Day",c.day);s.putInt("CaptureCursor",c.capturedColumns);s.putInt("BuildCursor",c.buildCursor);s.putBoolean("Captured",c.captured);s.putBoolean("Built",c.built);s.put("Snapshot",c.snapshot!=null?c.snapshot.save():c.capture.build(0,c.day,c.bed.asLong()).save());s.put("Meta",c.meta);s.put("Entities",c.entities);list.add(s);}t.put("Copies",list);t.putInt("NextIndex",nextIndex);var people=new ListTag();readers.forEach((id,state)->{var own=state.copy();own.putUUID("Reader",id);people.add(own);});t.put("Readers",people);return t;}
-    public static LiteraryCopies load(CompoundTag t,HolderLookup.Provider r){var d=new LiteraryCopies();d.nextIndex=t.getInt("NextIndex");var list=t.getList("Copies",Tag.TAG_COMPOUND);for(int i=0;i<list.size();i++){var s=list.getCompound(i);var p=LabyrinthPlace.byId(s.getString("Place"));if(p!=LabyrinthPlace.FAMILY_COPY&&p!=LabyrinthPlace.OLD_CABIN)continue;var c=new Copy(s.getUUID("Reader"),p,s.getInt("Index"),BlockPos.of(s.getLong("Bed")),s.getLong("Day"));c.capturedColumns=s.getInt("CaptureCursor");c.buildCursor=s.getInt("BuildCursor");c.captured=s.getBoolean("Captured");c.built=s.getBoolean("Built");if(!c.built)c.buildCursor=0;c.snapshot=RoomSnapshot.load(s.getCompound("Snapshot"),r.lookupOrThrow(Registries.BLOCK));if(c.snapshot==null)continue;if(!c.captured){for(var pos:BlockPos.betweenClosed(c.snapshot.min(),c.snapshot.max()))c.capture.set(pos,c.snapshot.stateAt(pos),c.snapshot.blockEntityAt(pos));c.snapshot=null;}else c.capture=null;c.meta=s.getCompound("Meta").copy();c.entities=s.getList("Entities",Tag.TAG_COMPOUND).copy();d.copies.put(c.key(),c);}var people=t.getList("Readers",Tag.TAG_COMPOUND);for(int i=0;i<people.size();i++){var own=people.getCompound(i);if(own.hasUUID("Reader"))d.readers.put(own.getUUID("Reader"),own.copy());}return d;}
+    public static LiteraryCopies load(CompoundTag t,HolderLookup.Provider r){var d=new LiteraryCopies();d.nextIndex=t.getInt("NextIndex");var list=t.getList("Copies",Tag.TAG_COMPOUND);for(int i=0;i<list.size();i++){var s=list.getCompound(i);var p=LabyrinthPlace.byId(s.getString("Place"));if(p!=LabyrinthPlace.FAMILY_COPY&&p!=LabyrinthPlace.OLD_CABIN)continue;var c=new Copy(s.getUUID("Reader"),p,s.getInt("Index"),BlockPos.of(s.getLong("Bed")),s.getLong("Day"));c.capturedColumns=s.getInt("CaptureCursor");c.buildCursor=s.getInt("BuildCursor");c.captured=s.getBoolean("Captured");c.built=s.getBoolean("Built");boolean begun=!c.built&&c.buildCursor>0;if(!c.built)c.buildCursor=0;c.snapshot=RoomSnapshot.load(s.getCompound("Snapshot"),r.lookupOrThrow(Registries.BLOCK));if(c.snapshot==null)continue;if(!c.captured){for(var pos:BlockPos.betweenClosed(c.snapshot.min(),c.snapshot.max()))c.capture.set(pos,c.snapshot.stateAt(pos),c.snapshot.blockEntityAt(pos));c.snapshot=null;}else c.capture=null;c.meta=s.getCompound("Meta").copy();if(begun&&p==LabyrinthPlace.FAMILY_COPY&&c.house()==null&&!c.meta.contains(SWEEP))c.meta.putInt(SWEEP,0);c.entities=s.getList("Entities",Tag.TAG_COMPOUND).copy();d.copies.put(c.key(),c);}var people=t.getList("Readers",Tag.TAG_COMPOUND);for(int i=0;i<people.size();i++){var own=people.getCompound(i);if(own.hasUUID("Reader"))d.readers.put(own.getUUID("Reader"),own.copy());}return d;}
 }
