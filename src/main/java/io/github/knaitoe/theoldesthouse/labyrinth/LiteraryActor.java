@@ -283,6 +283,7 @@ public final class LiteraryActor extends PathfinderMob implements Voiced {
      * step at a time.
      */
     private void faceAddressee(){
+        if(over!=null&&tickCount>=overFrom){if(tickCount<overUntil&&addresses()){turn(over);return;}over=null;}
         if(addressFor<=0){if(minds!=null&&addresses())turn(minds);return;}
         var reader=still(addressee);
         if(--addressFor<=0){addressee=null;before=null;ADDRESSING.remove(this);return;}
@@ -297,6 +298,9 @@ public final class LiteraryActor extends PathfinderMob implements Voiced {
     /** 0.4.833: what this person minds while they are turned to nobody; null for all whose scene turns them itself. */
     private @javax.annotation.Nullable net.minecraft.world.phys.Vec3 minds;
     void mind(net.minecraft.world.phys.Vec3 what){minds=what;}
+    /** 0.4.834: something they look over at for a while as they tell somebody of it. */
+    private @javax.annotation.Nullable net.minecraft.world.phys.Vec3 over;private int overFrom,overUntil;
+    void glance(net.minecraft.world.phys.Vec3 at,int from,int ticks){over=at;overFrom=tickCount+from;overUntil=overFrom+ticks;}
     /** A reader who has come near and to whom nothing is said: they are looked at all the same, for as long as the scene asks for it again. */
     void regard(ServerPlayer reader){
         if(reader.isSpectator()||!addresses()||addressFor>0&&!reader.getUUID().equals(addressee)||!hasLineOfSight(reader))return;

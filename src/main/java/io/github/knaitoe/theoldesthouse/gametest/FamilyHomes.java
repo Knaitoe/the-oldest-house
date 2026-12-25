@@ -156,7 +156,7 @@ public final class FamilyHomes extends CopiedHomes {
         bed();front(-8,0,-6,Direction.SOUTH,Direction.NORTH,true);table(-11,0,-13);chest(3,0,-13,Direction.SOUTH);torch(-8,2,-13,Direction.SOUTH);torch(3,2,0,Direction.WEST);box(4,1,1,4,1,3,Blocks.GLASS);
     }
     private void meadow(){
-        land(-1);for(int i=0;i<30;i++)set(i*7%25-12,0,i*11%27-13,Blocks.SHORT_GRASS.defaultBlockState());tree(-7,0,-7);tree(5,0,12);set(-2,0,0,Blocks.TORCH.defaultBlockState());
+        land(-1);for(int i=0;i<30;i++)set(i*7%25-12,0,i*11%27-13,Blocks.SHORT_GRASS.defaultBlockState());tree(-3,0,-6);tree(5,0,12);set(-2,0,0,Blocks.TORCH.defaultBlockState());
         bed();table(2,0,-1);facing(Blocks.FURNACE,3,0,-1,Direction.SOUTH);rooms(8,-2,10,0,-1,2,Blocks.SPRUCE_PLANKS,Blocks.DIRT);front(8,0,-1,Direction.EAST,Direction.EAST,true);
     }
     private void steps(){
@@ -264,11 +264,13 @@ public final class FamilyHomes extends CopiedHomes {
         if(home.known){meta.putLong("OriginalFront",door.asLong());meta.putBoolean("FrontOriginal",true);}
         meta.putInt("SceneOffset",Math.min(-34,-14-door.getZ()));return meta;
     }
+    /** Where in its reader's own world the bed of the home of this number stands. Nothing is there but what a case lays. */
+    static BlockPos bed(int number){return new BlockPos(1340000+256*number,90,1340000);}
     /** The House's record of the family's copies of these homes, each its reader's, in the order they are given; slept in and taken, and still to be laid. */
     static CompoundTag family(Map<UUID,Home> homes,Map<UUID,ListTag> entities){
         var list=new ListTag();
         homes.forEach((reader,home)->{
-            var copy=new CompoundTag();copy.putUUID("Reader",reader);copy.putString("Place",LabyrinthPlace.FAMILY_COPY.id());copy.putInt("Index",list.size());copy.putLong("Bed",BlockPos.ZERO.asLong());copy.putLong("Day",0);
+            var copy=new CompoundTag();copy.putUUID("Reader",reader);copy.putString("Place",LabyrinthPlace.FAMILY_COPY.id());copy.putInt("Index",list.size());copy.putLong("Bed",bed(list.size()).asLong());copy.putLong("Day",0);
             copy.putInt("CaptureCursor",25);copy.putInt("BuildCursor",0);copy.putBoolean("Captured",true);copy.putBoolean("Built",false);copy.put("Snapshot",home.blocks.save());copy.put("Meta",meta(home));copy.put("Entities",entities.getOrDefault(reader,new ListTag()));list.add(copy);
         });
         var record=new CompoundTag();record.put("Copies",list);record.putInt("NextIndex",list.size());record.put("Readers",new ListTag());return record;

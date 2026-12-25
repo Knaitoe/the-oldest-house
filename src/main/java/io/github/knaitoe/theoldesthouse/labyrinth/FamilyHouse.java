@@ -34,7 +34,9 @@ record FamilyHouse(BoundingBox box,Rotation turn,BlockPos shift,List<BlockPos> l
     BlockPos inside(){return front().north();}
     /** Where a cell of the home, counted from its bed, has come to. */
     BlockPos of(BlockPos cell){return cell.rotate(turn).offset(shift);}
-    /** The same for a point that is not the middle of a cell. */
+    /** And back: the cell of the home that stands there now. */
+    BlockPos home(BlockPos at){return at.subtract(shift).rotate(turn==Rotation.CLOCKWISE_90?Rotation.COUNTERCLOCKWISE_90:turn==Rotation.COUNTERCLOCKWISE_90?Rotation.CLOCKWISE_90:turn);}
+    /** The same as {@link #of(BlockPos)} for a point that is not the middle of a cell. */
     Vec3 of(Vec3 point){
         double x=point.x-.5,z=point.z-.5;var at=switch(turn){case CLOCKWISE_90->new Vec3(.5-z,point.y,.5+x);case CLOCKWISE_180->new Vec3(.5-x,point.y,.5-z);case COUNTERCLOCKWISE_90->new Vec3(.5+z,point.y,.5-x);default->point;};
         return at.add(shift.getX(),shift.getY(),shift.getZ());

@@ -43,7 +43,7 @@ final class FamilyVisits {
     private FamilyVisits(){}
 
     /** They come in by the hall: everything of this visit is still to be said. */
-    static void arrived(CompoundTag own,CompoundTag meta){for(var key:List.of(SHUT,CUE,QUIET,KNOCKS,ANSWER,OUT))own.remove(key);own.putInt(LAID,meta.getInt(LAID));}
+    static void arrived(CompoundTag own,CompoundTag meta){for(var key:List.of(SHUT,CUE,QUIET,KNOCKS,ANSWER,OUT,FamilyPride.KEY))own.remove(key);own.putInt(LAID,meta.getInt(LAID));}
     static AABB box(FamilyHouse house,BlockPos b){return AABB.of(house.box().moved(b.getX(),b.getY(),b.getZ()));}
     private static boolean locked(CompoundTag own){return own.getInt("Visit")<=LOOK&&!own.getBoolean("Admitted");}
     private static boolean changed(CompoundTag own){return own.getInt("Visit")>=OTHERS;}
@@ -96,8 +96,8 @@ final class FamilyVisits {
         var s=LiteraryVignettes.shared(p,P);var id=LiteraryVignettes.actorId(p,P,KEYS[OTHER],true);return s.hasUUID(id)&&s.getUUID(id).equals(a.getUUID())?OTHER:YOUNGEST;
     }
     /** Whoever comes near one of them is looked at; on the day on which they stay too long, from wherever one of them sees them. */
-    private static void look(ServerPlayer p,BlockPos b,FamilyHouse house,int who,int visit,@Nullable LiteraryActor a){
-        if(a==null)return;a.mind(turned(house,who,visit).add(b.getX(),b.getY(),b.getZ()));double far=visit>=LEAVE?16:5;if(p.distanceToSqr(a)<=far*far)a.regard(p);
+    private static void look(ServerPlayer p,CompoundTag own,BlockPos b,FamilyHouse house,int who,int visit,@Nullable LiteraryActor a){
+        if(a==null)return;var proud=visit==TOUR?FamilyPride.of(own,TOLD.indexOf(who)):null;a.mind((proud==null?turned(house,who,visit):Vec3.atCenterOf(proud.at())).add(b.getX(),b.getY(),b.getZ()));double far=visit>=LEAVE?16:5;if(p.distanceToSqr(a)<=far*far)a.regard(p);
     }
     private static boolean meets(ServerPlayer p,@Nullable LiteraryActor a,double far){return a!=null&&p.distanceToSqr(a)<=far*far&&a.hasLineOfSight(p);}
     private static void say(LiteraryActor a,int who,CompoundTag own,String line){a.say(NAMES[who],line);own.putLong(QUIET,a.level().getGameTime()+Dialogue.ticks(line)+10);}
@@ -109,9 +109,18 @@ final class FamilyVisits {
     }
 
     // ------------------------------------------------------------------ the visits
-    /** What each room's own person says of it when the reader is shown round. */
-    private static final String[] ROOMS={"This is our bedroom. We kept the window.","We are proud of the old kitchen. We have not changed it.","This was always our front door."};
-    private static final String NO_KITCHEN="There was no kitchen when we came. We eat standing up.";
+    /** Who shows which room, the bedroom, the kitchen and the front door, and what they say of it: by what has been changed there at home ({@link FamilyPride.Kind}), or last that nothing has. */
+    private static final List<Integer> TOLD=List.of(YOUNGEST,MOTHER,FATHER);
+    private static final String[][] ROOMS={
+        {"This is our bedroom. We kept the window.","This is our bedroom. We kept that wall.","This is our bedroom. We kept the old door.","This is our bedroom. We kept everything where it was.","This is our bedroom. There was never anything over there.","This is our bedroom. We kept it the way it was."},
+        {"We are proud of that window. We would never take it out.","We are proud of that wall. We would never take it down.","We are proud of that door. We would never take it off.","We are proud of the old kitchen. We never move anything.","We are proud of all this room. We would never fill it.","We are proud of the old kitchen. We have not changed it."},
+        {"This was always our front door. That was always a window.","This was always our front door. That was always a wall.","This was always our front door. We never wanted another.","This was always our front door. That has always stood there.","This was always our front door. We never put anything there.","This was always our front door."}};
+    private static final String NO_KITCHEN="There was no kitchen when we came. We eat standing up.",OTHER_DOOR="This was always our front door. That one was always there too.";
+    private static String proud(ServerPlayer p,FamilyHouse house,int room,@Nullable FamilyPride.Change change){
+        int kind=change==null?ROOMS[room].length-1:change.kind().ordinal();var taken=LiteraryCopies.taken(p);
+        if(TOLD.get(room)==MOTHER&&kind>=FamilyPride.Kind.THING.ordinal()&&taken!=null&&taken.stateAt(house.home(house.kitchen())) instanceof BlockState was&&!cooks(was))return NO_KITCHEN;
+        return TOLD.get(room)==FATHER&&change!=null&&change.kind()==FamilyPride.Kind.DOOR&&!house.leaves().contains(change.at())?OTHER_DOOR:ROOMS[room][kind];
+    }
     private static boolean cooks(BlockState s){return s.is(Blocks.CRAFTING_TABLE)||s.getBlock() instanceof AbstractFurnaceBlock||s.getBlock() instanceof CampfireBlock||s.getBlock() instanceof AbstractCauldronBlock;}
     static void tick(ServerPlayer p,CompoundTag own,BlockPos b,FamilyHouse house,CompoundTag meta){
         var l=p.serverLevel();var all=box(house,b);IndianLakeRooms.keepLoaded(l,b,all);if(!LiteraryCopies.whole(l,all))return;
@@ -122,7 +131,7 @@ final class FamilyVisits {
         boolean entering=!own.getBoolean(SHUT);if(entering){own.putBoolean(SHUT,true);front(l,b,house,false,locked(own));}
         extra(p,own,b,house,meta,visit,entering);if(visit>=OTHERS)photograph(l,b,house,entering);
         var father=person(p,b,house,FATHER,own,entering);var mother=person(p,b,house,MOTHER,own,entering);var youngest=person(p,b,house,YOUNGEST,own,entering);var other=person(p,b,house,OTHER,own,entering);
-        look(p,b,house,FATHER,visit,father);look(p,b,house,MOTHER,visit,mother);look(p,b,house,YOUNGEST,visit,youngest);look(p,b,house,OTHER,visit,other);
+        look(p,own,b,house,FATHER,visit,father);look(p,own,b,house,MOTHER,visit,mother);look(p,own,b,house,YOUNGEST,visit,youngest);look(p,own,b,house,OTHER,visit,other);
         if(own.contains(OUT)&&now>=own.getLong(OUT)){own.remove(OUT);front(l,b,house,false,false);hall(p,b,FamilyPlan.END+.5);}
         boolean had=own.getInt("Beat")>=visit;
         switch(visit){
@@ -131,10 +140,13 @@ final class FamilyVisits {
                 if(had&&own.getInt("ThisVisitTicks")>=900)cue(p,own,0,father,FATHER,10,"That will do for today. Come again.");
             }
             case TOUR->{
-                // Each of them stands by the thing they have to show.
-                int rooms=own.getInt("Tour");var people=new LiteraryActor[]{youngest,mother,father};int next=-1;
+                // Each of them stands by the thing they have to show, and looks over at what they are proud of.
+                if(!FamilyPride.known(p,own,b,house,TOLD.stream().map(who->place(house,who,visit)).toList()))return;int rooms=own.getInt("Tour");var people=new LiteraryActor[]{youngest,mother,father};int next=-1;
                 for(int i=0;i<3;i++)if((rooms>>i&1)==0&&meets(p,people[i],8)&&(next<0||p.distanceToSqr(people[i])<p.distanceToSqr(people[next])))next=i;
-                if(next>=0&&quiet(p,own)){say(people[next],next==0?YOUNGEST:next==1?MOTHER:FATHER,own,next==1&&!cooks(l.getBlockState(b.offset(house.kitchen())))?NO_KITCHEN:ROOMS[next]);own.putInt("Tour",rooms|=1<<next);}
+                if(next>=0&&quiet(p,own)){
+                    var proud=FamilyPride.of(own,next);var line=proud(p,house,next,proud);say(people[next],TOLD.get(next),own,line);own.putInt("Tour",rooms|=1<<next);
+                    if(proud!=null)people[next].glance(Vec3.atCenterOf(b.offset(proud.at())),25,Dialogue.ticks(line));
+                }
                 if(rooms==7)own.putInt("Beat",visit);
             }
             case EXTRA->{

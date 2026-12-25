@@ -74,6 +74,9 @@ public final class LiteraryCopies extends SavedData {
     public static @Nullable LabyrinthPlace placeAt(MinecraftServer s,BlockPos at){for(var c:get(s).copies.values()){var b=address(s,c);if(b!=null&&c.built&&bounds(b,c).contains(Vec3.atCenterOf(at)))return c.place;}return null;}
     /** The family's house of this reader, once it is known how it stands. */
     static @Nullable FamilyHouse house(ServerPlayer p){var c=get(p.server).copy(p.getUUID(),LabyrinthPlace.FAMILY_COPY);return c==null?null:c.house();}
+    /** What was taken of their home that night, and the bed in their own world from which it is counted. */
+    static @Nullable RoomSnapshot taken(ServerPlayer p){var c=get(p.server).copy(p.getUUID(),LabyrinthPlace.FAMILY_COPY);return c==null?null:c.snapshot;}
+    static @Nullable BlockPos bed(ServerPlayer p){var c=get(p.server).copy(p.getUUID(),LabyrinthPlace.FAMILY_COPY);return c==null?null:c.bed;}
     private static AABB bounds(BlockPos b,Copy c){
         var house=c.house();if(house!=null){var box=FamilyVisits.box(house,b).inflate(2);return new AABB(box.minX,box.minY,box.minZ,box.maxX,box.maxY,b.getZ()+10);}
         var min=c.snapshot==null?new BlockPos(-34,-17,-34):c.snapshot.min();var max=c.snapshot==null?new BlockPos(34,33,34):c.snapshot.max();return new AABB(b.getX()+min.getX()-3,b.getY()+min.getY()-3,b.getZ()+min.getZ()+c.offset()-3,b.getX()+max.getX()+4,b.getY()+max.getY()+4,b.getZ()+10);

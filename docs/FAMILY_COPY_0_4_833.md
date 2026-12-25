@@ -28,7 +28,8 @@ one of them in which all eight visits could be had on foot. Now there is none in
 1. *The knock.* The front door is locked. The father answers through it, "What do you want? This is our house.", and lets the reader in for a quick
    look if they ask. The other doors are locked until then.
 2. *The tour.* Each of them has something to show, the youngest the bedroom, the mother the kitchen, the father the front door, in whatever order
-   the reader comes to them. A home nobody ever cooked in has its own line.
+   the reader comes to them. What they are proud of is what the reader has changed at home since (below). A home nobody ever cooked in has its own
+   line.
 3. *The extra door.* There is a door in one of the walls indoors that the reader never built. It is locked. If they knock, it knocks back. From
    outside there is something gray against the house at that place, shut on every side.
 4. *Dinner.* They eat round the crafting table. The reader is asked to eat with them. Whoever would rather not is shown out: it grows dark, and they
@@ -41,6 +42,22 @@ one of them in which all eight visits could be had on foot. Now there is none in
    thanked for minding the place, the light goes, and they are in the gray hall.
 
 The paper that opens the story lies in a mailbox beside the hall's mouth now, where a lectern had stood.
+
+## What they are proud of (0.4.834)
+
+The copy is weeks old by the time a reader comes to it, and at home things have moved on. On the second visit each of the three looks round the
+room they stand in, as it was that night and as it is now in the reader's own world, and shows them what is not there any more. "We are proud of
+that window. We would never take it out." They stand turned to it before the reader comes up to them, and look over at it as they tell of it.
+
+- What they look for, and in this order: a window that was taken out, a wall that was opened or had a window put in it, a door, a thing that stood
+  there (a bed, a chest, a table, a shelf), and last a place that had nothing in it and has something now. The father names his own front door before
+  all of that if there is another in its place.
+- Only what one sees from where they stand, and what none of the others stands nearer to. Two of them never show the same.
+- A carpet, a hole one block high in a wall, a hill or a tree out in the open are not worth a word.
+- Where nothing has changed they say so: "We are proud of the old kitchen. We have not changed it."
+- Whoever leaves in the middle of the tour and comes again is shown the rest, as it is at home by then.
+
+The reader's own world is only looked at, from a few chunks round the three rooms, once a visit (`FamilyPride`).
 
 ## The light behind the door
 
@@ -72,6 +89,7 @@ behind it if there is any, not toward whoever comes in, and never through what h
 with nothing in it, a long house, two wings, a bed in a meadow, a house up a flight of steps, one on a cliff, one full of chests and one with a porch
 against a hill, and twenty-seven built by chance. The front door is what one comes up to; the family is where one meets them; whoever comes near is
 looked at; all eight visits are had on foot; the copy is the home block for block, whichever way it faced; whoever falls climbs out; what stood still
-stands still; the extra door is where there was only wall, indoors, and nobody walks round it; it is always noon; an earlier version's copy is laid
+stands still; the extra door is where there was only wall, indoors, and nobody walks round it; what they are proud of is what has changed at home, in
+eleven homes laid in a reader's own world with something else done to each; it is always noon; an earlier version's copy is laid
 again, and whoever had left the game in it comes back in the hall. `LateLightTests` has the light of a chunk wait while a pit in it is covered and a
 lamp hung there.

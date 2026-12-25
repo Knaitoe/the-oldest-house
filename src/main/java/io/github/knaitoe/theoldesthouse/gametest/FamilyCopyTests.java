@@ -205,7 +205,7 @@ public final class FamilyCopyTests {
         h.assertTrue(wrong.isEmpty(),when+" they stand on the floor: "+wrong);
     }
     @AfterBatch(batch="family_people") public static void peopleDone(ServerLevel l){close();}
-
+    // ------------------------------------------------------------------ on a server that is behind
     // ------------------------------------------------------------------ their faces
     /** How far the head of one of them is turned away from somebody, or from something. */
     private static float away(LiteraryActor a,ServerPlayer p){return away(a,p.getEyePosition());}
@@ -245,7 +245,8 @@ public final class FamilyCopyTests {
      */
     private static final class Play {
         private static final int PATIENCE=700;
-        private static final String KITCHEN="We are proud of the old kitchen. We have not changed it.",NONE="There was no kitchen when we came. We eat standing up.";
+        /** What each of them begins with who shows their room, whatever it is there that they are proud of; and what is said where nobody ever cooked. */
+        private static final String BEDROOM="This is our bedroom.",KITCHEN="We are proud of ",PROUD="We are proud of that ",FRONT="This was always our front door.",NONE="There was no kitchen when we came. We eat standing up.";
         final Guest g;final boolean polite;private final ArrayDeque<Map.Entry<String,Supplier<String>>> steps=new ArrayDeque<>();private int waited;String stuck;
         Play(Guest g,boolean polite){this.g=g;this.polite=polite;script();}
         boolean done(){return stuck!=null||steps.isEmpty();}
@@ -282,11 +283,11 @@ public final class FamilyCopyTests {
             beat(1,"a quick look");
 
             come(2);
-            room("the bedroom",()->g.at(BlockPos.ZERO),"This is our bedroom. We kept the window.",1);
+            room("the bedroom",()->g.at(BlockPos.ZERO),BEDROOM,1);
             if(g.home.kitchen()!=null)room("the kitchen",()->g.at(g.home.kitchen()),KITCHEN,2);
             then("visit 2, in by the front door",()->{var s=g.l().getBlockState(g.front());if(!s.getValue(DoorBlock.OPEN)){var why=to(g.front(),3.4,"the front door");if(why!=null)return why;use(g.front());}return to(g.front().relative(g.out().getOpposite()),1.6,"the floor behind the front door");});
-            said("the front door",List.of("This was always our front door."),4);
-            if(g.home.kitchen()==null){then("visit 2, up to the mother",()->to(g.one(LiteraryActor.FAMILY_MOTHER),2.6,"the mother"));said("a home without a table",Arrays.stream(FamilyCopyTests.cooks(g.home)?new String[]{KITCHEN,NONE}:new String[]{NONE}).toList(),2);}
+            said("the front door",List.of(FRONT),4);
+            if(g.home.kitchen()==null){then("visit 2, up to the mother",()->to(g.one(LiteraryActor.FAMILY_MOTHER),2.6,"the mother"));said("a home without a table",Arrays.stream(FamilyCopyTests.cooks(g.home)?new String[]{KITCHEN,NONE}:new String[]{PROUD,NONE}).toList(),2);}
             beat(2,"the tour");
 
             come(3);
@@ -343,7 +344,7 @@ public final class FamilyCopyTests {
         private void room(String what,Supplier<BlockPos> at,String line,int bit){then("visit 2, "+what,()->to(at.get(),3.4,what));said(what,List.of(line),bit);}
         /** Somebody of the family who is seen from there says what they have to say of it. */
         private void said(String what,List<String> lines,int bit){
-            then("visit 2, what they say of "+what,()->g.family().stream().filter(a->lines.contains(a.lastSaid())).anyMatch(a->clear(g.l(),g.p.getEyePosition(),a.getEyePosition()))&&(g.own().number("Tour")&bit)!=0?null:"whom they see there says "+g.family().stream().filter(a->clear(g.l(),g.p.getEyePosition(),a.getEyePosition())).map(LiteraryActor::lastSaid).toList());
+            then("visit 2, what they say of "+what,()->g.family().stream().filter(a->lines.stream().anyMatch(a.lastSaid()::startsWith)).anyMatch(a->clear(g.l(),g.p.getEyePosition(),a.getEyePosition()))&&(g.own().number("Tour")&bit)!=0?null:"whom they see there says "+g.family().stream().filter(a->clear(g.l(),g.p.getEyePosition(),a.getEyePosition())).map(LiteraryActor::lastSaid).toList());
         }
     }
     /** Whether there is anything in it over which one cooks. */
@@ -358,6 +359,91 @@ public final class FamilyCopyTests {
     @GameTest(template="empty",batch="family_visits",timeoutTicks=24000)
     public static void allEightVisitsCanBeHad(GameTestHelper h){var f=fixture(h);play(h,f,settle(f,all()));}
     @AfterBatch(batch="family_visits") public static void visitsDone(ServerLevel l){close();}
+
+    // ------------------------------------------------------------------ what they are proud of
+    /** What is different at a reader's home now: in which cell of the copy, counted from the place's base, and what is there since. */
+    private record Since(int x,int y,int z,BlockState now){}
+    private static List<Since> since(Block now,int... cells){var all=new ArrayList<Since>();for(int i=0;i<cells.length;i+=3)all.add(new Since(cells[i],cells[i+1],cells[i+2],now.defaultBlockState()));return all;}
+    /** What one of them has to show on the second visit, and what they say of it. Nothing to look at where nothing has changed. */
+    private record Shown(int role,String line,List<Since> what){}
+    private static final int YOUNGEST=LiteraryActor.FAMILY_CHILD,MOTHER=LiteraryActor.FAMILY_MOTHER,FATHER=LiteraryActor.FAMILY_FATHER;
+    /** Their home as it stands in their own world: as it was that night, as far as one sees from where the family shows it, but for this. */
+    private static void athome(ServerLevel l,Guest g,int number,Iterable<Since> since){
+        var bed=FamilyHomes.bed(number);var places=new ArrayList<>(List.of(BlockPos.ZERO,g.home.front()));if(g.home.kitchen()!=null)places.add(g.home.kitchen());
+        for(var place:places)for(var at:BlockPos.betweenClosed(place.offset(-10,-2,-10),place.offset(10,5,10))){var s=g.home.blocks().stateAt(at);if(s!=null)l.setBlock(bed.offset(at),s,QUIET);}
+        for(var one:since)l.setBlock(bed.offset(g.was(g.b.offset(one.x,one.y,one.z))),one.now,QUIET);
+    }
+    /** The cottage with one more door, in its east wall, and nothing but a furnace to cook at. */
+    private static FamilyHomes.Home sideDoor(){
+        var cottage=FamilyHomes.of(FamilyHomes.Kind.COTTAGE);var made=new RoomSnapshot.Builder(FamilyHomes.LOW,FamilyHomes.HIGH,Blocks.AIR.defaultBlockState());var door=Blocks.BIRCH_DOOR.defaultBlockState().setValue(DoorBlock.FACING,Direction.WEST);
+        for(var at:BlockPos.betweenClosed(FamilyHomes.LOW,FamilyHomes.HIGH)){var was=cottage.blocks().stateAt(at);if(!was.isAir()&&!was.is(Blocks.CRAFTING_TABLE))made.set(at.immutable(),was,null);}
+        made.set(new BlockPos(5,0,3),door,null);made.set(new BlockPos(5,1,3),door.setValue(DoorBlock.HALF,net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER),null);
+        return new FamilyHomes.Home("SIDE",made.build(0,0,0),cottage.front(),cottage.out(),new BlockPos(-3,0,-5),cottage.known());
+    }
+    /**
+     * A window has been walled up at home since that night, a wall taken out, a door, a table, or something stands where there was only floor: each of
+     * the three is proud of that very thing, stands turned to it, and looks over at it as they tell of it. Where nothing has changed they say that.
+     */
+    @GameTest(template="empty",batch="family_pride",timeoutTicks=9600)
+    public static void whatTheyAreProudOfIsWhatHasChangedAtHome(GameTestHelper h){
+        var f=fixture(h);var cottage=FamilyHomes.of(FamilyHomes.Kind.COTTAGE);var upstairs=FamilyHomes.of(FamilyHomes.Kind.UPSTAIRS);var air=Blocks.AIR;var planks=Blocks.BIRCH_PLANKS;
+        var guests=settle(f,List.of(cottage,cottage,upstairs,upstairs,cottage,cottage,FamilyHomes.of(FamilyHomes.Kind.MEADOW),sideDoor(),FamilyHomes.byChance(1),FamilyHomes.of(FamilyHomes.Kind.BARE),upstairs));var home=h.getLevel().getServer().overworld();
+        var shown=List.of(
+            List.of(new Shown(YOUNGEST,"This is our bedroom. We kept it the way it was.",List.of()),new Shown(MOTHER,"We are proud of the old kitchen. We have not changed it.",List.of()),new Shown(FATHER,"This was always our front door.",List.of())),
+            List.of(new Shown(YOUNGEST,"This is our bedroom. We kept the window.",since(planks,-3,1,-24,-3,1,-23,-3,1,-22)),new Shown(MOTHER,"We are proud of that wall. We would never take it down.",since(air,-1,0,-29,-1,1,-29)),
+                new Shown(FATHER,"This was always our front door. We never wanted another.",since(air,0,0,-18,0,1,-18))),
+            List.of(new Shown(YOUNGEST,"This is our bedroom. We kept the old door.",since(air,-5,5,-27,-5,6,-27)),new Shown(MOTHER,"We are proud of the old kitchen. We never move anything.",since(air,-7,0,-19)),
+                new Shown(FATHER,"This was always our front door. We never put anything there.",since(planks,3,0,-21,3,1,-21))),
+            List.of(new Shown(YOUNGEST,"This is our bedroom. We kept that wall.",since(air,-8,5,-22,-8,6,-22)),new Shown(MOTHER,"We are proud of all this room. We would never fill it.",since(Blocks.BARREL,-6,0,-23)),
+                new Shown(FATHER,"This was always our front door. That was always a wall.",since(Blocks.OAK_DOOR,2,0,-18,2,1,-18))),
+            List.of(new Shown(YOUNGEST,"This is our bedroom. We kept everything where it was.",since(air,2,0,-23,2,0,-22)),new Shown(MOTHER,"We are proud of that window. We would never take it out.",since(planks,-3,1,-24)),
+                new Shown(FATHER,"This was always our front door. That was always a window.",since(planks,3,1,-18,4,1,-18,5,1,-18))),
+            List.of(new Shown(YOUNGEST,"This is our bedroom. There was never anything over there.",since(planks,4,0,-22)),new Shown(MOTHER,"We are proud of that door. We would never take it off.",since(air,5,0,-29,5,1,-29)),
+                new Shown(FATHER,"This was always our front door. That has always stood there.",since(air,6,0,-19))),
+            List.of(new Shown(YOUNGEST,"This is our bedroom. There was never anything over there.",since(Blocks.BARREL,-3,0,-16)),new Shown(MOTHER,"We are proud of the old kitchen. We have not changed it.",List.of()),new Shown(FATHER,"This was always our front door.",List.of())),
+            List.of(new Shown(YOUNGEST,"This is our bedroom. We kept that wall.",since(Blocks.GLASS,7,1,-25)),new Shown(MOTHER,"We are proud of the old kitchen. We never move anything.",since(air,-1,0,-28)),
+                new Shown(FATHER,"This was always our front door. That one was always there too.",since(air,7,0,-20,7,1,-20))),
+            List.of(new Shown(YOUNGEST,"This is our bedroom. We kept it the way it was.",List.of()),new Shown(MOTHER,"We are proud of the old kitchen. We have not changed it.",List.of()),new Shown(FATHER,"This was always our front door.",List.of())),
+            List.of(new Shown(YOUNGEST,"This is our bedroom. We kept it the way it was.",List.of()),new Shown(MOTHER,"There was no kitchen when we came. We eat standing up.",List.of()),new Shown(FATHER,"This was always our front door.",List.of())),
+            List.of(new Shown(FATHER,"This was always our front door.",List.of())));
+        // And what else is different there, which nobody has a word for: a hole in a wall that nobody goes through, a carpet, a shelf over one's head, what stands in the garden; in the second
+        // home a bed that is gone and another window, where there is something to be prouder of; a tree in the open; and a wall that was opened in the copy too, so that one gets to the kitchen.
+        var besides=Map.of(0,List.of(since(air,-3,2,-21),since(Blocks.RED_CARPET,2,0,-20),since(Blocks.BOOKSHELF,5,2,-25),since(Blocks.HAY_BLOCK,8,0,-23)),1,List.of(since(air,2,0,-23,2,0,-22),since(planks,3,1,-18)),6,List.of(since(air,5,0,-20,5,1,-20,5,2,-20)),8,List.of(since(air,1,2,-27,1,3,-27)));
+        var turned=new HashMap<String,Float>();
+        Runnable watch=()->{
+            for(int i=0;i<guests.size();i++)for(var one:shown.get(i)){var a=guests.get(i).one(one.role);if(a!=null&&a.lastSaid().equals(one.line)&&a.saying())for(var what:one.what)turned.merge(i+"/"+one.role,away(a,guests.get(i).b.offset(what.x,what.y,what.z).getCenter()),Math::min);}
+        };
+        java.util.function.IntFunction<List<Guest>> by=role->java.util.stream.IntStream.range(0,guests.size()).filter(i->shown.get(i).stream().anyMatch(one->one.role==role)).mapToObj(guests::get).toList();
+        java.util.function.BiConsumer<Integer,List<Guest>> up=(role,who)->who.forEach(g->{var a=g.one(role);h.assertTrue(a!=null,g.name()+": there is one of role "+role);var at=a.position();var spot=near(g.l(),g.ways().thereAndBack().stream().filter(s->s.distance(at.x,at.y,at.z)>1.2).toList(),at,a.getEyePosition(),3.4);h.assertTrue(spot!=null,g.name()+": one gets to role "+role);put(g.p,spot,a.getEyePosition());});
+        java.util.function.IntConsumer told=role->{int bit=role==YOUNGEST?1:role==MOTHER?2:4;watch.run();h.assertTrue(by.apply(role).stream().allMatch(g->(g.own().number("Tour")&bit)!=0),"each of them has shown what they have to show: "+guests.stream().map(g->g.own().number("Tour")).toList());};
+        h.startSequence().thenWaitUntil(()->allStand(h,f,guests)).thenWaitUntil(()->h.assertTrue(f.chunks.ticking(),"people turn there"))
+            .thenExecute(()->{for(int i=0;i<guests.size();i++)athome(home,guests.get(i),i,java.util.stream.Stream.concat(shown.get(i).stream().flatMap(one->one.what.stream()),besides.getOrDefault(i,List.of()).stream().flatMap(List::stream)).toList());})
+            .thenWaitUntil(()->h.assertTrue(java.util.stream.IntStream.range(0,guests.size()).noneMatch(i->io.github.knaitoe.theoldesthouse.house.Chunks.here(home,FamilyHomes.bed(i))),"nobody is at home any more, in any of them"))
+            .thenExecute(()->guests.forEach(g->visit(g,2))).thenIdle(120)
+            .thenExecute(()->{
+                var wrong=new ArrayList<String>();
+                for(int i=0;i<guests.size();i++)for(var one:shown.get(i))if(!one.what.isEmpty()){
+                    var a=guests.get(i).one(one.role);var g=guests.get(i);if(a==null){wrong.add(i+": nobody of role "+one.role);continue;}
+                    float off=(float)one.what.stream().mapToDouble(what->away(a,g.b.offset(what.x,what.y,what.z).getCenter())).min().orElseThrow();if(off>15)wrong.add(i+": role "+one.role+" stands "+Math.round(off)+" degrees off");
+                }
+                h.assertTrue(wrong.isEmpty(),"while nobody is with them they look at what they have to show: "+wrong);
+            }).thenIdle(1)
+            .thenExecute(()->up.accept(FATHER,by.apply(FATHER))).thenWaitUntil(()->told.accept(FATHER)).thenExecute(()->up.accept(YOUNGEST,by.apply(YOUNGEST))).thenWaitUntil(()->told.accept(YOUNGEST)).thenExecute(()->up.accept(MOTHER,by.apply(MOTHER))).thenWaitUntil(()->told.accept(MOTHER))
+            .thenExecute(()->{
+                var wrong=new ArrayList<String>();
+                for(int i=0;i<guests.size();i++)for(var one:shown.get(i)){var a=guests.get(i).one(one.role);if(a==null||!a.lastSaid().equals(one.line))wrong.add(i+": role "+one.role+" says \""+(a==null?"":a.lastSaid())+"\" and not \""+one.line+"\"");}
+                h.assertTrue(wrong.isEmpty(),"what they are proud of is what has changed at home: "+wrong);
+            }).thenIdle(1)
+            .thenWaitUntil(()->{watch.run();h.assertTrue(guests.stream().allMatch(g->g.family().stream().noneMatch(LiteraryActor::saying)),"they have said it");})
+            .thenExecute(()->{
+                var wrong=new ArrayList<String>();for(int i=0;i<guests.size();i++)for(var one:shown.get(i))if(!one.what.isEmpty()&&turned.getOrDefault(i+"/"+one.role,180F)>15)wrong.add(i+": role "+one.role+" was never nearer than "+turned.get(i+"/"+one.role)+" degrees");
+                h.assertTrue(wrong.isEmpty(),"and they look over at it as they tell of it: "+wrong);
+                // The last of them went before they had been upstairs, and walls up the window there before they come again.
+                var g=guests.getLast();f.leave(g.p);home.setBlock(FamilyHomes.bed(guests.size()-1).offset(g.was(g.b.offset(-2,6,-18))),planks.defaultBlockState(),QUIET);arrive(g);up.accept(YOUNGEST,List.of(g));
+            }).thenWaitUntil(()->{var a=guests.getLast().one(YOUNGEST);h.assertTrue(a!=null&&!a.lastSaid().isEmpty(),"whoever comes again is shown the rest");})
+            .thenExecute(()->h.assertTrue(guests.getLast().one(YOUNGEST).lastSaid().equals("This is our bedroom. We kept the window."),"as it is at home by then: "+guests.getLast().one(YOUNGEST).lastSaid())).thenIdle(1).thenSucceed();
+    }
+    @AfterBatch(batch="family_pride") public static void prideDone(ServerLevel l){close();}
 
     // ------------------------------------------------------------------ the copy itself
     /** What it is at home, turned as the copy is, and with everything that runs on its own standing still. */
