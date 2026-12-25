@@ -100,13 +100,13 @@ public final class YardStorm {
         rise(l,b);ditch(l,b);corn(l,b);edge(l,b);shed(l,b);farmyard(l,b);
         LabyrinthBuilder.entrance(l,b,PuzzleRegistry.yardMaterial("clapboard").defaultBlockState(),grass,Blocks.DARK_OAK_SLAB.defaultBlockState());
         LabyrinthBuilder.doors(l,b,PLACE);
-        var s=state(l);s.putLong("Clock",0);s.putInt("Drawn",-1);s.put("Spots",new ListTag());s.put("Follow",new CompoundTag());s.put("Heard",new ListTag());save(l,s);
+        BuildBlocks.after(l,()->{var s=state(l);s.putLong("Clock",0);s.putInt("Drawn",-1);s.put("Spots",new ListTag());s.put("Follow",new CompoundTag());s.put("Heard",new ListTag());save(l,s);});
     }
     /** Three grassy shelves to a top a block above the corn's tassels, old steps up its east flank, and the yard light's pole on it. */
     static void rise(ServerLevel l,BlockPos b){
         var grass=Blocks.GRASS_BLOCK.defaultBlockState();var dirt=Blocks.DIRT.defaultBlockState();
         box(l,b,-15,0,-11,-5,0,-3,dirt);box(l,b,-14,1,-10,-6,1,-4,dirt);box(l,b,TOP_X0,2,TOP_Z1,TOP_X1,2,TOP_Z0,dirt);
-        for(int x=-15;x<=-5;x++)for(int z=-11;z<=-3;z++){int top=l.getBlockState(b.offset(x,2,z)).is(Blocks.DIRT)?2:l.getBlockState(b.offset(x,1,z)).is(Blocks.DIRT)?1:0;put(l,b,x,top,z,grass);}
+        for(int x=-15;x<=-5;x++)for(int z=-11;z<=-3;z++){int top=YardRooms.at(l,b,x,2,z).is(Blocks.DIRT)?2:YardRooms.at(l,b,x,1,z).is(Blocks.DIRT)?1:0;put(l,b,x,top,z,grass);}
         // The steps: a half-step at a time, so a reader walks up out of the verge onto the top.
         var slab=Blocks.STONE_BRICK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.BOTTOM);
         for(int z=-6;z>=-7;z--){put(l,b,-4,0,z,slab);put(l,b,-6,1,z,slab);put(l,b,-8,2,z,slab);}
@@ -140,7 +140,7 @@ public final class YardStorm {
         // 0.4.828: the arms reach the pole and the wires. This yard lays its blocks as they are, so nothing had joined them, and wood and wire hung apart in the air.
         var arm=Blocks.SPRUCE_FENCE.defaultBlockState().setValue(FenceBlock.NORTH,true);
         for(int z=-12;z>=-56;z-=11){box(l,b,18,0,z,18,7,z,log);var on=arm.setValue(FenceBlock.SOUTH,z<-12);put(l,b,17,6,z,on.setValue(FenceBlock.EAST,true));put(l,b,19,6,z,on.setValue(FenceBlock.WEST,true));}
-        for(int z=-12;z>=-59;z--)for(int x:new int[]{17,19})if(l.getBlockState(b.offset(x,6,z)).isAir())put(l,b,x,6,z,wire);
+        for(int z=-12;z>=-59;z--)for(int x:new int[]{17,19})if(YardRooms.at(l,b,x,6,z).isAir())put(l,b,x,6,z,wire);
     }
     /** An open-fronted machine shed in a clearing: plank sides, a roof of barn sheets, a lamp, hay and the gear under cover. */
     static void shed(ServerLevel l,BlockPos b){
@@ -158,7 +158,7 @@ public final class YardStorm {
     /** The farmyard: gravel before the farmhouse's back porch, the house two storeys under a pitched roof, the elevator to the east. */
     static void farmyard(ServerLevel l,BlockPos b){
         var air=Blocks.AIR.defaultBlockState();var clap=PuzzleRegistry.yardMaterial("clapboard").defaultBlockState();
-        for(int x=-20;x<=20;x++)for(int z=-53;z>=-61;z--)if(l.getBlockState(b.offset(x,-1,z)).is(Blocks.GRASS_BLOCK)&&!l.getBlockState(b.offset(x,0,z)).is(Blocks.TALL_GRASS)&&(x>=-6&&x<=6||Math.floorMod(x*5+z*3,4)!=0))put(l,b,x,-1,z,Blocks.GRAVEL.defaultBlockState());
+        for(int x=-20;x<=20;x++)for(int z=-53;z>=-61;z--)if(YardRooms.at(l,b,x,-1,z).is(Blocks.GRASS_BLOCK)&&!YardRooms.at(l,b,x,0,z).is(Blocks.TALL_GRASS)&&(x>=-6&&x<=6||Math.floorMod(x*5+z*3,4)!=0))put(l,b,x,-1,z,Blocks.GRAVEL.defaultBlockState());
         // The house.
         box(l,b,-8,-1,-62,8,7,-70,clap);box(l,b,-7,0,-63,7,6,-69,air);box(l,b,-7,-1,-63,7,-1,-69,Blocks.SPRUCE_PLANKS.defaultBlockState());
         box(l,b,-7,3,-63,7,3,-69,Blocks.SPRUCE_PLANKS.defaultBlockState());

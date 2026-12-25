@@ -10,13 +10,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Book custody is native and finite, including taking the original or removing the post. */
-public final class NoticePostBlockEntity extends BlockEntity {
+/** Book custody is native and finite, including taking the original or removing the post. 0.4.835: and it can be emptied, as a lectern can. */
+public final class NoticePostBlockEntity extends BlockEntity implements Clearable {
     private ItemStack book=ItemStack.EMPTY;
     public NoticePostBlockEntity(BlockPos p,BlockState s){super(DrownedTownRegistry.NOTICE_ENTITY.get(),p,s);}
     public ItemStack book(){return book;}
     public void book(ItemStack original){book=original;setChanged();}
     public ItemStack take(){var original=book;book=ItemStack.EMPTY;setChanged();return original;}
+    @Override public void clearContent(){book(ItemStack.EMPTY);}
     public void open(Player p){if(!book.isEmpty())p.openMenu(new SimpleMenuProvider((id,inv,who)->new Pages(id,this,who),Component.literal("Note")));}
     @Override protected void saveAdditional(CompoundTag t,HolderLookup.Provider r){super.saveAdditional(t,r);if(!book.isEmpty())t.put("Book",book.save(r));}
     @Override protected void loadAdditional(CompoundTag t,HolderLookup.Provider r){super.loadAdditional(t,r);book=ItemStack.parseOptional(r,t.getCompound("Book"));}

@@ -128,10 +128,14 @@ final class LakeHouseShore {
         return inland(x,z)>=2.2;
     }
     /** Everything that stands on the land, once the buildings are there. */
-    static void grow(ServerLevel l,BlockPos b){stones(l,b);reeds(l,b);timber(l,b);woods(l,b);thicket(l,b);brush(l,b);undergrowth(l,b);}
+    static void grow(ServerLevel l,BlockPos b){
+        BuildBlocks.part(l,()->stones(l,b));strips(l,x->reeds(l,b,x));BuildBlocks.parts(l,()->timber(l,b),()->woods(l,b));strips(l,x->thicket(l,b,x));BuildBlocks.part(l,()->brush(l,b));strips(l,x->undergrowth(l,b,x));
+    }
+    /** What goes over every column of the shore, a strip of it at a time. */
+    private static void strips(ServerLevel l,java.util.function.IntConsumer row){BuildBlocks.parts(l,LakeHouse.MIN_X,LakeHouse.MAX_X,12,row);}
     /** Where the place ends the woods close: young spruce and alder so thick that nothing shows through, running in and out as the edge of any thicket does. */
-    private static void thicket(ServerLevel l,BlockPos b){
-        for(int x=LakeHouse.MIN_X;x<=LakeHouse.MAX_X;x++)for(int z=LakeHouse.MIN_Z;z<=0;z++){
+    private static void thicket(ServerLevel l,BlockPos b,int x){
+        for(int z=LakeHouse.MIN_Z;z<=0;z++){
             int rim=Math.min(Math.min(x-LakeHouse.MIN_X,LakeHouse.MAX_X-x),Math.min(z-LakeHouse.MIN_Z,-z));double deep=1.2+3.6*drift(x,z,6,89);
             if(rim>deep||wet(x,z)||Math.abs(x)<=8&&z>=-12)continue;
             int foot=LakeHouse.surface(x,z)+1,tall=2+(int)Math.round(2.4*drift(x,z,4,90)+1.4*(1-rim/deep));var leaves=drift(x,z,11,91)<(third(z)?.75:.45)?Blocks.SPRUCE_LEAVES:Blocks.OAK_LEAVES;
@@ -223,8 +227,8 @@ final class LakeHouseShore {
     }
 
     /** Cattails: in the water where it is one block deep, taller in the thick of a stand, and thinning out over the mud behind it. */
-    private static void reeds(ServerLevel l,BlockPos b){
-        for(int x=LakeHouse.MIN_X;x<=LakeHouse.MAX_X;x++)for(int z=LakeHouse.MIN_Z;z<=0;z++){
+    private static void reeds(ServerLevel l,BlockPos b,int x){
+        for(int z=LakeHouse.MIN_Z;z<=0;z++){
             double thick=reeds(x,z);if(thick<.12)continue;
             boolean water=LakeHouse.clearLake(x,z)||LakeHouse.thirdLake(x,z);int bed=!water?-1:LakeHouse.clearLake(x,z)?LakeHouse.clearBed(x,z):LakeHouse.thirdBed(x,z);
             if(LakeHouse.embankment(x,z)||bed<-2||!water&&inland(x,z)>2.4||chance(x,z,70)>(water?.3+.6*thick:.35*thick)||!at(l,b,x,0,z).isAir())continue;
@@ -283,8 +287,8 @@ final class LakeHouseShore {
     }
 
     /** What grows on the ground, in patches: ferns under the trees, grass in the open, a few mushrooms in the needles; lily pads off the reeds. */
-    static void undergrowth(ServerLevel l,BlockPos b){
-        for(int x=LakeHouse.MIN_X;x<=LakeHouse.MAX_X;x++)for(int z=LakeHouse.MIN_Z;z<=0;z++){
+    private static void undergrowth(ServerLevel l,BlockPos b,int x){
+        for(int z=LakeHouse.MIN_Z;z<=0;z++){
             if(LakeHouse.clearLake(x,z)&&!LakeHouse.embankment(x,z)){
                 double depth=LakeHouse.clearDepth(x,z);
                 if(depth>shelf(x,z)&&depth<.2&&reeds(x,z)>.1&&chance(x,z,34)<.2&&at(l,b,x,0,z).isAir()&&at(l,b,x,-1,z).is(Blocks.WATER))set(l,b,x,0,z,Blocks.LILY_PAD.defaultBlockState());

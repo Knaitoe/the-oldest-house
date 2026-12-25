@@ -61,7 +61,7 @@ public final class LiteraryRooms {
         // 0.4.663: the machine's ward, whole; the House's door opens into the passage over the hatch.
         // 0.4.667: the office and the park, whole; the House's door opens into the office from the street side.
         if(p==LabyrinthPlace.FALLOW){FallowSite.build(l,b);LabyrinthBuilder.entrance(l,b,FallowSite.mat("siding"),FallowSite.mat("lino"),FallowSite.mat("ceiling"));LabyrinthBuilder.doors(l,b,p);ScenePlaytestRepairs.arrivalGround(l,b);return;}
-        if(p==LabyrinthPlace.THE_LIST){TheListSite.build(l,b);LabyrinthBuilder.entrance(l,b,TheListSite.mat("drywall"),TheListSite.mat("lino"),TheListSite.mat("ceiling"),false);LabyrinthBuilder.doors(l,b,p);ScenePlaytestRepairs.arrivalGround(l,b);return;}
+        if(p==LabyrinthPlace.THE_LIST){TheListSite.build(l,b);BuildBlocks.then(l,()->{LabyrinthBuilder.entrance(l,b,TheListSite.mat("drywall"),TheListSite.mat("lino"),TheListSite.mat("ceiling"),false);LabyrinthBuilder.doors(l,b,p);ScenePlaytestRepairs.arrivalGround(l,b);});return;}
         // 0.4.749: the waxworks, whole; the House's door opens into the staff corridor.
         // 0.4.754: the cold room, whole; the House's door opens into the front hall.
         // 0.4.770: Lowry Transfer, whole; the House's door is the rear door of the night coach.
@@ -87,7 +87,7 @@ public final class LiteraryRooms {
         if(p==LabyrinthPlace.LITTLE_LONGER){LongerSite.build(l,b);LabyrinthBuilder.entrance(l,b,LongerSite.mat("corridor"),LongerSite.mat("runner"),LongerSite.mat("ceiling"));LabyrinthBuilder.doors(l,b,p);return;}
         if(p==LabyrinthPlace.ONES_INSIDE){LodgingSite.build(l,b);NovelRooms.safeApproach(l,b);LabyrinthBuilder.entrance(l,b,LodgingSite.mat("brick"),LodgingSite.mat("brick"),LodgingSite.mat("brick"));LabyrinthBuilder.doors(l,b,p);return;}
         if(p==LabyrinthPlace.PELL_HOUSE){PellSite.build(l,b);LabyrinthBuilder.entrance(l,b,PellSite.mat("brick"),PellSite.mat("concrete"),PellSite.mat("ceiling"),false);PellSite.substation(l,b);LabyrinthBuilder.doors(l,b,p);ScenePlaytestRepairs.arrivalGround(l,b);return;}
-        if(p==LabyrinthPlace.BIKE_NIGHT){BikeNightSite.build(l,b);LabyrinthBuilder.entrance(l,b,BikeNightSite.mat("brick"),BikeNightSite.mat("paving"),BikeNightSite.mat("kerb"),false);NovelRooms.box(l,b,-3,0,1,3,4,1,BikeNightSite.mat("brick"));BikeNightSite.shed(l,b);LabyrinthBuilder.doors(l,b,p);ScenePlaytestRepairs.arrivalGround(l,b);return;}
+        if(p==LabyrinthPlace.BIKE_NIGHT){BikeNightSite.build(l,b);BuildBlocks.then(l,()->{LabyrinthBuilder.entrance(l,b,BikeNightSite.mat("brick"),BikeNightSite.mat("paving"),BikeNightSite.mat("kerb"),false);NovelRooms.box(l,b,-3,0,1,3,4,1,BikeNightSite.mat("brick"));BikeNightSite.shed(l,b);LabyrinthBuilder.doors(l,b,p);ScenePlaytestRepairs.arrivalGround(l,b);});return;}
         if(p==LabyrinthPlace.LAST_ORDERS){LastOrdersSite.build(l,b);NovelRooms.safeApproach(l,b);LabyrinthBuilder.entrance(l,b,LastOrdersSite.wall(),LastOrdersSite.floor(),LastOrdersSite.ceiling());LabyrinthBuilder.doors(l,b,p);return;}
         if(p==LabyrinthPlace.KEPT){KeptSite.build(l,b);NovelRooms.safeApproach(l,b);LabyrinthBuilder.entrance(l,b,KeptSite.mat("casing"),KeptSite.mat("grating"),KeptSite.mat("ceiling"));LabyrinthBuilder.doors(l,b,p);return;}
         // 0.4.409: the camp on the ice, the pass, and the city with its pit and tunnel, whole.
@@ -126,6 +126,9 @@ public final class LiteraryRooms {
         if(FeetUpRooms.is(p)){FeetUpRooms.build(l,b);NovelRooms.safeApproach(l,b);LabyrinthBuilder.entrance(l,b,FeetUpRegistry.material("paper").defaultBlockState(),FeetUpRegistry.material("hall_tile").defaultBlockState(),FeetUpRegistry.material("plaster").defaultBlockState());LabyrinthBuilder.doors(l,b,p);return;}
         var r=p.room();if(p==LabyrinthPlace.ELK_LOT)BuildBlocks.after(l,()->ElkLot.empty(l,b));box(l,b,r.minX(),r.minY(),r.minZ(),r.maxX(),r.maxY(),r.maxZ(),Blocks.AIR);
         switch(p){case HILL_NURSERY->hill(l,b);case MINIATURES->miniatures(l,b);case MASQUE->MasqueSuite.build(l,b);case USHER->UsherHouse.build(l,b);case WINCHESTER->winchester(l,b);case CHILD_ROOM->ChildRoom.build(l,b);case CRIMSON_HALL->crimson(l,b);case BLY_ROUTE->BlyManor.build(l,b);case ELK_LOT->ElkLot.build(l,b);case THREE_FINGERS->ThreeFingers.build(l,b);case LAKE_HOUSE->LakeHouse.build(l,b);case ELK_FAN->ElkFanRoom.build(l,b);case MAPPING_INTERIOR->MappingHouse.build(l,b);case HOLY_RABBIT->rabbit(l,b);case CONFESSION->confession(l,b);case ELK_CARCASSES->carcasses(l,b);case WINTER_LAKE->WinterLake.build(l,b);case COSTUME_NIGHT->CostumeNight.build(l,b);case MOVIE_NIGHT->MovieNight.build(l,b);case CAMP_BLOOD->camp(l,b);case DEVILS_ROCK->DevilsRockHouse.build(l,b);case WHEEL->WheelHouse.build(l,b);case GHOSTS_SET->GhostsSetRooms.build(l,b);case END_WORLD_CABIN->endCabin(l,b);case FAMILY_COPY,OLD_CABIN->copyLanding(l,b,p);default->throw new IllegalArgumentException(p.id());}
+        BuildBlocks.then(l,()->papersAndDoors(l,b,p));
+    }
+    private static void papersAndDoors(ServerLevel l,BlockPos b,LabyrinthPlace p){
         // Papers are original scene-specific texts; reading surfaces generate immutable reader originals.
         // The child's room (0.4.74) sets its own bedtime card and exercise book, and the Last Stop (0.4.78) its till receipt and
         // noticeboard, and Three Fingers (0.4.81) the soldier's pocketbook and the family Bible, and the Wheel (0.4.121) the daughter's notebook; the Masque's invitation and Bly's note

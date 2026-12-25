@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseLayout;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
@@ -131,6 +132,8 @@ public final class HouseLandTests {
     @AfterBatch(batch="house_land_well_held") public static void heldDone(ServerLevel l){if(Manor.open!=null)Manor.open.close();}
     @AfterBatch(batch="house_land_well_halfway") public static void halfwayDone(ServerLevel l){if(Manor.open!=null)Manor.open.close();}
     @AfterBatch(batch="house_land_well_saved") public static void savedWellDone(ServerLevel l){if(Manor.open!=null)Manor.open.close();}
+    @AfterBatch(batch="house_land_copy") public static void copyDone(ServerLevel l){SceneInstances.clear();if(Manor.open!=null)Manor.open.close();}
+    @AfterBatch(batch="house_land_copy_people") public static void copyOfPeopleDone(ServerLevel l){SceneInstances.clear();if(Manor.open!=null)Manor.open.close();}
 
     /**
      * At ten heights of the manor in every twenty-four the séance, the nursery, the blind stretch and the hotel stood in the great
@@ -250,6 +253,72 @@ public final class HouseLandTests {
                 for(int i=0;i<4;i++)FinaleArchitecture.tick(m.server);h.assertTrue(l.getBlockState(mark).is(Blocks.GOLD_BLOCK),"and the stair is left as it is");
                 m.close();
             })
+            .thenSucceed();
+    }
+
+    /**
+     * 0.4.835: a story's further copy goes up a little at a time, and the server may stop between its last block and what goes over them. The start
+     * after that had given it out as it was: with a bare lectern in place of the story's own reading stand, for good.
+     */
+    @GameTest(template="empty",batch="house_land_copy",timeoutTicks=12000)
+    public static void aCopyAStopCutShortGetsWhatWasStillToGoOverIt(GameTestHelper h){
+        var m=new Manor(h,313000);var place=LabyrinthPlace.CONFESSION;var shifted=SceneInstances.shiftedOrigin(m.origin,1);var b=LabyrinthPlaces.base(shifted,place);
+        var asked=new CompoundTag();asked.putInt("Copies",1);m.data().setStateEntry(SceneInstances.STATE,place.id(),asked);
+        java.util.function.Supplier<CompoundTag> copy=()->m.data().stateEntry(SceneInstances.STATE,place.id()).getCompound("C1");
+        var slot=LabyrinthPlaces.slotBounds(shifted,place);var rock=new BlockPos(slot.minX()+1,slot.minY()+1,slot.minZ()+1);
+        h.startSequence()
+            .thenWaitUntil(()->{var at=b.offset(LiteraryRooms.source(place));h.assertTrue(Chunks.here(m.inside,at)&&m.inside.getBlockState(at).is(Blocks.LECTERN),"the copy's own builder is through: its paper lies on a plain stand");})
+            .thenExecute(()->{
+                h.assertTrue(!copy.get().getBoolean("Built"),"and what goes over it is still to come");
+                h.assertTrue(!m.inside.getBlockState(rock).isAir()&&m.inside.setBlock(rock,Blocks.AIR.defaultBlockState(),2),"there is a hole in the rock round it");
+                SceneInstances.clear(); // The server stops, and starts again.
+            })
+            .thenIdle(1)
+            .thenWaitUntil(()->h.assertTrue(copy.get().getBoolean("Built"),"the copy is given out"))
+            .thenExecute(()->m.chunks.request(m.inside,AABB.of(LabyrinthPlaces.slotBounds(shifted,place))))
+            .thenWaitUntil(()->h.assertTrue(m.chunks.ready(),"its ground"))
+            .thenExecute(()->{
+                var stand=m.inside.getBlockState(b.offset(LiteraryRooms.source(place)));
+                h.assertTrue(!stand.isAir()&&!stand.is(Blocks.LECTERN),"its paper lies on the story's own stand: "+stand);
+                h.assertTrue(!m.inside.isEmptyBlock(rock),"the rock round it is whole: the copy has been gone through from the beginning");
+                h.assertTrue(SceneCraft.done(m.server,shifted,place)&&m.data().state(SceneHuntReview.STATE).getBoolean(shifted.asLong()+":"+place.id()),"everything that goes over a scene has gone over it");
+                h.assertTrue(m.data().door(SceneInstances.doorId(place,1,OnwardDoors.name(place)))!=null,"and it has its way on");
+            })
+            .thenIdle(1)
+            .thenSucceed();
+    }
+
+    /**
+     * 0.4.835: a copy that a stop cuts short is cleared and gone through from the beginning. The boys of the shallows are made once for each copy, in the
+     * middle of its building, and it is written down which they are: with that note left standing it would have been given out without them.
+     */
+    @GameTest(template="empty",batch="house_land_copy_people",timeoutTicks=12000)
+    public static void aCopyThatIsGoneThroughAgainHasItsPeopleAgainAndNothingTwice(GameTestHelper h){
+        var m=new Manor(h,317000);var place=LabyrinthPlace.SHALLOWS;var out=HouseTestLevel.get(m.server,HouseDimensions.OUTSIDE);
+        var b=LabyrinthPlaces.base(SceneInstances.shiftedOrigin(m.origin,1),place);var stray=b.offset(-24,9,-20);
+        var asked=new CompoundTag();asked.putInt("Copies",1);m.data().setStateEntry(SceneInstances.STATE,place.id(),asked);
+        java.util.function.BooleanSupplier built=()->m.data().stateEntry(SceneInstances.STATE,place.id()).getCompound("C1").getBoolean("Built");
+        java.util.function.IntSupplier boys=()->out.getEntitiesOfClass(LakeCongregantEntity.class,new AABB(b).inflate(60)).size();
+        java.util.function.IntSupplier stands=()->out.getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class,new AABB(b).inflate(60)).size();
+        h.startSequence()
+            .thenWaitUntil(()->h.assertTrue(boys.getAsInt()>0,"the boys are in the water"))
+            .thenExecute(()->{
+                h.assertTrue(boys.getAsInt()==3&&!built.getAsBoolean(),"all three, while the copy is still being built: "+boys.getAsInt());
+                h.assertTrue(out.isEmptyBlock(stray)&&out.setBlock(stray,Blocks.SPRUCE_LEAVES.defaultBlockState(),2),"a bough hangs over the water");
+                var stand=new net.minecraft.world.entity.decoration.ArmorStand(out,b.getX()+.5,b.getY()+3,b.getZ()-20.5);stand.setNoGravity(true);
+                h.assertTrue(out.addFreshEntity(stand)&&stands.getAsInt()==1,"and somebody has been stood there");
+                // The server stops, and starts again with what it has saved.
+                SceneInstances.clear();var saved=m.data().save(new CompoundTag(),m.server.registryAccess());
+                m.server.overworld().getDataStorage().set("the_oldest_house_labyrinth",LabyrinthData.FACTORY.deserializer().apply(saved,m.server.registryAccess()));
+            })
+            .thenIdle(1)
+            .thenWaitUntil(()->h.assertTrue(stands.getAsInt()==0&&boys.getAsInt()>0,"what stood there is gone, and the boys are in the water again"))
+            .thenExecute(()->{
+                h.assertTrue(boys.getAsInt()==3,"three of them, and no more: "+boys.getAsInt());
+                h.assertTrue(out.isEmptyBlock(stray),"and nothing is left of what this building does not lay itself");
+            })
+            .thenIdle(1)
+            .thenWaitUntil(()->h.assertTrue(built.getAsBoolean(),"the copy is given out"))
             .thenSucceed();
     }
 

@@ -561,6 +561,52 @@ public final class LabyrinthData extends SavedData {
         return tag == null ? new CompoundTag() : tag.copy();
     }
 
+    /** Where it is being noted how the states were, while somebody asks for it, and whether anything new has been. */
+    @Nullable
+    private CompoundTag noted;
+    private boolean noticed;
+
+    /**
+     * 0.4.835: does a piece of some work that may have to be taken back, and notes in {@code before} how everything it changes in the states was: by
+     * the state's name and the key in it, with the old value ({@code Was}) if there was one. What is noted there already stays as it is. True if
+     * there was anything new. {@link #takeBack} puts it all back.
+     */
+    public boolean noting(CompoundTag before, Runnable work) {
+        noted = before;
+        noticed = false;
+        try { work.run(); } finally { noted = null; }
+        return noticed;
+    }
+
+    /** Puts back whatever {@link #noting} has noted. */
+    public void takeBack(CompoundTag before) {
+        for (String name : before.getAllKeys()) {
+            CompoundTag state = states.computeIfAbsent(name, ignored -> new CompoundTag()), keys = before.getCompound(name);
+            for (String key : keys.getAllKeys()) {
+                Tag was = keys.getCompound(key).get("Was");
+                if (was == null) state.remove(key);
+                else state.put(key, was.copy());
+            }
+            if (state.isEmpty()) states.remove(name);
+        }
+        setDirty();
+    }
+
+    /** One list that the readers write in as well (NavigationAids). The explorer's arrow in a hall that is built again takes the place of the one before. */
+    private static final String EVERYBODYS = "navigation_marks";
+
+    /** Called before a key of a state changes. */
+    private void note(String name, String key) {
+        if (noted == null || name.equals(EVERYBODYS)) return;
+        if (!noted.contains(name)) noted.put(name, new CompoundTag());
+        CompoundTag keys = noted.getCompound(name), state = states.get(name);
+        if (keys.contains(key)) return;
+        CompoundTag was = new CompoundTag();
+        if (state != null && state.contains(key)) was.put("Was", state.get(key).copy());
+        keys.put(key, was);
+        noticed = true;
+    }
+
     /** A personal snapshot without copying every other explorer's saved record. */
     public CompoundTag stateEntry(String vignette,String key){
         CompoundTag state=states.get(vignette);return state==null?new CompoundTag():state.getCompound(key).copy();
@@ -588,6 +634,7 @@ public final class LabyrinthData extends SavedData {
      * state and setting that did. {@link #setStateEntry} drops an empty record's key.
      */
     public void putStateEntry(String vignette,String key,CompoundTag tag){
+        note(vignette,key);
         states.computeIfAbsent(vignette,ignored->new CompoundTag()).put(key,tag.copy());setDirty();
     }
 
@@ -598,6 +645,7 @@ public final class LabyrinthData extends SavedData {
 
     /** Replace one record without copying other readers' books and private inventories. */
     public void setStateEntry(String vignette, String key, CompoundTag tag) {
+        note(vignette, key);
         CompoundTag state = states.computeIfAbsent(vignette, ignored -> new CompoundTag());
         if (tag.isEmpty()) state.remove(key);
         else state.put(key, tag.copy());
@@ -634,6 +682,12 @@ public final class LabyrinthData extends SavedData {
     }
 
     public void setState(String vignette, CompoundTag tag) {
+        if (noted != null) {
+            CompoundTag old = states.getOrDefault(vignette, new CompoundTag());
+            var keys = new HashSet<>(old.getAllKeys());
+            keys.addAll(tag.getAllKeys());
+            for (String key : keys) if (!java.util.Objects.equals(old.get(key), tag.get(key))) note(vignette, key);
+        }
         if (tag.isEmpty()) {
             states.remove(vignette);
         } else {

@@ -64,7 +64,7 @@ public final class YardFlash {
         // A post on each ledge with a bulb on it, so the way up shows from the water. 0.4.583 (the owner: a floating lamp): the
         // bulb hung in the air a block out from the post's head, over the ledge. It stands on the post (YardLights).
         for(int z0:LEDGES){put(l,b,5,0,z0,Blocks.STRIPPED_OAK_LOG.defaultBlockState());put(l,b,5,1,z0,Blocks.STRIPPED_OAK_LOG.defaultBlockState());put(l,b,5,2,z0,YardBlock.of(YardBlock.Kind.BULB,net.minecraft.core.Direction.WEST,0));}
-        var s=state(l);s.putLong("Clock",0);s.putInt("Drawn",-1);save(l,s);
+        BuildBlocks.after(l,()->{var s=state(l);s.putLong("Clock",0);s.putInt("Drawn",-1);save(l,s);});
     }
 
     /** The water's cells: the trench over its slabs, the culvert's crawl, and the gravel run beyond. */

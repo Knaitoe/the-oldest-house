@@ -46,7 +46,7 @@ public final class TruantYard {
     static Vec3 home(LabyrinthPlace p){return p==SHED?SHED_HOME:p==LANTERN?LANTERN_HOME:GATE_HOME;}
     public static CompoundTag state(ServerLevel l,LabyrinthPlace p){return LabyrinthData.get(l.getServer()).stateEntry(STATE,p.id());}
     private static void save(ServerLevel l,LabyrinthPlace p,CompoundTag s){LabyrinthData.get(l.getServer()).setStateEntry(STATE,p.id(),s);}
-    private static void put(ServerLevel l,BlockPos b,BlockPos p,BlockState s){l.setBlock(b.offset(p),s,F);}
+    private static void put(ServerLevel l,BlockPos b,BlockPos p,BlockState s){BuildBlocks.exact(l,b.offset(p),s,F);}
     private static void box(ServerLevel l,BlockPos b,int x0,int y0,int z0,int x1,int y1,int z1,BlockState s){YardRooms.box(l,b,x0,y0,z0,x1,y1,z1,s);}
     private static BlockState fitting(TruantFittingBlock.Kind k,Direction f,int s){return TruantFittingBlock.of(k,f,s);}
     private static void stage(ServerLevel l,BlockPos b,BlockPos p,int stage){var at=b.offset(p);var s=l.getBlockState(at);if(s.is(PuzzleRegistry.TRUANT_FITTING.get())&&s.getValue(TruantFittingBlock.STAGE)!=stage)l.setBlock(at,s.setValue(TruantFittingBlock.STAGE,stage),F);}

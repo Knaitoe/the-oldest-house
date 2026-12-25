@@ -97,7 +97,7 @@ public final class YardCrossings {
             case YARD_JOISTS->joists(l,b);
             default->{return;}
         }
-        var s=new CompoundTag();s.putBoolean("Built",true);save(l,place,s);
+        BuildBlocks.after(l,()->{var s=new CompoundTag();s.putBoolean("Built",true);save(l,place,s);});
     }
     // ------------------------------------------------------------------ the long drive
     /** The loop's road, centre line: from the end of the path behind the garage, round the property, to where the creek was. */
@@ -131,6 +131,10 @@ public final class YardCrossings {
             box(l,b,x,-4,z,x,-2,z,block(Blocks.DIRT));set(l,b,x,-1,z,block(Blocks.GRASS_BLOCK));
         }
         YardRooms.cedars(l,b,rnd,YardRooms.CREEK_X0,YardRooms.ROAD_Z-3,YardRooms.CREEK_X1,YardRooms.ROAD_Z+3);
+        BuildBlocks.then(l,()->loop(l,b,rnd));
+    }
+    /** The loop and what stands along it, cut out of the cedars. */
+    private static void loop(ServerLevel l,BlockPos b,Random rnd){
         // No gate in the back fence: the path goes on through the tree line.
         box(l,b,YardRooms.SQUEEZE_X-2,0,YardRooms.FAR_GATE.getZ(),YardRooms.SQUEEZE_X+2,2,YardRooms.FAR_GATE.getZ(),YardRooms.leaves());
         // The loop: tire ruts of wet gravel with grass between, until the tracks stop in the clear mud; after it, a grassed track.
@@ -232,6 +236,10 @@ public final class YardCrossings {
         var rnd=new Random(b.asLong()^0x7E44_0322L);
         box(l,b,-12,-3,-36,36,-2,4,block(Blocks.DIRT));box(l,b,-12,-1,-36,36,-1,4,block(Blocks.GRASS_BLOCK));
         box(l,b,-12,0,-36,36,14,4,air());YardRooms.cedars(l,b,rnd,-12,-36,36,4);
+        BuildBlocks.then(l,()->path(l,b,rnd));
+    }
+    /** The two porches and the path between them, cut out of the cedars. */
+    private static void path(ServerLevel l,BlockPos b,Random rnd){
         YardRooms.porch(l,b);
         YardRooms.porch(l,b.offset(PORCH_B_X,0,0));
         // The footpath: worn down the middle; open to the fog on the straights, the branches knit over the turn so nothing steers by the sky.
@@ -275,6 +283,9 @@ public final class YardCrossings {
         box(l,b,-16,0,-48,16,18,0,air());
         // The cedars on the west bank, and past the route on the east.
         YardRooms.cedars(l,b,rnd,-16,-44,-3,0);YardRooms.cedars(l,b,rnd,13,-44,16,0);
+        BuildBlocks.then(l,()->underTheJoists(l,b,rnd));
+    }
+    private static void underTheJoists(ServerLevel l,BlockPos b,Random rnd){
         for(int x=13;x<=16;x++)for(int z=-44;z<=0;z++)box(l,b,x,0,z,x,ROUTE_Y,z,block(Blocks.DIRT));
         // The ditch: water over the boots in two stretches, soft mud in two, a verge either side.
         for(int z=-1;z>=-44;z--){

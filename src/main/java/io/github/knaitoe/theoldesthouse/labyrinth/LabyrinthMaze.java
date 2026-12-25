@@ -60,7 +60,7 @@ public final class LabyrinthMaze {
                 BlockState state = y == -1 ? Blocks.SMOOTH_STONE.defaultBlockState()
                         : y == 4 ? Blocks.STONE.defaultBlockState()
                         : open ? Blocks.AIR.defaultBlockState() : Blocks.LIGHT_GRAY_TERRACOTTA.defaultBlockState();
-                level.setBlock(base.offset(x, y, z), state, flags);
+                BuildBlocks.set(level, base.offset(x, y, z), state, flags);
             }
         }
         LabyrinthBuilder.entrance(level, base, Blocks.LIGHT_GRAY_TERRACOTTA.defaultBlockState(),
@@ -84,10 +84,9 @@ public final class LabyrinthMaze {
     }
     public static void refreshLights(ServerLevel level, BlockPos base, LabyrinthPlace place, int band, int layout) {
         for (int variant = 0; variant < 3; variant++) for (BlockPos rel : lightPositions(place, 0, variant)) {
-            if (level.getBlockState(base.offset(rel)).is(Blocks.SOUL_LANTERN)
-                    || level.getBlockState(base.offset(rel)).is(Blocks.LANTERN)) {
-                level.setBlock(base.offset(rel), Blocks.AIR.defaultBlockState(), LabyrinthBuilder.flags());
-            }
+            BlockState lamp = BuildBlocks.state(level, base.offset(rel));
+            if (lamp.is(Blocks.SOUL_LANTERN) || lamp.is(Blocks.LANTERN))
+                BuildBlocks.set(level, base.offset(rel), Blocks.AIR.defaultBlockState(), LabyrinthBuilder.flags());
         }
         for (BlockPos rel : lightPositions(place, band, layout)) LabyrinthBuilder.hangLantern(level, base.offset(rel), band > 0);
     }

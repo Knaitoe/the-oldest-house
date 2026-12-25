@@ -59,7 +59,7 @@ public final class ClassicsTests {
         var l=HouseTestLevel.get(h.getLevel().getServer(),HouseDimensions.INTERIOR);var b=new BlockPos(50700,80,50700);var wrong=new TreeSet<String>();
         for(var r:List.of(new Room(LabyrinthPlace.SEANCE,-7,10,ClassicsRegistry.SEANCE_WALL.get(),ClassicsRegistry.WAINSCOT.get(),Blocks.DARK_OAK_PLANKS),
                 new Room(LabyrinthPlace.WALLPAPER_NURSERY,-6,8,ClassicsRegistry.WALLPAPER.get(),Blocks.STRIPPED_BIRCH_WOOD,Blocks.BIRCH_PLANKS))){
-            var plan=BuildBlocks.record(l,()->ClassicsRooms.build(l,b,r.place()));var name=r.place().id();
+            var plan=BuildBlocks.foreseen(l,()->ClassicsRooms.build(l,b,r.place()));var name=r.place().id();
             java.util.function.Function<BlockPos,net.minecraft.world.level.block.state.BlockState> at=rel->{var s=plan.plannedState(b.offset(rel));return s==null?Blocks.AIR.defaultBlockState():s;};
             for(int x=-5;x<=5;x++)for(int y=0;y<=5;y++)for(int z=r.wall()-2;z<r.wall();z++)if(!at.apply(new BlockPos(x,y,z)).isAir())wrong.add(name+": the landing stands inside the room");
             for(int x=-r.half();x<=r.half();x++)for(int y=0;y<=6;y++){

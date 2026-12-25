@@ -342,12 +342,12 @@ public final class CalderHollow {
         var rnd=new Random(49400);var air=Blocks.AIR.defaultBlockState();
         // Past the edge there is nothing: the hill's ground, its back railings and the trees behind them are gone from here on.
         box(l,b,CalderGraves.W,-4,FAR,CalderGraves.E,CalderGraves.TOP,EDGE-1,air);
-        edge(l,b,rnd);
-        for(var p:ALL)piece(l,b,p,rnd);
-        dress(l,b);
-        farSide(l,b,rnd);
-        for(var p:WOLFS)piece(l,b,p,rnd);
-        for(int row=0;row<TIGHT_ROWS;row++)tendrilRow(l,b,row,true);
+        BuildBlocks.parts(l,()->{edge(l,b,rnd);for(var p:ALL)piece(l,b,p,rnd);},()->{
+            dress(l,b);
+            farSide(l,b,rnd);
+            for(var p:WOLFS)piece(l,b,p,rnd);
+            for(int row=0;row<TIGHT_ROWS;row++)tendrilRow(l,b,row,true);
+        });
     }
     /** The hill's ground ends ragged: off the gate's line it reaches a row or three further. (0.4.521: the expanse's ground; there are no side railings to end.) */
     static void edge(ServerLevel l,BlockPos b,Random rnd){

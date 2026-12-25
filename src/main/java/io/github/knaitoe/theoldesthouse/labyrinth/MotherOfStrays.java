@@ -106,51 +106,46 @@ public final class MotherOfStrays {
         LabyrinthBuilder.room(level, base, -10, 10, 13, -25, -1,
                 wall, Blocks.STRIPPED_SPRUCE_WOOD.defaultBlockState(), Blocks.DARK_OAK_PLANKS.defaultBlockState());
         // Shelves run along the walls. The middle is a clear route back to the door.
-        for (int x : new int[] {-9, 9}) {
-            for (int z = -2; z >= -24; z--) {
-                level.setBlock(base.offset(x, 0, z), Blocks.DARK_OAK_SLAB.defaultBlockState(), FLAGS);
-            }
-        }
-        for (int z = -7; z >= -15; z--) {
-            for (int x = -2; x <= 2; x++) {
-                level.setBlock(base.offset(x, 0, z), Blocks.BROWN_CARPET.defaultBlockState(), FLAGS);
-            }
-        }
-        level.setBlock(base.offset(CHAIR), Blocks.DARK_OAK_STAIRS.defaultBlockState(), FLAGS);
-        level.setBlock(base.offset(CHAIR).west(), Blocks.DARK_OAK_TRAPDOOR.defaultBlockState(), FLAGS);
-        level.setBlock(base.offset(CHAIR).east(), Blocks.DARK_OAK_TRAPDOOR.defaultBlockState(), FLAGS);
-        level.setBlock(base.offset(0, 0, -13), Blocks.DARK_OAK_PLANKS.defaultBlockState(), FLAGS);
+        for (int x : new int[] {-9, 9}) BuildBlocks.box(level, base.offset(x, 0, -24), base.offset(x, 0, -2), Blocks.DARK_OAK_SLAB.defaultBlockState(), FLAGS);
+        BuildBlocks.box(level, base.offset(-2, 0, -15), base.offset(2, 0, -7), Blocks.BROWN_CARPET.defaultBlockState(), FLAGS);
+        BuildBlocks.set(level, base.offset(CHAIR), Blocks.DARK_OAK_STAIRS.defaultBlockState(), FLAGS);
+        BuildBlocks.set(level, base.offset(CHAIR).west(), Blocks.DARK_OAK_TRAPDOOR.defaultBlockState(), FLAGS);
+        BuildBlocks.set(level, base.offset(CHAIR).east(), Blocks.DARK_OAK_TRAPDOOR.defaultBlockState(), FLAGS);
+        BuildBlocks.set(level, base.offset(0, 0, -13), Blocks.DARK_OAK_PLANKS.defaultBlockState(), FLAGS);
         // An upper gallery looks down into a dry well. Both people and a carrying keeper can climb.
         // 0.4.827: the well and the steps out of it are dug through stone; their sides were the bare filling the House's rooms stand in.
-        for (int x = -6; x <= 3; x++) for (int z = -17; z >= -23; z--) for (int y = -4; y <= -2; y++)
-            level.setBlock(base.offset(x, y, z), Blocks.COBBLED_DEEPSLATE.defaultBlockState(), FLAGS);
-        for (int x = -2; x <= 2; x++) for (int z = -18; z >= -22; z--) {
-            level.setBlock(base.offset(x, -4, z), Blocks.DEEPSLATE.defaultBlockState(), FLAGS);
-            for (int y = -3; y <= 0; y++) level.setBlock(base.offset(x, y, z), Blocks.AIR.defaultBlockState(), FLAGS);
-        }
-        for (int x = -6; x <= -1; x++) for (int z = -20; z >= -23; z--)
-            level.setBlock(base.offset(x, 8, z), Blocks.DARK_OAK_PLANKS.defaultBlockState(), FLAGS);
+        BuildBlocks.box(level, base.offset(-6, -4, -23), base.offset(3, -2, -17), Blocks.COBBLED_DEEPSLATE.defaultBlockState(), FLAGS);
+        BuildBlocks.box(level, base.offset(-2, -4, -22), base.offset(2, -4, -18), Blocks.DEEPSLATE.defaultBlockState(), FLAGS);
+        BuildBlocks.box(level, base.offset(-2, -3, -22), base.offset(2, 0, -18), Blocks.AIR.defaultBlockState(), FLAGS);
+        BuildBlocks.box(level, base.offset(-6, 8, -23), base.offset(-1, 8, -20), Blocks.DARK_OAK_PLANKS.defaultBlockState(), FLAGS);
         galleryStairs(level,base);
-        level.setBlock(base.offset(SHELF_BELL), Blocks.BELL.defaultBlockState(), FLAGS);
+        BuildBlocks.set(level, base.offset(SHELF_BELL), Blocks.BELL.defaultBlockState(), FLAGS);
         BlockPos note = base.offset(RECORD);
-        level.setBlock(note, Blocks.LECTERN.defaultBlockState()
+        BuildBlocks.set(level, note, Blocks.LECTERN.defaultBlockState()
                 .setValue(LecternBlock.FACING, Direction.SOUTH).setValue(LecternBlock.HAS_BOOK, true), FLAGS);
-        if (level.getBlockEntity(note) instanceof LecternBlockEntity lectern) lectern.setBook(denNote());
+        BuildBlocks.after(level, () -> {
+            if (level.getBlockEntity(note) instanceof LecternBlockEntity lectern) lectern.setBook(denNote());
+        });
         LabyrinthBuilder.hangLantern(level, base.offset(-6, 13, -6), true);
         LabyrinthBuilder.hangLantern(level, base.offset(6, 13, -18), true);
         LabyrinthBuilder.entrance(level, base, wall, Blocks.STRIPPED_SPRUCE_WOOD.defaultBlockState(), wall);
         LabyrinthBuilder.doors(level, base, LabyrinthPlace.MOTHER_DEN);
 
-        MotherCollection collection = MotherCollection.get(server);
-        if (collection.seedOnce()) {
-            keepKeepsake(collection, server, Items.COMPASS.getDefaultInstance(), "A compass somebody stopped trusting");
-            keepKeepsake(collection, server, Items.RED_DYE.getDefaultInstance(), "A small red collar");
-            keepKeepsake(collection, server, Items.IRON_NUGGET.getDefaultInstance(), "A bent teaspoon");
-        }
-        refreshShelves(level, base, collection);
-        if (!collection.banished()) ensureKeeper(level, base);
-        ensureStrays(level, base);
-        refreshPets(level, base, collection);
+        BuildBlocks.after(level, () -> {
+            MotherCollection collection = MotherCollection.get(server);
+            if (collection.seedOnce()) {
+                keepKeepsake(collection, server, Items.COMPASS.getDefaultInstance(), "A compass somebody stopped trusting");
+                keepKeepsake(collection, server, Items.RED_DYE.getDefaultInstance(), "A small red collar");
+                keepKeepsake(collection, server, Items.IRON_NUGGET.getDefaultInstance(), "A bent teaspoon");
+            }
+            refreshShelves(level, base, collection);
+        });
+        BuildBlocks.after(level, () -> {
+            MotherCollection collection = MotherCollection.get(server);
+            if (!collection.banished()) ensureKeeper(level, base);
+            ensureStrays(level, base);
+            refreshPets(level, base, collection);
+        });
     }
 
     private static void keepKeepsake(MotherCollection collection, MinecraftServer server, ItemStack stack, String name) {
@@ -176,22 +171,22 @@ public final class MotherOfStrays {
     }
 
     public static void galleryStairs(ServerLevel level,BlockPos base) {
-        for(int y=0;y<=8;y++)if(level.getBlockState(base.offset(-7,y,-23)).is(Blocks.LADDER))
-            level.setBlock(base.offset(-7,y,-23),Blocks.AIR.defaultBlockState(),FLAGS);
+        for(int y=0;y<=8;y++)if(BuildBlocks.state(level,base.offset(-7,y,-23)).is(Blocks.LADDER))
+            BuildBlocks.set(level,base.offset(-7,y,-23),Blocks.AIR.defaultBlockState(),FLAGS);
         for(int step=0;step<9;step++)for(int x=-6;x<=-4;x++) {
             int z=-11-step;
-            for(int y=0;y<step;y++)level.setBlock(base.offset(x,y,z),Blocks.DARK_OAK_PLANKS.defaultBlockState(),FLAGS);
-            level.setBlock(base.offset(x,step,z),LabyrinthBuilder.stairs(Blocks.DARK_OAK_STAIRS,Direction.NORTH),FLAGS);
-            for(int y=step+1;y<=step+3;y++)level.setBlock(base.offset(x,y,z),Blocks.AIR.defaultBlockState(),FLAGS);
+            for(int y=0;y<step;y++)BuildBlocks.set(level,base.offset(x,y,z),Blocks.DARK_OAK_PLANKS.defaultBlockState(),FLAGS);
+            BuildBlocks.set(level,base.offset(x,step,z),LabyrinthBuilder.stairs(Blocks.DARK_OAK_STAIRS,Direction.NORTH),FLAGS);
+            for(int y=step+1;y<=step+3;y++)BuildBlocks.set(level,base.offset(x,y,z),Blocks.AIR.defaultBlockState(),FLAGS);
         }
         // A way back out also repairs a keeper stranded in the old pit.
         for(int step=0;step<3;step++) {
             BlockPos at=base.offset(-3-step,-3+step,-21);
-            level.setBlock(at,LabyrinthBuilder.stairs(Blocks.DARK_OAK_STAIRS,Direction.WEST),FLAGS);
-            for(int y=1;y<=3;y++)level.setBlock(at.above(y),Blocks.AIR.defaultBlockState(),FLAGS);
+            BuildBlocks.set(level,at,LabyrinthBuilder.stairs(Blocks.DARK_OAK_STAIRS,Direction.WEST),FLAGS);
+            for(int y=1;y<=3;y++)BuildBlocks.set(level,at.above(y),Blocks.AIR.defaultBlockState(),FLAGS);
         }
         for(int x=-6;x<=-4;x++)for(int z=-20;z>=-22;z--)
-            level.setBlock(base.offset(x,8,z),Blocks.DARK_OAK_PLANKS.defaultBlockState(),FLAGS);
+            BuildBlocks.set(level,base.offset(x,8,z),Blocks.DARK_OAK_PLANKS.defaultBlockState(),FLAGS);
     }
     public static boolean activeDogThreat(ServerLevel level) {
         var owner=MotherCollection.get(level.getServer()).dogThreatOwner();

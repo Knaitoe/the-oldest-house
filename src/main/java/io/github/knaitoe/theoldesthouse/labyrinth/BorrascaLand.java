@@ -225,7 +225,12 @@ public final class BorrascaLand {
 
     /** The ground itself, every column but the front strip the station and the House's door stand on. */
     static void terrain(ServerLevel l,BlockPos b){
-        for(int x=-44;x<=44;x++)for(int w=BorrascaRooms.HEAD;w<=-1;w++){
+        BuildBlocks.parts(l,-44,44,1,x->terrain(l,b,x));
+        BuildBlocks.part(l,()->{gullyTrunk(l,b);south(l,b);});
+    }
+    /** The valley's ground in one row of columns, from its head to the station. */
+    private static void terrain(ServerLevel l,BlockPos b,int x){
+        for(int w=BorrascaRooms.HEAD;w<=-1;w++){
             int h=groundAt(x,w);boolean steep=steepAt(x,w,h);int route=routeFloorAt(x,w,h);boolean bank=steep&&gullyBankAt(x,w);
             var top=route==1?bed(x,w):route==2?BorrascaRooms.walked(x,w,near(WORLD_ROUTES[1],x,w)[0]<=.9?0:2):bank?earth(x,h,w):top(x,w<-74&&w>=BorrascaRooms.TOWN_END?-60:za(w),h-lift(w),steep);
             if(h<=0){if(h==0&&!top.is(Blocks.GRASS_BLOCK))BuildBlocks.set(l,b.offset(x,-1,w),top,F);stepAt(l,b,x,w,h,route);continue;}
@@ -234,8 +239,6 @@ public final class BorrascaLand {
             BuildBlocks.set(l,b.offset(x,h-1,w),top,F);
             stepAt(l,b,x,w,h,route);
         }
-        gullyTrunk(l,b);
-        south(l,b);
     }
     /**
      * 0.4.276: which way a column's own floor belongs to: 1 the gully's bed, 2 the way down the far side, 0 neither. Only where the
@@ -378,7 +381,15 @@ public final class BorrascaLand {
      * sycamores along the gully, red cedar coming up in the open places.
      */
     static void forest(ServerLevel l,BlockPos b){
-        var rocky=new HashSet<Long>();
+        // What a rock or a trunk stands on is told to those that come after it.
+        var rocky=new HashSet<Long>();var trunks=new HashSet<Long>();
+        BuildBlocks.part(l,()->boulders(l,b,rocky));
+        for(int gx=-42;gx<=42;gx+=6){int row=gx;BuildBlocks.part(l,()->trees(l,b,row,rocky,trunks));}
+        BuildBlocks.part(l,()->cliffTrees(l,b,rocky,trunks));
+        BuildBlocks.part(l,()->fallenTrunks(l,b,rocky,trunks));
+        BuildBlocks.parts(l,-40,40,12,x->undergrowth(l,b,x,rocky,trunks));
+    }
+    private static void boulders(ServerLevel l,BlockPos b,HashSet<Long> rocky){
         // Cover beside the trail, where the old blocks stood (a reader still has somewhere to keep out of the Sheriff's light).
         // 0.4.276: not a pair at every eleventh block: one side then the other, at different sizes and distances from the path.
         // 0.4.420: each kept beside the trail wherever the drawn-out trail now runs.
@@ -390,8 +401,9 @@ public final class BorrascaLand {
             int x=-34+hash(i,11,7)%69,w=BorrascaRooms.FAR+8+hash(i,13,5)%(span-90);if(w>BorrascaRooms.TOWN_END||clearAt(x,w,3)||edgeAt(x,w)>=-4)continue;int h=groundAt(x,w);if(h-lift(w)>18)continue;
             double r=1.1+(hash(i,17,3)%10)/9.0;rock(l,b,x+.5,h+.15,w+.5,r*1.15,r*.8,r,null,rocky);placed++;
         }
-        var trunks=new HashSet<Long>();
-        for(int gx=-42;gx<=42;gx+=6)for(int gz=BorrascaRooms.FAR+4;gz<=-6;gz+=6){
+    }
+    private static void trees(ServerLevel l,BlockPos b,int gx,HashSet<Long> rocky,HashSet<Long> trunks){
+        for(int gz=BorrascaRooms.FAR+4;gz<=-6;gz+=6){
             int x=gx+hash(gx,1,gz)%5-2,w=gz+hash(gx,2,gz)%5-2;int z=za(w);
             if(clearAt(x,w,2)||rocky.contains(ChunkPos.asLong(x,w)))continue;int h=groundAt(x,w);if(h-lift(w)>16&&Math.abs(x)<37&&z>-217)continue;
             // A young cedar can be climbed like a stair, so near the cliffs only the tall trees grow, their crowns well out of reach.
@@ -404,23 +416,29 @@ public final class BorrascaLand {
             else cedar(l,b,x,h,w,5+hash(x,5,w)%4);
             trunks.add(ChunkPos.asLong(x,w));
         }
-        // 0.4.447: the woods on top of the cliff at the valley's head (the rows past FAR), tall trees only, as along the other cliffs.
+    }
+    /** 0.4.447: the woods on top of the cliff at the valley's head (the rows past FAR), tall trees only, as along the other cliffs. */
+    private static void cliffTrees(ServerLevel l,BlockPos b,HashSet<Long> rocky,HashSet<Long> trunks){
         for(int gx=-42;gx<=42;gx+=6)for(int gz=BorrascaRooms.HEAD+3;gz<BorrascaRooms.FAR+1;gz+=5){
             int x=gx+hash(gx,31,gz)%5-2,w=gz+hash(gx,32,gz)%3-1;if(w<BorrascaRooms.HEAD+2||w>=BorrascaRooms.FAR+4||Math.abs(x)>42)continue;
             if(clearAt(x,w,2)||rocky.contains(ChunkPos.asLong(x,w))||trunks.contains(ChunkPos.asLong(x,w)))continue;int h=groundAt(x,w);if(h-lift(w)<24)continue;
             if(hash(x,33,w)%10<3)pine(l,b,x,h,w,13+hash(x,34,w)%7);else tallOak(l,b,x,h,w,12+hash(x,35,w)%6,hash(x,36,w)%4==0);
             trunks.add(ChunkPos.asLong(x,w));
         }
-        // Fallen trunks, only where the ground lies level along their whole length.
+    }
+    /** Fallen trunks, only where the ground lies level along their whole length. */
+    private static void fallenTrunks(ServerLevel l,BlockPos b,HashSet<Long> rocky,HashSet<Long> trunks){
+        int span=-6-BorrascaRooms.FAR;
         for(int i=0,placed=0;i<700&&placed<14;i++){
             int x=-36+hash(i,21,1)%73,w=BorrascaRooms.FAR+15+hash(i,23,2)%(span-80);if(w>BorrascaRooms.TOWN_END)continue;boolean along=hash(i,25,3)%2==0;int len=4+hash(i,27,4)%3;
             int h=groundAt(x,w);boolean ok=h-lift(w)<=18;for(int k=0;k<len&&ok;k++){int ax=x+(along?k:0),aw=w+(along?0:k);ok=!clearAt(ax,aw,2)&&groundAt(ax,aw)==h&&!rocky.contains(ChunkPos.asLong(ax,aw))&&!trunks.contains(ChunkPos.asLong(ax,aw));}
             if(!ok)continue;placed++;
             for(int k=0;k<len;k++){int ax=x+(along?k:0),aw=w+(along?0:k);BuildBlocks.set(l,b.offset(ax,h,aw),(i%2==0?Blocks.OAK_LOG:Blocks.DARK_OAK_LOG).defaultBlockState().setValue(RotatedPillarBlock.AXIS,along?Direction.Axis.X:Direction.Axis.Z),F);if(hash(ax,29,aw)%2==0)BuildBlocks.set(l,b.offset(ax,h+1,aw),Blocks.MOSS_CARPET.defaultBlockState(),F);trunks.add(ChunkPos.asLong(ax,aw));}
         }
-        // Undergrowth.
+    }
+    private static void undergrowth(ServerLevel l,BlockPos b,int x,HashSet<Long> rocky,HashSet<Long> trunks){
         int under=(int)Math.round(BorrascaRooms.worldZ(-212));
-        for(int x=-40;x<=40;x++)for(int w=under;w<=BorrascaRooms.TOWN_END;w++){
+        for(int w=under;w<=BorrascaRooms.TOWN_END;w++){
             int k=hash(x,31,w)%100;if(k>=9||clearAt(x,w,1)||rocky.contains(ChunkPos.asLong(x,w))||trunks.contains(ChunkPos.asLong(x,w)))continue;
             int h=groundAt(x,w);if(h-lift(w)>18||steepAt(x,w,h))continue;var at=b.offset(x,h,w);
             if(k<3)BuildBlocks.plant(l,at,Blocks.FERN.defaultBlockState(),F);

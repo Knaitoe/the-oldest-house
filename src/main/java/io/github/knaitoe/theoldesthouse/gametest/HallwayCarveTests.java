@@ -55,6 +55,202 @@ public final class HallwayCarveTests {
     @AfterBatch(batch="door_rabbit") public static void rabbitDone(ServerLevel level) { cleanup(level); }
     @AfterBatch(batch="door_bar") public static void barDone(ServerLevel level) { cleanup(level); }
     @AfterBatch(batch="door_grass") public static void grassDone(ServerLevel level) { cleanup(level); }
+    @AfterBatch(batch="door_way_out") public static void wayOutDone(ServerLevel level) { cleanup(level); }
+    @AfterBatch(batch="door_finish") public static void finishDone(ServerLevel level) { cleanup(level); }
+    @AfterBatch(batch="door_cut_short") public static void cutShortDone(ServerLevel level) { if(kept!=null)kept.close(); kept=null; cleanup(level); }
+    @AfterBatch(batch="door_cut_people") public static void cutPeopleDone(ServerLevel level) { if(kept!=null)kept.close(); kept=null; cleanup(level); }
+    @AfterBatch(batch="door_maze") public static void mazeDone(ServerLevel level) { cleanup(level); }
+    @AfterBatch(batch="door_chalk") public static void chalkDone(ServerLevel level) { cleanup(level); }
+    private static NativeTestChunks kept;
+
+    /** The record of a building that is through with every place but one. */
+    private static net.minecraft.nbt.CompoundTag allBut(BlockPos origin, LabyrinthPlace one) {
+        var progress=new net.minecraft.nbt.CompoundTag(); var built=new net.minecraft.nbt.ListTag();
+        for(var place:LabyrinthPlace.values())if(place.slot()>=0&&place!=one)built.add(net.minecraft.nbt.StringTag.valueOf(place.id()));
+        progress.putLong("Origin",origin.asLong()); progress.putInt("Version",LabyrinthBuilder.VERSION); progress.put("Built",built);
+        return progress;
+    }
+
+    /** A manor at `origin` all of whose places stand but one, as a restart finds it: that one is what the House builds next. */
+    private static void allButOne(net.minecraft.server.MinecraftServer server, BlockPos origin, LabyrinthPlace one) {
+        HouseTestLevel.get(server,HouseDimensions.INTERIOR); HouseTestLevel.get(server,HouseDimensions.OUTSIDE);
+        oldHouse=HouseSavedData.get(server); oldLab=LabyrinthData.get(server);
+        var house=new HouseSavedData(); house.markSpawned(origin); house.markInteriorInitialized();
+        var data=new LabyrinthData(); data.setState(LabyrinthBuilder.PROGRESS,allBut(origin,one));
+        server.overworld().getDataStorage().set("the_oldest_house",house);
+        server.overworld().getDataStorage().set("the_oldest_house_labyrinth",data);
+        LabyrinthBuilder.clearAll();
+    }
+
+    /**
+     * 0.4.835: the countryside of The Way Out is some 360,000 blocks of land and half as many of woods, and it was laid in one tick: a second here,
+     * five on a slower machine, in which nobody in that world could move. It grows a little at a time now, and is all there when it is done.
+     */
+    @GameTest(template="empty",batch="door_way_out",timeoutTicks=24000)
+    public static void theWayOutGrowsALittleAtATime(GameTestHelper h) {
+        var server=h.getLevel().getServer(); var place=LabyrinthPlace.WAY_OUT; var origin=new BlockPos(113000,80,113000); allButOne(server,origin,place);
+        var level=HouseTestLevel.get(server,HouseDimensions.OUTSIDE); var base=LabyrinthPlaces.base(origin,place);
+        var land=new ArrayList<BlockPos>(); int wide=WayOutRooms.WALK+WayOutRooms.BEYOND;
+        for(int x=-wide;x<=wide;x+=4)for(int z=WayOutRooms.WALK_FAR-WayOutRooms.BEYOND;z<=WayOutRooms.WALK_BACK+WayOutRooms.BEYOND;z+=4)land.add(base.offset(x,WayOutRooms.height(x,z)-5,z));
+        int[] lies={0,0,0}; h.assertTrue(land.size()>4000,"looked at in "+land.size()+" spots");
+        h.onEachTick(()->{
+            boolean done=LabyrinthBuilder.ensureBuilt(server);
+            int now=0; for(var at:land)if(Chunks.here(level,at)&&level.getBlockState(at).is(Blocks.STONE))now++;
+            lies[1]=Math.max(lies[1],now-lies[0]); lies[0]=now; lies[2]=Math.max(lies[2],now);
+            if(!done)return; // By now the ground has been let go, and is not there to be looked at any more.
+            h.assertTrue(lies[2]==land.size(),"the land lay in every one of "+land.size()+" spots looked at, not in "+lies[2]);
+            h.assertTrue(level.getBlockState(base.offset(0,0,1)).getBlock() instanceof DoorBlock,"with the door that leads into it: "+level.getBlockState(base.offset(0,0,1)));
+            h.assertTrue(lies[1]*20<=land.size(),"and at most a twentieth of it came in any one tick: "+lies[1]+" of "+land.size());
+            h.succeed();
+        });
+    }
+
+    /**
+     * 0.4.835: a place goes up over many ticks, and the server may stop between two of them. The next start builds it from the beginning. What had
+     * been stood there by then comes back with its ground, and goes before the second building begins, or it would be there twice. In a place that
+     * stood already, and was being carved again by an operator's wish, whatever is there is left alone: it may be a reader's.
+     */
+    @GameTest(template="empty",batch="door_cut_short",timeoutTicks=24000)
+    public static void aPlaceAStopCutShortIsBuiltAgainAndHoldsNothingTwice(GameTestHelper h) {
+        var server=h.getLevel().getServer(); var place=LabyrinthPlace.WINCHESTER; var origin=new BlockPos(115000,80,115000); allButOne(server,origin,place);
+        var level=HouseTestLevel.get(server,NovelRooms.dimension(place)); var base=LabyrinthPlaces.base(origin,place);
+        kept=new NativeTestChunks(); kept.hold(level,net.minecraft.world.phys.AABB.of(LabyrinthPlaces.slotBounds(origin,place)));
+        var stood=new net.minecraft.world.entity.decoration.ArmorStand[1]; int[] part={0}; var floor=new net.minecraft.world.level.block.state.BlockState[1];
+        Runnable stand=()->{stood[0]=new net.minecraft.world.entity.decoration.ArmorStand(level,base.getX()+.5,base.getY(),base.getZ()-4.5); stood[0].setNoGravity(true); h.assertTrue(level.addFreshEntity(stood[0]),"something stands there");};
+        h.onEachTick(()->{
+            if(!kept.ready())return;
+            boolean done=LabyrinthBuilder.ensureBuilt(server); boolean atWork=LabyrinthBuilder.describePending().contains("(recorded)");
+            switch(part[0]){
+                case 0->{
+                    h.assertTrue(!done,"it is not built without having been seen half done"); if(!atWork)return;
+                    stand.run(); LabyrinthBuilder.clearAll(); part[0]++; // The server stops, and starts again.
+                }
+                case 1->{
+                    if(!done)return;
+                    h.assertTrue(stood[0].isRemoved(),"what the first building had stood there is gone from the second");
+                    h.assertTrue(LabyrinthData.get(server).door(place.entryDoorId())!=null,"and the place stands, with its doors");
+                    // Now it is carved again while the House stands, and the server stops half-way through that.
+                    var progress=allBut(origin,place); progress.putString("Begun",place.id());
+                    LabyrinthData.get(server).setState(LabyrinthBuilder.PROGRESS,progress); LabyrinthBuilder.clearAll();
+                    floor[0]=level.getBlockState(base.offset(0,-1,-4)); h.assertTrue(!floor[0].isAir()&&!floor[0].is(Blocks.WHITE_TERRACOTTA),"there is a floor: "+floor[0]);
+                    level.setBlock(base.offset(0,-1,-4),Blocks.WHITE_TERRACOTTA.defaultBlockState(),2); stand.run(); part[0]++;
+                }
+                case 2->{
+                    if(!done)return;
+                    h.assertTrue(level.getBlockState(base.offset(0,-1,-4))==floor[0],"that one is finished too, not left as the stop found it: "+level.getBlockState(base.offset(0,-1,-4)));
+                    h.assertTrue(!stood[0].isRemoved(),"and nothing in it that was there before is taken away");
+                    h.succeed();
+                }
+            }
+        });
+    }
+
+    /**
+     * 0.4.835: many a story makes its people once, writes down that it has, and never makes others. When a stop cuts the building short after that, the
+     * half-built place is cleared, and with the note left standing Harrigan's study would have stood empty for good: he and the two telephones had been
+     * in it. So what a building has written down is noted with it, saved with it, and taken back before it begins again.
+     */
+    @GameTest(template="empty",batch="door_cut_people",timeoutTicks=24000)
+    public static void whoeverABuildingHadMadeWhenItWasCutShortIsMadeAgain(GameTestHelper h) {
+        var server=h.getLevel().getServer(); var place=LabyrinthPlace.HARRIGAN; var origin=new BlockPos(117000,80,117000); allButOne(server,origin,place);
+        var level=HouseTestLevel.get(server,NovelRooms.dimension(place)); var slot=net.minecraft.world.phys.AABB.of(LabyrinthPlaces.slotBounds(origin,place));
+        kept=new NativeTestChunks(); kept.hold(level,slot);
+        java.util.function.Supplier<List<String>> study=()->level.getEntities((net.minecraft.world.entity.Entity)null,slot,e->e instanceof LiteraryActor||e instanceof net.minecraft.world.entity.decoration.ItemFrame).stream()
+                .map(e->e instanceof net.minecraft.world.entity.decoration.ItemFrame frame?frame.getItem().getItem().toString():"somebody").sorted().toList();
+        var first=new ArrayList<String>();
+        h.onEachTick(()->{
+            if(!kept.ready())return;
+            boolean done=LabyrinthBuilder.ensureBuilt(server);
+            if(first.isEmpty()){
+                h.assertTrue(!done,"it is not built without having been seen half done"); first.addAll(study.get()); if(first.isEmpty())return;
+                h.assertTrue(first.size()==3&&first.contains("somebody"),"Harrigan and the two telephones are in the study: "+first);
+                // The server stops, and starts again with what it has saved.
+                LabyrinthBuilder.clearAll();
+                server.overworld().getDataStorage().set("the_oldest_house_labyrinth",LabyrinthData.FACTORY.deserializer().apply(LabyrinthData.get(server).save(new net.minecraft.nbt.CompoundTag(),server.registryAccess()),server.registryAccess()));
+                return;
+            }
+            if(!done)return;
+            h.assertTrue(study.get().equals(first),"they are in it again, once each: "+study.get()+", and were "+first);
+            h.succeed();
+        });
+    }
+
+    /**
+     * 0.4.835: the explorer's arrow on a hall's floor goes into the same list as the chalk of the readers. A hall that is built again, because a stop cut its
+     * first building short, takes back what that building had written down and nothing else: what a reader drew meanwhile is still theirs to rub out.
+     */
+    @GameTest(template="empty",batch="door_chalk",timeoutTicks=2400)
+    public static void aHallThatIsBuiltAgainForgetsNoReadersChalk(GameTestHelper h) {
+        var server=h.getLevel().getServer(); var origin=new BlockPos(118000,80,118000); var place=LabyrinthPlace.BENT_HALL; allButOne(server,origin,place);
+        var level=HouseTestLevel.get(server,HouseDimensions.INTERIOR); var base=LabyrinthPlaces.base(origin,place); hold(level,base,place);
+        var data=LabyrinthData.get(server); var before=new net.minecraft.nbt.CompoundTag(); var slot=LabyrinthPlaces.slotBounds(origin,place);
+        player=NativeTestPlayers.survival(h,"hall_chalk"); player.teleportTo(level,base.getX()+.5,base.getY(),base.getZ()+3.5,180,0); // The vestibule before its door.
+        java.util.function.IntSupplier arrows=()->(int)data.state("navigation_marks").getList("Marks",10).stream().filter(mark->slot.isInside(BlockPos.of(((net.minecraft.nbt.CompoundTag)mark).getLong("Pos")))).count();
+        data.noting(before,()->LabyrinthBuilder.buildOne(server,place)); int drawn=arrows.getAsInt();
+        h.assertTrue(drawn>0,"the explorer has left an arrow in the hall");
+        var theirs=player.blockPosition().above(40); // High over the hall, where nothing of it is.
+        NavigationAids.remember(level,theirs,player.getUUID(),true);
+        LabyrinthBuilder.sweep(level,base,place,slot,before); LabyrinthBuilder.buildOne(server,place);
+        h.assertTrue(NavigationAids.erase(player,theirs),"the mark a reader drew while the hall was being built is still theirs to rub out");
+        h.assertTrue(arrows.getAsInt()==drawn,"and the explorer's stand in the list once: "+arrows.getAsInt()+", and were "+drawn); h.succeed();
+    }
+
+    /** 0.4.835: a maze is laid from a plan now like most of the House, and the corners where its walls end are furnished once the plan has run. */
+    @GameTest(template="empty",batch="door_maze",timeoutTicks=2400)
+    public static void theCornersOfAMazeAreFurnished(GameTestHelper h) {
+        var server=h.getLevel().getServer(); var origin=new BlockPos(116000,80,116000); allButOne(server,origin,LabyrinthPlace.GRAY_CORRIDOR);
+        var level=HouseTestLevel.get(server,HouseDimensions.INTERIOR); int corners=0;
+        for(var maze:List.of(LabyrinthPlace.GRAY_CORRIDOR,LabyrinthPlace.FOLDED_MAZE,LabyrinthPlace.DEEP_MAZE,LabyrinthPlace.ABYSS_MAZE)){
+            var base=LabyrinthPlaces.base(origin,maze); hold(level,base,maze); h.assertTrue(LabyrinthBuilder.buildOne(server,maze),maze+" is built");
+            for(var corner:LabyrinthDomestic.mazeFragments(maze,LabyrinthMaze.layout(server,maze))){
+                var at=switch(corner.room()){case DINING->corner.back(); case LAUNDRY->corner.back().relative(corner.into().getCounterClockWise()); default->null;};
+                if(at==null)continue;
+                corners++; var stands=level.getBlockState(base.offset(at));
+                h.assertTrue(stands.getBlock() instanceof HouseholdFurnitureBlock,"in "+maze+" the "+corner.room()+" has more than planks for furniture: "+stands);
+            }
+        }
+        h.assertTrue(corners>0,"some corner of the four mazes is a laundry or has a table"); h.succeed();
+    }
+
+    private static List<net.minecraft.world.level.block.state.BlockState> states(ServerLevel level, BlockPos low, BlockPos high) {
+        var out=new ArrayList<net.minecraft.world.level.block.state.BlockState>(); for(var at:BlockPos.betweenClosed(low,high))out.add(level.getBlockState(at)); return out;
+    }
+    /** How many blocks of the two are not the same, and what the first few of them are. */
+    private static String apart(List<net.minecraft.world.level.block.state.BlockState> one, List<net.minecraft.world.level.block.state.BlockState> two) {
+        var differ=java.util.stream.IntStream.range(0,one.size()).filter(i->one.get(i)!=two.get(i)).boxed().toList();
+        return differ.isEmpty()?"none":differ.size()+" ("+String.join("; ",differ.stream().limit(3).map(i->one.get(i)+" and "+two.get(i)).toList())+")";
+    }
+
+    /**
+     * 0.4.835: what goes over a scene once its builder is through with it (its lamps, whatever would fall, the woods at its edge, what grows, the
+     * furniture of its rooms) had all come in the one tick after its last slice, up to half a second of it. It is written down now like the scene
+     * itself, which changes nothing yet, runs in slices, and leaves what it left when it was done at once.
+     */
+    @GameTest(template="empty",batch="door_finish",timeoutTicks=2400)
+    public static void theFinishingPassesAreWrittenDownLikeTheSceneItself(GameTestHelper h) {
+        var server=h.getLevel().getServer(); var origin=new BlockPos(114000,80,114000); allButOne(server,origin,LabyrinthPlace.WAY_OUT);
+        for(var place:List.of(LabyrinthPlace.HILL_NURSERY,LabyrinthPlace.HOLY_RABBIT)){
+            var level=HouseTestLevel.get(server,NovelRooms.dimension(place)); var base=LabyrinthPlaces.base(origin,place); hold(level,base,place);
+            var r=place.room(); var low=base.offset(r.minX()-14,r.minY()-6,r.minZ()-14); var high=base.offset(r.maxX()+14,r.maxY()+14,r.maxZ()+20);
+            Runnable author=()->{
+                for(var body:level.getEntities((net.minecraft.world.entity.Entity)null,net.minecraft.world.phys.AABB.encapsulatingFullBlocks(low,high)))body.discard();
+                BuildBlocks.whole(level,()->BuildBlocks.box(level,low,high,Blocks.AIR.defaultBlockState(),18));
+                LabyrinthBuilder.prefillGameTest(level,origin,place); ScenePolish.forget(server,origin,place);
+                BuildBlocks.whole(level,()->LabyrinthBuilder.author(server,level,base,place));
+            };
+            author.run(); ScenePolish.polishOnce(level,origin,place); var once=states(level,low,high);
+            author.run(); var bare=states(level,low,high); h.assertTrue(!bare.equals(once),place+" has something done to it");
+            BuildBlocks.record(level,()->ScenePolish.apply(level,base,place));
+            var early=apart(bare,states(level,low,high)); h.assertTrue(early.equals("none"),"writing down what goes over "+place+" changes nothing of it yet: "+early);
+            plan=BuildBlocks.record(level,()->ScenePolish.polishOnce(level,origin,place));
+            early=apart(bare,states(level,low,high)); h.assertTrue(early.equals("none"),"nor does all that comes after its builder: "+early);
+            int slices=1; while(!plan.tick())slices++;
+            h.assertTrue(slices>1,place+" is not finished in one slice");
+            var end=apart(once,states(level,low,high)); h.assertTrue(end.equals("none"),place+" stands as it does when all is done at once: "+end);
+            h.assertTrue(SceneCraft.done(server,origin,place),place+" is known to be composed");
+        }
+        h.succeed();
+    }
 
     /**
      * 0.4.586 (owner: "grass isn't rendering/behaving correctly in the in-the-tall grass vignette"): the county road built as the
@@ -135,6 +331,29 @@ public final class HallwayCarveTests {
             h.assertTrue(fresh.tick()&&level.getBlockState(at).is(Blocks.STONE)&&level.getBlockState(at.above()).is(Blocks.STONE)&&level.getBlockState(at.above(2)).is(Blocks.STONE),"and the build starts over from its first command");
             for(int y=0;y<3;y++)level.setBlock(at.above(y),air,3);
         }
+        h.succeed();
+    }
+
+    /**
+     * 0.4.835: a scene in parts is worked out piece by piece, and a piece may go by what the ones before it drew by chance. Nobody knows that any more
+     * after a stop. Taken up where it stood, the second piece here would come out as the first had; so the plan is gone through from the beginning.
+     */
+    @GameTest(template="empty",batch="door_boundary",timeoutTicks=100)
+    public static void aSceneInPartsIsGoneThroughFromTheBeginningAfterAStop(GameTestHelper h) {
+        var level=h.getLevel();var at=h.absolutePos(new BlockPos(1,2,1));var kinds=List.of(Blocks.STONE,Blocks.DIRT,Blocks.OAK_PLANKS,Blocks.BRICKS,Blocks.GLASS);
+        java.util.function.Supplier<BuildBlocks.Plan> scene=()->{
+            var chance=new java.util.Random(1);
+            return BuildBlocks.record(level,()->BuildBlocks.parts(level,0,2,1,y->BuildBlocks.set(level,at.above(y),kinds.get(chance.nextInt(kinds.size())).defaultBlockState(),3)));
+        };
+        java.util.function.Supplier<List<net.minecraft.world.level.block.Block>> stands=()->java.util.stream.IntStream.range(0,3).mapToObj(y->level.getBlockState(at.above(y)).getBlock()).toList();
+        h.assertTrue(scene.get().tick(),"the scene is laid without a stop");var whole=stands.get();
+        h.assertTrue(whole.stream().distinct().count()==3&&!whole.contains(Blocks.AIR),"each of its pieces came out otherwise: "+whole);
+        for(int y=1;y<3;y++)level.setBlock(at.above(y),Blocks.AIR.defaultBlockState(),3);
+        var again=scene.get();var left=again.checkpoint();left.putInt("Cursor",1); // The server had stopped after the first of the three.
+        boolean taken=again.resume(left);
+        h.assertTrue(again.tick()&&stands.get().equals(whole),"after a stop it comes out as it would have without one: "+stands.get()+", not "+whole);
+        h.assertTrue(!taken,"and whoever builds it is told that it starts over");
+        for(int y=0;y<3;y++)level.setBlock(at.above(y),Blocks.AIR.defaultBlockState(),3);
         h.succeed();
     }
 

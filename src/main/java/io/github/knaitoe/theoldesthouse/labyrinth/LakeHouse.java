@@ -100,13 +100,24 @@ public final class LakeHouse {
     }
 
     public static void build(ServerLevel l,BlockPos b){
-        var s=new Site(l,b);
-        land(s);culvert(s);LakeHouseLanding.boathouse(s);LakeHouseLanding.dock(s);LakeHouseLanding.beach(s);house(s);LakeHouseLanding.raft(s);LakeHouseShore.grow(l,b);LakeHouseInterior.build(l,b);
-        // Fences, walls and panes take their joins from what was actually built around them.
-        BuildBlocks.after(l,()->{for(var at:s.connect){var st=l.getBlockState(at);var joined=Block.updateFromNeighbourShapes(st,l,at);if(!joined.equals(st))l.setBlock(at,joined,Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);}});
+        shore(l,b);piece(l,b,LakeHouse::house);piece(l,b,LakeHouseLanding::raft);LakeHouseShore.grow(l,b);BuildBlocks.part(l,()->LakeHouseInterior.build(l,b));
+    }
+    /** The land and its two lakes, the culvert between them, and what stands on the near shore. */
+    private static void shore(ServerLevel l,BlockPos b){
+        BuildBlocks.parts(l,MIN_X,MAX_X,8,x->land(new Site(l,b),x));
+        piece(l,b,LakeHouse::culvert);piece(l,b,LakeHouseLanding::boathouse);piece(l,b,LakeHouseLanding::dock);piece(l,b,LakeHouseLanding::beach);
+    }
+    /** A piece of the scene for itself. Its fences, walls and panes take their joins from what was actually built around them. */
+    private static void piece(ServerLevel l,BlockPos b,java.util.function.Consumer<Site> author){
+        BuildBlocks.part(l,()->{var s=new Site(l,b);author.accept(s);
+            BuildBlocks.after(l,()->{for(var at:s.connect){var st=l.getBlockState(at);var joined=Block.updateFromNeighbourShapes(st,l,at);if(!joined.equals(st))l.setBlock(at,joined,Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);}});});
     }
 
-    public static void buildEmpty(ServerLevel l,BlockPos b){var r=PLACE.room();for(int x=r.minX();x<=r.maxX();x++)for(int z=r.minZ();z<=r.maxZ();z++)for(int y=r.minY();y<=r.maxY();y++)BuildBlocks.set(l,b.offset(x,y,z),Blocks.AIR.defaultBlockState(),F);var s=new Site(l,b);land(s);culvert(s);LakeHouseLanding.boathouse(s);LakeHouseLanding.dock(s);LakeHouseLanding.beach(s);LakeHouseShore.grow(l,b);LiteraryRooms.paper(l,b,SOURCE,LiteraryTexts.source(PLACE),LiteraryRooms.holder(PLACE));LiteraryRooms.prop(l,b,ACCOUNT,LiteraryPropBlock.Kind.LEDGER,Direction.SOUTH);LabyrinthBuilder.entrance(l,b,LakeHouseRegistry.SIDING.get().defaultBlockState(),LakeHouseRegistry.DOCK.get().defaultBlockState(),Blocks.SPRUCE_PLANKS.defaultBlockState());LabyrinthBuilder.doors(l,b,LabyrinthPlace.LAKE_HOUSE_EMPTY);NovelRooms.safeApproach(l,b);}
+    public static void buildEmpty(ServerLevel l,BlockPos b){
+        var r=PLACE.room();BuildBlocks.box(l,b.offset(r.minX(),r.minY(),r.minZ()),b.offset(r.maxX(),r.maxY(),r.maxZ()),Blocks.AIR.defaultBlockState(),F);
+        shore(l,b);LakeHouseShore.grow(l,b);
+        BuildBlocks.then(l,()->{LiteraryRooms.paper(l,b,SOURCE,LiteraryTexts.source(PLACE),LiteraryRooms.holder(PLACE));LiteraryRooms.prop(l,b,ACCOUNT,LiteraryPropBlock.Kind.LEDGER,Direction.SOUTH);LabyrinthBuilder.entrance(l,b,LakeHouseRegistry.SIDING.get().defaultBlockState(),LakeHouseRegistry.DOCK.get().defaultBlockState(),Blocks.SPRUCE_PLANKS.defaultBlockState());LabyrinthBuilder.doors(l,b,LabyrinthPlace.LAKE_HOUSE_EMPTY);NovelRooms.safeApproach(l,b);});
+    }
 
     /** The lowest water in a column, or none: the culvert's channel, then either lake. */
     static int lowestWater(int x,int z){
@@ -123,8 +134,8 @@ public final class LakeHouse {
     }
 
     /** Ground, the two lakes and their beds. Water is only ever laid where solid ground holds it in, sides and all. */
-    private static void land(Site s){
-        for(int x=MIN_X;x<=MAX_X;x++)for(int z=MIN_Z;z<=0;z++){
+    private static void land(Site s,int x){
+        for(int z=MIN_Z;z<=0;z++){
             if(channel(x,z))continue;
             if(clearLake(x,z)&&!embankment(x,z)){
                 int bed=clearBed(x,z);

@@ -78,7 +78,7 @@ public final class YardWind {
         // The poplars, close-set, their crowns one screen from the ground up.
         for(int z=-13;z<=-5;z+=2)box(l,b,SHELTER_X,0,z,SHELTER_X,8,z,Blocks.BIRCH_LOG.defaultBlockState());
         var crown=Blocks.BIRCH_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true);
-        for(int z=-14;z<=-4;z++)for(int y=1;y<=9;y++)if(l.getBlockState(b.offset(SHELTER_X,y,z)).isAir())put(l,b,SHELTER_X,y,z,crown);
+        for(int z=-14;z<=-4;z++)for(int y=1;y<=9;y++)if(YardRooms.at(l,b,SHELTER_X,y,z).isAir())put(l,b,SHELTER_X,y,z,crown);
         for(int z=-13;z<=-5;z++)for(int y=4;y<=9;y++)put(l,b,SHELTER_X-1,y,z,crown);
         // 0.4.827: two boughs to a trunk, at other heights than on the next one; four in a column had read as a plank.
         for(int z=-13;z<=-5;z+=2)for(int y=5;y<=8;y++)if((y+(z+13)/2)%2!=0)put(l,b,SHELTER_X+1,y,z,TruantFittingBlock.of(TruantFittingBlock.Kind.BOUGH,Direction.EAST,0));
@@ -91,7 +91,7 @@ public final class YardWind {
         for(int x:new int[]{4,6})for(int z=-30;z<=-12;z++){put(l,b,x,0,z,air);put(l,b,x,-1,z,air);put(l,b,x,-2,z,Blocks.MUD.defaultBlockState());}
         LabyrinthBuilder.entrance(l,b,Blocks.SPRUCE_PLANKS.defaultBlockState(),Blocks.GRASS_BLOCK.defaultBlockState(),Blocks.SPRUCE_SLAB.defaultBlockState());
         LabyrinthBuilder.doors(l,b,PLACE);
-        var s=state(l);s.putLong("Clock",0);s.putInt("Gusts",0);s.putInt("Drawn",-1);save(l,s);
+        BuildBlocks.after(l,()->{var s=state(l);s.putLong("Clock",0);s.putInt("Gusts",0);s.putInt("Drawn",-1);save(l,s);});
     }
     static void leanTo(ServerLevel l,BlockPos b){
         for(int z:WALL_Z)box(l,b,SHELTER_X,0,z,SHELTER_X,2,z,Blocks.SPRUCE_PLANKS.defaultBlockState());

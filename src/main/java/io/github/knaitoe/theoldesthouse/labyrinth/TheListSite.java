@@ -135,33 +135,16 @@ public final class TheListSite {
     public static void build(ServerLevel l,BlockPos b){
         box(l,b,WEST,-6,NORTH,EAST,14,SOUTH,AIR);
         box(l,b,WEST,-4,NORTH,EAST,-2,SOUTH,mat("dirt"));
-        cotton(l,b);
-        streets(l,b);
-        lots(l,b);
-        house(l,b);
-        yard(l,b);
-        shop(l,b);
-        neighbors(l,b);
-        amberHouse(l,b);
-        yards(l,b);
-        school(l,b);
-        main(l,b);
-        driveIn(l,b);
-        tracks(l,b);
-        gin(l,b);
-        seedHouse(l,b);
-        tower(l,b);
-        playa(l,b);
-        poles(l,b);
-        mesquite(l,b);
-        pasture(l,b);
+        BuildBlocks.parts(l,WEST,EAST,16,x->cotton(l,b,x));
+        BuildBlocks.parts(l,()->streets(l,b),()->lots(l,b),()->house(l,b),()->yard(l,b),()->shop(l,b),()->neighbors(l,b),()->amberHouse(l,b),()->yards(l,b),()->school(l,b),
+                ()->main(l,b),()->driveIn(l,b),()->tracks(l,b),()->gin(l,b),()->seedHouse(l,b),()->tower(l,b),()->playa(l,b),()->poles(l,b),()->mesquite(l,b),()->pasture(l,b));
     }
 
     // ------------------------------------------------------------------------------------------------ the ground
     /** Cotton over everything first, in rows running north and south with furrows between, open and white; a plant shorter here, one
      * leaning over at a row's end, bare stalks where it was picked. Everything else is laid over it. */
-    static void cotton(ServerLevel l,BlockPos b){
-        for(int x=WEST;x<=EAST;x++)for(int z=NORTH;z<=SOUTH;z++){
+    static void cotton(ServerLevel l,BlockPos b,int x){
+        for(int z=NORTH;z<=SOUTH;z++){
             set(l,b,x,-1,z,mat("soil"));
             set(l,b,x,0,z,cottonAt(x,z));
         }

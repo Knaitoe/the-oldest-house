@@ -60,14 +60,11 @@ public final class ProofrockTown {
         fill(-HALF,-13,NORTH,HALF,-13,0,Blocks.DEEPSLATE);
         fill(-HALF,-12,NORTH,HALF,-5,0,Blocks.STONE);
         fill(-HALF,-4,NORTH,HALF,-2,0,Blocks.DIRT);
-        ground();
-        for(int x=-HALF+1;x<HALF;x++)for(int z=NORTH+1;z<0;z++)if(water(x,z)){int top=bed(x,z);
-            set(x,top,z,top<=-10?(hash(x,z)%5==0?Blocks.CLAY:Blocks.GRAVEL):Blocks.SAND);
-            if(top<-1)fill(x,top+1,z,x,-1,z,Blocks.WATER);}
-        roads();forest();
-        shopsWest();shopsEast();houses();garage();motel();green();beach();mountains();
-        IndianLakeHigh.build(l,b);
-        drowned();
+        BuildBlocks.part(l,this::ground);BuildBlocks.parts(l,-HALF+1,HALF-1,24,this::lake);
+        BuildBlocks.parts(l,this::roads,this::forest,this::shopsWest,this::shopsEast,this::houses,this::garage,this::motel,this::green,this::beach,this::mountains,
+                ()->IndianLakeHigh.build(l,b),this::drowned,this::lastly);
+    }
+    private void lastly(){
         // Shop awnings and the lane's lawn are authored after the roads. Install
         // the complete fitted lamps last so neither replaces a section of a post.
         for(var e:streetlights(b).entrySet())BuildBlocks.set(l,e.getKey(),e.getValue(),F);
@@ -75,6 +72,12 @@ public final class ProofrockTown {
         LabyrinthBuilder.entrance(l,b,Blocks.BLACK_CONCRETE.defaultBlockState(),Blocks.COARSE_DIRT.defaultBlockState(),Blocks.BLACK_CONCRETE.defaultBlockState());
         LabyrinthBuilder.doors(l,b,LabyrinthPlace.DROWNED_TOWN);
         NovelRooms.safeApproach(l,b);
+    }
+    /** The lake's bed and its water, in one row of columns. */
+    private void lake(int x){
+        for(int z=NORTH+1;z<0;z++)if(water(x,z)){int top=bed(x,z);
+            set(x,top,z,top<=-10?(hash(x,z)%5==0?Blocks.CLAY:Blocks.GRAVEL):Blocks.SAND);
+            if(top<-1)fill(x,top+1,z,x,-1,z,Blocks.WATER);}
     }
     /** Top-layer materials on land. Grass only where a reader can stand safely, and only where it is meant to be. */
     private void ground(){

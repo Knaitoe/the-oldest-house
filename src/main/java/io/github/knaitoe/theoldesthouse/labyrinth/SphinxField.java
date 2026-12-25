@@ -72,9 +72,9 @@ public final class SphinxField {
     public static BlockPos jib(){return new BlockPos(LANE_X-1,0,ROAD_Z0-1);}
     static final String[] WHERE={"at the left gate","at the middle gate","at the right gate"};
 
-    static void set(ServerLevel l,BlockPos b,BlockPos at,BlockState s){l.setBlock(b.offset(at),s,FLAGS);}
-    static void set(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){l.setBlock(b.offset(x,y,z),s,FLAGS);}
-    static void box(ServerLevel l,BlockPos b,int x0,int y0,int z0,int x1,int y1,int z1,BlockState s){Sphinx.box(l,b,x0,y0,z0,x1,y1,z1,s);}
+    static void set(ServerLevel l,BlockPos b,BlockPos at,BlockState s){BuildBlocks.exact(l,b.offset(at),s,FLAGS);}
+    static void set(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){BuildBlocks.exact(l,b.offset(x,y,z),s,FLAGS);}
+    static void box(ServerLevel l,BlockPos b,int x0,int y0,int z0,int x1,int y1,int z1,BlockState s){BuildBlocks.exact(l,b.offset(x0,y0,z0),b.offset(x1,y1,z1),s,FLAGS);}
     static void corn(ServerLevel l,BlockPos b,int x,int z){
         var f=Direction.from2DDataValue(Math.floorMod(x*7+z*13,4));
         set(l,b,x,0,z,StateRouteBlock.of(StateRouteBlock.Kind.CORN,f));set(l,b,x,1,z,StateRouteBlock.of(StateRouteBlock.Kind.CORN,f,1));
@@ -146,9 +146,9 @@ public final class SphinxField {
         // At the lane's end, the side of a shed with a door in it, its eave over the door.
         box(l,b,13,0,DOOR_Z,16,3,DOOR_Z,clapboard);box(l,b,13,4,DOOR_Z+1,16,4,DOOR_Z+1,Blocks.DARK_OAK_SLAB.defaultBlockState());
         set(l,b,LANE_X+1,2,DOOR_Z+1,YardBlock.of(YardBlock.Kind.BULB,Direction.SOUTH,0));
-        r.remove("Provoked");r.remove("Emerged");r.remove("Pulled");r.putInt("Warned",0);for(int i=0;i<3;i++)r.remove(peek(i));room(l,r);
         LabyrinthBuilder.entrance(l,b,clapboard,grass,Blocks.DARK_OAK_SLAB.defaultBlockState());
         LabyrinthBuilder.doors(l,b,PLACE);
+        BuildBlocks.after(l,()->{var now=room(l);now.remove("Provoked");now.remove("Emerged");now.remove("Pulled");now.putInt("Warned",0);for(int i=0;i<3;i++)now.remove(peek(i));room(l,now);});
     }
     public static boolean gateOpen(ServerLevel l,BlockPos b,int i){var s=l.getBlockState(b.offset(gate(i)));return s.getBlock() instanceof FenceGateBlock&&s.getValue(FenceGateBlock.OPEN);}
     public static int soilStage(ServerLevel l,BlockPos b,int i){var s=l.getBlockState(b.offset(soil(i)));return SphinxBlock.is(s,SOIL)?s.getValue(SphinxBlock.STAGE):-1;}

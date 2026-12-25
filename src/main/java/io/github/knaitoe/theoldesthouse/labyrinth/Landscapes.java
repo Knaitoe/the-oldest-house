@@ -24,7 +24,7 @@ public final class Landscapes {
     static void apply(ServerLevel level, BlockPos base, LabyrinthPlace place) {
         switch (place) {
             case PLAIN -> plain(level, base);
-            case BARN_WELL -> barnForest(level, base);
+            case BARN_WELL -> BuildBlocks.part(level, () -> barnForest(level, base));
             default -> {}
         }
     }
@@ -50,8 +50,8 @@ public final class Landscapes {
         return Math.floorMod((x * 73856093) ^ (z * 19349663) ^ (seed * 83492791), 1 << 20);
     }
 
-    private static void set(ServerLevel l, BlockPos b, int x, int y, int z, BlockState state) { l.setBlock(b.offset(x, y, z), state, F); }
-    private static BlockState get(ServerLevel l, BlockPos b, int x, int y, int z) { return l.getBlockState(b.offset(x, y, z)); }
+    private static void set(ServerLevel l, BlockPos b, int x, int y, int z, BlockState state) { BuildBlocks.set(l, b.offset(x, y, z), state, F); }
+    private static BlockState get(ServerLevel l, BlockPos b, int x, int y, int z) { return BuildBlocks.state(l, b.offset(x, y, z)); }
 
     private static void removeBarriers(ServerLevel l, BlockPos b, int x0, int x1, int y0, int y1, int z0, int z1) {
         for (int x = x0; x <= x1; x++) for (int y = y0; y <= y1; y++) for (int z = z0; z <= z1; z++)
@@ -65,9 +65,16 @@ public final class Landscapes {
     public static final int PLAIN_HALF_WIDTH = 22, PLAIN_FAR = -64;
 
     static void plain(ServerLevel l, BlockPos b) {
-        removeBarriers(l, b, -31, 31, 0, 17, -66, 1);
+        BuildBlocks.part(l, () -> removeBarriers(l, b, -31, 31, 0, 17, -66, 1));
+        BuildBlocks.parts(l, -46, 46, 3, x -> dunes(l, b, x));
+        // 0.4.287: the Sahel's red qoz rather than the Sahara's pale sand, in the same shapes (docs/PLAIN_SAHEL_0_4_287.md).
+        PlainSahel.dress(l, b);
+    }
+
+    /** One row of the plain's land, from beyond the figure to behind the shed. */
+    private static void dunes(ServerLevel l, BlockPos b, int x) {
         BlockState sand = Blocks.SAND.defaultBlockState(), stone = Blocks.SANDSTONE.defaultBlockState();
-        for (int x = -46; x <= 46; x++) for (int z = -180; z <= 16; z++) {
+        for (int z = -180; z <= 16; z++) {
             int ax = Math.abs(x);
             // Past the ravine the open ground runs on beyond the haze, so the figure's horizon has no edge.
             if (ax <= PLAIN_HALF_WIDTH && z < -72) {
@@ -104,8 +111,6 @@ public final class Landscapes {
             }
             if (h > 0 && hash(x, z, 3) % 23 == 0 && get(l, b, x, h, z).isAir()) set(l, b, x, h, z, Blocks.DEAD_BUSH.defaultBlockState());
         }
-        // 0.4.287: the Sahel's red qoz rather than the Sahara's pale sand, in the same shapes (docs/PLAIN_SAHEL_0_4_287.md).
-        PlainSahel.dress(l, b);
     }
 
     private static boolean dune(BlockState st) {

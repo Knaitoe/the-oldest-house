@@ -235,23 +235,16 @@ public final class KingSite {
     private static final BlockState AIR=Blocks.AIR.defaultBlockState();
 
     public static void build(ServerLevel l,BlockPos b){
-        country(l,b);
-        house(l,b);
-        room(l,b,false);
-        room(l,b,true);
-        board(l,b);
-        wood(l,b);
-        rattle(l,b);
-        hillside(l,b);
-        carriage(l,b);
-        mushroom(l,b);
-        drawnBridge(l,b);
-        court(l,b);
+        BuildBlocks.parts(l,()->country(l,b),()->house(l,b),()->room(l,b,false),()->room(l,b,true),()->board(l,b),()->wood(l,b),()->rattle(l,b),()->hillside(l,b),
+                ()->carriage(l,b),()->mushroom(l,b),()->drawnBridge(l,b),()->court(l,b),()->catTree(l,b),()->forest(l,b),()->laid(l,b));
+    }
+    private static void catTree(ServerLevel l,BlockPos b){
         tree(l,b,CAT_TREE.getX(),CAT_TREE.getZ(),6,2);
         set(l,b,CAT_BOUGH.getX(),CAT_BOUGH.getY(),CAT_BOUGH.getZ(),KingRegistry.country("bough",ruled(CAT_BOUGH.getX(),CAT_BOUGH.getZ())));
         set(l,b,CAT_BOUGH.getX(),CAT_BOUGH.getY()+1,CAT_BOUGH.getZ(),Blocks.AIR.defaultBlockState());set(l,b,CAT_BOUGH.getX(),CAT_BOUGH.getY()+2,CAT_BOUGH.getZ(),Blocks.AIR.defaultBlockState());
-        forest(l,b);
-        // 0.4.644: a peg on every square from the second, and the glass table by the road on the hill's square.
+    }
+    /** 0.4.644: a peg on every square from the second, and the glass table by the road on the hill's square; and the feast. */
+    private static void laid(ServerLevel l,BlockPos b){
         for(int r=2;r<=RANKS;r++)set(l,b,peg(r),KingBlock.of(KingBlock.Kind.PEG,Direction.NORTH));
         set(l,b,GLASS_TABLE,KingBlock.of(KingBlock.Kind.GLASS_TABLE,Direction.WEST));
         feast(l,b,false);
@@ -324,12 +317,12 @@ public final class KingSite {
     // ------------------------------------------------------------------------------------------------ the country round the strip
     static void country(ServerLevel l,BlockPos b){
         int far=rankFar(RANKS)-8;
-        for(int x=-COUNTRY;x<=COUNTRY;x++)for(int z=far;z<=0;z++){
+        BuildBlocks.box(l,b.offset(-COUNTRY,0,far),b.offset(COUNTRY,8,0),AIR,F);
+        BuildBlocks.parts(l,-COUNTRY,COUNTRY,12,x->{for(int z=far;z<=0;z++){
             boolean r=ruled(x,z);
             set(l,b,x,-3,z,KingRegistry.country("soil",r));set(l,b,x,-2,z,KingRegistry.country("soil",r));
             set(l,b,x,-1,z,KingRegistry.country(((x>>3)+(z>>3)&1)==0?"turf_light":"turf_dark",r));
-            for(int y=0;y<=8;y++)set(l,b,x,y,z,AIR);
-        }
+        }});
         // The land beyond the eighth rank is a low ruled hedge, as far as the country goes: the end of the board.
         for(int x=-COUNTRY;x<=COUNTRY;x++)for(int y=0;y<=1;y++)set(l,b,x,y,far,KingRegistry.country("hedge",true));
         for(int z=far;z<=0;z++)for(int y=0;y<=1;y++){set(l,b,-COUNTRY,y,z,KingRegistry.country("hedge",true));set(l,b,COUNTRY,y,z,KingRegistry.country("hedge",true));}

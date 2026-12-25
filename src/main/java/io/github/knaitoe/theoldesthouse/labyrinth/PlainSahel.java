@@ -28,21 +28,23 @@ final class PlainSahel {
     private PlainSahel(){}
     private static final int F=LabyrinthBuilder.flags();
 
-    private static BlockState get(ServerLevel l,BlockPos b,int x,int y,int z){return l.getBlockState(b.offset(x,y,z));}
-    private static void set(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){l.setBlock(b.offset(x,y,z),s,F);}
+    private static BlockState get(ServerLevel l,BlockPos b,int x,int y,int z){return BuildBlocks.state(l,b.offset(x,y,z));}
+    private static void set(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){BuildBlocks.exact(l,b.offset(x,y,z),s,F);}
     private static boolean air(ServerLevel l,BlockPos b,int x,int y,int z){return get(l,b,x,y,z).isAir();}
 
     static void dress(ServerLevel l,BlockPos b){
-        redden(l,b);
-        ground(l,b);
-        for(int[] m:MOUNDS)mound(l,b,m[0],m[1],m[2]);
-        thornTree(l,b,-14,-31,5,1);
-        thornTree(l,b,16,-13,4,3);
+        BuildBlocks.parts(l,-46,46,6,x->redden(l,b,x));
+        BuildBlocks.part(l,()->{
+            ground(l,b);
+            for(int[] m:MOUNDS)mound(l,b,m[0],m[1],m[2]);
+            thornTree(l,b,-14,-31,5,1);
+            thornTree(l,b,16,-13,4,3);
+        });
     }
 
-    /** The plain's sand and sandstone, wherever the landscape laid it, in the same shapes, as red; the entry's vestibule is left as the door copies it. */
-    static void redden(ServerLevel l,BlockPos b){
-        for(int x=-46;x<=46;x++)for(int z=-180;z<=16;z++)for(int y=-6;y<=12;y++){
+    /** A row of the plain's sand and sandstone, wherever the landscape laid it, in the same shapes, as red; the entry's vestibule is left as the door copies it. */
+    private static void redden(ServerLevel l,BlockPos b,int x){
+        for(int z=-180;z<=16;z++)for(int y=-6;y<=12;y++){
             if(Math.abs(x)<=10&&z>=0)continue;
             var s=get(l,b,x,y,z);BlockState next=null;
             if(s.is(Blocks.SAND))next=Blocks.RED_SAND.defaultBlockState();

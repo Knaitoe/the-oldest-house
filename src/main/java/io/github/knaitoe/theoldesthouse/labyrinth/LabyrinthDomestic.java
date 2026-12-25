@@ -210,7 +210,7 @@ public final class LabyrinthDomestic {
             // If already furnished, or changed by an explorer, leave these exact recesses alone.
             boolean untouched = true;
             for (int side = -1; side <= 1; side++) {
-                BlockState state = level.getBlockState(base.offset(back.relative(along, side)));
+                BlockState state = BuildBlocks.state(level, base.offset(back.relative(along, side)));
                 if (!state.is(Blocks.LIGHT_GRAY_TERRACOTTA) && !state.is(Blocks.WHITE_TERRACOTTA)) untouched = false;
             }
             if (!untouched) continue;
@@ -238,9 +238,9 @@ public final class LabyrinthDomestic {
     }
 
     private static void replace(ServerLevel level, BlockPos pos, Block from, BlockState to) {
-        if (level.getBlockState(pos).is(from)) set(level, pos, to);
+        if (BuildBlocks.state(level, pos).is(from)) set(level, pos, to);
     }
     private static void set(ServerLevel level, BlockPos pos, BlockState state) {
-        level.setBlock(pos, state, LabyrinthBuilder.flags());
+        BuildBlocks.set(level, pos, state, LabyrinthBuilder.flags());
     }
 }

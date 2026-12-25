@@ -165,12 +165,19 @@ public final class BorrascaRooms {
         var tree=tree(b);var ridge=ridge(b);var depot=depot(b);
         box(l,b,-44,-5,HEAD,44,TOP,2,Blocks.AIR);box(l,b,-44,-5,HEAD,44,-2,2,Blocks.STONE);box(l,b,-44,-1,HEAD,44,-1,2,Blocks.GRASS_BLOCK);
         // 0.4.262: the valley, not a staircase of full-width terraces with walls down both sides (BorrascaLand).
+        // 0.4.835: in pieces, each worked out when its turn comes: the whole valley in one go had held the server up for most of a second.
         BorrascaLand.terrain(l,b);
+        BuildBlocks.parts(l,()->pathDown(l,b),()->BorrascaTown.fort(l,tree),()->BorrascaDressing.tree(l,tree),()->gully(l,ridge),()->compound(l,depot),()->BorrascaDressing.yard(l,depot),
+                ()->serviceDescent(l,depot),()->lowerRooms(l,depot),()->graves(l,depot),()->waymarks(l,b,tree,ridge,depot),()->BorrascaLand.road(l,depot),
+                ()->BorrascaTown.town(l,b),()->BorrascaDressing.town(l,b),()->BorrascaShops.build(l,b),()->BorrascaLand.forest(l,b),()->BorrascaLand.gullyFerns(l,b),()->lastly(l,b));
+    }
+    private static void pathDown(ServerLevel l,BlockPos b){
         // 0.4.276: a walked path, not a painted strip: packed earth down the middle, its edges giving way to the needles, and a timber
         // riser at each rise. 0.4.420: walked in the world, from the trailhead to the lane below the wire, the long way.
         int top=(int)Math.round(worldZ(-166)),last=0;
         for(int z=-8;z>=top;z--){var p=trailWorld(z);box(l,b,p.getX()-2,p.getY(),z,p.getX()+2,p.getY()+3,z,Blocks.AIR);for(int dx=-2;dx<=2;dx++)BuildBlocks.set(l,b.offset(p.offset(dx,-1,0)),walked(p.getX()+dx,z,Math.abs(dx)),F);if(z<-8&&p.getY()>last){int band=drawnOutWorld(z)?5:2;for(int dx=-band;dx<=band;dx++)BuildBlocks.set(l,b.offset(p.offset(dx,-1,0)),riser(Direction.NORTH),F);}last=p.getY();}
-        BorrascaTown.fort(l,tree);BorrascaDressing.tree(l,tree);gully(l,ridge);compound(l,depot);BorrascaDressing.yard(l,depot);serviceDescent(l,depot);lowerRooms(l,depot);graves(l,depot);
+    }
+    private static void waymarks(ServerLevel l,BlockPos b,BlockPos tree,BlockPos ridge,BlockPos depot){
         // The sealed store under the far bank, where whoever is not about is kept out of the way: it stays at the town end.
         box(l,b,34,-5,-61,41,-1,-53,Blocks.STONE_BRICKS);box(l,b,35,-4,-60,40,-2,-54,Blocks.AIR);
         marker(l,tree,MARKER_ONE,BorrascaFittingBlock.Kind.MARKER_ONE);marker(l,ridge,MARKER_TWO,BorrascaFittingBlock.Kind.MARKER_TWO);marker(l,ridge,MARKER_THREE,BorrascaFittingBlock.Kind.MARKER_THREE);marker(l,depot,MARKER_FOUR,BorrascaFittingBlock.Kind.MARKER_FOUR);
@@ -186,17 +193,21 @@ public final class BorrascaRooms {
         // both ways. 0.4.420: it lies past the second marker, raised and moved up the hill with everything there.
         for(int z=-151;z>=-163;z--){int y=trailY(z);for(int x=0;x<=4;x++)BuildBlocks.set(l,ridge.offset(x,y-1,z),walked(x,z,Math.abs(x-2)),F);box(l,ridge,0,y,z,4,y+3,z,Blocks.AIR);}
         for(int z:new int[]{-150,-155,-160})for(int x=0;x<=4;x++)BuildBlocks.set(l,ridge.offset(x,trailY(z)-1,z),riser(Direction.NORTH),F);
-        BorrascaLand.road(l,depot);
-        BorrascaTown.town(l,b);BorrascaDressing.town(l,b);BorrascaShops.build(l,b);
-        BorrascaLand.forest(l,b);BorrascaLand.gullyFerns(l,b);
+    }
+    private static void lastly(ServerLevel l,BlockPos b){
         // 0.4.472: the two trees Nell's game hides her behind are oaks on the street's verges (three bare logs each stood here, one
         // of them in the road).
-        for(var tree0:new BlockPos[]{BorrascaPlay.EAST_TREE,BorrascaPlay.WEST_TREE})BorrascaLand.oak(l,b,tree0.getX(),tree0.getY(),tree0.getZ(),BorrascaPlay.TREE_HIGH);
-        BorrascaGames.plant(l,b); // 0.4.515: two more oaks and a cord of firewood in the trees behind the store, where the four play
+        for(var tree0:new BlockPos[]{BorrascaPlay.EAST_TREE,BorrascaPlay.WEST_TREE})BuildBlocks.part(l,()->BorrascaLand.oak(l,b,tree0.getX(),tree0.getY(),tree0.getZ(),BorrascaPlay.TREE_HIGH));
+        BuildBlocks.part(l,()->BorrascaGames.plant(l,b)); // 0.4.515: two more oaks and a cord of firewood in the trees behind the store, where the four play
+        BuildBlocks.parts(l,()->desks(l,b),()->wayIn(l,b));
+    }
+    private static void desks(ServerLevel l,BlockPos b){
         furniture(l,b,SOURCE.below(),HouseholdFurnitureBlock.Kind.WALNUT_DESK);furniture(l,b,ACCOUNT.below(),HouseholdFurnitureBlock.Kind.WALNUT_DESK);
         // 0.4.827: a clerk's chair behind each; the two desks stood in the depot's floor facing the door with nothing behind them.
         for(var desk:new BlockPos[]{SOURCE,ACCOUNT})furniture(l,b,desk.offset(0,-1,-1),HouseholdFurnitureBlock.Kind.CANE_CHAIR);
         LiteraryRooms.paper(l,b,SOURCE,BorrascaTexts.source(),LiteraryRooms.holder(LabyrinthPlace.BORRASCA));LiteraryRooms.prop(l,b,ACCOUNT,LiteraryPropBlock.Kind.LEDGER,Direction.SOUTH);
+    }
+    private static void wayIn(ServerLevel l,BlockPos b){
         NovelRooms.safeApproach(l,b);LabyrinthBuilder.entrance(l,b,Blocks.SPRUCE_PLANKS.defaultBlockState(),Blocks.STONE_BRICKS.defaultBlockState(),Blocks.DARK_OAK_PLANKS.defaultBlockState());NovelRooms.door(l,b.offset(0,0,1),Direction.SOUTH,Blocks.DARK_OAK_DOOR,false);
     }
     private static void gully(ServerLevel l,BlockPos b){
@@ -219,12 +230,15 @@ public final class BorrascaRooms {
         for(var at:new int[][]{{-18,-119},{-17,-119},{-16,-119},{-15,-119},{-14,-119},{-16,-120},{-15,-118}})BuildBlocks.set(l,b.offset(at[0],5,at[1]),BorrascaLand.rock(at[0],5,at[1]),F);
         for(var at:new int[][]{{-17,6,-119},{-15,6,-119},{-16,6,-120},{-14,5,-118},{-17,5,-120},{-18,5,-118}})BuildBlocks.set(l,b.offset(at[0],at[1],at[2]),Blocks.MOSS_CARPET.defaultBlockState(),F);
     }
-    private static void compound(ServerLevel l,BlockPos b){
+    private static void compound(ServerLevel l,BlockPos b){BuildBlocks.parts(l,()->fencedYard(l,b),()->BorrascaTown.depot(l,b),()->works(l,b),()->standing(l,b));}
+    private static void fencedYard(ServerLevel l,BlockPos b){
         box(l,b,-30,11,-214,27,11,-165,Blocks.GRAVEL);box(l,b,-30,12,-214,27,24,-166,Blocks.AIR);
         for(int x=-30;x<=27;x++)for(int y=12;y<=15;y++){fit(l,b,new BlockPos(x,y,-167),BorrascaFittingBlock.Kind.FENCE,Direction.SOUTH);fit(l,b,new BlockPos(x,y,-214),BorrascaFittingBlock.Kind.FENCE,Direction.SOUTH);}
         for(int z=-213;z<=-168;z++)for(int y=12;y<=15;y++)for(int x:new int[]{-30,27})fit(l,b,new BlockPos(x,y,z),BorrascaFittingBlock.Kind.FENCE,Direction.EAST);
         for(int x:new int[]{-2,2})box(l,b,x,12,-167,x,16,-167,Blocks.IRON_BLOCK);for(int x=-1;x<=1;x++)for(int y=12;y<=14;y++)fit(l,b,new BlockPos(x,y,-167),BorrascaFittingBlock.Kind.FENCE,Direction.SOUTH);fit(l,b,LOCK,BorrascaFittingBlock.Kind.LOCKED_FENCE,Direction.SOUTH);
-        BorrascaTown.depot(l,b);
+    }
+    /** The belt, the machine and the hall it stands in. */
+    private static void works(ServerLevel l,BlockPos b){
         for(int z=-178;z>=-200;z--)fit(l,b,new BlockPos(0,12,z),BorrascaFittingBlock.Kind.BELT,Direction.NORTH);
         for(int y=13;y<=16;y++)for(int x=-2;x<=2;x++)for(int z=-191;z<=-187;z++)if(Math.abs(x)==2||z==-191||z==-187)fit(l,b,new BlockPos(x,y,z),BorrascaFittingBlock.Kind.POLISHED,Direction.NORTH);
         BuildBlocks.set(l,b.offset(MACHINE),BorrascaRegistry.MACHINE.get().defaultBlockState(),F);
@@ -232,6 +246,9 @@ public final class BorrascaRooms {
         box(l,b,19,3,-207,26,8,-201,Blocks.STONE_BRICKS);box(l,b,20,4,-206,25,6,-202,Blocks.AIR);
         refinery(l,b);fit(l,b,LAMP,BorrascaFittingBlock.Kind.LAMP,Direction.SOUTH);for(int x:new int[]{-1,1})set(l,b,x,LAMP.getY(),LAMP.getZ(),Blocks.IRON_BARS);join(l,b,-1,LAMP.getY(),LAMP.getZ(),1,LAMP.getY(),LAMP.getZ());
         BuildBlocks.set(l,b.offset(POWER),Blocks.LEVER.defaultBlockState().setValue(LeverBlock.FACE,AttachFace.FLOOR).setValue(LeverBlock.POWERED,true),F);fit(l,b,POWER.below(),BorrascaFittingBlock.Kind.BREAKER,Direction.SOUTH);
+    }
+    /** The two trucks, and the bars down the yard's west side. */
+    private static void standing(ServerLevel l,BlockPos b){
         for(var e:ElkLot.pickupStates(b.offset(0,12,0),12,-180,Direction.NORTH,2,false).entrySet())BuildBlocks.set(l,e.getKey(),e.getValue(),F);
         for(var e:ElkLot.pickupStates(b.offset(0,12,0),TRUCK.getX(),TRUCK.getZ(),Direction.SOUTH,3,false).entrySet())BuildBlocks.set(l,e.getKey(),e.getValue(),F);
         for(int z=-180;z>=-201;z--)box(l,b,-11,12,z,-11,14,z,Blocks.IRON_BARS);join(l,b,-11,12,-201,-11,14,-180);box(l,b,-11,12,-179,-11,13,-179,Blocks.AIR);

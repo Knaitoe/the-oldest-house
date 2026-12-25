@@ -532,12 +532,12 @@ public final class SceneInstances {
     // ------------------------------------------------------------------------------------------------ building
     private static final class Job {
         final LabyrinthPlace place;final int copy;final ServerLevel level;final BlockPos base,origin;final BoundingBox slot;final List<ChunkPos> chunks=new ArrayList<>();
-        BuildBlocks.Plan plan,dressing;
+        BuildBlocks.Stages work;final CompoundTag before=new CompoundTag();
         Job(LabyrinthPlace place,int copy,ServerLevel level,BlockPos base,BlockPos origin,BoundingBox slot){this.place=place;this.copy=copy;this.level=level;this.base=base;this.origin=origin;this.slot=slot;}
     }
     private static Job job;private static LabyrinthData store;
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){advance(e.getServer());}
-    /** One copy at a time, in bounded slices that resume from their saved cursors after a restart. */
+    /** One copy at a time, in bounded slices. 0.4.835: one that a stop of the server cuts short is gone through again from the beginning, as its original is. */
     public static void advance(MinecraftServer s){
         var d=LabyrinthData.get(s);if(store!=d){release();store=d;}
         if(job==null){job=next(s,d);if(job==null)return;}
@@ -545,38 +545,33 @@ public final class SceneInstances {
         if(j.chunks.isEmpty()){
             // An outdoor copy holds the same wider ground its original is built over, woods and banks included.
             // 0.4.521: Bike night's copy holds its town and its fold's far side, not the thousand empty blocks between (OutdoorRelocation.parts).
-            var boxes=!NovelRooms.outside(j.place)?List.of(AABB.of(j.slot)):j.place==LabyrinthPlace.BIKE_NIGHT?OutdoorRelocation.parts(j.base,j.place):List.of(OutdoorRelocation.bounds(j.base,j.place).minmax(AABB.of(j.slot)));
+            var boxes=NovelRooms.outside(j.place)?OutdoorRelocation.ground(j.base,j.place):List.of(AABB.of(j.slot));
             for(var box:boxes)for(int x=((int)Math.floor(box.minX)-2)>>4;x<=((int)Math.ceil(box.maxX)+2)>>4;x++)for(int z=((int)Math.floor(box.minZ)-2)>>4;z<=((int)Math.ceil(box.maxZ)+2)>>4;z++){var c=new ChunkPos(x,z);if(j.chunks.contains(c))continue;l.getChunkSource().addRegionTicket(TICKET,c,1,c);j.chunks.add(c);}
         }
         // Never call a synchronous chunk getter as a fallback; the entity sections take the scene's own installs.
         for(var c:j.chunks)if(l.getChunkSource().getChunkNow(c.x,c.z)==null||!l.areEntitiesLoaded(c.toLong()))return;
         var t=copy(d,j.place,j.copy);
-        if(!t.getBoolean("Filled")){if(fill(j,t)){t.putBoolean("Filled",true);t.remove("FillColumn");}copy(d,j.place,j.copy,t);return;}
-        if(!t.getBoolean("Carved")){
-            if(j.plan==null){j.plan=BuildBlocks.record(l,()->author(s,l,j.base,j.place));j.plan.resume(t.getCompound("BuildCursor"));}
-            if(!j.plan.tick()){t.put("BuildCursor",j.plan.checkpoint());copy(d,j.place,j.copy,t);return;}
-            t.putBoolean("Carved",true);t.remove("BuildCursor");copy(d,j.place,j.copy,t);
-            // The original's finishing passes, at the copy: their checkpoints are keyed by the shifted origin.
-            if(!LiteraryRooms.isLiterary(j.place))VignetteArchitecture.decorateOnce(l,j.origin,j.place);
-            ScenePolish.polishOnce(l,j.origin,j.place);j.dressing=SceneHuntReview.prepareFresh(l,j.origin,j.place);return;
+        if(j.work==null&&t.getBoolean("Begun")){
+            LabyrinthBuilder.sweep(l,j.base,j.place,j.slot,t.getCompound("Before"));
+            for(var done:List.of("Filled","Begun","Before"))t.remove(done);copy(d,j.place,j.copy,t);
         }
-        if(j.dressing!=null&&!j.dressing.tick())return;
-        OnwardDoors.install(l,j.base,j.place,doorId(j.place,j.copy,OnwardDoors.name(j.place)));
+        if(!t.getBoolean("Filled")){if(fill(j,t)){t.putBoolean("Filled",true);t.remove("FillColumn");}copy(d,j.place,j.copy,t);return;}
+        if(j.work==null){j.work=work(s,j);t.putBoolean("Begun",true);copy(d,j.place,j.copy,t);}
+        boolean[] stands={false};
+        if(d.noting(j.before,()->stands[0]=j.work.tick())){t.put("Before",j.before.copy());copy(d,j.place,j.copy,t);}
+        if(!stands[0])return;
         for(var spec:j.place.doors()){if(OnwardDoors.isOnward(spec))continue;d.putDoor(new LabyrinthData.Door(doorId(j.place,j.copy,spec.name()),NovelRooms.dimension(j.place),j.base.offset(spec.rel()),spec.facing(),spec.destination(),false));}
+        for(var done:List.of("Begun","Before","BuildCursor"))t.remove(done); // The last is an older version's, which took its plan up where it had stopped.
         t.putBoolean("Built",true);copy(d,j.place,j.copy,t);
         TheOldestHouse.LOGGER.info("A copy of {} stands ready: copy {} at {}",j.place.id(),j.copy,j.base.toShortString());
         release();
     }
-    /** The scene's own builder, as the House builds its original. */
-    public static void author(MinecraftServer s,ServerLevel l,BlockPos b,LabyrinthPlace p){
-        if(LiteraryRooms.isLiterary(p)){LiteraryRooms.build(l,b,p);return;}
-        if(NovelVignettes.isNovel(p)){NovelRooms.build(s,l,b,p);return;}
-        if(p==LabyrinthPlace.PHONE_CANOE){PhoneCanoe.build(s,l,b);LakeLandscape.dress(l,b,p);NovelRooms.safeApproach(l,b);}
-        if(p==LabyrinthPlace.SHALLOWS){Shallows.build(s,l,b);LakeLandscape.dress(l,b,p);NovelRooms.safeApproach(l,b);}
-        if(p==LabyrinthPlace.SEANCE){ClassicsRooms.build(l,b,p);io.github.knaitoe.theoldesthouse.house.HouseFurnishings.decorate(l,b,p);}
-        if(p==LabyrinthPlace.HARRIGAN){HarriganVignette.build(s,l,b);io.github.knaitoe.theoldesthouse.house.HouseFurnishings.decorate(l,b,p);}
-        if(p==LabyrinthPlace.HIDE_AND_CLAP){HideAndClap.build(s,l,b);io.github.knaitoe.theoldesthouse.house.HouseFurnishings.decorate(l,b,p);}
-        if(p==LabyrinthPlace.GOATMAN){GoatmanVignette.build(s,l,b);io.github.knaitoe.theoldesthouse.house.HouseFurnishings.decorate(l,b,p);}
+    /** What makes a copy, as it makes the original (LabyrinthBuilder.stages): the scene's own builder, and what goes over it, whose checkpoints are keyed by the shifted origin. */
+    private static BuildBlocks.Stages work(MinecraftServer s,Job j){
+        var l=j.level;var all=new ArrayList<java.util.function.Supplier<BuildBlocks.Plan>>();
+        all.add(()->BuildBlocks.record(l,()->{LabyrinthBuilder.bare(l,j.base,j.place);LabyrinthBuilder.author(s,l,j.base,j.place);}));
+        all.addAll(LabyrinthBuilder.finishing(l,j.origin,j.place,()->OnwardDoors.install(l,j.base,j.place,doorId(j.place,j.copy,OnwardDoors.name(j.place)))));
+        return new BuildBlocks.Stages(all);
     }
     /** 0.4.826: the séance's copies follow their original to its new address (RoomsInTheWell): made again there, family and all. Whose each one is stays. */
     static void remake(MinecraftServer s,LabyrinthData d,LabyrinthPlace p){

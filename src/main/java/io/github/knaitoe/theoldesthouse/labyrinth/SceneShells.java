@@ -126,8 +126,8 @@ public final class SceneShells {
     static void apply(ServerLevel level, BlockPos base, LabyrinthPlace place) {
         if (place.authored()) return; // 0.4.226: a room built whole keeps its own walls, floors and edges.
         Spec spec = spec(place);
-        if (spec != null) new Room(level, base, place, spec).build();
-        if (WEATHERED.contains(place)) weather(level, base, place);
+        if (spec != null) BuildBlocks.after(level, () -> new Room(level, base, place, spec).build());
+        if (WEATHERED.contains(place)) BuildBlocks.after(level, () -> weather(level, base, place));
         Landscapes.apply(level, base, place);
     }
 

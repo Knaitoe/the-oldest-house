@@ -141,10 +141,9 @@ public final class YardStock {
         if(!s.contains("GateN"))s.putInt("GateN",1+Math.floorMod(Long.hashCode(b.asLong()),2));
         s.putInt("GateK",1);s.putInt("GateL",1);
         for(var g:GATES)leaf(l,b,g,position(s,g),true);
-        save(l,s);
         LabyrinthBuilder.entrance(l,b,Blocks.SPRUCE_PLANKS.defaultBlockState(),Blocks.GRASS_BLOCK.defaultBlockState(),Blocks.SPRUCE_SLAB.defaultBlockState());
         LabyrinthBuilder.doors(l,b,PLACE);
-        herd(l,b,s);save(l,s);
+        BuildBlocks.after(l,()->{herd(l,b,s);save(l,s);});
     }
     private static BlockState fence(boolean n,boolean e,boolean s,boolean w){return Blocks.SPRUCE_FENCE.defaultBlockState().setValue(FenceBlock.NORTH,n).setValue(FenceBlock.EAST,e).setValue(FenceBlock.SOUTH,s).setValue(FenceBlock.WEST,w);}
     /** A leaf across one arm, three blocks high, facing out along that arm from where the arms meet. */

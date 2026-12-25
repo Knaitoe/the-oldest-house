@@ -128,17 +128,14 @@ public final class CalderGraves {
     // ------------------------------------------------------------------------------------------------ the building
     public static void build(ServerLevel l,BlockPos b){
         var rnd=new Random(48900);
-        ground(l,b);
-        railings(l,b);
-        memorials(l,b);
-        openGrave(l,b);
-        rows(l,b,rnd);
-        for(int[] t:TREES){
-            if(path(t[0],t[1])||bank(t[1]))throw new IllegalStateException("a tree at "+t[0]+","+t[1]+" would stand on a path or a bank");
-            for(int row:ROWS)if(row==t[1])throw new IllegalStateException("a tree at "+t[0]+","+t[1]+" would stand in a row of stones");
-            tree(l,b,t[0],t[1],t[2],rnd);
-        }
-        back(l,b,new Random(52102));
+        BuildBlocks.parts(l,()->ground(l,b),()->{railings(l,b);memorials(l,b);openGrave(l,b);},()->rows(l,b,rnd),()->{
+            for(int[] t:TREES){
+                if(path(t[0],t[1])||bank(t[1]))throw new IllegalStateException("a tree at "+t[0]+","+t[1]+" would stand on a path or a bank");
+                for(int row:ROWS)if(row==t[1])throw new IllegalStateException("a tree at "+t[0]+","+t[1]+" would stand in a row of stones");
+                tree(l,b,t[0],t[1],t[2],rnd);
+            }
+            back(l,b,new Random(52102));
+        });
     }
 
     // ------------------------------------------------------------------------------------------------ 0.4.521, the back and the expanse

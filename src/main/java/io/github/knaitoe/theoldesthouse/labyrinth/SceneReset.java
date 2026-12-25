@@ -47,7 +47,7 @@ public final class SceneReset {
      * on the last reader left standing open is shut.
      */
     static void asBuilt(ServerLevel l,BlockPos b,LabyrinthPlace place){
-        var d=LabyrinthData.get(l.getServer());var room=place.room();var plan=BuildBlocks.record(l,()->LiteraryRooms.build(l,b,place));
+        var d=LabyrinthData.get(l.getServer());var room=place.room();var plan=BuildBlocks.foreseen(l,()->LiteraryRooms.build(l,b,place));
         int flags=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE|Block.UPDATE_SUPPRESS_DROPS;
         for(var at:BlockPos.betweenClosed(b.offset(room.minX(),room.minY(),room.minZ()),b.offset(room.maxX(),room.maxY(),room.maxZ()))){
             var laid=plan.plannedState(at);if(laid==null)continue;var now=l.getBlockState(at);if(now.equals(laid))continue;

@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Ordered construction commands, executed only on the server thread in bounded slices. */
 public final class BuildBlocks {
     public static final int MAX_VISITS = 4096;
-    private static final long BUDGET_NANOS = 6_000_000L;
+    static final long BUDGET_NANOS = 6_000_000L;
     private static Plan recording;
     private BuildBlocks() {}
     public static boolean isRecording(ServerLevel level){return recording!=null&&recording.level==level;}
@@ -71,36 +71,67 @@ public final class BuildBlocks {
         return false;
     }
 
-    /** The last command of a plan: every fence, wall and pane it placed joins what stands beside it. */
+    /** The last command of a plan: every fence, wall and pane it placed joins what stands beside it. Which those are is known once its parts are worked out. */
     private static final class Join implements Command {
-        private final List<BlockPos> cells;
+        private final java.util.Collection<BlockPos> placed;
+        private List<BlockPos> cells;
         private int cursor;
-        Join(java.util.Collection<BlockPos> cells){this.cells=List.copyOf(cells);}
-        public boolean step(ServerLevel level){if(cursor<cells.size())join(level,cells.get(cursor));return ++cursor>=cells.size();}
+        Join(java.util.Collection<BlockPos> placed){this.placed=placed;}
+        public boolean step(ServerLevel level){if(cells==null)cells=List.copyOf(placed);if(cursor<cells.size())join(level,cells.get(cursor));return ++cursor>=cells.size();}
     }
 
     private interface Command {
         boolean step(ServerLevel level);
         default BlockState stateAt(BlockPos pos) { return null; }
+        /** Whether its last step may have been more than a block or two: the clock is looked at right after it. */
+        default boolean heavy() { return false; }
+    }
+
+    /**
+     * 0.4.835: a part of a scene that is worked out only when its turn comes, once all before it stands. To think a whole countryside out in one tick
+     * holds the server up as laying it in one does. {@link #part}
+     */
+    private static final class Part implements Command {
+        private final java.util.LinkedHashSet<BlockPos> joins;
+        private Runnable author;
+        private List<Command> commands;
+        private int cursor;
+        Part(java.util.LinkedHashSet<BlockPos> joins, Runnable author) { this.joins = joins; this.author = author; }
+        public boolean step(ServerLevel level) {
+            if (commands == null) {
+                Plan plan = new Plan(level, joins);
+                recording = plan;
+                try { author.run(); } finally { recording = null; }
+                commands = plan.commands;
+                author = null;
+                return commands.isEmpty();
+            }
+            if (commands.get(cursor).step(level)) cursor++;
+            if (cursor < commands.size()) return false;
+            commands = List.of();
+            return true;
+        }
+        public boolean heavy() { return cursor == 0 || commands.isEmpty() || cursor < commands.size() && commands.get(cursor).heavy(); }
     }
 
     private static final class Fill implements Command {
         private final BlockPos low, high;
         private final BlockState state;
         private final int flags, width, depth;
+        private final boolean exact;
         private final long size;
         private long cursor;
-        Fill(BlockPos a, BlockPos b, BlockState state, int flags) {
+        Fill(BlockPos a, BlockPos b, BlockState state, int flags, boolean exact) {
             low = new BlockPos(Math.min(a.getX(), b.getX()), Math.min(a.getY(), b.getY()), Math.min(a.getZ(), b.getZ()));
             high = new BlockPos(Math.max(a.getX(), b.getX()), Math.max(a.getY(), b.getY()), Math.max(a.getZ(), b.getZ()));
-            this.state = state; this.flags = flags;
+            this.state = state; this.flags = flags; this.exact = exact;
             width = high.getX() - low.getX() + 1; depth = high.getZ() - low.getZ() + 1;
             size = (long) width * depth * (high.getY() - low.getY() + 1);
         }
         public boolean step(ServerLevel level) {
             long column = cursor / width;
             BlockPos pos = low.offset((int)(cursor % width), (int)(column / depth), (int)(column % depth));
-            var shaped=nativeShape(level,pos,state);
+            var shaped=exact?state:nativeShape(level,pos,state);
             if (!level.getBlockState(pos).equals(shaped)) level.setBlock(pos, shaped, flags);
             return ++cursor == size;
         }
@@ -116,9 +147,10 @@ public final class BuildBlocks {
         private final BlockPos pos;
         private final BlockState state;
         private final int flags;
-        Place(BlockPos pos, BlockState state, int flags) { this.pos = pos.immutable(); this.state = state; this.flags = flags; }
+        private final boolean exact;
+        Place(BlockPos pos, BlockState state, int flags, boolean exact) { this.pos = pos.immutable(); this.state = state; this.flags = flags; this.exact = exact; }
         public boolean step(ServerLevel level) {
-            var shaped = nativeShape(level, pos, state);
+            var shaped = exact ? state : nativeShape(level, pos, state);
             if (!level.getBlockState(pos).equals(shaped)) level.setBlock(pos, shaped, flags);
             return true;
         }
@@ -182,9 +214,12 @@ public final class BuildBlocks {
         private record Ordered(int order, Command command) {}
         private int cursor;
         private int lastVisits;
-        /** Every cell this plan lays a fence, wall or pane in, joined to its neighbours once the plan has run. */
-        private final java.util.LinkedHashSet<BlockPos> joins = new java.util.LinkedHashSet<>();
-        private Plan(ServerLevel level) { this.level = level; }
+        /** Every cell this plan lays a fence, wall or pane in, its parts' own included, joined to its neighbors once the plan has run. */
+        private final java.util.LinkedHashSet<BlockPos> joins;
+        /** Whether some of it is worked out only when its turn comes ({@link Part}). */
+        private boolean parts;
+        private Plan(ServerLevel level) { this(level, new java.util.LinkedHashSet<>()); }
+        private Plan(ServerLevel level, java.util.LinkedHashSet<BlockPos> joins) { this.level = level; this.joins = joins; }
 
         private void add(Command command, BlockPos a, BlockPos b) {
             Ordered placed = new Ordered(commands.size(), command);
@@ -198,6 +233,12 @@ public final class BuildBlocks {
 
         private void add(Command command) {
             commands.add(command);
+        }
+
+        private void lay(BlockPos a, BlockPos b, BlockState state, int flags, boolean exact) {
+            if (a.equals(b)) { add(new Place(a, state, flags, exact), a, a); return; }
+            Fill fill = new Fill(a, b, state, flags, exact);
+            add(state.isAir() && fill.size > 4096 ? new Clear(fill.low, fill.high, state, flags) : fill, fill.low, fill.high);
         }
 
         private BlockState authoredStateAt(BlockPos pos) {
@@ -217,9 +258,10 @@ public final class BuildBlocks {
             lastVisits = 0;
             long deadline = System.nanoTime() + BUDGET_NANOS;
             while (cursor < commands.size() && lastVisits < MAX_VISITS) {
-                if (commands.get(cursor).step(level)) cursor++;
+                Command command = commands.get(cursor);
+                if (command.step(level)) cursor++;
                 lastVisits++;
-                if ((lastVisits & 31) == 0 && System.nanoTime() >= deadline) break;
+                if ((command.heavy() || (lastVisits & 31) == 0) && System.nanoTime() >= deadline) break;
             }
             return cursor == commands.size();
         }
@@ -237,9 +279,11 @@ public final class BuildBlocks {
          * This used to throw. Every caller resumes from a server tick, so the server stopped, and stopped again on each
          * restart, for as long as that cursor stayed in the save. Starting over costs the slices already spent: a block
          * command only sets a cell that differs. A callback that had already run under the old plan runs again.
+         * 0.4.835: a plan with parts is gone through from the beginning too. What a part lays may go by what those before it drew or found, and
+         * nobody knows that any more. Whoever takes such a plan up clears away first what had been hung and set down there.
          */
         public boolean resume(net.minecraft.nbt.CompoundTag t){
-            if(t.isEmpty())return false;
+            if(t.isEmpty()||parts)return false;
             int next=t.getInt("Cursor");
             if(t.getInt("Count")!=commands.size()||next<0||next>commands.size())return startOver(t);
             if(next<commands.size()){var c=commands.get(next);
@@ -262,12 +306,19 @@ public final class BuildBlocks {
         }
     }
 
+    /** 0.4.835: the same plan with nothing left for later, parts and all: for whoever has to know what will stand where before any of it does ({@link Plan#plannedState}). */
+    public static Plan foreseen(ServerLevel level, Runnable author) {
+        outright = true;
+        try { return record(level, author); } finally { outright = false; }
+    }
+    private static boolean outright;
+
     public static Plan record(ServerLevel level, Runnable author) {
         if (recording != null) throw new IllegalStateException("Nested construction plan");
         Plan plan = new Plan(level);
         recording = plan;
         try { author.run(); } finally { recording = null; }
-        if (!plan.joins.isEmpty()) plan.add(new Join(plan.joins));
+        if (!plan.joins.isEmpty() || plan.parts) plan.add(new Join(plan.joins));
         return plan;
     }
 
@@ -281,16 +332,40 @@ public final class BuildBlocks {
             if (slices > 1_000_000) throw new IllegalStateException("A construction plan waits for something: " + plan.describe());
     }
 
+    static void finish(Stages stages) {
+        for (int slices = 0; !stages.tick(); slices++)
+            if (slices > 1_000_000) throw new IllegalStateException("A construction plan waits for something");
+    }
+
+    /**
+     * 0.4.835: work that comes in several plans. Each looks at what stands there, so each is worked out when the one before it has run; one that
+     * finds nothing to do gives none.
+     */
+    static final class Stages {
+        private final java.util.ArrayDeque<java.util.function.Supplier<Plan>> left;
+        private Plan plan;
+        Stages(List<java.util.function.Supplier<Plan>> all) { left = new java.util.ArrayDeque<>(all); }
+        /** Works for a slice; true once nothing is left. A plan that is not at its end ends the slice, however little of its time it took. */
+        boolean tick() {
+            long deadline = System.nanoTime() + BUDGET_NANOS;
+            do {
+                if (plan == null) {
+                    if (left.isEmpty()) return true;
+                    plan = left.poll().get();
+                } else if (plan.tick()) plan = null;
+                else return false;
+            } while (System.nanoTime() < deadline);
+            return plan == null && left.isEmpty();
+        }
+    }
+
     public static void box(ServerLevel level, BlockPos a, BlockPos b, BlockState state, int flags) {
         // Panes need native neighbour shapes; known-shape placement leaves separate glass posts.
         if(state.getBlock() instanceof net.minecraft.world.level.block.IronBarsBlock&&!state.is(net.minecraft.world.level.block.Blocks.IRON_BARS))
             flags &= ~net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE;
         if (recording != null && recording.level == level) {
             if (joins(state)) for (BlockPos pos : BlockPos.betweenClosed(a, b)) recording.joins.add(pos.immutable());
-            if (a.equals(b)) { recording.add(new Place(a, state, flags), a, a); return; }
-            Fill fill = new Fill(a, b, state, flags);
-            if (state.isAir() && fill.size > 4096) recording.add(new Clear(fill.low, fill.high, state, flags), fill.low, fill.high);
-            else recording.add(fill, fill.low, fill.high);
+            recording.lay(a, b, state, flags, false);
         } else {
             for (BlockPos pos : BlockPos.betweenClosed(a, b)) level.setBlock(pos, nativeShape(level,pos,state), flags);
             // Placed directly, outside a plan: the box and the cells round it join once it is all in place.
@@ -304,6 +379,16 @@ public final class BuildBlocks {
     public static void set(ServerLevel level, BlockPos pos, BlockState state, int flags) {
         box(level, pos, pos, state, flags);
     }
+
+    /**
+     * 0.4.835: a box of one block just as it is drawn, for whoever draws each arm of a fence and each side of a pane by hand. It is neither shaped to
+     * what stands beside it when it is laid nor joined to it once everything stands.
+     */
+    public static void exact(ServerLevel level, BlockPos a, BlockPos b, BlockState state, int flags) {
+        if (recording != null && recording.level == level) recording.lay(a, b, state, flags, true);
+        else for (BlockPos pos : BlockPos.betweenClosed(a, b)) level.setBlock(pos, state, flags);
+    }
+    public static void exact(ServerLevel level, BlockPos pos, BlockState state, int flags) { exact(level, pos, pos, state, flags); }
 
     /**
      * 0.4.826: a plant, whole and rooted. On gravel, sand or a trodden path it gets a patch of coarse earth under it; on anything else a
@@ -359,7 +444,56 @@ public final class BuildBlocks {
         if (recording != null && recording.level == level) {
             recording.add(new Command() {
                 public boolean step(ServerLevel ignored) { action.run(); return true; }
+                public boolean heavy() { return true; }
             });
         } else action.run();
+    }
+
+    /**
+     * 0.4.835: a part of a scene for itself, worked out when all before it stands. It reads what is there, and what comes after it does so too
+     * only if it is a part as well: whatever is worked out with the whole cannot see what a part will lay.
+     */
+    public static void part(ServerLevel level, Runnable author) {
+        if (recording != null && recording.level == level && !outright) { recording.add(new Part(recording.joins, author)); recording.parts = true; }
+        else author.run();
+    }
+
+    /** 0.4.835: a scene's pieces, each a part for itself, in their order. */
+    public static void parts(ServerLevel level, Runnable... pieces) { for (Runnable piece : pieces) part(level, piece); }
+
+    /** 0.4.835: the same for what is laid row by row, so many rows a part. */
+    public static void parts(ServerLevel level, int from, int to, int rows, java.util.function.IntConsumer row) {
+        for (int start = from; start <= to; start += rows) {
+            int first = start, last = Math.min(to, start + rows - 1);
+            part(level, () -> { for (int at = first; at <= last; at++) row.accept(at); });
+        }
+    }
+
+    /** 0.4.835: what comes after a scene's own pieces and goes by what they have laid: a part itself if any of them was one, worked out with the whole otherwise. */
+    public static void then(ServerLevel level, Runnable author) {
+        if (recording != null && recording.level == level && recording.parts) part(level, author);
+        else author.run();
+    }
+
+    /** 0.4.835: a piece of work done a little at a time. It is asked again, in this tick or the next, until it says that nothing of it is left. */
+    public static void until(ServerLevel level, java.util.function.BooleanSupplier work) {
+        if (recording != null && recording.level == level) {
+            recording.add(new Command() {
+                public boolean step(ServerLevel ignored) { return work.getAsBoolean(); }
+                public boolean heavy() { return true; }
+            });
+        } else while (!work.getAsBoolean()) { }
+    }
+
+    /**
+     * 0.4.835: the same work for one layer of a place after another, from the first to the last, as many of them a step as come to some four thousand
+     * cells. Outside a plan it is all done at once, in the same order.
+     */
+    static void layers(ServerLevel level, int from, int to, int cells, java.util.function.IntConsumer layer) {
+        int most = Math.max(1, MAX_VISITS / Math.max(1, cells));
+        for (int start = from; start <= to; start += most) {
+            int first = start, last = Math.min(to, start + most - 1);
+            after(level, () -> { for (int at = first; at <= last; at++) layer.accept(at); });
+        }
     }
 }

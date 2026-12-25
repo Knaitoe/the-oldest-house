@@ -10,14 +10,20 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.util.Mth;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
@@ -32,6 +38,7 @@ import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Carves the labyrinth's places into their slots above the manor and
@@ -81,7 +88,10 @@ public final class LabyrinthBuilder {
     public static final List<LabyrinthPlace> CORE = List.of(LabyrinthPlace.JUNCTION, LabyrinthPlace.GRAY_CORRIDOR,
             LabyrinthPlace.STRAIGHT_HALL, LabyrinthPlace.BENT_HALL, LabyrinthPlace.CROSS_HALL, LabyrinthPlace.QUIET_ROOM,
             LabyrinthPlace.STONE_GALLERY);
-    @Nullable private static BuildBlocks.Plan geometry;
+    /** What is still to be done at the place the queue stands at, from the tick its ground is ready ({@link #stages}). */
+    @Nullable private static BuildBlocks.Stages geometry;
+    /** How the House's records were before that place's building changed them ({@link LabyrinthData#noting}): kept with {@link #PROGRESS} until the place stands. */
+    private static CompoundTag before = new CompoundTag();
     private static ServerLevel preparationLevel;
     private static final List<ChunkPos> preparationChunks = new ArrayList<>();
     private static final TicketType<ChunkPos> CARVE_TICKET = TicketType.create(
@@ -111,7 +121,7 @@ public final class LabyrinthBuilder {
      * tick), false.
      */
     public static boolean ensureBuilt(MinecraftServer server) {
-        if (isBuilt(server)) {
+        if (isBuilt(server) && !halfDone(server)) {
             return true;
         }
         start(server, false);
@@ -125,6 +135,8 @@ public final class LabyrinthBuilder {
      */
     public static boolean ensureReachable(MinecraftServer server) {
         if (isBuilt(server)) {
+            // Its doors work, but for the one place a stop may have left half done: that one is taken up again.
+            if (halfDone(server)) start(server, false);
             return true;
         }
         start(server, false);
@@ -195,6 +207,17 @@ public final class LabyrinthBuilder {
         if (carved.getLong("Origin") != pendingOrigin.asLong()) { carved = new net.minecraft.nbt.CompoundTag(); carved.putLong("Origin", pendingOrigin.asLong()); }
         var places = carved.getList("Places", net.minecraft.nbt.Tag.TAG_STRING);
         if (places.stream().noneMatch(t -> t.getAsString().equals(place.id()))) { places.add(net.minecraft.nbt.StringTag.valueOf(place.id())); carved.put("Places", places); data.setState(CARVED, carved); }
+        var progress = progress(data);
+        var built = progress.getList("Built", net.minecraft.nbt.Tag.TAG_STRING);
+        built.add(net.minecraft.nbt.StringTag.valueOf(place.id()));
+        progress.put("Built", built);
+        progress.remove("Begun");
+        progress.remove("Before");
+        data.setState(PROGRESS, progress);
+    }
+
+    /** The record of the construction round this manor, by this version. */
+    private static net.minecraft.nbt.CompoundTag progress(LabyrinthData data) {
         var progress = data.state(PROGRESS);
         if (progress.getLong("Origin") != pendingOrigin.asLong() || progress.getInt("Version") > VERSION) {
             progress = new net.minecraft.nbt.CompoundTag();
@@ -202,10 +225,68 @@ public final class LabyrinthBuilder {
         }
         // Places built under an earlier layout still stand; their record carries into this one.
         progress.putInt("Version", VERSION);
-        var built = progress.getList("Built", net.minecraft.nbt.Tag.TAG_STRING);
-        built.add(net.minecraft.nbt.StringTag.valueOf(place.id()));
-        progress.put("Built", built);
+        return progress;
+    }
+
+    /**
+     * 0.4.835: a place goes up over many ticks, and the server may stop between two of them. Which one is being built is written down, and the next
+     * start builds that one from the beginning. What its builder had hung and stood there by then goes first ({@link #sweep}): a frame, an animal or
+     * a boat would be there twice. True once the place can be begun, with whoever is on its ground known: a chunk's people come some ticks after its blocks, and
+     * what a story stands in its rooms, and its last dressing, are left for later as long as they have not.
+     */
+    private static boolean begun(MinecraftServer server, LabyrinthPlace place) {
+        LabyrinthData data = LabyrinthData.get(server);
+        var progress = progress(data);
+        boolean again = progress.getString("Begun").equals(place.id());
+        ServerLevel site = server.getLevel(NovelRooms.dimension(place));
+        if (site != null && !fixtureDrain && (again || waited < PEOPLE_TICKS))
+            for (ChunkPos chunk : preparationChunks) if (!site.areEntitiesLoaded(chunk.toLong())) { waited++; return false; }
+        waited = 0;
+        // One that has its doors stood already, and is carved again by an operator's wish: readers may have left things in it.
+        if (again && site != null && !stood(server, place))
+            sweep(site, LabyrinthPlaces.base(pendingOrigin, place), place, LabyrinthPlaces.slotBounds(pendingOrigin, place), progress.getCompound("Before"));
+        before = new CompoundTag();
+        progress.putString("Begun", place.id());
+        progress.remove("Before");
         data.setState(PROGRESS, progress);
+        return true;
+    }
+
+    /**
+     * Before a place, or a copy of one, is gone through from the beginning again: what its building had written down by then is taken back, or its
+     * story would take its people and what it lays in its drawers for given already. What had been hung and stood there goes, so that nothing is
+     * there twice. What holds something is emptied, or it would spill it on the floor when its block is laid anew.
+     */
+    public static void sweep(ServerLevel site, BlockPos base, LabyrinthPlace place, BoundingBox slot, CompoundTag before) {
+        LabyrinthData.get(site.getServer()).takeBack(before);
+        for (AABB box : NovelRooms.outside(place) ? OutdoorRelocation.ground(base, place) : List.of(AABB.of(slot))) sweep(site, box);
+    }
+
+    /** The same for ground whose building writes nothing down: a reader's own Borrasca (BorrascaSites). */
+    public static void sweep(ServerLevel site, AABB box) {
+        site.getEntities((Entity) null, box, left -> !(left instanceof Player)).forEach(Entity::discard);
+        for (int x = Mth.floor(box.minX) >> 4; x <= Mth.ceil(box.maxX) - 1 >> 4; x++)
+            for (int z = Mth.floor(box.minZ) >> 4; z <= Mth.ceil(box.maxZ) - 1 >> 4; z++) {
+                var chunk = site.getChunkSource().getChunkNow(x, z);
+                if (chunk != null) for (var holder : List.copyOf(chunk.getBlockEntities().values()))
+                    if (box.contains(Vec3.atCenterOf(holder.getBlockPos()))) Clearable.tryClear(holder);
+            }
+    }
+
+    /** The ground of a place out of doors with nothing on it, as it is before the House builds there. An indoor one is filled solid first, or lays its own room out. */
+    static void bare(ServerLevel site, BlockPos base, LabyrinthPlace place) {
+        if (NovelRooms.outside(place)) for (AABB box : OutdoorRelocation.ground(base, place))
+            BuildBlocks.box(site, BlockPos.containing(box.minX, box.minY, box.minZ), BlockPos.containing(box.maxX - 1, box.maxY - 1, box.maxZ - 1), Blocks.AIR.defaultBlockState(), FLAGS);
+    }
+
+    /** Whether one place of a House that stands is half done: it is being carved again by an operator's wish, or was when the server stopped. */
+    private static boolean halfDone(MinecraftServer server) {
+        return LabyrinthData.get(server).state(PROGRESS).contains("Begun");
+    }
+
+    /** Whether a place has stood here before: its doors are registered with its last stage. */
+    private static boolean stood(MinecraftServer server, LabyrinthPlace place) {
+        return dataFor(server).door(place.entryDoorId()) != null;
     }
 
     /** Carves every place again, from the beginning. */
@@ -252,7 +333,8 @@ public final class LabyrinthBuilder {
         List<LabyrinthPlace> queue = new ArrayList<>();
         for (LabyrinthPlace place : LabyrinthPlace.values()) {
             if (place.slot() < 0 || alreadyBuilt.contains(place.id())) continue;
-            if (appending && (standing.contains(place.id()) || data.door(place.entryDoorId()) != null)) continue;
+            boolean begun = !force && progress.getLong("Origin") == origin.asLong() && progress.getString("Begun").equals(place.id());
+            if (appending && !begun && (standing.contains(place.id()) || data.door(place.entryDoorId()) != null)) continue;
             queue.add(place);
             structuralPending.add(place);
         }
@@ -286,7 +368,7 @@ public final class LabyrinthBuilder {
         return pending != null && active;
     }
 
-    /** One place per tick. */
+    /** One slice of one place per tick. */
     public static void tick(MinecraftServer server) {
         DomesticLives.tick(server);
         DomesticDisturbances.tick(server);
@@ -313,73 +395,156 @@ public final class LabyrinthBuilder {
             return;
         }
         active = true;
-        if (place != null && geometry != null) {
-            if (!geometry.tick()) return;
-            ServerLevel site = server.getLevel(NovelRooms.dimension(place));
-            if (site != null) ScenePolish.polishOnce(site, pendingOrigin, place);
-            if(site!=null){var dressing=SceneHuntReview.prepareFresh(site,pendingOrigin,place);if(dressing!=null){geometry=dressing;return;}}
-            // 0.4.824, House hands: the hall's own pieces, once the place is dressed and polished (HouseSets).
-            if (site != null) HouseSets.fresh(site, LabyrinthPlaces.base(pendingOrigin, place), place);
-            if (site != null) OnwardDoors.install(site, LabyrinthPlaces.base(pendingOrigin, place), place);
-            registerDoors(dataFor(server), place, LabyrinthPlaces.base(pendingOrigin, place));
+        if (place != null) {
+            if (geometry == null) {
+                if (!ownedByReaders(place) && !(prepared(server, place) && begun(server, place))) return;
+                geometry = stages(server, pendingOrigin, place);
+            }
+            long started = System.nanoTime();
+            boolean[] stands = {false};
+            LabyrinthData data = LabyrinthData.get(server);
+            if (data.noting(before, () -> stands[0] = geometry.tick())) {
+                var progress = progress(data);
+                progress.put("Before", before.copy());
+                data.setState(PROGRESS, progress);
+            }
+            long millis = (System.nanoTime() - started) / 1_000_000L;
+            if (millis > 100) TheOldestHouse.LOGGER.info("Carving {} took {} ms in one tick.", place.id(), millis);
+            if (!stands[0]) return;
             recordBuilt(server, place);
             geometry = null;
             pending.poll();
-            releasePreparation();
-            finishIfEmpty(server, interior);
-            return;
-        }
-        if (place != null && !prepared(server, place)) {
-            return;
-        }
-        if (place != null && planned(place)) {
-            ServerLevel site = server.getLevel(NovelRooms.dimension(place));
-            if (site != null) {
-                geometry = plan(server, site, pendingOrigin, place);
-                return;
-            }
-        }
-        pending.poll();
-        long started = System.nanoTime();
-        if (place != null) {
-            build(server, interior, pendingOrigin, place);
-            ServerLevel site=server.getLevel(NovelRooms.dimension(place));
-            var dressing=site==null?null:SceneHuntReview.prepareFresh(site,pendingOrigin,place);
-            if(dressing!=null){pending.addFirst(place);geometry=dressing;return;}
-            recordBuilt(server, place);
-            long millis = (System.nanoTime() - started) / 1_000_000L;
-            if (millis > 100) TheOldestHouse.LOGGER.info("Carving {} took {} ms in one tick.", place.id(), millis);
         }
         releasePreparation();
         finishIfEmpty(server, interior);
     }
 
-    /** Whether a place is recorded as a plan and built from it a slice a tick, rather than in one go ({@link #build}). */
-    public static boolean planned(LabyrinthPlace place) {
-        return HallwayVariants.is(place) || HazardVariety.added(place) || OrdinaryHalls.is(place) || HallVariations.added(place)
-                || LiteraryRooms.isLiterary(place) || place == LabyrinthPlace.LAKE_HOUSE_EMPTY
-                // 0.4.67: Proofrock is large enough that its carve goes in slices.
-                || place == LabyrinthPlace.DROWNED_TOWN;
+    /**
+     * 0.4.835: everything that makes a place, one after another: its own builder, what goes over a scene ({@link #finishing}), and what the House adds
+     * to a hall, with the doors. It had all come in one tick, or in the tick after the last slice of the builder's plan. An operator's one place and a
+     * fixture's go through the same ({@link #buildOne}).
+     */
+    private static BuildBlocks.Stages stages(MinecraftServer server, BlockPos origin, LabyrinthPlace place) {
+        ServerLevel site = server.getLevel(NovelRooms.dimension(place));
+        BlockPos base = LabyrinthPlaces.base(origin, place);
+        if (site == null || base == null || ownedByReaders(place)) return new BuildBlocks.Stages(List.of());
+        List<Supplier<BuildBlocks.Plan>> all = new ArrayList<>();
+        // What a building that a stop cut short has left there. Where nothing is yet there is nothing to do.
+        if (!stood(server, place)) all.add(() -> BuildBlocks.record(site, () -> bare(site, base, place)));
+        all.add(() -> shell(server, site, origin, place));
+        all.addAll(finishing(site, origin, place, () -> OnwardDoors.install(site, base, place)));
+        all.add(() -> BuildBlocks.record(site, () -> BuildBlocks.after(site, () -> {
+            // 0.4.824, House hands: the hall's own pieces, once the place is dressed and polished (HouseSets).
+            HouseSets.fresh(site, base, place);
+            registerDoors(dataFor(server), place, base);
+        })));
+        return new BuildBlocks.Stages(all);
     }
 
-    private static BuildBlocks.Plan plan(MinecraftServer server, ServerLevel site, BlockPos origin, LabyrinthPlace place) {
+    /** What goes over a scene once its own builder has run. A copy of it gets the same, under its own origin and with a way on of its own (SceneInstances). */
+    static List<Supplier<BuildBlocks.Plan>> finishing(ServerLevel site, BlockPos origin, LabyrinthPlace place, Runnable wayOn) {
+        return List.of(
+                () -> BuildBlocks.record(site, () -> {
+                    if (dressed(place)) {
+                        VignetteArchitecture.decorateOnce(site, origin, place);
+                        BuildBlocks.after(site, wayOn);
+                    }
+                    ScenePolish.polishOnce(site, origin, place);
+                }),
+                () -> SceneHuntReview.prepareFresh(site, origin, place),
+                () -> BuildBlocks.record(site, () -> BuildBlocks.after(site, wayOn)));
+    }
+
+    /** Whether the older dressing goes over a place. 0.4.67: Proofrock is authored whole. */
+    private static boolean dressed(LabyrinthPlace place) {
+        return VignetteArchitecture.applies(place) && place != LabyrinthPlace.DROWNED_TOWN;
+    }
+
+    /** A room every reader has for themselves is built at that reader's own address (HouseReadSites), and nothing ever in its slot. */
+    private static boolean ownedByReaders(LabyrinthPlace place) {
+        return HouseReadSites.kind(place) != null;
+    }
+
+    /** A place as its own builder makes it. */
+    private static BuildBlocks.Plan shell(MinecraftServer server, ServerLevel site, BlockPos origin, LabyrinthPlace place) {
         BlockPos base = LabyrinthPlaces.base(origin, place);
         if (!HallwayVariants.is(place) && !HazardVariety.added(place) && !OrdinaryHalls.is(place)) ScenePolish.forget(server, origin, place);
-        BuildBlocks.Plan plan = BuildBlocks.record(site, () -> author(server, site, base, place));
-        if (place == LabyrinthPlace.ELK_CARCASSES) TheOldestHouse.LOGGER.info("Recorded {}: {}", place.id(), plan.describe());
-        return plan;
+        if (dressed(place)) VignetteArchitecture.forget(site, origin, place);
+        return BuildBlocks.record(site, () -> {
+            if (refolds(server, place)) BuildBlocks.after(site, () -> refold(server, site, origin, place));
+            else if (planned(place)) author(server, site, base, place);
+            // A builder that writes to the level itself, for want of a plan: all of it in one step.
+            else BuildBlocks.after(site, () -> buildScene(server, site, base, place));
+            if (!planned(place) || LabyrinthMaze.isMaze(place))
+                BuildBlocks.after(site, () -> io.github.knaitoe.theoldesthouse.house.HouseFurnishings.decorate(site, base, place));
+        });
     }
 
-    /** What a {@link #planned} place's builder writes, block by block, before anything dresses it. */
+    /** Whether a place is recorded as a plan and built from it a slice a tick, rather than its builder run in one go ({@link #buildScene}). */
+    public static boolean planned(LabyrinthPlace place) {
+        return HallwayVariants.is(place) || HazardVariety.added(place) || OrdinaryHalls.is(place) || HallVariations.added(place)
+                || LabyrinthMaze.isMaze(place) || LiteraryRooms.isLiterary(place) || NovelVignettes.isNovel(place) || LakeLandscape.isLake(place) || yard(place)
+                || switch (place) {
+                    case LAKE_HOUSE_EMPTY, WAY_OUT, SEANCE, WALLPAPER_NURSERY, HARRIGAN, HIDE_AND_CLAP, GOATMAN, MOTHER_DEN,
+                            QUIET_READING, QUIET_BOOTROOM, QUIET_SUNROOM, QUIET_SPARE, HOTEL, HOTEL_GROUNDS -> true;
+                    default -> false;
+                };
+    }
+
+    /** Whether a place is one of the House's own yards. */
+    private static boolean yard(LabyrinthPlace place) {
+        return TruantYard.is(place) || YardFields.is(place) || YardConnectors.is(place) || YardStock.is(place) || YardWind.is(place) || YardStorm.is(place) || YardCrossings.is(place)
+                || place == LabyrinthPlace.YARD_TURNAROUND || place == LabyrinthPlace.YARD_REUNION || place == LabyrinthPlace.SPHINX_FIELD;
+    }
+
+    private static void buildYard(ServerLevel site, BlockPos base, LabyrinthPlace place) {
+        if (TruantYard.is(place)) { TruantYard.build(site, base, place); return; }
+        if (YardFields.is(place)) YardFields.build(site, base, place);
+        else if (YardConnectors.is(place)) YardConnectors.build(site, base, place);
+        else if (YardStock.is(place)) YardStock.build(site, base);
+        else if (YardWind.is(place)) YardWind.build(site, base);
+        else if (YardStorm.is(place)) YardStorm.build(site, base);
+        else if (YardCrossings.is(place)) YardCrossings.build(site, base, place);
+        else if (place == LabyrinthPlace.SPHINX_FIELD) SphinxField.build(site, base);
+        else YardRooms.build(site, base, place);
+        // Each bulb hangs from or stands on what is round it once all of the yard is there.
+        BuildBlocks.after(site, () -> YardLights.mount(site, base, place));
+    }
+
+    /** What a {@link #planned} place's builder writes, block by block, before anything dresses it. Its copies are written by the same (SceneInstances). */
     public static void author(MinecraftServer server, ServerLevel site, BlockPos base, LabyrinthPlace place) {
         if (HallwayVariants.is(place)) HallwayVariants.build(site, base, place);
         else if (HazardVariety.added(place)) HazardMaps.build(site, base, place);
         else if (OrdinaryHalls.is(place)) OrdinaryHalls.build(site, base, place);
         else if (HallVariations.domestic(place)) LabyrinthHalls.build(site, base, place);
         else if (HallVariations.added(place)) StoneHalls.build(site, base, place);
-        else if (place == LabyrinthPlace.LAKE_HOUSE_EMPTY) LakeHouse.buildEmpty(site, base);
-        else if (place == LabyrinthPlace.DROWNED_TOWN) DrownedTown.build(server, site, base);
-        else LiteraryRooms.build(site, base, place);
+        else if (LabyrinthMaze.isMaze(place)) LabyrinthMaze.build(site, base, place, LabyrinthMaze.layout(server, place));
+        else if (NovelVignettes.isNovel(place)) NovelRooms.build(server, site, base, place);
+        else if (yard(place)) buildYard(site, base, place);
+        else switch (place) {
+            case DROWNED_TOWN -> DrownedTown.build(server, site, base);
+            case SHALLOWS, PHONE_CANOE -> {
+                BuildBlocks.after(site, () -> LakeSettlement.forget(site, base, place));
+                if (place == LabyrinthPlace.SHALLOWS) Shallows.build(server, site, base);
+                else PhoneCanoe.build(server, site, base);
+                LakeLandscape.dress(site, base, place);
+                NovelRooms.safeApproach(site, base);
+            }
+            case LAKE_HOUSE_EMPTY -> LakeHouse.buildEmpty(site, base);
+            case WAY_OUT -> WayOutRooms.site(site, base);
+            case SEANCE, WALLPAPER_NURSERY -> ClassicsRooms.build(site, base, place);
+            case HARRIGAN -> HarriganVignette.build(server, site, base);
+            case HIDE_AND_CLAP -> HideAndClap.build(server, site, base);
+            case GOATMAN -> GoatmanVignette.build(server, site, base);
+            case MOTHER_DEN -> MotherOfStrays.build(server, site, base);
+            // 0.4.261: the rest rooms, the quiet room's siblings (QuietRooms).
+            case QUIET_READING -> QuietRooms.buildReading(site, base);
+            case QUIET_BOOTROOM -> QuietRooms.buildBootRoom(site, base);
+            case QUIET_SUNROOM -> QuietRooms.buildSunRoom(site, base);
+            case QUIET_SPARE -> QuietRooms.buildSpare(site, base);
+            case HOTEL, HOTEL_GROUNDS -> HotelRooms.build(site, base, place);
+            default -> LiteraryRooms.build(site, base, place);
+        }
     }
 
     private static void finishIfEmpty(MinecraftServer server, ServerLevel interior) {
@@ -413,11 +578,15 @@ public final class LabyrinthBuilder {
     private static final long FILL_BUDGET_NANOS = 8_000_000L;
     @Nullable private static LabyrinthPlace preparing;
     private static int fillColumn;
+    /** How long a place waits for the people of its ground (a server that is behind its clock has them come one chunk at a time), and has waited. */
+    private static final int PEOPLE_TICKS = 200;
+    private static int waited;
 
     private static boolean prepared(MinecraftServer server, LabyrinthPlace place) {
         if (preparing != place) {
             preparing = place;
             fillColumn = 0;
+            waited = 0;
         }
         boolean synchronous = fixtureDrain;
         ServerLevel level = server.getLevel(NovelRooms.dimension(place));
@@ -429,7 +598,7 @@ public final class LabyrinthBuilder {
             if (!synchronous) return false;
             for (ChunkPos chunk : preparationChunks) level.getChunk(chunk.x, chunk.z);
         }
-        if (prefills(place)) {
+        if (prefills(place) && !refolds(server, place)) {
             BoundingBox slot = LabyrinthPlaces.slotBounds(pendingOrigin, place);
             if (slot != null && !fillSlice(level, slot, synchronous)) {
                 return false;
@@ -438,9 +607,23 @@ public final class LabyrinthBuilder {
         return true;
     }
 
-    /** Interior places whose build begins by filling their whole slot (mazes capture their old paths first). */
+    /** Interior places whose build begins by filling their whole slot. */
     static boolean prefills(LabyrinthPlace place) {
-        return !NovelRooms.outside(place) && !NovelVignettes.isNovel(place) && !LabyrinthMaze.isMaze(place);
+        return !NovelRooms.outside(place) && !NovelVignettes.isNovel(place) && !ownedByReaders(place);
+    }
+
+    /** A maze that stands already is folded anew round whatever and whoever is in it, all in one step. Only an operator's rebuild comes to that. */
+    private static boolean refolds(MinecraftServer server, LabyrinthPlace place) {
+        return LabyrinthMaze.isMaze(place) && stood(server, place);
+    }
+
+    private static void refold(MinecraftServer server, ServerLevel site, BlockPos origin, LabyrinthPlace place) {
+        BlockPos base = LabyrinthPlaces.base(origin, place);
+        BoundingBox slot = LabyrinthPlaces.slotBounds(origin, place);
+        LabyrinthMaze.Migration migration = LabyrinthMaze.capture(site, slot, base);
+        fillSolid(site, slot);
+        author(server, site, base, place);
+        LabyrinthMaze.restoreMigration(site, base, place, migration);
     }
 
     /**
@@ -566,18 +749,8 @@ public final class LabyrinthBuilder {
         ServerLevel site = server.getLevel(NovelRooms.dimension(place));
         BoundingBox slot = LabyrinthPlaces.slotBounds(origin, place);
         if (site == null || slot == null) return false;
-        if (planned(place)) {
-            if (prefills(place)) fillSolid(site, slot);
-            BuildBlocks.finish(plan(server, site, origin, place));
-            ScenePolish.polishOnce(site, origin, place);
-        } else build(server, level, origin, place);
-        BuildBlocks.Plan dressing = SceneHuntReview.prepareFresh(site, origin, place);
-        if (dressing != null) BuildBlocks.finish(dressing);
-        else if (!planned(place)) return true;
-        BlockPos base = LabyrinthPlaces.base(origin, place);
-        HouseSets.fresh(site, base, place);
-        OnwardDoors.install(site, base, place);
-        registerDoors(dataFor(server), place, base);
+        if (prefills(place) && !refolds(server, place)) fillSolid(site, slot);
+        BuildBlocks.finish(stages(server, origin, place));
         return true;
     }
 
@@ -586,67 +759,17 @@ public final class LabyrinthBuilder {
         if (prefills(place)) fillSolid(site, LabyrinthPlaces.slotBounds(origin, place));
     }
 
-    private static void build(MinecraftServer server, ServerLevel level, BlockPos origin, LabyrinthPlace place) {
-        ScenePolish.forget(server, origin, place);
-        buildScene(server, level, origin, place);
-        ServerLevel site = server.getLevel(NovelRooms.dimension(place));
-        if (site != null) OnwardDoors.install(site, LabyrinthPlaces.base(origin, place), place);
-        if (site != null) ScenePolish.polishOnce(site, origin, place);
-        if (site != null) HouseSets.fresh(site, LabyrinthPlaces.base(origin, place), place);
-    }
-
-    private static void buildScene(MinecraftServer server, ServerLevel level, BlockPos origin, LabyrinthPlace place) {
-        BlockPos base = LabyrinthPlaces.base(origin, place);
-        BoundingBox slot = LabyrinthPlaces.slotBounds(origin, place);
-        if (base == null || slot == null) {
-            return;
-        }
-        if(HallwayVariants.is(place)){
-            var site=server.getLevel(NovelRooms.dimension(place));
-            if(site!=null){if(!HallwayVariants.yard(place))fillSolid(site,slot);HallwayVariants.build(site,base,place);registerDoors(dataFor(server),place,base);}
-            return;
-        }
-        if(place==LabyrinthPlace.LAKE_HOUSE_EMPTY){var site=server.getLevel(HouseDimensions.OUTSIDE);if(site!=null){LakeHouse.buildEmpty(site,base);registerDoors(dataFor(server),place,base);}return;}
-        if(place==LabyrinthPlace.YARD_TURNAROUND){var site=server.getLevel(HouseDimensions.OUTSIDE);if(site!=null){YardRooms.build(site,base);YardLights.mount(site,base,place);registerDoors(dataFor(server),place,base);}return;}
-        if(TruantYard.is(place)){var yard=server.getLevel(HouseDimensions.OUTSIDE);if(yard!=null){TruantYard.build(yard,base,place);registerDoors(dataFor(server),place,base);}return;}
-        if(place==LabyrinthPlace.YARD_REUNION||YardFields.is(place)){var site=server.getLevel(HouseDimensions.OUTSIDE);if(site!=null){if(place==LabyrinthPlace.YARD_REUNION)YardRooms.build(site,base,place);else YardFields.build(site,base,place);YardLights.mount(site,base,place);registerDoors(dataFor(server),place,base);}return;}
-        if(YardConnectors.is(place)){var site=server.getLevel(HouseDimensions.OUTSIDE);if(site!=null){YardConnectors.build(site,base,place);YardLights.mount(site,base,place);registerDoors(dataFor(server),place,base);}return;}
-        if(place==LabyrinthPlace.SPHINX_FIELD){var site=server.getLevel(HouseDimensions.OUTSIDE);if(site!=null){SphinxField.build(site,base);YardLights.mount(site,base,place);registerDoors(dataFor(server),place,base);}return;}
-        if(YardStock.is(place)){var site=server.getLevel(HouseDimensions.OUTSIDE);if(site!=null){YardStock.build(site,base);YardLights.mount(site,base,place);registerDoors(dataFor(server),place,base);}return;}
-        if(YardWind.is(place)){var site=server.getLevel(HouseDimensions.OUTSIDE);if(site!=null){YardWind.build(site,base);YardLights.mount(site,base,place);registerDoors(dataFor(server),place,base);}return;}
-        if(YardStorm.is(place)){var site=server.getLevel(HouseDimensions.OUTSIDE);if(site!=null){YardStorm.build(site,base);YardLights.mount(site,base,place);registerDoors(dataFor(server),place,base);}return;}
-        if(YardCrossings.is(place)){var site=server.getLevel(HouseDimensions.OUTSIDE);if(site!=null){YardCrossings.build(site,base,place);YardLights.mount(site,base,place);registerDoors(dataFor(server),place,base);}return;}
-        if(place==LabyrinthPlace.BACKSEAT){var site=server.getLevel(HouseDimensions.OUTSIDE);if(site!=null){BackseatRooms.build(site,base);registerDoors(dataFor(server),place,base);}return;}
-        if(HouseReadSites.kind(place)!=null)return; // Only owner copies are ever constructed.
-        if(place==LabyrinthPlace.WAY_OUT){var site=server.getLevel(HouseDimensions.OUTSIDE);if(site!=null){WayOutRooms.site(site,base);registerDoors(dataFor(server),place,base);}return;}
-        if(place==LabyrinthPlace.SILO){var site=server.getLevel(HouseDimensions.OUTSIDE);if(site!=null){SiloRooms.build(site,base);registerDoors(dataFor(server),place,base);}return;}
-        if(place==LabyrinthPlace.NIGHTCLUB){fillSolid(level,slot);Nightclub.build(level,base);registerDoors(dataFor(server),place,base);return;}
-        if(LiteraryRooms.isLiterary(place)){var site=server.getLevel(NovelRooms.dimension(place));if(site!=null){if(!LiteraryRooms.outside(place))fillSolid(site,slot);LiteraryRooms.build(site,base,place);registerDoors(dataFor(server),place,base);}return;}
-        if(place==LabyrinthPlace.HOTEL_GROUNDS){var site=server.getLevel(HouseDimensions.OUTSIDE);if(site!=null){HotelRooms.build(site,base,place);registerDoors(dataFor(server),place,base);VignetteArchitecture.forget(site,origin,place);VignetteArchitecture.decorateOnce(site,origin,place);}return;}
-        if (NovelVignettes.isNovel(place)) {
-            ServerLevel site=server.getLevel(NovelRooms.dimension(place));
-            if(site!=null){NovelRooms.build(server,site,base,place);registerDoors(dataFor(server),place,base);VignetteArchitecture.forget(site,origin,place);VignetteArchitecture.decorateOnce(site,origin,place);}
-            return;
-        }
-        if(LakeLandscape.isLake(place)){
-            ServerLevel site=server.getLevel(HouseDimensions.OUTSIDE);if(site==null)return;
-            LakeSettlement.forget(site,base,place);
-            switch(place){case DROWNED_TOWN->DrownedTown.build(server,site,base);case SHALLOWS->Shallows.build(server,site,base);case PHONE_CANOE->PhoneCanoe.build(server,site,base);default->{}}
-            if(place!=LabyrinthPlace.DROWNED_TOWN)LakeLandscape.dress(site,base,place);NovelRooms.safeApproach(site,base);registerDoors(dataFor(server),place,base);VignetteArchitecture.forget(site,origin,place);VignetteArchitecture.decorateOnce(site,origin,place);return;
-        }
-        if(HazardVariety.added(place)){fillSolid(level,slot);HazardMaps.build(level,base,place);registerDoors(dataFor(server),place,base);return;}
-        if(OrdinaryHalls.is(place)){fillSolid(level,slot);OrdinaryHalls.build(level,base,place);registerDoors(dataFor(server),place,base);return;}
-        LabyrinthMaze.Migration migration = LabyrinthMaze.isMaze(place) ? LabyrinthMaze.capture(level, slot, base) : null;
-        fillSolid(level, slot);
-        LabyrinthData data = LabyrinthData.get(server);
+    /** The builders that write to the level themselves, each in one go. */
+    private static void buildScene(MinecraftServer server, ServerLevel level, BlockPos base, LabyrinthPlace place) {
         switch (place) {
+            case BACKSEAT -> BackseatRooms.build(level, base);
+            case SILO -> SiloRooms.build(level, base);
+            case NIGHTCLUB -> Nightclub.build(level, base);
             case JUNCTION -> {
                 buildJunction(level, base);
                 LabyrinthLighting.buildEarlyAid(server, level, base);
             }
-            case GRAY_CORRIDOR -> buildCorridor(level, base);
             case STRAIGHT_HALL, BENT_HALL, CROSS_HALL, QUIET_ROOM, ALCOVE_HALL, OFFSET_HALL, SERVICE_LANDING, JOGGED_HALL, FORKED_HALL, PILLAR_HALL, ZIGZAG_HALL, VAULTED_HALL, CRUMBLED_HALL -> LabyrinthHalls.build(level, base, place);
-            case FOLDED_MAZE, DEEP_MAZE, ABYSS_MAZE -> LabyrinthMaze.build(level, base, place, LabyrinthMaze.layout(server, place));
             case BORROWED_LIGHT -> BorrowedLight.build(level, base);
             case SERVICE_LIFT -> ServiceLift.build(level, base);
             case DRAFT_ROOM -> DraftRooms.buildDrying(level, base);
@@ -677,11 +800,6 @@ public final class LabyrinthBuilder {
             case SPHINX_STAIR -> SphinxStair.build(level, base);
             case SPHINX_SHELF -> SphinxShelf.build(level, base);
             case FAMILIAR_KITCHEN -> FamiliarRoom.build(level, base);
-            // 0.4.261: the rest rooms, the quiet room's siblings (QuietRooms).
-            case QUIET_READING -> QuietRooms.buildReading(level, base);
-            case QUIET_BOOTROOM -> QuietRooms.buildBootRoom(level, base);
-            case QUIET_SUNROOM -> QuietRooms.buildSunRoom(level, base);
-            case QUIET_SPARE -> QuietRooms.buildSpare(level, base);
             case SPEAK_UP -> SpeakUp.build(level, base);
             // 0.4.264: Johnny Truant's places (TruantPlaces).
             case TRUANT_DOOR, TRUANT_LEDGE, TRUANT_LAMP, TRUANT_CHALK, TRUANT_KNOCK, TRUANT_LIFT, TRUANT_SENTENCE -> TruantPlaces.build(level, base, place);
@@ -690,23 +808,15 @@ public final class LabyrinthBuilder {
             case LAMP_ROOMS -> LampRooms.build(level, base);
             case TWIN_LIFT -> TwinLift.build(level, base);
             case TURNING_STAIR -> TurningLandings.buildDeep(level, base);
-            case FLOORBOARDS -> TellTaleFloorboards.build(level, base, !data.isCompleted(place.id()));
+            case FLOORBOARDS -> TellTaleFloorboards.build(level, base, !dataFor(server).isCompleted(place.id()));
             case RED_ROOM -> RedRoom.build(server, level, base);
-            case HIDE_AND_CLAP -> HideAndClap.build(server, level, base);
             case LONG_HALLWAY, HOTEL_HALLWAY -> LabyrinthLoops.buildHallway(level, base, place);
             case SPIRAL_STAIR -> LabyrinthLoops.buildSpiral(level, base);
             case MODEL_HOME -> ModelHome.build(server, level, base);
-            case HARRIGAN -> HarriganVignette.build(server, level, base);
-            case DROWNED_TOWN -> DrownedTown.build(server, level, base);
             case PRESERVED_CAVE -> PreservedCave.build(server, level, base);
-            case SHALLOWS -> Shallows.build(server, level, base);
-            case PHONE_CANOE -> PhoneCanoe.build(server, level, base);
-            case GOATMAN -> GoatmanVignette.build(server,level,base);
             case TED_CAVER -> CaverCave.build(server,level,base);
             case HOLLOWAY_CAMP -> HollowayCamp.build(level,base);
-            case SEANCE, WALLPAPER_NURSERY -> ClassicsRooms.build(level,base,place);
             case BLIND_STRETCH -> BlindStretch.build(level,base);
-            case HOTEL -> HotelRooms.build(level,base,place);
             case FLOODED_PASSAGE -> LabyrinthHazards.buildFloodedPassage(level, base);
             case FRACTURED_WALKWAY -> LabyrinthHazards.buildFracturedWalkway(level, base);
             case COMPRESSION_PASSAGE -> LabyrinthHazards.buildCompressionPassage(level, base);
@@ -716,24 +826,16 @@ public final class LabyrinthBuilder {
             case DUPLICATE_PASSAGE -> LabyrinthHazards.buildDuplicatePassage(level, base);
             case GRAVITY_DRIFT -> LabyrinthHazards.buildGravityDrift(level, base);
             case EXPLORER_CAMP -> LabyrinthCampsite.build(server, level, base);
-            case MOTHER_DEN -> MotherOfStrays.build(server, level, base);
             case STONE_GALLERY, STONE_CROSSING, STONE_DESCENT, STONE_ARCADE, STONE_BEND, STONE_LANDING -> StoneHalls.build(level, base, place);
             case DARK_LONG, DARK_FORK, DARK_MAZE, DARK_SPIRAL, DARK_EDGE -> DarkHalls.build(level, base, place);
             default -> {
             }
         }
-        registerDoors(data, place, base);
-        io.github.knaitoe.theoldesthouse.house.HouseFurnishings.decorate(level,base,place);
-        VignetteArchitecture.forget(level,origin,place);
-        VignetteArchitecture.decorateOnce(level,origin,place);
-        if (migration != null) LabyrinthMaze.restoreMigration(level, base, place, migration);
     }
 
     private static LabyrinthData dataFor(MinecraftServer server){return LabyrinthData.get(server);}
 
     private static void fillSolid(ServerLevel level, BoundingBox slot) {
-        // The paced prefill already completed this slot. Do not scan it again.
-        if (preparing != null && prefills(preparing) && preparationLevel == level) return;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int minY = Math.max(slot.minY(), level.getMinBuildHeight());
         int maxY = Math.min(slot.maxY(), level.getMaxBuildHeight() - 1);

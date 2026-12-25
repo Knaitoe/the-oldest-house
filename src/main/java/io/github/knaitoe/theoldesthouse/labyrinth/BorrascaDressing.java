@@ -46,19 +46,16 @@ final class BorrascaDressing {
     static final int STREET_Z0=-14,STREET_Z1=BorrascaRooms.TOWN_END+1;
 
     static void town(ServerLevel l,BlockPos b){
-        street(l,b);
+        BuildBlocks.parts(l,()->street(l,b),
         // Two lots either side, their doors on the street (the west houses face east, the east houses west).
         // 0.4.277: white clapboard under green tin; an Ozark rock house under galvanised tin; pale boards under shingles; brick under rust.
-        house(l,b,-23,-35,-15,-43,true,Blocks.BIRCH_PLANKS,Blocks.WAXED_WEATHERED_CUT_COPPER_STAIRS,Blocks.WAXED_WEATHERED_CUT_COPPER_SLAB,"PRUITT",0);
-        house(l,b,-23,-47,-15,-55,true,Blocks.MUD_BRICKS,Blocks.POLISHED_ANDESITE_STAIRS,Blocks.POLISHED_ANDESITE_SLAB,"HOLLIS",1);
-        house(l,b,15,-35,23,-43,false,Blocks.STRIPPED_OAK_LOG,Blocks.DEEPSLATE_TILE_STAIRS,Blocks.DEEPSLATE_TILE_SLAB,"WEBB",2);
-        house(l,b,15,-47,23,-55,false,Blocks.BRICKS,Blocks.WAXED_EXPOSED_CUT_COPPER_STAIRS,Blocks.WAXED_EXPOSED_CUT_COPPER_SLAB,"CORLEY",3);
+        ()->house(l,b,-23,-35,-15,-43,true,Blocks.BIRCH_PLANKS,Blocks.WAXED_WEATHERED_CUT_COPPER_STAIRS,Blocks.WAXED_WEATHERED_CUT_COPPER_SLAB,"PRUITT",0),
+        ()->house(l,b,-23,-47,-15,-55,true,Blocks.MUD_BRICKS,Blocks.POLISHED_ANDESITE_STAIRS,Blocks.POLISHED_ANDESITE_SLAB,"HOLLIS",1),
+        ()->house(l,b,15,-35,23,-43,false,Blocks.STRIPPED_OAK_LOG,Blocks.DEEPSLATE_TILE_STAIRS,Blocks.DEEPSLATE_TILE_SLAB,"WEBB",2),
+        ()->house(l,b,15,-47,23,-55,false,Blocks.BRICKS,Blocks.WAXED_EXPOSED_CUT_COPPER_STAIRS,Blocks.WAXED_EXPOSED_CUT_COPPER_SLAB,"CORLEY",3),
         // 0.4.459: the friend's family, across from the church: dark boards under grey slate (BorrascaGarritys).
-        house(l,b,BorrascaGarritys.X0,BorrascaGarritys.SOUTH,BorrascaGarritys.X1,BorrascaGarritys.NORTH,true,Blocks.SPRUCE_PLANKS,Blocks.STONE_BRICK_STAIRS,Blocks.STONE_BRICK_SLAB,"GARRITY",BorrascaHomes.HOUSES);
-        chapel(l,b);
-        trailhead(l,b);
-        poles(l,b);
-        trees(l,b);
+        ()->house(l,b,BorrascaGarritys.X0,BorrascaGarritys.SOUTH,BorrascaGarritys.X1,BorrascaGarritys.NORTH,true,Blocks.SPRUCE_PLANKS,Blocks.STONE_BRICK_STAIRS,Blocks.STONE_BRICK_SLAB,"GARRITY",BorrascaHomes.HOUSES),
+        ()->chapel(l,b),()->trailhead(l,b),()->poles(l,b),()->trees(l,b));
     }
 
     /** Gravel up the middle with coarse shoulders, forecourts to the store's porch and the Sheriff's door, the square between. */

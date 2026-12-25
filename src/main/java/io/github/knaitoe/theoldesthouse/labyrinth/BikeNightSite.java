@@ -123,13 +123,16 @@ public final class BikeNightSite {
         box(l,b,FAR_WEST,-4,FAR_NORTH,FAR_EAST,17,0,air);
         box(l,b,FAR_WEST,-4,FAR_NORTH,FAR_EAST,-2,0,Blocks.DIRT.defaultBlockState());
         box(l,b,FAR_WEST,-1,FAR_NORTH,FAR_EAST,-1,0,Blocks.GRASS_BLOCK.defaultBlockState());
-        wall(l,b);
-        street(l,b);
+        BuildBlocks.part(l,()->{wall(l,b);street(l,b);});
         CalderTown.build(l,b);
         CalderGraves.build(l,b);
         // 0.4.521: the cemetery as it is past the fold, before the Hollow that begins at its edge (BikeNightFold).
-        CalderGraves.expanse(l,b);
+        BuildBlocks.part(l,()->CalderGraves.expanse(l,b));
         CalderHollow.build(l,b);
+        BuildBlocks.parts(l,()->playground(l,b),()->{trees(l,b,rnd);litter(l,b,rnd);});
+    }
+    /** The paths, everything there is to play on, the railings with their gate, the lamps, the benches and the signs. */
+    private static void playground(ServerLevel l,BlockPos b){
         paths(l,b);
         sandpit(l,b);
         swings(l,b);
@@ -145,8 +148,6 @@ public final class BikeNightSite {
         benches(l,b);
         rack(l,b);
         signs(l,b);
-        trees(l,b,rnd);
-        litter(l,b,rnd);
     }
 
     /** The park's back wall, with the tool shed's door in it: brick six high under a stone coping, the whole width of the ground. */

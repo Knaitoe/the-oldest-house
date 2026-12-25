@@ -46,7 +46,7 @@ final class BorrascaTown {
 
     // ---- The town edge -------------------------------------------------------------------------------------------
 
-    static void town(ServerLevel l,BlockPos b){station(l,b);store(l,b);office(l,b);lot(l,b);edge(l,b);}
+    static void town(ServerLevel l,BlockPos b){BuildBlocks.parts(l,()->station(l,b),()->store(l,b),()->office(l,b),()->lot(l,b),()->edge(l,b));}
 
     /** The station roof falls from the vestibule's wall top at z 0 to the eave at z -13, in half-block steps. */
     static int stationRoof(int z){return z<=-13?9:10+Math.floorDiv((z+12)*5,12);}

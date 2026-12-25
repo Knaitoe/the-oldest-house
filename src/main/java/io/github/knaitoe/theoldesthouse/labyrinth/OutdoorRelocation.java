@@ -45,11 +45,12 @@ public final class OutdoorRelocation {
     /**
      * 0.4.826: the ground a place's builder writes on. Its parts, and its whole room where that reaches past them: The list's street
      * runs 140 blocks south of its door and only 21 were asked for. The way out's land goes on to hills nobody walks to.
+     * 0.4.835: and the woods that are set round a scene whose own land has no edge (ScenePolish.BORDER), as far as their crowns lean.
      */
     public static java.util.List<AABB> ground(BlockPos base,LabyrinthPlace place){
         if(place==LabyrinthPlace.BIKE_NIGHT)return parts(base,place);
-        var room=place.room();
-        var all=bounds(base,place).minmax(AABB.of(room.moved(base.getX(),base.getY(),base.getZ())));
+        var room=AABB.of(place.room().moved(base.getX(),base.getY(),base.getZ()));int woods=ScenePolish.applies(place)?ScenePolish.BORDER+6:0;
+        var all=bounds(base,place).minmax(room.inflate(woods,0,woods));
         if(place==LabyrinthPlace.WAY_OUT){
             int side=WayOutRooms.WALK+WayOutRooms.BEYOND;
             all=all.minmax(new AABB(base.getX()-side,all.minY,base.getZ()+WayOutRooms.WALK_FAR-WayOutRooms.BEYOND,

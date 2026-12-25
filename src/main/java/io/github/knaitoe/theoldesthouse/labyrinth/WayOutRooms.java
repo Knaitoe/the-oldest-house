@@ -39,18 +39,25 @@ public final class WayOutRooms {
     /** The whole site as the builder makes it: the meadow, the arrival through the shed's door, and the door itself. */
     public static void site(ServerLevel l,BlockPos b){
         var planks=Blocks.OAK_PLANKS.defaultBlockState();
-        build(l,b);NovelRooms.safeApproach(l,b);LabyrinthBuilder.entrance(l,b,planks,planks,planks);LabyrinthBuilder.doors(l,b,WayOut.PLACE);
+        build(l,b);BuildBlocks.part(l,()->{NovelRooms.safeApproach(l,b);LabyrinthBuilder.entrance(l,b,planks,planks,planks);LabyrinthBuilder.doors(l,b,WayOut.PLACE);});
     }
+    /** 0.4.835: in rows, each worked out when its turn comes: the whole land in one go, seventy thousand columns of it, had held the server up for most of a second. */
     public static void build(ServerLevel l,BlockPos b){
         var rnd=RandomSource.create(0x0057A1L);
-        // The ground everywhere the reader can see: a few layers under the turf, and nothing beneath that anyone reaches.
+        BuildBlocks.parts(l,-WALK-BEYOND,WALK+BEYOND,1,x->ground(l,b,x));
+        BuildBlocks.part(l,()->{path(l,b);pond(l,b,rnd);trees(l,b,rnd);});
+        BuildBlocks.parts(l,(-WALK-BEYOND)>>2,(WALK+BEYOND)>>2,1,cx->woods(l,b,cx));
+        BuildBlocks.parts(l,-HALF,HALF,1,x->meadow(l,b,rnd,x));
+        BuildBlocks.part(l,()->{shed(l,b);cottage(l,b);});
+        BuildBlocks.after(l,()->animals(l,b,RandomSource.create(0x0C0Bl)));
+    }
+    /** The ground everywhere the reader can see: a few layers under the turf, and nothing beneath that anyone reaches. */
+    private static void ground(ServerLevel l,BlockPos b,int x){
         BlockState stone=Blocks.STONE.defaultBlockState(),dirt=Blocks.DIRT.defaultBlockState(),grass=Blocks.GRASS_BLOCK.defaultBlockState();
-        for(int x=-WALK-BEYOND;x<=WALK+BEYOND;x++)for(int z=WALK_FAR-BEYOND;z<=WALK_BACK+BEYOND;z++){
+        for(int z=WALK_FAR-BEYOND;z<=WALK_BACK+BEYOND;z++){
             int h=height(x,z);
             set(l,b,x,h-5,z,stone);set(l,b,x,h-4,z,stone);set(l,b,x,h-3,z,dirt);set(l,b,x,h-2,z,dirt);set(l,b,x,h-1,z,grass);
         }
-        path(l,b);pond(l,b,rnd);trees(l,b,rnd);woods(l,b,rnd);meadow(l,b,rnd);shed(l,b);cottage(l,b);
-        BuildBlocks.after(l,()->animals(l,b,RandomSource.create(0x0C0Bl)));
     }
     /** The lie of the land: gentle rises, flat at the shed, along the path and at the cottage. */
     public static int height(int x,int z){
@@ -88,8 +95,8 @@ public final class WayOutRooms {
      * The woods past the meadow: nothing at its edge, then a tree here and there, thickening into forest on the hills, with
      * spruce higher up and bushes and ferns between. One chance a tree to every four-by-four cell, so they never crowd.
      */
-    private static void woods(ServerLevel l,BlockPos b,RandomSource rnd){
-        for(int cx=(-WALK-BEYOND)>>2;cx<=(WALK+BEYOND)>>2;cx++)for(int cz=(WALK_FAR-BEYOND)>>2;cz<=(WALK_BACK+BEYOND)>>2;cz++){
+    private static void woods(ServerLevel l,BlockPos b,int cx){
+        for(int cz=(WALK_FAR-BEYOND)>>2;cz<=(WALK_BACK+BEYOND)>>2;cz++){
             long hash=(cx*341873128712L+cz*132897987541L)^0x5DEECE66DL;var cell=RandomSource.create(hash);
             int x=cx*4+cell.nextInt(4),z=cz*4+cell.nextInt(4);if(x>WALK+BEYOND||z>WALK_BACK+BEYOND)continue; // 0.4.826: the last cells reach past the land's own edge
             double out=Math.min(outside(x,z,-HALF,HALF,FAR,-4),outside(x,z,-BARN_X-3,BARN_X+3,BARN_FRONT-3,BARN_BACK+3));
@@ -128,9 +135,9 @@ public final class WayOutRooms {
         for(int t=0;t<trunk;t++)set(l,b,x,y+t,z,log);
         set(l,b,x,y-1,z,Blocks.DIRT.defaultBlockState());
     }
-    private static void meadow(ServerLevel l,BlockPos b,RandomSource rnd){
+    private static void meadow(ServerLevel l,BlockPos b,RandomSource rnd,int x){
         Block[] flowers={Blocks.POPPY,Blocks.DANDELION,Blocks.OXEYE_DAISY,Blocks.AZURE_BLUET,Blocks.CORNFLOWER};
-        for(int x=-HALF;x<=HALF;x++)for(int z=-5;z>=FAR;z--){
+        for(int z=-5;z>=FAR;z--){
             if(Math.abs(x-pathX(z))<=1||inPond(x,z,1.3)||z>-8&&Math.abs(x)<=BARN_X+1||z<-70&&Math.abs(x)<=7)continue;
             int h=height(x,z);int roll=rnd.nextInt(100);
             if(roll<18)set(l,b,x,h,z,Blocks.SHORT_GRASS.defaultBlockState());

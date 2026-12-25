@@ -100,19 +100,21 @@ public final class SceneCraft {
         return LabyrinthData.get(server).state(STATE).getBoolean(key(origin, place));
     }
 
-    /** Composes a freshly polished scene, unless somebody is in it. */
+    /** Composes a freshly polished scene, unless somebody is in it. 0.4.835: while a plan is being written, in steps of it. */
     public static void craftOnce(ServerLevel level, BlockPos origin, LabyrinthPlace place) {
         if (!applies(place)) return;
-        LabyrinthData data = LabyrinthData.get(level.getServer());
-        CompoundTag done = data.state(STATE);
-        if (done.getBoolean(key(origin, place))) return;
+        if (done(level.getServer(), origin, place)) return;
         BlockPos base = LabyrinthPlaces.base(origin, place);
         if (base == null) return;
         AABB area = area(base, place);
         if (level.players().stream().anyMatch(p -> area.intersects(p.getBoundingBox()))) return;
         apply(level, base, place);
-        done.putBoolean(key(origin, place), true);
-        data.setState(STATE, done);
+        BuildBlocks.after(level, () -> {
+            LabyrinthData data = LabyrinthData.get(level.getServer());
+            CompoundTag done = data.state(STATE);
+            done.putBoolean(key(origin, place), true);
+            data.setState(STATE, done);
+        });
     }
 
 
@@ -144,12 +146,11 @@ public final class SceneCraft {
         return ready;
     }
 
-    /** Composes one scene. Returns how many blocks it changed. */
-    public static int apply(ServerLevel level, BlockPos base, LabyrinthPlace place) {
+    /** Composes one scene. */
+    public static void apply(ServerLevel level, BlockPos base, LabyrinthPlace place) {
         SceneCraft craft = new SceneCraft(level, base, place);
         if (ROOMS.contains(place)) craft.interior();
         else craft.grounds();
-        return craft.changed;
     }
 
     // ------------------------------------------------------------------
@@ -170,7 +171,8 @@ public final class SceneCraft {
     private final List<Change> journal = new ArrayList<>();
     private final Set<BlockPos> placed = new HashSet<>();
     private BitSet before;
-    private int changed;
+    /** Which cells of the room a body can pass: asked of the blocks once, for the first {@link #reach}, and kept up from then on. */
+    private BitSet open;
 
     private SceneCraft(ServerLevel level, BlockPos base, LabyrinthPlace place) {
         l = level;
@@ -183,15 +185,29 @@ public final class SceneCraft {
     private BlockPos p(int x, int y, int z) { return b.offset(x, y, z); }
     private BlockState at(int x, int y, int z) { return l.getBlockState(p(x, y, z)); }
 
+    /** The next thing to be done, for itself. */
+    private void step(Runnable work) { BuildBlocks.after(l, work); }
+
+    /** The same for every row of the scene from {@code from} to {@code to}, as deep as it is; so many cells of a column are looked at. */
+    private void rows(int from, int to, int cells, java.util.function.IntConsumer row) {
+        BuildBlocks.layers(l, from, to, (r.maxZ() - r.minZ() + 1) * cells, row);
+    }
+
     private void set(BlockPos pos, BlockState state) {
         journal.add(new Change(pos.immutable(), l.getBlockState(pos)));
         l.setBlock(pos, state, F);
-        changed++;
+        passes(pos);
     }
 
     private void remove(BlockPos pos) {
         l.setBlock(pos, AIR, F | Block.UPDATE_SUPPRESS_DROPS);
-        changed++;
+        passes(pos);
+    }
+
+    /** Notes whether a body can pass a cell that has just been changed. */
+    private void passes(BlockPos pos) {
+        BlockPos at = pos.subtract(b);
+        if (open != null && r.isInside(at)) open.set(index(at.getX(), at.getY(), at.getZ()), passable(l, pos, l.getBlockState(pos)));
     }
 
     private int hash(int x, int z, int salt) {
@@ -317,8 +333,8 @@ public final class SceneCraft {
         for (int i = journal.size() - 1; i >= mark; i--) {
             Change c = journal.remove(i);
             l.setBlock(c.pos(), c.old(), F | Block.UPDATE_SUPPRESS_DROPS);
+            passes(c.pos());
             placed.remove(c.pos());
-            changed--;
         }
     }
 
@@ -351,31 +367,36 @@ public final class SceneCraft {
 
     private BitSet reach() {
         int sx = r.maxX() - r.minX() + 1, sy = r.maxY() - r.minY() + 1, sz = r.maxZ() - r.minZ() + 1;
+        if (open == null) {
+            open = new BitSet(sx * sy * sz);
+            BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+            for (int x = r.minX(); x <= r.maxX(); x++) for (int y = r.minY(); y <= r.maxY(); y++) for (int z = r.minZ(); z <= r.maxZ(); z++) {
+                at.set(b.getX() + x, b.getY() + y, b.getZ() + z);
+                if (passable(l, at, l.getBlockState(at))) open.set(index(x, y, z));
+            }
+        }
         BitSet seen = new BitSet(sx * sy * sz);
-        ArrayDeque<int[]> queue = new ArrayDeque<>();
+        int[] queue = new int[open.cardinality()];
+        int tail = 0;
         for (var door : scene.doors())
             for (Direction side : new Direction[]{door.facing(), door.facing().getOpposite()})
                 for (int up = 0; up <= 1; up++) {
                     BlockPos start = door.rel().relative(side).above(up);
                     if (!r.isInside(start)) continue;
-                    if (passable(l, b.offset(start), l.getBlockState(b.offset(start))) && !seen.get(index(start.getX(), start.getY(), start.getZ()))) {
-                        seen.set(index(start.getX(), start.getY(), start.getZ()));
-                        queue.add(new int[]{start.getX(), start.getY(), start.getZ()});
+                    int i = index(start.getX(), start.getY(), start.getZ());
+                    if (open.get(i) && !seen.get(i)) {
+                        seen.set(i);
+                        queue[tail++] = i;
                     }
                 }
-        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
-        while (!queue.isEmpty()) {
-            int[] c = queue.poll();
-            for (Direction d : Direction.values()) {
-                int x = c[0] + d.getStepX(), y = c[1] + d.getStepY(), z = c[2] + d.getStepZ();
-                if (x < r.minX() || x > r.maxX() || y < r.minY() || y > r.maxY() || z < r.minZ() || z > r.maxZ()) continue;
-                int i = index(x, y, z);
-                if (seen.get(i)) continue;
-                at.set(b.getX() + x, b.getY() + y, b.getZ() + z);
-                if (!passable(l, at, l.getBlockState(at))) continue;
-                seen.set(i);
-                queue.add(new int[]{x, y, z});
-            }
+        for (int head = 0; head < tail; head++) {
+            int i = queue[head], z = i % sz, y = i / sz % sy, x = i / (sz * sy);
+            int[] next = {x + 1 < sx ? i + sy * sz : -1, x > 0 ? i - sy * sz : -1, y + 1 < sy ? i + sz : -1, y > 0 ? i - sz : -1, z + 1 < sz ? i + 1 : -1, z > 0 ? i - 1 : -1};
+            for (int n : next)
+                if (n >= 0 && open.get(n) && !seen.get(n)) {
+                    seen.set(n);
+                    queue[tail++] = n;
+                }
         }
         return seen;
     }
@@ -390,18 +411,11 @@ public final class SceneCraft {
             solid = !l.getBlockState(pos).getCollisionShape(l, pos).isEmpty();
         }
         if (!solid || before == null) return;
-        BitSet now = reach();
-        int sy = r.maxY() - r.minY() + 1, sz = r.maxZ() - r.minZ() + 1;
-        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
-        for (int i = before.nextSetBit(0); i >= 0; i = before.nextSetBit(i + 1)) {
-            if (now.get(i)) continue;
-            int z = i % sz + r.minZ(), y = (i / sz) % sy + r.minY(), x = i / (sz * sy) + r.minX();
-            at.set(b.getX() + x, b.getY() + y, b.getZ() + z);
-            if (passable(l, at, l.getBlockState(at))) {
-                undo(mark);
-                return;
-            }
-        }
+        // What could be reached, can still be passed, and cannot be reached any more.
+        BitSet cut = (BitSet) before.clone();
+        cut.and(open);
+        cut.andNot(reach());
+        if (!cut.isEmpty()) undo(mark);
     }
 
     // ------------------------------------------------------------------
@@ -765,22 +779,25 @@ public final class SceneCraft {
     }
 
     private void interior() {
-        tidy();
-        before = reach();
+        step(this::tidy);
+        step(() -> before = reach());
         switch (scene) {
+            // Each piece is tried against every way through the room, and these three have dozens of them: a step for a few at a time.
             case HILL_NURSERY -> hill();
             case MINIATURES -> miniatures();
-            case MASQUE -> masque();
-            case USHER -> usher();
-            case CHILD_ROOM -> child();
             case CRIMSON_HALL -> crimson();
-            case BLY_ROUTE -> bly();
-            case CONFESSION -> confession();
+            case MASQUE -> step(this::masque);
+            case USHER -> step(this::usher);
+            case CHILD_ROOM -> step(this::child);
+            case BLY_ROUTE -> step(this::bly);
+            case CONFESSION -> step(this::confession);
             default -> { }
         }
-        structure();
-        if (scene != LabyrinthPlace.MASQUE) for (Rect room : rooms()) sconces(room);
-        before = null;
+        step(this::structure);
+        step(() -> {
+            if (scene != LabyrinthPlace.MASQUE) for (Rect room : rooms()) sconces(room);
+            before = null;
+        });
         relight();
     }
 
@@ -791,19 +808,27 @@ public final class SceneCraft {
      */
     private void relight() {
         double allowed = ScenePolish.darkAllowed(scene);
-        if (ScenePolish.darkFraction(l, b, scene) <= allowed) return;
         Block metal = scene == LabyrinthPlace.USHER || scene == LabyrinthPlace.CRIMSON_HALL ? Blocks.IRON_BARS : Blocks.DARK_OAK_FENCE;
+        List<BlockPos> hooks = new ArrayList<>();
         for (Rect room : rooms()) {
             if (room.h() < 5) continue;
             int nx = Math.max(1, (int) Math.round((room.x1() - room.x0()) / 8.0)), nz = Math.max(1, (int) Math.round((room.z1() - room.z0()) / 8.0));
             for (int i = 0; i < nx; i++)
-                for (int k = 0; k < nz; k++) {
-                    int x = room.x0() + (int) Math.round((i + 0.5) * (room.x1() - room.x0()) / nx);
-                    int z = room.z0() + (int) Math.round((k + 0.5) * (room.z1() - room.z0()) / nz);
-                    if (chandelier(x, z, room.y(), metal) && ScenePolish.darkFraction(l, b, scene) <= allowed) return;
-                }
+                for (int k = 0; k < nz; k++)
+                    hooks.add(new BlockPos(room.x0() + (int) Math.round((i + 0.5) * (room.x1() - room.x0()) / nx), room.y(),
+                            room.z0() + (int) Math.round((k + 0.5) * (room.z1() - room.z0()) / nz)));
         }
-        changed += ScenePolish.light(l, b, scene, allowed);
+        // How light a room is takes a look at all of it: one chandelier a step, and a look before the next.
+        int[] next = {0};
+        BuildBlocks.until(l, () -> {
+            if (ScenePolish.darkFraction(l, b, scene) <= allowed) return true;
+            while (next[0] < hooks.size()) {
+                BlockPos hook = hooks.get(next[0]++);
+                if (chandelier(hook.getX(), hook.getZ(), hook.getY(), metal)) return false;
+            }
+            ScenePolish.light(l, b, scene, allowed);
+            return true;
+        });
     }
 
     /**
@@ -850,6 +875,43 @@ public final class SceneCraft {
     }
 
     private void hill() {
+        step(this::hillCellarRoof);
+        step(() -> rug(-1, 1, -23, -2, 0, RED));
+        for (int s : new int[]{-1, 1}) {
+            Direction in = s < 0 ? Direction.EAST : Direction.WEST;
+            step(() -> {
+                rug(s < 0 ? -12 : 7, s < 0 ? -7 : 12, -22, -13, 0, s < 0 ? GRAY : BROWN);
+                piece(s * 6, 0, -23, CHEST_OF_DRAWERS, Direction.SOUTH, SceneDetailBlock.Kind.TOYS);
+            });
+            step(() -> shelves(s < 0 ? -6 : 6, -11, Direction.EAST, 2, Direction.SOUTH, 0, 2));
+            step(() -> chandelier(s * 9, -17, 0, Blocks.DARK_OAK_FENCE));
+            step(() -> {
+                detail(s * 13, 2, -14, SceneDetailBlock.Kind.FRAME, in);
+                // 0.4.828: on the papered wall across from the window. It had hung on the window's glass.
+                detail(s * 5, 3, -20, SceneDetailBlock.Kind.CLOCK, in.getOpposite());
+            });
+        }
+        step(() -> {
+            piece(-9, 0, -23, BEDSIDE_TABLE, Direction.SOUTH, SceneDetailBlock.Kind.TABLE_LAMP);
+            seat(-12, 0, -21, CANE_CHAIR, Direction.EAST);
+        });
+        // The cellar: casks along the far wall, two high, with a lamp on each stack's end.
+        for (int x = -11; x <= 11; x++) {
+            if (Math.abs(x) < 4) continue;
+            int xx = x;
+            step(() -> guard(() -> {
+                if (put(xx, -4, -41, Blocks.BARREL.defaultBlockState().setValue(net.minecraft.world.level.block.BarrelBlock.FACING, Direction.SOUTH)))
+                    put(xx, -3, -41, Blocks.BARREL.defaultBlockState().setValue(net.minecraft.world.level.block.BarrelBlock.FACING, Direction.SOUTH));
+            }));
+        }
+        step(() -> {
+            for (int x : new int[]{-4, 4}) put(x, -2, -41, lantern(false));
+            for (int x : new int[]{-12, 12}) for (int z : new int[]{-41, -31}) put(x, -2, z, Blocks.COBWEB);
+            for (int z : new int[]{-38, -34}) detail(11, -4, z, SceneDetailBlock.Kind.CRATE, Direction.WEST);
+        });
+    }
+
+    private void hillCellarRoof() {
         // The ending ledger was authored on top of the cellar's roof, outside every room:
         // it moves down into the cellar the counted knocks come from.
         if (at(8, 1, -36).is(LiteraryRegistry.PROP.get()) && at(8, 1, -36).getValue(LiteraryPropBlock.KIND) == LiteraryPropBlock.Kind.LEDGER) remove(p(8, 1, -36));
@@ -871,51 +933,37 @@ public final class SceneCraft {
             if (s.is(HouseBlocks.HOUSEHOLD_FURNITURE.get()) || s.is(HouseBlocks.SCENE_DETAIL.get()) || s.is(BlockTags.WOOL_CARPETS) || s.is(Blocks.CHAIN)
                     || s.is(Blocks.LANTERN)) remove(pos.immutable());
         }
-        rug(-1, 1, -23, -2, 0, RED);
-        for (int s : new int[]{-1, 1}) {
-            Direction in = s < 0 ? Direction.EAST : Direction.WEST;
-            rug(s < 0 ? -12 : 7, s < 0 ? -7 : 12, -22, -13, 0, s < 0 ? GRAY : BROWN);
-            piece(s * 6, 0, -23, CHEST_OF_DRAWERS, Direction.SOUTH, SceneDetailBlock.Kind.TOYS);
-            shelves(s < 0 ? -6 : 6, -11, Direction.EAST, 2, Direction.SOUTH, 0, 2);
-            chandelier(s * 9, -17, 0, Blocks.DARK_OAK_FENCE);
-            detail(s * 13, 2, -14, SceneDetailBlock.Kind.FRAME, in);
-            // 0.4.828: on the papered wall across from the window. It had hung on the window's glass.
-            detail(s * 5, 3, -20, SceneDetailBlock.Kind.CLOCK, in.getOpposite());
-        }
-        piece(-9, 0, -23, BEDSIDE_TABLE, Direction.SOUTH, SceneDetailBlock.Kind.TABLE_LAMP);
-        seat(-12, 0, -21, CANE_CHAIR, Direction.EAST);
-        // The cellar: casks along the far wall, two high, with a lamp on each stack's end.
-        for (int x = -11; x <= 11; x++) {
-            if (Math.abs(x) < 4) continue;
-            int xx = x;
-            guard(() -> {
-                if (put(xx, -4, -41, Blocks.BARREL.defaultBlockState().setValue(net.minecraft.world.level.block.BarrelBlock.FACING, Direction.SOUTH)))
-                    put(xx, -3, -41, Blocks.BARREL.defaultBlockState().setValue(net.minecraft.world.level.block.BarrelBlock.FACING, Direction.SOUTH));
-            });
-        }
-        for (int x : new int[]{-4, 4}) put(x, -2, -41, lantern(false));
-        for (int x : new int[]{-12, 12}) for (int z : new int[]{-41, -31}) put(x, -2, z, Blocks.COBWEB);
-        for (int z : new int[]{-38, -34}) detail(11, -4, z, SceneDetailBlock.Kind.CRATE, Direction.WEST);
     }
 
     private void miniatures() {
-        for (int x : new int[]{-8, 0, 8}) rug(x - 2, x + 2, -20, -13, 0, BROWN);
-        rug(-2, 2, -27, -22, 0, RED);
+        step(() -> {
+            for (int x : new int[]{-8, 0, 8}) rug(x - 2, x + 2, -20, -13, 0, BROWN);
+            rug(-2, 2, -27, -22, 0, RED);
+        });
         // A long bench under the display window, cabinets between the desks.
         SceneDetailBlock.Kind[] tops = {SceneDetailBlock.Kind.INK_PAPERS, SceneDetailBlock.Kind.TOOLS, SceneDetailBlock.Kind.BOTTLES, SceneDetailBlock.Kind.BOOKS};
-        for (int x = -7; x <= 7; x++) piece(x, 0, -29, x % 2 == 0 ? WALNUT_DESK : CHEST_OF_DRAWERS, Direction.SOUTH, Math.abs(x) == 7 ? SceneDetailBlock.Kind.TABLE_LAMP : tops[Math.floorMod(x, 4)]);
+        for (int i = -7; i <= 7; i++) {
+            int x = i;
+            step(() -> piece(x, 0, -29, x % 2 == 0 ? WALNUT_DESK : CHEST_OF_DRAWERS, Direction.SOUTH, Math.abs(x) == 7 ? SceneDetailBlock.Kind.TABLE_LAMP : tops[Math.floorMod(x, 4)]));
+        }
         // Shelving fills the wall behind the west cabinets and joins the east wall's barrels into one run.
-        shelves(-13, -28, Direction.SOUTH, 20, Direction.WEST, 0, 3);
-        shelves(13, -27, Direction.SOUTH, 19, Direction.EAST, 0, 3);
+        step(() -> shelves(-13, -28, Direction.SOUTH, 20, Direction.WEST, 0, 3));
+        step(() -> shelves(13, -27, Direction.SOUTH, 19, Direction.EAST, 0, 3));
         // The workshop hearth and a reading corner before it.
-        rug(9, 12, -27, -23, 0, BROWN);
-        fireplace(11, -29, Direction.SOUTH, 0, 7, Blocks.BRICKS, Blocks.SMOOTH_STONE);
-        seat(10, 0, -25, GREEN_ARMCHAIR, Direction.NORTH);
-        seat(12, 0, -25, FLORAL_ARMCHAIR, Direction.NORTH);
-        piece(11, 0, -25, BEDSIDE_TABLE, Direction.NORTH, SceneDetailBlock.Kind.TEA_SET);
-        lamp(9, 0, -28);
-        chandelier(0, -8, 0, Blocks.DARK_OAK_FENCE);
-        chandelier(0, -26, 0, Blocks.DARK_OAK_FENCE);
+        step(() -> {
+            rug(9, 12, -27, -23, 0, BROWN);
+            fireplace(11, -29, Direction.SOUTH, 0, 7, Blocks.BRICKS, Blocks.SMOOTH_STONE);
+        });
+        step(() -> {
+            seat(10, 0, -25, GREEN_ARMCHAIR, Direction.NORTH);
+            seat(12, 0, -25, FLORAL_ARMCHAIR, Direction.NORTH);
+            piece(11, 0, -25, BEDSIDE_TABLE, Direction.NORTH, SceneDetailBlock.Kind.TEA_SET);
+        });
+        step(() -> {
+            lamp(9, 0, -28);
+            chandelier(0, -8, 0, Blocks.DARK_OAK_FENCE);
+            chandelier(0, -26, 0, Blocks.DARK_OAK_FENCE);
+        });
     }
 
     private void masque() {
@@ -980,25 +1028,33 @@ public final class SceneCraft {
     }
 
     private void crimson() {
-        rug(-2, 2, -26, -2, 0, RED);
-        // The hearth rises the full height of the north wall, behind the gallery.
-        rug(-11, -5, -40, -36, 0, RED);
-        fireplace(-8, -42, Direction.SOUTH, 0, 13, Blocks.BRICKS, Blocks.POLISHED_BLACKSTONE);
-        seat(-10, 0, -38, FLORAL_ARMCHAIR, Direction.NORTH);
-        seat(-6, 0, -38, FLORAL_ARMCHAIR, Direction.NORTH);
-        piece(-8, 0, -38, BEDSIDE_TABLE, Direction.NORTH, SceneDetailBlock.Kind.TEA_SET);
+        step(() -> {
+            rug(-2, 2, -26, -2, 0, RED);
+            // The hearth rises the full height of the north wall, behind the gallery.
+            rug(-11, -5, -40, -36, 0, RED);
+            fireplace(-8, -42, Direction.SOUTH, 0, 13, Blocks.BRICKS, Blocks.POLISHED_BLACKSTONE);
+        });
+        step(() -> {
+            seat(-10, 0, -38, FLORAL_ARMCHAIR, Direction.NORTH);
+            seat(-6, 0, -38, FLORAL_ARMCHAIR, Direction.NORTH);
+            piece(-8, 0, -38, BEDSIDE_TABLE, Direction.NORTH, SceneDetailBlock.Kind.TEA_SET);
+        });
         // A second chair across from the authored one, with a table between them.
-        rug(4, 10, -15, -9, 0, BROWN);
-        seat(5, 0, -12, FLORAL_ARMCHAIR, Direction.EAST);
-        piece(7, 0, -12, BEDSIDE_TABLE, Direction.NORTH, SceneDetailBlock.Kind.VASE);
-        for (int x : new int[]{-12, -6, 6, 12}) banner(x, 10, -42, Direction.SOUTH, Blocks.RED_WALL_BANNER);
-        for (int z : new int[]{-30, -22, -14}) {
-            detail(-17, 3, z, SceneDetailBlock.Kind.FRAME, Direction.EAST);
-            detail(17, 3, z, SceneDetailBlock.Kind.FRAME, Direction.WEST);
-        }
-        chandelier(-7, -14, 0, Blocks.IRON_BARS);
-        chandelier(7, -14, 0, Blocks.IRON_BARS);
-        chandelier(0, -33, 0, Blocks.IRON_BARS);
+        step(() -> {
+            rug(4, 10, -15, -9, 0, BROWN);
+            seat(5, 0, -12, FLORAL_ARMCHAIR, Direction.EAST);
+            piece(7, 0, -12, BEDSIDE_TABLE, Direction.NORTH, SceneDetailBlock.Kind.VASE);
+        });
+        step(() -> {
+            for (int x : new int[]{-12, -6, 6, 12}) banner(x, 10, -42, Direction.SOUTH, Blocks.RED_WALL_BANNER);
+            for (int z : new int[]{-30, -22, -14}) {
+                detail(-17, 3, z, SceneDetailBlock.Kind.FRAME, Direction.EAST);
+                detail(17, 3, z, SceneDetailBlock.Kind.FRAME, Direction.WEST);
+            }
+        });
+        step(() -> chandelier(-7, -14, 0, Blocks.IRON_BARS));
+        step(() -> chandelier(7, -14, 0, Blocks.IRON_BARS));
+        step(() -> chandelier(0, -33, 0, Blocks.IRON_BARS));
     }
 
     private void bly() {
@@ -1057,14 +1113,14 @@ public final class SceneCraft {
 
     private void grounds() {
         switch (scene) {
-            case ELK_LOT -> { fellGrid(); meadow(); woods(5, new int[]{70, 0, 0, 30, 0}, false); undergrowth(); bar(); }
-            case MAPPING_INTERIOR -> { fellGrid(); woods(5, new int[]{60, 20, 0, 20, 0}, false); undergrowth(); lodge(); }
-            case HOLY_RABBIT -> { fellGrid(); woods(5, new int[]{75, 20, 0, 0, 5}, true); undergrowth(); }
-            case CAMP_BLOOD -> { fellGrid(); barrensFloor(); woods(4, new int[]{0, 0, 20, 10, 5, 50, 15}, false); undergrowth(); cabins(); campGround(); }
-            case END_WORLD_CABIN -> { fellGrid(); woods(5, new int[]{55, 10, 10, 25, 0}, false); undergrowth(); endCabin(); }
-            case DROWNED_TOWN -> banks();
+            case ELK_LOT -> { step(this::fellGrid); step(this::meadow); woods(5, new int[]{70, 0, 0, 30, 0}, false); undergrowth(); step(this::bar); }
+            case MAPPING_INTERIOR -> { step(this::fellGrid); woods(5, new int[]{60, 20, 0, 20, 0}, false); undergrowth(); step(this::lodge); }
+            case HOLY_RABBIT -> { step(this::fellGrid); woods(5, new int[]{75, 20, 0, 0, 5}, true); undergrowth(); }
+            case CAMP_BLOOD -> { step(this::fellGrid); barrensFloor(); woods(4, new int[]{0, 0, 20, 10, 5, 50, 15}, false); undergrowth(); step(this::cabins); step(this::campGround); }
+            case END_WORLD_CABIN -> { step(this::fellGrid); woods(5, new int[]{55, 10, 10, 25, 0}, false); undergrowth(); step(this::endCabin); }
+            case DROWNED_TOWN -> step(this::banks);
             case GOATMAN -> thicket();
-            case EXPLORER_CAMP -> camp();
+            case EXPLORER_CAMP -> step(this::camp);
             default -> { }
         }
     }
@@ -1157,28 +1213,35 @@ public final class SceneCraft {
 
     private void woods(int x0, int x1, int z0, int z1, int spacing, int[] mix, boolean snowy, BiPredicate<Integer, Integer> barred) {
         List<int[]> roots = new ArrayList<>();
+        for (int x = x0; x <= x1; x += spacing) {
+            int gx = x;
+            step(() -> row(gx, x1, z0, z1, spacing, mix, snowy, barred, roots));
+        }
+    }
+
+    /** One row of a wood; the roots of those before it are kept clear of. */
+    private void row(int gx, int x1, int z0, int z1, int spacing, int[] mix, boolean snowy, BiPredicate<Integer, Integer> barred, List<int[]> roots) {
         int min = Math.max(3, spacing - 1);
-        for (int gx = x0; gx <= x1; gx += spacing)
-            for (int gz = z0; gz <= z1; gz += spacing) {
-                int h = hash(gx, gz, 211);
-                if (h % 100 < 18) continue;
-                int x = gx + h % spacing, z = gz + (h >> 7) % spacing;
-                if (x > x1 || z > z1 || barred.test(x, z) || Landscapes.noise(x, z, 41 + scene.ordinal()) < -0.6) continue;
-                boolean crowded = false;
-                for (int[] root : roots) crowded |= (root[0] - x) * (root[0] - x) + (root[1] - z) * (root[1] - z) < min * min;
-                if (crowded) continue;
-                Tree kind = pick(mix, h >> 11);
-                int height = switch (kind) {
-                    case SPRUCE -> 6 + (h >> 4) % 6;
-                    case PINE -> 9 + (h >> 4) % 4;
-                    case OAK -> 4 + (h >> 4) % 3;
-                    case BIRCH -> 5 + (h >> 4) % 3;
-                    case SNAG -> 4 + (h >> 4) % 4;
-                    case PITCH -> 8 + (h >> 4) % 5;
-                    case SCRUB -> 1 + (h >> 4) % 2;
-                };
-                if (grow(x, z, kind, height, snowy, h)) roots.add(new int[]{x, z});
-            }
+        for (int gz = z0; gz <= z1; gz += spacing) {
+            int h = hash(gx, gz, 211);
+            if (h % 100 < 18) continue;
+            int x = gx + h % spacing, z = gz + (h >> 7) % spacing;
+            if (x > x1 || z > z1 || barred.test(x, z) || Landscapes.noise(x, z, 41 + scene.ordinal()) < -0.6) continue;
+            boolean crowded = false;
+            for (int[] root : roots) crowded |= (root[0] - x) * (root[0] - x) + (root[1] - z) * (root[1] - z) < min * min;
+            if (crowded) continue;
+            Tree kind = pick(mix, h >> 11);
+            int height = switch (kind) {
+                case SPRUCE -> 6 + (h >> 4) % 6;
+                case PINE -> 9 + (h >> 4) % 4;
+                case OAK -> 4 + (h >> 4) % 3;
+                case BIRCH -> 5 + (h >> 4) % 3;
+                case SNAG -> 4 + (h >> 4) % 4;
+                case PITCH -> 8 + (h >> 4) % 5;
+                case SCRUB -> 1 + (h >> 4) % 2;
+            };
+            if (grow(x, z, kind, height, snowy, h)) roots.add(new int[]{x, z});
+        }
     }
 
     private void tree(BlockPos at, BlockState s) {
@@ -1294,7 +1357,7 @@ public final class SceneCraft {
      */
     private void barrensFloor() {
         int seed = 131 + scene.ordinal();
-        for (int x = r.minX() + 1; x < r.maxX(); x++)
+        rows(r.minX() + 1, r.maxX() - 1, 8, x -> {
             for (int z = r.minZ() + 1; z < -1; z++) {
                 if (!at(x, -1, z).is(Blocks.PODZOL) || !(at(x, 0, z).isAir() || plant(at(x, 0, z))) || nearStory(x, z, 3)) continue;
                 double litter = Landscapes.noise(x, z, seed), sand = Landscapes.noise(x, z, seed + 7);
@@ -1304,6 +1367,7 @@ public final class SceneCraft {
                     set(p(x, -1, z), Blocks.SAND.defaultBlockState());
                 } else if (litter < -0.2) set(p(x, -1, z), Blocks.COARSE_DIRT.defaultBlockState());
             }
+        });
     }
 
     /**
@@ -1332,7 +1396,7 @@ public final class SceneCraft {
 
     /** Ground cover by what the ground is: grasses and flowers, ferns and fungus, drifted snow; now and then a bush, a boulder or a fallen trunk. */
     private void undergrowth() {
-        for (int x = r.minX() + 1; x < r.maxX(); x++)
+        rows(r.minX() + 1, r.maxX() - 1, 16, x -> {
             for (int z = r.minZ() + 1; z < -1; z++) {
                 int g = ground(x, z);
                 if (g == Integer.MIN_VALUE || !at(x, g + 1, z).isAir() || kept(x, g + 1, z) || nearStory(x, z, 2)) continue;
@@ -1370,12 +1434,14 @@ public final class SceneCraft {
                     else if (feature && h < 166) bush(x, g, z, Blocks.SPRUCE_LEAVES, h);
                 }
             }
+        });
         // What a trunk or a wall has left of a patch of moss: a last square by itself goes too.
-        for (int x = r.minX() + 1; x < r.maxX(); x++)
+        rows(r.minX() + 1, r.maxX() - 1, 16, x -> {
             for (int z = r.minZ() + 1; z < -1; z++) {
                 int g = ground(x, z);
                 if (g != Integer.MIN_VALUE && at(x, g + 1, z).is(Blocks.MOSS_CARPET) && isolated(p(x, g + 1, z), Blocks.MOSS_CARPET)) remove(p(x, g + 1, z));
             }
+        });
     }
 
     private void tall(int x, int y, int z, Block plant) {
@@ -1688,7 +1754,7 @@ public final class SceneCraft {
      */
     private void thicket() {
         BlockState dark = leaves(Blocks.DARK_OAK_LEAVES);
-        for (int x = -22; x <= 22; x++)
+        rows(-22, 22, 48, x -> {
             for (int z = -81; z <= -1; z++) {
                 // The lattice's crowns overhung the trail too: they come down everywhere.
                 for (int y = 4; y <= 12; y++) {
@@ -1697,7 +1763,8 @@ public final class SceneCraft {
                 }
                 if (!trail(x, z)) for (int y = 0; y <= 3; y++) if (at(x, y, z).is(Blocks.DARK_OAK_LOG)) set(p(x, y, z), dark);
             }
-        for (int x = -22; x <= 22; x++)
+        });
+        rows(-22, 22, 48, x -> {
             for (int z = -81; z <= -1; z++) {
                 if (trail(x, z) || !at(x, 0, z).is(Blocks.DARK_OAK_LEAVES)) continue;
                 double n = Landscapes.noise(x, z, 7), m = Landscapes.noise(x * 2, z * 2, 19);
@@ -1715,37 +1782,45 @@ public final class SceneCraft {
                 if (edge && hash(x, z, 37) % 6 == 0)
                     for (int y = 0; y <= 3 + rise; y++) set(p(x, y, z), (kind == Blocks.SPRUCE_LEAVES ? Blocks.SPRUCE_LOG : Blocks.DARK_OAK_LOG).defaultBlockState());
             }
+        });
         List<int[]> roots = new ArrayList<>();
-        for (int gx = -21; gx <= 21; gx += 5)
-            for (int gz = -80; gz <= -2; gz += 5) {
-                int h = hash(gx, gz, 43);
-                if (h % 100 < 15) continue;
-                int x = gx + h % 5, z = gz + (h >> 5) % 5;
-                if (x > 21 || z > -2 || !at(x, 0, z).is(BlockTags.LEAVES) || nearTrail(x, z, 2)) continue;
-                boolean crowded = false;
-                for (int[] root : roots) crowded |= (root[0] - x) * (root[0] - x) + (root[1] - z) * (root[1] - z) < 9;
-                if (crowded) continue;
-                roots.add(new int[]{x, z});
-                boolean spruce = h % 4 == 0;
-                int height = (spruce ? 8 : 6) + (h >> 9) % 4;
-                Block trunk = spruce ? Blocks.SPRUCE_LOG : h % 7 == 0 ? Blocks.BIRCH_LOG : Blocks.DARK_OAK_LOG;
-                Block leaf = spruce ? Blocks.SPRUCE_LEAVES : trunk == Blocks.BIRCH_LOG ? Blocks.BIRCH_LEAVES : Blocks.DARK_OAK_LEAVES;
-                for (int y = 0; y <= height; y++) {
-                    BlockState here = at(x, y, z);
-                    if (here.isAir() || here.is(BlockTags.LEAVES)) set(p(x, y, z), trunk.defaultBlockState());
-                }
-                for (int y = Math.max(4, height - (spruce ? 5 : 2)); y <= Math.min(12, height + 1); y++) {
-                    int radius = spruce ? Math.max(0, (height + 1 - y + 1) / 2) : y == height + 1 ? 1 : 2 + (y == height - 1 ? 1 : 0);
-                    for (int dx = -radius; dx <= radius; dx++)
-                        for (int dz = -radius; dz <= radius; dz++) {
-                            int d2 = dx * dx + dz * dz;
-                            if (d2 > radius * radius + 1 || d2 >= radius * radius && Math.floorMod(h + dx * 5 + dz * 11 + y, 3) == 0) continue;
-                            int px = x + dx, pz = z + dz;
-                            if (Math.abs(px) > 22 || pz > -1 || pz < -81) continue;
-                            if (at(px, y, pz).isAir()) set(p(px, y, pz), leaves(leaf));
-                        }
-                }
+        for (int x = -21; x <= 21; x += 5) {
+            int gx = x;
+            step(() -> thicketRow(gx, roots));
+        }
+    }
+
+    /** One row of the trees that rise out of the thicket. */
+    private void thicketRow(int gx, List<int[]> roots) {
+        for (int gz = -80; gz <= -2; gz += 5) {
+            int h = hash(gx, gz, 43);
+            if (h % 100 < 15) continue;
+            int x = gx + h % 5, z = gz + (h >> 5) % 5;
+            if (x > 21 || z > -2 || !at(x, 0, z).is(BlockTags.LEAVES) || nearTrail(x, z, 2)) continue;
+            boolean crowded = false;
+            for (int[] root : roots) crowded |= (root[0] - x) * (root[0] - x) + (root[1] - z) * (root[1] - z) < 9;
+            if (crowded) continue;
+            roots.add(new int[]{x, z});
+            boolean spruce = h % 4 == 0;
+            int height = (spruce ? 8 : 6) + (h >> 9) % 4;
+            Block trunk = spruce ? Blocks.SPRUCE_LOG : h % 7 == 0 ? Blocks.BIRCH_LOG : Blocks.DARK_OAK_LOG;
+            Block leaf = spruce ? Blocks.SPRUCE_LEAVES : trunk == Blocks.BIRCH_LOG ? Blocks.BIRCH_LEAVES : Blocks.DARK_OAK_LEAVES;
+            for (int y = 0; y <= height; y++) {
+                BlockState here = at(x, y, z);
+                if (here.isAir() || here.is(BlockTags.LEAVES)) set(p(x, y, z), trunk.defaultBlockState());
             }
+            for (int y = Math.max(4, height - (spruce ? 5 : 2)); y <= Math.min(12, height + 1); y++) {
+                int radius = spruce ? Math.max(0, (height + 1 - y + 1) / 2) : y == height + 1 ? 1 : 2 + (y == height - 1 ? 1 : 0);
+                for (int dx = -radius; dx <= radius; dx++)
+                    for (int dz = -radius; dz <= radius; dz++) {
+                        int d2 = dx * dx + dz * dz;
+                        if (d2 > radius * radius + 1 || d2 >= radius * radius && Math.floorMod(h + dx * 5 + dz * 11 + y, 3) == 0) continue;
+                        int px = x + dx, pz = z + dz;
+                        if (Math.abs(px) > 22 || pz > -1 || pz < -81) continue;
+                        if (at(px, y, pz).isAir()) set(p(px, y, pz), leaves(leaf));
+                    }
+            }
+        }
     }
 
     private static boolean trail(int x, int z) {

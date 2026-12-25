@@ -118,7 +118,7 @@ public final class BorrascaShops {
     }
 
     static void build(ServerLevel l,BlockPos b){
-        diner(l,b);antiques(l,b);station(l,b);doctor(l,b);drugstore(l,b);bar(l,b);hardware(l,b);poles(l,b);alley(l,b);
+        BuildBlocks.parts(l,()->diner(l,b),()->antiques(l,b),()->station(l,b),()->doctor(l,b),()->drugstore(l,b),()->bar(l,b),()->hardware(l,b),()->{poles(l,b);alley(l,b);});
     }
 
     /** The Hilltop Cafe: a counter with stools, booths along the windows, the pie case and the urn on the counter, the kitchen behind. */

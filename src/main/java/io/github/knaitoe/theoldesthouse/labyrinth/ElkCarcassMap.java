@@ -413,15 +413,12 @@ public final class ElkCarcassMap {
             fill(-SKIRT_X, -9, SKIRT_NORTH, MIN_X - 1, 24, SKIRT_SOUTH, Blocks.AIR);
             fill(MIN_X, -9, SKIRT_NORTH, MAX_X, 24, MIN_Z - 1, Blocks.AIR);
             fill(MIN_X, -9, 1, MAX_X, 24, SKIRT_SOUTH, Blocks.AIR);
-            ground();
-            lakeAndStream();
-            woods();
-            bluff();
-            site();
-            trails();
-            gate();
-            cave();
-            yacht();
+            // 0.4.835: in rows and pieces, each worked out when its turn comes: the whole of it in one go had held the server up.
+            BuildBlocks.parts(l, SKIRT_NORTH, 18, 12, this::ground);
+            BuildBlocks.parts(l, SKIRT_NORTH, 18, 24, this::lakeAndStream);
+            BuildBlocks.parts(l, 0, (14 - SKIRT_NORTH) / 4, 6, row -> trees(SKIRT_NORTH + 4 * row));
+            BuildBlocks.parts(l, SKIRT_NORTH, 16, 12, this::undergrowth);
+            BuildBlocks.parts(l, this::bluff, this::site, this::trails, this::gate, this::cave, this::yacht);
         }
 
         // --------------------------------------------------------------
@@ -444,29 +441,28 @@ public final class ElkCarcassMap {
             return st(n < .07 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK);
         }
 
-        void ground() {
-            for (int z = SKIRT_NORTH; z <= SKIRT_SOUTH; z++)
-                for (int x = -SKIRT_X; x <= SKIRT_X; x++) {
-                    if (z >= 19) continue; // the bluff
-                    int h = surface(x, z);
-                    boolean rock = rocky(x, z);
-                    if (lakeWater(x, z)) {
-                        int bed = bed(x, z);
-                        fill(x, -9, z, x, bed - 1, z, Blocks.STONE);
-                        double n = noise(x, z);
-                        set(x, bed, z, n < .45 ? Blocks.CLAY : n < .7 ? Blocks.GRAVEL : n < .9 ? Blocks.SAND : Blocks.MUD);
-                        continue;
-                    }
-                    // Rock only as deep as any face of it lies open: to the lowest neighbouring
-                    // ground, stream bed or lake bed, and down past the cave under the knoll.
-                    int open = h;
-                    for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) open = Math.min(open, exposed(x + dx, z + dz));
-                    int bottom = Math.max(-9, Math.min(h - 4, open - 1));
-                    if (underKnoll(x, z)) bottom = Math.min(bottom, CAVE_Y - 3);
-                    fill(x, bottom, z, x, h - 3, z, Blocks.STONE);
-                    fill(x, Math.max(bottom, h - 2), z, x, h - 1, z, rock ? Blocks.STONE : Blocks.DIRT);
-                    set(x, h, z, topsoil(x, z));
+        /** One row of the land; from z 19 on it is the bluff, which is built whole. */
+        void ground(int z) {
+            for (int x = -SKIRT_X; x <= SKIRT_X; x++) {
+                int h = surface(x, z);
+                boolean rock = rocky(x, z);
+                if (lakeWater(x, z)) {
+                    int bed = bed(x, z);
+                    fill(x, -9, z, x, bed - 1, z, Blocks.STONE);
+                    double n = noise(x, z);
+                    set(x, bed, z, n < .45 ? Blocks.CLAY : n < .7 ? Blocks.GRAVEL : n < .9 ? Blocks.SAND : Blocks.MUD);
+                    continue;
                 }
+                // Rock only as deep as any face of it lies open: to the lowest neighboring
+                // ground, stream bed or lake bed, and down past the cave under the knoll.
+                int open = h;
+                for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) open = Math.min(open, exposed(x + dx, z + dz));
+                int bottom = Math.max(-9, Math.min(h - 4, open - 1));
+                if (underKnoll(x, z)) bottom = Math.min(bottom, CAVE_Y - 3);
+                fill(x, bottom, z, x, h - 3, z, Blocks.STONE);
+                fill(x, Math.max(bottom, h - 2), z, x, h - 1, z, rock ? Blocks.STONE : Blocks.DIRT);
+                set(x, h, z, topsoil(x, z));
+            }
         }
 
         /** The lowest level open to air or water in a column, before buildings and the cave are cut. */
@@ -485,20 +481,19 @@ public final class ElkCarcassMap {
             return in > -3 && in < 14 && across < 6 + in * .3;
         }
 
-        void lakeAndStream() {
-            for (int z = SKIRT_NORTH; z <= 18; z++)
-                for (int x = -SKIRT_X; x <= SKIRT_X; x++) {
-                    if (lakeWater(x, z)) {
-                        fill(x, bed(x, z) + 1, z, x, -1, z, Blocks.WATER);
-                        if (noise(x, z) < .05 && bed(x, z) < -3) set(x, bed(x, z) + 1, z, Blocks.SEAGRASS);
-                        continue;
-                    }
-                    if (!stream(x, z)) continue;
-                    int w = streamLevel(along(x, z)), h = surface(x, z);
-                    set(x, w - 1, z, noise(x, z) < .6 ? Blocks.GRAVEL : Blocks.CLAY);
-                    set(x, w, z, Blocks.WATER);
-                    fill(x, w + 1, z, x, Math.max(w + 1, h), z, Blocks.AIR);
+        void lakeAndStream(int z) {
+            for (int x = -SKIRT_X; x <= SKIRT_X; x++) {
+                if (lakeWater(x, z)) {
+                    fill(x, bed(x, z) + 1, z, x, -1, z, Blocks.WATER);
+                    if (noise(x, z) < .05 && bed(x, z) < -3) set(x, bed(x, z) + 1, z, Blocks.SEAGRASS);
+                    continue;
                 }
+                if (!stream(x, z)) continue;
+                int w = streamLevel(along(x, z)), h = surface(x, z);
+                set(x, w - 1, z, noise(x, z) < .6 ? Blocks.GRAVEL : Blocks.CLAY);
+                set(x, w, z, Blocks.WATER);
+                fill(x, w + 1, z, x, Math.max(w + 1, h), z, Blocks.AIR);
+            }
         }
 
         boolean clearing(int x, int z) {
@@ -512,60 +507,63 @@ public final class ElkCarcassMap {
             return rocky(x, z);
         }
 
-        void woods() {
-            // Trees on a jittered grid: thick inside the two wedges, a few strays at their edges,
-            // and dense thicket along the scene's own boundary so it ends in woods, not a wall.
-            for (int gz = SKIRT_NORTH; gz <= 14; gz += 4)
-                for (int gx = -SKIRT_X; gx <= SKIRT_X; gx += 4) {
-                    long h = hash(gx, gz);
-                    int x = gx + (int) (h & 3), z = gz + (int) (h >>> 2 & 3);
-                    if (Math.abs(x) > SKIRT_X || z < SKIRT_NORTH) continue;
-                    double n = (h >>> 8 & 1023) / 1023.0;
-                    boolean border = Math.abs(x) >= 58 || z <= -243 && Math.abs(x - 44) > 12;
-                    boolean wood = wooded(x, z), bank = !border && !wood && z > -95 && lake(x, z) > 1.45;
-                    double chance = border ? .95 : wood ? .82 : bank ? .55 : wooded(x + 4, z) || wooded(x - 4, z) || wooded(x, z + 4) || wooded(x, z - 4) ? .22 : .035;
-                    if (n > chance || clearing(x, z) && !border || lakeWater(x, z) || stream(x, z) || Builder.vestibule(x, 0, z)) continue;
-                    if (z >= 17 || Math.abs(x) <= 12 && z > -46) continue; // nothing over the yacht or the bluff
-                    // Beyond where anyone can walk, the undergrowth wall and the polish's border close the view.
-                    if (Math.abs(x) > MAX_X + 2 || z < MIN_Z - 2) continue;
-                    int y = surface(x, z) + 1;
-                    double kind = (h >>> 20 & 1023) / 1023.0;
-                    if (kind < .62) spruce(x, y, z, 8 + (int) (h >>> 32 & 7));
-                    else if (kind < .84) birch(x, y, z, 6 + (int) (h >>> 32 & 3));
-                    else if (kind < .92 && wood) snag(x, y, z, 5 + (int) (h >>> 32 & 3));
-                    else bigSpruce(x, y, z, 13 + (int) (h >>> 32 & 5));
+        /**
+         * Trees on a jittered grid: thick inside the two wedges, a few strays at their edges,
+         * and dense thicket along the scene's own boundary so it ends in woods, not a wall.
+         */
+        void trees(int gz) {
+            for (int gx = -SKIRT_X; gx <= SKIRT_X; gx += 4) {
+                long h = hash(gx, gz);
+                int x = gx + (int) (h & 3), z = gz + (int) (h >>> 2 & 3);
+                if (Math.abs(x) > SKIRT_X || z < SKIRT_NORTH) continue;
+                double n = (h >>> 8 & 1023) / 1023.0;
+                boolean border = Math.abs(x) >= 58 || z <= -243 && Math.abs(x - 44) > 12;
+                boolean wood = wooded(x, z), bank = !border && !wood && z > -95 && lake(x, z) > 1.45;
+                double chance = border ? .95 : wood ? .82 : bank ? .55 : wooded(x + 4, z) || wooded(x - 4, z) || wooded(x, z + 4) || wooded(x, z - 4) ? .22 : .035;
+                if (n > chance || clearing(x, z) && !border || lakeWater(x, z) || stream(x, z) || Builder.vestibule(x, 0, z)) continue;
+                if (z >= 17 || Math.abs(x) <= 12 && z > -46) continue; // nothing over the yacht or the bluff
+                // Beyond where anyone can walk, the undergrowth wall and the polish's border close the view.
+                if (Math.abs(x) > MAX_X + 2 || z < MIN_Z - 2) continue;
+                int y = surface(x, z) + 1;
+                double kind = (h >>> 20 & 1023) / 1023.0;
+                if (kind < .62) spruce(x, y, z, 8 + (int) (h >>> 32 & 7));
+                else if (kind < .84) birch(x, y, z, 6 + (int) (h >>> 32 & 3));
+                else if (kind < .92 && wood) snag(x, y, z, 5 + (int) (h >>> 32 & 3));
+                else bigSpruce(x, y, z, 13 + (int) (h >>> 32 & 5));
+            }
+        }
+
+        /** Undergrowth and fallen timber. */
+        void undergrowth(int z) {
+            for (int x = -SKIRT_X; x <= SKIRT_X; x++) {
+                if (lakeWater(x, z) || stream(x, z) || Builder.vestibule(x, 0, z) || onTrail(x, z, 1.4) || onPath(x, z, 1.1) || onRoad(x, z, 1.6)) continue;
+                if (Math.abs(x - 49) < 14 && Math.abs(z + 142) < 21 || Math.abs(x - 44) < 7 && Math.abs(z + 246) < 5) continue;
+                if (chamber(x, z) < 1.3 || passage(x, z)) continue;
+                int y = surface(x, z) + 1;
+                double n = noise(x * 7 + 3, z * 5 - 1);
+                boolean border = Math.abs(x) >= 61 || z <= -246 && Math.abs(x - 44) > 10;
+                if (border && n < .7) { fill(x, y, z, x, y + 2, z, Blocks.SPRUCE_LEAVES); continue; }
+                if (rocky(x, z)) {
+                    if (n < .08) set(x, y, z, Blocks.SHORT_GRASS);
+                    else if (n > .985) boulder(x, y, z);
+                    continue;
                 }
-            // Undergrowth and fallen timber.
-            for (int z = SKIRT_NORTH; z <= 16; z++)
-                for (int x = -SKIRT_X; x <= SKIRT_X; x++) {
-                    if (lakeWater(x, z) || stream(x, z) || Builder.vestibule(x, 0, z) || onTrail(x, z, 1.4) || onPath(x, z, 1.1) || onRoad(x, z, 1.6)) continue;
-                    if (Math.abs(x - 49) < 14 && Math.abs(z + 142) < 21 || Math.abs(x - 44) < 7 && Math.abs(z + 246) < 5) continue;
-                    if (chamber(x, z) < 1.3 || passage(x, z)) continue;
-                    int y = surface(x, z) + 1;
-                    double n = noise(x * 7 + 3, z * 5 - 1);
-                    boolean border = Math.abs(x) >= 61 || z <= -246 && Math.abs(x - 44) > 10;
-                    if (border && n < .7) { fill(x, y, z, x, y + 2, z, Blocks.SPRUCE_LEAVES); continue; }
-                    if (rocky(x, z)) {
-                        if (n < .08) set(x, y, z, Blocks.SHORT_GRASS);
-                        else if (n > .985) boulder(x, y, z);
-                        continue;
-                    }
-                    if (wooded(x, z)) {
-                        if (n < .17) set(x, y, z, Blocks.FERN);
-                        else if (n < .21) tall(x, y, z, Blocks.LARGE_FERN);
-                        else if (n < .27) set(x, y, z, Blocks.MOSS_CARPET);
-                        else if (n < .28) set(x, y, z, Blocks.BROWN_MUSHROOM);
-                        else if (n < .285) set(x, y, z, Blocks.SWEET_BERRY_BUSH.defaultBlockState().setValue(SweetBerryBushBlock.AGE, 1));
-                        else if (n > .9975) log(x, y, z, hash(x, z));
-                        continue;
-                    }
-                    if (lake(x, z) < 1.12 && z > -80) { if (n < .05) set(x, y, z, Blocks.DEAD_BUSH); continue; }
-                    if (n < .33) set(x, y, z, Blocks.SHORT_GRASS);
-                    else if (n < .37) tall(x, y, z, Blocks.TALL_GRASS);
-                    else if (n < .385) set(x, y, z, n < .377 ? Blocks.OXEYE_DAISY : Blocks.CORNFLOWER);
-                    else if (n < .39) set(x, y, z, Blocks.DANDELION);
-                    else if (n > .996) boulder(x, y, z);
+                if (wooded(x, z)) {
+                    if (n < .17) set(x, y, z, Blocks.FERN);
+                    else if (n < .21) tall(x, y, z, Blocks.LARGE_FERN);
+                    else if (n < .27) set(x, y, z, Blocks.MOSS_CARPET);
+                    else if (n < .28) set(x, y, z, Blocks.BROWN_MUSHROOM);
+                    else if (n < .285) set(x, y, z, Blocks.SWEET_BERRY_BUSH.defaultBlockState().setValue(SweetBerryBushBlock.AGE, 1));
+                    else if (n > .9975) log(x, y, z, hash(x, z));
+                    continue;
                 }
+                if (lake(x, z) < 1.12 && z > -80) { if (n < .05) set(x, y, z, Blocks.DEAD_BUSH); continue; }
+                if (n < .33) set(x, y, z, Blocks.SHORT_GRASS);
+                else if (n < .37) tall(x, y, z, Blocks.TALL_GRASS);
+                else if (n < .385) set(x, y, z, n < .377 ? Blocks.OXEYE_DAISY : Blocks.CORNFLOWER);
+                else if (n < .39) set(x, y, z, Blocks.DANDELION);
+                else if (n > .996) boulder(x, y, z);
+            }
         }
 
         void tall(int x, int y, int z, Block block) {

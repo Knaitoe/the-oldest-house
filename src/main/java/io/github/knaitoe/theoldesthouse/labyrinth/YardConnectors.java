@@ -51,7 +51,7 @@ public final class YardConnectors {
         // 0.4.346: the same ditch in flood, with its cuts up the east bank (YardFlash).
         if(p==LabyrinthPlace.YARD_DITCH_FLOOD)YardFlash.dress(l,b);
         // 0.4.358: the hedges' loose edges, standing off into the lane where there is hedge behind them.
-        for(var f:fringes(p))if(l.getBlockState(b.offset(f.at())).isAir()&&l.getBlockState(b.offset(f.at()).relative(f.facing().getOpposite())).is(Blocks.SPRUCE_LEAVES))
+        for(var f:fringes(p))if(BuildBlocks.state(l,b.offset(f.at())).isAir()&&BuildBlocks.state(l,b.offset(f.at()).relative(f.facing().getOpposite())).is(Blocks.SPRUCE_LEAVES))
             put(l,b,f.at().getX(),f.at().getY(),f.at().getZ(),YardBlock.of(YardBlock.Kind.FRINGE,f.facing(),0));
         LabyrinthBuilder.entrance(l,b,PuzzleRegistry.yardMaterial("clapboard").defaultBlockState(),grass,Blocks.DARK_OAK_SLAB.defaultBlockState());
         LabyrinthBuilder.doors(l,b,p);
@@ -92,9 +92,9 @@ public final class YardConnectors {
     }
     private static void sheet(ServerLevel l,BlockPos b,int z,boolean folded){
         for(int x=-1;x<=1;x++)for(int y=0;y<=2;y++){
-            var at=b.offset(x,y,z);var old=l.getBlockState(at);
+            var at=b.offset(x,y,z);var old=BuildBlocks.state(l,at);
             if(!old.isAir()&&!YardBlock.is(old,YardBlock.Kind.SHEET))continue;
-            l.setBlock(at,folded&&x>-1?Blocks.AIR.defaultBlockState():YardBlock.of(YardBlock.Kind.SHEET,Direction.NORTH,folded?1:0),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);
+            BuildBlocks.exact(l,at,folded&&x>-1?Blocks.AIR.defaultBlockState():YardBlock.of(YardBlock.Kind.SHEET,Direction.NORTH,folded?1:0),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);
         }
     }
     public static boolean folded(ServerLevel l,BlockPos b,int z){var s=l.getBlockState(b.offset(-1,1,z));return YardBlock.is(s,YardBlock.Kind.SHEET)&&s.getValue(YardBlock.STAGE)==1;}

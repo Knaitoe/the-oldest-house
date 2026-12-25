@@ -169,11 +169,11 @@ public final class QuietRooms {
     }
     private static void stock(ServerLevel l,BlockPos b,BlockPos at,Direction facing,ItemStack... items){
         set(l,b,at,Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING,facing));
-        if(l.getBlockEntity(b.offset(at)) instanceof BarrelBlockEntity barrel){int slot=0;for(var item:items){barrel.setItem(slot,item);slot+=4;}barrel.setChanged();}
+        BuildBlocks.after(l,()->{if(l.getBlockEntity(b.offset(at)) instanceof BarrelBlockEntity barrel){int slot=0;for(var item:items){barrel.setItem(slot,item);slot+=4;}barrel.setChanged();}});
     }
     private static void clock(ServerLevel l,BlockPos b,BlockPos at,Direction facing,int seconds){
         set(l,b,at,fit(HouseReadPropBlock.Part.WALL_CLOCK,facing));
-        if(l.getBlockEntity(b.offset(at)) instanceof HouseReadPropBlock.Fitting f){var t=new CompoundTag();t.putInt("From",seconds);f.setRead(t);}
+        BuildBlocks.after(l,()->{if(l.getBlockEntity(b.offset(at)) instanceof HouseReadPropBlock.Fitting f){var t=new CompoundTag();t.putInt("From",seconds);f.setRead(t);}});
     }
 
     /**

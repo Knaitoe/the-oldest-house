@@ -253,23 +253,12 @@ public final class CalderTown {
     // ------------------------------------------------------------------------------------------------ building
     public static void build(ServerLevel l,BlockPos b){
         var rnd=new Random(48100);
-        ground(l,b);
-        grounds(l,b);
-        streets(l,b);
-        mainSouth(l,b,rnd);
-        emptyLot(l,b,rnd);
-        bigTop(l,b);
-        foodFair(l,b);
-        mainNorth(l,b);
-        school(l,b,rnd);
-        court(l,b,rnd);
-        avenues(l,b,rnd);
-        cemetery(l,b,rnd);
-        corners(l,b,rnd);
-        fixtures(l,b);
-        int[] first=shown(0);
-        for(int i=0;i<CLOCK_PLACES;i++)if(first[i]>=0)set(l,b,CLOCK.west(i),CalderDigitBlock.of(first[i],Direction.NORTH));
-        litter(l,b,rnd);
+        BuildBlocks.parts(l,()->ground(l,b),()->grounds(l,b),()->streets(l,b),()->mainSouth(l,b,rnd),()->emptyLot(l,b,rnd),()->bigTop(l,b),()->foodFair(l,b),()->mainNorth(l,b),
+                ()->school(l,b,rnd),()->court(l,b,rnd),()->avenues(l,b,rnd),()->cemetery(l,b,rnd),()->corners(l,b,rnd),()->fixtures(l,b),()->{
+            int[] first=shown(0);
+            for(int i=0;i<CLOCK_PLACES;i++)if(first[i]>=0)set(l,b,CLOCK.west(i),CalderDigitBlock.of(first[i],Direction.NORTH));
+            litter(l,b,rnd);
+        });
     }
     /** The ground the town stands on, and the two strips past Park Street's ends. */
     static void ground(ServerLevel l,BlockPos b){

@@ -414,8 +414,13 @@ public final class WinterLake {
     }
     /** The frozen lake, the near bank where the boys keep their fire, the far bank, and the spruce all round. */
     public static void build(ServerLevel l,BlockPos b){
-        var s=new Site(l,b);var r=PLACE.room();
-        for(int x=r.minX();x<=r.maxX();x++)for(int z=r.minZ();z<=r.maxZ();z++){
+        var s=new Site(l,b);BuildBlocks.parts(l,PLACE.room().minX(),PLACE.room().maxX(),12,x->land(s,x));
+        BuildBlocks.part(l,()->{hole(s);trees(s);bank(s);shanty(s);});
+    }
+    /** The lake under its ice and the banks round it, in one row of columns. */
+    private static void land(Site s,int x){
+        var r=PLACE.room();
+        for(int z=r.minZ();z<=r.maxZ();z++){
             if(lake(x,z)){s.fill(x,r.minY(),z,x,-9,z,Blocks.CLAY);s.fill(x,-8,z,x,-7,z,Blocks.SAND);s.fill(x,-6,z,x,-2,z,Blocks.WATER);
                 s.set(x,-1,z,hole(x,z)?Blocks.WATER.defaultBlockState():shanty(x,z)?Blocks.SPRUCE_PLANKS.defaultBlockState():WinterPropBlock.of(surface(x,z)));continue;}
             // 0.4.279: the banks of an Idaho lake in winter, climbing steeply into the forest; granite shows where it is too steep for drift.
@@ -424,11 +429,12 @@ public final class WinterLake {
             s.set(x,h-1,z,steep?IdahoShore.rock(x,h,z):Blocks.SNOW_BLOCK.defaultBlockState());
             if(Math.floorMod(x*7+z*3,5)!=0)s.set(x,h,z,Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS,1));
         }
+    }
+    private static void hole(Site s){
         // A faint light down under the hole that never froze, for anyone in the water looking for the way up.
         s.set(HOLE.getX(),-4,HOLE.getZ(),Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,7).setValue(BlockStateProperties.WATERLOGGED,true));
         for(int x=-4;x<=4;x++)for(int z=HOLE.getZ()-4;z<=HOLE.getZ()+4;z++){int dx=x-HOLE.getX(),dz=z-HOLE.getZ();int q=dx*dx+dz*dz;
             if(q>=5&&q<=10&&Math.floorMod(x*7+z*13,3)!=0)s.set(x,0,z,WinterPropBlock.of(WinterPropBlock.Kind.CATTAILS));}
-        trees(s);bank(s);shanty(s);
     }
     /**
      * 0.4.279: how high a bank column stands: the near bank where the boys keep their fire stays level; the side banks and the far end

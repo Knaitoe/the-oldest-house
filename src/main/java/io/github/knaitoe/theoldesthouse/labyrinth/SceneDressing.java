@@ -124,30 +124,36 @@ final class SceneDressing {
         return false;
     }
 
-    /** Detail objects per walkable floor cell, the audit's measure of a bare room. */
-    static double density(ServerLevel level, BlockPos base, BoundingBox r, List<BlockPos> floor) {
-        if (floor.isEmpty()) return 1;
-        int detail = 0;
-        for (BlockPos at : BlockPos.betweenClosed(base.offset(r.minX(), r.minY(), r.minZ()), base.offset(r.maxX(), r.maxY(), r.maxZ()))) {
-            BlockState state = level.getBlockState(at);
-            if (!state.isAir() && level.getFluidState(at).isEmpty() && (!state.isCollisionShapeFullBlock(level, at) || state.hasBlockEntity())) detail++;
-        }
-        return detail / (double) floor.size();
+    /** Whether this is a thing in a room and none of its walls. So many of them to a cell of its floor is the audit's measure of a bare room. */
+    static boolean thing(ServerLevel level, BlockPos at, BlockState state) {
+        return !state.isAir() && level.getFluidState(at).isEmpty() && (!state.isCollisionShapeFullBlock(level, at) || state.hasBlockEntity());
     }
 
-    static int apply(ServerLevel level, BlockPos base, LabyrinthPlace place, List<BlockPos> floor) {
+    static void apply(ServerLevel level, BlockPos base, LabyrinthPlace place) {
         Theme theme = place.authored() ? null : theme(place); // 0.4.226: nothing is set in a room built whole.
-        if (theme == null || floor.isEmpty()) return 0;
+        if (theme == null) return;
         BoundingBox r = place.room();
-        if (theme.furnishes() && density(level, base, r, floor) >= 0.10D) return 0;
-        Set<BlockPos> open = new HashSet<>(floor);
-        int changed = 0;
-        if (theme.weathering()) changed += weather(level, base, place, floor);
-        if (theme.cobwebs()) changed += cobwebs(level, base, place, floor);
-        if (!theme.furnishes()) return changed;
-        changed += furnish(level, base, place, theme, floor, open);
-        if (theme.rug() != null && !listens(level, base, r)) changed += rugs(level, base, place, theme.rug(), floor, open);
-        return changed;
+        List<BlockPos> floor = new ArrayList<>(), placed = new ArrayList<>();
+        Set<BlockPos> open = new HashSet<>();
+        var room = new ScenePolish.Lighting(level, base, place);
+        BuildBlocks.until(level, room::read);
+        BuildBlocks.after(level, () -> {
+            if (theme.furnishes() && (room.floor.isEmpty() || room.detail / (double) room.floor.size() >= 0.10D)) return; // Somebody has furnished it: nothing of what follows finds a floor.
+            floor.addAll(room.floor);
+            open.addAll(room.floor);
+        });
+        if (theme.weathering()) BuildBlocks.after(level, () -> weather(level, base, place, floor));
+        if (theme.cobwebs()) BuildBlocks.after(level, () -> cobwebs(level, base, place, floor));
+        if (!theme.furnishes()) return;
+        int[] next = {0}, index = {0};
+        BuildBlocks.until(level, () -> {
+            // A cell looks round itself for doors and for whatever a hand could want: a few of them a step.
+            for (int end = Math.min(floor.size(), next[0] + 8); next[0] < end; next[0]++) furnish(level, base, place, theme, floor.get(next[0]), open, placed, index);
+            return next[0] >= floor.size();
+        });
+        if (theme.rug() != null) BuildBlocks.after(level, () -> {
+            if (!listens(level, base, r)) rugs(level, base, place, theme.rug(), floor, open);
+        });
     }
 
     private static int hash(BlockPos pos, int salt) {
@@ -156,61 +162,51 @@ final class SceneDressing {
 
     // ------------------------------------------------------------------
 
-    private static int furnish(ServerLevel level, BlockPos base, LabyrinthPlace place, Theme theme, List<BlockPos> floor, Set<BlockPos> open) {
-        List<BlockPos> placed = new ArrayList<>();
-        int changed = 0, index = 0;
-        for (BlockPos cell : floor) {
-            Direction toWall = null;
-            for (Direction side : Direction.Plane.HORIZONTAL) {
-                if (wall(level, cell.relative(side)) && wall(level, cell.relative(side).above())) {
-                    if (toWall != null) {
-                        toWall = null;
-                        break;
-                    }
-                    toWall = side;
+    /** One cell of the floor: something against its wall, if the wall is straight there and the floor before it open. {@code index} counts what has been set down. */
+    private static void furnish(ServerLevel level, BlockPos base, LabyrinthPlace place, Theme theme, BlockPos cell, Set<BlockPos> open, List<BlockPos> placed, int[] index) {
+        Direction toWall = null;
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            if (wall(level, cell.relative(side)) && wall(level, cell.relative(side).above())) {
+                if (toWall != null) {
+                    toWall = null;
+                    break;
                 }
-            }
-            if (toWall == null) continue;
-            Direction out = toWall.getOpposite(), along = toWall.getClockWise();
-            // A straight run of wall, open floor in front for at least two cells, and headroom.
-            if (!open.contains(cell.relative(out)) || !open.contains(cell.relative(out, 2))) continue;
-            if (!open.contains(cell.relative(along)) || !open.contains(cell.relative(along.getOpposite()))) continue;
-            if (!wall(level, cell.relative(along).relative(toWall)) || !wall(level, cell.relative(along.getOpposite()).relative(toWall))) continue;
-            if (!level.getBlockState(cell).isAir() || !level.getBlockState(cell.above()).isAir() || !level.getBlockState(cell.above(2)).isAir()) continue;
-            if (nearDoor(level, cell) || storyKept(place, base, cell) || nearInteractive(level, cell)) continue;
-            boolean crowded = false;
-            for (BlockPos other : placed) if (other.distManhattan(cell) < 4) crowded = true;
-            if (crowded) continue;
-            int h = hash(cell, place.ordinal());
-            if (h >= 450) continue; // leave much of the wall plain
-            placed.add(cell);
-            index++;
-            if (!theme.walls().isEmpty() && index % 3 == 0) {
-                if (cell.getY() < base.getY()) continue; // 0.4.828: no clocks and framed pictures among the casks of a cellar
-                SceneDetailBlock.Kind kind = theme.walls().get(h % theme.walls().size());
-                level.setBlock(cell.above(), detail(kind, out), FLAGS);
-                changed++;
-                continue;
-            }
-            if (theme.shelves() && index % 4 == 1) {
-                level.setBlock(cell, Blocks.BOOKSHELF.defaultBlockState(), FLAGS);
-                level.setBlock(cell.above(), Blocks.BOOKSHELF.defaultBlockState(), FLAGS);
-                changed += 2;
-                continue;
-            }
-            HouseholdFurnitureBlock.Kind kind = theme.furniture().get(h % theme.furniture().size());
-            level.setBlock(cell, HouseBlocks.HOUSEHOLD_FURNITURE.get().defaultBlockState()
-                    .setValue(HouseholdFurnitureBlock.KIND, kind).setValue(HouseholdFurnitureBlock.FACING, out), FLAGS);
-            changed++;
-            if (!kind.seat && kind != RADIATOR && !theme.tops().isEmpty()) {
-                BlockState top = detail(theme.tops().get((h / 7) % theme.tops().size()), out);
-                if (SceneDetailBlock.supported(level, cell.above(), top)) {
-                    level.setBlock(cell.above(), top, FLAGS);
-                    changed++;
-                }
+                toWall = side;
             }
         }
-        return changed;
+        if (toWall == null) return;
+        Direction out = toWall.getOpposite(), along = toWall.getClockWise();
+        // A straight run of wall, open floor in front for at least two cells, and headroom.
+        if (!open.contains(cell.relative(out)) || !open.contains(cell.relative(out, 2))) return;
+        if (!open.contains(cell.relative(along)) || !open.contains(cell.relative(along.getOpposite()))) return;
+        if (!wall(level, cell.relative(along).relative(toWall)) || !wall(level, cell.relative(along.getOpposite()).relative(toWall))) return;
+        if (!level.getBlockState(cell).isAir() || !level.getBlockState(cell.above()).isAir() || !level.getBlockState(cell.above(2)).isAir()) return;
+        int h = hash(cell, place.ordinal());
+        if (h >= 450) return; // leave much of the wall plain
+        for (BlockPos other : placed) if (other.distManhattan(cell) < 4) return;
+        if (nearDoor(level, cell) || storyKept(place, base, cell) || nearInteractive(level, cell)) return;
+        placed.add(cell);
+        index[0]++;
+        if (!theme.walls().isEmpty() && index[0] % 3 == 0) {
+            if (cell.getY() < base.getY()) return; // 0.4.828: no clocks and framed pictures among the casks of a cellar
+            SceneDetailBlock.Kind kind = theme.walls().get(h % theme.walls().size());
+            level.setBlock(cell.above(), detail(kind, out), FLAGS);
+            return;
+        }
+        if (theme.shelves() && index[0] % 4 == 1) {
+            level.setBlock(cell, Blocks.BOOKSHELF.defaultBlockState(), FLAGS);
+            level.setBlock(cell.above(), Blocks.BOOKSHELF.defaultBlockState(), FLAGS);
+            return;
+        }
+        HouseholdFurnitureBlock.Kind kind = theme.furniture().get(h % theme.furniture().size());
+        level.setBlock(cell, HouseBlocks.HOUSEHOLD_FURNITURE.get().defaultBlockState()
+                .setValue(HouseholdFurnitureBlock.KIND, kind).setValue(HouseholdFurnitureBlock.FACING, out), FLAGS);
+        if (!kind.seat && kind != RADIATOR && !theme.tops().isEmpty()) {
+            BlockState top = detail(theme.tops().get((h / 7) % theme.tops().size()), out);
+            if (SceneDetailBlock.supported(level, cell.above(), top)) {
+                level.setBlock(cell.above(), top, FLAGS);
+            }
+        }
     }
 
     private static BlockState detail(SceneDetailBlock.Kind kind, Direction facing) {
@@ -218,8 +214,7 @@ final class SceneDressing {
     }
 
     /** Rugs cover open floor at least two cells in from any wall or furniture. */
-    private static int rugs(ServerLevel level, BlockPos base, LabyrinthPlace place, Block rug, List<BlockPos> floor, Set<BlockPos> open) {
-        int changed = 0;
+    private static void rugs(ServerLevel level, BlockPos base, LabyrinthPlace place, Block rug, List<BlockPos> floor, Set<BlockPos> open) {
         for (BlockPos cell : floor) {
             boolean inner = true;
             for (int dx = -2; dx <= 2 && inner; dx++) for (int dz = -2; dz <= 2 && inner; dz++) {
@@ -229,14 +224,11 @@ final class SceneDressing {
             if (!inner || storyKept(place, base, cell) || nearDoor(level, cell) || nearInteractive(level, cell)) continue;
             if (!level.getBlockState(cell.below()).isFaceSturdy(level, cell.below(), Direction.UP)) continue;
             level.setBlock(cell, rug.defaultBlockState(), FLAGS);
-            changed++;
         }
-        return changed;
     }
 
     /** Cobwebs gather in the top corners, out of the way of anyone walking. */
-    private static int cobwebs(ServerLevel level, BlockPos base, LabyrinthPlace place, List<BlockPos> floor) {
-        int changed = 0;
+    private static void cobwebs(ServerLevel level, BlockPos base, LabyrinthPlace place, List<BlockPos> floor) {
         for (BlockPos cell : floor) {
             BlockPos top = cell;
             while (top.getY() - cell.getY() < 8 && level.getBlockState(top.above()).isAir()) top = top.above();
@@ -250,14 +242,11 @@ final class SceneDressing {
                 }
             if (walls < 2 || hash(top, 17 + place.ordinal()) >= 400 || storyKept(place, base, top) || nearDoor(level, top) || nearInteractive(level, top)) continue;
             level.setBlock(top, Blocks.COBWEB.defaultBlockState(), FLAGS);
-            changed++;
         }
-        return changed;
     }
 
     /** Old stone walls are not one flat colour: a few weathered blocks in the runs that face the paths. */
-    private static int weather(ServerLevel level, BlockPos base, LabyrinthPlace place, List<BlockPos> floor) {
-        int changed = 0;
+    private static void weather(ServerLevel level, BlockPos base, LabyrinthPlace place, List<BlockPos> floor) {
         Set<BlockPos> seen = new HashSet<>();
         for (BlockPos cell : floor)
             for (Direction side : Direction.Plane.HORIZONTAL)
@@ -269,19 +258,17 @@ final class SceneDressing {
                             : h < 95 ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : null;
                     if (worn == null) continue;
                     level.setBlock(at, worn, FLAGS);
-                    changed++;
                 }
-        return changed;
     }
 
     // ------------------------------------------------------------------
     // Outdoor ground that is only a flat colour gets what grows on it.
 
-    static int groundCover(ServerLevel level, BlockPos base, LabyrinthPlace place) {
+    static void groundCover(ServerLevel level, BlockPos base, LabyrinthPlace place) {
         BoundingBox r = place.room();
         List<BlockPos> tops = new ArrayList<>();
-        int covered = 0;
-        for (int x = r.minX(); x <= r.maxX(); x++)
+        int[] covered = {0}, next = {0};
+        BuildBlocks.layers(level, r.minX(), r.maxX(), (r.maxZ() - r.minZ() + 1) * 8, x -> {
             for (int z = r.minZ(); z <= r.maxZ(); z++)
                 for (int y = Math.min(r.maxY(), 12); y >= Math.max(r.minY(), -12); y--) {
                     BlockPos at = base.offset(x, y, z);
@@ -289,36 +276,36 @@ final class SceneDressing {
                     if (state.isAir()) continue;
                     if (!state.getFluidState().isEmpty()) break;
                     if (state.canBeReplaced() || !state.isCollisionShapeFullBlock(level, at)) {
-                        covered++;
+                        covered[0]++;
                         break;
                     }
                     if (level.getBlockState(at.above()).isAir()) tops.add(at.immutable());
                     break;
                 }
-        if (tops.isEmpty() || covered / (double) tops.size() >= 0.06D) return 0;
-        int changed = 0;
-        for (BlockPos ground : tops) {
-            BlockPos above = ground.above();
-            if (storyKept(place, base, above) || nearDoor(level, above) || nearInteractive(level, above)) continue;
-            BlockState top = level.getBlockState(ground);
-            int h = hash(ground, 101 + place.ordinal());
-            BlockState plant = null;
-            if (top.is(Blocks.GRASS_BLOCK)) plant = h < 160 ? Blocks.SHORT_GRASS.defaultBlockState() : h < 200 ? Blocks.FERN.defaultBlockState()
-                    : h < 206 ? Blocks.DANDELION.defaultBlockState() : h < 210 ? Blocks.AZURE_BLUET.defaultBlockState() : null;
-            else if (top.is(Blocks.PODZOL) || top.is(Blocks.COARSE_DIRT)) plant = h < 90 ? Blocks.FERN.defaultBlockState()
-                    : h < 105 ? Blocks.BROWN_MUSHROOM.defaultBlockState() : h < 112 ? Blocks.DEAD_BUSH.defaultBlockState() : null;
-            else if (top.is(Blocks.SNOW_BLOCK)) plant = h < 140 ? Blocks.SNOW.defaultBlockState() : null;
-            else if (top.is(Blocks.SAND)) plant = h < 15 ? Blocks.DEAD_BUSH.defaultBlockState() : null;
-            if (h >= 995 && natural(top) && clearAround(level, ground)) {
-                changed += feature(level, ground, h);
-                continue;
-            }
-            if (plant != null && plant.canSurvive(level, above)) {
-                level.setBlock(above, plant, FLAGS);
-                changed++;
-            }
-        }
-        return changed;
+        });
+        BuildBlocks.until(level, () -> {
+            if (tops.isEmpty() || covered[0] / (double) tops.size() >= 0.06D) return true;
+            // Every spot looks round itself for doors and for whatever a hand could want: a few dozen of them a step.
+            for (int end = Math.min(tops.size(), next[0] + 64); next[0] < end; next[0]++) cover(level, base, place, tops.get(next[0]));
+            return next[0] >= tops.size();
+        });
+    }
+
+    /** What grows on one spot of open ground, if anything does. */
+    private static void cover(ServerLevel level, BlockPos base, LabyrinthPlace place, BlockPos ground) {
+        BlockPos above = ground.above();
+        if (storyKept(place, base, above) || nearDoor(level, above) || nearInteractive(level, above)) return;
+        BlockState top = level.getBlockState(ground);
+        int h = hash(ground, 101 + place.ordinal());
+        BlockState plant = null;
+        if (top.is(Blocks.GRASS_BLOCK)) plant = h < 160 ? Blocks.SHORT_GRASS.defaultBlockState() : h < 200 ? Blocks.FERN.defaultBlockState()
+                : h < 206 ? Blocks.DANDELION.defaultBlockState() : h < 210 ? Blocks.AZURE_BLUET.defaultBlockState() : null;
+        else if (top.is(Blocks.PODZOL) || top.is(Blocks.COARSE_DIRT)) plant = h < 90 ? Blocks.FERN.defaultBlockState()
+                : h < 105 ? Blocks.BROWN_MUSHROOM.defaultBlockState() : h < 112 ? Blocks.DEAD_BUSH.defaultBlockState() : null;
+        else if (top.is(Blocks.SNOW_BLOCK)) plant = h < 140 ? Blocks.SNOW.defaultBlockState() : null;
+        else if (top.is(Blocks.SAND)) plant = h < 15 ? Blocks.DEAD_BUSH.defaultBlockState() : null;
+        if (h >= 995 && natural(top) && clearAround(level, ground)) feature(level, ground, h);
+        else if (plant != null && plant.canSurvive(level, above)) level.setBlock(above, plant, FLAGS);
     }
 
     private static boolean natural(BlockState state) {
@@ -334,24 +321,20 @@ final class SceneDressing {
         return true;
     }
 
-    private static int feature(ServerLevel level, BlockPos ground, int h) {
-        int changed = 0;
+    private static void feature(ServerLevel level, BlockPos ground, int h) {
         if (h % 2 == 0) {
             BlockState[] stone = {Blocks.MOSSY_COBBLESTONE.defaultBlockState(), Blocks.ANDESITE.defaultBlockState(), Blocks.STONE.defaultBlockState()};
             for (BlockPos at : List.of(ground.above(), ground.above().east(), ground.above().south(), ground.above(2))) {
                 level.setBlock(at, stone[Math.floorMod(at.hashCode(), stone.length)], FLAGS);
-                changed++;
             }
         } else {
             Direction along = h % 4 == 1 ? Direction.EAST : Direction.SOUTH;
             BlockState log = Blocks.SPRUCE_LOG.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, along.getAxis());
             for (int i = -1; i <= 1; i++) {
                 level.setBlock(ground.above().relative(along, i), log, FLAGS);
-                changed++;
             }
             BlockState moss = Blocks.MOSS_CARPET.defaultBlockState();
             if (level.getBlockState(ground.above(2)).isAir()) level.setBlock(ground.above(2), moss, FLAGS);
         }
-        return changed;
     }
 }

@@ -63,8 +63,9 @@ public final class BuiltPlacesTests {
             for(var c:held)if(!l.areEntitiesLoaded(c.toLong()))return;
             var own=LabyrinthPlaces.reach(origin,place);
             boolean planned=LabyrinthBuilder.planned(place);
+            clear(l,own,held);again(server,l,base,place,own,held,LabyrinthPlaces.slotBounds(origin,place),wrong);
             if(planned||SceneInstances.copyable(place))asPlanned(l,base,planned?place+"":"a copy of "+place,own,held,()->{LabyrinthBuilder.prefillGameTest(l,origin,place);StaceyCover.forget(l,base,place);},
-                    ()->{if(planned)LabyrinthBuilder.author(server,l,base,place);else SceneInstances.author(server,l,base,place);},wrong);
+                    ()->LabyrinthBuilder.author(server,l,base,place),wrong);
             clear(l,own,held);
             // Counted from here, not from before the clearing: a hook with its rope on looks forty-one blocks along when it is taken down.
             var before=here(l,ground);
@@ -96,6 +97,10 @@ public final class BuiltPlacesTests {
             if(held.stream().anyMatch(c->source.getChunkNow(c.x,c.z)==null||!l.areEntitiesLoaded(c.toLong())))return;
             asPlanned(l,b,site.name(),own,held,()->{},()->site.author().accept(l,b),wrong);
             clear(l,own,held);BuildBlocks.whole(l,()->site.author().accept(l,b));var made=states(l,held);
+            // Whoever leaves while theirs is being built finds it gone through again from the beginning, over what stands there by then.
+            var stood=bodies(l,own);var filled=filled(l,held);LabyrinthBuilder.sweep(l,area);BuildBlocks.whole(l,()->site.author().accept(l,b));var now=bodies(l,own);
+            if(!now.equals(stood))wrong.add(site.name()+" held "+stood+", and gone through a second time "+now);
+            holdOther(l,b,site.name(),own,held,filled,"hold other things when it is gone through a second time",wrong);
             look(l,b,site.name(),own,held,wrong);furnished(l,b,site.name(),!site.outside(),own,held,wrong);hangs(l,b,site.name(),own,held,wrong);borne(l,b,site.name(),own,held,wrong);leftAlone(l,b,site.name(),own,held,made,wrong);
             for(var c:held)source.removeRegionTicket(HELD,c,1,c);
             held.clear();sites.remove();at[0]++;
@@ -262,7 +267,7 @@ public final class BuiltPlacesTests {
      */
     private static void bare(ServerLevel l,BlockPos b,LabyrinthPlace place,BoundingBox own,Runnable author,List<String> wrong){
         record Face(BlockPos clay,net.minecraft.core.Direction side){}
-        var plan=BuildBlocks.record(l,author);var faces=new ArrayList<Face>();
+        var plan=BuildBlocks.foreseen(l,author);var faces=new ArrayList<Face>();
         for(var at:BlockPos.betweenClosed(own.minX()-1,own.minY()-1,own.minZ()-1,own.maxX()+1,own.maxY()+1,own.maxZ()+1)){
             if(!l.getBlockState(at).is(Blocks.WHITE_TERRACOTTA)||plan.plannedState(at)!=null)continue;
             for(var d:net.minecraft.core.Direction.values()){var front=at.relative(d);if(own.isInside(front)&&!l.getBlockState(front).isSolidRender(l,front))faces.add(new Face(at.immutable(),d));}
@@ -514,12 +519,42 @@ public final class BuiltPlacesTests {
      * handed out once in a world may lie in the first of the two.
      */
     private static void asPlanned(ServerLevel l,BlockPos b,String place,BoundingBox own,Set<ChunkPos> chunks,Runnable ground,Runnable author,List<String> wrong){
-        ground.run();BuildBlocks.whole(l,author);var made=states(l,chunks);var filled=filled(l,chunks);
+        clear(l,own,chunks);ground.run();BuildBlocks.whole(l,author);var made=states(l,chunks);var filled=filled(l,chunks);
         clear(l,own,chunks);ground.run();author.run();
         changed(l,b,place,own,chunks,made,"is not in the plan:",(before,after)->!before.is(after.getBlock())||!before.is(Blocks.IRON_BARS)&&!BuildBlocks.joins(before),wrong);
+        holdOther(l,b,place,own,chunks,filled,"hold other things than the plan gives them",wrong);
+    }
+    /** What stands where it stood and holds something it did not hold before. */
+    private static void holdOther(ServerLevel l,BlockPos b,String place,BoundingBox own,Set<ChunkPos> chunks,Map<BlockPos,CompoundTag> before,String how,List<String> wrong){
         var found=new TreeMap<String,List<String>>();
-        filled(l,chunks).forEach((at,holds)->{if(own.isInside(at)&&filled.containsKey(at)&&!NbtUtils.compareNbt(holds,filled.get(at),true))found.computeIfAbsent(BuiltInRegistries.BLOCK.getKey(l.getBlockState(at).getBlock()).getPath(),k->new ArrayList<>()).add(rel(at,b));});
-        found.forEach((what,where)->wrong.add(place+" "+where.size()+" hold other things than the plan gives them: "+what+" "+String.join(" ",where.subList(0,Math.min(3,where.size())))));
+        filled(l,chunks).forEach((at,holds)->{if(own.isInside(at)&&before.containsKey(at)&&!NbtUtils.compareNbt(holds,before.get(at),true))found.computeIfAbsent(BuiltInRegistries.BLOCK.getKey(l.getBlockState(at).getBlock()).getPath(),k->new ArrayList<>()).add(rel(at,b));});
+        found.forEach((what,where)->wrong.add(place+" "+where.size()+" "+how+": "+what+" "+String.join(" ",where.subList(0,Math.min(3,where.size())))));
+    }
+    /**
+     * 0.4.835: a building that a server stop cuts short is swept (LabyrinthBuilder.sweep) and gone through again from the beginning, over what
+     * stands there by then. It comes to the same place: its people and its frames once each, nothing spilled on the floor, and the same in every
+     * drawer. What the first building wrote down is taken back for it: a story that has noted that it made its people, or stocked its desks, does it
+     * no second time. This is the first thing done with a place, while its story has nothing written down yet. What a builder draws by chance is
+     * drawn alike both times. Whether a mushroom stays goes by the light, which comes in its own time.
+     */
+    private static void again(net.minecraft.server.MinecraftServer server,ServerLevel l,BlockPos b,LabyrinthPlace place,BoundingBox own,Set<ChunkPos> chunks,BoundingBox slot,List<String> wrong){
+        var data=LabyrinthData.get(server);var before=new CompoundTag();
+        l.getRandom().setSeed(place.ordinal());data.noting(before,()->LabyrinthBuilder.buildOne(server,place));var made=states(l,chunks);var stood=bodies(l,own);var filled=filled(l,chunks);
+        // The doors come last of all, so a place whose building was cut short has none.
+        data.removeDoor(place.entryDoorId());LabyrinthBuilder.sweep(l,b,place,slot,before);l.getRandom().setSeed(place.ordinal());LabyrinthBuilder.buildOne(server,place);var now=bodies(l,own);
+        if(!now.equals(stood))wrong.add(place+" held "+stood+", and once a stop had cut its building short and it was built again "+now);
+        holdOther(l,b,place+"",own,chunks,filled,"hold other things once a stop has cut the building short",wrong);
+        // And nothing less: what a story puts into a drawer once must be in it after all.
+        var after=filled(l,chunks);var empty=filled.keySet().stream().filter(at->own.isInside(at)&&after.containsKey(at)&&!NbtUtils.compareNbt(filled.get(at),after.get(at),true)).map(at->rel(at,b)+" "+BuiltInRegistries.BLOCK.getKey(l.getBlockState(at).getBlock()).getPath()).toList();
+        if(!empty.isEmpty())wrong.add(place+" "+empty.size()+" hold less once a stop has cut the building short: "+String.join(" ",empty.subList(0,Math.min(6,empty.size()))));
+        changed(l,b,place+"",own,chunks,made,"is otherwise once a stop has cut the building short:",(first,second)->!first.is(second.getBlock())&&first.getFluidState().isEmpty()&&second.getFluidState().isEmpty()&&!(first.getBlock() instanceof MushroomBlock)&&!(second.getBlock() instanceof MushroomBlock),wrong);
+    }
+    /** Who and what stands, lies or hangs on this ground besides its blocks: so many of each kind. (What falls out of a lectern without a book is nothing, and gone when it is first looked at.) */
+    private static Map<String,Integer> bodies(ServerLevel l,BoundingBox own){
+        var out=new TreeMap<String,Integer>();
+        for(var e:l.getEntities((net.minecraft.world.entity.Entity)null,net.minecraft.world.phys.AABB.of(own),e->!(e instanceof net.minecraft.world.entity.player.Player)&&!(e instanceof net.minecraft.world.entity.item.ItemEntity lies&&lies.getItem().isEmpty())))
+            out.merge(e instanceof net.minecraft.world.entity.item.ItemEntity lies?"loose "+BuiltInRegistries.ITEM.getKey(lies.getItem().getItem()).getPath():BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath(),1,Integer::sum);
+        return out;
     }
     /** Bare again, as the House's own ground is before it builds there. Only what is held is touched: clearing must ask for no ground of its own. */
     private static void clear(ServerLevel l,BoundingBox own,Set<ChunkPos> chunks){
@@ -528,11 +563,13 @@ public final class BuiltPlacesTests {
             int x0=Math.max(own.minX(),c.getMinBlockX()),x1=Math.min(own.maxX(),c.getMaxBlockX()),z0=Math.max(own.minZ(),c.getMinBlockZ()),z1=Math.min(own.maxZ(),c.getMaxBlockZ());
             if(x0<=x1&&z0<=z1)BuildBlocks.box(l,new BlockPos(x0,own.minY(),z0),new BlockPos(x1,own.maxY(),z1),Blocks.AIR.defaultBlockState(),18);
         }});
+        for(var spilled:l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,net.minecraft.world.phys.AABB.of(own)))spilled.discard();
     }
-    /** What every block entity on this ground holds. */
+    /** What every block entity on this ground holds, but for the mark that each paper filed in the archive has for itself: that is another one every time. */
     private static Map<BlockPos,CompoundTag> filled(ServerLevel l,Set<ChunkPos> chunks){
         var out=new HashMap<BlockPos,CompoundTag>();
-        for(var c:chunks){var chunk=l.getChunkSource().getChunkNow(c.x,c.z);if(chunk!=null)chunk.getBlockEntities().forEach((at,holder)->{var holds=holder.saveWithoutMetadata(l.registryAccess());for(var key:Set.copyOf(holds.getAllKeys()))if(holds.get(key) instanceof ListTag list&&list.isEmpty())holds.remove(key);out.put(at.immutable(),holds);});}
+        for(var c:chunks){var chunk=l.getChunkSource().getChunkNow(c.x,c.z);if(chunk!=null)chunk.getBlockEntities().forEach((at,holder)->{var holds=holder.saveWithoutMetadata(l.registryAccess());for(var key:Set.copyOf(holds.getAllKeys()))if(holds.get(key) instanceof ListTag list&&list.isEmpty())holds.remove(key);
+            for(var item:holds.getList("Items",Tag.TAG_COMPOUND))((CompoundTag)item).getCompound("components").getCompound("minecraft:custom_data").remove("ArchivePaper133");out.put(at.immutable(),holds);});}
         return out;
     }
     /** Every block on this ground, as it is now. */

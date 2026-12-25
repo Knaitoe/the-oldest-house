@@ -49,11 +49,11 @@ public final class YardRooms {
     public static final BlockPos BULB_AT=new BlockPos(1,2,0),APRON=new BlockPos(0,0,-14),NOSE_AT=new BlockPos(-6,0,-21),TAIL_AT=new BlockPos(-6,0,-16),DEAD_TREE=new BlockPos(5,0,-19),FAR_GATE=new BlockPos(-7,0,-34);
     public static final int APRON_R=7,SQUEEZE_X=-7,ROAD_Z=-14,ROAD_END=40,CREEK_X0=41,CREEK_X1=45,CANOPY=10,SWEEP_Y=11,SWEEP_Z=-29;
 
-    static void set(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){l.setBlock(b.offset(x,y,z),s,FLAGS);}
-    static void set(ServerLevel l,BlockPos b,BlockPos at,BlockState s){l.setBlock(b.offset(at),s,FLAGS);}
-    static void box(ServerLevel l,BlockPos b,int x0,int y0,int z0,int x1,int y1,int z1,BlockState s){
-        for(int x=Math.min(x0,x1);x<=Math.max(x0,x1);x++)for(int y=Math.min(y0,y1);y<=Math.max(y0,y1);y++)for(int z=Math.min(z0,z1);z<=Math.max(z0,z1);z++)set(l,b,x,y,z,s);
-    }
+    // The yards are drawn with every arm of their fences, and are laid as they are drawn.
+    static void set(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){BuildBlocks.exact(l,b.offset(x,y,z),s,FLAGS);}
+    static void set(ServerLevel l,BlockPos b,BlockPos at,BlockState s){BuildBlocks.exact(l,b.offset(at),s,FLAGS);}
+    static void box(ServerLevel l,BlockPos b,int x0,int y0,int z0,int x1,int y1,int z1,BlockState s){BuildBlocks.exact(l,b.offset(x0,y0,z0),b.offset(x1,y1,z1),s,FLAGS);}
+    static BlockState at(ServerLevel l,BlockPos b,int x,int y,int z){return BuildBlocks.state(l,b.offset(x,y,z));}
     static BlockState air(){return Blocks.AIR.defaultBlockState();}
     static BlockState leaves(){return Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true);}
     static BlockState mat(String n){return PuzzleRegistry.yardMaterial(n).defaultBlockState();}
@@ -84,6 +84,10 @@ public final class YardRooms {
         box(l,b,-20,-3,-40,48,-2,4,Blocks.DIRT.defaultBlockState());box(l,b,-20,-1,-40,48,-1,4,Blocks.GRASS_BLOCK.defaultBlockState());
         box(l,b,-20,0,-40,48,14,4,air());
         cedars(l,b,rnd,-20,-40,48,4);
+        BuildBlocks.then(l,()->yard(l,b,rnd,place));
+    }
+    /** What is cut out of the cedars once they stand: some of it goes by them, and draws on the same chances. */
+    private static void yard(ServerLevel l,BlockPos b,Random rnd,LabyrinthPlace place){
         porch(l,b);
         // The drive down from the step, and the apron: wet gravel worn into ruts, grass between.
         clear(l,b,-2,-7,2,-3,4);
@@ -134,7 +138,7 @@ public final class YardRooms {
         // And over the apron's rim, so the clearing's edge is branches against the sky, not a wall.
         for(int x=-APRON_R;x<=APRON_R;x++)for(int z=APRON.getZ()-APRON_R;z<=APRON.getZ()+APRON_R;z++){
             double d=Math.hypot(x,z-APRON.getZ());if(d<APRON_R-.6||d>APRON_R+.5||rnd.nextInt(10)>=4)continue;
-            boolean held=held(l,b,x,z);for(int y=3+rnd.nextInt(2);y<=5+rnd.nextInt(3);y++)if(held&&l.getBlockState(b.offset(x,y,z)).isAir())set(l,b,x,y,z,leaves());
+            boolean held=held(l,b,x,z);for(int y=3+rnd.nextInt(2);y<=5+rnd.nextInt(3);y++)if(held&&at(l,b,x,y,z).isAir())set(l,b,x,y,z,leaves());
         }
         // The sky over the crowns, where passing headlights sweep.
         box(l,b,-20,SWEEP_Y,-40,48,14,-26,air());
@@ -147,13 +151,13 @@ public final class YardRooms {
     /** The cedars: trunks and dense dark leaf mass up to the canopy, the edges ragged; the yard's spaces are cleared out of them after. */
     static void cedars(ServerLevel l,BlockPos b,Random rnd,int x0,int z0,int x1,int z1){
         // Crowns in patches of different heights, each patch peaking where its trunk is, so the treeline makes a ragged silhouette.
-        for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++){
+        BuildBlocks.parts(l,x0,x1,8,x->{for(int z=z0;z<=z1;z++){
             long cell=(Math.floorDiv(x,3)*73856093L)^(Math.floorDiv(z,3)*19349663L);
             int patch=6+(int)Math.floorMod(cell,5);
             boolean trunk=Math.floorMod(x,3)==1&&Math.floorMod(z,3)==1&&Math.floorMod(cell>>3,3)!=0;
             int top=trunk?patch+1:patch-(rnd.nextInt(3)==0?1:0);
             for(int y=0;y<=top;y++)set(l,b,x,y,z,trunk&&y<top-1?Blocks.SPRUCE_LOG.defaultBlockState():leaves());
-        }
+        }});
     }
     /** Clears a space out of the cedars, open to the sky, leaving the ground; branches reach out over its edges above head height. */
     static void clear(ServerLevel l,BlockPos b,int x0,int z0,int x1,int z1,int h){box(l,b,x0,0,z0,x1,Math.max(h,SKY_CLEAR),z1,air());}
@@ -163,12 +167,12 @@ public final class YardRooms {
         for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++){
             if(x!=x0&&x!=x1&&z!=z0&&z!=z1)continue;
             if(rnd.nextInt(10)>=4)continue;
-            boolean held=held(l,b,x,z);for(int y=3+rnd.nextInt(2);y<=5+rnd.nextInt(3);y++)if(held&&l.getBlockState(b.offset(x,y,z)).isAir())set(l,b,x,y,z,leaves());
+            boolean held=held(l,b,x,z);for(int y=3+rnd.nextInt(2);y<=5+rnd.nextInt(3);y++)if(held&&at(l,b,x,y,z).isAir())set(l,b,x,y,z,leaves());
         }
     }
     /** 0.4.827: a branch reaches out only where the trees hold it, leaves or a trunk beside it at its own height; columns of leaves had hung alone over the drive. */
     private static boolean held(ServerLevel l,BlockPos b,int x,int z){
-        for(int y=4;y<=5;y++)for(var side:Direction.Plane.HORIZONTAL){var s=l.getBlockState(b.offset(x,y,z).relative(side));if(s.is(BlockTags.LEAVES)||s.is(BlockTags.LOGS))return true;}
+        for(int y=4;y<=5;y++)for(var side:Direction.Plane.HORIZONTAL){var s=BuildBlocks.state(l,b.offset(x,y,z).relative(side));if(s.is(BlockTags.LEAVES)||s.is(BlockTags.LOGS))return true;}
         return false;
     }
     static void doors(ServerLevel l,BlockPos b){
@@ -177,8 +181,8 @@ public final class YardRooms {
     static void doors(ServerLevel l,BlockPos b,LabyrinthPlace place){
         for(var spec:place.doors()){
             var at=b.offset(spec.rel());var d=Blocks.DARK_OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING,spec.facing()).setValue(DoorBlock.HINGE,DoorHingeSide.LEFT).setValue(DoorBlock.OPEN,false);
-            l.setBlock(at,d.setValue(DoorBlock.HALF,DoubleBlockHalf.LOWER),FLAGS);l.setBlock(at.above(),d.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER),FLAGS);
-            l.setBlock(at.below(),Blocks.SPRUCE_PLANKS.defaultBlockState(),FLAGS);
+            BuildBlocks.exact(l,at,d.setValue(DoorBlock.HALF,DoubleBlockHalf.LOWER),FLAGS);BuildBlocks.exact(l,at.above(),d.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER),FLAGS);
+            BuildBlocks.exact(l,at.below(),Blocks.SPRUCE_PLANKS.defaultBlockState(),FLAGS);
         }
     }
 

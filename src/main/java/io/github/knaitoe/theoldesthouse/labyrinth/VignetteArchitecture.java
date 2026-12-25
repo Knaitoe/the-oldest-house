@@ -23,17 +23,24 @@ public final class VignetteArchitecture {
     public static boolean applies(LabyrinthPlace p){return !p.authored()&&!LiteraryRooms.isLiterary(p)&&(p.isVignette()||p==LabyrinthPlace.EXPLORER_CAMP);}
     public static void decorateOnce(ServerLevel l,BlockPos origin,LabyrinthPlace p){
         if(!applies(p))return;
-        var d=LabyrinthData.get(l.getServer());CompoundTag done=d.state(STATE);
-        String key=origin.asLong()+":"+p.id();boolean fresh=!done.getBoolean(key);
+        var d=LabyrinthData.get(l.getServer());
+        String key=origin.asLong()+":"+p.id();boolean fresh=!d.state(STATE).getBoolean(key);
         BlockPos base=LabyrinthPlaces.base(origin,p);if(base==null||l.getBlockState(base.offset(0,-1,-2)).isAir())return;
-        if(!done.getBoolean("Rugs:"+key)){var repair=new VignetteArchitecture(l,base,p);repair.rugsOnly=true;repair.dress();done.putBoolean("Rugs:"+key,true);d.setState(STATE,done);}
-        if(!done.getBoolean(key)){new VignetteArchitecture(l,base,p).dress();done.putBoolean(key,true);d.setState(STATE,done);}
+        BuildBlocks.after(l,()->{
+            CompoundTag done=d.state(STATE);
+            if(!done.getBoolean("Rugs:"+key)){var repair=new VignetteArchitecture(l,base,p);repair.rugsOnly=true;repair.dress();done.putBoolean("Rugs:"+key,true);d.setState(STATE,done);}
+            if(!done.getBoolean(key)){new VignetteArchitecture(l,base,p).dress();done.putBoolean(key,true);d.setState(STATE,done);}
+        });
         // 0.4.28: the shell itself, once, after its furnishings exist so their supports are known.
-        var shells=d.state(SceneShells.STATE);
-        if(!shells.getBoolean(key)){SceneShells.apply(l,base,p);shells.putBoolean(key,true);d.setState(SceneShells.STATE,shells);}
-        SceneExteriors.decorateOnce(l,origin,p);
-        SceneReview.fresh(l,origin,p);
-        if(fresh&&p==LabyrinthPlace.TED_CAVER)SceneSupportRepairs.cave(l,base);
+        if(!d.state(SceneShells.STATE).getBoolean(key)){
+            SceneShells.apply(l,base,p);
+            BuildBlocks.after(l,()->{var shells=d.state(SceneShells.STATE);shells.putBoolean(key,true);d.setState(SceneShells.STATE,shells);});
+        }
+        BuildBlocks.after(l,()->{
+            SceneExteriors.decorateOnce(l,origin,p);
+            SceneReview.fresh(l,origin,p);
+            if(fresh&&p==LabyrinthPlace.TED_CAVER)SceneSupportRepairs.cave(l,base);
+        });
     }
     /** Explicit structural rebuilds can dress their newly authored room again. */
     static void forget(ServerLevel l,BlockPos origin,LabyrinthPlace p){
