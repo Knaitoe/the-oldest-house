@@ -35,7 +35,9 @@ import net.neoforged.neoforge.event.server.ServerStoppingEvent;
  * stopped the way a reader's own does. Now the loop ends by itself
  * (mixin.UnloadOnceMixin, HouseLandTests) and a test server stops as any other;
  * with hundreds of chunks still being made as the last test passes, each run of
- * the suite is a check of it.
+ * the suite is a check of it. Since 0.4.832 what is still being made has its
+ * share of each round as well (mixin.TimeToCloseMixin): with some twenty
+ * thousand chunks in the making it had none, and the server never stopped.
  *
  * Does nothing outside GameTest or the explicit two-client expedition host.
  */
