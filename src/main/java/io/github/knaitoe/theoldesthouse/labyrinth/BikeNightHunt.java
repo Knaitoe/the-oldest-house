@@ -204,7 +204,8 @@ public final class BikeNightHunt {
         for(var p:prey){
             Bully by=null;
             for(var u:k.b){
-                var bike=BikeNightBullies.bike(l,u);if(bike==null||!u.riding||u.leaving||n.tick<u.stunnedUntil)continue;
+                // 0.4.836: nor by one who has stopped at the cemetery's fence or on its hill. He is after nobody.
+                var bike=BikeNightBullies.bike(l,u);if(bike==null||!u.riding||u.leaving||n.tick<u.stunnedUntil||BikeNightGraveyard.stopped(n,u))continue;
                 if(BikeNightGus.flat(bike.position(),p.position())<REACH*REACH&&Math.abs(bike.getY()-p.getY())<1.5){by=u;break;}
             }
             int count=Math.max(0,k.closing.getOrDefault(p.getUUID(),0)+(by!=null?1:-1));

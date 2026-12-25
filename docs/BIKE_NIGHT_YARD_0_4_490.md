@@ -37,11 +37,13 @@ that reader rides to the gate by the town's ways, and then:
   and none of the three's jeers is his.
 - Until he stops he is after a reader as he was in the town: within reach for two seconds is caught, in the first rows
   as anywhere. One who catches a reader goes off with their bike by the town's own rule.
+- One who has stopped catches nobody any more (0.4.836). A reader who stood by him at the fence was still caught by him.
 - A reader who goes back out by the gate is followed out by it, and the town's hunt has them again.
 
 **One who has stopped is gone, with his bike, the first moment after five seconds that nobody could see it:** nobody
 within forty blocks with him in front of them. The one at the fence is the last to go. When all three are gone the
-night knows they are (the stage it already had for it).
+night knows they are (the stage it already had for it). A bike he was leading off beside his own goes with him (0.4.836);
+it had been left standing in the road, where the next car stopped for it for good.
 
 With several readers the three are shared out as in the town: one whose reader is still in the town hunts there.
 

@@ -47,7 +47,9 @@ They start when the chase does. Until then, as Gus says of the one that goes by,
 - **It never hits anyone.** With somebody under it (they rode into its side) it stays where it is until they are out.
 - **A rider who rides into one comes off,** as at a wall: faster than a bike survives a wall, they are over the bars
   and the bike lies in the road. Slower, nothing comes of it.
-- **The three's bikes and Gus's go round it:** one that is where a car is, is put to one side of it.
+- **The three's bikes and Gus's go round it:** one that is where a car is, is put to one side of it. A car that stands they ride round, corner by corner,
+  to where they were going (0.4.836). They had been put back each tick to the side they came from, and whoever's way led across the lane of a standing
+  car never got past it: Gus did not reach the cemetery that night.
 - Its light is a real light on the road ahead of it, as the Lamp's is.
 
 A car is the night's, and its body is only what is seen of it. Where each is on its round is kept and moved whether or

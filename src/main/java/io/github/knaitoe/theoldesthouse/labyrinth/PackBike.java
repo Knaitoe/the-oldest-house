@@ -121,6 +121,8 @@ public final class PackBike extends RiddenBike {
     private @Nullable Vec3 carried;private float carriedYaw,carriedSpeed;
     /** Where it is to go, in the world, and how fast. With nowhere to go it rolls to a stop. */
     public void toward(@Nullable Vec3 to,float speed){toward=to;wanted=to==null?0:speed;}
+    /** 0.4.836: where it is making for, if it is making for anywhere. */
+    @Nullable Vec3 bound(){return toward;}
     /** Whether it has been trying to go and getting nowhere: something is in its way. */
     public boolean heldUp(){return held>HELD;}
 

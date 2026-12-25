@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -34,7 +35,7 @@ import net.minecraft.world.phys.Vec3;
  * <p><b>How one drives.</b> It looks along its lane ahead of its nose. With a rider, one of the three, Gus or another car in it, it
  * slows, and stops short of them; a rider gets its horn, and after a while what its driver thinks. With somebody under it (they rode
  * into its side) it stays where it is. A reader who rides into one faster than a bike comes off at a wall comes off (RiddenBike.struck).
- * The three's bikes and Gus's are put to one side of a car that is where they are: they go round it.
+ * The three's bikes and Gus's are put to one side of a car that is where they are, and go round one that stands ({@link #aside}).
  *
  * <p><b>Telling off.</b> Twice a night at most, and once for each car, a driver who comes by one of the three in the town slows beside
  * him and says what they think of him. He stops for it, as he does for a ball of sand, and answers back.
@@ -107,6 +108,32 @@ public final class CalderTraffic {
         return Math.abs(along)<TownCar.LONG+spare&&Math.abs(across(car,yaw,at))<TownCar.WIDE+spare;
     }
     static double across(Vec3 car,float yaw,Vec3 at){double rad=Math.toRadians(yaw);return -Math.cos(rad)*(at.x-car.x)-Math.sin(rad)*(at.z-car.z);}
+    /** And how far ahead of its middle. */
+    static double ahead(Vec3 car,float yaw,Vec3 at){double rad=Math.toRadians(yaw);return -Math.sin(rad)*(at.x-car.x)+Math.cos(rad)*(at.z-car.z);}
+    /** How far a tick one of the bikes that are not readers' goes along a car that stands, to get round it. */
+    private static final double ROUND_IT=.25;
+    /**
+     * One of the three's bikes, or Gus's, that is where a car is. A car that is going by puts it to that side of itself. One that
+     * stands it goes round: it is kept off the side or the end it has come to, and goes along that to the corner that is less of a
+     * way to where it is making for.
+     *
+     * <p>0.4.836: it had only ever been put back to the side it came from. A car stands for as long as somebody is in its lane or
+     * under its side, and whoever had to cross the road there came at the same side of it again each tick, and never got past.
+     */
+    private static void aside(PackBike b,Vec3 car,float yaw,boolean stands){
+        double right=across(car,yaw,b.position()),ahead=ahead(car,yaw,b.position()),wide=TownCar.WIDE+.45,far=TownCar.LONG+.45;
+        var to=stands?b.bound():null;double turned=Math.toRadians(b.getYRot()-yaw);
+        if(to!=null&&far-Math.abs(ahead)<wide-Math.abs(right)){
+            right+=along(right,across(car,yaw,to),wide)-Math.sin(turned)*b.speedNow();ahead=ahead<0?-far:far;
+        }else{
+            if(to!=null)ahead+=along(ahead,ahead(car,yaw,to),far)-Math.cos(turned)*b.speedNow();
+            right=right<0?-wide:wide;
+        }
+        double rad=Math.toRadians(yaw);
+        b.setPos(car.x-Math.cos(rad)*right-Math.sin(rad)*ahead,b.getY(),car.z-Math.sin(rad)*right+Math.cos(rad)*ahead);
+    }
+    /** Which way along a side of a car, from somewhere on it: to the nearer corner for somebody making for a place that far along. */
+    private static double along(double at,double to,double corner){return at+Mth.clamp(to,-corner,corner)<0?-ROUND_IT:ROUND_IT;}
 
     /** One of the cars: which it is, its way round and how far along it is, how fast it is going, and its body and the light before it. */
     static final class Car {
@@ -186,11 +213,8 @@ public final class CalderTraffic {
             // A reader who rides into it comes off, as at a wall.
             for(var p:here)if(!p.isSpectator()&&p.getVehicle() instanceof NightBike bike&&bike.getFirstPassenger()==p&&over(at,yaw,bike.position(),.25)&&bike.struck())
                 c.crawlUntil=Math.max(c.crawlUntil,n.tick+60);
-            // The three's bikes and Gus's go round it: one that is where the car is is put to that side of it.
-            for(var b:packs)if(over(at,yaw,b.position(),.2)){
-                double off=across(at,yaw,b.position()),side=off<0?-1:1,move=side*(TownCar.WIDE+.45)-off,rad=Math.toRadians(yaw);
-                b.setPos(b.getX()-Math.cos(rad)*move,b.getY(),b.getZ()-Math.sin(rad)*move);
-            }
+            // The three's bikes and Gus's go round it.
+            for(var b:packs)if(over(at,yaw,b.position(),.2))aside(b,at,yaw,c.speed<CRAWL);
             tellOff(l,n,t,c,body,at);
         }
     }

@@ -3578,6 +3578,50 @@ public final class BikeNightTests {
     }
     @AfterBatch(batch="traffic_told") public static void trafficToldDone(ServerLevel l){done();}
 
+    /**
+     * 0.4.836: a car stands for as long as somebody is in its lane or under its side. Gus, with his friend across the road from him and one standing between
+     * them, came at the side of it and was put back to it each tick, for good; and so did any of the three. He goes round it now, from whichever side he comes.
+     */
+    @GameTest(template="empty",batch="traffic_past",timeoutTicks=9000)
+    public static void gusGetsRoundACarThatStandsBetweenHimAndHisFriend(GameTestHelper h){
+        var f=park(h);BikeNightGus.keptHome=false;var b=f.base(P);var l=f.level(P);f.build(P);final ServerPlayer[] p={null};final LiteraryActor[] gus={null};final PackBike[] his={null};
+        final NightBike[] mine={null};final int[] t={0};final boolean[] inside={false};final Vec3[] at={null};final double[] hold={0};
+        int car=TownCar.SEDAN,round=CalderTraffic.roundOf(car);
+        // The sedan is held on Main Street where the way into the Food Fair's lot goes off it.
+        Runnable keep=()->{CalderTraffic.put(b,car,hold[0]);var body=CalderTraffic.body(l,b,car);if(t[0]>0&&body!=null&&body.over(his[0].position(),-.15))inside[0]=true;};
+        // From the car's middle, in blocks: where Gus is, and where his friend is. Straight across from its middle and from near either end; aslant; from
+        // the far side; and along the lane from behind it and from before it.
+        double[][] ways={{0,3,0,-8.6},{1.7,3,1.7,-8.6},{-1.7,3,-1.7,-8.6},{-2,3,1.2,-6},{2,3,-1.2,-6},{0,-6,0,5},{6,0,-7,0},{-6,0,7,0}};
+        var night=h.startSequence().thenExecute(()->f.chunks.hold(l,whole(f)))
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the place is resident"))
+            .thenExecute(()->p[0]=f.player("traffic_past_reader",P))
+            .thenWaitUntil(()->{gus[0]=BikeNightGus.find(l,b);his[0]=BikeNightGus.bikeOf(l,b);
+                h.assertTrue(BikeNight.begun(b)&&gus[0]!=null&&his[0]!=null&&p[0].getBbHeight()<1.1&&BikeNight.here(p[0]),"waiting for the night, Gus and his bike");})
+            .thenExecute(()->{
+                mine[0]=take(h,f,p[0],NightBike.Make.WASP);BikeNightSite.gateOpen(l,b);BikeNightGus.rideNow(b);CalderTraffic.startNow(b);
+                hold[0]=nearestAlong(b,round,Vec3.atLowerCornerOf(b).add(-27.5,0,-92.85))[0];at[0]=CalderTraffic.point(b,round,hold[0]);keep.run();
+            })
+            .thenWaitUntil(()->{keep.run();h.assertTrue(BikeNightGus.doing(b)==BikeNightGus.RIDING&&gus[0].getVehicle()==his[0]&&CalderTraffic.body(l,b,car)!=null,"waiting for him to be on his bike, and for the sedan's body");});
+        for(var way:ways)night=night
+            .thenExecute(()->{
+                mine[0].moveTo(at[0].x+way[2],b.getY(),at[0].z+way[3],180,0);
+                his[0].moveTo(at[0].x+way[0],b.getY(),at[0].z+way[1],(float)Math.toDegrees(Math.atan2(-(way[2]-way[0]),way[3]-way[1])),0);t[0]=0;
+            })
+            .thenWaitUntil(()->{
+                keep.run();t[0]++;double d=his[0].position().distanceTo(mine[0].position());
+                h.assertTrue(t[0]>1&&d<BikeNightGus.KEEP+.7&&(way[1]==0||Math.signum(his[0].getZ()-at[0].z)==Math.signum(way[3])),
+                    "waiting for Gus to get round the car from "+way[0]+","+way[1]+" to his friend at "+way[2]+","+way[3]+" of its middle: after "+t[0]+" ticks he is at "+his[0].position().subtract(at[0]));
+            })
+            .thenExecute(()->{
+                h.assertTrue(t[0]<=140,"and it does not take him long: "+t[0]+" ticks from "+way[0]+","+way[1]);
+                h.assertTrue(!inside[0]&&gus[0].getVehicle()==his[0],"he went round it and not through it, and is on his bike still");
+                h.assertTrue(CalderTraffic.body(l,b,car).position().distanceTo(at[0])<.1,"and the car has stood where it was all the while");
+            })
+            .thenIdle(1);
+        night.thenSucceed();
+    }
+    @AfterBatch(batch="traffic_past") public static void trafficPastDone(ServerLevel l){done();}
+
     // ------------------------------------------------------------------------------------------------ 0.4.485: the people on the pavements
     private static boolean people(ServerLevel l,BlockPos b,LiteraryActor[] who){
         boolean every=true;for(int i=0;i<who.length;i++){who[i]=CalderPeople.find(l,b,i);every&=who[i]!=null;}return every;
@@ -4607,6 +4651,47 @@ public final class BikeNightTests {
             }).thenSucceed();
     }
     @AfterBatch(batch="yard_three") public static void yardThreeDone(ServerLevel l){done();}
+
+    /**
+     * 0.4.836: one of the three who has stopped is after nobody, and says nothing again. A reader who came and stood by the one at the fence for two seconds
+     * had been caught by him all the same; he was off with their bike, and if he was taken on the way it was left standing in the road.
+     */
+    @GameTest(template="empty",batch="yard_beside",timeoutTicks=9000)
+    public static void whoeverStandsByTheOneAtTheFenceIsNotCaughtAndABikeBeingLedOffGoesWithWhoeverLeadsIt(GameTestHelper h){
+        var f=park(h);BikeNightBullies.keptAway=false;BikeNightBullies.arriveAt=60;BikeNightBullies.patience=120;
+        var b=f.base(P);var l=f.level(P);f.build(P);final ServerPlayer[] p={null,null};final LiteraryActor[] who={null,null,null};final PackBike[] bikes={null,null,null};
+        final NightBike[] wasp={null};final PackBike[] led={null};final int[] t={0};
+        Runnable look=()->{three(l,b,who,bikes);p[0].setYRot(0);p[0].setYHeadRot(0);p[0].setXRot(0);};
+        h.startSequence().thenExecute(()->f.chunks.hold(l,whole(f).minmax(graves(f))))
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the place is resident"))
+            .thenExecute(()->{p[0]=f.player("yard_beside_one",P);p[1]=f.player("yard_beside_two",P);})
+            .thenWaitUntil(()->h.assertTrue(BikeNight.begun(b)&&p[0].getBbHeight()<1.1&&p[1].getBbHeight()<1.1&&BikeNight.here(p[0])&&BikeNight.here(p[1]),"waiting for the night"))
+            .thenExecute(()->{wasp[0]=take(h,f,p[1],NightBike.Make.WASP);f.at(p[0],P,-14.5,0,-20.5);})
+            .thenWaitUntil(()->{three(l,b,who,bikes);h.assertTrue(BikeNightBullies.stage(b)==BikeNightBullies.CHASE&&BikeNightGraveyard.gateOpen(b),"waiting for the chase, and the gate: stage "+BikeNightBullies.stage(b));})
+            // One of them has the reader on the Wasp in the middle of Main Street, and is taken with it in his hand.
+            // The other reader is up the cemetery's hill, looking down at the fence, and Duff is in the lane before it.
+            .thenExecute(()->{
+                f.at(p[0],P,-.5,2,-212.5);look.run();wasp[0].moveTo(b.getX()-29.5,b.getY(),b.getZ()-91.5,90,0);
+                for(int i=0;i<2;i++)bikes[i].moveTo(b.getX()-26+i,b.getY(),b.getZ()-91.5,90,0);
+                bikes[2].moveTo(b.getX()-.5,b.getY(),b.getZ()-170.5,180,0);
+            })
+            .thenWaitUntil(()->{look.run();for(int i=0;i<2;i++)if(led[0]==null)led[0]=BikeNightBullies.taken(l,b,i);h.assertTrue(led[0]!=null,"waiting for one of them to have the Wasp");})
+            .thenExecute(()->{
+                for(int i=0;i<2;i++)BikeNightGraveyard.takeNow(l,b,i,false);
+                h.assertTrue(!led[0].isAlive(),"the Wasp goes with whoever was leading it off: it stands at "+rel(b,led[0]));
+            })
+            .thenWaitUntil(()->{look.run();h.assertTrue(BikeNightGraveyard.state(b,2)==BikeNightGraveyard.STOPPED,"waiting for Duff to stop at the fence: he is "+BikeNightGraveyard.state(b,2));})
+            // They come down and stand beside him, looking at him, for four seconds.
+            .thenExecute(()->t[0]=0)
+            .thenWaitUntil(()->{
+                three(l,b,who,bikes);h.assertTrue(bikes[2]!=null,"he is there while somebody looks at him");
+                p[0].moveTo(bikes[2].getX()+1,bikes[2].getY(),bikes[2].getZ(),90,0);p[0].setYHeadRot(90);
+                h.assertTrue(++t[0]>=80,"waiting four seconds beside him");
+            })
+            .thenExecute(()->h.assertTrue(!BikeNightBullies.caught(b,p[0])&&!BikeNightBullies.gone(b,2)&&bikes[2].speedNow()<.01F,"he is after nobody: caught "+BikeNightBullies.caught(b,p[0])+", going "+bikes[2].speedNow()))
+            .thenSucceed();
+    }
+    @AfterBatch(batch="yard_beside") public static void yardBesideDone(ServerLevel l){done();}
 
     @GameTest(template="empty",batch="yard_gus",timeoutTicks=12000)
     public static void gusComesThroughTheStonesAfterHisFriendAndSaysNothingAtTheRow(GameTestHelper h){

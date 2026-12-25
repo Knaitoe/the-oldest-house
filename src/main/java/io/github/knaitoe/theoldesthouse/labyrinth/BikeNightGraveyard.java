@@ -130,12 +130,11 @@ public final class BikeNightGraveyard {
     public static boolean capHung(BlockPos b){var n=BikeNight.night(b);return n!=null&&n.yard.capHung;}
     /** For tests: he is taken now, whoever can see him, as he is when nobody can; and, of Tully, with Gus's cap on or not. */
     public static void takeNow(ServerLevel l,BlockPos b,int who,boolean capOn){
-        var n=BikeNight.night(b);if(n==null)return;var u=n.pack.b[who];if(who==0)n.pack.capWorn=capOn;
-        var a=BikeNightBullies.actor(l,u);var bike=BikeNightBullies.bike(l,u);
-        if(a!=null){a.stopRiding();a.discard();}
-        if(bike!=null)bike.discard();
-        u.gone=true;u.riding=false;u.plan=null;n.yard.state[who]=TAKEN;
+        var n=BikeNight.night(b);if(n==null)return;if(who==0)n.pack.capWorn=capOn;
+        take(l,n,n.pack.b[who]);
     }
+    /** He is taken, and his bike; and a reader's with him if he was leading one off (0.4.836: it had been left standing in the road, with the cars waiting behind it for good). */
+    private static void take(ServerLevel l,BikeNight.Night n,Bully u){BikeNightHunt.gone(l,u);n.yard.state[u.who]=TAKEN;}
 
     // ------------------------------------------------------------------------------------------------ the mist
     /**
@@ -251,9 +250,7 @@ public final class BikeNightGraveyard {
             var at=a!=null?a.position():bike!=null?bike.position():null;boolean watched=false;
             if(at!=null)for(var p:l.players())watched|=seen(p,at.add(0,.8,0),SEEN);
             if(watched)continue;
-            if(a!=null){a.stopRiding();a.discard();}
-            if(bike!=null)bike.discard();
-            u.gone=true;u.riding=false;u.plan=null;y.state[u.who]=TAKEN;
+            take(l,n,u);
         }
         after(l,n,here);
         BikeNightStones.tick(l,n);
