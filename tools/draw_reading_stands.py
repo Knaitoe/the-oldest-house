@@ -14,6 +14,7 @@ a native lectern underneath), drawn here at Minecraft's own sixteen-pixel scale:
                                drawn with it by tools/draw_lake_landing.py.
   vault_register  Usher        (0.4.181) the vault register open on a black oak slope desk strapped in iron, its
                                columns of names and dates, a red wax seal at the foot of the last page.
+  letter_stool  the old man's cabin  (0.4.832) a three-legged stool by his chair, his letter on it under a tin cup of tea.
 
 Each face's texture is painted only where Minecraft's own automatic UV reads it, so every pixel is a native pixel.
 The models face north (the reader stands to the north), as a lectern's do; the blockstate turns them.
@@ -31,7 +32,7 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'src/main/resources/assets/the_oldest_house'
 NS = 'the_oldest_house'
-KINDS = ('program', 'scorecard', 'folded_note', 'ledger_rest', 'script_stand', 'trail_rack', 'vault_register', 'floor_plan')
+KINDS = ('program', 'scorecard', 'folded_note', 'ledger_rest', 'script_stand', 'trail_rack', 'vault_register', 'floor_plan', 'letter_stool')
 
 
 def rng(name):
@@ -247,6 +248,49 @@ def textures():
         d.point((x, y), fill='#7a7a80')
     d.point((11, 14), fill='#5a5a5e'); d.point((12, 15), fill='#5a5a5e'); d.point((12, 13), fill='#5a5a5e')
     t['graph_plan'] = im
+    # The old man's cabin (0.4.832): a three-legged elm stool worn pale in the middle, with the ring of a hot cup in it; a letter that has
+    # been folded in four and written in a slow hand; and a tin cup, dented, a little tea left.
+    seat = grain('stool_seat', (134, 98, 62, 255), (108, 76, 46, 255), (158, 120, 80, 255))
+    d = ImageDraw.Draw(seat)
+    r = rng('stool_worn')
+    for y in range(3, 13):
+        for x in range(3, 13):
+            if (x - 7.5) ** 2 + (y - 7.5) ** 2 < 18 and r.random() < .5:
+                d.point((x, y), fill=(166, 130, 90, 255))
+    for x, y in ((3, 10), (4, 9), (5, 9), (6, 10), (6, 11), (5, 12), (4, 12), (3, 11)):
+        d.point((x, y), fill=(96, 66, 40, 255))
+    t['stool_seat'] = seat
+    leg = grain('stool_leg', (112, 80, 50, 255), (88, 60, 36, 255), (134, 98, 62, 255), along_y=True)
+    d = ImageDraw.Draw(leg)
+    for x in range(16):
+        d.point((x, 15), fill=(70, 48, 30, 255))
+        if x % 2:
+            d.point((x, 14), fill=(84, 58, 36, 255))
+    t['stool_leg'] = leg
+    letter = Image.new('RGBA', (16, 16), (226, 214, 184, 255))
+    d = ImageDraw.Draw(letter)
+    r = rng('letter_paper')
+    for _ in range(26):
+        d.point((r.randrange(16), r.randrange(16)), fill=(214, 200, 168, 255))
+    d.line((7, 3, 7, 11), fill=(210, 195, 162, 255))
+    d.line((4, 7, 10, 7), fill=(210, 195, 162, 255))
+    ink = (122, 100, 88, 255)
+    text_lines(d, 5, 10, (4, 6, 9), ink, 'letter_words')
+    d.line((8, 11, 9, 11), fill=ink)
+    for x, y in ((4, 3), (10, 11), (4, 11)):
+        d.point((x, y), fill=(200, 183, 146, 255))
+    t['letter_top'] = letter
+    tin = speckle('tin', (150, 154, 158, 255), [(132, 136, 142, 255), (168, 172, 176, 255)], 46)
+    d = ImageDraw.Draw(tin)
+    d.line((0, 3, 15, 3), fill=(192, 196, 198, 255))
+    d.line((0, 5, 15, 5), fill=(112, 116, 124, 255))
+    d.point((11, 4), fill=(108, 112, 120, 255))
+    t['tin'] = tin
+    cup = Image.new('RGBA', (16, 16), (196, 200, 202, 255))
+    d = ImageDraw.Draw(cup)
+    d.rectangle((10, 10, 11, 11), fill=(92, 52, 26, 255))
+    d.point((10, 10), fill=(122, 72, 36, 255))
+    t['tin_cup_top'] = cup
     return t
 
 
@@ -352,6 +396,21 @@ def models():
                 el((1.5, 9, z), (3, 12, z + 1.5), {'all': 'table'})]
     els += [el((2, 16, 2.5), (14, 16.2, 13.5), {'all': 'edge', 'up': 'plan'}), el((10, 16.2, 10), (15, 16.8, 10.6), {'all': 'pencil'})]
     m['floor_plan'] = ({'table': table, 'plan': 'graph_plan', 'edge': 'paper_edge', 'pencil': 'pencil'}, els)
+    # Its front, the side the letter is read from, is north. The seat is cut at the corners; the sheet lies a little crooked on it.
+    crooked = {'angle': 22.5, 'axis': 'y', 'origin': [7.5, 10, 7.5]}
+    m['letter_stool'] = ({'seat': 'stool_seat', 'leg': 'stool_leg', 'letter': 'letter_top', 'edge': 'paper_edge', 'tin': 'tin', 'tea': 'tin_cup_top'}, [
+        el((3, 8, 2), (13, 10, 14), {'all': 'seat'}),
+        el((2, 8, 3), (3, 10, 13), {'all': 'seat'}),
+        el((13, 8, 3), (14, 10, 13), {'all': 'seat'}),
+        el((3.5, 0, 3.5), (5.5, 8, 5.5), {'all': 'leg'}),
+        el((10.5, 0, 3.5), (12.5, 8, 5.5), {'all': 'leg'}),
+        el((7, 0, 11), (9, 8, 13), {'all': 'leg'}),
+        el((5.5, 3, 4), (10.5, 4, 5), {'all': 'leg'}),
+        el((7.5, 3, 5), (8.5, 4, 11), {'all': 'leg'}),
+        el((4, 10, 3), (11, 10.25, 12), {'all': 'edge', 'up': 'letter'}, crooked),
+        el((9, 10.25, 9), (13, 13.25, 13), {'all': 'tin', 'up': 'tea'}),
+        el((13, 11, 10.5), (14, 12.5, 11.5), {'all': 'tin'}),
+    ])
     return m
 
 

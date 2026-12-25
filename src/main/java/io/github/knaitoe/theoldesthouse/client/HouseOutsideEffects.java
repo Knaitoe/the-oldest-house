@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.client;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlace;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
@@ -24,6 +25,8 @@ public final class HouseOutsideEffects extends DimensionSpecialEffects {
         if(TetherClient.here()){TetherClient.drawSky(view,projection,camera.getPosition());return true;}
         // 0.4.812: Starward's (StarwardClient): the stars, Earth, and now and then a shooting star.
         if(StarwardClient.here()){StarwardClient.drawSky(view,projection,partial);return true;}
+        // 0.4.832: the old man's cabin is shut all round; where it is still coming in there is the dark, and no sky.
+        if(HerePlace.home()==LabyrinthPlace.OLD_CABIN){drawBlack(view);return true;}
         var sky=level.getSkyColor(camera.getPosition(),partial);var ash=FallowClient.ashSky(partial,sky);
         SkyDome.inTheLandsAir(camera,partial,foggy,setupFog,()->{if(ash!=null)drawAsh(view,ash);else drawSky(view,sky,level.getTimeOfDay(partial),YardSky.here());});
         return true;

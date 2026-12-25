@@ -41,7 +41,9 @@ public final class ReadingStandBlock extends LecternBlock {
          *  the table's west half. */
         FLOOR_PLAN,
         /** The Lake House (0.4.830): the rental log open on the boathouse's counter; the block is that stretch of the counter. */
-        RENTAL_LOG;
+        RENTAL_LOG,
+        /** The old man's cabin (0.4.832): a three-legged stool by his chair, his letter on it under a tin cup. */
+        LETTER_STOOL;
         @Override public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
     }
     public static final EnumProperty<Kind> KIND=EnumProperty.create("kind",Kind.class);
@@ -63,6 +65,7 @@ public final class ReadingStandBlock extends LecternBlock {
         case VAULT_REGISTER->new double[][]{{3,0,4,13,2,12},{5,2,6,11,11,10},{1,11,2,15,15,15}};
         case FLOOR_PLAN->new double[][]{{0,0,1,16,16,15}};
         case RENTAL_LOG->new double[][]{{0,0,2,16,14,16},{0,14,0,16,16,16},{2,16,4,14,17.5,13}};
+        case LETTER_STOOL->new double[][]{{2,0,2,14,10,14},{9,10,9,14,13.25,13}};
     };}
     private static VoxelShape turned(Direction d,double[] a){
         double x0=a[0],y0=a[1],z0=a[2],x1=a[3],y1=a[4],z1=a[5];

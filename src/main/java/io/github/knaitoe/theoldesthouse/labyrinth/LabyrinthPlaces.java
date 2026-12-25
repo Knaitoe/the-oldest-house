@@ -248,7 +248,13 @@ public final class LabyrinthPlaces {
         if (!(level instanceof net.minecraft.server.level.ServerLevel server)
                 || !io.github.knaitoe.theoldesthouse.house.HouseDimensions.isHouseDimension(server.dimension())) return false;
         BlockPos origin = io.github.knaitoe.theoldesthouse.house.HouseSavedData.get(server.getServer()).houseOrigin();
-        return origin != null && placeAt(origin, pos) != null;
+        // 0.4.832: nor do the copies of a reader's own rooms, which stand outside the grid.
+        return origin != null && placeAt(origin, pos) != null || LabyrinthDoors.isProtected(server, pos);
+    }
+    /** 0.4.832: a fire in a copied home that has what a hearth is made of under it. It was lit that night, and stands as it did. */
+    public static boolean hearth(net.minecraft.world.level.Level level, BlockPos pos) {
+        return level instanceof net.minecraft.server.level.ServerLevel server && server.dimension().equals(io.github.knaitoe.theoldesthouse.house.HouseDimensions.OUTSIDE)
+                && LiteraryCopies.protectedPosition(server.getServer(), pos) && level.getBlockState(pos.below()).is(net.minecraft.tags.BlockTags.INFINIBURN_OVERWORLD);
     }
 
     /** Whether a position lies in any slot of the stack. */

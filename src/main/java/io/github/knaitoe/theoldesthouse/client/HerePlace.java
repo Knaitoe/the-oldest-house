@@ -1,7 +1,9 @@
 package io.github.knaitoe.theoldesthouse.client;
 
+import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlace;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlaces;
+import io.github.knaitoe.theoldesthouse.labyrinth.LiteraryCopies;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -16,10 +18,10 @@ import net.minecraft.world.level.Level;
 public final class HerePlace {
     private static Level level;
     private static BlockPos at, origin;
-    @Nullable private static LabyrinthPlace place;
+    @Nullable private static LabyrinthPlace place, home;
     private HerePlace() {}
 
-    /** The place under the local player by the House's own origin, or null with no player, no world or no House. */
+    /** The place under the local player by the House's own origin, or null with no player, no world or no House. A copy of somebody's home is none ({@link #home}). */
     @Nullable public static LabyrinthPlace get() {
         var mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || !HouseSightlineState.hasOrigin()) return null;
@@ -27,7 +29,13 @@ public final class HerePlace {
         if (level != mc.level || !p.equals(at) || !o.equals(origin)) {
             level = mc.level; at = p; origin = o;
             place = LabyrinthPlaces.placeAt(o, p);
+            home = mc.level.dimension().equals(HouseDimensions.OUTSIDE) ? LiteraryCopies.about(o, p) : null;
         }
         return place;
+    }
+
+    /** The copied home the local player is in, the old man's or the family's, or null. */
+    @Nullable public static LabyrinthPlace home() {
+        return get() == null ? home : null;
     }
 }

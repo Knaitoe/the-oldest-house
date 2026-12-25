@@ -120,6 +120,21 @@
       "model": "the_oldest_house:block/reading_stand_floor_plan",
       "y": 270
     },
+    "facing=north,kind=letter_stool": {
+      "model": "the_oldest_house:block/reading_stand_letter_stool"
+    },
+    "facing=east,kind=letter_stool": {
+      "model": "the_oldest_house:block/reading_stand_letter_stool",
+      "y": 90
+    },
+    "facing=south,kind=letter_stool": {
+      "model": "the_oldest_house:block/reading_stand_letter_stool",
+      "y": 180
+    },
+    "facing=west,kind=letter_stool": {
+      "model": "the_oldest_house:block/reading_stand_letter_stool",
+      "y": 270
+    },
     "facing=north,kind=rental_log": {
       "model": "the_oldest_house:block/lake_landing/rental_log"
     },

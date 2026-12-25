@@ -26,7 +26,7 @@ public abstract class FireBlockMixin {
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
     private void theOldestHouse$fireGoesOutInTheHallway(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
         if (HouseImpossibleHallway.isShielded(level, pos) || LabyrinthPlaces.fireproof(level, pos)) {
-            level.removeBlock(pos, false);
+            if (!LabyrinthPlaces.hearth(level, pos)) level.removeBlock(pos, false);
             ci.cancel();
         }
     }
