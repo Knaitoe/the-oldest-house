@@ -233,6 +233,8 @@ public final class BorrascaRooms {
     private static void compound(ServerLevel l,BlockPos b){BuildBlocks.parts(l,()->fencedYard(l,b),()->BorrascaTown.depot(l,b),()->works(l,b),()->standing(l,b));}
     private static void fencedYard(ServerLevel l,BlockPos b){
         box(l,b,-30,11,-214,27,11,-165,Blocks.GRAVEL);box(l,b,-30,12,-214,27,24,-166,Blocks.AIR);
+        // Outside its gate the yard's edge runs out over the slope: rock stands under it, down to the ground.
+        for(int x=-30;x<=27;x++)for(int z=-166;z<=-165;z++)for(int y=10;y>0&&BuildBlocks.state(l,b.offset(x,y,z)).isAir();y--)BuildBlocks.set(l,b.offset(x,y,z),BorrascaLand.rock(x,y,z),F);
         for(int x=-30;x<=27;x++)for(int y=12;y<=15;y++){fit(l,b,new BlockPos(x,y,-167),BorrascaFittingBlock.Kind.FENCE,Direction.SOUTH);fit(l,b,new BlockPos(x,y,-214),BorrascaFittingBlock.Kind.FENCE,Direction.SOUTH);}
         for(int z=-213;z<=-168;z++)for(int y=12;y<=15;y++)for(int x:new int[]{-30,27})fit(l,b,new BlockPos(x,y,z),BorrascaFittingBlock.Kind.FENCE,Direction.EAST);
         for(int x:new int[]{-2,2})box(l,b,x,12,-167,x,16,-167,Blocks.IRON_BLOCK);for(int x=-1;x<=1;x++)for(int y=12;y<=14;y++)fit(l,b,new BlockPos(x,y,-167),BorrascaFittingBlock.Kind.FENCE,Direction.SOUTH);fit(l,b,LOCK,BorrascaFittingBlock.Kind.LOCKED_FENCE,Direction.SOUTH);

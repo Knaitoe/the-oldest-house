@@ -269,6 +269,8 @@ public final class LakeHouse {
         }
         for(int x=-HX-1;x<=HX+1;x++)s.wet(x,EAVES+half+1,(HZ_FRONT+HZ_BACK)/2,LakeHouseRegistry.RIDGE.get());
         for(var at:SKYLIGHTS)s.wet(at.getX(),at.getY(),at.getZ(),LakeHouseRegistry.SKYLIGHT.get().defaultBlockState().setValue(LakeSkylightBlock.FACING,at.getZ()>(HZ_FRONT+HZ_BACK)/2?Direction.NORTH:Direction.SOUTH));
+        // The chimney comes up through the back slope to just under the surface.
+        for(int y=EAVES;y<=CHIMNEY.getY();y++)for(int dx=0;dx<=1;dx++)s.set(CHIMNEY.getX()+dx,y,CHIMNEY.getZ(),LakeHouseRegistry.DROWNED_BRICK.get());
     }
 
     /** The house on the bottom of the third lake: brick, two floors, a gabled roof a few blocks under the surface. */
@@ -295,8 +297,6 @@ public final class LakeHouse {
         s.wet(0,GROUND,zf+1,Blocks.STONE_BRICK_SLAB);
         for(int x:new int[]{-1,1})s.wet(x,GROUND+1,zf+1,Blocks.IRON_BARS);
         roof(s);
-        // The chimney comes up through the back slope to just under the surface.
-        for(int y=EAVES;y<=CHIMNEY.getY();y++)for(int dx=0;dx<=1;dx++)s.set(CHIMNEY.getX()+dx,y,CHIMNEY.getZ(),LakeHouseRegistry.DROWNED_BRICK.get());
         // A garden under the front windows: kelp and seagrass, a glow of sea pickles, a low wall.
         for(int x=-8;x<=8;x++){
             if(Math.abs(x)<=1)continue;

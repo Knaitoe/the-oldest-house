@@ -46,6 +46,19 @@ public final class HazardVarietyTests {
     private static void depth(LabyrinthData d,UUID id,int n){for(int i=0;i<n;i++)d.pushReturn(id,new LabyrinthData.Waypoint(HouseDimensions.INTERIOR,new Vec3(0,80,i*4),0,true));}
     @GameTest(template="empty") public static void siblingSelectionIsRouteStableAndNeverRewritesAnExistingMap(GameTestHelper h){var d=new LabyrinthData();var seen=new HashSet<LabyrinthPlace>();for(int route=0;route<128;route++){var a=HazardVariety.routeVariant(LabyrinthPlace.FLOODED_PASSAGE,route,d);seen.add(a);h.assertTrue(a==HazardVariety.routeVariant(LabyrinthPlace.FLOODED_PASSAGE,route,d),"a shared route chooses the same sibling");}h.assertTrue(seen.equals(Set.of(LabyrinthPlace.FLOODED_PASSAGE,LabyrinthPlace.BENT_CISTERN)),"both layouts are dealt without adding a second family weight");
         var id=UUID.randomUUID();LabyrinthBuilder.registerDoors(d,LabyrinthPlace.CROSS_HALL,new BlockPos(0,80,0));var door=d.door(LabyrinthPlace.CROSS_HALL.doorId(LabyrinthPlace.CROSS_HALL.doors().get(1)));d.deal(id,door,LabyrinthPlace.FLOODED_PASSAGE.id(),false);var before=d.deal(id,door);HazardVariety.routeVariant(LabyrinthPlace.FLOODED_PASSAGE,3,d);h.assertTrue(d.deal(id,door).equals(before),"layout choices leave already discovered links exact");h.succeed();}
+    /** 0.4.835: the cistern stood full to the ceiling at both its ends too, and ran out over the floors there to the doors. */
+    @GameTest(template="empty",batch="hazard_cistern",timeoutTicks=2400) public static void theCisternEndsInAPoolInADryFloorAndIsSwumFromDoorToDoor(GameTestHelper h){
+        var f=new Fixture(h);var p=LabyrinthPlace.BENT_CISTERN;f.build(p);f.ready(()->{var b=f.base(p);
+            for(int z:new int[]{-5,-37})for(int x=-1;x<=2;x++)for(int y=-1;y<=2;y++){var s=f.level.getBlockState(b.offset(x,y,z));
+                h.assertTrue(y>=0?s.isAir():s.is(Blocks.WATER)==(x==0||x==1),"a pool two across lies in the floor at either end: "+x+","+y+","+z+" "+s);}
+            for(var at:BlockPos.betweenClosed(b.offset(-1,0,-40),b.offset(2,2,-38)))h.assertTrue(f.level.getFluidState(at).isEmpty(),"the far room is dry: "+at.subtract(b));
+            for(var at:BlockPos.betweenClosed(b.offset(-10,0,-1),b.offset(10,6,-1))){int x=at.getX()-b.getX(),y=at.getY()-b.getY();if(x<-1||x>2||y>2)h.assertTrue(!f.level.getBlockState(at).isAir(),"behind the door there is one way on, and no slot along the wall: "+at.subtract(b));}
+            var ways=OnFoot.from(f.level,LabyrinthPlaces.placeBounds(f.origin,p),b.offset(0,0,-2));var back=ways.thereAndBack();
+            h.assertTrue(back.stream().anyMatch(s->s.z()==b.getZ()-40&&s.y()==b.getY()),"one gets from the near door to the far one through the water, and back again");
+            for(var pocket:HazardMaps.airPockets())h.assertTrue(back.stream().anyMatch(s->s.x()==b.getX()+pocket.getX()&&s.z()==b.getZ()+pocket.getZ()&&s.y()>=b.getY()+1),"and up for air in the vault at "+pocket);
+            h.succeed();});
+    }
+    @AfterBatch(batch="hazard_cistern") public static void cisternDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="hazard_layout",timeoutTicks=400) public static void nativeLayoutsHaveVaultsSensorsSupportedRecoveryAndSmallDoors(GameTestHelper h){var f=new Fixture(h);for(var p:LabyrinthPlace.values())if(HazardVariety.added(p))f.build(p);
         for(var p:LabyrinthPlace.values())if(HazardVariety.added(p)){var b=f.base(p);f.body(b,.5,0,-2.5,1,p.id()+" entrance");h.assertTrue(f.level.getBlockState(b.offset(0,0,1)).getBlock() instanceof DoorBlock,"native retreat door stands in "+p);}
         for(var pocket:HazardMaps.airPockets()){var b=f.base(LabyrinthPlace.BENT_CISTERN);h.assertTrue(f.level.getBlockState(b.offset(pocket).above(2)).isAir()&&f.level.getBlockState(b.offset(pocket).above()).is(Blocks.WATER),"each cistern vault has breathable air above its swim channel");}

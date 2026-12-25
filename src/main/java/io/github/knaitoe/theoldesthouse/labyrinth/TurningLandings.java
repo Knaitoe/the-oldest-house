@@ -158,7 +158,7 @@ public final class TurningLandings {
         for(int x=-4;x<=4;x++)if(Math.abs(x)>=2&&x!=3)rails.add(new BlockPos(x,0,-3));
         fences(l,b,rails);
         // A ladder out of the cistern, and somewhere to sit in the east nook.
-        for(int y=-3;y<=-1;y++)l.setBlock(b.offset(3,y,-4),Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,Direction.NORTH),FLAGS);
+        for(int y=-3;y<=-1;y++)l.setBlock(b.offset(3,y,-4),Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,Direction.NORTH).setValue(LadderBlock.WATERLOGGED,y<-1),FLAGS);
         l.setBlock(b.offset(4,4,-10),PuzzleRegistry.stair(Direction.EAST),FLAGS);
         l.setBlock(b.offset(4,4,-9),Blocks.POTTED_FERN.defaultBlockState(),FLAGS);
         // Light: a lantern on a long chain over the landing, and one in each nook.
@@ -214,7 +214,7 @@ public final class TurningLandings {
         PuzzleRooms.fill(l,b,LOWER.cx(),-3,LOWER.cz(),LOWER.cx(),LOWER.y()-1,LOWER.cz(),log);
         PuzzleRooms.fill(l,b,UPPER.cx(),-3,UPPER.cz(),UPPER.cx(),UPPER.y()-1,UPPER.cz(),log);
         // A ladder out of the cistern; lanterns on chains over each landing.
-        for(int y=-3;y<=-1;y++)l.setBlock(b.offset(2,y,-3),Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,Direction.NORTH),FLAGS);
+        for(int y=-3;y<=-1;y++)l.setBlock(b.offset(2,y,-3),Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,Direction.NORTH).setValue(LadderBlock.WATERLOGGED,y<-1),FLAGS);
         PuzzleRooms.fill(l,b,LOWER.cx(),8,LOWER.cz(),LOWER.cx(),14,LOWER.cz(),Blocks.CHAIN.defaultBlockState());l.setBlock(b.offset(LOWER.cx(),7,LOWER.cz()),Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true),FLAGS);
         l.setBlock(b.offset(UPPER.cx(),14,UPPER.cz()),Blocks.CHAIN.defaultBlockState(),FLAGS);l.setBlock(b.offset(UPPER.cx(),13,UPPER.cz()),Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true),FLAGS);
         for(var at:new BlockPos[]{new BlockPos(-8,4,-10),new BlockPos(9,10,-18),new BlockPos(-1,10,-18)})l.setBlock(b.offset(at),Blocks.LANTERN.defaultBlockState(),FLAGS);

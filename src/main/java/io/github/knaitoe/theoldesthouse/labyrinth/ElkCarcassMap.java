@@ -448,7 +448,8 @@ public final class ElkCarcassMap {
                 boolean rock = rocky(x, z);
                 if (lakeWater(x, z)) {
                     int bed = bed(x, z);
-                    fill(x, -9, z, x, bed - 1, z, Blocks.STONE);
+                    // Stone under all of it: gravel and sand over nothing fall away as soon as the water moves, and the lake after them.
+                    fill(x, Math.min(-9, bed - 1), z, x, bed - 1, z, Blocks.STONE);
                     double n = noise(x, z);
                     set(x, bed, z, n < .45 ? Blocks.CLAY : n < .7 ? Blocks.GRAVEL : n < .9 ? Blocks.SAND : Blocks.MUD);
                     continue;
@@ -957,7 +958,7 @@ public final class ElkCarcassMap {
             // Anchor chain over the bow, and a boarding ladder amidships to port.
             for (int y = -8; y <= 3; y++) set(0, y, -43, Blocks.CHAIN.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, y <= -1));
             set(0, 4, -41, Blocks.IRON_BLOCK);
-            for (int y = -1; y <= 3; y++) set(-10, y, -12, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.WEST));
+            for (int y = -1; y <= 3; y++) set(-10, y, -12, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.WEST).setValue(LadderBlock.WATERLOGGED, y < 0));
             set(-9, 4, -12, Blocks.AIR);
             prop(-8, 5, -14, LiteraryPropBlock.Kind.LIFE_RING, Direction.WEST, 0); // on the saloon wall over the side deck
             // 0.4.677: her name painted on her port side, aft of the boarding ladder (BoardSigns); it was the game's own sign.

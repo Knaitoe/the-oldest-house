@@ -333,7 +333,7 @@ public final class BorrascaLand {
         for(int[] at:new int[][]{{-11,-146},{6,-151}}){BuildBlocks.set(l,b.offset(at[0],9,at[1]),Blocks.STRIPPED_OAK_LOG.defaultBlockState(),F);}
         // The stump: three trunks' width of grey wood, broken off at uneven heights, roots splayed over the clay.
         for(int x=-9;x<=-7;x++)for(int z=-153;z<=-151;z++){int top=10+hash(x,9,z)%4;for(int y=9;y<=top;y++)BuildBlocks.set(l,b.offset(x,y,z),Blocks.OAK_WOOD.defaultBlockState(),F);if(hash(x,2,z)%2==0)BuildBlocks.set(l,b.offset(x,top+1,z),Blocks.MOSS_CARPET.defaultBlockState(),F);}
-        BuildBlocks.set(l,b.offset(-8,13,-152),Blocks.STRIPPED_OAK_LOG.defaultBlockState(),F);
+        BuildBlocks.set(l,b.offset(-8,11+hash(-8,9,-152)%4,-152),Blocks.STRIPPED_OAK_LOG.defaultBlockState(),F); // Its heart, on the middle one's own top: it had hung over it.
         for(int[] root:new int[][]{{-10,-151,0},{-10,-153,0},{-6,-152,0},{-8,-150,2},{-8,-154,2},{-10,-150,2}}){
             var axis=root[2]==0?Direction.Axis.X:Direction.Axis.Z;
             BuildBlocks.set(l,b.offset(root[0],9,root[1]),Blocks.OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS,axis),F);

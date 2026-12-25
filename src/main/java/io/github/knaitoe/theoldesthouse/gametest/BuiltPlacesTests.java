@@ -73,7 +73,9 @@ public final class BuiltPlacesTests {
             var made=states(l,held);
             var past=new ArrayList<String>();for(long c:here(l,ground))if(!before.contains(c))past.add("["+(ChunkPos.getX(c)*16-base.getX())+","+(ChunkPos.getZ(c)*16-base.getZ())+"]");
             if(!past.isEmpty())wrong.add(place+" went on to "+past.size()+" chunks it had not asked for: "+String.join(" ",past.subList(0,Math.min(6,past.size()))));
-            look(l,base,place+"",own,held,wrong);furnished(l,base,place+"",!NovelRooms.outside(place),own,held,wrong);hangs(l,base,place+"",own,held,wrong);borne(l,base,place+"",own,held,wrong);
+            // The bed of a lake out of doors may lie under the box the place is looked up in.
+            var ground0=NovelRooms.outside(place)?new BoundingBox(own.minX(),own.minY()-8,own.minZ(),own.maxX(),own.maxY(),own.maxZ()):own;
+            look(l,base,place+"",own,held,wrong);stays(l,base,place+"",ground0,held,wrong);furnished(l,base,place+"",!NovelRooms.outside(place),own,held,wrong);hangs(l,base,place+"",own,held,wrong);borne(l,base,place+"",own,held,wrong);
             if(planned&&!NovelRooms.outside(place))bare(l,base,place,own,()->LabyrinthBuilder.author(server,l,base,place),wrong);
             leftAlone(l,base,place+"",own,held,made,wrong);
             for(var c:held)source.removeRegionTicket(HELD,c,1,c);
@@ -101,7 +103,7 @@ public final class BuiltPlacesTests {
             var stood=bodies(l,own);var filled=filled(l,held);LabyrinthBuilder.sweep(l,area);BuildBlocks.whole(l,()->site.author().accept(l,b));var now=bodies(l,own);
             if(!now.equals(stood))wrong.add(site.name()+" held "+stood+", and gone through a second time "+now);
             holdOther(l,b,site.name(),own,held,filled,"hold other things when it is gone through a second time",wrong);
-            look(l,b,site.name(),own,held,wrong);furnished(l,b,site.name(),!site.outside(),own,held,wrong);hangs(l,b,site.name(),own,held,wrong);borne(l,b,site.name(),own,held,wrong);leftAlone(l,b,site.name(),own,held,made,wrong);
+            look(l,b,site.name(),own,held,wrong);stays(l,b,site.name(),own,held,wrong);furnished(l,b,site.name(),!site.outside(),own,held,wrong);hangs(l,b,site.name(),own,held,wrong);borne(l,b,site.name(),own,held,wrong);leftAlone(l,b,site.name(),own,held,made,wrong);
             for(var c:held)source.removeRegionTicket(HELD,c,1,c);
             held.clear();sites.remove();at[0]++;
         });
@@ -129,6 +131,39 @@ public final class BuiltPlacesTests {
             }
         }
         found.forEach((what,where)->wrong.add(place+" "+where.size()+" "+what+" "+String.join(" ",where.subList(0,Math.min(3,where.size())))));
+    }
+    /**
+     * 0.4.835: what is laid stays where it was laid. Sand and gravel with nothing under them fall as soon as the water beside them moves: three
+     * lakes had lost their beds that way and poured after them into the void, through some thousands of holes. So nothing that falls lies on air, and
+     * the game's own water is let go here: what stands still has a bed and banks, and what runs neither runs on nor runs dry. Over still water it may
+     * run, as a stream does at each step of its bed: it goes no farther than that.
+     */
+    private static void stays(ServerLevel l,BlockPos b,String place,BoundingBox own,Set<ChunkPos> chunks,List<String> wrong){
+        var found=new TreeMap<String,List<String>>();var wet=new ArrayList<BlockPos>();var at=new BlockPos.MutableBlockPos();
+        for(var c:chunks){
+            var chunk=l.getChunkSource().getChunkNow(c.x,c.z);if(chunk==null)continue;
+            for(int i=0;i<chunk.getSectionsCount();i++){
+                var section=chunk.getSection(i);if(section.hasOnlyAir()||!section.maybeHas(s->s.getBlock() instanceof FallingBlock||!s.getFluidState().isEmpty()))continue;
+                int y0=chunk.getSectionYFromSectionIndex(i)<<4;
+                for(int y=Math.max(0,own.minY()-y0);y<=Math.min(15,own.maxY()-y0);y++)for(int z=0;z<16;z++)for(int x=0;x<16;x++){
+                    var s=section.getBlockState(x,y,z);at.set(c.getMinBlockX()+x,y0+y,c.getMinBlockZ()+z);
+                    if(s.getBlock() instanceof FallingBlock&&FallingBlock.isFree(l.getBlockState(at.below())))add(found,"with nothing under it:",s,at,b);
+                    if(!s.getFluidState().isEmpty())wet.add(at.immutable());
+                }
+            }
+        }
+        for(var one:wet){
+            var round=new ArrayList<BlockPos>(List.of(one,one.below()));for(var d:net.minecraft.core.Direction.Plane.HORIZONTAL)round.add(one.relative(d));
+            var was=round.stream().map(l::getBlockState).toList();if(was.stream().allMatch(s->s.is(Blocks.WATER)&&s.getFluidState().isSource()))continue;
+            l.getFluidState(one).tick(l,one);
+            for(int i=0;i<round.size();i++){
+                var now=l.getBlockState(round.get(i));if(now==was.get(i))continue;
+                if(now.is(was.get(i).getBlock())&&now.hasProperty(BlockStateProperties.WATERLOGGED))add(found,"stands dry in the water:",now,round.get(i),b);
+                else if(i<2||!l.getFluidState(round.get(i).below()).isSource())add(found,i==0?"does not stay:":i==1?"runs out below:":"runs out at its side:",was.getFirst(),one,b);
+                l.setBlock(round.get(i),was.get(i),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);
+            }
+        }
+        found.forEach((what,where)->{if(!meant(place,what))wrong.add(place+" "+where.size()+" "+what+" "+String.join(" ",where.subList(0,Math.min(SHOWN,where.size()))));});
     }
     /**
      * 0.4.827: bars in a row are a fence or a grille, each joined to the next. Left as they were placed they stood as single posts that a
@@ -350,6 +385,8 @@ public final class BuiltPlacesTests {
             // The hollow is "a course of floating ground, high and low, over nothing": its turf, lids and stones hang there. The monkey
             // bars run between their ends, and every row of the bleachers between its frames.
             Map.entry("BIKE_NIGHT",Set.of(AIR+": calder_",AIR+": dirt",NOTHING+": calder_coffin_lid",NOTHING+": calder_grave_turf_slab",NOTHING+": calder_stone_step",NOTHING+": calder_play/rungs",NOTHING+": calder_town/bleacher",AIRY+": calder_coffin_lid")),
+            // Switched to a drain, the hallway has water running in along both its walls; and the ditch runs high as far as the culvert and thins out past it.
+            Map.entry("DEAD_AIR",Set.of("runs out at its side")),Map.entry("DEER_ROAD",Set.of("runs out at its side")),
             // The door behind the wall opens on a room smaller than the door.
             Map.entry("CORNER_HOUSE",Set.of("in a doorway: smooth_quartz_slab")),
             // The linen closet is all shelves behind its door, and the folding room folds across its own.

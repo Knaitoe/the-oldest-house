@@ -271,7 +271,8 @@ public final class LiteraryRooms {
      * side, so the storm is always in view. A small shed stands at the edge of the yard: its door is the only way out.
      */
     private static void endCabin(ServerLevel l,BlockPos b){
-        terrain(l,b,LabyrinthPlace.END_WORLD_CABIN,Blocks.GRASS_BLOCK);box(l,b,-27,-8,-76,27,-1,-42,Blocks.WATER);box(l,b,-28,-9,-77,28,-9,-41,Blocks.GRAVEL);
+        // The lake lies in a basin of stone, which holds it in under the land around it and bears the gravel of its bed.
+        terrain(l,b,LabyrinthPlace.END_WORLD_CABIN,Blocks.GRASS_BLOCK);box(l,b,-28,-10,-77,28,-4,-41,Blocks.STONE);box(l,b,-28,-9,-77,28,-9,-41,Blocks.GRAVEL);box(l,b,-27,-8,-76,27,-1,-42,Blocks.WATER);
         room(l,b,-12,12,-35,-13,0,6,Blocks.SPRUCE_PLANKS,Blocks.SPRUCE_PLANKS);door(l,b,0,0,-13,Direction.SOUTH,false);
         // Bedroom (north-west): two beds under the lake window, a lamp between them, the visitors' request on its stand.
         box(l,b,-4,0,-34,-4,5,-25,Blocks.SPRUCE_PLANKS);box(l,b,-11,0,-25,-4,5,-25,Blocks.SPRUCE_PLANKS);for(int y=0;y<=5;y++){at(l,b,-4,y,-25,Blocks.STRIPPED_SPRUCE_LOG);at(l,b,-4,y,-34,Blocks.STRIPPED_SPRUCE_LOG);}

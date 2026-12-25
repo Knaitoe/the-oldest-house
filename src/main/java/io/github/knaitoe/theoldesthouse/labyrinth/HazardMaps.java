@@ -97,12 +97,18 @@ public final class HazardMaps {
     }
     public static List<BlockPos> cisternRoute(){return line(new int[][]{{0,-3},{0,-10},{-8,-10},{-8,-22},{8,-22},{8,-34},{0,-34},{0,-40}});}
     public static List<BlockPos> airPockets(){return List.of(new BlockPos(-8,0,-11),new BlockPos(0,0,-22),new BlockPos(8,0,-32));}
-    private static void cistern(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,HazardBlock.of(CISTERN_TILE));box(l,b,-10,-3,-40,10,5,-2,HazardBlock.of(CISTERN_TILE));
-        for(var at:cisternRoute()){int z=at.getZ();int depth=z>-7||z<-36?0:z>-11||z<-32?-1:-3;
-            for(int x=0;x<2;x++){set(l,b,at.getX()+x,depth-1,z,HazardBlock.of(CISTERN_TILE));for(int y=depth;y<=2;y++)set(l,b,at.getX()+x,y,z,z>-5||z<-37?AIR:Blocks.WATER.defaultBlockState());}}
+    /**
+     * At either end the water is a pool in the floor of a dry room, and the tile comes down to its face behind the pool, as it does round every vault:
+     * the passages between are full to their ceilings, and nothing runs out of them over a floor.
+     */
+    private static void cistern(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,HazardBlock.of(CISTERN_TILE));box(l,b,-10,-3,-40,10,6,-1,HazardBlock.of(CISTERN_TILE));
+        for(var at:cisternRoute()){int z=at.getZ();if(z>-5||z<-37)continue;int top=z>-7||z<-35?-1:2;
+            for(int x=at.getX();x<at.getX()+2;x++)for(int y=-3;y<=(besideVault(x,z)?Math.min(top,1):top);y++)set(l,b,x,y,z,Blocks.WATER.defaultBlockState());}
         for(var at:airPockets()){box(l,b,at.getX()-1,2,at.getZ()-1,at.getX()+2,5,at.getZ()+1,AIR);for(int x=-1;x<=2;x++)set(l,b,at.getX()+x,6,at.getZ(),Blocks.STONE_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,x<1?Direction.EAST:Direction.WEST));lamp(l,b,at.getX(),5,at.getZ());}
-        box(l,b,-1,0,-4,2,2,-1,AIR);box(l,b,-1,0,-40,2,2,-37,AIR);box(l,b,-1,-1,-40,2,-1,-37,FLOOR);
+        box(l,b,-1,0,-5,2,2,-1,AIR);box(l,b,-1,0,-40,2,2,-37,AIR);box(l,b,-1,-1,-40,2,-1,-38,FLOOR);
     }
+    private static boolean vault(int x,int z){for(var at:airPockets())if(x>=at.getX()-1&&x<=at.getX()+2&&Math.abs(z-at.getZ())<=1)return true;return false;}
+    private static boolean besideVault(int x,int z){return !vault(x,z)&&(vault(x-1,z)||vault(x+1,z)||vault(x,z-1)||vault(x,z+1));}
     /** 0.4.308: the row both recovery ladders stand in. */
     public static final int SPIRAL_LADDER_Z=-24;
     /** The height of the walk beside a recovery ladder on the east (x 11) or west (x -11) wall: where the route passes x 9 or -9 at z -24. */

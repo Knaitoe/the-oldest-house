@@ -159,7 +159,8 @@ public final class PinehookSite {
     /** The beach and the lake to the north edge, with banks along both sides. */
     static void lake(ServerLevel l,BlockPos b){
         box(l,b,WEST,LOW+1,LAKE_S+1,EAST,-2,BEACH_S,s(Blocks.SAND));box(l,b,WEST,-1,LAKE_S+1,EAST,-1,BEACH_S,s(Blocks.SAND));
-        box(l,b,WEST,LAKE_FLOOR,NORTH,EAST,LAKE_FLOOR,LAKE_S,s(Blocks.GRAVEL));
+        // Stone under the bed: its gravel and sand would fall out of the bottom of the land, and the lake after them.
+        box(l,b,WEST,LAKE_FLOOR-1,NORTH,EAST,LAKE_FLOOR-1,LAKE_S,s(Blocks.STONE));box(l,b,WEST,LAKE_FLOOR,NORTH,EAST,LAKE_FLOOR,LAKE_S,s(Blocks.GRAVEL));
         var rnd=new Random(3641);
         for(int x=WEST;x<=EAST;x++)for(int z=LAKE_S;z>=NORTH;z--)if(rnd.nextInt(5)==0)set(l,b,x,LAKE_FLOOR,z,s(rnd.nextBoolean()?Blocks.SAND:Blocks.MUD));
         box(l,b,WEST,LAKE_FLOOR+1,NORTH,EAST,-1,LAKE_S,water());

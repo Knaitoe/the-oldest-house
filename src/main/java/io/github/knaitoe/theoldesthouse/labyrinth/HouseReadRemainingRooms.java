@@ -131,7 +131,7 @@ public final class HouseReadRemainingRooms {
         BuildBlocks.set(l,b.offset(EXIT_LAMP),HouseReadRegistry.FITTING.get().defaultBlockState().setValue(HouseReadPropBlock.PART,PORCH_LIGHT).setValue(HorizontalDirectionalBlock.FACING,Direction.NORTH).setValue(HouseReadPropBlock.TURNED,true),F);
         // Steps down from the lake rail to a short dock, a dry lantern by them, and a covered rowboat tied alongside.
         for(int x=-1;x<=1;x++){put(l,b,x,-1,-21,HouseReadRegistry.DOCK_STEP.get().defaultBlockState().setValue(StairBlock.FACING,Direction.SOUTH));box(l,b,x,-2,-27,x,-2,-22,HouseReadRegistry.PAVILION.get().defaultBlockState());}
-        for(int z:new int[]{-22,-27})for(int x:new int[]{-2,2})if(z!=-22||x!=2)box(l,b,x,-2,z,x,0,z,HouseReadRegistry.DOCK_RAIL.get().defaultBlockState());
+        for(int z:new int[]{-22,-27})for(int x:new int[]{-2,2})if(z!=-22||x!=2){var post=HouseReadRegistry.DOCK_RAIL.get().defaultBlockState();put(l,b,x,-2,z,post.setValue(FenceBlock.WATERLOGGED,true));box(l,b,x,-1,z,x,0,z,post);}
         // The lantern hangs out over the water from an arm on the dock's corner post, clear of the boards.
         box(l,b,2,-2,-22,2,1,-22,HouseReadRegistry.DOCK_POST.get());put(l,b,3,1,-22,HouseReadRegistry.DOCK_POST.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS,Direction.Axis.X));fit(l,b,DOCK_LANTERN,DECK_LANTERN);fit(l,b,3,-1,-25,ROWBOAT);
         // A bottle on each rail beside its stranger, the two lit alike.

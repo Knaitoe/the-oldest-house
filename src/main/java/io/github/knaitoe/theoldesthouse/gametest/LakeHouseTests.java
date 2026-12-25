@@ -878,7 +878,10 @@ public final class LakeHouseTests {
             h.runAfterDelay(100,()->{
                 h.assertTrue(!reached(swum(f),ROOMS.get("the study")),"nothing changes about somebody who is in the house");
                 p.moveTo(b.getX()+7.5,b.getY(),b.getZ()-173.5);int[] waited={0};Runnable[] look=new Runnable[1];
-                look[0]=()->{if(reached(swum(f),ROOMS.get("the study"))){h.succeed();return;}h.assertTrue(++waited[0]<20,"once they are out of it, the way into the study is there");h.runAfterDelay(20,()->look[0].run());};look[0].run();
+                look[0]=()->{if(reached(swum(f),ROOMS.get("the study"))){
+                    for(int y=LakeHouse.EAVES;y<=LakeHouse.CHIMNEY.getY();y++)for(int x=0;x<=1;x++)
+                        h.assertTrue(f.out.getBlockState(b.offset(LakeHouse.CHIMNEY.getX()+x,y,LakeHouse.CHIMNEY.getZ())).is(LakeHouseRegistry.DROWNED_BRICK.get()),"its roof is laid round the chimney, not through it: "+x+","+y);
+                    h.succeed();return;}h.assertTrue(++waited[0]<20,"once they are out of it, the way into the study is there");h.runAfterDelay(20,()->look[0].run());};look[0].run();
             });
         });
     }

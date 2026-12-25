@@ -142,12 +142,18 @@ public final class UsherHouse {
         fill(l, b, -2, -1, -12, 2, -1, -4, u(Kind.CAUSEWAY));
         for (var trunk : new int[][]{{-15, -1, -2, 5}, {14, -1, -3, 6}, {-10, -3, -9, 6}, {11, -3, -6, 5}, {-6, -3, -11, 4}, {15, -3, -10, 7}}) {
             fill(l, b, trunk[0], trunk[1], trunk[2], trunk[0], trunk[1] + trunk[3], trunk[2], Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState());
-            set(l, b, trunk[0] + 1, trunk[1] + trunk[3] - 1, trunk[2], Blocks.DARK_OAK_FENCE.defaultBlockState());
-            set(l, b, trunk[0] - 1, trunk[1] + trunk[3] - 2, trunk[2], Blocks.DARK_OAK_FENCE.defaultBlockState());
+            bough(l, b, trunk[0] + 1, trunk[1] + trunk[3] - 1, trunk[2]);
+            bough(l, b, trunk[0] - 1, trunk[1] + trunk[3] - 2, trunk[2]);
         }
         // The vapour hanging about the house gives the only light outside: no lamp, no moon.
         for (var at : new int[][]{{-9, 5, -8}, {9, 5, -8}, {0, 7, -4}, {0, 6, -11}})
             set(l, b, at[0], at[1], at[2], Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 6));
+    }
+
+    /** A dead bough; one that dips into the tarn has the water round it. */
+    private static void bough(ServerLevel l, BlockPos b, int x, int y, int z) {
+        boolean wet = BuildBlocks.state(l, b.offset(x, y, z)).is(Blocks.WATER);
+        set(l, b, x, y, z, Blocks.DARK_OAK_FENCE.defaultBlockState().setValue(net.minecraft.world.level.block.FenceBlock.WATERLOGGED, wet));
     }
 
     /** The house's mass, its front with the windows, archway and fissure, and its battlements against the night. */
