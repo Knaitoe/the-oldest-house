@@ -49,7 +49,7 @@ kept: nobody in town is sent home yet (6b).
 
 ## Tests
 
-`TheListTests.whatComesBack` (new, batch `the_list_back`): night three begun, the reader is told of the hook on the table and the flyer
+`TheListTests.whatComesBack` (new, batch `the_list_comes_back`): night three begun, the reader is told of the hook on the table and the flyer
 on the window, and the flyers are up along Main Street. Thrown away in the street, the hook is not in their hands and stays away. In the
 bedroom looking the other way, the thrown one is gone and one lies on the bed; looking at the bed, they are told. Taken up, it is theirs,
 and only one. Ended, the flyers are down.

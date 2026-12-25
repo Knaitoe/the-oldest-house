@@ -26,6 +26,8 @@ public final class DraftRoomTests {
     private static LiteraryTests.Fixture active;
     @AfterBatch(batch="draft_rooms") public static void done(ServerLevel l){if(active!=null){active.close();active=null;}}
     @AfterBatch(batch="airing_rooms") public static void airingDone(ServerLevel l){if(active!=null){active.close();active=null;}}
+    // 0.4.836: the vent rooms have a batch of their own: two cases of one batch take the saved House away from under each other.
+    @AfterBatch(batch="vent_rooms") public static void ventDone(ServerLevel l){if(active!=null){active.close();active=null;}}
     private static void hold(LiteraryTests.Fixture f,LabyrinthPlace place){var slot=LabyrinthPlaces.slotBounds(f.origin,place);f.chunks.hold(f.in,new AABB(slot.minX(),slot.minY(),slot.minZ(),slot.maxX()+1,slot.maxY()+1,slot.maxZ()+1));}
     private static boolean press(ServerLevel l,ServerPlayer p,BlockPos at){return l.getBlockState(at).useWithoutItem(l,p,new BlockHitResult(at.getCenter(),Direction.UP,at,false)).consumesAction();}
     private static void door(ServerLevel l,BlockPos at,boolean open){for(var half:new BlockPos[]{at,at.above()}){var s=l.getBlockState(half);if(s.getBlock() instanceof DoorBlock)l.setBlock(half,s.setValue(DoorBlock.OPEN,open),3);}}
@@ -66,7 +68,7 @@ public final class DraftRoomTests {
             .thenSucceed();
     }
 
-    @GameTest(template="empty",batch="draft_rooms",timeoutTicks=2400)
+    @GameTest(template="empty",batch="vent_rooms",timeoutTicks=2400)
     public static void theVentRoomsSeamIsPlasterUntilTheAirIsDrawnToIt(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=LabyrinthPlace.VENT_ROOMS;var b=f.base(place);var l=f.in;hold(f,place);
         var p=NativeTestPlayers.survival(h,"vent_reader");f.players.add(p);

@@ -93,7 +93,9 @@ public final class KingTests {
                     int z=behind?-15:-12;var into=behind?Direction.NORTH:Direction.SOUTH;
                     var mantel=l.getBlockState(b.offset(i,0,z));var low=l.getBlockState(b.offset(i,1,z));var high=l.getBlockState(b.offset(i,2,z));
                     h.assertTrue(KingBlock.is(mantel,KingBlock.Kind.MANTEL)&&KingBlock.stage(mantel)==i+1&&mantel.getValue(KingBlock.FACING)==into,"the chimney-piece, part "+(i+1)+(behind?" behind the glass":""));
-                    h.assertTrue(KingBlock.is(low,KingBlock.Kind.GLASS)&&KingBlock.stage(low)==i+1&&KingBlock.is(high,KingBlock.Kind.GLASS)&&KingBlock.stage(high)==i+4,"the glass over it, both rows, at "+i+(behind?" behind":""));
+                    // 0.4.836: in either room the parts run from the right of whoever stands before the glass to their left.
+                    int part=behind?i+1:1-i;
+                    h.assertTrue(KingBlock.is(low,KingBlock.Kind.GLASS)&&KingBlock.stage(low)==part&&KingBlock.is(high,KingBlock.Kind.GLASS)&&KingBlock.stage(high)==part+3,"the glass over it, both rows, at "+i+(behind?" behind":""));
                 }
             }
             h.assertTrue(KingBlock.light(l.getBlockState(b.offset(KingSite.FIRE)))>0,"the fire gives the room its light");

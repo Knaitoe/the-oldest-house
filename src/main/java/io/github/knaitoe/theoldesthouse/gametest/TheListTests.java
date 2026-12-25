@@ -2357,13 +2357,15 @@ public final class TheListTests {
             done();h.succeed();
         });
     }
+    // 0.4.836: a batch of its own: beside theTownIsDealtAgain… it took the saved House away from under that one while it waited for its ground.
+    @AfterBatch(batch="the_list_comes_back") public static void comesBackDone(ServerLevel l){done();}
     /**
      * 0.4.723, part 6a: what comes back, and what the town knows. Night three begins: the flyers are up along Main Street and the reader
      * is told of the one on the kitchen window. The hay hook, which on night one could not be let go of, can be thrown away now: it is
      * not given back to the hand. Out in the street it stays away; in the house, not looking at the bed, the thrown one is gone and the
      * hook is on the bed, and looking at the bed they are told. Taken up again, it is theirs as before. Ended, the flyers come down.
      */
-    @GameTest(template="empty",batch="the_list_back",timeoutTicks=4000)
+    @GameTest(template="empty",batch="the_list_comes_back",timeoutTicks=4000)
     public static void whatComesBack(GameTestHelper h){
         var f=place(h);var l=f.level(P);var b=f.base(P);var s=l.getServer();
         var p=f.player("list_back",P);
