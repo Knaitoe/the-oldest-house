@@ -40,7 +40,8 @@
     "LevelRendererAccess",
     "ViewAreaAccess",
     "ChatLinesAccess",
-    "PeopleLightsBedMixin"
+    "PeopleLightsBedMixin",
+    "LateLightMixin"
   ],
   "injectors": {
     "defaultRequire": 1
