@@ -57,5 +57,7 @@ public final class SceneReset {
             boolean joins=BuildBlocks.joins(laid);if(joins&&now.is(laid.getBlock()))continue;
             l.setBlock(at,laid,flags);if(joins)BuildBlocks.join(l,at.immutable());
         }
+        // 0.4.836: the way on is set into its wall once the plan has run, and the floor under it with it: the plan alone knows only the wall.
+        var on=OnwardDoors.lower(b,place);var way=on==null?null:d.doorAt(l.dimension(),on);if(way!=null)LabyrinthBuilder.sill(l,on,way.facing);
     }
 }

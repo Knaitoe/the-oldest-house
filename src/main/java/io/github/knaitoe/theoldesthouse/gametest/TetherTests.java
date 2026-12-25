@@ -236,7 +236,9 @@ public final class TetherTests {
             for(int z:new int[]{TetherSite.HULL_SOUTH,-74,TetherSite.HULL_NORTH+1})h.assertTrue(kind(f,TetherSite.RAIL_X,0,z,TetherBlock.Kind.RAIL),"the rail at z "+z);
             h.assertTrue(kind(f,TetherSite.SECOND_CLIP,TetherBlock.Kind.CLIP),"the other clip on the rail by the far hatch");
             // 0.4.787: the stripes once, along the foot of the bulkhead's row at the hull's height.
-            for(int x=-2;x<=2;x++)for(int y=-1;y<=3;y++)if(!(x==0&&(y==0||y==1)))h.assertTrue(kind(f,x,y,TetherSite.FAR_HATCH.getZ(),y==0?TetherBlock.Kind.BULKHEAD_FOOT:TetherBlock.Kind.BULKHEAD),"the bulkhead at "+x+","+y);
+            // 0.4.836: under the hatch the hull's own middle plate goes on.
+            var step=l.getBlockState(b.offset(TetherSite.FAR_HATCH.below()));h.assertTrue(step.equals(l.getBlockState(b.offset(TetherSite.FAR_HATCH.below().south()))),"the hull goes on under the far hatch: "+step);
+            for(int x=-2;x<=2;x++)for(int y=-1;y<=3;y++)if(x!=0||y>1)h.assertTrue(kind(f,x,y,TetherSite.FAR_HATCH.getZ(),y==0?TetherBlock.Kind.BULKHEAD_FOOT:TetherBlock.Kind.BULKHEAD),"the bulkhead at "+x+","+y);
             // 0.4.787 (owner: "there's also not a railing to the right?"): a handrail along the east edge as well.
             for(int z:new int[]{TetherSite.HULL_SOUTH,-74,TetherSite.HULL_NORTH+1})h.assertTrue(kind(f,TetherSite.RAIL_EAST_X,0,z,TetherBlock.Kind.RAIL),"the east rail at z "+z);
             // 0.4.787 (owner: "the repeated textures for the walls in tether also look poor"): plates two blocks by two, each block its piece.
