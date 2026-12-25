@@ -68,6 +68,7 @@ public final class CityTests {
                 f.at(me[0],P,.5,CitySite.stand(-60),-59.5);me[0].setDeltaMovement(Vec3.ZERO);
             })
             .thenWaitUntil(()->h.assertTrue(me[0]!=null&&me[0].getTicksFrozen()>=60&&me[0].getDeltaMovement().z>0,"out in the wind on the pass: pushed back down it, and the cold building: "+me[0].getTicksFrozen()+" "+me[0].getDeltaMovement()))
+            .thenExecute(()->Carried.byTheirOwnSteps(h,me[0],"the wind on the pass")).thenIdle(1)
             .thenIdle(160)
             .thenExecute(()->{
                 h.assertTrue(me[0].getTicksFrozen()<me[0].getTicksRequiredToFreeze(),"the cold stops short of freezing: "+me[0].getTicksFrozen());
@@ -199,7 +200,10 @@ public final class CityTests {
                 h.assertTrue(f.own(r[1],P).getInt("Caught")==1&&!f.own(r[1],P).getBoolean("Survived"),"taken: once");
                 h.assertTrue(!BlackCity.dark(r[0].getUUID())&&BlackCity.front(b)<CitySite.chase(r[0].position().subtract(b.getX(),b.getY(),b.getZ())),"the one in the tunnel is ahead of it");
                 h.assertTrue(CityBlock.is(l.getBlockState(b.offset(CitySite.LAMPS.get(3))),CityBlock.Kind.LAMP)&&l.getBlockState(b.offset(CitySite.LAMPS.get(3))).getValue(CityBlock.STAGE)==0,"the lamps on the shore go out as it passes");
+                double z=-178.5;while(z<-150&&!(CitySite.chase(new Vec3(.5,CitySite.FLOOR,z))>BlackCity.front(b)+4))z+=.5;
+                f.at(r[0],P,.5,CitySite.FLOOR,z);Carried.told(r[0]);
             })
+            .thenIdle(3).thenExecute(()->{Carried.byTheirOwnSteps(h,r[0],"the air it shoves ahead of it, close behind them");f.at(r[0],P,.5,CitySite.FLOOR,-160.5);}).thenIdle(1)
             .thenWaitUntil(()->h.assertTrue(!BlackCity.dark(r[1].getUUID())&&r[1].position().distanceTo(Vec3.atLowerCornerOf(b).add(CitySite.WAKE))<2,"the one it took comes to on the ice by the hut"))
             .thenExecute(()->{
                 h.assertTrue(f.own(r[1],P).getInt("Murals")==12,"with every carving still read");

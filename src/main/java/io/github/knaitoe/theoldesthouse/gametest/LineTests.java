@@ -102,6 +102,7 @@ public final class LineTests {
             // held a pace and a half off them along the line, so it drags without reaching
             .thenWaitUntil(()->{Line.edit(p.server,t->t.putDouble("T",LineSite.length()*.35-2.5));var own=f.own(p,P);
                 h.assertTrue(own.getInt("Dragged212")>=1&&p.getHealth()<20,"close, it drags them back across the floor: "+own.getInt("Dragged212")+", "+p.getHealth());})
+            .thenExecute(()->Carried.told(p)).thenIdle(4).thenExecute(()->Carried.byTheirOwnSteps(h,p,"its weight on the line")).thenIdle(1)
             .thenExecute(()->{Line.edit(p.server,t->t.putInt("Phase",0));h.assertTrue(p.getHealth()>=4F&&f.own(p,P).getInt("Reeled212")==0,"and the scraping never takes the last two hearts");})
             .thenSucceed();
     }

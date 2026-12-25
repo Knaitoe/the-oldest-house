@@ -181,7 +181,7 @@ public final class Line {
     /** Its weight on the line, pulling the hand that holds it back toward it. */
     static void drag(ServerPlayer q,BlockPos b,double s,double th,double strength){
         var to=LineSite.at(th).subtract(rel(q,b));double d=Math.hypot(to.x,to.z);if(d<.05)return;
-        q.setDeltaMovement(q.getDeltaMovement().add(to.x/d*strength,0,to.z/d*strength));q.hurtMarked=true;q.connection.send(new ClientboundSetEntityMotionPacket(q));
+        Carry.wind(q,new Vec3(to.x/d*strength,0,to.z/d*strength),2);
     }
     /** At the pack, first: the line goes slack behind them. */
     static void reach(ServerLevel l,BlockPos b,CompoundTag t,ServerPlayer q,CompoundTag own,List<ServerPlayer> group){

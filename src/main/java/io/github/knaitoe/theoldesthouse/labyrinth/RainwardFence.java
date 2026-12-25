@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -150,7 +151,7 @@ public final class RainwardFence {
         for(var p:readers){int k=lee(p.getX()-b.getX(),p.getZ()-b.getZ());if(k>=0)room.putInt("Lee"+p.getUUID(),k);}
         weather(l,b,room,clock,readers);
         if(phase(room)==GUSTING){
-            for(var p:readers)if(open(b,p)){p.push(0,0,PUSH);p.hurtMarked=true;}
+            for(var p:readers)if(open(b,p))Carry.wind(p,new Vec3(0,0,PUSH),1);
             if(clock%STEP==0)move(l,b,room,readers);
             reach(l,b,room,readers);
         }

@@ -78,10 +78,11 @@ public final class YardStormTests {
             .thenExecute(()->{
                 h.assertTrue(heard[1]==0,"heard by the reader in the shed alone");
                 h.assertTrue(l.getBlockState(b.offset(-18,-1,-30)).isAir(),"the ditch still low in the rain");
-                clock(f,l,YardStorm.STORM-1);start[1]=wader.getZ();carry[0]=true;
+                clock(f,l,YardStorm.STORM-1);start[1]=wader.getZ();carry[0]=true;Carried.told(wader);
             })
             .thenWaitUntil(()->h.assertTrue(l.getBlockState(b.offset(-18,-1,-30)).is(Blocks.WATER)&&l.getBlockState(b.offset(YardStorm.WINDSOCK)).getValue(YardBlock.STAGE)==2,"the storm: the windsock full, the ditch filling"))
             .thenWaitUntil(()->h.assertTrue(wader.getZ()-start[1]>2.5,"the ditch running back toward the rise, carrying its wader: "+rel(wader,b)))
+            .thenExecute(()->Carried.byTheirOwnSteps(h,wader,"the ditch")).thenIdle(1)
             .thenExecute(()->{
                 carry[0]=false;
                 h.assertTrue(wader.getHealth()==wader.getMaxHealth()&&wader.getAirSupply()==wader.getMaxAirSupply(),"unhurt, breath kept");

@@ -51,6 +51,7 @@ side by side, one in the open and one behind boards, see and hear different weat
 
 ## Code
 
+- The gust is sent as every wind of the House is ([winds and currents](WINDS_AND_CURRENTS_0_4_836.md), 0.4.836): a player's own steps stay their own.
 - `RainwardFence`:
   - the field and the shelter;
   - the gusts, the push, the heavy thing's steps, the flattened track, the rattling, the knockdown and the lure;

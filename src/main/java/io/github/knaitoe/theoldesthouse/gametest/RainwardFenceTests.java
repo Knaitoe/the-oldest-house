@@ -107,6 +107,7 @@ public final class RainwardFenceTests {
             h.assertTrue(RainwardFence.phase(f.room)==RainwardFence.GUSTING,"a second and a half later, the gust: "+RainwardFence.phase(f.room));
             RainwardFence.tick(f.level,f.base,f.room,++clock,both);
             h.assertTrue(p.getDeltaMovement().z>0&&q.getDeltaMovement().z==0,"the open reader is pushed back, the one in the lee is not: "+p.getDeltaMovement()+" "+q.getDeltaMovement());
+            Carried.byTheirOwnSteps(h,p,"the gust");
             for(int t=0;t<RainwardFence.GUST;t++)RainwardFence.tick(f.level,f.base,f.room,++clock,both);
             long until=f.room.getLong("Until");
             h.assertTrue(RainwardFence.phase(f.room)==RainwardFence.CALM&&until-clock>=RainwardFence.CALM_MIN-1&&until-clock<=RainwardFence.CALM_MAX,"then calm again: "+(until-clock));

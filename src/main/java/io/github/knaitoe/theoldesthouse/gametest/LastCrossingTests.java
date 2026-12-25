@@ -343,7 +343,8 @@ public final class LastCrossingTests {
                 f.at(c[3],P,0.5,0,-3.5);LiteraryVignettes.onArrive(c[3],P);
                 h.assertTrue(f.own(c[3],P).getBoolean("Rejoined")&&f.own(c[3],P).getBoolean("Signed")&&LastCrossing.crew(b).contains("lc_six3"),"back, and still on the roll");
                 // Nobody swims the flood.
-                f.at(c[4],P,20.5,-4,-80.5);})
+                f.at(c[4],P,20.5,-4,-80.5);Carried.told(c[4]);})
+            .thenIdle(11).thenExecute(()->Carried.byTheirOwnSteps(h,c[4],"the river")).thenIdle(1)
             .thenWaitUntil(()->h.assertTrue(c[4].position().distanceToSqr(Vec3.atLowerCornerOf(b).add(LastCrossingSite.LANDING_SPOT))<1,"the current puts the swimmer back on the landing"))
             .thenExecute(()->LastCrossing.skip(b,LastCrossing.DAY_TICKS))
             .thenWaitUntil(()->h.assertTrue(LastCrossing.phase(b)==LastCrossing.DUSK,"dusk, the intake not yet primed"))

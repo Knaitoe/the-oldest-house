@@ -100,6 +100,7 @@ public final class YardFieldsTests {
             .thenExecute(()->{h.assertTrue(p.getDeltaMovement().z==0,"the debris warning does not silently shove the reader");var s=YardFields.state(l,place);s.putLong("Clock",YardFields.RISING-1);f.data().setStateEntry(YardFields.STATE,place.id(),s);})
             .thenWaitUntil(()->h.assertTrue(l.getBlockState(b.offset(0,0,-15)).is(Blocks.WATER),"water backs up before the surge"))
             .thenExecute(()->{var s=YardFields.state(l,place);s.putLong("Clock",YardFields.SURGE-1);f.data().setStateEntry(YardFields.STATE,place.id(),s);carry[0]=true;})
+            .thenIdle(5).thenExecute(()->Carried.byTheirOwnSteps(h,p,"the surge in the cut")).thenIdle(1)
             .thenWaitUntil(()->h.assertTrue(p.getZ()<b.getZ()-30&&pig[0].getZ()<b.getZ()-30,"actual motion carries the reader and the animal into the downstream turnout: "+p.position().subtract(Vec3.atLowerCornerOf(b))+" / "+pig[0].position().subtract(Vec3.atLowerCornerOf(b))))
             .thenExecute(()->{
                 carry[0]=false;h.assertTrue(p.getHealth()==p.getMaxHealth()&&pig[0].getHealth()==pig[0].getMaxHealth()&&p.getAirSupply()>200&&l.getEntity(pig[0].getUUID())==pig[0],"the wash preserves living bodies and their breath");

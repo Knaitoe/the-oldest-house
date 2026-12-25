@@ -483,7 +483,7 @@ public final class TheListNight {
                 var r=p.position().subtract(Vec3.atLowerCornerOf(b));
                 double tz=Math.max(TheListSite.SEED_N+1.5,Math.min(TheListSite.SEED_S-1.5,r.z));
                 var to=new Vec3(TRENCH_X-r.x,0,tz-r.z);
-                if(to.lengthSqr()>.01){to=to.normalize().scale(k);p.push(to.x,0,to.z);p.hurtMarked=true;}
+                if(to.lengthSqr()>.01)Carry.wind(p,to.normalize().scale(k),1);
             }
         }
         if(t==FADE)for(var q:here){

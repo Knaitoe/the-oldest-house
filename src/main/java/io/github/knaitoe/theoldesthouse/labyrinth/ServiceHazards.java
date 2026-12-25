@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 final class ServiceHazards {
     private static final int[] RETURNS = {-9, -17, -25};
@@ -69,10 +70,7 @@ final class ServiceHazards {
             level.sendParticles(ParticleTypes.ASH, base.getX() + side, vent.getY(), vent.getZ() + .5, 18, 2, .6, 1, .02);
             for (var reader : readers) {
                 if (reader.isShiftKeyDown() || !reader.getBoundingBox().intersects(draft)) continue;
-                double speed = reader.getDeltaMovement().x * side;
-                if (speed >= .45) continue;
-                reader.push(side * Math.min(.27, .45 - speed), 0, 0);
-                reader.hurtMarked = true;
+                Carry.by(reader, new Vec3(side, 0, 0), .27, Carry.pace(.27, 4), .45);
             }
         }
     }

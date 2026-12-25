@@ -37,7 +37,7 @@ public final class LastSwimmerTests {
     @GameTest(template="empty",batch="swim_close",timeoutTicks=2400)
     public static void theCoverGoesOnOverTheLastSwimmerAndTheAttendantHoldsTheDoor(GameTestHelper h){
         var f=fixture(h);var p=f.player("swim_reader",P);var b=f.base(P);var l=f.level(P);
-        var steps=new java.util.ArrayList<BlockPos>();var stages=new java.util.ArrayList<Integer>();var both=new int[1];
+        var steps=new java.util.ArrayList<BlockPos>();var stages=new java.util.ArrayList<Integer>();var both=new int[1];var stood=new Vec3[1];
         var seq=h.startSequence().thenExecute(()->f.chunks.hold(l,new AABB(b.getX()-16,b.getY()-8,b.getZ()-47,b.getX()+16,b.getY()+11,b.getZ()+2)))
             .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the pool is resident"))
             .thenExecute(()->{
@@ -123,6 +123,10 @@ public final class LastSwimmerTests {
                 h.assertTrue(low>=7&&over>=6&&corner<=2,"the cover is lit from underneath in a dark hall: cover "+low+", over it "+over+", the far corner "+corner);
                 h.assertTrue(high==low,"and evenly, away from the walls and the two lamps left on: "+low+" to "+high);})
             .thenWaitUntil(()->h.assertTrue(LastSwimmer.held(b),"the attendant reaches the fire door and holds it"))
+            // 0.4.836: under whoever stands on the cover it comes up, and takes no step of theirs.
+            .thenExecute(()->{stood[0]=p.position().subtract(Vec3.atLowerCornerOf(b));var at=LastSwimmer.pressed(b);f.at(p,P,at.getX()+.5,SwimmerSite.SURFACE+1,at.getZ()+.5);Carried.told(p);})
+            .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("Pressed227"),"it presses up under their feet"))
+            .thenExecute(()->{Carried.byTheirOwnSteps(h,p,"the step that comes up under them");f.at(p,P,stood[0].x,stood[0].y,stood[0].z);}).thenIdle(1)
             .thenExecute(()->{var top=l.getBlockState(b.offset(SwimmerSite.EXIT_X,0,SwimmerSite.EXIT_Z));h.assertTrue(top.getBlock() instanceof net.minecraft.world.level.block.DoorBlock&&top.getValue(net.minecraft.world.level.block.DoorBlock.OPEN),"the fire door stands open: "+top);
                 at(f,p,SwimmerSite.EXIT_X+1.5,SwimmerSite.EXIT_Z+.5,90);})
             .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("Completed"),"walking out is the ending"))

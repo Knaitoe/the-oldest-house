@@ -409,7 +409,7 @@ public final class LastSwimmer {
         l.sendParticles(ParticleTypes.FALLING_WATER,at.getX()+.5,at.getY()+1.1,at.getZ()+.5,8,.4,.05,.4,0);
         for(var r:readers(l,b)){
             var cell=BlockPos.containing(r.getX(),r.getY()-.2,r.getZ());
-            if(cell.equals(at)||cell.equals(at.above())){r.setDeltaMovement(r.getDeltaMovement().add(0,.32,0));r.hurtMarked=true;var own=own(r);if(!own.getBoolean("Pressed227")){own.putBoolean("Pressed227",true);cue(r,"It presses up under your feet.");}save(r,own);}
+            if(cell.equals(at)||cell.equals(at.above())){Carry.by(r,new Vec3(0,.32,0));var own=own(r);if(!own.getBoolean("Pressed227")){own.putBoolean("Pressed227",true);cue(r,"It presses up under your feet.");}save(r,own);}
         }
     }
     /** A cell of the cover lies flat again, or as the leading edge it was. */

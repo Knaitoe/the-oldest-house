@@ -88,6 +88,7 @@ public final class TruantYardTests {
             .thenWaitUntil(()->h.assertTrue(Truant.turn()==Truant.Turn.SIGNAL&&Truant.body(f.out)!=null&&Truant.body(f.out).gesture()==Truant.LAMP&&f.out.getBlockState(b.offset(5,6,-18)).getValue(TruantFittingBlock.STAGE)==2,"his later raised lantern disagrees with the actual bent poplars"))
             .thenExecute(()->at(p,f,place,.5,0,-15.5))
             .thenWaitUntil(()->h.assertTrue(p.getDeltaMovement().x>0&&Truant.record(p.server,p.getUUID()).getInt("FalseWindSignals")==1,"crossing on his false signal meets real wind and records the actual collection once"))
+            .thenExecute(()->Carried.byTheirOwnSteps(h,p,"the gust in the gap")).thenIdle(1)
             .thenExecute(()->{clock(f,place,110);f.reload();})
             .thenWaitUntil(()->h.assertTrue(Truant.body(f.out)!=null&&Truant.body(f.out).gesture()!=Truant.LAMP&&f.out.getBlockState(b.offset(5,6,-18)).getValue(TruantFittingBlock.STAGE)==0,"the lull remains readable even though his hostile signal is backwards"))
             .thenExecute(()->h.assertTrue(Truant.body(f.out).getUUID().equals(original[0])&&p.getHealth()==p.getMaxHealth(),"the original man, reader and saved earlier help survive the gust"))

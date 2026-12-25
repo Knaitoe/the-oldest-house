@@ -57,6 +57,7 @@ public final class YardFlashTests {
             .thenExecute(()->{h.assertTrue(l.getBlockState(b.offset(0,0,-7)).isAir(),"still only boot-deep");clock(f,l,YardFlash.RISING-1);})
             .thenWaitUntil(()->h.assertTrue(l.getBlockState(b.offset(0,0,-7)).is(Blocks.WATER),"the water rises to the knees"))
             .thenExecute(()->{h.assertTrue(wader.getDeltaMovement().z==0,"rising, it doesn't carry anyone yet");clock(f,l,YardFlash.SURGE-1);carry[0]=true;})
+            .thenIdle(5).thenExecute(()->Carried.byTheirOwnSteps(h,wader,"the surge in the ditch")).thenIdle(1)
             .thenWaitUntil(()->h.assertTrue(YardCrawl.crawling(wader),"carried to the culvert, the reader is taken into the crawl: "+rel(wader,b)))
             .thenWaitUntil(()->h.assertTrue(rel(wader,b).z<-24.5,"and through the pipe onto the gravel beyond: "+rel(wader,b)))
             .thenExecute(()->{

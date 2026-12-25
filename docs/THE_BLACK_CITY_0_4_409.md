@@ -71,7 +71,7 @@ The tunnel is shared too.
 1. **The trigger.** A reader who has read all twelve panels stands on the shore. A reader who has not hears something pipe far off over the water, and nothing comes.
 2. **The piping.** Something pipes over the water. Everyone in the cavern, the tunnel or the pit is in what follows. It counts only for readers who had read all twelve when it began or when they came into it.
 3. **The chase.** What fills the tunnel comes up out of the water.
-   - **Speed and body:** it fills the tunnel from wall to wall at a fixed pace, slower than a walk, with a body sixteen blocks long behind its front.
+   - **Speed and body:** it fills the tunnel from wall to wall at a fixed pace, slower than a walk, with a body sixteen blocks long behind its front. (Since 0.4.836 a walk is enough: the front's own air had taken the reader's step away, [how](WINDS_AND_CURRENTS_0_4_836.md).)
    - **Behind it:** the lamps go out as it passes.
    - **Ahead of it:** in the tunnel, its push moves the air up toward the readers.
    - **The route:** it comes up the tunnel and then the ramp, to the rim.

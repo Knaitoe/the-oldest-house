@@ -124,7 +124,7 @@ public final class YardWind {
         if(t==GUST){int gusts=s.getInt("Gusts")+1;s.putInt("Gusts",gusts);gustEvent(l,b,s,gusts);}
         if(phase==2){
             for(var p:l.players()){if(p.isSpectator()||!p.isAlive())continue;var r=p.position().subtract(Vec3.atLowerCornerOf(b));if(!inField(r)||sheltered(l,b,p))continue;
-                var v=p.getDeltaMovement();p.setDeltaMovement(Math.min(.55,v.x+.07),v.y,v.z);p.hurtMarked=true;p.fallDistance=0;}
+                Carry.wind(p,new Vec3(.07,0,0),1);p.fallDistance=0;}
             if(t%6==0)l.sendParticles(ParticleTypes.CLOUD,b.getX()-4,b.getY()+2,b.getZ()-24,6,4,1,12,.25);
         }
         // Between gusts, once it has lifted, the loose sheet scrapes on the roof.

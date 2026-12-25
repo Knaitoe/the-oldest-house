@@ -47,6 +47,7 @@ public final class YardWindTests {
             .thenIdle(6)
             .thenExecute(()->{
                 h.assertTrue(open.getDeltaMovement().x>.2,"in the gust the reader out in the open is pushed east: "+open.getDeltaMovement());
+                Carried.byTheirOwnSteps(h,open,"the gust over the field");
                 for(var p:List.of(poplar,wall,rut))h.assertTrue(p.getDeltaMovement().x==0,"in shelter nothing moves "+p.getGameProfile().getName());
                 h.assertTrue(YardWind.state(l).getInt("Gusts")==1,"one gust counted");
             }).thenSucceed();

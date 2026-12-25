@@ -229,7 +229,7 @@ public final class StateRoute {
         }
     }
     /** Bumper to bumper at a crawl the cars only nudge a body along. */
-    private static void push(ServerPlayer p,StateRouteScene.Vehicle v){p.push(v.dir()*.12,0,0);p.hurtMarked=true;}
+    private static void push(ServerPlayer p,StateRouteScene.Vehicle v){Carry.wind(p,new Vec3(v.dir()*.12,0,0),1);}
     private static float harm(ServerPlayer p,float want){return Math.max(0,Math.min(want,p.getHealth()-1));}
     /** The road's harm lands even through the moment of grace after joining; it never takes the last heart. */
     private static void hit(ServerPlayer p,float amount){if(amount<=0)return;float before=p.getHealth();if(!p.hurt(p.damageSources().flyIntoWall(),amount)||p.getHealth()>=before)p.setHealth(Math.max(1,before-amount));}

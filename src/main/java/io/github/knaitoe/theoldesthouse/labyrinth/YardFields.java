@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -203,7 +204,7 @@ public final class YardFields {
         if(stage==3){
             var current=new AABB(b.getX()-1,b.getY()-1,b.getZ()-30,b.getX()+2,b.getY()+2,b.getZ()-7);
             for(var e:l.getEntitiesOfClass(LivingEntity.class,current,e->e.isAlive()&&!e.isSpectator())){
-                var velocity=e.getDeltaMovement();e.setDeltaMovement(Math.max(-.2,Math.min(.2,velocity.x)),Math.max(velocity.y,.04),Math.max(-.32,velocity.z-.07));e.hurtMarked=true;e.fallDistance=0;e.setAirSupply(e.getMaxAirSupply());
+                Carry.by(e,new Vec3(0,0,-1),.07,.07,.32);Carry.by(e,new Vec3(0,1,0),0,.04,Carry.FREE);e.fallDistance=0;e.setAirSupply(e.getMaxAirSupply());
             }
         }
         save(l,LabyrinthPlace.YARD_FLOOD,s);

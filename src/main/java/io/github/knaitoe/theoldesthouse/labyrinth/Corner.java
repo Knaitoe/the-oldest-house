@@ -254,7 +254,7 @@ public final class Corner {
         if(d.holder==null)return;var p=holder(l,d);var a=actor(l,d.cast[0]);
         if(p==null||a==null||p.isShiftKeyDown()||p.distanceTo(a)>8||!CornerSite.inHouse(rel(p.position(),d.base))){letGo(l,d,p);return;}
         double dist=p.distanceTo(a);
-        if(dist>2.2){var v=a.position().subtract(p.position());var h=new Vec3(v.x,0,v.z).normalize().scale(Math.min(.09,.03*(dist-2.2)));p.setDeltaMovement(p.getDeltaMovement().add(h));p.hurtMarked=true;}
+        if(dist>2.2){var v=a.position().subtract(p.position());var h=new Vec3(v.x,0,v.z).normalize().scale(Math.min(.09,.03*(dist-2.2)));Carry.wind(p,h,1);}
     }
     static void letGo(ServerLevel l,Day d,@Nullable ServerPlayer p){
         if(d.holder==null)return;d.holder=null;var a=actor(l,d.cast[0]);if(a!=null&&d.stage<AT_DOOR)a.gesture(d.stage==INSIDE?HAND_OUT:0);

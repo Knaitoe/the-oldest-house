@@ -197,7 +197,7 @@ public final class TruantYard {
         for(var place:present){var b=LabyrinthPlaces.base(o,place);if(!RoomActors.ready(l,RoomActors.box(b,place)))continue;var s=state(l,place);long clock=s.getLong("Clock")+1;s.putLong("Clock",clock);
             if(place==LANTERN){int phase=(int)Math.floorMod(clock,WIND_CYCLE),draw=gust(clock)?2:phase>=20&&phase<GUST_FROM?1:0;
                 if(draw!=s.getInt("WindDraw")){for(int z:new int[]{-11,-18,-26})for(int y=5;y<=9;y++)for(int x:new int[]{5,7})stage(l,b,new BlockPos(x,y,z),draw);s.putInt("WindDraw",draw);}
-                if(gust(clock))for(var body:l.getEntitiesOfClass(LivingEntity.class,new AABB(b.getX()-1,b.getY()-1,b.getZ()-25,b.getX()+3,b.getY()+3,b.getZ()-10),q->q.isAlive()&&!q.isSpectator())){var v=body.getDeltaMovement();body.setDeltaMovement(Math.min(.25,v.x+.035),v.y,v.z);body.hurtMarked=true;body.fallDistance=0;}
+                if(gust(clock))for(var body:l.getEntitiesOfClass(LivingEntity.class,new AABB(b.getX()-1,b.getY()-1,b.getZ()-25,b.getX()+3,b.getY()+3,b.getZ()-10),q->q.isAlive()&&!q.isSpectator())){Carry.wind(body,new Vec3(.035,0,0),1);body.fallDistance=0;}
             }
             if(place==SHED&&!s.getBoolean("ShedLocked")&&TruantFittingBlock.stage(l.getBlockState(b.offset(WEDGE_AT)))==1)swing(l,b,true);
             if(place==GATE)herd(l,b,s);

@@ -109,6 +109,27 @@ public final class HazardVarietyTests {
             h.succeed();});
     }
     @AfterBatch(batch="hazard_paint") public static void paintDone(ServerLevel level){close();}
+    /** 0.4.836: whoever walked down it lost a quarter of their pace to it: every pull had taken the step they were making. */
+    @GameTest(template="empty",batch="hazard_drift",timeoutTicks=2400) public static void theHallThatPullsSidewaysLeavesAReaderTheirOwnSteps(GameTestHelper h){
+        var f=new Fixture(h);var place=LabyrinthPlace.GRAVITY_DRIFT;f.built.add(place);var hall=LabyrinthPlaces.placeBounds(f.origin,place);var p=NativeTestPlayers.survival(h,"drift_walker");f.players.add(p);
+        f.chunks.hold(f.level,new AABB(hall.minX(),hall.minY(),hall.minZ(),hall.maxX()+1,hall.maxY()+1,hall.maxZ()+1));
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
+            .thenExecute(()->{h.assertTrue(LabyrinthBuilder.buildOne(f.level.getServer(),place),"the House builds the hall");f.at(p,place,.5,0,-12.5);Carried.told(p);}).thenIdle(1)
+            .thenWaitUntil(()->h.assertTrue(p.getDeltaMovement().x<0,"it pulls to one side: "+p.getDeltaMovement()))
+            .thenExecute(()->Carried.byTheirOwnSteps(h,p,"the pull")).thenIdle(1)
+            .thenSucceed();
+    }
+    @AfterBatch(batch="hazard_drift") public static void driftDone(ServerLevel l){close();}
+    /** 0.4.836: the draft over the middle of the net stopped every jump dead in the air. It is there to pull a careless one down (docs/DESIGN_PROPOSALS_NEXT.md). */
+    @GameTest(template="empty",batch="hazard_light",timeoutTicks=2400) public static void theDraftOverTheNetPullsDownAndLeavesAJumpItsWay(GameTestHelper h){
+        var f=new Fixture(h);var place=LabyrinthPlace.HEAVY_AND_LIGHT;var p=f.player("light_jumper",place);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the rooms are resident"))
+            .thenExecute(()->{f.at(p,place,.5,2,-30.5);Carried.told(p);})
+            .thenWaitUntil(()->h.assertTrue(p.getDeltaMovement().y<-.04,"over the middle it draws them down: "+p.getDeltaMovement()))
+            .thenExecute(()->Carried.byTheirOwnSteps(h,p,"the draft over the net")).thenIdle(1)
+            .thenSucceed();
+    }
+    @AfterBatch(batch="hazard_light") public static void lightDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="hazard_spiral",timeoutTicks=2400) public static void spiralClimbersAreNotPulledButTheWalkStillPulls(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.SPIRAL_WALKWAY;var p=f.player("spiral_climber",place);var b=f.base(place);int z=HazardMaps.SPIRAL_LADDER_Z;
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&f.room(place).getLong("Clock")>20,"the walkway's own clock runs"))
@@ -116,6 +137,7 @@ public final class HazardVarietyTests {
             .thenExecuteFor(30,()->{p.moveTo(b.getX()+11.5,b.getY()+1,b.getZ()+z+.5);h.assertTrue(Math.abs(p.getDeltaMovement().x)<1e-6&&Math.abs(p.getDeltaMovement().z)<1e-6,"a climber is not pressed into the wall or along it: "+p.getDeltaMovement());})
             .thenExecute(()->f.at(p,place,9.5,2,-14.5))
             .thenWaitUntil(()->{p.moveTo(b.getX()+9.5,b.getY()+2,b.getZ()-14.5);h.assertTrue(p.getDeltaMovement().x>0,"off the ladder, the walk still pulls outward: "+p.getDeltaMovement());})
+            .thenExecute(()->Carried.byTheirOwnSteps(h,p,"the pull of the walk")).thenIdle(1)
             .thenSucceed();
     }
     @AfterBatch(batch="hazard_spiral") public static void spiralDone(ServerLevel l){close();}
@@ -263,7 +285,9 @@ public final class HazardVarietyTests {
         h.runAfterDelay(520,()->{h.assertTrue(f.level.getBlockState(cold).isAir()&&HazardBlock.is(f.level.getBlockState(b.offset(-8,2,-1)),HazardBlock.Kind.SCONCE),"cold flames also expire when there is no warm anchor, leaving the one sconce");h.succeed();});});}
     @AfterBatch(batch="hazard_sconce") public static void sconceDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="hazard_pressure",timeoutTicks=2400) public static void cornerPressureCostsHealthButNeverClosesOnAReaderOrTakesTheirLastThreeHearts(GameTestHelper h){var f=new Fixture(h);var p=f.player("pressure_reader",LabyrinthPlace.CORNER_PRESSURE);var b=f.base(LabyrinthPlace.CORNER_PRESSURE);f.at(p,LabyrinthPlace.CORNER_PRESSURE,1.15,0,-11.5);p.setHealth(10);h.onEachTick(()->p.moveTo(b.getX()+1.15,b.getY(),b.getZ()-11.5));
-        h.runAfterDelay(200,()->{h.assertTrue(p.getHealth()<10&&p.getHealth()>=6,"native compression retains its health cost and three-heart floor");h.assertTrue(f.level.getBlockState(b.offset(1,0,-12)).isAir()&&f.level.noCollision(p,p.getBoundingBox()),"the closing native cells remain clear around an occupied reader");for(var at:HazardMaps.pressureRoute())f.body(b,at.getX()+.5,0,at.getZ()+.5,1,"the retreat lane around the corner after compression at "+at);h.succeed();});}
+        // 0.4.836: what hurts them comes with a jolt of the game's own; every other time the walls press, it is added to their own step.
+        int[] pressed={0,0};h.onEachTick(()->{boolean hurt=p.hurtMarked;var told=Carried.told(p);if(!told.added().isEmpty()&&!hurt&&told.whole()==0)pressed[0]++;});
+        h.runAfterDelay(200,()->{h.assertTrue(p.getHealth()<10&&p.getHealth()>=6,"native compression retains its health cost and three-heart floor");h.assertTrue(pressed[0]>0,"the walls press whoever stands between them along, and leave them their own steps");h.assertTrue(f.level.getBlockState(b.offset(1,0,-12)).isAir()&&f.level.noCollision(p,p.getBoundingBox()),"the closing native cells remain clear around an occupied reader");for(var at:HazardMaps.pressureRoute())f.body(b,at.getX()+.5,0,at.getZ()+.5,1,"the retreat lane around the corner after compression at "+at);h.succeed();});}
     @AfterBatch(batch="hazard_pressure") public static void pressureDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="return_air",timeoutTicks=2400)
     public static void returnAirPullsAnExposedReaderWhileASecondBraces(GameTestHelper h){
@@ -278,6 +302,7 @@ public final class HazardVarietyTests {
                     peer.setShiftKeyDown(true);
                 })
                 .thenWaitUntil(()->h.assertTrue(reader.getDeltaMovement().x>.1,"the open floor pulls toward the first grille"))
+                .thenExecute(()->Carried.byTheirOwnSteps(h,reader,"the draft")).thenIdle(1)
                 .thenExecute(()->h.assertTrue(Math.abs(peer.getDeltaMovement().x)<.01&&reader.getHealth()==20,
                         "crouching anchors the peer and the draft costs ground"))
                 .thenSucceed();

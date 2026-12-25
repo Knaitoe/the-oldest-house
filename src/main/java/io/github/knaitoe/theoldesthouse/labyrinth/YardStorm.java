@@ -223,7 +223,7 @@ public final class YardStorm {
         if(stage==2){
             // The ditch full and running back toward the rise.
             var ditch=new AABB(b.getX()+DITCH_X0,b.getY()-2,b.getZ()+DITCH_Z1,b.getX()+DITCH_X1+1,b.getY()+1,b.getZ()+DITCH_Z0+1);
-            for(var e:l.getEntitiesOfClass(LivingEntity.class,ditch,e->e.isAlive()&&!e.isSpectator())){var v=e.getDeltaMovement();e.setDeltaMovement(Math.max(-.15,Math.min(.15,v.x)),v.y,Math.min(.28,Math.max(v.z,0)+.05));e.hurtMarked=true;e.setAirSupply(e.getMaxAirSupply());}
+            for(var e:l.getEntitiesOfClass(LivingEntity.class,ditch,e->e.isAlive()&&!e.isSpectator())){Carry.by(e,new Vec3(0,0,1),.05,.05,.28);e.setAirSupply(e.getMaxAirSupply());}
             if(clock%6==0)l.sendParticles(ParticleTypes.SPLASH,b.getX()+DITCH_X0+1.5,b.getY()-.1,b.getZ()+(DITCH_Z0+DITCH_Z1)/2.0,10,.8,.05,20,.05);
         }
         var heard=s.getList("Heard",Tag.TAG_STRING);var follow=s.getCompound("Follow");

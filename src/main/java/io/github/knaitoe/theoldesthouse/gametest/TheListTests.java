@@ -734,7 +734,7 @@ public final class TheListTests {
     @GameTest(template="empty",batch="the_list_seed",timeoutTicks=4000)
     public static void nightOneTheSeedHouse(GameTestHelper h){
         var f=place(h);var p=f.player("list_night",P);var peer=f.player("list_night_peer",P);var l=f.level(P);var b=f.base(P);
-        var tank=TheListSite.TANK_AT;var s=l.getServer();
+        var tank=TheListSite.TANK_AT;var s=l.getServer();var inside=new ArrayList<net.minecraft.network.protocol.Packet<?>>();
         hold(f,b,tank,TheListNight.PROPS[4],TheListNight.AT_GIN[0],new BlockPos(TheListSite.TOWER_X,0,TheListSite.TOWER_Z),new BlockPos(TheListSite.SEED_W,0,TheListSite.SEED_N));
         h.startSequence().thenExecute(()->{
             f.at(p,P,tank.getX()+2.5,0,tank.getZ()-14.5);f.at(peer,P,tank.getX()-1.5,0,tank.getZ()-9.5);
@@ -803,8 +803,13 @@ public final class TheListTests {
         .thenWaitUntil(()->{
             h.assertTrue(fitting(l,b,TheListNight.LAMP,Kind.PARTY,6)&&fitting(l,b,TheListNight.BULB,Kind.PARTY,7),"waiting for the lights to go out");
             h.assertTrue(l.getBrightness(net.minecraft.world.level.LightLayer.BLOCK,BlockPos.containing(p.getEyePosition()))<=3,"dark inside: "+l.getBrightness(net.minecraft.world.level.LightLayer.BLOCK,BlockPos.containing(p.getEyePosition())));
-        }).thenWaitUntil(()->h.assertTrue(heard(p,TheListRegistry.AUGER.get()),"waiting for the auger"))
-        .thenExecute(()->{var shown=night(sent(p));h.assertTrue(shown==null||shown.shake()>=0,"the night still sent");})
+        }).thenWaitUntil(()->{
+            inside.addAll(sent(p));h.assertTrue(sound(inside,TheListRegistry.AUGER.get()),"waiting for the auger");
+            h.assertTrue(Carried.in(p,inside).added().size()>=10||TheListNight.phase(s,b)!=TheListNight.SHUT,"waiting for the seed to go toward the trench");
+        }).thenExecute(()->{
+            var shown=night(inside);h.assertTrue(shown==null||shown.shake()>=0,"the night still sent");
+            Carried.byTheirOwnSteps(h,p,Carried.in(p,inside),"the seed, going toward the trench");
+        }).thenIdle(1)
         .thenWaitUntil(()->h.assertTrue(TheListNight.phase(s,b)==TheListNight.AFTER,"waiting for the cut"))
         .thenExecute(()->{
             var r=p.position().subtract(Vec3.atLowerCornerOf(b));

@@ -134,6 +134,9 @@ public final class StateRouteTests {
                 // Stand by the wagon and look in through the glass.
                 f.at(runner,P,w.x+2.5,0,-16.5);look(runner,new Vec3(b.getX()+w.x,b.getY()+1.2,b.getZ()+StateRouteSite.LANE_Z[2]));})
             .thenWaitUntil(()->h.assertTrue(f.own(f.players.get(0),P).getBoolean("RouteWagon"),"looked into the wagon"))
+            .thenExecute(()->{var runner=f.players.get(0);var v=scene(f).traffic.stream().filter(c->c.lane==3&&Math.abs(c.x)<20).findFirst().orElseThrow();
+                f.at(runner,P,v.x,0,StateRouteSite.LANE_Z[3]);Carried.told(runner);})
+            .thenIdle(2).thenExecute(()->Carried.byTheirOwnSteps(h,f.players.get(0),"a car that nudges them along at a crawl")).thenIdle(1)
             .thenExecute(()->{var runner=f.players.get(0);
                 // A companion walked out onto the road is put back behind the fence; its orders stand.
                 var wolf=EntityType.WOLF.create(l);wolf.tame(runner);wolf.moveTo(b.getX()+4.5,b.getY(),b.getZ()-9.5);l.addFreshEntity(wolf);f.extras.add(wolf);

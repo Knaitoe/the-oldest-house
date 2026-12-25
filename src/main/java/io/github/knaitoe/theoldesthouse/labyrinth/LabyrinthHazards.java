@@ -417,8 +417,7 @@ public final class LabyrinthHazards {
         for (ServerPlayer player : level.players()) {
             if (LabyrinthPlaces.placeAt(origin, player.blockPosition()) == LabyrinthPlace.GRAVITY_DRIFT) {
                 double depth = Math.max(0.0D, Math.min(1.0D, (base.getZ() - player.getZ()) / 24.0D));
-                player.push(-0.035D - depth * 0.035D, 0.0D, 0.0D);
-                player.hurtMarked = true;
+                Carry.wind(player, new Vec3(-0.035D - depth * 0.035D, 0.0D, 0.0D), 5);
                 player.causeFoodExhaustion(0.01F);
             }
         }

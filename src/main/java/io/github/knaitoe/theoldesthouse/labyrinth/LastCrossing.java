@@ -638,7 +638,7 @@ public final class LastCrossing {
         // Nobody swims the flood: the current takes a swimmer along the river wall and back to the landing.
         boolean wet=p.isInWater()||l.getFluidState(p.blockPosition()).is(net.minecraft.tags.FluidTags.WATER);
         if(LastCrossingSite.inRiver(rel)&&wet&&!p.isSpectator()){int t=r.current.merge(p.getUUID(),5,Integer::sum);
-            p.setDeltaMovement(p.getDeltaMovement().add(.08,0,.02));p.hurtMarked=true;
+            Carry.by(p,new Vec3(.97,0,.243),.0825,.12,Carry.FREE);
             if(t>=CURRENT){r.current.remove(p.getUUID());var to=world(b,LastCrossingSite.LANDING_SPOT);p.teleportTo(l,to.x,to.y,to.z,p.getYRot(),p.getXRot());
                 cue(p,"The current drags you along the river wall until you get a hand on the landing.");}}
         else r.current.remove(p.getUUID());

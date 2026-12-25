@@ -102,7 +102,7 @@ public final class YardFlash {
         if(phase==3){
             var current=new AABB(b.getX()-1,b.getY()-1,b.getZ()-31,b.getX()+2,b.getY()+2,b.getZ()-2);
             for(var e:l.getEntitiesOfClass(LivingEntity.class,current,e->e.isAlive()&&!e.isSpectator())){
-                var v=e.getDeltaMovement();e.setDeltaMovement(Math.max(-.2,Math.min(.2,v.x)),Math.max(v.y,.02),Math.max(-.32,v.z-.07));e.hurtMarked=true;e.fallDistance=0;e.setAirSupply(e.getMaxAirSupply());
+                Carry.by(e,new Vec3(0,0,-1),.07,.07,.32);Carry.by(e,new Vec3(0,1,0),0,.02,Carry.FREE);e.fallDistance=0;e.setAirSupply(e.getMaxAirSupply());
                 // Pressed against the culvert's mouth, a reader is taken into the crawl and carried through it.
                 if(e instanceof ServerPlayer p&&!YardCrawl.crawling(p))YardCrawl.start(p);
             }

@@ -128,7 +128,7 @@ public final class BlackCity {
         for(var r:here){
             if(r.isSpectator()||r.getAbilities().flying||DARK.containsKey(r.getUUID()))continue;
             var at=rel(r.position(),s.base);if(!CitySite.exposed(at))continue;
-            if(gust){double k=r.isShiftKeyDown()?.45:1;r.push(-.012*k,0,.05*k);r.hurtMarked=true;}
+            if(gust)Carry.wind(r,new Vec3(-.012,0,.05).scale(r.isShiftKeyDown()?.45:1),1);
             if(s.tick%100==0)hear(r,CityRegistry.WIND,r.position().add(0,3,-6),.9F,.9F+r.getRandom().nextFloat()*.2F);
             // Vanilla takes two a tick back off; this leaves the cold rising slowly and stopping short of freezing.
             r.setTicksFrozen(Math.min(130,r.getTicksFrozen()+3));
@@ -168,8 +168,8 @@ public final class BlackCity {
                     double c=CitySite.chase(at);
                     if(Double.isNaN(c)){escaped(r,s);continue;}
                     if(c<=s.front){taken(r,s);continue;}
-                    // The air it shoves ahead of it, up the tunnel.
-                    if(c-s.front<8&&CitySite.underground(at)){r.push(0,0,.02);r.hurtMarked=true;}
+                    // The air it shoves ahead of it, up the tunnel: whoever runs from it is helped along, whoever only stands there is carried.
+                    if(c-s.front<8&&CitySite.underground(at))Carry.by(r,new Vec3(0,0,.02));
                 }
                 s.chased.removeIf(id->{var p=l.getServer().getPlayerList().getPlayer(id);return p==null||!here.contains(p);});
                 if(s.chased.isEmpty()||s.front>CitySite.CHASE.size()+BODY){s.state=RECEDE;s.since=0;s.quiet=0;CitySite.clearAll(l,s.base);s.chased.clear();}
