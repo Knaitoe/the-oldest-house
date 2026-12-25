@@ -29,6 +29,9 @@ public final class GoatmanExteriorTests {
         route.putInt("WindowSerial0497",1);route.putBoolean("AssaultDone0465",true);route.putInt("DemandStage0465",7);
         GoatmanChild[] original={null};UUID[] id={null};int[] elapsed={0};boolean[] restored={false};
         h.onEachTick(()->{
+            // Nobody is in the House here, and a level nobody has been in for fifteen seconds ticks no creatures. The child is as narrow as a child only
+            // once it has ticked by itself; as wide as it is made, it stops at the sill beside the wheel.
+            f.l.resetEmptyTime();
             if(original[0]==null)return;var c=original[0];
             GoatmanStalking.step(f.l,f.b,route,c,1900+elapsed[0]++);
             h.assertTrue(c.getUUID().equals(id[0])&&!c.noPhysics&&f.l.noCollision(c,c.getBoundingBox().deflate(1e-7)),"the child retains its original colliding body on both finished steps (native contact epsilon): "+f.rel(c));
@@ -38,7 +41,7 @@ public final class GoatmanExteriorTests {
             if(elapsed[0]==60)h.assertTrue(route.getInt("StalkLeg0465")>=19,"the original child clears the actual first tread within sixty ticks instead of walking into its wood: "+f.rel(c));
             if(elapsed[0]%60==0)TheOldestHouse.LOGGER.info("GOATMAN POST-KNOCK STEPS: ticks={} leg={} feet={}",elapsed[0],route.getInt("StalkWindowLeg0465"),f.rel(c));
         });
-        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the finished porch and native collision sections are ready")).thenExecute(()->{
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.entityTicking(f.l,f.b.offset(0,0,-52),f.b.offset(10,0,-66)),"the finished porch and native collision sections are ready, and tick their creatures")).thenExecute(()->{
             var c=GoatmanRegistry.CHILD.get().create(f.l);h.assertTrue(c!=null,"the native original child can be created");c.appearance(4,0,null);c.disguise(4);
             // A full-height tread is valid saved/player-edited geometry. A hard-coded y=.5 aims inside it forever.
             f.l.setBlockAndUpdate(f.b.offset(0,0,-53),Blocks.OAK_PLANKS.defaultBlockState());
@@ -91,7 +94,7 @@ public final class GoatmanExteriorTests {
                 approached[0]|=GoatmanStalking.circuitDone(r)&&GoatmanStalking.windowApproachDone(r);
             }
         });
-        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"all finished exterior and original body sections are loaded")).thenExecute(()->{
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.entityTicking(f.l,f.b.offset(0,0,-52),f.b.offset(10,0,-66)),"all finished exterior and original body sections are loaded, and tick their creatures")).thenExecute(()->{
             h.assertTrue(f.l.getBlockState(f.b.offset(-9,1,-59)).is(Blocks.SMOOTH_STONE_SLAB)
                     &&f.l.getBlockState(f.b.offset(-9,2,-58)).is(Blocks.IRON_BARS)
                     &&f.l.getBlockState(f.b.offset(5,0,-52)).is(Blocks.IRON_BARS),"the actual photographed sill, frame and porch rail are present");

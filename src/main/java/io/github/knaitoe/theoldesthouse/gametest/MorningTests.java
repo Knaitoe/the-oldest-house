@@ -112,6 +112,11 @@ public final class MorningTests {
         }
     }
 
+    /** A morning no one has handled yet: where the world stands in one of its own while a case waits for its ground, the game sees to today's by itself. */
+    private static long nextDay(ServerPlayer p) {
+        return OpeningSequence.currentDay(p.server) + 1L;
+    }
+
     private static List<Wolf> hillarys(ServerPlayer p) {
         return p.server.overworld().getEntitiesOfClass(Wolf.class, plot,
                 w -> w.isAlive() && Hillary.tagOf(w) != null && Hillary.tagOf(w).recipient().equals(p.getUUID()));
@@ -122,7 +127,7 @@ public final class MorningTests {
         ServerPlayer p = atHome(h, "morning_reader");
         SceneReady.whenTicking(h, h.getLevel(), plot, 2000, () -> {
             OpeningPlayerState state = OpeningSequence.state(p);
-            long day = OpeningSequence.currentDay(p.server);
+            long day = nextDay(p);
             state.setStageForTesting(OpeningStage.LETTER_DELIVERED, day - 1);
             morning(p, day);
             UUID first = state.hillaryUuid();
@@ -158,7 +163,7 @@ public final class MorningTests {
         ServerPlayer p = atHome(h, "late_neighbor");
         SceneReady.whenTicking(h, h.getLevel(), plot, 2000, () -> {
             OpeningPlayerState state = OpeningSequence.state(p);
-            long day = OpeningSequence.currentDay(p.server);
+            long day = nextDay(p);
             HouseSavedData.get(p.server).collapse();
 
             state.setStageForTesting(OpeningStage.ELIGIBLE, day - 1);
