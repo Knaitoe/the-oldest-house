@@ -140,6 +140,7 @@ public final class PellSite {
         poolYard(l,b);
         pool(l,b,true);
         fences(l,b);
+        BuildBlocks.part(l,()->rim(l,b));
         doors(l,b);
         set(l,b,SOURCE,fit(PellBlock.Kind.LETTERBOX,Direction.SOUTH,0));
         set(l,b,ENDING,fit(PellBlock.Kind.DOORMAT,Direction.SOUTH,0));
@@ -175,6 +176,15 @@ public final class PellSite {
         box(l,b,-PATH-3,1,1,PATH+3,4,1,mat("brick"));box(l,b,-PATH-3,0,1,PATH+3,0,1,mat("brick_low"));box(l,b,-PATH-3,5,1,PATH+3,5,1,mat("fascia"));
     }
 
+    /** The back fences of the streets round this one, two boards high, where the land ends (0.4.836: the lawns had stopped in open sky). */
+    static void rim(ServerLevel l,BlockPos b){
+        for(int y=0;y<=1;y++){
+            for(int z=-1;z>NORTH;z--)for(int x:new int[]{WEST,EAST})set(l,b,x,y,z,fit(PellBlock.Kind.FENCE,Direction.EAST,0));
+            for(int x=WEST+1;x<EAST;x++){set(l,b,x,y,NORTH,fit(PellBlock.Kind.FENCE,Direction.NORTH,0));if(Math.abs(x)>=PATH+3)set(l,b,x,y,0,fit(PellBlock.Kind.FENCE,Direction.NORTH,0));}
+            set(l,b,WEST,y,NORTH,fit(PellBlock.Kind.FENCE,Direction.SOUTH,1));set(l,b,EAST,y,NORTH,fit(PellBlock.Kind.FENCE,Direction.WEST,1));
+            set(l,b,WEST,y,0,fit(PellBlock.Kind.FENCE,Direction.EAST,1));set(l,b,EAST,y,0,fit(PellBlock.Kind.FENCE,Direction.NORTH,1));
+        }
+    }
     /** Four houses, closed up: brick boxes under tiled roofs, blinds down in every window, a door nobody answers, a concrete drive. */
     static void neighbours(ServerLevel l,BlockPos b){
         for(int side:new int[]{-1,1})for(int z0:new int[]{-4,-17}){

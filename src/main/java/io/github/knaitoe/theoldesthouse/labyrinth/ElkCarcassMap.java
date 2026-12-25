@@ -757,7 +757,7 @@ public final class ElkCarcassMap {
             prop(38, y, -142, LiteraryPropBlock.Kind.STAIN, Direction.WEST, 1);
             // Culverts waiting by the trench, stacked lumber, the safety fence along the cut.
             for (int x = 44; x <= 50; x += 3) {
-                for (int dy = 0; dy < 2; dy++) for (int dz = 0; dz < 2; dz++) set(x, y + dy, -126 - dz * 2, Blocks.LIGHT_GRAY_CONCRETE);
+                for (int dy = 0; dy < 2; dy++) for (int dz = 0; dz < 2; dz++) set(x, y + dy, -126 + dz, Blocks.LIGHT_GRAY_CONCRETE);
                 set(x + 1, y, -126, Blocks.LIGHT_GRAY_CONCRETE);
             }
             fill(55, y, -134, 59, y + 1, -132, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
@@ -997,7 +997,7 @@ public final class ElkCarcassMap {
             // The guest cabin the reader wakes in, behind the door they came through.
             room(-8, 8, -6, 0, carpet);
             cabinWalls(-8, 8, -7, -7);
-            NovelRooms.door(l, b.offset(0, 0, -7), Direction.NORTH, Blocks.DARK_OAK_DOOR, true);
+            NovelRooms.door(l, b.offset(0, 0, -7), Direction.NORTH, Blocks.DARK_OAK_DOOR, true);LabyrinthBuilder.sill(l, b.offset(0, 0, -7), Direction.SOUTH); // 0.4.836: carpet under the cabins' doors
             NovelRooms.bed(l, b.offset(-7, 0, -2), Blocks.WHITE_BED, Direction.NORTH);
             NovelRooms.bed(l, b.offset(-6, 0, -2), Blocks.WHITE_BED, Direction.NORTH);
             mattress(7, 8, -4, -2);
@@ -1022,8 +1022,8 @@ public final class ElkCarcassMap {
             fill(-8, 0, -19, -3, 2, -19, LiteraryRegistry.YACHT_PANEL.get());
             fill(3, 0, -19, 8, 2, -19, LiteraryRegistry.YACHT_PANEL.get());
             for (int z : new int[]{-10, -16}) {
-                NovelRooms.door(l, b.offset(-2, 0, z), Direction.WEST, Blocks.DARK_OAK_DOOR, true);
-                NovelRooms.door(l, b.offset(2, 0, z), Direction.EAST, Blocks.DARK_OAK_DOOR, true);
+                NovelRooms.door(l, b.offset(-2, 0, z), Direction.WEST, Blocks.DARK_OAK_DOOR, true);LabyrinthBuilder.sill(l, b.offset(-2, 0, z), Direction.WEST);
+                NovelRooms.door(l, b.offset(2, 0, z), Direction.EAST, Blocks.DARK_OAK_DOOR, true);LabyrinthBuilder.sill(l, b.offset(2, 0, z), Direction.EAST);
                 porthole(-9, z);
                 porthole(9, z);
                 hang(0, 2, z);
@@ -1052,7 +1052,7 @@ public final class ElkCarcassMap {
             }
             fill(-1, 3, -22, 1, 3, -20, Blocks.AIR);
             fill(-8, 0, -24, 8, 2, -24, LiteraryRegistry.YACHT_PANEL.get());
-            NovelRooms.door(l, b.offset(3, 0, -24), Direction.NORTH, Blocks.DARK_OAK_DOOR, true);
+            NovelRooms.door(l, b.offset(3, 0, -24), Direction.NORTH, Blocks.DARK_OAK_DOOR, true);LabyrinthBuilder.sill(l, b.offset(3, 0, -24), Direction.SOUTH);
             hang(3, 2, -21);
             // The crew's quarters forward, where he waited.
             room(-8, 8, -34, -25, Blocks.SPRUCE_PLANKS);

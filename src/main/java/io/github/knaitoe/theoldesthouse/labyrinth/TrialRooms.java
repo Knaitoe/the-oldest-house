@@ -349,7 +349,7 @@ public final class TrialRooms {
         box(l,b,-SHAFT_HALF,0,SHAFT_FAR,SHAFT_HALF,SHAFT_TOP,SHAFT_NEAR,air);
         box(l,b,-SHAFT_HALF,-1,SHAFT_FAR,SHAFT_HALF,-1,SHAFT_NEAR,floor);
         box(l,b,-1,0,-2,1,3,-1,air);box(l,b,-1,-1,-2,1,-1,-1,landing);
-        box(l,b,0,0,-3,0,1,-3,air);LabyrinthBuilder.placeDoor(l,b.offset(0,0,-3),net.minecraft.core.Direction.SOUTH);
+        box(l,b,0,0,-3,0,1,-3,air);LabyrinthBuilder.placeDoor(l,b.offset(0,0,-3),net.minecraft.core.Direction.SOUTH);LabyrinthBuilder.sill(l,b.offset(0,0,-3),net.minecraft.core.Direction.SOUTH);
         for(int i=0;i<TREADS;i++)if(!GAPS.contains(i)){var at=tread(i);set(l,b,at.getX(),at.getY(),at.getZ(),TrialBlock.of(TrialBlock.Kind.RISING_TREAD,halfTread(i)?1:0));}
         box(l,b,HEAD_WEST,HEAD,SHAFT_FAR,HEAD_EAST,HEAD,SHAFT_FAR+1,landing);
         for(var door:List.of(POCKET_LOW,POCKET_HIGH)){for(var at:pocketWater(door))set(l,b,at.getX(),at.getY(),at.getZ(),air);for(var at:pocketAir(door))set(l,b,at.getX(),at.getY(),at.getZ(),air);}

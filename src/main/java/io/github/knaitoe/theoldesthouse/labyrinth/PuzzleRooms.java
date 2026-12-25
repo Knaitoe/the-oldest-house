@@ -180,6 +180,12 @@ public final class PuzzleRooms {
             boolean inside=x>box.minX()&&x<box.maxX()&&z>box.minZ();
             l.setBlock(b.offset(x,y,z),!inside?wall:y==box.minY()?floor:y==box.maxY()?ceiling:Blocks.AIR.defaultBlockState(),FLAGS);
         }
+        front(l,b,box,wall);
+    }
+    /** The wall behind the way in ({@link LabyrinthBuilder#entrance}) is fifteen wide and nine high. A room that is wider or higher gets the rest of it here. */
+    static void front(ServerLevel l,BlockPos b,BoundingBox box,BlockState wall){
+        var way=LabyrinthPlaces.localVestibule();int z=box.maxZ()+1;
+        for(int x=box.minX();x<=box.maxX();x++)for(int y=box.minY();y<=box.maxY();y++)if(!way.isInside(new BlockPos(x,y,z)))l.setBlock(b.offset(x,y,z),wall,FLAGS);
     }
     static void fill(ServerLevel l,BlockPos b,int x0,int y0,int z0,int x1,int y1,int z1,BlockState s){
         for(int x=Math.min(x0,x1);x<=Math.max(x0,x1);x++)for(int y=Math.min(y0,y1);y<=Math.max(y0,y1);y++)for(int z=Math.min(z0,z1);z<=Math.max(z0,z1);z++)l.setBlock(b.offset(x,y,z),s,FLAGS);

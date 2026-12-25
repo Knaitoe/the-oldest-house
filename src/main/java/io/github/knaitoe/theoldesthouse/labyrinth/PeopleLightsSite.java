@@ -204,6 +204,7 @@ public final class PeopleLightsSite {
         // The front door (closed) and the coloured glass either side of it.
         door(l,b,0,0,-4,Blocks.SPRUCE_DOOR,Direction.SOUTH,false);set(l,b,0,0,-3,air);set(l,b,0,1,-3,air);for(int x:new int[]{-1,1})for(int y=0;y<=2;y++)set(l,b,x,y,-4,Blocks.ORANGE_STAINED_GLASS_PANE.defaultBlockState());
         set(l,b,0,2,-4,Blocks.YELLOW_STAINED_GLASS_PANE.defaultBlockState());
+        LabyrinthBuilder.sill(l,b.offset(-1,0,-4),b.offset(1,0,-4),Direction.NORTH); // 0.4.836: the hall's tiles under the door and its glass
         set(l,b,8,0,-16,air);set(l,b,8,1,-16,air);
         // Windows: the living room onto the walk, the study and the loft at the front; 0.4.823: the study and Mark's bathroom west,
         // Kelly's bathroom east, the storeroom and the loft north. The kitchen's east wall backs onto the garage, so it has none. The
@@ -242,9 +243,9 @@ public final class PeopleLightsSite {
         // The review's art pass: the house's wall on the garage's side taped and never painted, the joists open overhead, Stan's
         // poured ramp with its rail on the north side, the steel door rolled up under the joists, a bare bulb on its cord.
         box(l,b,9,-2,-21,15,4,-9,siding);box(l,b,9,-1,-20,14,3,-10,air);box(l,b,9,-2,-20,14,-2,-10,mat("concrete"));box(l,b,9,5,-21,15,5,-9,slab);
-        box(l,b,8,-1,-20,8,3,-10,mat("drywall_raw"));set(l,b,8,-1,-16,trim);set(l,b,8,0,-16,air);set(l,b,8,1,-16,air);box(l,b,9,4,-20,14,4,-10,mat("joists"));
+        box(l,b,8,-1,-20,8,3,-10,mat("drywall_raw"));set(l,b,8,-1,-16,trim);set(l,b,8,0,-16,air);set(l,b,8,1,-16,air);LabyrinthBuilder.sill(l,b.offset(SIDE_DOOR),Direction.WEST);LabyrinthBuilder.sill(l,b.offset(BATH_DOOR),Direction.SOUTH);box(l,b,9,4,-20,14,4,-10,mat("joists"));
         for(int z:new int[]{-16,-17}){set(l,b,9,-1,z,fit(z==-17?RAMP_RAIL:RAMP,Direction.WEST,0));set(l,b,10,-1,z,fit(z==-17?RAMP_RAIL:RAMP,Direction.WEST,1));}
-        box(l,b,10,-1,-9,13,2,-9,air);box(l,b,10,3,-13,13,3,-10,fit(GARAGE_DOOR,Direction.SOUTH,2));set(l,b,12,3,-14,fit(SHOP_LIGHT,Direction.NORTH,1));
+        box(l,b,10,-1,-9,13,2,-9,air);box(l,b,10,-2,-9,13,-2,-9,mat("concrete"));box(l,b,10,3,-13,13,3,-10,fit(GARAGE_DOOR,Direction.SOUTH,2));set(l,b,12,3,-14,fit(SHOP_LIGHT,Direction.NORTH,1));
         set(l,b,14,-1,-12,fit(WORKBENCH,Direction.WEST));set(l,b,14,-1,-13,fit(WORKBENCH,Direction.WEST));
         set(l,b,14,-1,-15,fit(SHELF,Direction.WEST));set(l,b,14,-1,-16,fit(SHELF,Direction.WEST));
         set(l,b,13,-1,-20,fit(WATER_HEATER,Direction.NORTH));set(l,b,MAINTENANCE.get(1),fit(SUMP,Direction.NORTH));

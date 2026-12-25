@@ -179,6 +179,7 @@ public final class PlaceForYouSite {
         // The front door through both skins, and the back door; the archways into the sitting room and the kitchen; Kit's door and the bathroom's.
         door(l,b,FRONT_DOOR,Blocks.SPRUCE_DOOR,Direction.SOUTH,false);box(l,b,0,0,-11,0,1,-11,air);
         backDoor(l,b,false);box(l,b,0,0,-29,0,1,-29,air);
+        for(int z:new int[]{-12,-11})LabyrinthBuilder.sill(l,b.offset(0,0,z),Direction.NORTH);for(int z:new int[]{-28,-29})LabyrinthBuilder.sill(l,b.offset(0,0,z),Direction.SOUTH);
         box(l,b,-3,0,-16,-3,2,-15,air);box(l,b,3,0,-15,3,2,-14,air);
         door(l,b,KIT_DOOR,Blocks.OAK_DOOR,Direction.WEST,false);door(l,b,BATH_DOOR,Blocks.OAK_DOOR,Direction.EAST,false);
         // Windows: two to the front each side, the kitchen east over the side porch, the sitting room west, Kit's room and the bathroom at the back, upstairs at the front.
@@ -233,7 +234,7 @@ public final class PlaceForYouSite {
         for(var chair:CHAIRS)set(l,b,chair,furniture(HouseholdFurnitureBlock.Kind.CANE_CHAIR,chair.getX()<5?Direction.EAST:Direction.WEST));
         for(int x=4;x<=8;x++)set(l,b,x,0,-22,fit(COUNTER,Direction.SOUTH,x==SINK.getX()?1:0));set(l,b,STOVE,fit(PlaceForYouBlock.Kind.STOVE,Direction.SOUTH,1));
         set(l,b,FRIDGE,read(HouseReadPropBlock.Part.FRIDGE,Direction.WEST));set(l,b,FRIDGE.above(),read(HouseReadPropBlock.Part.FRIDGE_TOP,Direction.WEST));
-        door(l,b,SCREEN_DOOR,Blocks.BIRCH_DOOR,Direction.EAST,false);box(l,b,10,0,-19,10,1,-19,air);
+        door(l,b,SCREEN_DOOR,Blocks.BIRCH_DOOR,Direction.EAST,false);box(l,b,10,0,-19,10,1,-19,air);for(int x:new int[]{9,10})LabyrinthBuilder.sill(l,b.offset(x,0,-19),Direction.WEST);
         set(l,b,KITCHEN_LIGHT,barrett(BarrettHomeBlock.Kind.CEILING_LIGHT,Direction.NORTH,true));
         // The side porch off the kitchen: painted boards, a rail on its open sides, its posts and roof.
         box(l,b,11,-1,-21,13,-1,-17,mat("porch"));

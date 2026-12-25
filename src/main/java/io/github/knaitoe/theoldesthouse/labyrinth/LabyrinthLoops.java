@@ -386,7 +386,7 @@ public final class LabyrinthLoops {
                     BlockState state = !inside ? wall : y == -1 ? full : Blocks.AIR.defaultBlockState();
                     level.setBlock(base.offset(x, y, z), state, flags);
                 }
-                level.setBlock(base.offset(x, top + 1, z), LabyrinthBuilder.SOLID, flags);
+                level.setBlock(base.offset(x, top + 1, z), wall, flags);
             }
         }
         for (int turn = 0; turn < SPIRAL_TURNS; turn++) {
@@ -401,6 +401,7 @@ public final class LabyrinthLoops {
             // every turn lit without putting collision geometry in the route.
             BlockPos lamp = base.offset(2, TURN * turn + 2, -2);
             level.setBlock(lamp, Blocks.LANTERN.defaultBlockState(), flags);
+            level.setBlock(lamp.east(), wall, flags);
         }
         // The landing at the top, by the far door.
         level.setBlock(base.offset(RING.get(0)).above(stepY(SPIRAL_TURNS, 0)), full, flags);

@@ -134,7 +134,7 @@ public final class WheelHouse {
     /** A door with a white frame, and the number of the room it opens on above it, on the room's side. */
     private static void door(ServerLevel l, BlockPos b, BlockPos at, Direction into, int number) {
         set(l, b, at, Blocks.AIR.defaultBlockState());set(l, b, at.above(), Blocks.AIR.defaultBlockState());
-        NovelRooms.door(l, b.offset(at), into, Blocks.BIRCH_DOOR, false);
+        NovelRooms.door(l, b.offset(at), into, Blocks.BIRCH_DOOR, false);LabyrinthBuilder.sill(l, b.offset(at), into);
         var across = into.getAxis() == Direction.Axis.X ? Direction.NORTH : Direction.EAST;
         for (int a : new int[]{-1, 1}) for (int dy = 0; dy <= 2; dy++) set(l, b, at.relative(across, a).above(dy), Blocks.STRIPPED_BIRCH_LOG.defaultBlockState());
         set(l, b, at.above(2), Blocks.STRIPPED_BIRCH_LOG.defaultBlockState());
@@ -158,7 +158,7 @@ public final class WheelHouse {
         Room hall = new Room(0, HALL_X0, HALL_Z0, HALL_X1, HALL_Z1, 4, false, 0);
         shell(l, b, hall, HouseBlocks.LIFE_HALL_PAPER.get().defaultBlockState(), Blocks.OAK_PLANKS.defaultBlockState(), white);
         fill(l, b, -1, -1, HALL_Z0, 1, -1, HALL_Z1, HouseBlocks.LIFE_HALL_RUNNER.get().defaultBlockState());
-        NovelRooms.door(l, b.offset(FRONT_DOOR), Direction.SOUTH, Blocks.DARK_OAK_DOOR, false);
+        NovelRooms.door(l, b.offset(FRONT_DOOR), Direction.SOUTH, Blocks.DARK_OAK_DOOR, false);LabyrinthBuilder.sill(l, b.offset(FRONT_DOOR), Direction.SOUTH);
         set(l, b, FRONT_DOOR.above(2), Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState());
         set(l, b, NOTEBOOK, LifeStageBlock.of(Kind.NOTEBOOK, Direction.EAST));
         set(l, b, 0, 3, -3, Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));

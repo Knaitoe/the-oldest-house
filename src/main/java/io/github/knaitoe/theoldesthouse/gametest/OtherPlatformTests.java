@@ -129,7 +129,14 @@ public final class OtherPlatformTests {
             .thenExecute(()->{
                 for(int i=0;i<PlatformSite.CARS;i++){h.assertTrue(PlatformSite.lit(at(f,PlatformSite.lamps(i).get(0))),"carriage "+i+" lit");
                     h.assertTrue(at(f,new BlockPos(PlatformSite.x0(i)+3,-1,PlatformSite.AISLE)).is(PlatformRegistry.material("car_floor")),"carriage "+i+" floor");}
-                var want=OtherPlatform.open(0);for(var d:PlatformSite.doors())h.assertTrue(open(f,d)==want.contains(d),"door "+d+" as the first turn has it");}));
+                var want=OtherPlatform.open(0);for(var d:PlatformSite.doors())h.assertTrue(open(f,d)==want.contains(d),"door "+d+" as the first turn has it");
+                // 0.4.836: seen from the end of the platform it had been a row of boxes in the air.
+                for(int x=-PlatformSite.TRAIN_X;x<=PlatformSite.TRAIN_X;x++)for(int z:new int[]{PlatformSite.TRAIN_NEAR,PlatformSite.AISLE,PlatformSite.TRAIN_FAR})
+                    h.assertTrue(mat(f,new BlockPos(x,PlatformSite.TRACK,z),"car_frame")||mat(f,new BlockPos(x,PlatformSite.TRACK,z),"car_wheels"),"its frame under it at "+x+","+z+": "+at(f,new BlockPos(x,PlatformSite.TRACK,z)));
+                for(int i=0;i<PlatformSite.CARS;i++)for(int x:new int[]{PlatformSite.x0(i)+1,PlatformSite.x1(i)-1})h.assertTrue(mat(f,new BlockPos(x,PlatformSite.TRACK,PlatformSite.TRAIN_NEAR),"car_wheels"),"carriage "+i+" on its wheels at "+x);
+                PlatformSite.clearTrain(f.in,f.base(P));
+                for(int x=-PlatformSite.TRAIN_X;x<=PlatformSite.TRAIN_X;x++)for(int z=PlatformSite.TRAIN_FAR;z<=PlatformSite.TRAIN_NEAR;z++)for(int y=PlatformSite.TRACK;y<=3;y++){var left=at(f,new BlockPos(x,y,z));
+                    h.assertTrue(left.isAir()||y==PlatformSite.TRACK&&fitting(f,new BlockPos(x,y,z),PlatformBlock.Kind.RAIL),"nothing of it left on the line at "+x+","+y+","+z+": "+left);}}));
     }
 
     /** Every eight seconds one more carriage goes dark and the doors change; after the fifth turn every light comes back and it starts again. */

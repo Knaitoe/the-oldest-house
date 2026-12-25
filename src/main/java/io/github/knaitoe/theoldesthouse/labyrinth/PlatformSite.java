@@ -126,11 +126,13 @@ public final class PlatformSite {
         box(l,b,0,0,-22,1,CEILING+3,-16,AIR);
         for(int n=0;n<6;n++)for(int x=0;x<=1;x++){set(l,b,x,n,-17-n,tread());box(l,b,x,-1,-17-n,x,n-1,-17-n,concrete);}
         box(l,b,0,5,-23,1,5,-22,concrete);box(l,b,-1,6,-24,2,CEILING+3,-22,AIR);box(l,b,-1,5,-24,2,5,-22,concrete);
+        // 0.4.836: the sixth tread again, which the landing's concrete had covered: the last step had been a whole block high.
+        for(int x=0;x<=1;x++)set(l,b,x,5,-22,tread());
         set(l,b,0,CEILING+3,-22,fit(PlatformBlock.Kind.TUBE_LIGHT,Direction.NORTH));
         gate(l,b,false);
         // It climbs on out of sight behind its chained grille, as far up as the exit stairs.
         box(l,b,-9,0,-23,-6,CEILING+3,-17,tile);box(l,b,-8,-1,-23,-7,CEILING+3,-17,concrete);box(l,b,-9,CEILING+4,-23,-6,CEILING+4,-16,ceiling);
-        box(l,b,-8,0,-16,-7,3,-16,AIR);
+        box(l,b,-8,0,-16,-7,3,-16,AIR);LabyrinthBuilder.sill(l,b.offset(-8,0,-16),b.offset(-7,0,-16),Direction.SOUTH);
         for(int n=0;n<BARRED_STEPS;n++){box(l,b,-8,n,-17-n,-7,n+3,-17-n,AIR);for(int x=-8;x<=-7;x++)set(l,b,x,n,-17-n,tread());}
         for(int x=-8;x<=-7;x++)for(int y=2;y<=4;y++)set(l,b,x,y,-18,fit(PlatformBlock.Kind.GRILLE,Direction.SOUTH,y==2?2:0));
         // The notices and the timetable flush on the back walls, the name plates on the bands, the benches.
@@ -152,7 +154,7 @@ public final class PlatformSite {
      *  train with its two end caps, as the train is finished. */
     public static net.minecraft.world.phys.AABB footprint(BlockPos b,int i){
         int x0=i>=CARS?-TRAIN_X:x0(i),x1=i>=CARS?TRAIN_X:x1(i)+1;
-        return new net.minecraft.world.phys.AABB(b.getX()+x0,b.getY()-1,b.getZ()+TRAIN_FAR,b.getX()+x1+1,b.getY()+4,b.getZ()+TRAIN_NEAR+1);
+        return new net.minecraft.world.phys.AABB(b.getX()+x0,b.getY()+TRACK,b.getZ()+TRAIN_FAR,b.getX()+x1+1,b.getY()+4,b.getZ()+TRAIN_NEAR+1);
     }
     /** The train in, its doors as the timetable's first turn has them. */
     public static void train(ServerLevel l,BlockPos b){for(int i=0;i<CARS;i++)car(l,b,i);caps(l,b);}
@@ -162,15 +164,18 @@ public final class PlatformSite {
         box(l,b,x0,-1,TRAIN_FAR,x1,-1,TRAIN_NEAR,mat("car_floor"));box(l,b,x0,3,TRAIN_FAR,x1,3,TRAIN_NEAR,mat("car_roof"));box(l,b,x0,0,TRAIN_FAR+1,x1,2,TRAIN_NEAR-1,AIR);
         for(int z:new int[]{TRAIN_NEAR,TRAIN_FAR}){box(l,b,x0,0,z,x1,2,z,body);box(l,b,x0,0,z,x1,0,z,mat("car_stripe"));box(l,b,x0+1,1,z,x1-1,1,z,glass);}
         for(var at:lamps(i))lamp(l,b,at,true);
+        under(l,b,x0,i<CARS-1?x1+1:x1,true);for(int z:new int[]{TRAIN_NEAR,TRAIN_FAR})for(int x:new int[]{x0+1,x1-1})set(l,b,x,TRACK,z,mat("car_wheels"));
         if(i<CARS-1){box(l,b,x1+1,-1,TRAIN_FAR,x1+1,3,TRAIN_NEAR,body);door(l,b,endDoor(i),Direction.EAST,false);}
         door(l,b,nearDoor(i),Direction.SOUTH,false);door(l,b,farDoor(i,0),Direction.NORTH,false);door(l,b,farDoor(i,1),Direction.NORTH,false);
         for(int z:new int[]{TRAIN_NEAR-1,TRAIN_FAR+1})for(int x:new int[]{x0,x1})set(l,b,x,0,z,fit(PlatformBlock.Kind.SEAT,z==TRAIN_NEAR-1?Direction.NORTH:Direction.SOUTH));
     }
+    /** What is under the train's floor, clear of the rails: its frame down either side and the gear between (0.4.836: one had looked right through). */
+    private static void under(ServerLevel l,BlockPos b,int x0,int x1,boolean there){for(int z=TRAIN_NEAR;z>=TRAIN_FAR;z-=2)box(l,b,x0,TRACK,z,x1,TRACK,z,there?mat("car_frame"):AIR);}
     /** The cab ends of the train, each with its window. */
-    private static void caps(ServerLevel l,BlockPos b){for(int x:new int[]{-TRAIN_X,TRAIN_X}){box(l,b,x,-1,TRAIN_FAR,x,3,TRAIN_NEAR,mat("car_body"));set(l,b,x,1,AISLE,PlatformRegistry.CAR_WINDOW.get().defaultBlockState());}}
+    private static void caps(ServerLevel l,BlockPos b){for(int x:new int[]{-TRAIN_X,TRAIN_X}){under(l,b,x,x,true);box(l,b,x,-1,TRAIN_FAR,x,3,TRAIN_NEAR,mat("car_body"));set(l,b,x,1,AISLE,PlatformRegistry.CAR_WINDOW.get().defaultBlockState());}}
     /** The train taken up, the track bed and its rails as they were under it. */
     public static void clearTrain(ServerLevel l,BlockPos b){
-        box(l,b,-TRAIN_X,-1,TRAIN_FAR,TRAIN_X,3,TRAIN_NEAR,AIR);
+        box(l,b,-TRAIN_X,-1,TRAIN_FAR,TRAIN_X,3,TRAIN_NEAR,AIR);under(l,b,-TRAIN_X,TRAIN_X,false);
     }
     /** A sliding door of the train in a wall, open (slid back into the wall) or shut. */
     public static void door(ServerLevel l,BlockPos b,BlockPos at,Direction facing,boolean open){

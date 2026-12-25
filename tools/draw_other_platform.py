@@ -7,8 +7,8 @@ Draws, in native Minecraft pixels from fixed seeds, the station's own set (nothi
   platforms' worn terrazzo paving (with gum spots), the safety edge (tactile domes on a coping stone), the tunnel's sooty concrete
   lining, the lining with its cable run, the tunnel mouth's portal and the dark recess beyond it, the painted concrete ceiling, the
   ceiling with its conduit, the track bed's oily ballast, the ballast with the concrete sleepers in it, the exit stair's concrete; the
-  train's fluted stainless body, the body with its painted stripe, its ribbed rubber floor, its roof (the ceiling panel inside), and
-  its window (scratched glass in a rubber gasket).
+  train's fluted stainless body, the body with its painted stripe, its ribbed rubber floor, what hangs under that floor (0.4.836) and
+  its wheels, its roof (the ceiling panel inside), and its window (scratched glass in a rubber gasket).
 - The exit stair's treads: concrete with a nosing strip at each step's edge.
 - Every fitting of the platform_fitting block, its models facing north and turned by its facing: TUBE_LIGHT (lit, dead), CAR_LAMP
   (lit, dark), RAIL (running rail, third rail under its cover), BENCH, SEAT, NOTICE (the notice to passengers, its second sheet),
@@ -493,6 +493,71 @@ def car_floor(variant):
         for x in range(9, 13):
             for y in range(3, 5):
                 darken(im, x, y, 14)
+    return im
+
+
+def sole_bar(im, rnd):
+    # The carriage's frame along the top of the picture: a steel channel, its lip catching what light there is, a rivet here and there.
+    for x in range(16):
+        dot(im, x, 0, '#6e706c'); dot(im, x, 1, shade('#4c4e4c', rnd.randint(-3, 3))); dot(im, x, 2, shade('#424442', rnd.randint(-3, 3)))
+        dot(im, x, 3, '#26282a')
+    for x in (2, 13):
+        dot(im, x, 1, '#7e807c'); dot(im, x, 2, '#2e3030')
+
+
+def car_frame(variant):
+    # Under a carriage's floor: the frame, and what hangs from it in the dark. A case of switchgear with its louvers; the brake's air
+    # cylinder in its straps; two pipes and a slack cable.
+    rnd = random.Random(80980 + variant)
+    im = new('#17181a', 80985 + variant, 2)
+    if variant == 0:
+        fill(im, 2, 4, 13, 12, '#323432'); fill(im, 2, 4, 13, 4, '#484a48'); fill(im, 2, 12, 13, 12, '#1e2020')
+        for y in range(6, 11, 2):
+            for x in range(4, 9):
+                dot(im, x, y, '#1a1c1c'); dot(im, x, y + 1, '#3e403e')
+        dot(im, 11, 8, '#8a8c86'); dot(im, 11, 9, '#5a5c58')
+        for x in (3, 12):
+            dot(im, x, 5, '#5a5c58'); dot(im, x, 11, '#5a5c58')
+    elif variant == 1:
+        for y, c in ((5, '#3a3c3a'), (6, '#5c5e5a'), (7, '#4c4e4a'), (8, '#40423e'), (9, '#343634'), (10, '#282a28'), (11, '#1e2020')):
+            for x in range(1, 15):
+                dot(im, x, y, shade(c, rnd.randint(-2, 2)))
+        for y in range(4, 12):
+            dot(im, 4, y, '#262826'); dot(im, 11, y, '#262826')
+        dot(im, 1, 5, '#17181a'); dot(im, 14, 5, '#17181a'); dot(im, 1, 11, '#17181a'); dot(im, 14, 11, '#17181a')
+        dot(im, 8, 12, '#3e403e'); dot(im, 8, 13, '#5a3a24')
+    else:
+        for x in range(16):
+            dot(im, x, 5, '#3c3e3c'); dot(im, x, 6, '#262826'); dot(im, x, 9, '#4a3a2c'); dot(im, x, 10, '#2a221c')
+            dot(im, x, 7 + (2 if 5 <= x <= 10 else 1 if 3 <= x <= 12 else 0) + 4, '#0e0f10')
+        for x in (3, 12):
+            for y in range(4, 10):
+                dot(im, x, y, '#2e302e')
+    sole_bar(im, rnd)
+    return im
+
+
+def car_wheels(variant):
+    # A wheel under the frame: its steel tire worn bright, the dished web, the axle box on its spring in front of it, the brake shoe at
+    # one side. The second has oil down its web.
+    rnd = random.Random(80990 + variant)
+    im = new('#17181a', 80995 + variant, 2)
+    for y in range(3, 16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 9.5) ** 2) ** .5
+            if d <= 6.6:
+                dot(im, x, y, '#8a8c88' if d > 5.6 and y < 10 else '#5e605c' if d > 5.6 else shade('#3e3c38', rnd.randint(-3, 3)) if d > 2.6 else '#2c2c2a')
+    for x, y in ((5, 6), (10, 6), (5, 13), (10, 13)):
+        dot(im, x, y, '#2a2826')
+    fill(im, 6, 7, 9, 11, '#4a4c48'); fill(im, 6, 7, 9, 7, '#6a6c66'); fill(im, 6, 11, 9, 11, '#262826')
+    dot(im, 7, 9, '#7e807a'); dot(im, 8, 9, '#5a5c56')
+    for y in range(4, 7):
+        fill(im, 6, y, 9, y, '#565852' if y % 2 else '#2e302e')
+    fill(im, 14, 6, 15, 12, '#2e2824'); dot(im, 14, 9, '#54483c')
+    if variant == 1:
+        for y in range(11, 15):
+            dot(im, 7, y, '#141212'); dot(im, 6 + y % 2, y, '#1e1a18')
+    sole_bar(im, rnd)
     return im
 
 
@@ -994,6 +1059,8 @@ MATERIALS = {
     'car_body': (car_body, 4, [5, 5, 2, 2]),
     'car_stripe': (car_stripe, 2, [3, 1]),
     'car_floor': (car_floor, 3, [3, 2, 2]),
+    'car_frame': (car_frame, 3, [2, 1, 2]),
+    'car_wheels': (car_wheels, 2, [3, 1]),
     'car_roof': (None, 2, [3, 1]),
     'car_window': (car_window, 2, [3, 1]),
 }
@@ -1036,6 +1103,7 @@ NAMES = {'platform_fitting': 'Station Fitting', 'platform_wall_tile': 'Subway Ti
          'platform_ceiling': 'Station Ceiling', 'platform_ceiling_conduit': 'Ceiling Conduit', 'platform_ballast': 'Track Ballast',
          'platform_ballast_ties': 'Track Ties', 'platform_stair_concrete': 'Stair Concrete', 'platform_stair_tread': 'Station Stair Treads',
          'platform_car_body': 'Train Body', 'platform_car_stripe': 'Train Stripe', 'platform_car_floor': 'Train Floor',
+         'platform_car_frame': 'Train Underframe', 'platform_car_wheels': 'Train Wheels',
          'platform_car_roof': 'Train Roof', 'platform_car_window': 'Train Window'}
 
 

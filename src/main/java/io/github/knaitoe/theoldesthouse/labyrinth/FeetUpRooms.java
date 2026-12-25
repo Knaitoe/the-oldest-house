@@ -133,7 +133,7 @@ public final class FeetUpRooms {
     private static void furniture(ServerLevel l,BlockPos b,int x,int y,int z,HouseholdFurnitureBlock.Kind k,Direction f){NovelRooms.furniture(l,b.offset(x,y,z),k,f);}
     private static void tall(ServerLevel l,BlockPos b,int x,int y,int z,FeetUpBlock.Kind k,Direction f){fit(l,b,x,y,z,k,f,0);fit(l,b,x,y+1,z,k,f,1);}
     /** A four-high opening in a wall, two cells wide along the wall. */
-    private static void arch(ServerLevel l,BlockPos b,int x0,int y,int z0,int x1,int z1){box(l,b,x0,y,z0,x1,y+ARCH_HEIGHT-1,z1,Blocks.AIR);}
+    private static void arch(ServerLevel l,BlockPos b,int x0,int y,int z0,int x1,int z1){box(l,b,x0,y,z0,x1,y+ARCH_HEIGHT-1,z1,Blocks.AIR);if(y==0)box(l,b,x0,-1,z0,x1,-1,z1,mat("floor"));}
     private static BlockState fence(boolean north,boolean south){return Blocks.DARK_OAK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH,north).setValue(FenceBlock.SOUTH,south);}
     static BlockState cage(){return FeetUpBlock.of(CAGE,Direction.WEST);}
     static BlockState ladder(){return Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,Direction.WEST);}
@@ -161,7 +161,7 @@ public final class FeetUpRooms {
         furniture(l,b,-2,0,-5,HouseholdFurnitureBlock.Kind.KITCHEN_STOOL,Direction.EAST);for(int x=-1;x<=0;x++)set(l,b,x,0,-5,HouseholdFurnitureBlock.table(x,-5,-1,-5,0,-5));
         furniture(l,b,1,0,-5,HouseholdFurnitureBlock.Kind.KITCHEN_STOOL,Direction.WEST);furniture(l,b,2,0,-5,HouseholdFurnitureBlock.Kind.KITCHEN_STOOL,Direction.WEST);
         set(l,b,RULES,FeetUpBlock.of(RULES_PAGE,Direction.SOUTH));
-        NovelRooms.door(l,b.offset(PARLOUR_DOOR),Direction.EAST,Blocks.DARK_OAK_DOOR,false);
+        NovelRooms.door(l,b.offset(PARLOUR_DOOR),Direction.EAST,Blocks.DARK_OAK_DOOR,false);LabyrinthBuilder.sill(l,b.offset(PARLOUR_DOOR),Direction.EAST);
         // The front room: boards, the chimney breast with the fire in it, the mantel over it, the bookcases, the seats.
         box(l,b,WEST_X0,0,FRONT_Z0,WEST_X1,4,0,Blocks.AIR);box(l,b,WEST_X0,-1,FRONT_Z0,WEST_X1,-1,0,mat("floor"));
         arch(l,b,-3,0,-5,-3,-4);

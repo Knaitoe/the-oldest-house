@@ -358,6 +358,9 @@ public final class MovieNight {
             s.fill(x,-12,z,x,floor-1,z,Blocks.CLAY);s.set(x,floor,z,edge<4?Blocks.SAND:Blocks.CLAY);s.fill(x,floor+1,z,x,-1,z,Blocks.WATER);
         }
         shoreline(s);woods(s);beach(s);dock(s);screen(s);barge(s);pier(s);hut(s);
+        var pines=new LandsEdge.Growth(Blocks.SPRUCE_LEAVES,Blocks.SPRUCE_LEAVES,.9,3,false);
+        for(int x:new int[]{r.minX(),r.maxX()})LandsEdge.grow(l,b,x,0,x,-11,x<0?Direction.EAST:Direction.WEST,0,pines);
+        LandsEdge.grow(l,b,r.minX(),0,-8,0,Direction.NORTH,0,pines);LandsEdge.grow(l,b,8,0,r.maxX(),0,Direction.NORTH,0,pines);
     }
     /**
      * 0.4.278: how high a column's ground stands above the beach: level on the beach, on the shore round the water and along the
@@ -365,7 +368,12 @@ public final class MovieNight {
      * edge.
      */
     static int bank(int x,int z){
-        if(z>=-11||coveRim(x,z))return 0;
+        if(coveRim(x,z))return 0;
+        // 0.4.836: the beach runs up into a low dune at its sides and behind the gate; it had stopped flat against the sky.
+        if(z>=-11){
+            double side=Math.abs(x)-32.5+1.6*LakeHouseShore.drift(x,z,4,221),back=Math.min(Math.abs(x)-10,z+2.2+1.5*LakeHouseShore.drift(x,z,5,222));
+            return (int)Math.max(0,Math.min(3,Math.max(side,back)));
+        }
         double d=Math.max(Math.abs(x)-30,-76-z);if(d<=0)return 0;
         double h=Math.min(7,d*.9+d*d*.09);
         if(z<-72){double c=(Math.abs(x)-7)/4.0;if(c<1)h*=Math.max(0,c);}

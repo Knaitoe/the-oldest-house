@@ -210,7 +210,7 @@ final class BorrascaDressing {
         // The steeple: a square tower on the street end, the door at its foot facing the street, a spire.
         int tx0=x0-3,tx1=x0-1,tz0=-63,tz1=-65;
         for(int x=tx0;x<=tx1;x++)for(int z=tz1;z<=tz0;z++){set(l,b,x,-1,z,Blocks.STONE_BRICKS);if(x!=tx0&&x!=tx1&&z!=tz0&&z!=tz1)continue;box(l,b,x,0,z,x,10,z,Blocks.WHITE_CONCRETE);}
-        box(l,b,tx0+1,0,tz1+1,tx0+1,9,tz1+1,AIR);box(l,b,tx1,0,tz1+1,x0,2,tz1+1,AIR);set(l,b,x0-1,-1,tz1+1,Blocks.OAK_PLANKS);
+        box(l,b,tx0+1,0,tz1+1,tx0+1,9,tz1+1,AIR);box(l,b,tx1,0,tz1+1,x0,2,tz1+1,AIR);box(l,b,x0-1,-1,tz1+1,x0,-1,tz1+1,Blocks.OAK_PLANKS); // 0.4.836: through both walls
         set(l,b,tx0+1,10,tz1+1,Blocks.DARK_OAK_PLANKS);
         NovelRooms.door(l,b.offset(tx0,0,tz1+1),Direction.WEST,Blocks.DARK_OAK_DOOR,false);
         for(int z=tz1;z<=tz0;z++)box(l,b,tx0,7,z,tx1,8,z,Blocks.WHITE_CONCRETE);box(l,b,tx0+1,7,tz1+1,tx0+1,8,tz1+1,AIR);

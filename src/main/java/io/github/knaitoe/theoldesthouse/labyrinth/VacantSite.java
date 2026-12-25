@@ -101,6 +101,8 @@ public final class VacantSite {
         box(l,b,-5,GROUND-1,-8,7,GROUND-1,-6,mat("lino"));box(l,b,-5,-1,-8,7,-1,-6,plaster);
         box(l,b,-5,-1,-3,2,-1,-1,mat("stair_carpet"));box(l,b,-5,4,-3,2,4,-1,plaster);
         box(l,b,-2,-1,-17,7,-1,-6,mat("boards"));box(l,b,1,-1,-9,3,-1,-7,mat("boards_new"));box(l,b,-2,4,-17,7,4,-6,plaster);
+        // 0.4.836: the boards run on under the flat's door in its double wall, where plaster and paper had been stepped on.
+        box(l,b,0,-1,-5,0,-1,-4,mat("boards"));
         // The rooms.
         box(l,b,-5,GROUND,-8,7,GROUND+3,-6,air);
         box(l,b,-5,0,-3,2,3,-1,air);
@@ -119,7 +121,7 @@ public final class VacantSite {
         door(l,b,0,0,-4,Blocks.OAK_DOOR,Direction.NORTH,true);set(l,b,0,0,-5,air);set(l,b,0,1,-5,air);
         // The building's front, brick on the street, the front door open onto the pavement, the flat's windows above.
         box(l,b,8,GROUND-1,-18,8,7,0,brick);
-        door(l,b,8,GROUND,-7,Blocks.OAK_DOOR,Direction.EAST,true);
+        door(l,b,8,GROUND,-7,Blocks.OAK_DOOR,Direction.EAST,true);LabyrinthBuilder.sill(l,b.offset(8,GROUND,-7),Direction.WEST);
         // 0.4.240 (the scene looked at in play): the living room's first window is straight over the van, seen from the pavement only
         // by looking up and from across the street not at all; a second window past the van's end shows the room lit, then dark.
         for(int y=1;y<=2;y++)for(int z:new int[]{-8,-9,-11,-14,-15})set(l,b,8,y,z,Blocks.GLASS_PANE.defaultBlockState());

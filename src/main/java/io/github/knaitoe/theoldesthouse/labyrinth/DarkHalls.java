@@ -81,7 +81,9 @@ public final class DarkHalls {
     private static void fill(ServerLevel l,BlockPos b,int x0,int y0,int z0,int x1,int y1,int z1,BlockState s){NovelRooms.box(l,b,x0,y0,z0,x1,y1,z1,s);}
     /** A column of passage: floor, air up to a ceiling height, the ceiling. */
     private static void column(ServerLevel l,BlockPos b,int x,int z,int floorY,int height){
-        set(l,b,x,floorY-1,z,floor());for(int y=floorY;y<floorY+height;y++)set(l,b,x,y,z,AIR);set(l,b,x,floorY+height,z,ceiling());
+        set(l,b,x,floorY-1,z,floor());for(int y=floorY;y<floorY+height;y++)set(l,b,x,y,z,AIR);
+        // 0.4.836: the spiral goes under itself: what is the floor of the turn above stays a floor.
+        if(!BuildBlocks.state(l,b.offset(x,floorY+height,z)).equals(floor()))set(l,b,x,floorY+height,z,ceiling());
     }
     public static void build(ServerLevel l,BlockPos b,LabyrinthPlace place){
         var box=place.room();fill(l,b,box.minX(),box.minY(),box.minZ(),box.maxX(),box.maxY(),Math.min(box.maxZ(),0),ash());

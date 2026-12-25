@@ -368,7 +368,7 @@ public final class OffSeasonTests {
                 h.assertTrue(OffSeasonBlock.is(at(f,r.washstand().above()),OffSeasonBlock.Kind.MIRROR),"a mirror over the washstand in room "+r.n());
             }
             for(var c:List.of(new BlockPos(0,2,-3),new BlockPos(-6,2,-8),new BlockPos(6,2,-8)))h.assertTrue(OffSeasonBlock.is(at(f,c),OffSeasonBlock.Kind.PENDANT)&&at(f,c).getLightEmission(l,b.offset(c))==12,"a pendant lit at "+c);
-            h.assertTrue(at(f,new BlockPos(-3,0,-5)).is(OffSeasonRegistry.TREADS.get())&&at(f,new BlockPos(0,0,1)).is(OffSeasonRegistry.FRONT_DOOR.get()),"the stair in the hall, and the front door");
+            h.assertTrue(OffSeasonBlock.is(at(f,new BlockPos(-3,0,-6)),OffSeasonBlock.Kind.WARDROBE)&&stage(f,new BlockPos(-3,1,-6))==1&&OffSeasonBlock.is(at(f,new BlockPos(-3,0,-5)),OffSeasonBlock.Kind.CHAIR)&&at(f,new BlockPos(0,0,1)).is(OffSeasonRegistry.FRONT_DOOR.get()),"the linen press and a chair in the hall, where three steps had gone up into the ceiling, and the front door");
             h.assertTrue((f.data().door(OnwardDoors.id(P))!=null||OnwardDoors.install(l,b,P))&&at(f,GuestSite.ONWARD).is(OffSeasonRegistry.BACK_DOOR.get()),"the back door is the way on");
             var borrowed=new HashSet<net.minecraft.world.level.block.Block>(List.of(Blocks.GLASS_PANE,Blocks.LANTERN,Blocks.SPRUCE_DOOR,Blocks.STONE_BRICKS,Blocks.SAND,ColdRegistry.TREADS.get(),ColdRegistry.FITTING.get()));
             for(var m:ColdRegistry.MATERIAL_NAMES)borrowed.add(ColdRegistry.material(m));

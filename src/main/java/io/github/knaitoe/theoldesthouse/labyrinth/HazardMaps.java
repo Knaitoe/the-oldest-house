@@ -52,7 +52,10 @@ public final class HazardMaps {
         for(var at:sensors(b)){BuildBlocks.set(l,at,Blocks.SCULK_SENSOR.defaultBlockState(),F);BuildBlocks.set(l,at.above(),HazardBlock.of(SCULK_BOARDS),F);}
         for(int z=-5;z>=-37;z-=6)lamp(l,b,0,underCeiling(p),z);
     }
-    private static void maze(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,HazardBlock.of(MAZE_PANEL));box(l,b,-12,0,-27,12,3,-3,HazardBlock.of(MAZE_PANEL));
+    private static void maze(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,HazardBlock.of(MAZE_PANEL));
+        // 0.4.836: the whole hollow is filled and the maze is cut from it. It had stood in the middle of an open room, a block under the ceiling:
+        // one could walk round it from the way in to the way out.
+        box(l,b,-15,0,-34,15,4,-1,HazardBlock.of(MAZE_PANEL));
         for(int n=0;n<36;n++){var c=HazardMaze.cell(n);box(l,b,c.getX()-1,0,c.getZ()-1,c.getX()+1,2,c.getZ()+1,AIR);if(n%7==0)lamp(l,b,c.getX(),3,c.getZ());}
         long mask=HazardMaze.initialMask(b.asLong());for(int i=0;i<HazardMaze.EDGES.size();i++)if((mask&(1L<<i))!=0)for(var at:HazardMaze.EDGES.get(i).cells())BuildBlocks.set(l,b.offset(at),AIR,F);
         box(l,b,-1,0,-3,3,2,-1,AIR);box(l,b,1,0,-34,3,2,-27,AIR);
@@ -78,7 +81,7 @@ public final class HazardMaps {
         for(int z=-2;z>=-32;z-=10)lamp(l,b,MIRROR_LAMP_X,4,z);
         for(int z=-10;z>=-30;z-=10)set(l,b,6,0,z,Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.EAST));
     }
-    private static void weight(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,HazardBlock.of(PIT_STONE));box(l,b,-6,0,-22,6,4,-22,WALL);box(l,b,-1,0,-22,1,2,-22,AIR);
+    private static void weight(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,HazardBlock.of(PIT_STONE));box(l,b,-6,0,-22,6,underCeiling(p),-22,HazardBlock.of(PIT_STONE));box(l,b,-1,0,-22,1,2,-22,AIR);
         for(int z=-5;z>=-19;z-=4)for(int x=-1;x<=1;x++)set(l,b,x,0,z,Blocks.STONE_BRICK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.BOTTOM));
         box(l,b,-5,-1,-34,5,-1,-27,AIR);box(l,b,-5,-2,-34,5,-2,-27,AIR);box(l,b,-5,-3,-34,5,-3,-27,HazardBlock.of(NET));
         // A permanent low route climbs out beside either wall after the net catches a jump.
@@ -86,8 +89,8 @@ public final class HazardMaps {
         lamp(l,b,0,underCeiling(p),-10);lamp(l,b,0,underCeiling(p),-38);
     }
     private static void nested(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,HazardBlock.of(PARLOUR_WALL));
-        for(int r=0;r<4;r++){int z=-5-r*9;set(l,b,-4,0,z,Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.WEST));set(l,b,4,0,z,Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.EAST));set(l,b,3,0,z-2,Blocks.DARK_OAK_FENCE.defaultBlockState());set(l,b,3,1,z-2,Blocks.DARK_OAK_PRESSURE_PLATE.defaultBlockState());lamp(l,b,0,underCeiling(p),z);if(r<3){int wall=z-4;box(l,b,-6,0,wall,6,5,wall,HazardBlock.of(PARLOUR_WALL));if(r==0)box(l,b,0,0,wall,0,1,wall,AIR);else set(l,b,0,0,wall,HazardBlock.of(NARROW_ARCH).setValue(HazardBlock.STAGE,r==2?1:0));}}
-        box(l,b,-6,0,-39,6,5,-39,HazardBlock.of(PARLOUR_WALL));set(l,b,0,0,-39,HazardBlock.of(SKIRT_GAP));
+        for(int r=0;r<4;r++){int z=-5-r*9;set(l,b,-4,0,z,Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.WEST));set(l,b,4,0,z,Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.EAST));set(l,b,3,0,z-2,Blocks.DARK_OAK_FENCE.defaultBlockState());set(l,b,3,1,z-2,Blocks.DARK_OAK_PRESSURE_PLATE.defaultBlockState());lamp(l,b,0,underCeiling(p),z);if(r<3){int wall=z-4;box(l,b,-6,0,wall,6,underCeiling(p),wall,HazardBlock.of(PARLOUR_WALL));if(r==0)box(l,b,0,0,wall,0,1,wall,AIR);else set(l,b,0,0,wall,HazardBlock.of(NARROW_ARCH).setValue(HazardBlock.STAGE,r==2?1:0));}}
+        box(l,b,-6,0,-39,6,underCeiling(p),-39,HazardBlock.of(PARLOUR_WALL));set(l,b,0,0,-39,HazardBlock.of(SKIRT_GAP));
     }
     public static BlockPos landing(int i){return new BlockPos(0,i*2,-3-i*6);}
     private static void counting(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,HazardBlock.of(PARLOUR_WALL));
@@ -128,13 +131,15 @@ public final class HazardMaps {
         for(var at:pressureRoute())box(l,b,at.getX()-1,0,at.getZ()-1,at.getX()+1,3,at.getZ()+1,AIR);
         box(l,b,-19,0,-15,-19,3,-13,HazardBlock.of(PRESSURE_PANEL)); // 0.4.827: the wall the way on stands in, which the last step had cut away
         lamp(l,b,0,3,-4);lamp(l,b,-16,3,-14);}
-    private static void receding(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,HazardBlock.of(PRESSURE_PANEL));for(int z=-6;z>=-62;z-=8)lamp(l,b,0,4,z);box(l,b,-2,0,-34,2,3,-34,WALL);}
-    private static void sconce(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,Blocks.GRAY_TERRACOTTA.defaultBlockState());box(l,b,-1,0,-25,1,3,-12,Blocks.DEEPSLATE_BRICKS.defaultBlockState());set(l,b,-8,2,-7,HazardBlock.of(SCONCE));}
+    private static void receding(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,HazardBlock.of(PRESSURE_PANEL));
+        // 0.4.836: the ceiling comes down to the top of the end that recedes, the lamps let into it; the end had stopped a block short of it.
+        box(l,b,-2,4,-65,2,4,-1,HazardBlock.of(PRESSURE_PANEL));for(int z=-6;z>=-62;z-=8)lamp(l,b,0,4,z);box(l,b,-2,0,-34,2,3,-34,WALL);}
+    private static void sconce(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,Blocks.GRAY_TERRACOTTA.defaultBlockState());box(l,b,-1,0,-25,1,underCeiling(p),-12,Blocks.DEEPSLATE_BRICKS.defaultBlockState());set(l,b,-8,2,-7,HazardBlock.of(SCONCE));}
     private static void threshold(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,WALL);lamp(l,b,0,underCeiling(p),-11);}
     public static int missingRoom(BlockPos b){return Math.floorMod(Long.hashCode(b.asLong()^0x534556454eL),3);}
     private static void duplicates(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,HazardBlock.of(PARLOUR_WALL));int missing=missingRoom(b);
         for(int i=0;i<3;i++){int z=-9-i*14;for(int x:new int[]{-4,4})set(l,b,x,0,z,Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,x<0?Direction.WEST:Direction.EAST));set(l,b,-5,0,z-3,Blocks.POTTED_FERN.defaultBlockState());if(i!=missing)set(l,b,5,0,z-4,LiteraryRegistry.PROP.get().defaultBlockState().setValue(LiteraryPropBlock.KIND,LiteraryPropBlock.Kind.CLOCK));lamp(l,b,0,underCeiling(p),z);
-            if(i<2){box(l,b,-6,0,z-7,6,4,z-7,HazardBlock.of(PARLOUR_WALL));box(l,b,-1,0,z-7,1,2,z-7,AIR);}}
+            if(i<2){box(l,b,-6,0,z-7,6,underCeiling(p),z-7,HazardBlock.of(PARLOUR_WALL));box(l,b,-1,0,z-7,1,2,z-7,AIR);}}
     }
     private static void gravity(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,HazardBlock.of(DRIFT_TILE));box(l,b,-11,-1,-26,11,-1,-3,AIR);box(l,b,-11,-2,-26,11,-2,-3,AIR);box(l,b,-11,-3,-26,11,-3,-3,FLOOR);
         box(l,b,-1,-1,-28,1,-1,-1,FLOOR);box(l,b,-11,-1,-15,11,-1,-13,FLOOR);

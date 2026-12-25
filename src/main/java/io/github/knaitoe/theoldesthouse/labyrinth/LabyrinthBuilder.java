@@ -873,6 +873,7 @@ public final class LabyrinthBuilder {
         BuildBlocks.set(level,base.offset(-4, 0, -10), stairs(Blocks.STONE_STAIRS, Direction.WEST), FLAGS);
         entrance(level, base, LabyrinthDomestic.WALL, LabyrinthDomestic.FLOOR, LabyrinthDomestic.CEILING);
         LabyrinthDomestic.decorateJunction(level, base);
+        HallFinish.crossing(level, base);
         doors(level, base, LabyrinthPlace.JUNCTION);
     }
 
@@ -943,7 +944,8 @@ public final class LabyrinthBuilder {
                             : y == 4 ? ceiling
                             : wall;
                     if (z == 1) {
-                        state = wall;
+                        // Trodden earth is a little lower than a block and holds no door: the threshold is of the wall there.
+                        state = x == 0 && y == -1 && floor.isFaceSturdy(level, base, Direction.UP) ? floor : wall;
                     }
                     if(level.dimension().equals(HouseDimensions.OUTSIDE))state=ScenePlaytestRepairs.arrivalSkin(new BlockPos(x,y,z),state);
                     BuildBlocks.set(level,base.offset(x, y, z), state, FLAGS);
@@ -953,6 +955,45 @@ public final class LabyrinthBuilder {
         for (int z = 6; z <= vestibule.maxZ(); z += 8) {
             hangLantern(level, base.offset(0, 3, z), !floor.equals(LabyrinthDomestic.FLOOR));
         }
+        threshold(level, base);
+    }
+
+    /** The floor behind the entry door, from side to side where the opening in the room's own wall is wider than the door. */
+    private static void threshold(ServerLevel level, BlockPos base) {
+        int west = 0, east = 0;
+        while (west < 4 && BuildBlocks.state(level, base.offset(-west - 1, 0, 0)).isAir()) west++;
+        while (east < 4 && BuildBlocks.state(level, base.offset(east + 1, 0, 0)).isAir()) east++;
+        BlockPos inside = base.north();
+        boolean wider = BuildBlocks.state(level, inside.offset(-west - 1, 0, 0)).isAir() || BuildBlocks.state(level, inside.offset(east + 1, 0, 0)).isAir();
+        if (west < 4 && east < 4 && wider) sill(level, base.offset(-west, 0, 0), base.offset(east, 0, 0), Direction.NORTH);
+        else sill(level, base, Direction.NORTH);
+    }
+
+    /**
+     * 0.4.836: a doorway is cut out of a wall, and the wall had stayed lying under it: nearly every door of the House was stepped
+     * through over a block of wallpaper, plaster or siding. What lies there is the floor of the room it opens on.
+     */
+    static void sill(ServerLevel level, BlockPos doorway, Direction room) {
+        BlockPos under = doorway.below();
+        BlockState laid = BuildBlocks.state(level, under);
+        boolean wall = false;
+        for (Direction side : new Direction[]{room.getClockWise(), room.getCounterClockWise()}) for (int y = 0; y <= 2; y++)
+            wall |= BuildBlocks.state(level, under.relative(side).above(y)).is(laid.getBlock());
+        if (!wall) return;
+        for (Direction way : new Direction[]{room, room.getOpposite()}) {
+            BlockPos beside = under.relative(way);
+            BlockState floor = BuildBlocks.state(level, beside);
+            if (floor.is(laid.getBlock())) return;
+            // A half step, water or the clay a place is cut from is no floor to go by: then the one on the other side.
+            if (floor.is(SOLID.getBlock()) || floor.hasBlockEntity() || !floor.isCollisionShapeFullBlock(level, beside)) continue;
+            BuildBlocks.set(level, under, floor, FLAGS);
+            return;
+        }
+    }
+
+    /** The same for an opening of more than one block, from one side of it to the other. */
+    static void sill(ServerLevel level, BlockPos from, BlockPos to, Direction room) {
+        for (BlockPos at : BlockPos.betweenClosed(from, to)) sill(level, at.immutable(), room);
     }
 
     static void doors(ServerLevel level, BlockPos base, LabyrinthPlace place) {
@@ -960,6 +1001,7 @@ public final class LabyrinthBuilder {
         for (LabyrinthPlace.DoorSpec spec : place.doors()) {
             if (OnwardDoors.isOnward(spec)) continue;
             placeDoor(level, base.offset(spec.rel()), spec.facing(), block);
+            sill(level, base.offset(spec.rel()), spec.facing());
         }
     }
 

@@ -411,7 +411,7 @@ public final class FallowSite {
         for(int z:new int[]{-5,-11,-12})set(l,b,TRAILER_E,2,z,fit(FallowBlock.Kind.TRAILER,Direction.EAST,0));
         for(int z:new int[]{-5,-9,-12})set(l,b,TRAILER_W,2,z,fit(FallowBlock.Kind.TRAILER,Direction.WEST,0));
         set(l,b,TRAILER_W+1,2,TRAILER_S,fit(FallowBlock.Kind.TRAILER,Direction.SOUTH,0));set(l,b,TRAILER_W+2,2,TRAILER_N,fit(FallowBlock.Kind.TRAILER,Direction.NORTH,0));
-        door(l,b,TRAILER_DOOR,Direction.EAST);
+        door(l,b,TRAILER_DOOR,Direction.EAST);LabyrinthBuilder.sill(l,b.offset(TRAILER_DOOR),Direction.WEST);
         set(l,b,TRAILER_E+1,0,TRAILER_DOOR.getZ(),fit(FallowBlock.Kind.TRAILER,Direction.EAST,3));
         set(l,b,(TRAILER_W+TRAILER_E)/2,0,TRAILER_N-1,fit(FallowBlock.Kind.TRAILER,Direction.NORTH,1));
         set(l,b,TRAILER_E+1,0,-4,fit(FallowBlock.Kind.TRAILER,Direction.EAST,2));

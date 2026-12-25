@@ -89,6 +89,7 @@ public final class PolaroidSite {
         box(l,b,-4,-1,-4,4,-1,-1,Blocks.SPRUCE_PLANKS.defaultBlockState());
         var fence=Blocks.SPRUCE_FENCE.defaultBlockState();
         for(int x=-4;x<=4;x++)if(Math.abs(x)>=2)set(l,b,x,0,-5,fence);
+        set(l,b,TAG1.north(),Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState()); // 0.4.836: what the first tag is tied to; it had hung clear of the thin rail
         for(int z=-1;z>=-5;z--){set(l,b,-5,0,z,fence);set(l,b,5,0,z,fence);}
         for(int x:new int[]{-5,5})for(int y=1;y<=2;y++)set(l,b,x,y,-5,fence);
         box(l,b,-5,3,-5,5,3,-1,Blocks.SPRUCE_SLAB.defaultBlockState());
@@ -178,7 +179,7 @@ public final class PolaroidSite {
         set(l,b,-12,2,-64,Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,Direction.SOUTH));
         box(l,b,-14,7,-66,-9,7,-63,wall);
         // The lobby: a low ceiling under the booth, the concession counter, posters.
-        box(l,b,-7,7,-71,14,7,-63,wall);
+        box(l,b,-14,7,-71,14,7,-63,wall);
         for(int x=2;x<=8;x++)set(l,b,x,3,-67,fit(PolaroidBlock.Kind.COUNTER,Direction.SOUTH));
         set(l,b,TAG3,fit(PolaroidBlock.Kind.TAG,Direction.NORTH));
         for(int x:new int[]{-5,10,13})set(l,b,x,4,-63,fit(PolaroidBlock.Kind.POSTER,Direction.NORTH));
@@ -199,7 +200,7 @@ public final class PolaroidSite {
         for(int x=-9;x<=9;x++)for(int y=5;y<=11;y++)set(l,b,x,y,CINEMA_Z0,fit(PolaroidBlock.Kind.SCREEN,Direction.SOUTH,0));
         // The fire exit beside the screen, its sign over it; locked until the power goes.
         set(l,b,14,3,FIRE_EXIT.getZ(),AIR);set(l,b,14,4,FIRE_EXIT.getZ(),AIR);
-        door(l,b,FIRE_EXIT.getX(),FIRE_EXIT.getZ(),Direction.EAST,Blocks.IRON_DOOR);
+        door(l,b,FIRE_EXIT.getX(),FIRE_EXIT.getZ(),Direction.EAST,Blocks.IRON_DOOR);LabyrinthBuilder.sill(l,b.offset(FIRE_EXIT),Direction.WEST);
         set(l,b,EXIT_SIGN,fit(PolaroidBlock.Kind.EXIT_SIGN,Direction.WEST,0));
         // The alley out of the fire exit, north between brick walls to the trees.
         box(l,b,16,2,-103,20,2,-96,Blocks.STONE.defaultBlockState());box(l,b,16,3,-103,20,6,-96,AIR);

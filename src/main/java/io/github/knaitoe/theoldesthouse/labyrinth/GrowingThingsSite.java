@@ -97,6 +97,20 @@ public final class GrowingThingsSite {
         house(l,b);
         yard(l,b);
         living(l,b);
+        ends(l,b);
+    }
+    /**
+     * 0.4.836: what closes the block at its two ends, where the alley, the lawns and the street had run out into open sky: a garage standing
+     * across the alley, boards along the last lawns, and across the street the side of the next house, so that both turn out of sight.
+     */
+    static void ends(ServerLevel l,BlockPos b){
+        for(int x:new int[]{WEST,EAST}){
+            box(l,b,x,-1,ALLEY_N,x,3,0,Blocks.BRICKS.defaultBlockState());box(l,b,x,4,ALLEY_N,x,4,0,Blocks.BRICK_SLAB.defaultBlockState());
+            for(int z=FENCE_Z;z>HOUSE_S;z--)for(int y=0;y<=1;y++)if(BuildBlocks.state(l,b.offset(x,y,z)).canBeReplaced())set(l,b,x,y,z,Blocks.SPRUCE_PLANKS.defaultBlockState());
+            box(l,b,x,-1,-56,x,0,HOUSE_N-1,Blocks.STONE_BRICKS.defaultBlockState());box(l,b,x,1,-56,x,8,HOUSE_N-1,clapboard());box(l,b,x,9,-56,x,9,HOUSE_N-1,Blocks.DARK_OAK_SLAB.defaultBlockState());
+            // Dark rooms behind its windows: the wall is one block thick, and the sky stood in them.
+            for(int z:new int[]{-51,-54})for(int y:new int[]{2,6}){set(l,b,x,y,z,Blocks.GLASS_PANE.defaultBlockState());set(l,b,x+Integer.signum(x),y,z,Blocks.BLACK_CONCRETE.defaultBlockState());}
+        }
     }
     static void alley(ServerLevel l,BlockPos b){
         var rnd=new Random(3640);

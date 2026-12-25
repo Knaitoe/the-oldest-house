@@ -117,7 +117,7 @@ public final class KeptSite {
         box(l,b,WEST,-2,NORTH,EAST,TOP,0,mat("casing"));
         corridor(l,b);cave(l,b);jungle(l,b);hall(l,b);cells(l,b);
         // The three doorways along the walk, each three wide and three high.
-        for(int z:new int[]{CORRIDOR_N-1,CAVE_N-1,JUNGLE_N-1})box(l,b,-1,0,z,1,2,z,AIR);
+        for(int z:new int[]{CORRIDOR_N-1,CAVE_N-1,JUNGLE_N-1}){box(l,b,-1,0,z,1,2,z,AIR);LabyrinthBuilder.sill(l,b.offset(-1,0,z),b.offset(1,0,z),Direction.NORTH);}
     }
 
     static void corridor(ServerLevel l,BlockPos b){
@@ -212,7 +212,7 @@ public final class KeptSite {
             int x0=side<0?-21:16,x1=side<0?-16:21;
             box(l,b,side<0?-22:16,-1,d.getZ()-2,side<0?-16:22,4,d.getZ()+2,mat("glare"));
             box(l,b,x0,0,d.getZ()-1,x1,3,d.getZ()+1,AIR);
-            door(l,b,i,false);
+            door(l,b,i,false);LabyrinthBuilder.sill(l,b.offset(d),side<0?Direction.EAST:Direction.WEST);
         }
     }
     /** A cell's iron door, shut or open, facing into the hall. */

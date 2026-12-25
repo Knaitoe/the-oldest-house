@@ -139,6 +139,8 @@ public final class TruantService {
             if(i>0)for(int x=-1;x<=1;x++)set(l,b,x,i-1,z,Blocks.POLISHED_ANDESITE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.NORTH));
         }
         floor(l,b,-1,-9,1,-10,LANDING);
+        // 0.4.836: the last tread, let into the landing beside the brake; the stair had ended a whole block under it.
+        for(int x=-1;x<=0;x++)set(l,b,x,LANDING-1,-9,Blocks.POLISHED_ANDESITE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.NORTH));
         box(l,b,SHAFT_X0,BOTTOM,SHAFT_Z1,SHAFT_X1,LANDING+2,SHAFT_Z0,air());
         floor(l,b,-1,-14,1,-15,0);
         set(l,b,LEDGE,air());set(l,b,LEDGE.above(),air());set(l,b,LEDGE.below(),floor);

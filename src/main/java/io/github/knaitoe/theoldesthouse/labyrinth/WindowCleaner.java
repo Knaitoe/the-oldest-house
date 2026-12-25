@@ -139,6 +139,8 @@ public final class WindowCleaner {
         for(int x=2;x<=13;x++){int top=x-2;for(int z=-12;z>=-13;z--){fill(l,b,x,top,z,x,top+2,z,air());if(x>=3)set(l,b,x,top-1,z,Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.EAST));}}
         for(int x=3;x<=7;x++)set(l,b,x,x-1,-11,Blocks.GLASS_PANE.defaultBlockState());
         set(l,b,5,5,-13,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));set(l,b,10,10,-13,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
+        // 0.4.836: boards under the casement and at the stair's foot, where the corridor's plaster had lain.
+        for(int z:new int[]{-6,-12,-13})set(l,b,2,-1,z,boards);
         // The landing at the top and the plant room's door.
         fill(l,b,13,10,-11,14,10,-11,concrete);fill(l,b,14,10,-13,14,10,-12,concrete);fill(l,b,13,11,-11,14,13,-11,air());fill(l,b,14,11,-13,14,13,-12,air());
         // The plant room: smooth stone, its big window on the well, the winch by it, a lamp.
@@ -150,8 +152,8 @@ public final class WindowCleaner {
         set(l,b,11,16,-6,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
         set(l,b,13,11,-3,Blocks.BARREL.defaultBlockState());
         // The lobby behind the inner door, and the staff door on its far side.
-        fill(l,b,14,10,-8,17,14,-4,plaster);fill(l,b,15,11,-7,16,13,-5,air());
-        staff(l,b,INNER_DOOR,Direction.WEST,solved);
+        fill(l,b,14,10,-8,17,14,-4,plaster);fill(l,b,15,11,-7,16,13,-5,air());fill(l,b,15,10,-7,16,10,-5,boards);
+        staff(l,b,INNER_DOOR,Direction.WEST,solved);LabyrinthBuilder.sill(l,b.offset(INNER_DOOR),Direction.EAST);
         set(l,b,16,13,-6,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
         LabyrinthBuilder.entrance(l,b,plaster,boards,plaster);
         LabyrinthBuilder.doors(l,b,PLACE);

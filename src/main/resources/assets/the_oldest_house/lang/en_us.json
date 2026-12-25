@@ -2480,6 +2480,8 @@
   "block.the_oldest_house.platform_car_body": "Train Body",
   "block.the_oldest_house.platform_car_stripe": "Train Stripe",
   "block.the_oldest_house.platform_car_floor": "Train Floor",
+  "block.the_oldest_house.platform_car_frame": "Train Underframe",
+  "block.the_oldest_house.platform_car_wheels": "Train Wheels",
   "block.the_oldest_house.platform_car_roof": "Train Roof",
   "block.the_oldest_house.platform_car_window": "Train Window",
   "block.the_oldest_house.collection_fitting": "Street Fitting",

@@ -106,6 +106,7 @@ public final class ColdSite {
         for(var d:DOORWAYS)box(l,b,d[0],d[1],d[2],d[3],d[4],d[5],AIR);
         var painted=new HashSet<BlockPos>();
         for(var a:AREAS)face(l,b,a,painted);
+        LabyrinthBuilder.sill(l,b.offset(-3,0,-6),W);LabyrinthBuilder.sill(l,b.offset(-1,5,-13),N); // 0.4.836: the kitchen's floor and the bedroom's
         stair(l,b);hall(l,b);kitchen(l,b);landing(l,b);bedroom(l,b);outside(l,b);
     }
     /** Whether a cell is open by the plan; the build is worked out from the plan, never read back from the world. */
@@ -138,7 +139,7 @@ public final class ColdSite {
             }
         }
         // Over the top tread the landing's floor carries on; the well is open above the treads.
-        for(int x=WELL.x0();x<=WELL.x1();x++)set(l,b,x,4,-9,mat("runner"));
+        for(int x=WELL.x0()-1;x<=WELL.x1();x++)set(l,b,x,4,-9,mat("runner"));
     }
     /** The narrow table by the door with the letter on it; the coats on their hooks on the east wall; the hall's bulb. */
     static void hall(ServerLevel l,BlockPos b){

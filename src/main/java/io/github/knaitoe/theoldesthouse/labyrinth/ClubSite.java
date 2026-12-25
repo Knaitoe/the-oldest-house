@@ -202,7 +202,7 @@ public final class ClubSite {
         box(l,b,6,-1,-10,X1,-1,Z1,tile());box(l,b,6,0,-10,X1,0,-10,fit(ClubBlock.Kind.COUNTER,Direction.SOUTH,0));set(l,b,7,0,-10,fit(ClubBlock.Kind.KITCHEN,Direction.SOUTH,0));
         set(l,b,12,0,-10,fit(ClubBlock.Kind.STOVE,Direction.SOUTH,0));set(l,b,12,2,-10,fit(ClubBlock.Kind.KITCHEN,Direction.SOUTH,3));set(l,b,12,3,-10,fit(ClubBlock.Kind.KITCHEN,Direction.SOUTH,3));
         set(l,b,12,0,-9,fit(ClubBlock.Kind.KITCHEN,Direction.WEST,1));set(l,b,12,1,-9,fit(ClubBlock.Kind.KITCHEN,Direction.WEST,2));
-        set(l,b,8,0,-9,fit(ClubBlock.Kind.KITCHEN,Direction.NORTH,4));set(l,b,6,1,-5,fit(ClubBlock.Kind.KITCHEN,Direction.EAST,5));
+        set(l,b,8,0,-9,fit(ClubBlock.Kind.KITCHEN,Direction.NORTH,4));set(l,b,PASS,pass());
         // The kitchen's wall above its partitions, to the ceiling, and the corner where its two runs meet.
         for(int y=0;y<HIGH;y++){if(y>=3){for(int z=-10;z<=-4;z++)set(l,b,5,y,z,fit(ClubBlock.Kind.PARTITION,Direction.EAST,paper(new BlockPos(5,y,z))));
             for(int x=6;x<=X1;x++)set(l,b,x,y,-11,fit(ClubBlock.Kind.PARTITION,Direction.SOUTH,paper(new BlockPos(x,y,-11))));}
@@ -212,12 +212,12 @@ public final class ClubSite {
             for(int x=6;x<=X1;x++)set(l,b,x,y,Z1+1,fit(ClubBlock.Kind.OUTWALL,Direction.NORTH,course(y)+4*var(new BlockPos(x,y,Z1+1))));}
         // The service door, the club's steel fire door, its push bar to the kitchen (GoodNightOut.swing opens and shuts it).
         set(l,b,SERVICE_DOOR,fit(ClubBlock.Kind.DOOR,Direction.WEST,2));set(l,b,SERVICE_DOOR.above(),fit(ClubBlock.Kind.DOOR,Direction.WEST,3));
-        set(l,b,SERVICE_DOOR.east(),AIR);set(l,b,SERVICE_DOOR.east().above(),AIR);
+        set(l,b,SERVICE_DOOR.east(),AIR);set(l,b,SERVICE_DOOR.east().above(),AIR);box(l,b,13,-1,-7,14,-1,-7,tile());
         // The lobby and the hall's double doorway.
         box(l,b,-3,-1,-3,3,4,0,PLASTER);box(l,b,-2,0,-2,2,3,-1,AIR);box(l,b,-2,-1,-2,2,-1,-1,fit(ClubBlock.Kind.FLOOR,Direction.NORTH,3));
         // The cell the House's door opens into.
         box(l,b,0,0,0,0,1,0,AIR);set(l,b,0,-1,0,floor());
-        box(l,b,-1,0,-3,1,2,-3,AIR);
+        box(l,b,-1,0,-3,1,2,-3,AIR);box(l,b,-1,-1,-3,1,-1,-3,fit(ClubBlock.Kind.FLOOR,Direction.NORTH,3));
         // The hall's side of the doorway wall is panelled like the rest of the room, the lobby's side plaster.
         for(int x=-3;x<=3;x++)for(int y=0;y<=4;y++)if(x<-1||x>1||y>2)set(l,b,x,y,-3,panel(Direction.NORTH,x,y,-3));
         // The lobby inside: the same panelling, a cornice under its tin ceiling, the House's door in the middle of its south wall.
@@ -274,6 +274,10 @@ public final class ClubSite {
         // December 15: the coats back on the hook the guests emptied, and no jacket left on the floor from an evening before.
         set(l,b,HOOKS,ClubBlock.of(ClubBlock.Kind.HOOKS,Direction.NORTH));set(l,b,SERVICE_DOOR,fit(ClubBlock.Kind.DOOR,Direction.WEST,2));set(l,b,SERVICE_DOOR.above(),fit(ClubBlock.Kind.DOOR,Direction.WEST,3));
         for(int x=X0;x<=LOT_X1;x++)for(int z=Z0;z<=Z1;z++)if(ClubBlock.is(l.getBlockState(b.offset(x,0,z)),ClubBlock.Kind.COAT))set(l,b,x,0,z,AIR);}
+    /** The kitchen's pass with its order tickets, and the partition it hangs on (0.4.836: it goes and comes back with that one). */
+    static final BlockPos PASS=new BlockPos(6,1,-5);
+    private static BlockState pass(){return fit(ClubBlock.Kind.KITCHEN,Direction.EAST,5);}
+    private static boolean holdsPass(Group g){return g.kind()==Kind.PARTITION&&g.cells().contains(PASS.west());}
     /** A group put back whole. */
     public static void restore(ServerLevel l,BlockPos b,int g){
         var gr=GROUPS.get(g);
@@ -291,10 +295,12 @@ public final class ClubSite {
             case DOOR->{set(l,b,gr.at(),fit(ClubBlock.Kind.DOOR,Direction.EAST,0));set(l,b,gr.at().above(),fit(ClubBlock.Kind.DOOR,Direction.EAST,1));set(l,b,gr.at().above(2),ClubBlock.of(ClubBlock.Kind.PARTITION,Direction.EAST,0,paper(gr.at().above(2))));}
         }
         if(gr.kind()==Kind.CRATE)for(var a:ASIDE)set(l,b,a,AIR);
+        if(holdsPass(gr))set(l,b,PASS,pass());
     }
     /** A group broken: what is left of it lies low, and nothing of it stands in anyone's way (the speakers stand, smashed in). */
     public static void breakGroup(ServerLevel l,BlockPos b,int g){
         var gr=GROUPS.get(g);var bottom=gr.at();int v=var(bottom);
+        if(holdsPass(gr))set(l,b,PASS,AIR);
         switch(gr.kind()){
             case TABLE->set(l,b,bottom,ClubBlock.of(ClubBlock.Kind.TABLE,gr.facing(),2,v));
             case CHAIR->set(l,b,bottom,ClubBlock.of(ClubBlock.Kind.CHAIR,gr.facing(),3,v));

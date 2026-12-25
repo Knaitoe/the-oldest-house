@@ -139,7 +139,7 @@ public final class SwimmerSite {
         set(l,b,-7,3,-4,SwimmerBlock.of(LAMP,Direction.NORTH));
         for(int x=-11;x<=-7;x++)for(int y=1;y<=2;y++)set(l,b,x,y,-9,Blocks.GLASS_PANE.defaultBlockState());
         // The corridor of lockers between the lobby and the hall.
-        set(l,b,0,0,-6,air);set(l,b,0,1,-6,air);
+        set(l,b,0,0,-6,air);set(l,b,0,1,-6,air);LabyrinthBuilder.sill(l,b.offset(0,0,-6),Direction.SOUTH);
         box(l,b,-4,0,-8,4,2,-7,air);box(l,b,-4,-1,-8,4,-1,-7,mat("lino"));box(l,b,-4,3,-8,4,3,-7,mat("wall_tile"));
         for(int x:new int[]{-4,-3,-2,2,3,4})for(int y=0;y<=1;y++)set(l,b,x,y,-8,SwimmerBlock.of(LOCKERS,Direction.SOUTH,x==3&&y==0?1:0));
         // The hall: tile walls with a band, the ceiling, and the deck.
@@ -147,7 +147,7 @@ public final class SwimmerSite {
         box(l,b,-HALL_X,-1,HALL_NORTH,HALL_X,-1,HALL_SOUTH,mat("deck"));box(l,b,-HALL_X,HALL_HIGH,HALL_NORTH,HALL_X,HALL_HIGH,HALL_SOUTH,mat("ceiling"));
         for(int x=-15;x<=15;x++)for(int y=0;y<HALL_HIGH;y++){set(l,b,x,y,HALL_NORTH-1,mat(y==2?"wall_band":"wall_tile"));if(x<-11||x>-7||y<1||y>2)set(l,b,x,y,HALL_SOUTH+1,mat(y==2?"wall_band":"wall_tile"));}
         for(int z=HALL_NORTH;z<=HALL_SOUTH;z++)for(int y=0;y<HALL_HIGH;y++){set(l,b,-15,y,z,mat(y==2?"wall_band":"wall_tile"));set(l,b,15,y,z,mat(y==2?"wall_band":"wall_tile"));}
-        set(l,b,0,0,HALL_SOUTH+1,air);set(l,b,0,1,HALL_SOUTH+1,air);
+        set(l,b,0,0,HALL_SOUTH+1,air);set(l,b,0,1,HALL_SOUTH+1,air);set(l,b,0,-1,HALL_SOUTH+1,mat("deck"));
         // The skylight over the middle of the pool: a square of night above the water.
         box(l,b,-3,HALL_HIGH,-27,3,HALL_HIGH,-21,Blocks.GLASS.defaultBlockState());box(l,b,-3,HALL_HIGH+1,-27,3,HALL_HIGH+1,-21,air);box(l,b,-3,HALL_HIGH+2,-27,3,HALL_HIGH+2,-21,Blocks.BLACK_CONCRETE.defaultBlockState());
         // The pool: tile walls and floor, the water, a dark lane line down the middle of each lane, and the ropes.

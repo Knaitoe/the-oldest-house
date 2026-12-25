@@ -161,7 +161,8 @@ public final class CornerTests {
      * 0.4.578 (the owner: the iron fence is improper, loose bars, no top rail, a gap above the base rail, grey bars against a black
      * gate). The fence was the game's iron bars set with their default state, so no bar joined the next. Every cell of it is the
      * street's own fitting now, three high, its stage the cell's height; a post stands at each side of the gate and at every third
-     * cell, the gate's head is the fence's top cell, the corner is one piece, and each leaf of the gate hangs from its own post.
+     * cell, the gate's head is the fence's top cell, and each leaf of the gate hangs from its own post. 0.4.836: the lot's two sides, which
+     * had been the same fence with open sky behind it, are the blank walls of the houses beside it, two stories high.
      */
     @GameTest(template="empty",batch="corner_iron",timeoutTicks=2400)
     public static void theLotsIronworkIsItsOwnAndStandsWhereItShould(GameTestHelper h){
@@ -182,8 +183,6 @@ public final class CornerTests {
                 for(int y=0;y<=2;y++){
                     var west=l.getBlockState(b.offset(gw-1,y,front));var east=l.getBlockState(b.offset(ge+1,y,front));
                     h.assertTrue(CornerBlock.is(west,CornerBlock.Kind.FENCE_POST)&&west.getValue(CornerBlock.FACING)==Direction.SOUTH&&CornerBlock.is(east,CornerBlock.Kind.FENCE_POST)&&east.getValue(CornerBlock.FACING)==Direction.NORTH,"a post at each side of the gate, each at the gate's edge of its cell, at height "+y+": "+west+" "+east);
-                    var corner=l.getBlockState(b.offset(CornerSite.LOT_E+1,y,front));
-                    h.assertTrue(CornerBlock.is(corner,CornerBlock.Kind.FENCE_CORNER)&&corner.getValue(CornerBlock.STAGE)==y,"the corner post at height "+y+": "+corner);
                 }
                 h.assertTrue(posts>=(CornerSite.LOT_E-CornerSite.LOT_W)/CornerSite.FENCE_POSTS,"a post at every third cell of the front: "+posts);
                 var leafW=l.getBlockState(b.offset(CornerSite.GATE_W));var leafE=l.getBlockState(b.offset(CornerSite.GATE_E));
@@ -193,14 +192,8 @@ public final class CornerTests {
                 h.assertTrue(openW.max(Direction.Axis.X)<.2&&openE.min(Direction.Axis.X)>.8,"open, the west leaf stands at the west post and the east leaf at the east: "+openW.bounds()+" "+openE.bounds());
                 var run=l.getBlockState(b.offset(CornerSite.LOT_W+1,0,front)).getCollisionShape(l,b.offset(CornerSite.LOT_W+1,0,front));
                 h.assertTrue(!run.isEmpty()&&run.max(Direction.Axis.Y)>1.4&&run.min(Direction.Axis.X)==0&&run.max(Direction.Axis.X)==1,"a cell of the fence stops a body from end to end and is too tall to jump: "+run.bounds());
-                int east=0,west=0;
-                for(int z=front-1;z>=CornerSite.HOUSE_N;z--)for(int y=0;y<=2;y++){
-                    var s=l.getBlockState(b.offset(CornerSite.LOT_E+1,y,z));
-                    h.assertTrue((CornerBlock.is(s,CornerBlock.Kind.FENCE)||CornerBlock.is(s,CornerBlock.Kind.FENCE_POST))&&s.getValue(CornerBlock.STAGE)==y&&s.getValue(CornerBlock.FACING).getAxis()==Direction.Axis.X,"the fence down the lot's east side at "+z+","+y+": "+s);east++;
-                    var w=l.getBlockState(b.offset(CornerSite.LOT_W-1,y,z));
-                    if(CornerBlock.fence(w)){h.assertTrue(w.getValue(CornerBlock.STAGE)==y&&w.getValue(CornerBlock.FACING).getAxis()==Direction.Axis.X,"the fence down the lot's west side at "+z+","+y+": "+w);west++;}
-                }
-                h.assertTrue(east>=60&&west>=24,"both sides of the lot are fenced: "+east+" cells east, "+west+" west");
+                for(int x:new int[]{CornerSite.LOT_W-1,CornerSite.LOT_E+1})for(int z=front-1;z>=CornerSite.HOUSE_N;z--)for(int y=0;y<=8;y++){
+                    var s=l.getBlockState(b.offset(x,y,z));h.assertTrue(s.isSolidRender(l,b.offset(x,y,z))||y>6&&!s.isAir(),"a neighbor's blank wall closes the lot at "+x+","+y+","+z+": "+s);}
                 int bars=0,rails=0,loose=0,fences=0;BlockPos first=null;var box=box(f);
                 for(var at:BlockPos.betweenClosed((int)box.minX,(int)box.minY,(int)box.minZ,(int)box.maxX,(int)box.maxY,(int)box.maxZ)){
                     var s=l.getBlockState(at);
@@ -213,7 +206,7 @@ public final class CornerTests {
                 }
                 h.assertTrue(bars==0,"none of the game's iron bars is left on the street: "+bars+", the first at "+first);
                 h.assertTrue(rails>=6&&rails%3==0&&loose==0,"every balcony has a rail three cells long, each cell of it on the ledge: "+rails+" cells, "+loose+" on nothing, the first at "+first);
-                h.assertTrue(fences>=east+west+3*(CornerSite.LOT_E-CornerSite.LOT_W),"the lot's fence is whole: "+fences+" cells");
+                h.assertTrue(fences==3*(CornerSite.LOT_E-CornerSite.LOT_W+1)-4,"the fence along the front is whole, but for the gate: "+fences+" cells");
                 var dog=l.getBlockState(b.offset(6,0,-34));var lying=dog.getShape(l,b.offset(6,0,-34));
                 h.assertTrue(CornerBlock.is(dog,CornerBlock.Kind.DOG)&&dog.getValue(CornerBlock.FACING)==Direction.NORTH,"the dog asleep on the pavement, its head up the street: "+dog);
                 h.assertTrue(lying.max(Direction.Axis.Y)<=.3&&lying.max(Direction.Axis.Z)-lying.min(Direction.Axis.Z)>.95&&lying.max(Direction.Axis.X)-lying.min(Direction.Axis.X)>.6,"it lies low, along the pavement and across a good part of it: "+lying.bounds());

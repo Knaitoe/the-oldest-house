@@ -127,6 +127,7 @@ public final class DeadAirTests {
         h.startSequence().thenExecute(()->{hold(f);var own=f.own(p,P);own.putBoolean("Tuned4_206",true);own.putBoolean("Crawled206",true);own.putInt("DishMask206",7);LiteraryVignettes.save(f.data(),p.getUUID(),P,own);visit(f,p,2,true);})
             .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&set(f).getInt("RunVisit")==3,"the third visit"))
             .thenExecute(()->{h.assertTrue(!f.out.getBlockState(b.offset(7,1,-2)).is(DeadAirRegistry.material("walnut"))&&f.out.getBlockState(b.offset(7,1,-3)).isAir(),"the basement's side walls are down to flats, gaps between");
+                for(int x:new int[]{-4,4})for(int z:new int[]{-4,-10})for(int y=5;y<=8;y++)h.assertTrue(f.out.getBlockState(b.offset(x,y,z)).is(net.minecraft.world.level.block.Blocks.CHAIN),"0.4.836: its lamps hang on chains now, not on nothing: "+x+","+y+","+z+" "+f.out.getBlockState(b.offset(x,y,z)));
                 h.assertTrue(DeadAirBlock.is(f.out.getBlockState(b.offset(DeadAirSet.TELEPROMPTER)),DeadAirBlock.Kind.TELEPROMPTER),"the teleprompter stands in the studio");
                 f.click(p,P,DeadAirSet.TELEPROMPTER);var own=f.own(p,P);basement(f,p);
                 h.assertTrue(own.getInt("Beat")==3&&own.getBoolean("Script206"),"reading the teleprompter finishes the third visit");

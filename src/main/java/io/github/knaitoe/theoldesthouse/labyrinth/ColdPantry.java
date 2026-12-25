@@ -107,7 +107,7 @@ public final class ColdPantry {
         set(l,b,THERMO_AT,fit(THERMO,Direction.SOUTH,0));
         set(l,b,0,3,-7,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
         // The cold store: its door, shelves of preserves, the marble table, the cake under its bell.
-        set(l,b,STORE_AT,fit(STORE_DOOR,Direction.SOUTH,0));set(l,b,STORE_AT.above(),fit(STORE_DOOR_TOP,Direction.SOUTH,0));
+        set(l,b,STORE_AT,fit(STORE_DOOR,Direction.SOUTH,0));set(l,b,STORE_AT.above(),fit(STORE_DOOR_TOP,Direction.SOUTH,0));LabyrinthBuilder.sill(l,b.offset(STORE_AT),Direction.SOUTH);
         for(int z=-14;z>=-18;z--){set(l,b,-5,1,z,slate);set(l,b,-5,2,z,z%2==0?Blocks.DECORATED_POT.defaultBlockState():Blocks.FLOWER_POT.defaultBlockState());}
         set(l,b,CAKE_AT.below(),Blocks.SMOOTH_QUARTZ.defaultBlockState());
         var room=room(s);int cake=Math.max(0,Math.min(2,room.getInt("Cake")));

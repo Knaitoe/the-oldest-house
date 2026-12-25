@@ -100,7 +100,7 @@ public final class TallGrassSite {
         edges(l,b,rnd);
         wagon(l,b);
         // The county's notice on its post at the shoulder, by the wagon's tail.
-        set(l,b,NOTICE.getX(),0,NOTICE.getZ(),DeerRoadBlock.of(DeerRoadBlock.Kind.NOTICE,Direction.NORTH));
+        set(l,b,NOTICE.getX(),0,NOTICE.getZ(),DeerRoadBlock.of(DeerRoadBlock.Kind.NOTICE,Direction.SOUTH));
         // The field gate's frame in the brush across the road; the gate itself is the way on, hung by OnwardDoors.
         for(int y=0;y<=2;y++)set(l,b,GATE.getX(),y,GATE.getZ(),Blocks.AIR.defaultBlockState());
         for(int x=GATE.getX()-1;x<=GATE.getX()+1;x+=2)for(int y=0;y<=2;y++)set(l,b,x,y,GATE.getZ(),Blocks.SPRUCE_FENCE.defaultBlockState());
@@ -149,6 +149,8 @@ public final class TallGrassSite {
         for(int x=ROAD_E+2;x<=EAST;x++)for(int z=SOUTH_SHOULDER;z>=SHOULDER_N;z--)for(int y=0;y<=6;y++)set(l,b,x,y,z,y<2&&rnd.nextInt(5)==0?Blocks.OAK_LOG.defaultBlockState():leaves());
         for(int x=WEST;x<=EAST;x++)for(int z=NORTH;z<=GRASS_N-1;z++)for(int y=0;y<=4;y++)set(l,b,x,y,z,y<1&&rnd.nextInt(7)==0?Blocks.OAK_LOG.defaultBlockState():leaves());
         for(int z=NORTH;z<=DITCH_S;z++)for(int y=0;y<=4;y++){for(int x=WEST;x<FIELD_W;x++)set(l,b,x,y,z,leaves());for(int x=FIELD_E+1;x<=EAST;x++)set(l,b,x,y,z,leaves());}
+        // 0.4.836: the roadside ditch ends among them; it had run on under the leaves and out of the land at either end.
+        for(int z=DITCH_S;z>=DITCH_N;z--){for(int x=WEST;x<FIELD_W;x++)set(l,b,x,-1,z,leaves());for(int x=FIELD_E+1;x<=EAST;x++)set(l,b,x,-1,z,leaves());}
     }
     /** The House's own wagon, nose west on the north shoulder, two wide, six long, its cabin over the back four, hazards on. */
     static void wagon(ServerLevel l,BlockPos b){

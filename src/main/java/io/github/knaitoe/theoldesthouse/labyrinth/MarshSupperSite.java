@@ -271,11 +271,12 @@ public final class MarshSupperSite {
         }
         for(int x=HOUSE_W-1;x<=HOUSE_E+1;x++){set(l,b,x,17,-67,Blocks.DARK_OAK_PLANKS.defaultBlockState());set(l,b,x,18,-67,Blocks.DARK_OAK_SLAB.defaultBlockState());}
         // A chimney up the west gable.
-        for(int y=1;y<=18;y++)set(l,b,HOUSE_W-1,y,-66,Blocks.BRICKS.defaultBlockState());
+        for(int y=0;y<=18;y++)set(l,b,HOUSE_W-1,y,-66,Blocks.BRICKS.defaultBlockState());
         // Doors: the front door off the porch, the kitchen's swing door, the back door onto the east porch.
         NovelRooms.door(l,b.offset(FRONT_DOOR),Direction.NORTH,Blocks.SPRUCE_DOOR,false);
         NovelRooms.door(l,b.offset(KITCHEN_DOOR),Direction.EAST,Blocks.OAK_DOOR,false);
         NovelRooms.door(l,b.offset(BACK_DOOR),Direction.WEST,Blocks.SPRUCE_DOOR,false);
+        LabyrinthBuilder.sill(l,b.offset(FRONT_DOOR),Direction.NORTH);LabyrinthBuilder.sill(l,b.offset(BACK_DOOR),Direction.WEST);
         // Windows: downstairs glass; upstairs, every window lit behind its curtains; the attic's in each gable.
         var pane=Blocks.GLASS_PANE.defaultBlockState();
         for(int y=2;y<=3;y++){

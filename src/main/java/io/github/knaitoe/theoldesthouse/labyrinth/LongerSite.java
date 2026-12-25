@@ -69,6 +69,7 @@ public final class LongerSite {
     static void door(ServerLevel l,BlockPos b,BlockPos at,Block door,Direction facing,DoorHingeSide hinge){
         var s=door.defaultBlockState().setValue(DoorBlock.FACING,facing).setValue(DoorBlock.OPEN,false).setValue(DoorBlock.HINGE,hinge);
         set(l,b,at,s.setValue(DoorBlock.HALF,DoubleBlockHalf.LOWER));set(l,b,at.above(),s.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER));
+        LabyrinthBuilder.sill(l,b.offset(at),facing); // 0.4.836: the shop's boards under its two doors, not the brick
     }
     static BlockState fit(LongerBlock.Kind kind,Direction facing){return LongerBlock.of(kind,facing);}
     static BlockState fit(LongerBlock.Kind kind,Direction facing,int stage){return LongerBlock.of(kind,facing,stage);}

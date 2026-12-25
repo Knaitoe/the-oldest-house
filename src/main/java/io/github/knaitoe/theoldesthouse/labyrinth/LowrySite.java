@@ -169,6 +169,8 @@ public final class LowrySite {
         fill(l,b,-16,5,-180,16,5,-155,Blocks.WHITE_TERRACOTTA);
         for(var d:BAY_DOORS)for(int x=0;x<3;x++){set(l,b,d.offset(x,0,0),Blocks.AIR.defaultBlockState());set(l,b,d.offset(x,1,0),fit(Kind.BAY_DOOR,Direction.NORTH));}
         for(var leaf:new BlockPos[]{FRONT_LEAF.west(),FRONT_LEAF}){set(l,b,leaf,fit(Kind.FRONT_LEAF,Direction.SOUTH));set(l,b,leaf.above(),fit(Kind.FRONT_LEAF_TOP,Direction.SOUTH));}
+        for(var d:BAY_DOORS)LabyrinthBuilder.sill(l,b.offset(d),b.offset(d.east(2)),Direction.NORTH);
+        LabyrinthBuilder.sill(l,b.offset(FRONT_LEAF.west()),b.offset(FRONT_LEAF),Direction.SOUTH);
         for(int y=2;y<=3;y++){
             set(l,b,-16,y,-158,fit(Kind.DRIFTED_GLASS,Direction.EAST));
             set(l,b,16,y,-177,fit(Kind.DRIFTED_GLASS,Direction.WEST));
@@ -193,8 +195,8 @@ public final class LowrySite {
     private static void rooms(ServerLevel l,BlockPos b){
         fill(l,b,-27,-1,-180,-17,4,-161,Blocks.BRICKS);
         room(l,b,BREAK_ROOM,Blocks.SMOOTH_STONE);room(l,b,OFFICE,Blocks.SMOOTH_STONE);
-        NovelRooms.door(l,b.offset(STAFF_DOOR),Direction.EAST,Blocks.IRON_DOOR,false);
-        NovelRooms.door(l,b.offset(-22,0,-171),Direction.SOUTH,Blocks.OAK_DOOR,false);
+        NovelRooms.door(l,b.offset(STAFF_DOOR),Direction.EAST,Blocks.IRON_DOOR,false);LabyrinthBuilder.sill(l,b.offset(STAFF_DOOR),Direction.EAST);
+        NovelRooms.door(l,b.offset(-22,0,-171),Direction.SOUTH,Blocks.OAK_DOOR,false);LabyrinthBuilder.sill(l,b.offset(-22,0,-171),Direction.SOUTH);
         for(int z=-168;z<=-166;z++)for(int y=0;y<=1;y++)set(l,b,-26,y,z,fit(Kind.LOCKERS,Direction.EAST));
         for(int x=-20;x<=-19;x++)set(l,b,x,0,-162,fit(Kind.COUCH,Direction.NORTH));
         for(int x=-25;x<=-24;x++)set(l,b,x,0,-170,fit(Kind.PAPERBACKS,Direction.SOUTH));
@@ -204,7 +206,7 @@ public final class LowrySite {
         fill(l,b,17,-1,-173,24,4,-156,Blocks.BRICKS);
         for(int z:new int[]{-157,-162}){
             room(l,b,new BoundingBox(17,0,z-3,23,3,z),Blocks.WHITE_CONCRETE);
-            NovelRooms.door(l,b.offset(16,0,z-1),Direction.WEST,Blocks.BIRCH_DOOR,false);
+            NovelRooms.door(l,b.offset(16,0,z-1),Direction.WEST,Blocks.BIRCH_DOOR,false);LabyrinthBuilder.sill(l,b.offset(16,0,z-1),Direction.WEST);
             set(l,b,23,0,z-1,Blocks.CAULDRON.defaultBlockState());
         }
         room(l,b,TICKET_OFFICE,Blocks.SMOOTH_STONE);

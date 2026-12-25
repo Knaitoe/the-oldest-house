@@ -27,7 +27,7 @@ import net.neoforged.neoforge.gametest.*;
  * once, in turn, on the ground the House asks for before it builds there, and looked over from end to end:
  * nothing of it is written on ground that was not asked for; nothing that comes in two halves has only one; nothing stands or hangs
  * where the game itself says it could not, since the first thing to touch it would knock it off; and a place that is built from a plan
- * has everything in it that its builder means it to have.
+ * has everything in it that its builder means it to have. 0.4.836: nor is there a mistake in the building itself (PlainFaults).
  */
 @GameTestHolder(TheOldestHouse.MOD_ID+"_places") @PrefixGameTestTemplate(false)
 public final class BuiltPlacesTests {
@@ -61,7 +61,7 @@ public final class BuiltPlacesTests {
             if(!LabyrinthBuilder.groundHere(l,origin,place))return;
             // A chunk's people come some ticks after its blocks, and the last pass of dressing is left out until they are here.
             for(var c:held)if(!l.areEntitiesLoaded(c.toLong()))return;
-            var own=LabyrinthPlaces.reach(origin,place);
+            var own=box(origin,place);
             boolean planned=LabyrinthBuilder.planned(place);
             clear(l,own,held);again(server,l,base,place,own,held,LabyrinthPlaces.slotBounds(origin,place),wrong);
             if(planned||SceneInstances.copyable(place))asPlanned(l,base,planned?place+"":"a copy of "+place,own,held,()->{LabyrinthBuilder.prefillGameTest(l,origin,place);StaceyCover.forget(l,base,place);},
@@ -76,8 +76,10 @@ public final class BuiltPlacesTests {
             // The bed of a lake out of doors may lie under the box the place is looked up in.
             var ground0=NovelRooms.outside(place)?new BoundingBox(own.minX(),own.minY()-8,own.minZ(),own.maxX(),own.maxY(),own.maxZ()):own;
             look(l,base,place+"",own,held,wrong);stays(l,base,place+"",ground0,held,wrong);furnished(l,base,place+"",!NovelRooms.outside(place),own,held,wrong);hangs(l,base,place+"",own,held,wrong);borne(l,base,place+"",own,held,wrong);
-            if(planned&&!NovelRooms.outside(place))bare(l,base,place,own,()->LabyrinthBuilder.author(server,l,base,place),wrong);
+            if(!NovelRooms.outside(place))bare(l,base,place,own,planned?()->LabyrinthBuilder.author(server,l,base,place):null,wrong);
             leftAlone(l,base,place+"",own,held,made,wrong);
+            if(!elsewhere(place))PlainFaults.rules(l,base,place+"",own,held,PlainFaults.elsewhere(base,place),wrong);
+            PlainFaults.look(l,origin,base,place,wrong);
             for(var c:held)source.removeRegionTicket(HELD,c,1,c);
             held.clear();places.remove();
         });
@@ -104,10 +106,18 @@ public final class BuiltPlacesTests {
             if(!now.equals(stood))wrong.add(site.name()+" held "+stood+", and gone through a second time "+now);
             holdOther(l,b,site.name(),own,held,filled,"hold other things when it is gone through a second time",wrong);
             look(l,b,site.name(),own,held,wrong);stays(l,b,site.name(),own,held,wrong);furnished(l,b,site.name(),!site.outside(),own,held,wrong);hangs(l,b,site.name(),own,held,wrong);borne(l,b,site.name(),own,held,wrong);leftAlone(l,b,site.name(),own,held,made,wrong);
+            PlainFaults.rules(l,b,site.name(),own,held,List.of(),wrong);
             for(var c:held)source.removeRegionTicket(HELD,c,1,c);
             held.clear();sites.remove();at[0]++;
         });
     }
+    /** The box a place is looked at in: the one it is looked up in, or its own where it stands at a height of its own, outside its slot. */
+    private static BoundingBox box(BlockPos origin,LabyrinthPlace place){
+        var reach=LabyrinthPlaces.reach(origin,place);
+        return elsewhere(place)||reach.isInside(LabyrinthPlaces.base(origin,place))?reach:LabyrinthPlaces.placeBounds(origin,place).inflatedBy(8);
+    }
+    /** What every reader has a place of their own for (the case above): nothing is built in the first of these, and nobody ever comes there. */
+    private static boolean elsewhere(LabyrinthPlace place){return HouseReadSites.kind(place)!=null||place==LabyrinthPlace.BORRASCA;}
     /** The chunks that are there now, as far round a place's ground as anything of it could reach. */
     private static Set<Long> here(ServerLevel l,List<int[]> ground){
         var out=new HashSet<Long>();
@@ -297,14 +307,17 @@ public final class BuiltPlacesTests {
     /**
      * 0.4.827: the ground an indoor place is cut from is filled with plain clay first, and nobody sees that clay. It had stood for a sky over
      * the yard behind the motion light and over the roof of the inn on the mill road, and lined the well in the Mother's floor. What a
-     * builder sets itself is its own, clay or not. What it leaves is looked for from wherever a reader can walk to: each face from every so
+     * builder sets itself is its own, clay or not (0.4.836: but no place that writes straight into the world uses any, and there all of it is
+     * looked at: it had stood in the corners of the hall of the two lifts). What it leaves is looked for from wherever a reader can walk to: each face from every so
      * many of those spots, the same ones whatever furniture a room was given, so that what is found once is found every time.
      */
-    private static void bare(ServerLevel l,BlockPos b,LabyrinthPlace place,BoundingBox own,Runnable author,List<String> wrong){
+    private static void bare(ServerLevel l,BlockPos b,LabyrinthPlace place,BoundingBox own,@org.jetbrains.annotations.Nullable Runnable author,List<String> wrong){
         record Face(BlockPos clay,net.minecraft.core.Direction side){}
-        var plan=BuildBlocks.foreseen(l,author);var faces=new ArrayList<Face>();
+        var plan=author==null?null:BuildBlocks.foreseen(l,author);var faces=new ArrayList<Face>();
+        // Past the wall behind the way in begins the hall a reader comes from; where that door stands open, the stub of it can be seen here.
+        int behind=place.doors().stream().filter(d->d.name().equals("entry")&&d.facing()==net.minecraft.core.Direction.SOUTH).mapToInt(d->b.getZ()+d.rel().getZ()).findFirst().orElse(Integer.MAX_VALUE);
         for(var at:BlockPos.betweenClosed(own.minX()-1,own.minY()-1,own.minZ()-1,own.maxX()+1,own.maxY()+1,own.maxZ()+1)){
-            if(!l.getBlockState(at).is(Blocks.WHITE_TERRACOTTA)||plan.plannedState(at)!=null)continue;
+            if(at.getZ()>behind||!l.getBlockState(at).is(Blocks.WHITE_TERRACOTTA)||plan!=null&&plan.plannedState(at)!=null)continue;
             for(var d:net.minecraft.core.Direction.values()){var front=at.relative(d);if(own.isInside(front)&&!l.getBlockState(front).isSolidRender(l,front))faces.add(new Face(at.immutable(),d));}
         }
         if(faces.isEmpty())return;

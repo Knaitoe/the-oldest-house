@@ -493,6 +493,8 @@ public final class ScenePolish {
             if (x >= r.minX() && x <= r.maxX() && z >= r.minZ() && z <= r.maxZ()) continue;
             // The arrival vestibule behind the entry door stays exactly as the door copies it.
             if (Math.abs(x) <= 10 && z >= 0 && z <= 20) continue;
+            // 0.4.836: nor is the ravine across the plain's far end filled in, or the ground beyond it closed off: the plain runs on there.
+            if (place == LabyrinthPlace.PLAIN && Math.abs(x) <= Landscapes.PLAIN_HALF_WIDTH && z < Landscapes.PLAIN_FAR) continue;
             int cx = Math.max(r.minX(), Math.min(r.maxX(), x)), cz = Math.max(r.minZ(), Math.min(r.maxZ(), z));
             int surface = -1;
             BlockState top = Blocks.GRASS_BLOCK.defaultBlockState();

@@ -95,6 +95,8 @@ public final class NovelRooms {
     }
     public static BlockState prop(NovelPropBlock.Kind kind,Direction facing){return NovelRegistry.PROP.get().defaultBlockState().setValue(NovelPropBlock.KIND,kind).setValue(NovelPropBlock.FACING,facing);}
     public static void furniture(ServerLevel l,BlockPos at,HouseholdFurnitureBlock.Kind kind,Direction facing){BuildBlocks.set(l,at,HouseBlocks.HOUSEHOLD_FURNITURE.get().defaultBlockState().setValue(HouseholdFurnitureBlock.KIND,kind).setValue(HouseholdFurnitureBlock.FACING,facing),F);}
-    static void lectern(ServerLevel l,BlockPos at,ItemStack book){BuildBlocks.set(l,at,Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.HAS_BOOK,true),F);BuildBlocks.after(l,()->{if(l.getBlockEntity(at) instanceof LecternBlockEntity d){d.setBook(book);d.setChanged();}});}
+    /** A lectern with a book on it, turned to whoever comes in at the south end of a place (0.4.836: several had stood with their back to them). */
+    static net.minecraft.world.level.block.state.BlockState stand(){return Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING,Direction.SOUTH).setValue(LecternBlock.HAS_BOOK,true);}
+    static void lectern(ServerLevel l,BlockPos at,ItemStack book){BuildBlocks.set(l,at,stand(),F);BuildBlocks.after(l,()->{if(l.getBlockEntity(at) instanceof LecternBlockEntity d){d.setBook(book);d.setChanged();}});}
     public static void sign(ServerLevel l,BlockPos at,Direction facing,String[] lines){BuildBlocks.set(l,at,Blocks.OAK_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING,facing),F);BuildBlocks.after(l,()->{if(l.getBlockEntity(at) instanceof SignBlockEntity s){var text=s.getFrontText();for(int i=0;i<4;i++)text=text.setMessage(i,net.minecraft.network.chat.Component.literal(lines[i]));s.setText(text,true);}});}
 }

@@ -81,9 +81,12 @@ public final class TwinLift {
             PuzzleRooms.fill(l,b,x0,-2,SZ,x0+2,-2,SZ+2,sub);
         }
         PuzzleRooms.fill(l,b,AX,0,SZ+3,AX+2,2,SZ+3,Blocks.AIR.defaultBlockState());   // west lift: the ground floor
+        PuzzleRooms.fill(l,b,AX,-1,SZ+3,AX+2,-1,SZ+3,floor);
         PuzzleRooms.fill(l,b,AX+3,5,SZ,AX+3,7,SZ+2,Blocks.AIR.defaultBlockState());   // west lift: the walkway
         PuzzleRooms.fill(l,b,BX-1,5,SZ,BX-1,7,SZ+2,Blocks.AIR.defaultBlockState());   // east lift: the walkway
         PuzzleRooms.fill(l,b,BX,10,SZ-1,BX+2,12,SZ-1,Blocks.AIR.defaultBlockState()); // east lift: the gallery
+        // Boards up to the edge of each shaft.
+        PuzzleRooms.fill(l,b,AX+3,4,SZ,AX+3,4,SZ+2,floor);PuzzleRooms.fill(l,b,BX-1,4,SZ,BX-1,4,SZ+2,floor);PuzzleRooms.fill(l,b,BX,9,SZ-1,BX+2,9,SZ-1,floor);
         // The east shaft's way out from the bottom: a ladder in a slot in its back wall, and a call cord beside it.
         PuzzleRooms.fill(l,b,BX,-1,SZ-2,BX+2,8,SZ-2,brick);
         PuzzleRooms.fill(l,b,SLOT.getX(),0,SLOT.getZ(),SLOT.getX(),LADDER_TOP+1,SLOT.getZ(),Blocks.AIR.defaultBlockState());

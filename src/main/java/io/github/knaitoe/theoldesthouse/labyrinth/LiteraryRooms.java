@@ -83,7 +83,7 @@ public final class LiteraryRooms {
         if(p==LabyrinthPlace.WAXWORKS){WaxSite.build(l,b);NovelRooms.safeApproach(l,b);LabyrinthBuilder.entrance(l,b,WaxSite.mat("block"),WaxSite.mat("lino"),WaxSite.mat("tile"));LabyrinthBuilder.doors(l,b,p);return;}
         if(p==LabyrinthPlace.LAST_SEEN){LastSeenSite.build(l,b);LabyrinthBuilder.entrance(l,b,LastSeenSite.mat("render"),LastSeenSite.mat("floor"),LastSeenSite.mat("ceiling"));LabyrinthBuilder.doors(l,b,p);ScenePlaytestRepairs.arrivalGround(l,b);return;}
         if(p==LabyrinthPlace.NOT_YET){NotYetSite.build(l,b);NovelRooms.safeApproach(l,b);LabyrinthBuilder.entrance(l,b,KeptSite.mat("casing"),KeptSite.mat("grating"),KeptSite.mat("ceiling"));LabyrinthBuilder.doors(l,b,p);return;}
-        if(p==LabyrinthPlace.SLEEPING_KING){KingSite.build(l,b);LabyrinthBuilder.entrance(l,b,KingSite.mat("chimney"),KingSite.mat("floorboards"),KingSite.mat("chimney"),false);LabyrinthBuilder.doors(l,b,p);return;}
+        if(p==LabyrinthPlace.SLEEPING_KING){KingSite.build(l,b);BuildBlocks.then(l,()->{LabyrinthBuilder.entrance(l,b,KingSite.mat("chimney"),KingSite.mat("floorboards"),KingSite.mat("chimney"),false);LabyrinthBuilder.doors(l,b,p);});return;}
         if(p==LabyrinthPlace.LITTLE_LONGER){LongerSite.build(l,b);LabyrinthBuilder.entrance(l,b,LongerSite.mat("corridor"),LongerSite.mat("runner"),LongerSite.mat("ceiling"));LabyrinthBuilder.doors(l,b,p);return;}
         if(p==LabyrinthPlace.ONES_INSIDE){LodgingSite.build(l,b);NovelRooms.safeApproach(l,b);LabyrinthBuilder.entrance(l,b,LodgingSite.mat("brick"),LodgingSite.mat("brick"),LodgingSite.mat("brick"));LabyrinthBuilder.doors(l,b,p);return;}
         if(p==LabyrinthPlace.PELL_HOUSE){PellSite.build(l,b);LabyrinthBuilder.entrance(l,b,PellSite.mat("brick"),PellSite.mat("concrete"),PellSite.mat("ceiling"),false);PellSite.substation(l,b);LabyrinthBuilder.doors(l,b,p);ScenePlaytestRepairs.arrivalGround(l,b);return;}
@@ -144,7 +144,7 @@ public final class LiteraryRooms {
     public static void box(ServerLevel l,BlockPos b,int x0,int y0,int z0,int x1,int y1,int z1,Block block){NovelRooms.box(l,b,x0,y0,z0,x1,y1,z1,block instanceof LeavesBlock?block.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true):block.defaultBlockState());}
     public static void at(ServerLevel l,BlockPos b,int x,int y,int z,Block block){BuildBlocks.set(l,b.offset(x,y,z),block.defaultBlockState(),F);}
     public static void prop(ServerLevel l,BlockPos b,BlockPos rel,LiteraryPropBlock.Kind kind,Direction facing){BuildBlocks.set(l,b.offset(rel),LiteraryRegistry.PROP.get().defaultBlockState().setValue(LiteraryPropBlock.KIND,kind).setValue(LiteraryPropBlock.FACING,facing),F);}
-    public static void paper(ServerLevel l,BlockPos b,BlockPos rel,ItemStack book){paper(l,b,rel,book,Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.HAS_BOOK,true));}
+    public static void paper(ServerLevel l,BlockPos b,BlockPos rel,ItemStack book){paper(l,b,rel,book,NovelRooms.stand());}
     /** The paper on whatever native lectern holds it: a vanilla lectern, or a scene's own reading stand. */
     public static void paper(ServerLevel l,BlockPos b,BlockPos rel,ItemStack book,net.minecraft.world.level.block.state.BlockState holder){BuildBlocks.set(l,b.offset(rel),holder,F);BuildBlocks.after(l,()->{if(l.getBlockEntity(b.offset(rel)) instanceof LecternBlockEntity d){d.setBook(book);d.setChanged();}});}
     /** 0.4.164 (owner: "podiums like this need new textures suited to their vignettes"): the scenes whose paper stood as a vanilla lectern on a table, and the stand each reads from now. */
@@ -161,7 +161,7 @@ public final class LiteraryRooms {
             case LAKE_HOUSE->ReadingStandBlock.of(ReadingStandBlock.Kind.RENTAL_LOG,Direction.EAST);
             case OLD_CABIN->ReadingStandBlock.of(ReadingStandBlock.Kind.LETTER_STOOL,Direction.WEST);
             case FAMILY_COPY->ReadingStandBlock.of(ReadingStandBlock.Kind.MAILBOX,Direction.WEST);
-            default->Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.HAS_BOOK,true);};
+            default->NovelRooms.stand();};
     }
     private static Block wall(LabyrinthPlace p){return switch(p){case USHER->Blocks.DEEPSLATE_BRICKS;case MAPPING_INTERIOR,DEVILS_ROCK->LiteraryRegistry.SIDING.get();case CRIMSON_HALL->Blocks.POLISHED_BLACKSTONE_BRICKS;case MINIATURES,GHOSTS_SET,WHEEL->Blocks.CALCITE;case LAKE_HOUSE->LakeHouseRegistry.SIDING.get();case WINCHESTER->LiteraryRegistry.WINCHESTER_WALLPAPER.get();default->LiteraryRegistry.DARK_PANEL.get();};}
     private static Block floor(LabyrinthPlace p){return switch(p){case USHER->Blocks.POLISHED_DEEPSLATE;case CRIMSON_HALL->LiteraryRegistry.RED_FLOOR.get();case MAPPING_INTERIOR->Blocks.BIRCH_PLANKS;case DEVILS_ROCK->Blocks.SMOOTH_STONE;case LAKE_HOUSE->LakeHouseRegistry.DOCK.get();case WINCHESTER->LiteraryRegistry.WINCHESTER_PARQUET.get();default->Blocks.DARK_OAK_PLANKS;};}
@@ -187,7 +187,8 @@ public final class LiteraryRooms {
         at(l,b,-5,-1,-16,Blocks.SNOW_BLOCK);
         // The corridor's own wall stands behind each nursery door: open it, or the nurseries are sealed.
         for(int x:new int[]{-3,3})box(l,b,x,0,-16,x,1,-16,Blocks.AIR);
-        room(l,b,-13,13,-42,-30,-4,3,Blocks.MOSSY_STONE_BRICKS,Blocks.STONE_BRICKS);steps(l,b,0,-25,0,5,true);box(l,b,-1,-4,-33,1,-2,-30,Blocks.AIR);box(l,b,-1,-5,-33,1,-5,-30,Blocks.STONE_BRICKS);
+        room(l,b,-13,13,-42,-30,-4,3,Blocks.MOSSY_STONE_BRICKS,Blocks.STONE_BRICKS);box(l,b,-2,-1,-42,2,-1,-42,Blocks.DARK_OAK_PLANKS); // 0.4.836: the head of the cellar's wall had lain in the corridor's floor
+        steps(l,b,0,-25,0,5,true);box(l,b,-1,-4,-33,1,-2,-30,Blocks.AIR);box(l,b,-1,-5,-33,1,-5,-30,Blocks.STONE_BRICKS);
         // The cellar stair runs between its own walls: nothing beyond the house shows from the steps.
         for(int z=-29;z<=-24;z++)for(int y=-6;y<=-1;y++)for(int x:new int[]{-2,2})if(BuildBlocks.state(l,b.offset(x,y,z)).isAir())at(l,b,x,y,z,Blocks.MOSSY_STONE_BRICKS);
         at(l,b,HILL_WALL.getX()-1,HILL_WALL.getY(),HILL_WALL.getZ(),Blocks.STRIPPED_DARK_OAK_LOG); // 0.4.827: the photograph is let into the post, and the post goes on behind it

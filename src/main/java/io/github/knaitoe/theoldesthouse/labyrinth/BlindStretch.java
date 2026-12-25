@@ -29,7 +29,7 @@ public final class BlindStretch {
         // Two blind spurs join the same route again. The continuous wall is a usable return aid.
         NovelRooms.box(l,b,-1,0,-17,1,2,-10,Blocks.AIR.defaultBlockState());NovelRooms.box(l,b,-1,-1,-17,1,-1,-10,Blocks.SMOOTH_STONE.defaultBlockState());
         NovelRooms.box(l,b,-1,0,-41,1,2,-38,Blocks.AIR.defaultBlockState());NovelRooms.box(l,b,-1,-1,-41,1,-1,-38,Blocks.SMOOTH_STONE.defaultBlockState());
-        l.setBlock(b.offset(NOTE),Blocks.LECTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LecternBlock.HAS_BOOK,true),f);if(l.getBlockEntity(b.offset(NOTE)) instanceof LecternBlockEntity e)e.setBook(HotelTexts.blind());
+        l.setBlock(b.offset(NOTE),NovelRooms.stand(),f);if(l.getBlockEntity(b.offset(NOTE)) instanceof LecternBlockEntity e)e.setBook(HotelTexts.blind());
         LabyrinthBuilder.entrance(l,b,Blocks.GRAY_CONCRETE.defaultBlockState(),Blocks.SMOOTH_STONE.defaultBlockState(),Blocks.GRAY_CONCRETE.defaultBlockState());LabyrinthBuilder.doors(l,b,LabyrinthPlace.BLIND_STRETCH);
         // 0.4.375: its own linoleum and paint, though the reader seldom sees them (docs/TEXTURE_PASS_PAINT_0_4_375.md).
         PaintFinish.finish(l,b,LabyrinthPlace.BLIND_STRETCH);

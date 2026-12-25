@@ -90,7 +90,7 @@ public final class DrawingSite {
     static void treeline(ServerLevel l,BlockPos b,Random rnd){
         var oak=leaves(Blocks.OAK_LEAVES);var birch=leaves(Blocks.BIRCH_LEAVES);
         for(int x=WEST;x<=EAST;x++)for(int z=NORTH;z<=0;z++){
-            boolean edge=x<=WEST+2||x>=EAST-2||z<=NORTH+2;
+            boolean edge=x<=WEST+2||x>=EAST-2||z<=NORTH+2||z>=0&&Math.abs(x)>=5||z==-1&&Math.abs(x)>=7;
             if(!edge)continue;
             int top=6+rnd.nextInt(4);
             for(int y=0;y<=top;y++)set(l,b,x,y,z,(x*7+z*3)%5==0?birch:oak);
@@ -150,7 +150,7 @@ public final class DrawingSite {
         }
         if((span&1)==0){int y=8+span/2;if(alongZ)for(int z=lz-1;z<=hz+1;z++)set(l,b,lx+span/2,y,z,Blocks.DARK_OAK_SLAB.defaultBlockState());else for(int x=lx-1;x<=hx+1;x++)set(l,b,x,y,lz+span/2,Blocks.DARK_OAK_SLAB.defaultBlockState());}
         // The door (closed and kept so: the office and the bank are shut for the morning, the houses are out in the square).
-        var inward=faces.getOpposite();NovelRooms.door(l,b.offset(door),inward,doorBlock,false);
+        var inward=faces.getOpposite();NovelRooms.door(l,b.offset(door),inward,doorBlock,false);LabyrinthBuilder.sill(l,b.offset(door),inward);
         // Windows: two either side of the door on the ground floor, a row above.
         var pane=Blocks.GLASS_PANE.defaultBlockState();
         for(int d:new int[]{-3,-2,2,3})for(int y=1;y<=2;y++){var at=alongZ?door.offset(0,y,d):door.offset(d,y,0);if(at.getX()>lx&&at.getX()<hx||at.getZ()>lz&&at.getZ()<hz)set(l,b,at,pane);}

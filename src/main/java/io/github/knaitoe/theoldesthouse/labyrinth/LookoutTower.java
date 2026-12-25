@@ -144,6 +144,10 @@ public final class LookoutTower {
             if(Math.abs(x)<=3&&z>CZ)continue;set(l,b,x,0,z,Blocks.SPRUCE_FENCE.defaultBlockState());
         }
         shed(l,b);
+        // 0.4.836: young spruce grown shut under the snow all round, where the clearing's ground ends; one had looked out over its edge from the door.
+        var young=new LandsEdge.Growth(Blocks.SPRUCE_LEAVES,Blocks.SPRUCE_LEAVES,1.8,4,true);
+        for(int x:new int[]{-40,40})LandsEdge.grow(l,b,x,0,x,-72,x<0?Direction.EAST:Direction.WEST,0,young);
+        LandsEdge.grow(l,b,-40,-72,40,-72,Direction.SOUTH,0,young);LandsEdge.grow(l,b,-40,0,-8,0,Direction.NORTH,0,young);LandsEdge.grow(l,b,8,0,40,0,Direction.NORTH,0,young);
         // The propane tank on its blocks, frosted.
         set(l,b,11,0,-26,LookoutBlock.of(LookoutBlock.Kind.PROPANE,Direction.NORTH,0));set(l,b,12,0,-26,LookoutBlock.of(LookoutBlock.Kind.PROPANE,Direction.NORTH,1));
     }

@@ -44,6 +44,9 @@ public final class VignetteInteriors {
  }
  private static void fit(List<Edit> e,int x,int y,int z,VignetteInteriorBlock.Kind k,Direction f){e.add(new Edit(new BlockPos(x,y,z),Blocks.AIR.defaultBlockState(),VignetteHandlingBlock.replacement(k)==null?VignetteInteriorBlock.of(k,f):VignetteHandlingBlock.of(VignetteHandlingBlock.replacement(k),f)));}
  private static void fit(List<Edit> e,int x,int y,int z,VignetteInteriorBlock.Kind k){fit(e,x,y,z,k,Direction.SOUTH);}
+ /** Two boards and a rail: a room's wainscot carried on beside a door, where the room's own had been kept off. */
+ private static void dado(List<Edit> e,int x,int z,Block foot,Block wall,Block boards,Block rail){swap(e,x,0,z,foot,boards);swap(e,x,1,z,wall,boards);swap(e,x,2,z,wall,rail);}
+ private static void swap(List<Edit> e,int x,int y,int z,Block old,Block next){e.add(new Edit(new BlockPos(x,y,z),old.defaultBlockState(),next.defaultBlockState()));}
  /** Human-scaled partitions, with deliberate full-height openings; never sealed fake doors. */
  private static void partition(List<Edit> e,int x,int z,VignetteInteriorBlock.Kind dado,VignetteInteriorBlock.Kind paper){
   fill(e,x,0,z,x,0,z,Blocks.AIR,dado);fill(e,x,1,z,x,3,z,Blocks.AIR,paper);
@@ -51,11 +54,13 @@ public final class VignetteInteriors {
  /** No note spawns or invented lore. Story actors, finite originals and routes retain their existing anchors. */
  public static List<Edit> plan(LabyrinthPlace p){var e=new ArrayList<Edit>();switch(p){
   case FLOORBOARDS->{
-   shell(e,-6,6,-10,0,1,3,Blocks.BROWN_TERRACOTTA,SICKROOM_PLASTER);fill(e,-5,-1,-9,5,-1,-1,Blocks.SPRUCE_PLANKS,SICKROOM_BOARDS);
+   shell(e,-6,6,-10,0,1,3,Blocks.BROWN_TERRACOTTA,SICKROOM_PLASTER);for(int x:new int[]{-1,1})swap(e,x,0,-10,Blocks.BROWN_TERRACOTTA,Blocks.DARK_OAK_PLANKS);
+   fill(e,-5,-1,-9,5,-1,-1,Blocks.SPRUCE_PLANKS,SICKROOM_BOARDS);
    fit(e,-5,0,-2,MEDICINE_PRESS,Direction.EAST);fit(e,-5,0,-3,SICKROOM_WASHSTAND,Direction.EAST);
   }
   case HIDE_AND_CLAP->{
-   shell(e,-6,6,-13,0,1,3,Blocks.LIGHT_BLUE_TERRACOTTA,CLAP_STARS);fill(e,-5,-1,-12,5,-1,-1,Blocks.BIRCH_PLANKS,CLAP_BOARDS);
+   shell(e,-6,6,-13,0,1,3,Blocks.LIGHT_BLUE_TERRACOTTA,CLAP_STARS);for(int x:new int[]{-1,1})swap(e,x,0,-13,Blocks.LIGHT_BLUE_TERRACOTTA,Blocks.BIRCH_PLANKS);
+   fill(e,-5,-1,-12,5,-1,-1,Blocks.BIRCH_PLANKS,CLAP_BOARDS);
    fit(e,5,0,-12,TOY_CUPBOARD,Direction.WEST);fit(e,5,1,-12,TOY_PIANO,Direction.WEST);
   }
   case SEANCE->{fit(e,8,0,-12,SEANCE_SIDEBOARD);fit(e,8,1,-12,TEA_SERVICE);fit(e,7,0,-12,SEANCE_SIDEBOARD);fit(e,7,1,-12,PARLOUR_MUSIC_BOX);fit(e,8,0,-29,LINEN_PRESS);fit(e,8,1,-29,SEWING_BASKET);}
@@ -66,10 +71,7 @@ public final class VignetteInteriors {
   case HILL_NURSERY->{
    shell(e,-3,3,-43,0,1,4,Blocks.CALCITE,HILL_ROSES);
    // 0.4.828: the hall's wainscot goes on beside its two doors. A strip of paper over a white stone had been left there.
-   for(int z:new int[]{-43,0}){
-    for(int y=0;y<=1;y++)e.add(new Edit(new BlockPos(1,y,z),Blocks.CALCITE.defaultBlockState(),Blocks.SPRUCE_PLANKS.defaultBlockState()));
-    e.add(new Edit(new BlockPos(1,2,z),Blocks.CALCITE.defaultBlockState(),Blocks.STRIPPED_DARK_OAK_WOOD.defaultBlockState()));
-   }
+   for(int z:new int[]{-43,0})dado(e,1,z,Blocks.CALCITE,Blocks.CALCITE,Blocks.SPRUCE_PLANKS,Blocks.STRIPPED_DARK_OAK_WOOD);
    for(int side:new int[]{-1,1}){int x0=side<0?-14:4,x1=side<0?-4:14;
     shell(e,x0,x1,-24,-10,1,5,Blocks.CALCITE,HILL_ROSES);shell(e,x0,x1,-24,-10,0,0,Blocks.DARK_OAK_PLANKS,HILL_DADO);
     fill(e,x0+1,-1,-23,x1-1,-1,-11,Blocks.DARK_OAK_PLANKS,HILL_FLOOR);
@@ -79,6 +81,9 @@ public final class VignetteInteriors {
   }
   case MINIATURES->{
    shell(e,-14,14,-30,0,1,6,Blocks.CALCITE,WORKSHOP_PLASTER);
+   for(int x:new int[]{-1,1})dado(e,x,0,Blocks.CALCITE,Blocks.CALCITE,Blocks.OAK_PLANKS,Blocks.STRIPPED_OAK_WOOD);
+   for(int z:new int[]{-29,-26,-25})dado(e,14,z,Blocks.DARK_OAK_PLANKS,Blocks.CALCITE,Blocks.OAK_PLANKS,Blocks.STRIPPED_OAK_WOOD);
+   swap(e,0,2,0,Blocks.CALCITE,Blocks.STRIPPED_OAK_WOOD);swap(e,14,2,-27,Blocks.CALCITE,Blocks.STRIPPED_OAK_WOOD);swap(e,14,0,-28,Blocks.DARK_OAK_PLANKS,Blocks.STRIPPED_DARK_OAK_LOG);
    for(int z:new int[]{-9,-10,-11})fit(e,-10,0,z,CRAFT_BENCH);
    fit(e,-10,1,-9,DRAFTING_BOARD);fit(e,-10,1,-10,MODEL_TOOLS);fit(e,-10,1,-11,TASK_LAMP);fit(e,-11,0,-11,MODEL_DRAWERS,Direction.EAST);
    fit(e,10,0,-23,CRAFT_BENCH);fit(e,10,1,-23,MODEL_TOOLS);fit(e,11,0,-23,MODEL_DRAWERS,Direction.WEST);
@@ -89,6 +94,10 @@ public final class VignetteInteriors {
   }
   case CRIMSON_HALL->{
    shell(e,-18,18,-43,0,1,5,Blocks.POLISHED_BLACKSTONE_BRICKS,CRIMSON_SILK);
+   for(int z:new int[]{-43,0}){
+    dado(e,1,z,Blocks.POLISHED_BLACKSTONE_BRICKS,Blocks.POLISHED_BLACKSTONE_BRICKS,Blocks.DARK_OAK_PLANKS,Blocks.STRIPPED_DARK_OAK_WOOD);
+    swap(e,0,2,z,Blocks.POLISHED_BLACKSTONE_BRICKS,Blocks.STRIPPED_DARK_OAK_WOOD);
+   }
    for(int x:new int[]{-11,11}){fit(e,x,0,-32,CYLINDER_CABINET);fit(e,x,1,-32,CYLINDER_HORN);fit(e,x,0,-29,FOLDING_MUSIC_STAND);fit(e,x<0?-17:17,2,-8,CRIMSON_COAT_HOOK,x<0?Direction.EAST:Direction.WEST);}
    fill(e,-17,-1,-42,-15,-1,-1,LiteraryRegistry.RED_FLOOR.get(),CRIMSON_WALNUT);fill(e,15,-1,-42,17,-1,-1,LiteraryRegistry.RED_FLOOR.get(),CRIMSON_WALNUT);
   }

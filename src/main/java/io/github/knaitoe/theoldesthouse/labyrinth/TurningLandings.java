@@ -142,7 +142,8 @@ public final class TurningLandings {
         // Plaster above the stone, from the landing's height up.
         PuzzleRooms.fill(l,b,-5,6,-18,-5,11,0,PuzzleRegistry.shell("plaster"));PuzzleRooms.fill(l,b,5,6,-18,5,11,0,PuzzleRegistry.shell("plaster"));PuzzleRooms.fill(l,b,-4,6,-18,4,11,-18,PuzzleRegistry.shell("plaster"));
         // The stair up from the door, on stone; the ledge at its top, scraped where the landing swings past.
-        for(int i=0;i<3;i++)for(int x=-1;x<=1;x++){PuzzleRooms.fill(l,b,x,-3,-4-i,x,i-1,-4-i,wall);l.setBlock(b.offset(x,i,-4-i),PuzzleRegistry.stair(Direction.NORTH),FLAGS);}
+        // 0.4.836: four treads for the four blocks up; with three the last step had been a whole block high.
+        for(int i=0;i<4;i++)for(int x=-1;x<=1;x++){if(i>0)PuzzleRooms.fill(l,b,x,-3,-3-i,x,i-1,-3-i,wall);l.setBlock(b.offset(x,i,-3-i),PuzzleRegistry.stair(Direction.NORTH),FLAGS);}
         for(int x=-1;x<=1;x++){PuzzleRooms.fill(l,b,x,-3,-7,x,2,-7,wall);l.setBlock(b.offset(x,3,-7),x==0?PuzzleFittingBlock.of(PuzzleFittingBlock.Kind.SCRAPED,Direction.NORTH):planks,FLAGS);}
         // The bridge to the door on its north side, and a nook either side to stand in.
         for(int z=-13;z>=-17;z--)for(int x=-1;x<=1;x++)l.setBlock(b.offset(x,3,z),z==-13&&x==0?PuzzleFittingBlock.of(PuzzleFittingBlock.Kind.SCRAPED,Direction.SOUTH):planks,FLAGS);
@@ -151,7 +152,7 @@ public final class TurningLandings {
         PuzzleRooms.fill(l,b,EARLY.cx(),-3,EARLY.cz(),EARLY.cx(),EARLY.y()-1,EARLY.cz(),log);
         PuzzleRooms.fill(l,b,EARLY_HANDLE.getX(),-3,EARLY_HANDLE.getZ(),EARLY_HANDLE.getX(),EARLY_HANDLE.getY()-1,EARLY_HANDLE.getZ(),log);
         var rails=new ArrayList<BlockPos>();
-        for(int i=0;i<3;i++){rails.add(new BlockPos(-2,i+1,-4-i));rails.add(new BlockPos(2,i+1,-4-i));}
+        for(int i=0;i<4;i++){rails.add(new BlockPos(-2,i+1,-3-i));rails.add(new BlockPos(2,i+1,-3-i));}
         rails.add(new BlockPos(-2,4,-7));
         for(int z=-13;z>=-17;z--){rails.add(new BlockPos(-2,4,z));rails.add(new BlockPos(2,4,z));}
         for(int side:new int[]{-1,1})for(int x=3;x<=4;x++){rails.add(new BlockPos(side*x,4,-8));rails.add(new BlockPos(side*x,4,-12));}
@@ -182,8 +183,9 @@ public final class TurningLandings {
         PuzzleRooms.fill(l,b,-10,6,-22,-10,14,0,PuzzleRegistry.shell("plaster"));PuzzleRooms.fill(l,b,10,6,-22,10,14,0,PuzzleRegistry.shell("plaster"));PuzzleRooms.fill(l,b,-9,6,-22,9,14,-22,PuzzleRegistry.shell("plaster"));
         var rails=new ArrayList<BlockPos>();
         // The stair up from the door to the lower landing's south ledge.
-        for(int i=0;i<3;i++)for(int x=-5;x<=-3;x++){PuzzleRooms.fill(l,b,x,-3,-3-i,x,i-1,-3-i,wall);l.setBlock(b.offset(x,i,-3-i),PuzzleRegistry.stair(Direction.NORTH),FLAGS);
-            rails.add(new BlockPos(-6,i+1,-3-i));rails.add(new BlockPos(-2,i+1,-3-i));}
+        // 0.4.836: four treads for the four blocks up; with three the last step had been a whole block high.
+        for(int i=0;i<4;i++)for(int x=-5;x<=-3;x++){if(i>0)PuzzleRooms.fill(l,b,x,-3,-2-i,x,i-1,-2-i,wall);l.setBlock(b.offset(x,i,-2-i),PuzzleRegistry.stair(Direction.NORTH),FLAGS);
+            rails.add(new BlockPos(-6,i+1,-2-i));rails.add(new BlockPos(-2,i+1,-2-i));}
         for(int x=-5;x<=-3;x++){PuzzleRooms.fill(l,b,x,-3,-6,x,2,-6,wall);l.setBlock(b.offset(x,3,-6),x==-4?PuzzleFittingBlock.of(PuzzleFittingBlock.Kind.SCRAPED,Direction.NORTH):planks,FLAGS);}
         rails.add(new BlockPos(-6,4,-6));PuzzleRooms.fill(l,b,GEARED_HANDLE.getX(),-3,GEARED_HANDLE.getZ(),GEARED_HANDLE.getX(),GEARED_HANDLE.getY()-1,GEARED_HANDLE.getZ(),log);
         // The lower landing's west nook, with the second handle; its north nook.
@@ -199,6 +201,8 @@ public final class TurningLandings {
         for(int i=0;i<5;i++)for(int x=7;x<=9;x++){PuzzleRooms.fill(l,b,x,-3,-11-i,x,3+i,-11-i,wall);l.setBlock(b.offset(x,4+i,-11-i),PuzzleRegistry.stair(Direction.NORTH),FLAGS);
             rails.add(new BlockPos(6,5+i,-11-i));}
         for(int x=6;x<=9;x++)for(int z=-16;z>=-18;z--)l.setBlock(b.offset(x,9,z),x==6&&z==-17?PuzzleFittingBlock.of(PuzzleFittingBlock.Kind.SCRAPED,Direction.WEST):planks,FLAGS);
+        // 0.4.836: the sixth tread, let into the landing; the five had ended a whole block under it.
+        for(int x=7;x<=9;x++){PuzzleRooms.fill(l,b,x,-3,-16,x,8,-16,wall);l.setBlock(b.offset(x,9,-16),PuzzleRegistry.stair(Direction.NORTH),FLAGS);}
         for(int x=6;x<=9;x++)rails.add(new BlockPos(x,10,-19));rails.add(new BlockPos(6,10,-15));
         for(int x:new int[]{7,9})PuzzleRooms.fill(l,b,x,-3,-18,x,8,-18,log);
         // The upper landing's north ledge and the bridge to the door; its south and west nooks.

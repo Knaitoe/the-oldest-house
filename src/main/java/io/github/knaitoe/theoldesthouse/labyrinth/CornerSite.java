@@ -132,7 +132,7 @@ public final class CornerSite {
         int mid=alongZ?(lz+hz)/2:(lx+hx)/2;int span=alongZ?hz-lz:hx-lx;
         BlockPos door=alongZ?new BlockPos(front,0,mid):new BlockPos(mid,0,front);
         NovelRooms.door(l,b.offset(door),faces.getOpposite(),Blocks.DARK_OAK_DOOR,false);
-        set(l,b,door.relative(faces).below(),Blocks.SMOOTH_STONE.defaultBlockState());
+        set(l,b,door.relative(faces).below(),Blocks.SMOOTH_STONE.defaultBlockState());set(l,b,door.below(),Blocks.SMOOTH_STONE.defaultBlockState());
         for(int d=-span/2+1;d<=span/2-1;d++){if(Math.abs(d)<2)continue;if((d&1)!=0)continue;
             for(int y:new int[]{1,2,5,6}){var at=alongZ?door.offset(0,y,d):door.offset(d,y,0);set(l,b,at,fit(CornerBlock.Kind.WINDOW,faces,0));}}
         // The balcony over the door: a ledge three wide with an iron rail round it, and the balcony window behind it. 0.4.578: the
@@ -193,10 +193,9 @@ public final class CornerSite {
             boolean jamb=x==gw-1,post=jamb||(x<gw?(x-LOT_W)%FENCE_POSTS==0:(x-ge-1)%FENCE_POSTS==0);
             for(int y=0;y<=2;y++)set(l,b,x,y,NORTH_FRONT,fit(post?CornerBlock.Kind.FENCE_POST:CornerBlock.Kind.FENCE,jamb?Direction.SOUTH:Direction.NORTH,y));
         }
-        set(l,b,LOT_E+1,-1,NORTH_FRONT,Blocks.STONE_BRICKS.defaultBlockState());
-        for(int y=0;y<=2;y++)set(l,b,LOT_E+1,y,NORTH_FRONT,fit(CornerBlock.Kind.FENCE_CORNER,Direction.NORTH,y));
-        // The lot's east side, from the corner to the block behind the house; and its west side, past the end of the row.
-        side(l,b,LOT_E+1,NORTH_FRONT-1,FENCE_POSTS-1);side(l,b,LOT_W-1,NORTH_FRONT-14,0);
+        // The lot's two sides: the blank walls of the houses either side of it, rendered and never painted since, to the block behind (0.4.836:
+        // iron fences had run there, and beyond their bars the land ended).
+        party(l,b,LOT_E+1,NORTH_FRONT);party(l,b,LOT_W-1,NORTH_FRONT-14);
         // The garden: grass gone to seed, a rose run wild, ferns, a lemon tree that has died standing.
         Block[] weeds={Blocks.TALL_GRASS,Blocks.SHORT_GRASS,Blocks.FERN,Blocks.SHORT_GRASS,Blocks.ROSE_BUSH,Blocks.LARGE_FERN,Blocks.SHORT_GRASS,Blocks.LILAC};
         for(int x=LOT_W;x<=LOT_E;x++)for(int z=GARDEN_S;z>=HOUSE_N;z--){
@@ -209,8 +208,8 @@ public final class CornerSite {
     }
     /** One side of the lot's fence, from z south back to the block behind the house; a post at the south end of every third cell,
      * the first of them the cell that many cells in (0 where the run starts at a wall, 2 where it starts at the corner's post). */
-    private static void side(ServerLevel l,BlockPos b,int x,int south,int first){
-        for(int z=south;z>=HOUSE_N;z--)for(int y=0;y<=2;y++)set(l,b,x,y,z,fit((south-z)%FENCE_POSTS==first?CornerBlock.Kind.FENCE_POST:CornerBlock.Kind.FENCE,Direction.WEST,y));
+    private static void party(ServerLevel l,BlockPos b,int x,int south){
+        box(l,b,x,-1,HOUSE_N,x,8,south,mat("stucco"));box(l,b,x,9,HOUSE_N,x,9,south,Blocks.STONE_BRICK_SLAB.defaultBlockState());
     }
     /** The house: rendered outside, papered inside; the front room clean and lit; everything behind it shut but the corridor. */
     static void house(ServerLevel l,BlockPos b){

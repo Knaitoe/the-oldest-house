@@ -107,7 +107,10 @@ public final class Clockwork {
         var boards=Blocks.SPRUCE_PLANKS.defaultBlockState();
         box(l,b,x0,4,zFront,x1,4,zBack,boards);box(l,b,x0,0,zFront-1,x1,3,zBack,boards);
         set(l,b,ladder.getX(),4,ladder.getZ(),air());
-        for(int x=x0;x<=x1;x+=2)set(l,b,x,5,zFront,Blocks.SPRUCE_FENCE.defaultBlockState());
+        // A rail the whole way along the edge, but for the ladder's head.
+        var rail=Blocks.SPRUCE_FENCE.defaultBlockState();
+        for(int x=x0;x<=x1;x++)if(x!=ladder.getX()&&l.getBlockState(b.offset(x,5,zFront)).isAir())set(l,b,x,5,zFront,rail);
+        for(int x=x0;x<=x1;x++){var at=b.offset(x,5,zFront);var post=l.getBlockState(at);if(post.is(rail.getBlock()))l.setBlock(at,Block.updateFromNeighbourShapes(post,l,at),FLAGS);}
         set(l,b,ladder.getX(),5,ladder.getZ(),air());
     }
     static void beams(ServerLevel l,BlockPos b,int x0,int x1,int z0,int z1){

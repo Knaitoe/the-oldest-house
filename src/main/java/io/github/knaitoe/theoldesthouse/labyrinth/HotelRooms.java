@@ -360,7 +360,8 @@ public final class HotelRooms {
         fill(l,b,9,0,-60,11,4,-60,st(Kind.PAINT));fill(l,b,9,4,-59,11,4,-57,st(Kind.PAINT));
         for(int i=0;i<3;i++){int z=-57-i,y=-2-i;fill(l,b,9,-5,z,11,y-1,z,RoomShell.BOILER_STONE.get());
             for(int x=9;x<=11;x++)stairs(l,b,x,y,z,RoomShell.BOILER_STAIR.get(),Direction.SOUTH);fill(l,b,9,y+1,z,11,3,z,Blocks.AIR);}
-        fill(l,b,9,0,-56,11,3,-56,Blocks.AIR);fill(l,b,9,-1,-56,11,-1,-56,st(Kind.LINO));
+        // 0.4.836: the first tread down lies in the opening itself; without it the way down began with a drop of a whole block.
+        fill(l,b,9,0,-56,11,3,-56,Blocks.AIR);for(int x=9;x<=11;x++)stairs(l,b,x,-1,-56,RoomShell.BOILER_STAIR.get(),Direction.SOUTH);
         lantern(l,b,10,3,-58);
         // The plant: the boiler against the north wall with its gauge, the vent valve and the restart switch beside it.
         prop(l,b,BOILER,HotelPropBlock.Kind.BOILER,Direction.SOUTH);prop(l,b,GAUGE,HotelPropBlock.Kind.GAUGE,Direction.SOUTH);

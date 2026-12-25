@@ -267,7 +267,8 @@ public final class PinehookSite {
         // 0.4.827: a beam along the porch roof, and the porch lamp hangs from it; it hung half a block under the boards.
         box(l,b,CAB_W,3,-18,CAB_E,3,-18,s(Blocks.STRIPPED_SPRUCE_LOG).setValue(RotatedPillarBlock.AXIS,Direction.Axis.X));
         for(int x=-7;x<=-4;x++)set(l,b,x,0,PORCH_S,s(Blocks.SPRUCE_FENCE));for(int x=4;x<=7;x++)set(l,b,x,0,PORCH_S,s(Blocks.SPRUCE_FENCE));
-        LiteraryRooms.paper(l,b,SOURCE,LiteraryTexts.source(PLACE));
+        // At the porch's rail, and read from the porch.
+        LiteraryRooms.paper(l,b,SOURCE,LiteraryTexts.source(PLACE),NovelRooms.stand().setValue(net.minecraft.world.level.block.LecternBlock.FACING,Direction.NORTH));
         set(l,b,6,0,-19,stairs(Blocks.SPRUCE_STAIRS,Direction.NORTH));set(l,b,7,0,-19,stairs(Blocks.SPRUCE_STAIRS,Direction.NORTH));
         set(l,b,-7,0,-19,s(Blocks.BROWN_WOOL));set(l,b,-7,0,-18,s(Blocks.GREEN_CARPET));
         set(l,b,COOLER_START,fit(Kind.COOLER,Direction.SOUTH,0));

@@ -174,12 +174,14 @@ public final class GoodNightOutTests {
             int lit=0;for(int x=ClubSite.X0-1;x<=ClubSite.X1+1;x++)for(int z=ClubSite.Z0-1;z<=ClubSite.Z1+1;z++)for(int y=0;y<=ClubSite.HIGH;y++){var st=at(f,new BlockPos(x,y,z));
                 h.assertFalse(st.is(Blocks.SHROOMLIGHT),"no shroomlights in a restaurant");if(ClubBlock.is(st)&&st.getLightEmission(lv,b.offset(x,y,z))>0)lit++;}
             h.assertTrue(lit>=12,"pendants and wall lamps: "+lit);
+            var pass=new BlockPos(6,1,-5);h.assertTrue(ClubBlock.is(at(f,pass),ClubBlock.Kind.KITCHEN),"the kitchen's pass, on its partition: "+at(f,pass));
             for(int g=0;g<ClubSite.GROUPS.size();g++)ClubSite.breakGroup(lv,b,g);
+            h.assertTrue(at(f,pass).isAir(),"0.4.836: the pass goes with the partition it hangs on: "+at(f,pass));
             for(var k:List.of(ClubSite.Kind.TABLE,ClubSite.Kind.CHAIR,ClubSite.Kind.PARTITION,ClubSite.Kind.CRATE)){var seen=new HashSet<Integer>();
                 for(var g:ClubSite.GROUPS)if(g.kind()==k){var st=at(f,g.at());h.assertTrue(ClubBlock.isBroken(st),"broken: "+g.at());seen.add(st.getValue(ClubBlock.VAR));}
                 h.assertTrue(seen.size()>=3,"the wreck of each "+k+" not all alike: "+seen);}
             for(var g:ClubSite.GROUPS)if(g.kind()!=ClubSite.Kind.SPEAKER&&g.kind()!=ClubSite.Kind.PANS)h.assertTrue(ClubBlock.low(at(f,g.at()))||!ClubBlock.is(at(f,g.at())),"nothing broken stands in the way at "+g.at()+": "+at(f,g.at()));
-            ClubSite.put(lv,b);h.assertTrue(ClubBlock.stage(at(f,ClubSite.TABLE))==0,"put back whole");}));
+            ClubSite.put(lv,b);h.assertTrue(ClubBlock.stage(at(f,ClubSite.TABLE))==0&&ClubBlock.is(at(f,pass),ClubBlock.Kind.KITCHEN),"put back whole, the pass too");}));
     }
 
     /** The owner, December 8: "design a custom soundtrack for the opening. nothing as severe as what comes after the transformation, but

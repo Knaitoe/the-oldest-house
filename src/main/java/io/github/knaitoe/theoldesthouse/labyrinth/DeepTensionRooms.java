@@ -68,7 +68,7 @@ public final class DeepTensionRooms {
         }
         // The entry wheel's shaft, paint at the proper height, and the continuous run over both partitions.
         box(l,b,-5,0,-8,-5,4,-8,air);
-        put(l,b,SHAFT.above(5),TensionBlock.of(SHEAVE,Direction.EAST));
+        put(l,b,SHAFT.above(5),TensionBlock.of(SHEAVE,Direction.EAST));put(l,b,SHAFT.above(6),wall);
         for(int z:new int[]{-7,-9})put(l,b,new BlockPos(-5,MARK,z),PuzzleRegistry.tensionMaterial("mark").defaultBlockState());
         // 0.4.827: held by an eye over each station, as in the early room; the run had hung on nothing.
         for(int z=-3;z>=-37;z--)put(l,b,new BlockPos(-4,3,z),TensionBlock.of(CABLE,Direction.EAST,z==ENTRY.getZ()||z==MIDDLE.getZ()||z==FAR.getZ()?TensionBlock.HELD_LOW:TensionBlock.RUN));

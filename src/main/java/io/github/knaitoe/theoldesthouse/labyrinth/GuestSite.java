@@ -96,13 +96,13 @@ public final class GuestSite {
             furnish(l,b,room,true,false,0);
             dress(l,b,room);
         }
-        // The hall: its two tables and the register by Mrs. Penrose, the stair up to the landing, the coat stand, the barometer and the
+        // The hall: its two tables and the register by Mrs. Penrose, the linen press and a chair, the coat stand, the barometer and the
         // tide table by the door, a light hanging; the corridor's lights, its little table and the fire notice at its west end.
         set(l,b,SOURCE,fit(OffSeasonBlock.Kind.HALL_TABLE,Direction.EAST,1));
         set(l,b,ENDING,fit(OffSeasonBlock.Kind.HALL_TABLE,Direction.WEST,0));
         set(l,b,3,0,-5,fit(OffSeasonBlock.Kind.HALL_TABLE,Direction.WEST,3));
-        var tread=OffSeasonRegistry.TREADS.get().defaultBlockState().setValue(StairBlock.FACING,Direction.NORTH);
-        set(l,b,-3,0,-5,tread);set(l,b,-3,0,-6,mat("dado"));set(l,b,-3,1,-6,tread);
+        // 0.4.836: three carpeted treads had stood here that went up into the corner of the ceiling.
+        for(int y=0;y<=1;y++)set(l,b,-3,y,-6,fit(OffSeasonBlock.Kind.WARDROBE,Direction.EAST,y));set(l,b,-3,0,-5,fit(OffSeasonBlock.Kind.CHAIR,Direction.EAST,0));
         set(l,b,-2,0,-1,fit(OffSeasonBlock.Kind.COAT_STAND,Direction.NORTH,0));set(l,b,-2,1,-1,fit(OffSeasonBlock.Kind.COAT_STAND,Direction.NORTH,1));
         set(l,b,3,1,-1,fit(OffSeasonBlock.Kind.BAROMETER,Direction.NORTH,0));set(l,b,1,1,-1,fit(OffSeasonBlock.Kind.PICTURE,Direction.NORTH,3));
         var lamp=fit(OffSeasonBlock.Kind.PENDANT,Direction.NORTH,0);

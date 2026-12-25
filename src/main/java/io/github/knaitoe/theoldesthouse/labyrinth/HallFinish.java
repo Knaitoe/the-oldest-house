@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
@@ -34,11 +35,31 @@ public final class HallFinish {
     }
     /** One of the first halls: its corridor's walls, skirting and ceiling; its floor keeps its own boards or stone. */
     public static void first(ServerLevel l,BlockPos b,LabyrinthPlace p,Predicate<BlockPos> fragment){
-        dress(l,b,LabyrinthHalls.floor(p),LabyrinthHalls.height(p),fragment,false);
+        int roof=LabyrinthHalls.height(p);
+        dress(l,b,LabyrinthHalls.floor(p),roof,fragment,false);
+        // 0.4.836: a kitchen's walls are of the same white clay all round, and wear the same.
+        for(var f:LabyrinthDomestic.fragments(p))if(f.room()==LabyrinthDomestic.Room.KITCHEN){
+            dress(l,b,cells(f.x0(),f.x1(),f.z0(),f.z1()),3,rel->false,false,rail(roof));corners(l,b,f.x0(),f.x1(),f.z0(),f.z1(),3);
+        }
+    }
+    /** 0.4.836: the crossing the halls lead off. It had stood in the bare clay the halls were laid in; its wooden ceiling stays. */
+    static void crossing(ServerLevel l,BlockPos b){
+        dress(l,b,cells(-4,4,-12,-1),4,rel->false,true);
+        if(BuildBlocks.state(l,b.below()).is(Blocks.SPRUCE_PLANKS))set(l,b.below(),surface("floor")); // in the doorway
+        corners(l,b,-4,4,-12,-1,4);
+    }
+    private static Set<BlockPos> cells(int x0,int x1,int z0,int z1){var open=new HashSet<BlockPos>();LabyrinthHalls.rectangle(open,x0,x1,z0,z1);return open;}
+    /** The posts at a room's corners stand beside no cell of it, but the end of a window beside one shows it. */
+    private static void corners(ServerLevel l,BlockPos b,int x0,int x1,int z0,int z1,int roof){
+        for(int x:new int[]{x0-1,x1+1})for(int z:new int[]{z0-1,z1+1})for(int y=0;y<=roof;y++){
+            var at=b.offset(x,y,z);if(BuildBlocks.state(l,at).is(Blocks.WHITE_TERRACOTTA))set(l,at,surface("plaster"));
+        }
     }
 
-    static void dress(ServerLevel l,BlockPos b,Set<BlockPos> open,int roof,Predicate<BlockPos> skip,boolean boards){
-        int rail=roof>=4?3:roof-1;
+    /** The picture rail's height in a hall of a given height. */
+    private static int rail(int roof){return roof>=4?3:roof-1;}
+    static void dress(ServerLevel l,BlockPos b,Set<BlockPos> open,int roof,Predicate<BlockPos> skip,boolean boards){dress(l,b,open,roof,skip,boards,rail(roof));}
+    private static void dress(ServerLevel l,BlockPos b,Set<BlockPos> open,int roof,Predicate<BlockPos> skip,boolean boards,int rail){
         // Floors and ceilings first, then walls, so a block that is both (the vaulted hall's neck roofs, seen from the nave) is always
         // a ceiling, whatever order the cells come in.
         for(BlockPos cell:open){
@@ -56,9 +77,9 @@ public final class HallFinish {
             for(Direction side:Direction.Plane.HORIZONTAL){
                 // 0.4.223 (owner: "the trim you added isn't applied evenly"): a household room's wall that faces the passage is
                 // dressed like the rest of the passage where it is the plain terracotta wall, so the skirting and rail run on.
+                // 0.4.836: also where that room's wall stands in a bay of the passage, and over its opening.
                 BlockPos wall=cell.relative(side);boolean household=skip.test(wall);
-                if(household&&open.contains(wall))continue;
-                if(open.contains(wall)){
+                if(open.contains(wall)&&!household){
                     // Over an open neighbour, only a face this cell looks at: the vaulted hall's end walls, standing over its low necks.
                     for(int y=1;y<=roof;y++){var here=BuildBlocks.state(l,b.offset(cell).above(y));
                         if(!(here.isAir()||here.is(Blocks.LANTERN)||here.is(Blocks.CHAIN)))continue;

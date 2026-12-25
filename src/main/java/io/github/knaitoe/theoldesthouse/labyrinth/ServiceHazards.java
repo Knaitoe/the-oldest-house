@@ -47,7 +47,7 @@ final class ServiceHazards {
             int z = RETURNS[i], side = i % 2 == 0 ? 1 : -1;
             fill(level, base, side * 5, 0, z - 1, side * 5, 2, z + 1, bars);
             fill(level, base, side * 6, 0, z - 1, side * 6, 2, z + 1, Blocks.BLACK_CONCRETE.defaultBlockState());
-            fill(level, base, -side * 3, 0, z - 2, -side * 3, 2, z + 2, wall);
+            fill(level, base, -side * 3, 0, z - 2, -side * 3, 3, z + 2, wall);
             LabyrinthBuilder.hangLantern(level, base.offset(-side * 4, 3, z + 2), false);
         }
         for (int z : new int[]{-3, -30}) LabyrinthBuilder.hangLantern(level, base.offset(0, 3, z), false);
@@ -94,7 +94,7 @@ final class ServiceHazards {
                 set(level, base, bank, -1, z + 1, Blocks.CRACKED_STONE_BRICKS.defaultBlockState());
             }
             fill(level, base, 0, -4, z - 1, 0, -1, z + 1, timber);
-            fill(level, base, 0, 0, z + 3, side * 5, 2, z + 3, wall);
+            fill(level, base, 0, 0, z + 3, side * 5, 3, z + 3, wall);
             LabyrinthBuilder.hangLantern(level, base.offset(-side * 2, 3, z + 3), false);
         }
         LabyrinthBuilder.hangLantern(level, base.offset(0, 3, -33), false);

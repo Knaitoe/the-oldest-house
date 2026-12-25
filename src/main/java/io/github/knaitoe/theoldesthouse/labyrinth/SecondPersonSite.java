@@ -130,17 +130,18 @@ public final class SecondPersonSite {
         for(int x=-7;x<=1;x++)set(l,b,x,0,-20,furniture(HouseholdFurnitureBlock.Kind.WASHING_MACHINE,Direction.SOUTH));
         for(int x=-6;x<=-3;x++)set(l,b,x,0,-15,Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.NORTH));
         box(l,b,-8,0,-12,2,0,-12,mat("shopfront"));box(l,b,-7,1,-12,0,2,-12,Blocks.GLASS_PANE.defaultBlockState());box(l,b,-8,3,-12,2,3,-12,mat("shopfront"));
-        door(l,b,LAUNDERETTE_DOOR,Blocks.IRON_DOOR,Direction.SOUTH,false);
+        door(l,b,LAUNDERETTE_DOOR,Blocks.IRON_DOOR,Direction.SOUTH,false);LabyrinthBuilder.sill(l,b.offset(LAUNDERETTE_DOOR),Direction.NORTH);
         for(int i=0;i<3;i++)set(l,b,-5+i,3,-11,fit(SecondPersonBlock.Kind.SIGN,Direction.SOUTH,i));
         // The stair hall: the street door, the stair up the east side, the cupboard under the landing, the landing and its rails, its light.
         box(l,b,4,0,-30,7,8,-13,air);box(l,b,4,-1,-30,7,-1,-13,Blocks.SPRUCE_PLANKS.defaultBlockState());
-        door(l,b,STREET_DOOR,Blocks.SPRUCE_DOOR,Direction.SOUTH,false);set(l,b,5,2,-12,Blocks.GLASS_PANE.defaultBlockState());
+        door(l,b,STREET_DOOR,Blocks.SPRUCE_DOOR,Direction.SOUTH,false);LabyrinthBuilder.sill(l,b.offset(STREET_DOOR),Direction.NORTH);set(l,b,5,2,-12,Blocks.GLASS_PANE.defaultBlockState());
         for(int i=0;i<5;i++){int z=-16-i;for(int x=4;x<=5;x++){set(l,b,x,i,z,Blocks.OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.NORTH));for(int u=0;u<i;u++)set(l,b,x,u,z,Blocks.SPRUCE_PLANKS.defaultBlockState());}}
         box(l,b,6,0,-20,7,3,-16,paper);box(l,b,4,0,-30,5,3,-21,paper);box(l,b,6,0,-30,7,3,-21,paper);
         box(l,b,4,UP-1,-30,5,UP-1,-21,Blocks.SPRUCE_PLANKS.defaultBlockState());box(l,b,6,UP-1,-30,7,UP-1,-16,Blocks.SPRUCE_PLANKS.defaultBlockState());
-        for(int z=-19;z<=-16;z++)set(l,b,6,UP,z,Blocks.SPRUCE_FENCE.defaultBlockState());for(int x=6;x<=7;x++)set(l,b,x,UP,-15,Blocks.SPRUCE_FENCE.defaultBlockState());
+        for(int z=-19;z<=-16;z++)set(l,b,6,UP,z,Blocks.SPRUCE_FENCE.defaultBlockState());set(l,b,7,UP,-16,Blocks.SPRUCE_FENCE.defaultBlockState());
         box(l,b,4,9,-30,7,9,-13,mat("ceiling"));set(l,b,5,8,-25,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
         door(l,b,FLAT_DOOR,Blocks.SPRUCE_DOOR,Direction.WEST,false);door(l,b,IRIS_DOOR,Blocks.DARK_OAK_DOOR,Direction.SOUTH,false);
+        LabyrinthBuilder.sill(l,b.offset(FLAT_DOOR),Direction.EAST);LabyrinthBuilder.sill(l,b.offset(IRIS_DOOR),Direction.SOUTH);
         // The flat: carpet over its floor (lino in the kitchen and bathroom), the artex ceiling, a flat roof behind the parapet.
         box(l,b,-7,UP,-30,2,UP+2,-14,air);box(l,b,-7,UP-1,-30,2,UP-1,-14,mat("carpet"));box(l,b,-7,UP+3,-30,2,UP+3,-14,mat("ceiling"));
         box(l,b,-9,9,-31,8,9,-12,mat("road"));box(l,b,-9,10,-12,8,10,-12,brick);
@@ -169,7 +170,7 @@ public final class SecondPersonSite {
         set(l,b,-4,UP+2,-23,tract(TractHouseBlock.Kind.WALL_CABINET,Direction.SOUTH));set(l,b,-2,UP+2,-23,tract(TractHouseBlock.Kind.WALL_CABINET,Direction.SOUTH));set(l,b,-4,UP+2,-21,light());
         // The bathroom: tiles, lino, the tub along the west wall, the toilet, the basin and the cupboard beside it under the mirror cabinet, the light.
         box(l,b,-3,UP-1,-27,-1,UP-1,-25,mat("lino"));box(l,b,-4,UP,-27,-4,UP+2,-25,mat("tile"));box(l,b,-3,UP,-28,-1,UP+2,-28,mat("tile"));
-        set(l,b,TUB,read(HouseReadPropBlock.Part.TUB_FOOT,Direction.WEST));set(l,b,TUB.north(),read(HouseReadPropBlock.Part.TUB_HEAD,Direction.WEST));
+        set(l,b,TUB,read(HouseReadPropBlock.Part.TUB_FOOT,Direction.EAST));set(l,b,TUB.north(),read(HouseReadPropBlock.Part.TUB_HEAD,Direction.EAST));
         set(l,b,-3,UP,-27,read(HouseReadPropBlock.Part.TOILET,Direction.EAST));set(l,b,BASIN,read(HouseReadPropBlock.Part.SINK,Direction.SOUTH));set(l,b,-1,UP,-27,read(HouseReadPropBlock.Part.VANITY,Direction.SOUTH));
         set(l,b,MIRROR,fit(SecondPersonBlock.Kind.MIRROR,Direction.SOUTH,0));set(l,b,-2,UP+2,-26,light());
         // The bedroom: the bed under the window, the bedside table, the chest of drawers, the light.

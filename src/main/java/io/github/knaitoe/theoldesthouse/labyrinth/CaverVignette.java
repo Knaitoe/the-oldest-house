@@ -259,7 +259,7 @@ public final class CaverVignette {
     /** The safety line is tied off at the chain beside the ladder, or the ladder itself. */
     public static boolean anchor(BlockPos b,BlockPos at){
         var r=at.subtract(b);
-        return r.getX()==CaverCave.CHAIN.getX()&&r.getZ()==CaverCave.CHAIN.getZ()&&r.getY()>=-3&&r.getY()<=1
+        return r.getX()==CaverCave.CHAIN.getX()&&r.getZ()==CaverCave.CHAIN.getZ()&&r.getY()>=-3&&r.getY()<=3
                 ||r.getX()==CaverCave.LADDER.getX()&&r.getZ()==CaverCave.LADDER.getZ()&&r.getY()>=-3&&r.getY()<=0;
     }
     /** Ties one of the reader's own strings off; it is spent there, and the line it makes is theirs alone. */

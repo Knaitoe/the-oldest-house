@@ -108,6 +108,10 @@ public final class NotYetSite {
     public static void build(ServerLevel l,BlockPos b){
         box(l,b,WEST,BOTTOM,NORTH,EAST,TOP,0,kept("casing"));
         passage(l,b);shaft(l,b);ward(l,b);window(l,b);mending(l,b);longRoom(l,b);far(l,b);
+        // 0.4.836: the ward's tile goes on through its two doorways and up to the far door.
+        LabyrinthBuilder.sill(l,b.offset(-1,0,WARD_S+1),b.offset(1,0,WARD_S+1),Direction.NORTH);
+        LabyrinthBuilder.sill(l,b.offset(-2,0,WARD_N-1),b.offset(2,0,WARD_N-1),Direction.NORTH);
+        LabyrinthBuilder.sill(l,b.offset(FAR_DOOR),Direction.SOUTH);
     }
 
     /** Machine casing, grating underfoot, cable overhead, two strip lamps; a stretch of its floor plates, wall to wall, is over the shaft. */

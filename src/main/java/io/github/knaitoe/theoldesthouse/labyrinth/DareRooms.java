@@ -67,7 +67,7 @@ public final class DareRooms {
         box(l,b,BATH_X0,0,BATH_Z0,BATH_X1,2,BATH_Z1,Blocks.AIR);
         // The door in the hall wall and the passage through the bathroom's wall behind it.
         box(l,b,PASSAGE.getX(),0,PASSAGE.getZ(),PASSAGE.getX(),1,PASSAGE.getZ(),Blocks.AIR);set(l,b,PASSAGE.getX(),-1,PASSAGE.getZ(),mat("bath_floor").defaultBlockState());
-        NovelRooms.door(l,b.offset(DOOR),Direction.EAST,DareRegistry.BATHROOM_DOOR.get(),true);
+        NovelRooms.door(l,b.offset(DOOR),Direction.EAST,DareRegistry.BATHROOM_DOOR.get(),true);LabyrinthBuilder.sill(l,b.offset(DOOR),Direction.WEST);
         // Four sinks on the north wall, the mirror over them, the mat before the middle two.
         for(int x=MIRROR.getX();x<MIRROR.getX()+DareMirrorBlock.WIDTH;x++){
             fit(l,b,x,0,BATH_Z0,SINK,Direction.SOUTH);

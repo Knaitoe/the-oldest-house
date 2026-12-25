@@ -85,6 +85,7 @@ public final class DraftRooms {
             boolean inside=Math.abs(x)<box.maxX()&&z>box.minZ();
             l.setBlock(b.offset(x,y,z),!inside?wall:y==box.minY()?floor:y==box.maxY()?ceiling:Blocks.AIR.defaultBlockState(),FLAGS);
         }
+        PuzzleRooms.front(l,b,box,wall);
     }
 
     public static void buildDrying(ServerLevel l,BlockPos b){

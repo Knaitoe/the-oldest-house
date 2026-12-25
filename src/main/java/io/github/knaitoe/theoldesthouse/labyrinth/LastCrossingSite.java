@@ -162,6 +162,12 @@ public final class LastCrossingSite {
         farBank(l,b);
         powerLine(l,b);
         living(l,b);
+        // 0.4.836: hedgerows gone wild along the banks and behind the shed; the fields had stopped at a cut edge against the sky.
+        BuildBlocks.part(l,()->{
+            var hedge=new LandsEdge.Growth(Blocks.OAK_LEAVES,Blocks.SPRUCE_LEAVES,1.4,3,false);
+            LandsEdge.grow(l,b,WEST,1,WEST,NORTH,Direction.EAST,0,hedge);LandsEdge.grow(l,b,EAST,1,EAST,NORTH,Direction.WEST,0,hedge);
+            LandsEdge.grow(l,b,WEST,1,-9,1,Direction.NORTH,0,hedge);LandsEdge.grow(l,b,9,1,EAST,1,Direction.NORTH,0,hedge);LandsEdge.grow(l,b,WEST,NORTH,EAST,NORTH,Direction.SOUTH,0,hedge);
+        });
     }
     /** The land, the flood, the river and the far bank, before anything stands on them. */
     static void ground(ServerLevel l,BlockPos b){

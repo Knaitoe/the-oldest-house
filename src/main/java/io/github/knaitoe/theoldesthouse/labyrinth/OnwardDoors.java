@@ -87,7 +87,7 @@ public final class OnwardDoors {
         var spec=SPECS.get(place);if(spec==null||base==null||!level.dimension().equals(NovelRooms.dimension(place)))return false;
         var at=base.offset(spec.rel());var front=at.relative(spec.facing());
         if(!authored(level,at)||!authored(level,at.above())||!passable(level,front)||!passable(level,front.above()))return false;
-        NovelRooms.door(level,at,spec.facing(),spec.door().get(),false);
+        NovelRooms.door(level,at,spec.facing(),spec.door().get(),false);LabyrinthBuilder.sill(level,at,spec.facing());
         if(spec.frame()!=null)frame(level,at,spec.facing(),spec.frame().get());
         LabyrinthData.get(level.getServer()).putDoor(new LabyrinthData.Door(id,level.dimension(),at,spec.facing(),LabyrinthData.DEALT,false));
         return true;

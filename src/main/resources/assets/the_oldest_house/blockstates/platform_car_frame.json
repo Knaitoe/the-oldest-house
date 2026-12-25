@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/platform_car_frame_0",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/platform_car_frame_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/platform_car_frame_2",
+        "weight": 2
+      }
+    ]
+  }
+}

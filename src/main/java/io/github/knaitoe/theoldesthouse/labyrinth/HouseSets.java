@@ -175,7 +175,10 @@ public final class HouseSets {
     /** The cupboard's door, shut, its front flush with the hall wall; or the niche's two cells emptied. */
     private static void carve(ServerLevel l,BlockPos base,Recess r){
         var at=base.offset(r.rel());
-        if(r.cut()==Cut.CUPBOARD){LabyrinthBuilder.placeDoor(l,at,r.facing(),OrdinaryHallRegistry.CUPBOARD_DOOR.get());return;}
+        // Its back is of the hall's own wall: one block behind that there is only the filling of the ground.
+        var beside=at.relative(r.facing().getClockWise());
+        for(int y=0;y<=1;y++)l.setBlock(at.above(y).relative(r.facing()),l.getBlockState(beside.above(y)),FLAGS);
+        if(r.cut()==Cut.CUPBOARD){LabyrinthBuilder.placeDoor(l,at,r.facing(),OrdinaryHallRegistry.CUPBOARD_DOOR.get());LabyrinthBuilder.sill(l,at,r.facing().getOpposite());return;}
         l.setBlock(at,Blocks.AIR.defaultBlockState(),FLAGS);l.setBlock(at.above(),Blocks.AIR.defaultBlockState(),FLAGS);
     }
     /** A whole block that hides what is behind it: not glass, a window, a door, a hatch or a piece. */

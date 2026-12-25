@@ -160,7 +160,7 @@ public final class ResonantPipes {
         box(l,b,-7,-1,-34,7,6,0,brick);
         for(int[] room:new int[][]{{-1,-10},{-12,-21},{-23,-32}}){box(l,b,-6,-1,room[1],6,-1,room[0],floor);box(l,b,-6,0,room[1],6,3,room[0],air());}
         // The doorways between the rooms, and a window in each wall to see the next room's pipes and reeds.
-        for(int z:new int[]{-11,-22}){box(l,b,-5,0,z,-4,1,z,air());for(int x=-1;x<=1;x++)set(l,b,x,1,z,Blocks.GLASS_PANE.defaultBlockState());}
+        for(int z:new int[]{-11,-22}){box(l,b,-5,0,z,-4,1,z,air());LabyrinthBuilder.sill(l,b.offset(-5,0,z),b.offset(-4,0,z),Direction.NORTH);for(int x=-1;x<=1;x++)set(l,b,x,1,z,Blocks.GLASS_PANE.defaultBlockState());}
         set(l,b,-2,2,-1,fit(DRUM,Direction.SOUTH,0));set(l,b,0,2,-1,fit(DRUM,Direction.SOUTH,1));set(l,b,2,2,-1,fit(DRUM,Direction.SOUTH,2));
         lay(l,b,DEEP_NET);
         set(l,b,X_MH,fit(VALVE,Direction.EAST,solved?0:1));set(l,b,X_HL,fit(VALVE,Direction.EAST,solved?0:1));set(l,b,X_HM,fit(VALVE,Direction.EAST,0));set(l,b,V_LOOP,fit(VALVE,Direction.NORTH,solved?1:0));

@@ -317,7 +317,7 @@ public final class TheListSite {
         set(l,b,ROOM_W,0,-4,fit(Kind.ROOM,Direction.EAST,3));set(l,b,ROOM_W,1,-4,fit(Kind.ROOM,Direction.EAST,3));
         set(l,b,ROOM_W,0,-5,fit(Kind.ROOM,Direction.EAST,3));set(l,b,ROOM_W,1,-5,fit(Kind.ROOM,Direction.EAST,3));
         set(l,b,ROOM_W,0,-7,fit(Kind.ROOM,Direction.EAST,4));
-        set(l,b,11,1,-4,fit(Kind.POSTER,Direction.WEST,0));
+        set(l,b,11,1,-3,fit(Kind.POSTER,Direction.WEST,0));
         set(l,b,9,1,-2,fit(Kind.POSTER,Direction.NORTH,1));
         set(l,b,7,1,FRONT_WALL_Z+1,fit(Kind.POSTER,Direction.SOUTH,3));
         set(l,b,ROOM_W,1,-3,fit(Kind.POSTER,Direction.EAST,5));

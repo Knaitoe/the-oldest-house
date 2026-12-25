@@ -91,10 +91,16 @@ public final class DeadAirSet {
         set(l,b,3,0,-12,fit(CRATE,Direction.SOUTH));set(l,b,PERCY,fit(DeadAirBlock.Kind.PERCY,Direction.SOUTH,0));set(l,b,PERCY.above(),fit(DeadAirBlock.Kind.PERCY,Direction.SOUTH,1));
         // A plaid couch and a lamp, a rug on the shag.
         for(int k=0;k<3;k++)set(l,b,6,0,-4-k,fit(COUCH,Direction.WEST,k));
-        for(var at:List.of(new BlockPos(-4,4,-4),new BlockPos(4,4,-4),new BlockPos(-4,4,-10),new BlockPos(4,4,-10)))set(l,b,at,fit(LAMP,Direction.NORTH,0));
+        for(var at:LAMPS)set(l,b,at,fit(LAMP,Direction.NORTH,0));
+        set(l,b,BULKHEAD.below(),mat("shag"));
         set(l,b,BULKHEAD,fit(DeadAirBlock.Kind.BULKHEAD,Direction.SOUTH,1));set(l,b,BULKHEAD.above(),fit(DeadAirBlock.Kind.BULKHEAD,Direction.SOUTH,1));
     }
-    /** From the third visit the set's side walls are down: flats on their braces, gaps between, the studio round them. */
+    /** The basement's four lamps, under its ceiling. */
+    static final List<BlockPos> LAMPS=List.of(new BlockPos(-4,4,-4),new BlockPos(4,4,-4),new BlockPos(-4,4,-10),new BlockPos(4,4,-10));
+    /**
+     * From the third visit the set's side walls are down: flats on their braces, gaps between, the studio round them. 0.4.836: the lamps
+     * hang on chains from the studio's roof then; with the ceiling gone they had hung from nothing.
+     */
     public static void walls(ServerLevel l,BlockPos b,boolean down){
         var walnut=mat("walnut");
         for(int x:new int[]{-7,7})for(int z=-1;z>=-13;z--)for(int y=0;y<=4;y++){
@@ -102,6 +108,7 @@ public final class DeadAirSet {
             set(l,b,x,y,z,!down?walnut:Math.floorMod(z,3)==0?AIR:fit(FLAT,x<0?Direction.EAST:Direction.WEST));
         }
         for(int x=-6;x<=6;x++)for(int z=-1;z>=-13;z--)set(l,b,x,5,z,down?AIR:walnut);
+        for(var at:LAMPS)for(int y=down?5:6;y<=8;y++)set(l,b,at.getX(),y,at.getZ(),down?Blocks.CHAIN.defaultBlockState():AIR);
     }
     /** The hallway's shell, retuned whole by {@link #tune}. */
     private static void hallShell(ServerLevel l,BlockPos b){box(l,b,-HALL_X-1,-1,HALL_Z0,HALL_X+1,4,HALL_END,mat("walnut"));box(l,b,-HALL_X,0,HALL_Z0,HALL_X,3,HALL_Z1,AIR);}

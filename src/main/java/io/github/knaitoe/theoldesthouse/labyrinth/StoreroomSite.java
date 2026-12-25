@@ -49,6 +49,7 @@ public final class StoreroomSite {
         BuildBlocks.box(l,b.offset(-4,-1,-35),b.offset(4,5,0),ash(),F);
         for(int z=HALL_END;z<=0;z++)for(int x=-1;x<=1;x++){BuildBlocks.set(l,b.offset(x,-1,z),floor(),F);BuildBlocks.set(l,b.offset(x,3,z),ceiling(),F);for(int y=0;y<3;y++)BuildBlocks.set(l,b.offset(x,y,z),Blocks.AIR.defaultBlockState(),F);}
         BuildBlocks.set(l,b.offset(FOOTNOTE),HorrorBlock.of(HorrorBlock.Kind.FOOTNOTE,Direction.SOUTH),F);
+        LabyrinthBuilder.sill(l,b.offset(DOOR),Direction.SOUTH);
         store(l,b);
     }
     /** What is past the door: the store with its shelves apart, everything on them, its bulb lit and its door shut. */

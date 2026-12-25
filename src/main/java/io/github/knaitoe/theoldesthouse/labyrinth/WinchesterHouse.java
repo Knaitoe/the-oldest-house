@@ -127,7 +127,7 @@ public final class WinchesterHouse {
             fit(l, b, new BlockPos(x, y, z), k, f);
         }
     }
-    private static void door(ServerLevel l, BlockPos b, int x, int y, int z, Direction facing) { NovelRooms.door(l, b.offset(x, y, z), facing, Blocks.DARK_OAK_DOOR, false); }
+    private static void door(ServerLevel l, BlockPos b, int x, int y, int z, Direction facing) { NovelRooms.door(l, b.offset(x, y, z), facing, Blocks.DARK_OAK_DOOR, false);LabyrinthBuilder.sill(l, b.offset(x, y, z), facing); }
 
     /** The lane of the switchback stair: its x, the block its slabs sit in, and whether they sit in the top half. */
     public static int laneX(int k) { return -28 + 2 * k; }

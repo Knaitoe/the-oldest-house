@@ -79,7 +79,7 @@ public final class LabyrinthHazards {
 
     public static void buildFloodedPassage(ServerLevel level, BlockPos base) {
         LabyrinthBuilder.room(level, base, -7, 7, 5, -27, -1, WALL, FLOOR, CEILING);
-        for(int x=-7;x<=7;x++)for(int z=-26;z<=-3;z++)for(int y=-2;y<=4;y++)BuildBlocks.set(level,base.offset(x,y,z),y==-2?FLOOR:WALL,FLAGS);
+        for(int x=-7;x<=7;x++)for(int z=-26;z<=-3;z++)for(int y=-2;y<=5;y++)BuildBlocks.set(level,base.offset(x,y,z),y==-2?FLOOR:WALL,FLAGS);
         for(BlockPos feet:floodRoute(base)){
             BuildBlocks.set(level,feet,Blocks.WATER.defaultBlockState(),FLAGS);
             if(feet.getZ()!=base.getZ()-27)BuildBlocks.set(level,feet.above(),Blocks.WATER.defaultBlockState(),FLAGS);
@@ -90,12 +90,17 @@ public final class LabyrinthHazards {
             BuildBlocks.set(level,base.offset(x,-3,z),FLOOR,FLAGS);
             for(int y=-2;y<=3;y++)BuildBlocks.set(level,base.offset(x,y,z),y<0?Blocks.WATER.defaultBlockState():Blocks.AIR.defaultBlockState(),FLAGS);
         }
+        // Stone round both of the deep ends too: under the floors beside them there is only the filling of the ground.
+        for(int end:new int[]{-3,-27})for(int x=-1;x<=2;x++)for(int z=end-1;z<=end+1;z++)for(int y=-3;y<=-2;y++){
+            var at=base.offset(x,y,z);if(!BuildBlocks.state(level,at).is(Blocks.WATER))BuildBlocks.set(level,at,FLOOR,FLAGS);
+        }
         for(BlockPos pocket:floodAir(base)){
-            for(int x=0;x<=1;x++)for(int z=0;z<=1;z++)for(int y=-1;y<=4;y++)BuildBlocks.set(level,pocket.offset(x,y,z),y<2?Blocks.WATER.defaultBlockState():Blocks.AIR.defaultBlockState(),FLAGS);
+            for(int x=0;x<=1;x++)for(int z=0;z<=1;z++)for(int y=-1;y<=5;y++)BuildBlocks.set(level,pocket.offset(x,y,z),y<2?Blocks.WATER.defaultBlockState():Blocks.AIR.defaultBlockState(),FLAGS);
             LabyrinthBuilder.hangLantern(level,pocket.above(5),true);
         }
         LabyrinthBuilder.entrance(level, base, WALL, FLOOR, CEILING);
         LabyrinthBuilder.doors(level, base, LabyrinthPlace.FLOODED_PASSAGE);
+        BuildBlocks.set(level, base.offset(0, -1, -28), FLOOR, FLAGS);
         ScenePlaytestRepairs.flooded(level,base);
         var d=LabyrinthData.get(level.getServer());var state=d.state("water_trial_0427");state.putBoolean(Long.toString(base.asLong()),true);d.setState("water_trial_0427",state);
     }
@@ -114,7 +119,7 @@ public final class LabyrinthHazards {
             for (int x = -1; x <= 1; x++) {
                 level.setBlock(
                         base.offset(x, step, z),
-                        Blocks.STONE_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.SOUTH),
+                        Blocks.STONE_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH),
                         FLAGS
                 );
             }
@@ -132,7 +137,7 @@ public final class LabyrinthHazards {
         for (int step = 0; step <= 6; step++) {
             level.setBlock(
                     base.offset(2, step, -19 - step),
-                    Blocks.STONE_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.SOUTH),
+                    Blocks.STONE_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH),
                     FLAGS
             );
         }
@@ -178,6 +183,7 @@ public final class LabyrinthHazards {
         LabyrinthBuilder.entrance(level, base, WALL, FLOOR, CEILING);
         LabyrinthBuilder.placeDoor(level, base.offset(0, 0, 1), Direction.SOUTH);
         LabyrinthBuilder.placeDoor(level, base.offset(MOVING_DOORS[0]), MOVING_FACING[0]);
+        LabyrinthBuilder.sill(level, base.offset(MOVING_DOORS[0]), MOVING_FACING[0]);
     }
 
     public static void buildDuplicatePassage(ServerLevel level, BlockPos base) {
@@ -204,6 +210,11 @@ public final class LabyrinthHazards {
                 }
                 level.setBlock(base.offset(x, -5, z), FLOOR, FLAGS);
             }
+        }
+        // Its sides below the floor.
+        for (int y = -4; y <= -2; y++) {
+            for (int z = -25; z <= -4; z++) for (int x : new int[] {-4, -1}) level.setBlock(base.offset(x, y, z), WALL, FLAGS);
+            for (int x = -3; x <= -2; x++) for (int z : new int[] {-25, -4}) level.setBlock(base.offset(x, y, z), WALL, FLAGS);
         }
         for (int z : new int[] {-10, -20}) {
             for (int y = -4; y <= -1; y++) {
@@ -407,6 +418,7 @@ public final class LabyrinthHazards {
 
         movingDoorIndex = next;
         LabyrinthBuilder.placeDoor(level, base.offset(MOVING_DOORS[next]), MOVING_FACING[next]);
+        LabyrinthBuilder.sill(level, base.offset(MOVING_DOORS[next]), MOVING_FACING[next]);
     }
 
     private static void tickGravityDrift(ServerLevel level, BlockPos origin) {

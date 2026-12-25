@@ -152,6 +152,7 @@ public final class HallwayVariants {
             // a head over it.
             for (int dz : new int[]{-1,1}) for (int y=1;y<=2;y++) set(l,b,0,y,z+dz,plaster());
             set(l,b,0,2,z,plaster());
+            LabyrinthBuilder.sill(l,b.offset(0,0,z),Direction.EAST);
         }
         // One way on halfway down the first lane; the other doubles back in the lane beyond the glass.
         passage(l,b,-4,-3,-19,-17,0,3,boards(),plaster());

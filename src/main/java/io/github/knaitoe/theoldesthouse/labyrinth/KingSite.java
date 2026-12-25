@@ -372,7 +372,7 @@ public final class KingSite {
         for(int i=-1;i<=1;i++){
             set(l,b,at.apply(new BlockPos(i,0,-12)),fit(KingBlock.Kind.MANTEL,into,i+1));
             set(l,b,at.apply(new BlockPos(i,-1,-11)),mat("hearth"));set(l,b,at.apply(new BlockPos(i,-1,-12)),mat("hearth"));
-            set(l,b,at.apply(new BlockPos(i,1,-12)),fit(KingBlock.Kind.GLASS,into,i+1));set(l,b,at.apply(new BlockPos(i,2,-12)),fit(KingBlock.Kind.GLASS,into,i+4));
+            set(l,b,at.apply(new BlockPos(i,1,-12)),fit(KingBlock.Kind.GLASS,into,behind?i+1:1-i));set(l,b,at.apply(new BlockPos(i,2,-12)),fit(KingBlock.Kind.GLASS,into,behind?i+4:4-i));
         }
         // The chimney breast either side of the glass and above it, in brick.
         for(int y=1;y<CEIL;y++){set(l,b,at.apply(new BlockPos(-2,y,-12)),mat("chimney"));set(l,b,at.apply(new BlockPos(2,y,-12)),mat("chimney"));}

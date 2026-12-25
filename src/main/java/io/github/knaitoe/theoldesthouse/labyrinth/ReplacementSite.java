@@ -90,7 +90,7 @@ public final class ReplacementSite {
         box(l,b,-6,4,HOUSE_BACK+1,6,4,HOUSE_FRONT-1,Blocks.SPRUCE_PLANKS.defaultBlockState());
         // The front door, left open, and the windows either side of it, their glass gone brown.
         var door=Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING,Direction.SOUTH).setValue(DoorBlock.HINGE,DoorHingeSide.LEFT).setValue(DoorBlock.OPEN,true);
-        set(l,b,HOUSE_DOOR,door.setValue(DoorBlock.HALF,DoubleBlockHalf.LOWER));set(l,b,HOUSE_DOOR.above(),door.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER));
+        set(l,b,HOUSE_DOOR,door.setValue(DoorBlock.HALF,DoubleBlockHalf.LOWER));set(l,b,HOUSE_DOOR.above(),door.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER));LabyrinthBuilder.sill(l,b.offset(HOUSE_DOOR),Direction.NORTH);
         for(int x:new int[]{-4,-3,3,4})for(int y=1;y<=2;y++)set(l,b,x,y,HOUSE_FRONT,Blocks.BROWN_STAINED_GLASS_PANE.defaultBlockState());
         // The partition between the front room and the two back rooms, and the wall between those.
         box(l,b,-6,0,-56,6,3,-56,wall);for(int x:new int[]{-3,3})for(int y=0;y<=1;y++)set(l,b,x,y,-56,air);

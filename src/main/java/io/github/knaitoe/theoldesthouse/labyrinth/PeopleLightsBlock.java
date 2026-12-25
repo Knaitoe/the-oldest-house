@@ -103,7 +103,7 @@ public final class PeopleLightsBlock extends HorizontalDirectionalBlock {
             case CEILING_LIGHT->Block.box(4,13,4,12,16,12);
             case SHOE_BENCH->box(f,1,0,6,15,9,15);
             case CAR_FRONT,CAR_REAR,TRUCK_FRONT,TRUCK_REAR,SOLID->Block.box(0,0,0,16,s.getValue(STAGE)==2&&s.getValue(KIND)==Kind.SOLID?10:16,16);
-            case WINDOW,WINDOW_INNER,SHUTTERS,CLOSET_DOOR->Block.box(0,0,0,16,16,16);
+            case WINDOW,WINDOW_INNER,SHUTTERS,CLOSET_DOOR->Block.box(0,0,0,16,16,15.9); // a hair short of a whole cube, so that its faces are lit from the room
             case GUTTER->s.getValue(STAGE)==2?box(f,6,0,12,10,16,16):box(f,0,9,7,16,16,16);
             case PORCH_LIGHT->box(f,4,3,5,12,15,16);
             case GARAGE_DOOR->s.getValue(STAGE)==2?Block.box(0,13,0,16,16,16):box(f,0,0,5,16,16,8);

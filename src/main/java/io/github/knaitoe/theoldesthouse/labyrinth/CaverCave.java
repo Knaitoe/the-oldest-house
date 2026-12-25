@@ -106,7 +106,7 @@ public final class CaverCave {
         hollow(l,b,-1,0,-9,1,3,-7);hollow(l,b,-1,-3,-12,1,3,-10);
         // Ladder against the west wall. The decorative safety line does not replace its collision.
         for(int y=-3;y<=0;y++)put(l,b,-1,y,-10,Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,Direction.EAST));
-        for(int y=-3;y<=1;y++)put(l,b,1,y,-11,Blocks.CHAIN.defaultBlockState());
+        for(int y=-3;y<=3;y++)put(l,b,1,y,-11,Blocks.CHAIN.defaultBlockState());
         hollow(l,b,-1,-3,-19,1,0,-12);hollow(l,b,-3,-3,-22,3,1,-19);
         for(var cell:SQUEEZE)put(l,b,cell.getX(),-3,cell.getZ(),Blocks.AIR.defaultBlockState());
         // Uneven bowl, low stalagmites, and pockets that remain black beyond the lantern's reach. Its back right is the stone's wall.
@@ -122,7 +122,7 @@ public final class CaverCave {
         put(l,b,-4,-2,-40,LabyrinthRegistry.CAVE_MARKS.get().defaultBlockState());
         put(l,b,-5,-3,-42,Blocks.POINTED_DRIPSTONE.defaultBlockState());
         put(l,b,2,-3,-38,Blocks.POINTED_DRIPSTONE.defaultBlockState());
-        put(l,b,-3,0,-4,Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.HAS_BOOK,true));
+        put(l,b,-3,0,-4,NovelRooms.stand());
         put(l,b,3,0,-4,Blocks.BARREL.defaultBlockState());
         put(l,b,-3,0,-6,Blocks.WHITE_WOOL.defaultBlockState());put(l,b,-3,1,-6,Blocks.OAK_TRAPDOOR.defaultBlockState());
         put(l,b,3,0,-6,Blocks.CAULDRON.defaultBlockState());

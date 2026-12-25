@@ -63,7 +63,7 @@ public final class YardRooms {
         // The porch and the House's back wall: clapboard, two dark windows, the eaves; the bulb by the door.
         clear(l,b,-9,-6,9,0,6);
         box(l,b,-9,0,1,9,8,2,mat("clapboard"));
-        for(int x:new int[]{-5,5})box(l,b,x-1,1,1,x,2,1,Blocks.BLACK_STAINED_GLASS.defaultBlockState());
+        for(int x:new int[]{-4,5})box(l,b,x-1,1,1,x,2,1,Blocks.BLACK_STAINED_GLASS.defaultBlockState());
         for(int x=-10;x<=10;x++)set(l,b,x,9,1,Blocks.DARK_OAK_SLAB.defaultBlockState());
         box(l,b,-3,-1,-2,3,-1,0,Blocks.SPRUCE_PLANKS.defaultBlockState());
         for(int x:new int[]{-3,3})box(l,b,x,0,-2,x,2,-2,Blocks.SPRUCE_FENCE.defaultBlockState());

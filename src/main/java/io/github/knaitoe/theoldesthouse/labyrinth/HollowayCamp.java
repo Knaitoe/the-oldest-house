@@ -20,6 +20,7 @@ public final class HollowayCamp {
         LabyrinthBuilder.room(level,base,-8,8,5,-46,-25,RoomShell.CAMP_TIMBER.get().defaultBlockState(),RoomShell.CAMP_BOARDS.get().defaultBlockState(),stone);
         LabyrinthBuilder.room(level,base,-10,10,5,-69,-47,stone,RoomShell.CAMP_GRIT.get().defaultBlockState(),RoomShell.CAMP_SLATE.get().defaultBlockState());
         for(int z:new int[]{-12,-13,-24,-25,-46,-47})for(int x=-1;x<=1;x++)for(int y=0;y<=3;y++)level.setBlock(base.offset(x,y,z),Blocks.AIR.defaultBlockState(),3);
+        for(int z:new int[]{-12,-24,-46})LabyrinthBuilder.sill(level,base.offset(-1,0,z),base.offset(1,0,z),Direction.NORTH); // 0.4.836: the next room's floor, not the wall
         for(int z=-3;z>=-61;z-=8)level.setBlock(base.offset(2,0,z),Blocks.TORCH.defaultBlockState(),3);
         // Real sight breaks: the route remains at least two blocks wide around each.
         for(int z:new int[]{-17,-21})for(int x:new int[]{-4,4})for(int y=0;y<4;y++)level.setBlock(base.offset(x,y,z),stone,3);
@@ -35,7 +36,7 @@ public final class HollowayCamp {
             cache.setItem(0,new ItemStack(Items.TORCH,16));cache.setItem(1,new ItemStack(Items.COOKED_BEEF,4));
             cache.setItem(2,new ItemStack(Items.STONE_PICKAXE));cache.setChanged();
         }
-        level.setBlock(base.offset(JOURNAL),Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.HAS_BOOK,true),3);
+        level.setBlock(base.offset(JOURNAL),NovelRooms.stand(),3);
         if(level.getBlockEntity(base.offset(JOURNAL)) instanceof LecternBlockEntity desk)desk.setBook(journal());
         // 0.4.678: his notes are pencil on split boards staked in the dirt, facing the way a reader comes in (LetterPlates).
         for(int i=0;i<NOTE_AT.length;i++)LetterPlates.place(level,base.offset(NOTE_AT[i]),LetterPlates.Kind.NOTE,Direction.SOUTH,NOTES[i],NOTE_LINES[i]);

@@ -75,7 +75,7 @@ public final class TensionRooms {
         for(int z=-3;z>=-13;z-=4)for(int x=-3;x<=4;x++)set(l,b,x,4,z,Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS,Direction.Axis.X));
         // The shaft in the west wall, its sheave in the roof, the mark painted either side of its head.
         for(int y=0;y<=4;y++)set(l,b,SHAFT.above(y),air);
-        set(l,b,SHAFT.above(5),TensionBlock.of(SHEAVE,Direction.EAST));
+        set(l,b,SHAFT.above(5),TensionBlock.of(SHEAVE,Direction.EAST));set(l,b,SHAFT.above(6),plaster);
         set(l,b,-5,MARK,-6,mat("mark"));set(l,b,-5,MARK,-8,mat("mark"));
         // The pit in front of the far door, its ladder on the near wall, the pin in its east wall.
         for(int x=PIT_X0;x<=PIT_X1;x++)for(int z=PIT_Z1;z<=PIT_Z0;z++){for(int y=DOWN_Y;y<=UP_Y;y++)set(l,b,x,y,z,air);set(l,b,x,DOWN_Y-1,z,plaster);}
