@@ -27,6 +27,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
@@ -206,6 +207,36 @@ public final class FamilyCopyTests {
     }
     @AfterBatch(batch="family_people") public static void peopleDone(ServerLevel l){close();}
     // ------------------------------------------------------------------ on a server that is behind
+    private static @Nullable ChunkPos corner;
+    /** Whether the game has read yet what lives in this chunk; its blocks are there either way. */
+    @SuppressWarnings("unchecked")
+    private static void read(ServerLevel l,ChunkPos at,boolean yet){
+        try{
+            var field=ServerLevel.class.getDeclaredField("entityManager");field.setAccessible(true);var manager=field.get(l);
+            var known=manager.getClass().getDeclaredField("chunkLoadStatuses");known.setAccessible(true);var all=(it.unimi.dsi.fastutil.longs.Long2ObjectMap<Object>)known.get(manager);
+            all.put(at.toLong(),Arrays.stream(((Enum<?>)all.get(at.toLong())).getDeclaringClass().getEnumConstants()).filter(s->s.toString().equals(yet?"LOADED":"PENDING")).findFirst().orElseThrow());
+        }catch(ReflectiveOperationException e){throw new IllegalStateException(e);}
+    }
+    /**
+     * A server that has more to do than it can puts off everything of a chunk but its blocks, for as long as that lasts. The family waited for every
+     * corner of the copy, and until then nobody was at home. In this corner none of them has anything to do.
+     */
+    @GameTest(template="empty",batch="family_corner",timeoutTicks=9600)
+    public static void theFamilyDoesNotWaitForTheFarCornersOfTheirGround(GameTestHelper h){
+        var f=fixture(h);var guests=settle(f,List.of(FamilyHomes.of(FamilyHomes.Kind.COTTAGE)));var g=guests.getFirst();var stood=new HashMap<Integer,Vec3>();
+        h.startSequence().thenWaitUntil(()->allStand(h,f,guests)).thenExecute(()->{
+            var one=g.at(FamilyHomes.LOW);var other=g.at(FamilyHomes.HIGH);corner=new ChunkPos(new BlockPos(Math.min(one.getX(),other.getX())+1,0,Math.min(one.getZ(),other.getZ())+1));
+            read(g.l(),corner,false);h.assertTrue(!g.l().areEntitiesLoaded(corner.toLong()),"the far corner is still to come");visit(g,1);
+        }).thenIdle(45).thenExecute(()->{
+            var wrong=atHome(g);h.assertTrue(wrong.isEmpty(),"they are at home: "+wrong);g.family().forEach(a->stood.put(a.role(),a.position()));
+            f.leave(g.p);visit(g,4);
+        }).thenIdle(45).thenExecute(()->{
+            h.assertTrue(!g.l().areEntitiesLoaded(corner.toLong()),"the far corner is still to come");var father=g.one(LiteraryActor.FAMILY_FATHER);h.assertTrue(father!=null,"there is one father");
+            var table=Vec3.atBottomCenterOf(g.at(g.home.kitchen()));h.assertTrue(father.position().distanceTo(stood.get(LiteraryActor.FAMILY_FATHER))>1&&father.position().distanceTo(table)<4,"at dinner he is by the table: "+father.position().subtract(Vec3.atLowerCornerOf(g.b))+", the table at "+g.rel(g.at(g.home.kitchen())));
+        }).thenIdle(1).thenSucceed();
+    }
+    @AfterBatch(batch="family_corner") public static void cornerDone(ServerLevel l){if(corner!=null&&active!=null)read(active.out,corner,true);corner=null;close();}
+
     // ------------------------------------------------------------------ their faces
     /** How far the head of one of them is turned away from somebody, or from something. */
     private static float away(LiteraryActor a,ServerPlayer p){return away(a,p.getEyePosition());}

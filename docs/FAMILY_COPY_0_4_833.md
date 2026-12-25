@@ -20,7 +20,8 @@ one of them in which all eight visits could be had on foot. Now there is none in
   pit finds a ladder in it. Everything else stands block for block as it was that night, and stands still: sand, water, redstone, animals.
 - **The family is at home.** The father stands inside the front door, the mother by the crafting table or the furnace, the youngest by the bed, each
   on a floor and never on the furniture, and where whoever steps up to the thing sees them. They look at whoever comes near, and go back to their
-  own things once they are gone. They change their places only while nobody looks.
+  own things once they are gone. They change their places only while nobody looks. They are there as soon as the ground under them is, however long
+  a busy server takes over the rest of it (0.4.834).
 - **The photograph** of three people in front of a house hangs by the bed. It is that house.
 
 ## The eight visits
@@ -91,5 +92,5 @@ against a hill, and twenty-seven built by chance. The front door is what one com
 looked at; all eight visits are had on foot; the copy is the home block for block, whichever way it faced; whoever falls climbs out; what stood still
 stands still; the extra door is where there was only wall, indoors, and nobody walks round it; what they are proud of is what has changed at home, in
 eleven homes laid in a reader's own world with something else done to each; it is always noon; an earlier version's copy is laid
-again, and whoever had left the game in it comes back in the hall. `LateLightTests` has the light of a chunk wait while a pit in it is covered and a
+again, and whoever had left the game in it comes back in the hall; and nobody waits for the far corners of their ground. `LateLightTests` has the light of a chunk wait while a pit in it is covered and a
 lamp hung there.

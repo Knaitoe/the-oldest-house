@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseWatchers;
 import io.github.knaitoe.theoldesthouse.network.HouseFadePayload;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
@@ -123,7 +124,9 @@ final class FamilyVisits {
     }
     private static boolean cooks(BlockState s){return s.is(Blocks.CRAFTING_TABLE)||s.getBlock() instanceof AbstractFurnaceBlock||s.getBlock() instanceof CampfireBlock||s.getBlock() instanceof AbstractCauldronBlock;}
     static void tick(ServerPlayer p,CompoundTag own,BlockPos b,FamilyHouse house,CompoundTag meta){
-        var l=p.serverLevel();var all=box(house,b);IndianLakeRooms.keepLoaded(l,b,all);if(!LiteraryCopies.whole(l,all))return;
+        // Its blocks are all that is waited for. A server that is behind is long in taking up what else belongs to so many chunks, and until
+        // then nobody was at home; each of the family comes as soon as the spot they stand on does.
+        var l=p.serverLevel();var all=box(house,b);IndianLakeRooms.keepLoaded(l,b,all);if(!Chunks.all(l,all))return;
         int visit=own.getInt("Visit");long now=l.getGameTime();
         // Whoever went to sleep in a copy that has been laid again since may have a wall where they lay down.
         if(own.getInt(LAID)!=meta.getInt(LAID)){own.putInt(LAID,meta.getInt(LAID));hall(p,b,-2.5);}
