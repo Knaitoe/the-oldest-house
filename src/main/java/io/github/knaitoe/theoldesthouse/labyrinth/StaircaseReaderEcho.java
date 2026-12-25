@@ -19,6 +19,7 @@ public final class StaircaseReaderEcho extends PathfinderMob {
     public Optional<UUID> owner(){return entityData.get(OWNER);}
     public void reader(ServerPlayer p){entityData.set(OWNER,Optional.of(p.getUUID()));setCustomName(p.getName());setCustomNameVisible(false);}
     @Override public boolean isPushable(){return false;}
+    @Override public boolean canBeLeashed(){return false;}
     @Override public boolean removeWhenFarAway(double d){return false;}
     @Override public boolean hurt(DamageSource source,float amount){
         if(level() instanceof net.minecraft.server.level.ServerLevel l&&owner().isPresent()){

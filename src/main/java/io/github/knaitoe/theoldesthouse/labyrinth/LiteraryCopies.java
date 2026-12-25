@@ -210,7 +210,7 @@ public final class LiteraryCopies extends SavedData {
      */
     @Nullable public static CompoundTag captured(Entity e){
         var tag=new CompoundTag();if(!e.save(tag))return null;
-        for(String key:new String[]{"UUID","Owner","Leash","Passengers","NeoForgeData",net.neoforged.neoforge.attachment.AttachmentHolder.ATTACHMENTS_NBT_KEY})tag.remove(key);
+        for(String key:new String[]{"UUID","Owner",net.minecraft.world.entity.Leashable.LEASH_TAG,"Passengers","NeoForgeData",net.neoforged.neoforge.attachment.AttachmentHolder.ATTACHMENTS_NBT_KEY})tag.remove(key);
         return tag;
     }
     /** Whether {@code rel}, from the capture's bed, is nearer it than what {@code meta} holds under {@code key}, or nothing is held. */

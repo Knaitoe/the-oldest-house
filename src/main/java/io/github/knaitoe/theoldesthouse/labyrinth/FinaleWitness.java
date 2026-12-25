@@ -15,6 +15,7 @@ public final class FinaleWitness extends PathfinderMob {
     public static AttributeSupplier.Builder attributes(){return createMobAttributes().add(Attributes.MAX_HEALTH,20).add(Attributes.MOVEMENT_SPEED,0);}
     @Override protected void registerGoals(){goalSelector.addGoal(1,new LookAtPlayerGoal(this,Player.class,12));}
     @Override public boolean removeWhenFarAway(double distance){return false;}
+    @Override public boolean canBeLeashed(){return false;}
     @Override protected InteractionResult mobInteract(Player player,InteractionHand hand){
         if(player instanceof ServerPlayer server&&hand==InteractionHand.MAIN_HAND)FinaleController.inspectWeapon(server,this);
         return InteractionResult.sidedSuccess(level().isClientSide);

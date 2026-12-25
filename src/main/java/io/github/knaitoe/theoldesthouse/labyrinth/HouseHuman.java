@@ -30,6 +30,7 @@ public final class HouseHuman extends PathfinderMob {
     public boolean hunting(){return entityData.get(HUNTING);}
     public void pursue(ServerPlayer player){entityData.set(PURSUED,Optional.ofNullable(player).map(ServerPlayer::getUUID));entityData.set(HUNTING,player!=null);setTarget(player);}
     @Override public boolean removeWhenFarAway(double distance){return false;}
+    @Override public boolean canBeLeashed(){return false;}
     @Override public boolean hurt(DamageSource source,float amount){
         if(level().isClientSide||!(source.getEntity() instanceof ServerPlayer p)||!HollowayVignette.inside(p))return false;
         HollowayVignette.provoke(p,true);stagger=40;getNavigation().stop();

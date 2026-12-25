@@ -17,6 +17,7 @@ public final class NovelVulture extends PathfinderMob {
     @Override public void tick(){super.tick();if(level().isClientSide)return;angle+=.009;float heading=(float)(angle*180/Math.PI);moveTo(center.getX()+Math.cos(angle)*7,center.getY()+9+Math.sin(angle*.4)*.3,center.getZ()+Math.sin(angle)*7,heading,0);setYHeadRot(heading);setYBodyRot(heading);}
     @Override public boolean hurt(DamageSource s,float n){return false;}
     @Override public boolean removeWhenFarAway(double d){return false;}
+    @Override public boolean canBeLeashed(){return false;}
     @Override public void addAdditionalSaveData(CompoundTag t){super.addAdditionalSaveData(t);t.putLong("Circle",center.asLong());t.putDouble("Angle",angle);}
     @Override public void readAdditionalSaveData(CompoundTag t){super.readAdditionalSaveData(t);center=BlockPos.of(t.getLong("Circle"));angle=t.getDouble("Angle");}
 }

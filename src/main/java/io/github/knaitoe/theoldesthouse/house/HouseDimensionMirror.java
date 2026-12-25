@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -153,6 +154,11 @@ public final class HouseDimensionMirror {
         return blockEntity != null && (blockEntity instanceof Keeps || isInventoryBearing(overworld, blockEntity));
     }
 
+    /** 0.4.834: a block that a piston has in its grip, for the few ticks it is on its way. It is no more than that piston's own, and is never copied. */
+    static boolean isOnItsWay(Level level, BlockPos pos) {
+        return level.getBlockState(pos).is(Blocks.MOVING_PISTON) && level.getBlockEntity(pos) != null;
+    }
+
     /**
      * Copies the block state and any non-inventory block-entity data from one
      * dimension to the other at the same position.
@@ -245,7 +251,14 @@ public final class HouseDimensionMirror {
                         for (int y = minY; y <= maxY; y++) {
                             pos.set(x, y, z);
                             BlockState state = source.getBlockState(pos);
+                            if (state.is(Blocks.MOVING_PISTON) && source.getBlockEntity(pos) == null) {
+                                // What an older version copied of a block on its way: nothing moves it any more, and nobody can take it away.
+                                state = Blocks.AIR.defaultBlockState();
+                                interior.setBlock(pos.immutable(), state, MIRROR_FLAGS);
+                            }
                             if (state == target.getBlockState(pos)
+                                    || state.is(Blocks.MOVING_PISTON)
+                                    || isOnItsWay(overworld, pos)
                                     || isUnmirrored(origin, pos)
                                     || isInUseInTheYard(overworld, origin, pos, state)) {
                                 continue;

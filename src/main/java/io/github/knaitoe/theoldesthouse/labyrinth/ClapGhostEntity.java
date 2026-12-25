@@ -33,6 +33,7 @@ public final class ClapGhostEntity extends PathfinderMob {
     public Optional<UUID> viewer() { return entityData.get(VIEWER); }
     @Override public boolean isPickable() { return false; }
     @Override public boolean isPushable() { return false; }
+    @Override public boolean canBeLeashed() { return false; }
     @Override public boolean hurt(DamageSource source, float damage) { return false; }
     @Override public void tick() {
         super.tick();

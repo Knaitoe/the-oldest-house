@@ -13,6 +13,8 @@ import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlace;
 import io.github.knaitoe.theoldesthouse.labyrinth.LiteraryCopies;
 import io.github.knaitoe.theoldesthouse.labyrinth.LiteraryVignettes;
 import io.github.knaitoe.theoldesthouse.labyrinth.MotherOfStrays;
+import io.github.knaitoe.theoldesthouse.labyrinth.MotherRegistry;
+import io.github.knaitoe.theoldesthouse.labyrinth.NovelRegistry;
 import io.github.knaitoe.theoldesthouse.labyrinth.TallyCounterItem;
 import io.github.knaitoe.theoldesthouse.opening.Hillary;
 import io.github.knaitoe.theoldesthouse.opening.OpeningSequence;
@@ -30,6 +32,7 @@ import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -40,8 +43,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.Minecart;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
@@ -50,6 +56,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -233,7 +240,105 @@ public final class LeftAloneTests {
         });
     }
 
+    // ------------------------------------------------------------------------------------------------ boats and leads
+    /**
+     * 0.4.834: the House's people take no seat but the House's own, and go on nobody's lead. A boat set down in front of the man at
+     * Holloway's camp had him in it for good, and so with whoever else of them a boat or a cart came up against.
+     */
+    @GameTest(template = "empty", batch = WATCH, timeoutTicks = 2400)
+    public static void nobodyOfTheHousesIsCarriedOffInABoatOrOnALead(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos at = h.absolutePos(new BlockPos(0, 2, 0));
+        held(h, new AABB(at).inflate(4), new BlockPos[]{at}, () -> {
+            Set<String> seated = new TreeSet<>(), taken = new TreeSet<>(), tied = new TreeSet<>();
+            int asked = 0;
+            for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
+                ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+                // The Pekingese is a dog, and once he is a reader's he goes along with them.
+                if (!key.getNamespace().equals(TheOldestHouse.MOD_ID) || !(type.create(level) instanceof LivingEntity who) || who instanceof TamableAnimal) {
+                    continue;
+                }
+                asked++;
+                MADE.add(who);
+                who.setNoGravity(true);
+                who.moveTo(at.getX() + .5, at.getY(), at.getZ() + .5, 0F, 0F);
+                level.addFreshEntity(who);
+                for (Entity ride : List.of(new Boat(level, at.getX() + .5, at.getY(), at.getZ() + .5), new Minecart(level, at.getX() + .5, at.getY(), at.getZ() + .5))) {
+                    MADE.add(ride);
+                    ride.setNoGravity(true);
+                    level.addFreshEntity(ride);
+                    ride.setDeltaMovement(.2, 0, 0); // a cart takes somebody in only while it rolls
+                    ride.tick();
+                    if (who.isPassenger()) {
+                        taken.add(key.getPath());
+                        who.stopRiding();
+                    }
+                    if (who.startRiding(ride, true)) {
+                        seated.add(key.getPath());
+                        who.stopRiding();
+                    }
+                    ride.discard();
+                }
+                if (who instanceof Mob mob && mob.canBeLeashed()) {
+                    tied.add(key.getPath());
+                }
+                who.discard();
+            }
+            h.assertTrue(asked > 15, "the House's people are asked: " + asked);
+            h.assertTrue(taken.isEmpty() && seated.isEmpty() && tied.isEmpty(), "of " + asked + " a boat or a cart takes in " + taken + ", " + seated + " would sit in one, and on a lead go " + tied);
+            // Whoever is of this world goes with them as ever.
+            var pig = EntityType.PIG.create(level);
+            MADE.add(pig);
+            pig.moveTo(at.getX() + .5, at.getY(), at.getZ() + .5, 0F, 0F);
+            level.addFreshEntity(pig);
+            var boat = new Boat(level, at.getX() + .5, at.getY(), at.getZ() + .5);
+            MADE.add(boat);
+            level.addFreshEntity(boat);
+            boat.tick();
+            h.assertTrue(pig.getVehicle() == boat && pig.canBeLeashed(), "a pig still gets into a boat, and goes on a lead");
+            boat.discard();
+            pig.discard();
+            var dog = MotherRegistry.PEKINGESE.get().create(level);
+            MADE.add(dog);
+            dog.moveTo(at.getX() + .5, at.getY(), at.getZ() + .5, 0F, 0F);
+            level.addFreshEntity(dog);
+            var skiff = new Boat(level, at.getX() + .5, at.getY(), at.getZ() + .5);
+            MADE.add(skiff);
+            level.addFreshEntity(skiff);
+            skiff.tick();
+            h.assertTrue(dog.getVehicle() == skiff && dog.canBeLeashed(), "and so does the Pekingese");
+            // Whoever an older world kept sitting in one stands beside it as soon as that ground is there again.
+            var man = NovelRegistry.HUMAN.get().create(level);
+            man.moveTo(at.getX() + .5, at.getY(), at.getZ() + .5, 0F, 0F);
+            var kept = new CompoundTag();
+            var in = new CompoundTag();
+            h.assertTrue(new Boat(level, at.getX() + .5, at.getY(), at.getZ() + .5).save(kept) && man.save(in), "a boat and a man are saved");
+            var aboard = new ListTag();
+            aboard.add(in);
+            kept.put("Passengers", aboard);
+            var back = EntityType.loadEntitiesRecursive(List.of(kept), level).toList();
+            h.assertTrue(back.size() == 2 && back.stream().noneMatch(Entity::isPassenger) && back.stream().noneMatch(Entity::isVehicle), "out of an older world come the boat and, beside it, the man: " + back);
+            h.assertTrue(EventHooks.canMountEntity(man, skiff, false), "and nobody is ever kept from getting out of one");
+            h.succeed();
+        });
+    }
+
     // ------------------------------------------------------------------------------------------------ the copied homes
+    /** 0.4.834: what stands tied at home stands loose in the copy of it, where there is nobody to hold the lead's other end. */
+    @GameTest(template = "empty")
+    public static void whatIsTiedAtHomeStandsLooseInItsCopy(GameTestHelper h) {
+        var cow = h.spawnWithNoFreeWill(EntityType.COW, new BlockPos(1, 2, 1));
+        var post = h.absolutePos(new BlockPos(3, 2, 1));
+        h.setBlock(new BlockPos(3, 2, 1), Blocks.OAK_FENCE);
+        var knot = net.minecraft.world.entity.decoration.LeashFenceKnotEntity.getOrCreateKnot(h.getLevel(), post);
+        cow.setLeashedTo(knot, true);
+        var kept = LiteraryCopies.captured(cow);
+        boolean tied = cow.isLeashed();
+        cow.discard();
+        knot.discard();
+        h.assertTrue(tied && kept != null && !kept.contains(net.minecraft.world.entity.Leashable.LEASH_TAG), "a tied cow is kept without its lead: " + kept);
+        h.succeed();
+    }
     /**
      * A copied home takes the animals, frames and stands round the home bed, and never a neighbour's own people: while pigs are listed
      * in {@code #left_alone} a pig is not taken, and a wolf is, and what is kept of the wolf carries none of its NeoForge data, a

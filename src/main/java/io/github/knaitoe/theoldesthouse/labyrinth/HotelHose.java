@@ -24,4 +24,5 @@ public final class HotelHose extends PathfinderMob {
     }
     @Override public boolean hurt(DamageSource s,float a){return false;}
     @Override public boolean removeWhenFarAway(double d){return false;}
+    @Override public boolean canBeLeashed(){return false;}
 }

@@ -281,6 +281,17 @@ public final class HouseMirrorSyncEvents {
                 continue;
             }
 
+            // 0.4.834: what a piston is moving is looked at again once it has come to rest. Where its ground has gone meanwhile it never
+            // will, and to look would only fetch that ground back: what it had in its grip is let be, and an edit from the other side goes
+            // through as if it were not there.
+            if (!Chunks.here(source, sync.pos())) {
+                continue;
+            }
+            if (HouseDimensionMirror.isOnItsWay(source, sync.pos())
+                    || Chunks.here(target, sync.pos()) && HouseDimensionMirror.isOnItsWay(target, sync.pos())) {
+                pending.add(sync);
+                continue;
+            }
             if (target == server.overworld() && HouseDimensionMirror.isInUseInTheYard(target, origin, sync.pos(), source.getBlockState(sync.pos()))) {
                 continue;
             }

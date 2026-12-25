@@ -20,6 +20,9 @@ import net.minecraft.gametest.framework.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -46,7 +49,8 @@ public final class SeamDoorTests {
         final ServerLevel outside,inside;
         final HouseSavedData old;
         final BlockPos origin,lower;
-        final NativeTestChunks chunks=new NativeTestChunks();
+        final NativeTestChunks chunks=new NativeTestChunks(),more=new NativeTestChunks();
+        final List<Entity> made=new ArrayList<>();
         ServerPlayer player;
         Fixture(GameTestHelper h,int coordinate){
             var server=h.getLevel().getServer();outside=server.overworld();inside=HouseTestLevel.get(server,HouseDimensions.INTERIOR);
@@ -74,8 +78,8 @@ public final class SeamDoorTests {
         }
         @Override public void close(){
             if(player!=null)NativeTestPlayers.remove(player);
-            HouseTransitionEvents.clearAll();HouseMirrorSyncEvents.clearPending();HouseChunkKeeper.release(outside.getServer());
-            chunks.close();outside.getServer().overworld().getDataStorage().set("the_oldest_house",old);
+            made.forEach(Entity::discard);HouseTransitionEvents.clearAll();HouseMirrorSyncEvents.clearPending();HouseChunkKeeper.release(outside.getServer());
+            chunks.close();more.close();outside.getServer().overworld().getDataStorage().set("the_oldest_house",old);
         }
     }
 
@@ -421,6 +425,89 @@ public final class SeamDoorTests {
             h.assertTrue(p.containerMenu==p.inventoryMenu&&f.outside.getBlockState(barrel).is(Blocks.BARREL),"a barrel of the manor's own, inside the walls, neither opens nor breaks from out here");
             h.assertTrue(wrong.isEmpty(),"what a reader sets down in front of the House is theirs to use: "+wrong);
         }).thenIdle(40).thenExecute(()->h.assertTrue(f.outside.getBlockState(chest).isAir()&&f.inside.getBlockState(chest).isAir(),"taken up again, the chest is gone from both sides")).thenSucceed();
+    }
+
+    /**
+     * 0.4.834: a piston in the yard moves what stands before it and fetches it back. The mirror had copied the block while it was on its
+     * way, as the unseen thing it is for those ticks, and within a second the House's side laid that over the block and the piston's head.
+     */
+    @GameTest(template="empty",batch="seam_piston",timeoutTicks=2400)
+    public static void aPistonInFrontOfTheHouseMovesItsBlockAndFetchesItBack(GameTestHelper h){
+        fixture=new Fixture(h,299000);var f=fixture;var piston=f.lower.offset(-1,0,-4);var head=piston.east();var far=head.east();var power=piston.west();var old=f.lower.offset(0,0,-3);
+        f.player=NativeTestPlayers.survival(h,"yard_builder");var p=f.player;p.setNoGravity(true);
+        p.teleportTo(f.outside,f.lower.getX()+.5,f.lower.getY(),f.lower.getZ()-2.5,90,0);p.setDeltaMovement(Vec3.ZERO);
+        java.util.function.Function<ServerLevel,String> stands=level->java.util.stream.Stream.of(piston,head,far).map(at->{var s=level.getBlockState(at);
+            return s.getBlock().getDescriptionId().replace("block.minecraft.","")+(s.is(Blocks.STICKY_PISTON)&&s.getValue(net.minecraft.world.level.block.piston.PistonBaseBlock.EXTENDED)?" out":"");}).collect(java.util.stream.Collectors.joining(", "));
+        java.util.function.Consumer<String> both=want->{for(var level:new ServerLevel[]{f.outside,f.inside})h.assertTrue(stands.apply(level).equals(want),"in "+level.dimension().location()+" there stand "+want+": "+stands.apply(level));};
+        h.startSequence().thenIdle(10).thenWaitUntil(()->{for(var level:new ServerLevel[]{f.outside,f.inside})h.assertTrue(SceneReady.notTicking(level,new AABB(piston).inflate(2,0,1))==null,"the yard: "+SceneReady.notTicking(level,new AABB(piston).inflate(2,0,1)));})
+            .thenExecute(()->{
+                // What an older version left behind on both sides: the block that was on its way, and nothing that moves it.
+                for(var level:new ServerLevel[]{f.outside,f.inside})level.setBlock(old,Blocks.MOVING_PISTON.defaultBlockState(),FLAGS);
+                // Whoever sets a piston down has it face them: they look west, and it looks east.
+                p.setYRot(90);p.setYHeadRot(90);p.setXRot(0);use(p,piston.below(),Direction.UP,new ItemStack(Items.STICKY_PISTON));use(p,head.below(),Direction.UP,new ItemStack(Items.EMERALD_BLOCK));
+                h.assertTrue(f.outside.getBlockState(piston).getValue(net.minecraft.world.level.block.piston.PistonBaseBlock.FACING)==Direction.EAST,"the piston looks at the block");})
+            .thenIdle(45).thenExecute(()->both.accept("sticky_piston, emerald_block, air")).thenIdle(1)
+            .thenExecute(()->use(p,power.below(),Direction.UP,new ItemStack(Items.REDSTONE_BLOCK))).thenIdle(45).thenExecute(()->both.accept("sticky_piston out, piston_head, emerald_block")).thenIdle(1)
+            .thenExecute(()->p.gameMode.destroyBlock(power)).thenIdle(45).thenExecute(()->both.accept("sticky_piston, emerald_block, air")).thenIdle(1)
+            .thenExecute(()->{for(var level:new ServerLevel[]{f.outside,f.inside})h.assertTrue(level.getBlockState(old).isAir(),"what was left of one in an older world is gone from "+level.dimension().location()+": "+level.getBlockState(old));}).thenIdle(1)
+            .thenExecute(()->{
+                // Once a second the two sides are compared, and now and then that falls on the very ticks in which something is on its way.
+                var going=f.lower.offset(0,2,-4);var coming=f.lower.offset(0,3,-4);
+                java.util.function.BiConsumer<ServerLevel,BlockPos> moving=(level,at)->{level.setBlock(at,Blocks.MOVING_PISTON.defaultBlockState(),FLAGS);
+                    level.setBlockEntity(net.minecraft.world.level.block.piston.MovingPistonBlock.newMovingBlockEntity(at,Blocks.MOVING_PISTON.defaultBlockState(),Blocks.GOLD_BLOCK.defaultBlockState(),Direction.EAST,true,false));};
+                moving.accept(f.inside,going);moving.accept(f.outside,coming);
+                HouseDimensionMirror.reconcileAuthoritativeDomestic(f.inside,f.outside,f.origin);
+                h.assertTrue(f.outside.getBlockState(going).isAir(),"what is on its way inside is not shown in the yard before it has come to rest: "+f.outside.getBlockState(going));
+                h.assertTrue(f.outside.getBlockState(coming).is(Blocks.MOVING_PISTON)&&f.outside.getBlockEntity(coming)!=null,"and what is on its way in the yard is not written over: "+f.outside.getBlockState(coming));
+            }).thenIdle(1).thenSucceed();
+    }
+
+    /**
+     * 0.4.834: an animal tied in the yard is seen from inside the House as it stands there, and without a lead of its own. That had been
+     * read in with the rest of it, found nothing on the House's side to hang from, and fell into the grass, a new one every few seconds.
+     */
+    /**
+     * What a piston has in its grip is looked at again until it has come to rest. Whoever walks off meanwhile takes the ground with them, and
+     * nothing comes to rest there any more: that look must not hold the ground itself, on whichever side it is.
+     */
+    @GameTest(template="empty",batch="seam_edge",timeoutTicks=2400)
+    public static void whatAPistonHeldWhenItsGroundWasLeftHoldsNoGround(GameTestHelper h){
+        fixture=new Fixture(h,303000);var f=fixture;
+        // At the yard's far end the ground is there and does not tick: what is on its way there stays so.
+        var gone=f.lower.offset(0,0,-46);var built=gone.offset(3,0,0);
+        java.util.function.BiConsumer<ServerLevel,BlockPos> placed=(level,at)->NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent(
+            net.neoforged.neoforge.common.util.BlockSnapshot.create(level.dimension(),level,at),Blocks.STONE.defaultBlockState(),null));
+        h.startSequence().thenWaitUntil(()->h.assertTrue(Chunks.here(f.outside,gone)&&Chunks.here(f.inside,gone),"the yard's far end is there on both sides")).thenExecute(()->{
+            for(var at:new BlockPos[]{gone,built}){
+                f.outside.setBlock(at,Blocks.MOVING_PISTON.defaultBlockState(),FLAGS);
+                f.outside.setBlockEntity(net.minecraft.world.level.block.piston.MovingPistonBlock.newMovingBlockEntity(at,Blocks.MOVING_PISTON.defaultBlockState(),Blocks.GOLD_BLOCK.defaultBlockState(),Direction.EAST,true,false));}
+            placed.accept(f.outside,gone);
+            f.inside.setBlock(built,Blocks.EMERALD_BLOCK.defaultBlockState(),FLAGS);placed.accept(f.inside,built);})
+            .thenIdle(5).thenExecute(()->{
+                for(var at:new BlockPos[]{gone,built})h.assertTrue(f.outside.getBlockState(at).is(Blocks.MOVING_PISTON)&&f.outside.getBlockEntity(at)!=null,"it is still on its way at "+at.subtract(f.lower)+": "+f.outside.getBlockState(at));
+                h.assertTrue(f.inside.getBlockState(gone).isAir()&&f.inside.getBlockState(built).is(Blocks.EMERALD_BLOCK),"and nothing of it has come inside: "+f.inside.getBlockState(gone)+", "+f.inside.getBlockState(built));
+                f.more.hold(f.inside,new AABB(built));f.chunks.close();}).thenIdle(1)
+            .thenWaitUntil(()->h.assertTrue(!Chunks.here(f.outside,gone),"nobody is near the yard any more, and its far end is let go"))
+            .thenIdle(3).thenExecute(()->h.assertTrue(f.outside.getBlockState(built).is(Blocks.EMERALD_BLOCK),"what was set down inside stands outside too: "+f.outside.getBlockState(built))).thenIdle(1).thenSucceed();
+    }
+    @AfterBatch(batch="seam_edge") public static void edgeCleanup(ServerLevel level){cleanup();}
+    @GameTest(template="empty",batch="seam_lead",timeoutTicks=2400)
+    public static void whatIsTiedInTheYardGivesNoLeadsAwayInside(GameTestHelper h){
+        fixture=new Fixture(h,301000);var f=fixture;var post=f.lower.offset(0,0,-4);var at=f.lower.offset(1,0,-4);f.outside.setBlock(post,Blocks.OAK_FENCE.defaultBlockState(),FLAGS);
+        f.player=NativeTestPlayers.survival(h,"yard_watcher");var p=f.player;p.setNoGravity(true);
+        p.teleportTo(f.inside,f.lower.getX()+.5,f.lower.getY(),f.lower.getZ()+3.35,180,0);p.setDeltaMovement(Vec3.ZERO);
+        var cow=EntityType.COW.create(f.outside);var view=new AABB(at).inflate(8);java.util.function.Supplier<List<Mob>> seen=()->f.inside.getEntitiesOfClass(Mob.class,view,HouseExteriorEntityMirror::isProjection);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&f.chunks.ticking(),"both yards"))
+            .thenExecute(()->{
+                cow.moveTo(at.getX()+.5,at.getY(),at.getZ()+.5,0,0);cow.setNoGravity(true);cow.setPersistenceRequired();f.outside.addFreshEntity(cow);f.made.add(cow);
+                var knot=net.minecraft.world.entity.decoration.LeashFenceKnotEntity.getOrCreateKnot(f.outside,post);f.made.add(knot);cow.setLeashedTo(knot,true);
+            }).thenWaitUntil(()->h.assertTrue(seen.get().size()==1,"the cow is seen from inside"))
+            .thenIdle(260).thenExecute(()->{
+                h.assertTrue(cow.isAlive()&&cow.isLeashed()&&seen.get().size()==1,"the cow stands tied in the yard, and is seen from inside: "+cow.isLeashed()+", "+seen.get().size());
+                int leads=f.inside.getEntitiesOfClass(ItemEntity.class,view,e->e.getItem().is(Items.LEAD)).size();
+                h.assertTrue(leads==0,"no lead lies in the grass on the House's side: "+leads);
+                h.assertTrue(!((net.minecraft.world.entity.Leashable)seen.get().getFirst()).isLeashed(),"it hangs on nothing there");
+            }).thenIdle(1).thenSucceed();
     }
 
     /** 0.4.826: a fuse or a drawing hung on a wall near the House is seen from both sides, and is given back once, on the side it was hung on. */

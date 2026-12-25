@@ -57,6 +57,7 @@ public final class NightclubActor extends PathfinderMob {
     }
     @Override public boolean hurt(DamageSource source,float amount){return false;}
     @Override public boolean isPushable(){return false;}
+    @Override public boolean canBeLeashed(){return false;}
     @Override public boolean removeWhenFarAway(double distance){return false;}
     @Override public void addAdditionalSaveData(CompoundTag t){super.addAdditionalSaveData(t);t.putInt("ClubSlot",slot());t.putLong("ClubBase",base.asLong());t.putInt("ClubDespair",entityData.get(DESPAIR));}
     @Override public void readAdditionalSaveData(CompoundTag t){super.readAdditionalSaveData(t);bind(BlockPos.of(t.getLong("ClubBase")),t.getInt("ClubSlot"));entityData.set(DESPAIR,Math.max(0,Math.min(20,t.getInt("ClubDespair"))));shownDespair=previousDespair=despair();displayInitialized=true;}

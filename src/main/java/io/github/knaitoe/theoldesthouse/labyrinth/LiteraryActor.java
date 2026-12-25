@@ -491,6 +491,7 @@ public final class LiteraryActor extends PathfinderMob implements Voiced {
         return super.broadcastToPlayer(p);
     }
     @Override public boolean removeWhenFarAway(double d){return false;}
+    @Override public boolean canBeLeashed(){return false;}
     /**
      * Run 1419: a body its scene has hidden stays hidden. Vanilla's first tick of any living entity (effectsDirty starts true), and every
      * change to its effects, sets the invisible flag from its effects alone, so an actor hidden as it was added could show for the tick

@@ -29,6 +29,7 @@ public final class SeanceActor extends PathfinderMob {
     }
     @Override public boolean hurt(DamageSource source,float amount){if(source.getEntity() instanceof ServerPlayer p)ClassicsVignettes.attacked(p,this);return false;}
     @Override public boolean removeWhenFarAway(double distance){return false;}
+    @Override public boolean canBeLeashed(){return false;}
     @Override public boolean isPushable(){return false;}
     @Override public void addAdditionalSaveData(CompoundTag tag){super.addAdditionalSaveData(tag);tag.putInt("Role",role());tag.putBoolean("Seated",seated());tag.putBoolean("Afraid",afraid());}
     @Override public void readAdditionalSaveData(CompoundTag tag){super.readAdditionalSaveData(tag);appearance(tag.getInt("Role"),tag.getBoolean("Seated"),tag.getBoolean("Afraid"));}

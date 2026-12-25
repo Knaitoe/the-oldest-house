@@ -24,6 +24,7 @@ public final class NovelActor extends PathfinderMob {
     @Override protected InteractionResult mobInteract(Player p,InteractionHand hand){if(p instanceof ServerPlayer s&&hand==InteractionHand.MAIN_HAND&&owner().filter(s.getUUID()::equals).isPresent())NovelVignettes.meetTom(s,this);return InteractionResult.sidedSuccess(level().isClientSide);}
     @Override public boolean hurt(DamageSource s,float n){return false;}
     @Override public boolean removeWhenFarAway(double d){return false;}
+    @Override public boolean canBeLeashed(){return false;}
     @Override public boolean isPushable(){return false;}
     @Override public void addAdditionalSaveData(CompoundTag t){super.addAdditionalSaveData(t);owner().ifPresent(id->t.putUUID("Explorer",id));t.putInt("Role",role());}
     @Override public void readAdditionalSaveData(CompoundTag t){super.readAdditionalSaveData(t);if(t.hasUUID("Explorer")){entityData.set(OWNER,Optional.of(t.getUUID("Explorer")));entityData.set(ROLE,t.getInt("Role"));}}
