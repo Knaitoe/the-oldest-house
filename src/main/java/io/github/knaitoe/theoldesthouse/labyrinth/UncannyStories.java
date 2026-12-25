@@ -139,9 +139,9 @@ public final class UncannyStories {
         if(place==LabyrinthPlace.TUNNEL_PERIPHERY&&own.getBoolean("Completed")&&!own.getBoolean("TunnelExit130")&&p.getZ()<b.getZ()+TunnelPassage.exit(p.serverLevel(),b)){own.putBoolean("TunnelExit130",true);LiteraryVignettes.save(LabyrinthData.get(p.server),p.getUUID(),place,own);LabyrinthDoors.goToJunction(p);return;}
         // 0.4.201: the split-feed night runs on after the parents' door is shut, so what was coming still reaches it, tries the
         // knob and folds away.
-        if(place==LabyrinthPlace.MISSING_SLEEP&&own.getBoolean("Completed")&&!failed(own)&&own.getInt("Sleeps")>=2&&!own.getBoolean("DollGone201")){own.putInt("UncannyAge",Math.min(72000,own.getInt("UncannyAge")+5));bedroom(p,b,own);return;}
+        if(place==LabyrinthPlace.MISSING_SLEEP&&own.getBoolean("Completed")&&!failed(own)&&own.getInt("Sleeps")>=2&&!own.getBoolean("DollGone201")){own.putInt("UncannyAge",own.getInt("UncannyAge")+5);bedroom(p,b,own);return;}
         if(own.getBoolean("Completed")||failed(own)||p.containerMenu!=p.inventoryMenu)return;
-        int age=Math.min(72000,own.getInt("UncannyAge")+5);own.putInt("UncannyAge",age);
+        int age=own.getInt("UncannyAge")+5;own.putInt("UncannyAge",age);
         switch(place){
             case PAINTED_INTERIOR->boarded(p,b,own);case SECOND_WAITRESS->diner(p,b,own);case TUNNEL_PERIPHERY->tunnel(p,b,own);
             case MISSING_SLEEP->bedroom(p,b,own);case LAYERED_MAN->cellar(p,b,own);case MOTION_LIGHT->foyer(p,b,own);default->{}

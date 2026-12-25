@@ -32,7 +32,7 @@ public final class FoyerEncounter {
         // Old unresolved readiness was based on standing beside a door. Preserve completed accounts,
         // but require the actual service return for every unfinished visit.
         own.putBoolean("Ready",false);boolean dark=FoyerMotion.dark(p.serverLevel(),b);int clock=own.getInt("FoyerClock136");if(p.containerMenu==p.inventoryMenu||held(own)){clock+=5;own.putInt("FoyerClock136",clock);}else return;
-        own.putInt("UncannyAge",Math.min(72000,own.getInt("UncannyAge")+5));
+        own.putInt("UncannyAge",own.getInt("UncannyAge")+5);
         if(held(own)){intrusion(p,b,own,clock);return;}
         if(FoyerMotion.wind(p.serverLevel(),b)>.2)own.putBoolean("FoyerWindSeen136",true);
         if(clock>=20&&!own.getBoolean("FoyerStepsHeard136")){own.putBoolean("FoyerStepsHeard136",true);cue(p,UncannyRegistry.FOYER_STEPS.get(),b.offset(1,0,-20),.32F,.9F);}
