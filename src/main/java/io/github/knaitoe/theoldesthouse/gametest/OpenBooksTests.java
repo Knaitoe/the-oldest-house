@@ -96,6 +96,42 @@ public final class OpenBooksTests {
     }
     @AfterBatch(batch="open_books0826") public static void booksDone(ServerLevel l){close();}
 
+    /**
+     * 0.4.832: the record in the Mother's den is the one book on a stand that is meant to be carried off: she goes for whoever brings it to
+     * her with their head bowed. The game's own stand gave it to the first who took it, and whoever came after them could never ask her to leave.
+     */
+    @GameTest(template="empty",batch="open_mother0832",timeoutTicks=2400)
+    public static void everybodyCanTakeTheMothersRecordToHer(GameTestHelper h){
+        var f=fixture(h);var l=f.in;var place=LabyrinthPlace.MOTHER_DEN;var stand=f.base(place).offset(MotherOfStrays.RECORD);var r=LabyrinthPlaces.placeBounds(f.origin,place);
+        f.chunks.hold(l,new AABB(r.minX(),r.minY(),r.minZ(),r.maxX()+1,r.maxY()+1,r.maxZ()+1).inflate(2));
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the den's ground is loaded"))
+            .thenExecute(()->{LabyrinthBuilder.buildOne(l.getServer(),place);f.built.add(place);})
+            .thenIdle(5)
+            .thenExecute(()->{
+                h.assertTrue(lies(l,stand),"her record lies on its stand");
+                var first=before(f,h,"record_first",stand);var second=before(f,h,"record_second",stand);
+                for(var p:List.of(first,second)){
+                    var who=p==first?"the first reader":"the reader after them";
+                    var menu=open(h,p,stand,"it opens for "+who);h.assertTrue(menu.getSlot(0).getItem().getHoverName().getString().equals("Things kept"),"the record: "+menu.getSlot(0).getItem().getHoverName().getString());
+                    menu.clickMenuButton(p,TAKE);
+                    h.assertTrue(records(p)==1&&lies(l,stand),who+" has one of their own now, and it still lies there: "+records(p)+", "+lies(l,stand));
+                    h.assertTrue(p.containerMenu==p.inventoryMenu,"whoever takes it looks up from the page");
+                }
+                open(h,first,stand,"it can be read again").clickMenuButton(first,TAKE);
+                h.assertTrue(records(first)==1,"nobody needs two of them: "+records(first));
+                // Lost, burned, or given to somebody else.
+                first.getInventory().clearContent();open(h,first,stand,"and again").clickMenuButton(first,TAKE);
+                h.assertTrue(records(first)==1,"whoever lost theirs is given another: "+records(first));
+                first.closeContainer();second.closeContainer();second.getInventory().clearContent();
+                // Carried off in an older world.
+                ((LecternBlockEntity)l.getBlockEntity(stand)).clearContent();l.setBlock(stand,l.getBlockState(stand).setValue(LecternBlock.HAS_BOOK,false),2);
+                open(h,second,stand,"a stand that lost it has it again").clickMenuButton(second,TAKE);
+                h.assertTrue(records(second)==1&&lies(l,stand),"and gives it as before: "+records(second));
+            }).thenIdle(1).thenSucceed();
+    }
+    private static int records(ServerPlayer p){int n=0;for(int i=0;i<p.getInventory().getContainerSize();i++)if(MotherOfStrays.ID.equals(VignetteYields.of(p.getInventory().getItem(i))))n+=p.getInventory().getItem(i).getCount();return n;}
+    @AfterBatch(batch="open_mother0832") public static void motherDone(ServerLevel l){close();}
+
     /** The barn's stand holds a book its story opens; it looked empty, because the stand was laid without knowing of it. */
     @GameTest(template="empty",batch="open_barn0826",timeoutTicks=2400)
     public static void theBarnsBookIsSeenOnItsStand(GameTestHelper h){
