@@ -307,8 +307,8 @@ def textures():
 KINDS = ['boards', 'board_door', 'poster', 'lamp', 'mailbox', 'crate', 'crate_side', 'collars', 'blanket', 'cat', 'dog', 'bowls', 'litter', 'papers', 'bags', 'cans', 'sofa']
 STAGES = {'board_door': 2, 'lamp': 2, 'crate': 2, 'blanket': 2, 'mailbox': 2}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
-NAMES = {'replacement_fitting': 'Street Fitting', 'replacement_asphalt': 'Asphalt', 'replacement_siding_a': 'Siding', 'replacement_siding_b': 'Siding',
-         'replacement_siding_c': 'Siding', 'replacement_siding_stained': 'Stained Siding', 'replacement_carpet_stained': 'Stained Carpet'}
+NAMES = {'replacement_fitting': 'Street Fitting', 'replacement_asphalt': 'Asphalt', 'replacement_siding_a': 'Blue-Gray Siding', 'replacement_siding_b': 'Cream Siding',
+         'replacement_siding_c': 'Sage Green Siding', 'replacement_siding_stained': 'Stained Siding', 'replacement_carpet_stained': 'Stained Carpet'}
 
 
 def files():

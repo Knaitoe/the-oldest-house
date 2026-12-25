@@ -141,6 +141,10 @@ roads' anchors) and Drisking's names are skipped by hand.
    `item/story_piece`, drawn by `client.PieceClient` as the block the stack places; `tools/write_story_piece_models.py` writes
    them (`--check` in the quick gate). Names come from the kind (`kitchen_table` is "Kitchen table") unless the language file has
    `piece.the_oldest_house.<block>.<kind>`. Five cases in `StoryPiecesTests` (namespace `_pieces`).
+   0.4.836: of 2,429 pieces 1,770 had shown their kind, and many of those read as nothing ("Pu front l", "Tty", " peeled"). All were looked at, 1,218 have
+   a line of their own now ("Pickup, front left", "Teleprinter", "Peeled Tape"), and the rest say what they are. No two pieces of one story are called
+   the same. `StoryPiecesTests#everyPieceHasANameOneCanRead` finds a half cut off to a letter, a space too many and a name given twice; whether a word
+   says what is seen has to be judged by looking, so a new kind wants its line when it is drawn.
 2. **The manifest for every story (0.4.759, built)**: 69 stories, 595 blocks and about 2,150 pieces; exclusions as above.
 3. **Review**: eye-level frames of each set's pieces in an Overworld test plot; fix pieces that look wrong as items or outside.
 

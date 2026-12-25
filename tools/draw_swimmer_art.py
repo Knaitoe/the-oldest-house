@@ -538,7 +538,7 @@ FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 MAX_STAGE = 12
 NAMES = {'swimmer_fitting': 'Pool Fitting', 'swimmer_pool_tile': 'Pool Tile', 'swimmer_pool_line': 'Lane Line Tile', 'swimmer_deck': 'Pool Deck',
          'swimmer_wall_tile': 'Wall Tile', 'swimmer_wall_band': 'Wall Tile Band', 'swimmer_ceiling': 'Ceiling Panel', 'swimmer_blockwork': 'Painted Blockwork',
-         'swimmer_lino': 'Lino', 'swimmer_pool_lamp': 'Pool Light', 'swimmer_pool_lamp_off': 'Pool Light'}
+         'swimmer_lino': 'Lino', 'swimmer_pool_lamp': 'Pool Light', 'swimmer_pool_lamp_off': 'Pool Light, Off'}
 
 
 def files():

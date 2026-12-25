@@ -75,6 +75,29 @@ public final class StoryPiecesTests {
         h.succeed();
     }
 
+    /**
+     * 0.4.836: a piece is found by its name at the stonecutter and in the pack. Seventeen hundred of them had none of their own and showed
+     * what the code calls them ("Pu front l", " crack"), and a few of one story were called the same.
+     */
+    @GameTest(template="empty",batch="pieces")
+    public static void everyPieceHasANameOneCanRead(GameTestHelper h){
+        var odd=new java.util.TreeSet<String>();int looked=0;
+        // A word this short is a side or a half cut off in the code, except for these.
+        var small=java.util.Set.of("a","an","at","by","go","in","it","no","of","on","or","to","up");
+        for(var story:StoryPieces.stories()){
+            var called=new java.util.HashMap<String,String>();
+            for(var piece:StoryPieces.pieces(story)){
+                var name=StoryPieces.name(piece.block(),piece.kind()).getString();var what=piece.recipe().getPath();looked++;
+                if(name.isBlank()||!name.equals(name.strip())||!Character.isUpperCase(name.charAt(0))||name.contains("_"))odd.add(what+" is called '"+name+"'");
+                for(var word:name.split("[^A-Za-z0-9']+"))if(word.length()>0&&word.length()<3&&!small.contains(word.toLowerCase(java.util.Locale.ROOT))&&!word.matches("[0-9]+"))odd.add(what+" is called '"+name+"'");
+                var other=called.putIfAbsent(name,what);if(other!=null)odd.add(what+" and "+other+" are both called '"+name+"'");
+            }
+        }
+        h.assertTrue(looked>2000,"every story's pieces are looked at: "+looked);
+        h.assertTrue(odd.isEmpty(),odd.size()+" pieces have no name one can read: "+String.join("; ",odd.stream().limit(12).toList()));
+        h.succeed();
+    }
+
     @GameTest(template="empty",batch="pieces")
     public static void finishingTeachesTheSetAndGivesTheKeepsakeOnce(GameTestHelper h){
         var p=NativeTestPlayers.survival(h,"piece_reader");

@@ -162,7 +162,7 @@ public final class StoryPieces {
         var set=setFor(path);if(set!=null)for(var p:set.prefixes)if(path.startsWith(p)&&path.length()>p.length())return path.substring(p.length());
         return path;
     }
-    private static String words(String id){var s=id.replace('_',' ');return s.isEmpty()?s:Character.toUpperCase(s.charAt(0))+s.substring(1);}
+    private static String words(String id){var s=id.replace('_',' ').strip();return s.isEmpty()?s:Character.toUpperCase(s.charAt(0))+s.substring(1);}
 
     /** What a piece is cut from: by the sound of the block it was made like, wood from planks, cloth from wool, and so on. */
     private static JsonObject ingredient(Block b){

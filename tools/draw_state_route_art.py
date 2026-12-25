@@ -451,8 +451,8 @@ def fitting_models():
 KINDS = ['mailbox', 'shield', 'mile', 'lamp', 'pole', 'chain', 'post', 'corn']
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 NAMES = {'state_route_fitting': 'Roadside Fittings', 'state_route_anchor': 'Road', 'state_route_gate': 'Chain-Link Gate',
-         'state_route_asphalt': 'Wet Asphalt', 'state_route_edge_white_s': 'Wet Asphalt', 'state_route_edge_white_n': 'Wet Asphalt',
-         'state_route_dash_n': 'Wet Asphalt', 'state_route_edge_yellow_n': 'Wet Asphalt', 'state_route_edge_yellow_s': 'Wet Asphalt'}
+         'state_route_asphalt': 'Wet Asphalt', 'state_route_edge_white_s': 'Wet Asphalt, White Line South', 'state_route_edge_white_n': 'Wet Asphalt, White Line North',
+         'state_route_dash_n': 'Wet Asphalt, Center Dashes', 'state_route_edge_yellow_n': 'Wet Asphalt, Yellow Line North', 'state_route_edge_yellow_s': 'Wet Asphalt, Yellow Line South'}
 ITEMS = {'state_route_key': 'Brass Gate Key', 'state_route_postcard': 'County-Line Postcard', 'state_route_reflector': 'Amber Reflector Disc'}
 MATERIALS = ['asphalt', 'edge_white_s', 'edge_white_n', 'dash_n', 'edge_yellow_n', 'edge_yellow_s']
 
