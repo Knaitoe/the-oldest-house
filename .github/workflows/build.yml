@@ -72,6 +72,8 @@ jobs:
           python3 tools/verify_character_art.py
           python3 tools/check_model_particles.py
           python3 tools/verify_render_layers.py
+          python3 tools/verify_client_rules.py
+          python3 tools/verify_numbers.py
 
       - name: Verify playtest journey measurements
         run: python3 -m unittest discover -s tools -p test_summarize_playtest_log.py -v

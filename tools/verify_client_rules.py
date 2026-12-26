@@ -171,11 +171,12 @@ def sounds(sources):
 
 def fills(sources):
     for name, text in sources.items():
-        # What this source draws a single block with: its own small methods round one fill.
+        # What this source draws a single block with: its own small methods round one fill. The films (0.4.831) fill numbers of their own, by
+        # Arrays.fill and by a method that only happens to bear the name: neither goes to the screen.
         held = [(m.end() - 1, close(text, m.end() - 1)) for m in re.finditer(r'\bCells\.draw\s*\(', text)]
         together = lambda at: any(x < at < y for x, y in held)
-        small = {'fill'} | {m for m, a, b in methods(text) if any(not together(a + f.start()) for f in re.finditer(r'\.fill\s*\(', text[a:b]))}
-        calls = re.compile(r'(?<![\w.])(?:' + '|'.join(sorted(small - {'fill'}) or ['fill']) + r')\s*\(|\.fill\s*\(|\bCells\.draw\s*\(')
+        small = {m for m, a, b in methods(text) if any(not together(a + f.start()) for f in re.finditer(r'(?<!Arrays)\.fill\s*\(', text[a:b]))}
+        calls = re.compile((r'(?<![\w.])(?:' + '|'.join(sorted(small)) + r')\s*\(|' if small else '') + r'(?<!Arrays)\.fill\s*\(|\bCells\.draw\s*\(')
         found = list(loops(text))
         for call in calls.finditer(text):
             if together(call.start()):
@@ -207,7 +208,8 @@ def itself():
         hands: ['void a(){mc.setCameraEntity(marker);}', 'void a(){if(!OtherClient.watching())return;this.detached=true;}'],
         sounds: ['class Hum extends AbstractTickableSoundInstance {Hum(){looping=true;}}', 'void a(){play(new SimpleSoundInstance(HUM,AMBIENT,1,1,r,true,0,NONE,0,0,0,true));}', loop + 'void a(){if(hum==null)hum=new Hum();}'],
         fills: ['void a(GuiGraphics g){for(int y=0;y<h;y+=2)g.fill(0,y,w,y+1,c);}', 'void dot(GuiGraphics g,int x){g.fill(x,0,x+1,1,c);}void a(GuiGraphics g){for(int x=0;x<w;x++)dot(g,x);}',
-                'void a(GuiGraphics g){for(int y=0;y<h;y++)Cells.draw(g,()->{for(int x=0;x<w;x++)g.fill(x,y,x+1,y+1,c);});}', 'static final int ROWS=24;void a(GuiGraphics g){for(int i=0;i<ROWS;i++)g.fill(0,i,9,i+1,c);}'],
+                'void a(GuiGraphics g){for(int y=0;y<h;y++)Cells.draw(g,()->{for(int x=0;x<w;x++)g.fill(x,y,x+1,y+1,c);});}', 'static final int ROWS=24;void a(GuiGraphics g){for(int i=0;i<ROWS;i++)g.fill(0,i,9,i+1,c);}',
+                'void a(){layer((g,t)->{for(int y=0;y<h;y++)g.fill(0,y,w,y+1,c);});}', 'void fill(GuiGraphics g,int x){g.fill(x,0,x+1,1,c);}void a(){for(int x=0;x<w;x++)fill(g,x);}'],
         turn: ['void a(RenderLevelStageEvent e){if(e.getStage()!=RenderLevelStageEvent.Stage.AFTER_SOLID_BLOCKS)return;buffers.endBatch(type);}'],
     }
     right = {
@@ -215,7 +217,8 @@ def itself():
         hands: ['void a(){mc.setCameraEntity(mc.player);}', 'void a(){mc.setCameraEntity(marker);}@SubscribeEvent static void hand(RenderHandEvent e){e.setCanceled(true);}'],
         sounds: [loop + 'void a(){if(hum==null||hum.lost())hum=new Hum();}', 'class Clip extends AbstractTickableSoundInstance {Clip(){looping=false;}}'],
         fills: ['void a(GuiGraphics g){Cells.draw(g,()->{for(int y=0;y<h;y+=2)g.fill(0,y,w,y+1,c);});}', 'void a(GuiGraphics g){for(int i=0;i<4;i++)g.fill(i,0,i+1,9,c);}', 'void a(GuiGraphics g){for(var row:rows)g.fill(0,0,9,9,c);}',
-                'void a(GuiGraphics g){for(int c:new int[]{1,2,3})g.fill(c,0,9,9,c);}', 'static final int ROWS=9;void a(GuiGraphics g){for(int i=0;i<ROWS;i++)g.fill(0,i,9,i+1,c);}'],
+                'void a(GuiGraphics g){for(int c:new int[]{1,2,3})g.fill(c,0,9,9,c);}', 'static final int ROWS=9;void a(GuiGraphics g){for(int i=0;i<ROWS;i++)g.fill(0,i,9,i+1,c);}',
+                'void a(GuiGraphics g,int[] ink){for(int y=0;y<h;y++)Arrays.fill(ink,y*w,(y+1)*w,c);}', 'void a(int[] ink){for(int i=0;i<h;i++)fill(ink,i);}void fill(int[] ink,int i){ink[i]=c;}'],
         turn: ['void a(RenderLevelStageEvent e){if(e.getStage()!=RenderLevelStageEvent.Stage.AFTER_ENTITIES)return;buffers.endBatch(type);}',
                'void a(RenderLevelStageEvent e){if(e.getStage()!=RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS)return;var s=RenderSystem.getModelViewStack();s.pushMatrix();s.mul(e.getModelViewMatrix());buffers.endBatch(type);}'],
     }
