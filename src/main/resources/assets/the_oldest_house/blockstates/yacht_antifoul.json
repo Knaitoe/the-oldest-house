@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/yacht_antifoul"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/yacht_antifoul",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/yacht_antifoul_1",
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/yacht_antifoul_2",
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/yacht_antifoul_3",
+        "weight": 2
+      }
+    ]
   }
 }

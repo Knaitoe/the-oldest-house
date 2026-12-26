@@ -11,8 +11,9 @@ Run: python3 tools/generate_elk_yacht_assets.py
 """
 from pathlib import Path
 from PIL import Image, ImageDraw
-import json, math, random
+import hashlib, json, math, random
 import flicker
+import redrawn
 
 ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/the_oldest_house'
@@ -64,18 +65,17 @@ def tex16(name):
     return Image.new('RGBA', (16, 16), (0, 0, 0, 0)), random.Random(name)
 
 
-def hull():
-    im, r = tex16('yacht_hull')
+def hull(look=0):
+    """White topsides. 0.4.840 (docs/TILES_0_4_840.md): the picture was shaded from its top to its bottom, so that every row of the side was a band of its own;
+    it is one even white now, and in further looks somebody has rubbed along it, or scum from the lake has dried on it."""
+    im, _ = tex16('yacht_hull')
+    r = random.Random('yacht_hull_%d' % look)
     for y in range(16):
         for x in range(16):
-            base = mix((246, 246, 241), (226, 226, 219), y / 15)
-            px(im, x, y, shade(base, r.randint(-2, 2)))
-    for x in range(16):  # a faint fairing line where the topsides were laid up
-        if r.random() < .8:
-            px(im, x, 11, (221, 221, 214))
-    for _ in range(5):  # lake scum the crew had not yet wiped
-        x, y = r.randint(0, 15), r.randint(13, 15)
-        px(im, x, y, (204, 201, 186))
+            px(im, x, y, shade((241, 241, 236), r.randint(-2, 2)))
+    for x, y, k in {1: ((5, 9, -14), (6, 9, -18), (7, 9, -16), (8, 10, -10)), 2: ((11, 4, -12), (11, 5, -16), (11, 6, -12), (11, 7, -8), (12, 5, -7)),
+                    3: ((3, 12, -16), (4, 12, -20), (4, 13, -14), (9, 13, -12), (10, 13, -16), (13, 12, -10))}.get(look, ()):
+        px(im, x, y, shade((241, 241, 234), k))
     return im
 
 
@@ -106,13 +106,14 @@ def boot():
     return im
 
 
-def antifoul():
-    im, r = tex16('yacht_antifoul')
+def antifoul(look=0):
+    """The hull's red bottom paint, weed grown on it: thick along one edge in the first picture, thin and strewn in the further ones."""
+    im, r = tex16('yacht_antifoul' + ('_%d' % look if look else ''))
     for y in range(16):
         for x in range(16):
             px(im, x, y, shade((86, 30, 30), r.randint(-4, 4)))
-    for _ in range(14):
-        x, y = r.randint(0, 15), r.randint(0, 6)
+    for _ in range((14, 0, 4, 7)[look]):
+        x, y = r.randint(0, 15), r.randint(0, 14 if look else 6)
         px(im, x, y, shade((58, 70, 42), r.randint(-4, 4)))
         if r.random() < .5:
             px(im, x, y + 1, (66, 64, 40))
@@ -649,6 +650,37 @@ def glazing():
         write('blockstates/%s.json' % name, {'variants': variants})
 
 
+def bottom_paint():
+    """0.4.840 (docs/TILES_0_4_840.md): the weed that had made a band of every row of the hull is strewn over it; the first picture is one look of four."""
+    states = [{'model': '%s:block/yacht_antifoul' % MOD, 'weight': 1}]
+    for v, weight in ((1, 5), (2, 4), (3, 2)):
+        save('textures/block/yacht_antifoul_%d.png' % v, antifoul(v))
+        write('models/block/yacht_antifoul_%d.json' % v, {'parent': 'minecraft:block/cube_all', 'textures': {'all': '%s:block/yacht_antifoul_%d' % (MOD, v)}})
+        states.append({'model': '%s:block/yacht_antifoul_%d' % (MOD, v), 'weight': weight})
+    write('blockstates/yacht_antifoul.json', {'variants': {'': states}})
+
+
+def topsides():
+    """The side of the hull: the plain white and its three further looks, and the record of the picture drawn again."""
+    states = []
+    for v, weight in ((0, 22), (1, 1), (2, 1), (3, 1)):
+        name = 'yacht_hull' + ('_%d' % v if v else '')
+        save('textures/block/%s.png' % name, hull(v))
+        write('models/block/%s.json' % name, {'parent': 'minecraft:block/cube_all', 'textures': {'all': '%s:block/%s' % (MOD, name)}})
+        states.append(dict({'model': '%s:block/%s' % (MOD, name)}, **({'weight': weight} if weight > 1 else {})))
+    write('blockstates/yacht_hull.json', {'variants': {'': states}})
+    path = 'src/main/resources/assets/the_oldest_house/textures/block/yacht_hull.png'
+    row = {'path': path, 'review_04100_sha256': redrawn.known()[path], 'sha256': hashlib.sha256((redrawn.ROOT / path).read_bytes()).hexdigest(), 'size': [16, 16]}
+    owner = 'Owner, 23 December 2026: "when you come across textures like this, where the quality is out of whack with the rest of the mod/minecraft, please revise them."'
+    (redrawn.RECORDS / 'yacht.json').write_text(json.dumps({'authorization': owner, 'repainted': [row]}, indent=1) + '\n')
+
+
+def deckhead():
+    """The salon's floor is the ceiling of the cabins under it. 0.4.840: from below it is the yacht's white, as the salon's own ceiling is, and no longer carpet."""
+    write('models/block/yacht_carpet.json', {'parent': 'minecraft:block/cube_bottom_top', 'textures': {
+        'top': '%s:block/yacht_carpet' % MOD, 'side': '%s:block/yacht_carpet' % MOD, 'bottom': '%s:block/yacht_hull' % MOD}})
+
+
 def blocks():
     simple = {'yacht_hull': hull, 'yacht_hull_stripe': stripe, 'yacht_boot': boot, 'yacht_antifoul': antifoul, 'yacht_teak': teak,
               'yacht_salon_panel': panel, 'yacht_carpet': carpet, 'yacht_cushion': cushion, 'yacht_canvas': canvas,
@@ -657,6 +689,9 @@ def blocks():
         save('textures/block/%s.png' % name, fn())
         write('blockstates/%s.json' % name, {'variants': {'': {'model': '%s:block/%s' % (MOD, name)}}})
         write('models/block/%s.json' % name, {'parent': 'minecraft:block/cube_all', 'textures': {'all': '%s:block/%s' % (MOD, name)}})
+    bottom_paint()
+    topsides()
+    deckhead()
     glazing()
     save('textures/block/yacht_rail.png', stainless())
     save('textures/block/safety_fence.png', safety())
