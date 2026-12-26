@@ -14,6 +14,7 @@ from pathlib import Path
 import argparse
 import json
 import flicker
+import looks
 import random
 from PIL import Image
 
@@ -561,6 +562,8 @@ def files():
 def main():
     check = argparse.ArgumentParser(); check.add_argument('--check', action='store_true'); check = check.parse_args().check
     images, data = textures(), files()
+    # 0.4.840 (docs/TILES_0_4_840.md): what is lighter or darker in these stands at another place in each square: they are laid in all four turns.
+    looks.turned(data, 'state_route_asphalt')
     for rel, im in images.items():
         assert im.size == ((64, 64) if rel.endswith('/wounds.png') else (16, 16)), rel
         path = A / 'textures' / rel

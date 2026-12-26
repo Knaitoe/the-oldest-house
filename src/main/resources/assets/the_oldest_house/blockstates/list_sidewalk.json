@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/list_sidewalk"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/list_sidewalk",
+        "weight": 14
+      },
+      {
+        "model": "the_oldest_house:block/list_sidewalk_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/list_sidewalk_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/list_sidewalk_3",
+        "weight": 1
+      }
+    ]
   }
 }

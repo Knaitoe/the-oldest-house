@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/king_turf_light"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/king_turf_light",
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/king_turf_light_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/king_turf_light_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/king_turf_light_3",
+        "weight": 1
+      }
+    ]
   }
 }

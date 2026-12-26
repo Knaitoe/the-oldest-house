@@ -17,6 +17,7 @@ import json
 import math
 import random
 import flicker
+import looks
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -232,47 +233,43 @@ def roof():
     return im
 
 
-def apron():
-    # The forecourt's concrete, poured in squares a block across: a tooled joint on two edges, the edge lit beside it, fine cracks,
-    # and oil dripped where cars have stood.
+def apron(look=0):
+    # The forecourt's concrete, poured in squares a block across: a tooled joint on two edges, the edge lit beside it. In further looks a corner
+    # has cracked, or a car has stood and dripped.
     im = new('#b4afa4', 72050, 4)
     rnd = random.Random(72051)
-    speckle(im, rnd, 30, ['#a39e93', '#c3beb3', '#9a958a'])
+    speckle(im, rnd, 30, ['#aaa59a', '#bdb8ad', '#a5a095'])
     for i in range(16):
         dot(im, i, 0, '#7f7b72'); dot(im, 0, i, '#7f7b72'); dot(im, i, 1, '#c8c3b8'); dot(im, 1, i, '#c8c3b8')
-    x, y = 5, 15
-    for _ in range(9):
-        darken(im, x, y, -26)
-        x += rnd.choice((0, 1)); y -= 1
-    for _ in range(2):
-        cx, cy = rnd.randrange(4, 13), rnd.randrange(4, 13)
-        for dx in range(-2, 3):
-            for dy in range(-1, 2):
-                if dx * dx + dy * dy * 2 <= 4 and rnd.random() < .85:
-                    darken(im, cx + dx, cy + dy, -30 if abs(dx) < 2 else -16)
+    if look == 1:
+        im = looks.crack(im, (4, 14), (1, -1), 9, 72052, -30)
+    elif look == 2:
+        im = looks.crack(im, (12, 4), (-1, 1), 8, 72053, -26)
+    elif look in (3, 4):
+        for at, r in (((9, 7), 3), ((6, 10), 1.6)) if look == 3 else (((5, 5), 2), ((11, 11), 2.6), ((7, 8), 1)):
+            im = looks.spot(im, at, r, 72054 + look, '#4a463f', .5)
     return im
 
 
-def asphalt():
-    # Two-lane asphalt bleached by sun: grey aggregate in a faded binder, a crack sealed with a line of fresh tar.
+def asphalt(look=0):
+    # Two-lane asphalt bleached by sun: gray aggregate in a faded binder. In two further looks a crack in it is sealed with fresh tar.
     im = new('#615e58', 72060, 5)
     rnd = random.Random(72061)
-    speckle(im, rnd, 40, ['#7a766e', '#8a857c', '#4f4c47', '#6c6862'])
-    x = 3
-    for y in range(16):
-        dot(im, x, y, '#2f2d2a')
-        if rnd.random() < .3:
-            x = max(0, min(15, x + rnd.choice((-1, 1))))
+    speckle(im, rnd, 40, ['#726e67', '#7b776f', '#54514c', '#6c6862'])
+    if look == 1:
+        im = looks.crack(im, (3, 2), (0, 1), 11, 72063, '#2f2d2a')
+    elif look == 2:
+        im = looks.crack(im, (3, 12), (1, -1), 11, 72065, '#2f2d2a')
     return im
 
 
-def road_line():
-    # The asphalt with the painted centre line along it, three pixels wide, worn down to the aggregate in flecks.
+def road_line(look=0):
+    # The asphalt with the painted center line along it, three pixels wide, worn down to the aggregate in flecks: each look worn in other spots.
     im = asphalt()
-    rnd = random.Random(72062)
+    rnd = random.Random(72062 + 100 * look)
     for x in range(16):
         for y in (6, 7, 8):
-            if rnd.random() < .86:
+            if rnd.random() < (.86, .92, .7)[look]:
                 dot(im, x, y, shade('#d8b23e', rnd.randint(-10, 6)))
     return im
 
@@ -314,17 +311,18 @@ def metal():
     return im
 
 
-def garage_floor():
+def garage_floor(look=0):
+    # Smooth poured concrete gone gray with years of cars. In further looks oil has soaked into it, in one spot or in a few drips, or it has cracked.
     im = new('#8f8b84', 72090, 4)
     rnd = random.Random(72091)
-    speckle(im, rnd, 20, ['#7f7b74', '#9d9991'])
-    for _ in range(3):
-        cx, cy, r = rnd.randrange(16), rnd.randrange(16), rnd.randint(2, 4)
-        for dx in range(-r, r + 1):
-            for dy in range(-r, r + 1):
-                if dx * dx + dy * dy <= r * r and rnd.random() < .9:
-                    x, y = (cx + dx) % 16, (cy + dy) % 16
-                    dot(im, x, y, mix(im.getpixel((x, y)), '#3b3833', .55 if dx * dx + dy * dy < r * r / 2 else .3))
+    speckle(im, rnd, 20, ['#87837c', '#97938b'])
+    if look == 1:
+        im = looks.spot(looks.spot(im, (7, 7), 4.6, 72092, '#3b3833', .5), (10, 11), 2.4, 72095, '#3b3833', .3)
+    elif look == 2:
+        for at, r in (((4, 5), 2.2), ((9, 7), 1.6), ((11, 12), 2.4)):
+            im = looks.spot(im, at, r, 72093, '#3b3833', .5)
+    elif look == 3:
+        im = looks.crack(im, (3, 5), (1, 0), 10, 72094, -30)
     return im
 
 
@@ -419,20 +417,17 @@ def track():
 
 
 def cellar_stone():
-    # Fieldstone laid up in lime mortar: rounded stones of several sizes, the mortar between them proud and pale.
+    # Fieldstone laid up in lime mortar: rounded stones of several sizes, none of them darker than the rest, the mortar between them pale.
     im = new('#a19a8a', 72160, 3)
     rnd = random.Random(72161)
-    stones = []
-    for _ in range(40):
-        cx, cy, rx, ry = rnd.randrange(16), rnd.randrange(16), rnd.randint(2, 4), rnd.randint(1, 3)
-        if all((cx - a) ** 2 + (cy - b) ** 2 > (rx + c) ** 2 for a, b, c in stones):
-            stones.append((cx, cy, rx))
-            c = rnd.choice(['#7d7466', '#8c8273', '#6e675c', '#857a69', '#91897a'])
-            for dx in range(-rx, rx + 1):
-                for dy in range(-ry, ry + 1):
-                    if (dx / rx) ** 2 + (dy / max(ry, 1)) ** 2 <= 1:
-                        k = 10 if dy < 0 and dx < 0 else -10 if dy > 0 else 0
-                        dot(im, (cx + dx) % 16, (cy + dy) % 16, shade(c, k + rnd.randint(-3, 3)))
+    stones = [(2, 2), (8, 1), (13, 3), (5, 6), (10, 7), (15, 8), (2, 10), (7, 11), (12, 12), (4, 15)]
+    colors = ['#7f7668', '#877d6e', '#786f62', '#82796b', '#7b7365', '#867c6c', '#7d7467', '#80776a', '#777063', '#847a6b']
+    laid = looks.cells(stones)
+    for (x, y), (i, deep) in laid.items():
+        if deep > 1.3:
+            under, over = laid[x, (y + 1) % 16], laid[x, (y - 1) % 16]
+            k = 9 if over[0] != i or over[1] <= 1.3 else -9 if under[0] != i or under[1] <= 1.3 else 0
+            dot(im, x, y, shade(colors[i], k + rnd.randint(-3, 3)))
     return im
 
 
@@ -3075,6 +3070,16 @@ def main():
     check = opts.check
     base = Path(opts.out) / 'assets/the_oldest_house' if opts.out else A
     images, data = textures(), files()
+    # 0.4.840 (docs/TILES_0_4_840.md): the marks that had been in every square are in one here and there.
+    ground = lambda name, plain, marked, turns=(0,): looks.looks(images, data, f'fallow_{name}', f'block/fallow_{name}', plain, marked, turns)
+    ground('asphalt', 11, [(asphalt(1), 1), (asphalt(2), 1)], looks.EVERY_WAY)
+    ground('road_line', 2, [(road_line(1), 2), (road_line(2), 1)])
+    ground('apron', 14, [(apron(1), 1), (apron(2), 1), (apron(3), 1), (apron(4), 1)])
+    ground('garage_floor', 12, [(garage_floor(1), 1), (garage_floor(2), 1), (garage_floor(3), 1)], looks.EVERY_WAY)
+    ground('roof', 1, [], looks.EVERY_WAY)
+    ground('yard', 1, [], looks.EVERY_WAY)
+    # 0.4.840 (docs/TILES_0_4_840.md): what is lighter or darker in these stands at another place in each square: they are laid in all four turns.
+    looks.turned(data, 'fallow_gravel', 'fallow_cellar_floor')
     models = fitting_models()
     for kind in KINDS:
         for stage in range(STAGES.get(kind, 1)):

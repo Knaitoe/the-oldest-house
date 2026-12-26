@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/vacant_road"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/vacant_road"
+      },
+      {
+        "model": "the_oldest_house:block/vacant_road",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/vacant_road",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/vacant_road",
+        "y": 270
+      }
+    ]
   }
 }

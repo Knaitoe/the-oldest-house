@@ -20,6 +20,7 @@ from pathlib import Path
 import argparse
 import json
 import flicker
+import looks
 import random
 from PIL import Image
 
@@ -172,12 +173,15 @@ def gravel():
     return im
 
 
-def turf(track=False, chalk=False):
+def turf(track=False, chalk=False, look=0):
     """The school field: mown grass with the dew on it. With a track, two lines where a bike's tyres have taken the dew off. With
     chalk, a yard line down it, worn where the season's games went over it."""
-    im = new('#34522f', 4818, 5); rnd = random.Random(4819)
-    for _ in range(34):
-        dot(im, rnd.randrange(16), rnd.randrange(16), shade('#8fae8a', rnd.randint(-10, 18)))
+    im = new('#34522f', 4818, 5); rnd = random.Random(4819 + 300 * look)
+    # 0.4.840: the blades that catch a light are grass still, and only a few of them hold a drop; all of them bright, the field had lain under snow.
+    for _ in range(26):
+        dot(im, rnd.randrange(16), rnd.randrange(16), shade('#48693f', rnd.randint(-8, 10)))
+    for _ in range(4):
+        dot(im, rnd.randrange(16), rnd.randrange(16), shade('#7d9c78', rnd.randint(-8, 8)))
     if track:
         for y in range(16):
             for x in (6, 7, 9, 10):
@@ -950,6 +954,9 @@ def main():
         review(args.sheet); return
     check = args.check
     images, data = textures(), files()
+    # 0.4.840 (docs/TILES_0_4_840.md): what is lighter or darker in these stands at another place in each square: they are laid in all four turns.
+    looks.turned(data, 'calder_roofing', 'calder_lot', 'calder_gravel')
+    looks.looks(images, data, 'calder_turf', 'block/calder_turf', 1, [(turf(look=1), 1), (turf(look=2), 1)], looks.EVERY_WAY)
     models = fitting_models()
     for kind in KINDS:
         for stage in range(STAGES.get(kind, 1)):

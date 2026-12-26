@@ -21,6 +21,7 @@ from pathlib import Path
 import argparse
 import json
 import flicker
+import looks
 import random
 from PIL import Image
 
@@ -93,13 +94,15 @@ def road_line():
     return im
 
 
-def paving():
-    """One concrete flag to the block, its joint along two edges, a hairline crack across a corner."""
+def paving(look=0):
+    """One concrete flag to the block, its joint along two edges. In further looks it has cracked, or something was spilled on it."""
     im = new('#8d8b84', 4646, 4)
     for i in range(16):
         dot(im, i, 0, shade('#6f6d67', 0)); dot(im, 0, i, shade('#6f6d67', 0))
-    for x, y in ((10, 12), (11, 12), (12, 13), (13, 13), (13, 14), (14, 15)):
-        dot(im, x, y, shade('#77756f', 0))
+    if look in (1, 2):
+        im = looks.crack(im, ((3, 13), (13, 4))[look - 1], ((1, -1), (-1, 1))[look - 1], (10, 8)[look - 1], 4650 + look, -28)
+    elif look:
+        im = looks.spot(im, ((9, 9), (6, 6))[look - 3], (3.4, 2.2)[look - 3], 4660 + look, '#5c5a54', .4)
     return im
 
 
@@ -633,6 +636,10 @@ def main():
         review(args.sheet); return
     check = args.check
     images, data = textures(), files()
+    # 0.4.840 (docs/TILES_0_4_840.md): the marks that had been in every square are in one here and there.
+    looks.looks(images, data, 'calder_paving', 'block/calder_paving', 16, [(paving(1), 1), (paving(2), 1), (paving(3), 1), (paving(4), 1)])
+    # 0.4.840 (docs/TILES_0_4_840.md): what is lighter or darker in these stands at another place in each square: they are laid in all four turns.
+    looks.turned(data, 'calder_asphalt')
     models = fitting_models()
     for kind in KINDS:
         for stage in range(STAGES.get(kind, 1)):

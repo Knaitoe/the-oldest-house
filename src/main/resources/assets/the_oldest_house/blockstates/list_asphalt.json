@@ -1,7 +1,63 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/list_asphalt"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/list_asphalt",
+        "weight": 12
+      },
+      {
+        "model": "the_oldest_house:block/list_asphalt",
+        "y": 90,
+        "weight": 12
+      },
+      {
+        "model": "the_oldest_house:block/list_asphalt",
+        "y": 180,
+        "weight": 12
+      },
+      {
+        "model": "the_oldest_house:block/list_asphalt",
+        "y": 270,
+        "weight": 12
+      },
+      {
+        "model": "the_oldest_house:block/list_asphalt_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/list_asphalt_1",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/list_asphalt_1",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/list_asphalt_1",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/list_asphalt_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/list_asphalt_2",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/list_asphalt_2",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/list_asphalt_2",
+        "y": 270,
+        "weight": 1
+      }
+    ]
   }
 }

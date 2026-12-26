@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/fallow_road_line"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/fallow_road_line",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/fallow_road_line_1",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/fallow_road_line_2",
+        "weight": 1
+      }
+    ]
   }
 }

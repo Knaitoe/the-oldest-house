@@ -33,6 +33,7 @@ from pathlib import Path
 import argparse
 import json
 import flicker
+import looks
 import random
 from PIL import Image
 
@@ -184,17 +185,15 @@ def marble():
     return im
 
 
-def grave_turf():
-    """The cemetery's grass: longer and darker than the school field's, with October's leaves in it."""
+def grave_turf(look=0):
+    """The cemetery's grass: longer and darker than the school field's. In further looks October's leaves lie in it."""
     im = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); rnd = random.Random(4892); px = im.load()
     for y in range(16):
         for x in range(16):
             px[x, y] = shade('#3d5230', rnd.randint(-9, 9) + (5 if (x * 3 + y * 5) % 7 == 0 else 0))
-    for colour in ('#8a5a2a', '#7a4a26', '#94782e'):                          # a leaf here and there, dull: it is night and they are wet
-        x, y = rnd.randrange(16), rnd.randrange(16)
-        put(im, x, y, colour, rnd.randint(-8, 4))
-        if rnd.randrange(2):
-            put(im, (x + 1) % 16, y, colour, rnd.randint(-16, -6))
+    # Dull: it is night, and they are wet.
+    for x, y, color in ((), ((4, 5, '#8a5a2a'), (5, 11, '#94782e'), (12, 8, '#7a4a26')), ((10, 3, '#7a4a26'),), ((3, 12, '#94782e'), (11, 6, '#8a5a2a')))[look]:
+        put(im, x, y, color, rnd.randint(-8, 4)); put(im, x + 1, y, color, rnd.randint(-16, -6))
     return im
 
 
@@ -679,6 +678,9 @@ def main():
         review(args.sheet); return
     check = args.check
     images, data = textures(), files()
+    # 0.4.840 (docs/TILES_0_4_840.md): what is lighter or darker in these stands at another place in each square: they are laid in all four turns.
+    looks.turned(data, 'calder_hollow_sod')
+    looks.looks(images, data, 'calder_grave_turf', 'block/calder_grave_turf', 5, [(grave_turf(1), 1), (grave_turf(2), 1), (grave_turf(3), 1)], looks.EVERY_WAY)
     models = fitting_models()
     for kind in KINDS:
         for stage in range(STAGES[kind]):

@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/calder_roofing"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/calder_roofing"
+      },
+      {
+        "model": "the_oldest_house:block/calder_roofing",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/calder_roofing",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/calder_roofing",
+        "y": 270
+      }
+    ]
   }
 }

@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/fallow_cellar_floor"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/fallow_cellar_floor"
+      },
+      {
+        "model": "the_oldest_house:block/fallow_cellar_floor",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/fallow_cellar_floor",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/fallow_cellar_floor",
+        "y": 270
+      }
+    ]
   }
 }

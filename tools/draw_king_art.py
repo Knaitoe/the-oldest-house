@@ -17,6 +17,7 @@ import math
 import random
 import re
 import flicker
+import looks
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -110,28 +111,34 @@ def ruled(im, seed):
 
 
 # ------------------------------------------------------------------------------------------------ the country
-def turf(base, seed):
-    # Close-cropped grass: a mown pile with the odd clover and a darker blade; never blotchy.
+# 0.4.840 (docs/TILES_0_4_840.md): a stone or a clover drawn into the ground itself was in every square of the country, and its ruled twin's stroke with it.
+# So the ground is plain, and these are its further looks, each ruled in its turn: the drawing and what it is filled in with have the same one at the same spot.
+def turf(base, seed, look=0):
+    # Close-cropped grass, a mown pile; in further looks a tuft of clover, or a few darker blades.
     im = new(base=base, seed=seed, spread=5); rnd = random.Random(seed + 1)
-    for _ in range(22):
+    for _ in range(16):
         x, y = rnd.randrange(16), rnd.randrange(16)
-        dot(im, x, y, shade(base, rnd.choice((-14, 10))))
-    for _ in range(3):
-        x, y = rnd.randrange(1, 15), rnd.randrange(1, 15)
-        dot(im, x, y, shade(base, 18)); dot(im, x + 1, y, shade(base, 12))
+        dot(im, x, y, shade(base, rnd.choice((-7, 6))))
+    for x, y, k in {1: ((4, 6, 22), (5, 6, 16), (4, 7, 14), (6, 5, 18), (5, 5, 24), (11, 12, 16), (12, 12, 20)),
+                    2: ((10, 4, -22), (10, 5, -20), (11, 3, -18), (9, 5, -14), (11, 4, -16), (3, 12, 16)),
+                    3: ((7, 10, 20), (8, 10, 24), (8, 9, 18), (9, 10, 14), (2, 3, -18), (2, 4, -20), (3, 3, -14))}.get(look, ()):
+        dot(im, x, y, shade(base, k))
     return im
 
 
-def soil():
-    im = new(base='#6a5038', seed=6411, spread=6); rnd = random.Random(6412)
-    for _ in range(14):
-        dot(im, rnd.randrange(16), rnd.randrange(16), rnd.choice(('#7c6248', '#584230', '#8a8070')))
+def soil(look=0):
+    # In further looks a stone, two small ones and a clod, a root.
+    im = new(base='#6a5038', seed=6411, spread=6)
+    for x, y, c in {1: ((4, 9, '#8a8070'), (5, 9, '#948a78'), (6, 9, '#8a8070'), (4, 10, '#7e7464'), (5, 10, '#8a8070'), (6, 10, '#6f6658')),
+                    2: ((11, 4, '#8a8070'), (12, 4, '#7e7464'), (11, 5, '#6f6658'), (3, 12, '#8a8070'), (4, 12, '#7e7464'), (8, 8, '#584230'), (9, 8, '#584230'), (8, 9, '#4e3a2a')),
+                    3: ((5, 3, '#4e3a2a'), (6, 3, '#4e3a2a'), (7, 4, '#4e3a2a'), (8, 4, '#4e3a2a'), (9, 5, '#4e3a2a'), (10, 5, '#584230'), (12, 11, '#7c6248'), (13, 11, '#7c6248'))}.get(look, ()):
+        dot(im, x, y, c)
     return im
 
 
-def hedge():
+def hedge(look=0):
     # Clipped box: small leaves in clusters, darker hollows between, a flat-topped trim.
-    im = new(base='#3e5a2e', seed=6421, spread=4); rnd = random.Random(6422)
+    im = new(base='#3e5a2e', seed=6421, spread=4); rnd = random.Random(6422 + 40 * look)
     for _ in range(40):
         x, y = rnd.randrange(16), rnd.randrange(16)
         dot(im, x, y, rnd.choice(('#4e6c38', '#5a7a40', '#2e4422')))
@@ -141,16 +148,15 @@ def hedge():
     return im
 
 
-def brook():
-    # Clear running water over pebbles: a cold ground, three lines of current, the pebbles through it.
-    im = new(base='#4a7088', seed=6431, spread=3); rnd = random.Random(6432)
-    for _ in range(10):
-        x, y = rnd.randrange(16), rnd.randrange(16)
+def brook(look=0):
+    # Clear running water over pebbles: a cold ground, short lines of current, the pebbles through it.
+    im = new(base='#4a7088', seed=6431, spread=3); rnd = random.Random(6432 + 40 * look)
+    for _ in range(5):
+        x, y = rnd.randrange(15), rnd.randrange(16)
         dot(im, x, y, '#6e8a8a'); dot(im, x + 1, y, '#5e7a7e')
-    for row in (3, 9, 13):
-        for x in range(rnd.randrange(3), 16, 1):
-            if (x + row) % 5 < 3:
-                dot(im, x, row, '#8cb0c4')
+    for x, y, n in (((2, 3, 5), (10, 5, 4), (5, 10, 6), (12, 13, 3)), ((7, 2, 4), (1, 7, 5), (10, 9, 5), (4, 14, 4)), ((4, 5, 6), (11, 2, 3), (1, 12, 4), (9, 12, 5)))[look]:
+        for k in range(n):
+            dot(im, x + k, y, '#8cb0c4' if 0 < k < n - 1 else '#6b90a6')
     return im
 
 
@@ -164,8 +170,8 @@ def bridge():
     return im
 
 
-def path():
-    im = new(base='#a49a82', seed=6451, spread=6); rnd = random.Random(6452)
+def path(look=0):
+    im = new(base='#a49a82', seed=6451, spread=6); rnd = random.Random(6452 + 40 * look)
     for _ in range(24):
         x, y = rnd.randrange(16), rnd.randrange(16)
         dot(im, x, y, rnd.choice(('#8a8068', '#bcb298', '#7a7058')))
@@ -185,9 +191,9 @@ def bark():
     return im
 
 
-def bough():
+def bough(look=0):
     # The tree's leaves, larger than the hedge's and looser, with gaps of shade.
-    im = new(base='#46642e', seed=6471, spread=5); rnd = random.Random(6472)
+    im = new(base='#46642e', seed=6471, spread=5); rnd = random.Random(6472 + 40 * look)
     for _ in range(18):
         x, y = rnd.randrange(16), rnd.randrange(16)
         fill(im, x, y, x + 2, y + 2, rnd.choice(('#587a38', '#3a5626', '#62843e')))
@@ -201,6 +207,9 @@ COUNTRY = {
     'turf_light': lambda: turf('#7a9a4e', 6401), 'turf_dark': lambda: turf('#5e7e3c', 6403), 'soil': soil, 'hedge': hedge,
     'brook': brook, 'bridge': bridge, 'path': path, 'bark': bark, 'bough': bough,
 }
+# How often the plain one is laid, and each of the further looks.
+OFTEN = {'turf_light': (9, 1, 1, 1), 'turf_dark': (9, 1, 1, 1), 'soil': (9, 1, 1, 1), 'hedge': (1, 1, 1), 'brook': (1, 1, 1), 'path': (1, 1, 1), 'bough': (1, 1, 1)}
+FURTHER = {'turf_light': lambda v: turf('#7a9a4e', 6401, v), 'turf_dark': lambda v: turf('#5e7e3c', 6403, v), 'soil': soil, 'hedge': hedge, 'brook': brook, 'path': path, 'bough': bough}
 
 
 # ------------------------------------------------------------------------------------------------ the drawing-room
@@ -220,13 +229,15 @@ def panel():
     return im
 
 
-def floorboards():
+def floorboards(look=0):
+    # Boards that run on from square to square; in further looks one of them ends there and the next begins, with a peg on either side.
     im = new(base='#7a5434', seed=6521, spread=4)
     for y in range(16):
         if y % 4 == 3:
             fill(im, 0, y, 16, y + 1, '#4a301c')
-    for y, x in ((1, 5), (5, 12), (9, 3), (13, 9)):
-        dot(im, x, y, '#4a301c')
+    for x, board in {1: ((5, 0), (12, 2)), 2: ((9, 1),), 3: ((3, 3), (11, 1))}.get(look, ()):
+        fill(im, x, board * 4, x + 1, board * 4 + 3, '#54381f')
+        dot(im, x - 2, board * 4 + 1, '#5c3f26'); dot(im, x + 2, board * 4 + 1, '#5c3f26')
     return im
 
 
@@ -1291,6 +1302,11 @@ def main():
     assert mats == list(materials()), ('the game lists other materials', mats)
     assert kinds == KINDS, ('the game lists other kinds', kinds)
     images, data = textures(), files()
+    for name, (plain, *others) in OFTEN.items():
+        seed = 6600 + list(COUNTRY).index(name); more = [(FURTHER[name](v + 1), often) for v, often in enumerate(others)]
+        looks.looks(images, data, f'king_{name}', f'block/king_{name}', plain, more)
+        looks.looks(images, data, f'king_{name}_ruled', f'block/king_{name}_ruled', plain, [(ruled(im, seed + 40 * (v + 1)), often) for v, (im, often) in enumerate(more)])
+    looks.looks(images, data, 'king_floorboards', 'block/king_floorboards', 4, [(floorboards(1), 1), (floorboards(2), 1), (floorboards(3), 1)])
     models = fitting_models()
     for kind in KINDS:
         for stage in range(STAGES.get(kind, 1)):

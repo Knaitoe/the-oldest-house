@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/list_playa"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/list_playa",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/list_playa_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/list_playa_2",
+        "weight": 1
+      }
+    ]
   }
 }

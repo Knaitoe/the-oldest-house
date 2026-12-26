@@ -29,6 +29,7 @@ import json
 import math
 import random
 import flicker
+import looks
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -173,22 +174,22 @@ def caliche():
     return im
 
 
-def asphalt():
+def asphalt(look=0):
     rnd = random.Random(9102); im = new('#4b4946', 9102, 4)
-    speckle(im, rnd, 40, ['#5d5a56', '#66625d', '#3f3d3a'])
-    speckle(im, rnd, 10, ['#7a756e', '#827c74'])
-    # A crack sealed with tar wanders across a corner.
-    for i, (x, y) in enumerate([(10, 0), (10, 1), (11, 2), (11, 3), (12, 4), (12, 5), (13, 6), (14, 7), (15, 8)]):
-        dot(im, x, y, '#2f2d2b')
+    speckle(im, rnd, 40, ['#575450', '#5d5a55', '#42403d'])
+    speckle(im, rnd, 8, ['#68645e', '#6c6862'])
+    # In further looks a crack is sealed with tar, or an old patch has gone paler than the street round it.
+    if look in (1, 2):
+        im = looks.crack(im, ((4, 2), (3, 5))[look - 1], ((0, 1), (1, 1))[look - 1], 11, 9130 + look, '#2f2d2b')
     return im
 
 
-def main_line():
-    # Main Street's two painted lines down the middle, worn where tyres cross them; the street runs east and west.
-    im = asphalt(); rnd = random.Random(9103)
+def main_line(look=0):
+    # Main Street's two painted lines down the middle, worn where tires cross them, in each look elsewhere; the street runs east and west.
+    im = asphalt(); rnd = random.Random(9103 + 1000 * look)
     for y in (5, 6, 9, 10):
         for x in range(16):
-            if rnd.random() < .86:
+            if rnd.random() < (.88, .93, .7)[look]:
                 dot(im, x, y, '#d2ae45' if rnd.random() < .8 else '#b99a40')
     return im
 
@@ -204,13 +205,16 @@ def curb():
     return im
 
 
-def sidewalk():
+def sidewalk(look=0):
+    # A square of poured walk, its joint on two edges. In further looks it has cracked, across a corner or from the joint, or something was spilled.
     rnd = random.Random(9105); im = new('#c3beb2', 9105, 4)
     for i in range(16):
         dot(im, i, 0, '#9d988d'); dot(im, 0, i, '#9d988d')
-    speckle(im, rnd, 18, ['#b2ada1', '#d2cdc2', '#bab5a9'])
-    for x, y in [(4, 6), (5, 7), (6, 7), (7, 8), (8, 8), (9, 9)]:
-        dot(im, x, y, '#8f8a7f')
+    speckle(im, rnd, 18, ['#b9b4a8', '#cbc6bb', '#bdb8ac'])
+    if look in (1, 2):
+        im = looks.crack(im, ((3, 12), (12, 3))[look - 1], ((1, -1), (-1, 1))[look - 1], 10, 9140 + look, -40)
+    elif look == 3:
+        im = looks.spot(im, (10, 9), 3, 9143, '#8a8274', .4)
     return im
 
 
@@ -249,17 +253,17 @@ def lawn():
     return im
 
 
-def playa():
-    # The playa's crust: dried white, split into plates, a little salt glinting in the cracks.
+def playa(look=0):
+    # The playa's crust: dried white, split into plates, a little salt glinting in the cracks. The cracks cross the tile's edges in the same spots in
+    # every look, so that any of them runs on into any other.
     rnd = random.Random(9109); im = new('#e0dbcd', 9109, 3)
-    cracks = [(0, 5), (1, 5), (2, 6), (3, 6), (4, 6), (5, 7), (5, 8), (5, 9), (6, 10), (7, 10), (8, 10), (9, 11), (10, 11), (11, 11),
-              (12, 10), (13, 10), (14, 10), (15, 10), (9, 0), (9, 1), (9, 2), (8, 3), (8, 4), (7, 5), (6, 6), (12, 11), (12, 12),
-              (12, 13), (13, 14), (13, 15), (2, 6), (2, 7), (1, 8), (1, 9), (0, 10)]
-    for x, y in cracks:
-        dot(im, x, y, '#b2aa96')
-    for x, y in cracks[::3]:
-        dot(im, (x + 1) % 16, y, '#c9c1ae')
-    speckle(im, rnd, 8, ['#f3f0e6', '#ebe6d9'])
+    rim = [(1, 1), (9, 0), (0, 9)]; inner = ([(6, 7), (11, 8)], [(8, 6), (7, 10)], [(8, 8)])[look]
+    laid = looks.cells(rim + inner)
+    assert all(laid[at][0] < len(rim) for at in laid if {0, 15} & set(at)), 'only the plates at its rim may touch the edge of the tile'
+    for (x, y), (i, deep) in laid.items():
+        if any(laid[(x + a) % 16, (y + b) % 16][0] != i for a, b in ((1, 0), (0, 1))):
+            dot(im, x, y, '#b9b19d' if rnd.random() < .8 else '#c9c1ae')
+    speckle(im, rnd, 8, ['#ebe7db', '#e8e3d6'])
     return im
 
 
@@ -318,6 +322,17 @@ def shingle():
 def flat_roof():
     rnd = random.Random(9114); im = new('#58544e', 9114, 4)
     speckle(im, rnd, 50, ['#8a857b', '#9e988c', '#6c675f', '#a7a093'])
+    return im
+
+
+def drop_ceiling():
+    # 0.4.840: what hangs under a flat roof in a store: mineral tiles in a painted grid, half a block each. The grid stands the same from every side,
+    # for the roof over it is laid in all four turns.
+    rnd = random.Random(9133); im = new('#d5d1c4', 9133, 3)
+    speckle(im, rnd, 26, ['#c3beb0', '#c9c5b7', '#dedacd'])
+    for i in range(16):
+        for a in (3, 4, 11, 12):
+            dot(im, a, i, '#eceade'); dot(im, i, a, '#eceade')
     return im
 
 
@@ -416,11 +431,11 @@ def storefront():
     return bricks('#c9a978', '#ddd1b8', 9122, ['#c9a978', '#c2a06e', '#d1b384', '#bb9866'])
 
 
-def stucco():
+def stucco(look=0):
     rnd = random.Random(9123); im = new('#d6cbb4', 9123, 4)
-    speckle(im, rnd, 30, ['#c9bda4', '#e1d7c2', '#cfc3ab'])
-    for x, y in [(2, 11), (3, 12), (3, 13), (4, 14)]:
-        dot(im, x, y, '#b0a389')
+    speckle(im, rnd, 30, ['#cfc3ab', '#ddd3be', '#d1c6ae'])
+    if look in (1, 2):  # a crack in it, on one wall here and there
+        im = looks.crack(im, ((5, 2), (11, 6))[look - 1], (0, 1), (10, 8)[look - 1], 9150 + look, -34)
     return im
 
 
@@ -454,25 +469,49 @@ def corrugated(base, seed, rust):
     return im
 
 
-def galvanized():
-    return corrugated('#a8adaf', 9125, 0)
+def galvanized(look=0):
+    # 0.4.840: here and there a screw that has begun to weep.
+    im = corrugated('#a8adaf', 9125, 0)
+    for x, y, n, much in ((), ((5, 2, 4, .6), (13, 13, 2, .5)), ((9, 2, 6, .7), (1, 13, 2, .45)))[look]:
+        weep(im, x, y, n, much, random.Random(9127 + 40 * look))
+    return im
 
 
-def rusted():
-    return corrugated('#8e8a82', 9126, 9)
+RUST = ('#8d5a37', '#9d683f', '#7a4c2f', '#a8744a')
 
 
-def slab():
+def weep(im, x, y, n, much, rnd):
+    """rust run down from a screw at x, y: n pixels, fainter as it goes"""
+    for i in range(n):
+        looks.tint(im, x, y + 1 + i, rnd.choice(RUST), much * (1 - .7 * i / n))
+
+
+def rusted(look=0):
+    # 0.4.840: the same sheet as the wall it is part of, so that one by itself is no brown square in it: the rust has wept from the screws and
+    # crept up the ribs from the lower edge, never the whole width of it, and in every look from other screws and up other ribs.
+    im = corrugated('#a8adaf', 9125, 0); rnd = random.Random(9126 + 40 * look)
+    for x, h in (((0, 1), (1, 4), (2, 2), (4, 1), (5, 2), (8, 1), (9, 3), (10, 6), (11, 2), (12, 1), (15, 1)),
+                 ((0, 2), (1, 1), (3, 1), (4, 3), (5, 5), (6, 2), (9, 1), (10, 1), (13, 2), (14, 4), (15, 3)),
+                 ((1, 2), (2, 3), (3, 1), (6, 1), (7, 2), (8, 4), (9, 2), (11, 1), (12, 2), (13, 1), (15, 2)))[look]:
+        for i in range(h):
+            looks.tint(im, x, 15 - i, rnd.choice(RUST), .9 if i == 0 else .72 if i < h - 1 else .4)
+    for x, y, n in (((1, 2, 4), (13, 2, 6)), ((9, 2, 5), (1, 2, 2), (5, 13, 1)), ((5, 2, 7), (13, 2, 3)))[look]:
+        weep(im, x, y, n, .8, rnd)
+    return im
+
+
+def slab(look=0):
+    # A poured floor. In further looks strands of lint are caught on it, it has cracked, or grease has dripped.
     rnd = random.Random(9127); im = new('#9c988f', 9127, 5)
-    speckle(im, rnd, 20, ['#8b877f', '#aaa69d'])
-    for x, y in [(3, 3), (4, 3), (4, 4), (5, 5)]:
-        dot(im, x, y, '#6a665e')
-    for _ in range(3):
-        x, y = rnd.randrange(16), rnd.randrange(16)
-        for dx in range(-1, 2):
-            for dy in range(-1, 2):
-                darken(im, x + dx, y + dy, -10)
-    speckle(im, rnd, 5, ['#e8e4d8'])  # a few strands of lint caught on the floor
+    speckle(im, rnd, 20, ['#928e86', '#a5a198'])
+    if look == 1:
+        for x, y in ((3, 4), (4, 4), (5, 5), (10, 9), (11, 8), (12, 8), (7, 13)):
+            dot(im, x, y, '#cdc9bd')
+    elif look == 2:
+        im = looks.crack(im, (3, 4), (1, 1), 11, 9161, -36)
+    elif look == 3:
+        for at, r in (((5, 6), 2), ((10, 10), 2.6)):
+            im = looks.spot(im, at, r, 9162, '#5f5b52', .45)
     return im
 
 
@@ -492,14 +531,15 @@ def shop_metal():
     return im
 
 
-def drive_lot():
+def drive_lot(look=0):
+    # The drive-in's lot. In further looks a car has dripped, or a patch of it has sunk and kept the damp.
     rnd = random.Random(9129); im = new('#7c7873', 9129, 4)
-    speckle(im, rnd, 26, ['#8b8781', '#6d6964', '#94908a'])
-    for cx, cy, r in [(5, 6, 2), (11, 12, 1)]:
-        for x in range(cx - r, cx + r + 1):
-            for y in range(cy - r, cy + r + 1):
-                if (x - cx) ** 2 + (y - cy) ** 2 <= r * r + 1:
-                    darken(im, x, y, -26)
+    speckle(im, rnd, 26, ['#86827c', '#726e69', '#8b8781'])
+    if look == 1:
+        for at, r in (((5, 6), 2.2), ((11, 11), 1.6)):
+            im = looks.spot(im, at, r, 9171, -30)
+    elif look == 2:
+        im = looks.spot(im, (8, 8), 5, 9172, -13)
     return im
 
 
@@ -838,8 +878,11 @@ def stop_sign():
 
 
 def bus_sign():
+    # Blue to its side edges, a white line along the top and the bottom: in a white frame the B had lost its back and the sign read 3US.
     im = new(None)
-    fill(im, 2, 1, 14, 15, '#e9e4d6'); fill(im, 3, 2, 13, 14, '#2c5a8e')
+    fill(im, 1, 1, 15, 15, '#2c5a8e')
+    for x in range(1, 15):
+        dot(im, x, 1, '#e9e4d6'); dot(im, x, 14, '#e9e4d6')
     centre(im, 3, 'BUS', TALL, '#f2efe6')
     fill(im, 4, 9, 12, 12, '#f2efe6'); dot(im, 5, 12, '#1a1a1a'); dot(im, 10, 12, '#1a1a1a')
     for x in (5, 7, 9):
@@ -967,7 +1010,7 @@ def signpost_model(stage):
         return model([element([7, 0, 7.5], [9, 16, 9.5], {'all': 'g'}), element([1, 14, 7], [15, 28, 7.5], {'north': 's', 'south': 'g'}, uv={'north': [1, 1, 15, 15]})], t, 'stop_sign')
     if stage == 4:
         t['s'] = 'bus_sign'
-        return model([element([7, 0, 7.5], [9, 16, 9.5], {'all': 'g'}), element([2, 16, 7], [14, 30, 7.5], {'north': 's', 'south': 's'}, uv={'north': [2, 1, 14, 15], 'south': [2, 1, 14, 15]})], t, 'bus_sign')
+        return model([element([7, 0, 7.5], [9, 16, 9.5], {'all': 'g'}), element([1, 16, 7], [15, 30, 7.5], {'north': 's', 'south': 's'}, uv={'north': [1, 1, 15, 15], 'south': [1, 1, 15, 15]})], t, 'bus_sign')
     t['c'] = 'crossbuck'
     e = [element([7, 0, 8], [9, 26, 10], {'all': 'g'})]
     for ang, v in ((45, 0), (-45, 8)):
@@ -1806,21 +1849,110 @@ def fixture_model(stage):
 ALUM = '#9ea3a6'
 
 
-def display(lit):
-    # A display window in its aluminum frame: lit, the shelves inside and their goods blurred behind the glass, the hours stenciled at
-    # the foot; dark, the glass giving back the street.
-    rnd = random.Random(9400 + lit); im = new('#e8d7a8' if lit else '#1e232a', 9400 + lit, 3)
-    if lit:
-        for y in (5, 10):
-            for x in range(1, 15):
-                dot(im, x, y, '#a89060')
-                if rnd.random() < .7:
-                    dot(im, x, y - 1, rnd.choice(['#c84a3a', '#3a6aa8', '#d8b848', '#6a8a4a', '#f2efe6']))
-                    if rnd.random() < .5:
-                        dot(im, x, y - 2, rnd.choice(['#c84a3a', '#3a6aa8', '#d8b848']))
+def stocked(look):
+    # 0.4.840: a lit window by what stands in it: boxes and cans, jars over folded shirts, a radio over a pair of boots, and one half sold out with the price
+    # on a card. The light comes from above, so the back of the window is darker under each shelf.
+    im = new('#e3d09f', 9401 + look, 2)
+    for x in range(1, 15):
+        for y, k in ((1, -34), (2, -16), (8, -34), (9, -16)):
+            darken(im, x, y, k)
+        dot(im, x, 7, '#8a7046'); dot(im, x, 14, '#8a7046')
+
+    box = lambda *what: package(im, *what)
+    if look == 0:
+        box(1, 3, 3, 6, '#b8463a', '#efe6cf'); box(4, 2, 6, 6, '#c9a13f', '#7a2f28'); box(8, 4, 11, 6, '#5f7f48', '#e6dfc6'); box(12, 3, 14, 6, '#466a96', '#efe6cf')
+        for x in (2, 5, 8):
+            box(x, 12, x + 1, 13, '#a9acab', None); dot(im, x, 12, '#b8463a'); dot(im, x + 1, 12, '#93382f')
+        for x in (3, 6):
+            box(x, 10, x + 1, 11, '#a9acab', None); dot(im, x, 10, '#466a96'); dot(im, x + 1, 10, '#37547a')
+        box(11, 10, 13, 13, '#d8cfb4', '#8a6a3c')
+    elif look == 1:
+        for x, c in ((2, '#9c5a26'), (5, '#b98a34'), (8, '#8d3f2c'), (11, '#74833c')):
+            box(x, 4, x + 1, 6, c); dot(im, x, 3, '#c9ccca'); dot(im, x + 1, 3, '#9fa3a1')
+        for y, c in ((13, '#3c5577'), (12, '#4b678d'), (11, '#8e3b34')):
+            fill(im, 2, y, 7, y + 1, c); darken(im, 6, y, -16)
+        for y, c in ((13, '#6d7f52'), (12, '#c4b48a')):
+            fill(im, 9, y, 14, y + 1, c); darken(im, 13, y, -16)
+    elif look == 2:
+        box(2, 3, 7, 6, '#6b4a2e'); fill(im, 3, 4, 5, 6, '#a8926a'); dot(im, 6, 4, '#e8c860'); dot(im, 6, 5, '#d8d2c0'); dot(im, 7, 2, '#9ea3a6')
+        box(10, 5, 13, 6, '#466a96', None); box(11, 3, 12, 4, '#efe6cf')
+        for x in (4, 9):
+            fill(im, x, 10, x + 2, 13, '#7a4a2a'); fill(im, x, 13, x + 4, 14, '#5e3820'); fill(im, x, 12, x + 3, 13, '#7a4a2a'); dot(im, x, 10, '#9a6440'); dot(im, x, 11, '#8c5834')
     else:
-        for i in range(5):
-            dot(im, 3 + i, 9 - i, '#3a424c'); dot(im, 4 + i, 9 - i, '#2e353e')
+        box(2, 4, 4, 6, '#5f7f48', '#e6dfc6'); box(12, 3, 13, 6, '#b8463a')
+        fill(im, 4, 7, 11, 14, '#f1ecdc')
+        for i in range(7):
+            darken(im, 10, 7 + i, -14); darken(im, 4 + i, 13, -14)
+        for y, line in enumerate(('#.###', '#.#.#', '#.###', '#...#', '#.###')):
+            for x, c in enumerate(line):
+                if c == '#':
+                    dot(im, 5 + x, 8 + y, '#b3382e')
+    return im
+
+
+def films(look):
+    # The video store's window: the week's film on its poster, tapes with their covers out, a set playing one of them, and three letters in red tube.
+    im = new('#d6d0be', 9421 + look, 2)
+    for x in range(1, 15):
+        darken(im, x, 1, -30); darken(im, x, 2, -14); dot(im, x, 14, '#8a7046')
+    if look == 0:
+        # The man in the sack from the standee inside, out in the corn, a sickle in his hand.
+        fill(im, 4, 2, 13, 14, '#181620')
+        for x in range(4, 13):
+            dot(im, x, 10, '#8a6a2c' if x % 2 else '#6a4f22'); dot(im, x, 11, '#6a4f22' if x % 3 else '#a5853c')
+        fill(im, 6, 8, 11, 12, '#2f2a35'); fill(im, 7, 3, 10, 8, '#c9b38a'); fill(im, 6, 4, 11, 7, '#c9b38a')
+        for y in range(4, 8):
+            darken(im, 10, y, -22)
+        dot(im, 7, 5, '#181620'); dot(im, 9, 5, '#181620'); dot(im, 8, 7, '#8a7750')
+        for x, y in ((11, 8), (12, 7), (12, 6), (11, 5)):
+            dot(im, x, y, '#b9bec2')
+        fill(im, 4, 12, 13, 14, '#a82a24')
+        for x in (5, 6, 8, 9, 10, 12):
+            dot(im, x, 12, '#efe6cf')
+    elif look == 1:
+        for x in range(1, 15):
+            dot(im, x, 7, '#8a7046'); darken(im, x, 8, -26)
+        for (x, y), (c, bar, mark) in zip(((2, 2), (6, 2), (10, 2), (3, 9), (7, 9), (11, 9)),
+                                         (('#1c1a26', '#c8302a', '#e6dcb6'), ('#2f5f94', '#efe6cf', '#e8c04a'), ('#7a2c22', '#e8c04a', '#1c1a26'),
+                                          ('#3f6a44', '#efe6cf', '#c8302a'), ('#16181c', '#7fae5a', '#7fae5a'), ('#c9a13f', '#7a2f28', '#2f3f5c'))):
+            package(im, x, y, x + 2, y + 4, c); fill(im, x, y, x + 3, y + 1, bar); dot(im, x + 1, y + 2, mark); dot(im, x + 1, y + 3, shade(mark, -30))
+    elif look == 2:
+        fill(im, 2, 3, 14, 11, '#34302c'); fill(im, 3, 4, 11, 10, '#33506a')
+        for y in (5, 8):
+            for x in range(3, 11):
+                darken(im, x, y, 26)
+        fill(im, 6, 5, 8, 10, '#1b2430'); fill(im, 5, 7, 9, 10, '#1b2430'); dot(im, 6, 5, '#c9b38a'); dot(im, 7, 5, '#c9b38a')
+        dot(im, 12, 5, '#b9bec2'); dot(im, 12, 7, '#b9bec2')
+        fill(im, 3, 12, 13, 14, '#1d1e22'); fill(im, 4, 12, 9, 13, '#3a3b40'); dot(im, 11, 12, '#6fd07a'); dot(im, 10, 12, '#4f9a58')
+    else:
+        fill(im, 1, 4, 15, 13, '#1b1a20')
+        for x in range(2, 14):
+            dot(im, x, 5, '#4a9ad0'); dot(im, x, 11, '#4a9ad0')
+        centre(im, 6, 'VHS', TALL, '#f0523e')
+    return im
+
+
+def unlit(look):
+    # 0.4.840: a dark window: the glass giving back the street high or low or not at all, and one with a card hung inside it.
+    im = new('#1e232a', 9400, 3)
+    for x in range(1, 15):
+        for y in range(1, 5):
+            darken(im, x, y, -3 * (5 - y) // 2)
+    for x, y, n in ((), ((3, 9, 5),), ((7, 13, 4), (10, 13, 3)), ())[look]:
+        for i in range(n):
+            dot(im, x + i, y - i, '#3a424c'); dot(im, x + 1 + i, y - i, '#2e353e')
+    if look == 3:
+        fill(im, 4, 6, 12, 11, '#97907f')
+        for x, y in ((7, 3), (8, 3), (6, 4), (9, 4), (5, 5), (10, 5)):
+            dot(im, x, y, '#4a4a46')
+        for x in range(5, 11):
+            dot(im, x, 7, '#7c4640'); dot(im, x, 9, '#6a6458' if x not in (7, 10) else '#97907f')
+    return im
+
+
+def display(lit, look=0):
+    # A display window in its aluminum frame: lit (1), the shelves inside and what is on them, the video store's (2); dark (0), the glass giving back the street.
+    im = (unlit, stocked, films)[lit](look)
     for i in range(16):
         dot(im, i, 0, ALUM); dot(im, i, 15, '#7a7f82'); dot(im, 0, i, ALUM); dot(im, 15, i, ALUM)
     return im
@@ -1967,32 +2099,72 @@ def drivein_arrow():
     return im
 
 
-def goods(seed):
-    # A shelf's goods face on: boxes and bottles in rows, the shelves' edges between.
-    rnd = random.Random(seed); im = new('#d8d2c2', seed, 2)
-    for row in range(2):
-        y1 = 7 + row * 8
+def package(im, x0, y0, x1, y1, c, label=None):
+    # A box, a can or a pack from the front: lighter down its left edge, darker down its right, its label across the middle.
+    fill(im, x0, y0, x1 + 1, y1 + 1, c)
+    for y in range(y0, y1 + 1):
+        darken(im, x0, y, 16); darken(im, x1, y, -20)
+    if label:
+        fill(im, x0 + (x1 - x0 > 1), (y0 + y1) // 2, x1 + (x1 - x0 < 2), (y0 + y1) // 2 + 1, label)
+
+
+def bottle(im, x, y1, h, c, cap='#ece7d9'):
+    # A bottle two wide with its cap and a pale label, standing on the row above y1.
+    fill(im, x, y1 - h + 1, x + 2, y1, c); darken(im, x + 1, y1 - 1, -18)
+    for y in range(y1 - h + 1, y1):
+        darken(im, x + 1, y, -14)
+    dot(im, x, y1 - h, cap); dot(im, x + 1, y1 - h, shade(cap, -26))
+    if h > 3:
+        dot(im, x, y1 - 2, mix(c, '#ffffff', .62)); dot(im, x + 1, y1 - 2, mix(c, '#ffffff', .46))
+
+
+# 0.4.840: the drugstore's shelves, by what is on them, the upper board and the lower: b a bottle (x, height, color), c a carton (x, width, height, color,
+# label), p flat things in a pile (x, width, how many, their two colors).
+WARES = {
+    'goods_0': (((('b', 1, 5, '#3f8f8a'), ('b', 4, 5, '#3f8f8a'), ('b', 7, 5, '#b7637f'), ('c', 10, 5, 4, '#d9d3c0', '#b23a32')),
+                 (('p', 1, 5, 4, '#c8453b', '#eee8d8'), ('c', 7, 4, 3, '#6f97b8', '#e9eef0'), ('c', 12, 3, 5, '#d8b24a', '#7a2f28'))),
+                ((('c', 1, 3, 4, '#d8b24a', '#a8342c'), ('c', 5, 3, 4, '#d8b24a', '#a8342c'), ('b', 9, 5, '#6b3d1f'), ('b', 12, 5, '#6b3d1f')),
+                 (('c', 1, 7, 5, '#a9c3cf', '#4a6f96'), ('p', 9, 3, 3, '#e6dfcc', '#7fa06a'), ('p', 13, 2, 5, '#e6dfcc', '#c98a4a'))),
+                ((('b', 2, 4, '#e2ddcc', '#4a6f96'), ('b', 5, 4, '#e2ddcc', '#4a6f96'), ('p', 11, 4, 2, '#5f7f48', '#d9d3c0')),
+                 (('b', 1, 5, '#8a5a8a'), ('b', 4, 5, '#8a5a8a'), ('c', 8, 4, 3, '#c98f9f', '#f0e8e4'), ('c', 13, 2, 4, '#c98f9f')))),
+    'goods_1': (((('p', 1, 4, 5, '#4a6f96', '#e9e4d6'), ('b', 6, 5, '#c98a4a'), ('b', 9, 5, '#c98a4a'), ('c', 12, 3, 3, '#5f7f48', '#e9e4d6')),
+                 (('c', 1, 3, 5, '#a8342c', '#eadfc6'), ('c', 5, 3, 5, '#7a2f4a', '#eadfc6'), ('c', 9, 3, 5, '#4d3a2a', '#eadfc6'), ('b', 13, 3, '#e2ddcc'))),
+                ((('c', 1, 6, 4, '#e2ddcc', '#5a8f78'), ('b', 9, 4, '#3f6f5a'), ('b', 12, 4, '#3f6f5a')),
+                 (('p', 1, 4, 3, '#c98f9f', '#f0e8e4'), ('p', 6, 4, 5, '#6f97b8', '#e9eef0'), ('b', 11, 5, '#b98a34'), ('b', 14, 4, '#b98a34'))),
+                ((('c', 2, 3, 5, '#4a6f96', '#eadfc6'), ('c', 6, 3, 5, '#4a6f96', '#eadfc6'), ('b', 11, 3, '#e2ddcc')),
+                 (('b', 1, 4, '#6b3d1f'), ('p', 5, 6, 4, '#d9d3c0', '#b7637f'), ('c', 12, 3, 4, '#d8b24a', '#3a5a3a'))))}
+
+
+def goods(side, look=0):
+    im = new('#c9c2b0', 9415, 2)
+    for y1, row in zip((7, 15), WARES[side][look]):
         for x in range(16):
-            dot(im, x, y1, '#8a8478')
-        x = 1
-        while x < 15:
-            w = rnd.choice([2, 2, 3]); h = rnd.randint(3, 6); c = rnd.choice(['#c84a3a', '#3a6aa8', '#d8b848', '#6a8a4a', '#f2efe6', '#8a4a8a', '#2e2e3a'])
-            fill(im, x, y1 - h, min(15, x + w), y1, c)
-            dot(im, x, y1 - h + 1, shade(c, 25))
-            x += w + 1
+            dot(im, x, y1, '#8a8478'); darken(im, x, y1 - 7, -34); darken(im, x, y1 - 6, -16)
+        for x in (3, 8, 13):
+            dot(im, x, y1, '#e6e0cf')
+        for kind, x, *more in row:
+            if kind == 'b':
+                bottle(im, x, y1, *more)
+            elif kind == 'c':
+                w, h, c, *label = more
+                package(im, x, y1 - h, x + w - 1, y1 - 1, c, *label)
+            else:
+                w, n, one, other = more
+                for i in range(n):
+                    fill(im, x, y1 - 1 - i, x + w, y1 - i, (one, other)[i % 2]); darken(im, x + w - 1, y1 - 1 - i, -18)
     return im
 
 
-def bottles():
-    rnd = random.Random(9420); im = new('#cfc8b6', 9420, 2)
-    for row in range(3):
+def bottles(look=0):
+    # What stands behind the druggist's counter: amber bottles with white caps, a few white ones, on three boards.
+    im = new('#c2bba8', 9420, 2)
+    for row, line in enumerate((('aaw a', 'a waa', 'aa aw'), ('w aaa', 'aaa a', ' awaa'))[look]):
         y1 = 5 + row * 5
         for x in range(16):
-            dot(im, x, y1, '#8a8478')
-        for x in range(1, 15, 2):
-            if rnd.random() < .85:
-                fill(im, x, y1 - 3, x + 1, y1, rnd.choice(['#8a4a1e', '#a85a24', '#efe9d8']))
-                dot(im, x, y1 - 3, '#f2efe6')
+            dot(im, x, y1, '#8a8478'); darken(im, x, y1 - 5 + (row > 0), -26)
+        for i, kind in enumerate(line):
+            if kind != ' ':
+                bottle(im, 1 + 3 * i, y1, 3, '#9a5420' if kind == 'a' else '#dcd6c6')
     return im
 
 
@@ -2308,14 +2480,26 @@ def picnic():
     return bench_wood()
 
 
-def front_model(stage):
-    t = {'d': 'display_lit', 'k': 'display_dark', 'r': 'transom', 'a': 'awning', 'v': 'valance', 'c': 'pilaster_cap', 'b': NS + 'block/list_storefront', 'm': 'galv'}
-    if stage in (0, 4):
-        g = 'd' if stage == 0 else 'k'
+# 0.4.840 (docs/TILES_0_4_840.md): no row of shop windows is one window over and over, and no aisle one shelf: a fitting that is drawn in further looks, by
+# its kind and stage: the letters its model has for the pictures that change, and how often each look is laid.
+DRESSED = {('front', 0): ({'d': 'display_lit'}, (2, 2, 2, 1)), ('front', 4): ({'k': 'display_dark'}, (4, 2, 2, 1)), ('front', 6): ({'f': 'display_films'}, (2, 2, 2, 1)),
+           ('drug', 0): ({'g': 'goods_0', 'h': 'goods_1'}, (1, 1, 1)), ('drug', 1): ({'h': 'goods_1'}, (1, 1, 1)), ('drug', 4): ({'b': 'bottles'}, (1, 1))}
+
+
+def dressed(kind, stage, look, t):
+    for letter, picture in DRESSED.get((kind, stage), ({}, ()))[0].items():
+        t[letter] = picture + (f'_{look}' if look else '')
+    return t
+
+
+def front_model(stage, look=0):
+    t = {'d': 'display_lit', 'f': 'display_films', 'k': 'display_dark', 'r': 'transom', 'a': 'awning', 'v': 'valance', 'c': 'pilaster_cap', 'b': NS + 'block/list_storefront', 'm': 'galv'}
+    if stage in (0, 4, 6):
+        g = {0: 'd', 4: 'k', 6: 'f'}[stage]
         e = [element([0, 0, 0], [16, 16, 2], {'north': g, 'south': g, 'east': 'm', 'west': 'm', 'up': 'm', 'down': 'm'})]
-        if stage == 0:
+        if stage != 4:
             glow(e, 12)
-        return model(e, t, 'display_lit' if stage == 0 else 'display_dark')
+        return model(e, dressed('front', stage, look, t), t[g])
     if stage == 1:
         return model([element([0, 0, 0], [16, 16, 2], {'north': 'r', 'south': 'r', 'east': 'm', 'west': 'm', 'up': 'm', 'down': 'm'})], t, 'transom')
     if stage == 2:
@@ -2350,9 +2534,10 @@ def signdrivein_model(stage):
     return model(e, t, f'drivein_board_{stage}')
 
 
-def drug_model(stage):
+def drug_model(stage, look=0):
     t = {'g': 'goods_0', 'h': 'goods_1', 's': 'tape_shelf_side', 'c': 'counter_front_w', 't': 'counter_top', 'r': 'register', 'b': 'bottles',
          'm': 'chrome', 'v': 'stool_top', 'z': 'magazines', 'k': 'cards', 'e': 'counter_edge'}
+    dressed('drug', stage, look, t)
     if stage == 0:
         return model([element([0, 0, 0], [16, 16, 16], {'north': 'g', 'south': 'h', 'east': 's', 'west': 's', 'up': 's', 'down': 's'})], t, 'goods_0', render=None)
     if stage == 1:
@@ -4615,6 +4800,10 @@ def fitting_models():
     m['track_0'] = track_model(); m['mailbox_0'] = mailbox_model()
     for s in range(6):
         m[f'window_{s}'] = window_model(s); m[f'poster_{s}'] = poster_model(s); m[f'den_{s}'] = den_model(s); m[f'front_{s}'] = front_model(s)
+    m['front_6'] = front_model(6)
+    for (kind, s), (_, often) in DRESSED.items():
+        for v in range(1, len(often)):
+            m[f'{kind}_{s}_{v}'] = {'front': front_model, 'drug': drug_model}[kind](s, v)
     m['poster_6'] = poster_model(6)
     for s in range(8):
         m[f'kitchen_{s}'] = kitchen_model(s); m[f'yard_{s}'] = yard_model(s); m[f'drug_{s}'] = drug_model(s); m[f'video_{s}'] = video_model(s)
@@ -4649,6 +4838,7 @@ def textures():
     out = {}
     for name, im in materials().items():
         out[f'block/list_{name}.png'] = im
+    out['block/list_drop_ceiling.png'] = drop_ceiling()
     faces = {
         'mesquite_bark': mesquite_bark(), 'mesquite_end': mesquite_end(), 'mesquite_leaves': mesquite_leaves(0), 'mesquite_leaves_thin': mesquite_leaves(1),
         'tumbleweed': tumbleweed(), 'weed_1': weed(1), 'weed_2': weed(2), 'goathead': goathead(), 'pear_pad': pear_pad(),
@@ -4666,8 +4856,9 @@ def textures():
         'duct': duct(), 'porch_lamp': porch_lamp(), 'barrel_rust': barrel_rust(), 'ash_top': ash_top(), 'hose': hose(), 'concrete_step': concrete_step(),
         'corrugated_under': corrugated_under(), 'rollup': rollup(), 'rollup_low': rollup_low(), 'wire_glass': wire_glass(), 'barn_shade': barn_shade(),
         'bulb': bulb(), 'dome_glass': dome_glass(), 'tube_lens': tube_lens(),
-        'display_lit': display(1), 'display_dark': display(0), 'transom': transom(), 'awning': awning('#2e5a3e'), 'valance': valance('#2e5a3e'),
-        'pilaster_cap': pilaster_cap(), 'drivein_arrow': drivein_arrow(), 'goods_0': goods(9415), 'goods_1': goods(9416), 'bottles': bottles(),
+        'display_lit': display(1), 'display_dark': display(0), **{f'display_lit_{v}': display(1, v) for v in (1, 2, 3)}, **{f'display_dark_{v}': display(0, v) for v in (1, 2, 3)}, 'display_films': display(2), **{f'display_films_{v}': display(2, v) for v in (1, 2, 3)}, 'transom': transom(), 'awning': awning('#2e5a3e'), 'valance': valance('#2e5a3e'),
+        'pilaster_cap': pilaster_cap(), 'drivein_arrow': drivein_arrow(), 'goods_0': goods('goods_0'), 'goods_1': goods('goods_1'), 'bottles': bottles(), 'bottles_1': bottles(1),
+        **{f'{side}_{v}': goods(side, v) for side in WARES for v in (1, 2)},
         'counter_front_w': counter_front_w(), 'register': register(), 'stool_top': stool_top(), 'magazines': magazines(), 'cards': cards(),
         'tapes_0': tapes(0), 'tapes_1': tapes(1), 'tapes_2': tapes(2), 'tape_shelf_side': tape_shelf_side(), 'rewinder': rewinder(),
         'return_slot': return_slot(), 'standee': standee(), 'tv_case': tv_case(), 'tape_screen': tape_screen(), 'gov_metal': gov_metal(),
@@ -4995,7 +5186,7 @@ KINDS = ['cotton', 'mesquite', 'weed', 'pole', 'fence', 'signpost', 'track', 'ma
          'video', 'law', 'feed', 'drivein', 'gin', 'bale', 'seed', 'tower', 'tank', 'field', 'stands', 'locker', 'score', 'amber', 'lot',
          'pasture', 'stock', 'windmill', 'pumpjack', 'battery', 'party', 'blood', 'line', 'fryer']
 STAGES = {'cotton': 4, 'mesquite': 5, 'weed': 5, 'pole': 7, 'fence': 4, 'signpost': 6, 'window': 6, 'kitchen': 8, 'table': 2, 'bed': 2, 'room': 5,
-          'poster': 7, 'den': 6, 'bath': 5, 'rooftop': 4, 'yard': 8, 'shop': 4, 'fixture': 5, 'front': 6, 'sign_drug': 4, 'sign_feed': 4,
+          'poster': 7, 'den': 6, 'bath': 5, 'rooftop': 4, 'yard': 8, 'shop': 4, 'fixture': 5, 'front': 7, 'sign_drug': 4, 'sign_feed': 4,
           'sign_video': 5, 'sign_law': 4, 'sign_drivein': 8, 'drug': 8, 'video': 8, 'law': 8, 'feed': 8, 'drivein': 8, 'gin': 8, 'bale': 4, 'seed': 8,
           'tower': 8, 'tank': 7, 'field': 8, 'stands': 8, 'locker': 8, 'score': 8, 'amber': 8, 'lot': 8,
           'pasture': 8, 'stock': 5, 'windmill': 8, 'pumpjack': 8, 'battery': 8, 'party': 8, 'blood': 4, 'line': 8, 'fryer': 6}
@@ -5642,6 +5833,10 @@ def files():
         if name == 'lawn':
             out['models/block/list_lawn.json'] = {'parent': 'minecraft:block/cube_bottom_top', 'textures': {
                 'top': NS + 'block/list_lawn', 'bottom': NS + 'block/list_dirt', 'side': NS + 'block/list_lawn'}}
+        elif name == 'flat_roof':
+            # 0.4.840: a roof seen from inside the store is the store's ceiling, not more gravel.
+            out['models/block/list_flat_roof.json'] = {'parent': 'minecraft:block/cube_bottom_top', 'textures': {
+                'top': NS + 'block/list_flat_roof', 'bottom': NS + 'block/list_drop_ceiling', 'side': NS + 'block/list_flat_roof'}}
         else:
             out[f'models/block/list_{name}.json'] = {'parent': 'minecraft:block/cube_all', 'textures': {'all': NS + f'block/list_{name}'}}
         out[f'blockstates/list_{name}.json'] = {'variants': {'': {'model': NS + f'block/list_{name}'}}}
@@ -5674,6 +5869,8 @@ def files():
                 v = {'model': NS + f'block/the_list/{kind}_{drawn}'}
                 if y:
                     v['y'] = y
+                if (kind, stage) in DRESSED:
+                    v = [{**v, 'model': v['model'] + (f'_{n}' if n else ''), 'weight': often} for n, often in enumerate(DRESSED[kind, stage][1])]
                 variants[f'facing={facing},kind={kind},stage={stage}'] = v
     out['blockstates/list_fitting.json'] = {'variants': variants}
     # 0.4.701: the machines' own block, its still parts drawn by the block and its turning parts by its renderer: the windmill's head and
@@ -5706,6 +5903,19 @@ def main():
     check = opts.check
     base = Path(opts.out) / 'assets/the_oldest_house' if opts.out else A
     images, data = textures(), files()
+    # 0.4.840 (docs/TILES_0_4_840.md): the marks that had been in every square are in one here and there.
+    ground = lambda name, plain, marked, turns=(0,): looks.looks(images, data, f'list_{name}', f'block/list_{name}', plain, marked, turns)
+    ground('asphalt', 12, [(asphalt(1), 1), (asphalt(2), 1)], looks.EVERY_WAY)
+    ground('main_line', 2, [(main_line(1), 2), (main_line(2), 1)], (0, 180))
+    ground('sidewalk', 14, [(sidewalk(1), 1), (sidewalk(2), 1), (sidewalk(3), 1)])
+    ground('stucco', 18, [(stucco(1), 1), (stucco(2), 1)])
+    ground('slab', 9, [(slab(1), 1), (slab(2), 1), (slab(3), 1)], looks.EVERY_WAY)
+    ground('drive_lot', 10, [(drive_lot(1), 1), (drive_lot(2), 1)], looks.EVERY_WAY)
+    ground('playa', 1, [(playa(1), 1), (playa(2), 1)])
+    ground('rusted', 1, [(rusted(1), 1), (rusted(2), 1)])
+    ground('galvanized', 12, [(galvanized(1), 1), (galvanized(2), 1)])
+    # 0.4.840 (docs/TILES_0_4_840.md): what is lighter or darker in these stands at another place in each square: they are laid in all four turns.
+    looks.turned(data, *(f'list_{name}' for name in ('flat_roof', 'caliche', 'lawn', 'pasture', 'ballast', 'ceiling', 'dirt', 'mud', 'store_carpet')))
     models = fitting_models()
     for kind in KINDS:
         for stage in range(STAGES.get(kind, 1)):

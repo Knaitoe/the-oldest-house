@@ -26,6 +26,7 @@ from pathlib import Path
 import argparse
 import json
 import flicker
+import looks
 import math
 import random
 from PIL import Image
@@ -140,14 +141,15 @@ def shingle():
     return im
 
 
-def concrete(base, seed, cracks):
+def concrete(base, seed, look=0):
+    # Poured concrete. In further looks it has cracked, or a car has stood on it and dripped.
     im = new(base=base, seed=seed, spread=5); rnd = random.Random(seed + 1)
     for _ in range(18):
-        dot(im, rnd.randrange(16), rnd.randrange(16), shade(base, rnd.choice([-14, 10]))[:3])
-    if cracks:
-        x, y = 3, 0
-        while y < 16:
-            dot(im, x, y, shade(base, -34)[:3]); y += 1; x += rnd.choice([-1, 0, 0, 1])
+        dot(im, rnd.randrange(16), rnd.randrange(16), shade(base, rnd.choice([-9, 7]))[:3])
+    if look in (1, 2):
+        im = looks.crack(im, ((4, 2), (3, 11))[look - 1], ((0, 1), (1, -1))[look - 1], (11, 9)[look - 1], seed + look, -30)
+    elif look:
+        im = looks.spot(im, (8, 8), 2.8, seed + look, '#34322f', .5)
     return im
 
 
@@ -173,8 +175,8 @@ def materials():
     m['trim'] = trim
     m['siding'] = siding()
     m['shingle'] = shingle()
-    m['concrete'] = concrete('#8e8c88', 2540, False)
-    m['drive'] = concrete('#5c5a58', 2542, True)
+    m['concrete'] = concrete('#8e8c88', 2540)
+    m['drive'] = concrete('#5c5a58', 2542)
     m['plywood'] = plywood_sheet()
     m['sawdust'] = sawdust()
     return m
@@ -462,21 +464,24 @@ def plaster_wall():
     return im
 
 
-def plywood_sheet():
-    # Plywood sheathing: a pale yellow-tan face peeled from the log, so its grain swirls in wide loops; a knot patch, the mill's faint
-    # stamp in one corner, and the one seam where two sheets butt.
+def plywood_sheet(look=0):
+    # Plywood sheathing: a pale yellow-tan face peeled from the log, so its grain swirls in wide loops; the one seam where two sheets butt.
+    # 0.4.840: the log is another in each look, and only a sheet here and there has the knot patch or the mill's faint stamp.
     base = '#d9bf8a'
-    im = Image.new('RGBA', (16, 16)); px = im.load(); rnd = random.Random(2581)
+    im = Image.new('RGBA', (16, 16)); px = im.load(); rnd = random.Random(2581 + 40 * look)
+    cx, cy, wide, tall, slope = ((5, 22, .7, 1.6, .15), (11, -7, .65, 1.5, -.1), (3, 24, .8, 1.3, .05), (12, 21, .6, 1.7, -.2), (6, -6, .75, 1.4, .12))[look]
     for y in range(16):
         for x in range(16):
-            ring = math.sin(math.hypot((x - 5) * .7, (y - 22) * 1.6) * 1.3 + x * .15)
+            ring = math.sin(math.hypot((x - cx) * wide, (y - cy) * tall) * 1.3 + x * slope)
             k = -14 if ring > .75 else (-6 if ring > .35 else 2)
             px[x, y] = shade(base, k + rnd.randint(-2, 2))
-    for x, y in ((10, 5), (11, 5), (10, 6), (11, 6)):
-        dot(im, x, y, '#b0905a')
-    dot(im, 11, 6, '#8a6a3a')
-    for x, y in ((2, 10), (3, 10), (5, 10), (2, 11), (4, 11), (5, 11), (2, 12), (3, 12), (5, 12)):
-        dot(im, x, y, '#bea47a')
+    if look == 3:
+        for x, y in ((9, 5), (10, 5), (11, 5), (9, 6), (10, 6), (11, 6), (12, 6), (10, 7), (11, 7)):
+            dot(im, x, y, '#b0905a')
+        dot(im, 10, 6, '#8a6a3a'); dot(im, 11, 6, '#97764a')
+    if look == 4:
+        for x, y in ((2, 10), (3, 10), (5, 10), (2, 11), (4, 11), (5, 11), (2, 12), (3, 12), (5, 12)):
+            dot(im, x, y, '#bea47a')
     for y in range(16):
         dot(im, 15, y, '#a88c5a')
     return im
@@ -4072,6 +4077,9 @@ def main():
     check.add_argument('--check', action='store_true')
     check = check.parse_args().check
     images, data = textures(), files()
+    # 0.4.840 (docs/TILES_0_4_840.md): the marks that had been in every square are in one here and there.
+    looks.looks(images, data, 'people_plywood', 'block/people_plywood', 3, [(plywood_sheet(1), 3), (plywood_sheet(2), 3), (plywood_sheet(3), 1), (plywood_sheet(4), 1)])
+    looks.looks(images, data, 'people_drive', 'block/people_drive', 12, [(concrete('#5c5a58', 2542, v), 1) for v in (1, 2, 3)], looks.EVERY_WAY)
     models = fitting_models()
     for kind in KINDS:
         for stage in range(STAGES.get(kind, 1)):

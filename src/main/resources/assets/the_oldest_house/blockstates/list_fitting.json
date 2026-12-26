@@ -2400,9 +2400,24 @@
       "model": "the_oldest_house:block/the_list/fixture_0",
       "y": 270
     },
-    "facing=north,kind=front,stage=0": {
-      "model": "the_oldest_house:block/the_list/front_0"
-    },
+    "facing=north,kind=front,stage=0": [
+      {
+        "model": "the_oldest_house:block/the_list/front_0",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_0_1",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_0_2",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_0_3",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=front,stage=1": {
       "model": "the_oldest_house:block/the_list/front_1"
     },
@@ -2412,22 +2427,70 @@
     "facing=north,kind=front,stage=3": {
       "model": "the_oldest_house:block/the_list/front_3"
     },
-    "facing=north,kind=front,stage=4": {
-      "model": "the_oldest_house:block/the_list/front_4"
-    },
+    "facing=north,kind=front,stage=4": [
+      {
+        "model": "the_oldest_house:block/the_list/front_4",
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_4_1",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_4_2",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_4_3",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=front,stage=5": {
       "model": "the_oldest_house:block/the_list/front_5"
     },
-    "facing=north,kind=front,stage=6": {
-      "model": "the_oldest_house:block/the_list/front_0"
-    },
+    "facing=north,kind=front,stage=6": [
+      {
+        "model": "the_oldest_house:block/the_list/front_6",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_6_1",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_6_2",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_6_3",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=front,stage=7": {
       "model": "the_oldest_house:block/the_list/front_0"
     },
-    "facing=east,kind=front,stage=0": {
-      "model": "the_oldest_house:block/the_list/front_0",
-      "y": 90
-    },
+    "facing=east,kind=front,stage=0": [
+      {
+        "model": "the_oldest_house:block/the_list/front_0",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_0_1",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_0_2",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_0_3",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=front,stage=1": {
       "model": "the_oldest_house:block/the_list/front_1",
       "y": 90
@@ -2440,26 +2503,80 @@
       "model": "the_oldest_house:block/the_list/front_3",
       "y": 90
     },
-    "facing=east,kind=front,stage=4": {
-      "model": "the_oldest_house:block/the_list/front_4",
-      "y": 90
-    },
+    "facing=east,kind=front,stage=4": [
+      {
+        "model": "the_oldest_house:block/the_list/front_4",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_4_1",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_4_2",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_4_3",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=front,stage=5": {
       "model": "the_oldest_house:block/the_list/front_5",
       "y": 90
     },
-    "facing=east,kind=front,stage=6": {
-      "model": "the_oldest_house:block/the_list/front_0",
-      "y": 90
-    },
+    "facing=east,kind=front,stage=6": [
+      {
+        "model": "the_oldest_house:block/the_list/front_6",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_6_1",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_6_2",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_6_3",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=front,stage=7": {
       "model": "the_oldest_house:block/the_list/front_0",
       "y": 90
     },
-    "facing=south,kind=front,stage=0": {
-      "model": "the_oldest_house:block/the_list/front_0",
-      "y": 180
-    },
+    "facing=south,kind=front,stage=0": [
+      {
+        "model": "the_oldest_house:block/the_list/front_0",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_0_1",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_0_2",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_0_3",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=front,stage=1": {
       "model": "the_oldest_house:block/the_list/front_1",
       "y": 180
@@ -2472,26 +2589,80 @@
       "model": "the_oldest_house:block/the_list/front_3",
       "y": 180
     },
-    "facing=south,kind=front,stage=4": {
-      "model": "the_oldest_house:block/the_list/front_4",
-      "y": 180
-    },
+    "facing=south,kind=front,stage=4": [
+      {
+        "model": "the_oldest_house:block/the_list/front_4",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_4_1",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_4_2",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_4_3",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=front,stage=5": {
       "model": "the_oldest_house:block/the_list/front_5",
       "y": 180
     },
-    "facing=south,kind=front,stage=6": {
-      "model": "the_oldest_house:block/the_list/front_0",
-      "y": 180
-    },
+    "facing=south,kind=front,stage=6": [
+      {
+        "model": "the_oldest_house:block/the_list/front_6",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_6_1",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_6_2",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_6_3",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=front,stage=7": {
       "model": "the_oldest_house:block/the_list/front_0",
       "y": 180
     },
-    "facing=west,kind=front,stage=0": {
-      "model": "the_oldest_house:block/the_list/front_0",
-      "y": 270
-    },
+    "facing=west,kind=front,stage=0": [
+      {
+        "model": "the_oldest_house:block/the_list/front_0",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_0_1",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_0_2",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_0_3",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=front,stage=1": {
       "model": "the_oldest_house:block/the_list/front_1",
       "y": 270
@@ -2504,18 +2675,54 @@
       "model": "the_oldest_house:block/the_list/front_3",
       "y": 270
     },
-    "facing=west,kind=front,stage=4": {
-      "model": "the_oldest_house:block/the_list/front_4",
-      "y": 270
-    },
+    "facing=west,kind=front,stage=4": [
+      {
+        "model": "the_oldest_house:block/the_list/front_4",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_4_1",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_4_2",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_4_3",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=front,stage=5": {
       "model": "the_oldest_house:block/the_list/front_5",
       "y": 270
     },
-    "facing=west,kind=front,stage=6": {
-      "model": "the_oldest_house:block/the_list/front_0",
-      "y": 270
-    },
+    "facing=west,kind=front,stage=6": [
+      {
+        "model": "the_oldest_house:block/the_list/front_6",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_6_1",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_6_2",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/the_list/front_6_3",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=front,stage=7": {
       "model": "the_oldest_house:block/the_list/front_0",
       "y": 270
@@ -3120,21 +3327,50 @@
       "model": "the_oldest_house:block/the_list/sign_drivein_7",
       "y": 270
     },
-    "facing=north,kind=drug,stage=0": {
-      "model": "the_oldest_house:block/the_list/drug_0"
-    },
-    "facing=north,kind=drug,stage=1": {
-      "model": "the_oldest_house:block/the_list/drug_1"
-    },
+    "facing=north,kind=drug,stage=0": [
+      {
+        "model": "the_oldest_house:block/the_list/drug_0",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/the_list/drug_0_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/the_list/drug_0_2",
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=drug,stage=1": [
+      {
+        "model": "the_oldest_house:block/the_list/drug_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/the_list/drug_1_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/the_list/drug_1_2",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=drug,stage=2": {
       "model": "the_oldest_house:block/the_list/drug_2"
     },
     "facing=north,kind=drug,stage=3": {
       "model": "the_oldest_house:block/the_list/drug_3"
     },
-    "facing=north,kind=drug,stage=4": {
-      "model": "the_oldest_house:block/the_list/drug_4"
-    },
+    "facing=north,kind=drug,stage=4": [
+      {
+        "model": "the_oldest_house:block/the_list/drug_4",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/the_list/drug_4_1",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=drug,stage=5": {
       "model": "the_oldest_house:block/the_list/drug_5"
     },
@@ -3144,14 +3380,40 @@
     "facing=north,kind=drug,stage=7": {
       "model": "the_oldest_house:block/the_list/drug_7"
     },
-    "facing=east,kind=drug,stage=0": {
-      "model": "the_oldest_house:block/the_list/drug_0",
-      "y": 90
-    },
-    "facing=east,kind=drug,stage=1": {
-      "model": "the_oldest_house:block/the_list/drug_1",
-      "y": 90
-    },
+    "facing=east,kind=drug,stage=0": [
+      {
+        "model": "the_oldest_house:block/the_list/drug_0",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/the_list/drug_0_1",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/the_list/drug_0_2",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=drug,stage=1": [
+      {
+        "model": "the_oldest_house:block/the_list/drug_1",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/the_list/drug_1_1",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/the_list/drug_1_2",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=drug,stage=2": {
       "model": "the_oldest_house:block/the_list/drug_2",
       "y": 90
@@ -3160,10 +3422,18 @@
       "model": "the_oldest_house:block/the_list/drug_3",
       "y": 90
     },
-    "facing=east,kind=drug,stage=4": {
-      "model": "the_oldest_house:block/the_list/drug_4",
-      "y": 90
-    },
+    "facing=east,kind=drug,stage=4": [
+      {
+        "model": "the_oldest_house:block/the_list/drug_4",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/the_list/drug_4_1",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=drug,stage=5": {
       "model": "the_oldest_house:block/the_list/drug_5",
       "y": 90
@@ -3176,14 +3446,40 @@
       "model": "the_oldest_house:block/the_list/drug_7",
       "y": 90
     },
-    "facing=south,kind=drug,stage=0": {
-      "model": "the_oldest_house:block/the_list/drug_0",
-      "y": 180
-    },
-    "facing=south,kind=drug,stage=1": {
-      "model": "the_oldest_house:block/the_list/drug_1",
-      "y": 180
-    },
+    "facing=south,kind=drug,stage=0": [
+      {
+        "model": "the_oldest_house:block/the_list/drug_0",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/the_list/drug_0_1",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/the_list/drug_0_2",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=drug,stage=1": [
+      {
+        "model": "the_oldest_house:block/the_list/drug_1",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/the_list/drug_1_1",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/the_list/drug_1_2",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=drug,stage=2": {
       "model": "the_oldest_house:block/the_list/drug_2",
       "y": 180
@@ -3192,10 +3488,18 @@
       "model": "the_oldest_house:block/the_list/drug_3",
       "y": 180
     },
-    "facing=south,kind=drug,stage=4": {
-      "model": "the_oldest_house:block/the_list/drug_4",
-      "y": 180
-    },
+    "facing=south,kind=drug,stage=4": [
+      {
+        "model": "the_oldest_house:block/the_list/drug_4",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/the_list/drug_4_1",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=drug,stage=5": {
       "model": "the_oldest_house:block/the_list/drug_5",
       "y": 180
@@ -3208,14 +3512,40 @@
       "model": "the_oldest_house:block/the_list/drug_7",
       "y": 180
     },
-    "facing=west,kind=drug,stage=0": {
-      "model": "the_oldest_house:block/the_list/drug_0",
-      "y": 270
-    },
-    "facing=west,kind=drug,stage=1": {
-      "model": "the_oldest_house:block/the_list/drug_1",
-      "y": 270
-    },
+    "facing=west,kind=drug,stage=0": [
+      {
+        "model": "the_oldest_house:block/the_list/drug_0",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/the_list/drug_0_1",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/the_list/drug_0_2",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=drug,stage=1": [
+      {
+        "model": "the_oldest_house:block/the_list/drug_1",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/the_list/drug_1_1",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/the_list/drug_1_2",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=drug,stage=2": {
       "model": "the_oldest_house:block/the_list/drug_2",
       "y": 270
@@ -3224,10 +3554,18 @@
       "model": "the_oldest_house:block/the_list/drug_3",
       "y": 270
     },
-    "facing=west,kind=drug,stage=4": {
-      "model": "the_oldest_house:block/the_list/drug_4",
-      "y": 270
-    },
+    "facing=west,kind=drug,stage=4": [
+      {
+        "model": "the_oldest_house:block/the_list/drug_4",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/the_list/drug_4_1",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=drug,stage=5": {
       "model": "the_oldest_house:block/the_list/drug_5",
       "y": 270

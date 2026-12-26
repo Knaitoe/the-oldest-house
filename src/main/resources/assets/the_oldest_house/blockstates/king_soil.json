@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/king_soil"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/king_soil",
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/king_soil_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/king_soil_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/king_soil_3",
+        "weight": 1
+      }
+    ]
   }
 }

@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/pitt_clay"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/pitt_clay"
+      },
+      {
+        "model": "the_oldest_house:block/pitt_clay",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/pitt_clay",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/pitt_clay",
+        "y": 270
+      }
+    ]
   }
 }

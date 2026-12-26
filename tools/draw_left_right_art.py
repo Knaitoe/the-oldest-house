@@ -517,6 +517,8 @@ def main():
     check = check.parse_args().check
     images, data = textures(), files()
     looks.looks(images, data, 'left_right_salt', 'block/left_right/salt', 16, [(salt(1), 2), (salt(2), 1), (salt(3), 2)], looks.EVERY_WAY)
+    # 0.4.840 (docs/TILES_0_4_840.md): what is lighter or darker in these stands at another place in each square: they are laid in all four turns.
+    looks.turned(data, 'left_right_asphalt')
     models = fitting_models()
     for kind in KINDS:
         for stage in range(STAGES.get(kind, 1)):

@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/king_floorboards"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/king_floorboards",
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/king_floorboards_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/king_floorboards_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/king_floorboards_3",
+        "weight": 1
+      }
+    ]
   }
 }

@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/calder_asphalt"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/calder_asphalt"
+      },
+      {
+        "model": "the_oldest_house:block/calder_asphalt",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/calder_asphalt",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/calder_asphalt",
+        "y": 270
+      }
+    ]
   }
 }

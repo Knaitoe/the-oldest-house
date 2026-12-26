@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/list_mud"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/list_mud"
+      },
+      {
+        "model": "the_oldest_house:block/list_mud",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/list_mud",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/list_mud",
+        "y": 270
+      }
+    ]
   }
 }

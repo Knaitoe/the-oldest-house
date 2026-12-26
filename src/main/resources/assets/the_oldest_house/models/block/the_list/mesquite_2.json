@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
     "b": "the_oldest_house:block/the_list/mesquite_bark",
     "e": "the_oldest_house:block/the_list/mesquite_end",
@@ -59,7 +59,10 @@
             2,
             16,
             14
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "south": {
           "texture": "#l",
@@ -68,7 +71,10 @@
             2,
             16,
             14
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         }
       },
       "rotation": {
@@ -100,7 +106,10 @@
             2,
             16,
             14
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "west": {
           "texture": "#l",
@@ -109,7 +118,10 @@
             2,
             16,
             14
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         }
       },
       "rotation": {

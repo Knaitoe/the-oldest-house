@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/state_route_asphalt"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/state_route_asphalt"
+      },
+      {
+        "model": "the_oldest_house:block/state_route_asphalt",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/state_route_asphalt",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/state_route_asphalt",
+        "y": 270
+      }
+    ]
   }
 }

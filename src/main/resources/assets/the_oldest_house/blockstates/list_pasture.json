@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/list_pasture"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/list_pasture"
+      },
+      {
+        "model": "the_oldest_house:block/list_pasture",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/list_pasture",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/list_pasture",
+        "y": 270
+      }
+    ]
   }
 }

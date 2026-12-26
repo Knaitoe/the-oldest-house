@@ -1,7 +1,25 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/fallow_roof"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/fallow_roof",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/fallow_roof",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/fallow_roof",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/fallow_roof",
+        "y": 270,
+        "weight": 1
+      }
+    ]
   }
 }

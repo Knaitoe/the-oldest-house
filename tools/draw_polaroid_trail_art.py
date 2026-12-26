@@ -501,6 +501,7 @@ def main():
     check.add_argument('--check', action='store_true')
     check = check.parse_args().check
     images, data = textures(), files()
+    looks.looks(images, data, 'polaroid_clay', 'block/polaroid/clay', 1, [], looks.EVERY_WAY)
     looks.looks(images, data, 'polaroid_culvert', 'block/polaroid/culvert', 9, [(culvert(1), 2), (culvert(2), 2), (culvert(3), 1)])
     looks.looks(images, data, 'polaroid_pier_brick', 'block/polaroid/pier_brick', 9, [(brick(1), 3), (brick(2), 3), (brick(3), 1)])
     looks.looks(images, data, 'polaroid_sidewalk', 'block/polaroid/sidewalk', 14, [(sidewalk(1), 1), (sidewalk(2), 1), (sidewalk(3), 1)])

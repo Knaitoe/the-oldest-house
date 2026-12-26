@@ -1,7 +1,63 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/calder_turf"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/calder_turf",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/calder_turf",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/calder_turf",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/calder_turf",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/calder_turf_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/calder_turf_1",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/calder_turf_1",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/calder_turf_1",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/calder_turf_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/calder_turf_2",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/calder_turf_2",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/calder_turf_2",
+        "y": 270,
+        "weight": 1
+      }
+    ]
   }
 }

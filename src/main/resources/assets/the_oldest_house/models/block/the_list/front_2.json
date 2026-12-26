@@ -2,6 +2,7 @@
   "ambientocclusion": false,
   "textures": {
     "d": "the_oldest_house:block/the_list/display_lit",
+    "f": "the_oldest_house:block/the_list/display_films",
     "k": "the_oldest_house:block/the_list/display_dark",
     "r": "the_oldest_house:block/the_list/transom",
     "a": "the_oldest_house:block/the_list/awning",

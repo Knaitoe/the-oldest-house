@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/list_flat_roof"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/list_flat_roof"
+      },
+      {
+        "model": "the_oldest_house:block/list_flat_roof",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/list_flat_roof",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/list_flat_roof",
+        "y": 270
+      }
+    ]
   }
 }

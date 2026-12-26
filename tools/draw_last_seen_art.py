@@ -27,6 +27,7 @@ import json
 import math
 import random
 import flicker
+import looks
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -142,14 +143,14 @@ def earth():
     return im
 
 
-def render():
-    # The office's render: a warm, chalky off-white, rollered on years ago; a hairline crack and the grey of the city in the texture.
+def render(look=0):
+    # The office's render: a warm, chalky off-white, rollered on years ago, the gray of the city in the texture. In further looks a hairline crack.
     im = new('#d6cfbf', 77030, 3)
     rnd = random.Random(77031)
     for _ in range(10):
-        darken(im, rnd.randrange(16), rnd.randrange(16), -9)
-    for i, (x, y) in enumerate(((3, 2), (4, 3), (4, 4), (5, 5), (5, 6))):
-        darken(im, x, y, -24)
+        darken(im, rnd.randrange(16), rnd.randrange(16), -5)
+    if look:
+        im = looks.crack(im, ((4, 3), (11, 6))[look - 1], (0, 1), (9, 7)[look - 1], 77032 + look, -26)
     return im
 
 
@@ -165,8 +166,8 @@ def plinth():
     return im
 
 
-def floor():
-    # Municipal vinyl tiles, two shades laid alternately, the seams dark, a scuff or two where the chairs go.
+def floor(look=0):
+    # Municipal vinyl tiles, two shades laid alternately, the seams dark. 0.4.840: a scuff only here and there, where a chair has gone.
     im = new(None)
     rnd = random.Random(77050)
     for ty in (0, 8):
@@ -177,9 +178,8 @@ def floor():
                     im.putpixel((tx + x, ty + y), shade(base, rnd.randint(-3, 3)))
             for i in range(8):
                 dot(im, tx + i, ty, '#7f8476'); dot(im, tx, ty + i, '#7f8476')
-            for _ in range(3):
-                dot(im, tx + rnd.randint(1, 7), ty + rnd.randint(1, 7), shade(base, 12))
-    line(im, 9, 12, 13, 11, '#8a8f80')
+    for x0, y0, x1, y1 in ((), ((10, 12, 13, 11),), ((3, 2, 4, 5),), ((10, 4, 12, 3),))[look]:
+        line(im, x0, y0, x1, y1, '#8a8f80')
     return im
 
 
@@ -203,14 +203,19 @@ def asphalt():
     return im
 
 
-def pavement():
+def pavement(look=0):
+    # A square of the pavement, its joint on two edges. In further looks it has cracked, or gum has been trodden into it.
     im = new('#9e9a91', 77080, 3)
     for i in range(16):
         dot(im, i, 0, '#7e7a72'); dot(im, 0, i, '#7e7a72')
     rnd = random.Random(77081)
     for _ in range(14):
-        darken(im, rnd.randrange(1, 16), rnd.randrange(1, 16), rnd.choice((-8, 7)))
-    line(im, 10, 3, 13, 7, '#86827a')
+        darken(im, rnd.randrange(1, 16), rnd.randrange(1, 16), rnd.choice((-6, 5)))
+    if look in (1, 2):
+        im = looks.crack(im, ((12, 3), (3, 6))[look - 1], ((-1, 1), (1, 1))[look - 1], 9, 77082 + look, -30)
+    elif look == 3:
+        for at in ((5, 6), (6, 6), (11, 11), (11, 12), (12, 11)):
+            looks.tint(im, *at, '#5f5c56', .55)
     return im
 
 
@@ -1859,6 +1864,12 @@ def main():
     check = opts.check
     base = Path(opts.out) / 'assets/the_oldest_house' if opts.out else A
     images, data = textures(), files()
+    # 0.4.840 (docs/TILES_0_4_840.md): the marks that had been in every square are in one here and there.
+    looks.looks(images, data, 'last_seen_render', 'block/last_seen_render', 22, [(render(1), 1), (render(2), 1)])
+    looks.looks(images, data, 'last_seen_floor', 'block/last_seen_floor', 15, [(floor(1), 1), (floor(2), 1), (floor(3), 1)])
+    looks.looks(images, data, 'last_seen_pavement', 'block/last_seen_pavement', 14, [(pavement(1), 1), (pavement(2), 1), (pavement(3), 1)])
+    # 0.4.840 (docs/TILES_0_4_840.md): what is lighter or darker in these stands at another place in each square: they are laid in all four turns.
+    looks.turned(data, 'last_seen_asphalt')
     models = fitting_models()
     for kind in KINDS:
         for stage in range(STAGES.get(kind, 1)):

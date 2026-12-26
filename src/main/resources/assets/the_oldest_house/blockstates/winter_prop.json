@@ -1,11 +1,104 @@
 {
   "variants": {
-    "kind=black_ice": {
-      "model": "the_oldest_house:block/winter_black_ice"
-    },
-    "kind=snow_ice": {
-      "model": "the_oldest_house:block/winter_snow_ice"
-    },
+    "kind=black_ice": [
+      {
+        "model": "the_oldest_house:block/winter_black_ice",
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/winter_black_ice",
+        "y": 90,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/winter_black_ice",
+        "y": 180,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/winter_black_ice",
+        "y": 270,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/winter_black_ice_1",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/winter_black_ice_1",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/winter_black_ice_1",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/winter_black_ice_1",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/winter_black_ice_2",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/winter_black_ice_2",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/winter_black_ice_2",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/winter_black_ice_2",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/winter_black_ice_3"
+      },
+      {
+        "model": "the_oldest_house:block/winter_black_ice_3",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/winter_black_ice_3",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/winter_black_ice_3",
+        "y": 270
+      }
+    ],
+    "kind=snow_ice": [
+      {
+        "model": "the_oldest_house:block/winter_snow_ice",
+        "weight": 8
+      },
+      {
+        "model": "the_oldest_house:block/winter_snow_ice",
+        "y": 180,
+        "weight": 8
+      },
+      {
+        "model": "the_oldest_house:block/winter_snow_ice_1"
+      },
+      {
+        "model": "the_oldest_house:block/winter_snow_ice_1",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/winter_snow_ice_2"
+      },
+      {
+        "model": "the_oldest_house:block/winter_snow_ice_2",
+        "y": 180
+      }
+    ],
     "kind=cracked": {
       "model": "the_oldest_house:block/winter_cracked"
     },

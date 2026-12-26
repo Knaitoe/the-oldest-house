@@ -1,7 +1,26 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/calder_paving"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/calder_paving",
+        "weight": 16
+      },
+      {
+        "model": "the_oldest_house:block/calder_paving_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/calder_paving_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/calder_paving_3",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/calder_paving_4",
+        "weight": 1
+      }
+    ]
   }
 }
