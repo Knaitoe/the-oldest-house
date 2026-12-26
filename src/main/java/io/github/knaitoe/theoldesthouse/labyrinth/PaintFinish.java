@@ -6,7 +6,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChainBlock;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -41,6 +43,9 @@ public final class PaintFinish {
             // The blind stretch's turns are carved out of the slot's own fill.
             case BLIND_STRETCH->Set.of(Blocks.GRAY_CONCRETE,Blocks.WHITE_TERRACOTTA);
             case QUIET_HALL->Set.of(Blocks.DARK_OAK_PLANKS);
+            // 0.4.839: six of the House's first eight; the flooded passage and the broken walkway are of stone. The light sink is paneled in dark wood and keeps its dark floor and ceiling.
+            case COMPRESSION_PASSAGE,FALSE_DISTANCE,MOVING_THRESHOLD,DUPLICATE_PASSAGE,GRAVITY_DRIFT->Set.of(Blocks.LIGHT_GRAY_TERRACOTTA,Blocks.STONE);
+            case LIGHT_SINK->Set.of(Blocks.GRAY_TERRACOTTA);
             default->Set.of();
         };
     }
@@ -48,7 +53,7 @@ public final class PaintFinish {
 
     public static void finish(ServerLevel l,BlockPos b,LabyrinthPlace p){
         var shell=shellOf(p);if(shell.isEmpty())return;
-        boolean panelled=p==LabyrinthPlace.QUIET_HALL;
+        boolean paneled=p==LabyrinthPlace.QUIET_HALL||p==LabyrinthPlace.LIGHT_SINK;
         var box=p.room();int top=b.getY()+box.maxY(),bottom=b.getY()+box.minY();
         // Floors first, so a wall's foot is measured from the finished floor beside it. The threshold under a doorway was laid in
         // the shell itself; with room to stand over it, it is floor too.
@@ -62,14 +67,15 @@ public final class PaintFinish {
             var at=b.offset(x,y,z);
             if(!shell.contains(BuildBlocks.state(l,at).getBlock()))continue;
             int course=course(l,at,bottom,top);
-            if(course>=0){set(l,at,surface(name(panelled,course,x,y,z)));continue;}
+            // The false distance sets whoever walks it back by a stretch, and its marks come round again with that.
+            if(course>=0){set(l,at,surface(name(paneled,course,x,y,p==LabyrinthPlace.FALSE_DISTANCE?Math.floorMod(z,LabyrinthHazards.FALSE_DISTANCE_REPEATS):z)));continue;}
             if(open(l,at.below())&&floorUnder(l,at.below(),bottom)>Integer.MIN_VALUE&&roofed(l,at.below(),top))set(l,at,surface("ceiling"));
         }
     }
 
     /** What a wall wears at a given height above its floor. */
-    static String name(boolean panelled,int course,int x,int y,int z){
-        if(panelled)return course==0?"panel_low":"panel";
+    static String name(boolean paneled,int course,int x,int y,int z){
+        if(paneled)return course==0?"panel_low":"panel";
         return course==0?"dado":marked(x,y,z)?"wall_marked":"wall";
     }
     /** The wall the watched threshold leaves behind when its door moves on: the same surface the finish would have laid there. */
@@ -81,10 +87,10 @@ public final class PaintFinish {
     /** About one stretch of plaster in nine is marked, scattered by position. */
     static boolean marked(int x,int y,int z){return Math.floorMod(x*348191+y*719573+z*256117,89)%9==4;}
 
-    /** Room to stand: air, a doorway, a lantern, or anything else without a body. */
+    /** Room to stand: air, a doorway, a lantern, a chain or a ladder, or anything else without a body. */
     private static boolean open(ServerLevel l,BlockPos at){
         var s=BuildBlocks.state(l,at);
-        return s.isAir()||s.getBlock() instanceof DoorBlock||s.getBlock() instanceof LanternBlock||s.getCollisionShape(l,at).isEmpty();
+        return s.isAir()||s.getBlock() instanceof DoorBlock||s.getBlock() instanceof LanternBlock||s.getBlock() instanceof ChainBlock||s.getBlock() instanceof LadderBlock||s.getCollisionShape(l,at).isEmpty();
     }
     /** The height of the first open cell above the floor under an open cell, or MIN_VALUE when no floor of the hall is under it. */
     private static int floorUnder(ServerLevel l,BlockPos cell,int bottom){

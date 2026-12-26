@@ -47,7 +47,7 @@ public final class HazardBlock extends Block implements EntityBlock {
     // 0.4.767: the shape of each state, built once and kept; it was built again on every call (docs/REVIEW_REPAIRS_0_4_767.md).
     private static final java.util.Map<BlockState,VoxelShape> SHAPES_0767=new java.util.concurrent.ConcurrentHashMap<>();
     private VoxelShape shapeBuilt0767(BlockState s){return switch(s.getValue(KIND)){
-        case RAIL->Shapes.or(box(6,0,6,10,16,10),box(0,11,6,16,14,10));
+        case RAIL->Shapes.or(box(6.5,0,1,9.5,13,4),box(6.5,0,12,9.5,13,15),box(6,13,0,10,16,16),box(7,6,4,9,8,12));
         case HOOK->Shapes.or(box(7,8,7,9,16,9),box(7,5,7,13,8,9));
         case NUMBER_FOUR->box(14,0,0,16,16,16);
         case NET,SCULK_BOARDS->box(0,14,0,16,16,16);

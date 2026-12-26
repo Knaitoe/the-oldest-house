@@ -98,20 +98,22 @@ def texture(kind, palette, dark=False):
         d.rectangle((6,6,9,9),outline=(153,169,161));d.point((7,5),fill=(189,190,151))
     return image
 
-def element(a,b,tex):
-    return {'from':a,'to':b,'faces':{face:{'texture':'#all','uv':[0,0,16,16]} for face in ('down','up','north','south','west','east')}}
+def element(a,b,tex,own=False):
+    """One box; with own, each side shows the part of the picture that lies where it lies itself."""
+    return {'from':a,'to':b,'faces':{face:{'texture':'#all'} if own else {'texture':'#all','uv':[0,0,16,16]} for face in ('down','up','north','south','west','east')}}
 
 def model(kind, off=False, small=False):
     name='hazard_'+kind+('_off' if off else '')
     tex='the_oldest_house:block/'+name
     boxes=[([0,0,0],[16,16,16])]
-    if kind=='rail':boxes=[([6,0,6],[10,16,10]),([0,11,6],[16,14,10])]
+    # 0.4.839: a length of ship's rail, that runs the way the passage does. A post with one bar across it had looked like the cross on a grave.
+    if kind=='rail':boxes=[([6.5,0,1],[9.5,13,4]),([6.5,0,12],[9.5,13,15]),([6,13,0],[10,16,16]),([7,6,4],[9,8,12])]
     elif kind=='hook':boxes=[([7,8,7],[9,16,9]),([7,5,7],[13,8,9])]
     elif kind=='number_four':boxes=[([14,0,0],[16,16,16])]
     elif kind in ('net','sculk_boards'):boxes=[([0,14,0],[16,16,16])]
     elif kind=='narrow_arch':boxes=[([0,0,0],[4,16,16]),([12,0,0],[16,16,16]),([4,12,0],[12,16,16])] if small else [([0,0,0],[3,16,16]),([13,0,0],[16,16,16]),([3,15,0],[13,16,16])]
     elif kind=='skirt_gap':boxes=[([0,0,0],[5,16,16]),([11,0,0],[16,16,16]),([5,10,0],[11,16,16])]
-    return {'ambientocclusion':kind not in ('mirror_glass','heat_lamp','sconce'),'render_type':'minecraft:translucent' if kind=='mirror_glass' else 'minecraft:cutout','textures':{'all':tex,'particle':tex},'elements':[element(a,b,tex) for a,b in boxes]}
+    return {'ambientocclusion':kind not in ('mirror_glass','heat_lamp','sconce'),'render_type':'minecraft:translucent' if kind=='mirror_glass' else 'minecraft:cutout','textures':{'all':tex,'particle':tex},'elements':[element(a,b,tex,kind=='rail') for a,b in boxes]}
 
 def main():
     manifest=[];variants={}

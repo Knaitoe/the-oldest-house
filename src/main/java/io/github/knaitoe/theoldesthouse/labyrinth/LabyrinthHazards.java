@@ -2,6 +2,7 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
+import io.github.knaitoe.theoldesthouse.house.HouseInternalTeleport;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseWatchers;
 import java.util.HashMap;
@@ -27,6 +28,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -43,6 +45,9 @@ public final class LabyrinthHazards {
     private static final BlockState WALL = Blocks.LIGHT_GRAY_TERRACOTTA.defaultBlockState();
     private static final BlockState FLOOR = Blocks.SMOOTH_STONE.defaultBlockState();
     private static final BlockState CEILING = Blocks.STONE.defaultBlockState();
+    /** 0.4.839: the flooded passage and the broken walkway are of stone, and wear the stone halls' own (StoneFinish), laid from these. */
+    private static final BlockState BRICK = Blocks.STONE_BRICKS.defaultBlockState();
+    private static final BlockState FLAG = Blocks.POLISHED_ANDESITE.defaultBlockState();
 
     private static final int COMPRESSION_TRIGGER_Z = -4;
     private static final int COMPRESSION_START_Z = -5;
@@ -50,6 +55,8 @@ public final class LabyrinthHazards {
     private static final int OUTER_CLOSE_TICKS = 30;
     private static final int INNER_CLOSE_TICKS = 75;
 
+    /** How often the false distance repeats: three of its lamps. */
+    static final int FALSE_DISTANCE_REPEATS = 18;
     private static final Map<UUID, Integer> FALSE_DISTANCE_LAPS = new HashMap<>();
     private static final Map<UUID, Long> FALSE_DISTANCE_COOLDOWN = new HashMap<>();
     private static final Map<BlockPos, Long> SINK_LIGHTS = new HashMap<>();
@@ -78,30 +85,32 @@ public final class LabyrinthHazards {
     // Existing physical hazards
 
     public static void buildFloodedPassage(ServerLevel level, BlockPos base) {
-        LabyrinthBuilder.room(level, base, -7, 7, 5, -27, -1, WALL, FLOOR, CEILING);
-        for(int x=-7;x<=7;x++)for(int z=-26;z<=-3;z++)for(int y=-2;y<=5;y++)BuildBlocks.set(level,base.offset(x,y,z),y==-2?FLOOR:WALL,FLAGS);
+        LabyrinthBuilder.room(level, base, -7, 7, 5, -27, -1, BRICK, FLAG, BRICK);
+        // The damp stands as high in the stone as the water, and in places higher.
+        for(int x=-7;x<=7;x++)for(int z=-26;z<=-3;z++)for(int y=-2;y<=5;y++)BuildBlocks.set(level,base.offset(x,y,z),y==-2?FLAG:LakeHouseShore.drift(x,z+3*y,4,8392)>.36+.12*y?Blocks.MOSSY_STONE_BRICKS.defaultBlockState():BRICK,FLAGS);
         for(BlockPos feet:floodRoute(base)){
             BuildBlocks.set(level,feet,Blocks.WATER.defaultBlockState(),FLAGS);
             if(feet.getZ()!=base.getZ()-27)BuildBlocks.set(level,feet.above(),Blocks.WATER.defaultBlockState(),FLAGS);
-            BuildBlocks.set(level,feet.below(),Math.floorMod(feet.getZ(),7)==0?Blocks.MOSSY_STONE_BRICKS.defaultBlockState():FLOOR,FLAGS);
+            BuildBlocks.set(level,feet.below(),FLAG,FLAGS);
         }
         // The channels sit below the dry vestibule, so source water cannot wash through a door.
         for(int z:new int[]{-3,-27})for(int x=0;x<=1;x++){
-            BuildBlocks.set(level,base.offset(x,-3,z),FLOOR,FLAGS);
+            BuildBlocks.set(level,base.offset(x,-3,z),FLAG,FLAGS);
             for(int y=-2;y<=3;y++)BuildBlocks.set(level,base.offset(x,y,z),y<0?Blocks.WATER.defaultBlockState():Blocks.AIR.defaultBlockState(),FLAGS);
         }
         // Stone round both of the deep ends too: under the floors beside them there is only the filling of the ground.
         for(int end:new int[]{-3,-27})for(int x=-1;x<=2;x++)for(int z=end-1;z<=end+1;z++)for(int y=-3;y<=-2;y++){
-            var at=base.offset(x,y,z);if(!BuildBlocks.state(level,at).is(Blocks.WATER))BuildBlocks.set(level,at,FLOOR,FLAGS);
+            var at=base.offset(x,y,z);if(!BuildBlocks.state(level,at).is(Blocks.WATER))BuildBlocks.set(level,at,BRICK,FLAGS);
         }
         for(BlockPos pocket:floodAir(base)){
             for(int x=0;x<=1;x++)for(int z=0;z<=1;z++)for(int y=-1;y<=5;y++)BuildBlocks.set(level,pocket.offset(x,y,z),y<2?Blocks.WATER.defaultBlockState():Blocks.AIR.defaultBlockState(),FLAGS);
             LabyrinthBuilder.hangLantern(level,pocket.above(5),true);
         }
-        LabyrinthBuilder.entrance(level, base, WALL, FLOOR, CEILING);
+        LabyrinthBuilder.entrance(level, base, BRICK, FLAG, BRICK);
         LabyrinthBuilder.doors(level, base, LabyrinthPlace.FLOODED_PASSAGE);
-        BuildBlocks.set(level, base.offset(0, -1, -28), FLOOR, FLAGS);
+        BuildBlocks.set(level, base.offset(0, -1, -28), FLAG, FLAGS);
         ScenePlaytestRepairs.flooded(level,base);
+        StoneFinish.finish(level, base, LabyrinthPlace.FLOODED_PASSAGE);
         var d=LabyrinthData.get(level.getServer());var state=d.state("water_trial_0427");state.putBoolean(Long.toString(base.asLong()),true);d.setState("water_trial_0427",state);
     }
     public static List<BlockPos> floodAir(BlockPos base){return List.of(base.offset(-6,0,-24),base.offset(0,0,-14),base.offset(6,0,-17));}
@@ -113,7 +122,7 @@ public final class LabyrinthHazards {
     }
 
     public static void buildFracturedWalkway(ServerLevel level, BlockPos base) {
-        LabyrinthBuilder.room(level, base, -3, 3, 10, -27, -1, WALL, FLOOR, CEILING);
+        LabyrinthBuilder.room(level, base, -3, 3, 10, -27, -1, BRICK, FLAG, BRICK);
         for (int step = 0; step <= 6; step++) {
             int z = -2 - step;
             for (int x = -1; x <= 1; x++) {
@@ -143,8 +152,11 @@ public final class LabyrinthHazards {
         }
         LabyrinthBuilder.hangLantern(level, base.offset(0, 10, -10), true);
         LabyrinthBuilder.hangLantern(level, base.offset(0, 10, -22), true);
-        LabyrinthBuilder.entrance(level, base, WALL, FLOOR, CEILING);
+        LabyrinthBuilder.entrance(level, base, BRICK, FLAG, BRICK);
         LabyrinthBuilder.doors(level, base, LabyrinthPlace.FRACTURED_WALKWAY);
+        // Its ceiling is a block over the top of its box.
+        var box = LabyrinthPlace.FRACTURED_WALKWAY.room();
+        StoneFinish.finish(level, base, new BoundingBox(box.minX(), box.minY(), box.minZ(), box.maxX(), 11, box.maxZ()));
     }
 
     public static void buildCompressionPassage(ServerLevel level, BlockPos base) {
@@ -153,6 +165,7 @@ public final class LabyrinthHazards {
         LabyrinthBuilder.hangLantern(level, base.offset(0, 3, -26), true);
         LabyrinthBuilder.entrance(level, base, WALL, FLOOR, CEILING);
         LabyrinthBuilder.doors(level, base, LabyrinthPlace.COMPRESSION_PASSAGE);
+        PaintFinish.finish(level, base, LabyrinthPlace.COMPRESSION_PASSAGE);
     }
 
     // ---------------------------------------------------------------------
@@ -165,6 +178,7 @@ public final class LabyrinthHazards {
         }
         LabyrinthBuilder.entrance(level, base, WALL, FLOOR, CEILING);
         LabyrinthBuilder.doors(level, base, LabyrinthPlace.FALSE_DISTANCE);
+        PaintFinish.finish(level, base, LabyrinthPlace.FALSE_DISTANCE);
     }
 
     public static void buildLightSink(ServerLevel level, BlockPos base) {
@@ -175,6 +189,7 @@ public final class LabyrinthHazards {
         // There is deliberately no authored light in this room.
         LabyrinthBuilder.entrance(level, base, sinkWall, sinkFloor, sinkCeiling);
         LabyrinthBuilder.doors(level, base, LabyrinthPlace.LIGHT_SINK);
+        PaintFinish.finish(level, base, LabyrinthPlace.LIGHT_SINK);
     }
 
     public static void buildMovingThreshold(ServerLevel level, BlockPos base) {
@@ -184,18 +199,26 @@ public final class LabyrinthHazards {
         LabyrinthBuilder.placeDoor(level, base.offset(0, 0, 1), Direction.SOUTH);
         LabyrinthBuilder.placeDoor(level, base.offset(MOVING_DOORS[0]), MOVING_FACING[0]);
         LabyrinthBuilder.sill(level, base.offset(MOVING_DOORS[0]), MOVING_FACING[0]);
+        PaintFinish.finish(level, base, LabyrinthPlace.MOVING_THRESHOLD);
     }
 
     public static void buildDuplicatePassage(ServerLevel level, BlockPos base) {
         LabyrinthBuilder.room(level, base, -7, 7, 4, -14, -1, WALL, FLOOR, CEILING);
         LabyrinthBuilder.hangLantern(level, base.offset(0, 4, -7), true);
-        // Three identical benches make the room readable as deliberately
-        // symmetrical rather than merely unfinished.
-        level.setBlock(base.offset(0, 0, -11), LabyrinthBuilder.stairs(Blocks.STONE_STAIRS, Direction.NORTH), FLAGS);
-        level.setBlock(base.offset(-5, 0, -8), LabyrinthBuilder.stairs(Blocks.STONE_STAIRS, Direction.WEST), FLAGS);
-        level.setBlock(base.offset(5, 0, -8), LabyrinthBuilder.stairs(Blocks.STONE_STAIRS, Direction.EAST), FLAGS);
         LabyrinthBuilder.entrance(level, base, WALL, FLOOR, CEILING);
         LabyrinthBuilder.doors(level, base, LabyrinthPlace.DUPLICATE_PASSAGE);
+        PaintFinish.finish(level, base, LabyrinthPlace.DUPLICATE_PASSAGE);
+        // By each of the three doors, on the same side of it, the same bench under the same row of hooks (0.4.839: three stone steps had stood for the benches,
+        // out in the middle of the floor).
+        for (var door : new Direction[] {Direction.SOUTH, Direction.EAST, Direction.WEST}) for (int along = 2; along <= 3; along++) {
+            var at = switch (door) {
+                case SOUTH -> new BlockPos(-along, 0, -14);
+                case EAST -> new BlockPos(-7, 0, -8 + along);
+                default -> new BlockPos(7, 0, -8 - along);
+            };
+            BuildBlocks.set(level, base.offset(at), HallFurnitureBlock.state(HallFurnitureBlock.Kind.SHOE_BENCH, door, 0), FLAGS);
+            BuildBlocks.set(level, base.offset(at.above()), HallFurnitureBlock.state(HallFurnitureBlock.Kind.COAT_HOOKS, door, 0), FLAGS);
+        }
     }
 
     public static void buildGravityDrift(ServerLevel level, BlockPos base) {
@@ -232,6 +255,7 @@ public final class LabyrinthHazards {
         }
         LabyrinthBuilder.entrance(level, base, WALL, FLOOR, CEILING);
         LabyrinthBuilder.doors(level, base, LabyrinthPlace.GRAVITY_DRIFT);
+        PaintFinish.finish(level, base, LabyrinthPlace.GRAVITY_DRIFT);
     }
 
     // ---------------------------------------------------------------------
@@ -295,13 +319,9 @@ public final class LabyrinthHazards {
                 FALSE_DISTANCE_LAPS.put(id, laps + 1);
                 FALSE_DISTANCE_COOLDOWN.put(id, now + 30L);
                 player.causeFoodExhaustion(0.6F);
-                player.connection.teleport(
-                        base.getX() + 0.5D,
-                        player.getY(),
-                        base.getZ() - 8.5D,
-                        player.getYRot(),
-                        player.getXRot()
-                );
+                // 0.4.839: by as much as the lamps and the marks on the walls repeat, and at the pace whoever is walking has: only the far door is farther off
+                // again. It had set them down in the middle of the hall, standing, with the lamps in other places.
+                HouseInternalTeleport.translate(player, 0.0D, 0.0D, FALSE_DISTANCE_REPEATS);
             }
         }
     }
@@ -413,8 +433,8 @@ public final class LabyrinthHazards {
 
     private static void moveThreshold(ServerLevel level, BlockPos base, int next) {
         BlockPos old = base.offset(MOVING_DOORS[movingDoorIndex]);
-        level.setBlock(old, WALL, FLAGS);
-        level.setBlock(old.above(), WALL, FLAGS);
+        level.setBlock(old, wall(level, base, old, old.above(2)), FLAGS);
+        level.setBlock(old.above(), wall(level, base, old.above(), old.above(2)), FLAGS);
 
         movingDoorIndex = next;
         LabyrinthBuilder.placeDoor(level, base.offset(MOVING_DOORS[next]), MOVING_FACING[next]);
@@ -489,6 +509,11 @@ public final class LabyrinthHazards {
         }
     }
 
+    /** The wall at a cell as its room has it at another: painted since 0.4.839, plain in a House built before. */
+    private static BlockState wall(ServerLevel level, BlockPos base, BlockPos at, BlockPos other) {
+        return PaintFinish.is(level.getBlockState(other)) ? PaintFinish.wallAt(base, at) : WALL;
+    }
+
     private static void closeLayer(ServerLevel level, BlockPos base, List<ServerPlayer> players, long now, int side) {
         for (int z = COMPRESSION_START_Z; z >= COMPRESSION_END_Z; z--) {
             for (int x : new int[] {-side, side}) {
@@ -499,8 +524,9 @@ public final class LabyrinthHazards {
                         pressure(caught, level, base, now);
                         continue;
                     }
-                    if (!level.getBlockState(pos).is(WALL.getBlock())) {
-                        level.setBlock(pos, WALL, FLAGS);
+                    BlockState wall = wall(level, base, pos, base.offset(3, y, z));
+                    if (!level.getBlockState(pos).equals(wall)) {
+                        level.setBlock(pos, wall, FLAGS);
                     }
                 }
             }

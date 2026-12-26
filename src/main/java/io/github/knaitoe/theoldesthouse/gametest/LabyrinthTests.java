@@ -10,6 +10,7 @@ import io.github.knaitoe.theoldesthouse.labyrinth.NovelRooms;
 import io.github.knaitoe.theoldesthouse.labyrinth.FinaleArchitecture;
 import io.github.knaitoe.theoldesthouse.labyrinth.Growl;
 import io.github.knaitoe.theoldesthouse.labyrinth.StanleyBlock;
+import io.github.knaitoe.theoldesthouse.labyrinth.StoneFinish;
 import io.github.knaitoe.theoldesthouse.labyrinth.HideAndClap;
 import io.github.knaitoe.theoldesthouse.labyrinth.HarriganPhoneItem;
 import io.github.knaitoe.theoldesthouse.labyrinth.HarriganVignette;
@@ -610,7 +611,7 @@ public final class LabyrinthTests {
         LabyrinthHazards.buildFracturedWalkway(level, broken);
         helper.assertTrue(level.getBlockState(broken.offset(0, 6, -13)).isAir(),
                 "the elevated span is visibly broken");
-        helper.assertTrue(level.getBlockState(broken.offset(0, -1, -13)).is(Blocks.SMOOTH_STONE),
+        helper.assertTrue(StoneFinish.is(level.getBlockState(broken.offset(0, -1, -13))),
                 "missing the span lands on a real lower floor instead of a death void");
         helper.assertTrue(level.getBlockState(broken.offset(2, 0, -19)).getBlock() instanceof StairBlock,
                 "the lower route has stairs back to the upper level");

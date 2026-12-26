@@ -109,6 +109,35 @@ public final class HazardVarietyTests {
             h.succeed();});
     }
     @AfterBatch(batch="hazard_paint") public static void paintDone(ServerLevel level){close();}
+    /** 0.4.839: the House's first eight halls of the kind had stood in plain gray boxes. Six are painted now and two are of stone, and so are the walls that move in them. */
+    @GameTest(template="empty",batch="hazard_first",timeoutTicks=4800) public static void theFirstEightAreFinishedAndSoAreTheWallsThatMoveInThem(GameTestHelper h){
+        var f=new Fixture(h);active=f;var server=f.level.getServer();
+        var halls=List.of(LabyrinthPlace.FLOODED_PASSAGE,LabyrinthPlace.FRACTURED_WALKWAY,LabyrinthPlace.COMPRESSION_PASSAGE,LabyrinthPlace.FALSE_DISTANCE,LabyrinthPlace.LIGHT_SINK,LabyrinthPlace.MOVING_THRESHOLD,LabyrinthPlace.DUPLICATE_PASSAGE,LabyrinthPlace.GRAVITY_DRIFT);
+        var plain=Set.of(Blocks.LIGHT_GRAY_TERRACOTTA,Blocks.GRAY_TERRACOTTA,Blocks.WHITE_TERRACOTTA,Blocks.SMOOTH_STONE,Blocks.STONE,Blocks.STONE_BRICKS,Blocks.MOSSY_STONE_BRICKS,Blocks.POLISHED_ANDESITE);
+        for(var p:halls){f.built.add(p);var r=LabyrinthPlaces.placeBounds(f.origin,p);f.chunks.hold(f.level,new AABB(r.minX(),r.minY(),r.minZ(),r.maxX()+1,r.maxY()+2,r.maxZ()+1));}
+        var p=NativeTestPlayers.survival(h,"first_hazards");f.players.add(p);p.setNoGravity(true);
+        var door=f.base(LabyrinthPlace.MOVING_THRESHOLD);var squeeze=f.base(LabyrinthPlace.COMPRESSION_PASSAGE);var far=f.base(LabyrinthPlace.FALSE_DISTANCE);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the eight halls are resident"))
+            .thenExecute(()->{var bare=new ArrayList<String>();
+                for(var place:halls){h.assertTrue(LabyrinthBuilder.buildOne(server,place),"the House builds "+place);var b=f.base(place);var r=place.room();
+                    for(var at:BlockPos.betweenClosed(b.offset(r.minX(),r.minY(),r.minZ()),b.offset(r.maxX(),r.maxY(),-1))){var s=f.level.getBlockState(at);if(!s.isAir()&&!s.is(Blocks.WATER))continue;
+                        for(var side:Direction.values()){var n=at.relative(side);if(n.getZ()<=b.getZ()&&plain.contains(f.level.getBlockState(n).getBlock())){bare.add(place.id()+" "+n.subtract(b).toShortString()+" "+f.level.getBlockState(n).getBlock().getDescriptionId());}}}}
+                h.assertTrue(bare.isEmpty(),bare.size()+" plain faces are left: "+bare.stream().distinct().limit(8).toList());
+                for(int x:new int[]{-2,2})for(int y=0;y<=3;y++)for(int z=-31;z<=-19;z++)h.assertTrue(f.level.getBlockState(far.offset(x,y,z)).equals(f.level.getBlockState(far.offset(x,y,z+18))),"the false distance looks the same eighteen blocks on, at "+x+","+y+","+z);
+            }).thenIdle(1)
+            // Nobody looks at the door at the end of the room, nor at the one it goes to.
+            .thenExecute(()->f.at(p,LabyrinthPlace.MOVING_THRESHOLD,.5,0,-2.5))
+            .thenWaitUntil(()->h.assertTrue(!(f.level.getBlockState(door.offset(0,0,-15)).getBlock() instanceof DoorBlock),"the door moves while nobody looks"))
+            .thenExecute(()->h.assertTrue(f.level.getBlockState(door.offset(0,0,-15)).is(HallRegistry.paint("dado"))&&PaintFinish.is(f.level.getBlockState(door.offset(0,1,-15))),"and leaves the painted wall behind: "+f.level.getBlockState(door.offset(0,0,-15)))).thenIdle(1)
+            .thenExecute(()->f.at(p,LabyrinthPlace.COMPRESSION_PASSAGE,.5,0,-8.5))
+            .thenWaitUntil(()->h.assertTrue(!f.level.getBlockState(squeeze.offset(1,1,-14)).isAir()&&!f.level.getBlockState(squeeze.offset(-2,1,-14)).isAir(),"the walls close in"))
+            .thenExecute(()->{for(int x:new int[]{-2,-1,1,2})for(int y=0;y<=2;y++){var s=f.level.getBlockState(squeeze.offset(x,y,-14));h.assertTrue(y==0?s.is(HallRegistry.paint("dado")):PaintFinish.is(s),"what closes in is the same wall: "+x+","+y+" "+s);}}).thenIdle(1)
+            .thenExecute(()->f.at(p,LabyrinthPlace.FALSE_DISTANCE,.8,0,-24.3))
+            .thenWaitUntil(()->h.assertTrue(p.getZ()>far.getZ()-20,"the far door is farther off again"))
+            .thenExecute(()->h.assertTrue(Math.abs(p.getZ()-(far.getZ()-6.3))<.01&&Math.abs(p.getX()-(far.getX()+.8))<.01,"by eighteen blocks, and not to one side: "+p.position().subtract(Vec3.atLowerCornerOf(far)))).thenIdle(1)
+            .thenSucceed();
+    }
+    @AfterBatch(batch="hazard_first") public static void firstDone(ServerLevel level){close();}
     /** 0.4.836: whoever walked down it lost a quarter of their pace to it: every pull had taken the step they were making. */
     @GameTest(template="empty",batch="hazard_drift",timeoutTicks=2400) public static void theHallThatPullsSidewaysLeavesAReaderTheirOwnSteps(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.GRAVITY_DRIFT;f.built.add(place);var hall=LabyrinthPlaces.placeBounds(f.origin,place);var p=NativeTestPlayers.survival(h,"drift_walker");f.players.add(p);

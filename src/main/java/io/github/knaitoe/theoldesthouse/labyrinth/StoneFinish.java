@@ -31,8 +31,8 @@ public final class StoneFinish {
     /** Any of the stone halls' own surfaces. */
     public static boolean is(BlockState s){return HallRegistry.isStone(s);}
 
-    public static void finish(ServerLevel l,BlockPos b,LabyrinthPlace p){
-        var box=p.room();
+    public static void finish(ServerLevel l,BlockPos b,LabyrinthPlace p){finish(l,b,p.room());}
+    static void finish(ServerLevel l,BlockPos b,net.minecraft.world.level.levelgen.structure.BoundingBox box){
         // Floors first, so a wall's foot is judged against the finished floor beside it.
         for(int x=box.minX();x<=box.maxX();x++)for(int z=box.minZ();z<=box.maxZ();z++)for(int y=box.minY();y<=box.maxY();y++){
             var at=b.offset(x,y,z);var s=BuildBlocks.state(l,at);
