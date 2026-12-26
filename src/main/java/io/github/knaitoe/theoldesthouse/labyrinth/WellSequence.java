@@ -18,7 +18,9 @@ public final class WellSequence {
     public static float depth(double relativeY){return net.minecraft.util.Mth.clamp((float)(-relativeY/12),0,1);}
     public static float darkness(float occupiedTicks){float t=net.minecraft.util.Mth.clamp((occupiedTicks-DARK_START)/(DARK_END-DARK_START),0,1);return t*t*(3-2*t);}
     public static void tick(MinecraftServer server,BlockPos b){
-        var level=server.getLevel(HouseDimensions.OUTSIDE);if(level==null||!Chunks.column(level,b.offset(NovelRooms.WELL)))return;
+        var level=server.getLevel(HouseDimensions.OUTSIDE);var at=b.offset(NovelRooms.WELL);
+        // The lid, the cell over the next row that is looked at below, and what a change of either touches: by where the House stands, one chunk or as many as four.
+        if(level==null||!Chunks.all(level,new AABB(at).inflate(2)))return;
         boolean occupied=false,waiting=false,finishedAtMouth=false;
         var data=LabyrinthData.get(server);
         for(var p:level.players()){
@@ -27,7 +29,6 @@ public final class WellSequence {
             waiting|=own.getBoolean("WellEntered")&&own.getInt("WellTicks")<NovelVignettes.WELL_WAIT;
             finishedAtMouth|=own.getInt("WellTicks")>=NovelVignettes.WELL_WAIT&&p.getY()>=b.getY()-2.5;
         }
-        var at=b.offset(NovelRooms.WELL);
         if(level.getBlockEntity(at) instanceof WellCoverBlockEntity lid){
             // No occupants: preserve the physical position, with no offline catch-up.
             lid.advance(occupied,waiting&&!finishedAtMouth);

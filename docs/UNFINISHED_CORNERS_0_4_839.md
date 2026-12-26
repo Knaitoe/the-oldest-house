@@ -117,3 +117,7 @@ an older station, the shops' back doors, the cinema's front and the light under 
 The lake house furnishes a house anew that has stood since before 0.4.830, by a clock of its own. It did so where no house stood at all, too, which only a test
 can come across: whenever the ground for the rules above was long in coming, a house was laid in the empty air meanwhile, and the water of its rooms ran out
 from under it. It looks for the house's floor first now, and the rules clear all the ground they look at before they build on it.
+
+The barn's well has a lid that the server's clock looks after. It asked whether the lid's own chunk was there, and then read a cell over the next row as well. For
+about one House in sixteen, by where it stands, that row lies in the chunk beside it, and while that chunk was still being made the whole server waited for it.
+The clock asks for all of the ground it reads now, and a case holds the one chunk without the other.

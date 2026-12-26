@@ -95,6 +95,21 @@ public final class GroundAskedForTests {
             source.removeRegionTicket(ASKED,door,0,door);
         });
     }
+    /**
+     * 0.4.839: by where the House stands, the lid of the barn's well can be the first row of its chunk, and the dark that once hung over the next row is then
+     * looked for in the chunk beside it. With the one there and the other only asked for, every tick stopped the server.
+     */
+    @GameTest(template="empty",batch="ground_by_the_well",timeoutTicks=2400) public static void theWellAsksForBothChunksItReads(GameTestHelper h){
+        var server=h.getLevel().getServer();var out=HouseTestLevel.get(server,HouseDimensions.OUTSIDE);var source=out.getChunkSource();
+        // Its lid at the north edge of a chunk, in ground no other case has stood on.
+        var lid=new BlockPos(226008,LabyrinthPlaces.base(new BlockPos(0,80,0),LabyrinthPlace.BARN_WELL).getY(),226000);var base=lid.subtract(NovelRooms.WELL);var here=new ChunkPos(lid);var next=new ChunkPos(here.x,here.z-1);
+        source.addRegionTicket(ASKED,here,0,here);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(source.getChunkNow(here.x,here.z)!=null,"the chunk the lid stands in is there")).thenExecute(()->{
+            try{h.assertTrue(source.getChunkNow(next.x,next.z)==null,"and the next is not");WellSequence.tick(server,base);
+                h.assertTrue(source.getChunkNow(next.x,next.z)==null,"nor is it made on the spot to look at the well");}
+            finally{source.removeRegionTicket(ASKED,here,0,here);}
+        }).thenSucceed();
+    }
     /** The order in which a place's ground comes in, a chunk at a time, while the server's tick runs; empty when none of it has come. */
     private interface Coming{List<ChunkPos> order(ServerLevel l,BlockPos base,List<ChunkPos> ground);}
     private static void look(GameTestHelper h,int at,Coming coming){

@@ -194,7 +194,9 @@ public final class LakeHouseRoomsTests {
         f.ready(()->{
             BlockPos.betweenClosedStream(ground).forEach(at->f.out.setBlock(at,Blocks.AIR.defaultBlockState(),18));
             h.runAfterDelay(100,()->{
-                var laid=BlockPos.betweenClosedStream(ground).filter(at->!f.out.getBlockState(at).isAir()).map(at->at.subtract(b).toShortString()).limit(4).toList();
+                // The lake runs back into the pit from its rim, sooner or later by how the server's ground came in; whatever else lies there only a house can have brought.
+                var laid=BlockPos.betweenClosedStream(ground).filter(at->!f.out.getBlockState(at).isAir()&&!f.out.getBlockState(at).is(Blocks.WATER))
+                    .map(at->at.subtract(b).toShortString()+" "+f.out.getBlockState(at).getBlock().getDescriptionId()).limit(4).toList();
                 h.assertTrue(laid.isEmpty(),"nothing is laid where the house was taken away: "+laid);h.succeed();
             });
         });
