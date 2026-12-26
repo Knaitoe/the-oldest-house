@@ -17,6 +17,7 @@ from pathlib import Path
 import argparse
 import json
 import flicker
+import looks
 import math
 import random
 from PIL import Image
@@ -97,14 +98,24 @@ def snow():
     return im
 
 
-def ice():
-    im = new('#8fb8d8', 40905, 4); rnd = random.Random(40906)
-    for _ in range(4):
-        x, y = rnd.randrange(16), rnd.randrange(16)
-        for i in range(rnd.randint(3, 7)):
-            dot(im, (x + i) % 16, (y + i // 2) % 16, '#c6def0')
-    for _ in range(6):
-        dot(im, rnd.randrange(16), rnd.randrange(16), '#6f9cc2')
+def ice(look=0):
+    """Blue ice swept bare. The plain look is only the ice; further looks have a pale fracture down in it, a string of trapped bubbles, or a place where one
+    sees deeper."""
+    im = new('#8fb8d8', 40905 + 40 * look, 3)
+    if look == 1:
+        for way in ([(2, 12), (6, 9), (9, 4), (13, 2)], [(6, 9), (11, 12)]):
+            for (x0, y0), (x1, y1) in zip(way, way[1:]):
+                n = max(abs(x1 - x0), abs(y1 - y0))
+                for i in range(n + 1):
+                    dot(im, round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n), '#bcd8ec')
+    elif look == 2:
+        # One bubble as wide as a thumb, the rest small, risen in a loose string.
+        for x, y, c in ((9, 4, '#b4d2e8'), (10, 4, '#c6def0'), (9, 5, '#7fa9ca'), (10, 5, '#a2c5e0'), (6, 7, '#bcd8ec'), (8, 9, '#b0cfe6'), (5, 11, '#bcd8ec'), (6, 13, '#a9cbe4')):
+            dot(im, x, y, c)
+    elif look == 3:
+        for y, (x0, x1) in enumerate(((6, 9), (4, 11), (3, 12), (3, 13), (4, 13), (5, 12), (7, 10)), 4):
+            for x in range(x0, x1):
+                dot(im, x, y, '#88b2d3' if x in (x0, x1 - 1) or y in (4, 10) else '#80abcd')
     return im
 
 
@@ -1239,6 +1250,8 @@ def main():
     check.add_argument('--check', action='store_true')
     check = check.parse_args().check
     images, data = textures(), files()
+    looks.looks(images, data, 'city_ice', 'block/city_ice', 14, [(ice(1), 2), (ice(2), 1), (ice(3), 2)], looks.EVERY_WAY)
+    looks.looks(images, data, 'city_snow', 'block/city_snow', 1, [], looks.EVERY_WAY)
     models = {**fitting_models(), **mural_models()}
     for kind in KINDS:
         for stage in range(STAGES.get(kind, 1)):

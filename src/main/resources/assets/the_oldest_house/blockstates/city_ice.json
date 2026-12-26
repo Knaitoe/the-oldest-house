@@ -1,7 +1,82 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/city_ice"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/city_ice",
+        "weight": 14
+      },
+      {
+        "model": "the_oldest_house:block/city_ice",
+        "y": 90,
+        "weight": 14
+      },
+      {
+        "model": "the_oldest_house:block/city_ice",
+        "y": 180,
+        "weight": 14
+      },
+      {
+        "model": "the_oldest_house:block/city_ice",
+        "y": 270,
+        "weight": 14
+      },
+      {
+        "model": "the_oldest_house:block/city_ice_1",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/city_ice_1",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/city_ice_1",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/city_ice_1",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/city_ice_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/city_ice_2",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/city_ice_2",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/city_ice_2",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/city_ice_3",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/city_ice_3",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/city_ice_3",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/city_ice_3",
+        "y": 270,
+        "weight": 2
+      }
+    ]
   }
 }

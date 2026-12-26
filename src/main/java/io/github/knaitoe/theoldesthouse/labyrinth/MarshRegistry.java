@@ -28,6 +28,9 @@ public final class MarshRegistry {
     public static Block material(String name){var block=MATERIALS.get(name);if(block==null)throw new IllegalArgumentException(name);return block.get();}
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<MarshBlock>> FITTING_TYPE=CODECS.register("marsh_fitting",()->MarshBlock.CODEC);
     public static final DeferredBlock<MarshBlock> FITTING=BLOCKS.registerBlock("marsh_fitting",MarshBlock::new,fixed(Blocks.OAK_PLANKS).noOcclusion().lightLevel(MarshBlock::light));
+    /** The farmhouse's outer walls downstairs: clapboard outside, the wallpaper on the side it faces. */
+    public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<LinedWallBlock>> LINED_TYPE=CODECS.register("marsh_lined",()->LinedWallBlock.CODEC);
+    public static final DeferredBlock<LinedWallBlock> LINED=BLOCKS.registerBlock("marsh_lined",LinedWallBlock::new,fixed(Blocks.BIRCH_PLANKS));
     /** Corinne's car keys on their fob, off the side by the butcher's block. They never leave the farm. */
     public static final DeferredItem<Item> KEYS=ITEMS.registerSimpleItem("marsh_keys",new Item.Properties().stacksTo(1));
     /** The Marsh dinner bell's clapper: the supper's keepsake. Carried, it leans the dealing toward the outside. */

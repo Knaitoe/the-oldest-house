@@ -1,7 +1,7 @@
 """The Supper (0.4.348): the Marsh farmhouse at the end of the corn maze, at dusk.
 
 Draws, in native Minecraft pixels from fixed seeds: three materials (the dining room's faded wallpaper, the farmhouse's worn floor
-boards, and the kitchen's checked linoleum), and every fitting of the marsh_fitting block, its models facing north and turned by its
+boards, and the kitchen's checked linoleum), the outer wall with that paper on its one side and clapboard on the others (0.4.839), and every fitting of the marsh_fitting block, its models facing north and turned by its
 facing: the coir doormat at the top of the porch steps; a set of car keys on their fob; a coat on the hook by the door, and the same
 coat over the back of a kitchen chair; the porch light, lit and dark; an upstairs window, lit behind its curtains and dark; the bread
 board with its loaf; the roast under its cover and carved; the butcher's block; the dinner bell in its yoke; and the supper card
@@ -12,6 +12,7 @@ from pathlib import Path
 import argparse
 import json
 import flicker
+import looks
 import random
 from PIL import Image
 
@@ -74,8 +75,9 @@ def wallpaper():
     return im
 
 
-def boards():
-    # Wide farmhouse boards, worn paler down the middle where people walk, nail heads at the ends.
+def boards(look=0):
+    # Wide farmhouse boards, worn paler down the middle where people walk. The plain look has no end in it; in the others a board ends, with a nail
+    # either side of the joint, or has a knot.
     base = '#9a7448'
     im = new(base=base, seed=3481, spread=4); rnd = random.Random(3482)
     for y in (4, 9, 15):
@@ -86,25 +88,41 @@ def boards():
             for x in range(5, 11):
                 if rnd.random() < .5:
                     dot(im, x, y, shade(base, 8)[:3])
-        x = (3, 12, 7)[row]
-        dot(im, x, y0 + 1, '#4a3a2a')
     for _ in range(9):
         y = rnd.randrange(16)
         if y not in (4, 9, 15):
             x = rnd.randrange(15)
-            dot(im, x, y, shade(base, -14)[:3]); dot(im, x + 1, y, shade(base, -14)[:3])
+            dot(im, x, y, shade(base, -8)[:3]); dot(im, x + 1, y, shade(base, -8)[:3])
+    if look in (1, 2):
+        x, y0, y1 = ((6, 5, 9), (11, 10, 15))[look - 1]
+        for y in range(y0, y1):
+            dot(im, x, y, shade(base, -34)[:3])
+        for nail in (x - 2, x + 2):
+            dot(im, nail, (y0 + y1) // 2, '#4a3a2a')
+    elif look == 3:
+        for x, y, k in ((9, 1, -22), (10, 1, -30), (11, 1, -22), (9, 2, -30), (10, 2, -44), (11, 2, -30), (8, 2, -14), (12, 1, -14)):
+            dot(im, x, y, shade(base, k)[:3])
     return im
 
 
-def linoleum():
-    # Kitchen linoleum in a check, scuffed grey along the run from the cooker to the sink.
+def linoleum(look=0):
+    # Kitchen linoleum in a check, its colors a little uneven with wear. The plain look has no mark; in one a chair has been dragged, in the other a heel
+    # has turned.
     im = Image.new('RGBA', (16, 16)); px = im.load(); rnd = random.Random(3483)
     for y in range(16):
         for x in range(16):
             dark = ((x // 4) + (y // 4)) % 2 == 0
             px[x, y] = shade('#5e6a62' if dark else '#d4ccb4', rnd.randint(-4, 4))
-    for _ in range(12):
-        dot(im, rnd.randrange(16), rnd.randrange(16), '#8a8478')
+    def worn(x, y, much):
+        r, g, b = px[x, y][:3]; to = rgb('#8a8478')
+        px[x, y] = tuple(round(c + (t - c) * much) for c, t in zip((r, g, b), to)) + (255,)
+    if look == 1:
+        for i in range(9):
+            worn(3 + i, 10 - i // 2, .75 if 1 < i < 7 else .4)
+            worn(3 + i, 11 - i // 2, .3)
+    elif look == 2:
+        for x, y, much in ((10, 4, .5), (11, 5, .8), (11, 6, .8), (10, 7, .8), (9, 8, .5), (8, 8, .3)):
+            worn(x, y, much)
     return im
 
 
@@ -512,7 +530,7 @@ UNTURNED = {'table': lambda facing: 'table', 'table_edge': lambda facing: f'tabl
 STAGES = {'coat': 2, 'porch_light': 2, 'window': 2, 'roast': 2}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 MAX_STAGE = 2
-NAMES = {'marsh_fitting': 'Farmhouse Fitting', 'marsh_wallpaper': 'Faded Wallpaper', 'marsh_boards': 'Farmhouse Boards', 'marsh_linoleum': 'Kitchen Linoleum'}
+NAMES = {'marsh_fitting': 'Farmhouse Fitting', 'marsh_wallpaper': 'Faded Wallpaper', 'marsh_boards': 'Farmhouse Boards', 'marsh_linoleum': 'Kitchen Linoleum', 'marsh_lined': 'Papered Clapboard'}
 ITEM_NAMES = {'item.the_oldest_house.marsh_keys': 'Car Keys on a Fob', 'item.the_oldest_house.marsh_clapper': 'Dinner Bell Clapper'}
 
 
@@ -521,6 +539,9 @@ def files():
     for name in materials():
         out[f'models/block/marsh_{name}.json'] = {'parent': 'minecraft:block/cube_all', 'textures': {'all': NS + f'block/marsh_{name}'}}
         out[f'blockstates/marsh_{name}.json'] = {'variants': {'': {'model': NS + f'block/marsh_{name}'}}}
+    board, paper = NS + 'block/yard_clapboard', NS + 'block/marsh_wallpaper'
+    out['models/block/marsh_lined.json'] = {'parent': 'minecraft:block/cube', 'textures': {**{k: board for k in ('particle', 'south', 'east', 'west', 'up', 'down')}, 'north': paper}}
+    out['blockstates/marsh_lined.json'] = {'variants': {f'facing={f}': {'model': NS + 'block/marsh_lined', **({'y': y} if y else {})} for f, y in FACING_Y.items()}}
     for key, obj in fitting_models().items():
         out[f'models/block/marsh/{key}.json'] = obj
     variants = {}
@@ -545,6 +566,9 @@ def main():
     check.add_argument('--check', action='store_true')
     check = check.parse_args().check
     images, data = textures(), files()
+    looks.looks(images, data, 'marsh_boards', 'block/marsh_boards', 12, [(boards(1), 2), (boards(2), 2), (boards(3), 1)])
+    # Turned a quarter the check would not meet its neighbor's, so only half turns.
+    looks.looks(images, data, 'marsh_linoleum', 'block/marsh_linoleum', 16, [(linoleum(1), 1), (linoleum(2), 1)], (0, 180))
     models = fitting_models()
     for kind in KINDS:
         for stage in range(STAGES.get(kind, 1)):

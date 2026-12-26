@@ -17,6 +17,7 @@ from pathlib import Path
 import argparse
 import json
 import flicker
+import looks
 import random
 from PIL import Image
 
@@ -96,14 +97,15 @@ def asphalt_edge():
     return im
 
 
-def salt():
-    """The salt flat: bleached white, a net of grey cracks."""
-    im = new(base=SALT, seed=21, spread=4); rnd = random.Random(22)
-    x, y = 0, rnd.randrange(16)
-    for _ in range(3):
-        x0, y0 = rnd.randrange(16), rnd.randrange(16)
-        for _ in range(9):
-            x1, y1 = x0 + rnd.randint(-3, 3), y0 + rnd.randint(-3, 3); line(im, x0, y0, x1, y1, '#a9aca6'); x0, y0 = x1, y1
+def salt(look=0):
+    """The salt flat, bleached white. The plain look has nothing in it but the salt; one in five has a crack across it, a crack that forks, or a low ridge
+    pushed up where two plates of it meet, and none of these reaches the tile's edge, so none is cut off there."""
+    im = new(base=SALT, seed=21 + 40 * look, spread=4)
+    ways = {1: [[(2, 4), (5, 5), (7, 8), (10, 9), (13, 13)]], 2: [[(3, 12), (6, 9), (7, 6), (6, 2)], [(7, 6), (10, 5), (13, 6)]], 3: [[(2, 7), (6, 6), (10, 8), (13, 7)]]}
+    for way in ways.get(look, []):
+        for (x0, y0), (x1, y1) in zip(way, way[1:]):
+            # Light catches the edge above a crack, and the top of a ridge, which has its shadow under it.
+            line(im, x0, y0 - 1, x1, y1 - 1, '#ecefea'); line(im, x0, y0, x1, y1, '#c0c3bd' if look == 3 else '#aeb1ab')
     return im
 
 
@@ -514,6 +516,7 @@ def main():
     check.add_argument('--check', action='store_true')
     check = check.parse_args().check
     images, data = textures(), files()
+    looks.looks(images, data, 'left_right_salt', 'block/left_right/salt', 16, [(salt(1), 2), (salt(2), 1), (salt(3), 2)], looks.EVERY_WAY)
     models = fitting_models()
     for kind in KINDS:
         for stage in range(STAGES.get(kind, 1)):

@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/marsh_boards"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/marsh_boards",
+        "weight": 12
+      },
+      {
+        "model": "the_oldest_house:block/marsh_boards_1",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/marsh_boards_2",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/marsh_boards_3",
+        "weight": 1
+      }
+    ]
   }
 }

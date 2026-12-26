@@ -108,6 +108,8 @@ public final class MarshSupperSite {
     private static void box(ServerLevel l,BlockPos b,int x0,int y0,int z0,int x1,int y1,int z1,BlockState s){NovelRooms.box(l,b,x0,y0,z0,x1,y1,z1,s);}
     private static BlockState mat(String name){return MarshRegistry.material(name).defaultBlockState();}
     static BlockState clapboard(){return YardRooms.mat("clapboard");}
+    /** The house's outer wall, papered on this side. */
+    static BlockState lined(Direction room){return MarshRegistry.LINED.get().defaultBlockState().setValue(LinedWallBlock.FACING,room);}
     static BlockState leaves(Block b){return b.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true);}
     static BlockState stalk(int stage,Direction f){return YardBlock.of(YardBlock.Kind.STALK,f,stage);}
     /** Standing corn, two high in the maze and three in the field round it. */
@@ -157,7 +159,7 @@ public final class MarshSupperSite {
         for(int row=0;row<MAZE_ROWS;row++)for(int col=0;col<MAZE_COLS;col++){
             boolean open=openCell(row,col);
             for(int dx=0;dx<3;dx++)for(int dz=0;dz<3;dz++){int x=MAZE_X0+3*col+dx,z=MAZE_Z0-3*row-dz;
-                if(open){set(l,b,x,-1,z,rnd.nextInt(5)==0?Blocks.COARSE_DIRT.defaultBlockState():Blocks.DIRT_PATH.defaultBlockState());for(int y=0;y<=2;y++)set(l,b,x,y,z,Blocks.AIR.defaultBlockState());}
+                if(open){set(l,b,x,-1,z,(Landscapes.patch(x,z,.2,8428)?Blocks.COARSE_DIRT:Blocks.DIRT_PATH).defaultBlockState());for(int y=0;y<=2;y++)set(l,b,x,y,z,Blocks.AIR.defaultBlockState());}
                 else corn(l,b,x,z,2,rnd);}
         }
     }
@@ -259,6 +261,11 @@ public final class MarshSupperSite {
         box(l,b,HOUSE_W+1,0,HOUSE_N+1,PARTITION_X,0,HOUSE_S-1,mat("boards"));
         box(l,b,PARTITION_X+1,0,HOUSE_N+1,HOUSE_E-1,0,HOUSE_S-1,mat("linoleum"));
         box(l,b,HOUSE_W+1,5,HOUSE_N+1,HOUSE_E-1,5,HOUSE_S-1,mat("boards"));
+        // 0.4.839: and paper all round the ground floor. Its outer walls had shown their clapboard to the rooms as well as to the yard.
+        for(int y=1;y<=4;y++){
+            for(int z=HOUSE_N+1;z<HOUSE_S;z++){set(l,b,HOUSE_W,y,z,lined(Direction.EAST));set(l,b,HOUSE_E,y,z,lined(Direction.WEST));}
+            for(int x=HOUSE_W+1;x<HOUSE_E;x++){set(l,b,x,y,HOUSE_S,lined(Direction.NORTH));set(l,b,x,y,HOUSE_N,lined(Direction.SOUTH));}
+        }
         // The partition: wallpaper on the dining room's side, with the serving hatch through it and the swing door at its north end.
         box(l,b,PARTITION_X,1,HOUSE_N+1,PARTITION_X,4,HOUSE_S-1,mat("wallpaper"));
         set(l,b,HATCH,air);
