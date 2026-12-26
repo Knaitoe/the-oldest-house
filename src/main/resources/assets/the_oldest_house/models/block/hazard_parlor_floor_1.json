@@ -1,0 +1,7 @@
+{
+  "parent": "the_oldest_house:block/hazard_parlor_floor",
+  "textures": {
+    "all": "the_oldest_house:block/hazard_parlor_floor_1",
+    "particle": "the_oldest_house:block/hazard_parlor_floor_1"
+  }
+}

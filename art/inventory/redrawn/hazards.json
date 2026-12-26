@@ -1,0 +1,68 @@
+{
+ "authorization": "Owner, 23 December 2026: \"when you come across textures like this, where the quality is out of whack with the rest of the mod/minecraft, please revise them.\"",
+ "repainted": [
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/hazard_frosted_crate.png",
+   "review_04100_sha256": "1f3b07256e7ac636c67d806d5f377052335f7342c5547bd5c84a1b967a0cff55",
+   "sha256": "3d60830d025cf2975fb1b72ae176a209d944a189a12fc8afedea267780dcca2a",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/hazard_hook.png",
+   "review_04100_sha256": "026db216e70157208e0fa2b6a0a2279aeece84958596a57a0c69b70ebeedf74d",
+   "sha256": "6bfe4442276286be0fd346f10fab7d8fce021e10f2c9807d185777dda16c0123",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/hazard_locker_wall.png",
+   "review_04100_sha256": "1a74e50804115a448947da627a75bb0c8e9c8bc2b708bc4e109e271214bba088",
+   "sha256": "a8ea3f6e72b8f25b1d780825929e9309f4fcdef6da1c50c9e0f8823143fee1bf",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/hazard_narrow_arch.png",
+   "review_04100_sha256": "3e6cbbe04382d07b25faf7a41e9983f240faf0f6b7d273dd05024fac77d3e86c",
+   "sha256": "5275c3ef305ec7fe055fe9d69318f83fc3584451485ecef7a207c27c3d77bffc",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/hazard_parlour_wall.png",
+   "review_04100_sha256": "3021732eab71b56ed35b83e85344ad547cc5d6c2257ed356fd74603cccefab35",
+   "sha256": "7bbf026e49b346540c43393633876fbb7a291bc31fc5939e2dc672b3e38caf42",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/hazard_sculk_boards.png",
+   "review_04100_sha256": "25e4be8d90f663a5378e12e92a37b73738f85bbc84c7e2d1ce1b0dbf040d02d2",
+   "sha256": "e4efef9a6d6110c5785adfad880a1859a31a56f1005db05d482a883f334f4c20",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/hazard_skirt_gap.png",
+   "review_04100_sha256": "3b494bc4c1abdea7c5123ee12e5bda54891afc61af9b73bdb4bad038c9312e72",
+   "sha256": "5275c3ef305ec7fe055fe9d69318f83fc3584451485ecef7a207c27c3d77bffc",
+   "size": [
+    16,
+    16
+   ]
+  }
+ ]
+}

@@ -48,9 +48,11 @@ public final class HazardMaps {
         for(int z=-6;z>=-38;z-=8)lamp(l,b,0,underCeiling(p),z);
     }
     public static List<BlockPos> sensors(BlockPos b){var out=new ArrayList<BlockPos>();for(int z=-5;z>=-37;z-=4)out.add(b.offset(0,-2,z));return List.copyOf(out);}
+    static final int QUIET_LAST_LAMP=-41;
     private static void quiet(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,Blocks.DARK_OAK_PLANKS.defaultBlockState());box(l,b,-3,-1,-41,3,-1,-2,HazardBlock.of(SCULK_BOARDS));
-        for(var at:sensors(b)){BuildBlocks.set(l,at,Blocks.SCULK_SENSOR.defaultBlockState(),F);BuildBlocks.set(l,at.above(),HazardBlock.of(SCULK_BOARDS),F);}
-        for(int z=-5;z>=-37;z-=6)lamp(l,b,0,underCeiling(p),z);
+        // 0.4.840: what listens under the floor has come up through the boards over it, for whoever looks where they step; and the row of lamps goes on to the far door, which had stood in the dark.
+        for(var at:sensors(b)){BuildBlocks.set(l,at,Blocks.SCULK_SENSOR.defaultBlockState(),F);BuildBlocks.set(l,at.above(),HazardBlock.of(SCULK_BOARDS).setValue(HazardBlock.STAGE,1),F);}
+        for(int z=-5;z>=QUIET_LAST_LAMP;z-=6)lamp(l,b,0,underCeiling(p),z);
     }
     private static void maze(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,HazardBlock.of(MAZE_PANEL));
         // 0.4.836: the whole hollow is filled and the maze is cut from it. It had stood in the middle of an open room, a block under the ceiling:
@@ -88,14 +90,24 @@ public final class HazardMaps {
         for(int x:new int[]{-5,5})for(int y=-2;y<=0;y++){set(l,b,x+(x<0?-1:1),y,-34,HazardBlock.of(PIT_STONE));set(l,b,x,y,-34,Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,x<0?Direction.EAST:Direction.WEST));}
         lamp(l,b,0,underCeiling(p),-10);lamp(l,b,0,underCeiling(p),-38);
     }
-    private static void nested(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,HazardBlock.of(PARLOUR_WALL));
-        for(int r=0;r<4;r++){int z=-5-r*9;set(l,b,-4,0,z,Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.WEST));set(l,b,4,0,z,Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.EAST));set(l,b,3,0,z-2,Blocks.DARK_OAK_FENCE.defaultBlockState());set(l,b,3,1,z-2,Blocks.DARK_OAK_PRESSURE_PLATE.defaultBlockState());lamp(l,b,0,underCeiling(p),z);if(r<3){int wall=z-4;box(l,b,-6,0,wall,6,underCeiling(p),wall,HazardBlock.of(PARLOUR_WALL));if(r==0)box(l,b,0,0,wall,0,1,wall,AIR);else set(l,b,0,0,wall,HazardBlock.of(NARROW_ARCH).setValue(HazardBlock.STAGE,r==2?1:0));}}
-        box(l,b,-6,0,-39,6,underCeiling(p),-39,HazardBlock.of(PARLOUR_WALL));set(l,b,0,0,-39,HazardBlock.of(SKIRT_GAP));
+    /**
+     * 0.4.840: the parlors' shell: paper over one course of paneling, a floor of boards, a plaster ceiling, and the walls from room to room at the given
+     * rows. Paper, rail and paneling had been one piece, laid from the floor up and over the ceiling, and the rooms had looked like the inside of a log cabin.
+     */
+    private static void parlors(ServerLevel l,BlockPos b,LabyrinthPlace p,int... walls){var r=p.room();var paper=HazardBlock.of(PARLOUR_WALL);room(l,b,p,paper);
+        box(l,b,r.minX()+1,-1,r.minZ()+1,r.maxX()-1,-1,-1,HazardBlock.of(PARLOR_FLOOR));box(l,b,r.minX()+1,r.maxY(),r.minZ()+1,r.maxX()-1,r.maxY(),-1,HazardBlock.of(PARLOR_CEILING));
+        for(int x:new int[]{r.minX(),r.maxX()})box(l,b,x,0,r.minZ(),x,0,0,paneling());for(int z:new int[]{r.minZ(),0})box(l,b,r.minX(),0,z,r.maxX(),0,z,paneling());
+        for(int z:walls){box(l,b,r.minX()+1,1,z,r.maxX()-1,underCeiling(p),z,paper);box(l,b,r.minX()+1,0,z,r.maxX()-1,0,z,paneling());}
+    }
+    private static BlockState paneling(){return HazardBlock.of(PARLOUR_WALL).setValue(HazardBlock.STAGE,1);}
+    private static void nested(ServerLevel l,BlockPos b,LabyrinthPlace p){parlors(l,b,p,-9,-18,-27,-39);
+        for(int r=0;r<4;r++){int z=-5-r*9;set(l,b,-4,0,z,Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.WEST));set(l,b,4,0,z,Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.EAST));set(l,b,3,0,z-2,Blocks.DARK_OAK_FENCE.defaultBlockState());set(l,b,3,1,z-2,Blocks.DARK_OAK_PRESSURE_PLATE.defaultBlockState());lamp(l,b,0,underCeiling(p),z);if(r<3){int wall=z-4;if(r==0)box(l,b,0,0,wall,0,1,wall,AIR);else set(l,b,0,0,wall,HazardBlock.of(NARROW_ARCH).setValue(HazardBlock.STAGE,r==2?1:0));}}
+        set(l,b,0,0,-39,HazardBlock.of(SKIRT_GAP));
     }
     public static BlockPos landing(int i){return new BlockPos(0,i*2,-3-i*6);}
-    private static void counting(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,HazardBlock.of(PARLOUR_WALL));
-        for(int i=0;i<=7;i++){var at=landing(i);box(l,b,-2,i*2-1,at.getZ()-2,5,i*2-1,at.getZ()+1,FLOOR);if(i>0)set(l,b,5,i*2+1,at.getZ()-1,HazardBlock.of(NUMBER_FOUR));
-            if(i<7)for(int step=1;step<=4;step++)for(int x=-1;x<=1;x++){int y=i*2+(step-1)/2;set(l,b,x,y,-3-i*6-1-step,step%2==1?Blocks.STONE_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.NORTH):Blocks.STONE_BRICKS.defaultBlockState());}}
+    private static void counting(ServerLevel l,BlockPos b,LabyrinthPlace p){parlors(l,b,p);
+        for(int i=0;i<=7;i++){var at=landing(i);box(l,b,-2,i*2-1,at.getZ()-2,5,i*2-1,at.getZ()+1,HazardBlock.of(PARLOR_FLOOR));if(i>0){box(l,b,6,i*2,at.getZ()-2,6,i*2,at.getZ()+1,paneling());set(l,b,5,i*2+1,at.getZ()-1,HazardBlock.of(NUMBER_FOUR));}
+            if(i<7)for(int step=1;step<=4;step++)for(int x=-1;x<=1;x++){int y=i*2+(step-1)/2;set(l,b,x,y,-3-i*6-1-step,step%2==1?Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.NORTH):Blocks.SPRUCE_PLANKS.defaultBlockState());}}
         for(int i:new int[]{1,3,5,7})lamp(l,b,p.room().minX()+1,i*2+2,-3-i*6);
     }
     public static List<BlockPos> cisternRoute(){return line(new int[][]{{0,-3},{0,-10},{-8,-10},{-8,-22},{8,-22},{8,-34},{0,-34},{0,-40}});}
@@ -137,9 +149,9 @@ public final class HazardMaps {
     private static void sconce(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,Blocks.GRAY_TERRACOTTA.defaultBlockState());box(l,b,-1,0,-25,1,underCeiling(p),-12,Blocks.DEEPSLATE_BRICKS.defaultBlockState());set(l,b,-8,2,-7,HazardBlock.of(SCONCE));}
     private static void threshold(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,WALL);lamp(l,b,0,underCeiling(p),-11);}
     public static int missingRoom(BlockPos b){return Math.floorMod(Long.hashCode(b.asLong()^0x534556454eL),3);}
-    private static void duplicates(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,HazardBlock.of(PARLOUR_WALL));int missing=missingRoom(b);
+    private static void duplicates(ServerLevel l,BlockPos b,LabyrinthPlace p){parlors(l,b,p,-16,-30);int missing=missingRoom(b);
         for(int i=0;i<3;i++){int z=-9-i*14;for(int x:new int[]{-4,4})set(l,b,x,0,z,Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,x<0?Direction.WEST:Direction.EAST));set(l,b,-5,0,z-3,Blocks.POTTED_FERN.defaultBlockState());if(i!=missing)set(l,b,5,0,z-4,LiteraryRegistry.PROP.get().defaultBlockState().setValue(LiteraryPropBlock.KIND,LiteraryPropBlock.Kind.CLOCK));lamp(l,b,0,underCeiling(p),z);
-            if(i<2){box(l,b,-6,0,z-7,6,underCeiling(p),z-7,HazardBlock.of(PARLOUR_WALL));box(l,b,-1,0,z-7,1,2,z-7,AIR);}}
+            if(i<2)box(l,b,-1,0,z-7,1,2,z-7,AIR);}
     }
     private static void gravity(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,HazardBlock.of(DRIFT_TILE));box(l,b,-11,-1,-26,11,-1,-3,AIR);box(l,b,-11,-2,-26,11,-2,-3,AIR);box(l,b,-11,-3,-26,11,-3,-3,FLOOR);
         box(l,b,-1,-1,-28,1,-1,-1,FLOOR);box(l,b,-11,-1,-15,11,-1,-13,FLOOR);

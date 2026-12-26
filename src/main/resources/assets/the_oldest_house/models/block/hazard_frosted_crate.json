@@ -3,7 +3,8 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "all": "the_oldest_house:block/hazard_frosted_crate",
-    "particle": "the_oldest_house:block/hazard_frosted_crate"
+    "particle": "the_oldest_house:block/hazard_frosted_crate",
+    "top": "the_oldest_house:block/hazard_frosted_crate_top"
   },
   "elements": [
     {
@@ -19,7 +20,7 @@
       ],
       "faces": {
         "down": {
-          "texture": "#all",
+          "texture": "#top",
           "uv": [
             0,
             0,
@@ -28,7 +29,7 @@
           ]
         },
         "up": {
-          "texture": "#all",
+          "texture": "#top",
           "uv": [
             0,
             0,

@@ -1,17 +1,69 @@
 {
   "variants": {
-    "kind=locker_wall,stage=0": {
-      "model": "the_oldest_house:block/hazard_locker_wall"
-    },
-    "kind=locker_wall,stage=1": {
-      "model": "the_oldest_house:block/hazard_locker_wall"
-    },
-    "kind=frosted_crate,stage=0": {
-      "model": "the_oldest_house:block/hazard_frosted_crate"
-    },
-    "kind=frosted_crate,stage=1": {
-      "model": "the_oldest_house:block/hazard_frosted_crate"
-    },
+    "kind=locker_wall,stage=0": [
+      {
+        "model": "the_oldest_house:block/hazard_locker_wall",
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/hazard_locker_wall_1",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/hazard_locker_wall_2",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/hazard_locker_wall_3",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/hazard_locker_wall_4"
+      }
+    ],
+    "kind=locker_wall,stage=1": [
+      {
+        "model": "the_oldest_house:block/hazard_locker_wall",
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/hazard_locker_wall_1",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/hazard_locker_wall_2",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/hazard_locker_wall_3",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/hazard_locker_wall_4"
+      }
+    ],
+    "kind=frosted_crate,stage=0": [
+      {
+        "model": "the_oldest_house:block/hazard_frosted_crate"
+      },
+      {
+        "model": "the_oldest_house:block/hazard_frosted_crate_1"
+      },
+      {
+        "model": "the_oldest_house:block/hazard_frosted_crate_2"
+      }
+    ],
+    "kind=frosted_crate,stage=1": [
+      {
+        "model": "the_oldest_house:block/hazard_frosted_crate"
+      },
+      {
+        "model": "the_oldest_house:block/hazard_frosted_crate_1"
+      },
+      {
+        "model": "the_oldest_house:block/hazard_frosted_crate_2"
+      }
+    ],
     "kind=compressor,stage=0": {
       "model": "the_oldest_house:block/hazard_compressor"
     },
@@ -30,24 +82,78 @@
     "kind=hook,stage=1": {
       "model": "the_oldest_house:block/hazard_hook"
     },
-    "kind=ship_plate,stage=0": {
-      "model": "the_oldest_house:block/hazard_ship_plate"
-    },
-    "kind=ship_plate,stage=1": {
-      "model": "the_oldest_house:block/hazard_ship_plate"
-    },
+    "kind=ship_plate,stage=0": [
+      {
+        "model": "the_oldest_house:block/hazard_ship_plate",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hazard_ship_plate_1",
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/hazard_ship_plate_2",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/hazard_ship_plate_3"
+      },
+      {
+        "model": "the_oldest_house:block/hazard_ship_plate_4"
+      }
+    ],
+    "kind=ship_plate,stage=1": [
+      {
+        "model": "the_oldest_house:block/hazard_ship_plate",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hazard_ship_plate_1",
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/hazard_ship_plate_2",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/hazard_ship_plate_3"
+      },
+      {
+        "model": "the_oldest_house:block/hazard_ship_plate_4"
+      }
+    ],
     "kind=rail,stage=0": {
       "model": "the_oldest_house:block/hazard_rail"
     },
     "kind=rail,stage=1": {
       "model": "the_oldest_house:block/hazard_rail"
     },
-    "kind=sculk_boards,stage=0": {
-      "model": "the_oldest_house:block/hazard_sculk_boards"
-    },
-    "kind=sculk_boards,stage=1": {
-      "model": "the_oldest_house:block/hazard_sculk_boards"
-    },
+    "kind=sculk_boards,stage=0": [
+      {
+        "model": "the_oldest_house:block/hazard_sculk_boards",
+        "weight": 10
+      },
+      {
+        "model": "the_oldest_house:block/hazard_sculk_boards_1",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/hazard_sculk_boards_2",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/hazard_sculk_boards_3",
+        "weight": 2
+      }
+    ],
+    "kind=sculk_boards,stage=1": [
+      {
+        "model": "the_oldest_house:block/hazard_sculk_boards_4"
+      },
+      {
+        "model": "the_oldest_house:block/hazard_sculk_boards_5"
+      }
+    ],
     "kind=maze_panel,stage=0": {
       "model": "the_oldest_house:block/hazard_maze_panel"
     },
@@ -66,11 +172,20 @@
     "kind=net,stage=1": {
       "model": "the_oldest_house:block/hazard_net"
     },
-    "kind=parlour_wall,stage=0": {
-      "model": "the_oldest_house:block/hazard_parlour_wall"
-    },
+    "kind=parlour_wall,stage=0": [
+      {
+        "model": "the_oldest_house:block/hazard_parlour_wall",
+        "weight": 8
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlour_wall_1"
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlour_wall_2"
+      }
+    ],
     "kind=parlour_wall,stage=1": {
-      "model": "the_oldest_house:block/hazard_parlour_wall"
+      "model": "the_oldest_house:block/hazard_parlor_dado"
     },
     "kind=narrow_arch,stage=0": {
       "model": "the_oldest_house:block/hazard_narrow_arch"
@@ -119,6 +234,136 @@
     },
     "kind=drift_tile,stage=1": {
       "model": "the_oldest_house:block/hazard_drift_tile"
-    }
+    },
+    "kind=parlor_ceiling,stage=0": [
+      {
+        "model": "the_oldest_house:block/hazard_parlor_ceiling",
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlor_ceiling_1"
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlor_ceiling_2"
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlor_ceiling",
+        "weight": 9,
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlor_ceiling_1",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlor_ceiling_2",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlor_ceiling",
+        "weight": 9,
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlor_ceiling_1",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlor_ceiling_2",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlor_ceiling",
+        "weight": 9,
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlor_ceiling_1",
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlor_ceiling_2",
+        "y": 270
+      }
+    ],
+    "kind=parlor_ceiling,stage=1": [
+      {
+        "model": "the_oldest_house:block/hazard_parlor_ceiling",
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlor_ceiling_1"
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlor_ceiling_2"
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlor_ceiling",
+        "weight": 9,
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlor_ceiling_1",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlor_ceiling_2",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlor_ceiling",
+        "weight": 9,
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlor_ceiling_1",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlor_ceiling_2",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlor_ceiling",
+        "weight": 9,
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlor_ceiling_1",
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlor_ceiling_2",
+        "y": 270
+      }
+    ],
+    "kind=parlor_floor,stage=0": [
+      {
+        "model": "the_oldest_house:block/hazard_parlor_floor"
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlor_floor_1"
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlor_floor_2"
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlor_floor_3"
+      }
+    ],
+    "kind=parlor_floor,stage=1": [
+      {
+        "model": "the_oldest_house:block/hazard_parlor_floor"
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlor_floor_1"
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlor_floor_2"
+      },
+      {
+        "model": "the_oldest_house:block/hazard_parlor_floor_3"
+      }
+    ]
   }
 }

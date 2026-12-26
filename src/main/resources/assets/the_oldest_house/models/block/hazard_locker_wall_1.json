@@ -1,0 +1,7 @@
+{
+  "parent": "the_oldest_house:block/hazard_locker_wall",
+  "textures": {
+    "all": "the_oldest_house:block/hazard_locker_wall_1",
+    "particle": "the_oldest_house:block/hazard_locker_wall_1"
+  }
+}

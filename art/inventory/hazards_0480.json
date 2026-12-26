@@ -11,7 +11,39 @@
         16,
         16
       ],
-      "sha256": "1a74e50804115a448947da627a75bb0c8e9c8bc2b708bc4e109e271214bba088"
+      "sha256": "a8ea3f6e72b8f25b1d780825929e9309f4fcdef6da1c50c9e0f8823143fee1bf"
+    },
+    {
+      "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_locker_wall_1.png",
+      "size": [
+        16,
+        16
+      ],
+      "sha256": "db727db6877f6ad4c0dc032f4ae370ff1ad1efc76985ceb1e4c76a276fd6dc24"
+    },
+    {
+      "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_locker_wall_2.png",
+      "size": [
+        16,
+        16
+      ],
+      "sha256": "cf6d34cc6547595f48ca1767242b70c0996d194dc499c4fa8d21849fb5ebd07d"
+    },
+    {
+      "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_locker_wall_3.png",
+      "size": [
+        16,
+        16
+      ],
+      "sha256": "d1df2232cc02ac52482588883574735f9284f2a9317166bc7313812bdac4d834"
+    },
+    {
+      "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_locker_wall_4.png",
+      "size": [
+        16,
+        16
+      ],
+      "sha256": "095461d84b3507efdfa8621791cf36f43b92cd26f100ca883e279945d628cc7e"
     },
     {
       "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_frosted_crate.png",
@@ -19,7 +51,47 @@
         16,
         16
       ],
-      "sha256": "1f3b07256e7ac636c67d806d5f377052335f7342c5547bd5c84a1b967a0cff55"
+      "sha256": "3d60830d025cf2975fb1b72ae176a209d944a189a12fc8afedea267780dcca2a"
+    },
+    {
+      "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_frosted_crate_top.png",
+      "size": [
+        16,
+        16
+      ],
+      "sha256": "1c2022ba5ea6266626388e5dddd4b42c39e3a35d885451b9f6c47a0ef03ef324"
+    },
+    {
+      "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_frosted_crate_1.png",
+      "size": [
+        16,
+        16
+      ],
+      "sha256": "dd93b7d0d152fc57d27a791f2c3ccbfce208f7fc91e42f23a1c1329354ab2a6c"
+    },
+    {
+      "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_frosted_crate_1_top.png",
+      "size": [
+        16,
+        16
+      ],
+      "sha256": "02f495739fbb93bb1db621cd8e633c3e48ef02c794ecd8e96ebaa154307dbbcb"
+    },
+    {
+      "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_frosted_crate_2.png",
+      "size": [
+        16,
+        16
+      ],
+      "sha256": "76f089e583b93dfcdcfac2deb7495323d4690b0319c2efda9cba4a91974a50a0"
+    },
+    {
+      "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_frosted_crate_2_top.png",
+      "size": [
+        16,
+        16
+      ],
+      "sha256": "7f3cf4441477548d587d893315ef836f7dbde337367a0a943421a56bfe624114"
     },
     {
       "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_compressor.png",
@@ -51,7 +123,7 @@
         16,
         16
       ],
-      "sha256": "026db216e70157208e0fa2b6a0a2279aeece84958596a57a0c69b70ebeedf74d"
+      "sha256": "6bfe4442276286be0fd346f10fab7d8fce021e10f2c9807d185777dda16c0123"
     },
     {
       "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_ship_plate.png",
@@ -75,7 +147,47 @@
         16,
         16
       ],
-      "sha256": "25e4be8d90f663a5378e12e92a37b73738f85bbc84c7e2d1ce1b0dbf040d02d2"
+      "sha256": "e4efef9a6d6110c5785adfad880a1859a31a56f1005db05d482a883f334f4c20"
+    },
+    {
+      "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_sculk_boards_1.png",
+      "size": [
+        16,
+        16
+      ],
+      "sha256": "c1ebe7d55041b04c7adb2c0c9f16a45f282e8e6d389e73b7371ac38f970de3fb"
+    },
+    {
+      "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_sculk_boards_2.png",
+      "size": [
+        16,
+        16
+      ],
+      "sha256": "6a8dc295c34114d735388ad0563c66ec6e77b98339c25f303e60e661af44725b"
+    },
+    {
+      "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_sculk_boards_3.png",
+      "size": [
+        16,
+        16
+      ],
+      "sha256": "c4e0546d5fe5be4a98b63c5121cc11491aec16d73ee2c843dc3d08c9fe4948b9"
+    },
+    {
+      "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_sculk_boards_4.png",
+      "size": [
+        16,
+        16
+      ],
+      "sha256": "616d55f0ad9c1d4ed5b68b5de465c066c375f186f4e3ae5208e26bc338db2c74"
+    },
+    {
+      "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_sculk_boards_5.png",
+      "size": [
+        16,
+        16
+      ],
+      "sha256": "5b2409c47f008f043f32eb9e9575fe56ba258825cbefd436aaf275de2e3d5b54"
     },
     {
       "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_maze_panel.png",
@@ -107,7 +219,31 @@
         16,
         16
       ],
-      "sha256": "3021732eab71b56ed35b83e85344ad547cc5d6c2257ed356fd74603cccefab35"
+      "sha256": "7bbf026e49b346540c43393633876fbb7a291bc31fc5939e2dc672b3e38caf42"
+    },
+    {
+      "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_parlour_wall_1.png",
+      "size": [
+        16,
+        16
+      ],
+      "sha256": "5670c7622b8a4e24933c50981a55d587d10f4bce10b53cf22b8e46cbdc95ce3b"
+    },
+    {
+      "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_parlour_wall_2.png",
+      "size": [
+        16,
+        16
+      ],
+      "sha256": "316e5448a97e2a6c763ab72f0bb06666f99d54b96104ace81a029b3d5e27ff56"
+    },
+    {
+      "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_parlor_dado.png",
+      "size": [
+        16,
+        16
+      ],
+      "sha256": "5275c3ef305ec7fe055fe9d69318f83fc3584451485ecef7a207c27c3d77bffc"
     },
     {
       "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_narrow_arch.png",
@@ -115,7 +251,7 @@
         16,
         16
       ],
-      "sha256": "3e6cbbe04382d07b25faf7a41e9983f240faf0f6b7d273dd05024fac77d3e86c"
+      "sha256": "5275c3ef305ec7fe055fe9d69318f83fc3584451485ecef7a207c27c3d77bffc"
     },
     {
       "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_skirt_gap.png",
@@ -123,7 +259,7 @@
         16,
         16
       ],
-      "sha256": "3b494bc4c1abdea7c5123ee12e5bda54891afc61af9b73bdb4bad038c9312e72"
+      "sha256": "5275c3ef305ec7fe055fe9d69318f83fc3584451485ecef7a207c27c3d77bffc"
     },
     {
       "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_number_four.png",
@@ -180,6 +316,62 @@
         16
       ],
       "sha256": "b7e0ae59e55411587451d4e10ef7f826965a877832feca8d69d278e17f90a0ea"
+    },
+    {
+      "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_parlor_ceiling.png",
+      "size": [
+        16,
+        16
+      ],
+      "sha256": "2acd3fe5af6395ad329b5cb4b8c9d3fa07e31fa2369fa61943882373b4f9e8d1"
+    },
+    {
+      "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_parlor_ceiling_1.png",
+      "size": [
+        16,
+        16
+      ],
+      "sha256": "9e12ecca385be95006c0244c69d4d5464dd17c167843bdb517473e0989968968"
+    },
+    {
+      "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_parlor_ceiling_2.png",
+      "size": [
+        16,
+        16
+      ],
+      "sha256": "eafece2b251ecc5e5abcdc5a8a94f4341d9765db28f0500a13614f4ec8ec0baf"
+    },
+    {
+      "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_parlor_floor.png",
+      "size": [
+        16,
+        16
+      ],
+      "sha256": "514620bb976acdd73dd8f463eb233ec9474ba50af0bde122371812a570589f6d"
+    },
+    {
+      "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_parlor_floor_1.png",
+      "size": [
+        16,
+        16
+      ],
+      "sha256": "b16f886f2663450cd09d88ac4e69125b07bbef8ce057143cd38f9cc14d47663d"
+    },
+    {
+      "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_parlor_floor_2.png",
+      "size": [
+        16,
+        16
+      ],
+      "sha256": "478050e25dc6394ab79950ab52021e22dd213443ca11b237cf3e602b70bb5a66"
+    },
+    {
+      "file": "src/main/resources/assets/the_oldest_house/textures/block/hazard_parlor_floor_3.png",
+      "size": [
+        16,
+        16
+      ],
+      "sha256": "76da90c3102eb65637995639b5ba6ebcbf2a228f2c7a1161c954dacdf8708bd5"
     },
     {
       "file": "src/main/resources/assets/the_oldest_house/textures/entity/literary_quiet_walker.png",
