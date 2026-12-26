@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
     "g": "the_oldest_house:block/last_seen/glass",
     "r": "the_oldest_house:block/last_seen/roof_sheet",

@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
     "s": "the_oldest_house:block/polaroid_front/faces",
     "roofing": "the_oldest_house:block/polaroid_front/roofing",

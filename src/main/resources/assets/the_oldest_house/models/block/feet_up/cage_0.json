@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "render_type": "minecraft:cutout",
   "textures": {
     "side": "the_oldest_house:block/feet_up/cage",

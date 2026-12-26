@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
     "y": "the_oldest_house:block/fallow/tyre_tread",
     "h": "the_oldest_house:block/fallow/hub",

@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
     "w": "the_oldest_house:block/fallow/trailer_window",
     "s": "the_oldest_house:block/fallow_trailer",

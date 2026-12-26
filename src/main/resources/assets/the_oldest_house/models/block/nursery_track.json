@@ -1,7 +1,7 @@
 {
  "parent": "minecraft:block/block",
  "render_type": "minecraft:cutout",
- "ambientocclusion": false,
+ "ambientocclusion": true,
  "textures": {
   "s": "the_oldest_house:block/nursery_swatches",
   "w": "the_oldest_house:block/nursery_white_wood",

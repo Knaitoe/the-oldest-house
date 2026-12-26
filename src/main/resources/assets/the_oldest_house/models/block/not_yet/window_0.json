@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
     "c": "the_oldest_house:block/kept_casing",
     "f": "the_oldest_house:block/not_yet/window_sky",

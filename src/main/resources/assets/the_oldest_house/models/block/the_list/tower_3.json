@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
     "p": "the_oldest_house:block/the_list/tower_paint",
     "r": "the_oldest_house:block/the_list/tower_rod",

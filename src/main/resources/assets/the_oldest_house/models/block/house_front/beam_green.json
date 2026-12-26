@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
     "paint_x_green": "the_oldest_house:block/house_front/paint_x_green",
     "particle": "the_oldest_house:block/house_front/paint_x_green"

@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
     "b": "the_oldest_house:block/the_list/bale_side",
     "g": "the_oldest_house:block/the_list/bale_tag",

@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
     "m": "the_oldest_house:block/the_list/machine",
     "f": "the_oldest_house:block/the_list/feeder_front",

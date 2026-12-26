@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
     "b": "the_oldest_house:block/city/basalt",
     "m": "the_oldest_house:block/city/mural_11",

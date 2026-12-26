@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
     "w": "the_oldest_house:block/waxworks/booth_wood",
     "f": "the_oldest_house:block/waxworks/booth_front",

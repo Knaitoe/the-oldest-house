@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
     "f": "the_oldest_house:block/last_seen/kiosk_side",
     "r": "the_oldest_house:block/last_seen/kiosk_roof",

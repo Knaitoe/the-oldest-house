@@ -848,12 +848,63 @@ def fitted(parts):
     return out if changed else parts
 
 
+# The axis each side of a block looks along, and where on it the side lies.
+SIDE = {'down': (1, 0), 'up': (1, 16), 'north': (2, 0), 'south': (2, 16), 'west': (0, 0), 'east': (0, 16)}
+
+
+def spans(parts):
+    """The faces as large as the block's own side: which way each looks, and where on that axis it lies."""
+    out = set()
+    for e in parts:
+        if (e.get('rotation') or {}).get('angle'):
+            continue
+        for k in e.get('faces', {}):
+            axis = SIDE[k][0]
+            if all(min(e['from'][i], e['to'][i]) <= .01 and max(e['from'][i], e['to'][i]) >= 15.99 for i in range(3) if i != axis):
+                out.add((k, round((max if SIDE[k][1] else min)(e['from'][axis], e['to'][axis]), 2)))
+    return out
+
+
+def tiled(value):
+    """Whether a model is laid in fields: 'covering' for what lies on a floor from edge to edge, 'block' for what fills its cell on all six sides, or None.
+    What glows is neither, nor is a block that is looked through or a sky painted on one (drawn without the shade of its sides)."""
+    parts = value['elements']; whole = spans(parts)
+    if any((f.get('neoforge_data') or {}).get(k) for e in parts for f in e.get('faces', {}).values() for k in ('block_light', 'sky_light')) or any(e.get('light_emission') for e in parts):
+        return None
+    if all((k, at) in whole for k, (_, at) in SIDE.items()):
+        seen = str(value.get('render_type', '')).endswith('translucent') or any(e.get('shade') is False for e in parts)
+        return None if seen else 'block'
+    if {k for k, _ in whole} <= {'up', 'down'} and any(k == 'up' and at <= 2 for k, at in whole) and max(max(e['from'][1], e['to'][1]) for e in parts) <= 3:
+        return 'covering'
+    return None
+
+
+def lit(value):
+    """0.4.840: what covers a floor and what fills its cell is lit from corner to corner, as the game's own carpets and blocks are. The tools turn that off
+    for their furniture, whose parts inside a cell the walls beside it would blacken; but a floor of such rugs, or a wall of such blocks, had one flat shade
+    a block and lay there like a checkerboard. What stands inside or outside the cell of a whole block keeps its flat light."""
+    kind = value.get('ambientocclusion') is False and tiled(value)
+    if not kind:
+        return value
+    value = dict(value, ambientocclusion=True)
+    if kind == 'block':
+        parts = copy.deepcopy(value['elements'])
+        for e in parts:
+            for k, f in e.get('faces', {}).items():
+                axis, at = SIDE[k]
+                if (e.get('rotation') or {}).get('angle') or abs((max if at else min)(e['from'][axis], e['to'][axis]) - at) > 1e-3:
+                    f['neoforge_data'] = dict(f.get('neoforge_data') or {}, ambient_occlusion=False)
+        value['elements'] = parts
+    return value
+
+
 def settled(value):
-    """A model as written, its faces kept on their pictures and its pieces settled; anything else as it is."""
+    """A model as written, its faces kept on their pictures, its pieces settled and its light smooth where it is laid in fields; anything else as it is."""
     if isinstance(value, dict) and isinstance(value.get('elements'), list) and value['elements']:
         parts = settle(fitted(value['elements']))
         if parts is not value['elements']:
             value = dict(value); value['elements'] = parts
+        value = lit(value)
     return value
 
 

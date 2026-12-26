@@ -1,7 +1,7 @@
 {
  "parent": "minecraft:block/block",
  "render_type": "minecraft:cutout",
- "ambientocclusion": false,
+ "ambientocclusion": true,
  "textures": {
   "r": "the_oldest_house:block/winchester/runner_narrow",
   "particle": "the_oldest_house:block/winchester/runner_narrow"

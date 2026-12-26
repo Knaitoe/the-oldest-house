@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
     "l": "the_oldest_house:block/last_seen/leaves_plane",
     "particle": "the_oldest_house:block/last_seen/leaves_plane"

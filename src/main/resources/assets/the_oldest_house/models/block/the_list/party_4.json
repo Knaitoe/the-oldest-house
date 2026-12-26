@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
     "f": "the_oldest_house:block/the_list/boombox",
     "s": "the_oldest_house:block/the_list/boombox_side",

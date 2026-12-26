@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
     "h": "the_oldest_house:block/the_list/sprinkler_head",
     "w": "the_oldest_house:block/the_list/spray",

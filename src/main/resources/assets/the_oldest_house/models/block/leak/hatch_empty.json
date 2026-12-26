@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
     "t0": "minecraft:block/stripped_dark_oak_log",
     "particle": "minecraft:block/stripped_dark_oak_log"

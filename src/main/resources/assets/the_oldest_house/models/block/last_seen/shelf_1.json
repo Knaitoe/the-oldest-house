@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
     "u": "the_oldest_house:block/last_seen/shelf_upright",
     "f": "the_oldest_house:block/last_seen/shelf_b",

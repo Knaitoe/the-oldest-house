@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
     "s": "the_oldest_house:block/the_list/tape_shelf_side",
     "c": "the_oldest_house:block/the_list/counter_front_w",

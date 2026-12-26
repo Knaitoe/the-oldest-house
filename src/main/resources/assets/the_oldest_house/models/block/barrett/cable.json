@@ -1,7 +1,7 @@
 {
  "parent": "minecraft:block/block",
  "render_type": "minecraft:cutout",
- "ambientocclusion": false,
+ "ambientocclusion": true,
  "textures": {
   "c": "the_oldest_house:block/barrett/cable",
   "particle": "the_oldest_house:block/barrett/cable"

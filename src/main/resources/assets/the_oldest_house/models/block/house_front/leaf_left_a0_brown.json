@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
     "s": "the_oldest_house:block/house_front/leaf_brown",
     "paint_y_brown": "the_oldest_house:block/house_front/paint_y_brown",

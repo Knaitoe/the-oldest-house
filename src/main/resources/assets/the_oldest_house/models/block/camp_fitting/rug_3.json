@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
     "rug_3": "the_oldest_house:block/camp_fitting/rug_3",
     "particle": "the_oldest_house:block/camp_fitting/rug_3"

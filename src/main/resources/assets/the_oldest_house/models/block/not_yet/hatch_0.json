@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
     "p": "the_oldest_house:block/not_yet/hatch_plate",
     "l": "the_oldest_house:block/not_yet/hatch_leaf",

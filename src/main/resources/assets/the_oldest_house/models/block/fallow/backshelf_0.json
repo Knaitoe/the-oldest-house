@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
     "c": "the_oldest_house:block/fallow/cabinet",
     "b": "the_oldest_house:block/fallow/shelf_board",

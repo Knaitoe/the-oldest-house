@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
     "s": "the_oldest_house:block/kept/crate_side",
     "t": "the_oldest_house:block/kept/crate_top",

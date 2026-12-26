@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
     "w": "the_oldest_house:block/off_season/wet_sand",
     "particle": "the_oldest_house:block/off_season/wet_sand"

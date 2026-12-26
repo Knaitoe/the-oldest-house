@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
     "red": "the_oldest_house:block/lake_fitting/red",
     "runner": "the_oldest_house:block/lake_fitting/runner",
