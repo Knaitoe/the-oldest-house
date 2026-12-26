@@ -66,6 +66,13 @@ missing. Two things had to be learned for that.
 A reader's own rooms, their silo and their road go on where they stopped, as before; a reader's Borrasca, which comes in parts now, is cleared and
 gone through again.
 
+## The ground under whoever arrives (0.4.837)
+
+A road, a silo, a quiet room and a valley are built for one reader, and the House lets go of their ground once that reader is through the door. The game
+holds the ground round a player itself, but it may take a moment to begin with it. On a busy server the road could be put away under its reader and
+fetched again, and for a second or two there was nothing there. The ground behind every door that leads to another dimension is held now from the click on
+it for fifteen seconds, as the game's own portals hold theirs (`HouseTransitionEvents.holdGround`; `GroundAskedForTests`).
+
 ## What was mended on the way
 
 A new rule asks of every block of every place whether it stays where it was laid, and every place is now built twice over in the tests, to see that

@@ -1,9 +1,11 @@
 package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseLayout;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
+import io.github.knaitoe.theoldesthouse.house.HouseTransitionEvents;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import java.util.*;
 import net.minecraft.core.BlockPos;
@@ -20,7 +22,9 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.structures.DesertPyramidPiece;
 import net.minecraft.world.level.storage.ServerLevelData;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.gametest.*;
 
@@ -158,6 +162,28 @@ public final class GroundAskedForTests {
             .thenExecute(()->{h.assertTrue(l.getBlockState(at).is(Blocks.GOLD_BLOCK),"with what stood in it");source.removeRegionTicket(ASKED,made,0,made);})
             .thenIdle(1).thenSucceed();
     }
+    private static net.minecraft.server.level.ServerPlayer onTheWay;
+    /**
+     * 0.4.837: a road or a room built for one reader is let go once they are through its door, and the game takes a while to hold the ground
+     * for them itself. Until it did there was nothing under them, and what stood there was put away and fetched again.
+     */
+    @GameTest(template="empty",batch="ground_on_the_way",timeoutTicks=2400) public static void theGroundBehindADoorIsHeldForWhoeverIsOnTheirWay(GameTestHelper h){
+        var out=HouseTestLevel.get(h.getLevel().getServer(),HouseDimensions.OUTSIDE);var at=new BlockPos(226503,80,8);var chunk=new ChunkPos(at);
+        var p=onTheWay=NativeTestPlayers.survival(h,"on_the_way");Object[] stood={null};
+        out.getChunkSource().addRegionTicket(ASKED,chunk,1,chunk);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(Chunks.here(out,at),"the far side is there"))
+        .thenExecute(()->{
+            out.setBlock(at,Blocks.BARREL.defaultBlockState(),18);stood[0]=out.getBlockEntity(at);
+            h.assertTrue(HouseTransitionEvents.beginDoorTransition(p,HouseDimensions.OUTSIDE,null,null,Vec3.atBottomCenterOf(at.south(2)),180),"they are on their way");
+            out.getChunkSource().removeRegionTicket(ASKED,chunk,1,chunk);
+        }).thenIdle(20).thenExecute(()->h.assertTrue(asItStood(out,at,stood[0]),"the ground they are on their way to is not let go"))
+        .thenIdle(1).thenExecute(()->{
+            HouseTransitionEvents.onPlayerTick(new PlayerTickEvent.Post(p));
+            h.assertTrue(p.serverLevel()==out,"they are through");
+        }).thenExecuteFor(40,()->h.assertTrue(asItStood(out,at,stood[0]),"nor is it when they are there")).thenSucceed();
+    }
+    @AfterBatch(batch="ground_on_the_way") public static void theyAreThrough(ServerLevel ignored){if(onTheWay!=null){NativeTestPlayers.remove(onTheWay);onTheWay=null;}}
+    private static boolean asItStood(ServerLevel l,BlockPos at,Object stood){var c=l.getChunkSource().getChunkNow(at.getX()>>4,at.getZ()>>4);return c!=null&&stood!=null&&c.getBlockEntity(at)==stood;}
     /** How far a chunk had been made when it was written down; null when nothing is. */
     @org.jetbrains.annotations.Nullable private static String written(net.minecraft.server.level.ServerChunkCache source,ChunkPos chunk){return source.chunkMap.read(chunk).join().map(t->t.getString("Status")).orElse(null);}
     private static void ask(Set<ChunkPos> into,int x0,int x1,int z0,int z1){for(int x=x0>>4;x<=x1>>4;x++)for(int z=z0>>4;z<=z1>>4;z++)into.add(new ChunkPos(x,z));}

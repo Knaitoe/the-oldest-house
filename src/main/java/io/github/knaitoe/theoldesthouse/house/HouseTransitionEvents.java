@@ -22,11 +22,13 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
@@ -420,7 +422,18 @@ public final class HouseTransitionEvents {
         PendingTransition pending = PENDING.get(player.getUUID());
         pending.target = target;
         pending.targetYaw = yaw;
+        holdGround(player.getServer().getLevel(destination), BlockPos.containing(target));
         return true;
+    }
+
+    /**
+     * 0.4.837: from here on the ground on the far side is held as the game's own portals hold it, until the player's view does. A road or a
+     * room built for one reader is let go once they are through, and for a second or two there could be nothing under them.
+     */
+    private static void holdGround(@Nullable ServerLevel destination, BlockPos target) {
+        if (destination != null) {
+            destination.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(target), 3, target);
+        }
     }
 
     /** Whether the player is part-way through a transition. */
