@@ -136,7 +136,7 @@ final class ArrivalHouses {
             case YARD_JOISTS, SPHINX_FIELD -> backOfTheHouse(7, 8);
             case YARD_CLOTHESLINE, YARD_DITCH, YARD_DITCH_FLOOD -> hedge(WHITE, 1, 5, 7);
             case YARD_STOCK -> stockShed();
-            case YARD_FLOOD, YARD_SURVEY, YARD_SURVEY_DEEP -> hedge(GREEN, 1, 3, 7);
+            case YARD_FLOOD, YARD_SURVEY, YARD_SURVEY_DEEP, TRUANT_SHED, TRUANT_LANTERN, TRUANT_STOCK_GATE -> hedge(GREEN, 1, 3, 7);
             case YARD_STORM_FIELD, YARD_WINDBREAK -> hedge(GREEN, 1, 3, 4);
             case ORCHARD_ROWS, RAINWARD_FENCE -> hedge(GREEN, 1, 3, 3);
             case BEHIND_GARAGES, DOWNED_LINE -> hedge(GREEN, 2, 3, 3);

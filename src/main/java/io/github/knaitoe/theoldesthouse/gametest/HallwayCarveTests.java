@@ -58,7 +58,11 @@ public final class HallwayCarveTests {
     @AfterBatch(batch="door_way_out") public static void wayOutDone(ServerLevel level) { cleanup(level); }
     @AfterBatch(batch="door_finish") public static void finishDone(ServerLevel level) { cleanup(level); }
     @AfterBatch(batch="door_cut_short") public static void cutShortDone(ServerLevel level) { if(kept!=null)kept.close(); kept=null; cleanup(level); }
-    @AfterBatch(batch="door_cut_people") public static void cutPeopleDone(ServerLevel level) { if(kept!=null)kept.close(); kept=null; cleanup(level); }
+    @AfterBatch(batch="door_cut_people") public static void cutPeopleDone(ServerLevel level) {
+        if(asTheyCome!=null)net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(asTheyCome); asTheyCome=null; if(kept!=null)kept.close(); kept=null; cleanup(level);
+    }
+    /** Whoever comes into a room while a case is on; the case says what is done about it. */
+    private static java.util.function.Consumer<net.neoforged.neoforge.event.entity.EntityJoinLevelEvent> asTheyCome;
     @AfterBatch(batch="door_maze") public static void mazeDone(ServerLevel level) { cleanup(level); }
     @AfterBatch(batch="door_chalk") public static void chalkDone(ServerLevel level) { cleanup(level); }
     private static NativeTestChunks kept;
@@ -158,6 +162,11 @@ public final class HallwayCarveTests {
         java.util.function.Supplier<List<String>> study=()->level.getEntities((net.minecraft.world.entity.Entity)null,slot,e->e instanceof LiteraryActor||e instanceof net.minecraft.world.entity.decoration.ItemFrame).stream()
                 .map(e->e instanceof net.minecraft.world.entity.decoration.ItemFrame frame?frame.getItem().getItem().toString():"somebody").sorted().toList();
         var first=new ArrayList<String>();
+        // 0.4.838: the slice in which they are made is used up by them. A quick machine had been through with the rest of the study in the same tick,
+        // and there was nothing left to be cut short.
+        long slice=java.util.concurrent.TimeUnit.MILLISECONDS.toNanos(20);
+        asTheyCome=event->{if(event.getLevel()==level&&slot.contains(event.getEntity().position()))for(long from=System.nanoTime();System.nanoTime()-from<slice;)Thread.onSpinWait();};
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent.class,asTheyCome);
         h.onEachTick(()->{
             if(!kept.ready())return;
             boolean done=LabyrinthBuilder.ensureBuilt(server);

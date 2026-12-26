@@ -125,6 +125,8 @@ public final class GroupSweepTests {
                 f.chunks.hold(l,IndianLakeRooms.bounds(b,place));
                 until(h,f.chunks::ready,2400,()->tag()+": copy "+k[0]+" is resident",()->{
                     arrive(p,b,door[0]);
+                    // 0.4.838: nobody is killed while the others are still coming in. The second copy takes its time to be built, and the camp's man had made room in the first.
+                    p.setInvulnerable(true);
                     if(kind==Kind.PARTY){
                         int in=i+1;
                         if(in<=SceneInstances.party(place)&&(in==2||in==3||in==SceneInstances.party(place))){
@@ -148,6 +150,7 @@ public final class GroupSweepTests {
                 h.assertTrue(e.door()==null&&!e.waiting(),tag()+": a fourth reader, with every copy the server allows in use, is turned away: "+e);
                 f.players.remove(extra);NativeTestPlayers.remove(extra);
             }
+            for(var p:group)p.setInvulnerable(false);
             ticking(new ArrayList<>(new TreeSet<>(bases.keySet())),0,this::read);
         }
         void ticking(List<Integer> ks,int j,Runnable then){
