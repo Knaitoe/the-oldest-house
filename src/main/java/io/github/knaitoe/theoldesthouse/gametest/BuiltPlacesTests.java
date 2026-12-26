@@ -69,8 +69,10 @@ public final class BuiltPlacesTests {
             // A chunk's people come some ticks after its blocks, and the last pass of dressing is left out until they are here.
             for(var c:held)if(!l.areEntitiesLoaded(c.toLong()))return;
             var own=box(origin,place);
+            // The bed of a lake out of doors may lie under the box the place is looked up in. Whatever a story's own clock laid there while the ground was still coming is no part of what is looked at.
+            var ground0=NovelRooms.outside(place)?new BoundingBox(own.minX(),own.minY()-8,own.minZ(),own.maxX(),own.maxY(),own.maxZ()):own;
             boolean planned=LabyrinthBuilder.planned(place);
-            clear(l,own,held);again(server,l,base,place,own,held,LabyrinthPlaces.slotBounds(origin,place),wrong);
+            clear(l,ground0,held);again(server,l,base,place,own,held,LabyrinthPlaces.slotBounds(origin,place),wrong);
             if(planned||SceneInstances.copyable(place))asPlanned(l,base,planned?place+"":"a copy of "+place,own,held,()->{LabyrinthBuilder.prefillGameTest(l,origin,place);StaceyCover.forget(l,base,place);},
                     ()->LabyrinthBuilder.author(server,l,base,place),wrong);
             clear(l,own,held);LaidOver.look(l,base,place+"",()->LabyrinthBuilder.buildOne(server,place),wrong);
@@ -81,8 +83,6 @@ public final class BuiltPlacesTests {
             var made=states(l,held);
             var past=new ArrayList<String>();for(long c:here(l,ground))if(!before.contains(c))past.add("["+(ChunkPos.getX(c)*16-base.getX())+","+(ChunkPos.getZ(c)*16-base.getZ())+"]");
             if(!past.isEmpty())wrong.add(place+" went on to "+past.size()+" chunks it had not asked for: "+String.join(" ",past.subList(0,Math.min(6,past.size()))));
-            // The bed of a lake out of doors may lie under the box the place is looked up in.
-            var ground0=NovelRooms.outside(place)?new BoundingBox(own.minX(),own.minY()-8,own.minZ(),own.maxX(),own.maxY(),own.maxZ()):own;
             look(l,base,place+"",own,held,wrong);stays(l,base,place+"",ground0,held,wrong);furnished(l,base,place+"",!NovelRooms.outside(place),own,held,wrong);hangs(l,base,place+"",own,held,wrong);borne(l,base,place+"",own,held,wrong);
             if(!NovelRooms.outside(place))bare(l,base,place,own,planned?()->LabyrinthBuilder.author(server,l,base,place):null,wrong);
             leftAlone(l,base,place+"",own,held,made,wrong);

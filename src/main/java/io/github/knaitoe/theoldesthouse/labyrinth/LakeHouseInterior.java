@@ -77,10 +77,10 @@ public final class LakeHouseInterior {
     /** Whether the wardrobe has been moved in a house. */
     static boolean opened(ServerLevel l,BlockPos b){return l.getBlockState(b.offset(CLOSET)).is(Blocks.WATER);}
 
-    /** 0.4.830: a house laid before its rooms could be reached, or before they were furnished as they are, is laid again once nobody is within its walls. The dining table tells. */
+    /** 0.4.830: a house laid before its rooms could be reached, or before they were furnished as they are, is laid again once nobody is within its walls. The dining table tells. Where there is no floor to stand it on, no house was ever laid, and none is now. */
     static void renew(ServerLevel l,BlockPos b){
         var walls=new AABB(Vec3.atLowerCornerOf(b.offset(-LakeHouse.HX-1,LakeHouse.MIN_Y,LakeHouse.HZ_BACK-1)),Vec3.atLowerCornerOf(b.offset(LakeHouse.HX+2,LakeHouse.EAVES+12,LakeHouse.HZ_FRONT+2)));
-        if(!Chunks.all(l,walls)||LakeHouseFittingBlock.is(l.getBlockState(b.offset(-7,-25,-167)),DINING_CORNER))return;
+        if(!Chunks.all(l,walls)||l.getBlockState(b.offset(-LakeHouse.HX,LakeHouse.GROUND,LakeHouse.HZ_FRONT)).isAir()||LakeHouseFittingBlock.is(l.getBlockState(b.offset(-7,-25,-167)),DINING_CORNER))return;
         for(var p:l.players())if(!p.isSpectator()&&walls.contains(p.position()))return;
         build(l,b);LakeHouse.roof(l,b);
     }

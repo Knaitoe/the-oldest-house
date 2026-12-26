@@ -113,3 +113,7 @@ moss that lie singly, and looks under every trunk. On the code before this it na
 ground. `LaidOver` builds each place once more while the game notes every block that is laid over: where a door was hung there is a door in the end, or an open way, and
 nothing of the House's own is put up and then cleared away again. `PlainFaults` holds the single spots of the table above. Cases of their own have the deer road's car, the Line, the eight halls, the platform's notices in
 an older station, the shops' back doors, the cinema's front and the light under the storeroom's door.
+
+The lake house furnishes a house anew that has stood since before 0.4.830, by a clock of its own. It did so where no house stood at all, too, which only a test
+can come across: whenever the ground for the rules above was long in coming, a house was laid in the empty air meanwhile, and the water of its rooms ran out
+from under it. It looks for the house's floor first now, and the rules clear all the ground they look at before they build on it.

@@ -19,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.gametest.*;
@@ -179,6 +180,22 @@ public final class LakeHouseRoomsTests {
                 f.out.setBlock(b.offset(sofa),LakeHouseFittingBlock.of(SOFA,Direction.NORTH),2);for(int z=-167;z<=-164;z++)for(int x=-7;x<=-6;x++)f.out.setBlock(b.offset(x,-25,z),LakeHouseFittingBlock.of(TABLE,Direction.NORTH),2);
                 int[] waited={0};Runnable[] look=new Runnable[1];
                 look[0]=()->{if(kind(f.out.getBlockState(b.offset(sofa)))==SOFA_MID&&kind(f.out.getBlockState(b.offset(-7,-25,-166)))==DINING_LAID){h.succeed();return;}h.assertTrue(++waited[0]<20,"with nobody in it, it has the sofa and the table it should");h.runAfterDelay(20,()->look[0].run());};look[0].run();
+            });
+        });
+    }
+
+    private static LakeHouseTests.Fixture gone;
+    @AfterBatch(batch="lake_house_gone0839") public static void goneDone(ServerLevel ignored){if(gone!=null){gone.close();gone=null;}}
+    /** 0.4.839: and where no house stands there is none to furnish anew: one was laid in the empty air, and the water of its rooms ran out from under it. */
+    @GameTest(template="empty",batch="lake_house_gone0839",timeoutTicks=2400)
+    public static void whereNoHouseStandsNoneIsLaid(GameTestHelper h){
+        gone=new LakeHouseTests.Fixture(h);var f=gone;var b=f.base();
+        var ground=BoundingBox.fromCorners(b.offset(-LakeHouse.HX-1,LakeHouse.MIN_Y,LakeHouse.HZ_BACK-1),b.offset(LakeHouse.HX+1,-1,LakeHouse.HZ_FRONT+1));
+        f.ready(()->{
+            BlockPos.betweenClosedStream(ground).forEach(at->f.out.setBlock(at,Blocks.AIR.defaultBlockState(),18));
+            h.runAfterDelay(100,()->{
+                var laid=BlockPos.betweenClosedStream(ground).filter(at->!f.out.getBlockState(at).isAir()).map(at->at.subtract(b).toShortString()).limit(4).toList();
+                h.assertTrue(laid.isEmpty(),"nothing is laid where the house was taken away: "+laid);h.succeed();
             });
         });
     }
