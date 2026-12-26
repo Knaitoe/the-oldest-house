@@ -2,7 +2,7 @@
   "ambientocclusion": false,
   "textures": {
     "c": "the_oldest_house:block/not_yet/curtain",
-    "r": "the_oldest_house:block/kept/cable",
+    "r": "the_oldest_house:block/not_yet/curtain_rail",
     "g": "the_oldest_house:block/not_yet/ring",
     "particle": "the_oldest_house:block/not_yet/curtain"
   },
@@ -40,18 +40,18 @@
         "east": {
           "texture": "#r",
           "uv": [
-            2,
             0,
-            3,
+            0,
+            1,
             1
           ]
         },
         "west": {
           "texture": "#r",
           "uv": [
-            2,
             0,
-            3,
+            0,
+            1,
             1
           ]
         },
@@ -59,18 +59,18 @@
           "texture": "#r",
           "uv": [
             0,
-            0,
+            1,
             16,
-            1
+            2
           ]
         },
         "down": {
           "texture": "#r",
           "uv": [
             0,
-            0,
+            2,
             16,
-            1
+            3
           ]
         }
       }

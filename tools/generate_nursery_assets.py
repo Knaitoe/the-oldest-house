@@ -528,7 +528,7 @@ def models():
                        box((0, 0, 14), (2, 6, 16), 'w'), box((14, 0, 14), (16, 6, 16), 'w')],
           {**W, 'm': 'nursery_mattress', 'q': 'nursery_quilt'})
     legs = lambda h, x0=1, x1=13, z0=2, z1=12, t='w': [box((x, 0, z), (x + 2, h, z + 2), t) for x in (x0, x1) for z in (z0, z1)]
-    model('desk', [box((0, 14, 1), (16, 16, 15), 'y'), *legs(14), box((4, 7, 1), (12, 10, 2), 'r'), color((7.5, 8, .5), (8.5, 9, 1), 'gold')], W)
+    model('desk', [box((0, 14, 1), (16, 16, 15), 'y'), *legs(14), box((4, 11, 1), (12, 14, 12), 'r'), color((7.5, 12, .5), (8.5, 13, 1), 'gold')], W)
     model('chair', [box((3, 6, 3), (13, 8, 13), 'r'), *legs(6, 3, 11, 3, 11), box((3, 8, 11), (13, 15, 13), 'y')], W)
     chest = [box((1, 0, 3), (15, 8, 13), 'r'), color((4, 3, 2.9), (6, 5, 3), 'blue'), color((7, 3, 2.9), (9, 5, 3), 'yellow'), color((10, 3, 2.9), (12, 5, 3), 'green')]
     model('toy_chest_0', chest + [box((.5, 8, 2.5), (15.5, 9, 13.5), 'y')], W)

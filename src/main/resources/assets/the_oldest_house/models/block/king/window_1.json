@@ -3,7 +3,7 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "s": "the_oldest_house:block/king/sash",
-    "p": "the_oldest_house:block/king/pane",
+    "p": "the_oldest_house:block/king/pane_sky",
     "particle": "the_oldest_house:block/king/sash"
   },
   "elements": [

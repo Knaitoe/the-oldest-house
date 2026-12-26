@@ -174,14 +174,24 @@ final class PlainFaults {
             case YARD_REUNION->{for(int x:new int[]{-5,-4,4,5})for(int y=1;y<=2;y++)here.is("a window on the porch",Blocks.BLACK_STAINED_GLASS,x,y,1);}
             case TALL_GRASS->{if(l.getBlockState(b.offset(TallGrassSite.NOTICE)).getValue(HorizontalDirectionalBlock.FACING)!=Direction.SOUTH)here.wrong("the notice turned to the road",TallGrassSite.NOTICE);
                 for(int x:new int[]{TallGrassSite.FIELD_W-1,TallGrassSite.FIELD_E+1})here.filled("the end of the ditch",x,-1,TallGrassSite.DITCH_N,x,-1,TallGrassSite.DITCH_S);}
-            case SLEEPING_KING->{for(int i=-1;i<=1;i++)for(int y=1;y<=2;y++)if(l.getBlockState(b.offset(i,y,-12)).getValue(KingBlock.STAGE)!=(y==1?1:4)-i)here.wrong("the frame round the looking-glass",new BlockPos(i,y,-12));}
+            case SLEEPING_KING->{for(int i=-1;i<=1;i++)for(int y=1;y<=2;y++)if(l.getBlockState(b.offset(i,y,-12)).getValue(KingBlock.STAGE)!=(y==1?1:4)-i)here.wrong("the frame round the looking-glass",new BlockPos(i,y,-12));
+                // 0.4.837: from here on, things that are only right the right way round.
+                for(int x:new int[]{KingSite.CAR_WEST+2,KingSite.CAR_EAST-2})for(int z:new int[]{KingSite.CAR_NORTH-1,KingSite.CAR_SOUTH+1}){var wheel=l.getBlockState(b.offset(x,0,z));
+                    if(!KingBlock.is(wheel,KingBlock.Kind.WHEEL)||wheel.getValue(KingBlock.FACING)!=(z<KingSite.CAR_NORTH?Direction.NORTH:Direction.SOUTH))here.wrong("a wheel with its back to the carriage",new BlockPos(x,0,z));}}
             case TWIN_LIFT->{
                 var boards=PuzzleRegistry.shell("boards").getBlock();here.is("the floor before the west lift",boards,-5,-1,-8);
                 for(int z=-11;z<=-9;z++){here.is("the walkway at the west lift",boards,-3,4,z);here.is("the walkway at the east lift",boards,3,4,z);}
                 for(int x=4;x<=6;x++)here.is("the gallery at the east lift",boards,x,9,-12);
             }
             case COLD_ROOM->here.is("the runner on the landing",ColdRegistry.material("runner"),-1,4,-9);
-            case FALLOW->here.is("the floor in the trailer's door",FallowRegistry.material("lino"),FallowSite.TRAILER_DOOR.getX(),0,FallowSite.TRAILER_DOOR.getZ());
+            case FALLOW->{here.is("the floor in the trailer's door",FallowRegistry.material("lino"),FallowSite.TRAILER_DOOR.getX(),0,FallowSite.TRAILER_DOOR.getZ());
+                for(int x:new int[]{-18,-11}){var post=l.getBlockState(b.offset(x,0,-3));
+                    if(!FallowBlock.is(post,FallowBlock.Kind.TRAILER)||post.getValue(FallowBlock.FACING)!=(x==-18?Direction.EAST:Direction.WEST))here.wrong("a post with its lines toward the washing",new BlockPos(x,0,-3));}}
+            case NOT_YET->{for(var at:BlockPos.betweenClosed(-NotYetSite.WARD_HALF,1,NotYetSite.WARD_N,NotYetSite.WARD_HALF,1,NotYetSite.WARD_S)){var top=l.getBlockState(b.offset(at));if(!NotYetBlock.is(top,NotYetBlock.Kind.CURTAIN)||top.getValue(NotYetBlock.STAGE)!=1)continue;
+                var low=l.getBlockState(b.offset(at.below()));if(!NotYetBlock.is(low,NotYetBlock.Kind.CURTAIN)||low.getValue(NotYetBlock.STAGE)!=2)here.wrong("the lower half of a curtain",at.below());}}
+            case REPLACEMENT->{var cat=l.getBlockState(b.offset(-5,1,-54));if(!ReplacementBlock.is(cat,ReplacementBlock.Kind.CAT)||cat.getValue(ReplacementBlock.STAGE)!=1)here.wrong("the cat down on the sofa's seat",new BlockPos(-5,1,-54));}
+            case STARWARD->{for(int y=0;y<=1;y++){var at=StarwardCourse.HATCH.above(y);var half=l.getBlockState(b.offset(at));
+                if(!TetherBlock.is(half,TetherBlock.Kind.HATCH_OPEN)||half.getValue(TetherBlock.PIECE)!=(y==0?TetherBlock.Piece.LOWER_LEFT:TetherBlock.Piece.UPPER_LEFT))here.wrong("one frame round the whole of the open hatch",at);}}
             default->{}
         }
         if(place==LabyrinthPlace.GOOD_NIGHT_OUT&&SceneClock.at(origin,b,l.dimension())!=9)wrong.add(place+": it is not night over the lot and the woods");

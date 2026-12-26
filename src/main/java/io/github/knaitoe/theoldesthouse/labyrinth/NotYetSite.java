@@ -49,7 +49,7 @@ public final class NotYetSite {
     public static final BlockPos FAR_DOOR=new BlockPos(0,0,-63),ONWARD=new BlockPos(0,0,-66);
     /** The counter over the arch: seven windows, the first (most significant) at the west end. */
     /** The ward's grilles, low in the long walls: where the cold comes in (0.4.665). */
-    public static final List<BlockPos> WARD_VENTS=List.of(new BlockPos(-WARD_HALF,0,-14),new BlockPos(-WARD_HALF,0,-34),new BlockPos(WARD_HALF,0,-26));
+    public static final List<BlockPos> WARD_VENTS=List.of(new BlockPos(-WARD_HALF,0,-13),new BlockPos(-WARD_HALF,0,-33),new BlockPos(WARD_HALF,0,-25)); // 0.4.837: beside the curtains, not under them
     public static final BlockPos COUNTER_FIRST=new BlockPos(-3,4,-44);
     public static final int COUNTER_DIGITS=7;
     /** The ward's chart, on the wall by the door (the source). */

@@ -417,7 +417,7 @@ public final class FallowSite {
         set(l,b,TRAILER_E+1,0,-4,fit(FallowBlock.Kind.TRAILER,Direction.EAST,2));
         // The clothesline: two posts and the lines between them, and the barrel by the store's wall.
         // (A post stands two blocks tall from its one cell, its crossbar across the lines; the lines hang in the cells between at that height.)
-        set(l,b,-18,0,-3,fit(FallowBlock.Kind.TRAILER,Direction.EAST,4));set(l,b,-11,0,-3,fit(FallowBlock.Kind.TRAILER,Direction.EAST,4));
+        set(l,b,-18,0,-3,fit(FallowBlock.Kind.TRAILER,Direction.EAST,4));set(l,b,-11,0,-3,fit(FallowBlock.Kind.TRAILER,Direction.WEST,4));
         // Two runs of washing, one each way round: shirts on the one, a towel on the other.
         for(int x=-17;x<=-12;x++)set(l,b,x,1,-3,fit(FallowBlock.Kind.TRAILER,Math.floorMod(x,2)==0?Direction.NORTH:Direction.SOUTH,5));
         set(l,b,STORE_W-1,0,-2,fit(FallowBlock.Kind.TRAILER,Direction.NORTH,6));

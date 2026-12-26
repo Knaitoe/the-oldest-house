@@ -97,7 +97,7 @@ public final class ReplacementSite {
         box(l,b,0,0,HOUSE_BACK+1,0,3,-57,wall);
         // The front room: a sofa, papers, bags, bowls, a litter tray, blankets over shapes, a cat on the cushion that does not move.
         set(l,b,-5,0,-53,ReplacementBlock.of(SOFA,Direction.EAST));set(l,b,-5,0,-54,ReplacementBlock.of(SOFA,Direction.EAST));
-        set(l,b,-5,1,-54,ReplacementBlock.of(CAT,Direction.EAST));
+        set(l,b,-5,1,-54,ReplacementBlock.of(CAT,Direction.EAST,1));
         for(int[] at:new int[][]{{5,-52},{6,-53},{-6,-52}})set(l,b,at[0],0,at[1],ReplacementBlock.of(PAPERS,Direction.NORTH));
         for(int[] at:new int[][]{{6,-55},{5,-55},{6,-54}})set(l,b,at[0],0,at[1],ReplacementBlock.of(BAGS,Direction.NORTH));
         set(l,b,-2,0,-53,ReplacementBlock.of(BOWLS,Direction.NORTH));set(l,b,2,0,-54,ReplacementBlock.of(BOWLS,Direction.EAST));set(l,b,4,0,-53,ReplacementBlock.of(LITTER,Direction.NORTH));

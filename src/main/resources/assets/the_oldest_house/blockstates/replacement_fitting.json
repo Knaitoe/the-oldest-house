@@ -274,14 +274,14 @@
       "model": "the_oldest_house:block/replacement/cat_0"
     },
     "facing=north,kind=cat,stage=1": {
-      "model": "the_oldest_house:block/replacement/cat_0"
+      "model": "the_oldest_house:block/replacement/cat_1"
     },
     "facing=east,kind=cat,stage=0": {
       "model": "the_oldest_house:block/replacement/cat_0",
       "y": 90
     },
     "facing=east,kind=cat,stage=1": {
-      "model": "the_oldest_house:block/replacement/cat_0",
+      "model": "the_oldest_house:block/replacement/cat_1",
       "y": 90
     },
     "facing=south,kind=cat,stage=0": {
@@ -289,7 +289,7 @@
       "y": 180
     },
     "facing=south,kind=cat,stage=1": {
-      "model": "the_oldest_house:block/replacement/cat_0",
+      "model": "the_oldest_house:block/replacement/cat_1",
       "y": 180
     },
     "facing=west,kind=cat,stage=0": {
@@ -297,7 +297,7 @@
       "y": 270
     },
     "facing=west,kind=cat,stage=1": {
-      "model": "the_oldest_house:block/replacement/cat_0",
+      "model": "the_oldest_house:block/replacement/cat_1",
       "y": 270
     },
     "facing=north,kind=dog,stage=0": {

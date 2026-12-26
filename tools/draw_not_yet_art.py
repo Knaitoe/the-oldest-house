@@ -265,6 +265,14 @@ def curtain():
     return im
 
 
+def curtain_rail():
+    """0.4.837: the curtains' track: pale metal, its face in the first row, its worn top in the second, the slot the rings run in in the third."""
+    im = new('#aeb4b8', 81890, 2)
+    for x in range(16):
+        dot(im, x, 0, '#c2c8cc' if x % 8 else '#8e9498'); dot(im, x, 1, '#9aa0a4'); dot(im, x, 2, '#4a4e52')
+    return im
+
+
 def ring_tex():
     im = new('#5e6366', 66321, 2)
     for i in range(16):
@@ -765,12 +773,12 @@ def cot_foot(stage):
 def curtain_model(stage):
     """Two cells high: 0 the rail alone, 1 the rail with the curtain bunched under it, 2 the bunched curtain's lower half, 3 the rail with
     the curtain drawn, 4 the drawn curtain's lower half. Facing north the rail runs east and west, and a bunch is gathered at its west end."""
-    t = {'c': 'curtain', 'r': KEPT + 'cable', 'g': 'ring'}
+    t = {'c': 'curtain', 'r': 'curtain_rail', 'g': 'ring'}
     top = stage in (0, 1, 3)
     e = []
     if top:
-        e.append(element([0, 15, 7.5], [16, 16, 8.5], {'all': 'r'}, uv={'north': [0, 0, 16, 1], 'south': [0, 0, 16, 1], 'up': [0, 0, 16, 1], 'down': [0, 0, 16, 1],
-                                                                     'east': [2, 0, 3, 1], 'west': [2, 0, 3, 1]}))
+        e.append(element([0, 15, 7.5], [16, 16, 8.5], {'all': 'r'}, uv={'north': [0, 0, 16, 1], 'south': [0, 0, 16, 1], 'up': [0, 1, 16, 2], 'down': [0, 2, 16, 3],
+                                                                     'east': [0, 0, 1, 1], 'west': [0, 0, 1, 1]}))
     y0, y1 = (0, 14.5) if top else (1, 16)
     if stage in (1, 2):
         # gathered at the west end of the rail, in four folds
@@ -918,7 +926,7 @@ def textures():
         'tube': tube(), 'tube_hot': tube_hot(), 'ticking': ticking(), 'ticking_hot': ticking(True), 'ticking_side': ticking_side(),
         'ticking_side_hot': ticking_side(True), 'blanket': blanket(), 'blanket_hot': blanket_hot(),
         'blanket_made': blanket(True), 'pillow': pillow(), 'pillow_made': pillow(True), 'drawer': drawer(), 'card': chart_card(),
-        'curtain': curtain(), 'ring': ring_tex(), 'lamp_steel': lamp_steel(), 'shade': shade_tex(), 'bulb_on': bulb(True), 'bulb_off': bulb(False),
+        'curtain': curtain(), 'ring': ring_tex(), 'curtain_rail': curtain_rail(), 'lamp_steel': lamp_steel(), 'shade': shade_tex(), 'bulb_on': bulb(True), 'bulb_off': bulb(False),
         'housing': housing(), 'screen_dark': screen_dark(), 'screen_words': screen_words(), 'screen_door': door_picture(0),
         'screen_figure': door_picture(1), 'screen_static': screen_static(), 'counter': counter_frame(), 'table_steel': table_steel(),
         'strap': strap(), 'arm_steel': arm_steel(), 'tool': tool_tex(), 'hatch_plate': hatch_plate(), 'hatch_leaf': hatch_leaf(),

@@ -2662,7 +2662,9 @@ def trailer_model(stage):
         return model([element([0, 0, 0], [16, 4, 16], {'all': 'c'}, uv={'north': [0, 4, 16, 8], 'south': [0, 4, 16, 8], 'east': [0, 4, 16, 8], 'west': [0, 4, 16, 8]}),
                       element([0, 4, 8], [16, 8, 16], {'all': 'c'}, uv={'north': [0, 4, 16, 8], 'south': [0, 4, 16, 8], 'east': [0, 4, 8, 8], 'west': [0, 4, 8, 8]})], t, 'cinder')
     if stage == 4:
-        return model([element([7, 0, 7], [9, 26, 9], {'all': 'o'}), element([2, 24, 7], [14, 26, 9], {'all': 'o'})], t, 'post_wood')
+        # 0.4.837: from the crossbar the two lines go on to the block's edge on the side the post faces, where the first of the washing hangs.
+        return model([element([7, 0, 7], [9, 26, 9], {'all': 'o'}), element([2, 24, 7], [14, 26, 9], {'all': 'o'}),
+                      element([2.75, 25, 0], [3.25, 25.3, 7], {'all': 'r'}), element([12.75, 25, 0], [13.25, 25.3, 7], {'all': 'r'})], t, 'post_wood')
     if stage == 5:
         # Two lines at the height of the posts' crossbar, and what hangs on them: on the near line a shirt, on the far a towel.
         lines = [element([0, 9, 2.75], [16, 9.3, 3.25], {'all': 'r'}), element([0, 9, 12.75], [16, 9.3, 13.25], {'all': 'r'})]

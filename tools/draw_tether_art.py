@@ -125,10 +125,17 @@ def hatch(top):
     return im
 
 
-def hatch_open():
+def hatch_open(half=None):
     im = clear()
     frame(im, 0, 0, 16, 16, '#4a4e52')                     # the frame alone; the hatch has swung back into the wall
     frame(im, 1, 1, 15, 15, '#7e8286')
+    if half:                                               # 0.4.837: one half of a way two blocks high has no bar where the other goes on
+        for y in ((0, 1) if half == 'lower' else (14, 15)):
+            for x in range(1, 15):
+                if x in (1, 14):
+                    dot(im, x, y, '#7e8286')
+                else:
+                    im.putpixel((x, y), (0, 0, 0, 0))
     return im
 
 
@@ -1073,7 +1080,7 @@ FRAMES = list(range(10, 121, 10))
 
 def textures():
     t = {'plate': plate(), 'wall': wall(), 'viewport_frame': viewport_frame(), 'viewport_glass': viewport_glass(), 'checklist': checklist(),
-         'hatch': hatch(0), 'hatch_top': hatch(1), 'hatch_open': hatch_open(), 'rail': rail(),
+         'hatch': hatch(0), 'hatch_top': hatch(1), 'hatch_open': hatch_open(), 'hatch_open_lower': hatch_open('lower'), 'hatch_open_upper': hatch_open('upper'), 'rail': rail(),
          'bulkhead': bulkhead(), 'clip': clip(), 'lamp': lamp(), 'steel': noisy(STEEL, 9115)}
     t.update(lived_in())
     hull, panel = big_plate(), big_wall()
@@ -1147,7 +1154,8 @@ def fitting_models():
     m['checklist'] = model([element([2, 2, 15], [14, 15, 16], {'all': 'c'}, uv={'north': FULL, 'east': [1, 1, 2, 14], 'west': [1, 1, 2, 14]})], {'c': 'checklist'}, 'checklist')
     m['handhold'] = model([el([1, 7, 13], [15, 9, 15], {'all': 'y'}), el([1, 7, 15], [3, 9, 16], {'all': 'y'}), el([13, 7, 15], [15, 9, 16], {'all': 'y'})],
                           {'y': 'handhold'}, 'handhold')
-    m['hatch_open'] = model([el([0, 0, 0], [16, 16, 16], {'north': 'o', 'south': 'o'}, ('north', 'south'))], {'o': 'hatch_open'}, 'hatch_open')
+    for half in ('', '_lower', '_upper'):
+        m['hatch_open' + half] = model([el([0, 0, 0], [16, 16, 16], {'north': 'o', 'south': 'o'}, ('north', 'south'))], {'o': 'hatch_open' + half}, 'hatch_open')
     bar = el([0, 9, 7], [16, 11, 9], {'all': 'r'})
     post = el([7, 0, 7], [9, 9, 9], {'all': 's'})
     m['rail'] = model([bar, post], {'r': 'rail', 's': 'stanchion'}, 'rail')
@@ -1209,6 +1217,8 @@ def files():
                 for piece in ['whole'] + PIECES:
                     folder = 'block/starward/' if kind in STARWARD_KINDS else 'block/tether/'
                     v = {'model': NS + folder + (piece_name(kind, piece) if kind in PIECED else kind)}
+                    if kind == 'hatch_open' and piece != 'whole':
+                        v['model'] += '_' + piece.split('_')[0]
                     if y:
                         v['y'] = y
                     variants[f'facing={facing},kind={kind},piece={piece}'] = v

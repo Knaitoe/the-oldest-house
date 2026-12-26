@@ -2,7 +2,7 @@
   "ambientocclusion": false,
   "textures": {
     "c": "the_oldest_house:block/not_yet/curtain",
-    "r": "the_oldest_house:block/kept/cable",
+    "r": "the_oldest_house:block/not_yet/curtain_rail",
     "g": "the_oldest_house:block/not_yet/ring",
     "particle": "the_oldest_house:block/not_yet/curtain"
   },

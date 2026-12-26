@@ -28,7 +28,7 @@ public final class ReplacementBlock extends HorizontalDirectionalBlock {
     public static BlockState of(Kind kind,Direction facing,int stage){return ReplacementRegistry.FITTING.get().defaultBlockState().setValue(KIND,kind).setValue(FACING,facing).setValue(STAGE,stage);}
     public static boolean is(BlockState s,Kind kind){return s.is(ReplacementRegistry.FITTING.get())&&s.getValue(KIND)==kind;}
     public static Kind kind(BlockState s){return s.is(ReplacementRegistry.FITTING.get())?s.getValue(KIND):null;}
-    public static int stages(Kind k){return switch(k){case BOARD_DOOR,LAMP,CRATE,BLANKET,MAILBOX->2;default->1;};}
+    public static int stages(Kind k){return switch(k){case BOARD_DOOR,LAMP,CRATE,BLANKET,MAILBOX,CAT->2;default->1;};}
     @Override protected MapCodec<? extends HorizontalDirectionalBlock> codec(){return CODEC;}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(FACING,KIND,STAGE);}
     public static int light(BlockState s){return s.getValue(KIND)==Kind.LAMP&&s.getValue(STAGE)==0?13:0;}
@@ -46,8 +46,8 @@ public final class ReplacementBlock extends HorizontalDirectionalBlock {
             case MAILBOX->Block.box(4,0,3,12,14,13);
             case COLLARS->box(f,0,6,14,16,14,16);
             case BLANKET->Block.box(0,0,0,16,s.getValue(STAGE)==0?4:5,16);
-            case CAT->Block.box(3,0,3,13,5,13);
-            case DOG->Block.box(1,0,2,15,7,14);
+            case CAT->s.getValue(STAGE)==0?box(f,2,0,1.5,13,5,11.5):box(f,2,-8,0,13,-3,10); // 0.4.837: the second lies on the seat half a block under its cell
+            case DOG->box(f,1,0,0,15,7,14);
             case BOWLS,LITTER,PAPERS,CANS->Block.box(1,0,1,15,4,15);
             case BAGS->Block.box(1,0,1,15,10,15);
             case SOFA->Shapes.block();

@@ -178,7 +178,8 @@ public final class StateRouteRenderer implements BlockEntityRenderer<StateRouteS
         // The cab: a long nose, the sleeper behind it, glass you can see is empty.
         box(p,out,-half,8,front,half,26,front+28,"cab",light,overlay);box(p,out,-half+3,12,front-.4F,half-3,24,front,"dr:grille",light,overlay);
         box(p,out,-half,6,front-.8F,half,10,front,"dr:chrome",light,overlay);
-        box(p,out,-half,8,front+28,half,28,front+46,"cab",light,overlay);cabin(p,out,light,overlay,half,28,46,front+28,front+44,"cab");
+        // 0.4.837: the cab's lower half reaches back under the whole of the sleeper, and the frame from there to under the nose of the trailer.
+        box(p,out,-half,8,front+28,half,28,front+62,"cab",light,overlay);box(p,out,-half+5,8,front+62,half-5,12,front+78,"dr:under",light,overlay);cabin(p,out,light,overlay,half,28,46,front+28,front+44,"cab");
         box(p,out,-half,28,front+44,half,54,front+62,"cab",light,overlay);
         for(int x=-12;x<=12;x+=8)box(p,out,x-1,54,front+44,x+1,55,front+46,"dr:amber",lit?LightTexture.FULL_BRIGHT:light,overlay);
         // The trailer: a flat bed of bunks with logs chained down, the bark ends toward you.
@@ -186,7 +187,7 @@ public final class StateRouteRenderer implements BlockEntityRenderer<StateRouteS
         box(p,out,-half+2,17,front+70,half-2,47,108,"logs",light,overlay);
         box(p,out,-half+2,17,front+69.6F,half-2,47,front+70,"log_end",light,overlay);box(p,out,-half+2,17,108,half-2,47,108.4F,"log_end",light,overlay);
         for(float z=front+80;z<104;z+=24){box(p,out,-half,17,z,-half+1.5F,50,z+2,"dr:chrome",light,overlay);box(p,out,half-1.5F,17,z,half,50,z+2,"dr:chrome",light,overlay);}
-        wheels(p,out,light,overlay,half,new float[]{front+14,front+52,front+64,80,96},7);lamps(p,out,light,overlay,half,front,112,14,lit,10,0);
+        wheels(p,out,light,overlay,half,new float[]{front+14,front+52,front+67,80,96},7);lamps(p,out,light,overlay,half,front,112,14,lit,10,0);
     }
     private static void wagon(PoseStack p,MultiBufferSource out,int light,int overlay,StateRouteScene.Vehicle v,boolean lit){
         float half=16,len=43;

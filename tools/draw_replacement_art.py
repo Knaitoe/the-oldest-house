@@ -184,10 +184,20 @@ def fur(base, seed, stripes=False):
 
 
 def face(base, seed, dog=False):
+    """0.4.837: the heads' sides, at the scale of the rest. The cat's face from the front (0..5, 0..4) and the crown of its head (0..5, 8..12); the
+    dog's head from its side, its nose to the left (0..8, 0..5)."""
     im = fur(base, seed)
-    for x in (4, 10):  # eyes shut
-        fill(im, x, 6, x + 3, 7, shade(base, -60)[:3])
-    fill(im, 7, 9, 9, 10, '#3a2a2a' if not dog else '#202020')
+    if dog:
+        im.paste(fur('#b3946f', 258).crop((0, 1, 4, 5)), (0, 1))          # the muzzle, lighter
+        fill(im, 0, 2, 1, 4, '#201c1c')                                  # the nose
+        fill(im, 1, 4, 4, 5, shade(base, -45)[:3])                      # the mouth, shut
+        fill(im, 4, 1, 6, 2, shade(base, -70)[:3])                      # an eye, shut
+    else:
+        for x in (1, 3):
+            dot(im, x, 1, shade(base, -70)[:3]); dot(im, x + x - 2, 1, shade(base, -26)[:3])      # eyes shut, each with its corner
+        dot(im, 2, 2, '#8a5a5a'); dot(im, 1, 3, shade(base, 26)[:3]); dot(im, 2, 3, shade(base, 26)[:3]); dot(im, 3, 3, shade(base, 26)[:3])
+        for x in (1, 3):
+            fill(im, x, 8, x + 1, 11, shade(base, -34)[:3])              # the stripes over its crown
     return im
 
 
@@ -266,10 +276,26 @@ def fitting_models():
     # 0.4.827: on the pole that stands in the middle of the next block, not in the air before it.
     m['poster_0'] = model([element([2, 2, 21.5], [14, 14, 22], {'north': 'p', 'south': 'p'}, {'north': [2, 2, 14, 14], 'south': [2, 2, 14, 14]})], {'p': 'poster'}, 'poster')
     m['collars_0'] = model([element([0, 6, 15.5], [16, 14, 16], {'north': 'c', 'south': 'c'}, {'north': [0, 2, 16, 12], 'south': [0, 2, 16, 12]})], {'c': 'collars'}, 'collars')
-    m['cat_0'] = model([element([4, 0, 4], [12, 4, 11], {'all': 'f'}), element([9, 0, 9], [13, 4, 13], {'all': 'f', 'north': 'h'}), element([3, 0, 10], [9, 1, 12], {'all': 'f'})],
-                       {'f': 'cat_fur', 'h': 'cat_face'}, 'cat_fur')
-    m['dog_0'] = model([element([2, 0, 3], [14, 6, 12], {'all': 'f'}), element([10, 0, 9], [15, 5, 14], {'all': 'f', 'north': 'h'}), element([1, 0, 10], [8, 2, 13], {'all': 'f'})],
-                       {'f': 'dog_fur', 'h': 'dog_face'}, 'dog_fur')
+    # 0.4.837: the cat, curled: its back, its head laid down at the front with the eyes shut, its tail round it to the chin. (The faces had been inside the
+    # bodies.) The second is the same cat on a seat half a block high: set in the cell over a sofa, drawn half a block lower and no deeper than the seat.
+    def cat(down, back):
+        def at(lo, hi, tex, uv=None): return element([lo[0], lo[1] - down, lo[2] - back], [hi[0], hi[1] - down, hi[2] - back], tex, uv)
+        ear = {'north': [0, 0, 1, 1], 'south': [0, 0, 1, 1], 'east': [0, 0, 1, 1], 'west': [0, 0, 1, 1], 'up': [0, 0, 1, 1]}
+        fur = lambda lo, hi: {'north': [lo[0], 2, hi[0], 2 + hi[1] - lo[1]], 'south': [lo[0], 2, hi[0], 2 + hi[1] - lo[1]], 'east': [lo[2], 2, hi[2], 2 + hi[1] - lo[1]],
+                              'west': [lo[2], 2, hi[2], 2 + hi[1] - lo[1]], 'up': [lo[0], lo[2], hi[0], hi[2]]}
+        parts = [((3, 0, 4), (13, 4, 11.5)), ((4, 4, 5), (12, 5, 10.5)), ((2, 0, 4.5), (3, 1.5, 10)), ((2, 0, 2.5), (8, 1.5, 4))]
+        return [at(lo, hi, {'all': 'f'}, fur(lo, hi)) for lo, hi in parts] + [
+            at((8, 0, 1.5), (13, 4, 5), {'all': 'f', 'north': 'h', 'up': 'h'}, {'north': [0, 0, 5, 4], 'up': [0, 8, 5, 11.5], 'east': [1, 2, 4.5, 6], 'west': [1, 2, 4.5, 6]}),
+            at((8.5, 4, 3), (9.5, 5, 4), {'all': 'f'}, ear), at((11.5, 4, 3), (12.5, 5, 4), {'all': 'f'}, ear)]
+    m['cat_0'] = model(cat(0, 0), {'f': 'cat_fur', 'h': 'cat_face'}, 'cat_fur')
+    m['cat_1'] = model(cat(8, 1.5), {'f': 'cat_fur', 'h': 'cat_face'}, 'cat_fur')
+    # The dog, curled nose to tail: its dark back, its haunch, its head along the front with an ear hung down on either side, its nose against the end of the tail.
+    m['dog_0'] = model([element([1, 0, 3.5], [15, 6, 14], {'all': 'f'}), element([2, 6, 4.5], [14, 7, 13], {'all': 'd'}), element([1, 0, 2.5], [6, 4, 3.5], {'all': 'f'}),
+                        element([1, 0, 1], [5.5, 2, 2.5], {'all': 'd'}), element([9.5, 0, 0], [14, 5, 3.5], {'all': 'f', 'north': 'h'}, {'north': [8, 0, 3.5, 5]}),
+                        element([6, 0, 0.5], [9.5, 3, 3.5], {'all': 'l', 'north': 'h', 'west': 'h'}, {'north': [3.5, 1, 0, 4], 'west': [0, 1, 1, 4]}),
+                        element([11.5, 1.5, -.75], [14, 5.5, 0], {'all': 'd'}), element([11.5, 5, 0], [14, 5.5, 1], {'all': 'd'}),
+                        element([11.5, 5, 2.5], [14, 5.5, 3.5], {'all': 'd'})],
+                       {'f': 'dog_fur', 'h': 'dog_face', 'd': 'dog_dark', 'l': 'dog_light'}, 'dog_fur')
     m['bowls_0'] = model([element([1, 0, 1], [15, 2, 15], {'up': 'b', 'north': 'e', 'south': 'e', 'east': 'e', 'west': 'e'}, {'up': [0, 0, 16, 16]})], {'b': 'bowls', 'e': 'bowl_edge'}, 'bowls')
     m['litter_0'] = model([element([1, 0, 1], [15, 3, 15], {'all': 'e', 'up': 'l'})], {'l': 'litter', 'e': 'bowl_edge'}, 'litter')
     m['papers_0'] = model([element([1, 0, 2], [14, 4, 14], {'all': 'p'}), element([3, 4, 3], [15, 6, 13], {'all': 'p'})], {'p': 'papers'}, 'papers')
@@ -297,6 +323,7 @@ def textures():
     out['block/replacement/collars.png'] = collars()
     out['block/replacement/blanket.png'] = blanket()
     out['block/replacement/cat_fur.png'] = fur('#8a7a6a', 253, True); out['block/replacement/cat_face.png'] = face('#8a7a6a', 254)
+    out['block/replacement/dog_dark.png'] = fur('#5a432e', 257); out['block/replacement/dog_light.png'] = fur('#b3946f', 258)
     out['block/replacement/dog_fur.png'] = fur('#8a6a4a', 255); out['block/replacement/dog_face.png'] = face('#8a6a4a', 256, True)
     out['block/replacement/bowls.png'] = bowls(); out['block/replacement/bowl_edge.png'] = new(base='#9a9aa0', seed=257, spread=3)
     out['block/replacement/litter.png'] = litter(); out['block/replacement/papers.png'] = papers(); out['block/replacement/bags.png'] = bags()
@@ -305,7 +332,7 @@ def textures():
 
 
 KINDS = ['boards', 'board_door', 'poster', 'lamp', 'mailbox', 'crate', 'crate_side', 'collars', 'blanket', 'cat', 'dog', 'bowls', 'litter', 'papers', 'bags', 'cans', 'sofa']
-STAGES = {'board_door': 2, 'lamp': 2, 'crate': 2, 'blanket': 2, 'mailbox': 2}
+STAGES = {'board_door': 2, 'lamp': 2, 'crate': 2, 'blanket': 2, 'mailbox': 2, 'cat': 2}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 NAMES = {'replacement_fitting': 'Street Fitting', 'replacement_asphalt': 'Asphalt', 'replacement_siding_a': 'Blue-Gray Siding', 'replacement_siding_b': 'Cream Siding',
          'replacement_siding_c': 'Sage Green Siding', 'replacement_siding_stained': 'Stained Siding', 'replacement_carpet_stained': 'Stained Carpet'}

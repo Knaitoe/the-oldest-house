@@ -285,7 +285,8 @@ public final class NotYetTrial {
     /** The ward's grilles, rimed over to this reader alone while the cold comes in; or as they are. */
     static void vents(ServerPlayer p,BlockPos b,boolean rimed){
         var l=p.serverLevel();
-        for(var v:NotYetSite.WARD_VENTS){var at=b.offset(v);var s=l.getBlockState(at);if(!NotYetBlock.is(s,NotYetBlock.Kind.VENT))continue;p.connection.send(new ClientboundBlockUpdatePacket(at,rimed?s.setValue(NotYetBlock.STAGE,1):s));}
+        // A ward built before 0.4.837 has them a block further north.
+        for(var v:NotYetSite.WARD_VENTS)for(var at:new BlockPos[]{b.offset(v),b.offset(v).north()}){var s=l.getBlockState(at);if(!NotYetBlock.is(s,NotYetBlock.Kind.VENT))continue;p.connection.send(new ClientboundBlockUpdatePacket(at,rimed?s.setValue(NotYetBlock.STAGE,1):s));}
     }
     /** What this reader heard during the trial, the last twelve, for the account. */
     static void heard(CompoundTag own,String line){var list=own.getList("TrialHeard",net.minecraft.nbt.Tag.TAG_STRING);list.add(StringTag.valueOf(line));while(list.size()>12)list.remove(0);own.put("TrialHeard",list);}

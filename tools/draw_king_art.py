@@ -418,6 +418,32 @@ def wheel():
     return im
 
 
+def wheel_iron():
+    # 0.4.837: the wheel's hub and the edge of its tire.
+    im = new(base='#46464a', seed=6821, spread=3)
+    for x in range(0, 16, 5):
+        fill(im, x, 0, x + 1, 16, '#5a5a60')
+    return im
+
+
+def tire(z0, z1):
+    """The edge of the wheel, step by step round the outline of its picture."""
+    im = wheel()
+    def out(x, y): return not (0 <= x < 16 and 0 <= y < 16) or im.getpixel((x, y))[3] == 0 and math.hypot(x - 7.5, y - 7.5) > 6
+    els = []
+    for face, dx, dy in (('up', 0, -1), ('down', 0, 1), ('west', -1, 0), ('east', 1, 0)):
+        for a in range(16):
+            run = None
+            for c in range(17):
+                x, y = (c, a) if dy else (a, c)
+                edge = c < 16 and not out(x, y) and out(x + dx, y + dy)
+                if edge and run is None:
+                    run = c
+                elif not edge and run is not None:
+                    els.append(element([run, 15 - a, z0], [c, 16 - a, z1], {face: 'i'}) if dy else element([a, 16 - c, z0], [a + 1, 16 - run, z1], {face: 'i'})); run = None
+    return els
+
+
 def stalk():
     # 0.4.645: the mushroom's stalk, pale and fibrous, its streaks running up it, a ring of skirt a third of the way down.
     im = new(base='#e6dcc4', seed=6871, spread=3)
@@ -496,6 +522,17 @@ def pane():
     fill(im, 0, 11, 16, 16, '#9ab07a'); fill(im, 0, 10, 16, 11, '#5e7e3c')
     for x in range(0, 16, 4):
         dot(im, x + 1, 9, '#5e7e3c')
+    return im
+
+
+def pane_sky():
+    # 0.4.837: the upper half of the same window: the sky alone, paler toward the country, and a long thin cloud across it.
+    im = new(base='#b4c9d6', seed=6812, spread=2)
+    for x in range(16):
+        for y in range(11, 16):
+            r, g, b, a = im.getpixel((x, y))
+            im.putpixel((x, y), (min(255, r + (y - 10)), min(255, g + (y - 10) // 2), b, a))
+    fill(im, 3, 6, 9, 7, '#d2dfe4'); fill(im, 5, 5, 12, 6, '#d2dfe4'); fill(im, 9, 7, 14, 8, '#c6d6de')
     return im
 
 
@@ -749,7 +786,7 @@ def cards():
 def textures():
     out = {f'block/king_{k}.png': v for k, v in materials().items()}
     t = {'marble': marble(), 'gilt': gilt(), 'glass': glass(), 'grate': grate(), 'fire': fire(), 'rug': rug(), 'ivory': ivory(),
-         'redwood': redwood(), 'mahogany': mahogany(), 'problem': problem(), 'velvet': velvet(), 'sash': sash(), 'pane': pane(), 'rattle': rattle(), 'turned': turned(),
+         'redwood': redwood(), 'mahogany': mahogany(), 'problem': problem(), 'velvet': velvet(), 'sash': sash(), 'pane': pane(), 'pane_sky': pane_sky(), 'wheel_iron': wheel_iron(), 'rattle': rattle(), 'turned': turned(),
          'peg': peg(), 'tabletop': tabletop(), 'bottle': bottle(), 'cake': cake(), 'leather': leather(), 'wheel': wheel(),
          'stalk': stalk(), 'cap': cap(), 'gills': gills(), **cards(), **{k: f() for k, f in FEAST.items()},
          'nightcap': nightcap(), 'nightcap_band': nightcap_band(), 'tassel': tassel()}
@@ -926,9 +963,10 @@ def fitting_models():
     # A carriage seat: a deep leather bench with a high buttoned back against the compartment wall.
     m['seat_0'] = model([element([0, 0, 2], [16, 7, 14], {'all': 'l'}), element([0, 7, 12], [16, 22, 16], {'all': 'l'}),
                          element([0, 0, 14], [16, 7, 16], {'all': 'w'})], {'l': 'leather', 'w': 'mahogany'}, 'leather')
-    # A carriage wheel, upright under the body, its hub standing out from it.
-    m['wheel_0'] = model([element([0, 0, 7], [16, 16, 9], {'north': 'h', 'south': 'h'}), element([6.5, 6.5, 5], [9.5, 9.5, 11], {'all': 'i'})],
-                         {'h': 'wheel', 'i': 'ivory'}, 'wheel')
+    # A carriage wheel, upright against the body behind it (0.4.837; it had stood by itself in the middle of its block), its axle going in there and its
+    # hub standing out from it.
+    m['wheel_0'] = model([element([0, 0, 13], [16, 16, 15], {'north': 'h', 'south': 'h'}), element([6.5, 6.5, 11.5], [9.5, 9.5, 16], {'all': 'i'})] + tire(13, 15),
+                         {'h': 'wheel', 'i': 'wheel_iron'}, 'wheel')
     # 0.4.645: the mushroom: its stalk, and above it the rest of the stalk under a broad cap, flat on top where the Caterpillar sits,
     # the gills underneath. The cap overhangs its block on every side.
     m['stalk_0'] = model([element([5, 0, 5], [11, 16, 11], {'all': 's'})], {'s': 'stalk'}, 'stalk')
@@ -956,7 +994,7 @@ def fitting_models():
         els = rail + [element([0, 0, 6.5], [2, 16, 9.5], {'all': 's'}), element([14, 0, 6.5], [16, 16, 9.5], {'all': 's'}),
                       element([7.5, 0, 7], [8.5, 16, 9], {'all': 's'}),
                       element([2, 2 if stage == 0 else 0, 7.5], [14, 16 if stage == 0 else 14, 8.5], {'north': 'p', 'south': 'p'})]
-        m[f'window_{stage}'] = model(els, {'s': 'sash', 'p': 'pane'}, 'sash')
+        m[f'window_{stage}'] = model(els, {'s': 'sash', 'p': 'pane_sky' if stage else 'pane'}, 'sash')
     # 0.4.648: the feast, drawn (0: every material its ruled twin) and filled (1). Each piece of the table is its clothed board with the
     # cloth's drape hanging on the side it faces and one leg under it there; a dish piece has its dish on the board.
     for stage in range(2):

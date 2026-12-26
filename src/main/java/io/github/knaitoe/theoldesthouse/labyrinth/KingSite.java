@@ -288,7 +288,7 @@ public final class KingSite {
             set(l,b,x,1,CAR_SOUTH,fit(KingBlock.Kind.WINDOW,Direction.NORTH,0));set(l,b,x,2,CAR_SOUTH,fit(KingBlock.Kind.WINDOW,Direction.NORTH,1));
         }
         for(var seat:SEATS)set(l,b,seat,fit(KingBlock.Kind.SEAT,seat.getX()<GUARD.getX()?Direction.EAST:Direction.WEST));
-        for(int x:new int[]{CAR_WEST+2,CAR_EAST-2})for(int z:new int[]{CAR_NORTH-1,CAR_SOUTH+1})set(l,b,x,0,z,fit(KingBlock.Kind.WHEEL,Direction.NORTH));
+        for(int x:new int[]{CAR_WEST+2,CAR_EAST-2})for(int z:new int[]{CAR_NORTH-1,CAR_SOUTH+1})set(l,b,x,0,z,fit(KingBlock.Kind.WHEEL,z<CAR_NORTH?Direction.NORTH:Direction.SOUTH));
     }
     /** 0.4.645: the mushroom, its stalk and its broad cap a block up. */
     static void mushroom(ServerLevel l,BlockPos b){

@@ -900,14 +900,16 @@ def glass(kind):
 
 
 def net():
-    """Net curtain: a mesh, see-through between its threads, scalloped along the bottom."""
+    """Net curtain: thin cloth one sees the night through, hanging in folds, a closer weave along its head and its scalloped foot."""
     im = clear()
-    for y in range(16):
-        for x in range(16):
-            if (x % 2 == 0 and y % 2 == 0) or (x + y) % 6 == 0: dot(im, x, y, '#eeece4')
     for x in range(16):
-        dot(im, x, 15 - (x % 4 == 1 or x % 4 == 2), '#e4e0d4')
-        dot(im, x, 0, '#e4e0d4')
+        fold, thick = [('#f4f2ea', 150), ('#e2dfd4', 126), ('#cfccc0', 108), ('#e6e3d8', 132)][x % 4]
+        foot = 15 - (x % 4 in (1, 2))
+        for y in range(foot + 1):
+            c = tuple(int(fold[i:i + 2], 16) for i in (1, 3, 5))
+            hem = y == 0 or y >= foot - 1
+            sprig = not hem and (x % 8, y % 6) in ((2, 3), (6, 0))
+            im.putpixel((x, y), (*c, 226 if hem else thick + 60 if sprig else thick))
     return im
 
 
@@ -1666,15 +1668,17 @@ def window_models():
     out = []
     for side in (0, 1):   # the front room's window, two cells wide: its west half and its east half, nets and curtains drawn back
         frame = [jamb(0, 1), el([15, 2, 6], [16, 15, 10], 'sash')] if side == 0 else [jamb(15, 16), el([0, 2, 6], [1, 15, 10], 'sash')]
+        # 0.4.837: the head, the sill and the sill inside run on through the middle, from one half into the other.
+        frame += [el([1 - side, 15, 0], [15 + (1 - side), 16, 16], 'sash'), el([1 - side, 0, 0], [15 + (1 - side), 2, 16], 'sash'), el([1 - side, 2, 0], [15 + (1 - side), 2.5, 5], 'sash')]
         glass_ = el([1 - side, 2, 7.5], [15 + side, 15, 8.5], {'north': 'glass_night', 'south': 'glass_night'})
         nets = el([1 - side, 2.5, 6], [15 + side, 15, 6], {'north': 'net', 'south': 'net'})
         cur = el([1, 2.5, 4], [4, 15, 5], 'curtain') if side == 0 else el([12, 2.5, 4], [15, 15, 5], 'curtain')
         pelmet = el([0, 14.5, 3.5], [16, 16, 4], 'curtain')
-        out.append(auto([head, sill, inner_sill, glass_, nets, cur, pelmet] + frame, particle='sash'))
+        out.append(auto([glass_, nets, cur, pelmet] + frame, translucent=True, particle='sash'))
     outer_sill = el([0, 0, 14], [16, 1.5, 16], 'stone_sill')
     out.append(auto([jamb(0, 1), jamb(15, 16), head, sill, inner_sill, outer_sill,
                      el([1, 2, 7.5], [15, 15, 8.5], {'north': 'glass_night', 'south': 'glass_kitchen'}),
-                     el([1, 2.5, 6], [15, 8.5, 6], {'north': 'net', 'south': 'net'}), el([1, 8.5, 5.5], [15, 9, 6.5], 'chrome')], particle='sash'))
+                     el([1, 2.5, 6], [15, 8.5, 6], {'north': 'net', 'south': 'net'}), el([1, 8.5, 5.5], [15, 9, 6.5], 'chrome')], translucent=True, particle='sash'))
     out.append(auto([jamb(0, 1), jamb(15, 16), head, sill, inner_sill, outer_sill,
                      el([1, 2, 7.5], [15, 15, 8.5], {'north': 'glass_night', 'south': 'glass_lit'}),
                      el([1, 2.5, 5.5], [15, 15, 6.5], 'curtain')], particle='sash'))

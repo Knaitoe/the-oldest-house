@@ -18,6 +18,8 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -155,7 +157,7 @@ public final class NotYetTests {
             f.click(p,P,NotYetSite.lamp(NotYetSite.WARD_COTS.get(0)));f.click(p,P,NotYetSite.lamp(NotYetSite.PEOPLE_COTS[0]));
             f.click(p,P,NotYetSite.screen(NotYetSite.WARD_COTS.get(0)));f.click(p,P,NotYetSite.COUNTER_FIRST);
             f.click(p,P,NotYetSite.TABLE);f.click(p,P,NotYetSite.ARMS[0]);f.click(p,P,new BlockPos(0,-1,-5));
-            f.click(p,P,new BlockPos(-NotYetSite.WARD_HALF,0,-14));f.click(p,P,new BlockPos(NotYetSite.WINDOW_X,4,-30));
+            f.click(p,P,NotYetSite.WARD_VENTS.get(0));f.click(p,P,new BlockPos(NotYetSite.WINDOW_X,4,-30));
             f.click(p,P,NotYetSite.FAR_DOOR);f.click(p,P,new BlockPos(NotYetSite.WARD_HALF,1,(NotYetSite.EAST_COTS[0]+NotYetSite.EAST_COTS[1])/2));
             for(int who=0;who<NotYet.PEOPLE;who++)NotYet.talk(p,NotYet.find(l,b,who),f.own(p,P));
         }).thenIdle(2).thenExecute(()->{
@@ -427,7 +429,10 @@ public final class NotYetTests {
         var hotel=HotelVignette.personal(f.data(),p.getUUID());var lost=new net.minecraft.nbt.ListTag();var moss=new net.minecraft.nbt.CompoundTag();moss.putString("Name","Moss");lost.add(moss);hotel.put("LostPets",lost);HotelVignette.save(f.data(),p.getUUID(),hotel);
         f.arrive(p,P);
         var mine=NotYetSite.WARD_COTS.get(0);
+        var grilles=NotYetSite.WARD_VENTS;
         h.startSequence().thenIdle(5).thenExecute(()->{
+            // 0.4.837: one of the grilles where a ward of an older version has it, a block further north.
+            var grille=b.offset(grilles.getFirst());l.setBlock(grille.north(),l.getBlockState(grille),3);l.setBlock(grille,Blocks.AIR.defaultBlockState(),3);
             p.teleportTo(l,b.getX()+.5,b.getY(),b.getZ()-16.5,180,0);
             f.click(p,P,mine);
         }).thenIdle(2).thenExecute(()->{
@@ -448,8 +453,11 @@ public final class NotYetTests {
             var own=f.own(p,P);
             h.assertTrue(NotYet.told(own).contains(NotYetTexts.I_WILL_STOP),"get up and I will stop");
             h.assertTrue(own.getList("TrialHeard",net.minecraft.nbt.Tag.TAG_STRING).toString().contains("Stay down"),"and the man on the screen says to stay down");
-            to(p,l,NotYetTrial.COLD_FROM+20);
+            NativeTestPlayers.packets(p);to(p,l,NotYetTrial.COLD_FROM+20);
         }).thenIdle(3).thenExecute(()->{
+            var rimed=new HashSet<BlockPos>();
+            for(var sent:NativeTestPlayers.packets(p))if(sent instanceof ClientboundBlockUpdatePacket u&&NotYetBlock.is(u.getBlockState(),NotYetBlock.Kind.VENT)&&u.getBlockState().getValue(NotYetBlock.STAGE)==1)rimed.add(u.getPos().subtract(b));
+            h.assertTrue(rimed.equals(Set.of(grilles.get(0).north(),grilles.get(1),grilles.get(2))),"the ward's grilles rime over wherever they stand: "+rimed);
             h.assertTrue(p.getTicksFrozen()>0&&NotYet.told(f.own(p,P)).contains(NotYetTexts.WARM),"the cold comes in: "+p.getTicksFrozen());
             to(p,l,NotYetTrial.BLOW+5);
         }).thenIdle(3).thenExecute(()->{

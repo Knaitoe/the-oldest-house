@@ -71,7 +71,7 @@ public final class KingBlock extends HorizontalDirectionalBlock {
             case PEG->Block.box(6,0,6,10,7,10);
             case GLASS_TABLE->Shapes.or(Block.box(2,11,2,14,12,14),Block.box(3,0,3,13,11,13));
             case SEAT->Shapes.or(Block.box(0,0,2,16,7,14),box(f,0,7,12,16,22,16));
-            case WHEEL->box(f,0,0,5,16,16,11);
+            case WHEEL->box(f,0,0,11,16,16,16);
             // 0.4.645: the mushroom's stalk, and its cap on the block above, broad and flat on top.
             case STALK->Block.box(5,0,5,11,16,11);
             case CAP->Shapes.or(Block.box(5,0,5,11,10,11),Block.box(0,10,0,16,15,16));

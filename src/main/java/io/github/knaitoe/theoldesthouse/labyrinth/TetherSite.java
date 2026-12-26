@@ -154,10 +154,10 @@ public final class TetherSite {
         if(x==x0||x==x1)return piece(x==x1?z1-z:z-z0,y1-y);   // seen from the east, left to right is north; from the west, south
         return piece(x-x0,z-z0);
     }
-    /** A hatch, shut (its two halves) or standing open (its frame alone, passed through). */
+    /** A hatch, shut (its two halves) or standing open (its frame alone, passed through; 0.4.837: one frame round both halves, and no bar across the middle). */
     public static void hatch(ServerLevel l,BlockPos at,boolean open){
-        BuildBlocks.set(l,at,TetherBlock.of(open?Kind.HATCH_OPEN:Kind.HATCH,Direction.NORTH),FLAGS);
-        BuildBlocks.set(l,at.above(),TetherBlock.of(open?Kind.HATCH_OPEN:Kind.HATCH_TOP,Direction.NORTH),FLAGS);
+        BuildBlocks.set(l,at,open?TetherBlock.of(Kind.HATCH_OPEN,Direction.NORTH,Piece.LOWER_LEFT):of(Kind.HATCH,Direction.NORTH),FLAGS);
+        BuildBlocks.set(l,at.above(),open?TetherBlock.of(Kind.HATCH_OPEN,Direction.NORTH,Piece.UPPER_LEFT):of(Kind.HATCH_TOP,Direction.NORTH),FLAGS);
     }
     /** The base of the station the camera stands in, whichever copy that is, worked out from the House's origin as the client has it;
      * null anywhere else. */
