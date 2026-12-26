@@ -4,7 +4,8 @@ The faults the review of 22 December ([the page](PROJECT_REVIEW_2026_12_22.md)) 
 numbers are as of the review and will drift. 0.4.827 took 59 lines out ([the furniture](DECOR_0_4_827.md), [the sky](SKY_0_4_827.md)).
 0.4.830 took 22 ([the version](TOGETHER_0_4_830.md)), 0.4.832 three ([the cabin](OLD_CABIN_0_4_832.md)), 0.4.834 eight ([the log](RELEASE_LOG.md)),
 0.4.835 five ([the building](BUILT_A_LITTLE_AT_A_TIME_0_4_835.md)), 0.4.836 40 ([mistakes in the building](PLAIN_FAULTS_0_4_836.md), [winds and
-currents](WINDS_AND_CURRENTS_0_4_836.md)) and 3 that were not faults when they were looked at again.
+currents](WINDS_AND_CURRENTS_0_4_836.md)) and 3 that were not faults when they were looked at again, 0.4.837 the last twelve plain faults of the pictures
+([what was drawn again](PICTURE_FAULTS_0_4_837.md)).
 
 ## In the code and the words
 
@@ -20,23 +21,8 @@ Waiting for a ruling, not listed here: what crosses into a story ([NEVER_IN_AUDI
 
 ## In the pictures
 
-Every story was built and photographed. What is listed is what the pictures show and the code confirms, by place. The first group are plain faults, the second
-look unfinished, the third are matters of taste.
-
-### Plain faults
-
-- **CHILD_ROOM**: The red drawer of the child's desk hangs in the air under the desk top, a quarter of a block below it, and touches neither leg. Raise the drawer to heights 11 to 14, and its knob (line 207 on) by the same amount.
-- **FALLOW**: The washing in the keeper's yard hangs on two lines that stop almost half a block short of the post at either end, so lines and washing float. (`FallowSite.java`, 419-421) Add short rope stubs from the crossbar to the block's edge in the post's model, and turn the east post round so its stubs face the line.
-- **NOT_YET**: Every curtain rail in the ward is drawn as a row of separate black dashes with gaps between them, so the curtains hang from bits of nothing. (`draw_not_yet_art.py`, 772) Turn the picture a quarter on the four long faces: uv [2,0,3,16] with rotation 90.
-- **REPAIR_VISIT**: Small: a notch two pixels wide goes right through the middle of the front window's white sill, and through its head, where the two halves of the window meet. (`draw_repair_visit.py`, 1662-1676) Run the west half's head and sills to 16 and the east half's from 0.
-- **REPLACEMENT**: In the open house's front room the cat that does not move hovers half a block above the sofa's cushion. (`ReplacementSite.java`, 98-99) Add a second cat model drawn half a block lower for the sofa, or lay the cat on the floor.
-- **SLEEPING_KING**: Every tall window shows the same strip of country twice: sky and hedge in the upper half, then sky and hedge again in the lower half. (`draw_king_art.py`, 493-500) Give the upper half a pane of its own with sky only.
-- **SLEEPING_KING**: Small: the railway carriage sits flat on the grass, and its four wheels stand by themselves beside it, almost half a block out from its walls, with their hubs joined to nothing. (`KingSite.java`, 298) Draw the wheel at the back of its block with the hub reaching the wall, and turn the southern pair to face south.
-- **STARWARD**: A thick bar crosses the open hatch at waist height. (`TetherSite.java`, 158-161) Draw two pictures: the lower half without its top bar and the upper half without its bottom bar.
-- **STATE_ROUTE**: The log truck drives by in two pieces. (`StateRouteRenderer.java`, 181-185) Carry the cab's lower box back to front+62, add a frame box from about front+46 to front+70 at 12 to 17 pixels up, and move the second axle to front+67.
-- **TETHER**: Once a reader has really come in through a House door, a copy of the hall they left hangs in open space behind the station: a box of house siding and dark oak 15 wide, 9 high and 17 long, stuck to the back of a module only 7 wide and 6 high. (`LabyrinthDoors.java`, 452) For this entry copy only a narrow strip from one step out, as LabyrinthDoors.java:451 already does for a wedge (half width 2, 1 to 6 blocks out), no higher than y 3, leaving the z 1 row alone; close that strip in a short docking tube of hull plate at about x -3..3, y -1..4, z 2..8.
-- **UNTIL_EVENING**: After a real crossing the copied hall stands on the road right behind the coach: a flat house wall 15 wide and 9 high behind a coach 7 wide and 4 high. (`LabyrinthDoors.java`, 452) For this entry copy only the coach's own width and height (half width 3, up to y 3, as line 1050 already cuts the height for one other scene), and lay the road's snow on at y -2 for about 20 blocks behind the coach.
-- **WHISTLERS**: The forest of towers that belongs to the fourth night can be seen from the clearing on the first. (`LookoutTower.java`, 35) Give this place a haze that ends at about 90 blocks while the reader is south of z -100, as WAY_OUT has, and lift it on the fourth night.
+Every story was built and photographed. What is listed is what the pictures show and the code confirms, by place. The first group
+look unfinished, the second are matters of taste.
 
 ### Unfinished
 
