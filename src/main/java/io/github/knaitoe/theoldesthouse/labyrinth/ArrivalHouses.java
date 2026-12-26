@@ -136,7 +136,8 @@ final class ArrivalHouses {
             case YARD_JOISTS, SPHINX_FIELD -> backOfTheHouse(7, 8);
             case YARD_CLOTHESLINE, YARD_DITCH, YARD_DITCH_FLOOD -> hedge(WHITE, 1, 5, 7);
             case YARD_STOCK -> stockShed();
-            case YARD_FLOOD, YARD_SURVEY, YARD_SURVEY_DEEP, TRUANT_SHED, TRUANT_LANTERN, TRUANT_STOCK_GATE -> hedge(GREEN, 1, 3, 7);
+            case YARD_FLOOD, YARD_SURVEY, YARD_SURVEY_DEEP -> hedge(GREEN, 1, 3, 7);
+            case TRUANT_SHED, TRUANT_LANTERN, TRUANT_STOCK_GATE -> hedge(GREEN, 1, 3, 14);
             case YARD_STORM_FIELD, YARD_WINDBREAK -> hedge(GREEN, 1, 3, 4);
             case ORCHARD_ROWS, RAINWARD_FENCE -> hedge(GREEN, 1, 3, 3);
             case BEHIND_GARAGES, DOWNED_LINE -> hedge(GREEN, 2, 3, 3);
@@ -509,7 +510,7 @@ final class ArrivalHouses {
     private static HouseShape hedge(HouseFrontBlock.Coat coat, int half, int low, int high) {
         var leaves = YardRooms.leaves();
         var h = new HouseShape(s(Blocks.MOSS_BLOCK), s(Blocks.GRASS_BLOCK)).frame(HouseFrontBlock.post(coat), HouseFrontBlock.beam(coat))
-                .box(-1, 3, 0, 1, 3, 0, coat == WHITE ? YardRooms.mat("clapboard") : leaves).box(-7, 7, 1, 7, 7, 17, leaves);
+                .box(-1, 3, 0, 1, coat == WHITE ? 3 : high, 0, coat == WHITE ? YardRooms.mat("clapboard") : leaves).box(-7, 7, 1, 7, 7, 17, leaves);
         h.box(-half, low, -1, half, high, -1, leaves);
         if (half > 1) h.box(-half, 0, -1, -2, low - 1, -1, leaves).box(2, 0, -1, half, low - 1, -1, leaves);
         return h.doorway();
