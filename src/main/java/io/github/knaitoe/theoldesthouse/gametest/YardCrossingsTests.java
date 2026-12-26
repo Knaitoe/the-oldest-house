@@ -125,7 +125,7 @@ public final class YardCrossingsTests {
             .thenExecute(()->{
                 YardCrossings.build(l,b,place);LabyrinthBuilder.registerDoors(f.data(),place,b);
                 checkTreads(h,l,b);checkTreads(h,l,b.offset(YardCrossings.PORCH_B_X,0,0));
-                var bulbA=b.offset(1,2,0);var bulbB=b.offset(YardCrossings.PORCH_B_X+1,2,0);
+                var bulbA=b.offset(YardRooms.BULB_AT);var bulbB=bulbA.offset(YardCrossings.PORCH_B_X,0,0);
                 h.assertTrue(YardBlock.is(l.getBlockState(bulbA),YardBlock.Kind.BULB)&&YardBlock.is(l.getBlockState(bulbB),YardBlock.Kind.BULB),"two porches, each with its bulb");
                 h.assertTrue(l.getBlockState(b.offset(YardCrossings.PORCH_B_X,0,1)).getBlock() instanceof DoorBlock&&l.getBlockState(b.offset(0,0,1)).getBlock() instanceof DoorBlock,"each with its back door");
                 var exit=f.data().door(place.id()+"/far");h.assertTrue(exit!=null&&exit.facing==Direction.NORTH,"the far porch's door is the way on, approached from the yard");

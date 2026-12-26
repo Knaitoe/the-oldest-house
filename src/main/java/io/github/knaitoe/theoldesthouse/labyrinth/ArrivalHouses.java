@@ -124,7 +124,7 @@ final class ArrivalHouses {
             case LAKE_HOUSE, LAKE_HOUSE_EMPTY -> bankBehindTheBoathouse();
             case HOTEL_GROUNDS -> hotelBay();
             case ZAMPANO_COURTYARD -> archway();
-            case GOOD_NIGHT_OUT -> new HouseShape(s(Blocks.BRICKS), s(Blocks.DIRT)).box(-7, 0, 0, -4, 7, 0, s(Blocks.BRICKS)).box(4, 0, 0, 7, 7, 0, s(Blocks.BRICKS)).box(-3, 5, 0, 3, 7, 0, s(Blocks.BRICKS)).box(-7, 7, 1, 7, 7, 17, s(Blocks.SMOOTH_STONE));
+            case GOOD_NIGHT_OUT -> behindTheLobby();
             // Built into something the place has whole: a terrace of houses, the block of flats, the hill over the cave, the shop's workshop.
             case SECOND_PERSON -> within(SecondPersonSite.mat("brick"));
             case LITTLE_LONGER -> within(LongerSite.mat("facade")).box(-7, -1, 0, -3, 7, 0, LongerSite.mat("facade")).box(3, -1, 0, 7, 7, 0, LongerSite.mat("facade")).box(-2, 5, 0, 2, 7, 0, LongerSite.mat("facade"));
@@ -242,7 +242,7 @@ final class ArrivalHouses {
         var h = new HouseShape(PellSite.mat("brick"), PellSite.mat("lawn")).box(-7, 0, 0, 7, 0, 0, PellSite.mat("brick_low"));
         for (int z = 1; z <= 11; z++) h.set(-7, 0, z, PellSite.mat("brick_low")).set(7, 0, z, PellSite.mat("brick_low"));
         return h.small(-3, 4, VENT, GRAY).small(3, 4, VENT, GRAY).small(5, 4, VENT, GRAY).small(-5, 4, VENT, GRAY).sideWindows(4, VENT, GRAY, 3, 6, 9)
-                .wayOn(-6).flat(11, 6, PellSite.mat("concrete"), 1, PellSite.mat("fascia"));
+                .wayOn(-6).flat(11, 7, PellSite.mat("concrete"), 1, PellSite.mat("fascia"));
     }
 
     /** The Marshes' corn barn, under a gambrel roof. */
@@ -279,11 +279,18 @@ final class ArrivalHouses {
                 .house(12, HouseShape.gable(5.5), s(Blocks.DARK_OAK_SLAB), 1, 1, false);
     }
 
-    /** The park's tool shed, a course over the wall it stands in; the sheet about the bikes is taped up in a niche beside its door. */
+    /** The wall behind the club's lobby and over it, in the club's own brick. */
+    private static HouseShape behindTheLobby() {
+        var h = new HouseShape(ClubSite.brick(new BlockPos(0, 1, 0), Direction.NORTH), s(Blocks.DIRT));
+        for (int x = -7; x <= 7; x++) for (int y = Math.abs(x) >= 4 ? 0 : 5; y <= 7; y++) h.set(x, y, 0, ClubSite.brick(new BlockPos(x, y, 0), Direction.NORTH));
+        return h.box(-7, 7, 1, 7, 7, 17, s(Blocks.SMOOTH_STONE));
+    }
+
+    /** The park's tool shed, two courses over the wall it stands in; the sheet about the bikes is taped up in a niche beside its door. */
     private static HouseShape toolShed() {
         var brick = BikeNightSite.mat("brick");
         return new HouseShape(brick, s(Blocks.GRASS_BLOCK)).frame(HouseFrontBlock.post(GREEN), HouseFrontBlock.beam(GREEN)).small(4, 4, VENT, GREEN).small(-2, 4, VENT, GREEN)
-                .sideWindows(3, SQUARE, GREEN, 4, 8).flat(11, 6, s(Blocks.SMOOTH_STONE), 1, BikeNightSite.mat("kerb"))
+                .sideWindows(3, SQUARE, GREEN, 4, 8).flat(11, 7, s(Blocks.SMOOTH_STONE), 1, BikeNightSite.mat("kerb"))
                 .without(-4, 1, 0, -4, 2, 0).box(-4, 1, 1, -4, 2, 1, brick);
     }
 

@@ -155,12 +155,6 @@ public final class BikeNightSite {
         box(l,b,FAR_WEST,-1,1,FAR_EAST,5,1,mat("brick"));
         box(l,b,FAR_WEST,6,1,FAR_EAST,6,1,mat("kerb"));
     }
-    /** The shed's own front stands two courses over the wall, under a coping of its own. Laid after the House's door is in. */
-    static void shed(ServerLevel l,BlockPos b){
-        int half=LabyrinthPlaces.VESTIBULE_HALF_WIDTH,top=LabyrinthPlaces.VESTIBULE_TOP;
-        box(l,b,-half,6,1,half,top,1,mat("brick"));
-        box(l,b,-half,top+1,1,half,top+1,1,mat("kerb"));
-    }
     /** Park Street, running east and west past the gate. */
     static void street(ServerLevel l,BlockPos b){
         box(l,b,FAR_WEST,-1,WALK_S-1,FAR_EAST,-1,WALK_S,mat("paving"));

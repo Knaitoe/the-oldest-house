@@ -147,16 +147,6 @@ public final class PellSite {
         things(l,b);
         line(l,b);
     }
-    /**
-     * The House's door is in a brick substation that stands across the street's mouth: its front, where the vestibule behind the
-     * door has been built, bricked up to its top and capped.
-     */
-    static void substation(ServerLevel l,BlockPos b){
-        int half=LabyrinthPlaces.VESTIBULE_HALF_WIDTH,top=LabyrinthPlaces.VESTIBULE_TOP;
-        box(l,b,-half,1,1,half,top,1,mat("brick"));box(l,b,-half,0,1,half,0,1,mat("brick_low"));
-        box(l,b,-half,top+1,1,half,top+1,1,mat("fascia"));
-    }
-
     /** The road between its curbs, the footpaths, the turning circle, and the brick wall across the street's mouth. */
     static void street(ServerLevel l,BlockPos b){
         box(l,b,-PATH,-1,STRAIGHT,PATH,-1,0,mat("concrete"));

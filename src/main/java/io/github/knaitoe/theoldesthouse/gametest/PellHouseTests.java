@@ -117,6 +117,7 @@ public final class PellHouseTests {
         h.startSequence().thenIdle(5).thenExecute(()->{
             // Its own materials.
             h.assertTrue(is(l,b,0,-1,-10,"asphalt")&&is(l,b,PellSite.CURB,-1,-10,"curb")&&is(l,b,PellSite.PATH,-1,-10,"concrete")&&is(l,b,9,-1,-10,"lawn_dry"),"the road, its curb, the footpath and a neighbour's dead lawn");
+            h.assertTrue(is(l,b,0,7,0,"brick")&&is(l,b,0,8,0,"fascia")&&l.getBlockState(b.offset(0,8,1)).isAir(),"the substation across the street's mouth, under one coping");
             h.assertTrue(is(l,b,-8,-1,-54,"lawn")&&is(l,b,0,-1,-54,"concrete")&&is(l,b,15,-1,-70,"concrete")&&is(l,b,-5,-1,-74,"paver"),"June's lawn is watered; the path, the drive, and the patio");
             h.assertTrue(wall(l,b,PellSite.HOUSE_W,0,-60,PellWall.Finish.BRICK,Direction.WEST)&&wall(l,b,PellSite.HOUSE_W,2,-60,PellWall.Finish.BRICK,Direction.WEST)&&wall(l,b,PellSite.HOUSE_W,1,-61,PellWall.Finish.BRICK_NEW,Direction.WEST)
                 &&wall(l,b,5,2,PellSite.HOUSE_N,PellWall.Finish.BRICK,Direction.NORTH)&&wall(l,b,PellSite.HOUSE_E,1,-66,PellWall.Finish.BRICK,Direction.EAST)&&wall(l,b,PellSite.HOUSE_E,PellSite.ROOF,-66,PellWall.Finish.BRICK,Direction.EAST)

@@ -232,8 +232,8 @@ public final class HotelTests {
                         if(s.is(Blocks.BRICKS)||s.is(Blocks.SMOOTH_STONE)||s.is(Blocks.STONE_BRICKS)||s.is(Blocks.STONE_BRICK_STAIRS)){vanilla++;if(first==null)first=n.subtract(f.b);}}}
                 h.assertTrue(own>200&&vanilla==0,"the boiler room wears its own shell: "+own+" faces, "+vanilla+" vanilla, first at "+first);
                 h.assertTrue(f.l.getBlockState(f.b.offset(10,-3,-58)).is(RoomShell.BOILER_STAIR.get())&&f.l.getBlockState(f.b.offset(0,-1,-63)).is(RoomShell.BOILER_JOISTS.get()),"the service stair is worn stone and the porch floor stands on its joists");}
-            // The grounds see the hotel's rear wall: siding, the porch windows and the back door, block for block.
-            for(int x=-7;x<=7;x++)for(int y=0;y<=7;y++)h.assertTrue(f.l.getBlockState(f.b.offset(x,y,-67)).equals(f.outside.getBlockState(f.gb.offset(x,y,1))),"the grounds' wall is the hotel's rear wall at "+x+" "+y);
+            // The grounds see the hotel's rear wall in the bay the back door stands in (0.4.838): siding, the porch windows and the cornice, block for block.
+            for(int x=-7;x<=7;x++)for(int y=0;y<=6;y++)if(x!=0||y>1)h.assertTrue(f.l.getBlockState(f.b.offset(x,y,-67)).equals(f.outside.getBlockState(f.gb.offset(x,y,0))),"the bay the grounds see is the hotel's rear wall at "+x+" "+y);
             h.assertTrue(StanleyBlock.is(f.l.getBlockState(f.b.offset(3,1,-67)),StanleyBlock.Kind.SIDING)&&f.l.getBlockState(f.b.offset(HotelRooms.BACK_DOOR)).getBlock() instanceof DoorBlock&&f.outside.getBlockState(f.gb.offset(0,0,1)).getBlock() instanceof DoorBlock,"the back door stands in the siding the grounds see");
             // 217's side of the hotel's guest corridor is the numbered corridor's, block for block: walls, door, plate, carpet and ceiling.
             var loop=hb.offset(LabyrinthLoops.roomDoor(1,0));var mine=f.b.offset(HotelRooms.ROOM_DOOR);
