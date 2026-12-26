@@ -172,6 +172,9 @@ public final class TheListTests {
             for(int col=0;col<3;col++)h.assertTrue(fitting(l,b,new BlockPos(27+col,7,TheListSite.WALK_N_N-1),Kind.SIGN_DRIVEIN,1+col)&&fitting(l,b,new BlockPos(27+col,6,TheListSite.WALK_N_N-1),Kind.SIGN_DRIVEIN,4+col),"the drive-in's sign, column "+col);
             h.assertTrue(fitting(l,b,new BlockPos(TheListSite.TRACK_X,0,-60),Kind.TRACK)&&mat(l,b,TheListSite.TRACK_X+1,-1,-60,"ballast")&&mat(l,b,TheListSite.TRACK_X+1,-1,-28,"caliche")
                 &&fitting(l,b,new BlockPos(TheListSite.TRACK_W-1,0,TheListSite.NINTH_S),Kind.SIGNPOST,5)&&fitting(l,b,new BlockPos(TheListSite.TRACK_E+1,0,TheListSite.NINTH_N),Kind.SIGNPOST,5),"the rail on its ballast, caliche at the gin road's crossing and a crossbuck either side");
+            // 0.4.839: the corners' street signs and the stop signs; the grass of the lots had been laid over those of South Ninth and South Seventh.
+            for(int[] at:new int[][]{{TheListSite.NINTH_S+1,0},{TheListSite.SEVENTH_S+1,2},{TheListSite.WALK_S_S,1}})h.assertTrue(fitting(l,b,new BlockPos(TheListSite.AVE_W-2,0,at[0]),Kind.SIGNPOST,at[1]),"a street sign at the corner: "+TheListTexts.thing(Kind.SIGNPOST,at[1]));
+            for(int z:new int[]{TheListSite.NINTH_S+1,TheListSite.SEVENTH_S+1})h.assertTrue(fitting(l,b,new BlockPos(TheListSite.AVE_W-3,0,z),Kind.SIGNPOST,3)&&l.getBlockState(b.offset(TheListSite.AVE_W-3,0,z)).getValue(TheListBlock.FACING)==Direction.WEST,"a stop sign for whoever drives up to the highway at "+z);
             // The gin, its yard, the seed house, the tower.
             var wall=b.offset(TheListSite.GIN_E,3,-50);
             h.assertTrue(l.getBlockState(wall).is(TheListRegistry.material("galvanized"))||l.getBlockState(wall).is(TheListRegistry.material("rusted")),"the gin's iron walls");

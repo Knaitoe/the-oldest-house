@@ -152,7 +152,7 @@ public final class SecondPersonTests {
             .thenWaitUntil(()->h.assertTrue(season(f,p)==SecondPerson.MORNING,"the rest of the year goes by in the cupboard"))
             .thenExecute(()->{var own=f.own(p,P);
                 h.assertTrue(own.getString("Decision").equals("go")&&!SecondPersonStory.stays(own),"from the year, they have decided to go");
-                h.assertTrue(l.getBlockState(b.offset(SecondPersonSite.FLAT_DOOR)).getValue(DoorBlock.OPEN),"the front door on the latch");
+                h.assertTrue(standsOpen(l,b.offset(SecondPersonSite.FLAT_DOOR)),"the front door on the latch: "+l.getBlockState(b.offset(SecondPersonSite.FLAT_DOOR)));
                 at(f,p,1.5,UP,-21.5);h.assertTrue(click(f,p,SecondPersonSite.GLASS,Direction.WEST)&&f.own(p,P).getString("LastAct").equals("glass"),"one last thing: the glass turned round");
                 street(f,p);})
             .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("Ready")&&SecondPersonBlock.is(l.getBlockState(b.offset(SecondPersonSite.BENCH_BOOK)),SecondPersonBlock.Kind.BOOK),"down on the street, they go; the book waits on the bench: "+f.own(p,P)))
@@ -252,7 +252,7 @@ public final class SecondPersonTests {
             .thenWaitUntil(()->h.assertTrue(own(f,p).getString("Seen").equals("gone"),"the reader stepped out of the glass"))
             .thenWaitUntil(()->h.assertTrue(own(f,p).getBoolean("Walking"),"in the night they get up asleep: "+SecondPersonStory.list(own(f,p),"WalkList")))
             .thenExecute(()->h.assertTrue(SecondPersonStory.list(own(f,p),"WalkList").equals(List.of("knock","latch")),"the reader's habit, then the latch: "+SecondPersonStory.list(own(f,p),"WalkList")))
-            .thenWaitUntil(()->h.assertTrue(own(f,p).getString("Sleepwalk").equals("left")&&l.getBlockState(b.offset(SecondPersonSite.FLAT_DOOR)).getValue(DoorBlock.OPEN),"let be, they wake in the open doorway, cold"))
+            .thenWaitUntil(()->h.assertTrue(own(f,p).getString("Sleepwalk").equals("left")&&standsOpen(l,b.offset(SecondPersonSite.FLAT_DOOR)),"let be, they wake in the open doorway, cold"))
             .thenWaitUntil(()->h.assertTrue(own(f,p).getInt("Step")==SecondPerson.W_MORNING&&own(f,p).getInt("Care")==1,"the second morning"))
             .thenExecute(()->{
                 // The rest of the winter as it would go: the ticket never found; to the winter's end.
@@ -447,6 +447,8 @@ public final class SecondPersonTests {
         own.putString("RoutineWhere","on the bathroom shelf, where you put it");own.putInt("Visit",own.getInt("Visit")+1);
         SecondPerson.arrive(p,f.base(P),own);save(f,p,own);
     }
+    /** A door, and open. (0.4.839: asked of a wall, a door's property had ended the whole server, and with it every case after this one.) */
+    private static boolean standsOpen(ServerLevel l,BlockPos at){var s=l.getBlockState(at);return s.getBlock() instanceof DoorBlock&&s.getValue(DoorBlock.OPEN);}
     private static boolean near(@javax.annotation.Nullable LiteraryActor a,BlockPos b,double x,double z){return a!=null&&a.position().distanceToSqr(b.getX()+x,a.getY(),b.getZ()+z)<2.25;}
     /**
      * 0.4.637, the aftermath. The flat comes back to a reader who finished the year, as their ending left it, with nothing to do in it:

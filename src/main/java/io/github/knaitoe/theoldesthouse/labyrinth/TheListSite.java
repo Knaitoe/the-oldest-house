@@ -137,7 +137,7 @@ public final class TheListSite {
         box(l,b,WEST,-4,NORTH,EAST,-2,SOUTH,mat("dirt"));
         BuildBlocks.parts(l,WEST,EAST,16,x->cotton(l,b,x));
         BuildBlocks.parts(l,()->streets(l,b),()->lots(l,b),()->house(l,b),()->yard(l,b),()->shop(l,b),()->neighbors(l,b),()->amberHouse(l,b),()->yards(l,b),()->school(l,b),
-                ()->main(l,b),()->driveIn(l,b),()->tracks(l,b),()->gin(l,b),()->seedHouse(l,b),()->tower(l,b),()->playa(l,b),()->poles(l,b),()->mesquite(l,b),()->pasture(l,b));
+                ()->main(l,b),()->driveIn(l,b),()->tracks(l,b),()->gin(l,b),()->seedHouse(l,b),()->tower(l,b),()->playa(l,b),()->poles(l,b),()->mesquite(l,b),()->pasture(l,b),()->corners(l,b));
     }
 
     // ------------------------------------------------------------------------------------------------ the ground
@@ -190,7 +190,9 @@ public final class TheListSite {
             if(z<=WALK_S_S&&z>=WALK_N_N)continue;
             set(l,b,AVE_W-1,-1,z,mat("caliche"));set(l,b,AVE_W-1,0,z,AIR);set(l,b,AVE_E+1,-1,z,mat("caliche"));set(l,b,AVE_E+1,0,z,AIR);
         }
-        // The corners' street signs and a stop sign at each street that meets the highway.
+    }
+    /** The corners' street signs and a stop sign at each street that meets the highway. 0.4.839: last of all; the lots' grass had been laid over those of South Ninth and South Seventh. */
+    private static void corners(ServerLevel l,BlockPos b){
         corner(l,b,AVE_W-2,0,NINTH_S+1,0);
         corner(l,b,AVE_W-2,0,SEVENTH_S+1,2);
         corner(l,b,AVE_W-2,0,WALK_S_S,1);

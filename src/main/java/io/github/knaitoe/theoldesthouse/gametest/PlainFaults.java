@@ -180,7 +180,8 @@ final class PlainFaults {
             case HILL_NURSERY->{for(int x=-2;x<=2;x++)here.is("the corridor's floor before the way on",Blocks.DARK_OAK_PLANKS,x,-1,-42);here.is("the floor under the way on",Blocks.DARK_OAK_PLANKS,0,-1,-43);}
             case DARK_SPIRAL->{var ring=DarkHalls.ring();for(int s=0;s<=DarkHalls.SPIRAL_STEPS;s++){var c=ring.get(s%ring.size());here.is("the spiral's floor",DarkHallRegistry.material("floor"),c.getX(),DarkHalls.spiralHeight(s)-1,c.getZ());}}
             case SECOND_PERSON->{here.open("past the end of the landing",6,SecondPersonSite.UP,-15,7,SecondPersonSite.UP,-15);here.is("the end of the landing's rail",Blocks.SPRUCE_FENCE,7,SecondPersonSite.UP,-16);
-                for(int z=-30;z<=-14;z++)here.reads("the wall between the flat and the stair, papered on the flat's side","sp_party","",3,SecondPersonSite.UP+2,z);}
+                for(int z=-30;z<=-14;z++)here.reads("the wall between the flat and the stair, papered on the flat's side","sp_party","",3,SecondPersonSite.UP+2,z);
+                for(int x=4;x<=7;x++)for(int z=-30;z<=-13;z++)here.reads("the ceiling over the stair and the landing","sp_ceiling","",x,9,z);}
             case YARD_REUNION->{for(int x:new int[]{-5,-4,4,5})for(int y=1;y<=2;y++)here.is("a window on the porch",Blocks.BLACK_STAINED_GLASS,x,y,1);}
             case TALL_GRASS->{if(l.getBlockState(b.offset(TallGrassSite.NOTICE)).getValue(HorizontalDirectionalBlock.FACING)!=Direction.SOUTH)here.wrong("the notice turned to the road",TallGrassSite.NOTICE);
                 for(int x:new int[]{TallGrassSite.FIELD_W-1,TallGrassSite.FIELD_E+1})here.filled("the end of the ditch",x,-1,TallGrassSite.DITCH_N,x,-1,TallGrassSite.DITCH_S);}

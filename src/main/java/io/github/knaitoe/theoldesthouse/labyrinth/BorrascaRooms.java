@@ -180,7 +180,7 @@ public final class BorrascaRooms {
     private static void waymarks(ServerLevel l,BlockPos b,BlockPos tree,BlockPos ridge,BlockPos depot){
         // The sealed store under the far bank, where whoever is not about is kept out of the way: it stays at the town end.
         box(l,b,34,-5,-61,41,-1,-53,Blocks.STONE_BRICKS);box(l,b,35,-4,-60,40,-2,-54,Blocks.AIR);
-        marker(l,tree,MARKER_ONE,BorrascaFittingBlock.Kind.MARKER_ONE);marker(l,ridge,MARKER_TWO,BorrascaFittingBlock.Kind.MARKER_TWO);marker(l,ridge,MARKER_THREE,BorrascaFittingBlock.Kind.MARKER_THREE);marker(l,depot,MARKER_FOUR,BorrascaFittingBlock.Kind.MARKER_FOUR);
+        marker(l,tree,MARKER_ONE,BorrascaFittingBlock.Kind.MARKER_ONE);marker(l,ridge,MARKER_TWO,BorrascaFittingBlock.Kind.MARKER_TWO);marker(l,depot,MARKER_FOUR,BorrascaFittingBlock.Kind.MARKER_FOUR);
         path(l,ridge,trail(-125),SHELTER_TWO);path(l,ridge,SHELTER_TWO,new BlockPos(1,6,-131));path(l,ridge,new BlockPos(1,6,-131),trail(-141));
         // The shelter branch starts on this rise; its floor must not replace the main trail's half-step.
         for(int dx=-2;dx<=2;dx++)BuildBlocks.set(l,ridge.offset(trail(-125).offset(dx,-1,0)),riser(Direction.NORTH),F);
@@ -188,6 +188,8 @@ public final class BorrascaRooms {
         {BlockPos a=world(new BlockPos(1,2,-115)),c=world(new BlockPos(5,2,-115));box(l,b,a.getX(),a.getY(),a.getZ(),c.getX(),a.getY(),a.getZ(),Blocks.SPRUCE_LOG);}
         box(l,ridge,-5,6,-132,-1,6,-132,Blocks.SPRUCE_LOG);
         BorrascaLand.clearing(l,ridge);
+        // 0.4.839: the third marker stands in the clearing, so it goes up once that has been cleared. From 0.4.420 on it had been cleared away.
+        marker(l,ridge,MARKER_THREE,BorrascaFittingBlock.Kind.MARKER_THREE);
         for(int x=-3;x<=1;x++)BuildBlocks.set(l,ridge.offset(x,8,-144),riser(Direction.NORTH),F);
         // The lane up from the clearing to the wire, the way the men come down and go back up: a step at each rise, so it can be walked
         // both ways. 0.4.420: it lies past the second marker, raised and moved up the hill with everything there.
@@ -278,6 +280,8 @@ public final class BorrascaRooms {
             if(!wall){if(!(x==0||(x==POWER.getX()&&z==POWER.getZ())))set(l,b,x,11,z,Blocks.POLISHED_ANDESITE);continue;}
             boolean column=(Math.abs(x)==REF_X&&(z==REF_NORTH||z==REF_SOUTH||(z-REF_SOUTH)%5==0))||((z==REF_NORTH||z==REF_SOUTH)&&(Math.abs(x)==REF_X||Math.abs(x)==3));
             for(int y=12;y<=REF_EAVES;y++){
+                // 0.4.839: the belt goes in and out through these; since 0.4.440 it had had a hole in either wall, where the way was cut after it was laid.
+                if((z==REF_SOUTH||z==REF_NORTH)&&x==0&&y==12)continue;
                 if(z==REF_SOUTH&&Math.abs(x)<=2&&y<=REF_DOOR_TOP){set(l,b,x,y,z,Blocks.AIR);continue;}
                 if(z==REF_NORTH&&Math.abs(x)<=1&&y<=13){set(l,b,x,y,z,Blocks.AIR);continue;}
                 if(column){set(l,b,x,y,z,Blocks.IRON_BLOCK);continue;}

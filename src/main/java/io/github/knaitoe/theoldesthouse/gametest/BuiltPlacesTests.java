@@ -28,6 +28,7 @@ import net.neoforged.neoforge.gametest.*;
  * nothing of it is written on ground that was not asked for; nothing that comes in two halves has only one; nothing stands or hangs
  * where the game itself says it could not, since the first thing to touch it would knock it off; and a place that is built from a plan
  * has everything in it that its builder means it to have. 0.4.836: nor is there a mistake in the building itself (PlainFaults).
+ * 0.4.839: nor is a door walled up, or a sign cleared away, by what is laid after it (LaidOver).
  */
 @GameTestHolder(TheOldestHouse.MOD_ID+"_places") @PrefixGameTestTemplate(false)
 public final class BuiltPlacesTests {
@@ -72,6 +73,7 @@ public final class BuiltPlacesTests {
             clear(l,own,held);again(server,l,base,place,own,held,LabyrinthPlaces.slotBounds(origin,place),wrong);
             if(planned||SceneInstances.copyable(place))asPlanned(l,base,planned?place+"":"a copy of "+place,own,held,()->{LabyrinthBuilder.prefillGameTest(l,origin,place);StaceyCover.forget(l,base,place);},
                     ()->LabyrinthBuilder.author(server,l,base,place),wrong);
+            clear(l,own,held);LaidOver.look(l,base,place+"",()->LabyrinthBuilder.buildOne(server,place),wrong);
             clear(l,own,held);
             // Counted from here, not from before the clearing: a hook with its rope on looks forty-one blocks along when it is taken down.
             var before=here(l,ground);
@@ -109,6 +111,7 @@ public final class BuiltPlacesTests {
             if(held.isEmpty())for(int x=own.minX()-2>>4;x<=own.maxX()+2>>4;x++)for(int z=own.minZ()-2>>4;z<=own.maxZ()+2>>4;z++){var c=new ChunkPos(x,z);if(held.add(c))source.addRegionTicket(HELD,c,1,c);}
             if(held.stream().anyMatch(c->source.getChunkNow(c.x,c.z)==null||!l.areEntitiesLoaded(c.toLong())))return;
             asPlanned(l,b,site.name(),own,held,()->{},()->site.author().accept(l,b),wrong);
+            clear(l,own,held);LaidOver.look(l,b,site.name(),()->BuildBlocks.whole(l,()->site.author().accept(l,b)),wrong);
             clear(l,own,held);BuildBlocks.whole(l,()->site.author().accept(l,b));var made=states(l,held);
             // Whoever leaves while theirs is being built finds it gone through again from the beginning, over what stands there by then.
             var stood=bodies(l,own);var filled=filled(l,held);LabyrinthBuilder.sweep(l,area);BuildBlocks.whole(l,()->site.author().accept(l,b));var now=bodies(l,own);

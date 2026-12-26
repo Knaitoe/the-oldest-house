@@ -58,7 +58,10 @@ public final class TailoringSocketClient {
             else{var b=mc.level.players().stream().filter(other->other!=mc.player).findFirst().orElse(null);require(b!=null,"B is in the coatroom with A");look(mc,b.getEyePosition().add(0,-.5,0));if(age-opened>=25)shot="A-body";}
         }else if(phase==4){
             if(mc.screen instanceof LecternScreen){
-                var book=mc.player.containerMenu.getSlot(0).getItem();var content=book.get(DataComponents.WRITTEN_BOOK_CONTENT);require(content!=null&&content.author().equals("Dad")&&content.pages().size()==3,"the actual native menu has the complete original and one added care memory");
+                var book=mc.player.containerMenu.getSlot(0).getItem();var content=book.get(DataComponents.WRITTEN_BOOK_CONTENT);
+                // 0.4.839: the screen and the book in it come in two messages, and a tick may fall between them.
+                if(content==null&&age-clicked<100)return;
+                require(content!=null&&content.author().equals("Dad")&&content.pages().size()==3,"the actual native menu has the complete original and one added care memory: "+(content==null?book:content.author()+", "+content.pages().size()+" pages"));
                 String text=content.pages().get(1).raw().getString().toLowerCase(Locale.ROOT);require(text.contains(role().equals("A")?"wrap":"brush"),"the card's real native component contains this reader's settled memory");
                 if(((LecternMenu)mc.player.containerMenu).getPage()!=1){if(age-clicked>=10){clicked=age;mc.gameMode.handleInventoryButtonClick(mc.player.containerMenu.containerId,101);}return;}
                 if(age>=40)shot=role()+"-card";

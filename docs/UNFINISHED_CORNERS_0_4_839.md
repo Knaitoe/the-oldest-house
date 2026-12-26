@@ -23,8 +23,9 @@ list, 59 lines at 43 places, and what the new pictures showed beside them.
 | --- | --- |
 | A Little Longer | cast-iron street lamps with lanterns, a glazed shop door, pipes on the roof, a front of brick |
 | Barn Well | a mixed wood on a bank that climbs by broad and narrow steps |
+| The Black City | the dog line on the open ground west of the hut; it had run in at one wall of the geology tent and out at the other |
 | Bly | the linen presses closed to the cornice |
-| Borrasca | backs to the shops and a lane behind them, painted weatherboards, wheel ruts in the street, the households' names on two posts clear of the path |
+| Borrasca | backs to the shops and a lane behind them, painted weatherboards, wheel ruts in the street, the households' names on two posts clear of the path; the trail's third marker, and the refinery's belt whole where it goes through the walls |
 | The Closing Hall | ash all along the wall: nothing gives the squeeze away |
 | Deer Road | barbed wire along the field, a grassed bank over the culvert, spokes in the steering wheel; no rain falls through the car's roof, and nobody is told how to get out until they can |
 | Elk Carcasses | drain pipes, a stack of lumber and a portable toilet drawn as such |
@@ -48,11 +49,11 @@ list, 59 lines at 43 places, and what the new pictures showed beside them.
 | Pinehook | the others' bags on the porch; the chain up to the woodshed's roof |
 | Polaroid Trail | a front to the cinema: canopy, letter board, two bolted doors and a ticket window |
 | Room Above | one double bed |
-| Second Person | paper on the flat's side of the stair wall; the launderette's sign clear of the tree |
+| Second Person | paper on the flat's side of the stair wall; the launderette's sign clear of the tree; a ceiling over the stair and the landing |
 | The Sleeping King | one hearthrug |
 | State Route | the padlocked gate between its own posts, in the fence's line |
 | The Storeroom | the line of light under the door that the first words tell of |
-| The List | shingles in the gables, and no clump of mesquite in the air |
+| The List | shingles in the gables, and no clump of mesquite in the air; the street signs of South Ninth and South Seventh, and a stop sign at either |
 | Usher | weathered dead trees in the tarn and on its bank, and a stump the account lies on |
 | Vacant Possession | a plastered hall; the street passes under a boarded arch at one end and ends at the yard's gates at the other |
 | Whale | the board OUTGOING MAIL on the wall over the slot |
@@ -87,6 +88,16 @@ The ground, the trees and whatever was built or moved come with a new building o
 - the wood between the road's branches with the next junction, and A Little Longer's street and Second Person's wall the next time their story is laid out
   again.
 
+## Laid over
+
+What is laid last in a cell is what stays there, and nothing in the finished place tells that something else had stood in it. So a few things had been
+missing for a long time without anybody seeing it. The clearing on Borrasca's ridge is laid after the third trail marker and had wiped it out since 0.4.420,
+though the maintenance note names it. The way for the belt is cut into the refinery's walls after the belt is laid, so the belt had had a hole in either
+wall since 0.4.440. The lots in Lamesa are sown after the streets, and their grass had covered two street signs and both stop signs since 0.4.699. Second
+Person's stairwell is a block higher than the flat beside it, so its ceiling lay in the roof, and the roof, laid last, left tar over the landing. And while
+this version was being built the flat's papered wall in Second Person was laid after the flat's front door and walled it up; that was seen before anybody
+could play it, and is why there is a rule for it now.
+
 ## How it works
 
 - `Landscapes.patch(x, z, share, salt)` says whether a spot lies in a patch that takes up about that share of the ground; no patch is smaller than two
@@ -99,5 +110,6 @@ The ground, the trees and whatever was built or moved come with a new building o
 
 `OpenLand` (in `BuiltPlacesTests`, for every place out of doors and for the readers' own) counts the single squares of one ground in another, the loose snow and
 moss that lie singly, and looks under every trunk. On the code before this it names those seventeen places, and thirteen with trees that do not stand on the
-ground. `PlainFaults` holds the single spots of the table above. Cases of their own have the deer road's car, the Line, the eight halls, the platform's notices in
+ground. `LaidOver` builds each place once more while the game notes every block that is laid over: where a door was hung there is a door in the end, or an open way, and
+nothing of the House's own is put up and then cleared away again. `PlainFaults` holds the single spots of the table above. Cases of their own have the deer road's car, the Line, the eight halls, the platform's notices in
 an older station, the shops' back doors, the cinema's front and the light under the storeroom's door.

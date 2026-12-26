@@ -139,14 +139,16 @@ public final class SecondPersonSite {
         box(l,b,6,0,-20,7,3,-16,paper);box(l,b,4,0,-30,5,3,-21,paper);box(l,b,6,0,-30,7,3,-21,paper);
         box(l,b,4,UP-1,-30,5,UP-1,-21,Blocks.SPRUCE_PLANKS.defaultBlockState());box(l,b,6,UP-1,-30,7,UP-1,-16,Blocks.SPRUCE_PLANKS.defaultBlockState());
         for(int z=-19;z<=-16;z++)set(l,b,6,UP,z,Blocks.SPRUCE_FENCE.defaultBlockState());set(l,b,7,UP,-16,Blocks.SPRUCE_FENCE.defaultBlockState());
-        box(l,b,4,9,-30,7,9,-13,mat("ceiling"));set(l,b,5,8,-25,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
+        set(l,b,5,8,-25,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
+        // 0.4.839: the wall the flat shares with the stair is papered on the flat's side; that had been bare brick from end to end. Before its door, which hangs in it.
+        box(l,b,3,UP,-30,3,UP+2,-14,mat("party"));
         door(l,b,FLAT_DOOR,Blocks.SPRUCE_DOOR,Direction.WEST,false);door(l,b,IRIS_DOOR,Blocks.DARK_OAK_DOOR,Direction.SOUTH,false);
         LabyrinthBuilder.sill(l,b.offset(FLAT_DOOR),Direction.EAST);LabyrinthBuilder.sill(l,b.offset(IRIS_DOOR),Direction.SOUTH);
         // The flat: carpet over its floor (lino in the kitchen and bathroom), the artex ceiling, a flat roof behind the parapet.
-        // 0.4.839: the wall it shares with the stair is papered on its own side; that had been bare brick from end to end.
-        box(l,b,3,UP,-30,3,UP+2,-14,mat("party"));
         box(l,b,-7,UP,-30,2,UP+2,-14,air);box(l,b,-7,UP-1,-30,2,UP-1,-14,mat("carpet"));box(l,b,-7,UP+3,-30,2,UP+3,-14,mat("ceiling"));
         box(l,b,-9,9,-31,8,9,-12,mat("road"));box(l,b,-9,10,-12,8,10,-12,brick);
+        // 0.4.839: the stairwell is a block higher than the flat, so its ceiling lies in the roof, and the roof goes over it. The roof had been laid across it, and the landing had tar overhead.
+        box(l,b,4,9,-30,7,9,-13,mat("ceiling"));box(l,b,4,10,-30,7,10,-13,mat("road"));
         // Its walls: the sitting room's back (doorway at the hall), the hall's west wall, the kitchen's north wall, the rooms' north wall, the bedroom/bathroom partition.
         box(l,b,-7,UP,-20,0,UP+2,-20,paper);box(l,b,0,UP,-30,0,UP+2,-21,paper);box(l,b,-7,UP,-24,-1,UP+2,-24,paper);box(l,b,-7,UP,-28,-1,UP+2,-28,paper);box(l,b,-4,UP,-27,-4,UP+2,-25,paper);
         // The back passage and the hall's end open into each other; the passage's back wall is the inner skin.

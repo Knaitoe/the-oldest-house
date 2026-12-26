@@ -1726,6 +1726,21 @@ public final class BorrascaTests {
           .thenSucceed();
     }
     @AfterBatch(batch="borrasca_homes") public static void homesDone(ServerLevel l){cleanup();}
+    /** 0.4.839: the trail's four markers, each on its post on firm ground. The third, which the maintenance note names, had been cleared away with the clearing it stands in since 0.4.420. */
+    @GameTest(template="empty",batch="borrasca_markers",timeoutTicks=2400)
+    public static void theTrailsFourMarkersStandOnTheirPosts(GameTestHelper h){
+        var f=new Fixture(h);var p=f.player("four_markers");
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.loaded(),"native sections loaded"))
+          .thenExecute(()->{
+              f.enter(p);var b=f.base(p);
+              Map.of(BorrascaRooms.MARKER_ONE,BorrascaFittingBlock.Kind.MARKER_ONE,BorrascaRooms.MARKER_TWO,BorrascaFittingBlock.Kind.MARKER_TWO,BorrascaRooms.MARKER_THREE,BorrascaFittingBlock.Kind.MARKER_THREE,BorrascaRooms.MARKER_FOUR,BorrascaFittingBlock.Kind.MARKER_FOUR).forEach((foot,kind)->{
+                  var at=BorrascaRooms.at(b,foot.above());var s=f.out.getBlockState(at);var post=at.north();
+                  h.assertTrue(s.is(BorrascaRegistry.FITTING.get())&&s.getValue(BorrascaFittingBlock.KIND)==kind,"the trail's "+kind.getSerializedName()+" hangs where it should: "+s);
+                  h.assertTrue(f.out.getBlockState(post).is(Blocks.SPRUCE_LOG)&&f.out.getBlockState(post.below()).is(Blocks.SPRUCE_LOG)&&f.out.getBlockState(post.below(2)).isCollisionShapeFullBlock(f.out,post.below(2)),"on its post, and the post on the ground, at "+kind.getSerializedName());
+              });
+          }).thenSucceed();
+    }
+    @AfterBatch(batch="borrasca_markers") public static void markersDone(ServerLevel l){cleanup();}
     /**
      * 0.4.839 (docs/UNFINISHED_CORNERS_0_4_839.md): the shops have backs, where there had been bare wall over bare lawn: a door each, with its lamp and its
      * meter, that one can walk up to from the lane and that is locked in its own way; and a hand on what stands about there is answered, one on a pipe not.
@@ -1877,7 +1892,7 @@ public final class BorrascaTests {
               for(int house=0;house<BorrascaHomes.HOUSES;house++){
                   var at=BorrascaGarritys.box(house);var s=f.out.getBlockState(b.offset(at));
                   h.assertTrue(BorrascaHomeBlock.is(s,BorrascaHomeBlock.Kind.BOX)&&s.getValue(BorrascaHomeBlock.FACING)==BorrascaHomes.out(house)&&s.getValue(BorrascaHomeBlock.STAGE)==0&&f.out.getBlockState(b.offset(at.below())).is(Blocks.OAK_FENCE),"house "+house+" has a mailbox on a post at its gate: "+s);
-                  h.assertTrue(BorrascaSignBlock.is(f.out.getBlockState(b.offset(at.offset(BorrascaHomes.out(house).getStepX(),0,2)))),"and its name plate still hangs by the gate: "+f.out.getBlockState(b.offset(at.offset(BorrascaHomes.out(house).getStepX(),0,2))));
+                  h.assertTrue(BorrascaSignBlock.is(f.out.getBlockState(b.offset(at.offset(BorrascaHomes.out(house).getStepX(),0,3)))),"and its name plate still hangs by the gate: "+f.out.getBlockState(b.offset(at.offset(BorrascaHomes.out(house).getStepX(),0,3))));
                   var own=f.own(p);h.assertTrue(BorrascaGarritys.click(p,b,at,own),"house "+house+"'s mailbox answers a hand");
               }
               var theirs=f.out.getBlockState(b.offset(BorrascaGarritys.BOX));
