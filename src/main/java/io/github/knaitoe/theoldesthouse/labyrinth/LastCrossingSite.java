@@ -464,7 +464,7 @@ public final class LastCrossingSite {
     static void tree(ServerLevel l,BlockPos b,int x,int z,int h){
         for(int y=0;y<h;y++)set(l,b,x,y,z,s(Blocks.SPRUCE_LOG));
         var leaves=s(Blocks.SPRUCE_LEAVES).setValue(LeavesBlock.PERSISTENT,true);
-        for(int y=h-3;y<=h;y++){int r=y>=h-1?1:2;for(int dx=-r;dx<=r;dx++)for(int dz=-r;dz<=r;dz++){if(dx==0&&dz==0&&y<h)continue;if(Math.abs(dx)+Math.abs(dz)>r+1)continue;set(l,b,x+dx,y,z+dz,leaves);}}
+        for(int y=h-3;y<=h;y++){int r=y>=h-1?1:2;for(int dx=-r;dx<=r;dx++)for(int dz=-r;dz<=r;dz++){if(dx==0&&dz==0&&y<h)continue;if(Math.abs(dx)+Math.abs(dz)>r+1)continue;Landscapes.leaf(l,b.offset(x+dx,y,z+dz),leaves,F);}}
     }
     /** The power line from beside the House's door up the levee, along the mound's edge and over the apron to the pump room. */
     static void powerLine(ServerLevel l,BlockPos b){

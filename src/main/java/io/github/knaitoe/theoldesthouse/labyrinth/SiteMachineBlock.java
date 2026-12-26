@@ -23,12 +23,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * The road crew's machines at the elk carcass site (0.4.120): the skid steer, bucket down, and the flatbed they hauled the
  * elk on. Each cell of a machine is one {@link Kind}, named machine_column_row_level, authored facing north with the
  * machine's front toward -z; its box is the box round that cell's pieces. tools/draw_site_machines.py draws the models
- * and confirms these boxes.
+ * and confirms these boxes. Since 0.4.839 also the drain pipes, the portable toilet and the stack of lumber that wait there.
  */
 public final class SiteMachineBlock extends Block {
     public static final MapCodec<SiteMachineBlock> CODEC=simpleCodec(SiteMachineBlock::new);
     public enum Machine {
-        SKID(2,3,2),TRUCK(3,8,3);
+        SKID(2,3,2),TRUCK(3,8,3),PIPES(4,3,4),TOILET(2,2,3),LUMBER(5,3,2);
         public final int columns,rows,levels;
         Machine(int columns,int rows,int levels){this.columns=columns;this.rows=rows;this.levels=levels;}
     }
@@ -93,7 +93,85 @@ public final class SiteMachineBlock extends Block {
         TRUCK_2_1_2(0,0,10,16,12,16),
         TRUCK_0_2_2(2,0,0,16,12,16),
         TRUCK_1_2_2(0,0,0,16,15,16),
-        TRUCK_2_2_2(0,0,0,14,12,16);
+        TRUCK_2_2_2(0,0,0,14,12,16),
+        PIPES_0_0_0(1,0,0,16,16,16),
+        PIPES_1_0_0(0,0,0,15,16,16),
+        PIPES_2_0_0(0,0,2,16,16,16),
+        PIPES_3_0_0(0,0,2,14,16,16),
+        PIPES_0_1_0(2,1,0,16,16,16),
+        PIPES_1_1_0(0,1,0,14,16,16),
+        PIPES_2_1_0(1,1,0,16,16,16),
+        PIPES_3_1_0(0,1,0,13,16,16),
+        PIPES_0_2_0(2,0,0,16,16,14),
+        PIPES_1_2_0(0,1,0,14,16,14),
+        PIPES_2_2_0(1,1,0,16,16,16),
+        PIPES_3_2_0(0,0,0,13,16,16),
+        PIPES_0_0_1(1,0,0,16,14,16),
+        PIPES_1_0_1(0,0,0,16,16,16),
+        PIPES_2_0_1(0,0,1,16,16,16),
+        PIPES_3_0_1(0,0,2,14,14,16),
+        PIPES_0_1_1(2,0,0,16,13,16),
+        PIPES_1_1_1(0,0,0,16,16,16),
+        PIPES_2_1_1(0,0,0,16,16,16),
+        PIPES_3_1_1(0,0,0,13,13,16),
+        PIPES_0_2_1(2,0,0,16,13,14),
+        PIPES_1_2_1(0,0,0,16,16,15),
+        PIPES_2_2_1(0,0,0,16,16,16),
+        PIPES_3_2_1(0,0,0,13,13,16),
+        PIPES_1_0_2(0,0,1,9,16,16),
+        PIPES_2_0_2(6,0,1,15,16,16),
+        PIPES_1_1_2(2,0,0,9,16,16),
+        PIPES_2_1_2(6,0,0,13,16,16),
+        PIPES_1_2_2(2,0,0,9,16,15),
+        PIPES_2_2_2(6,0,0,13,16,15),
+        PIPES_1_0_3(2,0,1,16,8,16),
+        PIPES_2_0_3(0,0,1,13,8,16),
+        PIPES_1_1_3(3,0,0,16,7,16),
+        PIPES_2_1_3(0,0,0,12,7,16),
+        PIPES_1_2_3(3,0,0,16,7,15),
+        PIPES_2_2_3(0,0,0,12,7,15),
+        TOILET_0_0_0(5,0,5,16,16,16),
+        TOILET_1_0_0(0,0,5,11,16,16),
+        TOILET_0_1_0(5,0,0,16,16,11),
+        TOILET_1_1_0(0,0,0,11,16,11),
+        TOILET_0_0_1(5,0,6,16,16,16),
+        TOILET_1_0_1(0,0,6,11,16,16),
+        TOILET_0_1_1(5,0,0,16,16,11),
+        TOILET_1_1_1(0,0,0,11,16,12),
+        TOILET_0_0_2(5,0,5,16,10,16),
+        TOILET_1_0_2(0,0,5,11,10,16),
+        TOILET_0_1_2(5,0,0,16,10,12),
+        TOILET_1_1_2(0,0,0,11,16,13),
+        LUMBER_0_0_0(0,0,2,16,16,16),
+        LUMBER_1_0_0(0,4,1,16,16,16),
+        LUMBER_2_0_0(0,0,2,16,16,16),
+        LUMBER_3_0_0(0,4,1,16,16,16),
+        LUMBER_4_0_0(0,0,2,16,16,16),
+        LUMBER_0_1_0(0,0,0,16,16,16),
+        LUMBER_1_1_0(0,4,0,16,16,16),
+        LUMBER_2_1_0(0,0,0,16,16,16),
+        LUMBER_3_1_0(0,4,0,16,16,16),
+        LUMBER_4_1_0(0,0,0,16,16,16),
+        LUMBER_0_2_0(0,0,0,16,16,14),
+        LUMBER_1_2_0(0,4,0,16,16,15),
+        LUMBER_2_2_0(0,0,0,16,16,14),
+        LUMBER_3_2_0(0,4,0,16,16,15),
+        LUMBER_4_2_0(0,0,0,16,16,14),
+        LUMBER_0_0_1(0,0,2,16,12,16),
+        LUMBER_1_0_1(0,0,1,16,13,16),
+        LUMBER_2_0_1(0,0,2,16,12,16),
+        LUMBER_3_0_1(0,0,1,16,13,16),
+        LUMBER_4_0_1(0,0,2,16,12,16),
+        LUMBER_0_1_1(0,0,0,16,12,16),
+        LUMBER_1_1_1(0,0,0,16,13,16),
+        LUMBER_2_1_1(0,0,0,16,12,16),
+        LUMBER_3_1_1(0,0,0,16,13,16),
+        LUMBER_4_1_1(0,0,0,16,12,16),
+        LUMBER_0_2_1(0,0,0,16,12,14),
+        LUMBER_1_2_1(0,0,0,16,13,15),
+        LUMBER_2_2_1(0,0,0,16,12,14),
+        LUMBER_3_2_1(0,0,0,16,13,15),
+        LUMBER_4_2_1(0,0,0,16,12,14);
         public final Machine machine;public final int column,row,level;private final VoxelShape box;
         Kind(int x0,int y0,int z0,int x1,int y1,int z1){
             var part=name().split("_");machine=Machine.valueOf(part[0]);column=Integer.parseInt(part[1]);row=Integer.parseInt(part[2]);level=Integer.parseInt(part[3]);

@@ -93,7 +93,7 @@ final class LakeHouseShore {
         if(Math.abs(z+112)<=2&&Math.abs(x)<=46)return (Math.abs(z+112)==1?(drift(x,z,5,18)<.4?Blocks.GRAVEL:Blocks.COARSE_DIRT):Blocks.GRASS_BLOCK).defaultBlockState();
         // Stone dumped on the drive's bank to either side of the culvert, so that no high water takes it.
         if(LakeHouse.embankment(x,z)&&Math.abs(z+112)>3&&Math.abs(x-.5)<6+10*drift(x,z<-112?1000:0,6,45)){
-            double k=chance(x,z,46);return (k<.34?Blocks.ANDESITE:k<.6?Blocks.COBBLESTONE:k<.8?Blocks.MOSSY_COBBLESTONE:Blocks.STONE).defaultBlockState();
+            return HouseShape.rock(x,0,z);
         }
         double in=inland(x,z);
         double strand=1.4+drift(x,z,7,13)*(z>-24?2.6:1.6);

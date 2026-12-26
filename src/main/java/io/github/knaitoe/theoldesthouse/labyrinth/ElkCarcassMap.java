@@ -6,6 +6,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.*;
@@ -374,6 +375,10 @@ public final class ElkCarcassMap {
             BuildBlocks.set(l, b.offset(x, y, z), s, F);
         }
 
+        void leaf(int x, int y, int z, BlockState s) {
+            if (!vestibule(x, y, z)) Landscapes.leaf(l, b.offset(x, y, z), s, F);
+        }
+
         void set(int x, int y, int z, Block block) {
             set(x, y, z, st(block));
         }
@@ -427,18 +432,18 @@ public final class ElkCarcassMap {
         boolean rocky(int x, int z) {
             double r = ridgeDistance(x, z), t = ridgeAlong(x, z);
             boolean ridge = t > .02 && t < 1.04 && r > 1.5 && r < 13;
-            return ridge && noise(x, z) < .75 || chamber(x, z) < 2.2 && noise(x, z) < .85;
+            return ridge && !Landscapes.patch(x, z, .25, 8526) || chamber(x, z) < 2.2 && !Landscapes.patch(x, z, .15, 8526);
         }
 
         BlockState topsoil(int x, int z) {
-            double n = noise(x, z);
             double m = lake(x, z);
-            if (m < 1.12 && z > -80) return st(n < .6 ? Blocks.SAND : n < .85 ? Blocks.GRAVEL : Blocks.COARSE_DIRT);
-            if (rocky(x, z)) return st(n < .3 ? Blocks.STONE : n < .5 ? Blocks.ANDESITE : n < .62 ? Blocks.COBBLESTONE
-                    : n < .7 ? Blocks.MOSSY_COBBLESTONE : n < .78 ? Blocks.TUFF : Blocks.COARSE_DIRT);
-            if (wooded(x, z)) return st(n < .45 ? Blocks.PODZOL : n < .6 ? Blocks.COARSE_DIRT : n < .72 ? Blocks.MOSS_BLOCK : Blocks.GRASS_BLOCK);
-            if (Math.abs(side(x, z)) < 3.2 && along(x, z) > -4) return st(n < .5 ? Blocks.MUD : n < .8 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK);
-            return st(n < .07 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK);
+            // 0.4.839: each in patches of its own; they had been drawn square by square.
+            if (m < 1.12 && z > -80) return st(Landscapes.patch(x, z, .25, 8464) ? Blocks.GRAVEL : Landscapes.patch(x, z, .16, 8466) ? Blocks.COARSE_DIRT : Blocks.SAND);
+            if (rocky(x, z)) return Landscapes.patch(x, z, .2, 8466) ? st(Blocks.COARSE_DIRT) : HouseShape.rock(x, surface(x, z), z);
+            if (wooded(x, z)) return st(Landscapes.patch(x, z, .13, 8468) ? Blocks.MOSS_BLOCK : Landscapes.patch(x, z, .17, 8466) ? Blocks.COARSE_DIRT
+                    : Landscapes.patch(x, z, .38, 8470) ? Blocks.GRASS_BLOCK : Blocks.PODZOL);
+            if (Math.abs(side(x, z)) < 3.2 && along(x, z) > -4) return st(Landscapes.patch(x, z, .3, 8466) ? Blocks.COARSE_DIRT : Landscapes.patch(x, z, .25, 8470) ? Blocks.GRASS_BLOCK : Blocks.MUD);
+            return st(Landscapes.patch(x, z, .07, 8466) ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK);
         }
 
         /** One row of the land; from z 19 on it is the bluff, which is built whole. */
@@ -450,8 +455,7 @@ public final class ElkCarcassMap {
                     int bed = bed(x, z);
                     // Stone under all of it: gravel and sand over nothing fall away as soon as the water moves, and the lake after them.
                     fill(x, Math.min(-9, bed - 1), z, x, bed - 1, z, Blocks.STONE);
-                    double n = noise(x, z);
-                    set(x, bed, z, n < .45 ? Blocks.CLAY : n < .7 ? Blocks.GRAVEL : n < .9 ? Blocks.SAND : Blocks.MUD);
+                    set(x, bed, z, Landscapes.patch(x, z, .26, 8464) ? Blocks.GRAVEL : Landscapes.patch(x, z, .26, 8472) ? Blocks.SAND : Landscapes.patch(x, z, .16, 8474) ? Blocks.MUD : Blocks.CLAY);
                     continue;
                 }
                 // Rock only as deep as any face of it lies open: to the lowest neighboring
@@ -461,7 +465,9 @@ public final class ElkCarcassMap {
                 int bottom = Math.max(-9, Math.min(h - 4, open - 1));
                 if (underKnoll(x, z)) bottom = Math.min(bottom, CAVE_Y - 3);
                 fill(x, bottom, z, x, h - 3, z, Blocks.STONE);
-                fill(x, Math.max(bottom, h - 2), z, x, h - 1, z, rock ? Blocks.STONE : Blocks.DIRT);
+                // 0.4.839: a step of three blocks and more shows rock, not a wall of earth.
+                for (int y = Math.max(bottom, h - 2); y < h; y++) set(x, y, z, rock || open < h - 2 ? HouseShape.rock(x, y, z) : st(Blocks.DIRT));
+                if (open < h - 2) for (int y = Math.max(bottom, open); y < h - 2; y++) set(x, y, z, HouseShape.rock(x, y, z));
                 set(x, h, z, topsoil(x, z));
             }
         }
@@ -491,7 +497,7 @@ public final class ElkCarcassMap {
                 }
                 if (!stream(x, z)) continue;
                 int w = streamLevel(along(x, z)), h = surface(x, z);
-                set(x, w - 1, z, noise(x, z) < .6 ? Blocks.GRAVEL : Blocks.CLAY);
+                set(x, w - 1, z, Landscapes.patch(x, z, .3, 8472) ? Blocks.CLAY : Blocks.GRAVEL);
                 set(x, w, z, Blocks.WATER);
                 fill(x, w + 1, z, x, Math.max(w + 1, h), z, Blocks.AIR);
             }
@@ -523,6 +529,7 @@ public final class ElkCarcassMap {
                 double chance = border ? .95 : wood ? .82 : bank ? .55 : wooded(x + 4, z) || wooded(x - 4, z) || wooded(x, z + 4) || wooded(x, z - 4) ? .22 : .035;
                 if (n > chance || clearing(x, z) && !border || lakeWater(x, z) || stream(x, z) || Builder.vestibule(x, 0, z)) continue;
                 if (z >= 17 || Math.abs(x) <= 12 && z > -46) continue; // nothing over the yacht or the bluff
+                if (Math.abs(x - 49) <= 13 && Math.abs(z + 142) <= 20) continue; // nor on the crew's pad, which is cleared up to a block over head height
                 // Beyond where anyone can walk, the undergrowth wall and the polish's border close the view.
                 if (Math.abs(x) > MAX_X + 2 || z < MIN_Z - 2) continue;
                 int y = surface(x, z) + 1;
@@ -534,13 +541,14 @@ public final class ElkCarcassMap {
             }
         }
 
-        /** Undergrowth and fallen timber. */
+        /** Undergrowth and fallen timber. 0.4.839: none of it where something stands; it had taken the foot out of a hundred trunks, and the trees hung over the ferns. */
         void undergrowth(int z) {
             for (int x = -SKIRT_X; x <= SKIRT_X; x++) {
                 if (lakeWater(x, z) || stream(x, z) || Builder.vestibule(x, 0, z) || onTrail(x, z, 1.4) || onPath(x, z, 1.1) || onRoad(x, z, 1.6)) continue;
                 if (Math.abs(x - 49) < 14 && Math.abs(z + 142) < 21 || Math.abs(x - 44) < 7 && Math.abs(z + 246) < 5) continue;
                 if (chamber(x, z) < 1.3 || passage(x, z)) continue;
                 int y = surface(x, z) + 1;
+                if (!BuildBlocks.state(l, b.offset(x, y, z)).isAir()) continue;
                 double n = noise(x * 7 + 3, z * 5 - 1);
                 boolean border = Math.abs(x) >= 61 || z <= -246 && Math.abs(x - 44) > 10;
                 if (border && n < .7) { fill(x, y, z, x, y + 2, z, Blocks.SPRUCE_LEAVES); continue; }
@@ -552,7 +560,9 @@ public final class ElkCarcassMap {
                 if (wooded(x, z)) {
                     if (n < .17) set(x, y, z, Blocks.FERN);
                     else if (n < .21) tall(x, y, z, Blocks.LARGE_FERN);
-                    else if (n < .27) set(x, y, z, Blocks.MOSS_CARPET);
+                    // 0.4.839: moss round the moss ground, so that it thins out at its edges. (It had lain about in single squares.)
+                    else if (Landscapes.patch(x, z, .2, 8468) && !BuildBlocks.state(l, b.offset(x, y - 1, z)).is(Blocks.MOSS_BLOCK)) set(x, y, z, Blocks.MOSS_CARPET);
+                    else if (n < .27) continue;
                     else if (n < .28) set(x, y, z, Blocks.BROWN_MUSHROOM);
                     else if (n < .285) set(x, y, z, Blocks.SWEET_BERRY_BUSH.defaultBlockState().setValue(SweetBerryBushBlock.AGE, 1));
                     else if (n > .9975) log(x, y, z, hash(x, z));
@@ -583,10 +593,10 @@ public final class ElkCarcassMap {
                         if (dx == 0 && dz == 0 && k > 0) continue;
                         int d = Math.abs(dx) + Math.abs(dz);
                         if (d > r + (r > 1 ? 1 : 0) || d == r + 1 && (hash(x + dx * 3, z + dz * 5 + k) & 3) == 0) continue;
-                        set(x + dx, yy, z + dz, leaves);
+                        leaf(x + dx, yy, z + dz, leaves);
                     }
             }
-            set(x, y + height, z, leaves);
+            leaf(x, y + height, z, leaves);
         }
 
         void bigSpruce(int x, int y, int z, int height) {
@@ -600,7 +610,7 @@ public final class ElkCarcassMap {
                         double cx = dx - .5, cz = dz - .5;
                         if (cx * cx + cz * cz > (r + .6) * (r + .6)) continue;
                         if ((dx == 0 || dx == 1) && (dz == 0 || dz == 1) && yy < y + height) continue;
-                        set(x + dx, yy, z + dz, leaves);
+                        leaf(x + dx, yy, z + dz, leaves);
                     }
             }
         }
@@ -614,7 +624,7 @@ public final class ElkCarcassMap {
                     for (int dz = -r; dz <= r; dz++) {
                         if (Math.abs(dx) == r && Math.abs(dz) == r && (hash(x + dx, z + dz + yy) & 1) == 0) continue;
                         if (dx == 0 && dz == 0 && yy < y + height) continue;
-                        set(x + dx, yy, z + dz, leaves);
+                        leaf(x + dx, yy, z + dz, leaves);
                     }
             }
         }
@@ -637,25 +647,30 @@ public final class ElkCarcassMap {
 
         void boulder(int x, int y, int z) {
             long h = hash(x, z);
-            Block[] rocks = {Blocks.STONE, Blocks.ANDESITE, Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE};
-            set(x, y, z, rocks[(int) (h & 3)]);
-            if ((h & 4) != 0) set(x + 1, y, z, rocks[(int) (h >>> 3 & 3)]);
-            if ((h & 8) != 0) set(x, y, z + 1, rocks[(int) (h >>> 5 & 3)]);
-            if ((h & 16) != 0) set(x, y + 1, z, Blocks.MOSSY_COBBLESTONE);
+            // 0.4.839: one kind of stone to a boulder; each block of it had been of another.
+            var kind = new Block[]{Blocks.STONE, Blocks.ANDESITE, Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE}[(int) (h & 3)];
+            rock(x, y, z, kind);
+            if ((h & 4) != 0) rock(x + 1, y, z, kind);
+            if ((h & 8) != 0) rock(x, y, z + 1, kind);
+            if ((h & 16) != 0) rock(x, y + 1, z, Blocks.MOSSY_COBBLESTONE);
         }
 
-        /** The granite bluff the yacht is moored stern-to under: it closes the lake's south shore. */
+        private void rock(int x, int y, int z, Block block) {
+            if (!BuildBlocks.state(l, b.offset(x, y, z)).is(BlockTags.LOGS)) set(x, y, z, block);
+        }
+
+        /** The granite bluff the yacht is moored stern-to under: it closes the lake's south shore. (0.4.839: its rock in patches, its crest in one line of turf with brush on it; both had been drawn square by square.) */
         void bluff() {
             for (int z = 19; z <= SKIRT_SOUTH; z++)
                 for (int x = -SKIRT_X; x <= SKIRT_X; x++) {
-                    int top = 12 + (int) (4 * noise(x / 3, z)) + (z - 19) * 2;
+                    int top = 11 + (int) (6 * LakeHouseShore.drift(x, z, 7, 8528)) + (z - 19) * 2;
                     for (int y = -9; y <= top; y++) {
-                        double n = noise(x * 3 + y, z * 7 - y * 2);
-                        set(x, y, z, n < .45 ? Blocks.STONE : n < .65 ? Blocks.ANDESITE : n < .75 ? Blocks.TUFF : n < .85 ? Blocks.COBBLESTONE : Blocks.MOSSY_COBBLESTONE);
+                        set(x, y, z, HouseShape.rock(x, y, z));
                     }
                     if (z == 19 && noise(x, 99) < .3)
                         for (int y = top - 1; y > top - 5 - (int) (noise(x, 7) * 6); y--) set(x, y, z - 1, Blocks.VINE.defaultBlockState().setValue(VineBlock.SOUTH, true));
-                    set(x, top + 1, z, noise(x, z * 3) < .55 ? Blocks.SPRUCE_LEAVES : Blocks.GRASS_BLOCK);
+                    set(x, top + 1, z, Blocks.GRASS_BLOCK);
+                    if (Landscapes.patch(x, z, .45, 8530)) set(x, top + 2, z, Blocks.SPRUCE_LEAVES);
                 }
         }
 
@@ -703,7 +718,7 @@ public final class ElkCarcassMap {
                     boolean trail = onTrail(x, z, 1.1) && !passage(x, z) && !(x >= FLATBED.getX() - 8 && x < FLATBED.getX() && z >= FLATBED.getZ() && z < FLATBED.getZ() + 3);
                     if (trail) set(x, h, z, LiteraryRegistry.DRAG_MUD.get().defaultBlockState());
                     else if (onPath(x, z, .8)) set(x, h, z, Blocks.DIRT_PATH);
-                    else if (onRoad(x, z, 1.6)) set(x, h, z, (hash(x, z) & 3) == 0 ? Blocks.COARSE_DIRT : Blocks.GRAVEL);
+                    else if (onRoad(x, z, 1.6)) set(x, h, z, Landscapes.patch(x, z, .25, 8476) ? Blocks.COARSE_DIRT : Blocks.GRAVEL);
                     else continue;
                     // Nothing growing on the walked ground; the site's own things stand on its pad.
                     if (!(Math.abs(x - 49) < 14 && Math.abs(z + 142) < 21)) {
@@ -730,17 +745,15 @@ public final class ElkCarcassMap {
             for (int z = -162; z <= -122; z++)
                 for (int x = 36; x <= 62; x++) {
                     if (Math.abs(x - 49) > 13 || Math.abs(z + 142) > 20) continue;
-                    double n = noise(x, z);
-                    set(x, SITE_TOP, z, n < .5 ? Blocks.COARSE_DIRT : n < .8 ? Blocks.GRAVEL : Blocks.DIRT);
+                    set(x, SITE_TOP, z, Landscapes.patch(x, z, .3, 8478) ? Blocks.GRAVEL : Landscapes.patch(x, z, .2, 8480) ? Blocks.DIRT : Blocks.COARSE_DIRT);
                     fill(x, y, z, x, y + 3, z, Blocks.AIR);
                 }
-            // The site trailer, door ajar, steps, and a window with the blind half down.
+            // The site trailer, door ajar, and a window with the blind half down.
             fill(52, y, -154, 59, y + 3, -149, LiteraryRegistry.SITE_SIDING.get().defaultBlockState());
             fill(53, y, -153, 58, y + 2, -150, Blocks.AIR);
             fill(52, y - 1, -154, 59, y - 1, -149, Blocks.SPRUCE_PLANKS);
             fill(52, y + 4, -154, 59, y + 4, -149, Blocks.LIGHT_GRAY_CONCRETE);
             NovelRooms.door(l, b.offset(52, y, -151), Direction.WEST, Blocks.IRON_DOOR, true);
-            set(51, y - 1, -151, Blocks.SPRUCE_SLAB.defaultBlockState());
             for (int z : new int[]{-153, -150}) set(59, y + 1, z, Blocks.GLASS_PANE);
             set(55, y + 1, -154, Blocks.GLASS_PANE);
             NovelRooms.furniture(l, b.offset(57, y, -152), HouseholdFurnitureBlock.Kind.WALNUT_DESK, Direction.WEST);
@@ -755,12 +768,9 @@ public final class ElkCarcassMap {
             prop(42, y + 1, -142, LiteraryPropBlock.Kind.CARCASS, Direction.SOUTH, 0);
             prop(40, y + 1, -142, LiteraryPropBlock.Kind.CARCASS, Direction.NORTH, 3);
             prop(38, y, -142, LiteraryPropBlock.Kind.STAIN, Direction.WEST, 1);
-            // Culverts waiting by the trench, stacked lumber, the safety fence along the cut.
-            for (int x = 44; x <= 50; x += 3) {
-                for (int dy = 0; dy < 2; dy++) for (int dz = 0; dz < 2; dz++) set(x, y + dy, -126 + dz, Blocks.LIGHT_GRAY_CONCRETE);
-                set(x + 1, y, -126, Blocks.LIGHT_GRAY_CONCRETE);
-            }
-            fill(55, y, -134, 59, y + 1, -132, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+            // Drain pipe waiting by the trench, stacked lumber, the safety fence along the cut (0.4.839: the pipe, the lumber and the toilet had been plain blocks).
+            machine(SiteMachineBlock.Machine.PIPES, new BlockPos(45, y, -126), Direction.NORTH);
+            machine(SiteMachineBlock.Machine.LUMBER, new BlockPos(55, y, -134), Direction.NORTH);
             // The trench is two deep with an earth step at each end, so nobody is kept in it.
             fill(40, SITE_TOP - 1, -131, 52, SITE_TOP, -129, Blocks.AIR);
             fill(40, SITE_TOP - 2, -131, 52, SITE_TOP - 2, -129, Blocks.MUD);
@@ -771,9 +781,7 @@ public final class ElkCarcassMap {
             // A small skid steer, parked where it stopped, bucket down with a load of mud still in it.
             machine(SiteMachineBlock.Machine.SKID, SKID_STEER, Direction.NORTH);
             // A portable toilet, door shut.
-            fill(60, y, -138, 60, y + 2, -138, Blocks.BLUE_CONCRETE);
-            set(59, y, -138, Blocks.BLUE_TERRACOTTA);
-            set(60, y + 3, -138, Blocks.WHITE_CONCRETE);
+            machine(SiteMachineBlock.Machine.TOILET, new BlockPos(59, y, -137), Direction.WEST);
             lamp(50, y, -136);
             lamp(42, y, -152);
         }
@@ -835,9 +843,8 @@ public final class ElkCarcassMap {
                             set(x, y, z, walls[(int) (hash(x * 5 + y, z * 3 - y) % walls.length + walls.length) % walls.length]);
                     }
                     if (e >= 1) continue;
-                    double n = noise(x, z);
-                    set(x, CAVE_Y - 1, z, n < .4 ? Blocks.GRAVEL : n < .65 ? Blocks.COARSE_DIRT : n < .8 ? Blocks.TUFF
-                            : LiteraryRegistry.DRAG_MUD.get());
+                    set(x, CAVE_Y - 1, z, Landscapes.patch(x, z, .22, 8482) ? LiteraryRegistry.DRAG_MUD.get() : Landscapes.patch(x, z, .3, 8484) ? Blocks.COARSE_DIRT
+                            : Landscapes.patch(x, z, .2, 8486) ? Blocks.TUFF : Blocks.GRAVEL);
                     fill(x, CAVE_Y, z, x, ceiling(e), z, Blocks.AIR);
                 }
             // Passage from the mouth, three wide, stepping down into the chamber.

@@ -1430,8 +1430,10 @@ public final class SceneCraft {
                     else if (h < 158 && h >= 154) put(x, g + 1, z, Blocks.RED_MUSHROOM);
                     else if (feature && h < 166 && h >= 158) bush(x, g, z, Blocks.SPRUCE_LEAVES, h);
                 } else if (top.is(Blocks.SNOW_BLOCK)) {
-                    if (h < 160) put(x, g + 1, z, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 1 + h % 2));
-                    else if (feature && h < 166) bush(x, g, z, Blocks.SPRUCE_LEAVES, h);
+                    // 0.4.839: loose snow lies in drifts; it had been dealt out a square at a time.
+                    int deep = Landscapes.snow(x, z, .3, 3, 8564);
+                    if (feature && h >= 160 && h < 166) bush(x, g, z, Blocks.SPRUCE_LEAVES, h);
+                    else if (deep > 0) put(x, g + 1, z, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, deep));
                 }
             }
         });
@@ -1463,7 +1465,8 @@ public final class SceneCraft {
         for (int[] o : new int[][]{{0, 1, 0}, {1, 1, 0}, {0, 1, 1}, {0, 2, 0}, {-1, 1, 0}}) {
             if (o[0] == -1 && h % 2 == 0) continue;
             if (ground(x + o[0], z + o[2]) != g) continue;
-            put(x + o[0], g + o[1], z + o[2], stone[Math.floorMod(h + o[0] * 3 + o[2] * 5 + o[1], stone.length)]);
+            // 0.4.839: one kind of stone to a boulder; each block of it had been of another.
+            put(x + o[0], g + o[1], z + o[2], stone[Math.floorMod(h, stone.length)]);
         }
         if (at(x, g, z).is(Blocks.SNOW_BLOCK)) put(x, g + 3, z, Blocks.SNOW.defaultBlockState());
         else put(x, g + 3, z, Blocks.MOSS_CARPET);

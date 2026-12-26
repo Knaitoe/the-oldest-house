@@ -1,0 +1,358 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "ambientocclusion": false,
+ "textures": {
+  "concrete_end": "the_oldest_house:block/site_machine/concrete_end",
+  "concrete_in": "the_oldest_house:block/site_machine/concrete_in",
+  "concrete": "the_oldest_house:block/site_machine/concrete",
+  "particle": "the_oldest_house:block/site_machine/concrete"
+ },
+ "elements": [
+  {
+   "from": [
+    6.0,
+    0.0,
+    0
+   ],
+   "to": [
+    11.5,
+    3.0,
+    15.0
+   ],
+   "faces": {
+    "south": {
+     "texture": "#concrete_end",
+     "uv": [
+      6.0,
+      13.0,
+      11.5,
+      16.0
+     ]
+    },
+    "west": {
+     "texture": "#concrete_in",
+     "uv": [
+      0,
+      13.0,
+      15.0,
+      16.0
+     ]
+    },
+    "east": {
+     "texture": "#concrete",
+     "uv": [
+      1.0,
+      13.0,
+      16,
+      16.0
+     ]
+    },
+    "up": {
+     "texture": "#concrete",
+     "uv": [
+      6.0,
+      0,
+      11.5,
+      15.0
+     ]
+    },
+    "down": {
+     "texture": "#concrete",
+     "uv": [
+      6.0,
+      1.0,
+      11.5,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    8.5,
+    3.0,
+    0
+   ],
+   "to": [
+    12.5,
+    6.0,
+    15.0
+   ],
+   "faces": {
+    "south": {
+     "texture": "#concrete_end",
+     "uv": [
+      8.5,
+      10.0,
+      12.5,
+      13.0
+     ]
+    },
+    "west": {
+     "texture": "#concrete_in",
+     "uv": [
+      0,
+      10.0,
+      15.0,
+      13.0
+     ]
+    },
+    "east": {
+     "texture": "#concrete",
+     "uv": [
+      1.0,
+      10.0,
+      16,
+      13.0
+     ]
+    },
+    "up": {
+     "texture": "#concrete",
+     "uv": [
+      8.5,
+      0,
+      12.5,
+      15.0
+     ]
+    },
+    "down": {
+     "texture": "#concrete",
+     "uv": [
+      8.5,
+      1.0,
+      12.5,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    9.5,
+    6.0,
+    0
+   ],
+   "to": [
+    13.0,
+    9.0,
+    15.0
+   ],
+   "faces": {
+    "south": {
+     "texture": "#concrete_end",
+     "uv": [
+      9.5,
+      7.0,
+      13.0,
+      10.0
+     ]
+    },
+    "west": {
+     "texture": "#concrete_in",
+     "uv": [
+      0,
+      7.0,
+      15.0,
+      10.0
+     ]
+    },
+    "east": {
+     "texture": "#concrete",
+     "uv": [
+      1.0,
+      7.0,
+      16,
+      10.0
+     ]
+    },
+    "up": {
+     "texture": "#concrete",
+     "uv": [
+      9.5,
+      0,
+      13.0,
+      15.0
+     ]
+    },
+    "down": {
+     "texture": "#concrete",
+     "uv": [
+      9.5,
+      1.0,
+      13.0,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    9.5,
+    9.0,
+    0
+   ],
+   "to": [
+    13.0,
+    12.0,
+    15.0
+   ],
+   "faces": {
+    "south": {
+     "texture": "#concrete_end",
+     "uv": [
+      9.5,
+      4.0,
+      13.0,
+      7.0
+     ]
+    },
+    "west": {
+     "texture": "#concrete_in",
+     "uv": [
+      0,
+      4.0,
+      15.0,
+      7.0
+     ]
+    },
+    "east": {
+     "texture": "#concrete",
+     "uv": [
+      1.0,
+      4.0,
+      16,
+      7.0
+     ]
+    },
+    "up": {
+     "texture": "#concrete",
+     "uv": [
+      9.5,
+      0,
+      13.0,
+      15.0
+     ]
+    },
+    "down": {
+     "texture": "#concrete",
+     "uv": [
+      9.5,
+      1.0,
+      13.0,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    8.5,
+    12.0,
+    0
+   ],
+   "to": [
+    12.5,
+    15.0,
+    15.0
+   ],
+   "faces": {
+    "south": {
+     "texture": "#concrete_end",
+     "uv": [
+      8.5,
+      1.0,
+      12.5,
+      4.0
+     ]
+    },
+    "west": {
+     "texture": "#concrete_in",
+     "uv": [
+      0,
+      1.0,
+      15.0,
+      4.0
+     ]
+    },
+    "east": {
+     "texture": "#concrete",
+     "uv": [
+      1.0,
+      1.0,
+      16,
+      4.0
+     ]
+    },
+    "up": {
+     "texture": "#concrete",
+     "uv": [
+      8.5,
+      0,
+      12.5,
+      15.0
+     ]
+    },
+    "down": {
+     "texture": "#concrete",
+     "uv": [
+      8.5,
+      1.0,
+      12.5,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.0,
+    15.0,
+    0
+   ],
+   "to": [
+    11.5,
+    16,
+    15.0
+   ],
+   "faces": {
+    "south": {
+     "texture": "#concrete_end",
+     "uv": [
+      6.0,
+      0,
+      11.5,
+      1.0
+     ]
+    },
+    "west": {
+     "texture": "#concrete_in",
+     "uv": [
+      0,
+      0,
+      15.0,
+      1.0
+     ]
+    },
+    "east": {
+     "texture": "#concrete",
+     "uv": [
+      1.0,
+      0,
+      16,
+      1.0
+     ]
+    },
+    "down": {
+     "texture": "#concrete",
+     "uv": [
+      6.0,
+      1.0,
+      11.5,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -155,7 +155,9 @@ public final class LakeLandscape {
         // The woods: lodgepole, Douglas fir and subalpine fir up the slopes, aspen down by the water. Nothing grows on the beach's
         // spots, across the girl's way into the woods, by the doors or within reach of the water.
         for(int x=r.minX()-4;x<=r.maxX()+4;x+=3)for(int z=r.minZ()-4;z<=-1;z+=3){
-            int hh=IdahoShore.hash(x,17,z);int tx=x+hh%3-1,tz=Math.min(-1,z+(hh/3)%3-1);
+            int hh=IdahoShore.hash(x,17,z);
+            // 0.4.839: no further out than the ground goes; the last row had hung in the air behind the bank.
+            int tx=Math.clamp(x+hh%3-1,r.minX()-4,r.maxX()+4),tz=Math.clamp(z+(hh/3)%3-1,r.minZ()-4,-1);
             int h=bank(site,tx,tz);double d=reach(site,tx,tz);
             if(h==Integer.MIN_VALUE||h<1||d<1.6||kept(site,tx,tz)||hh%7==0)continue;
             if(phone?Math.abs(tx+23)<=3&&tz>=-5:tx>=13&&tz>=-13&&tz<=-7)continue;

@@ -163,7 +163,7 @@ public final class TheListSite {
     /** A yard's grass: thin, with bare dirt where it has worn through. */
     static void lawn(ServerLevel l,BlockPos b,int x0,int z0,int x1,int z1){
         for(int x=Math.min(x0,x1);x<=Math.max(x0,x1);x++)for(int z=Math.min(z0,z1);z<=Math.max(z0,z1);z++){
-            set(l,b,x,-1,z,hash(x,z,11)<.18?mat("dirt"):mat("lawn"));set(l,b,x,0,z,AIR);
+            set(l,b,x,-1,z,Landscapes.patch(x,z,.16,8402)?mat("dirt"):mat("lawn"));set(l,b,x,0,z,AIR);
         }
     }
 
@@ -367,7 +367,8 @@ public final class TheListSite {
                     if(readers&&z==zs+1&&Math.abs(x)<=8)continue;
                     boolean overWall=z==zs||z==zn,eave=z==zs+1||z==zn-1;
                     // An upper slab over a wall or in a gable would leave the half under it open to the outside: a full course there.
-                    BlockState st=type==SlabType.TOP&&gable&&!eave?mat("siding"):type==SlabType.TOP&&overWall?slab.setValue(SlabBlock.TYPE,SlabType.DOUBLE):slab.setValue(SlabBlock.TYPE,type);
+                    // 0.4.839: of shingle in the gable too; blocks of siding had shown in the roof's edge on every second course.
+                    BlockState st=slab.setValue(SlabBlock.TYPE,type==SlabType.TOP&&(overWall||gable&&!eave)?SlabType.DOUBLE:type);
                     set(l,b,x,y,z,st);
                     if(gable&&!eave)for(int yy=CEILING+1;yy<y;yy++)set(l,b,x,yy,z,mat("siding"));
                 }
@@ -540,7 +541,7 @@ public final class TheListSite {
         streetLight(l,b,-80,SEVENTH_N-9,Direction.NORTH);
         for(int x=FENCE_W+1;x<FENCE_E;x++)for(int z=FENCE_N+1;z<FENCE_S;z++){
             double d=fromInfield(x,z);
-            BlockState s=d>19&&d<=21?mat("track_cinder"):x>=FIELD_W&&x<=FIELD_E&&z>=FIELD_N&&z<=FIELD_S?fieldAt(x,z):d<=19?mat("turf"):hash(x,z,61)<.16?mat("dirt"):mat("lawn");
+            BlockState s=d>19&&d<=21?mat("track_cinder"):x>=FIELD_W&&x<=FIELD_E&&z>=FIELD_N&&z<=FIELD_S?fieldAt(x,z):d<=19?mat("turf"):Landscapes.patch(x,z,.16,8402)?mat("dirt"):mat("lawn");
             set(l,b,x,-1,z,s);set(l,b,x,0,z,AIR);
         }
         // The fence: the north side broken where the field house's doors open onto it, the east side where the road comes in.
@@ -1139,16 +1140,22 @@ public final class TheListSite {
             {30,-10},{-30,12},{-60,2},{-70,-40},{-75,-102},{-50,-150},{8,-160},{30,-160},{-16,-84}};
         for(int[] p:at)tree(l,b,p[0],p[1]);
     }
+    /** 0.4.839: whether a mesquite has a clump of leaves this far from its trunk: only where one nearer the trunk carries it. Some had hung in the air by themselves. */
+    private static boolean grows(int x,int z,int dx,int dz){
+        if(dx==0&&dz==0)return true;
+        return hash(x+dx,z+dz,52)>=.25&&(dx!=0&&grows(x,z,dx-Integer.signum(dx),dz)||dz!=0&&grows(x,z,dx,dz-Integer.signum(dz)));
+    }
     static void tree(ServerLevel l,BlockPos b,int x,int z){
         int h=hash(x,z,51)<.5?2:3;
         for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){set(l,b,x+dx,0,z+dz,AIR);}
-        set(l,b,x,-1,z,mat("dirt"));
+        // 0.4.839: bare ground under it, not a single square of it.
+        for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++){if(dx!=0&&dz!=0&&hash(x+dx,z+dz,53)<.5)continue;var under=BuildBlocks.state(l,b.offset(x+dx,-1,z+dz));if(under.equals(mat("lawn"))||under.equals(mat("soil"))||under.equals(mat("pasture"))||under.equals(mat("playa")))set(l,b,x+dx,-1,z+dz,mat("dirt"));}
         for(int y=0;y<h-1;y++)set(l,b,x,y,z,fit(Kind.MESQUITE,Direction.NORTH,0));
         set(l,b,x,h-1,z,fit(Kind.MESQUITE,Direction.NORTH,1));
         for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){
             int r=Math.abs(dx)+Math.abs(dz);if(r>3)continue;
             if(dx==0&&dz==0){set(l,b,x,h,z,fit(Kind.MESQUITE,Direction.NORTH,2));continue;}
-            if(hash(x+dx,z+dz,52)<.25)continue;
+            if(!grows(x,z,dx,dz))continue;
             set(l,b,x+dx,h,z+dz,fit(Kind.MESQUITE,Direction.from2DDataValue((int)(hash(x+dx,z+dz,53)*4)),r>=2?3:2));
         }
         Direction side=Direction.from2DDataValue((int)(hash(x,z,54)*4));
@@ -1167,7 +1174,7 @@ public final class TheListSite {
     static void pasture(ServerLevel l,BlockPos b){
         // The ground: grass grazed short, worn to dirt in patches; the fence's row clear.
         for(int x=PAST_W;x<=PAST_E;x++)for(int z=PAST_N;z<=PAST_S;z++){
-            set(l,b,x,-1,z,hash(x,z,61)<.12?mat("dirt"):mat("pasture"));set(l,b,x,0,z,AIR);
+            set(l,b,x,-1,z,Landscapes.patch(x,z,.12,8404)?mat("dirt"):mat("pasture"));set(l,b,x,0,z,AIR);
         }
         // Cow trails from the tank out to the hay ring, the far corner and the south fence.
         for(int[] to:new int[][]{{-20,66},{-66,92},{-36,121},{-8,80}})trail(l,b,TANK_AT.getX(),TANK_AT.getZ(),to[0],to[1]);

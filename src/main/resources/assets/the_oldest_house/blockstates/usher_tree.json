@@ -1,0 +1,184 @@
+{
+  "variants": {
+    "facing=north,kind=foot,waterlogged=false": {
+      "model": "the_oldest_house:block/usher_tree/foot"
+    },
+    "facing=north,kind=foot,waterlogged=true": {
+      "model": "the_oldest_house:block/usher_tree/foot"
+    },
+    "facing=east,kind=foot,waterlogged=false": {
+      "model": "the_oldest_house:block/usher_tree/foot",
+      "y": 90
+    },
+    "facing=east,kind=foot,waterlogged=true": {
+      "model": "the_oldest_house:block/usher_tree/foot",
+      "y": 90
+    },
+    "facing=south,kind=foot,waterlogged=false": {
+      "model": "the_oldest_house:block/usher_tree/foot",
+      "y": 180
+    },
+    "facing=south,kind=foot,waterlogged=true": {
+      "model": "the_oldest_house:block/usher_tree/foot",
+      "y": 180
+    },
+    "facing=west,kind=foot,waterlogged=false": {
+      "model": "the_oldest_house:block/usher_tree/foot",
+      "y": 270
+    },
+    "facing=west,kind=foot,waterlogged=true": {
+      "model": "the_oldest_house:block/usher_tree/foot",
+      "y": 270
+    },
+    "facing=north,kind=trunk,waterlogged=false": {
+      "model": "the_oldest_house:block/usher_tree/trunk"
+    },
+    "facing=north,kind=trunk,waterlogged=true": {
+      "model": "the_oldest_house:block/usher_tree/trunk"
+    },
+    "facing=east,kind=trunk,waterlogged=false": {
+      "model": "the_oldest_house:block/usher_tree/trunk",
+      "y": 90
+    },
+    "facing=east,kind=trunk,waterlogged=true": {
+      "model": "the_oldest_house:block/usher_tree/trunk",
+      "y": 90
+    },
+    "facing=south,kind=trunk,waterlogged=false": {
+      "model": "the_oldest_house:block/usher_tree/trunk",
+      "y": 180
+    },
+    "facing=south,kind=trunk,waterlogged=true": {
+      "model": "the_oldest_house:block/usher_tree/trunk",
+      "y": 180
+    },
+    "facing=west,kind=trunk,waterlogged=false": {
+      "model": "the_oldest_house:block/usher_tree/trunk",
+      "y": 270
+    },
+    "facing=west,kind=trunk,waterlogged=true": {
+      "model": "the_oldest_house:block/usher_tree/trunk",
+      "y": 270
+    },
+    "facing=north,kind=fork,waterlogged=false": {
+      "model": "the_oldest_house:block/usher_tree/fork"
+    },
+    "facing=north,kind=fork,waterlogged=true": {
+      "model": "the_oldest_house:block/usher_tree/fork"
+    },
+    "facing=east,kind=fork,waterlogged=false": {
+      "model": "the_oldest_house:block/usher_tree/fork",
+      "y": 90
+    },
+    "facing=east,kind=fork,waterlogged=true": {
+      "model": "the_oldest_house:block/usher_tree/fork",
+      "y": 90
+    },
+    "facing=south,kind=fork,waterlogged=false": {
+      "model": "the_oldest_house:block/usher_tree/fork",
+      "y": 180
+    },
+    "facing=south,kind=fork,waterlogged=true": {
+      "model": "the_oldest_house:block/usher_tree/fork",
+      "y": 180
+    },
+    "facing=west,kind=fork,waterlogged=false": {
+      "model": "the_oldest_house:block/usher_tree/fork",
+      "y": 270
+    },
+    "facing=west,kind=fork,waterlogged=true": {
+      "model": "the_oldest_house:block/usher_tree/fork",
+      "y": 270
+    },
+    "facing=north,kind=thin,waterlogged=false": {
+      "model": "the_oldest_house:block/usher_tree/thin"
+    },
+    "facing=north,kind=thin,waterlogged=true": {
+      "model": "the_oldest_house:block/usher_tree/thin"
+    },
+    "facing=east,kind=thin,waterlogged=false": {
+      "model": "the_oldest_house:block/usher_tree/thin",
+      "y": 90
+    },
+    "facing=east,kind=thin,waterlogged=true": {
+      "model": "the_oldest_house:block/usher_tree/thin",
+      "y": 90
+    },
+    "facing=south,kind=thin,waterlogged=false": {
+      "model": "the_oldest_house:block/usher_tree/thin",
+      "y": 180
+    },
+    "facing=south,kind=thin,waterlogged=true": {
+      "model": "the_oldest_house:block/usher_tree/thin",
+      "y": 180
+    },
+    "facing=west,kind=thin,waterlogged=false": {
+      "model": "the_oldest_house:block/usher_tree/thin",
+      "y": 270
+    },
+    "facing=west,kind=thin,waterlogged=true": {
+      "model": "the_oldest_house:block/usher_tree/thin",
+      "y": 270
+    },
+    "facing=north,kind=top,waterlogged=false": {
+      "model": "the_oldest_house:block/usher_tree/top"
+    },
+    "facing=north,kind=top,waterlogged=true": {
+      "model": "the_oldest_house:block/usher_tree/top"
+    },
+    "facing=east,kind=top,waterlogged=false": {
+      "model": "the_oldest_house:block/usher_tree/top",
+      "y": 90
+    },
+    "facing=east,kind=top,waterlogged=true": {
+      "model": "the_oldest_house:block/usher_tree/top",
+      "y": 90
+    },
+    "facing=south,kind=top,waterlogged=false": {
+      "model": "the_oldest_house:block/usher_tree/top",
+      "y": 180
+    },
+    "facing=south,kind=top,waterlogged=true": {
+      "model": "the_oldest_house:block/usher_tree/top",
+      "y": 180
+    },
+    "facing=west,kind=top,waterlogged=false": {
+      "model": "the_oldest_house:block/usher_tree/top",
+      "y": 270
+    },
+    "facing=west,kind=top,waterlogged=true": {
+      "model": "the_oldest_house:block/usher_tree/top",
+      "y": 270
+    },
+    "facing=north,kind=stump,waterlogged=false": {
+      "model": "the_oldest_house:block/usher_tree/stump"
+    },
+    "facing=north,kind=stump,waterlogged=true": {
+      "model": "the_oldest_house:block/usher_tree/stump"
+    },
+    "facing=east,kind=stump,waterlogged=false": {
+      "model": "the_oldest_house:block/usher_tree/stump",
+      "y": 90
+    },
+    "facing=east,kind=stump,waterlogged=true": {
+      "model": "the_oldest_house:block/usher_tree/stump",
+      "y": 90
+    },
+    "facing=south,kind=stump,waterlogged=false": {
+      "model": "the_oldest_house:block/usher_tree/stump",
+      "y": 180
+    },
+    "facing=south,kind=stump,waterlogged=true": {
+      "model": "the_oldest_house:block/usher_tree/stump",
+      "y": 180
+    },
+    "facing=west,kind=stump,waterlogged=false": {
+      "model": "the_oldest_house:block/usher_tree/stump",
+      "y": 270
+    },
+    "facing=west,kind=stump,waterlogged=true": {
+      "model": "the_oldest_house:block/usher_tree/stump",
+      "y": 270
+    }
+  }
+}

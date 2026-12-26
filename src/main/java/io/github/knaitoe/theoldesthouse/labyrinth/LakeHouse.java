@@ -232,7 +232,7 @@ public final class LakeHouse {
                 int at=z+out*d;
                 if(x>=-1&&x<=2||lowestWater(x,at)!=Integer.MAX_VALUE||surface(x,at)!=-1||noise(x*5,at*3)>(d==1?.85:.55))continue;
                 double n=noise(x*11,at*7);
-                s.set(x,-1,at,n<.4?Blocks.COBBLESTONE:n<.7?Blocks.MOSSY_COBBLESTONE:Blocks.ANDESITE);
+                s.set(x,-1,at,HouseShape.rock(x,-1,at));
                 // A few stones lie on the rest beyond the headwall's ends, where they hide no part of it; nothing that grew on the
                 // bank is left standing on them.
                 s.set(x,0,at,d==1&&n<.3&&(x<HEAD_WEST||x>HEAD_EAST)?(n<.15?Blocks.MOSSY_COBBLESTONE:Blocks.COBBLESTONE):Blocks.AIR);

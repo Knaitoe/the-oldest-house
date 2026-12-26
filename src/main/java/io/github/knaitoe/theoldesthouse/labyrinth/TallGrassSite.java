@@ -108,13 +108,14 @@ public final class TallGrassSite {
     }
     static void road(ServerLevel l,BlockPos b,Random rnd){
         for(int x=ROAD_W-6;x<=ROAD_E+6;x++){
-            for(int z=SOUTH_SHOULDER;z>=SOUTH_SHOULDER-1;z--)set(l,b,x,-1,z,rnd.nextInt(5)==0?Blocks.COARSE_DIRT.defaultBlockState():Blocks.GRAVEL.defaultBlockState());
+            // 0.4.839: earth showing through the gravel in patches. (The chance is drawn all the same: the field draws its own after it.)
+            for(int z=SOUTH_SHOULDER;z>=SOUTH_SHOULDER-1;z--){rnd.nextInt(5);set(l,b,x,-1,z,(Landscapes.patch(x,z,.2,8512)?Blocks.COARSE_DIRT:Blocks.GRAVEL).defaultBlockState());}
             for(int z=ROAD_S;z>=ROAD_N;z--){
                 var k=z==ROAD_S||z==ROAD_N?RoadhouseBlock.Kind.ASPHALT_EDGE:z==CENTRE_Z&&Math.floorMod(x,4)!=0?RoadhouseBlock.Kind.ASPHALT_CENTRE:RoadhouseBlock.Kind.ASPHALT;
                 var facing=z==ROAD_N?Direction.SOUTH:Direction.NORTH;
                 set(l,b,x,-1,z,RoadhouseBlock.of(k,facing));set(l,b,x,-2,z,Blocks.STONE.defaultBlockState());
             }
-            for(int z=NORTH_SHOULDER;z>=SHOULDER_N;z--)set(l,b,x,-1,z,rnd.nextInt(6)==0?Blocks.COARSE_DIRT.defaultBlockState():Blocks.GRAVEL.defaultBlockState());
+            for(int z=NORTH_SHOULDER;z>=SHOULDER_N;z--){rnd.nextInt(6);set(l,b,x,-1,z,(Landscapes.patch(x,z,.18,8512)?Blocks.COARSE_DIRT:Blocks.GRAVEL).defaultBlockState());}
             // The ditch: a step down off the shoulder, its bed damp, dry stems along both banks.
             for(int z=DITCH_S;z>=DITCH_N;z--){set(l,b,x,-1,z,Blocks.AIR.defaultBlockState());set(l,b,x,-2,z,Blocks.MUD.defaultBlockState());
                 if(rnd.nextInt(4)==0)set(l,b,x,-1,z,Blocks.SHORT_GRASS.defaultBlockState());}

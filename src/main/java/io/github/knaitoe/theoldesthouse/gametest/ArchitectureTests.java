@@ -756,8 +756,8 @@ public final class ArchitectureTests {
         h.assertTrue(l.getBlockState(b.offset(ElkCarcassMap.SKID_STEER)).is(LiteraryRegistry.SITE_MACHINE.get())&&l.getBlockState(b.offset(ElkCarcassMap.SKID_STEER)).getValue(SiteMachineBlock.KIND)==SiteMachineBlock.Kind.SKID_0_0_0,"the skid steer is the crew's own machine, bucket down");
         var cab=b.offset(ElkCarcassMap.FLATBED.offset(-1,0,0));
         h.assertTrue(l.getBlockState(cab).is(LiteraryRegistry.SITE_MACHINE.get())&&l.getBlockState(cab).getValue(SiteMachineBlock.KIND)==SiteMachineBlock.Kind.TRUCK_0_0_0&&l.getBlockState(cab).getValue(SiteMachineBlock.FACING)==net.minecraft.core.Direction.EAST,"the flatbed faces the road");
-        int machines=0;for(var at:BlockPos.betweenClosed(b.offset(36,ElkCarcassMap.SITE_TOP,-162),b.offset(50,ElkCarcassMap.SITE_TOP+4,-138)))if(l.getBlockState(at).is(LiteraryRegistry.SITE_MACHINE.get()))machines++;
-        h.assertTrue(machines==SiteMachineBlock.Kind.values().length,"every cell of both machines stands: "+machines);
+        int machines=0;for(var at:BlockPos.betweenClosed(b.offset(36,ElkCarcassMap.SITE_TOP,-162),b.offset(62,ElkCarcassMap.SITE_TOP+5,-122)))if(l.getBlockState(at).is(LiteraryRegistry.SITE_MACHINE.get()))machines++;
+        h.assertTrue(machines==SiteMachineBlock.Kind.values().length,"every cell of the machines, the pipe, the lumber and the toilet stands: "+machines);
         for(var deck:new BlockPos[]{new BlockPos(42,ElkCarcassMap.SITE_TOP+2,-142),new BlockPos(40,ElkCarcassMap.SITE_TOP+2,-142)})
             h.assertTrue(l.getBlockState(b.offset(deck)).is(LiteraryRegistry.PROP.get())&&l.getBlockState(b.offset(deck).below()).is(LiteraryRegistry.SITE_MACHINE.get()),"two carcasses still lie on the deck");
         for(var field:new BlockPos[]{ElkCarcassMap.FIELD_ONE,ElkCarcassMap.FIELD_TWO}){var at=b.offset(field.getX(),ElkCarcassMap.surface(field.getX(),field.getZ())+1,field.getZ());

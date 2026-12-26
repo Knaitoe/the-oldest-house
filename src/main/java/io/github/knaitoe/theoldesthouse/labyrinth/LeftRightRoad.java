@@ -102,29 +102,44 @@ public final class LeftRightRoad {
         for(int x=-11;x<=11;x++)set(l,b,x,6,FORK_Z,fit(GANTRY,Direction.SOUTH));
         signs(l,b,0);
         for(int x:new int[]{-3,3})set(l,b,x,5,FORK_Z,fit(LAMP,Direction.NORTH,2));
-        for(int z=DIVIDER_END-1;z>=FAR_Z;z--)for(int x=-2;x<=2;x++)for(int y=0;y<=4;y++)set(l,b,x,y,z,(x==0&&Math.floorMod(z,5)==0&&y<4)?Blocks.SPRUCE_LOG.defaultBlockState():leaves());
+        for(int z=DIVIDER_END-1;z>=FAR_Z;z--)for(int x=-2;x<=2;x++)between(l,b,x,z);
+    }
+    /**
+     * A column of the wood between the branches: it comes to a point at the fork, and along both sides its trunks and lowest boughs show, with fern under them;
+     * the middle of it is closed (0.4.839: it had been a clipped hedge, five high from end to end and as straight as the curb).
+     */
+    private static void between(ServerLevel l,BlockPos b,int x,int z){
+        int in=DIVIDER_END-1-z,off=Math.abs(x);var fern=Blocks.FERN.defaultBlockState();
+        int top=off>in?-1:in<3?in+1:top(x,z);boolean side=off==2&&in>=3;
+        boolean trunk=side?Math.floorMod(z+(x>0?2:0),4)==0:off==0&&Math.floorMod(z,5)==0;
+        for(int y=0;y<=8;y++){
+            var s=y>top?AIR:trunk&&y<top-1?Blocks.SPRUCE_LOG.defaultBlockState():side&&y<2?AIR:leaves();
+            set(l,b,x,y,z,y==0&&s.isAir()&&LakeHouseShore.chance(x,z,8588)<.6?fern:s);
+        }
     }
     static void signs(ServerLevel l,BlockPos b,int sector){
         for(int dx=-1;dx<=1;dx++){set(l,b,-7+dx,5,FORK_Z,fit(SIGN_L,Direction.SOUTH,sector));set(l,b,7+dx,5,FORK_Z,fit(SIGN_R,Direction.SOUTH,sector));}
     }
+    /** How high the forest stands at a spot, over the road's own ground (0.4.839: it had gone up and down by one in the same three steps all along the road). */
+    private static int top(int x,int z){return 5+(int)(LakeHouseShore.drift(x,z,5,8588)*3.99);}
     /** Low forest either side, a wall of dark boughs too high to climb, trunks among it. */
     private static void forest(ServerLevel l,BlockPos b){
         for(int z=-1;z>=-60;z--)for(int x=-16;x<=16;x++){
             boolean wall=z>-13?Math.abs(x)>=12:z>FORK_Z?Math.abs(x)>=9:Math.abs(x)>=13;
             if(z<=FAR_Z-1&&Math.abs(x)<=12)wall=true;
             if(!wall)continue;
-            int top=4+Math.floorMod(x*7+z*13,3);
+            int top=top(x,z);
             for(int y=0;y<=top;y++){var at=b.offset(x,y,z);if(!BuildBlocks.state(l,at).isAir())continue;BuildBlocks.set(l,at,Math.floorMod(x*5+z*3,6)==0&&y<top?Blocks.SPRUCE_LOG.defaultBlockState():leaves(),F);}
         }
         // The forest closes behind the road from the east too, between it and the salt.
-        for(int z=-1;z>=-60;z--)for(int x=17;x<=23;x++)for(int y=0;y<=5;y++){var at=b.offset(x,y,z);if(BuildBlocks.state(l,at).isAir())BuildBlocks.set(l,at,leaves(),F);}
+        for(int z=-1;z>=-60;z--)for(int x=17;x<=23;x++)for(int y=0;y<=top(x,z);y++){var at=b.offset(x,y,z);if(BuildBlocks.state(l,at).isAir())BuildBlocks.set(l,at,leaves(),F);}
     }
     /** The salt cul-de-sac: cracked white flat, unlit lamps, a barricade of crushed sedans three high at the far end. */
     private static void salt(ServerLevel l,BlockPos b){
         var salt=mat("salt");
         for(int x=SAC_X0-1;x<=SAC_X1+1;x++)for(int z=SAC_Z0-1;z<=SAC_Z1+1;z++){
             boolean edge=x<SAC_X0||x>SAC_X1||z<SAC_Z0||z>SAC_Z1;set(l,b,x,-1,z,salt);
-            for(int y=0;y<=5;y++)set(l,b,x,y,z,edge?leaves():AIR);
+            for(int y=0;y<=(edge?top(x,z):5);y++)set(l,b,x,y,z,edge?leaves():AIR);
         }
         for(int x=SAC_X0;x<=SAC_X1;x++)for(int z=SAC_Z0;z<=SAC_Z0+2;z++)for(int y=0;y<=2;y++)set(l,b,x,y,z,Math.floorMod(x+y*3+z,4)==0?fit(SEDAN,Direction.NORTH,Math.floorMod(x+z,4)):fit(BARRICADE,Direction.NORTH));
         for(int z=-14;z>=-38;z-=8)for(int x:new int[]{SAC_X0,SAC_X1}){for(int y=0;y<=5;y++)set(l,b,x,y,z,Blocks.IRON_BARS.defaultBlockState());set(l,b,x+(x==SAC_X0?1:-1),5,z,fit(LAMP,x==SAC_X0?Direction.EAST:Direction.WEST,1));}
@@ -220,8 +235,10 @@ public final class LeftRightRoad {
             var below=BuildBlocks.state(l,b.offset(x,-1,z));var at=BuildBlocks.state(l,b.offset(x,0,z));
             if(!at.isAir())continue;
             boolean shoulder=z>FORK_Z?Math.abs(x)>=5:Math.abs(x)>=9||Math.abs(x)<=4&&Math.abs(x)>=3;
-            if(shoulder&&rnd.nextInt(3)>0)set(l,b,x,0,z,Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS,1+rnd.nextInt(2)));
-            else if(!below.is(Blocks.PODZOL)&&rnd.nextInt(23)==0)set(l,b,x,0,z,Blocks.COBBLED_DEEPSLATE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.Plane.HORIZONTAL.getRandomDirection(net.minecraft.util.RandomSource.create(x*31L+z))).setValue(StairBlock.HALF,Half.BOTTOM));
+            // 0.4.839: the snow lies in drifts along the shoulders, not square by square. (The chances are drawn all the same: what lies about is drawn after them.)
+            boolean drawn=shoulder&&rnd.nextInt(3)>0;if(drawn)rnd.nextInt(2);int deep=shoulder?Landscapes.snow(x,z,.62,2,8546):0;
+            if(deep>0)set(l,b,x,0,z,Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS,deep));
+            else if(!drawn&&!below.is(Blocks.PODZOL)&&rnd.nextInt(23)==0)set(l,b,x,0,z,Blocks.COBBLED_DEEPSLATE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.Plane.HORIZONTAL.getRandomDirection(net.minecraft.util.RandomSource.create(x*31L+z))).setValue(StairBlock.HALF,Half.BOTTOM));
         }
         for(int z=-16;z>=WRAP_Z;z-=7)for(int x:new int[]{-6,6})if(z>FORK_Z||Math.abs(x)>4)set(l,b,z>FORK_Z?x:x+(x<0?-3:3),0,z,fit(SIGN_BENT,rnd.nextBoolean()?Direction.EAST:Direction.WEST));
         if(end){

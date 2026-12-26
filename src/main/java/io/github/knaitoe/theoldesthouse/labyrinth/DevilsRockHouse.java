@@ -85,8 +85,7 @@ public final class DevilsRockHouse {
     private static void ground(ServerLevel l, BlockPos b) {
         fill(l, b, -34, -6, -124, 34, -2, -1, Blocks.DIRT.defaultBlockState());
         for (int x = -34; x <= 34; x++) for (int z = -124; z <= -1; z++) {
-            int h = hash(x, z) % 13;
-            set(l, b, x, -1, z, z < -46 && h < 2 ? Blocks.PODZOL : z < -46 && h == 2 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK);
+            set(l, b, x, -1, z, z < -46 && Landscapes.patch(x, z, .18, 8418) ? Blocks.PODZOL : z < -46 && Landscapes.patch(x, z, .08, 8420) ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK);
         }
         // The front walk from the street to the door, and the drive beside it.
         fill(l, b, -1, -1, -6, 1, -1, -1, Blocks.SMOOTH_STONE.defaultBlockState());
@@ -256,15 +255,15 @@ public final class DevilsRockHouse {
     static int trailX(int z) { return z > -58 ? 0 : z > -64 ? -1 : 0; }
     private static void path(ServerLevel l, BlockPos b, int x, int z) {
         if (Math.abs(x) > 33 || z > -46 || z < -123 || inPond(x + .5, z + .5)) return;
-        set(l, b, x, -1, z, hash(x, z) % 4 == 0 ? Blocks.COARSE_DIRT : Blocks.DIRT_PATH);
+        set(l, b, x, -1, z, Landscapes.patch(x, z, .3, 8420) ? Blocks.COARSE_DIRT : Blocks.DIRT_PATH);
         set(l, b, x, 0, z, Blocks.AIR);
     }
 
     private static void woods(ServerLevel l, BlockPos b) {
         // Old stone walls, mossy and broken, along the yard's far side and the pond's near bank, gapped for the trail.
         for (int x = -33; x <= 33; x++) {
-            if (Math.abs(x) > 2 && hash(x, 7) % 5 != 0) set(l, b, x, 0, -49, hash(x, 3) % 3 == 0 ? Blocks.MOSSY_COBBLESTONE : Blocks.COBBLESTONE);
-            if (Math.abs(x) > 6 && Math.abs(x) < 30 && hash(x, 11) % 4 != 0 && !inPond(x + .5, -91.5)) set(l, b, x, 0, -91, hash(x, 5) % 2 == 0 ? Blocks.MOSSY_COBBLESTONE : Blocks.COBBLESTONE);
+            if (Math.abs(x) > 2 && hash(x, 7) % 5 != 0) set(l, b, x, 0, -49, Landscapes.patch(x, 0, .4, 8522) ? Blocks.MOSSY_COBBLESTONE : Blocks.COBBLESTONE);
+            if (Math.abs(x) > 6 && Math.abs(x) < 30 && hash(x, 11) % 4 != 0 && !inPond(x + .5, -91.5)) set(l, b, x, 0, -91, Landscapes.patch(x, 0, .4, 8524) ? Blocks.MOSSY_COBBLESTONE : Blocks.COBBLESTONE);
         }
         for (int x = -33; x <= 33; x++) for (int z = -50; z >= -123; z--) {
             if (clearing(x, z)) continue;
@@ -301,7 +300,7 @@ public final class DevilsRockHouse {
                 if (Math.abs(dx) == r && Math.abs(dz) == r && r > 1) continue;
                 if (dx == 0 && dz == 0 && y < height) continue;
                 int xx = x + dx, zz = z + dz;if (Math.abs(xx) > 33 || zz > -46 || zz < -123) continue;
-                set(l, b, xx, y, zz, leaves(leaf));
+                Landscapes.leaf(l, b.offset(xx, y, zz), leaves(leaf), F);
             }
         }
     }
@@ -312,8 +311,7 @@ public final class DevilsRockHouse {
             if (x == 0) continue;
             double nx = x / 6.5, nz = (z + 71.5) / 6.0, ny = (y + .5) / 6.8;
             if (nx * nx + nz * nz + ny * ny > 1) continue;
-            int h = hash(x * 3 + y, z * 5 - y);
-            set(l, b, x, y, z, h % 7 == 0 ? Blocks.TUFF : h % 5 == 0 ? Blocks.ANDESITE : h % 11 == 0 ? Blocks.MOSSY_COBBLESTONE : Blocks.STONE);
+            set(l, b, x, y, z, HouseShape.rock(x, y, z));
         }
         // The split itself stays open to the sky; its floor is bare.
         for (int z = -78; z <= -65; z++) { set(l, b, 0, -1, z, Blocks.COARSE_DIRT);for (int y = 0; y <= 7; y++) set(l, b, 0, y, z, Blocks.AIR); }
@@ -344,7 +342,7 @@ public final class DevilsRockHouse {
             int depth = edge > .85 ? 1 : edge > .6 ? 2 : edge > .3 ? 3 : 4;
             for (int y = -4; y <= 0; y++) set(l, b, x, y, z, Blocks.AIR);
             for (int y = -depth; y <= -1; y++) set(l, b, x, y, z, Blocks.WATER);
-            set(l, b, x, -depth - 1, z, hash(x, z) % 3 == 0 ? Blocks.CLAY : Blocks.MUD);
+            set(l, b, x, -depth - 1, z, Landscapes.patch(x, z, .33, 8422) ? Blocks.CLAY : Blocks.MUD);
             int h = hash(z, x);
             if (depth >= 2 && h % 9 == 0) set(l, b, x, -depth, z, Blocks.SEAGRASS);
             if (h % 13 == 0) set(l, b, x, 0, z, Blocks.LILY_PAD);
@@ -366,7 +364,7 @@ public final class DevilsRockHouse {
             if (hash(x, z) % 9 == 0 && Math.abs(x - 10) > 2) set(l, b, x, 0, z, Blocks.SHORT_GRASS);
         }
         for (int[] r : new int[][]{{8, 9}, {11, 12}}) for (int x = r[0]; x <= r[1]; x++) for (int z = -112; z <= -110; z++) for (int y = 0; y <= (z == -111 ? 2 : 1); y++)
-            set(l, b, x, y, z, hash(x + y, z) % 4 == 0 ? Blocks.MOSSY_COBBLESTONE : Blocks.STONE);
+            set(l, b, x, y, z, HouseShape.rock(x, y, z));
         for (int y = 0; y <= 3; y++) { set(l, b, 10, y, -110, Blocks.AIR);set(l, b, 10, y, -111, Blocks.AIR); }
         set(l, b, ISLAND_PENNIES, VignetteDetailBlock.state(VignetteDetailBlock.Kind.PENNIES, Direction.SOUTH));
         for (int[] t : new int[][]{{6, -107}, {14, -112}}) { for (int y = 0; y <= 2; y++) set(l, b, t[0], y, t[1], Blocks.BIRCH_LOG);set(l, b, t[0], 3, t[1], leaves(Blocks.BIRCH_LEAVES)); }

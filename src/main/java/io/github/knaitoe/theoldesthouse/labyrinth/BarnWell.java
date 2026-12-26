@@ -47,10 +47,25 @@ public final class BarnWell {
         for(int x=-23;x<=23;x++)for(int z=-45;z<=4;z++){
             if(x>=-15&&x<=15&&z>=-37&&z<=-1)continue;
             if(Math.abs(x)<4&&z>=-1)continue;
-            int edge=Math.max(Math.abs(x)-15,Math.max(-z-37,z+1));
-            int height=Math.min(5,Math.max(0,edge/2))+(Landscapes.noise(x,z,7)>0?1:0);
-            for(int y=-2;y<=height;y++)set(l,b,x,y,z,y==height?Blocks.PODZOL:Blocks.DIRT);
+            // The yard's grass runs a little way up it before the needles begin.
+            int height=bank(x,z);boolean needles=LakeHouseShore.drift(x,z,5,8394)+.11*Landscapes.barnEdge(x,z)>.8;
+            for(int y=-2;y<=height;y++)set(l,b,x,y,z,y<height?Blocks.DIRT:needles?Blocks.PODZOL:Blocks.GRASS_BLOCK);
         }
+    }
+    /**
+     * How high the bank stands beyond the yard. 0.4.839: it climbs into the wood by steps of one block, broad in one place and narrow in another; it had
+     * stood up out of the grass two blocks of bare earth high, along three ruled lines.
+     */
+    static int bank(int x,int z){
+        int height=9;
+        for(int dx=-4;dx<=4;dx++)for(int dz=-4;dz<=4;dz++)height=Math.min(height,rise(x+dx,z+dz)+Math.max(Math.abs(dx),Math.abs(dz)));
+        // By the gate it shuts off the land's end, five blocks behind; and it stands against the back of the tool shed, behind the door there.
+        if(z>1)height=Math.max(height,z-2);
+        return x<-15?Math.max(height,1-Math.max(0,Math.max(z+7,-15-z))):height;
+    }
+    private static int rise(int x,int z){
+        int edge=Landscapes.barnEdge(x,z);
+        return edge<1?-1:Math.max(-1,(int)Math.floor((edge-1)*.62+(LakeHouseShore.drift(x,z,6,8393)-.5)*4));
     }
     private static void paths(ServerLevel l,BlockPos b){
         // From the gate up the yard; the barn's way off to the right, the shed's to the left, and the well straight on.
@@ -58,7 +73,7 @@ public final class BarnWell {
         for(int x=2;x<=12;x++)for(int z=-14;z>=-15;z--)set(l,b,x,-1,z,Blocks.DIRT_PATH);
         for(int x=7;x<=12;x++)set(l,b,x,-1,-16,Blocks.COARSE_DIRT);
         for(int x=-7;x<=-2;x++)for(int z=-11;z>=-12;z--)set(l,b,x,-1,z,Blocks.DIRT_PATH);
-        for(int z=-15;z>=-21;z--)for(int x=-1;x<=1;x++)set(l,b,x,-1,z,Math.floorMod(x*3+z,4)==0?Blocks.COARSE_DIRT:Blocks.GRAVEL);
+        for(int z=-15;z>=-21;z--)for(int x=-1;x<=1;x++)set(l,b,x,-1,z,Landscapes.patch(x,z,.3,8400)?Blocks.COARSE_DIRT:Blocks.GRAVEL);
         for(int x=-6;x<=-2;x++)set(l,b,x,-1,-24,Blocks.DIRT_PATH);
         // The paper the farm left out for whoever comes, on its lectern by the well path.
         NovelRooms.lectern(l,b.offset(-4,0,-17),NovelTexts.well());
@@ -79,7 +94,7 @@ public final class BarnWell {
         // (a path block is a pixel low, so nothing stands on it).
         for(int x=6;x<=14;x++)for(int z=-33;z<=-18;z++){
             boolean pen=(x<=7||x>=13)&&z<=-22;
-            set(l,b,x,-1,z,x==10&&z>=-32?Blocks.DIRT_PATH:pen&&Math.floorMod(x*7+z*3,6)==0?Blocks.HAY_BLOCK:Blocks.COARSE_DIRT);
+            set(l,b,x,-1,z,x==10&&z>=-32?Blocks.DIRT_PATH:pen&&Landscapes.patch(x,z,.3,8492)?Blocks.HAY_BLOCK:Blocks.COARSE_DIRT);
         }
         // Stone footing, red board-and-batten above it, white boards at the corners.
         for(int x=5;x<=15;x++)for(int z=-34;z<=-17;z++){
@@ -222,7 +237,7 @@ public final class BarnWell {
         for(int x=11;x<=15;x++)for(int z=-11;z<=-3;z++)if(x==11||x==15||z==-11||z==-3)set(l,b,x,0,z,Blocks.SPRUCE_FENCE);
         set(l,b,11,0,-7,Blocks.SPRUCE_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING,Direction.EAST));
         set(l,b,14,0,-10,Blocks.HAY_BLOCK);set(l,b,13,0,-4,prop(FarmPropBlock.Kind.TROUGH,Direction.NORTH));
-        for(int x=12;x<=14;x++)for(int z=-10;z<=-4;z++)if(Math.floorMod(x+z,3)==0)set(l,b,x,-1,z,Blocks.COARSE_DIRT);
+        for(int x=12;x<=14;x++)for(int z=-10;z<=-4;z++)if(Landscapes.patch(x,z,.4,8494))set(l,b,x,-1,z,Blocks.COARSE_DIRT);
     }
     /** One old oak in the yard, for shade by the gate. */
     private static void yardTree(ServerLevel l,BlockPos b,int x,int z){

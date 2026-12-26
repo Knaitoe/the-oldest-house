@@ -86,6 +86,7 @@ public final class BuiltPlacesTests {
             leftAlone(l,base,place+"",own,held,made,wrong);
             if(!elsewhere(place))PlainFaults.rules(l,base,place+"",own,held,PlainFaults.elsewhere(base,place),wrong);
             PlainFaults.look(l,origin,base,place,wrong);
+            if(NovelRooms.outside(place))OpenLand.look(l,base,place+"",own,wrong);
             // Last, for it lays a hall over what stands behind the door.
             if(NovelRooms.outside(place)){WayBack.look(walker,l,origin,base,place,wrong);HallBehind.look(l,base,place,hall,wrong);}
             for(var c:held)source.removeRegionTicket(HELD,c,1,c);
@@ -115,6 +116,7 @@ public final class BuiltPlacesTests {
             holdOther(l,b,site.name(),own,held,filled,"hold other things when it is gone through a second time",wrong);
             look(l,b,site.name(),own,held,wrong);stays(l,b,site.name(),own,held,wrong);furnished(l,b,site.name(),!site.outside(),own,held,wrong);hangs(l,b,site.name(),own,held,wrong);borne(l,b,site.name(),own,held,wrong);leftAlone(l,b,site.name(),own,held,made,wrong);
             PlainFaults.rules(l,b,site.name(),own,held,List.of(),wrong);
+            if(site.outside())OpenLand.look(l,b,site.name(),own,wrong);
             for(var c:held)source.removeRegionTicket(HELD,c,1,c);
             held.clear();sites.remove();at[0]++;
         });
@@ -293,10 +295,10 @@ public final class BuiltPlacesTests {
         if(s.getBlock() instanceof LanternBlock&&s.getValue(LanternBlock.HANGING))shape=net.minecraft.world.phys.shapes.Shapes.or(shape,Block.box(7,10,7,9,16,9));
         return shape.isEmpty()?List.of():shape.move(at.getX(),at.getY(),at.getZ()).toAabbs();
     }
-    /** What a hand has put down somewhere: furniture, and the small things on it. */
+    /** What a hand has put down somewhere: furniture, and the small things on it. The middle of a long table or bench goes on from the legs of its ends. */
     private static boolean laid(BlockState s){
         var name=BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
-        return Set.of("scene_detail","vignette_detail","vignette_handling","vignette_interior","literary_prop","household_furniture").contains(name)&&!piece(s).contains("table_top")&&!strapped(s);
+        return Set.of("scene_detail","vignette_detail","vignette_handling","vignette_interior","literary_prop","household_furniture").contains(name)&&!piece(s).contains("table_top")&&!piece(s).contains("bench_middle")&&!piece(s).contains("bench_edge")&&!strapped(s);
     }
     /** The camera on the trail is strapped round a trunk. */
     private static boolean strapped(BlockState s){

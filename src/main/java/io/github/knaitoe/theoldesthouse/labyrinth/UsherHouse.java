@@ -136,24 +136,30 @@ public final class UsherHouse {
         fill(l, b, -17, -1, -3, 17, -1, -1, Blocks.PODZOL.defaultBlockState());
         for (int x : new int[]{-14, -11, -5, 4, 9, 15}) set(l, b, x, 0, -2 - Math.floorMod(x, 2), (x % 3 == 0 ? Blocks.FERN : Blocks.SHORT_GRASS).defaultBlockState());
         for (int x : new int[]{-8, 6, 12}) set(l, b, x, 0, -1, Blocks.DEAD_BUSH.defaultBlockState());
-        set(l, b, ACCOUNT.getX(), 0, ACCOUNT.getZ(), Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState());
+        set(l, b, ACCOUNT.getX(), 0, ACCOUNT.getZ(), UsherTreeBlock.of(UsherTreeBlock.Kind.STUMP, Direction.NORTH));
         fill(l, b, -17, -3, -12, 17, -1, -4, Blocks.WATER.defaultBlockState());
         fill(l, b, -2, -3, -12, 2, -2, -4, u(Kind.STONE));
         fill(l, b, -2, -1, -12, 2, -1, -4, u(Kind.CAUSEWAY));
-        for (var trunk : new int[][]{{-15, -1, -2, 5}, {14, -1, -3, 6}, {-10, -3, -9, 6}, {11, -3, -6, 5}, {-6, -3, -11, 4}, {15, -3, -10, 7}}) {
-            fill(l, b, trunk[0], trunk[1], trunk[2], trunk[0], trunk[1] + trunk[3], trunk[2], Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState());
-            bough(l, b, trunk[0] + 1, trunk[1] + trunk[3] - 1, trunk[2]);
-            bough(l, b, trunk[0] - 1, trunk[1] + trunk[3] - 2, trunk[2]);
-        }
+        // 0.4.839: dead trees, two on the bank and four standing in the tarn on its bed. They had been bare posts with a bit of garden fence at either side.
+        tree(l, b, -15, 0, -2, 5, Direction.EAST);
+        tree(l, b, 14, 0, -3, 6, Direction.WEST);
+        tree(l, b, -10, -3, -9, 8, Direction.WEST);
+        tree(l, b, 11, -3, -6, 7, Direction.EAST);
+        tree(l, b, -7, -3, -7, 6, Direction.NORTH);
+        tree(l, b, 15, -3, -10, 9, Direction.SOUTH);
         // The vapour hanging about the house gives the only light outside: no lamp, no moon.
         for (var at : new int[][]{{-9, 5, -8}, {9, 5, -8}, {0, 7, -4}, {0, 6, -11}})
             set(l, b, at[0], at[1], at[2], Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 6));
     }
 
-    /** A dead bough; one that dips into the tarn has the water round it. */
-    private static void bough(ServerLevel l, BlockPos b, int x, int y, int z) {
-        boolean wet = BuildBlocks.state(l, b.offset(x, y, z)).is(Blocks.WATER);
-        set(l, b, x, y, z, Blocks.DARK_OAK_FENCE.defaultBlockState().setValue(net.minecraft.world.level.block.FenceBlock.WATERLOGGED, wet));
+    /** A dead tree from its foot up, its lowest bough toward `bough` and the next across from it; what of it stands in the tarn has the water round it. */
+    private static void tree(ServerLevel l, BlockPos b, int x, int y, int z, int top, Direction bough) {
+        for (int up = 0; up <= top; up++) {
+            var kind = UsherTreeBlock.at(up, top);
+            var way = switch (kind) { case THIN -> bough.getOpposite(); case TOP -> bough.getClockWise(); default -> bough; };
+            boolean wet = BuildBlocks.state(l, b.offset(x, y + up, z)).is(Blocks.WATER);
+            set(l, b, x, y + up, z, UsherTreeBlock.of(kind, way).setValue(UsherTreeBlock.WATERLOGGED, wet));
+        }
     }
 
     /** The house's mass, its front with the windows, archway and fissure, and its battlements against the night. */

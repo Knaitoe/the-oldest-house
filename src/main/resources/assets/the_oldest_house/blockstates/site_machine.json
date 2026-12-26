@@ -914,6 +914,1176 @@
   "facing=west,kind=truck_2_2_2": {
    "model": "the_oldest_house:block/site_machine/truck_2_2_2",
    "y": 270
+  },
+  "facing=north,kind=pipes_0_0_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_0_0_0"
+  },
+  "facing=east,kind=pipes_0_0_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_0_0_0",
+   "y": 90
+  },
+  "facing=south,kind=pipes_0_0_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_0_0_0",
+   "y": 180
+  },
+  "facing=west,kind=pipes_0_0_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_0_0_0",
+   "y": 270
+  },
+  "facing=north,kind=pipes_1_0_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_0_0"
+  },
+  "facing=east,kind=pipes_1_0_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_0_0",
+   "y": 90
+  },
+  "facing=south,kind=pipes_1_0_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_0_0",
+   "y": 180
+  },
+  "facing=west,kind=pipes_1_0_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_0_0",
+   "y": 270
+  },
+  "facing=north,kind=pipes_2_0_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_0_0"
+  },
+  "facing=east,kind=pipes_2_0_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_0_0",
+   "y": 90
+  },
+  "facing=south,kind=pipes_2_0_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_0_0",
+   "y": 180
+  },
+  "facing=west,kind=pipes_2_0_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_0_0",
+   "y": 270
+  },
+  "facing=north,kind=pipes_3_0_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_3_0_0"
+  },
+  "facing=east,kind=pipes_3_0_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_3_0_0",
+   "y": 90
+  },
+  "facing=south,kind=pipes_3_0_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_3_0_0",
+   "y": 180
+  },
+  "facing=west,kind=pipes_3_0_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_3_0_0",
+   "y": 270
+  },
+  "facing=north,kind=pipes_0_1_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_0_1_0"
+  },
+  "facing=east,kind=pipes_0_1_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_0_1_0",
+   "y": 90
+  },
+  "facing=south,kind=pipes_0_1_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_0_1_0",
+   "y": 180
+  },
+  "facing=west,kind=pipes_0_1_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_0_1_0",
+   "y": 270
+  },
+  "facing=north,kind=pipes_1_1_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_1_0"
+  },
+  "facing=east,kind=pipes_1_1_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_1_0",
+   "y": 90
+  },
+  "facing=south,kind=pipes_1_1_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_1_0",
+   "y": 180
+  },
+  "facing=west,kind=pipes_1_1_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_1_0",
+   "y": 270
+  },
+  "facing=north,kind=pipes_2_1_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_1_0"
+  },
+  "facing=east,kind=pipes_2_1_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_1_0",
+   "y": 90
+  },
+  "facing=south,kind=pipes_2_1_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_1_0",
+   "y": 180
+  },
+  "facing=west,kind=pipes_2_1_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_1_0",
+   "y": 270
+  },
+  "facing=north,kind=pipes_3_1_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_3_1_0"
+  },
+  "facing=east,kind=pipes_3_1_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_3_1_0",
+   "y": 90
+  },
+  "facing=south,kind=pipes_3_1_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_3_1_0",
+   "y": 180
+  },
+  "facing=west,kind=pipes_3_1_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_3_1_0",
+   "y": 270
+  },
+  "facing=north,kind=pipes_0_2_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_0_2_0"
+  },
+  "facing=east,kind=pipes_0_2_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_0_2_0",
+   "y": 90
+  },
+  "facing=south,kind=pipes_0_2_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_0_2_0",
+   "y": 180
+  },
+  "facing=west,kind=pipes_0_2_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_0_2_0",
+   "y": 270
+  },
+  "facing=north,kind=pipes_1_2_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_2_0"
+  },
+  "facing=east,kind=pipes_1_2_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_2_0",
+   "y": 90
+  },
+  "facing=south,kind=pipes_1_2_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_2_0",
+   "y": 180
+  },
+  "facing=west,kind=pipes_1_2_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_2_0",
+   "y": 270
+  },
+  "facing=north,kind=pipes_2_2_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_2_0"
+  },
+  "facing=east,kind=pipes_2_2_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_2_0",
+   "y": 90
+  },
+  "facing=south,kind=pipes_2_2_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_2_0",
+   "y": 180
+  },
+  "facing=west,kind=pipes_2_2_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_2_0",
+   "y": 270
+  },
+  "facing=north,kind=pipes_3_2_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_3_2_0"
+  },
+  "facing=east,kind=pipes_3_2_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_3_2_0",
+   "y": 90
+  },
+  "facing=south,kind=pipes_3_2_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_3_2_0",
+   "y": 180
+  },
+  "facing=west,kind=pipes_3_2_0": {
+   "model": "the_oldest_house:block/site_machine/pipes_3_2_0",
+   "y": 270
+  },
+  "facing=north,kind=pipes_0_0_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_0_0_1"
+  },
+  "facing=east,kind=pipes_0_0_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_0_0_1",
+   "y": 90
+  },
+  "facing=south,kind=pipes_0_0_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_0_0_1",
+   "y": 180
+  },
+  "facing=west,kind=pipes_0_0_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_0_0_1",
+   "y": 270
+  },
+  "facing=north,kind=pipes_1_0_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_0_1"
+  },
+  "facing=east,kind=pipes_1_0_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_0_1",
+   "y": 90
+  },
+  "facing=south,kind=pipes_1_0_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_0_1",
+   "y": 180
+  },
+  "facing=west,kind=pipes_1_0_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_0_1",
+   "y": 270
+  },
+  "facing=north,kind=pipes_2_0_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_0_1"
+  },
+  "facing=east,kind=pipes_2_0_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_0_1",
+   "y": 90
+  },
+  "facing=south,kind=pipes_2_0_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_0_1",
+   "y": 180
+  },
+  "facing=west,kind=pipes_2_0_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_0_1",
+   "y": 270
+  },
+  "facing=north,kind=pipes_3_0_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_3_0_1"
+  },
+  "facing=east,kind=pipes_3_0_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_3_0_1",
+   "y": 90
+  },
+  "facing=south,kind=pipes_3_0_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_3_0_1",
+   "y": 180
+  },
+  "facing=west,kind=pipes_3_0_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_3_0_1",
+   "y": 270
+  },
+  "facing=north,kind=pipes_0_1_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_0_1_1"
+  },
+  "facing=east,kind=pipes_0_1_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_0_1_1",
+   "y": 90
+  },
+  "facing=south,kind=pipes_0_1_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_0_1_1",
+   "y": 180
+  },
+  "facing=west,kind=pipes_0_1_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_0_1_1",
+   "y": 270
+  },
+  "facing=north,kind=pipes_1_1_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_1_1"
+  },
+  "facing=east,kind=pipes_1_1_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_1_1",
+   "y": 90
+  },
+  "facing=south,kind=pipes_1_1_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_1_1",
+   "y": 180
+  },
+  "facing=west,kind=pipes_1_1_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_1_1",
+   "y": 270
+  },
+  "facing=north,kind=pipes_2_1_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_1_1"
+  },
+  "facing=east,kind=pipes_2_1_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_1_1",
+   "y": 90
+  },
+  "facing=south,kind=pipes_2_1_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_1_1",
+   "y": 180
+  },
+  "facing=west,kind=pipes_2_1_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_1_1",
+   "y": 270
+  },
+  "facing=north,kind=pipes_3_1_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_3_1_1"
+  },
+  "facing=east,kind=pipes_3_1_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_3_1_1",
+   "y": 90
+  },
+  "facing=south,kind=pipes_3_1_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_3_1_1",
+   "y": 180
+  },
+  "facing=west,kind=pipes_3_1_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_3_1_1",
+   "y": 270
+  },
+  "facing=north,kind=pipes_0_2_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_0_2_1"
+  },
+  "facing=east,kind=pipes_0_2_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_0_2_1",
+   "y": 90
+  },
+  "facing=south,kind=pipes_0_2_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_0_2_1",
+   "y": 180
+  },
+  "facing=west,kind=pipes_0_2_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_0_2_1",
+   "y": 270
+  },
+  "facing=north,kind=pipes_1_2_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_2_1"
+  },
+  "facing=east,kind=pipes_1_2_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_2_1",
+   "y": 90
+  },
+  "facing=south,kind=pipes_1_2_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_2_1",
+   "y": 180
+  },
+  "facing=west,kind=pipes_1_2_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_2_1",
+   "y": 270
+  },
+  "facing=north,kind=pipes_2_2_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_2_1"
+  },
+  "facing=east,kind=pipes_2_2_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_2_1",
+   "y": 90
+  },
+  "facing=south,kind=pipes_2_2_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_2_1",
+   "y": 180
+  },
+  "facing=west,kind=pipes_2_2_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_2_1",
+   "y": 270
+  },
+  "facing=north,kind=pipes_3_2_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_3_2_1"
+  },
+  "facing=east,kind=pipes_3_2_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_3_2_1",
+   "y": 90
+  },
+  "facing=south,kind=pipes_3_2_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_3_2_1",
+   "y": 180
+  },
+  "facing=west,kind=pipes_3_2_1": {
+   "model": "the_oldest_house:block/site_machine/pipes_3_2_1",
+   "y": 270
+  },
+  "facing=north,kind=pipes_1_0_2": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_0_2"
+  },
+  "facing=east,kind=pipes_1_0_2": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_0_2",
+   "y": 90
+  },
+  "facing=south,kind=pipes_1_0_2": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_0_2",
+   "y": 180
+  },
+  "facing=west,kind=pipes_1_0_2": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_0_2",
+   "y": 270
+  },
+  "facing=north,kind=pipes_2_0_2": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_0_2"
+  },
+  "facing=east,kind=pipes_2_0_2": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_0_2",
+   "y": 90
+  },
+  "facing=south,kind=pipes_2_0_2": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_0_2",
+   "y": 180
+  },
+  "facing=west,kind=pipes_2_0_2": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_0_2",
+   "y": 270
+  },
+  "facing=north,kind=pipes_1_1_2": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_1_2"
+  },
+  "facing=east,kind=pipes_1_1_2": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_1_2",
+   "y": 90
+  },
+  "facing=south,kind=pipes_1_1_2": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_1_2",
+   "y": 180
+  },
+  "facing=west,kind=pipes_1_1_2": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_1_2",
+   "y": 270
+  },
+  "facing=north,kind=pipes_2_1_2": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_1_2"
+  },
+  "facing=east,kind=pipes_2_1_2": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_1_2",
+   "y": 90
+  },
+  "facing=south,kind=pipes_2_1_2": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_1_2",
+   "y": 180
+  },
+  "facing=west,kind=pipes_2_1_2": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_1_2",
+   "y": 270
+  },
+  "facing=north,kind=pipes_1_2_2": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_2_2"
+  },
+  "facing=east,kind=pipes_1_2_2": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_2_2",
+   "y": 90
+  },
+  "facing=south,kind=pipes_1_2_2": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_2_2",
+   "y": 180
+  },
+  "facing=west,kind=pipes_1_2_2": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_2_2",
+   "y": 270
+  },
+  "facing=north,kind=pipes_2_2_2": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_2_2"
+  },
+  "facing=east,kind=pipes_2_2_2": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_2_2",
+   "y": 90
+  },
+  "facing=south,kind=pipes_2_2_2": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_2_2",
+   "y": 180
+  },
+  "facing=west,kind=pipes_2_2_2": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_2_2",
+   "y": 270
+  },
+  "facing=north,kind=pipes_1_0_3": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_0_3"
+  },
+  "facing=east,kind=pipes_1_0_3": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_0_3",
+   "y": 90
+  },
+  "facing=south,kind=pipes_1_0_3": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_0_3",
+   "y": 180
+  },
+  "facing=west,kind=pipes_1_0_3": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_0_3",
+   "y": 270
+  },
+  "facing=north,kind=pipes_2_0_3": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_0_3"
+  },
+  "facing=east,kind=pipes_2_0_3": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_0_3",
+   "y": 90
+  },
+  "facing=south,kind=pipes_2_0_3": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_0_3",
+   "y": 180
+  },
+  "facing=west,kind=pipes_2_0_3": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_0_3",
+   "y": 270
+  },
+  "facing=north,kind=pipes_1_1_3": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_1_3"
+  },
+  "facing=east,kind=pipes_1_1_3": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_1_3",
+   "y": 90
+  },
+  "facing=south,kind=pipes_1_1_3": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_1_3",
+   "y": 180
+  },
+  "facing=west,kind=pipes_1_1_3": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_1_3",
+   "y": 270
+  },
+  "facing=north,kind=pipes_2_1_3": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_1_3"
+  },
+  "facing=east,kind=pipes_2_1_3": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_1_3",
+   "y": 90
+  },
+  "facing=south,kind=pipes_2_1_3": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_1_3",
+   "y": 180
+  },
+  "facing=west,kind=pipes_2_1_3": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_1_3",
+   "y": 270
+  },
+  "facing=north,kind=pipes_1_2_3": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_2_3"
+  },
+  "facing=east,kind=pipes_1_2_3": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_2_3",
+   "y": 90
+  },
+  "facing=south,kind=pipes_1_2_3": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_2_3",
+   "y": 180
+  },
+  "facing=west,kind=pipes_1_2_3": {
+   "model": "the_oldest_house:block/site_machine/pipes_1_2_3",
+   "y": 270
+  },
+  "facing=north,kind=pipes_2_2_3": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_2_3"
+  },
+  "facing=east,kind=pipes_2_2_3": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_2_3",
+   "y": 90
+  },
+  "facing=south,kind=pipes_2_2_3": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_2_3",
+   "y": 180
+  },
+  "facing=west,kind=pipes_2_2_3": {
+   "model": "the_oldest_house:block/site_machine/pipes_2_2_3",
+   "y": 270
+  },
+  "facing=north,kind=toilet_0_0_0": {
+   "model": "the_oldest_house:block/site_machine/toilet_0_0_0"
+  },
+  "facing=east,kind=toilet_0_0_0": {
+   "model": "the_oldest_house:block/site_machine/toilet_0_0_0",
+   "y": 90
+  },
+  "facing=south,kind=toilet_0_0_0": {
+   "model": "the_oldest_house:block/site_machine/toilet_0_0_0",
+   "y": 180
+  },
+  "facing=west,kind=toilet_0_0_0": {
+   "model": "the_oldest_house:block/site_machine/toilet_0_0_0",
+   "y": 270
+  },
+  "facing=north,kind=toilet_1_0_0": {
+   "model": "the_oldest_house:block/site_machine/toilet_1_0_0"
+  },
+  "facing=east,kind=toilet_1_0_0": {
+   "model": "the_oldest_house:block/site_machine/toilet_1_0_0",
+   "y": 90
+  },
+  "facing=south,kind=toilet_1_0_0": {
+   "model": "the_oldest_house:block/site_machine/toilet_1_0_0",
+   "y": 180
+  },
+  "facing=west,kind=toilet_1_0_0": {
+   "model": "the_oldest_house:block/site_machine/toilet_1_0_0",
+   "y": 270
+  },
+  "facing=north,kind=toilet_0_1_0": {
+   "model": "the_oldest_house:block/site_machine/toilet_0_1_0"
+  },
+  "facing=east,kind=toilet_0_1_0": {
+   "model": "the_oldest_house:block/site_machine/toilet_0_1_0",
+   "y": 90
+  },
+  "facing=south,kind=toilet_0_1_0": {
+   "model": "the_oldest_house:block/site_machine/toilet_0_1_0",
+   "y": 180
+  },
+  "facing=west,kind=toilet_0_1_0": {
+   "model": "the_oldest_house:block/site_machine/toilet_0_1_0",
+   "y": 270
+  },
+  "facing=north,kind=toilet_1_1_0": {
+   "model": "the_oldest_house:block/site_machine/toilet_1_1_0"
+  },
+  "facing=east,kind=toilet_1_1_0": {
+   "model": "the_oldest_house:block/site_machine/toilet_1_1_0",
+   "y": 90
+  },
+  "facing=south,kind=toilet_1_1_0": {
+   "model": "the_oldest_house:block/site_machine/toilet_1_1_0",
+   "y": 180
+  },
+  "facing=west,kind=toilet_1_1_0": {
+   "model": "the_oldest_house:block/site_machine/toilet_1_1_0",
+   "y": 270
+  },
+  "facing=north,kind=toilet_0_0_1": {
+   "model": "the_oldest_house:block/site_machine/toilet_0_0_1"
+  },
+  "facing=east,kind=toilet_0_0_1": {
+   "model": "the_oldest_house:block/site_machine/toilet_0_0_1",
+   "y": 90
+  },
+  "facing=south,kind=toilet_0_0_1": {
+   "model": "the_oldest_house:block/site_machine/toilet_0_0_1",
+   "y": 180
+  },
+  "facing=west,kind=toilet_0_0_1": {
+   "model": "the_oldest_house:block/site_machine/toilet_0_0_1",
+   "y": 270
+  },
+  "facing=north,kind=toilet_1_0_1": {
+   "model": "the_oldest_house:block/site_machine/toilet_1_0_1"
+  },
+  "facing=east,kind=toilet_1_0_1": {
+   "model": "the_oldest_house:block/site_machine/toilet_1_0_1",
+   "y": 90
+  },
+  "facing=south,kind=toilet_1_0_1": {
+   "model": "the_oldest_house:block/site_machine/toilet_1_0_1",
+   "y": 180
+  },
+  "facing=west,kind=toilet_1_0_1": {
+   "model": "the_oldest_house:block/site_machine/toilet_1_0_1",
+   "y": 270
+  },
+  "facing=north,kind=toilet_0_1_1": {
+   "model": "the_oldest_house:block/site_machine/toilet_0_1_1"
+  },
+  "facing=east,kind=toilet_0_1_1": {
+   "model": "the_oldest_house:block/site_machine/toilet_0_1_1",
+   "y": 90
+  },
+  "facing=south,kind=toilet_0_1_1": {
+   "model": "the_oldest_house:block/site_machine/toilet_0_1_1",
+   "y": 180
+  },
+  "facing=west,kind=toilet_0_1_1": {
+   "model": "the_oldest_house:block/site_machine/toilet_0_1_1",
+   "y": 270
+  },
+  "facing=north,kind=toilet_1_1_1": {
+   "model": "the_oldest_house:block/site_machine/toilet_1_1_1"
+  },
+  "facing=east,kind=toilet_1_1_1": {
+   "model": "the_oldest_house:block/site_machine/toilet_1_1_1",
+   "y": 90
+  },
+  "facing=south,kind=toilet_1_1_1": {
+   "model": "the_oldest_house:block/site_machine/toilet_1_1_1",
+   "y": 180
+  },
+  "facing=west,kind=toilet_1_1_1": {
+   "model": "the_oldest_house:block/site_machine/toilet_1_1_1",
+   "y": 270
+  },
+  "facing=north,kind=toilet_0_0_2": {
+   "model": "the_oldest_house:block/site_machine/toilet_0_0_2"
+  },
+  "facing=east,kind=toilet_0_0_2": {
+   "model": "the_oldest_house:block/site_machine/toilet_0_0_2",
+   "y": 90
+  },
+  "facing=south,kind=toilet_0_0_2": {
+   "model": "the_oldest_house:block/site_machine/toilet_0_0_2",
+   "y": 180
+  },
+  "facing=west,kind=toilet_0_0_2": {
+   "model": "the_oldest_house:block/site_machine/toilet_0_0_2",
+   "y": 270
+  },
+  "facing=north,kind=toilet_1_0_2": {
+   "model": "the_oldest_house:block/site_machine/toilet_1_0_2"
+  },
+  "facing=east,kind=toilet_1_0_2": {
+   "model": "the_oldest_house:block/site_machine/toilet_1_0_2",
+   "y": 90
+  },
+  "facing=south,kind=toilet_1_0_2": {
+   "model": "the_oldest_house:block/site_machine/toilet_1_0_2",
+   "y": 180
+  },
+  "facing=west,kind=toilet_1_0_2": {
+   "model": "the_oldest_house:block/site_machine/toilet_1_0_2",
+   "y": 270
+  },
+  "facing=north,kind=toilet_0_1_2": {
+   "model": "the_oldest_house:block/site_machine/toilet_0_1_2"
+  },
+  "facing=east,kind=toilet_0_1_2": {
+   "model": "the_oldest_house:block/site_machine/toilet_0_1_2",
+   "y": 90
+  },
+  "facing=south,kind=toilet_0_1_2": {
+   "model": "the_oldest_house:block/site_machine/toilet_0_1_2",
+   "y": 180
+  },
+  "facing=west,kind=toilet_0_1_2": {
+   "model": "the_oldest_house:block/site_machine/toilet_0_1_2",
+   "y": 270
+  },
+  "facing=north,kind=toilet_1_1_2": {
+   "model": "the_oldest_house:block/site_machine/toilet_1_1_2"
+  },
+  "facing=east,kind=toilet_1_1_2": {
+   "model": "the_oldest_house:block/site_machine/toilet_1_1_2",
+   "y": 90
+  },
+  "facing=south,kind=toilet_1_1_2": {
+   "model": "the_oldest_house:block/site_machine/toilet_1_1_2",
+   "y": 180
+  },
+  "facing=west,kind=toilet_1_1_2": {
+   "model": "the_oldest_house:block/site_machine/toilet_1_1_2",
+   "y": 270
+  },
+  "facing=north,kind=lumber_0_0_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_0_0_0"
+  },
+  "facing=east,kind=lumber_0_0_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_0_0_0",
+   "y": 90
+  },
+  "facing=south,kind=lumber_0_0_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_0_0_0",
+   "y": 180
+  },
+  "facing=west,kind=lumber_0_0_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_0_0_0",
+   "y": 270
+  },
+  "facing=north,kind=lumber_1_0_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_1_0_0"
+  },
+  "facing=east,kind=lumber_1_0_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_1_0_0",
+   "y": 90
+  },
+  "facing=south,kind=lumber_1_0_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_1_0_0",
+   "y": 180
+  },
+  "facing=west,kind=lumber_1_0_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_1_0_0",
+   "y": 270
+  },
+  "facing=north,kind=lumber_2_0_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_2_0_0"
+  },
+  "facing=east,kind=lumber_2_0_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_2_0_0",
+   "y": 90
+  },
+  "facing=south,kind=lumber_2_0_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_2_0_0",
+   "y": 180
+  },
+  "facing=west,kind=lumber_2_0_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_2_0_0",
+   "y": 270
+  },
+  "facing=north,kind=lumber_3_0_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_3_0_0"
+  },
+  "facing=east,kind=lumber_3_0_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_3_0_0",
+   "y": 90
+  },
+  "facing=south,kind=lumber_3_0_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_3_0_0",
+   "y": 180
+  },
+  "facing=west,kind=lumber_3_0_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_3_0_0",
+   "y": 270
+  },
+  "facing=north,kind=lumber_4_0_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_4_0_0"
+  },
+  "facing=east,kind=lumber_4_0_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_4_0_0",
+   "y": 90
+  },
+  "facing=south,kind=lumber_4_0_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_4_0_0",
+   "y": 180
+  },
+  "facing=west,kind=lumber_4_0_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_4_0_0",
+   "y": 270
+  },
+  "facing=north,kind=lumber_0_1_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_0_1_0"
+  },
+  "facing=east,kind=lumber_0_1_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_0_1_0",
+   "y": 90
+  },
+  "facing=south,kind=lumber_0_1_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_0_1_0",
+   "y": 180
+  },
+  "facing=west,kind=lumber_0_1_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_0_1_0",
+   "y": 270
+  },
+  "facing=north,kind=lumber_1_1_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_1_1_0"
+  },
+  "facing=east,kind=lumber_1_1_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_1_1_0",
+   "y": 90
+  },
+  "facing=south,kind=lumber_1_1_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_1_1_0",
+   "y": 180
+  },
+  "facing=west,kind=lumber_1_1_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_1_1_0",
+   "y": 270
+  },
+  "facing=north,kind=lumber_2_1_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_2_1_0"
+  },
+  "facing=east,kind=lumber_2_1_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_2_1_0",
+   "y": 90
+  },
+  "facing=south,kind=lumber_2_1_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_2_1_0",
+   "y": 180
+  },
+  "facing=west,kind=lumber_2_1_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_2_1_0",
+   "y": 270
+  },
+  "facing=north,kind=lumber_3_1_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_3_1_0"
+  },
+  "facing=east,kind=lumber_3_1_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_3_1_0",
+   "y": 90
+  },
+  "facing=south,kind=lumber_3_1_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_3_1_0",
+   "y": 180
+  },
+  "facing=west,kind=lumber_3_1_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_3_1_0",
+   "y": 270
+  },
+  "facing=north,kind=lumber_4_1_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_4_1_0"
+  },
+  "facing=east,kind=lumber_4_1_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_4_1_0",
+   "y": 90
+  },
+  "facing=south,kind=lumber_4_1_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_4_1_0",
+   "y": 180
+  },
+  "facing=west,kind=lumber_4_1_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_4_1_0",
+   "y": 270
+  },
+  "facing=north,kind=lumber_0_2_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_0_2_0"
+  },
+  "facing=east,kind=lumber_0_2_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_0_2_0",
+   "y": 90
+  },
+  "facing=south,kind=lumber_0_2_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_0_2_0",
+   "y": 180
+  },
+  "facing=west,kind=lumber_0_2_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_0_2_0",
+   "y": 270
+  },
+  "facing=north,kind=lumber_1_2_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_1_2_0"
+  },
+  "facing=east,kind=lumber_1_2_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_1_2_0",
+   "y": 90
+  },
+  "facing=south,kind=lumber_1_2_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_1_2_0",
+   "y": 180
+  },
+  "facing=west,kind=lumber_1_2_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_1_2_0",
+   "y": 270
+  },
+  "facing=north,kind=lumber_2_2_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_2_2_0"
+  },
+  "facing=east,kind=lumber_2_2_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_2_2_0",
+   "y": 90
+  },
+  "facing=south,kind=lumber_2_2_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_2_2_0",
+   "y": 180
+  },
+  "facing=west,kind=lumber_2_2_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_2_2_0",
+   "y": 270
+  },
+  "facing=north,kind=lumber_3_2_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_3_2_0"
+  },
+  "facing=east,kind=lumber_3_2_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_3_2_0",
+   "y": 90
+  },
+  "facing=south,kind=lumber_3_2_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_3_2_0",
+   "y": 180
+  },
+  "facing=west,kind=lumber_3_2_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_3_2_0",
+   "y": 270
+  },
+  "facing=north,kind=lumber_4_2_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_4_2_0"
+  },
+  "facing=east,kind=lumber_4_2_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_4_2_0",
+   "y": 90
+  },
+  "facing=south,kind=lumber_4_2_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_4_2_0",
+   "y": 180
+  },
+  "facing=west,kind=lumber_4_2_0": {
+   "model": "the_oldest_house:block/site_machine/lumber_4_2_0",
+   "y": 270
+  },
+  "facing=north,kind=lumber_0_0_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_0_0_1"
+  },
+  "facing=east,kind=lumber_0_0_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_0_0_1",
+   "y": 90
+  },
+  "facing=south,kind=lumber_0_0_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_0_0_1",
+   "y": 180
+  },
+  "facing=west,kind=lumber_0_0_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_0_0_1",
+   "y": 270
+  },
+  "facing=north,kind=lumber_1_0_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_1_0_1"
+  },
+  "facing=east,kind=lumber_1_0_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_1_0_1",
+   "y": 90
+  },
+  "facing=south,kind=lumber_1_0_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_1_0_1",
+   "y": 180
+  },
+  "facing=west,kind=lumber_1_0_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_1_0_1",
+   "y": 270
+  },
+  "facing=north,kind=lumber_2_0_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_2_0_1"
+  },
+  "facing=east,kind=lumber_2_0_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_2_0_1",
+   "y": 90
+  },
+  "facing=south,kind=lumber_2_0_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_2_0_1",
+   "y": 180
+  },
+  "facing=west,kind=lumber_2_0_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_2_0_1",
+   "y": 270
+  },
+  "facing=north,kind=lumber_3_0_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_3_0_1"
+  },
+  "facing=east,kind=lumber_3_0_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_3_0_1",
+   "y": 90
+  },
+  "facing=south,kind=lumber_3_0_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_3_0_1",
+   "y": 180
+  },
+  "facing=west,kind=lumber_3_0_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_3_0_1",
+   "y": 270
+  },
+  "facing=north,kind=lumber_4_0_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_4_0_1"
+  },
+  "facing=east,kind=lumber_4_0_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_4_0_1",
+   "y": 90
+  },
+  "facing=south,kind=lumber_4_0_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_4_0_1",
+   "y": 180
+  },
+  "facing=west,kind=lumber_4_0_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_4_0_1",
+   "y": 270
+  },
+  "facing=north,kind=lumber_0_1_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_0_1_1"
+  },
+  "facing=east,kind=lumber_0_1_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_0_1_1",
+   "y": 90
+  },
+  "facing=south,kind=lumber_0_1_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_0_1_1",
+   "y": 180
+  },
+  "facing=west,kind=lumber_0_1_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_0_1_1",
+   "y": 270
+  },
+  "facing=north,kind=lumber_1_1_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_1_1_1"
+  },
+  "facing=east,kind=lumber_1_1_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_1_1_1",
+   "y": 90
+  },
+  "facing=south,kind=lumber_1_1_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_1_1_1",
+   "y": 180
+  },
+  "facing=west,kind=lumber_1_1_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_1_1_1",
+   "y": 270
+  },
+  "facing=north,kind=lumber_2_1_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_2_1_1"
+  },
+  "facing=east,kind=lumber_2_1_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_2_1_1",
+   "y": 90
+  },
+  "facing=south,kind=lumber_2_1_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_2_1_1",
+   "y": 180
+  },
+  "facing=west,kind=lumber_2_1_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_2_1_1",
+   "y": 270
+  },
+  "facing=north,kind=lumber_3_1_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_3_1_1"
+  },
+  "facing=east,kind=lumber_3_1_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_3_1_1",
+   "y": 90
+  },
+  "facing=south,kind=lumber_3_1_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_3_1_1",
+   "y": 180
+  },
+  "facing=west,kind=lumber_3_1_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_3_1_1",
+   "y": 270
+  },
+  "facing=north,kind=lumber_4_1_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_4_1_1"
+  },
+  "facing=east,kind=lumber_4_1_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_4_1_1",
+   "y": 90
+  },
+  "facing=south,kind=lumber_4_1_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_4_1_1",
+   "y": 180
+  },
+  "facing=west,kind=lumber_4_1_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_4_1_1",
+   "y": 270
+  },
+  "facing=north,kind=lumber_0_2_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_0_2_1"
+  },
+  "facing=east,kind=lumber_0_2_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_0_2_1",
+   "y": 90
+  },
+  "facing=south,kind=lumber_0_2_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_0_2_1",
+   "y": 180
+  },
+  "facing=west,kind=lumber_0_2_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_0_2_1",
+   "y": 270
+  },
+  "facing=north,kind=lumber_1_2_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_1_2_1"
+  },
+  "facing=east,kind=lumber_1_2_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_1_2_1",
+   "y": 90
+  },
+  "facing=south,kind=lumber_1_2_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_1_2_1",
+   "y": 180
+  },
+  "facing=west,kind=lumber_1_2_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_1_2_1",
+   "y": 270
+  },
+  "facing=north,kind=lumber_2_2_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_2_2_1"
+  },
+  "facing=east,kind=lumber_2_2_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_2_2_1",
+   "y": 90
+  },
+  "facing=south,kind=lumber_2_2_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_2_2_1",
+   "y": 180
+  },
+  "facing=west,kind=lumber_2_2_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_2_2_1",
+   "y": 270
+  },
+  "facing=north,kind=lumber_3_2_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_3_2_1"
+  },
+  "facing=east,kind=lumber_3_2_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_3_2_1",
+   "y": 90
+  },
+  "facing=south,kind=lumber_3_2_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_3_2_1",
+   "y": 180
+  },
+  "facing=west,kind=lumber_3_2_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_3_2_1",
+   "y": 270
+  },
+  "facing=north,kind=lumber_4_2_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_4_2_1"
+  },
+  "facing=east,kind=lumber_4_2_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_4_2_1",
+   "y": 90
+  },
+  "facing=south,kind=lumber_4_2_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_4_2_1",
+   "y": 180
+  },
+  "facing=west,kind=lumber_4_2_1": {
+   "model": "the_oldest_house:block/site_machine/lumber_4_2_1",
+   "y": 270
   }
  }
 }

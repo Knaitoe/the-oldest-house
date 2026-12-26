@@ -1,0 +1,185 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "ambientocclusion": false,
+ "textures": {
+  "boards": "the_oldest_house:block/site_machine/boards",
+  "strap": "the_oldest_house:block/site_machine/strap",
+  "particle": "the_oldest_house:block/site_machine/boards"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    4.0,
+    0
+   ],
+   "to": [
+    16,
+    8.0,
+    13.0
+   ],
+   "faces": {
+    "south": {
+     "texture": "#boards",
+     "uv": [
+      0,
+      8.0,
+      16,
+      12.0
+     ]
+    },
+    "up": {
+     "texture": "#boards",
+     "uv": [
+      0,
+      0,
+      16,
+      13.0
+     ]
+    },
+    "down": {
+     "texture": "#boards",
+     "uv": [
+      0,
+      3.0,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    9.0,
+    0
+   ],
+   "to": [
+    16,
+    13.0,
+    14.0
+   ],
+   "faces": {
+    "south": {
+     "texture": "#boards",
+     "uv": [
+      0,
+      3.0,
+      16,
+      7.0
+     ]
+    },
+    "up": {
+     "texture": "#boards",
+     "uv": [
+      0,
+      0,
+      16,
+      14.0
+     ]
+    },
+    "down": {
+     "texture": "#boards",
+     "uv": [
+      0,
+      2.0,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    14.0,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    13.0
+   ],
+   "faces": {
+    "south": {
+     "texture": "#boards",
+     "uv": [
+      0,
+      0,
+      16,
+      2.0
+     ]
+    },
+    "down": {
+     "texture": "#boards",
+     "uv": [
+      0,
+      3.0,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.0,
+    4.0,
+    14.0
+   ],
+   "to": [
+    8.0,
+    16,
+    14.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#strap",
+     "uv": [
+      8.0,
+      0,
+      10.0,
+      12.0
+     ]
+    },
+    "south": {
+     "texture": "#strap",
+     "uv": [
+      6.0,
+      0,
+      8.0,
+      12.0
+     ]
+    },
+    "west": {
+     "texture": "#strap",
+     "uv": [
+      14.0,
+      0,
+      14.5,
+      12.0
+     ]
+    },
+    "east": {
+     "texture": "#strap",
+     "uv": [
+      1.5,
+      0,
+      2.0,
+      12.0
+     ]
+    },
+    "down": {
+     "texture": "#strap",
+     "uv": [
+      6.0,
+      1.5,
+      8.0,
+      2.0
+     ]
+    }
+   }
+  }
+ ]
+}

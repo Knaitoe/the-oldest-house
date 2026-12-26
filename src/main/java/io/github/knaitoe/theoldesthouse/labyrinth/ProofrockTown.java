@@ -76,13 +76,13 @@ public final class ProofrockTown {
     /** The lake's bed and its water, in one row of columns. */
     private void lake(int x){
         for(int z=NORTH+1;z<0;z++)if(water(x,z)){int top=bed(x,z);
-            set(x,top,z,top<=-10?(hash(x,z)%5==0?Blocks.CLAY:Blocks.GRAVEL):Blocks.SAND);
+            set(x,top,z,top<=-10?(Landscapes.patch(x,z,.2,8444)?Blocks.CLAY:Blocks.GRAVEL):Blocks.SAND);
             if(top<-1)fill(x,top+1,z,x,-1,z,Blocks.WATER);}
     }
     /** Top-layer materials on land. Grass only where a reader can stand safely, and only where it is meant to be. */
     private void ground(){
-        for(int x=-HALF;x<=HALF;x++)for(int z=NORTH;z<=0;z++){if(water(x,z))continue;int h=hash(x,z);
-            set(x,-1,z,h%7==0?Blocks.COARSE_DIRT:h%3==0?Blocks.PODZOL:Blocks.ROOTED_DIRT);}
+        for(int x=-HALF;x<=HALF;x++)for(int z=NORTH;z<=0;z++){if(water(x,z))continue;
+            set(x,-1,z,Landscapes.patch(x,z,.14,8446)?Blocks.COARSE_DIRT:Landscapes.patch(x,z,.33,8448)?Blocks.PODZOL:Blocks.ROOTED_DIRT);}
         // The beaches: the north shore and the bay's western shore.
         fill(-HALF+1,-1,-91,41,-1,-89,Blocks.SAND);fill(38,-1,-91,41,-1,-34,Blocks.SAND);
         fill(-HALF+1,-2,-91,41,-2,-89,Blocks.SANDSTONE);fill(38,-2,-91,41,-2,-34,Blocks.SANDSTONE);
@@ -104,7 +104,7 @@ public final class ProofrockTown {
             if(x<=37){set(x,-1,-38,sidewalk(x,-38));set(x,-1,-44,sidewalk(x,-44));}}
         // Beach Road behind the east blocks, and the gravel lane and alleys.
         for(int x=6;x<=37;x++)for(int z=-85;z>=-88;z--)set(x,-1,z,(hash(x,z)%5==0?ProofrockSurface.PATCHED:ProofrockSurface.ASPHALT).get());
-        for(int z=-2;z>=-38;z--)for(int x=-40;x<=-37;x++)set(x,-1,z,hash(x,z)%3==0?Blocks.COARSE_DIRT:Blocks.GRAVEL);
+        for(int z=-2;z>=-38;z--)for(int x=-40;x<=-37;x++)set(x,-1,z,Landscapes.patch(x,z,.33,8452)?Blocks.COARSE_DIRT:Blocks.GRAVEL);
         for(int z=-6;z>=-37;z--){alley(-19,z);alley(-18,z);alley(18,z);alley(19,z);}
         for(int z=-45;z>=-84;z--){alley(18,z);alley(19,z);}
         // The narrow gaps between shops, one body wide.
@@ -129,7 +129,7 @@ public final class ProofrockTown {
     private static BlockState paving(int x,int z){return (hash(x,z)%11==0?ProofrockSurface.PATCHED:ProofrockSurface.ASPHALT).get().defaultBlockState();}
     /** A sidewalk slab, about one in six of them cracked. */
     private static BlockState sidewalk(int x,int z){return (hash(x,z)%6==0?ProofrockSurface.SIDEWALK_CRACKED:ProofrockSurface.SIDEWALK).get().defaultBlockState();}
-    private void alley(int x,int z){set(x,-1,z,hash(x,z)%4==0?Blocks.COBBLESTONE:hash(x,z)%3==0?Blocks.COARSE_DIRT:Blocks.GRAVEL);}
+    private void alley(int x,int z){set(x,-1,z,Landscapes.patch(x,z,.25,8454)?Blocks.COBBLESTONE:Landscapes.patch(x,z,.3,8452)?Blocks.COARSE_DIRT:Blocks.GRAVEL);}
     /** A pole with an arm, the lantern hung over the street on the side the arm reaches. */
     private void lamp(int x,int z,Direction arm){
         for(var e:lampStates(b,x,z,arm).entrySet())BuildBlocks.set(l,e.getKey(),e.getValue(),F);

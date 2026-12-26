@@ -162,6 +162,8 @@ public final class PellSite {
         }
         // Where the straight meets the circle the road runs through.
         box(l,b,-ROAD,-1,STRAIGHT-2,ROAD,-1,STRAIGHT,mat("asphalt"));
+        // 0.4.839: the footpath carried up to the Pells' drive. Three squares of lawn had been left between the ring and it.
+        box(l,b,6,-1,-49,7,-1,-48,mat("concrete"));
         // The wall the House's door is in, and the way on's: brick, its lowest course stained, a capping course.
         box(l,b,-PATH-3,1,1,PATH+3,4,1,mat("brick"));box(l,b,-PATH-3,0,1,PATH+3,0,1,mat("brick_low"));box(l,b,-PATH-3,5,1,PATH+3,5,1,mat("fascia"));
     }

@@ -289,7 +289,7 @@ public final class LakeHouseTests {
                 }
                 h.assertTrue(f.out.getFluidState(b.offset(0,-1,z)).is(Fluids.WATER)&&f.out.getBlockState(b.offset(1,0,z)).isAir(),"its mouth is open over the water");
                 int out=z==LakeHouse.COVER_SOUTH?1:-1,stone=0;
-                for(int x=LakeHouse.HEAD_WEST-1;x<=LakeHouse.HEAD_EAST+1;x++)for(int d=1;d<=2;d++){var s1=f.out.getBlockState(b.offset(x,-1,z+out*d));if(s1.is(Blocks.COBBLESTONE)||s1.is(Blocks.MOSSY_COBBLESTONE)||s1.is(Blocks.ANDESITE))stone++;}
+                for(int x=LakeHouse.HEAD_WEST-1;x<=LakeHouse.HEAD_EAST+1;x++)for(int d=1;d<=2;d++){var s1=f.out.getBlockState(b.offset(x,-1,z+out*d));if(s1.is(Blocks.STONE)||s1.is(Blocks.MOSSY_COBBLESTONE)||s1.is(Blocks.ANDESITE))stone++;}
                 h.assertTrue(stone>=6,"stone lies on the banks beside the mouth at z "+z+": "+stone);
             }
             int joints=0;

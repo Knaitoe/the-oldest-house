@@ -158,7 +158,7 @@ public final class YardStorm {
     /** The farmyard: gravel before the farmhouse's back porch, the house two storeys under a pitched roof, the elevator to the east. */
     static void farmyard(ServerLevel l,BlockPos b){
         var air=Blocks.AIR.defaultBlockState();var clap=PuzzleRegistry.yardMaterial("clapboard").defaultBlockState();
-        for(int x=-20;x<=20;x++)for(int z=-53;z>=-61;z--)if(YardRooms.at(l,b,x,-1,z).is(Blocks.GRASS_BLOCK)&&!YardRooms.at(l,b,x,0,z).is(Blocks.TALL_GRASS)&&(x>=-6&&x<=6||Math.floorMod(x*5+z*3,4)!=0))put(l,b,x,-1,z,Blocks.GRAVEL.defaultBlockState());
+        for(int x=-20;x<=20;x++)for(int z=-53;z>=-61;z--)if(YardRooms.at(l,b,x,-1,z).is(Blocks.GRASS_BLOCK)&&!YardRooms.at(l,b,x,0,z).is(Blocks.TALL_GRASS)&&(x>=-6&&x<=6||!Landscapes.patch(x,z,.3,8440)))put(l,b,x,-1,z,Blocks.GRAVEL.defaultBlockState());
         // The house.
         box(l,b,-8,-1,-62,8,7,-70,clap);box(l,b,-7,0,-63,7,6,-69,air);box(l,b,-7,-1,-63,7,-1,-69,Blocks.SPRUCE_PLANKS.defaultBlockState());
         box(l,b,-7,3,-63,7,3,-69,Blocks.SPRUCE_PLANKS.defaultBlockState());

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """The road crew's machines at the elk carcass site: a skid steer, bucket down, and the flatbed they hauled the elk on.
+Since 0.4.839 also what else stands about there: three lengths of drain pipe stacked by the trench, a stack of lumber and
+the portable toilet, which had been plain blocks.
 
 Each machine is authored whole, in pixels, facing north (its front toward -z), and then cut into one native block model
 per occupied cell of the site_machine block, so textures run on unbroken from cell to cell. Paint, steel, rubber, mud and
@@ -235,6 +237,74 @@ def rail_tile(seed, paint):
     put(img, 6, 1, (236, 150, 60))
     put(img, 6, 2, (176, 90, 30))
     put(img, 14, 2, (120, 96, 72))  # a road-salt bloom
+    return img
+
+
+def concrete_tile(seed, base=(150, 148, 140), wet=0.0):
+    """Cast concrete: the form's faint rings across it, pinholes, a little of the yard's mud low down where it lay."""
+    rnd = random.Random(seed)
+    img = mottled(base, seed, .05)
+    for y in (3, 11):
+        for x in range(16):
+            put(img, x, y, mul(img.getpixel((x, y)), .93))
+    for _ in range(9):
+        x, y = rnd.randrange(16), rnd.randrange(16)
+        put(img, x, y, mul(img.getpixel((x, y)), .8))
+    if wet:
+        for y in range(16):
+            for x in range(16):
+                if rnd.random() < wet:
+                    put(img, x, y, mix(img.getpixel((x, y))[:3], (96, 82, 62), .45))
+    return img
+
+
+def plastic_tile(seed, base):
+    """The toilet's walls: molded plastic, ribs up and down it, scuffed pale here and there."""
+    rnd = random.Random(seed)
+    img = mottled(base, seed, .03)
+    for x in range(16):
+        f = {0: .84, 1: 1.12, 4: .84, 5: 1.12, 8: .84, 9: 1.12, 12: .84, 13: 1.12}.get(x)
+        if f:
+            for y in range(16):
+                put(img, x, y, mul(img.getpixel((x, y)), f))
+    for _ in range(4):
+        x, y, n = rnd.randrange(16), rnd.randrange(12), rnd.randint(2, 4)
+        for i in range(n):
+            put(img, x, y + i, mix(img.getpixel((x, y + i))[:3], (190, 200, 210), .35))
+    return img
+
+
+def boards_tile(seed, ends=False):
+    """Rough-sawn boards: four to a block lengthwise, or their ends, each its own tone, some split."""
+    rnd = random.Random(seed)
+    img = Image.new('RGBA', (16, 16))
+    tones = [(186, 152, 104), (174, 140, 94), (194, 162, 114), (166, 132, 88)]
+    for y in range(16):
+        for x in range(16):
+            row, col = y // 4, x // 8
+            c = tones[(row * 3 + (col if ends else 0) * 2 + seed) % 4]
+            c = mul(c, 1 + (rnd.random() - .5) * .1)
+            if y % 4 == 3 or ends and x % 8 == 7:
+                c = (84, 62, 40)
+            put(img, x, y, c)
+    if ends:
+        for row in range(4):
+            for col in range(2):
+                for i in range(3):  # the heart's rings, off center
+                    put(img, col * 8 + 1 + i * 2, row * 4 + 1, (142, 108, 70))
+    else:
+        for row in range(4):
+            x, n = rnd.randrange(16), rnd.randint(4, 9)
+            for i in range(n):
+                put(img, (x + i) % 16, row * 4 + 1, (150, 118, 78))
+    return img
+
+
+def strap_tile(seed):
+    """The steel band round the stack."""
+    img = mottled((58, 60, 62), seed, .06)
+    for y in range(16):
+        put(img, 7, y, (96, 100, 102))
     return img
 
 
@@ -571,7 +641,95 @@ def truck():
     return s
 
 
-MACHINES = {'skid': (skid, (2, 3, 2)), 'truck': (truck, (3, 8, 3))}
+def pipe(cx, cy, z0, z1):
+    """A length of round drain pipe lying fore and aft, thirty pixels across at its bell and twenty-eight beyond it, open through."""
+    out = []
+    for lo, hi, outer in ((z0, z0 + 7, 15), (z0 + 7, z1, 13.5)):
+        inner = 10
+        for y in range(-15, 15, 3):
+            mid = min(abs(y), abs(y + 3)) + .6 if y * (y + 3) >= 0 else .6
+            if mid >= outer:
+                continue
+            wide, bore = round(math.sqrt(outer * outer - mid * mid) * 2) / 2, math.sqrt(max(0, inner * inner - (abs(y + 1.5)) ** 2))
+            y0, y1 = max(y, -outer), min(y + 3, outer)
+            bore = round(bore * 2) / 2
+            ends = {'north': 'concrete_end', 'south': 'concrete_end'}
+            if bore < 2:
+                out.append(Box((cx - wide, cy + y0, lo), (cx + wide, cy + y1, hi), 'concrete', **ends, **({'up': 'concrete_in'} if y < 0 else {'down': 'concrete_in'})))
+            else:
+                out.append(Box((cx - wide, cy + y0, lo), (cx - bore, cy + y1, hi), 'concrete', east='concrete_in', **ends))
+                out.append(Box((cx + bore, cy + y0, lo), (cx + wide, cy + y1, hi), 'concrete', west='concrete_in', **ends))
+    return out
+
+
+def pipes():
+    """Three lengths of drain pipe for the trench, two on the ground and one in the groove between them, chocked with offcuts."""
+    s = pipe(16, 15, 0, 46) + pipe(47, 15, 2, 48) + pipe(31.5, 41, 1, 47)
+    for z in (8, 36):
+        s.append(Box((3.5, 0, z), (7.5, 3, z + 5), 'boards', north='board_ends', south='board_ends'))
+        s.append(Box((55.5, 0, z), (59.5, 3, z + 5), 'boards', north='board_ends', south='board_ends'))
+    return s
+
+
+def toilet():
+    """The portable toilet: a gray skid, ribbed walls, a door in its frame with a latch and a sign, a pale roof with a vent."""
+    s = [Box((5, 0, 5), (27, 3, 27), 'loo_base')]
+    s.append(Box((6, 3, 6.5), (26, 38, 26), 'loo_wall', north=('sheet', 0, 0), up='loo_roof'))
+    for x in (5, 25):
+        for z in (6, 25):
+            s.append(Box((x, 3, z), (x + 2, 38, z + 2), 'loo_post'))
+    s.append(Box((5, 38, 5), (27, 40, 27.5), 'loo_roof'))
+    s.append(Box((7, 40, 7), (25, 42, 25), 'loo_roof'))
+    s.append(Box((22, 24, 26), (24, 47, 28), 'loo_post'))   # the vent pipe up the back
+    s.append(Box((21, 47, 25.5), (25, 48, 28.5), 'loo_base'))
+    s.append(Box((22, 19, 6), (24, 22, 6.5), 'parts_white'))  # the latch
+    return s
+
+
+def lumber():
+    """Boards for shoring the trench: five layers on bearers, a sticker between each and the next, two steel bands round the lot."""
+    s = []
+    for x in (6, 38, 70):
+        s.append(Box((x, 0, 2), (x + 5, 4, 46), 'boards', north='board_ends', south='board_ends'))
+    for i, (short, slide) in enumerate(((0, 0), (0, 1), (2, 0), (0, 1), (14, 0))):
+        y = 4 + i * 5
+        s.append(Box((short, y, 2 + slide), (80 - short // 2, y + 4, 45 + slide), 'boards', west='board_ends', east='board_ends'))
+        if i < 4:
+            for x in (8, 40, 72):
+                s.append(Box((x, y + 4, 3), (x + 2, y + 5, 45), 'boards', north='board_ends', south='board_ends'))
+    for x in (22, 56):
+        s.append(Box((x, 4, 1.5), (x + 2, 28.5, 2), 'strap'))
+        s.append(Box((x, 4, 46), (x + 2, 28.5, 46.5), 'strap'))
+        s.append(Box((x, 28, 1.5), (x + 2, 28.5, 46.5), 'strap'))
+    return s
+
+
+def toilet_sheet():
+    """The toilet's front at a texel a pixel: twenty wide and thirty-five high. A frame, the door in it, a vent, a sign, a red tab."""
+    img = Image.new('RGBA', (64, 64))
+    d = ImageDraw.Draw(img)
+    blue, dark, pale = (52, 86, 134), (34, 58, 96), (206, 212, 214)
+    d.rectangle((0, 0, 19, 34), fill=dark)
+    wall = plastic_tile(451, blue)
+    for y in range(2, 34):
+        for x in range(2, 18):
+            img.putpixel((x, y), wall.getpixel((x % 16, y % 16)))
+    d.rectangle((4, 4, 15, 6), fill=(26, 44, 74))        # the louver
+    d.line((4, 5, 15, 5), fill=(74, 108, 156))
+    d.rectangle((6, 9, 13, 14), fill=pale)               # the sign: a figure either side of a line
+    for x in (8, 11):
+        d.point((x, 10), fill=(40, 52, 70)); d.line((x, 11, x, 13), fill=(40, 52, 70))
+    d.rectangle((14, 17, 15, 18), fill=(176, 44, 36))    # occupied, or stuck so
+    d.line((3, 2, 3, 33), fill=(28, 48, 80))             # the hinge side
+    for y in (6, 18, 29):
+        d.point((3, y), fill=(150, 160, 168))
+    for x, y in ((6, 30), (7, 30), (8, 31), (12, 28), (13, 28), (10, 32)):
+        d.point((x, y), fill=(98, 88, 70))               # mud off the crew's boots
+    return img
+
+
+MACHINES = {'skid': (skid, (2, 3, 2)), 'truck': (truck, (3, 8, 3)), 'pipes': (pipes, (4, 3, 4)), 'toilet': (toilet, (2, 2, 3)),
+            'lumber': (lumber, (5, 3, 2))}
 
 
 def face_uv(face, lo, hi, full_lo, full_hi, spec, sheet_size):
@@ -648,7 +806,7 @@ def model_for(name, entries, sheet_size):
             faces[f] = {'texture': '#' + key, 'uv': uv}
         if faces:
             elements.append({'from': local_lo, 'to': local_hi, 'faces': faces})
-    main = next((k for k in ('paint', 'deck', 'frame', 'bucket_out', 'galv') if k in textures), next(iter(textures)))
+    main = next((k for k in ('paint', 'deck', 'frame', 'bucket_out', 'galv', 'concrete', 'loo_wall', 'boards') if k in textures), next(iter(textures)))
     textures['particle'] = textures[main]
     return {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout', 'ambientocclusion': False,
             'textures': textures, 'elements': elements}
@@ -660,7 +818,7 @@ def collision(entries):
     return [math.floor(lo[0]), math.floor(lo[1]), math.floor(lo[2]), math.ceil(hi[0]), math.ceil(hi[1]), math.ceil(hi[2])]
 
 
-OWN = {'skid': {'paint', 'paint_low', 'bucket_out'}, 'truck': {'paint', 'rail'}}
+OWN = {'skid': {'paint', 'paint_low', 'bucket_out'}, 'truck': {'paint', 'rail'}, 'pipes': set(), 'toilet': set(), 'lumber': set()}
 
 
 def tiles():
@@ -674,6 +832,9 @@ def tiles():
         'mud': mud_tile(411), 'roof': roof_tile(412), 'plate': plate_tile(413), 'chrome': chrome_tile(414), 'galv': galv_tile(415),
         'deck': deck_tile(416), 'deck_pool': deck_tile(417, 'pool'), 'deck_smear': deck_tile(419, 'smear'), 'truck_rail': rail_tile(418, orange),
         'parts': parts_tile(),
+        'concrete': concrete_tile(431), 'concrete_end': concrete_tile(432, (166, 164, 156)), 'concrete_in': concrete_tile(433, (104, 102, 96), wet=.2),
+        'loo_wall': plastic_tile(451, (52, 86, 134)), 'loo_post': mottled((38, 64, 104), 452, .04), 'loo_base': mottled((74, 76, 78), 453, .06),
+        'loo_roof': mottled((206, 210, 208), 454, .03), 'boards': boards_tile(461), 'board_ends': boards_tile(462, ends=True), 'strap': strap_tile(463),
     }
 
 
@@ -684,9 +845,10 @@ def outputs():
         files[f'textures/block/site_machine/{k}.png'] = img
     files['textures/block/site_machine/skid_sheet.png'] = skid_sheet()
     files['textures/block/site_machine/truck_sheet.png'] = truck_sheet()
+    files['textures/block/site_machine/toilet_sheet.png'] = toilet_sheet()
     kinds, variants = [], {}
     for name in MACHINES:
-        sheet = 64 if name == 'skid' else 128
+        sheet = 128 if name == 'truck' else 64
         for (cx, cz, cy), entries in sorted(cells(name).items(), key=lambda kv: (kv[0][2], kv[0][1], kv[0][0])):
             kind = f'{name}_{cx}_{cz}_{cy}'
             m = model_for(name, entries, sheet)
@@ -728,7 +890,7 @@ def main():
                 obj.save(path, optimize=True)
             else:
                 path.write_text(flicker.dumps(obj, indent=1) + '\n')
-    shipped = re.findall(r'\b((?:SKID|TRUCK)_\d_\d_\d)\(([^)]*)\)', JAVA.read_text()) if JAVA.exists() else []
+    shipped = re.findall(r'\b([A-Z]+_\d_\d_\d)\(([^)]*)\)', JAVA.read_text()) if JAVA.exists() else []
     expected = [(k.upper(), ','.join(str(v) for v in box)) for k, box in kinds]
     if args.check or shipped:
         assert shipped == expected, 'SiteMachineBlock.Kind does not match the drawn cells; run with --java'

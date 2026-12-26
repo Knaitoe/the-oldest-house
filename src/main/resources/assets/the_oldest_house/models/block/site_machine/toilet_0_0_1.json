@@ -1,0 +1,95 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "ambientocclusion": false,
+ "textures": {
+  "sheet": "the_oldest_house:block/site_machine/toilet_sheet",
+  "loo_wall": "the_oldest_house:block/site_machine/loo_wall",
+  "loo_post": "the_oldest_house:block/site_machine/loo_post",
+  "particle": "the_oldest_house:block/site_machine/loo_wall"
+ },
+ "elements": [
+  {
+   "from": [
+    6.0,
+    0,
+    6.5
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#sheet",
+     "uv": [
+      2.5,
+      1.5,
+      5.0,
+      5.5
+     ]
+    },
+    "west": {
+     "texture": "#loo_wall",
+     "uv": [
+      6.5,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    5.0,
+    0,
+    6.0
+   ],
+   "to": [
+    7.0,
+    16,
+    8.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#loo_post",
+     "uv": [
+      9.0,
+      0,
+      11.0,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#loo_post",
+     "uv": [
+      5.0,
+      0,
+      7.0,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#loo_post",
+     "uv": [
+      6.0,
+      0,
+      8.0,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#loo_post",
+     "uv": [
+      8.0,
+      0,
+      10.0,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -94,7 +94,7 @@ public final class YardRooms {
         for(int z=-4;z>=-7;z--)for(int x=-1;x<=1;x++)set(l,b,x,-1,z,x==0?Blocks.GRASS_BLOCK.defaultBlockState():mat("wet_gravel"));
         for(int x=-APRON_R-1;x<=APRON_R+1;x++)for(int z=APRON.getZ()-APRON_R-1;z<=APRON.getZ()+APRON_R+1;z++){
             double d=Math.hypot(x,z-APRON.getZ());if(d>APRON_R+.5)continue;
-            box(l,b,x,0,z,x,SKY_CLEAR,z,air());set(l,b,x,-1,z,d>APRON_R-1.5||rnd.nextInt(5)==0?Blocks.GRAVEL.defaultBlockState():mat("wet_gravel"));
+            box(l,b,x,0,z,x,SKY_CLEAR,z,air());set(l,b,x,-1,z,d>APRON_R-1.5||Landscapes.patch(x,z,.2,8490)?Blocks.GRAVEL.defaultBlockState():mat("wet_gravel"));
         }
         // Two worn patches at the mouth of the gap. The wet track continues between the car and garage.
         set(l,b,-6,-1,-13,Blocks.GRAVEL.defaultBlockState());
@@ -144,6 +144,8 @@ public final class YardRooms {
         box(l,b,-20,SWEEP_Y,-40,48,14,-26,air());
         if(place==YardReturns.PLACE)for(int x:new int[]{-6,6}){
             box(l,b,x-1,0,-11,x+1,3,0,air());box(l,b,x-1,-1,-11,x+1,-1,0,mat("wet_gravel"));
+            // 0.4.839: over the way cut through them the cedars close with their leaves, not with the ends of their trunks.
+            for(int cx=x-1;cx<=x+1;cx++)for(int cz=-11;cz<=0;cz++)for(int y=4;y<=13;y++)if(BuildBlocks.state(l,b.offset(cx,y,cz)).is(Blocks.SPRUCE_LOG))set(l,b,cx,y,cz,leaves());
             set(l,b,x+1,2,0,YardBlock.of(BULB,Direction.NORTH,0));
         }
         doors(l,b,place);

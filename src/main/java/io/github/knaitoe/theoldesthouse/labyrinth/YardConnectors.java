@@ -82,7 +82,7 @@ public final class YardConnectors {
             box(l,b,-6,2,z,-2,7,z,air);
             box(l,b,-7,4,z,-7,7,z,air);
         }
-        for(int z=-3;z>=-34;z--)for(int x=-1;x<=1;x++)put(l,b,x,-1,z,(z%4==0?Blocks.COARSE_DIRT:Blocks.GRASS_BLOCK).defaultBlockState());
+        for(int z=-3;z>=-34;z--)for(int x=-1;x<=1;x++)put(l,b,x,-1,z,(Landscapes.patch(x,z,.3,8438)?Blocks.COARSE_DIRT:Blocks.GRASS_BLOCK).defaultBlockState());
         for(int z:SHEETS){
             for(int x:new int[]{-2,2})box(l,b,x,0,z,x,3,z,Blocks.OAK_FENCE.defaultBlockState());
             box(l,b,-2,3,z,2,3,z,Blocks.CHAIN.defaultBlockState().setValue(ChainBlock.AXIS,Direction.Axis.X));

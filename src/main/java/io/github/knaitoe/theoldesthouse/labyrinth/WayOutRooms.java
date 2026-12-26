@@ -9,6 +9,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.*;
@@ -111,7 +112,7 @@ public final class WayOutRooms {
     private static void spruce(ServerLevel l,BlockPos b,int x,int y,int z,RandomSource rnd){
         var log=Blocks.SPRUCE_LOG.defaultBlockState();var leaf=Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true);
         int trunk=6+rnd.nextInt(4);
-        for(int dy=2;dy<=trunk;dy++){int r=dy>=trunk-1?0:(trunk-dy)%2==0?2:1;for(int dx=-r;dx<=r;dx++)for(int dz=-r;dz<=r;dz++){if(Math.abs(dx)==r&&Math.abs(dz)==r&&r>0)continue;set(l,b,x+dx,y+dy,z+dz,leaf);}}
+        for(int dy=2;dy<=trunk;dy++){int r=dy>=trunk-1?0:(trunk-dy)%2==0?2:1;for(int dx=-r;dx<=r;dx++)for(int dz=-r;dz<=r;dz++){if(Math.abs(dx)==r&&Math.abs(dz)==r&&r>0)continue;Landscapes.leaf(l,b.offset(x+dx,y+dy,z+dz),leaf,F);}}
         set(l,b,x,y+trunk+1,z,leaf);
         for(int t=0;t<trunk;t++)set(l,b,x,y+t,z,log);
     }
@@ -130,7 +131,7 @@ public final class WayOutRooms {
         for(int dy=-2;dy<=1;dy++)for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){
             int top=y+trunk;int r=dy>=0?1:2;if(Math.abs(dx)>r||Math.abs(dz)>r)continue;
             if(Math.abs(dx)==r&&Math.abs(dz)==r&&(dy==1||rnd.nextBoolean()))continue;
-            set(l,b,x+dx,top+dy,z+dz,leaf);
+            Landscapes.leaf(l,b.offset(x+dx,top+dy,z+dz),leaf,F);
         }
         for(int t=0;t<trunk;t++)set(l,b,x,y+t,z,log);
         set(l,b,x,y-1,z,Blocks.DIRT.defaultBlockState());
@@ -140,6 +141,8 @@ public final class WayOutRooms {
         for(int z=-5;z>=FAR;z--){
             if(Math.abs(x-pathX(z))<=1||inPond(x,z,1.3)||z>-8&&Math.abs(x)<=BARN_X+1||z<-70&&Math.abs(x)<=7)continue;
             int h=height(x,z);int roll=rnd.nextInt(100);
+            // 0.4.839: nothing grows where a tree stands. Eight of the meadow's trees had stood on a flower or a tuft of grass, a block over the ground.
+            if(BuildBlocks.state(l,b.offset(x,h,z)).is(BlockTags.LOGS)){if(roll>=21&&roll<25)rnd.nextInt(flowers.length);continue;}
             if(roll<18)set(l,b,x,h,z,Blocks.SHORT_GRASS.defaultBlockState());
             else if(roll<21){set(l,b,x,h,z,Blocks.TALL_GRASS.defaultBlockState().setValue(DoublePlantBlock.HALF,DoubleBlockHalf.LOWER));set(l,b,x,h+1,z,Blocks.TALL_GRASS.defaultBlockState().setValue(DoublePlantBlock.HALF,DoubleBlockHalf.UPPER));}
             else if(roll<25)set(l,b,x,h,z,flowers[rnd.nextInt(flowers.length)].defaultBlockState());

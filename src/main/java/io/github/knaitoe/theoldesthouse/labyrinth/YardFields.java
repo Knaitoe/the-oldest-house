@@ -70,7 +70,7 @@ public final class YardFields {
         var rnd=new Random(b.asLong()^0x5EED_0358L);
         for(int x=-DEEP_HALF;x<=DEEP_HALF;x++)for(int z=-6;z>=DEEP_END+1;z--){
             if(z==FENCE_Z||z==BACK_Z&&x>=DECOY_X0-1&&x<=BACK_X1+1)continue;
-            int r=rnd.nextInt(16);if(r<2)put(l,b,x,0,z,Blocks.SHORT_GRASS.defaultBlockState());else if(r==2)put(l,b,x,-1,z,Blocks.COARSE_DIRT.defaultBlockState());
+            int r=rnd.nextInt(16);if(r<2)put(l,b,x,0,z,Blocks.SHORT_GRASS.defaultBlockState());else if(Landscapes.patch(x,z,.07,8436))put(l,b,x,-1,z,Blocks.COARSE_DIRT.defaultBlockState());
         }
         // A mown square around the survey pad. Do this after scattering grass to keep the field seed stable.
         for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)put(l,b,DEEP_PAD.offset(dx,1,dz),air);

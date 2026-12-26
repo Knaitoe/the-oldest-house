@@ -43,7 +43,7 @@ def material(name,col,kind):
   for y in (1,62):d.line((0,y,63,y),fill=tuple(min(255,c+25) for c in col)+(255,))
   for x,y in ((4,4),(59,4),(4,59),(59,59)):d.ellipse((x-1,y-1,x+1,y+1),fill=(36,36,35,255))
  save('textures/block/'+name+'.png',im);return im
-for n,col,k in [('usher_crack',(70,73,82),'crack'),('crimson_floor',(111,46,36),'red'),('father_drag_snow',(219,227,231),'snow'),('rabbit_carved_trunk',(89,62,40),'trunk'),('manufactured_siding',(125,123,103),'siding'),('literary_dark_panel',(60,40,33),'wood'),('literary_oak',(77,48,30),'wood'),('literary_iron',(61,64,65),'metal'),('literary_brass',(142,113,54),'metal'),('literary_wax',(106,63,32),'metal'),('literary_paper',(218,208,177),'paper'),('literary_glass',(162,181,172),'metal'),('literary_hide',(102,72,51),'wood')]:
+for n,col,k in [('usher_crack',(70,73,82),'crack'),('crimson_floor',(111,46,36),'red'),('rabbit_carved_trunk',(89,62,40),'trunk'),('manufactured_siding',(125,123,103),'siding'),('literary_dark_panel',(60,40,33),'wood'),('literary_oak',(77,48,30),'wood'),('literary_iron',(61,64,65),'metal'),('literary_brass',(142,113,54),'metal'),('literary_wax',(106,63,32),'metal'),('literary_paper',(218,208,177),'paper'),('literary_glass',(162,181,172),'metal'),('literary_hide',(102,72,51),'wood')]:
  material(n,col,k)
  if not n.startswith('literary_') or n=='literary_dark_panel':
   write('blockstates/'+n+'.json',{'variants':{'':{'model':'the_oldest_house:block/'+n}}});write('models/block/'+n+'.json',{'parent':'minecraft:block/cube_all','textures':{'all':'the_oldest_house:block/'+n}})
@@ -196,7 +196,7 @@ for name in items:lang['item.the_oldest_house.'+name]=name.replace('_',' ').capi
 lang.update({'block.the_oldest_house.literary_prop':'A fixture left in the room','entity.the_oldest_house.literary_actor':'Someone in the room','entity.the_oldest_house.literary_elk':'Cow elk'})
 write('sounds.json',sounds);write('lang/en_us.json',lang);write('art/literary_audio.json',lengths,ROOT)
 # Review atlas is an intermediate; native renders, not this grid, are the release proof.
-paths=list((A/'textures/block').glob('literary_*.png'))+[A/'textures/block'/f'{n}.png' for n in ['usher_crack','crimson_floor','father_drag_snow','rabbit_carved_trunk','manufactured_siding','elk_tape','elk_tape_peeled']]
+paths=list((A/'textures/block').glob('literary_*.png'))+[A/'textures/block'/f'{n}.png' for n in ['usher_crack','crimson_floor','rabbit_carved_trunk','manufactured_siding','elk_tape','elk_tape_peeled']]
 preview=Image.new('RGB',(768,math.ceil(len(paths)/8)*118),(29,27,25));draw=ImageDraw.Draw(preview)
 for i,path in enumerate(paths):
  x=(i%8)*96;y=(i//8)*118;preview.paste(Image.open(path).convert('RGB').resize((88,88),Image.Resampling.NEAREST),(x+4,y+4));draw.text((x+3,y+94),path.stem[:16],fill=(217,205,181))

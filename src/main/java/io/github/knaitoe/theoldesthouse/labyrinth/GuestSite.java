@@ -79,6 +79,10 @@ public final class GuestSite {
         box(l,b,WEST,TOP,NORTH,EAST,TOP,-18,mat("night_sky"));
         for(int x:new int[]{WEST,EAST})box(l,b,x,-3,NORTH,x,TOP,-18,mat("night_sky"));
         box(l,b,WEST,0,NORTH,EAST,TOP,NORTH,mat("night_sky"));box(l,b,WEST,-1,NORTH,EAST,-1,NORTH,mat("horizon"));box(l,b,WEST,-4,NORTH,EAST,-2,NORTH,mat("far_sea"));
+        // 0.4.839: the sea line goes on round either side; the stars had come down to the water there. The beach ends on either hand at a breakwater that runs out into the surf.
+        for(int x:new int[]{WEST,EAST}){box(l,b,x,-1,NORTH,x,-1,-18,mat("horizon"));box(l,b,x,-4,NORTH,x,-2,-18,mat("far_sea"));}
+        for(int x:new int[]{WEST+1,EAST-1}){box(l,b,x,-4,-28,x,-3,-18,Blocks.DARK_OAK_PLANKS.defaultBlockState());
+            for(int z=-18;z>=-28;z-=2)box(l,b,x,-4,z,x,z<-24?-3:-2,z,Blocks.DARK_OAK_LOG.defaultBlockState());}
         // A little light along the water's edge, so the sea can be made out from the windows.
         for(int x=WEST+2;x<=EAST-2;x+=5)set(l,b,x,-3,-25,SHORE);
         // The house: the sea wall it stands on, its slates and the eaves over the windows; inside, the paper over a dado, the boards

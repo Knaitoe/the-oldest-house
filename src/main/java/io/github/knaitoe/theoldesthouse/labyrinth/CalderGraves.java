@@ -112,8 +112,7 @@ public final class CalderGraves {
     private static void rail(ServerLevel l,BlockPos b,int x,int z,Direction facing){
         int y=level(z);set(l,b,x,y,z,BikeNightSite.fit(CalderBlock.Kind.FENCE,facing,0));set(l,b,x,y+1,z,BikeNightSite.fit(CalderBlock.Kind.FENCE,facing,1));
     }
-    private static void tree(ServerLevel l,BlockPos b,int x,int z,int height,Random rnd){
-        int y0=level(z);
+    private static void tree(ServerLevel l,BlockPos b,int x,int y0,int z,int height,Random rnd){
         for(int y=0;y<height;y++)set(l,b,x,y0+y,z,Blocks.OAK_LOG.defaultBlockState());
         int top=y0+height-1;
         for(int dx=-3;dx<=3;dx++)for(int dz=-3;dz<=3;dz++)for(int dy=-1;dy<=3;dy++){
@@ -132,7 +131,7 @@ public final class CalderGraves {
             for(int[] t:TREES){
                 if(path(t[0],t[1])||bank(t[1]))throw new IllegalStateException("a tree at "+t[0]+","+t[1]+" would stand on a path or a bank");
                 for(int row:ROWS)if(row==t[1])throw new IllegalStateException("a tree at "+t[0]+","+t[1]+" would stand in a row of stones");
-                tree(l,b,t[0],t[1],t[2],rnd);
+                tree(l,b,t[0],level(t[1]),t[1],t[2],rnd);
             }
             back(l,b,new Random(52102));
         });
@@ -151,13 +150,13 @@ public final class CalderGraves {
         for(int z=WOOD_N;z<BACK;z++)for(int x=W;x<=E;x++){
             if(Math.abs(x)<=laneSide&&z>=laneWall)continue;
             box(l,b,x,-4,z,x,y-2,z,dirt);
-            set(l,b,x,y-1,z,rnd.nextInt(5)==0?Blocks.COARSE_DIRT.defaultBlockState():rnd.nextInt(4)==0?Blocks.PODZOL.defaultBlockState():Blocks.GRASS_BLOCK.defaultBlockState());
+            set(l,b,x,y-1,z,(Landscapes.patch(x,z,.14,8406)?Blocks.COARSE_DIRT:Landscapes.patch(x,z,.22,8408)?Blocks.PODZOL:Blocks.GRASS_BLOCK).defaultBlockState());
         }
         CalderHollow.back(l,b,BikeNightFold.EXIT,W,E);
         for(int z=BACK-3;z>=WOOD_N+2;z-=2+rnd.nextInt(3))for(int x=W+2+rnd.nextInt(3);x<=E-2;x+=3+rnd.nextInt(3)){
             if(Math.abs(x)<=laneSide+2&&z>=laneWall-2)continue;
             if(!free(l,b,x,y,z))continue;
-            tree(l,b,x,z,6+rnd.nextInt(4),rnd);
+            tree(l,b,x,y,z,6+rnd.nextInt(4),rnd);
         }
     }
     /** Whether a place (from the base, in the town) is the wood's or the lane's: past the back railings. */
@@ -194,8 +193,9 @@ public final class CalderGraves {
             put(l,b,EXPANSE_ANGEL.getX(),EXPANSE_ANGEL.getY()+i,EXPANSE_ANGEL.getZ(),CalderGraveBlock.Kind.ANGEL,Direction.SOUTH,i);
             put(l,b,EXPANSE_OBELISK.getX(),EXPANSE_OBELISK.getY()+i,EXPANSE_OBELISK.getZ(),CalderGraveBlock.Kind.OBELISK,Direction.SOUTH,i);
         }
-        // The town's trees past its last full row, and more of them, standing in the expanse as they stood.
-        for(int[] t:TREES)if(t[1]+e<=south-4&&t[1]+e>=north+4)tree(l,b,t[0],t[1]+e,t[2],rnd);
+        // The town's trees past its last full row, and more of them, standing in the expanse as they stood. (0.4.839: on the ground of the row each
+        // is a copy of; three had been set at the height of their own and hung over it.)
+        for(int[] t:TREES)if(t[1]+e<=south-4&&t[1]+e>=north+4)tree(l,b,t[0],level(t[1]),t[1]+e,t[2],rnd);
         // Rows across it, every three or four, a little fuller each one north; the gate's line clear in every row.
         int row=south-6,r=0;
         while(row>north+3){
@@ -219,7 +219,7 @@ public final class CalderGraves {
         for(int z=south-8;z>north+6;z-=5+rnd.nextInt(5)){
             int x=(rnd.nextBoolean()?1:-1)*(10+rnd.nextInt(Math.max(1,E-14)));
             int as=z-e;if(path(x,as)||bank(as)||!free(l,b,x,level(as),z))continue;
-            tree(l,b,x,z,6+rnd.nextInt(3),rnd);
+            tree(l,b,x,level(as),z,6+rnd.nextInt(3),rnd);
         }
     }
     private static boolean near(int x,int z,BlockPos m){return Math.abs(x-m.getX())<=1&&Math.abs(z-m.getZ())<=1;}

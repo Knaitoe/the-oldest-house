@@ -84,9 +84,10 @@ public final class PittCave {
     /** The moor over the cave: grass, a rocky rim, spruce, the sinkhole's throat with Brad's rope tied off at its lip, and the hatch. */
     private static void moor(ServerLevel l,BlockPos b,Random rnd){
         for(int x=-24;x<=24;x++)for(int z=-64;z<=0;z++){
-            boolean rim=Math.abs(x)>=23||z<=-63||z>=-1;
+            // 0.4.839: the rocks round it rise and fall in long swells, and come two blocks further in here and there. They had been counted off, like battlements.
+            int in=Math.min(24-Math.abs(x),Math.min(z+64,-z));boolean rim=in<2||in<4&&(z>-58||Math.abs(x-HATCH.getX())>3)&&LakeHouseShore.drift(x,z,5,8390)>(in==2?.53:.61);
             set(l,b,x,MOOR_Y,z,Blocks.GRASS_BLOCK.defaultBlockState());
-            if(rim){int h=2+Math.floorMod(x*7+z*13,3);for(int y=1;y<=h;y++)set(l,b,x,MOOR_Y+y,z,(x+z+y)%3==0?Blocks.ANDESITE.defaultBlockState():Blocks.STONE.defaultBlockState());}
+            if(rim){int h=Math.max(2,(int)Math.round(LakeHouseShore.drift(x,z,7,8391)*7-.3-Math.max(0,in-1)));for(int y=1;y<=h;y++)set(l,b,x,MOOR_Y+y,z,HouseShape.rock(x,MOOR_Y+y,z));}
             else if(rnd.nextInt(5)==0)set(l,b,x,MOOR_Y+1,z,rnd.nextInt(3)==0?Blocks.FERN.defaultBlockState():Blocks.SHORT_GRASS.defaultBlockState());
         }
         for(var t:List.of(new BlockPos(-18,0,-12),new BlockPos(18,0,-20),new BlockPos(-15,0,-40),new BlockPos(17,0,-47),new BlockPos(-19,0,-56),new BlockPos(6,0,-31),new BlockPos(-9,0,-26),new BlockPos(19,0,-6)))spruce(l,b,t.getX(),t.getZ(),5+Math.floorMod(t.getX()*3+t.getZ(),3));

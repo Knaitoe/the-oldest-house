@@ -3,6 +3,7 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.WallSide;
@@ -46,6 +47,43 @@ public final class Landscapes {
         return false;
     }
 
+    // What each threshold leaves in patches of the noise below, reckoned over some seventy thousand squares.
+    private static final double[] SHARE = {.02, .05, .1, .15, .2, .25, .3, .4, .5}, OVER = {.865, .815, .76, .714, .672, .635, .6, .534, .472};
+
+    /**
+     * Whether a spot lies in one of the patches of another ground that take up about this share of it, a fiftieth to a half. 0.4.839: no patch is
+     * smaller than two squares by two. In some fifteen places bare earth, needles, moss, clay or gravel had been chosen square by square, and lay
+     * scattered over the rest in single squares like doormats. ({@code salt}: a number of its own for each ground of each place.)
+     */
+    static boolean patch(int x, int z, double share, int salt) {
+        int k = 1;
+        while (k < SHARE.length - 1 && share > SHARE[k]) k++;
+        double over = OVER[k - 1] + (OVER[k] - OVER[k - 1]) * (share - SHARE[k - 1]) / (SHARE[k] - SHARE[k - 1]);
+        for (int a = x - 1; a <= x; a++) for (int c = z - 1; c <= z; c++)
+            if (worn(a, c, salt) > over && worn(a + 1, c, salt) > over && worn(a, c + 1, salt) > over && worn(a + 1, c + 1, salt) > over) return true;
+        return false;
+    }
+
+    /** A block of a crown, into open air only. 0.4.839: crowns had taken blocks out of their neighbors' trunks and, on a slope, out of the ground beside them. */
+    static void leaf(ServerLevel l, BlockPos at, BlockState leaves, int flags) {
+        var there = BuildBlocks.state(l, at);
+        if (there.isAir() || there.is(BlockTags.LEAVES) || there.canBeReplaced() && there.getFluidState().isEmpty()) BuildBlocks.set(l, at, leaves, flags);
+    }
+
+    /**
+     * 0.4.839: how many layers of loose snow the wind has left on a square, none on most of them: in drifts that rise and thin out to
+     * nothing again. (Laid by chance, a square at a time, it lay about like paving slabs.) The share is how much of the ground has any.
+     */
+    static int snow(int x, int z, double share, int most, int salt) {
+        double deep = 0;
+        for (int a = x - 1; a <= x; a++) for (int c = z - 1; c <= z; c++)
+            deep = Math.max(deep, Math.min(Math.min(LakeHouseShore.drift(a, c, 6, salt), LakeHouseShore.drift(a + 1, c, 6, salt)),
+                    Math.min(LakeHouseShore.drift(a, c + 1, 6, salt), LakeHouseShore.drift(a + 1, c + 1, 6, salt))));
+        return (int) Math.max(0, Math.min(most, 1 + Math.floor((deep - .5 - (.497 - share) / 1.535) / .077)));
+    }
+
+    private static double worn(int x, int z, int salt) { return LakeHouseShore.drift(x, z, 4, salt) + .22 * (LakeHouseShore.chance(x, z, salt + 1) - .5); }
+
     private static int hash(int x, int z, int seed) {
         return Math.floorMod((x * 73856093) ^ (z * 19349663) ^ (seed * 83492791), 1 << 20);
     }
@@ -71,6 +109,16 @@ public final class Landscapes {
         PlainSahel.dress(l, b);
     }
 
+    /**
+     * How far the dunes' foot reaches in over the edge of the plain's open ground here, none to three blocks (0.4.839: it had run along either side as straight
+     * as a curb). Not at the entry nor by the way out's door, and not beside a mound, from which one could step up.
+     */
+    private static int toe(int side, int z) {
+        int room = Math.min(-4 - z, z + 60);
+        for (int[] m : PlainSahel.MOUNDS) if (m[0] * side > 16) room = Math.min(room, Math.abs(z - m[1]) - 4);
+        return Math.max(0, Math.min(room, (int) (LakeHouseShore.drift(side * 40, z, 6, 8594) * 3.99)));
+    }
+
     /** One row of the plain's land, from beyond the figure to behind the shed. */
     private static void dunes(ServerLevel l, BlockPos b, int x) {
         BlockState sand = Blocks.SAND.defaultBlockState(), stone = Blocks.SANDSTONE.defaultBlockState();
@@ -84,6 +132,11 @@ public final class Landscapes {
             }
             boolean core = ax <= PLAIN_HALF_WIDTH && z >= PLAIN_FAR && z <= 0;
             boolean shed = ax <= 8 && z >= 1 && z <= 10;
+            int toe = toe(x < 0 ? -1 : 1, z);
+            if (core && ax > PLAIN_HALF_WIDTH - toe) {
+                set(l, b, x, 0, z, stone);
+                set(l, b, x, 1, z, sand);
+            }
             if (core || shed) continue;
             // A ravine across the far end, before the figure's ground, as wide as the walkable core.
             if (ax <= PLAIN_HALF_WIDTH && z < PLAIN_FAR) {
@@ -100,9 +153,11 @@ public final class Landscapes {
             int d = Math.max(Math.max(ax - PLAIN_HALF_WIDTH, 0), ax <= 8 ? z - 10 : Math.max(z, 0));
             if (z < PLAIN_FAR) d = Math.max(d, 1);
             // Dunes climb to a crest and fall away again past it; every rise is two blocks or more.
-            double rise = Math.min(d, 46 - ax + 6) * 0.9 + 1.5 + noise(x, z, 11) * 1.6;
+            // 0.4.839: each terrace wanders in and out by itself. They had followed the edge in parallel, like the seats of an arena.
+            double rise = Math.min(d, 46 - ax + 6) * 0.9 + 1.5 + noise(x, z, 11) * 1.6 + (LakeHouseShore.drift(x, z, 9, 8594) - .5) * 7 * Math.min(1, (d - 1) / 4.0);
             int h = Math.max(0, Math.min(12, (int) Math.round(rise)));
             h = (h / 2) * 2;
+            if (d >= 2 || toe > 0) h = Math.max(h, 2);
             for (int y = -3; y < h; y++) set(l, b, x, y, z, y == h - 1 ? sand : stone);
             for (int y = Math.max(h, -1); y <= 8; y++) {
                 var st = get(l, b, x, y, z);
@@ -151,16 +206,18 @@ public final class Landscapes {
         for (int side : new int[]{-1, 1}) {
             for (int z = 1; z > -44; ) {
                 int seed = hash(z, side, 17);
-                tree(l, b, side * (17 + seed % 3), z, seed % 4, 4 + seed % 4, (seed >> 3) % 3 - 1, 0);
-                tree(l, b, side * (21 + (seed >> 2) % 2), z - 2, (seed >> 5) % 3, 7 + (seed >> 4) % 4, 0, (seed >> 6) % 3 - 1);
-                z -= 4 + seed % 4;
+                // 0.4.839: each tree's kind, its height and the step to the next come from different ends of the number. All three had gone by
+                // its last two binary places, so every spruce was as tall as every other and the rows repeated.
+                tree(l, b, side * (17 + seed % 3), z, (seed >> 7) % 4, 4 + (seed >> 10) % 4, (seed >> 3) % 3 - 1, 0);
+                tree(l, b, side * (21 + (seed >> 2) % 2), z - 2, (seed >> 15) % 3, 7 + (seed >> 4) % 4, 0, (seed >> 6) % 3 - 1);
+                z -= 4 + (seed >> 13) % 4;
             }
         }
         for (int x = -20; x <= 20; ) {
             int seed = hash(x, 0, 29);
-            tree(l, b, x, -39 - seed % 2, seed % 4, 5 + seed % 4, (seed >> 3) % 3 - 1, 0);
-            tree(l, b, x + 2, -43, (seed >> 5) % 3, 8 + (seed >> 4) % 3, 0, 0);
-            x += 5 + seed % 4;
+            tree(l, b, x, -39 - seed % 2, (seed >> 7) % 4, 5 + (seed >> 10) % 4, (seed >> 3) % 3 - 1, 0);
+            tree(l, b, x + 2, -43, (seed >> 15) % 3, 8 + (seed >> 4) % 3, 0, 0);
+            x += 5 + (seed >> 13) % 4;
         }
         // Undergrowth on the bank's open ground.
         for (int x = -23; x <= 23; x++) for (int z = -45; z <= 4; z++) {

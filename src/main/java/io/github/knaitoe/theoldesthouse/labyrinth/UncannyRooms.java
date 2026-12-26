@@ -132,7 +132,7 @@ public final class UncannyRooms {
         box(l,b,-12,-1,-41,16,-1,-35,material("asphalt"));
         for(int z=-4;z>=-54;z-=7)box(l,b,22,0,z-2,22,0,z,Blocks.YELLOW_CARPET);
         for(int x=-11;x<=13;x+=4)box(l,b,x,0,-41,x,0,-36,Blocks.WHITE_CARPET);
-        for(int z=-4;z>=-31;z-=3){at(l,b,-14,-1,z,Blocks.COARSE_DIRT);if(z%2==0)at(l,b,-15,0,z,Blocks.SHORT_GRASS);}
+        for(int x=-18;x<=-13;x++)for(int z=-4;z>=-31;z--)if(Landscapes.patch(x,z,.18,8460))at(l,b,x,-1,z,Blocks.COARSE_DIRT);else if(LakeHouseShore.chance(x,z,8462)<.16)at(l,b,x,0,z,Blocks.SHORT_GRASS);
         room(l,b,-10,10,-32,-3,0,5,material("diner_wall"),material("diner_tile"));
         for(int y=0;y<=1;y++){
             box(l,b,-10,y,-32,10,y,-32,material("diner_dado"));box(l,b,-10,y,-3,10,y,-3,material("diner_dado"));

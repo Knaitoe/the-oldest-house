@@ -1,7 +1,34 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/father_drag_snow"
+    "way=straight": [
+      {
+        "model": "the_oldest_house:block/father_drag_snow",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/father_drag_snow_1",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/father_drag_snow_2",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/father_drag_snow_3",
+        "weight": 2
+      }
+    ],
+    "way=to_east": {
+      "model": "the_oldest_house:block/father_drag_snow_to_east"
+    },
+    "way=from_west": {
+      "model": "the_oldest_house:block/father_drag_snow_from_west"
+    },
+    "way=to_west": {
+      "model": "the_oldest_house:block/father_drag_snow_to_west"
+    },
+    "way=from_east": {
+      "model": "the_oldest_house:block/father_drag_snow_from_east"
     }
   }
 }

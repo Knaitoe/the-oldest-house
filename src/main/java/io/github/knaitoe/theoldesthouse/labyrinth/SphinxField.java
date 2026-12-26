@@ -118,7 +118,7 @@ public final class SphinxField {
         for(int x=-1;x<=1;x++){set(l,b,x,-1,DITCH_Z0,step);set(l,b,x,-1,DITCH_Z1,step);}
         for(int z=DITCH_Z1;z<=DITCH_Z0;z++)set(l,b,12,-1,z,step);
         // The clearing: stubble and trodden grass; the corn round it, standing, the rows running north.
-        for(int x=-12;x<=12;x++)for(int z=DITCH_Z1-1;z>=CLEAR_Z1;z--)set(l,b,x,-1,z,(LakeHouseShore.drift(x,z,4,838)>.7?Blocks.COARSE_DIRT:Blocks.GRASS_BLOCK).defaultBlockState());
+        for(int x=-12;x<=12;x++)for(int z=DITCH_Z1-1;z>=CLEAR_Z1;z--)set(l,b,x,-1,z,(Landscapes.patch(x,z,.12,8442)?Blocks.COARSE_DIRT:Blocks.GRASS_BLOCK).defaultBlockState());
         for(int x=-16;x<=13;x++)for(int z=GATE_Z;z>=FIELD_Z1;z--){set(l,b,x,-1,z,Blocks.FARMLAND.defaultBlockState());corn(l,b,x,z);}
         for(int x:new int[]{-16,-15,-14,-13})for(int z=DITCH_Z1-1;z>CLEAR_Z1-1;z--){set(l,b,x,-1,z,Blocks.FARMLAND.defaultBlockState());corn(l,b,x,z);}
         set(l,b,CULVERT,SphinxBlock.of(GRILLE,Direction.SOUTH));

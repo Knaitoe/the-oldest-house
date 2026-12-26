@@ -66,7 +66,7 @@ final class StanleyGrounds {
                 int top=h+1+(rock>.55?1:0);
                 for(int y=Math.max(0,h-1);y<top;y++)set(l,b,x,y,z,granite(x,y,z));
                 if(air(l,b,x,top,z))set(l,b,x,top,z,Blocks.SNOW.defaultBlockState());
-            }else if(h<5&&air(l,b,x,h,z)&&(hash(x,z,231)&3)!=0)set(l,b,x,h,z,Blocks.SNOW.defaultBlockState().setValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS,1+hash(x,z,233)%2));
+            }else if(h<5&&air(l,b,x,h,z)){int deep=Landscapes.snow(x,z,.6,2,8560);if(deep>0)set(l,b,x,h,z,Blocks.SNOW.defaultBlockState().setValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS,deep));}
         }
     }
 

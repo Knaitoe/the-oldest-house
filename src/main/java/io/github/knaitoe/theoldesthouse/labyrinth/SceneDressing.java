@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
@@ -298,13 +299,18 @@ final class SceneDressing {
         BlockState top = level.getBlockState(ground);
         int h = hash(ground, 101 + place.ordinal());
         BlockState plant = null;
+        // 0.4.839: the plain is dry grassland: nothing on its bare earth but dead bushes, and no boulder or fallen trunk out of a wood.
+        boolean dry = place == LabyrinthPlace.PLAIN;
         if (top.is(Blocks.GRASS_BLOCK)) plant = h < 160 ? Blocks.SHORT_GRASS.defaultBlockState() : h < 200 ? Blocks.FERN.defaultBlockState()
                 : h < 206 ? Blocks.DANDELION.defaultBlockState() : h < 210 ? Blocks.AZURE_BLUET.defaultBlockState() : null;
-        else if (top.is(Blocks.PODZOL) || top.is(Blocks.COARSE_DIRT)) plant = h < 90 ? Blocks.FERN.defaultBlockState()
+        else if (top.is(Blocks.PODZOL) || top.is(Blocks.COARSE_DIRT)) plant = dry ? h < 60 ? Blocks.DEAD_BUSH.defaultBlockState() : null : h < 90 ? Blocks.FERN.defaultBlockState()
                 : h < 105 ? Blocks.BROWN_MUSHROOM.defaultBlockState() : h < 112 ? Blocks.DEAD_BUSH.defaultBlockState() : null;
-        else if (top.is(Blocks.SNOW_BLOCK)) plant = h < 140 ? Blocks.SNOW.defaultBlockState() : null;
+        else if (top.is(Blocks.SNOW_BLOCK)) {
+            int deep = Landscapes.snow(ground.getX() - base.getX(), ground.getZ() - base.getZ(), .3, 3, 8564);
+            plant = deep > 0 ? Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, deep) : null;
+        }
         else if (top.is(Blocks.SAND)) plant = h < 15 ? Blocks.DEAD_BUSH.defaultBlockState() : null;
-        if (h >= 995 && natural(top) && clearAround(level, ground)) feature(level, ground, h);
+        if (!dry && h >= 995 && natural(top) && clearAround(level, ground)) feature(level, ground, h);
         else if (plant != null && plant.canSurvive(level, above)) level.setBlock(above, plant, FLAGS);
     }
 

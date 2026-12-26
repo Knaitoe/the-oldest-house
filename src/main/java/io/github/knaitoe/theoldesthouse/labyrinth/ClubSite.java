@@ -252,9 +252,11 @@ public final class ClubSite {
         return z>=BREACH_Z0-4&&z<=BREACH_Z1+4?2:0;}
     /** The woods where a car park would be: tall dark trunks close together on moss and needles, going back into the dark. Nobody goes
      *  further in than {@link #WOODS_END}: the trees close up and the dark behind them is a wall. */
+    /** 0.4.839: how high the painted trunks stand along the woods' three far sides. They had ended in one straight line against the sky. */
+    static int crown(int at){return 9+(int)(LakeHouseShore.drift(at,0,4,8590)*4.99);}
     static void woods(ServerLevel l,BlockPos b){
         var r=new java.util.Random(810);
-        for(int x=FENCE_X;x<=EAST;x++)for(int z=NORTH;z<SOUTH;z++)set(l,b,x,-1,z,r.nextInt(3)==0?Blocks.MOSS_BLOCK.defaultBlockState():Blocks.PODZOL.defaultBlockState());
+        for(int x=FENCE_X;x<=EAST;x++)for(int z=NORTH;z<SOUTH;z++)set(l,b,x,-1,z,(Landscapes.patch(x,z,.33,8424)?Blocks.MOSS_BLOCK:Blocks.PODZOL).defaultBlockState());
         for(int x=FENCE_X+2;x<=EAST-1;x+=2)for(int z=NORTH+1;z<SOUTH-1;z+=2){
             double near=(x-FENCE_X)/(double)(EAST-FENCE_X);if(r.nextDouble()>.28+near*.6)continue;
             int tx=x+r.nextInt(2),tz=z+r.nextInt(2);if(tz>=BREACH_Z0-2&&tz<=BREACH_Z1+2&&tx<FENCE_X+8)continue;
@@ -266,9 +268,17 @@ public final class ClubSite {
         for(int z=NORTH;z<SOUTH;z++)for(int y=0;y<=TOP;y++)set(l,b,WOODS_END,y,z,Blocks.BARRIER.defaultBlockState());
         box(l,b,WOODS_END+2,0,NORTH,EAST,TOP,SOUTH-1,AIR);
         // Where the woods close up: trunks behind trunks into the dark, at the far end and along both sides.
-        for(int y=0;y<=TOP;y++){for(int z=NORTH+1;z<SOUTH-1;z++)set(l,b,WOODS_END+1,y,z,yard(Direction.WEST,12+var(new BlockPos(WOODS_END+1,y,z))));
-            for(int x=FENCE_X;x<=WOODS_END+1;x++)if(x>FENCE_X||y>4){set(l,b,x,y,NORTH,yard(Direction.SOUTH,12+var(new BlockPos(x,y,NORTH))));set(l,b,x,y,SOUTH-1,yard(Direction.NORTH,12+var(new BlockPos(x,y,SOUTH-1))));}}
+        for(int y=0;y<=TOP;y++){for(int z=NORTH+1;z<SOUTH-1;z++)set(l,b,WOODS_END+1,y,z,y>crown(z)?AIR:yard(Direction.WEST,12+var(new BlockPos(WOODS_END+1,y,z))));
+            for(int x=FENCE_X;x<=WOODS_END+1;x++)if(x>FENCE_X||y>4){set(l,b,x,y,NORTH,y>crown(x)?AIR:yard(Direction.SOUTH,12+var(new BlockPos(x,y,NORTH))));set(l,b,x,y,SOUTH-1,y>crown(x+40)?AIR:yard(Direction.NORTH,12+var(new BlockPos(x,y,SOUTH-1))));}}
+        // Boughs before them, down to different heights, and one block over the top of the paint wherever it ends.
+        var leaves=Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT,true);
+        for(int z=NORTH+1;z<SOUTH-1;z++)for(int y=low(z);y<=crown(z)+1;y++)set(l,b,WOODS_END,y,z,leaves);
+        for(int x=FENCE_X+1;x<WOODS_END;x++){
+            for(int y=low(x+80);y<=crown(x)+1;y++)Landscapes.leaf(l,b.offset(x,y,NORTH+1),leaves,F);
+            for(int y=low(x+120);y<=crown(x+40)+1;y++)Landscapes.leaf(l,b.offset(x,y,SOUTH-2),leaves,F);
+        }
     }
+    private static int low(int at){return 7+(int)(LakeHouseShore.drift(at,0,3,8592)*2.99);}
     /** Everything in its place for the evening: every group whole, the chairs empty, the crates stacked, the breach wall standing. */
     public static void put(ServerLevel l,BlockPos b){for(int g=0;g<GROUPS.size();g++)restore(l,b,g);
         // December 15: the coats back on the hook the guests emptied, and no jacket left on the floor from an evening before.

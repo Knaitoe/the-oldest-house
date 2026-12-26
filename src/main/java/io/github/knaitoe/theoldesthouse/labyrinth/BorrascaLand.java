@@ -181,10 +181,11 @@ public final class BorrascaLand {
     static void south(ServerLevel l,BlockPos b){
         for(int x=-44;x<=44;x++)for(int z=0;z<=SOUTH;z++){
             if(approach(x,z)||z==0&&Math.abs(x)<=7)continue;int h=south(x,z);
-            if(h<=0){if(z>=2){LiteraryRooms.box(l,b,x,-5,z,x,-2,z,Blocks.STONE);BuildBlocks.set(l,b.offset(x,-1,z),(hash(x,41,z)%4==0?Blocks.COARSE_DIRT:Blocks.GRASS_BLOCK).defaultBlockState(),F);}continue;}
+            if(h<=0){if(z>=2){LiteraryRooms.box(l,b,x,-5,z,x,-2,z,Blocks.STONE);BuildBlocks.set(l,b.offset(x,-1,z),(Landscapes.patch(x,z,.22,8410)?Blocks.COARSE_DIRT:Blocks.GRASS_BLOCK).defaultBlockState(),F);}continue;}
             LiteraryRooms.box(l,b,x,-5,z,x,h-3,z,Blocks.STONE);BuildBlocks.set(l,b.offset(x,h-2,z),rock(x,h-2,z),F);
+            int foot=h;for(var d:Direction.Plane.HORIZONTAL)foot=Math.min(foot,south(x+d.getStepX(),z+d.getStepZ()));face(l,b,x,z,foot,h-3);
             boolean level=h>=25&&south(x,z-1)>=25&&south(x-1,z)>=25&&south(x+1,z)>=25;
-            BuildBlocks.set(l,b.offset(x,h-1,z),level?(hash(x,42,z)%5==0?Blocks.COARSE_DIRT:Blocks.GRASS_BLOCK).defaultBlockState():rock(x,h-1,z),F);
+            BuildBlocks.set(l,b.offset(x,h-1,z),level?(Landscapes.patch(x,z,.18,8410)?Blocks.COARSE_DIRT:Blocks.GRASS_BLOCK).defaultBlockState():rock(x,h-1,z),F);
         }
         for(int gx=-40;gx<=40;gx+=6){int x=gx+hash(gx,43,0)%3-1,z=10+hash(gx,44,0)%3;if(south(x,z)<25||south(x,z-1)<25)continue;
             if(hash(gx,45,0)%10<3)pine(l,b,x,25,z,13+hash(gx,46,0)%5);else tallOak(l,b,x,25,z,11+hash(gx,47,0)%5,hash(gx,48,0)%4==0);}
@@ -218,10 +219,21 @@ public final class BorrascaLand {
         if(m>1.45)return Blocks.MOSS_BLOCK.defaultBlockState();
         if(m<-.75)return Blocks.COARSE_DIRT.defaultBlockState();
         if(m>.9&&z<-110)return Blocks.ROOTED_DIRT.defaultBlockState();
-        return (hash(x,1,z)%6==0?Blocks.COARSE_DIRT:Blocks.GRASS_BLOCK).defaultBlockState();
+        return (Landscapes.patch(x,z,.14,8412)?Blocks.COARSE_DIRT:Blocks.GRASS_BLOCK).defaultBlockState();
     }
-    /** 0.4.277: Ozark dolomite, grey and bedded, with white chert in it and moss on its shaded faces. */
-    static BlockState rock(int x,int y,int z){int k=hash(x,y,z)%20;return (k<9?Blocks.STONE:k<13?Blocks.ANDESITE:k<15?Blocks.COBBLESTONE:k<18?Blocks.MOSSY_COBBLESTONE:Blocks.DIORITE).defaultBlockState();}
+    /**
+     * 0.4.277: Ozark dolomite, gray and bedded, with white chert in it and moss on its shaded faces. 0.4.839: bedded in earnest: three blocks to a bed, each of
+     * one stone, the beds dipping and rising a little along a cliff; chert in thin white seams, and moss in patches where water comes out. It had been five kinds of stone
+     * mixed block by block.
+     */
+    static BlockState rock(int x,int y,int z){
+        if((LakeHouseShore.drift(x,z,4,8500)+LakeHouseShore.drift(x,y,4,8501)+LakeHouseShore.drift(z,y,4,8502))/3>.67)return Blocks.MOSSY_COBBLESTONE.defaultBlockState();
+        int course=(int)Math.floor(y+LakeHouseShore.drift(x,z,18,8496)*7),bed=Math.floorDiv(course,3);double kind=LakeHouseShore.chance(bed,3,8498);
+        boolean vein=kind>.7&&Math.floorMod(course,3)==0&&LakeHouseShore.drift(x+z,bed*9,5,8503)>.4;
+        return (vein?Blocks.DIORITE:kind<.45?Blocks.ANDESITE:Blocks.STONE).defaultBlockState();
+    }
+    /** The open face of a cliff, from the ground at its foot up to its top layers, in the beds of its rock. */
+    private static void face(ServerLevel l,BlockPos b,int x,int w,int foot,int top){for(int y=Math.max(0,foot);y<=top;y++)BuildBlocks.set(l,b.offset(x,y,w),rock(x,y,w),F);}
 
     /** The ground itself, every column but the front strip the station and the House's door stand on. */
     static void terrain(ServerLevel l,BlockPos b){
@@ -235,6 +247,7 @@ public final class BorrascaLand {
             var top=route==1?bed(x,w):route==2?BorrascaRooms.walked(x,w,near(WORLD_ROUTES[1],x,w)[0]<=.9?0:2):bank?earth(x,h,w):top(x,w<-74&&w>=BorrascaRooms.TOWN_END?-60:za(w),h-lift(w),steep);
             if(h<=0){if(h==0&&!top.is(Blocks.GRASS_BLOCK))BuildBlocks.set(l,b.offset(x,-1,w),top,F);stepAt(l,b,x,w,h,route);continue;}
             if(h>=3)LiteraryRooms.box(l,b,x,0,w,x,h-3,w,Blocks.STONE);
+            if(steep&&!bank){int foot=h;for(var d:Direction.Plane.HORIZONTAL)foot=Math.min(foot,groundAt(x+d.getStepX(),w+d.getStepZ()));face(l,b,x,w,foot,h-3);}
             if(h>=2)BuildBlocks.set(l,b.offset(x,h-2,w),steep&&!bank?rock(x,h-2,w):Blocks.DIRT.defaultBlockState(),F);
             BuildBlocks.set(l,b.offset(x,h-1,w),top,F);
             stepAt(l,b,x,w,h,route);
@@ -259,11 +272,11 @@ public final class BorrascaLand {
         }
     }
     /** The gully's bed: the chert gravel an Ozark creek leaves, grey and white, with ledges of its rock showing through. */
-    private static BlockState bed(int x,int z){int k=hash(x,8,z)%20;return (k<11?Blocks.GRAVEL:k<14?Blocks.STONE:k<16?Blocks.DIORITE:k<17?Blocks.MOSSY_COBBLESTONE:k<19?Blocks.COARSE_DIRT:Blocks.ANDESITE).defaultBlockState();}
+    private static BlockState bed(int x,int z){return Landscapes.patch(x,z,.25,8532)?rock(x,0,z):(Landscapes.patch(x,z,.12,8412)?Blocks.COARSE_DIRT:Blocks.GRAVEL).defaultBlockState();}
     /** Within a few blocks of the gully a steep face is its cut bank, earth with roots and the odd stone, not bare rock. */
     private static boolean gullyBank(int x,int z){return near(ROUTES[0],x,z)[0]<=ROUTES[0].half()+4.5;}
     /** 0.4.277: the cut bank is the Ozarks' red cherty clay under its roots. */
-    private static BlockState earth(int x,int y,int z){int k=hash(x,y,z)%12;return (k<4?Blocks.COARSE_DIRT:k<6?Blocks.ROOTED_DIRT:k<8?Blocks.TERRACOTTA:k<10?Blocks.DIRT:k<11?Blocks.MOSSY_COBBLESTONE:Blocks.PACKED_MUD).defaultBlockState();}
+    private static BlockState earth(int x,int y,int z){double k=LakeHouseShore.drift(2*x+z,3*y-2*z+x,6,8534);return (k<.34?Blocks.TERRACOTTA:k<.46?Blocks.DIRT:k<.62?Blocks.COARSE_DIRT:k<.76?Blocks.ROOTED_DIRT:Blocks.MOSSY_COBBLESTONE).defaultBlockState();}
     /**
      * Ferns along the top of the gully's banks. 0.4.826: set once everything else on the hill is laid, where nothing stands: laid with the
      * ground, a few were left on the trail's risers and the shelter's stone, and two were cut in half.
@@ -295,7 +308,7 @@ public final class BorrascaLand {
         for(int x=x0;x<=x1;x++){if(keepX!=null&&keepX.test(x))continue;for(int z=z0;z<=z1;z++)for(int y=y0;y<=y1;y++){
             if(!inside(x,y,z,cx,cy,cz,rx,ry,rz))continue;
             boolean capped=!inside(x,y+1,z,cx,cy,cz,rx,ry,rz);
-            var state=capped&&hash(x,y,z)%3==0?Blocks.MOSSY_COBBLESTONE.defaultBlockState():rock(x,y,z);
+            var state=capped&&Landscapes.patch(x,z,.33,8566)?Blocks.MOSSY_COBBLESTONE.defaultBlockState():rock(x,y,z);
             BuildBlocks.set(l,b.offset(x,y,z),state,F);
             if(capped&&hash(x,y+7,z)%4==0)BuildBlocks.set(l,b.offset(x,y+1,z),Blocks.MOSS_CARPET.defaultBlockState(),F);
             if(into!=null)into.add(ChunkPos.asLong(x,z));
@@ -349,7 +362,7 @@ public final class BorrascaLand {
         for(int x=-2;x<=40;x++)for(int z=-208;z<=-158;z++){
             var n=near(road,x,z);boolean bay=x>=BAY_X0&&x<=BAY_X1&&z>=BAY_Z0&&z<=BAY_Z1;if(n[0]>road.half()+.2&&!bay)continue;
             if(chebyshev(x,z,YARD_X0,YARD_Z0,YARD_X1,YARD_Z1)<=0)continue;if(x<=4&&z>=-163)continue; // the lane keeps its trail
-            double off=n[0];var s=bay?(hash(x,5,z)%3==0?Blocks.COARSE_DIRT:Blocks.GRAVEL):off>1.7?Blocks.COARSE_DIRT:off>.6?Blocks.GRAVEL:hash(x,6,z)%3==0?Blocks.GRASS_BLOCK:Blocks.COARSE_DIRT;
+            double off=n[0];var s=bay?(Landscapes.patch(x,z,.3,8414)?Blocks.COARSE_DIRT:Blocks.GRAVEL):off>1.7?Blocks.COARSE_DIRT:off>.6?Blocks.GRAVEL:Landscapes.patch(x,z,.4,8416)?Blocks.GRASS_BLOCK:Blocks.COARSE_DIRT;
             BuildBlocks.set(l,b.offset(x,11,z),s.defaultBlockState(),F);
         }
         // A low post, no step from its top to the wire's.
@@ -458,7 +471,7 @@ public final class BorrascaLand {
         int crown=Math.max(7,height-6);int[] radii={1,2,3,2,1,2,3,2,2,1};
         for(int k=0;k<radii.length&&crown+k<=height+1;k++){
             int r=radii[k],yy=y+crown+k;int ox=k>=5?hash(x,20,z)%3-1:0,oz=k>=5?hash(x,21,z)%3-1:0;
-            for(int dx=-r;dx<=r;dx++)for(int dz=-r;dz<=r;dz++){if(dx*dx+dz*dz>r*r+(r>1?1:0))continue;if(dx==0&&dz==0&&crown+k<height)continue;if(r>=2&&hash(x+dx,yy,z+dz)%4==0)continue;BuildBlocks.set(l,b.offset(x+dx+ox,yy,z+dz+oz),leaves(),F);}
+            for(int dx=-r;dx<=r;dx++)for(int dz=-r;dz<=r;dz++){if(dx*dx+dz*dz>r*r+(r>1?1:0))continue;if(dx==0&&dz==0&&crown+k<height)continue;if(r>=2&&hash(x+dx,yy,z+dz)%4==0)continue;Landscapes.leaf(l,b.offset(x+dx+ox,yy,z+dz+oz),leaves(),F);}
         }
     }
     /** 0.4.276: an oak: a short trunk and a rounded, broken crown. */
@@ -467,7 +480,7 @@ public final class BorrascaLand {
         double cy=y+height-.5,r=2.6;
         for(int dx=-3;dx<=3;dx++)for(int dz=-3;dz<=3;dz++)for(int dy=-2;dy<=2;dy++){
             double d=dx*dx/(r*r)+dz*dz/(r*r)+dy*dy/(2.0*2.0);if(d>1+.25*unit(x+dx,y+dy,z+dz))continue;if(dx==0&&dz==0&&dy<1)continue;if(hash(x+dx,y+dy+40,z+dz)%7==0)continue;
-            BuildBlocks.set(l,b.offset(x+dx,(int)Math.floor(cy)+dy,z+dz),Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true),F);
+            Landscapes.leaf(l,b.offset(x+dx,(int)Math.floor(cy)+dy,z+dz),Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true),F);
         }
     }
     /**
@@ -477,8 +490,8 @@ public final class BorrascaLand {
     static void cedar(ServerLevel l,BlockPos b,int x,int y,int z,int height){
         LiteraryRooms.box(l,b,x,y,z,x,y+height-2,z,Blocks.MANGROVE_LOG);
         for(int k=1;k<=height;k++){int r=k>=height-1?0:k>=height-3?1:(k%3==1&&k>1)?2:1;int yy=y+k;
-            for(int dx=-r;dx<=r;dx++)for(int dz=-r;dz<=r;dz++){if(dx*dx+dz*dz>r*r+(r==2?0:1))continue;if(dx==0&&dz==0&&k<=height-2)continue;if(r==2&&hash(x+dx,yy,z+dz)%3==0)continue;BuildBlocks.set(l,b.offset(x+dx,yy,z+dz),leaves(),F);}}
-        BuildBlocks.set(l,b.offset(x,y+height+1,z),leaves(),F);
+            for(int dx=-r;dx<=r;dx++)for(int dz=-r;dz<=r;dz++){if(dx*dx+dz*dz>r*r+(r==2?0:1))continue;if(dx==0&&dz==0&&k<=height-2)continue;if(r==2&&hash(x+dx,yy,z+dz)%3==0)continue;Landscapes.leaf(l,b.offset(x+dx,yy,z+dz),leaves(),F);}}
+        Landscapes.leaf(l,b.offset(x,y+height+1,z),leaves(),F);
     }
     /**
      * 0.4.277: a woods-grown oak or hickory: a long clean trunk (nothing to climb, nothing at eye level) and a broad, uneven crown from

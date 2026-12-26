@@ -161,8 +161,10 @@ public final class LastSeenSite {
         // Curbs along the paths' edges where they meet the grass.
         for(int z=PARK_N+1;z<=FRONT_N;z++)for(int x:new int[]{PATH_X-2,PATH_X+2})if(BuildBlocks.state(l,b.offset(x,-1,z)).is(Blocks.GRASS_BLOCK))set(l,b,x,-1,z,mat("curb"));
         for(int x=PARK_W+1;x<=PARK_E-1;x++)for(int z:new int[]{PATH_Z-2,PATH_Z+2})if(BuildBlocks.state(l,b.offset(x,-1,z)).is(Blocks.GRASS_BLOCK))set(l,b,x,-1,z,mat("curb"));
-        // A few worn patches in the grass where people cut across.
-        for(int i=0;i<40;i++){int x=PARK_W+2+rnd.nextInt(PARK_E-PARK_W-3),z=PARK_N+2+rnd.nextInt(FRONT_N-PARK_N-3);if(BuildBlocks.state(l,b.offset(x,-1,z)).is(Blocks.GRASS_BLOCK))set(l,b,x,-1,z,mat("earth"));}
+        // A few worn patches in the grass where people cut across. (0.4.839: patches; they had been forty single squares. The forty chances are still
+        // drawn: the trees and the houses draw theirs after them, from the same run.)
+        for(int i=0;i<80;i++)rnd.nextInt(i%2==0?PARK_E-PARK_W-3:FRONT_N-PARK_N-3);
+        for(int x=PARK_W+2;x<PARK_E-1;x++)for(int z=PARK_N+2;z<FRONT_N-1;z++)if(Landscapes.patch(x,z,.05,8426)&&BuildBlocks.state(l,b.offset(x,-1,z)).is(Blocks.GRASS_BLOCK))set(l,b,x,-1,z,mat("earth"));
     }
     /** The dry fountain: a ring of rim round a dry basin, and a plinth at the centre with its bowl on top. */
     static void fountain(ServerLevel l,BlockPos b){

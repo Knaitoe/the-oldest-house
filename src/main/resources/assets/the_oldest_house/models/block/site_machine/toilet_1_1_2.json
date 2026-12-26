@@ -1,0 +1,422 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "ambientocclusion": false,
+ "textures": {
+  "loo_wall": "the_oldest_house:block/site_machine/loo_wall",
+  "loo_roof": "the_oldest_house:block/site_machine/loo_roof",
+  "loo_post": "the_oldest_house:block/site_machine/loo_post",
+  "loo_base": "the_oldest_house:block/site_machine/loo_base",
+  "particle": "the_oldest_house:block/site_machine/loo_wall"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    10.0,
+    6.0,
+    10.0
+   ],
+   "faces": {
+    "south": {
+     "texture": "#loo_wall",
+     "uv": [
+      0,
+      10.0,
+      10.0,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#loo_wall",
+     "uv": [
+      6.0,
+      10.0,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#loo_roof",
+     "uv": [
+      0,
+      0,
+      10.0,
+      10.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    9.0,
+    0,
+    9.0
+   ],
+   "to": [
+    11.0,
+    6.0,
+    11.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#loo_post",
+     "uv": [
+      5.0,
+      10.0,
+      7.0,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#loo_post",
+     "uv": [
+      9.0,
+      10.0,
+      11.0,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#loo_post",
+     "uv": [
+      9.0,
+      10.0,
+      11.0,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#loo_post",
+     "uv": [
+      5.0,
+      10.0,
+      7.0,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#loo_post",
+     "uv": [
+      9.0,
+      9.0,
+      11.0,
+      11.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    6.0,
+    0
+   ],
+   "to": [
+    11.0,
+    8.0,
+    11.5
+   ],
+   "faces": {
+    "south": {
+     "texture": "#loo_roof",
+     "uv": [
+      0,
+      8.0,
+      11.0,
+      10.0
+     ]
+    },
+    "east": {
+     "texture": "#loo_roof",
+     "uv": [
+      4.5,
+      8.0,
+      16,
+      10.0
+     ]
+    },
+    "up": {
+     "texture": "#loo_roof",
+     "uv": [
+      0,
+      0,
+      11.0,
+      11.5
+     ]
+    },
+    "down": {
+     "texture": "#loo_roof",
+     "uv": [
+      0,
+      4.5,
+      11.0,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    8.0,
+    0
+   ],
+   "to": [
+    9.0,
+    10.0,
+    9.0
+   ],
+   "faces": {
+    "south": {
+     "texture": "#loo_roof",
+     "uv": [
+      0,
+      6.0,
+      9.0,
+      8.0
+     ]
+    },
+    "east": {
+     "texture": "#loo_roof",
+     "uv": [
+      7.0,
+      6.0,
+      16,
+      8.0
+     ]
+    },
+    "up": {
+     "texture": "#loo_roof",
+     "uv": [
+      0,
+      0,
+      9.0,
+      9.0
+     ]
+    },
+    "down": {
+     "texture": "#loo_roof",
+     "uv": [
+      0,
+      7.0,
+      9.0,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.0,
+    0,
+    10.0
+   ],
+   "to": [
+    8.0,
+    15.0,
+    12.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#loo_post",
+     "uv": [
+      8.0,
+      1.0,
+      10.0,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#loo_post",
+     "uv": [
+      6.0,
+      1.0,
+      8.0,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#loo_post",
+     "uv": [
+      10.0,
+      1.0,
+      12.0,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#loo_post",
+     "uv": [
+      4.0,
+      1.0,
+      6.0,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#loo_post",
+     "uv": [
+      6.0,
+      10.0,
+      8.0,
+      12.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    5.0,
+    15.0,
+    9.5
+   ],
+   "to": [
+    9.0,
+    16.0,
+    12.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#loo_base",
+     "uv": [
+      7.0,
+      0.0,
+      11.0,
+      1.0
+     ]
+    },
+    "south": {
+     "texture": "#loo_base",
+     "uv": [
+      5.0,
+      0.0,
+      9.0,
+      1.0
+     ]
+    },
+    "west": {
+     "texture": "#loo_base",
+     "uv": [
+      9.5,
+      0.0,
+      12.5,
+      1.0
+     ]
+    },
+    "east": {
+     "texture": "#loo_base",
+     "uv": [
+      3.5,
+      0.0,
+      6.5,
+      1.0
+     ]
+    },
+    "up": {
+     "texture": "#loo_base",
+     "uv": [
+      5.0,
+      9.5,
+      9.0,
+      12.5
+     ]
+    },
+    "down": {
+     "texture": "#loo_base",
+     "uv": [
+      5.0,
+      3.5,
+      9.0,
+      6.5
+     ]
+    }
+   }
+  },
+  {
+   "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+   "from": [
+    9.0,
+    6.0,
+    9.0
+   ],
+   "to": [
+    11.0,
+    6.02,
+    11.0
+   ],
+   "faces": {
+    "up": {
+     "texture": "#loo_post",
+     "uv": [
+      9.0,
+      9.0,
+      11.0,
+      11.0
+     ]
+    },
+    "south": {
+     "texture": "#loo_post",
+     "uv": [
+      9,
+      10.02,
+      11,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+   "from": [
+    9,
+    6,
+    10
+   ],
+   "to": [
+    9,
+    6.02,
+    11
+   ],
+   "faces": {
+    "west": {
+     "texture": "#loo_post",
+     "uv": [
+      10,
+      10.02,
+      11,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+   "from": [
+    10,
+    6,
+    9
+   ],
+   "to": [
+    11,
+    6.02,
+    9
+   ],
+   "faces": {
+    "north": {
+     "texture": "#loo_post",
+     "uv": [
+      5,
+      10.02,
+      6,
+      10
+     ]
+    }
+   }
+  }
+ ]
+}

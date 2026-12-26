@@ -568,8 +568,10 @@ public final class ScenePolish {
             if (distance >= 2 && hash < 11 && !top.is(Blocks.SAND)) spruce(level, base.offset(x, surface + 1, z), 6 + hash % 5, leaves);
             else if (distance >= 1 && hash > 80 && top.is(Blocks.GRASS_BLOCK))
                 level.setBlock(base.offset(x, surface + 1, z), (hash % 2 == 0 ? Blocks.FERN : Blocks.SHORT_GRASS).defaultBlockState(), FLAGS);
-            else if (snowy && level.getBlockState(base.offset(x, surface + 1, z)).isAir() && hash % 3 == 0)
-                level.setBlock(base.offset(x, surface + 1, z), Blocks.SNOW.defaultBlockState(), FLAGS);
+            else if (snowy && level.getBlockState(base.offset(x, surface + 1, z)).isAir()) {
+                int deep = Landscapes.snow(x, z, .3, 3, 8564);
+                if (deep > 0) level.setBlock(base.offset(x, surface + 1, z), Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, deep), FLAGS);
+            }
         }
     }
 

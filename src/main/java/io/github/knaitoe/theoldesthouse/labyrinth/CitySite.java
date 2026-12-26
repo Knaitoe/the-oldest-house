@@ -200,15 +200,26 @@ public final class CitySite {
         {-44,-189,58,6},{-22,-188,60,6},{0,-189,60,6},{22,-188,60,6},{44,-189,58,6}};
     /** A little unevenness to the rock, from a fixed seed. */
     private static int rough(int x,int z){long h=(x*734287L)^(z*912271L)^0x5DEECE66DL;h^=h>>>13;h*=0x9E3779B97F4A7C15L;return (int)((h>>>58)&3);}
+    /**
+     * How far in from the foot of the rock round the camp a square lies, to its sides and behind the hut; nothing on the ice. 0.4.839: the rock had
+     * gone up on three sides in the same straight steps of three blocks, a line of snow along the top of each.
+     */
+    private static int crags(int x,int z){
+        int ax=Math.abs(x),side=ax-CAMP_HALF+(LakeHouseShore.drift(x<0?0:7,z,5,8570)>.52?1:0);
+        return Math.max(side,ax<7?0:z+4+(LakeHouseShore.drift(x,0,5,8572)>.52?1:0));
+    }
+    /** The mountain's own rock: slate, with paler stone running through it. */
+    static BlockState rock(int x,int y,int z){return LakeHouseShore.drift(2*x+z,3*y-2*z+x,6,8576)<.62?ROCK:Blocks.TUFF.defaultBlockState();}
     /** The top of the ground at a cell, and whether it is a mountainside rather than somewhere people walk; MIN_VALUE where the pit is. */
     static int ground(int x,int z){
         int ax=Math.abs(x);
-        if(z>=CAMP_N){int t=ax<=CAMP_HALF?-1:Math.min(52,-1+(ax-CAMP_HALF)*3);if(z>=-3&&ax>=7)t=Math.max(t,-1+(z+4)*3);return t;}
+        // Nowhere less than two blocks up from the ice: nothing anybody gets up.
+        if(z>=CAMP_N){int in=crags(x,z);return in<=0?-1:Math.max(1,Math.min(52,3*in-1+(int)Math.round(13*(LakeHouseShore.drift(x,z,4,8568)-.46))));}
         if(z>=DESCENT_N){int s=stand(z);if(ax<=PATH)return s-1;if(ax<=6)return s+1+(ax-PATH)*2;return Math.min(54,s+8+(int)((ax-6)*1.5)+rough(x,z));}
         if(z>=BASIN_N){if(cheb(x,z)<=RIM+1)return Integer.MIN_VALUE;return ax<=BASIN_HALF?-1:Math.min(56,-1+(ax-BASIN_HALF)*4+rough(x,z));}
         return Math.min(58,-1+(BASIN_N-z)*7+rough(x,z));
     }
-    static boolean walked(int x,int z){int ax=Math.abs(x);if(z>=CAMP_N)return ax<=CAMP_HALF&&!(z>=-3&&ax>=7);if(z>=DESCENT_N)return ax<=PATH;if(z>=BASIN_N)return ax<=BASIN_HALF;return false;}
+    static boolean walked(int x,int z){int ax=Math.abs(x);if(z>=CAMP_N)return crags(x,z)<=0;if(z>=DESCENT_N)return ax<=PATH;if(z>=BASIN_N)return ax<=BASIN_HALF;return false;}
     static void terrain(ServerLevel l,BlockPos b){
         int w=EAST-WEST+1,dz=-NORTH+1;int[][] top=new int[w][dz];boolean[][] stepped=new boolean[w][dz];
         for(int x=WEST;x<=EAST;x++)for(int z=NORTH;z<=0;z++){
@@ -228,9 +239,13 @@ public final class CitySite {
             BlockState under=stepped[x-WEST][-z]?basalt:ROCK,surface;
             if(stepped[x-WEST][-z])surface=(t%4==2)?fives:basalt;
             else if(z<DESCENT_N&&z>=BASIN_N&&Math.abs(x)<=BASIN_HALF)surface=basalt;
-            else if(flat||z>=CAMP_N&&Math.abs(x)<=CAMP_HALF)surface=rough(x,z)==0&&((x*7+z*3)&3)==0&&z>=CAMP_N&&Math.abs(x)>8?ice:snow;
-            else surface=ROCK;
-            box(l,b,x,from,z,x,t-1,z,under);set(l,b,x,t,z,surface);
+            else if(z>=CAMP_N&&t>-1)surface=rock(x,t,z);
+            else if(flat||z>=CAMP_N&&Math.abs(x)<=CAMP_HALF)surface=z>=CAMP_N&&Math.abs(x)>8&&Landscapes.patch(x,z,.12,8510)?ice:snow; // 0.4.839: blown bare in patches; it had been every fourth square
+            else surface=rock(x,t,z);
+            if(under==ROCK&&z>=DESCENT_N)for(int y=from;y<t;y++)set(l,b,x,y,z,rock(x,y,z));else box(l,b,x,from,z,x,t-1,z,under);
+            set(l,b,x,t,z,surface);
+            // Snow on the crags' ledges, thin and in drifts: a whole block of it on every step had stood in the rock like a white tile.
+            if(z>=CAMP_N&&t>-1){int deep=Landscapes.snow(x,z,.6,3,8574);if(deep>0)set(l,b,x,t+1,z,Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS,deep));}
         }
     }
 
@@ -399,14 +414,12 @@ public final class CitySite {
         for(var at:LAMPS)if(at.getY()==FLOOR+1)set(l,b,at.below(),Blocks.SPRUCE_FENCE.defaultBlockState());
     }
     static void murals(ServerLevel l,BlockPos b){for(var m:MURALS)for(int i=0;i<m.cells.size();i++)set(l,b,m.cells.get(i),CityMural.of(m.index,m.parts.get(i),m.facing));}
-    /** Snow blown into the corners of the plaza and the camp, from a fixed seed. */
+    /** Snow blown across the plaza and the camp, in drifts. (0.4.839; it had lain in seven hundred squares strewn from a fixed seed.) */
     static void drifts(ServerLevel l,BlockPos b){
-        var rnd=new Random(94097);
-        for(int i=0;i<700;i++){
-            int x=rnd.nextInt(2*BASIN_HALF-3)-BASIN_HALF+2,z=BASIN_N+1+rnd.nextInt(DESCENT_N-BASIN_N-2);
+        for(int x=-BASIN_HALF+2;x<=BASIN_HALF-2;x++)for(int z=BASIN_N+1;z<DESCENT_N-1;z++){
             if(cheb(x,z)<=RIM+2||inTower(x,z)||Math.abs(x)<=2)continue;
             int ring=cheb(x,z);if(ring==24||ring==31)continue;
-            set(l,b,x,0,z,Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS,1+rnd.nextInt(2)));
+            int deep=Landscapes.snow(x,z,.25,3,8542);if(deep>0)set(l,b,x,0,z,Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS,deep));
         }
     }
 

@@ -1,0 +1,135 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "ambientocclusion": false,
+ "textures": {
+  "concrete_in": "the_oldest_house:block/site_machine/concrete_in",
+  "concrete": "the_oldest_house:block/site_machine/concrete",
+  "particle": "the_oldest_house:block/site_machine/concrete"
+ },
+ "elements": [
+  {
+   "from": [
+    6.0,
+    0,
+    0
+   ],
+   "to": [
+    11.5,
+    2.0,
+    16
+   ],
+   "faces": {
+    "west": {
+     "texture": "#concrete_in",
+     "uv": [
+      0,
+      14.0,
+      16,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#concrete",
+     "uv": [
+      0,
+      14.0,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#concrete",
+     "uv": [
+      6.0,
+      0,
+      11.5,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    2.0,
+    0
+   ],
+   "to": [
+    9.0,
+    5.0,
+    16
+   ],
+   "faces": {
+    "east": {
+     "texture": "#concrete",
+     "uv": [
+      0,
+      11.0,
+      16,
+      14.0
+     ]
+    },
+    "up": {
+     "texture": "#concrete",
+     "uv": [
+      0,
+      0,
+      9.0,
+      16
+     ]
+    },
+    "down": {
+     "texture": "#concrete_in",
+     "uv": [
+      0,
+      0,
+      9.0,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    5.0,
+    0
+   ],
+   "to": [
+    4.5,
+    6.5,
+    16
+   ],
+   "faces": {
+    "east": {
+     "texture": "#concrete",
+     "uv": [
+      0,
+      9.5,
+      16,
+      11.0
+     ]
+    },
+    "up": {
+     "texture": "#concrete",
+     "uv": [
+      0,
+      0,
+      4.5,
+      16
+     ]
+    },
+    "down": {
+     "texture": "#concrete_in",
+     "uv": [
+      0,
+      0,
+      4.5,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}

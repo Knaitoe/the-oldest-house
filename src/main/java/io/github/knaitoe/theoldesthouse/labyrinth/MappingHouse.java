@@ -116,7 +116,7 @@ public final class MappingHouse {
         // 0.4.838: worn bare in patches; counted off by the column it had been striped with dirt from end to end.
         for (int x = -22; x <= 22; x++) for (int z = -79; z <= -1; z++) {
             double bare = LakeHouseShore.drift(x, z, 5, 5501);
-            set(l, b, x, -1, z, bare > .7 ? Blocks.COARSE_DIRT : bare > .64 ? Blocks.ROOTED_DIRT : Blocks.GRASS_BLOCK);
+            set(l, b, x, -1, z, bare > .66 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK);
             int h = LakeHouseShore.hash(x, z, 5502) % 11;
             if (h == 5 && Math.abs(x) > 12 && bare <= .64) set(l, b, x, 0, z, Blocks.SHORT_GRASS);
             if (h == 7 && (Math.abs(x) > 15 || z < -40)) set(l, b, x, 0, z, Blocks.DEAD_BUSH);
