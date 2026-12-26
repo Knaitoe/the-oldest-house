@@ -29,6 +29,12 @@ public final class DeerRoadClient {
     @SubscribeEvent public static void music(PlaySoundEvent e){if(onRoad()&&e.getSound()!=null&&e.getSound().getSource()==SoundSource.MUSIC)e.setSound(null);}
     @SubscribeEvent public static void fog(ViewportEvent.ComputeFogColor e){if(onRoad()){e.setRed(.02F);e.setGreen(.025F);e.setBlue(.035F);}}
     @SubscribeEvent public static void fog(ViewportEvent.RenderFog e){if(onRoad()&&e.getMode()==FogRenderer.FogMode.FOG_TERRAIN){e.setNearPlaneDistance(6);e.setFarPlaneDistance(44);e.setCanceled(true);}}
+    /** How high the rain reaches down at a column, for whoever rides in the moving car: its roof is drawn and not built, and the rain had come through it onto the seats (0.4.839). */
+    public static int underTheRain(int ground,int x,int z){
+        var mc=Minecraft.getInstance();if(mc.player==null||!(mc.player.getVehicle() instanceof DeerRoadSeat seat))return ground;
+        var s=seat.scene();if(s==null)return ground;var b=s.base();
+        return s.roofed(x+.5-b.getX(),z+.5-b.getZ(),s.frameFraction(mc.getTimer().getGameTimeDeltaPartialTick(false)))?Math.max(ground,b.getY()+3):ground;
+    }
     @SubscribeEvent public static void frame(RenderFrameEvent.Pre ignored){
         var mc=Minecraft.getInstance();if(mc.player==null||!(mc.player.getVehicle() instanceof DeerRoadSeat seat))return;
         var s=seat.scene();if(s==null||s.car!=DeerRoadScene.DRIVE&&s.car!=DeerRoadScene.SKID)return;

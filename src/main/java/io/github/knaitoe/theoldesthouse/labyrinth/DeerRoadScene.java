@@ -51,6 +51,11 @@ public final class DeerRoadScene extends BlockEntity {
     public Vec3 carCentre(){return Vec3.atLowerCornerOf(base()).add(carX,0,carZ);}
     public boolean open(int door){return (doors&(1<<door))!=0;}
     public boolean stopped(){return car==STOPPED;}
+    /** Whether the roof of the moving car is over a point of the road (relative to the base), at a fraction of the last update. The standing car is of blocks, and the rain falls on those by itself. */
+    public boolean roofed(double x,double z,float f){
+        if(car!=DRIVE&&car!=SKID)return false;
+        return DeerCarMesh.roofed(new Vec3(x-net.minecraft.util.Mth.lerp(f,pCarX,carX),0,z-net.minecraft.util.Mth.lerp(f,pCarZ,carZ)).yRot(net.minecraft.util.Mth.lerp(f,pCarYaw,carYaw)*net.minecraft.util.Mth.DEG_TO_RAD));
+    }
     /** Where a rider steps out: by the driver's door if it is open, else out of the passenger's side. */
     public Vec3 dismount(int slot){
         var c=carCentre();

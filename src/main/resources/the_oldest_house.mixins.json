@@ -41,7 +41,8 @@
     "ViewAreaAccess",
     "ChatLinesAccess",
     "PeopleLightsBedMixin",
-    "LateLightMixin"
+    "LateLightMixin",
+    "CarRainMixin"
   ],
   "injectors": {
     "defaultRequire": 1

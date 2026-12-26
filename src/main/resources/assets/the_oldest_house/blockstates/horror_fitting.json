@@ -1199,6 +1199,246 @@
     "facing=west,kind=stub,stage=3": {
       "model": "the_oldest_house:block/horror/stub",
       "y": 270
+    },
+    "facing=north,kind=frame,stage=0": {
+      "model": "the_oldest_house:block/horror/frame_0"
+    },
+    "facing=north,kind=frame,stage=1": {
+      "model": "the_oldest_house:block/horror/frame_1"
+    },
+    "facing=north,kind=frame,stage=2": {
+      "model": "the_oldest_house:block/horror/frame_2"
+    },
+    "facing=north,kind=frame,stage=3": {
+      "model": "the_oldest_house:block/horror/frame_0"
+    },
+    "facing=east,kind=frame,stage=0": {
+      "model": "the_oldest_house:block/horror/frame_0",
+      "y": 90
+    },
+    "facing=east,kind=frame,stage=1": {
+      "model": "the_oldest_house:block/horror/frame_1",
+      "y": 90
+    },
+    "facing=east,kind=frame,stage=2": {
+      "model": "the_oldest_house:block/horror/frame_2",
+      "y": 90
+    },
+    "facing=east,kind=frame,stage=3": {
+      "model": "the_oldest_house:block/horror/frame_0",
+      "y": 90
+    },
+    "facing=south,kind=frame,stage=0": {
+      "model": "the_oldest_house:block/horror/frame_0",
+      "y": 180
+    },
+    "facing=south,kind=frame,stage=1": {
+      "model": "the_oldest_house:block/horror/frame_1",
+      "y": 180
+    },
+    "facing=south,kind=frame,stage=2": {
+      "model": "the_oldest_house:block/horror/frame_2",
+      "y": 180
+    },
+    "facing=south,kind=frame,stage=3": {
+      "model": "the_oldest_house:block/horror/frame_0",
+      "y": 180
+    },
+    "facing=west,kind=frame,stage=0": {
+      "model": "the_oldest_house:block/horror/frame_0",
+      "y": 270
+    },
+    "facing=west,kind=frame,stage=1": {
+      "model": "the_oldest_house:block/horror/frame_1",
+      "y": 270
+    },
+    "facing=west,kind=frame,stage=2": {
+      "model": "the_oldest_house:block/horror/frame_2",
+      "y": 270
+    },
+    "facing=west,kind=frame,stage=3": {
+      "model": "the_oldest_house:block/horror/frame_0",
+      "y": 270
+    },
+    "facing=north,kind=line,stage=0": {
+      "model": "the_oldest_house:block/horror/line"
+    },
+    "facing=north,kind=line,stage=1": {
+      "model": "the_oldest_house:block/horror/line"
+    },
+    "facing=north,kind=line,stage=2": {
+      "model": "the_oldest_house:block/horror/line"
+    },
+    "facing=north,kind=line,stage=3": {
+      "model": "the_oldest_house:block/horror/line"
+    },
+    "facing=east,kind=line,stage=0": {
+      "model": "the_oldest_house:block/horror/line",
+      "y": 90
+    },
+    "facing=east,kind=line,stage=1": {
+      "model": "the_oldest_house:block/horror/line",
+      "y": 90
+    },
+    "facing=east,kind=line,stage=2": {
+      "model": "the_oldest_house:block/horror/line",
+      "y": 90
+    },
+    "facing=east,kind=line,stage=3": {
+      "model": "the_oldest_house:block/horror/line",
+      "y": 90
+    },
+    "facing=south,kind=line,stage=0": {
+      "model": "the_oldest_house:block/horror/line",
+      "y": 180
+    },
+    "facing=south,kind=line,stage=1": {
+      "model": "the_oldest_house:block/horror/line",
+      "y": 180
+    },
+    "facing=south,kind=line,stage=2": {
+      "model": "the_oldest_house:block/horror/line",
+      "y": 180
+    },
+    "facing=south,kind=line,stage=3": {
+      "model": "the_oldest_house:block/horror/line",
+      "y": 180
+    },
+    "facing=west,kind=line,stage=0": {
+      "model": "the_oldest_house:block/horror/line",
+      "y": 270
+    },
+    "facing=west,kind=line,stage=1": {
+      "model": "the_oldest_house:block/horror/line",
+      "y": 270
+    },
+    "facing=west,kind=line,stage=2": {
+      "model": "the_oldest_house:block/horror/line",
+      "y": 270
+    },
+    "facing=west,kind=line,stage=3": {
+      "model": "the_oldest_house:block/horror/line",
+      "y": 270
+    },
+    "facing=north,kind=dark,stage=0": {
+      "model": "the_oldest_house:block/horror/dark"
+    },
+    "facing=north,kind=dark,stage=1": {
+      "model": "the_oldest_house:block/horror/dark"
+    },
+    "facing=north,kind=dark,stage=2": {
+      "model": "the_oldest_house:block/horror/dark"
+    },
+    "facing=north,kind=dark,stage=3": {
+      "model": "the_oldest_house:block/horror/dark"
+    },
+    "facing=east,kind=dark,stage=0": {
+      "model": "the_oldest_house:block/horror/dark",
+      "y": 90
+    },
+    "facing=east,kind=dark,stage=1": {
+      "model": "the_oldest_house:block/horror/dark",
+      "y": 90
+    },
+    "facing=east,kind=dark,stage=2": {
+      "model": "the_oldest_house:block/horror/dark",
+      "y": 90
+    },
+    "facing=east,kind=dark,stage=3": {
+      "model": "the_oldest_house:block/horror/dark",
+      "y": 90
+    },
+    "facing=south,kind=dark,stage=0": {
+      "model": "the_oldest_house:block/horror/dark",
+      "y": 180
+    },
+    "facing=south,kind=dark,stage=1": {
+      "model": "the_oldest_house:block/horror/dark",
+      "y": 180
+    },
+    "facing=south,kind=dark,stage=2": {
+      "model": "the_oldest_house:block/horror/dark",
+      "y": 180
+    },
+    "facing=south,kind=dark,stage=3": {
+      "model": "the_oldest_house:block/horror/dark",
+      "y": 180
+    },
+    "facing=west,kind=dark,stage=0": {
+      "model": "the_oldest_house:block/horror/dark",
+      "y": 270
+    },
+    "facing=west,kind=dark,stage=1": {
+      "model": "the_oldest_house:block/horror/dark",
+      "y": 270
+    },
+    "facing=west,kind=dark,stage=2": {
+      "model": "the_oldest_house:block/horror/dark",
+      "y": 270
+    },
+    "facing=west,kind=dark,stage=3": {
+      "model": "the_oldest_house:block/horror/dark",
+      "y": 270
+    },
+    "facing=north,kind=glow,stage=0": {
+      "model": "the_oldest_house:block/horror/glow"
+    },
+    "facing=north,kind=glow,stage=1": {
+      "model": "the_oldest_house:block/horror/glow"
+    },
+    "facing=north,kind=glow,stage=2": {
+      "model": "the_oldest_house:block/horror/glow"
+    },
+    "facing=north,kind=glow,stage=3": {
+      "model": "the_oldest_house:block/horror/glow"
+    },
+    "facing=east,kind=glow,stage=0": {
+      "model": "the_oldest_house:block/horror/glow",
+      "y": 90
+    },
+    "facing=east,kind=glow,stage=1": {
+      "model": "the_oldest_house:block/horror/glow",
+      "y": 90
+    },
+    "facing=east,kind=glow,stage=2": {
+      "model": "the_oldest_house:block/horror/glow",
+      "y": 90
+    },
+    "facing=east,kind=glow,stage=3": {
+      "model": "the_oldest_house:block/horror/glow",
+      "y": 90
+    },
+    "facing=south,kind=glow,stage=0": {
+      "model": "the_oldest_house:block/horror/glow",
+      "y": 180
+    },
+    "facing=south,kind=glow,stage=1": {
+      "model": "the_oldest_house:block/horror/glow",
+      "y": 180
+    },
+    "facing=south,kind=glow,stage=2": {
+      "model": "the_oldest_house:block/horror/glow",
+      "y": 180
+    },
+    "facing=south,kind=glow,stage=3": {
+      "model": "the_oldest_house:block/horror/glow",
+      "y": 180
+    },
+    "facing=west,kind=glow,stage=0": {
+      "model": "the_oldest_house:block/horror/glow",
+      "y": 270
+    },
+    "facing=west,kind=glow,stage=1": {
+      "model": "the_oldest_house:block/horror/glow",
+      "y": 270
+    },
+    "facing=west,kind=glow,stage=2": {
+      "model": "the_oldest_house:block/horror/glow",
+      "y": 270
+    },
+    "facing=west,kind=glow,stage=3": {
+      "model": "the_oldest_house:block/horror/glow",
+      "y": 270
     }
   }
 }

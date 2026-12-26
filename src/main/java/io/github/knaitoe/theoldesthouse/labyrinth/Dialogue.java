@@ -50,6 +50,9 @@ public final class Dialogue {
      * the game's line came a tick later and wrote over it.
      */
     public static boolean waits(String coming,boolean ofTheHouse,int left){return ofTheHouse&&left>20&&GET_UP.equals(coming);}
+    /** 0.4.839: and whether it waits until it is true: nobody gets out of the moving car on the deer road, or off Tilly's place while June leads her. */
+    public static boolean waits(String coming,net.minecraft.world.entity.@org.jetbrains.annotations.Nullable Entity under){return GET_UP.equals(coming)&&holds(under);}
+    private static boolean holds(net.minecraft.world.entity.@org.jetbrains.annotations.Nullable Entity under){return under instanceof DeerRoadSeat seat?seat.moving():under instanceof LiteraryActor who&&who.pellStandIn();}
 
     /**
      * 0.4.830: how far over the bottom of the screen the line over the hotbar stands. The chat's lines pile up from the lower left corner, and from the

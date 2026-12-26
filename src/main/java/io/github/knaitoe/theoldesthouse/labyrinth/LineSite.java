@@ -13,14 +13,14 @@ import net.minecraft.world.phys.Vec3;
  * the dark: forty-nine wide, eighty deep, six high, with thick columns standing about in it. A line is tied to the doorframe and runs
  * off into the black at hand height, winding between the columns, to an explorer's pack at the far end.
  *
- * <p>Relative to the base: the hall x -1 to 1, z 0 to -6; the frame at z -7; the space x -24 to 24, z -8 to -88, y 0 to 5; the pack
+ * <p>Relative to the base: the hall x -1 to 1, z 0 to -6; the frame at z -7, and the dark across the end of the hall at z -8; the space x -24 to 24, z -8 to -88, y 0 to 5; the pack
  * at the end of the line, the way on in the far wall behind it.
  */
 public final class LineSite {
     private LineSite(){}
     public static final int HALL_END=-6,FRAME_Z=-7,NEAR_Z=-8,FAR_Z=-88,SIDE=24,HIGH=6;
-    /** The tag tied to the line where it is knotted round the doorframe (the source). */
-    public static final BlockPos TAG=new BlockPos(1,1,FRAME_Z);
+    /** The tag tied to the line where it is knotted round the doorframe (the source), and the line's first length, going off from the knot. */
+    public static final BlockPos TAG=new BlockPos(1,1,FRAME_Z),ROPE=TAG.north();
     /** The pack at the end of the line, and the tape recorder beside it (the account). */
     public static final BlockPos PACK=new BlockPos(-3,0,-85),RECORDER=new BlockPos(-2,0,-85);
     public static final BlockPos ONWARD=new BlockPos(-3,0,FAR_Z-1);
@@ -65,6 +65,7 @@ public final class LineSite {
         return nearest(new Vec3(x+.5,HAND,z+.5))[1]>=3.2;
     }
 
+    private static net.minecraft.world.level.block.state.BlockState frame(int side,int stage){return HorrorBlock.of(HorrorBlock.Kind.FRAME,side<0?Direction.EAST:Direction.WEST,stage);}
     public static void build(ServerLevel l,BlockPos b){
         BuildBlocks.box(l,b.offset(-SIDE-1,-1,FAR_Z-1),b.offset(SIDE+1,HIGH,0),ash(),F);
         for(int z=FRAME_Z;z<=0;z++)for(int x=-1;x<=1;x++){BuildBlocks.set(l,b.offset(x,-1,z),floor(),F);BuildBlocks.set(l,b.offset(x,3,z),ceiling(),F);for(int y=0;y<3;y++)BuildBlocks.set(l,b.offset(x,y,z),Blocks.AIR.defaultBlockState(),F);}
@@ -72,6 +73,16 @@ public final class LineSite {
             BuildBlocks.set(l,b.offset(x,-1,z),floor(),F);BuildBlocks.set(l,b.offset(x,HIGH,z),ceiling(),F);
             boolean c=column(x,z);for(int y=0;y<HIGH;y++)BuildBlocks.set(l,b.offset(x,y,z),c?ash():Blocks.AIR.defaultBlockState(),F);
         }
+        // 0.4.839: the doorframe the words had always told of, the line knotted round its right-hand post, and past it nothing to see at all: the hall
+        // runs on for one block, and the dark hangs across its end. From the hall one had made out the floor and the columns a long way off.
+        for(int side:new int[]{-1,1}){
+            for(int y=0;y<2;y++)BuildBlocks.set(l,b.offset(side,y,FRAME_Z),frame(side,0),F);
+            BuildBlocks.set(l,b.offset(side,2,FRAME_Z),frame(side,1),F);
+            for(int y=0;y<=3;y++)BuildBlocks.set(l,b.offset(side*2,y,NEAR_Z),ash(),F);
+        }
+        BuildBlocks.set(l,b.offset(0,2,FRAME_Z),frame(1,2),F);
+        for(int x=-1;x<=1;x++){BuildBlocks.set(l,b.offset(x,3,NEAR_Z),ash(),F);for(int y=0;y<=2;y++)BuildBlocks.set(l,b.offset(x,y,NEAR_Z),HorrorBlock.of(HorrorBlock.Kind.DARK,Direction.WEST),F);}
+        BuildBlocks.set(l,b.offset(ROPE),HorrorBlock.of(HorrorBlock.Kind.LINE,Direction.WEST),F);
         BuildBlocks.set(l,b.offset(TAG),HorrorBlock.of(HorrorBlock.Kind.TAG,Direction.WEST),F);
         BuildBlocks.set(l,b.offset(PACK),HorrorBlock.of(HorrorBlock.Kind.PACK,Direction.SOUTH),F);
         BuildBlocks.set(l,b.offset(RECORDER),HorrorBlock.of(HorrorBlock.Kind.RECORDER,Direction.SOUTH),F);

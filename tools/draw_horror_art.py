@@ -8,12 +8,12 @@ crayons worn to stubs, and a small handprint (only ever shown to one reader, on 
 
 The storeroom (0.4.210): grey steel shelving, bare or holding the black ink, the needles in their sterile packs, or a thing with a
 paper tag; the bulb on its pull chain (out, lit, and its chain swung one way and the other); the list in the reader's hand;
-cardboard boxes; and the footnote page.
+cardboard boxes; the footnote page; and the light under its shut door (0.4.839).
 
 The stillness (0.4.211): a surveyor's log page nailed to the wall; a count scratched into the floor dust in rows of five; and a
 cloven print pressed into the dust where something stood.
 
-The line (0.4.212): a luggage tag knotted onto the line at the doorframe; an explorer's canvas pack; and a cassette tape recorder.
+The line (0.4.212): a luggage tag knotted onto the line at the doorframe, the frame's timbers and the dark past it (0.4.839); an explorer's canvas pack; and a cassette tape recorder.
 
 Your own light (0.4.213): words scratched into the ash wall; and the stub of a torch burnt down to nothing.
 
@@ -319,17 +319,47 @@ def hoof():
 
 # ------------------------------------------------------------------------------------------------ the line
 def tag():
-    """A manila luggage tag with a reinforced hole and string, small pencil writing on it."""
+    """A manila luggage tag: its string, its corners cut off, a reinforced hole, small pencil writing. Six wide, nine high with the string."""
     im = new(None)
-    for y in range(3, 15):
-        for x in range(4, 12):
-            if not (y == 3 and x in (4, 11)):
-                put(im, x, y, '#cfb47c')
-    put(im, 7, 5, '#8a7348'); put(im, 8, 5, '#8a7348')
-    for y in (8, 10, 12):
-        line(im, 5, y, 10, y, '#55504a', 200)
-    for y in range(0, 5):
-        put(im, 8 if y % 2 else 7, y, '#e8e6e0')
+    for y in range(2, 10):
+        for x in range(5, 11):
+            if not (y == 2 and x in (5, 10)):
+                put(im, x, y, '#cfb47c' if (x + y) % 5 else '#c6aa70')
+    put(im, 7, 3, '#8a4a34'); put(im, 8, 3, '#8a4a34')
+    for y, x1 in ((5, 9), (7, 9), (8, 7)):
+        line(im, 6, y, x1, y, '#55504a', 255)
+    put(im, 7, 0, '#e8e6e0'); put(im, 8, 1, '#e8e6e0')
+    return im
+
+
+def frame():
+    """The doorframe's timber: dark, straight in the grain, worn paler at its edges."""
+    im = new('#46342a', 990, 3)
+    for x, tone in ((1, '#3a2a21'), (4, '#3f2e24'), (8, '#392920'), (10, '#4f3b2f'), (13, '#3c2b22')):
+        for y in range(16):
+            if (y * 7 + x * 3) % 11:
+                put(im, x, y, tone)
+    for x, y in ((3, 4), (6, 11), (12, 7), (9, 2), (7, 14)):
+        put(im, x, y, '#5a4437')
+    return im
+
+
+def rope():
+    """The line: thin cord, laid."""
+    im = new('#b8a67a', 991, 2)
+    for y in range(16):
+        for x in range(16):
+            if (x + y) % 3 == 0:
+                put(im, x, y, '#978557')
+    return im
+
+
+def dark():
+    """What is past the frame."""
+    im = new(None)
+    for y in range(16):
+        for x in range(16):
+            put(im, x, y, '#000000')
     return im
 
 
@@ -387,6 +417,25 @@ def stub():
     return im
 
 
+def glow():
+    """The light under a shut door as it lies on the floor of a dark hall: brightest at the sill, gone within a step."""
+    im = new(None)
+    for y, a in enumerate((132, 112, 95, 80, 67, 55, 45, 36, 28, 21, 15, 10, 6, 3)):
+        for x in range(16):
+            side = min(x, 15 - x)
+            put(im, x, y, '#f2c983', int(a * (.45, .75, .92)[side] if side < 3 else a))
+    return im
+
+
+def glow_sill():
+    """The gap itself: one bright line, darker where the door's frame closes on it."""
+    im = new(None)
+    for x in range(16):
+        side = min(x, 15 - x)
+        put(im, x, 15, ('#8f6d3a', '#e6bb72')[side] if side < 2 else '#ffe0a0' if x in (5, 11) else '#ffecbd')
+    return im
+
+
 def textures():
     return {f'block/horror/{k}.png': v for k, v in {
         'drawing': drawing(), 'folder': folder(), 'pages': pages(), 'stool_seat': stool_seat(), 'stool_leg': stool_leg(),
@@ -394,8 +443,8 @@ def textures():
         'shelf': steel(), 'shelf_ink': stocked('ink'), 'shelf_needles': stocked('needles'), 'shelf_own': stocked('own'), 'shelf_boxes': stocked('boxes'),
         'shelf_side': shelf_side(), 'bulb_lit': bulb(True), 'bulb_out': bulb(False), 'chain': chain(), 'list': listing(), 'footnote': footnote(),
         'log': log_page(), 'tally': tally(), 'hoof': hoof(),
-        'tag': tag(), 'canvas': canvas(), 'recorder': recorder(),
-        'scratch': scratch(), 'stub': stub(),
+        'tag': tag(), 'canvas': canvas(), 'recorder': recorder(), 'frame': frame(), 'rope': rope(), 'dark': dark(),
+        'scratch': scratch(), 'stub': stub(), 'glow': glow(), 'glow_sill': glow_sill(),
     }.items()}
 
 
@@ -415,8 +464,8 @@ def model(elements, textures, particle, render='cutout'):
     return {'ambientocclusion': False, 'render_type': 'minecraft:' + render, 'textures': {**{k: P + v for k, v in textures.items()}, 'particle': P + particle}, 'elements': elements}
 
 
-KINDS = ('drawing', 'transcript', 'crayons', 'handprint', 'shelf', 'shelf_ink', 'shelf_needles', 'shelf_own', 'bulb', 'list', 'boxes', 'footnote', 'log', 'tally', 'hoof', 'tag', 'pack', 'recorder', 'scratch', 'stub')
-STAGES = {'bulb': 4}
+KINDS = ('drawing', 'transcript', 'crayons', 'handprint', 'shelf', 'shelf_ink', 'shelf_needles', 'shelf_own', 'bulb', 'list', 'boxes', 'footnote', 'log', 'tally', 'hoof', 'tag', 'pack', 'recorder', 'scratch', 'stub', 'frame', 'line', 'dark', 'glow')
+STAGES = {'bulb': 4, 'frame': 3}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 
 
@@ -449,8 +498,26 @@ def fitting_models():
     # The stillness: the log page against its wall (the south side as drawn, like the list), the count and the print on the floor.
     m['log'] = model([element([3, 3, 15.9], [13, 15, 16], {'north': 'g'}, uv={'north': [3, 1, 13, 13]})], {'g': 'log'}, 'log')
     m['tally'] = model([element([1, 0, 1], [15, .1, 15], {'up': 't'})], {'t': 'tally'}, 'tally', 'translucent')
-    # The line: the tag hanging off the knot against the frame (its back to the wall), the pack slumped on the floor, the recorder.
-    m['tag'] = model([element([5, 2, 15], [11, 14, 15.9], {'north': 't', 'south': 't'}, uv={'north': [4, 1, 12, 15], 'south': [12, 1, 4, 15]})], {'t': 'tag'}, 'tag')
+    # The line. 0.4.839: a timber doorframe, its posts a finger off the wall (behind them as drawn); the line wound round the one post and knotted, the tag
+    # hanging from the knot; the line's first length, sinking to the height of a hand, and the dark it runs into, seen from the hall and not from beyond.
+    # (There had been a tag on a bare wall, and the words told of a frame, a knot and a line.)
+    sides = ('north', 'south', 'east', 'west')
+    post = lambda y1: element([5, 0, 9], [11, y1, 15], {k: 'f' for k in sides}, uv={k: [5, 0, 11, y1] for k in sides})
+    head = element([5, 10, 0], [11, 16, 16], {k: 'f' for k in ('east', 'west', 'up', 'down')}, uv={'east': [2, 0, 8, 16], 'west': [2, 0, 8, 16], 'up': [2, 0, 8, 16], 'down': [2, 0, 8, 16]})
+    for k in ('east', 'west'):
+        head['faces'][k]['rotation'] = 90
+    m['frame_0'] = model([post(16)], {'f': 'frame'}, 'frame')
+    m['frame_1'] = model([post(10), head], {'f': 'frame'}, 'frame')
+    m['frame_2'] = model([head], {'f': 'frame'}, 'frame')
+    def cord(x0, y, x1, z):
+        return element([x0, y, z], [x1, y + 1, z + 1], {'all': 'r'}, uv={'north': [16 - x1, 0, 16 - x0, 1], 'south': [x0, 0, x1, 1], 'up': [x0, 0, x1, 1], 'down': [x0, 0, x1, 1], 'east': [0, 0, 1, 1], 'west': [0, 0, 1, 1]})
+    turns = [element([4.5, y, 8.5], [11.5, y + 1, 15.5], {'all': 'r'}, uv={**{k: [4, y - 8, 11, y - 7] for k in sides}, 'up': [4, 4, 11, 11], 'down': [4, 4, 11, 11]}) for y in (9, 11)]
+    m['tag'] = model([post(16), *turns, element([6.5, 9, 7.5], [9.5, 12, 8.5], {'all': 'r'}, uv={k: [3, 3, 6, 6] for k in (*sides, 'up', 'down')}),
+                      element([5, 0, 8], [11, 10, 8.25], {'north': 't', 'south': 't'}, uv={'north': [5, 0, 11, 10], 'south': [11, 0, 5, 10]}),
+                      cord(11.5, 9, 16, 11.5)], {'f': 'frame', 'r': 'rope', 't': 'tag'}, 'tag')
+    pane = element([16, 0, 0], [16, 16, 16], {'west': 'd'}, uv={'west': [0, 0, 16, 16]})
+    m['line'] = model([cord(0, 8, 3, 11.5), cord(3, 7, 6, 11), cord(6, 6, 9, 10.5), cord(9, 5, 12, 10), cord(12, 4, 14, 9.5), cord(14, 3, 16, 9), pane], {'r': 'rope', 'd': 'dark'}, 'rope')
+    m['dark'] = model([pane], {'d': 'dark'}, 'dark')
     m['pack'] = model([element([3, 0, 4], [13, 9, 12], {'all': 'c'}), element([4, 9, 5], [12, 11, 11], {'all': 'c'}),
                        element([2, 1, 5], [3, 6, 10], {'all': 'c'})], {'c': 'canvas'}, 'canvas')
     m['recorder'] = model([element([4, 0, 5], [12, 2.5, 11], {'up': 'r', 'north': 'r', 'south': 'r', 'east': 'r', 'west': 'r', 'down': 'r'})], {'r': 'recorder'}, 'recorder')
@@ -461,6 +528,10 @@ def fitting_models():
     m['stub'] = model([element([2, 0, 2], [14, .1, 14], {'up': 'u'}), element([7.25, 0, 7.25], [8.75, 3, 8.75], {'all': 'u'},
                                                                                   {k: stick for k in ('north', 'south', 'east', 'west')})],
                       {'u': 'stub'}, 'stub', 'translucent')
+    # The light under the storeroom's door: the line at the door's foot, seen from the hall, and what it throws on the floor. Both shine by themselves.
+    lit = {'neoforge_data': {'block_light': 15, 'sky_light': 0}, 'shade': False}
+    m['glow'] = model([{**element([0, 0, .2], [16, 1, .2], {'south': 's'}, uv={'south': [0, 15, 16, 16]}), **lit},
+                       {**element([0, .15, 0], [16, .15, 16], {'up': 'g'}), **lit}], {'s': 'glow_sill', 'g': 'glow'}, 'glow', 'translucent')
     m['hoof'] = model([element([3, 0, 2], [13, .05, 14], {'up': 'o'})], {'o': 'hoof'}, 'hoof', 'translucent')
     return m
 

@@ -159,6 +159,15 @@ public final class DarkHalls {
      * under the eye, is never drawn; the face of the drop shows only as far down as this.
      */
     public static final float EDGE_SIGHT=10.5F,EDGE_NEAR=1.5F;
+    /** How far one sees where the dark closes in: where it begins, and where it is whole. */
+    public record Sight(float near,float far){}
+    private static final Sight OVER_THE_EDGE=new Sight(EDGE_NEAR,EDGE_SIGHT),ALONG_THE_LINE=new Sight(2.5F,8F);
+    /** The dark round this cell, or null where the eye is left alone: in the edge, and everywhere past the doorframe of the line. */
+    @Nullable public static Sight sight(BlockPos origin,BlockPos eye){
+        var place=LabyrinthPlaces.placeAt(origin,eye);
+        if(place==LabyrinthPlace.DARK_EDGE)return OVER_THE_EDGE;
+        return place==LabyrinthPlace.LINE&&eye.getZ()<LabyrinthPlaces.base(origin,place).getZ()+LineSite.NEAR_Z?ALONG_THE_LINE:null;
+    }
     private static void edge(ServerLevel l,BlockPos b){
         for(int z=-1;z>=-64;z--)for(int x=-1;x<=1;x++)column(l,b,x,z,0,z>-4?4:9);
         for(int z=-4;z>=-63;z--)for(int x=2;x<=19;x++){set(l,b,x,EDGE_DROP-1,z,floor());for(int y=EDGE_DROP;y<=8;y++)set(l,b,x,y,z,AIR);set(l,b,x,9,z,ceiling());}

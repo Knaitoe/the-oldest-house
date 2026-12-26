@@ -180,7 +180,7 @@ public final class Storeroom {
         var l=group.get(0).serverLevel();
         if(SceneReset.pending(t)){if(SceneReset.readyForReaders(l,StoreroomSite.area(b))){StoreroomSite.store(l,b);set(s,new CompoundTag());}return;}
         t.putInt("Empty",0);t.putLong("Base",b.asLong());
-        spring(l,b,t,group);
+        spring(l,b,t,group);StoreroomSite.glow(l,b);
         var inStore=new ArrayList<ServerPlayer>();for(var q:group)if(StoreroomSite.inStore(rel(q,b)))inStore.add(q);
         if(again(l,b,t,group,inStore)){set(s,t);return;}
         if(!t.getBoolean("Run")){

@@ -3,6 +3,7 @@ package io.github.knaitoe.theoldesthouse.gametest;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
+import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -43,6 +44,35 @@ public final class LineTests {
     private static void clickFrom(LiteraryTests.Fixture f,ServerPlayer p,BlockPos rel){var at=f.base(P).offset(rel);NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(p,InteractionHand.MAIN_HAND,at,new BlockHitResult(at.getCenter(),Direction.UP,at,false)));}
     private static void take(LiteraryTests.Fixture f,ServerPlayer p){f.source(p,P);var b=f.base(P);p.teleportTo(f.in,b.getX()+.5,b.getY(),b.getZ()-6.5,180,0);clickFrom(f,p,LineSite.TAG);}
 
+    private static boolean clear(LiteraryTests.Fixture f,BlockPos at){return f.in.getBlockState(at).getCollisionShape(f.in,at).isEmpty();}
+
+    /** 0.4.839: what the words tell of is there: a doorframe, the line knotted round it and running off, and nothing to see past it from the hall. */
+    @GameTest(template="empty",batch="line_frame",timeoutTicks=2400)
+    public static void theLineIsKnottedRoundADoorframeAndPastItThereIsNothingToSee(GameTestHelper h){
+        var f=fixture(h);var p=f.player("line_frame",P);var b=f.base(P);
+        h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the space is resident"))
+            .thenExecute(()->{
+                for(int side:new int[]{-1,1})for(int y=0;y<=2;y++){var at=new BlockPos(side,y,LineSite.FRAME_Z);if(at.equals(LineSite.TAG))continue;
+                    h.assertTrue(HorrorBlock.is(f.in.getBlockState(b.offset(at)),HorrorBlock.Kind.FRAME),"a post of the frame stands at "+at+": "+f.in.getBlockState(b.offset(at)));}
+                h.assertTrue(HorrorBlock.is(f.in.getBlockState(b.offset(0,2,LineSite.FRAME_Z)),HorrorBlock.Kind.FRAME),"its head lies across the posts");
+                h.assertTrue(HorrorBlock.is(f.in.getBlockState(b.offset(LineSite.ROPE)),HorrorBlock.Kind.LINE),"the line goes off from the knot");
+                // from the hall every way out into the space ends at the dark: it hangs over the whole of the opening, and there is wall all round it
+                for(int x=-2;x<=2;x++)for(int y=-1;y<=3;y++){var at=b.offset(x,y,LineSite.NEAR_Z);var s=f.in.getBlockState(at);
+                    if(x<-1||x>1||y<0||y>2)h.assertTrue(s.isSolidRender(f.in,at),"nothing shows beside the dark at ("+x+", "+y+"): "+s);
+                    else h.assertTrue(HorrorBlock.is(s,HorrorBlock.Kind.DARK)||HorrorBlock.is(s,HorrorBlock.Kind.LINE),"the dark hangs across ("+x+", "+y+"): "+s);}
+                // and nobody is held up in it, there or back
+                for(double z=-5;z>=-10;z-=.25)for(double x:new double[]{0,.5,1})h.assertTrue(f.in.noCollision(p,p.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(b.getX()+x,b.getY(),b.getZ()+z)),"a body goes through at x "+x+", z "+z);
+                var origin=f.origin;h.assertTrue(DarkHalls.sight(origin,b.offset(0,1,LineSite.NEAR_Z))==null&&DarkHalls.sight(origin,b.offset(0,1,-1))==null,"in the hall one sees as anywhere");
+                for(var at:List.of(new BlockPos(0,1,LineSite.NEAR_Z-1),new BlockPos(-LineSite.SIDE,4,-40),LineSite.PACK.above())){var sight=DarkHalls.sight(origin,b.offset(at));h.assertTrue(sight!=null&&sight.far()<=8,"past it no farther than a few steps: "+at+" "+sight);}
+                p.teleportTo(f.in,b.getX()+.5,b.getY(),b.getZ()-6.5,180,0);NativeTestPlayers.flush(p);NativeTestPlayers.messages(p);clickFrom(f,p,LineSite.ROPE);NativeTestPlayers.flush(p);
+                h.assertTrue(!Line.holding(f.own(p,P))&&NativeTestPlayers.messages(p).stream().anyMatch(m->m.contains("tag on the knot")),"with the tag unread, a hand on the line is sent to the knot");
+            })
+            .thenExecute(()->f.source(p,P)).thenIdle(2)
+            .thenExecute(()->{p.teleportTo(f.in,b.getX()+.5,b.getY(),b.getZ()-6.5,180,0);clickFrom(f,p,LineSite.ROPE);h.assertTrue(Line.holding(f.own(p,P)),"and once it has been read, takes hold of the line");})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="line_frame") public static void frameDone(ServerLevel l){close();}
+
     @GameTest(template="empty",batch="line_deal",timeoutTicks=2400)
     public static void dealtOnlyInTheDarkBandWithTheTagTheLineAndThePack(GameTestHelper h){
         var f=fixture(h);var p=f.player("line_deal",P);var b=f.base(P);
@@ -54,7 +84,7 @@ public final class LineTests {
                 var d=new LabyrinthData();var id=UUID.randomUUID();
                 for(int depth=1;depth<=17;depth++){d.pushReturn(id,new LabyrinthData.Waypoint(HouseDimensions.INTERIOR,new Vec3(depth,64,0),0F,true));h.assertTrue(LiteraryVignettes.canDeal(d,id,P)==(depth>=DarkHalls.DARK_DEPTH),"dealt only from depth sixteen (depth "+depth+")");}
                 h.assertTrue(LineSite.length()>80,"a long line: "+LineSite.length());
-                for(double s=0;s<LineSite.length()-1.5;s+=.5){var at=LineSite.at(s);var cell=b.offset((int)Math.floor(at.x),1,(int)Math.floor(at.z));h.assertTrue(f.in.getBlockState(cell).isAir()&&f.in.getBlockState(cell.below()).isAir(),"the line runs clear of every column, at "+s+": "+cell);}
+                for(double s=0;s<LineSite.length()-1.5;s+=.5){var at=LineSite.at(s);var cell=b.offset((int)Math.floor(at.x),1,(int)Math.floor(at.z));h.assertTrue(clear(f,cell)&&clear(f,cell.below()),"the line runs clear of every column, at "+s+": "+cell);}
                 int columns=0;for(int x=-LineSite.SIDE;x<=LineSite.SIDE;x++)for(int z=LineSite.FAR_Z;z<=LineSite.NEAR_Z;z++)if(!f.in.getBlockState(b.offset(x,1,z)).isAir())columns++;
                 h.assertTrue(columns>40,"columns stand about in the dark: "+columns);
                 h.assertTrue(f.in.getBlockState(b.offset(LineSite.SIDE,1,-40)).isAir()&&!f.in.getBlockState(b.offset(LineSite.SIDE+1,1,-40)).isAir(),"the space is forty-nine wide");

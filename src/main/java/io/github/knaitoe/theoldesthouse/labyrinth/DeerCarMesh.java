@@ -56,6 +56,8 @@ public final class DeerCarMesh {
     public static final List<Box> TAILS=List.of(new Box(-11,13,39.05F,-7,17,39.2F,"tail"),new Box(7,13,39.05F,11,17,39.2F,"tail"));
     public static final Box DOME=new Box(-2,33.4F,4,2,34,8,"dome");
     private DeerCarMesh(){}
+    /** Whether the car's roof (the box of it in {@link #shell}) is over a point beside its middle, or so near its edge that a curtain of rain a block wide would hang in at the window. */
+    static boolean roofed(Vec3 at){return Math.abs(at.x)<=18/16D+.35&&at.z>=-16/16D-.35&&at.z<=30/16D+.35;}
     private static void add(List<Box> out,float x,float y,float z,float X,float Y,float Z,String m){out.add(new Box(x,y,z,X,Y,Z,m));}
     private static List<Box> shell(){
         var b=new ArrayList<Box>();
@@ -124,7 +126,9 @@ public final class DeerCarMesh {
         var b=new ArrayList<Box>();
         add(b,-13,19,-10,-5,20,-9,"tyre");add(b,-13,25,-10,-5,26,-9,"tyre");
         add(b,-13,20,-10,-12,25,-9,"tyre");add(b,-6,20,-10,-5,25,-9,"tyre");
-        add(b,-10,21,-11,-8,24,-9.5F,"chrome");
+        // 0.4.839: its column out of the dashboard, the boss at the end of it, and three spokes out to the rim. The boss had hung in the ring by itself.
+        add(b,-9.75F,19.5F,-12,-8.25F,22.5F,-10,"dash");add(b,-10,21.25F,-10.5F,-8,23.75F,-9,"dash");add(b,-9.5F,22,-9.01F,-8.5F,23,-8.9F,"chrome");
+        add(b,-12,22,-10,-10,23,-9.25F,"tyre");add(b,-8,22,-10,-6,23,-9.25F,"tyre");add(b,-9.5F,20,-10,-8.5F,21.25F,-9.25F,"tyre");
         return List.copyOf(b);
     }
     /** A door between {@code z0} and {@code z1} on the side {@code side} (-1 west, 1 east), hinged at its front edge. */

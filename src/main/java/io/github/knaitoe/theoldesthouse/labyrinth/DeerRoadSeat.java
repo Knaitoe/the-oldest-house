@@ -18,6 +18,8 @@ public final class DeerRoadSeat extends Entity {
     public int slot(){return entityData.get(SLOT);}
     public void bind(BlockPos anchor,int slot){entityData.set(ANCHOR,anchor.immutable());entityData.set(SLOT,slot);}
     public DeerRoadScene scene(){return level().getBlockEntity(anchor()) instanceof DeerRoadScene s?s:null;}
+    /** Nobody steps out of the moving car. */
+    public boolean moving(){var s=scene();return s!=null&&(s.car==DeerRoadScene.DRIVE||s.car==DeerRoadScene.SKID);}
     public Vec3 offset(){return slot()==0?DeerCarMesh.DRIVER_SEAT:DeerCarMesh.PASSENGER_SEAT;}
     @Override protected boolean canAddPassenger(Entity e){return getPassengers().isEmpty();}
     @Override protected void positionRider(Entity passenger,Entity.MoveFunction move){if(hasPassenger(passenger)){var at=position().add(offset());move.accept(passenger,at.x,at.y,at.z);}}

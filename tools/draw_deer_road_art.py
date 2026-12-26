@@ -224,6 +224,28 @@ def lamp_cage():
     im = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); fill(im, 5, 5, 11, 12, '#f4e2a0'); frame(im, 4, 4, 12, 13, '#3a3a36'); fill(im, 7, 0, 9, 4, '#3a3a36'); return im
 
 
+def wire():
+    # Three strands of barbed wire across a clear picture, a barb every few pixels and never two over each other.
+    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    for y, first in ((2, 1), (7, 4), (12, 2)):
+        for x in range(16):
+            dot(im, x, y, '#8a867c' if x % 3 else '#6a665e')
+        for x in range(first, 16, 5):
+            dot(im, x, y - 1, '#9c988c'); dot(im, x + 1 if x < 15 else 0, y + 1, '#5c5850')
+    return im
+
+
+def fence_post():
+    # Split cedar gone gray: grain up and down it, a check, two staples' rust.
+    im = noisy(['#6f6352', '#64594a', '#7a6e5b', '#584e41'], 3131, [4, 3, 2, 1])
+    for x, y0, y1 in ((1, 2, 11), (5, 5, 16), (9, 0, 8), (13, 6, 15)):
+        for y in range(y0, y1):
+            dot(im, x, y, '#4c4338')
+    for y in (3, 8, 13):
+        dot(im, 7, y, '#7a4a30')
+    return im
+
+
 def gate(half):
     im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
     for x in range(0, 16, 3):
@@ -235,7 +257,7 @@ def gate(half):
 
 
 def textures():
-    t = {'paint': paint(), 'under': under(), 'chrome': chrome(), 'grille': grille(), 'vinyl': vinyl(), 'foam': foam(), 'carpet': carpet(),
+    t = {'paint': paint(), 'under': under(), 'chrome': chrome(), 'grille': grille(), 'vinyl': vinyl(), 'foam': foam(), 'carpet': carpet(), 'wire': wire(), 'fence_post': fence_post(),
          'tyre': tyre(), 'hub': hub(), 'dash': dash(), 'belt': belt(), 'headlamp': lamp('#fff6d8', '#d8ccb0'), 'amber': lamp('#f0a030', '#a06418'),
          'tail': lamp('#c42a20', '#781812'), 'dome': lamp('#f8ecc8', '#c8bc98'), 'triangle_case': triangle_case(), 'fur': fur(),
          'fur_belly': fur_belly(), 'doe_face': doe_face(), 'wound': wound(), 'eyeshine': eyeshine(), 'van': van(), 'glass_dark': glass_dark(),
@@ -263,11 +285,14 @@ def fitting_models():
     m['triangle_0'] = model([element([2, 0, 7.5], [14, 12, 8.5], {'north': 't', 'south': 't'}), element([3, 0, 5], [13, 1, 11], {'up': 'c', 'down': 'c'})], {'t': 'triangle', 'c': 'triangle_case'}, 'triangle')
     # The cage's two sides show its own side: the frame and the light behind it (0.4.651; they took the picture's clear margin).
     m['lamp_0'] = model([element([5, 6, 12], [11, 13, 16], {'all': 'l'}, {'east': [4, 4, 8, 11], 'west': [4, 4, 8, 11]})], {'l': 'lamp'}, 'lamp')
+    strands = element([0, 0, 8], [16, 16, 8], {'north': 'w', 'south': 'w'})
+    m['fence_0'] = model([strands], {'w': 'wire'}, 'wire')
+    m['fence_1'] = model([strands, element([6.5, 0, 6.5], [9.5, 16, 9.5], {'all': 'p'})], {'w': 'wire', 'p': 'fence_post'}, 'fence_post')
     m['carcass_0'] = {'parent': 'minecraft:block/block', 'textures': {'particle': P + 'fur'}, 'elements': []}
     return m
 
 
-KINDS = ['notice', 'sign', 'marker', 'grate', 'triangle', 'carcass', 'lamp']
+KINDS = ['notice', 'sign', 'marker', 'grate', 'triangle', 'carcass', 'lamp', 'fence']
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 NAMES = {'deer_road_fitting': 'Roadside Fittings', 'deer_road_hatch': 'Hatched Shoulder', 'deer_road_mud': 'Ditch Mud', 'deer_road_anchor': 'Road',
          'deer_road_car': 'Car', 'deer_road_gate': 'Drainage Gate'}
@@ -303,7 +328,7 @@ def files():
     for kind in KINDS:
         for facing, y in FACING_Y.items():
             for stage in range(2):
-                drawn = stage if kind == 'grate' else 0
+                drawn = stage if kind in ('grate', 'fence') else 0
                 v = {'model': NS + f'block/deer_road/{kind}_{drawn}'}
                 if y:
                     v['y'] = y

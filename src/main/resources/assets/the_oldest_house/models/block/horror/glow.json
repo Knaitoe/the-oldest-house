@@ -1,0 +1,61 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "s": "the_oldest_house:block/horror/glow_sill",
+    "g": "the_oldest_house:block/horror/glow",
+    "particle": "the_oldest_house:block/horror/glow"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0.2
+      ],
+      "to": [
+        16,
+        1,
+        0.2
+      ],
+      "faces": {
+        "south": {
+          "texture": "#s",
+          "uv": [
+            0,
+            15,
+            16,
+            16
+          ]
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 0
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        0,
+        0.15,
+        0
+      ],
+      "to": [
+        16,
+        0.15,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#g"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 0
+      },
+      "shade": false
+    }
+  ]
+}

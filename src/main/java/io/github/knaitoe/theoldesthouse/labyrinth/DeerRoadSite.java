@@ -83,9 +83,14 @@ public final class DeerRoadSite {
         for(int z=GRATE.getZ()-1;z<=GRATE.getZ()+1;z+=2)set(l,b,DITCH-1,-1,z,air); // the grate's own stone grows nothing
         set(l,b,MARKER.getX(),MARKER.getY(),MARKER.getZ(),DeerRoadBlock.of(DeerRoadBlock.Kind.MARKER,Direction.WEST));
         // The headwall at the head of the ditch and the drainage gate in it.
-        box(l,b,DITCH-3,-3,GATE.getZ()-1,DITCH+3,0,GATE.getZ()-1,Blocks.STONE.defaultBlockState());
-        box(l,b,DITCH-3,0,GATE.getZ()-1,DITCH+3,0,GATE.getZ()-1,Blocks.SMOOTH_STONE_SLAB.defaultBlockState());
-        box(l,b,DITCH-3,-3,GATE.getZ()-6,DITCH+3,1,GATE.getZ()-2,Blocks.DIRT.defaultBlockState());
+        // 0.4.839: as wide as the ditch, with a low grassed bank over the pipe behind it. It had been a box of bare dirt two high, half of it on the shoulder.
+        box(l,b,DITCH-2,-3,GATE.getZ()-1,DITCH+2,-1,GATE.getZ()-1,Blocks.STONE.defaultBlockState());
+        box(l,b,DITCH-1,0,GATE.getZ()-1,DITCH+1,0,GATE.getZ()-1,Blocks.SMOOTH_STONE_SLAB.defaultBlockState());
+        box(l,b,DITCH-1,-1,GATE.getZ()-4,DITCH+2,-1,GATE.getZ()-2,Blocks.DIRT.defaultBlockState());
+        for(int x=DITCH-1;x<=DITCH+2;x++)for(int z=GATE.getZ()-4;z<=GATE.getZ()-2;z++){
+            if(x==DITCH-1&&z==GATE.getZ()-4){set(l,b,x,-1,z,Blocks.GRASS_BLOCK.defaultBlockState());continue;}
+            set(l,b,x,0,z,Blocks.GRASS_BLOCK.defaultBlockState());if(Math.floorMod(x*3+z*5,4)!=0)set(l,b,x,1,z,(Math.floorMod(x+z,3)==0?Blocks.FERN:Blocks.SHORT_GRASS).defaultBlockState());
+        }
         var gate=DeerRoadRegistry.GATE.get().defaultBlockState().setValue(DoorBlock.FACING,Direction.SOUTH).setValue(DoorBlock.HINGE,DoorHingeSide.LEFT).setValue(DoorBlock.OPEN,false);
         set(l,b,GATE.getX(),GATE.getY(),GATE.getZ(),gate.setValue(DoorBlock.HALF,DoubleBlockHalf.LOWER));set(l,b,GATE.getX(),GATE.getY()+1,GATE.getZ(),gate.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER));
         // The county's notice by the hatched shoulder, the crossing sign above it.
@@ -93,8 +98,7 @@ public final class DeerRoadSite {
         set(l,b,NOTICE.getX(),1,NOTICE.getZ(),DeerRoadBlock.of(DeerRoadBlock.Kind.SIGN,Direction.SOUTH));
         // The west: a verge, a wire fence on posts and the field beyond, a few trees standing in it.
         for(int z=FAR;z<=-14;z++){
-            if(Math.floorMod(z,3)==0)set(l,b,ROAD_W-3,0,z,Blocks.SPRUCE_FENCE.defaultBlockState());
-            else set(l,b,ROAD_W-3,0,z,Blocks.IRON_BARS.defaultBlockState());
+            set(l,b,ROAD_W-3,0,z,DeerRoadBlock.of(DeerRoadBlock.Kind.FENCE,Direction.EAST,Math.floorMod(z+14,4)==0?1:0));
             for(int x=WEST;x<=ROAD_W-4;x++)if(rnd.nextInt(4)==0)set(l,b,x,0,z,(rnd.nextBoolean()?Blocks.SHORT_GRASS:Blocks.FERN).defaultBlockState());
         }
         for(int z=FAR+3;z<=-18;z+=7+rnd.nextInt(5))tree(l,b,WEST+2+rnd.nextInt(3),z,7+rnd.nextInt(4),rnd);

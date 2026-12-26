@@ -131,6 +131,28 @@ public final class StoreroomTests {
     }
     @AfterBatch(batch="store_crush") public static void crushDone(ServerLevel l){close();}
 
+    /**
+     * 0.4.839 (docs/UNFINISHED_CORNERS_0_4_839.md): the line of light under the door at the end of the hall. Whoever comes in is told of it, and it had not been
+     * there. It goes when the door is opened and when the bulb behind it dies, comes back with either, and a hall built before there was one gets it too.
+     */
+    @GameTest(template="empty",batch="store_glow",timeoutTicks=2400)
+    public static void theLineOfLightUnderTheDoorGoesWithTheDoorAndTheBulb(GameTestHelper h){
+        var f=fixture(h);var p=f.player("store_glow",P);var b=f.base(P);var at=b.offset(0,0,StoreroomSite.HALL_END);
+        java.util.function.BooleanSupplier line=()->f.in.getBlockState(at).toString().contains("kind=glow");
+        h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the storeroom is resident"))
+            .thenExecute(()->{deep(f,p,.5,-10.5);h.assertTrue(!StoreroomSite.open(f.in,b)&&line.getAsBoolean(),"the door is shut, and there is a line of light under it: "+f.in.getBlockState(at));
+                h.assertTrue(f.in.getBlockState(at).getCollisionShape(f.in,at).isEmpty(),"it is in nobody's way");f.in.removeBlock(at,false);})
+            .thenWaitUntil(()->h.assertTrue(line.getAsBoolean(),"in a hall that was built without it, it is there as soon as somebody stands in it"))
+            .thenExecute(()->{var door=b.offset(StoreroomSite.DOOR);f.in.getBlockState(door).useWithoutItem(f.in,p,new BlockHitResult(door.getCenter(),Direction.SOUTH,door,false));h.assertTrue(StoreroomSite.open(f.in,b),"a hand opens the door");})
+            .thenIdle(2).thenExecute(()->h.assertTrue(StoreroomSite.open(f.in,b)&&!line.getAsBoolean(),"with the door open there is no line under it: "+f.in.getBlockState(at)))
+            .thenWaitUntil(()->h.assertTrue(!StoreroomSite.open(f.in,b),"the door swings shut on its spring"))
+            .thenIdle(2).thenExecute(()->{h.assertTrue(line.getAsBoolean(),"and the line is there again");StoreroomSite.bulb(f.in,b,0);})
+            .thenIdle(2).thenExecute(()->{h.assertTrue(!line.getAsBoolean(),"with the bulb dead it is dark under the door: "+f.in.getBlockState(at));StoreroomSite.bulb(f.in,b,1);})
+            .thenIdle(2).thenExecute(()->h.assertTrue(line.getAsBoolean(),"and light with the bulb"))
+            .thenSucceed();
+    }
+    @AfterBatch(batch="store_glow") public static void glowDone(ServerLevel l){close();}
+
     /** 0.4.826: whoever waits in the hall while the shelves meet on somebody finds a storeroom again behind the door, and not a wall of shelves. */
     @GameTest(template="empty",batch="store_again0826",timeoutTicks=2400)
     public static void theStoreIsPutBackForAFriendWaitingInTheHall(GameTestHelper h){

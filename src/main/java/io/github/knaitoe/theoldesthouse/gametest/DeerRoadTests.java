@@ -54,8 +54,14 @@ public final class DeerRoadTests {
             })
             .thenExecute(()->{var p=f.player("deer_driver",P);tunnelDone(f,p);})
             .thenWaitUntil(()->h.assertTrue(scene(f).car==DeerRoadScene.DRIVE&&f.players.get(0).getVehicle() instanceof DeerRoadSeat,"behind the wheel of a car already moving"))
+            // 0.4.839: the rain fell through its roof, and the game told whoever sat in it how to get out, which nobody can.
+            .thenExecute(()->{var s=scene(f);
+                for(double x:new double[]{DeerCarMesh.DRIVER_SEAT.x,DeerCarMesh.PASSENGER_SEAT.x})h.assertTrue(s.roofed(s.carX+x,s.carZ+DeerCarMesh.DRIVER_SEAT.z,1),"the moving car's roof is over its seats");
+                h.assertTrue(!s.roofed(s.carX,s.carZ-3,1)&&!s.roofed(s.carX+2.6,s.carZ,1),"but not over its hood, nor over the road beside it");
+                h.assertTrue(Dialogue.waits("mount.onboard",f.players.get(0).getVehicle()),"how to get out is not said while nobody can");}).thenIdle(1)
             .thenWaitUntil(()->{var p=f.players.get(0);var s=scene(f);if(s.doe==DeerRoadScene.DOE_STEP)p.zza=-1;h.assertTrue(s.car==DeerRoadScene.STOPPED,"the strike, and the stop: car "+s.car+" doe "+s.doe);})
             .thenExecute(()->{var s=scene(f);var p=f.players.get(0);p.zza=0;
+                h.assertTrue(p.getVehicle() instanceof DeerRoadSeat&&!Dialogue.waits("mount.onboard",p.getVehicle())&&!s.roofed(s.carX,s.carZ,1),"they still sit in it, and can get out now");
                 h.assertTrue(s.response==DeerRoadScene.BRAKE&&s.finalZ==-50&&s.open(DeerCarMesh.DRIVER)&&s.hazardFrom>=0,"braked: square in the lane, the driver's door sprung, the hazards on");
                 h.assertTrue(l.getBlockState(b.offset(s.finalRoot())).is(DeerRoadRegistry.CAR.get()),"the stopped car has its cells");
                 h.assertTrue(f.own(p,P).getInt("DeerBeat")==DeerRoadScene.BRAKE,"the beat is the driver's own");

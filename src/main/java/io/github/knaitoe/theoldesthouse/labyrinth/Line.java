@@ -94,7 +94,9 @@ public final class Line {
     /** 0.4.830: the world's own time. The server's ticks begin at nothing at every start, and when it first tugged is saved with the place. */
     private static long clock(MinecraftServer s){return s.overworld().getGameTime();}
     public static boolean click(ServerPlayer p,BlockPos b,BlockPos rel,CompoundTag own){
-        if(rel.equals(LineSite.TAG)){
+        // 0.4.839: a hand on the line itself takes hold of it as a hand on the knot does, once the tag has been read.
+        if(rel.equals(LineSite.ROPE)&&!own.getBoolean("Read_Source")){cue(p,"Thin cord, and taut. Somebody has left a tag on the knot.");return true;}
+        if(rel.equals(LineSite.TAG)||rel.equals(LineSite.ROPE)){
             if(!holding(own)){take(p,own);save(p,own);return true;}
             // already holding at the door: two pulls on it is a warning to whoever is out there
             long now=clock(p.server);Long last=PULLED.put(p.getUUID(),now);

@@ -19,12 +19,13 @@ import net.minecraft.world.phys.shapes.*;
  * <li>TRIANGLE: the warning triangle set out on the road.</li>
  * <li>CARCASS: the doe's weight on the road, drawn by the scene; only its low collision is here.</li>
  * <li>LAMP: the caged bulb over the service door.</li>
+ * <li>FENCE (0.4.839): the field's barbed wire, three strands; stage 1, with the post they are stapled to.</li>
  * </ul>
  */
 public final class DeerRoadBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<DeerRoadBlock> CODEC=simpleCodec(DeerRoadBlock::new);
     public enum Kind implements StringRepresentable {
-        NOTICE,SIGN,MARKER,GRATE,TRIANGLE,CARCASS,LAMP;
+        NOTICE,SIGN,MARKER,GRATE,TRIANGLE,CARCASS,LAMP,FENCE;
         public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
     }
     public static final EnumProperty<Kind> KIND=EnumProperty.create("kind",Kind.class);
@@ -47,7 +48,10 @@ public final class DeerRoadBlock extends HorizontalDirectionalBlock {
             case TRIANGLE->Block.box(3,0,6,13,9,10);
             case CARCASS->Block.box(0,0,0,16,6,16);
             case LAMP->Block.box(5,6,10,11,13,16);
+            case FENCE->strands(s,16);
         };
     }
-    @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){return s.getValue(KIND)==Kind.LAMP||s.getValue(KIND)==Kind.TRIANGLE?Shapes.empty():getShape(s,l,p,c);}
+    /** The wire's own line, across a cell from side to side; nobody jumps it. */
+    private static VoxelShape strands(BlockState s,int high){return s.getValue(FACING).getAxis()==Direction.Axis.Z?Block.box(0,0,7,16,high,9):Block.box(7,0,0,9,high,16);}
+    @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){return switch(s.getValue(KIND)){case LAMP,TRIANGLE->Shapes.empty();case FENCE->strands(s,24);default->getShape(s,l,p,c);};}
 }

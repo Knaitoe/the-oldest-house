@@ -43,7 +43,8 @@ public abstract class ActionBarWrapMixin {
     private void theOldestHouse$oneAfterTheOther(Component component, boolean animateColor, CallbackInfo ci) {
         boolean house = overlayMessageString != null && overlayMessageString.getContents() instanceof net.minecraft.network.chat.contents.PlainTextContents;
         if (component != null && component.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents said
-            && io.github.knaitoe.theoldesthouse.labyrinth.Dialogue.waits(said.getKey(), house, overlayMessageTime)) {
+            && (io.github.knaitoe.theoldesthouse.labyrinth.Dialogue.waits(said.getKey(), house, overlayMessageTime)
+                || io.github.knaitoe.theoldesthouse.labyrinth.Dialogue.waits(said.getKey(), theOldestHouse$under()))) {
             theOldestHouse$next = component;
             ci.cancel();
         }
@@ -52,10 +53,20 @@ public abstract class ActionBarWrapMixin {
     @Inject(method = "tick()V", at = @At("TAIL"))
     private void theOldestHouse$thenTheOther(CallbackInfo ci) {
         if (theOldestHouse$next == null || overlayMessageTime > 0) return;
+        if (theOldestHouse$next.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents said
+            && io.github.knaitoe.theoldesthouse.labyrinth.Dialogue.waits(said.getKey(), theOldestHouse$under())) return;
         var component = theOldestHouse$next;
         theOldestHouse$next = null;
         var player = Minecraft.getInstance().player;
         if (player != null && player.isPassenger()) ((Gui) (Object) this).setOverlayMessage(component, false);
+    }
+
+    /** What the player sits on, if they sit. */
+    @Unique
+    @Nullable
+    private static net.minecraft.world.entity.Entity theOldestHouse$under() {
+        var player = Minecraft.getInstance().player;
+        return player == null ? null : player.getVehicle();
     }
 
     /**

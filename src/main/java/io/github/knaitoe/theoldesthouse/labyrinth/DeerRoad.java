@@ -102,7 +102,7 @@ public final class DeerRoad {
     /** Nobody steps out of a moving car. */
     @SubscribeEvent public static void dismount(EntityMountEvent e){
         if(!e.isDismounting()||!(e.getEntityBeingMounted() instanceof DeerRoadSeat seat)||!(e.getEntityMounting() instanceof ServerPlayer))return;
-        var s=seat.scene();if(s!=null&&(s.car==DeerRoadScene.DRIVE||s.car==DeerRoadScene.SKID))e.setCanceled(true);
+        if(seat.moving())e.setCanceled(true);
     }
 
     // ------------------------------------------------------------------ the road's clock

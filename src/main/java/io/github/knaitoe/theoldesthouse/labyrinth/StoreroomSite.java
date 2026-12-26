@@ -62,6 +62,20 @@ public final class StoreroomSite {
         BuildBlocks.set(l,b.offset(BULB),HorrorBlock.of(HorrorBlock.Kind.BULB,Direction.NORTH,1),F);
         BuildBlocks.set(l,b.offset(2,0,FAR_Z),HorrorBlock.of(HorrorBlock.Kind.BOXES,Direction.WEST),F);
         BuildBlocks.set(l,b.offset(-2,0,NEAR_Z),HorrorBlock.of(HorrorBlock.Kind.BOXES,Direction.EAST),F);
+        glow(l,b);
+    }
+    /** Where the light under the shut door falls: the last of the hall's floor. */
+    public static final BlockPos GLOW=new BlockPos(0,0,HALL_END);
+    /**
+     * 0.4.839: the line of light under the door, which the first line in the hall speaks of. It is there while the door is shut and the bulb
+     * behind it burns, and at no other time. The room asks every tick: so it goes with a hand on the door, with the spring and with the bulb,
+     * and a store built before this has it too.
+     */
+    public static void glow(ServerLevel l,BlockPos b){
+        var at=b.offset(GLOW);var there=BuildBlocks.state(l,at);var door=BuildBlocks.state(l,b.offset(DOOR));var bulb=BuildBlocks.state(l,b.offset(BULB));
+        boolean lit=door.getBlock() instanceof DoorBlock&&!door.getValue(DoorBlock.OPEN)&&HorrorBlock.is(bulb,HorrorBlock.Kind.BULB)&&bulb.getValue(HorrorBlock.STAGE)>0;
+        boolean is=HorrorBlock.is(there,HorrorBlock.Kind.GLOW);
+        if(lit!=is&&(is||there.isAir()))BuildBlocks.set(l,at,lit?HorrorBlock.of(HorrorBlock.Kind.GLOW,Direction.NORTH):Blocks.AIR.defaultBlockState(),F);
     }
     /**
      * Puts the side shelves where this many looks leave them: everything between the old shelves and the new is shelving, with

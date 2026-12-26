@@ -1,0 +1,62 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "f": "the_oldest_house:block/horror/frame",
+    "particle": "the_oldest_house:block/horror/frame"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        10,
+        0
+      ],
+      "to": [
+        11,
+        16,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#f",
+          "uv": [
+            2,
+            0,
+            8,
+            16
+          ],
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#f",
+          "uv": [
+            2,
+            0,
+            8,
+            16
+          ],
+          "rotation": 90
+        },
+        "up": {
+          "texture": "#f",
+          "uv": [
+            2,
+            0,
+            8,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#f",
+          "uv": [
+            2,
+            0,
+            8,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}
