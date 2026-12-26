@@ -145,6 +145,8 @@ public final class LowrySite {
         fill(l,b,WHITE.minX(),WHITE.minY(),WHITE.minZ(),WHITE.maxX(),WHITE.maxY(),WHITE.maxZ(),Blocks.AIR);
         kiosk(l,b);
         for(var c:new BlockPos[]{R,K,B})LowryCoach.build(l,b.offset(c),LowryCoach.Variant.INTERIOR);
+        // 0.4.837: the road's snow goes on behind the coach one comes in by, and the coach has a back of its own there (OwnEntrance).
+        fill(l,b,WEST,-3,SOUTH+1,EAST,-2,SOUTH+16,Blocks.SNOW_BLOCK);LowryCoach.back(l,b.offset(R));
         // 0.4.777: R's dash has a clock (LowryOut).
         LowryCoach.dashClock(l,b.offset(R));
         for(var c:EXTERIORS)LowryCoach.build(l,b.offset(c),LowryCoach.Variant.EXTERIOR);

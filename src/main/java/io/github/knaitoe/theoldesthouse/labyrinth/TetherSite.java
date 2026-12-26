@@ -77,6 +77,8 @@ public final class TetherSite {
     /** The station, whole, in the void. The House's door and the onward door are set into it afterward, where it leaves them room. */
     public static void build(ServerLevel l,BlockPos b){
         NovelRooms.box(l,b,WEST,BOTTOM,NORTH,EAST,TOP,SOUTH,Blocks.AIR.defaultBlockState());
+        // 0.4.837: the dock behind the hatch one comes in by, shut at its far end; the hall one came from is laid in it as far as it is seen (OwnEntrance).
+        shell(l,b,-3,3,-2,4,1,OwnEntrance.DEPTH+2);
         shell(l,b,-2,2,-1,3,-13,-9);                                     // the airlock
         shell(l,b,-3,3,-1,4,-9,1);                                       // the module, whose north wall the airlock shares
         for(int y=1;y<=2;y++)for(int z=-3;z<=-2;z++)set(l,b,3,y,z,of(Kind.VIEWPORT,Direction.WEST));

@@ -67,6 +67,17 @@ public final class LowryCoach {
         set(l,o,REAR.getX(),1,REAR.getZ(),fit(Kind.REAR_DOOR_TOP,Direction.SOUTH));
     }
 
+    /** 0.4.837: the back of the coach one comes in by, behind its rear door, shut at its far end; the hall one came from is laid in it as far as it is seen (OwnEntrance). */
+    static void back(ServerLevel l,BlockPos o){
+        int end=OwnEntrance.DEPTH+2;
+        for(int z=2;z<=end;z++)for(int x=-3;x<=3;x++){
+            boolean side=Math.abs(x)==3,wall=side||z==end;
+            set(l,o,x,-1,z,(wall?Blocks.BLACK_CONCRETE:Blocks.GRAY_CONCRETE).defaultBlockState());
+            for(int y=0;y<=2;y++)set(l,o,x,y,z,wall?fit(Kind.PANEL,!side?Direction.NORTH:x<0?Direction.EAST:Direction.WEST):Blocks.AIR.defaultBlockState());
+            set(l,o,x,3,z,Blocks.SMOOTH_SANDSTONE.defaultBlockState());
+        }
+    }
+
     /** A parked coach: the body, its windows and wheels, its front toward the terminal, and nothing inside. */
     private static void exterior(ServerLevel l,BlockPos o,BlockState body){
         for(int x=-2;x<=2;x++)for(int y=0;y<=2;y++)for(int z=-15;z<=0;z++)set(l,o,x,y,z,body);

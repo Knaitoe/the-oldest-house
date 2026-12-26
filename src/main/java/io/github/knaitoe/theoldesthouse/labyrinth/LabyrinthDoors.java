@@ -466,9 +466,13 @@ public final class LabyrinthDoors {
         // for them, and the copied vestibule leaves the cells they occupy.
         if (!othersAtDoor(toLevel, entry.lower, player) && !Wedges.at(toLevel, entry.lower)) setDoorOpen(toLevel, entry.lower, false, null);
         // A door inside a standing room (the hotel's own 217) keeps the room as built: nothing is copied over its corridor.
+        // 0.4.837: nor over a way in that is closed and of the place's own making; what can be seen through the open door is laid inside it (OwnEntrance).
+        int closed = OwnEntrance.top(toLevel, place, entry);
         if (Wedges.otherWay(entry)) copyVestibule(fromLevel, from, toLevel, entry, turn, player, Wedges.WAY_HALF_WIDTH, 1, Wedges.WAY_DEPTH);
+        else if (closed >= 0) lay(fromLevel, from, toLevel, entry, turn, player, OwnEntrance.HALF_WIDTH, 1, OwnEntrance.DEPTH, closed);
         else if (!HotelVignette.withinRoom(entry)&&!YardReturns.fixedEntrance(entry)) copyVestibule(fromLevel, from, toLevel, entry, turn, player);
         Vec3 target = fromRead?Vec3.atBottomCenterOf(entry.lower.relative(entry.facing.getOpposite(),3)):shifted(player.position(), from.lower, entry.lower, turn);
+        if (closed >= 0 && !fromRead) target = OwnEntrance.within(target, entry);
         float yaw = fromRead?entry.facing.getOpposite().toYRot():player.getYRot() + angle(turn);
 
         var returnTo = new LabyrinthData.Waypoint(fromLevel.dimension(), Vec3.atBottomCenterOf(from.lower), from.facing.toYRot(), true);
@@ -1054,6 +1058,15 @@ public final class LabyrinthDoors {
     /** As above, copying only {@code kFrom} to {@code kTo} blocks out from the door (0.4.239: behind a room's own wall, a short stretch). */
     public static void copyVestibule(ServerLevel fromLevel, LabyrinthData.Door from, ServerLevel toLevel, LabyrinthData.Door entry, Rotation turn,
             @Nullable ServerPlayer arriving, int halfWidth, int kFrom, int kTo) {
+        // 0.4.121: an arrival built into a scene's own shell (the yacht's deckhouse) takes the copy only as high as its doorway.
+        int top = LabyrinthPlace.ELK_CARCASSES.entryDoorId().equals(entry.id) ? ElkCarcassMap.ARRIVAL_TOP : LabyrinthPlaces.localVestibule().maxY();
+        lay(fromLevel, from, toLevel, entry, turn, arriving, halfWidth, kFrom, kTo, top);
+        if(entry.dimension.equals(HouseDimensions.OUTSIDE))NovelRooms.safeApproach(toLevel,entry.lower.below(0).north());
+    }
+
+    /** The copying itself, no higher than {@code top} over the door's foot, and nothing round it (0.4.837: a way in that is closed already has all it needs). */
+    private static void lay(ServerLevel fromLevel, LabyrinthData.Door from, ServerLevel toLevel, LabyrinthData.Door entry, Rotation turn,
+            @Nullable ServerPlayer arriving, int halfWidth, int kFrom, int kTo, int top) {
         List<AABB> occupied = new ArrayList<>();
         for (ServerPlayer other : toLevel.players()) {
             if (other != arriving && !other.isSpectator() && other.distanceToSqr(Vec3.atCenterOf(entry.lower)) < 144.0D) {
@@ -1065,8 +1078,6 @@ public final class LabyrinthDoors {
         Direction g = entry.facing;
         Direction gSide = g.getClockWise();
         BoundingBox v = LabyrinthPlaces.localVestibule();
-        // 0.4.121: an arrival built into a scene's own shell (the yacht's deckhouse) takes the copy only as high as its doorway.
-        int top = LabyrinthPlace.ELK_CARCASSES.entryDoorId().equals(entry.id) ? ElkCarcassMap.ARRIVAL_TOP : v.maxY();
         for (int s = Math.max(v.minX(), -halfWidth); s <= Math.min(v.maxX(), halfWidth); s++) {
             for (int y = v.minY(); y <= top; y++) {
                 for (int k = Math.max(0, kFrom); k <= Math.min(kTo, v.maxZ() - v.minZ()); k++) {
@@ -1092,7 +1103,6 @@ public final class LabyrinthDoors {
                 }
             }
         }
-        if(entry.dimension.equals(HouseDimensions.OUTSIDE))NovelRooms.safeApproach(toLevel,entry.lower.below(0).north());
     }
 
     /** Whether a player other than {@code self} is in or just either side of this door. */
