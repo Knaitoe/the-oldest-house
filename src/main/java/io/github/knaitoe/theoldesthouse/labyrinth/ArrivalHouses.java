@@ -290,7 +290,7 @@ final class ArrivalHouses {
     private static HouseShape toolShed() {
         var brick = BikeNightSite.mat("brick");
         return new HouseShape(brick, s(Blocks.GRASS_BLOCK)).frame(HouseFrontBlock.post(GREEN), HouseFrontBlock.beam(GREEN)).small(4, 4, VENT, GREEN).small(-2, 4, VENT, GREEN)
-                .sideWindows(3, SQUARE, GREEN, 4, 8).flat(11, 7, s(Blocks.SMOOTH_STONE), 1, BikeNightSite.mat("kerb"))
+                .sideWindows(3, SQUARE, GREEN, 4, 8).flat(11, 7, BikeNightSite.mat("asphalt"), 1, BikeNightSite.mat("kerb"))
                 .without(-4, 1, 0, -4, 2, 0).box(-4, 1, 1, -4, 2, 1, brick);
     }
 
