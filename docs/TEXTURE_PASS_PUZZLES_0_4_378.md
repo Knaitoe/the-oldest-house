@@ -15,7 +15,7 @@ shells. Nothing moves: no cage, pan, weight, landing, handle, rail, lift or door
 | | Stripped spruce ceiling and counter | Beaded boarding: narrow boards with a bead run down each joint |
 | | Stone bricks round the shaft and the cold passage | Shaft brick: dark brick in stretcher bond, sooted darker towards the top where the smoke and the rope's grease went up |
 | Turning landings (both) | Stone brick walls | Cistern stone: two courses of uneven blocks, wide dark joints, wet patches, a little lime washed out of a joint |
-| | Mossy stone brick floor | Cistern flags with moss grown into the joints, laid in four turns |
+| | Mossy stone brick floor | Cistern flags with moss grown into the joints, laid in four turns (since [0.4.840](TILES_0_4_840.md) one way round, so that the joints meet) |
 | | Calcite above the landing's height | The same limewashed plaster |
 | | Dark oak plank landings, bridges, nooks and ceilings | Landing boards: old dark boards, four to a block, nailed at the joints |
 | | Dark oak stairs | The landing stair: a stair underneath, its treads the same dark boards rubbed pale in the middle where every foot has gone |

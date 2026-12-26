@@ -14,7 +14,7 @@ All six stone halls (gallery, crossing, descent, arcade, bend and landing) and t
 | Cracked stone bricks, and about one plain stone in twenty | Cracked ashlar, in six different cracks |
 | Mossy stone bricks | Damp ashlar: the same stone, its lower half darker and a little green under a wavering tide line |
 | Stone bricks or cracked or mossy bricks at the foot of a wall, beside a floor someone stands on | A damp course: the last of the ashlar, a dark slate course laid in the joint, and a plinth stone below it, darkened where the damp stops |
-| Polished andesite, or the older halls' brick path, as a floor | Flagstones, four stones to a block, laid in four turns so the joints do not repeat. Down the middle of the hall they are worn: paler towards the middle of each stone, where feet have polished it |
+| Polished andesite, or the older halls' brick path, as a floor | Flagstones, four stones to a block, laid in four turns so the joints do not repeat (since [0.4.840](TILES_0_4_840.md) in five looks and one way round, so that the joints meet). Down the middle of the hall they are worn: paler towards the middle of each stone, where feet have polished it |
 | Chiselled stone bricks (the plinths and courses) | A carved band: a moulding top and foot, and between them a running chevron cut into the stone |
 
 ### The cracks
