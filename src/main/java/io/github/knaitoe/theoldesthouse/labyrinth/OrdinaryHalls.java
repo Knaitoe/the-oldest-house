@@ -232,6 +232,8 @@ public final class OrdinaryHalls {
         for(var at:BASKETS)set(l,b,at.getX(),at.getY(),at.getZ(),OrdinaryHallBlock.of(OrdinaryHallBlock.Kind.BASKET,at.getX()>0?Direction.WEST:Direction.EAST));
         set(l,b,STOOL.getX(),STOOL.getY(),STOOL.getZ(),OrdinaryHallBlock.of(OrdinaryHallBlock.Kind.STOOL,Direction.EAST));
         LabyrinthBuilder.entrance(l,b,wall,floor,ceiling);
+        // And to either side of the door.
+        for(int x:new int[]{-2,-1,1,2})set(l,b,x,0,0,low);
     }
     private static void hang(ServerLevel l,BlockPos b,int x,int z,HallSheetBlock.Kind kind,Direction.Axis axis){
         set(l,b,x,0,z,HallSheetBlock.of(kind,axis,false));set(l,b,x,1,z,HallSheetBlock.of(kind,axis,true));
@@ -259,6 +261,7 @@ public final class OrdinaryHalls {
         set(l,b,0,0,BEDROOM_FAR,HallFaceBlock.of(HallFaceBlock.Kind.PAINTED_DOOR,Direction.SOUTH));set(l,b,0,1,BEDROOM_FAR,HallFaceBlock.of(HallFaceBlock.Kind.PAINTED_DOOR_TOP,Direction.SOUTH));
         for(int z:BEDROOM_LAMPS)set(l,b,0,3,z,TrialBlock.of(TrialBlock.Kind.STILL_LAMP,1));
         LabyrinthBuilder.entrance(l,b,wall,floor,ceiling);
+        for(int x:new int[]{-1,1})set(l,b,x,0,0,dado);
     }
 
     // ------------------------------------------------------------------

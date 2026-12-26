@@ -22,9 +22,10 @@ public final class KeptRegistry {
     private static final java.util.Map<String,DeferredBlock<Block>> MATERIALS=new java.util.LinkedHashMap<>();
     /**
      * The machine's riveted casing, its floor grating, its ceiling panels hung with cable, the same casing gone under rime, the cave's
-     * packed frost, the dining hall's flocked paper and its chequered floor, and the glare behind the cells' doors.
+     * packed frost, the dining hall's flocked paper and its checkered floor, the glare behind the cells' doors, and the casing with
+     * frost coming up it from the floor.
      */
-    public static final java.util.List<String> MATERIAL_NAMES=java.util.List.of("casing","grating","ceiling","rime","frost","flock","checker","glare");
+    public static final java.util.List<String> MATERIAL_NAMES=java.util.List.of("casing","grating","ceiling","rime","frost","flock","checker","glare","casing_frosted");
     static{for(String name:MATERIAL_NAMES)MATERIALS.put(name,BLOCKS.registerSimpleBlock("kept_"+name,switch(name){
         case "glare"->fixed(Blocks.WHITE_CONCRETE).lightLevel(s->15).emissiveRendering((s,l,p)->true);
         case "frost"->fixed(Blocks.SNOW_BLOCK);case "rime"->fixed(Blocks.PACKED_ICE).friction(.6F);case "flock"->fixed(Blocks.RED_WOOL);case "checker"->fixed(Blocks.SMOOTH_STONE);

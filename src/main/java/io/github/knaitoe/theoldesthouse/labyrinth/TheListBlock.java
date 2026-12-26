@@ -34,7 +34,7 @@ import net.minecraft.world.phys.shapes.*;
  * a shop window (2), the light over the door (3). FIXTURE: the kitchen's ceiling light (0), the hall light (1), a store's strip light
  * (2), a bare bulb (3), a floodlight (4).</li>
  * <li>Main Street. FRONT: a display window's lower half, lit inside (0), its transom (1), an awning (2), its valance (3), a dark display
- * window (4), a brick pilaster (5). SIGN_DRUG and SIGN_FEED: the four boards of the drugstore's and the feed store's names; SIGN_VIDEO the
+ * window (4), a brick pilaster (5), the video store's window, lit, with films in it (6). SIGN_DRUG and SIGN_FEED: the four boards of the drugstore's and the feed store's names; SIGN_VIDEO the
  * five of the video store's. SIGN_LAW: the substation's star and its word across four boards (0-3). SIGN_DRIVEIN: the drive-in's pole (0),
  * its board in six pieces, three across and two down (1-6), its arrow (7). DRUG: a double shelf of goods (0), its end (1), the counter (2) and its register (3),
  * the pharmacist's shelves (4), a fountain stool (5), the magazine rack (6), the card spinner (7). VIDEO: the horror wall (0), new
@@ -117,7 +117,7 @@ public final class TheListBlock extends HorizontalDirectionalBlock {
             case DEN->stage==3?4:stage==4?12:0;
             case ROOM->stage==2?2:0;
             case VIDEO->stage==7?5:0;
-            case FRONT->stage==0?8:0;
+            case FRONT->stage==0||stage==6?8:0;
             case AMBER->stage==0?6:stage==3?12:stage==6?8:0;
             case SHOP->stage==3?12:0;
             case PARTY->stage==3?14:0;

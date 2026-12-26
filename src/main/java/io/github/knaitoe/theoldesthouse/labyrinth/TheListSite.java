@@ -847,9 +847,11 @@ public final class TheListSite {
      * pilasters at its ends, and its name in boards across the course above (the awning left off where the name hangs low in its place). */
     static void front(ServerLevel l,BlockPos b,int x0,int x1,boolean south,int doorX,boolean lit,boolean awning,Kind sign,int boards,int signY){
         int zf=south?MAIN_FRONT_S:MAIN_FRONT_N;Direction out=south?Direction.NORTH:Direction.SOUTH;int step=south?-1:1;
+        // 0.4.840: the video store has its own goods in its window, not the drugstore's.
+        int glass=!lit?4:sign==Kind.SIGN_VIDEO?6:0;
         for(int x=x0+1;x<x1;x++){
             if(Math.abs(x-doorX)<=0)continue;
-            set(l,b,x,0,zf,fit(Kind.FRONT,out,lit?0:4));set(l,b,x,1,zf,fit(Kind.FRONT,out,lit?0:4));set(l,b,x,2,zf,fit(Kind.FRONT,out,1));
+            set(l,b,x,0,zf,fit(Kind.FRONT,out,glass));set(l,b,x,1,zf,fit(Kind.FRONT,out,glass));set(l,b,x,2,zf,fit(Kind.FRONT,out,1));
         }
         set(l,b,doorX,2,zf,fit(Kind.FRONT,out,1));
         glassDoor(l,b,new BlockPos(doorX,0,zf),out,true);
@@ -1013,7 +1015,7 @@ public final class TheListSite {
         for(int x=GIN_W;x<=GIN_E;x++)for(int z=GIN_N;z<=GIN_S;z++){
             boolean wall=x==GIN_W||x==GIN_E||z==GIN_N||z==GIN_S;
             set(l,b,x,-1,z,mat("slab"));
-            for(int y=0;y<GIN_TOP;y++)set(l,b,x,y,z,wall?(y==0||hash(x,z+y,31)<.12?mat("rusted"):mat("galvanized")):AIR);
+            for(int y=0;y<GIN_TOP;y++)set(l,b,x,y,z,wall?(y==0?mat("rusted"):mat("galvanized")):AIR);
             set(l,b,x,GIN_TOP,z,mat("galvanized"));
             if(!wall&&(x-GIN_W)%5==2&&(z-GIN_N)%6==3)set(l,b,x,GIN_TOP-1,z,fit(Kind.FIXTURE,Direction.NORTH,3));
         }

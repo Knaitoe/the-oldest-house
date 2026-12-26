@@ -109,10 +109,10 @@ public final class WinterLake {
     public static boolean lake(int x,int z){return x>=X0&&x<=X1&&z<=NEAR&&z>=FAR;}
     public static boolean hole(int x,int z){int dx=x-HOLE.getX(),dz=z-HOLE.getZ();return dx*dx+dz*dz<=2;}
     private static boolean shanty(int x,int z){return x>=11&&x<=15&&z>=-37&&z<=-33;}
-    /** The ice as the wind left it: clear black ice round the hole and in long patches, snow drifted over the rest and along the shore. */
+    /** The ice as the wind left it: clear black ice round the hole and in long patches, snow drifted over the rest and out from the shore, further here than there. */
     public static WinterPropBlock.Kind surface(int x,int z){
         int dx=x-HOLE.getX(),dz=z-HOLE.getZ();if(dx*dx+dz*dz<49)return WinterPropBlock.Kind.BLACK_ICE;
-        if(x<=X0+2||x>=X1-2||z>=NEAR-2||z<=FAR+2)return WinterPropBlock.Kind.SNOW_ICE;
+        if(Math.min(Math.min(x-X0,X1-x),Math.min(NEAR-z,z-FAR))<=1+8*Math.pow(LakeHouseShore.drift(x,z,7,8600),1.3))return WinterPropBlock.Kind.SNOW_ICE;
         double v=Math.sin(x*.21+z*.13)+.8*Math.sin(z*.27-x*.08)+.35*Math.sin(x*.61+z*.47);
         return v>.35?WinterPropBlock.Kind.SNOW_ICE:WinterPropBlock.Kind.BLACK_ICE;
     }

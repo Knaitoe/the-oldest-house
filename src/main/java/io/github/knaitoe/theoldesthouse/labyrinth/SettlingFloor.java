@@ -115,7 +115,7 @@ public final class SettlingFloor {
         box(l,b,-3,0,-27,3,3,-1,air());
         // The boards, section by section; settled in a set pattern if the room was solved before it was built.
         for(int s=0;s<SECTIONS;s++){int d=solved&&!east(s)?2:0;for(var c:boards(s))set(l,b,c,fit(BOARD,Direction.NORTH,d));}
-        // The skirting along both walls, the whole length; and a dark wood rail along the walls at shoulder height.
+        // A baseboard and, at shoulder height, a dark wood rail along both walls, the whole length; the two ends have theirs once the entrance is cut.
         for(int z=-1;z>=-27;z--){set(l,b,-4,0,z,fit(SKIRTING,Direction.EAST,0));set(l,b,4,0,z,fit(SKIRTING,Direction.WEST,0));set(l,b,-4,2,z,oak);set(l,b,4,2,z,oak);}
         if(solved)for(int s=0;s<SECTIONS;s+=2)for(var c:skirting(s))set(l,b,c,fit(SKIRTING,Direction.EAST,1));
         // The line across the gallery and its two dust sheets.
@@ -128,6 +128,7 @@ public final class SettlingFloor {
         set(l,b,CABINET_START,fit(CABINET,Direction.SOUTH,0));
         for(int z:new int[]{-5,-13,-21})set(l,b,0,3,z,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
         LabyrinthBuilder.entrance(l,b,plaster,flags,plaster);
+        for(int x=-3;x<=3;x++)for(int z:new int[]{0,-28}){set(l,b,x,2,z,oak);if(x!=0)set(l,b,x,0,z,fit(SKIRTING,z==0?Direction.NORTH:Direction.SOUTH,0));}
         LabyrinthBuilder.doors(l,b,PLACE);
         PuzzleRooms.ironDoor(l,b,PLACE,solved);
         air(l,b,false);

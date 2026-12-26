@@ -130,6 +130,9 @@ final class PlainFaults {
     /** When somebody first stands there on the lectern's own floor or a step lower; whoever has got up on a rail beside it does not count. */
     private static int first(Map<BlockPos,Integer> when,BlockPos at){int first=Integer.MAX_VALUE;for(int y=-1;y<=0;y++)first=Math.min(first,when.getOrDefault(at.above(y),Integer.MAX_VALUE));return first;}
 
+    /** 0.4.840: the parlors' walls had been one piece with a whole little wall drawn into it, and stood in stripes from the floor up and over the ceiling. */
+    private static void parlor(Here here,int x,int y,int z){here.reads("one course of paneling along the floor","hazard_piece","kind=parlour_wall,stage=1",x,y,z);here.reads("and paper over it","hazard_piece","kind=parlour_wall,stage=0",x,y+1,z);}
+    private static void lined(Here here,LabyrinthPlace place){here.reads("a ceiling of its own","hazard_piece","kind=parlor_ceiling,stage=0",3,top(place)+1,-5);here.reads("a floor of boards","hazard_piece","kind=parlor_floor,stage=0",3,-1,-5);}
     /** Spots of single places. */
     static void look(ServerLevel l,BlockPos origin,BlockPos b,LabyrinthPlace place,List<String> wrong){
         var here=new Here(l,b,place,wrong);
@@ -137,8 +140,13 @@ final class PlainFaults {
             // Walls inside the hazard rooms that stopped a block or two short of the ceiling, and a maze one could walk round.
             case UNWATCHED_MAZE->{here.filled("nothing but wall round the maze",-15,0,-33,-13,4,-2);here.filled("nothing but wall round the maze",13,0,-33,15,4,-2);here.filled("the maze's walls up to its ceiling",-12,4,-27,12,4,-3);}
             case HEAVY_AND_LIGHT->here.filled("the wall between the heavy room and the light one",-6,3,-22,6,top(place),-22);
-            case NESTED_ROOMS->{for(int z:new int[]{-9,-18,-27,-39})here.filled("the wall between two parlors",-6,3,z,6,top(place),z);}
-            case DUPLICATE_ROOMS->{for(int z:new int[]{-16,-30})here.filled("the wall between two of the rooms",-6,3,z,6,top(place),z);}
+            case NESTED_ROOMS->{for(int z:new int[]{-9,-18,-27,-39}){here.filled("the wall between two parlors",-6,3,z,6,top(place),z);parlor(here,3,0,z);}parlor(here,-7,0,-5);parlor(here,7,0,-33);parlor(here,-3,0,0);parlor(here,3,0,-43);lined(here,place);}
+            case DUPLICATE_ROOMS->{for(int z:new int[]{-16,-30}){here.filled("the wall between two of the rooms",-6,3,z,6,top(place),z);parlor(here,4,0,z);}parlor(here,-7,0,-9);parlor(here,-3,0,-43);lined(here,place);}
+            // And up the counting stair each landing has the same course beside its door.
+            case COUNTING_STAIR->{parlor(here,-6,0,-9);parlor(here,-3,0,-47);for(int i=1;i<=7;i++)parlor(here,6,i*2,-4-i*6);lined(here,place);}
+            // The boards show where the floor listens.
+            case QUIET_HALL->{for(int z=-5;z>=-37;z-=4)here.reads("the boards over a listening spot","hazard_piece","kind=sculk_boards,stage=1",0,-1,z);here.reads("the boards beside it","hazard_piece","kind=sculk_boards,stage=0",1,-1,-5);
+                here.reads("a lamp before the far door","hazard_piece","kind=heat_lamp,stage=0",0,top(place),-41);}
             case RECEDING_HALL->here.filled("the ceiling down to the end that recedes",-2,4,-65,2,4,-1);
             case LAST_SCONCE->here.filled("the pier down the middle",-1,0,-25,1,top(place),-12);
             case RETURN_AIR->{for(int[] at:new int[][]{{-3,-9},{3,-17},{-3,-25}})here.filled("the wall across from a vent",at[0],0,at[1]-2,at[0],3,at[1]+2);}
@@ -172,7 +180,18 @@ final class PlainFaults {
             case POLAROID_TRAIL->{here.filled("the lobby's ceiling",-14,7,-71,14,7,-63);var post=PolaroidSite.TAG1.north();if(!whole(l,b.offset(post)))here.wrong("the post the first tag is tied to",post);
                 for(int x:new int[]{-1,1})here.reads("a door in the cinema's front","polaroid_front","kind=door",x,3,-62);for(int x=-4;x<=4;x++)here.reads("the sidewalk before the cinema","polaroid_sidewalk","",x,2,-61);}
             case TED_CAVER->{for(int y=-3;y<=3;y++)here.is("the safety chain",Blocks.CHAIN,1,y,-11);here.filled("the rock it hangs from",1,4,-11,1,4,-11);}
-            case THE_LIST->here.is("nothing across the bedroom's east window",Blocks.AIR,11,1,-4);
+            case THE_LIST->{here.is("nothing across the bedroom's east window",Blocks.AIR,11,1,-4);
+                for(int x:new int[]{TheListSite.GIN_W,TheListSite.GIN_E})here.none("a single sheet gone to rust high in the gin's wall","list_rusted",x,1,TheListSite.GIN_N,x,TheListSite.GIN_TOP-1,TheListSite.GIN_S);
+                for(int z:new int[]{TheListSite.GIN_N,TheListSite.GIN_S})here.none("a single sheet gone to rust high in the gin's wall","list_rusted",TheListSite.GIN_W,1,z,TheListSite.GIN_E,TheListSite.GIN_TOP-1,z);
+                for(int x:new int[]{-10,-9,-4,-3})for(int y=0;y<=1;y++)here.reads("the video store's own goods in its window","list_fitting","kind=front,stage=6",x,y,TheListSite.MAIN_FRONT_N);}
+            // 0.4.840: courses and rails that went round three walls and not the one with the door, frost in single squares, and snow drifted up to a line.
+            case LAUNDRY_HALL->{for(int x:new int[]{-2,-1,1,2})here.reads("the tarred course beside the door","hall_laundry_wall_low","",x,0,0);}
+            case BEDROOM_HALL->{for(int x:new int[]{-1,1})here.reads("the dado beside the door","hall_bedroom_dado","",x,0,0);}
+            case SETTLING_FLOOR->{for(int x=-3;x<=3;x++)for(int z:new int[]{0,-28}){here.is("the rail across the end of the gallery",Blocks.DARK_OAK_PLANKS,x,2,z);
+                if(x!=0)here.reads("the baseboard across the end of the gallery","settling_fitting",z==0?"facing=north,kind=skirting":"facing=south,kind=skirting",x,0,z);}}
+            case WINTER_LAKE->{var line=new TreeMap<Integer,Integer>();
+                for(int x=-22;x<=22;x++){int z=WinterLake.NEAR;while(z>WinterLake.FAR&&WinterPropBlock.kind(l.getBlockState(b.offset(x,-1,z)))==WinterPropBlock.Kind.SNOW_ICE)z--;line.merge(z,1,Integer::sum);}
+                line.forEach((z,n)->{if(n>12)here.wrong("snow that ends in a line along the shore, "+n+" blocks of 45",new BlockPos(0,-1,z));});}
             // Behind the gate that is shut until the story opens it, where the rule above never comes.
             case OTHER_PLATFORM->{for(int x=0;x<=1;x++)here.is("the last tread of the stair out",PlatformRegistry.STAIR_TREAD.get(),x,5,-22);}
             case TRUANT_LIFT->{for(int x=-1;x<=0;x++)here.is("the last tread before the lift's landing",Blocks.POLISHED_ANDESITE_STAIRS,x,7,-9);}
@@ -199,7 +218,10 @@ final class PlainFaults {
                 for(int x:new int[]{-18,-11}){var post=l.getBlockState(b.offset(x,0,-3));
                     if(!FallowBlock.is(post,FallowBlock.Kind.TRAILER)||post.getValue(FallowBlock.FACING)!=(x==-18?Direction.EAST:Direction.WEST))here.wrong("a post with its lines toward the washing",new BlockPos(x,0,-3));}}
             case NOT_YET->{for(var at:BlockPos.betweenClosed(-NotYetSite.WARD_HALF,1,NotYetSite.WARD_N,NotYetSite.WARD_HALF,1,NotYetSite.WARD_S)){var top=l.getBlockState(b.offset(at));if(!NotYetBlock.is(top,NotYetBlock.Kind.CURTAIN)||top.getValue(NotYetBlock.STAGE)!=1)continue;
-                var low=l.getBlockState(b.offset(at.below()));if(!NotYetBlock.is(low,NotYetBlock.Kind.CURTAIN)||low.getValue(NotYetBlock.STAGE)!=2)here.wrong("the lower half of a curtain",at.below());}}
+                var low=l.getBlockState(b.offset(at.below()));if(!NotYetBlock.is(low,NotYetBlock.Kind.CURTAIN)||low.getValue(NotYetBlock.STAGE)!=2)here.wrong("the lower half of a curtain",at.below());}
+                int foot=NotYetSite.SHAFT_FLOOR+1;
+                for(int x=NotYetSite.HATCH_W;x<=NotYetSite.HATCH_E;x++)for(int z:new int[]{NotYetSite.HATCH_N-1,NotYetSite.HATCH_S+1})here.reads("frost round the foot of the shaft","kept_casing_frosted","",x,foot,z);
+                here.none("one square of rime in the shaft's wall","kept_rime",NotYetSite.HATCH_W-1,foot,NotYetSite.HATCH_N-1,NotYetSite.HATCH_E+1,-2,NotYetSite.HATCH_S+1);}
             // 0.4.839 (docs/UNFINISHED_CORNERS_0_4_839.md): corners that had been left as they were first set down.
             case WHEEL->{for(int z=-6;z<=-1;z++){here.is("the one runner down the middle of the hall",HouseBlocks.LIFE_HALL_RUNNER.get(),0,-1,z);for(int x:new int[]{-1,1})here.is("the boards beside the runner",Blocks.OAK_PLANKS,x,-1,z);}
                 for(int x:new int[]{-1,1})for(int y=0;y<=2;y++)here.is("the front door's frame",Blocks.STRIPPED_BIRCH_LOG,x,y,-7);}
@@ -246,6 +268,12 @@ final class PlainFaults {
         }
         /** No way through anywhere in it. */
         void filled(String what,int x0,int y0,int z0,int x1,int y1,int z1){only(what,"is open",false,x0,y0,z0,x1,y1,z1);}
+        /** No block of this name anywhere in it. */
+        void none(String what,String block,int x0,int y0,int z0,int x1,int y1,int z1){
+            int n=0;BlockPos first=null;
+            for(var at:BlockPos.betweenClosed(x0,y0,z0,x1,y1,z1))if(id(l.getBlockState(b.offset(at))).equals(block)){n++;if(first==null)first=at.immutable();}
+            if(n>0)wrong.add(place+": "+what+" in "+n+" cells, the first "+first.toShortString());
+        }
         /** Nothing in the way anywhere in it. */
         void open(String what,int x0,int y0,int z0,int x1,int y1,int z1){only(what,"is not open",true,x0,y0,z0,x1,y1,z1);}
         private void only(String what,String not,boolean open,int x0,int y0,int z0,int x1,int y1,int z1){

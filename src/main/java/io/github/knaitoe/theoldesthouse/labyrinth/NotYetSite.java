@@ -135,8 +135,9 @@ public final class NotYetSite {
     static void shaft(ServerLevel l,BlockPos b){
         box(l,b,HATCH_W,SHAFT_FLOOR+1,HATCH_N,HATCH_E,-2,HATCH_S,AIR);
         box(l,b,HATCH_W,SHAFT_FLOOR,HATCH_N,HATCH_E,SHAFT_FLOOR,HATCH_S,kept("grating"));
-        // A little rime on its walls, east and west, staggered, where the cold off the grating has got into the casing.
-        for(int y=SHAFT_FLOOR+1;y<=-2;y+=3){set(l,b,HATCH_E+1,y,HATCH_N+1,kept("rime"));if(y+1<=-2)set(l,b,HATCH_W-1,y+1,HATCH_S,kept("rime"));}
+        // Frost all round the foot of its walls, where the cold off the grating has got into the casing.
+        for(int x=HATCH_W;x<=HATCH_E;x++)for(int z:new int[]{HATCH_N-1,HATCH_S+1})set(l,b,x,SHAFT_FLOOR+1,z,kept("casing_frosted"));
+        for(int z=HATCH_N;z<=HATCH_S;z++)for(int x:new int[]{HATCH_W-1,HATCH_E+1})set(l,b,x,SHAFT_FLOOR+1,z,kept("casing_frosted"));
     }
 
     /** The ward: tiled floor, a dado to waist height, painted wall above it, cable ceiling, two rows of cots. */
