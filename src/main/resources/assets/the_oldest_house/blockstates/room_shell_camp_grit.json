@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/room_shell_camp_grit"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/room_shell_camp_grit"
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_camp_grit",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_camp_grit",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_camp_grit",
+        "y": 270
+      }
+    ]
   }
 }

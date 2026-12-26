@@ -21,6 +21,7 @@ from pathlib import Path
 import argparse
 import json
 import flicker
+import looks
 import random
 from PIL import Image
 
@@ -63,16 +64,14 @@ def dot(im, x, y, colour, a=255):
 
 
 # ------------------------------------------------------------------------------------------------ materials
-def stucco():
+def stucco(look=0):
+    # Painted stucco, floated smooth. In further looks a hairline crack runs in it.
     im = new('#e6d9bf', 40801, 5); rnd = random.Random(40802)
-    for _ in range(10):
-        dot(im, rnd.randrange(16), rnd.randrange(16), '#d8c9ab')
-    for _ in range(5):
-        dot(im, rnd.randrange(16), rnd.randrange(16), '#f0e6d0')
-    # A hairline crack wandering down from the top.
-    x = 11
-    for y in range(0, 7):
-        dot(im, x, y, '#bfae8e'); x += rnd.choice((-1, 0, 0, 1))
+    speck = ['#ddcfb2', '#ebdfc8']
+    for i in range(15):
+        dot(im, rnd.randrange(16), rnd.randrange(16), speck[i % 3 == 2])
+    if look:
+        im = looks.crack(im, ((11, 2), (4, 5), (3, 11))[look - 1], ((0, 1), (0, 1), (1, -1))[look - 1], (11, 8, 9)[look - 1], 40803 + look, -32)
     return im
 
 
@@ -593,6 +592,8 @@ def main():
     check.add_argument('--check', action='store_true')
     check = check.parse_args().check
     images, data = textures(), files()
+    # 0.4.840 (docs/TILES_0_4_840.md): the marks that had been in every square are in one here and there.
+    looks.looks(images, data, 'corner_stucco', 'block/corner_stucco', 30, [(stucco(1), 1), (stucco(2), 1), (stucco(3), 1)])
     models = fitting_models()
     for kind in KINDS:
         for stage in range(STAGES.get(kind, 1)):

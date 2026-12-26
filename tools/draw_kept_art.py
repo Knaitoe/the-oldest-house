@@ -1,8 +1,8 @@
 """The Kept (0.4.410): the inside of a machine.
 
-Draws, in native Minecraft pixels from fixed seeds: eight materials (the machine's riveted casing, its floor grating, its ceiling panels
-hung with cable, the same casing gone under rime, packed frost, the dining hall's flocked paper, its chequered floor, and the glare behind
-the cells' doors); and every fitting of the kept_fitting block, its models facing north and turned by its facing (a machine cabinet with
+Draws, in native Minecraft pixels from fixed seeds: nine materials (the machine's riveted casing, its floor grating, its ceiling panels
+hung with cable, the same casing gone under rime, packed frost, the dining hall's flocked paper, its checkered floor, the glare behind
+the cells' doors, and the casing with frost coming up it from the floor); and every fitting of the kept_fitting block, its models facing north and turned by its facing (a machine cabinet with
 its reels and small lamps, plain or sealed in rime; a cathode screen, dark or awake with lines crawling on it; cable along the floor; a
 strip lamp; an icicle; the printer on its stand with its paper run out; the tray it prints into, empty or with a sheet in it; wire grown
 into a thicket, with or without small lamps lit along it; a length of the long table, bare or laid for nobody; one of the hundred chairs;
@@ -13,6 +13,7 @@ from pathlib import Path
 import argparse
 import json
 import flicker
+import looks
 import math
 import random
 from PIL import Image
@@ -141,8 +142,26 @@ def glare():
     return new('#fbfbf5', 41011, 1)
 
 
+def casing_frosted(look=0):
+    """The casing where it stands on something cold: frost thick at its foot and thinning out as it climbs, further here than there. It is as high at
+    either side in every look, so that one goes on into the next."""
+    im = casing(); rnd = random.Random(41020 + look)
+    # How high it reaches, column by column.
+    tops = [(8, 8, 9, 9, 10, 10, 9, 9, 8, 8, 7, 7, 7, 7, 8, 8), (8, 7, 7, 6, 6, 7, 7, 8, 9, 10, 11, 11, 10, 9, 9, 8), (8, 9, 9, 8, 7, 7, 6, 6, 6, 7, 7, 8, 9, 9, 9, 8)][look]
+    for x, top in enumerate(tops):
+        for y in range(16 - top, 16):
+            up = (15 - y) / top
+            if rnd.random() < (1 if up < .3 else 1.05 - up):
+                looks.tint(im, x, y, rnd.choice(('#bccad3', '#a9b8c2', '#dde6ec') if up < .5 else ('#8e9aa2', '#a9b8c2')), .9 - .55 * up)
+    # And a little along the seam above it, where it has found the joint.
+    for x in range(1, 15):
+        if rnd.random() < .3:
+            looks.tint(im, x, 8, '#8e9aa2', .45)
+    return im
+
+
 def materials():
-    return {'casing': casing(), 'grating': grating(), 'ceiling': ceiling(), 'rime': rime(), 'frost': frost(), 'flock': flock(), 'checker': checker(), 'glare': glare()}
+    return {'casing': casing(), 'casing_frosted': casing_frosted(), 'grating': grating(), 'ceiling': ceiling(), 'rime': rime(), 'frost': frost(), 'flock': flock(), 'checker': checker(), 'glare': glare()}
 
 
 # ------------------------------------------------------------------------------------------------ fittings
@@ -466,7 +485,8 @@ KINDS = ['cabinet', 'screen', 'cable', 'tube', 'icicle', 'printer', 'tray', 'wir
 STAGES = {'cabinet': 2, 'screen': 2, 'tray': 2, 'wire': 2, 'table': 2}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 NAMES = {'kept_fitting': 'Machine Fitting', 'kept_casing': 'Machine Casing', 'kept_grating': 'Floor Grating', 'kept_ceiling': 'Cable Ceiling',
-         'kept_rime': 'Rime', 'kept_frost': 'Packed Frost', 'kept_flock': 'Flocked Paper', 'kept_checker': 'Chequered Floor', 'kept_glare': 'Glare'}
+         'kept_rime': 'Rime', 'kept_frost': 'Packed Frost', 'kept_flock': 'Flocked Paper', 'kept_checker': 'Chequered Floor', 'kept_glare': 'Glare',
+         'kept_casing_frosted': 'Frosted Casing'}
 SCREEN_META = {'animation': {'frametime': 3}}
 
 
@@ -496,6 +516,9 @@ def main():
     check.add_argument('--check', action='store_true')
     check = check.parse_args().check
     images, data = textures(), files()
+    # 0.4.840 (docs/TILES_0_4_840.md): what is lighter or darker in these stands at another place in each square: they are laid in all four turns.
+    looks.turned(data, 'kept_rime', 'kept_frost')
+    looks.looks(images, data, 'kept_casing_frosted', 'block/kept_casing_frosted', 1, [(casing_frosted(1), 1), (casing_frosted(2), 1)])
     models = fitting_models()
     for kind in KINDS:
         for stage in range(STAGES.get(kind, 1)):

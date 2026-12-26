@@ -21,6 +21,7 @@ import json
 import math
 import random
 import flicker
+import looks
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -78,35 +79,58 @@ def frame(im, colour, dark):
 
 # ------------------------------------------------------------------------------------------------ materials
 def block_wall():
-    # Painted concrete block, three courses to the cell, the mortar showing through the paint as shallow grooves.
+    # Painted concrete block, three courses to the cell, the mortar showing through the paint as shallow grooves. 0.4.840: the top course goes on in the last
+    # row, under its own joint; that row had the joints of another course, and little dark stubs hung in rows under the mortar. Every block is of one length:
+    # a course of half ones came back as a band in each row of cells.
     im = new('#b9b5a6', 74901, 3)
     for y in (4, 9, 14):
         for x in range(16):
             dot(im, x, y, '#a29e90')
-    for y0, y1, xs in ((0, 4, (7,)), (5, 9, (3, 11)), (10, 14, (7,)), (15, 16, (3, 11))):
+    for y0, y1, xs in ((0, 4, (7,)), (5, 9, (3,)), (10, 14, (15,)), (15, 16, (7,))):
         for x in xs:
             for y in range(y0, y1):
                 dot(im, x, y, '#a29e90')
     return im
 
 
-def lino():
-    # Speckled linoleum tiles, a seam every eight, the speckle the same few flecks over and over.
+def strewn(rnd, x0, y0, wide, high, count, near):
+    """0.4.840: so many spots spread evenly over a field, no two nearer to each other than this: thrown down at random they made a cluster, and it came back
+    in every tile."""
+    spots = []
+    while len(spots) < count:
+        spots = []
+        for _ in range(400):
+            x, y = rnd.randrange(x0, x0 + wide), rnd.randrange(y0, y0 + high)
+            if len(spots) < count and all((x - a) ** 2 + (y - b) ** 2 >= near ** 2 for a, b in spots):
+                spots.append((x, y))
+    return spots
+
+
+def lino(look=0):
+    # Speckled linoleum tiles, a seam every eight, a few flecks in each of the four, elsewhere in each look. Two flecks of one tone never stand level (they
+    # look like a pair of eyes), and no dark one touches a seam, which would look notched.
     im = new('#8c8a7e', 74902, 2)
-    rnd = random.Random(74903)
-    for _ in range(26):
-        dot(im, rnd.randrange(16), rnd.randrange(16), rnd.choice(('#a7a598', '#6f6d63', '#7d7b70')))
+    rnd = random.Random(74903 + look)
+    tones = ('#a7a598', '#a7a598', '#6f6d63', '#7d7b70', '#7d7b70')
+    for y0 in (1, 9):
+        for x0 in (1, 9):
+            while True:
+                spots = strewn(rnd, x0, y0, 7, 7, 5, 2.2)
+                (ax, ay), (bx, by), (dx, dy), (ex, ey), (fx, fy) = spots
+                if min(abs(ax - bx), abs(ay - by), abs(ex - fx), abs(ey - fy)) > 1 and x0 < dx < x0 + 6 and y0 < dy < y0 + 6:
+                    break
+            for (x, y), tone in zip(spots, tones):
+                dot(im, x, y, tone)
     for i in range(16):
         dot(im, i, 0, '#76746a'); dot(im, 0, i, '#76746a'); dot(im, i, 8, '#7c7a70'); dot(im, 8, i, '#7c7a70')
     return im
 
 
-def ceiling_tile():
-    # Fibre ceiling tile in its grid, pocked all over.
+def ceiling_tile(look=0):
+    # Fibre ceiling tile in its grid, pocked all over, elsewhere in each look.
     im = new('#c4c2b8', 74904, 2)
-    rnd = random.Random(74905)
-    for _ in range(18):
-        dot(im, rnd.randrange(1, 15), rnd.randrange(1, 15), '#aeaca2')
+    for x, y in strewn(random.Random(74905 + look), 1, 1, 14, 14, 19, 2.6):
+        dot(im, x, y, '#aeaca2')
     frame(im, '#9a988e', '#9a988e')
     return im
 
@@ -172,11 +196,11 @@ def runner():
     return im
 
 
-def plaster():
-    # Smooth plaster ceiling, a water stain at one corner.
+def plaster(look=0):
+    # Smooth plaster ceiling. In one further look water has come through and dried.
     im = new('#b6b0a2', 74912, 2)
-    for x, y in ((12, 12), (13, 12), (12, 13), (13, 13), (14, 13), (13, 14)):
-        dot(im, x, y, '#a69e8a')
+    if look:
+        im = looks.spot(im, (8, 8), 4.6, 74913, '#93896f', .5, rim=True)
     return im
 
 
@@ -844,6 +868,10 @@ def main():
     check = opts.check
     base = Path(opts.out) / 'assets/the_oldest_house' if opts.out else A
     images, data = textures(), files()
+    # 0.4.840 (docs/TILES_0_4_840.md): the marks that had been in every square are in one here and there.
+    looks.looks(images, data, 'waxworks_plaster', 'block/waxworks_plaster', 40, [(plaster(1), 1)], looks.EVERY_WAY)
+    looks.looks(images, data, 'waxworks_lino', 'block/waxworks_lino', 1, [(lino(1), 1), (lino(2), 1)])
+    looks.looks(images, data, 'waxworks_tile', 'block/waxworks_tile', 1, [(ceiling_tile(1), 1), (ceiling_tile(2), 1)])
     models = fitting_models()
     for kind in KINDS:
         for stage in range(STAGES.get(kind, 1)):

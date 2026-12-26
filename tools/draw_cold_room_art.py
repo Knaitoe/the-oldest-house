@@ -16,6 +16,7 @@ import argparse
 import json
 import random
 import flicker
+import looks
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -105,8 +106,8 @@ def runner():
     return im
 
 
-def paper():
-    # Faded wallpaper: a sprig repeat on a ground gone the shade of weak tea, a seam down one side, a damp bloom low on the left.
+def paper(look=0):
+    # Faded wallpaper: a sprig repeat on a ground gone the shade of weak tea, a seam down one side. In further looks the damp has bloomed in it.
     im = new('#b8aa8c', 75404, 2)
     for ox, oy in ((4, 3), (12, 11), (12, -5), (4, 19)):
         for dx, dy in ((0, 0), (0, 1), (0, 2), (-1, 1), (1, 2), (-1, 3), (1, 0)):
@@ -114,16 +115,16 @@ def paper():
         dot(im, ox, oy - 1, '#a08e6a')
     for y in range(16):
         dot(im, 15, y, '#a89a7c')
-    for x, y in ((0, 13), (1, 13), (0, 14), (1, 14), (2, 14), (0, 15), (1, 15), (2, 15), (3, 15)):
-        dot(im, x, y, '#a49678')
+    if look:
+        im = looks.spot(im, ((5, 10), (9, 6))[look - 1], (3.6, 4.6)[look - 1], 75420 + look, '#8c7c5c', .32, rim=True)
     return im
 
 
-def plaster():
-    # Plaster ceiling, a hairline crack across one corner.
+def plaster(look=0):
+    # Plaster ceiling. In a further look a hairline crack runs in it.
     im = new('#c8c2b4', 75405, 2)
-    for x, y in ((10, 0), (11, 1), (11, 2), (12, 3), (13, 3), (14, 4), (15, 5)):
-        dot(im, x, y, '#aaa496')
+    if look:
+        im = looks.crack(im, (4, 4), (1, 1), 11, 75422, -26)
     return im
 
 
@@ -165,15 +166,17 @@ def render():
     return im
 
 
-def flags():
-    # The steps' flags: worn stone, a crack, frost in the low places.
+def flags(look=0):
+    # The steps' flags: worn stone. In further looks one has cracked, or frost lies in its low places.
     im = new('#7c7a74', 75411, 3)
     for x in range(16):
         dot(im, x, 0, '#9a9890'); dot(im, x, 15, '#5e5c56')
-    for x, y in ((3, 5), (4, 6), (5, 6), (6, 7), (7, 9)):
-        dot(im, x, y, '#5a5852')
-    for x, y in ((10, 10), (11, 10), (12, 11), (2, 12), (3, 12)):
-        dot(im, x, y, '#c8ccd0')
+    if look == 1:
+        im = looks.crack(im, (3, 4), (1, 1), 10, 75423, -32)
+    elif look == 2:
+        rnd = random.Random(75424)
+        for x, y in {(rnd.randrange(1, 15), rnd.randrange(8, 15)) for _ in range(17)}:
+            looks.tint(im, x, y, '#c8ccd0', rnd.choice((.35, .5, .7)))
     return im
 
 
@@ -709,6 +712,10 @@ def main():
     check = opts.check
     base = Path(opts.out) / 'assets/the_oldest_house' if opts.out else A
     images, data = textures(), files()
+    # 0.4.840 (docs/TILES_0_4_840.md): the marks that had been in every square are in one here and there.
+    looks.looks(images, data, 'cold_room_paper', 'block/cold_room_paper', 16, [(paper(1), 1), (paper(2), 1)])
+    looks.looks(images, data, 'cold_room_plaster', 'block/cold_room_plaster', 9, [(plaster(1), 1)], looks.EVERY_WAY)
+    looks.looks(images, data, 'cold_room_flags', 'block/cold_room_flags', 7, [(flags(1), 1), (flags(2), 2)])
     models = fitting_models()
     for kind in KINDS:
         for stage in range(STAGES.get(kind, 1)):

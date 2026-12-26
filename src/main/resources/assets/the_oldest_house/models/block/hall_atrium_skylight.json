@@ -1,6 +1,52 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/block",
   "textures": {
-    "all": "the_oldest_house:block/ordinary_hall/atrium_skylight"
-  }
+    "s": "the_oldest_house:block/ordinary_hall/atrium_skylight",
+    "particle": "the_oldest_house:block/ordinary_hall/atrium_skylight"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      },
+      "faces": {
+        "north": {
+          "texture": "#s",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#s",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#s",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#s",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#s",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#s",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
 }

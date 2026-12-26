@@ -2,11 +2,20 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/room_shell_causeway"
+        "model": "the_oldest_house:block/room_shell_causeway",
+        "weight": 3
       },
       {
-        "model": "the_oldest_house:block/room_shell_causeway",
-        "y": 180
+        "model": "the_oldest_house:block/room_shell_causeway_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_causeway_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_causeway_3",
+        "weight": 1
       }
     ]
   }

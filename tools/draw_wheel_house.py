@@ -11,6 +11,7 @@ Run with --check to confirm the committed files.
 import argparse
 import json
 import flicker
+import looks
 import random
 import sys
 from pathlib import Path
@@ -182,17 +183,18 @@ def teen_carpet():
     return img
 
 
-def apartment_wall():
-    """A rented room's walls: magnolia over old plaster, scuffed low, two nail holes and a paler square where a picture hung."""
+def apartment_wall(look=0):
+    """A rented room's walls: magnolia over old plaster. In further looks a paler square where a picture hung, its nail over it; a nail by itself; scuffs."""
     img = ground((226, 214, 190), 2107, .02)
-    for x in range(5, 12):
-        for y in range(3, 9):
-            r, g, b, _ = img.getpixel((x, y)); px(img, x, y, mul((r, g, b), 1.04))
-    px(img, 8, 2, (90, 80, 70)); px(img, 3, 11, (110, 100, 88))
-    rng = random.Random(2117)
-    for _ in range(6):
-        x, y = rng.randrange(16), rng.randrange(12, 16)
-        px(img, x, y, (190, 178, 158))
+    if look == 1:
+        for x in range(4, 12):
+            for y in range(4, 13):
+                r, g, b, _ = img.getpixel((x, y)); px(img, x, y, mul((r, g, b), 1.05 if 4 < x < 11 and 4 < y < 12 else .97))
+        px(img, 8, 2, (90, 80, 70))
+    elif look == 2:
+        px(img, 5, 6, (110, 100, 88)); px(img, 5, 7, (200, 188, 164))
+    elif look == 3:
+        img = looks.spot(img, (7, 11), 2.2, 2117, '#b0a288', .4)
     return img
 
 
@@ -232,14 +234,14 @@ def hospital_tile():
     return img
 
 
-def hospital_lino():
-    """Speckled ward linoleum: putty grey with darker and lighter flecks."""
-    rng = random.Random(2110)
+def hospital_lino(look=0):
+    """Speckled ward linoleum: putty gray with darker and lighter flecks, strewn anew in each look."""
+    rng = random.Random(2110 + 40 * look)
     img = canvas()
     for y in range(16):
         for x in range(16):
             r = rng.random()
-            c = (176, 172, 160) if r > .16 else (140, 136, 126) if r > .07 else (204, 200, 190)
+            c = (176, 172, 160) if r > .16 else (150, 146, 136) if r > .07 else (194, 190, 180)
             px(img, x, y, c)
     return img
 
@@ -1493,6 +1495,13 @@ def files():
     for m in MATERIALS:
         out[STATES / f'life_{m}.json'] = flicker.dumps({'variants': {'': {'model': NS + m}}}, indent=2) + '\n'
         out[MODELS / f'{m}.json'] = flicker.dumps({'parent': 'minecraft:block/cube_all', 'textures': {'all': NS + m}}, indent=2) + '\n'
+    # 0.4.840 (docs/TILES_0_4_840.md): what had been in every square of the wall is on one here and there, and no two pieces of the lino lie the same way.
+    for m, plain, marked, turns in (('apartment_wall', 22, [(apartment_wall(1), 1), (apartment_wall(2), 1), (apartment_wall(3), 2)], (0,)),
+                                    ('hospital_lino', 1, [(hospital_lino(1), 1), (hospital_lino(2), 1)], looks.EVERY_WAY)):
+        pictures = {f'{m}.png': out[TEX / f'{m}.png']}
+        data = {f'blockstates/life_{m}.json': {'variants': {'': {'model': NS + m}}}, f'models/block/life_stage/{m}.json': {'parent': 'minecraft:block/cube_all', 'textures': {'all': NS + m}}}
+        looks.looks(pictures, data, f'life_{m}', f'block/life_stage/{m}', plain, marked, turns, lambda p: p.rsplit('/', 1)[1] + '.png')
+        out.update({TEX / k: im for k, im in pictures.items()}); out.update({ROOT / k: flicker.dumps(obj, indent=2) + '\n' for k, obj in data.items()})
     out[STATES / 'life_star_ceiling.json'] = flicker.dumps({'variants': {'': {'model': NS + 'star_ceiling'}}}, indent=2) + '\n'
     out[MODELS / 'star_ceiling.json'] = flicker.dumps(star_ceiling_model(), indent=1) + '\n'
     return out

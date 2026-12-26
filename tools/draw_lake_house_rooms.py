@@ -8,6 +8,7 @@
 
 Everything has lain under a lake: the colors are drowned and there is silt on whatever looks up. Run with --check to compare without writing.
 """
+import looks
 import random
 from PIL import Image
 from redrawn import NS, art, flat, mix, speck, tone
@@ -996,18 +997,28 @@ def lounger_foot():
 PAPER, PANEL = '#6f7a62', '#4c5a4e'
 
 
-def paper(top=False):
-    """Stripes a shade apart with a sprig in every other one, brown where the water has stood in it; a cornice over it at the ceiling."""
+def paper(top=False, look=0):
+    """Stripes a shade apart with a sprig in every other one; a cornice over it at the ceiling. In further looks it is brown with damp, which has run down from
+    the ceiling where that is near, or a strip of it has come off the wall."""
     rnd = random.Random(171); im = Image.new('RGBA', (16, 16)); sprig = {(2, 2), (1, 3), (3, 3), (2, 4), (2, 5), (10, 10), (9, 11), (11, 11), (10, 12), (10, 13)}
     for y in range(16):
         for x in range(16):
             c = tone(PAPER, (-7 if x % 8 in (6, 7) else 3 if x % 8 == 5 else 0) + rnd.randint(-2, 2)); put(im, x, y, mix(c, '#9a9568', .75) if (x, y) in sprig else c)
-    for x, y, r in ((5, 13, 3), (13, 4, 2)):
-        for v in range(16):
-            for u in range(16):
-                d = ((u - x) ** 2 + (v - y) ** 2) ** .5
-                if r - .7 < d <= r + .3 and rnd.random() < .6:
-                    put(im, u, v, tone(PAPER, -18))
+    damp = '#5b5a3c'
+    if top and look:
+        for x, end in zip(range(2, 14), ((0, 1, 4, 2, 7, 5, 9, 8, 3, 5, 2, 1), (3, 5, 2, 6, 3, 1, 0, 2, 4, 1, 3, 0))[look - 1]):
+            for y in range(5, 5 + end):
+                looks.tint(im, x, y, damp, .42 if y < 3 + end else .24)
+    elif look == 1:
+        im = looks.spot(im, (7, 8), 5.5, 188, damp, .42)
+    elif look == 2:
+        im = looks.spot(looks.spot(im, (11, 5), 3, 186, damp, .36), (5, 11), 3.4, 190, damp, .44)
+    elif look == 3:
+        # The strip hangs down from the lower edge of the bare plaster, its pale back outward, and throws a little shadow.
+        for y, x0, x1, c, much in ((3, 9, 10, '#8b9080', .5), (4, 8, 10, '#8b9080', .6), (5, 8, 11, '#8b9080', .65), (6, 8, 11, '#8b9080', .65), (7, 9, 11, '#8b9080', .6),
+                                   (8, 8, 11, '#a3a488', .7), (9, 8, 12, '#a3a488', .6), (10, 9, 12, '#a3a488', .5), (11, 9, 12, '#3f4536', .6)):
+            for x in range(x0, x1 + 1):
+                looks.tint(im, x, y, c, much)
     if top:
         for y, k in enumerate((16, 6, -20, 10, -34)):
             for x in range(16):
@@ -1027,8 +1038,20 @@ def wainscot():
     return im
 
 
-def floorboards():
-    """Boards four wide, their ends staggered, silt in the joints."""
+def drift(im, seed, rows):
+    """Silt that has gathered along a joint: a line of it with gaps, and a grain or two beside it."""
+    rnd = random.Random(seed)
+    for y, x0, x1 in rows:
+        for x in range(x0, x1 + 1):
+            if rnd.random() < .75:
+                put(im, x, y, tone(SILT, rnd.randint(-10, 8)))
+            if rnd.random() < .22:
+                put(im, x, y - 1, tone(SILT, rnd.randint(-14, 0)))
+    return im
+
+
+def floorboards(look=0):
+    """Boards four wide, their ends staggered. In further looks there is silt in the joints."""
     rnd = random.Random(173); base = '#66503b'; im = Image.new('RGBA', (16, 16)); ends = (5, 13, 9, 1)
     for i in range(4):
         lift = (-4, 5, -1, 3)[i]
@@ -1039,24 +1062,21 @@ def floorboards():
                 for k in range(u, min(16, u + run)):
                     put(im, k, i * 4 + v, tone(base, lift + step + rnd.randint(-1, 1) - (26 if v == 3 else 0) - (20 if k == ends[i] else 0)))
                 u += run
-    return silted(im, 174, .008)
+    return drift(im, 174 + look, {1: ((7, 3, 9),), 2: ((11, 8, 13), (3, 2, 5))}[look]) if look else im
 
 
-def plaster():
-    """The ceilings: a hairline or two, and a brown edge where water stood before there was water everywhere."""
-    im = flat(16, 16, '#8b9080', 175, 3); rnd = random.Random(175); x, y = 2, 0
-    while y < 16:
-        put(im, x, y, '#6f7466'); y += 1; x = max(0, min(15, x + rnd.choice((0, 0, 1, 1, -1))))
-    for v in range(16):
-        for u in range(16):
-            d = ((u - 12) ** 2 + (v - 11) ** 2) ** .5
-            if 3 < d <= 4 and rnd.random() < .55:
-                put(im, u, v, '#7d7a62')
+def plaster(look=0):
+    """The ceilings. In further looks a hairline, or a brown edge where water stood before there was water everywhere."""
+    im = flat(16, 16, '#8b9080', 175, 3)
+    if look == 1:
+        im = looks.crack(im, (4, 3), (1, 1), 11, 176, -28)
+    elif look == 2:
+        im = looks.spot(im, (8, 8), 5, 177, '#6f6a4c', .5, rim=True)
     return im
 
 
-def tiles(light, dark, joint, seed, each=8):
-    """Square tiles, each a shade of its own, with its lit edge and its shadow."""
+def tiles(light, dark, joint, seed, each=8, look=0):
+    """Square tiles, each a shade of its own, with its lit edge and its shadow. In further looks there is silt in the joints, or one of them is cracked."""
     rnd = random.Random(seed); im = Image.new('RGBA', (16, 16))
     for j in range(16 // each):
         for i in range(16 // each):
@@ -1064,7 +1084,7 @@ def tiles(light, dark, joint, seed, each=8):
             for v in range(each):
                 for u in range(each):
                     k = joint if u == each - 1 or v == each - 1 else tone(c, (10 if u == 0 or v == 0 else 0) + rnd.randint(-2, 2)); put(im, i * each + u, j * each + v, k)
-    return silted(im, seed + 1, .012)
+    return drift(im, seed + 1, ((7, 5, 12), (15, 1, 5))) if look == 1 else looks.crack(im, (9, 1), (1, 1), 6, seed + 2, -30) if look == 2 else im
 
 
 def coping(top):
@@ -1084,27 +1104,48 @@ def coping(top):
     return speck(im, 180, ['#949a88', '#b5baa9'], .06) if top else im
 
 
+KITCHEN, POOL = ('#a4a694', '#56635c', '#3c4541', 177), ('#7f9282', '#6d8273', '#4c5c50', 179)
+
+
 def around():
     pictures, data = {}, {}; home = 'block/lake_rooms/'
-    for name, im in (('paper', paper()), ('cornice', paper(True)), ('wainscot', wainscot()), ('floor', floorboards()), ('ceiling', plaster()), ('kitchen_tile', tiles('#a4a694', '#56635c', '#3c4541', 177)), ('pool_tile', tiles('#7f9282', '#6d8273', '#4c5c50', 179)),
-                     ('coping', coping(True)), ('coping_side', coping(False)), ('cedar', grain(CEDAR, 192, 'y', joints=4, knots=2)), ('stair', grain(WALNUT, 191, 'x', knots=1)), ('stair_tread', rug('red', 'ns')), ('stair_riser', rug('red', 'ew'))):
+    # 0.4.840 (docs/TILES_0_4_840.md): what stood in every square of the walls, the floors, the tiles and the sauna's boards is in one here and there. How often
+    # the plain one is laid, and each of the others.
+    often = {'paper': (18, 1, 1, 1), 'cornice': (14, 1, 1), 'kitchen_tile': (12, 1, 1), 'pool_tile': (12, 1, 1), 'cedar': (5, 1, 1)}
+    marked = {'paper': lambda v: paper(False, v), 'cornice': lambda v: paper(True, v), 'kitchen_tile': lambda v: tiles(*KITCHEN, look=v), 'pool_tile': lambda v: tiles(*POOL, look=v),
+              'cedar': lambda v: grain(CEDAR, 192 + 7 * v, 'y', joints=4, knots=v)}
+    for name, weights in often.items():
+        for v in range(1, len(weights)):
+            pictures[f'{home}{name}_{v}'] = marked[name](v)
+    every = lambda model, name, turn=None: [{'model': f'{NS}{home}{model}' + (f'_{v}' if v else ''), **({'y': turn} if turn else {}), 'weight': w} for v, w in enumerate(often[name])] \
+        if name in often else {'model': NS + home + model, **({'y': turn} if turn else {})}
+    for name, im in (('paper', paper()), ('cornice', paper(True)), ('wainscot', wainscot()), ('floor', floorboards()), ('ceiling', plaster()), ('kitchen_tile', tiles(*KITCHEN)), ('pool_tile', tiles(*POOL)),
+                     ('coping', coping(True)), ('coping_side', coping(False)), ('cedar', grain(CEDAR, 192, 'y', joints=4, knots=0)), ('stair', grain(WALNUT, 191, 'x', knots=1)), ('stair_tread', rug('red', 'ns')), ('stair_riser', rug('red', 'ew'))):
         pictures[home + name] = im
     plain = lambda name, model: data.update({f'blockstates/lake_house_{name}.json': {'variants': {'': {'model': NS + home + model}}}})
     # A wall's lowest row is wainscot, its topmost has the cornice; a wall by itself is papered.
     rows = {'low': 'wainscot', 'middle': 'paper', 'high': 'cornice'}; brick = NS + 'block/lake_house/drowned_brick'
     for row, look in rows.items():
         ends = NS + home + ('wainscot' if row == 'low' else 'paper')
-        data[f'models/{home}wall_{row}.json'] = {'parent': 'minecraft:block/cube_bottom_top', 'textures': {'side': NS + home + look, 'top': ends, 'bottom': ends}}
-        data[f'models/{home}lined_{row}.json'] = {'parent': 'minecraft:block/cube', 'textures': {**{f: brick for f in ('south', 'east', 'west', 'up', 'down', 'particle')}, 'north': NS + home + look}}
-    data['blockstates/lake_house_wall.json'] = {'variants': {f'row={r}': {'model': NS + f'{home}wall_{r}'} for r in rows}}
-    data['blockstates/lake_house_lined_brick.json'] = {'variants': {f'facing={f},row={r}': {'model': NS + f'{home}lined_{r}', **({'y': y} if y else {})} for r in rows for f, y in FACING_Y.items()}}
+        for n in ('', *(f'_{v}' for v in range(1, len(often.get(look, (1,)))))):
+            data[f'models/{home}wall_{row}{n}.json'] = {'parent': 'minecraft:block/cube_bottom_top', 'textures': {'side': NS + home + look + n, 'top': ends, 'bottom': ends}}
+            data[f'models/{home}lined_{row}{n}.json'] = {'parent': 'minecraft:block/cube', 'textures': {**{f: brick for f in ('south', 'east', 'west', 'up', 'down', 'particle')}, 'north': NS + home + look + n}}
+    data['blockstates/lake_house_wall.json'] = {'variants': {f'row={r}': every('wall_' + r, look) for r, look in rows.items()}}
+    data['blockstates/lake_house_lined_brick.json'] = {'variants': {f'facing={f},row={r}': every('lined_' + r, look, y) for r, look in rows.items() for f, y in FACING_Y.items()}}
     # Under the boards of a floor is the ceiling of the room below.
     laid = lambda top: {'parent': 'minecraft:block/cube_bottom_top', 'textures': {'top': NS + home + top, 'bottom': NS + home + 'ceiling', 'side': NS + home + 'floor'}}
-    data[f'models/{home}floor.json'] = laid('floor'); plain('floor', 'floor')
+    data[f'models/{home}floor.json'] = laid('floor')
+    for v in (1, 2):
+        pictures[f'{home}ceiling_{v}'] = plaster(v); data[f'models/{home}floor_{v}.json'] = {**laid('floor'), 'textures': {**laid('floor')['textures'], 'bottom': NS + f'{home}ceiling_{v}'}}
+        pictures[f'{home}floor_{v}'] = floorboards(v); data[f'models/{home}floor_{v + 2}.json'] = laid(f'floor_{v}')
+    data['blockstates/lake_house_floor.json'] = {'variants': {'': [{'model': NS + home + 'floor' + n, 'weight': w} for n, w in (('', 14), ('_1', 1), ('_2', 1), ('_3', 1), ('_4', 1))]}}
     for name in ('kitchen_tile', 'pool_tile', 'cedar'):
-        data[f'models/{home}{name}.json'] = {'parent': 'minecraft:block/cube_all', 'textures': {'all': NS + home + name}}
+        for n in ('', *(f'_{v}' for v in range(1, len(often[name])))):
+            data[f'models/{home}{name}{n}.json'] = {'parent': 'minecraft:block/cube_all', 'textures': {'all': NS + home + name + n}}
     data[f'models/{home}coping.json'] = {'parent': 'minecraft:block/cube_bottom_top', 'textures': {'top': NS + home + 'coping', 'bottom': NS + home + 'pool_tile', 'side': NS + home + 'coping_side'}}
-    plain('tile', 'kitchen_tile'); plain('pool_stone', 'pool_tile'); plain('cedar', 'cedar'); plain('coping', 'coping')
+    plain('coping', 'coping')
+    for block, name in (('tile', 'kitchen_tile'), ('pool_stone', 'pool_tile'), ('cedar', 'cedar')):
+        data[f'blockstates/lake_house_{block}.json'] = {'variants': {'': every(name, name)}}
     # A rug lies in the floor: the board's own cell with the rug on top of it. Six pictures of its border, turned, make all sixteen.
     turned = {'n': 'e', 'e': 's', 's': 'w', 'w': 'n'}; variants = {}
     for tone_ in RUGS:

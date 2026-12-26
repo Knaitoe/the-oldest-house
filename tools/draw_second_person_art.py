@@ -19,6 +19,7 @@ from pathlib import Path
 import argparse
 import json
 import flicker
+import looks
 import math
 import random
 from PIL import Image
@@ -911,6 +912,8 @@ def main():
     check.add_argument('--check', action='store_true')
     check = check.parse_args().check
     images, data = textures(), files()
+    # 0.4.840 (docs/TILES_0_4_840.md): what is lighter or darker in these stands at another place in each square: they are laid in all four turns.
+    looks.turned(data, 'sp_ceiling', 'sp_road')
     models = fitting_models()
     for kind in KINDS:
         for stage in range(STAGES.get(kind, 1)):

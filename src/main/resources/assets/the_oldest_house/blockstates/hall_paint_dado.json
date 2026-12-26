@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/hall_paint_dado"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/hall_paint_dado",
+        "weight": 14
+      },
+      {
+        "model": "the_oldest_house:block/hall_paint_dado_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hall_paint_dado_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hall_paint_dado_3",
+        "weight": 1
+      }
+    ]
   }
 }

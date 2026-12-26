@@ -1355,7 +1355,7 @@ FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 MAX_STAGE = 4
 # Turned a quarter at random cell by cell, whatever their facing, as vanilla turns grass, so a surface with nothing running across it
 # does not repeat in rows: the ground's loose surfaces, and the pool cover's dry cloth and the middle of its pond.
-TURNED = ('lawn', 'lawn_dry', 'mulch', 'asphalt')
+TURNED = ('lawn', 'lawn_dry', 'mulch', 'asphalt', 'ceiling', 'slab')
 TURNED_FITTINGS = (('tarp', 0), ('tarp', 1))
 
 

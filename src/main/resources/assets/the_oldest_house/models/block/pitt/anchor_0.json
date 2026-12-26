@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "render_type": "minecraft:cutout",
   "textures": {
     "l": "the_oldest_house:block/pitt/limestone_dark",
@@ -53,10 +53,16 @@
       ],
       "faces": {
         "north": {
-          "texture": "#b"
+          "texture": "#b",
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "south": {
-          "texture": "#b"
+          "texture": "#b",
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "east": {
           "texture": "#b",
@@ -65,7 +71,10 @@
             6,
             9,
             10
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "west": {
           "texture": "#b",
@@ -74,7 +83,10 @@
             6,
             9,
             10
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "up": {
           "texture": "#b",
@@ -83,7 +95,10 @@
             6,
             10,
             9
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#b",
@@ -92,7 +107,10 @@
             6,
             10,
             9
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         }
       }
     }

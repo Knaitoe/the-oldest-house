@@ -1,1 +1,1 @@
-{"variants": {"": {"model": "the_oldest_house:block/uncanny/bathroom_floor"}}}
+{"variants": {"": [{"model": "the_oldest_house:block/uncanny/bathroom_floor", "weight": 5}, {"model": "the_oldest_house:block/uncanny/bathroom_floor_1", "weight": 1}]}}

@@ -30,36 +30,157 @@
       "model": "the_oldest_house:block/hall_painted_door_top",
       "y": 270
     },
-    "facing=south,kind=shelf": {
-      "model": "the_oldest_house:block/hall_shelf"
-    },
-    "facing=west,kind=shelf": {
-      "model": "the_oldest_house:block/hall_shelf",
-      "y": 90
-    },
-    "facing=north,kind=shelf": {
-      "model": "the_oldest_house:block/hall_shelf",
-      "y": 180
-    },
-    "facing=east,kind=shelf": {
-      "model": "the_oldest_house:block/hall_shelf",
-      "y": 270
-    },
-    "facing=south,kind=shelf_b": {
-      "model": "the_oldest_house:block/hall_shelf_b"
-    },
-    "facing=west,kind=shelf_b": {
-      "model": "the_oldest_house:block/hall_shelf_b",
-      "y": 90
-    },
-    "facing=north,kind=shelf_b": {
-      "model": "the_oldest_house:block/hall_shelf_b",
-      "y": 180
-    },
-    "facing=east,kind=shelf_b": {
-      "model": "the_oldest_house:block/hall_shelf_b",
-      "y": 270
-    },
+    "facing=south,kind=shelf": [
+      {
+        "model": "the_oldest_house:block/hall_shelf"
+      },
+      {
+        "model": "the_oldest_house:block/hall_shelf_1"
+      },
+      {
+        "model": "the_oldest_house:block/hall_shelf_2"
+      },
+      {
+        "model": "the_oldest_house:block/hall_shelf_3"
+      },
+      {
+        "model": "the_oldest_house:block/hall_shelf_4"
+      }
+    ],
+    "facing=west,kind=shelf": [
+      {
+        "model": "the_oldest_house:block/hall_shelf",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/hall_shelf_1",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/hall_shelf_2",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/hall_shelf_3",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/hall_shelf_4",
+        "y": 90
+      }
+    ],
+    "facing=north,kind=shelf": [
+      {
+        "model": "the_oldest_house:block/hall_shelf",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/hall_shelf_1",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/hall_shelf_2",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/hall_shelf_3",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/hall_shelf_4",
+        "y": 180
+      }
+    ],
+    "facing=east,kind=shelf": [
+      {
+        "model": "the_oldest_house:block/hall_shelf",
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/hall_shelf_1",
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/hall_shelf_2",
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/hall_shelf_3",
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/hall_shelf_4",
+        "y": 270
+      }
+    ],
+    "facing=south,kind=shelf_b": [
+      {
+        "model": "the_oldest_house:block/hall_shelf_b"
+      },
+      {
+        "model": "the_oldest_house:block/hall_shelf_b_1"
+      },
+      {
+        "model": "the_oldest_house:block/hall_shelf_b_2"
+      },
+      {
+        "model": "the_oldest_house:block/hall_shelf_b_3"
+      }
+    ],
+    "facing=west,kind=shelf_b": [
+      {
+        "model": "the_oldest_house:block/hall_shelf_b",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/hall_shelf_b_1",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/hall_shelf_b_2",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/hall_shelf_b_3",
+        "y": 90
+      }
+    ],
+    "facing=north,kind=shelf_b": [
+      {
+        "model": "the_oldest_house:block/hall_shelf_b",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/hall_shelf_b_1",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/hall_shelf_b_2",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/hall_shelf_b_3",
+        "y": 180
+      }
+    ],
+    "facing=east,kind=shelf_b": [
+      {
+        "model": "the_oldest_house:block/hall_shelf_b",
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/hall_shelf_b_1",
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/hall_shelf_b_2",
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/hall_shelf_b_3",
+        "y": 270
+      }
+    ],
     "facing=south,kind=shelf_gap": {
       "model": "the_oldest_house:block/hall_shelf_gap"
     },

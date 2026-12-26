@@ -1,7 +1,63 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/dark_hall_floor"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/dark_hall_floor",
+        "weight": 24
+      },
+      {
+        "model": "the_oldest_house:block/dark_hall_floor",
+        "y": 90,
+        "weight": 24
+      },
+      {
+        "model": "the_oldest_house:block/dark_hall_floor",
+        "y": 180,
+        "weight": 24
+      },
+      {
+        "model": "the_oldest_house:block/dark_hall_floor",
+        "y": 270,
+        "weight": 24
+      },
+      {
+        "model": "the_oldest_house:block/dark_hall_floor_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/dark_hall_floor_1",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/dark_hall_floor_1",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/dark_hall_floor_1",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/dark_hall_floor_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/dark_hall_floor_2",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/dark_hall_floor_2",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/dark_hall_floor_2",
+        "y": 270,
+        "weight": 1
+      }
+    ]
   }
 }

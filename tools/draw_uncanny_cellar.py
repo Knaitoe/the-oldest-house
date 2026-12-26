@@ -2,6 +2,9 @@
 from pathlib import Path
 import argparse
 import json
+import looks
+import math
+import random
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -73,22 +76,43 @@ def tissue(kind):
                 d.line(xy, fill='#94576f'); d.point((xy[0],xy[1]), fill='#ba7385')
     return im
 
-def images():
-    out = {}
+def brick(look=0):
+    """Square old bricks. In further looks one has cracked, or its face has come away."""
     im=Image.new('RGBA',(16,16),'#665b50'); d=ImageDraw.Draw(im)
     for y,offset in ((0,0),(8,-4)):
         for x in range(offset,16,8):
             d.rectangle((x,y,x+6,y+6),fill='#887466');d.line((x+1,y+1,x+5,y+1),fill='#a08b76')
             d.line((x,y+6,x+6,y+6),fill='#5b514a')
-    d.line((11,1,11,4,12,5),fill='#4e4942');out['block/uncanny/cellar_brick']=im
+    if look==1:d.line((11,1,11,3,12,4,12,5),fill='#5a5149')
+    if look==2:d.polygon(((5,9),(9,9),(9,13),(7,13),(5,11)),fill='#6f6056');d.line((5,9,9,9),fill='#5b514a')
+    if look==3:d.point(((2,2),(3,2),(3,3),(4,4)),fill='#6f6056')
+    return im
+
+def floor(look=0):
+    """The cellar's slabs. In further looks one has cracked, or the damp stands on it."""
     im=Image.new('RGBA',(16,16),'#77786b');d=ImageDraw.Draw(im)
     d.line((0,15,15,15),fill='#565b51');d.line((15,0,15,15),fill='#565b51')
-    for xy in ((2,3,5,3),(8,11,10,12),(12,5,13,5)):d.line(xy,fill='#939180')
-    d.line((3,0,4,3,3,6,5,9,4,12,6,15),fill='#5f6358');out['block/uncanny/cellar_floor']=im
-    im=Image.new('RGBA',(16,16),'#bbb195');d=ImageDraw.Draw(im)
-    d.polygon(((0,9),(4,8),(5,11),(10,10),(13,13),(15,12),(15,15),(0,15)),fill='#8a8471')
-    d.line((2,0,3,4,5,5,4,8),fill='#777563');d.line((0,8,4,7,5,10,10,9),fill='#d8c9aa')
-    out['block/uncanny/cellar_plaster']=im
+    for xy in ((2,3,5,3),(8,11,10,12),(12,5,13,5)):d.line(xy,fill='#7f7f71')
+    if look in (1,2):im=looks.crack(im,((3,2),(11,3))[look-1],((0,1),(-1,1))[look-1],(12,10)[look-1],7741+look,-24)
+    if look==3:im=looks.spot(im,(7,8),4,7745,-14)
+    return im
+
+def plaster(look=0):
+    """Old plaster. In further looks a piece of it has come down and the coat under it shows, or it has cracked."""
+    im=Image.new('RGBA',(16,16),'#bbb195');rnd=random.Random(7750)
+    for y in range(16):
+        for x in range(16):looks.tint(im,x,y,rnd.choice((-5,-3,0,0,3)),1)
+    if look in (1,2,3):
+        gone={(x,y) for at,r in (((((6,8),3.6),((10,7),2.6))),(((5,5),2.4),),(((9,10),3.4),((6,12),2),((10,6),1.6)))[look-1] for x in range(1,15) for y in range(1,15) if math.hypot(x-at[0],y-at[1])<=r+rnd.uniform(-.5,.4)}
+        for x,y in gone:im.putpixel((x,y),(138,132,113,255))
+        for x,y in gone:
+            if (x,y-1) not in gone:im.putpixel((x,y),(112,107,92,255))
+            if (x,y+1) not in gone and y<15:im.putpixel((x,y+1),(216,201,170,255))
+    elif look:im=looks.crack(im,((8,2),(11,5))[look-4],(0,1),(11,8)[look-4],7756+look,-40)
+    return im
+
+def images():
+    out = {'block/uncanny/cellar_brick':brick(),'block/uncanny/cellar_floor':floor(),'block/uncanny/cellar_plaster':plaster()}
     for name in NAMES[3:]:out['block/uncanny/'+name]=tissue(name)
     im=Image.new('RGBA',(16,16));d=ImageDraw.Draw(im)
     d.ellipse((2,1,9,7),fill='#b39760',outline='#534e43');d.rectangle((4,3,6,5),fill=(0,0,0,0))
@@ -127,14 +151,22 @@ def definitions():
     out['models/item/cellar_key.json']={'parent':'minecraft:item/generated','textures':{'layer0':'the_oldest_house:item/cellar_key'}}
     return out
 
+def whole():
+    pictures,data=images(),definitions();own=lambda p:p
+    # 0.4.840 (docs/TILES_0_4_840.md): the marks that had been in every square are in one here and there.
+    for name,draw,plain,often,turns in (('brick',brick,24,(1,1,1),(0,)),('floor',floor,10,(1,1,1),(0,)),('plaster',plaster,16,(1,1,1,1,1),(0,))):
+        looks.looks(pictures,data,'uncanny_cellar_'+name,'block/uncanny/cellar_'+name,plain,[(draw(v+1),w) for v,w in enumerate(often)],turns,own)
+    return pictures,data
+
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--check',action='store_true');check=parser.parse_args().check
-    for name,im in images().items():
+    pictures,data=whole()
+    for name,im in pictures.items():
         p=A/'textures'/(name+'.png')
         if check:
             with Image.open(p) as saved:assert saved.convert('RGBA').tobytes()==im.tobytes(),name
         else:p.parent.mkdir(parents=True,exist_ok=True);im.save(p,optimize=True)
-    for name,obj in definitions().items():
+    for name,obj in data.items():
         p=A/name
         if check:assert json.loads(p.read_text())==obj,name
         else:p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(obj,indent=2)+'\n')

@@ -550,7 +550,7 @@ def textures():
     out['block/work_print/script.png'] = paper(341, 2, '#2a3a8a'); out['block/work_print/call_sheet.png'] = paper(342, 3)
     out['block/work_print/flat_paper.png'] = room.paper(); out['block/work_print/flat_back.png'] = room.batten(); out['block/work_print/flat_edge.png'] = new(base='#c8a878', seed=362, spread=3)
     out['block/work_print/mark.png'] = mark()
-    out['block/work_print/ceiling_stained.png'] = room.ceiling(True); out['block/work_print/concrete_cracked.png'] = room.concrete(True); out['block/work_print/plywood_patched.png'] = room.plywood(75, True); out['block/work_print/plywood_other.png'] = room.plywood(76)
+    out['block/work_print/ceiling_stained.png'], out['block/work_print/ceiling_stained_1.png'], out['block/work_print/ceiling_stained_2.png'] = (room.ceiling(v) for v in (1, 2, 3)); out['block/work_print/concrete_cracked.png'] = room.concrete(True); out['block/work_print/plywood_patched.png'] = room.plywood(75, True); out['block/work_print/plywood_other.png'] = room.plywood(76)
     out.update(figures.pictures()); out.update(room.pictures(till_on))
     out['item/work_print_tape.png'] = cassette()
     out['item/work_print_blank.png'] = cassette(label='#efe8d8', wrap=True, seed=402)
@@ -574,10 +574,11 @@ KINDS = ['shelf', 'counter', 'ledger', 'card', 'returns', 'slot', 'phone', 'mann
 STAGES = {'poster': 4, 'cart': 4, 'shelf': 4, 'returns': 3, 'crt': 3, 'photos': 3, 'flatbed': 4, 'tripod': 4,
           'counter': 3, 'phone': 2, 'rack': 2, 'mannequin': 3, 'section': 2, 'tube': 2, 'splicer': 2, 'light_table': 3, 'bulb': 2, 'flat': 4, 'shelf_cult': 4, 'shelf_new': 4}
 # Laid at random, so that a floor or a ceiling is not one tile over and over: the carpet turned, a wet ceiling tile now and then, three sheets of plywood.
-OTHER_LOOKS = ('ceiling_stained', 'concrete_cracked', 'plywood_patched', 'plywood_other')
+OTHER_LOOKS = ('ceiling_stained', 'ceiling_stained_1', 'ceiling_stained_2', 'concrete_cracked', 'plywood_patched', 'plywood_other')
 LAID = {'concrete': [{'model': NS + 'block/work_print_concrete', **({'y': y} if y else {}), 'weight': 6} for y in (0, 90, 180, 270)] + [{'model': NS + 'block/work_print_concrete_cracked'}],
         'carpet': [{'model': NS + 'block/work_print_carpet', **({'y': y} if y else {})} for y in (0, 90, 180, 270)],
-        'ceiling': [{'model': NS + 'block/work_print_ceiling', 'weight': 30}, {'model': NS + 'block/work_print_ceiling_stained'}, {'model': NS + 'block/work_print_ceiling_stained', 'y': 180}],
+        # 0.4.840: never turned, for the steel grid lies on two sides of the tile only.
+        'ceiling': [{'model': NS + 'block/work_print_ceiling', 'weight': 54}, *({'model': NS + f'block/work_print_ceiling_stained{v}'} for v in ('', '_1', '_2'))],
         'plywood': [{'model': NS + 'block/work_print_plywood', 'weight': 3}, {'model': NS + 'block/work_print_plywood_other', 'weight': 3}, {'model': NS + 'block/work_print_plywood_patched'}]}
 # What stands behind the counter and on the racks: one of three, by where the block stands, so that a run of them is not one cell over and over.
 BY_CHANCE = ('counter_0', 'rack_0', 'rack_1')

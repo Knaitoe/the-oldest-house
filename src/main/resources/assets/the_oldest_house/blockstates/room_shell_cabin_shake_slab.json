@@ -1,13 +1,46 @@
 {
   "variants": {
-    "type=bottom": {
-      "model": "the_oldest_house:block/room_shell_cabin_shake_slab"
-    },
-    "type=top": {
-      "model": "the_oldest_house:block/room_shell_cabin_shake_slab_top"
-    },
-    "type=double": {
-      "model": "the_oldest_house:block/room_shell_cabin_shakes"
-    }
+    "type=bottom": [
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_shake_slab"
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_shake_slab_1"
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_shake_slab_2"
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_shake_slab_3"
+      }
+    ],
+    "type=top": [
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_shake_slab_top"
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_shake_slab_top_1"
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_shake_slab_top_2"
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_shake_slab_top_3"
+      }
+    ],
+    "type=double": [
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_shakes"
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_shakes_1"
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_shakes_2"
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_shakes_3"
+      }
+    ]
   }
 }

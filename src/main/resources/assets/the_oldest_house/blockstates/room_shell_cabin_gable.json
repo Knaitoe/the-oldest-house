@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/room_shell_cabin_gable"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_gable",
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_gable_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_gable_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_gable_3",
+        "weight": 1
+      }
+    ]
   }
 }

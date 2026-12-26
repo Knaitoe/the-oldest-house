@@ -1,19 +1,107 @@
 {
   "variants": {
-    "facing=north": {
-      "model": "the_oldest_house:block/room_shell_cabin_wall"
-    },
-    "facing=east": {
-      "model": "the_oldest_house:block/room_shell_cabin_wall",
-      "y": 90
-    },
-    "facing=south": {
-      "model": "the_oldest_house:block/room_shell_cabin_wall",
-      "y": 180
-    },
-    "facing=west": {
-      "model": "the_oldest_house:block/room_shell_cabin_wall",
-      "y": 270
-    }
+    "facing=north": [
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_wall",
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_wall_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_wall_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_wall_3",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_wall_4",
+        "weight": 1
+      }
+    ],
+    "facing=east": [
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_wall",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_wall_1",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_wall_2",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_wall_3",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_wall_4",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=south": [
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_wall",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_wall_1",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_wall_2",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_wall_3",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_wall_4",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_wall",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_wall_1",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_wall_2",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_wall_3",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_wall_4",
+        "y": 270,
+        "weight": 1
+      }
+    ]
   }
 }

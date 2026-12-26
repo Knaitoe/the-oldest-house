@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/room_shell_mapping_ceiling"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/room_shell_mapping_ceiling"
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_mapping_ceiling",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_mapping_ceiling",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_mapping_ceiling",
+        "y": 270
+      }
+    ]
   }
 }

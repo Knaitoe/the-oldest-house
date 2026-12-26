@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/hall_bedroom_floor"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/hall_bedroom_floor",
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/hall_bedroom_floor_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hall_bedroom_floor_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hall_bedroom_floor_3",
+        "weight": 1
+      }
+    ]
   }
 }

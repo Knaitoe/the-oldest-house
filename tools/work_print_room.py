@@ -71,17 +71,26 @@ def disc(s, x, y, z, size, tall, side, top, cut=1, up=True):
 
 
 # ------------------------------------------------------------------------------------------------ materials
-def ceiling(stained=False):
-    """A suspended tile in its grid of white steel, pinholed so finely that it only looks soft. Under the leak, one that has been wet."""
+# 0.4.840: every wet tile of the ceiling had the same oval, and half of them were laid turned, so that their steel missed their neighbors'. Three stains of
+# different shape and size instead, none of them turned: E and e are the brown line where the water dried, F the paper just inside it, f the rest that was wet.
+STAINS = (((2, 5), ('...EEee.....', '.eeFFFFe....', 'EFfffffFee..', 'EFffffffFFe.', 'eFfffffffffE', '.eFfffffffFE', '..eFFfffFFe.', '....eeEEe...')),
+          ((9, 3), ('.EE..', 'EFFe.', 'eFffe', '.eFfE', '..eE.')),
+          ((4, 3), ('....eEe.', '..eEFfFE', '.EFffffE', '.eFffffe', 'eFfffFe.', 'EFffffe.', 'EFfffFe.', '.eFfFE..', '..EEe...')))
+
+
+def ceiling(stained=0):
+    """A suspended tile in its grid of white steel, pinholed so finely that it only looks soft. Under a leak, one of the three that have been wet."""
     im = flat(16, 16, '#dad5c8', 31, 1); rnd = random.Random(32)
     for x in range(2, 16, 2):
         for y in range(2, 16, 2):
             if rnd.random() < .55:
                 bump(im, x + rnd.randint(0, 1), y, -9)
     if stained:
-        for y, (x0, x1) in enumerate(((7, 10), (5, 12), (4, 13), (4, 13), (3, 13), (4, 12), (5, 12), (7, 10)), 4):
-            for x in range(x0, x1 + 1):
-                edge = x in (x0, x1) or y in (4, 11); c = mix('#dad5c8', '#a98b57', .62 if edge else .24 + .05 * rnd.random()); dot(im, x, y, c)
+        (x0, y0), rows = STAINS[stained - 1]
+        for y, row in enumerate(rows, y0):
+            for x, c in enumerate(row, x0):
+                if c != '.':
+                    dot(im, x, y, mix('#dad5c8', '#a98b57', {'E': .55, 'e': .38, 'F': .26, 'f': .16}[c]))
     for i in range(16):
         dot(im, i, 0, '#b3aea2'); dot(im, 0, i, '#b3aea2')
     for i in range(1, 16):

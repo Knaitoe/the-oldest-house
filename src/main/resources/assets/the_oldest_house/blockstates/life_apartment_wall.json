@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/life_stage/apartment_wall"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/life_stage/apartment_wall",
+        "weight": 22
+      },
+      {
+        "model": "the_oldest_house:block/life_stage/apartment_wall_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/life_stage/apartment_wall_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/life_stage/apartment_wall_3",
+        "weight": 2
+      }
+    ]
   }
 }

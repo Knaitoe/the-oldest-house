@@ -22,6 +22,7 @@ from pathlib import Path
 import argparse
 import json
 import flicker
+import looks
 import random
 from PIL import Image
 
@@ -38,7 +39,7 @@ BOARD_SEAM = '#3e3025'
 DUST = '#57504a'
 BRICK = '#4b3e36'
 MORTAR = '#2a2622'
-DAMP = '#25302a'
+DAMP = '#35402f'
 CAGE = '#2a2a28'
 PAPER = '#7d8670'
 PAPER_FIGURE = '#636b58'
@@ -109,32 +110,32 @@ def wainscot(seed):
     return im
 
 
-def smoke(seed):
-    """Plaster gone the colour of old smoke, and a hair crack wandering across it."""
+def smoke(seed, look=0):
+    """Plaster gone the color of old smoke. In further looks a short hair crack wanders in it.
+    0.4.840: one crack had run from edge to edge of every block, so that nine zigzag lines went down the whole hall."""
     rnd = random.Random(seed)
     im = Image.new('RGBA', (16, 16))
     for y in range(16):
         for x in range(16):
             im.putpixel((x, y), shade(SMOKE, rnd.randint(-3, 3)))
-    x, y = rnd.randrange(2, 6), 0
-    while y < 16:
-        im.putpixel((x, y), shade(SMOKE, -14))
-        y += 1
-        x = max(0, min(15, x + rnd.choice((-1, 0, 0, 1))))
+    if look:
+        im = looks.crack(im, ((8, 4), (3, 7))[look - 1], ((0, 1), (1, 0))[look - 1], (8, 9)[look - 1], (0, 6)[look - 1], -14)
     return im
 
 
-def boards(seed, worn):
+def boards(seed, worn, look=0):
     """Four boards a block, running the length of the room, nail heads at their ends. Worn: paler and smoother towards the middle
-    where feet have gone, the grain rubbed faint. Unworn: a film of grey dust over the same boards, flecked, nothing rubbed away."""
+    where feet have gone, the grain rubbed faint. Unworn: a film of grey dust over the same boards, flecked, nothing rubbed away.
+    In further looks the seams, the boards' tones and the nails are the same, and the grain and the dust are other ones."""
     rnd = random.Random(seed)
     im = Image.new('RGBA', (16, 16))
     tones = [rnd.randint(-5, 5) for _ in range(4)]
+    grain = random.Random(seed * 10 + look) if look else rnd
     for y in range(16):
         for x in range(16):
             board = x // 4
-            k = tones[board] + rnd.randint(-2, 2)
-            if (y + board * 5) % 7 == 0 and x % 4 in (1, 2):
+            k = tones[board] + grain.randint(-2, 2)
+            if (y + board * 5 + look * 3) % 7 == 0 and x % 4 in (1, 2):
                 k -= 5
             c = shade(BOARD, k)
             if worn:
@@ -144,35 +145,34 @@ def boards(seed, worn):
             im.putpixel((x, y), c)
     for y in range(16):
         for x in (0, 4, 8, 12):
-            im.putpixel((x, y), shade(BOARD_SEAM, rnd.randint(-2, 2) + (8 if worn else -4)))
-    for x in (2, 6, 10, 14):
-        im.putpixel((x, rnd.choice((1, 2))), shade('#2a2420', 0))
+            im.putpixel((x, y), shade(BOARD_SEAM, grain.randint(-2, 2) + (8 if worn else -4)))
+    for x, y in ((2, 2), (6, 1), (10, 2), (14, 2)):
+        im.putpixel((x, y), shade('#2a2420', 0))
     if not worn:
-        for _ in range(18):
-            x, y = rnd.randrange(16), rnd.randrange(16)
-            im.putpixel((x, y), shade(DUST, rnd.choice((8, 12, 16))))
+        # 0.4.840: the flecks had lain on the seams as well and cut them into dashes, at the same places in every block.
+        free = [(x, y) for x in range(16) for y in range(16) if x % 4 and (y > 3 or y == 0)]
+        for _ in range(12):
+            x, y = grain.choice(free)
+            im.putpixel((x, y), shade(DUST, grain.choice((8, 12, 16))))
+            free = [q for q in free if abs(q[0] - x) + abs(q[1] - y) > 2]
     return im
 
 
-def brick(seed):
-    """Small old brick, wet, mortar standing proud, the bottom course gone dark green with damp."""
-    rnd = random.Random(seed)
+def brick(seed, look=0):
+    """Small old brick, wet, mortar standing proud. One further look has only another grain; in two more a single brick has gone a little green.
+    0.4.840: the bottom course of every block had been dark green with damp, which made stripes of the trough's floor and of the steps."""
+    rnd = random.Random(seed + (look == 1))
     im = Image.new('RGBA', (16, 16))
     for y in range(16):
         for x in range(16):
             row = y // 4
             off = 4 if row % 2 else 0
             mortar = y % 4 == 3 or (x + off) % 8 == 7
-            if mortar:
-                c = shade(MORTAR, rnd.randint(-2, 2))
-            else:
-                c = shade(BRICK, rnd.randint(-6, 6) + ((x + off) // 8 % 2) * 3)
-                if y >= 12:
-                    c = mix(c, DAMP, .55)
-            im.putpixel((x, y), c)
-    for _ in range(4):
-        x, y = rnd.randrange(16), rnd.randrange(8, 12)
-        im.putpixel((x, y), shade(BRICK, 22))
+            im.putpixel((x, y), shade(MORTAR, rnd.randint(-2, 2)) if mortar else shade(BRICK, rnd.randint(-6, 6) + ((x + off) // 8 % 2) * 3))
+    for x0, y0 in ((), (), ((4, 4),), ((8, 8),))[look]:
+        for y in range(y0, y0 + 3):
+            for x in range(x0, x0 + 7):
+                im.putpixel((x, y), mix(im.getpixel((x, y)), DAMP, rnd.choice((.35, .5, .5, .6))))
     return im
 
 
@@ -334,21 +334,28 @@ def vault(seed):
     return im
 
 
-def flags(seed, silted):
-    """Stone flags, two to a block in uneven sizes. Silted: a skin of grey-brown silt over them, gathered in the joints."""
-    rnd = random.Random(seed)
+# The upright joints of the flags' two courses in each look: none on a block's border, none in both courses at one place, and no sliver of a stone
+# between two blocks whatever their looks.
+FLAG_JOINTS = (((10,), (3,)), ((5,), (12,)), ((14,), (8,)), ((4, 13), (9,)), ((7,), (2, 11)))
+
+
+def flags(seed, silted, look=0):
+    """Stone flags in two courses, uneven sizes. Silted: a skin of grey-brown silt over them, gathered in the joints.
+    0.4.840: a level joint had begun at the one upright joint and stopped in the middle of a stone. Every joint runs from one to another now: the
+    level ones go through, at the same heights in every look, and the upright ones stand at other places in each. A stone that goes on into the next
+    block has the same tone in all of them, so that the blocks do not show."""
+    rnd = random.Random(seed + look * 100)
     im = Image.new('RGBA', (16, 16))
+    joint = shade(SILT, -16) if silted else shade('#3b3a35', 0)
     for y in range(16):
+        course = int(y > 7)
+        stands = FLAG_JOINTS[look][course]
         for x in range(16):
-            c = shade(FLAG, rnd.randint(-6, 6) + (4 if x < 10 else -3))
+            whole = len(stands) == 2 and stands[0] < x < stands[1]
+            c = shade(FLAG, rnd.randint(-6, 6) + ((-4, 5) if whole else (3, -1))[course])
             if silted:
                 c = mix(c, SILT, .5 + rnd.random() * .15)
-            im.putpixel((x, y), c)
-    for i in range(16):
-        im.putpixel((10, i), shade('#3b3a35', 0) if not silted else shade(SILT, -16))
-        im.putpixel((i, 0), shade('#3b3a35', 0) if not silted else shade(SILT, -16))
-        if i < 10:
-            im.putpixel((i, 7), shade('#3b3a35', 0) if not silted else shade(SILT, -16))
+            im.putpixel((x, y), joint if y in (0, 7) or x in stands else c)
     return im
 
 
@@ -478,17 +485,15 @@ def basketweave(seed):
     return im
 
 
-def plaster(seed):
-    """A plaster ceiling, flat and pale, with one hairline crack wandering across it."""
+def plaster(seed, look=0):
+    """A plaster ceiling, flat and pale. In further looks a hairline crack wanders in it."""
     rnd = random.Random(seed)
     im = Image.new('RGBA', (16, 16))
     for y in range(16):
         for x in range(16):
             im.putpixel((x, y), shade(PLASTER, rnd.randint(-3, 3)))
-    y = 6
-    for x in range(16):
-        y = max(1, min(14, y + rnd.choice((-1, 0, 0, 1))))
-        im.putpixel((x, y), shade(PLASTER, -18))
+    if look:
+        im = looks.crack(im, ((3, 7), (4, 4))[look - 1], ((1, 0), (1, 1))[look - 1], (10, 11)[look - 1], seed + look, -20)
     return im
 
 
@@ -579,10 +584,13 @@ MATERIALS = [
     ('follow_trim', 'Door Frame'),
     ('follow_back', 'Lath and Plaster'),
 ]
+STILL_BOARDS = ('still_board', 'still_board_1', 'still_board_2')
+
+
 def textures():
     return {
         'still_wall': wainscot(3850), 'still_ceiling': smoke(3851), 'still_path': boards(3852, True),
-        'still_board': boards(3852, False), 'still_under': brick(3853), 'still_lamp_off': lamp(False), 'still_lamp_on': lamp(True),
+        **{name: boards(3852, False, look) for look, name in enumerate(STILL_BOARDS)}, 'still_under': brick(3853), 'still_lamp_off': lamp(False), 'still_lamp_on': lamp(True),
         'soft_wall': wallpaper(3860), 'soft_ceiling': stained_tile(3861), 'soft_landing': quarry(3862), 'soft_under': earth(3863),
         'soft_plate': carpet(3864), 'soft_beam': beam(3865),
         'rising_wall': glazed(3870), 'rising_ceiling': vault(3871), 'rising_floor': flags(3872, True), 'rising_landing': flags(3872, False),
@@ -636,11 +644,9 @@ def files():
     for name, _ in MATERIALS:
         out[f'models/block/trial_{name}.json'] = {'parent': 'minecraft:block/cube_all', 'textures': {'all': P + name}}
         model = NS + f'block/trial_{name}'
-        variant = {'model': model}
-        if name == 'still_path':
-            variant = [{'model': model}, {'model': model, 'x': 0, 'y': 180}]
-        out[f'blockstates/trial_{name}.json'] = {'variants': {'': variant}}
-    out['models/block/trial_still_board.json'] = {'parent': 'minecraft:block/cube_all', 'textures': {'all': P + 'still_board'}}
+        out[f'blockstates/trial_{name}.json'] = {'variants': {'': {'model': model}}}
+    for look in STILL_BOARDS:
+        out[f'models/block/trial_{look}.json'] = {'parent': 'minecraft:block/cube_all', 'textures': {'all': P + look}}
     out['models/block/trial_still_board_gone.json'] = {'textures': {'particle': P + 'still_board'}, 'elements': []}
     out['models/block/trial_still_lamp_off.json'] = lamp_model('still_lamp_off')
     out['models/block/trial_still_lamp_on.json'] = lamp_model('still_lamp_on')
@@ -666,6 +672,9 @@ def files():
         'follow_panel': ['follow_panel_0', 'follow_panel_1', 'follow_panel_0', 'follow_panel_1'],
     }
     variants = {f'kind={kind},stage={stage}': {'model': NS + 'block/trial_' + names[stage]} for kind, names in models.items() for stage in range(4)}
+    # 0.4.840: the dusty boards have several looks, picked by the spot, so that the dust does not lie at one place in all of them.
+    for stage in (0, 2):
+        variants[f'kind=still_board,stage={stage}'] = [{'model': NS + 'block/trial_' + look} for look in STILL_BOARDS]
     out['blockstates/trial_fitting.json'] = {'variants': variants}
     return out
 
@@ -682,6 +691,16 @@ def main():
     check.add_argument('--check', action='store_true')
     check = check.parse_args().check
     images, data = textures(), files()
+    # 0.4.840 (docs/TILES_0_4_840.md): the marks that had been in every square are in one here and there.
+    own = {'key': lambda p: p.rsplit('/', 1)[1]}
+    looks.looks(images, data, 'trial_follow_ceiling', 'block/trial/follow_ceiling', 12, [(plaster(3891, 1), 1), (plaster(3891, 2), 1)], looks.EVERY_WAY, **own)
+    looks.looks(images, data, 'trial_still_ceiling', 'block/trial/still_ceiling', 18, [(smoke(3851, 1), 1), (smoke(3851, 2), 1)], looks.EVERY_WAY, **own)
+    looks.looks(images, data, 'trial_still_under', 'block/trial/still_under', 9, [(brick(3853, 1), 9), (brick(3853, 2), 1), (brick(3853, 3), 1)], **own)
+    looks.looks(images, data, 'trial_still_path', 'block/trial/still_path', 1, [(boards(3852, True, 1), 1), (boards(3852, True, 2), 1)], **own)
+    for name, silted in (('rising_floor', True), ('rising_landing', False)):
+        looks.looks(images, data, f'trial_{name}', f'block/trial/{name}', 1, [(flags(3872, silted, look), 1) for look in (1, 2, 3, 4)], **own)
+    # 0.4.840 (docs/TILES_0_4_840.md): what is lighter or darker in these stands at another place in each square: they are laid in all four turns.
+    looks.turned(data, 'trial_soft_under')
     for key, im in images.items():
         path = A / 'textures/block/trial' / f'{key}.png'
         if check:

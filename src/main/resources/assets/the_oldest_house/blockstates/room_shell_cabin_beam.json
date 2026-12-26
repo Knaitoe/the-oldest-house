@@ -1,7 +1,30 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/room_shell_cabin_beam"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_beam",
+        "weight": 8
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_beam_1",
+        "weight": 8
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_beam_2",
+        "weight": 8
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_beam_3",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_beam_4",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cabin_beam_5",
+        "weight": 1
+      }
+    ]
   }
 }

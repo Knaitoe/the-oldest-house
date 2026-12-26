@@ -9,6 +9,7 @@ from pathlib import Path
 import argparse
 import json
 import random
+import looks
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -93,9 +94,17 @@ def road_line(seed):
     return im
 
 
-def sidewalk(seed):
-    """A poured concrete slab, one a block: a broom finish drawn across it, the tooled joint along two edges with its lip lit,
-    and a few pits."""
+# 0.4.840 (docs/TILES_0_4_840.md): the sidewalk was laid turned about, so that one slab had a joint on every side and its neighbor none, and each had the same
+# four pits. The joint lies along the top and the left of every slab now, and the plain slab is laid the most; now and then one has a hairline crack running in
+# from its joint, a few pits, or a corner broken off. In the rows: c the crack, j where the corner is gone, d where either thins out, p a pit.
+SLAB_MARKS = (((0, 0), ()),
+              ((1, 8), ('cc...........', '..c..cc......', '...cc..c..d..', '........dd.dd')),
+              ((3, 3), ('........p', '.........', '.........', '.........', '.........', 'pp.......', '.........', '.......p.', '..p......')),
+              ((1, 1), ('jjjjd', 'jjd..', 'jd...', 'd....')))
+
+
+def sidewalk(seed, look=0):
+    """A poured concrete slab, one a block: a broom finish drawn across it, the tooled joint along two edges with its lip lit."""
     rnd = random.Random(seed)
     im = Image.new('RGBA', (16, 16))
     streak = [rnd.choice((0, 0, 1, -1, -2)) for _ in range(16)]
@@ -108,9 +117,11 @@ def sidewalk(seed):
         if i:
             im.putpixel((i, 1), shade(SLAB, 8 + rnd.randint(-1, 1)))
             im.putpixel((1, i), shade(SLAB, 6 + rnd.randint(-1, 1)))
-    for _ in range(4):
-        x, y = rnd.randrange(3, 15), rnd.randrange(3, 15)
-        im.putpixel((x, y), shade(SLAB, -14))
+    (x0, y0), rows = SLAB_MARKS[look]
+    for v, row in enumerate(rows):
+        for u, c in enumerate(row):
+            if c != '.':
+                im.putpixel((x0 + u, y0 + v), shade(SLAB, {'j': -32, 'c': -28, 'd': -15, 'p': -13}[c]))
     return im
 
 
@@ -294,8 +305,8 @@ def files():
             for k in range(1, WEATHERED):
                 out[f'models/block/proofrock_{name}_{k}.json'] = {'parent': 'minecraft:block/cube_all', 'textures': {'all': P + f'{name}_{k}'}}
             variant = [{'model': model}] + [{'model': model + f'_{k}'} for k in range(1, WEATHERED)]
-        elif name in ('asphalt', 'asphalt_patched', 'sidewalk'):
-            # The road and the slabs turn with where they lie, so a long street does not show its repeat.
+        elif name in ('asphalt', 'asphalt_patched'):
+            # The road turns with where it lies, so a long street does not show its repeat.
             variant = [{'model': model}, {'model': model, 'y': 90}, {'model': model, 'y': 180}, {'model': model, 'y': 270}]
         out[f'blockstates/proofrock_{name}.json'] = {'variants': {'': variant}}
     return out
@@ -306,6 +317,7 @@ def main():
     check.add_argument('--check', action='store_true')
     check = check.parse_args().check
     images, data = textures(), files()
+    looks.looks(images, data, 'proofrock_sidewalk', 'block/proofrock/sidewalk', 18, [(sidewalk(3773, 1), 1), (sidewalk(3773, 2), 2), (sidewalk(3773, 3), 1)], key=lambda p: p.rsplit('/', 1)[1])
     for key, im in images.items():
         path = A / 'textures/block/proofrock' / f'{key}.png'
         if check:

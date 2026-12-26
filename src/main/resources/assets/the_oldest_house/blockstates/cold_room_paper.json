@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/cold_room_paper"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/cold_room_paper",
+        "weight": 16
+      },
+      {
+        "model": "the_oldest_house:block/cold_room_paper_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/cold_room_paper_2",
+        "weight": 1
+      }
+    ]
   }
 }

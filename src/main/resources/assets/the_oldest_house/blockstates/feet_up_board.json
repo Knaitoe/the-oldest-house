@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/feet_up_board"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/feet_up_board",
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/feet_up_board_1",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/feet_up_board_2",
+        "weight": 1
+      }
+    ]
   }
 }

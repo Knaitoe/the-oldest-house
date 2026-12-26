@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "render_type": "minecraft:cutout",
   "textures": {
     "d": "the_oldest_house:block/crossing/rubble",
@@ -57,7 +57,10 @@
             4,
             16,
             16
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "south": {
           "texture": "#d",
@@ -66,7 +69,10 @@
             4,
             16,
             16
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "east": {
           "texture": "#d",
@@ -87,10 +93,16 @@
           ]
         },
         "up": {
-          "texture": "#d"
+          "texture": "#d",
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
-          "texture": "#d"
+          "texture": "#d",
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         }
       }
     },
@@ -113,7 +125,10 @@
             0,
             14,
             4
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "south": {
           "texture": "#d",
@@ -122,7 +137,10 @@
             0,
             14,
             4
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "east": {
           "texture": "#d",
@@ -131,7 +149,10 @@
             0,
             12,
             4
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "west": {
           "texture": "#d",
@@ -140,13 +161,22 @@
             0,
             12,
             4
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "up": {
-          "texture": "#d"
+          "texture": "#d",
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
-          "texture": "#d"
+          "texture": "#d",
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         }
       }
     }

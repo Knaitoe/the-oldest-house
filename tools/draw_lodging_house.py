@@ -9,6 +9,7 @@ from pathlib import Path
 import argparse
 import json
 import flicker
+import looks
 import math
 import random
 from PIL import Image
@@ -223,11 +224,15 @@ def brick_damp():
     return im
 
 
-def flags(seed=54941):
-    """Stone flags: two big slabs and a part of a third, their joints filled with dirt."""
-    im = new('#6f6c66', seed, 5)
+def flags(look=0):
+    """Stone flags: two big slabs and a part of a third, their joints filled with dirt. In further looks one of them has cracked, or the damp stands on it."""
+    im = new('#6f6c66', 54941, 4)
     fill(im, 0, 9, 16, 10, '#4a4844'); fill(im, 10, 0, 11, 9, '#4a4844'); fill(im, 4, 10, 5, 16, '#4a4844')
-    speckle(im, seed + 1, 12, ['#7c7871', '#615e58', '#585550'])
+    speckle(im, 54942, 12, ['#76726c', '#67645e', '#6a6761'])
+    if look == 1:
+        im = looks.crack(im, (2, 7), (1, -1), 7, 54943, -26)
+    elif look == 2:
+        im = looks.spot(im, (10, 12), 2.6, 54944, -12)
     return im
 
 
@@ -969,6 +974,8 @@ def main():
     check.add_argument('--check', action='store_true')
     check = check.parse_args().check
     images, data = textures(), files()
+    # 0.4.840 (docs/TILES_0_4_840.md): the marks that had been in every square are in one here and there.
+    looks.looks(images, data, 'lodging_flags', 'block/lodging/flags', 12, [(flags(1), 1), (flags(2), 1)])
     mats, kinds, pairs, parts, floors = java_names()
     assert mats == MATERIALS, (mats, MATERIALS)
     assert kinds == KINDS, (kinds, KINDS)

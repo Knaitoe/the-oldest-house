@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/kept_frost"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/kept_frost"
+      },
+      {
+        "model": "the_oldest_house:block/kept_frost",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/kept_frost",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/kept_frost",
+        "y": 270
+      }
+    ]
   }
 }

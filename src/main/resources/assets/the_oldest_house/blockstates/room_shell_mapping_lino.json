@@ -2,19 +2,20 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/room_shell_mapping_lino"
+        "model": "the_oldest_house:block/room_shell_mapping_lino",
+        "weight": 12
       },
       {
-        "model": "the_oldest_house:block/room_shell_mapping_lino",
-        "y": 90
+        "model": "the_oldest_house:block/room_shell_mapping_lino_1",
+        "weight": 1
       },
       {
-        "model": "the_oldest_house:block/room_shell_mapping_lino",
-        "y": 180
+        "model": "the_oldest_house:block/room_shell_mapping_lino_2",
+        "weight": 1
       },
       {
-        "model": "the_oldest_house:block/room_shell_mapping_lino",
-        "y": 270
+        "model": "the_oldest_house:block/room_shell_mapping_lino_3",
+        "weight": 1
       }
     ]
   }

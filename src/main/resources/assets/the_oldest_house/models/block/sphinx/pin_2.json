@@ -3,6 +3,7 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "i": "the_oldest_house:block/sphinx/iron",
+    "s": "the_oldest_house:block/sphinx/stop_plate_pulled",
     "b": "the_oldest_house:block/sphinx/brass",
     "particle": "the_oldest_house:block/sphinx/iron"
   },
@@ -20,7 +21,7 @@
       ],
       "faces": {
         "north": {
-          "texture": "#i"
+          "texture": "#s"
         },
         "south": {
           "texture": "#i"

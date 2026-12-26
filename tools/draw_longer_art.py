@@ -18,6 +18,7 @@ import json
 import random
 import re
 import flicker
+import looks
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -111,14 +112,13 @@ def felt():
     return im
 
 
-def plaster():
-    im = new(base='#d6cdb8', seed=6216, spread=3); rnd = random.Random(6217)
-    for _ in range(5):
-        cx, cy = rnd.randrange(16), rnd.randrange(16)
-        for dx, dy in ((0, 0), (1, 0), (0, 1)):
-            dot(im, cx + dx, cy + dy, '#c4b89e')
-    for y in range(9, 14):
-        dot(im, 12, y, '#bfb398')
+def plaster(v=0):
+    # The flat's plaster. In further looks it has cracked, or its paint has gone from a spot.
+    im = new(base='#d6cdb8', seed=6216, spread=3)
+    if v == 1:
+        im = looks.crack(im, (11, 4), (0, 1), 9, 6217, -26)
+    elif v == 2:
+        im = looks.spot(im, (6, 8), 2.6, 6218, '#b9ad92', .6)
     return im
 
 
@@ -284,7 +284,7 @@ def materials():
 
 
 # How often each drawing of a material comes, of those that have more than one.
-VARIANTS = {'ceiling': (ceiling, (7, 1)), 'shopfront': (shopfront, (4, 1, 1)), 'pavement': (pavement, (5, 1, 1)), 'road': (road, (6, 1, 1))}
+VARIANTS = {'ceiling': (ceiling, (7, 1)), 'plaster': (plaster, (18, 1, 1)), 'shopfront': (shopfront, (4, 1, 1)), 'pavement': (pavement, (5, 1, 1)), 'road': (road, (6, 1, 1))}
 
 
 # ------------------------------------------------------------------------------------------------ fitting textures

@@ -3,14 +3,16 @@
     "": [
       {
         "model": "the_oldest_house:block/work_print_ceiling",
-        "weight": 30
+        "weight": 54
       },
       {
         "model": "the_oldest_house:block/work_print_ceiling_stained"
       },
       {
-        "model": "the_oldest_house:block/work_print_ceiling_stained",
-        "y": 180
+        "model": "the_oldest_house:block/work_print_ceiling_stained_1"
+      },
+      {
+        "model": "the_oldest_house:block/work_print_ceiling_stained_2"
       }
     ]
   }

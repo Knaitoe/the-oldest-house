@@ -1,19 +1,72 @@
 {
   "variants": {
-    "facing=north": {
-      "model": "the_oldest_house:block/room_shell_trailer_skirt"
-    },
-    "facing=east": {
-      "model": "the_oldest_house:block/room_shell_trailer_skirt",
-      "y": 90
-    },
-    "facing=south": {
-      "model": "the_oldest_house:block/room_shell_trailer_skirt",
-      "y": 180
-    },
-    "facing=west": {
-      "model": "the_oldest_house:block/room_shell_trailer_skirt",
-      "y": 270
-    }
+    "facing=north": [
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_skirt"
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_skirt_1"
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_skirt_2"
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_skirt_3"
+      }
+    ],
+    "facing=east": [
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_skirt",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_skirt_1",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_skirt_2",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_skirt_3",
+        "y": 90
+      }
+    ],
+    "facing=south": [
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_skirt",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_skirt_1",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_skirt_2",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_skirt_3",
+        "y": 180
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_skirt",
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_skirt_1",
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_skirt_2",
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_skirt_3",
+        "y": 270
+      }
+    ]
   }
 }

@@ -18,18 +18,16 @@ def paintings():
     for x in (1, 5, 9, 13):
         d.line((x, 0, x, 15), fill='#a0a295'); d.line((x+1, 0, x+1, 15), fill='#686f65')
     d.line((0, 15, 15, 15), fill='#525e57')
-    for x, y in ((3, 12), (11, 3), (12, 4)):
-        d.line((x, y, x+1, y), fill='#806247')
     out['tin'] = im
     im = Image.new('RGBA', (16, 16), '#414b48'); d = ImageDraw.Draw(im)
     d.line((0, 0, 15, 0), fill='#65716a'); d.line((0, 15, 15, 15), fill='#2f3937')
     for x, y in ((2, 2), (13, 13)):
         d.rectangle((x, y, x+1, y+1), fill='#788079')
-    d.line((9, 4, 9, 8), fill='#685542'); out['steel'] = im
+    out['steel'] = im
     im = Image.new('RGBA', (16, 16), '#6f9198'); d = ImageDraw.Draw(im)
-    d.rectangle((1, 5, 6, 6), fill='#c0c6ac'); d.rectangle((3, 4, 5, 5), fill='#c0c6ac')
-    d.rectangle((10, 12, 15, 13), fill='#a8b9a6'); d.rectangle((12, 11, 14, 12), fill='#c0c6ac')
-    d.line((0, 15, 15, 15), fill='#596f73'); d.line((8, 1, 8, 4), fill='#85877b'); out['sky'] = im
+    for x, y, to, c in ((2, 3, 7, '#75979d'), (9, 6, 14, '#6b8c94'), (1, 9, 5, '#6b8c94'), (7, 12, 12, '#75979d')):
+        d.line((x, y, to, y), fill=c)
+    d.line((0, 15, 15, 15), fill='#596f73'); out['sky'] = im
     im = Image.new('RGBA', (16, 16), '#a1803d'); d = ImageDraw.Draw(im)
     colors = ('#c39c4d', '#d7b66b', '#b18a3f', '#8a6a34')
     for row, y in enumerate(range(-1, 17, 3)):
@@ -101,6 +99,46 @@ def boxes(kind, strain):
     return out
 
 
+# 0.4.840 (docs/TILES_0_4_840.md): a rust mark had been drawn into the tin itself and so came back in every square of the shaft, as did the streak on the steel
+# and two clouds overhead. The tiles are plain now, and these turn up here and there: how often the plain one is laid, and then each of the others.
+OFTEN = {'tin': (12, 1, 1, 1, 1), 'steel': (8, 1, 1, 1), 'sky': (7, 2, 2, 1, 1)}
+
+
+def looks():
+    """The further looks of the three tiles that cover the shaft, by their names and numbers."""
+    plain, out = paintings(), {}
+    rust, dark, faint = '#806247', '#6b543f', '#837565'
+    marks = {
+        # Rust that has run down from the seam over it, a patch along the seam below, a few specks, and one long run in the hollow of a rib.
+        'tin_1': {rust: ((6, 0), (7, 1), (7, 2), (8, 0)), dark: ((7, 0),), faint: ((7, 3), (7, 4), (9, 0))},
+        'tin_2': {rust: ((2, 13), (3, 12), (4, 12), (4, 14), (5, 13), (3, 14)), dark: ((3, 13), (4, 13)), faint: ((4, 11), (6, 14), (1, 14))},
+        'tin_3': {rust: ((11, 3), (12, 4)), dark: ((12, 3),), faint: ((13, 5), (11, 7), (12, 1))},
+        'tin_4': {rust: ((14, 4), (14, 5), (14, 6), (14, 7)), dark: ((14, 3),), faint: ((14, 8), (14, 9), (14, 10), (15, 4))},
+        # The paint gone along a scratch, under a rivet, and off the plate's upper edge.
+        'steel_1': {'#685542': ((9, 5), (9, 6), (10, 7), (10, 8)), '#544f45': ((9, 4), (10, 9), (10, 10))},
+        'steel_2': {'#685542': ((2, 4), (3, 4), (2, 5), (2, 6)), '#544f45': ((3, 5), (2, 7), (2, 8))},
+        'steel_3': {'#685542': ((10, 1), (11, 1), (12, 1), (11, 2)), '#544f45': ((9, 1), (12, 2), (11, 3))},
+    }
+    for name, colors in marks.items():
+        im = plain[name.split('_')[0]].copy()
+        for c, at in colors.items():
+            for xy in at:
+                im.putpixel(xy, tuple(int(c[i:i+2], 16) for i in (1, 3, 5))+(255,))
+        out[name] = im
+    # A cloud with a flat foot, a small one, a wisp; and the paint coming off the tin, down from the seam.
+    for name, rows in {
+        'sky_1': ((5, 4, 7, '#c0c6ac'), (6, 3, 10, '#c0c6ac'), (7, 1, 12, '#c0c6ac'), (8, 3, 11, '#a8b9a6')),
+        'sky_2': ((9, 9, 11, '#c0c6ac'), (10, 6, 13, '#c0c6ac'), (11, 7, 12, '#a8b9a6')),
+        'sky_3': ((4, 6, 12, '#a8b9a6'), (5, 3, 8, '#a8b9a6'), (11, 2, 5, '#a8b9a6')),
+        'sky_4': ((0, 5, 9, '#85877b'), (1, 6, 9, '#85877b'), (2, 7, 9, '#85877b'), (3, 7, 8, '#85877b'), (4, 8, 8, '#85877b'), (5, 8, 8, '#7b8f8f')),
+    }.items():
+        im = plain['sky'].copy(); d = ImageDraw.Draw(im)
+        for y, x0, x1, c in rows:
+            d.line((x0, y, x1, y), fill=c)
+        out[name] = im
+    return out
+
+
 def model(cuboids):
     textures = {k: f'the_oldest_house:block/silo/{k}' for k in paintings()}
     textures['particle'] = textures['wood']
@@ -114,7 +152,10 @@ def outputs():
     def js(path, obj): out[ASSETS/path] = flicker.dumps(obj, separators=(',', ':'))+'\n'
     for name in ('tin', 'steel', 'sky', 'corn'):
         js(Path('models/block')/f'silo_{name}.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'the_oldest_house:block/silo/{name}'}})
-        js(Path('blockstates')/f'silo_{name}.json', {'variants': {'': {'model': f'the_oldest_house:block/silo_{name}'}}})
+        every = [{'model': f'the_oldest_house:block/silo_{name}'+(f'_{i}' if i else ''), 'weight': often} for i, often in enumerate(OFTEN.get(name, ()))]
+        js(Path('blockstates')/f'silo_{name}.json', {'variants': {'': every or {'model': f'the_oldest_house:block/silo_{name}'}}})
+    for name in looks():
+        js(Path('models/block')/f'silo_{name}.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'the_oldest_house:block/silo/{name}'}})
     variants = {}
     for i, kind in enumerate(KINDS):
         for strain in range(5):
@@ -148,7 +189,7 @@ def outputs():
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--check',action='store_true');args=p.parse_args()
-    for name, im in paintings().items():
+    for name, im in {**paintings(), **looks()}.items():
         path=ASSETS/'textures/block/silo'/f'{name}.png'
         assert im.size==(16,16) and len(im.getcolors(256))<=7
         if args.check:
@@ -160,7 +201,7 @@ def main():
             assert path.is_file() and path.read_text()==text,f'Stale silo geometry {path}'
         else:
             path.parent.mkdir(parents=True,exist_ok=True);path.write_text(text)
-    print(f'Nine authored 16px tiles; {5*len(KINDS)} native timber states with matching render/collision cuboids; ladder, hatch and finite paper mounts.')
+    print(f'Nine authored 16px tiles and {len(looks())} further looks of three of them; {5*len(KINDS)} native timber states with matching render/collision cuboids; ladder, hatch and finite paper mounts.')
 
 
 if __name__=='__main__':main()

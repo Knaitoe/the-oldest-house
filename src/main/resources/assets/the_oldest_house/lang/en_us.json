@@ -4114,5 +4114,6 @@
   "piece.the_oldest_house.usher_tree.fork": "Dead tree, fork",
   "piece.the_oldest_house.usher_tree.thin": "Dead tree, upper trunk",
   "piece.the_oldest_house.usher_tree.top": "Dead tree, broken top",
-  "piece.the_oldest_house.usher_tree.stump": "Stump"
+  "piece.the_oldest_house.usher_tree.stump": "Stump",
+  "block.the_oldest_house.kept_casing_frosted": "Frosted Casing"
 }

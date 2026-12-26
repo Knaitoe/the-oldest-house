@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/room_shell_camp_timber"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/room_shell_camp_timber",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_camp_timber_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_camp_timber_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_camp_timber_3",
+        "weight": 1
+      }
+    ]
   }
 }

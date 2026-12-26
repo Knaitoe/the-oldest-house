@@ -19,6 +19,7 @@ from pathlib import Path
 import argparse
 import json
 import flicker
+import looks
 import random
 from PIL import Image
 
@@ -112,10 +113,18 @@ def velvet():
     return im
 
 
-def plywood():
-    im = new(base='#b89a6a', seed=61, spread=5); line(im, 2, 6, 13, 6, '#3a2a1a'); line(im, 2, 9, 9, 9, '#3a2a1a')
-    for x in range(2, 14, 3):
-        im.load()[x, 3] = (60, 40, 30, 255)
+def plywood(look=0):
+    # A sheet of plywood, its grain running along it. In a further look the mill's stamp is on it.
+    im = new(base='#b89a6a', seed=61, spread=4); rnd = random.Random(63); px = im.load()
+    for y in (1, 4, 7, 8, 11, 14):
+        x0 = rnd.randrange(16)
+        for i in range(rnd.randint(6, 12)):
+            x = (x0 + i) % 16; px[x, y] = shade('#b89a6a', -13 if i % 5 else -8)
+    if look:
+        for x in [x for x in range(3, 13) if x not in (6, 9)]:
+            looks.tint(im, x, 6, '#4a3622', .7)
+        for x in (3, 4, 6, 7, 8):
+            looks.tint(im, x, 9, '#4a3622', .7)
     return im
 
 
@@ -542,6 +551,8 @@ def main():
     check.add_argument('--check', action='store_true')
     check = check.parse_args().check
     images, data = textures(), files()
+    # 0.4.840 (docs/TILES_0_4_840.md): the marks that had been in every square are in one here and there.
+    looks.looks(images, data, 'dead_air_plywood', 'block/dead_air/plywood', 5, [(plywood(1), 1)])
     models = fitting_models()
     for kind in KINDS:
         for stage in range(2 if kind == 'dish' else STAGES.get(kind, 1)):

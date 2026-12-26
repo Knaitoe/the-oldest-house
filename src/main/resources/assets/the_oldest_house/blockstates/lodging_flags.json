@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/lodging/flags"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/lodging/flags",
+        "weight": 12
+      },
+      {
+        "model": "the_oldest_house:block/lodging/flags_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/lodging/flags_2",
+        "weight": 1
+      }
+    ]
   }
 }

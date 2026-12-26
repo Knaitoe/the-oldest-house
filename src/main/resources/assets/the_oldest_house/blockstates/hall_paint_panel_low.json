@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/hall_paint_panel_low"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/hall_paint_panel_low",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hall_paint_panel_low_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hall_paint_panel_low_2",
+        "weight": 1
+      }
+    ]
   }
 }

@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "render_type": "minecraft:cutout",
   "textures": {
     "g": "the_oldest_house:block/crossing/grate_wet",
@@ -59,7 +59,10 @@
             15,
             15,
             16
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "south": {
           "texture": "#r",
@@ -68,7 +71,10 @@
             15,
             15,
             16
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "east": {
           "texture": "#r",
@@ -77,7 +83,10 @@
             15,
             9,
             16
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "west": {
           "texture": "#r",
@@ -86,13 +95,22 @@
             15,
             9,
             16
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "up": {
-          "texture": "#r"
+          "texture": "#r",
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
-          "texture": "#r"
+          "texture": "#r",
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         }
       }
     },
@@ -115,7 +133,10 @@
             14,
             16,
             16
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "south": {
           "texture": "#i",
@@ -124,7 +145,10 @@
             14,
             2,
             16
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "east": {
           "texture": "#i",
@@ -133,7 +157,10 @@
             14,
             9.5,
             16
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "west": {
           "texture": "#i",
@@ -145,10 +172,16 @@
           ]
         },
         "up": {
-          "texture": "#i"
+          "texture": "#i",
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
-          "texture": "#i"
+          "texture": "#i",
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         }
       }
     },
@@ -172,7 +205,10 @@
             6.5,
             2,
             9.5
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "south": {
           "texture": "#i",
@@ -181,7 +217,10 @@
             16,
             2,
             15.98
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "north": {
           "texture": "#i",
@@ -190,7 +229,10 @@
             16,
             16,
             15.98
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         }
       }
     },
@@ -214,7 +256,10 @@
             16,
             9.5,
             15.98
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         }
       }
     },
@@ -238,7 +283,10 @@
             16,
             7,
             15.98
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         }
       }
     }

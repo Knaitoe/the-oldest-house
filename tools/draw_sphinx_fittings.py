@@ -11,6 +11,7 @@ import argparse
 import json
 import flicker
 import random
+import looks
 from PIL import Image
 
 from draw_tank_fittings import shade, fill, dot, frame, line, element
@@ -96,11 +97,29 @@ def ashlar(seed=3091):
     return im
 
 
-def flags():
-    # Worn flagstones, irregular, darker in the joints and smoothed down the middle where feet go.
-    im = noisy(['#8c8778', '#857f71', '#938e7f', '#7d786a'], 3092, [4, 3, 2, 2])
-    for a, b in (((0, 5), (9, 4)), ((9, 4), (15, 6)), ((6, 4), (5, 15)), ((5, 11), (15, 12)), ((0, 13), (5, 13))):
-        line(im, a[0], a[1], b[0], b[1], '#5c584e')
+# The upright joints of the flags' two courses in each look, none on a block's border. Where both courses have the same two joints, one large stone lies
+# between them, as high as both.
+FLAG_JOINTS = (((10,), (4,)), ((3, 12), (3, 12)), ((13,), (7,)), ((4, 11), (4, 11)), ((5,), (2, 9)))
+
+
+def flags(look=0):
+    """Worn flagstones, darker in the joints and smoothed down the middle where feet go. 0.4.840: the joints had run askew and stopped in the middle of a stone,
+    the same way in every block. Every joint runs from one to another now, the level ones at the same heights in every look and the upright ones at other places
+    in each, and a stone that goes on into the next block has the same tone in both."""
+    rnd = random.Random(3092 + look * 100)
+    im = Image.new('RGBA', (16, 16))
+    upper, lower = FLAG_JOINTS[look]; large = upper == lower; own = rnd.choice((-5, -4, 4, 5))
+    for y in range(16):
+        course = int(y > 7)
+        stands = FLAG_JOINTS[look][course]
+        for x in range(16):
+            inner = len(stands) == 2 and stands[0] < x < stands[1]
+            if y == 0 or x in stands or y == 7 and not (large and inner):
+                dot(im, x, y, '#5c584e')
+                continue
+            top, foot = (1, 15) if large and inner else ((1, 6), (8, 15))[course]
+            smooth = 1 + 2 * min(2, y - top, foot - y, *(abs(x - u) - 1 for u in stands))
+            dot(im, x, y, shade('#868173', rnd.randint(-3, 3) + (own if inner else (2, -2)[course]) + smooth)[:3])
     return im
 
 
@@ -115,17 +134,25 @@ def ashlar_seam():
 ROCK = ['#3a3836', '#33312f', '#42403d', '#2d2b29']
 
 
-def rock(seed=3101):
-    # 0.4.336, the shelf: the dark halls' raw rock, close-grained and fractured, a little damp.
-    im = noisy(ROCK, seed, [4, 3, 2, 2])
-    for a, b in (((0, 4), (6, 6)), ((6, 6), (10, 3)), ((3, 12), (11, 10)), ((11, 10), (16, 13))):
-        line(im, a[0], a[1], b[0], b[1], '#1f1e1c')
+# The rock's looks: three of plain grain, then three with one broken crack each, its two halves given by where they begin, which way they run, how long
+# they are, and their seeds.
+ROCK_GRAIN = (3617, 4683, 3115, 3371, 3138, 3240)
+ROCK_CRACKS = {3: (((2, 6), (1, 0), 6, 230), ((9, 5), (1, 0), 5, 241)), 4: (((9, 2), (0, 1), 6, 108), ((7, 9), (0, 1), 5, 310)),
+               5: (((3, 4), (1, 1), 6, 278), ((9, 7), (1, 1), 4, 66))}
+
+
+def rock(look=0):
+    """0.4.336, the shelf: the dark halls' raw rock, close-grained, a little damp. 0.4.840: the same four dark strokes had stood in every block, and the
+    far wall came out as fish scales. Most of the rock is plain grain now, in three pictures, since a turn does not change a wall."""
+    im = noisy(ROCK, ROCK_GRAIN[look], [4, 3, 2, 2])
+    for half in ROCK_CRACKS.get(look, ()):
+        im = looks.crack(im, *half, '#1f1e1c')
     return im
 
 
 def rock_seam():
     # Rock closed over where a ladder hooked: the crack runs across in a ladder's width.
-    im = rock(3102)
+    im = noisy(ROCK, 3102, [4, 3, 2, 2])
     for a, b in (((4, 0), (5, 16)), ((11, 0), (10, 16)), ((5, 5), (10, 4)), ((5, 11), (10, 12))):
         line(im, a[0], a[1], b[0], b[1], '#121110')
     return im
@@ -143,6 +170,20 @@ def iron():
 
 def brass():
     im = noisy(['#c9a43c', '#b8932e', '#d6b24a'], 3071)
+    return im
+
+
+def stop_plate(pulled):
+    """0.4.840: the ladder's stop plate had been a blank light gray square. A small iron plate let into the post, drawn at pixels 5 to 10 because the
+    model's face shows just those: a darker rim, two screw heads in opposite corners, and a faint round seam about the end of the pin, which lies flush.
+    Pulled, the pin has left its hole."""
+    im = iron(); frame(im, 5, 5, 11, 11, '#454545')
+    fill(im, 6, 6, 10, 10, '#626262')
+    for x, y in ((7, 6), (8, 6), (6, 7), (6, 8), (9, 7), (9, 8), (7, 9), (8, 9)):
+        dot(im, x, y, '#515151')
+    fill(im, 7, 7, 9, 9, '#121212' if pulled else '#6c6c6c')
+    for x, y in ((6, 6), (9, 9)):
+        dot(im, x, y, '#8c8c8c')
     return im
 
 
@@ -443,9 +484,9 @@ def drift():
 
 def textures():
     out = {f'block/sphinx_{k}.png': v for k, v in materials().items()}
-    t = {'fur': fur(), 'claw': claw(), 'pad': pad(), 'iron': iron(), 'brass': brass(), 'pot': pot(), 'umbrella': umbrella(), 'flap': flap(), 'latch_0': latch(False), 'latch_1': latch(True),
+    t = {'fur': fur(), 'claw': claw(), 'pad': pad(), 'iron': iron(), 'stop_plate': stop_plate(False), 'stop_plate_pulled': stop_plate(True), 'brass': brass(), 'pot': pot(), 'umbrella': umbrella(), 'flap': flap(), 'latch_0': latch(False), 'latch_1': latch(True),
          'grille': grille(), 'socket': socket(), 'tag': tag(), 'rail': rail(), 'chip': chip(), 'tray': tray(), 'grate': grate(), 'ashlar': ashlar(3098),
-         'shelf': shelf(), 'peg': peg(), 'wood': wood(), 'rock': rock(3106), 'skin': skin(), 'nail': nail(), 'plaster': plaster(3066), 'reach': reach(), 'skin_dark': skin_dark(),
+         'shelf': shelf(), 'peg': peg(), 'wood': wood(), 'rock': noisy(ROCK, 3106, [4, 3, 2, 2]), 'skin': skin(), 'nail': nail(), 'plaster': plaster(3066), 'reach': reach(), 'skin_dark': skin_dark(),
          'earth': earth(), 'soil_0': soil(0), 'soil_1': soil(1), 'soil_2': soil(2), 'flat_corn': flat_corn(), 'tin': tin(), 'drift': drift()}
     for look in range(9):
         for i, q in enumerate(eye_tiles(look)):
@@ -471,10 +512,10 @@ def fitting_models():
     for s in range(2):
         m[f'latch_{s}'] = model([element([0, 0, 15.5], [16, 16, 16], {'north': 'l'}, uv={'north': [0, 0, 16, 16]})], {'l': f'latch_{s}'}, 'iron')
     for s, depth in ((0, 15.6), (1, 10), (2, 15.6)):
-        els = [element([5, 5, 15.5], [11, 11, 16], {'all': 'i'})]
+        els = [element([5, 5, 15.5], [11, 11, 16], {'all': 'i', 'north': 's'})]
         if s != 2:
             els.append(element([6.5, 6.5, depth], [9.5, 9.5, 15.5], {'all': 'b'}))
-        m[f'pin_{s}'] = model(els, {'i': 'iron', 'b': 'brass'}, 'iron')
+        m[f'pin_{s}'] = model(els, {'i': 'iron', 's': 'stop_plate_pulled' if s == 2 else 'stop_plate', 'b': 'brass'}, 'iron')
     m['grille_0'] = model([element([1, 1, 15], [15, 15, 16], {'all': 'i', 'north': 'g'}, uv={'north': [0, 0, 16, 16]})], {'i': 'iron', 'g': 'grille'}, 'grille')
     # Her paw hooked over the frame, one toe to a block: the heel of it on top, a heavy toe over the edge, and one talon out of it curling
     # down into the wood. 0.4.447 (owner: "Sphinx talons still need three distinct nails, not the many several smaller ones."): three
@@ -607,6 +648,8 @@ def files():
 def main():
     check = argparse.ArgumentParser(); check.add_argument('--check', action='store_true'); check = check.parse_args().check
     images, data = textures(), files()
+    looks.looks(images, data, 'sphinx_rock', 'block/sphinx_rock', 8, [(rock(1), 8), (rock(2), 8), (rock(3), 1), (rock(4), 1), (rock(5), 1)], looks.EVERY_WAY)
+    looks.looks(images, data, 'sphinx_flags', 'block/sphinx_flags', 1, [(flags(look), 1) for look in range(1, len(FLAG_JOINTS))])
     models = fitting_models()
     for kind in KINDS:
         for stage in range(STAGES[kind]):

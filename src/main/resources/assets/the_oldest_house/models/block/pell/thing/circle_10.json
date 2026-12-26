@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "render_type": "minecraft:cutout",
   "textures": {
     "k": "the_oldest_house:block/pell_boards",
@@ -53,7 +53,10 @@
       ],
       "faces": {
         "up": {
-          "texture": "#c"
+          "texture": "#c",
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         }
       }
     },
@@ -76,7 +79,10 @@
             0,
             13,
             3
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "south": {
           "texture": "#y",
@@ -85,7 +91,10 @@
             0,
             13,
             3
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "east": {
           "texture": "#y",
@@ -94,7 +103,10 @@
             0,
             13,
             3
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "west": {
           "texture": "#y",
@@ -103,7 +115,10 @@
             0,
             13,
             3
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "up": {
           "texture": "#y",
@@ -112,7 +127,10 @@
             0,
             13,
             3
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         }
       }
     },
@@ -135,7 +153,10 @@
             3,
             11,
             6
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "south": {
           "texture": "#y",
@@ -144,7 +165,10 @@
             3,
             11,
             6
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "east": {
           "texture": "#y",
@@ -153,7 +177,10 @@
             3,
             11,
             6
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "west": {
           "texture": "#y",
@@ -162,7 +189,10 @@
             3,
             11,
             6
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "up": {
           "texture": "#y",
@@ -171,7 +201,10 @@
             3,
             11,
             6
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         }
       }
     }

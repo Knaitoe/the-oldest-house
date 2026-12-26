@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/sp_ceiling"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/sp_ceiling"
+      },
+      {
+        "model": "the_oldest_house:block/sp_ceiling",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/sp_ceiling",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/sp_ceiling",
+        "y": 270
+      }
+    ]
   }
 }

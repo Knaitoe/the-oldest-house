@@ -15,6 +15,7 @@ from pathlib import Path
 import argparse
 import json
 import flicker
+import looks
 import random
 from PIL import Image
 
@@ -120,23 +121,25 @@ def siding(seed):
     return im
 
 
-def dock(seed):
-    """Dock boards bleached grey by the lake, four a block with a dark gap between them, the grain open and a nail at each end."""
+def dock(seed, ends=()):
+    """Dock boards bleached gray by the lake, four a block with a dark gap between them, the grain open along them. 0.4.840: every board had a nail at both ends
+    of every block, which made dotted lines across the dock, and half the blocks lay turned, so that the gaps missed one another. The boards run on now, the
+    gaps always at the same pixels; in further looks a board ends (`ends`: which one, and where) and the next begins, a nail in either."""
     rnd = random.Random(seed)
     im = Image.new('RGBA', (16, 16))
     tone = [rnd.randint(-5, 5) for _ in range(4)]
     for x in range(16):
         b, col = x // 4, x % 4
-        for y in range(16):
-            k = tone[b] + rnd.randint(-3, 3) + ((y + b * 5) % 5 == 0) * -5
-            if col == 3:
-                k = -34 + rnd.randint(-3, 3)
-            elif col == 0:
-                k += 5
-            im.putpixel((x, y), shade(DOCK, k))
-    for b in range(4):
-        for y in (1, 14):
-            im.putpixel((b * 4 + 1, y), shade(DOCK, -24))
+        y = 0
+        while y < 16:
+            k, run = rnd.choice((-3, -1, 0, 1, 3)), rnd.randint(2, 5)
+            for v in range(y, min(16, y + run)):
+                im.putpixel((x, v), shade(DOCK, -34 + k if col == 3 else tone[b] + k + (5 if col == 0 else 0)))
+            y += run
+    for b, y in ends:
+        for x in range(b * 4, b * 4 + 3):
+            looks.tint(im, x, y, -26, 1)
+        looks.tint(im, b * 4 + 2, y - 2, -13, 1); looks.tint(im, b * 4 + 1, y + 2, -13, 1)
     return im
 
 
@@ -386,8 +389,9 @@ def marks():
     return out
 
 
-def coping_top(seed):
-    """The top of the headwalls' coping: smoother than the walls, weathered pale, moss in the cracks along its edges."""
+def coping_top(seed, look=0):
+    """The top of the headwalls' coping: smoother than the walls, weathered pale, moss in the cracks along its edges. In further looks it has cracked
+    itself, or moss has got onto it."""
     rnd = random.Random(seed)
     im = Image.new('RGBA', (16, 16))
     for y in range(16):
@@ -396,9 +400,10 @@ def coping_top(seed):
             if (y in (0, 15) or x in (0, 15)) and rnd.random() < .3:
                 c = mix(c, ALGAE, .45)
             im.putpixel((x, y), c)
-    for x in range(3, 13):
-        if rnd.random() < .5:
-            im.putpixel((x, 7 + (x % 3 == 0)), shade(CONCRETE, -16))
+    if look == 1:
+        im = looks.crack(im, (3, 7), (1, 0), 10, seed + 1, -26)
+    elif look == 2:
+        im = looks.spot(im, (6, 9), 3, seed + 2, ALGAE, .4)
     return im
 
 
@@ -421,7 +426,7 @@ def textures():
         out['culvert_stained' + (f'_{k}' if k else '')] = culvert(3794, stained=True, k=k)
     out['culvert_joint'] = joint(out['culvert'], 3795)
     out['culvert_stained_joint'] = joint(out['culvert_stained'], 3796)
-    out['culvert_coping_top'] = coping_top(3797)
+    out['culvert_coping_top'] = coping_top(3797); out['culvert_coping_top_1'] = coping_top(3797, 1); out['culvert_coping_top_2'] = coping_top(3797, 2)
     for name, im in marks().items():
         out['culvert_mark_' + name] = im
     for k in range(BRICKS):
@@ -448,8 +453,6 @@ def files():
             # Picked by where it stands: most of the brick has a light film, some is further gone.
             out[f'models/block/lake_house_{name}_1.json'] = {'parent': 'minecraft:block/cube_all', 'textures': {'all': P + f'{name}_1'}}
             variant = [{'model': model, 'weight': 2}, {'model': model + '_1'}]
-        elif name == 'dock':
-            variant = [{'model': model}, {'model': model, 'y': 180}]
         elif name in ('culvert', 'culvert_stained'):
             # Three pours picked by position, and the joint between two sections.
             for k in range(1, POURS):
@@ -474,7 +477,9 @@ def files():
             out[f'models/block/lake_house_{name}.json'] = {'parent': 'minecraft:block/slab', 'textures': textures}
             out[f'models/block/lake_house_{name}_top.json'] = {'parent': 'minecraft:block/slab_top', 'textures': textures}
             out[f'models/block/lake_house_{name}_double.json'] = {'parent': 'minecraft:block/cube_bottom_top', 'textures': textures}
-            out[f'blockstates/lake_house_{name}.json'] = {'variants': {'type=bottom': {'model': model}, 'type=top': {'model': model + '_top'},
+            for v in (1, 2):  # 0.4.840 (docs/TILES_0_4_840.md)
+                out[f'models/block/lake_house_{name}_{v}.json'] = {'parent': 'minecraft:block/slab', 'textures': {**textures, 'top': P + f'culvert_coping_top_{v}'}}
+            out[f'blockstates/lake_house_{name}.json'] = {'variants': {'type=bottom': [{'model': model, 'weight': 6}, {'model': model + '_1'}, {'model': model + '_2'}], 'type=top': {'model': model + '_top'},
                                                                       'type=double': {'model': model + '_double'}}}
             continue
         out[f'blockstates/lake_house_{name}.json'] = {'variants': {'': variant}}
@@ -486,6 +491,8 @@ def main():
     check.add_argument('--check', action='store_true')
     check = check.parse_args().check
     images, data = textures(), files()
+    ends = ((1, 5),), ((2, 11),), ((0, 8), (3, 3))
+    looks.looks(images, data, 'lake_house_dock', 'block/lake_house/dock', 9, [(dock(3793, e), 1) for e in ends], key=lambda p: p.rsplit('/', 1)[1])
     for key, im in images.items():
         path = A / 'textures/block/lake_house' / f'{key}.png'
         if check:

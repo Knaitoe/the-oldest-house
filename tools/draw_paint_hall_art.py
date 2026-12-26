@@ -9,7 +9,9 @@ names. --check verifies everything written.
 from pathlib import Path
 import argparse
 import json
+import looks
 import random
+import tile_marks
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,62 +40,72 @@ def shade(c, k, a=255):
     return (max(0, min(255, r + k)), max(0, min(255, g + k)), max(0, min(255, b + k)), a)
 
 
-def lino(seed, worn=False):
-    """Four tiles a block, each its own tone, flecked; along the seams a faint dark line. Worn: paler towards the middle of each
-    tile where feet go, the flecks rubbed faint, and one scuff."""
-    rnd = random.Random(seed)
+LINO_TONES = (-2, 0, -2, 1)
+
+
+def lino(look=0, worn=False):
+    """Four tiles a block, each its own tone, flecked; along the seams a faint dark line. Worn: paler, the flecks rubbed faint, and in further looks a scuff.
+    0.4.840: the seams lie on the left and the top edge only, so a block that was turned had none on one side and two on another. They lie at the same pixels
+    in every look now, and only the flecks are strewn anew."""
+    rnd = random.Random(375 + 20 * look + worn)
     im = Image.new('RGBA', (16, 16))
-    tones = [rnd.randint(-5, 5) for _ in range(4)]
+    seam = lambda x, y: x % 8 == 0 or y % 8 == 0
     for y in range(16):
         for x in range(16):
-            tile = (y // 8) * 2 + x // 8
-            k = tones[tile] + rnd.randint(-2, 2)
-            if worn:
-                cx, cy = (x // 8) * 8 + 3.5, (y // 8) * 8 + 3.5
-                k += 9 - int(1.6 * (abs(x - cx) + abs(y - cy)))
-            im.putpixel((x, y), shade(LINO, k))
-    for _ in range(26 if not worn else 12):
-        x, y = rnd.randrange(16), rnd.randrange(16)
-        k = rnd.choice((-16, -12, 12, 16)) if not worn else rnd.choice((-7, 7))
-        im.putpixel((x, y), shade(im.getpixel((x, y)), k))
-    for i in range(16):
-        im.putpixel((i, 0), shade(LINO_SEAM, rnd.randint(-2, 2) + (6 if worn else 0)))
-        im.putpixel((i, 8), shade(LINO_SEAM, rnd.randint(-2, 2) + (6 if worn else 0)))
-        im.putpixel((0, i), shade(LINO_SEAM, rnd.randint(-2, 2) + (6 if worn else 0)))
-        im.putpixel((8, i), shade(LINO_SEAM, rnd.randint(-2, 2) + (6 if worn else 0)))
-    if worn:
-        x, y = rnd.randrange(2, 9), rnd.randrange(9, 14)
-        for dx in range(4):
-            im.putpixel((x + dx, y + (dx // 2)), shade(im.getpixel((x + dx, y + (dx // 2))), -14))
+            k = 6 if worn and seam(x, y) else 0 if seam(x, y) else LINO_TONES[y // 8 * 2 + x // 8] + (4 if worn else 0)
+            im.putpixel((x, y), shade(LINO_SEAM if seam(x, y) else LINO, k + rnd.choice((0, 0, 0, -2, 2))))
+    for i, (x, y) in enumerate(tile_marks.strewn(rnd, 14 if worn else 24, 2.2, lambda x, y: not seam(x, y))):
+        im.putpixel((x, y), shade(im.getpixel((x, y)), (-6, 6)[i % 2] if worn else (-14, 13)[i % 2]))
     return im
 
 
-def paint(seed, marked=False):
-    """Plaster under several coats of flat paint: barely any grain, a roller's faint stripes. Marked: a scuff where something was
-    carried past, and a chip where the paint has come away and shows the darker coat under it."""
+SCUFFS = (((2, 10), ('  -==-', '-=-   ')),
+          ((10, 2), ('  -', ' =-', '=- ', '-  ')),
+          ((3, 3), ('-=-  ', ' -==-')))
+
+
+def scuffed(v):
+    """The worn linoleum where a heel has turned or something was dragged, each time in another place and another way."""
+    at, rows = SCUFFS[v - 1]
+    return tile_marks.drawn(lino(v, worn=True), at, rows, {'-': -9, '=': -17})
+
+
+def paint(seed):
+    """Plaster under several coats of flat paint: barely any grain, a roller's faint stripes, evenly spaced (0.4.840: one that was stronger than the rest
+    had drawn an upright line in every block of the wall)."""
     rnd = random.Random(seed)
     im = Image.new('RGBA', (16, 16))
-    stripes = [rnd.choice((0, 0, 0, 1, -1)) for _ in range(16)]
+    stripes = (0, 1, 0, -1) * 4
     for y in range(16):
         for x in range(16):
             im.putpixel((x, y), shade(PAINT, stripes[x] + rnd.randint(-2, 2)))
-    if marked:
-        x, y = rnd.randrange(1, 8), rnd.randrange(5, 11)
-        for dx in range(rnd.randrange(5, 8)):
-            yy = y + (1 if dx > 3 else 0)
-            im.putpixel((x + dx, yy), shade(im.getpixel((x + dx, yy)), -13 + dx))
-        cx, cy = rnd.randrange(10, 13), rnd.randrange(2, 6)
-        flake = [(cx, cy), (cx + 1, cy), (cx + 1, cy + 1), (cx + 2, cy + 1), (cx + 3, cy + 1), (cx + 2, cy + 2)]
-        for px, py in flake:
-            im.putpixel((px, py), shade(LOWER, 22 + rnd.randint(-3, 3)))
-        for px, py in ((cx, cy - 1), (cx + 1, cy - 1), (cx + 2, cy), (cx + 3, cy)):
-            im.putpixel((px, py), shade(PAINT, 9))
     return im
 
 
-def dado(seed):
+# 0.4.840: the one mark had stood at the same spot in every marked block, and from across a hall it was a flight of dark birds. # is the older, darker coat
+# where a chip of paint has come away, + the edge the paint has left standing, - and = a rub from something carried past.
+MARKS = (((4, 9), (' ++  ', '+### ', '####', ' ## ')),
+         ((2, 3), ('  -==-', '-=-   ')),
+         ((9, 3), (' ++  ', '+##  ', ' ### ', '  ###', '   # ')),
+         ((8, 7), ('--=--  ', '  --=-')),
+         ((8, 11), ('+##   ', '###   ', '    # ')))
+
+
+def marked(v):
+    """The painted wall with one of the chips and rubs in it."""
+    at, rows = MARKS[v - 1]
+    return tile_marks.drawn(paint(3751), at, rows, {'#': shade(LOWER, 22), '+': shade(PAINT, 9), '-': -7, '=': -13})
+
+
+# 0.4.840: the same three dark specks had been in every block along the foot of every wall.
+KNOCKS = (((3, 7), (' -=-', '-==  ')),
+          ((9, 5), ('- ', '=-', ' =', ' -')),
+          ((5, 9), ('-==-', '   -=-')))
+
+
+def dado(seed, look=0):
     """The foot of a painted wall: a dado rail of stained wood along the top, lit on its upper edge; below it the darker paint that
-    takes the knocks, scuffed here and there; and at the floor a rubber cove, lit where it curves out."""
+    takes the knocks, in further looks with one of them; and at the floor a rubber cove, lit where it curves out."""
     rnd = random.Random(seed)
     im = Image.new('RGBA', (16, 16))
     for y in range(16):
@@ -105,18 +117,17 @@ def dado(seed):
             else:
                 c = shade(COVE, rnd.randint(-2, 2) + (10 if y == 13 else 0))
             im.putpixel((x, y), c)
-    for _ in range(3):
-        x, y = rnd.randrange(16), rnd.randrange(8, 12)
-        im.putpixel((x, y), shade(im.getpixel((x, y)), -14))
+    if look:
+        im = tile_marks.drawn(im, *KNOCKS[look - 1], {'-': -9, '=': -18})
     return im
 
 
-def panel(seed, foot=False):
+def panel(seed, foot=False, look=0):
     """Dark stained panelling: a frame of stiles and rails round a sunk panel, its grain running up the block, the frame lit along
-    its upper edges. With a foot, a skirting board takes the bottom of the block."""
-    rnd = random.Random(seed)
+    its upper edges. With a foot, a skirting board takes the bottom of the block. In further looks the panel is cut from another board, the frame the same."""
+    rnd = random.Random(seed); board = random.Random(seed + 30 * look + 7)
     im = Image.new('RGBA', (16, 16))
-    grain = [rnd.randint(-4, 4) for _ in range(16)]
+    grain = [board.choice((-3, -1, 0, 1, 3)) for _ in range(16)]
     bottom = 11 if foot else 14
     for y in range(16):
         for x in range(16):
@@ -137,19 +148,18 @@ def panel(seed, foot=False):
     return im
 
 
-def ceiling(seed):
-    """Fibre ceiling tiles in a light metal grid, four to a block, each pitted with the short worm marks the tiles are pressed with."""
-    rnd = random.Random(seed)
+def ceiling(seed, look=0):
+    """Fibre ceiling tiles in a light metal grid, four to a block, each pitted all over with the short marks the tiles are pressed with."""
+    rnd = random.Random(seed + 200 * look)
     im = Image.new('RGBA', (16, 16))
     for y in range(16):
         for x in range(16):
             im.putpixel((x, y), shade(TILE, rnd.randint(-2, 2)))
-    for _ in range(14):
-        x, y = rnd.randrange(1, 15), rnd.randrange(1, 15)
-        for _ in range(rnd.randrange(1, 3)):
-            if 0 <= x < 16 and 0 <= y < 16 and x % 8 and y % 8:
-                im.putpixel((x, y), shade(TILE, -16))
-            x += rnd.choice((-1, 0, 1)); y += rnd.choice((0, 1))
+    # 0.4.840: a pit is one pixel or two side by side, never more: longer ones had come out as slanting strokes and as letters, the same in every fourth tile.
+    for i, (x, y) in enumerate(tile_marks.strewn(rnd, 18, 2.3, lambda x, y: x % 8 and y % 8)):
+        for px, py in ((x, y),) if i % 3 else ((x, y), (x + 1, y)) if i % 2 else ((x, y), (x, y + 1)):
+            if px % 8 and py % 8:
+                im.putpixel((px, py), shade(TILE, -16))
     for i in range(16):
         im.putpixel((i, 0), shade(GRID, 6)); im.putpixel((i, 8), shade(GRID, 6))
         im.putpixel((0, i), shade(GRID, -2)); im.putpixel((8, i), shade(GRID, -2))
@@ -170,7 +180,7 @@ BLOCKS = [
 
 def textures():
     return {
-        'lino': lino(375), 'lino_worn': lino(375, worn=True), 'wall': paint(3751), 'wall_marked': paint(3751, marked=True),
+        'lino': lino(), 'lino_worn': lino(worn=True), 'wall': paint(3751), 'wall_marked': marked(1),
         'dado': dado(3752), 'panel': panel(3753), 'panel_low': panel(3753, foot=True), 'ceiling': ceiling(3754),
     }
 
@@ -179,13 +189,22 @@ def files():
     out = {}
     for name, _ in BLOCKS:
         out[f'models/block/hall_paint_{name}.json'] = {'parent': 'minecraft:block/cube_all', 'textures': {'all': P + name}}
-        model = NS + f'block/hall_paint_{name}'
-        variant = {'model': model}
-        if name.startswith('lino'):
-            # The linoleum turns with where it lies, so a long floor does not show its repeat.
-            variant = [{'model': model}, {'model': model, 'y': 90}, {'model': model, 'y': 180}, {'model': model, 'y': 270}]
-        out[f'blockstates/hall_paint_{name}.json'] = {'variants': {'': variant}}
+        out[f'blockstates/hall_paint_{name}.json'] = {'variants': {'': {'model': NS + f'block/hall_paint_{name}'}}}
     return out
+
+
+def more_looks(images, data):
+    """0.4.840 (docs/TILES_0_4_840.md): what marks a surface has are on further pictures of it that turn up now and then."""
+    further = lambda name, plain, marked: looks.looks(images, data, f'hall_paint_{name}', f'block/hall_paint/{name}', plain, marked, key=lambda p: p.rsplit('/', 1)[1])
+    further('lino', 1, [(lino(v), 1) for v in (1, 2, 3)])
+    further('lino_worn', 9, [(scuffed(v), 1) for v in (1, 2, 3)])
+    further('dado', 14, [(dado(3752, v), 1) for v in (1, 2, 3)])
+    further('panel', 1, [(panel(3753, look=v), 1) for v in (1, 2)])
+    further('panel_low', 1, [(panel(3753, True, v), 1) for v in (1, 2)])
+    further('ceiling', 1, [(ceiling(3754, v), 1) for v in (1, 2, 3)])
+    # About one block of plaster in nine is a marked one. Of those, four in nine show nothing but the plaster, so that a mark is something to come upon.
+    further('wall_marked', 1, [(marked(v), 1) for v in range(2, len(MARKS) + 1)])
+    data['blockstates/hall_paint_wall_marked.json']['variants'][''].insert(0, {'model': NS + 'block/hall_paint_wall', 'weight': 4})
 
 
 def main():
@@ -193,6 +212,7 @@ def main():
     check.add_argument('--check', action='store_true')
     check = check.parse_args().check
     images, data = textures(), files()
+    more_looks(images, data)
     for key, im in images.items():
         path = A / 'textures/block/hall_paint' / f'{key}.png'
         if check:

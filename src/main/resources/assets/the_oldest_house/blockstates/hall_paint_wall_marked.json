@@ -1,7 +1,30 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/hall_paint_wall_marked"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/hall_paint_wall",
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/hall_paint_wall_marked",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hall_paint_wall_marked_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hall_paint_wall_marked_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hall_paint_wall_marked_3",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hall_paint_wall_marked_4",
+        "weight": 1
+      }
+    ]
   }
 }

@@ -9,7 +9,9 @@ blocks' names. --check verifies everything written.
 from pathlib import Path
 import argparse
 import json
+import looks
 import random
+import tile_marks
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,9 +36,6 @@ JOIST = '#4e3a28'
 BOARD = '#7a5c3e'
 STEP = '#8e8d87'
 
-CEILINGS = 2
-FLOORS = 3
-
 
 def rgb(c):
     c = c.lstrip('#')
@@ -53,24 +52,23 @@ def mix(a, b, t):
     return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3)) + (255,)
 
 
-def floorboards(seed):
-    """Honey pine boards, four a block, the end joints staggered, a nail by each, the grain drawn along them in faint runs."""
-    rnd = random.Random(seed)
+BOARDS = (-2, -2, 2, -1)
+# 0.4.840: where boards end, by look: which board, and how far down. Every board had ended once in every block, always at the same height, with its nail in
+# the same place, and half the blocks were laid the other way round, so that their seams did not meet.
+ENDS = ({}, {0: 4, 2: 12}, {1: 9}, {3: 2, 1: 14}, {2: 6, 0: 13})
+
+
+def floorboards(seed, look=0):
+    """Honey pine boards, four a block, the grain drawn along them in faint runs. A board is longer than a block: only in further looks does one end, with a
+    nail by it. Seams and each board's tone are the same in every look, so that the boards run on from block to block."""
+    rnd = random.Random(seed + 40 * look)
     im = Image.new('RGBA', (16, 16))
-    joint = [rnd.randrange(2, 14) for _ in range(4)]
-    tone = [rnd.randint(-6, 6) for _ in range(4)]
-    grain = [[rnd.choice((0, 0, 0, -4, 3)) for _ in range(16)] for _ in range(4)]
     for x in range(16):
-        b, col = x // 4, x % 4
         for y in range(16):
-            run = grain[b][(y // 3 + col * 5) % 16] if col in (1, 2) else 0
-            k = tone[b] + rnd.randint(-2, 2) + run + (-14 if col == 3 else 5 if col == 0 else 0)
-            if y == joint[b]:
-                k -= 16
-            im.putpixel((x, y), shade(HONEY, k))
-    for b in range(4):
-        y = (joint[b] + 2) % 16
-        im.putpixel((b * 4 + 1, y), shade(HONEY, -20))
+            im.putpixel((x, y), shade(HONEY, BOARDS[x // 4] + rnd.randint(-2, 2) + (-14 if x % 4 == 3 else 5 if x % 4 == 0 else 0)))
+    tile_marks.grain(im, rnd, 14, [x for x in range(16) if x % 4 in (1, 2)], (-6, 4))
+    for b, y in ENDS[look].items():
+        tile_marks.end(im, (b * 4, b * 4 + 3), y, -18, -14)
     return im
 
 
@@ -98,20 +96,22 @@ def rail(seed):
     return im
 
 
-def ceiling(seed, stars=False):
-    """Plaster ceiling, soft and pale, the trowel's marks barely there. Stars: three or four of the pale stars a child sticks up."""
+# 0.4.840: one set of four stars had hung over a quarter of the room, the same four every time. By look: where a star is stuck, and whether it is a big one.
+STARS = ((), ((4, 5, 1), (11, 10, 0)), ((10, 3, 1), (5, 12, 1), (13, 9, 0)), ((7, 8, 1),), ((3, 11, 0), (12, 4, 0), (9, 12, 1)))
+
+
+def ceiling(seed, look=0):
+    """Plaster ceiling, soft and pale, the trowel's marks barely there. In further looks one to three of the pale stars a child sticks up."""
     rnd = random.Random(seed)
     im = Image.new('RGBA', (16, 16))
-    cloud = [[rnd.randint(-2, 2) for _ in range(4)] for _ in range(4)]
+    cloud = [[rnd.randint(-1, 1) for _ in range(4)] for _ in range(4)]
     for y in range(16):
         for x in range(16):
             im.putpixel((x, y), shade(PLASTER, cloud[y // 4][x // 4] + rnd.randint(-2, 1)))
-    if stars:
-        spots = [(3, 3), (11, 5), (6, 11), (13, 12)]
-        for cx, cy in spots[:rnd.randint(3, 4)]:
-            cx += rnd.randint(-1, 1); cy += rnd.randint(-1, 1)
-            for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
-                im.putpixel((cx + dx, cy + dy), shade(STAR, -6 if (dx or dy) else 6))
+    for x, y, big in STARS[look]:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if big else ():
+            im.putpixel((x + dx, y + dy), shade(STAR, -8))
+        im.putpixel((x, y), shade(STAR, 6 if big else -2))
     return im
 
 
@@ -126,61 +126,77 @@ def post(seed):
     return im
 
 
-def brick(seed, base, mortar, soot=False, wash=False):
-    """Brick in stretcher bond, four courses a block. Soot: blackened in patches by the boiler's smoke. Wash: whitewashed long ago,
-    the wash still whole on some bricks and the joints, flaked off others down to the red."""
-    rnd = random.Random(seed)
+# 0.4.840: the bricks the whitewash has come off, by look, and after them those it has worn thin on: which course, and which of its two. The first of an odd
+# course runs on into the next block, which may have another look, and it had been red on this side of the edge and white on that: now it is the same in every
+# look, thin in one course and white in the other. One look has a single bare brick and one has four, for the same number in each had spread them as evenly as
+# a pattern; never two in one course, or they join up in rows.
+FLAKED = (({(0, 1)}, {(1, 0), (2, 0), (3, 1)}), ({(0, 0), (1, 1), (2, 1), (3, 1)}, {(1, 0)}), ({(0, 1), (2, 1)}, {(0, 0), (1, 0)}),
+          ({(0, 0), (1, 1), (2, 0)}, {(1, 0), (3, 1)}), ({(2, 0), (3, 1)}, {(0, 1), (1, 0)}))
+
+
+def brick(seed, base, mortar, soot=False, wash=False, look=0):
+    """Brick in stretcher bond, four courses a block. Soot: blackened by the boiler's smoke, some bricks more than others. Wash: whitewashed long ago, the wash
+    still whole on most bricks and the joints, worn thin on some and flaked off others down to the red: which ones, is another matter in each look."""
+    rnd = random.Random(seed + 40 * look)
     im = Image.new('RGBA', (16, 16))
-    tones, washed, sooted = {}, {}, {}
+    tones, sooted = {}, {}
+    bare, thin = FLAKED[look] if wash else ((), ())
+    for course in range(4):
+        for which in range(2):
+            on = course % 2 == 1 and which == 0
+            tones[course, which] = 0 if on else rnd.randint(-8, 8)
+            sooted[course, which] = .2 if on else rnd.uniform(.02, .42)
     for y in range(16):
         course = y // 4
         for x in range(16):
             key = (course, ((x + 4 * (course % 2)) // 8) % 2)
-            if key not in tones:
-                tones[key] = rnd.randint(-8, 8)
-                washed[key] = rnd.random() < .55
-                sooted[key] = rnd.random() * .45
             joint = y % 4 == 3 or (x + 4 * (course % 2)) % 8 == 0
             c = shade(mortar, rnd.randint(-3, 3)) if joint else shade(base, tones[key] + rnd.randint(-2, 2) + (4 if y % 4 == 0 else 0))
             if soot:
-                c = mix(c, '#1e1a17', .2 + sooted[key] + rnd.random() * .06)
-            if wash and (joint or washed[key]) and rnd.random() < .9:
-                c = mix(c, WASH, .75 + rnd.random() * .15)
+                c = mix(c, '#1e1a17', .2 + (.2 if joint else sooted[key]) + rnd.random() * .06)
+            if wash and (joint or key not in bare):
+                c = mix(c, WASH, .5 + rnd.random() * .08 if key in thin and not joint else .75 + rnd.random() * .15)
             im.putpixel((x, y), c)
     return im
 
 
-def cellar_floor(seed):
-    """The cellar floor: old poured concrete, dusty, a crack wandering across it."""
+def cellar_brick(look=0):
+    return brick(3806, OLD_BRICK, OLD_MORTAR, wash=True, look=look)
+
+
+def boiler_brick(look=0):
+    return brick(3808, SOOT_BRICK, SOOT_MORTAR, soot=True, look=look)
+
+
+# - is faint, = is the crack itself. Drawn by hand, for of two that chance had drawn one ran straight from corner to corner like a scratch.
+CELLAR_MARKS = (((3, 5), ('  --      ', '-=  ==    ', '      = --', '       =  ')), ((5, 3), ('-    ', '=    ', ' =   ', ' =   ', '  =  ', ' =   ', ' ==  ', '   - ')),
+                ((4, 5), ('  ..    ', ' .....  ', '.......', ' ..  .. ', '      . ')))
+
+
+def cellar_floor(seed, look=0):
+    """The cellar floor: old poured concrete, dusty. In further looks a crack wanders in it, or the damp has come up."""
     rnd = random.Random(seed)
     im = Image.new('RGBA', (16, 16))
     for y in range(16):
         for x in range(16):
             im.putpixel((x, y), shade(CELLAR, rnd.randint(-4, 4)))
-    x, y = rnd.randrange(1, 6), rnd.randrange(4, 12)
-    end = x + rnd.randrange(6, 10)
-    while x < end:
-        im.putpixel((x, y), shade(CELLAR, -30))
-        if y + 1 < 16:
-            im.putpixel((x, y + 1), shade(CELLAR, 6))
-        x += 1; y = max(1, min(14, y + rnd.choice((0, 0, 1, -1))))
-    return im
+    return tile_marks.drawn(im, *CELLAR_MARKS[look - 1], {'-': -14, '=': -28, '.': -10}) if look else im
 
 
-def boiler_floor(seed, k=0):
-    """Concrete under the boiler: trowelled smooth once and worn. The second pattern has an oil stain, the third a drain grate."""
+def boiler_floor(seed, look=0):
+    """Concrete under the boiler: trowelled smooth once and worn. In further looks oil has soaked in, a crack wanders in it, or there is a drain with its grate."""
     rnd = random.Random(seed)
     im = Image.new('RGBA', (16, 16))
     for y in range(16):
         for x in range(16):
             im.putpixel((x, y), shade(CONCRETE, rnd.randint(-4, 4)))
-    cx, cy = rnd.randrange(4, 12), rnd.randrange(4, 12)
-    for y in range(16):
-        for x in range(16):
-            d = ((x - cx) ** 2 + (y - cy) ** 2 * 1.4) ** .5 + rnd.random() * .8
-            if k == 1 and d < 4.6:
-                im.putpixel((x, y), mix(im.getpixel((x, y)), OIL, .6 - d * .11))
-    if k == 2:
+    if look == 1:
+        im = looks.spot(im, (7, 8), 4.6, seed + look, OIL, .5)
+    if look == 2:
+        im = tile_marks.drawn(im, (6, 4), ('  --   ', ' ===-  ', '-====  ', ' -==-  ', '       ', '     --', '     - '), {'-': -14, '=': -31})
+    if look == 3:
+        im = looks.crack(im, (4, 11), (1, -1), 9, seed + 5, -26)
+    if look == 4:
         for y in range(5, 11):
             for x in range(5, 11):
                 edge = x in (5, 10) or y in (5, 10)
@@ -236,15 +252,9 @@ BLOCKS = [
 
 
 def textures():
-    out = {'nursery_floor': floorboards(3801), 'nursery_panel': beadboard(3802), 'nursery_rail': rail(3803),
-           'nursery_post': post(3805), 'cellar_brick': brick(3806, OLD_BRICK, OLD_MORTAR, wash=True), 'cellar_floor': cellar_floor(3807),
-           'boiler_brick': brick(3808, SOOT_BRICK, SOOT_MORTAR, soot=True), 'boiler_joists': joists(3810),
-           'boiler_stone': step(3811), 'boiler_stair': step(3811, worn=True)}
-    for k in range(CEILINGS):
-        out['nursery_ceiling' + (f'_{k}' if k else '')] = ceiling(3804 + 10 * k, stars=k == 1)
-    for k in range(FLOORS):
-        out['boiler_floor' + (f'_{k}' if k else '')] = boiler_floor(3809 + 10 * k, k)
-    return out
+    return {'nursery_floor': floorboards(3801), 'nursery_panel': beadboard(3802), 'nursery_rail': rail(3803), 'nursery_ceiling': ceiling(3804),
+            'nursery_post': post(3805), 'cellar_brick': cellar_brick(), 'cellar_floor': cellar_floor(3807), 'boiler_brick': boiler_brick(),
+            'boiler_floor': boiler_floor(3809), 'boiler_joists': joists(3810), 'boiler_stone': step(3811), 'boiler_stair': step(3811, worn=True)}
 
 
 def stair_states(model):
@@ -294,17 +304,21 @@ def files():
                 'top': 'minecraft:block/spruce_planks', 'side': 'minecraft:block/spruce_planks', 'bottom': P + name}}
         else:
             out[f'models/block/room_shell_{name}.json'] = cube(name)
-        if name == 'nursery_ceiling':
-            out[f'models/block/room_shell_{name}_1.json'] = cube(name + '_1')
-            variant = [{'model': model, 'weight': 3}, {'model': model + '_1'}]
-        elif name == 'boiler_floor':
-            for k in range(1, FLOORS):
-                out[f'models/block/room_shell_{name}_{k}.json'] = cube(name + f'_{k}')
-            variant = [{'model': model, 'weight': 6}, {'model': model + '_1', 'weight': 2}, {'model': model + '_2'}]
-        elif name in ('nursery_floor', 'cellar_floor'):
-            variant = [{'model': model}, {'model': model, 'y': 180}]
         out[f'blockstates/room_shell_{name}.json'] = {'variants': {'': variant}}
     return out
+
+
+def more_looks(images, data):
+    """0.4.840 (docs/TILES_0_4_840.md): what marks a surface has are on further pictures of it that turn up here and there. What is mere grain is laid in all
+    four turns; boards and bricks never are, for then their joints would not meet."""
+    def further(name, plain, marked, turns=(0,)):
+        looks.looks(images, data, f'room_shell_{name}', f'block/room_shell/{name}', plain, marked, turns, key=lambda p: p.rsplit('/', 1)[1])
+    further('nursery_floor', 4, [(floorboards(3801, v), 1) for v in range(1, len(ENDS))])
+    further('nursery_ceiling', 9, [(ceiling(3804, v), 1) for v in range(1, len(STARS))], looks.EVERY_WAY)
+    further('cellar_brick', 1, [(cellar_brick(v), 1) for v in range(1, len(FLAKED))])
+    further('cellar_floor', 24, [(cellar_floor(3807, v), w) for v, w in ((1, 1), (2, 1), (3, 2))], looks.EVERY_WAY)
+    further('boiler_brick', 1, [(boiler_brick(v), 1) for v in range(1, 5)])
+    further('boiler_floor', 96, [(boiler_floor(3809, v), often) for v, often in ((1, 5), (2, 6), (3, 6), (4, 1))], looks.EVERY_WAY)
 
 
 def main():
@@ -312,6 +326,7 @@ def main():
     check.add_argument('--check', action='store_true')
     check = check.parse_args().check
     images, data = textures(), files()
+    more_looks(images, data)
     for key, im in images.items():
         path = A / 'textures/block/room_shell' / f'{key}.png'
         if check:

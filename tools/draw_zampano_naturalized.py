@@ -8,6 +8,7 @@ The 64-pixel sheets stay in the pack unchanged (the historical texture inventory
 """
 import argparse, io, json, random
 import flicker
+import looks
 from pathlib import Path
 from PIL import Image
 
@@ -79,8 +80,8 @@ def scrawl(i):
     return im
 
 
-def plaster():
-    """Old cream plaster, a hairline crack and a few chips, at vanilla's scale."""
+def plaster(look=0):
+    """Old cream plaster at vanilla's scale. In further looks it has cracked or chipped."""
     rnd = random.Random(20180)
     base = (206, 196, 172)
     im = Image.new('RGBA', (16, 16), base + (255,))
@@ -91,10 +92,11 @@ def plaster():
                 im.putpixel((x, y), (192, 182, 158, 255))
             elif r == 1:
                 im.putpixel((x, y), (216, 208, 186, 255))
-    for x, y in ((3, 2), (4, 3), (4, 4), (5, 5), (5, 6), (6, 7), (11, 11), (12, 12), (12, 13)):
-        im.putpixel((x, y), (160, 150, 128, 255))
-    for x, y in ((9, 4), (2, 12)):
-        im.putpixel((x, y), (178, 168, 146, 255))
+    if look in (1, 2):
+        im = looks.crack(im, ((4, 2), (11, 6))[look - 1], ((0, 1), (0, 1))[look - 1], (11, 8)[look - 1], 20181 + look, -42)
+    elif look == 3:
+        for x, y in ((9, 4), (10, 4), (9, 5), (3, 12), (4, 12), (12, 13)):
+            im.putpixel((x, y), (174, 163, 140, 255))
     return im
 
 
@@ -130,12 +132,17 @@ def files():
     out = {}
     images = {f'zampano_sheet_{i}': scrawl(i) for i in range(16)}
     images['zampano_plaster'] = plaster()
+    # 0.4.840 (docs/TILES_0_4_840.md): the crack and the chips that had been in every square of the walls are in one here and there.
+    pictures = {'zampano_plaster': images['zampano_plaster']}
+    data = {'blockstates/collapse_plaster.json': {'variants': {'': {'model': NS + 'collapse_plaster'}}},
+            'models/block/collapse_plaster.json': {'parent': 'minecraft:block/cube_all', 'textures': {'all': NS + 'zampano_plaster'}}}
+    looks.looks(pictures, data, 'collapse_plaster', 'block/zampano_plaster', 20, [(plaster(1), 1), (plaster(2), 1), (plaster(3), 1)], key=lambda p: p.rsplit('/', 1)[1])
+    images.update(pictures); out.update({A / k: flicker.dumps(obj, indent=2) + '\n' for k, obj in data.items()})
     images['zampano_gouges'] = gouges()
     for name, im in images.items():
         b = io.BytesIO(); im.save(b, format='PNG'); out[A / f'textures/block/{name}.png'] = b.getvalue()
     for i in range(16):
         out[A / f'models/block/zampano_scribble_{i}.json'] = flicker.dumps(scribble_model(i), indent=2) + '\n'
-    out[A / 'models/block/collapse_plaster.json'] = flicker.dumps({'parent': 'minecraft:block/cube_all', 'textures': {'all': NS + 'zampano_plaster'}}, indent=2) + '\n'
     out[A / 'models/block/cell_gouges.json'] = flicker.dumps({'parent': 'minecraft:block/cube_all', 'textures': {'all': NS + 'zampano_gouges'}}, indent=2) + '\n'
     return out
 

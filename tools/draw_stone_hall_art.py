@@ -187,36 +187,36 @@ def damp_course(seed):
     return im
 
 
-# The flags: four stones that tile, so a floor reads as laid stone, never a grid.
-FLAGS = [(0, 0, 9, 6), (10, 0, 15, 6), (0, 7, 5, 15), (6, 7, 15, 15)]
+# The flags, five floors' worth: two courses a block, and for each look where the upright joints stand in the upper and in the lower course. Where both
+# courses have the same two joints, one large stone lies between them, as high as both. 0.4.840: there was one drawing with a joint along two of its edges,
+# laid in all four turns, so that at half the blocks' borders the joint was missing and at others it was double. No upright joint lies on a border now, and
+# the stone that crosses one has the same tone in every look.
+FLAGS = [((5, 12), (9,)), ((3, 12), (3, 12)), ((8,), (3, 11)), ((4, 11), (4, 11)), ((12,), (4,))]
 
 
-def flags(seed, worn=False):
-    rnd = random.Random(seed)
+def flags(seed, worn=False, look=0):
+    rnd = random.Random(seed + 100 * look)
     im = Image.new('RGBA', (16, 16))
-    tones = [rnd.randint(-6, 6) for _ in FLAGS]
-    for i, (x0, y0, x1, y1) in enumerate(FLAGS):
-        for y in range(y0, y1 + 1):
-            for x in range(x0, x1 + 1):
-                grain = 2 if worn else 5
-                k = tones[i] + rnd.randint(-grain, grain)
-                if worn:
-                    # Polished by feet: paler towards the middle of each stone.
-                    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-                    k += 10 - int(2.2 * (abs(x - cx) + abs(y - cy)) / 2)
-                if y == y0:
-                    k += 4
-                im.putpixel((x, y), shade(FLAG, k))
     joint = FLAG_JOINT if not worn else shade(FLAG_JOINT, 10)[:3]
-    for x in range(16):
-        im.putpixel((x, 6), shade(joint, rnd.randint(-2, 2)) if True else None)
-        im.putpixel((x, 15), shade(joint, rnd.randint(-2, 2)))
-    for y in range(0, 6):
-        im.putpixel((9, y), shade(joint, rnd.randint(-2, 2)))
-        im.putpixel((15, y), shade(joint, rnd.randint(-2, 2)))
-    for y in range(7, 15):
-        im.putpixel((5, y), shade(joint, rnd.randint(-2, 2)))
-        im.putpixel((15, y), shade(joint, rnd.randint(-2, 2)))
+    upper, lower = FLAGS[look]; whole = upper == lower; own = [rnd.choice((-5, -4, 4, 5)) for _ in range(2)]
+    if whole:
+        own[1] = own[0]
+    for y in range(16):
+        course = 0 if y <= 6 else 1; ups = FLAGS[look][course]
+        for x in range(16):
+            inner = len(ups) == 2 and ups[0] < x < ups[1]
+            if y == 15 or x in ups or y == 6 and not (whole and inner):
+                im.putpixel((x, y), shade(joint, rnd.randint(-2, 2)))
+                continue
+            y0, y1 = (0, 14) if whole and inner else ((0, 5), (7, 14))[course]
+            grain = 2 if worn else 4
+            k = (own[course] if inner else (-1, 2)[course]) + rnd.randint(-grain, grain)
+            if worn:
+                # Polished by feet: paler towards the middle of each stone.
+                k += 1 + 3 * min(3, y - y0 + 1, y1 - y + 1, *(abs(x - u) for u in ups))
+            if y == y0:
+                k += 4
+            im.putpixel((x, y), shade(FLAG, k))
     return im
 
 
@@ -263,6 +263,8 @@ def textures():
         'ashlar': ashlar(374), 'ashlar_weathered': weathered(3741), 'ashlar_cracked': cracked(3742), 'ashlar_damp': damp(3743),
         **{f'ashlar_cracked_{k}': cracked(3742 + 10 * k, k) for k in range(1, CRACKS)},
         'damp_course': damp_course(3744), 'flags': flags(3745), 'flags_worn': flags(3745, worn=True), 'carved': carved(3746),
+        **{f'flags_{k}': flags(3745, look=k) for k in range(1, len(FLAGS))},
+        **{f'flags_worn_{k}': flags(3745, worn=True, look=k) for k in range(1, len(FLAGS))},
     }
 
 
@@ -278,8 +280,10 @@ def files():
                 out[f'models/block/hall_stone_ashlar_cracked_{k}.json'] = {'parent': 'minecraft:block/cube_all', 'textures': {'all': P + f'ashlar_cracked_{k}'}}
             variant = [{'model': model}] + [{'model': model + f'_{k}'} for k in range(1, CRACKS)]
         if name.startswith('flags'):
-            # The flags turn with where they lie, so a long floor does not show its repeat.
-            variant = [{'model': model}, {'model': model, 'y': 90}, {'model': model, 'y': 180}, {'model': model, 'y': 270}]
+            # Four floors' worth of upright joints, by where the block lies, so a long floor does not show its repeat.
+            for k in range(1, len(FLAGS)):
+                out[f'models/block/hall_stone_{name}_{k}.json'] = {'parent': 'minecraft:block/cube_all', 'textures': {'all': P + f'{name}_{k}'}}
+            variant = [{'model': model}] + [{'model': model + f'_{k}'} for k in range(1, len(FLAGS))]
         out[f'blockstates/hall_stone_{name}.json'] = {'variants': {'': variant}}
     return out
 

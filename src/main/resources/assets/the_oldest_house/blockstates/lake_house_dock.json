@@ -2,11 +2,20 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/lake_house_dock"
+        "model": "the_oldest_house:block/lake_house_dock",
+        "weight": 9
       },
       {
-        "model": "the_oldest_house:block/lake_house_dock",
-        "y": 180
+        "model": "the_oldest_house:block/lake_house_dock_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/lake_house_dock_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/lake_house_dock_3",
+        "weight": 1
       }
     ]
   }

@@ -8,6 +8,7 @@ nothing is sampled. The television's static is an animated strip. Run with --che
 import argparse
 import json
 import flicker
+import looks
 import random
 import sys
 from pathlib import Path
@@ -1225,7 +1226,10 @@ def files():
             variants[f'facing={facing},kind={kind}'] = v
     out[STATES / 'tract_house.json'] = flicker.dumps({'variants': variants}, indent=1) + '\n'
     for m in MATERIALS:
-        out[STATES / f'tract_{m}.json'] = flicker.dumps({'variants': {'': {'model': NS + m}}}, indent=2) + '\n'
+        states = {f'blockstates/tract_{m}.json': {'variants': {'': {'model': NS + m}}}}
+        if m == 'popcorn':
+            looks.turned(states, 'tract_popcorn')                             # 0.4.840 (docs/TILES_0_4_840.md)
+        out[STATES / f'tract_{m}.json'] = flicker.dumps(states[f'blockstates/tract_{m}.json'], indent=2) + '\n'
         out[MODELS / f'{m}.json'] = flicker.dumps({'parent': 'minecraft:block/cube_all', 'textures': {'all': NS + m}}, indent=2) + '\n'
     return out
 

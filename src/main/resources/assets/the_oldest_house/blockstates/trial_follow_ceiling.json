@@ -1,7 +1,63 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/trial_follow_ceiling"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/trial_follow_ceiling",
+        "weight": 12
+      },
+      {
+        "model": "the_oldest_house:block/trial_follow_ceiling",
+        "y": 90,
+        "weight": 12
+      },
+      {
+        "model": "the_oldest_house:block/trial_follow_ceiling",
+        "y": 180,
+        "weight": 12
+      },
+      {
+        "model": "the_oldest_house:block/trial_follow_ceiling",
+        "y": 270,
+        "weight": 12
+      },
+      {
+        "model": "the_oldest_house:block/trial_follow_ceiling_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trial_follow_ceiling_1",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trial_follow_ceiling_1",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trial_follow_ceiling_1",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trial_follow_ceiling_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trial_follow_ceiling_2",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trial_follow_ceiling_2",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trial_follow_ceiling_2",
+        "y": 270,
+        "weight": 1
+      }
+    ]
   }
 }

@@ -12,6 +12,7 @@ from pathlib import Path
 import argparse
 import json
 import flicker
+import looks
 import random
 from PIL import Image
 
@@ -104,13 +105,17 @@ def wallpaper(base, stripe, flower, leaf, seed):
     return im
 
 
-def plaster():
+def board(look=0):
+    # Boards, in further looks with a knot or two.
+    return planks('#b48b5b', '#7f5d3b', 21, knots=look)
+
+
+def plaster(look=0):
     im = new(base='#ebe6d8', seed=61, spread=3); px = im.load(); rnd = random.Random(62)
     for _ in range(18):
-        px[rnd.randint(0, 15), rnd.randint(0, 15)] = shade('#ebe6d8', -22)
-    x = 3
-    for y in range(2, 13):
-        px[x, y] = shade('#c9c3b3', 0); x = max(0, min(15, x + rnd.choice((-1, 0, 0, 1))))
+        px[rnd.randint(0, 15), rnd.randint(0, 15)] = shade('#ebe6d8', -10)
+    if look:  # a crack, on a wall here and there
+        im = looks.crack(im, ((4, 3), (10, 5))[look - 1], (0, 1), (10, 8)[look - 1], 63 + look, -30)
     return im
 
 
@@ -146,7 +151,7 @@ def materials():
     return {
         'floor': planks('#5e3f27', '#3a261a', 11, spread=4, knots=2),
         'hall_tile': hall_tile(),
-        'board': planks('#b48b5b', '#7f5d3b', 21, knots=1),
+        'board': board(),
         'attic': planks('#8a7763', '#5a4c3e', 31, spread=7, knots=3),
         'paper': wallpaper('#e2d8c0', '#d2c7ac', '#b5807c', '#8c9a78', 51),
         'paper_dark': wallpaper('#8f8468', '#7f7459', '#7d5f5c', '#646e55', 52),
@@ -624,6 +629,11 @@ def main():
     check.add_argument('--check', action='store_true')
     check = check.parse_args().check
     images, data = textures(), files()
+    # 0.4.840 (docs/TILES_0_4_840.md): the marks that had been in every square are in one here and there.
+    looks.looks(images, data, 'feet_up_board', 'block/feet_up/board', 6, [(board(1), 2), (board(2), 1)])
+    looks.looks(images, data, 'feet_up_plaster', 'block/feet_up/plaster', 18, [(plaster(1), 1), (plaster(2), 1)])
+    # 0.4.840 (docs/TILES_0_4_840.md): what is lighter or darker in these stands at another place in each square: they are laid in all four turns.
+    looks.turned(data, 'feet_up_under')
     for key in fitting_models():
         assert key.rsplit('_', 1)[0] in KINDS, key
     for rel, im in images.items():

@@ -31,6 +31,7 @@ import json
 import math
 import random
 import flicker
+import looks
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -93,15 +94,16 @@ def tile():
     return im
 
 
-def wall():
-    # Painted plaster, rollered: faint vertical bands, and a little of the casing showing at one seam where the paint has not taken.
+def wall(look=0):
+    # Painted plaster, rollered: faint vertical bands. In a further look a little of the casing shows at one seam where the paint has not taken.
     im = new('#a9ae9f', 66302, 2)
     for x in (3, 4, 10, 11):
         for y in range(16):
             dot(im, x, y, shade(im.getpixel((x, y)), -3))
-    for y in range(6, 10):
-        dot(im, 14, y, '#868a7e')
-    dot(im, 14, 8, '#5a5e5a')
+    if look:
+        for y in range(6, 10):
+            dot(im, 14, y, '#868a7e')
+        dot(im, 14, 8, '#5a5e5a')
     return im
 
 
@@ -983,6 +985,8 @@ def main():
     check = opts.check
     base = Path(opts.out) / 'assets/the_oldest_house' if opts.out else A
     images, data = textures(), files()
+    # 0.4.840 (docs/TILES_0_4_840.md): the marks that had been in every square are in one here and there.
+    looks.looks(images, data, 'not_yet_wall', 'block/not_yet_wall', 26, [(wall(1), 1)])
     models = fitting_models()
     for kind in KINDS:
         for stage in range(STAGES.get(kind, 1)):

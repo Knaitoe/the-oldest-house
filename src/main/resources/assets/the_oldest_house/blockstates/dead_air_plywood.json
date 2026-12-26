@@ -1,7 +1,14 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/dead_air_plywood"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/dead_air_plywood",
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/dead_air_plywood_1",
+        "weight": 1
+      }
+    ]
   }
 }

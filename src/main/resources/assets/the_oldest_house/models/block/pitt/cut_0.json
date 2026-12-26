@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "render_type": "minecraft:cutout",
   "textures": {
     "l": "the_oldest_house:block/pitt/limestone_dark",
@@ -59,7 +59,10 @@
             7,
             9,
             8
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "south": {
           "texture": "#c",
@@ -68,7 +71,10 @@
             7,
             9,
             8
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "east": {
           "texture": "#c",
@@ -78,7 +84,10 @@
             8,
             6
           ],
-          "rotation": 90
+          "rotation": 90,
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "west": {
           "texture": "#c",
@@ -88,7 +97,10 @@
             8,
             6
           ],
-          "rotation": 90
+          "rotation": 90,
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "up": {
           "texture": "#c",
@@ -97,7 +109,10 @@
             0,
             9,
             6
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#c",
@@ -106,7 +121,10 @@
             0,
             9,
             6
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         }
       }
     },
@@ -130,7 +148,10 @@
             8,
             4
           ],
-          "rotation": 90
+          "rotation": 90,
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "south": {
           "texture": "#c",
@@ -140,7 +161,10 @@
             8,
             4
           ],
-          "rotation": 90
+          "rotation": 90,
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "east": {
           "texture": "#c",
@@ -149,7 +173,10 @@
             7,
             8,
             8
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "west": {
           "texture": "#c",
@@ -158,7 +185,10 @@
             7,
             8,
             8
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "up": {
           "texture": "#c",
@@ -168,7 +198,10 @@
             8,
             4
           ],
-          "rotation": 90
+          "rotation": 90,
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#c",
@@ -178,7 +211,10 @@
             8,
             4
           ],
-          "rotation": 90
+          "rotation": 90,
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         }
       }
     }

@@ -1,7 +1,26 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/sphinx_flags"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/sphinx_flags",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/sphinx_flags_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/sphinx_flags_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/sphinx_flags_3",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/sphinx_flags_4",
+        "weight": 1
+      }
+    ]
   }
 }

@@ -479,20 +479,24 @@ def car_window(variant):
 
 
 def car_floor(variant):
-    # The carriage floor: ribbed black rubber, the ribs grey with wear down the aisle; scuffs, a dropped wrapper's ghost, gum.
-    rnd = random.Random(80950 + variant)
-    im = new('#3a3a3c', 80955 + variant, 3)
-    for y in range(16):
+    # The carriage floor: black rubber with ribs along the carriage. 0.4.840: it had been laid turned about, so that the ribs ran every way, with a paler band
+    # and the same few dark dashes in every square. The ribs run one way now and the plain square is laid the most; in the further ones a heel has rubbed the
+    # rubber black, a piece of gum is trodden into it, or the ribs are worn down.
+    im = new('#3a3a3c', 80955, 2)
+    for y in range(0, 16, 2):
         for x in range(16):
-            if x % 2 == 0:
-                darken(im, x, y, 10 + (4 if 5 <= y <= 10 else 0))
-    for _ in range(3 + variant * 2):
-        x, y = rnd.randrange(16), rnd.randrange(16)
-        dot(im, x, y, '#222224'); dot(im, (x + 1) % 16, y, '#2a2a2c')
-    if variant == 2:
-        for x in range(9, 13):
-            for y in range(3, 5):
-                darken(im, x, y, 14)
+            darken(im, x, y, 10)
+    at, rows = (((0, 0), ()), ((3, 9), ('.bbb....', 'bbbbbb..', '..bbbbb.', '....bb..')), ((10, 5), ('.gg', 'ggg', 'ggs')),
+                ((4, 3), ('..wwwww...', 'wwwwwwwww.', '.wwwwwwwww', '...wwwwww.', '.....ww...')))[variant]
+    for v, row in enumerate(rows):
+        for u, c in enumerate(row):
+            x, y = at[0] + u, at[1] + v
+            if c == 'b':
+                darken(im, x, y, -12 if y % 2 else -18)
+            elif c == 'w':
+                darken(im, x, y, 6 if y % 2 else 0)
+            elif c in 'gs':
+                dot(im, x, y, '#625e58' if c == 'g' else '#504d4a')
     return im
 
 
@@ -1058,14 +1062,14 @@ MATERIALS = {
     'stair_concrete': (stair_concrete, 2, [1, 1]),
     'car_body': (car_body, 4, [5, 5, 2, 2]),
     'car_stripe': (car_stripe, 2, [3, 1]),
-    'car_floor': (car_floor, 3, [3, 2, 2]),
+    'car_floor': (car_floor, 4, [12, 1, 1, 1]),
     'car_frame': (car_frame, 3, [2, 1, 2]),
     'car_wheels': (car_wheels, 2, [3, 1]),
     'car_roof': (None, 2, [3, 1]),
     'car_window': (car_window, 2, [3, 1]),
 }
 # Isotropic materials are also turned about by position (the ballast, the paving, the dark).
-TURNED = {'ballast', 'floor', 'tunnel_mouth', 'car_floor'}
+TURNED = {'ballast', 'floor', 'tunnel_mouth'}
 
 
 def textures():

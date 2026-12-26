@@ -1,8 +1,8 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "the_oldest_house:block/manufactured_siding",
-    "out": "the_oldest_house:block/manufactured_siding",
+    "particle": "the_oldest_house:block/room_shell/mapping_siding",
+    "out": "the_oldest_house:block/room_shell/mapping_siding",
     "in": "the_oldest_house:block/room_shell/mapping_panel"
   },
   "elements": [

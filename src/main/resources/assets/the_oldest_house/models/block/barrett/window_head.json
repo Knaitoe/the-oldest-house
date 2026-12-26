@@ -1,7 +1,7 @@
 {
  "parent": "minecraft:block/block",
  "render_type": "minecraft:cutout",
- "ambientocclusion": false,
+ "ambientocclusion": true,
  "textures": {
   "b": "the_oldest_house:block/barrett/blinds_head",
   "p": "the_oldest_house:block/barrett/paint",
@@ -72,7 +72,10 @@
       0,
       16,
       2
-     ]
+     ],
+     "neoforge_data": {
+      "ambient_occlusion": false
+     }
     },
     "south": {
      "texture": "#w",
@@ -81,7 +84,10 @@
       0,
       16,
       2
-     ]
+     ],
+     "neoforge_data": {
+      "ambient_occlusion": false
+     }
     },
     "east": {
      "texture": "#w",
@@ -117,7 +123,10 @@
       0,
       16,
       1
-     ]
+     ],
+     "neoforge_data": {
+      "ambient_occlusion": false
+     }
     }
    }
   },
@@ -140,7 +149,10 @@
       0,
       16,
       2
-     ]
+     ],
+     "neoforge_data": {
+      "ambient_occlusion": false
+     }
     },
     "south": {
      "texture": "#w",
@@ -149,7 +161,10 @@
       0,
       16,
       2
-     ]
+     ],
+     "neoforge_data": {
+      "ambient_occlusion": false
+     }
     },
     "east": {
      "texture": "#w",
@@ -185,7 +200,10 @@
       15,
       16,
       16
-     ]
+     ],
+     "neoforge_data": {
+      "ambient_occlusion": false
+     }
     }
    }
   }

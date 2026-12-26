@@ -1,8 +1,17 @@
 {
   "variants": {
-    "type=bottom": {
-      "model": "the_oldest_house:block/lake_house_culvert_coping"
-    },
+    "type=bottom": [
+      {
+        "model": "the_oldest_house:block/lake_house_culvert_coping",
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/lake_house_culvert_coping_1"
+      },
+      {
+        "model": "the_oldest_house:block/lake_house_culvert_coping_2"
+      }
+    ],
     "type=top": {
       "model": "the_oldest_house:block/lake_house_culvert_coping_top"
     },

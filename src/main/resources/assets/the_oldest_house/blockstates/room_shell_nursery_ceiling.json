@@ -3,10 +3,98 @@
     "": [
       {
         "model": "the_oldest_house:block/room_shell_nursery_ceiling",
-        "weight": 3
+        "weight": 9
       },
       {
-        "model": "the_oldest_house:block/room_shell_nursery_ceiling_1"
+        "model": "the_oldest_house:block/room_shell_nursery_ceiling",
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_nursery_ceiling",
+        "y": 180,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_nursery_ceiling",
+        "y": 270,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_nursery_ceiling_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_nursery_ceiling_1",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_nursery_ceiling_1",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_nursery_ceiling_1",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_nursery_ceiling_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_nursery_ceiling_2",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_nursery_ceiling_2",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_nursery_ceiling_2",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_nursery_ceiling_3",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_nursery_ceiling_3",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_nursery_ceiling_3",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_nursery_ceiling_3",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_nursery_ceiling_4",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_nursery_ceiling_4",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_nursery_ceiling_4",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_nursery_ceiling_4",
+        "y": 270,
+        "weight": 1
       }
     ]
   }

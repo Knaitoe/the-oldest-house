@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/hall_cistern_under"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/hall_cistern_under"
+      },
+      {
+        "model": "the_oldest_house:block/hall_cistern_under",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/hall_cistern_under",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/hall_cistern_under",
+        "y": 270
+      }
+    ]
   }
 }

@@ -1,19 +1,57 @@
 {
   "variants": {
-    "facing=north": {
-      "model": "the_oldest_house:block/room_shell_trailer_eave"
-    },
-    "facing=east": {
-      "model": "the_oldest_house:block/room_shell_trailer_eave",
-      "y": 90
-    },
-    "facing=south": {
-      "model": "the_oldest_house:block/room_shell_trailer_eave",
-      "y": 180
-    },
-    "facing=west": {
-      "model": "the_oldest_house:block/room_shell_trailer_eave",
-      "y": 270
-    }
+    "facing=north": [
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_eave"
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_eave_1"
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_eave_2"
+      }
+    ],
+    "facing=east": [
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_eave",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_eave_1",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_eave_2",
+        "y": 90
+      }
+    ],
+    "facing=south": [
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_eave",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_eave_1",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_eave_2",
+        "y": 180
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_eave",
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_eave_1",
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_eave_2",
+        "y": 270
+      }
+    ]
   }
 }

@@ -1,14 +1,30 @@
 {
   "variants": {
-    "kind=still_board,stage=0": {
-      "model": "the_oldest_house:block/trial_still_board"
-    },
+    "kind=still_board,stage=0": [
+      {
+        "model": "the_oldest_house:block/trial_still_board"
+      },
+      {
+        "model": "the_oldest_house:block/trial_still_board_1"
+      },
+      {
+        "model": "the_oldest_house:block/trial_still_board_2"
+      }
+    ],
     "kind=still_board,stage=1": {
       "model": "the_oldest_house:block/trial_still_board_gone"
     },
-    "kind=still_board,stage=2": {
-      "model": "the_oldest_house:block/trial_still_board"
-    },
+    "kind=still_board,stage=2": [
+      {
+        "model": "the_oldest_house:block/trial_still_board"
+      },
+      {
+        "model": "the_oldest_house:block/trial_still_board_1"
+      },
+      {
+        "model": "the_oldest_house:block/trial_still_board_2"
+      }
+    ],
     "kind=still_board,stage=3": {
       "model": "the_oldest_house:block/trial_still_board_gone"
     },

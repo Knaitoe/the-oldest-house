@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/sp_road"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/sp_road"
+      },
+      {
+        "model": "the_oldest_house:block/sp_road",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/sp_road",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/sp_road",
+        "y": 270
+      }
+    ]
   }
 }

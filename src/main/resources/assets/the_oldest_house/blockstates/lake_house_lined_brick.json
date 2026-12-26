@@ -15,35 +15,154 @@
       "model": "the_oldest_house:block/lake_rooms/lined_low",
       "y": 270
     },
-    "facing=north,row=middle": {
-      "model": "the_oldest_house:block/lake_rooms/lined_middle"
-    },
-    "facing=east,row=middle": {
-      "model": "the_oldest_house:block/lake_rooms/lined_middle",
-      "y": 90
-    },
-    "facing=south,row=middle": {
-      "model": "the_oldest_house:block/lake_rooms/lined_middle",
-      "y": 180
-    },
-    "facing=west,row=middle": {
-      "model": "the_oldest_house:block/lake_rooms/lined_middle",
-      "y": 270
-    },
-    "facing=north,row=high": {
-      "model": "the_oldest_house:block/lake_rooms/lined_high"
-    },
-    "facing=east,row=high": {
-      "model": "the_oldest_house:block/lake_rooms/lined_high",
-      "y": 90
-    },
-    "facing=south,row=high": {
-      "model": "the_oldest_house:block/lake_rooms/lined_high",
-      "y": 180
-    },
-    "facing=west,row=high": {
-      "model": "the_oldest_house:block/lake_rooms/lined_high",
-      "y": 270
-    }
+    "facing=north,row=middle": [
+      {
+        "model": "the_oldest_house:block/lake_rooms/lined_middle",
+        "weight": 18
+      },
+      {
+        "model": "the_oldest_house:block/lake_rooms/lined_middle_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/lake_rooms/lined_middle_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/lake_rooms/lined_middle_3",
+        "weight": 1
+      }
+    ],
+    "facing=east,row=middle": [
+      {
+        "model": "the_oldest_house:block/lake_rooms/lined_middle",
+        "y": 90,
+        "weight": 18
+      },
+      {
+        "model": "the_oldest_house:block/lake_rooms/lined_middle_1",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/lake_rooms/lined_middle_2",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/lake_rooms/lined_middle_3",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=south,row=middle": [
+      {
+        "model": "the_oldest_house:block/lake_rooms/lined_middle",
+        "y": 180,
+        "weight": 18
+      },
+      {
+        "model": "the_oldest_house:block/lake_rooms/lined_middle_1",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/lake_rooms/lined_middle_2",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/lake_rooms/lined_middle_3",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=west,row=middle": [
+      {
+        "model": "the_oldest_house:block/lake_rooms/lined_middle",
+        "y": 270,
+        "weight": 18
+      },
+      {
+        "model": "the_oldest_house:block/lake_rooms/lined_middle_1",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/lake_rooms/lined_middle_2",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/lake_rooms/lined_middle_3",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=north,row=high": [
+      {
+        "model": "the_oldest_house:block/lake_rooms/lined_high",
+        "weight": 14
+      },
+      {
+        "model": "the_oldest_house:block/lake_rooms/lined_high_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/lake_rooms/lined_high_2",
+        "weight": 1
+      }
+    ],
+    "facing=east,row=high": [
+      {
+        "model": "the_oldest_house:block/lake_rooms/lined_high",
+        "y": 90,
+        "weight": 14
+      },
+      {
+        "model": "the_oldest_house:block/lake_rooms/lined_high_1",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/lake_rooms/lined_high_2",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=south,row=high": [
+      {
+        "model": "the_oldest_house:block/lake_rooms/lined_high",
+        "y": 180,
+        "weight": 14
+      },
+      {
+        "model": "the_oldest_house:block/lake_rooms/lined_high_1",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/lake_rooms/lined_high_2",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=west,row=high": [
+      {
+        "model": "the_oldest_house:block/lake_rooms/lined_high",
+        "y": 270,
+        "weight": 14
+      },
+      {
+        "model": "the_oldest_house:block/lake_rooms/lined_high_1",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/lake_rooms/lined_high_2",
+        "y": 270,
+        "weight": 1
+      }
+    ]
   }
 }

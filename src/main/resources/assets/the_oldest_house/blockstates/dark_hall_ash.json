@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/dark_hall_ash"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/dark_hall_ash",
+        "weight": 24
+      },
+      {
+        "model": "the_oldest_house:block/dark_hall_ash_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/dark_hall_ash_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/dark_hall_ash_3",
+        "weight": 1
+      }
+    ]
   }
 }

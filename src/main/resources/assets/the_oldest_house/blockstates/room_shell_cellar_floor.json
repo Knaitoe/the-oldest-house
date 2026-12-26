@@ -2,11 +2,80 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/room_shell_cellar_floor"
+        "model": "the_oldest_house:block/room_shell_cellar_floor",
+        "weight": 24
       },
       {
         "model": "the_oldest_house:block/room_shell_cellar_floor",
-        "y": 180
+        "y": 90,
+        "weight": 24
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cellar_floor",
+        "y": 180,
+        "weight": 24
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cellar_floor",
+        "y": 270,
+        "weight": 24
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cellar_floor_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cellar_floor_1",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cellar_floor_1",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cellar_floor_1",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cellar_floor_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cellar_floor_2",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cellar_floor_2",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cellar_floor_2",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cellar_floor_3",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cellar_floor_3",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cellar_floor_3",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_cellar_floor_3",
+        "y": 270,
+        "weight": 2
       }
     ]
   }

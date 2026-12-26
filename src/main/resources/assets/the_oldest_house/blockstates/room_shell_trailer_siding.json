@@ -2,84 +2,111 @@
   "variants": {
     "facing=north": [
       {
-        "model": "the_oldest_house:block/room_shell_trailer_siding"
+        "model": "the_oldest_house:block/room_shell_trailer_siding",
+        "weight": 4
       },
       {
-        "model": "the_oldest_house:block/room_shell_trailer_siding"
+        "model": "the_oldest_house:block/room_shell_trailer_siding_1",
+        "weight": 4
       },
       {
-        "model": "the_oldest_house:block/room_shell_trailer_siding"
-      },
-      {
-        "model": "the_oldest_house:block/room_shell_trailer_siding"
+        "model": "the_oldest_house:block/room_shell_trailer_siding_2",
+        "weight": 4
       },
       {
         "model": "the_oldest_house:block/room_shell_trailer_siding_streaked"
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_siding_streaked_1"
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_siding_streaked_2"
       }
     ],
     "facing=east": [
       {
         "model": "the_oldest_house:block/room_shell_trailer_siding",
-        "y": 90
+        "y": 90,
+        "weight": 4
       },
       {
-        "model": "the_oldest_house:block/room_shell_trailer_siding",
-        "y": 90
+        "model": "the_oldest_house:block/room_shell_trailer_siding_1",
+        "y": 90,
+        "weight": 4
       },
       {
-        "model": "the_oldest_house:block/room_shell_trailer_siding",
-        "y": 90
-      },
-      {
-        "model": "the_oldest_house:block/room_shell_trailer_siding",
-        "y": 90
+        "model": "the_oldest_house:block/room_shell_trailer_siding_2",
+        "y": 90,
+        "weight": 4
       },
       {
         "model": "the_oldest_house:block/room_shell_trailer_siding_streaked",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_siding_streaked_1",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_siding_streaked_2",
         "y": 90
       }
     ],
     "facing=south": [
       {
         "model": "the_oldest_house:block/room_shell_trailer_siding",
-        "y": 180
+        "y": 180,
+        "weight": 4
       },
       {
-        "model": "the_oldest_house:block/room_shell_trailer_siding",
-        "y": 180
+        "model": "the_oldest_house:block/room_shell_trailer_siding_1",
+        "y": 180,
+        "weight": 4
       },
       {
-        "model": "the_oldest_house:block/room_shell_trailer_siding",
-        "y": 180
-      },
-      {
-        "model": "the_oldest_house:block/room_shell_trailer_siding",
-        "y": 180
+        "model": "the_oldest_house:block/room_shell_trailer_siding_2",
+        "y": 180,
+        "weight": 4
       },
       {
         "model": "the_oldest_house:block/room_shell_trailer_siding_streaked",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_siding_streaked_1",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_siding_streaked_2",
         "y": 180
       }
     ],
     "facing=west": [
       {
         "model": "the_oldest_house:block/room_shell_trailer_siding",
-        "y": 270
+        "y": 270,
+        "weight": 4
       },
       {
-        "model": "the_oldest_house:block/room_shell_trailer_siding",
-        "y": 270
+        "model": "the_oldest_house:block/room_shell_trailer_siding_1",
+        "y": 270,
+        "weight": 4
       },
       {
-        "model": "the_oldest_house:block/room_shell_trailer_siding",
-        "y": 270
-      },
-      {
-        "model": "the_oldest_house:block/room_shell_trailer_siding",
-        "y": 270
+        "model": "the_oldest_house:block/room_shell_trailer_siding_2",
+        "y": 270,
+        "weight": 4
       },
       {
         "model": "the_oldest_house:block/room_shell_trailer_siding_streaked",
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_siding_streaked_1",
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/room_shell_trailer_siding_streaked_2",
         "y": 270
       }
     ]

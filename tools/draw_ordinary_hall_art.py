@@ -28,6 +28,7 @@ from pathlib import Path
 import argparse
 import json
 import flicker
+import looks
 import random
 from PIL import Image
 
@@ -106,14 +107,31 @@ def mix(c, d, t):
     return tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(3)) + (255,)
 
 
+def marked(im, at, rows, tones):
+    """0.4.840: a mark laid over a copy of a tile, drawn pixel by pixel: each letter in `rows` stands for a tone (a color or a number that only darkens
+    or lightens) and how much of it."""
+    im = im.copy()
+    for v, row in enumerate(rows):
+        for u, c in enumerate(row):
+            if c in tones:
+                looks.tint(im, at[0] + u, at[1] + v, *tones[c])
+    return im
+
+
 def brick_courses(x, y):
     """Whether a pixel is mortar in a running bond of bricks four pixels high and eight long."""
     course = y // 4
     return y % 4 == 3 or (x + (4 if course % 2 else 0)) % 8 == 7
 
 
-def limewash(seed, tarred):
-    """Brick under limewash: the courses show through as faint shadow, and here and there the wash has flaked to the brick.
+# How far down the tar begins at the foot of a wall, column by column. 0.4.840: one edge had stood in every block, a tooth at every other pixel; it was laid on
+# with a broad brush, and no two blocks beside each other need have the same edge. Each begins and ends at the same height, so that any two of them meet.
+TAR_EDGE = ((5, 5, 5, 5, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5), (5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 5, 5, 5), (5, 5, 6, 6, 6, 5, 5, 5, 5, 5, 5, 4, 4, 4, 5, 5),
+            (5, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 6, 6, 5, 5))
+
+
+def limewash(seed, tarred, look=0):
+    """Brick under limewash: the courses show through as faint shadow, and in further looks the wash has flaked to the brick in a place or two.
     Tarred: the same wall at its foot, painted black against the wet, the tar's top edge ragged and the wash above it stained."""
     rnd = random.Random(seed)
     im = Image.new('RGBA', (16, 16))
@@ -122,14 +140,14 @@ def limewash(seed, tarred):
             k = rnd.randint(-3, 3)
             c = shade(LIME_SHADOW, k) if brick_courses(x, y) else shade(LIME, k)
             im.putpixel((x, y), c)
-    for _ in range(3 if not tarred else 1):
-        x0, y0 = rnd.randrange(1, 13), rnd.randrange(1, 13)
-        for dx in range(rnd.randint(2, 3)):
-            for dy in range(rnd.randint(1, 2)):
-                if not brick_courses(x0 + dx, y0 + dy):
-                    im.putpixel((x0 + dx, y0 + dy), shade(BRICK, rnd.randint(-6, 6)))
+    # The wash has come off part of a brick, raggedly, and lies thin round the place.
+    for x0, y0, rows in ((), ((9, 4, ('.xx..', 'xxxxx', '..xx.')),), ((3, 8, ('.xxxx.', 'xxxxxx', 'xx.xx.')), (10, 12, ('.xx', '..x', '...'))), ((2, 0, ('..xx', '.xxx', '....')),))[0 if tarred else look]:
+        for v, row in enumerate(rows):
+            for u, c in enumerate(row):
+                if c == 'x' and not brick_courses(x0 + u, y0 + v):
+                    looks.tint(im, x0 + u, y0 + v, '#8a5344', (.62, .8, .7)[(u + v + look) % 3])
     if tarred:
-        edge = [rnd.choice((4, 5, 5, 6)) for _ in range(16)]
+        edge = TAR_EDGE[look]
         for x in range(16):
             for y in range(edge[x], 16):
                 k = rnd.randint(-3, 3) + (6 if y == edge[x] else 0)
@@ -139,8 +157,9 @@ def limewash(seed, tarred):
     return im
 
 
-def quarry(seed):
-    """Quarry tiles, four to a block, each fired its own tone, the joints dark and the middles rubbed smooth and paler."""
+def quarry(seed, look=0):
+    """Quarry tiles, four to a block, each fired its own tone, the joints dark and the middles rubbed smooth and paler. 0.4.840: four pale chips had lain
+    in every block, two of them in the joints; in further looks one tile has cracked or lost a corner."""
     rnd = random.Random(seed)
     im = Image.new('RGBA', (16, 16))
     tones = [rnd.randint(-9, 9) for _ in range(4)]
@@ -153,9 +172,9 @@ def quarry(seed):
         for j in (0, 8):
             im.putpixel((i, j), shade(QUARRY_JOINT, rnd.randint(-2, 2)))
             im.putpixel((j, i), shade(QUARRY_JOINT, rnd.randint(-2, 2)))
-    for _ in range(4):
-        im.putpixel((rnd.randrange(16), rnd.randrange(16)), shade(QUARRY, 22))
-    return im
+    at, rows = {1: ((9, 9), ('....f..', '....m..', '...m...', '...m...', '..m....', '...m...', '...f...')), 2: ((9, 5), ('l......', 'jl.....', 'jjl....')),
+                3: ((2, 1), ('f....', 'm....', '.mm..', '...m.', '...m.', '..f..'))}.get(look, ((0, 0), ()))
+    return marked(im, at, rows, {'m': (-22, 1), 'f': (-22, .5), 'j': (QUARRY_JOINT, 1), 'l': (14, 1)})
 
 
 def ceiling_boards(seed):
@@ -458,15 +477,16 @@ MATERIALS = [
 
 
 def sprig_paper(seed):
-    """Wallpaper: a pale ground with a faint stripe, a small sprig of leaves and a bud repeated in a half-drop, eight to a block."""
+    """Wallpaper: a pale ground with a faint stripe, a small sprig of leaves and a bud repeated in a half-drop, two to a block. 0.4.840: the stem had ended at
+    its lower leaf, and the whole wall was covered with the letter L; the stem goes on now, bare between its leaves, and every other sprig faces the other way."""
     rnd = random.Random(seed)
     im = Image.new('RGBA', (16, 16))
     for y in range(16):
         for x in range(16):
             im.putpixel((x, y), shade(SPRIG_GROUND, rnd.randint(-2, 2) - (3 if x % 8 == 0 else 0)))
-    for ox, oy in ((4, 2), (12, 10)):
-        for dx, dy in ((0, 0), (0, 1), (-1, 1), (1, 2), (0, 2)):
-            im.putpixel(((ox + dx) % 16, (oy + dy) % 16), shade(SPRIG, rnd.randint(-3, 3)))
+    for ox, oy, side in ((4, 2, 1), (12, 10, -1)):
+        for dx, dy in ((0, 0), (0, 1), (-1, 1), (0, 2), (1, 3), (0, 3), (0, 4)):
+            im.putpixel(((ox + side * dx) % 16, (oy + dy) % 16), shade(SPRIG, rnd.randint(-3, 3)))
         im.putpixel((ox % 16, (oy - 1) % 16), shade(SPRIG_BLOOM, 0))
     return im
 
@@ -488,19 +508,23 @@ def dado(seed):
     return im
 
 
-def floorboards(seed, base, seams):
-    """Boards four to a block running the length of the hall, each its own tone, their joints dark."""
+def floorboards(seed, base, seams, ends=()):
+    """Boards four to a block running the length of the hall, each its own tone, their joints dark. 0.4.840: two nails had stood at the same spot in every
+    block and made rows; in further looks a board ends (`ends`: which board, and where) and the next begins, a nail either side of the joint."""
     rnd = random.Random(seed)
     im = Image.new('RGBA', (16, 16))
-    tones = [rnd.randint(-6, 6) for _ in range(4)]
+    tones = [rnd.randint(-6, 6) // 2 for _ in range(4)]
     for y in range(16):
         for x in range(16):
-            im.putpixel((x, y), shade(base, tones[x // 4] + rnd.randint(-3, 3) - (2 if y % 5 == 0 else 0)))
+            im.putpixel((x, y), shade(base, tones[x // 4] + rnd.randint(-3, 3)))
     for y in range(16):
         for x in (0, 4, 8, 12):
             im.putpixel((x, y), shade(base, -seams))
-    for x in (2, 10):
-        im.putpixel((x, rnd.randrange(16)), shade(base, -seams))
+    for board, y in ends:
+        for x in range(4 * board + 1, 4 * board + 4):
+            im.putpixel((x, y), shade(base, -seams))
+        for nail in (y - 2, y + 2):
+            looks.tint(im, 4 * board + 2, nail, -seams, .6)
     return im
 
 
@@ -523,26 +547,26 @@ def runner(seed):
     return im
 
 
-def plaster_ceiling(seed, base):
+def plaster_ceiling(seed, base, grain=3):
     rnd = random.Random(seed)
     im = Image.new('RGBA', (16, 16))
     for y in range(16):
         for x in range(16):
-            im.putpixel((x, y), shade(base, rnd.randint(-3, 3)))
+            im.putpixel((x, y), shade(base, rnd.randint(-grain, grain)))
     return im
 
 
-def trim(seed):
-    """A door frame painted over many times: the grain gone, the edges rounded, the paint worn at the corners."""
+def trim(seed, look=0):
+    """A door frame painted over many times: the grain gone, the edges rounded. 0.4.840: three chips at its edge had stood in every block, one above the
+    other; in further looks the paint is knocked off the bead in one place."""
     rnd = random.Random(seed)
     im = Image.new('RGBA', (16, 16))
     for y in range(16):
         for x in range(16):
             k = rnd.randint(-2, 2) + (6 if x in (3, 12) else -4 if x in (4, 11) else 0)
             im.putpixel((x, y), shade(PAINT, k))
-    for _ in range(3):
-        im.putpixel((rnd.choice((0, 15)), rnd.randrange(16)), shade(DOOR, -10))
-    return im
+    at, rows = {1: ((11, 4), ('.f', 'wf', 'ww', '.w', '.f')), 2: ((2, 8), ('.w', 'ww', 'wf')), 3: ((6, 5), ('f..', 'ww.', '.wf'))}.get(look, ((0, 0), ()))
+    return marked(im, at, rows, {'w': (shade(DOOR, -10), .8), 'f': (shade(DOOR, -10), .35)})
 
 
 def bedroom_door(seed, upper):
@@ -588,18 +612,19 @@ def stucco_panel(seed):
     return im
 
 
-def chequer(seed):
-    """Marble squares, two to a block each way, pale and dark, faint veins in the pale ones."""
+def chequer(seed, look=0):
+    """Marble squares, two to a block each way, pale and dark. 0.4.840: the same dotted vein had run through every second pale square; it is in further
+    looks now, each with a vein of its own, two in a pale square and one in a dark."""
     rnd = random.Random(seed)
     im = Image.new('RGBA', (16, 16))
     for y in range(16):
         for x in range(16):
             pale = (x // 8 + y // 8) % 2 == 0
             im.putpixel((x, y), shade(MARBLE_A if pale else MARBLE_B, rnd.randint(-3, 3)))
-    x = 2
-    for y in range(8):
-        im.putpixel((x, y), shade(MARBLE_A, -16)); x = max(0, min(7, x + rnd.choice((-1, 0, 1))))
-    return im
+    at, rows = {1: ((0, 0), ('f.......', '.m......', '.mm.....', '...mm...', '....fmm.', '...f...m', '..f....f')),
+                2: ((8, 9), ('......ff', '....mm..', '...m....', '..mm....', '.m..f...', 'f....f..')),
+                3: ((8, 0), ('..f.....', '..m.....', '...m....', '...mm...', '..f..m..', '.....m..', '......f.'))}.get(look, ((0, 0), ()))
+    return marked(im, at, rows, {'m': (12 if look == 3 else -15, 1), 'f': (12 if look == 3 else -15, .5)})
 
 
 def coffers(seed):
@@ -647,21 +672,26 @@ def balustrade_tex(seed):
     return im
 
 
-def ashlar(seed, base, wet):
-    """Dressed stone in long courses, the joints dark; wet, it streaks darker down from the joints."""
+# Where water runs down the cistern's wall: from which pixel, and how far. It comes out at a joint, broad, and thins out on its way down.
+RUNS = (((0, 0), ()),
+        ((2, 0), ('.fff.', 'fwwwf', '.wwwf', '.wwf.', '.www.', '.fww.', '..ww.', '..ww.', '..wwf', '..ww.', '..fw.', '...w.', '...w.', '...f.')),
+        ((9, 7), ('wwwww', 'fwwwf', '.wwwf', '.wwf.', '.fww.', '..w..', '..w..', '..f..')),
+        ((11, 1), ('.f..', '.w..', '.w..', 'fw..', '.w..', '.wf.', '.ww.', '..w.', '..w.', '..wf', '..w.', '..w.', '..f.')),
+        ((5, 0), ('.ffff.', 'fwwwwf', '.wwwwf', '..wwfw', '..wf.f', '..w...', '..f...')))
+
+
+def ashlar(seed, base, run=0):
+    """Dressed stone in long courses, the joints dark. 0.4.840: the water that comes out at the joints had run down every block of the wall the same way; the
+    wall is plain wet stone now, and in further looks (`run`: which of RUNS) water has run down it."""
     rnd = random.Random(seed)
     im = Image.new('RGBA', (16, 16))
     for y in range(16):
         for x in range(16):
             course = y // 8
             joint = y % 8 == 7 or (x + course * 8) % 16 == 15
-            im.putpixel((x, y), shade(base, rnd.randint(-4, 4) - (14 if joint else 0)))
-    if wet:
-        for _ in range(4):
-            x = rnd.randrange(16)
-            for y in range(rnd.randrange(16), 16):
-                im.putpixel((x, y), mix(im.getpixel((x, y)), WET, .5))
-    return im
+            k = rnd.randint(-4, 4)
+            im.putpixel((x, y), shade(base, k // 2 - 14 if joint else k))
+    return marked(im, *RUNS[run], {'w': (WET, .5), 'f': (WET, .25)})
 
 
 def silt(seed):
@@ -717,6 +747,11 @@ def beamed(seed):
     return im
 
 
+# 0.4.840 (docs/TILES_0_4_840.md): the stacks had two fillings, and the same row of books with the same gilt bands came back on nearly every shelf. Each of the
+# two has further ones now, by their seeds; which one a shelf has is settled by where it stands.
+SHELVES = {'shelf': (3941, 3951, 3966, 3973), 'shelf_b': (3946, 3955, 3968)}
+
+
 def books(seed, gap=False):
     """A block of shelf: two shelves of books, every spine its own height, width and cloth, the shelf boards between. With gap
     (0.4.824, content line 60), the same shelf with the book that stood across its upper row's middle gone: the dark goes back
@@ -766,12 +801,13 @@ def textures():
         'bedroom_wall': sprig_paper(3911), 'bedroom_dado': dado(3912), 'bedroom_floor': floorboards(3913, FLOOR, 18),
         'bedroom_runner': runner(3914), 'bedroom_ceiling': plaster_ceiling(3915, '#c4bfae'), 'bedroom_trim': trim(3916),
         'door_lower': bedroom_door(3917, False), 'door_upper': bedroom_door(3917, True),
-        'atrium_wall': stucco_panel(3918), 'atrium_floor': chequer(3919), 'atrium_deck': floorboards(3920, '#8a6a4a', 16),
+        'atrium_wall': stucco_panel(3918), 'atrium_wall_top': plaster_ceiling(3939, STUCCO, 2), 'atrium_floor': chequer(3919), 'atrium_deck': floorboards(3920, '#8a6a4a', 16),
         'atrium_ceiling': coffers(3921), 'atrium_step': stone_step(3922), 'atrium_skylight': skylight(3923), 'balustrade': balustrade_tex(3924),
-        'cistern_wall': ashlar(3925, ASHLAR, True), 'cistern_floor': ashlar(3926, FLAG, False), 'cistern_under': silt(3927),
+        'cistern_wall': ashlar(3925, ASHLAR), 'cistern_floor': ashlar(3926, FLAG), 'cistern_under': silt(3927),
         'cistern_pillar': drum(3928), 'cistern_vault': vault_brick(3929),
         'stacks_wall': panelling(3930), 'stacks_floor': floorboards(3931, OLD_BOARD, 14), 'stacks_ceiling': beamed(3932),
         'shelf': books(3933), 'shelf_b': books(3934), 'shelf_gap': books(3933, gap=True),
+        **{f'{k}_{v + 1}': books(seed) for k, more in SHELVES.items() for v, seed in enumerate(more)},
         'overalls_bib': overalls_bib(3935), 'overalls_back': overalls_back(3936), 'overalls_front': overalls_front(3937),
         'overalls_seat': overalls_seat(3938),
     }
@@ -890,27 +926,33 @@ def step_model():
         'up': {'texture': '#s'}, 'down': {'texture': '#s'}, 'north': side, 'south': side, 'east': side, 'west': side}}]}
 
 
+def piece(a, b, u, v, along='x', hidden=()):
+    """0.4.840: a box each of whose sides shows a piece of the picture as large as the side itself, beginning at (u, v). On a box that runs along z the piece is
+    turned on its top and underside, so that a rail's stripes run along the rail; the sides named in `hidden` lie against something and are left out."""
+    w, h, d = (b[i] - a[i] for i in range(3))
+    faces = {'north': [w, h], 'south': [w, h], 'east': [d, h], 'west': [d, h], 'up': [w, d] if along == 'x' else [d, w], 'down': [w, d] if along == 'x' else [d, w]}
+    return {'from': a, 'to': b, 'faces': {f: {'texture': '#t', 'uv': [u, v, u + size[0], v + size[1]]} | ({'rotation': 90} if along == 'z' and f in ('up', 'down') else {})
+                                          for f, size in faces.items() if f not in hidden}}
+
+
 def balustrade_model(corner):
     """A turned balustrade along the north side of the block (and for a corner the east side too, with a newel where they
-    meet): a bottom rail, four balusters and a handrail a block high."""
-    els = []
-    def run(axis_z):
-        out = []
-        if axis_z:
-            out.append(box_el([0, 0, 0.25], [16, 1.5, 1.75], '#t', [0, 4, 16, 6]))
-            out.append(box_el([0, 14.5, 0], [16, 16, 2], '#t', [0, 0, 16, 2]))
-            for x in (1.5, 5.5, 9.5, 13):
-                out.append(box_el([x, 1.5, 0.5], [x + 1.5, 14.5, 1.5], '#t', [x, 4, x + 1.5, 16]))
-        else:
-            out.append(box_el([14.25, 0, 0], [15.75, 1.5, 16], '#t', [0, 4, 16, 6]))
-            out.append(box_el([14, 14.5, 0], [16, 16, 16], '#t', [0, 0, 16, 2]))
-            for z in (1.5, 5.5, 9.5, 13):
-                out.append(box_el([14.5, 1.5, z], [15.5, 14.5, z + 1.5], '#t', [z, 4, z + 1.5, 16]))
-        return out
-    els += run(True)
+    meet): a bottom rail, four balusters and a handrail a block high. 0.4.840: the bottom rail had stopped a quarter of a pixel short of the block's edge, and
+    a dashed line of what lies below showed between it and the floor; it goes to the edge. At a corner both rails end at the newel."""
+    end = 13 if corner else 16
+    against = ('east',) if corner else ()
+    els = [piece([0, 0, 0], [end, 1.5, 1.75], 0, 4, hidden=against), piece([0, 14.5, 0], [end, 16, 2], 0, 0, hidden=against)]
+    for x in (1.5, 5.5, 9.5, 13)[:3 if corner else 4]:
+        els.append(box_el([x, 1.5, 0.5], [x + 1.5, 14.5, 1.5], '#t', [x, 4, x + 1.5, 16]))
     if corner:
-        els += run(False)
-        els.append(box_el([13, 0, 0], [16, 16.5, 3], '#t', [0, 0, 3, 16]))
+        els += [piece([14.25, 0, 3], [16, 1.5, 16], 0, 4, 'z', ('north',)), piece([14, 14.5, 3], [16, 16, 16], 0, 0, 'z', ('north',))]
+        for z in (5.5, 9.5, 13):
+            els.append(box_el([14.5, 1.5, z], [15.5, 14.5, z + 1.5], '#t', [z, 4, z + 1.5, 16]))
+        # 0.4.840: the newel's top is dark wood like the rail's; the whole length of the post had been squeezed onto it, a cream square with a stripe.
+        newel = box_el([13, 0, 0], [16, 16.5, 3], '#t', [0, 0, 3, 16])
+        newel['faces']['up']['uv'] = [0, 0, 3, 3]
+        newel['faces']['down']['uv'] = [0, 12, 3, 15]
+        els.append(newel)
     t = P + 'balustrade'
     return {'textures': {'t': t, 'particle': t}, 'elements': els}
 
@@ -966,6 +1008,13 @@ def files():
     for name, _ in MATERIALS:
         out[f'models/block/hall_{name}.json'] = {'parent': 'minecraft:block/cube_all', 'textures': {'all': P + name}}
         out[f'blockstates/hall_{name}.json'] = {'variants': {'': {'model': NS + f'block/hall_{name}'}}}
+    # 0.4.840: the wall beside the atrium's stair goes up in steps, and its raised panels had lain flat on top of them; it is plain plaster above and below.
+    out['models/block/hall_atrium_wall.json'] = {'parent': 'minecraft:block/cube_bottom_top', 'textures': {'top': P + 'atrium_wall_top', 'bottom': P + 'atrium_wall_top',
+                                                 'side': P + 'atrium_wall'}}
+    # 0.4.840: the skylight gives light, yet its panes were drawn like the ceiling's own underside, dead gray: they are drawn lit now, whatever falls on them.
+    out['models/block/hall_atrium_skylight.json'] = {'parent': 'minecraft:block/block', 'textures': {'s': P + 'atrium_skylight', 'particle': P + 'atrium_skylight'}, 'elements': [
+        {'from': [0, 0, 0], 'to': [16, 16, 16], 'shade': False, 'neoforge_data': {'block_light': 15, 'sky_light': 15},
+         'faces': {f: {'texture': '#s', 'cullface': f} for f in ('north', 'south', 'east', 'west', 'up', 'down')}}]}
     variants = {}
     for kind in KINDS:
         for upper in (False, True):
@@ -1005,10 +1054,10 @@ def files():
     # The painted doors and the shelves (HallFaceBlock), facing as the painting faces.
     out['models/block/hall_painted_door.json'] = face_model(P + 'door_lower', P + 'bedroom_wall')
     out['models/block/hall_painted_door_top.json'] = face_model(P + 'door_upper', P + 'bedroom_wall')
-    for k in ('shelf', 'shelf_b'):
-        t = P + k
-        out[f'models/block/hall_{k}.json'] = {'parent': 'minecraft:block/cube', 'textures': {'north': t, 'south': t, 'east': t, 'west': t,
-                                              'up': P + 'stacks_floor', 'down': P + 'stacks_floor', 'particle': t}}
+    for k, more in SHELVES.items():
+        for t in [k] + [f'{k}_{v + 1}' for v in range(len(more))]:
+            out[f'models/block/hall_{t}.json'] = {'parent': 'minecraft:block/cube', 'textures': {**{f: P + t for f in ('north', 'south', 'east', 'west')},
+                                                  'up': P + 'stacks_floor', 'down': P + 'stacks_floor', 'particle': P + t}}
     # 0.4.824: the shelf with the gap shows it on the face it is turned to, and the first filling on its other sides.
     out['models/block/hall_shelf_gap.json'] = {'parent': 'minecraft:block/cube', 'textures': {'north': P + 'shelf', 'east': P + 'shelf',
                                                'west': P + 'shelf', 'south': P + 'shelf_gap', 'up': P + 'stacks_floor',
@@ -1017,6 +1066,9 @@ def files():
     for k in ('painted_door', 'painted_door_top', 'shelf', 'shelf_b', 'shelf_gap'):
         for f in turn:
             face[f'facing={f},kind={k}'] = {'model': NS + f'block/hall_{k}'} | ({'y': turn[f]} if turn[f] else {})
+            if k in SHELVES:
+                one = face[f'facing={f},kind={k}']
+                face[f'facing={f},kind={k}'] = [one] + [{**one, 'model': one['model'] + f'_{v + 1}'} for v in range(len(SHELVES[k]))]
     out['blockstates/hall_face.json'] = {'variants': face}
     # The two doors that open (HallDoorBlock), on the game's own door shapes, with the painted doors' picture.
     door = {}
@@ -1050,6 +1102,18 @@ def main():
     check.add_argument('--check', action='store_true')
     check = check.parse_args().check
     images, data = textures(), files()
+    # 0.4.840 (docs/TILES_0_4_840.md): the marks that had been in every square are in one here and there.
+    laid = lambda name, plain, more, turns=(0,): looks.looks(images, data, f'hall_{name}', f'block/ordinary_hall/{name}', plain, more, turns, lambda p: p.rsplit('/', 1)[1])
+    laid('laundry_wall', 14, [(limewash(3900, False, v), 1) for v in (1, 2, 3)])
+    laid('laundry_wall_low', 1, [(limewash(3900, True, v), 1) for v in (1, 2, 3)])
+    laid('laundry_floor', 14, [(quarry(3901, v), 1) for v in (1, 2, 3)])
+    laid('bedroom_floor', 7, [(floorboards(3913, FLOOR, 18, ends), 1) for ends in (((1, 5),), ((3, 10),), ((0, 12), (2, 3)))])
+    laid('bedroom_trim', 12, [(trim(3916, v), 1) for v in (1, 2, 3)])
+    laid('atrium_floor', 12, [(chequer(3919, v), 1) for v in (1, 2, 3)], (0, 180))
+    laid('atrium_deck', 7, [(floorboards(3920, '#8a6a4a', 16, ends), 1) for ends in (((2, 9),), ((0, 4),), ((1, 12), (3, 6)))])
+    laid('cistern_wall', 18, [(ashlar(3925, ASHLAR, run), 1) for run in (1, 2, 3, 4)])
+    looks.turned(data, 'hall_cistern_under')
+    laid('stacks_floor', 7, [(floorboards(3931, OLD_BOARD, 14, ends), 1) for ends in (((3, 4),), ((1, 11),), ((0, 7), (2, 13)))])
     for key, im in images.items():
         path = A / 'textures/block/ordinary_hall' / f'{key}.png'
         if check:

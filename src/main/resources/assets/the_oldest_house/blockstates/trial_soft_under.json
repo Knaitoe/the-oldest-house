@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/trial_soft_under"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/trial_soft_under"
+      },
+      {
+        "model": "the_oldest_house:block/trial_soft_under",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/trial_soft_under",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/trial_soft_under",
+        "y": 270
+      }
+    ]
   }
 }

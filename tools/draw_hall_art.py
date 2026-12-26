@@ -118,21 +118,28 @@ def cracked(seed, kind=0):
 CRACKS = 5
 
 
-def stained(seed):
-    """A water stain come down from the ceiling: yellowed inside, a brown tide line at its edge, one run below it."""
-    im = plaster(seed); rnd = random.Random(seed + 11)
-    edge = [rnd.randint(9, 12) for _ in range(16)]
-    for x in range(1, 15):
-        edge[x] = (edge[x - 1] + edge[x] + edge[x + 1]) // 3
-    for x in range(16):
-        reach = edge[x] - abs(x - 8) // 2
-        for y in range(16):
-            if y < reach - 1:
-                dot(im, x, y, mix(im.getpixel((x, y)), '#bfae86', .38 + .3 * (1 - y / max(1, reach))))
-            elif y in (reach - 1, reach):
-                dot(im, x, y, mix(im.getpixel((x, y)), '#8e7652', .55))
-    for y in range(edge[9] - 3, 16):
-        dot(im, 9, y, mix(im.getpixel((9, y)), '#9c8560', .45))
+# How far down each stain reaches in each of its block's sixteen columns.
+STAINS = ((0, 2, 4, 5, 5, 6, 6, 5, 5, 6, 7, 7, 6, 4, 2, 0), (0, 0, 0, 3, 5, 6, 6, 6, 5, 3, 3, 2, 0, 0, 0, 0),
+          (0, 1, 3, 3, 2, 3, 5, 7, 8, 8, 8, 7, 5, 4, 2, 0), (0, 0, 2, 3, 3, 4, 4, 3, 3, 2, 2, 3, 3, 2, 0, 0))
+
+
+def stained(seed, kind=0):
+    """A water stain come down from the ceiling: yellowed inside, a brown tide line at its edge, here and there gone faint. 0.4.840: four of them, each
+    coming to nothing before the sides of its block. There was one, as wide as the block and cut off dead straight at both sides, so that it read as one
+    wrong square in the wall."""
+    im = plaster(219); rnd = random.Random(seed + 11 + kind); reach = STAINS[kind]
+    wet = {(x, y) for x in range(16) for y in range(reach[x])}
+    dried = {(x, y) for x, y in wet if y < reach[x] - 3 and 0 < x < 15 and y < min(reach[x - 1], reach[x + 1]) - 2}
+    for x, y in sorted(wet):
+        edge = any(q not in wet for q in ((x - 1, y), (x + 1, y), (x, y + 1)))
+        if edge:
+            dot(im, x, y, mix(im.getpixel((x, y)), '#8e7652', .5 if rnd.random() < .72 else .24))
+        else:
+            dot(im, x, y, mix(im.getpixel((x, y)), '#bfa978', (.26 if (x, y) in dried else .44) - .02 * y))
+    if kind in (1, 2):
+        x = (6, 9)[kind - 1]
+        for y in range(reach[x], reach[x] + 5):
+            dot(im, x, y, mix(im.getpixel((x, y)), '#a08a62', .36 - .06 * (y - reach[x])))
     return im
 
 
@@ -147,18 +154,19 @@ def rail(seed):
     return im
 
 
-def skirting(seed):
-    """A skirting board at the foot of the wall: plaster above, then a moulded top, the board itself, and the floor's shadow."""
-    im = plaster(seed); rnd = random.Random(seed + 3)
+def skirting(seed, scuff=0):
+    """A skirting board at the foot of the wall: plaster above, then a moulded top, the board itself, and the floor's shadow. 0.4.840: the board is clean.
+    The same two pale scuffs had stood in every block of it, a row of them down each hall; where a boot has met it lies on two further looks."""
+    im = plaster(219); rnd = random.Random(seed + 3)
     for x in range(16):
         dot(im, x, 7, shade(im.getpixel((x, 7)), -12))
         dot(im, x, 8, shade(WOOD, 30)); dot(im, x, 9, shade(WOOD, 8))
-        for y in range(10, 15):
-            dot(im, x, y, shade(WOOD, rnd.randint(-5, 3) - (8 if (x + y * 3) % 11 == 0 else 0)))
         dot(im, x, 15, shade(WOOD, -26))
-    # Scuffs where boots and a broom have met it.
-    for x, y in ((3, 12), (4, 12), (11, 13), (12, 13), (13, 13)):
-        dot(im, x, y, shade(WOOD, 18))
+    for y in range(10, 15):
+        for x in range(16):
+            dot(im, x, y, shade(WOOD, rnd.randint(-3, 2)))
+    for x, y, k in ((), ((4, 12, 13), (5, 12, 16), (6, 13, 10)), ((9, 11, 9), (10, 11, 14), (11, 12, 12), (12, 12, 7)))[scuff]:
+        dot(im, x, y, shade(WOOD, k))
     return im
 
 
@@ -188,6 +196,35 @@ def floor(seed, worn=False):
     if worn:
         for x, y in ((6, 3), (7, 3), (9, 8), (10, 8), (5, 13), (6, 13), (7, 13)):
             dot(im, x, y, shade(im.getpixel((x, y)), 10))
+    return im
+
+
+def floor_edge(seed):
+    """0.4.840: what a floor shows at a gallery's edge, over a hole or as a stair's riser: the ends of its boards, their shadow, and the beam under them. It
+    had shown the floor's own picture there, boards standing on end, and a piece of it left on posts looked like a crate."""
+    rnd = random.Random(seed); im = Image.new('RGBA', (16, 16)); board, beam = '#74563a', '#5b412a'
+    for y in range(16):
+        run = 0; k = 0
+        for x in range(16):
+            if run == 0:
+                run = rnd.randint(4, 7); k = rnd.randint(-2, 2)
+            run -= 1
+            c = shade(board, 16 + k) if y == 0 else shade(board, k) if y < 3 else shade(beam, -26) if y == 3 else shade(beam, 12 + k) if y == 13 \
+                else shade(beam, -20) if y == 15 else shade(beam, k)
+            dot(im, x, y, c)
+    return im
+
+
+def floor_under(seed):
+    """0.4.840: the underside of a floor somebody walks below: two broad lining boards, unworn. It had been the floor again, scuffs and all."""
+    rnd = random.Random(seed); im = Image.new('RGBA', (16, 16)); base = '#5f452d'
+    for x in range(16):
+        tone = (-2, 2)[x // 8]; run = 0; k = 0
+        for y in range(16):
+            if run == 0:
+                run = rnd.randint(3, 6); k = rnd.randint(-2, 2)
+            run -= 1
+            dot(im, x, y, shade(base, tone + (-22 if x % 8 == 7 else 9 if x % 8 == 0 else k)))
     return im
 
 
@@ -240,16 +277,35 @@ def textures():
     return {
         'plaster': plaster(219), 'plaster_cracked': cracked(2191), 'plaster_stained': stained(2192), 'rail': rail(2193),
         **{f'plaster_cracked_{k}': cracked(2191 + 10 * k, k) for k in range(1, CRACKS)},
-        'skirting': skirting(2194), 'floor': floor(2195), 'floor_worn': floor(2195, worn=True), 'ceiling': ceiling(2196),
+        **{f'plaster_stained_{k}': stained(2192, k) for k in range(1, len(STAINS))},
+        'skirting': skirting(2194), 'skirting_1': skirting(2194, 1), 'skirting_2': skirting(2194, 2),
+        'floor': floor(2195), 'floor_worn': floor(2195, worn=True), 'floor_edge': floor_edge(2197), 'floor_under': floor_under(2198), 'ceiling': ceiling(2196),
         'window_lower': window(False), 'window_upper': window(True),
     }
+
+
+def capped(side, top, bottom):
+    """A block whose top and underside are not its side again: a baseboard's block showed its boards striped across every sill it carried."""
+    return {'parent': 'minecraft:block/cube_bottom_top', 'textures': {'side': P + side, 'top': P + top, 'bottom': P + bottom}}
+
+
+def cube(tex):
+    if tex.startswith(('rail', 'skirting')):
+        return capped(tex, 'plaster', 'plaster')
+    if tex.startswith('floor'):
+        return capped('floor_edge', tex, 'floor_under')
+    return {'parent': 'minecraft:block/cube_all', 'textures': {'all': P + tex}}
+
+
+# How often a block's own picture is laid, and how many further looks it has beside the cracks' five.
+FURTHER = {'plaster_stained': (1, len(STAINS) - 1), 'skirting': (24, 2)}
 
 
 def files():
     out = {}
     for name, tex, _ in BLOCKS:
         if not name.endswith('_x'):
-            out[f'models/block/hall_{name}.json'] = {'parent': 'minecraft:block/cube_all', 'textures': {'all': P + tex}}
+            out[f'models/block/hall_{name}.json'] = cube(tex)
         model = NS + f'block/hall_{name[:-2] if name.endswith("_x") else name}'
         variant = {'model': model}
         if name.endswith('_x'):
@@ -259,6 +315,11 @@ def files():
             for k in range(1, CRACKS):
                 out[f'models/block/hall_plaster_cracked_{k}.json'] = {'parent': 'minecraft:block/cube_all', 'textures': {'all': P + f'plaster_cracked_{k}'}}
             variant = [{'model': model}] + [{'model': model + f'_{k}'} for k in range(1, CRACKS)]
+        if name in FURTHER:
+            often, more = FURTHER[name]
+            for k in range(1, more + 1):
+                out[f'models/block/hall_{name}_{k}.json'] = cube(f'{tex}_{k}')
+            variant = [{'model': model, 'weight': often}] + [{'model': model + f'_{k}', 'weight': 1} for k in range(1, more + 1)]
         out[f'blockstates/hall_{name}.json'] = {'variants': {'': variant}}
     return out
 
