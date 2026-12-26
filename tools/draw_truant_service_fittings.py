@@ -134,25 +134,56 @@ def blotter(inked):
     return im
 
 
-def pigeonholes():
-    """The front of a run of pigeonholes in dark oak, each stuffed with folded paper."""
-    im = noisy(['#3e2a18', '#382614', '#44301c'], 3594); rnd = random.Random(3595)
-    for cx in (1, 6, 11):
-        for cy in (1, 6, 11):
-            for x in range(cx, cx + 4):
-                for y in range(cy, cy + 4):
-                    dot(im, x, y, '#1c140c')
-            for x in range(cx, cx + 4):
-                if rnd.random() < .85:
-                    for y in range(cy + 1 + rnd.randrange(2), cy + 4):
-                        dot(im, x, y, shade('#e2dcc8', rnd.randint(-30, 0))[:3])
+OAK = ['#3e2a18', '#382614', '#44301c']
+# 0.4.840: what a hole four pixels a side may hold, folded sheets lying flat on each other: the edge of a sheet (o), the fold under it (-), one that lies
+# farther in (=), and the dark of the hole.
+SHEETS = {'o': '#ddd7c3', '-': '#b9b29c', '=': '#9c947f', ' ': '#1c140c'}
+STACKS = {'low': ('    ', '    ', 'oooo', '--=-'), 'flat': ('    ', 'oooo', '----', 'oooo'), 'full': ('oooo', '=---', 'oooo', '----'), 'left': ('    ', 'ooo ', '----', 'oooo'),
+          'right': ('    ', ' ooo', 'oooo', '--=-'), 'step': ('  oo', 'oo--', '--oo', 'oooo'), 'lean': ('oo  ', '--oo', 'oooo', '=---')}
+# The nine stacks of each front, and in two of them the hole with a sheet that lies askew: its corner droops over the shelf below, the turned edge a tone darker.
+FRONTS = (('step flat full full right flat flat full lean', None), ('flat full right lean flat full full low left', (4, ('.=oo', '..=o'))),
+          ('full left flat right full low flat step full', (2, ('oo=.', 'o=..'))))
+
+
+def pigeonholes(look=0):
+    """The front of a run of pigeonholes in dark oak, every hole stuffed with folded paper. 0.4.840: the paper had stood up in the holes like teeth, the same
+    nine stacks in all forty blocks. It lies flat now, in three fronts, some holes fuller than others; in the two rarer ones the corner of a sheet hangs out."""
+    im = noisy(OAK, 3594); rnd = random.Random(3595 + look); names, hangs = FRONTS[look]
+    for n, name in enumerate(names.split()):
+        for dy, row in enumerate(STACKS[name]):
+            for dx, c in enumerate(row):
+                dot(im, 1 + n % 3 * 5 + dx, 1 + n // 3 * 5 + dy, shade(SHEETS[c], 0 if c == ' ' else rnd.randint(-6, 4))[:3])
+    if hangs:
+        n, corner = hangs
+        for dy, row in enumerate(corner):
+            for dx, c in enumerate(row):
+                if c != '.':
+                    dot(im, 1 + n % 3 * 5 + dx, 5 + n // 3 * 5 + dy, SHEETS[c])
+    return im
+
+
+def pigeonholes_side():
+    """0.4.840: the case the holes are in, seen at its ends, had been one bare brown noise: three upright boards between two darker posts. Two cases stand on
+    each other, so nothing runs across the picture."""
+    im = Image.new('RGBA', (16, 16)); rnd = random.Random(8401)
+    for x in range(16):
+        board = 0 if x < 6 else 1 if x < 11 else 2
+        for y in range(16):
+            im.putpixel((x, y), shade('#24180d' if x in (0, 15) else '#2c1d10' if x in (5, 10) else ('#3e2a18', '#392615', '#422d1a')[board], 0))
+    for x in (2, 3, 7, 8, 12, 13):
+        y = rnd.randrange(3)
+        while y < 15:
+            for k in range(min(rnd.randrange(3, 6), 16 - y)):
+                dot(im, x, y + k, ('#352312', '#312010', '#392615')[0 if x < 6 else 1 if x < 11 else 2])
+            y += rnd.randrange(7, 11)
     return im
 
 
 def textures():
     t = {f'arrow_{d}': arrow(d) for d in range(3)}
     t.update({f'paper_{k}': paper(k) for k in range(3)})
-    t.update({'blotter_0': blotter(False), 'blotter_1': blotter(True), 'pigeonholes': pigeonholes(), 'oak': noisy(['#3e2a18', '#382614', '#44301c'], 3596)})
+    t.update({'blotter_0': blotter(False), 'blotter_1': blotter(True), 'oak': noisy(OAK, 3596), 'pigeonholes_side': pigeonholes_side()})
+    t.update({'pigeonholes' + (f'_{look}' if look else ''): pigeonholes(look) for look in range(len(FRONTS))})
     t.update({'pipe_0': iron_pipe(0), 'pipe_1': iron_pipe(1), 'plume': plume(), 'iron': lever_iron(), 'grip': grip(), 'boards': boards(), 'leaf': leaves(), 'twig': noisy(['#6b5a44','#5a4a37','#7a6850'],3163)})
     return {f'block/truant_service/{k}.png': v for k, v in t.items()}
 
@@ -214,7 +245,11 @@ def fitting_models():
     for k in range(2):
         m[f'blotter_{k}'] = model([element([1, 0, 2], [15, .5, 14], {'up': 'f', 'north': 'o', 'south': 'o', 'east': 'o', 'west': 'o', 'down': 'o'})], {'f': f'blotter_{k}', 'o': 'oak'}, f'blotter_{k}')
         m[f'blotter_{k}']['elements'][0]['faces']['up']['uv'] = [0, 0, 16, 16]
-    m['pigeonholes_0'] = model([element([0, 0, 0], [16, 16, 16], {'north': 'p', 'south': 'o', 'east': 'o', 'west': 'o', 'up': 'o', 'down': 'o'})], {'p': 'pigeonholes', 'o': 'oak'}, 'oak')
+    for look in range(len(FRONTS)):
+        n = f'_{look}' if look else ''
+        # Above and below, its boards lie along the run.
+        m['pigeonholes_0' + n] = model([element([0, 0, 0], [16, 16, 16], {'all': 'o', 'north': 'p'}, rotation={'up': 90, 'down': 90})],
+                                       {'p': 'pigeonholes' + n, 'o': 'pigeonholes_side'}, 'oak')
     return m
 
 
@@ -233,6 +268,8 @@ def files():
                 v = {'model': NS + f'block/truant_service/{kind}_{drawn}'}
                 if y:
                     v['y'] = y
+                if kind == 'pigeonholes':
+                    v = [{**v, 'weight': 2}] + [{**v, 'model': v['model'] + f'_{look}'} for look in range(1, len(FRONTS))]
                 variants[f'facing={facing},kind={kind},stage={stage}'] = v
     out['blockstates/truant_fitting.json'] = {'variants': variants}
     return out

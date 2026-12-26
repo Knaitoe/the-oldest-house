@@ -20,22 +20,62 @@
       ],
       "faces": {
         "north": {
-          "texture": "#c"
+          "texture": "#c",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "rotation": 90
         },
         "south": {
-          "texture": "#c"
+          "texture": "#c",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "rotation": 90
         },
         "east": {
-          "texture": "#c"
+          "texture": "#c",
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ],
+          "rotation": 90
         },
         "west": {
-          "texture": "#c"
+          "texture": "#c",
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ],
+          "rotation": 90
         },
         "up": {
-          "texture": "#c"
+          "texture": "#c",
+          "uv": [
+            0,
+            0,
+            2,
+            1
+          ]
         },
         "down": {
-          "texture": "#c"
+          "texture": "#c",
+          "uv": [
+            0,
+            0,
+            2,
+            1
+          ]
         }
       }
     },
@@ -52,22 +92,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#b"
+          "texture": "#b",
+          "uv": [
+            0,
+            0,
+            3.0,
+            1
+          ]
         },
         "south": {
-          "texture": "#b"
+          "texture": "#b",
+          "uv": [
+            0,
+            0,
+            3.0,
+            1
+          ]
         },
         "east": {
-          "texture": "#b"
+          "texture": "#b",
+          "uv": [
+            0,
+            0,
+            1.5,
+            1
+          ]
         },
         "west": {
-          "texture": "#b"
+          "texture": "#b",
+          "uv": [
+            0,
+            0,
+            1.5,
+            1
+          ]
         },
         "up": {
-          "texture": "#b"
+          "texture": "#b",
+          "uv": [
+            0,
+            0,
+            3.0,
+            1.5
+          ]
         },
         "down": {
-          "texture": "#b"
+          "texture": "#b",
+          "uv": [
+            0,
+            0,
+            3.0,
+            1.5
+          ]
         }
       }
     },
@@ -84,63 +160,99 @@
       ],
       "faces": {
         "north": {
-          "texture": "#b"
-        },
-        "south": {
-          "texture": "#b"
-        },
-        "east": {
-          "texture": "#b"
-        },
-        "west": {
-          "texture": "#b"
-        },
-        "up": {
-          "texture": "#b"
-        },
-        "down": {
-          "texture": "#b"
-        }
-      }
-    },
-    {
-      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-      "from": [
-        6.5,
-        2,
-        16
-      ],
-      "to": [
-        9.5,
-        3,
-        16.02
-      ],
-      "faces": {
-        "south": {
           "texture": "#b",
           "uv": [
-            6.5,
-            13,
-            9.5,
-            14
-          ]
-        },
-        "east": {
-          "texture": "#b",
-          "uv": [
-            0.02,
-            13,
             0,
-            14
+            0,
+            3.0,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#b",
+          "uv": [
+            0,
+            0,
+            3.0,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#b",
+          "uv": [
+            0,
+            0,
+            1.5,
+            1
           ]
         },
         "west": {
           "texture": "#b",
           "uv": [
-            16,
-            13,
-            15.98,
-            14
+            0,
+            0,
+            1.5,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#b",
+          "uv": [
+            0,
+            0,
+            3.0,
+            1.5
+          ]
+        },
+        "down": {
+          "texture": "#b",
+          "uv": [
+            0,
+            0,
+            3.0,
+            1.5
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        6.5,
+        2,
+        16
+      ],
+      "to": [
+        9.5,
+        3,
+        16.02
+      ],
+      "faces": {
+        "south": {
+          "texture": "#b",
+          "uv": [
+            0,
+            0,
+            3.0,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#b",
+          "uv": [
+            0.02,
+            0,
+            0,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#b",
+          "uv": [
+            1.5,
+            0,
+            1.48,
+            1
           ]
         }
       }
@@ -161,52 +273,52 @@
         "south": {
           "texture": "#b",
           "uv": [
-            6.5,
-            3,
-            9.5,
-            4
+            0,
+            0,
+            3.0,
+            1
           ]
         },
         "east": {
           "texture": "#b",
           "uv": [
             0.02,
-            3,
             0,
-            4
+            0,
+            1
           ]
         },
         "west": {
           "texture": "#b",
           "uv": [
-            16,
+            1.5,
+            0,
+            1.48,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        9,
+        3,
+        16
+      ],
+      "to": [
+        9.5,
+        3,
+        16.02
+      ],
+      "faces": {
+        "up": {
+          "texture": "#b",
+          "uv": [
+            2.5,
+            1.5,
             3,
-            15.98,
-            4
-          ]
-        }
-      }
-    },
-    {
-      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-      "from": [
-        9,
-        3,
-        16
-      ],
-      "to": [
-        9.5,
-        3,
-        16.02
-      ],
-      "faces": {
-        "up": {
-          "texture": "#b",
-          "uv": [
-            9,
-            16,
-            9.5,
-            15.98
+            1.48
           ]
         }
       }
@@ -227,10 +339,10 @@
         "up": {
           "texture": "#b",
           "uv": [
-            6.5,
-            16,
-            7,
-            15.98
+            0,
+            1.5,
+            0.5,
+            1.48
           ]
         }
       }
@@ -251,9 +363,9 @@
         "down": {
           "texture": "#b",
           "uv": [
-            6.5,
+            0,
             0.02,
-            7,
+            0.5,
             0
           ]
         }
@@ -275,9 +387,9 @@
         "down": {
           "texture": "#b",
           "uv": [
-            9,
+            2.5,
             0.02,
-            9.5,
+            3,
             0
           ]
         }
@@ -299,10 +411,10 @@
         "up": {
           "texture": "#b",
           "uv": [
-            9,
-            16,
-            9.5,
-            15.98
+            2.5,
+            1.5,
+            3,
+            1.48
           ]
         }
       }
@@ -323,10 +435,10 @@
         "up": {
           "texture": "#b",
           "uv": [
-            6.5,
-            16,
-            7,
-            15.98
+            0,
+            1.5,
+            0.5,
+            1.48
           ]
         }
       }
@@ -347,9 +459,9 @@
         "down": {
           "texture": "#b",
           "uv": [
-            6.5,
+            0,
             0.02,
-            7,
+            0.5,
             0
           ]
         }
@@ -371,9 +483,9 @@
         "down": {
           "texture": "#b",
           "uv": [
-            9,
+            2.5,
             0.02,
-            9.5,
+            3,
             0
           ]
         }

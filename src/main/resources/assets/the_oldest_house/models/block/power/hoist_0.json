@@ -4,6 +4,7 @@
   "textures": {
     "e": "the_oldest_house:block/power/steel",
     "f": "the_oldest_house:block/power/motor_off",
+    "w": "the_oldest_house:block/power/motor_side",
     "particle": "the_oldest_house:block/power/steel"
   },
   "elements": [
@@ -24,24 +25,54 @@
           "uv": [
             0,
             0,
-            16,
-            16
+            12,
+            12
           ]
         },
         "south": {
-          "texture": "#e"
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            12,
+            12
+          ]
         },
         "east": {
-          "texture": "#e"
+          "texture": "#w",
+          "uv": [
+            0,
+            0,
+            10,
+            12
+          ]
         },
         "west": {
-          "texture": "#e"
+          "texture": "#w",
+          "uv": [
+            0,
+            0,
+            10,
+            12
+          ]
         },
         "up": {
-          "texture": "#e"
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            12,
+            10
+          ]
         },
         "down": {
-          "texture": "#e"
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            12,
+            10
+          ]
         }
       }
     },
@@ -58,22 +89,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#e"
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ]
         },
         "south": {
-          "texture": "#e"
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ]
         },
         "east": {
-          "texture": "#e"
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            3,
+            4
+          ]
         },
         "west": {
-          "texture": "#e"
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            3,
+            4
+          ]
         },
         "up": {
-          "texture": "#e"
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            4,
+            3
+          ]
         },
         "down": {
-          "texture": "#e"
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            4,
+            3
+          ]
         }
       }
     }

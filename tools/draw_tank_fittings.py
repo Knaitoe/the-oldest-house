@@ -1,7 +1,7 @@
 """The Header Tank (0.4.256): a utility room's waterworks, and the utility room.
 
-Draws, in native Minecraft pixels from fixed seeds: six materials (quarry tiles, glazed wall brick, the same brick with the dark tide
-line of an old water level, with a fainter older one, galvanized plate, attic boards) and every part of the tank_fitting block, its
+Draws, in native Minecraft pixels from fixed seeds: six materials (quarry tiles, glazed wall brick, the same brick with the brown line
+of an old water level, with a fainter older one, galvanized plate, attic boards) and every part of the tank_fitting block, its
 models facing north (front to the room, back to the wall) and turned by its facing: the slatted platform on its floats; the feed
 valve's wheel, shut and open; the hand pump, its handle up and down; a pipe's mouth, dry and running; the gauge board for the tank
 overhead, its float at five heights; a pipe on the wall (a run, a rise, a joint); and the transfer valve's dial, shut, turned one way
@@ -11,6 +11,7 @@ from pathlib import Path
 import argparse
 import json
 import flicker
+import looks
 import random
 from PIL import Image
 
@@ -96,16 +97,29 @@ def glazed(seed):
     return im
 
 
-def marked(strong):
-    # The same brick with the tide line of a level the water used to stand at, the stain thickest at its top edge.
-    im = glazed(2562 if strong else 2563); rnd = random.Random(2564 if strong else 2565)
-    top, depth = (3, 9) if strong else (6, 5)
+# The water line in each look: the row it stands at in every column, the same at both sides so that it meets the next block's, and where it has worn thin (1).
+TIDES = (('5555555554444555', '0000110000000000'), ('5555555555555555', '0001110000001100'), ('5555666666555555', '0000000000011000'),
+         ('5544444455555555', '0000000011100000'))
+
+
+def marked(strong, look=0):
+    """The same brick with the line of a level the water used to stand at, and the stain it left, fading downward. 0.4.840: the line had been a near-black
+    zigzag, the same in every block; it is brown now, stands level as water does, and has four looks."""
+    im = glazed(2562 if strong else 2563); rnd = random.Random((2564 if strong else 2565) + look * 10)
+    strength, *stain = (.8, .36, .23, .1) if strong else (.4, .17, .09, 0)
+    down = 0 if strong else 1
+    ends = []
+    for last in (8, 11, 13):
+        # Where one tone of the stain ends and the next begins: up or down a pixel every few columns, and level at both sides.
+        rows, off = [], 0
+        while len(rows) < 16:
+            rows += [last + down + off] * rnd.randint(2, 4); off = max(-1, min(1, off + rnd.choice((-1, 1))))
+        ends.append([last + down] * 2 + rows[2:14] + [last + down] * 2)
     for x in range(16):
-        edge = top + (1 if rnd.random() < .3 else 0)
-        dot(im, x, edge, '#3e3428' if strong else '#9a9480')
-        for y in range(edge + 1, edge + depth):
-            k = -62 + (y - edge) * 7 if strong else -18 + (y - edge) * 3
-            px = im.getpixel((x, y)); dot(im, x, y, shade(px, k)[:3])
+        top = int(TIDES[look][0][x]) + down
+        looks.tint(im, x, top, '#6b5232', strength * (.6 if TIDES[look][1][x] == '1' else 1))
+        for y in range(top + 1, min(15, ends[2][x]) + 1):
+            looks.tint(im, x, y, '#7a6240', next(much for much, rows in zip(stain, ends) if y <= rows[x]))
     return im
 
 
@@ -171,19 +185,22 @@ def pipe():
 
 
 def wheel(open_):
-    # The valve's handwheel from the front: a rim, a hub and spokes, turned an eighth when open.
+    """The valve's handwheel from the front: a rim, a hub and spokes, turned an eighth when open. 0.4.840: it was a picture 16 pixels wide on a face of 10, which
+    broke the spokes of the open wheel into crumbs. It is drawn 10 by 10 now, at the pixels the face shows, as are the gauge and the dial."""
     im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-    rim = '#8a2a20'
-    for y in range(16):
-        for x in range(16):
-            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** .5
-            if 6 <= d <= 7.6:
-                dot(im, x, y, rim)
+    rim, lit, dark = '#8a2a20', '#a43a2c', '#6c2018'
+    for y, row in enumerate(('..######..', '.##....##.', '##......##', '#........#', '#........#', '#........#', '#........#', '##......##', '.##....##.', '..######..')):
+        for x, c in enumerate(row):
+            if c == '#':
+                dot(im, 3 + x, 3 + y, lit if y == 0 or (x < 2 and y < 5) else dark if y == 9 or (x > 7 and y > 4) else rim)
     if open_:
-        line(im, 3, 3, 12, 12, rim); line(im, 3, 12, 12, 3, rim)
+        for x, y in ((5, 5), (6, 5), (6, 6), (7, 6)):
+            dot(im, x, y, lit); dot(im, 15 - x, y, rim); dot(im, x, 15 - y, rim); dot(im, 15 - x, 15 - y, dark)
     else:
-        line(im, 1, 8, 14, 8, rim); line(im, 8, 1, 8, 14, rim)
-    fill(im, 6, 6, 10, 10, '#4a4e52'); dot(im, 7, 7, '#9a9ea2')
+        for i in (1, 2, 3, 6, 7, 8):
+            dot(im, 7, 3 + i, lit); dot(im, 8, 3 + i, dark)
+            dot(im, 3 + i, 7, lit); dot(im, 3 + i, 8, dark)
+    fill(im, 7, 7, 9, 9, '#4a4e52'); dot(im, 7, 7, '#9a9ea2')
     return im
 
 
@@ -196,12 +213,13 @@ def pump_body():
 
 
 def mouth(running):
-    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-    for y in range(16):
-        for x in range(16):
-            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** .5
-            if d <= 7.6:
-                dot(im, x, y, '#8a9094' if d > 4.5 else ('#4a6e86' if running else '#1a1c1e'))
+    """The pipe's open end. 0.4.840: it had been a disk 16 pixels wide squeezed onto a face of 6, with see-through corners where the sides should meet it.
+    It is drawn 6 by 6 now, at the pixels the face shows: a rim of the pipe's own metal with full corners, and the hole or the water in it."""
+    im = pipe(); frame(im, 5, 5, 11, 11, '#8a9094')
+    inner, back = ('#4a6e86', '#3c5a70') if running else ('#1a1c1e', '#282b2e')
+    fill(im, 6, 6, 10, 10, inner); fill(im, 6, 6, 10, 7, back)  # its topmost row is the inside of the pipe
+    for x in range(5, 11):
+        dot(im, x, 5, '#a0a6aa'); dot(im, x, 10, '#747a7e')
     return im
 
 
@@ -215,15 +233,14 @@ def stream():
 
 
 def gauge(level):
-    # The gauge board: a scale of five marks, the float on its rod, the pointer at the tank's level.
+    # The gauge board: a scale of five marks, the float on its rod, the pointer at the tank's level. Drawn 10 by 12, at the pixels the board's face shows.
     im = new(base='#e0d8c0', seed=2575, spread=2)
-    frame(im, 0, 0, 16, 16, '#5a4a36')
+    frame(im, 3, 2, 13, 14, '#5a4a36')
     for i in range(5):
-        y = 13 - i * 3
-        fill(im, 2, y, 6 if i % 2 == 0 else 5, y + 1, '#2a2420')
-    fill(im, 9, 1, 10, 15, '#6a6e72')
-    y = 13 - level * 3
-    fill(im, 8, y - 1, 12, y + 2, '#b03a2a'); fill(im, 5, y, 9, y + 1, '#b03a2a')
+        fill(im, 4, 12 - i * 2, 6 if i % 2 == 0 else 5, 13 - i * 2, '#2a2420')
+    fill(im, 9, 3, 10, 13, '#6a6e72')
+    y = 12 - level * 2
+    fill(im, 8, y - 1, 11, y + 1, '#b03a2a'); fill(im, 6, y, 8, y + 1, '#b03a2a'); dot(im, 8, y - 1, '#cc5040')
     return im
 
 
@@ -236,18 +253,18 @@ def joint():
 
 
 def dial(state):
-    # The transfer valve's dial plate: a lever across it, upright when shut, over to one side or the other when open.
+    # The transfer valve's dial plate: a lever across it, upright when shut, over to one side or the other when open. Drawn 10 by 10.
     im = new(base='#b8b0a0', seed=2577, spread=2)
-    frame(im, 0, 0, 16, 16, '#5a5040')
-    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)):
+    frame(im, 3, 3, 13, 13, '#5a5040')
+    for x, y in ((4, 4), (11, 4), (4, 11), (11, 11)):
         dot(im, x, y, '#3a3428')
     lever = '#2a2420'
     if state == 0:
-        fill(im, 7, 2, 9, 14, lever)
-    elif state == 1:
-        line(im, 3, 7, 12, 7, lever); line(im, 3, 8, 12, 8, lever); line(im, 3, 7, 5, 5, lever); line(im, 3, 8, 5, 10, lever)
+        fill(im, 7, 4, 9, 12, lever)
     else:
-        line(im, 3, 7, 12, 7, lever); line(im, 3, 8, 12, 8, lever); line(im, 12, 7, 10, 5, lever); line(im, 12, 8, 10, 10, lever)
+        fill(im, 4, 7, 12, 9, lever)
+        for x, y in ((5, 6), (5, 9), (6, 5), (6, 10)):
+            dot(im, x if state == 1 else 15 - x, y, lever)
     fill(im, 7, 7, 9, 9, '#8a2a20')
     return im
 
@@ -290,26 +307,29 @@ def fitting_models():
                              element([2, 10, 2], [6, 13, 14], {'all': 'd'}), element([10, 10, 2], [14, 13, 14], {'all': 'd'})],
                             {'s': 'slats', 'f': 'floats', 'd': 'iron'}, 'slats')
     for stage in range(2):
-        m[f'valve_{stage}'] = model([element([7, 7, 13], [9, 9, 16], {'all': 'p'}), element([3, 3, 11], [13, 13, 12], {'north': 'w', 'south': 'w'}, uv={'north': [0, 0, 16, 16], 'south': [16, 0, 0, 16]}),
-                                     element([7, 0, 14], [9, 16, 16], {'all': 'p'})],
+        # 0.4.840: the valve's and the pump's own piece of pipe is as thick as the pipe it goes on in (4 pixels, not 2); the valve's stem joins its wheel to it.
+        m[f'valve_{stage}'] = model([element([7, 7, 12], [9, 9, 13], {'all': 'p'}), element([3, 3, 11], [13, 13, 12], {'north': 'w', 'south': 'w'}, uv={'north': [3, 3, 13, 13], 'south': [13, 3, 3, 13]}),
+                                     element([6, 0, 13], [10, 16, 16], {'all': 'p'})],
                                     {'p': 'pipe', 'w': f'wheel_{stage}'}, 'pipe')
     for stage in range(2):
         handle = element([7, 13, 3], [9, 14, 11], {'all': 'i'}) if stage == 0 else element([7, 10, 3], [9, 11, 11], {'all': 'i'})
         m[f'pump_{stage}'] = model([element([5, 0, 7], [11, 12, 13], {'all': 'b'}), element([6, 12, 8], [10, 14, 12], {'all': 'i'}),
-                                    element([7, 8, 4], [9, 10, 7], {'all': 'i'}), handle, element([7, 0, 13], [9, 16, 16], {'all': 'p'})],
+                                    element([7, 8, 4], [9, 10, 7], {'all': 'i'}), handle, element([6, 0, 13], [10, 16, 16], {'all': 'p'})],
                                    {'b': 'pump', 'i': 'iron', 'p': 'pipe'}, 'pump')
-    m['outlet_0'] = model([element([5, 5, 10], [11, 11, 16], {'all': 'p', 'north': 'm'}, uv={'north': [0, 0, 16, 16]})], {'p': 'pipe', 'm': 'mouth_0'}, 'pipe')
-    m['outlet_1'] = model([element([5, 5, 10], [11, 11, 16], {'all': 'p', 'north': 'm'}, uv={'north': [0, 0, 16, 16]}),
-                           element([6, -16, 8], [10, 6, 10], {'north': 'w', 'south': 'w', 'east': 'w', 'west': 'w'})],
+    m['outlet_0'] = model([element([5, 5, 10], [11, 11, 16], {'all': 'p', 'north': 'm'})], {'p': 'pipe', 'm': 'mouth_0'}, 'pipe')
+    m['outlet_1'] = model([element([5, 5, 10], [11, 11, 16], {'all': 'p', 'north': 'm'}),
+                           # 0.4.840: with a top, so that from above the water runs out of the opening and does not begin under the pipe's lip.
+                           element([6, -16, 8], [10, 6, 10], {'north': 'w', 'south': 'w', 'east': 'w', 'west': 'w', 'up': 'w'}, uv={'up': [6, 9, 10, 11]})],
                           {'p': 'pipe', 'm': 'mouth_1', 'w': 'stream'}, 'pipe')
     for level in range(5):
-        m[f'gauge_{level}'] = model([element([3, 2, 14], [13, 14, 16], {'all': 'b', 'north': 'g'}, uv={'north': [0, 0, 16, 16]})], {'b': 'board', 'g': f'gauge_{level}'}, 'board')
+        m[f'gauge_{level}'] = model([element([3, 2, 14], [13, 14, 16], {'all': 'b', 'north': 'g'}, uv={'north': [3, 2, 13, 14]})], {'b': 'board', 'g': f'gauge_{level}'}, 'board')
     m['pipe_0'] = model([element([0, 6, 13], [16, 10, 16], {'all': 'p'})], {'p': 'pipe'}, 'pipe')
     m['pipe_1'] = model([element([6, 0, 13], [10, 16, 16], {'all': 'p'})], {'p': 'pipe'}, 'pipe')
     m['pipe_2'] = model([element([4, 4, 12], [12, 12, 16], {'all': 'j'}), element([6, 0, 13], [10, 4, 16], {'all': 'p'}), element([6, 12, 13], [10, 16, 16], {'all': 'p'})],
                         {'j': 'joint', 'p': 'pipe'}, 'joint')
     for state in range(3):
-        m[f'transfer_{state}'] = model([element([3, 3, 14], [13, 13, 16], {'all': 'b', 'north': 'd'}, uv={'north': [0, 0, 16, 16]}), element([7, 0, 15], [9, 3, 16], {'all': 'p'})],
+        # 0.4.840: the piece of pipe under the dial is as thick as the pipe it goes on in, as the valve's is.
+        m[f'transfer_{state}'] = model([element([3, 3, 12], [13, 13, 16], {'all': 'b', 'north': 'd'}, uv={'north': [3, 3, 13, 13]}), element([6, 0, 13], [10, 3, 16], {'all': 'p'})],
                                        {'b': 'pipe', 'd': f'dial_{state}', 'p': 'pipe'}, 'pipe')
     return m
 
@@ -347,6 +367,8 @@ def main():
     check.add_argument('--check', action='store_true')
     check = check.parse_args().check
     images, data = textures(), files()
+    for name, strong in (('mark', True), ('faint', False)):
+        looks.looks(images, data, f'tank_{name}', f'block/tank_{name}', 1, [(marked(strong, look), 1) for look in range(1, len(TIDES))])
     models = fitting_models()
     for kind in KINDS:
         for stage in range(STAGES[kind]):

@@ -2,53 +2,54 @@
   "textures": {
     "carpet": "the_oldest_house:block/soft_carpet/carpet",
     "under": "the_oldest_house:block/soft_carpet/underside",
-    "particle": "the_oldest_house:block/soft_carpet/carpet"
+    "particle": "the_oldest_house:block/soft_carpet/carpet",
+    "roll": "the_oldest_house:block/soft_carpet/roll"
   },
   "elements": [
     {
       "from": [
         0,
-        15,
+        16,
         0
       ],
       "to": [
         4,
-        19,
+        18,
         16
       ],
       "faces": {
         "north": {
-          "texture": "#carpet",
+          "texture": "#roll",
           "uv": [
+            4,
+            1,
             0,
-            0,
-            16,
-            16
+            3
           ]
         },
         "south": {
-          "texture": "#carpet",
+          "texture": "#roll",
           "uv": [
             0,
-            0,
-            16,
-            16
+            1,
+            4,
+            3
           ]
         },
         "east": {
-          "texture": "#carpet",
+          "texture": "#roll",
           "uv": [
             0,
-            0,
+            14,
             16,
             16
           ]
         },
         "west": {
-          "texture": "#carpet",
+          "texture": "#roll",
           "uv": [
             0,
-            0,
+            14,
             16,
             16
           ]
@@ -58,16 +59,84 @@
           "uv": [
             0,
             0,
+            4,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#carpet",
+          "uv": [
+            0,
+            0,
+            4,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        15,
+        0
+      ],
+      "to": [
+        3,
+        19,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#roll",
+          "uv": [
+            3,
+            0,
+            1,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#roll",
+          "uv": [
+            1,
+            0,
+            3,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#roll",
+          "uv": [
+            0,
+            6,
             16,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#roll",
+          "uv": [
+            0,
+            6,
+            16,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#carpet",
+          "uv": [
+            1,
+            0,
+            3,
             16
           ]
         },
         "down": {
           "texture": "#under",
           "uv": [
+            1,
             0,
-            0,
-            16,
+            3,
             16
           ]
         }

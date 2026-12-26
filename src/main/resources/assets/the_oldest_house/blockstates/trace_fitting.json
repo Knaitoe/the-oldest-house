@@ -1,8 +1,83 @@
 {
   "variants": {
-    "facing=north,kind=dust,stage=0": {
-      "model": "the_oldest_house:block/trace/dust_0"
-    },
+    "facing=north,kind=dust,stage=0": [
+      {
+        "model": "the_oldest_house:block/trace/dust_0",
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0",
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0",
+        "y": 180,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0",
+        "y": 270,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_1",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_1",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_1",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_2",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_2",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_2",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_3",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_3",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_3",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_3",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=north,kind=dust,stage=1": {
       "model": "the_oldest_house:block/trace/dust_1"
     },
@@ -15,10 +90,84 @@
     "facing=north,kind=dust,stage=4": {
       "model": "the_oldest_house:block/trace/dust_4"
     },
-    "facing=east,kind=dust,stage=0": {
-      "model": "the_oldest_house:block/trace/dust_0",
-      "y": 90
-    },
+    "facing=east,kind=dust,stage=0": [
+      {
+        "model": "the_oldest_house:block/trace/dust_0",
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0",
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0",
+        "y": 180,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0",
+        "y": 270,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_1",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_1",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_1",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_2",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_2",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_2",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_3",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_3",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_3",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_3",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=dust,stage=1": {
       "model": "the_oldest_house:block/trace/dust_1",
       "y": 90
@@ -35,10 +184,84 @@
       "model": "the_oldest_house:block/trace/dust_4",
       "y": 90
     },
-    "facing=south,kind=dust,stage=0": {
-      "model": "the_oldest_house:block/trace/dust_0",
-      "y": 180
-    },
+    "facing=south,kind=dust,stage=0": [
+      {
+        "model": "the_oldest_house:block/trace/dust_0",
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0",
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0",
+        "y": 180,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0",
+        "y": 270,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_1",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_1",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_1",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_2",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_2",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_2",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_3",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_3",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_3",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_3",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=dust,stage=1": {
       "model": "the_oldest_house:block/trace/dust_1",
       "y": 180
@@ -55,10 +278,84 @@
       "model": "the_oldest_house:block/trace/dust_4",
       "y": 180
     },
-    "facing=west,kind=dust,stage=0": {
-      "model": "the_oldest_house:block/trace/dust_0",
-      "y": 270
-    },
+    "facing=west,kind=dust,stage=0": [
+      {
+        "model": "the_oldest_house:block/trace/dust_0",
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0",
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0",
+        "y": 180,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0",
+        "y": 270,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_1",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_1",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_1",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_2",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_2",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_2",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_3",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_3",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_3",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/dust_0_3",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=dust,stage=1": {
       "model": "the_oldest_house:block/trace/dust_1",
       "y": 270
@@ -79,10 +376,10 @@
       "model": "the_oldest_house:block/trace/chair_0"
     },
     "facing=north,kind=chair,stage=1": {
-      "model": "the_oldest_house:block/trace/chair_0"
+      "model": "the_oldest_house:block/trace/chair_1"
     },
     "facing=north,kind=chair,stage=2": {
-      "model": "the_oldest_house:block/trace/chair_0"
+      "model": "the_oldest_house:block/trace/chair_2"
     },
     "facing=north,kind=chair,stage=3": {
       "model": "the_oldest_house:block/trace/chair_0"
@@ -95,11 +392,11 @@
       "y": 90
     },
     "facing=east,kind=chair,stage=1": {
-      "model": "the_oldest_house:block/trace/chair_0",
+      "model": "the_oldest_house:block/trace/chair_1",
       "y": 90
     },
     "facing=east,kind=chair,stage=2": {
-      "model": "the_oldest_house:block/trace/chair_0",
+      "model": "the_oldest_house:block/trace/chair_2",
       "y": 90
     },
     "facing=east,kind=chair,stage=3": {
@@ -115,11 +412,11 @@
       "y": 180
     },
     "facing=south,kind=chair,stage=1": {
-      "model": "the_oldest_house:block/trace/chair_0",
+      "model": "the_oldest_house:block/trace/chair_1",
       "y": 180
     },
     "facing=south,kind=chair,stage=2": {
-      "model": "the_oldest_house:block/trace/chair_0",
+      "model": "the_oldest_house:block/trace/chair_2",
       "y": 180
     },
     "facing=south,kind=chair,stage=3": {
@@ -135,11 +432,11 @@
       "y": 270
     },
     "facing=west,kind=chair,stage=1": {
-      "model": "the_oldest_house:block/trace/chair_0",
+      "model": "the_oldest_house:block/trace/chair_1",
       "y": 270
     },
     "facing=west,kind=chair,stage=2": {
-      "model": "the_oldest_house:block/trace/chair_0",
+      "model": "the_oldest_house:block/trace/chair_2",
       "y": 270
     },
     "facing=west,kind=chair,stage=3": {
@@ -450,9 +747,84 @@
       "model": "the_oldest_house:block/trace/closer_0",
       "y": 270
     },
-    "facing=north,kind=grit,stage=0": {
-      "model": "the_oldest_house:block/trace/grit_0"
-    },
+    "facing=north,kind=grit,stage=0": [
+      {
+        "model": "the_oldest_house:block/trace/grit_0",
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0",
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0",
+        "y": 180,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0",
+        "y": 270,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_1",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_1",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_1",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_2",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_2",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_2",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_3",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_3",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_3",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_3",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=north,kind=grit,stage=1": {
       "model": "the_oldest_house:block/trace/grit_1"
     },
@@ -465,10 +837,84 @@
     "facing=north,kind=grit,stage=4": {
       "model": "the_oldest_house:block/trace/grit_4"
     },
-    "facing=east,kind=grit,stage=0": {
-      "model": "the_oldest_house:block/trace/grit_0",
-      "y": 90
-    },
+    "facing=east,kind=grit,stage=0": [
+      {
+        "model": "the_oldest_house:block/trace/grit_0",
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0",
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0",
+        "y": 180,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0",
+        "y": 270,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_1",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_1",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_1",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_2",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_2",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_2",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_3",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_3",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_3",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_3",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=grit,stage=1": {
       "model": "the_oldest_house:block/trace/grit_1",
       "y": 90
@@ -485,10 +931,84 @@
       "model": "the_oldest_house:block/trace/grit_4",
       "y": 90
     },
-    "facing=south,kind=grit,stage=0": {
-      "model": "the_oldest_house:block/trace/grit_0",
-      "y": 180
-    },
+    "facing=south,kind=grit,stage=0": [
+      {
+        "model": "the_oldest_house:block/trace/grit_0",
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0",
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0",
+        "y": 180,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0",
+        "y": 270,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_1",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_1",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_1",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_2",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_2",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_2",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_3",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_3",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_3",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_3",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=grit,stage=1": {
       "model": "the_oldest_house:block/trace/grit_1",
       "y": 180
@@ -505,10 +1025,84 @@
       "model": "the_oldest_house:block/trace/grit_4",
       "y": 180
     },
-    "facing=west,kind=grit,stage=0": {
-      "model": "the_oldest_house:block/trace/grit_0",
-      "y": 270
-    },
+    "facing=west,kind=grit,stage=0": [
+      {
+        "model": "the_oldest_house:block/trace/grit_0",
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0",
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0",
+        "y": 180,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0",
+        "y": 270,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_1",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_1",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_1",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_2",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_2",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_2",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_3",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_3",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_3",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/trace/grit_0_3",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=grit,stage=1": {
       "model": "the_oldest_house:block/trace/grit_1",
       "y": 270

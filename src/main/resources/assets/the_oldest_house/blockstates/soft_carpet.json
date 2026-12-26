@@ -1,11 +1,33 @@
 {
   "variants": {
-    "facing=north,lay=flat": {
-      "model": "the_oldest_house:block/soft_carpet/flat"
-    },
-    "facing=north,lay=sag": {
-      "model": "the_oldest_house:block/soft_carpet/sag"
-    },
+    "facing=north,lay=flat": [
+      {
+        "model": "the_oldest_house:block/soft_carpet/flat",
+        "weight": 14
+      },
+      {
+        "model": "the_oldest_house:block/soft_carpet/flat_1",
+        "weight": 14
+      },
+      {
+        "model": "the_oldest_house:block/soft_carpet/flat_2",
+        "weight": 1
+      }
+    ],
+    "facing=north,lay=sag": [
+      {
+        "model": "the_oldest_house:block/soft_carpet/sag",
+        "weight": 14
+      },
+      {
+        "model": "the_oldest_house:block/soft_carpet/sag_1",
+        "weight": 14
+      },
+      {
+        "model": "the_oldest_house:block/soft_carpet/sag_2",
+        "weight": 1
+      }
+    ],
     "facing=north,lay=dimpled": {
       "model": "the_oldest_house:block/soft_carpet/dimpled"
     },
@@ -16,12 +38,34 @@
     "facing=north,lay=lifted": {
       "model": "the_oldest_house:block/soft_carpet/lifted"
     },
-    "facing=east,lay=flat": {
-      "model": "the_oldest_house:block/soft_carpet/flat"
-    },
-    "facing=east,lay=sag": {
-      "model": "the_oldest_house:block/soft_carpet/sag"
-    },
+    "facing=east,lay=flat": [
+      {
+        "model": "the_oldest_house:block/soft_carpet/flat",
+        "weight": 14
+      },
+      {
+        "model": "the_oldest_house:block/soft_carpet/flat_1",
+        "weight": 14
+      },
+      {
+        "model": "the_oldest_house:block/soft_carpet/flat_2",
+        "weight": 1
+      }
+    ],
+    "facing=east,lay=sag": [
+      {
+        "model": "the_oldest_house:block/soft_carpet/sag",
+        "weight": 14
+      },
+      {
+        "model": "the_oldest_house:block/soft_carpet/sag_1",
+        "weight": 14
+      },
+      {
+        "model": "the_oldest_house:block/soft_carpet/sag_2",
+        "weight": 1
+      }
+    ],
     "facing=east,lay=dimpled": {
       "model": "the_oldest_house:block/soft_carpet/dimpled"
     },
@@ -32,12 +76,34 @@
     "facing=east,lay=lifted": {
       "model": "the_oldest_house:block/soft_carpet/lifted"
     },
-    "facing=south,lay=flat": {
-      "model": "the_oldest_house:block/soft_carpet/flat"
-    },
-    "facing=south,lay=sag": {
-      "model": "the_oldest_house:block/soft_carpet/sag"
-    },
+    "facing=south,lay=flat": [
+      {
+        "model": "the_oldest_house:block/soft_carpet/flat",
+        "weight": 14
+      },
+      {
+        "model": "the_oldest_house:block/soft_carpet/flat_1",
+        "weight": 14
+      },
+      {
+        "model": "the_oldest_house:block/soft_carpet/flat_2",
+        "weight": 1
+      }
+    ],
+    "facing=south,lay=sag": [
+      {
+        "model": "the_oldest_house:block/soft_carpet/sag",
+        "weight": 14
+      },
+      {
+        "model": "the_oldest_house:block/soft_carpet/sag_1",
+        "weight": 14
+      },
+      {
+        "model": "the_oldest_house:block/soft_carpet/sag_2",
+        "weight": 1
+      }
+    ],
     "facing=south,lay=dimpled": {
       "model": "the_oldest_house:block/soft_carpet/dimpled"
     },
@@ -48,12 +114,34 @@
     "facing=south,lay=lifted": {
       "model": "the_oldest_house:block/soft_carpet/lifted"
     },
-    "facing=west,lay=flat": {
-      "model": "the_oldest_house:block/soft_carpet/flat"
-    },
-    "facing=west,lay=sag": {
-      "model": "the_oldest_house:block/soft_carpet/sag"
-    },
+    "facing=west,lay=flat": [
+      {
+        "model": "the_oldest_house:block/soft_carpet/flat",
+        "weight": 14
+      },
+      {
+        "model": "the_oldest_house:block/soft_carpet/flat_1",
+        "weight": 14
+      },
+      {
+        "model": "the_oldest_house:block/soft_carpet/flat_2",
+        "weight": 1
+      }
+    ],
+    "facing=west,lay=sag": [
+      {
+        "model": "the_oldest_house:block/soft_carpet/sag",
+        "weight": 14
+      },
+      {
+        "model": "the_oldest_house:block/soft_carpet/sag_1",
+        "weight": 14
+      },
+      {
+        "model": "the_oldest_house:block/soft_carpet/sag_2",
+        "weight": 1
+      }
+    ],
     "facing=west,lay=dimpled": {
       "model": "the_oldest_house:block/soft_carpet/dimpled"
     },

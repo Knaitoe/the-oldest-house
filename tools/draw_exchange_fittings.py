@@ -138,17 +138,27 @@ def desk_top():
     return im
 
 
-def cork():
+# 0.4.840: what is pinned to the cork in each look, 12 pixels by 8 with bare cork left inside the frame: a cream sheet (w), a yellow slip (y), a gray one (g),
+# a line of writing (i), a drawing pin (p), and the bare cork.
+PINNED = (('wwpww..yypy.', 'wiiww..yiiy.', 'wwwww..yyyy.', 'wiiiw..yiyy.', 'wwwww..yyyy.', 'wiiww.......', 'wwwww..gpggg', '.......ggggg'),
+          ('.gggpg......', '.giiig..wpww', '.ggggg..wiiw', '.giigg..wwww', '.ggggg..wiww', '........wwww', 'yypyy...wiiw', 'yyyyy...wwww'),
+          ('ypyy..wwwpww', 'yiiy..wiiiiw', 'yyyy..wwwwww', '......wiiiww', '......wwwwww', 'gpggg.......', 'giigg...p...', 'ggggg.......'))
+PINNED_INK = {'w': '#ece6d0', 'y': '#eadf9c', 'g': '#dcd8ce', 'p': '#b02a22'}
+
+
+def cork(look=0):
+    """A cork board of shift notes. 0.4.840: the frame had stood in rows 0 and 15 of a board that shows only rows 2 to 13, so that it was cut off above and
+    below and papers ran out over the edge. The whole board is drawn within what shows, in three looks, since two boards hang side by side."""
     im = new(base='#a87a4a', seed=2850, spread=10)
-    frame(im, 0, 0, 16, 16, OAK_DARK)
-    rnd = random.Random(2851)
-    for (x0, y0, x1, y1, paper) in ((2, 2, 7, 8, '#ece6d0'), (8, 3, 14, 7, '#f0e8a8'), (3, 9, 9, 14, '#e8e4dc'), (10, 9, 14, 13, '#ece6d0')):
-        fill(im, x0, y0, x1, y1, paper)
-        for y in range(y0 + 1, y1 - 1, 2):
-            for x in range(x0 + 1, x1 - 1):
-                if rnd.random() < .7:
-                    dot(im, x, y, '#6a6458')
-        dot(im, (x0 + x1) // 2, y0, '#b02a22')
+    fill(im, 0, 0, 16, 2, OAK_DARK); fill(im, 0, 14, 16, 16, OAK_DARK); frame(im, 0, 2, 16, 14, OAK_DARK)
+    rows = PINNED[look]
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c != '.':
+                paper = next((k for k in row[x:] + row[:x][::-1] if k in 'wyg'), 'w')
+                dot(im, x + 2, y + 4, shade(PINNED_INK[paper], -92) if c == 'i' else PINNED_INK[c])
+            elif y and rows[y - 1][x] != '.':
+                dot(im, x + 2, y + 4, '#966a3e')  # the paper's shadow on the cork
     return im
 
 
@@ -158,8 +168,9 @@ def headset():
 
 def textures():
     t = {'oak': oak(), 'jack_0': jack_face(False), 'jack_1': jack_face(True), 'caller_0': caller_face(False), 'caller_1': caller_face(True),
-         'lamps': lamp_field(), 'desk_front': desk_front(), 'desk_top': desk_top(), 'cork': cork(), 'headset': headset(),
+         'lamps': lamp_field(), 'desk_front': desk_front(), 'desk_top': desk_top(), 'headset': headset(),
          'brass': new(base=BRASS, seed=2870, spread=8), 'cord': new(base=CORD, seed=2872, spread=6)}
+    t.update({'cork' + (f'_{look}' if look else ''): cork(look) for look in range(len(PINNED))})
     return {f'block/exchange/{k}.png': v for k, v in t.items()}
 
 
@@ -207,7 +218,9 @@ def fitting_models():
     hook = [element([7, 13, 13], [9, 15, 16], {'all': 'b'})]
     m['hook_0'] = model(hook + headset_els(0), {'b': 'brass', 'h': 'headset'}, 'brass')
     m['hook_1'] = model(hook + headset_els(0) + headset_els(2.5), {'b': 'brass', 'h': 'headset'}, 'brass')
-    m['notes_0'] = model([element([0, 2, 14], [16, 14, 16], {'all': 'o', 'north': 'k'})], {'o': 'oak', 'k': 'cork'}, 'cork')
+    for look in range(len(PINNED)):
+        n = f'_{look}' if look else ''
+        m['notes_0' + n] = model([element([0, 2, 14], [16, 14, 16], {'all': 'o', 'north': 'k'})], {'o': 'oak', 'k': 'cork' + n}, 'cork')
     return m
 
 
@@ -230,6 +243,8 @@ def files():
                 v = {'model': NS + f'block/exchange/{kind}_{drawn}'}
                 if y:
                     v['y'] = y
+                if kind == 'notes':
+                    v = [{**v, 'model': v['model'] + (f'_{look}' if look else '')} for look in range(len(PINNED))]
                 variants[f'facing={facing},kind={kind},stage={stage}'] = v
     out['blockstates/exchange_fitting.json'] = {'variants': variants}
     return out

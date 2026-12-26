@@ -90,15 +90,16 @@ def vent(opened):
 
 
 def sash(opened):
+    # 0.4.840: the edge of its casing had the plaster's own tone and was lost in the wall; it stands off it in a darker line now, with a sill at the foot.
     im = new(base='#e8e4d8', seed=2310, spread=2)
-    frame(im, 0, 0, 16, 16, '#c8c4b8')
+    for x0 in (2, 9):
+        for y0 in (2,) if opened else (2, 9):
+            fill(im, x0, y0, x0 + 5, y0 + 5, '#5a6a7a'); fill(im, x0, y0, x0 + 5, y0 + 1, '#4a5967')
     if opened:
-        fill(im, 2, 9, 14, 15, '#101418')
-        fill(im, 2, 2, 14, 8, '#5a6a7a'); fill(im, 7, 2, 9, 8, '#e8e4d8')
-        fill(im, 1, 7, 15, 9, '#d8d4c8')
-    else:
-        fill(im, 2, 2, 14, 7, '#5a6a7a'); fill(im, 2, 9, 14, 14, '#5a6a7a')
-        fill(im, 7, 2, 9, 14, '#e8e4d8'); fill(im, 1, 7, 15, 9, '#d8d4c8')
+        fill(im, 2, 9, 14, 14, '#101418')
+    fill(im, 1, 7, 15, 9, '#d8d4c8'); fill(im, 1, 8, 15, 9, '#bdb9ab')
+    frame(im, 0, 0, 16, 16, '#a09b8b')
+    fill(im, 0, 14, 16, 15, '#f1eee4'); fill(im, 0, 15, 16, 16, '#8a8576')
     return im
 
 
@@ -111,22 +112,44 @@ def sheet():
 
 
 def curtain():
+    # 0.4.840: pleats two wide with a dark fold between them, straight down the cloth, so that they run on into a curtain hung under or beside it.
     im = new(base='#6a7a5a', seed=2314, spread=3)
-    for x in range(1, 16, 3):
+    for x in range(16):
         for y in range(16):
-            dot(im, x, y, '#5a6a4a')
+            if x % 3 == 0:
+                dot(im, x, y, '#4f5e41')
+            elif x % 3 == 1:
+                dot(im, x, y, shade(im.getpixel((x, y)), 9)[:3])
+    return im
+
+
+def rail():
+    # 0.4.840: the curtain's own rail: dark wood along the upper half of the picture, the brass of its rings along the lower.
+    im = new(base='#4b382a', seed=2326, spread=3)
+    for y in (1, 4, 6):
+        for x in range(16):
+            dot(im, x, y, '#3b2b20')
+    fill(im, 0, 8, 16, 16, '#b8923f')
+    for x in range(16):
+        dot(im, x, 8, '#d9b963'); dot(im, x, 10, '#93712c')
     return im
 
 
 def seam_dust():
+    # 0.4.840: a hairline down either edge with the dust standing off it in uneven bits; one pale dot to every second pixel had read as a row of stitches.
     im = plaster()
-    for y in range(0, 16, 2):
-        dot(im, 0, y, '#e8eade', 220); dot(im, 15, (y + 1) % 16, '#e8eade', 220)
+    for x, inner, bits in ((0, 1, (0, 1, 4, 7, 8, 9, 13)), (15, 14, (2, 3, 6, 10, 11, 14))):
+        for y in range(16):
+            dot(im, x, y, '#e8eade' if y in bits else '#b9bba8')
+        for y in bits[1::3]:
+            dot(im, inner, y, '#dee0d2')
     return im
 
 
 def louvre(opened):
-    im = plaster()
+    # 0.4.840: its wooden casing goes out to the edges of the block. A rim of plaster had stood round it, a pale square wherever the wall is dark paneling.
+    im = new(base='#8a7658', seed=2316, spread=3)
+    frame(im, 0, 0, 16, 16, '#5c4a35')
     fill(im, 2, 2, 14, 14, '#7a6a52')
     for y in range(3, 13, 2):
         fill(im, 3, y, 13, y + 1, '#1a1612' if opened else '#5a4a38')
@@ -156,7 +179,7 @@ def textures():
     out = {f'block/draft/{k}.png': v for k, v in materials().items()}
     t = {'vent_0': vent(False), 'vent_1': vent(True), 'sash_0': sash(True), 'sash_1': sash(False), 'sheet': sheet(), 'curtain': curtain(),
          'seam_dust': seam_dust(), 'louvre_0': louvre(False), 'louvre_1': louvre(True), 'grate': grate(), 'line': line(), 'passage': passage(),
-         'frame': new(base='#c8c4b8', seed=2324, spread=2)}
+         'frame': new(base='#c8c4b8', seed=2324, spread=2), 'rail': rail()}
     out.update({f'block/draft/{k}.png': v for k, v in t.items()})
     return out
 
@@ -206,9 +229,19 @@ def fitting_models():
     fold = sheet_panel(0, 16, 31, 31.5, 7, 9) + sheet_panel(0, 16, 23, 31, 8.5, 9)
     m['sheet_0'] = model(sheet_panel(0, 16, -10, 31, 7, 7.5) + fold, {'s': 'sheet'}, 'sheet')
     m['sheet_1'] = model(sheet_panel(0, 16, 22, 31, 7, 7.5) + sheet_panel(0, 16, 12, 22, 5.5, 6) + sheet_panel(0, 16, 2, 12, 4, 4.5) + sheet_panel(0, 16, -10, 2, 5.5, 6) + fold, {'s': 'sheet'}, 'sheet')
-    # A curtain on its rail before a wall; pulled, it lies flat against the wall behind it.
-    m['curtain_0'] = model([element([1, 0, 12], [15, 16, 14], {'all': 'c'}), element([0, 15, 14], [16, 16, 15], {'all': 'l'})], {'c': 'curtain', 'l': 'line'}, 'curtain')
-    m['curtain_1'] = model([element([1, 0, 15], [15, 16, 15.8], {'all': 'c'}), element([0, 15, 14], [16, 16, 15], {'all': 'l'})], {'c': 'curtain', 'l': 'line'}, 'curtain')
+    # A curtain on its rail before a wall; pulled, it goes back from the rail and lies flat against the wall behind it.
+    # 0.4.840: the rail had been a strip of the washing line inside the cloth. It is one of its own over the cloth, on two arms from the wall, with four rings.
+    def cloth(x0, y0, z0, x1, y1, z1):
+        w, h, d = x1 - x0, y1 - y0, z1 - z0
+        return element([x0, y0, z0], [x1, y1, z1], {'all': 'c'}, {'north': [16 - x1, 16 - y1, 16 - x0, 16 - y0], 'south': [x0, 16 - y1, x1, 16 - y0], 'east': [1, 16 - y1, 1 + d, 16 - y0],
+                                                                  'west': [1, 16 - y1, 1 + d, 16 - y0], 'up': [x0, 1, x1, 1 + d], 'down': [x0, 1, x1, 1 + d]})
+    rod = ([element([0, 15, 12.5], [16, 16, 13.5], {'all': 'r'}, {**{f: [0, 0, 16, 1] for f in ('north', 'south', 'up', 'down')}, **{f: [0, 0, 1, 1] for f in ('east', 'west')}})]
+           + [element([x, 15, 13.5], [x + 1, 16, 16], {f: 'r' for f in ('east', 'west', 'up', 'down')}, {f: [0, 2, 2.5, 3] for f in ('east', 'west')} | {f: [0, 2, 1, 4.5] for f in ('up', 'down')}) for x in (1, 14)]
+           + [element([x, 14, 12], [x + 1, 16.25, 13.75], {'all': 'r'}, {**{f: [x, 8, x + 1, 10.25] for f in ('north', 'south')}, **{f: [x, 8, x + 1.75, 10.25] for f in ('east', 'west')}, **{f: [x, 8, x + 1, 9.75] for f in ('up', 'down')}}) for x in (3, 6, 9, 12)])
+    m['curtain_0'] = model([cloth(1, 0, 13, 15, 15, 14)] + [cloth(x, 0, 12, x + 2, 15, 13) for x in (1, 4, 7, 10, 13)] + rod, {'c': 'curtain', 'r': 'rail'}, 'curtain')
+    # The slanted piece runs into the flat one, so that no gap shows at the crease, and is a hair narrower, so that their sides do not lie in one plane.
+    back = {**cloth(1.02, 8.5, 13, 14.98, 15, 13.5), 'rotation': {'angle': -22.5, 'axis': 'x', 'origin': [8, 15, 13]}}
+    m['curtain_1'] = model([back, cloth(1, 0, 15.3, 15, 10, 15.8)] + rod, {'c': 'curtain', 'r': 'rail'}, 'curtain')
     # The seam: plain, it is the plaster itself; with the air at it, dust lifts off its edges; open, a panel swung back on a dark passage.
     m['seam_0'] = model([element([0, 0, 0], [16, 16, 16], {'all': 'p'})], {'p': 'plaster'}, 'plaster', 'solid')
     m['seam_1'] = model([element([0, 0, 0], [16, 16, 16], {'all': 'p', 'north': 'd'})], {'p': 'plaster', 'd': 'seam_dust'}, 'plaster', 'solid')

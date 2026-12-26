@@ -3,6 +3,10 @@
     "door": "the_oldest_house:block/fire_door/door",
     "glass": "the_oldest_house:block/fire_door/door_glass",
     "kick": "the_oldest_house:block/fire_door/door_kick",
+    "meet_lower": "the_oldest_house:block/fire_door/meet_lower",
+    "meet_upper": "the_oldest_house:block/fire_door/meet_upper",
+    "open_lower": "the_oldest_house:block/fire_door/open_lower",
+    "open_upper": "the_oldest_house:block/fire_door/open_upper",
     "edge": "the_oldest_house:block/fire_door/edge",
     "wedge": "the_oldest_house:block/fire_door/wedge",
     "red": "the_oldest_house:block/fire_door/red",
@@ -25,38 +29,38 @@
       ],
       "faces": {
         "north": {
-          "texture": "#door",
+          "texture": "#meet_upper",
           "uv": [
-            10,
+            9,
             0,
-            16,
+            15,
             16
           ]
         },
         "south": {
-          "texture": "#door",
+          "texture": "#meet_upper",
           "uv": [
+            1,
             0,
-            0,
-            6,
+            7,
             16
           ]
         },
         "east": {
           "texture": "#edge",
           "uv": [
+            8,
             0,
-            0,
-            16,
+            10,
             16
           ]
         },
         "west": {
           "texture": "#edge",
           "uv": [
+            8,
             0,
-            0,
-            16,
+            10,
             16
           ]
         },
@@ -64,18 +68,18 @@
           "texture": "#edge",
           "uv": [
             0,
-            0,
-            16,
-            16
+            12,
+            6,
+            14
           ]
         },
         "down": {
           "texture": "#edge",
           "uv": [
             0,
-            0,
-            16,
-            16
+            12,
+            6,
+            14
           ]
         }
       }
@@ -93,38 +97,38 @@
       ],
       "faces": {
         "north": {
-          "texture": "#door",
+          "texture": "#meet_upper",
           "uv": [
+            1,
             0,
-            0,
-            6,
+            7,
             16
           ]
         },
         "south": {
-          "texture": "#door",
+          "texture": "#meet_upper",
           "uv": [
-            10,
+            9,
             0,
-            16,
+            15,
             16
           ]
         },
         "east": {
           "texture": "#edge",
           "uv": [
+            8,
             0,
-            0,
-            16,
+            10,
             16
           ]
         },
         "west": {
           "texture": "#edge",
           "uv": [
+            8,
             0,
-            0,
-            16,
+            10,
             16
           ]
         },
@@ -132,18 +136,18 @@
           "texture": "#edge",
           "uv": [
             0,
-            0,
-            16,
-            16
+            12,
+            6,
+            14
           ]
         },
         "down": {
           "texture": "#edge",
           "uv": [
             0,
-            0,
-            16,
-            16
+            12,
+            6,
+            14
           ]
         }
       }

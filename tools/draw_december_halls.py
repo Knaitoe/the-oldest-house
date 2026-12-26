@@ -2,12 +2,14 @@
 six printed pictures on the boxes (a lamp, an armchair, a clock, a kettle, a rug, a standard lamp), the cage's two halves as models,
 its states and its name, and the room's one rug, four blocks by four. 0.4.802, the Soft Landing: the carpet, flat, sagging, dimpled, rolled back and lifted. 0.4.803, the Room Above: the
 lath and plaster ceiling, whole and cracked. 0.4.804, the closing fire doors: the doors shut and open, what holds them, the bays,
-and the extinguisher and stacking chair as things to carry. --check verifies
+and the extinguisher and stacking chair as things to carry. 0.4.840: the carpet is an even pile with more than one look, the shut door
+two leaves that meet in the middle, and the small things each show pieces of a picture cut to their size. --check verifies
 everything."""
 from pathlib import Path
 from PIL import Image, ImageDraw
-import argparse, json
+import argparse, json, random
 import flicker
+import looks
 
 ROOT = Path(__file__).resolve().parents[1]; A = ROOT / 'src/main/resources/assets/the_oldest_house'; NS = 'the_oldest_house:'
 PICTURES = ['lamp', 'armchair', 'clock', 'kettle', 'rug', 'standard_lamp']
@@ -54,12 +56,39 @@ def picture(name):
     return im
 
 
-def carpet(dark=False):
-    base, line, fleck = ('#5e2a23', '#4a201b', '#7a3a2e') if not dark else ('#47201b', '#381915', '#5a2b23')
-    im = Image.new('RGBA', (16, 16), base); d = ImageDraw.Draw(im)
-    for y in range(0, 16, 4): d.line((0, y, 15, y), fill=line)
-    for x, y in ((2, 1), (9, 2), (5, 6), (13, 7), (1, 10), (10, 11), (6, 14)): d.point((x, y), fill=fleck)
-    d.rectangle((0, 0, 15, 15), outline=line)
+def carpet(seed, base='#5e2a23', trodden=False):
+    """0.4.840: a low even pile, every second row a shade darker, and here and there a pixel or two of it lying the other way. It was drawn with a frame, bars
+    and flecks at fixed places, and a floor of it read as red boards nailed down."""
+    im = Image.new('RGBA', (16, 16)); rnd = random.Random(seed)
+    for y in range(16):
+        for x in range(16):
+            im.putpixel((x, y), tuple(v + (0 if y % 2 else 4) for v in looks._rgb(base)) + (255,))
+    for _ in range(18):
+        x, y, k = rnd.randrange(16), rnd.randrange(16), rnd.choice((-3, 3))
+        for i in range(rnd.randint(1, 2)):
+            looks.tint(im, (x + i) % 16, y, k, 1)
+    if trodden:   # where feet have pressed the pile down it is a little paler, and that thins out toward the pile that stands
+        for y, row in enumerate(TRODDEN, 2):
+            for x, c in enumerate(row):
+                if c != '.':
+                    looks.tint(im, x, y, '#7c4d43', {'1': .1, '2': .19}[c])
+    return im
+
+
+TRODDEN = ('......11........', '....11111..1....', '..1.112211......', '...11222211.1...', '..1112222211....', '...1122222111...', '.1..1222222111..', '...111222221.1..',
+           '....1112221.1...', '.....111211.....', '..1...1111......', '........1.......')
+
+
+def carpet_roll():
+    """The rolled carpet: in the first four rows and columns the end of the roll, wound, with the hessian showing between two turns of pile; below that its
+    side, the rows of the pile running round it, darker in the last row, where it lies on the floor."""
+    im = Image.new('RGBA', (16, 16)); rnd = random.Random(812)
+    for y in range(16):
+        for x in range(16):
+            im.putpixel((x, y), tuple(v + (0 if x % 2 else 4) + rnd.choice((-2, 0, 0, 0, 2)) - 10 * (y == 15) for v in looks._rgb('#5e2a23')) + (255,))
+    for y, row in enumerate(('rrrr', 'rhhr', 'rdhr', 'rrrh')):
+        for x, c in enumerate(row):
+            im.putpixel((x, y), looks._rgb({'r': '#5a2821', 'h': '#8a7a62', 'd': '#3a1a15'}[c]) + (255,))
     return im
 
 
@@ -126,22 +155,101 @@ def lath():
 DOOR, DOOR_DARK, DOOR_LIGHT, STEEL, GLASS, WIRE = '#6f7d74', '#56625a', '#87958b', '#a3a6a8', '#a9bcc0', '#7d8b8e'
 
 
-def door(glass=False, kick=False):
+def bar(d, x0, x1, ends):
+    """The push bar across a leaf, with the bracket at its end and its shadow under it."""
+    d.line((x0, 1, x1, 1), fill='#c9cccd'); d.line((x0, 2, x1, 2), fill=STEEL); d.line((x0, 3, x1, 3), fill=DOOR_DARK)
+    for x in ends: d.line((x, 1, x, 2), fill='#7c8082')
+
+
+def kick(d, x0, x1):
+    d.rectangle((x0, 11, x1, 15), fill=STEEL); d.line((x0, 11, x1, 11), fill='#c4c7c9'); d.line((x0, 15, x1, 15), fill='#8b8e90')
+
+
+def glass(d, x0, x1):
+    """A wired pane in its frame, the wires two pixels apart."""
+    d.rectangle((x0, 2, x1, 14), fill=GLASS, outline=DOOR_DARK)
+    for y in (5, 8, 11): d.line((x0 + 1, y, x1 - 1, y), fill=WIRE)
+    for x in range(x0 + 3 if x1 - x0 > 5 else x0 + 2, x1 - 1, 3): d.line((x, 3, x, 13), fill=WIRE)
+    d.line((x0 + 1, 3, x1 - 1, 3), fill='#96a9ad')
+
+
+def hinge_side(d, x=0):
+    """The side a leaf hangs by: in the shade of the frame, with a hinge to each half."""
+    d.line((x, 0, x, 15), fill=DOOR_DARK); d.line((x, 5, x, 7), fill=STEEL); d.point((x, 8), fill='#3f4a43')
+
+
+def leaf(half):
+    """0.4.840: the outer block of a shut leaf, hinges on the left. The leaf goes on into the middle block (meet), so nothing ends at the right side of this
+    picture: before, each of the three blocks was a panel with edges and a push bar of its own."""
     im = Image.new('RGBA', (16, 16), DOOR); d = ImageDraw.Draw(im)
-    d.line((0, 0, 0, 15), fill=DOOR_LIGHT); d.line((15, 0, 15, 15), fill=DOOR_DARK)
-    if glass:
-        d.rectangle((4, 3, 11, 13), fill=GLASS, outline=DOOR_DARK)
-        for i in range(5, 13, 3): d.line((5, i, 10, i), fill=WIRE)
-        for i in range(6, 11, 3): d.line((i, 4, i, 12), fill=WIRE)
-    if kick:
-        d.rectangle((0, 11, 15, 15), fill=STEEL); d.line((0, 11, 15, 11), fill='#c4c7c9')
-        d.rectangle((2, 1, 13, 2), fill='#b9bcbd'); d.line((2, 3, 13, 3), fill=DOOR_DARK)
+    if half == 'lower':
+        bar(d, 3, 15, (3,)); kick(d, 2, 15)
+    else:
+        d.line((0, 0, 15, 0), fill=DOOR_DARK); glass(d, 5, 14)
+    hinge_side(d)
+    return im
+
+
+def meet(half):
+    """The middle block, where the two leaves meet: the same from either side, a dark seam with a pale edge to each leaf, the bars ending short of it."""
+    im = Image.new('RGBA', (16, 16), DOOR); d = ImageDraw.Draw(im)
+    if half == 'lower':
+        bar(d, 0, 4, (4,)); bar(d, 11, 15, (11,)); kick(d, 0, 5); kick(d, 10, 15)
+    else:
+        d.line((0, 0, 15, 0), fill=DOOR_DARK)
+    for x in (6, 9): d.line((x, 0, x, 15), fill=DOOR_LIGHT)
+    d.rectangle((7, 0, 8, 15), fill='#38413c')
+    return im
+
+
+def leaf_open(half):
+    """A leaf standing back in the depth of the doorway, nine pixels of it: hinges on the left, everything on it that a shut one has, only narrower."""
+    im = Image.new('RGBA', (16, 16), DOOR); d = ImageDraw.Draw(im)
+    if half == 'lower':
+        bar(d, 2, 6, (2, 6)); kick(d, 1, 7)
+    else:
+        d.line((0, 0, 15, 0), fill=DOOR_DARK); glass(d, 2, 6)
+    d.line((8, 0, 8, 15), fill=DOOR_LIGHT); hinge_side(d)
+    return im
+
+
+def door_edge():
+    """The narrow sides of a leaf: the one it hangs by in the first two columns, plain steel-gray paint in the rest."""
+    im = Image.new('RGBA', (16, 16), DOOR_DARK); d = ImageDraw.Draw(im)
+    d.rectangle((0, 5, 1, 7), fill='#7c8082'); d.line((0, 8, 1, 8), fill='#3f4a43')
     return im
 
 
 def plain(colour, edge=None):
     im = Image.new('RGBA', (16, 16), colour); d = ImageDraw.Draw(im)
     if edge: d.rectangle((0, 0, 15, 15), outline=edge)
+    return im
+
+
+def extinguisher_sheet():
+    """0.4.840: the extinguisher as the item is drawn, unrolled. Five columns and ten rows are its side, lit down the left and dark down the right, with the
+    label round it; beside them its top; then the black valve and lever, and in the last column the hose with its horn."""
+    im = Image.new('RGBA', (16, 16), '#b3231e'); d = ImageDraw.Draw(im)
+    d.rectangle((0, 3, 4, 5), fill='#e8e2d0')
+    d.line((0, 0, 0, 9), fill='#d8463e'); d.line((4, 0, 4, 9), fill='#8a1a16'); d.line((0, 3, 0, 5), fill='#f3efe2'); d.line((4, 3, 4, 5), fill='#bfb69f')
+    d.line((0, 9, 4, 9), fill='#7a1713'); d.rectangle((6, 1, 8, 3), fill='#c7332c'); d.line((0, 10, 4, 10), fill='#c7332c')
+    d.rectangle((10, 0, 14, 15), fill='#2b2622'); d.line((10, 0, 14, 0), fill='#4b443d'); d.point((12, 2), fill='#b9bcbd')
+    d.line((15, 0, 15, 15), fill='#24201e'); d.line((15, 7, 15, 9), fill='#4b443d')
+    return im
+
+
+def chair_sheet():
+    """The chair's blue plastic: twelve by twelve pixels of it are the seat with its front at the top, the last eight rows of them the back upside down; below
+    and beside them its narrow sides."""
+    im = Image.new('RGBA', (16, 16), '#264d73'); d = ImageDraw.Draw(im)
+    d.rectangle((1, 1, 10, 10), fill='#2f5d8a'); d.line((0, 0, 11, 0), fill='#3a6c9c'); d.line((0, 12, 11, 12), fill='#4a7cab')
+    return im
+
+
+def steel_sheet():
+    """Dull steel: a chair's leg with its rubber foot in the first column, the plate of the bracket on the wall with its two screws, and plain metal."""
+    im = Image.new('RGBA', (16, 16), '#8d9192'); d = ImageDraw.Draw(im)
+    d.line((0, 6, 0, 6), fill='#3a3735'); d.rectangle((2, 0, 6, 10), outline='#6f7375'); d.point((4, 1), fill='#4d5153'); d.point((4, 9), fill='#4d5153')
     return im
 
 
@@ -161,16 +269,48 @@ def chair_item():
 
 
 def textures():
-    out = {'block/fire_door/door.png': door(), 'block/fire_door/door_glass.png': door(glass=True), 'block/fire_door/door_kick.png': door(kick=True),
-           'block/fire_door/edge.png': plain(DOOR_DARK), 'block/fire_door/wedge.png': plain('#8a6a45', '#6d5234'), 'block/fire_door/red.png': plain('#b3231e', '#8a1a16'),
-           'block/fire_door/chair.png': plain('#2f5d8a', '#264d73'), 'block/fire_door/steel.png': plain('#8d9192', '#6f7375'),
-           'item/fire_extinguisher.png': extinguisher_item(), 'item/stacking_chair.png': chair_item(),'block/lath_ceiling/plaster.png': plaster(), 'block/lath_ceiling/cracked.png': plaster(True), 'block/lath_ceiling/lath.png': lath(),'block/soft_carpet/carpet.png': carpet(), 'block/soft_carpet/dimpled.png': carpet(True), 'block/soft_carpet/underside.png': underside(),'block/delivery/mesh.png': mesh(), 'block/delivery/card.png': card(), 'block/delivery/wheel.png': wheel(), 'block/delivery/rug.png': rug()}
+    out = {'block/fire_door/door.png': plain(DOOR), 'block/fire_door/door_glass.png': leaf('upper'), 'block/fire_door/door_kick.png': leaf('lower'),
+           'block/fire_door/meet_lower.png': meet('lower'), 'block/fire_door/meet_upper.png': meet('upper'),
+           'block/fire_door/open_lower.png': leaf_open('lower'), 'block/fire_door/open_upper.png': leaf_open('upper'),
+           'block/fire_door/edge.png': door_edge(), 'block/fire_door/wedge.png': plain('#8a6a45', '#6d5234'), 'block/fire_door/red.png': extinguisher_sheet(),
+           'block/fire_door/chair.png': chair_sheet(), 'block/fire_door/steel.png': steel_sheet(),
+           'item/fire_extinguisher.png': extinguisher_item(), 'item/stacking_chair.png': chair_item(),'block/lath_ceiling/plaster.png': plaster(), 'block/lath_ceiling/cracked.png': plaster(True), 'block/lath_ceiling/lath.png': lath(),'block/soft_carpet/carpet.png': carpet(804), 'block/soft_carpet/carpet_1.png': carpet(805), 'block/soft_carpet/carpet_2.png': carpet(806, trodden=True),
+           'block/soft_carpet/roll.png': carpet_roll(), 'block/soft_carpet/dimpled.png': carpet(807, '#43201a'), 'block/soft_carpet/underside.png': underside(),
+           'block/delivery/mesh.png': mesh(), 'block/delivery/card.png': card(), 'block/delivery/wheel.png': wheel(), 'block/delivery/rug.png': rug()}
     for p in PICTURES: out[f'block/delivery/picture_{p}.png'] = picture(p)
     return out
 
 
 def el(a, b, faces):
     return {'from': a, 'to': b, 'faces': {f: {'texture': '#' + t, 'uv': [0, 0, 16, 16]} for f, t in faces.items()}}
+
+
+def cut(a, b, faces):
+    """0.4.840: a piece whose faces each show a part of the picture exactly as large as they are, so that no picture is squeezed onto a small thing. A face is
+    given as its picture, and the part then begins where the piece lies in its block, or as (picture, u, v) with the part's upper left corner; a fourth
+    entry shows the part the other way round, 'x' from right to left or 'y' upside down."""
+    (x0, y0, z0), (x1, y1, z1) = a, b; out = {}
+    lies = {'north': (16 - x1, 16 - y1), 'south': (x0, 16 - y1), 'west': (z0, 16 - y1), 'east': (16 - z1, 16 - y1), 'up': (x0, z0), 'down': (x0, 16 - z1)}
+    for face, t in faces.items():
+        t = (t, *lies[face]) if isinstance(t, str) else t; u, v = t[1:3]; way = t[3] if len(t) > 3 else ''
+        w = z1 - z0 if face in ('east', 'west') else x1 - x0; h = z1 - z0 if face in ('up', 'down') else y1 - y0
+        uv = [u, v, u + w, v + h]
+        out[face] = {'texture': '#' + t[0], 'uv': [uv[2], uv[1], uv[0], uv[3]] if way == 'x' else [uv[0], uv[3], uv[2], uv[1]] if way == 'y' else uv}
+    return {'from': a, 'to': b, 'faces': out}
+
+
+def extinguisher(x, y, z):
+    """The extinguisher five pixels round and thirteen high, its corners cut so that it reads as a cylinder. Seen from the east its hose hangs on the right."""
+    side = lambda u, w: {s: ('red', u + (0 if s in w else 1), 0) for s in SIDES}
+    body = [cut([x, y, z + 1], [x + 5, y + 10, z + 4], {**side(0, ('north', 'south')), 'up': ('red', 5, 1), 'down': ('red', 5, 6)}),
+            cut([x + 1, y, z], [x + 4, y + 10, z + 5], {**side(0, ('east', 'west')), 'up': ('red', 6, 0), 'down': ('red', 6, 5)})]
+    dark = lambda u, v: {s: ('red', u, v) for s in (*SIDES, 'up', 'down')}
+    hose = {s: ('red', 15, 0) for s in (*SIDES, 'up', 'down')}
+    return body + [cut([x + 1, y + 10, z + 1], [x + 4, y + 11, z + 4], {**{s: ('red', 0, 10) for s in SIDES}, 'up': ('red', 6, 1)}),
+                   cut([x + 2, y + 11, z + 1], [x + 3, y + 12, z + 4], {**dark(10, 3), 'east': ('red', 11, 2), 'west': ('red', 11, 2)}),
+                   cut([x + 2, y + 12, z + 1], [x + 3, y + 13, z + 5], {**dark(10, 3), 'east': ('red', 10, 0), 'west': ('red', 10, 0)}),
+                   cut([x + 2, y + 11, z], [x + 4, y + 12, z + 1], {**dark(10, 3)}),
+                   cut([x + 4, y + 2, z], [x + 5, y + 12, z + 1], hose)]
 
 
 SIDES = ('north', 'south', 'east', 'west')
@@ -190,69 +330,75 @@ def models():
         upper = [shell(14), el([1, 13.9, 1], [15, 14, 15], {'up': 'mesh', 'down': 'mesh'}),
                  el([2, 0, 2], [14, 12, 14], {'north': 'picture', 'south': 'card', 'east': 'card', 'west': 'card', 'up': 'card'})]
         out[f'models/block/delivery/cage_upper_{p}.json'] = {'render_type': 'minecraft:cutout', 'textures': t, 'elements': upper}
-    ct = {'carpet': NS + 'block/soft_carpet/carpet', 'under': NS + 'block/soft_carpet/underside', 'particle': NS + 'block/soft_carpet/carpet'}
-    dt = dict(ct); dt['carpet'] = NS + 'block/soft_carpet/dimpled'
-    flat = lambda y0, y1: el([0, y0, 0], [16, y1, 16], {**{s: 'carpet' for s in SIDES}, 'up': 'carpet', 'down': 'under'})
-    out['models/block/soft_carpet/flat.json'] = {'textures': ct, 'elements': [flat(15, 16)]}
-    out['models/block/soft_carpet/sag.json'] = {'textures': ct, 'elements': [flat(14, 15)]}
-    out['models/block/soft_carpet/dimpled.json'] = {'textures': dt, 'elements': [flat(14, 15)]}
-    # Rolled back to the west wall: a roll along the wall, its row's floor left bare.
-    out['models/block/soft_carpet/rolled.json'] = {'textures': ct, 'elements': [
-        el([0, 15, 0], [4, 19, 16], {**{s: 'carpet' for s in SIDES}, 'up': 'carpet', 'down': 'under'})]}
-    out['models/block/soft_carpet/lifted.json'] = {'textures': ct, 'elements': []}
+    ct = lambda name: {'carpet': NS + 'block/soft_carpet/' + name, 'under': NS + 'block/soft_carpet/underside', 'particle': NS + 'block/soft_carpet/' + name}
+    flat = lambda y0, y1: cut([0, y0, 0], [16, y1, 16], {**{s: ('carpet', 0, 0) for s in SIDES}, 'up': 'carpet', 'down': 'under'})
+    for n in ('', '_1', '_2'):
+        out[f'models/block/soft_carpet/flat{n}.json'] = {'textures': ct('carpet' + n), 'elements': [flat(15, 16)]}
+        out[f'models/block/soft_carpet/sag{n}.json'] = {'textures': ct('carpet' + n), 'elements': [flat(14, 15)]}
+    out['models/block/soft_carpet/dimpled.json'] = {'textures': ct('dimpled'), 'elements': [flat(14, 15)]}
+    # Rolled back to the west wall: a roll along the wall, its row's floor left bare. 0.4.840: its corners are cut and its ends show how it is wound.
+    roll = [cut([0, 16, 0], [4, 18, 16], {'north': ('roll', 0, 1, 'x'), 'south': ('roll', 0, 1), 'east': ('roll', 0, 14), 'west': ('roll', 0, 14), 'up': 'carpet', 'down': 'carpet'}),
+            cut([1, 15, 0], [3, 19, 16], {'north': ('roll', 1, 0, 'x'), 'south': ('roll', 1, 0), 'east': ('roll', 0, 6), 'west': ('roll', 0, 6), 'up': 'carpet', 'down': 'under'})]
+    out['models/block/soft_carpet/rolled.json'] = {'textures': {**ct('carpet'), 'roll': NS + 'block/soft_carpet/roll'}, 'elements': roll}
+    out['models/block/soft_carpet/lifted.json'] = {'textures': ct('carpet'), 'elements': []}
     for crack in (False, True):
         t = {'down': NS + 'block/lath_ceiling/' + ('cracked' if crack else 'plaster'), 'lath': NS + 'block/lath_ceiling/lath',
              'particle': NS + 'block/lath_ceiling/plaster'}
         out[f'models/block/lath_ceiling/{"cracked" if crack else "whole"}.json'] = {'textures': t, 'elements': [
             el([0, 0, 0], [16, 16, 16], {**{s: 'lath' for s in SIDES}, 'up': 'lath', 'down': 'down'})]}
     ft = {'door': NS + 'block/fire_door/door', 'glass': NS + 'block/fire_door/door_glass', 'kick': NS + 'block/fire_door/door_kick',
+          'meet_lower': NS + 'block/fire_door/meet_lower', 'meet_upper': NS + 'block/fire_door/meet_upper',
+          'open_lower': NS + 'block/fire_door/open_lower', 'open_upper': NS + 'block/fire_door/open_upper',
           'edge': NS + 'block/fire_door/edge', 'wedge': NS + 'block/fire_door/wedge', 'red': NS + 'block/fire_door/red',
           'chair': NS + 'block/fire_door/chair', 'steel': NS + 'block/fire_door/steel', 'card': NS + 'block/delivery/card', 'particle': NS + 'block/fire_door/door'}
-    E = {s: 'edge' for s in SIDES}
-    for name, face in (('shut_lower', 'kick'), ('shut_upper', 'door'), ('shut_glass', 'glass')):
-        out[f'models/block/fire_door/{name}.json'] = {'textures': ft, 'elements': [el([0, 0, 7], [16, 16, 9], {**E, 'north': face, 'south': face, 'up': 'edge', 'down': 'edge'})]}
-    for side, (x0, x1), inner in (('west', (0, 2), 'east'), ('east', (14, 16), 'west')):
-        for half, face in (('lower', 'kick'), ('upper', 'glass')):
+    E = {**{s: ('edge', 8, 0) for s in SIDES}, 'up': ('edge', 0, 12), 'down': ('edge', 0, 12)}
+    # 0.4.840: two leaves that meet in the middle of the middle block. The outer block is drawn for the west, hinges on the left as a reader from the south sees
+    # it and on the right from the north; turned about it is the east one.
+    for name, face in (('shut_lower', 'kick'), ('shut_glass', 'glass')):
+        out[f'models/block/fire_door/{name}.json'] = {'textures': ft, 'elements': [cut([0, 0, 7], [16, 16, 9], {**E, 'south': (face, 0, 0), 'north': (face, 0, 0, 'x')})]}
+    for name, face in (('shut_middle', 'meet_lower'), ('shut_upper', 'meet_upper')):
+        out[f'models/block/fire_door/{name}.json'] = {'textures': ft, 'elements': [cut([0, 0, 7], [16, 16, 9], {**E, 'south': (face, 0, 0), 'north': (face, 0, 0)})]}
+    for side, (x0, x1), inner, outer, way in (('west', (0, 2), 'east', 'west', ''), ('east', (14, 16), 'west', 'east', 'x')):
+        for half in ('lower', 'upper'):
             out[f'models/block/fire_door/open_{side}_{half}.json'] = {'textures': ft, 'elements': [
-                el([x0, 0, 0], [x1, 16, 9], {**E, inner: face, 'west' if inner == 'east' else 'east': 'door', 'up': 'edge', 'down': 'edge'})]}
+                cut([x0, 0, 0], [x1, 16, 9], {**E, inner: ('open_' + half, 0, 0, way), outer: 'door', 'south': ('edge', 0, 0)})]}
     out['models/block/fire_door/open_mid.json'] = {'textures': ft, 'elements': []}
     out['models/block/fire_door/held_wedge.json'] = {'textures': ft, 'elements': [el([5, 0, 6], [11, 2, 11], {**{s: 'wedge' for s in SIDES}, 'up': 'wedge', 'down': 'wedge'})]}
-    out['models/block/fire_door/held_extinguisher.json'] = {'textures': ft, 'elements': [
-        el([5, 0, 5], [11, 11, 11], {**{s: 'red' for s in SIDES}, 'up': 'red', 'down': 'red'}),
-        el([7, 11, 7], [9, 13, 9], {**{s: 'edge' for s in SIDES}, 'up': 'edge'})]}
-    chair = [el([2, 7, 2], [14, 8, 14], {**{s: 'chair' for s in SIDES}, 'up': 'chair', 'down': 'chair'}),
-             el([2, 8, 12], [14, 16, 13], {**{s: 'chair' for s in SIDES}, 'up': 'chair', 'down': 'chair'})]
-    for x, z in ((2, 2), (13, 2), (2, 13), (13, 13)):
-        chair.append(el([x, 0, z], [x + 1, 7, z + 1], {**{s: 'steel' for s in SIDES}, 'down': 'steel'}))
-    out['models/block/fire_door/held_chair.json'] = {'textures': ft, 'elements': chair}
-    # Match the four-pixel slit in FireDoorBlock. Keep the grain aligned at the edges.
-    for half, face in [('lower', 'kick'), ('upper', 'door')]:
-        pieces = []
-        for left, right in [(0, 6), (10, 16)]:
-            part = el([left, 0, 7], [right, 16, 9], {**E, 'north': face, 'south': face, 'up': 'edge', 'down': 'edge'})
-            part['faces']['north']['uv'] = [16-right, 0, 16-left, 16]
-            part['faces']['south']['uv'] = [left, 0, right, 16]
-            pieces.append(part)
-        out[f'models/block/fire_door/ajar_{half}.json'] = {'textures': ft, 'elements': pieces}
+    out['models/block/fire_door/held_extinguisher.json'] = {'textures': ft, 'elements': extinguisher(5, 0, 5)}
+
+    def seated(z, deep, top):
+        """The chair with its back to the south, its seat from `z` for `deep` pixels: 0.4.840, each face a part of the picture as large as it is."""
+        back = z + deep - 2 if top == 16 else z + deep - 1
+        parts = [cut([2, 7, z], [14, 8, z + deep], {'north': ('chair', 0, 12), 'south': ('chair', 0, 13), 'east': ('chair', 0, 13), 'west': ('chair', 0, 13),
+                                                    'up': ('chair', 0, 0), 'down': ('chair', 0, 12 - deep, 'y')}),
+                 cut([2, 8, back], [14, top, back + 1], {'north': ('chair', 0, 20 - top, 'y'), 'south': ('chair', 0, 20 - top, 'y'), 'east': ('chair', 13, 0),
+                                                         'west': ('chair', 13, 0), 'up': ('chair', 0, 12)})]
+        for x in (2, 13):
+            for at in ((z, z + deep - 1) if top == 16 else (z, z + deep - 1)):
+                parts.append(cut([x, 0, at], [x + 1, 7, at + 1], {**{s: ('steel', 0, 0) for s in SIDES}, 'down': ('steel', 0, 6)}))
+        return parts
+
+    seat = seated(2, 12, 16)
+    out['models/block/fire_door/held_chair.json'] = {'textures': ft, 'elements': seat}
+    # Match the four-pixel slit in FireDoorBlock: each leaf has moved a pixel back, so its pale edge stands at the slit.
+    for half in ('lower', 'upper'):
+        out[f'models/block/fire_door/ajar_{half}.json'] = {'textures': ft, 'elements': [
+            cut([left, 0, 7], [right, 16, 9], {**E, 'south': ('meet_' + half, u, 0), 'north': ('meet_' + half, 10 - u, 0)}) for left, right, u in ((0, 6, 1), (10, 16, 9))]}
     # The chair rests against the north side. Leave the entry face unobstructed.
-    def solid(a, b, tex):
-        return el(a, b, {s: tex for s in (*SIDES, 'up', 'down')})
-    bar = [solid([1, 14, 5.9], [15, 15, 7], 'steel'), solid([2, 7, -5], [14, 8, 6], 'chair'),
-           solid([2, 8, 5], [14, 14, 6], 'chair')]
-    for x in (2, 13):
-        for z in (-5, 5):
-            bar.append(solid([x, 0, z], [x+1, 7, z+1], 'steel'))
-    out['models/block/fire_door/barred.json'] = {'textures': ft, 'elements': out['models/block/fire_door/shut_lower.json']['elements'] + bar}
-    out['models/block/fire_door/store_chair.json'] = {'textures': ft, 'elements': chair}
+    rail = cut([1, 14, 5.9], [15, 15, 7], {s: ('steel', *at) for s, at in {'north': (1, 12), 'south': (1, 12), 'east': (8, 0), 'west': (8, 0), 'up': (1, 12), 'down': (1, 12)}.items()})
+    out['models/block/fire_door/barred.json'] = {'textures': ft, 'elements': out['models/block/fire_door/shut_middle.json']['elements'] + [rail] + seated(-5, 11, 14)}
+    out['models/block/fire_door/store_chair.json'] = {'textures': ft, 'elements': seat}
     out['models/block/fire_door/store_box.json'] = {'textures': ft, 'elements': [
         el([3, 0, 3], [13, 5, 13], {**{s: 'card' for s in SIDES}, 'up': 'card', 'down': 'card'}),
         el([4, 5, 5], [7, 6, 11], {**{s: 'wedge' for s in SIDES}, 'up': 'wedge'}), el([8, 5, 5], [11, 6, 11], {**{s: 'wedge' for s in SIDES}, 'up': 'wedge'})]}
     out['models/block/fire_door/store_box_empty.json'] = {'textures': ft, 'elements': [
         el([3, 0, 3], [13, 5, 13], {**{s: 'card' for s in SIDES}, 'up': 'card', 'down': 'card'})]}
-    bracket = el([0, 4, 6], [1, 12, 10], {**{s: 'steel' for s in SIDES}, 'up': 'steel', 'down': 'steel'})
-    out['models/block/fire_door/store_extinguisher.json'] = {'textures': ft, 'elements': [bracket,
-        el([1, 2, 5], [6, 13, 10], {**{s: 'red' for s in SIDES}, 'up': 'red', 'down': 'red'}), el([3, 13, 7], [5, 15, 9], {**{s: 'edge' for s in SIDES}, 'up': 'edge'})]}
-    out['models/block/fire_door/store_bracket.json'] = {'textures': ft, 'elements': [bracket]}
+    # The bracket: a plate on the wall that shows above the extinguisher's shoulders, and an arm to either side of it.
+    bracket = [cut([0, 3, 5], [1, 14, 10], {**{s: ('steel', 8, 0) for s in SIDES}, 'east': ('steel', 2, 0), 'up': ('steel', 8, 0), 'down': ('steel', 8, 0)})]
+    for z in (5, 9):
+        bracket.append(cut([1, 8, z], [2, 10, z + 1], {s: ('steel', 8, 0) for s in ('north', 'south', 'east', 'up', 'down')}))
+    out['models/block/fire_door/store_extinguisher.json'] = {'textures': ft, 'elements': bracket + extinguisher(1, 2, 5)}
+    out['models/block/fire_door/store_bracket.json'] = {'textures': ft, 'elements': bracket}
     out['models/block/fire_door/store_none.json'] = {'textures': ft, 'elements': []}
     for item in ('fire_extinguisher', 'stacking_chair'):
         out[f'models/item/{item}.json'] = {'parent': 'minecraft:item/generated', 'textures': {'layer0': NS + 'item/' + item}}
@@ -292,6 +438,8 @@ def files():
         for lay in LAYS:
             v = {'model': NS + 'block/soft_carpet/' + lay}
             if lay == 'rolled' and roll_y[facing]: v['y'] = roll_y[facing]
+            # 0.4.840: the carpet that lies has three looks, one of them trodden and rare; a tile that gives underfoot keeps the look it had.
+            if lay in ('flat', 'sag'): v = [{'model': v['model'] + n, 'weight': often} for n, often in (('', 14), ('_1', 14), ('_2', 1))]
             carpet_variants[f'facing={facing},lay={lay}'] = v
     out['blockstates/soft_carpet.json'] = {'variants': carpet_variants}
     out['blockstates/lath_ceiling.json'] = {'variants': {'cracked=false': {'model': NS + 'block/lath_ceiling/whole'},
@@ -302,7 +450,7 @@ def files():
             for opened in ('false', 'true'):
                 for wedge in ('none', 'wedge', 'extinguisher', 'chair'):
                     if opened == 'false':
-                        m = 'shut_lower' if half == 'lower' else 'shut_upper' if col == 'mid' else 'shut_glass'
+                        m = ('shut_middle' if half == 'lower' else 'shut_upper') if col == 'mid' else 'shut_lower' if half == 'lower' else 'shut_glass'
                     elif col == 'mid':
                         m = 'held_' + wedge if half == 'lower' and wedge != 'none' else 'open_mid'
                     else:
@@ -313,14 +461,15 @@ def files():
                             m = 'barred'
                         doors['ajar=true,' + key] = {'model': NS + 'block/fire_door/ajar_' + half}
                         key = 'ajar=false,' + key
-                    doors[key] = {'model': NS + 'block/fire_door/' + m}
+                    doors[key] = {'model': NS + 'block/fire_door/' + m, **({'y': 180} if opened == 'false' and col == 'east' else {})}
     out['blockstates/fire_door.json'] = {'variants': doors}
     stores = {}
     for kind in ('box', 'extinguisher', 'chair'):
         for left in range(3):
             m = {'box': 'store_box' if left else 'store_box_empty', 'extinguisher': 'store_extinguisher' if left else 'store_bracket',
                  'chair': 'store_chair' if left else 'store_none'}[kind]
-            stores[f'kind={kind},left={left}'] = {'model': NS + 'block/fire_door/' + m}
+            # 0.4.840: the chair stands with its back to the bay's rear wall, which is to the west.
+            stores[f'kind={kind},left={left}'] = {'model': NS + 'block/fire_door/' + m, **({'y': 90} if m == 'store_chair' else {})}
     out['blockstates/wedge_store.json'] = {'variants': stores}
     return out
 

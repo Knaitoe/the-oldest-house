@@ -53,7 +53,8 @@ public final class HotelRoomPlaqueRenderer implements BlockEntityRenderer<HotelR
         poseStack.mulPose(Axis.YP.rotationDegrees(rotation));
         // The base model faces south and sits against the north wall edge.
         poseStack.translate(0.0D, 0.0D, -0.40525D);
-        float scale=Math.min(.020F,.64F/font.width(text));
+        // Three pixels high in the plate's plain field of four (tools/draw_hotel_plaque.py).
+        float scale=Math.min(.015F,.64F/font.width(text));
         poseStack.scale(scale,-scale,scale);
 
         float width = font.width(text);

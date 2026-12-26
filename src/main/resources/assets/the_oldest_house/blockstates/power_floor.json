@@ -1,7 +1,82 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/power_floor"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/power_floor",
+        "weight": 18
+      },
+      {
+        "model": "the_oldest_house:block/power_floor",
+        "y": 90,
+        "weight": 18
+      },
+      {
+        "model": "the_oldest_house:block/power_floor",
+        "y": 180,
+        "weight": 18
+      },
+      {
+        "model": "the_oldest_house:block/power_floor",
+        "y": 270,
+        "weight": 18
+      },
+      {
+        "model": "the_oldest_house:block/power_floor_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/power_floor_1",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/power_floor_1",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/power_floor_1",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/power_floor_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/power_floor_2",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/power_floor_2",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/power_floor_2",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/power_floor_3",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/power_floor_3",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/power_floor_3",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/power_floor_3",
+        "y": 270,
+        "weight": 1
+      }
+    ]
   }
 }

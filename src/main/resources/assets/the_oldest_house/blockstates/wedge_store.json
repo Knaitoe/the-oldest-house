@@ -22,10 +22,12 @@
       "model": "the_oldest_house:block/fire_door/store_none"
     },
     "kind=chair,left=1": {
-      "model": "the_oldest_house:block/fire_door/store_chair"
+      "model": "the_oldest_house:block/fire_door/store_chair",
+      "y": 90
     },
     "kind=chair,left=2": {
-      "model": "the_oldest_house:block/fire_door/store_chair"
+      "model": "the_oldest_house:block/fire_door/store_chair",
+      "y": 90
     }
   }
 }

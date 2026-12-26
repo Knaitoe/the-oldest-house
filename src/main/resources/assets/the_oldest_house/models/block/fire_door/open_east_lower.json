@@ -3,6 +3,10 @@
     "door": "the_oldest_house:block/fire_door/door",
     "glass": "the_oldest_house:block/fire_door/door_glass",
     "kick": "the_oldest_house:block/fire_door/door_kick",
+    "meet_lower": "the_oldest_house:block/fire_door/meet_lower",
+    "meet_upper": "the_oldest_house:block/fire_door/meet_upper",
+    "open_lower": "the_oldest_house:block/fire_door/open_lower",
+    "open_upper": "the_oldest_house:block/fire_door/open_upper",
     "edge": "the_oldest_house:block/fire_door/edge",
     "wedge": "the_oldest_house:block/fire_door/wedge",
     "red": "the_oldest_house:block/fire_door/red",
@@ -27,9 +31,9 @@
         "north": {
           "texture": "#edge",
           "uv": [
+            8,
             0,
-            0,
-            16,
+            10,
             16
           ]
         },
@@ -38,25 +42,25 @@
           "uv": [
             0,
             0,
-            16,
+            2,
             16
           ]
         },
         "east": {
           "texture": "#door",
           "uv": [
-            0,
+            7,
             0,
             16,
             16
           ]
         },
         "west": {
-          "texture": "#kick",
+          "texture": "#open_lower",
           "uv": [
+            9,
             0,
             0,
-            16,
             16
           ]
         },
@@ -65,8 +69,8 @@
           "uv": [
             0,
             0,
-            16,
-            16
+            2,
+            9
           ]
         },
         "down": {
@@ -74,8 +78,8 @@
           "uv": [
             0,
             0,
-            16,
-            16
+            2,
+            9
           ]
         }
       }

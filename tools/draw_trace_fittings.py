@@ -3,14 +3,15 @@
 Draws, in native Minecraft pixels from fixed seeds: four materials (grey unpolished boards, faded sprigged paper, dark panelling,
 stained plaster) and every fitting of the trace_fitting block, its models facing north and turned by its facing: dust clean, walked
 through (a pair of shoe prints pointing the way the reader went), a second set of bare prints, both, and scored where a chair was
-dragged; the loose chair; a small table; furniture under a dust sheet; a coat hook with the wedge on it; a door closer's arm. And the
-wedge itself, as an item. 0.4.234: grit over a stone floor (polished andesite), the same five stages, for the grit gallery in the stone
-depths. Writes the models, the block states and the names. --check verifies everything.
+dragged; the loose chair, on a bare floor, in dust and in grit; a small table; furniture under a dust sheet; a coat hook with the wedge
+on it; a door closer with its folded arm. And the wedge itself, as an item. 0.4.234: grit over a stone floor (polished andesite), the same
+five stages, for the grit gallery in the stone depths. Writes the models, the block states and the names. --check verifies everything.
 """
 from pathlib import Path
 import argparse
 import json
 import flicker
+import looks
 import random
 from PIL import Image
 
@@ -52,6 +53,17 @@ def dot(im, x, y, colour, a=255):
         im.putpixel((x, y), shade(colour, 0, a))
 
 
+def put(im, x0, y0, rows, tones):
+    # A small thing set down pixel by pixel: every letter of `rows` is a tone out of `tones` (a color, or a number that only darkens or
+    # lightens what is there), and a point leaves the picture as it is.
+    for v, row in enumerate(rows):
+        for u, c in enumerate(row):
+            if c != '.':
+                k = tones[c]
+                dot(im, x0 + u, y0 + v, shade(im.getpixel((x0 + u, y0 + v)), k)[:3] if isinstance(k, int) else k)
+    return im
+
+
 # ------------------------------------------------------------------ materials
 def boards():
     im = new(base='#6f6a62', seed=2311, spread=5)
@@ -90,12 +102,11 @@ def panel():
     return im
 
 
-def plaster():
+def plaster(look=0):
+    # Bare plaster, troweled smooth. In further looks an old damp spot has dried in it.
     im = new(base='#c2bcae', seed=2317, spread=3)
-    rnd = random.Random(2318)
-    for _ in range(9):
-        x, y = rnd.randrange(16), rnd.randrange(16)
-        dot(im, x, y, '#ab9f84'); dot(im, (x + 1) % 16, y, '#b3a88e')
+    if look:
+        im = looks.spot(im, ((8, 8), (7, 8))[look - 1], (5, 3.6)[look - 1], 2319 + look, '#a4987d', .34, rim=True)
     return im
 
 
@@ -110,22 +121,36 @@ GRIT = '#a3a199'
 STONE = '#7e807f'
 
 
-def dust(seed=2321):
-    im = new(base=DUST, seed=seed, spread=4)
-    rnd = random.Random(seed + 1)
-    for _ in range(14):
-        dot(im, rnd.randrange(16), rnd.randrange(16), '#b4aea2')
+def grains(im, seed, tones):
+    # One grain to every square of four pixels by four, somewhere inside it, so that they lie evenly and none stands out.
+    rnd = random.Random(seed)
+    for y in range(0, 16, 4):
+        for x in range(0, 16, 4):
+            looks.tint(im, x + rnd.randrange(4), y + rnd.randrange(4), tones[rnd.randrange(len(tones))], 1)
     return im
 
 
-def grit(seed=2361):
+# 0.4.840: what lies in the dust and in the grit here and there, each in a further look: two drifts and some crumbs of plaster; a few chips, a spill of dark
+# grains, a flake of the vault. The same pale specks had come back in every block, and a floor of dust looked printed. Nothing in the dust is darker than the
+# dust itself but the prints, so that nothing is taken for one.
+DRIFTS = ((), ((3, 5, ('...aa.....', '.aaaaab...', 'aaaabaaaab', '..baaaab..', '....ab....')),), ((3, 3, ('p.....', '......', '...pp.', '......')), (8, 9, ('..p.', '....', 'pb..'))),
+          ((2, 8, ('.......bab.', '...aaaaaaab', 'baaaab.....', '.ba........')),))
+CHIPS = ((), ((3, 4, ('pp......', '........', '.....p..', '........', '..p.....', '......qp', '......p.')),), ((4, 5, ('.d......', '...d..d.', '........', 'd...d..d', '..d.....', '.....d..')),),
+         ((5, 6, ('.qpp.', 'qppqp', '.pqq.')),))
+
+
+def dust(seed=2321, look=0):
+    im = grains(new(base=DUST, seed=seed, spread=3), seed + 1, (-6, -4, 5, 7))
+    for x, y, rows in DRIFTS[look]:
+        put(im, x, y, rows, {'a': 8, 'b': 5, 'p': '#b8b2a6'})
+    return im
+
+
+def grit(seed=2361, look=0):
     """Grit shed from a stone vault: grey, coarser than dust, with darker grains and a few pale chips."""
-    im = new(base=GRIT, seed=seed, spread=5)
-    rnd = random.Random(seed + 1)
-    for _ in range(12):
-        dot(im, rnd.randrange(16), rnd.randrange(16), '#8e8c86')
-    for _ in range(8):
-        dot(im, rnd.randrange(16), rnd.randrange(16), '#b7b5ad')
+    im = grains(grains(new(base=GRIT, seed=seed, spread=4), seed + 1, (-13, -10, 9)), seed + 2, (-11, 8, 10))
+    for x, y, rows in CHIPS[look]:
+        put(im, x, y, rows, {'p': '#b9b7af', 'q': '#aeaca4', 'd': '#8a8882'})
     return im
 
 
@@ -204,6 +229,18 @@ def metal():
     return new(base='#55585a', seed=2347, spread=4)
 
 
+def closer():
+    # 0.4.840: a door closer in cast metal: its front seven by three with the seam of its end cap and one screw cap, its ends three by three, its top and its
+    # underside, and at the foot of the picture the plain bar its arm is made of.
+    im = new(base='#5c6062', seed=2381, spread=3); tones = {'l': '#7c8082', 'd': '#45494b', 's': '#a4a8aa', 'k': '#3c4042'}
+    put(im, 0, 0, ('lllllll', '.d...s.', 'kkkkkkk'), tones); put(im, 8, 0, ('lll', '...', 'kkk'), tones)
+    put(im, 0, 3, ('.....d.', '.....d.', 'llllldl'), tones); put(im, 8, 3, ('kkkkkkk',) * 3, tones)
+    fill(im, 0, 8, 16, 16, '#83878a')
+    for y in range(8, 16):
+        dot(im, 5, y, '#6a6e70')
+    return im
+
+
 def china():
     """0.4.659: the familiar kitchen's plain china. A plate seen from above in the top left five pixels, round at that size (its
     four corners empty, so the table shows round it): a rim round a well, the well a shade lower toward its far side; the plate's
@@ -257,8 +294,9 @@ def textures():
     t = {'dust_0': dust(), 'dust_1': prints(), 'dust_2': other(), 'dust_3': both(), 'dust_4': dragged(),
          'grit_0': grit(), 'grit_1': prints(grit, STONE), 'grit_2': other(grit, '#888a89'), 'grit_3': both(grit, STONE, '#888a89'),
          'grit_4': dragged(grit, ('#8b8d8c', '#7e807f')),
+         **{f'dust_0_{v}': dust(look=v) for v in (1, 2, 3)}, **{f'grit_0_{v}': grit(look=v) for v in (1, 2, 3)},
          'chair': wood(), 'table': wood('#6a4a30', 2349), 'table_top': wood('#74543a', 2351), 'sheet': sheet(), 'sheet_top': sheet_top(),
-         'brass': brass(), 'metal': metal(), 'wedge_side': wedge_side(), 'china': china()}
+         'brass': brass(), 'metal': metal(), 'closer': closer(), 'wedge_side': wedge_side(), 'china': china()}
     out.update({f'block/trace/{k}.png': v for k, v in t.items()})
     out['item/door_wedge.png'] = wedge_item()
     return out
@@ -276,6 +314,16 @@ def element(lo, hi, textures, uv=None):
     return {'from': lo, 'to': hi, 'faces': faces}
 
 
+def upright(lo, hi, name, u, v):
+    # 0.4.840: a leg or a post: its picture stands on end, so that the grain runs up it, and each face shows as much of it as the face is large.
+    x, y, z = (b - a for a, b in zip(lo, hi))
+    e = element(lo, hi, {'all': name}, {'north': [u, v, u + y, v + x], 'south': [u, v, u + y, v + x], 'east': [u, v, u + y, v + z], 'west': [u, v, u + y, v + z],
+                                        'up': [u, v, u + x, v + z], 'down': [u, v, u + x, v + z]})
+    for f in ('north', 'south', 'east', 'west'):
+        e['faces'][f]['rotation'] = 90
+    return e
+
+
 def model(elements, textures, particle, render='cutout'):
     return {'ambientocclusion': False, 'render_type': 'minecraft:' + render, 'textures': {**{k: P + v for k, v in textures.items()}, 'particle': P + particle}, 'elements': elements}
 
@@ -286,15 +334,19 @@ def fitting_models():
     for stage in range(5):
         m[f'dust_{stage}'] = model([element([0, 0, 0], [16, 0.25, 16], {'all': 'd'})], {'d': f'dust_{stage}'}, f'dust_{stage}')
         m[f'grit_{stage}'] = model([element([0, 0, 0], [16, 0.25, 16], {'all': 'd'})], {'d': f'grit_{stage}'}, f'grit_{stage}')
-    # The loose chair: four legs, a seat, a back of two posts and a rail, the sitter facing north.
-    legs = [element([x, 0, z], [x + 2, 8, z + 2], {'all': 'w'}) for x in (2, 12) for z in (2, 12)]
-    # The back's posts rise above the block: their sides are mapped onto the texture's top eleven rows, not off it (0.4.240).
-    def post(x):
-        return element([x, 10, 12], [x + 2, 21, 14], {'all': 'w'}, {'north': [14 - x, 0, 16 - x, 11], 'south': [x, 0, x + 2, 11], 'east': [2, 0, 4, 11], 'west': [12, 0, 14, 11]})
-    m['chair_0'] = model(legs + [element([2, 8, 2], [14, 10, 14], {'all': 'w'}),
-                                post(2), post(12),
-                                element([4, 15, 12.5], [12, 20, 13.5], {'all': 'w'}, {'north': [4, 1, 12, 6], 'south': [4, 1, 12, 6], 'east': [12.5, 1, 13.5, 6], 'west': [12.5, 1, 13.5, 6]})],
-                         {'w': 'chair'}, 'chair')
+    for name in (f'{k}_0_{v}' for k in ('dust', 'grit') for v in (1, 2, 3)):
+        m[name] = model([element([0, 0, 0], [16, 0.25, 16], {'all': 'd'})], {'d': name}, name)
+    # The loose chair: four legs, a seat, a back of two posts and a rail, the sitter facing north. The posts rise above the block.
+    chair = ([upright([x, 0, z], [x + 2, 8, z + 2], 'w', 3, 3) for x in (2, 12) for z in (2, 12)] + [element([2, 8, 2], [14, 10, 14], {'all': 'w'})]
+             + [upright([x, 10, 12], [x + 2, 21, 14], 'w', 1, 8) for x in (2, 12)]
+             + [element([4, 15, 12.5], [12, 20, 13.5], {'all': 'w'}, {'north': [4, 1, 12, 6], 'south': [4, 1, 12, 6], 'east': [12.5, 1, 13.5, 6], 'west': [12.5, 1, 13.5, 6]})])
+    m['chair_0'] = model(chair, {'w': 'chair'}, 'chair')
+    # 0.4.840: the chair in dust (1) and in grit (2), with what lies on the floor round it laid under it as well: a clean square had been left where it
+    # stood. The floor is lit as the floor beside it is, from corner to corner, and the chair by itself as before. Its underside is left off, where the legs' feet are.
+    own = [{**e, 'faces': {f: {**face, 'neoforge_data': {'ambient_occlusion': False}} for f, face in e['faces'].items()}} for e in chair]
+    for stage, floor in ((1, 'dust_0'), (2, 'grit_0')):
+        under = element([0, 0, 0], [16, 0.25, 16], {f: 'd' for f in ('north', 'south', 'east', 'west', 'up')})
+        m[f'chair_{stage}'] = {**model(own + [under], {'w': 'chair', 'd': floor}, 'chair'), 'ambientocclusion': True}
     table = ([element([x, 0, z], [x + 2, 13, z + 2], {'all': 't'}) for x in (1.5, 12.5) for z in (1.5, 12.5)]
              + [element([1, 13, 1], [15, 15, 15], {'all': 't', 'up': 'u'})])
     m['table_0'] = model(table, {'t': 'table', 'u': 'table_top'}, 'table')
@@ -316,8 +368,14 @@ def fitting_models():
     # The hook: a brass plate on the wall behind, its arm, and the wedge hanging from it point down.
     m['hook_0'] = model([element([6, 12, 15], [10, 15, 16], {'all': 'b'}), element([7.5, 12.5, 13], [8.5, 13.5, 15], {'all': 'b'}),
                          element([4, 4, 13.5], [12, 14, 14.5], {'north': 'e', 'south': 'e'})], {'b': 'brass', 'e': 'wedge_side'}, 'brass')
-    # The closer: a housing on the wall over the door and its folded arm.
-    m['closer_0'] = model([element([2, 11, 13], [9, 14, 16], {'all': 'm'}), element([9, 12, 13.5], [14, 13, 14.5], {'all': 'm'})], {'m': 'metal'}, 'metal')
+    # The closer: a cast housing on the wall over the door, down at the door's head, and its arm folded along it, two bars from the housing's end to a joint and back.
+    # 0.4.840: it had hung most of a block over the door, with bare wall between.
+    def bar(lo, hi, u=0):
+        w, h, d = (b - a for a, b in zip(lo, hi))
+        return element(lo, hi, {'all': 'm'}, {**{f: [u, 8, u + w, 8 + h] for f in ('north', 'south')}, **{f: [u, 8, u + d, 8 + h] for f in ('east', 'west')}, **{f: [u, 8, u + w, 8 + d] for f in ('up', 'down')}})
+    m['closer_0'] = model([element([2, 0, 13], [9, 3, 16], {'all': 'm'}, {'north': [0, 0, 7, 3], 'south': [0, 0, 7, 3], 'east': [8, 0, 11, 3], 'west': [8, 0, 11, 3], 'up': [0, 3, 7, 6], 'down': [8, 3, 15, 6]}),
+                           bar([9, 2, 14], [13, 3, 15]), bar([13, 0, 13.75], [14.5, 3.5, 15.25], 4.5), bar([10, 0, 14], [13, 1, 15]), bar([9.5, 0, 15], [11.5, 1.5, 16], 7)],
+                          {'m': 'closer'}, 'closer')
     return m
 
 
@@ -344,7 +402,7 @@ def setting(turn):
 
 
 KINDS = ['dust', 'chair', 'table', 'sheet', 'hook', 'closer', 'grit']
-STAGES = {'dust': 5, 'grit': 5, 'sheet': 3, 'table': 5}
+STAGES = {'dust': 5, 'grit': 5, 'chair': 3, 'sheet': 3, 'table': 5}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 MAX_STAGE = 5
 NAMES = {'block.the_oldest_house.trace_fitting': 'Furniture', 'block.the_oldest_house.trace_boards': 'Grey Boards',
@@ -367,6 +425,9 @@ def files():
                 v = {'model': NS + f'block/trace/{kind}_{drawn}'}
                 if y:
                     v['y'] = y
+                if stage == 0 and kind in ('dust', 'grit'):
+                    # 0.4.840: untrodden, it has no way it points, so it is laid in all four turns, the plain look the most.
+                    v = [{'model': NS + f'block/trace/{kind}_0{n}', **({'y': t} if t else {}), 'weight': often} for n, often in (('', 9), ('_1', 1), ('_2', 1), ('_3', 1)) for t in looks.EVERY_WAY]
                 variants[f'facing={facing},kind={kind},stage={stage}'] = v
     out['blockstates/trace_fitting.json'] = {'variants': variants}
     out['models/item/door_wedge.json'] = {'parent': 'minecraft:item/generated', 'textures': {'layer0': NS + 'item/door_wedge'}}
@@ -378,6 +439,8 @@ def main():
     check.add_argument('--check', action='store_true')
     check = check.parse_args().check
     images, data = textures(), files()
+    # 0.4.840 (docs/TILES_0_4_840.md): the marks that had been in every square are in one here and there.
+    looks.looks(images, data, 'trace_plaster', 'block/trace/plaster', 26, [(plaster(1), 1), (plaster(2), 1)])
     models = fitting_models()
     for kind in KINDS:
         for stage in range(STAGES.get(kind, 1)):

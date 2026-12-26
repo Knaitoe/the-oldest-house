@@ -21,13 +21,7 @@
       ],
       "faces": {
         "north": {
-          "texture": "#m",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#m"
         },
         "south": {
           "texture": "#p"
@@ -119,6 +113,15 @@
         },
         "west": {
           "texture": "#w"
+        },
+        "up": {
+          "texture": "#w",
+          "uv": [
+            6,
+            9,
+            10,
+            11
+          ]
         }
       }
     }

@@ -13,7 +13,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Small architectural pieces, using the existing halls' plaster, floor and cable textures. */
+/** Small architectural pieces for the hallway variants. 0.4.840: broken plaster, torn lath and the fallen wire have pictures of their own. */
 public final class HallwayFittingBlock extends Block {
     public static final MapCodec<HallwayFittingBlock> CODEC = simpleCodec(HallwayFittingBlock::new);
     public enum Kind implements StringRepresentable {

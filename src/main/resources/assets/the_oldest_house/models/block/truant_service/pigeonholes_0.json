@@ -3,7 +3,7 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "p": "the_oldest_house:block/truant_service/pigeonholes",
-    "o": "the_oldest_house:block/truant_service/oak",
+    "o": "the_oldest_house:block/truant_service/pigeonholes_side",
     "particle": "the_oldest_house:block/truant_service/oak"
   },
   "elements": [
@@ -32,10 +32,12 @@
           "texture": "#o"
         },
         "up": {
-          "texture": "#o"
+          "texture": "#o",
+          "rotation": 90
         },
         "down": {
-          "texture": "#o"
+          "texture": "#o",
+          "rotation": 90
         }
       }
     }

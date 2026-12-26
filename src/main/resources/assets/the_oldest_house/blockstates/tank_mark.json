@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/tank_mark"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/tank_mark",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/tank_mark_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/tank_mark_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/tank_mark_3",
+        "weight": 1
+      }
+    ]
   }
 }

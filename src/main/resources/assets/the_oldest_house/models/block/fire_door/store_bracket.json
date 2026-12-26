@@ -3,6 +3,10 @@
     "door": "the_oldest_house:block/fire_door/door",
     "glass": "the_oldest_house:block/fire_door/door_glass",
     "kick": "the_oldest_house:block/fire_door/door_kick",
+    "meet_lower": "the_oldest_house:block/fire_door/meet_lower",
+    "meet_upper": "the_oldest_house:block/fire_door/meet_upper",
+    "open_lower": "the_oldest_house:block/fire_door/open_lower",
+    "open_upper": "the_oldest_house:block/fire_door/open_upper",
     "edge": "the_oldest_house:block/fire_door/edge",
     "wedge": "the_oldest_house:block/fire_door/wedge",
     "red": "the_oldest_house:block/fire_door/red",
@@ -15,67 +19,185 @@
     {
       "from": [
         0,
-        4,
-        6
+        3,
+        5
       ],
       "to": [
         1,
-        12,
+        14,
         10
       ],
       "faces": {
         "north": {
           "texture": "#steel",
           "uv": [
+            8,
             0,
-            0,
-            16,
-            16
+            9,
+            11
           ]
         },
         "south": {
           "texture": "#steel",
           "uv": [
+            8,
             0,
-            0,
-            16,
-            16
+            9,
+            11
           ]
         },
         "east": {
           "texture": "#steel",
           "uv": [
+            2,
             0,
-            0,
-            16,
-            16
+            7,
+            11
           ]
         },
         "west": {
           "texture": "#steel",
           "uv": [
+            8,
             0,
-            0,
-            16,
-            16
+            13,
+            11
           ]
         },
         "up": {
           "texture": "#steel",
           "uv": [
+            8,
             0,
-            0,
-            16,
-            16
+            9,
+            5
           ]
         },
         "down": {
           "texture": "#steel",
           "uv": [
+            8,
             0,
+            9,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        8,
+        5
+      ],
+      "to": [
+        2,
+        10,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel",
+          "uv": [
+            8,
             0,
-            16,
-            16
+            9,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#steel",
+          "uv": [
+            8,
+            0,
+            9,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#steel",
+          "uv": [
+            8,
+            0,
+            9,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#steel",
+          "uv": [
+            8,
+            0,
+            9,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#steel",
+          "uv": [
+            8,
+            0,
+            9,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        8,
+        9
+      ],
+      "to": [
+        2,
+        10,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel",
+          "uv": [
+            8,
+            0,
+            9,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#steel",
+          "uv": [
+            8,
+            0,
+            9,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#steel",
+          "uv": [
+            8,
+            0,
+            9,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#steel",
+          "uv": [
+            8,
+            0,
+            9,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#steel",
+          "uv": [
+            8,
+            0,
+            9,
+            1
           ]
         }
       }

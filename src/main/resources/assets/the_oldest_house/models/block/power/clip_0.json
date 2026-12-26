@@ -3,7 +3,7 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "s": "the_oldest_house:block/power/slate",
-    "b": "the_oldest_house:block/power/bracket",
+    "e": "the_oldest_house:block/power/clip_steel",
     "g": "the_oldest_house:block/power/pilot",
     "f": "the_oldest_house:block/power/fuse",
     "particle": "the_oldest_house:block/power/slate"
@@ -22,22 +22,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#s"
+          "texture": "#s",
+          "uv": [
+            8,
+            0,
+            16,
+            10
+          ]
         },
         "south": {
-          "texture": "#s"
+          "texture": "#s",
+          "uv": [
+            8,
+            0,
+            16,
+            10
+          ]
         },
         "east": {
-          "texture": "#s"
+          "texture": "#s",
+          "uv": [
+            8,
+            0,
+            9,
+            10
+          ]
         },
         "west": {
-          "texture": "#s"
+          "texture": "#s",
+          "uv": [
+            8,
+            0,
+            9,
+            10
+          ]
         },
         "up": {
-          "texture": "#s"
+          "texture": "#s",
+          "uv": [
+            8,
+            0,
+            16,
+            1
+          ]
         },
         "down": {
-          "texture": "#s"
+          "texture": "#s",
+          "uv": [
+            8,
+            0,
+            16,
+            1
+          ]
         }
       }
     },
@@ -54,22 +90,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#b"
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            6,
+            1
+          ]
         },
         "south": {
-          "texture": "#b"
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            6,
+            1
+          ]
         },
         "east": {
-          "texture": "#b"
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ]
         },
         "west": {
-          "texture": "#b"
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ]
         },
         "up": {
-          "texture": "#b"
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            6,
+            1
+          ]
         },
         "down": {
-          "texture": "#b"
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            6,
+            1
+          ]
         }
       }
     },
@@ -86,22 +158,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#b"
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            6,
+            1
+          ]
         },
         "south": {
-          "texture": "#b"
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            6,
+            1
+          ]
         },
         "east": {
-          "texture": "#b"
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ]
         },
         "west": {
-          "texture": "#b"
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ]
         },
         "up": {
-          "texture": "#b"
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            6,
+            1
+          ]
         },
         "down": {
-          "texture": "#b"
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            6,
+            1
+          ]
         }
       }
     },
@@ -118,22 +226,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#g"
+          "texture": "#g",
+          "uv": [
+            0,
+            0,
+            2,
+            2
+          ]
         },
         "south": {
-          "texture": "#g"
+          "texture": "#g",
+          "uv": [
+            0,
+            0,
+            2,
+            2
+          ]
         },
         "east": {
-          "texture": "#g"
+          "texture": "#g",
+          "uv": [
+            0,
+            0,
+            1.5,
+            2
+          ]
         },
         "west": {
-          "texture": "#g"
+          "texture": "#g",
+          "uv": [
+            0,
+            0,
+            1.5,
+            2
+          ]
         },
         "up": {
-          "texture": "#g"
+          "texture": "#g",
+          "uv": [
+            0,
+            0,
+            2,
+            1.5
+          ]
         },
         "down": {
-          "texture": "#g"
+          "texture": "#g",
+          "uv": [
+            0,
+            0,
+            2,
+            1.5
+          ]
         }
       }
     }

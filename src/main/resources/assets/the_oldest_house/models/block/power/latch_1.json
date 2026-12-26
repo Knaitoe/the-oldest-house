@@ -24,24 +24,54 @@
           "uv": [
             0,
             0,
-            16,
-            16
+            8,
+            10
           ]
         },
         "south": {
-          "texture": "#e"
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            8,
+            10
+          ]
         },
         "east": {
-          "texture": "#e"
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            4,
+            10
+          ]
         },
         "west": {
-          "texture": "#e"
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            4,
+            10
+          ]
         },
         "up": {
-          "texture": "#e"
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            8,
+            4
+          ]
         },
         "down": {
-          "texture": "#e"
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            8,
+            4
+          ]
         }
       }
     }

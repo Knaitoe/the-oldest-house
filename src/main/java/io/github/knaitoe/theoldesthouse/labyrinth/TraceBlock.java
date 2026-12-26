@@ -80,7 +80,7 @@ public final class TraceBlock extends HorizontalDirectionalBlock {
             case TABLE->Block.box(1,0,1,15,15,15);
             case SHEET->Block.box(0,0,0,16,s.getValue(STAGE)==1?16:14,16);
             case HOOK->box(f,4,4,12,12,15,16);
-            case CLOSER->box(f,1,10,12,15,15,16);
+            case CLOSER->box(f,2,0,13,14.5,3.5,16);
         };
     }
     @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){

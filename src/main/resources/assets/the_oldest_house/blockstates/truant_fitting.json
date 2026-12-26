@@ -585,50 +585,176 @@
       "model": "the_oldest_house:block/truant_service/blotter_0",
       "y": 270
     },
-    "facing=north,kind=pigeonholes,stage=0": {
-      "model": "the_oldest_house:block/truant_service/pigeonholes_0"
-    },
-    "facing=north,kind=pigeonholes,stage=1": {
-      "model": "the_oldest_house:block/truant_service/pigeonholes_0"
-    },
-    "facing=north,kind=pigeonholes,stage=2": {
-      "model": "the_oldest_house:block/truant_service/pigeonholes_0"
-    },
-    "facing=east,kind=pigeonholes,stage=0": {
-      "model": "the_oldest_house:block/truant_service/pigeonholes_0",
-      "y": 90
-    },
-    "facing=east,kind=pigeonholes,stage=1": {
-      "model": "the_oldest_house:block/truant_service/pigeonholes_0",
-      "y": 90
-    },
-    "facing=east,kind=pigeonholes,stage=2": {
-      "model": "the_oldest_house:block/truant_service/pigeonholes_0",
-      "y": 90
-    },
-    "facing=south,kind=pigeonholes,stage=0": {
-      "model": "the_oldest_house:block/truant_service/pigeonholes_0",
-      "y": 180
-    },
-    "facing=south,kind=pigeonholes,stage=1": {
-      "model": "the_oldest_house:block/truant_service/pigeonholes_0",
-      "y": 180
-    },
-    "facing=south,kind=pigeonholes,stage=2": {
-      "model": "the_oldest_house:block/truant_service/pigeonholes_0",
-      "y": 180
-    },
-    "facing=west,kind=pigeonholes,stage=0": {
-      "model": "the_oldest_house:block/truant_service/pigeonholes_0",
-      "y": 270
-    },
-    "facing=west,kind=pigeonholes,stage=1": {
-      "model": "the_oldest_house:block/truant_service/pigeonholes_0",
-      "y": 270
-    },
-    "facing=west,kind=pigeonholes,stage=2": {
-      "model": "the_oldest_house:block/truant_service/pigeonholes_0",
-      "y": 270
-    }
+    "facing=north,kind=pigeonholes,stage=0": [
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0_1"
+      },
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0_2"
+      }
+    ],
+    "facing=north,kind=pigeonholes,stage=1": [
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0_1"
+      },
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0_2"
+      }
+    ],
+    "facing=north,kind=pigeonholes,stage=2": [
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0_1"
+      },
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0_2"
+      }
+    ],
+    "facing=east,kind=pigeonholes,stage=0": [
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0_1",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0_2",
+        "y": 90
+      }
+    ],
+    "facing=east,kind=pigeonholes,stage=1": [
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0_1",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0_2",
+        "y": 90
+      }
+    ],
+    "facing=east,kind=pigeonholes,stage=2": [
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0_1",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0_2",
+        "y": 90
+      }
+    ],
+    "facing=south,kind=pigeonholes,stage=0": [
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0_1",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0_2",
+        "y": 180
+      }
+    ],
+    "facing=south,kind=pigeonholes,stage=1": [
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0_1",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0_2",
+        "y": 180
+      }
+    ],
+    "facing=south,kind=pigeonholes,stage=2": [
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0_1",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0_2",
+        "y": 180
+      }
+    ],
+    "facing=west,kind=pigeonholes,stage=0": [
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0_1",
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0_2",
+        "y": 270
+      }
+    ],
+    "facing=west,kind=pigeonholes,stage=1": [
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0_1",
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0_2",
+        "y": 270
+      }
+    ],
+    "facing=west,kind=pigeonholes,stage=2": [
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0_1",
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/truant_service/pigeonholes_0_2",
+        "y": 270
+      }
+    ]
   }
 }

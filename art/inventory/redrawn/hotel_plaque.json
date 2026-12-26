@@ -1,0 +1,14 @@
+{
+ "authorization": "Owner, 23 December 2026: \"when you come across textures like this, where the quality is out of whack with the rest of the mod/minecraft, please revise them.\"",
+ "repainted": [
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/hotel_room_plaque.png",
+   "review_04100_sha256": "fdbbefc660df499cac137aba353184ad34c141736e67915342d84d7bc499496c",
+   "sha256": "9ab727f241c375a7345cdb1c7426fbbaeb244585c3980cf3a65da7f62c75966a",
+   "size": [
+    16,
+    16
+   ]
+  }
+ ]
+}

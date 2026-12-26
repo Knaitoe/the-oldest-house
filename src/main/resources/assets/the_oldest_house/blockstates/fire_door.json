@@ -52,19 +52,19 @@
       "model": "the_oldest_house:block/fire_door/ajar_lower"
     },
     "ajar=false,column=mid,half=lower,open=false,wedge=none": {
-      "model": "the_oldest_house:block/fire_door/shut_lower"
+      "model": "the_oldest_house:block/fire_door/shut_middle"
     },
     "ajar=true,column=mid,half=lower,open=false,wedge=wedge": {
       "model": "the_oldest_house:block/fire_door/ajar_lower"
     },
     "ajar=false,column=mid,half=lower,open=false,wedge=wedge": {
-      "model": "the_oldest_house:block/fire_door/shut_lower"
+      "model": "the_oldest_house:block/fire_door/shut_middle"
     },
     "ajar=true,column=mid,half=lower,open=false,wedge=extinguisher": {
       "model": "the_oldest_house:block/fire_door/ajar_lower"
     },
     "ajar=false,column=mid,half=lower,open=false,wedge=extinguisher": {
-      "model": "the_oldest_house:block/fire_door/shut_lower"
+      "model": "the_oldest_house:block/fire_door/shut_middle"
     },
     "ajar=true,column=mid,half=lower,open=false,wedge=chair": {
       "model": "the_oldest_house:block/fire_door/ajar_lower"
@@ -121,16 +121,20 @@
       "model": "the_oldest_house:block/fire_door/open_mid"
     },
     "column=east,half=lower,open=false,wedge=none": {
-      "model": "the_oldest_house:block/fire_door/shut_lower"
+      "model": "the_oldest_house:block/fire_door/shut_lower",
+      "y": 180
     },
     "column=east,half=lower,open=false,wedge=wedge": {
-      "model": "the_oldest_house:block/fire_door/shut_lower"
+      "model": "the_oldest_house:block/fire_door/shut_lower",
+      "y": 180
     },
     "column=east,half=lower,open=false,wedge=extinguisher": {
-      "model": "the_oldest_house:block/fire_door/shut_lower"
+      "model": "the_oldest_house:block/fire_door/shut_lower",
+      "y": 180
     },
     "column=east,half=lower,open=false,wedge=chair": {
-      "model": "the_oldest_house:block/fire_door/shut_lower"
+      "model": "the_oldest_house:block/fire_door/shut_lower",
+      "y": 180
     },
     "column=east,half=lower,open=true,wedge=none": {
       "model": "the_oldest_house:block/fire_door/open_east_lower"
@@ -145,16 +149,20 @@
       "model": "the_oldest_house:block/fire_door/open_east_lower"
     },
     "column=east,half=upper,open=false,wedge=none": {
-      "model": "the_oldest_house:block/fire_door/shut_glass"
+      "model": "the_oldest_house:block/fire_door/shut_glass",
+      "y": 180
     },
     "column=east,half=upper,open=false,wedge=wedge": {
-      "model": "the_oldest_house:block/fire_door/shut_glass"
+      "model": "the_oldest_house:block/fire_door/shut_glass",
+      "y": 180
     },
     "column=east,half=upper,open=false,wedge=extinguisher": {
-      "model": "the_oldest_house:block/fire_door/shut_glass"
+      "model": "the_oldest_house:block/fire_door/shut_glass",
+      "y": 180
     },
     "column=east,half=upper,open=false,wedge=chair": {
-      "model": "the_oldest_house:block/fire_door/shut_glass"
+      "model": "the_oldest_house:block/fire_door/shut_glass",
+      "y": 180
     },
     "column=east,half=upper,open=true,wedge=none": {
       "model": "the_oldest_house:block/fire_door/open_east_upper"
