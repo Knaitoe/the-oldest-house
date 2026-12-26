@@ -496,6 +496,8 @@ public final class HotelRooms {
         // 0.4.285: under Lumpy Ridge: drifted banks with granite through them, ponderosa and blue spruce, bare aspen by the shed.
         StanleyGrounds.dress(l,b);
         LabyrinthBuilder.doors(l,b,LabyrinthPlace.HOTEL_GROUNDS);
+        // The bay comes with the grounds: the lamps by the back door hang on it.
+        BuildBlocks.then(l,()->ArrivalHouses.raise(l,b,LabyrinthPlace.HOTEL_GROUNDS));
     }
 
     /** The hotel's rear wall from outside: siding, the ground floor's lit windows, the upper floor shuttered, a cornice and the roof. */
