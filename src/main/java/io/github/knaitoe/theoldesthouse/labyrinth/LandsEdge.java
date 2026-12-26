@@ -41,7 +41,7 @@ final class LandsEdge {
         int top = low + g.tall() + (int) Math.round(2.6 * LakeHouseShore.drift(x, z, 4, 212) - 1.8 * in);
         BlockState leaves = (LakeHouseShore.drift(x, z, 9, 213) < .5 ? g.one() : g.other()).defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
         for (int y = low; y < top; y++) if (free(l, b, x, y, z)) BuildBlocks.set(l, b.offset(x, y, z), leaves, F);
-        if (g.snow() && free(l, b, x, top, z)) BuildBlocks.set(l, b.offset(x, top, z), Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 1 + LakeHouseShore.hash(x, z, 214) % 3), F);
+        if (g.snow() && free(l, b, x, top, z) && Block.isFaceFull(BuildBlocks.state(l, b.offset(x, top - 1, z)).getCollisionShape(l, b.offset(x, top - 1, z)), Direction.UP)) BuildBlocks.set(l, b.offset(x, top, z), Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 1 + LakeHouseShore.hash(x, z, 214) % 3), F);
     }
 
     private static boolean free(ServerLevel l, BlockPos b, int x, int y, int z) {

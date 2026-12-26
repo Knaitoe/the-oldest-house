@@ -107,12 +107,27 @@ public final class UncannyRooms {
     private static void sofa(ServerLevel l,BlockPos b,int x,int y,int z,Direction facing){
         for(int i=0;i<3;i++){var at=new BlockPos(x,y,z).relative(facing.getClockWise(),i);furnishing(l,b,at.getX(),at.getY(),at.getZ(),i==0?UncannyFurnitureBlock.Kind.SOFA_LEFT:i==2?UncannyFurnitureBlock.Kind.SOFA_RIGHT:UncannyFurnitureBlock.Kind.SOFA,facing);}
     }
+    /** 0.4.838: what closes the lot: brush along its rim, and trees over the road at either end, with nothing to be seen under them but the dark. */
+    private static void rim(ServerLevel l,BlockPos b){
+        var brush=new LandsEdge.Growth(Blocks.SPRUCE_LEAVES,Blocks.OAK_LEAVES,1.6,3,false);
+        LandsEdge.grow(l,b,-27,0,-27,-56,Direction.EAST,0,brush);LandsEdge.grow(l,b,-27,-56,15,-56,Direction.SOUTH,0,brush);
+        LandsEdge.grow(l,b,-27,0,-8,0,Direction.NORTH,0,brush);LandsEdge.grow(l,b,8,0,15,0,Direction.NORTH,0,brush);
+        LandsEdge.grow(l,b,27,0,27,-56,Direction.WEST,0,new LandsEdge.Growth(Blocks.SPRUCE_LEAVES,Blocks.OAK_LEAVES,.2,3,false));
+        var leaves=Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true);
+        for(int end:new int[]{0,-56})for(int in=0;in<3;in++){
+            int z=end==0?-in:end+in;
+            for(int x=16;x<=27;x++){int top=6+(int)Math.round(2.4*LakeHouseShore.drift(x,z,4,215)-.6*in);
+                for(int y=x<17||x>25?0:4;y<=top;y++)BuildBlocks.set(l,b.offset(x,y,z),in==1&&y<5&&(x==16||x==26)?Blocks.SPRUCE_LOG.defaultBlockState():leaves,FLAGS);}
+            if(in==0)box(l,b,17,0,z,25,3,z,Blocks.BLACK_CONCRETE);
+        }
+    }
     private static void diner(ServerLevel l,BlockPos b){
         // A roadside site: a narrow road, marked parking and paving, with rough ground beyond.
         box(l,b,-27,-3,-56,27,-2,0,Blocks.STONE);
         box(l,b,-27,-1,-56,27,-1,0,Blocks.GRASS_BLOCK);
         box(l,b,19,-1,-56,25,-1,0,material("asphalt"));
         box(l,b,17,-1,-56,18,-1,0,material("pavement"));
+        rim(l,b);
         box(l,b,-12,-1,-34,16,-1,-1,material("pavement"));
         box(l,b,-12,-1,-41,16,-1,-35,material("asphalt"));
         for(int z=-4;z>=-54;z-=7)box(l,b,22,0,z-2,22,0,z,Blocks.YELLOW_CARPET);

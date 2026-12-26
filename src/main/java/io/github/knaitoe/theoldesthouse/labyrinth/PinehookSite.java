@@ -142,6 +142,14 @@ public final class PinehookSite {
         set(l,b,JUNCTION,fit(Kind.JUNCTION,Direction.EAST,0));
         floods(l,b,true,true);
         undergrowth(l,b);
+        rim(l,b);
+    }
+    /** 0.4.838: thicker growth along the edge of the woods, where one had seen the land end between the trunks; not over the lane, nor in the pump house. */
+    private static void rim(ServerLevel l,BlockPos b){
+        var brush=new LandsEdge.Growth(Blocks.SPRUCE_LEAVES,Blocks.OAK_LEAVES,1.4,3,false);
+        LandsEdge.grow(l,b,WEST,1,-8,1,Direction.NORTH,0,brush);LandsEdge.grow(l,b,8,1,EAST,1,Direction.NORTH,0,brush);
+        LandsEdge.grow(l,b,WEST,1,WEST,-9,Direction.EAST,0,brush);LandsEdge.grow(l,b,WEST,-18,WEST,BEACH_S+1,Direction.EAST,0,brush);
+        LandsEdge.grow(l,b,EAST,1,EAST,-11,Direction.WEST,0,brush);LandsEdge.grow(l,b,EAST,-16,EAST,BEACH_S+1,Direction.WEST,0,brush);
     }
     /** The ground: grass on dirt on stone, everywhere south of the beach. */
     static void ground(ServerLevel l,BlockPos b){

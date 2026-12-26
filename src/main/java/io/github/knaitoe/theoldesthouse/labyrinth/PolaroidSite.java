@@ -73,6 +73,10 @@ public final class PolaroidSite {
         var leaves=Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true);
         for(int z=-24;z>=-152;z--)for(int x:new int[]{-26,26})hedge(l,b,x,z,leaves,Math.floorMod(z,4)==0);
         for(int x=-25;x<=25;x++)if(Math.abs(x)>3)hedge(l,b,x,-152,leaves,Math.floorMod(x,4)==0);
+        // 0.4.838: the same round the yard, over the neighbors' side of the fences and to either side of the house.
+        var brush=new LandsEdge.Growth(Blocks.SPRUCE_LEAVES,Blocks.OAK_LEAVES,1.4,3,false);
+        for(int x:new int[]{-26,26})LandsEdge.grow(l,b,x,0,x,-23,x<0?Direction.EAST:Direction.WEST,0,brush);
+        LandsEdge.grow(l,b,-26,0,-11,0,Direction.NORTH,0,brush);LandsEdge.grow(l,b,11,0,26,0,Direction.NORTH,0,brush);
     }
     private static void hedge(ServerLevel l,BlockPos b,int x,int z,BlockState leaves,boolean trunk){
         int y0=groundTop(z)+1;

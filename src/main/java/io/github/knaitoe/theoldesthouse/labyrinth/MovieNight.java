@@ -423,7 +423,7 @@ public final class MovieNight {
         // Boulders and undergrowth: grass and fern, moss in the damp, a little sage on the dry slopes nearest the beach.
         for(int x=r.minX()+1;x<=r.maxX()-1;x++)for(int z=r.minZ()+1;z<=-12;z++){
             if(!(Math.abs(x)>=31||z<=-76)||Math.abs(x)<=7&&z>=-91)continue;int y=bank(x,z);if(!s.at(x,y,z).isAir())continue;
-            int k=Math.floorMod(x*48271+z*16807,200);
+            int k=IdahoShore.hash(x,41,z)%200;
             if(k<3){IdahoShore.boulder(s.l(),s.b(),x,y,z,1+k);continue;}
             if(k>=(z>-35?20:17)&&!Landscapes.moss(x,z,421))continue;var below=s.at(x,y-1,z);if(!below.is(Blocks.PODZOL)&&!below.is(Blocks.GRASS_BLOCK)&&!below.is(Blocks.COARSE_DIRT)&&!below.is(Blocks.MOSS_BLOCK))continue;
             s.set(x,y,z,k<12?Blocks.SHORT_GRASS:k<17?Blocks.FERN:k<20&&z>-35?Blocks.DEAD_BUSH:Blocks.MOSS_CARPET);

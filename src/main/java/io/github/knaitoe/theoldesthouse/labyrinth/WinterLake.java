@@ -415,7 +415,12 @@ public final class WinterLake {
     /** The frozen lake, the near bank where the boys keep their fire, the far bank, and the spruce all round. */
     public static void build(ServerLevel l,BlockPos b){
         var s=new Site(l,b);BuildBlocks.parts(l,PLACE.room().minX(),PLACE.room().maxX(),12,x->land(s,x));
-        BuildBlocks.part(l,()->{hole(s);trees(s);bank(s);shanty(s);});
+        BuildBlocks.part(l,()->{hole(s);trees(s);bank(s);shanty(s);
+            // 0.4.838: to either side of the hut the near bank ends in young trees, not in the open sky.
+            var young=new LandsEdge.Growth(Blocks.SPRUCE_LEAVES,Blocks.SPRUCE_LEAVES,1.8,4,true);var r=PLACE.room();
+            LandsEdge.grow(l,b,r.minX(),0,-8,0,Direction.NORTH,0,young);LandsEdge.grow(l,b,8,0,r.maxX(),0,Direction.NORTH,0,young);
+            for(int x:new int[]{r.minX(),r.maxX()})LandsEdge.grow(l,b,x,0,x,-16,x<0?Direction.EAST:Direction.WEST,0,young);
+        });
     }
     /** The lake under its ice and the banks round it, in one row of columns. */
     private static void land(Site s,int x){
@@ -427,7 +432,7 @@ public final class WinterLake {
             int h=bank(x,z);boolean steep=false;for(int[] d:new int[][]{{1,0},{-1,0},{0,1},{0,-1}})if(!lake(x+d[0],z+d[1])&&Math.abs(bank(x+d[0],z+d[1])-h)>=2)steep=true;
             s.fill(x,r.minY(),z,x,-2,z,Blocks.DIRT);for(int y=-1;y<h-1;y++)s.set(x,y,z,y<h-3||steep?IdahoShore.rock(x,y,z):Blocks.DIRT.defaultBlockState());
             s.set(x,h-1,z,steep?IdahoShore.rock(x,h,z):Blocks.SNOW_BLOCK.defaultBlockState());
-            if(Math.floorMod(x*7+z*3,5)!=0)s.set(x,h,z,Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS,1));
+            if(LakeHouseShore.drift(x,z,4,841)<.76)s.set(x,h,z,Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS,1));
         }
     }
     private static void hole(Site s){
@@ -460,7 +465,7 @@ public final class WinterLake {
             IdahoShore.tree(s.l(),s.b(),tx,y,tz,r.maxY(),Math.abs(tx)<=31&&tz>-74||tz>=-77&&Math.abs(tx)<=28,true);
         }
         for(int x=r.minX()+1;x<=r.maxX()-1;x++)for(int z=r.minZ()+1;z<=-4;z++){
-            if(lake(x,z)||!(Math.abs(x)>=30||z<=-75))continue;int y=bank(x,z);int k=Math.floorMod(x*48271+z*16807,200);
+            if(lake(x,z)||!(Math.abs(x)>=30||z<=-75))continue;int y=bank(x,z);int k=IdahoShore.hash(x,41,z)%200;
             if(k<3&&s.at(x,y,z).canBeReplaced()){s.set(x,y,z,Blocks.AIR);IdahoShore.boulder(s.l(),s.b(),x,y,z,1+k);}
         }
         // Granite at the water's edge along the side and far banks, half under the drift: never on the near bank, where the boys go

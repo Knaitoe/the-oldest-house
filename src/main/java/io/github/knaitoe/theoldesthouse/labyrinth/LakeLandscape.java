@@ -83,6 +83,16 @@ public final class LakeLandscape {
         if(z>shore){h*=.35+.65*Math.min(1,z/(double)shore);if(Math.round(h)<1)return Integer.MIN_VALUE;}
         return (int)Math.round(h);
     }
+    /**
+     * 0.4.838: how high the ground stands behind the beach, on either side of the doorway. It wanders as the banks round the rest of
+     * the lake do, and comes a step out onto the beach here and there; it had been four ruler-straight steps of turf.
+     */
+    private static int behind(LabyrinthPlace site,int x,int z){
+        int side=Math.max(0,bank(site,x,Math.min(z,-1)));boolean cellar=site==LabyrinthPlace.PHONE_CANOE&&Math.abs(x+23)<=2;
+        if(z<-1||Math.abs(x)<4||z<0&&(Math.abs(x)<10||cellar))return side;
+        int rise=(int)Math.round(z-.3+3.6*LakeHouseShore.drift(x,z,6,842)),h=Math.min(Math.abs(x)<11?4:6,Math.max(side,z<0?rise:Math.max(1,rise)));
+        return cellar?Math.max(h,3):h;
+    }
     /** Sand where reeds stand, gravel and sand elsewhere along the water. */
     private static BlockState shoreTop(int x,int z,boolean reeds){return reeds?Blocks.SAND.defaultBlockState():IdahoShore.shore(x,z);}
     /**
@@ -126,10 +136,11 @@ public final class LakeLandscape {
         }
         // Behind the beach, on either side of the doorway, the ground rises into the same woods; the phone's way on is a root cellar
         // dug into that rise.
-        for(int x=r.minX()-4;x<=r.maxX()+4;x++)for(int z=0;z<=3;z++){
-            if(Math.abs(x)<4)continue;int side=bank(site,x,-1);int h=Math.min(6,Math.max(side==Integer.MIN_VALUE?0:side,z+1));
-            if(phone&&Math.abs(x+23)<=2)h=Math.max(h,3);
-            for(int y=-3;y<h-1;y++)at(l,b,x,y,z,y<h-4?IdahoShore.rock(x,y,z):Blocks.DIRT.defaultBlockState());at(l,b,x,h-1,z,IdahoShore.floor(x,z));
+        for(int x=r.minX()-4;x<=r.maxX()+4;x++)for(int z=-1;z<=3;z++){
+            if(Math.abs(x)<4)continue;int h=behind(site,x,z);
+            if(z<0&&(h<=Math.max(0,bank(site,x,z))||!BuildBlocks.state(l,b.offset(x,h-1,z)).canBeReplaced()))continue;
+            boolean steep=false;for(var way:Direction.Plane.HORIZONTAL)if(z+way.getStepZ()<=3&&Math.abs(behind(site,x+way.getStepX(),z+way.getStepZ())-h)>=2)steep=true;
+            for(int y=-3;y<h-1;y++)at(l,b,x,y,z,steep||y<h-4?IdahoShore.rock(x,y,z):Blocks.DIRT.defaultBlockState());at(l,b,x,h-1,z,steep?IdahoShore.rock(x,h,z):IdahoShore.floor(x,z));
         }
         // Granite at the water: boulders along the shore and a few breaking the surface just off it.
         for(int x=r.minX()-1;x<=r.maxX()+1;x++)for(int z=r.minZ()-1;z<=shore;z++){
@@ -155,8 +166,8 @@ public final class LakeLandscape {
         if(phone){IdahoShore.tree(l,b,-17,0,-5,16,true);IdahoShore.tree(l,b,16,0,-7,16,true);}
         else{IdahoShore.tree(l,b,-10,0,-2,16,true);IdahoShore.tree(l,b,9,0,-3,16,true);}
         // Grass, fern and moss under the trees.
-        for(int x=r.minX()-4;x<=r.maxX()+4;x++)for(int z=r.minZ()-4;z<=-1;z++){
-            int h=bank(site,x,z);if(h==Integer.MIN_VALUE||h<1||!BuildBlocks.state(l,b.offset(x,h,z)).isAir())continue;int k=IdahoShore.hash(x,18,z)%9;
+        for(int x=r.minX()-4;x<=r.maxX()+4;x++)for(int z=r.minZ()-4;z<=3;z++){
+            int h=z<-1?bank(site,x,z):Math.abs(x)<9?0:behind(site,x,z);if(h==Integer.MIN_VALUE||h<1||!BuildBlocks.state(l,b.offset(x,h,z)).isAir())continue;int k=IdahoShore.hash(x,18,z)%9;
             var top=BuildBlocks.state(l,b.offset(x,h-1,z));
             if(top.is(Blocks.MOSS_BLOCK)&&k<4)at(l,b,x,h,z,Blocks.MOSS_CARPET);
             else if((top.is(Blocks.GRASS_BLOCK)||top.is(Blocks.PODZOL))&&k<2)at(l,b,x,h,z,k==0?Blocks.FERN:Blocks.SHORT_GRASS);

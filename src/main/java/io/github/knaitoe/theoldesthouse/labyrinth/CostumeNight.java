@@ -342,6 +342,10 @@ public final class CostumeNight {
             s.fill(x,-5,z,x,-2,z,Blocks.SANDSTONE);s.set(x,-1,z,Blocks.SAND);
         }
         shoreline(s);trees(s);park(s);party(s);
+        // 0.4.838: to either side of the bathhouse the beach ends in brush, not in the open sky.
+        var brush=new LandsEdge.Growth(Blocks.SPRUCE_LEAVES,Blocks.OAK_LEAVES,1.4,3,false);
+        LandsEdge.grow(l,b,r.minX(),0,-8,0,Direction.NORTH,0,brush);LandsEdge.grow(l,b,8,0,r.maxX(),0,Direction.NORTH,0,brush);
+        for(int x:new int[]{r.minX(),r.maxX()})LandsEdge.grow(l,b,x,0,x,-9,x<0?Direction.EAST:Direction.WEST,0,brush);
     }
     /** 0.4.278: how high the woods' ground stands: climbing steeply from the lake's east bank, the west dunes and the far end. */
     static int bank(int x,int z){
@@ -383,7 +387,7 @@ public final class CostumeNight {
             IdahoShore.tree(s.l(),s.b(),tx,y,tz,r.maxY(),tx>=31&&tx<=32);
         }
         for(int x=r.minX();x<=r.maxX();x++)for(int z=r.minZ();z<=-3;z++){
-            if(!woods(x,z))continue;int y=bank(x,z);if(!s.at(x,y,z).isAir())continue;int k=Math.floorMod(x*48271+z*16807,200);
+            if(!woods(x,z))continue;int y=bank(x,z);if(!s.at(x,y,z).isAir())continue;int k=IdahoShore.hash(x,41,z)%200;
             if(k<3){IdahoShore.boulder(s.l(),s.b(),x,y,z,1+k);continue;}
             if(k>=17&&!Landscapes.moss(x,z,389))continue;var below=s.at(x,y-1,z);if(!below.is(Blocks.PODZOL)&&!below.is(Blocks.GRASS_BLOCK)&&!below.is(Blocks.COARSE_DIRT)&&!below.is(Blocks.MOSS_BLOCK))continue;
             s.set(x,y,z,k<12?Blocks.SHORT_GRASS:k<17?Blocks.FERN:Blocks.MOSS_CARPET);

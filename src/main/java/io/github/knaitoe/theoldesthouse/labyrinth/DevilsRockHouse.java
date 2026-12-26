@@ -70,6 +70,16 @@ public final class DevilsRockHouse {
         pond(l, b);
         island(l, b);
         lights(l, b);
+        rim(l, b);
+    }
+
+    /** 0.4.838: the neighbors' brush along the lawns, which had stopped in the open sky, and a gate across the end of the drive. */
+    private static void rim(ServerLevel l, BlockPos b) {
+        var brush = new LandsEdge.Growth(Blocks.OAK_LEAVES, Blocks.SPRUCE_LEAVES, 1.4, 3, false);
+        for (int x : new int[]{-34, 34}) LandsEdge.grow(l, b, x, -1, x, -60, x < 0 ? Direction.EAST : Direction.WEST, 0, brush);
+        LandsEdge.grow(l, b, -34, -1, -8, -1, Direction.NORTH, 0, brush);LandsEdge.grow(l, b, 14, -1, 34, -1, Direction.NORTH, 0, brush);
+        for (int x : new int[]{7, 13}) set(l, b, x, 0, -1, Blocks.DARK_OAK_FENCE);
+        for (int x = 8; x <= 12; x++) set(l, b, x, 0, -1, Blocks.DARK_OAK_FENCE_GATE);
     }
 
     private static void ground(ServerLevel l, BlockPos b) {

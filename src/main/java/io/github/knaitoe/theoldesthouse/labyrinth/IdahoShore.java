@@ -23,24 +23,28 @@ final class IdahoShore {
     private static BlockState leaf(Block b){return b.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true);}
     private static void leafAt(ServerLevel l,BlockPos b,int x,int y,int z,Block leaf){if(air(l,b,x,y,z))set(l,b,x,y,z,leaf(leaf));}
 
-    /** Granite as it weathers out of these hills: light grey, flecked, mossed on the north faces. */
-    static BlockState rock(int x,int y,int z){int k=hash(x,y,z)%20;return (k<6?Blocks.ANDESITE:k<11?Blocks.STONE:k<15?Blocks.DIORITE:k<17?Blocks.GRANITE:Blocks.MOSSY_COBBLESTONE).defaultBlockState();}
+    /** The rock as it weathers out of these hills: light gray, mossed where it stays damp. 0.4.838: in patches; one of five kinds drawn anew for every block had made a mosaic of it. */
+    static BlockState rock(int x,int y,int z){return HouseShape.rock(x,y,z);}
     /** The forest floor: needles and duff, thin grass where the light gets in, moss in the damp. */
     static BlockState floor(int x,int z){
-        double m=Math.sin(x*.11+z*.07)+.6*Math.sin(z*.13-x*.09+2.1)+.25*unit(x,0,z);
+        double m=Math.sin(x*.11+z*.07)+.6*Math.sin(z*.13-x*.09+2.1)+.12*unit(x,0,z);
         if(m>1.2)return Blocks.MOSS_BLOCK.defaultBlockState();
         if(m>.2)return Blocks.PODZOL.defaultBlockState();
-        if(m>-.6)return (hash(x,2,z)%3==0?Blocks.COARSE_DIRT:Blocks.PODZOL).defaultBlockState();
+        if(m>-.6)return (LakeHouseShore.drift(x,z,4,839)>.66?Blocks.COARSE_DIRT:Blocks.PODZOL).defaultBlockState();
         return Blocks.GRASS_BLOCK.defaultBlockState();
     }
     /** A mountain lake's edge: gravel and cobble the ice has worked, some sand. */
-    static BlockState shore(int x,int z){int k=hash(x,3,z)%10;return (k<5?Blocks.GRAVEL:k<8?Blocks.SAND:Blocks.COARSE_DIRT).defaultBlockState();}
+    static BlockState shore(int x,int z){double n=LakeHouseShore.drift(x,z,4,840);return (n<.52?Blocks.GRAVEL:n<.74?Blocks.SAND:Blocks.COARSE_DIRT).defaultBlockState();}
 
-    /** A boulder: one to three blocks of granite, sitting on or in the ground at {@code y}. */
+    /** A boulder: one to three blocks of rock, sitting on or in the ground at {@code y}. In water it goes down to the bed, and the biggest is two blocks across, or it would be a post. */
     static void boulder(ServerLevel l,BlockPos b,int x,int y,int z,int size){
-        set(l,b,x,y,z,rock(x,y,z));
-        if(size>=2){int k=hash(x,y+7,z)%4;int dx=k==0?1:k==1?-1:0,dz=k==2?1:k==3?-1:0;set(l,b,x+dx,y,z+dz,rock(x+dx,y,z+dz));}
-        if(size>=3)set(l,b,x,y+1,z,rock(x,y+1,z));
+        int k=hash(x,y+7,z)%4,dx=k==0?1:k==1?-1:0,dz=k==2?1:k==3?-1:0;
+        stone(l,b,x,y,z);if(size>=2)stone(l,b,x+dx,y,z+dz);if(size<3)return;
+        stone(l,b,x,y+1,z);
+        for(int[] at:new int[][]{{x+dz,z+dx},{x+dx+dz,z+dz+dx}})if(BuildBlocks.state(l,b.offset(at[0],y,at[1])).is(Blocks.WATER))stone(l,b,at[0],y,at[1]);
+    }
+    private static void stone(ServerLevel l,BlockPos b,int x,int y,int z){
+        set(l,b,x,y,z,rock(x,y,z));for(int d=y-1;d>y-10&&BuildBlocks.state(l,b.offset(x,d,z)).is(Blocks.WATER);d--)set(l,b,x,d,z,rock(x,d,z));
     }
 
     /** A lodgepole pine: a long straight trunk and a short, narrow crown near the top. */

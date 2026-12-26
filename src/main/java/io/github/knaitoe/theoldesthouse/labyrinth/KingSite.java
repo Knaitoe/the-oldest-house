@@ -326,6 +326,8 @@ public final class KingSite {
         // The land beyond the eighth rank is a low ruled hedge, as far as the country goes: the end of the board.
         for(int x=-COUNTRY;x<=COUNTRY;x++)for(int y=0;y<=1;y++)set(l,b,x,y,far,KingRegistry.country("hedge",true));
         for(int z=far;z<=0;z++)for(int y=0;y<=1;y++){set(l,b,-COUNTRY,y,z,KingRegistry.country("hedge",true));set(l,b,COUNTRY,y,z,KingRegistry.country("hedge",true));}
+        // On either side of the house too.
+        for(int x=9;x<COUNTRY;x++)for(int y=0;y<=1;y++){set(l,b,-x,y,0,KingRegistry.country("hedge",true));set(l,b,x,y,0,KingRegistry.country("hedge",true));}
     }
 
     // ------------------------------------------------------------------------------------------------ the house: two rooms back to back
