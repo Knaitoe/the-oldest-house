@@ -111,7 +111,8 @@ public final class PittCave {
         box(l,b,-6,0,-1,6,2,-14,AIR);
         for(int y=3;y<=6;y++){double k=1-(y-2)/5.0;double rx=6.5*Math.sqrt(k),rz=7*Math.sqrt(k);
             for(int x=-6;x<=6;x++)for(int z=-1;z>=-14;z--)if(x*x/(rx*rx)+(z+7.5)*(z+7.5)/(rz*rz)<=1)set(l,b,x,y,z,AIR);}
-        for(int x=-6;x<=6;x++)for(int z=-1;z>=-14;z--)set(l,b,x,-1,z,(x*5+z*3)%7==0?mat("ochre"):mat("clay"));
+        // 0.4.838: ochre washed in between the clay in patches; every seventh block of it by count had looked like a laid carpet.
+        for(int x=-6;x<=6;x++)for(int z=-1;z>=-14;z--)set(l,b,x,-1,z,LakeHouseShore.drift(x,z,4,2071)>.7?mat("ochre"):mat("clay"));
         box(l,b,0,0,-15,0,1,-16,AIR);
         set(l,b,NOTE,fit(PittBlock.Kind.NOTE,Direction.EAST));
         set(l,b,CRATE,fit(PittBlock.Kind.CRATE,Direction.EAST));

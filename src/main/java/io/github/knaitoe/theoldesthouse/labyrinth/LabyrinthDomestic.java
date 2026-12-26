@@ -151,7 +151,8 @@ public final class LabyrinthDomestic {
                 set(level, back, Blocks.CAULDRON.defaultBlockState());
                 set(level, back.relative(along), Blocks.FURNACE.defaultBlockState().setValue(FurnaceBlock.FACING, into.getOpposite()));
                 set(level, back.relative(along.getOpposite()), LabyrinthBuilder.barrel(into.getOpposite()));
-                set(level, back.above(2), Blocks.OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
+                // 0.4.838: the shelf hangs over the stove; over the sink it had hung before the window.
+                set(level, back.relative(along).above(2), Blocks.OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
             }
             case LAUNDRY -> {
                 set(level, back, Blocks.WATER_CAULDRON.defaultBlockState());
