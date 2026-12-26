@@ -76,7 +76,9 @@ public final class SiloArtProof extends Screen {
             var colors=new HashSet<Integer>();for(int y=image.getHeight()/6;y<image.getHeight()*5/6;y+=3)for(int x=image.getWidth()/6;x<image.getWidth()*5/6;x+=3)colors.add(image.getPixelRGBA(x,y));
             // The authored tiles deliberately have at most seven flat colors. A roof close-up
             // needs the real hatch/sky pixel change, not an arbitrary photorealistic color count.
-            if(colors.size()<(proof.page==3||proof.page==4?5:15))throw new IllegalStateException("Blank or untextured native silo view "+NAMES[proof.page]);
+            // 0.4.840: the rust once drawn into every sheet has tiles of its own, so plain sheets show the tin's four flat colors.
+            // A missing texture has two, and a blank view one.
+            if(colors.size()<(proof.page==3||proof.page==4?4:15))throw new IllegalStateException("Blank or untextured native silo view "+NAMES[proof.page]);
             if(proof.page==3){proof.closedRoof=new int[image.getWidth()*image.getHeight()];for(int y=0;y<image.getHeight();y++)for(int x=0;x<image.getWidth();x++)proof.closedRoof[y*image.getWidth()+x]=image.getPixelRGBA(x,y);}
             if(proof.page==4){int changed=0;for(int y=image.getHeight()/4;y<image.getHeight()*3/4;y++)for(int x=image.getWidth()/4;x<image.getWidth()*3/4;x++)if(proof.closedRoof[y*image.getWidth()+x]!=image.getPixelRGBA(x,y))changed++;if(changed<500)throw new IllegalStateException("The actual hatch did not reveal painted tin: "+changed);Files.writeString(FOLDER.resolve("roof-pixels.txt"),"Actual closed/open hatch central pixel changes: "+changed+"\n");}
         }
