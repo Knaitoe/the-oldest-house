@@ -9,7 +9,11 @@ import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -22,6 +26,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * Anyone who still gets past them, by pearl, by climbing or by a fall, is put
  * back where they last stood inside the scene. Creative and spectator players
  * are left alone, as is anyone the scene never saw standing inside it.
+ * 0.4.838: whoever drops, past the edge of the land or in a thicket, into a
+ * hole there is no way out of is put back too.
  */
 @EventBusSubscriber(modid = TheOldestHouse.MOD_ID)
 public final class OutdoorBounds {
@@ -56,6 +62,12 @@ public final class OutdoorBounds {
         };
     }
 
+    /** The same as a box in the world, up to well over the scene's roofs: nobody stays anywhere outside it. */
+    public static BoundingBox within(LabyrinthPlace place, BlockPos base) {
+        var area = area(place);
+        return new BoundingBox(area.minX, area.minY, area.minZ, area.maxX, place.room().maxY() + 8, area.maxZ).moved(base.getX(), base.getY(), base.getZ());
+    }
+
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post event) {
         var server = event.getServer();
@@ -80,11 +92,7 @@ public final class OutdoorBounds {
             if (back != null && insideCopy(area, back)
                     && player.getX() >= area.minX - NEIGHBOURHOOD && player.getX() <= area.maxX + NEIGHBOURHOOD
                     && player.getZ() >= area.minZ - NEIGHBOURHOOD && player.getZ() <= area.maxZ + NEIGHBOURHOOD) {
-                if (player.isPassenger()) player.stopRiding();
-                player.teleportTo(back.x, back.y, back.z);
-                player.setDeltaMovement(Vec3.ZERO);
-                player.resetFallDistance();
-                player.hurtMarked = true;
+                putBack(player, back);
                 return true;
             }
         }
@@ -95,6 +103,10 @@ public final class OutdoorBounds {
             if (base == null) continue;
             Area area = area(place);
             if (area.contains(player.getX() - base.getX(), player.getY() - base.getY(), player.getZ() - base.getZ())) {
+                if (back != null && area.contains(back.x - base.getX(), back.y - base.getY(), back.z - base.getZ()) && shutIn(player, place, base, back)) {
+                    putBack(player, back);
+                    return true;
+                }
                 if (player.onGround() || player.isInWater() || player.isPassenger()) SAFE.put(player.getUUID(), player.position());
                 return false;
             }
@@ -104,12 +116,46 @@ public final class OutdoorBounds {
             }
         }
         if (home == null) return false;
+        putBack(player, back);
+        return true;
+    }
+
+    private static void putBack(ServerPlayer player, Vec3 back) {
         if (player.isPassenger()) player.stopRiding();
         player.teleportTo(back.x, back.y, back.z);
         player.setDeltaMovement(Vec3.ZERO);
         player.resetFallDistance();
         player.hurtMarked = true;
-        return true;
+    }
+
+    /** Higher than anybody jumps. */
+    private static final double DROP = 1.25;
+    /** Past the edge of the land, whoever gets to more spots than this on foot is not in a hole. */
+    private static final int ENOUGH = 500;
+    /** And in a thicket, whoever gets to more than these. */
+    private static final int GAP = 8;
+
+    /**
+     * 0.4.838: whether a player has come down where there is no way out: past the edge of the scene's own land, behind the bank beside
+     * the House's door or off the back of what the door stands in, or in a gap between the boughs of a thicket. Nothing of a scene
+     * takes place there. Any other hole may be the scene's own, and nobody is lifted out of it here.
+     */
+    private static boolean shutIn(ServerPlayer player, LabyrinthPlace place, BlockPos base, Vec3 back) {
+        if (!player.onGround() || player.isPassenger() || back.y - player.getY() <= DROP) return false;
+        var land = place.room();
+        var at = BlockPos.containing(player.getX(), player.getY() + .2, player.getZ());
+        int x = at.getX() - base.getX(), z = at.getZ() - base.getZ();
+        boolean past = x <= land.minX() || x >= land.maxX() || z <= land.minZ() || z >= land.maxZ();
+        if (!past && !amongBoughs(player.serverLevel(), at)) return false;
+        return OnFoot.shutIn(player.serverLevel(), within(place, base),
+                spot -> spot.distance(back.x, back.y, back.z) < 1.6 || spot.distance(base.getX() + .5, base.getY(), base.getZ() + .5) < 1.6,
+                past ? ENOUGH : GAP, at);
+    }
+
+    private static boolean amongBoughs(ServerLevel level, BlockPos at) {
+        for (var side : Direction.Plane.HORIZONTAL) for (int up = 0; up <= 1; up++)
+            if (level.getBlockState(at.relative(side).above(up)).is(BlockTags.LEAVES)) return true;
+        return false;
     }
 
     private static boolean insideCopy(net.minecraft.world.phys.AABB area, Vec3 point) {

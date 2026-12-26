@@ -49,13 +49,14 @@ public final class BuiltPlacesTests {
         var places=new ArrayDeque<LabyrinthPlace>();for(var place:LabyrinthPlace.values())if(place.ordinal()%PARTS==part&&LabyrinthPlaces.base(origin,place)!=null&&(only.contains("")||only.contains(place.name())))places.add(place);
         int all=places.size();var wrong=new ArrayList<String>();var held=new LinkedHashSet<ChunkPos>();int[] looked={0};
         // A hall to come from, far from every place, for as long as this goes on (HallBehind).
+        var walker=NativeTestPlayers.survival(h,"built_places_"+part);
         var hall=origin.offset(-2048,0,-2048);var hallGround=new ArrayList<ChunkPos>();for(int x=hall.getX()-8>>4;x<=hall.getX()+8>>4;x++)for(int z=hall.getZ()-1>>4;z<=hall.getZ()+17>>4;z++)hallGround.add(new ChunkPos(x,z));
         for(var c:hallGround)out.getChunkSource().addRegionTicket(HELD,c,1,c);boolean[] hallStands={false};
         h.onEachTick(()->{
             if(!hallStands[0]){for(var c:hallGround)if(out.getChunkSource().getChunkNow(c.x,c.z)==null)return;HallBehind.build(out,hall);hallStands[0]=true;}
             var place=places.peek();
             if(place==null){
-                store.set("the_oldest_house",oldHouse);store.set("the_oldest_house_labyrinth",oldData);
+                store.set("the_oldest_house",oldHouse);store.set("the_oldest_house_labyrinth",oldData);NativeTestPlayers.remove(walker);
                 for(var c:hallGround)out.getChunkSource().removeRegionTicket(HELD,c,1,c);
                 if(looked[0]!=all)h.fail("Only "+looked[0]+" of "+all+" places were built");
                 if(!wrong.isEmpty())h.fail(wrong.size()+" things are wrong with built places: "+String.join("; ",wrong));
@@ -86,7 +87,7 @@ public final class BuiltPlacesTests {
             if(!elsewhere(place))PlainFaults.rules(l,base,place+"",own,held,PlainFaults.elsewhere(base,place),wrong);
             PlainFaults.look(l,origin,base,place,wrong);
             // Last, for it lays a hall over what stands behind the door.
-            if(NovelRooms.outside(place))HallBehind.look(l,base,place,hall,wrong);
+            if(NovelRooms.outside(place)){WayBack.look(walker,l,origin,base,place,wrong);HallBehind.look(l,base,place,hall,wrong);}
             for(var c:held)source.removeRegionTicket(HELD,c,1,c);
             held.clear();places.remove();
         });

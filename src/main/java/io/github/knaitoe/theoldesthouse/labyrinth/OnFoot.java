@@ -47,6 +47,10 @@ public final class OnFoot {
     static int steps(BlockGetter level,BoundingBox within,Predicate<BlockPos> shut,Predicate<Spot> wanted,int most,BlockPos... cells){
         var ways=new OnFoot(level,within,shut);var at=ways.walk(spot->wanted.test(spot)||ways.from.size()>most,cells);return at!=null&&wanted.test(at)?ways.steps(at):-1;
     }
+    /** Whether whoever stands in this cell is shut in: they get to no more than {@code most} spots, and none of those is wanted. */
+    static boolean shutIn(BlockGetter level,BoundingBox within,Predicate<Spot> wanted,int most,BlockPos cell){
+        var ways=new OnFoot(level,within,at->false);return ways.walk(spot->wanted.test(spot)||ways.from.size()>most,cell)==null&&!ways.from.isEmpty();
+    }
     /** How many steps it took to get to a spot. */
     int steps(Spot spot){int n=0;for(var at=spot;!from.get(at).equals(at);at=from.get(at))n++;return n;}
     /** From where a spot was first come to; a spot where somebody set out is come to from itself. */
@@ -109,7 +113,8 @@ public final class OnFoot {
             for(var shape:at(spot.x+k*side.getStepX(),y,spot.z+k*side.getStepZ()))if(shape.maxY>spot.y+1e-6&&shape.maxY<=spot.y+most+1e-6)out.add(shape.maxY-spot.y);
         return out;
     }
-    private static Spot spot(int x,double y,int z){return new Spot(x,z,Math.round(y*64)/64D);}
+    /** Heights are kept in sixty-fourths, and never under the floor: whoever stood a hair deep in a fitting of an odd height could not get off it (0.4.838). */
+    private static Spot spot(int x,double y,int z){double at=Math.round(y*64)/64D;return new Spot(x,z,at<y-1e-6&&Mth.floor(at+1/64D)==Mth.floor(y)?at+1/64D:at);}
     private void link(Spot one,Spot other,Deque<Spot> next){before.computeIfAbsent(other,key->new ArrayList<>()).add(one);if(from.putIfAbsent(other,one)==null)next.add(other);}
     /** Everywhere, or only until somebody comes to a spot that is enough, which is what it gives back. */
     private Spot walk(Predicate<Spot> enough,BlockPos... cells){
