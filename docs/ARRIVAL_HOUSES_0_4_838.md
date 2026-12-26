@@ -43,7 +43,7 @@ Each of these doors now stands in something that belongs where it is, and the ha
 | Black City | the mountain behind the hut |
 | the hotel's grounds | a bay of the hotel's rear wall |
 | Zampanò's courtyard | the archway, closed down to one door |
-| the yards | the House's own white back wall, a framed door in the hedge, or the stockyard's shed |
+| the yards, Truant's three among them | the House's own white back wall, a framed door in the hedge, or the stockyard's shed |
 
 Where a front stood already (Replacement, Polaroid Trail, Fallow, Left/Right, Last Seen, the Sleeping King, Dead Air, A Good Night Out) it has the rest of
 its building now, and where the door is built into something the place has whole (The List, the Second Person, A Little Longer, the Pitt, the yacht) what
@@ -107,8 +107,8 @@ edges and banks and what was mended on the way come with a new building of the p
 
 `HallBehind` (in `BuiltPlacesTests`, for every place out of doors) lays a hall of gold behind the place's door, as wide as any there is. It then goes
 through all the air round it, half a block at a time, from the four sides and from above. No gold may be reached except through the door. It also asks that
-whoever looks back sees the hall in its whole width, that a way on beside the door is still there, and that one can walk out. On the code before this, 66 of
-the 68 places it could ask failed. `OwnEntranceTests` has the dock, and a place built by an older version: its house stands once somebody comes out, but not
+whoever looks back sees the hall in its whole width, that a way on beside the door is still there, and that one can walk out. On the code before this, 69 of
+the 71 places it could ask failed. `OwnEntranceTests` has the dock, and a place built by an older version: its house stands once somebody comes out, but not
 through whoever is where the front will be.
 
 `WayBack` (there too) walks every place out of doors on foot from its door. A player takes each step that cannot be taken back, and the place has to put
