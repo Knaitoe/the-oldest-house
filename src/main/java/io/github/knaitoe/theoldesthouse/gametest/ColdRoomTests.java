@@ -110,6 +110,7 @@ public final class ColdRoomTests {
             }
             var mother=ColdRoom.find(l,b,ColdRoom.MOTHER);var girl=ColdRoom.find(l,b,ColdRoom.GIRL);var priest=ColdRoom.find(l,b,ColdRoom.PRIEST);
             h.assertTrue(ActorSeat.of(mother)!=null,"the mother sits on her chair: "+mother.position());
+            h.assertTrue(Math.abs(over(l,mother))<.02,"and on its seat, not over it: "+over(l,mother));
             h.assertTrue(girl.getPose()==Pose.SLEEPING&&girl.getSleepingPos().map(s->s.equals(b.offset(ColdSite.BED_HEAD))).orElse(false),"her daughter lies in the bed, her head on the pillow");
             h.assertTrue(ColdSite.inBedroom(priest.position().subtract(b.getX(),b.getY(),b.getZ())),"the priest is in the back bedroom: "+priest.position());
             p.teleportTo(l,b.getX()+.5,b.getY()+5,b.getZ()-16.5,90,0);told(p);
@@ -277,6 +278,7 @@ public final class ColdRoomTests {
             var r=ColdNight.rite(b);r.lostClear(p);told(p);ColdNight.riteNow(l,b);
             h.assertTrue(r.page==ColdRite.PRIEST_GIVES_OUT&&r.priest==ColdRite.DOWN,"at the eleventh page the priest gives out: "+r.page);
             h.assertTrue(ActorSeat.of(ColdRoom.find(l,b,ColdRoom.PRIEST))!=null,"he is found in the chair by the bed");
+            h.assertTrue(Math.abs(over(l,ColdRoom.find(l,b,ColdRoom.PRIEST)))<.02,"and on its seat, not over it: "+over(l,ColdRoom.find(l,b,ColdRoom.PRIEST)));
             h.assertTrue(told(p).contains(ColdTexts.PRIEST_DOWN),"and the reader is told");
             for(int i=0;i<ColdRite.PAGE/10;i++){r.lostClear(p);ColdNight.riteNow(l,b);}
             h.assertTrue(r.page==ColdRite.PAGES&&told(p).contains(ColdTexts.LAST_PAGE),"the twelfth page is blank: "+r.page);
@@ -289,6 +291,12 @@ public final class ColdRoomTests {
         var c=book.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);var out=new StringBuilder();
         if(c!=null)for(var page:c.pages())out.append(page.raw().getString()).append(' ');
         return out.toString().replace('\n',' ');
+    }
+    /** 0.4.840: how far the hips of somebody in a chair are over its seat; ActorSeat says how high the seat holds them, counted from their feet. */
+    private static double over(ServerLevel l,LiteraryActor a){
+        var at=a.blockPosition();double hips=a.getY()+ActorSeat.of(a).seatHeight()/16.0,seat=Double.NaN;
+        for(var box:l.getBlockState(at).getShape(l,at).toAabbs())if(box.minX<.5&&box.maxX>.5&&box.minZ<.5&&box.maxZ>.5)seat=at.getY()+box.maxY;
+        return hips-seat;
     }
     private static void kneel(ServerPlayer p,ServerLevel l,BlockPos b,double z){p.teleportTo(l,b.getX()-1.5,b.getY()+5,b.getZ()+z,90,20);p.setShiftKeyDown(true);}
     private static void toPage(ServerLevel l,BlockPos b,int page,ServerPlayer... readers){

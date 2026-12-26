@@ -89,7 +89,8 @@ public final class ColdRoom {
             case MOTHER->{
                 // 0.4.757: in the morning she has come up the stairs, and waits on the landing, facing the bedroom's door.
                 if(ColdNight.dawn(b)){var at=b.offset(ColdEnd.LANDING);float yaw=net.minecraft.core.Direction.NORTH.toYRot();a.moveTo(at.getX()+.5,at.getY(),at.getZ()+.5,yaw,0);a.setYBodyRot(yaw);a.setYHeadRot(yaw);a.setPose(Pose.STANDING);a.gesture(0);break;}
-                var at=b.offset(ColdSite.MOTHER_CHAIR);float yaw=net.minecraft.core.Direction.EAST.toYRot();a.moveTo(at.getX()+.5,at.getY()+10/16.0,at.getZ()+.5,yaw,0);a.setYBodyRot(yaw);a.setYHeadRot(yaw);a.gesture(0);}
+                // 0.4.840: her feet at the foot of the chair, as with everybody seated: ActorSeat holds her hips on its seat. She had been put ten pixels up as well, and hung over it.
+                var at=b.offset(ColdSite.MOTHER_CHAIR);float yaw=net.minecraft.core.Direction.EAST.toYRot();a.moveTo(at.getX()+.5,at.getY(),at.getZ()+.5,yaw,0);a.setYBodyRot(yaw);a.setYHeadRot(yaw);a.gesture(0);}
             case GIRL->{
                 var head=b.offset(ColdSite.BED_HEAD);float yaw=ColdSite.BED_FACING.toYRot();
                 a.moveTo(head.getX()+.5,head.getY()+10/16.0,head.getZ()+.5,yaw,0);a.setYBodyRot(yaw);a.setYHeadRot(yaw);
@@ -99,7 +100,7 @@ public final class ColdRoom {
                 // 0.4.756: at the window until the rite begins; then kneeling by the bed, facing it; at the eleventh page, found in the chair.
                 int mode=ColdNight.priest(b);
                 if(mode==ColdRite.KNEELING){var at=b.offset(ColdRite.KNEEL);float yaw=net.minecraft.core.Direction.EAST.toYRot();a.moveTo(at.getX()+.5,at.getY(),at.getZ()+.5,yaw,20);a.setYBodyRot(yaw);a.setYHeadRot(yaw);a.setPose(Pose.CROUCHING);a.gesture(0);}
-                else if(mode==ColdRite.DOWN){var at=b.offset(ColdSite.CHAIR);float yaw=net.minecraft.core.Direction.EAST.toYRot();a.moveTo(at.getX()+.5,at.getY()+10/16.0,at.getZ()+.5,yaw,50);a.setYBodyRot(yaw);a.setYHeadRot(yaw);a.setXRot(50);a.setPose(Pose.STANDING);a.gesture(0);}
+                else if(mode==ColdRite.DOWN){var at=b.offset(ColdSite.CHAIR);float yaw=net.minecraft.core.Direction.EAST.toYRot();a.moveTo(at.getX()+.5,at.getY(),at.getZ()+.5,yaw,50);a.setYBodyRot(yaw);a.setYHeadRot(yaw);a.setXRot(50);a.setPose(Pose.STANDING);a.gesture(0);}
                 else{var at=b.offset(ColdSite.PRIEST);float yaw=net.minecraft.core.Direction.NORTH.toYRot();a.moveTo(at.getX()+.5,at.getY(),at.getZ()+.5,yaw,0);a.setYBodyRot(yaw);a.setYHeadRot(yaw);a.setPose(Pose.STANDING);a.gesture(0);}
             }
         }

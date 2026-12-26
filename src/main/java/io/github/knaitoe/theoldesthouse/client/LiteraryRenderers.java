@@ -45,6 +45,8 @@ public final class LiteraryRenderers {
     /** The seat an actor has been placed in, if any (labyrinth.ActorSeat, 0.4.560: the server knows it too). */
     static io.github.knaitoe.theoldesthouse.labyrinth.ActorSeat seat(LiteraryActor a){return io.github.knaitoe.theoldesthouse.labyrinth.ActorSeat.of(a);}
     public static final class CastModel extends HumanoidModel<LiteraryActor>{private final ModelPart ears,coat,gown,mask,bandage,hood,lakeHair,eyelids,leftOwn,porchHeld;private int shelterGesture;
+        /** 0.4.840: the long coat and the gown of somebody who sits: the coat ends at the seat, the gown lies along the thighs. */
+        private final ModelPart coatSat,lap;
         /** 0.4.228: how solid the actor is drawn (1 solid); set by the renderer for a faded actor and put back after. */
         float alpha=1;
         @Override public void renderToBuffer(PoseStack p,VertexConsumer b,int light,int overlay,int color){
@@ -79,7 +81,7 @@ public final class LiteraryRenderers {
         private float walk,amount;
         /** 0.4.679: the two bent arms, which hang from the root in the arms' place, so a build sets them out with the arms (CastBuilds). */
         public ModelPart[] bentArms(){return new ModelPart[]{bentArm,bentArmLeft};}
-        public CastModel(ModelPart r){super(r);ears=head.getChild("ears");ears.visible=false;coat=body.getChild("coat");gown=body.getChild("gown");mask=head.getChild("mask");eyelids=head.getChild("eyelids");bandage=leftLeg.getChild("bandage");hood=head.getChild("hood");
+        public CastModel(ModelPart r){super(r);ears=head.getChild("ears");ears.visible=false;coat=body.getChild("coat");gown=body.getChild("gown");coatSat=body.getChild("coat_sat");lap=rightLeg.getChild("lap");coatSat.visible=lap.visible=false;mask=head.getChild("mask");eyelids=head.getChild("eyelids");bandage=leftLeg.getChild("bandage");hood=head.getChild("hood");
             lakeHair=head.getChild("lake_hair");lakeHairMotion=new LakeHouseHair(lakeHair);killerHood=head.getChild("killer_hood");killerMask=head.getChild("killer_mask");hardHat=head.getChild("hard_hat");killerCoat=body.getChild("killer_coat");killerBelt=body.getChild("killer_belt");
             sleeveRight=rightArm.getChild("killer_sleeve");sleeveLeft=leftArm.getChild("killer_sleeve");axe=rightArm.getChild("killer_axe");porchHeld=rightArm.getChild("porch_held");
             tailRight=rightLeg.getChild("killer_tail");tailLeft=leftLeg.getChild("killer_tail");bootRight=rightLeg.getChild("killer_boot");bootLeft=leftLeg.getChild("killer_boot");toeRight=rightLeg.getChild("killer_toe");toeLeft=leftLeg.getChild("killer_toe");
@@ -104,6 +106,8 @@ public final class LiteraryRenderers {
         public static LayerDefinition layer(){var m=HumanoidModel.createMesh(CubeDeformation.NONE,0);var r=m.getRoot();r.getChild("head").addOrReplaceChild("ears",CubeListBuilder.create().texOffs(122,60).addBox(-3.5F,-10,-1,2,2,1).texOffs(122,60).addBox(1.5F,-10,-1,2,2,1),PartPose.ZERO);r.getChild("body").addOrReplaceChild("coat",CubeListBuilder.create().texOffs(64,28).addBox(-4.4F,1,-2.4F,8.8F,17,4.8F),PartPose.ZERO);r.getChild("body").addOrReplaceChild("gown",CubeListBuilder.create().texOffs(96,28).addBox(-5,9,-3,10,14,6,new CubeDeformation(.2F)),PartPose.ZERO);r.getChild("head").addOrReplaceChild("eyelids",CubeListBuilder.create().texOffs(8,13).addBox(-4,-4,-4.03F,8,1,0,java.util.Set.of(Direction.NORTH)),PartPose.ZERO);r.getChild("head").addOrReplaceChild("mask",CubeListBuilder.create().texOffs(64,0).addBox(-4.15F,-8.2F,-4.5F,8.3F,8.5F,1),PartPose.ZERO);r.getChild("head").addOrReplaceChild("hood",CubeListBuilder.create().texOffs(82,0).addBox(-4.4F,-8.4F,-4.4F,8.8F,8.8F,8.8F),PartPose.ZERO);r.getChild("left_leg").addOrReplaceChild("bandage",CubeListBuilder.create().texOffs(112,0).addBox(-2,5,-2,4,5,4,new CubeDeformation(.2F)),PartPose.ZERO);r.getChild("left_arm").addOrReplaceChild("own",CubeListBuilder.create().texOffs(32,48).addBox(-1,-2,-2,4,12,4),PartPose.ZERO);r.addOrReplaceChild("herd_eyes",CubeListBuilder.create().texOffs(0,0).addBox(-4,0,0,1,1,1).addBox(3,0,0,1,1,1),PartPose.ZERO);
             // Integer UV footprints with deformation, so every face of the killer's atlas is painted exactly.
             var head=r.getChild("head");var body=r.getChild("body");
+            body.addOrReplaceChild("coat_sat",CubeListBuilder.create().texOffs(64,28).addBox(-4.4F,1,-2.4F,8.8F,11.1F,4.8F),PartPose.ZERO);
+            r.getChild("right_leg").addOrReplaceChild("lap",CubeListBuilder.create().texOffs(96,28).addBox(-3.1F,0,-3,10,14,6,new CubeDeformation(.2F,0,-.8F)),PartPose.offset(0,-2,0));
             LakeHouseHair.layer(head);
             head.addOrReplaceChild("killer_hood",CubeListBuilder.create().texOffs(64,0).addBox(-4,-8,-4,8,8,8,new CubeDeformation(.62F)),PartPose.ZERO);
             head.addOrReplaceChild("killer_mask",CubeListBuilder.create().texOffs(96,0).addBox(-4,-8,-5,8,8,1,new CubeDeformation(.25F)),PartPose.ZERO);
@@ -138,7 +142,7 @@ public final class LiteraryRenderers {
                 var thigh=r.addOrReplaceChild(left?"thigh_left":"thigh_right",CubeListBuilder.create().texOffs(0,16).mirror(left).addBox(-2,0,-2,4,6,4),PartPose.offset(left?1.9F:-1.9F,12,0));
                 thigh.addOrReplaceChild("shin",CubeListBuilder.create().texOffs(0,20).mirror(left).addBox(-2,-2,-2,4,8,4,new CubeDeformation(-.01F)),PartPose.offset(0,6,0));}
             return LayerDefinition.create(m,128,64);}
-        private void dress(int role,int phase){leftLeg.visible=rightLeg.visible=true;body.visible=true;ears.visible=false;leftArm.visible=!(role==LiteraryActor.STRANGER&&io.github.knaitoe.theoldesthouse.labyrinth.Corner.oneArm(phase));bentArm.visible=false;bentArmLeft.visible=false;rightArm.visible=true;boolean bar=role==LiteraryActor.STRANGER&&phase>=4&&phase<4+BAR.length;int cottage=role==LiteraryActor.STRANGER&&phase>=9&&phase<9+COTTAGE.length?phase-9:-1;int movie=role==LiteraryActor.STRANGER&&phase>=14&&phase<14+MOVIE.length?phase-14:-1;int costume=role==LiteraryActor.STRANGER&&phase>=21&&phase<21+COSTUME.length?phase-21:-1;int winter=role==LiteraryActor.STRANGER&&phase>=34&&phase<34+WINTER.length?phase-34:-1;boolean closing=role==LiteraryActor.STRANGER&&phase>=39&&phase<39+CLOSING.length;coat.visible=role==LiteraryActor.FATHER||role==LiteraryActor.FAMILY_FATHER||role==LiteraryActor.OLD_MAN||role==LiteraryActor.VISITOR||role==LiteraryActor.STRANGER&&cottage<0&&movie<0&&costume<0&&winter<0&&!closing&&!(io.github.knaitoe.theoldesthouse.labyrinth.LodgingPeople.cast(phase)&&io.github.knaitoe.theoldesthouse.labyrinth.LodgingPeople.gown(phase))&&(!bar||phase==4)||cottage==0||cottage==3||cottage==4;gown.visible=role==LiteraryActor.LADY||role==LiteraryActor.READ_WOMAN||role==LiteraryActor.SILHOUETTE&&io.github.knaitoe.theoldesthouse.labyrinth.HouseReadHall.woman(phase)||role==LiteraryActor.COFFIN_WOMAN||role==LiteraryActor.FAMILY_MOTHER||cottage==1||movie==3||costume==1||costume==6||costume==10||costume==12||role==LiteraryActor.LAKE_WAX||role==LiteraryActor.STRANGER&&io.github.knaitoe.theoldesthouse.labyrinth.CalderPeople.cast(phase)&&io.github.knaitoe.theoldesthouse.labyrinth.CalderPeople.gown(phase)&&!BikeNightMistClient.morning()||role==LiteraryActor.STRANGER&&io.github.knaitoe.theoldesthouse.labyrinth.LodgingPeople.cast(phase)&&io.github.knaitoe.theoldesthouse.labyrinth.LodgingPeople.gown(phase);mask.visible=role==LiteraryActor.DANCER||role==LiteraryActor.RED_FIGURE;hood.visible=false;porchHeld.visible=false;bandage.visible=role==LiteraryActor.FATHER&&phase>=2;
+        private void dress(int role,int phase){coatSat.visible=lap.visible=false;leftLeg.visible=rightLeg.visible=true;body.visible=true;ears.visible=false;leftArm.visible=!(role==LiteraryActor.STRANGER&&io.github.knaitoe.theoldesthouse.labyrinth.Corner.oneArm(phase));bentArm.visible=false;bentArmLeft.visible=false;rightArm.visible=true;boolean bar=role==LiteraryActor.STRANGER&&phase>=4&&phase<4+BAR.length;int cottage=role==LiteraryActor.STRANGER&&phase>=9&&phase<9+COTTAGE.length?phase-9:-1;int movie=role==LiteraryActor.STRANGER&&phase>=14&&phase<14+MOVIE.length?phase-14:-1;int costume=role==LiteraryActor.STRANGER&&phase>=21&&phase<21+COSTUME.length?phase-21:-1;int winter=role==LiteraryActor.STRANGER&&phase>=34&&phase<34+WINTER.length?phase-34:-1;boolean closing=role==LiteraryActor.STRANGER&&phase>=39&&phase<39+CLOSING.length;coat.visible=role==LiteraryActor.FATHER||role==LiteraryActor.FAMILY_FATHER||role==LiteraryActor.OLD_MAN||role==LiteraryActor.VISITOR||role==LiteraryActor.STRANGER&&cottage<0&&movie<0&&costume<0&&winter<0&&!closing&&!(io.github.knaitoe.theoldesthouse.labyrinth.LodgingPeople.cast(phase)&&io.github.knaitoe.theoldesthouse.labyrinth.LodgingPeople.gown(phase))&&(!bar||phase==4)||cottage==0||cottage==3||cottage==4;gown.visible=role==LiteraryActor.LADY||role==LiteraryActor.READ_WOMAN||role==LiteraryActor.SILHOUETTE&&io.github.knaitoe.theoldesthouse.labyrinth.HouseReadHall.woman(phase)||role==LiteraryActor.COFFIN_WOMAN||role==LiteraryActor.FAMILY_MOTHER||cottage==1||movie==3||costume==1||costume==6||costume==10||costume==12||role==LiteraryActor.LAKE_WAX||role==LiteraryActor.STRANGER&&io.github.knaitoe.theoldesthouse.labyrinth.CalderPeople.cast(phase)&&io.github.knaitoe.theoldesthouse.labyrinth.CalderPeople.gown(phase)&&!BikeNightMistClient.morning()||role==LiteraryActor.STRANGER&&io.github.knaitoe.theoldesthouse.labyrinth.LodgingPeople.cast(phase)&&io.github.knaitoe.theoldesthouse.labyrinth.LodgingPeople.gown(phase);mask.visible=role==LiteraryActor.DANCER||role==LiteraryActor.RED_FIGURE;hood.visible=false;porchHeld.visible=false;bandage.visible=role==LiteraryActor.FATHER&&phase>=2;
             boolean killer=role==LiteraryActor.KILLER;for(var part:new ModelPart[]{killerHood,killerMask,killerCoat,killerBelt,sleeveRight,sleeveLeft,tailRight,tailLeft,bootRight,bootLeft,toeRight,toeLeft,axe})part.visible=killer;hardHat.visible=role==LiteraryActor.STRANGER&&io.github.knaitoe.theoldesthouse.labyrinth.PittGame.bradPhase(phase);lakeHair.visible=role==LiteraryActor.LAKE_TESS;hat.visible=!killer&&role!=LiteraryActor.LAKE_TESS;}
         public void pose(int role,int phase,float age){eyelids.visible=false;body.zScale=1;faceWho=-1;dress(role,phase);
             if(HouseReadShelter.role(role)){
@@ -384,6 +388,16 @@ public final class LiteraryRenderers {
             float lower=12-seatHeight/Math.max(.1F,scale);for(var part:new ModelPart[]{head,body,leftArm,rightArm,leftLeg,rightLeg})part.y+=lower;
             leftLeg.xRot=rightLeg.xRot=-1.45F;leftLeg.yRot=.1F;rightLeg.yRot=-.1F;leftArm.xRot=rightArm.xRot=-.35F;
         }
+        /**
+         * 0.4.840: whoever has both legs out before them has their coat down to the seat and no farther, and their gown over the thighs:
+         * both hung from the shoulders to the shins, through the chair and out below it. After every pose, so that one that leaves the
+         * coat off still does. The gown goes with the right leg and is turned back by as much as that leg stands out to the side.
+         */
+        private void sat(){
+            if(!riding&&!(jointed?hipRight<-1&&hipLeft<-1:rightLeg.xRot<-1&&leftLeg.xRot<-1))return;
+            if(coat.visible){coat.visible=false;coatSat.visible=true;}
+            if(gown.visible&&rightLeg.visible&&!jointed){gown.visible=false;lap.visible=true;lap.zRot=-rightLeg.yRot;lap.yScale=12F/14;}
+        }
         /** Set for the pencil pass over a guest at the feast: the hat layer would draw every edge of the head twice, a cage round it. */
         boolean pencil;
         /**
@@ -479,7 +493,7 @@ public final class LiteraryRenderers {
             rightLeg.getAllParts().forEach(ModelPart::resetPose);leftArm.getAllParts().forEach(ModelPart::resetPose);rightArm.getAllParts().forEach(ModelPart::resetPose);
             young=false;dress(LiteraryActor.STRANGER,phase);ownLeftArm(false);
             if(seat>0)sit(seat,1);
-            lowry(gesture,age,seat>0,0);
+            lowry(gesture,age,seat>0,0);sat();
             hat.copyFrom(head);
         }
         void feast(int phase,float age,boolean speaking,boolean filled,int id){
@@ -702,7 +716,7 @@ for(var part:new ModelPart[]{head,body,leftLeg,rightLeg,leftArm,rightArm})part.g
             dress(LiteraryActor.STRANGER,phase);ownLeftArm(false);
             goodNightPose(phase,gesture,age,0,seat>0);
             if(seat>0)sit(seat,1);
-            hat.copyFrom(head);
+            sat();hat.copyFrom(head);
         }
         /** Down from the hips: the head, torso and arms together, the feet where they are. */
         private void lower(float by){head.y+=by;body.y+=by;leftArm.y+=by;rightArm.y+=by;}
@@ -787,6 +801,7 @@ for(var part:new ModelPart[]{head,body,leftLeg,rightLeg,leftArm,rightArm})part.g
             // The custom name and role travel with the spawn packet. The server's scene string does not.
             if(RecentActorMotion.ceilingChild(a))
                 DinnerboneIdle.pose(this,a.level().getGameTime(),age-a.tickCount,a.getUUID().hashCode());
+            sat();
             RecentActorMotion.blend(a,age,this,coat,gown,mask,bandage,hood,lakeHair);
         }
         /**
