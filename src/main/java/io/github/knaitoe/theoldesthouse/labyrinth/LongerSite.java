@@ -103,8 +103,8 @@ public final class LongerSite {
         // Behind: over the House's corridor, and out over the roof from the eighteenth row.
         box(l,b,-16,-1,-6,16,29,-2,facade);box(l,b,-16,18,-10,16,29,-6,facade);
         // A lamp post on the near and the far curb. 0.4.827: the far one had stood against the wall and grown a rail into it at every
-        // height, and the near one had stood in the road.
-        for(int x:new int[]{-9,9}){int z=x<0?-21:-26;box(l,b,x,0,z,x,3,z,Blocks.DARK_OAK_FENCE.defaultBlockState());set(l,b,x,4,z,Blocks.LANTERN.defaultBlockState());}
+        // height, and the near one had stood in the road. 0.4.839: of cast iron, with a glazed lantern; they had been garden fence with a hand lantern on it.
+        for(int x:new int[]{-9,9})for(int y=0;y<=4;y++)set(l,b,x,y,x<0?-21:-26,fit(LongerBlock.Kind.LAMP_POST,Direction.NORTH,y==0?0:y==4?3:y==3?2:1));
     }
     /** Every face of the buildings round the yard and across the street that looks out on air gets its windows, one in four lit. */
     private static void windows(ServerLevel l,BlockPos b){
@@ -138,7 +138,7 @@ public final class LongerSite {
         box(l,b,-7,0,-19,-7,3,-19,brick);box(l,b,7,0,-19,7,3,-19,brick);
         // The shopfront: rain windows either side of the door, a fascia over them.
         for(int x=-5;x<=-2;x++)window(l,b,x,0,-19,Direction.SOUTH);for(int x=2;x<=5;x++)window(l,b,x,0,-19,Direction.SOUTH);
-        door(l,b,FRONT_DOOR,Blocks.SPRUCE_DOOR,Direction.SOUTH,DoorHingeSide.LEFT);
+        door(l,b,FRONT_DOOR,LongerRegistry.SHOP_DOOR.get(),Direction.SOUTH,DoorHingeSide.LEFT);
         door(l,b,BACK_DOOR,Blocks.SPRUCE_DOOR,Direction.NORTH,DoorHingeSide.LEFT);
         // The workbench, and what is on it and over it.
         for(int i=0;i<3;i++)set(l,b,BENCH_PARTS.get(i),fit(WORKBENCH,Direction.EAST,i));
@@ -160,7 +160,7 @@ public final class LongerSite {
         var air=Blocks.AIR.defaultBlockState();var paper=mat("paper");
         box(l,b,-6,UP,-18,6,UP+3,-8,air);
         for(int z=-19;z<=-7;z++)for(int y=UP;y<=UP+3;y++){set(l,b,-7,y,z,paper);set(l,b,7,y,z,paper);}
-        box(l,b,-6,UP,-7,6,UP+3,-7,paper);box(l,b,-6,UP,-19,6,UP+3,-19,paper);
+        box(l,b,-6,UP,-7,6,UP+3,-7,paper);box(l,b,-7,UP,-19,7,UP+3,-19,mat("front")); // 0.4.839: brick to the street; its paper had shown out there
         box(l,b,-6,UP-1,-18,6,UP-1,-8,mat("flatboards"));box(l,b,-6,UP+4,-18,6,UP+4,-8,mat("ceiling"));
         box(l,b,1,UP-1,-9,5,UP-1,-8,air);
         // The top tread is in the floor's own plane; the floor laid over it puts it back.
@@ -192,7 +192,7 @@ public final class LongerSite {
 
     private static void roof(ServerLevel l,BlockPos b){
         var air=Blocks.AIR.defaultBlockState();var brick=mat("brick");var coping=mat("coping");
-        box(l,b,-7,ROOF-1,-19,7,ROOF-1,-7,mat("felt"));
+        box(l,b,-7,ROOF-1,-18,7,ROOF-1,-7,mat("felt"));box(l,b,-7,ROOF-1,-19,7,ROOF-1,-19,brick);
         box(l,b,-6,ROOF,-18,6,ROOF+6,-8,air);
         // The parapet: two courses of brick and the coping on top, too high to step over.
         for(int x=-7;x<=7;x++){box(l,b,x,ROOF,-19,x,ROOF+1,-19,brick);set(l,b,x,ROOF+2,-19,coping);box(l,b,x,ROOF,-7,x,ROOF+1,-7,brick);set(l,b,x,ROOF+2,-7,coping);}
@@ -208,7 +208,7 @@ public final class LongerSite {
         set(l,b,-5,ROOF+2,-14,light(5));
         // The awning in the north-east corner over the benches, resting on the coping behind and two posts in front.
         for(int x=2;x<=6;x++)for(int z=-11;z<=-8;z++)set(l,b,x,ROOF+3,z,fit(AWNING,Direction.NORTH));
-        for(int y=ROOF;y<=ROOF+2;y++){set(l,b,2,y,-11,Blocks.DARK_OAK_FENCE.defaultBlockState());set(l,b,6,y,-11,Blocks.DARK_OAK_FENCE.defaultBlockState());}
+        for(int y=0;y<=2;y++)for(int x:new int[]{2,6})set(l,b,x,ROOF+y,-11,fit(LongerBlock.Kind.PIPE,Direction.NORTH,y)); // 0.4.839: a pipe; a fence post had grown a rail into the parapet at every height
         set(l,b,BENCH,fit(LongerBlock.Kind.BENCH,Direction.SOUTH));set(l,b,5,ROOF,-9,fit(LongerBlock.Kind.BENCH,Direction.SOUTH));
         // A water tank, a chimney stack.
         set(l,b,TANK,fit(LongerBlock.Kind.TANK,Direction.NORTH));

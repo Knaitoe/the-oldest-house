@@ -195,6 +195,8 @@ public final class NotYetSite {
         box(l,b,MEND_W,MEND_HIGH+1,MEND_N,MEND_E,MEND_HIGH+1,MEND_S,kept("ceiling"));
         for(int z=MEND_N-1;z<=MEND_S+1;z++)for(int y=0;y<=MEND_HIGH;y++)set(l,b,MEND_W-1,y,z,y==0?mat("dado"):mat("wall"));
         for(int x=MEND_W;x<=MEND_E;x++)for(int y=0;y<=MEND_HIGH;y++){set(l,b,x,y,MEND_N-1,y==0?mat("dado"):mat("wall"));set(l,b,x,y,MEND_S+1,y==0?mat("dado"):mat("wall"));}
+        // 0.4.839: and the wall the doorway is in; it had been left in the machine's casing.
+        for(int z=MEND_N-1;z<=MEND_S+1;z++)for(int y=0;y<=MEND_HIGH;y++)set(l,b,MEND_E+1,y,z,y==0?mat("dado"):mat("wall"));
         box(l,b,-WARD_HALF-1,0,MEND_DOOR_N,MEND_E+1,2,MEND_DOOR_S,AIR);box(l,b,-WARD_HALF-1,-1,MEND_DOOR_N,MEND_E+1,-1,MEND_DOOR_S,mat("tile"));
         set(l,b,TABLE,fit(NotYetBlock.Kind.TABLE,Direction.NORTH));set(l,b,TABLE_FOOT,fit(NotYetBlock.Kind.TABLE_FOOT,Direction.NORTH));
         for(var arm:ARMS)set(l,b,arm,fit(NotYetBlock.Kind.ARM,armFacing(arm)));

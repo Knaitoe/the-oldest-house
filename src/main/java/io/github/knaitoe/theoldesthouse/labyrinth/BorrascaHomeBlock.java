@@ -26,11 +26,14 @@ import net.minecraft.world.phys.shapes.*;
  * stands on, and what it is with a week's mail in it; the corner of an envelope under a door (it lies in the cell before the door and is not a thing a hand can
  * find: the door answers); a curtain drawn across a window; and the two halves of the Garritys' own front door, which does not
  * open. A mailbox's stage 1 is one nobody has seen to in years.
+ *
+ * <p>0.4.839: the two posts and the board a household's name hangs on by its gate (BorrascaSigns), the plate in the cell to the model's
+ * north. The Webbs' plate is the taller one: their board is stage 1.
  */
 public final class BorrascaHomeBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<BorrascaHomeBlock> CODEC=simpleCodec(BorrascaHomeBlock::new);
     public enum Kind implements StringRepresentable {
-        CRIB,PORTRAIT,CROSS,BIBLE,TV,JACKET,SUITCASE,ATLAS,FRAME_DOWN,BOX,BOX_FULL,LETTER,CURTAIN,DOOR,DOOR_TOP;
+        CRIB,PORTRAIT,CROSS,BIBLE,TV,JACKET,SUITCASE,ATLAS,FRAME_DOWN,BOX,BOX_FULL,LETTER,CURTAIN,DOOR,DOOR_TOP,NAME_POST,NAME_POST_TOP;
         public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
         /** One of the nine things that tell the four households apart (0.4.456). */
         public boolean household(){return ordinal()<=FRAME_DOWN.ordinal();}
@@ -67,9 +70,10 @@ public final class BorrascaHomeBlock extends HorizontalDirectionalBlock {
             case LETTER->Shapes.empty();
             case CURTAIN->MarshBlock.turned(f,0,0,14.5,16,16,15.5);
             case DOOR,DOOR_TOP->MarshBlock.turned(f,0,0,13,16,16,16);
+            case NAME_POST,NAME_POST_TOP->MarshBlock.turned(f,2,0,0,14,16,2);
         };
     }
     @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){
-        return switch(s.getValue(KIND)){case CRIB,SUITCASE,BOX,BOX_FULL,DOOR,DOOR_TOP->getShape(s,l,p,c);case TV->MarshBlock.turned(s.getValue(FACING),1,0,5,15,13,14);default->Shapes.empty();};
+        return switch(s.getValue(KIND)){case CRIB,SUITCASE,BOX,BOX_FULL,DOOR,DOOR_TOP,NAME_POST,NAME_POST_TOP->getShape(s,l,p,c);case TV->MarshBlock.turned(s.getValue(FACING),1,0,5,15,13,14);default->Shapes.empty();};
     }
 }

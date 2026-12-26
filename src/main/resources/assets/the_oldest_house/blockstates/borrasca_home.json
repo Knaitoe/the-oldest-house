@@ -449,6 +449,66 @@
     "facing=west,kind=door_top,stage=1": {
       "model": "the_oldest_house:block/borrasca_home/door_top_1",
       "y": 270
+    },
+    "facing=north,kind=name_post,stage=0": {
+      "model": "the_oldest_house:block/borrasca_home/name_post_0"
+    },
+    "facing=north,kind=name_post,stage=1": {
+      "model": "the_oldest_house:block/borrasca_home/name_post_0"
+    },
+    "facing=east,kind=name_post,stage=0": {
+      "model": "the_oldest_house:block/borrasca_home/name_post_0",
+      "y": 90
+    },
+    "facing=east,kind=name_post,stage=1": {
+      "model": "the_oldest_house:block/borrasca_home/name_post_0",
+      "y": 90
+    },
+    "facing=south,kind=name_post,stage=0": {
+      "model": "the_oldest_house:block/borrasca_home/name_post_0",
+      "y": 180
+    },
+    "facing=south,kind=name_post,stage=1": {
+      "model": "the_oldest_house:block/borrasca_home/name_post_0",
+      "y": 180
+    },
+    "facing=west,kind=name_post,stage=0": {
+      "model": "the_oldest_house:block/borrasca_home/name_post_0",
+      "y": 270
+    },
+    "facing=west,kind=name_post,stage=1": {
+      "model": "the_oldest_house:block/borrasca_home/name_post_0",
+      "y": 270
+    },
+    "facing=north,kind=name_post_top,stage=0": {
+      "model": "the_oldest_house:block/borrasca_home/name_post_top_0"
+    },
+    "facing=north,kind=name_post_top,stage=1": {
+      "model": "the_oldest_house:block/borrasca_home/name_post_top_1"
+    },
+    "facing=east,kind=name_post_top,stage=0": {
+      "model": "the_oldest_house:block/borrasca_home/name_post_top_0",
+      "y": 90
+    },
+    "facing=east,kind=name_post_top,stage=1": {
+      "model": "the_oldest_house:block/borrasca_home/name_post_top_1",
+      "y": 90
+    },
+    "facing=south,kind=name_post_top,stage=0": {
+      "model": "the_oldest_house:block/borrasca_home/name_post_top_0",
+      "y": 180
+    },
+    "facing=south,kind=name_post_top,stage=1": {
+      "model": "the_oldest_house:block/borrasca_home/name_post_top_1",
+      "y": 180
+    },
+    "facing=west,kind=name_post_top,stage=0": {
+      "model": "the_oldest_house:block/borrasca_home/name_post_top_0",
+      "y": 270
+    },
+    "facing=west,kind=name_post_top,stage=1": {
+      "model": "the_oldest_house:block/borrasca_home/name_post_top_1",
+      "y": 270
     }
   }
 }

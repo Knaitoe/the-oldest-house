@@ -73,40 +73,64 @@
    "model": "the_oldest_house:block/last_stop_counter"
   },
   "facing=north,kind=back_bar,stage=0": {
-   "model": "the_oldest_house:block/last_stop_back_bar"
+   "model": "the_oldest_house:block/last_stop_back_bar_0"
   },
   "facing=north,kind=back_bar,stage=1": {
-   "model": "the_oldest_house:block/last_stop_back_bar"
+   "model": "the_oldest_house:block/last_stop_back_bar_1"
   },
   "facing=north,kind=back_bar,stage=2": {
-   "model": "the_oldest_house:block/last_stop_back_bar"
+   "model": "the_oldest_house:block/last_stop_back_bar_2"
   },
   "facing=north,kind=back_bar,stage=3": {
-   "model": "the_oldest_house:block/last_stop_back_bar"
+   "model": "the_oldest_house:block/last_stop_back_bar_3"
   },
   "facing=north,kind=shelf,stage=0": {
-   "model": "the_oldest_house:block/last_stop_shelf"
+   "model": "the_oldest_house:block/last_stop_shelf_0"
   },
   "facing=north,kind=shelf,stage=1": {
-   "model": "the_oldest_house:block/last_stop_shelf"
+   "model": "the_oldest_house:block/last_stop_shelf_1"
   },
   "facing=north,kind=shelf,stage=2": {
-   "model": "the_oldest_house:block/last_stop_shelf"
+   "model": "the_oldest_house:block/last_stop_shelf_2"
   },
   "facing=north,kind=shelf,stage=3": {
-   "model": "the_oldest_house:block/last_stop_shelf"
+   "model": "the_oldest_house:block/last_stop_shelf_3"
+  },
+  "facing=north,kind=bottles,stage=0": {
+   "model": "the_oldest_house:block/last_stop_bottles_0"
+  },
+  "facing=north,kind=bottles,stage=1": {
+   "model": "the_oldest_house:block/last_stop_bottles_1"
+  },
+  "facing=north,kind=bottles,stage=2": {
+   "model": "the_oldest_house:block/last_stop_bottles_2"
+  },
+  "facing=north,kind=bottles,stage=3": {
+   "model": "the_oldest_house:block/last_stop_bottles_3"
   },
   "facing=north,kind=mirror,stage=0": {
-   "model": "the_oldest_house:block/last_stop_mirror"
+   "model": "the_oldest_house:block/last_stop_mirror_0"
   },
   "facing=north,kind=mirror,stage=1": {
-   "model": "the_oldest_house:block/last_stop_mirror"
+   "model": "the_oldest_house:block/last_stop_mirror_1"
   },
   "facing=north,kind=mirror,stage=2": {
-   "model": "the_oldest_house:block/last_stop_mirror"
+   "model": "the_oldest_house:block/last_stop_mirror_2"
   },
   "facing=north,kind=mirror,stage=3": {
-   "model": "the_oldest_house:block/last_stop_mirror"
+   "model": "the_oldest_house:block/last_stop_mirror_3"
+  },
+  "facing=north,kind=cue_rack,stage=0": {
+   "model": "the_oldest_house:block/last_stop_cue_rack_0"
+  },
+  "facing=north,kind=cue_rack,stage=1": {
+   "model": "the_oldest_house:block/last_stop_cue_rack_1"
+  },
+  "facing=north,kind=cue_rack,stage=2": {
+   "model": "the_oldest_house:block/last_stop_cue_rack_1"
+  },
+  "facing=north,kind=cue_rack,stage=3": {
+   "model": "the_oldest_house:block/last_stop_cue_rack_1"
   },
   "facing=north,kind=taps,stage=0": {
    "model": "the_oldest_house:block/last_stop_taps"
@@ -685,51 +709,83 @@
    "y": 90
   },
   "facing=east,kind=back_bar,stage=0": {
-   "model": "the_oldest_house:block/last_stop_back_bar",
+   "model": "the_oldest_house:block/last_stop_back_bar_0",
    "y": 90
   },
   "facing=east,kind=back_bar,stage=1": {
-   "model": "the_oldest_house:block/last_stop_back_bar",
+   "model": "the_oldest_house:block/last_stop_back_bar_1",
    "y": 90
   },
   "facing=east,kind=back_bar,stage=2": {
-   "model": "the_oldest_house:block/last_stop_back_bar",
+   "model": "the_oldest_house:block/last_stop_back_bar_2",
    "y": 90
   },
   "facing=east,kind=back_bar,stage=3": {
-   "model": "the_oldest_house:block/last_stop_back_bar",
+   "model": "the_oldest_house:block/last_stop_back_bar_3",
    "y": 90
   },
   "facing=east,kind=shelf,stage=0": {
-   "model": "the_oldest_house:block/last_stop_shelf",
+   "model": "the_oldest_house:block/last_stop_shelf_0",
    "y": 90
   },
   "facing=east,kind=shelf,stage=1": {
-   "model": "the_oldest_house:block/last_stop_shelf",
+   "model": "the_oldest_house:block/last_stop_shelf_1",
    "y": 90
   },
   "facing=east,kind=shelf,stage=2": {
-   "model": "the_oldest_house:block/last_stop_shelf",
+   "model": "the_oldest_house:block/last_stop_shelf_2",
    "y": 90
   },
   "facing=east,kind=shelf,stage=3": {
-   "model": "the_oldest_house:block/last_stop_shelf",
+   "model": "the_oldest_house:block/last_stop_shelf_3",
+   "y": 90
+  },
+  "facing=east,kind=bottles,stage=0": {
+   "model": "the_oldest_house:block/last_stop_bottles_0",
+   "y": 90
+  },
+  "facing=east,kind=bottles,stage=1": {
+   "model": "the_oldest_house:block/last_stop_bottles_1",
+   "y": 90
+  },
+  "facing=east,kind=bottles,stage=2": {
+   "model": "the_oldest_house:block/last_stop_bottles_2",
+   "y": 90
+  },
+  "facing=east,kind=bottles,stage=3": {
+   "model": "the_oldest_house:block/last_stop_bottles_3",
    "y": 90
   },
   "facing=east,kind=mirror,stage=0": {
-   "model": "the_oldest_house:block/last_stop_mirror",
+   "model": "the_oldest_house:block/last_stop_mirror_0",
    "y": 90
   },
   "facing=east,kind=mirror,stage=1": {
-   "model": "the_oldest_house:block/last_stop_mirror",
+   "model": "the_oldest_house:block/last_stop_mirror_1",
    "y": 90
   },
   "facing=east,kind=mirror,stage=2": {
-   "model": "the_oldest_house:block/last_stop_mirror",
+   "model": "the_oldest_house:block/last_stop_mirror_2",
    "y": 90
   },
   "facing=east,kind=mirror,stage=3": {
-   "model": "the_oldest_house:block/last_stop_mirror",
+   "model": "the_oldest_house:block/last_stop_mirror_3",
+   "y": 90
+  },
+  "facing=east,kind=cue_rack,stage=0": {
+   "model": "the_oldest_house:block/last_stop_cue_rack_0",
+   "y": 90
+  },
+  "facing=east,kind=cue_rack,stage=1": {
+   "model": "the_oldest_house:block/last_stop_cue_rack_1",
+   "y": 90
+  },
+  "facing=east,kind=cue_rack,stage=2": {
+   "model": "the_oldest_house:block/last_stop_cue_rack_1",
+   "y": 90
+  },
+  "facing=east,kind=cue_rack,stage=3": {
+   "model": "the_oldest_house:block/last_stop_cue_rack_1",
    "y": 90
   },
   "facing=east,kind=taps,stage=0": {
@@ -1469,51 +1525,83 @@
    "y": 180
   },
   "facing=south,kind=back_bar,stage=0": {
-   "model": "the_oldest_house:block/last_stop_back_bar",
+   "model": "the_oldest_house:block/last_stop_back_bar_0",
    "y": 180
   },
   "facing=south,kind=back_bar,stage=1": {
-   "model": "the_oldest_house:block/last_stop_back_bar",
+   "model": "the_oldest_house:block/last_stop_back_bar_1",
    "y": 180
   },
   "facing=south,kind=back_bar,stage=2": {
-   "model": "the_oldest_house:block/last_stop_back_bar",
+   "model": "the_oldest_house:block/last_stop_back_bar_2",
    "y": 180
   },
   "facing=south,kind=back_bar,stage=3": {
-   "model": "the_oldest_house:block/last_stop_back_bar",
+   "model": "the_oldest_house:block/last_stop_back_bar_3",
    "y": 180
   },
   "facing=south,kind=shelf,stage=0": {
-   "model": "the_oldest_house:block/last_stop_shelf",
+   "model": "the_oldest_house:block/last_stop_shelf_0",
    "y": 180
   },
   "facing=south,kind=shelf,stage=1": {
-   "model": "the_oldest_house:block/last_stop_shelf",
+   "model": "the_oldest_house:block/last_stop_shelf_1",
    "y": 180
   },
   "facing=south,kind=shelf,stage=2": {
-   "model": "the_oldest_house:block/last_stop_shelf",
+   "model": "the_oldest_house:block/last_stop_shelf_2",
    "y": 180
   },
   "facing=south,kind=shelf,stage=3": {
-   "model": "the_oldest_house:block/last_stop_shelf",
+   "model": "the_oldest_house:block/last_stop_shelf_3",
+   "y": 180
+  },
+  "facing=south,kind=bottles,stage=0": {
+   "model": "the_oldest_house:block/last_stop_bottles_0",
+   "y": 180
+  },
+  "facing=south,kind=bottles,stage=1": {
+   "model": "the_oldest_house:block/last_stop_bottles_1",
+   "y": 180
+  },
+  "facing=south,kind=bottles,stage=2": {
+   "model": "the_oldest_house:block/last_stop_bottles_2",
+   "y": 180
+  },
+  "facing=south,kind=bottles,stage=3": {
+   "model": "the_oldest_house:block/last_stop_bottles_3",
    "y": 180
   },
   "facing=south,kind=mirror,stage=0": {
-   "model": "the_oldest_house:block/last_stop_mirror",
+   "model": "the_oldest_house:block/last_stop_mirror_0",
    "y": 180
   },
   "facing=south,kind=mirror,stage=1": {
-   "model": "the_oldest_house:block/last_stop_mirror",
+   "model": "the_oldest_house:block/last_stop_mirror_1",
    "y": 180
   },
   "facing=south,kind=mirror,stage=2": {
-   "model": "the_oldest_house:block/last_stop_mirror",
+   "model": "the_oldest_house:block/last_stop_mirror_2",
    "y": 180
   },
   "facing=south,kind=mirror,stage=3": {
-   "model": "the_oldest_house:block/last_stop_mirror",
+   "model": "the_oldest_house:block/last_stop_mirror_3",
+   "y": 180
+  },
+  "facing=south,kind=cue_rack,stage=0": {
+   "model": "the_oldest_house:block/last_stop_cue_rack_0",
+   "y": 180
+  },
+  "facing=south,kind=cue_rack,stage=1": {
+   "model": "the_oldest_house:block/last_stop_cue_rack_1",
+   "y": 180
+  },
+  "facing=south,kind=cue_rack,stage=2": {
+   "model": "the_oldest_house:block/last_stop_cue_rack_1",
+   "y": 180
+  },
+  "facing=south,kind=cue_rack,stage=3": {
+   "model": "the_oldest_house:block/last_stop_cue_rack_1",
    "y": 180
   },
   "facing=south,kind=taps,stage=0": {
@@ -2253,51 +2341,83 @@
    "y": 270
   },
   "facing=west,kind=back_bar,stage=0": {
-   "model": "the_oldest_house:block/last_stop_back_bar",
+   "model": "the_oldest_house:block/last_stop_back_bar_0",
    "y": 270
   },
   "facing=west,kind=back_bar,stage=1": {
-   "model": "the_oldest_house:block/last_stop_back_bar",
+   "model": "the_oldest_house:block/last_stop_back_bar_1",
    "y": 270
   },
   "facing=west,kind=back_bar,stage=2": {
-   "model": "the_oldest_house:block/last_stop_back_bar",
+   "model": "the_oldest_house:block/last_stop_back_bar_2",
    "y": 270
   },
   "facing=west,kind=back_bar,stage=3": {
-   "model": "the_oldest_house:block/last_stop_back_bar",
+   "model": "the_oldest_house:block/last_stop_back_bar_3",
    "y": 270
   },
   "facing=west,kind=shelf,stage=0": {
-   "model": "the_oldest_house:block/last_stop_shelf",
+   "model": "the_oldest_house:block/last_stop_shelf_0",
    "y": 270
   },
   "facing=west,kind=shelf,stage=1": {
-   "model": "the_oldest_house:block/last_stop_shelf",
+   "model": "the_oldest_house:block/last_stop_shelf_1",
    "y": 270
   },
   "facing=west,kind=shelf,stage=2": {
-   "model": "the_oldest_house:block/last_stop_shelf",
+   "model": "the_oldest_house:block/last_stop_shelf_2",
    "y": 270
   },
   "facing=west,kind=shelf,stage=3": {
-   "model": "the_oldest_house:block/last_stop_shelf",
+   "model": "the_oldest_house:block/last_stop_shelf_3",
+   "y": 270
+  },
+  "facing=west,kind=bottles,stage=0": {
+   "model": "the_oldest_house:block/last_stop_bottles_0",
+   "y": 270
+  },
+  "facing=west,kind=bottles,stage=1": {
+   "model": "the_oldest_house:block/last_stop_bottles_1",
+   "y": 270
+  },
+  "facing=west,kind=bottles,stage=2": {
+   "model": "the_oldest_house:block/last_stop_bottles_2",
+   "y": 270
+  },
+  "facing=west,kind=bottles,stage=3": {
+   "model": "the_oldest_house:block/last_stop_bottles_3",
    "y": 270
   },
   "facing=west,kind=mirror,stage=0": {
-   "model": "the_oldest_house:block/last_stop_mirror",
+   "model": "the_oldest_house:block/last_stop_mirror_0",
    "y": 270
   },
   "facing=west,kind=mirror,stage=1": {
-   "model": "the_oldest_house:block/last_stop_mirror",
+   "model": "the_oldest_house:block/last_stop_mirror_1",
    "y": 270
   },
   "facing=west,kind=mirror,stage=2": {
-   "model": "the_oldest_house:block/last_stop_mirror",
+   "model": "the_oldest_house:block/last_stop_mirror_2",
    "y": 270
   },
   "facing=west,kind=mirror,stage=3": {
-   "model": "the_oldest_house:block/last_stop_mirror",
+   "model": "the_oldest_house:block/last_stop_mirror_3",
+   "y": 270
+  },
+  "facing=west,kind=cue_rack,stage=0": {
+   "model": "the_oldest_house:block/last_stop_cue_rack_0",
+   "y": 270
+  },
+  "facing=west,kind=cue_rack,stage=1": {
+   "model": "the_oldest_house:block/last_stop_cue_rack_1",
+   "y": 270
+  },
+  "facing=west,kind=cue_rack,stage=2": {
+   "model": "the_oldest_house:block/last_stop_cue_rack_1",
+   "y": 270
+  },
+  "facing=west,kind=cue_rack,stage=3": {
+   "model": "the_oldest_house:block/last_stop_cue_rack_1",
    "y": 270
   },
   "facing=west,kind=taps,stage=0": {

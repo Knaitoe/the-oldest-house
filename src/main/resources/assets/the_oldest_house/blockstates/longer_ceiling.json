@@ -1,7 +1,14 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/longer_ceiling"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/longer_ceiling",
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/longer_ceiling_1",
+        "weight": 1
+      }
+    ]
   }
 }

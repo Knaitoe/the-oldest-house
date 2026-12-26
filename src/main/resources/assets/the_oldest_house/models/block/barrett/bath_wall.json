@@ -1,7 +1,7 @@
 {
  "parent": "minecraft:block/block",
  "render_type": "minecraft:cutout",
- "ambientocclusion": false,
+ "ambientocclusion": true,
  "textures": {
   "t": "the_oldest_house:block/barrett/wall_tile",
   "p": "the_oldest_house:block/barrett/paint",

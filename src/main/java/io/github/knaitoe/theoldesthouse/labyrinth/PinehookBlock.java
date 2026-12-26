@@ -38,6 +38,7 @@ import net.minecraft.world.phys.shapes.*;
  * boathouse's lake wall, shut (0); the release rope's cleat by the dock, made fast (0) or pulled (1); the boathouse's wall rack, with oars
  * and hook (0), the oars gone (1), the hook gone (2), both gone (3); the paddle in the woodshed. The safe also opens empty (2), and the
  * rowboat's bow takes oars (1) or the paddle (2).</li>
+ * <li>0.4.839: what the others have left on the porch, a weekend bag (0) and a sleeping bag rolled up (1).</li>
  * </ul>
  */
 public final class PinehookBlock extends HorizontalDirectionalBlock implements LiquidBlockContainer {
@@ -47,7 +48,7 @@ public final class PinehookBlock extends HorizontalDirectionalBlock implements L
     @Override public boolean placeLiquid(LevelAccessor level,BlockPos pos,BlockState state,FluidState fluid){return false;}
     public static final MapCodec<PinehookBlock> CODEC=simpleCodec(PinehookBlock::new);
     public enum Kind implements StringRepresentable {
-        STEREO,TV,BREAKER,LAMP,STOVE,DUFFEL,BAG,COOLER,TAPES,KIT,BOAT_BOW,BOAT_STERN,PRINTS,BLOOD,TIE,SUITCASE,SAFE,RECORDER,JUNCTION,FLOOD,BRACE,GATE,RELEASE,RACK,PADDLE,FLOOD_WALL;
+        STEREO,TV,BREAKER,LAMP,STOVE,DUFFEL,BAG,COOLER,TAPES,KIT,BOAT_BOW,BOAT_STERN,PRINTS,BLOOD,TIE,SUITCASE,SAFE,RECORDER,JUNCTION,FLOOD,BRACE,GATE,RELEASE,RACK,PADDLE,FLOOD_WALL,LUGGAGE;
         public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
     }
     public static final EnumProperty<Kind> KIND=EnumProperty.create("kind",Kind.class);
@@ -97,11 +98,12 @@ public final class PinehookBlock extends HorizontalDirectionalBlock implements L
             case RELEASE->Block.box(5,0,5,11,12,11);
             case RACK->box(f,0,2,13,16,14,16);
             case PADDLE->box(f,6,0,12,10,16,16);
+            case LUGGAGE->s.getValue(STAGE)==0?box(f,1,0,4,15,9,12):box(f,1,0,5,15,7,12);
         };
     }
     @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){
         return switch(s.getValue(KIND)){
-            case STEREO,TV,STOVE,COOLER,TAPES,SUITCASE,SAFE,GATE->getShape(s,l,p,c);
+            case STEREO,TV,STOVE,COOLER,TAPES,SUITCASE,SAFE,GATE,LUGGAGE->getShape(s,l,p,c);
             case BRACE->s.getValue(STAGE)==1?Block.box(0,0,0,16,16,4):Shapes.empty();
             default->Shapes.empty();
         };

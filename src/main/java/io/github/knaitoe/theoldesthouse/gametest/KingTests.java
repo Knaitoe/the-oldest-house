@@ -101,7 +101,7 @@ public final class KingTests {
             h.assertTrue(KingBlock.light(l.getBlockState(b.offset(KingSite.FIRE)))>0,"the fire gives the room its light");
             h.assertTrue(fitting(l,b,KingSite.TABLE,KingBlock.Kind.TABLE)&&fitting(l,b,KingSite.PROBLEM,KingBlock.Kind.PROBLEM)&&KingBlock.stage(l.getBlockState(b.offset(KingSite.PROBLEM)))==0
                 &&fitting(l,b,KingSite.reflect(KingSite.PROBLEM),KingBlock.Kind.PROBLEM)&&KingBlock.stage(l.getBlockState(b.offset(KingSite.reflect(KingSite.PROBLEM))))==1,"the problem on its table, backwards here and the right way behind the glass");
-            h.assertTrue(fitting(l,b,KingSite.CHESSMEN,KingBlock.Kind.CHESSMEN)&&fitting(l,b,KingSite.ARMCHAIR,KingBlock.Kind.ARMCHAIR)&&fitting(l,b,KingSite.RUG,KingBlock.Kind.RUG),"the chessmen, the armchair and the hearthrug");
+            h.assertTrue(fitting(l,b,KingSite.CHESSMEN,KingBlock.Kind.CHESSMEN)&&fitting(l,b,KingSite.ARMCHAIR,KingBlock.Kind.ARMCHAIR)&&fitting(l,b,KingSite.RUG,KingBlock.Kind.HEARTHRUG),"the chessmen, the armchair and the hearthrug");
             for(int x=-7;x<=7;x+=14)for(int z:new int[]{-4,-6,-21,-23})h.assertTrue(fitting(l,b,new BlockPos(x,1,z),KingBlock.Kind.WINDOW)&&KingBlock.stage(l.getBlockState(b.offset(x,2,z)))==1,"a tall window, both halves, at "+x+","+z);
             // The country: light and dark squares, the brooks and their bridges, the hedges.
             int third=KingSite.rankNear(3)-4,seventh=KingSite.rankNear(7)-4;

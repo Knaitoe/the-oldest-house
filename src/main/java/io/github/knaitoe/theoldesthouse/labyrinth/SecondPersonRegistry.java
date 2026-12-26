@@ -11,7 +11,8 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.*;
 
 /**
- * 0.4.274, Second Person (docs/SECOND_PERSON_0_4_274.md): the street and the flat above the launderette. Twelve materials, the one
+ * 0.4.274, Second Person (docs/SECOND_PERSON_0_4_274.md): the street and the flat above the launderette. Thirteen materials (the thirteenth, since
+ * 0.4.839, is a wall of brick that is papered on the side it faces west), the one
  * fitting block, and the thing a reader carries for the resident (the routine item, the coat, the drawing, the photograph). Drawn by
  * tools/draw_second_person_art.py.
  */
@@ -21,7 +22,7 @@ public final class SecondPersonRegistry {
     private static final DeferredRegister<MapCodec<? extends Block>> CODECS=DeferredRegister.create(Registries.BLOCK_TYPE,TheOldestHouse.MOD_ID);
     private static BlockBehaviour.Properties fixed(Block like){return BlockBehaviour.Properties.ofFullCopy(like).strength(-1,3600000).noLootTable();}
     private static final Map<String,DeferredBlock<Block>> MATERIALS=new LinkedHashMap<>();
-    public static final List<String> MATERIAL_NAMES=List.of("brick","paving","road","kerb","shopfront","paper","kitchen","carpet","lino","tile","ceiling","launderette");
+    public static final List<String> MATERIAL_NAMES=List.of("brick","party","paving","road","kerb","shopfront","paper","kitchen","carpet","lino","tile","ceiling","launderette");
     static{for(String name:MATERIAL_NAMES)MATERIALS.put(name,BLOCKS.registerSimpleBlock("sp_"+name,fixed(name.equals("shopfront")||name.equals("carpet")?Blocks.OAK_PLANKS:Blocks.STONE)));}
     public static Block material(String name){var block=MATERIALS.get(name);if(block==null)throw new IllegalArgumentException(name);return block.get();}
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<SecondPersonBlock>> FITTING_TYPE=CODECS.register("sp_fitting",()->SecondPersonBlock.CODEC);

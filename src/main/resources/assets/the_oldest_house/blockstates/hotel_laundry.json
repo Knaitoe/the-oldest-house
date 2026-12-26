@@ -1,0 +1,169 @@
+{
+  "variants": {
+    "facing=north,kind=ironer_l": {
+      "model": "the_oldest_house:block/hotel_laundry/ironer_l"
+    },
+    "facing=east,kind=ironer_l": {
+      "model": "the_oldest_house:block/hotel_laundry/ironer_l",
+      "y": 90
+    },
+    "facing=south,kind=ironer_l": {
+      "model": "the_oldest_house:block/hotel_laundry/ironer_l",
+      "y": 180
+    },
+    "facing=west,kind=ironer_l": {
+      "model": "the_oldest_house:block/hotel_laundry/ironer_l",
+      "y": 270
+    },
+    "facing=north,kind=ironer_m": {
+      "model": "the_oldest_house:block/hotel_laundry/ironer_m"
+    },
+    "facing=east,kind=ironer_m": {
+      "model": "the_oldest_house:block/hotel_laundry/ironer_m",
+      "y": 90
+    },
+    "facing=south,kind=ironer_m": {
+      "model": "the_oldest_house:block/hotel_laundry/ironer_m",
+      "y": 180
+    },
+    "facing=west,kind=ironer_m": {
+      "model": "the_oldest_house:block/hotel_laundry/ironer_m",
+      "y": 270
+    },
+    "facing=north,kind=ironer_r": {
+      "model": "the_oldest_house:block/hotel_laundry/ironer_r"
+    },
+    "facing=east,kind=ironer_r": {
+      "model": "the_oldest_house:block/hotel_laundry/ironer_r",
+      "y": 90
+    },
+    "facing=south,kind=ironer_r": {
+      "model": "the_oldest_house:block/hotel_laundry/ironer_r",
+      "y": 180
+    },
+    "facing=west,kind=ironer_r": {
+      "model": "the_oldest_house:block/hotel_laundry/ironer_r",
+      "y": 270
+    },
+    "facing=north,kind=tub_l": {
+      "model": "the_oldest_house:block/hotel_laundry/tub_l"
+    },
+    "facing=east,kind=tub_l": {
+      "model": "the_oldest_house:block/hotel_laundry/tub_l",
+      "y": 90
+    },
+    "facing=south,kind=tub_l": {
+      "model": "the_oldest_house:block/hotel_laundry/tub_l",
+      "y": 180
+    },
+    "facing=west,kind=tub_l": {
+      "model": "the_oldest_house:block/hotel_laundry/tub_l",
+      "y": 270
+    },
+    "facing=north,kind=tub_r": {
+      "model": "the_oldest_house:block/hotel_laundry/tub_r"
+    },
+    "facing=east,kind=tub_r": {
+      "model": "the_oldest_house:block/hotel_laundry/tub_r",
+      "y": 90
+    },
+    "facing=south,kind=tub_r": {
+      "model": "the_oldest_house:block/hotel_laundry/tub_r",
+      "y": 180
+    },
+    "facing=west,kind=tub_r": {
+      "model": "the_oldest_house:block/hotel_laundry/tub_r",
+      "y": 270
+    },
+    "facing=north,kind=cart": {
+      "model": "the_oldest_house:block/hotel_laundry/cart"
+    },
+    "facing=east,kind=cart": {
+      "model": "the_oldest_house:block/hotel_laundry/cart",
+      "y": 90
+    },
+    "facing=south,kind=cart": {
+      "model": "the_oldest_house:block/hotel_laundry/cart",
+      "y": 180
+    },
+    "facing=west,kind=cart": {
+      "model": "the_oldest_house:block/hotel_laundry/cart",
+      "y": 270
+    },
+    "facing=north,kind=cart_empty": {
+      "model": "the_oldest_house:block/hotel_laundry/cart_empty"
+    },
+    "facing=east,kind=cart_empty": {
+      "model": "the_oldest_house:block/hotel_laundry/cart_empty",
+      "y": 90
+    },
+    "facing=south,kind=cart_empty": {
+      "model": "the_oldest_house:block/hotel_laundry/cart_empty",
+      "y": 180
+    },
+    "facing=west,kind=cart_empty": {
+      "model": "the_oldest_house:block/hotel_laundry/cart_empty",
+      "y": 270
+    },
+    "facing=north,kind=line": {
+      "model": "the_oldest_house:block/hotel_laundry/line"
+    },
+    "facing=east,kind=line": {
+      "model": "the_oldest_house:block/hotel_laundry/line",
+      "y": 90
+    },
+    "facing=south,kind=line": {
+      "model": "the_oldest_house:block/hotel_laundry/line",
+      "y": 180
+    },
+    "facing=west,kind=line": {
+      "model": "the_oldest_house:block/hotel_laundry/line",
+      "y": 270
+    },
+    "facing=north,kind=sheet": {
+      "model": "the_oldest_house:block/hotel_laundry/sheet"
+    },
+    "facing=east,kind=sheet": {
+      "model": "the_oldest_house:block/hotel_laundry/sheet",
+      "y": 90
+    },
+    "facing=south,kind=sheet": {
+      "model": "the_oldest_house:block/hotel_laundry/sheet",
+      "y": 180
+    },
+    "facing=west,kind=sheet": {
+      "model": "the_oldest_house:block/hotel_laundry/sheet",
+      "y": 270
+    },
+    "facing=north,kind=sheet_low": {
+      "model": "the_oldest_house:block/hotel_laundry/sheet_low"
+    },
+    "facing=east,kind=sheet_low": {
+      "model": "the_oldest_house:block/hotel_laundry/sheet_low",
+      "y": 90
+    },
+    "facing=south,kind=sheet_low": {
+      "model": "the_oldest_house:block/hotel_laundry/sheet_low",
+      "y": 180
+    },
+    "facing=west,kind=sheet_low": {
+      "model": "the_oldest_house:block/hotel_laundry/sheet_low",
+      "y": 270
+    },
+    "facing=north,kind=towel": {
+      "model": "the_oldest_house:block/hotel_laundry/towel"
+    },
+    "facing=east,kind=towel": {
+      "model": "the_oldest_house:block/hotel_laundry/towel",
+      "y": 90
+    },
+    "facing=south,kind=towel": {
+      "model": "the_oldest_house:block/hotel_laundry/towel",
+      "y": 180
+    },
+    "facing=west,kind=towel": {
+      "model": "the_oldest_house:block/hotel_laundry/towel",
+      "y": 270
+    }
+  }
+}

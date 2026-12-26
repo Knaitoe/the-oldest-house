@@ -4,7 +4,7 @@ Every model and its native collision are generated from the same physical cuboid
 No historical NPC sheets, original puzzle textures, containers or loot are replaced.
 """
 from pathlib import Path
-import argparse, io, json, re
+import argparse, io, json, random, re
 import flicker
 from PIL import Image, ImageDraw
 ROOT=Path(__file__).resolve().parents[1]
@@ -83,7 +83,58 @@ for y in (1,4,7,10,13):d.line((5,y,9,y),fill='#5b645d')
 d.line((6,3,12,3),fill='#887267');d.line((7,9,12,9),fill='#887267')
 d=tile('karen_board','#8f7353');d.rectangle((0,0,15,15),outline='#584d3d')
 for x,y in ((2,2),(9,4),(3,9)):d.rectangle((x,y,x+4,y+4),fill='#ded0af');d.rectangle((x+1,y+1,x+3,y+3),fill='#657c7f');d.point((x+2,y),fill='#ad6254')
-SURFACES=['sickroom_plaster','sickroom_boards','clap_stars','clap_boards','hill_roses','hill_dado','hill_floor','workshop_plaster','usher_linen','usher_boards','vault_stone','crimson_silk','crimson_walnut','trailer_paper','trailer_vinyl','confession_paper','confession_oak','watchroom_flowers','watchroom_boards','holiday_pine','holiday_tile','karen_paper','karen_cork']
+# 0.4.839: the workshop's long window. A gray sheet had stood right behind its glass. Each pane shows its square of the dusk over the garden: the wall and
+# the hedge in the lowest row, the pines over them, the sky at the top, and what crosses a pane's edge crosses it at the same height in every pane.
+SKY=['#1c2740','#1f2b47','#23304e','#283655','#2d3c5b','#334260','#394865','#414e69','#4a546d','#555a70','#626072','#706672','#7f6d71','#8f756e','#a07e6a','#b08866']
+def pane(name,row,shape,seed):
+ rnd=random.Random(seed);im=Image.new('RGBA',(16,16));PAINT[name]=im;px=im.load()
+ def put_(x,y,c):
+  if 0<=x<16 and 0<=y<16:px[x,y]=tuple(int(c[i:i+2],16) for i in (1,3,5))+(255,)
+ far,near,deep='#2b3340','#161d1c','#101514'
+ for y in range(16):
+  for x in range(16):put_(x,y,SKY[y*5//15] if row=='high' else SKY[min(15,5+y*11//13)] if row=='mid' else near)
+ if row=='high':
+  if shape=='star':put_(5,6,'#c9d2df');put_(11,10,'#7d8aa3')
+  elif shape=='stars':put_(12,3,'#aab6cb');put_(3,11,'#66738e');put_(8,8,'#5a6783')
+  elif shape=='cloud':
+   for x0,x1,y in ((0,9,9),(3,13,10),(0,6,11)):
+    for x in range(x0,x1):put_(x,y,'#3d4760')
+ elif row=='mid':
+  # A line of far woods under the last of the light, and the pines this side of it.
+  for x in range(16):
+   for y in range(12-(1 if x in (3,4,9,10,11) else 0),16):put_(x,y,far)
+  for x0,top,h in {'pines':((5,4,12),(11,7,9)),'pine':((9,3,13),),'low':((4,10,6),(12,9,7)),'gap':(),'house':((3,6,10),)}[shape]:
+   for y in range(top,16):
+    w=(0,0,1,1,2,1,2,3,2,3,4,3,4,5)[min(13,y-top)]
+    for x in range(x0-max(0,w),x0+max(0,w)+1):put_(x,y,near)
+  if shape=='house':
+   for y in range(9,14):
+    for x in range(9,14):put_(x,y,deep)
+   for x in range(8,15):put_(x,9,deep)
+   for x in range(10,13):put_(x,8,deep)
+   put_(11,11,'#e0b065');put_(11,12,'#c08a48')
+  for x in range(16):put_(x,15,near)
+ else:
+  # The garden wall, a course of coping on it, the hedge behind and the grass before, a little of the room's own light on it.
+  for x in range(16):
+   for y in range(0,3):put_(x,y,'#1c2523' if (x*3+y*5+seed)%7==0 else near)
+   put_(x,3,'#4b4d4c')
+   for y in range(4,11):put_(x,y,'#2e3131' if y in (6,9) or (x+(4 if y in (7,8) else 0))%8==0 else ('#3b3d3c' if rnd.random()<.8 else '#424544'))
+   for y in range(11,16):put_(x,y,'#26301f' if (x*5+y*3+seed)%6 else '#33401f')
+  if shape in ('ivy','creeper'):
+   for x,y in ((5,3),(5,4),(6,4),(6,5),(5,6),(7,6),(6,7),(7,8),(6,9),(5,9)) if shape=='ivy' else ((9,2),(10,3),(11,3),(9,4),(10,4),(12,4),(11,5),(9,6),(12,6),(11,7)):put_(x,y,'#1d2a1c')
+  elif shape=='pot':
+   for x in range(9,13):put_(x,11,'#6b4632');put_(x,12,'#5a3a2a')
+   for x,y in ((9,10),(10,9),(11,8),(12,9),(10,10),(11,10),(12,10)):put_(x,y,'#202c1d')
+ # The sashes: dark wood, the light side of each bar toward the room's lamps.
+ for i in range(16):
+  put_(i,0,'#4a3826');put_(0,i,'#4a3826');put_(i,15,'#2a2017');put_(15,i,'#2a2017')
+PANES={'low':[('wall',5),('ivy',1),('creeper',1),('pot',1)],'mid':[('low',3),('pine',2),('pines',2),('gap',2)],'high':[('clear',7),('cloud',2),('star',1),('stars',1)]}
+for r_,shapes in PANES.items():
+ for i,(shape,_) in enumerate(shapes):pane(f'workshop_panes_{r_}_{shape}',r_,shape,40+i)
+pane('workshop_panes_mid_house','mid','house',47)
+PAINT['workshop_panes']=PAINT.pop('workshop_panes_low_wall')
+SURFACES=['workshop_panes','sickroom_plaster','sickroom_boards','clap_stars','clap_boards','hill_roses','hill_dado','hill_floor','workshop_plaster','usher_linen','usher_boards','vault_stone','crimson_silk','crimson_walnut','trailer_paper','trailer_vinyl','confession_paper','confession_oak','watchroom_flowers','watchroom_boards','holiday_pine','holiday_tile','karen_paper','karen_cork']
 for n in SURFACES:M[n]=([(0,0,0,16,16,16,n)],None)
 def put(n,parts,active=None):M[n]=(parts,active)
 def desk(mat,top):return [(0,14,0,16,16,16,top)]+[(x,0,z,x+2,14,z+2,mat) for x in (1,13) for z in (1,13)]
@@ -140,6 +191,14 @@ for x,y in ((4,11),(7,8),(10,5)):d.line((x-3,y-2,x+2,y+2),fill='#303f30')
 put('cabin_table',[(0,13,0,16,16,16,'cabin_planks')]+[(x,0,z,x+3,13,z+3,'cabin_bark') for x in (1,12) for z in (1,12)]+[(2,4,7,14,6,9,'cabin_bark')])
 seat=[(1,6,2,15,9,14,'cabin_planks')]+[(x,0,z,x+3,6,z+3,'cabin_bark') for x in (1,12) for z in (2,11)]
 put('cabin_stool',seat)
+# 0.4.839: a workbench several cells long stands on the legs of its ends or corners. Each cell had had four of its own.
+top_=[(0,14,0,16,16,16,'bench')];mat_=[(0,14,0,16,15.8,16,'bench'),(1.5,15.8,1.5,14.5,16,14.5,'cutting_mat')]
+put('bench_end',top_+[(1,0,1,3,14,3,'bench'),(13,0,1,15,14,3,'bench'),(3,11,1,13,14,2,'bench'),(1,11,3,2,14,16,'bench'),(14,11,3,15,14,16,'bench')])
+put('bench_middle',mat_+[(1,11,0,2,14,16,'bench'),(14,11,0,15,14,16,'bench')])
+put('bench_corner',top_+[(1,0,1,3,14,3,'bench'),(3,11,1,16,14,2,'bench'),(1,11,3,2,14,16,'bench')])
+put('bench_edge',mat_+[(0,11,1,16,14,2,'bench')])
+# 0.4.839: where two runs of open trapdoors stand along two walls for a wainscot, the corner between them: a panel on either wall, in the game's own picture.
+put('panel_corner',[(0,0,13,16,16,16,'minecraft:dark_oak_trapdoor'),(13,0,0,16,16,13,'minecraft:dark_oak_trapdoor')])
 put('cabin_chair',seat+[(1,9,12,4,16,15,'cabin_bark'),(12,9,12,15,16,15,'cabin_bark'),(4,11,13,12,15,15,'cabin_planks')])
 put('cabin_fern',[(4,0,4,12,6,12,'pot_clay'),(3,5,3,13,7,13,'pot_clay'),(5,7,5,11,7.5,11,'ink'),(7,7.5,7,8,14,8,'fern_leaf'),(3,10,7,12,11,8,'fern_leaf'),(6,12,4,7,13,12,'fern_leaf'),(9,8,5,10,12,6,'fern_leaf')])
 # One continuous two-cell steel bin, with a cavity and separate ribbed rubber lids.
@@ -166,15 +225,29 @@ for name,(normal,active) in M.items():
   elements=[]
   for x0,y0,z0,x1,y1,z1,mat in parts:
    assert 0<=x0<x1<=16 and 0<=y0<y1<=16 and 0<=z0<z1<=16,(name,mat)
+   game=mat.startswith('minecraft:')
    uvs={'north':[16-x1,16-y1,16-x0,16-y0],'south':[x0,16-y1,x1,16-y0],'east':[16-z1,16-y1,16-z0,16-y0],'west':[z0,16-y1,z1,16-y0],'up':[x0,z0,x1,z1],'down':[x0,16-z1,x1,16-z0]}
-   elements.append({'from':[x0,y0,z0],'to':[x1,y1,z1],'faces':{f:{'texture':'#'+mat,'uv':uv,**({'cullface':f} if name in SURFACES else {})} for f,uv in uvs.items()}})
-  mats=sorted({b[6] for b in parts});assert all(m in PAINT for m in mats)
-  obj={'ambientocclusion':True,'textures':{**{m:P+m for m in mats},'particle':P+mats[0]},'elements':elements}
+   # An open trapdoor shows its picture upside down, and its edge is the picture's first three rows.
+   if game:uvs={'north':[0,16,16,0],'south':[0,16,16,0],'east':[0,16,16,0],'west':[0,16,16,0],'up':[0,3,16,0],'down':[0,0,16,3]}
+   turned={'rotation':90} if game and x1-x0<z1-z0 else {}
+   elements.append({'from':[x0,y0,z0],'to':[x1,y1,z1],'faces':{f:{'texture':'#'+mat.split(':')[-1],'uv':uv,**(turned if f in ('up','down') else {}),**({'cullface':f} if name in SURFACES else {})} for f,uv in uvs.items()}})
+  mats=sorted({b[6] for b in parts});assert all(m in PAINT or m.startswith('minecraft:') for m in mats)
+  at=lambda m:m.replace(':',':block/') if ':' in m else P+m
+  obj={'ambientocclusion':True,'textures':{**{m.split(':')[-1]:at(m) for m in mats},'particle':at(mats[0])},'elements':elements}
   OUT[A/f'models/block/interiors/{modelname}.json']=flicker.dumps(obj,separators=(',',':'))+'\n'
   for facing,rot in [('north',0),('east',90),('south',180),('west',270)]:
    obj={'model':'the_oldest_house:block/interiors/'+modelname}
    if rot:obj['y']=rot
    variants[f'active={str(state).lower()},facing={facing},kind={name}']=obj
+ if name=='workshop_panes':
+  # The row by the facing: south the lowest, west the one over it, north and east the sky; the one lit window far off is the used state of the middle row.
+  def look(texture):
+   if texture!='workshop_panes':OUT[A/f'models/block/interiors/{texture}.json']=flicker.dumps({'parent':P+'workshop_panes','textures':{'workshop_panes':P+texture,'particle':P+texture}},separators=(',',':'))+'\n'
+   return P+texture
+  for state in (False,True):
+   for facing,r_ in (('south','low'),('west','mid'),('north','high'),('east','high')):
+    drawn=[{'model':look('workshop_panes' if shape=='wall' else f'workshop_panes_{r_}_{shape}'),'weight':w} for shape,w in PANES[r_]]
+    variants[f'active={str(state).lower()},facing={facing},kind={name}']={'model':look('workshop_panes_mid_house')} if state and r_=='mid' else drawn
  def arr(parts):return 'new double[][]{'+','.join('{'+','.join(str(c) for c in b[:6])+'}' for b in parts)+'}'
  geo.append(f' case {name.upper()} -> '+(f'active?{arr(active)}:{arr(normal)}' if active is not None else arr(normal))+';')
 geo+=[' };}','}'];OUT[ROOT/'src/main/java/io/github/knaitoe/theoldesthouse/labyrinth/VignetteInteriorGeometry.java']='\n'.join(geo)+'\n'

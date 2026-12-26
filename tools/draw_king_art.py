@@ -327,6 +327,90 @@ def rug():
     return im
 
 
+def hearthrug():
+    # 0.4.839: the hearthrug, one rug three cells wide and two deep: a fringe at either end, a border of diamonds and rosettes between
+    # two gold lines, a stepped medallion in a red field with its quarters in the corners; and toward the room two bald spots, down to
+    # the warp, where feet have rested. The same left and right, so that the one behind the glass is its reflection.
+    red, plum, gold, blue, cream, warp = '#7a2e2a', '#3a2a3e', '#c8a860', '#46587a', '#dccda4', '#a88f6e'
+    im = Image.new('RGBA', (48, 32), (0, 0, 0, 0))
+    half = {}
+    for y in range(32):
+        for x in range(1, 24):
+            edge = min(x - 2, y, 31 - y)
+            if x == 1:
+                c = cream
+            elif edge == 0 or edge == 6:
+                c = plum
+            elif edge == 1 or edge == 5:
+                c = gold
+            elif edge < 5:
+                # The border: its motifs are counted from the middle of each side, and a rosette stands in each corner.
+                ex, ey = x - 2, min(y, 31 - y)
+                c = plum
+                if ex < 5 and ey < 5:
+                    c = cream if ex == ey == 3 else blue if ex == 3 or ey == 3 else plum
+                else:
+                    along, across = (abs(x - 23.5), ey - 3) if ey < 5 else (abs(y - 15.5), ex - 3)
+                    k, pale = int(along) % 6, int(along) // 6 % 2
+                    if across == 0 and k in (1, 2):
+                        c = cream if pale else gold
+                    elif abs(across) == 1 and k in (1, 2) or across == 0 and k in (0, 3):
+                        c = blue if pale else red
+            else:
+                c = red
+                dx, dy = abs(x - 23.5) - .5, abs(y - 15.5) - .5
+                step = (int(dx) // 2) * 2 + int(dy) * 1.55
+                if step < 3:
+                    c = cream if dx < 1 and dy < 1 else gold
+                elif step < 6:
+                    c = blue
+                elif step < 7.5:
+                    c = gold
+                elif step < 11:
+                    c = plum if (int(dx) + int(dy)) % 4 else gold
+                elif step < 12.5:
+                    c = gold
+                else:
+                    cx, cy = x - 9, min(y - 7, 24 - y)
+                    q = (cx // 2) * 2 + cy * 1.5
+                    if q < 5:
+                        c = blue
+                    elif q < 6.5:
+                        c = gold
+                    elif int(dx) % 5 == 3 and int(dy) % 4 == 3:
+                        c = gold
+            half[x, y] = c
+    rnd = random.Random(6757); worn = random.Random(6758)
+    for (x, y), c in half.items():
+        n = rnd.randint(-4, 4)
+        # The bald spots: the pile gone to the warp in the middle of each, thinning out round it.
+        d = ((x - 18.5) / 3.6) ** 2 + ((y - 8.5) / 4.6) ** 2 + worn.uniform(-.3, .3)
+        p = shade(c, n)[:3]
+        if x > 1 and d < 1.7:
+            t = .8 if d < .7 else .5 if d < 1.15 else .22
+            w = shade(warp, n + (-8 if x % 2 else 6))[:3]
+            p = tuple(round(a + (b - a) * t) for a, b in zip(p, w))
+        for at in (x, 47 - x):
+            im.putpixel((at, y), p + (255,))
+    for y in range(0, 32, 2):
+        for at in (0, 47):
+            im.putpixel((at, y), shade(cream, rnd.randint(-10, 4))[:3] + (255,))
+    return {f'hearthrug_{i}': im.crop((i % 3 * 16, i // 3 * 16, i % 3 * 16 + 16, i // 3 * 16 + 16)) for i in range(6)}
+
+
+def cinders():
+    # What has fallen out of the grate onto the hearth, among the chessmen: ash in a thin drift, a few dead coals.
+    im = new(); rnd = random.Random(6759)
+    for x in range(16):
+        for y in range(16):
+            d = math.hypot((x - 7.5) / 6.6, (y - 7.5) / 5.4) + rnd.uniform(-.22, .3)
+            if d < 1:
+                dot(im, x, y, shade('#5d5650' if d < .55 else '#4f4842', rnd.randint(-5, 6))[:3])
+    for x, y in ((3, 8), (7, 12), (12, 6), (6, 4), (10, 10)):
+        dot(im, x, y, '#231e1c'); dot(im, x + 1, y, '#2f2926')
+    return im
+
+
 def rattle():
     # 0.4.643: the brothers' rattle, a nursery rattle grown large: its head painted in white and red bands, worn to the wood where it
     # has been knocked about, a ring of brass bells round its middle.
@@ -785,7 +869,7 @@ def cards():
 
 def textures():
     out = {f'block/king_{k}.png': v for k, v in materials().items()}
-    t = {'marble': marble(), 'gilt': gilt(), 'glass': glass(), 'grate': grate(), 'fire': fire(), 'rug': rug(), 'ivory': ivory(),
+    t = {'marble': marble(), 'gilt': gilt(), 'glass': glass(), 'grate': grate(), 'fire': fire(), 'rug': rug(), **hearthrug(), 'cinders': cinders(), 'ivory': ivory(),
          'redwood': redwood(), 'mahogany': mahogany(), 'problem': problem(), 'velvet': velvet(), 'sash': sash(), 'pane': pane(), 'pane_sky': pane_sky(), 'wheel_iron': wheel_iron(), 'rattle': rattle(), 'turned': turned(),
          'peg': peg(), 'tabletop': tabletop(), 'bottle': bottle(), 'cake': cake(), 'leather': leather(), 'wheel': wheel(),
          'stalk': stalk(), 'cap': cap(), 'gills': gills(), **cards(), **{k: f() for k, f in FEAST.items()},
@@ -886,7 +970,7 @@ def model(elements, textures, particle, render='minecraft:cutout'):
 
 def piece(x, z, tall, t, king=False):
     """One chessman, at native scale: a foot, a body, a head; the king a little taller with a cross."""
-    els = [element([x - 1, 1, z - 1], [x + 1, 1.5, z + 1], {'all': t}), element([x - .5, 1.5, z - .5], [x + .5, tall, z + .5], {'all': t}),
+    els = [element([x - 1, 0, z - 1], [x + 1, .5, z + 1], {'all': t}), element([x - .5, .5, z - .5], [x + .5, tall, z + .5], {'all': t}),
            element([x - .75, tall, z - .75], [x + .75, tall + 1, z + .75], {'all': t})]
     if king:
         els.append(element([x - .25, tall + 1, z - .25], [x + .25, tall + 2.5, z + .25], {'all': t}))
@@ -924,13 +1008,19 @@ def fitting_models():
                 els.append(element([5, 16, 14.5], [11, 18, 16], {'all': 'r'}))
         m[f'glass_{stage}'] = model(els, {'q': 'glass', 'r': 'gilt'}, 'glass')
     m['rug_0'] = model([element([0, 0, 0], [16, 0.5, 16], {'all': 'u'})], {'u': 'rug'}, 'rug')
-    # The chessmen on the rug, as a game left off: a white king fallen over, a red queen standing, pawns about.
-    els = [element([0, 0, 0], [16, 0.5, 16], {'all': 'u'})]
+    # The hearthrug, from the room toward the fire: 0 to 2 its near half, 3 to 5 its far one, each from the west end as drawn.
+    for stage in range(6):
+        side = {'up': 'u', 'down': 'u', **({'north': 'u'} if stage < 3 else {'south': 'u'})}
+        m[f'hearthrug_{stage}'] = model([element([0, 0, 0], [16, 0.5, 16], side, uv={'up': [0, 0, 16, 16], 'down': [0, 16, 16, 0],
+                                                                                     'north': [16, 0, 0, .5], 'south': [0, 15.5, 16, 16]})],
+                                        {'u': f'hearthrug_{stage}'}, f'hearthrug_{stage}')
+    # The chessmen among the cinders, as a game left off: a white king fallen over, a red queen standing, pawns about.
+    els = [element([0, .1, 0], [16, .1, 16], {'up': 'u'})]
     for x, z, t in ((4, 4, 'r'), (6, 5, 'r'), (11, 4, 'w'), (12, 11, 'w'), (5, 12, 'r')):
-        els += piece(x, z, 3.5, t)
-    els += piece(9, 8, 5, 'r', king=True)
-    els.append(element([10, .5, 11], [15, 1.5, 12], {'all': 'w'}, rot={'origin': [10, .5, 11], 'axis': 'y', 'angle': 22.5}))
-    m['chessmen_0'] = model(els, {'u': 'rug', 'r': 'redwood', 'w': 'ivory'}, 'rug')
+        els += piece(x, z, 2.5, t)
+    els += piece(9, 8, 4, 'r', king=True)
+    els.append(element([10, 0, 11], [15, 1, 12], {'all': 'w'}, rot={'origin': [10, 0, 11], 'axis': 'y', 'angle': 22.5}))
+    m['chessmen_0'] = model(els, {'u': 'cinders', 'r': 'redwood', 'w': 'ivory'}, 'redwood')
     m['table_0'] = model([element([0, 13, 0], [16, 15, 16], {'all': 'h'}), element([6, 1, 6], [10, 13, 10], {'all': 'h'}),
                           element([3, 0, 7], [13, 1, 9], {'all': 'h'}), element([7, 0, 3], [9, 1, 13], {'all': 'h'})],
                          {'h': 'mahogany'}, 'mahogany')
@@ -1126,8 +1216,8 @@ CROWN_DISPLAY = {'gui': {'rotation': [30, 225, 0], 'translation': [0, -2.5, 0], 
 
 
 KINDS = ['mantel', 'glass', 'rug', 'chessmen', 'table', 'problem', 'armchair', 'window', 'rattle', 'peg', 'glass_table', 'seat', 'wheel',
-         'stalk', 'cap', 'feast_table', 'mutton', 'pudding', 'candles', 'feast_chair', 'nightcap']
-STAGES = {'mantel': 3, 'glass': 6, 'window': 2, 'problem': 2, 'feast_table': 2, 'mutton': 2, 'pudding': 2, 'candles': 2, 'feast_chair': 2}
+         'stalk', 'cap', 'feast_table', 'mutton', 'pudding', 'candles', 'feast_chair', 'nightcap', 'hearthrug']
+STAGES = {'hearthrug': 6, 'mantel': 3, 'glass': 6, 'window': 2, 'problem': 2, 'feast_table': 2, 'mutton': 2, 'pudding': 2, 'candles': 2, 'feast_chair': 2}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 MAX_STAGE = 6
 NAMES = {'king_fitting': 'Drawing-Room Things', 'king_turf_light': 'Light Square', 'king_turf_dark': 'Dark Square', 'king_soil': 'Soil',

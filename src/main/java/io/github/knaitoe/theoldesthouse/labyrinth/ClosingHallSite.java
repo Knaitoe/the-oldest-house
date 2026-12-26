@@ -79,7 +79,9 @@ public final class ClosingHallSite {
         // The way in: a step inside the door, three wide and three high.
         for(int x=-1;x<=1;x++){BuildBlocks.set(l,b.offset(x,-1,0),floor(),F);for(int y=0;y<3;y++)BuildBlocks.set(l,b.offset(x,y,0),Blocks.AIR.defaultBlockState(),F);BuildBlocks.set(l,b.offset(x,3,0),ceiling(),F);}
         // The squeeze through the wall, one high, its mouth shut until the hall begins to close.
-        for(int x=TUNNEL_OUT;x<=TUNNEL_IN;x++){BuildBlocks.set(l,b.offset(x,-1,SQUEEZE_Z),floor(),F);BuildBlocks.set(l,b.offset(x,0,SQUEEZE_Z),Blocks.AIR.defaultBlockState(),F);BuildBlocks.set(l,b.offset(x,1,SQUEEZE_Z),ceiling(),F);}
+        for(int x=TUNNEL_OUT;x<=TUNNEL_IN;x++){BuildBlocks.set(l,b.offset(x,-1,SQUEEZE_Z),floor(),F);BuildBlocks.set(l,b.offset(x,0,SQUEEZE_Z),Blocks.AIR.defaultBlockState(),F);
+            // 0.4.839: over its two mouths the wall stays ash. A darker square had shown in the hall's wall, right over what it was to hide.
+            if(x>TUNNEL_OUT&&x<TUNNEL_IN)BuildBlocks.set(l,b.offset(x,1,SQUEEZE_Z),ceiling(),F);}
         BuildBlocks.set(l,b.offset(TUNNEL_IN,0,SQUEEZE_Z),ash(),F);
         // The room past it, and the passage north.
         for(int x=ROOM_X0;x<=ROOM_X1;x++)for(int z=ROOM_Z0;z<=ROOM_Z1;z++){BuildBlocks.set(l,b.offset(x,-1,z),floor(),F);BuildBlocks.set(l,b.offset(x,ROOM_H,z),ceiling(),F);for(int y=0;y<ROOM_H;y++)BuildBlocks.set(l,b.offset(x,y,z),Blocks.AIR.defaultBlockState(),F);}

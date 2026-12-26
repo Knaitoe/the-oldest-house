@@ -56,7 +56,7 @@ public final class VignetteInteriors {
   case FLOORBOARDS->{
    shell(e,-6,6,-10,0,1,3,Blocks.BROWN_TERRACOTTA,SICKROOM_PLASTER);for(int x:new int[]{-1,1})swap(e,x,0,-10,Blocks.BROWN_TERRACOTTA,Blocks.DARK_OAK_PLANKS);
    fill(e,-5,-1,-9,5,-1,-1,Blocks.SPRUCE_PLANKS,SICKROOM_BOARDS);
-   fit(e,-5,0,-2,MEDICINE_PRESS,Direction.EAST);fit(e,-5,0,-3,SICKROOM_WASHSTAND,Direction.EAST);
+   fit(e,-5,0,-2,MEDICINE_PRESS,Direction.EAST);fit(e,-5,0,-1,SICKROOM_WASHSTAND,Direction.EAST);
   }
   case HIDE_AND_CLAP->{
    shell(e,-6,6,-13,0,1,3,Blocks.LIGHT_BLUE_TERRACOTTA,CLAP_STARS);for(int x:new int[]{-1,1})swap(e,x,0,-13,Blocks.LIGHT_BLUE_TERRACOTTA,Blocks.BIRCH_PLANKS);
@@ -84,12 +84,16 @@ public final class VignetteInteriors {
    for(int x:new int[]{-1,1})dado(e,x,0,Blocks.CALCITE,Blocks.CALCITE,Blocks.OAK_PLANKS,Blocks.STRIPPED_OAK_WOOD);
    for(int z:new int[]{-29,-26,-25})dado(e,14,z,Blocks.DARK_OAK_PLANKS,Blocks.CALCITE,Blocks.OAK_PLANKS,Blocks.STRIPPED_OAK_WOOD);
    swap(e,0,2,0,Blocks.CALCITE,Blocks.STRIPPED_OAK_WOOD);swap(e,14,2,-27,Blocks.CALCITE,Blocks.STRIPPED_OAK_WOOD);swap(e,14,0,-28,Blocks.DARK_OAK_PLANKS,Blocks.STRIPPED_DARK_OAK_LOG);
-   for(int z:new int[]{-9,-10,-11})fit(e,-10,0,z,CRAFT_BENCH);
+   // 0.4.839: the long window at the end of the room looks out on the garden at dusk, one house far off with a light in it. (A gray sheet had stood behind its glass.)
+   for(int x=-8;x<=8;x++)for(int y=2;y<=4;y++)e.add(new Edit(new BlockPos(x,y,-30),Blocks.GLASS.defaultBlockState(),
+    VignetteInteriorBlock.of(WORKSHOP_PANES,y==2?Direction.SOUTH:y==3?Direction.WEST:Direction.NORTH).setValue(VignetteInteriorBlock.ACTIVE,x==3&&y==3)));
+   fit(e,-10,0,-9,BENCH_END,Direction.SOUTH);fit(e,-10,0,-10,BENCH_MIDDLE,Direction.NORTH);fit(e,-10,0,-11,BENCH_END,Direction.NORTH);
    fit(e,-10,1,-9,DRAFTING_BOARD);fit(e,-10,1,-10,MODEL_TOOLS);fit(e,-10,1,-11,TASK_LAMP);fit(e,-11,0,-11,MODEL_DRAWERS,Direction.EAST);
    fit(e,10,0,-23,CRAFT_BENCH);fit(e,10,1,-23,MODEL_TOOLS);fit(e,11,0,-23,MODEL_DRAWERS,Direction.WEST);
-   for(int x:new int[]{-8,-7,-6})for(int z:new int[]{-7,-8})fit(e,x,0,z,CRAFT_BENCH);
+   fit(e,-8,0,-8,BENCH_CORNER,Direction.NORTH);fit(e,-7,0,-8,BENCH_EDGE,Direction.NORTH);fit(e,-6,0,-8,BENCH_CORNER,Direction.EAST);
+   fit(e,-8,0,-7,BENCH_CORNER,Direction.WEST);fit(e,-7,0,-7,BENCH_EDGE,Direction.SOUTH);fit(e,-6,0,-7,BENCH_CORNER,Direction.SOUTH);
    fit(e,-8,1,-7,DRAFTING_BOARD);fit(e,-7,1,-7,MODEL_TOOLS);fit(e,-6,1,-8,MODEL_DRAWERS);fit(e,-8,1,-8,TASK_LAMP);
-   for(int x:new int[]{5,6})fit(e,x,0,-8,CRAFT_BENCH);fit(e,5,1,-8,DRAFTING_BOARD);fit(e,6,1,-8,MODEL_TOOLS);
+   fit(e,5,0,-8,BENCH_END,Direction.WEST);fit(e,6,0,-8,BENCH_END,Direction.EAST);fit(e,5,1,-8,DRAFTING_BOARD);fit(e,6,1,-8,MODEL_TOOLS);
    fit(e,-13,4,-11,MODEL_PLAN,Direction.EAST);fit(e,-13,4,-10,MODEL_PLAN,Direction.EAST);fit(e,13,3,-23,MODEL_PLAN,Direction.WEST);
   }
   case CRIMSON_HALL->{

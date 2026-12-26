@@ -150,15 +150,17 @@ public final class FallowSite {
         for(int x=WEST;x<=EAST;x++)if(Math.floorMod(x,6)<3)set(l,b,x,-1,LINE_Z,mat("road_line"));
     }
 
+    /** Where the telephone poles stand along the road. 0.4.839: the last at either end stands where the land does; the wires had run on past it into the sky. */
+    public static final int[] POLE_X={-56,-40,-24,-8,8,24,40,56};
     /** Telephone poles along the road's north side every sixteen blocks, their crossarms carrying two wires that sag between them. */
     static void poles(ServerLevel l,BlockPos b){
-        for(int x=-48;x<=48;x+=16){
+        for(int x:POLE_X){
             for(int y=0;y<POLE_TOP;y++)set(l,b,x,y,POLES_Z,fit(FallowBlock.Kind.POLE,Direction.NORTH,0));
             set(l,b,x,POLE_TOP,POLES_Z,fit(FallowBlock.Kind.POLE,Direction.NORTH,1));
         }
         for(int x=WEST;x<=EAST;x++){
-            if(Math.floorMod(x,16)==0&&x>=-48&&x<=48)continue;
-            int d=Math.min(Math.floorMod(x,16),16-Math.floorMod(x,16));
+            int d=Math.min(Math.floorMod(x-POLE_X[0],16),16-Math.floorMod(x-POLE_X[0],16));if(d==0)continue;
+            for(int y=0;y<POLE_TOP;y++)if(FallowBlock.is(BuildBlocks.state(l,b.offset(x,y,POLES_Z)),FallowBlock.Kind.POLE))set(l,b,x,y,POLES_Z,AIR); // an older world's
             set(l,b,x,POLE_TOP,POLES_Z,fit(FallowBlock.Kind.POLE,Direction.NORTH,d<=2?2:d<=5?3:4));
         }
     }

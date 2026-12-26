@@ -131,7 +131,7 @@ public final class SecondPersonSite {
         for(int x=-6;x<=-3;x++)set(l,b,x,0,-15,Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.NORTH));
         box(l,b,-8,0,-12,2,0,-12,mat("shopfront"));box(l,b,-7,1,-12,0,2,-12,Blocks.GLASS_PANE.defaultBlockState());box(l,b,-8,3,-12,2,3,-12,mat("shopfront"));
         door(l,b,LAUNDERETTE_DOOR,Blocks.IRON_DOOR,Direction.SOUTH,false);LabyrinthBuilder.sill(l,b.offset(LAUNDERETTE_DOOR),Direction.NORTH);
-        for(int i=0;i<3;i++)set(l,b,-5+i,3,-11,fit(SecondPersonBlock.Kind.SIGN,Direction.SOUTH,i));
+        for(int i=0;i<3;i++)set(l,b,-6+i,3,-11,fit(SecondPersonBlock.Kind.SIGN,Direction.SOUTH,i)); // 0.4.839: clear of the tree, as one comes out
         // The stair hall: the street door, the stair up the east side, the cupboard under the landing, the landing and its rails, its light.
         box(l,b,4,0,-30,7,8,-13,air);box(l,b,4,-1,-30,7,-1,-13,Blocks.SPRUCE_PLANKS.defaultBlockState());
         door(l,b,STREET_DOOR,Blocks.SPRUCE_DOOR,Direction.SOUTH,false);LabyrinthBuilder.sill(l,b.offset(STREET_DOOR),Direction.NORTH);set(l,b,5,2,-12,Blocks.GLASS_PANE.defaultBlockState());
@@ -143,6 +143,8 @@ public final class SecondPersonSite {
         door(l,b,FLAT_DOOR,Blocks.SPRUCE_DOOR,Direction.WEST,false);door(l,b,IRIS_DOOR,Blocks.DARK_OAK_DOOR,Direction.SOUTH,false);
         LabyrinthBuilder.sill(l,b.offset(FLAT_DOOR),Direction.EAST);LabyrinthBuilder.sill(l,b.offset(IRIS_DOOR),Direction.SOUTH);
         // The flat: carpet over its floor (lino in the kitchen and bathroom), the artex ceiling, a flat roof behind the parapet.
+        // 0.4.839: the wall it shares with the stair is papered on its own side; that had been bare brick from end to end.
+        box(l,b,3,UP,-30,3,UP+2,-14,mat("party"));
         box(l,b,-7,UP,-30,2,UP+2,-14,air);box(l,b,-7,UP-1,-30,2,UP-1,-14,mat("carpet"));box(l,b,-7,UP+3,-30,2,UP+3,-14,mat("ceiling"));
         box(l,b,-9,9,-31,8,9,-12,mat("road"));box(l,b,-9,10,-12,8,10,-12,brick);
         // Its walls: the sitting room's back (doorway at the hall), the hall's west wall, the kitchen's north wall, the rooms' north wall, the bedroom/bathroom partition.
@@ -216,7 +218,7 @@ public final class SecondPersonSite {
     static void snow(ServerLevel l,BlockPos b,boolean lying){
         for(int x=-16;x<=16;x++)for(int z:new int[]{-1,-2,-9,-10,-11}){
             var at=b.offset(x,0,z);var s=BuildBlocks.state(l,at);
-            boolean drift=z==-1||z==-11||Math.floorMod(x*7+z*3,5)!=0;
+            boolean drift=z==-1||z==-11||!Landscapes.patch(x,z,.25,8562);
             if(lying&&drift&&s.isAir()&&BuildBlocks.state(l,at.below()).isFaceSturdy(l,at.below(),Direction.UP))BuildBlocks.set(l,at,Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS,z==-1||z==-11?2:1),F);
             else if(!lying&&s.is(Blocks.SNOW))BuildBlocks.set(l,at,Blocks.AIR.defaultBlockState(),F);
         }

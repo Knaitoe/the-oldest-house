@@ -173,9 +173,21 @@ public final class PolaroidSite {
         set(l,b,-11,-1,-60,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
     }
     // ------------------------------------------------------------------------------------------------ the cinema
+    /** 0.4.839: the face it turns to the yard, which had been one bare wall: its doors and ticket window under a canopy, shut, the wall stepped up over them between piers. */
+    private static void front(ServerLevel l,BlockPos b){
+        var wall=mat("cinema_wall");int z=CINEMA_Z1+1;var out=Direction.SOUTH;var kinds=CinemaFrontBlock.Kind.values();
+        for(int x:new int[]{-15,-10,-6,6,10,15})box(l,b,x,3,z+1,x,12,z+1,wall);
+        box(l,b,-10,14,z,10,14,z,wall);box(l,b,-6,15,z,6,15,z,wall);
+        for(int x=-1;x<=1;x++)for(int up=0;up<=1;up++)set(l,b,x,3+up,z,CinemaFrontBlock.of(kinds[(x==0?CinemaFrontBlock.Kind.BOOTH:CinemaFrontBlock.Kind.DOOR).ordinal()+up],out));
+        for(int up=0;up<=1;up++){set(l,b,-4,3+up,z+1,CinemaFrontBlock.of(kinds[CinemaFrontBlock.Kind.CASE.ordinal()+up],out));set(l,b,4,3+up,z+1,CinemaFrontBlock.of(kinds[CinemaFrontBlock.Kind.EMPTY_CASE.ordinal()+up],out));}
+        for(int i=0;i<7;i++){set(l,b,i-3,6,z+1,CinemaFrontBlock.of(CinemaFrontBlock.Kind.CANOPY,out));set(l,b,i-3,6,z+2,CinemaFrontBlock.of(kinds[CinemaFrontBlock.Kind.BOARD_A.ordinal()+i],out));}
+        for(int i=0;i<5;i++)set(l,b,i-2,7,z+2,CinemaFrontBlock.of(kinds[CinemaFrontBlock.Kind.NAME_A.ordinal()+i],out));
+        box(l,b,-4,2,z+1,4,2,z+2,mat("sidewalk"));
+    }
     private static void cinema(ServerLevel l,BlockPos b){
         var wall=mat("cinema_wall");var carpet=mat("cinema_carpet");var velvet=mat("velvet");
         box(l,b,-15,2,CINEMA_Z0-1,15,13,CINEMA_Z1+1,wall);
+        front(l,b);
         box(l,b,-14,2,CINEMA_Z0,14,2,CINEMA_Z1,carpet);
         box(l,b,-14,3,CINEMA_Z0,14,12,CINEMA_Z1,AIR);
         // The store room the ladder comes up into, and its door into the lobby.

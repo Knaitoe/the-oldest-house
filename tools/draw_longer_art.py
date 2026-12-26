@@ -182,40 +182,45 @@ def seam():
     return im
 
 
-def ceiling():
-    im = new(base='#d8d2c2', seed=6223, spread=2)
-    for i, x in enumerate(range(3, 12)):
-        dot(im, x, 6 + (i % 3 == 0), '#c4bca8')
+def ceiling(v=0):
+    # Old distemper, and here and there a crack in it. (0.4.839: the crack had been in every square.)
+    im = new(base='#d8d2c2', seed=6223 + 100 * v, spread=2)
+    if v == 1:
+        for i, x in enumerate(range(3, 12)):
+            dot(im, x, 6 + (i % 3 == 0), '#c4bca8')
     return im
 
 
-def shopfront():
-    # Painted timber, chipped at the edges, a beading line and a panel recess.
-    im = new(base='#2e4a40', seed=6224, spread=3); rnd = random.Random(6225)
+def shopfront(v=0):
+    # Painted timber, a beading line and a panel recess; chipped along an edge on one panel in three. (0.4.839: every panel had been
+    # chipped in the same eight places.)
+    im = new(base='#2e4a40', seed=6224 + 100 * v, spread=3)
     frame(im, 2, 2, 14, 14, '#223830'); frame(im, 3, 3, 13, 13, '#3c5c50')
-    for _ in range(8):
-        x, y = rnd.choice([(rnd.randrange(16), rnd.choice((0, 15))), (rnd.choice((0, 15)), rnd.randrange(16))])
-        dot(im, x, y, '#8a6a4a')
+    for x, y in {0: (), 1: ((0, 14), (0, 15), (1, 15), (2, 15), (5, 15)), 2: ((15, 3), (15, 4), (15, 5), (14, 4), (15, 9))}[v]:
+        dot(im, x, y, '#8a6a4a' if (x + y) % 3 else '#7a5c40')
     return im
 
 
-def pavement():
-    im = new(base='#6c6a66', seed=6226, spread=4); rnd = random.Random(6227)
+def pavement(v=0):
+    # Paving slabs, a few of them cracked. (0.4.839: every one had been, in the same place.)
+    im = new(base='#6c6a66', seed=6226 + 100 * v, spread=4); rnd = random.Random(6227 + 100 * v)
     for i in range(16):
         dot(im, i, 7, '#4a4844'); dot(im, 7, i, '#4a4844'); dot(im, i, 15, '#4a4844'); dot(im, 15, i, '#4a4844')
-    for x, y in ((2, 3), (3, 4), (4, 4), (10, 11), (11, 12)):
+    for x, y in {0: (), 1: ((0, 2), (1, 3), (2, 3), (3, 4), (4, 4), (5, 5), (6, 6)), 2: ((9, 14), (10, 13), (10, 12), (11, 11), (12, 11), (13, 10), (14, 9))}[v]:
         dot(im, x, y, '#52504c')
     for _ in range(10):
         dot(im, rnd.randrange(16), rnd.randrange(16), '#7e7c78')
     return im
 
 
-def road():
-    im = new(base='#2c2e30', seed=6228, spread=5); rnd = random.Random(6229)
+def road(v=0):
+    # Wet asphalt; in one square in four the wet has gathered and shines. (0.4.839: it had shone in every square, at the same spot.)
+    im = new(base='#2c2e30', seed=6228 + 100 * v, spread=5); rnd = random.Random(6229 + 100 * v)
     for _ in range(24):
         dot(im, rnd.randrange(16), rnd.randrange(16), shade('#4a4c50', rnd.randint(-6, 6)))
-    for x in range(4, 12):
-        dot(im, x, 9, '#3e4652'); dot(im, x + 1, 10, '#36404c')
+    for x0, x1, y in {0: (), 1: ((4, 11, 9), (3, 13, 10), (6, 12, 11)), 2: ((1, 5, 3), (0, 7, 4), (2, 6, 5))}[v]:
+        for x in range(x0, x1 + 1):
+            dot(im, x, y, shade('#3a434f', rnd.randint(-3, 3)))
     return im
 
 
@@ -276,6 +281,10 @@ def materials():
             'paper': paper(), 'flatboards': boards(base='#a07a50', joint='#5e4228', width=5, seed=6240), 'tile': tile(),
             'ceiling': ceiling(), 'shopfront': shopfront(), 'pavement': pavement(), 'road': road(), 'corridor': corridor(),
             'runner': runner(), 'facade': facade(), 'facade_lit': facade(True), 'facade_dark': facade(False), 'seam': seam()}
+
+
+# How often each drawing of a material comes, of those that have more than one.
+VARIANTS = {'ceiling': (ceiling, (7, 1)), 'shopfront': (shopfront, (4, 1, 1)), 'pavement': (pavement, (5, 1, 1)), 'road': (road, (6, 1, 1))}
 
 
 # ------------------------------------------------------------------------------------------------ fitting textures
@@ -527,6 +536,90 @@ def rain_strip():
     return im
 
 
+def shop_door(top):
+    # The shop's front door from the lock rail up one pane, painted as the shopfront is, the rain on it as on the windows beside it, one
+    # frame under another; a card on a string in the glass, its writing to the street; below, the letter plate, a panel and the kick plate.
+    glass = rain_strip()
+    im = Image.new('RGBA', (16, 16 * RAIN_FRAMES), (0, 0, 0, 0))
+    face = new(base='#2e4a40', seed=6330 + top, spread=3)
+    rnd = random.Random(6332 + top)
+    for y in range(16):
+        dot(face, 0, y, '#3c5c50'); dot(face, 15, y, '#1c2e28')
+    for _ in range(5):
+        dot(face, rnd.choice((0, 1, 14, 15)), rnd.randrange(16), '#8a6a4a')
+    y0, y1 = (3, 16) if top else (0, 5)
+    for y in range(y0, y1):
+        dot(face, 2, y, '#1c2e28'); dot(face, 13, y, '#3c5c50')
+    if top:
+        for x in range(2, 14):
+            dot(face, x, 2, '#1c2e28'); dot(face, x, 0, '#3c5c50')
+    else:
+        for x in range(2, 14):
+            dot(face, x, 5, '#3c5c50')
+        frame(face, 3, 7, 13, 12, '#223830')
+        fill(face, 5, 8, 11, 10, '#b89a4a')
+        for x in range(6, 10):
+            dot(face, x, 9, '#4a3c1c')
+        fill(face, 1, 13, 15, 16, '#a88a40')
+        for x in range(1, 15):
+            dot(face, x, 13, '#d0b468')
+        for x in (2, 13):
+            dot(face, x, 14, '#5e4c22')
+        for y in range(0, 4):
+            dot(face, 14, y, '#d0b468' if y in (0, 3) else '#b89a4a')
+    for f in range(RAIN_FRAMES):
+        im.paste(face, (0, 16 * f))
+        im.paste(glass.crop((3, 16 * f + y0, 13, 16 * f + y1)), (3, 16 * f + y0))
+        if top:
+            for x, y in ((6, 6), (9, 6), (7, 5), (8, 5)):
+                im.putpixel((x, 16 * f + y), rgb('#8a8478') + (255,))
+            for y in range(7, 12):
+                for x in range(4, 12):
+                    im.putpixel((x, 16 * f + y), rgb('#cfc6ae' if y in (8, 9, 10) and 4 < x < 11 else '#b4aa90') + (255,))
+    return im
+
+
+def cast_iron():
+    # The street lamp's post: painted black over many coats, a light down one side, a chip here and there.
+    im = new(base='#23282a', seed=6340, spread=2); rnd = random.Random(6341)
+    for y in range(16):
+        for x in (1, 7, 11):
+            dot(im, x, y, '#3a4144')
+        for x in (4, 9, 14):
+            dot(im, x, y, '#181c1e')
+    for _ in range(5):
+        dot(im, rnd.randrange(16), rnd.randrange(16), '#5a4436')
+    return im
+
+
+def lantern_pane():
+    # One side of the lantern: iron glazing bars, the glass bright round the mantle and dimmer to the corners.
+    im = new(base='#e6b45c', seed=6342, spread=4)
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) / 4.6) ** 2 + ((y - 5.5) / 5.6) ** 2 + .12 * ((x + y) % 2)
+            if d < .32:
+                dot(im, x, y, '#fff2c8')
+            elif d < .85:
+                dot(im, x, y, '#f6d48a')
+            elif d > 2.2:
+                dot(im, x, y, '#c08c3c')
+    frame(im, 0, 0, 16, 16, '#23282a')
+    for x in range(16):
+        dot(im, x, 11, '#23282a')
+    return im
+
+
+def pipe():
+    # A galvanized scaffold pipe: a light down its length, rust where the rain sits.
+    im = new(base='#8a9092', seed=6344, spread=3); rnd = random.Random(6345)
+    for y in range(16):
+        dot(im, 7, y, '#a8aeb0'); dot(im, 8, y, '#70777a')
+    for _ in range(4):
+        dot(im, rnd.choice((7, 8)), rnd.randrange(16), '#8a5a3a')
+    return im
+
+
 def window_frame():
     im = grain('#ddd6c4', 6292, lines=1)
     return im
@@ -602,6 +695,7 @@ def galvanised():
 
 def textures():
     out = {f'block/longer_{k}.png': v for k, v in materials().items()}
+    out.update({f'block/longer_{k}_{v}.png': draw(v) for k, (draw, weights) in VARIANTS.items() for v in range(1, len(weights))})
     t = {
         'wood': grain('#7a5434', 6310), 'wood_dark': grain('#4a3220', 6312), 'benchtop': benchtop(), 'drawers': drawers(),
         'bakelite': bakelite(), 'radio_face_0': radio_face(False), 'radio_face_1': radio_face(True), 'radio_back': radio_back(),
@@ -612,6 +706,7 @@ def textures():
         'coat': coat(), 'iron': iron(), 'rain': rain_strip(), 'window_frame': window_frame(), 'worktop': worktop(),
         'cupboard': cupboard_front(), 'sink': sink(), 'porcelain': porcelain(), 'bowl': bowl(), 'slats': slats(),
         'corrugated': corrugated(), 'galvanised': galvanised(), 'tape': new(base='#cfc6ae', seed=6318, spread=2),
+        'shop_door_top': shop_door(1), 'shop_door_bottom': shop_door(0), 'cast_iron': cast_iron(), 'lantern_pane': lantern_pane(), 'pipe': pipe(),
     }
     out.update({f'block/longer/{k}.png': v for k, v in t.items()})
     return out
@@ -761,22 +856,42 @@ def fitting_models():
     m['awning_0'] = model([element([0, 0, 0], [16, 2, 16], {'all': 'c'})], {'c': 'corrugated'}, 'corrugated')
     for stage in range(2):
         m[f'rail_{stage}'] = model(stair_rail(stage == 1), {'w': 'wood', 'k': 'wood_dark'}, 'wood')
+    # The street's lamp post, from its foot up to the lantern; and the pipe under the roof's awning.
+    post = {'k': 'cast_iron', 'g': 'lantern_pane'}
+    side = {f: [6, 0, 10, 16] for f in ('north', 'south', 'east', 'west')}
+    m['lamp_post_0'] = model([element([4, 0, 4], [12, 3, 12], {'all': 'k'}), element([5, 3, 5], [11, 5, 11], {'all': 'k'}),
+                              element([6, 5, 6], [10, 16, 10], {'all': 'k'})], post, 'cast_iron')
+    m['lamp_post_1'] = model([element([6, 0, 6], [10, 16, 10], {f: 'k' for f in side}, uv=side)], post, 'cast_iron')
+    m['lamp_post_2'] = model([element([6, 0, 6], [10, 11, 10], {f: 'k' for f in side}), element([5.5, 9, 5.5], [10.5, 11, 10.5], {'all': 'k'}),
+                              element([6.5, 11, 6.5], [9.5, 16, 9.5], {'all': 'k'}), element([2, 13, 7.25], [14, 14.5, 8.75], {'all': 'k'})], post, 'cast_iron')
+    whole = {f: [0, 0, 16, 16] for f in ('north', 'south', 'east', 'west')}
+    m['lamp_post_3'] = model([element([6, 0, 6], [10, 1, 10], {'all': 'k'}), element([5, 1, 5], [11, 2, 11], {'all': 'k'}),
+                              element([4, 2, 4], [12, 10, 12], {f: 'g' for f in whole}, uv=whole), element([3, 10, 3], [13, 11, 13], {'all': 'k'}),
+                              element([4.5, 11, 4.5], [11.5, 12.5, 11.5], {'all': 'k'}), element([6.5, 12.5, 6.5], [9.5, 13.5, 9.5], {'all': 'k'}),
+                              element([7.25, 13.5, 7.25], [8.75, 16, 8.75], {'all': 'k'})], post, 'cast_iron')
+    for stage in range(3):
+        run = {f: [7, 0, 9, 16] for f in ('north', 'south', 'east', 'west')}
+        els = [element([7, 0, 7], [9, 16, 9], {f: 'g' for f in run}, uv=run)]
+        if stage != 1:
+            y = 0 if stage == 0 else 14.5
+            els.append(element([5, y, 5], [11, y + 1.5, 11], {'all': 'g'}))
+        m[f'pipe_{stage}'] = model(els, {'g': 'pipe'}, 'pipe')
     m['tank_0'] = model([element([1, 3, 1], [15, 16, 15], {'all': 'g'})] + legs(1, 1, 15, 15, 3, 'k'), {'g': 'galvanised', 'k': 'iron'}, 'galvanised')
     return m
 
 
 KINDS = ['workbench', 'trays', 'lamp', 'radio', 'chair', 'order', 'shelf', 'counter', 'kettle', 'cups', 'toaster', 'table', 'armchair',
-         'kitchen_chair', 'hook', 'window', 'worktop', 'basin', 'lavatory', 'bench', 'awning', 'tank', 'rail']
+         'kitchen_chair', 'hook', 'window', 'worktop', 'basin', 'lavatory', 'bench', 'awning', 'tank', 'rail', 'lamp_post', 'pipe']
 STAGES = {'workbench': 3, 'lamp': 3, 'radio': 3, 'shelf': 3, 'kettle': 2, 'cups': 3, 'toaster': 2, 'hook': 2, 'window': 2, 'worktop': 2,
-          'rail': 2}
+          'rail': 2, 'lamp_post': 4, 'pipe': 3}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 MAX_STAGE = 4
 NAMES = {'longer_fitting': "Rowan's Things", 'longer_brick': 'Soot Brick', 'longer_coping': 'Parapet Coping', 'longer_felt': 'Roofing Felt',
-         'longer_plaster': 'Shop Plaster', 'longer_boards': 'Shop Floorboards', 'longer_paper': 'Trellis Wallpaper',
+         'longer_plaster': 'Shop Plaster', 'longer_boards': 'Shop Floorboards', 'longer_paper': 'Trellis Wallpaper', 'longer_front': 'Papered Brick',
          'longer_flatboards': 'Flat Floorboards', 'longer_tile': 'Small Bathroom Tile', 'longer_ceiling': 'Painted Ceiling',
          'longer_shopfront': 'Painted Shopfront', 'longer_pavement': 'Paving Slab', 'longer_road': 'Wet Road',
          'longer_corridor': 'Corridor Paper', 'longer_runner': 'Corridor Runner', 'longer_facade': 'Yard Brick',
-         'longer_facade_lit': 'Lit Window', 'longer_facade_dark': 'Dark Window', 'longer_seam': 'Wrong Edge'}
+         'longer_facade_lit': 'Lit Window', 'longer_facade_dark': 'Dark Window', 'longer_seam': 'Wrong Edge', 'longer_shop_door': 'Shop Door'}
 
 
 def java_lists():
@@ -793,6 +908,14 @@ def files():
     for name in materials():
         out[f'models/block/longer_{name}.json'] = {'parent': 'minecraft:block/cube_all', 'textures': {'all': NS + f'block/longer_{name}'}}
         out[f'blockstates/longer_{name}.json'] = {'variants': {'': {'model': NS + f'block/longer_{name}'}}}
+    for name, (_, weights) in VARIANTS.items():
+        for v in range(1, len(weights)):
+            out[f'models/block/longer_{name}_{v}.json'] = {'parent': 'minecraft:block/cube_all', 'textures': {'all': NS + f'block/longer_{name}_{v}'}}
+        out[f'blockstates/longer_{name}.json'] = {'variants': {'': [{'model': NS + f'block/longer_{name}' + (f'_{v}' if v else ''), 'weight': w} for v, w in enumerate(weights)]}}
+    # 0.4.839: the flat's front wall, one block thick: papered within, brick on the side it turns to the street.
+    out['models/block/longer_front.json'] = {'parent': 'minecraft:block/cube', 'textures': {
+        'particle': NS + 'block/longer_brick', 'north': NS + 'block/longer_brick', **{side: NS + 'block/longer_paper' for side in ('south', 'east', 'west', 'up', 'down')}}}
+    out['blockstates/longer_front.json'] = {'variants': {'': {'model': NS + 'block/longer_front'}}}
     for key, obj in fitting_models().items():
         out[f'models/block/longer/{key}.json'] = obj
     variants = {}
@@ -805,6 +928,21 @@ def files():
                     v['y'] = y
                 variants[f'facing={facing},kind={kind},stage={stage}'] = v
     out['blockstates/longer_fitting.json'] = {'variants': variants}
+    # The shop's front door hangs and turns as the game's own doors do.
+    door = {}
+    for h, half in (('bottom', 'lower'), ('top', 'upper')):
+        for hinge in ('left', 'right'):
+            for opened in (False, True):
+                key = f'longer_shop_door_{h}_{hinge}' + ('_open' if opened else '')
+                out[f'models/block/{key}.json'] = {'parent': f'minecraft:block/door_{h}_{hinge}' + ('_open' if opened else ''), 'render_type': 'minecraft:translucent',
+                                                   'textures': {'bottom': P + 'shop_door_bottom', 'top': P + 'shop_door_top'}}
+                for face, rot in (('east', 0), ('south', 90), ('west', 180), ('north', 270)):
+                    y = (rot + (90 if hinge == 'left' else -90)) % 360 if opened else rot
+                    v = {'model': NS + f'block/{key}'}
+                    if y:
+                        v['y'] = y
+                    door[f'facing={face},half={half},hinge={hinge},open={str(opened).lower()}'] = v
+    out['blockstates/longer_shop_door.json'] = {'variants': door}
     return out
 
 
@@ -872,7 +1010,7 @@ def main():
     check.add_argument('--check', action='store_true')
     check = check.parse_args().check
     mats, kinds = java_lists()
-    assert mats == list(materials()), ('the game lists other materials', mats)
+    assert [m for m in mats if m != 'front'] == list(materials()), ('the game lists other materials', mats)
     assert kinds == KINDS, ('the game lists other kinds', kinds)
     images, data = textures(), files()
     images.update(item_textures())
@@ -891,11 +1029,12 @@ def main():
                 assert actual.convert('RGBA').tobytes() == im.tobytes(), rel
         else:
             path.parent.mkdir(parents=True, exist_ok=True); im.save(path, optimize=True)
-    meta = A / 'textures/block/longer/rain.png.mcmeta'; want = {'animation': {'frametime': 3, 'interpolate': False}}
-    if check:
-        assert json.loads(meta.read_text()) == want, 'rain animation'
-    else:
-        meta.write_text(json.dumps(want, indent=2) + '\n')
+    for moving in ('rain', 'shop_door_top', 'shop_door_bottom'):
+        meta = A / f'textures/block/longer/{moving}.png.mcmeta'; want = {'animation': {'frametime': 3, 'interpolate': False}}
+        if check:
+            assert json.loads(meta.read_text()) == want, moving + ' animation'
+        else:
+            meta.write_text(json.dumps(want, indent=2) + '\n')
     for rel, obj in data.items():
         path = A / rel
         if check:

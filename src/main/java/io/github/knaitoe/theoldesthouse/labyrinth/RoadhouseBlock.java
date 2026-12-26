@@ -23,6 +23,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * The Last Stop (0.4.78): the roadside bar, its highway, lot and field, in vanilla-style pixels. One block carries every
  * piece: {@link Kind} picks it, {@code facing} turns it and {@code stage} is its variant (which lot gravel, the pool balls
  * racked or broken, a neon tube lit or dark, and for the pickups their paint, drawn by the client's tint).
+ * <p>Behind a bar (0.4.839): SHELF and BOTTLES are one shelf of real bottles in eight arrangements, four to a kind; MIRROR is a long one in pieces, 0 one that
+ * hangs alone, 1 its left end as one looks at it, 2 between, 3 its right end; BACK_BAR has four things to stand on it. CUE_RACK is the lower half and the upper.
  * <p>Wall pieces face the room they are read from; the pickup's side pieces face outward; its hood, cab and bed face the
  * way the truck points, its front pieces forward and its tail pieces back.
  */
@@ -30,7 +32,7 @@ public final class RoadhouseBlock extends Block {
     public static final MapCodec<RoadhouseBlock> CODEC=simpleCodec(RoadhouseBlock::new);
     public enum Kind implements StringRepresentable {
         ASPHALT,ASPHALT_EDGE,ASPHALT_CENTRE,GRAVEL,BOARDS,
-        COUNTER,BACK_BAR,SHELF,MIRROR,TAPS,REGISTER,GLASSES,STOOL(10),BOOTH(7),BOOTH_TABLE,POOL_L,POOL_R,POOL_LAMP,DARTBOARD,CORKBOARD,NEON_BEER,
+        COUNTER,BACK_BAR,SHELF,BOTTLES,MIRROR,CUE_RACK,TAPS,REGISTER,GLASSES,STOOL(10),BOOTH(7),BOOTH_TABLE,POOL_L,POOL_R,POOL_LAMP,DARTBOARD,CORKBOARD,NEON_BEER,
         SIGN_TL,SIGN_TM,SIGN_TR,SIGN_BL,SIGN_BM,SIGN_BR,POLE,REFLECTOR,STALKS,STALKS_TOP,STUBBLE,CAP,FALLEN_RAIL,
         PU_FRONT_L,PU_FRONT_M,PU_FRONT_R,PU_WHEEL,PU_HOOD,PU_DOOR,PU_DOOR_DENT,PU_BENCH,PU_CAB,PU_BED_SIDE,PU_BED_WHEEL,PU_BED,PU_TAIL_L,PU_TAIL_M,PU_TAIL_R;
         /** How high a sitter's hips rest, in sixteenths; zero for anything that is not a seat. */
@@ -48,12 +50,25 @@ public final class RoadhouseBlock extends Block {
     /** The pickups' four paints, in stage order: rust red, faded blue, tan and dark green. */
     public static final int[] PAINT={0x9a4330,0x4d6a8e,0xc2ae84,0x4f6b46};
     private static final Map<Kind,VoxelShape[]> SHAPES=new EnumMap<>(Kind.class);
+    /** The upper half of the cues in their stand. */
+    private static final VoxelShape CUES=Block.box(3,0,3,13,13,13);
     public RoadhouseBlock(Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(KIND,Kind.BOARDS).setValue(FACING,Direction.NORTH).setValue(STAGE,0));}
     @Override protected MapCodec<? extends Block> codec(){return CODEC;}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(KIND,FACING,STAGE);}
     @Override public BlockState getStateForPlacement(BlockPlaceContext c){return defaultBlockState().setValue(FACING,c.getHorizontalDirection().getOpposite());}
     public static BlockState of(Kind kind,Direction facing){return LiteraryRegistry.ROADHOUSE.get().defaultBlockState().setValue(KIND,kind).setValue(FACING,facing);}
     public static BlockState of(Kind kind,Direction facing,int stage){return of(kind,facing).setValue(STAGE,stage);}
+    /** The eight shelves along a bar, so that no two alike stand beside, over or across from each other; and what stands on the cabinets under them. */
+    private static final int[] SHELVES={5,4,3,1,4,0,7,6,5,3,2,1,0,2,6,7},TOPS={1,0,3,2,0,1,3,0,2,1,3,2,0,3,1,2};
+    /** The shelf of bottles {@code along} a bar and {@code row} up. */
+    public static BlockState bottles(Direction facing,int along,int row){
+        int n=SHELVES[Math.floorMod(along+row*5,SHELVES.length)];return of(n<4?Kind.SHELF:Kind.BOTTLES,facing,n%4);
+    }
+    /** A bar's back wall, {@code along} its {@code length}: the cabinet, a shelf of bottles on it, and over that a mirror from {@code from} to {@code to} between more of them. */
+    public static BlockState behindTheBar(Direction facing,int along,int up,int from,int to){
+        if(up==0)return of(Kind.BACK_BAR,facing,TOPS[Math.floorMod(along,TOPS.length)]);
+        return up==2&&along>=from&&along<=to?of(Kind.MIRROR,facing,from==to?0:along==from?1:along==to?3:2):bottles(facing,along,up-1);
+    }
     public static boolean is(BlockState s,Kind kind){return s.is(LiteraryRegistry.ROADHOUSE.get())&&s.getValue(KIND)==kind;}
     public static int light(BlockState s){return switch(s.getValue(KIND)){
         case SIGN_TL,SIGN_TM,SIGN_TR->s.getValue(STAGE)==0?12:0;case SIGN_BL,SIGN_BM,SIGN_BR->s.getValue(STAGE)==0?9:0;
@@ -61,7 +76,7 @@ public final class RoadhouseBlock extends Block {
 
     /** Outline shapes, authored facing north (front toward -z) in sixteenths. */
     private static VoxelShape base(Kind k){return switch(k){
-        case MIRROR->Block.box(0,0,14,16,16,16);case TAPS->Block.box(5,0,6,11,12,10);case REGISTER->Block.box(3,0,4,13,9,13);case GLASSES->Block.box(2,0,2,14,5,14);
+        case MIRROR->Block.box(0,0,14,16,16,16);case SHELF,BOTTLES->Block.box(0,0,3,16,16,16);case CUE_RACK->Block.box(3,0,3,13,16,13);case TAPS->Block.box(5,0,6,11,12,10);case REGISTER->Block.box(3,0,4,13,9,13);case GLASSES->Block.box(2,0,2,14,5,14);
         case STOOL->Block.box(4,0,4,12,10,12);case BOOTH->Shapes.or(Block.box(0,0,0,16,7,16),Block.box(0,0,13,16,16,16));case BOOTH_TABLE->Block.box(0,0,0,16,12,16);
         case POOL_L,POOL_R->Block.box(0,0,0,16,13,16);case POOL_LAMP->Block.box(3,4,3,13,16,13);case DARTBOARD->Block.box(3,3,15,13,13,16);case CORKBOARD->Block.box(0,1,15,16,15,16);
         case NEON_BEER->Block.box(0,0,7,16,16,9);case SIGN_TL,SIGN_TM,SIGN_TR,SIGN_BL,SIGN_BM,SIGN_BR->Block.box(0,0,6,16,16,10);case POLE->Block.box(6,0,6,10,16,10);
@@ -80,7 +95,7 @@ public final class RoadhouseBlock extends Block {
         return out[0];
     }
     private static VoxelShape shape(BlockState s){
-        var k=s.getValue(KIND);var all=SHAPES.computeIfAbsent(k,x->new VoxelShape[4]);int i=s.getValue(FACING).get2DDataValue();
+        var k=s.getValue(KIND);if(k==Kind.CUE_RACK&&s.getValue(STAGE)>0)return CUES;var all=SHAPES.computeIfAbsent(k,x->new VoxelShape[4]);int i=s.getValue(FACING).get2DDataValue();
         if(all[i]==null)all[i]=rotated(base(k),s.getValue(FACING));
         return all[i];
     }
@@ -93,7 +108,7 @@ public final class RoadhouseBlock extends Block {
     @Override protected VoxelShape getOcclusionShape(BlockState s,BlockGetter l,BlockPos p){
         return switch(s.getValue(KIND)){case ASPHALT,ASPHALT_EDGE,ASPHALT_CENTRE,GRAVEL,BOARDS->Shapes.block();default->Shapes.empty();};
     }
-    @Override protected boolean propagatesSkylightDown(BlockState s,BlockGetter l,BlockPos p){return switch(s.getValue(KIND)){case ASPHALT,ASPHALT_EDGE,ASPHALT_CENTRE,GRAVEL,BOARDS,COUNTER,BACK_BAR,SHELF->false;default->true;};}
+    @Override protected boolean propagatesSkylightDown(BlockState s,BlockGetter l,BlockPos p){return switch(s.getValue(KIND)){case ASPHALT,ASPHALT_EDGE,ASPHALT_CENTRE,GRAVEL,BOARDS,COUNTER,BACK_BAR,SHELF,BOTTLES->false;default->true;};}
     @Override protected BlockState rotate(BlockState s,net.minecraft.world.level.block.Rotation r){return s.setValue(FACING,r.rotate(s.getValue(FACING)));}
     @Override protected BlockState mirror(BlockState s,net.minecraft.world.level.block.Mirror m){return s.rotate(m.getRotation(s.getValue(FACING)));}
 }

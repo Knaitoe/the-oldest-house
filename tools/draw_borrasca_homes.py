@@ -17,6 +17,8 @@ The four houses on the street had the same room: a table, a stool, an armchair, 
 - a road atlas lying open (and, years on, shut under a stack of bills);
 - a picture frame lying on its face.
 
+By each gate, 0.4.839: the two posts and the board the household's name plate hangs on. The plate had hung on a block of bare timber.
+
 One block (borrasca_home) with a kind, a facing and a stage. Models look north; a thing on a wall hangs on the wall behind it; a
 thing lying on a table lies with its top to the north. Everything is written from here: textures, models, the block's states and
 its name. --check verifies them; --sheet PATH writes a straight-on page of every model for review.
@@ -30,6 +32,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import draw_borrasca_town_art as town  # noqa: E402  (its brushes: new, fill, dot, art, boards, element)
+from fittings import grain  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/the_oldest_house'
@@ -514,7 +517,12 @@ def textures():
         'maple': maple(), 'walnut': walnut(), 'rail': rail(), 'sheet_0': sheet(False), 'sheet_1': sheet(True),
         'portrait_0': portrait(False), 'portrait_1': portrait(True), 'cross': cross(), 'bible_0': bible(False), 'bible_1': bible(True),
         'tv_front': tv_front(), 'metal': metal(), 'flat': flat(), 'jacket': jacket(), 'suitcase_0': suitcase(False), 'suitcase_1': suitcase(True),
-        'atlas_0': atlas(False), 'atlas_1': atlas(True), 'bills': bills(), 'frame_back': frame_back()}.items()}
+        'atlas_0': atlas(False), 'atlas_1': atlas(True), 'bills': bills(), 'frame_back': frame_back(), 'post': post(), 'plank': grain('#96825f', 72, 'x', spread=4, knots=1)}.items()}
+
+
+def post():
+    """A cedar post gone gray: long in the grain, darker toward the ground."""
+    return grain('#8d7a5e', 71, 'y', spread=5, knots=1)
 
 
 def model(elements, tex, particle):
@@ -680,8 +688,23 @@ def curtain_model(stage):
                  {'c': f'curtain_{stage}'}, f'curtain_{stage}')
 
 
-KINDS = ['crib', 'portrait', 'cross', 'bible', 'tv', 'jacket', 'suitcase', 'atlas', 'frame_down', 'box', 'box_full', 'letter', 'curtain', 'door', 'door_top']
-STAGES = {'cross': 1, 'frame_down': 1, 'box_full': 1}
+def name_post_model(top, stage):
+    """Two posts at the model's north, close behind the plate in the next cell, and at their upper ends the board it is screwed to: a
+    finger wider than the plate all round, so what shows from the yard is a board and not the back of nothing."""
+    p, high = {'all': 'p'}, 13 if top else 16
+    parts = [element([x, 0, .5], [x + 2, high, 2.5], p, {**{k: [x, 16 - high, x + 2, 16] for k in ('north', 'south', 'east', 'west')}, 'up': [7, 0, 9, 2], 'down': [7, 0, 9, 2]}) for x in (2, 12)]
+    if top:
+        x0, x1, y0, y1 = (-4, 21, 0, 16) if stage else (-7, 24, 2, 14)
+        middle = (x0 + x1) / 2
+        for a, c in ((x0, middle), (middle, x1)):
+            wide, tall = c - a, y1 - y0
+            parts.append(element([a, y0, 0], [c, y1, .5], {'all': 'k'}, {'north': [0, 0, wide, tall], 'south': [0, 0, wide, tall], 'up': [0, 0, wide, .5], 'down': [0, 3, wide, 3.5],
+                                                                          'east': [0, 0, .5, tall], 'west': [0, 0, .5, tall]}))
+    return model(parts, {'p': 'post', **({'k': 'plank'} if top else {})}, 'post')
+
+
+KINDS = ['crib', 'portrait', 'cross', 'bible', 'tv', 'jacket', 'suitcase', 'atlas', 'frame_down', 'box', 'box_full', 'letter', 'curtain', 'door', 'door_top', 'name_post', 'name_post_top']
+STAGES = {'cross': 1, 'frame_down': 1, 'box_full': 1, 'name_post': 1}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 NAME = {'block.the_oldest_house.borrasca_home': 'Household Thing', 'item.the_oldest_house.borrasca_letter': 'A letter for the Garritys'}
 
@@ -694,6 +717,7 @@ def models():
         m[f'atlas_{stage}'] = atlas_model(stage)
         m[f'box_{stage}'] = box_model(stage); m[f'letter_{stage}'] = letter_model(stage); m[f'curtain_{stage}'] = curtain_model(stage)
         m[f'door_{stage}'] = door_model(False, stage); m[f'door_top_{stage}'] = door_model(True, stage)
+    m['name_post_0'] = name_post_model(False, 0); m['name_post_top_0'] = name_post_model(True, 0); m['name_post_top_1'] = name_post_model(True, 1)
     m['cross_0'] = cross_model(); m['frame_down_0'] = frame_down_model(); m['box_full_0'] = box_model(0, True)
     return m
 

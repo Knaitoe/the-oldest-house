@@ -134,7 +134,7 @@ public final class King {
                 p.teleportTo(l,b.getX()+Math.max(-1,Math.min(1,from.getX()))+.5,b.getY(),b.getZ()+tz,yaw,p.getXRot());
                 cue(p,behind?KingTexts.GLASS_BACK:KingTexts.GLASS);
             }
-            case RUG->cue(p,KingTexts.RUG);
+            case RUG,HEARTHRUG->cue(p,KingTexts.RUG);
             case CHESSMEN->cue(p,KingTexts.CHESSMEN);
             case TABLE->cue(p,KingTexts.TABLE);
             // The chess problem on the drawing-room table is the first paper: the House's own reading answers it. Behind the glass it reads.

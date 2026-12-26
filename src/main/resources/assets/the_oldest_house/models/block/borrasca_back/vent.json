@@ -1,0 +1,171 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "s": "the_oldest_house:block/borrasca_back/faces",
+    "zinc": "the_oldest_house:block/borrasca_back/zinc",
+    "zinc_inside": "the_oldest_house:block/borrasca_back/zinc_inside",
+    "particle": "the_oldest_house:block/borrasca_back/faces"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        4,
+        11
+      ],
+      "to": [
+        15,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.5,
+            7.0,
+            13.5,
+            12.0
+          ],
+          "texture": "#s"
+        },
+        "south": {
+          "uv": [
+            1,
+            2,
+            15,
+            12
+          ],
+          "texture": "#zinc"
+        },
+        "east": {
+          "uv": [
+            0,
+            2,
+            5,
+            12
+          ],
+          "texture": "#zinc"
+        },
+        "west": {
+          "uv": [
+            11,
+            2,
+            16,
+            12
+          ],
+          "texture": "#zinc"
+        },
+        "up": {
+          "uv": [
+            1,
+            11,
+            15,
+            16
+          ],
+          "texture": "#zinc"
+        },
+        "down": {
+          "uv": [
+            1,
+            0,
+            15,
+            5
+          ],
+          "texture": "#zinc_inside"
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        14,
+        10.5
+      ],
+      "to": [
+        15.5,
+        15,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.5,
+            1,
+            15.5,
+            2
+          ],
+          "texture": "#zinc"
+        },
+        "south": {
+          "uv": [
+            0.5,
+            1,
+            15.5,
+            2
+          ],
+          "texture": "#zinc"
+        },
+        "east": {
+          "uv": [
+            0,
+            1,
+            5.5,
+            2
+          ],
+          "texture": "#zinc"
+        },
+        "west": {
+          "uv": [
+            10.5,
+            1,
+            16.0,
+            2
+          ],
+          "texture": "#zinc"
+        },
+        "up": {
+          "uv": [
+            0.5,
+            10.5,
+            15.5,
+            16.0
+          ],
+          "texture": "#zinc"
+        },
+        "down": {
+          "uv": [
+            0.5,
+            0,
+            15.5,
+            5.5
+          ],
+          "texture": "#zinc"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        -1,
+        15.9
+      ],
+      "to": [
+        13,
+        4,
+        15.9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            12.0,
+            12.0,
+            14.5
+          ],
+          "texture": "#s"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

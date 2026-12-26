@@ -30,12 +30,15 @@ public final class PolaroidRegistry {
     private static BlockBehaviour.Properties fixed(Block like){return BlockBehaviour.Properties.ofFullCopy(like).strength(-1,3600000).noLootTable();}
     private static final Map<String,DeferredBlock<Block>> MATERIALS=new LinkedHashMap<>();
     /** Corrugated culvert steel, crawlspace clay, damp red brick, pink insulation, the cinema's carpet and walls, velvet curtain and clapboard siding. */
-    public static final List<String> MATERIAL_NAMES=List.of("culvert","clay","pier_brick","insulation","cinema_carpet","cinema_wall","velvet","siding");
-    static{for(String name:MATERIAL_NAMES)MATERIALS.put(name,BLOCKS.registerSimpleBlock("polaroid_"+name,fixed(name.equals("culvert")?Blocks.IRON_BLOCK:name.equals("clay")?Blocks.MUD:name.equals("pier_brick")?Blocks.BRICKS:name.equals("insulation")||name.equals("velvet")?Blocks.PINK_WOOL:Blocks.OAK_PLANKS)));}
+    public static final List<String> MATERIAL_NAMES=List.of("culvert","clay","pier_brick","insulation","cinema_carpet","cinema_wall","velvet","siding","sidewalk");
+    static{for(String name:MATERIAL_NAMES)MATERIALS.put(name,BLOCKS.registerSimpleBlock("polaroid_"+name,fixed(name.equals("culvert")?Blocks.IRON_BLOCK:name.equals("clay")?Blocks.MUD:name.equals("pier_brick")?Blocks.BRICKS:name.equals("insulation")||name.equals("velvet")?Blocks.PINK_WOOL:name.equals("sidewalk")?Blocks.STONE:Blocks.OAK_PLANKS)));}
     public static Block material(String name){var block=MATERIALS.get(name);if(block==null)throw new IllegalArgumentException(name);return block.get();}
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<PolaroidBlock>> FITTING_TYPE=CODECS.register("polaroid_fitting",()->PolaroidBlock.CODEC);
     /** Every fitting of the trail, from the balloon tag on the porch rail to the photo album in the deer blind. */
     public static final DeferredBlock<PolaroidBlock> FITTING=BLOCKS.registerBlock("polaroid_fitting",PolaroidBlock::new,fixed(Blocks.OAK_PLANKS).noOcclusion().lightLevel(PolaroidBlock::light));
+    /** 0.4.839: the cinema's front, toward the yard. */
+    public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<CinemaFrontBlock>> FRONT_TYPE=CODECS.register("polaroid_front",()->CinemaFrontBlock.CODEC);
+    public static final DeferredBlock<CinemaFrontBlock> FRONT=BLOCKS.registerBlock("polaroid_front",CinemaFrontBlock::new,fixed(Blocks.OAK_PLANKS));
     /** A developed photograph: the reader, from where the watcher stood, half a minute before. */
     public static final DeferredItem<PolaroidPhotoItem> PHOTO=ITEMS.registerItem("polaroid_photo",PolaroidPhotoItem::new,new Item.Properties().stacksTo(1));
     /** Josh's walkie-talkie, kept by the reader who looked up from the trench. */

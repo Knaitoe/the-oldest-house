@@ -208,8 +208,8 @@ public final class RoomAbove {
         HallwayVariants.box(l,b,1,0,-35,1,1,-35,HallwayVariants.air());
         // Its furniture, set as it is lived in: a bed, a chair at a table with a cup on it, a rug, a lamp lit, and along the way a chair
         // where the steps stop.
-        HallwayVariants.set(l,b,1,CEILING+1,-30,VacantBlock.of(VacantBlock.Kind.BED,Direction.NORTH));
-        HallwayVariants.set(l,b,2,CEILING+1,-31,VacantBlock.of(VacantBlock.Kind.BED,Direction.NORTH));
+        // 0.4.839: a double bed, its heads side by side and its feet north of them; there had been two heads, corner to corner.
+        for(int x=1;x<=2;x++)for(int foot=0;foot<=1;foot++)HallwayVariants.set(l,b,x,CEILING+1,-30-foot,VacantBlock.of(VacantBlock.Kind.BED,Direction.NORTH,foot));
         HallwayVariants.set(l,b,1,CEILING+1,-27,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.EAST));
         // 0.4.827: a table a whole block high, so that the cups stand on it; they had hung over a lower one.
         HallwayVariants.set(l,b,2,CEILING+1,-33,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.FORMICA_TABLE,Direction.NORTH));

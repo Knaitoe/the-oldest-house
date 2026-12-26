@@ -12,10 +12,12 @@ The placeholder helper only supplies a missing file; it never overwrites the shi
 Run from anywhere:
     python3 tools/generate_last_stop_assets.py
 """
+import hashlib
 import json
 import flicker
 import math
 import random
+import redrawn
 import shutil
 from pathlib import Path
 
@@ -220,54 +222,89 @@ def cabinet():
     return img
 
 
-BOTTLES = [(54, 120, 62), (152, 92, 30), (196, 218, 212), (120, 40, 34), (70, 140, 150), (176, 140, 60)]
+# What stands behind a bar (0.4.839): each bottle's glass, its label and the band across it. They stand on the shelves now, real ones; two rows of them had
+# been painted flat on a block, and read as books.
+BOTTLES = {'wine': ((46, 96, 54), (222, 212, 180), (120, 34, 36)), 'whiskey': ((158, 92, 34), (226, 214, 184), (40, 34, 30)),
+           'clear': ((186, 208, 206), (58, 84, 140), (214, 220, 224)), 'red': ((134, 38, 34), (214, 176, 84), (92, 24, 24)),
+           'blue': ((62, 128, 146), (232, 234, 228), (40, 82, 100))}
 
 
 def shelf_bottles():
-    """Two shelves of bottles on a dark back: greens, ambers, clear, a red label here and there."""
+    """The five bottles' sides, three wide and nine high each: light down the left of the glass, dark down the right, a label with a band. Under each its shoulder,
+    and the colors of the caps."""
+    img = canvas()
+    for i, (glass_, label, band) in enumerate(BOTTLES.values()):
+        for y in range(9):
+            for x in range(3):
+                c = mul(glass_, (1.35, 1.0, .72)[x] * (1.08 if y == 0 else .8 if y == 8 else 1))
+                if 3 <= y <= 6:
+                    c = mul(band if y == 4 else label, (1.06, 1.0, .84)[x])
+                px(img, i * 3 + x, y, c)
+        for x in range(3):
+            px(img, i * 3 + x, 9, mul(glass_, (1.5, 1.15, .85)[x]))
+            for y in range(10, 14):
+                px(img, i * 3 + x, y, mul(glass_, (1.4, 1.05, .8)[x]))
+    for x, c in enumerate(((122, 32, 34), (36, 32, 30), (196, 200, 204), (206, 166, 72), (96, 62, 40), (228, 226, 214))):
+        for y in (14, 15):
+            px(img, x * 2, y, mul(c, 1.1)); px(img, x * 2 + 1, y, mul(c, .8))
+    return img
+
+
+def shelf_back():
+    """The glass behind the bottles, gone brown with smoke, and what it still gives back of them: a few dim upright smears."""
     rng = random.Random(820)
     img = canvas()
     for y in range(16):
         for x in range(16):
-            px(img, x, y, mul(DARK, .8 + rng.choice((0, .03, -.03))))
-    for shelf in (7, 15):
-        for x in range(16):
-            px(img, x, shelf, mul(MAHOGANY, 1.2))
-        x = 0
-        while x < 15:
-            c = rng.choice(BOTTLES)
-            h = rng.choice((4, 5, 6))
-            for y in range(shelf - h, shelf):
-                for dx in (0, 1):
-                    px(img, x + dx, y, mul(c, 1.25 if dx == 0 else .9) if y > shelf - h + 1 or dx == 0 else c)
-            px(img, x, shelf - h - 1, mul(c, .7))  # the neck
-            if rng.random() < .5:
-                px(img, x, shelf - 3, (226, 222, 200))
-                px(img, x + 1, shelf - 3, (196, 60, 48))
-            x += rng.choice((2, 3))
+            px(img, x, y, mul((72, 62, 54), 1.12 - y * .022 + rng.choice((0, 0, .03, -.03))))
+    for x, y0, c in ((2, 7, (70, 86, 62)), (3, 8, (62, 76, 56)), (7, 6, (104, 78, 50)), (8, 6, (94, 70, 46)), (12, 8, (92, 100, 98)), (13, 7, (82, 90, 88))):
+        for y in range(y0, 15):
+            px(img, x, y, c)
+    for x in range(16):
+        px(img, x, 0, mul(MAHOGANY, .9))
+        px(img, x, 15, mul(DARK, .7))
     return img
 
 
-def mirror():
+def bar_mirror(part):
+    """A long mirror behind a bar in as many pieces as it is wide: 0 stands alone, 1 is its left end, 2 goes between, 3 is its right end."""
+    rng = random.Random(826)
     img = canvas()
+    gilt = (198, 158, 74)
     for y in range(16):
         for x in range(16):
-            f = .9 + .1 * math.sin((x + y) * .5)
-            px(img, x, y, mul((150, 162, 168), f))
-    for i in range(16):  # frame
-        for c in ((i, 0), (i, 15), (0, i), (15, i)):
-            px(img, *c, mul(MAHOGANY, 1.2))
-    # A painted oval and a word too small to read.
-    for y in range(4, 12):
-        for x in range(3, 13):
-            if ((x - 7.5) / 4.8) ** 2 + ((y - 7.5) / 3.6) ** 2 < 1:
-                px(img, x, y, (172, 44, 40))
-    for x in range(5, 11):
-        if x != 8:
-            px(img, x, 7, (240, 230, 210))
-            px(img, x, 8, (232, 220, 196))
-    for x, y in ((2, 2), (3, 3), (12, 12), (13, 11)):
-        px(img, x, y, (212, 222, 226))
+            f = 1.08 - y * .02 + rng.choice((0, 0, .015, -.015)) + (.12 if (x + y) % 16 in (3, 4) else .06 if (x + y) % 16 == 7 else 0)
+            px(img, x, y, mul((128, 138, 140), f))
+    for x, y in ((2, 13), (3, 12), (12, 2), (9, 13), (13, 11)):  # where the silver has gone
+        px(img, x, y, (84, 84, 80))
+    left, right = part in (0, 1), part in (0, 3)
+    for i in range(16):
+        for y in (0, 15):
+            px(img, i, y, mul(MAHOGANY, 1.25 if y == 0 else .9))
+        for y in (2, 13):
+            if (i > 1 or not left) and (i < 14 or not right):
+                px(img, i, y, gilt)
+    for y in range(16):
+        if left:
+            px(img, 0, y, mul(MAHOGANY, 1.2))
+        if right:
+            px(img, 15, y, mul(MAHOGANY, .95))
+        if 2 <= y <= 13:
+            if left:
+                px(img, 2, y, gilt)
+            if right:
+                px(img, 13, y, mul(gilt, .9))
+    return img
+
+
+def cue_wood():
+    """A cue up and down: the butt's dark wrap at the foot, a ring, and the pale shaft."""
+    img = canvas()
+    rng = random.Random(827)
+    for y in range(16):
+        for x in range(16):
+            c = (70, 40, 28) if y > 9 else (214, 196, 150) if y == 9 else (206, 172, 116)
+            px(img, x, y, mul(c, (1.08, .92)[x % 2] + rng.choice((0, .02, -.02))))
     return img
 
 
@@ -665,7 +702,7 @@ TEXTURES = {
     'asphalt': asphalt, 'asphalt_edge': lambda: road_line('edge'), 'asphalt_centre': lambda: road_line('centre'),
     'gravel_0': lambda: gravel(0), 'gravel_1': lambda: gravel(1), 'gravel_2': lambda: gravel(2), 'gravel_3': lambda: gravel(3),
     'boards': boards, 'counter_front': counter_front, 'counter_top': counter_top, 'counter_back': counter_back,
-    'cabinet': cabinet, 'shelf_bottles': shelf_bottles, 'mirror': mirror, 'vinyl': vinyl, 'formica': formica, 'felt': felt,
+    'cabinet': cabinet, 'shelf_bottles': shelf_bottles, 'shelf_back': shelf_back, 'cue_wood': cue_wood, 'mirror': lambda: bar_mirror(0), **{f'mirror_{i}': (lambda i=i: bar_mirror(i)) for i in range(1, 4)}, 'vinyl': vinyl, 'formica': formica, 'felt': felt,
     'dark_wood': lambda: wood(DARK, 814), 'mahogany': lambda: wood(MAHOGANY, 815), 'dartboard': dartboard, 'corkboard': corkboard,
     'neon_beer': neon_beer, 'pole': pole, 'stalks': stalks, 'stalks_top': lambda: stalks(top=True), 'stubble': lambda: stalks(stubble=True),
     'pu_body': body_panel, 'pu_door': door_panel, 'pu_door_dent': lambda: door_panel(True), 'pu_hood': hood_top, 'pu_tailgate': tailgate,
@@ -761,12 +798,61 @@ def models():
                       box((0, 15, -1), (16, 16, 16), 't', overrides={'north': ('w', [0, 0, 16, 1]), 'east': ('w', [0, 0, 16, 1]), 'west': ('w', [0, 0, 16, 1])}),
                       color((0, 2, -1.5), (16, 3, -.5), 'brass')],
           {**W, 'f': 'counter_front', 'b': 'counter_back', 't': 'counter_top'}, 'counter_top')
-    bottles = [color((2, 10, 6), (4, 15, 8), 'green'), color((2.5, 15, 6.5), (3.5, 16, 7.5), 'green'), color((6, 10, 7), (8, 14, 9), 'bottle'),
-               color((10, 10, 5), (12, 15.5, 7), 'clear'), color((13, 10, 8), (15, 13, 10), 'red')]
-    model('back_bar', [box((0, 0, 1), (16, 10, 16), 'd', overrides={'north': ('c', None), 'up': ('t', None)}), *bottles],
-          {**W, 'c': 'cabinet', 't': 'counter_top'}, 'cabinet')
-    model('shelf', [box((0, 0, 0), (16, 16, 16), 'd', overrides={'north': ('k', None)})], {**W, 'k': 'shelf_bottles'}, 'shelf_bottles')
-    model('mirror', [box((0, 0, 14), (16, 16, 16), 'd', overrides={'north': ('m', None)})], {**W, 'm': 'mirror'}, 'mirror')
+    order = list(BOTTLES)
+
+    def bottle(kind, x, y, z, tall, neck, cap, wide=3, deep=3):
+        """One bottle standing with its middle at x, z on y: its body, the shoulder over it, the neck and the cap."""
+        u = order.index(kind) * 3
+        side, other = [u, 9 - tall, u + wide, 9], [u + 3 - deep, 9 - tall, u + 3, 9]
+        lo, front = x - wide / 2, z - deep / 2
+        out = [box((lo, y, front), (lo + wide, y + tall, front + deep), 'g', overrides={'north': ('g', side), 'south': ('g', side), 'west': ('g', other), 'east': ('g', other),
+                                                                                       'up': ('g', [u, 9, u + 3, 10]), 'down': ('g', [u, 8, u + 1, 9])})]
+        if wide > 2:
+            out.append(box((x - 1, y + tall, z - 1), (x + 1, y + tall + 1, z + 1), 'g', [u, 9, u + 2, 10], faces_=('north', 'south', 'east', 'west', 'up')))
+            tall += 1
+        out.append(box((x - .5, y + tall, z - .5), (x + .5, y + tall + neck, z + .5), 'g', [u + 1, 10, u + 2, 10 + neck], faces_=('north', 'south', 'east', 'west')))
+        out.append(box((x - .5, y + tall + neck, z - .5), (x + .5, y + tall + neck + 1, z + .5), 'g', [cap * 2, 14, cap * 2 + 1, 15], faces_=('north', 'south', 'east', 'west', 'up')))
+        return out
+
+    wine = lambda x, z=8, y=1: bottle('wine', x, y, z, 7, 3, 0)
+    whiskey = lambda x, z=8, y=1: bottle('whiskey', x, y, z, 6, 1, 1)
+    clear = lambda x, z=8, y=1: bottle('clear', x, y, z, 8, 1, 2)
+    red = lambda x, z=8, y=1: bottle('red', x, y, z, 5, 3, 3)
+    blue = lambda x, z=8, y=1: bottle('blue', x, y, z, 7, 1, 5)
+    beer = lambda x, z=8, y=1: bottle('whiskey', x, y, z, 5, 2, 3, 2, 2)
+    glass_ = lambda x, z=8, y=1: [color((x - 1, y, z - 1), (x + 1, y + 3, z + 1), 'clear')]
+    # Four shelves to a kind, eight in all, no two alike.
+    for i, row in enumerate((
+            [wine(2.5, 7), whiskey(6.5, 9), clear(10.5, 8), red(14, 7)],
+            [whiskey(2.5, 8), whiskey(6, 8), wine(10, 9), blue(14, 7)],
+            [clear(2, 9), red(6, 7), beer(9.5, 8), beer(12, 9), beer(14.5, 7)],
+            [blue(2.5, 8), wine(6.5, 7), wine(10, 9), clear(13.5, 7)],
+            [red(2, 8), clear(6, 9), whiskey(10, 7), wine(13.5, 9)],
+            [glass_(2, 7), glass_(5, 7), glass_(3.5, 10), glass_(6.5, 10), clear(10.5, 8), red(14, 9)],
+            [beer(1.5, 8), beer(4, 7), beer(6.5, 9), beer(9, 8), wine(13, 8)],
+            [whiskey(2.5, 9), blue(6.5, 7), red(10.5, 9), whiskey(14, 8)])):
+        model(f'shelf_{i}' if i < 4 else f'bottles_{i - 4}', [box((0, 0, 14), (16, 16, 16), 'd', overrides={'north': ('k', None)}),
+              box((0, 0, 3), (16, 1, 14), 't', overrides={d: ('w', None) for d in ('north', 'west', 'east', 'down')}), *[e for one in row for e in one]],
+              {**W, 'k': 'shelf_back', 't': 'counter_top', 'g': 'shelf_bottles'}, 'shelf_back')
+    # On top of the cabinets, where they are worked from: what was put down there last. The first shelf is only six over it.
+    for i, row in enumerate((
+            [color((2, 10, 5), (6, 14, 9), 'chrome'), color((2.5, 13.5, 5.5), (5.5, 14.5, 8.5), 'white'), *glass_(10, 6, 10), *glass_(13, 8, 10)],
+            [color((1.5, 10, 4), (9, 10.5, 10), 'white'), *glass_(3, 6, 10.5), *glass_(6, 8, 10.5),
+             color((11.5, 10, 6), (14.5, 13.5, 9), 'red'), color((11.5, 13.5, 6), (14.5, 14.5, 9), 'brass')],
+            [color((4, 10, 4), (13, 10.5, 10), 'black'), color((5, 10.5, 5), (6.5, 12, 6.5), 'green'), color((7, 10.5, 7), (8.5, 12, 8.5), 'green'),
+             color((9, 10.5, 5.5), (11, 12, 7.5), 'amber'), color((5.5, 10.5, 9), (11.5, 10.7, 9.6), 'chrome')],
+            [color((3, 10, 6), (5.5, 14, 8.5), 'chrome'), color((3.5, 14, 6.5), (5, 15.5, 8), 'chrome'), color((9, 10, 5), (12, 11.5, 8), 'wood'), *glass_(14, 9, 10)])):
+        model(f'back_bar_{i}', [box((0, 0, 1), (16, 10, 16), 'd', overrides={'north': ('c', None), 'up': ('t', None)}), *row],
+              {**W, 'c': 'cabinet', 't': 'counter_top'}, 'cabinet')
+    for i in range(4):
+        model(f'mirror_{i}', [box((0, 0, 14), (16, 16, 16), 'd', overrides={'north': ('m', None)})], {**W, 'm': f'mirror_{i}' if i else 'mirror'}, f'mirror_{i}' if i else 'mirror')
+    # The cues in their stand (0.4.839): a foot, a ring to stand the butts in and one round the shafts, a cell above. Two fence posts had stood for it.
+    spots = [(8 + 4 * math.cos(math.radians(a)), 8 + 4 * math.sin(math.radians(a))) for a in range(0, 360, 60)]
+    cues = lambda lo, hi, v: [box((round(x * 2) / 2 - .5, lo, round(z * 2) / 2 - .5), (round(x * 2) / 2 + .5, hi, round(z * 2) / 2 + .5), 'q',
+                                  overrides={**{d: ('q', [i % 8 * 2, v[0], i % 8 * 2 + 1, v[1]]) for d in ('north', 'south', 'east', 'west')}, 'up': ('s', sw('white')), 'down': ('s', sw('black'))})
+                              for i, (x, z) in enumerate(spots)]
+    model('cue_rack_0', [box((2, 0, 2), (14, 2, 14), 'w'), box((7, 2, 7), (9, 16, 9), 'w'), box((3, 5, 3), (13, 6, 13), 'w'), *cues(2, 16, [2, 16])], {**W, 'q': 'cue_wood'}, 'mahogany')
+    model('cue_rack_1', [box((7, 0, 7), (9, 8, 9), 'w'), box((3, 4, 3), (13, 5, 13), 'w'), color((6.5, 8, 6.5), (9.5, 9, 9.5), 'brass'), *cues(0, 12, [0, 8])], {**W, 'q': 'cue_wood'}, 'mahogany')
     model('taps', [color((4, 0, 6), (12, 1, 10), 'chrome'), color((6, 1, 7), (10, 9, 9), 'chrome'), color((5, 9, 7), (11, 10, 9), 'chrome'),
                    color((5.5, 10, 7.5), (6.5, 14, 8.5), 'black'), color((7.5, 10, 7.5), (8.5, 14, 8.5), 'red'), color((9.5, 10, 7.5), (10.5, 14, 8.5), 'amber'),
                    color((6.5, 6, 6), (7.5, 8, 7), 'chrome'), color((8.5, 6, 6), (9.5, 8, 7), 'chrome')], {}, 'swatches')
@@ -868,7 +954,7 @@ def models():
 
 
 KINDS = ['asphalt', 'asphalt_edge', 'asphalt_centre', 'gravel', 'boards',
-         'counter', 'back_bar', 'shelf', 'mirror', 'taps', 'register', 'glasses', 'stool', 'booth', 'booth_table', 'pool_l', 'pool_r', 'pool_lamp',
+         'counter', 'back_bar', 'shelf', 'bottles', 'mirror', 'cue_rack', 'taps', 'register', 'glasses', 'stool', 'booth', 'booth_table', 'pool_l', 'pool_r', 'pool_lamp',
          'dartboard', 'corkboard', 'neon_beer', 'sign_tl', 'sign_tm', 'sign_tr', 'sign_bl', 'sign_bm', 'sign_br', 'pole', 'reflector',
          'stalks', 'stalks_top', 'stubble', 'cap', 'fallen_rail',
          'pu_front_l', 'pu_front_m', 'pu_front_r', 'pu_wheel', 'pu_hood', 'pu_door', 'pu_door_dent', 'pu_bench', 'pu_cab', 'pu_bed_side',
@@ -881,7 +967,7 @@ def blockstate():
     for facing, y in TURN.items():
         for kind in KINDS:
             for stage in range(4):
-                name = f'gravel_{stage}' if kind == 'gravel' else f'{kind}_{min(stage, 1)}' if kind in ('pool_l', 'pool_r') else kind
+                name = f'{kind}_{stage}' if kind in ('gravel', 'back_bar', 'shelf', 'bottles', 'mirror') else f'cue_rack_{min(stage, 1)}' if kind == 'cue_rack' else f'{kind}_{min(stage, 1)}' if kind in ('pool_l', 'pool_r') else kind
                 if kind == 'dartboard' and stage:
                     name += f'_{stage}'
                 v = {'model': f'the_oldest_house:block/last_stop_{name}'}
@@ -1046,4 +1132,10 @@ if __name__ == '__main__':
     models()
     print('roadhouse variants:', blockstate())
     sounds()
+    # Two of the pictures were drawn again under their old names (0.4.839); tools/verify_character_art.py asks for a record of that.
+    old = redrawn.known()
+    again = [f'src/main/resources/assets/the_oldest_house/textures/block/last_stop/{n}.png' for n in ('mirror', 'shelf_bottles')]
+    (redrawn.RECORDS / 'last_stop.json').write_text(json.dumps({
+        'authorization': 'Owner, 23 December 2026: "when you come across textures like this, where the quality is out of whack with the rest of the mod/minecraft, please revise them."',
+        'repainted': [{'path': p, 'review_04100_sha256': old[p], 'sha256': hashlib.sha256((redrawn.ROOT / p).read_bytes()).hexdigest(), 'size': [16, 16]} for p in again]}, indent=1) + '\n')
     print('placeholder skins written:', placeholders() or 'none (kept as they are)')

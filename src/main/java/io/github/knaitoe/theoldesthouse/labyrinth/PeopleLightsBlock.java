@@ -35,7 +35,9 @@ public final class PeopleLightsBlock extends HorizontalDirectionalBlock {
         // on a vanity, hers or his), and the bedroom (his nightstand with the clock, hers with her water and pills, each bare, lamp
         // out or lit; the braided rug; the curtains shut low, shut high, or open; the laundry basket).
         WINDOW,WINDOW_INNER,SHUTTERS,GUTTER,PORCH_LIGHT,GARAGE_DOOR,RAMP,RAMP_RAIL,SHOP_LIGHT,CLOSET_DOOR,TOILET_B,TUB_SHOWER,VANITY_B,
-        MED_CABINET,TOWEL_BAR_B,SHOWER_CURTAIN,BATH_CURTAIN,TUB_BENCH,TP_HOLDER,WASTEBASKET,TOILETRIES,NIGHTSTAND_B,NIGHTSTAND_C,RUG,CURTAINS,LAUNDRY;
+        MED_CABINET,TOWEL_BAR_B,SHOWER_CURTAIN,BATH_CURTAIN,TUB_BENCH,TP_HOLDER,WASTEBASKET,TOILETRIES,NIGHTSTAND_B,NIGHTSTAND_C,RUG,CURTAINS,LAUNDRY,
+        // 0.4.839: a leaf of the gate across the driveway, from its hinges (0) over its middle (1) to where the two leaves meet (2).
+        DRIVE_GATE;
         public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
     }
     public static final EnumProperty<Kind> KIND=EnumProperty.create("kind",Kind.class);
@@ -107,6 +109,7 @@ public final class PeopleLightsBlock extends HorizontalDirectionalBlock {
             case GUTTER->s.getValue(STAGE)==2?box(f,6,0,12,10,16,16):box(f,0,9,7,16,16,16);
             case PORCH_LIGHT->box(f,4,3,5,12,15,16);
             case GARAGE_DOOR->s.getValue(STAGE)==2?Block.box(0,13,0,16,16,16):box(f,0,0,5,16,16,8);
+            case DRIVE_GATE->box(f,0,0,6.25,16,16,9.75);
             // The ramp climbs in quarter-block steps, the lower half to half a block, the upper to a whole.
             case RAMP,RAMP_RAIL->s.getValue(STAGE)==0?Shapes.or(box(f,0,0,0,16,12,16),box(f,0,0,0,16,16,8)):Shapes.or(box(f,0,0,0,16,4,16),box(f,0,0,0,16,8,8));
             case SHOP_LIGHT->Block.box(6,3,6,10,16,10);
@@ -133,8 +136,9 @@ public final class PeopleLightsBlock extends HorizontalDirectionalBlock {
             // A banister and a rail hold a body back as the loft's does.
             case BANISTER->box(s.getValue(FACING),5,0,0,11,24,16);
             case BALUSTRADE->s.getValue(STAGE)==1?Block.box(5,0,5,11,24,11):box(s.getValue(FACING),0,0,6,16,24,10);
-            // The loft's rail stands a block and a half to the hand, so nobody climbs over it.
+            // The loft's rail stands a block and a half to the hand, so nobody climbs over it; so does the gate across the drive.
             case RAILING->box(s.getValue(FACING),0,0,12,16,24,16);
+            case DRIVE_GATE->box(s.getValue(FACING),0,0,6.25,16,24,9.75);
             default->getShape(s,l,p,c);
         };
     }

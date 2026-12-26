@@ -27,7 +27,7 @@ import net.minecraft.world.phys.shapes.*;
 public final class KingBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<KingBlock> CODEC=simpleCodec(KingBlock::new);
     public enum Kind implements StringRepresentable {
-        MANTEL,GLASS,RUG,CHESSMEN,TABLE,PROBLEM,ARMCHAIR,WINDOW,RATTLE,PEG,GLASS_TABLE,SEAT,WHEEL,STALK,CAP,FEAST_TABLE,MUTTON,PUDDING,CANDLES,FEAST_CHAIR,NIGHTCAP;
+        MANTEL,GLASS,RUG,CHESSMEN,TABLE,PROBLEM,ARMCHAIR,WINDOW,RATTLE,PEG,GLASS_TABLE,SEAT,WHEEL,STALK,CAP,FEAST_TABLE,MUTTON,PUDDING,CANDLES,FEAST_CHAIR,NIGHTCAP,HEARTHRUG;
         public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
     }
     public static final EnumProperty<Kind> KIND=EnumProperty.create("kind",Kind.class);
@@ -62,7 +62,7 @@ public final class KingBlock extends HorizontalDirectionalBlock {
         return switch(s.getValue(KIND)){
             case MANTEL->s.getValue(STAGE)==1?Shapes.or(box(f,0,11,0,16,16,16),box(f,0,0,15,16,11,16)):Shapes.or(box(f,0,14,0,16,16,14),box(f,0,0,4,16,14,16));
             case GLASS->box(f,0,0,14,16,16,16);
-            case RUG,CHESSMEN->Block.box(0,0,0,16,1,16);
+            case RUG,HEARTHRUG,CHESSMEN->Block.box(0,0,0,16,1,16);
             case TABLE->Shapes.or(Block.box(0,13,0,16,15,16),Block.box(6,0,6,10,13,10));
             case PROBLEM->Block.box(3,0,3,13,1,13);
             case ARMCHAIR->Shapes.or(Block.box(1,0,1,15,7,15),box(f,1,7,11,15,20,15));
@@ -86,7 +86,7 @@ public final class KingBlock extends HorizontalDirectionalBlock {
         };
     }
     @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){
-        return switch(s.getValue(KIND)){case RUG,CHESSMEN,PROBLEM,RATTLE,PEG,NIGHTCAP->Shapes.empty();
+        return switch(s.getValue(KIND)){case RUG,HEARTHRUG,CHESSMEN,PROBLEM,RATTLE,PEG,NIGHTCAP->Shapes.empty();
             // 0.4.648: nothing at the feast can be stood on or sat in; a body walks round it.
             case FEAST_TABLE,MUTTON,PUDDING,CANDLES,FEAST_CHAIR->Block.box(0,0,0,16,24,16);
             default->getShape(s,l,p,c);};

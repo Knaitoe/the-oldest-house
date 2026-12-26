@@ -218,32 +218,136 @@ def stove(state):
     return im
 
 
+# ------------------------------------------------------------------------------------------------ what everybody came with
+# 0.4.839: the duffel, the rucksack, the suitcase and the bags on the porch are drawn as they stand: a view of the front, of an end and of the
+# top each, sixteen pixels to a block. They had been boxes of one speckled color, and the two on the porch a block of wool and a carpet.
+RED, TAN, GREEN, WEB = ['#7c302b', '#772d29', '#81342e'], '#9a6f42', ['#40593b', '#3c5538', '#455f40'], '#3f3c28'
+
+
+def patch(im, x0, y0, x1, y1, color):
+    """A patch where it is on the thing: from the left, and from the ground up."""
+    fill(im, x0, 16 - y1, x1, 16 - y0, color)
+
+
+def duffel_front():
+    im = noisy(CANVAS, 6440)
+    patch(im, 0, 0, 16, 1, '#5a563c')
+    for x in (4, 10):
+        patch(im, x, 0, x + 2, 6, WEB)
+        for y in range(0, 6, 2):
+            patch(im, x, y, x + 1, y + 1, '#55513a')
+    patch(im, 7, 2, 9, 4, '#5a563c')
+    return im
+
+
+def duffel_end():
+    im = noisy(CANVAS, 6441)
+    patch(im, 4, 0, 12, 1, '#5a563c')
+    patch(im, 6, 1, 10, 5, '#5f5b41'); patch(im, 7, 2, 9, 4, '#7a7656')
+    patch(im, 7, 5, 9, 6, WEB)
+    return im
+
+
 def duffel(state):
+    """From above: the zip shut (0); the bottom of the open bag, with what lies on it drawn by its own boxes (1, 2)."""
     im = noisy(CANVAS, 6407)
-    frame(im, 0, 0, 16, 16, '#4a4630')
-    if state == 0:
-        for x in range(1, 15):
-            dot(im, x, 7, '#c8c0a0')
-        dot(im, 13, 7, '#e8e0c0')
-    else:
-        fill(im, 2, 3, 14, 10, '#2a2818')
-        if state == 1:
-            fill(im, 3, 4, 9, 8, '#4a5a6a')
-            fill(im, 10, 4, 13, 7, '#d8ccb0')
-        fill(im, 4, 9, 12, 10, '#9a9c9e')
-        dot(im, 12, 9, '#6a4a2a')
+    if state:
+        fill(im, 0, 0, 16, 16, '#2a2818')
+        for x in range(3, 13, 3):
+            dot(im, x, 6 + x % 2, '#332f1e')
+        return im
+    for x in (4, 10):
+        fill(im, x, 0, x + 2, 16, WEB)
+    fill(im, 2, 7, 14, 9, '#5a563c')
+    for x in range(3, 13):
+        dot(im, x, 8, '#c8c0a0' if x % 2 else '#8a8468')
+    dot(im, 13, 8, '#d8b45a')
+    return im
+
+
+def costume():
+    """The coverall, folded: seams and a zip in gray blue; and the mask's side of it, pale with two holes."""
+    im = noisy(['#4a5a68', '#465664', '#4e5e6c'], 6442)
+    for y in range(0, 16, 3):
+        for x in range(16):
+            dot(im, x, y, '#3a4854')
+    fill(im, 8, 0, 16, 16, '#d8ccb0')
+    dot(im, 10, 6, '#2a2820'); dot(im, 13, 6, '#2a2820'); fill(im, 10, 9, 14, 10, '#8a7a5a')
+    return im
+
+
+def props():
+    """The rubber knife, silver with its painted edge, and the bottle of stage blood."""
+    im = noisy(['#b4b6b8', '#aeb0b2'], 6443)
+    fill(im, 0, 11, 8, 16, '#5a3a22'); fill(im, 0, 10, 8, 11, '#2a2a2a')
+    fill(im, 8, 0, 16, 16, '#8a1c1a'); fill(im, 8, 0, 16, 3, '#e4dcc8'); fill(im, 8, 7, 16, 11, '#e4dcc8')
+    return im
+
+
+def rucksack():
+    """The rucksack behind the shed, from above as it lies on its back: the pocket's flap and its two straps."""
+    im = noisy(['#8a8468', '#857f64', '#8f896d'], 6444)
+    for x in (4, 11):
+        fill(im, x, 0, x + 1, 16, '#4a4636')
+        dot(im, x, 9, '#b9b6ac')
+    fill(im, 5, 7, 11, 8, '#6a654e'); fill(im, 7, 10, 9, 11, '#4a4636')
     return im
 
 
 def bag(full):
-    im = noisy(['#8a8468', '#847e62', '#908a6e'], 6408)
-    frame(im, 0, 0, 16, 16, '#5a5440')
-    fill(im, 3, 3, 13, 8, '#3a3628')
-    fill(im, 5, 4, 9, 7, '#7a7a7a')
+    """Its mouth and what hangs out of it: a length of black elastic with a steel hook at either end (0), or nothing."""
+    im = noisy(['#2c2a20', '#302d23'], 6408)
     if full:
-        for x in range(4, 13):
-            dot(im, x, 9, '#1a1a1a')
-        dot(im, 4, 9, '#b0b0b0'); dot(im, 12, 9, '#b0b0b0')
+        fill(im, 0, 0, 16, 8, '#17171a')
+        for x in range(0, 16, 4):
+            fill(im, x, 0, x + 1, 8, '#2c2c32')
+        fill(im, 0, 0, 4, 4, '#c4c6c8')
+    return im
+
+
+def weekend(view):
+    """The weekend bag on the porch: red cloth, leather at its foot and for its straps, a brass zip."""
+    im = noisy(RED, {'front': 6445, 'end': 6446, 'top': 6447}[view])
+    if view == 'top':
+        for x in (4, 11):
+            fill(im, x, 0, x + 1, 16, TAN)
+        for x in range(2, 14):
+            dot(im, x, 8, '#d0b070' if x % 2 else '#8a7040')
+        dot(im, 13, 7, '#e8c878')
+        return im
+    for x in range(3, 16, 4):
+        patch(im, x, 0, x + 1, 9, '#6a2823')
+    patch(im, 0, 5, 16, 6, '#6a2823')
+    patch(im, 0, 0, 16, 2, TAN)
+    for x in range(1, 16, 2):
+        patch(im, x, 1, x + 1, 2, '#c09a66')
+    if view == 'front':
+        for x in (4, 11):
+            patch(im, x, 0, x + 1, 9, TAN); patch(im, x, 4, x + 1, 5, '#d8b45a')
+    else:
+        patch(im, 7, 2, 9, 7, TAN); patch(im, 7, 5, 9, 6, '#d8b45a')
+    return im
+
+
+def handle():
+    im = noisy([TAN, '#946a3e', '#a07446'], 6448)
+    for x in range(0, 16, 3):
+        dot(im, x, 8, '#c09a66')
+    return im
+
+
+def roll(view):
+    """The sleeping bag, rolled: quilted green outside and plaid within, two straps round it."""
+    im = noisy(GREEN, {'front': 6449, 'end': 6450, 'top': 6451}[view])
+    if view == 'end':
+        patch(im, 5, 0, 12, 7, '#2f4530'); patch(im, 6, 1, 11, 6, '#c08a4c'); patch(im, 7, 2, 10, 5, '#40593b'); patch(im, 8, 3, 9, 4, '#c08a4c')
+        patch(im, 7, 1, 8, 2, '#8a3a2c'); patch(im, 10, 3, 11, 4, '#8a3a2c')
+        return im
+    for x in range(1, 16, 3):
+        fill(im, x, 0, x + 1, 16, '#35492f')
+    for x in (4, 11):
+        fill(im, x, 0, x + 1, 16, '#26251f')
+        dot(im, x, 12 if view == 'front' else 8, '#b9b6ac')
     return im
 
 
@@ -339,15 +443,29 @@ def tie():
 
 
 def suitcase(open_):
-    im = noisy(['#5a3a28', '#543626', '#603e2c'], 6426)
-    frame(im, 0, 0, 16, 16, '#3a2418')
+    """From above: leather with darker corners and a traveler's label; or the lining of the open case."""
     if open_:
-        fill(im, 2, 2, 14, 14, '#2a1a12')
-        fill(im, 3, 3, 9, 8, '#8a8a92')
-    else:
-        for x in range(1, 15):
-            dot(im, x, 8, '#3a2418')
-        fill(im, 6, 2, 10, 3, '#b0a070')
+        im = noisy(['#cbbfa2', '#c5b99c', '#d0c5a8'], 6452)
+        for x in range(1, 16, 3):
+            fill(im, x, 0, x + 1, 16, '#b3a482')
+        return im
+    im = leather()
+    for x in (1, 13):
+        for y in (4, 10):
+            fill(im, x, y, x + 2, y + 2, '#3a2418')
+    fill(im, 9, 6, 13, 9, '#c9bd9c'); fill(im, 10, 7, 12, 8, '#3f6a8a')
+    return im
+
+
+def suitcase_side(end):
+    """Its front, with the seam, two brass catches and the darker corners; and an end of it."""
+    im = leather()
+    patch(im, 0, 4, 16, 5, '#3a2418')
+    for x in ((4, 10) if end else (1, 13)):
+        patch(im, x, 0, x + 2, 2, '#3a2418'); patch(im, x, 6, x + 2, 8, '#3a2418')
+    if not end:
+        for x in (4, 11):
+            patch(im, x, 3, x + 1, 6, '#d0a850'); patch(im, x, 4, x + 1, 5, '#8a6c2c')
     return im
 
 
@@ -662,7 +780,11 @@ def textures():
     t.update({f'breaker_{n}': breaker(n == 1) for n in range(2)})
     t.update({f'lamp_{n}': lamp(n) for n in range(2)})
     t.update({f'stove_{n}': stove(n) for n in range(3)})
-    t.update({f'duffel_{n}': duffel(n) for n in range(3)})
+    t.update({f'duffel_{n}': duffel(n) for n in range(2)})
+    t.update({'duffel_front': duffel_front(), 'duffel_end': duffel_end(), 'costume': costume(), 'props': props(), 'rucksack': rucksack(), 'handle': handle()})
+    t.update({f'weekend_{v}': weekend(v) for v in ('front', 'end', 'top')})
+    t.update({f'roll_{v}': roll(v) for v in ('front', 'end', 'top')})
+    t.update({'suitcase_front': suitcase_side(False), 'suitcase_end': suitcase_side(True)})
     t.update({f'bag_{n}': bag(n == 0) for n in range(2)})
     t.update({f'kit_{n}': kit(n == 0) for n in range(2)})
     t.update({'hull': hull(), 'prints': prints(), 'blood': blood(), 'tie': tie(), 'leather': leather()})
@@ -685,6 +807,9 @@ def model(elements, textures, particle, render='cutout'):
     return {'ambientocclusion': True, 'render_type': 'minecraft:' + render, 'textures': {**{k: P + v for k, v in textures.items()}, 'particle': P + particle}, 'elements': elements}
 
 
+FACES = ('north', 'south', 'east', 'west', 'up', 'down')
+
+
 def front(face_key, side='o'):
     return {'north': face_key, 'south': side, 'east': side, 'west': side, 'up': side, 'down': side}
 
@@ -695,12 +820,36 @@ def fitting_models():
         m[f'stereo_{n}'] = model([element([1, 0, 3], [15, 10, 13], front('f', 'b'))], {'f': f'stereo_{n}', 'b': 'black'}, 'black')
         m[f'breaker_{n}'] = model([element([4, 2, 13], [12, 14, 16], front('f', 's'))], {'f': f'breaker_{n}', 's': 'steel'}, 'steel')
         m[f'lamp_{n}'] = model([element([5, 9, 5], [11, 13, 11], {'all': 'g'}), element([7.5, 13, 7.5], [8.5, 16, 8.5], {'all': 'c'})], {'g': f'lamp_{n}', 'c': 'black'}, f'lamp_{n}')
-        m[f'bag_{n}'] = model([element([3, 0, 3], [13, 7, 13], {'north': 'c', 'south': 'c', 'east': 'c', 'west': 'c', 'down': 'c', 'up': 't'})], {'c': 'canvas', 't': f'bag_{n}'}, 'canvas')
+        sack = [element([3, 0, 5], [13, 5, 13], {'all': 'c'}), element([4, 5, 6], [12, 6, 12], {'all': 'c'}), element([5, 6, 7], [11, 7, 11], {'all': 'c'}),
+                element([4, 0.5, 4], [12, 4.5, 5], {'all': 'c', 'north': 'm'}, uv={'north': [0, 9, 8, 13]})]
+        # The elastic hangs out of its mouth and over the needles, a hook at either end.
+        band = {'up': [4, 0, 5, 7], 'north': [4, 0, 5, 1], 'south': [4, 0, 5, 1], 'east': [4, 0, 11, 1], 'west': [4, 0, 11, 1], 'down': [4, 0, 5, 7]}
+        hook = {k: [0, 0, 2, 1] for k in band}
+        if n == 0:
+            sack += [element([6, 0, 0], [7, 0.5, 4], {'all': 'm'}, uv=band), element([9, 0, 1], [10, 0.5, 4], {'all': 'm'}, uv=band), element([6, 2, 3.75], [10, 3, 4], {'all': 'm'}, uv={k: [4, 0, 8, 1] for k in band}),
+                     element([5.5, 0, -0.5], [7.5, 0.75, 0], {'all': 'm'}, uv=hook), element([8.5, 0, 0.5], [10.5, 0.75, 1], {'all': 'm'}, uv=hook)]
+        m[f'bag_{n}'] = model(sack, {'c': 'rucksack', 'm': f'bag_{n}'}, 'rucksack')
         m[f'kit_{n}'] = model([element([3, 3, 13], [13, 13, 16], front('f', 'w'))], {'f': f'kit_{n}', 'w': 'white'}, 'white')
     for n in range(3):
         m[f'tv_{n}'] = model([element([1, 0, 2], [15, 14, 14], front('f', 'o'))], {'f': f'tv_{n}', 'o': 'oak'}, 'oak')
         m[f'stove_{n}'] = model([element([0, 0, 0], [16, 15, 16], {'north': 'w', 'south': 'w', 'east': 'w', 'west': 'w', 'down': 'w', 'up': 't'})], {'w': 'white', 't': f'stove_{n}'}, 'white')
-        m[f'duffel_{n}'] = model([element([2, 0, 4], [14, 6, 12], {'north': 'c', 'south': 'c', 'east': 'c', 'west': 'c', 'down': 'c', 'up': 't'})], {'c': 'canvas', 't': f'duffel_{n}'}, 'canvas')
+        cloth, parts = {'north': 'f', 'south': 'f', 'east': 'e', 'west': 'e', 'down': 'c', 'up': 't'}, {'f': 'duffel_front', 'e': 'duffel_end', 'c': 'canvas', 't': 'duffel_0', 'i': 'duffel_1', 'k': 'costume', 'p': 'props'}
+        if n == 0:
+            kit_bag = [element([2, 0, 4], [14, 5, 12], cloth), element([2.5, 5, 5], [13.5, 6, 11], cloth), element([4, 6, 7], [5, 7, 9], {'all': 'f'}, uv={k: [4, 10, 5, 12] for k in FACES}),
+                       element([10, 6, 7], [11, 7, 9], {'all': 'f'}, uv={k: [4, 10, 5, 12] for k in FACES}), element([4, 7, 7], [11, 7.5, 9], {'all': 'f'}, uv={k: [4, 10, 6, 16] for k in FACES})]
+            parts = {k: parts[k] for k in 'fect'}
+        else:
+            kit_bag = [element([2, 0, 4], [14, 5.5, 5], cloth), element([2, 0, 11], [14, 5.5, 12], cloth), element([2, 0, 5], [3, 5.5, 11], cloth), element([13, 0, 5], [14, 5.5, 11], cloth),
+                       element([3, 0, 5], [13, 2, 11], {'up': 'i', 'down': 'c'}),
+                       element([9.75, 2, 5.5], [10.75, 2.5, 10.5], {'all': 'p'}, uv={'up': [2, 1, 4, 16], 'east': [1, 1, 16, 2], 'west': [1, 1, 16, 2], 'north': [2, 2, 4, 3], 'south': [2, 13, 4, 14]}),
+                       element([11.25, 2, 6], [12.5, 3.25, 9.5], {'all': 'p'}, uv={'up': [9, 0, 12, 16], 'east': [9, 0, 12, 16], 'west': [9, 0, 12, 16], 'north': [9, 0, 12, 3], 'south': [9, 13, 12, 16]},
+                               rotation={'east': 90, 'west': 270})]
+            if n == 1:
+                kit_bag += [element([3.5, 2, 5.5], [9, 4.5, 10.5], {'all': 'k'}, uv={k: [1, 1, 7, 6] for k in FACES}),
+                            element([4.5, 4.5, 6], [7.5, 5, 10], {'all': 'k'}, uv={'up': [8, 2, 16, 13], **{k: [8, 13, 12, 14] for k in ('north', 'south', 'east', 'west')}})]
+            else:
+                parts.pop('k')
+        m[f'duffel_{n}'] = model(kit_bag, parts, 'canvas')
     hull_faces = {'all': 'h'}
     bow = [element([2, 6, 2], [14, 7, 16], hull_faces), element([1, 6, 2], [2, 12, 16], hull_faces), element([14, 6, 2], [15, 12, 16], hull_faces),
            element([3, 6, 0], [13, 12, 2], hull_faces), element([2, 9, 10], [14, 10, 12], hull_faces)]
@@ -715,7 +864,18 @@ def fitting_models():
     m['blood_0'] = model([element([0, 0, 0], [16, 0.25, 16], {'up': 'p', 'down': 'p'})], {'p': 'blood'}, 'blood')
     m['tie_0'] = model([element([2, 0, 3], [14, 0.5, 13], {'up': 'p', 'down': 'p'})], {'p': 'tie'}, 'tie')
     for n in range(2):
-        m[f'suitcase_{n}'] = model([element([1, 0, 4], [15, 8, 12], {'north': 'l', 'south': 'l', 'east': 'l', 'west': 'l', 'down': 'l', 'up': 't'})], {'l': 'leather', 't': f'suitcase_{n}'}, 'leather')
+        case = {'north': 'f', 'south': 'l', 'east': 'e', 'west': 'e', 'down': 'l'}
+        grip = [element([6, 2.5, 3], [10, 3.5, 3.5], {'all': 'l'}), element([6, 2.5, 3.5], [7, 3.5, 4], {'all': 'l'}), element([9, 2.5, 3.5], [10, 3.5, 4], {'all': 'l'})]
+        if n == 0:
+            m['suitcase_0'] = model([element([1, 0, 4], [15, 8, 12], {**case, 'up': 't'})] + grip, {'l': 'leather', 'f': 'suitcase_front', 'e': 'suitcase_end', 't': 'suitcase_0'}, 'leather')
+        else:
+            # Open: the tray with its lining, and the lid standing up behind it.
+            m['suitcase_1'] = model([element([1, 0, 4], [15, 4, 5], {**case, 'south': 'n', 'up': 'l'}), element([1, 0, 11], [15, 4, 12], {**case, 'north': 'n', 'up': 'l'}),
+                                     element([1, 0, 5], [2, 4, 11], {**case, 'east': 'n', 'up': 'l'}), element([14, 0, 5], [15, 4, 11], {**case, 'west': 'n', 'up': 'l'}),
+                                     element([2, 0, 5], [14, 1, 11], {'up': 'n', 'down': 'l'}), element([1, 4, 11], [15, 12, 12], {'north': 'n', 'south': 't', 'east': 'l', 'west': 'l', 'up': 'l', 'down': 'l'},
+                                                                                                        uv={'south': [1, 4, 15, 12]}),
+                                     element([1, 4, 8], [2, 12, 11], {'all': 'l'}), element([14, 4, 8], [15, 12, 11], {'all': 'l'}), element([2, 11, 8], [14, 12, 11], {'all': 'l'})] + grip,
+                                    {'l': 'leather', 'f': 'suitcase_front', 'e': 'suitcase_end', 'n': 'suitcase_1', 't': 'suitcase_0'}, 'leather')
         m[f'safe_{n}'] = model([element([1, 0, 1], [15, 16, 15], front('f', 'd'))], {'f': f'safe_{n}', 'd': 'black'}, 'black')
         m[f'recorder_{n}'] = model([element([4, 0, 5], [12, 4, 11], {'north': 'd', 'south': 'd', 'east': 'd', 'west': 'd', 'down': 'd', 'up': 't'})], {'d': 'black', 't': f'recorder_{n}'}, 'black')
     m['safe_2'] = model([element([1, 0, 1], [15, 16, 15], front('f', 'd'))], {'f': 'safe_2', 'd': 'black'}, 'black')
@@ -758,15 +918,21 @@ def fitting_models():
         # 0.4.827: the one over the back step, bolted to the cabin's wall by its back.
         m[f'flood_wall_{n}'] = model([element([4, 5, 7], [12, 13, 13], front('f', 'b')), element([5, 6, 13], [11, 12, 15], {'all': 'b'}),
                                       element([4, 5, 15], [12, 13, 16], {'all': 'b'})], {'f': f'flood_{n}', 'b': 'flood_body'}, 'flood_body')
+    m['luggage_0'] = model([element([1, 0, 4], [15, 7, 12], {'north': 'f', 'south': 'f', 'east': 'e', 'west': 'e', 'down': 'h', 'up': 't'}),
+                            element([2, 7, 5], [14, 9, 11], {'north': 'f', 'south': 'f', 'east': 'e', 'west': 'e', 'up': 't'}),
+                            element([4, 9, 7.5], [5, 11, 8.5], {'all': 'h'}), element([11, 9, 7.5], [12, 11, 8.5], {'all': 'h'}), element([4, 11, 7.5], [12, 12, 8.5], {'all': 'h'})],
+                           {'f': 'weekend_front', 'e': 'weekend_end', 't': 'weekend_top', 'h': 'handle'}, 'weekend_front')
+    quilt = {'north': 'f', 'south': 'f', 'east': 'e', 'west': 'e', 'up': 't', 'down': 't'}
+    m['luggage_1'] = model([element([1, 1, 5], [15, 6, 12], quilt), element([1.05, 0, 6], [14.95, 7, 11], quilt)], {'f': 'roll_front', 'e': 'roll_end', 't': 'roll_top'}, 'roll_front')
     m['cooler_0'] = model([element([1, 0, 3], [15, 11, 13], {'all': 'c'})], {'c': 'cooler'}, 'cooler')
     m['tapes_0'] = model([element([0, 0, 9], [16, 16, 16], front('f', 'o'))], {'f': 'tapes', 'o': 'oak'}, 'oak')
     return m
 
 
-KINDS = ['stereo', 'tv', 'breaker', 'lamp', 'stove', 'duffel', 'bag', 'cooler', 'tapes', 'kit', 'boat_bow', 'boat_stern', 'prints', 'blood', 'tie', 'suitcase', 'safe', 'recorder', 'junction', 'flood', 'brace', 'gate', 'release', 'rack', 'paddle', 'flood_wall']
+KINDS = ['stereo', 'tv', 'breaker', 'lamp', 'stove', 'duffel', 'bag', 'cooler', 'tapes', 'kit', 'boat_bow', 'boat_stern', 'prints', 'blood', 'tie', 'suitcase', 'safe', 'recorder', 'junction', 'flood', 'brace', 'gate', 'release', 'rack', 'paddle', 'flood_wall', 'luggage']
 STAGES = {'stereo': 2, 'tv': 3, 'breaker': 2, 'lamp': 2, 'stove': 3, 'duffel': 3, 'bag': 2, 'cooler': 1, 'tapes': 1, 'kit': 2,
           'boat_bow': 3, 'boat_stern': 4, 'prints': 1, 'blood': 1, 'tie': 1, 'suitcase': 2, 'safe': 3, 'recorder': 2, 'junction': 4, 'flood': 2,
-          'brace': 2, 'gate': 1, 'release': 2, 'rack': 4, 'paddle': 1, 'flood_wall': 2}
+          'brace': 2, 'gate': 1, 'release': 2, 'rack': 4, 'paddle': 1, 'flood_wall': 2, 'luggage': 2}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 
 

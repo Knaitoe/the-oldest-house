@@ -1023,12 +1023,17 @@ def glass():
 
 
 def net():
-    # A net curtain across the lower sash: open lace, thicker at the hem.
+    # A net curtain across the lower sash: a thin white veil hanging in folds, the window seen through it, two lines of stitching above
+    # the hem, and the hem in scallops. (0.4.839: it had been open lace a pixel wide, and read as a chessboard.)
     im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-    for y in range(16):
-        for x in range(16):
-            if (x + y) % 3 == 0 or (x - y) % 3 == 0 or y >= 14:
-                dot(im, x, y, '#f0ece4', 210)
+    folds = (150, 122, 96, 100, 130, 162, 150, 116, 92, 98, 124, 156, 168, 140, 110, 100)
+    for x in range(16):
+        for y in range(14):
+            seam = 34 if y in (10, 12) else 0
+            dot(im, x, y, '#f0ece4' if folds[x] + seam > 120 else '#dcdad8', folds[x] + seam)
+        dot(im, x, 14, '#f4f1ea', 226)
+        if x % 4 != 3:
+            dot(im, x, 15, '#f4f1ea', 214)
     return im
 
 
@@ -1280,7 +1285,7 @@ def window_model(stage):
     if stage == 0:
         e += [element([2, 1.5, 7], [14, 3, 8.5], {'all': 'p'}), element([2, 14.5, 7], [14, 16, 8.5], {'all': 'p'}),
               element([7.5, 3, 7.25], [8.5, 14.5, 8.25], {'all': 'p'}), element([2, 3, 7.75], [14, 14.5, 7.75], {'north': 'g', 'south': 'g'}),
-              element([2, 3, 6], [14, 10, 6], {'north': 'n', 'south': 'n'}, uv={'north': [0, 6, 16, 16], 'south': [0, 6, 16, 16]}),
+              element([2, 3, 6], [14, 10, 6], {'north': 'n', 'south': 'n'}, uv={'north': [2, 9, 14, 16], 'south': [2, 9, 14, 16]}),
               element([2, 10, 5.75], [14, 10.5, 6.25], {'all': 'b'})]
     if stage == 1:
         e.append(element([2, 14.5, 7], [14, 16, 8.5], {'all': 'p'}))
@@ -1451,6 +1456,17 @@ def door_state(name):
     return {'variants': v}
 
 
+# The night, the sea line and the sea beyond the beach are painted on walls round it: drawn without the game's own shading by side,
+# which made each wall another shade of night and showed the corners of the box.
+FAR_AWAY = ('night_sky', 'horizon', 'far_sea')
+
+
+def far_away(texture):
+    return {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': {'all': texture, 'particle': texture},
+            'elements': [{'from': [0, 0, 0], 'to': [16, 16, 16], 'shade': False,
+                          'faces': {f: {'texture': '#all', 'cullface': f} for f in ('north', 'south', 'east', 'west', 'up', 'down')}}]}
+
+
 def files():
     out = {f'models/block/off_season/{k}.json': v for k, v in models().items()}
     variants = {}
@@ -1468,7 +1484,8 @@ def files():
     for name, (_, weights) in MATERIALS.items():
         choices = []
         for v, w in enumerate(weights):
-            out[f'models/block/off_season_{name}_{v}.json'] = {'parent': 'minecraft:block/cube_all', 'textures': {'all': P + f'{name}_{v}'}}
+            out[f'models/block/off_season_{name}_{v}.json'] = far_away(P + f'{name}_{v}') if name in FAR_AWAY else \
+                {'parent': 'minecraft:block/cube_all', 'textures': {'all': P + f'{name}_{v}'}}
             choices.append({'model': NS + f'block/off_season_{name}_{v}', 'weight': w})
         out[f'blockstates/off_season_{name}.json'] = {'variants': {'': choices}}
         if name in ANIMATED:

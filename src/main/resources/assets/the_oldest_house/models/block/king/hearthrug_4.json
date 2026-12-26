@@ -1,0 +1,51 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "u": "the_oldest_house:block/king/hearthrug_4",
+    "particle": "the_oldest_house:block/king/hearthrug_4"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        0.5,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#u",
+          "uv": [
+            0,
+            15.5,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#u",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#u",
+          "uv": [
+            0,
+            16,
+            16,
+            0
+          ]
+        }
+      }
+    }
+  ]
+}

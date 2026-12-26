@@ -158,7 +158,9 @@
       "prefixes": [
         "polaroid_"
       ],
-      "skip": [],
+      "skip": [
+        "polaroid_front"
+      ],
       "keepsake": "polaroid_fitting[album]",
       "line": "The album from the end of the trail. Its last pages are empty."
     },
@@ -281,7 +283,9 @@
       "prefixes": [
         "marsh_"
       ],
-      "skip": [],
+      "skip": [
+        "marsh_lined"
+      ],
       "keepsake": "marsh_fitting[bell]",
       "line": "The supper bell from the Marshes' porch."
     },

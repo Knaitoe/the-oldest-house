@@ -423,7 +423,7 @@ jobs:
                   assert f'io/github/knaitoe/theoldesthouse/labyrinth/{name}.class' in z.namelist()
               for name in ('metal','base','glass'):
                   assert z.read(f'assets/the_oldest_house/textures/block/streetlight_{name}.png').startswith(b'\x89PNG')
-              assert len(json.loads(z.read('assets/the_oldest_house/blockstates/institute_sign.json'))['variants']) == 48
+              assert len(json.loads(z.read('assets/the_oldest_house/blockstates/institute_sign.json'))['variants']) == 52
               assert len(json.loads(z.read('assets/the_oldest_house/blockstates/trailer_cooler.json'))['variants']) == 16
               assert len(json.loads(z.read('assets/the_oldest_house/blockstates/vehicle_wheel.json'))['variants']) == 16
               assert len(json.loads(z.read('assets/the_oldest_house/blockstates/notice_post.json'))['variants']) == 4
@@ -467,7 +467,7 @@ jobs:
                   assert f'io/github/knaitoe/theoldesthouse/labyrinth/{name}.class' in z.namelist()
               # 0.4.78: the Last Stop, one roadhouse block for the bar, road, lot, field and pickups; four subtitled cues; five placeholder skins.
               roadhouse = json.loads(z.read('assets/the_oldest_house/blockstates/roadhouse.json'))['variants']
-              assert len(roadhouse) == 784, len(roadhouse)
+              assert len(roadhouse) == 816, len(roadhouse)
               for variant in roadhouse.values():
                   assert variant['model'].replace('the_oldest_house:', 'assets/the_oldest_house/models/') + '.json' in z.namelist(), variant['model']
               for name in ('asphalt','asphalt_edge','asphalt_centre','gravel_1','boards','counter_front','shelf_bottles','corkboard','neon_beer','sign_tl','stalks','pu_body','pu_door_dent','pu_front_l','pu_tyre'):

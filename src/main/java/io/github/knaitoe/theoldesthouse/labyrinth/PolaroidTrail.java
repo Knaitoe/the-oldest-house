@@ -178,7 +178,14 @@ public final class PolaroidTrail {
 
     // ------------------------------------------------------------------------------------------------ hands
     public static boolean click(ServerPlayer p,BlockPos b,BlockPos rel,CompoundTag own){
-        var l=p.serverLevel();var s=l.getBlockState(b.offset(rel));var kind=PolaroidBlock.kind(s);if(kind==null)return false;
+        var l=p.serverLevel();var s=l.getBlockState(b.offset(rel));
+        if(s.is(PolaroidRegistry.FRONT.get())){
+            var front=s.getValue(CinemaFrontBlock.KIND);boolean door=front==CinemaFrontBlock.Kind.DOOR||front==CinemaFrontBlock.Kind.DOOR_TOP;
+            if(!door&&front!=CinemaFrontBlock.Kind.BOOTH&&front!=CinemaFrontBlock.Kind.BOOTH_TOP)return false;
+            if(door)sound(l,Vec3.atCenterOf(b.offset(rel)),net.minecraft.sounds.SoundEvents.CHEST_LOCKED,.7F,.8F);
+            cue(p,door?"The doors are bolted top and bottom.":"The blind in the ticket window is down.");return true;
+        }
+        var kind=PolaroidBlock.kind(s);if(kind==null)return false;
         switch(kind){
             case TAG->{int n=rel.equals(PolaroidSite.TAG2)?2:rel.equals(PolaroidSite.TAG3)?3:rel.equals(PolaroidSite.TAG4)?4:1;if(n==1)return false;
                 LiteraryVignettes.open(p,PLACE,own,"Tag"+n,PolaroidTexts.tag(n,p.getGameProfile().getName()),b.offset(rel));return true;}

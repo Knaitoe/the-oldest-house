@@ -77,7 +77,7 @@ public final class ElkLot {
         void leaves(int x,int y,int z,Block leaf){var r=b.offset(x,y,z).subtract(b);if(Math.abs(r.getX())<=35&&r.getZ()<=0&&r.getZ()>=-113&&at(x,y,z).isAir())set(x,y,z,leaf.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true));}
         void spruce(int x,int z,int h){for(int y=0;y<h;y++)set(x,y,z,Blocks.SPRUCE_LOG);for(int y=2;y<=h;y++){int r=y>=h-1?(y==h?0:1):y%2==0?2:1;for(int dx=-r;dx<=r;dx++)for(int dz=-r;dz<=r;dz++)if((dx!=0||dz!=0||y>=h)&&Math.abs(dx)+Math.abs(dz)<=r+1)leaves(x+dx,y,z+dz,Blocks.SPRUCE_LEAVES);}}
         /** 0.4.286: an eastern red cedar of a prairie windbreak: a dense, narrow cone of dark needles from near the ground. */
-        void cedar(int x,int z,int h){for(int y=0;y<h-1;y++)set(x,y,z,Blocks.SPRUCE_LOG);for(int y=1;y<=h;y++){int r=y>=h-1?0:1;for(int dx=-r;dx<=r;dx++)for(int dz=-r;dz<=r;dz++)if((dx!=0||dz!=0||y>=h-1)&&Math.abs(dx)+Math.abs(dz)<=(y<h/2&&y>1?2:1))leaves(x+dx,y,z+dz,Blocks.SPRUCE_LEAVES);}}
+        void cedar(int x,int z,int h){if(at(x,-1,z).isAir())return;for(int y=0;y<h-1;y++)set(x,y,z,Blocks.SPRUCE_LOG);for(int y=1;y<=h;y++){int r=y>=h-1?0:1;for(int dx=-r;dx<=r;dx++)for(int dz=-r;dz<=r;dz++)if((dx!=0||dz!=0||y>=h-1)&&Math.abs(dx)+Math.abs(dz)<=(y<h/2&&y>1?2:1))leaves(x+dx,y,z+dz,Blocks.SPRUCE_LEAVES);}}
         /** 0.4.286: a plains cottonwood: a thick grey trunk under a broad, high, loose crown. */
         void cottonwood(int x,int z,int h){for(int y=0;y<h;y++)set(x,y,z,Blocks.OAK_LOG);for(int y=h-2;y<=h+1;y++){int r=y==h+1?2:3;for(int dx=-r;dx<=r;dx++)for(int dz=-r;dz<=r;dz++){int d2=dx*dx+dz*dz;if(d2>r*r||(dx==0&&dz==0&&y<h))continue;if(d2>=r*r-1&&hash(x+dx*7,z+dz*5+y)%3==0)continue;leaves(x+dx,y,z+dz,Blocks.OAK_LEAVES);}}}
         /** 0.4.286: a creosoted power pole in the right-of-way fence, its crossarm across the line it carries along the road. */
@@ -101,8 +101,7 @@ public final class ElkLot {
     private static void ground(Site s){
         s.fill(-35,-3,-113,35,-2,0,Blocks.DIRT);
         for(int x=-35;x<=35;x++)for(int z=-113;z<=0;z++){
-            int h=hash(x,z);BlockState top=switch(h%11){case 0->Blocks.COARSE_DIRT.defaultBlockState();case 1->Blocks.PODZOL.defaultBlockState();default->Blocks.GRASS_BLOCK.defaultBlockState();};
-            s.set(x,-1,z,top);
+            s.set(x,-1,z,Landscapes.patch(x,z,.1,8518)?Blocks.COARSE_DIRT:Landscapes.patch(x,z,.1,8520)?Blocks.PODZOL:Blocks.GRASS_BLOCK);
         }
     }
     private static void highway(Site s){
@@ -157,7 +156,7 @@ public final class ElkLot {
         s.lantern(-23,3,-12);
         for(int x=-30;x<=-28;x++)s.set(x,0,-13,Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.NORTH));
         // The counter, the bartender's aisle and the back bar: cabinets, two shelves of bottles and the mirror between them.
-        for(int x=-31;x<=-19;x++){s.r(x,0,-25,Kind.COUNTER,Direction.SOUTH);s.r(x,0,-29,Kind.BACK_BAR,Direction.SOUTH);s.r(x,1,-29,Kind.SHELF,Direction.SOUTH);s.r(x,2,-29,x>=-27&&x<=-23?Kind.MIRROR:Kind.SHELF,Direction.SOUTH);}
+        for(int x=-31;x<=-19;x++){s.r(x,0,-25,Kind.COUNTER,Direction.SOUTH);for(int y=0;y<=2;y++)s.set(x,y,-29,RoadhouseBlock.behindTheBar(Direction.SOUTH,x+31,y,4,8));}
         s.r(-26,1,-25,Kind.TAPS,Direction.SOUTH);s.r(-29,1,-25,Kind.GLASSES,Direction.SOUTH);s.r(-23,1,-25,Kind.GLASSES,Direction.SOUTH);s.r(REGISTER.getX(),REGISTER.getY(),REGISTER.getZ(),Kind.REGISTER,Direction.NORTH);
         for(int x=-30;x<=-20;x+=2)s.r(x,0,-24,Kind.STOOL,Direction.NORTH);
         // Two booths along the west wall, each bench facing its table.
@@ -212,7 +211,7 @@ public final class ElkLot {
             int k=phase(z);
             for(int x=-30;x<=30;x++){
                 int h=hash(x,k);
-                s.set(x,-1,z,h%7==0?Blocks.ROOTED_DIRT:h%5==0?Blocks.DIRT:Blocks.COARSE_DIRT);
+                s.set(x,-1,z,Landscapes.patch(x,k,.14,8456)?Blocks.ROOTED_DIRT:Landscapes.patch(x,k,.18,8458)?Blocks.DIRT:Blocks.COARSE_DIRT);
                 boolean lane=Math.abs(x-lane(k))<=1;
                 if(x==POSTS_X&&k%4==2){s.set(x,0,z,Blocks.SPRUCE_FENCE);if(k!=BROKEN_POST)s.set(x,1,z,Blocks.SPRUCE_FENCE);continue;}
                 if(x==POSTS_X+1&&k==BROKEN_POST){s.r(x,0,z,Kind.FALLEN_RAIL,Direction.EAST);continue;}

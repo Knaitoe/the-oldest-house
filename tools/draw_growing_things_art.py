@@ -363,7 +363,7 @@ def element(lo, hi, textures, uv=None, rot=None, shade_faces=True):
 
 
 def model(elements, textures, particle):
-    return {'ambientocclusion': False, 'render_type': 'minecraft:cutout', 'textures': {**{k: P + v for k, v in textures.items()}, 'particle': P + particle}, 'elements': elements}
+    return {'ambientocclusion': False, 'render_type': 'minecraft:cutout', 'textures': {**{k: v if ':' in v else P + v for k, v in textures.items()}, 'particle': P + particle}, 'elements': elements}
 
 
 def crossed(tex, height=16):
@@ -446,7 +446,7 @@ def fitting_models():
     m['note_0'] = model([element([6, 0, 6], [10, 16, 10], {'all': 'p'}),
                          element([4.5, 7, 5.5], [11.5, 15, 6], {'north': 'l', 'south': 'p', 'east': 'p', 'west': 'p', 'up': 'p', 'down': 'p'}),
                          element([5, 13, 5.2], [11, 13.6, 5.6], {'all': 't'})],
-                        {'p': 'post', 'l': 'list', 't': 'twine'}, 'list')
+                        {'p': 'minecraft:block/spruce_planks', 'l': 'list', 't': 'twine'}, 'list')
     # Held to the door of the fridge behind it (south of the block when facing north) by a magnet.
     m['drawing_0'] = model([element([3, 4, 15.6], [13, 14, 16], {'north': 'd', 'south': 'd', 'east': 'd', 'west': 'd', 'up': 'd', 'down': 'd'}),
                             element([7, 12.5, 15.2], [9, 14.5, 15.6], {'all': 'm'})],
@@ -500,7 +500,7 @@ def main():
             assert f'{kind}_{stage}' in models, (kind, stage)
     for key, obj in models.items():
         for tex in obj['textures'].values():
-            assert f'block/growing/{tex.split("growing/")[1]}.png' in images, (key, tex)
+            assert tex.startswith('minecraft:') or f'block/growing/{tex.split("growing/")[1]}.png' in images, (key, tex)
     for rel, im in images.items():
         path = A / 'textures' / rel
         if check:

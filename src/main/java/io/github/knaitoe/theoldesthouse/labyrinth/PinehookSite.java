@@ -155,9 +155,8 @@ public final class PinehookSite {
     static void ground(ServerLevel l,BlockPos b){
         box(l,b,WEST,LOW,NORTH,EAST,LOW,1,s(Blocks.STONE));
         box(l,b,WEST,LOW+1,BEACH_S+1,EAST,-2,1,s(Blocks.DIRT));box(l,b,WEST,-1,BEACH_S+1,EAST,-1,1,s(Blocks.GRASS_BLOCK));
-        var rnd=new Random(3640);
         // A worn patch here and there, few and far between (the owner, of the square patches of dirt all over the grass: "Poor textures").
-        for(int x=WEST+1;x<EAST;x++)for(int z=0;z>BEACH_S;z--)if(rnd.nextInt(60)==0)set(l,b,x,-1,z,s(Blocks.COARSE_DIRT));
+        for(int x=WEST+1;x<EAST;x++)for(int z=0;z>BEACH_S;z--)if(Landscapes.patch(x,z,.03,8430))set(l,b,x,-1,z,s(Blocks.COARSE_DIRT));
     }
     /** The grass grown over at the last: tufts and ferns on the open lawn, wherever nothing was built, the paths and the drive kept clear. */
     static void undergrowth(ServerLevel l,BlockPos b){
@@ -172,7 +171,7 @@ public final class PinehookSite {
         // Stone under the bed: its gravel and sand would fall out of the bottom of the land, and the lake after them.
         box(l,b,WEST,LAKE_FLOOR-1,NORTH,EAST,LAKE_FLOOR-1,LAKE_S,s(Blocks.STONE));box(l,b,WEST,LAKE_FLOOR,NORTH,EAST,LAKE_FLOOR,LAKE_S,s(Blocks.GRAVEL));
         var rnd=new Random(3641);
-        for(int x=WEST;x<=EAST;x++)for(int z=LAKE_S;z>=NORTH;z--)if(rnd.nextInt(5)==0)set(l,b,x,LAKE_FLOOR,z,s(rnd.nextBoolean()?Blocks.SAND:Blocks.MUD));
+        for(int x=WEST;x<=EAST;x++)for(int z=LAKE_S;z>=NORTH;z--)if(Landscapes.patch(x,z,.14,8432))set(l,b,x,LAKE_FLOOR,z,s(Blocks.SAND));else if(Landscapes.patch(x,z,.14,8434))set(l,b,x,LAKE_FLOOR,z,s(Blocks.MUD));
         box(l,b,WEST,LAKE_FLOOR+1,NORTH,EAST,-1,LAKE_S,water());
         // The shallows by the beach: a step of sand under the water.
         box(l,b,WEST,LAKE_FLOOR+1,LAKE_S-1,EAST,-3,LAKE_S,s(Blocks.SAND));
@@ -189,7 +188,7 @@ public final class PinehookSite {
         box(l,b,-5,4,-4,5,4,2,s(Blocks.SPRUCE_SLAB));
         box(l,b,-3,-1,-3,3,-1,0,s(Blocks.SPRUCE_PLANKS));
         for(int z=0;z>=-2;z--)for(int y=0;y<=1;y++){set(l,b,-3,y,z,s(Blocks.OAK_LOG).setValue(RotatedPillarBlock.AXIS,Direction.Axis.X));set(l,b,3,y,z,s(Blocks.OAK_LOG).setValue(RotatedPillarBlock.AXIS,Direction.Axis.X));}
-        set(l,b,-3,2,-1,s(Blocks.CHAIN));
+        for(int y=2;y<=3;y++)set(l,b,-3,y,-1,s(Blocks.CHAIN)); // 0.4.839: up to the roof
         set(l,b,PADDLE,fit(Kind.PADDLE,Direction.WEST,0));
     }
     /** The gravel drive to the apron, the lane east through the trees. */
@@ -280,7 +279,7 @@ public final class PinehookSite {
         // At the porch's rail, and read from the porch.
         LiteraryRooms.paper(l,b,SOURCE,LiteraryTexts.source(PLACE),NovelRooms.stand().setValue(net.minecraft.world.level.block.LecternBlock.FACING,Direction.NORTH));
         set(l,b,6,0,-19,stairs(Blocks.SPRUCE_STAIRS,Direction.NORTH));set(l,b,7,0,-19,stairs(Blocks.SPRUCE_STAIRS,Direction.NORTH));
-        set(l,b,-7,0,-19,s(Blocks.BROWN_WOOL));set(l,b,-7,0,-18,s(Blocks.GREEN_CARPET));
+        set(l,b,-7,0,-19,fit(Kind.LUGGAGE,Direction.SOUTH,0));set(l,b,-7,0,-18,fit(Kind.LUGGAGE,Direction.EAST,1));
         set(l,b,COOLER_START,fit(Kind.COOLER,Direction.SOUTH,0));
     }
     static void bed(ServerLevel l,BlockPos b,int x,int z){

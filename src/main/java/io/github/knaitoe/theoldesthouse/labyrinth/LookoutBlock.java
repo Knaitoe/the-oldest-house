@@ -19,7 +19,8 @@ import net.minecraft.world.phys.shapes.*;
  * {@link #STAGE} is the frost on the glass, 0 to 3. The other kinds use their stage as drawn: a lamp lit (0) or out (1), the
  * pendulum still (0) or swung toward its facing (1), the teleprinter idle (0), receiving (1) or dead (2), the stove lit (0)
  * or cold (1), the generator stopped (0) or running (1), the shed lamp lit (0) or red (1), a landing lantern burning (0),
- * burning cold (1) or out (2), the crank hook holding the crank (0) or empty (1), a cot's two ends, the propane tank's two.
+ * burning cold (1) or out (2), a cord's lower end (0), its length up the wall (1) and its pulley (2), the crank hook holding
+ * the crank (0) or empty (1), a cot's two ends, the propane tank's two.
  */
 public final class LookoutBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<LookoutBlock> CODEC=simpleCodec(LookoutBlock::new);

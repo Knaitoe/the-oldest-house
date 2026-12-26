@@ -1726,6 +1726,43 @@ public final class BorrascaTests {
           .thenSucceed();
     }
     @AfterBatch(batch="borrasca_homes") public static void homesDone(ServerLevel l){cleanup();}
+    /**
+     * 0.4.839 (docs/UNFINISHED_CORNERS_0_4_839.md): the shops have backs, where there had been bare wall over bare lawn: a door each, with its lamp and its
+     * meter, that one can walk up to from the lane and that is locked in its own way; and a hand on what stands about there is answered, one on a pipe not.
+     * Each household's name hangs on two posts of its own, clear of the path to its door.
+     */
+    @GameTest(template="empty",batch="borrasca_shop_backs",timeoutTicks=2400)
+    public static void theShopsHaveBacksAndEachBackDoorIsLockedInItsOwnWay(GameTestHelper h){
+        var f=new Fixture(h);var p=f.player("pine_backs");
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.loaded(),"native sections loaded"))
+          .thenExecute(()->f.enter(p)).thenWaitUntil(()->h.assertTrue(f.own(p).getBoolean("CastRecalled"),"town cast recalled"))
+          .thenExecute(()->{
+              var b=f.base(p);var locked=new HashSet<String>();
+              for(int[] at:new int[][]{{-22,-87,-83},{-22,-102,-105},{-27,-118,-116},{20,-84,-87},{22,-104,-96},{23,-118,-110}}){
+                  var door=new BlockPos(at[0],0,at[1]);var before=b.offset(at[0]+(at[0]<0?-1:1),0,at[1]);
+                  h.assertTrue(back(f,p,door,"door")&&back(f,p,door.above(),"door_top")&&back(f,p,door.above(2),"lamp")&&back(f,p,new BlockPos(at[0],1,at[2]),"meter"),"a back door with its lamp over it and its meter by it, at "+door.toShortString());
+                  h.assertTrue(f.out.getBlockState(before).getCollisionShape(f.out,before).isEmpty()&&f.out.getBlockState(before.above()).getCollisionShape(f.out,before.above()).isEmpty()&&f.out.getBlockState(before.below()).isCollisionShapeFullBlock(f.out,before.below()),"one can stand before the door at "+door.toShortString());
+                  String said=answer(f,p,door);h.assertTrue(said.startsWith("Locked")&&said.equals(answer(f,p,door.above())),"it is locked: "+said);locked.add(said);
+              }
+              h.assertTrue(locked.size()==6,"each in its own way: "+locked);
+              var others=new HashSet<String>();
+              for(var thing:Map.of(new BlockPos(-22,0,-85),"trash_can",new BlockPos(-22,0,-81),"crates",new BlockPos(-22,3,-89),"vent",new BlockPos(-22,0,-97),"pallet",new BlockPos(23,0,-115),"keg").entrySet()){
+                  h.assertTrue(back(f,p,thing.getKey(),thing.getValue()),"a "+thing.getValue()+" at "+thing.getKey().toShortString());String said=answer(f,p,thing.getKey());h.assertTrue(!said.isEmpty()&&others.add(said),"a hand on it is answered: "+said);
+              }
+              h.assertTrue(back(f,p,new BlockPos(-22,1,-79),"downspout")&&answer(f,p,new BlockPos(-22,1,-79)).isEmpty(),"a hand on a downspout is not");
+              for(int[] at:new int[][]{{-5,-39},{-5,-51},{5,-39},{5,-51}}){
+                  var gate=b.offset(at[0],0,at[1]);var plate=gate.offset(at[0]<0?1:-1,1,2);
+                  h.assertTrue(f.out.getBlockState(gate.offset(0,0,2)).toString().contains("kind=name_post,")&&f.out.getBlockState(gate.offset(0,1,2)).toString().contains("kind=name_post_top")&&BorrascaSignBlock.is(f.out.getBlockState(plate)),"a household's name on two posts at "+gate.subtract(b).toShortString()+": "+f.out.getBlockState(plate));
+                  for(int z=0;z<=1;z++)for(int y=0;y<=1;y++)h.assertTrue(f.out.getBlockState(gate.offset(0,y,z)).isAir()&&f.out.getBlockState(plate.offset(0,y-1,z-2)).isAir(),"and nothing of it over the path");
+              }
+          }).thenSucceed();
+    }
+    @AfterBatch(batch="borrasca_shop_backs") public static void shopBacksDone(ServerLevel l){cleanup();}
+    private static boolean back(Fixture f,ServerPlayer p,BlockPos w,String kind){return f.out.getBlockState(f.base(p).offset(w)).toString().matches(".*borrasca_back.*kind="+kind+"[,\\]].*");}
+    /** What a hand on a thing behind the shops is told, from the lane beside it. */
+    private static String answer(Fixture f,ServerPlayer p,BlockPos w){
+        f.atWorld(p,new BlockPos(w.getX()+(w.getX()<0?-1:1),0,w.getZ()));NativeTestPlayers.flush(p);NativeTestPlayers.messages(p);f.clickWorld(p,w);NativeTestPlayers.flush(p);return String.join(" ",NativeTestPlayers.messages(p));
+    }
     @GameTest(template="empty",batch="borrasca_homes",timeoutTicks=2400)
     public static void theStreetsFourHousesAreFourHouseholds(GameTestHelper h){
         var f=new Fixture(h);var p=f.player("pine_homes");var things=BorrascaHomes.things();
@@ -2539,8 +2576,8 @@ public final class BorrascaTests {
               var b=f.base(p);var d=dog.apply(p);
               h.assertTrue(d.getUUID().equals(first[0])&&leads.apply(p)==0&&BorrascaDogs.AT_HOME.equals(hand.apply(p))&&!d.isLeashed(),"it is the same dog, and a hand on him at home leaves him be");
               var gate=b.offset(BorrascaDogs.GATE);
-              h.assertTrue(f.out.getBlockState(gate).isAir()&&f.out.getBlockState(gate.above()).isAir()&&f.out.getBlockState(gate.north()).is(Blocks.OAK_FENCE)&&BorrascaHomeBlock.is(f.out.getBlockState(gate.north().above()),BorrascaHomeBlock.Kind.BOX)&&f.out.getBlockState(gate.north(2)).is(Blocks.IRON_BARS)&&f.out.getBlockState(gate.south(2)).is(Blocks.IRON_BARS)
-                  &&BorrascaSignBlock.is(f.out.getBlockState(gate.offset(-1,1,1)),BorrascaSigns.Sign.NAME_CORLEY),"that gate is the Corleys': the gap in their fence between their mailbox and their name: "+f.out.getBlockState(gate.north())+" "+f.out.getBlockState(gate.north(2))+" "+f.out.getBlockState(gate.south(2))+" "+f.out.getBlockState(gate.offset(-1,1,1)));
+              h.assertTrue(f.out.getBlockState(gate).isAir()&&f.out.getBlockState(gate.above()).isAir()&&f.out.getBlockState(gate.north()).is(Blocks.OAK_FENCE)&&BorrascaHomeBlock.is(f.out.getBlockState(gate.north().above()),BorrascaHomeBlock.Kind.BOX)&&f.out.getBlockState(gate.north(2)).is(Blocks.IRON_BARS)&&f.out.getBlockState(gate.south()).isAir()&&f.out.getBlockState(gate.south(3)).is(Blocks.IRON_BARS)
+                  &&BorrascaHomeBlock.is(f.out.getBlockState(gate.offset(0,1,2)),BorrascaHomeBlock.Kind.NAME_POST_TOP)&&BorrascaSignBlock.is(f.out.getBlockState(gate.offset(-1,1,2)),BorrascaSigns.Sign.NAME_CORLEY),"that gate is the Corleys': the gap in their fence between their mailbox and their name: "+f.out.getBlockState(gate.north())+" "+f.out.getBlockState(gate.north(2))+" "+f.out.getBlockState(gate.south(3))+" "+f.out.getBlockState(gate.offset(-1,1,2)));
               var told=BorrascaDogs.told(f.own(p));
               h.assertTrue(told.contains("It was Biscuit, off the notice at the store.")&&told.contains("I led him down the street on it to his own gate.")&&BorrascaTexts.account(f.own(p)).contains(told),"the account has him home: "+told);
               h.assertTrue(ask.apply(p,BorrascaPeople.MRS_CORLEY).contains(BorrascaDogs.CORLEY_HOME)&&!ask.apply(p,BorrascaPeople.MRS_CORLEY).contains(BorrascaDogs.CORLEY_HOME),"asked, Mrs. Corley says so once");

@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/polaroid_culvert"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/polaroid_culvert",
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/polaroid_culvert_1",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/polaroid_culvert_2",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/polaroid_culvert_3",
+        "weight": 1
+      }
+    ]
   }
 }

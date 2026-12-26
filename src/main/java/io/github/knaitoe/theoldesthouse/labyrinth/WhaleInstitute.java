@@ -75,9 +75,9 @@ public final class WhaleInstitute {
         WhaleHospital.freshBase(l,b);
     }
     private static void reception(ServerLevel l,BlockPos b){
-        // The slot in the wall, and the old plaque on its post beside it.
+        // The slot in the wall, and its board over it (0.4.839: that had stood on a post before the wall, half in front of the slot).
         BuildBlocks.set(l,b.offset(OUTGOING),NovelRooms.prop(NovelPropBlock.Kind.MAIL_SLOT,Direction.SOUTH),F);
-        set(l,b,4,0,-8,Blocks.OAK_FENCE);board(l,b.offset(4,1,-8),Direction.SOUTH,InstituteSignBlock.Kind.OUTGOING);
+        board(l,b.offset(OUTGOING.getX(),OUTGOING.getY()+1,OUTGOING.getZ()+1),Direction.SOUTH,InstituteSignBlock.Kind.MAIL);
         for(int n=1;n<=12;n++)BuildBlocks.set(l,b.offset(pigeonhole(n)),NovelRegistry.PIGEONHOLE.get().defaultBlockState().setValue(PigeonholeBlock.FACING,Direction.WEST).setValue(PigeonholeBlock.NUMBER,n),F);
         for(int z=-7;z<=-2;z++){BuildBlocks.set(l,b.offset(12,0,z),Blocks.SPRUCE_PLANKS.defaultBlockState(),F);BuildBlocks.set(l,b.offset(12,3,z),Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.TOP),F);}
         board(l,b.offset(12,3,-8),Direction.WEST,InstituteSignBlock.Kind.POST);

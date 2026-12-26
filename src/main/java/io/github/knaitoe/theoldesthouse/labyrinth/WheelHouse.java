@@ -157,9 +157,12 @@ public final class WheelHouse {
         // The hall inside the front door: papered, a runner to the door, the notebook on its table.
         Room hall = new Room(0, HALL_X0, HALL_Z0, HALL_X1, HALL_Z1, 4, false, 0);
         shell(l, b, hall, HouseBlocks.LIFE_HALL_PAPER.get().defaultBlockState(), Blocks.OAK_PLANKS.defaultBlockState(), white);
-        fill(l, b, -1, -1, HALL_Z0, 1, -1, HALL_Z1, HouseBlocks.LIFE_HALL_RUNNER.get().defaultBlockState());
+        // 0.4.839: one runner down the middle, the boards either side of it. Three had lain side by side from wall to wall.
+        fill(l, b, 0, -1, HALL_Z0, 0, -1, HALL_Z1, HouseBlocks.LIFE_HALL_RUNNER.get().defaultBlockState());
         NovelRooms.door(l, b.offset(FRONT_DOOR), Direction.SOUTH, Blocks.DARK_OAK_DOOR, false);LabyrinthBuilder.sill(l, b.offset(FRONT_DOOR), Direction.SOUTH);
-        set(l, b, FRONT_DOOR.above(2), Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState());
+        // 0.4.839: framed in white, as the numbered doors past it are. One dark block had lain over it, with nothing at its sides.
+        for (int x : new int[]{-1, 1}) for (int y = 0; y <= 2; y++) set(l, b, FRONT_DOOR.offset(x, y, 0), Blocks.STRIPPED_BIRCH_LOG.defaultBlockState());
+        set(l, b, FRONT_DOOR.above(2), Blocks.STRIPPED_BIRCH_LOG.defaultBlockState());
         set(l, b, NOTEBOOK, LifeStageBlock.of(Kind.NOTEBOOK, Direction.EAST));
         set(l, b, 0, 3, -3, Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
 

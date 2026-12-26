@@ -1,6 +1,8 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_bottom_top",
   "textures": {
-    "all": "the_oldest_house:block/vacant/boards_new"
+    "top": "the_oldest_house:block/vacant/boards_new",
+    "side": "the_oldest_house:block/vacant/boards_new",
+    "bottom": "the_oldest_house:block/vacant/plaster"
   }
 }

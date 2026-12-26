@@ -158,8 +158,8 @@ public final class FallowTests {
             // The road, its poles and the field.
             h.assertTrue(is(l,b,new BlockPos(0,-1,FallowSite.ROAD_S),FallowRegistry.material("asphalt"))&&is(l,b,new BlockPos(0,-1,FallowSite.LINE_Z),FallowRegistry.material("road_line"))
                 &&is(l,b,new BlockPos(3,-1,FallowSite.LINE_Z),FallowRegistry.material("asphalt"))&&is(l,b,new BlockPos(0,-1,FallowSite.SHOULDER_N),FallowRegistry.material("shoulder")),"two lanes of asphalt, a dashed line, gravel shoulders");
-            h.assertTrue(fitting(l,b,new BlockPos(-48,FallowSite.POLE_TOP,FallowSite.POLES_Z),FallowBlock.Kind.POLE)&&stage(l,b,new BlockPos(-48,FallowSite.POLE_TOP,FallowSite.POLES_Z))==1
-                &&stage(l,b,new BlockPos(-40,FallowSite.POLE_TOP,FallowSite.POLES_Z))==4,"telephone poles along the road, the wires sagging between them");
+            h.assertTrue(fitting(l,b,new BlockPos(-40,FallowSite.POLE_TOP,FallowSite.POLES_Z),FallowBlock.Kind.POLE)&&stage(l,b,new BlockPos(-40,FallowSite.POLE_TOP,FallowSite.POLES_Z))==1
+                &&stage(l,b,new BlockPos(-32,FallowSite.POLE_TOP,FallowSite.POLES_Z))==4,"telephone poles along the road, the wires sagging between them");
             for(var at:List.of(new BlockPos(FallowSite.WEST,0,-60),new BlockPos(FallowSite.EAST,0,-100),new BlockPos(40,0,-10),new BlockPos(0,0,FallowSite.NORTH)))
                 h.assertTrue(fitting(l,b,at,FallowBlock.Kind.WHEAT)&&is(l,b,at.below(),FallowRegistry.material("soil")),"wheat to the edge, at "+at.toShortString());
             // The farmhouse and the way on.
@@ -283,7 +283,7 @@ public final class FallowTests {
                 new Touch(new BlockPos(-1,FallowSite.CANOPY_Y,-16),new BlockPos(-1,0,-16)),new Touch(new BlockPos(0,FallowSite.CANOPY_Y,FallowSite.CANOPY_S),new BlockPos(0,0,-14)),new Touch(new BlockPos(0,FallowSite.CANOPY_Y,-17),new BlockPos(0,0,-17)),
                 new Touch(new BlockPos(FallowSite.CANOPY_W+1,1,FallowSite.CANOPY_S-1),new BlockPos(-4,0,-16)),new Touch(new BlockPos(FallowSite.CANOPY_W+1,0,FallowSite.CANOPY_S-1),new BlockPos(-4,0,-16)),
                 new Touch(new BlockPos(-12,0,FallowSite.APRON_N),new BlockPos(-12,0,-25)),new Touch(new BlockPos(-12,5,FallowSite.APRON_N),new BlockPos(-12,0,-25)),
-                new Touch(new BlockPos(-48,0,FallowSite.POLES_Z),new BlockPos(-48,0,FallowSite.SHOULDER_N)),
+                new Touch(new BlockPos(-40,0,FallowSite.POLES_Z),new BlockPos(-40,0,FallowSite.SHOULDER_N)),
                 new Touch(FallowSite.PAD_A.offset(-FallowSite.PAD_HALF,0,1),FallowSite.PAD_A.offset(-FallowSite.PAD_HALF-2,0,1)),new Touch(FallowSite.PAD_A.offset(-FallowSite.PAD_HALF,0,0),FallowSite.PAD_A.offset(-FallowSite.PAD_HALF-2,0,0)),
                 new Touch(FallowSite.PAD_A.offset(0,0,FallowSite.PAD_HALF),FallowSite.PAD_A.offset(0,0,FallowSite.PAD_HALF+2)),
                 new Touch(FallowSite.PAD_A.offset(-FallowSite.PAD_HALF+1,0,-FallowSite.PAD_HALF+1),FallowSite.PAD_A.offset(-FallowSite.PAD_HALF-1,0,-FallowSite.PAD_HALF+1)),
@@ -835,7 +835,7 @@ public final class FallowTests {
             }
             h.assertTrue(l.getBlockState(b.offset(crater[0],-1,crater[1])).isAir()&&l.getBlockState(b.offset(crater[0],-3,crater[1])).isAir()
                 &&is(l,b,new BlockPos(crater[0],-4,crater[1]),FallowRegistry.material("scorched")),"the ground is opened, burnt black at the bottom");
-            for(int x:FallowAsh.POLE_X){
+            for(int x:FallowSite.POLE_X){
                 h.assertTrue(fitting(l,b,new BlockPos(x,0,FallowSite.POLES_Z+6),FallowBlock.Kind.POLE)&&stage(l,b,new BlockPos(x,0,FallowSite.POLES_Z+6))==FallowBlock.POLE_DOWN_TOP,"each pole lies across the road with its crossarm on end: "+x);
                 h.assertTrue(stage(l,b,new BlockPos(x,0,FallowSite.POLES_Z+3))==FallowBlock.POLE_DOWN&&l.getBlockState(b.offset(x,FallowSite.POLE_TOP,FallowSite.POLES_Z)).isAir(),"and nothing of it stands: "+x);
                 var foot=l.getBlockState(b.offset(x,0,FallowSite.POLES_Z));
@@ -863,7 +863,7 @@ public final class FallowTests {
                 h.assertTrue(!is(l,b,new BlockPos(x,-1,z),FallowRegistry.material("ash_ground")),"and no ash on the ground: "+x+" "+z);
             }
             h.assertTrue(is(l,b,new BlockPos(crater[0],-1,crater[1]),FallowRegistry.material("soil"))&&is(l,b,new BlockPos(crater[0],-4,crater[1]),Blocks.DIRT),"the opened ground is filled");
-            for(int x:FallowAsh.POLE_X){
+            for(int x:FallowSite.POLE_X){
                 h.assertTrue(fitting(l,b,new BlockPos(x,1,FallowSite.POLES_Z),FallowBlock.Kind.POLE)&&l.getBlockState(b.offset(x,0,FallowSite.POLES_Z+6)).isAir(),"the poles stand again and the road is clear: "+x);
             }
             h.assertTrue(l.getBlockState(b.offset(chimney)).isAir()&&is(l,b,wall,FallowRegistry.material("farm_siding")),"the farmhouse stands whole");

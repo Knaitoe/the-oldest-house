@@ -89,13 +89,15 @@ public final class LookoutTower {
         for(int a=-2;a<=2;a++)for(int y=21;y<=23;y++)out.add(switch(wall){case 0->new BlockPos(CX+a,y,cz-5);case 1->new BlockPos(CX+5,y,cz+a);case 2->new BlockPos(CX+a,y,cz+5);default->new BlockPos(CX-5,y,cz+a);});
         return out;
     }
-    /** A wall's cord, low on the wall beside its window, where a reader looking at the floor can find it. */
+    /** How long a cord is, from the pulley at the head of the window down. */
+    private static final int CORD=4;
+    /** The lower end of a wall's cord, low on the wall beside its window, where a reader looking at the floor can find it. */
     public static BlockPos cord(int wall,int cz){return switch(wall){case 0->new BlockPos(CX-3,20,cz-4);case 1->new BlockPos(CX+4,20,cz+3);case 2->new BlockPos(CX-3,20,cz+4);default->new BlockPos(CX-4,20,cz+3);};}
     /** The amber lamp above a wall's window. */
     public static BlockPos quadrant(int wall,int cz){return switch(wall){case 0->new BlockPos(CX,24,cz-4);case 1->new BlockPos(CX+4,24,cz);case 2->new BlockPos(CX,24,cz+4);default->new BlockPos(CX-4,24,cz);};}
     /** Which wall a cell of the cab centred at cz belongs to (its window, its lower panel or its cord), or -1. */
     public static int wallOf(BlockPos rel,int cz){
-        for(int w=0;w<4;w++)if(rel.equals(cord(w,cz)))return w;
+        for(int w=0;w<4;w++){var c=cord(w,cz);if(rel.getX()==c.getX()&&rel.getZ()==c.getZ()&&rel.getY()>=c.getY()&&rel.getY()<c.getY()+CORD)return w;}
         int dx=rel.getX()-CX,dz=rel.getZ()-cz;if(rel.getY()<20||rel.getY()>23||Math.abs(dx)>5||Math.abs(dz)>5)return -1;
         if(dz==-5&&Math.abs(dx)<=4)return 0;if(dx==5&&Math.abs(dz)<=4)return 1;if(dz==5&&Math.abs(dx)<=4)return 2;if(dx==-5&&Math.abs(dz)<=4)return 3;return -1;
     }
@@ -129,19 +131,31 @@ public final class LookoutTower {
             spruce(l,b,tx,tz,6+rng.nextInt(4));
         }
         // Snow drifted against the trunks and across the open ground, never on the path, under the tower or on the trail to the
-        // door in the treeline behind it.
-        for(int i=0;i<520;i++){
-            int x=-36+rng.nextInt(73),z=-68+rng.nextInt(66);double d=Math.hypot(x-CX,z-CZ);
+        // door in the treeline behind it. (0.4.839: in drifts that rise and thin out; it had lain about in single squares, like paving.)
+        for(int x=-36;x<=36;x++)for(int z=-68;z<=-3;z++){
+            int deep=Landscapes.snow(x,z,.35,5,8488);if(deep<1)continue;double d=Math.hypot(x-CX,z-CZ);
             if(d<8||Math.abs(x)<=3&&z>CZ||Math.abs(x)<=8&&z>-3||Math.abs(x)<=3&&z<CZ&&z>=ONWARD_Z-3)continue;var at=b.offset(x,0,z);
-            if(BuildBlocks.state(l,at).isAir())set(l,b,x,0,z,Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS,1+rng.nextInt(2)));
+            if(BuildBlocks.state(l,at).isAir())set(l,b,x,0,z,Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS,deep));
         }
         // Chest-high snowbanks: cover from the treeline on the way between the shed and the stair.
         int[][] banks={{-8,-16,-5,-15},{5,-20,8,-19},{-9,-44,-6,-43},{6,-47,9,-46},{-9,-31,-8,-29},{-6,-24,-5,-22},{8,-36,8,-32}};
-        for(var k:banks)for(int x=k[0];x<=k[2];x++)for(int z=k[1];z<=k[3];z++){set(l,b,x,0,z,snow);set(l,b,x,1,z,Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS,5+((x+z)&1)*2));}
+        // (0.4.839: their tops run up and down, and the snow slopes off their feet; they had been square boxes with a checkerboard on them.)
+        for(var k:banks)for(int x=k[0]-1;x<=k[2]+1;x++)for(int z=k[1]-1;z<=k[3]+1;z++){
+            boolean bank=x>=k[0]&&x<=k[2]&&z>=k[1]&&z<=k[3];double swell=LakeHouseShore.drift(x,z,2,8558);
+            if(bank){set(l,b,x,0,z,snow);set(l,b,x,1,z,Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS,5+(int)Math.min(2,3*swell)));}
+            else if(BuildBlocks.state(l,b.offset(x,0,z)).canBeReplaced())set(l,b,x,0,z,Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS,2+(int)Math.min(3,4*swell)));
+        }
         // A broken fence round the clearing, with its gaps.
+        // 0.4.839: its rails go round the corner from one post to the next; it had been a ring of single posts.
+        var rail=Blocks.SPRUCE_FENCE.defaultBlockState();int lastX=0,lastZ=0;boolean run=false;
         for(int a=0;a<360;a+=5){
-            if(a%60<15||a>=150&&a<=210)continue;double r=Math.toRadians(a);int x=CX+(int)Math.round(17*Math.sin(r)),z=CZ-(int)Math.round(17*Math.cos(r));
-            if(Math.abs(x)<=3&&z>CZ)continue;set(l,b,x,0,z,Blocks.SPRUCE_FENCE.defaultBlockState());
+            double r=Math.toRadians(a);int x=CX+(int)Math.round(17*Math.sin(r)),z=CZ-(int)Math.round(17*Math.cos(r));
+            if(a%60<15||a>=150&&a<=210||Math.abs(x)<=3){run=false;continue;}
+            while(run&&(lastX!=x||lastZ!=z)){
+                if(Math.abs(x-lastX)>=Math.abs(z-lastZ))lastX+=Integer.signum(x-lastX);else lastZ+=Integer.signum(z-lastZ);
+                if(BuildBlocks.state(l,b.offset(lastX,0,lastZ)).canBeReplaced())set(l,b,lastX,0,lastZ,rail);
+            }
+            set(l,b,x,0,z,rail);lastX=x;lastZ=z;run=true;
         }
         shed(l,b);
         // 0.4.836: young spruce grown shut under the snow all round, where the clearing's ground ends; one had looked out over its edge from the door.
@@ -233,7 +247,7 @@ public final class LookoutTower {
         put(l,b,FINDER,cz,LookoutBlock.of(LookoutBlock.Kind.FIRE_FINDER,Direction.NORTH,0));
         put(l,b,PENDULUM,cz,LookoutBlock.of(LookoutBlock.Kind.PENDULUM,Direction.NORTH,0));
         put(l,b,LAMP,cz,LookoutBlock.of(LookoutBlock.Kind.CAB_LAMP,Direction.NORTH,clearing?0:1));
-        for(int w=0;w<4;w++){var q=quadrant(w,CZ);put(l,b,q,cz,LookoutBlock.of(LookoutBlock.Kind.QUADRANT_LAMP,WALLS[w].getOpposite(),0));var c=cord(w,CZ);put(l,b,c,cz,LookoutBlock.of(LookoutBlock.Kind.CORD,WALLS[w].getOpposite(),0));}
+        for(int w=0;w<4;w++){var q=quadrant(w,CZ);put(l,b,q,cz,LookoutBlock.of(LookoutBlock.Kind.QUADRANT_LAMP,WALLS[w].getOpposite(),0));var c=cord(w,CZ);for(int k=0;k<CORD;k++)put(l,b,c.above(k),cz,LookoutBlock.of(LookoutBlock.Kind.CORD,WALLS[w].getOpposite(),k==0?0:k<CORD-1?1:2));}
         // The desk by the west wall with the binder and the log; the teleprinter and the radio by the east.
         put(l,b,SOURCE.below(),cz,LookoutBlock.of(LookoutBlock.Kind.DESK,Direction.EAST,0));put(l,b,ENDING.below(),cz,LookoutBlock.of(LookoutBlock.Kind.DESK,Direction.EAST,0));
         put(l,b,SOURCE,cz,LookoutBlock.of(LookoutBlock.Kind.BINDER,Direction.EAST,0));put(l,b,ENDING,cz,LookoutBlock.of(LookoutBlock.Kind.FIRE_LOG,Direction.EAST,0));
@@ -241,7 +255,8 @@ public final class LookoutTower {
         put(l,b,RADIO,cz,LookoutBlock.of(LookoutBlock.Kind.RADIO,Direction.WEST,0));
         // The stove in the south-east corner and its pipe up through the roof.
         put(l,b,STOVE,cz,LookoutBlock.of(LookoutBlock.Kind.STOVE,Direction.WEST,clearing?0:1));
-        for(int y=21;y<=ROOF+1;y++)set(l,b,STOVE.getX(),y,cz+(STOVE.getZ()-CZ),Blocks.IRON_BARS.defaultBlockState());
+        // 0.4.839: the roof stays shut round it, two courses thick there; a hole had been left open beside the pipe.
+        for(int y=21;y<=ROOF+3;y++)if(y!=ROOF&&y!=ROOF+1)set(l,b,STOVE.getX(),y,cz+(STOVE.getZ()-CZ),Blocks.IRON_BARS.defaultBlockState());
         put(l,b,new BlockPos(CX-4,20,CZ),cz,LookoutBlock.of(LookoutBlock.Kind.COT,Direction.EAST,0));put(l,b,new BlockPos(CX-4,20,CZ+1),cz,LookoutBlock.of(LookoutBlock.Kind.COT,Direction.EAST,1));
         // The hatch onto the stair, railed on its open sides (one straight rail and its corner, nothing joined only at a diagonal); in
         // the void, a hatch that will not lift.

@@ -41,7 +41,6 @@ public final class FallowAsh {
      * pads and the farmhouse's yard. */
     public static final int[][] CRATERS={{34,-52,3},{-44,-104,3},{6,-74,2},{-8,-122,3},{44,-90,2}};
     /** The telephone poles along the road (FallowSite.poles). */
-    public static final int[] POLE_X={-48,-32,-16,0,16,32,48};
     /** The farmhouse's yard, cleared to grass when it was built (FallowSite.farm), and the windbreak along its road side. */
     static final int LOT_W=-42,LOT_E=-14,LOT_S=WINDBREAK_Z-1,LOT_N=FARM_N-4;
     /** How near anyone at the station may be to a thing for it not to be put back before their eyes: the haze is whole by then. */
@@ -96,6 +95,7 @@ public final class FallowAsh {
     static int depth(double d,int r){return d<r*.45?3:d<r*.8?2:1;}
     /** The poles down away from the light, across the road, a few broken off at their feet; their wires gone. */
     static void poles(ServerLevel l,BlockPos b){
+        if(!FallowBlock.is(l.getBlockState(b.offset(POLE_X[0],1,POLES_Z)),FallowBlock.Kind.POLE))FallowSite.poles(l,b); // where an older world had them
         for(int x=WEST;x<=EAST;x++){
             var at=b.offset(x,POLE_TOP,POLES_Z);var st=l.getBlockState(at);
             if(FallowBlock.is(st,FallowBlock.Kind.POLE)&&st.getValue(FallowBlock.STAGE)>=2&&st.getValue(FallowBlock.STAGE)<=4)BuildBlocks.set(l,at,AIR,F);

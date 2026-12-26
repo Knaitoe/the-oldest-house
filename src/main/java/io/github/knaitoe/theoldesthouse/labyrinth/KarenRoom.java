@@ -39,6 +39,9 @@ public final class KarenRoom {
         // Dark skirting round the walls, left out before the two doors (the way in, and the way on in the far wall).
         for (int x = -8; x <= 8; x++) for (int z : new int[]{-1, -17}) if (x != 0) skirting(l, b, x, z, z == -1 ? Direction.NORTH : Direction.SOUTH);
         for (int z = -16; z <= -2; z++) for (int x : new int[]{-8, 8}) skirting(l, b, x, z, x < 0 ? Direction.EAST : Direction.WEST);
+        // 0.4.839: and round the corners, where one trapdoor can stand against one wall only: the other had been left bare for a block.
+        fit(l, b, 8, 0, -1, VignetteInteriorBlock.Kind.PANEL_CORNER, Direction.NORTH);fit(l, b, -8, 0, -1, VignetteInteriorBlock.Kind.PANEL_CORNER, Direction.EAST);
+        fit(l, b, -8, 0, -17, VignetteInteriorBlock.Kind.PANEL_CORNER, Direction.SOUTH);fit(l, b, 8, 0, -17, VignetteInteriorBlock.Kind.PANEL_CORNER, Direction.WEST);
         NovelRooms.door(l, b, Direction.SOUTH, Blocks.BIRCH_DOOR, true);
         // Two windows in the west wall, set back behind its plane, a sill under each and nothing on the glass.
         for (int z0 : new int[]{-6, -12}) for (int z = z0; z <= z0 + 1; z++) {
@@ -52,9 +55,9 @@ public final class KarenRoom {
             box(l, b, -12, 0, z0 - 1, -11, 3, z0 + 2, Blocks.BLACK_CONCRETE.defaultBlockState());
             box(l, b, -11, 1, z0, -11, 2, z0 + 1, air);
         }
-        // Between them, the bookshelves; a fern in the corner by the door.
+        // Between them, the bookshelves; a fern by the door, before the wainscot (0.4.839: it had stood in a gap of it).
         for (int z : new int[]{-8, -9}) for (int y = 0; y <= 1; y++) set(l, b, -8, y, z, Blocks.BOOKSHELF.defaultBlockState());
-        set(l, b, -8, 0, -2, Blocks.POTTED_FERN.defaultBlockState());
+        set(l, b, -7, 0, -2, Blocks.POTTED_FERN.defaultBlockState());
         // The reading corner: the chair and its footstool on a rug, facing the screen; the projector on its table behind.
         rug(l, b, -5, 1, -11, -5);
         furniture(l, b, -3, 0, -9, HouseholdFurnitureBlock.Kind.GREEN_ARMCHAIR, Direction.NORTH);

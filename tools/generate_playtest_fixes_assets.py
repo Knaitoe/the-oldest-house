@@ -87,7 +87,11 @@ def signs():
         elements=[box([3,5,15],[13,11,16],'#edge','#face')] if numbered else [box([0,3,15],[16,13,16],'#edge','#face')]
         if k=='outgoing':elements=[box([6,0,7],[10,7,11],'#post'),box([0,6,6],[16,16,8],'#edge','#face')]
         model('institute_sign_'+k,{'face':'institute_'+k,'edge':'minecraft:block/iron_block','post':'minecraft:block/oak_planks','particle':'institute_'+k},elements)
-    states('institute_sign',kinds)
+    mail();states('institute_sign',kinds+['mail'])
+
+def mail():
+    """0.4.839: the same board flat on a wall, for over the letter slot. (The other stands on a stump of post, and stays for the worlds that have it.)"""
+    model('institute_sign_mail',{'face':'institute_outgoing','edge':'minecraft:block/iron_block','particle':'institute_outgoing'},[box([0,3,15],[16,13,16],'#edge','#face')])
 
 def cooler_and_wheel():
     im=grain((16,16),(181,196,196));rect(im,(0,2),(16,4),(221,221,199));rect(im,(1,5),(15,14),(36,87,94));rect(im,(3,8),(13,10),(27,67,72));rect(im,(7,2),(9,6),(157,163,160));save('cooler',im)
@@ -181,6 +185,8 @@ if __name__=='__main__':
     import sys
     if sys.argv[1:]==['wheel']:
         car_wheel();raise SystemExit(print('Redrew the car wheel: outward hub, tread round it.'))
+    if sys.argv[1:]==['mail']:
+        mail();states('institute_sign',['post','outgoing','hours','writing']+[f'room_{n}' for n in [1,2,3,4,5,6,8]]+['missing','mail']);raise SystemExit(print('Drew the board over the letter slot.'))
     if sys.argv[1:]==['cabin']:
         car_cabin();raise SystemExit(print('Redrew the car cabin: pillars, roof, seats and glass you can see through.'))
     signs();cooler_and_wheel();note_post();cars()

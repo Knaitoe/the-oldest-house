@@ -82,6 +82,12 @@ def text(im, x, y, word, colour, step=4):
 NARROW = {'I': ['1', '1', '1', '1', '1'], 'L': ['10', '10', '10', '10', '11'], 'N': ['1001', '1101', '1011', '1001', '1001']}
 
 
+# LAST SWIM, each word eighteen pixels wide.
+BROAD = {'L': ['1000', '1000', '1000', '1000', '1111'], 'A': ['0110', '1001', '1111', '1001', '1001'], 'S': ['1111', '1000', '1111', '0001', '1111'],
+         'T': ['111', '010', '010', '010', '010'], 'W': ['10001', '10001', '10101', '11011', '10001'], 'I': ['1', '1', '1', '1', '1'],
+         'M': ['10001', '11011', '10101', '10001', '10001']}
+
+
 def word(im, x, y, letters, colour, narrow=''):
     """Paints a word glyph by glyph, one pixel between letters; the letters named in {@code narrow} are drawn narrow."""
     for ch in letters:
@@ -389,8 +395,18 @@ def sign(n):
                 if on == '1':
                     dot(im, 4 + i, 8 + j, '#1e2a3a')
     else:
-        word(im, (16 - width('LAST', 'L')) // 2, 3, 'LAST', '#1e2a3a', 'L')
-        word(im, (16 - width('SWIM', 'I')) // 2, 9, 'SWIM', '#1e2a3a', 'I')
+        # 0.4.839: twenty pixels wide, two past its block on either side. A W and an M three pixels wide are both an H, and the sign,
+        # the first thing a reader sees here, said LAST SHIN.
+        im = new(size=(32, 16), base='#f0eee6', seed=2391, spread=2)
+        fill(im, 0, 0, 32, 1, '#c83a32'); fill(im, 0, 15, 32, 16, '#c83a32')
+        for y, letters in ((3, 'LAST'), (9, 'SWIM')):
+            x = 1
+            for ch in letters:
+                for j, row in enumerate(BROAD[ch]):
+                    for i, on in enumerate(row):
+                        if on == '1':
+                            dot(im, x + i, y + j, '#1e2a3a')
+                x += len(BROAD[ch][0]) + 1
     return im
 
 
@@ -492,7 +508,8 @@ def fitting_models():
         m[f'lockers_{n}'] = model([element([0, 0, 0], [16, 16, 16], {'all': 's', 'north': 'f'})], {'s': 'locker_side', 'f': f'lockers_{n}'}, 'locker_side', 'solid')
         m[f'radio_{n}'] = model([element([3, 0, 6], [13, 6, 10], {'all': 's', 'north': 'f'}), element([11, 6, 8], [12, 11, 9], {'all': 'e'})], {'s': 'radio_side', 'f': f'radio_{n}', 'e': 'edge'}, 'radio_side')
         m[f'lamp_{n}'] = model([element([2, 14, 2], [14, 16, 14], {'all': 'r', 'down': 'l'})], {'r': 'edge', 'l': f'lamp_{n}'}, 'edge')
-        m[f'sign_{n}'] = model([element([0, 0, 15.5], [16, 16, 16], {'north': 's', 'south': 's'}, {'north': [0, 0, 16, 16], 'south': [0, 0, 16, 16]})], {'s': f'sign_{n}'}, f'sign_{n}')
+        broad, face = (2, [0, 0, 10, 16]) if n else (0, [0, 0, 16, 16])
+        m[f'sign_{n}'] = model([element([-broad, 0, 15.5], [16 + broad, 16, 16], {'north': 's', 'south': 's'}, {'north': face, 'south': face})], {'s': f'sign_{n}'}, f'sign_{n}')
     m['bench_0'] = model([element([0, 6, 3], [16, 8, 13], {'all': 'b'}), element([1, 0, 4], [3, 6, 12], {'all': 'e'}), element([13, 0, 4], [15, 6, 12], {'all': 'e'})], {'b': 'bench', 'e': 'edge'}, 'bench')
     m['clipboard_0'] = model([element([4, 0, 3], [12, 1, 13], {'all': 's', 'up': 'c'}, {'up': [2, 1, 14, 15]})], {'c': 'clipboard', 's': 'radio_side'}, 'clipboard')
     m['boards_0'] = model([element([2, 0, 4], [14, 7, 12], {'all': 'b'})], {'b': 'boards'}, 'boards')

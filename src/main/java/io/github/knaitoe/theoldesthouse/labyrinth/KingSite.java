@@ -381,7 +381,8 @@ public final class KingSite {
         for(int x=-1;x<=1;x++)for(int y=3;y<CEIL;y++)set(l,b,at.apply(new BlockPos(x,y,-12)),mat("chimney"));
         set(l,b,at.apply(new BlockPos(-2,0,-12)),mat("chimney"));set(l,b,at.apply(new BlockPos(2,0,-12)),mat("chimney"));
         // The hearthrug, the chessmen in the hearth, the table and its paper, the armchair turned to the fire.
-        for(int x=-1;x<=1;x++)for(int z=-9;z>=-10;z--)set(l,b,at.apply(new BlockPos(x,0,z)),fit(KingBlock.Kind.RUG,into));
+        // (0.4.839: one rug of six parts, its near half first; it had been six squares, each with a border of its own.)
+        for(int x=-1;x<=1;x++)for(int z=-9;z>=-10;z--)set(l,b,at.apply(new BlockPos(x,0,z)),fit(KingBlock.Kind.HEARTHRUG,into,(z==-10?3:0)+(behind?x+1:1-x)));
         set(l,b,at.apply(CHESSMEN),fit(KingBlock.Kind.CHESSMEN,into));
         set(l,b,at.apply(TABLE),fit(KingBlock.Kind.TABLE,into));
         set(l,b,at.apply(PROBLEM),fit(KingBlock.Kind.PROBLEM,into,behind?1:0));

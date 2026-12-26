@@ -59,18 +59,20 @@ final class BorrascaDressing {
     }
 
     /** Gravel up the middle with coarse shoulders, forecourts to the store's porch and the Sheriff's door, the square between. */
+    /** Where the trucks have worn through the street's gravel: the track of either wheel, with a gap here and there where it has been filled (0.4.839: one square patch had lain across the street). */
+    private static boolean rut(int x,int z){return Math.abs(x)==2&&Math.max(LakeHouseShore.drift(x,z,7,8596),LakeHouseShore.drift(x,z+1,7,8596))>.35;}
     private static void street(ServerLevel l,BlockPos b){
         for(int z=STREET_Z0;z>=STREET_Z1;z--)for(int x=-4;x<=4;x++){
-            int ax=Math.abs(x);int k=hash(x,1,z)%10;BlockState s;
+            int ax=Math.abs(x);BlockState s;
             // It narrows to the trail at its top end.
             boolean top=z<STREET_Z1+6;int width=top?2:3;
             if(ax>width+1)continue;
-            if(ax<=width)s=top?BorrascaRooms.walked(x,z,ax):(k<9?Blocks.GRAVEL:Blocks.COARSE_DIRT).defaultBlockState();
-            else s=(k<3?Blocks.COARSE_DIRT:Blocks.GRASS_BLOCK).defaultBlockState();
+            if(ax<=width)s=top?BorrascaRooms.walked(x,z,ax):(rut(x,z)?Blocks.COARSE_DIRT:Blocks.GRAVEL).defaultBlockState();
+            else s=(Landscapes.patch(x,z,.3,8584)?Blocks.COARSE_DIRT:Blocks.GRASS_BLOCK).defaultBlockState();
             set(l,b,x,-1,z,s);
         }
         // The store's forecourt: worn gravel from its porch steps to the street.
-        for(int x=-12;x<=-5;x++)for(int z=-28;z<=-18;z++){int k=hash(x,2,z)%10;if(Math.abs(z+23)>4-(x+12)/4&&k<6)continue;set(l,b,x,-1,z,(k<9?Blocks.GRAVEL:Blocks.COARSE_DIRT).defaultBlockState());}
+        for(int x=-12;x<=-5;x++)for(int z=-28;z<=-18;z++){if(Math.abs(z+23)>4-(x+12)/4&&!Landscapes.patch(x,z,.4,8586))continue;set(l,b,x,-1,z,Blocks.GRAVEL.defaultBlockState());}
         // A bench outside the store and a rain barrel at the office.
         BorrascaShops.seats(l,b,new BlockPos(-11,0,-20),new BlockPos(-11,0,-19),Direction.EAST,false); // 0.4.454
         set(l,b,17,0,-28,Blocks.BARREL);
@@ -128,7 +130,8 @@ final class BorrascaDressing {
         for(int z=z1-1;z<=z0+1;z++){if(z==zc)continue;set(l,b,street,0,z,Blocks.IRON_BARS);}
         box(l,b,street,0,zc,street,1,zc,AIR);
         for(int x=Math.min(street,back-o),X=Math.max(street,back-o);x<=X;x++){set(l,b,x,0,z0+2,Blocks.IRON_BARS);set(l,b,x,0,z1-2,Blocks.IRON_BARS);}
-        if(household){box(l,b,street,0,zc+1,street,1,zc+1,log(Blocks.STRIPPED_OAK_LOG,Direction.Axis.Y));BorrascaSigns.hang(l,b.offset(street+o,1,zc+1),BorrascaSigns.Sign.valueOf("NAME_"+name),out);} // 0.4.449: each family's own plate
+        // 0.4.449: each family's own plate. 0.4.839: on two posts of its own, a step off the path, which it had hung out over at the height of a head.
+        if(household){set(l,b,street,0,zc+1,Blocks.AIR);for(int up=0;up<=1;up++)set(l,b,street,up,zc+2,BorrascaHomeBlock.of(up==0?BorrascaHomeBlock.Kind.NAME_POST:BorrascaHomeBlock.Kind.NAME_POST_TOP,out,name.equals("WEBB")?1:0));BorrascaSigns.hang(l,b.offset(street+o,1,zc+2),BorrascaSigns.Sign.valueOf("NAME_"+name),out);}
         // 0.4.459: a mailbox on a post at every gate, its mouth to the street. The Garritys' name is on theirs and nowhere else.
         set(l,b,street,0,zc-1,Blocks.OAK_FENCE);set(l,b,street,1,zc-1,BorrascaHomeBlock.of(BorrascaHomeBlock.Kind.BOX,out,0));
         int tx=street+(west?-3:3),tz=z0;
@@ -238,7 +241,7 @@ final class BorrascaDressing {
     private static void trailhead(ServerLevel l,BlockPos b){
         // 0.4.420: where the street ends, now at the town's north end; the woods begin past the posts.
         int d=BorrascaRooms.TOWN_END+1-(-69);var t=b.offset(0,0,d);
-        for(int x=-18;x<=-6;x++)for(int z=-58;z>=-68;z--){int k=hash(x,7,z)%10;if(Math.abs(x+12)+Math.abs(z+63)>9&&k<5)continue;set(l,t,x,-1,z,(k<9?Blocks.GRAVEL:Blocks.COARSE_DIRT).defaultBlockState());}
+        for(int x=-18;x<=-6;x++)for(int z=-58;z>=-68;z--){int k=hash(x,7,z)%10;if(Math.abs(x+12)+Math.abs(z+63)>9&&k<5)continue;set(l,t,x,-1,z,(Landscapes.patch(x,z,.1,8414)?Blocks.COARSE_DIRT:Blocks.GRAVEL).defaultBlockState());}
         for(int z=-60;z>=-66;z-=3)box(l,t,-17,0,z,-15,0,z,log(Blocks.OAK_LOG,Direction.Axis.X));
         set(l,t,-7,0,-60,BorrascaShopBlock.of(BorrascaShopBlock.Kind.DRUM,Direction.NORTH));BorrascaShops.seats(l,t,new BlockPos(-7,0,-66),new BlockPos(-7,0,-67),Direction.WEST,false); // 0.4.454; 0.4.460: a steel drum for the trailhead's rubbish (a barrel)
         // The posts, either side of the trail where the street ends, a board across them high over the path.

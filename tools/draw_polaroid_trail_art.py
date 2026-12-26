@@ -18,6 +18,7 @@ from pathlib import Path
 import argparse
 import json
 import flicker
+import looks
 import math
 import random
 from PIL import Image
@@ -70,16 +71,16 @@ def frame_rect(im, x0, y0, x1, y1, colour):
 
 
 # ---------------------------------------------------------------------------------------------------- materials
-def culvert():
-    """Corrugated galvanised steel: a ridge every two pixels, rust bleeding down from the seams."""
+def culvert(look=0):
+    """Corrugated galvanized steel: a ridge every two pixels; in the further looks rust bleeds down from a seam."""
     im = new(base=STEEL, seed=11, spread=3); px = im.load(); rnd = random.Random(12)
     for x in range(16):
         k = (12, 2, -12, -2)[x % 4]
         for y in range(16):
             px[x, y] = shade(px[x, y], k)
-    for x in (3, 11):
-        for y in range(rnd.randint(6, 15)):
-            px[x, y] = shade('#7a4a2a', rnd.randint(-8, 8))
+    for x, long in {1: ((3, 11), (4, 5)), 2: ((11, 8),), 3: ((7, 14), (6, 6))}.get(look, ()):
+        for y in range(long):
+            px[x, y] = shade('#7a4a2a' if y < long - 3 else '#7d6a58', rnd.randint(-8, 8))
     return im
 
 
@@ -90,8 +91,9 @@ def clay():
     return im
 
 
-def brick():
-    """Damp red brick: dark mortar courses, a white bloom of salt low down."""
+def brick(look=0):
+    """Damp red brick: dark mortar courses. In the further looks a brick or two was burned darker or paler than the rest, or a breath of white salt has come
+    out of the wall."""
     im = new(base='#8a3a2a', seed=31, spread=5); px = im.load(); rnd = random.Random(32)
     for r in range(4):
         y = r * 4 + 3
@@ -100,9 +102,33 @@ def brick():
         off = 0 if r % 2 else 4
         for yy in range(r * 4, y):
             px[(off) % 16, yy] = shade('#4a3a32', 0); px[(off + 8) % 16, yy] = shade('#4a3a32', 0)
-    for x in range(16):
-        if rnd.random() < .5:
-            px[x, 14] = shade('#d8d0c4', -10)
+    for r, x0, k in {1: ((0, 5, -18), (3, 1, -12)), 2: ((2, 5, 16), (1, 9, -14))}.get(look, ()):
+        for y in range(r * 4, r * 4 + 3):
+            for x in range(x0, x0 + 7):
+                px[x, y] = shade(px[x, y], k)
+    if look == 3:
+        cx, cy, wide, high = 8, 8, 7, 5.5
+        for y in range(16):
+            for x in range(16):
+                much = 1 - ((x - cx) / wide) ** 2 - ((y - cy) / high) ** 2 + rnd.uniform(-.5, .1)
+                if much > 0:
+                    much = min(.24, much * .3); px[x, y] = tuple(round(a + (b - a) * much) for a, b in zip(px[x, y][:3], rgb('#d6cdc2'))) + (255,)
+    return im
+
+
+def sidewalk(look=0):
+    """A slab of the sidewalk before the cinema: pale concrete, the joint to the next along two of its edges; cracked in one look, grass in the joint in another."""
+    im = new(base='#a5a39b', seed=91 + look, spread=4); px = im.load()
+    for i in range(16):
+        px[i, 0] = shade('#7d7b73', 0); px[0, i] = shade('#7d7b73', 0)
+        if i:
+            px[i, 1] = shade('#b4b2aa', 0); px[1, i] = shade('#b4b2aa', 0)
+    for x, y in {1: ((4, 15), (4, 14), (5, 13), (5, 12), (6, 11), (7, 11), (8, 10), (9, 9), (9, 8), (10, 7), (11, 6), (12, 6), (13, 5), (14, 4), (15, 4)),
+                 3: ((9, 1), (9, 2), (10, 3), (10, 4), (11, 5), (12, 5), (13, 6), (14, 6), (15, 7), (8, 3), (7, 4))}.get(look, ()):
+        px[x, y] = shade('#8a8880', 0)
+    if look == 2:
+        for x, y, c in ((5, 0, '#5f7038'), (6, 0, '#6f8244'), (7, 0, '#5f7038'), (6, 1, '#5f7038'), (8, 1, '#6f8244'), (5, 2, '#6f8244')):
+            px[x, y] = shade(c, 0)
     return im
 
 
@@ -153,7 +179,7 @@ def siding():
 
 def materials():
     return {'culvert': culvert(), 'clay': clay(), 'pier_brick': brick(), 'insulation': insulation(), 'cinema_carpet': cinema_carpet(),
-            'cinema_wall': cinema_wall(), 'velvet': velvet(), 'siding': siding()}
+            'cinema_wall': cinema_wall(), 'velvet': velvet(), 'siding': siding(), 'sidewalk': sidewalk()}
 
 
 # ---------------------------------------------------------------------------------------------------- fittings
@@ -475,6 +501,9 @@ def main():
     check.add_argument('--check', action='store_true')
     check = check.parse_args().check
     images, data = textures(), files()
+    looks.looks(images, data, 'polaroid_culvert', 'block/polaroid/culvert', 9, [(culvert(1), 2), (culvert(2), 2), (culvert(3), 1)])
+    looks.looks(images, data, 'polaroid_pier_brick', 'block/polaroid/pier_brick', 9, [(brick(1), 3), (brick(2), 3), (brick(3), 1)])
+    looks.looks(images, data, 'polaroid_sidewalk', 'block/polaroid/sidewalk', 14, [(sidewalk(1), 1), (sidewalk(2), 1), (sidewalk(3), 1)])
     models = fitting_models()
     for kind in KINDS:
         for stage in range(STAGES.get(kind, 1)):

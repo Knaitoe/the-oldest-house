@@ -99,6 +99,21 @@ public final class BorrascaShopTexts {
             default->null;
         };
     }
+    /** 0.4.839: what a hand behind the shops finds (BorrascaBackBlock); null for the pipes. Each back door is locked in its own way. */
+    static String back(BorrascaBackBlock.Kind kind,net.minecraft.core.BlockPos rel){
+        return switch(kind){
+            case DOOR,DOOR_TOP->rel.getX()<0?rel.getZ()>-92?"Locked. The steel is warm, and it smells of onions.":rel.getZ()>-108?"Locked, with something heavy pushed up against it.":"Locked. It opens only from inside."
+                :rel.getZ()>-90?"Locked. The paint round the handle has been scrubbed thin.":rel.getZ()>-106?"Locked twice, once above the handle and once below it.":"Locked. The ground in front of it is all bottle caps.";
+            case LAMP->"A bulb in a wire cage, and the moths that got in.";
+            case METER->"A small wheel behind glass, going round.";
+            case VENT->"The fan is running. Onions and old grease.";
+            case TRASH_CAN->"The lid has been knocked back into shape more than once.";
+            case CRATES->"Two crates of empties. The deposit is three cents a bottle.";
+            case KEG->"Empty. It rings under your knuckles.";
+            case PALLET->"A pallet, stood on its edge. One of the slats has split off short.";
+            case CONDUIT,DOWNSPOUT,DOWNSPOUT_FOOT,GUTTER,GUTTER_OUTLET->null;
+        };
+    }
     /** 0.4.435: a bike by whose it is, on its kickstand or on its side. */
     static String bike(int whose,boolean lying){
         return whose==BorrascaBike.PATRICK?(lying?"Patrick's bike, dropped on its side where anybody could trip on it. A baseball card is pinned to the fork so the spokes clatter."

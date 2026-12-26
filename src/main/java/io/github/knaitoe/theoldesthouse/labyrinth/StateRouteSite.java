@@ -57,6 +57,8 @@ public final class StateRouteSite {
     private static void set(ServerLevel l,BlockPos b,BlockPos at,BlockState s){BuildBlocks.set(l,b.offset(at),s,F);}
     private static void box(ServerLevel l,BlockPos b,int x0,int y0,int z0,int x1,int y1,int z1,BlockState s){NovelRooms.box(l,b,x0,y0,z0,x1,y1,z1,s);}
     private static BlockState mat(String name){return StateRouteRegistry.material(name).defaultBlockState();}
+    /** How high the cedars stand at a spot, `low` at the least (0.4.839: they had been clipped to one height all along the road, and nobody clips them). */
+    private static int hedge(int x,int z,int low){return low+(int)(LakeHouseShore.drift(x,z,4,8598)*2.99);}
     static BlockState leaves(){return Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true);}
     /** The road surface for a row: plain wet asphalt, or the row that carries a line. Dashes come and go every two blocks. */
     static BlockState surface(int x,int z){
@@ -77,14 +79,14 @@ public final class StateRouteSite {
         box(l,b,WEST,-5,FAR,EAST,-2,0,Blocks.DIRT.defaultBlockState());
         box(l,b,WEST,-1,FAR,EAST,-1,0,Blocks.GRASS_BLOCK.defaultBlockState());
         // The lane in from the door between cedar hedges, and the hedges along the back of the fence.
-        for(int x=-HEDGE-2;x<=HEDGE+2;x++)for(int z=-2;z<=0;z++){if(Math.abs(x)<=1)set(l,b,x,-1,z,Blocks.COARSE_DIRT.defaultBlockState());else for(int y=0;y<=4;y++)set(l,b,x,y,z,leaves());}
+        for(int x=-HEDGE-2;x<=HEDGE+2;x++)for(int z=-2;z<=0;z++){if(Math.abs(x)<=1)set(l,b,x,-1,z,Blocks.COARSE_DIRT.defaultBlockState());else for(int y=0;y<=hedge(x,z,4);y++)set(l,b,x,y,z,leaves());}
         // The starting shoulder and the far shoulder: wet gravel.
         for(int x=-HEDGE;x<=HEDGE;x++){for(int z=-5;z<=-4;z++)set(l,b,x,-1,z,Blocks.GRAVEL.defaultBlockState());for(int z=-22;z<=-20;z++)set(l,b,x,-1,z,Blocks.GRAVEL.defaultBlockState());}
         // The four lanes, the stone under them, and the lines.
         for(int x=WEST;x<=EAST;x++)for(int z=-19;z<=-6;z++){if(z==-12||z==-13)continue;set(l,b,x,-1,z,surface(x,z));set(l,b,x,-2,z,Blocks.STONE.defaultBlockState());}
         // The median: two blocks wide and a step down, dead weeds in the ditch gravel, bent guardrail posts.
         for(int x=WEST;x<=EAST;x++)for(int z=-13;z<=-12;z++){
-            set(l,b,x,-1,z,air);set(l,b,x,-2,z,(rnd.nextInt(3)==0?Blocks.GRAVEL:Blocks.COARSE_DIRT).defaultBlockState());
+            set(l,b,x,-1,z,air);set(l,b,x,-2,z,(Landscapes.patch(x,z,.35,8514)?Blocks.GRAVEL:Blocks.COARSE_DIRT).defaultBlockState());
             if(Math.abs(x)<HEDGE&&rnd.nextInt(4)==0)BuildBlocks.plant(l,b.offset(x,-1,z),(rnd.nextBoolean()?Blocks.DEAD_BUSH:Blocks.SHORT_GRASS).defaultBlockState(),F);
         }
         for(int x=-HEDGE+3;x<=HEDGE-3;x+=6)set(l,b,x,-1,-12,StateRouteBlock.of(StateRouteBlock.Kind.POST,Direction.SOUTH,Math.floorMod(x,18)==3?1:0));
@@ -106,10 +108,10 @@ public final class StateRouteSite {
         box(l,b,WEST,0,-28,EAST,9,-28,Blocks.DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS,Direction.Axis.X));
         box(l,b,WEST,-1,FAR,EAST,9,FAR,Blocks.DIRT.defaultBlockState());
         // The hedges the road runs out of at either end: the traffic comes from beyond them and goes back into them.
-        for(int side:new int[]{-1,1})for(int x=HEDGE+1;x<=EAST;x++)for(int z=-27;z<=0;z++){if(z<=-6&&z>=-19)continue;int X=side*x;for(int y=0;y<=6;y++)set(l,b,X,y,z,leaves());}
+        for(int side:new int[]{-1,1})for(int x=HEDGE+1;x<=EAST;x++)for(int z=-27;z<=0;z++){if(z<=-6&&z>=-19)continue;int X=side*x;for(int y=0;y<=hedge(X,z,6);y++)set(l,b,X,y,z,leaves());}
         // Over the lanes the hedge is an arch for a few blocks, then closes; the traffic is drawn coming out of it.
         for(int side:new int[]{-1,1})for(int x=HEDGE+1;x<=EAST;x++)for(int z=-19;z<=-6;z++){int X=side*x;boolean median=z==-12||z==-13;
-            for(int y=x>HEDGE+4||median?(median?-1:0):3;y<=6;y++)set(l,b,X,y,z,leaves());}
+            for(int y=x>HEDGE+4||median?(median?-1:0):3;y<=hedge(X,z,6);y++)set(l,b,X,y,z,leaves());}
         set(l,b,ANCHOR,StateRouteRegistry.ANCHOR.get().defaultBlockState());
     }
 }

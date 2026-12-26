@@ -3,6 +3,8 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "l": "the_oldest_house:block/pinehook/leather",
+    "f": "the_oldest_house:block/pinehook/suitcase_front",
+    "e": "the_oldest_house:block/pinehook/suitcase_end",
     "t": "the_oldest_house:block/pinehook/suitcase_0",
     "particle": "the_oldest_house:block/pinehook/leather"
   },
@@ -20,6 +22,38 @@
       ],
       "faces": {
         "north": {
+          "texture": "#f"
+        },
+        "south": {
+          "texture": "#l"
+        },
+        "east": {
+          "texture": "#e"
+        },
+        "west": {
+          "texture": "#e"
+        },
+        "up": {
+          "texture": "#t"
+        },
+        "down": {
+          "texture": "#l"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        2.5,
+        3
+      ],
+      "to": [
+        10,
+        3.5,
+        3.5
+      ],
+      "faces": {
+        "north": {
           "texture": "#l"
         },
         "south": {
@@ -32,7 +66,71 @@
           "texture": "#l"
         },
         "up": {
-          "texture": "#t"
+          "texture": "#l"
+        },
+        "down": {
+          "texture": "#l"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        2.5,
+        3.5
+      ],
+      "to": [
+        7,
+        3.5,
+        4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#l"
+        },
+        "south": {
+          "texture": "#l"
+        },
+        "east": {
+          "texture": "#l"
+        },
+        "west": {
+          "texture": "#l"
+        },
+        "up": {
+          "texture": "#l"
+        },
+        "down": {
+          "texture": "#l"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        2.5,
+        3.5
+      ],
+      "to": [
+        10,
+        3.5,
+        4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#l"
+        },
+        "south": {
+          "texture": "#l"
+        },
+        "east": {
+          "texture": "#l"
+        },
+        "west": {
+          "texture": "#l"
+        },
+        "up": {
+          "texture": "#l"
         },
         "down": {
           "texture": "#l"

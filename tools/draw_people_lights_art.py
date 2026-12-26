@@ -3246,8 +3246,26 @@ def wedding_photo():
     return im
 
 
+def gate_wood(vertical):
+    # The driveway's gate: spruce like the arbor's, weathered a little, the grain along the rail or up the stile.
+    im = grain('#6c5031', 4372 + vertical, spread=3, lines=6, vertical=vertical); rnd = random.Random(4376 + vertical)
+    for _ in range(9):
+        x, y = rnd.randrange(16), rnd.randrange(16)
+        dot(im, x, y, shade(im.getpixel((x, y)), 12)[:3])
+    return im
+
+
+def gate_iron():
+    # Its straps, its hasp and the bolt that drops into the drive: black iron, rust coming through in specks.
+    im = new(base='#2c2b2c', seed=4378, spread=2); rnd = random.Random(4379)
+    for _ in range(12):
+        dot(im, rnd.randrange(16), rnd.randrange(16), rnd.choice(['#4a3325', '#3a2d26', '#3d3c3e']))
+    return im
+
+
 def review_textures():
-    t = {'sash': sash(), 'pane': window_glass(), 'sill': window_sill(), 'shutter': shutter(),
+    t = {'gate_rail': gate_wood(False), 'gate_stile': gate_wood(True), 'gate_iron': gate_iron(),
+         'sash': sash(), 'pane': window_glass(), 'sill': window_sill(), 'shutter': shutter(),
          'gutter': gutter_face(), 'gutter_in': gutter_inside(), 'downspout': downspout(),
          'lantern_off': lantern(False), 'lantern_on': lantern(True), 'bronze': bronze(),
          'garage_panel': garage_panel(), 'garage_bottom': garage_panel(True), 'garage_back': garage_back(),
@@ -3609,10 +3627,29 @@ def wedding_frame():
     return house_model([pc([1, 1, 15], [15, 15, 16], {'all': f, 'north': 'photo_wedding'}, uv={'north': FULL})], 'photo_wedding')
 
 
+def drive_gate(stage):
+    # One leaf of the gate across the driveway, three cells wide and a block and a half high, hung at the west end as drawn: the
+    # hanging stile with its two iron straps (0), the middle (1), the meeting stile with its half of the hasp and the bolt that
+    # drops into the drive (2). Five rails, closer together toward the ground, and a brace from the foot of the hanging stile up to
+    # the head of the other. The other leaf is this one turned round, so whatever is on one face of the wood is on both.
+    r, s, i = {'all': 'gate_rail'}, {'all': 'gate_stile'}, {'all': 'gate_iron'}
+    x0, x1 = (3 if stage == 0 else 0), (13.5 if stage == 2 else 16)
+    e = [pc([x0, y0, 7], [x1, y1, 9], r) for y0, y1 in ((2.5, 5), (7, 9), (11.5, 13.5), (16, 18), (20.5, 23))]
+    y = 6.07 + 6.627 * stage
+    e.append(pc([-0.66, y - 1.25, 7.4], [16.66, y + 1.25, 8.6], {**r, 'east': None, 'west': None}, rot=('z', 22.5, [8, y, 8])))
+    if stage == 0:
+        e += [pc([0, 1.5, 6.5], [3, 16, 9.5], s), pc([0, 16, 6.5], [3, 24, 9.5], s),
+              pc([0, 3, 6.25], [9, 4.5, 9.75], i), pc([0, 21, 6.25], [9, 22.5, 9.75], i)]
+    if stage == 2:
+        e += [pc([13.5, 1.5, 6.5], [16, 16, 9.5], s), pc([13.5, 16, 6.5], [16, 24, 9.5], s), pc([14, 12, 6], [16, 14.5, 10], i),
+              pc([11.25, 0, 6.25], [12, 14.5, 7], i), pc([10.75, 7.5, 6], [12.5, 8.5, 7], i), pc([11.25, 14.5, 5.25], [12, 15.25, 7], i)]
+    return house_model(e, 'gate_rail')
+
+
 REVIEW_KINDS = ['window', 'window_inner', 'shutters', 'gutter', 'porch_light', 'garage_door', 'ramp', 'ramp_rail', 'shop_light', 'closet_door',
                 'toilet_b', 'tub_shower', 'vanity_b', 'med_cabinet', 'towel_bar_b', 'shower_curtain', 'bath_curtain', 'tub_bench',
-                'tp_holder', 'wastebasket', 'toiletries', 'nightstand_b', 'nightstand_c', 'rug', 'curtains', 'laundry']
-REVIEW_STAGES = {'window': 3, 'window_inner': 3, 'shutters': 3, 'gutter': 3, 'porch_light': 2, 'garage_door': 3, 'ramp': 2, 'ramp_rail': 2, 'shop_light': 2,
+                'tp_holder', 'wastebasket', 'toiletries', 'nightstand_b', 'nightstand_c', 'rug', 'curtains', 'laundry', 'drive_gate']
+REVIEW_STAGES = {'drive_gate': 3, 'window': 3, 'window_inner': 3, 'shutters': 3, 'gutter': 3, 'porch_light': 2, 'garage_door': 3, 'ramp': 2, 'ramp_rail': 2, 'shop_light': 2,
                  'closet_door': 2, 'tub_shower': 2, 'towel_bar_b': 2, 'shower_curtain': 3, 'bath_curtain': 3, 'wastebasket': 2,
                  'toiletries': 2, 'nightstand_b': 3, 'nightstand_c': 3, 'curtains': 3, 'photo': 2}
 
@@ -3621,7 +3658,7 @@ def review_models():
     m = {'toilet_b_0': toilet_b(), 'vanity_b_0': vanity_b(), 'med_cabinet_0': med_cabinet(), 'tub_bench_0': tub_bench(),
          'tp_holder_0': tp_holder(), 'rug_0': rug(), 'laundry_0': laundry(), 'photo_1': wedding_frame()}
     for s in range(3):
-        m[f'window_{s}'] = window(s); m[f'window_inner_{s}'] = window_inner(s); m[f'shutters_{s}'] = window(s, True); m[f'gutter_{s}'] = gutter(s); m[f'garage_door_{s}'] = garage_door(s)
+        m[f'window_{s}'] = window(s); m[f'window_inner_{s}'] = window_inner(s); m[f'shutters_{s}'] = window(s, True); m[f'gutter_{s}'] = gutter(s); m[f'garage_door_{s}'] = garage_door(s); m[f'drive_gate_{s}'] = drive_gate(s)
         m[f'shower_curtain_{s}'] = curtain_on_rod(s, 'curtain_vinyl'); m[f'bath_curtain_{s}'] = curtain_on_rod(s, 'curtain_kelly')
         m[f'nightstand_b_{s}'] = nightstand_with(s, False); m[f'nightstand_c_{s}'] = nightstand_with(s, True); m[f'curtains_{s}'] = curtains(s)
     for s in range(2):

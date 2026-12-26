@@ -1,0 +1,146 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "zinc": "the_oldest_house:block/borrasca_back/zinc",
+    "particle": "the_oldest_house:block/borrasca_back/zinc"
+  },
+  "elements": [
+    {
+      "from": [
+        6.5,
+        0,
+        12.5
+      ],
+      "to": [
+        9.5,
+        16,
+        15.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.5,
+            0,
+            9.5,
+            16
+          ],
+          "texture": "#zinc"
+        },
+        "south": {
+          "uv": [
+            6.5,
+            0,
+            9.5,
+            16
+          ],
+          "texture": "#zinc"
+        },
+        "east": {
+          "uv": [
+            0.5,
+            0,
+            3.5,
+            16
+          ],
+          "texture": "#zinc"
+        },
+        "west": {
+          "uv": [
+            12.5,
+            0,
+            15.5,
+            16
+          ],
+          "texture": "#zinc"
+        },
+        "up": {
+          "uv": [
+            6.5,
+            12.5,
+            9.5,
+            15.5
+          ],
+          "texture": "#zinc"
+        },
+        "down": {
+          "uv": [
+            6.5,
+            0.5,
+            9.5,
+            3.5
+          ],
+          "texture": "#zinc"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        7.5,
+        12.25
+      ],
+      "to": [
+        10,
+        8.5,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            7.5,
+            10,
+            8.5
+          ],
+          "texture": "#zinc"
+        },
+        "south": {
+          "uv": [
+            6,
+            7.5,
+            10,
+            8.5
+          ],
+          "texture": "#zinc"
+        },
+        "east": {
+          "uv": [
+            0,
+            7.5,
+            3.75,
+            8.5
+          ],
+          "texture": "#zinc"
+        },
+        "west": {
+          "uv": [
+            12.25,
+            7.5,
+            16.0,
+            8.5
+          ],
+          "texture": "#zinc"
+        },
+        "up": {
+          "uv": [
+            6,
+            12.25,
+            10,
+            16.0
+          ],
+          "texture": "#zinc"
+        },
+        "down": {
+          "uv": [
+            6,
+            0,
+            10,
+            3.75
+          ],
+          "texture": "#zinc"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

@@ -520,6 +520,9 @@ def files():
     out = {}
     for name in materials():
         out[f'models/block/vacant_{name}.json'] = {'parent': 'minecraft:block/cube_all', 'textures': {'all': P + name}}
+        # 0.4.839: the flat's floor is the hall's ceiling, and plastered on that side; one had looked up at the boards.
+        if name.startswith('boards'):
+            out[f'models/block/vacant_{name}.json'] = {'parent': 'minecraft:block/cube_bottom_top', 'textures': {'top': P + name, 'side': P + name, 'bottom': P + 'plaster'}}
         out[f'blockstates/vacant_{name}.json'] = {'variants': {'': {'model': NS + f'block/vacant_{name}'}}}
     for key, obj in fitting_models().items():
         out[f'models/block/vacant/{key}.json'] = obj

@@ -153,12 +153,75 @@ def chain(top):
     return im
 
 
-def gate(half):
-    im = chain(half == 'upper')
-    fill(im, 0, 0, 16, 1, '#6e7276') if half == 'upper' else fill(im, 0, 15, 16, 16, '#6e7276')
-    if half == 'lower':
-        fill(im, 11, 0, 15, 4, '#9a8a40'); frame(im, 11, 0, 15, 4, '#5a5020'); dot(im, 13, 2, '#2a2410')
+def gate_mesh():
+    # The gate's own chain-link, woven like the fence's, with no posts in it.
+    im = blank()
+    for y in range(16):
+        for x in range(16):
+            if (x + y) % 4 == 0 or (x - y) % 4 == 0:
+                im.putpixel((x, y), shade('#8a8f92', -8 if (x * 7 + y) % 3 else 6))
     return im
+
+
+def gate_tube():
+    # Its posts and the frame of its leaf: galvanized pipe, a shade lighter than the fence's, a run of rust here and there.
+    im = noisy(['#8c9195', '#83888c', '#959a9e'], 3351, [4, 3, 2]); rnd = random.Random(3352)
+    for _ in range(4):
+        x, y = rnd.randrange(16), rnd.randrange(12)
+        for k in range(rnd.randint(2, 4)):
+            dot(im, x, y + k, '#7d6a58')
+    return im
+
+
+def gate_links():
+    # The chain through the leaf and its post, link by link; and the hinges.
+    im = blank(); rnd = random.Random(3353)
+    for y in range(16):
+        for x in range(16):
+            im.putpixel((x, y), shade('#6c7174' if (x + y) % 2 else '#3c4043', rnd.randint(-4, 4)))
+    return im
+
+
+def gate_lock():
+    # The padlock: brass gone dull, its keyhole; the front of it is the picture's upper left corner.
+    im = noisy(['#a08a42', '#94803c', '#ac964a'], 3354)
+    dot(im, 1, 1, '#2a2410'); dot(im, 1, 2, '#3a3216')
+    return im
+
+
+def gate_model(half, right, opened):
+    # The gate drawn facing north, hung on the post to the west (or, right, to the east): two posts and a leaf between them in the
+    # line of the fence, which runs along the middle of the block; open, the leaf stands out from its post toward the north.
+    upper = half == 'upper'
+    t, w, k, b = {'all': 't'}, {'north': 'w', 'south': 'w'}, {'all': 'k'}, {'all': 'b'}
+    aside = {'east': 'w', 'west': 'w'}
+
+    def box(lo, hi, tex, uv=None):
+        x0, x1 = (16 - hi[0], 16 - lo[0]) if right else (lo[0], hi[0])
+        return element([x0, lo[1], lo[2]], [x1, hi[1], hi[2]], tex, uv=uv)
+
+    def leaf(d0, y0, d1, y1, thick, tex):
+        if opened:
+            return box([1 - thick / 2, y0, 9 - d1], [1 + thick / 2, y1, 9 - d0], tex)
+        return box([d0, y0, 8 - thick / 2], [d1, y1, 8 + thick / 2], tex)
+
+    e = [box([x, 0, 7], [x + 2, 16, 9], t) for x in (0, 14)]
+    foot, head = (0, 15) if upper else (1, 16)
+    e += [leaf(d, foot, d + 1, head, 1, t) for d in (2.25, 12.75)]
+    if upper:
+        e += [box([x - .25, 16, 6.75], [x + 2.25, 16.75, 9.25], t) for x in (0, 14)]
+        e += [leaf(3.25, 14, 12.75, 15, 1, t), leaf(3.25, 0, 12.75, 1, 1, t), leaf(3.25, 1, 12.75, 14, 0, aside if opened else w)]
+    else:
+        e += [leaf(3.25, 1, 12.75, 2, 1, t), leaf(3.25, 2, 12.75, 16, 0, aside if opened else w)]
+    y = 11 if upper else 3
+    e.append(box([.25, y, 5.5], [1.75, y + 1.5, 7], k) if opened else box([1.5, y, 6.75], [3.5, y + 1.5, 9.25], k))
+    if not upper:
+        face = {'north': [0, 0, 3, 3]}
+        if opened:
+            e += [box([13.75, 12.5, 6.5], [16.25, 13.5, 9.5], k), box([14.5, 7, 6.25], [15.5, 12.5, 7], k), box([13.5, 4, 5.75], [16.5, 7, 6.75], b, uv=face)]
+        else:
+            e += [box([12.5, 12.5, 6.5], [16.25, 13.5, 9.5], k), box([12.25, 9.5, 5.75], [15.25, 12.5, 6.75], b, uv=face)]
+    return model(e, {'t': 'gate_tube', 'w': 'gate_mesh', 'k': 'gate_links', 'b': 'gate_lock'}, 'gate_tube')
 
 
 def guard(reflector):
@@ -405,7 +468,7 @@ def textures():
          'flag_0': flag(True), 'flag_1': flag(False), 'post': post(), 'shield_0': shield(False), 'shield_1': shield(True),
          'mile_0': mile(False), 'mile_1': mile(True), 'pole': pole(), 'lamp_0': lamp(True), 'lamp_1': lamp(False),
          'chain_0': chain(False), 'chain_1': chain(True), 'guard_0': guard(True), 'guard_1': guard(False), 'corn_0': corn(0), 'corn_1': corn(1),
-         'gate_lower': gate('lower'), 'gate_upper': gate('upper'), 'galvanized': galvanized(3349),
+         'gate_mesh': gate_mesh(), 'gate_tube': gate_tube(), 'gate_links': gate_links(), 'gate_lock': gate_lock(), 'galvanized': galvanized(3349),
          'blood_pool': blood_pool(), 'blood_smear': blood_smear(), 'shoe': shoe(), 'wounds': wounds()}
     out = {f'block/state_route/{k}.png': v for k, v in t.items()}
     out['block/state_route_asphalt.png'] = asphalt()
@@ -458,18 +521,16 @@ MATERIALS = ['asphalt', 'edge_white_s', 'edge_white_n', 'dash_n', 'edge_yellow_n
 
 
 def door_files(out):
-    for half, vanilla in (('lower', 'bottom'), ('upper', 'top')):
+    for half in ('lower', 'upper'):
         for hinge in ('left', 'right'):
             for opened in ('', '_open'):
-                out[f'models/block/state_route_gate_{half}_{hinge}{opened}.json'] = {'parent': f'minecraft:block/door_{vanilla}_{hinge}{opened}', 'render_type': 'minecraft:cutout',
-                                                                                    'textures': {'top': P + 'gate_upper', 'bottom': P + 'gate_lower'}}
+                out[f'models/block/state_route_gate_{half}_{hinge}{opened}.json'] = gate_model(half, hinge == 'right', bool(opened))
     variants = {}
-    for facing, y in {'east': 0, 'south': 90, 'west': 180, 'north': 270}.items():
+    for facing, y in FACING_Y.items():
         for half in ('lower', 'upper'):
             for hinge in ('left', 'right'):
                 for opened in (False, True):
-                    turn = y + (90 if hinge == 'left' else -90) if opened else y
-                    variants[f'facing={facing},half={half},hinge={hinge},open={str(opened).lower()}'] = {'model': NS + f'block/state_route_gate_{half}_{hinge}{"_open" if opened else ""}', 'y': turn % 360}
+                    variants[f'facing={facing},half={half},hinge={hinge},open={str(opened).lower()}'] = {'model': NS + f'block/state_route_gate_{half}_{hinge}{"_open" if opened else ""}', **({'y': y} if y else {})}
     out['blockstates/state_route_gate.json'] = {'variants': variants}
 
 

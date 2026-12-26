@@ -1,0 +1,78 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "linen": "the_oldest_house:block/hotel_laundry/linen",
+    "particle": "the_oldest_house:block/hotel_laundry/linen"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        3,
+        7.5
+      ],
+      "to": [
+        16,
+        16,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            13
+          ],
+          "texture": "#linen"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            13
+          ],
+          "texture": "#linen"
+        },
+        "east": {
+          "uv": [
+            7.5,
+            0,
+            8.5,
+            13
+          ],
+          "texture": "#linen"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            0,
+            8.5,
+            13
+          ],
+          "texture": "#linen"
+        },
+        "up": {
+          "uv": [
+            0,
+            7.5,
+            16,
+            8.5
+          ],
+          "texture": "#linen"
+        },
+        "down": {
+          "uv": [
+            0,
+            7.5,
+            16,
+            8.5
+          ],
+          "texture": "#linen"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

@@ -1,0 +1,23 @@
+{
+ "authorization": "Owner, 23 December 2026: \"when you come across textures like this, where the quality is out of whack with the rest of the mod/minecraft, please revise them.\"",
+ "repainted": [
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/last_stop/mirror.png",
+   "review_04100_sha256": "4644cc1c5ecb2171fd433423d0d689070bd813c0d940855db6830d370f8985b8",
+   "sha256": "b4d65fcc6c1c0be3d571d442d7ac124a02d3a23bd6bef994f55745d65271e09f",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/last_stop/shelf_bottles.png",
+   "review_04100_sha256": "cb0c43c4ad99804e18277121cc01310ad1417f38327e4e63b3b3f331e23c044d",
+   "sha256": "7a18fec40c46cc2cd3b3e9c4a8c49d3a44b8cc3cfd54190ecb3988529721cc62",
+   "size": [
+    16,
+    16
+   ]
+  }
+ ]
+}

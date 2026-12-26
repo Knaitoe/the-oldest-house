@@ -428,6 +428,16 @@ public final class OtherPlatformTests {
             .thenIdle(3).thenExecute(()->{var a=OtherPlatform.figure(f.level(P),f.base(P));h.assertTrue(a!=null&&!a.isInvisible(),"and it is there to be seen");}));
     }
 
+    /** 0.4.839: the boards stood on the platforms' floors, and hang on the walls now; in a station that stands already they are hung up as soon as somebody is there. */
+    @GameTest(template="empty",batch="platform_hung",timeoutTicks=2400)
+    public static void anOlderStationHasItsBoardsHungUp(GameTestHelper h){
+        var f=fixture(h);var boards=List.of(PlatformSite.SOURCE,PlatformSite.NEAR_ENDING,PlatformSite.ENDING,PlatformSite.TIMETABLE);
+        built(h,f,s->s.thenExecute(()->{
+                for(var at:boards){h.assertTrue(at.getY()==1&&PlatformBlock.is(at(f,at)),"a board at the height of the eye: "+at);var l=f.level(P);var b=f.base(P);l.setBlock(b.offset(at.below()),at(f,at),3);l.setBlock(b.offset(at),Blocks.AIR.defaultBlockState(),3);}
+                f.player("platform_older",P);}).thenIdle(1)
+            .thenWaitUntil(()->{for(var at:boards)h.assertTrue(PlatformBlock.is(at(f,at),at.equals(PlatformSite.TIMETABLE)?PlatformBlock.Kind.TIMETABLE:PlatformBlock.Kind.NOTICE)&&at(f,at.below()).isAir(),"hung up, and nothing left on the floor: "+at);}));
+    }
+
     /** The timetable opens to be read, row for row as the turns run; the account boards answer a hand before their reader is across. */
     @GameTest(template="empty",batch="platform_boards",timeoutTicks=2400)
     public static void theTimetableAndTheBoardsAnswer(GameTestHelper h){
@@ -474,7 +484,9 @@ public final class OtherPlatformTests {
                 h.assertTrue(mat(f,new BlockPos(0,-1,-2),"floor")&&mat(f,new BlockPos(0,-1,PlatformSite.NEAR_Z0),"edge")&&mat(f,new BlockPos(0,-1,PlatformSite.FAR_Z1),"edge"),"paving and the safety edge");
                 h.assertTrue(mat(f,new BlockPos(0,PlatformSite.CEILING,-3),"ceiling_conduit")&&mat(f,new BlockPos(0,PlatformSite.CEILING,-8),"ceiling"),"the ceiling and its conduit");
                 h.assertTrue(mat(f,new BlockPos(15,0,-13),"tunnel_wall")&&mat(f,new BlockPos(15,2,-13),"tunnel_cables")&&mat(f,new BlockPos(15,PlatformSite.TRACK-1,-11),"ballast")&&mat(f,new BlockPos(15,PlatformSite.TRACK-1,-8),"ballast_ties"),"the tunnel's lining and cables, its ballast and sleepers");
-                h.assertTrue(mat(f,new BlockPos(24,PlatformSite.TRACK,-8),"tunnel_mouth")&&mat(f,new BlockPos(-23,1,-10),"tunnel_portal")&&at(f,new BlockPos(-23,PlatformSite.TRACK,-8)).isAir(),"a mouth at each end of the tunnel, open to the dark");
+                h.assertTrue(mat(f,new BlockPos(24,PlatformSite.TRACK,-8),"tunnel_mouth")&&mat(f,new BlockPos(-23,1,-11),"tunnel_portal")&&at(f,new BlockPos(-23,PlatformSite.TRACK,-8)).isAir(),"a mouth at each end of the tunnel, open to the dark");
+                for(int x:new int[]{-23,23})for(int z=PlatformSite.TRAIN_FAR;z<=PlatformSite.TRAIN_NEAR;z++)for(int y=-1;y<=3;y++)
+                    h.assertTrue(at(f,new BlockPos(x,y,z)).isAir()&&mat(f,new BlockPos(x+Integer.signum(x),y,z),"tunnel_mouth"),"the train fits through the mouth it comes out of: "+x+" "+y+" "+z);
                 h.assertTrue(fitting(f,new BlockPos(0,PlatformSite.CEILING-1,-3),PlatformBlock.Kind.TUBE_LIGHT)&&PlatformSite.lit(at(f,new BlockPos(0,PlatformSite.CEILING-1,-3)))&&fitting(f,new BlockPos(15,PlatformSite.TRACK,-9),PlatformBlock.Kind.RAIL),"a lit tube over the platform, the rails");
                 h.assertTrue(fitting(f,PlatformSite.TIMETABLE,PlatformBlock.Kind.TIMETABLE)&&fitting(f,new BlockPos(0,2,PlatformSite.NEAR_Z1),PlatformBlock.Kind.NAME_SIGN)&&fitting(f,new BlockPos(-12,0,-1),PlatformBlock.Kind.BENCH)&&fitting(f,PlatformSite.BENCH,PlatformBlock.Kind.BENCH),"the timetable, the name plate, the benches");
                 h.assertTrue(at(f,new BlockPos(0,0,-17)).is(PlatformRegistry.STAIR_TREAD.get())&&mat(f,new BlockPos(0,-1,-18),"stair_concrete")&&mat(f,new BlockPos(-2,2,-20),"wall_tile"),"the exit stairs' treads, their concrete, their tiled walls");
@@ -501,6 +513,7 @@ public final class OtherPlatformTests {
     @AfterBatch(batch="platform_toes_over") public static void done26(ServerLevel l){close();}
     @AfterBatch(batch="platform_look_back") public static void done27(ServerLevel l){close();}
     @AfterBatch(batch="platform_past_it") public static void done28(ServerLevel l){close();}
+    @AfterBatch(batch="platform_hung") public static void done29(ServerLevel l){close();}
 
     /** What a reader has been shown since the last look, chat and action bar; the held-back packets let out first. */
     private static List<String> shown(ServerPlayer p){p.connection.resumeFlushing();return NativeTestPlayers.messages(p);}

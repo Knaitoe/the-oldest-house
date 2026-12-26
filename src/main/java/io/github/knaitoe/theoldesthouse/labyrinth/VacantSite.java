@@ -122,6 +122,8 @@ public final class VacantSite {
         // The building's front, brick on the street, the front door open onto the pavement, the flat's windows above.
         box(l,b,8,GROUND-1,-18,8,7,0,brick);
         door(l,b,8,GROUND,-7,Blocks.OAK_DOOR,Direction.EAST,true);LabyrinthBuilder.sill(l,b.offset(8,GROUND,-7),Direction.WEST);
+        // 0.4.839: the hall's own plaster on that wall; its end had been the bare brick of the front.
+        box(l,b,7,GROUND,-8,7,GROUND+3,-6,plaster);box(l,b,7,GROUND,-7,7,GROUND+1,-7,air);
         // 0.4.240 (the scene looked at in play): the living room's first window is straight over the van, seen from the pavement only
         // by looking up and from across the street not at all; a second window past the van's end shows the room lit, then dark.
         for(int y=1;y<=2;y++)for(int z:new int[]{-8,-9,-11,-14,-15})set(l,b,8,y,z,Blocks.GLASS_PANE.defaultBlockState());
@@ -133,6 +135,7 @@ public final class VacantSite {
         box(l,b,11,GROUND-1,-17,15,GROUND-1,-1,mat("road"));box(l,b,16,GROUND-1,-17,16,GROUND-1,-1,mat("pavement"));
         box(l,b,17,GROUND-1,-18,17,7,0,brick);box(l,b,9,8,-18,17,8,0,Blocks.BLACK_CONCRETE.defaultBlockState());
         for(int z:new int[]{-3,-4,-9,-10,-14,-15})for(int y:new int[]{GROUND+1,GROUND+2,1,2}){set(l,b,17,y,z,Blocks.GLASS_PANE.defaultBlockState());set(l,b,18,y,z,Blocks.BLACK_CONCRETE.defaultBlockState());}
+        ends(l,b);
         // Two street lamps on the near pavement.
         for(int z:new int[]{-3,-14}){for(int y=GROUND;y<=GROUND+2;y++)set(l,b,9,y,z,VacantBlock.of(STREETLAMP,Direction.EAST,0));set(l,b,9,GROUND+3,z,VacantBlock.of(STREETLAMP,Direction.EAST,1));}
         // The van, backed onto the kerb with its back to the front door. The box: floor, sides, roof, and the bulkhead behind the cab,
@@ -158,6 +161,20 @@ public final class VacantSite {
             for(int z=-3;z<=-2;z++){var at=b.offset(-3,0,z);var s=l.getBlockState(at);for(var d:Direction.Plane.HORIZONTAL)s=s.updateShape(d,l.getBlockState(at.relative(d)),l,at,at.relative(d));l.setBlock(at,s,F);}});
         // 0.4.263: every pane joined to its neighbours, as if put there by hand (set plain, they stood as bare posts).
         RoomActors.settlePanes(l,b,LabyrinthPlace.VACANT_POSSESSION);
+    }
+    /**
+     * 0.4.839: where the street goes; it had ended at a bare brick wall either way. To the north it passes under the railway, and somebody has boarded
+     * the arch up; across its other end are the gates of a yard.
+     */
+    private static void ends(ServerLevel l,BlockPos b){
+        var stone=mat("kerb");
+        box(l,b,10,GROUND,-18,16,GROUND+2,-18,stone);box(l,b,11,GROUND+3,-18,15,GROUND+3,-18,stone);box(l,b,12,GROUND+4,-18,14,GROUND+4,-18,stone);
+        box(l,b,11,GROUND,-18,15,GROUND+2,-18,Blocks.AIR.defaultBlockState());box(l,b,12,GROUND+3,-18,14,GROUND+3,-18,Blocks.AIR.defaultBlockState());
+        box(l,b,11,GROUND-1,-18,15,GROUND-1,-18,mat("road"));box(l,b,11,GROUND,-19,15,GROUND+1,-19,Blocks.SPRUCE_PLANKS.defaultBlockState());box(l,b,11,GROUND+2,-19,15,GROUND+3,-19,Blocks.BLACK_CONCRETE.defaultBlockState());
+        // A course of the same stone over the arch, the parapet's foot.
+        box(l,b,9,GROUND+7,-18,16,GROUND+7,-18,stone);
+        for(int y=0;y<3;y++)for(int i=0;i<4;i++)set(l,b,14-i,GROUND+y,0,HouseFrontBlock.of(HouseFrontBlock.Kind.valueOf((i<2?"LEAF_LEFT_":"LEAF_RIGHT_")+(i==0||i==3?"A":"B")+y),HouseFrontBlock.Coat.GREEN,Direction.NORTH));
+        box(l,b,10,GROUND+3,0,15,GROUND+3,0,stone);
     }
     private static void join(ServerLevel l,BlockPos at){var s=l.getBlockState(at);if(!(s.getBlock() instanceof IronBarsBlock))return;for(var d:Direction.Plane.HORIZONTAL)s=s.updateShape(d,l.getBlockState(at.relative(d)),l,at,at.relative(d));l.setBlock(at,s,F);}
 

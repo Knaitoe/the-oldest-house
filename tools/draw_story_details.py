@@ -13,7 +13,8 @@ The files keep their names, so a House that stands already shows the new ones. T
 - review_notice, review_lake_map: what is pinned on the two boards on posts; review_chess: a board with a game on it;
 - review_train, review_toy_blocks, review_doll, review_child_wall, hunt_child_fabric: a nursery's;
 - hunt_recorder, hunt_tools, hunt_fan_diagram, hunt_cushion, hunt_curtain, hunt_fan_wallpaper, hunt_family_board: a living room's;
-- hunt_hide, hunt_hunter_canvas, hunt_skull: a hunter's; entity/costume_scarecrow: the stands' costume.
+- hunt_hide, hunt_hunter_canvas, hunt_skull: a hunter's; entity/costume_scarecrow: the stands' costume;
+- father_drag_snow (0.4.839), in four variants and four bends: the floor of the trench Father's leg has plowed at Holy Rabbit.
 
 art/inventory/redrawn/story_details.json records what each replaced. --check verifies everything; --sheet PATH writes a contact sheet.
 """
@@ -537,8 +538,55 @@ def scarecrow():
     return im
 
 
+def drag_marks():
+    # 0.4.839: the snow Father has come over, his trail running up the picture: the furrow of the leg he drags, its rims pushed up; to one
+    # side of it the boot he walks on, to the other, now and then, the hole of the stick he leans on. The furrow leaves every picture where
+    # it enters the next, so any of the four may follow any other. (It had been two zigzags, four times as fine as the snow beside them.)
+    pictures, models, choices = {}, {}, []
+    across = {5: '#ffffff', 6: '#b3c4cf', 7: '#c6d4dc', 8: '#d3dee5', 9: '#cdd9e1', 10: '#dde7ec', 11: '#ffffff'}
+
+    def laid(name, im):
+        pictures['block/' + name] = im
+        models[f'models/block/{name}.json'] = {'parent': 'minecraft:block/cube_bottom_top', 'textures': {
+            'top': redrawn.NS + 'block/' + name, 'bottom': 'minecraft:block/snow', 'side': 'minecraft:block/snow'}}
+        return redrawn.NS + 'block/' + name
+
+    for v, (sway, boot, stick, weight) in enumerate(((0, 4, None, 3), (1, None, 6, 3), (-1, 9, 2, 2), (0, None, None, 2))):
+        rnd = random.Random(83900 + v); im = flat(16, 16, '#f6fbfb', 83910 + v, 4)
+        for y in range(16):
+            at = 6 + round(sway * math.sin(math.pi * y / 15))
+            for x, c in across.items():
+                im.putpixel((x + at - 6, y), shade(c, rnd.randint(-3, 3) if c != '#ffffff' else 0))
+            # Where the toe of the boot has caught.
+            if y % 7 == (2 + 3 * v) % 7:
+                im.putpixel((at + 2, y), shade('#aebfca', 0)); im.putpixel((at + 3, y), shade('#b9c8d2', 0))
+        if boot is not None:
+            for dy, row in enumerate(('.oo', 'ooo', 'oOo', '.Oo', '.oo', '...', '.oo')):
+                for dx, c in enumerate(row):
+                    if c != '.':
+                        im.putpixel((1 + dx, boot + dy), shade('#c9d6de' if c == 'o' else '#bccbd5', rnd.randint(-2, 2)))
+        if stick is not None:
+            im.putpixel((13, stick), shade('#93a7b5', 0)); im.putpixel((13, stick + 1), shade('#a9bac5', 0)); im.putpixel((13, stick - 1), shade('#ffffff', 0))
+        choices.append({'model': laid('father_drag_snow' + (f'_{v}' if v else ''), im), 'weight': weight})
+    variants = {'way=straight': choices}
+    # Where the trench bears off by a block it does so within a row, and two pieces side by side make the bend: a quarter turn round the
+    # corner toward which it goes, and one round the corner it comes from.
+    for k, (way, cx, cy, turned) in enumerate((('to_east', 16, 16, True), ('from_west', 0, 0, False), ('to_west', 0, 16, False), ('from_east', 16, 0, True))):
+        rnd = random.Random(83920 + k); im = flat(16, 16, '#f6fbfb', 83930 + k, 4)
+        for y in range(16):
+            for x in range(16):
+                r = math.hypot(x + .5 - cx, y + .5 - cy); c = across.get(int(16 - r if turned else r))
+                if c:
+                    im.putpixel((x, y), shade(c, rnd.randint(-3, 3) if c != '#ffffff' else 0))
+        variants[f'way={way}'] = {'model': laid('father_drag_snow_' + way, im)}
+    models['blockstates/father_drag_snow.json'] = {'variants': variants}
+    return pictures, models
+
+
 def main():
     pictures, data = {'entity/costume_scarecrow': scarecrow()}, {}
+    for mine, made in zip((pictures, data), drag_marks()):
+        mine.update(made)
     for piece in (books, notices, lake, chess, train, blocks, doll, child_wall, child_fabric, recorder, tools, diagram, cushion, curtain, trellis, family, carcass, skull, flashlight):
         sheets, models = piece()
         for s in sheets if isinstance(sheets, tuple) else (sheets,):

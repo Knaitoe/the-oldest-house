@@ -540,7 +540,7 @@ final class ArrivalHouses {
     /** The mountain goes on behind the hut that was built against it. */
     private static HouseShape cliff() {
         HouseShape.Rise rise = (x, z) -> z == 0 ? (Math.abs(x) <= 6 ? 10 : 0) : Math.max(z <= 10 ? 8 : 0, 11.5 - .9 * Math.max(0, z - 2) + 2 * (LakeHouseShore.drift(x, z, 4, 5) - .5));
-        var h = new HouseShape(s(Blocks.DEEPSLATE), CitySite.mat("snow")).mass(-9, 9, 0, 17, rise, (x, y, z, down) -> down == 0 ? CitySite.mat("snow") : s(Blocks.DEEPSLATE));
+        var h = new HouseShape(s(Blocks.DEEPSLATE), CitySite.mat("snow")).mass(-9, 9, 0, 17, rise, (x, y, z, down) -> down == 0 ? CitySite.mat("snow") : CitySite.rock(x, y, z));
         // The hut keeps its roof; its back wall is boards.
         return h.without(-6, 4, 0, 6, 4, 0).without(-5, 0, 0, 5, 3, 0).box(-4, 0, 0, 4, 3, 0, CitySite.mat("boards")).doorway();
     }

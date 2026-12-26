@@ -34,6 +34,11 @@ public final class BorrascaRegistry {
     /** 0.4.456: what tells the street's four households apart (BorrascaHomeBlock), drawn by tools/draw_borrasca_homes.py. */
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<BorrascaHomeBlock>> HOME_TYPE=CODECS.register("borrasca_home",()->BorrascaHomeBlock.CODEC);
     public static final DeferredBlock<BorrascaHomeBlock> HOME=BLOCKS.registerBlock("borrasca_home",BorrascaHomeBlock::new,BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(-1,3600000).noOcclusion().noLootTable());
+    /** 0.4.839: what is on the shops' back walls (BorrascaBackBlock), and the painted boards of the diner and the doctor's office, drawn by tools/draw_borrasca_backs.py. */
+    public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<BorrascaBackBlock>> BACK_TYPE=CODECS.register("borrasca_back",()->BorrascaBackBlock.CODEC);
+    public static final DeferredBlock<BorrascaBackBlock> BACK=BLOCKS.registerBlock("borrasca_back",BorrascaBackBlock::new,BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(-1,3600000).noOcclusion().noLootTable());
+    public static final DeferredBlock<Block> WEATHERBOARD=BLOCKS.registerSimpleBlock("borrasca_weatherboard",BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(-1,3600000).noLootTable());
+    public static final DeferredBlock<Block> WEATHERBOARD_WHITE=BLOCKS.registerSimpleBlock("borrasca_weatherboard_white",BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(-1,3600000).noLootTable());
     /** The diner's black and white floor, the doctor's and the drugstore's linoleum, the antiques shop's pressed tin ceiling. */
     public static final DeferredBlock<Block> CHECKER=BLOCKS.registerSimpleBlock("borrasca_checker",BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(-1,3600000).noLootTable());
     public static final DeferredBlock<Block> LINO=BLOCKS.registerSimpleBlock("borrasca_lino",BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(-1,3600000).noLootTable());

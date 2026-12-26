@@ -22,6 +22,9 @@ public final class HotelRegistry {
     public static final DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>,net.minecraft.world.level.block.entity.BlockEntityType<HotelPhotoBlockEntity>> PHOTO_ENTITY=TILES.register("hotel_photo",()->net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(HotelPhotoBlockEntity::new,PROP.get()).build(null));
     /** The rebuilt hotel's siding, papers, windows and fittings (0.4.105), one block. */
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<StanleyBlock>> STANLEY_TYPE=CODECS.register("stanley",()->StanleyBlock.CODEC);
+    /** 0.4.839: the laundry's own machines, tub, carts and line. */
+    public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<HotelLaundryBlock>> LAUNDRY_TYPE=CODECS.register("hotel_laundry",()->HotelLaundryBlock.CODEC);
+    public static final DeferredBlock<HotelLaundryBlock> LAUNDRY=BLOCKS.registerBlock("hotel_laundry",HotelLaundryBlock::new,BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_PLANKS).strength(.8F).noLootTable().noOcclusion());
     public static final DeferredBlock<StanleyBlock> STANLEY=BLOCKS.registerBlock("stanley",StanleyBlock::new,BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_PLANKS).strength(.8F).noLootTable().lightLevel(StanleyBlock::light));
     public static final DeferredItem<Item> MASTER_KEY=ITEMS.registerSimpleItem("hotel_master_key",new Item.Properties().stacksTo(1));
     public static final DeferredItem<HotelDrinkItem> DRINK=ITEMS.register("hotel_drink",()->new HotelDrinkItem(new Item.Properties().stacksTo(1)));

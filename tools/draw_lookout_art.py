@@ -405,6 +405,14 @@ def hatch():
     return im
 
 
+def cord_line():
+    im = new(); px = im.load()
+    for y in range(16):
+        for x in (7, 8):
+            px[x, y] = shade('#c2b48a', -(y % 2) * 12)
+    return im
+
+
 def cord():
     im = new(); px = im.load()
     for y in range(0, 12):
@@ -505,6 +513,11 @@ def window_models():
 def fitting_models():
     m = window_models()
     m['cord_0'] = model([element([6, 0, 14.5], [10, 16, 14.5], {'north': 'c', 'south': 'c'})], {'c': 'cord'}, 'cord')
+    # 0.4.839: it comes down the wall from the pulley at the head of the blind; its lower end had hung at the knee from nothing.
+    line = element([8, 0, 14.5], [9, 16, 14.5], {'north': 'l', 'south': 'l'})
+    m['cord_1'] = model([line], {'l': 'cord_line'}, 'cord_line')
+    m['cord_2'] = model([element([8, 0, 14.5], [9, 12, 14.5], {'north': 'l', 'south': 'l'}), element([6, 11, 15], [11, 16, 16], {'all': 't'}), element([7, 12, 13.5], [10, 15, 15], {'all': 'b'})],
+                        {'l': 'cord_line', 't': 'timber', 'b': 'brass'}, 'cord_line')
     m['fire_finder_0'] = model([element([5, 0, 5], [11, 11, 11], {'all': 'w'}), element([2, 11, 2], [14, 13, 14], {'all': 'b', 'up': 't'}), element([7.5, 13, 2], [8.5, 15, 3], {'all': 'b'}), element([7.5, 13, 13], [8.5, 15, 14], {'all': 'b'}),
                                 element([7.5, 13, 3], [8.5, 13.5, 13], {'all': 'b'})], {'w': 'finder_stand', 'b': 'brass', 't': 'finder_top'}, 'finder_top')
     for stage in range(2):
@@ -565,7 +578,7 @@ def textures():
     out['block/lookout/shed_lamp_lit.png'] = shed_lamp(0); out['block/lookout/shed_lamp_red.png'] = shed_lamp(1)
     out['block/lookout/propane.png'] = propane(0); out['block/lookout/propane_valve.png'] = brass(287)
     out['block/lookout/iron_dark.png'] = new(base='#2f2f30', seed=291, spread=3)
-    out['block/lookout/hatch.png'] = hatch(); out['block/lookout/cord.png'] = cord()
+    out['block/lookout/hatch.png'] = hatch(); out['block/lookout/cord.png'] = cord(); out['block/lookout/cord_line.png'] = cord_line()
     out['item/lookout_crank.png'] = crank_item(); out['item/lookout_tarp.png'] = tarp_item()
     out['entity/lookout_whistler.png'] = whistler()
     return out
@@ -573,7 +586,7 @@ def textures():
 
 KINDS = ['pane', 'shutter', 'torn', 'tarp', 'broken', 'cord', 'fire_finder', 'pendulum', 'quadrant_lamp', 'cab_lamp', 'teleprinter', 'radio', 'stove', 'desk', 'binder', 'fire_log', 'cot',
          'crank_hook', 'tarp_pile', 'generator', 'shed_lamp', 'propane', 'lantern', 'hatch']
-STAGES = {'pane': 4, 'torn': 4, 'teleprinter': 3, 'lantern': 3, 'pendulum': 2, 'quadrant_lamp': 2, 'cab_lamp': 2, 'stove': 2, 'cot': 2, 'crank_hook': 2, 'generator': 2, 'shed_lamp': 2, 'propane': 2}
+STAGES = {'pane': 4, 'torn': 4, 'cord': 3, 'teleprinter': 3, 'lantern': 3, 'pendulum': 2, 'quadrant_lamp': 2, 'cab_lamp': 2, 'stove': 2, 'cot': 2, 'crank_hook': 2, 'generator': 2, 'shed_lamp': 2, 'propane': 2}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 
 

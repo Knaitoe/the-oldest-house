@@ -81,6 +81,20 @@ public final class PolaroidTrailTests {
     }
     @AfterBatch(batch="polaroid_tag") public static void tagDone(ServerLevel l){close();}
 
+    /** 0.4.839 (docs/UNFINISHED_CORNERS_0_4_839.md): the cinema has a front to the yard, and it is shut: its two doors bolted, the blind down in the ticket window between them. */
+    @GameTest(template="empty",batch="polaroid_front",timeoutTicks=2400)
+    public static void theCinemaHasAFrontAndItIsShut(GameTestHelper h){
+        var f=fixture(h);var p=f.player("polaroid_front",P);var b=f.base(P);
+        h.startSequence().thenExecute(()->{f.chunks.hold(f.out,new AABB(b.offset(0,3,-60)).inflate(10));f.at(p,P,1.5,3,-57.5);})
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the yard before the cinema is loaded"))
+            .thenExecute(()->{for(int x=-1;x<=1;x++)for(int y=3;y<=4;y++){
+                NativeTestPlayers.flush(p);NativeTestPlayers.messages(p);f.click(p,P,new BlockPos(x,y,-62));NativeTestPlayers.flush(p);String said=String.join(" ",NativeTestPlayers.messages(p));
+                h.assertTrue(said.contains(x==0?"The blind in the ticket window is down.":"The doors are bolted top and bottom."),"a hand on "+(x==0?"the ticket window":"a door")+" at "+x+", "+y+" finds it shut: "+said);}
+                h.assertTrue(f.level(P)==f.out&&p.level()==f.out,"and nobody is let in by it");})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="polaroid_front") public static void frontDone(ServerLevel l){close();}
+
     @GameTest(template="empty",batch="polaroid_creek",timeoutTicks=2400)
     public static void theCreekPhotographedFromTheCulvertAndTheLookBackFromTheSameSpotOpensTheGrate(GameTestHelper h){
         var f=fixture(h);var p=f.player("polaroid_creek",P);var b=f.base(P);

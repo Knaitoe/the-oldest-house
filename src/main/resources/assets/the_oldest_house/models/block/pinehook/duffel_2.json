@@ -2,8 +2,12 @@
   "ambientocclusion": true,
   "render_type": "minecraft:cutout",
   "textures": {
+    "f": "the_oldest_house:block/pinehook/duffel_front",
+    "e": "the_oldest_house:block/pinehook/duffel_end",
     "c": "the_oldest_house:block/pinehook/canvas",
-    "t": "the_oldest_house:block/pinehook/duffel_2",
+    "t": "the_oldest_house:block/pinehook/duffel_0",
+    "i": "the_oldest_house:block/pinehook/duffel_1",
+    "p": "the_oldest_house:block/pinehook/props",
     "particle": "the_oldest_house:block/pinehook/canvas"
   },
   "elements": [
@@ -15,27 +19,269 @@
       ],
       "to": [
         14,
-        6,
-        12
+        5.5,
+        5
       ],
       "faces": {
         "north": {
-          "texture": "#c"
+          "texture": "#f"
         },
         "south": {
-          "texture": "#c"
+          "texture": "#f"
         },
         "east": {
-          "texture": "#c"
+          "texture": "#e"
         },
         "west": {
-          "texture": "#c"
+          "texture": "#e"
         },
         "up": {
           "texture": "#t"
         },
         "down": {
           "texture": "#c"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        11
+      ],
+      "to": [
+        14,
+        5.5,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#f"
+        },
+        "south": {
+          "texture": "#f"
+        },
+        "east": {
+          "texture": "#e"
+        },
+        "west": {
+          "texture": "#e"
+        },
+        "up": {
+          "texture": "#t"
+        },
+        "down": {
+          "texture": "#c"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        5
+      ],
+      "to": [
+        3,
+        5.5,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#f"
+        },
+        "south": {
+          "texture": "#f"
+        },
+        "east": {
+          "texture": "#e"
+        },
+        "west": {
+          "texture": "#e"
+        },
+        "up": {
+          "texture": "#t"
+        },
+        "down": {
+          "texture": "#c"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        0,
+        5
+      ],
+      "to": [
+        14,
+        5.5,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#f"
+        },
+        "south": {
+          "texture": "#f"
+        },
+        "east": {
+          "texture": "#e"
+        },
+        "west": {
+          "texture": "#e"
+        },
+        "up": {
+          "texture": "#t"
+        },
+        "down": {
+          "texture": "#c"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        0,
+        5
+      ],
+      "to": [
+        13,
+        2,
+        11
+      ],
+      "faces": {
+        "up": {
+          "texture": "#i"
+        },
+        "down": {
+          "texture": "#c"
+        }
+      }
+    },
+    {
+      "from": [
+        9.75,
+        2,
+        5.5
+      ],
+      "to": [
+        10.75,
+        2.5,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#p",
+          "uv": [
+            2,
+            2,
+            4,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#p",
+          "uv": [
+            2,
+            13,
+            4,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#p",
+          "uv": [
+            1,
+            1,
+            16,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#p",
+          "uv": [
+            1,
+            1,
+            16,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#p",
+          "uv": [
+            2,
+            1,
+            4,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#p"
+        }
+      }
+    },
+    {
+      "from": [
+        11.25,
+        2,
+        6
+      ],
+      "to": [
+        12.5,
+        3.25,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#p",
+          "uv": [
+            9,
+            0,
+            12,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#p",
+          "uv": [
+            9,
+            13,
+            12,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#p",
+          "uv": [
+            9,
+            0,
+            12,
+            16
+          ],
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#p",
+          "uv": [
+            9,
+            0,
+            12,
+            16
+          ],
+          "rotation": 270
+        },
+        "up": {
+          "texture": "#p",
+          "uv": [
+            9,
+            0,
+            12,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#p"
         }
       }
     }

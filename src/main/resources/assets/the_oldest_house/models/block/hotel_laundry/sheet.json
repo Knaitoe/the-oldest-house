@@ -1,0 +1,275 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "cord": "the_oldest_house:block/hotel_laundry/cord",
+    "linen": "the_oldest_house:block/hotel_laundry/linen",
+    "peg": "the_oldest_house:block/hotel_laundry/peg",
+    "particle": "the_oldest_house:block/hotel_laundry/cord"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        14,
+        7.6
+      ],
+      "to": [
+        16,
+        14.8,
+        8.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            1.2,
+            16,
+            2.0
+          ],
+          "texture": "#cord"
+        },
+        "south": {
+          "uv": [
+            0,
+            1.2,
+            16,
+            2.0
+          ],
+          "texture": "#cord"
+        },
+        "east": {
+          "uv": [
+            7.6,
+            1.2,
+            8.4,
+            2.0
+          ],
+          "texture": "#cord"
+        },
+        "west": {
+          "uv": [
+            7.6,
+            1.2,
+            8.4,
+            2.0
+          ],
+          "texture": "#cord"
+        },
+        "up": {
+          "uv": [
+            0,
+            7.6,
+            16,
+            8.4
+          ],
+          "texture": "#cord"
+        },
+        "down": {
+          "uv": [
+            0,
+            7.6,
+            16,
+            8.4
+          ],
+          "texture": "#cord"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        7.5
+      ],
+      "to": [
+        16,
+        14,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            2,
+            16,
+            16
+          ],
+          "texture": "#linen"
+        },
+        "south": {
+          "uv": [
+            0,
+            2,
+            16,
+            16
+          ],
+          "texture": "#linen"
+        },
+        "east": {
+          "uv": [
+            7.5,
+            2,
+            8.5,
+            16
+          ],
+          "texture": "#linen"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            2,
+            8.5,
+            16
+          ],
+          "texture": "#linen"
+        },
+        "down": {
+          "uv": [
+            0,
+            7.5,
+            16,
+            8.5
+          ],
+          "texture": "#linen"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        12,
+        7
+      ],
+      "to": [
+        3,
+        15.5,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13,
+            0.5,
+            14,
+            4.0
+          ],
+          "texture": "#peg"
+        },
+        "south": {
+          "uv": [
+            2,
+            0.5,
+            3,
+            4.0
+          ],
+          "texture": "#peg"
+        },
+        "east": {
+          "uv": [
+            7,
+            0.5,
+            9,
+            4.0
+          ],
+          "texture": "#peg"
+        },
+        "west": {
+          "uv": [
+            7,
+            0.5,
+            9,
+            4.0
+          ],
+          "texture": "#peg"
+        },
+        "up": {
+          "uv": [
+            2,
+            7,
+            3,
+            9
+          ],
+          "texture": "#peg"
+        },
+        "down": {
+          "uv": [
+            2,
+            7,
+            3,
+            9
+          ],
+          "texture": "#peg"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        12,
+        7
+      ],
+      "to": [
+        14,
+        15.5,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            0.5,
+            3,
+            4.0
+          ],
+          "texture": "#peg"
+        },
+        "south": {
+          "uv": [
+            13,
+            0.5,
+            14,
+            4.0
+          ],
+          "texture": "#peg"
+        },
+        "east": {
+          "uv": [
+            7,
+            0.5,
+            9,
+            4.0
+          ],
+          "texture": "#peg"
+        },
+        "west": {
+          "uv": [
+            7,
+            0.5,
+            9,
+            4.0
+          ],
+          "texture": "#peg"
+        },
+        "up": {
+          "uv": [
+            13,
+            7,
+            14,
+            9
+          ],
+          "texture": "#peg"
+        },
+        "down": {
+          "uv": [
+            13,
+            7,
+            14,
+            9
+          ],
+          "texture": "#peg"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

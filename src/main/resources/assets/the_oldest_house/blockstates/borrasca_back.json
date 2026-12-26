@@ -1,0 +1,214 @@
+{
+  "variants": {
+    "facing=north,kind=door": {
+      "model": "the_oldest_house:block/borrasca_back/door"
+    },
+    "facing=east,kind=door": {
+      "model": "the_oldest_house:block/borrasca_back/door",
+      "y": 90
+    },
+    "facing=south,kind=door": {
+      "model": "the_oldest_house:block/borrasca_back/door",
+      "y": 180
+    },
+    "facing=west,kind=door": {
+      "model": "the_oldest_house:block/borrasca_back/door",
+      "y": 270
+    },
+    "facing=north,kind=door_top": {
+      "model": "the_oldest_house:block/borrasca_back/door_top"
+    },
+    "facing=east,kind=door_top": {
+      "model": "the_oldest_house:block/borrasca_back/door_top",
+      "y": 90
+    },
+    "facing=south,kind=door_top": {
+      "model": "the_oldest_house:block/borrasca_back/door_top",
+      "y": 180
+    },
+    "facing=west,kind=door_top": {
+      "model": "the_oldest_house:block/borrasca_back/door_top",
+      "y": 270
+    },
+    "facing=north,kind=lamp": {
+      "model": "the_oldest_house:block/borrasca_back/lamp"
+    },
+    "facing=east,kind=lamp": {
+      "model": "the_oldest_house:block/borrasca_back/lamp",
+      "y": 90
+    },
+    "facing=south,kind=lamp": {
+      "model": "the_oldest_house:block/borrasca_back/lamp",
+      "y": 180
+    },
+    "facing=west,kind=lamp": {
+      "model": "the_oldest_house:block/borrasca_back/lamp",
+      "y": 270
+    },
+    "facing=north,kind=meter": {
+      "model": "the_oldest_house:block/borrasca_back/meter"
+    },
+    "facing=east,kind=meter": {
+      "model": "the_oldest_house:block/borrasca_back/meter",
+      "y": 90
+    },
+    "facing=south,kind=meter": {
+      "model": "the_oldest_house:block/borrasca_back/meter",
+      "y": 180
+    },
+    "facing=west,kind=meter": {
+      "model": "the_oldest_house:block/borrasca_back/meter",
+      "y": 270
+    },
+    "facing=north,kind=conduit": {
+      "model": "the_oldest_house:block/borrasca_back/conduit"
+    },
+    "facing=east,kind=conduit": {
+      "model": "the_oldest_house:block/borrasca_back/conduit",
+      "y": 90
+    },
+    "facing=south,kind=conduit": {
+      "model": "the_oldest_house:block/borrasca_back/conduit",
+      "y": 180
+    },
+    "facing=west,kind=conduit": {
+      "model": "the_oldest_house:block/borrasca_back/conduit",
+      "y": 270
+    },
+    "facing=north,kind=downspout": {
+      "model": "the_oldest_house:block/borrasca_back/downspout"
+    },
+    "facing=east,kind=downspout": {
+      "model": "the_oldest_house:block/borrasca_back/downspout",
+      "y": 90
+    },
+    "facing=south,kind=downspout": {
+      "model": "the_oldest_house:block/borrasca_back/downspout",
+      "y": 180
+    },
+    "facing=west,kind=downspout": {
+      "model": "the_oldest_house:block/borrasca_back/downspout",
+      "y": 270
+    },
+    "facing=north,kind=downspout_foot": {
+      "model": "the_oldest_house:block/borrasca_back/downspout_foot"
+    },
+    "facing=east,kind=downspout_foot": {
+      "model": "the_oldest_house:block/borrasca_back/downspout_foot",
+      "y": 90
+    },
+    "facing=south,kind=downspout_foot": {
+      "model": "the_oldest_house:block/borrasca_back/downspout_foot",
+      "y": 180
+    },
+    "facing=west,kind=downspout_foot": {
+      "model": "the_oldest_house:block/borrasca_back/downspout_foot",
+      "y": 270
+    },
+    "facing=north,kind=gutter": {
+      "model": "the_oldest_house:block/borrasca_back/gutter"
+    },
+    "facing=east,kind=gutter": {
+      "model": "the_oldest_house:block/borrasca_back/gutter",
+      "y": 90
+    },
+    "facing=south,kind=gutter": {
+      "model": "the_oldest_house:block/borrasca_back/gutter",
+      "y": 180
+    },
+    "facing=west,kind=gutter": {
+      "model": "the_oldest_house:block/borrasca_back/gutter",
+      "y": 270
+    },
+    "facing=north,kind=gutter_outlet": {
+      "model": "the_oldest_house:block/borrasca_back/gutter_outlet"
+    },
+    "facing=east,kind=gutter_outlet": {
+      "model": "the_oldest_house:block/borrasca_back/gutter_outlet",
+      "y": 90
+    },
+    "facing=south,kind=gutter_outlet": {
+      "model": "the_oldest_house:block/borrasca_back/gutter_outlet",
+      "y": 180
+    },
+    "facing=west,kind=gutter_outlet": {
+      "model": "the_oldest_house:block/borrasca_back/gutter_outlet",
+      "y": 270
+    },
+    "facing=north,kind=vent": {
+      "model": "the_oldest_house:block/borrasca_back/vent"
+    },
+    "facing=east,kind=vent": {
+      "model": "the_oldest_house:block/borrasca_back/vent",
+      "y": 90
+    },
+    "facing=south,kind=vent": {
+      "model": "the_oldest_house:block/borrasca_back/vent",
+      "y": 180
+    },
+    "facing=west,kind=vent": {
+      "model": "the_oldest_house:block/borrasca_back/vent",
+      "y": 270
+    },
+    "facing=north,kind=trash_can": {
+      "model": "the_oldest_house:block/borrasca_back/trash_can"
+    },
+    "facing=east,kind=trash_can": {
+      "model": "the_oldest_house:block/borrasca_back/trash_can",
+      "y": 90
+    },
+    "facing=south,kind=trash_can": {
+      "model": "the_oldest_house:block/borrasca_back/trash_can",
+      "y": 180
+    },
+    "facing=west,kind=trash_can": {
+      "model": "the_oldest_house:block/borrasca_back/trash_can",
+      "y": 270
+    },
+    "facing=north,kind=crates": {
+      "model": "the_oldest_house:block/borrasca_back/crates"
+    },
+    "facing=east,kind=crates": {
+      "model": "the_oldest_house:block/borrasca_back/crates",
+      "y": 90
+    },
+    "facing=south,kind=crates": {
+      "model": "the_oldest_house:block/borrasca_back/crates",
+      "y": 180
+    },
+    "facing=west,kind=crates": {
+      "model": "the_oldest_house:block/borrasca_back/crates",
+      "y": 270
+    },
+    "facing=north,kind=keg": {
+      "model": "the_oldest_house:block/borrasca_back/keg"
+    },
+    "facing=east,kind=keg": {
+      "model": "the_oldest_house:block/borrasca_back/keg",
+      "y": 90
+    },
+    "facing=south,kind=keg": {
+      "model": "the_oldest_house:block/borrasca_back/keg",
+      "y": 180
+    },
+    "facing=west,kind=keg": {
+      "model": "the_oldest_house:block/borrasca_back/keg",
+      "y": 270
+    },
+    "facing=north,kind=pallet": {
+      "model": "the_oldest_house:block/borrasca_back/pallet"
+    },
+    "facing=east,kind=pallet": {
+      "model": "the_oldest_house:block/borrasca_back/pallet",
+      "y": 90
+    },
+    "facing=south,kind=pallet": {
+      "model": "the_oldest_house:block/borrasca_back/pallet",
+      "y": 180
+    },
+    "facing=west,kind=pallet": {
+      "model": "the_oldest_house:block/borrasca_back/pallet",
+      "y": 270
+    }
+  }
+}

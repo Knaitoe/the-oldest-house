@@ -47,6 +47,8 @@ public final class GrowingThingsSite {
     public static final BlockPos TABLE_AT=new BlockPos(-6,1,-33),TABLE_MOVED=new BlockPos(-5,1,-37);
     /** The kitchen counter by the hall door, where supper waits; an account waits above it. */
     public static final BlockPos COUNTER=new BlockPos(1,1,-38),ENDING=new BlockPos(1,2,-38);
+    /** 0.4.839: the bathroom at the front of the landing (x 7..9, z -46..-41): its west side and its south side. */
+    public static final int BATH_W=7,BATH_S=-41;
     /** The girls' card table by their window upstairs, and their room. */
     public static final BlockPos UP_TABLE=new BlockPos(-5,6,-33);
     public static final int ROOM_W=-9,ROOM_E=1,ROOM_S=-32,ROOM_N=-38;
@@ -204,6 +206,13 @@ public final class GrowingThingsSite {
         for(var d:List.of(KITCHEN_DOOR,ROOM_DOOR,new BlockPos(PARTITION_X,1,-43)))box(l,b,d.getX(),d.getY(),d.getZ(),d.getX(),d.getY()+1,d.getZ(),air());
         box(l,b,-4,1,KITCHEN_WALL_Z,-4,2,KITCHEN_WALL_Z,air());
         door(l,b,-4,6,KITCHEN_WALL_Z,Direction.SOUTH,false);
+        // 0.4.839: the landing had been as wide as the hall under it, seven blocks of bare floor. The family's bathroom takes up the front of it, and a
+        // passage runs along that to a door of the parents' own; theirs had been reached only through the girls' room.
+        box(l,b,BATH_W-1,6,HOUSE_N+2,BATH_W-1,9,BATH_S+1,paint());box(l,b,BATH_W,6,BATH_S+1,9,9,BATH_S+1,paint());
+        box(l,b,BATH_W,5,HOUSE_N+2,9,5,BATH_S,BarrettHomeBlock.of(BarrettHomeBlock.Kind.STOREY_TILE));
+        for(int x=BATH_W;x<=9;x++){set(l,b,x,6,HOUSE_N+1,BarrettHomeBlock.of(BarrettHomeBlock.Kind.BATH_WALL,Direction.SOUTH));set(l,b,x,6,BATH_S+1,BarrettHomeBlock.of(BarrettHomeBlock.Kind.BATH_WALL,Direction.NORTH));}
+        for(int z=HOUSE_N+2;z<=BATH_S;z++){set(l,b,BATH_W-1,6,z,BarrettHomeBlock.of(BarrettHomeBlock.Kind.BATH_WALL,Direction.EAST));set(l,b,HOUSE_E-1,6,z,BarrettHomeBlock.of(BarrettHomeBlock.Kind.BATH_WALL,Direction.WEST));}
+        door(l,b,BATH_W-1,6,-43,Direction.EAST,false);door(l,b,PARTITION_X,6,-43,Direction.WEST,false);
         // The back door onto the yard, the front door onto the street (kept shut).
         door(l,b,BACK_DOOR.getX(),1,HOUSE_S,Direction.SOUTH,false);box(l,b,BACK_DOOR.getX(),1,HOUSE_S-1,BACK_DOOR.getX(),2,HOUSE_S-1,air());
         door(l,b,FRONT_DOOR.getX(),1,HOUSE_N,Direction.NORTH,false);box(l,b,FRONT_DOOR.getX(),1,HOUSE_N+1,FRONT_DOOR.getX(),2,HOUSE_N+1,air());
@@ -212,13 +221,14 @@ public final class GrowingThingsSite {
         for(int x=-5;x<=-4;x++){set(l,b,x,7,HOUSE_S,Blocks.GLASS_PANE.defaultBlockState());set(l,b,x,7,HOUSE_S-1,air());}
         for(int x:new int[]{-6,-2,4})for(int y:new int[]{2,7}){set(l,b,x,y,HOUSE_N,Blocks.GLASS_PANE.defaultBlockState());set(l,b,x,y,HOUSE_N+1,air());}
         for(int y:new int[]{2,7}){set(l,b,7,y,HOUSE_S,Blocks.GLASS_PANE.defaultBlockState());set(l,b,7,y,HOUSE_S-1,air());}
+        set(l,b,8,7,HOUSE_N,Blocks.GLASS_PANE.defaultBlockState());set(l,b,8,7,HOUSE_N+1,air());
         // The stairs up the hall's east side, two wide, from the back of the hall to the landing; the well railed above.
         for(int i=0;i<5;i++)for(int x=8;x<=9;x++)set(l,b,x,1+i,-33-i,Blocks.OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.NORTH));
         box(l,b,8,5,-32,9,5,-36,air());
         for(int z=-32;z>=-37;z--)set(l,b,7,6,z,Blocks.OAK_FENCE.defaultBlockState());
         set(l,b,7,6,-37,air());
-        // Light: the kitchen, the hall, the front room, the girls' room, the landing.
-        for(var at:List.of(new BlockPos(-4,4,-35),new BlockPos(6,4,-40),new BlockPos(-4,4,-43),new BlockPos(-4,9,-35),new BlockPos(5,9,-40),new BlockPos(-4,9,-43)))
+        // Light: the kitchen, the hall, the front room, the girls' room, the parents'; over the landing and in the bathroom it has its fittings.
+        for(var at:List.of(new BlockPos(-4,4,-35),new BlockPos(6,4,-40),new BlockPos(-4,4,-43),new BlockPos(-4,9,-35),new BlockPos(-4,9,-43)))
             set(l,b,at,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,12));
         furnish(l,b);
     }
@@ -249,7 +259,22 @@ public final class GrowingThingsSite {
         for(int x:new int[]{-9,-7}){var bed=Blocks.PINK_BED.defaultBlockState().setValue(BedBlock.FACING,Direction.NORTH);set(l,b,x,UP,-37,bed.setValue(BedBlock.PART,BedPart.HEAD));set(l,b,x,UP,-36,bed.setValue(BedBlock.PART,BedPart.FOOT));}
         put(l,b,0,UP,-37,BarrettHomeBlock.Kind.DESK_KID,Direction.WEST);put(l,b,-9,7,-34,BarrettHomeBlock.Kind.POSTER_A,Direction.EAST);
         set(l,b,UP_TABLE,GrowingBlock.of(Kind.UP_TABLE,Direction.NORTH,0));set(l,b,UP_TABLE.east(),GrowingBlock.of(Kind.UP_TABLE,Direction.NORTH,1));
+        landing(l,b);
         put(l,b,-5,UP,-45,BarrettHomeBlock.Kind.DOUBLE_BED,Direction.SOUTH);put(l,b,-9,UP,-41,BarrettHomeBlock.Kind.DRESSER,Direction.EAST);
+    }
+    /** 0.4.839: the landing and the bathroom. */
+    private static void landing(ServerLevel l,BlockPos b){
+        for(var at:List.of(new BlockPos(4,9,-43),new BlockPos(5,9,-36),new BlockPos(8,9,-43)))put(l,b,at.getX(),at.getY(),at.getZ(),BarrettHomeBlock.Kind.CEILING_LIGHT,Direction.NORTH);
+        for(int z=-45;z<=-34;z++)put(l,b,4,UP,z,BarrettHomeBlock.Kind.RUG_RUNNER_NARROW,Direction.NORTH);
+        put(l,b,4,UP,-46,BarrettHomeBlock.Kind.CONSOLE,Direction.SOUTH);put(l,b,3,UP,-46,BarrettHomeBlock.Kind.PLANT,Direction.SOUTH);
+        put(l,b,3,7,-41,BarrettHomeBlock.Kind.PHOTO_BEACH,Direction.EAST);put(l,b,3,7,-39,BarrettHomeBlock.Kind.PHOTO_SISTERS,Direction.EAST);put(l,b,3,7,-37,BarrettHomeBlock.Kind.PHOTO_BABY,Direction.EAST);
+        put(l,b,3,UP,-32,BarrettHomeBlock.Kind.BOOKSHELF,Direction.NORTH);put(l,b,5,UP,-32,BarrettHomeBlock.Kind.TOYS,Direction.NORTH);
+        // The linen at the head of the stairs, and the basket that has got no further.
+        for(int x=8;x<=9;x++)for(int y=UP;y<=UP+1;y++)put(l,b,x,y,BATH_S+2,BarrettHomeBlock.Kind.LINEN_SHELVES,Direction.SOUTH);
+        put(l,b,6,UP,BATH_S+2,BarrettHomeBlock.Kind.LAUNDRY,Direction.SOUTH);
+        put(l,b,9,UP,HOUSE_N+2,BarrettHomeBlock.Kind.TUB_SHOWER,Direction.NORTH);put(l,b,8,UP,HOUSE_N+3,BarrettHomeBlock.Kind.BATH_MAT,Direction.NORTH);
+        put(l,b,BATH_W,UP,-45,BarrettHomeBlock.Kind.VANITY_FAMILY,Direction.EAST);put(l,b,9,UP,-43,BarrettHomeBlock.Kind.TOILET,Direction.WEST);
+        put(l,b,BATH_W,UP,BATH_S,BarrettHomeBlock.Kind.HAMPER,Direction.EAST);put(l,b,8,UP+1,BATH_S,BarrettHomeBlock.Kind.TOWEL_BAR,Direction.NORTH);put(l,b,9,UP+1,-42,BarrettHomeBlock.Kind.PRINT_WHALE,Direction.WEST);
     }
     static void yard(ServerLevel l,BlockPos b){
         var rnd=new Random(3642);

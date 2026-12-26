@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/polaroid_pier_brick"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/polaroid_pier_brick",
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/polaroid_pier_brick_1",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/polaroid_pier_brick_2",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/polaroid_pier_brick_3",
+        "weight": 1
+      }
+    ]
   }
 }

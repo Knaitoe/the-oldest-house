@@ -19,13 +19,14 @@ import net.minecraft.world.phys.shapes.*;
  * its back panel off (2); the shelf's three loads (0-2); the kettle cold (0) or boiling (1); the two cups together (0), the cracked one
  * alone (1) or the whole one alone (2); the toaster up (0) or down (1); the coat hook with Rowan's coat (0) or empty (1); the window's
  * lower (0) and upper (1) halves; the worktop (0) or the worktop with the sink (1); 0.4.827: the stair's rail along its run (0), and at
- * its foot with the newel post (1).
+ * its foot with the newel post (1); 0.4.839: the street's lamp post from its foot up (0-2) to the lantern on it, lit (3), and the pipe that
+ * bears the roof's awning, its foot (0), its length (1) and its head (2).
  */
 public final class LongerBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<LongerBlock> CODEC=simpleCodec(LongerBlock::new);
     public enum Kind implements StringRepresentable {
         WORKBENCH,TRAYS,LAMP,RADIO,CHAIR,ORDER,SHELF,COUNTER,KETTLE,CUPS,TOASTER,TABLE,ARMCHAIR,KITCHEN_CHAIR,HOOK,WINDOW,WORKTOP,BASIN,
-        LAVATORY,BENCH,AWNING,TANK,RAIL;
+        LAVATORY,BENCH,AWNING,TANK,RAIL,LAMP_POST,PIPE;
         public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
         /** Something a body sits in. */
         public boolean seat(){return this==CHAIR||this==ARMCHAIR||this==KITCHEN_CHAIR||this==BENCH;}
@@ -41,7 +42,7 @@ public final class LongerBlock extends HorizontalDirectionalBlock {
     public static Kind kind(BlockState s){return s.is(LongerRegistry.FITTING.get())?s.getValue(KIND):null;}
     public static int stage(BlockState s){return s.is(LongerRegistry.FITTING.get())?s.getValue(STAGE):-1;}
     public static boolean seat(BlockState s){return s.is(LongerRegistry.FITTING.get())&&s.getValue(KIND).seat();}
-    public static int light(BlockState s){return s.getValue(KIND)==Kind.LAMP&&s.getValue(STAGE)>=1?12:s.getValue(KIND)==Kind.RADIO&&s.getValue(STAGE)==1?3:0;}
+    public static int light(BlockState s){return s.getValue(KIND)==Kind.LAMP&&s.getValue(STAGE)>=1?12:s.getValue(KIND)==Kind.RADIO&&s.getValue(STAGE)==1?3:s.getValue(KIND)==Kind.LAMP_POST&&s.getValue(STAGE)==3?15:0;}
     @Override protected MapCodec<? extends HorizontalDirectionalBlock> codec(){return CODEC;}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(FACING,KIND,STAGE);}
     @Override public BlockState getStateForPlacement(BlockPlaceContext c){return defaultBlockState().setValue(FACING,c.getHorizontalDirection().getOpposite());}
@@ -70,6 +71,8 @@ public final class LongerBlock extends HorizontalDirectionalBlock {
             case BASIN->box(f,3,0,7,13,14,16);
             case LAVATORY->box(f,3,0,2,13,15,16);
             case AWNING->Block.box(0,0,0,16,2,16);
+            case LAMP_POST->s.getValue(STAGE)==0?Shapes.or(Block.box(4,0,4,12,3,12),Block.box(6,3,6,10,16,10)):s.getValue(STAGE)==3?Block.box(4,0,4,12,13,12):Block.box(6,0,6,10,16,10);
+            case PIPE->Block.box(7,0,7,9,16,9);
             // One step of the outline to each half tread; at the foot the newel post, standing on the floor below.
             case RAIL->{var rail=s.getValue(STAGE)==1?box(f,-1,-16,13,2,12.5,16):Shapes.empty();
                 for(int k=0;k<4;k++)rail=Shapes.or(rail,box(f,4*k,4*k-12,13.5,4*k+4,4*k+12,16));

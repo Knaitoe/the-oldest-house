@@ -872,7 +872,7 @@ CLIPBOARD_DISPLAY = dict(DISPLAY, thirdperson_righthand={'rotation': [0, 0, 0], 
 # 0.4.369, the train ticket (20) and Iris's sleeve (21); 0.4.370, the landline's receiver in the resident's hand (22); 0.4.633, the agent's
 # clipboard form (23).
 CARRIED = [(f'routine_{i}', f'routine_{i}') for i in range(16)] + [('coat', 'coat_0'), ('sheet', 'sheet_0'), ('photo', 'photo_0'), ('ticket', 'ticket_0'), ('sleeve', 'sleeve_2'), ('receiver', 'receiver'), ('form', 'clipboard')]
-NAMES = {'sp_fitting': 'Things in the Flat', 'sp_brick': 'Stock Brick', 'sp_paving': 'Paving Slab', 'sp_road': 'Road', 'sp_kerb': 'Curb',
+NAMES = {'sp_fitting': 'Things in the Flat', 'sp_brick': 'Stock Brick', 'sp_party': 'Papered Brick', 'sp_paving': 'Paving Slab', 'sp_road': 'Road', 'sp_kerb': 'Curb',
          'sp_shopfront': 'Painted Shopfront', 'sp_paper': 'Faded Wallpaper', 'sp_kitchen': 'Kitchen Tiles', 'sp_carpet': 'Worn Carpet',
          'sp_lino': 'Chequered Lino', 'sp_tile': 'Avocado Tile', 'sp_ceiling': 'Artex Ceiling', 'sp_launderette': 'Launderette Floor'}
 ITEM_NAMES = {'item.the_oldest_house.sp_carried': 'Something of Theirs'}
@@ -883,6 +883,10 @@ def files():
     for name in materials():
         out[f'models/block/sp_{name}.json'] = {'parent': 'minecraft:block/cube_all', 'textures': {'all': NS + f'block/sp_{name}'}}
         out[f'blockstates/sp_{name}.json'] = {'variants': {'': {'model': NS + f'block/sp_{name}'}}}
+    # 0.4.839: the wall between the flat and the stair, one block thick: brick, papered on the side it faces west.
+    out['models/block/sp_party.json'] = {'parent': 'minecraft:block/cube', 'textures': {
+        'particle': NS + 'block/sp_paper', 'west': NS + 'block/sp_paper', **{side: NS + 'block/sp_brick' for side in ('north', 'south', 'east', 'up', 'down')}}}
+    out['blockstates/sp_party.json'] = {'variants': {'': {'model': NS + 'block/sp_party'}}}
     for key, obj in fitting_models().items():
         out[f'models/block/second/{key}.json'] = obj
     variants = {}

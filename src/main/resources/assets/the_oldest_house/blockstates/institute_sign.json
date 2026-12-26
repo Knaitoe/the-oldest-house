@@ -36,6 +36,9 @@
     "facing=north,kind=missing": {
       "model": "the_oldest_house:block/institute_sign_missing"
     },
+    "facing=north,kind=mail": {
+      "model": "the_oldest_house:block/institute_sign_mail"
+    },
     "facing=east,kind=post": {
       "model": "the_oldest_house:block/institute_sign_post",
       "y": 90
@@ -82,6 +85,10 @@
     },
     "facing=east,kind=missing": {
       "model": "the_oldest_house:block/institute_sign_missing",
+      "y": 90
+    },
+    "facing=east,kind=mail": {
+      "model": "the_oldest_house:block/institute_sign_mail",
       "y": 90
     },
     "facing=south,kind=post": {
@@ -132,6 +139,10 @@
       "model": "the_oldest_house:block/institute_sign_missing",
       "y": 180
     },
+    "facing=south,kind=mail": {
+      "model": "the_oldest_house:block/institute_sign_mail",
+      "y": 180
+    },
     "facing=west,kind=post": {
       "model": "the_oldest_house:block/institute_sign_post",
       "y": 270
@@ -178,6 +189,10 @@
     },
     "facing=west,kind=missing": {
       "model": "the_oldest_house:block/institute_sign_missing",
+      "y": 270
+    },
+    "facing=west,kind=mail": {
+      "model": "the_oldest_house:block/institute_sign_mail",
       "y": 270
     }
   }

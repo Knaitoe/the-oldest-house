@@ -2,6 +2,15 @@
  "authorization": "Owner, 23 December 2026: \"when you come across textures like this, where the quality is out of whack with the rest of the mod/minecraft, please revise them.\"",
  "repainted": [
   {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/father_drag_snow.png",
+   "review_04100_sha256": "25c472440d9342149aa98351609190b2f40cb1638721564bad87c1ec5ffa20d5",
+   "sha256": "81350e64adf47bb97a975114c60a3bb3de3ea803e5e9eadd9a4684da5548b438",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
    "path": "src/main/resources/assets/the_oldest_house/textures/block/hunt_child_fabric.png",
    "review_04100_sha256": "39f435f6ad018c283615a6d7eb0740a0fc8d3e76e505f7f7cdacfdc4cf2f4863",
    "sha256": "555d8107371eb2324a87945f6ef5a2330c9844613be4ac556b61cab1e485879d",

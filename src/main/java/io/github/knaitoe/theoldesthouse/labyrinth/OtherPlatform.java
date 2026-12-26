@@ -311,6 +311,7 @@ public final class OtherPlatform {
             return;}
         t.putInt("Empty",0);
         stale(s,t,group);
+        if(tick%20==0)PlatformSite.raise(l,b);
         if(l.random.nextFloat()<.18F)PlatformSite.brokenLight(l,b,l.random.nextFloat()<.35F);
         if(!in(t))coming(l,b,t,group);
         else{int c=t.getInt("Clock")+1;t.putInt("Clock",c);int turn=c/STEP%TURNS;

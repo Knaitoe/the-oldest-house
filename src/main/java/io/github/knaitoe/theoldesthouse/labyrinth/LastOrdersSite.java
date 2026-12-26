@@ -89,6 +89,8 @@ public final class LastOrdersSite {
         box(l,b,WEST+1,TOP,NORTH+1,EAST-1,TOP,-1,ceiling());
         for(int z=NORTH+1;z<=-1;z++){set(l,b,WEST,0,z,Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState());set(l,b,WEST,1,z,Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState());set(l,b,EAST,0,z,Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState());set(l,b,EAST,1,z,Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState());}
         for(int x=WEST+1;x<=EAST-1;x++){set(l,b,x,0,NORTH,Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState());set(l,b,x,1,NORTH,Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState());}
+        // 0.4.839: and along the door's wall, up to the doorway; it had stopped at both corners.
+        for(int x=WEST+1;x<=EAST-1;x++)if(x!=0)for(int y=0;y<=1;y++)set(l,b,x,y,0,Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState());
         for(int z=-4;z>=NORTH+2;z-=4)box(l,b,WEST+1,TOP-1,z,EAST-1,TOP-1,z,Blocks.DARK_OAK_LOG.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS,Direction.Axis.X));
         bar(l,b);booths(l,b);pool(l,b);darts(l,b);window(l,b);
         // The house rules by the door, and the clock over it.
@@ -112,14 +114,13 @@ public final class LastOrdersSite {
             set(l,b,COUNTER_X,0,z,road(RoadhouseBlock.Kind.COUNTER,Direction.WEST));
             // The till faces whoever works the bar; the taps and glasses face the room.
             if(kind!=RoadhouseBlock.Kind.COUNTER)set(l,b,COUNTER_X,1,z,road(kind,kind==RoadhouseBlock.Kind.REGISTER?Direction.EAST:Direction.WEST));
-            set(l,b,BACK_X,0,z,road(RoadhouseBlock.Kind.BACK_BAR,Direction.WEST));
-            set(l,b,BACK_X,1,z,road(RoadhouseBlock.Kind.SHELF,Direction.WEST));
-            set(l,b,BACK_X,2,z,(z&1)==0?road(RoadhouseBlock.Kind.MIRROR,Direction.WEST):road(RoadhouseBlock.Kind.SHELF,Direction.WEST));
+            // 0.4.839: shelves of bottles, and one mirror under the sign. Every other block had been a mirror of its own, and the shelves read as books.
+            for(int y=0;y<=2;y++)set(l,b,BACK_X,y,z,RoadhouseBlock.behindTheBar(Direction.WEST,z-COUNTER_N,y,-13-COUNTER_N,-11-COUNTER_N));
             if((z-COUNTER_S)%2==0&&z<COUNTER_S)set(l,b,STOOL_X,0,z,road(RoadhouseBlock.Kind.STOOL,Direction.EAST));
         }
         // The counter's end turns back to the wall at the far end; the flap by the till lets staff in.
-        set(l,b,COUNTER_X+1,0,COUNTER_N,road(RoadhouseBlock.Kind.COUNTER,Direction.NORTH));
-        set(l,b,COUNTER_X+2,0,COUNTER_N,road(RoadhouseBlock.Kind.COUNTER,Direction.NORTH));
+        // 0.4.839: up to the back bar; it had stopped a block short of it.
+        for(int x=COUNTER_X+1;x<BACK_X;x++)set(l,b,x,0,COUNTER_N,road(RoadhouseBlock.Kind.COUNTER,Direction.NORTH));
         // 0.4.828: it hangs from the beam that crosses there. Its straps had ended in the air a block over the shelves.
         set(l,b,BACK_X,TOP-2,-12,road(RoadhouseBlock.Kind.NEON_BEER,Direction.WEST));
     }
@@ -153,8 +154,8 @@ public final class LastOrdersSite {
         PoolTableBlock.place(l,b.offset(TABLE),Direction.NORTH);
         // One lamp over the cloth, low.
         for(int z=TABLE.getZ();z>=TABLE.getZ()-1;z--){chain(l,b,TABLE.getX(),4,z);set(l,b,TABLE.getX(),3,z,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));}
-        // The cue rack on the west side.
-        set(l,b,-6,1,-12,Blocks.DARK_OAK_FENCE.defaultBlockState());set(l,b,-6,0,-12,Blocks.DARK_OAK_FENCE.defaultBlockState());
+        // The cues on the west side, in a stand (0.4.839: two fence posts had been all there was of it).
+        for(int y=0;y<=1;y++)set(l,b,-6,y,-12,RoadhouseBlock.of(RoadhouseBlock.Kind.CUE_RACK,Direction.NORTH,y));
     }
     static void darts(ServerLevel l,BlockPos b){
         set(l,b,BOARD,BarRegistry.DARTBOARD.get().defaultBlockState().setValue(DartboardBlock.FACING,Direction.SOUTH));

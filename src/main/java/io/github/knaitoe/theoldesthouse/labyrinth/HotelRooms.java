@@ -298,13 +298,21 @@ public final class HotelRooms {
         for(int x=-9;x<=9;x+=2){set(l,b,x,0,-50,Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING,Direction.UP));if(x%4==1)detail(l,b,x,1,-50,SceneDetailBlock.Kind.FEED_SACK,Direction.SOUTH);else detail(l,b,x,1,-50,SceneDetailBlock.Kind.CRATE,Direction.SOUTH);}
         set(l,b,9,0,-44,Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING,Direction.WEST));
         for(int x:new int[]{-6,6})lantern(l,b,x,4,-46);
-        // The laundry: machines along the outer wall, baskets and the ironing table.
-        for(int z:new int[]{-43,-48,-50})furniture(l,b,27,0,z,HouseholdFurnitureBlock.Kind.WASHING_MACHINE,Direction.WEST);
-        put(l,b,20,0,-46,Kind.STEEL_TABLE,Direction.NORTH);detail(l,b,20,1,-46,SceneDetailBlock.Kind.TOWELS,Direction.NORTH);
+        // The laundry: machines along the outer wall, the tub by the door, the ironer across from it with the folding table before it, carts of linen,
+        // and a line from wall to wall with the sheets on it. 0.4.839: it had been three machines round a bare floor.
+        for(int z=-47;z<=-44;z++)furniture(l,b,27,0,z,HouseholdFurnitureBlock.Kind.WASHING_MACHINE,Direction.WEST);
+        for(int x=20;x<=21;x++){put(l,b,x,0,-46,Kind.STEEL_TABLE,Direction.NORTH);detail(l,b,x,1,-46,SceneDetailBlock.Kind.TOWELS,Direction.NORTH);}
+        laundry(l,b,23,0,-50,HotelLaundryBlock.Kind.TUB_L,Direction.SOUTH);laundry(l,b,24,0,-50,HotelLaundryBlock.Kind.TUB_R,Direction.SOUTH);
+        laundry(l,b,22,0,-43,HotelLaundryBlock.Kind.IRONER_L,Direction.NORTH);laundry(l,b,21,0,-43,HotelLaundryBlock.Kind.IRONER_M,Direction.NORTH);laundry(l,b,20,0,-43,HotelLaundryBlock.Kind.IRONER_R,Direction.NORTH);
+        laundry(l,b,25,0,-43,HotelLaundryBlock.Kind.CART,Direction.NORTH);laundry(l,b,25,0,-48,HotelLaundryBlock.Kind.CART_EMPTY,Direction.WEST);laundry(l,b,18,0,-50,HotelLaundryBlock.Kind.CART,Direction.EAST);
+        var hung=new HotelLaundryBlock.Kind[]{HotelLaundryBlock.Kind.SHEET,HotelLaundryBlock.Kind.SHEET,HotelLaundryBlock.Kind.LINE,HotelLaundryBlock.Kind.TOWEL,HotelLaundryBlock.Kind.TOWEL,HotelLaundryBlock.Kind.LINE,HotelLaundryBlock.Kind.SHEET,HotelLaundryBlock.Kind.SHEET};
+        for(int i=0;i<hung.length;i++){laundry(l,b,17,2,i-50,hung[i],Direction.EAST);if(hung[i]==HotelLaundryBlock.Kind.SHEET)laundry(l,b,17,1,i-50,HotelLaundryBlock.Kind.SHEET_LOW,Direction.EAST);}
         for(int x:new int[]{14,15})set(l,b,x,0,-50,Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING,Direction.UP));
         put(l,b,14,0,-43,Kind.LINEN_SHELF,Direction.NORTH);put(l,b,15,0,-43,Kind.LINEN_SHELF,Direction.NORTH);
         lantern(l,b,20,4,-46);
     }
+
+    private static void laundry(ServerLevel l,BlockPos b,int x,int y,int z,HotelLaundryBlock.Kind kind,Direction f){set(l,b,x,y,z,HotelLaundryBlock.of(kind,f));}
 
     private static void corridor(ServerLevel l,BlockPos b){
         for(int x=-24;x<=24;x+=8)lantern(l,b,x,3,-54);
@@ -464,7 +472,8 @@ public final class HotelRooms {
     private static void grounds(ServerLevel l,BlockPos b){
         fill(l,b,-28,-2,-69,28,16,0,Blocks.AIR);
         fill(l,b,-28,-3,-69,28,-2,0,Blocks.DIRT);fill(l,b,-28,-1,-69,28,-1,0,Blocks.SNOW_BLOCK);
-        for(int x=-28;x<=28;x++)for(int z=-68;z<=0;z++)if((x*31+z*17&7)<3)set(l,b,x,0,z,Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS,1+((x+z)&1)));
+        // 0.4.839: the loose snow lies in drifts; it had been counted off by squares.
+        for(int x=-28;x<=28;x++)for(int z=-68;z<=0;z++){int deep=Landscapes.snow(x,z,.42,3,8560);if(deep>0)set(l,b,x,0,z,Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS,deep));}
         // Snow banks rise at the sides, a hedge closes the far end.
         for(int x=-28;x<=28;x++)for(int z=-68;z<=0;z++)if(Math.abs(x)>25){int h=Math.min(5,Math.abs(x)-25);fill(l,b,x,0,z,x,h,z,Blocks.SNOW_BLOCK);}
         fill(l,b,-28,0,-69,28,4,-69,Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true));

@@ -9,7 +9,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.*;
 
@@ -36,7 +35,7 @@ public final class StateRouteRegistry {
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<StateRouteBlock>> FITTING_TYPE=CODECS.register("state_route_fitting",()->StateRouteBlock.CODEC);
     public static final DeferredBlock<StateRouteBlock> FITTING=BLOCKS.registerBlock("state_route_fitting",StateRouteBlock::new,fixed(Blocks.IRON_BLOCK).noOcclusion().lightLevel(StateRouteBlock::light));
     /** The pedestrian gate in the chain-link fence on the starting shoulder: padlocked until the brass key turns in it. The scene's way on. */
-    public static final DeferredBlock<DoorBlock> GATE=BLOCKS.register("state_route_gate",()->new DoorBlock(BlockSetType.IRON,BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_DOOR).strength(-1,3600000).noOcclusion().noLootTable()));
+    public static final DeferredBlock<DoorBlock> GATE=BLOCKS.register("state_route_gate",()->new ChainGateBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_DOOR).strength(-1,3600000).noOcclusion().noLootTable()));
     /** The brass key from the mailbox, its note wrapped round it. Only for the gate; it never leaves the road. */
     public static final DeferredItem<Item> KEY=ITEMS.registerSimpleItem("state_route_key",new Item.Properties().stacksTo(1));
     /** The unmailed postcard of the county line, in the mailbox for a reader the House read as one who takes the road. */

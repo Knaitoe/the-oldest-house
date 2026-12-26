@@ -1164,7 +1164,7 @@ public final class SecondPerson {
         // The armchair takes the reader's weight, for all the good it does.
         if(rel.equals(ARMCHAIR)){io.github.knaitoe.theoldesthouse.house.HouseSitting.sit(p,b.offset(ARMCHAIR));return true;}
         // Walls: a knock. The wall at the end of the passage is Iris's.
-        if(inFlat(v)&&(s.is(SecondPersonRegistry.material("paper"))||s.is(SecondPersonRegistry.material("kitchen"))||s.is(SecondPersonRegistry.material("tile"))||s.is(SecondPersonRegistry.material("brick")))){
+        if(inFlat(v)&&(s.is(SecondPersonRegistry.material("paper"))||s.is(SecondPersonRegistry.material("kitchen"))||s.is(SecondPersonRegistry.material("tile"))||s.is(SecondPersonRegistry.material("brick"))||s.is(SecondPersonRegistry.material("party")))){
             sound(p,DoorSounds.KNOCK.get(),b,rel,.9F,1.1F);habit(own,"knock");
             if(own.getBoolean("Walking")){if(own.getString("BroughtBy").isEmpty())own.putString("BroughtBy","knock");}
             else if(irisWall(rel)&&seasonOf(own)==WINTER){cue(p,"Nobody knocks back.");if(!own.getBoolean("KnockedWinter")){own.putBoolean("KnockedWinter",true);SecondPersonStory.turned(own,"You knocked on Iris's wall in the winter, and nobody knocked back.");}}

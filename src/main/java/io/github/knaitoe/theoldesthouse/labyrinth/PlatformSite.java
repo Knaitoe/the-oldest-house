@@ -35,10 +35,10 @@ public final class PlatformSite {
     public static final int STRIP_Z0=-12,STRIP_Z1=-11;
 
     /** The notice on the near platform (the paper); the notice by the exit gate (the account); the one on the near side for a reader who
-     * came down to the far platform and crossed the other way. Each hangs flush on its platform's back wall. */
-    public static final BlockPos SOURCE=new BlockPos(2,0,-1),ENDING=new BlockPos(3,0,-15),NEAR_ENDING=new BlockPos(-3,0,-1);
+     * came down to the far platform and crossed the other way. Each hangs flush on its platform's back wall, since 0.4.839 at the height of the eye ({@link #raise}). */
+    public static final BlockPos SOURCE=new BlockPos(2,1,-1),ENDING=new BlockPos(3,1,-15),NEAR_ENDING=new BlockPos(-3,1,-1);
     /** The timetable on the far platform's back wall, its bench, and the broken light over them. */
-    public static final BlockPos TIMETABLE=new BlockPos(-4,0,-15),BENCH=new BlockPos(-6,0,-15),BROKEN_LIGHT=new BlockPos(-3,CEILING-1,-13);
+    public static final BlockPos TIMETABLE=new BlockPos(-4,1,-15),BENCH=new BlockPos(-6,0,-15),BROKEN_LIGHT=new BlockPos(-3,CEILING-1,-13);
     /** The exit stairs: their gate in the far platform's back wall, their foot, and the onward door at the top. */
     public static final BlockPos GATE=new BlockPos(0,0,-16),EXIT_FOOT=new BlockPos(0,0,-15),ONWARD=new BlockPos(0,6,-25);
     /** The steps of the barred stair, climbing north from the far platform's back wall. */
@@ -102,8 +102,9 @@ public final class PlatformSite {
         box(l,b,-23,CEILING,-16,23,CEILING,-1,ceiling);box(l,b,-22,CEILING,-3,22,CEILING,-3,mat("ceiling_conduit"));box(l,b,-FAR_X,CEILING,-13,FAR_X,CEILING,-13,mat("ceiling_conduit"));
         for(int x=-23;x<=23;x++){set(l,b,x,TRACK,-7,fit(PlatformBlock.Kind.RAIL,Direction.NORTH));set(l,b,x,TRACK,-9,fit(PlatformBlock.Kind.RAIL,Direction.NORTH,1));}
         // The tunnel's mouths at either end, the dark beyond them; the cable run along its far wall.
-        for(int s:new int[]{-1,1}){box(l,b,s*23,TRACK,-12,s*23,CEILING-1,-6,mat("tunnel_portal"));box(l,b,s*23,TRACK,-9,s*23,0,-7,AIR);
-            box(l,b,s*24,TRACK,-9,s*24,0,-7,mat("tunnel_mouth"));set(l,b,s*23,TRACK,-7,fit(PlatformBlock.Kind.RAIL,Direction.NORTH));set(l,b,s*23,TRACK,-9,fit(PlatformBlock.Kind.RAIL,Direction.NORTH,1));
+        for(int s:new int[]{-1,1}){box(l,b,s*23,TRACK,-12,s*23,CEILING-1,-6,mat("tunnel_portal"));box(l,b,s*23,TRACK,TRAIN_FAR,s*23,3,TRAIN_NEAR,AIR);
+            // 0.4.839: as wide and as high as the train that comes out of them; they had been three blocks by three.
+            box(l,b,s*24,TRACK,TRAIN_FAR,s*24,3,TRAIN_NEAR,mat("tunnel_mouth"));set(l,b,s*23,TRACK,-7,fit(PlatformBlock.Kind.RAIL,Direction.NORTH));set(l,b,s*23,TRACK,-9,fit(PlatformBlock.Kind.RAIL,Direction.NORTH,1));
             box(l,b,s>0?FAR_X+2:-22,2,-13,s>0?22:-FAR_X-2,2,-13,mat("tunnel_cables"));}
         // The near platform, tiled walls behind it with a band, the safety edge.
         box(l,b,-NEAR_X,0,NEAR_Z0,NEAR_X,CEILING-1,NEAR_Z1,AIR);box(l,b,-NEAR_X,-1,NEAR_Z0,NEAR_X,-1,NEAR_Z1,floor);box(l,b,-NEAR_X,TRACK,NEAR_Z0,NEAR_X,-2,NEAR_Z0,tile);
@@ -136,13 +137,23 @@ public final class PlatformSite {
         for(int n=0;n<BARRED_STEPS;n++){box(l,b,-8,n,-17-n,-7,n+3,-17-n,AIR);for(int x=-8;x<=-7;x++)set(l,b,x,n,-17-n,tread());}
         for(int x=-8;x<=-7;x++)for(int y=2;y<=4;y++)set(l,b,x,y,-18,fit(PlatformBlock.Kind.GRILLE,Direction.SOUTH,y==2?2:0));
         // The notices and the timetable flush on the back walls, the name plates on the bands, the benches.
+        boards(l,b);
+        for(int i=0;i<3;i++){set(l,b,1-i,2,NEAR_Z1,fit(PlatformBlock.Kind.NAME_SIGN,Direction.NORTH,i));set(l,b,5+i,2,FAR_Z0,fit(PlatformBlock.Kind.NAME_SIGN,Direction.SOUTH,i));}
+        for(int x=0;x<=1;x++)set(l,b,BENCH.offset(x,0,0),fit(PlatformBlock.Kind.BENCH,Direction.SOUTH));
+        for(int x=-12;x<=12;x+=8)set(l,b,x,0,-1,fit(PlatformBlock.Kind.BENCH,Direction.NORTH));
+    }
+    private static void boards(ServerLevel l,BlockPos b){
         set(l,b,SOURCE,fit(PlatformBlock.Kind.NOTICE,Direction.NORTH,0));
         set(l,b,NEAR_ENDING,fit(PlatformBlock.Kind.NOTICE,Direction.NORTH,1));
         set(l,b,ENDING,fit(PlatformBlock.Kind.NOTICE,Direction.SOUTH,1));
         set(l,b,TIMETABLE,fit(PlatformBlock.Kind.TIMETABLE,Direction.SOUTH));
-        for(int i=0;i<3;i++){set(l,b,1-i,2,NEAR_Z1,fit(PlatformBlock.Kind.NAME_SIGN,Direction.NORTH,i));set(l,b,5+i,2,FAR_Z0,fit(PlatformBlock.Kind.NAME_SIGN,Direction.SOUTH,i));}
-        for(int x=0;x<=1;x++)set(l,b,BENCH.offset(x,0,0),fit(PlatformBlock.Kind.BENCH,Direction.SOUTH));
-        for(int x=-12;x<=12;x+=8)set(l,b,x,0,-1,fit(PlatformBlock.Kind.BENCH,Direction.NORTH));
+    }
+    /** A station built before 0.4.839 has the three notices and the timetable standing on its floors: they are hung up where a hand is answered now. */
+    static void raise(ServerLevel l,BlockPos b){
+        var all=java.util.List.of(SOURCE,NEAR_ENDING,ENDING,TIMETABLE);
+        if(all.stream().anyMatch(at->!io.github.knaitoe.theoldesthouse.house.Chunks.here(l,b.offset(at)))||!PlatformBlock.is(l.getBlockState(b.offset(SOURCE).below()),PlatformBlock.Kind.NOTICE))return;
+        for(var at:all)set(l,b,at.below(),AIR);
+        boards(l,b);
     }
     /** The grille across the exit stairs, shut or folded back. */
     public static void gate(ServerLevel l,BlockPos b,boolean open){for(int x=0;x<=1;x++)set(l,b,GATE.offset(x,0,0),fit(PlatformBlock.Kind.GRILLE,Direction.SOUTH,open?1:0));}

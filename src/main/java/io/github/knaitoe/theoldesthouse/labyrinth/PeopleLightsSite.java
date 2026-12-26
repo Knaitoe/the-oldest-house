@@ -145,7 +145,7 @@ public final class PeopleLightsSite {
      * <p>
      * 0.4.823 (the owner's notes on the build): a pitched roof under the night instead of a flat lid; corner boards; windows on every
      * side but the kitchen's, which backs onto the garage; drywall ceilings under the study's carpet and the loft's boards; the
-     * spruce down both sides of the lot; a closet behind Mark's bathroom and one off the hall, each with its door; the desk turned
+     * spruce down both sides of the lot (since 0.4.839 a growth of it, and a gate across the drive); a closet behind Mark's bathroom and one off the hall, each with its door; the desk turned
      * to its chair. The furnishings are laid by {@link #furnish}, so the finished house gets all of them back after the prologue.
      */
     public static void build(ServerLevel l,BlockPos b){
@@ -154,11 +154,9 @@ public final class PeopleLightsSite {
         // The night round the lot: dark earth under a dark sky, the lot's edge in spruce.
         box(l,b,-16,-3,-31,17,15,0,night);box(l,b,-15,-2,-30,16,14,-1,air);
         box(l,b,-15,-3,-30,16,-3,-1,Blocks.DIRT.defaultBlockState());box(l,b,-15,-2,-30,16,-2,-1,Blocks.GRASS_BLOCK.defaultBlockState());
-        for(int x=-15;x<=16;x+=3)for(int z:new int[]{-30,-29})box(l,b,x,-1,z,x,3,z,leaves);
-        // 0.4.823: the spruce down both sides, front to back (the loop ran from the back toward the front and planted none).
-        for(int z=-4;z>=-27;z-=3)for(int x:new int[]{-15,-14,16})box(l,b,x,-1,z,x,2+(z&1),z,leaves);
         // The gate: a clipped hedge along the lot's front edge, an arbor over the walk, and the House's door in a frame of spruce posts.
-        box(l,b,-15,-1,-1,-3,2,-1,leaves);box(l,b,3,-1,-1,16,2,-1,leaves);box(l,b,-3,-1,0,-2,2,0,leaves);box(l,b,2,-1,0,3,2,0,leaves);
+        // 0.4.839: the drive has its own gate, shut, between two posts (the hedge had been carried on across its end).
+        box(l,b,-15,-1,-1,-3,2,-1,leaves);box(l,b,3,-1,-1,7,2,-1,leaves);box(l,b,16,-1,-1,16,2,-1,leaves);box(l,b,-3,-1,0,-2,2,0,leaves);box(l,b,2,-1,0,3,2,0,leaves);
         var post=Blocks.SPRUCE_LOG.defaultBlockState();
         for(int x:new int[]{-1,1})box(l,b,x,-1,0,x,2,0,post);
         box(l,b,-1,2,0,1,2,0,Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS,Direction.Axis.X));
@@ -169,8 +167,10 @@ public final class PeopleLightsSite {
         // The front walk from the gate to the porch, a step up from the yard.
         box(l,b,-1,-2,-3,1,-1,-1,mat("drive"));box(l,b,-1,-1,0,1,-1,0,mat("drive"));
         for(int x:new int[]{-2,2})for(int z=-3;z<=-2;z++)set(l,b,x,-1,z,Blocks.SPRUCE_SLAB.defaultBlockState());
-        // The driveway and the garage's apron, a step down, from the yard's edge to the garage door.
+        // The driveway and the garage's apron, a step down, from the gate at the yard's edge to the garage door.
         box(l,b,9,-2,-9,14,-2,-1,mat("drive"));
+        for(int x:new int[]{8,15}){box(l,b,x,-1,-1,x,1,-1,post);set(l,b,x,2,-1,Blocks.SPRUCE_SLAB.defaultBlockState());}
+        for(int i=0;i<3;i++){set(l,b,9+i,-1,-1,fit(DRIVE_GATE,Direction.NORTH,i));set(l,b,14-i,-1,-1,fit(DRIVE_GATE,Direction.SOUTH,i));}
         // The house's shell: siding outside, painted drywall inside, up to the eaves at 10; the review's art pass: a poured foundation
         // course at -1, corner boards up the four corners, the fascia along the top course under the eaves.
         box(l,b,-8,-1,-27,8,10,-3,siding);box(l,b,-7,-1,-26,7,10,-4,plaster);box(l,b,-6,0,-25,6,10,-5,air);
@@ -251,6 +251,12 @@ public final class PeopleLightsSite {
         set(l,b,13,-1,-20,fit(WATER_HEATER,Direction.NORTH));set(l,b,MAINTENANCE.get(1),fit(SUMP,Direction.NORTH));
         set(l,b,9,-1,-12,fit(BOXES,Direction.EAST,0));set(l,b,9,-1,-13,fit(BOXES,Direction.EAST,1));
         box(l,b,WAY_X-1,-1,WAY_Z,WAY_X+1,2,WAY_Z,siding);
+        // 0.4.839: spruce grown up round the lot, thick enough to hide where the night begins, its line and its top never straight (it had stood
+        // about in square pillars, every third block). Beside the drive and the garage there is room for one row of it.
+        var grown=new LandsEdge.Growth(Blocks.SPRUCE_LEAVES,Blocks.SPRUCE_LEAVES,1.9,4,false);
+        LandsEdge.grow(l,b,-15,-2,-15,-30,Direction.EAST,-1,grown);LandsEdge.grow(l,b,16,-22,16,-30,Direction.WEST,-1,grown);
+        LandsEdge.grow(l,b,-14,-30,15,-30,Direction.SOUTH,-1,new LandsEdge.Growth(Blocks.SPRUCE_LEAVES,Blocks.SPRUCE_LEAVES,.9,4,false));
+        LandsEdge.grow(l,b,16,-2,16,-21,Direction.WEST,-1,new LandsEdge.Growth(Blocks.SPRUCE_LEAVES,Blocks.SPRUCE_LEAVES,0,4,false));
         // 0.4.817: the bedroom window in the west wall, shut.
         window(l,b,false);
         // 0.4.263: every pane joined to its neighbours, as if put there by hand (set plain, they stood as bare posts).

@@ -362,6 +362,7 @@ public final class OffSeasonTests {
             h.assertTrue(is.test(new BlockPos(0,-1,-3),"lino")&&is.test(new BlockPos(0,-1,-8),"runner")&&is.test(new BlockPos(0,-1,-7),"boards")&&is.test(new BlockPos(-5,-1,-13),"boards"),"lino in the hall, the runner down the corridor, boards in the rooms");
             h.assertTrue(is.test(new BlockPos(-10,1,-13),"paper")&&is.test(new BlockPos(-4,1,-3),"hall_paper")&&is.test(new BlockPos(-2,1,0),"hall_paper")&&is.test(new BlockPos(-4,0,-3),"dado")&&is.test(new BlockPos(0,3,-3),"ceiling"),"paper over a dado, the hall's paper on the front wall, the ceiling");
             h.assertTrue(is.test(new BlockPos(0,-1,GuestSite.NORTH),"horizon")&&is.test(new BlockPos(0,-4,-25),"surf")&&is.test(new BlockPos(0,-3,-17),"sea_wall")&&is.test(new BlockPos(0,-4,-18),"shingle"),"the sea line, the surf, the sea wall and the shingle");
+            for(int x:new int[]{GuestSite.WEST,GuestSite.EAST})for(int z=GuestSite.NORTH;z<=-26;z++)h.assertTrue(is.test(new BlockPos(x,-1,z),"horizon")&&is.test(new BlockPos(x,-3,z),"far_sea"),"the sea line goes on round the side at "+x+" "+z);
             for(var r:GuestSite.ROOMS){
                 h.assertTrue(at(f,r.doorway()).is((r.n()==0?OffSeasonRegistry.DOOR_1:OffSeasonRegistry.DOOR_2).get())&&at(f,r.doorway().above()).is((r.n()==0?OffSeasonRegistry.DOOR_1:OffSeasonRegistry.DOOR_2).get()),"room "+r.n()+"'s own numbered door");
                 for(var w:r.window())h.assertTrue(OffSeasonBlock.is(at(f,w),OffSeasonBlock.Kind.WINDOW)&&stage(f,w)==(w.getY()==1?0:2),"a sash shut at "+w);

@@ -2591,7 +2591,7 @@ def model_json(name):
     if name in ('storey', 'storey_tile'):
         up, down, side = (t if ':' in t else NS + t for t in (textures['up'], textures['down'], textures['side']))
         return {'parent': 'minecraft:block/cube', 'textures': {'up': up, 'down': down, 'north': side, 'south': side, 'east': side, 'west': side, 'particle': side}}
-    m = {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout', 'ambientocclusion': name in ('window', 'garage_door'),
+    m = {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout', 'ambientocclusion': name in ('window', 'garage_door', 'bath_wall'),
          'textures': tex, 'elements': fn()}
     return m
 

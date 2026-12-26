@@ -84,6 +84,8 @@ public final class BlyManor {
             // Doorways from the corridor into the front and back rooms of each wing.
             opening(l,b,4*s,-15,-14,true);opening(l,b,4*s,-26,-25,true);
             for(int zz:CUPBOARDS)cupboard(l,b,s,zz);
+            // 0.4.839: the partition's cornice goes on over the middle press. There had been a slot a block high from one room into the next.
+            for(int x=5;x<=8;x++)set(l,b,x*s,4,-20,of(Kind.CORNICE));
         }
         hall(l,b);corridor(l,b);drawingRoom(l,b);library(l,b);schoolroom(l,b);nursery(l,b);conservatory(l,b);
         // Into the house from the House: the front door's opening through the hall's wall.

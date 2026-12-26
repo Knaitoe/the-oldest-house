@@ -1,0 +1,78 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "cord": "the_oldest_house:block/hotel_laundry/cord",
+    "particle": "the_oldest_house:block/hotel_laundry/cord"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        14,
+        7.6
+      ],
+      "to": [
+        16,
+        14.8,
+        8.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            1.2,
+            16,
+            2.0
+          ],
+          "texture": "#cord"
+        },
+        "south": {
+          "uv": [
+            0,
+            1.2,
+            16,
+            2.0
+          ],
+          "texture": "#cord"
+        },
+        "east": {
+          "uv": [
+            7.6,
+            1.2,
+            8.4,
+            2.0
+          ],
+          "texture": "#cord"
+        },
+        "west": {
+          "uv": [
+            7.6,
+            1.2,
+            8.4,
+            2.0
+          ],
+          "texture": "#cord"
+        },
+        "up": {
+          "uv": [
+            0,
+            7.6,
+            16,
+            8.4
+          ],
+          "texture": "#cord"
+        },
+        "down": {
+          "uv": [
+            0,
+            7.6,
+            16,
+            8.4
+          ],
+          "texture": "#cord"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}
