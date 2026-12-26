@@ -122,7 +122,7 @@ public final class LakeHouseTests {
     // The canoes are lent into the dock's entity sections, so the case waits for them to load (run 1338 found none on a loaded runner).
     private static Fixture lending;
     @AfterBatch(batch="lake_house_canoe") public static void lendingDone(ServerLevel ignored){if(lending!=null){lending.close();lending=null;}}
-    @GameTest(template="empty",batch="lake_house_canoe",timeoutTicks=900)
+    @GameTest(template="empty",batch="lake_house_canoe",timeoutTicks=2400)
     public static void eachReaderIsLentTheirOwnCanoeAndItIsPutAwayWhenTheyLeave(GameTestHelper h){
         lending=new Fixture(h);var f=lending;
         f.ready(()->{
@@ -149,7 +149,7 @@ public final class LakeHouseTests {
     private static boolean stroke(LakeHouseCanoe canoe,ServerPlayer p,int stroke){if(!canoe.push(p,stroke))return false;canoe.stroke(Integer.signum(stroke),Math.abs(stroke)==2);return true;}
     private static Fixture pushing;
     @AfterBatch(batch="lake_house_push0491") public static void pushingDone(ServerLevel ignored){if(pushing!=null){pushing.close();pushing=null;}}
-    @GameTest(template="empty",batch="lake_house_push0491",timeoutTicks=600)
+    @GameTest(template="empty",batch="lake_house_push0491",timeoutTicks=2400)
     public static void originalBenchPositionsAndActualAlternatingWallPushesMoveTheCanoe(GameTestHelper h){
         pushing=new Fixture(h);var f=pushing;
         f.ready(()->{
@@ -317,7 +317,7 @@ public final class LakeHouseTests {
      */
     private static Fixture backSeat;
     @AfterBatch(batch="lake_house_back0560") public static void backSeatDone(ServerLevel ignored){if(backSeat!=null){backSeat.close();backSeat=null;}}
-    @GameTest(template="empty",batch="lake_house_back0560",timeoutTicks=400)
+    @GameTest(template="empty",batch="lake_house_back0560",timeoutTicks=2400)
     public static void theBackBenchPushesTooAndTheMouthsTakeTheBow(GameTestHelper h){
         backSeat=new Fixture(h);var f=backSeat;
         f.ready(()->{

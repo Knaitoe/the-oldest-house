@@ -60,7 +60,7 @@ public final class SoftLandingTests {
     }
 
     /** "Carpet depresses underfoot": over nothing it sinks under a reader, then tears; over a joist it holds; at a run, it goes at once. */
-    @GameTest(template="empty",batch="soft_give",timeoutTicks=600)
+    @GameTest(template="empty",batch="soft_give",timeoutTicks=2400)
     public static void theCarpetGivesOverNothing(GameTestHelper h){
         var f=new Fixture(h);var p=new ServerPlayer[3];
         f.ready().thenExecute(()->{
@@ -82,7 +82,7 @@ public final class SoftLandingTests {
     @AfterBatch(batch="soft_give") public static void giveDone(ServerLevel l){close();}
 
     /** "Players test footing with dropped objects": a thing dropped over nothing leaves a dimple and does not tear it; over a joist, nothing. */
-    @GameTest(template="empty",batch="soft_drop",timeoutTicks=600)
+    @GameTest(template="empty",batch="soft_drop",timeoutTicks=2400)
     public static void droppedThingsShowTheGaps(GameTestHelper h){
         var f=new Fixture(h);
         f.ready().thenExecute(()->{
@@ -100,7 +100,7 @@ public final class SoftLandingTests {
     @AfterBatch(batch="soft_drop") public static void dropDone(ServerLevel l){close();}
 
     /** "Loose edges reveal the gap": the edge by a wall lifts its whole row for a while; the middle of the carpet does not lift. */
-    @GameTest(template="empty",batch="soft_edge",timeoutTicks=600)
+    @GameTest(template="empty",batch="soft_edge",timeoutTicks=2400)
     public static void theEdgeLiftsItsRow(GameTestHelper h){
         var f=new Fixture(h);
         f.ready().thenExecute(()->{
@@ -116,7 +116,7 @@ public final class SoftLandingTests {
     @AfterBatch(batch="soft_edge") public static void edgeDone(ServerLevel l){close();}
 
     /** 0.4.826: a dimple is for good. A row turned back to look under it, one of its cells dimpled by what was dropped there, comes down with the dimple where it was, and flat everywhere else. */
-    @GameTest(template="empty",batch="soft_dimple",timeoutTicks=600)
+    @GameTest(template="empty",batch="soft_dimple",timeoutTicks=2400)
     public static void aLiftedRowKeepsItsDimples(GameTestHelper h){
         var f=new Fixture(h);int z=-12;
         f.ready().thenExecute(()->{
@@ -140,7 +140,7 @@ public final class SoftLandingTests {
 
     /** "A fall leads into a cramped maintenance route rather than an automatic death": through, a reader lands in the crawlway alive, and
      * it runs on to the ladder and the hatch by the far door. */
-    @GameTest(template="empty",batch="soft_fall",timeoutTicks=600)
+    @GameTest(template="empty",batch="soft_fall",timeoutTicks=2400)
     public static void aFallLandsInTheCrawlway(GameTestHelper h){
         var f=new Fixture(h);var p=new ServerPlayer[1];
         f.ready().thenExecute(()->{
@@ -167,7 +167,7 @@ public final class SoftLandingTests {
 
     /** Nobody is dropped by somebody else's hands: with anyone standing on the row, its edge will not lift; clear, it lifts, and a
      * place dimpled by something dropped lifts with the rest. */
-    @GameTest(template="empty",batch="soft_held_down",timeoutTicks=600)
+    @GameTest(template="empty",batch="soft_held_down",timeoutTicks=2400)
     public static void aRowWithSomeoneOnItDoesNotLift(GameTestHelper h){
         var f=new Fixture(h);var p=new ServerPlayer[1];
         f.ready().thenExecute(()->{
@@ -183,7 +183,7 @@ public final class SoftLandingTests {
     @AfterBatch(batch="soft_held_down") public static void heldDone(ServerLevel l){close();}
     /** "Half a heart at most, and never the last", however a reader comes to fall: walking, running or jumping in, from any height, at
      * any health. Through the carpet a fall is capped; on the boards above, a fall is left as it is. */
-    @GameTest(template="empty",batch="soft_capped",timeoutTicks=600)
+    @GameTest(template="empty",batch="soft_capped",timeoutTicks=2400)
     public static void everyFallThroughIsCapped(GameTestHelper h){
         var f=new Fixture(h);var p=new ServerPlayer[2];
         f.ready().thenExecute(()->{
@@ -211,7 +211,7 @@ public final class SoftLandingTests {
     @AfterBatch(batch="soft_capped") public static void cappedDone(ServerLevel l){close();}
 
     /** The design's two routes, crossed and fell through: one mark for either, and each reader's own route kept. */
-    @GameTest(template="empty",batch="soft_routes",timeoutTicks=600)
+    @GameTest(template="empty",batch="soft_routes",timeoutTicks=2400)
     public static void eachReaderKeepsTheirOwnRoute(GameTestHelper h){
         var f=new Fixture(h);var p=new ServerPlayer[2];
         f.ready().thenExecute(()->{

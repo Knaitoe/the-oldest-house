@@ -60,7 +60,7 @@ public final class DeliveryPassageTests {
     }
 
     /** Right-clicked, a cage goes a block away; crouching, a block nearer; never into another cage, a wall or a reader. */
-    @GameTest(template="empty",batch="delivery_cages",timeoutTicks=600)
+    @GameTest(template="empty",batch="delivery_cages",timeoutTicks=2400)
     public static void cagesArePushedAndPulled(GameTestHelper h){
         var f=new Fixture(h);
         f.ready(()->{
@@ -96,7 +96,7 @@ public final class DeliveryPassageTests {
      * anything in either hand, so a reader with a torch, or with a shield on the other arm, could push a cage and never pull one, and
      * nothing told them so.
      */
-    @GameTest(template="empty",batch="delivery_hands",timeoutTicks=600)
+    @GameTest(template="empty",batch="delivery_hands",timeoutTicks=2400)
     public static void aCageIsPulledWhateverIsInTheHands(GameTestHelper h){
         var f=new Fixture(h);
         f.ready(()->{
@@ -115,7 +115,7 @@ public final class DeliveryPassageTests {
     @AfterBatch(batch="delivery_hands") public static void handsDone(ServerLevel l){close();}
 
     /** "Behind the last cage is a room already furnished with the objects pictured on the boxes." */
-    @GameTest(template="empty",batch="delivery_room",timeoutTicks=600)
+    @GameTest(template="empty",batch="delivery_room",timeoutTicks=2400)
     public static void theRoomHasWhatTheBoxesSay(GameTestHelper h){
         var f=new Fixture(h);
         f.ready(()->{
@@ -159,7 +159,7 @@ public final class DeliveryPassageTests {
     /** DP-03, "give cages physical weight": a moved cage stands in its new cell at once, so its collision is the same for everyone, and
      * is seen rolling there from the old one over a quarter of a second; pushed again before it arrives, it is not doubled, and once
      * it has arrived it is the cage again and nothing is left behind. */
-    @GameTest(template="empty",batch="delivery_roll",timeoutTicks=600)
+    @GameTest(template="empty",batch="delivery_roll",timeoutTicks=2400)
     public static void aCageIsSeenToRollIntoPlace(GameTestHelper h){
         var f=new Fixture(h);
         f.ready(()->{
@@ -186,7 +186,7 @@ public final class DeliveryPassageTests {
 
     /** 0.4.826: a cage pushed within a quarter of a second of leaving the game was rolled on by the next world opened, which asked the
      * closed one for its blocks and waited for ever. What another server left rolling is let go; its own hall mends itself. */
-    @GameTest(template="empty",batch="delivery_roll_left",timeoutTicks=600)
+    @GameTest(template="empty",batch="delivery_roll_left",timeoutTicks=2400)
     public static void aCageLeftRollingIsNotRolledOnByAnotherServer(GameTestHelper h){
         var f=new Fixture(h);
         f.ready(()->{
@@ -202,7 +202,7 @@ public final class DeliveryPassageTests {
     @AfterBatch(batch="delivery_roll_left") public static void rollLeftDone(ServerLevel l){close();}
 
     /** The cages go back where they started once nobody has been in the hall for a minute, and not while somebody is. */
-    @GameTest(template="empty",batch="delivery_reset",timeoutTicks=600)
+    @GameTest(template="empty",batch="delivery_reset",timeoutTicks=2400)
     public static void anEmptyHallPutsItsCagesBack(GameTestHelper h){
         var f=new Fixture(h);
         f.ready(()->{
@@ -222,7 +222,7 @@ public final class DeliveryPassageTests {
 
     /** The reset never writes over what was left in the hall: with something dropped where a cage starts, it waits, and the thing is
      * still there; picked up, the cages go back. */
-    @GameTest(template="empty",batch="delivery_kept",timeoutTicks=600)
+    @GameTest(template="empty",batch="delivery_kept",timeoutTicks=2400)
     public static void theResetWaitsForWhatIsLeftInTheWay(GameTestHelper h){
         var f=new Fixture(h);
         f.ready(()->{

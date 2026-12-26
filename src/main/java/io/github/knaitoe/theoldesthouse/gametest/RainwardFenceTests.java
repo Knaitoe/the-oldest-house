@@ -44,7 +44,7 @@ public final class RainwardFenceTests {
 
     /** "Players advance between solid windbreaks", "the shelter ahead must remain visible": five wire lines through long grass, each
      * with windbreaks and a way through, and the lit shelter seen from the gate. */
-    @GameTest(template="empty",batch="rainward_field",timeoutTicks=600)
+    @GameTest(template="empty",batch="rainward_field",timeoutTicks=2400)
     public static void theFieldAndTheShelter(GameTestHelper h){
         var f=new Fixture(h,153000);
         f.run(()->{
@@ -69,7 +69,7 @@ public final class RainwardFenceTests {
     /** RF-04, "the warning, the calm and the gust should each be told apart, and in the gust whether you are in the open or behind
      * something": each reader is given what the weather is doing where they stand, so the same moment reads differently in the open
      * and in the lee, and the shelter's lamp stays lit through it all. */
-    @GameTest(template="empty",batch="rainward_cues",timeoutTicks=600)
+    @GameTest(template="empty",batch="rainward_cues",timeoutTicks=2400)
     public static void eachWeatherIsToldApart(GameTestHelper h){
         var f=new Fixture(h,171500);
         f.run(()->{
@@ -92,7 +92,7 @@ public final class RainwardFenceTests {
 
     /** "Whenever the gusts rise": calm, the wind rising and the wire singing, then a gust that pushes a reader in the open back and not
      * one in the lee of a windbreak; then calm for a while. */
-    @GameTest(template="empty",batch="rainward_gusts",timeoutTicks=600)
+    @GameTest(template="empty",batch="rainward_gusts",timeoutTicks=2400)
     public static void theGustsPushTheOpenOnly(GameTestHelper h){
         var f=new Fixture(h,154000);
         f.run(()->{
@@ -118,7 +118,7 @@ public final class RainwardFenceTests {
      * toward the nearest reader in the open, laying it flat; the track stays through the next calm and stands up after the gust after;
      * a reader it reaches is knocked back to the last windbreak they stood behind, for two hearts and never the last; one behind boards
      * is never reached. */
-    @GameTest(template="empty",batch="rainward_thing",timeoutTicks=600)
+    @GameTest(template="empty",batch="rainward_thing",timeoutTicks=2400)
     public static void theHeavyThingInTheGrass(GameTestHelper h){
         var f=new Fixture(h,155000);
         f.run(()->{
@@ -150,7 +150,7 @@ public final class RainwardFenceTests {
     }
 
     /** "A reader can also shake a fence line": at the next gust the heavy thing goes there first, away from a reader in the open. */
-    @GameTest(template="empty",batch="rainward_lure",timeoutTicks=600)
+    @GameTest(template="empty",batch="rainward_lure",timeoutTicks=2400)
     public static void aShakenLineDrawsIt(GameTestHelper h){
         var f=new Fixture(h,156000);
         f.run(()->{
@@ -171,7 +171,7 @@ public final class RainwardFenceTests {
 
     /** It finds its way round boards in its way rather than stopping at them; grass it goes back over this gust stays down; a reader it
      * has knocked down is not knocked down again in the same gust, and a lee they no longer have sends them to the gate. */
-    @GameTest(template="empty",batch="rainward_round",timeoutTicks=600)
+    @GameTest(template="empty",batch="rainward_round",timeoutTicks=2400)
     public static void itGoesRoundTheBoardsAndKnocksDownOnce(GameTestHelper h){
         var f=new Fixture(h,159000);
         f.run(()->{

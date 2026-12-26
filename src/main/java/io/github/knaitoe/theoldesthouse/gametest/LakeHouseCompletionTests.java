@@ -138,7 +138,7 @@ public final class LakeHouseCompletionTests {
             }).thenSucceed();
     }
     private static void empty(LakeHouseTests.Fixture f){var b=LakeHouse.emptyBase(f.in.getServer());LakeHouse.buildEmpty(f.out,b);LabyrinthBuilder.registerDoors(f.data(),LabyrinthPlace.LAKE_HOUSE_EMPTY,b);}
-    @GameTest(template="empty",batch="lake_house_hello",timeoutTicks=800)
+    @GameTest(template="empty",batch="lake_house_hello",timeoutTicks=2400)
     public static void touchingThePrivateFigureEndsInTheEmptyLakeWithOneBoundFlashlight(GameTestHelper h){
         var f=new LakeHouseTests.Fixture(h);empty(f);var end=LakeHouse.emptyBase(f.in.getServer());f.lease.hold(f.out,new AABB(Vec3.atLowerCornerOf(end.offset(-6,-1,-23)),Vec3.atLowerCornerOf(end.offset(6,8,8))));var p=f.player("lake_hello");var peer=f.player("lake_unfinished");f.ready(()->{try{
             hello(f,p);
@@ -152,7 +152,7 @@ public final class LakeHouseCompletionTests {
             LakeHouseStory.complete(p,own(f,p),LakeHouse.SAID_HELLO);h.assertTrue(p.getInventory().countItem(LakeHouseRegistry.FOUND_FLASHLIGHT.get())==1,"an ending cannot mint another artifact");h.succeed();
         }finally{f.close();}});
     }
-    @GameTest(template="empty",batch="lake_house_lights",timeoutTicks=800)
+    @GameTest(template="empty",batch="lake_house_lights",timeoutTicks=2400)
     public static void leavingThroughTheHalfDoorKeepsOnlyThisReadersLightsOn(GameTestHelper h){
         var f=new LakeHouseTests.Fixture(h);var p=f.player("lake_lights");var peer=f.player("lake_dark");f.ready(()->{try{hello(f,p);
             // As after a blackout on the raft: swimming back in through the half door is not leaving.
@@ -170,7 +170,7 @@ public final class LakeHouseCompletionTests {
      * 0.4.830: "Every lamp comes on", and for whoever had waited for it not one did. The story's count began again at one then, not at nought, and nothing that is done
      * every second or eighth turn by that count was done again: the lamps, the windows in the roof, the beads of air. Asked here is what their own screen shows, from the turn itself on.
      */
-    @GameTest(template="empty",batch="lake_house_lamps0830",timeoutTicks=800)
+    @GameTest(template="empty",batch="lake_house_lamps0830",timeoutTicks=2400)
     public static void everyLampComesOnForWhoeverWaitedInTheCedarRoom(GameTestHelper h){
         var f=new LakeHouseTests.Fixture(h);var p=f.player("lake_lamps");f.ready(()->{try{
             var lights=new HashSet<>(LakeHouseInterior.LAMPS);
@@ -196,7 +196,7 @@ public final class LakeHouseCompletionTests {
         }
         return air;
     }
-    @GameTest(template="empty",batch="lake_house_chair",timeoutTicks=800)
+    @GameTest(template="empty",batch="lake_house_chair",timeoutTicks=2400)
     public static void stayingInTheDryChairWakesOnTheRaftWithoutChangingWorldTime(GameTestHelper h){
         var f=new LakeHouseTests.Fixture(h);var p=f.player("lake_stayed");f.ready(()->{try{hello(f,p);var chair=f.base().offset(LakeHouseInterior.TABLE_PLACE);
             at(f,p,-2.7,-25,-165.5);var click=new PlayerInteractEvent.RightClickBlock(p,InteractionHand.MAIN_HAND,chair,new BlockHitResult(chair.getCenter(),Direction.EAST,chair,false));NeoForge.EVENT_BUS.post(click);
@@ -207,7 +207,7 @@ public final class LakeHouseCompletionTests {
             h.assertTrue(time==f.in.getServer().overworld().getDayTime()&&!own(f,p).getBoolean("Lit"),"the private dawn changes no world time and the house stays dark");h.succeed();
         }finally{f.close();}});
     }
-    @GameTest(template="empty",batch="lake_house_tess",timeoutTicks=800)
+    @GameTest(template="empty",batch="lake_house_tess",timeoutTicks=2400)
     public static void tessIsPrivateLeavesWithoutPoppingAndNeverReturnsMidVisit(GameTestHelper h){
         var f=new LakeHouseTests.Fixture(h);var lease=new NativeTestChunks();lease.hold(f.out,new AABB(Vec3.atLowerCornerOf(f.base().offset(-8,-1,-22)),Vec3.atLowerCornerOf(f.base().offset(8,12,2))));var p=f.player("lake_solo");
         Runnable[] action=new Runnable[1];action[0]=()->{if(!lease.ready()){h.runAfterDelay(1,()->action[0].run());return;}try{
@@ -224,7 +224,7 @@ public final class LakeHouseCompletionTests {
     /** The reader arrives afresh on their first visit, after the House has read them. */
     private static void firstArrival(LakeHouseTests.Fixture f,ServerPlayer p){var o=own(f,p);o.remove(LakeHousePartner.KEY);LiteraryVignettes.save(f.data(),p.getUUID(),PLACE,o);LiteraryVignettes.onArrive(p,PLACE);}
     private static String book(LakeHouseTests.Fixture f,ServerPlayer p){var text=new StringBuilder();for(var page:WitnessAccount.book(f.data(),p.getUUID(),p.getGameProfile().getName(),false).get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT).pages())text.append(page.raw().getString()).append('\n');return text.toString();}
-    @GameTest(template="empty",batch="lake_house_partner152",timeoutTicks=800)
+    @GameTest(template="empty",batch="lake_house_partner152",timeoutTicks=2400)
     public static void thePartnerFollowsASettledReadOfWhoTheReaderIsDrawnToAndIsKeptForTheStory(GameTestHelper h){
         var f=new LakeHouseTests.Fixture(h);var lease=new NativeTestChunks();lease.hold(f.out,new AABB(Vec3.atLowerCornerOf(f.base().offset(-8,-1,-22)),Vec3.atLowerCornerOf(f.base().offset(8,12,2))));
         Runnable[] action=new Runnable[1];action[0]=()->{if(!lease.ready()){h.runAfterDelay(1,()->action[0].run());return;}try{
@@ -260,7 +260,7 @@ public final class LakeHouseCompletionTests {
             h.succeed();
         }finally{lease.close();f.close();}};action[0].run();
     }
-    @GameTest(template="empty",batch="lake_house_swim0490",timeoutTicks=1000)
+    @GameTest(template="empty",batch="lake_house_swim0490",timeoutTicks=2400)
     public static void theOriginalTessSwimsThroughTheDoorAndUpTheNativeStair(GameTestHelper h){
         var f=new LakeHouseTests.Fixture(h);var p=f.player("lake_swim");p.setItemSlot(EquipmentSlot.CHEST,LakeHouseGear.lend(p,LakeHouseRegistry.TANKS.get()));
         f.ready(()->{at(f,p,.5,-24,-164.5);readTick(f,p,5);var tess=LakeHouseTess.actor(p,own(f,p));h.assertTrue(tess!=null,"the solo reader has the original Tess");var id=tess.getUUID();var b=f.base();tess.appearance(LiteraryActor.LAKE_TESS,2);tess.moveTo(b.getX()+.5,b.getY()-24,b.getZ()-159.5);at(f,p,7.5,-18.8,-175.5);
@@ -580,7 +580,7 @@ public final class LakeHouseCompletionTests {
         }));
     }
     /** 0.4.830: under its roof one is in the house as well: once every lamp is on, one breathes there too. */
-    @GameTest(template="empty",batch="lake_house_eaves0830",timeoutTicks=800)
+    @GameTest(template="empty",batch="lake_house_eaves0830",timeoutTicks=2400)
     public static void theLitHouseBreathesForItsReaderUnderTheRoofToo(GameTestHelper h){
         var f=new LakeHouseTests.Fixture(h);var p=f.player("lake_eaves");f.ready(()->{try{hello(f,p);
             p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);p.setItemSlot(EquipmentSlot.HEAD,ItemStack.EMPTY);
@@ -705,7 +705,7 @@ public final class LakeHouseCompletionTests {
             var saved=f.data().save(new CompoundTag(),f.in.registryAccess());var reloaded=LabyrinthData.load(saved,f.in.registryAccess());h.assertTrue(LiteraryVignettes.personal(reloaded,p.getUUID(),PLACE).getBoolean("RuleBroken"),"the rule survives native SavedData serialization");h.succeed();
         }finally{f.close();}});
     }
-    @GameTest(template="empty",batch="lake_house_artifacts",timeoutTicks=800)
+    @GameTest(template="empty",batch="lake_house_artifacts",timeoutTicks=2400)
     public static void earnedHelmetAndLightKeepTheirOwnerAndTheirEffectsOutsideTheHouse(GameTestHelper h){
         var f=new LakeHouseTests.Fixture(h);var p=f.player("lake_artifact");var peer=f.player("lake_borrower");var home=f.in.getServer().overworld();var homeAt=new BlockPos(12000+Math.floorMod(p.getUUID().hashCode(),1024)*16,90,12000);peer.teleportTo(home,homeAt.getX()+3.5,90,homeAt.getZ()+.5,0,0);peer.hasChangedDimension();f.lease.hold(home,new AABB(Vec3.atLowerCornerOf(homeAt.offset(-2,-5,-2)),Vec3.atLowerCornerOf(homeAt.offset(6,5,6))));f.ready(()->{try{var gold=LiteraryVignettes.mark(p,PLACE,"Artifact",new ItemStack(LakeHouseRegistry.GOLD_HELMET.get()));
             var world=p.server.overworld();p.setForcedPose(null);p.teleportTo(world,homeAt.getX()+.5,90,homeAt.getZ()+.5,0,0);peer.teleportTo(world,homeAt.getX()+3.5,90,homeAt.getZ()+.5,0,0);

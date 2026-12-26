@@ -166,7 +166,8 @@ public final class GroundAskedForTests {
                 source.removeRegionTicket(ASKED,made,0,made);
             })
             .thenIdle(1).thenWaitUntil(()->{for(var c:begun)h.assertTrue(source.chunkMap.getVisibleChunkIfPresent(c.toLong())==null,c+" has been let go");h.assertTrue(source.chunkMap.getVisibleChunkIfPresent(made.toLong())==null,"the chunk has been let go");})
-            .thenIdle(20).thenExecute(()->{
+            // 0.4.840: the game writes them only in time a tick has left over, and a server that is behind has none: they are given it here.
+            .thenExecuteFor(20,()->source.tick(()->true,false)).thenExecute(()->{
                 h.assertTrue("minecraft:full".equals(written(source,made)),"what was made is written: "+written(source,made));
                 h.assertTrue("minecraft:structure_starts".equals(written(source,kept)),"and so is ground a structure begins in: "+written(source,kept));
                 var empty=begun.stream().filter(c->!c.equals(kept)&&written(source,c)!=null).toList();

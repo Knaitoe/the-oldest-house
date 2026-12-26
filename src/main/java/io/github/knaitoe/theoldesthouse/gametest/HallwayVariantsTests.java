@@ -121,7 +121,7 @@ public final class HallwayVariantsTests {
      * tread it is part of; the first flight's climbs on its own treads from a newel at the foot to a level length over the top tread,
      * and nothing hangs in the slot beside the flight where the old rail did.
      */
-    @GameTest(template="empty",batch="hall_back_rails",timeoutTicks=600) public static void backStairRailsStandOnTheirTreads(GameTestHelper h){
+    @GameTest(template="empty",batch="hall_back_rails",timeoutTicks=2400) public static void backStairRailsStandOnTheirTreads(GameTestHelper h){
         var f=new Fixture(h,LabyrinthPlace.BACK_STAIR);var l=f.level;
         f.ready(()->{
             var r=LabyrinthPlace.BACK_STAIR.room();int rails=0;

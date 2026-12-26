@@ -66,11 +66,30 @@ while True:
     if not more:
         break
     waiting |= more
+# 0.4.840: a wait for a case's own ground is a wait too, as long as any other. A fixture holds it back, `f.ready(()->…)` or `f.ready().then…`, or something asks
+# whether the ground is there and, when it is not, asks again a tick later.
+AGAIN = re.compile(r'if\(![^{;]*\bready(?:Here)?\([^{;]*\{[^}]*\brunAfterDelay\(\s*1\s*,')
+OWN = re.compile(r'\b(?:void|GameTestSequence)\s+(\w+)\(\s*(?:Runnable\s+\w+\s*)?\)\s*\{')
+grounds = {}
+for name, text in texts.items():
+    for m in OWN.finditer(text):
+        done = body(text, m.end() - 1)
+        if WAITS.search(done) or AGAIN.search(done):
+            grounds.setdefault(name, set()).add(m.group(1))
+
+
+def lands(name, text):
+    """Whether a case waits for its ground: by itself, or through a fixture of its own file or of one it names."""
+    known = set().union(*(grounds.get(n, ()) for n in {name, *re.findall(r'\b(\w+Tests)\.Fixture\b', text)}))
+    return bool(AGAIN.search(text)) or any(m.group(1) in known for m in re.finditer(r'\.(\w+)\((?:\(\)\s*->|\)\s*\.then)', text))
+
+
 short, seen, held = [], 0, 0
 for name, text in texts.items():
     for m in CASE.finditer(text):
         seen += 1
-        if not waits(name, body(text, m.end())):
+        case = body(text, m.end())
+        if not waits(name, case) and not lands(name, case):
             continue
         held += 1
         given = re.search(r'timeoutTicks\s*=\s*([\w.]+)', m.group(1))
