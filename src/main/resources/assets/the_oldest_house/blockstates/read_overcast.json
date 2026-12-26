@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/read_overcast"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/read_overcast"
+      },
+      {
+        "model": "the_oldest_house:block/read_overcast",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/read_overcast",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/read_overcast",
+        "y": 270
+      }
+    ]
   }
 }

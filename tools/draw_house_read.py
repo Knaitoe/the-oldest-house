@@ -1,7 +1,7 @@
 """Authored native pixel tiles and fitted meshes for the ordinary coatroom and porch."""
 from pathlib import Path
-from PIL import Image,ImageDraw
-import argparse,io,json,random
+from PIL import Image,ImageColor,ImageDraw
+import argparse,io,json,math,random
 import flicker
 from house_read_moments_art import EXTRA_PARTS, tiles as more_tiles, models as more_models
 import house_read_materials_art as materials
@@ -12,30 +12,64 @@ import house_read_porch_art as porch
 import house_read_hall_art as hall
 ROOT=Path(__file__).resolve().parents[1];A=ROOT/'src/main/resources/assets/the_oldest_house'
 SIDES=['up','down','north','south','east','west']
-def cube(a,b,t):return {'from':a,'to':b,'faces':{f:{'texture':'#'+t,'uv':[0,0,16,16]} for f in SIDES}}
+# 0.4.840: a face shows a piece of its picture as large as itself, sixteen pixels to a block. The whole picture had been laid on every
+# face whatever its size, so a chair's leg two pixels wide carried sixteen columns of grain, squeezed to stripes.
+# These are drawn to be seen whole on one face (a coat's front, a page, a dial, a screen) and stay whole on a face at least this wide
+# and this high; the thin sides of such a piece take their share like any other.
+WHOLE={**{n+'_front':(6,5) for n in ['wool','trench','barn','ringmaster','pea_coat','chore_coat','swing_coat','collared_coat','rain_mac','patched_jacket','duffel','long_cardigan','tee_jeans','vanity','radio']},
+ **{n:(6,4) for n in ['long_cardigan_lower','calendar','calendar_written','postcard','postcard_written','songstrips','songstrips_written','clockface','radar','forecast','notice','snow','screen_off','newsprint','magazine_cover','placard','radio_front_off',
+  'tin_lid_left','tin_lid_left_written','tin_lid_right','china','china_eaten','bowl_top','hall_card','food']},'outlet':(4,4),'lamp_glass':(4,4),'hall_coat':(8,8),'plimsolls_written':(9,2)}
+# The corner a face is cut from, across and down (None: where it lies), so that a small part meets the band, the bulb or the lacing
+# drawn for it and not the end of a line drawn for a larger face.
+CORNER={'glass':(4,2),'denim':(2,None),'rose':(3,4),'sage':(3,4),'bulb':(0,0),'slip':(0,0),'towel_blue':(None,7),'fridge_front':(0,0),'lampshade':(None,10),'butter':(5,5),'milk':(1,1),'milk_top':(3,3),'bowl':(None,0),
+ 'hall_coat':(1,4),'hall_tag':(3,6),'hall_rubber':(6,6),'hall_glass':(0,3),'hall_glass_off':(0,3),'peep_lit':(7,7)}
+# Pictures drawn in lines: the way the lines are stacked (0 across the picture, 1 down it), and where a part no wider than the last
+# number is cut, clear of a seam or a band. The lines run along a face's longer side, as boards and rails do.
+LINES={'oak':(0,(4,9),3),'tin':(1,(9,),6),'chrome':(1,(3,),15)}
+# Pictures with a lit edge drawn one pixel in from their border: a face begins on that edge, and a sliver is cut from the plain middle.
+EDGED=('rubber','porcelain','amber','label')
+def _share(a,b,side,t):
+ """The piece of picture t (a name, or a name with the corner to cut from, or with a whole uv) that one side of a cuboid shows."""
+ name,at=(t[0],t[1:]) if isinstance(t,tuple) else (t,CORNER.get(t));face={'texture':'#'+name}
+ if at and len(at)==4:face['uv']=list(at);return face
+ x,y,z=(b[i]-a[i] for i in range(3));wide,high={'up':(x,z),'down':(x,z),'north':(x,y),'south':(x,y),'west':(z,y),'east':(z,y)}[side]
+ if name in WHOLE and wide>=WHOLE[name][0] and high>=WHOLE[name][1] and not isinstance(t,tuple):face['uv']=[0,0,16,16];return face
+ if wide>16 or high>16:return face
+ lies={'up':(a[0],a[2]),'down':(a[0],16-b[2]),'north':(16-b[0],16-b[1]),'south':(a[0],16-b[1]),'west':(a[2],16-b[1]),'east':(16-b[2],16-b[1])}[side]
+ if name in EDGED and not isinstance(t,tuple):at=(1,1) if min(wide,high)>=3 else (3,3)
+ u,v=(lies[i] if not at or at[i] is None else at[i] for i in range(2))
+ if name in LINES:
+  stacked,starts,most=LINES[name]
+  if wide!=high and (wide>high)==(stacked==0):wide,high,u,v=high,wide,v,u;face['rotation']=90 if stacked==0 else 270
+  narrow=[wide,high][stacked];start=starts[math.floor([u,v][stacked])//2%len(starts)]
+  if narrow<=most:start+=(narrow<2 and name=='chrome')
+  elif stacked==0 and narrow<=most+1:start-=1
+  else:start=[u,v][stacked]
+  if stacked:v=start
+  else:u=start
+ begin=lambda lies,size:max(0,min(math.floor(lies+1e-6)%16,16-math.ceil(size-1e-6)))
+ u,v=begin(u,wide),begin(v,high);face['uv']=[_pixels(u),_pixels(v),_pixels(u+wide),_pixels(v+high)];return face
+def _pixels(n):n=round(n,4);return int(n) if n==int(n) else n
+def cube(a,b,t):return {'from':a,'to':b,'faces':{f:_share(a,b,f,t) for f in SIDES}}
 def faced(a,b,t,**faces):
  """A cuboid whose named faces (south, down, ...) carry their own texture."""
  c=cube(a,b,t)
- for face,texture in faces.items():c['faces'][face]['texture']='#'+texture
+ for face,texture in faces.items():c['faces'][face]=_share(a,b,face,texture)
  return c
+def _between(a,b):
+ """The tone half way between two."""
+ a,b=(ImageColor.getrgb(c) for c in (a,b));return tuple((x+y)//2 for x,y in zip(a,b))
 def outputs():
  out={};tiles={}
- colors={'wallpaper':('#bdb497','#9f927c','#d7ceb6'),'clapboard':('#c8c4ad','#8d927f','#e0d8bc'),'linoleum':('#a7a18c','#807d70','#cbc1a0'),'oak':('#8e6e43','#5f4b33','#b19660'),'brass':('#a18b51','#695d3d','#cfb773'),'glass':('#8caaa6','#728e8a','#bed0c6'),'wool':('#574f47','#3c3935','#73695b'),'trench':('#b59d73','#8c7758','#d3bb8e'),'barn':('#76816c','#515d4c','#98a18a'),'boot':('#65513b','#423b2e','#8f7754'),'cream':('#d8d1b5','#afa990','#efe5c7'),'curtain':('#794841','#5c3733','#9f6454'),'metal':('#9b9d91','#727970','#c2c0ae'),'food':('#dfc398','#a37542','#eee1c0')}
+ colors={'oak':('#8e6e43','#5f4b33','#b19660'),'brass':('#a18b51','#695d3d','#cfb773'),'glass':('#8caaa6','#728e8a','#bed0c6'),'trench':('#b59d73','#8c7758','#d3bb8e'),'boot':('#65513b','#423b2e','#8f7754'),'cream':('#d8d1b5','#afa990','#efe5c7'),'curtain':('#794841','#5c3733','#9f6454'),'metal':('#9b9d91','#727970','#c2c0ae'),'food':('#dfc398','#a37542','#eee1c0')}
  for name,(mid,dark,light) in colors.items():
   im=Image.new('RGBA',(16,16),mid);d=ImageDraw.Draw(im);rng=random.Random(138+sum(map(ord,name)))
-  for _ in range(22):x,y=rng.randrange(16),rng.randrange(16);d.point((x,y),fill=dark if rng.randrange(2) else light)
-  if name=='wallpaper':
-   for x,y in [(3,4),(11,12)]:d.line((x,y-2,x,y+2),fill=dark);d.point((x-1,y),fill=light);d.point((x+1,y),fill=light)
-  elif name=='clapboard':
-   for y in [0,8]:d.line((0,y,15,y),fill=dark);d.line((0,y+1,15,y+1),fill=light)
-  elif name=='linoleum':
-   for x,y in [(0,0),(8,8)]:d.rectangle((x,y,x+7,y+7),fill=dark)
-  elif name=='oak':
+  # 0.4.840: a speck is half as strong as the material's own lines now that it is a whole pixel on a small part.
+  for _ in range(22):x,y=rng.randrange(16),rng.randrange(16);d.point((x,y),fill=_between(mid,dark if rng.randrange(2) else light))
+  if name=='oak':
    for x in [2,7,12]:d.line((x,0,x,15),fill=dark);d.line((x+1,2,x+1,13),fill=light)
-  elif name=='glass':d.line((3,1,12,10),fill=light);d.line((3,5,10,12),fill=light)
-  elif name in ['wool','barn']:
-   for y in range(1,16,4):
-    for x in range(0,16,4):d.line((x,y,x+2,y+1),fill=dark)
+  elif name=='glass':
+   for x,y,long in [(3,1,5),(3,5,4)]:d.line((x,y,x+long,y+long),fill=_between(mid,light))
   elif name=='trench':d.line((7,0,7,15),fill=dark);d.rectangle((2,10,5,11),fill=dark)
   elif name=='curtain':
    for x in range(0,16,4):d.line((x,0,x,15),fill=dark);d.line((x+1,0,x+1,15),fill=light)
@@ -47,8 +81,25 @@ def outputs():
  painted=materials.textures()['rail']
  for name,base in [('rail_written','rail'),('slip','cream'),('slip_written','cream')]:
   im=(painted if base=='rail' else tiles[base]).copy();d=ImageDraw.Draw(im)
-  if 'written' in name:
-   for y,length in [(4,10),(7,8),(10,11)]:d.line((2,y,length,y),fill='#564b3b')
+  # 0.4.840: the words run in one line along the middle of the rail's two sides, three pixels high, with clean wood at the rail's end
+  # and before its post. Its picture had been squeezed onto every side of it.
+  if name=='rail_written':
+   for first,last in [(0,1),(3,4),(6,9),(11,13),(15,15)]:d.line((first,2,last,2),fill='#564b3b')
+  else:
+   # 0.4.840: the slip is cut from this corner at its own size, clean paper with its few words on it.
+   d.rectangle((0,0,6,7),fill=colors['cream'][0])
+   if 'written' in name:
+    for y,first,last in [(1,1,2),(1,4,4),(3,1,1),(3,3,4),(5,1,3)]:d.line((first,y,last,y),fill='#564b3b')
+  tiles[name]=im
+ # 0.4.840: the lacing of the lace-ups and the work boots: a dark tongue under cream laces. It had been a plain cream panel.
+ im=Image.new('RGBA',(16,16),'#54442f');d=ImageDraw.Draw(im)
+ for y in range(0,16,2):d.line((0,y,15,y),fill='#b8b092')
+ tiles['laces']=im
+ # 0.4.840: two furled umbrellas for the coatroom's stand: the cloth in folds, strapped round once.
+ for name,(mid,dark,light) in {'umbrella_black':('#2e2f35','#212227','#43454d'),'umbrella_red':('#7a343a','#5c262b','#96484c')}.items():
+  im=Image.new('RGBA',(16,16),mid);d=ImageDraw.Draw(im)
+  for x in range(1,16,2):d.line((x,0,x,15),fill=dark)
+  d.line((0,0,15,0),fill=light);d.line((0,3,15,3),fill=light)
   tiles[name]=im
  for half in ['bottom','top']:
   im=Image.new('RGBA',(16,16),(0,0,0,0));d=ImageDraw.Draw(im);d.rectangle((0,0,15,15),outline='#a79570',width=2)
@@ -93,30 +144,39 @@ def outputs():
   data={'ambientocclusion':True,'textures':dict(textures,**(extra or {}),particle=textures.get(name,textures['oak'])),'elements':elements}
   if layer:data['render_type']='minecraft:'+layer
   out['models/block/read_'+name+'.json']=(flicker.dumps(data,indent=2)+'\n').encode()
- for n in ['wallpaper','clapboard','linoleum','panels','tile','pavilion']:out['models/block/read_'+n+'.json']=(flicker.dumps({'parent':'minecraft:block/cube_all','textures':{'all':textures[n]}},indent=2)+'\n').encode();out['blockstates/read_'+n+'.json']=(flicker.dumps({'variants':{'':{'model':'the_oldest_house:block/read_'+n}}},indent=2)+'\n').encode()
  parts=['wool','trench','barn','wool_boots','trench_boots','barn_boots','towel','mirror','mirror_top','umbrella','radiator','curtain','rail','swing','mailbox','plate','covered_mirror']
  for n in parts:
   if n in ['wool','trench','barn']:
    # 0.4.160: each coat hangs on its own wall hook and has its own cut: a long charcoal overcoat, a belted tan trench, a
    # short olive barn jacket with a corduroy collar.
-   frame=[cube([7,28,0],[9,29,3],'brass'),cube([7,29,2],[9,31,3],'brass'),cube([3,26,1.5],[13,27,3.5],'oak')]
+   # 0.4.840: the hanger's wire reaches up to the hook; the coats had hung a pixel under it, on nothing.
+   frame=[cube([7,28,0],[9,29,3],'brass'),cube([7,29,2],[9,31,3],'brass'),cube([7.5,27,2.1],[8.5,28,2.9],'metal'),cube([3,26,1.5],[13,27,3.5],'oak')]
    top={'wool':3,'trench':5,'barn':13}[n];front={'wool':'wool_front','trench':'trench_front','barn':'barn_front'}[n]
-   garment=[cube([3,22,2],[13,26,7],n),cube([2,top+4,2.6],[4,22.5,6.4],n),cube([12,top+4,2.6],[14,22.5,6.4],n)]
-   if n=='trench':garment+=[faced([4,12,2.2],[12,25,6.8],n,south=front),cube([3.5,top,2],[12.5,12.5,7],n),cube([3.8,11,1.9],[12.2,12.2,7.1],'boot'),cube([3.2,25.5,3.5],[5,26.5,5.5],n),cube([11,25.5,3.5],[12.8,26.5,5.5],n)]
+   sleeve=(n,9,None);garment=[cube([3,22,2],[13,26,7],n),cube([2,top+4,2.6],[4,22.5,6.4],sleeve),cube([12,top+4,2.6],[14,22.5,6.4],sleeve)]
+   if n=='trench':garment+=[faced([4,12,2.2],[12,25,6.8],n,south=front),cube([3.5,top,2],[12.5,12.5,7],n),faced([3.8,11,1.9],[12.2,12.2,7.1],('trench_belt',0,8),south=('trench_belt',0,0)),cube([3.2,25.5,3.5],[5,26.5,5.5],n),cube([11,25.5,3.5],[12.8,26.5,5.5],n)]
    else:garment+=[faced([4,top,2.2],[12,25,6.8],n,south=front),cube([4.5,25.5,1.8],[11.5,26.8,6],'boot' if n=='barn' else n)]
    model(n,frame+garment);model(n+'_turned',frame)
   elif 'boots' in n:
    # Tall heavy leather lace-ups, black heeled ankle boots, tan work boots on a thick sole.
    pair=lambda make:[e for x in (0,8) for e in make(x)]
-   if n=='wool_boots':elements=pair(lambda x:[cube([x+2,0,3],[x+7,1,13],'sole'),cube([x+2.2,1,3.2],[x+6.8,4,12.8],'boot'),cube([x+2.4,4,8],[x+6.6,11,12.6],'boot'),cube([x+3,4.2,7.9],[x+6,10,8.1],'cream')])
+   if n=='wool_boots':elements=pair(lambda x:[cube([x+2,0,3],[x+7,1,13],'sole'),cube([x+2.2,1,3.2],[x+6.8,4,12.8],'boot'),cube([x+2.4,4,8],[x+6.6,11,12.6],'boot'),cube([x+3,4.2,7.9],[x+6,10,8.1],'laces')])
    elif n=='trench_boots':elements=pair(lambda x:[cube([x+3,0,10],[x+6,2.5,13],'boot_black'),cube([x+3,0,3],[x+6,1,6],'boot_black'),cube([x+2.5,1,3.2],[x+6.5,5,12.5],'boot_black'),cube([x+2.7,5,8],[x+6.3,8.5,12.3],'boot_black')])
-   else:elements=pair(lambda x:[cube([x+1.5,0,2.5],[x+7,2,13],'sole'),cube([x+2,2,3],[x+6.5,7,12.5],'boot_tan'),cube([x+2.2,7,7],[x+6.3,8,12.3],'boot'),cube([x+2.8,3,2.9],[x+5.7,6.8,3.05],'cream')])
+   else:elements=pair(lambda x:[cube([x+1.5,0,2.5],[x+7,2,13],'sole'),cube([x+2,2,3],[x+6.5,7,12.5],'boot_tan'),cube([x+2.2,7,7],[x+6.3,8,12.3],'boot'),cube([x+2.8,3,2.9],[x+5.7,6.8,3.05],'laces')])
    model(n,elements);model(n+'_turned',[cube([2,0,3],[14,.5,13],'rubber')])
   elif n in ['mirror','mirror_top']:
    low,high=(0,15) if n=='mirror_top' else (1,16)
    elements=[cube([0,0,0],[1,16,2],'brass'),cube([15,0,0],[16,16,2],'brass'),cube([1,low,0],[15,high,.5],'oak'),cube([1,low,.55],[15,high,.7],'glass'),cube([1,15 if n=='mirror_top' else 0,0],[15,16 if n=='mirror_top' else 1,2],'brass')];model(n,elements);model(n+'_turned',[cube([0,0,0],[16,16,2],'oak')])
   elif n=='umbrella':
-   elements=[cube([3,0,3],[13,1,13],'brass')]+[cube([x,1,z],[x+1,13,z+1],'brass') for x in [3,12] for z in [3,12]]+[cube([3,13,3],[13,14,4],'brass'),cube([3,13,12],[13,14,13],'brass'),cube([4,8,4],[12,8.4,12],'slip')];model(n,elements);elements[-1]=cube([4,8,4],[12,8.4,12],'slip_written');model(n+'_written',elements)
+   # 0.4.840: two umbrellas stand in it, and the slip hangs folded over the rail on the side toward the hall. It had been an empty
+   # frame with a white card lying on the air half way up.
+   posts=[cube([x,1,z],[x+1,13,z+1],'brass') for x in [3,12] for z in [3,12]]
+   rails=[cube([3,13,3],[13,14,4],'brass'),cube([3,13,12],[13,14,13],'brass'),cube([3,13,4],[4,14,12],'brass'),cube([12,13,4],[13,14,12],'brass')]
+   def furled(x,z,top,cloth,handle):return [cube([x+.5,1,z+.5],[x+1.5,2.5,z+1.5],'metal'),cube([x,2.5,z],[x+2,top,z+2],(cloth,0,0)),cube([x+.5,top,z+.5],[x+1.5,top+1,z+1.5],'metal')]+handle
+   crook=[cube([7.5,12,9.5],[8.5,16,10.5],'boot'),cube([7.5,15,7.5],[8.5,16,9.5],'boot'),cube([7.5,13.5,7.5],[8.5,15,8.5],'boot')]
+   knob=[cube([9.5,11,5.5],[10.5,13.5,6.5],'boot'),cube([9,13.5,5],[11,15,7],'boot')]
+   elements=[cube([3,0,3],[13,1,13],'brass')]+posts+rails+furled(7,9,11,'umbrella_black',crook)+furled(9,5,10,'umbrella_red',knob)
+   slip=[cube([2.7,14.05,5],[4.3,14.3,11],'slip'),cube([4.05,10.5,5],[4.3,14.05,11],'slip')]
+   model(n,elements+slip+[cube([2.7,7.5,5],[2.95,14.05,11],'slip')]);model(n+'_written',elements+slip+[faced([2.7,7.5,5],[2.95,14.05,11],'slip',west=('slip_written',0,0))])
   elif n=='covered_mirror':model(n,[cube([0,0,.2],[16,16,2.2],'cream')])
   elif n=='radiator':model(n,[cube([x,1,0],[x+1.5,14,3],'metal') for x in [1,4,7,10,13]]+[cube([0,3,.5],[16,5,2.5],'metal'),cube([0,11,.5],[16,13,2.5],'metal')])
   elif n=='towel':model(n,[cube([2,0,2],[14,3,14],'cream'),cube([3,3.05,3],[13,4,13],'cream')])
@@ -125,7 +185,7 @@ def outputs():
    # 0.4.163 (owner: "other texture issue"): the last section of the white porch railing, by the steps: an end post and a
    # top rail reaching on into the next rail's post, as a fence joins, with the words carved along it. Below it stays open,
    # the gap a reader on the lawn looks through at the lit window.
-   def section(top):return [cube([11,0,6],[15,16,10],'rail'),cube([-6,12,7],[12,15,9],top)]
+   def section(top):return [cube([11,0,6],[15,16,10],'rail'),faced([-6,12,7],[12,15,9],'rail',north=top,south=top)]
    model(n,section('rail'),extra={'rail':RAIL});model(n+'_written',section('rail_written'),extra={'rail':RAIL})
   elif n=='swing':
    # 0.4.163 (owner: "swing textures are still disconnected"): two of these make one plank seat at sitting height, each

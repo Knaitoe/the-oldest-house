@@ -1,13 +1,58 @@
 {
   "variants": {
-    "type=bottom": {
-      "model": "the_oldest_house:block/read_shingle_slab"
-    },
-    "type=double": {
-      "model": "the_oldest_house:block/read_shingles"
-    },
-    "type=top": {
-      "model": "the_oldest_house:block/read_shingle_slab_top"
-    }
+    "type=bottom": [
+      {
+        "model": "the_oldest_house:block/read_shingle_slab",
+        "weight": 12
+      },
+      {
+        "model": "the_oldest_house:block/read_shingle_slab_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/read_shingle_slab_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/read_shingle_slab_3",
+        "weight": 1
+      }
+    ],
+    "type=double": [
+      {
+        "model": "the_oldest_house:block/read_shingles",
+        "weight": 12
+      },
+      {
+        "model": "the_oldest_house:block/read_shingles_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/read_shingles_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/read_shingles_3",
+        "weight": 1
+      }
+    ],
+    "type=top": [
+      {
+        "model": "the_oldest_house:block/read_shingle_slab_top",
+        "weight": 12
+      },
+      {
+        "model": "the_oldest_house:block/read_shingle_slab_top_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/read_shingle_slab_top_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/read_shingle_slab_top_3",
+        "weight": 1
+      }
+    ]
   }
 }

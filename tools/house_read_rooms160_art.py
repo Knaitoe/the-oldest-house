@@ -20,6 +20,9 @@ def _fill(mid,name,specks,count):
  im=Image.new('RGBA',(16,16),mid);d=ImageDraw.Draw(im);rng=_rng(name)
  for _ in range(count):d.point((rng.randrange(16),rng.randrange(16)),fill=rng.choice(specks))
  return im
+def belt(name,mid,dark,buckle):
+ """A coat's belt: plain cloth, and along the top edge the same with its buckle where the coat closes."""
+ im=_fill(mid,name,[dark],14);d=ImageDraw.Draw(im);d.line((0,0,8,0),fill=mid);d.line((3,0,5,0),fill=buckle);d.line((0,1,8,1),fill=dark);return im
 def tiles(out):
  out['tabletop']=_fill('#9c7a55','tabletop',['#8c6c4a','#ad8a63','#93724f'],60)
  d=ImageDraw.Draw(out['tabletop'])
@@ -61,11 +64,17 @@ def tiles(out):
  im=Image.new('RGBA',(16,16),(0,0,0,0));d=ImageDraw.Draw(im)
  for y in range(2,14):d.point((0,y),fill='#e5e2d7' if y%2 else '#cfc8b4');d.point((1,y),fill='#d9d3c2' if y%2 else (0,0,0,0))
  out['bath_rug_fringe']=im
- im=Image.new('RGBA',(16,16),'#f6efd2');d=ImageDraw.Draw(im)
- for x in [2,7,12]:d.ellipse((x-1,5,x+2,9),fill='#fffbe8',outline='#e8d9a2')
+ # 0.4.840: plain lit glass above for a lamp's one bulb; below, three round bulbs before their lit plate for the vanity's strip.
+ im=Image.new('RGBA',(16,16),'#fff8df');d=ImageDraw.Draw(im);d.rectangle((0,5,15,15),fill='#b9bec2');d.line((0,6,15,6),fill='#8d9296')
+ for x in [3,7,11]:d.rectangle((x,7,x+1,8),fill='#fffbe8')
  out['bulb']=im
  # Three coats that cannot be mistaken for one another: charcoal wool with lapels, a belted tan trench, a waxed olive
  # barn jacket with a corduroy collar.
+ # 0.4.840: the overcoat's and the barn jacket's cloth is the cloth of their fronts. The overcoat had hung with brown shoulders and
+ # sleeves round a charcoal front, the jacket with a pale body round an olive one. The hat on the scarf's hook keeps its brown felt.
+ out['wool']=_fill('#3f3f42','wool',['#36363a','#47474b','#323235'],40)
+ out['barn']=_fill('#5d6447','barn',['#535a3f','#676e51','#4c5239'],34)
+ out['felt']=_fill('#574f47','felt',['#4d463f','#61584f'],26)
  im=_fill('#3f3f42','wool_front',['#36363a','#47474b','#323235'],60);d=ImageDraw.Draw(im)
  d.polygon([(5,0),(8,6),(7,0)],fill='#2b2b2e');d.polygon([(11,0),(8,6),(9,0)],fill='#2b2b2e');d.line((8,6,8,15),fill='#2a2a2c')
  for y in [7,10,13]:d.point((6,y),fill='#1d1d1f');d.point((10,y),fill='#1d1d1f')
@@ -73,7 +82,9 @@ def tiles(out):
  im=_fill('#b39a6f','trench_front',['#a68e64','#c0a77c','#9d865d'],50);d=ImageDraw.Draw(im)
  d.polygon([(4,0),(8,5),(6,0)],fill='#8f7a55');d.polygon([(12,0),(8,5),(10,0)],fill='#8f7a55')
  for y in [5,8]:d.point((5,y),fill='#5d4a30');d.point((11,y),fill='#5d4a30');d.point((6,y),fill='#5d4a30');d.point((10,y),fill='#5d4a30')
- d.rectangle((0,9,15,10),fill='#8a7450');d.rectangle((7,9,9,10),fill='#d1c08f');d.point((8,9),fill='#6a5636');out['trench_front']=im
+ out['trench_front']=im
+ # 0.4.840: its belt with the buckle, for the band at the waist. A second one had been painted across the chest above it.
+ out['trench_belt']=belt('trench_belt','#93795a','#84694b','#5a4632')
  im=_fill('#5d6447','barn_front',['#535a3f','#676e51','#4c5239'],50);d=ImageDraw.Draw(im)
  d.rectangle((3,0,12,2),fill='#6b4a2e')
  for x in range(3,13,2):d.point((x,1),fill='#5a3d25')
@@ -87,11 +98,18 @@ def tiles(out):
  for y in [3,7,11]:d.line((0,y,15,y),fill='#c9b48a')
  out['scarf']=im
  im=_fill('#6f5a7a','cushion',['#655170','#7b6687','#5b4866'],50);d=ImageDraw.Draw(im);d.line((0,0,15,0),fill='#856f91');out['cushion']=im
+ # 0.4.840: a shade's sides are cut from the lower rows, a band at the top and a darker one at the foot, and its top from the plain ones.
  im=Image.new('RGBA',(16,16),'#e8dcc0');d=ImageDraw.Draw(im)
- for y in range(0,16,4):d.line((0,y,15,y),fill='#d8c9a6')
+ for y in (10,14):d.line((0,y,15,y),fill='#d8c9a6')
  d.line((0,15,15,15),fill='#bba985');out['lampshade']=im
- im=Image.new('RGBA',(16,16),'#7b3f36');d=ImageDraw.Draw(im);d.rectangle((0,0,15,15),outline='#3e2b26');d.rectangle((2,2,13,13),outline='#c79a5b')
- d.polygon([(8,4),(11,8),(8,12),(5,8)],outline='#d9c08a');d.point((8,8),fill='#2f4a5c');out['runner']=im
+ # 0.4.840: one runner from block to block. Its borders lie along the two long sides only, and a chain of lozenges runs down the
+ # middle, two to a block, joining at the block's edge. Each block had been a whole little rug with a border and a medallion.
+ im=Image.new('RGBA',(16,16),'#7b3f36');d=ImageDraw.Draw(im)
+ for x,tone in [(0,'#3e2b26'),(1,'#3e2b26'),(3,'#c79a5b'),(12,'#c79a5b'),(14,'#3e2b26'),(15,'#3e2b26')]:d.line((x,0,x,15),fill=tone)
+ for y in (0,8):
+  for k,x in enumerate((7,6,5,5,5,5,6,7)):d.point((x,y+k),fill='#a16a47');d.point((15-x,y+k),fill='#a16a47')
+  d.rectangle((7,y+3,8,y+4),fill='#2f4a5c')
+ out['runner']=im
  # Lightly frosted reception glass: the calendar behind it shows through.
  im=Image.new('RGBA',(16,16),(214,226,226,110));d=ImageDraw.Draw(im)
  for x,y in [(3,4),(9,2),(12,9),(5,12),(7,7)]:d.point((x,y),fill=(240,246,244,150))
@@ -114,7 +132,7 @@ def models(model,cube,faced):
  # The clock is as round as its picture: a square body would show black in the corners the picture leaves clear.
  clock=[]
  for top,bottom,first,last in [(0,1,5,11),(1,2,4,12),(2,4,2,14),(4,5,1,15),(5,11,0,16),(11,12,1,15),(12,14,2,14),(14,15,4,12),(15,16,5,11)]:
-  part={'from':[2+first*.75,14-bottom*.75,0],'to':[2+last*.75,14-top*.75,1.5],'faces':{side:{'texture':'#metal','uv':[0,0,2,2]} for side in ('east','west','up' if top<8 else 'down')}}
+  part=C([2+first*.75,14-bottom*.75,0],[2+last*.75,14-top*.75,1.5],'metal');part['faces']={side:part['faces'][side] for side in ('east','west','up' if top<8 else 'down')}
   part['faces']['south']={'texture':'#wallclock','uv':[first,top,last,bottom]};clock.append(part)
  clock[4]['faces'].pop('up');M('wall_clock',clock)
  M('outlet',[faced([6,3,0],[10,9,.4],'cream',south='outlet'),C([7,4,.4],[9,6,1.6],'rubber'),C([7.6,0,1],[8.4,4,1.6],'rubber')])
@@ -128,24 +146,27 @@ def models(model,cube,faced):
  M('toilet',[C([4,0,4],[12,5,13],'enamel'),C([3.5,5,4],[12.5,6.5,13.5],'enamel'),C([3,6,0],[13,15,4],'enamel'),C([3,15,0],[13,16,4.5],'enamel'),C([12,12,1],[14,13,2],'chrome')])
  bar=[C([2,11,0],[3,12,2],'chrome'),C([13,11,0],[14,12,2],'chrome'),C([2,12,1],[14,13,2],'chrome')]
  M('towel_bar',bar+[C([3,3,1.6],[13,12,2.6],'towel_blue')]);M('towel_bar_turned',bar)
- M('vanity_light',[faced([2,2,0],[14,5,2],'chrome',south='bulb',down='bulb')]);M('vanity_light_turned',[faced([2,2,0],[14,5,2],'chrome',south='enamel',down='enamel')])
+ M('vanity_light',[faced([2,2,0],[14,5,2],'chrome',south=('bulb',2,6),down=('bulb',2,7))]);M('vanity_light_turned',[faced([2,2,0],[14,5,2],'chrome',south='enamel',down='enamel')])
  # 0.4.167 (owner: "rug texture can be expanded too"): a woven bath rug, nearly two blocks long, with a border and fringe.
- M('bath_mat',[{'from':[-6,0,2],'to':[8,.5,14],'faces':{f:{'uv':[1,1,15,13],'texture':'#bath_rug'} for f in ['up','down','north','south','west','east']}},
-               {'from':[8,0,2],'to':[22,.5,14],'faces':{f:{'uv':[15,1,1,13],'texture':'#bath_rug'} for f in ['up','down','north','south','west','east']}},
-               {'from':[-7.5,0,3],'to':[-6,.25,13],'faces':{f:{'uv':[0,2,2,14],'texture':'#bath_rug_fringe'} for f in ['up','down','north','south','west','east']}},
-               {'from':[22,0,3],'to':[23.5,.25,13],'faces':{f:{'uv':[2,2,0,14],'texture':'#bath_rug_fringe'} for f in ['up','down','north','south','west','east']}}],'cutout')
+ # 0.4.840: its edges are the border's outer row, and the fringe's its first; the whole rug had been squeezed onto them.
+ def mat(x0,x1,high,z0,z1,name,uv):
+  first,top,foot=min(uv[0],uv[2]),uv[1],uv[3];whole={'uv':uv,'texture':'#'+name};long={'uv':[first,top,max(uv[0],uv[2]),top+high],'texture':'#'+name}
+  end={'uv':[first,top,first+high,foot],'rotation':90,'texture':'#'+name}
+  return {'from':[x0,0,z0],'to':[x1,high,z1],'faces':{'up':whole,'down':whole,'north':long,'south':long,'west':end,'east':end}}
+ M('bath_mat',[mat(-6,8,.5,2,14,'bath_rug',[1,1,15,13]),mat(8,22,.5,2,14,'bath_rug',[15,1,1,13]),mat(-7.5,-6,.25,3,13,'bath_rug_fringe',[0,2,1.5,12]),mat(22,23.5,.25,3,13,'bath_rug_fringe',[1.5,2,0,12])],'cutout')
  hook=[C([7,26,0],[9,27,3],'brass'),C([7,27,2],[9,29,3],'brass')]
  M('empty_hanger',hook+[C([3,24,1.5],[13,25,3.5],'oak'),C([7.5,25,2.1],[8.5,26.9,2.9],'metal')])
- M('scarf_hook',hook+[C([5,6,2],[8,26.5,3.5],'scarf'),C([8,10,2.2],[11,26.5,3.6],'scarf'),C([4,26.8,1],[12,29.6,7],'wool'),C([3,26.2,0.5],[13,26.8,7.5],'wool')])
+ # 0.4.840: each end of the scarf in two lengths, so that its stripes are a pixel wide and the two ends' are not in step.
+ M('scarf_hook',hook+[C([5,16,2],[8,26.5,3.5],('scarf',4,1)),C([5,6,2],[8,16,3.5],('scarf',7,4)),C([8,18,2.2],[11,26.5,3.6],('scarf',9,3)),C([8,10,2.2],[11,18,3.6],('scarf',12,4)),C([4,26.8,1],[12,29.6,7],'felt'),C([3,26.2,0.5],[13,26.8,7.5],'felt')])
  M('bench',[C([0,6,3],[16,8,13],'oak'),C([0,8,3.5],[16,9.5,12.5],'cushion'),C([1,0,4],[3,6,12],'oak'),C([13,0,4],[15,6,12],'oak')])
- pendant=lambda lit:[C([7.5,9,7.5],[8.5,16,8.5],'rubber'),C([4,3,4],[12,9,12],'lampshade'),C([6.5,2,6.5],[9.5,3,9.5],'bulb' if lit else 'enamel')]
+ pendant=lambda lit:[C([7.5,9,7.5],[8.5,16,8.5],'rubber'),faced([4,3,4],[12,9,12],'lampshade',up=('lampshade',0,0),down=('lampshade',0,0)),C([6.5,2,6.5],[9.5,3,9.5],'bulb' if lit else 'enamel')]
  M('pendant',pendant(True));M('pendant_turned',pendant(False))
- M('runner',[C([0,0,1],[16,.4,15],'runner')])
+ M('runner',[faced([1,0,0],[15,.4,16],'runner',west=('runner',1,0,1.4,16),east=('runner',1,0,1.4,16))])
  M('side_table',[C([1,14,1],[15,16,15],'tabletop'),C([2,0,2],[4,14,4],'oak'),C([12,0,2],[14,14,4],'oak'),C([2,0,12],[4,14,14],'oak'),C([12,0,12],[14,14,14],'oak'),C([4,5,3],[12,6,13],'oak')])
  sconce=lambda lit:[C([6,4,0],[10,6,2],'metal'),C([7,6,1],[9,7,4],'metal'),C([5.5,7,2],[10.5,12,7],'lamp_glass' if lit else 'glass'),C([5,12,1.5],[11,13,7.5],'metal')]
  M('porch_light',sconce(True));M('porch_light_turned',sconce(False))
  M('chair',[C([3,8,3],[13,10,13],'oak'),C([3,0,3],[5,8,5],'oak'),C([11,0,3],[13,8,5],'oak'),C([3,0,11],[5,8,13],'oak'),C([11,0,11],[13,8,13],'oak'),C([3,10,11],[13,21,13],'oak')])
- lamp=lambda lit:[C([5,0,5],[11,1,11],'brass'),C([7.5,1,7.5],[8.5,7.5,8.5],'brass'),C([4,8,4],[12,14,12],'lampshade'),C([7,7,7],[9,8,9],'bulb' if lit else 'enamel')]
+ lamp=lambda lit:[C([5,0,5],[11,1,11],'brass'),C([7.5,1,7.5],[8.5,7.5,8.5],'brass'),faced([4,8,4],[12,14,12],'lampshade',up=('lampshade',0,0),down=('lampshade',0,0)),C([7,7,7],[9,8,9],'bulb' if lit else 'enamel')]
  M('lamp',lamp(True));M('lamp_turned',lamp(False))
  lantern=lambda lit:[C([7.5,12,7.5],[8.5,16,8.5],'metal'),C([5,10,5],[11,12,11],'metal'),C([5.5,3,5.5],[10.5,10,10.5],'lamp_glass' if lit else 'glass'),C([5,2,5],[11,3,11],'metal')]
  M('deck_lantern',lantern(True));M('deck_lantern_turned',lantern(False))
@@ -208,7 +229,8 @@ BODY=_faces(0,0,8.7,13,4.7);ARM=_faces(28,0,4.7,12.5,5);SLIM_ARM=_faces(28,0,3.7
 LEG=_faces(0,18,4.7,4.5,5)
 def worn():
  sheets={}
- palettes={'wool':('#4b4743','#38352f','#5f5a53','wool'),'trench':('#b9a07a','#93795a','#d4bd94','twill'),'barn':('#6f7b5c','#4f5a41','#8b9677','canvas')}
+ # 0.4.840: the overcoat and the barn jacket are worn in the cloth they hang in; they had turned brown and pale on the shoulders.
+ palettes={'wool':('#3f3f42','#313134','#4c4c51','wool'),'trench':('#b9a07a','#93795a','#d4bd94','twill'),'barn':('#5d6447','#4c5239','#6f7658','canvas')}
  for kind,(mid,dark,light,weave) in palettes.items():
   im=Image.new('RGBA',(64,32),(0,0,0,0));d=ImageDraw.Draw(im);rng=_rng('worn_'+kind)
   boxes=[BODY,ARM,SLIM_ARM]+([COLLAR] if kind=='barn' else [HEM])+([BELT] if kind=='trench' else [])
@@ -219,11 +241,11 @@ def worn():
    # A single-breasted charcoal overcoat: notched lapels, a hidden placket, flap pockets low, a back vent in the hem.
    for i in range(4):d.point((cx-1-i,fy0+i),fill=light);d.point((cx+1+i,fy0+i),fill=light)
    d.line((cx,fy0+4,cx,fy1),fill=dark);d.line((cx,hy0,cx,hy1),fill=dark)
-   for y in (fy0+6,fy0+9):d.point((cx+1,y),fill='#24221f')
+   for y in (fy0+6,fy0+9):d.point((cx+1,y),fill='#1d1d1f')
    d.line((fx0+1,fy1-2,fx0+3,fy1-2),fill=dark);d.line((fx1-3,fy1-2,fx1-1,fy1-2),fill=dark)
    d.line(((kx0+kx1)//2,ky0,(kx0+kx1)//2,ky1),fill=dark);d.line((bx0+1,by0+1,bx1-1,by0+1),fill=dark)
-   d.line((hx0,hy1,hx1,hy1),fill='#2e2b28');d.line((kx0,ky1,kx1,ky1),fill='#2e2b28')
-   cuff='#3e3a35'
+   d.line((hx0,hy1,hx1,hy1),fill='#28282b');d.line((kx0,ky1,kx1,ky1),fill='#28282b')
+   cuff='#343437'
   elif kind=='trench':
    # A tan double-breasted trench: wide lapels, two rows of buttons, a storm flap at the chest and a back yoke.
    for i in range(5):d.point((cx-1-i,fy0+i),fill=light);d.point((cx+1+i,fy0+i),fill=light)
@@ -242,8 +264,8 @@ def worn():
    # An olive barn jacket: snap placket, two patch pockets with flaps, a brown corduroy collar and cuffs.
    d.line((cx,fy0,cx,fy1),fill=dark)
    for y in range(fy0+1,fy1,3):d.point((cx+1,y),fill='#b49a5a')
-   for x0 in (fx0+1,fx1-3):d.rectangle((x0,fy1-5,x0+2,fy1-1),outline=dark);d.line((x0,fy1-5,x0+2,fy1-5),fill='#3f4834')
-   d.line(((bx0+bx1)//2,by0,(bx0+bx1)//2,by1),fill=dark);d.line((fx0,fy1,fx1,fy1),fill='#3f4834');d.line((bx0,by1,bx1,by1),fill='#3f4834')
+   for x0 in (fx0+1,fx1-3):d.rectangle((x0,fy1-5,x0+2,fy1-1),outline=dark);d.line((x0,fy1-5,x0+2,fy1-5),fill='#42482f')
+   d.line(((bx0+bx1)//2,by0,(bx0+bx1)//2,by1),fill=dark);d.line((fx0,fy1,fx1,fy1),fill='#42482f');d.line((bx0,by1,bx1,by1),fill='#42482f')
    for name,(x0,y0,x1,y1) in COLLAR.items():
     d.rectangle((x0,y0,x1,y1),fill='#6e4c31')
     for x in range(x0,x1+1,2):d.line((x,y0,x,y1),fill='#5a3d27')

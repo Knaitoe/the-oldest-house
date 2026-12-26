@@ -92,7 +92,8 @@ def models(model,cube,faced):
  # air half a block above the lower tread. They now stand wholly on the upper tread, a little shorter.
  shoes=[]
  for x in (3,9):
-  shoes+=[C([x,0,.5],[x+4,1,8],'shoe_sole'),faced([x+.25,1,3.5],[x+3.75,3.5,8],'shoe',up='shoe_sole'),C([x+.5,1,1],[x+3.5,2.2,3.5],'shoe')]
+  # 0.4.840: a cream lace over each instep and the rubber band across the toe, each from its own place in the picture.
+  shoes+=[C([x,0,.5],[x+4,1,8],'shoe_sole'),faced([x+.25,1,3.5],[x+3.75,3.5,8],('shoe',1,8),up='shoe_sole'),faced([x+.5,1,1],[x+3.5,2.2,3.5],('shoe',1,8),up=('shoe',6,4),north=('shoe',1,14))]
  M('shoes',shoes)
  M('milk',[faced([6,0,6],[10,6.5,10],'milk',up='milk_top',down='milk_top')])
  # 0.4.769: the den, folded blanket on the dirt with its edge rolled up round three sides, the bowl beside it.
@@ -106,4 +107,4 @@ def models(model,cube,faced):
   C([9.3,2.6,5.6],[10.1,2.8,6.6],'butter'),C([4.5,.6,9.5],[9.5,1.2,12],'peas')]+fork)
  M('supper_written',[plate,faced([4,.6,5],[6.2,2.6,9],'meatloaf',up='meatloaf_top'),C([8.3,.6,5],[10.2,1.1,7.5],'mash'),C([5,.6,10],[7,1.1,11.5],'peas')]+fork)
  M('supper_turned',[faced([2.5,0,2.5],[13.5,.6,13.5],'china',up='china_eaten'),C([5,.6,7.7],[11.5,.9,8.3],'metal'),C([3.5,.6,7.5],[5,.9,8.5],'metal')])
- M('ball',[C([6,0,6],[10,4,10],'ball')])
+ M('ball',[faced([6,0,6],[10,4,10],('ball',6,6),up=('ball',0,1),down=('ball',0,1))])

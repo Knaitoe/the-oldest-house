@@ -91,6 +91,9 @@ def tiles(out):
  im=Image.new('RGBA',(16,16),'#b8a260');d=ImageDraw.Draw(im);rng=_rng('tag')
  for _ in range(30):d.point((rng.randrange(16),rng.randrange(16)),fill=rng.choice(['#9c8749','#d1bd7d','#a89252']))
  for x in range(3,13):d.point((x,7+(x%2)),fill='#7b6a37')
+ # 0.4.840: the tag is two and a half pixels wide and shows only this corner: worn brass and one scratch through the name. The row of dots
+ # had turned into a checkerboard on it.
+ d.rectangle((3,6,5,8),fill='#b8a260');d.line((3,6,5,6),fill='#d1bd7d');d.line((3,7,4,7),fill='#7b6a37')
  out['hall_tag']=im
  # A small red rubber ball, scuffed.
  im=Image.new('RGBA',(16,16),'#b8322b');d=ImageDraw.Draw(im);rng=_rng('ball')

@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/read_lot_wall"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/read_lot_wall",
+        "weight": 12
+      },
+      {
+        "model": "the_oldest_house:block/read_lot_wall_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/read_lot_wall_2",
+        "weight": 1
+      }
+    ]
   }
 }

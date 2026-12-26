@@ -6,17 +6,10 @@ EXTRA_PARTS=['clock_base','clock_face','bell','calendar','reception','crt','cool
 # 6, 7, 8, 14 brushed dry; 9, 10, 11, 15 washed and barbered.
 ROUTINE_PAIRS=[(0,12),(1,2),(3,13),(4,5),(6,14),(7,8),(9,15),(10,11)]
 def tiles(out):
- palettes={'panels':('#947457','#66533f','#b39a72'),'tile':('#9fae9a','#718575','#c9cfb5'),'pavilion':('#746b54','#514f42','#998c6c'),'porcelain':('#dbd8c2','#aaa98f','#f1ead5'),'paper':('#d5ccb2','#a99e82','#ede3c8'),'denim':('#526f80','#354e60','#8198a3'),'rubber':('#414645','#262c2b','#666c65'),'amber':('#ac8046','#725837','#cfaa62'),'sage':('#859683','#546e62','#b0bda2'),'rose':('#a77f7b','#795c61','#d0b1a0'),'label':('#cec8ac','#99957f','#e7dfc4')}
+ palettes={'porcelain':('#dbd8c2','#aaa98f','#f1ead5'),'paper':('#d5ccb2','#a99e82','#ede3c8'),'denim':('#526f80','#354e60','#8198a3'),'rubber':('#414645','#262c2b','#666c65'),'amber':('#ac8046','#725837','#cfaa62'),'sage':('#859683','#546e62','#b0bda2'),'rose':('#a77f7b','#795c61','#d0b1a0'),'label':('#cec8ac','#99957f','#e7dfc4')}
  for name,(mid,dark,light) in palettes.items():
   im=Image.new('RGBA',(16,16),mid);d=ImageDraw.Draw(im)
-  if name in ['panels','pavilion']:
-   for x in [0,7,15]:d.line((x,0,x,15),fill=dark);d.line((min(15,x+1),0,min(15,x+1),15),fill=light)
-   for x,y,length in [(3,2,5),(11,6,4),(4,11,3)]:d.line((x,y,x,y+length),fill=dark)
-   if name=='panels':d.line((0,12,15,12),fill=dark);d.line((0,13,15,13),fill=light)
-  elif name=='tile':
-   d.line((0,0,15,0),fill=dark);d.line((0,0,0,15),fill=dark);d.line((8,0,8,15),fill=dark);d.line((0,8,15,8),fill=dark)
-   for x,y in [(2,2),(10,10)]:d.line((x,y,x+3,y),fill=light)
-  elif name=='paper':
+  if name=='paper':
    for y,length in [(3,11),(5,10),(7,12),(10,8),(12,11)]:d.line((2,y,length,y),fill=dark)
    d.line((2,1,13,1),fill=dark)
   elif name in ['denim','sage','rose']:
@@ -26,6 +19,12 @@ def tiles(out):
   else:
    d.line((1,1,14,1),fill=light);d.line((1,2,1,13),fill=light);d.line((2,14,14,14),fill=dark)
   out[name]=im
+ # 0.4.840: the rowboat's canvas cover, drawn over her ridge pole and laced down along both sides. It had been the dotted cloth of a wash bag.
+ im=Image.new('RGBA',(16,16),'#859683');d=ImageDraw.Draw(im)
+ for y,c in ((0,'#728371'),(5,'#91a28e'),(6,'#7b8c79'),(11,'#728371')):d.line((0,y,15,y),fill=c)
+ for x in (3,11):
+  for y,step in ((0,1),(11,-1)):d.line((x,y+step,x,y+3*step),fill='#7b8c79');d.line((x+1,y+step,x+1,y+2*step),fill='#8d9e8a');d.point((x,y),fill='#c5bc9c')
+ out['boat_cover']=im
  face=Image.new('RGBA',(16,16),'#c9c0a3');d=ImageDraw.Draw(face);d.rectangle((0,0,15,15),outline='#6e5b42');d.rectangle((2,2,13,13),outline='#91815e')
  for x,y in [(8,3),(12,8),(8,12),(3,8)]:d.point((x,y),fill='#484c40')
  d.line((8,8,8,4),fill='#44483d');d.line((8,8,11,10),fill='#44483d');out['clockface']=face
@@ -126,7 +125,15 @@ def models(out,model,cube):
  # 0.4.828: the string is stapled to the beam over it; it had hung a finger's breadth under it, on nothing.
  M('string_light',[C([0,14,7],[16,14.4,8],'rubber'),C([7,11,7],[9,13.9,9],'cream')]+[C([x,14.4,7.2],[x+.5,16,7.8],'rubber') for x in [.5,15]])
  # 0.4.828: the boat lies in the water and is made fast to the dock. It had floated a hand's breadth over the lake.
- M('rowboat',[C([-12,-4,3],[28,-2,13],'oak'),C([-14,-2,1],[-12,2,15],'oak'),C([28,-2,1],[30,2,15],'oak'),C([-12,-2,0],[28,2,2],'oak'),C([-12,-2,14],[28,2,16],'oak'),C([-11.9,-1.95,2.1],[27.9,1.5,13.9],'sage'),C([-16,-.6,7.6],[-14,-.1,8.4],'rubber')])
+ # 0.4.840: her planks run from end to end, in lengths of a block or less, each showing its own share of the grain. The whole
+ # picture had been drawn out over forty pixels.
+ def planks(a,b,t,*cuts):
+  ends=[a[0],*cuts,b[0]];out=[C([x,*a[1:]],[to,*b[1:]],t) for x,to in zip(ends,ends[1:])]
+  for piece in out[:-1]:piece['faces'].pop('east')
+  for piece in out[1:]:piece['faces'].pop('west')
+  return out
+ M('rowboat',planks([-12,-4,3],[28,-2,13],'oak',0,16)+[C([-14,-2,1],[-12,2,15],'oak'),C([28,-2,1],[30,2,15],'oak')]+planks([-12,-2,0],[28,2,2],'oak',0,16)+planks([-12,-2,14],[28,2,16],'oak',0,16)
+  +planks([-11.9,-1.95,2.1],[27.9,1.5,13.9],('boat_cover',None,0),0,12,24)+[C([-16,-.6,7.6],[-14,-.1,8.4],'rubber')])
  M('ashtray',[C([4,0,4],[12,.5,12],'glass'),C([4,.5,4],[12,1.4,5],'glass'),C([4,.5,11],[12,1.4,12],'glass'),C([4,.5,5],[5,1.4,11],'glass'),C([11,.5,5],[12,1.4,11],'glass'),C([6,.5,7],[9.5,.95,7.6],'cream')])
  M('bottle',[C([6,0,6],[10,7,10],'glass'),C([7,7.05,7],[9,10,9],'amber'),C([6.5,2,10.05],[9.5,5,10.2],'label')])
  # Worn glasses and the bottle keep their authored cuboids; everything held in the hand is a flat sprite (0.4.160).

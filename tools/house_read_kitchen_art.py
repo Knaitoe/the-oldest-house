@@ -51,8 +51,10 @@ def tiles(out):
         d.rectangle((0, 0, 15, 15), outline='#b03a2e')
         cx, cy, r = (8, 6, 3) if not written else (4, 4, 2)
         for a in range(0, 360, 45):
-            x = cx + round(math.cos(math.radians(a)) * (r + 2))
-            y = cy + round(math.sin(math.radians(a)) * (r + 2))
+            # 0.4.840: the small sun beside the writing keeps its rays off the tin's rim and off the words.
+            out_to = r + 2 if a % 90 or not written else r + 1
+            x = cx + round(math.cos(math.radians(a)) * out_to)
+            y = cy + round(math.sin(math.radians(a)) * out_to)
             d.point((x, y), fill='#d89a2c')
         d.ellipse((cx - r, cy - r, cx + r, cy + r), fill='#e8b63c', outline='#c98a22')
         if not written:
@@ -65,7 +67,7 @@ def tiles(out):
                 for x in range(x0, x1 + 1):
                     if (x * 5 + y) % 4:
                         d.point((x, y), fill='#4a3d33')
-            for y, (x0, x1) in zip((3, 5), ((8, 13), (8, 12))):
+            for y, (x0, x1) in zip((3, 5), ((9, 13), (9, 12))):
                 for x in range(x0, x1 + 1):
                     if (x * 3 + y) % 5:
                         d.point((x, y), fill='#4a3d33')
@@ -150,8 +152,9 @@ def models(model, cube, faced):
         'north': {'uv': [.5, 0, 15.5, .25], 'texture': '#sheet_edge'}, 'south': {'uv': [.5, 0, 15.5, .25], 'texture': '#sheet_edge'},
         'east': {'uv': [.5, 0, 15.5, .25], 'texture': '#sheet_edge'}, 'west': {'uv': [.5, 0, 15.5, .25], 'texture': '#sheet_edge'}}}])
     M('sheet_turned', [])
-    M('fridge', [faced([1, 0, 1], [15, 16, 15], 'fridge_side', south='fridge_front'), C([12, 4, 15], [13, 12, 15.8], 'chrome')])
-    M('fridge_top', [faced([1, 0, 1], [15, 14.5, 15], 'fridge_side', south='fridge_top_front'), C([12, 1.5, 15], [13, 8, 15.8], 'chrome')])
+    # 0.4.840: the handles one pixel nearer the door's edge, clear of the drawings, which now lie on the door at their own size.
+    M('fridge', [faced([1, 0, 1], [15, 16, 15], 'fridge_side', south='fridge_front'), C([13, 4, 15], [14, 12, 15.8], 'chrome')])
+    M('fridge_top', [faced([1, 0, 1], [15, 14.5, 15], 'fridge_side', south='fridge_top_front'), C([13, 1.5, 15], [14, 8, 15.8], 'chrome')])
     radio = lambda front: [faced([3, 0, 5], [13, 6, 11], 'radio_side', south=front), C([5, 6, 7.5], [11, 7, 8.5], 'radio_side')]
     M('radio', radio('radio_front'))
     M('radio_turned', radio('radio_front_off'))

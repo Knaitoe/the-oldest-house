@@ -12,7 +12,7 @@ three everyday outfits, each on a wooden hanger on a brass rail along the back w
 tee with a faded print over jeans worn through at one knee, a mustard crop top over frayed cut-offs, and a white ribbed tank top
 over grey drawstring shorts. Worn, the top follows the body and arms and the bottoms each leg (64x32 sheets, HouseReadClothes).
 """
-from PIL import Image, ImageDraw
+from PIL import Image, ImageColor, ImageDraw
 import house_read_rooms160_art as rooms160
 
 COATS = ['ringmaster', 'pea_coat', 'chore_coat', 'swing_coat', 'collared_coat', 'rain_mac', 'patched_jacket', 'duffel', 'long_cardigan']
@@ -39,6 +39,7 @@ CLOTH = {
 }
 GOLD, BRASS, HORN, INK, FLEECE = '#caa24c', '#a88a49', '#d8c9a3', '#33489a', '#dcd3c1'
 LOWER = ('#7c8694', '#626b78', '#97a0ad')  # the cardigan's second yarn
+BELTS = {'collared_coat': ('#5e5248', '#50453c', '#9c8d72'), 'rain_mac': ('#a3842a', '#8e7222', '#e6d9b0')}  # a belt, its shade and its buckle
 # The outfits' cloth (mid, dark, light): each top, then its bottoms.
 TEE, JEANS = ('#4a4d52', '#3a3c40', '#5d6066'), ('#4d6a8f', '#3c5575', '#6683a8')
 CROP, CUTOFFS = ('#c79a3c', '#a67e2c', '#ddb65f'), ('#7d97b5', '#6580a0', '#9cb2cb')
@@ -56,8 +57,14 @@ def _jersey(d, box, mid, dark, light, rng, rib=False):
                 elif not rib and rng.random() < .14: d.point((x, y), fill=light if rng.random() < .5 else dark)
 
 
+def _between(a, b):
+    """The tone half way between two."""
+    return tuple((x + y) // 2 for x, y in zip(ImageColor.getrgb(a), ImageColor.getrgb(b)))
+
+
 def _speck(im, name, mid, dark, light, count=50):
-    d = ImageDraw.Draw(im); rng = rooms160._rng(name)
+    # 0.4.840: half as strong as the garment's own dark and light, now that a speck is a whole pixel on a sleeve or a boot.
+    d = ImageDraw.Draw(im); rng = rooms160._rng(name); dark, light = _between(mid, dark), _between(mid, light)
     for _ in range(count): d.point((rng.randrange(16), rng.randrange(16)), fill=dark if rng.randrange(2) else light)
     return d
 
@@ -71,8 +78,10 @@ def tiles(out):
             for x in range(0, 16, 2): d.line((x, 0, x, 15), fill=dark)
             for y in range(1, 16, 3): d.point(((y * 5) % 16, y), fill=light)
         elif weave == 'twill':
-            for i in range(-16, 16, 3): d.line((i, 15, i + 15, 0), fill=dark)
+            for i in range(-16, 16, 3): d.line((i, 15, i + 15, 0), fill=_between(mid, dark))
         out[n] = im
+    # 0.4.840: the galoshes' rolled rim, its shadow under it.
+    d = ImageDraw.Draw(out['galoshes']); d.line((0, 0, 15, 0), fill=CLOTH['galoshes'][2]); d.line((0, 1, 15, 1), fill=CLOTH['galoshes'][1])
     # The fronts.
     im = out['ringmaster'].copy(); d = ImageDraw.Draw(im)
     d.polygon([(4, 0), (8, 7), (6, 0)], fill='#1d1615'); d.polygon([(12, 0), (8, 7), (10, 0)], fill='#1d1615')
@@ -95,11 +104,13 @@ def tiles(out):
     im = out['collared_coat'].copy(); d = ImageDraw.Draw(im)
     d.line((8, 0, 8, 15), fill='#54493f')
     for y in (4, 8): d.point((9, y), fill='#3a322b')
-    d.rectangle((0, 9, 15, 10), fill='#5e5248'); d.rectangle((7, 9, 9, 10), fill='#9c8d72'); out['collared_coat_front'] = im
+    out['collared_coat_front'] = im
     im = out['rain_mac'].copy(); d = ImageDraw.Draw(im)
     d.line((7, 0, 7, 15), fill='#9a7c24')
     for y in (3, 6): d.rectangle((8, y, 9, y), fill='#3d3a35'); d.line((6, y, 8, y), fill='#3d3a35')
-    d.rectangle((0, 9, 15, 10), fill='#a3842a'); d.rectangle((7, 9, 9, 10), fill='#e6d9b0'); out['rain_mac_front'] = im
+    out['rain_mac_front'] = im
+    # 0.4.840: the belt and its buckle lie round the waist, where these two are gathered; they had been painted across the chest above it.
+    for n, (belt, shade, buckle) in BELTS.items(): out[n + '_belt'] = rooms160.belt(n + '_belt', belt, shade, buckle)
     im = out['patched_jacket'].copy(); d = ImageDraw.Draw(im)
     d.line((8, 0, 8, 15), fill='#3a4c66')
     for x, y, c in ((3, 3, '#b8483c'), (11, 2, '#d8b84a'), (4, 9, '#5e8c56'), (11, 10, '#e6e0cf'), (7, 13, '#7c4f86')):
@@ -142,7 +153,7 @@ def outfit_tiles(out):
         mid, dark, light = cloth
         im = Image.new('RGBA', (16, 16), mid); d = _speck(im, 'outfit_' + name, mid, dark, light, count)
         if name in ('jeans', 'cutoffs'):
-            for i in range(-16, 16, 3): d.line((i, 15, i + 15, 0), fill=dark)
+            for i in range(-16, 16, 3): d.line((i, 15, i + 15, 0), fill=_between(mid, dark))
         elif name == 'tank_shorts':
             for x in range(0, 16, 2): d.line((x, 0, x, 15), fill=dark)
         out[name] = im
@@ -151,30 +162,33 @@ def outfit_tiles(out):
     d.line((5, 0, 10, 0), fill=TEE[1]); d.line((6, 1, 9, 1), fill=TEE[1])
     d.ellipse((5, 5, 10, 10), outline=PRINT); d.line((6, 8, 9, 8), fill=RUST); d.point((7, 6), fill=RUST); d.point((8, 7), fill=PRINT)
     out['tee_jeans_front'] = im
-    # The jeans: a fly seam, pocket stitching, and one knee worn through to the threads.
-    im = out['jeans'].copy(); d = ImageDraw.Draw(im)
-    d.line((8, 0, 8, 4), fill=JEANS[1]); d.line((1, 1, 4, 3), fill='#c79b56'); d.line((14, 1, 11, 3), fill='#c79b56')
-    d.line((7, 4, 7, 15), fill=JEANS[1]); d.line((8, 4, 8, 15), fill=JEANS[2])
-    for x in range(2, 6): d.point((x, 9), fill=THREAD); d.point((x, 10), fill=THREAD if x % 2 else JEANS[2])
+    # 0.4.840: the outfits' fronts are drawn for the size of the garment, sixteen pixels to a block, and each piece of it (the waistband,
+    # a leg) shows its own part. The whole picture had been squeezed onto every one of them.
+    # The jeans: a waistband with its button; a leg below it on each side, the pocket's stitching running out to the side seam, and
+    # one knee worn through to the threads.
+    im = out['jeans'].copy(); d = ImageDraw.Draw(im); stitch, worn_thread = _between('#c79b56', '#97855f'), _between(THREAD, JEANS[2])
+    d.line((0, 0, 15, 0), fill=JEANS[2]); d.point((7, 0), fill=BUTTON)
+    for x, y in ((3, 1), (2, 2), (1, 2), (12, 1), (13, 2), (14, 2)): d.point((x, y), fill=stitch)
+    d.line((2, 8, 3, 8), fill=JEANS[2]); d.line((2, 9, 4, 9), fill=worn_thread); d.line((2, 10, 3, 10), fill=worn_thread); d.point((4, 10), fill=JEANS[2])
     out['jeans_front'] = im
-    im = out['crop_shorts'].copy(); d = ImageDraw.Draw(im); d.line((5, 0, 10, 0), fill=CROP[1]); d.line((0, 15, 15, 15), fill=CROP[1]); out['crop_front'] = im
+    # The crop top: its neckline, and its hem in the sixth row.
+    im = out['crop_shorts'].copy(); d = ImageDraw.Draw(im); d.line((2, 0, 5, 0), fill=CROP[1]); d.line((0, 5, 15, 5), fill=CROP[1]); out['crop_front'] = im
     # The cut-offs: a button at the waist, and the hem frayed into loose threads.
     im = out['cutoffs'].copy(); d = ImageDraw.Draw(im)
-    d.point((8, 1), fill=BUTTON); d.line((8, 2, 8, 6), fill=CUTOFFS[1]); d.line((7, 6, 7, 13), fill=CUTOFFS[1])
-    for x in range(16): d.point((x, 14), fill=THREAD if x % 2 else CUTOFFS[2]); d.point((x, 15), fill=THREAD if x % 3 == 0 else CUTOFFS[0])
+    d.line((0, 0, 15, 0), fill=CUTOFFS[2]); d.point((7, 0), fill=BUTTON); d.line((0, 14, 15, 14), fill=CUTOFFS[2])
+    for x in range(16): d.point((x, 15), fill=_between(THREAD, CUTOFFS[2]) if x % 2 else CUTOFFS[0])
     out['cutoffs_front'] = im
-    im = out['tank_shorts'].copy(); d = ImageDraw.Draw(im); d.arc((4, -4, 11, 4), 0, 180, fill=TANK[1]); out['tank_front'] = im
-    # The drawstring shorts: a waistband with its cord tied in a bow.
-    im = out['jersey'].copy(); d = ImageDraw.Draw(im)
-    d.rectangle((0, 0, 15, 2), fill=JERSEY[1]); d.point((7, 2), fill='#e9e6dc'); d.point((9, 2), fill='#e9e6dc'); d.line((7, 3, 6, 6), fill='#e9e6dc'); d.line((9, 3, 10, 6), fill='#e9e6dc')
-    d.line((7, 6, 7, 15), fill=JERSEY[1])
+    im = out['tank_shorts'].copy(); d = ImageDraw.Draw(im); d.line((0, 0, 15, 0), fill=_between(TANK[1], '#a8a292')); out['tank_front'] = im
+    # The drawstring shorts: a waistband in the first rows with its cord knotted, and the cord's two ends hanging before the legs.
+    im = out['jersey'].copy(); d = ImageDraw.Draw(im); cord = '#d6d3ca'
+    d.rectangle((0, 0, 15, 2), fill=JERSEY[1]); d.point((7, 1), fill=cord); d.line((7, 3, 7, 4), fill=cord); d.line((8, 3, 8, 5), fill=cord)
     out['jersey_front'] = im
 
 
 def models(model, cube, faced):
     """Each coat on the hall's brass hook, cut to its shape, with only the hook left once it is taken; each pair of boots on
     the mat, with the mat's rubber square left once they are worn."""
-    frame = [cube([7, 28, 0], [9, 29, 3], 'brass'), cube([7, 29, 2], [9, 31, 3], 'brass'), cube([3, 26, 1.5], [13, 27, 3.5], 'oak')]
+    frame = [cube([7, 28, 0], [9, 29, 3], 'brass'), cube([7, 29, 2], [9, 31, 3], 'brass'), cube([7.5, 27, 2.1], [8.5, 28, 2.9], 'metal'), cube([3, 26, 1.5], [13, 27, 3.5], 'oak')]
     tops = {'ringmaster': 12, 'pea_coat': 13, 'chore_coat': 11, 'swing_coat': 4, 'collared_coat': 6, 'rain_mac': 4, 'patched_jacket': 14, 'duffel': 3, 'long_cardigan': 1}
     for n in COATS:
         top = tops[n]; front = n + '_front'; cut = CUT[n]
@@ -184,25 +198,34 @@ def models(model, cube, faced):
             garment += [faced([4, 12, 2.2], [12, 25, 6.8], n, south=front), cube([4.2, 2, 2.4], [7.6, 12, 5.2], n), cube([8.4, 2, 2.4], [11.8, 12, 5.2], n),
                         cube([3.4, 25.4, 2.5], [12.6, 26.6, 6.6], 'wardrobe_braid')]
         elif n == 'swing_coat':
-            # The bodice, then the skirt flaring out wider than the shoulders.
-            garment += [faced([4, 13, 2.2], [12, 25, 6.8], n, south=front), faced([2.6, top, 1.6], [13.4, 13.2, 7.4], n, south=front), cube([4.5, 25.5, 1.8], [11.5, 26.8, 6], n)]
+            # The bodice, then the skirt flaring out wider than the shoulders. 0.4.840: the skirt shows the front from under the lapels down; they had come again at the waist.
+            garment += [faced([4, 13, 2.2], [12, 25, 6.8], n, south=front), faced([2.6, top, 1.6], [13.4, 13.2, 7.4], n, south=(front, 0, 5, 16, 16)), cube([4.5, 25.5, 1.8], [11.5, 26.8, 6], n)]
         elif n == 'long_cardigan':
             # Knitted to the shins: the first yarn to the hip, then the other.
-            garment += [faced([4, 12, 2.2], [12, 25, 6.8], n, south=front), faced([4.2, top, 2.3], [11.8, 12.1, 6.7], 'long_cardigan_lower', south='long_cardigan_lower')]
+            garment += [faced([4, 12, 2.2], [12, 25, 6.8], n, south=front), faced([4.2, top, 2.3], [11.8, 12.1, 6.7], ('long_cardigan_lower', 0, 0), south='long_cardigan_lower')]
         elif n == 'duffel':
             garment += [faced([4, top, 2.2], [12, 25, 6.8], n, south=front), cube([4.5, 25.5, 1.8], [11.5, 26.8, 6], n)] + \
                        [cube([7.4, y, 6.8], [8.6, y + 1.2, 7.4], 'wardrobe_horn') for y in (20, 16, 12)]
         elif cut == 'belted':
             collar = cube([2.8, 24.5, 1.6], [13.2, 26.9, 7.4], 'wardrobe_fleece') if n == 'collared_coat' else cube([3.2, 25.5, 3.5], [12.8, 26.5, 5.5], n)
-            garment += [faced([4, 12, 2.2], [12, 25, 6.8], n, south=front), cube([3.5, top, 2], [12.5, 12.5, 7], n), cube([3.8, 11, 1.9], [12.2, 12.2, 7.1], n), collar]
+            garment += [faced([4, 12, 2.2], [12, 25, 6.8], n, south=front), cube([3.5, top, 2], [12.5, 12.5, 7], n), 
+                        faced([3.8, 11, 1.9], [12.2, 12.2, 7.1], (n + '_belt', 0, 8), south=(n + '_belt', 0, 0)), collar]
         else:  # short jackets with a collar
             garment += [faced([4, top, 2.2], [12, 25, 6.8], n, south=front), cube([4, 25.3, 1.8], [12, 26.8, 6.3], n)]
         model(n, frame + garment); model(n + '_turned', frame)
     pair = lambda make: [e for x in (0, 8) for e in make(x)]
     model('riding_boots', pair(lambda x: [cube([x + 2, 0, 3], [x + 7, 1, 13], 'wardrobe_sole'), faced([x + 2.2, 1, 3.2], [x + 6.8, 4, 12.8], 'riding_boots', east='riding_boots_scuffed'),
-                                          cube([x + 2.4, 4, 7.6], [x + 6.6, 15, 12.6], 'riding_boots'), cube([x + 2.3, 14, 7.5], [x + 6.7, 15.5, 12.7], 'riding_boots_scuffed')]))
-    model('galoshes', pair(lambda x: [cube([x + 1.8, 0, 2.8], [x + 7.2, 1.5, 13.2], 'wardrobe_sole'), cube([x + 2, 1.5, 3], [x + 7, 9, 13], 'galoshes'),
-                                      cube([x + 2.6, 8.6, 7], [x + 6.4, 9.8, 12.4], 'wardrobe_newsprint')]))
+                                          cube([x + 2.4, 4, 7.6], [x + 6.6, 15, 12.6], 'riding_boots'), cube([x + 2.3, 14, 7.5], [x + 6.7, 15.5, 12.7], 'riding_boots')]))
+    # 0.4.840: a low foot, and a shaft at the heel, open at the top on a dark lining with the newspaper pushed down inside it. Each had
+    # been one red box with the newspaper lying on its lid.
+    def galosh(x):
+        red, dark, paper = ('galoshes', None, 4), ('wardrobe_sole', None, 2), 'wardrobe_newsprint'
+        return [cube([x + 1.8, 0, 2.8], [x + 7.2, 1.5, 13.2], 'wardrobe_sole'), cube([x + 2, 1.5, 3], [x + 7, 4.5, 13], red),
+                cube([x + 2.4, 4.5, 5.4], [x + 6.6, 6, 7.5], red),
+                faced([x + 2, 4.5, 7.5], [x + 3, 10, 13], ('galoshes', None, 0), east=dark), faced([x + 6, 4.5, 7.5], [x + 7, 10, 13], ('galoshes', None, 0), west=dark),
+                faced([x + 3, 4.5, 7.5], [x + 6, 10, 8.5], ('galoshes', None, 0), south=dark), faced([x + 3, 4.5, 12], [x + 6, 10, 13], ('galoshes', None, 0), north=dark),
+                cube([x + 3, 4.5, 8.5], [x + 6, 5, 12], dark), cube([x + 3, 5, 8.8], [x + 4.7, 8.6, 12], (paper, 8, 7)), cube([x + 4.7, 5, 8.5], [x + 6, 7.8, 11.4], (paper, 8, 8))]
+    model('galoshes', pair(galosh))
     model('plimsolls', pair(lambda x: [cube([x + 2, 0, 3], [x + 7, 1.2, 13], 'wardrobe_rubber'), faced([x + 2.2, 1.2, 3.2], [x + 6.8, 4, 12.8], 'plimsolls', east='plimsolls_written', west='plimsolls_written'),
                                        cube([x + 2.1, .6, 2.6], [x + 6.9, 2.4, 3.4], 'wardrobe_rubber')]))
     for n in BOOTS: model(n + '_turned', [cube([2, 0, 3], [14, .5, 13], 'rubber')])
@@ -212,16 +235,16 @@ def models(model, cube, faced):
             cube([7.6, 25.6, 2.4], [8.4, 27, 3], 'brass'), cube([3, 24.8, 2.1], [13, 25.6, 4.1], 'oak')]
     tee = [faced([4, 15.5, 2.3], [12, 24.8, 4.9], 'tee_jeans', south='tee_jeans_front'),
            cube([2.4, 21, 2.5], [4, 24.6, 4.7], 'tee_jeans'), cube([12, 21, 2.5], [13.6, 24.6, 4.7], 'tee_jeans')]
-    jeans = [faced([4.3, 13.8, 2.6], [11.7, 15.5, 4.6], 'jeans', south='jeans_front'),
-             faced([4.3, 1, 2.7], [7.9, 13.8, 4.5], 'jeans', south='jeans_front'), faced([8.1, 1, 2.7], [11.7, 13.8, 4.5], 'jeans', south='jeans')]
-    crop = [faced([4, 19.2, 2.3], [12, 24.8, 4.9], 'crop_shorts', south='crop_front'),
+    jeans = [faced([4.3, 13.8, 2.6], [11.7, 15.5, 4.6], 'jeans', south=('jeans_front', 4, 0)),
+             faced([4.3, 1, 2.7], [7.9, 13.8, 4.5], 'jeans', south=('jeans_front', 1, 1)), faced([8.1, 1, 2.7], [11.7, 13.8, 4.5], 'jeans', south=('jeans_front', 11, 1))]
+    crop = [faced([4, 19.2, 2.3], [12, 24.8, 4.9], 'crop_shorts', south=('crop_front', 0, 0)),
             cube([2.6, 21.6, 2.5], [4, 24.6, 4.7], 'crop_shorts'), cube([12, 21.6, 2.5], [13.4, 24.6, 4.7], 'crop_shorts')]
-    cutoffs = [faced([4.3, 14.6, 2.6], [11.7, 16.4, 4.6], 'cutoffs', south='cutoffs_front'),
-               faced([4.3, 9.4, 2.7], [7.9, 14.6, 4.5], 'cutoffs', south='cutoffs_front'), faced([8.1, 9.4, 2.7], [11.7, 14.6, 4.5], 'cutoffs', south='cutoffs_front')]
-    tank = [faced([4.6, 16, 2.4], [11.4, 23.2, 4.6], 'tank_shorts', south='tank_front'),
+    cutoffs = [faced([4.3, 14.6, 2.6], [11.7, 16.4, 4.6], 'cutoffs', south=('cutoffs_front', 4, 0)),
+               faced([4.3, 9.4, 2.7], [7.9, 14.6, 4.5], 'cutoffs', south=('cutoffs_front', 2, 10.8, 5.6, 16)), faced([8.1, 9.4, 2.7], [11.7, 14.6, 4.5], 'cutoffs', south=('cutoffs_front', 9, 10.8, 12.6, 16))]
+    tank = [faced([4.6, 16, 2.4], [11.4, 23.2, 4.6], 'tank_shorts', south=('tank_front', 4, 0)),
             cube([5.2, 23.2, 2.6], [6.6, 24.8, 4.2], 'tank_shorts'), cube([9.4, 23.2, 2.6], [10.8, 24.8, 4.2], 'tank_shorts')]
-    jersey = [faced([4.3, 14.2, 2.6], [11.7, 16, 4.6], 'jersey', south='jersey_front'),
-              faced([4.2, 8.6, 2.7], [7.9, 14.2, 4.5], 'jersey', south='jersey'), faced([8.1, 8.6, 2.7], [11.8, 14.2, 4.5], 'jersey', south='jersey')]
+    jersey = [faced([4.3, 14.2, 2.6], [11.7, 16, 4.6], 'jersey', south=('jersey_front', 4, 0)),
+              faced([4.2, 8.6, 2.7], [7.9, 14.2, 4.5], 'jersey', south=('jersey_front', 4, 3)), faced([8.1, 8.6, 2.7], [11.8, 14.2, 4.5], 'jersey', south=('jersey_front', 8, 3))]
     for n, garment in (('tee_jeans', tee + jeans), ('crop_shorts', crop + cutoffs), ('tank_shorts', tank + jersey)):
         model(n, rail + garment); model(n + '_turned', rail)
 
@@ -303,6 +326,9 @@ def worn():
         for arm in (ARM, SLIM):
             for name in ('front', 'back', 'left', 'right'): x0, y0, x1, y1 = arm[name]; d.rectangle((x0, y1 - 1, x1, y1), fill=cuff)
             x0, y0, x1, y1 = arm['bottom']; d.rectangle((x0, y0, x1, y1), fill=cuff)
+        if n in BELTS:
+            for x0, y0, x1, y1 in BELT.values(): d.rectangle((x0, y0, x1, y1), fill=BELTS[n][0])
+            x0, y0, x1, y1 = BELT['front']; d.rectangle(((x0 + x1) // 2 - 1, y0, (x0 + x1) // 2 + 1, y1), fill=BELTS[n][2])
         sheets[n] = im
     for n in BOOTS:
         mid, dark, light, weave = CLOTH[n]

@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/read_clapboard"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/read_clapboard",
+        "weight": 12
+      },
+      {
+        "model": "the_oldest_house:block/read_clapboard_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/read_clapboard_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/read_clapboard_3",
+        "weight": 1
+      }
+    ]
   }
 }

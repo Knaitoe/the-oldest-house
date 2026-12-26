@@ -1,15 +1,10 @@
 {
   "ambientocclusion": true,
   "textures": {
-    "wallpaper": "the_oldest_house:block/house_read/wallpaper",
-    "clapboard": "the_oldest_house:block/house_read/clapboard",
-    "linoleum": "the_oldest_house:block/house_read/linoleum",
     "oak": "the_oldest_house:block/house_read/oak",
     "brass": "the_oldest_house:block/house_read/brass",
     "glass": "the_oldest_house:block/house_read/glass",
-    "wool": "the_oldest_house:block/house_read/wool",
     "trench": "the_oldest_house:block/house_read/trench",
-    "barn": "the_oldest_house:block/house_read/barn",
     "boot": "the_oldest_house:block/house_read/boot",
     "cream": "the_oldest_house:block/house_read/cream",
     "curtain": "the_oldest_house:block/house_read/curtain",
@@ -18,11 +13,11 @@
     "rail_written": "the_oldest_house:block/house_read/rail_written",
     "slip": "the_oldest_house:block/house_read/slip",
     "slip_written": "the_oldest_house:block/house_read/slip_written",
+    "laces": "the_oldest_house:block/house_read/laces",
+    "umbrella_black": "the_oldest_house:block/house_read/umbrella_black",
+    "umbrella_red": "the_oldest_house:block/house_read/umbrella_red",
     "screen_bottom": "the_oldest_house:block/house_read/screen_bottom",
     "screen_top": "the_oldest_house:block/house_read/screen_top",
-    "panels": "the_oldest_house:block/house_read/panels",
-    "tile": "the_oldest_house:block/house_read/tile",
-    "pavilion": "the_oldest_house:block/house_read/pavilion",
     "porcelain": "the_oldest_house:block/house_read/porcelain",
     "paper": "the_oldest_house:block/house_read/paper",
     "denim": "the_oldest_house:block/house_read/denim",
@@ -31,6 +26,7 @@
     "sage": "the_oldest_house:block/house_read/sage",
     "rose": "the_oldest_house:block/house_read/rose",
     "label": "the_oldest_house:block/house_read/label",
+    "boat_cover": "the_oldest_house:block/house_read/boat_cover",
     "clockface": "the_oldest_house:block/house_read/clockface",
     "calendar": "the_oldest_house:block/house_read/calendar",
     "calendar_written": "the_oldest_house:block/house_read/calendar_written",
@@ -56,8 +52,12 @@
     "bath_rug": "the_oldest_house:block/house_read/bath_rug",
     "bath_rug_fringe": "the_oldest_house:block/house_read/bath_rug_fringe",
     "bulb": "the_oldest_house:block/house_read/bulb",
+    "wool": "the_oldest_house:block/house_read/wool",
+    "barn": "the_oldest_house:block/house_read/barn",
+    "felt": "the_oldest_house:block/house_read/felt",
     "wool_front": "the_oldest_house:block/house_read/wool_front",
     "trench_front": "the_oldest_house:block/house_read/trench_front",
+    "trench_belt": "the_oldest_house:block/house_read/trench_belt",
     "barn_front": "the_oldest_house:block/house_read/barn_front",
     "boot_black": "the_oldest_house:block/house_read/boot_black",
     "boot_tan": "the_oldest_house:block/house_read/boot_tan",
@@ -101,6 +101,8 @@
     "swing_coat_front": "the_oldest_house:block/house_read/swing_coat_front",
     "collared_coat_front": "the_oldest_house:block/house_read/collared_coat_front",
     "rain_mac_front": "the_oldest_house:block/house_read/rain_mac_front",
+    "collared_coat_belt": "the_oldest_house:block/house_read/collared_coat_belt",
+    "rain_mac_belt": "the_oldest_house:block/house_read/rain_mac_belt",
     "patched_jacket_front": "the_oldest_house:block/house_read/patched_jacket_front",
     "duffel_front": "the_oldest_house:block/house_read/duffel_front",
     "long_cardigan_front": "the_oldest_house:block/house_read/long_cardigan_front",
@@ -177,53 +179,53 @@
           "uv": [
             0,
             0,
-            16,
-            16
+            1.5,
+            2.5
           ]
         },
         "down": {
           "texture": "#hall_light",
           "uv": [
             0,
-            0,
-            16,
-            16
+            13,
+            1.5,
+            15.5
           ]
         },
         "north": {
           "texture": "#hall_light",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            14,
+            15,
+            15.5,
+            15.2
           ]
         },
         "south": {
           "texture": "#hall_light",
           "uv": [
             0,
-            0,
-            16,
-            16
+            15,
+            1.5,
+            15.2
           ]
         },
         "east": {
           "texture": "#hall_light",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            13,
+            15,
+            15.5,
+            15.2
           ]
         },
         "west": {
           "texture": "#hall_light",
           "uv": [
             0,
-            0,
-            16,
-            16
+            15,
+            2.5,
+            15.2
           ]
         }
       },
@@ -248,55 +250,55 @@
         "up": {
           "texture": "#hall_shadow",
           "uv": [
+            1,
             0,
-            0,
-            16,
-            16
+            3,
+            2.5
           ]
         },
         "down": {
           "texture": "#hall_shadow",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            1,
+            13,
+            3,
+            15.5
           ]
         },
         "north": {
           "texture": "#hall_shadow",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            12,
+            15,
+            14,
+            15.2
           ]
         },
         "south": {
           "texture": "#hall_shadow",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            1,
+            15,
+            3,
+            15.2
           ]
         },
         "east": {
           "texture": "#hall_shadow",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            13,
+            15,
+            15.5,
+            15.2
           ]
         },
         "west": {
           "texture": "#hall_shadow",
           "uv": [
             0,
-            0,
-            16,
-            16
+            15,
+            2.5,
+            15.2
           ]
         }
       }
@@ -316,55 +318,55 @@
         "up": {
           "texture": "#hall_light",
           "uv": [
+            3,
             0,
-            0,
-            16,
-            16
+            5,
+            2.5
           ]
         },
         "down": {
           "texture": "#hall_light",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            3,
+            13,
+            5,
+            15.5
           ]
         },
         "north": {
           "texture": "#hall_light",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            10,
+            15,
+            12,
+            15.2
           ]
         },
         "south": {
           "texture": "#hall_light",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            3,
+            15,
+            5,
+            15.2
           ]
         },
         "east": {
           "texture": "#hall_light",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            13,
+            15,
+            15.5,
+            15.2
           ]
         },
         "west": {
           "texture": "#hall_light",
           "uv": [
             0,
-            0,
-            16,
-            16
+            15,
+            2.5,
+            15.2
           ]
         }
       },
@@ -389,55 +391,55 @@
         "up": {
           "texture": "#hall_shadow",
           "uv": [
+            5,
             0,
-            0,
-            16,
-            16
+            7,
+            2.5
           ]
         },
         "down": {
           "texture": "#hall_shadow",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            5,
+            13,
+            7,
+            15.5
           ]
         },
         "north": {
           "texture": "#hall_shadow",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            8,
+            15,
+            10,
+            15.2
           ]
         },
         "south": {
           "texture": "#hall_shadow",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            5,
+            15,
+            7,
+            15.2
           ]
         },
         "east": {
           "texture": "#hall_shadow",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            13,
+            15,
+            15.5,
+            15.2
           ]
         },
         "west": {
           "texture": "#hall_shadow",
           "uv": [
             0,
-            0,
-            16,
-            16
+            15,
+            2.5,
+            15.2
           ]
         }
       }
@@ -457,55 +459,55 @@
         "up": {
           "texture": "#hall_light",
           "uv": [
+            7,
             0,
-            0,
-            16,
-            16
+            8,
+            2.5
           ]
         },
         "down": {
           "texture": "#hall_light",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            7,
+            13,
+            8,
+            15.5
           ]
         },
         "north": {
           "texture": "#hall_light",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            7,
+            15,
+            8,
+            15.2
           ]
         },
         "south": {
           "texture": "#hall_light",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            7,
+            15,
+            8,
+            15.2
           ]
         },
         "east": {
           "texture": "#hall_light",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            13,
+            15,
+            15.5,
+            15.2
           ]
         },
         "west": {
           "texture": "#hall_light",
           "uv": [
             0,
-            0,
-            16,
-            16
+            15,
+            2.5,
+            15.2
           ]
         }
       },
@@ -530,55 +532,55 @@
         "up": {
           "texture": "#hall_shadow",
           "uv": [
+            8,
             0,
-            0,
-            16,
-            16
+            10,
+            2.5
           ]
         },
         "down": {
           "texture": "#hall_shadow",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            8,
+            13,
+            10,
+            15.5
           ]
         },
         "north": {
           "texture": "#hall_shadow",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            5,
+            15,
+            7,
+            15.2
           ]
         },
         "south": {
           "texture": "#hall_shadow",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            8,
+            15,
+            10,
+            15.2
           ]
         },
         "east": {
           "texture": "#hall_shadow",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            13,
+            15,
+            15.5,
+            15.2
           ]
         },
         "west": {
           "texture": "#hall_shadow",
           "uv": [
             0,
-            0,
-            16,
-            16
+            15,
+            2.5,
+            15.2
           ]
         }
       }
@@ -598,55 +600,55 @@
         "up": {
           "texture": "#hall_light",
           "uv": [
+            10,
             0,
-            0,
-            16,
-            16
+            12,
+            2.5
           ]
         },
         "down": {
           "texture": "#hall_light",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            10,
+            13,
+            12,
+            15.5
           ]
         },
         "north": {
           "texture": "#hall_light",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            3,
+            15,
+            5,
+            15.2
           ]
         },
         "south": {
           "texture": "#hall_light",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            10,
+            15,
+            12,
+            15.2
           ]
         },
         "east": {
           "texture": "#hall_light",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            13,
+            15,
+            15.5,
+            15.2
           ]
         },
         "west": {
           "texture": "#hall_light",
           "uv": [
             0,
-            0,
-            16,
-            16
+            15,
+            2.5,
+            15.2
           ]
         }
       },
@@ -671,55 +673,55 @@
         "up": {
           "texture": "#hall_shadow",
           "uv": [
+            12,
             0,
-            0,
-            16,
-            16
+            14,
+            2.5
           ]
         },
         "down": {
           "texture": "#hall_shadow",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            12,
+            13,
+            14,
+            15.5
           ]
         },
         "north": {
           "texture": "#hall_shadow",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            1,
+            15,
+            3,
+            15.2
           ]
         },
         "south": {
           "texture": "#hall_shadow",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            12,
+            15,
+            14,
+            15.2
           ]
         },
         "east": {
           "texture": "#hall_shadow",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            13,
+            15,
+            15.5,
+            15.2
           ]
         },
         "west": {
           "texture": "#hall_shadow",
           "uv": [
             0,
-            0,
-            16,
-            16
+            15,
+            2.5,
+            15.2
           ]
         }
       }
@@ -739,55 +741,55 @@
         "up": {
           "texture": "#hall_light",
           "uv": [
+            14,
             0,
-            0,
-            16,
-            16
+            15.5,
+            2.5
           ]
         },
         "down": {
           "texture": "#hall_light",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            14,
+            13,
+            15.5,
+            15.5
           ]
         },
         "north": {
           "texture": "#hall_light",
           "uv": [
             0,
-            0,
-            16,
-            16
+            15,
+            1.5,
+            15.2
           ]
         },
         "south": {
           "texture": "#hall_light",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            14,
+            15,
+            15.5,
+            15.2
           ]
         },
         "east": {
           "texture": "#hall_light",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            13,
+            15,
+            15.5,
+            15.2
           ]
         },
         "west": {
           "texture": "#hall_light",
           "uv": [
             0,
-            0,
-            16,
-            16
+            15,
+            2.5,
+            15.2
           ]
         }
       },

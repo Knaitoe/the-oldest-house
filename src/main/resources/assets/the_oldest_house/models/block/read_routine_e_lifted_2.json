@@ -1,15 +1,10 @@
 {
   "ambientocclusion": true,
   "textures": {
-    "wallpaper": "the_oldest_house:block/house_read/wallpaper",
-    "clapboard": "the_oldest_house:block/house_read/clapboard",
-    "linoleum": "the_oldest_house:block/house_read/linoleum",
     "oak": "the_oldest_house:block/house_read/oak",
     "brass": "the_oldest_house:block/house_read/brass",
     "glass": "the_oldest_house:block/house_read/glass",
-    "wool": "the_oldest_house:block/house_read/wool",
     "trench": "the_oldest_house:block/house_read/trench",
-    "barn": "the_oldest_house:block/house_read/barn",
     "boot": "the_oldest_house:block/house_read/boot",
     "cream": "the_oldest_house:block/house_read/cream",
     "curtain": "the_oldest_house:block/house_read/curtain",
@@ -18,11 +13,11 @@
     "rail_written": "the_oldest_house:block/house_read/rail_written",
     "slip": "the_oldest_house:block/house_read/slip",
     "slip_written": "the_oldest_house:block/house_read/slip_written",
+    "laces": "the_oldest_house:block/house_read/laces",
+    "umbrella_black": "the_oldest_house:block/house_read/umbrella_black",
+    "umbrella_red": "the_oldest_house:block/house_read/umbrella_red",
     "screen_bottom": "the_oldest_house:block/house_read/screen_bottom",
     "screen_top": "the_oldest_house:block/house_read/screen_top",
-    "panels": "the_oldest_house:block/house_read/panels",
-    "tile": "the_oldest_house:block/house_read/tile",
-    "pavilion": "the_oldest_house:block/house_read/pavilion",
     "porcelain": "the_oldest_house:block/house_read/porcelain",
     "paper": "the_oldest_house:block/house_read/paper",
     "denim": "the_oldest_house:block/house_read/denim",
@@ -31,6 +26,7 @@
     "sage": "the_oldest_house:block/house_read/sage",
     "rose": "the_oldest_house:block/house_read/rose",
     "label": "the_oldest_house:block/house_read/label",
+    "boat_cover": "the_oldest_house:block/house_read/boat_cover",
     "clockface": "the_oldest_house:block/house_read/clockface",
     "calendar": "the_oldest_house:block/house_read/calendar",
     "calendar_written": "the_oldest_house:block/house_read/calendar_written",
@@ -56,8 +52,12 @@
     "bath_rug": "the_oldest_house:block/house_read/bath_rug",
     "bath_rug_fringe": "the_oldest_house:block/house_read/bath_rug_fringe",
     "bulb": "the_oldest_house:block/house_read/bulb",
+    "wool": "the_oldest_house:block/house_read/wool",
+    "barn": "the_oldest_house:block/house_read/barn",
+    "felt": "the_oldest_house:block/house_read/felt",
     "wool_front": "the_oldest_house:block/house_read/wool_front",
     "trench_front": "the_oldest_house:block/house_read/trench_front",
+    "trench_belt": "the_oldest_house:block/house_read/trench_belt",
     "barn_front": "the_oldest_house:block/house_read/barn_front",
     "boot_black": "the_oldest_house:block/house_read/boot_black",
     "boot_tan": "the_oldest_house:block/house_read/boot_tan",
@@ -101,6 +101,8 @@
     "swing_coat_front": "the_oldest_house:block/house_read/swing_coat_front",
     "collared_coat_front": "the_oldest_house:block/house_read/collared_coat_front",
     "rain_mac_front": "the_oldest_house:block/house_read/rain_mac_front",
+    "collared_coat_belt": "the_oldest_house:block/house_read/collared_coat_belt",
+    "rain_mac_belt": "the_oldest_house:block/house_read/rain_mac_belt",
     "patched_jacket_front": "the_oldest_house:block/house_read/patched_jacket_front",
     "duffel_front": "the_oldest_house:block/house_read/duffel_front",
     "long_cardigan_front": "the_oldest_house:block/house_read/long_cardigan_front",
@@ -175,55 +177,59 @@
         "up": {
           "texture": "#oak",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            9,
+            4,
+            10.2,
+            7
           ]
         },
         "down": {
           "texture": "#oak",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            9,
+            9,
+            10.2,
+            12
           ]
         },
         "north": {
           "texture": "#oak",
+          "rotation": 90,
           "uv": [
-            0,
-            0,
-            16,
-            16
+            9,
+            11,
+            9.8,
+            12.2
           ]
         },
         "south": {
           "texture": "#oak",
+          "rotation": 90,
           "uv": [
-            0,
-            0,
-            16,
-            16
+            9,
+            3,
+            9.8,
+            4.2
           ]
         },
         "east": {
           "texture": "#oak",
+          "rotation": 90,
           "uv": [
-            0,
-            0,
-            16,
-            16
+            9,
+            9,
+            9.8,
+            12
           ]
         },
         "west": {
           "texture": "#oak",
+          "rotation": 90,
           "uv": [
-            0,
-            0,
-            16,
-            16
+            9,
+            4,
+            9.8,
+            7
           ]
         }
       }
@@ -243,55 +249,59 @@
         "up": {
           "texture": "#oak",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            8,
+            7,
+            11.4,
+            11
           ]
         },
         "down": {
           "texture": "#oak",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            8,
+            5,
+            11.4,
+            9
           ]
         },
         "north": {
           "texture": "#oak",
+          "rotation": 90,
           "uv": [
-            0,
-            0,
-            16,
-            16
+            9,
+            10,
+            10.2,
+            13.4
           ]
         },
         "south": {
           "texture": "#oak",
+          "rotation": 90,
           "uv": [
-            0,
-            0,
-            16,
-            16
+            9,
+            2,
+            10.2,
+            5.4
           ]
         },
         "east": {
           "texture": "#oak",
+          "rotation": 90,
           "uv": [
-            0,
-            0,
-            16,
-            16
+            9,
+            5,
+            10.2,
+            9
           ]
         },
         "west": {
           "texture": "#oak",
+          "rotation": 90,
           "uv": [
-            0,
-            0,
-            16,
-            16
+            9,
+            7,
+            10.2,
+            11
           ]
         }
       }
@@ -311,55 +321,55 @@
         "up": {
           "texture": "#rubber",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            1,
+            1,
+            4,
+            4.6
           ]
         },
         "down": {
           "texture": "#rubber",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            1,
+            1,
+            4,
+            4.6
           ]
         },
         "north": {
           "texture": "#rubber",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            3,
+            3,
+            6,
+            3.55
           ]
         },
         "south": {
           "texture": "#rubber",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            3,
+            3,
+            6,
+            3.55
           ]
         },
         "east": {
           "texture": "#rubber",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            3,
+            3,
+            6.6,
+            3.55
           ]
         },
         "west": {
           "texture": "#rubber",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            3,
+            3,
+            6.6,
+            3.55
           ]
         }
       }
