@@ -28,6 +28,10 @@ public final class BackseatRooms {
         NovelRooms.safeApproach(l,b);LabyrinthBuilder.entrance(l,b,Blocks.SPRUCE_PLANKS.defaultBlockState(),Blocks.STONE.defaultBlockState(),Blocks.DARK_OAK_PLANKS.defaultBlockState());
         NovelRooms.door(l,b.offset(0,0,1),Direction.SOUTH,Blocks.DARK_OAK_DOOR,false);
         passingScenery(l,b);
+        // 0.4.838: the road comes out of a boarded-up tunnel, and brush closes the land's two long sides and its far end.
+        ArrivalHouses.raise(l,b,LabyrinthPlace.BACKSEAT);
+        var brush=new LandsEdge.Growth(Blocks.SPRUCE_LEAVES,Blocks.AZALEA_LEAVES,1.2,3,false);
+        LandsEdge.grow(l,b,-14,-58,-14,-1,Direction.EAST,0,brush);LandsEdge.grow(l,b,14,-58,14,-1,Direction.WEST,0,brush);LandsEdge.grow(l,b,-13,-58,13,-58,Direction.SOUTH,0,brush);
     }
     /** Three depths outside the glass: near reflectors/brush, broken trunks and the slower far tree line.
      * Append to the original construction order; the lane, collision stand and original car are untouched. */

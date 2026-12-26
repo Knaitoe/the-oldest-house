@@ -46,7 +46,7 @@ public final class YardRooms {
 
     // ------------------------------------------------------------------ the plan
     /** The bulb by the back door; the apron's middle and reach; the wagon's nose and tail; the squeeze; the road's end at the creek; the dead tree; the far gate. */
-    public static final BlockPos BULB_AT=new BlockPos(1,2,0),APRON=new BlockPos(0,0,-14),NOSE_AT=new BlockPos(-6,0,-21),TAIL_AT=new BlockPos(-6,0,-16),DEAD_TREE=new BlockPos(5,0,-19),FAR_GATE=new BlockPos(-7,0,-34);
+    public static final BlockPos BULB_AT=new BlockPos(1,2,-1),APRON=new BlockPos(0,0,-14),NOSE_AT=new BlockPos(-6,0,-21),TAIL_AT=new BlockPos(-6,0,-16),DEAD_TREE=new BlockPos(5,0,-19),FAR_GATE=new BlockPos(-7,0,-34);
     public static final int APRON_R=7,SQUEEZE_X=-7,ROAD_Z=-14,ROAD_END=40,CREEK_X0=41,CREEK_X1=45,CANOPY=10,SWEEP_Y=11,SWEEP_Z=-29;
 
     // The yards are drawn with every arm of their fences, and are laid as they are drawn.

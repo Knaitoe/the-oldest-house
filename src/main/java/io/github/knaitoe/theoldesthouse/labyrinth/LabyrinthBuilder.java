@@ -452,6 +452,8 @@ public final class LabyrinthBuilder {
                     ScenePolish.polishOnce(site, origin, place);
                 }),
                 () -> SceneHuntReview.prepareFresh(site, origin, place),
+                // 0.4.838: out of doors, what the House's own door stands in, over whatever the dressing left there (ArrivalHouses).
+                () -> BuildBlocks.record(site, () -> ArrivalHouses.raise(site, LabyrinthPlaces.base(origin, place), place)),
                 () -> BuildBlocks.record(site, () -> BuildBlocks.after(site, wayOn)));
     }
 

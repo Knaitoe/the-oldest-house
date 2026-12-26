@@ -352,7 +352,7 @@ public final class BikeNightSite {
     /** The board over the gate, looking out at the street; the rules on the wall by the door; and the sheet taped up beside them. */
     static void signs(ServerLevel l,BlockPos b){
         CalderSigns.hang(l,b.offset(PIER_E,3,NORTH),CalderSigns.Sign.ARCH,Direction.NORTH);
-        CalderSigns.hang(l,b.offset(8,1,0),CalderSigns.Sign.RULES,Direction.NORTH);
+        CalderSigns.hang(l,b.offset(6,1,-1),CalderSigns.Sign.RULES,Direction.NORTH);
         set(l,b,SOURCE,fit(CalderBlock.Kind.NOTE,Direction.NORTH,0));
     }
     /** One tree: an oak's trunk, and what October has left of its crown. */

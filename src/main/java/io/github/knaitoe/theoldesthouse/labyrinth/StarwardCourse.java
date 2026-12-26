@@ -136,14 +136,8 @@ public final class StarwardCourse {
         NovelRooms.box(l,b,WEST,BOTTOM,NORTH,EAST,TOP,SOUTH,Blocks.AIR.defaultBlockState());
         // The dock: a room five by five, its hatch north standing open. 0.4.813: its own panels, the course map stenciled on the east
         // wall, a mat floor with the start line before the hatch, a suit locker; outside, its own hull plates two by two.
-        for(int x=-3;x<=3;x++)for(int y=-1;y<=4;y++)for(int z=-5;z<=1;z++){
-            boolean wx=x==-3||x==3,wy=y==-1||y==4,wz=z==-5||z==1;if(!wx&&!wy&&!wz)continue;
-            var piece=TetherSite.shellPiece(x,y,z,-3,3,-1,4,-5,1);
-            if(!wy&&wx&&wz){set(l,b,x,y,z,mat("dock_hull_"+piece.getSerializedName()));continue;}
-            boolean map=x==3&&(y==1||y==2)&&(z==-1||z==-2),locker=x==-3&&(y==0||y==1)&&z==-4;
-            set(l,b,x,y,z,TetherBlock.of(wy?(y==-1?(z==-4?Kind.DOCK_START:Kind.DOCK_FLOOR):Kind.DOCK_CEILING):map?Kind.DOCK_MAP:locker?Kind.SUIT_LOCKER:Kind.DOCK_WALL,
-                wy?Direction.NORTH:x==-3?Direction.EAST:x==3?Direction.WEST:z==1?Direction.NORTH:Direction.SOUTH,piece));
-        }
+        // 0.4.838: behind the House's door a passage of the same panels, shut at its far end; the hall one came from is laid in it as far as it is seen (OwnEntrance).
+        dock(l,b,-2,1,OwnEntrance.DEPTH+2);dock(l,b,-1,-5,1);
         TetherSite.hatch(l,b.offset(HATCH),true);
         set(l,b,CARD.getX(),CARD.getY(),CARD.getZ(),of(Kind.COURSE_CARD,Direction.EAST));
         set(l,b,0,3,-2,of(Kind.LAMP,Direction.NORTH));
@@ -164,6 +158,17 @@ public final class StarwardCourse {
         for(int x=-3;x<=3;x++)for(int y=FINISH.y();y<=FINISH.y()+4;y++){
             if(x==ONWARD.getX()&&(y==ONWARD.getY()||y==ONWARD.getY()+1))continue;
             set(l,b,x,y,BULKHEAD_Z,mat("bulkhead_"+TetherSite.piece(x+3,FINISH.y()+4-y).getSerializedName()));
+        }
+    }
+    /** A room of the dock's panels, seven wide, from its floor at {@code foot} to its ceiling at y 4 and from z0 to z1. */
+    private static void dock(ServerLevel l,BlockPos b,int foot,int z0,int z1){
+        for(int x=-3;x<=3;x++)for(int y=foot;y<=4;y++)for(int z=z0;z<=z1;z++){
+            boolean wx=x==-3||x==3,wy=y==foot||y==4,wz=z==z0||z==z1;if(!wx&&!wy&&!wz)continue;
+            var piece=TetherSite.shellPiece(x,y,z,-3,3,foot,4,z0,z1);
+            if(!wy&&wx&&wz){set(l,b,x,y,z,mat("dock_hull_"+piece.getSerializedName()));continue;}
+            boolean map=x==3&&(y==1||y==2)&&(z==-1||z==-2),locker=x==-3&&(y==0||y==1)&&z==-4;
+            set(l,b,x,y,z,TetherBlock.of(wy?(y==foot?(z==-4?Kind.DOCK_START:Kind.DOCK_FLOOR):Kind.DOCK_CEILING):map?Kind.DOCK_MAP:locker?Kind.SUIT_LOCKER:Kind.DOCK_WALL,
+                wy?Direction.NORTH:x==-3?Direction.EAST:x==3?Direction.WEST:z==z1?Direction.NORTH:Direction.SOUTH,piece));
         }
     }
     private static boolean isDrifting(Pad p){for(int z:DRIFTING_Z)if(p.zS()==z&&p.y()==DRIFTING_Y&&p.zN()==z-1&&p.x1()-p.x0()==1)return true;return false;}

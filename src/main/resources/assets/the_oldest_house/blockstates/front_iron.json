@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/house_front/iron",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/house_front/iron_rust"
+      }
+    ]
+  }
+}

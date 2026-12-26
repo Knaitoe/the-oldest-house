@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import javax.annotation.Nullable;
 import io.github.knaitoe.theoldesthouse.house.*;
 import java.util.*;
 import net.minecraft.core.*;
@@ -48,12 +49,17 @@ public final class NovelRooms {
     /** 0.4.164: the farm is built whole by BarnWell, and none of the later scene passes dress it. */
     private static void well(ServerLevel l,BlockPos b){BarnWell.build(l,b);Farmstead.composed(l,b);}
     /** A copied return vestibule must never open onto unsupported outside air. */
-    public static void safeApproach(ServerLevel l,BlockPos b){
+    public static void safeApproach(ServerLevel l,BlockPos b){safeApproach(l,b,null);}
+    /** 0.4.838: within a house (ArrivalHouses) only the hall itself is closed off so; what the house leaves open beside and over it stays open. */
+    static void safeApproach(ServerLevel l,BlockPos b,@Nullable HouseShape house){
         for(int x=-7;x<=7;x++)for(int z=1;z<=9;z++){
-            if(BuildBlocks.state(l,b.offset(x,-1,z)).isAir())at(l,b,x,-1,z,Blocks.SMOOTH_STONE);
-            if(Math.abs(x)==7||z==9)for(int y=0;y<=5;y++)if(BuildBlocks.state(l,b.offset(x,y,z)).isAir())at(l,b,x,y,z,Blocks.DARK_OAK_PLANKS);
-            if(BuildBlocks.state(l,b.offset(x,5,z)).isAir())at(l,b,x,5,z,Blocks.DARK_OAK_PLANKS);
+            close(l,b,x,-1,z,Blocks.SMOOTH_STONE,house);
+            if(Math.abs(x)==7||z==9)for(int y=0;y<=5;y++)close(l,b,x,y,z,Blocks.DARK_OAK_PLANKS,house);
+            close(l,b,x,5,z,Blocks.DARK_OAK_PLANKS,house);
         }
+    }
+    private static void close(ServerLevel l,BlockPos b,int x,int y,int z,Block with,@Nullable HouseShape house){
+        if(BuildBlocks.state(l,b.offset(x,y,z)).isAir()&&(house==null||house.at(x,y,z)==null))at(l,b,x,y,z,with);
     }
     public static void cover(ServerLevel l,BlockPos b,boolean closed){
         var at=b.offset(WELL);var state=BuildBlocks.state(l,at);

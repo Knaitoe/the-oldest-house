@@ -113,16 +113,18 @@ public final class MappingHouse {
         // ---- the lot: packed dirt and dry grass under a night sky, stone below, everything above cleared
         fill(l, b, -22, 0, -79, 22, 15, -1, air);
         fill(l, b, -22, -6, -79, 22, -2, -1, Blocks.DIRT);
+        // 0.4.838: worn bare in patches; counted off by the column it had been striped with dirt from end to end.
         for (int x = -22; x <= 22; x++) for (int z = -79; z <= -1; z++) {
-            int h = Math.floorMod(x * 73 + z * 31, 11);
-            set(l, b, x, -1, z, h < 3 ? Blocks.COARSE_DIRT : h < 4 ? Blocks.ROOTED_DIRT : Blocks.GRASS_BLOCK);
-            if (h == 5 && Math.abs(x) > 12) set(l, b, x, 0, z, Blocks.SHORT_GRASS);
+            double bare = LakeHouseShore.drift(x, z, 5, 5501);
+            set(l, b, x, -1, z, bare > .7 ? Blocks.COARSE_DIRT : bare > .64 ? Blocks.ROOTED_DIRT : Blocks.GRASS_BLOCK);
+            int h = LakeHouseShore.hash(x, z, 5502) % 11;
+            if (h == 5 && Math.abs(x) > 12 && bare <= .64) set(l, b, x, 0, z, Blocks.SHORT_GRASS);
             if (h == 7 && (Math.abs(x) > 15 || z < -40)) set(l, b, x, 0, z, Blocks.DEAD_BUSH);
         }
-        // The gravel drive from the road to the porch.
+        // The gravel drive from the porch to the big doors of the workshop (ArrivalHouses).
         fill(l, b, -4, -1, -10, -2, -1, -1, Blocks.GRAVEL);
-        // A sagging wire fence round the lot, posts every four blocks, gapped at the drive.
-        for (int x = -20; x <= 20; x++) for (int z : new int[]{-1, -76}) if (z == -76 || Math.abs(x + 3) > 2) fencePost(l, b, x, z);
+        // A sagging wire fence round the lot, posts every four blocks; on this side it runs up to the workshop's corners.
+        for (int x = -20; x <= 20; x++) for (int z : new int[]{-1, -76}) if (z == -76 || Math.abs(x) > HouseShape.SIDE) fencePost(l, b, x, z);
         for (int z = -76; z <= -1; z++) for (int x : new int[]{-20, 20}) fencePost(l, b, x, z);
         // The propane tank on its blocks beside the house.
         fill(l, b, -15, 0, -21, -15, 0, -18, Blocks.STONE_BRICK_WALL);

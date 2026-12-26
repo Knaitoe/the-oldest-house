@@ -6,7 +6,9 @@ import io.github.knaitoe.theoldesthouse.labyrinth.IndianLakeRooms;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthData;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthDoors;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlace;
+import io.github.knaitoe.theoldesthouse.labyrinth.LiteraryRegistry;
 import io.github.knaitoe.theoldesthouse.labyrinth.LowryCoach;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -35,11 +37,16 @@ public final class OwnEntranceTests {
     private static LiteraryTests.Fixture active;
     private static void close(){if(active!=null){active.close();active=null;}}
     @AfterBatch(batch="own_entrance_station") public static void stationDone(ServerLevel l){close();}
+    @AfterBatch(batch="own_entrance_starting_dock") public static void startingDockDone(ServerLevel l){close();}
     @AfterBatch(batch="own_entrance_coach") public static void coachDone(ServerLevel l){close();}
     @AfterBatch(batch="own_entrance_older") public static void olderDone(ServerLevel l){close();}
+    @AfterBatch(batch="own_entrance_older_house") public static void olderHouseDone(ServerLevel l){close();}
 
     @GameTest(template="empty",batch="own_entrance_station",timeoutTicks=2400)
     public static void noHallHangsBehindTheStation(GameTestHelper h){crosses(h,LabyrinthPlace.TETHER,-2,4);}
+    /** 0.4.838: nor behind the dock the space course starts from. */
+    @GameTest(template="empty",batch="own_entrance_starting_dock",timeoutTicks=2400)
+    public static void noHallHangsBehindTheStartingDock(GameTestHelper h){crosses(h,LabyrinthPlace.STARWARD,-2,4);}
     @GameTest(template="empty",batch="own_entrance_coach",timeoutTicks=2400)
     public static void noHallStandsBehindTheCoach(GameTestHelper h){crosses(h,LabyrinthPlace.UNTIL_EVENING,-1,3);}
 
@@ -51,6 +58,31 @@ public final class OwnEntranceTests {
             var from=new Vec3(4.2,0,2.4);var p=through(h,f,hall,door,from);var r=p.position().subtract(Vec3.atBottomCenterOf(b));
             h.assertTrue(r.distanceTo(from.add(0,0,1))<.01&&l.noCollision(p,p.getBoundingBox()),"whoever stood at "+from+" stands there still: "+r);
             for(int x:new int[]{-6,0,6})for(int z:new int[]{3,9,16})h.assertTrue(l.getBlockState(b.offset(x,-1,z)).is(Blocks.GOLD_BLOCK),"the hall's floor at "+x+", -1, "+z+": "+l.getBlockState(b.offset(x,-1,z)));
+        });
+    }
+
+    /**
+     * 0.4.838: out of doors the hall lies in a house of the place's own (HallBehind). Where an older version built there was only a gray box round it, with
+     * nothing before it and nothing over it: the house stands as soon as somebody comes out, but not through whoever is where its front will be.
+     */
+    @GameTest(template="empty",batch="own_entrance_older_house",timeoutTicks=2400)
+    public static void aPlaceOfAnOlderVersionHasItsHouseOnceSomebodyComesOut(GameTestHelper h){
+        var place=LabyrinthPlace.ELK_LOT;
+        built(h,place,(f,l,b,hall,door)->{
+            for(var at:BlockPos.betweenClosed(b.offset(-12,0,-1),b.offset(12,15,20))){
+                var r=at.subtract(b);boolean box=r.getZ()>0&&r.getZ()<18&&Math.abs(r.getX())<8&&r.getY()<8;
+                if(!(l.getBlockState(at).getBlock() instanceof DoorBlock))l.setBlock(at,(box?LiteraryRegistry.SIDING.get():Blocks.AIR).defaultBlockState(),2);
+            }
+            l.setBlock(b.offset(6,0,0),Blocks.BARREL.defaultBlockState(),2);
+            var there=NativeTestPlayers.survival(h,"own_entrance_there");f.players.add(there);there.setNoGravity(true);there.teleportTo(l,b.getX()+4.5,b.getY(),b.getZ()+.5,180,0);
+            var p=through(h,f,hall,door,new Vec3(4.2,0,2.4));
+            h.assertTrue(p.position().distanceTo(Vec3.atBottomCenterOf(b).add(4.2,0,3.4))<.01&&l.noCollision(p,p.getBoundingBox()),"whoever comes out stands where they stood in the hall: "+p.position().subtract(Vec3.atBottomCenterOf(b)));
+            h.assertTrue(l.noCollision(there,there.getBoundingBox()),"nobody is walled in by the front of a house: "+l.getBlockState(there.blockPosition()));
+            h.assertTrue(l.getBlockState(b.offset(-4,0,0)).isCollisionShapeFullBlock(l,b.offset(-4,0,0)),"the front stands beside them: "+l.getBlockState(b.offset(-4,0,0)));
+            h.assertTrue(l.getBlockState(b.offset(6,0,0)).is(Blocks.BARREL),"what stood where the front would be is still there: "+l.getBlockState(b.offset(6,0,0)));
+            there.teleportTo(l,b.getX()+.5,b.getY(),b.getZ()-8.5,180,0);
+            var wrong=new ArrayList<String>();HallBehind.look(l,b,place,hall,wrong);
+            h.assertTrue(wrong.isEmpty(),"with the next arrival the house is whole: "+wrong);
         });
     }
 

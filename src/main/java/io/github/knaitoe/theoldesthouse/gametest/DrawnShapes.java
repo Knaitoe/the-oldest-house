@@ -2,14 +2,17 @@ package io.github.knaitoe.theoldesthouse.gametest;
 
 import com.google.gson.*;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import java.awt.image.BufferedImage;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import javax.imageio.ImageIO;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.*;
 
 /**
  * 0.4.828: what a reader sees of a block of the House's own, box by box, read from the model it is drawn with. Its outline is often one rough
@@ -18,10 +21,23 @@ import net.minecraft.world.phys.AABB;
 final class DrawnShapes {
     private static final Map<BlockState,Optional<List<AABB>>> DRAWN=new ConcurrentHashMap<>();
     private static final Map<String,Optional<JsonObject>> READ=new ConcurrentHashMap<>();
+    private static final Map<BlockState,Integer> CLOSED=new ConcurrentHashMap<>();
+    private static final Map<String,Boolean> WHOLE=new ConcurrentHashMap<>();
     private DrawnShapes(){}
     /** The boxes this state is drawn with, from the corner of its cell; nothing where the game's own models or something other than a model draw it. */
-    static Optional<List<AABB>> of(BlockState state){return DRAWN.computeIfAbsent(state,DrawnShapes::read);}
-    private static Optional<List<AABB>> read(BlockState state){
+    static Optional<List<AABB>> of(BlockState state){return DRAWN.computeIfAbsent(state,k->read(k,false));}
+    /**
+     * 0.4.838: which of the eight parts of its cell a block of the House's own fills, with pictures that have no hole in them, whatever it says about closing
+     * off what is behind it: many say no for all their pieces because of a few. x, y and z of the part are its bits 0, 1 and 2.
+     */
+    static int closed(BlockState state){
+        var known=CLOSED.get(state);if(known!=null)return known;
+        int all=0;var boxes=read(state,true).orElse(List.of());VoxelShape shape=Shapes.empty();for(var one:boxes)shape=Shapes.or(shape,Shapes.create(one));
+        for(int i=0;i<8&&!boxes.isEmpty();i++){double x=i%2*.5,y=i/2%2*.5,z=i/4*.5;if(!Shapes.joinIsNotEmpty(Shapes.box(x,y,z,x+.5,y+.5,z+.5),shape,BooleanOp.ONLY_FIRST))all|=1<<i;}
+        CLOSED.put(state,all);return all;
+    }
+    /** @param tight only what is drawn with pictures that have no hole in them, and whole cubes made after the game's own as well. */
+    private static Optional<List<AABB>> read(BlockState state,boolean tight){
         var id=BuiltInRegistries.BLOCK.getKey(state.getBlock());if(!id.getNamespace().equals(TheOldestHouse.MOD_ID))return Optional.empty();
         var file=json("blockstates/"+id.getPath());if(file.isEmpty())return Optional.empty();
         var parts=new ArrayList<JsonObject>();
@@ -29,9 +45,10 @@ final class DrawnShapes {
         if(file.get().has("multipart"))for(var one:file.get().getAsJsonArray("multipart")){var part=one.getAsJsonObject();if(!part.has("when")||when(state,part.getAsJsonObject("when")))parts.add(first(part.get("apply")));}
         var boxes=new ArrayList<AABB>();
         for(var part:parts){
-            var elements=elements(part.get("model").getAsString());if(elements==null)return Optional.empty();
+            var model=part.get("model").getAsString();var elements=elements(model);
+            if(elements==null){if(!tight||!cube(model))return Optional.empty();boxes.add(new AABB(0,0,0,1,1,1));continue;}
             int x=turns(part,"x"),y=turns(part,"y");
-            for(var one:elements){var element=one.getAsJsonObject();if(element.has("faces")&&element.getAsJsonObject("faces").size()>0)boxes.add(thick(turned(box(element),x,y)));}
+            for(var one:elements){var element=one.getAsJsonObject();if(element.has("faces")&&element.getAsJsonObject("faces").size()>0&&(!tight||whole(element,model)))boxes.add(thick(turned(box(element),x,y)));}
         }
         return boxes.isEmpty()?Optional.empty():Optional.of(List.copyOf(boxes));
     }
@@ -47,6 +64,40 @@ final class DrawnShapes {
             model=file.get().get("parent").getAsString();
         }
         return null;
+    }
+    /** The pictures of a model by the names its faces call them, its own before those of the model it is made after. */
+    private static Map<String,String> pictures(String model){
+        var all=new HashMap<String,String>();
+        for(int i=0;i<8&&model!=null&&model.startsWith(TheOldestHouse.MOD_ID+":");i++){
+            var file=json("models/"+model.substring(TheOldestHouse.MOD_ID.length()+1));if(file.isEmpty())break;
+            if(file.get().has("textures"))for(var one:file.get().getAsJsonObject("textures").entrySet())all.putIfAbsent(one.getKey(),one.getValue().getAsString());
+            model=file.get().has("parent")?file.get().get("parent").getAsString():null;
+        }
+        return all;
+    }
+    /** A model without parts of its own that is made after one of the game's whole cubes. */
+    private static boolean cube(String model){
+        var pictures=pictures(model);String last=model;
+        for(int i=0;i<8&&last.startsWith(TheOldestHouse.MOD_ID+":");i++){var file=json("models/"+last.substring(TheOldestHouse.MOD_ID.length()+1));if(file.isEmpty()||!file.get().has("parent"))return false;last=file.get().get("parent").getAsString();}
+        var name=last.substring(last.indexOf(':')+1);
+        return(name.startsWith("block/cube")||name.startsWith("block/orientable"))&&!pictures.isEmpty()&&pictures.values().stream().allMatch(p->whole(p,pictures));
+    }
+    private static boolean whole(JsonObject element,String model){
+        var pictures=pictures(model);
+        for(var face:element.getAsJsonObject("faces").entrySet())if(!whole(face.getValue().getAsJsonObject().get("texture").getAsString(),pictures))return false;
+        return true;
+    }
+    /** Whether a picture has no hole in it. Of the game's own nothing is known here, so they count as if they had. */
+    private static boolean whole(String picture,Map<String,String> pictures){
+        for(int i=0;i<8&&picture!=null&&picture.startsWith("#");i++)picture=pictures.get(picture.substring(1));
+        if(picture==null||!picture.startsWith(TheOldestHouse.MOD_ID+":"))return false;
+        return WHOLE.computeIfAbsent(picture.substring(TheOldestHouse.MOD_ID.length()+1),k->{
+            try(var in=TheOldestHouse.class.getResourceAsStream("/assets/"+TheOldestHouse.MOD_ID+"/textures/"+k+".png")){
+                BufferedImage im=in==null?null:ImageIO.read(in);if(im==null)return false;
+                if(im.getColorModel().hasAlpha())for(int y=0;y<im.getHeight();y++)for(int x=0;x<im.getWidth();x++)if(im.getRGB(x,y)>>>24!=255)return false;
+                return true;
+            }catch(IOException e){throw new UncheckedIOException(e);}
+        });
     }
     /** A leaf, a fringe or a sheet of paper is drawn flat, with nothing to it from the side. It is given what a line would have. */
     private static AABB thick(AABB box){double least=.6/16;return box.inflate(Math.max(0,least-box.getXsize())/2,Math.max(0,least-box.getYsize())/2,Math.max(0,least-box.getZsize())/2);}

@@ -22,7 +22,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * <li>two thorn trees stand alone on it, flat-crowned on leaning trunks.</li>
  * </ul>
  * The dunes keep every rise two blocks or more, and nothing that stands up is put on them, so they still can be seen but not climbed.
- * The entry, the shed behind it, the notes and the figure's ground are left as they are.
+ * The entry, the notes and the figure's ground are left as they are. (0.4.838: the entry stands in a stump of the old red rock, ArrivalHouses; a pale strip
+ * ten blocks to either side of it had been left out too.)
  */
 final class PlainSahel {
     private PlainSahel(){}
@@ -45,7 +46,7 @@ final class PlainSahel {
     /** A row of the plain's sand and sandstone, wherever the landscape laid it, in the same shapes, as red; the entry's vestibule is left as the door copies it. */
     private static void redden(ServerLevel l,BlockPos b,int x){
         for(int z=-180;z<=16;z++)for(int y=-6;y<=12;y++){
-            if(Math.abs(x)<=10&&z>=0)continue;
+            if(Math.abs(x)<=LabyrinthPlaces.VESTIBULE_HALF_WIDTH&&z>=1)continue;
             var s=get(l,b,x,y,z);BlockState next=null;
             if(s.is(Blocks.SAND))next=Blocks.RED_SAND.defaultBlockState();
             else if(s.is(Blocks.SANDSTONE))next=Blocks.RED_SANDSTONE.defaultBlockState();

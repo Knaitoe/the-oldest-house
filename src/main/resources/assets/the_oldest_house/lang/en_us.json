@@ -4061,5 +4061,8 @@
   "block.the_oldest_house.crimson_floor": "Crimson Floor",
   "block.the_oldest_house.institute_paint": "Institute Paint",
   "block.the_oldest_house.town_sign": "Town Sign",
-  "block.the_oldest_house.loose_floorboard": "Loose Floorboard"
+  "block.the_oldest_house.loose_floorboard": "Loose Floorboard",
+  "block.the_oldest_house.house_front": "House Front",
+  "block.the_oldest_house.front_iron": "Corrugated Iron",
+  "block.the_oldest_house.front_iron_slab": "Corrugated Iron Slab"
 }

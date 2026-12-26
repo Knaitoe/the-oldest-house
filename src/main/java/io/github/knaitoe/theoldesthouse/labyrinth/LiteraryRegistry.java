@@ -72,6 +72,11 @@ public final class LiteraryRegistry {
     /** 0.4.181: the house of Usher, built whole by UsherHouse; its pixels are drawn by tools/draw_usher_art.py. */
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<UsherBlock>> USHER_TYPE=CODECS.register("usher",()->UsherBlock.CODEC);
     public static final DeferredBlock<UsherBlock> USHER=BLOCKS.registerBlock("usher",UsherBlock::new,BlockBehaviour.Properties.ofFullCopy(Blocks.STONE_BRICKS).strength(-1F,3600000F).noLootTable().lightLevel(UsherBlock::light));
+    /** 0.4.838 (docs/ARRIVAL_HOUSES_0_4_838.md): what is let into the walls of the houses the House's doors stand in out of doors, and corrugated iron for their walls and roofs; drawn by tools/draw_house_fronts.py. */
+    public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<HouseFrontBlock>> HOUSE_FRONT_TYPE=CODECS.register("house_front",()->HouseFrontBlock.CODEC);
+    public static final DeferredBlock<HouseFrontBlock> HOUSE_FRONT=BLOCKS.registerBlock("house_front",HouseFrontBlock::new,BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_PLANKS).strength(-1,3600000).noLootTable());
+    public static final DeferredBlock<Block> FRONT_IRON=BLOCKS.registerSimpleBlock("front_iron",BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(-1,3600000).noLootTable());
+    public static final DeferredBlock<SlabBlock> FRONT_IRON_SLAB=BLOCKS.registerBlock("front_iron_slab",SlabBlock::new,BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(-1,3600000).noLootTable());
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<CampDecorBlock>> CAMP_DECOR_TYPE=CODECS.register("camp_decor",()->CampDecorBlock.CODEC);
     public static final DeferredBlock<CampDecorBlock> CAMP_DECOR=BLOCKS.registerBlock("camp_decor",CampDecorBlock::new,BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_PLANKS).noOcclusion().noLootTable().lightLevel(CampDecorBlock::light));
     // 0.4.121: the camp's last session: its radio and horn, the mess hall, the schedule and the papers' surfaces.

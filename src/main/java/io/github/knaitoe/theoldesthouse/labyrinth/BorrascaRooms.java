@@ -209,6 +209,7 @@ public final class BorrascaRooms {
     }
     private static void wayIn(ServerLevel l,BlockPos b){
         NovelRooms.safeApproach(l,b);LabyrinthBuilder.entrance(l,b,Blocks.SPRUCE_PLANKS.defaultBlockState(),Blocks.STONE_BRICKS.defaultBlockState(),Blocks.DARK_OAK_PLANKS.defaultBlockState());NovelRooms.door(l,b.offset(0,0,1),Direction.SOUTH,Blocks.DARK_OAK_DOOR,false);
+        ArrivalHouses.raise(l,b,LabyrinthPlace.BORRASCA);
     }
     private static void gully(ServerLevel l,BlockPos b){
         // 0.4.276: the gully's bed, banks and steps come with the ground (BorrascaLand.terrain), as one channel the water cut.

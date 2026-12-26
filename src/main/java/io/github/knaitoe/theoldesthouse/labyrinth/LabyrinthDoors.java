@@ -465,12 +465,7 @@ public final class LabyrinthDoors {
         // Someone else may be standing in this entry's doorway: it stays open
         // for them, and the copied vestibule leaves the cells they occupy.
         if (!othersAtDoor(toLevel, entry.lower, player) && !Wedges.at(toLevel, entry.lower)) setDoorOpen(toLevel, entry.lower, false, null);
-        // A door inside a standing room (the hotel's own 217) keeps the room as built: nothing is copied over its corridor.
-        // 0.4.837: nor over a way in that is closed and of the place's own making; what can be seen through the open door is laid inside it (OwnEntrance).
-        int closed = OwnEntrance.top(toLevel, place, entry);
-        if (Wedges.otherWay(entry)) copyVestibule(fromLevel, from, toLevel, entry, turn, player, Wedges.WAY_HALF_WIDTH, 1, Wedges.WAY_DEPTH);
-        else if (closed >= 0) lay(fromLevel, from, toLevel, entry, turn, player, OwnEntrance.HALF_WIDTH, 1, OwnEntrance.DEPTH, closed);
-        else if (!HotelVignette.withinRoom(entry)&&!YardReturns.fixedEntrance(entry)) copyVestibule(fromLevel, from, toLevel, entry, turn, player);
+        int closed = layBehind(fromLevel, from, toLevel, entry, place, player);
         Vec3 target = fromRead?Vec3.atBottomCenterOf(entry.lower.relative(entry.facing.getOpposite(),3)):shifted(player.position(), from.lower, entry.lower, turn);
         if (closed >= 0 && !fromRead) target = OwnEntrance.within(target, entry);
         float yaw = fromRead?entry.facing.getOpposite().toYRot():player.getYRot() + angle(turn);
@@ -1035,6 +1030,27 @@ public final class LabyrinthDoors {
     }
 
     /**
+     * Lays the hall somebody leaves by {@code from} in behind the door they come out of, as far as {@code place} takes it. Returns how high the
+     * place's own closed way in is, where it has one (OwnEntrance), and else -1.
+     */
+    public static int layBehind(ServerLevel fromLevel, LabyrinthData.Door from, ServerLevel toLevel, LabyrinthData.Door entry,
+            @Nullable LabyrinthPlace place, @Nullable ServerPlayer arriving) {
+        Rotation turn = rotationFrom(from.facing, entry.facing);
+        // A door inside a standing room (the hotel's own 217) keeps the room as built: nothing is copied over its corridor.
+        // 0.4.837: nor over a way in that is closed and of the place's own making; what can be seen through the open door is laid inside it (OwnEntrance).
+        int closed = OwnEntrance.top(toLevel, place, entry);
+        // 0.4.838: out of doors the hall lies inside a house of the place's own, which an arrival leaves standing round it (ArrivalHouses).
+        HouseShape house = entry.dimension.equals(HouseDimensions.OUTSIDE) && entry.facing == Direction.SOUTH ? ArrivalHouses.of(place) : null;
+        BoundingBox v = LabyrinthPlaces.localVestibule();
+        if (Wedges.otherWay(entry)) copyVestibule(fromLevel, from, toLevel, entry, turn, arriving, Wedges.WAY_HALF_WIDTH, 1, Wedges.WAY_DEPTH, house);
+        else if (closed >= 0) lay(fromLevel, from, toLevel, entry, turn, arriving, OwnEntrance.HALF_WIDTH, 1, OwnEntrance.DEPTH, closed, null);
+        else if (!HotelVignette.withinRoom(entry)&&!YardReturns.fixedEntrance(entry))
+            copyVestibule(fromLevel, from, toLevel, entry, turn, arriving, LabyrinthPlaces.VESTIBULE_HALF_WIDTH, 0, v.maxZ() - v.minZ(), house);
+        if (house != null) ArrivalHouses.complete(toLevel, entry.lower.north(), house);
+        return closed;
+    }
+
+    /**
      * Copies the wall around {@code from} and what lies in front of it (the
      * side the player is on) in behind {@code entry}, turned to line up.
      */
@@ -1058,15 +1074,20 @@ public final class LabyrinthDoors {
     /** As above, copying only {@code kFrom} to {@code kTo} blocks out from the door (0.4.239: behind a room's own wall, a short stretch). */
     public static void copyVestibule(ServerLevel fromLevel, LabyrinthData.Door from, ServerLevel toLevel, LabyrinthData.Door entry, Rotation turn,
             @Nullable ServerPlayer arriving, int halfWidth, int kFrom, int kTo) {
+        copyVestibule(fromLevel, from, toLevel, entry, turn, arriving, halfWidth, kFrom, kTo, null);
+    }
+
+    private static void copyVestibule(ServerLevel fromLevel, LabyrinthData.Door from, ServerLevel toLevel, LabyrinthData.Door entry, Rotation turn,
+            @Nullable ServerPlayer arriving, int halfWidth, int kFrom, int kTo, @Nullable HouseShape house) {
         // 0.4.121: an arrival built into a scene's own shell (the yacht's deckhouse) takes the copy only as high as its doorway.
         int top = LabyrinthPlace.ELK_CARCASSES.entryDoorId().equals(entry.id) ? ElkCarcassMap.ARRIVAL_TOP : LabyrinthPlaces.localVestibule().maxY();
-        lay(fromLevel, from, toLevel, entry, turn, arriving, halfWidth, kFrom, kTo, top);
-        if(entry.dimension.equals(HouseDimensions.OUTSIDE))NovelRooms.safeApproach(toLevel,entry.lower.below(0).north());
+        lay(fromLevel, from, toLevel, entry, turn, arriving, halfWidth, kFrom, kTo, top, house);
+        if(entry.dimension.equals(HouseDimensions.OUTSIDE))NovelRooms.safeApproach(toLevel,entry.lower.north(),house);
     }
 
     /** The copying itself, no higher than {@code top} over the door's foot, and nothing round it (0.4.837: a way in that is closed already has all it needs). */
     private static void lay(ServerLevel fromLevel, LabyrinthData.Door from, ServerLevel toLevel, LabyrinthData.Door entry, Rotation turn,
-            @Nullable ServerPlayer arriving, int halfWidth, int kFrom, int kTo, int top) {
+            @Nullable ServerPlayer arriving, int halfWidth, int kFrom, int kTo, int top, @Nullable HouseShape house) {
         List<AABB> occupied = new ArrayList<>();
         for (ServerPlayer other : toLevel.players()) {
             if (other != arriving && !other.isSpectator() && other.distanceToSqr(Vec3.atCenterOf(entry.lower)) < 144.0D) {
@@ -1078,6 +1099,7 @@ public final class LabyrinthDoors {
         Direction g = entry.facing;
         Direction gSide = g.getClockWise();
         BoundingBox v = LabyrinthPlaces.localVestibule();
+        BlockPos base = entry.lower.north();
         for (int s = Math.max(v.minX(), -halfWidth); s <= Math.min(v.maxX(), halfWidth); s++) {
             for (int y = v.minY(); y <= top; y++) {
                 for (int k = Math.max(0, kFrom); k <= Math.min(kTo, v.maxZ() - v.minZ()); k++) {
@@ -1090,8 +1112,12 @@ public final class LabyrinthDoors {
                         AABB cell = new AABB(dst);
                         if (occupied.stream().anyMatch(cell::intersects)) continue;
                     }
-                    BlockState state = fromLevel.getBlockState(src).rotate(turn);
-                    if(entry.dimension.equals(HouseDimensions.OUTSIDE))state=ScenePlaytestRepairs.arrivalSkin(new BlockPos(s,y,k+v.minZ()),state);
+                    if (house != null && house.keeps(dst.getX() - base.getX(), y, dst.getZ() - base.getZ())) continue;
+                    BlockState state = house == null ? null : house.at(dst.getX() - base.getX(), y, dst.getZ() - base.getZ());
+                    if (state == null) {
+                        state = fromLevel.getBlockState(src).rotate(turn);
+                        if (house == null && entry.dimension.equals(HouseDimensions.OUTSIDE)) state=ScenePlaytestRepairs.arrivalSkin(new BlockPos(s,y,k+v.minZ()),state);
+                    }
                     if(y==-1&&state.isAir()){
                         // A missing source threshold cannot erase the destination's supporting floor.
                         if(!toLevel.getBlockState(dst).isAir())continue;

@@ -37,7 +37,8 @@ public final class DeerRoadSite {
     public static final BlockPos NOTICE=new BlockPos(-6,0,-33),MARKER=new BlockPos(-2,0,-61),GRATE=new BlockPos(-5,-2,-63);
     /** The drainage gate's lower half in its headwall at the head of the ditch, approached from the south. */
     public static final BlockPos GATE=new BlockPos(-4,-2,-84);
-    public static final BlockPos LAMP=new BlockPos(0,3,0);
+    /** On the pump house's front, which has stood at z 0 since 0.4.838 (ArrivalHouses). */
+    public static final BlockPos LAMP=new BlockPos(0,3,-1);
     private static final int F=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
 
     private static void set(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){BuildBlocks.set(l,b.offset(x,y,z),s,F);}
@@ -105,8 +106,7 @@ public final class DeerRoadSite {
         for(int x=WEST;x<=-8;x++)for(int z=-2;z<=0;z++)for(int y=0;y<=5;y++)set(l,b,x,y,z,y<2&&rnd.nextInt(4)==0?Blocks.SPRUCE_LOG.defaultBlockState():leaves());
         for(int x=WEST;x<=EAST;x++)for(int z=FAR;z<=FAR+1;z++)for(int y=0;y<=7;y++)set(l,b,x,y,z,leaves());
         for(int z=FAR;z<=0;z++)for(int y=0;y<=6;y++){set(l,b,WEST,y,z,leaves());set(l,b,EAST,y,z,leaves());}
-        // The pump house's end wall round the service door, its lamp, a gutter of a roof.
-        box(l,b,-7,0,1,7,4,1,Blocks.STONE_BRICKS.defaultBlockState());box(l,b,-7,5,0,7,5,1,Blocks.SMOOTH_STONE_SLAB.defaultBlockState());
+        // The ground before the pump house, and the lamp over its service door; the house itself is raised with the door (ArrivalHouses).
         box(l,b,-4,-1,-3,4,-1,0,Blocks.SMOOTH_STONE.defaultBlockState());
         set(l,b,LAMP.getX(),LAMP.getY(),LAMP.getZ(),DeerRoadBlock.of(DeerRoadBlock.Kind.LAMP,Direction.NORTH));
         // A path of gravel from the service door to the shoulder, over the ditch's head on a slab.

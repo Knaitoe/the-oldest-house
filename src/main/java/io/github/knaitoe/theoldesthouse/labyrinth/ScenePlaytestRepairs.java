@@ -108,10 +108,14 @@ public final class ScenePlaytestRepairs {
         if(NovelRooms.outside(p)&&p!=LabyrinthPlace.ELK_CARCASSES)arrivalGround(l,b);
     });}
     public static void arrivalGround(ServerLevel l,BlockPos b){
-        var near=BuildBlocks.state(l,b.offset(10,-1,-1));var surface=near.is(Blocks.SNOW_BLOCK)?Blocks.SNOW_BLOCK:near.is(Blocks.SAND)?Blocks.SAND:near.is(Blocks.PODZOL)?Blocks.PODZOL:Blocks.GRASS_BLOCK;
+        var west=ground(BuildBlocks.state(l,b.offset(-10,-1,-1)));var east=ground(BuildBlocks.state(l,b.offset(10,-1,-1)));
         for(int x=-10;x<=10;x++)for(int z=0;z<=18;z++)for(int y=-3;y<=-1;y++){
-            var at=b.offset(x,y,z);if(BuildBlocks.state(l,at).isAir())BuildBlocks.set(l,at,(y==-1?surface:Blocks.DIRT).defaultBlockState(),F);
+            var at=b.offset(x,y,z);if(BuildBlocks.state(l,at).isAir())BuildBlocks.set(l,at,y==-1?x<0?west:east:Blocks.DIRT.defaultBlockState(),F);
         }
+    }
+    /** What lies beside the front, where that is earth, sand or snow of some kind; beside a road or a floor, grass. */
+    private static BlockState ground(BlockState near){
+        return near.is(Blocks.SNOW_BLOCK)||near.is(Blocks.SAND)||near.is(Blocks.PODZOL)||near==FallowSite.mat("yard")||near==CitySite.mat("snow")?near:Blocks.GRASS_BLOCK.defaultBlockState();
     }
     /** Never delete authoring inside a story or the copied arrival vestibule. */
     public static boolean strayFill(LabyrinthPlace place,BlockPos rel,BlockState state){

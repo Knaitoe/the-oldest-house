@@ -7,10 +7,11 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * 0.4.837: a way in that is closed on every side, of the place's own making: the dock behind the station's hatch and the back of the night coach. Behind
- * every other place's entry door the hall somebody came from is laid whole, fifteen blocks wide, nine high and seventeen long, as one end of a house;
- * out in space, and on a road, that was a great box of siding stuck to the back of a thing half its size. In these two only the stretch that can be seen
- * through the open door is laid, inside the place's own walls.
+ * 0.4.837: a way in that is closed on every side, of the place's own making: the dock behind the station's hatch, the back of the night coach and, since
+ * 0.4.838, the passage behind the dock the space course starts from. Behind
+ * every other place's entry door the hall somebody came from is laid whole, fifteen blocks wide, nine high and seventeen long (ArrivalHouses says what it
+ * stands in); out in space, and on a road, that was a great box of siding stuck to the back of a thing half its size. In these three only the stretch
+ * that can be seen through the open door is laid, inside the place's own walls.
  */
 final class OwnEntrance {
     private OwnEntrance(){}
@@ -21,6 +22,7 @@ final class OwnEntrance {
     static int top(ServerLevel l,@Nullable LabyrinthPlace place,LabyrinthData.Door entry){
         var end=l.getBlockState(entry.lower.relative(entry.facing,DEPTH+1));
         if(place==LabyrinthPlace.TETHER&&TetherBlock.is(end,TetherBlock.Kind.PANEL))return 3;
+        if(place==LabyrinthPlace.STARWARD&&TetherBlock.is(end,TetherBlock.Kind.DOCK_WALL))return 3;
         if(place==LabyrinthPlace.UNTIL_EVENING&&LowryBlock.is(end,LowryBlock.Kind.PANEL))return 2;
         return -1;
     }

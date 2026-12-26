@@ -97,7 +97,9 @@ public final class PinehookSite {
     /** 0.4.366: the brace bar leaning by the boathouse door and where it goes across it; the slip gate in the lake wall (two high); the
      * release rope's cleat on its piling off the dock; the wall rack inside; the bench Len's key is under; the paddle in the woodshed. */
     public static final BlockPos BRACE_LEANING=new BlockPos(14,0,-44),BRACE_ACROSS=new BlockPos(15,1,-44),GATE=new BlockPos(15,0,BOAT_N),RELEASE=new BlockPos(8,0,-52),
-        RACK=new BlockPos(13,1,-50),BENCH=new BlockPos(13,0,-47),PADDLE=new BlockPos(2,0,0);
+        RACK=new BlockPos(13,1,-50),BENCH=new BlockPos(13,0,-47),PADDLE=new BlockPos(2,0,-1);
+    /** Where the paddle leaned before 0.4.838, when the woodshed had the House's own wall for its back. */
+    static final BlockPos PADDLE_BEFORE=new BlockPos(2,0,0);
     /** The slip gate shut, or open onto the lake. */
     public static void slip(ServerLevel l,BlockPos b,boolean open){
         set(l,b,GATE,open?s(Blocks.AIR):fit(Kind.GATE,Direction.NORTH,0));set(l,b,GATE.above(),open?s(Blocks.AIR):fit(Kind.GATE,Direction.NORTH,0));

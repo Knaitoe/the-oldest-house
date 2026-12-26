@@ -437,6 +437,7 @@ public final class Pinehook {
         set(l,b,PinehookSite.BRACE_ACROSS,Blocks.AIR.defaultBlockState());set(l,b,PinehookSite.BRACE_LEANING,PinehookBlock.of(Kind.BRACE,Direction.NORTH,0));
         PinehookSite.slip(l,b,false);set(l,b,PinehookSite.RELEASE,PinehookBlock.of(Kind.RELEASE,Direction.WEST,0));
         set(l,b,PinehookSite.RACK,PinehookBlock.of(Kind.RACK,Direction.EAST,0));set(l,b,PinehookSite.PADDLE,PinehookBlock.of(Kind.PADDLE,Direction.WEST,0));
+        var before=l.getBlockState(b.offset(PinehookSite.PADDLE_BEFORE));if(before.getBlock() instanceof PinehookBlock&&before.getValue(PinehookBlock.KIND)==Kind.PADDLE)set(l,b,PinehookSite.PADDLE_BEFORE,Blocks.AIR.defaultBlockState());
         set(l,b,PinehookSite.JUNCTION,PinehookBlock.of(Kind.JUNCTION,Direction.EAST,0));PinehookSite.floods(l,b,true,true);
         r.phase=ARRIVAL;r.firstPart=-1;r.evening=0;r.lenHere=r.lenWalking=r.ninaQuiet=false;r.cooler="porch";r.coolerBy=null;r.music=r.secretTold=false;r.film=0;r.food=0;r.foodAt=-1;
         r.scare=r.unmaskedAt=r.judeLeft=-1;r.turnWait=0;r.unmasked=r.powerOff=false;r.unmaskedBy=null;r.shed=r.judeIn=r.struggle=r.turn=r.hold=-1;r.ninaStep=r.lurk=0;r.outcome=NONE;r.figureCrossed=r.ninaBack=r.bandaged=false;

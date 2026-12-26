@@ -476,9 +476,10 @@ public final class HotelRooms {
         for(int x:new int[]{-12,-3,3,12})set(l,b,x,1,-7,Blocks.POTTED_DEAD_BUSH);
         for(int x:new int[]{-8,8})for(int dx=-1;dx<=1;dx++)stairs(l,b,x+dx,0,-5,Blocks.SPRUCE_STAIRS,Direction.SOUTH);
         // The back door's canopy and lamps.
-        for(int x=-2;x<=2;x++)for(int z=-1;z<=0;z++)topSlab(l,b,x,3,z,Blocks.DARK_OAK_SLAB);
-        for(int x:new int[]{-2,2})fill(l,b,x,0,-1,x,2,-1,Blocks.DARK_OAK_FENCE);
-        for(int x:new int[]{-1,1})put(l,b,x,2,0,Kind.SCONCE,Direction.NORTH);
+        // 0.4.838: before the bay the door stands in (ArrivalHouses).
+        for(int x=-2;x<=2;x++)for(int z=-2;z<=-1;z++)topSlab(l,b,x,3,z,Blocks.DARK_OAK_SLAB);
+        for(int x:new int[]{-2,2})fill(l,b,x,0,-2,x,2,-2,Blocks.DARK_OAK_FENCE);
+        for(int x:new int[]{-1,1})put(l,b,x,2,-1,Kind.SCONCE,Direction.NORTH);
         // The walk between the topiary, gravel under the snow, lamps on posts.
         fill(l,b,-1,-1,-26,1,-1,-8,Blocks.GRAVEL);fill(l,b,-1,0,-26,1,0,-8,Blocks.AIR);
         for(int z:new int[]{-12,-20})for(int x:new int[]{-3,3}){fill(l,b,x,0,z,x,1,z,Blocks.DARK_OAK_FENCE);set(l,b,x,2,z,Blocks.LANTERN);}
