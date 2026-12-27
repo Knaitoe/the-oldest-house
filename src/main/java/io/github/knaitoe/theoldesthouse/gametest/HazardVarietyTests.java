@@ -721,7 +721,8 @@ public final class HazardVarietyTests {
     @GameTest(template="empty") public static void everyInteriorRoomStandsInTheSlotItIsCarvedIn(GameTestHelper h){
         var origin=new BlockPos(92000,80,92000);var out=new TreeMap<String,String>();
         for(var place:LabyrinthPlace.values()){
-            if(place.room()==null||NovelRooms.outside(place)||NovelVignettes.isNovel(place)||LabyrinthMaze.isMaze(place))continue;
+            // 0.4.842: a reader's own quiet rooms are not carved in slots. Each of them stands at an address of its own (HouseReadSites.base).
+            if(place.room()==null||NovelRooms.outside(place)||NovelVignettes.isNovel(place)||LabyrinthMaze.isMaze(place)||HouseReadSites.kind(place)!=null)continue;
             var bounds=LabyrinthPlaces.placeBounds(origin,place);var slot=LabyrinthPlaces.slotBounds(origin,place);if(bounds==null||slot==null)continue;
             int below=slot.minY()-bounds.minY(),above=bounds.maxY()-slot.maxY();
             if(below>0||above>0)out.put(place.id(),(below>0?below+" below":"")+(below>0&&above>0?", ":"")+(above>0?above+" above":""));
