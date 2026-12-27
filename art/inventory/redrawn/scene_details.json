@@ -1,0 +1,140 @@
+{
+ "authorization": "Owner, 23 December 2026: \"when you come across textures like this, where the quality is out of whack with the rest of the mod/minecraft, please revise them.\"",
+ "repainted": [
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/detail_black.png",
+   "review_04100_sha256": "fb374c547d3fab1d8fb35360580d6bc3022368b03587d6c41cad9020cfbadfd9",
+   "sha256": "f7204e1a43b0fa5a6ee954a0d68829efef648b3390be9de224d3c2861c4982d6",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/detail_blue.png",
+   "review_04100_sha256": "379f3828dc49b4f649b85596add14dc04e4536209372af3faf7c763e091728f3",
+   "sha256": "ec4ce587078e5ae7bd437d42f1847057dc0996a537cab0bc0d3bde1081403943",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/detail_brass.png",
+   "review_04100_sha256": "77d1e75b4472288deb444663d96eb4f5fa8ff7412f19ad366c84ab24648d9c4b",
+   "sha256": "3e2e71d1e96ba5b348017c6f56b3f90d315220bbc65b28f0f17667d4345fa369",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/detail_cloth.png",
+   "review_04100_sha256": "a8b26b81df3685159c1408449eeac90b6d9d1fab4b55691747ec46006febb271",
+   "sha256": "0fab6ab33dfb0b314d316b5fdb949f166e34bbd01e046643fcf250f8c7febcdd",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/detail_cream.png",
+   "review_04100_sha256": "74764286076aca8562363d386cfe9d0f41cc6260e3847c39756dc17b8c1dfdd3",
+   "sha256": "837f456b5c69b240f8b7d54576e8743a7d2f32b25a314bf0e15351ebd5d5fb7e",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/detail_glass.png",
+   "review_04100_sha256": "846b269bef9128a1ce0ac6379d06d1dcc41eaff5bd4b5867c338e235d8f6966f",
+   "sha256": "548a4ab36577693fb248a70578667d98c2daa5ba3c6df823f8be958dfc8a2724",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/detail_green.png",
+   "review_04100_sha256": "c4f4c18622669c718a38e10629022212b9cc1ceda5f8dfd47735555ee1d97096",
+   "sha256": "d09b18552b6a5493c1f7470988ee3fa38614bd6c2502639d6f09aead2824d56c",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/detail_ink.png",
+   "review_04100_sha256": "77a9d8aa2c295df7c3a07475f4f0e6829b0aeb048dc0b2ae8fc36c59c1cf7326",
+   "sha256": "04dcdd72a6c31854f77c9aeb489b5e0e18df4137921a39da42ac617d092d1dea",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/detail_leather.png",
+   "review_04100_sha256": "5f1db32ed44596abbe237426de50351617126df32a4535dc894a108a29d7d2b2",
+   "sha256": "1580fdd7529b9e8cfc4b3fba79832b1009f2b93d01f207c05600b6af58dd7501",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/detail_paper.png",
+   "review_04100_sha256": "aead7d76bd8be30496e942521d28ee89d192f070d60dd94285cfba4dfc19aef8",
+   "sha256": "3d21367233e2417eb48c1e3f7b0c9263c9b24f5333490a82d00bbe208d5a1f67",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/detail_red.png",
+   "review_04100_sha256": "e12ea22a5b2a71a2ee190b69f9df46dd689f6fb9c54b4ef28c150cd2a8dd6a44",
+   "sha256": "a773e85565325bcb7fdf307eb146b83e33854b7f901de4628aebad43e54509bb",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/detail_rope.png",
+   "review_04100_sha256": "d7985cf64a72b6f715bbfbb22e4cd8a91bcef7a0230cac0427715c7e05f8cc1f",
+   "sha256": "349f52e7329191926718f7c8e74e3a68077876f9f6eb8ae1f411d511c966f092",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/detail_steel.png",
+   "review_04100_sha256": "3a7178082993bb347a7e22c2f0335c095d954de931b61868298e9f853617a1cd",
+   "sha256": "e3ec62bf1a53f2b42888a6234017513ddcb3ac5ba1386fe0bd7ae8de7eddbbf4",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/detail_white.png",
+   "review_04100_sha256": "d534a1a9ee43060fb0a9b22ec2fc03d06a1ff4074888d954ec53a2ec0d5c8707",
+   "sha256": "4c23f46d95df6527010da6773f005b3b70ecf7f5256b4ccef243bd595585ae71",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/detail_wood.png",
+   "review_04100_sha256": "541de5bf83b2e1cc4ec3d14e49ca6666d282e2df5f1eb966bb396436b9824ec4",
+   "sha256": "bf8978cd13987823ba51c1159c75dd4e7d2ade3358fd09e45f973d7fab2cb700",
+   "size": [
+    16,
+    16
+   ]
+  }
+ ]
+}

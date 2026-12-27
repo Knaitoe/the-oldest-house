@@ -43,7 +43,7 @@ new one, and `tools/verify_character_art.py` holds her to it.
 
 "the final meal should be spaghetti with red sauce. merry's spaghetti doesn't have sauce". On the seventh day the family's three
 plates are spaghetti with red sauce and Merry's is plain, as the story has it: she never eats the sauce. They are drawn at the game's
-scale by `tools/draw_ghosts_supper.py` (one 16x16 texture, `ghosts_meal_spaghetti` and `ghosts_meal_spaghetti_plain`), replacing
+scale by `tools/draw_ghosts_supper.py` (one 16x16 texture, `ghosts_meal_spaghetti` and `ghosts_meal_spaghetti_plain`; since 0.4.843 `tools/draw_ghosts_set.py`), replacing
 sandstone noodles and a square cut from a painted sheet. Marjorie says she made the sauce and that Merry has hers plain; looking
 at the plates says the same. The draw check is in the quick gate. The day-two supper is unchanged.
 
