@@ -38,7 +38,7 @@ public final class DomesticSearch {
                 : new Drawer("A pair of new shoes, split at both heels with a kitchen knife.");
             case 15 -> r.getZ()==-14
                 ? (upper ? new Drawer("A scrap in the runner reads, “Eli, shove the bookcase up against the red bed. I’ve locked myself out again. — M”")
-                    : new Drawer("Four little brass wheels. One still has a twist of red carpet wound round it."))
+                    : new Drawer("Four little brass wheels. One still has a twist of red carpet wound around it."))
                 : (upper ? new Drawer("A record shop punch card. One more stamp for a free single.","punch_card")
                     : new Drawer("Someone’s tried to cut a key out of a library card. The end snapped off."));
             case -7 -> upper ? new Drawer("A brass clapper from a bicycle bell.","bell_clapper")

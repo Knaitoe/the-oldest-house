@@ -338,7 +338,7 @@ public final class PittGame {
         if(r.y>0&&Math.abs(r.x-(PittCave.LADDER.getX()+.5))<1&&Math.abs(r.z-(PittCave.LADDER.getZ()+.5))<1&&run>=4&&!own.getBoolean("Hatch207")){own.putBoolean("Hatch207",true);dirty=true;}
         if(run>=4&&own.getInt("Visit")>=4&&PittCave.onMoor(r)&&own.getBoolean("Hatch207")&&!own.getBoolean("Ready")){own.putBoolean("Surface207",true);beat(p,own,4);
             LiteraryVignettes.ready(p,PLACE,own,"climbed_out");dirty=true;
-            cue(p,"Grass. Wind. The sky going grey in the east. Somebody has left your field journal open on a flat stone.");}
+            cue(p,"Grass. Wind. The sky going gray in the east. Somebody has left your field journal open on a flat stone.");}
         if(dirty)save(p,own);
     }
     /** Slabs lift a stage at a time while the draft blows. */

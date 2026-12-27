@@ -118,13 +118,13 @@ public final class TurningLandings {
         var rel=pos.subtract(b);boolean was=through(l,place);
         if(place==LabyrinthPlace.TURNING_LANDING){
             turn(l,b,place,EARLY,1);handle(l,b,EARLY_HANDLE,rot(l,place,EARLY),Direction.WEST);
-            PuzzleRooms.say(p,"The handle is stiff. The whole landing comes round with it, a quarter turn, scraping.");
+            PuzzleRooms.say(p,"The handle is stiff. The whole landing comes around with it, a quarter turn, scraping.");
         }else if(rel.equals(GEARED_HANDLE)){
             turn(l,b,place,LOWER,1);turn(l,b,place,UPPER,-1);handle(l,b,GEARED_HANDLE,rot(l,place,LOWER),Direction.WEST);
-            PuzzleRooms.say(p,"The landing below comes round a quarter. Up above, with a groan of gears, the other landing turns the other way.");
+            PuzzleRooms.say(p,"The landing below comes around a quarter. Up above, with a groan of gears, the other landing turns the other way.");
         }else if(rel.equals(UPPER_HANDLE)){
             turn(l,b,place,UPPER,1);handle(l,b,UPPER_HANDLE,rot(l,place,UPPER),Direction.EAST);
-            PuzzleRooms.say(p,"A chain runs up the wall from this handle. Up above, the other landing comes round a quarter on its own.");
+            PuzzleRooms.say(p,"A chain runs up the wall from this handle. Up above, the other landing comes around a quarter on its own.");
         }else return false;
         if(!was&&through(l,place))PuzzleRooms.solve(l,place,place==LabyrinthPlace.TURNING_LANDING?"The landing settles into line with the far door with a knock.":"Both landings knock into line. There is a way up through them now.");
         return true;

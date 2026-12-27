@@ -99,7 +99,7 @@ public final class FinaleCollapse {
         var path=FinaleArchitecture.escapeRoute(origin);int nearest=nearest(path,p.position());own.putInt("Furthest",Math.max(own.getInt("Furthest"),nearest));
         for(int i=0;i<CHECKPOINTS.length;i++)if(p.getY()>=FinaleArchitecture.BOTTOM-.5&&p.getY()<=FinaleArchitecture.BOTTOM+2&&nearest>=CHECKPOINTS[i]+2&&nearest<=CHECKPOINTS[i]+9)own.putBoolean("Passed"+i,true);
         if(nearest>=CHECKPOINTS[0]-7&&nearest<CHECKPOINTS[0]&&!own.getBoolean("RubbleWarned")){own.putBoolean("RubbleWarned",true);caption(p,own,"The floor holds. The fallen rubble is low enough to jump.");}
-        if(nearest>=CHECKPOINTS[1]-6&&nearest<CHECKPOINTS[1]&&!own.getBoolean("BeamWarned")){own.putBoolean("BeamWarned",true);caption(p,own,"A lintel has dropped. Crouch beneath it.");}
+        if(nearest>=CHECKPOINTS[1]-6&&nearest<CHECKPOINTS[1]&&!own.getBoolean("BeamWarned")){own.putBoolean("BeamWarned",true);caption(p,own,"A lintel has dropped. There is room beneath it.");}
         if(clock%80==0){int ahead=Math.min(path.size()-5,nearest+7);var at=path.get(ahead).above(5);if(p.serverLevel().getBlockState(at).isAir())p.serverLevel().setBlock(at,NovelRegistry.PLASTER.get().defaultBlockState(),F);fall(p.serverLevel(),at,p.serverLevel().getBlockState(at));
             // The outer margin crumbles behind the explorer. The center remains traversable for peers and pets.
             if(nearest>12){var behind=path.get(nearest-9);var prev=path.get(nearest-10);var direction=Direction.getNearest(behind.getX()-prev.getX(),0,behind.getZ()-prev.getZ());var edge=behind.relative(direction.getClockWise()).below();if(!occupied(p.serverLevel(),edge.above()))p.serverLevel().setBlock(edge,Blocks.AIR.defaultBlockState(),F);}

@@ -359,7 +359,7 @@ public final class PeopleLightsTogetherTests {
         awake(seq,h,f,"by the side door",PeopleLights.SOLD_MORNING,p,q)
             .thenExecute(()->{at(f,p,10.5,PeopleLightsSite.YARD,-2.5);at(f,q,11.5,PeopleLightsSite.YARD,-2.5);})
             .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("Completed")&&f.own(q,P).getBoolean("Completed"),"out past the truck: it is over"))
-            .thenExecute(()->{var his=witness(f,p);h.assertTrue(his.contains("people_tells was in the house with me those nights. I was told she was standing behind the chair. I didn't turn round."),"his account: he was told, and who was there: "+his);
+            .thenExecute(()->{var his=witness(f,p);h.assertTrue(his.contains("people_tells was in the house with me those nights. I was told she was standing behind the chair. I didn't turn around."),"his account: he was told, and who was there: "+his);
                 var theirs=witness(f,q);h.assertTrue(theirs.contains("people_rocks was Mark.")&&!theirs.contains("I was told she was standing"),"the friend's: who was Mark, and not his line: "+theirs);})
             .thenSucceed();
     }

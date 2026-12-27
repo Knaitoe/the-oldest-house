@@ -83,7 +83,7 @@ public final class HouseConfig {
                 .comment("Percent added per quiet morning in a row once the hallway is open.")
                 .defineInRange("shiftChanceStepAfterHallway", 15, 0, 100);
         HARRIGAN_PLAYER_TARGETS = builder
-                .comment("Allow Mr Harrigan's phone to accept another player's name.",
+                .comment("Allow Mr. Harrigan's phone to accept another player's name.",
                         "Off by default: enabling it permits a phone owner to send Harrigan after another player.",
                         "A player name consumes that day's call, but does not add a friendly-mob strike.")
                 .define("harriganPlayerTargets", false);

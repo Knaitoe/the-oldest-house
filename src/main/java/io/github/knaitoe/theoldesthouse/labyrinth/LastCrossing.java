@@ -523,7 +523,7 @@ public final class LastCrossing {
         Talk.close(p);var r=runOf(p);if(r==null||r.plateAt==null)return;var l=p.serverLevel();
         boolean infected=own(p).getBoolean("Infected");fog(l,r,infected);
         var own=own(p);own.putInt("PlateReads",own.getInt("PlateReads")+1);if(!infected)own.putBoolean("PlateClean",true);else own.putBoolean("Exposed",true);save(p,own);
-        cue(p,infected?"A breath of fog on the near side, and on the far side a second print comes up and closes round your hand.":"Your palm leaves a breath of fog on the near side of the glass. Nothing comes up on the far side.");
+        cue(p,infected?"A breath of fog on the near side, and on the far side a second print comes up and closes around your hand.":"Your palm leaves a breath of fog on the near side of the glass. Nothing comes up on the far side.");
         if(infected)LastCrossingDayThree.exposed(p);
         var at=Vec3.atCenterOf(r.base.offset(r.plateAt));
         for(var q:readers(l,r.base)){if(q==p||!sees(q,at,8,.4))continue;
@@ -633,7 +633,7 @@ public final class LastCrossing {
             if(LastCrossingSite.inOffice(rel))bits|=OFFICE;if(LastCrossingSite.inGaugeRoom(rel))bits|=GAUGE_ROOM;if(LastCrossingSite.inIntake(rel))bits|=INTAKE;
             if(LastCrossingSite.inCableHouse(rel))bits|=CABLE;if(LastCrossingSite.atRamp(rel)||LastCrossingSite.inPit(rel))bits|=RAMP;
             own.putInt("Route",bits);
-            if(bits==31){own.putBoolean("RouteWalked",true);cue(p,"You've been round all of it once: the office, the pump room and the intake under it, the cable house, the ramp.");}
+            if(bits==31){own.putBoolean("RouteWalked",true);cue(p,"You've been around all of it once: the office, the pump room and the intake under it, the cable house, the ramp.");}
         }
         // Nobody swims the flood: the current takes a swimmer along the river wall and back to the landing.
         boolean wet=p.isInWater()||l.getFluidState(p.blockPosition()).is(net.minecraft.tags.FluidTags.WATER);
@@ -791,9 +791,9 @@ public final class LastCrossing {
         if(!r.bleedOpen){cue(p,"The bleed screw's still shut. Nothing will come up until the air's out.");return true;}
         int n=stage+1;r.turned=n;r.turnedAt=r.tick;r.turnedBy=p.getUUID();sound(l,r.base.offset(LastCrossingSite.VALVES.get(stage)),SoundEvents.IRON_TRAPDOOR_OPEN,.6F,.6F);
         mark(p,"TurnedValve");job(p,"intake");
-        if(n==r.needle+1){cue(p,"The valve comes round. Somewhere above, the needle should be settling. Now somebody hold the brake open.");
+        if(n==r.needle+1){cue(p,"The valve comes around. Somewhere above, the needle should be settling. Now somebody hold the brake open.");
             for(var q:readers(l,r.base))if(q.position().distanceToSqr(Vec3.atCenterOf(r.base.offset(LastCrossingSite.GAUGE)))<5*5)cue(q,"The needle steadies in its band. Hold the brake open and it'll settle.");}
-        else{mark(p,"WrongValve");cue(p,"The valve comes round. In the pipe something knocks, and the pump's note sours.");}
+        else{mark(p,"WrongValve");cue(p,"The valve comes around. In the pipe something knocks, and the pump's note sours.");}
         return true;
     }
     /** A knock on a speaking pipe, heard at both its mouths; two in a row are a signal. */

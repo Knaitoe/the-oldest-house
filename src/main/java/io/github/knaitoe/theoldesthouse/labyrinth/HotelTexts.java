@@ -41,7 +41,7 @@ public final class HotelTexts {
     public static ItemStack family(){return book("Left on the table","W.",
         "We have the children's trunks up and the beds made. The snow is past the latch already.\n\nCome up when the gauge is steady. We kept your place.");}
     public static ItemStack party(String name,boolean there){return book("Closing night, 1921","The photographer",
-        there?name+" is standing in the front row. The print is dry. Nobody remembers the flash.":"Closing night, 1921. The whole house in evening dress on the ballroom floor, the orchestra behind. In the front row, one place is empty. The floor is polished round it.");}
+        there?name+" is standing in the front row. The print is dry. Nobody remembers the flash.":"Closing night, 1921. The whole house in evening dress on the ballroom floor, the orchestra behind. In the front row, one place is empty. The floor is polished around it.");}
 
     /** What the guest has run up, in the desk's words. */
     private static String charges(int dinner,int drinks,int debt){
@@ -62,14 +62,14 @@ public final class HotelTexts {
         "Guest: "+name+".\n\nSettled in full, in kind. "+(paid==0?"Nothing was owing when it was presented.":paid==1?"One thing is kept by the house.":paid+" things are kept by the house."),
         "The bed, the table, the bar and the floor have been entered. You read the account through. What the desk holds of yours is released to you.\n\nNo one has signed the second place.");}
     public static ItemStack register(){return book("The register","The desk",
-        "Closing night, 1921.\n\nMr and Mrs Aldous Venn. Dr Hollis Crane. The Misses Pell. Capt. R. Ward and party. The orchestra.",
+        "Closing night, 1921.\n\nMr. and Mrs. Aldous Venn. Dr. Hollis Crane. The Misses Pell. Capt. R. Ward and party. The orchestra.",
         "Under the last name a line has been ruled, and under it another, and the second has been left blank, as if someone had been expected to sign after the party.");}
     /** Signing the second line: the second ending. */
     public static ItemStack sign(String name){return book("The register","The desk",
         "The book is open at the last night of the season. Under the caretaker's name the line is still blank. The pen is wet.",
         "You write "+name+" on the second line, in your own hand.\n\nThe porter does not look up. In the dining room the music begins again from the start.");}
     public static ItemStack signed(String name){return book("The register","The desk",
-        "Closing night, 1921.\n\nMr and Mrs Aldous Venn. Dr Hollis Crane. The Misses Pell. Capt. R. Ward and party. The orchestra.",
+        "Closing night, 1921.\n\nMr. and Mrs. Aldous Venn. Dr. Hollis Crane. The Misses Pell. Capt. R. Ward and party. The orchestra.",
         "On the second line, in your own hand: "+name+".");}
     /** What the reader's Witness account says of the hotel, by the way they left it. */
     public static String witness(String outcome){return switch(outcome){

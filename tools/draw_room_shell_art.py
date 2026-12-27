@@ -237,7 +237,7 @@ def step(seed, worn=False):
 
 BLOCKS = [
     ('nursery_floor', 'Nursery Floorboards'),
-    ('nursery_panel', 'Nursery Panelling'),
+    ('nursery_panel', 'Nursery Paneling'),
     ('nursery_rail', 'Nursery Rail'),
     ('nursery_ceiling', 'Nursery Ceiling'),
     ('nursery_post', 'Nursery Corner Post'),

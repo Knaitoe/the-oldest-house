@@ -237,8 +237,8 @@ public final class TheListTexts {
         JACK[TheListPeople.SHANNON]="Jenna! Jenna, I'm out at the wells!";
     }
     /** To the slasher: forcing one of them down; the weight not yet clear, or hanging in the slot with the brake on; and the weight down. */
-    public static final String INTO_JACK="You force %s down on the knees beside the gearbox and hold the head where the weight comes round.",
-        JACK_WAIT="Not yet. The weight is coming round.",JACK_IN_SLOT="The weight hangs in the slot. There's no room under it.",
+    public static final String INTO_JACK="You force %s down on the knees beside the gearbox and hold the head where the weight comes around.",
+        JACK_WAIT="Not yet. The weight is coming around.",JACK_IN_SLOT="The weight hangs in the slot. There's no room under it.",
         JACK_STILL="The weight comes down on the head and stops there. %s goes still.";
     /** To anyone else's hand on one under the weight; to anyone's hand on the gearbox with one dead under it. */
     public static final String JACK_HELD="%s is held down by the gearbox, the head under the weight.",
@@ -261,7 +261,7 @@ public final class TheListTexts {
     public static final String INTO_TANK="You force %s over the rim of the tank and push the head under the water.",
         TANK_UP="The head comes up out of the water, gasping.",TANK_AGAIN="You push the head back under.",
         TANK_LAST="You push the head back under. This time you hold it there.",
-        TANK_STILL="The water stops moving round the head. %s goes still.";
+        TANK_STILL="The water stops moving around the head. %s goes still.";
     /** To anyone else's hand on one held under, or on the wall there; to anyone's hand on the wall where one is drowned. */
     public static final String TANK_HELD="%s is held over the rim of the tank, the head under the water.",
         TANK_STILLWATER="%s hangs over the rim, the head under the water. Nothing moves in it.";
@@ -339,7 +339,7 @@ public final class TheListTexts {
         // 0.4.701: a yard's gate, by hand.
         GATE_OPEN="You lift the latch and swing the gate open. Its hinge complains.",
         GATE_SHUT="You swing the gate to. The latch drops into its fork.",
-        WINDMILL_HEAD="The windmill's head, up on its tower. The wheel goes round in front of it.",
+        WINDMILL_HEAD="The windmill's head, up on its tower. The wheel goes around in front of it.",
         JACK_BEARING="The beam's bearing on top of the post. The horsehead rises and falls over the well.";
 
     private static List<Component> pages(String... texts){var out=new ArrayList<Component>();for(String text:texts)for(String p:LookoutTexts.pages(text,150))out.add(HouseWriting.page(HouseWriting.WritingStyle.PLAIN,p));return out;}
@@ -405,7 +405,7 @@ public final class TheListTexts {
             case COTTON->switch(stage){case 1->"A plant that never got its height. The bolls on it are open anyway.";case 2->"It leans out over the end of the row, heavy.";case 3->"Picked. Stalks and husks, and a few tufts caught in them.";default->"Cotton, open. It comes away in your fingers, and there's a seed in it.";};
             case MESQUITE->switch(stage){case 0,1->"Mesquite. The bark is ridged and the thorns are long.";case 4->"A low branch. There's a thorn in it as long as a finger.";default->"Small leaves, a lot of them. The branches are mostly thorn.";};
             case WEED->switch(stage){case 0->"A tumbleweed, caught here till the wind changes.";case 1->"Broomweed, dry, gone to seed.";case 2->"A tuft of grass, dead at the top.";case 3->"Goatheads. One goes straight into your thumb.";case 4->"Prickly pear. You keep your hand off it.";default->null;};
-            case POLE->switch(stage){case 5->"The street light hums. Bugs go round it.";case 6->"A transformer on the pole. It ticks.";default->"A pole, creosote and splinters. Staples in it where flyers were.";};
+            case POLE->switch(stage){case 5->"The street light hums. Bugs go around it.";case 6->"A transformer on the pole. It ticks.";default->"A pole, creosote and splinters. Staples in it where flyers were.";};
             case FENCE->stage==1?"A fence post, set in a lump of concrete.":"Chain-link. It gives a little and rings along its length.";
             case SIGNPOST->switch(stage){case 0->"South Ninth and Avenue K.";case 1->"Main Street and Avenue K.";case 2->"South Seventh and Avenue K.";case 3->"A stop sign. Somebody has shot at it.";case 4->"The bus stops here. The schedule on it has been torn off.";case 5->"The crossbuck at the tracks. The paint is coming off it in flakes.";default->null;};
             case TRACK->"The rail is still warm from the day.";
@@ -417,7 +417,7 @@ public final class TheListTexts {
             case ROOM->switch(stage){case 1->"Your desk. The tape deck has a tape in it, rewound.";case 2->"The clock radio. The numbers glow.";case 3->"The closet. Clothes on hangers, shoes in a heap.";case 4->"A low shelf. Paperbacks with broken spines.";default->"A dresser. The top drawer won't shut all the way.";};
             case POSTER->switch(stage){case 6->"A flyer. CURFEW 9 PM, and a drawing of the face in the sack. A phone number under it.";case 0->"A band. You know every song on the tape.";case 1->"A film poster, a hooded figure. Tacked up at the corners.";case 2->"The feed store's calendar, still on last month.";case 3->"A pennant from the high school.";case 4->"A picture in a frame. You don't look at it long.";case 5->"Mountains. Somewhere a long way from here.";default->null;};
             case DEN->switch(stage){case 0,1->"The couch. There's change down between the cushions.";case 2->"The recliner. It leans back on its own.";case 3->"The television. Off. Your face is in it.";case 4->"The lamp on the end table. It's on.";case 5->"The coffee table. Magazines and a coaster.";default->null;};
-            case BATH->switch(stage){case 0,1->"The tub. A ring round it at the water line.";case 2->"The toilet. The handle has to be held down.";case 3->"The vanity. A toothbrush in a cup.";case 4->"The mirror. You don't look long.";default->null;};
+            case BATH->switch(stage){case 0,1->"The tub. A ring around it at the water line.";case 2->"The toilet. The handle has to be held down.";case 3->"The vanity. A toothbrush in a cup.";case 4->"The mirror. You don't look long.";default->null;};
             case ROOFTOP->switch(stage){case 0->"The swamp cooler, off. It smells of wet straw.";case 1->"The cooler's duct.";case 2->"The aerial. It's bent a little toward Lubbock.";case 3->"A vent stack.";default->null;};
             case YARD->switch(stage){case 0->"The porch light. Moths.";case 1->"The clothesline's post.";case 2->"The line. A clothespin left on it.";case 3->"The burn barrel. Ash and the end of a box.";case 4->"The faucet. It drips.";case 6->"A carport post, rusted at its foot.";case 7->"The carport's roof.";default->null;};
             case SHOP->switch(stage){case 0,1->"The shop's roll-up door. It's down and it stays down.";case 2->"The shop's window. Too dirty to see in.";case 3->"The light over the shop door.";default->null;};
@@ -477,7 +477,7 @@ public final class TheListTexts {
             case BATTERY->switch(stage){case 2->"The separator. A gauge on it, the needle steady.";case 4->"The lease's sign. Somebody has shot a hole through one corner.";
                 case 5,6,7->"A plate with the well's number on it.";default->"A tank on the lease, a hatch on its roof and a ladder up its side.";};
             // 0.4.713, the line down the home sideline.
-            case LINE->switch(stage){case 1->"The end of the line, capped. Mud dried round the cap.";
+            case LINE->switch(stage){case 1->"The end of the line, capped. Mud dried around the cap.";
                 case 2->"A riser to the knee, a sprinkler head on top. Its arm rests against the nozzle.";
                 case 3->"A riser. Something has run down it into the grass, and the head is clogged with it.";
                 case 4->"The line turns here into a hose.";case 5->"A hose, flat in the grass.";
@@ -570,7 +570,7 @@ public final class TheListTexts {
         CRUISER_RADIO="Over the radio, from the car: they're out by the road, come on.",
         // 0.4.737: the town out with flashlights.
         SEARCH_SHOUT="Over here! There's somebody over here!",
-        SEARCH_SEEN="Another flashlight swings round and finds you.",
+        SEARCH_SEEN="Another flashlight swings around and finds you.",
         SEARCH_HOUSE="Flashlights stop in the street in front of your house.",
         NIGHT4="Ten o'clock. Over the highway the gin is running. You can hear it from the kitchen.",
         // 0.4.721: first light after the fourth night: the one who went in, and anyone else.

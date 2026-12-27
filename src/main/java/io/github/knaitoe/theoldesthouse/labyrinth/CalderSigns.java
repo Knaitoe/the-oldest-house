@@ -18,7 +18,7 @@ public final class CalderSigns {
     /** The signs, in the order the art tool draws them. A sign's blocks are numbered from {@link #first}, left to right and top row first. */
     public enum Sign {
         ARCH(6,1,Mount.FREE,0,"CALDER PARK, in cream letters on an iron board over the gate."),
-        RULES(4,2,Mount.WALL,0,"PARK RULES. Shut at dusk. No cycling. Under that, in marker, in another hand: NO FUN."),
+        RULES(4,2,Mount.WALL,0,"PARK RULES. Closes at dusk. No bicycles. Under that, in marker, in another hand: NO FUN."),
         // 0.4.481, the town. A shop's front is a picture too: its window band, hung on the wall like a sign.
         WASH_NAME(8,1,Mount.WALL,6,"WASH-O-MAT, in lit letters over the door."),
         WASH_FRONT(7,2,Mount.WALL,10,"Six dryers in a row behind the glass, four of them turning. A woman folding a sheet at the counter, alone. A television on a bracket, with a late film on. COIN-OP. WASH .50. OPEN, 24H."),
@@ -40,11 +40,11 @@ public final class CalderSigns {
         SCHOOL_FRONT(6,2,Mount.WALL,0,"The school's doors, shut, and the blinds down. A paper banner: GO OTTERS."),
         TROPHY(2,2,Mount.WALL,8,"The trophy case, lit: cups on three shelves, and a team's photograph nobody has dusted."),
         BANK_NAME(7,1,Mount.WALL,0,"CALDER SAVINGS, cut into the stone."),
-        BANK_FRONT(5,2,Mount.WALL,2,"Shut. The blinds are down. NIGHT deposit. EST. 1921."),
+        BANK_FRONT(5,2,Mount.WALL,2,"Closed. The blinds are down. NIGHT deposit. EST. 1921."),
         VIDEO_NAME(7,1,Mount.WALL,8,"VIDEO HUT, in tubes."),
         VIDEO_FRONT(5,2,Mount.WALL,10,"Three shelves of tapes, face out. RENT, on a card. OPEN. DROP, over the slot in the door, for the ones coming back."),
         BARBER_NAME(5,1,Mount.WALL,0,"BARBER."),
-        BARBER_FRONT(4,2,Mount.WALL,5,"Two chairs and the long mirror, by the one light left on. SHUT."),
+        BARBER_FRONT(4,2,Mount.WALL,5,"Two chairs and the long mirror, by the one light left on. CLOSED."),
         HARDWARE_NAME(7,1,Mount.WALL,0,"HALE HARDWARE."),
         HARDWARE_FRONT(6,2,Mount.WALL,4,"Rakes fanned out in the window, two shovels, a wheelbarrow. Pumpkins by the door, .05 each."),
         HOUSE_A(2,2,Mount.WALL,8,"A front window with the lamp on, and a paper skeleton taped inside the glass."),
@@ -74,12 +74,12 @@ public final class CalderSigns {
         BEWARE(2,1,Mount.WALL,0,"BEWARE OF DOG. Nothing barks."),
         ELM_CT(3,1,Mount.FREE,0,"ELM CT."),
         DEAD_END(2,1,Mount.FREE,0,"DEAD END."),
-        LOST_CAT(1,1,Mount.WALL,0,"LOST CAT. Grey, answers to Biscuit. The telephone number has been torn off."),
+        LOST_CAT(1,1,Mount.WALL,0,"LOST CAT. Gray, answers to Biscuit. The telephone number has been torn off."),
         // The way to the cemetery, named at the mouth of the cut; three one-sheets down the theater's side; the field's scoreboard.
         TO_CEMETERY(3,1,Mount.FREE,0,"CEMETERY. The blade lies along the path between the fences."),
         POSTER_A(2,2,Mount.WALL,6,"A one-sheet in a lit case. CELLAR DOOR 2. Two doors in the grass, one of them lifted, and a light under it."),
         POSTER_B(2,2,Mount.WALL,6,"A one-sheet in a lit case. SWAMP PROM. A hand up out of the water, a corsage on its wrist."),
-        POSTER_C(2,2,Mount.WALL,6,"A one-sheet in a lit case. DR. GRAVELY. A headstone with a doctor's lamp strapped round it."),
+        POSTER_C(2,2,Mount.WALL,6,"A one-sheet in a lit case. DR. GRAVELY. A headstone with a doctor's lamp strapped around it."),
         SCOREBOARD(5,2,Mount.WALL,0,"The scoreboard, switched off. OTTERS 06, GUESTS 34, in the fourth quarter. Nobody has cleared it.");
         public final int cols,rows,light;public final Mount mount;private final String look;private int first;
         Sign(int cols,int rows,Mount mount,int light,String look){this.cols=cols;this.rows=rows;this.mount=mount;this.light=light;this.look=look;}

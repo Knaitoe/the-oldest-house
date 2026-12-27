@@ -102,12 +102,12 @@ public final class TruantTexts {
         m.put("wheel",new Person("The wheel of rooms. All those doors with numbers on.",
             new Follow("Did you get to the last room? Her mother's?",
                 new String[]{"I did.","I went round and round.","I didn't want to."},
-                new String[]{"Then you saw her. Sit with that a while before you tell anyone.","Most do. It goes round so you'll stop looking for the end.",
+                new String[]{"Then you saw her. Sit with that a while before you tell anyone.","Most do. It goes around so you'll stop looking for the end.",
                              "No. I never went in either."}),
             new String[]{"\"I got to the last room in {place}. Her mother was there.\"",
                          "\"I went round and round {place}. I never found the end.\"",
                          "\"I didn't go into the last room in {place}. I didn't want to.\""},
-            "You've been round the wheel. You were small in there, weren't you. It wears off.",""));
+            "You've been around the wheel. You were small in there, weren't you. It wears off.",""));
         m.put("masque",new Person("The seven rooms. The colored ones, and the black one.",
             new Follow("Did you go all the way to the black room?",
                 new String[]{"I did.","I turned back.","Someone else did."},

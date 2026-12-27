@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 ROWS = {
-    'murmur': ('A murmur goes round the crowd', 32),
+    'murmur': ('A murmur goes around the crowd', 32),
     'slip': ('Paper rustles', 12),
     'stones': ('Stones clatter', 24),
     'pour': ('Lemonade is poured', 12),

@@ -834,7 +834,7 @@ STAGES = {'rope': 2, 'monitor': 2, 'desk': 3, 'clock': 8, 'locker': 2, 'locker_t
 STAGE_MAX = 8
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 NAMES = {'waxworks_fitting': 'Museum Fitting', 'waxworks_block': 'Painted Block', 'waxworks_lino': 'Staff Linoleum', 'waxworks_tile': 'Ceiling Tile',
-         'waxworks_panel': 'Gallery Panelling', 'waxworks_paper': 'Gallery Wallpaper', 'waxworks_parquet': 'Gallery Parquet', 'waxworks_runner': 'Corridor Runner',
+         'waxworks_panel': 'Gallery Paneling', 'waxworks_paper': 'Gallery Wallpaper', 'waxworks_parquet': 'Gallery Parquet', 'waxworks_runner': 'Corridor Runner',
          'waxworks_plaster': 'Gallery Ceiling', 'waxworks_brick': 'Museum Brick'}
 ANIMATED = {'textures/block/waxworks/screen_feed.png.mcmeta': {'animation': {'frametime': 3}}}
 

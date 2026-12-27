@@ -317,10 +317,10 @@ public final class WindowCleaner {
                     else if(standing==KITCHEN)say(l,a,"There's a kettle on in there. Nobody about.");
                     else if(standing==LANDING)say(l,a,"Stairs. I never know where these places keep their stairs.");
                     else if(standing==1)say(l,a,"Bit more. There's a window here I can get in by.");
-                    else if(standing==0)say(l,a,"That'll do. I'll come round.");
+                    else if(standing==0)say(l,a,"That'll do. I'll come around.");
                 }
                 if(floor==BOTTOM){s=state(l);s.putInt("Stage",RETURNING);s.putInt("Leg",0);s.putBoolean("Opened",false);s.putLong("Wait",now+40);save(l,s);}
-                if(!s.getBoolean("Told")){s=state(l);s.putBoolean("Told",true);save(l,s);PuzzleRooms.say(p,"The drum turns a click at a time, and across the well the cradle drops a storey's worth of cable.");}
+                if(!s.getBoolean("Told")){s=state(l);s.putBoolean("Told",true);save(l,s);PuzzleRooms.say(p,"The drum turns a click at a time, and across the well the cradle drops a story's worth of cable.");}
             }
             case CASEMENT->{
                 // Painted shut until the cleaner has opened it from outside; after that it opens and shuts like any window.

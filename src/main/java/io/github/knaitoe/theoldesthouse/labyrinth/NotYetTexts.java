@@ -22,16 +22,16 @@ public final class NotYetTexts {
         LAMP="A lamp on a jointed arm, bent down over the pillow as if to look.",
         LAMP_ON="A lamp on a jointed arm. It is on, and bent down close over the pillow.",
         SCREEN="A screen at the head of the cot. It is dark, but something behind it hums.",
-        COUNTER="A wall of turning digits, seven to a row. Every one of them stands at nought.",
+        COUNTER="A wall of turning digits, seven to a row. Every one of them stands at zero.",
         TABLE="A table under a ring of arms. The top is warm, and worn into a hollow the length of a body.",
         ARM="An arm folded up under the ceiling. Its fingers are many and fine, like a watchmaker's tools.",
-        HATCH="A plate in the floor, set a little apart from the plates round it. It rings hollow.",
+        HATCH="A plate in the floor, set a little apart from the plates around it. It rings hollow.",
         VENT="A grille low in the wall. Cold comes through it, and a smell of nothing at all.",
         WINDOW="A long window onto a field under a sun. The sun has not moved. The clouds are painted on.",
         DOOR="The far door. It has no handle on this side, only a seam down the middle.",
         DOOR_OPEN="The far door stands open.",
         INES="She lies on her back with her eyes open, looking at the ceiling. A seam runs across her brow. She breathes, and nothing else of her moves.",
-        BRAM="He lies the same way, his hands at his sides. There is a seam round each wrist, and another round each arm below the elbow.",
+        BRAM="He lies the same way, his hands at his sides. There is a seam around each wrist, and another around each arm below the elbow.",
         ODILE="Her eyes are open and follow nothing. The seam along her hairline has been sewn more than once.";
     // ------------------------------------------------------------------------------------------------ 0.4.664: refused
     /** The three's names, as they say them. */

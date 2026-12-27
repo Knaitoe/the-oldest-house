@@ -206,7 +206,7 @@ public final class ColdPantry {
             case CAKE->PuzzleRooms.say(p,switch(stage){
                 case 0->"A wedding cake of three tiers under a glass bell, perfect, as if it had been set down this morning. A card leans against the glass. Nothing is written on it.";
                 case 1->"The cake has slumped under its bell. The icing sweats, and the top tier leans.";
-                default->"The cake has sunk in on itself. Mould furs the bottom tier, under the glass.";});
+                default->"The cake has sunk in on itself. Mold furs the bottom tier, under the glass.";});
         }
         return true;
     }
@@ -217,7 +217,7 @@ public final class ColdPantry {
         boolean inside=p.getZ()-b.getZ()<STORE_AT.getZ();
         if(!inside&&warmth(l.getServer())>COLD){PuzzleRooms.say(p,"The door won't give. In the warmth its seal has swelled tight in the frame.");return;}
         setStore(l,b,1);l.playSound(null,lower,PuzzleRegistry.PANTRY_SEAL.get(),SoundSource.BLOCKS,.8F,1F);
-        PuzzleRooms.say(p,inside?"From this side the door has a plain latch. It opens.":"The seal gives with a soft sound, and colder air comes out round you.");
+        PuzzleRooms.say(p,inside?"From this side the door has a plain latch. It opens.":"The seal gives with a soft sound, and colder air comes out around you.");
     }
     static void setStore(ServerLevel l,BlockPos b,int stage){
         for(var at:new BlockPos[]{STORE_AT,STORE_AT.above()}){var st=l.getBlockState(b.offset(at));if(PantryBlock.is(st,STORE_DOOR)||PantryBlock.is(st,STORE_DOOR_TOP))l.setBlock(b.offset(at),st.setValue(PantryBlock.STAGE,stage),FLAGS);}

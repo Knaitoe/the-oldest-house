@@ -129,7 +129,7 @@ public final class CampThings {
         case STICKS->"Peeled sticks, black at the ends.";
         case FIRESTONE->"The stones are warm on the side toward the fire.";
         case BANNER_A,BANNER_B,BANNER_C->stage<5?"A bed sheet, hemmed by hand and painted. It has hung here all session.":"The paint stops at the third letter. The rest is still in pencil.";
-        case EASEL->new String[]{"The lake, on a good day. The paint is dry.","A cabin, with its door left open.","The campfire, at night. Nobody has been painted round it.","A deer. Its legs gave somebody trouble.",
+        case EASEL->new String[]{"The lake, on a good day. The paint is dry.","A cabin, with its door left open.","The campfire, at night. Nobody has been painted around it.","A deer. Its legs gave somebody trouble.",
                 "The whole camp in its rows. The one at the end has been painted over, taller each time.","A circle in pencil. It was going to be a face."}[stage];
         default->null;};}
 
@@ -147,7 +147,7 @@ public final class CampThings {
             case TROUGH->{turn(l,at,s,!on);if(!on)lure(p,b,rel,own,"TapHeard",TAP_HEARD,"Water drums on the tin. Not far off, footsteps stop, and turn this way.");return true;}
             case TAGS->{int next=Math.floorMod(stage+1,4);l.setBlock(at,s.setValue(STAGE,next),Block.UPDATE_ALL);hear(l,at,SoundEvents.ITEM_FRAME_ROTATE_ITEM,.8F,1.2F);
                 say(p,next==0?"Every tag is turned back but one. Its nail has rusted through it.":"You turn a row of tags to red: in the water.");return true;}
-            case WHEEL->{int next=Math.floorMod(stage+1,6);l.setBlock(at,s.setValue(STAGE,next),Block.UPDATE_ALL);hear(l,at,SoundEvents.ITEM_FRAME_ROTATE_ITEM,.8F,.8F);say(p,"The pointer clicks round to "+CHORES[next]+".");return true;}
+            case WHEEL->{int next=Math.floorMod(stage+1,6);l.setBlock(at,s.setValue(STAGE,next),Block.UPDATE_ALL);hear(l,at,SoundEvents.ITEM_FRAME_ROTATE_ITEM,.8F,.8F);say(p,"The pointer clicks around to "+CHORES[next]+".");return true;}
             case PLAN->{CampGames.take(p,CampPlanItem.Plan.TABLE_TENNIS,at);return true;}
             case RULES->{CampGames.take(p,CampPlanItem.Plan.ARCHERY,at);return true;}
             case PINGPONG,TARGET->{CampGames.renew(l,b);return true;}

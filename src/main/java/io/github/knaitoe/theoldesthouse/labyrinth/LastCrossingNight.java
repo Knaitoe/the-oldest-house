@@ -363,7 +363,7 @@ public final class LastCrossingNight {
         if(n.riseUntil<0||n.held||n.loose||!rel.equals(LastCrossingSite.RAMP_COIL)||stage!=0)return false;
         l.setBlock(r.base.offset(LastCrossingSite.RAMP_COIL),Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
         l.setBlock(r.base.offset(LastCrossingSite.STAGED_COIL),LastCrossingSite.fit(Kind.COIL,Direction.NORTH,2),Block.UPDATE_CLIENTS);
-        r.lineIn=true;r.lineStaged=true;LastCrossing.cue(p,"You snatch up the loose line, throw a turn round the cleat and haul it tight.");
+        r.lineIn=true;r.lineStaged=true;LastCrossing.cue(p,"You snatch up the loose line, throw a turn around the cleat and haul it tight.");
         held(l,r,n,p);return true;
     }
     /** The line in hand made fast at the head of the ramp during the rise. */

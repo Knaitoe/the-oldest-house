@@ -25,7 +25,7 @@ public final class PinehookTexts {
     /** The six parts Casey offers, the reply that takes each, and what he says as he hands over its thing. */
     public enum Part {
         ATHLETE("The Athlete","The Athlete. I'll carry things.","Then you're on the cooler. It's on the porch, and it goes in the kitchen. It's heavy. Bend your knees."),
-        SKEPTIC("The Skeptic","The Skeptic. None of this is real.","Then you'll want these. A camera, and a torch, for when you go looking for whatever's out there and it turns out to be a raccoon."),
+        SKEPTIC("The Skeptic","The Skeptic. None of this is real.","Then you'll want these. A camera, and a flashlight, for when you go looking for whatever's out there and it turns out to be a raccoon."),
         CHARMER("The Charmer","The Charmer. I'll keep everyone happy.","Drinks are in the cooler and the music's on you. Here. I made this one myself."),
         WILDCARD("The Wildcard","The Wildcard. Who knows.","Then this is yours. You left it in my car last summer. Batteries still work, mostly."),
         FAN("The Horror Fan","The Horror Fan. I know how these go.","You brought a film. Of course you did. Fine. We'll argue about it later."),
@@ -46,7 +46,7 @@ public final class PinehookTexts {
     public static final String SECRET="Hey. Don't tell the others. Jude's going to give everybody a scare later, after dark. Mask, the whole thing. It's going to be great.";
     public static final String SECRET_KEEP="I won't say a word.",SECRET_KEEP_ANSWER="Knew I could count on you.";
     public static final String SECRET_OBJECT="That's a terrible idea, Casey.",SECRET_OBJECT_ANSWER="It's going to be fine. It's a bit. I've done this before.";
-    public static final String SECRET_WHO="Who's Jude, exactly?",SECRET_WHO_ANSWER="Jude's an actor. A real one. He's doing me a favour.";
+    public static final String SECRET_WHO="Who's Jude, exactly?",SECRET_WHO_ANSWER="Jude's an actor. A real one. He's doing me a favor.";
     public static final String MUSIC_ON="Now it's a weekend.";
     public static final String FILM_CASEY="Good. Something everybody likes.",FILM_FAN="Oh, come on. Fine. Fine! But when it's terrible I'm talking through it.";
     public static final String FOOD="Burgers! Somebody's useful.";
@@ -99,7 +99,7 @@ public final class PinehookTexts {
     public static final String JUDE_CUT="I was getting out of the—",CASEY_OVER="He's in shock. He doesn't know what he saw. Give him some air.";
     public static final String HUSH="Casey. Let him talk.",HUSH_ANSWER="Fine. Fine. Talk.";
     public static final String JUDE_NIGHT_WOUNDED="Okay. Ask me. While I can still think straight.",JUDE_NIGHT_WITNESSED="She had a knife. Nina had a real knife.",
-        JUDE_NIGHT_PREVENTED="Nothing happened. Somebody walked round behind the shed while I was changing. Then they went away.";
+        JUDE_NIGHT_PREVENTED="Nothing happened. Somebody walked around behind the shed while I was changing. Then they went away.";
     public static final String JUDE_Q_WHO="Who came into the shed?",JUDE_Q_WHO_PREVENTED="Who was behind the shed?";
     public static final String JUDE_WHO_WOUNDED="Somebody small, in a coat and gloves. They didn't say a word. They went for my bag, not me. I got in the way.",
         JUDE_WHO_WITNESSED="Nina. You saw her. She didn't even look surprised to see me.",JUDE_WHO_PREVENTED="I don't know. Len, maybe. They stood there a long time.";
@@ -107,7 +107,7 @@ public final class PinehookTexts {
     public static final String STRAP_CUE="The strap from behind the shed has a buckle at each end, and it's cut to fit somebody's head. Not his.";
     public static final String JUDE_Q_KNEW="Who knew you'd change in the shed?",JUDE_KNEW="Casey. And whoever Casey told.";
     public static final String CASEY_TOLD="I didn't tell anyone. I— Nina asked what was in your bag. I told her. That's all.";
-    public static final String JUDE_Q_BOAT="Did you see anyone by the boathouse today?",JUDE_BOAT="Nina. Before we ate. Trying the door. I thought she was looking for the toilet.";
+    public static final String JUDE_Q_BOAT="Did you see anyone by the boathouse today?",JUDE_BOAT="Nina. Before we ate. Trying the door. I thought she was looking for the bathroom.";
     // Casey, in the night.
     public static final String CASEY_NIGHT_WOUNDED="People trip. It's dark. Everybody calm down.",CASEY_NIGHT_WITNESSED="That was not part of it. Okay? That was not the plan.",
         CASEY_NIGHT_PREVENTED="See? Everyone's fine. It's fine.",CASEY_NIGHT_TURNED="I didn't hire anyone else. I swear I didn't.";
@@ -128,26 +128,26 @@ public final class PinehookTexts {
         Tell(String line,String answer){this.line=line;this.answer=answer;}
     }
     public static final String CASEY_TURNS="Okay. Okay. That's not a bit. That's not anything I did. I didn't hire anyone else. I swear to you.";
-    public static final String CASEY_BURN_CUE="Casey crouches at the fire and feeds a folded sheet of paper into it, and watches it go.",CASEY_BAG_EMPTY_CUE="Casey looks in his bag, then round the room, and doesn't say anything.";
+    public static final String CASEY_BURN_CUE="Casey crouches at the fire and feeds a folded sheet of paper into it, and watches it go.",CASEY_BAG_EMPTY_CUE="Casey looks in his bag, then around the room, and doesn't say anything.";
     // Len, through the boathouse door.
     public static final String LEN_DOOR="Who's there? Go back to the cabin. Lock the doors. And nobody touches anything down here.";
     public static final String LEN_Q_IN="Let me in.",LEN_IN="No. Nobody comes in tonight.";
     public static final String LEN_Q_WHO="Who would want to hurt you?",LEN_WHO="Nobody. Kids. I don't know. Go back up.";
-    public static final String LEN_Q_PRINTS="Somebody came up out of the water right by here.",LEN_PRINTS="Then she's been round the back.",LEN_SLIP="I didn't say she. I didn't say anything.";
+    public static final String LEN_Q_PRINTS="Somebody came up out of the water right by here.",LEN_PRINTS="Then she's been around the back.",LEN_SLIP="I didn't say she. I didn't say anything.";
     public static final String LEN_Q_SAFE="What's in the safe?",LEN_SAFE="Nothing that's yours.";
     public static final String LEN_Q_WATCH="We'll keep watch.",LEN_WATCH="All right. Thank you. Don't come in.";
     // Nina, in the night.
     public static final String NINA_NIGHT_WOUNDED="Is Jude okay? What happened out there?",NINA_NIGHT_PREVENTED="Can we put the film back on. Please.";
     public static final String NINA_Q_OUT="Did you go outside tonight?",NINA_OUT="No. I was in the bathroom when it happened. I didn't hear a thing.";
     public static final String NINA_Q_WET="Somebody came in the back door soaking wet.",NINA_WET="Then somebody else went swimming.";
-    public static final String NINA_Q_BOAT="Jude saw you trying the boathouse door.",NINA_BOAT="I was looking for the toilet. It isn't my place.";
+    public static final String NINA_Q_BOAT="Jude saw you trying the boathouse door.",NINA_BOAT="I was looking for the bathroom. It isn't my place.";
     /** Casey's plan, in his capitals. */
     public static final List<String> PLAN=List.of("THE PLAN (DON'T LET ANYONE SEE THIS)",
         "1. After dark. Breaker by the back door, main switch DOWN. Say it's the wiring.",
         "2. J at the front window. Three knocks. Not too long.",
-        "3. J round the back. Rattle the back door. DON'T open it.",
+        "3. J around the back. Rattle the back door. DON'T open it.",
         "4. J to the shed. Change. Back in normal clothes. Say he went to look at the lake.",
-        "5. MIDNIGHT. J on the end of the dock in the mask. Just standing. Torch on him from the porch. Big finish.",
+        "5. MIDNIGHT. J on the end of the dock in the mask. Just standing. Flashlight on him from the porch. Big finish.",
         "Mask, coverall, rubber knife in J's bag. Stage blood for no. 5 only.");
     // 0.4.366, the junction box and the floodlights.
     public static final String JUNCTION_LOOK="A junction box on the cabin wall, its cover hanging. One of the wires inside is burnt black. A switch: DOCK, or HOUSE.";
@@ -179,9 +179,9 @@ public final class PinehookTexts {
     public static final String SAFE_INSIDE="A safe, its door shut. Where it stands, the boards are always wet, and the back of it has rusted.";
     public static final String SAFE_PRY="You get the boat hook into the rusted seam at the back of the safe and lean on it.",SAFE_PRIED="The back of the safe tears away from its rivets.";
     public static final String SAFE_KEY="The small key turns. The safe door swings open.";
-    public static final List<String> ENVELOPE_PAGES=List.of("Inside: photographs, a newspaper cutting, a notebook.",
-        "The photographs are of a car parked outside a petrol station at night, taken from across the road. The number plate is circled.",
-        "The cutting: a petrol station on the county road, robbed two winters ago. The night clerk was hurt. Nobody was charged.",
+    public static final List<String> ENVELOPE_PAGES=List.of("Inside: photographs, a newspaper clipping, a notebook.",
+        "The photographs are of a car parked outside a gas station at night, taken from across the road. The license plate is circled.",
+        "The clipping: a gas station on the county road, robbed two winters ago. The night clerk was hurt. Nobody was charged.",
         "The notebook: dates and sums of money, one a month for more than a year. An N beside every one.");
     public static final String PADDLE_LOOK="A canoe paddle, leaning in the corner of the woodshed.";
     public static final String BOAT_READY_OARS="You ship the oars in the rowboat's rowlocks. It'll go now.",BOAT_READY_PADDLE="You lay the paddle in the rowboat. It'll go, slowly.";
@@ -222,7 +222,7 @@ public final class PinehookTexts {
         NINA_GIVES_UP="...Fine. Keep him. He's all yours.",NINA_HELD="Let go of me. Let go. ...All right. All right.";
     public static final String NINA_HELD_TALK="You can let go. I'm not going anywhere.",NINA_DISARMED_TALK="It's done. Whatever happens now, it's done.",NINA_GAVE_UP_TALK="Don't. Just don't.",
         NINA_DAWN_TALK="I'm going to sit here until somebody tells me what happens next.";
-    public static final String Q_WHY="What did Len do to you?",WHY="He took pictures of my car outside a petrol station, the night it was robbed. Two winters ago. Every month since, he sends me a date, and I pay it. This weekend he wanted to watch me pay it.";
+    public static final String Q_WHY="What did Len do to you?",WHY="He took pictures of my car outside a gas station, the night it was robbed. Two winters ago. Every month since, he sends me a date, and I pay it. This weekend he wanted to watch me pay it.";
     public static final String Q_KNIFE="Give me the knife.",KNIFE_NO="Not while he's still got it. You don't know what it's like.",KNIFE_YES="...Take it. Take it away from me.";
     public static final String Q_BURNED="It's burned. I put it in the fire.",BURNED_ANSWER="...All of it? ...Then take this. Take it away from me.";
     public static final String Q_OPEN="Everyone knows what's in it. Casey knows.",OPEN_ANSWER="Then it's not worth anything to him any more. Is it. ...Take it.";
@@ -233,7 +233,7 @@ public final class PinehookTexts {
     public static final String Q_HOLD="Get hold of her.";
     public static final String KNIFE_GIVEN_CUE="She holds the knife out to you, handle first, and lets go of it.",HELD_CUE="You get hold of her, and hold on, until she stops pulling.",
         CUT_CUE="She's quicker than you. Something hot opens along your arm, and she's past.";
-    public static final String ENVELOPE_BURN_CUE="The photographs curl first, then the cutting. The notebook takes longest.";
+    public static final String ENVELOPE_BURN_CUE="The photographs curl first, then the clipping. The notebook takes longest.";
     // Len.
     public static final String LEN_RUNS="She's in! She's in here! Get out of my way!",LEN_ATTACKED="Who's there? No. No, no, no—",LEN_CRY="Help me! Somebody! She's in here!",
         LEN_QUIET_CUE="Down at the boathouse, the shouting stops.";
@@ -242,7 +242,7 @@ public final class PinehookTexts {
     public static final String Q_REFUSE_LEN="No. It isn't yours to keep.",REFUSE_LEN_ANSWER="You don't know what that is. You don't know what she did.";
     public static final String LEN_DEAD_LOOK="Len, on the boathouse floor. He isn't moving.",JUDE_DEAD_LOOK="Jude, on the kitchen floor where he sat down in the night. He isn't breathing.";
     // First light.
-    public static final String DAWN_CUE="The sky goes grey over the far shore, and the lake comes up out of the dark.",JUDE_DEAD_CUE="Jude is on the kitchen floor where he sat down in the night. He isn't breathing.";
+    public static final String DAWN_CUE="The sky goes gray over the far shore, and the lake comes up out of the dark.",JUDE_DEAD_CUE="Jude is on the kitchen floor where he sat down in the night. He isn't breathing.";
     public static final String LEN_STORY="It was the actor. In the mask. You all saw the mask out on the dock. Whatever happened to him, he did it to himself.",
         NINA_STORY="Casey said it himself. Jude was in the mask all night. It was Jude.";
     public static final String Q_CHALLENGE="That isn't what happened.",CHALLENGE_ANSWER="Then you tell them what happened. See who believes you.",
@@ -278,7 +278,7 @@ public final class PinehookTexts {
     public static final String Q_THEORY="I had it all worked out. I had the wrong person.",
         THEORY_ANSWER="Yeah. So did I. So did everybody.";
     // Len's account, undone at first light.
-    public static final String EXPOSE_CUE="You tell them what was in the envelope: the car, the petrol station, a year of payments marked N. Everyone on the porch hears it.";
+    public static final String EXPOSE_CUE="You tell them what was in the envelope: the car, the gas station, a year of payments marked N. Everyone on the porch hears it.";
     public static final String JUDE_DAWN_TALK="I'm still here. I didn't think I would be.";
 
     // ------------------------------------------------------------------------------------------------ the account
@@ -296,7 +296,7 @@ public final class PinehookTexts {
         if(own.getBoolean("SawNinaQuiet"))lines.add(own.getBoolean("AskedNina")?"When the owner came up the lane Nina stopped talking. I asked her what he'd said. She said the lake was low.":"When the owner came up the lane Nina stopped talking.");
         if(own.getBoolean("FoundElastic"))lines.add("Behind the shed, in a bag somebody had thrown down, there was a strap of elastic cut to fit a mask.");
         if(own.getBoolean("Unmasked"))lines.add("When the lights went out I got hold of the mask at the window and pulled it off. It was Jude.");
-        else if(own.getBoolean("SawRubber"))lines.add("When the lights went out there was a face at the window. In the torch it was rubber.");
+        else if(own.getBoolean("SawRubber"))lines.add("When the lights went out there was a face at the window. In the beam of the flashlight it was rubber.");
         else if(own.getBoolean("SawMask"))lines.add("When the lights went out there was a face at the window.");
         switch(own.getString("Outcome")){
             case "wounded"->lines.add(own.getBoolean("SawFigure")?"Jude came back from the shed cut and asked Casey who else he'd hired. Down at the end of the dock someone in the costume walked across the planks.":"Jude came back from the shed cut, and asked Casey who else he'd hired.");
@@ -313,10 +313,10 @@ public final class PinehookTexts {
         if(own.getBoolean("ReadPlan"))lines.add(own.getBoolean("BurnedPlan")?"I read Casey's plan, and then I burned it.":"I read Casey's plan. The dock was meant for midnight.");
         else if(own.getBoolean("SawCaseyBurn"))lines.add("I watched Casey put a sheet of paper in the fire.");
         if(own.getBoolean("TapeNina"))lines.add("On the tape the back door opened, and a long time later someone came back in, dripping.");
-        if(own.getBoolean("LenSlipped"))lines.add("Through the boathouse door Len said she'd been round the back, and then said he hadn't said she.");
+        if(own.getBoolean("LenSlipped"))lines.add("Through the boathouse door Len said she'd been around the back, and then said he hadn't said she.");
         if(own.getBoolean("TurnedCasey"))lines.add("I told Casey enough that he stopped saying it was a bit.");
         if(own.getBoolean("Timeline"))lines.add("I laid the costume out on the kitchen table. Whoever wore it after Jude had cut a strap for it before tonight.");
-        if(own.getBoolean("ReadEnvelope"))lines.add("In Len's safe there was an envelope: photographs of a car outside a petrol station, a cutting about a robbery, and a year of payments marked N.");
+        if(own.getBoolean("ReadEnvelope"))lines.add("In Len's safe there was an envelope: photographs of a car outside a gas station, a clipping about a robbery, and a year of payments marked N.");
         if(own.getBoolean("BracedForLen"))lines.add("I put the brace across the boathouse door to keep her out.");else if(own.getBoolean("BracedAgainstLen"))lines.add("I put the brace across the boathouse door to keep Len in.");
         if(own.getBoolean("ReadiedBoat"))lines.add("I got the rowboat ready.");
         if(own.getBoolean("FinishedJunction"))lines.add("I stood out by the junction box in the dark until both ways were lit.");
@@ -338,7 +338,7 @@ public final class PinehookTexts {
         else if(own.getBoolean("SawJudeGo"))lines.add("Casey rowed Jude across to the store, where there's a phone.");
         if(own.getBoolean("SawNinaGo"))lines.add("Nina got up without a word and went out the back.");
         if(own.getBoolean("GuardedCleat"))lines.add("I stood by the cleat on the dock so she couldn't open the slip.");
-        if(own.getBoolean("AskedNinaWhy"))lines.add("I asked her what Len had done to her. She told me: a car, a petrol station, a year of paying for it.");
+        if(own.getBoolean("AskedNinaWhy"))lines.add("I asked her what Len had done to her. She told me: a car, a gas station, a year of paying for it.");
         if(own.getBoolean("HelpedNina")&&!own.getBoolean("GaveNinaEnvelope"))lines.add("I opened the slip for her.");
         if(own.getBoolean("HeardLenAttacked"))lines.add("From the boathouse, Len shouting for help.");
         if(own.getBoolean("InterruptedAttack"))lines.add("I went in while she was at him, and she stopped.");
@@ -375,7 +375,7 @@ public final class PinehookTexts {
             case "nina"->{
                 if(own.getBoolean("AllLenDead")){
                     lines.add("Len didn't come out of the boathouse.");
-                    lines.add(own.getBoolean("AllNinaEnvelope")?"Nina was gone, and the envelope with her.":"Nina came back up the path in the grey light, wet to the knees, and sat down on the porch.");
+                    lines.add(own.getBoolean("AllNinaEnvelope")?"Nina was gone, and the envelope with her.":"Nina came back up the path in the gray light, wet to the knees, and sat down on the porch.");
                     if(own.getBoolean("HelpedNina"))lines.add("I'd opened the way in for her, and I knew what I was doing.");
                     else if(own.getBoolean("BracedAgainstLen"))lines.add("I'd put the brace across his door so he'd stay where he was.");
                     else if(!own.getBoolean("AllHelped"))lines.add("Nobody helped her. Nobody stopped her, either.");

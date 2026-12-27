@@ -64,7 +64,7 @@ public final class HouseProgression {
         // in the manor can still be the first night spent there.
         List<String> changes = new ArrayList<>();
         if (inManor && shiftRugsIfDue(server, data)) {
-            changes.add("the rugs changed colour");
+            changes.add("the rugs changed color");
         }
         return changes;
     }
@@ -73,7 +73,7 @@ public final class HouseProgression {
     public static List<String> morning(MinecraftServer server, HouseSavedData data) {
         List<String> changes = new ArrayList<>();
         if (shiftRugsIfDue(server, data)) {
-            changes.add("the rugs changed colour");
+            changes.add("the rugs changed color");
             return changes;
         }
 
@@ -132,7 +132,7 @@ public final class HouseProgression {
         int changed = HouseRugs.shift(interior, origin);
         HouseDimensionMirror.reconcileAuthoritativeDomestic(interior, server.overworld(), origin);
         data.markRugsShifted();
-        TheOldestHouse.LOGGER.info("The rugs of the house changed colour ({} carpet blocks) at perceived age {}.",
+        TheOldestHouse.LOGGER.info("The rugs of the house changed color ({} carpet blocks) at perceived age {}.",
                 changed, data.houseAge());
         return true;
     }

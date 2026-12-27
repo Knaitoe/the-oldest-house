@@ -87,7 +87,7 @@ public final class Line {
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
         own.putBoolean("Holding212",false);
         if(own.getBoolean("Ready")&&!own.getBoolean("Completed")){cue(p,"Somewhere out there is a pack with a tape recorder on it. You have been there. The line is still tied to the frame.");return;}
-        cue(p,"Past the doorframe there is nothing to see at all. A line is knotted round the frame, and runs off into it at the height of your hand.");
+        cue(p,"Past the doorframe there is nothing to see at all. A line is knotted around the frame, and runs off into it at the height of your hand.");
     }
 
     // ------------------------------------------------------------------------------------------------ the tag and the pack
@@ -208,7 +208,7 @@ public final class Line {
         for(int i=0;i<inv.getContainerSize();i++)if(Storeroom.plain(inv.getItem(i)))candidates.add(i);
         if(!candidates.isEmpty()&&!own.contains("Tied212")){int i=candidates.get(q.getRandom().nextInt(candidates.size()));var gone=inv.getItem(i).copy();inv.setItem(i,ItemStack.EMPTY);own.put("Tied212",gone.save(q.registryAccess()));own.putString("Gone212",gone.getHoverName().getString());}
         // the line, wound tight round their arm
-        var wound=new ItemStack(Items.STRING);wound.set(DataComponents.CUSTOM_NAME,Component.literal("The line, wound round your arm").withStyle(s->s.withItalic(false)));
+        var wound=new ItemStack(Items.STRING);wound.set(DataComponents.CUSTOM_NAME,Component.literal("The line, wound around your arm").withStyle(s->s.withItalic(false)));
         wound.set(DataComponents.LORE,new ItemLore(List.of(Component.literal("Too tight to get off. Maybe after you have slept.").withStyle(ChatFormatting.GRAY))));
         CustomData.update(DataComponents.CUSTOM_DATA,wound,tag->tag.putBoolean("Wound212",true));
         if(!woundRound(q)){if(q.getOffhandItem().isEmpty())q.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,wound);else LiteraryVignettes.give(q,wound);}
@@ -227,7 +227,7 @@ public final class Line {
     @SubscribeEvent public static void woke(PlayerWakeUpEvent e){
         if(!(e.getEntity() instanceof ServerPlayer p))return;var inv=p.getInventory();boolean any=false;
         for(int i=0;i<inv.getContainerSize();i++)if(wound(inv.getItem(i))){inv.setItem(i,ItemStack.EMPTY);any=true;}
-        if(any)cue(p,"You wake with the line gone from your arm. The marks it left go all the way round.");
+        if(any)cue(p,"You wake with the line gone from your arm. The marks it left go all the way around.");
     }
     public static boolean locked(ServerPlayer p){return false;}
     /** Test hook: changes the shared state directly. */

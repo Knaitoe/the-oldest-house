@@ -124,7 +124,7 @@ public final class ServiceLift {
                 PuzzleRooms.say(p,PuzzleRooms.solved(l.getServer(),PLACE)?"You lift a weight back out to the counter. The catch holds the cage where it is.":"You lift a weight back out to the counter. The pan rises, and the cage settles.");
                 return true;
             }
-            case CAGE->{PuzzleRooms.say(p,cage(l)>=CLEAR?"The cage hangs in its shaft. The way behind it is open.":"A dumbwaiter cage at the bottom of its shaft. There is a dark space behind it, and cold air comes round it.");return true;}
+            case CAGE->{PuzzleRooms.say(p,cage(l)>=CLEAR?"The cage hangs in its shaft. The way behind it is open.":"A dumbwaiter cage at the bottom of its shaft. There is a dark space behind it, and cold air comes around it.");return true;}
             case PULLEY->{PuzzleRooms.say(p,"A pulley wheel. One chain runs down to the cage, the other to the counterweight pan.");return true;}
             default->{return false;}
         }

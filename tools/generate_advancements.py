@@ -38,7 +38,7 @@ HOUSE = [
     ('six_doors', 'Six doors deep', 'Far enough in for the House to start telling stories.', 'junction', 'task', False, 'minecraft:written_book'),
     ('growl', 'Something below', 'You heard it breathe.', 'six_doors', 'task', True, 'minecraft:sculk_shrieker'),
     ('stone', 'Stone', 'The papered walls gave way to stone.', 'six_doors', 'task', False, 'minecraft:cobblestone'),
-    ('dark', 'The dark halls', 'Smooth grey walls, no fixtures, and no light but what you brought.', 'stone', 'task', False, 'minecraft:gray_concrete'),
+    ('dark', 'The dark halls', 'Smooth gray walls, no fixtures, and no light but what you brought.', 'stone', 'task', False, 'minecraft:gray_concrete'),
     ('twenty_doors', 'Twenty-four doors deep', 'As deep as the stairs are kept.', 'dark', 'goal', False, 'minecraft:ladder'),
     ('camp', "The explorers' camp", 'Someone came this way before you and left their things.', 'twenty_doors', 'task', True, 'minecraft:campfire'),
     ('bound', 'Your own book', 'You bound the first leaf of your House of Leaves.', 'camp', 'task', True, 'minecraft:writable_book'),

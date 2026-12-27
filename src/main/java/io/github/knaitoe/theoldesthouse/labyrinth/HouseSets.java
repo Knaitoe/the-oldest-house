@@ -313,7 +313,7 @@ public final class HouseSets {
      */
     public static @Nullable String why(Survey c,Recess r){
         var place=c.place();var front=r.front();
-        for(var q:shell(r))if(!place.room().isInside(q)||!wall(c,q))return "not closed round by the hall's own wall";
+        for(var q:shell(r))if(!place.room().isInside(q)||!wall(c,q))return "not closed in by the hall's own wall";
         for(var q:List.of(r.rel(),r.rel().above()))if(!place.room().isInside(q)||!cutCell(c,r,q))return "not cut from the hall's own wall";
         if(!c.floor().contains(front)||!own(c,front.above()).isAir())return "not off the walked floor";
         for(var d:place.doors())if(manhattan(d.rel(),front)<4)return "within four of the "+d.name()+" door";

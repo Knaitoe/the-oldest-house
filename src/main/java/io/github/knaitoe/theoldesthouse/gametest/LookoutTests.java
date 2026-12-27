@@ -306,10 +306,10 @@ public final class LookoutTests {
     public static void theFireLogSaysWhatThisReaderDid(GameTestHelper h){
         var kept=new CompoundTag();for(var night:new String[]{"Logged202","Powered202","Tarps202","North202"})kept.putBoolean(night,true);kept.put("Flares202",ints(47,158,291));
         var log=LookoutTexts.account(kept);
-        for(var mine:new String[]{"I pulled the cords","Took the crank down","I moved them round","I put the finder on it"})h.assertTrue(!log.contains(mine),"somebody who only kept them company did not say \""+mine+"\": "+log);
+        for(var mine:new String[]{"I pulled the cords","Took the crank down","I moved them around","I put the finder on it"})h.assertTrue(!log.contains(mine),"somebody who only kept them company did not say \""+mine+"\": "+log);
         for(var night:new String[]{"First night.","Second night.","Third night.","Fourth night."})h.assertTrue(log.contains(night),"but was there: "+night);
         for(var did:new String[]{"Corded202","Cranked202","Tarped202","Sighted202"})kept.putBoolean(did,true);log=LookoutTexts.account(kept);
-        for(var mine:new String[]{"I pulled the cords","Took the crank down","I moved them round","I put the finder on it"})h.assertTrue(log.contains(mine),"whoever did it says so: \""+mine+"\": "+log);
+        for(var mine:new String[]{"I pulled the cords","Took the crank down","I moved them around","I put the finder on it"})h.assertTrue(log.contains(mine),"whoever did it says so: \""+mine+"\": "+log);
         h.succeed();
     }
     private static net.minecraft.nbt.ListTag ints(int... each){var out=new net.minecraft.nbt.ListTag();for(int i:each)out.add(net.minecraft.nbt.IntTag.valueOf(i));return out;}

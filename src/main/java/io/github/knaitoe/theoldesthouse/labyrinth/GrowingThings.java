@@ -73,7 +73,7 @@ public final class GrowingThings {
      */
     public static final double HEARING=14;
     public static final int ASK_AGAIN=400,READ_FIRST=60;
-    static final String WASHING_ASK="Can you help me get the washing in? Mom says before it rains.",TABLE_ASK="That window's going. Give me a hand with the table? Grab an end.";
+    static final String WASHING_ASK="Can you help me get the laundry in? Mom says before it rains.",TABLE_ASK="That window's going. Give me a hand with the table? Grab an end.";
     static final int MERRY=0,MARJORIE=1,JOHN=2;
     static final String[] NAMES={"Merry","Marjorie","John"};
     static final int[] ROLES={LiteraryActor.GHOST_MERRY,LiteraryActor.GHOST_MARJORIE,LiteraryActor.GHOST_JOHN};
@@ -441,7 +441,7 @@ public final class GrowingThings {
             // Back out through the gate before supper is up: their own ending.
             if(own.getBoolean("Committed")&&d.phase<OVER&&GrowingThingsSite.inAlley(r)){
                 own.putBoolean("WentBack",true);resolve(p,own,WENT,VignetteRole.ACTOR,"");
-                cue(p,"You're back in the alley. Over the fence: the washing line, the back step, the kitchen window. Nobody calls after you.");
+                cue(p,"You're back in the alley. Over the fence: the clothesline, the back step, the kitchen window. Nobody calls after you.");
             }
         }
         save(p,own);refresh(held,own);
@@ -472,7 +472,7 @@ public final class GrowingThings {
         if(GrowingBlock.is(s,Kind.UP_TABLE)&&d.phase==SUPPER){
             var carried=carrying(p);if(carried.isEmpty()){cue(p,d.sistersUp?"The girls are at the table, waiting.":"The card table, set by the window.");return true;}
             for(var w:carried)setDown(l,d,p,w);dropSupper(p);showUpstairs(l,d);return true;}
-        if(GrowingBlock.is(s,Kind.BASKET)&&d.washingDone){cue(p,"The washing, folded into the basket.");return true;}
+        if(GrowingBlock.is(s,Kind.BASKET)&&d.washingDone){cue(p,"The laundry, folded into the basket.");return true;}
         return false;
     }
     static void take(ServerPlayer p,String what){

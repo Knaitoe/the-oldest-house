@@ -201,7 +201,7 @@ public final class LastCrossingDay {
         var at=Vec3.atCenterOf(b.offset(rel));
         for(var q:LastCrossing.readers(l,b)){if(q==p||!LastCrossing.sees(q,at,16,.3))continue;
             LastCrossing.addName(q,"SawBypassBy",LastCrossing.name(p));LastCrossing.cue(q,LastCrossing.name(p)+(open?" turns a bypass wheel open.":" winds a bypass wheel shut."));}
-        LastCrossing.cue(p,open?"The wheel comes round. Somewhere below, water starts to run.":"You wind the wheel shut. Below, the running water slows and stops.");
+        LastCrossing.cue(p,open?"The wheel comes around. Somewhere below, water starts to run.":"You wind the wheel shut. Below, the running water slows and stops.");
         return true;
     }
     static List<BlockPos> branchGrates(){var all=new ArrayList<BlockPos>(LastCrossingSite.PIT_GRATES);all.addAll(LastCrossingSite.PASSAGE_GRATES);return all;}

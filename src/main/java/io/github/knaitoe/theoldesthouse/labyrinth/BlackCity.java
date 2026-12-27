@@ -306,7 +306,7 @@ public final class BlackCity {
             case CRATE->"A supply crate: tins, rope, a box of candles.";
             case STOVE->"An oil stove, still faintly warm.";
             case HARNESS->"An empty harness, its buckles still done up.";
-            case CORES->"Rock cores in a labelled box. The labels stop halfway down.";
+            case CORES->"Rock cores in a labeled box. The labels stop halfway down.";
             case TABLE->"The straps on the table have been cut. The ends are clean, and they were cut from underneath.";
             case FABRIC->FABRIC_CUT;
             case PROP->"The propeller is whole. Nothing else is.";

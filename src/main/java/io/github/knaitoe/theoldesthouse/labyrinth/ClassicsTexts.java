@@ -16,12 +16,12 @@ public final class ClassicsTexts {
     public static ItemStack album(){return HouseWriting.book("Names beneath the photographs","A family album",HouseWriting.WritingStyle.PLAIN,List.of(
         "Ada.\n\nHer hand was cold, though the room was warm. They made her hold a book so her fingers would not show.",
         "Thomas.\n\nThe photographer asked us to stand very still. Nobody had to ask him.",
-        "The last space has no photograph.\n\nA name has been pencilled beneath it. The pencil has worn through the paper."));}
+        "The last space has no photograph.\n\nA name has been penciled beneath it. The pencil has worn through the paper."));}
     /** The album as a reader opens it: the last space's name, in the letters' own hand, dated to the days she lost. */
     public static ItemStack albumRead(){var pages=new ArrayList<net.minecraft.network.chat.Component>(album().get(DataComponents.WRITTEN_BOOK_CONTENT).pages().stream().map(p->p.raw()).toList());pages.add(HouseWriting.page(HouseWriting.WritingStyle.PLAIN,"Her own name, and under it the children's, smaller. All three are in the hand that writes the letters.\n\nBeneath them is a date: the first of the three days she cannot account for."));return HouseWriting.book("Names beneath the photographs","A family album",pages);}
     public static ItemStack medium(){return HouseWriting.book("A sitting","Mrs. Vale",HouseWriting.WritingStyle.ZAMPANO,List.of(
         "The little girl asked whether a house can forget who lives in it. Her mother corrected her. I wrote the question down.",
-        "A cupboard opened with nobody near it. The mother said it was the draught. The windows were nailed shut.",
+        "A cupboard opened with nobody near it. The mother said it was the draft. The windows were nailed shut.",
         "When I asked for a name, the girl gave me the name of a person I could not see. She was looking at the empty chair."));}
     public static ItemStack wallpaper(int page){String[][] pages={
         {"He calls this the best room.\n\nThere is air from both windows, if I am permitted to open them. The bed has been nailed down. He says it used to belong to children.","I have hidden this where the pattern doubles back. He reads everything left on the desk. He never looks closely at a wall."},

@@ -77,7 +77,7 @@ public final class HouseSpawnManager {
                     : "site at " + origin.getX() + "," + origin.getY() + "," + origin.getZ() + " (" + pass + " pass)";
             return result + "; " + candidates + " candidates: " + unloaded + " in unloaded chunks, "
                     + built + " blocked by something built, " + steep + " too steep, " + wet + " too wet, "
-                    + district + " by a neighbour's district";
+                    + district + " by a neighbor's district";
         }
     }
 

@@ -175,7 +175,7 @@ public final class LowryAccount {
         for(var name:eatenNames){
             var line=new StringBuilder("On day "+ate.getInt(name)+" the camp settled on "+name+", and killed them on the floor in front of their chair.");
             if(gave.getInt(name)==1)line.append(" ").append(name).append(" had given leave.");else if(gave.getInt(name)==2)line.append(" ").append(name).append(" had refused.");
-            if(handed.contains(name))line.append(" The next afternoon they handed round pieces of ").append(name).append(".");
+            if(handed.contains(name))line.append(" The next afternoon they passed around pieces of ").append(name).append(".");
             if(ateOf.getInt(name)>0)line.append(" I ate of ").append(name).append(".");else if(refusedOf.getInt(name)>0)line.append(" I would not eat of ").append(name).append(".");
             out.add(line.toString());
         }
@@ -208,7 +208,7 @@ public final class LowryAccount {
             if(own.contains("ReceiptDay"))bus+=" My receipt from the last stop says "+LowryThings.date(own.getLong("ReceiptDay"))+", 11:52 PM.";
             out.add(bus+" The clock on the dash said 10:52 AM.");
             String took=switch(own.getInt("TookCandy")){case 1->"I took it.";case 2->"I left his hand out there.";default->"I did not answer him.";};
-            out.add("On the road out Rudd turned round in his seat and held a candy bar out to me from his sack. The sack was half full of them. "+took);
+            out.add("On the road out Rudd turned around in his seat and held a candy bar out to me from his sack. The sack was half full of them. "+took);
         }
         return out;
     }

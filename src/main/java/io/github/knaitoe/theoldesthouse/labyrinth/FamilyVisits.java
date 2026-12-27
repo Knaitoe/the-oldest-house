@@ -218,7 +218,7 @@ final class FamilyVisits {
     }
     static boolean take(ServerPlayer p,ItemFrame frame){
         var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),P);if(own.getInt("Visit")!=HEIRLOOM||own.getBoolean("HeirloomTaken")||frame.getItem().isEmpty())return false;
-        if(!p.getMainHandItem().isEmpty()){notice(p,"You need an empty hand to take it down.");return true;}
+        if(!p.getMainHandItem().isEmpty()){notice(p,"You would need a hand free to take it down.");return true;}
         var actual=frame.getItem().copy();WeaponHistory.markCopy(actual);frame.setItem(ItemStack.EMPTY,false);own.putBoolean("HeirloomTaken",true);own.putInt("Beat",HEIRLOOM);LiteraryVignettes.save(d,p.getUUID(),P,own);LiteraryVignettes.give(p,actual);return true;
     }
 

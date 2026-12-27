@@ -108,7 +108,7 @@ public final class ColdTexts {
         AT_WINDOW="You are at the window, your hands flat on the glass. Far below, the lamp at the foot of the steps.",
         AT_FOOT="You are at the foot of the steps, under the lamp. There is snow on your coat. You are breathing.",
         IN_KITCHEN="The kitchen. Her mother looks up from the table, and then past you, at the stairs.",
-        DAWN="The window goes grey. She is asleep, and breathing. The cold has lifted a little. On the stairs, slow steps: her mother has come up, and stops on the landing.";
+        DAWN="The window goes gray. She is asleep, and breathing. The cold has lifted a little. On the stairs, slow steps: her mother has come up, and stops on the landing.";
     public static String takenOthers(String who){return "The cold goes out of the room all at once. She is asleep. "+who+" is not in the room.";}
 
     /** The account, in the reader's hand: what they read and held, what the voice had of them, what it offered, and how the night ended. */

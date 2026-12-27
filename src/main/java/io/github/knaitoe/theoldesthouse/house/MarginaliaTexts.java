@@ -127,7 +127,7 @@ public final class MarginaliaTexts {
         String[] scraps={
                 "The left drawer sticks. Lift it a little before pulling.\n\nI keep forgetting you don't know that yet.",
                 "The radiator clicks three times when it cools.\n\nIt always did. I used to complain about it.",
-                "One blue sock. One grey sock.\n\nI put them together because I was tired. Please don't make a thing of it.",
+                "One blue sock. One gray sock.\n\nI put them together because I was tired. Please don't make a thing of it.",
                 "There is soup in the small pot.\n\nThere are two bowls. You can use either. I washed them both.",
                 "FOR THE CHAIR\n\nA little cloth.\nA little thread.\nA place to put\nthe things unsaid.\n\nA stitch can hold\na small thing fast.\nI meant this little\nwork to last.",
                 "If the sitting-room lamp goes out, the spare bulb is in the drawer.\n\nIf the drawer has gone, leave it until morning.",

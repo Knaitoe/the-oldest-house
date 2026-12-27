@@ -285,7 +285,7 @@ public final class MappingNights {
             if (here && IndianLakeRooms.visitors(l, b, PLACE).stream().noneMatch(q -> night(LiteraryVignettes.personal(LabyrinthData.get(q.server), q.getUUID(), PLACE)) < 3))
                 for (int i = 0; i < 2; i++) { var w = dog(l, b, i);if (w != null) w.discard(); }
             var at = b.offset(MappingHouse.REMAINS);
-            if (!own.getBoolean("RemainsSeen201") && p.distanceToSqr(Vec3.atCenterOf(at)) < 9) { own.putBoolean("RemainsSeen201", true);cue(p, "What is left of the neighbour's dogs. Somebody tied a rag over the eyes of the one that still has a face."); }
+            if (!own.getBoolean("RemainsSeen201") && p.distanceToSqr(Vec3.atCenterOf(at)) < 9) { own.putBoolean("RemainsSeen201", true);cue(p, "What is left of the neighbor's dogs. Somebody tied a rag over the eyes of the one that still has a face."); }
             return;
         }
         if (!here) return;

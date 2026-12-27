@@ -59,7 +59,7 @@ public final class DoorSounds {
          * swimmer turning at the wall.
          */
         KITCHEN("door.through_kitchen",100,"Through the door: a fridge running, then cutting out. A clock. The tap, dripping once."),
-        POOL("door.through_pool",100,"Through the door: water lapping in a big tiled room, a clock's hand clicking round, and far off, someone turning at the wall."),
+        POOL("door.through_pool",100,"Through the door: water lapping in a big tiled room, a clock's hand clicking around, and far off, someone turning at the wall."),
         /** 0.4.782: three of Further Down's doors (HouseReadHall): a kid's ball against a door, a dog in a flat, a television left on. */
         BALL("door.through_ball",30,"Through the door: a ball, thumping against the other side."),
         DOG("door.through_dog",40,"Through the door: claws on a hard floor, and a tail thumping."),

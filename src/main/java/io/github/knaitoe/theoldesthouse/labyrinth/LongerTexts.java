@@ -20,11 +20,11 @@ public final class LongerTexts {
         BENCH_RADIO="A table set with its back off. Somebody has been in it with a screwdriver tonight; the screws are in a saucer, all but one.",
         FLAT_RADIO_ON="The kitchen radio clicks and warms up, and a tune comes through, clear as anything.",
         FLAT_RADIO_OFF="The tune stops in the middle of itself.",
-        TRAYS="Parts trays, every compartment labelled in the same pencil: valves, knobs, grub screws, \"odd\".",
+        TRAYS="Parts trays, every compartment labeled in the same pencil: valves, knobs, grub screws, \"odd\".",
         CHAIR="The chair's front leg has been mended twice: once with a splint, once with a better splint.",
         SHELF="Sets waiting their turn, each with a tag tied to the dial. Most of the tags give a day of the week and nothing else.",
         COUNTER="The counter has been wiped so often the varnish has gone in a pale oval where elbows go.",
-        FRONT_DOOR="The shop door will not open. Through its glass the street goes on in the rain: a lamp, a curb, the far pavement, nobody.",
+        FRONT_DOOR="The shop door will not open. Through its glass the street goes on in the rain: a lamp, a curb, the far sidewalk, nobody.",
         WINDOW="Rain on the glass. Beyond it the street is exactly where it was.",
         FLAT_WINDOW="Rain runs down the window. The same lamp, the same curb. Nothing goes by.",
         KETTLE="A heavy old kettle, the kind somebody brings with them from one job to the next.",
@@ -33,9 +33,9 @@ public final class LongerTexts {
         TOASTER_UP="The toaster gives the lever back with a clack.",
         TABLE="A small table under the window, wiped down, with room for two and no more.",
         ARMCHAIR="The armchair by the table, the good chair, sat into the shape of one person.",
-        KITCHEN_CHAIR="A kitchen chair, hard, set where the draught from the window comes in.",
+        KITCHEN_CHAIR="A kitchen chair, hard, set where the draft from the window comes in.",
         HOOK="A coat on the hook at the top of the stairs, its pockets weighed down with small things.",
-        WORKTOP="The worktop is clear except for crumbs nobody has got round to.",
+        WORKTOP="The worktop is clear except for crumbs nobody has gotten around to.",
         SINK="One plate in the rack, one fork, one knife.",
         BASIN="A toothbrush, a tin of tooth powder, a razor on the shelf. A towel folded over the edge to dry.",
         LAVATORY="An ordinary bathroom, cleaner than the rest of the flat.",
@@ -223,10 +223,10 @@ public final class LongerTexts {
         out.add("There was a radio repair shop with a flat over it, and rain on every window. Rowan was at the bench, trying to make a table radio hold a station."+act);
         var kettle=new StringBuilder("Upstairs Rowan put the kettle on and made toast.");
         switch(own.getString(LongerKettle.TOAST)){
-            case LongerKettle.RESCUED->kettle.append(" I got it out before it burnt.");
-            case LongerKettle.TEASED->kettle.append(" It burnt. I said so, and Rowan had the burnt slice.");
-            case LongerKettle.OFFERED->kettle.append(" It burnt. I gave Rowan the good slice.");
-            case LongerKettle.BRAVE->kettle.append(" It burnt. I had the burnt slice.");
+            case LongerKettle.RESCUED->kettle.append(" I got it out before it burned.");
+            case LongerKettle.TEASED->kettle.append(" It burned. I said so, and Rowan had the burnt slice.");
+            case LongerKettle.OFFERED->kettle.append(" It burned. I gave Rowan the good slice.");
+            case LongerKettle.BRAVE->kettle.append(" It burned. I had the burnt slice.");
             default->{}
         }
         if(own.getBoolean(LongerKettle.CUP))kettle.append(" Rowan gave me the cup without the crack.");

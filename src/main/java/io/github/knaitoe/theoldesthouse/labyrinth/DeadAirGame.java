@@ -119,7 +119,7 @@ public final class DeadAirGame {
                 if(!clear(p.server,b,ch)){cue(p,"The dial sticks. Someone is still out past the hallway.");return true;}
                 retune(l,b,t,next);set(p.server,t);
                 if(next==STAGE)own.putBoolean("Tuned4_206",true);if(next==MARSH)own.putBoolean("Tuned3_206",true);
-                cue(p,switch(next){case STAGE->"088.1. The lights go magenta. Beyond the bulkhead, a theatre's corridor.";case MARSH->"074.5. Green light, and water running somewhere past the bulkhead.";default->"Static. The bulkhead's wheel locks.";});
+                cue(p,switch(next){case STAGE->"088.1. The lights go magenta. Beyond the bulkhead, a theater's corridor.";case MARSH->"074.5. Green light, and water running somewhere past the bulkhead.";default->"Static. The bulkhead's wheel locks.";});
                 return true;}
             case PRINTOUTS->{return false;}
             case PERCY->{marquee(p,DeadAirTexts.percy(visit,t.getInt("Channel"),t.getInt("Dead")>0));sound(l,Vec3.atCenterOf(b.offset(rel)),DeadAirRegistry.CLACK.get(),.8F,1F);
@@ -139,7 +139,7 @@ public final class DeadAirGame {
             case DISH->{
                 int stage=(s.getValue(DeadAirBlock.STAGE)+1)%8;l.setBlock(b.offset(rel),s.setValue(DeadAirBlock.STAGE,stage),F);sound(l,Vec3.atCenterOf(b.offset(rel)),DeadAirRegistry.CREAK.get(),.8F,1.3F);
                 for(int i=0;i<3;i++)if(rel.equals(DeadAirSet.DISHES[i])){if(stage==DeadAirSet.TARGETS[i])own.putInt("DishMask206",own.getInt("DishMask206")|1<<i);
-                    cue(p,DeadAirSet.MAST_NAMES[i]+": the dish grinds round to "+stage*45+".");}
+                    cue(p,DeadAirSet.MAST_NAMES[i]+": the dish grinds around to "+stage*45+".");}
                 return true;}
             case TELEPROMPTER->{
                 LiteraryVignettes.open(p,PLACE,own,"Script",DeadAirTexts.script("ACTOR",own),b.offset(rel));
@@ -155,7 +155,7 @@ public final class DeadAirGame {
                 removeSkin(l,b,t);set(p.server,t);cue(p,"The room clears. The other monitors go to snow, then black. There was never anybody in the booth.");
                 return true;}
             case HIGHCHAIR->{cue(p,"A child's highchair, rusted at every joint, turned to face the monitors. The strings over it are cut.");return true;}
-            case CRT->{cue(p,s.getValue(DeadAirBlock.STAGE)==1?"In the snow, for a moment: a man in a bowler hat, a moustache, a monocle.":"Snow.");return true;}
+            case CRT->{cue(p,s.getValue(DeadAirBlock.STAGE)==1?"In the snow, for a moment: a man in a bowler hat, a mustache, a monocle.":"Snow.");return true;}
             case SKIN,ARM->{cue(p,"Burlap, stitched with twine, wet. It smells of the marsh.");return true;}
             default->{return false;}
         }

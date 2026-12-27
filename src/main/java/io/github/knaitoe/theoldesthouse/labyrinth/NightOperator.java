@@ -82,7 +82,7 @@ public final class NightOperator {
     static final String[] EXPLAIN={
         "You'll be the relief. Good. I've someone on the line I can't place.",
         "They're lost in the other wing. They'll tell you what they can hear behind the next door.",
-        "Hand on a jack and you'll hear that room. Crouch and press it to put them through."};
+        "Hand on a jack and you'll hear that room. Lean on it to put them through."};
     static final String[] NOTES={
         "SHIFT NOTES. Nights: one on the board at all times.",
         "Callers from the other wing: put them through a room at a time. They know the way better than we do.",

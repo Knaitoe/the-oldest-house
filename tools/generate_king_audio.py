@@ -24,7 +24,7 @@ ROWS = {
     # 0.4.646: the court's pack going up and coming down.
     'cards': ('A pack of cards flies up and falls', 64),
     # 0.4.647: the Knight coming off his horse in his armour; and his song, eight bars, sung by him or by a reader who has heard it.
-    'knight_fall': ('Armour clatters to the ground', 32),
+    'knight_fall': ('Armor clatters to the ground', 32),
     'knight_song': ('Someone sings the Knight\'s song', 32),
     # 0.4.648: a thing at the feast introduced and filled in; and the crown coming down on a reader.
     'introduced': ('Something at the table fills in', 24),

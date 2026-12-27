@@ -181,7 +181,7 @@ final class CoopAccounts {
         together(CLOSING_HALL,party("%s {was} in the hall with me. {We took a hand each, and it closed twice as fast for there being two of us.|Two of us took a hand each, and it closed twice as fast for there being more than one of us.}",
             "%s {was} still in the hall when the children went through."));
         together(DEAD_AIR,party("%s {was} on the set with me. One of us turned the dial and threw the breakers while the {other|rest} crawled.",
-            "%s {was} still down in the basement when the centre monitor cleared."));
+            "%s {was} still down in the basement when the center monitor cleared."));
         together(LEFT_RIGHT,party("%s {was} on the road with me. When we went the wrong way one of us held her in sight while the {other|rest} walked backward off the salt.",
             "%s {was} still out on the road behind me when the tailgate came down."));
         // 0.4.830: whoever stood between the trees too when the balloons lit (PolaroidTrail.pinesVisit).
@@ -270,7 +270,7 @@ final class CoopAccounts {
         @Override public String coda(LabyrinthData data,UUID reader,String outcome,List<String> ahead,List<String> behind){
             var own=LiteraryVignettes.personal(data,reader,PEOPLE_LIGHTS);
             if(!"companion".equals(own.getString("Role")))
-                return coda(outcome,ahead,behind)+(own.getBoolean("SeenBehindHim")?" "+PeopleLightsTexts.as("I was told {she} was standing behind the chair. I didn't turn round.",own.getString(PeopleLightsTexts.PARTNER)):"");
+                return coda(outcome,ahead,behind)+(own.getBoolean("SeenBehindHim")?" "+PeopleLightsTexts.as("I was told {she} was standing behind the chair. I didn't turn around.",own.getString(PeopleLightsTexts.PARTNER)):"");
             var mark=own.getString(PeopleLightsTexts.MARK);if(mark.isEmpty())return coda(outcome,ahead,behind);
             var others=new ArrayList<>(ahead);others.addAll(behind);others.remove(mark);
             return (mark+" was Mark. "+fill("%s {was} there too.",others)).trim();

@@ -67,7 +67,7 @@ public final class MovieNightCast {
     // ------------------------------------------------------------------------------------------------ their words
     private static final Map<String,String[]> IDLE=Map.of(
         "Ray",new String[]{"Canoes are free. Take one out past the sand; it plays better from the water.","Keep out of my beam unless you want to be in the picture.","This print's older than I am. It jumps in the boat scene.","Pier's across the lake. Dot keeps the hut open till the last reel.","Every summer somebody asks if there's sharks in the lake. There's no sharks in the lake."},
-        "Dot",new String[]{"You walked round? It's a mile by the road.","Ticket's free tonight, hon. Ray says the print's paid for itself.","I can hear it from here, you know. Every word. I've seen it forty times."},
+        "Dot",new String[]{"You walked around? It's a mile by the road.","Ticket's free tonight, hon. Ray says the print's paid for itself.","I can hear it from here, you know. Every word. I've seen it forty times."},
         "Frank",new String[]{"Down in front, would you?","We saw this one at the drive-in in '74. Still gets me.","June, pass the popcorn.","That boat's too small. Everybody knows that boat's too small."},
         "June",new String[]{"Jamie, sit back in your chair.","It's only a movie, sweetheart.","Frank, did you lock the car?","Mind the cooler. There's pop in it if you want one."},
         "Jamie",new String[]{"Is it real?","I'm not going in the water tomorrow.","Mom. There's somebody standing on the lake.","Can I have the last of the popcorn?"},
@@ -78,7 +78,7 @@ public final class MovieNightCast {
     private static final String[] JUNE_AFTER={"He went to the restroom. He'll be right back.","Have you seen a little boy? Red shirt?","Frank, go and look. Please."};
     private static final String[] JUNE_ALONE={"Frank went to look for Jamie. He took the flashlight.","They'll be back for the end. They never miss the end.","Will you sit with me? Just till they're back."};
     private static final String[] RAY_AFTER={"People wander off in the dark. They always come back for the end.","Somebody's canoe's come loose out there. Can't leave the projector.","Pruitts' chairs are empty. Wind, probably."};
-    private static final String[] DOT_AFTER={"Did you see the Pruitts on your way across? Frank paid for three.","Those two kids never brought the canoe back.","You're the only one who's come round tonight."};
+    private static final String[] DOT_AFTER={"Did you see the Pruitts on your way across? Frank paid for three.","Those two kids never brought the canoe back.","You're the only one who's come around tonight."};
     /** Lines the audience says over the film, at moments in it: shot, tick in the shot, who, and the line. */
     private record Reaction(int shot,int at,Person who,String line,Person instead,String insteadLine){}
     private static final List<Reaction> REACTIONS=List.of(
@@ -118,7 +118,7 @@ public final class MovieNightCast {
      * after a reader who takes a canoe out without one; Dot sends a reader who comes round to the pier without one back for it.
      */
     static final String RAY_PROGRAM="Hey! Take a program off the stand by the door before you go out. You'll want it on the far side.";
-    static final String DOT_PROGRAM="You never picked up a program, hon? Ray leaves them on the stand by the door you came in at. Your account won't make sense without one. The path round the shore's quicker than it looks.";
+    static final String DOT_PROGRAM="You never picked up a program, hon? Ray leaves them on the stand by the door you came in at. Your account won't make sense without one. The path around the shore's quicker than it looks.";
     /** True when this reader has not read the program yet. */
     private static boolean noProgram(CompoundTag own){return !own.getBoolean("Read_Source");}
 
@@ -259,7 +259,7 @@ public final class MovieNightCast {
         var who=person(a);if(who==null)return;int gone=LiteraryVignettes.shared(p,PLACE).getInt("Gone0502");
         int n=own.getInt("Talk_"+who.key());own.putInt("Talk_"+who.key(),n+1);
         String line;
-        if(who==DOT){own.putBoolean("MetDot0502",true);line=!own.getBoolean("Ready")?"You came round early, hon. It isn't over out there yet.":noProgram(own)&&!own.getBoolean("Completed")?DOT_PROGRAM:n%2==0?"There's your account, on the stand. Somebody wrote it all down while you were out there.":line(who,gone,n/2+1);}
+        if(who==DOT){own.putBoolean("MetDot0502",true);line=!own.getBoolean("Ready")?"You came around early, hon. It isn't over out there yet.":noProgram(own)&&!own.getBoolean("Completed")?DOT_PROGRAM:n%2==0?"There's your account, on the stand. Somebody wrote it all down while you were out there.":line(who,gone,n/2+1);}
         else{
             line=line(who,gone,n);
             // 0.4.680 (run 1709, two readers): each reader's first word with someone is answered from the top of their lines, so a

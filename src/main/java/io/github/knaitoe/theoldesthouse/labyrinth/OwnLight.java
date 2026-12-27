@@ -79,7 +79,7 @@ public final class OwnLight {
 
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
         TRAIL.remove(p.getUUID());drop(p);if(alone(p,b))LEFT.add(b.immutable());
-        if(own.getBoolean("Ready")&&!own.getBoolean("Completed")){cue(p,"At the end, past the fork, the stub of a torch burnt down to nothing.");return;}
+        if(own.getBoolean("Ready")&&!own.getBoolean("Completed")){cue(p,"At the end, past the fork, the stub of a torch burned down to nothing.");return;}
         own.remove("Run213");own.remove("Torches213");own.remove("Turned213");own.remove("Followed213");own.remove("TurnZ213");own.putInt("Placed213",0);own.remove("Taken213");
         cue(p,"The hall forks into two, side by side, with a wall between. It is very dark down both.");
     }
@@ -98,7 +98,7 @@ public final class OwnLight {
     }
 
     public static boolean click(ServerPlayer p,BlockPos b,BlockPos rel,CompoundTag own){
-        if(rel.equals(OwnLightSite.STUB)&&!own.getBoolean("Ready")){cue(p,"The stub of a torch, burnt down to nothing. Somebody's light.");return true;}
+        if(rel.equals(OwnLightSite.STUB)&&!own.getBoolean("Ready")){cue(p,"The stub of a torch, burned down to nothing. Somebody's light.");return true;}
         return false;
     }
 

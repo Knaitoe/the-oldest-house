@@ -194,6 +194,6 @@ At the back door: "Locked." / "Nothing in here but paper."
 - in the office, with none: "Light comes in at the louvres. It is morning. The archive is as it was."
 - an open folder: "Lautaro's folder, lying open at the first page."
 
-**Subtitles:** "A chain is wound round the gates", "A flashlight clicks on", "Men talk low on the avenue", "Someone tries the back door", "Someone climbs the railing".
+**Subtitles:** "A chain is wound around the gates", "A flashlight clicks on", "Men talk low on the avenue", "Someone tries the back door", "Someone climbs the railing".
 
 **Item names:** "Flashlight", "Length of Wood".

@@ -250,7 +250,7 @@ public final class TensionRooms {
                 if(fast){
                     if(d>0&&!solved(l)){PuzzleRooms.say(p,"You cast off. The pin snaps back into its seat and the counterweight drops.");}
                     else PuzzleRooms.say(p,"You cast the cable off the cleat.");
-                }else PuzzleRooms.say(p,"You make the cable fast round the cleat.");
+                }else PuzzleRooms.say(p,"You make the cable fast around the cleat.");
             }
             case WEIGHT->PuzzleRooms.say(p,"A cast-iron counterweight clamped to the cable. It is "+HEIGHT[h]+".");
             case PIN->PuzzleRooms.say(p,new String[]{"A locking pin through the platform's frame, seated.","The locking pin is half out of its seat.","The locking pin is drawn free."}[Math.max(0,Math.min(2,s.getValue(TensionBlock.STAGE)))]);

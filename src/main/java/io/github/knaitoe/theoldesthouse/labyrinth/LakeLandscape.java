@@ -200,7 +200,7 @@ public final class LakeLandscape {
         // Correct the old water-refuge instructions on this single scenery lectern.
         if(l.getBlockEntity(b.offset(-3,0,-5)) instanceof LecternBlockEntity desk){desk.setBook(HouseWriting.book("At the waterline","An explorer",HouseWriting.WritingStyle.PLAIN,List.of(
             "Proofrock is on the bank. The older town is beneath Indian Lake.\n\nThe school is left along the street. Three damp essays remain on its desks.",
-            "Dry the three pages in the furnace at the beach. Fuel is beside it.\n\nWhen all three are dry, leave and return. The school's key opens the church across the water.",
+            "Dry the three pages in the furnace at the beach. Fuel is beside it.\n\nThe school's key opens the church across the water.",
             "She runs across water. It is not a barrier to her. She stops at the living grass.\n\nInside the drowned church, a breath held beneath the roof can lift its hatch.")));desk.setChanged();}
     }
     private static void tree(ServerLevel l,BlockPos b,int x,int z){

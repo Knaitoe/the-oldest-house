@@ -283,7 +283,7 @@ STAGES = {'panel': 3, 'hanger': 2, 'folded': 2, 'hatch': 2}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 MAX_STAGE = 3
 NAMES = {'fold_fitting': 'Dining Room Fitting', 'fold_parquet': 'Herringbone Parquet', 'fold_track': 'Partition Track',
-         'fold_track_worn': 'Worn Partition Track', 'fold_marks': 'Worn Parquet', 'fold_panelling': 'Dark Panelling',
+         'fold_track_worn': 'Worn Partition Track', 'fold_marks': 'Worn Parquet', 'fold_panelling': 'Dark Paneling',
          'fold_paper': 'Dining Room Paper', 'fold_ceiling': 'Plaster Ceiling', 'fold_ceiling_track': 'Ceiling Track'}
 
 

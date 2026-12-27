@@ -54,7 +54,7 @@ public final class FallowTexts {
                 default->"Canned goods: beans, peaches, soup, potted meat.";
             };
             case MAPS->stage==1?"The rack's header: ROAD MAPS."
-                :"A rack of road maps, one for each state round about. The nearest one has been unfolded and put back wrong.";
+                :"A rack of road maps, one for each state nearby. The nearest one has been unfolded and put back wrong.";
             case COFFEE->"A coffee machine on a stand, the pot half full. Paper cups, sugar, and a can with a slot cut in its lid.";
             case WINDOW->stage>=FallowBlock.BLOWN_LOW?"The window's frame. The glass has gone out of it, all but a few teeth along the edges."
                 :stage==1?"The top of the front window. A fly walks on the inside of the glass."
@@ -228,7 +228,7 @@ public final class FallowTexts {
             case Fallow.MAN->heard==0?"He said an hour. It's been an hour."
                 :"Don't touch the car.";
             default->heard==0?"Hauling seed corn north. I stop here every time I come through. Best coffee on this road, which isn't saying much."
-                :"Those fenced squares out in the wheat, with the lights? Government. Don't go poking round them.";
+                :"Those fenced squares out in the wheat, with the lights? Government. Don't go poking around them.";
         };
     }
 
@@ -274,7 +274,7 @@ public final class FallowTexts {
     /** Opal counting, at the last. */
     public static final String[] COUNTING={"One.","Two.","Three.","Four.","Five.","Six.","Seven."};
     /** In the cellar at the light; the dust after. */
-    public static final String CRACKS="Light comes in round the doors, at every crack at once.",DUST="Dust comes down out of the roof and does not stop.";
+    public static final String CRACKS="Light comes in around the doors, at every crack at once.",DUST="Dust comes down out of the roof and does not stop.";
     /** 0.4.680, from below as the station comes down (FallowRuin): the canopy out front, the store, the fall of it across the doors. */
     public static final String RUIN_CANOPY="Out toward the road, sheet metal comes down on concrete and goes on ringing.",
         RUIN_STORE="Nearer, a roof gives, and everything under it goes with it.",
@@ -315,7 +315,7 @@ public final class FallowTexts {
     public static final String[] CROCK_DAYS={"The crock of water, near full. The dipper hangs back on its side.",
         "The crock, down a hand's width. Nobody takes more than the dipper holds.",
         "The crock, half gone. A line is scratched on its side at the level each morning."};
-    public static final String[] SHELF_DAYS={"Jars of peaches, beans and tomatoes. A jar of peaches is open and going round.",
+    public static final String[] SHELF_DAYS={"Jars of peaches, beans and tomatoes. A jar of peaches is open and going around.",
         "Two jars are gone from the shelf. The empties stand back in their places, lids on.",
         "The shelf is thinner. The dates on the lids go back eleven summers."};
     /** Otis: putting the lantern out for the night, lighting it in the morning (or not), to a reader who lights it at night; digging with
@@ -436,7 +436,7 @@ public final class FallowTexts {
         var c=new StringBuilder();
         if(own.getBoolean("FoundShadow"))c.append("My shadow was on the store's front, where I had stood. ");
         if(own.getInt("OthersShadows")>0)c.append(own.getInt("OthersShadows")==1?"Somebody else's was beside it. ":"Other people's were beside it. ");
-        if(own.getBoolean("SawGreen"))c.append("The girl put her bean in the ground in the yard, and sat with it, and the ground came up round her. ");
+        if(own.getBoolean("SawGreen"))c.append("The girl put her bean in the ground in the yard, and sat with it, and the ground came up around her. ");
         int faces=own.getInt("SawFaces");
         if(faces!=0){
             c.append("A man came walking down the road out of the ash, from where the pads had been.");
@@ -457,7 +457,7 @@ public final class FallowTexts {
         int end=own.getInt("RoadEnd");
         if(end==1)d.append(own.getBoolean("OnSteps")?" I stood on the steps. He smiled at me, said he would find her anyway, and walked back up the road."
             :" Somebody was standing on the steps. He smiled, said he would find her anyway, and walked back up the road.");
-        else if(end==2)d.append(" Nobody stood on the steps, and he went down them. She was not there. She was out past the fence, sitting in the field, and the wheat was coming up round her. He stood at the fence and looked at her.");
+        else if(end==2)d.append(" Nobody stood on the steps, and he went down them. She was not there. She was out past the fence, sitting in the field, and the wheat was coming up around her. He stood at the fence and looked at her.");
         if(d.length()>0)parts.add(d.toString().trim());
         parts.add(end==1?"She was still down the steps when I left. He had said he would find her.":end==2?"When I looked again he was gone from the fence. She was still out there, and it was still coming up."
             :"I did not see how it ended.");

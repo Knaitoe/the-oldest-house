@@ -208,7 +208,7 @@ public final class PeopleLightsTexts {
         if(guest(outcome))return "I was a guest in the house, before it was Mark's to answer for. "+witness(outcome).substring("I was a guest in the house. ".length());
         if("companion".equals(own.getString("Role"))){
             var c=new StringBuilder("I was in the house with Mark. ");
-            c.append(own.getBoolean("SawBehindTheChair")?"{She} stood behind his chair the whole time he rocked it. I said so. He didn't turn round. ":own.getBoolean("SawTheOther")?"I saw {him} standing at the loft rail. I said so. Mark never looked. ":"I never saw what Mark was listening to. ");
+            c.append(own.getBoolean("SawBehindTheChair")?"{She} stood behind his chair the whole time he rocked it. I said so. He didn't turn around. ":own.getBoolean("SawTheOther")?"I saw {him} standing at the loft rail. I said so. Mark never looked. ":"I never saw what Mark was listening to. ");
             c.append(sold?"Mark sold.":"Mark stayed. Mark's legs went in the night, and I took the stairs.");
             return c.toString();
         }

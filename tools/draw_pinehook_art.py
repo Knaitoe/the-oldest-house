@@ -765,7 +765,7 @@ def item_envelope():
     return im
 
 
-ITEMS = {'pinehook_cooler': (item_cooler, 'Cooler'), 'pinehook_camera': (item_camera, 'Camera'), 'pinehook_torch': (item_torch, 'Torch'),
+ITEMS = {'pinehook_cooler': (item_cooler, 'Cooler'), 'pinehook_camera': (item_camera, 'Camera'), 'pinehook_torch': (item_torch, 'Flashlight'),
          'pinehook_mixtape': (item_mixtape, 'Mixtape'), 'pinehook_player': (item_player, 'Portable player'), 'pinehook_tape': (item_tape, 'Rented film'),
          'pinehook_firstaid': (item_firstaid, 'First-aid bag'), 'pinehook_elastic': (item_elastic, 'Elastic strap'),
          'pinehook_tie': (item_tie, 'Coverall tie'), 'pinehook_costume': (item_costume, 'Mask and coverall'), 'pinehook_plan': (item_plan, "Casey's plan"),

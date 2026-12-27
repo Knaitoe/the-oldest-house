@@ -209,7 +209,7 @@ def cistern(seed, look=0):
     return tile_marks.drawn(im, *BLOOM[look - 1], {'g': shade('#4f5e34', 0), 'l': shade('#5a5836', 0)}) if look else im
 
 
-BLOCKS = [('mapping_wall', 'Siding'), ('mapping_panel', 'Wood Panelling'), ('mapping_ceiling', 'Popcorn Ceiling'),
+BLOCKS = [('mapping_wall', 'Siding'), ('mapping_panel', 'Wood Paneling'), ('mapping_ceiling', 'Popcorn Ceiling'),
           ('mapping_lino', 'Kitchen Linoleum'), ('mapping_skirt', 'Vinyl Skirting'), ('mapping_carpet_front', 'Front Room Carpet'),
           ('mapping_carpet_boys', 'Boys\' Room Carpet'), ('mapping_carpet_bed', 'Bedroom Carpet'),
           ('mapping_shingles', 'Asphalt Shingles'), ('mapping_shingle_slab', 'Asphalt Shingle Slab'),

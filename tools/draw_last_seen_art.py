@@ -1822,7 +1822,7 @@ STAGE_MAX = 10
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 NAMES = {'last_seen_fitting': 'Park Fitting', 'last_seen_paving': 'Park Paving', 'last_seen_curb': 'Curbstone', 'last_seen_earth': 'Trodden Earth',
          'last_seen_render': 'Office Render', 'last_seen_plinth': 'Office Plinth', 'last_seen_floor': 'Office Floor', 'last_seen_ceiling': 'Office Ceiling',
-         'last_seen_asphalt': 'Avenue Asphalt', 'last_seen_pavement': 'Avenue Pavement', 'last_seen_house': 'House Render', 'last_seen_stone': 'Park Stone',
+         'last_seen_asphalt': 'Avenue Asphalt', 'last_seen_pavement': 'Avenue Sidewalk', 'last_seen_house': 'House Render', 'last_seen_stone': 'Park Stone',
          'last_seen_bark': 'Plane Bark', 'last_seen_house_b': 'Limewashed Render', 'last_seen_house_c': 'Painted Render',
          'last_seen_road_line': 'Road Marking', 'last_seen_crossing': 'Crossing Stripe'}
 

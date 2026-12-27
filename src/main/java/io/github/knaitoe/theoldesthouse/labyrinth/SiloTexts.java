@@ -9,7 +9,7 @@ import net.minecraft.world.item.component.CustomData;
 /** The owner's three physical passages, preserved verbatim. Nothing instructs the reader how to survive. */
 public final class SiloTexts {
     public static final String[] PASSAGES={
-        "An unrecovered body is a wonderful thing for a town. So long as they don't drag the river or empty the bin, a girl is just a blank sheet of paper, and everybody in the county gets to write their favorite ending on her. She’s in California. She’s waiting tables in Omaha. She’s anywhere but twelve feet down in the dark with her mouth full of yellow dust.",
+        "An unrecovered body is a wonderful thing for a town. So long as they don't drag the river or empty the bin, a girl is just a blank sheet of paper, and everybody in the county gets to write their favorite ending on her. She's in California. She's waiting tables in Omaha. She's anywhere but twelve feet down in the dark with her mouth full of yellow dust.",
         "He came out to the farm twice a week with his cruiser lights off, just sitting in the gravel with the window rolled down, looking up at the tin roof. I think he knew the bridge gave out under my sneakers the night I climbed up here. You can't look at a broken board for three winters and not know how weight works. He just preferred the version where I grew wings at the last second.",
         "When you wish for a life where nobody ever leaves, you don't realize how heavy eternity gets when it's trapped in a round room. Go ahead and open the hatch. The sky out there is just painted tin, and the corn is still waiting at the bottom for both of us to get tired of climbing."
     };

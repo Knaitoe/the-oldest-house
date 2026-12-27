@@ -405,8 +405,8 @@ KINDS = ['dust', 'chair', 'table', 'sheet', 'hook', 'closer', 'grit']
 STAGES = {'dust': 5, 'grit': 5, 'chair': 3, 'sheet': 3, 'table': 5}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 MAX_STAGE = 5
-NAMES = {'block.the_oldest_house.trace_fitting': 'Furniture', 'block.the_oldest_house.trace_boards': 'Grey Boards',
-         'block.the_oldest_house.trace_paper': 'Faded Paper', 'block.the_oldest_house.trace_panel': 'Dark Panelling',
+NAMES = {'block.the_oldest_house.trace_fitting': 'Furniture', 'block.the_oldest_house.trace_boards': 'Gray Boards',
+         'block.the_oldest_house.trace_paper': 'Faded Paper', 'block.the_oldest_house.trace_panel': 'Dark Paneling',
          'block.the_oldest_house.trace_plaster': 'Stained Plaster', 'item.the_oldest_house.door_wedge': 'Door Wedge',
          'block.the_oldest_house.trace_boards_dusty': 'Dusty Boards', 'block.the_oldest_house.trace_flags_gritty': 'Gritty Flags'}
 

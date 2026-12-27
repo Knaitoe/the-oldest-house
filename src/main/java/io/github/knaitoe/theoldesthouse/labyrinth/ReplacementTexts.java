@@ -28,7 +28,7 @@ public final class ReplacementTexts {
         var pages=new ArrayList<Component>();
         pages.addAll(styled(HouseWriting.WritingStyle.PLAIN,
             "Posters stapled to the pole, one over another, so many that the wood doesn't show. LOST, all of them. Cats, dogs, a rabbit, a bird. The photographs have gone pale in the weather until every animal on them is the same pale shape.\n\n"
-            +"Someone has gone round with a pen and put a small tick in the corner of every one."));
+            +"Someone has gone around with a pen and put a small tick in the corner of every one."));
         pages.addAll(styled(HouseWriting.WritingStyle.KAREN,
             "The newest is on top, and it's in your own handwriting:\n\nLOST\n\n"+(name.isEmpty()?(dog?"our dog":"our cat"):name.toUpperCase(Locale.ROOT))
             +"\n\nWas right behind me.\nComes when called.\n\nIf you see "+(name.isEmpty()?"it":name)+", don't let anyone else take "+(name.isEmpty()?"it":"them")+" in."));
@@ -48,7 +48,7 @@ public final class ReplacementTexts {
     public static String afterwards(String reader,CompoundTag own){
         String name=Replacement.name(own);boolean dog=own.getString("Species218").equals("dog");boolean named=!(name.equals("the cat")||name.equals("the dog"));
         var t=new StringBuilder();
-        t.append("I didn't see it go. I looked round and "+(named?name:"mine")+" wasn't there, and something else was, at my heels, on its hands and knees, saying "+(dog?"\"woof\"":"\"mrrow\"")+" as if it had learned the word from a book.\n\n");
+        t.append("I didn't see it go. I looked around and "+(named?name:"mine")+" wasn't there, and something else was, at my heels, on its hands and knees, saying "+(dog?"\"woof\"":"\"mrrow\"")+" as if it had learned the word from a book.\n\n");
         t.append("It kept up. I couldn't lose it. When I stopped, it sat. When I crouched, it lay down and rolled half over, the way "+(named?name:"mine")+" does, and I hated that it knew that.\n\n");
         t.append("Every house was boarded but one. Inside it there were bowls everywhere, and blankets over shapes I didn't lift, and collars on hooks, a long row of them, every one with a name.\n\n");
         if(own.getInt("TimesLeft218")>0)t.append("The first time, I left without going in. "+(named?name:"Mine")+" was waiting at home when I got there, sitting where I'd have told it to. It wouldn't look at me for a day.\n\n");

@@ -80,7 +80,7 @@ public final class BorrascaStory {
     private static final int F=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
     private static final BlockPos FRONT_LEVER=new BlockPos(-15,13,-168);
     /** What a hand on the Tree's old names finds (0.4.448). */
-    private static final String[] NAMES_SEEN={"Names, and older names under them. Some are only grooves now.","The bark has closed over most of these. A few can still be read.","Every one cut with a different knife.","Among the names, flat grey patches where a name was taken off."};
+    private static final String[] NAMES_SEEN={"Names, and older names under them. Some are only grooves now.","The bark has closed over most of these. A few can still be read.","Every one cut with a different knife.","Among the names, flat gray patches where a name was taken off."};
     private static final BlockPos[] CHILD_WALK={new BlockPos(1,0,-35),new BlockPos(1,0,-60),new BlockPos(3,0,-86),new BlockPos(3,6,-88),new BlockPos(1,6,-94)};
     private static final BlockPos[] DOWN={new BlockPos(2,6,-89),new BlockPos(2,6,-88),new BlockPos(3,6,-88),new BlockPos(3,0,-88),new BlockPos(2,0,-88),new BlockPos(1,0,-96)};
     private static final BlockPos[] TAKING_WALK={new BlockPos(1,0,-85),new BlockPos(2,0,-93),new BlockPos(3,0,-97),new BlockPos(3,0,-103),BorrascaRooms.trail(-108),BorrascaRooms.SHELTER_ONE,new BlockPos(6,2,-114),new BlockPos(6,3,-116),BorrascaRooms.trail(-125),BorrascaRooms.SHELTER_TWO,new BlockPos(1,6,-131),BorrascaRooms.trail(-141),BorrascaRooms.TAKING};
@@ -184,7 +184,7 @@ public final class BorrascaStory {
         int visit=own.getInt("Visit");
         if(BorrascaComic.click(p,b,rel,own))return true; // 0.4.445: the comic in the fort's window
         // 0.4.449: the yard's water tank, down its hatch. The town's history says its water ran red for two years.
-        if(BorrascaRooms.tankSilt(rel)){cue(p,"Dry. Red silt a hand deep on the boards, and a red line round the staves where the water stood.");return true;}
+        if(BorrascaRooms.tankSilt(rel)){cue(p,"Dry. Red silt a hand deep on the boards, and a red line around the staves where the water stood.");return true;}
         // 0.4.444 (owner: "Keep prison cell door shut. Allow player to speak to npc through bars."): a hand on the cell's bars or its
         // door speaks to whoever is in it.
         if(BorrascaPeople.cell(rel)){
@@ -193,7 +193,7 @@ public final class BorrascaStory {
             return true;
         }
         // 0.4.448: the names all over the Tree, and the two beside the carving.
-        if(rel.equals(BorrascaRooms.FRIENDS_NAMES)){cue(p,visit<=1?"PAT. KEN. Cut this year. The wood is still pale.":visit==2?"KEN, and over it a flat pale patch the length of a short name.":visit==3?"Two flat pale patches, one over the other.":"Two flat patches, one over the other, gone grey.");return true;}
+        if(rel.equals(BorrascaRooms.FRIENDS_NAMES)){cue(p,visit<=1?"PAT. KEN. Cut this year. The wood is still pale.":visit==2?"KEN, and over it a flat pale patch the length of a short name.":visit==3?"Two flat pale patches, one over the other.":"Two flat patches, one over the other, gone gray.");return true;}
         if(BorrascaNamesBlock.is(p.serverLevel().getBlockState(BorrascaRooms.at(b,rel)))){cue(p,NAMES_SEEN[Math.floorMod(rel.getX()*7+rel.getY()*3+rel.getZ(),NAMES_SEEN.length)]);return true;}
         if(rel.equals(BorrascaRooms.CARVING)){
             if(visit==1){

@@ -77,10 +77,10 @@ public final class ChildRoom {
      */
     private static final String[] PARENTS={
             "Dad: Are you still up? Go back to bed.",
-            "Mum: Did you hear something? Is that you?",
+            "Mom: Did you hear something? Is that you?",
             "Dad: Where's your door gone? Can you see your door?",
-            "Mum: Sweetheart? We're still here.",
-            "Dad, very quietly: Don't. Wait until morning. That isn't your mum.",
+            "Mom: Sweetheart? We're still here.",
+            "Dad, very quietly: Don't. Wait until morning. That isn't your mom.",
             "Both of them, together: We're awake now."};
     /**
      * 0.4.371, a reader the House has read as coming from a house that was not safe (a settled DANGER, HomeRead): the first and third
@@ -100,7 +100,7 @@ public final class ChildRoom {
     private static final String[] SEEN={
             "Where the window was there is only wallpaper. It is cold to touch.",
             "The other window has gone the same way. The paper matches perfectly.",
-            "There was a door here. The panelling runs straight across.",
+            "There was a door here. The paneling runs straight across.",
             "The bathroom door is wall now. Not even a seam."};
     private ChildRoom(){}
 

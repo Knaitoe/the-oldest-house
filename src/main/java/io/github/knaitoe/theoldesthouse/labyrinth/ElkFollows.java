@@ -161,7 +161,7 @@ public final class ElkFollows {
         var s=new ItemStack(Items.LEATHER_HELMET);
         s.set(DataComponents.CUSTOM_NAME,Component.literal("The cap from the broken post").withStyle(s2->s2.withItalic(false)));
         s.set(DataComponents.DYED_COLOR,new DyedItemColor(0x7A3324,false));
-        s.set(DataComponents.LORE,new ItemLore(List.of(Component.literal("It lay by the broken post after the first time round.").withStyle(ChatFormatting.GRAY))));
+        s.set(DataComponents.LORE,new ItemLore(List.of(Component.literal("It lay by the broken post after the first time around.").withStyle(ChatFormatting.GRAY))));
         return s;
     }
     /** What winning costs: the tab comes due, an emerald a drink, as far as the reader's pack goes. */

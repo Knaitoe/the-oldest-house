@@ -39,7 +39,7 @@ public final class UncannyReading {
                 default->"The paint stopped at the doorframe. Beyond it, the handle turned.";
             };
             case SECOND_WAITRESS->switch(index){
-                case 0->"2:15 AM. Black frost behind booth four again. The knives won't keep still. There is only one apron on the rota.";
+                case 0->"2:15 AM. Black frost behind booth four again. The knives won't keep still. There is only one waitress on the schedule.";
                 case 1->"Her fingers passed through the booth. Don't eat what she brings. Don't answer when she asks about the meal.";
                 case 2->"She can hold the plate now. The food is warm. The frost has reached the edge of the table.";
                 default->own.getBoolean("MealServed")?"The plate stayed on the table. I crossed the threshold without answering.":"I left before she brought a plate. Behind me, the knives were still rattling.";

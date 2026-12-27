@@ -540,7 +540,7 @@ public final class Pinehook {
             if(jude!=null&&!jude.isInvisible()&&r.scare%5==0)for(var p:living(l,r.base)){
                 if(!sees(p,jude.getEyePosition(),20,.55))continue;
                 mark(p,"SawMask");
-                if(holdingLitTorch(p)&&p.distanceTo(jude)<10&&!own(p).getBoolean("SawRubber")){mark(p,"SawRubber");cue(p,"In the torch's beam the face is rubber. The eyeholes are cut crooked, and someone is breathing behind them.");}
+                if(holdingLitTorch(p)&&p.distanceTo(jude)<10&&!own(p).getBoolean("SawRubber")){mark(p,"SawRubber");cue(p,"In the flashlight's beam the face is rubber. The eyeholes are cut crooked, and someone is breathing behind them.");}
             }
         }
         // He goes in to change once he reaches the shed, unmasked or not.
@@ -1412,7 +1412,7 @@ public final class Pinehook {
                 if(relPos.equals(PinehookSite.COOLER_SPOT)){cue(p,"The cooler, in the kitchen where it belongs. Ice and cans and a bag of burgers.");return true;}
                 if(carries(p,"cooler")){cue(p,"You've got your hands full.");return true;}
                 set(l,r.base,relPos,Blocks.AIR.defaultBlockState());give(p,thing("cooler"));r.cooler="carried";r.coolerBy=p.getUUID();mark(p,"CarriedCooler");
-                cue(p,"You get your arms round the cooler and lift. It's very heavy.");
+                cue(p,"You get your arms around the cooler and lift. It's very heavy.");
                 if(r.phase<SCARE&&actor(l,r.casey)!=null){speak(l,r,r.casey,"Casey",PinehookTexts.COOLER_SHOW,10);route(r,r.casey,.11,PinehookSite.TO_KITCHEN);}
             }
             case STEREO->{
@@ -1453,12 +1453,12 @@ public final class Pinehook {
             case DUFFEL->{
                 if(stage==2){cue(p,"Jude's duffel, open. The coverall and the mask are gone. The rubber knife is still here.");return true;}
                 stage(l,r,relPos,1);mark(p,"SawPropBlade");
-                cue(p,r.phase<SCARE?"Jude's duffel. A rubber knife painted to look like steel, a bottle of stage blood, a coverall folded round a mask.":"Jude's duffel. A rubber knife painted to look like steel, a bottle of stage blood. The coverall and the mask are out.");
+                cue(p,r.phase<SCARE?"Jude's duffel. A rubber knife painted to look like steel, a bottle of stage blood, a coverall folded around a mask.":"Jude's duffel. A rubber knife painted to look like steel, a bottle of stage blood. The coverall and the mask are out.");
             }
             case BAG->{
                 if(stage==1){cue(p,"A canvas bag thrown down behind the shed, empty but for a roll of tape.");return true;}
                 stage(l,r,relPos,1);give(p,thing("elastic"));mark(p,"FoundElastic");
-                cue(p,"A canvas bag thrown down behind the shed. In it, round a roll of tape, a length of elastic with a buckle at each end, cut to size.");
+                cue(p,"A canvas bag thrown down behind the shed. In it, around a roll of tape, a length of elastic with a buckle at each end, cut to size.");
             }
             case KIT->{
                 if(stage==1){cue(p,"The first-aid kit's hook. The kit's gone.");return true;}
@@ -1472,17 +1472,17 @@ public final class Pinehook {
             case BLOOD->{if(relPos.equals(PinehookSite.SHED_BLOOD)){mark(p,"SawShedBlood");cue(p,"On the shed floor, dark, and spreading into the boards.");}
                 else{mark(p,"SawDockBlood");cue(p,"Dark spots on the planks, a line of them along the T. Still tacky. Not paint.");}}
             case TIE->{set(l,r.base,relPos,Blocks.AIR.defaultBlockState());r.tieTaken=true;give(p,thing("tie"));mark(p,"FoundTie");cue(p,"A tie from a coverall, torn off and caught on the post. Wet through.");}
-            case BOAT_BOW->{if(relPos.equals(PinehookSite.BOW_WEST)){mark(p,"SawBoatMoved");cue(p,"Len's rowboat, pulled round to this end of the dock and tied off with a knot nobody who ties boats would tie.");}
+            case BOAT_BOW->{if(relPos.equals(PinehookSite.BOW_WEST)){mark(p,"SawBoatMoved");cue(p,"Len's rowboat, pulled around to this end of the dock and tied off with a knot nobody who ties boats would tie.");}
                 else cue(p,r.boatReady>0?"Len's rowboat, ready to go.":"Len's rowboat, tied off the end of the dock. No oars in it.");}
             case BOAT_STERN->{
                 if(stage==0){cue(p,r.boatReady>0?"Len's rowboat, ready to go.":"Len's rowboat, tied off the end of the dock. No oars in it.");return true;}
                 mark(p,"SawBoatMoved");
-                if(stage==1){stage(l,r,relPos,2);mark(p,"FoundCostume");cue(p,"Under the tarp, bundled: the rubber mask, and the coverall rolled round it, soaked.");}
+                if(stage==1){stage(l,r,relPos,2);mark(p,"FoundCostume");cue(p,"Under the tarp, bundled: the rubber mask, and the coverall rolled around it, soaked.");}
                 else if(stage==2){stage(l,r,relPos,3);r.costumeTaken=true;give(p,thing("costume"));mark(p,"TookCostume");cue(p,"You lift the bundle out of the boat. It's heavy with water.");}
                 else cue(p,"The rowboat, empty but for the tarp.");}
             case SUITCASE->{
                 if(stage==0&&!r.planBurned){stage(l,r,relPos,1);r.planTaken=true;give(p,thing("plan"));mark(p,"TookPlan");cue(p,"Casey's bag. On top, folded in four, a sheet of paper in his capitals. You take it.");}
-                else cue(p,"Casey's bag, open. Clothes, a phone charger, a bag of sweets.");}
+                else cue(p,"Casey's bag, open. Clothes, a phone charger, a bag of candy.");}
             case SAFE->{
                 if(stage==0){if(PinehookSite.inBoathouse(rel(p.position(),r.base))){mark(p,"SawSafeBack");cue(p,PinehookTexts.SAFE_INSIDE);}else cue(p,"A safe, its door shut.");}
                 else if(stage==1){if(stopAtSafe(p,r))return true;stage(l,r,relPos,2);r.envelopeTaken=true;give(p,thing("envelope"));mark(p,"TookEnvelope");cue(p,"In the safe, alone: a thick envelope. You take it.");}
@@ -1549,7 +1549,7 @@ public final class Pinehook {
         var r=runOf(p);if(r==null||p.isSpectator())return false;var l=p.serverLevel();
         switch(what(s)){
             case "torch"->{if(on!=null)return false;var tag=s.get(DataComponents.CUSTOM_DATA).copyTag();boolean lit=!tag.getBoolean("Lit");tag.putBoolean("Lit",lit);s.set(DataComponents.CUSTOM_DATA,CustomData.of(tag));
-                sound(l,p.blockPosition(),SoundEvents.LEVER_CLICK,.5F,lit?1.4F:1.1F);cue(p,lit?"You click the torch on.":"You click the torch off.");return true;}
+                sound(l,p.blockPosition(),SoundEvents.LEVER_CLICK,.5F,lit?1.4F:1.1F);cue(p,lit?"You click the flashlight on.":"You click the flashlight off.");return true;}
             case "camera"->{photograph(p,r);return true;}
             case "player"->{if(on!=null)return false;var tag=s.get(DataComponents.CUSTOM_DATA).copyTag();
                 if(!tag.getBoolean("Recorded")){cue(p,"You put the headphones on. Somebody's tape, half a song, then hiss. You take them off again.");return true;}

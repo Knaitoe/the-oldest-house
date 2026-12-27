@@ -102,7 +102,7 @@ public final class BorrascaTexts {
         case "Payroll"->typed("Payroll, October","Prescott Ore Services",
             "PAYROLL\nOctober\n\nYard: 6 men.\nDrivers: 4.\nKitchen and linen: 2.\nNights, lower rooms: 3.",
             "Retainers\n\nDutch. Merle. County, retired.\nMrs. Odell. The doctor's records.\nAmes. Feed, at cost.\nGus. Fridays.",
-            "Summer hires\n\nP. Webb, driver's mate.\nP. Tate, kitchen.\n\nNew hires are told what the yard is for by their own fathers, not here.");
+            "Summer hires\n\nP. Webb, driver's helper.\nP. Tate, kitchen.\n\nNew hires are told what the yard is for by their own fathers, not here.");
         case "SignIn"->typed("Sign-in sheet","Ridge Depot",
             "SIGN IN\nNights\n\n9:40  Sheriff's office\n9:55  Dr. Hale\n10:10  J. Prescott\n10:15  initials\n10:15  initials",
             "Members sign with initials. The book downstairs has the rooms.\n\nNo guests.\nNo sons under twenty-one.");
@@ -125,7 +125,7 @@ public final class BorrascaTexts {
     public static String boardKey(int visit){return visit>=4?"Board4":visit==3?"Board3":"Board";}
     public static ItemStack board(int visit){
         if(visit>=4)return typed("The noticeboard","Drisking",
-            "DRISKING\n\nChurch supper cancelled. Storm forecast for the ridge.",
+            "DRISKING\n\nChurch supper canceled. Storm forecast for the ridge.",
             "MISSING\nKAYLA, 19\nLast seen walking home from the store. Call the Sheriff's office, 555-0117.\n\nThe paper is new and still white.",
             "Under it, older and softer, another sheet. Only one word is still legible: KELLY. Under that, the pin holes of sheets nobody kept.",
             "PRESCOTT ORE SERVICES\nNight shift tonight. Trucks on the ridge road after dark.");
@@ -231,7 +231,7 @@ public final class BorrascaTexts {
             +(own.getBoolean("KellyAsked")?" She asked me to stop the machine, and to take her name up instead of her.":"")
             +(own.getBoolean("MarasRoom")?" The newest room was made up, with a coat from town on the hook.":"")
             +(own.getBoolean("LedgerRead")?" A book kept the nights there by room number: who came down and when, approved by the Sheriff's office and counted by a Prescott, father and son. Nobody came down until they were grown. What was born down there went up to town. Beside her number there were two births, both placed in town.":"")
-            +(own.getBoolean("LetterRead")?" Someone down there had made a note home out of letters cut from catalogues. It was never sent.":"")
+            +(own.getBoolean("LetterRead")?" Someone down there had made a note home out of letters cut from catalogs. It was never sent.":"")
             +(own.getBoolean("GravesSeen")?" Behind the shed there were numbers in the ground.":"")
             // 0.4.427: what the reader did to the Sheriff, grown.
             +(own.getBoolean("SheriffDead")?" I killed the Sheriff on the ridge. He talked until he couldn't, and none of it was sorry.":own.getBoolean("SheriffBeaten")?" I beat the Sheriff down into the dirt and left him there, still talking.":"")

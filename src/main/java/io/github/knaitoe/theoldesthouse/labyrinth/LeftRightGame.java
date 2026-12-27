@@ -254,7 +254,7 @@ public final class LeftRightGame {
         clearMarjorie(l,b,t);t.putInt("Mode",ROAD);
         int i=0;for(var p:group){var o=own(p);o.putInt("Backed205",o.getInt("Backed205")+1);save(p,o);
             teleport(p,b,.5+(i%2==0?1:-1)*((i+1)/2)*1.5,0,-16.5,180,0);i++;HousePackets.send(p,new LeftRightFogPayload(1));FOG.put(p.getUUID(),1);
-            cue(p,"She stays by the cars. The salt goes grey under your feet, and it is the road again, and the fork ahead.");}
+            cue(p,"She stays by the cars. The salt goes gray under your feet, and it is the road again, and the fork ahead.");}
     }
     /** She is there before anyone has turned their head. The first time on the first night, a lesson; after that, the night is over. */
     static CompoundTag lunge(MinecraftServer s,ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,ServerPlayer who){

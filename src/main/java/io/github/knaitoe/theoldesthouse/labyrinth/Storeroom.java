@@ -146,10 +146,10 @@ public final class Storeroom {
         if(k==HorrorBlock.Kind.SHELF_NEEDLES)return take(p,own,NEEDLES,new ItemStack(Items.IRON_NUGGET),"Needles in sterile packs","Needles, in their sterile packs.");
         if(k==HorrorBlock.Kind.SHELF_OWN){
             if((has(own)&OWN)!=0){cue(p,"Nothing else on the end shelf has your name on it.");return true;}
-            if(own.contains("Return210")||own.getBoolean("Returned210")){own.putInt("Has210",has(own)|OWN);cue(p,"The place on the end shelf where it stood is a clean square in the dust. The tag is still there, in your hand: "+(own.getBoolean("Returned210")?"RETURNED.":"KEPT FOR YOU."));if(has(own)==ALL)cue(p,"All three. Don't turn round. The door is behind you.");return true;}
+            if(own.contains("Return210")||own.getBoolean("Returned210")){own.putInt("Has210",has(own)|OWN);cue(p,"The place on the end shelf where it stood is a clean square in the dust. The tag is still there, in your hand: "+(own.getBoolean("Returned210")?"RETURNED.":"KEPT FOR YOU."));if(has(own)==ALL)cue(p,"All three. Don't turn around. The door is behind you.");return true;}
             var thing=ownThing(p,own).copy();own.putInt("Has210",has(own)|OWN);LiteraryVignettes.give(p,thing);
             cue(p,thing.getHoverName().getString()+", on the end shelf. The tag is in your handwriting. You never wrote it.");
-            if(has(own)==ALL)cue(p,"All three. Don't turn round. The door is behind you.");return true;
+            if(has(own)==ALL)cue(p,"All three. Don't turn around. The door is behind you.");return true;
         }
         if(k==HorrorBlock.Kind.SHELF){cue(p,"Steel shelving: boxes, rags, bottles nobody has opened. Not what's on the list.");return true;}
         if(k==HorrorBlock.Kind.BULB){cue(p,"The bulb is too high to reach, and you would have to look up at it.");return true;}
@@ -159,7 +159,7 @@ public final class Storeroom {
         if((has(own)&bit)!=0){cue(p,"You have that already.");return true;}
         item.set(DataComponents.CUSTOM_NAME,Component.literal(name).withStyle(s->s.withItalic(false)));
         CustomData.update(DataComponents.CUSTOM_DATA,item,t->{t.putString("Storeroom210",bit==INK?"ink":"needles");t.putUUID("Reader",p.getUUID());});
-        own.putInt("Has210",has(own)|bit);LiteraryVignettes.give(p,item);cue(p,line+(has(own)==ALL?" All three. Don't turn round.":""));return true;
+        own.putInt("Has210",has(own)|bit);LiteraryVignettes.give(p,item);cue(p,line+(has(own)==ALL?" All three. Don't turn around.":""));return true;
     }
 
     // ------------------------------------------------------------------------------------------------ the room
@@ -185,7 +185,7 @@ public final class Storeroom {
         if(again(l,b,t,group,inStore)){set(s,t);return;}
         if(!t.getBoolean("Run")){
             if(!inStore.isEmpty()&&!StoreroomSite.open(l,b)){t.putBoolean("Run",true);t.putInt("Dread",0);
-                var present=new net.minecraft.nbt.ListTag();for(var q:inStore){present.add(net.minecraft.nbt.StringTag.valueOf(q.getStringUUID()));cue(q,"The door bangs shut behind you on its spring. Something is pinned beside it. You'd have to turn round to read it.");}
+                var present=new net.minecraft.nbt.ListTag();for(var q:inStore){present.add(net.minecraft.nbt.StringTag.valueOf(q.getStringUUID()));cue(q,"The door bangs shut behind you on its spring. Something is pinned beside it. You'd have to turn around to read it.");}
                 t.put("Present",present);}
             set(s,t);return;
         }
@@ -297,7 +297,7 @@ public final class Storeroom {
         if(facing(q,b)>-.3)return;
         StoreroomSite.door(l,b,true);q.teleportTo(l,q.getX(),q.getY(),b.getZ()+StoreroomSite.HALL_END+.5,q.getYRot(),q.getXRot());
         LiteraryVignettes.ready(q,PLACE,own,"did_not_turn_round");save(q,own);
-        cue(q,"The door opens behind you as you back into it. You don't turn round. You don't turn round until you are out.");
+        cue(q,"The door opens behind you as you back into it. You don't turn around. You don't turn around until you are out.");
     }
     /** The thing on the tag, a few days after it was taken: on the reader's home bed (HomeBed), or in their pocket if they have none. */
     static void returns(MinecraftServer s){for(var p:s.getPlayerList().getPlayers())returnTo(p);}

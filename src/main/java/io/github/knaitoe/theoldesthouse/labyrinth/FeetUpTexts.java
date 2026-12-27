@@ -45,7 +45,7 @@ public final class FeetUpTexts {
     /** What whoever kept the count whispers after an out, for where the reader last stood off the floor. */
     public static String hint(String area){return switch(area){
         case "front"->"The chair by the mantel comes if you look away from it.";
-        case "hall"->"Stairs are floor. Go round by the rooms.";
+        case "hall"->"Stairs are floor. Go around by the rooms.";
         case "dining"->"Keep low under the fan.";
         case "kitchen"->"The pots hold if you don't stop on them. Pull the rope and the cage goes up.";
         case "landing"->"From the cage, the trunk and the table. The window seat is a base.";
@@ -80,7 +80,7 @@ public final class FeetUpTexts {
         b.append(own.getBoolean("Read_Source")?"The rules were on the hall table in a hand that pressed too hard, and the floor was lava, all of it.":"Nobody had left me the rules. The chalk on the walls said enough: the floor was lava, all of it.").append("\n\n");
         b.append("I went up the big chair's arm as the chalk said and along the shelves over the fire, and when I looked back from the mantelpiece the second chair had come closer to the sofa than I had left it. Nobody had moved it. The fan over the dining table kept the clock's time and I kept under it.\n\n");
         int touches=own.getInt(FeetUp.RUN_TOUCHES),attempts=own.getInt(FeetUp.ATTEMPTS);
-        if(attempts>0)b.append("I was put out ").append(times(attempts)).append(": three touches, and the parlour door opened and the lamps went down, and I was at the front door again with the count at nothing.").append(attempts==1?" Whoever kept the count whispered where I had gone wrong.":" Each time, whoever kept the count whispered where I had gone wrong.").append("\n\n");
+        if(attempts>0)b.append("I was put out ").append(times(attempts)).append(": three touches, and the parlor door opened and the lamps went down, and I was at the front door again with the count at nothing.").append(attempts==1?" Whoever kept the count whispered where I had gone wrong.":" Each time, whoever kept the count whispered where I had gone wrong.").append("\n\n");
         if(touches==0)b.append("This time the floor never had me.");
         else b.append("The floor had me ").append(times(touches)).append(own.getBoolean(FeetUp.FELL_BOARDS)?", the last when the boards went under me upstairs and I came down into the evening again":"").append(", and each time the count was kept by someone who whispered it, and I was back on my base before I had finished falling.");
         b.append("\n\n");

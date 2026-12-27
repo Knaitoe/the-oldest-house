@@ -15,7 +15,7 @@ ROWS = {
     'wind': ('Wind bends the trees', 24),
     # 0.4.358, the clothesline's quiet return: only the weight of wet fabric and the line, no footsteps.
     'wet_sheet': ('Wet linen sags on the line', 12),
-    'line_snap': ('A washing line snaps taut', 16),
+    'line_snap': ('A clothesline snaps taut', 16),
 }
 ASSET_ROOT = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/the_oldest_house'
 

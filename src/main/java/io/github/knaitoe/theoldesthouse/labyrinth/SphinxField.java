@@ -197,7 +197,7 @@ public final class SphinxField {
             case GRILLE->{if(provoked(l)>=0){PuzzleRooms.say(p,"Only breathing comes back up the culvert.");return true;}ask(l,b,p);}
             case BOX->box(l,p);
             case FINGERS->PuzzleRooms.say(p,"A hand laid across the track, each finger as long as you are tall, the soil pushed up in front of it.");
-            case LIMB->PuzzleRooms.say(p,"Fur, the colour of the stubble. It rises and falls.");
+            case LIMB->PuzzleRooms.say(p,"Fur, the color of the stubble. It rises and falls.");
             case FLAT->PuzzleRooms.say(p,"Corn pressed flat, the stalks broken all one way.");
             default->{}
         }

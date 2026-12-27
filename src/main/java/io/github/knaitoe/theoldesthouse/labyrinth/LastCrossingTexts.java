@@ -70,7 +70,7 @@ public final class LastCrossingTexts {
             case CUTOFF->stage==1?"The upstream cutoff, wound shut.":CUTOFF_LOOK;
             case SOURCE->"Something at the bottom of the black water, wrapped in weed.";
             case MASTER->stage==1?"The master bypass, open.":MASTER_LOOK;
-            case RELEASE->stage==1?"The launch rope's bollard, the rope slipped.":"The launch rope, made fast round its bollard.";
+            case RELEASE->stage==1?"The launch rope's bollard, the rope slipped.":"The launch rope, made fast around its bollard.";
             case DOWNSTREAM->stage==1?"The downstream sluice, wound shut.":DOWNSTREAM_LOOK;
             case RACK->stage==1?"The launch pin, on its rack.":stage==2?"A locking bar for a sluice gate, on its hooks.":"An empty rack on the wall.";
         };
@@ -81,7 +81,7 @@ public final class LastCrossingTexts {
     public static final String ROLL="Right. Roll.";
     public static final String ELLIS="Ellis.";
     public static final String AFTER_ROLL="Before you start. Come and look at this.";
-    public static final String PLATE_SHOWN="A clean hand leaves a breath of fog on this side. Like that. If a second print ever comes up on the far side, closing round your hand, you say so. Anyone can try it.";
+    public static final String PLATE_SHOWN="A clean hand leaves a breath of fog on this side. Like that. If a second print ever comes up on the far side, closing around your hand, you say so. Anyone can try it.";
     public static final String KETTLE="Kettle's on. Intake first.";
     public static final String JOBS="Intake first: somebody below on the bleed screw, somebody up on the gauge to call the valve. Then the cable house; there's a roller off and something wrong at the fairlead. And that line on the ramp wants bringing in.";
     public static final String JOBS_FIVE="Somebody can carry the lamp between the intake and the gauge room, so you know the way back in the dark.";
@@ -180,7 +180,7 @@ public final class LastCrossingTexts {
     public static final String NIGHT_CALL_BELOW="Down here your breath goes out through the water, and things come down into the branch after it.";
     public static final String CLAWED_SOMEONE="Your hand comes down and opens something.";
     public static final String RAKED="Something rakes across your shoulder. Cloth tears.";
-    public static final String GRAPPLED="It gets its arms round you from behind and drags you toward the water.";
+    public static final String GRAPPLED="It gets its arms around you from behind and drags you toward the water.";
     public static final String GRAPPLE_BROKEN="Its hold breaks.";
     public static final String JAM_BELOW="The fairlead's throat, from underneath: the cable kinked hard into it.";
     public static final String JAM_CLEARED_BELOW="You get both hands on the kink and shove. Above you the cable jumps clear of the housing.";
@@ -215,8 +215,8 @@ public final class LastCrossingTexts {
     public static final String PIN_TAKEN="You lift the launch pin off the rack: iron, oiled, a ring through its head.";
     public static final String PIN_STAGED="You set the launch pin up in its sleeve over the sluice. It'll drop in when the wheel's held shut below.";
     public static final String WHEEL_TESTED="You run the wheel through its whole travel and back. Stiff, but it'll hold, with somebody on it.";
-    public static final String ROPE_EARLY="The launch rope, made fast round its bollard. Nobody's going anywhere yet.";
-    public static final String ROPE="The launch rope: a slip line round the bollard, its tail to a tripping lever. Pull the lever and she's let go.";
+    public static final String ROPE_EARLY="The launch rope, made fast around its bollard. Nobody's going anywhere yet.";
+    public static final String ROPE="The launch rope: a slip line around the bollard, its tail to a tripping lever. Pull the lever and she's let go.";
     public static final String LAUNCH_READY="The rollers seated, the pin up in its sleeve, the wheel tried, a hand for the rope and one for the pin. The launch is ready for dark.";
     public static final String FEED_TRACED="Traced: from the gauge, down past the intake, through the wall and along the gallery to the feed gate.";
     public static String feedLook(int bit){return switch(bit){
@@ -246,7 +246,7 @@ public final class LastCrossingTexts {
     public static final String GALLERY_READY="The feed traced, the bar staged at the gate, the way to the cutoff clear. The gallery's ready for dark.";
     public static final String SOURCE_SEEN="Through the thick glass, black water, and something at the bottom of it: wrapped in weed, the size of someone crouching. It moves when you breathe.";
     public static final String MASTER_LOOK="The master bypass for the ramp channel. Rusted fast; it hasn't been turned in years.";
-    public static final String MASTER_KNOWN="The master bypass, rusted fast on this side. At high water the pressure will come round behind it and it'll turn. You know that the way you know your own hands.";
+    public static final String MASTER_KNOWN="The master bypass, rusted fast on this side. At high water the pressure will come around behind it and it'll turn. You know that the way you know your own hands.";
     public static final String DOWNSTREAM_LOOK="The downstream sluice, where the branches empty into the river. Open. Wound shut, whatever runs in the branches would back up behind it.";
     public static final String OTHER_BREATH="Under your own breath the other one speaks, nearly words: the master wheel, at high water. Hold it open till the water's at the ramp, and breathe like us.";
     public static final String BRAKE_TAKEN_UP="The cable's taken up, the catch in the drum's teeth. Nothing to pull on today.";

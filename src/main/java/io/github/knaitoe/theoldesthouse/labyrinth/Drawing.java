@@ -501,7 +501,7 @@ public final class Drawing {
                 if(calling(b,p.getUUID())){drawFor(l,d,p,"self");return true;}
                 cue(p,"Wait until your name is read.");return true;}
             int stage=DrawingBlock.is(st,DrawingBlock.Kind.BOX)?st.getValue(DrawingBlock.STAGE):Math.min(3,d==null?0:d.year-1);
-            cue(p,switch(stage){case 0->"A black box, the paint chipped. One corner is split and bound round with string.";case 1->"A black box, the paint chipped. The split corner is bound with wire now.";case 2->"A black box, more grey than black. The split corner is tied with a bootlace.";default->"A box that was black once. The split has opened along one side, and a bootlace holds it.";});
+            cue(p,switch(stage){case 0->"A black box, the paint chipped. One corner is split and bound around with string.";case 1->"A black box, the paint chipped. The split corner is bound with wire now.";case 2->"A black box, more gray than black. The split corner is tied with a bootlace.";default->"A box that was black once. The split has opened along one side, and a bootlace holds it.";});
             return true;
         }
         if(st.getBlock() instanceof DoorBlock&&!rel.equals(DrawingSite.HALL_DOOR)&&!rel.equals(DrawingSite.HALL_DOOR.above())){

@@ -32,7 +32,7 @@ public final class BoardSigns {
         BOAT(4,1,Mount.DECAL,0,"SECOND SUMMER, painted on her side. INDIAN LAKE under it, smaller. The paint is flaking."),
         PINEHOOK(4,1,Mount.FREE,0,"PINEHOOK, burned into a split log between two posts."),
         PRIVATE(3,1,Mount.WALL,0,"PRIVATE. NO ENTRY. A tin plate screwed over the door, rust run down from the screws."),
-        TICKETS(5,1,Mount.FREE,0,"TICKETS. MOVIE NIGHT. A row of bulbs round the board; most of them still work."),
+        TICKETS(5,1,Mount.FREE,0,"TICKETS. MOVIE NIGHT. A row of bulbs around the board; most of them still work."),
         GRAVE_0(1,1,Mount.FREE,0,"211-A, written on a tin tag nailed to the stake."),
         GRAVE_1(1,1,Mount.FREE,0,"214-A, written on a tin tag nailed to the stake."),
         GRAVE_2(1,1,Mount.FREE,0,"219-A, written on a tin tag nailed to the stake."),

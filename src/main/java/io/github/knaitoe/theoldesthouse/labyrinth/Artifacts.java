@@ -94,7 +94,7 @@ public final class Artifacts {
         CARD("number_card",WitnessAccount.Story.COSTUME_NIGHT,"NumberCard","An entrant, not the thirteenth. Out in your world, witches let an entrant be."),
         STUB("ticket_stub",WitnessAccount.Story.MOVIE_NIGHT,"TicketStub","Admit one. You rowed out and back; a boat goes a little quicker for you."),
         NOTE("bud_note",WitnessAccount.Story.WINTER_LAKE,"BudNote","Signed by all four: the dare was done. Out in your world, the ice holds you and the snow bears you up."),
-        WHISTLE("counsellor_whistle",WitnessAccount.Story.CAMP_BLOOD,"Whistle","Blown, it calls your own animals in, as the counsellors called the campers. Once a minute."),
+        WHISTLE("counsellor_whistle",WitnessAccount.Story.CAMP_BLOOD,"Whistle","Blown, it calls your own animals in, as the counselors called the campers. Once a minute."),
         ESSAY("essay_page",WitnessAccount.Story.DROWNED_TOWN,"EssayPage","The town's story in a student's hand. Out in your world, the drowned let you pass, and the water is quicker for you."),
         SCRAWL("scrawled_note",WitnessAccount.Story.MOTION_LIGHT,"ScrawledNote","The warning that got you out. Out in your world, nothing dead can break a door down near you."),
         BLADE("broken_blade",WitnessAccount.Story.LAYERED_MAN,"Blade","The shift is finished. What it cuts is slow to follow."),

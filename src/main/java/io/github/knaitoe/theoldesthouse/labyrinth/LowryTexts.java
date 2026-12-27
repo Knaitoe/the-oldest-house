@@ -361,7 +361,7 @@ public final class LowryTexts {
         new Room(LowryPeople.GIL,"He's got no business telling anybody where to sit.",""),
         new Room(LowryPeople.MARNIE,"Dad. Let it go.",""),
         new Room(LowryPeople.ODILE,"Thirty-eight things in our machine. I'm writing them down.",""),
-        new Room(LowryPeople.RO,"The guy with the sack has been round every wall today.","here"),
+        new Room(LowryPeople.RO,"The guy with the sack has been around every wall today.","here"),
         new Room(LowryPeople.LYLE,"He's not coming back, is he. The guy in the cut.","gone"),
         new Room(LowryPeople.ADA,"Nobody else goes out that door.","gone"),
         new Room(LowryPeople.WALT,"It's nothing. Just the dry air.",""),

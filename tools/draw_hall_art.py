@@ -262,7 +262,7 @@ BLOCKS = [
     ('plaster_cracked', 'plaster_cracked', 'Cracked Plaster'),
     ('plaster_stained', 'plaster_stained', 'Stained Plaster'),
     ('rail', 'rail', 'Picture Rail'),
-    ('skirting', 'skirting', 'Skirting'),
+    ('skirting', 'skirting', 'Baseboard'),
     ('floor', 'floor', 'Floorboards'),
     ('floor_x', 'floor', 'Floorboards'),
     ('floor_worn', 'floor_worn', 'Worn Floorboards'),

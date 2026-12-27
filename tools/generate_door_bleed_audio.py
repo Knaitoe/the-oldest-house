@@ -96,7 +96,7 @@ ROWS = {
     'marsh_supper': 'A dinner bell rings behind a door',
     'tall_grass': 'Someone calls from tall grass behind a door',
     'growing_things': 'Something rustles in shoots behind a door',
-    'last_crossing': 'A pump labours and a winch ratchets, behind a door',
+    'last_crossing': 'A pump labors and a winch ratchets, behind a door',
     'pinehook': 'Bottles clink and someone laughs, behind a door',
     'the_drawing': 'A crowd murmurs and paper rustles, behind a door',
     'corner_house': 'Cicadas, and an iron gate, behind a door',

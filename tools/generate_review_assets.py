@@ -101,6 +101,6 @@ SHAPES
 }
 '''.replace('ENUMS',', '.join(n.upper() for n in PROPS)).replace('SHAPES',shapes)
  (ROOT/'src/main/java/io/github/knaitoe/theoldesthouse/house/VignetteDetailBlock.java').write_text(source)
- lang=ASSET/'lang/en_us.json';j=json.loads(lang.read_text());j['block.the_oldest_house.vignette_detail']='Vignette detail';lang.write_text(flicker.dumps(j,indent=2,ensure_ascii=False)+'\n')
+ lang=ASSET/'lang/en_us.json';j=json.loads(lang.read_text());j['block.the_oldest_house.vignette_detail']='A thing left in the room';lang.write_text(flicker.dumps(j,indent=2,ensure_ascii=False)+'\n')
  print(f'Packed {len(NAMES)} painted texture tiles, {len(PROPS)} native prop models, reading desk and native costume skin.')
 if __name__=='__main__':sys.exit('Superseded in 0.4.827 by tools/draw_story_details.py.')

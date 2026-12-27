@@ -2170,9 +2170,9 @@ def house_files():
 
 
 HOUSE_NAMES = {
-    'hdi_hall_paper': 'Hall Wallpaper', 'hdi_hall_rail': 'Hall Wallpaper with Picture Rail', 'hdi_hall_skirting': 'Hall Skirting',
-    'hdi_sitting_paper': 'Living Room Wallpaper', 'hdi_sitting_skirting': 'Living Room Skirting', 'hdi_bedroom_paper': 'Starry Wallpaper',
-    'hdi_bedroom_skirting': 'Bedroom Skirting', 'hdi_kitchen_tile': 'Kitchen Tiles', 'hdi_kitchen_tile_top': 'Kitchen Tiles, Top Row',
+    'hdi_hall_paper': 'Hall Wallpaper', 'hdi_hall_rail': 'Hall Wallpaper with Picture Rail', 'hdi_hall_skirting': 'Hall Baseboard',
+    'hdi_sitting_paper': 'Living Room Wallpaper', 'hdi_sitting_skirting': 'Living Room Baseboard', 'hdi_bedroom_paper': 'Starry Wallpaper',
+    'hdi_bedroom_skirting': 'Bedroom Baseboard', 'hdi_kitchen_tile': 'Kitchen Tiles', 'hdi_kitchen_tile_top': 'Kitchen Tiles, Top Row',
     'hdi_kitchen_paint': 'Kitchen Wall', 'hdi_bath_tile': 'Bathroom Tiles', 'hdi_bath_border': 'Bathroom Border Tiles',
     'hdi_bath_paint': 'Bathroom Wall', 'hdi_ceiling': 'Swirled Plaster Ceiling', 'hdi_hall_boards': 'Hall Floorboards',
     'hdi_landing_carpet': 'Landing Carpet', 'hdi_sitting_carpet': 'Living Room Carpet', 'hdi_bedroom_boards': 'Painted Floorboards',

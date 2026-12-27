@@ -61,15 +61,15 @@ public final class BorrascaArcadeFriends {
         "Seven thirty. P, A, T. That's me. It's been up there since June.",
         "You can hop them. The stick on this one's sticky, that's all.",
         "Closer. Not close. Closer."};
-    public static final String TRICK="He hops the timbers. You can't hop a timber, you go round it. He got seven thirty the one day none came down his rail.";
+    public static final String TRICK="He hops the timbers. You can't hop a timber, you go around it. He got seven thirty the one day none came down his rail.";
     public static final String FISH="I'm not watching him do it again. I'll be at the fish.";
     public static final String WANTS="No. No way. Move over, I'm getting it back.";
     public static final String MOVE="Move!";
     public static final String MY_GO="My go.",HER_GO="I'm on this one.";
-    public static final String[] TIMBERS={"That was a timber.","Timber. I can hear it from here.","Go round them, Pat."};
+    public static final String[] TIMBERS={"That was a timber.","Timber. I can hear it from here.","Go around them, Pat."};
     public static final String GAP_HIS="That one was a gap. That one's on you.",FROZE="You looked right at it.";
     public static final String STICKY="The stick's sticky. That one doesn't count.";
-    public static final String TOLD="Round them. ...I knew that. I was about to.";
+    public static final String TOLD="Around them. ...I knew that. I was about to.";
     public static final String NOT_TOLD="Best of three. Saturday.";
     public static final String BACK="P. A. T. Read it.",BACK_KEN="You told him. You did this to us.";
     public static final String NOT_BACK="...It's a dumb game anyway.",NOT_BACK_KEN="It is not.";
@@ -388,7 +388,7 @@ public final class BorrascaArcadeFriends {
             own.putBoolean("ArcadeTrick",true);BorrascaStory.say(p,child,TRICK);return true;
         }
         if(!own.getBoolean("PatLost")||own.getBoolean("ArcadeTold")||own.getBoolean("ArcadeKept"))return false;
-        var icons=new HashMap<Integer,ItemStack>();icons.put(0,LiteraryChoiceMenu.icon(Items.OAK_LOG,"Tell him to go round the timbers"));icons.put(8,LiteraryChoiceMenu.icon(Items.PAPER,"Say nothing"));
+        var icons=new HashMap<Integer,ItemStack>();icons.put(0,LiteraryChoiceMenu.icon(Items.OAK_LOG,"Tell him to go around the timbers"));icons.put(8,LiteraryChoiceMenu.icon(Items.PAPER,"Say nothing"));
         LiteraryChoiceMenu.open(p,"Patrick glares at the cabinet",icons,()->BorrascaSites.inside(p)&&child.isAlive()&&p.distanceToSqr(child)<100,slot->{
             if(slot!=0&&slot!=8)return false;
             var mine=LiteraryVignettes.personal(LabyrinthData.get(p.server),p.getUUID(),LabyrinthPlace.BORRASCA);
@@ -418,7 +418,7 @@ public final class BorrascaArcadeFriends {
         var out=new StringBuilder(" Patrick and Kendra came in to watch.");
         if(own.getInt("PatGames")>0)out.append(" When my initials went over his, Patrick wanted the cabinet back. He hopped every timber, and Kendra told him so each time.");
         else if(own.getBoolean("ArcadeTrick"))out.append(" Kendra said he hops the timbers, and that they can't be hopped.");
-        if(own.getBoolean("ArcadeTold"))out.append(" I told him to go round them.").append(own.getInt("ArcadeTop")==HIS_AGAIN?" He had the top back before we left.":"");
+        if(own.getBoolean("ArcadeTold"))out.append(" I told him to go around them.").append(own.getInt("ArcadeTop")==HIS_AGAIN?" He had the top back before we left.":"");
         if(own.getBoolean("KenPlayed"))out.append(" Kendra fished.");
         if(own.getBoolean("KelSeen"))out.append(" Kelly went through the comics.");
         return out.toString();

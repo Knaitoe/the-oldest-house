@@ -48,12 +48,12 @@ public final class PuzzleRooms {
         TURNING_STAIR(LabyrinthPlace.TURNING_STAIR,Family.LANDING,true,null),
         // 0.4.230: the House's air (DraftRooms).
         DRAFT_ROOM(LabyrinthPlace.DRAFT_ROOM,Family.AIR,false,"The door is stuck in its frame. It gives a little and settles back, as if it wanted pushing harder than you can."),
-        VENT_ROOMS(LabyrinthPlace.VENT_ROOMS,Family.AIR,true,"The door has no handle on this side. Cold air comes round its edges."),
+        VENT_ROOMS(LabyrinthPlace.VENT_ROOMS,Family.AIR,true,"The door has no handle on this side. Cold air comes around its edges."),
         // 0.4.231: doors that shut themselves, held (TraceRooms, Wedges).
         PROPPED_DOOR(LabyrinthPlace.PROPPED_DOOR,Family.HOLD,false,"The door has no handle on this side. It gives only while the way behind you stands open."),
         SPRUNG_ROOMS(LabyrinthPlace.SPRUNG_ROOMS,Family.HOLD,true,"The door has no handle on this side. It gives only while the way behind you stands open, all of it."),
         // 0.4.245: the two together (docs/AIRING_ROOMS_0_4_245.md): doors held open by the wedge and a dragged chair, and the air they let through. Built on both deep rooms.
-        AIRING_ROOMS(LabyrinthPlace.AIRING_ROOMS,Family.AIR,true,"The door has no handle on this side. Cold air comes round its edges.",LabyrinthPlace.VENT_ROOMS,LabyrinthPlace.SPRUNG_ROOMS),
+        AIRING_ROOMS(LabyrinthPlace.AIRING_ROOMS,Family.AIR,true,"The door has no handle on this side. Cold air comes around its edges.",LabyrinthPlace.VENT_ROOMS,LabyrinthPlace.SPRUNG_ROOMS),
         // 0.4.250: partitions on floor and ceiling tracks (FoldingRooms, docs/FOLDING_ROOMS_0_4_250.md). The far doors are ordinary doors: only the partitions are in the way.
         FOLDING_ROOM(LabyrinthPlace.FOLDING_ROOM,Family.FOLD,false,null),
         FOLDED_ROOMS(LabyrinthPlace.FOLDED_ROOMS,Family.FOLD,true,null),

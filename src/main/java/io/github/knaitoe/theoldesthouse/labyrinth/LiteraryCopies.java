@@ -400,7 +400,7 @@ public final class LiteraryCopies extends SavedData {
     public static final String[] STORY={
         "You waited for the whole name. It is only today's. The House never had the one I came in with.",
         "I went down your stairs once with the sword I had used for years. I had taken it down from the wall of a kitchen that looked like mine. Every nick was where it should be.",
-        "It was the House's. The beast did not even turn round for it. When I came out of the cell there was no door left for me, so the House lends me rooms like this one. Look at what you carry before you go down."};
+        "It was the House's. The beast did not even turn around for it. When I came out of the cell there was no door left for me, so the House lends me rooms like this one. Look at what you carry before you go down."};
     /** The old man's answer to a name typed in his cabin, or null when it is not today's name. */
     public static @Nullable String answer(CompoundTag own,String text){if(!own.getString("Name").equalsIgnoreCase(text.trim()))return null;own.putBoolean("MorseAnswered",true);int told=own.getInt("Told0506");
         if(told>=STORY.length||own.getInt("AnsweredVisit0506")==own.getInt("Visit"))return "You waited for the whole name. Most people bring only the first letter.";

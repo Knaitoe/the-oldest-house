@@ -490,7 +490,7 @@ public final class WorkPrint {
             var at=Vec3.atBottomCenterOf(b.offset(WorkPrintShop.TAKEN));p.teleportTo(l,at.x,at.y,at.z,180,0);p.setDeltaMovement(Vec3.ZERO);p.connection.resetPosition();
             LiteraryVignettes.onArrive(p,PLACE);
         }
-        cue(p,"Seven days. The hall goes grey and lined, and you are standing in it, under a bulb, on a set.");
+        cue(p,"Seven days. The hall goes gray and lined, and you are standing in it, under a bulb, on a set.");
     }
 
     // ------------------------------------------------------------------------------------------------ the last scene
@@ -530,7 +530,7 @@ public final class WorkPrint {
                 LiteraryVignettes.give(p,new ItemStack(WorkPrintRegistry.SCENE.get()));save(p,own);
             }
             var b=base(performer);if(b!=null){stage(l,b.offset(WorkPrintShop.TRIPOD),operator==null?0:2);sound(l,b.offset(WorkPrintShop.MARK),WorkPrintRegistry.CAMERA.get(),.9F,1F);}
-            cue(performer,"You turn round. The camera has it: 88, in one take.");if(operator!=null)cue(operator,"It turns round, and you have it: 88, in one take.");
+            cue(performer,"You turn around. The camera has it: 88, in one take.");if(operator!=null)cue(operator,"It turns around, and you have it: 88, in one take.");
         }
     }
     /** The House's camera held up by another reader: it films whoever stands on the mark in the costume. */

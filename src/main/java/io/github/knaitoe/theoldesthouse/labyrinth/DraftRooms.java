@@ -280,7 +280,7 @@ public final class DraftRooms {
             case SASH->{l.setBlock(pos,s.setValue(DraftBlock.STAGE,stage==0?1:0),FLAGS);l.playSound(null,pos,SoundEvents.WOODEN_TRAPDOOR_CLOSE,SoundSource.BLOCKS,.8F,stage==0?.8F:1.1F);
                 PuzzleRooms.say(p,stage==0?"You pull the sash down. The window is shut.":"You push the sash up. The window is open; there is only dark on the other side.");}
             case LOUVRE->{l.setBlock(pos,s.setValue(DraftBlock.STAGE,stage==0?1:0),FLAGS);l.playSound(null,pos,SoundEvents.IRON_TRAPDOOR_CLOSE,SoundSource.BLOCKS,.6F,stage==0?1.2F:.9F);
-                PuzzleRooms.say(p,stage==0?"You turn the louvre's handle. Its slats open.":"You turn the louvre's handle. Its slats close.");}
+                PuzzleRooms.say(p,stage==0?"You turn the louver's handle. Its slats open.":"You turn the louver's handle. Its slats close.");}
             case SEAM->{
                 if(stage==2){PuzzleRooms.say(p,"A panel in the wall, standing open on a passage.");return true;}
                 if(stage==0){PuzzleRooms.say(p,"Plaster.");return true;}

@@ -50,7 +50,7 @@ public final class DareTexts {
         b.append("On the first, my eyes moved in the glass. On the second, nobody laughed outside any more, and in the mirror the stall behind me stood open a little. In the room it was shut.\n\n");
         b.append("On the third, the candle was gone from my reflection's hand, and its arms hung at its sides. A second flame stood behind its ear. A woman stood behind it with her chin on its shoulder and her fingers on its collarbones, looking at me.\n\n");
         b.append("The handle would not turn. Someone breathed against the back of my neck. Then the door came open all at once, and the hall was empty except for two sheets on the floor.\n\n");
-        b.append("The glass broke behind me as I went through. I did not turn round.");
+        b.append("The glass broke behind me as I went through. I did not turn around.");
         return b.toString();
     }
     public static ItemStack account(String name,CompoundTag own){

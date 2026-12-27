@@ -172,7 +172,7 @@ public final class SettlingFloor {
         if(depth==2){
             boolean e=east(s);
             for(var k:skirting(s))l.setBlock(b.offset(k),fit(SKIRTING,e?Direction.WEST:Direction.EAST,1),FLAGS);
-            for(var p:on)PuzzleRooms.say(p,"Under the skirting beside you a dark gap has opened. Cold air comes through it.");
+            for(var p:on)PuzzleRooms.say(p,"Under the baseboard beside you a dark gap has opened. Cold air comes through it.");
         }
     }
     /** The air: the sheets on the line, and dust carried from the gaps to wherever it goes. */
@@ -212,13 +212,13 @@ public final class SettlingFloor {
                 case 1->"These boards have gone down a step, and stayed down.";
                 case 2->"These boards have sunk two steps. The joints between them have opened.";
                 default->"These boards have gone down as far as they will go. They hold.";});
-            case SKIRTING->PuzzleRooms.say(p,stage==1?"The skirting stands clear of the boards. Cold air comes in under it.":"Skirting, tight down to the boards.");
+            case SKIRTING->PuzzleRooms.say(p,stage==1?"The baseboard stands clear of the boards. Cold air comes in under it.":"Baseboard, tight down to the boards.");
             case PANEL,PANEL_TOP->{
                 if(stage==2){PuzzleRooms.say(p,"A panel in the wall, standing open on a passage.");return true;}
                 if(stage==0){PuzzleRooms.say(p,"Plaster, like the rest of the wall.");return true;}
                 set(l,b,PANEL_AT,fit(PANEL,Direction.SOUTH,2));set(l,b,PANEL_AT.above(),fit(PANEL_TOP,Direction.SOUTH,2));
                 l.playSound(null,pos,net.minecraft.sounds.SoundEvents.WOODEN_DOOR_OPEN,SoundSource.BLOCKS,.9F,.6F);
-                if(PuzzleRooms.solve(l,PLACE,"The plaster gives under your hand. It was a panel, and cold air comes round it.")){
+                if(PuzzleRooms.solve(l,PLACE,"The plaster gives under your hand. It was a panel, and cold air comes around it.")){
                     PuzzleRooms.ironDoor(l,b,PLACE,true);l.playSound(null,b.offset(PuzzleRooms.farDoor(PLACE)),net.minecraft.sounds.SoundEvents.IRON_DOOR_OPEN,SoundSource.BLOCKS,.8F,.7F);}
             }
             case CABINET->push(p,l,b,pos,s);

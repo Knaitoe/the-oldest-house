@@ -625,7 +625,7 @@ def files():
 NAMES = {'block.the_oldest_house.calder_play': 'Playground Equipment', 'block.the_oldest_house.calder_mark': 'Heel Mark',
          'block.the_oldest_house.calder_seesaw': 'Seesaw', 'block.the_oldest_house.calder_roundabout': 'Merry-go-round',
          'block.the_oldest_house.calder_dome': 'Climbing Dome', 'block.the_oldest_house.calder_spring': 'Spring Rider',
-         'item.the_oldest_house.sand_ball': 'Ball of Sand', 'entity.the_oldest_house.sand_ball': 'Ball of Sand', 'item.the_oldest_house.treat_sack': 'Pillowcase of Sweets'}
+         'item.the_oldest_house.sand_ball': 'Ball of Sand', 'entity.the_oldest_house.sand_ball': 'Ball of Sand', 'item.the_oldest_house.treat_sack': 'Pillowcase of Candy'}
 
 
 # ---------------------------------------------------------------------------------------------------------------- review

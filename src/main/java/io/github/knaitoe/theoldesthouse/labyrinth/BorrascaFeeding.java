@@ -297,7 +297,7 @@ public final class BorrascaFeeding {
             for(int i=0;i<list.size();i++){var e=list.getCompound(i);if(e.getString("Kind").equals("WRISTBAND")&&Math.abs(e.getDouble("Z")+.5-(rel.getZ()+.5))<1.2)band=true;}
         }
         if(band){own.putBoolean("BandRead",true);BorrascaStory.cue(p,"A band off a wrist, cut through. The card on it is stamped 141-A.");BorrascaStory.save(p,own);return true;}
-        if(rel.equals(PILE_REMAINS)||rel.equals(PILE_HAIR)){if(BorrascaShopBlock.is(p.serverLevel().getBlockState(BorrascaRooms.at(b,rel)),BorrascaShopBlock.Kind.REMAINS)){BorrascaStory.cue(p,rel.equals(PILE_HAIR)?"Hair, long, going grey, and a felt slipper.":"Pulp, with bone through it. It is still warm.");return true;}}
+        if(rel.equals(PILE_REMAINS)||rel.equals(PILE_HAIR)){if(BorrascaShopBlock.is(p.serverLevel().getBlockState(BorrascaRooms.at(b,rel)),BorrascaShopBlock.Kind.REMAINS)){BorrascaStory.cue(p,rel.equals(PILE_HAIR)?"Hair, long, going gray, and a felt slipper.":"Pulp, with bone through it. It is still warm.");return true;}}
         return false;
     }
     /** Her, on the belt or the cot. She does not answer, take a hand, or look round. */

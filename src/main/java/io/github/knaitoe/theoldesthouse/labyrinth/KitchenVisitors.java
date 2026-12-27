@@ -168,7 +168,7 @@ public final class KitchenVisitors {
                 "No more for me. Really.","I'd rather not.",
                 List.of("Thanks. I might.","I shouldn't. Just a minute more, then.","I'll keep out of the way."),
                 List.of("I have the keys to hand back. I keep forgetting where.","I'll go before I get used to it.","Thank you for the chair. I'll put it back."),
-                List.of("You always feed me. I don't know what I've done to deserve it.","If I had a kitchen I'd have you round. I'd do it properly."),
+                List.of("You always feed me. I don't know what I've done to deserve it.","If I had a kitchen I'd have you over. I'd do it properly."),
                 "We had a table like this. Four chairs, one that wobbled. I always sat on that one, so nobody else had to.")),
         new Visitor(TRAVELLER,new Palate(EnumSet.of(Texture.SOFT,Texture.CREAMY),EnumSet.of(Seasoning.SALTY,Seasoning.EARTHY),EnumSet.of(Cook.THROUGH,Cook.WELL_DONE),EnumSet.noneOf(Texture.class),EnumSet.of(Seasoning.BITTER,Seasoning.MUDDLED),EnumSet.of(Cook.UNDERDONE)),
             new Voice("The traveler","Someone passing through",

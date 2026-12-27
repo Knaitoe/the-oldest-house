@@ -737,7 +737,7 @@ def lang():
     path = A / 'lang/en_us.json'
     data = json.loads(path.read_text())
     names = {'yacht_hull': 'Yacht hull', 'yacht_hull_stripe': 'Yacht boot stripe', 'yacht_boot': 'Yacht waterline',
-             'yacht_antifoul': 'Antifouling', 'yacht_teak': 'Teak deck', 'yacht_salon_panel': 'Salon panelling',
+             'yacht_antifoul': 'Antifouling', 'yacht_teak': 'Teak deck', 'yacht_salon_panel': 'Salon paneling',
              'yacht_carpet': 'Salon carpet', 'yacht_cushion': 'Deck cushion', 'yacht_canvas': 'Bimini canvas',
              'yacht_window': 'Tinted saloon glass', 'yacht_porthole': 'Porthole', 'yacht_rail': 'Stainless rail',
              'site_siding': 'Site trailer siding', 'safety_fence': 'Safety fence', 'cave_drag_mud': 'Dragged mud'}

@@ -911,10 +911,10 @@ MATERIALS = ['brick', 'brick_damp', 'flags', 'roof', 'lath', 'panel', 'paper_hal
 MATERIAL_TEXTURE = {'distemper': 'paper_distemper', 'distemper_low': 'paper_distemper_low'}
 NAMES = {'lodging_fitting': 'Lodging House Fitting', 'lodging_wall': 'Papered Wall', 'lodging_floor': 'Floor', 'lodging_stair': 'Stair',
          'lodging_cellar_stair': 'Cellar Stair', 'lodging_brick': 'Brick', 'lodging_brick_damp': 'Brick, Damp', 'lodging_flags': 'Cellar Flags',
-         'lodging_roof': 'Roof Boards', 'lodging_lath': 'Laths', 'lodging_panel': 'Panelling', 'lodging_paper_hall': 'Hall Paper',
-         'lodging_paper_hall_low': 'Hall Paper, Skirting', 'lodging_paper_parlor': 'Parlor Paper', 'lodging_paper_parlor_low': 'Parlor Paper, Skirting',
-         'lodging_paper_room': 'Guest Room Paper', 'lodging_paper_room_low': 'Guest Room Paper, Skirting', 'lodging_distemper': 'Distemper',
-         'lodging_distemper_low': 'Distemper, Skirting'}
+         'lodging_roof': 'Roof Boards', 'lodging_lath': 'Laths', 'lodging_panel': 'Paneling', 'lodging_paper_hall': 'Hall Paper',
+         'lodging_paper_hall_low': 'Hall Paper, Baseboard', 'lodging_paper_parlor': 'Parlor Paper', 'lodging_paper_parlor_low': 'Parlor Paper, Baseboard',
+         'lodging_paper_room': 'Guest Room Paper', 'lodging_paper_room_low': 'Guest Room Paper, Baseboard', 'lodging_distemper': 'Distemper',
+         'lodging_distemper_low': 'Distemper, Baseboard'}
 
 
 def java_names():

@@ -17,7 +17,7 @@ ROWS = {
     'paper': ('A folder slides off a shelf', 10),
     'typewriter': ('A typewriter clacks', 16),
     # 0.4.670, the night (docs/LAST_SEEN_0_4_670.md).
-    'chain': ('A chain is wound round the gates', 32),
+    'chain': ('A chain is wound around the gates', 32),
     'switch': ('A flashlight clicks on', 16),
     'voices': ('Men talk low on the avenue', 40),
     'rattle': ('Someone tries the back door', 16),

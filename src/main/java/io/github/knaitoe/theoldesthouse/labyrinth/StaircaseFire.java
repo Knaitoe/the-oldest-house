@@ -105,7 +105,7 @@ public final class StaircaseFire {
     public static boolean bound(ServerPlayer player,CompoundTag record){return flames(record)>0||StaircaseStory.exists(StaircaseStory.record(player));}
     public static ItemStack book(UUID reader,int leaves){
         ItemStack book=HouseWriting.book("House of Leaves","An unsigned hand",HouseWriting.WritingStyle.WILL,
-                List.of(leaves+" leaves remain.\n\nHold this book in your off hand. Use flint and steel on the cold hearths, one after another.\n\nEach fire takes a leaf.",
+                List.of(leaves+" leaves remain.\n\nKeep this book in your other hand. Put flint and steel to the cold hearths, one after another.\n\nEach fire takes a leaf.",
                 "The light does not reach the bottom.\n\nIt reaches the next fire.\n\nWhen all five are burning, the stairs keep their length.\n\nYou may still go back."));
         CompoundTag tag=new CompoundTag();tag.putUUID("StairReader",reader);tag.putInt(LEAVES,leaves);
         book.set(DataComponents.CUSTOM_DATA,CustomData.of(tag));

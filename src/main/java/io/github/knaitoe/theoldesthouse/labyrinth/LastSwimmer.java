@@ -170,7 +170,7 @@ public final class LastSwimmer {
         switch(kind){
             case REEL_END,REEL->{if(p.isShiftKeyDown()){cue(p,SwimmerTexts.NO_REVERSE);return true;}if(rel.getZ()>=SwimmerSite.POOL_SOUTH)return haul(p,b,own,pool);cue(p,"The crank at this end turns with the other. Pull from the shallow end.");return true;}
             case COVER->{if(s.getValue(SwimmerBlock.STAGE)==2&&rel.getZ()>=SwimmerSite.POOL_SOUTH-2)return haul(p,b,own,pool);cue(p,pool!=null&&pool.closed()?"Taut. It doesn't give.":"Heavy, wet fabric. The strap is at the shallow end.");return true;}
-            case PACE_CLOCK->{own.putBoolean("Clock227",true);cue(p,pool!=null&&!pool.closed()?"The sweep hand goes round. Every turn at the wall lands on a quarter.":"The sweep hand goes round.");return true;}
+            case PACE_CLOCK->{own.putBoolean("Clock227",true);cue(p,pool!=null&&!pool.closed()?"The sweep hand goes around. Every turn at the wall lands on a quarter.":"The sweep hand goes around.");return true;}
             case RADIO->{own.putBoolean("Radio227",true);cue(p,pool==null||pool.part<SONG.length-1?SwimmerTexts.RADIO:SwimmerTexts.RADIO_ENDED);return true;}
             case LOCKERS->{cue(p,s.getValue(SwimmerBlock.STAGE)==1?"One locker is open. Inside: a towel folded square, and a pair of shoes, dry.":"Locked.");return true;}
             case START->{cue(p,"Lane "+(s.getValue(SwimmerBlock.STAGE)+1)+".");return true;}

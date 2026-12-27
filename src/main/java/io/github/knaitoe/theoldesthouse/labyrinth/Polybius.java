@@ -101,8 +101,8 @@ public final class Polybius {
             case PIZZA_WARMER->{counter(p,PolybiusRegistry.PIZZA.get(),PolybiusRegistry.PIZZA_COST,SLICE_SOLD);return true;}
             case SODA->{counter(p,PolybiusRegistry.SODA.get(),PolybiusRegistry.SODA_COST,SODA_SOLD);return true;}
             case PIZZA_COUNTER,BACK_COUNTER,NAPKINS->{cue(p,"\"Slice is four tickets, soda's three. It's on the menu.\"");return true;}
-            case PIZZA_OVEN->{cue(p,"The oven ticks. Something on its belt has been going round a long time.");return true;}
-            case PIZZA_BOXES->{cue(p,"Pizza boxes, folded flat. A chef with a moustache on every lid.");return true;}
+            case PIZZA_OVEN->{cue(p,"The oven ticks. Something on its belt has been going around a long time.");return true;}
+            case PIZZA_BOXES->{cue(p,"Pizza boxes, folded flat. A chef with a mustache on every lid.");return true;}
             case MENU_BOARD->{cue(p,"A slice, four tickets. A soda, three. Nothing else.");return true;}
             case CHANGE->{cue(p,"A card taped over the coin slot: FREE PLAY TONIGHT.");return true;}
             case CLIPBOARD->{cue(p,own.getBoolean("Ready")?"The men's clipboard.":"A clipboard. The top sheet is blank but for tonight's date.");return true;}

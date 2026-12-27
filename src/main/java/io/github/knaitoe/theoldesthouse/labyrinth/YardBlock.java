@@ -113,13 +113,13 @@ public final class YardBlock extends HorizontalDirectionalBlock {
             case STOCK_LEAF->"A swing gate on its post.";
             case NOSE->"The engine ticks over. Warm air comes off the grille. Nobody is at the wheel.";
             case CABIN->"Through the glass: a blanket on the back seat, a map folded wrong, the keys in the ignition.";
-            case TAIL->"The tailgate is up. The driver's door, round the side, stands ajar.";
+            case TAIL->"The tailgate is up. The driver's door, around the side, stands ajar.";
             case GRASS->"Grass, higher than your head.";
             case TRAMPLED->"Grass pressed flat. It is coming back up.";
             case CAP->"A small cap, wet through.";
             case FRINGE->"The hedge's loose edge. It moves when the wind comes down the lane.";
             case PICKUP_NOSE,PICKUP_BODY,PICKUP_CAB,PICKUP_BED->"A pickup, its engine running.";
-            default->"A station wagon, wood-panelled. Mud up the doors from the drive.";
+            default->"A station wagon, wood-paneled. Mud up the doors from the drive.";
         });
         return InteractionResult.CONSUME;
     }

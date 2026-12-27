@@ -55,7 +55,7 @@ public final class GrowingThingsTests {
                 h.assertTrue(GrowingBlock.is(l.getBlockState(b.offset(GrowingThingsSite.COUNTER)),GrowingBlock.Kind.COUNTER)&&GrowingBlock.is(l.getBlockState(b.offset(GrowingThingsSite.UP_TABLE)),GrowingBlock.Kind.UP_TABLE),"the counter and the card table upstairs");
                 int far=shoots(l,b,-6,-11),near=shoots(l,b,-23,-28);h.assertTrue(near>far&&near>12,"shoots thicker toward the house: "+far+" by the fence, "+near+" by the house");
                 var text=LiteraryTexts.source(P).get(DataComponents.WRITTEN_BOOK_CONTENT);var all=String.join(" ",text.pages().stream().map(pg->pg.raw().getString()).toList());
-                h.assertTrue(all.contains("washing in off the line")&&all.contains("they came up in the night again"),"the list: "+all);
+                h.assertTrue(all.contains("laundry in off the line")&&all.contains("they came up in the night again"),"the list: "+all);
                 var probe=UUID.randomUUID();h.assertTrue(!GrowingThings.dealable(f.data(),probe),"not before the yard");
                 f.data().visit(probe,LabyrinthPlace.YARD_TURNAROUND);h.assertTrue(GrowingThings.dealable(f.data(),probe),"after it");
                 me[0]=f.player("grow_one",P);
@@ -124,7 +124,7 @@ public final class GrowingThingsTests {
     public static void twoReadersComingInTogetherAreAskedOnceAndOneOutOfHearingWhenTheyComeNear(GameTestHelper h){
         var f=fixture(h);var b=f.base(P);var l=f.level(P);f.build(P);
         ServerPlayer[] r=new ServerPlayer[4];var washing=new ArrayList<Long>();var table=new ArrayList<Long>();final long[] in={0};
-        ear=(a,text)->{if(text.startsWith("Can you help me get the washing in"))washing.add(l.getGameTime());else if(text.startsWith("That window's going."))table.add(l.getGameTime());};
+        ear=(a,text)->{if(text.startsWith("Can you help me get the laundry in"))washing.add(l.getGameTime());else if(text.startsWith("That window's going."))table.add(l.getGameTime());};
         h.startSequence().thenExecute(()->f.chunks.hold(l,box(f)))
             .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the yard is resident"))
             // Two in the alley; two more out at the far corner of the yard, past where Merry can be heard.

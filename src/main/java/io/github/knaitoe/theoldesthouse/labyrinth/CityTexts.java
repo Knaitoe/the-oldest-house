@@ -39,14 +39,14 @@ public final class CityTexts {
         return HouseWriting.book("The radio log","Set operator",pages(HouseWriting.WritingStyle.PLAIN,
             "Day 1. Camp made on the ice under the range. All well. Wind light. Dogs in good heart.\n\nDay 4. Cores from the east face. The rock is older than anything we were told to expect.",
             "Day 6. Found them in a cave in the ice, eight, frozen. Brought three back to the table under the tarp. The dogs won't go near the tarp.\n\nDay 7. Storm in the night.",
-            "Day 7, later. The straps on the table have been cut through, not torn. All three gone. The dogs gone too, with their harnesses still done up.\n\nThe aeroplane's fabric opened in long cuts.",
+            "Day 7, later. The straps on the table have been cut through, not torn. All three gone. The dogs gone too, with their harnesses still done up.\n\nThe airplane's fabric opened in long cuts.",
             "Day 8. The others say the peaks to the north are too regular to be peaks. Going up the pass to look. I am to stay with the set.\n\nDay 9. Walls over the pass, they think. Steps. Not back yet. Calling every hour.",
-            "Day 10. Calling.\n\nDay 11. Calling.\n\nDay 12. If anyone reads this: they went up the pass. The aeroplane won't fly. I am going after them."));
+            "Day 10. Calling.\n\nDay 11. Calling.\n\nDay 12. If anyone reads this: they went up the pass. The airplane won't fly. I am going after them."));
     }
 
     public static ItemStack account(String name,CompoundTag own){
         var p=new ArrayList<String>();
-        p.add("I came out of a door into a hut on the ice, in a wind that didn't stop. The radio was on. The camp outside had nobody in it: torn tents, an aeroplane with its fabric cut open, and the dogs' harnesses lying on the snow with the buckles still done up.");
+        p.add("I came out of a door into a hut on the ice, in a wind that didn't stop. The radio was on. The camp outside had nobody in it: torn tents, an airplane with its fabric cut open, and the dogs' harnesses lying on the snow with the buckles still done up.");
         p.add("I followed them up the pass, between peaks too regular to be peaks, and the wind tried to put me back down it. From the top there was a city of dark stone, built in terraces of five, with a ramp turning down into the middle of it.");
         int read=Math.min(PANELS.length,own.getInt("Murals"));
         if(read>0){var told=new StringBuilder("Along the ramp there were carvings, and I read them in order going down. ");for(int i=0;i<read;i++)told.append(i==0?"":" ").append(REMEMBERED[i]);p.add(told.toString());}

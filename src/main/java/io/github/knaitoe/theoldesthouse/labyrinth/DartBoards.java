@@ -95,7 +95,7 @@ public final class DartBoards {
             else{cue(p,"That game's over. Its players can start another.");return;}
         }
         if(b.game==null){
-            if(crouching){b.mode=b.mode.other();cue(p,b.mode==DartsGame.Mode.X01?"301, then: down to nothing, and no going over.":"Round the clock, then: one to twenty, and the bull.");sync(l,b);return;}
+            if(crouching){b.mode=b.mode.other();cue(p,b.mode==DartsGame.Mode.X01?"301, then: down to nothing, and no going over.":"Around the clock, then: one to twenty, and the bull.");sync(l,b);return;}
             if(!b.seated(p.getUUID())&&b.seats.size()<SEATS){
                 b.seats.add(p.getUUID());b.names.add(p.getGameProfile().getName());
                 cue(p,b.seats.size()==1?"You chalk up "+b.mode.title()+". Three darts a turn.":"You chalk your name under theirs.");

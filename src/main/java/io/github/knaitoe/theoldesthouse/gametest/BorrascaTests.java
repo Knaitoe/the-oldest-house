@@ -968,7 +968,7 @@ public final class BorrascaTests {
               BorrascaArcade.backdate(p.getUUID(),n+5);h.assertTrue(BorrascaArcade.submit(p,s.token(),List.of(n<<5)),"the reader's game stands");
           })
           .thenWaitUntil(()->h.assertTrue(said(f,p,"TownEli").contains("Seven thirty"),"under his score, Patrick says so: "+said(f,p,"TownEli")))
-          .thenWaitUntil(()->h.assertTrue(said(f,p,"TownWren").contains("You can't hop a timber, you go round it"),"and Kendra says what he gets wrong: "+said(f,p,"TownWren")))
+          .thenWaitUntil(()->h.assertTrue(said(f,p,"TownWren").contains("You can't hop a timber, you go around it"),"and Kendra says what he gets wrong: "+said(f,p,"TownWren")))
           .thenWaitUntil(()->{
               var own=f.own(p);var b=f.base(p);var ken=f.actor(p,"TownWren");
               h.assertTrue(own.getInt("KenMode")==BorrascaArcadeFriends.PLAYING,"then she takes BIG CAT: "+own.getInt("KenMode")+" step "+own.getInt("KenStep"));
@@ -1007,7 +1007,7 @@ public final class BorrascaTests {
           .thenWaitUntil(()->{
               var own=f.own(p);
               h.assertTrue(own.getBoolean("PatLost")&&own.getInt("PatMode")==BorrascaArcadeFriends.WATCHING&&said(f,p,"TownEli").contains("The stick's sticky"),"he loses, and it was the stick: "+said(f,p,"TownEli"));
-              h.assertTrue(said(f,p,"TownWren").contains("Go round them, Pat")&&own.getInt("PatSaid")==3,"Kendra called every timber: "+said(f,p,"TownWren"));
+              h.assertTrue(said(f,p,"TownWren").contains("Go around them, Pat")&&own.getInt("PatSaid")==3,"Kendra called every timber: "+said(f,p,"TownWren"));
               h.assertTrue(BorrascaArcade.table(own,seam).get(0)[0].equals(BorrascaArcade.initials(p))&&own.getInt("ArcadeTop")==BorrascaArcadeFriends.READERS,"the reader's initials are still at the top");
           })
           .thenWaitUntil(()->h.assertTrue(said(f,p,"CastKimber").contains("It's always the stick"),"Kelly has heard it before: "+said(f,p,"CastKimber")))
@@ -1042,7 +1042,7 @@ public final class BorrascaTests {
               h.assertTrue(!BorrascaArcadeFriends.inside(pat,b)&&!BorrascaArcadeFriends.inside(ken,b)&&!BorrascaArcadeFriends.inside(kel,b)&&own.getInt("EliAlong")>=2&&own.getInt("WrenAlong")>=2&&own.getInt("ChildStep")>=2,"and go on up the street from it, the walk to the Tree picked up where they are: Patrick "+own.getInt("EliAlong")+" Kendra "+own.getInt("WrenAlong")+" Kelly "+own.getInt("ChildStep"));
               h.assertTrue(!f.out.getBlockState(b.offset(BorrascaShops.DRUG_DOOR)).getValue(DoorBlock.OPEN),"the door shut behind them");
               var account=BorrascaTexts.account(own);
-              h.assertTrue(account.contains("I got my initials over Patrick's. Patrick and Kendra came in to watch. When my initials went over his, Patrick wanted the cabinet back. He hopped every timber, and Kendra told him so each time. I told him to go round them. He had the top back before we left. Kendra fished. Kelly went through the comics."),"the account keeps the afternoon: "+account);
+              h.assertTrue(account.contains("I got my initials over Patrick's. Patrick and Kendra came in to watch. When my initials went over his, Patrick wanted the cabinet back. He hopped every timber, and Kendra told him so each time. I told him to go around them. He had the top back before we left. Kendra fished. Kelly went through the comics."),"the account keeps the afternoon: "+account);
               f.stage(p,2);
           })
           .thenWaitUntil(()->h.assertTrue(f.own(p).getBoolean("CastRecalled"),"the next time"))

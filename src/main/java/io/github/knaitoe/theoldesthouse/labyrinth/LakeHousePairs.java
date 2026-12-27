@@ -129,7 +129,7 @@ public final class LakeHousePairs {
     static String greeting(LakeHousePartner.Partner as,int visit){
         return visit>=4?"Something was in my room last night. The floor was wet, and the water was warm, like that room by the pool. We have to go back and say hello."
             :visit==1?LakeHousePartner.firstGreeting(as):visit==2?"I'll keep the compressor going. Pull twice if you need me."
-            :"The tanks are filled. Let's see what's upstairs. And there were bubbles coming out round the wardrobe in the study.";
+            :"The tanks are filled. Let's see what's upstairs. And there were bubbles coming out around the wardrobe in the study.";
     }
     static String goodbye(String outcome){
         return switch(outcome){

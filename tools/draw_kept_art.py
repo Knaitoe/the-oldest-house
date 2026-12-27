@@ -485,7 +485,7 @@ KINDS = ['cabinet', 'screen', 'cable', 'tube', 'icicle', 'printer', 'tray', 'wir
 STAGES = {'cabinet': 2, 'screen': 2, 'tray': 2, 'wire': 2, 'table': 2}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 NAMES = {'kept_fitting': 'Machine Fitting', 'kept_casing': 'Machine Casing', 'kept_grating': 'Floor Grating', 'kept_ceiling': 'Cable Ceiling',
-         'kept_rime': 'Rime', 'kept_frost': 'Packed Frost', 'kept_flock': 'Flocked Paper', 'kept_checker': 'Chequered Floor', 'kept_glare': 'Glare',
+         'kept_rime': 'Rime', 'kept_frost': 'Packed Frost', 'kept_flock': 'Flocked Paper', 'kept_checker': 'Checkered Floor', 'kept_glare': 'Glare',
          'kept_casing_frosted': 'Frosted Casing'}
 SCREEN_META = {'animation': {'frametime': 3}}
 

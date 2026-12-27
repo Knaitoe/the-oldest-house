@@ -43,7 +43,7 @@ public final class GhostsSetInteractions {
             case CAMERA->own.getInt("FilmDay")>=GhostsSet.DAYS?"The tripod is folded and strapped, waiting to go out to the van.":"The crew's tripod is locked. Your own handheld lens can keep what their angle leaves out.";
             case CASE->"An old camera case. The latch is stiff.";
             case SINK->"The tap runs briefly into the stained basin.";
-            case COOKER->own.getInt("FilmDay")>=GhostsSet.DAYS?"The cooker is still warm. The pan of sauce is on the back ring.":"The cooker is warm. A family meal waits for the cameras to be ready.";
+            case COOKER->own.getInt("FilmDay")>=GhostsSet.DAYS?"The stove is still warm. The pan of sauce is on the back burner.":"The stove is warm. A family meal waits for the cameras to be ready.";
             case DRAWER,DRAWER_RIG->"The drawer's metalwork is visible. Touching it cannot tell you who put it there.";
             case PLAYHOUSE,TORN_CARD->"The cardboard still carries the sisters' pictures. Its creases are softened by handling.";
             case BED_HEAD,BED_FOOT->"The bedding smells of a room that has been kept shut.";
@@ -65,7 +65,7 @@ public final class GhostsSetInteractions {
             "In a different book a whole city has been scribbled over. There are no rescuers drawn under this one. The pencil went through to the next page."));
         case BOOKS_LIBRARY->new Pile("Three library books","the school library",List.of(
             "Three hardbacks from the school library, a week overdue. The slip in the top one is stamped with Marjorie's name, not Merry's.",
-            "In the top one two sisters run away to live in a lighthouse. A corner is folded down at the page where they pack: a torch, crackers, a jar of coins, a blanket.",
+            "In the top one two sisters run away to live in a lighthouse. A corner is folded down at the page where they pack: a flashlight, crackers, a jar of coins, a blanket.",
             "The other two are about the sea. Neither has been opened. On the back of the slip, in pencil, in Merry's letters: M + M."));
         case BOOKS_PAPERBACK->new Pile("Marjorie's paperbacks","Marjorie",List.of(
             "Paperbacks with their spines cracked white. A horror novel with the cover torn off, a school copy of a play, a book of saints with her grandmother's name inside.",
@@ -83,10 +83,10 @@ public final class GhostsSetInteractions {
     /** What each of the Barretts' things tells a hand that picks it up or looks close. */
     static String family(BarrettHomeBlock.Kind kind){return switch(kind){
         case TV_STAND->"A cartoon, the sound turned low. Merry knows all the words to the song.";
-        case COFFEE_TABLE->"A colouring book open to a half-done horse, the crayons lined up in a row. John's mug, gone cold.";
+        case COFFEE_TABLE->"A coloring book open to a half-done horse, the crayons lined up in a row. John's mug, gone cold.";
         case PORTRAIT->"A studio portrait of the four of them in their good clothes.";
         case PHOTO_BEACH->"The four of them on a beach, squinting into the sun.";
-        case PHOTO_MARJORIE->"Marjorie's school picture. A marker moustache on the glass, half rubbed off.";
+        case PHOTO_MARJORIE->"Marjorie's school picture. A marker mustache on the glass, half rubbed off.";
         case PHOTO_MERRY->"Merry's school picture: a tooth out, the pigtails at two heights.";
         case PHOTO_WEDDING->"John and Sarah on their wedding day.";
         case PHOTO_BABY->"Sarah with a new baby on the old couch, and a small Marjorie leaning in to see.";
@@ -97,23 +97,23 @@ public final class GhostsSetInteractions {
         case PRINT_WHALE->"WHALE HELLO, and the whale saying it.";
         case TUB_SHOWER->"Shampoo and conditioner. The rubber duck has been turned to face the wall.";
         case VANITY_FAMILY->"Four toothbrushes in one cup. The purple one is chewed flat.";
-        case VANITY_KIDS->"Two toothbrushes, detangling spray, hair ties round the tap.";
+        case VANITY_KIDS->"Two toothbrushes, detangling spray, hair ties around the tap.";
         case STEP_STOOL->"Merry's step stool, for the mirror.";
-        case HAMPER->"Lights, darks, colours. All three bags are full.";
+        case HAMPER->"Lights, darks, colors. All three bags are full.";
         case TOWEL_BAR->"Four towels. One of them has a duck on it.";
         case DIRTY_TOWELS->"A wet towel on the floor with a sock rolled up in it.";
         case BATH_MAT->"The bath mat is still damp.";
         case LINEN_SHELVES->"Towels, sheets and board games. It smells of dryer sheets.";
         case FRUIT_BOWL->"Apples, and a banana going brown.";
         case CORK_BOARD->"The chore chart, more stars in Merry's column. The parish bulletin.";
-        case BACKPACKS->"Two school bags. Marjorie's is covered in pen; Merry's has a cat keyring.";
-        case COVERED->"The family's sofa and old set, under dust sheets taped down by the crew.";
+        case BACKPACKS->"Two backpacks. Marjorie's is covered in pen; Merry's has a cat keyring.";
+        case COVERED->"The family's sofa and old set, under drop cloths taped down by the crew.";
         case SCHEDULE_BOARD->"The shooting schedule, the days crossed off. A priest's name with a question mark.";
         case STUFFED->"A bear, a lamb and a frog in a row, facing the door.";
         case CEILING_STARS->"Glow-in-the-dark stars on the ceiling.";
         case DRAWINGS->"Three drawings: the cardboard house, her sister, and a monster with enormous feet.";
         case TOYS->"A stuffed rabbit, letter blocks, a plastic pony.";
-        case FAIRY_LIGHTS->"Fairy lights along the wall. Half the bulbs work.";
+        case FAIRY_LIGHTS->"String lights along the wall. Half the bulbs work.";
         case POSTER_C->"A band poster with half the faces scratched out in pen.";
         case PINBOARD->"Photo-booth strips, two ticket stubs, a pressed flower.";
         case GUITAR->"A guitar with a string missing, a chord chart taped to the neck.";

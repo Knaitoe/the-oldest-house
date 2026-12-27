@@ -43,7 +43,7 @@ public final class QuietNotes {
             "Mark the doors you've used. Chalk if you have it, string if you don't.\n\nEat when you find food, not when you're hungry.",
             "If a room is too nice, it isn't for you.\n\nThis one is all right.")),
         new Note("The photograph","No name",List.of(
-            "There was a photograph in a drawer two rooms back. People round a table. I knew the table. I didn't know the people.",
+            "There was a photograph in a drawer two rooms back. People around a table. I knew the table. I didn't know the people.",
             "I put it back face down. If you find it, put it back face down too.")),
         new Note("To whoever asked","No name",List.of(
             "To whoever wrote \"I asked\": who did you ask?",

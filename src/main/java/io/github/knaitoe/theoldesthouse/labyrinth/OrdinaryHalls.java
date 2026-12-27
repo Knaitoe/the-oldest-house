@@ -77,7 +77,7 @@ public final class OrdinaryHalls {
             "Spine in, every one, and carved.");
     /** 0.4.399: the one book out of the stacks, open on the reading table in the clearing. The owner found it gave nothing to a hand. */
     public static final List<String> OPEN_BOOK=List.of("The one book that came off the shelves. It is open at a plan of the stacks, with this table marked.",
-            "Someone has drawn the way out in pencil. It goes the long way round.","There is a pencil mark beside the table, where you are standing.","The plan of the stacks. The way out, the long way round.");
+            "Someone has drawn the way out in pencil. It goes the long way around.","There is a pencil mark beside the table, where you are standing.","The plan of the stacks. The way out, the long way around.");
     /**
      * 0.4.824 (House hands, content lines 53, 54 and 60): the pockets of the overalls on the laundry's fifth line, and the gap in the
      * stacks, each told in full once to each reader and then shortly. The bib pocket is one pocket, reached two ways.

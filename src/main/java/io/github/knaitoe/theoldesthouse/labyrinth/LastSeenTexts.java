@@ -26,7 +26,7 @@ public final class LastSeenTexts {
     /** Where each was last seen: every place is in this park or on this avenue. */
     public static final String[] WHERE={"at the fountain in the park","at the bus stop on the avenue","at the park's north gate","outside the kiosk",
         "on the bench by the plane trees","on the swings","at the bandstand","on the corner past the bus stop","on the path to the playground",
-        "on the far pavement of the avenue, with a ball"};
+        "on the far sidewalk of the avenue, with a ball"};
     /** And on what day. */
     public static final String[] DAY={"a Tuesday in March","a Friday in May","a Sunday in July","a Monday in April","a Thursday in June",
         "a Saturday in September","a Sunday in October","a Wednesday in August","a Friday in November","a Saturday in December"};
@@ -42,7 +42,7 @@ public final class LastSeenTexts {
         LAMP="A desk lamp, on, though it is morning.",
         DESK="Nora's desk. A sheet in the typewriter, half typed. The one drawer is locked.",
         DESK_OPEN="Nora's desk, its drawer open.",
-        LOUVRE="A louvred window, its slats open on the park.",
+        LOUVRE="A louvered window, its slats open on the park.",
         TUBE="A strip light. It hums very faintly.",
         RAILING="The park's railing. The paint on it is thick from years of coats, one over another.",
         POST="A railing post with a spear at the top, cold to the hand.",
@@ -194,7 +194,7 @@ public final class LastSeenTexts {
             default->heard%2==0?"Is he eating? Tell me if he's eating.":"I can see him from here.";
         };
     }
-    public static final String COAT_ON="Tomás's grandmother puts the coat round his shoulders. He lets her.",
+    public static final String COAT_ON="Tomás's grandmother puts the coat around his shoulders. He lets her.",
         FATHER_COME="Come on.",
         FATHER_TAKES="Daiana's father takes her by the wrist and walks her out of the park.",
         FATHER_BACK="Daiana's father brings her back to the gate, and leaves her there.",
@@ -202,8 +202,8 @@ public final class LastSeenTexts {
         OCAMPO_CLOSE="Close them, Nora. All of them.",
         DUSK="The light is going. In the park, the children have all turned to face the avenue.";
     /** The city's fence round the playground, and its notice on the lamp posts. */
-    public static final String FENCE="A wire fence on concrete feet, put up round the playground. It is too high to climb.",
-        NOTICE="A notice taped round the post: DO NOT APPROACH. DO NOT FEED. It is signed by the city.";
+    public static final String FENCE="A wire fence on concrete feet, put up around the playground. It is too high to climb.",
+        NOTICE="A notice taped around the post: DO NOT APPROACH. DO NOT FEED. It is signed by the city.";
 
     // ------------------------------------------------------------------------------------------------ 0.4.670, the night
     static String his(int child){return GIRL[child]?"her":"his";}
@@ -215,7 +215,7 @@ public final class LastSeenTexts {
         NORA_DOOR="Don't open the door.",
         NORA_DAWN="I didn't take them down. I was here all night.";
     public static final String FRONT_LOCKED="The front door is locked. Patricia locked it when she went home.",
-        CHAINED="Out on the avenue, someone winds a chain round the park's gates, and padlocks it.",
+        CHAINED="Out on the avenue, someone winds a chain around the park's gates, and padlocks it.",
         MAN_TALK="He turns his light on you, and then back to the park.";
     /** The men on the avenue, one line at a time while they wait; at the back door, the one who tries it. */
     public static final String[] MEN_LINES={"Gate's done.","None of them has moved.","Wait for the office to go dark.",
@@ -227,7 +227,7 @@ public final class LastSeenTexts {
     public static String heldOther(int child){return CHILDREN[child]+" is holding someone else's hand.";}
     public static final String HAND_FULL="You already have one of them by the hand.";
     public static String atShelf(int child){return CHILDREN[child]+" lets go of your hand and goes to the shelf where "+his(child)+" folder is, and stands facing it.";}
-    public static String atFolder(int child){return CHILDREN[child]+" stands at "+his(child)+" folder, facing it, and does not turn round.";}
+    public static String atFolder(int child){return CHILDREN[child]+" stands at "+his(child)+" folder, facing it, and does not turn around.";}
     /** Coming near each of the eight at night, once. */
     public static String nearNight(int child){return CHILDREN[child]+" stands facing the avenue. "+pronoun(child)+" does not blink.";}
     /** The back door: kept, tried and held, tried and opened. */
@@ -241,8 +241,8 @@ public final class LastSeenTexts {
         OVER_OFFICE="Out in the park, the lamps go out all at once. Lights are coming over the railing.";
     /** Dawn. */
     public static final String DAWN="Light comes up over the avenue. It is morning, and the park is empty.",
-        DAWN_TABLE="Light comes in at the louvres. Nobody stands at the shelves. On the long table, their folders lie open at the first page.",
-        DAWN_EMPTY="Light comes in at the louvres. It is morning. The archive is as it was.";
+        DAWN_TABLE="Light comes in at the louvers. Nobody stands at the shelves. On the long table, their folders lie open at the first page.",
+        DAWN_EMPTY="Light comes in at the louvers. It is morning. The archive is as it was.";
     public static String tableOpen(int child){return folderName(child)+", lying open at the first page.";}
 
     // ------------------------------------------------------------------------------------------------ 0.4.671, after
@@ -250,7 +250,7 @@ public final class LastSeenTexts {
     public static final String AFTER="It is morning. The gate stands open, and there is nobody in the park.",
         AFTER_OFFICE="It is morning. Nobody stands at the shelves. Nora's desk drawer is unlocked.",
         FENCE_DOWN="The city's fence lies flat in the grass, a panel at a time, along the line it stood on.",
-        NOTICE_TORN="A notice was taped round the post. Only its corners are left, under the tape.",
+        NOTICE_TORN="A notice was taped around the post. Only its corners are left, under the tape.",
         DESK_UNLOCKED="Nora's desk. The one drawer is unlocked.",
         LAMP_AFTER="A park lamp, its globe dark. It went out in the night and has not come back on.";
     /** The drawer. */
@@ -285,7 +285,7 @@ public final class LastSeenTexts {
         LUZ_AFTER="There's nobody out there.";
     /** The girl with one arm at the fountain, and the man across the avenue. Neither says anything. */
     public static final String ROMINA_TURNS="She turns her head to you.",
-        NACHO_ACROSS="He stays on the far pavement, facing the park. He does not cross.";
+        NACHO_ACROSS="He stays on the far sidewalk, facing the park. He does not cross.";
 
     /**
      * 0.4.671: the account, from what this reader did: the office and the archive; the first of them; the second day; the night; the day
@@ -304,7 +304,7 @@ public final class LastSeenTexts {
             var mine=new ArrayList<String>();for(int c:LastSeen.EIGHT)if(c!=LastSeen.ROCIO&&(own.getInt("Second")&1<<c)!=0)mine.add(CHILDREN[c]);
             p.add("The next day there were eight of them in the park, each where they had last been seen."
                 +(mine.size()==1?" I took "+mine.get(0)+" "+his(index(mine.get(0)))+" own folder.":mine.isEmpty()?"":" I took "+CoopAccounts.names(mine)+" each their own folder.")
-                +" A man from the city put a fence round the playground and taped notices to the lamp posts, and told Nora to close their files. She would not.");
+                +" A man from the city put a fence around the playground and taped notices to the lamp posts, and told Nora to close their files. She would not.");
         }
         if(own.getInt("Days")>=3){
             var took=kids(own.getInt("TookHand"));var brought=kids(own.getInt("Brought"));
@@ -324,7 +324,7 @@ public final class LastSeenTexts {
             +(taken.isEmpty()||taken.equals(UNKNOWN_DAY)?".":", on "+taken+".")+" Nora had written on it in pencil: "+note(own.getString("HomeRead")));
         var others=new ArrayList<String>();var list=own.getList("Others",net.minecraft.nbt.Tag.TAG_STRING);for(int i=0;i<list.size();i++)others.add(list.getString(i));
         if(!others.isEmpty())p.add("Under mine were "+CoopAccounts.names(others.stream().map(n->n+"'s").toList())+".");
-        if(own.getBoolean("SawRomina"))p.add("At the fountain, where the first of them had stood, a girl with one arm stood facing the avenue. A man stood across it on the far pavement and did not cross."
+        if(own.getBoolean("SawRomina"))p.add("At the fountain, where the first of them had stood, a girl with one arm stood facing the avenue. A man stood across it on the far sidewalk and did not cross."
             +(own.getBoolean("RominaTurned")?" When I put a hand on her shoulder she turned her head to me, and said nothing.":""));
         p.add("She keeps it with the others. A folder stays open.");
         return HouseWriting.book(LiteraryTexts.accountTitle(LabyrinthPlace.LAST_SEEN),name,pages(p.toArray(String[]::new)));

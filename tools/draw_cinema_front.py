@@ -11,7 +11,7 @@ from PIL import Image
 from redrawn import NS, art, flat, mix, speck, tone
 from fittings import FACING_Y, Family, put
 
-F = Family('polaroid_front', 'polaroid_front', 'CinemaFrontBlock.java', 'Cinema Front')
+F = Family('polaroid_front', 'polaroid_front', 'CinemaFrontBlock.java', 'Movie Theater Front')
 piece, picture = F.piece, F.picture
 PLUM, RED, BRASS, CREAM, INK, GLASS = '#3a2a30', '#6d2a2d', '#b2935a', '#d9d2ba', '#26221f', '#20272c'
 

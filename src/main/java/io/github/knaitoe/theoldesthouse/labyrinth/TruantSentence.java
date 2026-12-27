@@ -52,20 +52,20 @@ public final class TruantSentence {
     public record Sentence(String text,Role role){}
     static final int[] HELP_BITS={Truant.HELP_DOOR,Truant.HELP_STEADY,Truant.HELP_CATCH,Truant.HELP_LAMP,TruantService.HELP_CHALK,TruantService.HELP_KNOCK,TruantService.HELP_BRAKE,TruantYard.HELP_SHED,TruantYard.HELP_LANTERN,TruantYard.HELP_GATE,HELP_SENTENCE};
     static final String[] HELP_LINES={"He held the heavy door until I was through.","On the ledge he steadied me for one step.","When I slipped on the ledge, he caught me.",
-        "He made room for me at his lamp.","He chalked the safe way at the junction.","He knocked on the pipe when the way round the corner was clear.",
-        "He held the lift's brake until I was aboard.","He wedged the shed door open in the squall.","He signalled me across when the wind let up.",
+        "He made room for me at his lamp.","He chalked the safe way at the junction.","He knocked on the pipe when the way around the corner was clear.",
+        "He held the lift's brake until I was aboard.","He wedged the shed door open in the squall.","He signaled me across when the wind let up.",
         "He chained the gate behind me.","He gave me back a line I'd lost."};
     /** What he did and how it ended, in the reader's words: left without the first, the second sounds like the reader's own doing. */
     static @Nullable String[] harm(String kind){
         return switch(kind){
             case "shove"->new String[]{"He came up behind me on the ledge and pushed.","I went over the edge."};
             case "doorway"->new String[]{"He stood in the doorway and wouldn't let me past.","I didn't get through that door the first time."};
-            case "cover"->new String[]{"He closed his hand round the lamp and took my wrist.","I lost my light."};
+            case "cover"->new String[]{"He closed his hand around the lamp and took my wrist.","I lost my light."};
             case "arrow"->new String[]{"He turned the chalk arrow toward the drop.","I took the branch that drops."};
             case "knock"->new String[]{"He knocked the all-clear just as the pipe began to shake.","I walked into the steam."};
             case "brake"->new String[]{"He let the brake go while I was on the sill.","I fell down the shaft after the car."};
             case "shed"->new String[]{"He pulled the wedge and dropped the hasp on me.","I ended up shut in the shed."};
-            case "false_wind_signal"->new String[]{"He signalled me out into the gust.","I went out into the gust."};
+            case "false_wind_signal"->new String[]{"He signaled me out into the gust.","I went out into the gust."};
             case "stock_gate"->new String[]{"He let the chain go while I was in the chute.","I got caught among the herd."};
             case "coffee"->new String[]{"He held the thermos shut until I gave him an account.","I gave him what he wanted."};
             case "sentence"->new String[]{"He read my words back with a line left out.","Everyone there heard it."};
@@ -90,8 +90,8 @@ public final class TruantSentence {
         }
         var favours=own.getList("Favours",Tag.TAG_COMPOUND);
         if(!favours.isEmpty()){var f=favours.getCompound(favours.size()-1);
-            if(f.getBoolean("Did"))out.add(new Sentence("He asked me a favour, and I did it.",Role.FAVOUR));
-            else if(f.getString("Answer").equals("refused"))out.add(new Sentence("He asked me a favour, and I said no.",Role.FAVOUR));}
+            if(f.getBoolean("Did"))out.add(new Sentence("He asked me a favor, and I did it.",Role.FAVOUR));
+            else if(f.getString("Answer").equals("refused"))out.add(new Sentence("He asked me a favor, and I said no.",Role.FAVOUR));}
         var h=harm(own.getString("Harm"));
         if(h!=null&&own.getInt("HarmAt")>0){out.add(new Sentence(h[0],Role.HARM));out.add(new Sentence(h[1],Role.OUTCOME));}
         if(own.getInt("AfterHarm")>0)out.add(new Sentence("Afterwards he said he wasn't asking me for anything.",Role.AFTER));
@@ -102,7 +102,7 @@ public final class TruantSentence {
     public static int omitted(List<Sentence> account){
         int i=find(account,Role.HARM,null);if(i>=0)return i;
         i=find(account,Role.KEPT,null);if(i>=0)return i;
-        i=find(account,Role.FAVOUR,"He asked me a favour, and I did it.");if(i>=0)return i;
+        i=find(account,Role.FAVOUR,"He asked me a favor, and I did it.");if(i>=0)return i;
         return find(account,Role.PROMISE,"I told him no.");
     }
     /** The line the wet has taken: the reader's own words if he has them, else their promise, else the first thing he did; or -1. */

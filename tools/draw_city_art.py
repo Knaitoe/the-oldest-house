@@ -1189,7 +1189,7 @@ STAGES = {'pad': 2, 'lamp': 2}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 NAMES = {'city_fitting': 'Camp Fitting', 'city_mural': 'Carved Panel', 'city_mass': 'Something in the Tunnel', 'city_basalt': 'Dark Stone',
          'city_fives': 'Stone Carved in Fives', 'city_snow': 'Packed Snow', 'city_ice': 'Blue Ice', 'city_canvas': 'Tent Canvas', 'city_boards': 'Weathered Boards',
-         'city_plane': 'Aeroplane', 'city_rope': 'Fixed Rope'}
+         'city_plane': 'Airplane', 'city_rope': 'Fixed Rope'}
 JAVA = ROOT / 'src/main/java/io/github/knaitoe/theoldesthouse/labyrinth/CityPlaneBlock.java'
 JAVA_FROM = '    // ---- drawn by tools/draw_city_art.py: nothing between this line and the next like it is written by hand ----\n'
 JAVA_TO = '    // ---- the end of what the tool draws ----\n'

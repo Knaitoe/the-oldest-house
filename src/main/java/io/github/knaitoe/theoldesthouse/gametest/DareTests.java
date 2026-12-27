@@ -58,7 +58,7 @@ public final class DareTests {
         h.assertTrue(kept.length()==plain.length(),"the note keeps every character of the owner's words: "+kept.length()+" / "+plain.length());
         h.assertTrue(content.pages().stream().allMatch(p->p.raw().visit((style,text)->style.getColor()!=null&&style.getColor().getValue()==0x6a2fa0?Optional.of(true):Optional.empty(),net.minecraft.network.chat.Style.EMPTY).isPresent()),"in purple gel pen");
         var own=new net.minecraft.nbt.CompoundTag();own.putBoolean("Read_Source",true);own.putInt(DareInTheDark.LOST,2);own.putBoolean(DareInTheDark.OPENED_EARLY,true);var account=DareTexts.account(own);
-        h.assertTrue(account.startsWith("The note said nothing happens on the first two.")&&account.contains("started again twice")&&account.contains("they said it didn't count")&&account.endsWith("I did not turn round."),"the account follows what the reader did: "+account);
+        h.assertTrue(account.startsWith("The note said nothing happens on the first two.")&&account.contains("started again twice")&&account.contains("they said it didn't count")&&account.endsWith("I did not turn around."),"the account follows what the reader did: "+account);
         for(String word:List.of(" boy"," girl "," young"," old ","white","black","brown"))h.assertTrue(!(" "+account.toLowerCase(Locale.ROOT)+" ").contains(word),"the account never reads the reader: "+word);
         h.succeed();
     }

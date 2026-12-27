@@ -24,7 +24,7 @@ public final class MarshSupperTexts {
     public static final String CARD="Supper at six, or when you hear the bell.\n\n"
         +"Follow the cut rows toward the windows. Del cut them wide this year, so nobody need get lost, and if you do, stand still and listen for the bell.\n\n"
         +"Mind the corn. It holds on to you.\n\n"
-        +"Come round by the porch, not the back. There is always a plate.\n\n"
+        +"Come around by the porch, not the back. There is always a plate.\n\n"
         +"Wipe your boots.";
     public static ItemStack source(){return HouseWriting.book(CARD_TITLE,"Ida Marsh",pages(HouseWriting.WritingStyle.WILL,CARD));}
 
@@ -50,10 +50,10 @@ public final class MarshSupperTexts {
             text.append("It was an ordinary supper. Corinne kept getting up to look out at the porch light. ");
         }
         if(t.getBoolean("HeardRide")&&!partway){
-            text.append("Between courses she went out to look at the light again. When I came back to the table her chair was gone, not pushed in but taken away, and the places closed up round where it had been. Ida said, Her ride came. ");
+            text.append("Between courses she went out to look at the light again. When I came back to the table her chair was gone, not pushed in but taken away, and the places closed up around where it had been. Ida said, Her ride came. ");
             if(t.getBoolean("Doubted"))text.append("I had seen the drive. ");
         }
-        if(t.getBoolean("SawRound"))text.append("I had seen her go round the side of the house toward the back door, not down the steps. ");
+        if(t.getBoolean("SawRound"))text.append("I had seen her go around the side of the house toward the back door, not down the steps. ");
         if(t.getInt("TurnedBack")>0)text.append(t.getInt("TurnedBack")==1?"Ida turned me back from the kitchen door. Not in my kitchen, she said. ":"Ida turned me back from the kitchen door more than once. ");
         if(!t.getString("CoveredFor").isEmpty())text.append("I kept Ida talking about the farm while "+t.getString("CoveredFor")+" went through the kitchen door. ");
         if(t.getBoolean("SawKitchen")){

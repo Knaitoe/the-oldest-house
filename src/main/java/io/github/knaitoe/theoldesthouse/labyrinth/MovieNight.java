@@ -319,9 +319,9 @@ public final class MovieNight {
         if((missing&MovieNightCast.TEENS_BIT)!=0)text.append("The canoe by the screen came loose and turned in the dark with nobody in it. I never saw them get out.\n\n");
         if((missing&MovieNightCast.FRANK_BIT)!=0)text.append("Frank Pruitt's chair was on its side the next time I looked. He had gone to look along the water.\n\n");
         if((missing&MovieNightCast.JUNE_BIT)!=0)text.append("By the end there was nobody on the sand. The chairs still faced the screen.\n\n");
-        if(own.getBoolean("SharkSeen0502"))text.append("Out past the screen a fin came round the canoe, the way the one in the film had. Something went under the hull and lifted it. There are no sharks in a lake.\n\n");
+        if(own.getBoolean("SharkSeen0502"))text.append("Out past the screen a fin came around the canoe, the way the one in the film had. Something went under the hull and lifted it. There are no sharks in a lake.\n\n");
         if(own.getBoolean("Struck0502"))text.append("She caught me once, in the dark between bursts.\n\n");
-        if(own.getBoolean("MetDot0502"))text.append(missing!=0?"The woman in the ticket hut asked whether I had seen the Pruitts on my way across. I said I hadn't.\n\n":"The woman in the ticket hut said nobody walks round.\n\n");
+        if(own.getBoolean("MetDot0502"))text.append(missing!=0?"The woman in the ticket hut asked whether I had seen the Pruitts on my way across. I said I hadn't.\n\n":"The woman in the ticket hut said nobody walks around.\n\n");
         text.append("The pier was under my hands before the last burst. Behind me the film went on").append((missing&MovieNightCast.JUNE_BIT)!=0?" for nobody":"").append(". A boy on the screen asked if it was gone.");
         // 0.4.105: the night's turn, and its place in the lake's story: nobody she takes is drowned.
         if(own.getBoolean("Shallows0505"))text.append("\n\nRay knew me. He said every one of the boys from the shallows comes to the film once, and none of them stays to the end.");

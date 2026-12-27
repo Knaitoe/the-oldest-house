@@ -260,7 +260,7 @@ public final class FuseRooms {
         var place=place(p,pos);if(place==null)return false;
         var b=PuzzleRooms.base(p.server,place);var l=p.serverLevel();var kind=s.getValue(PowerBlock.KIND);
         if(kind.holder()||kind==CLIP){var own=own(l,p);if(!own.getBoolean("Told")){own.putBoolean("Told",true);save(l,p,own);
-            PuzzleRooms.say(p,"A fuse board: a holder for each circuit, each labelled in an old hand, and a spare clip"+(place==EARLY?"":" for each fuse")+". A fuse moves between them. It never leaves the board.");return true;}}
+            PuzzleRooms.say(p,"A fuse board: a holder for each circuit, each labeled in an old hand, and a spare clip"+(place==EARLY?"":" for each fuse")+". A fuse moves between them. It never leaves the board.");return true;}}
         var c=Circuit.of(kind);
         if(kind.holder()&&c!=null){fuse(p,l,b,place,pos,s,c);return true;}
         if(kind.cable()&&c!=null){PuzzleRooms.say(p,"A cable in clips along the wall, from the board's "+c.label+" holder to "+c.feeds+".");return true;}

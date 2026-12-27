@@ -172,8 +172,8 @@ BLOCKS = [
     ('wall', 'Painted Plaster'),
     ('wall_marked', 'Marked Plaster'),
     ('dado', 'Dado'),
-    ('panel', 'Panelling'),
-    ('panel_low', 'Panelling with Skirting'),
+    ('panel', 'Paneling'),
+    ('panel_low', 'Paneling with Baseboard'),
     ('ceiling', 'Ceiling Tiles'),
 ]
 

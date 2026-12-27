@@ -352,7 +352,7 @@ public final class SphinxStair {
                 HouseInternalTeleport.translate(p,0,b.getY()+ARRIVE.getY()-p.getY(),b.getZ()+ARRIVE.getZ()+.5-p.getZ());p.fallDistance=0;
                 if(!r.getBoolean("Solved")){r.putBoolean("Solved",true);room(l,r);set(l,b,JIB,Blocks.AIR.defaultBlockState());set(l,b,JIB.above(),Blocks.AIR.defaultBlockState());
                     l.playSound(null,b.offset(JIB),PuzzleRegistry.SPHINX_SCRAPE.get(),SoundSource.BLOCKS,.8F,.6F);}
-                PuzzleRooms.say(p,"The stair goes down and round, and you come up onto the landing. Below you, through the grating, is the gallery.");
+                PuzzleRooms.say(p,"The stair goes down and around, and you come up onto the landing. Below you, through the grating, is the gallery.");
                 continue;
             }
             int forced=provoked(l);

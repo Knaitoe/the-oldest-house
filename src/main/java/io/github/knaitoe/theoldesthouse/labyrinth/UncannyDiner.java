@@ -60,7 +60,7 @@ public final class UncannyDiner {
     public static void talk(ServerPlayer p,LiteraryActor a,BlockPos b,CompoundTag own){
         if(b==null)return;var fake=UncannyStories.actor(p,own,"CastFake");
         if(fake!=null&&fake.phase()>=2){own.putBoolean("AskedRota",true);
-            if(own.getBoolean("MealServed")){own.putBoolean("Refused",true);serve(p,b,"Leave it on the table. Staff door's beside the till.",true);}
+            if(own.getBoolean("MealServed")){own.putBoolean("Refused",true);serve(p,b,"Leave it on the table. Staff door's beside the register.",true);}
             else serve(p,b,"Keep your coffee. I'll see to the table.",true);return;
         }
         if(own.getBoolean("DinerHosted127")){serve(p,b,"I'll be right with you.",true);return;}

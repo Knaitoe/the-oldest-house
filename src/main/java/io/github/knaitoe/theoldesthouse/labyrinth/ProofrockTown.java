@@ -514,7 +514,7 @@ public final class ProofrockTown {
     }
     static net.minecraft.world.item.ItemStack note(){return HouseWriting.book("At the waterline","An explorer",HouseWriting.WritingStyle.PLAIN,List.of(
         "Proofrock is on the bank. The older town is under Indian Lake.\n\nThe high school is at the top of Main Street, on the left, by the water.",
-        "Three damp essays were left in the teachers' desks. Dry them in the furnace on the beach; the fuel is beside it.\n\nWhen all three are dry, leave and come back.",
+        "Three damp essays were left in the teachers' desks. Dry them in the furnace on the beach; the fuel is beside it.",
         "She does not like the grass. She is not stopped by the water, only by whoever stays under it.\n\nShe waits where it is dark."));}
 
     // ------------------------------------------------------------------------------------------------ small helpers
