@@ -65,7 +65,8 @@ public final class ClassicsTests {
             for(int x=-r.half();x<=r.half();x++)for(int y=0;y<=6;y++){
                 if(Math.abs(x)<=1&&y<=3)continue; // the doorway and its frame
                 var is=at.apply(new BlockPos(x,y,r.wall()));var ought=y==0?r.foot():y==6?r.boards():r.paper();
-                if(!is.is(ought))wrong.add(name+": "+(y==0?"the wainscot":y==6?"the cornice":"the paper")+" does not run along the whole wall round the door");
+                // 0.4.845: asked for by what it shows the room; the nursery's landing has walls of its own on the other side.
+                if(!DrawnShapes.face(is,Direction.NORTH).equals(DrawnShapes.face(ought.defaultBlockState(),Direction.NORTH)))wrong.add(name+": "+(y==0?"the wainscot":y==6?"the cornice":"the paper")+" does not run along the whole wall around the door");
             }
             for(int z:new int[]{r.wall(),0})if(!at.apply(new BlockPos(0,-1,z)).is(r.boards()))wrong.add(name+": the doorstep at z "+z+" is "+at.apply(new BlockPos(0,-1,z)).getBlock());
             for(int x:new int[]{-4,4})for(int z=r.wall()+1;z<=-1;z++)if(!at.apply(new BlockPos(x,0,z)).is(r.foot()))wrong.add(name+": the landing's wainscot has gaps");

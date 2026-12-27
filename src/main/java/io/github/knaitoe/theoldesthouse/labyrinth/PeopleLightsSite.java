@@ -248,7 +248,7 @@ public final class PeopleLightsSite {
         box(l,b,10,-1,-9,13,2,-9,air);box(l,b,10,-2,-9,13,-2,-9,mat("concrete"));box(l,b,10,3,-13,13,3,-10,fit(GARAGE_DOOR,Direction.SOUTH,2));set(l,b,12,3,-14,fit(SHOP_LIGHT,Direction.NORTH,1));
         set(l,b,14,-1,-12,fit(WORKBENCH,Direction.WEST));set(l,b,14,-1,-13,fit(WORKBENCH,Direction.WEST));
         set(l,b,14,-1,-15,fit(SHELF,Direction.WEST));set(l,b,14,-1,-16,fit(SHELF,Direction.WEST));
-        set(l,b,13,-1,-20,fit(WATER_HEATER,Direction.NORTH));set(l,b,MAINTENANCE.get(1),fit(SUMP,Direction.NORTH));
+        set(l,b,13,-1,-20,fit(WATER_HEATER,Direction.SOUTH));set(l,b,MAINTENANCE.get(1),fit(SUMP,Direction.NORTH));
         set(l,b,9,-1,-12,fit(BOXES,Direction.EAST,0));set(l,b,9,-1,-13,fit(BOXES,Direction.EAST,1));
         box(l,b,WAY_X-1,-1,WAY_Z,WAY_X+1,2,WAY_Z,siding);
         // 0.4.839: spruce grown up round the lot, thick enough to hide where the night begins, its line and its top never straight (it had stood

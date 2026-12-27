@@ -12,6 +12,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.gametest.*;
@@ -581,4 +582,52 @@ public final class SecondPersonTests {
             .thenSucceed();
     }
     @AfterBatch(batch="second_street") public static void streetDone(ServerLevel l){close();}
+
+    /**
+     * 0.4.845: the wall at the back of the passage is Iris's: whoever knocks on it in the autumn is answered, and she comes across the landing and says so; in the
+     * winter nobody knocks back. It had been looked for a block nearer, over the passage's own floor, so that only the post between the passage and the hall had counted, which counts as before.
+     */
+    @GameTest(template="empty",batch="second_iris",timeoutTicks=3000)
+    public static void irisAnswersAKnockOnTheWallBehindThePassage(GameTestHelper h){
+        var f=fixture(h);var p=f.player("flat_iris",P);var b=f.base(P);var l=f.level(P);var heard=new java.util.ArrayList<String>();
+        resident(h,f,p)
+            .thenExecute(()->{f.source(p,P);
+                // A flat built before 0.4.845 has bare brick there, and nothing beside the cupboard's door. It has two rounds of its own first.
+                var now=new java.util.LinkedHashMap<BlockPos,net.minecraft.world.level.block.state.BlockState>();
+                for(int y=UP;y<=UP+2;y++){for(int x=-7;x<=2;x++)now.put(b.offset(x,y,-31),SecondPersonRegistry.material("brick").defaultBlockState());now.put(b.offset(-6,y,-30),Blocks.AIR.defaultBlockState());}
+                now.replaceAll((at,before)->{var s=l.getBlockState(at);l.setBlock(at,before,2|16);return s;});
+                for(boolean older:new boolean[]{true,false})for(boolean winter:new boolean[]{true,false}){if(!older&&winter)now.forEach((at,s)->l.setBlock(at,s,2|16));for(int x=older?-6:-5;x<=2;x++){
+                    var own=own(f,p);own.putInt("Season",winter?SecondPerson.WINTER:SecondPerson.AUTUMN);own.putInt("Step",winter?SecondPerson.WINTER_DONE:SecondPerson.AUTUMN_DONE);
+                    own.putInt("T",0);own.putInt("Sub",0);own.putInt("SubT",0);own.remove("IrisKnocked");own.remove("KnockedWinter");save(f,p,own);
+                    at(f,p,x+.5,UP,-28.5);var eye=p.getEyePosition();
+                    var hit=l.clip(new net.minecraft.world.level.ClipContext(eye,eye.add(0,0,-4),net.minecraft.world.level.ClipContext.Block.OUTLINE,net.minecraft.world.level.ClipContext.Fluid.NONE,p));
+                    var rel=hit.getBlockPos().subtract(b);
+                    h.assertTrue(click(f,p,rel,hit.getDirection())&&own(f,p).getBoolean(winter?"KnockedWinter":"IrisKnocked"),"the wall before somebody at x "+x+" in the passage is Iris's: they knocked at "+rel.toShortString()+(winter?" in the winter":" in the autumn")+(older?", in an older flat":""));}}})
+            .thenWaitUntil(()->{heard.addAll(NativeTestPlayers.messages(p));h.assertTrue(heard.stream().anyMatch(t->t.contains("Somebody knocks back")),"she knocks back: "+heard);})
+            .thenWaitUntil(()->h.assertTrue(own(f,p).getBoolean("IrisTold"),"at the end of the autumn she comes across the landing and says so"))
+            .thenExecute(()->h.assertTrue(account(f,p).contains("she knocked back, and later she told them"),"the account has both: "+account(f,p)))
+            .thenSucceed();
+    }
+    @AfterBatch(batch="second_iris") public static void irisDone(ServerLevel l){close();}
+
+    /**
+     * 0.4.845: a wall between two rooms is a block of both their papers now, and a knock on it is a knock from either side. And the airing cupboard is a cupboard: its
+     * door had stood by itself in the passage, with a gap beside it and another over it.
+     */
+    @GameTest(template="empty",timeoutTicks=2400,batch="second_walls")
+    public static void aKnockOnAnyWallBetweenTwoRoomsIsHeard(GameTestHelper h){
+        var f=fixture(h);var p=f.player("flat_walls",P);var b=f.base(P);var l=f.level(P);
+        resident(h,f,p).thenExecute(()->{f.source(p,P);
+            for(var at:List.of(new BlockPos(-6,UP,-30),new BlockPos(-6,UP+1,-30),new BlockPos(-6,UP+2,-30),new BlockPos(-6,UP+2,-29)))h.assertTrue(l.getBlockState(b.offset(at)).isSolidRender(l,b.offset(at)),"the airing cupboard is walled in at "+at.toShortString()+": "+l.getBlockState(b.offset(at)));
+            record Knock(String from,double x,double z,Direction to){}
+            for(var k:List.of(new Knock("the hall, on the kitchen's wall",1.5,-20.5,Direction.WEST),new Knock("the kitchen, on the hall's wall",-1.5,-20.5,Direction.EAST),
+                new Knock("the kitchen, on the bedroom's wall",-6.5,-22.5,Direction.NORTH),new Knock("the bedroom, on the bathroom's wall",-4.5,-26.5,Direction.EAST),
+                new Knock("the bathroom, on the passage's wall",-2.5,-25.5,Direction.NORTH),new Knock("the passage, on the bathroom's wall",-2.5,-29.4,Direction.SOUTH))){
+                at(f,p,k.x(),UP,k.z());var eye=p.getEyePosition();var away=net.minecraft.world.phys.Vec3.atLowerCornerOf(k.to().getNormal());
+                var hit=l.clip(new net.minecraft.world.level.ClipContext(eye,eye.add(away.scale(4)),net.minecraft.world.level.ClipContext.Block.OUTLINE,net.minecraft.world.level.ClipContext.Fluid.NONE,p));
+                var rel=hit.getBlockPos().subtract(b);int before=own(f,p).getInt("Habit_knock");
+                h.assertTrue(click(f,p,rel,hit.getDirection())&&own(f,p).getInt("Habit_knock")==before+1,"a knock from "+k.from()+", at "+rel.toShortString()+", on "+l.getBlockState(hit.getBlockPos()));}})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="second_walls") public static void wallsDone(ServerLevel l){close();}
 }

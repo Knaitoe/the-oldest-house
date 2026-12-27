@@ -25,8 +25,8 @@ import static io.github.knaitoe.theoldesthouse.labyrinth.SecondPersonBlock.Kind.
  * (5,5,-31). The flat is the first floor (standing height 5), double-skinned (brick outside, paper or tile within), its rooms inside
  * x -7 to 2 and z -14 to -30: the sitting room across the front (z -14 to -19) with the street window; the hall up the east side (x 1, 2)
  * with the coat hook and the hall glass; the kitchen (x -7 to -1, z -21 to -23) with its window west; the bathroom (x -3 to -1, z -25 to
- * -27) off the hall and the bedroom (x -7 to -5, z -25 to -27) off the back passage (z -29); the airing cupboard at the passage's west
- * end, its tank set into the back wall, which is also the thin wall to Iris's flat behind.
+ * -27) off the hall and the bedroom (x -7 to -5, z -25 to -27) off the back passage (z -29 and -30); the airing cupboard at the passage's
+ * west end, and its tank. The passage's back wall is also the thin wall to Iris's flat behind.
  */
 public final class SecondPersonSite {
     private SecondPersonSite(){}
@@ -83,8 +83,10 @@ public final class SecondPersonSite {
     public static boolean onStreet(Vec3 r){return r.z<-.2&&r.z>-11.8&&r.y<3;}
     /** The bedroom doorway, where a reader standing is "in the doorway". */
     public static boolean inBedroomDoorway(Vec3 r){return Math.abs(r.x-(BED_DOOR.getX()+.5))<.9&&r.z>=-29.5&&r.z<-26.5&&r.y>=UP-.5&&r.y<UP+3;}
-    /** The thin wall to Iris's flat: the passage's back wall. */
-    public static boolean irisWall(BlockPos rel){return rel.getZ()==-30&&rel.getX()>=-5&&rel.getX()<=2&&rel.getY()>=UP&&rel.getY()<=UP+2;}
+    /** The thin wall to Iris's flat: the back wall of the passage and the hall. 0.4.845: where it stands; it had been looked for a block before that, and so only at the post between the two. */
+    public static boolean irisWall(BlockPos rel){return (rel.getZ()==-31&&rel.getX()>=-6&&rel.getX()<=2||rel.getZ()==-30&&rel.getX()==0)&&rel.getY()>=UP&&rel.getY()<=UP+2;}
+    /** What the flat's walls are made of. */
+    static boolean wall(BlockState s){return s.getBlock() instanceof LinedWallBlock||List.of("paper","kitchen","tile","brick","party").stream().anyMatch(name->s.is(SecondPersonRegistry.material(name)));}
     /** By the front door, where a thing set down cannot be missed on the way out (the mat and the floor round it). */
     public static boolean byTheDoor(BlockPos rel){return rel.getX()>=1&&rel.getX()<=2&&rel.getZ()<=-26&&rel.getZ()>=-28&&rel.getY()==UP;}
 
@@ -106,6 +108,7 @@ public final class SecondPersonSite {
     /** A window through both skins: the pane in the outer brick, the inner skin's cell open behind it. */
     static void window(ServerLevel l,BlockPos b,int x,int y,int z,Direction out){var outer=new BlockPos(x,y,z).relative(out);set(l,b,outer,Blocks.GLASS_PANE.defaultBlockState());set(l,b,x,y,z,Blocks.AIR.defaultBlockState());}
 
+    private static PartyWalls.Room flat(int x0,int z0,int x1,int z1,BlockState paper){return PartyWalls.room(x0,UP,z0,x1,UP+2,z1,paper);}
     public static void build(ServerLevel l,BlockPos b){
         var air=Blocks.AIR.defaultBlockState();var brick=mat("brick");var paper=mat("paper");var stone=Blocks.STONE.defaultBlockState();
         // The ground and the open sky; stone under everything.
@@ -125,8 +128,8 @@ public final class SecondPersonSite {
         set(l,b,STOP,fit(SecondPersonBlock.Kind.STOP,Direction.SOUTH,0));for(int x=9;x<=11;x++)set(l,b,x,0,-10,Blocks.SPRUCE_SLAB.defaultBlockState());
         // The building: brick all round, the flat's inner skins, its rooms, the launderette below and the stair hall.
         box(l,b,-9,-1,-31,8,9,-12,brick);box(l,b,-8,0,-30,2,8,-13,paper);
-        // The launderette: dark, its machines along the back, a bench, the shopfront and its fascia; a ceiling under the flat's floor.
-        box(l,b,-8,0,-20,2,2,-13,air);box(l,b,-8,-1,-20,2,-1,-13,mat("launderette"));box(l,b,-8,3,-20,2,3,-13,mat("ceiling"));
+        // The launderette: dark, its machines along the back, a bench, the shopfront and its fascia; a ceiling under the flat's floor. 0.4.845: brick behind the machines, and beside the stair; the flat's paper had come down to both.
+        box(l,b,-8,0,-20,2,2,-13,air);box(l,b,-8,0,-21,2,2,-21,brick);box(l,b,-8,-1,-20,2,-1,-13,mat("launderette"));box(l,b,-8,3,-20,2,3,-13,mat("ceiling"));
         for(int x=-7;x<=1;x++)set(l,b,x,0,-20,furniture(HouseholdFurnitureBlock.Kind.WASHING_MACHINE,Direction.SOUTH));
         for(int x=-6;x<=-3;x++)set(l,b,x,0,-15,Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.NORTH));
         box(l,b,-8,0,-12,2,0,-12,mat("shopfront"));box(l,b,-7,1,-12,0,2,-12,Blocks.GLASS_PANE.defaultBlockState());box(l,b,-8,3,-12,2,3,-12,mat("shopfront"));
@@ -136,12 +139,13 @@ public final class SecondPersonSite {
         box(l,b,4,0,-30,7,8,-13,air);box(l,b,4,-1,-30,7,-1,-13,Blocks.SPRUCE_PLANKS.defaultBlockState());
         door(l,b,STREET_DOOR,Blocks.SPRUCE_DOOR,Direction.SOUTH,false);LabyrinthBuilder.sill(l,b.offset(STREET_DOOR),Direction.NORTH);set(l,b,5,2,-12,Blocks.GLASS_PANE.defaultBlockState());
         for(int i=0;i<5;i++){int z=-16-i;for(int x=4;x<=5;x++){set(l,b,x,i,z,Blocks.OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.NORTH));for(int u=0;u<i;u++)set(l,b,x,u,z,Blocks.SPRUCE_PLANKS.defaultBlockState());}}
-        box(l,b,6,0,-20,7,3,-16,paper);box(l,b,4,0,-30,5,3,-21,paper);box(l,b,6,0,-30,7,3,-21,paper);
+        box(l,b,6,0,-20,7,3,-16,brick);box(l,b,4,0,-30,5,3,-21,paper);box(l,b,6,0,-30,7,3,-21,paper);
         box(l,b,4,UP-1,-30,5,UP-1,-21,Blocks.SPRUCE_PLANKS.defaultBlockState());box(l,b,6,UP-1,-30,7,UP-1,-16,Blocks.SPRUCE_PLANKS.defaultBlockState());
         for(int z=-19;z<=-16;z++)set(l,b,6,UP,z,Blocks.SPRUCE_FENCE.defaultBlockState());set(l,b,7,UP,-16,Blocks.SPRUCE_FENCE.defaultBlockState());
         set(l,b,5,8,-25,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
         // 0.4.839: the wall the flat shares with the stair is papered on the flat's side; that had been bare brick from end to end. Before its door, which hangs in it.
-        box(l,b,3,UP,-30,3,UP+2,-14,mat("party"));
+        // 0.4.845: around the door it is papered with the other walls, further down; the hall looked at brick in the doorway.
+        box(l,b,3,UP,-30,3,UP+2,-14,mat("party"));box(l,b,3,UP,-28,3,UP+2,-26,brick);
         door(l,b,FLAT_DOOR,Blocks.SPRUCE_DOOR,Direction.WEST,false);door(l,b,IRIS_DOOR,Blocks.DARK_OAK_DOOR,Direction.SOUTH,false);
         LabyrinthBuilder.sill(l,b.offset(FLAT_DOOR),Direction.EAST);LabyrinthBuilder.sill(l,b.offset(IRIS_DOOR),Direction.SOUTH);
         // The flat: carpet over its floor (lino in the kitchen and bathroom), the artex ceiling, a flat roof behind the parapet.
@@ -151,8 +155,8 @@ public final class SecondPersonSite {
         box(l,b,4,9,-30,7,9,-13,mat("ceiling"));box(l,b,4,10,-30,7,10,-13,mat("road"));
         // Its walls: the sitting room's back (doorway at the hall), the hall's west wall, the kitchen's north wall, the rooms' north wall, the bedroom/bathroom partition.
         box(l,b,-7,UP,-20,0,UP+2,-20,paper);box(l,b,0,UP,-30,0,UP+2,-21,paper);box(l,b,-7,UP,-24,-1,UP+2,-24,paper);box(l,b,-7,UP,-28,-1,UP+2,-28,paper);box(l,b,-4,UP,-27,-4,UP+2,-25,paper);
-        // The back passage and the hall's end open into each other; the passage's back wall is the inner skin.
-        box(l,b,0,UP,-29,0,UP+1,-29,air);
+        // The back passage and the hall's end open into each other. 0.4.845: the airing cupboard is walled in beside its door and over it; the door had stood by itself in the passage.
+        box(l,b,0,UP,-29,0,UP+1,-29,air);box(l,b,-6,UP,-30,-6,UP+2,-30,paper);set(l,b,-6,UP+2,-29,paper);
         // Doors: the kitchen's and the bathroom's off the hall, the bedroom's off the passage, the airing cupboard's at the passage's end.
         door(l,b,KITCHEN_DOOR,Blocks.OAK_DOOR,Direction.EAST,false);door(l,b,BATH_DOOR,Blocks.OAK_DOOR,Direction.EAST,false);door(l,b,BED_DOOR,Blocks.OAK_DOOR,Direction.NORTH,false);door(l,b,CUPBOARD_DOOR,Blocks.OAK_DOOR,Direction.EAST,false);
         // Windows: the street window, the kitchen's and the bedroom's to the west.
@@ -166,7 +170,7 @@ public final class SecondPersonSite {
         // The hall: the mat inside the door, its light; 0.4.369, a table by the kitchen door and a chair against the wall.
         set(l,b,1,UP+2,-24,light());set(l,b,HALL_TABLE,read(HouseReadPropBlock.Part.SIDE_TABLE,Direction.WEST));set(l,b,HALL_CHAIR,furniture(HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.WEST));
         // The kitchen: tiles, lino, the table for two under its window, the counters with the sink and its tap, the fridge, cupboards over, the light.
-        box(l,b,-7,UP-1,-23,-1,UP-1,-21,mat("lino"));box(l,b,-8,UP,-23,-8,UP+2,-21,mat("kitchen"));box(l,b,-7,UP,-24,-1,UP+2,-24,mat("kitchen"));
+        box(l,b,-7,UP-1,-23,-1,UP-1,-21,mat("lino"));box(l,b,-8,UP,-23,-8,UP+3,-21,mat("kitchen"));box(l,b,-7,UP,-24,-1,UP+2,-24,mat("kitchen"));
         window(l,b,-8,UP+1,-22,Direction.WEST);window(l,b,-8,UP+2,-22,Direction.WEST);
         set(l,b,TABLE,furniture(HouseholdFurnitureBlock.Kind.FORMICA_TABLE,Direction.NORTH));set(l,b,RESIDENT_CHAIR,furniture(HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.EAST));set(l,b,GUEST_CHAIR,furniture(HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.WEST));
         set(l,b,-4,UP,-23,tract(TractHouseBlock.Kind.COUNTER,Direction.SOUTH));set(l,b,SINK,tract(TractHouseBlock.Kind.COUNTER_SINK,Direction.SOUTH));set(l,b,-2,UP,-23,tract(TractHouseBlock.Kind.COUNTER,Direction.SOUTH));
@@ -174,6 +178,9 @@ public final class SecondPersonSite {
         set(l,b,-4,UP+2,-23,tract(TractHouseBlock.Kind.WALL_CABINET,Direction.SOUTH));set(l,b,-2,UP+2,-23,tract(TractHouseBlock.Kind.WALL_CABINET,Direction.SOUTH));set(l,b,-4,UP+2,-21,light());
         // The bathroom: tiles, lino, the tub along the west wall, the toilet, the basin and the cupboard beside it under the mirror cabinet, the light.
         box(l,b,-3,UP-1,-27,-1,UP-1,-25,mat("lino"));box(l,b,-4,UP,-27,-4,UP+2,-25,mat("tile"));box(l,b,-3,UP,-28,-1,UP+2,-28,mat("tile"));
+        // 0.4.845: each side of a wall between two rooms in its own room's: paper in the sitting room, the hall, the bedroom and the passage, the kitchen's and the bathroom's tiles in theirs. The wall behind the passage and the hall is
+        // the building's own and had been its bare brick on this side too.
+        PartyWalls.paper(l,b,List.of(flat(-7,-19,2,-14,paper),flat(1,-30,2,-20,paper),flat(-7,-23,-1,-21,mat("kitchen")),flat(-3,-27,-1,-25,mat("tile")),flat(-7,-27,-5,-25,paper),flat(-7,-30,0,-29,paper)),mat("brick"));
         set(l,b,TUB,read(HouseReadPropBlock.Part.TUB_FOOT,Direction.EAST));set(l,b,TUB.north(),read(HouseReadPropBlock.Part.TUB_HEAD,Direction.EAST));
         set(l,b,-3,UP,-27,read(HouseReadPropBlock.Part.TOILET,Direction.EAST));set(l,b,BASIN,read(HouseReadPropBlock.Part.SINK,Direction.SOUTH));set(l,b,-1,UP,-27,read(HouseReadPropBlock.Part.VANITY,Direction.SOUTH));
         set(l,b,MIRROR,fit(SecondPersonBlock.Kind.MIRROR,Direction.SOUTH,0));set(l,b,-2,UP+2,-26,light());

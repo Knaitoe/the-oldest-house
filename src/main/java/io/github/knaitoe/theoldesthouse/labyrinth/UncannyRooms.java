@@ -98,6 +98,10 @@ public final class UncannyRooms {
         for(int z:new int[]{-10,-18,-25})furnishing(l,b,-7,3,z,UncannyFurnitureBlock.Kind.SCONCE,Direction.EAST);
         furnishing(l,b,10,0,-10,UncannyFurnitureBlock.Kind.WORKBENCH,Direction.SOUTH);fit(l,b,new BlockPos(11,0,-12),BOX,Direction.SOUTH);
         lamp(l,b,10,2,-10);
+        // 0.4.845: parlor paper is for the rooms. From the tunnel to its door, and from the passage dug along its side, the house is plain dark boards.
+        var paper=material("parlor_paper").defaultBlockState();var wood=material("dark_wood").defaultBlockState();
+        PartyWalls.paper(l,b,List.of(PartyWalls.room(-7,0,-14,7,4,-8,wood,paper,paper),PartyWalls.room(-7,0,-27,7,4,-16,wood,paper,paper),PartyWalls.room(9,0,-13,11,2,-9,paper),
+            PartyWalls.room(9,0,-24,10,2,-14,wood),PartyWalls.room(-1,0,-6,1,2,-1,wood)));
         // Behind the removable painted rear opening there is only earth.
         box(l,b,-3,0,-30,3,4,-30,Blocks.DIRT);
     }
@@ -221,6 +225,9 @@ public final class UncannyRooms {
         furnishing(l,b,2,0,TunnelPassage.WALL+2,UncannyFurnitureBlock.Kind.BIN,Direction.WEST);
         TunnelPassage.fresh(l,b);
     }
+    private static PartyWalls.Room upstairs(int x0,int z0,int x1,int z1,Block wainscot,Block paper){
+        var above=paper.defaultBlockState();return PartyWalls.room(x0,5,z0,x1,9,z1,wainscot.defaultBlockState(),above,above);
+    }
     private static void bedroom(ServerLevel l,BlockPos b){
         // 0.4.201 (owner: "cctv needs retexturing, a reconstruction of its environment"): a family's upstairs. A landing at the
         // top of the stair; the child's room to the west, open to the landing where the stair arrives; a hall down the middle
@@ -255,6 +262,8 @@ public final class UncannyRooms {
         box(l,b,-8,4,-11,-4,4,-9,material("home_floor"));
         door(l,b,new BlockPos(-3,5,-16),Direction.WEST,true);door(l,b,PARENTS_DOOR,Direction.EAST,true);
         box(l,b,5,5,-5,5,6,-5,Blocks.AIR);door(l,b,new BlockPos(4,5,-5),Direction.WEST,false);
+        // 0.4.845: the walls between two rooms in each room's own paper; the child's room and the parents' had the hall's cream on the hall's side of them.
+        PartyWalls.paper(l,b,List.of(upstairs(-8,-28,-4,-12,wainscot,child),upstairs(5,-28,8,-11,wainscot,parents),upstairs(-2,-28,3,-11,wainscot,hall),upstairs(-8,-10,3,-2,wainscot,hall)));
         for(int z=-4;z>=-9;z--)state(l,b,new BlockPos(-5,5,z),Blocks.SPRUCE_FENCE.defaultBlockState().setValue(FenceBlock.NORTH,z>-9).setValue(FenceBlock.SOUTH,z<-4));
         for(int x=-8;x<=-5;x++)state(l,b,new BlockPos(x,5,-3),Blocks.SPRUCE_FENCE.defaultBlockState().setValue(FenceBlock.EAST,x<-5).setValue(FenceBlock.WEST,x>-8));
         // The landing: a sideboard with a lamp, a fern and the family's photograph over it; the linen press by the stair.
@@ -333,7 +342,7 @@ public final class UncannyRooms {
         box(l,b,-8,-7,-30,8,-1,-1,Blocks.STONE);
         room(l,b,-8,8,-30,-1,0,4,material("cellar_plaster"),Blocks.SPRUCE_PLANKS);
         box(l,b,-8,4,-30,8,4,-1,Blocks.DARK_OAK_PLANKS);
-        for(int z:new int[]{-10,-20})box(l,b,-7,3,z,7,3,z,Blocks.STRIPPED_DARK_OAK_LOG);
+        for(int z:new int[]{-10,-20})for(int x=-7;x<=7;x++)state(l,b,new BlockPos(x,3,z),Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS,Direction.Axis.X));
         door(l,b,new BlockPos(0,0,-1),Direction.SOUTH,true);
         // Sitting room, kitchen and the rear bedroom read as an ordinary occupied home.
         furnishing(l,b,-6,0,-5,UncannyFurnitureBlock.Kind.SOFA_LEFT,Direction.EAST);
@@ -401,7 +410,7 @@ public final class UncannyRooms {
         box(l,b,5,-1,-10,8,-1,-1,Blocks.DARK_OAK_PLANKS);box(l,b,5,4,-10,7,4,-1,material("lobby_wall"));
         box(l,b,8,0,-10,8,4,-1,material("lobby_wall"));box(l,b,5,0,-10,7,4,-10,material("lobby_wall"));
         door(l,b,HINGED,Direction.WEST,false);box(l,b,4,0,-2,7,3,0,material("lobby_wall"));
-        furnishing(l,b,6,0,-3,UncannyFurnitureBlock.Kind.SIDEBOARD,Direction.SOUTH);
+        furnishing(l,b,6,0,-3,UncannyFurnitureBlock.Kind.SIDEBOARD,Direction.NORTH);
         for(int z=-5;z>=-7;z--)furnishing(l,b,-3,0,z,UncannyFurnitureBlock.Kind.LOBBY_BENCH,Direction.EAST);
         furnishing(l,b,-3,1,-11,UncannyFurnitureBlock.Kind.MAILBOX,Direction.EAST);
         furnishing(l,b,-3,2,-11,UncannyFurnitureBlock.Kind.MAILBOX,Direction.EAST);

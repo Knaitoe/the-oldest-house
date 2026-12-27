@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_bedroom_foot_a",
+        "weight": 18
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_bedroom_foot_b"
+      }
+    ]
+  }
+}

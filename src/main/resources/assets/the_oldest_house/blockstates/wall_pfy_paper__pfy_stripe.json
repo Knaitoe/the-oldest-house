@@ -1,0 +1,74 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "the_oldest_house:block/party_wall/pfy_paper_face_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "the_oldest_house:block/party_wall/pfy_paper_face_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "the_oldest_house:block/party_wall/pfy_paper_face_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "the_oldest_house:block/party_wall/pfy_paper_face_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "the_oldest_house:block/party_wall/pfy_stripe_back_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "the_oldest_house:block/party_wall/pfy_stripe_back_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "the_oldest_house:block/party_wall/pfy_stripe_back_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "the_oldest_house:block/party_wall/pfy_stripe_back_0",
+        "y": 270
+      }
+    }
+  ]
+}

@@ -108,6 +108,12 @@ public final class NotYetSite {
     public static void build(ServerLevel l,BlockPos b){
         box(l,b,WEST,BOTTOM,NORTH,EAST,TOP,0,kept("casing"));
         passage(l,b);shaft(l,b);ward(l,b);window(l,b);mending(l,b);longRoom(l,b);far(l,b);
+        // 0.4.845: the clinic's paint and dado end where the casing begins. The passage in and the room past the far door had each had a painted wall in the steel.
+        var steel=kept("casing");
+        PartyWalls.paper(l,b,List.of(PartyWalls.room(-PASS_HALF,0,WARD_S+2,PASS_HALF,PASS_HIGH,-1,steel),PartyWalls.room(-2,0,ONWARD.getZ()+1,2,3,FAR_DOOR.getZ()-1,steel),
+            PartyWalls.room(-WARD_HALF,0,WARD_N,WARD_HALF,WARD_HIGH,WARD_S,mat("dado"),mat("wall"),mat("wall")),PartyWalls.room(-WARD_HALF,0,LONG_N,WARD_HALF,LONG_HIGH,LONG_S,mat("dado"),mat("wall"),mat("wall"))));
+        // The far door slides in the middle of its wall, and each room sees half of what lines the doorway: it has a steel frame.
+        for(int y=0;y<=2;y++)for(int x=-1;x<=1;x++)if(x==0==(y==2))set(l,b,x,y,FAR_DOOR.getZ(),PartyWalls.lined(steel,mat(y==0?"dado":"wall"),Direction.NORTH));
         // 0.4.836: the ward's tile goes on through its two doorways and up to the far door.
         LabyrinthBuilder.sill(l,b.offset(-1,0,WARD_S+1),b.offset(1,0,WARD_S+1),Direction.NORTH);
         LabyrinthBuilder.sill(l,b.offset(-2,0,WARD_N-1),b.offset(2,0,WARD_N-1),Direction.NORTH);

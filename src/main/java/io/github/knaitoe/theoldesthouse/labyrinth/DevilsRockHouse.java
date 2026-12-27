@@ -120,7 +120,7 @@ public final class DevilsRockHouse {
         // Tommy's walls are blue and Kate's are the colour she chose, on their own side of each wall.
         BlockState blue = Blocks.LIGHT_BLUE_TERRACOTTA.defaultBlockState(), pink = Blocks.PINK_TERRACOTTA.defaultBlockState();
         fill(l, b, -13, 0, -29, -13, 3, -21, blue);fill(l, b, -3, 0, -29, -3, 3, -21, blue);fill(l, b, -12, 0, -20, -4, 3, -20, blue);fill(l, b, -12, 0, -30, -4, 3, -30, blue);
-        fill(l, b, 13, 0, -23, 13, 3, -21, pink);fill(l, b, 3, 0, -23, 3, 3, -21, pink);fill(l, b, 4, 0, -20, 12, 3, -20, pink);fill(l, b, 4, 0, -24, 12, 3, -24, pink);
+        fill(l, b, 13, 0, -23, 13, 3, -21, pink);fill(l, b, 3, 0, -23, 3, 3, -21, pink);fill(l, b, 4, 0, -20, 13, 3, -20, pink);fill(l, b, 4, 0, -24, 12, 3, -24, pink);
         // Carpet in the bedrooms.
         fill(l, b, -12, -1, -29, -4, -1, -21, Blocks.BLUE_WOOL.defaultBlockState());
         fill(l, b, 4, -1, -29, 12, -1, -26, Blocks.LIGHT_GRAY_WOOL.defaultBlockState());
@@ -219,8 +219,8 @@ public final class DevilsRockHouse {
     private static void dr(ServerLevel l, BlockPos b, int x, int y, int z, VignetteDetailBlock.Kind k, Direction f) { set(l, b, x, y, z, VignetteDetailBlock.state(k, f)); }
     private static void doorway(ServerLevel l, BlockPos b, int x, int z) { set(l, b, x, 0, z, Blocks.AIR);set(l, b, x, 1, z, Blocks.AIR); }
     private static void window(ServerLevel l, BlockPos b, int x, int z, int ix, int iz, Direction.Axis along) {
+        // 0.4.845: the wall goes on beneath. A sill half a block thick had hung there, and under it the siding of the house's outside showed in the room.
         for (int y = 1; y <= 2; y++) { set(l, b, x, y, z, pane(along));set(l, b, ix, y, iz, Blocks.AIR); }
-        set(l, b, ix, 0, iz, Blocks.SMOOTH_QUARTZ_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
     }
 
     /** A low slab gable, ridge running front to back; the gables filled in with siding. */

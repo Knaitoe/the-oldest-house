@@ -91,13 +91,14 @@ public final class DomesticLives {
             case "family"->{
                 wallX(e,h,-14,-25,-15,-22,-18);wallZ(e,h,-20,-19,-15);
                 for(int i=0;i<3;i++)bed(e,-19+i*2,-24,new Block[]{Blocks.ORANGE_BED,Blocks.LIGHT_BLUE_BED,Blocks.PURPLE_BED}[i]);
-                fit(e,-18,0,-21,UncannyFurnitureBlock.Kind.WARDROBE);interior(e,-16,0,-21,VignetteInteriorBlock.Kind.TOY_CUPBOARD,Direction.SOUTH);
+                fit(e,-18,0,-21,UncannyFurnitureBlock.Kind.WARDROBE);interior(e,-16,0,-21,VignetteInteriorBlock.Kind.TOY_CUPBOARD,Direction.NORTH);
                 bed(e,-18,-18,Blocks.GREEN_BED);bed(e,-17,-18,Blocks.GREEN_BED);
                 closet(e,-19,-16,Direction.EAST);handled(e,-18,0,-15,DomesticFittingBlock.Kind.PACKED_CLOTHES);
                 fit(e,-19,0,-19,UncannyFurnitureBlock.Kind.BEDSIDE);handled(e,-19,1,-19,DomesticFittingBlock.Kind.PHOTO_FAMILY);fit(e,-16,0,-19,UncannyFurnitureBlock.Kind.BEDSIDE);fit(e,-16,1,-19,UncannyFurnitureBlock.Kind.DESK_LAMP);fit(e,-15,0,-16,UncannyFurnitureBlock.Kind.WARDROBE,Direction.WEST);
                 interior(e,-15,1,-21,VignetteInteriorBlock.Kind.HILL_HEIGHT_MARKS,Direction.WEST);
-                for(int x=-13;x<=-9;x++)interior(e,x,0,-25,VignetteInteriorBlock.Kind.HOLIDAY_LARDER,Direction.NORTH);
-                interior(e,-12,0,-25,VignetteInteriorBlock.Kind.HOLIDAY_SINK,Direction.NORTH);fridge(e,-8,-25,DomesticFittingBlock.Kind.FRIDGE_FAMILY,Direction.NORTH);handled(e,-13,1,-25,DomesticFittingBlock.Kind.BREAKFAST);
+                // 0.4.845: the sinks and the cupboards in these homes look into the room. Three rows of them had their doors to the wall.
+                for(int x=-13;x<=-9;x++)interior(e,x,0,-25,VignetteInteriorBlock.Kind.HOLIDAY_LARDER,Direction.SOUTH);
+                interior(e,-12,0,-25,VignetteInteriorBlock.Kind.HOLIDAY_SINK,Direction.SOUTH);fridge(e,-8,-25,DomesticFittingBlock.Kind.FRIDGE_FAMILY,Direction.NORTH);handled(e,-13,1,-25,DomesticFittingBlock.Kind.BREAKFAST);
                 for(int x=-11;x<=-10;x++)common(e,x,0,-22,HouseholdFurnitureBlock.Kind.FORMICA_TABLE,Direction.NORTH);
                 for(int x:new int[]{-11,-10}){common(e,x,0,-21,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.NORTH);common(e,x,0,-23,HouseholdFurnitureBlock.Kind.KITCHEN_STOOL,Direction.SOUTH);}
                 common(e,-9,0,-22,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.WEST);
@@ -110,9 +111,9 @@ public final class DomesticLives {
                 fit(e,15,0,-14,UncannyFurnitureBlock.Kind.DESK);put(e,15,1,-14,DomesticFittingBlock.of(DomesticFittingBlock.Kind.DESK_REMNANTS,Direction.NORTH).setValue(DomesticFittingBlock.STAGE,1));
                 fit(e,19,0,-14,UncannyFurnitureBlock.Kind.BOOKCASE);handled(e,17,0,-14,DomesticFittingBlock.Kind.BOOK_BOX);
                 fit(e,15,0,-8,UncannyFurnitureBlock.Kind.DESK);fit(e,15,1,-8,UncannyFurnitureBlock.Kind.DESK_LAMP);handled(e,19,0,-8,DomesticFittingBlock.Kind.PACKED_CLOTHES);
-                closet(e,19,-12,Direction.WEST);handled(e,12,0,-17,DomesticFittingBlock.Kind.RECORD_PLAYER);fit(e,13,0,-17,UncannyFurnitureBlock.Kind.BOOKCASE);
-                for(int x=8;x<=10;x++)interior(e,x,0,-17,VignetteInteriorBlock.Kind.TRAILER_CUPBOARD,Direction.NORTH);
-                interior(e,8,0,-17,VignetteInteriorBlock.Kind.TRAILER_SINK,Direction.NORTH);fridge(e,11,-17,DomesticFittingBlock.Kind.FRIDGE_STUDENTS,Direction.NORTH);
+                closet(e,19,-12,Direction.WEST);handled(e,12,0,-17,DomesticFittingBlock.Kind.RECORD_PLAYER);fit(e,13,0,-17,UncannyFurnitureBlock.Kind.BOOKCASE,Direction.SOUTH);
+                for(int x=8;x<=10;x++)interior(e,x,0,-17,VignetteInteriorBlock.Kind.TRAILER_CUPBOARD,Direction.SOUTH);
+                interior(e,8,0,-17,VignetteInteriorBlock.Kind.TRAILER_SINK,Direction.SOUTH);fridge(e,11,-17,DomesticFittingBlock.Kind.FRIDGE_STUDENTS,Direction.NORTH);
                 common(e,10,0,-14,HouseholdFurnitureBlock.Kind.FORMICA_TABLE,Direction.NORTH);common(e,9,0,-14,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.EAST);common(e,10,0,-13,HouseholdFurnitureBlock.Kind.KITCHEN_STOOL,Direction.NORTH);
                 fit(e,9,0,-8,UncannyFurnitureBlock.Kind.SOFA_LEFT);fit(e,10,0,-8,UncannyFurnitureBlock.Kind.SOFA_RIGHT);fit(e,10,0,-10,UncannyFurnitureBlock.Kind.COFFEE_TABLE);
                 handled(e,8,0,-9,DomesticFittingBlock.Kind.EMPTY_BOTTLES);window(e,19,-9,Direction.WEST);lamp(e,11,-13);lamp(e,17,-14);lamp(e,17,-9);
@@ -134,8 +135,8 @@ public final class DomesticLives {
                 fit(e,-17,0,2,UncannyFurnitureBlock.Kind.COUNTER);handled(e,-17,1,2,DomesticFittingBlock.Kind.RADIO,Direction.SOUTH);
                 fit(e,-16,0,2,UncannyFurnitureBlock.Kind.COUNTER);fit(e,-15,0,2,UncannyFurnitureBlock.Kind.SIDEBOARD);fit(e,-15,1,2,UncannyFurnitureBlock.Kind.CUP);interior(e,-15,0,1,VignetteInteriorBlock.Kind.SEWING_BASKET,Direction.SOUTH);window(e,-18,1,Direction.EAST);
                 fit(e,-15,0,-3,UncannyFurnitureBlock.Kind.BEDSIDE);put(e,-15,1,-3,DomesticFittingBlock.of(DomesticFittingBlock.Kind.PHOTO_COUPLE,Direction.SOUTH).setValue(DomesticFittingBlock.STAGE,1));
-                for(int x=-13;x<=-11;x++)interior(e,x,0,-7,VignetteInteriorBlock.Kind.HOLIDAY_LARDER,Direction.NORTH);
-                interior(e,-13,0,-7,VignetteInteriorBlock.Kind.HOLIDAY_SINK,Direction.NORTH);fridge(e,-9,-5,DomesticFittingBlock.Kind.FRIDGE_GRANDMOTHER,Direction.EAST);
+                for(int x=-13;x<=-11;x++)interior(e,x,0,-7,VignetteInteriorBlock.Kind.HOLIDAY_LARDER,Direction.SOUTH);
+                interior(e,-13,0,-7,VignetteInteriorBlock.Kind.HOLIDAY_SINK,Direction.SOUTH);fridge(e,-9,-5,DomesticFittingBlock.Kind.FRIDGE_GRANDMOTHER,Direction.EAST);
                 common(e,-11,0,-2,HouseholdFurnitureBlock.Kind.FORMICA_TABLE,Direction.NORTH);common(e,-12,0,-2,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.EAST);common(e,-11,0,-1,HouseholdFurnitureBlock.Kind.KITCHEN_STOOL,Direction.NORTH);
                 lamp(e,-11,-5);lamp(e,-16,-4);lamp(e,-16,0);
             }

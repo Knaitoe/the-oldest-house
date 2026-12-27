@@ -1,0 +1,181 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": [
+        {
+          "model": "the_oldest_house:block/party_wall/hdi_hall_paper_face_0",
+          "weight": 20
+        },
+        {
+          "model": "the_oldest_house:block/party_wall/hdi_hall_paper_face_1",
+          "weight": 2
+        },
+        {
+          "model": "the_oldest_house:block/party_wall/hdi_hall_paper_face_2",
+          "weight": 2
+        },
+        {
+          "model": "the_oldest_house:block/party_wall/hdi_hall_paper_face_3"
+        }
+      ]
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": [
+        {
+          "model": "the_oldest_house:block/party_wall/hdi_hall_paper_face_0",
+          "y": 90,
+          "weight": 20
+        },
+        {
+          "model": "the_oldest_house:block/party_wall/hdi_hall_paper_face_1",
+          "y": 90,
+          "weight": 2
+        },
+        {
+          "model": "the_oldest_house:block/party_wall/hdi_hall_paper_face_2",
+          "y": 90,
+          "weight": 2
+        },
+        {
+          "model": "the_oldest_house:block/party_wall/hdi_hall_paper_face_3",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": [
+        {
+          "model": "the_oldest_house:block/party_wall/hdi_hall_paper_face_0",
+          "y": 180,
+          "weight": 20
+        },
+        {
+          "model": "the_oldest_house:block/party_wall/hdi_hall_paper_face_1",
+          "y": 180,
+          "weight": 2
+        },
+        {
+          "model": "the_oldest_house:block/party_wall/hdi_hall_paper_face_2",
+          "y": 180,
+          "weight": 2
+        },
+        {
+          "model": "the_oldest_house:block/party_wall/hdi_hall_paper_face_3",
+          "y": 180
+        }
+      ]
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": [
+        {
+          "model": "the_oldest_house:block/party_wall/hdi_hall_paper_face_0",
+          "y": 270,
+          "weight": 20
+        },
+        {
+          "model": "the_oldest_house:block/party_wall/hdi_hall_paper_face_1",
+          "y": 270,
+          "weight": 2
+        },
+        {
+          "model": "the_oldest_house:block/party_wall/hdi_hall_paper_face_2",
+          "y": 270,
+          "weight": 2
+        },
+        {
+          "model": "the_oldest_house:block/party_wall/hdi_hall_paper_face_3",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": [
+        {
+          "model": "the_oldest_house:block/party_wall/hdi_hall_rail_back_0",
+          "weight": 16
+        },
+        {
+          "model": "the_oldest_house:block/party_wall/hdi_hall_rail_back_1"
+        },
+        {
+          "model": "the_oldest_house:block/party_wall/hdi_hall_rail_back_2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": [
+        {
+          "model": "the_oldest_house:block/party_wall/hdi_hall_rail_back_0",
+          "y": 90,
+          "weight": 16
+        },
+        {
+          "model": "the_oldest_house:block/party_wall/hdi_hall_rail_back_1",
+          "y": 90
+        },
+        {
+          "model": "the_oldest_house:block/party_wall/hdi_hall_rail_back_2",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": [
+        {
+          "model": "the_oldest_house:block/party_wall/hdi_hall_rail_back_0",
+          "y": 180,
+          "weight": 16
+        },
+        {
+          "model": "the_oldest_house:block/party_wall/hdi_hall_rail_back_1",
+          "y": 180
+        },
+        {
+          "model": "the_oldest_house:block/party_wall/hdi_hall_rail_back_2",
+          "y": 180
+        }
+      ]
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": [
+        {
+          "model": "the_oldest_house:block/party_wall/hdi_hall_rail_back_0",
+          "y": 270,
+          "weight": 16
+        },
+        {
+          "model": "the_oldest_house:block/party_wall/hdi_hall_rail_back_1",
+          "y": 270
+        },
+        {
+          "model": "the_oldest_house:block/party_wall/hdi_hall_rail_back_2",
+          "y": 270
+        }
+      ]
+    }
+  ]
+}

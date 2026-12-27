@@ -63,6 +63,8 @@ public final class DeadAirSet {
         box(l,b,-26,-5,-70,26,26,0,AIR);
         for(int x=-26;x<=26;x++)for(int z=-70;z<=0;z++){box(l,b,x,-5,z,x,-2,z,Blocks.DIRT.defaultBlockState());set(l,b,x,-1,z,z>-27?mat("studio"):mat("mud"));}
         studio(l,b);basement(l,b);hallShell(l,b);stageRoom(l,b);marsh(l,b);booth(l,b);
+        // 0.4.845: the stage's end room is hung with velvet to the north as well. The marsh's bank, a block thick behind it, had shown its mud there.
+        PartyWalls.paper(l,b,List.of(PartyWalls.room(4,0,-27,9,3,-21,mat("velvet"))),mat("mud"));
         tune(l,b,2,false);walls(l,b,false);
     }
     /** The black studio round the set: walls and roof of black, light rigs, braces, the teleprompter and the stair to the back curtain. */

@@ -34,10 +34,10 @@ public final class ClassicsRooms {
     /**
      * The landing between the way in and a room, whose own near wall stands at {@code wall}. 0.4.828: that wall runs the whole width of the room
      * and the landing ends at it. The landing had gone on for two blocks more and stood inside the room as a bare box round the door, its step was
-     * a strip of wall, one lone panel of wainscot sat in each of its sides and its lamp hung at the height of the eyes.
+     * a strip of wall, one lone panel of wainscot sat in each of its sides and its lamp hung at the height of the eyes. 0.4.845: its own walls are {@code own}.
      */
-    private static void landing(ServerLevel l,BlockPos b,int wall,int half,Block paper,Block foot,Block boards){
-        LabyrinthBuilder.room(l,b,-3,3,4,wall+1,-1,Blocks.SMOOTH_SANDSTONE.defaultBlockState(),boards.defaultBlockState(),Blocks.BIRCH_PLANKS.defaultBlockState());
+    private static void landing(ServerLevel l,BlockPos b,int wall,int half,Block own,Block paper,Block foot,Block boards){
+        LabyrinthBuilder.room(l,b,-3,3,4,wall+1,-1,own.defaultBlockState(),boards.defaultBlockState(),Blocks.BIRCH_PLANKS.defaultBlockState());
         box(l,b,-4,0,wall,4,5,wall,paper);
         for(int x=-half;x<=half;x++){at(l,b,x,0,wall,foot);at(l,b,x,6,wall,boards);}
         for(int z=wall+1;z<=-1;z++)for(int x:new int[]{-4,4})at(l,b,x,0,z,foot);
@@ -46,14 +46,17 @@ public final class ClassicsRooms {
         at(l,b,0,4,-3,Blocks.CHAIN);BuildBlocks.set(l,b.offset(0,3,-3),Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true),F);
     }
     private static void furniture(ServerLevel l,BlockPos b,int x,int y,int z,HouseholdFurnitureBlock.Kind kind,Direction facing){NovelRooms.furniture(l,b.offset(x,y,z),kind,facing);}
+    /** Under the ceiling from wall to wall, its logs lying along it. 0.4.845: they had stood on end, their rings to the floor. */
+    private static void beam(ServerLevel l,BlockPos b,int half,int z,Block log){for(int x=-half;x<=half;x++)BuildBlocks.set(l,b.offset(x,6,z),log.defaultBlockState().setValue(RotatedPillarBlock.AXIS,Direction.Axis.X),F);}
     private static void seance(ServerLevel l,BlockPos b){
         LabyrinthBuilder.room(l,b,-10,10,6,-31,-8,ClassicsRegistry.SEANCE_WALL.get().defaultBlockState(),Blocks.DARK_OAK_PLANKS.defaultBlockState(),Blocks.STRIPPED_BIRCH_WOOD.defaultBlockState());
-        landing(l,b,-7,10,ClassicsRegistry.SEANCE_WALL.get(),ClassicsRegistry.WAINSCOT.get(),Blocks.DARK_OAK_PLANKS);frame(l,b,0,-7,Direction.SOUTH);
+        landing(l,b,-7,10,ClassicsRegistry.SEANCE_WALL.get(),ClassicsRegistry.SEANCE_WALL.get(),ClassicsRegistry.WAINSCOT.get(),Blocks.DARK_OAK_PLANKS);frame(l,b,0,-7,Direction.SOUTH);
         for(int x=-10;x<=10;x++){at(l,b,x,0,-32,ClassicsRegistry.WAINSCOT.get());at(l,b,x,6,-32,Blocks.DARK_OAK_PLANKS);}
         for(int z=-31;z<=-8;z++)for(int x:new int[]{-11,11}){at(l,b,x,0,z,ClassicsRegistry.WAINSCOT.get());at(l,b,x,6,z,Blocks.DARK_OAK_PLANKS);}
-        for(int z:new int[]{-10,-16,-22,-28})box(l,b,-10,6,z,10,6,z,Blocks.DARK_OAK_LOG);
-        for(int x=-10;x<=10;x++)for(int y=0;y<=6;y++)at(l,b,x,y,-22,y==0?ClassicsRegistry.WAINSCOT.get():Blocks.SMOOTH_SANDSTONE);
-        box(l,b,0,0,-31,0,6,-23,Blocks.DARK_OAK_PLANKS);
+        for(int z:new int[]{-10,-16,-22,-28})beam(l,b,10,z,Blocks.DARK_OAK_LOG);
+        // 0.4.845: papered like the parlor's other walls, and like the two rooms behind it; it had been bare. And so is the wall between those two, which had been boards.
+        for(int x=-10;x<=10;x++)for(int y=0;y<=6;y++)at(l,b,x,y,-22,y==0?ClassicsRegistry.WAINSCOT.get():y==6?Blocks.DARK_OAK_PLANKS:ClassicsRegistry.SEANCE_WALL.get());
+        for(int z=-31;z<=-23;z++)for(int y=0;y<=6;y++)at(l,b,0,y,z,y==0?ClassicsRegistry.WAINSCOT.get():y==6?Blocks.DARK_OAK_PLANKS:ClassicsRegistry.SEANCE_WALL.get());
         frame(l,b,-5,-22,Direction.SOUTH);NovelRooms.door(l,b.offset(-5,0,-22),Direction.SOUTH,Blocks.DARK_OAK_DOOR,false);
         frame(l,b,5,-22,Direction.SOUTH);NovelRooms.door(l,b.offset(GATE),Direction.SOUTH,Blocks.IRON_DOOR,false);
         // 0.4.827: boarded over each of the two doors, which had left a hole a block high above them.
@@ -90,10 +93,12 @@ public final class ClassicsRooms {
     }
     private static void nursery(ServerLevel l,BlockPos b){
         LabyrinthBuilder.room(l,b,-8,8,6,-27,-7,ClassicsRegistry.WALLPAPER.get().defaultBlockState(),Blocks.BIRCH_PLANKS.defaultBlockState(),Blocks.SMOOTH_SANDSTONE.defaultBlockState());
-        landing(l,b,-6,8,ClassicsRegistry.WALLPAPER.get(),Blocks.STRIPPED_BIRCH_WOOD,Blocks.BIRCH_PLANKS);frame(l,b,0,-6,Direction.SOUTH,Blocks.STRIPPED_OAK_LOG,Blocks.OAK_PLANKS);
+        landing(l,b,-6,8,Blocks.SMOOTH_SANDSTONE,ClassicsRegistry.WALLPAPER.get(),Blocks.STRIPPED_BIRCH_WOOD,Blocks.BIRCH_PLANKS);frame(l,b,0,-6,Direction.SOUTH,Blocks.STRIPPED_OAK_LOG,Blocks.OAK_PLANKS);
+        // 0.4.845: the yellow paper is the nursery's and begins behind the door.
+        PartyWalls.paper(l,b,List.of(PartyWalls.room(-3,1,-5,3,4,-1,Blocks.SMOOTH_SANDSTONE.defaultBlockState()),PartyWalls.room(-8,1,-27,8,5,-7,ClassicsRegistry.WALLPAPER.get().defaultBlockState())));
         for(int z=-27;z<=-7;z++)for(int x:new int[]{-9,9}){at(l,b,x,0,z,Blocks.STRIPPED_BIRCH_WOOD);at(l,b,x,6,z,Blocks.BIRCH_PLANKS);}
         for(int x=-8;x<=8;x++){at(l,b,x,0,-28,Blocks.STRIPPED_BIRCH_WOOD);at(l,b,x,6,-28,Blocks.BIRCH_PLANKS);}
-        for(int z:new int[]{-10,-18,-25})box(l,b,-8,6,z,8,6,z,Blocks.STRIPPED_OAK_LOG);
+        for(int z:new int[]{-10,-18,-25})beam(l,b,8,z,Blocks.STRIPPED_OAK_LOG);
         // The blocked windows have glass, deep reveals, iron bars and a real bright backing. 0.4.828: the bars stand in the wall's own opening and
         // reach from side to side of it, with the glass set back behind them. They had been three loose bars in the room before each pane.
         var bars=Blocks.IRON_BARS.defaultBlockState().setValue(IronBarsBlock.NORTH,true).setValue(IronBarsBlock.SOUTH,true);

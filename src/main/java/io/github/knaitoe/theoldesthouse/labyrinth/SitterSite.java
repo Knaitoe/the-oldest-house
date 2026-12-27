@@ -102,10 +102,14 @@ public final class SitterSite {
             box(l,b,a.x0()-1,y,a.z0(),a.x0()-1,y,a.z1(),s);box(l,b,a.x1()+1,y,a.z0(),a.x1()+1,y,a.z1(),s);}
     }
 
+    private static PartyWalls.Room papered(Room r,String low,String mid,String high){
+        var a=r.area;return PartyWalls.room(a.x0(),a.y0(),a.z0(),a.x1(),a.y1(),a.z1(),mat(low),mat(mid),mat(high));
+    }
+
     public static void build(ServerLevel l,BlockPos b){
         box(l,b,WEST,BOTTOM,NORTH,EAST,TOP,SOUTH,NIGHT);
         // The house: brick, its rooms papered, tiled and painted course by course, swirled plaster over every floor, then every room
-        // carved out and floored. Where two share a wall the hall's paper wins downstairs and the rooms' own walls upstairs.
+        // carved out and floored. Where two share a wall the hall's paper is on both sides downstairs and the rooms' own upstairs, until each side gets its own below.
         box(l,b,-10,-1,-13,10,8,0,mat("house_brick"));
         box(l,b,-9,3,-12,9,4,-1,mat("ceiling"));box(l,b,-9,8,-12,9,8,-1,mat("ceiling"));
         line(l,b,Room.STAIRS.area,"hall_skirting","hall_paper","hall_rail");line(l,b,Room.LANDING.area,"hall_skirting","hall_paper","hall_rail");
@@ -142,8 +146,13 @@ public final class SitterSite {
             set(l,b,0,y,z,HeDidItRegistry.CELLAR_STEPS.get().defaultBlockState().setValue(StairBlock.FACING,Direction.SOUTH));box(l,b,0,y+1,z,0,y+3,z,AIR);}
         // The landing window, onto the evening.
         set(l,b,-10,5,-11,fit(HeDidItBlock.Kind.WINDOW,Direction.EAST,0));set(l,b,-10,6,-11,fit(HeDidItBlock.Kind.WINDOW,Direction.EAST,1));
-        furnish(l,b);
         for(var d:Door.values()){set(l,b,d.at.below(),mat(d.at.getY()>0?"landing_carpet":"hall_boards"));door(l,b,d,false,false);}
+        // 0.4.845: each side of a wall between two rooms in its own room's paper. The landing had shown the child's stars and the bathroom's tiles, the kitchen the hall's paper.
+        PartyWalls.paper(l,b,List.of(papered(Room.LANDING,"hall_skirting","hall_paper","hall_rail"),papered(Room.HALL,"hall_skirting","hall_paper","hall_rail"),
+            papered(Room.STAIRS,"hall_skirting","hall_paper","hall_rail"),papered(Room.KITCHEN,"kitchen_tile","kitchen_tile_top","kitchen_paint"),
+            papered(Room.SITTING,"sitting_skirting","sitting_paper","sitting_paper"),papered(Room.BATHROOM,"bath_tile","bath_border","bath_paint"),
+            papered(Room.BEDROOM,"bedroom_skirting","bedroom_paper","bedroom_paper")));
+        furnish(l,b);
     }
     /** The front step's red tiles, just outside the front door (laid over the way in's floor). */
     public static void step(ServerLevel l,BlockPos b){box(l,b,-1,-1,2,1,-1,2,mat("front_step"));}

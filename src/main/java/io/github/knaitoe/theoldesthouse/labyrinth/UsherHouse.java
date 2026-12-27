@@ -76,6 +76,11 @@ public final class UsherHouse {
         vault(l, b);
         studio(l, b);
         galleries(l, b);
+        // 0.4.845: the hall's tapestry hangs on the hall's side of its walls. It had shown in the studio and in both galleries, and over their roofs on the outside.
+        // The front wall is stone inside and out: the hall's last row, before it, is asked only for its two sides.
+        var tapestry = u(Kind.TAPESTRY);var stone = u(Kind.STONE);
+        PartyWalls.paper(l, b, List.of(PartyWalls.room(-10, 0, -21, 10, 8, -15, tapestry), PartyWalls.room(-10, 0, -34, 10, 8, -23, stone),
+                PartyWalls.room(-16, 0, -40, -12, 12, -14, stone), PartyWalls.room(12, 0, -40, 16, 12, -14, stone)));
         grandeur(l, b);
     }
 
@@ -288,12 +293,12 @@ public final class UsherHouse {
         for (int dz : new int[]{-1, 1}) fill(l, b, HEARTH.getX(), 0, HEARTH.getZ() + dz, HEARTH.getX(), 1, HEARTH.getZ() + dz, u(Kind.STONE));
         for (int dz = -1; dz <= 1; dz++) set(l, b, HEARTH.getX(), 2, HEARTH.getZ() + dz, Blocks.STONE_BRICK_SLAB.defaultBlockState());
         fill(l, b, HEARTH.getX(), 3, HEARTH.getZ(), HEARTH.getX(), 8, HEARTH.getZ(), u(Kind.STONE));
-        // An old rug before his chair, worn to the warp.
+        // An old rug before his chair, worn to the warp. 0.4.845: let into the black boards; from the vault below one had looked up at pale ones.
         for (int x = -6; x <= -1; x++) for (int z = -30; z <= -28; z++) {
             String ns = z == -30 ? "NORTH" : z == -28 ? "SOUTH" : "", ew = x == -6 ? "WEST" : x == -1 ? "EAST" : "";
             var rim = io.github.knaitoe.theoldesthouse.house.RugFloorBlock.Rim.valueOf(ns.isEmpty() ? ew.isEmpty() ? "CENTER" : ew : ew.isEmpty() ? ns : ns + "_" + ew);
             set(l, b, x, -1, z, io.github.knaitoe.theoldesthouse.house.HouseBlocks.RUG_FLOOR.get().defaultBlockState()
-                    .setValue(io.github.knaitoe.theoldesthouse.house.RugFloorBlock.TONE, io.github.knaitoe.theoldesthouse.house.RugFloorBlock.Tone.SLATE)
+                    .setValue(io.github.knaitoe.theoldesthouse.house.RugFloorBlock.TONE, io.github.knaitoe.theoldesthouse.house.RugFloorBlock.Tone.STUDIO)
                     .setValue(io.github.knaitoe.theoldesthouse.house.RugFloorBlock.RIM, rim));
         }
         set(l, b, CHAIR.getX(), 0, CHAIR.getZ(), u(Kind.CHAIR, Direction.SOUTH));

@@ -322,7 +322,7 @@ public final class MarshSupperSite {
         set(l,b,-9,GROUND+1,HOUSE_N+1,GhostsSetBlock.of(GhostsSetBlock.Kind.BOOKS_COOK,Direction.SOUTH));
         set(l,b,COAT_HOOK,MarshBlock.of(MarshBlock.Kind.COAT,Direction.NORTH));
         // The kitchen: the counter under the hatch, the sink and the cooker along the east wall, the butcher's block, the lamp.
-        set(l,b,HATCH.below().east(),GhostsSetBlock.of(GhostsSetBlock.Kind.COUNTER,Direction.WEST));
+        set(l,b,HATCH.below().east(),GhostsSetBlock.of(GhostsSetBlock.Kind.COUNTER,Direction.EAST));
         set(l,b,8,GROUND,-62,GhostsSetBlock.of(GhostsSetBlock.Kind.SINK,Direction.WEST));
         for(int z:new int[]{-61,-63,-64})set(l,b,8,GROUND,z,GhostsSetBlock.of(GhostsSetBlock.Kind.COUNTER,Direction.WEST));
         set(l,b,8,GROUND,-72,GhostsSetBlock.of(GhostsSetBlock.Kind.COOKER,Direction.WEST));

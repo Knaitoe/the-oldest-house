@@ -2,10 +2,14 @@ package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
+import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,7 +29,31 @@ final class HallFaults {
     /** Where copper runs along the joists, twelve blocks overhead: from there, rod after rod is a pipe with its couplings. */
     private static final Set<String> OVERHEAD=Set.of("YARD_JOISTS");
 
-    /** What goes for every place: chains, pipes, cables, hanging lamps and furniture with a back to it. */
+    /** What has its doors, its drawers, its grille or its tap in front, and a bare back, by block and kind. */
+    private static final Set<String> FRONTS=Set.of("household_furniture/chest_of_drawers","household_furniture/radiator","household_furniture/washing_machine",
+            "uncanny_furniture/sideboard","uncanny_furniture/fridge","uncanny_furniture/counter","uncanny_furniture/cabinet","uncanny_furniture/wardrobe","uncanny_furniture/bookcase","uncanny_furniture/sink",
+            "vignette_interior/toy_cupboard","vignette_interior/linen_press","vignette_interior/medicine_press","vignette_interior/usher_press","vignette_interior/trailer_cupboard","vignette_interior/trailer_sink",
+            "vignette_interior/holiday_larder","vignette_interior/holiday_sink","vignette_interior/sickroom_washstand","ghosts_set/counter","ghosts_set/sink","ghosts_set/cooker",
+            "tract_house/fridge_lower","tract_house/stove","tract_house/counter","tract_house/counter_sink","tract_house/map_counter","tract_house/map_counter_sink","tract_house/map_stove","tract_house/map_fridge_lower","tract_house/map_dresser",
+            "people_fitting/water_heater","people_fitting/fridge","people_fitting/range","people_fitting/counter","people_fitting/sink","people_fitting/dresser","people_fitting/bookcase",
+            "vacant_fitting/dresser","vacant_fitting/wardrobe","vacant_fitting/radiator");
+    private static final Set<BlockState> FRONTED=fronted();
+    private static Set<BlockState> fronted(){
+        var out=Collections.<BlockState>newSetFromMap(new IdentityHashMap<>());
+        for(var name:FRONTS){
+            int cut=name.indexOf('/'),before=out.size();
+            for(var s:BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,name.substring(0,cut))).getStateDefinition().getPossibleStates())
+                for(var p:s.getProperties())if(p.getName().equals("kind")&&s.getValue(p).toString().equalsIgnoreCase(name.substring(cut+1)))out.add(s);
+            if(out.size()==before)throw new IllegalStateException("No piece is called "+name);
+        }
+        return out;
+    }
+    /** Whether a piece has turned its front to the wall, and shows the room its bare back. */
+    static boolean turned(BlockState s,BlockState front,BlockState behind){
+        return FRONTED.contains(s)&&Block.isShapeFullBlock(front.getCollisionShape(EmptyBlockGetter.INSTANCE,BlockPos.ZERO))&&behind.getCollisionShape(EmptyBlockGetter.INSTANCE,BlockPos.ZERO).isEmpty();
+    }
+
+    /** What goes for every place: chains, pipes, cables, hanging lamps and furniture with a front and a back to it. */
     static void rules(ServerLevel l,BlockPos b,String place,BoundingBox own,Set<ChunkPos> chunks,List<String> wrong){
         var found=new TreeMap<String,List<String>>();
         for(var c:chunks){
@@ -41,13 +69,18 @@ final class HallFaults {
         found.forEach((what,where)->wrong.add(place+" has "+what+": "+where.size()+" "+String.join(" ",where.subList(0,Math.min(6,where.size())))));
     }
     private static boolean asked(BlockState s){
-        var block=s.getBlock();return s.is(Blocks.CHAIN)||s.is(Blocks.LIGHTNING_ROD)||block instanceof TankBlock||block instanceof TruantFittingBlock||block instanceof PowerBlock||TrialBlock.is(s,TrialBlock.Kind.STILL_LAMP)||backed(s);
+        var block=s.getBlock();return s.is(Blocks.CHAIN)||s.is(Blocks.LIGHTNING_ROD)||block instanceof TankBlock||block instanceof TruantFittingBlock||block instanceof PowerBlock||TrialBlock.is(s,TrialBlock.Kind.STILL_LAMP)||backed(s)||FRONTED.contains(s);
     }
     private static String said(ServerLevel l,BlockPos at,BlockState s,String place){
         if(s.is(Blocks.CHAIN))return s.getValue(ChainBlock.AXIS)==Direction.Axis.Y&&l.getBlockState(at.above()).isAir()?"a chain that hangs from nothing":null;
         // One by itself is a spike on a roof, or a pin; several in a row had been a pipe.
         if(s.is(Blocks.LIGHTNING_ROD)){if(OVERHEAD.contains(place))return null;var along=s.getValue(LightningRodBlock.FACING);return l.getBlockState(at.relative(along)).is(Blocks.LIGHTNING_ROD)||l.getBlockState(at.relative(along.getOpposite())).is(Blocks.LIGHTNING_ROD)?"lightning rods for a pipe":null;}
         if(TrialBlock.is(s,TrialBlock.Kind.STILL_LAMP)){for(var side:Direction.Plane.HORIZONTAL)if(!PlainFaults.whole(l,at.relative(side)))return null;return "a hanging lamp sunk in the ceiling";}
+        if(FRONTED.contains(s)){
+            var way=s.getValue(HorizontalDirectionalBlock.FACING);
+            if(!COURSE.contains(place)&&turned(s,l.getBlockState(at.relative(way)),l.getBlockState(at.relative(way.getOpposite()))))return "furniture with its front to the wall";
+            if(!backed(s))return null;
+        }
         if(backed(s))return !COURSE.contains(place)&&PlainFaults.free(l,at.relative(s.getValue(HorizontalDirectionalBlock.FACING).getOpposite()))?"furniture with nothing at its back":null;
         for(var end:ends(s))if(!goesOn(l,at,s,end))return s.getBlock() instanceof PowerBlock?"a cable that ends in the air":"a pipe that ends in the air";
         return fed(l,at,s)?null:"a fuse holder or a light with no cable to it";
@@ -135,8 +168,7 @@ final class HallFaults {
                 here.reads("a scrubbed table under the window","pantry_fitting","kind=table",6,0,-15);here.reads("a basket for what is dry","hall_fitting","kind=basket",6,0,-7);here.reads("a stool","hall_fitting","kind=stool",-5,0,-2);
                 here.none("a bare stair for a seat","spruce_stairs",-6,0,-19,6,0,-1);}
             case VENT_ROOMS->{curtains(here);here.is("the chair against its wall",Blocks.SPRUCE_STAIRS,3,0,-27);}
-            // Half a wall in paper and paneling, and half in plaster.
-            case AIRING_ROOMS->{curtains(here);var plaster=PuzzleRegistry.draftMaterial("plaster");all(here,"the far wall in one plaster",plaster,-11,0,-19,5,5,-19);all(here,"the far wall in one plaster",plaster,6,2,-19,11,5,-19);}
+            case AIRING_ROOMS->curtains(here); // What its walls wear stands in OwnPaperTests.
             case NIGHT_OPERATOR->{int notes=0;for(var at:BlockPos.betweenClosed(r.minX(),0,r.minZ(),r.maxX(),r.maxY(),0)){var s=l.getBlockState(b.offset(at));if(s.getBlock() instanceof ExchangeBlock&&s.getValue(ExchangeBlock.KIND)==ExchangeBlock.Kind.NOTES)notes++;}if(notes!=1)here.wrong("one board of notes, and it has "+notes,new BlockPos(5,1,-4));}
             // The kitchen's far end was dark, its cupboards hung out of reach, and its own ceiling lay over the yard.
             case FAMILIAR_KITCHEN->{for(int z:new int[]{-12,-4})here.reads("a light at each end of the kitchen","tract_house","kind=ceiling_light",3,5,z);for(int z:new int[]{-3,-4,-10,-11})here.reads("a cupboard within reach","tract_house","kind=wall_cabinet",-5,2,z);

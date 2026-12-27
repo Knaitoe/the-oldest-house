@@ -100,6 +100,35 @@ def plaster(look=0):
     return im
 
 
+def paneling(look=0):
+    """0.4.845: the dark oak along the foot of the flat's walls, one course high: a rail on top, a panel set back between two stiles, and a baseboard. The
+    further looks are other boards of the same make; a chair has scuffed the last."""
+    rnd = random.Random(20190 + look)
+    light, rail, back, shade, dark = (104, 69, 35), (77, 51, 24), (62, 41, 19), (49, 32, 15), (40, 26, 12)
+    im = Image.new('RGBA', (16, 16))
+    for x in range(16):
+        up = rnd.choice((-4, -2, 0, 0, 2, 4))  # The panel's grain runs up, the rails' along.
+        for y in range(16):
+            along = (0, 3, 0, -3, 0, 0, 0, 0, 0, 0, 0, 2, 0, -2, -5, 0)[y] if (x * 5 + y * 3 + look) % 7 > 1 else 3
+            if y in (0, 12):
+                c, by = light, rnd.choice((0, 0, -5))
+            elif y in (2, 15):
+                c, by = dark, 0
+            elif y in (1, 3, 11, 13, 14) or x < 2 or x > 13:
+                c, by = rail, along if y in (1, 3, 11, 13, 14) else rnd.choice((-3, 0, 0, 3))
+            elif y == 4 or x == 2:
+                c, by = shade, 0
+            elif y == 10 or x == 13:
+                c, by = light, -14
+            else:
+                c, by = back, up
+            im.putpixel((x, y), tuple(v + by for v in c) + (255,))
+    if look == 3:
+        for x, y in ((5, 12), (6, 12), (6, 13), (7, 13), (8, 13), (10, 12)):
+            looks.tint(im, x, y, (150, 116, 78), .45)
+    return im
+
+
 def gouges():
     """Deepslate tile scored by four even grooves, the fifth's place left bare."""
     rnd = random.Random(20181)
@@ -137,6 +166,10 @@ def files():
     data = {'blockstates/collapse_plaster.json': {'variants': {'': {'model': NS + 'collapse_plaster'}}},
             'models/block/collapse_plaster.json': {'parent': 'minecraft:block/cube_all', 'textures': {'all': NS + 'zampano_plaster'}}}
     looks.looks(pictures, data, 'collapse_plaster', 'block/zampano_plaster', 20, [(plaster(1), 1), (plaster(2), 1), (plaster(3), 1)], key=lambda p: p.rsplit('/', 1)[1])
+    pictures['zampano_paneling'] = paneling()
+    data['blockstates/zampano_paneling.json'] = {'variants': {'': {'model': NS + 'zampano_paneling'}}}
+    data['models/block/zampano_paneling.json'] = {'parent': 'minecraft:block/cube_all', 'textures': {'all': NS + 'zampano_paneling'}}
+    looks.looks(pictures, data, 'zampano_paneling', 'block/zampano_paneling', 6, [(paneling(1), 6), (paneling(2), 6), (paneling(3), 1)], key=lambda p: p.rsplit('/', 1)[1])
     images.update(pictures); out.update({A / k: flicker.dumps(obj, indent=2) + '\n' for k, obj in data.items()})
     images['zampano_gouges'] = gouges()
     for name, im in images.items():
@@ -159,7 +192,7 @@ def main():
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(data) if isinstance(data, str) else path.write_bytes(data)
-    print(('Verified' if check else 'Drew') + " Zampano's sixteen sheets, his plaster and the gouges at vanilla scale.")
+    print(('Verified' if check else 'Drew') + " Zampano's sixteen sheets, his plaster, his paneling and the gouges at vanilla scale.")
 
 
 if __name__ == '__main__':

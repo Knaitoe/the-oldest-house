@@ -151,6 +151,8 @@ public final class LodgingSite {
         floors(l,b);
         groundWalls(l,b);
         upperWalls(l,b);
+        // 0.4.845: the two corners at the back are seen from the passage only, and are lath like the rest of it. An end of the rooms' paper had shown on each, on both floors.
+        for(int x:new int[]{ROOM_W,ROOM_E})for(int y0:new int[]{GROUND,UPPER})box(l,b,x,y0,ROOM_N,x,y0+3,ROOM_N,mat("lath"));
         stairs(l,b);
         cellar(l,b);
         fittings(l,b);

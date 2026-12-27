@@ -7,9 +7,10 @@ import net.minecraft.world.level.block.state.*;
 
 /**
  * 0.4.839: one block of an outer wall, boarded on the outside and papered on the side it faces, for the rooms of a farmhouse whose walls are
- * one block thick. (Both sides had been clapboard.) Drawn by tools/draw_marsh_supper_art.py.
+ * one block thick. (Both sides had been clapboard.) Drawn by tools/draw_marsh_supper_art.py. 0.4.845: and any wall with a paper of its own on one side
+ * (PartyWalls), which has it on its back.
  */
-public final class LinedWallBlock extends HorizontalDirectionalBlock {
+public class LinedWallBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<LinedWallBlock> CODEC=simpleCodec(LinedWallBlock::new);
     public LinedWallBlock(Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(FACING,Direction.NORTH));}
     @Override protected MapCodec<? extends HorizontalDirectionalBlock> codec(){return CODEC;}

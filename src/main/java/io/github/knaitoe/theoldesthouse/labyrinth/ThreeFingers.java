@@ -144,8 +144,11 @@ public final class ThreeFingers {
         // The way in from the House is the kitchen door.
         s.set(0,0,0,Blocks.AIR);s.set(0,1,0,Blocks.AIR);
         // A half wall between kitchen and parlour, open in the middle.
-        for(int y=0;y<=4;y++)for(int x:new int[]{-8,-7,-6,-5,5,6,7,8})s.c(x,y,-4,y==0?Kind.WAINSCOT:Kind.WHITEWASH,Direction.SOUTH);
-        for(int x=-4;x<=4;x++)s.log(x,4,-4,Direction.Axis.X);
+        // 0.4.845: the beam over the opening runs on to both side walls, as the one round the rest does. It had ended with the opening.
+        for(int y=0;y<=3;y++)for(int x:new int[]{-8,-7,-6,-5,5,6,7,8})s.c(x,y,-4,y==0?Kind.WAINSCOT:Kind.WHITEWASH,Direction.SOUTH);
+        for(int x=-8;x<=8;x++)s.log(x,4,-4,Direction.Axis.X);
+        // 0.4.845: the parlor is papered on all its walls. The front's inner side and the half wall's had been whitewash, like the kitchen.
+        PartyWalls.paper(s.l,s.b,List.of(new PartyWalls.Room(-8,0,-16,8,3,-5,y->CottageBlock.of(y==0?Kind.WAINSCOT:Kind.WALLPAPER,Direction.NORTH)),PartyWalls.room(-8,0,-3,8,3,-1,CottageBlock.of(Kind.WHITEWASH,Direction.NORTH))));
         // Ceiling and beams.
         s.fill(-9,5,-17,9,5,0,Blocks.DARK_OAK_PLANKS);
         for(int x=-8;x<=8;x+=4)for(int z=-16;z<=-1;z++)s.log(x,5,z,Direction.Axis.Z);
@@ -189,7 +192,7 @@ public final class ThreeFingers {
     }
     private static void kitchen(Site s){
         s.c(-8,0,-2,Kind.RANGE,Direction.EAST);s.c(-8,1,-2,Kind.KETTLE,Direction.EAST);
-        s.c(8,0,-2,Kind.DRESSER,Direction.WEST);s.c(8,1,-2,Kind.DRESSER_TOP,Direction.WEST);
+        s.c(8,0,-3,Kind.DRESSER,Direction.WEST);s.c(8,1,-3,Kind.DRESSER_TOP,Direction.WEST); // 0.4.845: beside the window; it had stood before it
         s.set(-3,0,-2,Blocks.DARK_OAK_FENCE);s.set(-3,1,-2,Blocks.DARK_OAK_PRESSURE_PLATE);
         s.furniture(new BlockPos(-4,0,-2),HouseholdFurnitureBlock.Kind.KITCHEN_STOOL,Direction.EAST);
         s.furniture(new BlockPos(-2,0,-2),HouseholdFurnitureBlock.Kind.KITCHEN_STOOL,Direction.WEST);

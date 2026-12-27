@@ -107,6 +107,33 @@
     },
     "rim=south_west,tone=slate": {
       "model": "the_oldest_house:block/rug_slate_south_west"
+    },
+    "rim=center,tone=studio": {
+      "model": "the_oldest_house:block/rug_studio_center"
+    },
+    "rim=north,tone=studio": {
+      "model": "the_oldest_house:block/rug_studio_north"
+    },
+    "rim=south,tone=studio": {
+      "model": "the_oldest_house:block/rug_studio_south"
+    },
+    "rim=east,tone=studio": {
+      "model": "the_oldest_house:block/rug_studio_east"
+    },
+    "rim=west,tone=studio": {
+      "model": "the_oldest_house:block/rug_studio_west"
+    },
+    "rim=north_east,tone=studio": {
+      "model": "the_oldest_house:block/rug_studio_north_east"
+    },
+    "rim=north_west,tone=studio": {
+      "model": "the_oldest_house:block/rug_studio_north_west"
+    },
+    "rim=south_east,tone=studio": {
+      "model": "the_oldest_house:block/rug_studio_south_east"
+    },
+    "rim=south_west,tone=studio": {
+      "model": "the_oldest_house:block/rug_studio_south_west"
     }
   }
 }

@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/zampano_paneling",
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/zampano_paneling_1",
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/zampano_paneling_2",
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/zampano_paneling_3",
+        "weight": 1
+      }
+    ]
+  }
+}

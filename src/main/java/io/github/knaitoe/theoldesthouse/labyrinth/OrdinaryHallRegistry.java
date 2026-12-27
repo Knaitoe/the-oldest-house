@@ -93,7 +93,7 @@ public final class OrdinaryHallRegistry {
      * linoleum on top and the ceiling below underneath), the brick, the yard's flags, the crawl space's clay, and across the yards the
      * neighbors' walls, their lit windows, their roofs and the night.
      */
-    public static final List<String> REPAIR_MATERIAL_NAMES=List.of("paper","bedroom_paper","kitchen_paper","bath_tile","plaster","boards","lino",
+    public static final List<String> REPAIR_MATERIAL_NAMES=List.of("paper","bedroom_paper","bedroom_foot","kitchen_paper","bath_tile","plaster","boards","lino",
         "bedroom_floor","bath_floor","landing_floor","brick","flags","crawl_earth","far_wall","far_window","far_roof","night");
     private static final Map<String,DeferredBlock<Block>> REPAIR_MATERIALS=new LinkedHashMap<>();
     private static Block repairLike(String name){

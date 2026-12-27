@@ -96,7 +96,7 @@ public final class HarriganAndStraysTests {
         pose=new Fixture(h,25400);Fixture f=pose;
         var data=LabyrinthData.get(f.level.getServer());CompoundTag state=data.state(HarriganVignette.ID);
         state.putInt("Visit",1);data.setState(HarriganVignette.ID,state);
-        HarriganVignette.build(f.level.getServer(),f.level,f.base);
+        HarriganVignette.build(f.level.getServer(),f.level,f.base);backWall(h,f,"as it is built");
         var owner=f.player(f.base.offset(HarriganVignette.READER_CHAIR).above());
         UUID witness=UUID.randomUUID();WitnessAccount.resolve(data,witness,WitnessAccount.Story.HARRIGAN,"kept_phone");
         boolean[] started={false};
@@ -118,7 +118,10 @@ public final class HarriganAndStraysTests {
             h.assertTrue(!HouseSitting.sit(owner,f.base.offset(HarriganVignette.CHAIR)),"the player cannot occupy Harrigan's chair through his body");
             owner.moveTo(Vec3.atBottomCenterOf(f.base.offset(HarriganVignette.READER_CHAIR).above()));
             h.assertTrue(HouseSitting.sit(owner,f.base.offset(HarriganVignette.READER_CHAIR)),"the separate reading chair still seats its reader");owner.stopRiding();
+            // A study of an older version: the funeral parlor's paper on its back wall, around three rows of boards.
+            for(int x=-7;x<=7;x++)for(int y=0;y<=5;y++)f.level.setBlock(f.base.offset(x,y,-13),Math.abs(x)<=1||y==5?Blocks.DARK_OAK_PLANKS.defaultBlockState():HarriganFinishBlock.of(y<2?HarriganFinishBlock.Kind.PANEL:HarriganFinishBlock.Kind.WALLPAPER),3);
             CompoundTag next=data.state(HarriganVignette.ID);next.putBoolean("BeatDone",true);data.setState(HarriganVignette.ID,next);HarriganVignette.onArrive(owner,LabyrinthPlace.HARRIGAN);
+            backWall(h,f,"on the second visit to an older one");
             h.runAfterDelay(5,()->{
                 h.assertTrue(data.state(HarriganVignette.ID).getInt("Visit")==2&&f.bodies().size()==1&&f.bodies().getFirst().getUUID().equals(original),"the second visit has the same body");
                 var dead=f.bodies().getFirst();seated(h,dead,f.base.offset(HarriganVignette.CHAIR));
@@ -152,6 +155,13 @@ public final class HarriganAndStraysTests {
                 });
             });
         });
+    }
+    /** 0.4.845: the study's back wall is one of its own four: boards, a rail over them, plaster above it and posts between, and nothing in the middle of it that looks like a way through. */
+    private static void backWall(GameTestHelper h,Fixture f,String when){
+        for(int x=-7;x<=7;x++)for(int y=0;y<=5;y++){
+            var s=f.level.getBlockState(f.base.offset(x,y,-13));boolean post=y<5&&(Math.abs(x)==7||Math.abs(x)==2);
+            h.assertTrue(s.is(post?Blocks.STRIPPED_DARK_OAK_LOG:y==5||y==2?Blocks.STRIPPED_DARK_OAK_WOOD:y<2?Blocks.DARK_OAK_PLANKS:Blocks.GREEN_TERRACOTTA),"the study's back wall "+when+", at "+x+", "+y+": "+s);
+        }
     }
     /** 0.4.843: an older version laid the name stand without anything for its words to hang on. They are there as soon as its ground is, before anybody is sent it. */
     @GameTest(template="empty",batch="harrigan_older_stand",timeoutTicks=2400)

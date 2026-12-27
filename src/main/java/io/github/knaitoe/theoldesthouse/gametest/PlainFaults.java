@@ -24,14 +24,14 @@ final class PlainFaults {
     private PlainFaults(){}
 
     private static final String BACK="a lectern with its back to whoever comes in",TUB="half a bathtub open to the room";
-    private static final String STEP="a wall's own block for the floor of a doorway",SILL="what the wall stands on for the floor of an opening",DOWN="stairs that face down their own flight",SHORT="a last step a whole block high";
+    private static final String STEP="a wall's own block for the floor of a doorway",SILL="what the wall stands on for the floor of an opening",DOWN="stairs that face down their own flight",SHORT="a last step a whole block high",ON_END="a beam of logs that stand on end",UNHUNG="a piece that hangs on a wall with no wall behind it";
     /** Doorsteps, sills and thresholds that are meant to be of the wall, by their block; and where one is meant to climb. */
     private static final Map<String,Set<String>> MEANT=Map.ofEntries(
             // Ashlar blocks set in a floor of flags; the flags before a manor's door; a threshold of stone in a hedge, at a pump room, in a garden wall,
             // under the door of a fieldstone cottage.
             Map.entry("BORRASCA",Set.of("cobblestone")),
             Map.entry("STONE_BEND",Set.of("hall_stone_ashlar")),Map.entry("STONE_GALLERY",Set.of("hall_stone_ashlar")),Map.entry("STONE_LANDING",Set.of("hall_stone_ashlar")),Map.entry("SPHINX_STAIR",Set.of("sphinx_ashlar")),
-            Map.entry("BLY_ROUTE",Set.of("manor")),Map.entry("LAST_CROSSING",Set.of("stone_bricks")),Map.entry("PLACE_FOR_YOU",Set.of("mossy_stone_bricks")),
+            Map.entry("BLY_ROUTE",Set.of("manor")),Map.entry("LAST_CROSSING",Set.of("stone_bricks")),Map.entry("PLACE_FOR_YOU",Set.of("mossy_stone_bricks","pfy_tile")),
             // The rim of a tank under the door out; a pocket of air in a shaft's wall.
             // And the bed of the flooded passage, under the floor whose flags it is laid with.
             Map.entry("FLOODED_PASSAGE",Set.of("hall_stone_flags","hall_stone_flags_worn")),
@@ -62,7 +62,7 @@ final class PlainFaults {
         var from=new ArrayList<>(List.of(b.offset(0,0,1),b,b.offset(0,0,-1),b.offset(0,0,-2)));
         var walk=OnFoot.from(l,own,from.toArray(new BlockPos[0]));var found=new TreeMap<String,List<String>>();var meant=MEANT.getOrDefault(place,Set.of());
         if(walk.reached().size()<4)wrong.add(place+": nobody gets into it from its door");
-        stands(l,b,own,chunks,walk,found);
+        stands(l,b,own,chunks,walk,found);beams(l,b,own,chunks,found);
         HallFaults.rules(l,b,place,own,chunks,wrong);
         if(!elsewhere.isEmpty()){from.addAll(elsewhere);walk=OnFoot.from(l,own,from.toArray(new BlockPos[0]));}
         var seen=new HashSet<BlockPos>();var stood=new HashSet<BlockPos>();
@@ -120,6 +120,7 @@ final class PlainFaults {
                         if(back<front)found.computeIfAbsent(BACK,k->new ArrayList<>()).add(rel(at,b));
                     }
                     if(!(s.getBlock() instanceof HouseReadPropBlock))continue;var part=s.getValue(HouseReadPropBlock.PART);var faces=s.getValue(HorizontalDirectionalBlock.FACING);
+                    if(HouseReadAudit.onNothing(l,at,s))found.computeIfAbsent(UNHUNG+", "+part.getSerializedName(),k->new ArrayList<>()).add(rel(at,b));
                     if(part!=HouseReadPropBlock.Part.TUB_HEAD&&part!=HouseReadPropBlock.Part.TUB_FOOT)continue;boolean head=part==HouseReadPropBlock.Part.TUB_HEAD;
                     var other=l.getBlockState(at.relative(head?faces.getClockWise():faces.getCounterClockWise()));
                     if(!(other.getBlock() instanceof HouseReadPropBlock)||other.getValue(HouseReadPropBlock.PART)!=(head?HouseReadPropBlock.Part.TUB_FOOT:HouseReadPropBlock.Part.TUB_HEAD)||other.getValue(HorizontalDirectionalBlock.FACING)!=faces)
@@ -128,6 +129,25 @@ final class PlainFaults {
             }
         }
     }
+    /** 0.4.845: the logs of a beam lie along it. In five places they had stood on end, and a beam was a row of sawn-off posts with their rings to the floor. */
+    private static void beams(ServerLevel l,BlockPos b,BoundingBox own,Set<ChunkPos> chunks,Map<String,List<String>> found){
+        for(var c:chunks){
+            var chunk=l.getChunkSource().getChunkNow(c.x,c.z);if(chunk==null)continue;
+            for(int i=0;i<chunk.getSectionsCount();i++){
+                var section=chunk.getSection(i);if(section.hasOnlyAir()||!section.maybeHas(PlainFaults::onEnd))continue;
+                int y0=chunk.getSectionYFromSectionIndex(i)<<4;
+                for(int y=0;y<16;y++)for(int z=0;z<16;z++)for(int x=0;x<16;x++){
+                    var s=section.getBlockState(x,y,z);var at=new BlockPos(c.getMinBlockX()+x,y0+y,c.getMinBlockZ()+z);
+                    // What stands behind the way in is laid anew at every arrival.
+                    if(!onEnd(s)||!own.isInside(at)||at.getZ()>b.getZ())continue;
+                    for(var along:List.of(Direction.EAST,Direction.SOUTH))if(over(l,at,s)&&over(l,at.relative(along),s)&&over(l,at.relative(along.getOpposite()),s)){found.computeIfAbsent(ON_END+", "+id(s),k->new ArrayList<>()).add(rel(at,b));break;}
+                }
+            }
+        }
+    }
+    /** A log that stands upright; the kinds with bark all round look the same whichever way they lie. */
+    private static boolean onEnd(BlockState s){return s.is(BlockTags.LOGS)&&s.hasProperty(RotatedPillarBlock.AXIS)&&s.getValue(RotatedPillarBlock.AXIS)==Direction.Axis.Y&&!id(s).matches(".*_(wood|hyphae)");}
+    private static boolean over(ServerLevel l,BlockPos at,BlockState s){return l.getBlockState(at)==s&&l.getBlockState(at.below()).isAir();}
     /** When somebody first stands there on the lectern's own floor or a step lower; whoever has got up on a rail beside it does not count. */
     private static int first(Map<BlockPos,Integer> when,BlockPos at){int first=Integer.MAX_VALUE;for(int y=-1;y<=0;y++)first=Math.min(first,when.getOrDefault(at.above(y),Integer.MAX_VALUE));return first;}
 
@@ -200,7 +220,7 @@ final class PlainFaults {
             case HILL_NURSERY->{for(int x=-2;x<=2;x++)here.is("the corridor's floor before the way on",Blocks.DARK_OAK_PLANKS,x,-1,-42);here.is("the floor under the way on",Blocks.DARK_OAK_PLANKS,0,-1,-43);}
             case DARK_SPIRAL->{var ring=DarkHalls.ring();for(int s=0;s<=DarkHalls.SPIRAL_STEPS;s++){var c=ring.get(s%ring.size());here.is("the spiral's floor",DarkHallRegistry.material("floor"),c.getX(),DarkHalls.spiralHeight(s)-1,c.getZ());}}
             case SECOND_PERSON->{here.open("past the end of the landing",6,SecondPersonSite.UP,-15,7,SecondPersonSite.UP,-15);here.is("the end of the landing's rail",Blocks.SPRUCE_FENCE,7,SecondPersonSite.UP,-16);
-                for(int z=-30;z<=-14;z++)here.reads("the wall between the flat and the stair, papered on the flat's side","sp_party","",3,SecondPersonSite.UP+2,z);
+                for(int z=-30;z<=-14;z++)if(z<-28||z>-26)here.reads("the wall between the flat and the stair, papered on the flat's side","sp_party","",3,SecondPersonSite.UP+2,z); // Around its door: OwnPaperTests.
                 for(int x=4;x<=7;x++)for(int z=-30;z<=-13;z++)here.reads("the ceiling over the stair and the landing","sp_ceiling","",x,9,z);}
             case YARD_REUNION->{for(int x:new int[]{-5,-4,4,5})for(int y=1;y<=2;y++)here.is("a window on the porch",Blocks.BLACK_STAINED_GLASS,x,y,1);}
             case TALL_GRASS->{if(l.getBlockState(b.offset(TallGrassSite.NOTICE)).getValue(HorizontalDirectionalBlock.FACING)!=Direction.SOUTH)here.wrong("the notice turned to the road",TallGrassSite.NOTICE);
@@ -237,6 +257,7 @@ final class PlainFaults {
                     middles.add(x0+1);here.reads("the furrow down the middle of the trench","father_drag_snow","",x0+1,-1,z);
                     boolean lid=false;for(int y=2;y<=12;y++)lid|=l.getBlockState(b.offset(x0+1,y,z)).is(BlockTags.SNOW);if(lid){here.wrong("a trench open to the sky, and there is snow over it",new BlockPos(x0+1,2,z));break;}}
                 if(middles.size()<3)here.wrong("a trench that winds, and it runs dead straight",new BlockPos(0,0,-78));}
+            case ZAMPANO_COURTYARD->here.reads("the chair in the old man's bedroom, its back to the wall","household_furniture","facing=north",10,0,-30);
             case PEOPLE_LIGHTS->{for(int x=9;x<=14;x++)here.reads("the gate across the end of the drive","people_fitting","kind=drive_gate",x,-1,-1);}
             case STATE_ROUTE->{var tops=new TreeSet<Integer>();for(int x=-40;x<=-6;x++)for(int y=9;y>=0;y--)if(l.getBlockState(b.offset(x,y,-1)).is(BlockTags.LEAVES)){tops.add(y);break;}if(tops.size()<3)here.wrong("a hedge that has grown, and it is clipped to "+tops,new BlockPos(-20,4,-1));}
             case LEFT_RIGHT->{here.filled("the wood between the two branches",0,0,-57,0,1,-37);int gaps=0;for(int z=-52;z<=-40;z++)for(int x:new int[]{-2,2})if(free(l,b.offset(x,0,z))&&free(l,b.offset(x,1,z)))gaps++;

@@ -225,7 +225,8 @@ def road(v=0):
 
 
 def corridor():
-    # The House's own corridor paper: a dull damask on a ground the age of the hall, darker towards the foot.
+    # The House's own corridor paper: a dull damask on a ground the age of the hall. 0.4.845: four medallions to a square, the lower ones going
+    # on into the square below. A shade at the foot had painted over one of the four but for its tip, and laid square on square it made bands.
     im = new(base='#8e8466', seed=6230, spread=2)
     motif = ['.....x..', '....xxx.', '...x.x.x', '....xxx.', '.....x..', '........', '........', '........']
     for gy in range(2):
@@ -233,10 +234,7 @@ def corridor():
             for y, row in enumerate(motif):
                 for x, ch in enumerate(row):
                     if ch == 'x':
-                        dot(im, gx * 8 + x - 1, gy * 8 + y + (gx * 4) % 8, '#7a7056')
-    for y in range(13, 16):
-        for x in range(16):
-            dot(im, x, y, shade('#8e8466', -6 - (y - 13) * 3))
+                        dot(im, gx * 8 + x - 1, (gy * 8 + y + (gx * 4) % 8) % 16, '#7a7056')
     return im
 
 
@@ -912,9 +910,10 @@ def files():
         for v in range(1, len(weights)):
             out[f'models/block/longer_{name}_{v}.json'] = {'parent': 'minecraft:block/cube_all', 'textures': {'all': NS + f'block/longer_{name}_{v}'}}
         out[f'blockstates/longer_{name}.json'] = {'variants': {'': [{'model': NS + f'block/longer_{name}' + (f'_{v}' if v else ''), 'weight': w} for v, w in enumerate(weights)]}}
-    # 0.4.839: the flat's front wall, one block thick: papered within, brick on the side it turns to the street.
+    # 0.4.839: the flat's front wall, one block thick: papered within, brick on the side it turns to the street. 0.4.845: and brick round its
+    # windows, which had been papered from outside.
     out['models/block/longer_front.json'] = {'parent': 'minecraft:block/cube', 'textures': {
-        'particle': NS + 'block/longer_brick', 'north': NS + 'block/longer_brick', **{side: NS + 'block/longer_paper' for side in ('south', 'east', 'west', 'up', 'down')}}}
+        'particle': NS + 'block/longer_brick', 'south': NS + 'block/longer_paper', **{side: NS + 'block/longer_brick' for side in ('north', 'east', 'west', 'up', 'down')}}}
     out['blockstates/longer_front.json'] = {'variants': {'': {'model': NS + 'block/longer_front'}}}
     for key, obj in fitting_models().items():
         out[f'models/block/longer/{key}.json'] = obj

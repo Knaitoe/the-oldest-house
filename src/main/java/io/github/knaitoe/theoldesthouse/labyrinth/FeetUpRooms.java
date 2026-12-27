@@ -278,6 +278,7 @@ public final class FeetUpRooms {
      */
     public static void buildLater(ServerLevel l,BlockPos b){
         box(l,b,X0-1,PIT,Z0-1,X1+1,-2,1,mat("paper"));
+        box(l,b,X0-1,-1,1,X1+1,-1,1,mat("paper")); // 0.4.845: and the front wall's foot, where the bare filling had shown once the boards before it were gone
         build(l,b);
         // The first floor's boards, wherever a room stands over them: the hall, the landing and the west rooms, but the walls'
         // feet between those rooms (where no arch is) and every cell the route or the long way stands on (the rail included).

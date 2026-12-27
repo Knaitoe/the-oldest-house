@@ -148,6 +148,7 @@ public final class TheOldestHouse {
         io.github.knaitoe.theoldesthouse.labyrinth.TraceRegistry.register(modEventBus);
         io.github.knaitoe.theoldesthouse.labyrinth.HouseReadRegistry.register(modEventBus);
         io.github.knaitoe.theoldesthouse.labyrinth.OnwardRegistry.register(modEventBus);
+        io.github.knaitoe.theoldesthouse.labyrinth.PartyWalls.register(modEventBus); // last: each of its walls is made after two of the materials above
         io.github.knaitoe.theoldesthouse.labyrinth.DomesticRegistry.register(modEventBus);
         io.github.knaitoe.theoldesthouse.labyrinth.FinaleLoot.register(modEventBus);
         ClapGhostRegistry.register(modEventBus);

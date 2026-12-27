@@ -24,7 +24,7 @@ public final class NovelRegistry {
     public static final DeferredBlock<WellCoverBlock> WELL_COVER=BLOCKS.registerBlock("well_cover",WellCoverBlock::new,BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_TRAPDOOR).noOcclusion().noLootTable());
     public static final DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>,net.minecraft.world.level.block.entity.BlockEntityType<WellCoverBlockEntity>> WELL_COVER_ENTITY=BLOCK_ENTITIES.register("well_cover",()->net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(WellCoverBlockEntity::new,WELL_COVER.get()).build(null));
     public static final DeferredBlock<Block> GOUGES=material("cell_gouges",Blocks.DEEPSLATE_TILES),SEALED_WINDOW=material("sealed_window",Blocks.DARK_OAK_PLANKS),
-        INSTITUTE=material("institute_paint",Blocks.WHITE_TERRACOTTA),PLASTER=material("collapse_plaster",Blocks.WHITE_TERRACOTTA),
+        INSTITUTE=material("institute_paint",Blocks.WHITE_TERRACOTTA),PLASTER=material("collapse_plaster",Blocks.WHITE_TERRACOTTA),PANELING=material("zampano_paneling",Blocks.DARK_OAK_PLANKS),
         CARVINGS=material("well_carvings",Blocks.MOSSY_COBBLESTONE),PAPER=material("archive_paper",Blocks.WHITE_TERRACOTTA);
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<FarmMaterialBlock>> FARM_MATERIAL_TYPE=CODECS.register("farm_material",()->FarmMaterialBlock.CODEC);
     /** 0.4.164: the barn well's barn siding, doors, trim and windows and the shed's boards. Scenery, not to be broken. */

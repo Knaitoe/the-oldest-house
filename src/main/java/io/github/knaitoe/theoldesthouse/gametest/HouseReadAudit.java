@@ -43,6 +43,11 @@ final class HouseReadAudit {
         h.assertTrue(problems.isEmpty(),room+" audit: "+problems.size()+" problem(s): "+String.join("; ",problems.subList(0,Math.min(12,problems.size()))));
     }
 
+    /** Whether a piece that hangs on a wall hangs before an opening, a window or a thing that is no wall. */
+    static boolean onNothing(ServerLevel l,BlockPos at,BlockState state){
+        var facing=state.getValue(HorizontalDirectionalBlock.FACING);var wall=at.relative(facing.getOpposite());
+        return WALL.contains(state.getValue(HouseReadPropBlock.PART))&&!l.getBlockState(wall).isFaceSturdy(l,wall,facing);
+    }
     private static void fitting(ServerLevel l,BlockPos at,BlockPos rel,BlockState state,List<String> problems){
         var part=state.getValue(HouseReadPropBlock.PART);var shape=HouseReadGeometry.shape(state);if(shape.isEmpty()||FREE.contains(part))return;
         var name=part.getSerializedName()+" at "+rel.toShortString();

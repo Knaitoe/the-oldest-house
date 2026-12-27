@@ -1,0 +1,45 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "side": "the_oldest_house:block/stanley/wainscot",
+    "top": "the_oldest_house:block/stanley/wainscot",
+    "foot": "the_oldest_house:block/stanley/wainscot",
+    "particle": "the_oldest_house:block/stanley/wainscot"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side",
+          "cullface": "north"
+        },
+        "east": {
+          "texture": "#side",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#side",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#top",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#foot",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

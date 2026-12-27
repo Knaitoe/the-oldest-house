@@ -266,6 +266,8 @@ public final class WinchesterHouse {
             for (int z = -59; z <= -44; z++) { set(l, b, -9, y, z, blue);set(l, b, 9, y, z, blue); }
             for (int x = -9; x <= 9; x++) { set(l, b, x, y, -59, blue);if (x != 0 || y > 1) set(l, b, x, y, -44, blue); }
         }
+        // 0.4.845: blue on its own side only. The red passage had ended in the blue of the room behind its door.
+        PartyWalls.paper(l, b, List.of(PartyWalls.room(-1, 0, -43, 1, 5, -18, paper), PartyWalls.room(-8, 0, -58, 8, 5, -45, blue)));
         fit(l, b, TABLE, Kind.SEANCE_TABLE, Direction.SOUTH);fit(l, b, CHAIR, Kind.SEANCE_CHAIR, Direction.SOUTH);
         for (int z : new int[]{-47, -49, -51, -53, -55}) { detail(l, b, -8, 2, z, SceneDetailBlock.Kind.COAT, Direction.EAST);detail(l, b, 8, 2, z, SceneDetailBlock.Kind.COAT, Direction.WEST); }
         for (int x : new int[]{-2, 0, 2}) detail(l, b, x, 2, -58, SceneDetailBlock.Kind.COAT, Direction.SOUTH);

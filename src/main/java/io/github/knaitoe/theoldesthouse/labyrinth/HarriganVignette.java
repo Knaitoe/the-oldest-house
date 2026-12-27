@@ -51,6 +51,7 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LecternBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -184,6 +185,19 @@ public final class HarriganVignette {
         });
     }
 
+    /**
+     * The study's back wall. There is no doorway in it: the funeral is somewhere else, on the third visit. 0.4.845: boarded, railed and plastered like the other
+     * three, with a post at either end and on both sides of the bare middle. The funeral parlor's paper had been on it, around three rows of plain boards.
+     */
+    private static void backWall(ServerLevel level, BlockPos base) {
+        for (int x = -7; x <= 7; x++) for (int y = 0; y <= 5; y++)
+            BuildBlocks.set(level, base.offset(x, y, FUNERAL_DOOR.getZ()), y == 5 ? Blocks.STRIPPED_DARK_OAK_WOOD.defaultBlockState()
+                    : Math.abs(x) == 7 || Math.abs(x) == 2 ? Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState()
+                    : y <= 1 ? Blocks.DARK_OAK_PLANKS.defaultBlockState()
+                    : y == 2 ? Blocks.STRIPPED_DARK_OAK_WOOD.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X)
+                    : Blocks.GREEN_TERRACOTTA.defaultBlockState(), LabyrinthBuilder.flags());
+    }
+
     /** His study, with the sealed room behind it; also what the funeral home goes back to if the visits ever start over. */
     private static void buildStudy(ServerLevel level, BlockPos base) {
         int flags = LabyrinthBuilder.flags();
@@ -192,12 +206,7 @@ public final class HarriganVignette {
         BlockState ceiling = Blocks.DEEPSLATE_TILES.defaultBlockState();
         LabyrinthBuilder.room(level, base, -7, 7, 5, -24, 0, wall, floor, ceiling);
 
-        // The study's back wall. There is no doorway in it: the funeral is somewhere else, on the third visit.
-        for (int x = -7; x <= 7; x++) {
-            for (int y = 0; y <= 5; y++) {
-                BuildBlocks.set(level, base.offset(x, y, -13), wall, flags);
-            }
-        }
+        backWall(level, base);
 
         // Study shelving and furniture. 0.4.827: the low bookcases stand against the back wall, either side of its panels. In a row out in
         // the floor they had hidden the fireplace, which came to the west wall after them.
@@ -348,9 +357,8 @@ public final class HarriganVignette {
             data.setState(room(), state);
         }
         if (!funeral) {
-            // The study's back wall stays shut on the first two visits.
-            for (int x = -1; x <= 1; x++) for (int y = 0; y <= 3; y++)
-                level.setBlock(base.offset(x, y, FUNERAL_DOOR.getZ()), Blocks.DARK_OAK_PLANKS.defaultBlockState(), LabyrinthBuilder.flags());
+            // The study's back wall stays shut on the first two visits; a study built before 0.4.845 is given its own.
+            backWall(level, base);
         }
     }
 
@@ -374,6 +382,7 @@ public final class HarriganVignette {
             }
             BlockPos chain = base.offset(x, 5, z);
             if (level.getBlockState(chain).is(Blocks.CHAIN)) level.setBlock(chain, air, flags);
+            if (z == FUNERAL_DOOR.getZ()) level.setBlock(chain, Blocks.DARK_OAK_PLANKS.defaultBlockState(), flags); // what is left of the wall is a boarded beam over the pews
             // A boarded floor in the foyer; the funeral carpet through the chapel.
             level.setBlock(base.offset(x, -1, z), z >= -4 ? Blocks.DARK_OAK_PLANKS.defaultBlockState() : HarriganFinishBlock.of(HarriganFinishBlock.Kind.CARPET), flags);
         }

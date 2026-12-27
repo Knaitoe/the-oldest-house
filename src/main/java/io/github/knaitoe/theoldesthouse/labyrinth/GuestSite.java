@@ -100,6 +100,10 @@ public final class GuestSite {
             furnish(l,b,room,true,false,0);
             dress(l,b,room);
         }
+        // 0.4.845: the hall's heavier paper ends inside the hall. A strip of it had stood at either side of its opening on the corridor.
+        var papers=List.of(PartyWalls.room(HALL.x0(),0,HALL.z0(),HALL.x1(),HALL.y1(),HALL.z1(),mat("dado"),mat("hall_paper"),mat("hall_paper")),
+            PartyWalls.room(CORRIDOR.x0(),0,CORRIDOR.z0(),CORRIDOR.x1(),CORRIDOR.y1(),CORRIDOR.z1(),mat("dado"),mat("paper"),mat("paper")));
+        PartyWalls.paper(l,b,papers);
         // The hall: its two tables and the register by Mrs. Penrose, the linen press and a chair, the coat stand, the barometer and the
         // tide table by the door, a light hanging; the corridor's lights, its little table and the fire notice at its west end.
         set(l,b,SOURCE,fit(OffSeasonBlock.Kind.HALL_TABLE,Direction.EAST,1));

@@ -99,13 +99,17 @@ public final class LabyrinthDomestic {
         }
     }
 
+    /** The clay a room's walls are of. */
+    static BlockState wall(Room room) {
+        return (switch (room) {
+            case KITCHEN -> Blocks.WHITE_TERRACOTTA;
+            case LAUNDRY -> Blocks.LIGHT_BLUE_TERRACOTTA;
+            case BEDROOM -> Blocks.LIGHT_GRAY_TERRACOTTA;
+            case DINING -> Blocks.YELLOW_TERRACOTTA;
+        }).defaultBlockState();
+    }
     private static void buildFragment(ServerLevel level, BlockPos base, Fragment f) {
-        BlockState wall = switch (f.room) {
-            case KITCHEN -> Blocks.WHITE_TERRACOTTA.defaultBlockState();
-            case LAUNDRY -> Blocks.LIGHT_BLUE_TERRACOTTA.defaultBlockState();
-            case BEDROOM -> Blocks.LIGHT_GRAY_TERRACOTTA.defaultBlockState();
-            case DINING -> Blocks.YELLOW_TERRACOTTA.defaultBlockState();
-        };
+        BlockState wall = wall(f.room);
         for (int x = f.x0 - 1; x <= f.x1 + 1; x++) for (int z = f.z0 - 1; z <= f.z1 + 1; z++)
             for (int y = -1; y <= 4; y++) {
                 boolean inside = x >= f.x0 && x <= f.x1 && z >= f.z0 && z <= f.z1;

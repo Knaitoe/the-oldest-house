@@ -130,6 +130,10 @@ public final class WaxSite {
         doorways(l,b);
         var painted=new java.util.HashSet<BlockPos>();
         for(var a:AREAS)face(l,b,a,painted);
+        // 0.4.845: where the office backs on the ring, each has its own side of the wall. The painted block had stood in the middle of the paneled south run.
+        var papers=new java.util.ArrayList<PartyWalls.Room>();
+        for(var a:AREAS)papers.add(new PartyWalls.Room(a.x0(),0,a.z0(),a.x1(),a.high(),a.z1(),y->a.publicSide()?mat(y<=1?"panel":"paper"):mat("block")));
+        PartyWalls.paper(l,b,papers);
         // 0.4.836: a doorway has the floor of the room it leads to, and the ring's runner ends at it. The brick had lain in all seven.
         for(var d:DOORWAYS)LabyrinthBuilder.sill(l,b.offset(d[0],0,d[2]),b.offset(d[3],0,d[5]),d[0]==-13?Direction.EAST:d[0]==13?Direction.WEST:d[2]==-18?Direction.SOUTH:Direction.NORTH);
         staff(l,b);office(l,b);foyer(l,b);statesmen(l,b);kitchen(l,b);chamber(l,b);workshop(l,b);

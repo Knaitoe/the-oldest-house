@@ -1,0 +1,45 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "side": "the_oldest_house:block/repair_visit/bedroom_paper_c",
+    "top": "the_oldest_house:block/repair_visit/bedroom_paper_c",
+    "foot": "the_oldest_house:block/repair_visit/bedroom_paper_c",
+    "particle": "the_oldest_house:block/repair_visit/bedroom_paper_c"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side",
+          "cullface": "north"
+        },
+        "east": {
+          "texture": "#side",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#side",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#top",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#foot",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

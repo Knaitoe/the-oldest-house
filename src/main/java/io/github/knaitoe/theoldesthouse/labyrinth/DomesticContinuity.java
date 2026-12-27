@@ -21,7 +21,7 @@ public final class DomesticContinuity {
         return l.players().stream().noneMatch(p->area.inflate(16).intersects(p.getCamera().getBoundingBox()))&&l.getEntitiesOfClass(LivingEntity.class,area,LivingEntity::isAlive).isEmpty();
     }
     private static List<BlockPos> small(LabyrinthPlace hall){return switch(hall){case STRAIGHT_HALL->List.of(new BlockPos(-3,0,-20));case CROSS_HALL->List.of(new BlockPos(-10,0,-9));default->List.of();};}
-    public static void freshSmall(ServerLevel l,BlockPos b,LabyrinthPlace hall){for(var rel:small(hall))if(BuildBlocks.state(l,b.offset(rel)).isAir())BuildBlocks.set(l,b.offset(rel),UncannyFurnitureBlock.of(UncannyFurnitureBlock.Kind.FRIDGE,hall==LabyrinthPlace.STRAIGHT_HALL?Direction.WEST:Direction.SOUTH),LabyrinthBuilder.flags());}
+    public static void freshSmall(ServerLevel l,BlockPos b,LabyrinthPlace hall){for(var rel:small(hall))if(BuildBlocks.state(l,b.offset(rel)).isAir())BuildBlocks.set(l,b.offset(rel),UncannyFurnitureBlock.of(UncannyFurnitureBlock.Kind.FRIDGE,hall==LabyrinthPlace.STRAIGHT_HALL?Direction.WEST:Direction.NORTH),LabyrinthBuilder.flags());}
     public static void complete(ServerLevel l,BlockPos b,DomesticLives.Home h){var d=LabyrinthData.get(l.getServer());var t=d.state(STATE);t.putBoolean(DomesticLives.key(b,h),true);d.setState(STATE,t);}
     public static boolean step(ServerLevel l,BlockPos b,DomesticLives.Home h){
         var d=LabyrinthData.get(l.getServer());var t=d.state(STATE);String key=DomesticLives.key(b,h);if(t.getBoolean(key)||!d.state(DomesticLives.STATE).getBoolean(key)||!safe(l,DomesticLives.workArea(b,h)))return false;
@@ -41,7 +41,7 @@ public final class DomesticContinuity {
         for(var hall:List.of(LabyrinthPlace.STRAIGHT_HALL,LabyrinthPlace.CROSS_HALL)){
             if(d.door(hall.entryDoorId())==null)continue;var b=LabyrinthPlaces.base(origin,hall);String key="fragment:"+b.asLong();if(state.getBoolean(key))continue;
             boolean clear=true;for(var at:small(hall))clear&=safe(l,new AABB(b.offset(at)).expandTowards(0,2,0));if(!clear)continue;
-            for(var rel:small(hall)){var at=b.offset(rel);if(l.isEmptyBlock(at)&&l.getBlockEntity(at)==null)l.setBlock(at,UncannyFurnitureBlock.of(UncannyFurnitureBlock.Kind.FRIDGE,hall==LabyrinthPlace.STRAIGHT_HALL?Direction.WEST:Direction.SOUTH),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);}
+            for(var rel:small(hall)){var at=b.offset(rel);if(l.isEmptyBlock(at)&&l.getBlockEntity(at)==null)l.setBlock(at,UncannyFurnitureBlock.of(UncannyFurnitureBlock.Kind.FRIDGE,hall==LabyrinthPlace.STRAIGHT_HALL?Direction.WEST:Direction.NORTH),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);}
             state.putBoolean(key,true);d.setState(STATE,state);return;
         }
     }

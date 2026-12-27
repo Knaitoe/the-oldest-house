@@ -142,8 +142,8 @@ public final class DraftRooms {
         rail(l,b,LOUVRE_CURTAINS,Direction.EAST);
         for(int x:new int[]{-6,6})for(int z=-12;z>=-16;z--)set(l,b,new BlockPos(x,0,z),Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,x<0?Direction.WEST:Direction.EAST));
         PuzzleRooms.fill(l,b,-11,0,-19,11,5,-19,plaster);door(l,b,BC,Direction.SOUTH,false);
-        // The third room: plain plaster all round, and a curtain on a rail by the east wall. Everything west of it is solid.
-        PuzzleRooms.fill(l,b,-11,0,-27,1,5,-20,stone);PuzzleRooms.fill(l,b,10,0,-27,11,5,-20,plaster);
+        // The third room: plain plaster all round, and a curtain on a rail by the east wall. Everything west of it is solid. 0.4.845: its west wall had been that filling, in bare stone brick.
+        PuzzleRooms.fill(l,b,-11,0,-27,0,5,-20,stone);PuzzleRooms.fill(l,b,1,0,-27,1,5,-20,plaster);PuzzleRooms.fill(l,b,10,0,-27,11,5,-20,plaster);
         set(l,b,SEAM_CURTAIN,DraftBlock.of(CURTAIN,Direction.WEST));
         set(l,b,new BlockPos(3,0,-27),Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.NORTH));
         // Behind the east wall: the seam (a panel that looks like the plaster round it), the passage, and the far door, shut.
@@ -165,10 +165,8 @@ public final class DraftRooms {
         for(var at:A_SHEETS)set(l,b,at,DraftBlock.of(SHEET,Direction.NORTH));
         set(l,b,AIRING_HOOK,TraceBlock.of(TraceBlock.Kind.HOOK,Direction.EAST));
         // The second room, wide: the louvre in its west wall, open, curtains either side; its own line of sheets; furniture under dust
-        // sheets; the loose chair. The wall at its far end is plaster, as the room behind it is (0.4.841: all of it; eight blocks of it had
-        // been, in the middle of a papered wall).
-        TraceRooms.wall(l,b,-11,11,-9);
-        for(int x=-11;x<=11;x++)for(int y=0;y<=5;y++)set(l,b,new BlockPos(x,y,-19),plaster);
+        // sheets; the loose chair.
+        TraceRooms.wall(l,b,-11,11,-9);TraceRooms.wall(l,b,-11,11,-19);
         set(l,b,LOUVRE,DraftBlock.of(DraftBlock.Kind.LOUVRE,Direction.EAST,solved?0:1));
         for(var at:LOUVRE_CURTAINS)set(l,b,at,DraftBlock.of(CURTAIN,Direction.EAST));
         rail(l,b,LOUVRE_CURTAINS,Direction.EAST);
@@ -181,9 +179,11 @@ public final class DraftRooms {
         // The third room: plain plaster all round, a curtain on a rail by the east wall; behind that wall the seam, the passage, the far door.
         PuzzleRooms.fill(l,b,-11,0,-27,1,5,-20,plaster);PuzzleRooms.fill(l,b,10,0,-27,11,5,-20,plaster);
         for(int x=2;x<=9;x++)for(int y=0;y<=5;y++)set(l,b,new BlockPos(x,y,-28),plaster);
+        // 0.4.845: the wall between them is paneled and papered on the wide room's side and plaster on this one's.
+        PartyWalls.paper(l,b,List.of(new PartyWalls.Room(-11,0,-18,11,5,-10,y->y<=1?panel:paper),PartyWalls.room(2,0,-27,9,5,-20,plaster)));
         set(l,b,SEAM_CURTAIN,DraftBlock.of(CURTAIN,Direction.WEST));
         for(int y=0;y<=1;y++)set(l,b,SEAM.above(y),DraftBlock.of(DraftBlock.Kind.SEAM,Direction.WEST,solved?2:0));
-        PuzzleRooms.fill(l,b,11,0,-27,11,1,-24,Blocks.AIR.defaultBlockState());
+        PuzzleRooms.fill(l,b,11,0,-27,11,1,-24,Blocks.AIR.defaultBlockState());PuzzleRooms.fill(l,b,12,0,-27,12,1,-24,plaster);PuzzleRooms.fill(l,b,10,0,-28,12,2,-28,plaster);
         for(var at:List.of(new BlockPos(-2,5,-7),new BlockPos(0,5,-16),new BlockPos(6,5,-24)))set(l,b,at,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
         LabyrinthBuilder.entrance(l,b,paper,TraceRooms.mat("boards"),TraceRooms.mat("plaster"));
         LabyrinthBuilder.doors(l,b,AIRING);

@@ -46,6 +46,21 @@ public final class HallFinish {
         // 0.4.836: a kitchen's walls are of the same white clay all round, and wear the same.
         for(var f:LabyrinthDomestic.fragments(p))if(f.room()==LabyrinthDomestic.Room.KITCHEN){
             dress(l,b,cells(f.x0(),f.x1(),f.z0(),f.z1()),3,rel->false,false,rail(roof));corners(l,b,f.x0(),f.x1(),f.z0(),f.z1(),3);
+        }else backs(l,b,p,f,fragment,roof);
+    }
+    /**
+     * 0.4.845: the laundry's blue clay, the dining nooks' yellow and the bedroom's gray stay in those rooms. On the passage's side their walls wear what the passage
+     * does, from the baseboard up. A stretch of blue had stood in the straight hall's cream plaster, and one of yellow in each of the other two.
+     */
+    private static void backs(ServerLevel l,BlockPos b,LabyrinthPlace p,LabyrinthDomestic.Fragment f,Predicate<BlockPos> fragment,int roof){
+        var open=LabyrinthHalls.floor(p);var clay=LabyrinthDomestic.wall(f.room());var bare=Blocks.LIGHT_GRAY_TERRACOTTA.defaultBlockState();
+        for(int x=f.x0()-1;x<=f.x1()+1;x++)for(int z=f.z0()-1;z<=f.z1()+1;z++)for(var side:Direction.Plane.HORIZONTAL){
+            var passage=new BlockPos(x,0,z).relative(side);if(!open.contains(passage)||fragment.test(passage))continue;
+            for(int y=0;y<=roof;y++){
+                var at=b.offset(x,y,z);if(!BuildBlocks.state(l,at).equals(clay))continue;
+                var worn=y==0?surface("skirting"):p==LabyrinthPlace.BENT_HALL?bare:y==rail(roof)?surface("rail"):surface("plaster");
+                if(!worn.equals(clay))set(l,at,PartyWalls.lined(worn,clay,side));
+            }
         }
     }
     /** 0.4.836: the crossing the halls lead off. It had stood in the bare clay the halls were laid in; its wooden ceiling stays. */

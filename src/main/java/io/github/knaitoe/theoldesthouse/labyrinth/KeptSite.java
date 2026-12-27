@@ -118,6 +118,9 @@ public final class KeptSite {
         corridor(l,b);cave(l,b);jungle(l,b);hall(l,b);cells(l,b);
         // The three doorways along the walk, each three wide and three high.
         for(int z:new int[]{CORRIDOR_N-1,CAVE_N-1,JUNGLE_N-1}){box(l,b,-1,0,z,1,2,z,AIR);LabyrinthBuilder.sill(l,b.offset(-1,0,z),b.offset(1,0,z),Direction.NORTH);}
+        // 0.4.845: the wire's room is casing on all four sides. The hall's flocked paper had covered the wall between them on both.
+        var steel=mat("casing");
+        PartyWalls.paper(l,b,List.of(PartyWalls.room(-8,0,JUNGLE_N,8,5,JUNGLE_S,steel),PartyWalls.room(-HALL_HALF,0,HALL_N,HALL_HALF,HALL_HIGH,HALL_S,steel,mat("flock"),mat("flock"))));
     }
 
     static void corridor(ServerLevel l,BlockPos b){

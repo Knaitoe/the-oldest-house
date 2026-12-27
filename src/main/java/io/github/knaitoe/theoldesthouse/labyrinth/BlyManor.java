@@ -2,6 +2,8 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock;
 import io.github.knaitoe.theoldesthouse.labyrinth.ManorBlock.Kind;
+import java.util.List;
+import java.util.function.IntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -48,6 +50,8 @@ public final class BlyManor {
     /** Facing away from the wall it hangs on, for whatever is mounted at {@code x} beside a wall at {@code x±1}. */
     private static Direction off(int wallSide){return wallSide>0?Direction.WEST:Direction.EAST;}
     private static BlockState log(){return Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState();}
+    /** What lies over an opening. 0.4.845: its logs had stood on end. */
+    private static BlockState beam(Direction.Axis along){return log().setValue(RotatedPillarBlock.AXIS,along);}
 
     /** A panelled room: wainscot to the rail, damask above, a plaster cornice and ceiling. Walls on the perimeter. */
     private static void room(ServerLevel l,BlockPos b,int x0,int x1,int z0,int z1,BlockState floor){
@@ -57,8 +61,8 @@ public final class BlyManor {
     }
     private static void opening(ServerLevel l,BlockPos b,int x,int z0,int z1,boolean alongZ){
         // A doorway in a wall plane: two jambs and a lintel in stripped oak, open three high.
-        if(alongZ){for(int z=z0;z<=z1;z++)fill(l,b,x,0,z,x,2,z,Blocks.AIR.defaultBlockState());fill(l,b,x,0,z0-1,x,3,z0-1,log());fill(l,b,x,0,z1+1,x,3,z1+1,log());fill(l,b,x,3,z0,x,3,z1,log());}
-        else{for(int xx=z0;xx<=z1;xx++)fill(l,b,xx,0,x,xx,3,x,Blocks.AIR.defaultBlockState());fill(l,b,z0-1,0,x,z0-1,4,x,log());fill(l,b,z1+1,0,x,z1+1,4,x,log());fill(l,b,z0,4,x,z1,4,x,log());}
+        if(alongZ){for(int z=z0;z<=z1;z++)fill(l,b,x,0,z,x,2,z,Blocks.AIR.defaultBlockState());fill(l,b,x,0,z0-1,x,3,z0-1,log());fill(l,b,x,0,z1+1,x,3,z1+1,log());fill(l,b,x,3,z0,x,3,z1,beam(Direction.Axis.Z));}
+        else{for(int xx=z0;xx<=z1;xx++)fill(l,b,xx,0,x,xx,3,x,Blocks.AIR.defaultBlockState());fill(l,b,z0-1,0,x,z0-1,4,x,log());fill(l,b,z1+1,0,x,z1+1,4,x,log());fill(l,b,z0,4,x,z1,4,x,beam(Direction.Axis.X));}
     }
     private static void bed(ServerLevel l,BlockPos b,int x,int z,Direction toHead,Block bed){
         var foot=bed.defaultBlockState().setValue(BedBlock.FACING,toHead).setValue(BedBlock.PART,BedPart.FOOT);
@@ -190,6 +194,10 @@ public final class BlyManor {
         for(int x=-12;x<=12;x++)for(int y=0;y<=6;y++)set(l,b,x,y,-35,Blocks.BRICKS.defaultBlockState());
         fill(l,b,-2,0,-35,2,3,-35,air);set(l,b,0,-1,-35,of(Kind.WET_FLAGS));for(int x:new int[]{-2,-1,1,2})set(l,b,x,-1,-35,of(Kind.FLAGS));
         fill(l,b,-3,0,-35,-3,4,-35,post);fill(l,b,3,0,-35,3,4,-35,post);fill(l,b,-2,4,-35,2,4,-35,Blocks.QUARTZ_BLOCK.defaultBlockState());
+        // 0.4.845: on the house's side of that wall the two wings are papered to their ends, which had been its bare brick.
+        IntFunction<BlockState> house=y->of(y<=1?Kind.WAINSCOT:y<=3?Kind.DAMASK:Kind.CORNICE);
+        // Two rows deep each, so that the backs of the linen closets stand inside and stay boarded.
+        PartyWalls.paper(l,b,List.of(new PartyWalls.Room(-12,0,-34,-5,4,-33,house),new PartyWalls.Room(5,0,-34,12,4,-33,house),PartyWalls.room(-11,0,-52,11,6,-36,Blocks.BRICKS.defaultBlockState())));
         // The pond: a mossy kerb flush with the flags, dark water four deep over mud, weed, and pads off her line.
         var kerb=Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
         fill(l,b,-4,-5,-51,4,-1,-39,kerb);fill(l,b,-3,-4,-50,3,-1,-40,Blocks.WATER.defaultBlockState());fill(l,b,-3,-5,-50,3,-5,-40,Blocks.MUD.defaultBlockState());

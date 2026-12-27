@@ -136,6 +136,8 @@ public final class VacantSite {
         box(l,b,17,GROUND-1,-18,17,7,0,brick);box(l,b,9,8,-18,17,8,0,Blocks.BLACK_CONCRETE.defaultBlockState());
         for(int z:new int[]{-3,-4,-9,-10,-14,-15})for(int y:new int[]{GROUND+1,GROUND+2,1,2}){set(l,b,17,y,z,Blocks.GLASS_PANE.defaultBlockState());set(l,b,18,y,z,Blocks.BLACK_CONCRETE.defaultBlockState());}
         ends(l,b);
+        // 0.4.845: the flat's paper on the inside of its front wall, which had been the street's brick, and the stair's plaster on its side of the flat's wall.
+        PartyWalls.paper(l,b,List.of(PartyWalls.room(-2,0,-17,7,3,-6,paper),PartyWalls.room(-5,GROUND,-6,-4,3,-1,plaster),PartyWalls.room(-3,0,-3,2,3,-1,plaster)),brick);
         // Two street lamps on the near pavement.
         for(int z:new int[]{-3,-14}){for(int y=GROUND;y<=GROUND+2;y++)set(l,b,9,y,z,VacantBlock.of(STREETLAMP,Direction.EAST,0));set(l,b,9,GROUND+3,z,VacantBlock.of(STREETLAMP,Direction.EAST,1));}
         // The van, backed onto the kerb with its back to the front door. The box: floor, sides, roof, and the bulkhead behind the cab,

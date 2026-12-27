@@ -5,6 +5,7 @@ import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock;
+import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -100,9 +101,9 @@ public final class WindowCleaner {
         var stone=Blocks.STONE_BRICKS.defaultBlockState();var concrete=Blocks.SMOOTH_STONE.defaultBlockState();
         // Everything solid first, then carved: the stair's shaft, the corridor and the rooms over it, the well, the plant room, the lobby.
         fill(l,b,-2,-1,-14,17,18,-1,stone);
-        fill(l,b,2,-1,-14,13,15,-11,plaster);
-        // The corridor: plaster, boards and a runner, a lamp on a little table, a radiator.
-        fill(l,b,-2,-1,-13,2,3,0,plaster);fill(l,b,-1,-1,-13,1,-1,-1,boards);fill(l,b,-1,0,-13,1,2,-1,air());
+        fill(l,b,2,-1,-14,15,15,-11,plaster);
+        // The corridor: plaster, boards and a runner, a lamp on a little table, a radiator. 0.4.845: its end wall is plaster too; it had been the building's stone.
+        fill(l,b,-2,-1,-14,2,3,0,plaster);fill(l,b,-1,-1,-13,1,-1,-1,boards);fill(l,b,-1,0,-13,1,2,-1,air());
         for(int z=-1;z>=-13;z--)set(l,b,0,0,z,Blocks.RED_CARPET.defaultBlockState());
         set(l,b,-1,0,-3,Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,net.minecraft.world.level.block.state.properties.SlabType.TOP));set(l,b,-1,1,-3,Blocks.LANTERN.defaultBlockState());
         set(l,b,-1,0,-9,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.RADIATOR,Direction.EAST));
@@ -153,7 +154,14 @@ public final class WindowCleaner {
         set(l,b,13,11,-3,Blocks.BARREL.defaultBlockState());
         // The lobby behind the inner door, and the staff door on its far side.
         fill(l,b,14,10,-8,17,14,-4,plaster);fill(l,b,15,11,-7,16,13,-5,air());fill(l,b,15,10,-7,16,10,-5,boards);
+        // 0.4.845: its wall to the plant room is smooth stone on that side, like the rest of that room; a square of plaster had stood round the door.
+        // The stair and the landing at its top are plastered on every side. The light well's brick had shown on the one, and the building's stone on the other.
+        var rooms=new ArrayList<>(List.of(PartyWalls.room(9,11,-9,13,16,-3,concrete),PartyWalls.room(15,11,-7,16,13,-5,plaster),PartyWalls.room(13,11,-11,14,13,-11,plaster),PartyWalls.room(14,11,-13,14,13,-12,plaster)));
+        for(int x=3;x<=7;x++)rooms.add(PartyWalls.room(x,x-3,-13,x,x,-12,plaster));
+        // The three rooms without a door are plastered on the well's side too.
+        for(int y=4;y<=12;y+=4)rooms.add(PartyWalls.room(-1,y,-8,1,y+2,-4,plaster));
         staff(l,b,INNER_DOOR,Direction.WEST,solved);LabyrinthBuilder.sill(l,b.offset(INNER_DOOR),Direction.EAST);
+        PartyWalls.paper(l,b,rooms,brick);
         set(l,b,16,13,-6,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
         LabyrinthBuilder.entrance(l,b,plaster,boards,plaster);
         LabyrinthBuilder.doors(l,b,PLACE);
@@ -165,9 +173,9 @@ public final class WindowCleaner {
         var s=new CompoundTag();int floor=solved?BOTTOM:TOP;s.putInt("Floor",floor);s.putInt("Stage",solved?GONE:WAITING);save(l,s);
         cradleAt(l,b,floor);
     }
-    /** One of the rooms over the corridor: its floor at {@code floor}, three high, plastered, enclosed. */
+    /** One of the rooms over the corridor: its floor at {@code floor}, three high, plastered, enclosed. 0.4.845: its boards are plastered beneath, where they are the ceiling of what lies below. */
     static void room(ServerLevel l,BlockPos b,int floor,BlockState boards,BlockState wall){
-        fill(l,b,-2,floor,-9,2,floor+4,-3,wall);fill(l,b,-1,floor,-8,1,floor,-4,boards);fill(l,b,-1,floor+1,-8,1,floor+3,-4,air());
+        fill(l,b,-2,floor,-9,2,floor+4,-3,wall);fill(l,b,-1,floor,-8,1,floor,-4,PartyWalls.overhead(boards,wall));fill(l,b,-1,floor+1,-8,1,floor+3,-4,air());
     }
     static void door(ServerLevel l,BlockPos b,BlockPos at,Direction facing,boolean open){
         var s=Blocks.SPRUCE_DOOR.defaultBlockState().setValue(DoorBlock.FACING,facing).setValue(DoorBlock.HINGE,DoorHingeSide.LEFT).setValue(DoorBlock.OPEN,open);

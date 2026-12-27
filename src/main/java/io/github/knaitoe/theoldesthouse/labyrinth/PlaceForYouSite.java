@@ -187,7 +187,7 @@ public final class PlaceForYouSite {
             for(int x:new int[]{-7,-6,-5,5,6,7})window(l,b,x,y,-12,Direction.SOUTH);
             for(int z:new int[]{-15,-16})window(l,b,9,y,z,Direction.EAST);
             for(int z:new int[]{-15,-16,-17})window(l,b,-9,y,z,Direction.WEST);
-            for(int x:new int[]{-6,-5,6})window(l,b,x,y,-28,Direction.NORTH);
+            for(int x:new int[]{-6,-5,7})window(l,b,x,y,-28,Direction.NORTH);
             for(int x:new int[]{-6,-5,5,6})window(l,b,x,UP+y,-12,Direction.SOUTH);}
         // The stair up the hall's east side: five treads over a trim stringer, its rail stepping up with them, and a well cut through the landing
         // over the lower four, so the top tread sits flush with the landing's boards.
@@ -242,7 +242,10 @@ public final class PlaceForYouSite {
         box(l,b,11,3,-21,13,3,-17,Blocks.SPRUCE_SLAB.defaultBlockState());for(int z:new int[]{-21,-17})for(int y=1;y<=2;y++)set(l,b,13,y,z,Blocks.SPRUCE_FENCE.defaultBlockState());
         set(l,b,12,2,-19,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
         // The bathroom: tiles, the vanity and its sink and mirror, the tub along the east wall, the toilet, the cabinet on the wall, a light.
-        box(l,b,4,-1,-27,8,-1,-24,mat("tile"));box(l,b,4,0,-28,8,3,-28,mat("tile"));window(l,b,6,1,-28,Direction.NORTH);window(l,b,6,2,-28,Direction.NORTH);
+        box(l,b,4,-1,-27,8,-1,-24,mat("tile"));box(l,b,4,0,-28,8,3,-28,mat("tile"));window(l,b,7,1,-28,Direction.NORTH);window(l,b,7,2,-28,Direction.NORTH);
+        // 0.4.845: each side of a wall between two rooms in its own room's: the sitting room's stripes and the bathroom's tiles. The hall's sprigs had been on one of the sitting room's walls and on three of the bathroom's, and the
+        // stripes on Kit's side of another. The bathroom's window is beside the mirror; it had been behind it.
+        PartyWalls.paper(l,b,List.of(PartyWalls.room(-8,0,-20,-4,3,-13,stripe),PartyWalls.room(-2,0,-27,2,3,-13,paper),PartyWalls.room(-8,0,-27,-4,3,-22,paper),PartyWalls.room(4,0,-22,8,3,-13,paper),PartyWalls.room(4,0,-27,8,3,-24,mat("tile"))));
         set(l,b,5,0,-27,read(HouseReadPropBlock.Part.VANITY,Direction.SOUTH));set(l,b,BATH_SINK,read(HouseReadPropBlock.Part.SINK,Direction.SOUTH));set(l,b,7,0,-27,read(HouseReadPropBlock.Part.VANITY,Direction.SOUTH));
         set(l,b,BATH_MIRROR,read(HouseReadPropBlock.Part.MIRROR,Direction.SOUTH));set(l,b,BATH_MIRROR.above(),read(HouseReadPropBlock.Part.MIRROR_TOP,Direction.SOUTH));
         set(l,b,TUB,read(HouseReadPropBlock.Part.TUB_FOOT,Direction.EAST));set(l,b,TUB.north(),read(HouseReadPropBlock.Part.TUB_HEAD,Direction.EAST));

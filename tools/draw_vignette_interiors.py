@@ -1766,10 +1766,11 @@ def model(kind, parts):
             if isinstance(picture, tuple):
                 picture, uv = picture[0], list(picture[1])
             if picture.startswith('minecraft:'):
-                # The game's open trapdoor: it shows its picture upside down, and its edge is the picture's first three rows.
-                uv = [0, 16, 16, 0] if side in SIDES else [0, 3, 16, 0] if side == 'up' else [0, 0, 16, 3]
-                if side not in SIDES and x1 - x0 < z1 - z0:
-                    face['rotation'] = 90
+                # As the game's own trapdoor of dark oak wears it when it stands open: upright on its sides, and the last three rows along its edges.
+                if side not in SIDES:
+                    long = max(x1 - x0, z1 - z0); uv = [0, 16, long, 13] if side == 'up' else [0, 13, long, 16]
+                    if x1 - x0 < z1 - z0:
+                        face['rotation'] = 90
             else:
                 assert picture in PAINT, (kind, picture)
                 ASKED.add(picture)

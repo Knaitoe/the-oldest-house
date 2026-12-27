@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.state.properties.WallSide;
  */
 public final class ZampanoApartment {
     private static final int F = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
-    private static final Block STUCCO = Blocks.WHITE_TERRACOTTA, TRIM = Blocks.SMOOTH_SANDSTONE, PLASTER = NovelRegistry.PLASTER.get();
+    private static final Block STUCCO = Blocks.WHITE_TERRACOTTA, TRIM = Blocks.SMOOTH_SANDSTONE, PLASTER = NovelRegistry.PLASTER.get(), PANELING = NovelRegistry.PANELING.get();
     /** The court's open ground, between the two wings and the gatehouse, up to his front wall. */
     public static final int COURT_X = 11, COURT_FRONT = -1, COURT_BACK = -18;
 
@@ -191,12 +191,16 @@ public final class ZampanoApartment {
     private static final int CEILING = 4;
     /** The flat's floor plan: floors, a ceiling at an ordinary height, the walls and doors between its rooms, and the sealed windows. */
     private static void flat(ServerLevel l, BlockPos b) {
-        var plaster = PLASTER.defaultBlockState();var air = Blocks.AIR.defaultBlockState();
+        var plaster = PLASTER.defaultBlockState();var paneling = PANELING.defaultBlockState();var air = Blocks.AIR.defaultBlockState();
         box(l, b, -11, -1, -38, 11, -1, -20, Blocks.DARK_OAK_PLANKS.defaultBlockState());
         box(l, b, -11, CEILING, -38, 11, 7, -20, plaster);
         box(l, b, -11, 0, -38, 11, CEILING - 1, -20, air);
+        // 0.4.845: every wall is paneled in dark oak at its foot. The paneling had been trapdoors stood up before the walls, one in a cell, so that in each corner one
+        // of the two walls was bare, and all of it was that had something standing before it.
+        for (int side : new int[]{-1, 1}) box(l, b, side * 12, 0, -38, side * 12, 0, -20, paneling);
+        box(l, b, -11, 0, -39, 11, 0, -39, paneling);
         // The hall's two walls, open either side at the front onto the kitchen and the front room.
-        for (int x : new int[]{-2, 2}) for (int z = -38; z <= -20; z++) for (int y = 0; y < CEILING; y++) if (!(z >= -22 && z <= -21 && y <= 2)) set(l, b, x, y, z, plaster);
+        for (int x : new int[]{-2, 2}) for (int z = -38; z <= -20; z++) for (int y = 0; y < CEILING; y++) if (!(z >= -22 && z <= -21 && y <= 2)) set(l, b, x, y, z, y == 0 ? paneling : plaster);
         // Kitchen from the study and bathroom; the bathroom's walls; the front room from the bedroom.
         for (int x = -11; x <= -3; x++) wall(l, b, x, -26);
         for (int z = -30; z <= -27; z++) wall(l, b, -7, z);
@@ -215,8 +219,12 @@ public final class ZampanoApartment {
         // A little light in each room, enough for a reader; he had no use for more.
         hang(l, b, 0, -24);hang(l, b, 0, -32);hang(l, b, 7, -24);hang(l, b, 7, -34);hang(l, b, -7, -22);hang(l, b, -6, -35);
         light(l, b, -5, -29, 6);light(l, b, -9, -28, 6);
+        // 0.4.845: the wall to the court is plastered inside like the others. The court's stucco and sandstone had shown in the kitchen, the hall and the front room.
+        PartyWalls.paper(l, b, List.of(PartyWalls.room(-11, 0, -25, -3, 3, -20, paneling, plaster, plaster), PartyWalls.room(-1, 0, -37, 1, 3, -20, paneling, plaster, plaster),
+                        PartyWalls.room(3, 0, -28, 11, 3, -20, paneling, plaster, plaster)),
+                STUCCO.defaultBlockState(), TRIM.defaultBlockState(), Blocks.CHISELED_SANDSTONE.defaultBlockState());
     }
-    private static void wall(ServerLevel l, BlockPos b, int x, int z) { for (int y = 0; y < CEILING; y++) set(l, b, x, y, z, PLASTER.defaultBlockState()); }
+    private static void wall(ServerLevel l, BlockPos b, int x, int z) { for (int y = 0; y < CEILING; y++) set(l, b, x, y, z, (y == 0 ? PANELING : PLASTER).defaultBlockState()); }
     private static void hang(ServerLevel l, BlockPos b, int x, int z) {
         set(l, b, x, CEILING - 1, z, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
     }
@@ -259,12 +267,14 @@ public final class ZampanoApartment {
         detail(l, b, 3, 0, -28, SceneDetailBlock.Kind.BOOKS, Direction.EAST);detail(l, b, 4, 0, -28, SceneDetailBlock.Kind.CRATE, Direction.NORTH);
         rug(l, b, 6, 8, -27, -23);
         // ---- the bedroom: the bed against the east wall, a chair with his clothes on it, the trunk and the marks beside it, and
-        // the two chests at the foot of the paper wall
+        // the two desks before the paper wall, his chair between them and it
         NovelRooms.bed(l, b.offset(10, 0, -34), Blocks.BROWN_BED, Direction.EAST);
         furniture(l, b, 11, 0, -33, HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE, Direction.WEST);
         furniture(l, b, 4, 0, -30, HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS, Direction.NORTH);detail(l, b, 4, 2, -30, SceneDetailBlock.Kind.COAT, Direction.NORTH);
-        furniture(l, b, 10, 0, -30, HouseholdFurnitureBlock.Kind.CANE_CHAIR, Direction.SOUTH);detail(l, b, 11, 2, -31, SceneDetailBlock.Kind.COAT, Direction.WEST);
-        for (int x : new int[]{7, 8}) furniture(l, b, x, 0, -37, HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS, Direction.SOUTH);
+        furniture(l, b, 10, 0, -30, HouseholdFurnitureBlock.Kind.CANE_CHAIR, Direction.NORTH);detail(l, b, 11, 2, -31, SceneDetailBlock.Kind.COAT, Direction.WEST);
+        // 0.4.845: they had been chests of drawers, a block off that wall and with nothing at their backs.
+        for (int x : new int[]{7, 8}) furniture(l, b, x, 0, -37, HouseholdFurnitureBlock.Kind.WALNUT_DESK, Direction.NORTH);
+        furniture(l, b, 8, 0, -38, HouseholdFurnitureBlock.Kind.CANE_CHAIR, Direction.SOUTH);
         // The trunk, the marks in the floor beside it, and the readers' appointments inside.
         set(l, b, 5, -1, -33, NovelRegistry.GOUGES.get().defaultBlockState());
         set(l, b, 5, 0, -34, Blocks.CHEST.defaultBlockState());
@@ -275,21 +285,6 @@ public final class ZampanoApartment {
                 chest.setChanged();
             }
         });
-        skirting(l, b);
-    }
-    /** Dark skirting along the foot of every wall the rooms leave bare. */
-    private static void skirting(ServerLevel l, BlockPos b) {
-        for (int x = -11; x <= 11; x++) for (int z = -38; z <= -20; z++) {
-            if (!get(l, b, x, 0, z).isAir()) continue;
-            for (var d : Direction.Plane.HORIZONTAL) {
-                int nx = x + d.getStepX(), nz = z + d.getStepZ();
-                var n = Math.abs(nx) > 11 || nz > -20 || nz < -38 ? PLASTER.defaultBlockState() : get(l, b, nx, 0, nz);
-                if (!n.is(PLASTER) && !n.is(Blocks.LIGHT_BLUE_TERRACOTTA)) continue;
-                if (nx == 0 && nz == -19) continue;
-                set(l, b, x, 0, z, Blocks.DARK_OAK_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.HALF, Half.BOTTOM).setValue(TrapDoorBlock.FACING, d.getOpposite()).setValue(TrapDoorBlock.OPEN, true));
-                break;
-            }
-        }
     }
     private static void rug(ServerLevel l, BlockPos b, int x0, int x1, int z0, int z1) {
         for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) set(l, b, x, 0, z, (x == x0 || x == x1 || z == z0 || z == z1 ? Blocks.GRAY_CARPET : Blocks.BROWN_CARPET).defaultBlockState());
@@ -337,7 +332,7 @@ public final class ZampanoApartment {
         furniture(l, b, x, 0, z, HouseholdFurnitureBlock.Kind.WALNUT_DESK, Direction.SOUTH);detail(l, b, x, 1, z, kind, Direction.NORTH);
     }
     private static void cabinet(ServerLevel l, BlockPos b, int x, int y, int z, SceneDetailBlock.Kind kind) {
-        furniture(l, b, x, y, z, HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS, Direction.SOUTH);detail(l, b, x, y + 1, z, kind, Direction.NORTH);
+        furniture(l, b, x, y, z, HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS, Direction.NORTH);detail(l, b, x, y + 1, z, kind, Direction.NORTH);
     }
     private static void furniture(ServerLevel l, BlockPos b, int x, int y, int z, HouseholdFurnitureBlock.Kind kind, Direction facing) {
         set(l, b, x, y, z, HouseholdFurnitureBlock.state(kind, facing));
@@ -348,7 +343,6 @@ public final class ZampanoApartment {
     private static void tract(ServerLevel l, BlockPos b, int x, int y, int z, TractHouseBlock.Kind kind) {
         set(l, b, x, y, z, TractHouseBlock.of(kind, Direction.NORTH));
     }
-    private static BlockState get(ServerLevel l, BlockPos b, int x, int y, int z) { return BuildBlocks.state(l, b.offset(x, y, z)); }
     private static void set(ServerLevel l, BlockPos b, int x, int y, int z, BlockState s) { BuildBlocks.set(l, b.offset(x, y, z), s, F); }
     private static void set(ServerLevel l, BlockPos b, int x, int y, int z, Block s) { set(l, b, x, y, z, s.defaultBlockState()); }
     private static void box(ServerLevel l, BlockPos b, int x0, int y0, int z0, int x1, int y1, int z1, BlockState s) {

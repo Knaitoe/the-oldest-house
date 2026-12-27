@@ -4,6 +4,8 @@
 They had been the game's plain wool with a strip of darker wool along the edge: in a parlor, a flat field of bright red. Each tone is one rug
 now, drawn whole and cut into its nine pieces, so that the bands of its border and the pattern of its field run on from block to block: a wine
 red one with a border of flowers, a brown one in stripes, and two plain ones, gray and slate, with a pair of lines round them.
+
+0.4.845: the slate one lies in Usher's studio too, over the vault, and there it has that house's black boards beneath it.
 """
 import random
 
@@ -18,6 +20,9 @@ TONES = ('gray', 'brown', 'red', 'slate')
 RIMS = {'north_west': (0, 0), 'north': (1, 0), 'north_east': (2, 0), 'west': (0, 1), 'center': (1, 1), 'east': (2, 1),
         'south_west': (0, 2), 'south': (1, 2), 'south_east': (2, 2)}
 SIZE = 48
+BOARDS = 'minecraft:block/spruce_planks'
+# What a tone looks like, and what is under it.
+LAID = {**{name: (name, BOARDS) for name in TONES}, 'studio': ('slate', f'{NS}block/usher/floor')}
 # A flower of the red rug's border, eight pixels from the next: its heart, its petals, the leaves between two.
 FLOWER = ('...l....',
           '..p.p..l',
@@ -98,11 +103,11 @@ def pictures():
 
 def data():
     out = {}
-    for name in TONES:
+    for name, (rug_of, boards) in LAID.items():
         for part in RIMS:
             out[f'models/block/rug_{name}_{part}.json'] = {'parent': 'minecraft:block/cube_bottom_top', 'textures': {
-                'top': f'{NS}block/rug_floor/{name}_{part}', 'side': 'minecraft:block/spruce_planks', 'bottom': 'minecraft:block/spruce_planks'}}
-    out['blockstates/rug_floor.json'] = {'variants': {f'rim={part},tone={name}': {'model': f'{NS}block/rug_{name}_{part}'} for name in TONES for part in
+                'top': f'{NS}block/rug_floor/{rug_of}_{part}', 'side': boards, 'bottom': boards}}
+    out['blockstates/rug_floor.json'] = {'variants': {f'rim={part},tone={name}': {'model': f'{NS}block/rug_{name}_{part}'} for name in LAID for part in
                                                       ('center', 'north', 'south', 'east', 'west', 'north_east', 'north_west', 'south_east', 'south_west')}}
     return out
 

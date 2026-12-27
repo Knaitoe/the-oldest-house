@@ -83,6 +83,8 @@ public final class LongerSite {
         box(l,b,-16,-2,-30,16,30,0,air);
         box(l,b,-16,-2,-30,16,-2,0,mat("facade"));
         yard(l,b);corridor(l,b);shop(l,b);flat(l,b);roof(l,b);windows(l,b);
+        // 0.4.845: the corridor ends at the shop's back wall, which is papered on the House's side and plaster on the shop's.
+        PartyWalls.paper(l,b,List.of(PartyWalls.room(-1,0,-6,1,3,-1,mat("corridor")),PartyWalls.room(-6,0,-18,6,3,-8,mat("plaster"))));
         RoomActors.settlePanes(l,b,PLACE);
     }
 
@@ -163,6 +165,8 @@ public final class LongerSite {
         box(l,b,-6,UP,-7,6,UP+3,-7,paper);box(l,b,-7,UP,-19,7,UP+3,-19,mat("front")); // 0.4.839: brick to the street; its paper had shown out there
         box(l,b,-6,UP-1,-18,6,UP-1,-8,mat("flatboards"));box(l,b,-6,UP+4,-18,6,UP+4,-8,mat("ceiling"));
         box(l,b,1,UP-1,-9,5,UP-1,-8,air);
+        // 0.4.845: the walls beside the stair where it goes through the floor. They had been the building's brick there, between the shop's plaster and the flat's paper.
+        box(l,b,1,UP-2,-7,6,UP-2,-7,mat("plaster"));box(l,b,1,UP-1,-7,6,UP-1,-7,paper);box(l,b,7,UP-1,-9,7,UP-1,-8,paper);
         // The top tread is in the floor's own plane; the floor laid over it puts it back.
         for(int z=-9;z<=-8;z++)set(l,b,6,UP-1,z,stair(Blocks.DARK_OAK_STAIRS,Direction.EAST));
         // The stairhead's rail round the well, open at its east end, where the top tread meets the floor between the rail and the worktop.
@@ -202,6 +206,8 @@ public final class LongerSite {
         box(l,b,-7,ROOF,-18,-4,ROOF+3,-10,brick);box(l,b,-6,ROOF,-17,-5,ROOF+2,-11,air);
         box(l,b,-7,ROOF+3,-18,-4,ROOF+3,-10,mat("felt"));
         box(l,b,-6,ROOF-1,-17,-5,ROOF-1,-13,air);box(l,b,-6,ROOF-1,-11,-5,ROOF-1,-11,mat("flatboards"));
+        // 0.4.845: the opening is papered up to the roof. It had shown a course of brick and the felt's edge.
+        var paper=mat("paper");box(l,b,-7,ROOF-2,-17,-7,ROOF-1,-12,paper);box(l,b,-4,ROOF-2,-16,-4,ROOF-2,-12,paper);box(l,b,-4,ROOF-1,-17,-4,ROOF-1,-12,paper);box(l,b,-6,ROOF-1,-18,-5,ROOF-1,-18,paper);
         // The roof stair's top tread is in the felt's plane; put it back over the felt.
         for(int x=-6;x<=-5;x++)set(l,b,x,ROOF-1,-12,stair(Blocks.DARK_OAK_STAIRS,Direction.SOUTH));
         door(l,b,ROOF_DOOR,Blocks.SPRUCE_DOOR,Direction.EAST,DoorHingeSide.LEFT);

@@ -96,8 +96,8 @@ public final class LongerTomorrow {
     // ------------------------------------------------------------------------------------------------ the door moves
     /** The House moves the shop's back door a block east and lays a strip of pale tile down the corridor's east lane to it. */
     public static void shift(ServerLevel l,BlockPos b){
-        var plaster=LongerSite.mat("plaster");
-        LongerSite.set(l,b,LongerSite.BACK_DOOR,plaster);LongerSite.set(l,b,LongerSite.BACK_DOOR.above(),plaster);
+        // The old doorway is closed like the wall beside it: plaster on the shop's side, and since 0.4.845 the corridor's paper on the other.
+        for(var at:List.of(LongerSite.BACK_DOOR,LongerSite.BACK_DOOR.above()))LongerSite.set(l,b,at,l.getBlockState(b.offset(at.west())));
         LongerSite.door(l,b,SHIFTED_DOOR,Blocks.SPRUCE_DOOR,Direction.NORTH,DoorHingeSide.LEFT);
         for(int z=-6;z<=-1;z++)LongerSite.set(l,b,1,-1,z,LongerSite.mat("tile"));
     }

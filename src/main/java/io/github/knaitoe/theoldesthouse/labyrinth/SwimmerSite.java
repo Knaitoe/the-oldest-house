@@ -147,6 +147,8 @@ public final class SwimmerSite {
         box(l,b,-HALL_X,-1,HALL_NORTH,HALL_X,-1,HALL_SOUTH,mat("deck"));box(l,b,-HALL_X,HALL_HIGH,HALL_NORTH,HALL_X,HALL_HIGH,HALL_SOUTH,mat("ceiling"));
         for(int x=-15;x<=15;x++)for(int y=0;y<HALL_HIGH;y++){set(l,b,x,y,HALL_NORTH-1,mat(y==2?"wall_band":"wall_tile"));if(x<-11||x>-7||y<1||y>2)set(l,b,x,y,HALL_SOUTH+1,mat(y==2?"wall_band":"wall_tile"));}
         for(int z=HALL_NORTH;z<=HALL_SOUTH;z++)for(int y=0;y<HALL_HIGH;y++){set(l,b,-15,y,z,mat(y==2?"wall_band":"wall_tile"));set(l,b,15,y,z,mat(y==2?"wall_band":"wall_tile"));}
+        // 0.4.845: the tiles are the hall's; the office and the lockers behind that wall have painted blockwork, like the lobby.
+        PartyWalls.paper(l,b,List.of(PartyWalls.room(-11,0,-8,-6,3,-1,mat("blockwork")),PartyWalls.room(-4,0,-8,4,2,-7,mat("blockwork")),new PartyWalls.Room(-HALL_X,0,HALL_NORTH,HALL_X,HALL_HIGH-1,HALL_SOUTH,y->mat(y==2?"wall_band":"wall_tile"))));
         set(l,b,0,0,HALL_SOUTH+1,air);set(l,b,0,1,HALL_SOUTH+1,air);set(l,b,0,-1,HALL_SOUTH+1,mat("deck"));
         // The skylight over the middle of the pool: a square of night above the water.
         box(l,b,-3,HALL_HIGH,-27,3,HALL_HIGH,-21,Blocks.GLASS.defaultBlockState());box(l,b,-3,HALL_HIGH+1,-27,3,HALL_HIGH+1,-21,air);box(l,b,-3,HALL_HIGH+2,-27,3,HALL_HIGH+2,-21,Blocks.BLACK_CONCRETE.defaultBlockState());

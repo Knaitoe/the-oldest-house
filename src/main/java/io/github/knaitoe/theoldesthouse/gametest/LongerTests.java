@@ -855,6 +855,7 @@ public final class LongerTests {
         .thenExecute(()->{
             var b=LiteraryVignettes.base(p,P);
             h.assertTrue(LongerTomorrow.shifted(l,b)&&!(l.getBlockState(b.offset(LongerSite.BACK_DOOR)).getBlock() instanceof net.minecraft.world.level.block.DoorBlock),"the door a block east, the old opening walled");
+            for(var at:List.of(LongerSite.BACK_DOOR,LongerSite.BACK_DOOR.above()))h.assertTrue(l.getBlockState(b.offset(at)).equals(l.getBlockState(b.offset(at.west())))&&!l.getBlockState(b.offset(at)).is(LongerRegistry.material("plaster")),"and closed like the wall beside it, papered on the corridor's side: "+l.getBlockState(b.offset(at))+" beside "+l.getBlockState(b.offset(at.west())));
             h.assertTrue(l.getBlockState(b.offset(1,-1,-3)).is(LongerRegistry.material("tile")),"a strip of pale tile down the corridor");
             h.assertTrue(Talk.lines(p).contains(LongerTexts.ROWAN+": "+LongerTexts.HEAR_THAT),"Rowan heard it");
         })

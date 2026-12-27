@@ -319,6 +319,19 @@ public final class DomesticLivesTests {
         });
     }
     @AfterBatch(batch="domestic_lives_repair") public static void repairDone(ServerLevel l){close();}
+    /** 0.4.845: the sinks and cupboards of three homes had stood with their doors to the wall, and shown whoever came in their bare backs. */
+    @GameTest(template="empty",batch="domestic845_fronts",timeoutTicks=40)
+    public static void nothingInTheFourHomesHasItsFrontToTheWall(GameTestHelper h){
+        var wrong=new ArrayList<String>();var air=Blocks.AIR.defaultBlockState();
+        for(var home:DomesticLives.HOMES){
+            var cells=new HashMap<BlockPos,BlockState>();for(var e:DomesticLives.plan(home))cells.put(e.at(),e.next());
+            cells.forEach((at,s)->{
+                if(!s.hasProperty(HorizontalDirectionalBlock.FACING))return;var way=s.getValue(HorizontalDirectionalBlock.FACING);
+                if(HallFaults.turned(s,cells.getOrDefault(at.relative(way),air),cells.getOrDefault(at.relative(way.getOpposite()),air)))wrong.add(home.id()+" "+s+" at "+at.toShortString());
+            });
+        }
+        Collections.sort(wrong);h.assertTrue(wrong.isEmpty(),wrong.size()+" pieces look into their wall: "+String.join("; ",wrong));h.succeed();
+    }
     @GameTest(template="empty",batch="domestic134_chance",timeoutTicks=40)
     public static void overturnedFurnitureIsRareInShallowRoutesAndRisesWithDepthWithoutRerolling(GameTestHelper h){
         int[] counts=new int[3];int[] depths={1,10,26};for(long route=0;route<40000;route++)for(int i=0;i<3;i++){boolean chosen=DomesticDisturbances.chosen(route,depths[i]);if(chosen)counts[i]++;h.assertTrue(chosen==DomesticDisturbances.chosen(route,depths[i]),"the same discovered route never rolls again");}

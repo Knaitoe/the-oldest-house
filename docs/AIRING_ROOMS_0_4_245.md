@@ -28,7 +28,7 @@ The plan is the vent rooms' own, so the air goes the same ways for the same reas
 - **The first door**, on a closer: left open, it swings shut by itself thirty ticks later unless something holds it.
 - **The second room**, wide, with furniture under dust sheets and its own line of sheets. A louvre stands open in its west wall with
   curtains either side. The one loose chair stands here.
-- **The second door**, also on a closer, set in a plaster wall.
+- **The second door**, also on a closer, set in a plaster wall. (0.4.845: on this side the wall is paneled and papered like the room's other three.)
 - **The third room**, plain plaster all round, with a curtain on a rail by the east wall. Behind that wall are the seam, a short
   passage and the far door, which has no handle on this side: "The door has no handle on this side. Cold air comes round its edges."
 

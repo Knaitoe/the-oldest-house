@@ -148,17 +148,19 @@ public final class RepairSite {
         for(var a:List.of(FRONT,NOOK,KITCHEN,STAIR,LANDING,FRONT_BEDROOM,BATHROOM,BOX_ROOM,YARD))air(l,b,a);
         floors(l,b);stair(l,b);yard(l,b);crawl(l,b);
         for(var d:DOORS)door(l,b,d);
+        PartyWalls.paper(l,b,PAPERED.stream().map(a->new PartyWalls.Room(a.x0(),a.y0(),a.z0(),a.x1(),a.y1(),a.z1(),y->paper(a,y))).toList());
         downstairs(l,b);upstairs(l,b);
     }
-    /** Each room's walls and what hangs them; where two rooms share a wall, the later here papers it. */
+    /** Each room's walls and what hangs them; where two rooms share a wall, each side of it wears its own room's (0.4.845: the later here had papered both). */
     private static final List<Area> PAPERED=List.of(LANDING,STAIR,NOOK,KITCHEN,FRONT,BOX_ROOM,FRONT_BEDROOM,BATHROOM);
-    private static BlockState paper(Area a){return mat(a==KITCHEN?"kitchen_paper":a==FRONT_BEDROOM||a==BOX_ROOM?"bedroom_paper":a==BATHROOM?"bath_tile":"paper");}
+    /** The front bedroom has a baseboard, as the wall with the pipe behind it has (0.4.845: that one wall had been the only one). */
+    private static BlockState paper(Area a,int y){return mat(a==KITCHEN?"kitchen_paper":a==FRONT_BEDROOM&&y==a.y0()?"bedroom_foot":a==FRONT_BEDROOM||a==BOX_ROOM?"bedroom_paper":a==BATHROOM?"bath_tile":"paper");}
     /**
      * The paper and tiles on the walls, the boards and linoleum underfoot, the plaster overhead. Upstairs floors are downstairs' ceilings:
      * one block each, carpet or linoleum on top and plaster under. The doorways' sills are floor.
      */
     private static void floors(ServerLevel l,BlockPos b){
-        for(var a:PAPERED)for(int x=a.x0()-1;x<=a.x1()+1;x++)for(int z=a.z0()-1;z<=a.z1()+1;z++)for(int y=a.y0();y<=a.y1();y++)if(!open(x,y,z))set(l,b,x,y,z,paper(a));
+        for(var a:PAPERED)for(int x=a.x0()-1;x<=a.x1()+1;x++)for(int z=a.z0()-1;z<=a.z1()+1;z++)for(int y=a.y0();y<=a.y1();y++)if(!open(x,y,z))set(l,b,x,y,z,paper(a,y));
         for(int pass=1;pass<3;pass++)for(var a:ROOMS)for(int x=a.x0();x<=a.x1();x++)for(int z=a.z0();z<=a.z1();z++){
             if(pass==1&&!open(x,a.y0()-1,z))set(l,b,x,a.y0()-1,z,mat(a==KITCHEN?"lino":"boards"));
             if(pass==2&&!open(x,a.y1()+1,z))set(l,b,x,a.y1()+1,z,mat("plaster"));

@@ -117,7 +117,7 @@ public final class SceneShells {
             // Bunks rise in both side bays as the gathering grows.
             case GOATMAN -> y >= 1 && ((x <= -4 || x >= 4) && z >= -74 && z <= -56 || x >= 3 && z <= -73);
             case HOSPITAL -> Math.abs(x) <= 2 && z >= -16 && z <= -12;
-            // The funeral doorway is restaged in planks on every visit.
+            // The middle of the back wall, which the story lays anew on the first two visits.
             case HARRIGAN -> z == -13 && Math.abs(x) <= 1;
             default -> false;
         };

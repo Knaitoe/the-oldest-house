@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.imageio.ImageIO;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -36,13 +37,55 @@ final class DrawnShapes {
         for(int i=0;i<8&&!boxes.isEmpty();i++){double x=i%2*.5,y=i/2%2*.5,z=i/4*.5;if(!Shapes.joinIsNotEmpty(Shapes.box(x,y,z,x+.5,y+.5,z+.5),shape,BooleanOp.ONLY_FIRST))all|=1<<i;}
         CLOSED.put(state,all);return all;
     }
-    /** @param tight only what is drawn with pictures that have no hole in them, and whole cubes made after the game's own as well. */
-    private static Optional<List<AABB>> read(BlockState state,boolean tight){
-        var id=BuiltInRegistries.BLOCK.getKey(state.getBlock());if(!id.getNamespace().equals(TheOldestHouse.MOD_ID))return Optional.empty();
-        var file=json("blockstates/"+id.getPath());if(file.isEmpty())return Optional.empty();
+    /** The models this state is drawn with, of several looks the first; nothing for the game's own blocks. */
+    private static List<JsonObject> parts(BlockState state){
+        var id=BuiltInRegistries.BLOCK.getKey(state.getBlock());if(!id.getNamespace().equals(TheOldestHouse.MOD_ID))return List.of();
+        var file=json("blockstates/"+id.getPath());if(file.isEmpty())return List.of();
         var parts=new ArrayList<JsonObject>();
         if(file.get().has("variants"))for(var one:file.get().getAsJsonObject("variants").entrySet())if(is(state,one.getKey())){parts.add(first(one.getValue()));break;}
         if(file.get().has("multipart"))for(var one:file.get().getAsJsonArray("multipart")){var part=one.getAsJsonObject();if(!part.has("when")||when(state,part.getAsJsonObject("when")))parts.add(first(part.get("apply")));}
+        return parts;
+    }
+    /**
+     * 0.4.845: the picture a whole block shows to whoever looks at one side of it: that of the largest face on that border of its cell. The game's own blocks
+     * are known by their names only.
+     */
+    static String face(BlockState state,Direction side){
+        String best=BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();double most=0;
+        for(var part:parts(state)){
+            var model=part.get("model").getAsString();int x=turns(part,"x"),y=turns(part,"y");var pictures=pictures(model);
+            Direction own=null;for(var d:Direction.values())if(turned(d,x,y)==side)own=d;
+            var elements=elements(model);String found=null;double area=0;
+            if(elements==null){found=cubeFace(model,own);area=found==null?0:1;}
+            else for(var one:elements){
+                var element=one.getAsJsonObject();if(!element.has("faces")||!element.getAsJsonObject("faces").has(own.getName()))continue;
+                var box=box(element);double wide=own.getAxis()==Direction.Axis.X?box.getZsize():box.getXsize(),high=own.getAxis()==Direction.Axis.Y?box.getZsize():box.getYsize();
+                double at=switch(own){case UP->16-box.maxY;case DOWN->box.minY;case NORTH->box.minZ;case SOUTH->16-box.maxZ;case WEST->box.minX;case EAST->16-box.maxX;};
+                if(Math.abs(at)<.01&&wide*high/256>area){area=wide*high/256;found=element.getAsJsonObject("faces").getAsJsonObject(own.getName()).get("texture").getAsString();}
+            }
+            for(int i=0;i<8&&found!=null&&found.startsWith("#");i++)found=pictures.get(found.substring(1));
+            if(found!=null&&area>most){most=area;best=found;}
+        }
+        return best;
+    }
+    private static Direction turned(Direction d,int x,int y){
+        for(int i=0;i<x;i++)d=switch(d){case UP->Direction.NORTH;case NORTH->Direction.DOWN;case DOWN->Direction.SOUTH;case SOUTH->Direction.UP;default->d;};
+        for(int i=0;i<y;i++)if(d.getAxis()!=Direction.Axis.Y)d=d.getClockWise();
+        return d;
+    }
+    /** What one of the game's own whole cubes calls the picture on a side. */
+    private static String cubeFace(String model,Direction own){
+        String last=model;
+        for(int i=0;i<8&&last.startsWith(TheOldestHouse.MOD_ID+":");i++){var file=json("models/"+last.substring(TheOldestHouse.MOD_ID.length()+1));if(file.isEmpty()||!file.get().has("parent"))return null;last=file.get().get("parent").getAsString();}
+        boolean flat=own.getAxis()==Direction.Axis.Y;
+        return switch(last.substring(last.indexOf(':')+1)){
+            case "block/cube_all","block/cube_mirrored_all"->"#all";case "block/cube_bottom_top"->flat?own==Direction.UP?"#top":"#bottom":"#side";
+            case "block/cube_column","block/cube_column_mirrored"->flat?"#end":"#side";case "block/cube_top"->own==Direction.UP?"#top":"#side";
+            case "block/orientable"->flat?"#top":own==Direction.NORTH?"#front":"#side";case "block/cube","block/cube_mirrored"->"#"+own.getName();default->null;};
+    }
+    /** @param tight only what is drawn with pictures that have no hole in them, and whole cubes made after the game's own as well. */
+    private static Optional<List<AABB>> read(BlockState state,boolean tight){
+        var parts=parts(state);if(parts.isEmpty())return Optional.empty();
         var boxes=new ArrayList<AABB>();
         for(var part:parts){
             var model=part.get("model").getAsString();var elements=elements(model);

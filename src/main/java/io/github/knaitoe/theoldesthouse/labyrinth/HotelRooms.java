@@ -443,6 +443,9 @@ public final class HotelRooms {
         for(int y=6;y<=8;y++){fill(l,b,-28,y,-26,-28,y,-24,st(Kind.WHITE_TILE));fill(l,b,-27,y,-27,-23,y,-27,st(Kind.WHITE_TILE));}
         set(l,b,-27,6,-25,StanleyBlock.of(Kind.TUB,Direction.NORTH,0));set(l,b,-27,6,-24,StanleyBlock.of(Kind.TUB,Direction.NORTH,1));
         put(l,b,-23,6,-26,Kind.SINK,Direction.SOUTH);fill(l,b,-25,6,-26,-24,6,-25,Blocks.WHITE_CARPET);
+        // 0.4.845: the partition has the room's wainscot and paper on the one side and tiles on the other. It had been rose paper from the floor up, on both.
+        var wainscot=HouseBlocks.HOTEL_WAINSCOT.get().defaultBlockState();var rose=st(Kind.ROSE);
+        PartyWalls.paper(l,b,List.of(PartyWalls.room(-27,6,-22,-18,8,-16,wainscot,rose,rose),PartyWalls.room(-21,6,-26,-18,8,-23,wainscot,rose,rose),PartyWalls.room(-27,6,-26,-23,8,-24,st(Kind.WHITE_TILE))));
         lantern(l,b,-22,8,-19);lantern(l,b,-25,8,-25);
     }
 

@@ -5,6 +5,7 @@ import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import java.util.*;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.nbt.CompoundTag;
@@ -316,7 +317,9 @@ public final class HeDidItTests {
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
             java.util.function.BiPredicate<BlockPos,String> m=(rel,name)->at(f,rel).is(HeDidItRegistry.material(name));
-            h.assertTrue(m.test(new BlockPos(0,-1,-3),"hall_boards")&&m.test(new BlockPos(-2,0,-3),"hall_skirting")&&m.test(new BlockPos(-2,1,-3),"hall_paper")&&m.test(new BlockPos(-2,2,-3),"hall_rail"),"the hall's boards, skirting, paper and rail");
+            // 0.4.845: this wall has the kitchen's tiles and paint on its other side, so it is asked for by what it shows the hall.
+            java.util.function.BiPredicate<BlockPos,String> hall=(rel,name)->DrawnShapes.face(at(f,rel),Direction.EAST).equals(DrawnShapes.face(HeDidItRegistry.material(name).defaultBlockState(),Direction.EAST));
+            h.assertTrue(m.test(new BlockPos(0,-1,-3),"hall_boards")&&hall.test(new BlockPos(-2,0,-3),"hall_skirting")&&hall.test(new BlockPos(-2,1,-3),"hall_paper")&&hall.test(new BlockPos(-2,2,-3),"hall_rail"),"the hall's boards, baseboard, paper and rail");
             h.assertTrue(m.test(new BlockPos(-5,-1,-4),"kitchen_lino")&&m.test(new BlockPos(-10,0,-5),"kitchen_tile")&&m.test(new BlockPos(-10,1,-5),"kitchen_tile_top")&&m.test(new BlockPos(-10,2,-5),"kitchen_paint"),"the kitchen's floor, tiles and paint");
             h.assertTrue(m.test(new BlockPos(5,-1,-5),"sitting_carpet")&&m.test(new BlockPos(10,0,-4),"sitting_skirting")&&m.test(new BlockPos(10,1,-4),"sitting_paper"),"the living room's carpet and paper");
             h.assertTrue(m.test(new BlockPos(-6,4,-5),"bathroom_vinyl")&&m.test(new BlockPos(-10,5,-5),"bath_tile")&&m.test(new BlockPos(-10,6,-5),"bath_border")&&m.test(new BlockPos(-10,7,-5),"bath_paint"),"the bathroom's vinyl, tiles and paint");

@@ -166,6 +166,15 @@ def bedroom_paper(i, seed=80730):
     return im
 
 
+def bedroom_foot(i):
+    """The lowest course in the front bedroom: its paper down to the same baseboard that runs under the stain on the wall to the bathroom. In a further look
+    somebody's shoe has caught it."""
+    im = bedroom_paper(0); skirting_band(im, 12)
+    if i == 1:
+        for x, y, k in ((5, 13, -22), (6, 13, -34), (7, 14, -28), (8, 14, -14)): dot(im, x, y, shade(im.getpixel((x, y)), k))
+    return im
+
+
 def kitchen_paper(i, seed=80750):
     """The kitchen: washable paper printed as small tiles, a sprig in every other one. In further looks a little grease has got into it, or it has a nick."""
     im = canvas('#dbd2ae', seed, 2)
@@ -1256,10 +1265,10 @@ def broom_item():
 
 
 # ------------------------------------------------------------------------------------------------ every texture
-MATERIAL_VARIANTS = {'paper': 4, 'bedroom_paper': 4, 'kitchen_paper': 3, 'bath_tile': 4, 'plaster': 4, 'boards': 5, 'lino': 3,
+MATERIAL_VARIANTS = {'paper': 4, 'bedroom_paper': 4, 'bedroom_foot': 2, 'kitchen_paper': 3, 'bath_tile': 4, 'plaster': 4, 'boards': 5, 'lino': 3,
                      'bedroom_carpet': 3, 'bath_lino': 3, 'stair_carpet': 3, 'brick': 5, 'flags': 5, 'crawl_earth': 5, 'far_wall': 3,
                      'far_window': 2, 'far_roof': 2, 'night': 3}
-DRAW = {'paper': paper, 'bedroom_paper': bedroom_paper, 'kitchen_paper': kitchen_paper, 'bath_tile': bath_tile, 'plaster': plaster,
+DRAW = {'paper': paper, 'bedroom_paper': bedroom_paper, 'bedroom_foot': bedroom_foot, 'kitchen_paper': kitchen_paper, 'bath_tile': bath_tile, 'plaster': plaster,
         'boards': boards, 'lino': lino, 'bedroom_carpet': bedroom_carpet, 'bath_lino': bath_lino, 'stair_carpet': stair_carpet,
         'brick': brick, 'flags': flags, 'crawl_earth': crawl_earth, 'far_wall': far_wall, 'far_window': far_window,
         'far_roof': far_roof, 'night': night}
@@ -1653,6 +1662,7 @@ def material_models():
     out = {}
     out['paper'] = [every(f'paper_{c}') for c in 'abcd']
     out['bedroom_paper'] = [every(f'bedroom_paper_{c}') for c in 'abcd']
+    out['bedroom_foot'] = [every(f'bedroom_foot_{c}') for c in 'ab']
     out['kitchen_paper'] = [every(f'kitchen_paper_{c}') for c in 'abc']
     out['bath_tile'] = [every(f'bath_tile_{c}') for c in 'abcd']
     out['plaster'] = [every(f'plaster_{c}') for c in 'abcd']
@@ -1669,10 +1679,10 @@ def material_models():
 
 
 # How often each look is laid; what is not named here has looks of equal weight.
-WEIGHTS = {'paper': [26, 3, 1, 2], 'bedroom_paper': [26, 3, 1, 2], 'kitchen_paper': [16, 2, 1], 'bath_tile': [22, 1, 2, 1], 'plaster': [32, 1, 1, 1],
+WEIGHTS = {'paper': [26, 3, 1, 2], 'bedroom_paper': [26, 3, 1, 2], 'bedroom_foot': [18, 1], 'kitchen_paper': [16, 2, 1], 'bath_tile': [22, 1, 2, 1], 'plaster': [32, 1, 1, 1],
            'boards': [9, 3, 3, 3, 3], 'lino': [20, 1, 2, 2], 'bedroom_floor': [20, 3, 1, 1, 1], 'bath_floor': [20, 2, 1, 1, 1], 'landing_floor': [20, 3, 1, 1],
            'brick': [8, 8, 1, 1, 8], 'flags': [18, 1, 2, 1, 2], 'crawl_earth': [18, 1, 1, 1, 1], 'far_roof': [9, 1], 'night': [22, 1, 1]}
-MATERIAL_NAMES = ['paper', 'bedroom_paper', 'kitchen_paper', 'bath_tile', 'plaster', 'boards', 'lino', 'bedroom_floor', 'bath_floor',
+MATERIAL_NAMES = ['paper', 'bedroom_paper', 'bedroom_foot', 'kitchen_paper', 'bath_tile', 'plaster', 'boards', 'lino', 'bedroom_floor', 'bath_floor',
                   'landing_floor', 'brick', 'flags', 'crawl_earth', 'far_wall', 'far_window', 'far_roof', 'night']
 
 
@@ -1815,6 +1825,7 @@ def files():
 NAMES = {'block.the_oldest_house.repair_fitting': 'Row House Fitting',
          'block.the_oldest_house.repair_paper': 'Trellis Wallpaper',
          'block.the_oldest_house.repair_bedroom_paper': 'Sprig Wallpaper',
+         'block.the_oldest_house.repair_bedroom_foot': 'Sprig Wallpaper and Baseboard',
          'block.the_oldest_house.repair_kitchen_paper': 'Kitchen Wallpaper',
          'block.the_oldest_house.repair_bath_tile': 'Bathroom Tiles',
          'block.the_oldest_house.repair_plaster': 'Ceiling Plaster',

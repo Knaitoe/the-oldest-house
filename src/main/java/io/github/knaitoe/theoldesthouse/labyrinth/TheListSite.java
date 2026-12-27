@@ -2,6 +2,7 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.labyrinth.TheListBlock.Kind;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -268,6 +269,10 @@ public final class TheListSite {
         bath(l,b);
         living(l,b);
         roof(l,b,HOUSE_W,HOUSE_E,HOUSE_S,HOUSE_N,true);
+        // 0.4.845: paneling on the front room's side of its walls and wallboard on the other. The hall had the paneling too, and the bathroom's wallboard stood in the front room.
+        var board=mat("drywall");
+        PartyWalls.paper(l,b,List.of(PartyWalls.room(LIVING_W,0,HOUSE_N+2,HOUSE_E-2,CEILING-1,BACK_WALL_Z-1,mat("paneling")),PartyWalls.room(HOUSE_W+2,0,HALL_N,HOUSE_E-2,CEILING-1,HALL_S,board),
+            PartyWalls.room(HOUSE_W+2,0,HOUSE_N+2,PARENTS_E,CEILING-1,BACK_WALL_Z-1,board),PartyWalls.room(BATH_W,0,HOUSE_N+2,BATH_E,CEILING-1,BACK_WALL_Z-1,board)));
     }
     private static boolean livingWall(int x,int z){return x>=LIVING_W&&z<BACK_WALL_Z;}
     /** A door, its lower half at the cell and its upper above, set to open outward of the wall it faces from. */
@@ -735,6 +740,9 @@ public final class TheListSite {
         door(l,b,new BlockPos(2,0,s-4),Direction.EAST,false);
         door(l,b,new BlockPos(2,0,n+4),Direction.EAST,true);
         door(l,b,new BlockPos(8,0,n+3),Direction.EAST,false);
+        // 0.4.845: the den's four walls are paneled and nobody else's, as in the reader's house.
+        var board=mat("drywall");
+        PartyWalls.paper(l,b,List.of(PartyWalls.room(w+2,0,mid+1,-3,CEILING-1,s-2,mat("paneling")),PartyWalls.room(-1,0,mid+1,1,CEILING-1,s-2,board),PartyWalls.room(w+2,0,n+2,-3,CEILING-1,mid-1,board)));
         // The den.
         set(l,b,AMBER_TV,fit(Kind.AMBER,Direction.EAST,0));
         set(l,b,w+2,0,s-6,fit(Kind.AMBER,Direction.EAST,1));set(l,b,w+2,1,s-6,fit(Kind.AMBER,Direction.EAST,1));
