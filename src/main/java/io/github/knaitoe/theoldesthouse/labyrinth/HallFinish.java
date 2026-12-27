@@ -31,7 +31,13 @@ public final class HallFinish {
 
     /** A domestic hall (the shapes {@link HallVariations} builds): the whole shell, up to its roof. */
     public static void domestic(ServerLevel l,BlockPos b,LabyrinthPlace p){
-        dress(l,b,HallVariations.shell(p),HallVariations.roof(p),rel->false,true);
+        var open=HallVariations.shell(p);dress(l,b,open,HallVariations.roof(p),rel->false,true);
+        // 0.4.841: the nave's corners, seen past the ends of its last windows.
+        if(p==LabyrinthPlace.VAULTED_HALL)corners(l,b,-3,3,-40,-4,HallVariations.VAULT);
+        // Where posts stand down the middle one walks to either side of them.
+        if(p==LabyrinthPlace.PILLAR_HALL)for(int z=HallVariations.PILLARS[0]+1;z>=HallVariations.PILLARS[HallVariations.PILLARS.length-1]-1;z--)for(int x=-1;x<=1;x++)set(l,b.offset(x,-1,z),surface(x==0?"floor":"floor_worn"));
+        // Under each door the boards the hall has before it.
+        for(var door:p.doors()){var under=b.offset(door.rel()).below();if(BuildBlocks.state(l,under).is(Blocks.SPRUCE_PLANKS))set(l,under,BuildBlocks.state(l,under.relative(door.name().equals("entry")?Direction.NORTH:door.facing())));}
     }
     /** One of the first halls: its corridor's walls, skirting and ceiling; its floor keeps its own boards or stone. */
     public static void first(ServerLevel l,BlockPos b,LabyrinthPlace p,Predicate<BlockPos> fragment){
@@ -106,12 +112,27 @@ public final class HallFinish {
         if(h==3||h==51)return surface("plaster_cracked");
         return surface("plaster");
     }
-    /** Boards run the length of the passage; down the middle of a passage three, five or seven wide, they are worn pale. */
+    /**
+     * Boards run the length of the passage; down the middle of a passage three, five or seven wide, they are worn pale. 0.4.841: also
+     * past a bay of up to three blocks, where the strip had stopped and begun again; and never one board by itself.
+     */
     static BlockState floor(Set<BlockPos> open,BlockPos cell){
-        int w=run(open,cell,Direction.WEST),e=run(open,cell,Direction.EAST),n=run(open,cell,Direction.NORTH),s=run(open,cell,Direction.SOUTH);
-        int across=w+e+1,along=n+s+1;boolean eastWest=across>along;
-        boolean worn=eastWest?(along==3||along==5||along==7)&&n==s:(across==3||across==5||across==7)&&w==e;
-        return surface((worn?"floor_worn":"floor")+(eastWest?"_x":""));
+        boolean eastWest=eastWest(open,cell);
+        return surface((trodden(open,cell,eastWest)&&(trodden(open,cell.relative(eastWest?Direction.EAST:Direction.SOUTH),eastWest)||trodden(open,cell.relative(eastWest?Direction.WEST:Direction.NORTH),eastWest))?"floor_worn":"floor")+(eastWest?"_x":""));
+    }
+    private static boolean eastWest(Set<BlockPos> open,BlockPos cell){return run(open,cell,Direction.WEST)+run(open,cell,Direction.EAST)>run(open,cell,Direction.NORTH)+run(open,cell,Direction.SOUTH);}
+    /** The middle of a passage that runs this way, or a bay of up to three blocks between two such. */
+    private static boolean trodden(Set<BlockPos> open,BlockPos cell,boolean eastWest){
+        if(middle(open,cell,eastWest))return true;
+        if(!open.contains(cell)||eastWest(open,cell)!=eastWest)return false;
+        var on=eastWest?Direction.EAST:Direction.SOUTH;int a=1,z=1;
+        while(a<=3&&!middle(open,cell.relative(on,a),eastWest))a++;while(z<=3&&!middle(open,cell.relative(on.getOpposite(),z),eastWest))z++;
+        return a+z<=4;
+    }
+    private static boolean middle(Set<BlockPos> open,BlockPos cell,boolean eastWest){
+        if(!open.contains(cell)||eastWest(open,cell)!=eastWest)return false;
+        int a=run(open,cell,eastWest?Direction.NORTH:Direction.WEST),z=run(open,cell,eastWest?Direction.SOUTH:Direction.EAST),wide=a+z+1;
+        return a==z&&(wide==3||wide==5||wide==7);
     }
     private static int run(Set<BlockPos> open,BlockPos from,Direction way){int n=0;var at=from.relative(way);while(open.contains(at)&&n<64){n++;at=at.relative(way);}return n;}
     private static BlockState surface(String name){return HallRegistry.surface(name).defaultBlockState();}

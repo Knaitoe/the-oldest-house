@@ -87,10 +87,14 @@ public final class PaintFinish {
     /** About one stretch of plaster in nine is marked, scattered by position. */
     static boolean marked(int x,int y,int z){return Math.floorMod(x*348191+y*719573+z*256117,89)%9==4;}
 
-    /** Room to stand: air, a doorway, a lantern, a chain or a ladder, or anything else without a body. */
+    /**
+     * Room to stand: air, a doorway, a lantern, a chain or a ladder, or anything else without a body; and (0.4.841) whatever stands about in the room
+     * on its feet, which has neither a floor's top nor its underside. A chair had been taken for the floor: the wall behind it was left bare at the foot, and wore its band a block up.
+     */
     private static boolean open(ServerLevel l,BlockPos at){
         var s=BuildBlocks.state(l,at);
-        return s.isAir()||s.getBlock() instanceof DoorBlock||s.getBlock() instanceof LanternBlock||s.getBlock() instanceof ChainBlock||s.getBlock() instanceof LadderBlock||s.getCollisionShape(l,at).isEmpty();
+        return s.isAir()||s.getBlock() instanceof DoorBlock||s.getBlock() instanceof LanternBlock||s.getBlock() instanceof ChainBlock||s.getBlock() instanceof LadderBlock||s.getCollisionShape(l,at).isEmpty()
+            ||!Block.isFaceFull(s.getCollisionShape(l,at),Direction.DOWN)&&!Block.isFaceFull(s.getCollisionShape(l,at),Direction.UP);
     }
     /** The height of the first open cell above the floor under an open cell, or MIN_VALUE when no floor of the hall is under it. */
     private static int floorUnder(ServerLevel l,BlockPos cell,int bottom){

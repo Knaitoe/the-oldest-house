@@ -7,7 +7,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.minecraft.world.level.block.state.properties.SlabType;
 
 /** Two ordinary routes and one physical hazard for each part of the walk. Built whole from existing materials. */
 public final class HallwayVariants {
@@ -79,6 +78,23 @@ public final class HallwayVariants {
         box(l,b,x0,y,z0,x1,y+height-1,z1,air());
         box(l,b,x0,y-1,z0,x1,y-1,z1,floor); box(l,b,x0,y+height,z0,x1,y+height,z1,roof);
     }
+    /**
+     * 0.4.841: the trim of the plain halls, in a plaster hall of another shape: a baseboard wherever a plaster wall stands on the hall's own boards,
+     * and, where the hall is four high, the rail under its ceiling. Their walls had been bare from the floor to the ceiling, but for one strip under the glass. Called
+     * when the hall is carved and before anything is put into it; {@code flight} names the cells over a stair, which goes without.
+     */
+    static void trim(ServerLevel l, BlockPos b, LabyrinthPlace p, boolean high, java.util.function.Predicate<BlockPos> flight) {
+        var r=p.room();var wall=plaster().getBlock();var foot=HallRegistry.surface("skirting").defaultBlockState();var rail=HallRegistry.surface("rail").defaultBlockState();
+        for(int x=r.minX()+1;x<r.maxX();x++)for(int z=r.minZ()+1;z<0;z++)for(int y=0;y<r.maxY();y++) {
+            var at=new BlockPos(x,y,z);if(whole(l,b,at)||flight.test(at))continue;
+            boolean boards=BuildBlocks.state(l,b.offset(at.below())).is(boards().getBlock())||BuildBlocks.state(l,b.offset(at.below())).is(HallRegistry.surface("floor"));
+            if(!boards&&!(high&&y==3&&whole(l,b,at.above())))continue;
+            for(var side:Direction.Plane.HORIZONTAL) {
+                var by=at.relative(side);if(BuildBlocks.state(l,b.offset(by)).is(wall))set(l,b,by.getX(),y,by.getZ(),boards?foot:rail);
+            }
+        }
+    }
+    private static boolean whole(ServerLevel l, BlockPos b, BlockPos at) { return BuildBlocks.state(l,b.offset(at)).isCollisionShapeFullBlock(l,b.offset(at)); }
     private static void rail(ServerLevel l, BlockPos b, int x, int y, int z, Direction side) {
         set(l,b,x,y,z,OrdinaryHallBlock.of(OrdinaryHallBlock.Kind.BALUSTRADE,side));
     }
@@ -89,7 +105,7 @@ public final class HallwayVariants {
      */
     private static void rake(ServerLevel l, BlockPos b, int x, int z0, int floorY, int treads, Direction side) {
         for (int n=1;n<=treads;n++) {
-            var kind = n%2==1 ? (n==1 ? OrdinaryHallBlock.Kind.RAKE_FOOT : OrdinaryHallBlock.Kind.RAKE_STEP)
+            var kind = n%2==1 ? (n==1 ? OrdinaryHallBlock.Kind.BOARD_RAKE_FOOT : OrdinaryHallBlock.Kind.BOARD_RAKE_STEP)
                     : n==treads ? OrdinaryHallBlock.Kind.BALUSTRADE : OrdinaryHallBlock.Kind.RAKE;
             set(l,b,x,floorY+n/2,z0-n,OrdinaryHallBlock.of(kind,side));
         }
@@ -99,6 +115,19 @@ public final class HallwayVariants {
         int top = floorY + halves / 2;
         if (top > floorY) box(l,b,x0,floorY,z,x1,top-1,z,full);
         if (halves % 2 != 0) box(l,b,x0,top,z,x1,top,z,half);
+    }
+    /**
+     * 0.4.841: a tread of the back stair, three wide, of the hall's own boards laid along it, and worn where feet go. (Half of them had been new spruce
+     * slabs, the other half a hall floor's boards on end.) {@code from} is the lowest block of it that is laid: past the way under the flight only
+     * the boards over that way are.
+     */
+    private static void boardTread(ServerLevel l, BlockPos b, int z, int floorY, int halves, int from) {
+        var board=HallRegistry.surface("floor_x").defaultBlockState();var worn=OrdinaryHallRegistry.material("stair_worn").defaultBlockState();
+        int top=floorY+halves/2;
+        for(int y=from;y<top;y++)for(int x=3;x<=5;x++)set(l,b,x,y,z,x==4&&y==top-1&&halves%2==0?worn:board);
+        if(halves%2==0)return;
+        set(l,b,4,top,z,OrdinaryHallBlock.of(OrdinaryHallBlock.Kind.WORN_STEP,Direction.SOUTH));
+        for(int x:new int[]{3,5})set(l,b,x,top,z,OrdinaryHallBlock.of(OrdinaryHallBlock.Kind.BOARD_STEP,Direction.SOUTH));
     }
 
     public static void build(ServerLevel level, BlockPos base, LabyrinthPlace place) {
@@ -137,7 +166,7 @@ public final class HallwayVariants {
         shell(l,b,p,plaster());
         passage(l,b,-3,-1,-33,-1,0,4,boards(),HallRegistry.surface("ceiling").defaultBlockState());
         passage(l,b,1,3,-33,-5,0,4,boards(),HallRegistry.surface("ceiling").defaultBlockState());
-        passage(l,b,-1,0,-4,-1,0,4,boards(),plaster());
+        passage(l,b,-1,0,-4,-1,0,4,boards(),HallRegistry.surface("ceiling").defaultBlockState());
         var glass = Blocks.GLASS_PANE.defaultBlockState().setValue(IronBarsBlock.NORTH,true).setValue(IronBarsBlock.SOUTH,true);
         for (int z=-6;z>=-32;z--) {
             set(l,b,0,0,z,HallRegistry.surface("skirting").defaultBlockState());
@@ -155,8 +184,10 @@ public final class HallwayVariants {
             LabyrinthBuilder.sill(l,b.offset(0,0,z),Direction.EAST);
         }
         // One way on halfway down the first lane; the other doubles back in the lane beyond the glass.
-        passage(l,b,-4,-3,-19,-17,0,3,boards(),plaster());
-        passage(l,b,3,4,-9,-7,0,3,boards(),plaster());
+        // 0.4.841: each side way begins in the wall. Its low roof had stuck out a block into the lane.
+        passage(l,b,-4,-4,-19,-17,0,3,boards(),plaster());
+        passage(l,b,4,4,-9,-7,0,3,boards(),plaster());
+        trim(l,b,p,true,at->false);
         for (int x:new int[]{-2,2}) for(int z:new int[]{-5,-17,-30}) lamp(l,b,x,3,z);
     }
 
@@ -164,29 +195,33 @@ public final class HallwayVariants {
         shell(l,b,p,plaster());
         passage(l,b,-2,5,-23,-1,0,9,boards(),HallRegistry.surface("ceiling").defaultBlockState());
         // The first stair folds back above the passage through which the reader entered.
-        var half=Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.BOTTOM);
-        for(int n=1;n<=8;n++) tread(l,b,3,5,-4-n,0,n,boards(),half);
+        for(int n=1;n<=8;n++) boardTread(l,b,-4-n,0,n,0);
         box(l,b,-5,3,-15,5,3,-13,boards()); box(l,b,-5,4,-15,5,8,-13,air());
         box(l,b,-2,3,-12,0,3,-6,boards());
         // The gallery over the way in: its rail on the open side, turning along its open end.
         for(int z=-7;z>=-12;z--) rail(l,b,0,4,z,Direction.EAST);
         set(l,b,0,4,-6,OrdinaryHallBlock.of(OrdinaryHallBlock.Kind.BALUSTRADE_CORNER,Direction.EAST));
         for(int x=-2;x<=-1;x++) rail(l,b,x,4,-6,Direction.SOUTH);
-        // A second flight climbs beside the upper passage; its far end can be walked under.
-        for(int n=1;n<=8;n++) tread(l,b,3,5,-15-n,4,n,boards(),half);
         passage(l,b,-6,-3,-15,-13,4,4,boards(),plaster());
-        passage(l,b,0,2,-23,-16,4,4,boards(),plaster());
-        passage(l,b,2,6,-23,-21,4,3,boards(),plaster());
+        // The upper passage, open to the stair's own ceiling (0.4.841: a slab of plaster had hung a block under it, the length of the passage).
+        box(l,b,0,4,-23,2,8,-16,air()); box(l,b,0,3,-23,2,3,-16,boards());
+        // A second flight climbs beside the upper passage; its far end can be walked under. 0.4.841: it goes on over that way, up to the ceiling and the
+        // wall, and no further. It had run into the plaster lid of the way under it, with an empty loft behind.
+        for(int n=1;n<=5;n++) boardTread(l,b,-15-n,4,n,4);
+        passage(l,b,3,6,-23,-21,4,2,boards(),boards());
+        for(int n=6;n<=8;n++) boardTread(l,b,-15-n,4,n,6);
         // 0.4.769 (owner: "stair rails should be fixed"): the first flight's rail stood a block off its treads, in the air over the
         // passage, a level length every two treads, so from below it hung in steps and from the stair it was out of reach. Each
         // flight's rail stands on its own treads' open edge now and climbs with them, a newel at the foot and level over a top tread
         // that is level with the landing; the landing and the upper passage have rails where they stand over a drop.
         rake(l,b,3,-4,0,8,Direction.WEST);
-        rake(l,b,3,-15,4,5,Direction.WEST);
+        rake(l,b,3,-15,4,8,Direction.WEST);
         for(int x=1;x<=2;x++) rail(l,b,x,4,-13,Direction.SOUTH);
         for(int x=-2;x<=-1;x++) rail(l,b,x,4,-15,Direction.NORTH);
         for(int z=-16;z>=-23;z--) rail(l,b,0,4,z,Direction.WEST);
-        for(var at:List.of(new BlockPos(0,8,-3),new BlockPos(-3,7,-14),new BlockPos(0,7,-22)))lamp(l,b,at.getX(),at.getY(),at.getZ());
+        // 0.4.841: one hung down over the foot of the stair, and one in the room behind it. All of them had hung on the upper floor, and the way in was black.
+        hung(l,b,0,4,-3,8);lamp(l,b,-3,7,-14);lamp(l,b,0,8,-22);lamp(l,b,1,2,-18);
+        trim(l,b,p,false,at->at.getX()>=3&&at.getX()<=5&&(at.getZ()<=-5&&at.getZ()>=-12||at.getZ()<=-16&&at.getY()>=5));
     }
 
     private static void plasterHall(ServerLevel l, BlockPos b, LabyrinthPlace p) {
@@ -200,6 +235,7 @@ public final class HallwayVariants {
             lamp(l,b,side*3,2,z);
         }
         lamp(l,b,0,3,-3); lamp(l,b,0,3,-32);
+        trim(l,b,p,true,at->false);
     }
 
     private static void crossed(ServerLevel l, BlockPos b, LabyrinthPlace p) {
@@ -211,10 +247,11 @@ public final class HallwayVariants {
         // 0.4.827: the lower gallery's ceiling is left out over the bridge. Fifteen of its stones had hung there at head height.
         box(l,b,-2,3,-16,2,3,-14,air());
         for(int z=-13;z>=-17;z--)for(int x:new int[]{-2,2})rail(l,b,x,0,z,x<0?Direction.WEST:Direction.EAST);
-        passage(l,b,-8,-2,-5,-3,0,5,flags(),stone());
+        passage(l,b,-8,-3,-5,-3,0,5,flags(),stone());
         box(l,b,-8,-4,-13,-6,6,-6,air()); box(l,b,-8,-5,-13,-6,-5,-6,flags());
         var half=OrdinaryHallBlock.of(OrdinaryHallBlock.Kind.STEP,Direction.SOUTH);
-        for(int n=0;n<8;n++)tread(l,b,-8,-6,-6-n,-4,7-n,stone(),half);
+        // 0.4.841: every tread is of the same dressed stone; the whole ones had been the wall's own rough blocks between dressed half ones.
+        for(int n=0;n<8;n++)tread(l,b,-8,-6,-6-n,-4,7-n,OrdinaryHallRegistry.material("atrium_step").defaultBlockState(),half);
         // The lower walk continues out east, under the bridge.
         passage(l,b,9,9,-16,-14,-4,4,flags(),stone());
         lamp(l,b,0,5,-5);lamp(l,b,0,5,-25);lamp(l,b,8,2,-15);hung(l,b,-7,4,-8,6);
@@ -228,15 +265,15 @@ public final class HallwayVariants {
                 int top=8-(i%2==0?Math.abs(x):Math.abs(z-centre))/2;
                 passage(l,b,x,x,z,z,0,top,flags(),stone());
             }
-            // The outer vaults come down low at their sides; the middle one is at its full height there.
-            if(i%2==0)lamp(l,b,-6,4,centre);else hung(l,b,6,3,centre,7);
+            // 0.4.841: on its chain in the middle of each vault. They had hung in a corner, one side of each vault in the dark.
+            hung(l,b,0,3,centre,7);
         }
         for(int i=0;i<2;i++) {
             int z=-14-i*14,side=i==0?-1:1;
             passage(l,b,side<0?-5:3,side<0?-3:5,z,z,0,3,flags(),stone());
         }
-        passage(l,b,-1,1,-43,-41,0,3,flags(),stone());
-        passage(l,b,-7,-6,-22,-20,0,3,flags(),stone());
+        passage(l,b,-1,1,-43,-42,0,3,flags(),stone());
+        passage(l,b,-7,-7,-22,-20,0,3,flags(),stone());
     }
 
     private static void steam(ServerLevel l, BlockPos b, LabyrinthPlace p) {
@@ -245,7 +282,7 @@ public final class HallwayVariants {
         for(int z:STEAM_BAYS) {
             passage(l,b,2,3,z-2,z+2,0,3,flags(),stone());
             set(l,b,-2,1,z,TankBlock.of(TankBlock.Kind.OUTLET,Direction.EAST,0));
-            set(l,b,-2,2,z,TankBlock.of(TankBlock.Kind.PIPE,Direction.EAST,2));
+            set(l,b,-2,2,z,TankBlock.of(TankBlock.Kind.PIPE,Direction.EAST,TankBlock.TEE));
             lamp(l,b,3,2,z);
         }
         lamp(l,b,0,4,-3);lamp(l,b,0,4,-34);
@@ -270,8 +307,13 @@ public final class HallwayVariants {
         for(int side:new int[]{-1,1}) {
             int x0=side<0?-10:4,x1=side<0?-4:10;
             box(l,b,x0,0,-24,x1,4,-8,siding); box(l,b,x0,5,-25,x1,5,-7,Blocks.DARK_OAK_SLAB.defaultBlockState());
-            for(int z=-9;z>=-23;z--)set(l,b,side*3,3,z,TankBlock.of(TankBlock.Kind.PIPE,side<0?Direction.EAST:Direction.WEST,0));
-            for(int y=0;y<=3;y++)set(l,b,side*3,y,-24,TankBlock.of(TankBlock.Kind.PIPE,side<0?Direction.EAST:Direction.WEST,1));
+            // 0.4.841: a gutter with a pipe down at both its ends. It had begun in mid-air, and met its one downpipe without an elbow.
+            var out=side<0?Direction.EAST:Direction.WEST;
+            for(int z=-10;z>=-23;z--)set(l,b,side*3,3,z,TankBlock.of(TankBlock.Kind.PIPE,out,TankBlock.RUN));
+            for(int z:new int[]{-9,-24}) {
+                set(l,b,side*3,3,z,TankBlock.of(TankBlock.Kind.PIPE,out,(z==-9)==(side<0)?TankBlock.DOWN_RIGHT:TankBlock.DOWN_LEFT));
+                for(int y=0;y<=2;y++)set(l,b,side*3,y,z,TankBlock.of(TankBlock.Kind.PIPE,out,TankBlock.RISE));
+            }
             bulb(l,b,side*3,2,-10);
         }
         box(l,b,-3,4,-19,3,4,-12,Blocks.DARK_OAK_SLAB.defaultBlockState());
@@ -321,7 +363,8 @@ public final class HallwayVariants {
         for(int z:new int[]{-9,-29})box(l,b,-7,0,z,-5,0,z,half);
         for(int x:new int[]{-3,3})box(l,b,x,0,-19,x,6,-19,Blocks.SPRUCE_LOG.defaultBlockState());
         for(int x=-2;x<=2;x++)set(l,b,x,0,-19,HallwayFittingBlock.of(HallwayFittingBlock.Kind.CABLE,0));
-        for(int y=0;y<=5;y++)set(l,b,2,y,-19,PowerBlock.of(PowerBlock.Kind.CABLE_LIGHT,Direction.WEST,1));
+        // 0.4.841: the wire itself comes down its pole; it had been the cable of an indoor board, in clips.
+        for(int y=0;y<=5;y++)set(l,b,2,y,-19,HallwayFittingBlock.of(HallwayFittingBlock.Kind.CABLE,y==0?HallwayFittingBlock.FOOT:y==5?HallwayFittingBlock.TOP:HallwayFittingBlock.POLE));
         set(l,b,LINE_LAMP.getX(),LINE_LAMP.getY(),LINE_LAMP.getZ(),PowerBlock.of(PowerBlock.Kind.WORK_LAMP,Direction.SOUTH,1));
         // The shallow puddle is beside the crossing. The whole wet strip is dangerous when the wire arcs.
         box(l,b,-2,-1,-20,1,-1,-18,PuzzleRegistry.yardMaterial("wet_gravel").defaultBlockState());

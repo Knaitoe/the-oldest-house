@@ -106,8 +106,9 @@ public final class DeliveryPassage {
         HallwayVariants.box(l,b,-4,0,ROOM_FAR,4,2,ROOM_NEAR,HallwayVariants.air());
         HallwayVariants.box(l,b,-4,-1,ROOM_FAR,4,-1,ROOM_NEAR,HallRegistry.surface("floor").defaultBlockState());
         HallwayVariants.box(l,b,-4,3,ROOM_FAR,4,3,ROOM_NEAR,ceiling);
-        // A strip of lights down the corridor, and the room's own lamp.
-        for(int z=-3;z>=FAR_Z;z-=6)HallwayVariants.set(l,b,0,3,z,TrialBlock.of(TrialBlock.Kind.STILL_LAMP,1));
+        HallwayVariants.trim(l,b,PLACE,false,at->false);
+        // A strip of lights down the corridor, and the room's own lamp. (0.4.841: under the ceiling, not in it; a box rolls along beneath them.)
+        for(int z=-3;z>=FAR_Z;z-=6)HallwayVariants.set(l,b,0,2,z,TrialBlock.of(TrialBlock.Kind.STILL_LAMP,1));
         // The room: laid out with what the boxes say, as if somebody lives here.
         // One rug, each block its own share of it (the owner: "the rug is fucked up": it was sixteen little rugs).
         for(int x=-2;x<=1;x++)for(int z=-30;z>=-33;z--)HallwayVariants.set(l,b,x,0,z,DeliveryRugBlock.cell(x+2,-30-z));

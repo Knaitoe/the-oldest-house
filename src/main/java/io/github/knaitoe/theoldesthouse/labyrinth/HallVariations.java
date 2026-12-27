@@ -23,7 +23,7 @@ public final class HallVariations {
     }
     /** 0.4.199: the vaulted hall's ceiling, fifteen blocks over the floor, and the chandeliers hung down the middle of it. */
     public static final int VAULT=15;
-    static final int[] CHANDELIERS={-9,-17,-25,-33};
+    static final int[] CHANDELIERS={-7,-15,-23,-31,-39};
     /** The vaulted hall's pilasters, up both long walls. */
     static final int[] PILASTERS={-6,-12,-18,-24,-30,-36};
     /** The ceiling's height over the floor (the last air block). */
@@ -143,7 +143,7 @@ public final class HallVariations {
         for(int x=box.minX();x<=box.maxX();x++)for(int z=box.minZ();z<=box.maxZ();z++)for(int y=-1;y<=roof+1;y++) {
             boolean inside=open.contains(new BlockPos(x,0,z));
             BlockState s=!inside||y==roof+1?Blocks.STONE_BRICKS.defaultBlockState()
-                    :y==-1?(Math.floorMod(x+z,7)==0?Blocks.POLISHED_DIORITE:Blocks.POLISHED_ANDESITE).defaultBlockState():Blocks.AIR.defaultBlockState();
+                    :y==-1?Blocks.POLISHED_ANDESITE.defaultBlockState():Blocks.AIR.defaultBlockState();
             set(l,b.offset(x,y,z),s);
         }
         finish(l,b,p);
@@ -159,19 +159,35 @@ public final class HallVariations {
         for(Direction d:Direction.Plane.HORIZONTAL)if(open.contains(back.relative(d)))return false;
         return side.getAxis()==Direction.Axis.X||Math.floorMod(wall.getX(),2)==0;
     }
+    /** The middle of a hall, so far in: where its lamps hang. */
+    private static int middle(LabyrinthPlace p,int z) {
+        return p==LabyrinthPlace.OFFSET_HALL&&z<-18?4:p==LabyrinthPlace.STONE_BEND&&z<-21?-9:p==LabyrinthPlace.JOGGED_HALL&&z<-28?2:p==LabyrinthPlace.ZIGZAG_HALL&&z<-15&&z>-28?8:0;
+    }
+    /**
+     * How far in the lamps of a hall hang: one every ten blocks and, since 0.4.841, one more by the far end where the last of them is over
+     * seven blocks from it. The row had stopped up to thirteen blocks short, with the door there in the dark.
+     */
+    private static java.util.List<Integer> lamps(LabyrinthPlace p,Set<BlockPos> open,int first) {
+        int far=p.room().minZ();while(!open.contains(new BlockPos(middle(p,far),0,far)))far++;
+        var out=new java.util.ArrayList<Integer>();
+        for(int z=first;z>far+3;z-=10)if(open.contains(new BlockPos(middle(p,z),0,z)))out.add(z);
+        if(out.getLast()-far>7)out.add(far+4);
+        return out;
+    }
     public static void finish(ServerLevel l,BlockPos b,LabyrinthPlace p) {
         boolean stone=!domestic(p);int roof=roof(p);boolean vaulted=p==LabyrinthPlace.VAULTED_HALL;
         var open=shell(p);
         // Ceiling ribs and a few recessed bays vary the silhouette without reducing head clearance.
         for(BlockPos cell:open) {
-            if(nearDoor(p,cell))continue;
+            // 0.4.841: a beam goes from wall to wall also where it passes a door; only the windows and a home's baseboard keep off one.
             if(!vaulted&&Math.floorMod(cell.getZ(),8)==3) {
                 var at=b.offset(cell).above(roof);
                 if(BuildBlocks.state(l,at).isAir())set(l,at,slab(stone));
             }
+            if(!stone&&nearDoor(p,cell))continue;
             for(Direction side:Direction.Plane.HORIZONTAL) {
                 BlockPos wall=cell.relative(side);
-                if(open.contains(wall)||nearDoor(p,wall))continue;
+                if(open.contains(wall)||!stone&&nearDoor(p,wall))continue;
                 var at=b.offset(wall);
                 if(l.getBlockEntity(at)!=null)continue;
                 set(l,at,(stone?Blocks.CHISELED_STONE_BRICKS:Blocks.STRIPPED_SPRUCE_WOOD).defaultBlockState());
@@ -184,10 +200,7 @@ public final class HallVariations {
                 }
             }
         }
-        for(int z=-6;!vaulted&&z>p.room().minZ()+4;z-=10) {
-            int x=p==LabyrinthPlace.OFFSET_HALL&&z<-18?4:p==LabyrinthPlace.STONE_BEND&&z<-21?-9:p==LabyrinthPlace.JOGGED_HALL&&z<-28?2:p==LabyrinthPlace.ZIGZAG_HALL&&z<-15&&z>-28?8:0;
-            if(open.contains(new BlockPos(x,0,z)))LabyrinthBuilder.hangLantern(l,b.offset(x,roof,z),false);
-        }
+        if(!vaulted)for(int z:lamps(p,open,stone?-4:-6))LabyrinthBuilder.hangLantern(l,b.offset(middle(p,z),roof,z),false);
         // 0.4.197: a lamp down each arm of the fork, so neither way is the dark one.
         if(p==LabyrinthPlace.FORKED_HALL)for(int x:new int[]{-10,10})LabyrinthBuilder.hangLantern(l,b.offset(x,roof,-24),false);
         // 0.4.197: the pillar hall's columns, each a plain post from floor to ceiling, an aisle either side.
@@ -195,23 +208,26 @@ public final class HallVariations {
         if(p==LabyrinthPlace.SERVICE_LANDING||p==LabyrinthPlace.STONE_LANDING) {
             // Seating is supported at the side of a broad landing, with no new supplies.
             // Each bench's back is to its own wall, so it seats people facing into the landing.
-            int x=p==LabyrinthPlace.SERVICE_LANDING?7:-9;Direction back=x>0?Direction.EAST:Direction.WEST;
+            int x=p==LabyrinthPlace.SERVICE_LANDING?8:-10;Direction back=x>0?Direction.EAST:Direction.WEST;
             for(int z=-12;z>=-15;z--)set(l,b.offset(x,0,z),LabyrinthBuilder.stairs(stone?Blocks.STONE_BRICK_STAIRS:Blocks.SPRUCE_STAIRS,back));
         }
     }
     /**
      * 0.4.199: the vaulted hall. A low neck at each end opens into the nave, whose plaster rises fifteen blocks between spruce
      * pilasters to a dark coffered ceiling crossed by beams; a picture rail at the height of an ordinary ceiling, a clerestory of
-     * dark glass high up, and four lamps hung on long chains, so the light stays low and the ceiling stays in shadow.
+     * dark glass high up, and five lamps hung on long chains, so the light stays low and the ceiling stays in shadow.
      */
     static void vault(ServerLevel l,BlockPos b) {
         var wall=LabyrinthDomestic.WALL;var log=Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState();var rail=Blocks.STRIPPED_SPRUCE_WOOD.defaultBlockState();
         // The necks keep an ordinary ceiling: the room is only seen once through it.
         for(int x=-1;x<=1;x++)for(int z:new int[]{0,-1,-2,-3,-41})for(int y=5;y<=VAULT;y++)set(l,b.offset(x,y,z),wall);
+        // And over each a lintel, its ends in the wall, where the nave's end wall stands on it.
+        var lintel=log.setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS,Direction.Axis.X);
+        for(int x=-2;x<=2;x++)for(int z:new int[]{-3,-41})set(l,b.offset(x,5,z),lintel);
         for(int side:new int[]{-4,4}) {
             for(int z=-4;z>=-40;z--) {
-                if(z==-20||z==-21||z==-22)continue;
-                set(l,b.offset(side,3,z),rail);set(l,b.offset(side,VAULT,z),rail);
+                // The hall's own rail goes round at the height of an ordinary one (HallFinish); here only the cornice under the ceiling.
+                set(l,b.offset(side,VAULT,z),rail);
                 // The clerestory between the pilasters, with a real dark back.
                 if(Math.floorMod(z,6)!=0)for(int y=10;y<=12;y++){set(l,b.offset(side,y,z),Blocks.GRAY_STAINED_GLASS.defaultBlockState());set(l,b.offset(side+Integer.signum(side),y,z),Blocks.DEEPSLATE.defaultBlockState());}
             }
@@ -220,7 +236,9 @@ public final class HallVariations {
         // Beams across the nave from pilaster to pilaster, under the coffers.
         var beam=Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS,Direction.Axis.X);
         for(int z:PILASTERS)for(int x=-3;x<=3;x++)set(l,b.offset(x,VAULT,z),beam);
-        // The lamps on their chains, ten blocks of chain each, so the lamp hangs at the height of an ordinary hall's.
+        // The lamps on their chains, ten blocks of chain each, so the lamp hangs at the height of an ordinary hall's; and one under the
+        // near neck's own ceiling (0.4.841: the door had stood in the dark, and so had the one at the far end).
+        LabyrinthBuilder.hangLantern(l,b.offset(0,4,-2),false);
         for(int z:CHANDELIERS){for(int y=6;y<=VAULT;y++)set(l,b.offset(0,y,z),Blocks.CHAIN.defaultBlockState());LabyrinthBuilder.hangLantern(l,b.offset(0,5,z),false);}
     }
     /**
@@ -234,7 +252,8 @@ public final class HallVariations {
             boolean open=pit(x,z);
             if(x==-3||x==3||z==PIT_NEAR+1||z==PIT_FAR-1||y<=PIT_FLOOR) {
                 if(y==-1&&!(x==-3||x==3))continue; // the landings' own boards
-                BlockState s=y<=PIT_FLOOR?(Math.floorMod(x*7+z*3,5)==0?Blocks.COARSE_DIRT:Math.floorMod(x+z,3)==0?Blocks.MOSSY_COBBLESTONE:Blocks.COBBLESTONE).defaultBlockState()
+                int lies=Math.floorMod(net.minecraft.util.Mth.getSeed(x,0,z),100);
+                BlockState s=y<=PIT_FLOOR?(lies<20?Blocks.COARSE_DIRT:lies<50?Blocks.MOSSY_COBBLESTONE:Blocks.COBBLESTONE).defaultBlockState()
                         :(y==-1&&Math.floorMod(z,3)==0)?Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS,Direction.Axis.X)
                         :Blocks.STONE_BRICKS.defaultBlockState();
                 set(l,b.offset(x,y,z),s);

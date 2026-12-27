@@ -98,7 +98,8 @@ public final class FireDoors {
             // The bay before the door: the wedges, the extinguisher and the chair.
             HallwayVariants.box(l,b,BAY_X,0,d+3,BAY_X,2,d+5,HallwayVariants.air());HallwayVariants.box(l,b,BAY_X,-1,d+3,BAY_X,-1,d+5,floor);HallwayVariants.box(l,b,BAY_X,3,d+3,BAY_X,3,d+5,ceiling);
         }
-        for(int z=-4;z>FAR;z-=6)if(door(z)<0)HallwayVariants.set(l,b,0,3,z,Blocks.SEA_LANTERN.defaultBlockState());
+        // 0.4.841: one light in the middle of every stretch from door to door. They had been set every six blocks whatever the doors did: the last stretch had none.
+        for(int i=0;i<=DOORS.length;i++){int from=i==0?NEAR:DOORS[i-1]-1,to=i<DOORS.length?DOORS[i]+1:FAR;HallwayVariants.set(l,b,0,3,(from+to)/2,Blocks.SEA_LANTERN.defaultBlockState());}
         reset(l,b,HallwayHazards.state(l,b));
     }
     /** The whole of the hall. */

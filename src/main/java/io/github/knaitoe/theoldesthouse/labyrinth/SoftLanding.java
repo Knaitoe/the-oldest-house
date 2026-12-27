@@ -83,8 +83,8 @@ public final class SoftLanding {
         HallwayVariants.set(l,b,-3,CRAWL_FEET+1,-16,TrialBlock.of(TrialBlock.Kind.STILL_LAMP,1));
         for(int z=BAND_NEAR;z>=BAND_FAR;z-=3)HallwayVariants.set(l,b,-3,CRAWL_FEET+1,z,Blocks.CHAIN.defaultBlockState()
                 .setValue(net.minecraft.world.level.block.ChainBlock.AXIS,Direction.Axis.Z));
-        // One bare bulb at each end of the corridor, and one over the band.
-        for(int z:new int[]{-4,-16,-28})HallwayVariants.set(l,b,0,3,z,TrialBlock.of(TrialBlock.Kind.STILL_LAMP,1));
+        // One bare bulb at each end of the corridor, and one over the band. (0.4.841: under the ceiling, not in it.)
+        for(int z:new int[]{-4,-16,-28})HallwayVariants.set(l,b,0,2,z,TrialBlock.of(TrialBlock.Kind.STILL_LAMP,1));
     }
 
     /** Every tick with somebody in the hall: carpet sags and gives under readers over nothing, and dimples under things dropped there. */

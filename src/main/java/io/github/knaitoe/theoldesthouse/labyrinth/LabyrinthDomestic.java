@@ -220,7 +220,7 @@ public final class LabyrinthDomestic {
                 for (int y = 0; y < 3; y++) set(level, pos.above(y), Blocks.AIR.defaultBlockState());
                 set(level, pos.below(), fragmentFloor(room, side, 0));
                 set(level, pos.above(3), Blocks.OAK_PLANKS.defaultBlockState());
-                for (int y = 0; y < 3; y++) set(level, pos.relative(into).above(y), WALL);
+                for (int y = 0; y < 3; y++) set(level, pos.relative(into).above(y), Blocks.LIGHT_GRAY_TERRACOTTA.defaultBlockState());
             }
             furniture(level, base.offset(back), into, room);
             BlockPos center = back.relative(into.getOpposite(), 2);
