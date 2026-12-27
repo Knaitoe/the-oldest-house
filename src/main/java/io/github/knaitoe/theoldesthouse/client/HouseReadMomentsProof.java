@@ -40,8 +40,8 @@ public final class HouseReadMomentsProof extends Screen {
             case 0->parts("TABLE_END","TABLE_MID","SIGN","WALL_CLOCK","OUTLET","CEILING_PANEL","BELL","CALENDAR","RECEPTION","CRT","COOLER","PAPER","MAGAZINES","GLASSES","PHONE","ARMCHAIR");
             case 1->parts("SINK","VANITY","TUB_HEAD","TUB_FOOT","TOILET","TOWEL_BAR","VANITY_LIGHT","BATH_MAT","POSTCARD","LIGHT_SWITCH","ROUTINE_A","ROUTINE_B","ROUTINE_C","ROUTINE_D","ROUTINE_E","ROUTINE_F","ROUTINE_G","ROUTINE_H","PENDANT","RADIATOR");
             case 5->parts("WOOL","TRENCH","BARN","EMPTY_HANGER","WOOL_BOOTS","TRENCH_BOOTS","BARN_BOOTS","SCARF_HOOK","MIRROR","MIRROR_TOP","TOWEL_BAR","UMBRELLA","BENCH","RUNNER","CURTAIN","RADIATOR");
-            case 6->parts("PORCH_LIGHT","TABLE_END","TABLE_MID","PLATE","CHAIR","SIDE_TABLE","LAMP","PENDANT","MAILBOX","SWING","RAIL");
-            default->parts("JUKEBOX","STRING_LIGHT","ROWBOAT","BOTTLE","DECK_LANTERN","CALENDAR","POSTCARD");};
+            case 6->parts("PORCH_LIGHT","TABLE_END","TABLE_MID","PLATE","CHAIR","SIDE_TABLE","LAMP","PENDANT","MAILBOX","SWING","RAIL","PHOTOGRAPHS","SAMPLER");
+            default->parts("JUKEBOX","JUKEBOX_TOP","STRING_LIGHT","ROWBOAT","BOTTLE","DECK_LANTERN","CALENDAR","POSTCARD");};
         int columns=4,rows=(types.length+3)/4;float cw=width/(float)columns,ch=(height-36)/(float)rows;
         for(int i=0;i<types.length;i++){var state=HouseReadRegistry.FITTING.get().defaultBlockState().setValue(HouseReadPropBlock.PART,types[i]);if(page==2||page==6)state=state.setValue(HouseReadPropBlock.WRITING,true);draw(g,state,(i%4+.5f)*cw,32+(i/4+.55f)*ch,Math.min(cw*.55f,ch*.55f));g.drawCenteredString(font,types[i].getSerializedName(),(int)((i%4+.5f)*cw),(int)(32+(i/4+1)*ch-7),0xffe5dcc8);}
         if(page==2){draw(g,HouseReadRegistry.PAVILION.get().defaultBlockState(),width*.2f,height*.86f,30);draw(g,HouseReadRegistry.DOCK_POST.get().defaultBlockState(),width*.4f,height*.86f,30);draw(g,HouseReadRegistry.SHAKE_SLAB.get().defaultBlockState(),width*.6f,height*.86f,30);draw(g,HouseReadRegistry.NIGHT.get().defaultBlockState(),width*.8f,height*.86f,30);}
@@ -82,13 +82,21 @@ public final class HouseReadMomentsProof extends Screen {
         var post=HouseReadRegistry.POST.get().defaultBlockState();var rope=HouseReadRegistry.ROPE.get().defaultBlockState();
         var seat=HouseReadRegistry.FITTING.get().defaultBlockState().setValue(HouseReadPropBlock.PART,HouseReadPropBlock.Part.SWING);
         var swing=new ArrayList<Placed>();
-        for(int y=0;y<4;y++){swing.add(new Placed(0,y,0,post));swing.add(new Placed(5,y,0,post));}
-        for(int x=0;x<6;x++)swing.add(new Placed(x,4,0,post.setValue(RotatedPillarBlock.AXIS,net.minecraft.core.Direction.Axis.X)));
+        // 0.4.842: its own frame, two pipes at either end that lean together and a bar across, as HouseReadYard lays it.
+        for(int x:new int[]{0,5}){
+            for(var side:List.of(net.minecraft.core.Direction.SOUTH,net.minecraft.core.Direction.NORTH)){swing.add(frame(x,0,side.getStepZ(),"FRAME_FOOT",side,false));swing.add(frame(x,1,side.getStepZ(),"FRAME_LOW",side,false));}
+            swing.add(frame(x,1,0,"FRAME_STAY",net.minecraft.core.Direction.SOUTH,false));swing.add(frame(x,2,0,"FRAME_HIGH",net.minecraft.core.Direction.SOUTH,false));swing.add(frame(x,3,0,"FRAME_NECK",net.minecraft.core.Direction.SOUTH,false));
+            swing.add(frame(x,4,0,"FRAME_END",x==0?net.minecraft.core.Direction.SOUTH:net.minecraft.core.Direction.NORTH,false));
+        }
+        for(int x=1;x<5;x++)swing.add(frame(x,4,0,"FRAME_BAR",net.minecraft.core.Direction.SOUTH,x==2||x==3));
         for(int x:new int[]{2,3}){for(int y=1;y<4;y++)swing.add(new Placed(x,y,0,rope));swing.add(new Placed(x,0,0,seat));}
         var rail=HouseReadRegistry.RAIL.get().defaultBlockState().setValue(CrossCollisionBlock.WEST,true);
         var note=HouseReadRegistry.FITTING.get().defaultBlockState().setValue(HouseReadPropBlock.PART,HouseReadPropBlock.Part.RAIL).setValue(HorizontalDirectionalBlock.FACING,net.minecraft.core.Direction.SOUTH);
         var railing=new ArrayList<Placed>(List.of(new Placed(0,0,0,post),new Placed(1,0,0,rail.setValue(CrossCollisionBlock.EAST,true)),new Placed(2,0,0,rail.setValue(CrossCollisionBlock.EAST,true)),new Placed(3,0,0,rail),new Placed(4,0,0,note.setValue(HouseReadPropBlock.WRITING,true))));
         assemble(g,swing,width*.28f,height*.62f,width*.06f,"swing");assemble(g,railing,width*.74f,height*.62f,width*.075f,"railing and the carved rail");
+    }
+    private static Placed frame(int x,int y,int z,String part,net.minecraft.core.Direction facing,boolean turned){
+        return new Placed(x,y,z,HouseReadRegistry.FITTING.get().defaultBlockState().setValue(HouseReadPropBlock.PART,HouseReadPropBlock.Part.valueOf(part)).setValue(HorizontalDirectionalBlock.FACING,facing).setValue(HouseReadPropBlock.TURNED,turned));
     }
     private void assemble(GuiGraphics g,List<Placed> blocks,float x,float y,float scale,String label){
         var mc=Minecraft.getInstance();var p=g.pose();g.flush();int maxX=0,maxY=0;for(var b:blocks){maxX=Math.max(maxX,b.x());maxY=Math.max(maxY,b.y());}

@@ -121,6 +121,7 @@ public final class BuiltPlacesTests {
             look(l,b,site.name(),own,held,wrong);stays(l,b,site.name(),own,held,wrong);furnished(l,b,site.name(),!site.outside(),own,held,wrong);hangs(l,b,site.name(),own,held,wrong);borne(l,b,site.name(),own,held,wrong);
             PlainFaults.rules(l,b,site.name(),own,held,List.of(),wrong);
             if(site.outside())OpenLand.look(l,b,site.name(),own,wrong);
+            for(var room:HouseReadSites.Room.values())if(room.name().equals(site.name()))RoomEnds.look(l,b,room,own,wrong);
             leftAlone(l,b,site.name(),own,held,made,wrong);
             for(var c:held)source.removeRegionTicket(HELD,c,1,c);
             held.clear();sites.remove();at[0]++;

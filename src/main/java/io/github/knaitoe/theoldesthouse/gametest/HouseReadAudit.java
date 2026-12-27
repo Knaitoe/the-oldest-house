@@ -19,11 +19,13 @@ import static io.github.knaitoe.theoldesthouse.labyrinth.HouseReadPropBlock.Part
  */
 final class HouseReadAudit {
     private HouseReadAudit(){}
-    private static final Set<Block> NATURAL=Set.of(Blocks.AIR,Blocks.LIGHT,Blocks.WATER,Blocks.GRASS_BLOCK,Blocks.DIRT,Blocks.COARSE_DIRT,Blocks.GRAVEL,Blocks.OAK_LOG,Blocks.OAK_LEAVES,Blocks.SPRUCE_LEAVES,Blocks.DEEPSLATE,Blocks.WHITE_BED);
-    private static final Set<HouseReadPropBlock.Part> WALL=EnumSet.of(CHILD_COAT,STRAP,WOOL,TRENCH,BARN,RINGMASTER,PEA_COAT,CHORE_COAT,SWING_COAT,COLLARED_COAT,RAIN_MAC,PATCHED_JACKET,DUFFEL,LONG_CARDIGAN,TEE_JEANS,CROP_SHORTS,TANK_SHORTS,MIRROR,MIRROR_TOP,COVERED_MIRROR,RADIATOR,CALENDAR,LIGHT_SWITCH,POSTCARD,WALL_CLOCK,OUTLET,TOWEL_BAR,VANITY_LIGHT,EMPTY_HANGER,SCARF_HOOK,PORCH_LIGHT,TOILET,PEEPHOLE,CARVING);
+    private static final Set<Block> NATURAL=Set.of(Blocks.AIR,Blocks.LIGHT,Blocks.WATER,Blocks.GRASS_BLOCK,Blocks.DIRT,Blocks.COARSE_DIRT,Blocks.GRAVEL,Blocks.OAK_LOG,Blocks.OAK_LEAVES,Blocks.SPRUCE_LEAVES,Blocks.DEEPSLATE,Blocks.WHITE_BED,
+            // 0.4.842: the shore, the bed of the lake and the woods round the shelter and the porch.
+            Blocks.PODZOL,Blocks.SAND,Blocks.MUD,Blocks.CLAY,Blocks.SPRUCE_LOG,Blocks.BIRCH_LOG,Blocks.BIRCH_LEAVES,Blocks.SHORT_GRASS,Blocks.TALL_GRASS,Blocks.FERN,Blocks.LARGE_FERN,Blocks.LILY_PAD);
+    private static final Set<HouseReadPropBlock.Part> WALL=EnumSet.of(CHILD_COAT,STRAP,WOOL,TRENCH,BARN,RINGMASTER,PEA_COAT,CHORE_COAT,SWING_COAT,COLLARED_COAT,RAIN_MAC,PATCHED_JACKET,DUFFEL,LONG_CARDIGAN,TEE_JEANS,CROP_SHORTS,TANK_SHORTS,MIRROR,MIRROR_TOP,COVERED_MIRROR,RADIATOR,CALENDAR,LIGHT_SWITCH,POSTCARD,WALL_CLOCK,OUTLET,TOWEL_BAR,VANITY_LIGHT,EMPTY_HANGER,SCARF_HOOK,PORCH_LIGHT,TOILET,PEEPHOLE,CARVING,PHOTOGRAPHS,SAMPLER);
     private static final Set<HouseReadPropBlock.Part> HANGING=EnumSet.of(PENDANT,DECK_LANTERN,HALL_LAMP);
     /** Set into a ceiling, strung between posts, hung in a doorway, floating or carried by its neighbours. */
-    private static final Set<HouseReadPropBlock.Part> FREE=EnumSet.of(CEILING_PANEL,CURTAIN,RECEPTION,STRING_LIGHT,SWING,ROWBOAT,TABLE_MID);
+    private static final Set<HouseReadPropBlock.Part> FREE=EnumSet.of(CEILING_PANEL,CURTAIN,RECEPTION,STRING_LIGHT,SWING,ROWBOAT,TABLE_MID,FRAME_LOW,FRAME_STAY,FRAME_HIGH,FRAME_NECK,FRAME_END,FRAME_BAR);
     private static final double FLUSH=.02;
 
     static void check(GameTestHelper h,ServerLevel l,BlockPos b,HouseReadSites.Room room){
@@ -47,7 +49,7 @@ final class HouseReadAudit {
             if(!flush)problems.add(name+" floats off its wall");
             var wall=at.relative(back);if(!l.getBlockState(wall).isFaceSturdy(l,wall,facing))problems.add(name+" has no solid wall behind it");
         } else if(HANGING.contains(part)){
-            var above=at.above();if(shape.max(Direction.Axis.Y)<1-FLUSH||!l.getBlockState(above).isFaceSturdy(l,above,Direction.DOWN))problems.add(name+" hangs from nothing");
+            var above=at.above();if(shape.max(Direction.Axis.Y)<1-FLUSH||!l.getBlockState(above).isFaceSturdy(l,above,Direction.DOWN,net.minecraft.world.level.block.SupportType.CENTER))problems.add(name+" hangs from nothing");
         } else {
             var below=at.below();var under=l.getBlockState(below).getShape(l,below);
             if(shape.min(Direction.Axis.Y)>FLUSH)problems.add(name+" floats above its cell's floor");

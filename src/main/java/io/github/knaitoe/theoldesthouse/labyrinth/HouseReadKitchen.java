@@ -155,6 +155,8 @@ public final class HouseReadKitchen {
         // Through the window: a yard in the afternoon, a fence and the sky going gold.
         box(l,b,-6,-1,-16,1,-1,-13,Blocks.GRASS_BLOCK.defaultBlockState());box(l,b,-6,-2,-16,1,-2,-13,Blocks.DIRT.defaultBlockState());
         box(l,b,-6,0,-16,1,6,-16,HouseReadRegistry.AFTERNOON.get());box(l,b,-6,0,-15,-6,6,-13,HouseReadRegistry.AFTERNOON.get());box(l,b,1,0,-15,1,6,-13,HouseReadRegistry.AFTERNOON.get());box(l,b,-6,6,-15,1,6,-13,HouseReadRegistry.AFTERNOON.get());
+        // 0.4.842: and over the window wall, where the afternoon had stood open on whatever lies round the room.
+        box(l,b,-6,5,-12,1,5,-12,HouseReadRegistry.AFTERNOON.get());
         box(l,b,-5,0,-15,0,0,-15,HouseReadRegistry.PICKET.get());box(l,b,-5,1,-14,0,5,-13,Blocks.AIR.defaultBlockState());
         put(l,b,new BlockPos(-3,4,-14),Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,13));put(l,b,new BlockPos(-2,2,-10),Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,9));
         // The fridge, its drawings and magnets, and the hall door past it.
