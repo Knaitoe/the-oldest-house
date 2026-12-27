@@ -85,10 +85,11 @@ public final class BuiltPlacesTests {
             if(!past.isEmpty())wrong.add(place+" went on to "+past.size()+" chunks it had not asked for: "+String.join(" ",past.subList(0,Math.min(6,past.size()))));
             look(l,base,place+"",own,held,wrong);stays(l,base,place+"",ground0,held,wrong);furnished(l,base,place+"",!NovelRooms.outside(place),own,held,wrong);hangs(l,base,place+"",own,held,wrong);borne(l,base,place+"",own,held,wrong);
             if(!NovelRooms.outside(place))bare(l,base,place,own,planned?()->LabyrinthBuilder.author(server,l,base,place):null,wrong);
-            leftAlone(l,base,place+"",own,held,made,wrong);
             if(!elsewhere(place))PlainFaults.rules(l,base,place+"",own,held,PlainFaults.elsewhere(base,place),wrong);
             PlainFaults.look(l,origin,base,place,wrong);
             if(NovelRooms.outside(place))OpenLand.look(l,base,place+"",own,wrong);
+            // After whatever is asked of it as it was built: hours of chance ticks put out the tubes that flicker in the hospital's ceilings.
+            leftAlone(l,base,place+"",own,held,made,wrong);
             // Last, for it lays a hall over what stands behind the door.
             if(NovelRooms.outside(place)){WayBack.look(walker,l,origin,base,place,wrong);HallBehind.look(l,base,place,hall,wrong);}
             for(var c:held)source.removeRegionTicket(HELD,c,1,c);
@@ -117,9 +118,10 @@ public final class BuiltPlacesTests {
             var stood=bodies(l,own);var filled=filled(l,held);LabyrinthBuilder.sweep(l,area);BuildBlocks.whole(l,()->site.author().accept(l,b));var now=bodies(l,own);
             if(!now.equals(stood))wrong.add(site.name()+" held "+stood+", and gone through a second time "+now);
             holdOther(l,b,site.name(),own,held,filled,"hold other things when it is gone through a second time",wrong);
-            look(l,b,site.name(),own,held,wrong);stays(l,b,site.name(),own,held,wrong);furnished(l,b,site.name(),!site.outside(),own,held,wrong);hangs(l,b,site.name(),own,held,wrong);borne(l,b,site.name(),own,held,wrong);leftAlone(l,b,site.name(),own,held,made,wrong);
+            look(l,b,site.name(),own,held,wrong);stays(l,b,site.name(),own,held,wrong);furnished(l,b,site.name(),!site.outside(),own,held,wrong);hangs(l,b,site.name(),own,held,wrong);borne(l,b,site.name(),own,held,wrong);
             PlainFaults.rules(l,b,site.name(),own,held,List.of(),wrong);
             if(site.outside())OpenLand.look(l,b,site.name(),own,wrong);
+            leftAlone(l,b,site.name(),own,held,made,wrong);
             for(var c:held)source.removeRegionTicket(HELD,c,1,c);
             held.clear();sites.remove();at[0]++;
         });

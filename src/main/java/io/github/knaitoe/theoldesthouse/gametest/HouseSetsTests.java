@@ -193,16 +193,17 @@ public final class HouseSetsTests {
 
     /**
      * Coats with a hat shelf hang only where a reader has something to stand on to reach it (the rules test holds every shelf to
-     * that). In the four halls with nothing to stand on, the coats hang from a plain peg rail: no higher than its pegs, nothing on it
+     * that). In the three halls with nothing to stand on, the coats hang from a plain peg rail: no higher than its pegs, nothing on it
      * to search but the pockets, and a hand anywhere on it finds one.
      */
     @GameTest(template="empty",batch="house_sets_rail",timeoutTicks=12000)
     public static void whereThereIsNothingToStandOnTheCoatsHangFromAPlainRail(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);open=f;var wrong=new ArrayList<String>();
-        var bare=List.of(LabyrinthPlace.BENT_HALL,LabyrinthPlace.FORKED_HALL,LabyrinthPlace.BACK_STAIR,LabyrinthPlace.LOW_LINTELS);
+        var bare=List.of(LabyrinthPlace.BENT_HALL,LabyrinthPlace.FORKED_HALL,LabyrinthPlace.LOW_LINTELS);
         each(h,f,bare,0,place->{
             var l=f.level(place);var b=f.base(place);int coats=0;
             for(var q:HouseSets.plan(place)){var at=b.offset(q.rel());var s=l.getBlockState(at);
+                if(q.kind().standOn()>0)wrong.add(place.id()+": there is something to stand on, "+q.kind());
                 if(!"hooks".equals(HouseDrawers.piece(s)))continue;coats++;
                 double top=s.getShape(l,at).max(Direction.Axis.Y);
                 if(top>11/16.+1e-6)wrong.add(place.id()+": its coats reach "+Math.round(top*16)+" sixteenths up, as high as a hat shelf");

@@ -304,11 +304,11 @@ public final class HouseDrawersTests {
             h.assertTrue(pieces>=15,"the hub, the first halls' corners and the rest rooms are furnished: "+pieces);
             h.assertTrue(things.equals(Set.of("door_number","eyeglass_case","boot_brush","blanket_pin")),"four things may be taken: "+things);
             // The spare room's wardrobe top is out of reach from the floor.
-            var top=f.base(QUIET_SPARE).offset(3,1,-8);
-            var p=reader(h,f,"drawer_climber",QUIET_SPARE,1.5,-7.5);NativeTestPlayers.messages(p);
+            var top=f.base(QUIET_SPARE).offset(4,1,-8);
+            var p=reader(h,f,"drawer_climber",QUIET_SPARE,2.5,-7.5);NativeTestPlayers.messages(p);
             hand(p,top,Direction.UP,1,false);
             h.assertTrue(NativeTestPlayers.messages(p).contains(HouseDrawers.HIGH),"from the floor a hand reaches the top's edge and no farther");
-            stand(f,p,QUIET_SPARE,1.5,.6,-7.5);
+            stand(f,p,QUIET_SPARE,2.5,.6,-7.5);
             hand(p,top,Direction.UP,1,false);
             h.assertTrue(shown(NativeTestPlayers.messages(p),"On top, a suitcase"),"standing on something, it is reached");
         });

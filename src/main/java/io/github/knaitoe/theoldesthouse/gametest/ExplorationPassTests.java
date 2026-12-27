@@ -728,7 +728,8 @@ public final class ExplorationPassTests {
         for(int y=1;y<=HallVariations.VAULT;y++)h.assertTrue(l.getBlockState(v.offset(0,y,-20)).isAir(),"the nave is open to fifteen blocks: "+y);
         h.assertTrue(!l.getBlockState(v.offset(0,HallVariations.VAULT+1,-20)).isAir()&&!l.getBlockState(v.offset(0,5,-1)).isAir()&&l.getBlockState(v.offset(0,4,-1)).isAir(),"its ceiling is up in the dark, and the neck it is seen through keeps an ordinary one");
         for(int x=-1;x<=1;x++)for(int z:new int[]{0,-1,-2,-3,-41})for(int y=5;y<=HallVariations.VAULT;y++)h.assertTrue(!l.getBlockState(v.offset(x,y,z)).isAir(),"each neck is a low passage, roofed solid above it: "+x+","+y+","+z);
-        for(int z:new int[]{-9,-17,-25,-33})h.assertTrue(l.getBlockState(v.offset(0,5,z)).is(Blocks.LANTERN)&&l.getBlockState(v.offset(0,6,z)).is(Blocks.CHAIN)&&l.getBlockState(v.offset(0,HallVariations.VAULT,z)).is(Blocks.CHAIN),"each lamp hangs on ten blocks of chain, low, under the vault");
+        h.assertTrue(l.getBlockState(v.offset(0,4,-2)).is(Blocks.LANTERN),"a lamp under the neck's own ceiling, by the door");
+        for(int z:new int[]{-7,-15,-23,-31,-39})h.assertTrue(l.getBlockState(v.offset(0,5,z)).is(Blocks.LANTERN)&&l.getBlockState(v.offset(0,6,z)).is(Blocks.CHAIN)&&l.getBlockState(v.offset(0,HallVariations.VAULT,z)).is(Blocks.CHAIN),"each lamp hangs on ten blocks of chain, low, under the vault");
         // The crumbled hall.
         var c=h.absolutePos(BlockPos.ZERO).offset(3960,8,280);var hall=LabyrinthPlace.CRUMBLED_HALL;
         LabyrinthHalls.build(l,c,hall);HouseFurnishings.decorate(l,c,hall);ScenePolish.apply(l,c,hall);
@@ -843,7 +844,7 @@ public final class ExplorationPassTests {
             if(s.getBlock() instanceof DoorBlock)continue;
             h.assertTrue(HallFaceBlock.is(s,HallFaceBlock.Kind.PAINTED_DOOR)&&HallFaceBlock.is(l.getBlockState(at.above()),HallFaceBlock.Kind.PAINTED_DOOR_TOP)&&s.getValue(HallFaceBlock.FACING)==(side<0?Direction.EAST:Direction.WEST),"a door is painted on the wall at "+side+","+z+", facing into the hall");
             h.assertTrue(s.isCollisionShapeFullBlock(l,at),"a painted door is the wall itself, flush with it");
-            h.assertTrue(l.getBlockState(at.north()).is(OrdinaryHallRegistry.material("bedroom_trim"))&&l.getBlockState(at.south()).is(OrdinaryHallRegistry.material("bedroom_trim"))&&l.getBlockState(at.above(2)).is(OrdinaryHallRegistry.material("bedroom_trim")),"every door has the same frame: "+z);
+            h.assertTrue(l.getBlockState(at.north()).is(OrdinaryHallRegistry.CASING.get())&&l.getBlockState(at.south()).is(OrdinaryHallRegistry.CASING.get())&&l.getBlockState(at.above(2)).is(OrdinaryHallRegistry.CASING.get()),"every door has the same casing: "+z);
             painted++;}
         h.assertTrue(HallFaceBlock.is(l.getBlockState(b.offset(0,0,OrdinaryHalls.BEDROOM_FAR)),HallFaceBlock.Kind.PAINTED_DOOR),"the far end is a painted door too");
         h.assertTrue(painted==16,"sixteen of the eighteen doors down the walls are painted on: "+painted);

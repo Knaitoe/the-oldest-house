@@ -63,6 +63,7 @@ final class PlainFaults {
         var walk=OnFoot.from(l,own,from.toArray(new BlockPos[0]));var found=new TreeMap<String,List<String>>();var meant=MEANT.getOrDefault(place,Set.of());
         if(walk.reached().size()<4)wrong.add(place+": nobody gets into it from its door");
         stands(l,b,own,chunks,walk,found);
+        HallFaults.rules(l,b,place,own,chunks,wrong);
         if(!elsewhere.isEmpty()){from.addAll(elsewhere);walk=OnFoot.from(l,own,from.toArray(new BlockPos[0]));}
         var seen=new HashSet<BlockPos>();var stood=new HashSet<BlockPos>();
         for(var spot:walk.reached()){
@@ -132,7 +133,7 @@ final class PlainFaults {
 
     /** 0.4.840: the parlors' walls had been one piece with a whole little wall drawn into it, and stood in stripes from the floor up and over the ceiling. */
     private static void parlor(Here here,int x,int y,int z){here.reads("one course of paneling along the floor","hazard_piece","kind=parlour_wall,stage=1",x,y,z);here.reads("and paper over it","hazard_piece","kind=parlour_wall,stage=0",x,y+1,z);}
-    private static void lined(Here here,LabyrinthPlace place){here.reads("a ceiling of its own","hazard_piece","kind=parlor_ceiling,stage=0",3,top(place)+1,-5);here.reads("a floor of boards","hazard_piece","kind=parlor_floor,stage=0",3,-1,-5);}
+    private static void lined(Here here,LabyrinthPlace place){here.reads("a ceiling of its own","hazard_piece","kind=parlor_ceiling,stage=0",3,top(place)+1,-5);here.reads("a floor of boards","hazard_piece","kind=parlor_floor,stage=0",5,-1,-5);}
     /** Spots of single places. */
     static void look(ServerLevel l,BlockPos origin,BlockPos b,LabyrinthPlace place,List<String> wrong){
         var here=new Here(l,b,place,wrong);
@@ -224,7 +225,7 @@ final class PlainFaults {
                 here.none("one square of rime in the shaft's wall","kept_rime",NotYetSite.HATCH_W-1,foot,NotYetSite.HATCH_N-1,NotYetSite.HATCH_E+1,-2,NotYetSite.HATCH_S+1);}
             // 0.4.839 (docs/UNFINISHED_CORNERS_0_4_839.md): corners that had been left as they were first set down.
             case WHEEL->{for(int z=-6;z<=-1;z++){here.is("the one runner down the middle of the hall",HouseBlocks.LIFE_HALL_RUNNER.get(),0,-1,z);for(int x:new int[]{-1,1})here.is("the boards beside the runner",Blocks.OAK_PLANKS,x,-1,z);}
-                for(int x:new int[]{-1,1})for(int y=0;y<=2;y++)here.is("the front door's frame",Blocks.STRIPPED_BIRCH_LOG,x,y,-7);}
+                for(int x:new int[]{-1,1})for(int y=0;y<=2;y++)here.is("the front door's casing",OrdinaryHallRegistry.CASING.get(),x,y,-7);}
             case USHER->{for(int[] at:new int[][]{{-15,0,-2,5},{14,0,-3,6},{-10,-3,-9,8},{11,-3,-6,7},{-7,-3,-7,6},{15,-3,-10,9}}){
                     here.reads("the foot of a dead tree, its roots out over the ground","usher_tree","kind=foot",at[0],at[1],at[2]);here.reads("the broken top of a dead tree","usher_tree","kind=top",at[0],at[1]+at[3],at[2]);
                     if(!whole(l,b.offset(at[0],at[1]-1,at[2])))here.wrong("ground under a dead tree",new BlockPos(at[0],at[1]-1,at[2]));
@@ -252,11 +253,13 @@ final class PlainFaults {
             default->{}
         }
         if(place==LabyrinthPlace.GOOD_NIGHT_OUT&&SceneClock.at(origin,b,l.dimension())!=9)wrong.add(place+": it is not night over the lot and the woods");
+        HallFaults.look(here);
     }
-    private static int top(LabyrinthPlace place){return HazardMaps.underCeiling(place);}
+
+    static int top(LabyrinthPlace place){return HazardMaps.underCeiling(place);}
 
     /** One place, and what is said of it. */
-    private record Here(ServerLevel l,BlockPos b,LabyrinthPlace place,List<String> wrong){
+    record Here(ServerLevel l,BlockPos b,LabyrinthPlace place,List<String> wrong){
         void wrong(String what,BlockPos rel){wrong.add(place+": "+what+" at "+rel.toShortString()+" is "+l.getBlockState(b.offset(rel)));}
         void is(String what,Block block,int x,int y,int z){if(!l.getBlockState(b.offset(x,y,z)).is(block))wrong(what,new BlockPos(x,y,z));}
         /** A block by its name, and one of its properties as it is written out. */
@@ -285,8 +288,8 @@ final class PlainFaults {
     /** Ground that lies as it fell. */
     private static boolean ground(BlockState s){return s.is(BlockTags.DIRT)||s.is(BlockTags.SAND)||s.is(BlockTags.LEAVES)||s.is(BlockTags.BASE_STONE_OVERWORLD)||s.is(BlockTags.SNOW)||s.is(Blocks.GRAVEL)||s.is(Blocks.MOSSY_COBBLESTONE);}
     private static boolean tread(ServerLevel l,BlockPos at,Direction rises){var s=l.getBlockState(at);return s.getBlock() instanceof StairBlock&&s.getValue(StairBlock.HALF)==Half.BOTTOM&&s.getValue(StairBlock.FACING)==rises;}
-    private static boolean free(ServerLevel l,BlockPos at){return l.getBlockState(at).getCollisionShape(l,at).isEmpty();}
-    private static boolean whole(ServerLevel l,BlockPos at){return Block.isShapeFullBlock(l.getBlockState(at).getCollisionShape(l,at));}
-    private static String id(BlockState s){return BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();}
+    static boolean free(ServerLevel l,BlockPos at){return l.getBlockState(at).getCollisionShape(l,at).isEmpty();}
+    static boolean whole(ServerLevel l,BlockPos at){return Block.isShapeFullBlock(l.getBlockState(at).getCollisionShape(l,at));}
+    static String id(BlockState s){return BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();}
     private static String rel(BlockPos at,BlockPos b){return "["+at.subtract(b).toShortString()+"]";}
 }

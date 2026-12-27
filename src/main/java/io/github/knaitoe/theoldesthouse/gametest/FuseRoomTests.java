@@ -64,6 +64,8 @@ public final class FuseRoomTests {
                 h.assertTrue(press(l,p,light)&&FuseRooms.powered(l,b,place,Circuit.LIGHT),"the fuse to the work light");})
             .thenWaitUntil(()->h.assertTrue(FuseRooms.lit(l,b,place),"the work light comes on"))
             .thenExecute(()->{
+                NativeTestPlayers.flush(p);NativeTestPlayers.messages(p);press(l,p,b.offset(FuseRooms.EARLY_LAMP));NativeTestPlayers.flush(p);var said=NativeTestPlayers.messages(p);
+                h.assertTrue(said.stream().anyMatch(line->line.contains("burning")),"a hand on the burning lamp is told that it burns: "+said);
                 h.assertTrue(press(l,p,catchAt)&&FuseRooms.pinned(l,b,place),"in the light the catch is plain to see: drawn and pinned back");
                 h.assertTrue(press(l,p,catchAt)&&!FuseRooms.pinned(l,b,place),"every change can be undone: the pin pulled");
                 h.assertTrue(press(l,p,catchAt)&&FuseRooms.pinned(l,b,place),"and pinned again");

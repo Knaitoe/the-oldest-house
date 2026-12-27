@@ -127,14 +127,15 @@ public final class HallwayVariantsTests {
             var r=LabyrinthPlace.BACK_STAIR.room();int rails=0;
             for(int x=r.minX();x<=r.maxX();x++)for(int y=r.minY();y<=r.maxY();y++)for(int z=r.minZ();z<=r.maxZ();z++){
                 var at=f.base.offset(x,y,z);var s=l.getBlockState(at);if(!s.is(OrdinaryHallRegistry.FITTING.get()))continue;
-                var kind=s.getValue(OrdinaryHallBlock.KIND);rails++;
-                boolean carries=kind==OrdinaryHallBlock.Kind.RAKE_STEP||kind==OrdinaryHallBlock.Kind.RAKE_FOOT;
+                // Its half treads are of the same block (0.4.841), and no rails.
+                var kind=s.getValue(OrdinaryHallBlock.KIND);if(kind==OrdinaryHallBlock.Kind.BOARD_STEP||kind==OrdinaryHallBlock.Kind.WORN_STEP)continue;rails++;
+                boolean carries=kind==OrdinaryHallBlock.Kind.BOARD_RAKE_STEP||kind==OrdinaryHallBlock.Kind.BOARD_RAKE_FOOT;
                 var under=l.getBlockState(at.below());
                 h.assertTrue(carries||under.isFaceSturdy(l,at.below(),Direction.UP),"the rail at "+x+","+y+","+z+" ("+kind+") stands on something: "+under);
             }
             h.assertTrue(rails>=30,"the back stair has its rails: "+rails);
-            h.assertTrue(OrdinaryHallBlock.is(l.getBlockState(f.base.offset(3,0,-5)),OrdinaryHallBlock.Kind.RAKE_FOOT),"the first flight's rail starts at a newel on its first tread");
-            for(int n=2;n<=7;n++)h.assertTrue(OrdinaryHallBlock.is(l.getBlockState(f.base.offset(3,n/2,-4-n)),n%2==1?OrdinaryHallBlock.Kind.RAKE_STEP:OrdinaryHallBlock.Kind.RAKE),"the rail climbs on tread "+n);
+            h.assertTrue(OrdinaryHallBlock.is(l.getBlockState(f.base.offset(3,0,-5)),OrdinaryHallBlock.Kind.BOARD_RAKE_FOOT),"the first flight's rail starts at a newel on its first tread");
+            for(int n=2;n<=7;n++)h.assertTrue(OrdinaryHallBlock.is(l.getBlockState(f.base.offset(3,n/2,-4-n)),n%2==1?OrdinaryHallBlock.Kind.BOARD_RAKE_STEP:OrdinaryHallBlock.Kind.RAKE),"the rail climbs on tread "+n);
             h.assertTrue(OrdinaryHallBlock.is(l.getBlockState(f.base.offset(3,4,-12)),OrdinaryHallBlock.Kind.BALUSTRADE),"the rail runs level over the top tread");
             for(int y=0;y<=4;y++)for(int z=-5;z>=-12;z--)h.assertTrue(l.getBlockState(f.base.offset(2,y,z)).isAir(),"nothing hangs in the slot beside the flight at 2,"+y+","+z);
             h.succeed();});
@@ -188,6 +189,8 @@ public final class HallwayVariantsTests {
             .thenExecute(()->h.assertTrue(HallwayHazards.state(f.level,f.base).getBoolean("Plaster0Fallen")&&hit.getHealth()>=1&&hit.getHealth()<1.5F&&safe.getHealth()==20,"the fallen span gives a nonfatal hit and the recess protects the other reader: fallen "+HallwayHazards.state(f.level,f.base).getBoolean("Plaster0Fallen")+", age "+HallwayHazards.state(f.level,f.base).getInt("Plaster0")+", hit "+hit.getHealth()+", sheltered "+safe.getHealth()))
             .thenExecuteFor(90,()->{})
             .thenExecute(()->h.assertTrue(hit.getHealth()>=1&&f.level.getBlockState(f.base.offset(0,0,-8)).getCollisionShape(f.level,f.base.offset(0,0,-8)).isEmpty(),"it falls once and the remaining rubble does not obstruct a body"))
+            // 0.4.841: a whole smooth ceiling had stood over the heap that came down from it.
+            .thenExecute(()->{var torn=f.level.getBlockState(f.base.offset(0,3,-8));h.assertTrue(torn.getBlock() instanceof HallwayFittingBlock&&torn.getValue(HallwayFittingBlock.STAGE)==2,"the lath shows where it came down: "+torn);})
             .thenSucceed();
     }
     @AfterBatch(batch="hall_plaster_state") public static void plasterStateDone(ServerLevel l){close();}
