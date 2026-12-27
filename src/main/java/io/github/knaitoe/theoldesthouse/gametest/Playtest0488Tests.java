@@ -60,7 +60,9 @@ public final class Playtest0488Tests {
     @GameTest(template="empty",batch="notes488_lawn",timeoutTicks=2400)
     public static void nothingIsStrewnAcrossTheWayInFromTheDoor(GameTestHelper h){
         try(var f=new LiteraryTests.Fixture(h)){
-            var place=LabyrinthPlace.HOLY_RABBIT;var l=f.level(place);var lawn=f.base(place);
+            var place=LabyrinthPlace.HOLY_RABBIT;var l=f.level(place);
+            // Ground of its own: where the Rabbit's woods themselves had been built by another case, their floor grows enough for the clearing to count as covered.
+            var lawn=new net.minecraft.core.BlockPos(323000,80,57000);
             f.chunks.hold(l,new net.minecraft.world.phys.AABB(lawn.getX()-34,lawn.getY(),lawn.getZ()-220,lawn.getX()+106,lawn.getY()+1,lawn.getZ()+53));
             lay(l,lawn);ScenePolish.apply(l,lawn.offset(35,0,40),place);
             var heaps=strewn(l,lawn).stream().filter(p->p.getX()>=8&&p.getX()<=62&&p.getZ()>=-78&&p.getZ()<=-8).toList();
