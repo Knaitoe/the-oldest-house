@@ -34,7 +34,7 @@ public final class StaircaseHouseholdChores {
             // A reader who got up from the last lunch has no place laid: five places, and only the visitor's chair to sit in.
             var rooms=StaircaseHousehold.own(p).getCompound("Rooms").getCompound(kind.name());
             boolean unlaid=rooms.getString("Last").equals("failure");
-            if(unlaid){own.putBoolean("Unlaid",true);var l=p.serverLevel();l.setBlock(b.offset(PLACES[5]),StaircaseHouseholdRooms.prop(TABLE_PLAIN,Direction.NORTH),F);l.setBlock(b.offset(CHAIRS[5]),Blocks.AIR.defaultBlockState(),F);}
+            if(unlaid){own.putBoolean("Unlaid",true);var l=p.serverLevel();l.setBlock(b.offset(PLACES[5]),HouseholdScenery.thing(TABLE_PLAIN,Direction.NORTH),F);l.setBlock(b.offset(CHAIRS[5]),Blocks.AIR.defaultBlockState(),F);}
             StaircaseLeaks.progress(p,own);StaircaseLeaks.caption(p,StaircaseHouseholdTexts.arrive(kind,unlaid));
         }else StaircaseLeaks.caption(p,StaircaseHouseholdTexts.arrive(kind,false));
         // 0.4.371: the mood the House's read of the reader's home gives the room, a few seconds after its first line (HomeRead).
@@ -111,9 +111,7 @@ public final class StaircaseHouseholdChores {
     private static void driveTick(ServerPlayer p,BlockPos b,long elapsed){
         var own=StaircaseLeaks.progress(p);if(own.contains("Result"))return;int stage=own.getInt("Stage");long t=p.serverLevel().getGameTime()-own.getLong("StageAt");var l=p.serverLevel();
         boolean moving=stage!=2&&stage!=7&&stage!=6||stage==6&&t<40;
-        // The street going by: a lamp on each side passing from the bonnet to the boot.
-        int last=own.contains("LampZ")?own.getInt("LampZ"):99,lamp=moving?8-(int)(elapsed/2%17):99;
-        if(lamp!=last){for(int side:new int[]{-3,3}){if(last!=99)l.setBlock(b.offset(side,2,last),Blocks.AIR.defaultBlockState(),F);if(lamp!=99&&l.getBlockState(b.offset(side,2,lamp)).isAir())l.setBlock(b.offset(side,2,lamp),Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,13),F);}own.putInt("LampZ",lamp);}
+        if(moving&&elapsed%2==0){int step=own.getInt("Road");road(l,b,step);own.putInt("Road",step+1);}
         if(moving&&elapsed%30==0)p.playNotifySound(SoundEvents.MINECART_RIDING,SoundSource.AMBIENT,.12F,.45F);
         if(stage==0&&t>=100){stage(p,own,1,"Mara: \"Turn that down a minute.\"");p.playNotifySound(StaircaseLeakRegistry.RADIO.get(),SoundSource.AMBIENT,.5F,1);}
         else if(stage==1&&own.getBoolean("RadioOff")&&t>=80)stage(p,own,2,"At the lights. The windscreen has fogged up.");
@@ -126,12 +124,53 @@ public final class StaircaseHouseholdChores {
         }
         else if(stage==5&&t>=90){own.putBoolean("Wrong",true);stage(p,own,6,"You say yes, too soon.");}
         else if(stage==6){
-            if(t==40){StaircaseLeaks.caption(p,"A field gate. Mara reverses, carefully, and stops to look at the sheep. There's plenty of road.");
-                for(int i=0;i<3;i++){var sheep=net.minecraft.world.entity.EntityType.SHEEP.create(l);if(sheep==null)continue;sheep.moveTo(b.getX()-1.5+i*1.5,b.getY(),b.getZ()-6.5,i*60,0);sheep.setNoAi(true);StaircaseLeaks.virtual(sheep);l.addFreshEntity(sheep);}}
-            if(t>=160){for(var e:l.getEntitiesOfClass(net.minecraft.world.entity.animal.Sheep.class,StaircaseLeakRooms.bounds(b)))e.discard();stage(p,own,7,"Home. The engine ticks as it cools.");}
+            // The wrong turning and the way home from it are each a moment of dark; what stands outside the windows changes in it.
+            if(t==28||t==148)dark(p);
+            if(t==40){StaircaseLeaks.caption(p,"A field gate. Mara reverses, carefully, and stops to look at the sheep. There's plenty of road.");gate(l,b);
+                for(int i=0;i<3;i++){var sheep=net.minecraft.world.entity.EntityType.SHEEP.create(l);if(sheep==null)continue;sheep.moveTo(b.getX()-1+i*1.6,b.getY(),b.getZ()-7-i%2*1.2,i*60,0);sheep.setNoAi(true);StaircaseLeaks.virtual(sheep);l.addFreshEntity(sheep);}}
+            if(t>=160){for(var e:l.getEntitiesOfClass(net.minecraft.world.entity.animal.Sheep.class,StaircaseLeakRooms.bounds(b)))e.discard();home(l,b);stage(p,own,7,"Home. The engine ticks as it cools.");}
         }
-        else if(stage==7&&t==1&&!own.getBoolean("Wrong"))StaircaseLeaks.caption(p,"Home. The engine ticks as it cools.");
+        else if(stage==7&&!own.getBoolean("Wrong")){if(t==1)dark(p);else if(t==13){home(l,b);StaircaseLeaks.caption(p,"Home. The engine ticks as it cools.");}}
         StaircaseLeaks.progress(p,own);
+    }
+
+    // What goes by outside the car (0.4.848): a lamp on each side of the road and the white line in its middle, a block every second tick.
+    private static final String ROAD="HouseStaircaseRoad";
+    private static final int FAR=-19,LAMPS=17,LINES=4;
+    /** Where the nearest pair of lamps stands at this step of the road, counted from the front seats: they come up from the front and go by toward the back. */
+    public static int lampAt(int step){return step%LAMPS-LAMPS/2;}
+    private static void road(net.minecraft.server.level.ServerLevel l,BlockPos b,int step){
+        for(var d:l.getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class,StaircaseLeakRooms.bounds(b),e->e.getPersistentData().getBoolean(ROAD))){if(d.getZ()>b.getZ()+9)d.discard();else d.moveTo(d.getX(),d.getY(),d.getZ()+1);}
+        // The road is there from the first moment on; after that the next lamps and the next white line come up at its far end.
+        for(int z=step==0?9:FAR;z>=FAR;z--){
+            if(Math.floorMod(z-lampAt(step),LAMPS)==0){passing(l,b.offset(-8,1,z),HouseholdOutsideBlock.of(HouseholdOutsideBlock.Kind.LAMP_PASSING,Direction.EAST));passing(l,b.offset(5,1,z),HouseholdOutsideBlock.of(HouseholdOutsideBlock.Kind.LAMP_PASSING,Direction.WEST));}
+            if(Math.floorMod(z-step,LINES)==0)passing(l,b.offset(-3,0,z),HouseholdOutsideBlock.of(HouseholdOutsideBlock.Kind.ROAD_DASH,Direction.EAST));
+        }
+        for(int x:new int[]{-6,4}){if(step>0)l.setBlock(b.offset(x,2,lampAt(step-1)),Blocks.AIR.defaultBlockState(),F);l.setBlock(b.offset(x,2,lampAt(step)),HouseholdScenery.light(14),F);}
+    }
+    private static void passing(net.minecraft.server.level.ServerLevel l,BlockPos at,BlockState state){var d=display(l,state);if(d==null)return;d.getPersistentData().putBoolean(ROAD,true);d.moveTo(at.getX(),at.getY(),at.getZ());l.addFreshEntity(d);}
+    /** Twelve ticks until all is dark, and light again after it. */
+    private static void dark(ServerPlayer p){io.github.knaitoe.theoldesthouse.network.HousePackets.send(p,new io.github.knaitoe.theoldesthouse.network.HouseFadePayload(11,4,14));}
+    private static void leave(net.minecraft.server.level.ServerLevel l,BlockPos b){
+        for(var d:l.getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class,StaircaseLeakRooms.bounds(b),e->e.getPersistentData().getBoolean(ROAD)))d.discard();
+        for(int x:new int[]{-6,4})for(int z=-LAMPS/2;z<=LAMPS/2;z++)if(l.getBlockState(b.offset(x,2,z)).is(Blocks.LIGHT))l.setBlock(b.offset(x,2,z),Blocks.AIR.defaultBlockState(),F);
+    }
+    /** A track that ends at a field: the road stops at a hedge with a gate in it, and the car's own lamps shine on it. */
+    private static void gate(net.minecraft.server.level.ServerLevel l,BlockPos b){
+        var hedge=Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true);leave(l,b);
+        for(int x=-9;x<6;x++){
+            boolean way=x==0||x==1;for(int y=0;y<2;y++)l.setBlock(b.offset(x,y,-6),way?y==1?Blocks.AIR.defaultBlockState():HouseholdOutsideBlock.of(x==0?HouseholdOutsideBlock.Kind.FIELD_GATE_LEFT:HouseholdOutsideBlock.Kind.FIELD_GATE_RIGHT,Direction.SOUTH):hedge,F);
+            for(int z=FAR;z<11;z++)if(l.getBlockState(b.offset(x,-1,z)).is(HouseholdScenery.mat("road").getBlock()))l.setBlock(b.offset(x,-1,z),(z<-6||Math.abs(x)>2?Blocks.GRASS_BLOCK:Math.abs(x)==2?Blocks.DIRT_PATH:Blocks.COARSE_DIRT).defaultBlockState(),F);
+        }
+        l.setBlock(b.offset(0,1,-7),HouseholdScenery.light(9),F);
+    }
+    /** The household's own street, as it stands around the parked car on another evening; in the car nothing changes. */
+    private static void home(net.minecraft.server.level.ServerLevel l,BlockPos b){
+        var street=StaircaseLeakRooms.authored(StaircaseLeakRooms.Kind.CAR,new int[0]);leave(l,b);
+        for(int i=0;i<StaircaseLeakRooms.CELLS;i++){
+            var at=StaircaseLeakRooms.position(b,i);int x=at.getX()-b.getX(),y=at.getY()-b.getY(),z=at.getZ()-b.getZ();
+            if(Math.abs(x)<3&&y>-2&&y<3&&z>-4&&z<3)continue;var s=street.state(i);if(l.getBlockState(at)!=s)l.setBlock(at,s,F);
+        }
     }
 
     // ------------------------------------------------------------------------------------------------ Washing day
@@ -208,30 +247,29 @@ public final class StaircaseHouseholdChores {
     private static void laybyTick(ServerPlayer p,BlockPos b,long elapsed){
         var own=StaircaseLeaks.progress(p);if(own.contains("Result"))return;var l=p.serverLevel();boolean changed=false;
         if(elapsed%60==0)l.sendParticles(p,net.minecraft.core.particles.ParticleTypes.FALLING_WATER,true,p.getX(),p.getY()+4,p.getZ(),20,6,1,6,0);
-        // Tractors along the road: a body and a cab, moving the length of the lay-by. Each one looked at as it passes is counted.
+        // Tractors along the road, out of the drizzle at one end of it and into the drizzle at the other. Each one looked at as it passes is counted.
         if(!own.hasUUID("Tractor")&&elapsed>=100&&elapsed%240==100){
-            var body=display(l,Blocks.RED_CONCRETE.defaultBlockState(),2.4F,1.2F,1.3F);var cab=display(l,Blocks.GLASS.defaultBlockState(),1.1F,1.1F,1.1F);
-            if(body!=null&&cab!=null){body.moveTo(b.getX()-11,b.getY()+.3,b.getZ()-13.6);cab.moveTo(b.getX()-11.2,b.getY()+1.5,b.getZ()-13.5);l.addFreshEntity(body);l.addFreshEntity(cab);own.putUUID("Tractor",body.getUUID());own.putUUID("Cab",cab.getUUID());own.putInt("Seen",0);changed=true;
+            var tractor=display(l,HouseholdCarBlock.of(HouseholdCarBlock.Kind.TRACTOR,Direction.EAST));
+            if(tractor!=null){tractor.moveTo(b.getX()-13,b.getY(),b.getZ()-12);l.addFreshEntity(tractor);own.putUUID("Tractor",tractor.getUUID());own.putInt("Seen",0);changed=true;
                 p.playNotifySound(SoundEvents.MINECART_RIDING,SoundSource.AMBIENT,.3F,.4F);}
         }
         if(own.hasUUID("Tractor")){
-            var body=l.getEntity(own.getUUID("Tractor"));var cab=own.hasUUID("Cab")?l.getEntity(own.getUUID("Cab")):null;
-            if(body==null||body.getX()>b.getX()+11){if(body!=null)body.discard();if(cab!=null)cab.discard();own.remove("Tractor");own.remove("Cab");changed=true;}
-            else{body.moveTo(body.getX()+.18,body.getY(),body.getZ());if(cab!=null)cab.moveTo(cab.getX()+.18,cab.getY(),cab.getZ());
+            var tractor=l.getEntity(own.getUUID("Tractor"));
+            if(tractor==null||tractor.getX()>b.getX()+13){if(tractor!=null)tractor.discard();own.remove("Tractor");changed=true;}
+            else{tractor.moveTo(tractor.getX()+.18,tractor.getY(),tractor.getZ());
                 if(elapsed%20==0)p.playNotifySound(SoundEvents.MINECART_RIDING,SoundSource.AMBIENT,.2F,.4F);
-                if(!own.getBoolean("Counted")&&looking(p,body.position().add(1.2,.6,.6))){int seen=own.getInt("Seen")+1;own.putInt("Seen",seen);
+                if(!own.getBoolean("Counted")&&looking(p,tractor.position().add(.5,1,.5))){int seen=own.getInt("Seen")+1;own.putInt("Seen",seen);
                     if(seen>=10){int n=own.getInt("Tractors")+1;own.putInt("Tractors",n);own.putBoolean("Counted",true);StaircaseLeaks.caption(p,n==1?"One tractor.":n==2?"Two.":"Three tractors. You can tell Bell, when he wakes.");}changed=true;}
             }
             if(!own.hasUUID("Tractor"))own.remove("Counted");
         }
         if(changed)StaircaseLeaks.progress(p,own);
     }
-    static net.minecraft.world.entity.Display.BlockDisplay display(net.minecraft.server.level.ServerLevel l,BlockState state,float sx,float sy,float sz){
-        var d=net.minecraft.world.entity.EntityType.BLOCK_DISPLAY.create(l);if(d==null)return null;var tag=new CompoundTag();d.saveWithoutId(tag);tag.put("block_state",net.minecraft.nbt.NbtUtils.writeBlockState(state));
-        var t=new CompoundTag();t.put("left_rotation",floats(0,0,0,1));t.put("right_rotation",floats(0,0,0,1));t.put("translation",floats(0,0,0));t.put("scale",floats(sx,sy,sz));tag.put("transformation",t);tag.putInt("teleport_duration",2);
+    /** A piece that moves through the scene; it glides from each place it is put to the next. */
+    static net.minecraft.world.entity.Display.BlockDisplay display(net.minecraft.server.level.ServerLevel l,BlockState state){
+        var d=net.minecraft.world.entity.EntityType.BLOCK_DISPLAY.create(l);if(d==null)return null;var tag=new CompoundTag();d.saveWithoutId(tag);tag.put("block_state",net.minecraft.nbt.NbtUtils.writeBlockState(state));tag.putInt("teleport_duration",2);
         d.load(tag);StaircaseLeaks.virtual(d);return d;
     }
-    private static net.minecraft.nbt.ListTag floats(float... v){var list=new net.minecraft.nbt.ListTag();for(float f:v)list.add(net.minecraft.nbt.FloatTag.valueOf(f));return list;}
 
     // ------------------------------------------------------------------------------------------------ The last landing
     private static boolean landing(ServerPlayer p,BlockPos b,BlockPos at,BlockState state,CompoundTag own){
@@ -321,7 +359,7 @@ public final class StaircaseHouseholdChores {
             case BED_FOOT_BARE,BED_HEAD_BARE->{
                 if(!"older".equals(own.getString("Held"))){blocked(p,at,"The bed's stripped. The sheets for it are in the airing cupboard.");break;}
                 set(p,b.offset(BED_FOOT),BED_FOOT_MADE);set(p,b.offset(BED_HEAD),BED_HEAD_MADE);own.remove("Held");own.putBoolean("Holding",false);own.putBoolean("Made",true);
-                p.serverLevel().setBlock(b.offset(SOCK),StaircaseHouseholdRooms.prop(FLOOR_SOCK,Direction.NORTH),F);
+                p.serverLevel().setBlock(b.offset(SOCK),HouseholdScenery.thing(FLOOR_SOCK,Direction.NORTH),F);
                 cue(p,"Tucked in. Something falls out of the fitted sheet onto the floor.");
             }
             case FLOOR_SOCK->{
@@ -363,7 +401,7 @@ public final class StaircaseHouseholdChores {
         switch(k){
             case LAMP_STAND->{
                 if(own.getBoolean("LampAside")){cue(p,"The lamp, out of your light now.");break;}
-                p.serverLevel().setBlock(at,Blocks.AIR.defaultBlockState(),F);p.serverLevel().setBlock(b.offset(LAMP_ASIDE),StaircaseHouseholdRooms.prop(LAMP_STAND,Direction.SOUTH),F);own.putBoolean("LampAside",true);
+                p.serverLevel().setBlock(at,Blocks.AIR.defaultBlockState(),F);p.serverLevel().setBlock(b.offset(LAMP_ASIDE),HouseholdScenery.thing(LAMP_STAND,Direction.SOUTH),F);own.putBoolean("LampAside",true);
                 cue(p,"You move the lamp aside. The shadow goes off the work.");
             }
             case SEWING_BOX->{

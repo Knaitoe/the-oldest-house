@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "side": "the_oldest_house:block/household_house/slates",
+    "top": "the_oldest_house:block/household_house/slates_outer",
+    "bottom": "the_oldest_house:block/household_house/slates"
+  }
+}

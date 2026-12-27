@@ -141,7 +141,7 @@ public final class StaircaseLeakTests {
                 p[2].setCamera(p[0]);born[0]=now;s[0]=5;return;
             }
             if(s[0]==5&&now-born[0]>=2){h.assertTrue(p[2].getCamera()==p[2]&&p[2].position().distanceToSqr(source[0])<4,"even a directly attached spectator returns its camera to the stairs");
-                var base=StaircaseLeaks.activeBase(p[0]);p[0].moveTo(base.offset(-2,0,-4).getCenter());StaircaseLeakChores.interact(p[0],base.offset(-2,1,-5));StaircaseLeakChores.interact(p[0],base.offset(-2,0,-5));StaircaseLeakChores.interact(p[0],base.offset(-2,0,-5));StaircaseLeakChores.interact(p[0],base.offset(-2,0,-5));
+                var base=StaircaseLeaks.activeBase(p[0]);p[0].moveTo(base.offset(-2,0,-5).getCenter());StaircaseLeakChores.interact(p[0],base.offset(-2,1,-6));StaircaseLeakChores.interact(p[0],base.offset(-2,0,-6));StaircaseLeakChores.interact(p[0],base.offset(-2,0,-6));StaircaseLeakChores.interact(p[0],base.offset(-2,0,-6));
                 h.assertTrue(StaircaseLeaks.progress(p[0]).getBoolean("Waxed")&&!StaircaseLeaks.progress(p[1]).getBoolean("Waxed"),"repeated drawer interactions are personal and never leak to a peer");p[0].getInventory().clearContent();p[0].removeAllEffects();p[0].setHealth(3);p[0].getFoodData().setFoodLevel(1);p[0].setYRot(150);p[0].setXRot(-20);StaircaseLeaks.returnNow(p[0]);
                 h.assertTrue(!StaircaseLeaks.active(p[0])&&p[0].position().equals(source[0])&&p[0].getYRot()==37&&p[0].getXRot()==11,"early return restores the exact original pose");h.assertTrue(ItemStack.isSameItemSameComponents(kept[0],p[0].getInventory().getItem(2)),"the actual named, damaged and remembered axe retains its components: "+p[0].getInventory().getItem(2).getComponents()+" / "+kept[0].getComponents());h.assertTrue(p[0].getInventory().save(new ListTag()).equals(snapshot[0].getList("Inventory",Tag.TAG_COMPOUND)),"every saved inventory slot and native component is restored");h.assertTrue(p[0].getInventory().selected==snapshot[0].getInt("Selected"),"the actual selected hotbar slot survives");h.assertTrue(p[0].getHealth()==snapshot[0].getFloat("Health"),"health equals the actual entry snapshot: "+p[0].getHealth()+" / "+snapshot[0].getFloat("Health"));h.assertTrue(p[0].getFoodData().getFoodLevel()==snapshot[0].getCompound("Food").getInt("foodLevel"),"food equals the actual entry snapshot");h.assertTrue(p[0].hasEffect(MobEffects.DAMAGE_BOOST),"the actual strength effect survives");
                 h.assertTrue(!pet[0].isNoAi()&&CompanionOrders.order(pet[0])==CompanionOrders.Order.FOLLOW&&pet[0].getHealth()==13,"the same pet resumes its original order and health");
@@ -161,9 +161,9 @@ public final class StaircaseLeakTests {
                 var b=StaircaseLeaks.activeBase(p[0]);rooms.add(b);try{export(f.level,b,StaircaseLeakRooms.kind(indices[which[0]]));}catch(Exception ex){throw new RuntimeException(ex);}var inv=p[0].getInventory().save(new ListTag());
                 switch(indices[which[0]]){
                     case 0->{p[0].moveTo(b.offset(1,0,-3).getCenter());StaircaseLeakChores.interact(p[0],b.offset(3,1,-2));for(int i=0;i<3;i++){StaircaseLeakChores.interact(p[0],b.offset(i-2,1,-4));StaircaseLeakChores.interact(p[0],b.offset(i-2,2,-5));}StaircaseLeakChores.interact(p[0],b.offset(1,1,-4));StaircaseLeakChores.interact(p[0],b.offset(3,1,-4));h.assertTrue(StaircaseLeaks.progress(p[0]).getInt("Cups")==3,"three native cups dry and hang before the plate goes under the pot");}
-                    case 12->{p[0].moveTo(b.offset(-1,0,-4).getCenter());StaircaseLeakChores.interact(p[0],b.offset(-2,1,-4));for(var pair:new int[][]{{0,5},{1,8},{2,7},{3,6},{4,9}})for(int slot:pair)p[0].containerMenu.clicked(slot,0,ClickType.PICKUP,p[0]);h.assertTrue(StaircaseLeaks.progress(p[0]).getInt("Pairs")==5&&p[0].containerMenu.getSlot(10).getItem().is(StaircaseLeakRegistry.SOCKS.get(5).get()),"the native sock menu pairs five colors and leaves one unmatched");p[0].containerMenu.clicked(10,0,ClickType.QUICK_MOVE,p[0]);p[0].closeContainer();StaircaseLeakChores.interact(p[0],b.offset(-1,0,-6));h.assertTrue(p[0].containerMenu instanceof LecternMenu&&!p[0].containerMenu.clickMenuButton(p[0],3),"the trouser list is a native read-only page");p[0].closeContainer();p[0].moveTo(b.offset(1,0,-5).getCenter());StaircaseLeakChores.interact(p[0],b.offset(2,1,-6));}
+                    case 12->{p[0].moveTo(b.offset(-1,0,-4).getCenter());StaircaseLeakChores.interact(p[0],b.offset(-2,1,-5));for(var pair:new int[][]{{0,5},{1,8},{2,7},{3,6},{4,9}})for(int slot:pair)p[0].containerMenu.clicked(slot,0,ClickType.PICKUP,p[0]);h.assertTrue(StaircaseLeaks.progress(p[0]).getInt("Pairs")==5&&p[0].containerMenu.getSlot(10).getItem().is(StaircaseLeakRegistry.SOCKS.get(5).get()),"the native sock menu pairs five colors and leaves one unmatched");p[0].containerMenu.clicked(10,0,ClickType.QUICK_MOVE,p[0]);p[0].closeContainer();StaircaseLeakChores.interact(p[0],b.offset(-1,0,-6));h.assertTrue(p[0].containerMenu instanceof LecternMenu&&!p[0].containerMenu.clickMenuButton(p[0],3),"the trouser list is a native read-only page");p[0].closeContainer();p[0].moveTo(b.offset(1,0,-5).getCenter());StaircaseLeakChores.interact(p[0],b.offset(2,1,-6));}
                     case 6->{h.assertTrue(p[0].isPassenger(),"the car has a real native passenger seat");StaircaseLeakChores.interact(p[0],b.offset(0,1,-1));h.assertTrue(StaircaseLeaks.progress(p[0]).getBoolean("RadioOff"),"the car radio switches off through the real prop");}
-                    case 9->{p[0].moveTo(b.offset(-2,0,-4).getCenter());StaircaseLeakChores.interact(p[0],b.offset(-2,1,-5));for(int i=0;i<4;i++)StaircaseLeakChores.interact(p[0],b.offset(-2,0,-5));h.assertTrue(StaircaseLeaks.active(p[0])&&StaircaseLeaks.progress(p[0]).getBoolean("Waxed"),"the repair scene waits for the reader to choose the doorway");p[0].moveTo(b.offset(0,0,2).getCenter());StaircaseLeaks.guardTick(p[0]);}
+                    case 9->{p[0].moveTo(b.offset(-2,0,-5).getCenter());StaircaseLeakChores.interact(p[0],b.offset(-2,1,-6));for(int i=0;i<4;i++)StaircaseLeakChores.interact(p[0],b.offset(-2,0,-6));h.assertTrue(StaircaseLeaks.active(p[0])&&StaircaseLeaks.progress(p[0]).getBoolean("Waxed"),"the repair scene waits for the reader to choose the doorway");p[0].moveTo(b.offset(0,0,2).getCenter());StaircaseLeaks.guardTick(p[0]);}
                     case 32->{p[0].moveTo(b.offset(-1,0,-3).getCenter());for(int i=0;i<3;i++)h.assertTrue(f.level.getBlockState(b.offset(i-2,2,-5)).getValue(StaircaseLeakProps.KIND).name().startsWith("CUP_HUNG"),"the later kitchen retains the cups hung earlier");StaircaseLeakChores.interact(p[0],b.offset(-3,1,-4));StaircaseLeakChores.interact(p[0],b.offset(0,3,-3));h.assertTrue(f.level.getBlockState(b.offset(2,2,-4)).getValue(StaircaseLeakProps.KIND)==StaircaseLeakProps.Kind.SMALL_LIGHT,"the big light leaves the little light on");}
                 }
                 h.assertTrue(inv.equals(p[0].getInventory().save(new ListTag())),"native scene menus and virtual chores never transfer items");born[0]=now;s[0]=3;return;
@@ -432,7 +432,7 @@ public final class StaircaseLeakTests {
                 p[0].teleportTo(f.level,b.getX()+3.5,b.getY(),b.getZ()-8.5,90,0);StaircaseLeakChores.interact(p[0],b.offset(StaircaseHouseholdRooms.SANDWICH_AT));StaircaseLeakChores.interact(p[0],b.offset(StaircaseHouseholdRooms.SANDWICH_AT));
                 h.assertTrue(StaircaseLeaks.progress(p[0]).getBoolean("Folded"),"the wrapping folded into a small square");s[0]=14;return;}
             if(s[0]==14&&StaircaseLeaks.active(p[0])){var own=StaircaseLeaks.progress(p[0]);
-                if(own.hasUUID("Tractor")){var t=f.level.getEntity(own.getUUID("Tractor"));if(t!=null)aim(p[0],t.position().add(1.2,.6,.6));}
+                if(own.hasUUID("Tractor")){var t=f.level.getEntity(own.getUUID("Tractor"));if(t!=null)aim(p[0],t.position().add(.5,1,.5));}
                 if(own.getInt("Tractors")>=3){var b=StaircaseLeaks.activeBase(p[0]);p[0].teleportTo(f.level,b.getX()+3.5,b.getY(),b.getZ()-4.5,90,0);StaircaseLeakChores.interact(p[0],b.offset(StaircaseHouseholdRooms.SEAT_AT));s[0]=15;}return;}
             if(s[0]==15&&!StaircaseLeaks.active(p[0])){h.assertTrue(StaircaseHousehold.own(p[0]).getCompound("Rooms").getCompound("LAYBY").getBoolean("Success"),"three tractors counted and back in the car without the horn");
                 h.assertTrue(StaircaseHousehold.rooms(p[0])==3,"three of the household's rooms");
@@ -451,6 +451,96 @@ public final class StaircaseLeakTests {
                 h.assertTrue(!StaircaseHousehold.landingAllowed(p[0]),"its landing does not open again");s[0]=99;}
         });
     }
+    // ------------------------------------------------------------------------------------------------ 0.4.848, the rooms built anew
+    @AfterBatch(batch="household_road") public static void cleanRoad(ServerLevel l){cleanup();}
+    @AfterBatch(batch="household_look") public static void cleanLook(ServerLevel l){cleanup();}
+    @AfterBatch(batch="household_ends") public static void cleanEnds(ServerLevel l){cleanup();}
+    private static List<net.minecraft.world.entity.Display.BlockDisplay> passing(ServerLevel l,BlockPos b,HouseholdOutsideBlock.Kind kind){
+        return l.getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class,StaircaseLeakRooms.bounds(b),d->{var tag=d.saveWithoutId(new CompoundTag());return NbtUtils.readBlockState(l.holderLookup(net.minecraft.core.registries.Registries.BLOCK),tag.getCompound("block_state")).equals(HouseholdOutsideBlock.of(kind,Direction.from2DDataValue(d.getX()<b.getX()?3:1)));});
+    }
+    /** One reader answers from the map and is driven home; the other says nothing and sees the field gate first. Outside, the road passes from the front to the back. */
+    @GameTest(template="empty",batch="household_road",timeoutTicks=2400)
+    public static void theRoadGoesByFromTheFrontToTheBackAndBothWaysLeadHomeToTheStreet(GameTestHelper h){
+        ServerPlayer[] p=new ServerPlayer[2];BlockPos[] door={null},base=new BlockPos[2];long[] born={0};Map<UUID,Double> seen=new HashMap<>();int[] passed={0,0,0},gate={0},moved={0};int[] light={99,99};
+        var street=StaircaseLeakRooms.authored(StaircaseLeakRooms.Kind.CAR,new int[0]);
+        run(h,672000,2300,(f,s)->{
+            long now=f.level.getGameTime();
+            if(s[0]==0){door[0]=StaircaseHousehold.doorAt(f.origin,paper(f));f.chunks.hold(f.level,new AABB(door[0]).inflate(8));for(int i=0;i<2;i++){p[i]=f.player(h,"road_"+i);read(f,p[i],2);}born[0]=now;s[0]=1;return;}
+            if(s[0]==1&&now-born[0]>=22){for(var reader:p)throughDoor(f,reader,door[0]);s[0]=2;return;}
+            if(s[0]==2){if(!StaircaseLeaks.active(p[0])||!StaircaseLeaks.active(p[1]))return;for(int i=0;i<2;i++)base[i]=StaircaseLeaks.activeBase(p[i]);s[0]=3;return;}
+            if(s[0]!=3)return;
+            for(int i=0;i<2;i++){
+                h.assertTrue(StaircaseLeaks.active(p[i]),"both are still in the car");var b=base[i];var own=StaircaseLeaks.progress(p[i]);int stage=own.getInt("Stage");
+                var lamps=passing(f.level,b,HouseholdOutsideBlock.Kind.LAMP_PASSING);
+                for(var lamp:lamps){var before=seen.put(lamp.getUUID(),lamp.getZ());
+                    if(before!=null){h.assertTrue(lamp.getZ()>=before,"a street lamp comes from the front and goes by toward the back: "+before+" to "+lamp.getZ());if(lamp.getZ()>before)moved[0]++;if(before<b.getZ()&&lamp.getZ()>=b.getZ())passed[i]++;}}
+                // The light falls into the car from where a lamp stands.
+                for(int z=-10;z<=10;z++)if(stage<6&&f.level.getBlockState(b.offset(4,2,z)).is(Blocks.LIGHT)){int at=z+b.getZ();h.assertTrue(lamps.stream().anyMatch(lamp->Math.abs(lamp.getZ()-at)<.01),"the light that falls into the car stands under a lamp");}
+                if(stage==1&&!own.getBoolean("RadioOff"))StaircaseLeakChores.interact(p[i],b.offset(StaircaseHouseholdRooms.RADIO_AT));
+                if(stage==2&&!own.getBoolean("Wiped"))StaircaseLeakChores.interact(p[i],b.offset(StaircaseHouseholdRooms.WINDSCREEN));
+                if(stage==5&&i==0){StaircaseLeakChores.interact(p[0],b.offset(StaircaseHouseholdRooms.MAP));born[0]=now;}
+                if(stage==6&&now-own.getLong("StageAt")==60){
+                    h.assertTrue(i==1&&f.level.getBlockState(b.offset(0,0,-6)).equals(HouseholdOutsideBlock.of(HouseholdOutsideBlock.Kind.FIELD_GATE_LEFT,Direction.SOUTH))&&f.level.getBlockState(b.offset(1,0,-6)).equals(HouseholdOutsideBlock.of(HouseholdOutsideBlock.Kind.FIELD_GATE_RIGHT,Direction.SOUTH)),"the wrong turning ends at a field gate");
+                    var sheep=f.level.getEntitiesOfClass(net.minecraft.world.entity.animal.Sheep.class,StaircaseLeakRooms.bounds(b));h.assertTrue(sheep.size()==3&&sheep.stream().allMatch(e->e.getZ()<b.getZ()-6)&&lamps.isEmpty(),"three sheep stand behind it, and no street lamp");gate[0]++;
+                }
+                if(stage==7&&now-own.getLong("StageAt")==20&&passed[2]<=i){
+                    int other=0;for(int cell=0;cell<StaircaseLeakRooms.CELLS;cell++){var at=StaircaseLeakRooms.position(b,cell).subtract(b);if(Math.abs(at.getX())<3&&at.getY()>-2&&at.getY()<3&&at.getZ()>-4&&at.getZ()<3)continue;if(!f.level.getBlockState(b.offset(at)).equals(street.state(cell)))other++;}
+                    h.assertTrue(other==0&&lamps.isEmpty()&&f.level.getEntitiesOfClass(net.minecraft.world.entity.animal.Sheep.class,StaircaseLeakRooms.bounds(b)).isEmpty(),"home is the household's own street: "+other+" cells of it are something else");
+                    h.assertTrue(f.level.getBlockState(b.offset(StaircaseHouseholdRooms.WINDSCREEN)).getValue(StaircaseLeakProps.KIND)==StaircaseLeakProps.Kind.WINDSCREEN_WIPED,"and in the car everything is as the reader left it");light[i]=0;
+                }
+            }
+            if(light[0]==0&&light[1]==0){h.assertTrue(passed[0]>5&&passed[1]>5&&moved[0]>100&&gate[0]==1,"lamps went by both cars: "+passed[0]+" and "+passed[1]+", moved "+moved[0]+", gates "+gate[0]);for(var reader:p)StaircaseLeaks.returnNow(reader);s[0]=99;}
+        });
+    }
+    /** A room is saved as it was when it was allotted. One an older version allotted is laid as the rooms look now, before its reader comes. */
+    @GameTest(template="empty",batch="household_look",timeoutTicks=2400)
+    public static void aRoomAllottedByAnOlderVersionIsLaidAnewBeforeTheNextVisit(GameTestHelper h){
+        ServerPlayer[] p={null};long[] born={0};net.minecraft.world.entity.Display.BlockDisplay[] gone={null};
+        run(h,674000,(f,s)->{
+            long now=f.level.getGameTime();var key="0";
+            if(s[0]==0){p[0]=f.player(h,"older_room");read(f,p[0],9);born[0]=now;s[0]=1;return;}
+            if(s[0]==1&&now-born[0]>=22){p[0].closeContainer();s[0]=2;return;}
+            if(s[0]==2){var saved=f.data().stateEntry(StaircaseLeaks.ROOMS,key);if(!saved.getBoolean("Ready"))return;
+                // The offer lapses; what is saved of the room is then put back to what an older version would have left: another look, and no number for it.
+                p[0].moveTo(p[0].position().add(.3,0,0));s[0]=3;born[0]=now;return;}
+            if(s[0]==3&&now-born[0]>=3){h.assertTrue(!StaircaseLeaks.offered(p[0])&&!StaircaseLeaks.active(p[0]),"the reader stays on the stair");
+                var saved=f.data().stateEntry(StaircaseLeaks.ROOMS,key);saved.put("Template",StaircaseLeakRooms.authored(StaircaseLeakRooms.Kind.LANDING,new int[0]).save());saved.remove("Look");saved.putBoolean("Dirty",true);saved.remove("Ready");saved.putInt("Cursor",0);
+                // Something that had driven by stands where the tractors drive out of the scene, a step beyond its end.
+                var end=StaircaseLeakRooms.base(f.origin,0);gone[0]=EntityType.BLOCK_DISPLAY.create(f.level);gone[0].moveTo(end.getX()+13.1,end.getY(),end.getZ()-12);StaircaseLeaks.virtual(gone[0]);f.level.addFreshEntity(gone[0]);
+                f.data().setStateEntry(StaircaseLeaks.ROOMS,key,saved);StaircaseLeaks.clearForServer(p[0].server);read(f,p[0],9);born[0]=now;s[0]=4;return;}
+            if(s[0]==4&&now-born[0]>=22){p[0].closeContainer();s[0]=5;return;}
+            if(s[0]==5&&StaircaseLeaks.active(p[0])){
+                var b=StaircaseLeaks.activeBase(p[0]);var now848=StaircaseLeakRooms.authored(StaircaseLeakRooms.Kind.REPAIR,new int[0]);int other=0;
+                for(int cell=0;cell<StaircaseLeakRooms.CELLS;cell++)if(!f.level.getBlockState(StaircaseLeakRooms.position(b,cell)).equals(now848.state(cell)))other++;
+                h.assertTrue(other==0,"the front room stands as it is built now: "+other+" of its cells are still the older version's");h.assertTrue(gone[0].isRemoved(),"what had driven out of the scene is taken away with the rest");StaircaseLeaks.returnNow(p[0]);s[0]=99;}
+        });
+    }
+    /** From inside a scene nothing can be seen of what lies beyond it, and wherever its reader can stand there is light to see by. */
+    @GameTest(template="empty",batch="household_ends",timeoutTicks=2400)
+    public static void everySceneIsClosedInAndLitWhereItsReaderCanStand(GameTestHelper h){
+        var wrong=new ArrayList<String>();int[] kind={0};long[] born={0};
+        run(h,676000,2300,(f,s)->{
+            long now=f.level.getGameTime();var b=StaircaseLeakRooms.base(f.origin,0);var all=StaircaseLeakRooms.Kind.values();
+            if(s[0]==0){var made=StaircaseLeakRooms.authored(all[kind[0]],new int[0]);for(int cell=0;cell<StaircaseLeakRooms.CELLS;cell++)f.put(f.level,StaircaseLeakRooms.position(b,cell),made.state(cell));born[0]=now;s[0]=1;return;}
+            if(s[0]!=1||now-born[0]<60)return;
+            var look=all[kind[0]];var own=StaircaseLeakRooms.bounds(b);var from=BlockPos.containing(StaircaseLeakRooms.spawn(b,look)).above();
+            var seen=new HashMap<BlockPos,BlockPos>();var next=new ArrayDeque<BlockPos>();seen.put(from,from);next.add(from);var open=new ArrayList<BlockPos>();
+            while(!next.isEmpty()){var at=next.poll();for(var side:Direction.values()){var to=at.relative(side);if(shut(f.level,at,side))continue;if(!own.contains(Vec3.atCenterOf(to))){open.add(at);continue;}if(!shut(f.level,to,side.getOpposite())&&!(f.level.getBlockState(to).getBlock() instanceof HouseholdTerraceBlock)&&seen.putIfAbsent(to,at)==null)next.add(to);}}
+            if(!open.isEmpty()){var way=new ArrayList<String>();for(var at=open.getFirst();!at.equals(from);at=seen.get(at))way.add(at.subtract(b).toShortString());wrong.add(look+" is open to what lies beyond it in "+open.size()+" cells, the nearest by way of "+way.reversed());}
+            var dark=new ArrayList<String>();int floor=0;
+            for(var at:BlockPos.betweenClosed(BlockPos.containing(own.getMinPosition()),BlockPos.containing(own.getMaxPosition()).offset(-1,-1,-1))){
+                if(at.getY()!=b.getY()||!StaircaseLeakRooms.inside(b,look,Vec3.atBottomCenterOf(at))||look==StaircaseLeakRooms.Kind.CAR||look==StaircaseLeakRooms.Kind.DRIVE)continue;
+                if(!f.level.getBlockState(at).getCollisionShape(f.level,at).isEmpty()||!f.level.getBlockState(at.above()).getCollisionShape(f.level,at.above()).isEmpty()||f.level.getBlockState(at.below()).getCollisionShape(f.level,at.below()).isEmpty())continue;
+                floor++;int bright=f.level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK,at);if(bright<(look==StaircaseLeakRooms.Kind.DAWN?4:6))dark.add(at.subtract(b).toShortString()+" has "+bright);
+            }
+            if(look==StaircaseLeakRooms.Kind.CAR||look==StaircaseLeakRooms.Kind.DRIVE){int bright=f.level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK,b.offset(1,1,0));if(bright<5)dark.add("the seat has "+bright);floor=30;}
+            if(!dark.isEmpty()||floor<15)wrong.add(look+" is dark in "+dark.size()+" of "+floor+" places, "+dark.subList(0,Math.min(5,dark.size())));
+            if(++kind[0]<all.length){s[0]=0;return;}
+            h.assertTrue(wrong.isEmpty(),String.join("; ",wrong));s[0]=99;
+        });
+    }
+    /** Whether this side of a block is closed from edge to edge, so that nobody looks through it: the back of a roof's stair is, its front is not. */
+    private static boolean shut(ServerLevel l,BlockPos at,Direction side){var state=l.getBlockState(at);return state.canOcclude()&&Block.isFaceFull(state.getOcclusionShape(l,at),side);}
     private static void export(ServerLevel l,BlockPos b,StaircaseLeakRooms.Kind kind)throws Exception{
         var file=new JsonObject();file.addProperty("name","staircase_leak_"+kind.name().toLowerCase(Locale.ROOT));var palette=new JsonArray();var blocks=new JsonArray();Map<net.minecraft.world.level.block.state.BlockState,Integer> ids=new LinkedHashMap<>();
         int half=kind==StaircaseLeakRooms.Kind.REPAIR?4:3;

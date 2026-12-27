@@ -1,0 +1,409 @@
+{
+  "variants": {
+    "facing=north,kind=base_doors": {
+      "model": "the_oldest_house:block/household_fittings/base_doors"
+    },
+    "facing=east,kind=base_doors": {
+      "model": "the_oldest_house:block/household_fittings/base_doors",
+      "y": 90
+    },
+    "facing=south,kind=base_doors": {
+      "model": "the_oldest_house:block/household_fittings/base_doors",
+      "y": 180
+    },
+    "facing=west,kind=base_doors": {
+      "model": "the_oldest_house:block/household_fittings/base_doors",
+      "y": 270
+    },
+    "facing=north,kind=base_drawers": {
+      "model": "the_oldest_house:block/household_fittings/base_drawers"
+    },
+    "facing=east,kind=base_drawers": {
+      "model": "the_oldest_house:block/household_fittings/base_drawers",
+      "y": 90
+    },
+    "facing=south,kind=base_drawers": {
+      "model": "the_oldest_house:block/household_fittings/base_drawers",
+      "y": 180
+    },
+    "facing=west,kind=base_drawers": {
+      "model": "the_oldest_house:block/household_fittings/base_drawers",
+      "y": 270
+    },
+    "facing=north,kind=base_sink": {
+      "model": "the_oldest_house:block/household_fittings/base_sink"
+    },
+    "facing=east,kind=base_sink": {
+      "model": "the_oldest_house:block/household_fittings/base_sink",
+      "y": 90
+    },
+    "facing=south,kind=base_sink": {
+      "model": "the_oldest_house:block/household_fittings/base_sink",
+      "y": 180
+    },
+    "facing=west,kind=base_sink": {
+      "model": "the_oldest_house:block/household_fittings/base_sink",
+      "y": 270
+    },
+    "facing=north,kind=base_back": {
+      "model": "the_oldest_house:block/household_fittings/base_back"
+    },
+    "facing=east,kind=base_back": {
+      "model": "the_oldest_house:block/household_fittings/base_back",
+      "y": 90
+    },
+    "facing=south,kind=base_back": {
+      "model": "the_oldest_house:block/household_fittings/base_back",
+      "y": 180
+    },
+    "facing=west,kind=base_back": {
+      "model": "the_oldest_house:block/household_fittings/base_back",
+      "y": 270
+    },
+    "facing=north,kind=cooker": {
+      "model": "the_oldest_house:block/household_fittings/cooker"
+    },
+    "facing=east,kind=cooker": {
+      "model": "the_oldest_house:block/household_fittings/cooker",
+      "y": 90
+    },
+    "facing=south,kind=cooker": {
+      "model": "the_oldest_house:block/household_fittings/cooker",
+      "y": 180
+    },
+    "facing=west,kind=cooker": {
+      "model": "the_oldest_house:block/household_fittings/cooker",
+      "y": 270
+    },
+    "facing=north,kind=larder_low": {
+      "model": "the_oldest_house:block/household_fittings/larder_low"
+    },
+    "facing=east,kind=larder_low": {
+      "model": "the_oldest_house:block/household_fittings/larder_low",
+      "y": 90
+    },
+    "facing=south,kind=larder_low": {
+      "model": "the_oldest_house:block/household_fittings/larder_low",
+      "y": 180
+    },
+    "facing=west,kind=larder_low": {
+      "model": "the_oldest_house:block/household_fittings/larder_low",
+      "y": 270
+    },
+    "facing=north,kind=larder_high": {
+      "model": "the_oldest_house:block/household_fittings/larder_high"
+    },
+    "facing=east,kind=larder_high": {
+      "model": "the_oldest_house:block/household_fittings/larder_high",
+      "y": 90
+    },
+    "facing=south,kind=larder_high": {
+      "model": "the_oldest_house:block/household_fittings/larder_high",
+      "y": 180
+    },
+    "facing=west,kind=larder_high": {
+      "model": "the_oldest_house:block/household_fittings/larder_high",
+      "y": 270
+    },
+    "facing=north,kind=table": {
+      "model": "the_oldest_house:block/household_fittings/table"
+    },
+    "facing=east,kind=table": {
+      "model": "the_oldest_house:block/household_fittings/table",
+      "y": 90
+    },
+    "facing=south,kind=table": {
+      "model": "the_oldest_house:block/household_fittings/table",
+      "y": 180
+    },
+    "facing=west,kind=table": {
+      "model": "the_oldest_house:block/household_fittings/table",
+      "y": 270
+    },
+    "facing=north,kind=shelf_plates": {
+      "model": "the_oldest_house:block/household_fittings/shelf_plates"
+    },
+    "facing=east,kind=shelf_plates": {
+      "model": "the_oldest_house:block/household_fittings/shelf_plates",
+      "y": 90
+    },
+    "facing=south,kind=shelf_plates": {
+      "model": "the_oldest_house:block/household_fittings/shelf_plates",
+      "y": 180
+    },
+    "facing=west,kind=shelf_plates": {
+      "model": "the_oldest_house:block/household_fittings/shelf_plates",
+      "y": 270
+    },
+    "facing=north,kind=shelf_jars": {
+      "model": "the_oldest_house:block/household_fittings/shelf_jars"
+    },
+    "facing=east,kind=shelf_jars": {
+      "model": "the_oldest_house:block/household_fittings/shelf_jars",
+      "y": 90
+    },
+    "facing=south,kind=shelf_jars": {
+      "model": "the_oldest_house:block/household_fittings/shelf_jars",
+      "y": 180
+    },
+    "facing=west,kind=shelf_jars": {
+      "model": "the_oldest_house:block/household_fittings/shelf_jars",
+      "y": 270
+    },
+    "facing=north,kind=shelf_books": {
+      "model": "the_oldest_house:block/household_fittings/shelf_books"
+    },
+    "facing=east,kind=shelf_books": {
+      "model": "the_oldest_house:block/household_fittings/shelf_books",
+      "y": 90
+    },
+    "facing=south,kind=shelf_books": {
+      "model": "the_oldest_house:block/household_fittings/shelf_books",
+      "y": 180
+    },
+    "facing=west,kind=shelf_books": {
+      "model": "the_oldest_house:block/household_fittings/shelf_books",
+      "y": 270
+    },
+    "facing=north,kind=caddies": {
+      "model": "the_oldest_house:block/household_fittings/caddies"
+    },
+    "facing=east,kind=caddies": {
+      "model": "the_oldest_house:block/household_fittings/caddies",
+      "y": 90
+    },
+    "facing=south,kind=caddies": {
+      "model": "the_oldest_house:block/household_fittings/caddies",
+      "y": 180
+    },
+    "facing=west,kind=caddies": {
+      "model": "the_oldest_house:block/household_fittings/caddies",
+      "y": 270
+    },
+    "facing=north,kind=linen_bin": {
+      "model": "the_oldest_house:block/household_fittings/linen_bin"
+    },
+    "facing=east,kind=linen_bin": {
+      "model": "the_oldest_house:block/household_fittings/linen_bin",
+      "y": 90
+    },
+    "facing=south,kind=linen_bin": {
+      "model": "the_oldest_house:block/household_fittings/linen_bin",
+      "y": 180
+    },
+    "facing=west,kind=linen_bin": {
+      "model": "the_oldest_house:block/household_fittings/linen_bin",
+      "y": 270
+    },
+    "facing=north,kind=hearth": {
+      "model": "the_oldest_house:block/household_fittings/hearth"
+    },
+    "facing=east,kind=hearth": {
+      "model": "the_oldest_house:block/household_fittings/hearth",
+      "y": 90
+    },
+    "facing=south,kind=hearth": {
+      "model": "the_oldest_house:block/household_fittings/hearth",
+      "y": 180
+    },
+    "facing=west,kind=hearth": {
+      "model": "the_oldest_house:block/household_fittings/hearth",
+      "y": 270
+    },
+    "facing=north,kind=hearth_lit": {
+      "model": "the_oldest_house:block/household_fittings/hearth_lit"
+    },
+    "facing=east,kind=hearth_lit": {
+      "model": "the_oldest_house:block/household_fittings/hearth_lit",
+      "y": 90
+    },
+    "facing=south,kind=hearth_lit": {
+      "model": "the_oldest_house:block/household_fittings/hearth_lit",
+      "y": 180
+    },
+    "facing=west,kind=hearth_lit": {
+      "model": "the_oldest_house:block/household_fittings/hearth_lit",
+      "y": 270
+    },
+    "facing=north,kind=coal_scuttle": {
+      "model": "the_oldest_house:block/household_fittings/coal_scuttle"
+    },
+    "facing=east,kind=coal_scuttle": {
+      "model": "the_oldest_house:block/household_fittings/coal_scuttle",
+      "y": 90
+    },
+    "facing=south,kind=coal_scuttle": {
+      "model": "the_oldest_house:block/household_fittings/coal_scuttle",
+      "y": 180
+    },
+    "facing=west,kind=coal_scuttle": {
+      "model": "the_oldest_house:block/household_fittings/coal_scuttle",
+      "y": 270
+    },
+    "facing=north,kind=frame_hills": {
+      "model": "the_oldest_house:block/household_fittings/frame_hills"
+    },
+    "facing=east,kind=frame_hills": {
+      "model": "the_oldest_house:block/household_fittings/frame_hills",
+      "y": 90
+    },
+    "facing=south,kind=frame_hills": {
+      "model": "the_oldest_house:block/household_fittings/frame_hills",
+      "y": 180
+    },
+    "facing=west,kind=frame_hills": {
+      "model": "the_oldest_house:block/household_fittings/frame_hills",
+      "y": 270
+    },
+    "facing=north,kind=frame_ship": {
+      "model": "the_oldest_house:block/household_fittings/frame_ship"
+    },
+    "facing=east,kind=frame_ship": {
+      "model": "the_oldest_house:block/household_fittings/frame_ship",
+      "y": 90
+    },
+    "facing=south,kind=frame_ship": {
+      "model": "the_oldest_house:block/household_fittings/frame_ship",
+      "y": 180
+    },
+    "facing=west,kind=frame_ship": {
+      "model": "the_oldest_house:block/household_fittings/frame_ship",
+      "y": 270
+    },
+    "facing=north,kind=sampler": {
+      "model": "the_oldest_house:block/household_fittings/sampler"
+    },
+    "facing=east,kind=sampler": {
+      "model": "the_oldest_house:block/household_fittings/sampler",
+      "y": 90
+    },
+    "facing=south,kind=sampler": {
+      "model": "the_oldest_house:block/household_fittings/sampler",
+      "y": 180
+    },
+    "facing=west,kind=sampler": {
+      "model": "the_oldest_house:block/household_fittings/sampler",
+      "y": 270
+    },
+    "facing=north,kind=wardrobe_low": {
+      "model": "the_oldest_house:block/household_fittings/wardrobe_low"
+    },
+    "facing=east,kind=wardrobe_low": {
+      "model": "the_oldest_house:block/household_fittings/wardrobe_low",
+      "y": 90
+    },
+    "facing=south,kind=wardrobe_low": {
+      "model": "the_oldest_house:block/household_fittings/wardrobe_low",
+      "y": 180
+    },
+    "facing=west,kind=wardrobe_low": {
+      "model": "the_oldest_house:block/household_fittings/wardrobe_low",
+      "y": 270
+    },
+    "facing=north,kind=wardrobe_high": {
+      "model": "the_oldest_house:block/household_fittings/wardrobe_high"
+    },
+    "facing=east,kind=wardrobe_high": {
+      "model": "the_oldest_house:block/household_fittings/wardrobe_high",
+      "y": 90
+    },
+    "facing=south,kind=wardrobe_high": {
+      "model": "the_oldest_house:block/household_fittings/wardrobe_high",
+      "y": 180
+    },
+    "facing=west,kind=wardrobe_high": {
+      "model": "the_oldest_house:block/household_fittings/wardrobe_high",
+      "y": 270
+    },
+    "facing=north,kind=coat_pegs": {
+      "model": "the_oldest_house:block/household_fittings/coat_pegs"
+    },
+    "facing=east,kind=coat_pegs": {
+      "model": "the_oldest_house:block/household_fittings/coat_pegs",
+      "y": 90
+    },
+    "facing=south,kind=coat_pegs": {
+      "model": "the_oldest_house:block/household_fittings/coat_pegs",
+      "y": 180
+    },
+    "facing=west,kind=coat_pegs": {
+      "model": "the_oldest_house:block/household_fittings/coat_pegs",
+      "y": 270
+    },
+    "facing=north,kind=plant_stand": {
+      "model": "the_oldest_house:block/household_fittings/plant_stand"
+    },
+    "facing=east,kind=plant_stand": {
+      "model": "the_oldest_house:block/household_fittings/plant_stand",
+      "y": 90
+    },
+    "facing=south,kind=plant_stand": {
+      "model": "the_oldest_house:block/household_fittings/plant_stand",
+      "y": 180
+    },
+    "facing=west,kind=plant_stand": {
+      "model": "the_oldest_house:block/household_fittings/plant_stand",
+      "y": 270
+    },
+    "facing=north,kind=glass_fallen": {
+      "model": "the_oldest_house:block/household_fittings/glass_fallen"
+    },
+    "facing=east,kind=glass_fallen": {
+      "model": "the_oldest_house:block/household_fittings/glass_fallen",
+      "y": 90
+    },
+    "facing=south,kind=glass_fallen": {
+      "model": "the_oldest_house:block/household_fittings/glass_fallen",
+      "y": 180
+    },
+    "facing=west,kind=glass_fallen": {
+      "model": "the_oldest_house:block/household_fittings/glass_fallen",
+      "y": 270
+    },
+    "facing=north,kind=hatch_left": {
+      "model": "the_oldest_house:block/household_fittings/hatch_left"
+    },
+    "facing=east,kind=hatch_left": {
+      "model": "the_oldest_house:block/household_fittings/hatch_left",
+      "y": 90
+    },
+    "facing=south,kind=hatch_left": {
+      "model": "the_oldest_house:block/household_fittings/hatch_left",
+      "y": 180
+    },
+    "facing=west,kind=hatch_left": {
+      "model": "the_oldest_house:block/household_fittings/hatch_left",
+      "y": 270
+    },
+    "facing=north,kind=hatch_middle": {
+      "model": "the_oldest_house:block/household_fittings/hatch_middle"
+    },
+    "facing=east,kind=hatch_middle": {
+      "model": "the_oldest_house:block/household_fittings/hatch_middle",
+      "y": 90
+    },
+    "facing=south,kind=hatch_middle": {
+      "model": "the_oldest_house:block/household_fittings/hatch_middle",
+      "y": 180
+    },
+    "facing=west,kind=hatch_middle": {
+      "model": "the_oldest_house:block/household_fittings/hatch_middle",
+      "y": 270
+    },
+    "facing=north,kind=hatch_right": {
+      "model": "the_oldest_house:block/household_fittings/hatch_right"
+    },
+    "facing=east,kind=hatch_right": {
+      "model": "the_oldest_house:block/household_fittings/hatch_right",
+      "y": 90
+    },
+    "facing=south,kind=hatch_right": {
+      "model": "the_oldest_house:block/household_fittings/hatch_right",
+      "y": 180
+    },
+    "facing=west,kind=hatch_right": {
+      "model": "the_oldest_house:block/household_fittings/hatch_right",
+      "y": 270
+    }
+  }
+}

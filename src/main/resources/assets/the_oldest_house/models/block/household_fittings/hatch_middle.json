@@ -1,0 +1,111 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "s": "the_oldest_house:block/household_fittings/hatch",
+    "particle": "the_oldest_house:block/household_fittings/hatch"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        13,
+        -1
+      ],
+      "to": [
+        16,
+        16,
+        17
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.5,
+            0.0,
+            12.5,
+            0.75
+          ],
+          "texture": "#s"
+        },
+        "south": {
+          "uv": [
+            8.5,
+            0.0,
+            12.5,
+            0.75
+          ],
+          "texture": "#s"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        13,
+        -1
+      ],
+      "to": [
+        16,
+        16,
+        17
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            3.5,
+            0.0,
+            7.5,
+            4.5
+          ],
+          "texture": "#s"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        15,
+        -1
+      ],
+      "to": [
+        16,
+        16,
+        0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8.5,
+            0.75,
+            12.5,
+            1.0
+          ],
+          "texture": "#s"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        15,
+        16
+      ],
+      "to": [
+        16,
+        16,
+        17
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8.5,
+            0.75,
+            12.5,
+            1.0
+          ],
+          "texture": "#s"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

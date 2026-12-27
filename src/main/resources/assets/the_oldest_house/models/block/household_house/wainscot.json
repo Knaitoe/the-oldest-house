@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "the_oldest_house:block/household_house/wainscot",
+    "end": "the_oldest_house:block/household_house/oak"
+  }
+}

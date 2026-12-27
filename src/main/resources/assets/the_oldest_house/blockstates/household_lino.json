@@ -1,0 +1,26 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/household_house/lino",
+        "weight": 24
+      },
+      {
+        "model": "the_oldest_house:block/household_house/lino_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/household_house/lino_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/household_house/lino_3",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/household_house/lino_4",
+        "weight": 1
+      }
+    ]
+  }
+}

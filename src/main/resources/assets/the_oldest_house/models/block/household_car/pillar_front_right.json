@@ -1,0 +1,60 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "s": "the_oldest_house:block/household_car/glass",
+    "particle": "the_oldest_house:block/household_car/glass"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        14
+      ],
+      "to": [
+        2,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            15.0,
+            0.0,
+            15.5,
+            4.0
+          ],
+          "texture": "#s"
+        },
+        "south": {
+          "uv": [
+            16.0,
+            0.0,
+            15.5,
+            4.0
+          ],
+          "texture": "#s"
+        },
+        "east": {
+          "uv": [
+            1.0,
+            4.0,
+            0.5,
+            8.0
+          ],
+          "texture": "#s"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            4.0,
+            0.5,
+            8.0
+          ],
+          "texture": "#s"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

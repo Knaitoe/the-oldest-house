@@ -1,0 +1,115 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "s": "the_oldest_house:block/household_car/roof",
+    "particle": "the_oldest_house:block/household_car/roof"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        1,
+        16
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#s"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        2,
+        0
+      ],
+      "to": [
+        16,
+        3,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            8.0,
+            4.0
+          ],
+          "texture": "#s"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        -1,
+        5
+      ],
+      "to": [
+        12,
+        0,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.0,
+            5.75,
+            5.0,
+            6.0
+          ],
+          "texture": "#s"
+        },
+        "south": {
+          "uv": [
+            3.0,
+            5.75,
+            5.0,
+            6.0
+          ],
+          "texture": "#s"
+        },
+        "east": {
+          "uv": [
+            14.25,
+            2.75,
+            15.75,
+            3.0
+          ],
+          "texture": "#s"
+        },
+        "west": {
+          "uv": [
+            14.25,
+            2.75,
+            15.75,
+            3.0
+          ],
+          "texture": "#s"
+        },
+        "down": {
+          "uv": [
+            13.25,
+            3.0,
+            15.25,
+            4.5
+          ],
+          "texture": "#s"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

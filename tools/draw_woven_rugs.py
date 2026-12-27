@@ -52,11 +52,12 @@ def stripes(colors, across=True):
     return lambda x, y: colors[(y if across else x) % len(colors)]
 
 
-def net(ground, line, knot, size=16):
-    """Diamonds, and a knot in the middle of each."""
-    half = size // 2
+def net(ground, line, knot, size=16, between=False):
+    """Diamonds, and a knot in the middle of each: in the middle of every block, or where four of them meet."""
+    half = size // 2; away = half if between else 0
 
     def at(x, y):
+        x, y = x + away, y + away
         u, v = abs(x % size - half + .5), abs(y % size - half + .5)
         return line if u + v == half else knot if u + v == 1 else ground
     return at
@@ -180,6 +181,13 @@ WEAVES = {
     'dream': dict(edge=solid('#4a4650'), ends=[row('ab', {'a': '#cfc6b4', 'b': '#6f6a78'}), plain('#4a4650')],
                   field=rags(('#8c7f8f', '#8c7f8f', '#a79a98', '#6f7487', '#6f7487', '#b9ad9c', '#8f6f74', '#8f6f74'), 'dream')),
     'trailer_bath': dict(edge=solid('#6f7440', '#8b9054'), field=drawn(('x..o', '.xx.', '.ox.', 'x..x'), {'.': '#ddd5be', 'x': '#cfc6ab', 'o': '#e8e2d0'})),
+    # The household's rooms off the great staircase (0.4.848): under the table on Sundays, by the beds, before the fire in the front room.
+    'lunch': dict(edge=solid('#1f2927', '#3d534d', '#cbbb93') + band(LEAVES, {'x': '#8c9c7a', 'o': '#bb6a5d', '.': '#3d534d'}) + solid('#cbbb93'),
+                  field=dotted('#4b635a', '#40574f', ((4, 4), (12, 12)), '#ab8a60')),
+    'rag': dict(edge=solid('#5d5a55'), ends=[row('ab', {'a': '#d9d0bb', 'b': '#7d776c'}), plain('#6b6761')],
+                field=rags(('#8c9db0', '#8c9db0', '#c9bfa8', '#b98078', '#b98078', '#d4cbb6', '#6f8197', '#6f8197', '#c9bfa8', '#c9bfa8', '#9a8f7c', '#b98078', '#8c9db0', '#8c9db0', '#d4cbb6', '#7e8a70'), 'rag')),
+    'hearth': dict(edge=solid('#2a1b18', '#6b382e', '#c4a066', '#6b382e') + band(('..x...x.', '.x.x.x.x'), {'x': '#a8764a', '.': '#5a2f28'}) + solid('#c4a066'),
+                   field=net('#7b4336', '#8a5241', '#cda872', between=True)),
     # The cloth on the awnings of Borrasca's six shops, striped from the wall to the street.
     'awning_diner': dict(edge=solid('#74241f'), field=stripes(('#a8352e',) * 4 + ('#e2d6b8',) * 4)),
     'awning_antiques': dict(edge=solid('#26391f'), field=stripes(('#3f5f3a',) * 4 + ('#cdc198',) * 4)),
@@ -240,7 +248,8 @@ def piece(sides):
 
 # The rugs a chair or a table on legs stands on, and the floors they lie on (WovenRugFloorBlock): there the rug's piece lies in the floor itself.
 UNDER = {'hotel_dining': 'minecraft:block/dark_oak_planks', 'hotel_music': f'{NS}block/stanley/lino', 'parlor': 'minecraft:block/dark_oak_planks',
-         'home_wheel': 'minecraft:block/oak_planks', 'zampano_study': 'minecraft:block/dark_oak_planks'}
+         'home_wheel': 'minecraft:block/oak_planks', 'zampano_study': 'minecraft:block/dark_oak_planks', 'lunch': f'{NS}block/household_house/dark_boards',
+         'rag': f'{NS}block/household_house/boards', 'hearth': f'{NS}block/household_house/boards'}
 
 
 def floor(sides):

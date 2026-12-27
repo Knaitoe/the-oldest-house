@@ -54,12 +54,17 @@ public final class StaircaseLeakProps extends Block {
     @Override protected VoxelShape getShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){var kept=SHAPES_0767.get(s);if(kept==null){kept=shapeBuilt0767(s);SHAPES_0767.put(s,kept);}return kept;}
     // 0.4.767: the shape of each state, built once and kept; it was built again on every call (docs/REVIEW_REPAIRS_0_4_767.md).
     private static final java.util.Map<BlockState,VoxelShape> SHAPES_0767=new java.util.concurrent.ConcurrentHashMap<>();
-    private VoxelShape shapeBuilt0767(BlockState s){var k=s.getValue(KIND);if(k.table())return box(0,0,0,16,13,16);return box(1,0,1,15,15,15);}
+    private VoxelShape shapeBuilt0767(BlockState s){var k=s.getValue(KIND);if(k.table())return box(0,0,0,16,13,16);var pane=pane(s);return pane!=null?pane:box(1,0,1,15,15,15);}
+    /** 0.4.848: the car's windscreen and Bell's window are panes in their frame, not blocks: null for everything else. They are drawn looking north. */
+    private static VoxelShape pane(BlockState s){var k=s.getValue(KIND);var side=s.getValue(BlockStateProperties.HORIZONTAL_FACING);
+        if(k==Kind.WINDSCREEN_FOGGED||k==Kind.WINDSCREEN_WIPED)return LakeLandingBlock.turned(box(0,0,15,16,16,16),side);
+        return k==Kind.BELL_WINDOW?LakeLandingBlock.turned(box(14,0,0,16,16,16),side):null;}
     @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){var k=s.getValue(KIND);
         if(k==Kind.DRAWER||k==Kind.DRAWER_OPEN)return box(1,0,1,15,16,15);
         if(k.table())return box(0,0,0,16,12,16);
         if(k.name().startsWith("BED_")||k.name().startsWith("SLEEPER_")||k==Kind.SETTEE_FEET)return box(0,0,0,16,9,16);
-        if(k.name().startsWith("AIRING_")||k==Kind.WINDSCREEN_FOGGED||k==Kind.WINDSCREEN_WIPED||k==Kind.BELL_WINDOW)return Shapes.block();
+        if(k.name().startsWith("AIRING_"))return Shapes.block();
+        if(pane(s)!=null)return getShape(s,l,p,c);
         if(k==Kind.CLOTHES_HORSE||k==Kind.CLOTHES_HORSE_SLEEVE)return box(1,0,6,15,14,10);
         if(k.name().startsWith("COAT_")||k.name().startsWith("SIDE_"))return box(0,0,0,16,11,16);
         if(k==Kind.SIDEBOARD_SHUT||k==Kind.SIDEBOARD_OPEN)return box(0,0,0,16,14,16);

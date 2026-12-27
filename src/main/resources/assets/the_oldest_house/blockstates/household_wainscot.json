@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/household_house/wainscot",
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/household_house/wainscot_1",
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/household_house/wainscot_2",
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/household_house/wainscot_3",
+        "weight": 1
+      }
+    ]
+  }
+}

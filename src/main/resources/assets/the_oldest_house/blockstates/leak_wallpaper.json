@@ -1,7 +1,13 @@
 {
   "variants": {
-    "": {
+    "course=middle": {
       "model": "the_oldest_house:block/leak_wallpaper"
+    },
+    "course=foot": {
+      "model": "the_oldest_house:block/household_house/paper_foot"
+    },
+    "course=head": {
+      "model": "the_oldest_house:block/household_house/paper_head"
     }
   }
 }

@@ -1,0 +1,53 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "sky": "the_oldest_house:block/household_house/overcast",
+    "particle": "#sky"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      },
+      "faces": {
+        "north": {
+          "texture": "#sky",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#sky",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#sky",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#sky",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#sky",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#sky",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

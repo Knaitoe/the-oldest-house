@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/household_house/slates",
+        "weight": 12
+      },
+      {
+        "model": "the_oldest_house:block/household_house/slates_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/household_house/slates_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/household_house/slates_3",
+        "weight": 1
+      }
+    ]
+  }
+}

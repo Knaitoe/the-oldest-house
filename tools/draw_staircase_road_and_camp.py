@@ -6,8 +6,8 @@ a splinter of iron, both drawn many times finer than the wall behind them. Here 
 pixel of the model, in the place and about the size and colors it had.
 
 The car: the seat with its bolsters, its head rest on two posts and the worn patch at its edge; the belt, fastened across an empty seat;
-the handbrake let down and pulled up; the windscreen fogged over, and with the patch a sleeve has cleared; the road map, folded open; the
-glass that Bell's sleeping head has fogged; the steering wheel. The camp: four enamel cups and five spoons (the four, and the one that
+the handbrake let down and pulled up; the passenger's windscreen misted over, and with the patch a sleeve has cleared; the road map, folded
+open; the driver's window that a sleeping head has misted, clear where it leaned; the steering wheel. The camp: four enamel cups and five spoons (the four, and the one that
 was in a coat), apart and counted; the lamp, out and burning low; the last candle, whole, and cut in half with the other half shut in the
 tin; three tins and the lids they ate from; the morning's list on a bag; the line with its socks; Bell's coat on the seat by the wall;
 the blanket roll; and the one segment of the orange that Ruth kept back.
@@ -18,6 +18,7 @@ the blanket roll; and the one segment of the orange that Ruth kept back.
 import math
 from PIL import Image
 from draw_cold_room_art import shade
+from draw_household_car import one
 from redrawn import Sheet, art, finish, flat, model, part, tone
 
 F = 'block/staircase_road/'
@@ -26,7 +27,7 @@ F = 'block/staircase_road/'
 class Things:
     """Pieces that share a sheet. A box is given a picture for each side it shows; the same picture goes on the sheet once."""
     def __init__(self, name, size):
-        self.sheet, self.keys, self.kinds = Sheet(F + name, size), {}, {}
+        self.sheet, self.keys, self.kinds, self.clear = Sheet(F + name, size), {}, {}, set()
 
     def key(self, im):
         k = (im.size, im.tobytes())
@@ -59,7 +60,8 @@ class Things:
                     for face in e['faces'].values():
                         face['neoforge_data'] = {'block_light': glow, 'sky_light': 0}
                 parts.append(e)
-            out[kind] = model(self.sheet, parts, particle=True, occlusion=False)
+            # What one looks through half and half says so itself: every other thing of leak_prop is there or not (its layer is the block's, in the code).
+            out[kind] = model(self.sheet, parts, particle=True, occlusion=False, render='translucent' if kind in self.clear else None)
         return out
 
 
@@ -176,30 +178,58 @@ def handbrake(t):
         t.box(k, [7.5, 2.5, 13], [8.5, 3.5, 13.5], stuff(STEEL_L), spin=spin)
 
 
-FOG, FOG_D = '#b7c4cd', '#7d8a94'
-# What a sleeve has cleared of the windscreen, row by row from the third: the first column that is clear, and the first that is not.
-WIPED = {3: (8, 12), 4: (6, 13), 5: (4, 14), 6: (3, 14), 7: (3, 13), 8: (2, 13), 9: (2, 12), 10: (3, 10), 11: (4, 8), 12: (5, 6), 13: (5, 6)}
+# Mist on glass, from the thinnest to the thickest: one color, and only how much of it lies there differs. A drop that has run down is brighter.
+MIST = {'1': ('#b7c4cd', 70), '2': ('#b7c4cd', 105), '3': ('#bac7cf', 140), '4': ('#bfcbd2', 170), 'o': ('#dce6ea', 170)}
+
+
+def misted(pane, rows, left, top):
+    """The pane of a window with mist on it. The window's own frame stays; its few pale strokes are gone, for they are what a clear pane shows."""
+    im = pane.copy(); rows = rows.split()
+    for y in range(im.height):
+        for x in range(im.width):
+            c = rows[y - top][x - left] if 0 <= y - top < len(rows) and 0 <= x - left < len(rows[0]) else None
+            if c is not None:
+                im.putpixel((x, y), shade(*MIST[c][:1], 0, MIST[c][1]) if c in MIST else (0, 0, 0, 0))
+    return im
 
 
 def windscreen(t):
-    """Mist that closes in from the corners of the glass: pale there, then pale and dim by turns, and toward the middle a gap in every fourth pixel."""
-    fogged = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-    for y in range(16):
-        for x in range(16):
-            out = math.hypot(x - 7.5, y - 7.5)
-            if out > 7.7 or (x + y) % 2:
-                put(fogged, FOG, (x, y))
-            elif out > 6 or y % 2 == 0:
-                put(fogged, FOG_D, (x, y))
-    wiped, clear = fogged.copy(), {(x, y) for y, (a, b) in WIPED.items() for x in range(a, b)}
-    for x, y in clear:
-        # The rim of the patch is misting again; under it the water has run down.
-        if y < 11 and (x + y) % 2 and not {(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)} <= clear:
-            put(wiped, FOG_D, (x, y))
-        else:
-            wiped.putpixel((x, y), (0, 0, 0, 0))
-    for k, im in (('windscreen_fogged', fogged), ('windscreen_wiped', wiped)):
-        t.box(k, [0, 0, 15.5], [16, 16, 15.5], north=im, south=im.transpose(Image.Transpose.FLIP_LEFT_RIGHT))
+    """The passenger's third of the car's windscreen (SCREEN_RIGHT of draw_household_car.py), from within: the mist closes in from the corners and
+    thins out toward the middle of the car, where the air comes up. Drops have run down it. Then a sleeve has gone over it once."""
+    fogged = """
+        122333333444444
+        112223333334444
+        111222220333444
+        011122220233344
+        011022220223334
+        001022220222034
+        001012222022033
+        001012222022o33
+        001101222022233
+        011101222o22233
+        011101222223334
+        111201222233344
+        11222o223333444
+        122222333334444"""
+    wiped = """
+        122333333444444
+        112223333334444
+        112233333333444
+        012310000133344
+        013100000013334
+        021000000001334
+        020000000001333
+        021000000011233
+        013100000111333
+        012321111203334
+        111230333303334
+        112221222232344
+        12222o233313444
+        2223333333o4444"""
+    (lo, hi, faces), = drawn = one('screen_right'); assert len(drawn) == 1 and lo[2] == hi[2]
+    for k, rows in (('windscreen_fogged', fogged), ('windscreen_wiped', wiped)):
+        im = misted(faces['south'], rows, 0, 1); t.clear.add(k)
+        t.box(k, lo, hi, south=im, north=im.transpose(Image.Transpose.FLIP_LEFT_RIGHT))
 
 
 def road_map(t):
@@ -219,24 +249,28 @@ def road_map(t):
 
 
 def bell_window(t):
-    """Dark glass, a slant of light across it, and the breath of whoever sleeps against it: a head, and the shoulder under it."""
-    im = art("""kkkkkkkkkkkkkkkk
-                kkkkkkkkkmkkkkgk
-                kkkkkkkmmmmkkgkk
-                kkkkkkmddddmkkkk
-                kkkkkmddddddmkgk
-                kkkkkmddddddmgkk
-                kkkkmmddddddmmkk
-                kkkmdmddddddmdmk
-                kkkmdmddddddmdmk
-                kkkkmmdddddmmmkk
-                kkkkkmdddddmkkkk
-                kkkkkkmdddmkkkkk
-                kgkkkkmdddmkkkkk
-                gkkmmmmdddmmmkkk
-                kkmddddddddddmkk
-                kmddddddddddddmk""", {'k': '#14181c', 'g': '#273038', 'm': '#5d6972', 'd': '#93a1aa'})
-    t.box('bell_window', [15, 0, 0], [16, 16, 16], stuff('#0e1113'), west=im, east=im.transpose(Image.Transpose.FLIP_LEFT_RIGHT))
+    """The driver's window (GLASS_LEFT of draw_household_car.py) misted by the breath of whoever slept against it: the glass is clear where a
+    head has leaned, and a shoulder under it."""
+    rows = """
+        112233333334444
+        112222333333444
+        011222111123344
+        011221000012334
+        011210000001334
+        001210000001333
+        001210000001233
+        001210000001233
+        001221000012233
+        011222100122333
+        011222100122333
+        112211000122234
+        112210000000134
+        122100000000013"""
+    t.clear.add('bell_window')
+    for lo, hi, faces in one('glass_left'):
+        if lo[0] == hi[0]:
+            west = misted(faces['west'], rows, 0, 0); faces = {'west': west, 'east': west.transpose(Image.Transpose.FLIP_LEFT_RIGHT)}
+        t.box('bell_window', lo, hi, **faces)
 
 
 def car_wheel(t):

@@ -24,14 +24,12 @@ def kinds():
     return [k.lower() for k in re.findall(r'[A-Z][A-Z_]+', re.sub(r'//[^\n]*', '', text[start:text.index(';', start)]).split('{', 1)[1])]
 
 def files():
-    """The states of the pieces and of the paper on the walls."""
+    """The states of the pieces. The paper on the walls is drawn by draw_household_house.py."""
     return {'blockstates/leak_prop.json': {'variants': {f'kind={kind},facing={facing}': {'model': f'{MOD}:block/leak/{kind}', 'y': turn}
-                                                        for kind in kinds() for facing, turn in TURNS.items()}},
-            'blockstates/leak_wallpaper.json': {'variants': {'': {'model': MOD+':block/leak_wallpaper'}}},
-            'models/block/leak_wallpaper.json': {'parent': 'minecraft:block/cube_all', 'textures': {'all': MOD+':block/leak_wallpaper'}}}
+                                                        for kind in kinds() for facing, turn in TURNS.items()}}}
 
 def names():
-    return {'block.the_oldest_house.leak_wallpaper': 'Faded Leaf Wallpaper', 'block.the_oldest_house.leak_prop': 'A Household Object',
+    return {'block.the_oldest_house.leak_prop': 'A Household Object',
             'entity.the_oldest_house.staircase_reader': 'Reader', 'item.the_oldest_house.leak_reading_sheet': 'A Loose Sheet',
             **{'item.the_oldest_house.leak_sock_'+sock: name+' Sock' for sock, name in SOCKS.items()}}
 

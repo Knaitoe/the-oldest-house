@@ -1,0 +1,315 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "glass_low_middle": "the_oldest_house:block/household_house/glass_low_middle",
+    "low_middle": "the_oldest_house:block/household_house/low_middle",
+    "paint": "the_oldest_house:block/household_house/paint",
+    "sill": "the_oldest_house:block/household_house/sill",
+    "stone": "the_oldest_house:block/household_house/stone",
+    "particle": "the_oldest_house:block/household_house/paint"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        4
+      ],
+      "to": [
+        16,
+        2,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "texture": "#low_middle"
+        },
+        "south": {
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "texture": "#low_middle"
+        },
+        "up": {
+          "uv": [
+            0,
+            4,
+            16,
+            12
+          ],
+          "texture": "#paint"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        1,
+        4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            15,
+            16,
+            16
+          ],
+          "texture": "#sill"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ],
+          "texture": "#sill"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        12
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "up": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
+          "texture": "#stone"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        15,
+        5
+      ],
+      "to": [
+        16,
+        16,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ],
+          "texture": "#low_middle"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ],
+          "texture": "#low_middle"
+        },
+        "down": {
+          "uv": [
+            0,
+            5,
+            16,
+            11
+          ],
+          "texture": "#paint"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        2,
+        5
+      ],
+      "to": [
+        16,
+        4,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            12,
+            16,
+            14
+          ],
+          "texture": "#low_middle"
+        },
+        "south": {
+          "uv": [
+            0,
+            12,
+            16,
+            14
+          ],
+          "texture": "#low_middle"
+        },
+        "up": {
+          "uv": [
+            0,
+            5,
+            16,
+            8
+          ],
+          "texture": "#paint"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        4,
+        6
+      ],
+      "to": [
+        0.5,
+        15,
+        7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            15.5,
+            1,
+            16.0,
+            12
+          ],
+          "texture": "#low_middle"
+        },
+        "south": {
+          "uv": [
+            0,
+            1,
+            0.5,
+            12
+          ],
+          "texture": "#low_middle"
+        },
+        "east": {
+          "uv": [
+            9,
+            1,
+            10,
+            12
+          ],
+          "texture": "#paint"
+        }
+      }
+    },
+    {
+      "from": [
+        15.5,
+        4,
+        6
+      ],
+      "to": [
+        16,
+        15,
+        7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            1,
+            0.5,
+            12
+          ],
+          "texture": "#low_middle"
+        },
+        "south": {
+          "uv": [
+            15.5,
+            1,
+            16.0,
+            12
+          ],
+          "texture": "#low_middle"
+        },
+        "west": {
+          "uv": [
+            6,
+            1,
+            7,
+            12
+          ],
+          "texture": "#paint"
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        4,
+        6.5
+      ],
+      "to": [
+        15.5,
+        15,
+        6.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.5,
+            1,
+            15.5,
+            12
+          ],
+          "texture": "#glass_low_middle"
+        },
+        "south": {
+          "uv": [
+            0.5,
+            1,
+            15.5,
+            12
+          ],
+          "texture": "#glass_low_middle"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

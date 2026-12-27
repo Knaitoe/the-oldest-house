@@ -1,0 +1,14 @@
+{
+ "authorization": "Owner, 23 December 2026: \"when you come across textures like this, where the quality is out of whack with the rest of the mod/minecraft, please revise them.\"",
+ "repainted": [
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/leak_wallpaper.png",
+   "review_04100_sha256": "a263d454c38b368590a9960d101f0f31ff95cb5f9f8a057e64e7e5aae3daa1f8",
+   "sha256": "fcc0d10a9a56d211066b708e3fa07076ae43b49e2e02fdde3a0c2ac22bffe8b0",
+   "size": [
+    16,
+    16
+   ]
+  }
+ ]
+}

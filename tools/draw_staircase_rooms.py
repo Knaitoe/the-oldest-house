@@ -159,41 +159,50 @@ def the_list():
 
 
 def radio():
-    """A table radio in a wooden case, its front to the south, its back board to the north with the slots its valves shine through: in one room it is seen from
-    the one side and in another from the other."""
-    case = '#7d5936'; lit, dark = tone(case, 24), tone(case, -28); base = '#4b3220'
-    front = art("""
-        lcCcCcwwwwwd
-        lCcCcCwwwwwd
-        lcCcCcwwwwwd
-        bbbbbbbbbbbb""", {'l': tone(case, 16), 'w': case, 'd': dark, 'b': base, 'c': '#3b2d27', 'C': '#4e3c33'})
-    back = art("""
-        eccccccccccf
-        ec.c.c.c.ccf
-        ec.c.c.c.ccf
-        fffffffffkff""", {'e': '#97794f', 'c': '#86693f', 'f': '#665035', 'k': '#231d1c'})
-    ink = {'g': '#e6eda6', 'h': '#f6f8cf', 'm': '#98a662', 'n': '#d2432f', 'x': '#43493a', 'y': '#4f563f', 'z': '#2f3329', 'v': '#6b372d'}
+    """The car's radio, on the console between the two seats, its front to the north: a black box in a bright rim, a strip of glass with the stations
+    and a needle, a black knob at either end, five buttons under it. Playing, the strip is lit from behind; what a reader hears comes out of the lid's slots."""
+    ink = {'H': '#eef1f0', 'C': '#c3cbce', 'S': '#7b858b', 'k': '#1d1f23', 'K': '#2b2e34', 'L': '#3f434b', 'w': '#d9dcd6', 'd': '#8f969a',
+           'g': '#c7e08c', 'G': '#e6f3b4', 't': '#54713c', 'n': '#d8452f', 'x': '#2a3329', 'y': '#3b4738', 'z': '#4a5746', 'v': '#7a3a2f'}
     s = sheet('radio', 32, {
-        'front': front, 'back': back, 'top': rim(wood(12, 5, case, 11), lit, tone(case, -12)), 'lid': rim(wood(10, 5, tone(case, 10), 12), tone(lit, 10), case), 'brow': plain(10, 1, lit),
-        'side': fill(rim(wood(5, 4, case, 13), lit, dark), 0, 3, 4, 3, base), 'end': plain(5, 1, tone(case, 6)), 'strip': rim(plain(1, 4, '#86693f'), '#97794f', '#665035'), 'ledge': plain(12, 1, '#97794f'),
-        'on': art("ghhg\nmgnm", ink), 'off': art("yxxy\nzxvz", ink), 'frame': plain(4, 1, '#4f3a24'), 'frameend': plain(1, 2, '#4f3a24'),
-        'knob': plain(1, 1, '#d9c9a0'), 'knobtop': plain(1, 1, '#efe4c4'), 'knobside': plain(1, 1, '#9c8c66'),
-        'works_on': art("""
-            aaaaaaaaaaaa
-            aaababbabaaa
-            aabbabbabbaa
-            aaaaaaaaaaaa""", {'a': '#c8702c', 'b': '#ffd27a'}),
-        'works_off': plain(12, 4, '#241c1a')})
+        'front': art("""
+            HCCCCCCCCCCS
+            CkkkkkkkkkkS
+            CkkkkkkkkkkS
+            CwdwdwdwdwdS
+            SSSSSSSSSSSS""", ink),
+        'on': art("""
+            GtGtGntG
+            gggggngg""", ink), 'off': art("""
+            yzyzyvzy
+            xxxxxvxx""", ink),
+        'top': art("""
+            HCCCCCCCCCCS
+            LKKKKKKKKKKk
+            LKkLkLkLkLKk
+            LKkLkLkLkLKk
+            LKkLkLkLkLKk
+            LKKKKKKKKKKk""", ink),
+        'side': (side := art("""
+            CLLLLL
+            CKKKKk
+            CKSKKk
+            CKKKKk
+            Skkkkk""", ink)), 'side_east': side.transpose(Image.Transpose.FLIP_LEFT_RIGHT),
+        'back': art("""
+            LLLLLLLLLLLL
+            LKkKkKkKKdKk
+            LKkKkKkKKSKk
+            LKkKkKkKKKKk
+            kkkkkkkkkkkk""", ink),
+        'knob': art("""
+            wK
+            Kk""", ink), 'rim': plain(2, 1, '#565b65'), 'low': plain(2, 1, '#17181b'), 'end': plain(1, 2, '#2b2e34')})
     for name, on in (('radio', True), ('radio_off', False)):
         t = Thing(s)
-        t.box(2, 0, 3, 14, 4, 8, up='top', south='front', east='side', west='side')
-        t.box(2, 0, 2.3, 14, 4, 3, only=('north',), north='works_on' if on else 'works_off', glow=12 if on else 0)
-        t.box(2, 0, 2, 14, 4, 3, up='ledge', north='back', east='strip', west='strip')
-        t.box(3, 4, 3, 13, 5, 8, up='lid', south='brow', north='brow', east='end', west='end')
-        t.box(9, 2, 8, 13, 4, 8.2, up='frame', down='frame', east='frameend', west='frameend')
-        t.box(9, 2, 8, 13, 4, 8.2, only=('south',), south='on' if on else 'off', glow=15 if on else 0)
-        for x in (9, 12):
-            t.box(x, 1, 8, x + 1, 2, 8.4, 'knobside', south='knob', up='knobtop', north=None)
+        t.box(2, 0, 2.4, 14, 5, 8.4, up='top', north='front', south='back', west='side', east='side_east')
+        t.box(4, 2, 2.3, 12, 4, 2.3, only=('north',), north='on' if on else 'off', glow=14 if on else 0)
+        for x in (2, 12):
+            t.box(x, 2, 2, x + 2, 4, 2.4, north='knob', up='rim', down='low', east='end', west='end')
         kind(name, t)
 
 

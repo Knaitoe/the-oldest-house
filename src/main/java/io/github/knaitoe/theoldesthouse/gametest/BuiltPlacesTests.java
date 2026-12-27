@@ -105,6 +105,8 @@ public final class BuiltPlacesTests {
         var server=h.getLevel().getServer();var sites=new ArrayDeque<Site>();var owner=new UUID(0,826);
         for(var room:HouseReadSites.Room.values())sites.add(new Site(room.name(),room.dimension()==HouseDimensions.OUTSIDE,b->HouseReadRooms.bounds(b,room),(l,b)->HouseReadRooms.build(l,b,room,owner)));
         sites.add(new Site("SILO",true,SiloRooms::bounds,SiloRooms::build));sites.add(new Site("BACKSEAT",true,BackseatRooms::bounds,BackseatRooms::build));sites.add(new Site("BORRASCA",true,BorrascaSites::bounds,BorrascaRooms::build));
+        // 0.4.848: the scenes off the great staircase are every reader's own as well; they are laid from a template, cell by cell (StaircaseLeakRooms).
+        for(var kind:StaircaseLeakRooms.Kind.values())sites.add(new Site("STAIR_"+kind,false,StaircaseLeakRooms::bounds,(l,b)->{var made=StaircaseLeakRooms.authored(kind,new int[0]);for(int i=0;i<StaircaseLeakRooms.CELLS;i++)l.setBlock(StaircaseLeakRooms.position(b,i),made.state(i),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);}));
         var only=Set.of(System.getProperty("the_oldest_house.builtPlaces","").split(","));if(!only.contains(""))sites.removeIf(site->!only.contains(site.name()));
         var wrong=new ArrayList<String>();var held=new LinkedHashSet<ChunkPos>();int[] at={0};
         h.onEachTick(()->{
@@ -434,6 +436,8 @@ public final class BuiltPlacesTests {
             Map.entry("BIKE_NIGHT",Set.of(AIR+": calder_",AIR+": dirt",NOTHING+": calder_coffin_lid",NOTHING+": calder_grave_turf_slab",NOTHING+": calder_stone_step",NOTHING+": calder_play/rungs",NOTHING+": calder_town/bleacher",AIRY+": calder_coffin_lid")),
             // Switched to a drain, the hallway has water running in along both its walls; and the ditch runs high as far as the culvert and thins out past it.
             Map.entry("DEAD_AIR",Set.of("runs out at its side")),Map.entry("DEER_ROAD",Set.of("runs out at its side")),
+            // The car's door stands open on its hinges, which are drawn four pixels inside the next cell.
+            Map.entry("STAIR_LAYBY",Set.of(AIRY+": household_car/door_open")),Map.entry("STAIR_REPAIR",Set.of(AIRY+": household_car/door_open")),
             // The door behind the wall opens on a room smaller than the door.
             Map.entry("CORNER_HOUSE",Set.of("in a doorway: smooth_quartz_slab")),
             // The linen closet is all shelves behind its door, and the folding room folds across its own.

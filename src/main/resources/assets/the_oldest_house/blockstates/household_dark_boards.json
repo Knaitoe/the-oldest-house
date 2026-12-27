@@ -1,0 +1,42 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/household_house/dark_boards",
+        "weight": 12
+      },
+      {
+        "model": "the_oldest_house:block/household_house/dark_boards_1",
+        "weight": 10
+      },
+      {
+        "model": "the_oldest_house:block/household_house/dark_boards_2",
+        "weight": 10
+      },
+      {
+        "model": "the_oldest_house:block/household_house/dark_boards_3",
+        "weight": 10
+      },
+      {
+        "model": "the_oldest_house:block/household_house/dark_boards_4",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/household_house/dark_boards_5",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/household_house/dark_boards_6",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/household_house/dark_boards_7",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/household_house/dark_boards_8",
+        "weight": 1
+      }
+    ]
+  }
+}

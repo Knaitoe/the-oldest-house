@@ -1,0 +1,179 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "s": "the_oldest_house:block/household_car/roof",
+    "particle": "the_oldest_house:block/household_car/roof"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        14
+      ],
+      "to": [
+        16,
+        1,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.5,
+            5.25,
+            7.5,
+            5.5
+          ],
+          "texture": "#s"
+        },
+        "down": {
+          "uv": [
+            3.5,
+            4.75,
+            7.5,
+            5.25
+          ],
+          "texture": "#s"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        14
+      ],
+      "to": [
+        16,
+        1,
+        15
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            5.5,
+            4.0,
+            5.75
+          ],
+          "texture": "#s"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        1,
+        15
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            5.5,
+            8.0,
+            5.75
+          ],
+          "texture": "#s"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        2,
+        15
+      ],
+      "to": [
+        16,
+        3,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            5.5,
+            12.0,
+            5.75
+          ],
+          "texture": "#s"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            5.5,
+            4.0,
+            5.75
+          ],
+          "texture": "#s"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        -1,
+        17
+      ],
+      "to": [
+        15,
+        0,
+        23
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            5.5,
+            15.5,
+            5.75
+          ],
+          "texture": "#s"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            5.5,
+            15.5,
+            5.75
+          ],
+          "texture": "#s"
+        },
+        "east": {
+          "uv": [
+            14.5,
+            2.5,
+            16.0,
+            2.75
+          ],
+          "texture": "#s"
+        },
+        "west": {
+          "uv": [
+            14.5,
+            2.5,
+            16.0,
+            2.75
+          ],
+          "texture": "#s"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            4.0,
+            3.5,
+            5.5
+          ],
+          "texture": "#s"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

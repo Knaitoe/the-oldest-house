@@ -1,0 +1,154 @@
+{
+  "variants": {
+    "facing=north,kind=dark_low_left": {
+      "model": "the_oldest_house:block/household_house/terrace_dark_low_left"
+    },
+    "facing=east,kind=dark_low_left": {
+      "model": "the_oldest_house:block/household_house/terrace_dark_low_left",
+      "y": 90
+    },
+    "facing=south,kind=dark_low_left": {
+      "model": "the_oldest_house:block/household_house/terrace_dark_low_left",
+      "y": 180
+    },
+    "facing=west,kind=dark_low_left": {
+      "model": "the_oldest_house:block/household_house/terrace_dark_low_left",
+      "y": 270
+    },
+    "facing=north,kind=dark_low_right": {
+      "model": "the_oldest_house:block/household_house/terrace_dark_low_right"
+    },
+    "facing=east,kind=dark_low_right": {
+      "model": "the_oldest_house:block/household_house/terrace_dark_low_right",
+      "y": 90
+    },
+    "facing=south,kind=dark_low_right": {
+      "model": "the_oldest_house:block/household_house/terrace_dark_low_right",
+      "y": 180
+    },
+    "facing=west,kind=dark_low_right": {
+      "model": "the_oldest_house:block/household_house/terrace_dark_low_right",
+      "y": 270
+    },
+    "facing=north,kind=dark_high_left": {
+      "model": "the_oldest_house:block/household_house/terrace_dark_high_left"
+    },
+    "facing=east,kind=dark_high_left": {
+      "model": "the_oldest_house:block/household_house/terrace_dark_high_left",
+      "y": 90
+    },
+    "facing=south,kind=dark_high_left": {
+      "model": "the_oldest_house:block/household_house/terrace_dark_high_left",
+      "y": 180
+    },
+    "facing=west,kind=dark_high_left": {
+      "model": "the_oldest_house:block/household_house/terrace_dark_high_left",
+      "y": 270
+    },
+    "facing=north,kind=dark_high_right": {
+      "model": "the_oldest_house:block/household_house/terrace_dark_high_right"
+    },
+    "facing=east,kind=dark_high_right": {
+      "model": "the_oldest_house:block/household_house/terrace_dark_high_right",
+      "y": 90
+    },
+    "facing=south,kind=dark_high_right": {
+      "model": "the_oldest_house:block/household_house/terrace_dark_high_right",
+      "y": 180
+    },
+    "facing=west,kind=dark_high_right": {
+      "model": "the_oldest_house:block/household_house/terrace_dark_high_right",
+      "y": 270
+    },
+    "facing=north,kind=lit_low_left": {
+      "model": "the_oldest_house:block/household_house/terrace_lit_low_left"
+    },
+    "facing=east,kind=lit_low_left": {
+      "model": "the_oldest_house:block/household_house/terrace_lit_low_left",
+      "y": 90
+    },
+    "facing=south,kind=lit_low_left": {
+      "model": "the_oldest_house:block/household_house/terrace_lit_low_left",
+      "y": 180
+    },
+    "facing=west,kind=lit_low_left": {
+      "model": "the_oldest_house:block/household_house/terrace_lit_low_left",
+      "y": 270
+    },
+    "facing=north,kind=lit_low_right": {
+      "model": "the_oldest_house:block/household_house/terrace_lit_low_right"
+    },
+    "facing=east,kind=lit_low_right": {
+      "model": "the_oldest_house:block/household_house/terrace_lit_low_right",
+      "y": 90
+    },
+    "facing=south,kind=lit_low_right": {
+      "model": "the_oldest_house:block/household_house/terrace_lit_low_right",
+      "y": 180
+    },
+    "facing=west,kind=lit_low_right": {
+      "model": "the_oldest_house:block/household_house/terrace_lit_low_right",
+      "y": 270
+    },
+    "facing=north,kind=lit_high_left": {
+      "model": "the_oldest_house:block/household_house/terrace_lit_high_left"
+    },
+    "facing=east,kind=lit_high_left": {
+      "model": "the_oldest_house:block/household_house/terrace_lit_high_left",
+      "y": 90
+    },
+    "facing=south,kind=lit_high_left": {
+      "model": "the_oldest_house:block/household_house/terrace_lit_high_left",
+      "y": 180
+    },
+    "facing=west,kind=lit_high_left": {
+      "model": "the_oldest_house:block/household_house/terrace_lit_high_left",
+      "y": 270
+    },
+    "facing=north,kind=lit_high_right": {
+      "model": "the_oldest_house:block/household_house/terrace_lit_high_right"
+    },
+    "facing=east,kind=lit_high_right": {
+      "model": "the_oldest_house:block/household_house/terrace_lit_high_right",
+      "y": 90
+    },
+    "facing=south,kind=lit_high_right": {
+      "model": "the_oldest_house:block/household_house/terrace_lit_high_right",
+      "y": 180
+    },
+    "facing=west,kind=lit_high_right": {
+      "model": "the_oldest_house:block/household_house/terrace_lit_high_right",
+      "y": 270
+    },
+    "facing=north,kind=door_low": {
+      "model": "the_oldest_house:block/household_house/terrace_door_low"
+    },
+    "facing=east,kind=door_low": {
+      "model": "the_oldest_house:block/household_house/terrace_door_low",
+      "y": 90
+    },
+    "facing=south,kind=door_low": {
+      "model": "the_oldest_house:block/household_house/terrace_door_low",
+      "y": 180
+    },
+    "facing=west,kind=door_low": {
+      "model": "the_oldest_house:block/household_house/terrace_door_low",
+      "y": 270
+    },
+    "facing=north,kind=door_high": {
+      "model": "the_oldest_house:block/household_house/terrace_door_high"
+    },
+    "facing=east,kind=door_high": {
+      "model": "the_oldest_house:block/household_house/terrace_door_high",
+      "y": 90
+    },
+    "facing=south,kind=door_high": {
+      "model": "the_oldest_house:block/household_house/terrace_door_high",
+      "y": 180
+    },
+    "facing=west,kind=door_high": {
+      "model": "the_oldest_house:block/household_house/terrace_door_high",
+      "y": 270
+    }
+  }
+}

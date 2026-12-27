@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/household_house/paving",
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/household_house/paving_1",
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/household_house/paving_2",
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/household_house/paving_3",
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/household_house/paving_4",
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/household_house/paving_5",
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/household_house/paving_6",
+        "weight": 1
+      }
+    ]
+  }
+}

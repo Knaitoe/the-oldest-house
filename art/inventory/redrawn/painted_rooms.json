@@ -47,15 +47,6 @@
    ]
   },
   {
-   "path": "src/main/resources/assets/the_oldest_house/textures/block/leak_wallpaper.png",
-   "review_04100_sha256": "a263d454c38b368590a9960d101f0f31ff95cb5f9f8a057e64e7e5aae3daa1f8",
-   "sha256": "977de8306627014e93f7bd5039ed34329e0fdefd23bcf2a29ca243f76d333187",
-   "size": [
-    16,
-    16
-   ]
-  },
-  {
    "path": "src/main/resources/assets/the_oldest_house/textures/block/mail_plaque.png",
    "review_04100_sha256": "3a8210ba8076ba15fa8cbc87ce7185f30e03bbe91b811c0fbc3f75d0ef222459",
    "sha256": "ea751e59261e7fef54efe2be2ed3017b082a179f4e79c2f8fa2b6a8165bbf3b1",

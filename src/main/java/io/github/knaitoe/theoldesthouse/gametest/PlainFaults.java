@@ -46,7 +46,12 @@ final class PlainFaults {
     private static final Map<String,Set<String>> STEPS=Map.ofEntries(
             Map.entry("BORRASCA",Set.of("stone_bricks")),Map.entry("ELK_LOT",Set.of("cobblestone")),Map.entry("BARN_WELL",Set.of("cobblestone")),Map.entry("WAY_OUT",Set.of("cobblestone")),
             Map.entry("ZAMPANO_COURTYARD",Set.of("stone_bricks")),Map.entry("HOTEL_GROUNDS",Set.of("stone_bricks")),Map.entry("THE_LIST",Set.of("list_slab")),Map.entry("THREE_VAULTS",Set.of("hall_stone_ashlar")),
+            // The dining room's own boards run on under its door, with a rug let into them a block behind it.
+            Map.entry("STAIR_DINING",Set.of("household_dark_boards")),
             Map.entry("SEANCE",Set.of("polished_andesite")),Map.entry("FLOORBOARDS",Set.of("brown_terracotta")),Map.entry("QUIET_SUNROOM",Set.of("terracotta")),Map.entry("PITT",Set.of("pitt_limestone")));
+
+    /** Nobody comes into these two by a door: whoever is taken there finds themselves in the passenger's seat of a car. */
+    private static final Set<String> SEATED=Set.of("STAIR_CAR","STAIR_DRIVE");
 
     /** Before a place's way on, at its last paper and its first, and before each of its doors: from the way in, nobody comes to what a story opens only later. */
     static List<BlockPos> elsewhere(BlockPos b,LabyrinthPlace place){
@@ -61,7 +66,7 @@ final class PlainFaults {
     static void rules(ServerLevel l,BlockPos b,String place,BoundingBox own,Set<ChunkPos> chunks,List<BlockPos> elsewhere,List<String> wrong){
         var from=new ArrayList<>(List.of(b.offset(0,0,1),b,b.offset(0,0,-1),b.offset(0,0,-2)));
         var walk=OnFoot.from(l,own,from.toArray(new BlockPos[0]));var found=new TreeMap<String,List<String>>();var meant=MEANT.getOrDefault(place,Set.of());
-        if(walk.reached().size()<4)wrong.add(place+": nobody gets into it from its door");
+        if(walk.reached().size()<4&&!SEATED.contains(place))wrong.add(place+": nobody gets into it from its door");
         stands(l,b,own,chunks,walk,found);beams(l,b,own,chunks,found);wool(l,b,own,chunks,found);holes(l,b,own,chunks,found);
         HallFaults.rules(l,b,place,own,chunks,wrong);
         if(!elsewhere.isEmpty()){from.addAll(elsewhere);walk=OnFoot.from(l,own,from.toArray(new BlockPos[0]));}

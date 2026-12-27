@@ -1,0 +1,6 @@
+{
+  "parent": "the_oldest_house:block/household_house/night",
+  "textures": {
+    "sky": "the_oldest_house:block/household_house/night_3"
+  }
+}

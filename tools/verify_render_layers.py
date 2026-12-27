@@ -80,7 +80,7 @@ def main():
         if (name, coded) in seen or not name.startswith('the_oldest_house:'): continue
         seen.add((name, coded))
         textures, elements, layer = model(name)
-        layer = coded or (layer or 'solid').split(':')[-1]
+        layer = (layer or coded or 'solid').split(':')[-1]
         if layer.startswith('translucent'): continue
         worst = (0, 0, '')
         for key, (u0, v0, u1, v1) in faces(textures, elements):

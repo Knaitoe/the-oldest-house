@@ -142,10 +142,16 @@ public final class StaircaseLeaks {
     private static int allocate(ServerPlayer p,int index,StaircaseLeakRooms.Kind kind,boolean test){
         // A household room is one room per reader, whichever of its sheets opened it; a leak is one room per sheet.
         var e=engine(p.server);var record=own(p);var slots=record.getCompound("Slots");String key=test?"test:"+index:kind.household()?kind.name():Integer.toString(index);
-        if(slots.contains(key))return slots.getInt(key);
+        int[] cups=test?new int[0]:record.getIntArray("KitchenCups");
+        if(slots.contains(key)){
+            // 0.4.848: a room an older version allotted is saved as it looked then; before its next visit it is laid as the rooms look now.
+            int given=slots.getInt(key);var saved=e.data.stateEntry(ROOMS,Integer.toString(given));
+            if(!saved.isEmpty()&&saved.getInt("Look")<StaircaseLeakRooms.LOOK)retemplate(e,given,StaircaseLeakRooms.authored(kind,cups));
+            return given;
+        }
         var meta=e.data.stateEntry(ROOMS,"meta");int slot=meta.getInt("Next");meta.putInt("Next",slot+1);e.data.setStateEntry(ROOMS,"meta",meta);
         var room=new CompoundTag();room.putUUID("Owner",p.getUUID());room.putInt("Index",index);room.putInt("Kind",kind.ordinal());room.putLong("Base",StaircaseLeakRooms.base(HouseSavedData.get(p.server).houseOrigin(),slot).asLong());room.putBoolean("Dirty",true);room.putInt("Cursor",0);room.put("Source",pose(p));
-        room.put("Template",StaircaseLeakRooms.authored(kind,test?new int[0]:record.getIntArray("KitchenCups")).save());e.data.setStateEntry(ROOMS,Integer.toString(slot),room);
+        room.put("Template",StaircaseLeakRooms.authored(kind,cups).save());room.putInt("Look",StaircaseLeakRooms.LOOK);e.data.setStateEntry(ROOMS,Integer.toString(slot),room);
         slots.putInt(key,slot);record.put("Slots",slots);save(p,record);request(e,slot);return slot;
     }
     private static Room request(Engine e,int slot){var old=e.work.get(slot);if(old!=null)return old;var level=e.server.getLevel(HouseDimensions.INTERIOR);var record=e.data.stateEntry(ROOMS,Integer.toString(slot));if(level==null||record.isEmpty()||e.unreadable.contains(slot))return null;
@@ -162,7 +168,7 @@ public final class StaircaseLeaks {
             var level=room.lease.level;var area=StaircaseLeakRooms.bounds(room.base);
             if(level.players().stream().anyMatch(p->area.contains(p.position())||area.contains(p.getCamera().position())))continue;
             // Only entities created inside this private scenery are removed; waiting pets remain on the tread.
-            level.getEntities((Entity)null,area,entity->entity.getPersistentData().getBoolean(VIRTUAL)).forEach(Entity::discard);
+            level.getEntities((Entity)null,area.inflate(3,0,0),entity->entity.getPersistentData().getBoolean(VIRTUAL)).forEach(Entity::discard);
             int cursor=Math.max(0,room.record.getInt("Cursor")),end=Math.min(StaircaseLeakRooms.CELLS,cursor+512);long deadline=System.nanoTime()+3_000_000;
             for(;cursor<end&&System.nanoTime()<deadline;cursor++){var at=StaircaseLeakRooms.position(room.base,cursor);var state=room.template.state(cursor);if(!level.getBlockState(at).equals(state))level.setBlock(at,state,Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);}
             room.record.putInt("Cursor",cursor);if(cursor==StaircaseLeakRooms.CELLS){room.record.putBoolean("Dirty",false);room.record.putBoolean("Ready",true);}
@@ -174,7 +180,7 @@ public final class StaircaseLeaks {
     /** A room whose authored template has changed is rebuilt from it before its next visit. */
     private static void retemplate(Engine e,int slot,StaircaseLeakRooms.Template template){
         var record=e.data.stateEntry(ROOMS,Integer.toString(slot));if(record.isEmpty())return;
-        record.put("Template",template.save());record.putBoolean("Dirty",true);record.remove("Ready");record.putInt("Cursor",0);e.data.setStateEntry(ROOMS,Integer.toString(slot),record);
+        record.put("Template",template.save());record.putInt("Look",StaircaseLeakRooms.LOOK);e.unreadable.remove(slot);record.putBoolean("Dirty",true);record.remove("Ready");record.putInt("Cursor",0);e.data.setStateEntry(ROOMS,Integer.toString(slot),record);
         var old=e.work.remove(slot);if(old!=null)old.close();
     }
     private static CompoundTag snapshot(ServerPlayer p){

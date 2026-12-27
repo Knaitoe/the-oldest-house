@@ -1,0 +1,161 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "s": "the_oldest_house:block/household_car/cabin",
+    "particle": "the_oldest_house:block/household_car/cabin"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        15.5
+      ],
+      "to": [
+        16,
+        4,
+        15.5
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            3.75,
+            5.25,
+            5.75,
+            5.75
+          ],
+          "texture": "#s"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        4
+      ],
+      "to": [
+        16,
+        3,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.0,
+            5.75,
+            4.0,
+            6.125
+          ],
+          "texture": "#s"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        3,
+        2
+      ],
+      "to": [
+        16,
+        9,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.75,
+            4.5,
+            5.75,
+            5.25
+          ],
+          "texture": "#s"
+        },
+        "up": {
+          "uv": [
+            13.5,
+            3.125,
+            15.5,
+            4.375
+          ],
+          "texture": "#s"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        9,
+        11
+      ],
+      "to": [
+        16,
+        21,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.75,
+            1.625,
+            12.75,
+            3.125
+          ],
+          "texture": "#s"
+        },
+        "south": {
+          "uv": [
+            12.75,
+            1.625,
+            14.75,
+            3.125
+          ],
+          "texture": "#s"
+        },
+        "west": {
+          "uv": [
+            14.375,
+            0.0,
+            14.875,
+            1.5
+          ],
+          "texture": "#s"
+        },
+        "up": {
+          "uv": [
+            5.75,
+            5.25,
+            7.75,
+            5.75
+          ],
+          "texture": "#s"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        15,
+        15
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            6.0,
+            2.0,
+            6.125
+          ],
+          "texture": "#s"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

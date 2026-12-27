@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """0.4.827: the walls, floors and fittings that were painted at 32 to 512 pixels to a block, drawn again at the game's sixteen.
 
-Mr. Harrigan's paper and carpet, the model home's papers, rug and television, the leaves' paper on the staircase, the institute's peeling
+Mr. Harrigan's paper and carpet, the model home's papers, rug and television, the institute's peeling
 paint, the nightclub's brick, boards, speaker and sign, the letter slot, the board at the outgoing mail and the great room's rug. Each keeps
 its name, its colors and its place (docs/TEXTURES_0_4_827.md).
 """
@@ -148,28 +148,6 @@ def model_home_static():
                 v = rnd.choice((62, 78, 96, 112, 128, 146, 160)) + band
                 im.putpixel((x, f * 16 + y), (v, v, min(255, v + 8), 255))
     return im
-
-
-def leak_wallpaper():
-    """Sage sprigs and small red flowers on a paper gone the color of cream, faded close to it."""
-    ink = {'.': '#e6d8b8', 'l': '#a3a981', 'd': '#878f68', 'r': '#b9695a', 'p': '#d3bd97'}
-    return grain(art("""
-        ...l........r...
-        ...l.l.....rpr..
-        .l.dl.......r...
-        ..ld........d...
-        ...d.l....l.d...
-        .l.dl......ld...
-        ..ld........d...
-        ...d............
-        ....r......l....
-        ...rpr.....l.l..
-        ....r....l.dl...
-        ....d.....ld....
-        ....d.l....d.l..
-        ....dl...l.dl...
-        ....d.....ld....
-        ...........d....""", ink), 827008, 1)
 
 
 def institute_paint(kind=''):
@@ -440,7 +418,7 @@ def rug(ink, rim, seed):
 
 def pictures():
     out = {'harrigan_wallpaper0490': harrigan_wallpaper(), 'harrigan_carpet0490': harrigan_carpet(), 'model_home_materials': model_home_materials(),
-           'model_home_static': model_home_static(), 'leak_wallpaper': leak_wallpaper(), 'institute_paint': institute_paint(),
+           'model_home_static': model_home_static(), 'institute_paint': institute_paint(),
            'institute_paint_peeling': institute_paint('_peeling'), 'institute_paint_cracked': institute_paint('_cracked'),
            'whale_mail_slot': whale_mail_slot(), 'mail_plaque': mail_plaque(), 'nightclub_floor': club_floor(), 'nightclub_wall': club_wall(),
            'nightclub_speaker': club_speaker(), 'nightclub_exit0490': club_exit()}
