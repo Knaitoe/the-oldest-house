@@ -154,9 +154,11 @@ def outputs():
       if f['texture'] in GLOWS:f['neoforge_data']={'block_light':15,'sky_light':15,'ambient_occlusion':False}
      if any(f['texture'] in GLOWS for f in e['faces'].values()):e['shade']=False
   # And what reaches well past its own block is lit alike all over. The game reckons the shade of a corner from the four blocks round it, and past those it only
-  # goes on with the sum: a mat two blocks wide lay there black at one end.
-  if any(min(e['from'])<-2.5 or max(e['to'])>18.5 for e in elements):
-   for e in elements:e['neoforge_data']=dict(e.get('neoforge_data',{}),ambient_occlusion=False)
+  # goes on with the sum: a mat two blocks wide lay there black at one end. Where only a piece or two stands up out of the block, as a tap does or the back of
+  # a chair, these are lit so by themselves: a whole sink had been brighter than the counter beside it for the sake of its tap.
+  past=[e for e in elements if min(e['from'])<-2.5 or max(e['to'])>18.5]
+  if len(past)*2>=len(elements) or any(min(e['from'])<-2.5 or max(e['to'][0],e['to'][2])>18.5 for e in past):past=elements
+  for e in past:e['neoforge_data']=dict(e.get('neoforge_data',{}),ambient_occlusion=False)
   # Only the pictures it shows: every model had named all of them.
   shown={f['texture'][1:] for e in elements for f in e['faces'].values()};named=dict(textures,**(extra or {}))
   data={'ambientocclusion':True,'textures':dict({k:v for k,v in named.items() if k in shown},particle=textures.get(name,textures['oak'])),'elements':elements}

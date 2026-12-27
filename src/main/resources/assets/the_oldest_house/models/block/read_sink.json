@@ -75,9 +75,6 @@
             16
           ]
         }
-      },
-      "neoforge_data": {
-        "ambient_occlusion": false
       }
     },
     {
@@ -146,9 +143,6 @@
             3
           ]
         }
-      },
-      "neoforge_data": {
-        "ambient_occlusion": false
       }
     },
     {
@@ -217,9 +211,6 @@
             3
           ]
         }
-      },
-      "neoforge_data": {
-        "ambient_occlusion": false
       }
     },
     {
@@ -288,9 +279,6 @@
             3
           ]
         }
-      },
-      "neoforge_data": {
-        "ambient_occlusion": false
       }
     },
     {
@@ -359,9 +347,6 @@
             3
           ]
         }
-      },
-      "neoforge_data": {
-        "ambient_occlusion": false
       }
     },
     {
@@ -430,9 +415,6 @@
             2.5
           ]
         }
-      },
-      "neoforge_data": {
-        "ambient_occlusion": false
       }
     },
     {
@@ -649,9 +631,6 @@
             5.5
           ]
         }
-      },
-      "neoforge_data": {
-        "ambient_occlusion": false
       }
     },
     {
@@ -720,9 +699,6 @@
             5.5
           ]
         }
-      },
-      "neoforge_data": {
-        "ambient_occlusion": false
       }
     }
   ]

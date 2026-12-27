@@ -75,9 +75,6 @@
             16
           ]
         }
-      },
-      "neoforge_data": {
-        "ambient_occlusion": false
       }
     },
     {
@@ -146,9 +143,6 @@
             1
           ]
         }
-      },
-      "neoforge_data": {
-        "ambient_occlusion": false
       }
     },
     {
@@ -288,9 +282,6 @@
             7
           ]
         }
-      },
-      "neoforge_data": {
-        "ambient_occlusion": false
       }
     },
     {
@@ -359,9 +350,6 @@
             5
           ]
         }
-      },
-      "neoforge_data": {
-        "ambient_occlusion": false
       }
     },
     {
@@ -430,9 +418,6 @@
             11
           ]
         }
-      },
-      "neoforge_data": {
-        "ambient_occlusion": false
       }
     }
   ]
