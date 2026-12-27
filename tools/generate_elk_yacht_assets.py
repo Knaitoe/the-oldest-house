@@ -4,7 +4,8 @@ The yacht the reader wakes on, the stream woods, the construction crew's site an
 cave of carcasses: 16-pixel block materials drawn in the vanilla manner, so the scene
 reads as one world with the grass and stone around it. Also the killer's new atlas
 (waxed coat, hood, stitched hide mask, logging boots, felling axe), the carcass and
-body atlases, the prop meshes and their blockstates.
+body atlases, the prop meshes and their blockstates. The yacht's rail and her life ring are
+tools/draw_deck_fittings.py's since 0.4.843.
 
 Deterministic: every texture is seeded by its own name.
 Run: python3 tools/generate_elk_yacht_assets.py
@@ -233,15 +234,6 @@ def porthole(broken=False):
     return im
 
 
-def stainless():
-    im, r = tex16('yacht_rail')
-    for y in range(16):
-        for x in range(16):
-            band = [232, 214, 198, 186, 176, 168, 160, 152, 160, 170, 182, 196, 210, 222, 206, 180][x]
-            px(im, x, y, shade((band, band + 2, band + 5), r.randint(-1, 1)))
-    return im
-
-
 def trailer():
     im, r = tex16('site_siding')
     ribs = [(206, 208, 206), (184, 186, 184), (146, 148, 146), (176, 178, 176)]
@@ -343,18 +335,6 @@ def stains():
                             px(im, ox + x, oy + y, (58, 40, 30) if y > 3 else dark)
         out.append((kind, im))
     return out
-
-
-def ring():
-    im, r = tex16('life_ring')
-    for y in range(16):
-        for x in range(16):
-            band = (x // 4) % 2
-            px(im, x, y, shade((232, 98, 30) if band == 0 else (238, 234, 226), r.randint(-3, 3)))
-    for x in range(16):
-        px(im, x, 7, (150, 146, 136))
-        px(im, x, 8, (120, 116, 108))
-    return im
 
 
 def hardhat():
@@ -693,17 +673,13 @@ def blocks():
     topsides()
     deckhead()
     glazing()
-    save('textures/block/yacht_rail.png', stainless())
     save('textures/block/safety_fence.png', safety())
-    pane('yacht_rail', post=[cube([7.5, 0, 7.5], [8.5, 15, 8.5], 'rail'), cube([7, 15, 7], [9, 16, 9], 'rail')],
-         side=[cube([7.25, 14, 0], [8.75, 15.5, 8], 'rail'), cube([7.6, 7, 0], [8.4, 7.8, 8], 'rail')], texture='yacht_rail', cutout=False)
     pane('safety_fence', post=[cube([7.25, 0, 7.25], [8.75, 16, 8.75], 'post')],
          side=[cube([8, 0, 0], [8, 16, 8], 'mesh', faces_=['east', 'west'])], texture='safety_fence', cutout=True,
          extra={'post': 'minecraft:block/green_terracotta'})
     for kind, im in stains():
         save('textures/block/stain_%s.png' % kind, im)
     save('textures/block/elk_fur.png', fur())
-    save('textures/block/life_ring.png', ring())
     save('textures/block/hard_hat.png', hardhat())
 
 
@@ -739,19 +715,12 @@ def props():
         models[('stain', stage)] = {'render_type': 'minecraft:cutout', 'ambientocclusion': False,
                                     'textures': {'stain': '%s:block/stain_%s' % (MOD, kind), 'particle': '%s:block/stain_%s' % (MOD, kind)},
                                     'elements': [cube([0, .05, 0], [16, .05, 16], 'stain', faces_=['up'])]}
-        ring_tex = {'ring': '%s:block/life_ring' % MOD, 'particle': '%s:block/life_ring' % MOD}
-        models[('life_ring', stage)] = {'textures': ring_tex, 'elements': [
-            cube([3, 2, 14], [13, 4, 16], 'ring'), cube([3, 12, 14], [13, 14, 16], 'ring'),
-            cube([2, 4, 14], [4, 12, 16], 'ring'), cube([12, 4, 14], [14, 12, 16], 'ring'),
-            cube([7, 14, 15], [9, 15, 16], 'ring')]}
-        hat_tex = {'hat': '%s:block/hard_hat' % MOD, 'particle': '%s:block/hard_hat' % MOD}
-        tilt = {'origin': [8, 0, 8], 'axis': 'z', 'angle': [0, 22.5, -22.5, 0][stage]}
-        models[('hard_hat', stage)] = {'textures': hat_tex, 'elements': [
-            cube([3, 0, 3], [13, 1, 13], 'hat', rot=tilt), cube([4, 1, 4], [12, 4, 12], 'hat', rot=tilt), cube([5, 4, 5], [11, 5, 11], 'hat', rot=tilt)]}
+        models[('hard_hat', stage)] = None  # Drawn by tools/draw_literary_props.py (0.4.843); only its states are told here.
     variants = {}
     for (kind, stage), model in models.items():
         name = 'literary_%s_%d' % (kind, stage)
-        write('models/block/%s.json' % name, model)
+        if model is not None:
+            write('models/block/%s.json' % name, model)
         for facing, rot in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
             v = {'model': '%s:block/%s' % (MOD, name)}
             if rot:
@@ -780,8 +749,8 @@ def lang():
 def preview(prop_variants):
     paths = [A / 'textures/block' / ('%s.png' % n) for n in (
         'yacht_hull', 'yacht_hull_stripe', 'yacht_boot', 'yacht_antifoul', 'yacht_teak', 'yacht_salon_panel', 'yacht_carpet',
-        'yacht_cushion', 'yacht_canvas', 'yacht_window', 'yacht_porthole', 'yacht_rail', 'site_siding', 'safety_fence',
-        'cave_drag_mud', 'elk_fur', 'stain_pool', 'stain_smear', 'stain_spatter', 'stain_prints', 'life_ring', 'hard_hat')]
+        'yacht_cushion', 'yacht_canvas', 'yacht_window', 'yacht_porthole', 'site_siding', 'safety_fence',
+        'cave_drag_mud', 'elk_fur', 'stain_pool', 'stain_smear', 'stain_spatter', 'stain_prints', 'hard_hat')]
     ents = [A / 'textures/entity' / ('literary_%s.png' % n) for n in (
         'killer', 'elk_carcass', 'elk_carcass_skinned', 'guest_0', 'guest_1', 'guest_2', 'guest_3', 'crew_0', 'crew_1', 'crew_2', 'crew_3')]
     sheet = Image.new('RGB', (8 * 72, 3 * 80 + 6 * 136), (29, 27, 25))

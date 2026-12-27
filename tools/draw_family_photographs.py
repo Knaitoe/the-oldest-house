@@ -2,8 +2,8 @@
 
 Two framed prints of the same house: with the three who live there, and with the four who say they have lived there for a long time. The
 frame is the same, down to the dust along its top. Sixteen pixels to a block; the prints face north and the block state turns them. They
-are stages 1 and 2 of the literary_prop block's photograph; tools/generate_literary_assets.py draws the other two and leaves these to this
-tool. Run with --check to confirm the committed files.
+are stages 1 and 2 of the literary_prop block's photograph; tools/draw_literary_props.py draws the other two and leaves these to this tool.
+Run with --check to confirm the committed files.
 """
 from redrawn import Sheet, art, finish, flat, model, part, speck, tone
 

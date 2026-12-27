@@ -1,6 +1,7 @@
-"""Small, deliberately drawn native-pixel cabin journal and hollow firefly jar.
+"""Small, deliberately drawn native-pixel cabin journal, and the hollow jar as it is held in the hand.
 
-Only the cabin's spare ledger stage is replaced. Original item IDs and BEs stay.
+Only the cabin's spare ledger stage is replaced. Original item IDs and BEs stay. The jar that stands in a room is drawn by
+tools/draw_literary_props.py (0.4.843).
 """
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -49,7 +50,6 @@ def outputs():
     im=Image.new('RGBA',(8,8),(0,0,0,0));d=ImageDraw.Draw(im);d.rectangle((2,2,5,5),fill=(151,185,72,48));d.rectangle((3,3,4,4),fill=(238,246,151,255));images['firefly']=im
     for name,im in images.items():
         data=io.BytesIO();im.save(data,format='PNG');out[A/f'textures/block/cabin/{name}.png']=data.getvalue()
-    for n in range(4):out[A/f'models/block/literary_jar_{n}.json']=jar_model()
     out[A/'models/block/literary_ledger_3.json']=journal_model()
     item=jar_model();item['display']={'gui':{'rotation':[20,35,0],'scale':[.9,.9,.9]},'ground':{'translation':[0,2,0],'scale':[.6,.6,.6]}}
     out[A/'models/item/grasshopper_jar.json']=item

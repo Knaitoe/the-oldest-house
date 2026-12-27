@@ -29,16 +29,56 @@ public final class LiteraryPropBlock extends BaseEntityBlock {
     @Override protected VoxelShape getShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){var kept=SHAPES_0767.get(s);if(kept==null){kept=shapeBuilt0767(s);SHAPES_0767.put(s,kept);}return kept;}
     // 0.4.767: the shape of each state, built once and kept; it was built again on every call (docs/REVIEW_REPAIRS_0_4_767.md).
     private static final java.util.Map<BlockState,VoxelShape> SHAPES_0767=new java.util.concurrent.ConcurrentHashMap<>();
-    private VoxelShape shapeBuilt0767(BlockState s){return switch(s.getValue(KIND)){
-        case CLOCK->Block.box(2,0,2,14,30,14);case COFFIN,ELK_HIDE->Block.box(1,0,0,15,9,16);
-        case FAN->Shapes.or(Block.box(5,9.52,5,11,13.52,11),Block.box(6,13.52,6,10,16,10));case MINIATURE->Block.box(0,0,0,16,7,16);
-        case CAMERA->{var f=s.getValue(FACING);yield switch(s.getValue(STAGE)){
+    private VoxelShape shapeBuilt0767(BlockState s){var f=s.getValue(FACING);int stage=s.getValue(STAGE);return switch(s.getValue(KIND)){
+        case CLOCK->Shapes.or(Block.box(2,0,2,14,2,14),Block.box(3,2,3,13,7,13),Block.box(4,7,4,12,19,12),Block.box(2,19,2,14,29,14),Block.box(4,29,4,12,30,12));
+        case COFFIN->stage==0
+            ?of(f,new double[]{3,0,1,13,6,5}, new double[]{4,0,5,12,6,9}, new double[]{5,0,9,11,6,15},
+                new double[]{4,6,9,12,7,16}, new double[]{6,7,10,10,8,14})
+            :of(f,new double[]{3,0,1,13,6,5}, new double[]{4,0,5,12,6,9}, new double[]{5,0,9,11,6,15},
+                new double[]{2,6,0,14,8,5}, new double[]{3,6,5,13,8,9}, new double[]{4,6,9,12,8,16});
+        case ELK_HIDE->Block.box(1,0,0,15,9,16);
+        case FAN->Shapes.or(Block.box(6,6,6,10,7,10),Block.box(5,7,5,11,13.52,11),Block.box(6,13.52,6,10,16,10));
+        case MINIATURE->Shapes.or(Block.box(0,0,0,16,4,16),Block.box(2,4,2,14,5,14));
+        case CAMERA->switch(stage){
             case CAMCORDER->Shapes.or(Block.box(5,0,5,11,16,11),MarshBlock.turned(f,6,16,2,10,21,13),MarshBlock.turned(f,10,16,6,15,21,7));
             case STRAPPED->Shapes.or(MarshBlock.turned(f,5,3,11,11,13,16),MarshBlock.turned(f,0,7,15.75,16,9,16));
             case STRAP->MarshBlock.turned(f,0,7,15.75,16,9,16);
-            default->Block.box(5,0,5,11,23,11);};}
-        case TRIPOD,LIGHT_STAND->Block.box(5,0,5,11,23,11);
-        case TAPE_X,PAGE->Block.box(0,0,0,16,1,16);case LEDGER->s.getValue(STAGE)==3?Block.box(2,0,2,14,3.1,14):Block.box(2,0,3,14,2,13);case STAIN,LIFE_RING->Shapes.empty();case CARCASS->Block.box(0,0,0,16,13,16);case GUEST_BODY,CREW_BODY->s.getValue(STAGE)==2?Block.box(2,0,2,14,15,14):Block.box(0,0,0,16,5,16);case HARD_HAT->Block.box(3,0,3,13,5,13);case PHOTO->s.getValue(STAGE)==1||s.getValue(STAGE)==2?MarshBlock.turned(s.getValue(FACING),0,1,14,16,15,16):MarshBlock.turned(s.getValue(FACING),1,0,13,15,16,16);case TRUNK_MARK->Shapes.block();
-        case JAR->Block.box(4,0,4,12,11.5,12);case CYLINDER->Block.box(5,0,5,11,9,11);case BELONGINGS->Block.box(1,0,1,15,12,15);
-        default->Block.box(1,0,1,15,16,15);};}
+            default->of(f,new double[]{4,0,4,12,3,12},
+                new double[]{5,3,1,11,11,12});};
+        case TRIPOD->of(f,new double[]{5,0,3,11,16,9},
+                new double[]{3,16,1,11,23,11});
+        case LIGHT_STAND->of(f,new double[]{6,0,6,10,19,10},
+                new double[]{3,19,5,13,29,13},
+                new double[]{2,19,1,14,31,5});
+        case TAPE_X->Block.box(2,0,2,14,1,14);
+        case PAGE->of(f,new double[]{3,0,2,13,1,14});
+        case LEDGER->stage==3?Block.box(2,0,2,14,3.1,14):Block.box(2,0,2,14,4,14);
+        case STAIN,LIFE_RING->Shapes.empty();
+        case CARCASS->Block.box(0,0,0,16,13,16);
+        case GUEST_BODY,CREW_BODY->stage==2?Block.box(2,0,2,14,15,14):Block.box(0,0,0,16,5,16);
+        case HARD_HAT->stage==1||stage==2?of(f,new double[]{4,0,3,12,4,13}):of(f,new double[]{4,0,3,12,4,13},
+                new double[]{7,4,6,9,5,12});
+        case PHOTO->stage==1||stage==2?MarshBlock.turned(f,0,1,14,16,15,16):of(f,new double[]{0,0,14,16,16,16});
+        case TRUNK_MARK->Shapes.block();
+        case JAR->Block.box(4,0,4,12,11,12);
+        case CYLINDER->Shapes.or(Block.box(4,0,4,12,6,12),Block.box(5,6,5,11,11,11));
+        case BELONGINGS->switch(stage){
+            case 1->of(f,new double[]{1,0,2,15,5,13},
+                new double[]{3,5,4,12,7,12},
+                new double[]{5,7,5,10,10,10});
+            case 2->of(f,new double[]{1,0,2,15,5,13},
+                new double[]{3,5,4,12,7,12},
+                new double[]{5,7,4,10,9,11});
+            default->of(f,new double[]{1,0,2,15,5,13},
+                new double[]{3,5,4,12,7,12},
+                new double[]{4,7,5,11,9,10});};
+        case TELEVISION->of(f,new double[]{1,0,3.5,15,11,15},
+                new double[]{6,11,7,10,12,10});
+        case RECEIVER->of(f,new double[]{2,0,3,14,5,13},
+                new double[]{3,5,6,13,7,10});};}
+    /** Boxes of a piece as it looks NORTH, turned the way it faces. */
+    private static VoxelShape of(Direction f,double[]... boxes){var out=Shapes.empty();for(var b:boxes)out=Shapes.or(out,MarshBlock.turned(f,b[0],b[1],b[2],b[3],b[4],b[5]));return out.optimize();}
+    /** The film lamp's head is wide and hangs at the height of a face: a body meets its stand. */
+    @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){return s.getValue(KIND)==Kind.LIGHT_STAND?STAND:super.getCollisionShape(s,l,p,c);}
+    private static final VoxelShape STAND=Block.box(5,0,5,11,23,11);
 }

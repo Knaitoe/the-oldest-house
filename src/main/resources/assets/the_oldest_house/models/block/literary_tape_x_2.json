@@ -1,429 +1,73 @@
 {
+  "ambientocclusion": false,
   "textures": {
-    "wood": "the_oldest_house:block/literary_oak",
-    "iron": "the_oldest_house:block/literary_iron",
-    "brass": "the_oldest_house:block/literary_brass",
-    "wax": "the_oldest_house:block/literary_wax",
-    "paper": "the_oldest_house:block/literary_paper",
-    "glass": "the_oldest_house:block/literary_glass",
-    "hide": "the_oldest_house:block/literary_hide",
-    "photo": "the_oldest_house:block/literary_photo",
-    "face": "the_oldest_house:block/literary_clock_face",
-    "particle": "the_oldest_house:block/literary_oak"
+    "s": "the_oldest_house:block/literary_props/tape_x",
+    "particle": "the_oldest_house:block/literary_props/tape_x"
   },
   "elements": [
     {
       "from": [
-        2,
+        1,
         0,
         7
       ],
       "to": [
-        14,
-        0.3,
+        15,
+        0.16,
         9
-      ],
-      "faces": {
-        "north": {
-          "texture": "#paper",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "south": {
-          "texture": "#paper",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "east": {
-          "texture": "#paper",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "west": {
-          "texture": "#paper",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "up": {
-          "texture": "#paper",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "down": {
-          "texture": "#paper",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        7,
-        0,
-        2
-      ],
-      "to": [
-        9,
-        0.3,
-        14
-      ],
-      "faces": {
-        "north": {
-          "texture": "#paper",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "south": {
-          "texture": "#paper",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "east": {
-          "texture": "#paper",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "west": {
-          "texture": "#paper",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "up": {
-          "texture": "#paper",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "down": {
-          "texture": "#paper",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        }
-      }
-    },
-    {
-      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-      "from": [
-        7,
-        0.3,
-        2
-      ],
-      "to": [
-        9,
-        0.32,
-        14
       ],
       "faces": {
         "up": {
-          "texture": "#paper",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "south": {
-          "texture": "#paper",
-          "uv": [
-            0,
-            1.06667,
-            16,
-            0
-          ]
-        },
-        "north": {
-          "texture": "#paper",
-          "uv": [
-            0,
-            1.06667,
-            16,
-            0
-          ]
+            0.0,
+            0.0,
+            14.0,
+            2.0
+          ],
+          "texture": "#s"
         }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
       }
     },
     {
-      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
       "from": [
-        7,
-        -0.02,
-        2
-      ],
-      "to": [
-        9,
-        0,
-        14
-      ],
-      "faces": {
-        "down": {
-          "texture": "#paper",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "south": {
-          "texture": "#paper",
-          "uv": [
-            0,
-            16,
-            16,
-            14.93333
-          ]
-        },
-        "north": {
-          "texture": "#paper",
-          "uv": [
-            0,
-            16,
-            16,
-            14.93333
-          ]
-        }
-      }
-    },
-    {
-      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-      "from": [
-        9,
-        0.3,
-        9
-      ],
-      "to": [
-        9,
-        0.32,
-        14
-      ],
-      "faces": {
-        "east": {
-          "texture": "#paper",
-          "uv": [
-            0,
-            1.06667,
-            6.66667,
-            0
-          ]
-        }
-      }
-    },
-    {
-      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-      "from": [
-        9,
-        0.3,
-        2
-      ],
-      "to": [
-        9,
-        0.32,
-        7
-      ],
-      "faces": {
-        "east": {
-          "texture": "#paper",
-          "uv": [
-            9.33333,
-            1.06667,
-            16,
-            0
-          ]
-        }
-      }
-    },
-    {
-      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-      "from": [
-        7,
-        0.3,
-        2
-      ],
-      "to": [
-        7,
-        0.32,
-        7
-      ],
-      "faces": {
-        "west": {
-          "texture": "#paper",
-          "uv": [
-            0,
-            1.06667,
-            6.66667,
-            0
-          ]
-        }
-      }
-    },
-    {
-      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-      "from": [
-        7,
-        0.3,
-        9
-      ],
-      "to": [
-        7,
-        0.32,
-        14
-      ],
-      "faces": {
-        "west": {
-          "texture": "#paper",
-          "uv": [
-            9.33333,
-            1.06667,
-            16,
-            0
-          ]
-        }
-      }
-    },
-    {
-      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-      "from": [
-        9,
-        -0.02,
-        2
-      ],
-      "to": [
-        9,
+        1,
         0,
         7
       ],
-      "faces": {
-        "east": {
-          "texture": "#paper",
-          "uv": [
-            9.33333,
-            16,
-            16,
-            14.93333
-          ]
-        }
-      }
-    },
-    {
-      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-      "from": [
-        9,
-        -0.02,
+      "to": [
+        15,
+        0.32,
         9
       ],
-      "to": [
-        9,
-        0,
-        14
-      ],
       "faces": {
-        "east": {
-          "texture": "#paper",
+        "up": {
           "uv": [
-            0,
-            16,
-            6.66667,
-            14.93333
-          ]
+            0.0,
+            2.0,
+            14.0,
+            4.0
+          ],
+          "texture": "#s"
         }
-      }
-    },
-    {
-      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-      "from": [
-        7,
-        -0.02,
-        9
-      ],
-      "to": [
-        7,
-        0,
-        14
-      ],
-      "faces": {
-        "west": {
-          "texture": "#paper",
-          "uv": [
-            9.33333,
-            16,
-            16,
-            14.93333
-          ]
-        }
-      }
-    },
-    {
-      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-      "from": [
-        7,
-        -0.02,
-        2
-      ],
-      "to": [
-        7,
-        0,
-        7
-      ],
-      "faces": {
-        "west": {
-          "texture": "#paper",
-          "uv": [
-            0,
-            16,
-            6.66667,
-            14.93333
-          ]
-        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          8
+        ],
+        "axis": "y",
+        "angle": -45
       }
     }
-  ],
-  "ambientocclusion": true
+  ]
 }

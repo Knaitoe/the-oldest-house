@@ -1,0 +1,14 @@
+{
+ "authorization": "Owner, 23 December 2026: \"when you come across textures like this, where the quality is out of whack with the rest of the mod/minecraft, please revise them.\"",
+ "repainted": [
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/literary_dark_panel.png",
+   "review_04100_sha256": "2c86df2f01570226017ed36281e2bd2581cadcbfd5e652ce8af051549c642975",
+   "sha256": "bf44e570e49e9caed7094eaeef5a371d39e3ee9526d45e5e907aba4994d5d5e5",
+   "size": [
+    16,
+    16
+   ]
+  }
+ ]
+}

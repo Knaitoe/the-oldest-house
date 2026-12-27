@@ -43,9 +43,9 @@ def material(name,col,kind):
   for y in (1,62):d.line((0,y,63,y),fill=tuple(min(255,c+25) for c in col)+(255,))
   for x,y in ((4,4),(59,4),(4,59),(59,59)):d.ellipse((x-1,y-1,x+1,y+1),fill=(36,36,35,255))
  save('textures/block/'+name+'.png',im);return im
-for n,col,k in [('usher_crack',(70,73,82),'crack'),('crimson_floor',(111,46,36),'red'),('rabbit_carved_trunk',(89,62,40),'trunk'),('manufactured_siding',(125,123,103),'siding'),('literary_dark_panel',(60,40,33),'wood'),('literary_oak',(77,48,30),'wood'),('literary_iron',(61,64,65),'metal'),('literary_brass',(142,113,54),'metal'),('literary_wax',(106,63,32),'metal'),('literary_paper',(218,208,177),'paper'),('literary_glass',(162,181,172),'metal'),('literary_hide',(102,72,51),'wood')]:
+for n,col,k in [('usher_crack',(70,73,82),'crack'),('crimson_floor',(111,46,36),'red'),('rabbit_carved_trunk',(89,62,40),'trunk'),('manufactured_siding',(125,123,103),'siding'),('literary_oak',(77,48,30),'wood'),('literary_iron',(61,64,65),'metal'),('literary_brass',(142,113,54),'metal'),('literary_wax',(106,63,32),'metal'),('literary_paper',(218,208,177),'paper'),('literary_glass',(162,181,172),'metal'),('literary_hide',(102,72,51),'wood')]:
  material(n,col,k)
- if not n.startswith('literary_') or n=='literary_dark_panel':
+ if not n.startswith('literary_'):
   write('blockstates/'+n+'.json',{'variants':{'':{'model':'the_oldest_house:block/'+n}}});write('models/block/'+n+'.json',{'parent':'minecraft:block/cube_all','textures':{'all':'the_oldest_house:block/'+n}})
 for peeled in (False,True):
  im=material('elk_tape_peeled' if peeled else 'elk_tape',(93,85,74),'paper');d=ImageDraw.Draw(im)
@@ -68,41 +68,19 @@ def cube(a,b,tex='wood',uv=(0,0,16,16),rot=None):
  if rot:e['rotation']=rot
  return e
 tex={k:'the_oldest_house:block/literary_'+v for k,v in {'wood':'oak','iron':'iron','brass':'brass','wax':'wax','paper':'paper','glass':'glass','hide':'hide','photo':'photo','face':'clock_face'}.items()};tex['particle']=tex['wood']
-base={
- 'clock':[cube([2,0,2],[14,3,14]),cube([4,3,4],[12,23,12]),cube([3,23,3],[13,31,13]),cube([4,24,2.7],[12,30,3],'face'),cube([6,5,3.7],[10,20,4],'brass'),cube([7,10,3.4],[9,19,3.8],'iron')],
- 'coffin':[cube([1,0,0],[15,2,16]),cube([1,2,0],[3,8,16]),cube([13,2,0],[15,8,16]),cube([3,2,0],[13,8,2]),cube([3,2,14],[13,8,16]),cube([3,2,2],[13,3,14],'paper'),cube([0,3,4],[1,5,7],'brass'),cube([15,3,9],[16,5,12],'brass')],
- 'fan':[cube([6,12,6],[10,16,10],'iron'),cube([5,9,5],[11,12,11],'brass'),cube([6,6,6],[10,9,10],'glass')],
- 'miniature':[cube([0,0,0],[16,3,16]),cube([1,3,1],[15,4,15],'paper'),cube([0,3,0],[1,5,16]),cube([15,3,0],[16,5,16]),cube([1,3,0],[15,5,1]),cube([1,3,15],[15,5,16])],
- 'camera':[cube([4,0,4],[12,3,12],'iron'),cube([5,3,4],[11,10,10],'iron'),cube([6,5,1],[10,9,4],'glass'),cube([3,6,6],[5,8,10],'brass'),cube([6,10,5],[10,12,8],'iron')],
- 'tripod':[cube([7,0,7],[9,19,9],'iron')]+[cube([2+i*5,0,3],[4+i*5,2,5],'iron') for i in range(3)]+[cube([4,17,4],[12,23,11],'iron'),cube([6,18,1],[10,22,4],'glass')],
- 'light_stand':[cube([1,0,7],[15,2,9],'iron'),cube([7,0,1],[9,2,15],'iron'),cube([7,2,7],[9,26,9],'iron'),cube([2,22,5],[14,30,9],'iron'),cube([3,23,4.7],[13,29,5],'paper'),cube([1,21,4],[3,31,5],'iron'),cube([13,21,4],[15,31,5],'iron')],
- 'tape_x':[cube([2,0,7],[14,.3,9],'paper'),cube([7,0,2],[9,.3,14],'paper')],
+# What stands in a room is drawn by tools/draw_literary_props.py (0.4.843), and only its states are told here. Camera 1 to 3 are drawn by
+# tools/draw_rock_cameras.py, photo 1 and 2 by tools/draw_family_photographs.py, ledger 3 by tools/draw_cabin_objects.py; the trunk mark
+# keeps the reviewed continuous carved-tree models and its own block entity. These three shapes are what the hand holds.
+held={
  'jar':[cube([4,0,4],[12,1,12],'glass'),cube([4,1,4],[12,10,12],'glass'),cube([3.5,10,3.5],[12.5,12,12.5],'brass'),cube([6,2,6],[10,4,10],'hide'),cube([5,5,8],[9,6,9],'hide')],
- 'belongings':[cube([1,0,2],[10,6,13],'hide'),cube([2,6,3],[12,9,12],'paper'),cube([9,0,6],[15,5,14]),cube([5,9,4],[14,11,9],'hide'),cube([2,9,2],[8,10,6],'photo')],
  'cylinder':[cube([4,0,4],[12,1,12],'brass'),cube([5,1,5],[11,10,11],'wax'),cube([4,10,4],[12,11,12],'brass'),cube([5,4,4.8],[11,7,5],'paper')],
- 'photo':[cube([0,0,13],[16,16,16]),cube([1,1,12.8],[15,15,13],'photo')],
- 'trunk_mark':[cube([1,1,14],[15,15,16],'hide')],
- 'television':[cube([1,0,4],[15,12,15]),cube([2,2,3.7],[12,10,4],'iron'),cube([12,3,3.5],[14,5,4],'brass'),cube([12,7,3.5],[14,9,4],'brass'),cube([5,12,8],[11,14,11],'iron')],
- 'receiver':[cube([2,0,3],[14,3,13],'iron'),cube([3,3,5],[13,6,11],'iron'),cube([5,3,3],[11,4,6],'brass'),cube([3,5,6],[5,7,10],'paper'),cube([11,5,6],[13,7,10],'paper')],
- 'page':[cube([2,0,2],[14,.25,14],'paper'),cube([2,.25,2],[5,1.5,5],'paper',rot={'origin':[2,.25,2],'axis':'z','angle':22.5})],
- 'ledger':[cube([2,0,2],[14,1,14],'hide'),cube([3,1,3],[13,3,13],'paper'),cube([2,3,2],[14,4,14],'hide'),cube([7,3,2],[9,4,14],'brass')]
+ 'photo':[cube([0,0,13],[16,16,16]),cube([1,1,12.8],[15,15,13],'photo')]
 }
 variants={}
-for kind,els in base.items():
- if kind=='trunk_mark':continue  # Keep the reviewed continuous carved-tree models and original block entity.
+for kind in ('clock','coffin','fan','miniature','camera','tripod','light_stand','tape_x','jar','belongings','cylinder','photo','television','receiver','page','ledger'):
  for stage in range(4):
-  elements=list(els)
-  if kind=='coffin':elements.append(cube([1,8,0],[15,9,16],rot=None if stage else {'origin':[1,8,0],'axis':'z','angle':-45}))
-  model={'textures':tex,'elements':elements,'ambientocclusion':True}
-  if kind=='camera':
-   if stage:continue  # The camcorder, the trail camera and its strap are drawn by tools/draw_rock_cameras.py (0.4.827).
-   from draw_optical_fittings import camera_model
-   model=camera_model(elements,tex)
-  if kind=='photo' and stage in (1,2):
-   for facing,rot in [('north',0),('east',90),('south',180),('west',270)]:variants[f'facing={facing},kind=photo,stage={stage}']={'model':'the_oldest_house:block/literary_photo_'+str(stage),'y':rot}
-   continue  # The family's two photographs are drawn by tools/draw_family_photographs.py (0.4.833).
-  name='literary_'+kind+'_'+str(stage);write('models/block/'+name+'.json',model)
-  for facing,rot in [('north',0),('east',90),('south',180),('west',270)]:variants[f'facing={facing},kind={kind},stage={stage}']={'model':'the_oldest_house:block/'+name,'y':rot}
+  if kind=='camera' and stage:continue  # tools/draw_rock_cameras.py tells these three (0.4.827).
+  for facing,rot in [('north',0),('east',90),('south',180),('west',270)]:variants[f'facing={facing},kind={kind},stage={stage}']={'model':f'the_oldest_house:block/literary_{kind}_{stage}','y':rot}
 # Kinds authored elsewhere (the elk hide, carcasses, bodies and evidence: tools/generate_elk_yacht_assets.py) are kept.
 _prop=A/'blockstates/literary_prop.json'
 if _prop.exists():
@@ -112,11 +90,11 @@ display={'gui':{'rotation':[25,-35,0],'translation':[0,0,0],'scale':[.9,.9,.9]},
 items={'elk_tooth':[cube([6,1,7],[10,3,9],'paper'),cube([5,3,7],[11,9,9],'paper'),cube([6,9,7],[10,14,9],'paper'),cube([7,14,7],[9,16,9],'paper')],
  'wheel_house_key':[cube([4,10,7],[6,16,9],'brass'),cube([10,10,7],[12,16,9],'brass'),cube([6,14,7],[10,16,9],'brass'),cube([6,10,7],[10,12,9],'brass'),cube([7,2,7],[9,10,9],'brass'),cube([9,2,7],[12,4,9],'brass')],
  'father_knife':[cube([7,0,7],[9,7,9]),cube([5,7,6],[11,8,10],'brass'),cube([7,8,7],[10,15,9],'iron'),cube([8,15,7],[9,17,9],'iron')],
- 'grasshopper_jar':base['jar'],'literary_photograph':base['photo'],
+ 'grasshopper_jar':held['jar'],'literary_photograph':held['photo'],
  'family_film':[cube([2,5,3],[14,11,13],'iron'),cube([3,6,2],[7,10,3],'brass'),cube([9,6,2],[13,10,3],'brass'),cube([6,7,1.8],[10,9,2],'paper')],
  'father_meal':[cube([3,0,3],[13,2,13],'paper'),cube([4,2,4],[12,4,12],'hide'),cube([5,4,5],[11,5,11],'wax')],
  'family_stew':[cube([4,0,4],[12,2,12]),cube([3,2,3],[13,5,13],'iron'),cube([4,5,4],[12,6,12],'wax')]}
-for n in ('one','two','three'):items['wax_cylinder_'+n]=base['cylinder']
+for n in ('one','two','three'):items['wax_cylinder_'+n]=held['cylinder']
 for name,els in items.items():
  if name=='father_meal':continue  # Keep the authored folded hide and painted cooked-meat material.
  write('models/item/'+name+'.json',{'textures':tex,'elements':els,'display':display})

@@ -7,7 +7,7 @@ rock. Both had been one gray box with a lens, stood on the floor in the one plac
 - literary_camera_2: the trail camera, its back against the trunk behind it and its strap round the trunk's two sides;
 - literary_camera_3: the strap across the far side of the trunk, in the cell behind it.
 
-They are stages 1 to 3 of the literary prop's camera. Stage 0 stays the box it was (tools/generate_literary_assets.py), for the rooms of
+They are stages 1 to 3 of the literary prop's camera. Stage 0 is a camera on a low stand (tools/draw_literary_props.py), for the rooms of
 older worlds, where the one block stands for both.
 
 --check verifies everything; --sheet PATH writes a contact sheet.
