@@ -54,7 +54,7 @@ public final class PhoneCanoe {
     public static void onArrive(ServerPlayer player,LabyrinthPlace place){
         if(place!=LabyrinthPlace.PHONE_CANOE)return;BlockPos base=base(player);if(base==null)return;
         IndianLakeRooms.keepLoaded(player.serverLevel(),base,place);stage(player.serverLevel(),base);
-        player.displayClientMessage(Component.literal("A canoe waits beside the jetty. Board with an empty hand, then use the phone to film."),false);
+        player.displayClientMessage(Component.literal("A canoe waits beside the jetty. Somebody left a phone on the seat."),false);
     }
     public static boolean board(ServerPlayer player,LakeCanoeEntity canoe){
         if(!inside(player)||!canoe.getTags().contains(CANOE)||player.distanceToSqr(canoe)>25)return false;
@@ -64,13 +64,13 @@ public final class PhoneCanoe {
         if(state.getBoolean("Dropped")){
             if(!player.startRiding(canoe,true))return false;state.putInt("Phase",3);state.putInt("Tick",Math.max(FILM_TICKS,state.getInt("Tick")));save(data,player.getUUID(),state);return true;
         }
-        if(!player.getMainHandItem().isEmpty()||BlindfoldItem.isWorn(player)){player.displayClientMessage(Component.literal("You need an empty hand to take the phone."),true);return false;}
+        if(!player.getMainHandItem().isEmpty()||BlindfoldItem.isWorn(player)){player.displayClientMessage(Component.literal(BlindfoldItem.isWorn(player)?"You would have to see the phone to take it.":"Your hands are full."),true);return false;}
         if(!player.startRiding(canoe,true))return false;
         UUID scene=UUID.randomUUID();ItemStack phone=new ItemStack(DrownedTownRegistry.LAKE_PHONE.get());
         phone.set(DataComponents.CUSTOM_NAME,Component.literal("Your phone · Indian Lake"));
         CustomData.update(DataComponents.CUSTOM_DATA,phone,t->{t.putUUID(OWNER,player.getUUID());t.putUUID(SCENE,scene);t.putString("Name",player.getGameProfile().getName());t.put("Footage",new ListTag());});
         player.setItemInHand(InteractionHand.MAIN_HAND,phone);state.putUUID(SCENE,scene);state.putInt("Phase",1);state.put("Item",phone.save(player.registryAccess()));save(data,player.getUUID(),state);
-        canoe.fixedView(false);player.inventoryMenu.broadcastChanges();player.displayClientMessage(Component.literal("Use the phone, then row toward the drowned steeple. Crouch to stop filming and leave."),true);return true;
+        canoe.fixedView(false);player.inventoryMenu.broadcastChanges();player.displayClientMessage(Component.literal("The steeple stands out of the water, a long way off."),true);return true;
     }
     private static boolean original(ItemStack stack,UUID player,CompoundTag state){
         CustomData c=stack.get(DataComponents.CUSTOM_DATA);if(c==null||!state.hasUUID(SCENE))return false;CompoundTag t=c.copyTag();
@@ -81,7 +81,7 @@ public final class PhoneCanoe {
         LabyrinthData data=LabyrinthData.get(player.server);CompoundTag state=personal(data,player.getUUID());
         if(state.getInt("Phase")!=1||!original(phone,player.getUUID(),state))return false;
         state.putInt("Phase",2);state.putInt("Tick",0);state.put("Item",phone.copyWithCount(1).save(player.registryAccess()));save(data,player.getUUID(),state);send(player,2,-1,0);
-        sound(player,DrownedTownRegistry.PHONE_RECORD.get(),player.position(),.65F);player.displayClientMessage(Component.literal("Recording. Row out to the steeple in the dark water ahead."),true);return true;
+        sound(player,DrownedTownRegistry.PHONE_RECORD.get(),player.position(),.65F);player.displayClientMessage(Component.literal("Recording. The steeple is ahead, in the dark water."),true);return true;
     }
     private static ItemStack scenePhone(ServerPlayer player,CompoundTag state){
         for(int i=0;i<player.getInventory().getContainerSize();i++){ItemStack item=player.getInventory().getItem(i);if(original(item,player.getUUID(),state))return item;}
@@ -123,7 +123,7 @@ public final class PhoneCanoe {
         canoe.fixedView(phase>=3);int tick=state.getInt("Tick");
         if(phase==2&&tick>=FILM_TICKS&&canoe.position().multiply(1,0,1).distanceToSqr(Vec3.atBottomCenterOf(base.offset(STEEPLE)).multiply(1,0,1))>64){
             if(player.serverLevel().getGameTime()%20==0)send(player,2,-1,tick);
-            if(player.serverLevel().getGameTime()%100==0)player.displayClientMessage(Component.literal("Keep filming. Row closer to the drowned steeple."),true);
+            if(player.serverLevel().getGameTime()%600==0)player.displayClientMessage(Component.literal("The steeple is still a way off."),true);
             return;
         }
         if(tick<FILM_TICKS){

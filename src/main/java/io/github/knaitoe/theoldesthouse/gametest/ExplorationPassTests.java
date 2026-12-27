@@ -165,12 +165,12 @@ public final class ExplorationPassTests {
         var data=new LabyrinthData();var id=UUID.randomUUID();int needed=WitnessAccount.REQUIRED;
         for(int i=0;i<needed-1;i++)WitnessAccount.resolve(data,id,WitnessAccount.Story.values()[i],"heard");
         String near=accountText(data,id);
-        h.assertTrue(near.contains("Only a few gaps remain")&&!near.contains("Crouch and open the bars")
+        h.assertTrue(near.contains("Only a few gaps remain")&&!near.contains("Do what it says to do")
                 &&!WitnessAccount.ready(data,id),"near-completion prose never unlocks the cell early");
         WitnessAccount.resolve(data,id,WitnessAccount.Story.values()[needed-1],"heard");
         String ready=accountText(data,id);
         h.assertTrue(WitnessAccount.ready(data,id)&&ready.contains("The account holds together")
-                &&ready.contains("Crouch and open the bars"),"the original derived quota and real kinds still govern the final passage");
+                &&ready.contains("Do what it says to do"),"the original derived quota and real kinds still govern the final passage");
         h.assertTrue(WitnessAccount.Story.values().length==WitnessPool.SOURCES&&needed==WitnessPool.REQUIRED,"the pool and its derived, capped quota are the pinned ones");h.succeed();
     }
     @GameTest(template="empty")

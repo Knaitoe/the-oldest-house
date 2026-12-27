@@ -866,7 +866,7 @@ public final class ModelHome {
         }
         state.putBoolean("BeatDone", true);
         data.setState(ID, state);
-        for(ServerPlayer visitor:visitors)visitor.displayClientMessage(Component.literal("You saw it. ").append(Component.literal("The doorway will remember this when you leave and return.").withStyle(net.minecraft.ChatFormatting.GRAY,net.minecraft.ChatFormatting.ITALIC)),false);
+        for(ServerPlayer visitor:visitors)visitor.displayClientMessage(Component.literal("You saw it."),false);
     }
 
     /** The second visit: the set hisses; three seconds of watching it, and the child's door comes open behind the watcher. */

@@ -71,7 +71,7 @@ public final class HollowayVignette {
         var holloway=ensureActor(l,b);
         if(honest){if(holloway!=null){holloway.getLookControl().setLookAt(p,30,30);holloway.say("You came three times and left it all where it was. I counted. There's nothing here you need. Go on.");}
             p.displayClientMessage(Component.literal("He turns back to his torches and does not look up again."),false);return;}
-        p.displayClientMessage(Component.literal(own.getBoolean("Run")?(data.state(ID).getBoolean("ActorDead")?"The camp is empty. The survey describes three rooms north and a service latch on the left.":"Boots scrape beyond the hut. Three rooms north; the service latch is on the left."):"A dirt hut. A field survey by the bed. Someone has counted the supplies."),false);
+        p.displayClientMessage(Component.literal(own.getBoolean("Run")?(data.state(ID).getBoolean("ActorDead")?"The camp is empty.":"Boots scrape beyond the hut."):"A dirt hut. A field survey by the bed. Someone has counted the supplies."),false);
     }
     /** Called only by the native source slot's onTake, never by opening or receiving a borrowed item. */
     private static void looted(ServerPlayer p){
@@ -183,7 +183,7 @@ public final class HollowayVignette {
         if(!own.getBoolean("Run")||own.getInt("Arena")!=3||own.getInt("ArenaTicks")<ARENA_TICKS||!(own.getBoolean("Seen")||aftermath)){
             p.displayClientMessage(Component.literal("The service latch is stiff. The survey describes three rooms on the way here."),true);return true;
         }
-        if(!p.isShiftKeyDown()){p.displayClientMessage(Component.literal("Crouch and pull the service latch."),true);return true;}
+        if(!p.isShiftKeyDown()){p.displayClientMessage(Component.literal("The latch is low, by the floor."),true);return true;}
         own.putBoolean("Escaped",true);own.putBoolean("Run",false);own.putBoolean("CampAnger",false);own.putBoolean("Rewarded",true);save(data,p.getUUID(),own);
         var shield=owned(VignetteYields.mark(new ItemStack(NovelRegistry.HOLLOWAY_SHIELD.get()),ID),p.getUUID());shield.set(DataComponents.CUSTOM_NAME,Component.literal("Holloway's battered shield"));
         give(p,shield);give(p,owned(wrongMap(p.serverLevel()),p.getUUID()));

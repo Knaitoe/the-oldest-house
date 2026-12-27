@@ -191,7 +191,7 @@ public final class FoldingRooms {
         // Off the track to either side of it (a recess, a doorway), the reader pushes it the way they face, even past themselves.
         boolean beside=px<q.x0()||px>q.x1()+1;
         if(!beside&&Math.abs(rel)>=.6)dir=rel>0?-1:1;
-        else{var look=p.getLookAngle();if(Math.abs(look.z)<.25){PuzzleRooms.say(p,"It only runs along its track. Face the way you want it to go.");return true;}dir=look.z<0?-1:1;}
+        else{var look=p.getLookAngle();if(Math.abs(look.z)<.25){PuzzleRooms.say(p,"It only runs along its track, the way it is pushed.");return true;}dir=look.z<0?-1:1;}
         int to=z+dir;var why=blocked(l,b,q,to);
         if(why!=null){PuzzleRooms.say(p,why);l.playSound(null,b.offset((q.x0()+q.x1())/2,1,z),SoundEvents.WOOD_HIT,SoundSource.BLOCKS,.8F,.6F);return true;}
         clear(l,b,q,z);place(l,b,q,to);

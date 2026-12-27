@@ -2,6 +2,7 @@ package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeMap;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -97,15 +98,18 @@ public final class PolaroidTrailTests {
 
     @GameTest(template="empty",batch="polaroid_creek",timeoutTicks=2400)
     public static void theCreekPhotographedFromTheCulvertAndTheLookBackFromTheSameSpotOpensTheGrate(GameTestHelper h){
-        var f=fixture(h);var p=f.player("polaroid_creek",P);var b=f.base(P);
+        var f=fixture(h);var p=f.player("polaroid_creek",P);var b=f.base(P);var heard=new ArrayList<String>();
         var seq=h.startSequence()
             .thenExecute(()->{f.chunks.hold(f.out,new AABB(b).inflate(30,8,44).move(0,0,-22));stand(f,p,-6.5,-1,-15.5,0,0);})
             .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&state(f,p,"creek")>=0,"standing in the creek, the reader is photographed from the culvert"));
         photograph(h,f,p,seq,"creek")
             .thenExecute(()->{h.assertTrue(count(p,PolaroidRegistry.PHOTO.get())==1,"the reader carries the photograph");
                 var photo=p.getInventory().items.stream().filter(s->s.is(PolaroidRegistry.PHOTO.get())).findFirst().orElseThrow();var tag=photo.get(DataComponents.CUSTOM_DATA).copyTag();
-                h.assertTrue(tag.getByteArray("Frame").length==PolaroidTrail.FW*PolaroidTrail.FH&&tag.getString("Shot").equals("creek"),"the photograph is a real picture of the reader from the culvert");
-                lookBack(f,p,"creek");})
+                h.assertTrue(tag.getByteArray("Frame").length==PolaroidTrail.FW*PolaroidTrail.FH&&tag.getString("Shot").equals("creek"),"the photograph is a real picture of the reader from the culvert");})
+            // 0.4.844: what to do with it nobody else has said by now. Josh does, once its border has been read.
+            .thenWaitUntil(()->{NativeTestPlayers.flush(p);heard.addAll(NativeTestPlayers.messages(p));
+                h.assertTrue(String.join(" ",heard).contains("Go stand there again and look back"),"Josh says over the walkie-talkie what to do with the first one: "+heard);})
+            .thenExecute(()->lookBack(f,p,"creek"))
             .thenWaitUntil(()->{var own=f.own(p,P);h.assertTrue(state(f,p,"creek")==4&&(own.getInt("Gates204")&PolaroidTrail.GRATE)!=0&&own.getInt("Beat")==1,"standing where it was taken and looking back at the camera finishes the first visit");
                 h.assertTrue(f.out.getBlockState(b.offset(PolaroidSite.CULVERT_X0,0,PolaroidSite.GRATE_Z)).getValue(PolaroidBlock.STAGE)==1,"and swings the culvert's grate open");})
             .thenSucceed();

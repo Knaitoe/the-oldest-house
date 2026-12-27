@@ -103,7 +103,7 @@ public final class LabyrinthLoops {
         if(place!=LabyrinthPlace.LONG_HALLWAY||player.isSpectator())return;
         LabyrinthData.get(player.server).setStateEntry(PROGRESS,player.getUUID().toString(),new net.minecraft.nbt.CompoundTag());
         STATES.remove(player.getUUID());
-        player.displayClientMessage(net.minecraft.network.chat.Component.literal("The bends repeat. Walk back to check them. Crouch and use a wall with an empty hand to record what you find."),false);
+        player.displayClientMessage(net.minecraft.network.chat.Component.literal("The bends repeat. Low on the wall, the plaster would take a mark."),false);
     }
     public static net.minecraft.nbt.CompoundTag observations(ServerPlayer player){
         return LabyrinthData.get(player.server).stateEntry(PROGRESS,player.getUUID().toString());

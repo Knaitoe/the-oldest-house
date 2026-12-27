@@ -203,6 +203,12 @@ public final class HarriganDialogueTests {
             h.assertTrue(last(data,inside,1).equals("Not delivered. No service.")&&last(data,inside,0).equals("Call · no service")&&!own(data,inside).contains("HostileType"),"nothing leaves the House");
             var shown=HarriganVignette.phoneState(caller,null);
             h.assertTrue(shown.getBoolean("Service")&&shown.getString("Line").equals("connected")&&shown.getList("Thread",net.minecraft.nbt.Tag.TAG_COMPOUND).size()==own(data,caller).getList("Thread0505",net.minecraft.nbt.Tag.TAG_COMPOUND).size()&&shown.getBoolean("Today"),"the screen is sent the clock, the line and the whole thread");
+            // 0.4.844: somebody with no bed of their own has nowhere for him to see to. He asks, and the day's call is still theirs.
+            line(data,caller,t->{t.remove("LastCallDay");t.remove("HostileType");t.remove("HostileDay");});caller.setRespawnPosition(net.minecraft.world.level.Level.OVERWORLD,null,0,false,false);
+            HarriganVignette.phoneText(caller,"zombie",false);
+            h.assertTrue(last(data,caller,0).equals("Where do you sleep?")&&!own(data,caller).contains("HostileType")&&!own(data,caller).contains("LastCallDay"),"with no bed of their own he asks where they sleep, and the day's call is not used up: "+last(data,caller,0));
+            caller.setRespawnPosition(net.minecraft.world.level.Level.OVERWORLD,bed.north(),0,true,false);HarriganVignette.phoneText(caller,"zombie",false);
+            h.assertTrue(last(data,caller,1).equals("zombie")&&own(data,caller).getString("HostileType").equals("minecraft:zombie")&&own(data,caller).getLong("LastCallDay")==HouseCalendar.today(server),"and once they have one it goes through the same day, and is that day's call: "+last(data,caller,0));
             h.succeed();
         });
     }
@@ -267,23 +273,23 @@ public final class HarriganDialogueTests {
             h.assertTrue(f.player.heard("spare phone")&&f.player.heard("time back home"),"the real gift explains whose phone it is and why its clock matters");
             var owned=f.player.getInventory().items.stream().filter(s->s.is(LabyrinthRegistry.PHONE.get())).findFirst().orElseThrow();
             var help=owned.getTooltipLines(Item.TooltipContext.of(f.level),f.player,TooltipFlag.NORMAL).stream().map(Component::getString).toList();
-            h.assertTrue(help.stream().anyMatch(s->s.contains("Out in your world"))&&help.stream().anyMatch(s->s.contains("text him a name"))
-                    &&help.stream().anyMatch(s->s.contains("Overworld bed")),"the inventory tooltip retains controls, place and delayed effect");
+            h.assertTrue(help.stream().anyMatch(s->s.contains("Out in the world"))&&help.stream().anyMatch(s->s.contains("text him a name"))
+                    &&help.stream().anyMatch(s->s.contains("near your bed")),"the inventory tooltip says where it works, what it is for and what comes of it: "+help);
             HarriganVignette.onArrive(f.player,LabyrinthPlace.HARRIGAN);
         });
         f.after(45,()->{
-            h.assertTrue(f.player.heard("died in his chair")&&f.player.heard("Your spare phone stays yours"),"the second visit explains the two different phones");
+            h.assertTrue(f.player.heard("died in his chair")&&f.player.heard("The funeral is the next time this room opens"),"the second visit says what comes next");
             f.take(f.prop(LabyrinthRegistry.HARRIGANS_PHONE.get()));
-            h.assertTrue(f.player.heard("right-click the casket")&&f.player.getInventory().countItem(LabyrinthRegistry.HARRIGANS_PHONE.get())==1,"taking his real phone explains both the keepsake and burial action");
+            h.assertTrue(!f.player.heard("click")&&f.player.getInventory().countItem(LabyrinthRegistry.HARRIGANS_PHONE.get())==1,"his real phone is theirs to take, and nobody talks of buttons");
             var his=f.player.getInventory().items.stream().filter(s->s.is(LabyrinthRegistry.HARRIGANS_PHONE.get())).findFirst().orElseThrow();
             var help=his.getTooltipLines(Item.TooltipContext.of(f.level),f.player,TooltipFlag.NORMAL).stream().map(Component::getString).toList();
-            h.assertTrue(help.stream().anyMatch(s->s.contains("keepsake"))&&help.stream().anyMatch(s->s.contains("casket")),"the existing keepsake item ID now retains the choice in its tooltip");
+            h.assertTrue(help.stream().anyMatch(s->s.contains("stay with you, or go with him")),"the choice stands on the phone itself: "+help);
             HarriganVignette.onDepart(f.player);
             h.assertTrue(!WitnessAccount.has(f.data(),f.player.getUUID(),WitnessAccount.Story.HARRIGAN),"carried out of the study, his phone is only on its way to the funeral");
             HarriganVignette.onArrive(f.player,LabyrinthPlace.HARRIGAN);
         });
         f.after(65,()->{
-            h.assertTrue(f.data().state(HarriganVignette.ID).getInt("Visit")==3&&f.player.heard("made ready for his funeral"),"the third visit is the funeral, and says so");
+            h.assertTrue(f.data().state(HarriganVignette.ID).getInt("Visit")==3&&f.player.heard("made ready for his funeral")&&f.player.heard("There is room beside him for his phone"),"the third visit is the funeral, and says what could be done there");
             HarriganVignette.onDepart(f.player);
             h.assertTrue(WitnessAccount.has(f.data(),f.player.getUUID(),WitnessAccount.Story.HARRIGAN)&&f.player.heard("his number has no connection"),"leaving the funeral with his phone keeps it, resolves the story and explains the silent number");
             f.player.moveTo(Vec3.atBottomCenterOf(f.base.offset(HarriganVignette.CASKET).south()));
@@ -294,7 +300,7 @@ public final class HarriganDialogueTests {
             var original=f.player.getInventory().items.stream().filter(stack->stack.is(LabyrinthRegistry.PHONE.get())).findFirst().orElseThrow();var before=original.copy();net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA,original,tag->tag.remove("HarriganOwner"));
             h.assertTrue(HarriganVignette.repairLegacyPhone(f.player,original)&&ItemStack.matches(before,original),"the completed reader's blank legacy gift is repaired in place with all other components retained");
             h.assertTrue(!HarriganVignette.repairLegacyPhone(f.player,new ItemStack(LabyrinthRegistry.PHONE.get())),"the same evidence cannot bind another blank phone");
-            h.assertTrue(f.player.heard("text him a creature's name")&&f.player.heard("One call a day")&&f.player.heard("64 blocks")&&!f.player.heard("harmless creatures"),"the live connection explains controls and limits without revealing the friendly-mob consequence");
+            h.assertTrue(f.player.heard("can reach his number now")&&f.player.heard("One call a day")&&f.player.heard("something that comes for you at night")&&!f.player.heard("harmless creatures")&&!f.player.heard("64 blocks"),"the live connection says what may be asked of him, in his world's words, and not what comes of asking for something harmless");
             var own=f.player.getInventory().items.stream().filter(s->s.is(LabyrinthRegistry.PHONE.get())).findFirst().orElseThrow();HarriganVignette.beginPhone(f.player,own);
             h.assertTrue(f.player.heard("Calls cannot leave the House"),"using the phone in the House explains dead air instead of giving an unexplained failure");h.succeed();
         });

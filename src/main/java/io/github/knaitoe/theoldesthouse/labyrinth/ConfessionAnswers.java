@@ -119,7 +119,7 @@ public final class ConfessionAnswers {
             offer(p, own, chapter);
             if (!own.getBoolean("AnswerHint")) {
                 own.putBoolean("AnswerHint", true);
-                p.displayClientMessage(Component.literal("Choose an answer, or type your own in chat. Only he will hear it.").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), false);
+                p.displayClientMessage(Component.literal("One of these, or words of your own. Only he will hear them.").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), false);
             }
             return false;
         }

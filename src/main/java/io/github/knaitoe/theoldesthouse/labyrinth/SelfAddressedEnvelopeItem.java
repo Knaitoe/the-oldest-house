@@ -82,7 +82,7 @@ public final class SelfAddressedEnvelopeItem extends Item {
 
     // ------------------------------------------------------------------------------------------------ outside: one sealed stack
     static void seal(ServerPlayer p,ItemStack envelope,InteractionHand hand){
-        if(sealed(envelope)){p.displayClientMessage(Component.literal("It is already sealed. Sneak to open it."),true);return;}
+        if(sealed(envelope)){p.displayClientMessage(Component.literal("It is already sealed. You would have to work a thumb under the flap."),true);return;}
         var other=p.getItemInHand(hand==InteractionHand.MAIN_HAND?InteractionHand.OFF_HAND:InteractionHand.MAIN_HAND);
         if(other.isEmpty()){p.displayClientMessage(Component.literal("Hold what you want to send in your other hand."),true);return;}
         if(other.getItem() instanceof SelfAddressedEnvelopeItem||other.has(DataComponents.CONTAINER)||other.has(DataComponents.BUNDLE_CONTENTS)){

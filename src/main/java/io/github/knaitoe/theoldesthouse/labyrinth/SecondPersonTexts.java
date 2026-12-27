@@ -18,7 +18,7 @@ public final class SecondPersonTexts {
     static List<Component> printed(String text){var out=new ArrayList<Component>();for(String p:LookoutTexts.pages(text,PAGE))out.add(HouseWriting.page(HouseWriting.WritingStyle.PLAIN,p));return out;}
 
     /** Shown once after the opening: how to handle their things, which the opening does not say (the rest of what it says, it says already). */
-    public static final String HINT="Right-click something of theirs to pick it up, and a shelf, a table or the floor to set it down.";
+    public static final String HINT="Something of theirs can be picked up, and set down on a shelf, a table or the floor.";
 
     /** The book's opening, the vignette's first paper. */
     public static final String OPENING=

@@ -15,13 +15,13 @@ import net.minecraft.world.item.ItemStack;
 public final class DeerRoadTexts {
     private DeerRoadTexts(){}
     public static final String TITLE="The account: the county road";
-    public static final String HINT="Set the triangle behind the car. Keep off the road. Flag the next vehicle.";
+    public static final String HINT="There is a triangle in the trunk.";
     private static List<Component> pages(HouseWriting.WritingStyle style,String text){var out=new ArrayList<Component>();for(String p:LookoutTexts.pages(text,150))out.add(HouseWriting.page(style,p));return out;}
 
     public static ItemStack source(){
         var pages=new ArrayList<Component>();
         pages.addAll(pages(HouseWriting.WritingStyle.PLAIN,
-            "COUNTY ROAD 9\nDEER CROSSING, NEXT 2 MILES\n\nIn a collision:\n1. Hazard lights on.\n2. Set your warning triangle on the hatched shoulder behind the vehicle.\n3. Keep off the carriageway.\n4. Flag the next vehicle from the shoulder."));
+            "COUNTY ROAD 9\nDEER CROSSING, NEXT 2 MILES\n\nIn a collision:\n1. Hazard lights on.\n2. Set your warning triangle on the hatched shoulder behind the vehicle.\n3. Keep off the roadway.\n4. Flag the next vehicle from the shoulder."));
         pages.addAll(pages(HouseWriting.WritingStyle.PLAIN,
             "Do not try to move the animal.\n\nIf the animal is carrying, keep clear of it.\n\nThe drainage gate at the head of the ditch is not locked. The pump house door at the bend is."));
         pages.addAll(pages(HouseWriting.WritingStyle.WILL,"Under it, in pencil: it isn't. Neither of them is. Don't sit in the car."));
@@ -39,7 +39,7 @@ public final class DeerRoadTexts {
             default->"I was driving. A doe came out broadside into the low beams, heavy with young, and there was no time to do anything. ";
         });
         else text.append("I came onto the road in the rain, by a car with its hazards going. A doe had been hit. ");
-        if(t.getBoolean("DeerSawHand"))text.append("Her belly moved against the road. A hand came out of it and took hold of the centre line. ");
+        if(t.getBoolean("DeerSawHand"))text.append("Her belly moved against the road. A hand came out of it and took hold of the center line. ");
         if(t.getBoolean("DeerSawRise"))text.append("Then a woman in a flowered nightgown, using the doe to get her feet under her, and she kept getting taller. Her neck was bent the way it had been in the tunnel. ");
         if(t.getBoolean("DeerKilled1"))text.append("I hit her until she went down in the road. ");
         else if(t.getBoolean("DeerStruck1"))text.append("I hit her. It didn't seem to matter to her. ");

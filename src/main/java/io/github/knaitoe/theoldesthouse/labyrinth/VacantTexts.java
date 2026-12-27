@@ -18,7 +18,7 @@ public final class VacantTexts {
     private static final int PAGE=150;
     static List<Component> styled(HouseWriting.WritingStyle style,String text){var out=new ArrayList<Component>();for(String p:LookoutTexts.pages(text,PAGE))out.add(HouseWriting.page(style,p));return out;}
 
-    public static final String HINT="Everything on the list goes down to the van. Anything can go back where it stood.";
+    public static final String HINT="The van is at the curb.";
 
     /** The list by the door, in the tenant's hand. */
     public static ItemStack source(){

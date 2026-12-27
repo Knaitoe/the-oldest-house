@@ -153,7 +153,7 @@ public final class FinaleController {
             // about the bars waits until the reader is near enough to use them (it was said on stepping off the stair).
             if(StairFoot.tick(player,origin,record,now))FinaleProgress.save(player.server,player.getUUID(),record);
             if(player.getY()<FinaleArchitecture.ARENA+4&&z>WARN_Z&&!record.getBoolean("Warned")){
-                record.putBoolean("Warned",true);FinaleProgress.save(player.server,player.getUUID(),record);words(player,b.offset(0,FinaleArchitecture.ARENA+2,WARN_Z+3),"Use the bars to open the cell. The stairs still lead back. The cell does not.");
+                record.putBoolean("Warned",true);FinaleProgress.save(player.server,player.getUUID(),record);words(player,b.offset(0,FinaleArchitecture.ARENA+2,WARN_Z+3),"The bars will open. The stairs still lead back. The cell does not.");
             }
         }else if(phase==FinaleProgress.Phase.HOMEWARD){
             WitnessEnding.returnWeapon(player,record);StairCompany.home(player,origin);
@@ -573,9 +573,9 @@ public final class FinaleController {
     }
     private static List<ItemStack> epiloguePages(ServerPlayer player,CompoundTag record){
         if(FinaleProgress.phase(record)==FinaleProgress.Phase.WITNESSED)return List.of(WitnessEnding.epilogue(player));
-        String unseen=Arrays.stream(LabyrinthPlace.values()).filter(p->p.isVignette()&&!LabyrinthData.get(player.server).visited(player.getUUID()).contains(p.id())).map(LabyrinthPlace::id).findFirst().orElse("an unmeasured room");
+        String unseen=Arrays.stream(LabyrinthPlace.values()).filter(p->p.isVignette()&&!LabyrinthData.get(player.server).visited(player.getUUID()).contains(p.id())).map(LabyrinthPlace::id).findFirst().map(StaircaseProse::place).orElse("an unmeasured room");
         return List.of(HouseWriting.book("Loose pages","?",HouseWriting.WritingStyle.WILL,List.of("I have been reading your account.\n\nThis page was not there when you left. Neither was the handwriting beneath it.")),
-                HouseWriting.book("Unnumbered page","?",HouseWriting.WritingStyle.ZAMPANO,List.of("A room outside the survey: "+unseen.replace('_',' ')+".\n\nThe inventory is incomplete. It always was.")));
+                HouseWriting.book("Unnumbered page","?",HouseWriting.WritingStyle.ZAMPANO,List.of("A room outside the survey: "+unseen+".\n\nThe inventory is incomplete. It always was.")));
     }
     /**
      * Sixty days on, round the reader's home (HomeBed), and nowhere on a neighbour's district; nothing grows for a reader with none of

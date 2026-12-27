@@ -62,7 +62,7 @@ public final class StoreroomTests {
                 p.getInventory().setItem(0,new ItemStack(Items.COMPASS));
                 var list=Storeroom.list(p,f.own(p,P)).get(DataComponents.WRITTEN_BOOK_CONTENT);
                 var listText=list==null?"":String.join(" ",list.pages().stream().map(page->page.raw().getString()).toList());
-                h.assertTrue(listText.contains("compass")&&listText.contains("DON'T TURN ROUND"),"the list, in the reader's hand, wants a thing of their own: "+listText);
+                h.assertTrue(listText.contains("compass")&&listText.contains("DON'T TURN AROUND"),"the list, in the reader's hand, wants a thing of their own: "+listText);
             }).thenSucceed();
     }
     @AfterBatch(batch="store_deal") public static void dealDone(ServerLevel l){close();}

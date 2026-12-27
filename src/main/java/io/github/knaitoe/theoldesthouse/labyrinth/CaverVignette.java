@@ -178,9 +178,9 @@ public final class CaverVignette {
     /** What a reader is told when a block of the run comes away. */
     private static void progress(ServerPlayer p,int index){
         int front=CaverCave.front(p.serverLevel(),base(p.server));
-        if(front<0)p.displayClientMessage(Component.literal("The last of it falls away. The opening will take your shoulders; crouch at its mouth to crawl through."),false);
-        else if(index==0)p.displayClientMessage(Component.literal("The first of the rubble comes away. More is packed behind it. Crouch at the mouth to crawl in and keep working."),false);
-        else p.displayClientMessage(Component.literal("More rubble comes away. The draught is colder."),true);
+        if(front<0)p.displayClientMessage(Component.literal("The last of it falls away. The opening will take your shoulders, if you go in low."),false);
+        else if(index==0)p.displayClientMessage(Component.literal("The first of the rubble comes away. More is packed behind it."),false);
+        else p.displayClientMessage(Component.literal("More rubble comes away. The draft is colder."),true);
     }
     /**
      * 0.4.826: the camp's one pickaxe went with whoever carried it out, and nothing else shifts the rubble. While any of it still stands and
@@ -246,7 +246,7 @@ public final class CaverVignette {
             if(!state.getBoolean("StoneMoved")){
                 // It sits in its seat while the cave breathes out, and gives only while it draws in.
                 int breath=breathing(p.server);
-                if(breath>0){p.displayClientMessage(Component.literal("The stone is pressed hard into its seat. Air hisses round its edges."),true);return true;}
+                if(breath>0){p.displayClientMessage(Component.literal("The stone is pressed hard into its seat. Air hisses around its edges."),true);return true;}
                 if(breath==0){p.displayClientMessage(Component.literal("The stone will not move. The air around it has gone still."),true);return true;}
                 state.putBoolean("StoneMoved",true);d.setState(ID,state);CaverCave.stone(p.serverLevel(),b,true);
                 p.serverLevel().playSound(null,b.offset(CaverCave.STONE),LabyrinthRegistry.CAVER_STONE.value(),SoundSource.BLOCKS,1F,.9F);
@@ -384,7 +384,7 @@ public final class CaverVignette {
         }
         boolean changed=false;
         if(own.getInt("IngressCrawl")>=CRAWL_TICKS&&r.z< -34&&!own.getBoolean("Squeezed")){
-            own.putBoolean("Squeezed",true);changed=true;p.displayClientMessage(Component.literal("The chamber is larger than the draught suggested. There are cuts in the left wall."),false);
+            own.putBoolean("Squeezed",true);changed=true;p.displayClientMessage(Component.literal("The chamber is larger than the draft suggested. There are cuts in the left wall."),false);
         }
         line(p,own,r,now);
         if(own.getBoolean("StoneSeen")&&!own.getBoolean("Pursuit")&&lowChamber(r)){
@@ -503,7 +503,7 @@ public final class CaverVignette {
         var own=personal(d,id);var pages=new ArrayList<Component>();
         String[] entries={
             "FIELD NOTEBOOK\n\nR. / Miles\n\nCheck lamps. Leave the line tied. Three sandwiches, two gloves. Miles says a spare glove is a strange thing to count.",
-            "FIRST SURVEY\n\nDown the ladder, follow the draught. Rubble is packed into the crack; a pickaxe takes it out a block at a time. I left spare torches in the barrel. Crouch at the opening to crawl. Tie the line off at the ladder.",
+            "FIRST SURVEY\n\nDown the ladder, follow the draft. Rubble is packed into the crack; a pickaxe takes it out a block at a time. I left spare torches in the barrel. Past the opening it is all on hands and knees. Tie the line off at the ladder.",
             "WORKING DAY\n\nI wait for the grit after each blow. A hand would fit behind the crack. The air comes out in bursts. When it draws back in, I back out.\n\nMiles has stopped counting.",
             "THROUGH\n\nThe squeeze goes farther than the light and turns twice. Where the roof lifts, the air stays; I waited there each time it drew in. I heard my own clothing stop scraping before I stopped moving.",
             "THE CUTS\n\nA shape lies under the crust. I tried drawing it. Each version looks like a different part of a person.\n\nA smooth stone sits opposite. Air comes from behind it, out and then back in.",

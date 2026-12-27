@@ -68,11 +68,10 @@ public final class PittTexts {
         b.append("\n\n[2]-O\n     |\n     B\n     |\n    [3]\n\n");
         b.append("LOG #4 - 6/9/01\n\nThe draft steady and warm. On the ledge I heard my own footsteps before I took them, and saw my prints in the dust two steps ahead of me, going out over the nothing. I walked in them.");
         if(own.getInt("Falls207")>0)b.append(" I fell ").append(times(own.getInt("Falls207"))).append(", and woke on the ledge each time, and never hit anything.");
-        b.append(" There were bridges I could not see. At the far wall, a ladder, rusted, and a hatch, and grass, and the sky going grey.");
+        b.append(" There were bridges I could not see. At the far wall, a ladder, rusted, and a hatch, and grass, and the sky going gray.");
         if(own.getInt("Blackouts207")>0)b.append(" (I lost ").append(times(own.getInt("Blackouts207"))).append(" down there and woke on the ledge where we started. I don't count those.)");
         b.append("\n\nI don't know whose prints they were. They fit me.\n\nB. isn't coming up.");
         return b.toString();
     }
     public static ItemStack account(String name,CompoundTag own){return HouseWriting.book(LiteraryTexts.accountTitle(LabyrinthPlace.PITT),name,plain(accountText(name,own)));}
-    public static final String HINT="Cut only while the draft blows. When the needle goes red, lie flat with the lamp put away until the air moves again.";
 }

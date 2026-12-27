@@ -56,7 +56,7 @@ public final class FireDoors {
     public static final int GIVES_UP=160;
     /** Steps what comes takes going back after it gives a door up, before it is gone. */
     static final int BACK=10;
-    static final String HOLD_HINT="Something is at the door you came through. You have held a door like this before: crouch against it, empty-handed, and face it.";
+    static final String HOLD_HINT="Something is at the door you came through. You have held a door like this before.";
     public static boolean barricaded(CompoundTag room,int i){return room.getBoolean("Chair"+i);}
     public static int door(int z){for(int i=0;i<DOORS.length;i++)if(DOORS[i]==z)return i;return -1;}
     public static int state(CompoundTag room,int i){return room.getInt("S"+i);}
@@ -182,7 +182,7 @@ public final class FireDoors {
             }
             if(!has(room,"DoorHint",p.getUUID())){
                 add(room,"DoorHint",p.getUUID());
-                p.displayClientMessage(Component.literal("These doors want to shut. Crouch close, empty-handed, and one will open a crack for you, or wait while you hold it."),true);
+                p.displayClientMessage(Component.literal("These doors want to shut. Get down close to one, and a bare hand will hold it, or open it a crack."),true);
             }
             open(l,b,room,i,SWING);return true;
         }

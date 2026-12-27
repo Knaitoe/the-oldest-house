@@ -273,10 +273,10 @@ public final class UntilEveningEatenTests {
         var reader=new net.minecraft.nbt.CompoundTag();reader.putInt("AteReader",1);h.assertTrue(LowryOut.ending(reader).equals("ate_at_lowry"),"ate of a reader");
         var own=new net.minecraft.nbt.CompoundTag();own.putLong("Committed",1);var ate=new net.minecraft.nbt.CompoundTag();ate.putInt("Sam",6);own.put("Eaten",ate);
         var all=String.join("\n",LowryAccount.lines(own));
-        h.assertTrue(all.contains("On day 6 the camp settled on Sam")&&!all.contains("handed round"),"not handed round: "+all);
+        h.assertTrue(all.contains("On day 6 the camp settled on Sam")&&!all.contains("passed around"),"not handed round: "+all);
         var handed=new net.minecraft.nbt.CompoundTag();handed.putInt("Sam",7);own.put("Handed",handed);own.putInt("RefusedReader",1);
         all=String.join("\n",LowryAccount.lines(own));
-        h.assertTrue(all.contains("handed round pieces of Sam")&&all.contains("I did not eat mine.")&&!all.contains("I ate mine."),"handed round, and put down: "+all);
+        h.assertTrue(all.contains("passed around pieces of Sam")&&all.contains("I did not eat mine.")&&!all.contains("I ate mine."),"handed round, and put down: "+all);
         h.succeed();
     }
 

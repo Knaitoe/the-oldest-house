@@ -85,7 +85,7 @@ public final class WinchesterHouse {
     private static final String RUNG = "The bell rings once. Far off in the house, the clock begins to strike.";
     /** The pieces of the way up, in order. */
     public enum Stage { DOOR13, HATCH, BOARDS1, BOARDS2, BOARDS3 }
-    private static final String[] ROOMS = {"The parlour", "The dining room", "The sewing room", "The storeroom", "The Blue Room",
+    private static final String[] ROOMS = {"The parlor", "The dining room", "The sewing room", "The storeroom", "The Blue Room",
             "The room above the stair", "The room with its floor up", "The carpenters' shop", "The hall", "The stair that ends",
             "The court", "The room with no door", "The thirteenth room"};
 

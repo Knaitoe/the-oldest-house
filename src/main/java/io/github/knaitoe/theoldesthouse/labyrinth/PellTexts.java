@@ -1247,9 +1247,8 @@ public final class PellTexts {
      * through the door they came in by.
      */
     public static String leaveHint(int visit,boolean ended){
-        if(ended)return "The house has nothing more for you. Go back out the way you came.";
-        return visit>=2?"Nothing more will happen today. Go back out the way you came; when you come again, it will be later still."
-                :"Nothing more will happen today. Go back out the way you came; when you come again, it will be a week on.";
+        if(ended)return "The house has gone quiet. The way you came in is still open.";
+        return "The street has gone quiet for the day. The way you came in is still open.";
     }
 
     // ------------------------------------------------------------------------------------------------ 0.4.570: the afternoon and the evening

@@ -27,7 +27,7 @@ public final class DeadAirTexts {
 
         md_brink, 4 March 2001: There was a tall one. Made of sacks, sewn up, a top hat. Teeth like a sink. When it came on you had to turn the dial or it got closer to the camera. I think it was called the Skin-Taker. I'm not joking.
 
-        kestrel_77, 4 March 2001: Yes. YES. And the man on the set in the corner with the moustache, Horace something, who you only saw in the snow.
+        kestrel_77, 4 March 2001: Yes. YES. And the man on the set in the corner with the mustache, Horace something, who you only saw in the snow.
 
         harbourlight, 5 March 2001: I asked my mother about it this weekend. She said I used to sit in front of channel four when it was off the air, for half an hour, and tell her about the boat. She said there was nothing on. It was just the snow.
 
@@ -88,8 +88,7 @@ public final class DeadAirTexts {
 
     // ------------------------------------------------------------------------------------------------ the account
     public static String accountText(String name,CompoundTag own){
-        return scriptText("ACTOR",own)+"\n\nACTOR stands before nine monitors of snow. A highchair faces them, rusted, with cut strings hanging over it. There is no crew.\n\nThe centre monitor clears. PERCY's marquee scrolls across it:\n\nYOU ARE ON THE AIR, LITTLE PIRATE.\n\nEND OF BROADCAST.\n\n(Written in the margin, in pencil, in my own hand: there was never anybody in the booth.)";
+        return scriptText("ACTOR",own)+"\n\nACTOR stands before nine monitors of snow. A highchair faces them, rusted, with cut strings hanging over it. There is no crew.\n\nThe center monitor clears. PERCY's marquee scrolls across it:\n\nYOU ARE ON THE AIR, LITTLE PIRATE.\n\nEND OF BROADCAST.\n\n(Written in the margin, in pencil, in my own hand: there was never anybody in the booth.)";
     }
     public static ItemStack account(String name,CompoundTag own){return HouseWriting.book(LiteraryTexts.accountTitle(LabyrinthPlace.DEAD_AIR),name,plain(accountText(name,own)));}
-    public static final String HINT="Turn the dial and the hallway is what it is tuned to. A breaker kills the air and stops the tall one where it stands, but not for long.";
 }

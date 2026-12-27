@@ -39,7 +39,7 @@ public final class WaxTexts {
         COFFIN="A coffin with its lid propped against the wall. The lining is satin, and it holds the shape of somebody who is sitting up.",
         GRAVESTONE="A stone with a name worn off it. A little moss, made of felt.",
         VAT="A vat for melting wax, cold now. A skin has set across the top with a thumbprint in it.",
-        BENCH="The modeller's bench: knives, spatulas, a dish of glass eyes sorted by size.",
+        BENCH="The modeler's bench: knives, spatulas, a dish of glass eyes sorted by size.",
         BENCH_HEAD="A head on a stand at the bench, bald, its eyes not set. The sockets have been smoothed and are waiting.",
         BENCH_HANDS="Hands laid out in a row on a cloth, each one a little different, as if they were taken from different people.",
         HEADS="A shelf of finished heads, each on its own stand, each turned the same way. They have eyes.";
@@ -62,7 +62,7 @@ public final class WaxTexts {
         "the statesman with his hand on his lapel","the statesman with the scroll","the statesman in the middle of the hall","the general","the judge","the lady","the orator",
         "the father at supper","the mother with the dish","the daughter","the son",
         "the one rising from the coffin","the gravedigger","the sleepwalker","the hooded one","the count",
-        "the apprentice","the modeller","the unfinished one","the one under the sheet",
+        "the apprentice","the modeler","the unfinished one","the one under the sheet",
         "the one by the wall with no plaque"};
     static String name(int who){return who>=0&&who<NAMES.length?NAMES[who]:"one of them";}
     static String list(List<String> xs){
@@ -88,12 +88,12 @@ public final class WaxTexts {
     static String cap(String s){return s.isEmpty()?s:Character.toUpperCase(s.charAt(0))+s.substring(1);}
     /** What each figure's plaque says, in the order of WaxSite.FIGURES. The twenty-fourth has none. */
     private static final String[] PLAQUES={
-        "EDWIN MERRIMAN. Founder of this museum. Modelled from his own death mask, as he asked.",
+        "EDWIN MERRIMAN. Founder of this museum. Modeled from his own death mask, as he asked.",
         "THE DOORMAN. Stood at these doors for thirty-one years. He never missed a night.",
         "THE TICKET SELLER. She gave every visitor exact change and the same smile.",
         "A STATESMAN. He spoke for nine hours without notes.",
         "A STATESMAN. The scroll in his hand is the treaty he would not sign.",
-        "A STATESMAN. Modelled from life. He sat for the modeller forty times.",
+        "A STATESMAN. Modeled from life. He sat for the modeler forty times.",
         "A GENERAL. He is pointing at the hill where he lost his army.",
         "A JUDGE. He sentenced eleven people to hang, and wept at every one.",
         "A FIRST LADY. Her gown is her own, given to the museum by her family.",
@@ -105,10 +105,10 @@ public final class WaxTexts {
         "THE CRYPT: THE RISEN. Visitors are asked not to step over the rope.",
         "THE CRYPT: THE GRAVEDIGGER. He was paid to dig, and did not ask what for.",
         "THE CRYPT: THE SLEEPWALKER. She walks here every night, and remembers nothing in the morning.",
-        "THE CRYPT: THE WATCHER. Nobody has seen the face under the hood. Not even the modeller.",
+        "THE CRYPT: THE WATCHER. Nobody has seen the face under the hood. Not even the modeler.",
         "THE CRYPT: THE COUNT. He is pointing at whoever stands where you are standing.",
         "THE WORKSHOP: THE APPRENTICE. He is skimming the vat, as he was taught.",
-        "THE WORKSHOP: THE MODELLER. The museum's own. Every figure here passed through his hands.",
+        "THE WORKSHOP: THE MODELER. The museum's own. Every figure here passed through his hands.",
         "THE WORKSHOP: A FIGURE IN PROGRESS. Not yet finished.",
         "THE WORKSHOP: UNDER WRAPS. The museum's next figure. Not to be uncovered before it is finished."};
     public static String plaque(int i){return i<PLAQUES.length?PLAQUES[i]:PLAQUE;}
@@ -134,7 +134,7 @@ public final class WaxTexts {
         "The robe is coarse and real. Under the hood, where the face would be, the hand finds wax.",
         "Wax, and his finger points past you no matter where you stand.",
         "His sleeves are rolled. His forearms are wax, with a burn painted on one.",
-        "The modeller's apron is real and stiff with old wax. So is he.",
+        "The modeler's apron is real and stiff with old wax. So is he.",
         "Half a figure: the left side finished, a face and a hand; the right side bare armature and the start of a cheek.",
         "A sheet over a standing shape. The shape is cold through the sheet.",
         "Cold and smooth, like the others. There is no plaque, and nothing on the floor says where it is meant to stand."};

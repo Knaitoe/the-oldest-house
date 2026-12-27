@@ -91,9 +91,9 @@ public final class ArcheryRanges {
         }else cue(p,"You take a bow. It takes two for a match: the other is free.");
         sync(l,r);
     }
-    /** Told once in a sitting to whoever takes a bow, in the names their own keys have. */
+    /** Told once in a sitting to whoever takes a bow. */
     static Component how(){
-        return Component.literal("Go back to the line. Hold ").append(Component.keybind("key.use")).append(" to draw and let go to loose. Aim a little high; crouching steadies it.").withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC);
+        return Component.literal("Go back to the line. Aim a little high. It is steadier on one knee.").withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC);
     }
     private static boolean lend(ServerPlayer p,Range r,int place){
         if(LentThings.hand(p,LentThings.mark(new ItemStack(place==0?CampGamesRegistry.BOW_RED.get():CampGamesRegistry.BOW_BLUE.get()),r.at,r.sitting,place)))return true;

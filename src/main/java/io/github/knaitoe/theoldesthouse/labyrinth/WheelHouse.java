@@ -372,7 +372,7 @@ public final class WheelHouse {
             if (level.getBlockState(cell.below()).getCollisionShape(level, cell.below()).isEmpty()) continue;
             if (level.noCollision(p, p.getBoundingBox().move(at.subtract(p.position())))) return at;
         }
-        p.displayClientMessage(Component.literal("There is no clear space beyond this door yet."), true);
+        p.displayClientMessage(Component.literal("The door will not open."), true);
         return null;
     }
 

@@ -137,7 +137,7 @@ public final class CompanionOrders {
                 &&player.serverLevel().dimension().equals(net.minecraft.world.level.Level.OVERWORLD)
                 &&HouseSavedData.get(player.server).houseOrigin()!=null;
         if((order==Order.EXIT||order==Order.DEEPER)&&!player.serverLevel().dimension().equals(HouseDimensions.INTERIOR)&&!outsideScent) {
-            reassureSound(pet,false);ExpeditionRhythm.refuse(player,pet.blockPosition(),"companion_route","Your companion cannot find that route here. Try inside the House.");return false;
+            reassureSound(pet,false);ExpeditionRhythm.refuse(player,pet.blockPosition(),"companion_route","Your companion looks at you, and does not move.");return false;
         }
         CompoundTag data=pet.getPersistentData();
         data.putInt(KEY,order.ordinal());data.remove("CompanionFearUntil");data.remove("CompanionLastRoom");

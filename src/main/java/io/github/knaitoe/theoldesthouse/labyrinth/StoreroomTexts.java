@@ -21,7 +21,7 @@ public final class StoreroomTexts {
     public static ItemStack list(String name,String thing){return HouseWriting.book("A list, in your own hand",name,styled(HouseWriting.WritingStyle.PLAIN,
         "A page torn out of a notebook like yours and pinned beside the door, on its inside. The handwriting is yours. You would know it anywhere; you have never written this.\n\n"
         +"GET:\n1. ink. black. the big bottle\n2. needles (the sterile ones, in the packs)\n3. "+thing.toLowerCase(Locale.ROOT)+" (mine)\n\n"
-        +"Underneath, pressed so hard the pen has gone through:\n\nDON'T TURN ROUND."));}
+        +"Underneath, pressed so hard the pen has gone through:\n\nDON'T TURN AROUND."));}
     /** The list as a source before the reader's own thing is known (for the catalogue and the architecture case). */
     public static ItemStack source(){return list("(your own name)","(something of yours)");}
 
@@ -41,7 +41,7 @@ public final class StoreroomTexts {
             case 1->"I looked back once. The light died, and when it came back the shelves were a block nearer, and I did not look again.\n\n";
             default->"I looked back "+looks+" times. The second time the shelves were on my shoulders and I couldn't get a breath. I don't know why it let me out.\n\n";
         });
-        t.append("I got all three, and I backed out. The door opened behind me as I backed into it. I didn't turn round. I didn't turn round until I was out, and then I didn't turn round for a long time after that either.\n\n");
+        t.append("I got all three, and I backed out. The door opened behind me as I backed into it. I didn't turn around. I didn't turn around until I was out, and then I didn't turn around for a long time after that either.\n\n");
         t.append("I still have the thing with my name on it. I don't know which of us wrote the tag.");
         return t.toString();
     }
@@ -50,5 +50,4 @@ public final class StoreroomTexts {
         var pages=new ArrayList<Component>();pages.addAll(styled(HouseWriting.WritingStyle.JOHNNY,johnny(name,own)));pages.addAll(styled(HouseWriting.WritingStyle.PLAIN,yours(name,own)));
         return HouseWriting.book(LiteraryTexts.accountTitle(LabyrinthPlace.STOREROOM),name,pages);
     }
-    public static final String HINT="Every time you look back at the door, the room gets smaller. Every time you don't, it gets nearer.";
 }

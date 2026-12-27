@@ -50,7 +50,7 @@ public final class HouseReadWardrobe {
         coat("chore_coat",0,Cut.SHORT,"chore coat","Passed down from your brother, who never came back for it.","Plain cotton drill with four patch pockets, faded at the cuffs."),
         coat("swing_coat",1,Cut.LONG,"swing coat","Worn to a wedding the bride never came to.","Flared from the shoulders, with three big buttons and a skirt that swings out on every turn."),
         coat("collared_coat",1,Cut.BELTED,"coat with the soft collar","A man died in this. The family kept the coat.","A fleece collar deep enough to bury a chin in, the lining worn thin at the elbows."),
-        coat("rain_mac",1,Cut.BELTED,"rain mac","From a school's lost-and-found box, the name label cut out.","Thin rubberised cotton that crackles when it folds, with a hood rolled into the collar."),
+        coat("rain_mac",1,Cut.BELTED,"raincoat","From a school's lost-and-found box, the name label cut out.","Thin rubberized cotton that crackles when it folds, with a hood rolled into the collar."),
         coat("patched_jacket",2,Cut.SHORT,"patched jacket","Every patch is a town its owner swore never to go back to.","Denim gone soft, sewn over with patches from a dozen places."),
         coat("duffel",2,Cut.LONG,"duffel coat","A schoolteacher's. There is chalk in the seams.","Thick felted wool with a hood, and horn toggles on rope loops."),
         coat("long_cardigan",2,Cut.LONG,"long cardigan","Knitted by someone who ran out of yarn and finished it in another.","Hand-knitted to the knee, changing yarn below the hip."),

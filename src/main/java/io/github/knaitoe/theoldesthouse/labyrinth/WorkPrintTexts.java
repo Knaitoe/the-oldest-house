@@ -30,7 +30,7 @@ public final class WorkPrintTexts {
 
             Notes: Return by the slot. Do not rewind.""",name);
         String back="""
-            On the back, in the shop's biro: Came in through the slot on its own again. Put it in the bin with the returns. Do not put it out on the shelves. Do not watch it in the shop.
+            On the back, in the shop's pen: Came in through the slot on its own again. Put it in the bin with the returns. Do not put it out on the shelves. Do not watch it in the shop.
 
             Under that, in another hand: Too late.""";
         var pages=new ArrayList<Component>();
@@ -61,9 +61,9 @@ public final class WorkPrintTexts {
 
         87. INT. HALL. LATER. The table is gone. The figure is nearer. We do not see it move.
 
-        88. INT. HALL. NIGHT. THE FIGURE stands on its mark under the bulb, its back to us. It is very still for a long time. Then it TURNS ROUND.
+        88. INT. HALL. NIGHT. THE FIGURE stands on its mark under the bulb, its back to us. It is very still for a long time. Then it TURNS AROUND.
 
-        It turns round to face the camera. We never see what the camera sees. END.
+        It turns around to face the camera. We never see what the camera sees. END.
 
         In the margin, in pencil: Darrow won't do the turn. Says the suit knows where it is going. Pick up 88 when we have someone.""";
     /** The continuity photographs on the edit bay's wall. */
@@ -77,7 +77,7 @@ public final class WorkPrintTexts {
         Under the last row someone has written, small: HE IS CLOSER IN EVERY ONE. Nobody is in any of them.""";
     /** The cans on the rack. */
     public static final String REELS="""
-        Film cans on the rack, labelled in marker.
+        Film cans on the rack, labeled in marker.
 
         HALLSTAND. R1. Dailies.
 
@@ -125,14 +125,14 @@ public final class WorkPrintTexts {
             case "finished_the_film"->{
                 // 0.4.830: whoever held the camera had it written that they wore the suit.
                 String other=own.getString("Partner");b.append("Returned: never. Finished the film instead. ");
-                if(other.isEmpty())b.append("Wore the suit on the set and stood on the mark with my back to the camera, and turned round. Spliced 88 into the work print and ran it through to the end.");
+                if(other.isEmpty())b.append("Wore the suit on the set and stood on the mark with my back to the camera, and turned around. Spliced 88 into the work print and ran it through to the end.");
                 else{
-                    if(own.getBoolean("HeldCamera"))b.append("Held the camera on the set. ").append(other).append(" wore the suit and stood on the mark with their back to me, and turned round.");
-                    else b.append("Wore the suit on the set and stood on the mark with my back to the camera, and turned round. ").append(other).append(" held the camera.");
+                    if(own.getBoolean("HeldCamera"))b.append("Held the camera on the set. ").append(other).append(" wore the suit and stood on the mark with their back to me, and turned around.");
+                    else b.append("Wore the suit on the set and stood on the mark with my back to the camera, and turned around. ").append(other).append(" held the camera.");
                     b.append(" We spliced 88 into the work print and ran it through to the end.");
                 }
                 b.append(" The count stopped.\n\n");
-                b.append("Folded into the ledger, in a careful old hand:\n\nWhoever did the turn: thank you. I could not. I wore that suit for eighteen days and it was always about to turn round, and I knew if I let it I would see the camera from the other side. Now it has, and it has someone else's name on it. Keep it. It fits whoever finishes. W. Darrow.");
+                b.append("Folded into the ledger, in a careful old hand:\n\nWhoever did the turn: thank you. I could not. I wore that suit for eighteen days and it was always about to turn around, and I knew if I let it I would see the camera from the other side. Now it has, and it has someone else's name on it. Keep it. It fits whoever finishes. W. Darrow.");
             }
             case "passed_it_on"->{
                 b.append("Returned: by copy. Dubbed it on the two decks and passed it on.");
@@ -155,5 +155,5 @@ public final class WorkPrintTexts {
     }
     /** The Witness line. */
     public static String witness(){return WitnessAccount.Story.WORK_PRINT.text;}
-    public static final String HINT="Read the rental card on the counter. The tape is in the returns bin by the door; the decks are in the back room.";
+    public static final String HINT="There is a rental card on the counter.";
 }

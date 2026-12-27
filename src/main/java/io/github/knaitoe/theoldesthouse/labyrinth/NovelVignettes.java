@@ -70,7 +70,7 @@ public final class NovelVignettes {
         if(place==LabyrinthPlace.WHALE)WhaleInstitute.arrive(p,own);
         if(place==LabyrinthPlace.PLAIN)HousePackets.send(p,new NovelScenePayload(4,0,"",0,0));
         if(place==LabyrinthPlace.HOSPITAL&&!own.getBoolean("WardFinished")){own.putInt("WardTicks",0);own.putInt("WardCalls",0);own.putBoolean("Alarm",false);NightWardNight.reset(own);}
-        if(place==LabyrinthPlace.KAREN_ROOM){showRecord(p,own);p.displayClientMessage(Component.literal("The bed remembers your place. Use the projector to change photographs; sneak-use it to take your originals."),false);}
+        if(place==LabyrinthPlace.KAREN_ROOM){showRecord(p,own);p.displayClientMessage(Component.literal("The bed remembers your place. The projector's tray lifts out from underneath."),false);}
         save(data,p.getUUID(),own);
     }
     public static void recordVisit(ServerPlayer p,LabyrinthPlace place){

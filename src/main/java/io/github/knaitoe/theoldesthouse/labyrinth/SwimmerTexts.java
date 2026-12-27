@@ -21,7 +21,7 @@ public final class SwimmerTexts {
     private static final int PAGE=150;
     static List<Component> styled(HouseWriting.WritingStyle style,String text){var out=new ArrayList<Component>();for(String p:LookoutTexts.pages(text,PAGE))out.add(HouseWriting.page(style,p));return out;}
 
-    public static final String HINT="Two to pull, from the reel side. Whoever's still in at closing ends up in lane one.";
+    public static final String HINT="The cover is still on its reel.";
     /** 0.4.233: the closing against the song on the radio. */
     public static final String NO_REVERSE="The crank only turns the one way.";
     public static final String RADIO="A radio, turned low. Voices over a slow, warped loop, more talk than tune. Someone on it is talking about the stars.";
@@ -45,7 +45,7 @@ public final class SwimmerTexts {
             +"1. Call last swim half an hour before.\n2. Clear the pool.\n3. Cover on. Two to pull, from the reel side.\n4. Hall lights off, bank by bank.\n5. Out by the fire door. Check it shuts.\n\n"
             +"NEVER put the cover on with anyone in the water."));
         pages.addAll(styled(HouseWriting.WritingStyle.KAREN,
-            "Under the card, in biro, in a hand that isn't the printer's:\n\n"
+            "Under the card, in ballpoint, in a hand that isn't the printer's:\n\n"
             +"If there's still someone in at closing, don't call them out. Don't wait for them to get out. They won't. They haven't since last summer.\n\n"
             +"Cover on, lights off, out by the fire door. Hold it for whoever helped you."));
         pages.addAll(styled(HouseWriting.WritingStyle.PLAIN,
@@ -94,7 +94,7 @@ public final class SwimmerTexts {
         t.append("They were closing the pool when I came in. There was a radio on in the office, turned low: voices over a slow loop, more talk than tune, and it kept on all through.\n\n");
         t.append("The attendant asked me to take the other end of the cover.\n\n");
         t.append("Someone was still swimming. I heard every turn against the tiles before I saw anything: a pale shape under the water, there and then not. ");
-        t.append(own.getBoolean("Clock227")?"I watched the pace clock. Each length came round on the quarter, exactly, every time.\n\n":"Each length took exactly as long as the one before.\n\n");
+        t.append(own.getBoolean("Clock227")?"I watched the pace clock. Each length came around on the quarter, exactly, every time.\n\n":"Each length took exactly as long as the one before.\n\n");
         t.append("We pulled the cover out a lane at a time. Each time it reached the lane they were in, the splashing was a lane further over at their next turn. They never once came up for air that I saw. ");
         t.append("Under the skylight there were stars on the water, and the cover put them out as it went.\n\n");
         if(own.getBoolean("Breath227"))t.append("Once the splashing stopped altogether, long enough that I thought it was over. Then it went on, further down, as if it hadn't.\n\n");

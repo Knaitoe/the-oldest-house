@@ -101,7 +101,7 @@ public final class FinaleTests {
         h.assertTrue(TrialMarks.pages(data,reader).isEmpty(),"the account says nothing of marks before the first");
         h.assertTrue(TrialMarks.mark(data,reader,LabyrinthPlace.BENT_CISTERN)&&!TrialMarks.mark(data,reader,LabyrinthPlace.FLOODED_PASSAGE)
                 &&TrialMarks.marks(data,reader).equals(List.of("flooded_passage")),"a sibling earns the mark of the room it varies, once");
-        h.assertTrue(String.join(" ",TrialMarks.pages(data,reader)).contains("fewer than three marks"),"one mark: the account says how many the stair wants");
+        h.assertTrue(String.join(" ",TrialMarks.pages(data,reader)).contains("by the far door.")&&!String.join(" ",TrialMarks.pages(data,reader)).contains("stair"),"one mark: the account names the room, and leaves the stair to be found");
         TrialMarks.mark(data,reader,LabyrinthPlace.COLD_STORE);TrialMarks.mark(data,reader,LabyrinthPlace.YARD_STORM_FIELD);
         h.assertTrue(TrialMarks.marks(data,reader).equals(List.of("flooded_passage","cold_store","yard_storm_field"))&&!TrialMarks.sealed(data,reader),"three marks in the order earned, and not yet a seal");
         h.assertTrue(String.join(" ",TrialMarks.pages(data,reader)).contains("still waits on the rooms"),"the account says the stories are what is missing");

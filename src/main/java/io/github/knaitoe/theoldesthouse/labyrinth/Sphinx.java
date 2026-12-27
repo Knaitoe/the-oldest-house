@@ -234,7 +234,7 @@ public final class Sphinx {
             case FLAP->{
                 boolean open=s.getValue(SphinxBlock.STAGE)==0;l.setBlock(pos,s.setValue(SphinxBlock.STAGE,open?1:0),FLAGS);
                 l.playSound(null,pos,PuzzleRegistry.SPHINX_LATCH.get(),SoundSource.BLOCKS,.5F,1.4F);
-                PuzzleRooms.say(p,open?"You lift the letter flap. Crouch to look through.":"The flap drops shut.");
+                PuzzleRooms.say(p,open?"You lift the letter flap. It is low in the door.":"The flap drops shut.");
             }
             case GRILLE->{
                 if(provoked(l)>=0){PuzzleRooms.say(p,"Only breathing comes through the grille.");return true;}

@@ -634,7 +634,7 @@ public final class PlaceForYou {
     }
     static void confronted(ServerPlayer p,House h,String how){
         edit(p,o->{o.putString("Confront",how);o.putInt("Chapter",OPEN);});Talk.end(p);
-        cue(p,"Make the way out stay open, and take your picture down from where they put it.");
+        cue(p,"The way out will not stay open by itself. Your picture is still where they put it.");
         kitGoes(p,h);
     }
 
@@ -781,7 +781,7 @@ public final class PlaceForYou {
                 else if(n==2){above(h,actor(l,h,"Kit"),"You have to sort of— no. Like you're asking it nicely.");cue(p,"Kit holds the bag still, and laughs at their own explanation.");}
                 else{PlaceForYouSite.bag(l,b,"none");activityDone(p,h,"Kit","Huh. It's never done that for me.");}return true;}
             if(ch>=BAG&&own.getInt("BagStage")>=2&&ch<OPEN){if(!own.getBoolean("Acknowledged")){cue(p,"Kit's bag. Mara's hand is on the strap.");return true;}
-                PlaceForYouSite.bag(l,b,"none");take(p,PlaceForYouRegistry.BAG,"Kit's bag");cue(p,"Kit's bag. Heavier than it looks. Give it to someone, set it at the gate, or help unpack it.");return true;}
+                PlaceForYouSite.bag(l,b,"none");take(p,PlaceForYouRegistry.BAG,"Kit's bag");cue(p,"Kit's bag. Heavier than it looks.");return true;}
             cue(p,"Kit's bag, packed.");return true;}
         if(kind==PlaceForYouBlock.Kind.KETTLE||kind==PlaceForYouBlock.Kind.STOVE){
             if(ch==SUPPER&&own.getString("Activity").equals("tea")&&!own.getBoolean("ActivityDone")){edit(p,o->o.putBoolean("Kettle",true));l.playSound(null,b.offset(rel),SoundEvents.FIRE_EXTINGUISH,SoundSource.BLOCKS,.3F,1.8F);cue(p,"The kettle's warm already. It always is.");return true;}

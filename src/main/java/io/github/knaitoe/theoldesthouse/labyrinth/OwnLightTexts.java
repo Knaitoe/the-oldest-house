@@ -41,5 +41,4 @@ public final class OwnLightTexts {
         return t.toString();
     }
     public static ItemStack account(String name,CompoundTag own){return HouseWriting.book(LiteraryTexts.accountTitle(LabyrinthPlace.OWN_LIGHT),name,styled(HouseWriting.WritingStyle.PLAIN,accountText(name,own)));}
-    public static final String HINT="Someone walks the other branch with your walk and your light. When they turn back, don't follow.";
 }

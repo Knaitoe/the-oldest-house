@@ -11,7 +11,7 @@ import net.minecraft.nbt.CompoundTag;
  */
 public final class DartsGame {
     public enum Mode { X01, CLOCK;
-        public String title(){return this==X01?"301":"Round the clock";}
+        public String title(){return this==X01?"301":"Around the clock";}
         public Mode other(){return this==X01?CLOCK:X01;}
     }
     public enum Ring { MISS, SINGLE, DOUBLE, TREBLE, OUTER, BULL }
@@ -89,7 +89,7 @@ public final class DartsGame {
         }else{
             int t=score[turn];
             boolean on=t<BULL_TARGET?(h.ring==Ring.SINGLE||h.ring==Ring.DOUBLE||h.ring==Ring.TREBLE)&&h.number==t:(h.ring==Ring.OUTER||h.ring==Ring.BULL);
-            if(on){score[turn]=t+1;if(score[turn]>BULL_TARGET){winner=turn;last=h.say()+". Round the clock.";}else last=h.say()+". On to "+(score[turn]==BULL_TARGET?"the bull":String.valueOf(score[turn]))+".";}
+            if(on){score[turn]=t+1;if(score[turn]>BULL_TARGET){winner=turn;last=h.say()+". Around the clock.";}else last=h.say()+". On to "+(score[turn]==BULL_TARGET?"the bull":String.valueOf(score[turn]))+".";}
             else last=h.say()+". Still on "+(t==BULL_TARGET?"the bull":String.valueOf(t))+".";
         }
     }

@@ -77,7 +77,7 @@ public final class BorrascaShopTexts {
             case BAIT_SIGN->"WORMS and BAIT, painted by hand, with an arrow down to the freezer.";
             case TIRES->"Used tires stacked by the wall. A price is chalked on the top one and rubbed half out.";
             case GROCERIES->"Tins of soup and beans, boxes of cereal and matches, sacks of flour on the bottom shelf.";
-            case CROCKERY->"Heavy diner plates, mugs with a stripe round the rim, bowls stacked three deep.";
+            case CROCKERY->"Heavy diner plates, mugs with a stripe around the rim, bowls stacked three deep.";
             // 0.4.431: Kendra's bike on its kickstand (stage 0), Patrick's dropped on its side (stage 1).
             case BIKE->stage==0?"Kendra's bike, on its kickstand. The seat is let all the way down, and the chain shines with fresh oil."
                 :"Patrick's bike, dropped on its side where anybody could trip on it. A baseball card is pinned to the fork so the spokes clatter.";
@@ -89,8 +89,8 @@ public final class BorrascaShopTexts {
             case FRYER->"The fryer. Two baskets hang over the oil.";
             case SINK->"An enamel sink on four legs. One tap drips.";
             case TOILET->"A steel toilet with no seat, bolted to the wall.";
-            case PAIL->stage==1?"A bucket with a square of board over it. There is nothing else in the room but the cot.":"A galvanised bucket.";
-            case DRUM->"A steel drum. A panel is stencilled on it, and a number under the panel.";
+            case PAIL->stage==1?"A bucket with a square of board over it. There is nothing else in the room but the cot.":"A galvanized bucket.";
+            case DRUM->"A steel drum. A panel is stenciled on it, and a number under the panel.";
             case EFFECTS->"Cardboard boxes on steel shelving, a tag wired to each. The tags have numbers on them and no names.";
             case HOOK->"A crane's block and hook, hanging still on its chains.";
             case JUKEBOX->stage==1?"The jukebox, unplugged. The title cards in it have gone brown.":"A jukebox, lit. The titles are typed on little cards. A good half of them are hymns.";
@@ -103,9 +103,9 @@ public final class BorrascaShopTexts {
     static String back(BorrascaBackBlock.Kind kind,net.minecraft.core.BlockPos rel){
         return switch(kind){
             case DOOR,DOOR_TOP->rel.getX()<0?rel.getZ()>-92?"Locked. The steel is warm, and it smells of onions.":rel.getZ()>-108?"Locked, with something heavy pushed up against it.":"Locked. It opens only from inside."
-                :rel.getZ()>-90?"Locked. The paint round the handle has been scrubbed thin.":rel.getZ()>-106?"Locked twice, once above the handle and once below it.":"Locked. The ground in front of it is all bottle caps.";
+                :rel.getZ()>-90?"Locked. The paint around the handle has been scrubbed thin.":rel.getZ()>-106?"Locked twice, once above the handle and once below it.":"Locked. The ground in front of it is all bottle caps.";
             case LAMP->"A bulb in a wire cage, and the moths that got in.";
-            case METER->"A small wheel behind glass, going round.";
+            case METER->"A small wheel behind glass, going around.";
             case VENT->"The fan is running. Onions and old grease.";
             case TRASH_CAN->"The lid has been knocked back into shape more than once.";
             case CRATES->"Two crates of empties. The deposit is three cents a bottle.";

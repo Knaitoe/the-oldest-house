@@ -441,10 +441,10 @@ public final class Kept {
             var lower=st.getValue(DoorBlock.HALF)==net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER?rel:rel.below();
             if(lower.equals(KeptSite.ONWARD))return false;
             int cell=KeptSite.cellOf(lower);if(cell<0)return false;
-            if(d==null||d.stage!=ASKING||d.asking!=cell||d.releasing>=0||busy(d,cell)){cue(p,KeptSite.doorOpen(l,b,cell)?"Glare, from wall to wall. Nothing in it.":"An iron door. Light comes round the edges of it, too much light.");return true;}
+            if(d==null||d.stage!=ASKING||d.asking!=cell||d.releasing>=0||busy(d,cell)){cue(p,KeptSite.doorOpen(l,b,cell)?"Glare, from wall to wall. Nothing in it.":"An iron door. Light comes around the edges of it, too much light.");return true;}
             if(closed(p)<CLOSE_EYES){
                 speak(l,d,cell,cell==1?"Not with your eyes open. Shut them.":"Shut your eyes first.");
-                if(!own.getBoolean("Hinted")){own.putBoolean("Hinted",true);save(p,own);p.sendSystemMessage(Component.literal("Crouch by the door to shut your eyes.").withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC));}
+                if(!own.getBoolean("Hinted")){own.putBoolean("Hinted",true);save(p,own);p.sendSystemMessage(Component.literal("Down by the door, you could keep them shut.").withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC));}
                 return true;
             }
             release(l,d,p);return true;

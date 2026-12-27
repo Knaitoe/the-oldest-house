@@ -29,7 +29,7 @@ public final class LiteraryTexts {
             "Pay the carpenters by the night. Do not ask them to estimate the end. Do not watch them work; they will not work while they are watched.\n\nThe upper ledger names every room.",
             "The plans come from the Blue Room: a robe, then the bell. The clock strikes thirteen while they build. Whoever is not in the last room upstairs by the thirteenth stroke is given a room of their own.");
         case CHILD_ROOM->book("The bedtime card","Dad",
-            "I left the little lamp on. Your mum says it makes the curtains look yellow.\n\nThe train was on the rug when I came in. I have put it back there.",
+            "I left the little lamp on. Your mom says it makes the curtains look yellow.\n\nThe train was on the rug when I came in. I have put it back there.",
             "You used to lose things under that bed. I could never get my shoulder far enough in to fetch them.\n\nIf you hear us, wait until morning. We are asleep downstairs.");
         case CRIMSON_HALL->book("Three cylinders","The housekeeper",
             "The snow falls through the roof, then stays where it lands. A shovel finds the old red floor. We were told it was the clay beneath the house.",
@@ -44,7 +44,7 @@ public final class LiteraryTexts {
             "Green canoe, brown trim. Two paddles.\n\nSat. Out 9:10. In 6:40.\nSun. Out 8:55. In 7:15.\nSat. Out 9:00. In after dark. Paint off the bow.\nSun. Out 8:30.",
             "There is a culvert under the service drive. Kids lie down in the canoe and push through it with their hands. Please don't.\n\nThe water on the other side is not on the map. Whoever brings this canoe back, write down where you went.");
         case ELK_LOT->book("Till receipt","Last Stop",
-            "Two drinks. One broken headlamp. Someone went out to move the trucks and left the till open.",
+            "Two drinks. One broken headlamp. Someone went out to move the trucks and left the register open.",
             "The light found an eye above the hood. Everybody had a reason to shout. Nobody had a reason to listen.\n\nThe field begins beyond the parked pickups.");
         case ELK_FAN->book("An unfinished repair","The tenant",
             "The light flickers at the same point in each turn. I brought the old folding ladder in from the shed. The catches still hold. There is a screwdriver and a replacement bulb in the tray.\n\nI keep my hands below the blades.",
@@ -61,7 +61,7 @@ public final class LiteraryTexts {
             "He flicks my cheek when my eyes close. He says sleeping is how the snow gets you.\n\nThis morning Slaney was out by the snow again.\n\nWhen the snow lets us go, we go fast and don't stop.");
         case CONFESSION->book("Terms of the interview","The listener",
             "He asked for a chair and a book with blank pages. He did not ask for forgiveness. I thought this meant the account would be easier to take down.",
-            "He stops when I leave. When I return, he finds the exact word.\n\nThere are clean books on the low shelf. I put one on the table between our chairs. By the time I reached the last page, I recognised the handwriting.");
+            "He stops when I leave. When I return, he finds the exact word.\n\nThere are clean books on the low shelf. I put one on the table between our chairs. By the time I reached the last page, I recognized the handwriting.");
         // 0.4.50: found aboard the yacht. Readers who took the earlier note keep their own saved original.
         case ELK_CARCASSES->book("Morning aboard","A deckhand",
             "Nobody rang for breakfast. The party was still on the tables, and the doors below stood open, and no one answered from any of them.",
@@ -146,20 +146,10 @@ public final class LiteraryTexts {
         // The longer generated accounts are paged (Confession's count is written out now); every other keeps its one page.
         boolean paged=place==LabyrinthPlace.CONFESSION||place==LabyrinthPlace.MOVIE_NIGHT||place==LabyrinthPlace.COSTUME_NIGHT||place==LabyrinthPlace.WINTER_LAKE||place==LabyrinthPlace.ELK_LOT||place==LabyrinthPlace.WINCHESTER||place==LabyrinthPlace.MAPPING_INTERIOR||place==LabyrinthPlace.DEVILS_ROCK||place==LabyrinthPlace.USHER&&own.getBoolean("Fell0507");
         return paged?book(title,name,GhostsSet.pages(text).toArray(String[]::new)):book(title,name,text);}
-    /** 0.4.105: the rule a source paper used to state outright, given once in plain words after its paper is read; the paper stays in its writer's voice. */
+    /** 0.4.105: what a first paper leaves out, said once after it has been read; the paper stays in its writer's voice. 0.4.844: where the paper, or somebody in the story, says it, nothing is said here. */
     public static String hint(LabyrinthPlace place){return switch(place){
-        case DARE_IN_THE_DARK->"Shut the door, stand on the mat with the candle, and keep looking at your own eyes in the glass.";
         case WHISTLERS->LookoutTexts.HINT;
         case WORK_PRINT->WorkPrintTexts.HINT;
-        case POLAROID_TRAIL->PolaroidTexts.HINT;
-        case LEFT_RIGHT->LeftRightTexts.HINT;
-        case DEAD_AIR->DeadAirTexts.HINT;
-        case PITT->PittTexts.HINT;
-        case CLOSING_HALL->ClosingHallTexts.HINT;
-        case STOREROOM->StoreroomTexts.HINT;
-        case STILLNESS->StillnessTexts.HINT;
-        case LINE->LineTexts.HINT;
-        case OWN_LIGHT->OwnLightTexts.HINT;
         case POLYBIUS->PolybiusTexts.HINT;
         case REPLACEMENT->ReplacementTexts.HINT;
         case LAST_SWIMMER->SwimmerTexts.HINT;
@@ -167,7 +157,6 @@ public final class LiteraryTexts {
         case PLACE_FOR_YOU->PlaceForYouTexts.HINT;
         case SECOND_PERSON->SecondPersonTexts.HINT;
         case DEER_ROAD->DeerRoadTexts.HINT;
-        case STATE_ROUTE->StateRouteTexts.HINT;
         case MARSH_SUPPER->MarshSupperTexts.HINT;
         case THE_DRAWING->DrawingTexts.HINT;
         case CORNER_HOUSE->CornerTexts.HINT;
@@ -195,14 +184,8 @@ public final class LiteraryTexts {
         case LITTLE_LONGER->LongerTexts.HINT;
         case SLEEPING_KING->KingTexts.HINT;
         case TALL_GRASS->TallGrassTexts.HINT;
-        case GROWING_THINGS->GrowingThingsTexts.HINT;
         case LAST_CROSSING->LastCrossingTexts.HINT;
         case PINEHOOK->PinehookTexts.HINT;
-        case FEET_UP->"Start on the big chair and keep off the floor to the attic. The bases are rests; the third touch puts you out at the front door.";
-        case MINIATURES->"Examine the models on three separate visits.";
-        case USHER->"Close the coffin lid or leave it open, then come back on a later visit.";
-        case DEVILS_ROCK->"Read each loose page where it lies; more appear over three visits. After the last page, the path to the rock is still there.";
-        case WHEEL->"Find Mother's room, then leave by the door with no number.";
         default->null;};}
     /** 0.4.105: an account is titled with its room's prose name, never its internal id. A book title holds 32 characters, so the longest names are shortened. */
     public static String accountTitle(LabyrinthPlace place){
@@ -215,7 +198,7 @@ public final class LiteraryTexts {
     static String rabbitAccount(CompoundTag own){
         String rabbit=own.getString("RabbitName").isBlank()?"Slaney":own.getString("RabbitName");
         return rabbit+" was by the snow every morning. Every night the meat came in the same skin. Father said he had been through the creek again. His tracks never went near it. Both his legs were dark to the hip.\n\n"
-            +(own.getBoolean("CarvingRead")?"He had cut my initials into the tree beside my mother's name, and under them a little rabbit with "+rabbit+" at its feet. He had gone round her name so many times the bark nearly came away.\n\n":"")
+            +(own.getBoolean("CarvingRead")?"He had cut my initials into the tree beside my mother's name, and under them a little rabbit with "+rabbit+" at its feet. He had gone around her name so many times the bark nearly came away.\n\n":"")
             +"A searcher found me with a light and a radio. Back in the trees, Father got the poles under his arms and went the other way. One of the men asked where he was going. I said hunting.\n\n"
             +"Years later a rabbit sat in the flowers outside a window, brown at the tips, and I kept my mouth shut tight the way I had under that tree, so I would not lose anything he gave me.";
     }

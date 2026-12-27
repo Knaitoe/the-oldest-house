@@ -25,8 +25,8 @@ public final class UncannyArtifactItem extends Item {
     @Override public int getUseDuration(ItemStack s,LivingEntity e){return mirror?72000:0;}
     @Override public UseAnim getUseAnimation(ItemStack s){return mirror?UseAnim.BOW:UseAnim.NONE;}
     @Override public void appendHoverText(ItemStack s,TooltipContext context,List<Component> lines,TooltipFlag flag){
-        lines.add(Component.literal(mirror?"A dark face. It takes a little blood.":"Hold in the off hand.").withStyle(net.minecraft.ChatFormatting.GRAY));
-        lines.add(Component.literal("Sneak-use: read the tag").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+        lines.add(Component.literal(mirror?"A dark face. It takes a little blood.":"It sits well in the other hand.").withStyle(net.minecraft.ChatFormatting.GRAY));
+        lines.add(Component.literal("There is a tag on it.").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
     }
     private static void lore(ServerPlayer p,boolean mirror){
         var book=UncannyTexts.artifact(mirror);

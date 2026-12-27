@@ -197,7 +197,7 @@ public final class RhythmTests {
         var p=NativeTestPlayers.survival(h,"companion_reader");var l=p.serverLevel();var wolf=EntityType.WOLF.create(l);wolf.moveTo(p.position());wolf.setTame(true,false);wolf.setOwnerUUID(p.getUUID());wolf.setHealth(5);l.addFreshEntity(wolf);var id=wolf.getUUID();
         try{
             h.assertTrue(CompanionOrders.issue(wolf,p,CompanionOrders.Order.STAY),"the original owner sets Stay");NativeTestPlayers.messages(p);
-            h.assertTrue(!CompanionOrders.issue(wolf,p,CompanionOrders.Order.EXIT)&&NativeTestPlayers.messages(p).stream().anyMatch(s->s.contains("route here")),"an unavailable route gives an actual native message");
+            h.assertTrue(!CompanionOrders.issue(wolf,p,CompanionOrders.Order.EXIT)&&NativeTestPlayers.messages(p).stream().anyMatch(s->s.contains("does not move")),"an unavailable route gives an actual native message");
             wolf.moveTo(p.getX()+20,p.getY(),p.getZ());h.assertTrue(!CompanionOrders.command(p,wolf.getId(),CompanionOrders.Order.FOLLOW.ordinal())&&NativeTestPlayers.messages(p).stream().anyMatch(s->s.contains("Stand close")),"an out-of-reach wheel request explains how to try again");
             h.assertTrue(wolf.getUUID().equals(id)&&wolf.getHealth()==5&&p.getUUID().equals(wolf.getOwnerUUID())&&CompanionOrders.order(wolf)==CompanionOrders.Order.STAY&&wolf.isOrderedToSit(),"both refusals preserve the actual companion, health, owner and chosen order");h.succeed();
         }finally{wolf.discard();NativeTestPlayers.remove(p);}

@@ -168,7 +168,7 @@ public final class HouseReadMoments {
         p.serverLevel().setBlock(at,state.setValue(HouseReadPropBlock.LIFTED,index+1),Block.UPDATE_CLIENTS);
         HouseReadSites.act(p,BATHROOM,"picked up the "+ROUTINES[item]+" from position "+(position+1));routine(p,item,position);
         {var v=visit(p,BATHROOM);int age=v.getInt("Age");if(v.getBoolean("Knocked")&&!v.contains("GoneAt")&&age-v.getInt("ShiftedAt")>=60){v.putInt("ShiftedAt",age);save(p,BATHROOM,v);var base=HouseReadSites.base(p.server,p.getUUID(),BATHROOM);if(base!=null)HouseReadSites.sound(p,SoundEvents.WOOD_STEP,base.offset(HouseReadRooms.entry(BATHROOM)).south(),.35f);}}
-        p.displayClientMessage(Component.literal("The "+ROUTINES[item]+". Use it at the mirror."),true);return true;
+        p.displayClientMessage(Component.literal("The "+ROUTINES[item]+"."),true);return true;
     }
     /** The routine item in hand goes back to its own place on the counter. */
     private static void putBack(ServerPlayer p,BlockPos b){

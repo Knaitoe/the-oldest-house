@@ -627,7 +627,7 @@ public final class ElkHunt {
         own.putInt("ElkHidden", 0);
         if (ElkCarcassMap.crawlZone(r) && !own.getBoolean("ElkHintCrawl") && p.getPose() != Pose.SWIMMING) {
             own.putBoolean("ElkHintCrawl", true);
-            p.displayClientMessage(Component.literal("Crouch to get down under the hides."), true);
+            p.displayClientMessage(Component.literal("There is room under the hides."), true);
         }
         long now = level.getGameTime();
         if (sees(p, killer, b)) {
@@ -864,7 +864,7 @@ public final class ElkHunt {
                 } else {
                     setStage(own, ASHORE);
                     own.putInt("ElkWaypoint", -1);
-                    p.displayClientMessage(Component.literal("You never saw him go. He will be back."), true);
+                    p.displayClientMessage(Component.literal("You never saw him go."), true);
                 }
                 return;
             }

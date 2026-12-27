@@ -23,7 +23,7 @@ public final class BikeNightTexts {
     public static final String RAILINGS="Iron railings, taller than you are, with points on them.";
     public static final String LAMP="A park lamp. It gives a small light and a hum.",LAMP_FAILING="This one keeps going out. Each time it comes back a little later.";
     public static final String BENCH="A park bench. Somebody has cut initials into its back, and somebody else has cut them out again. The cross that was between them is still there.";
-    public static final String BIN="A wire bin, a third full: wrappers, a paper bag, a burst balloon.";
+    public static final String BIN="A wire trash can, a third full: wrappers, a paper bag, a burst balloon.";
     /** 0.4.471: the bench by the playground; the drinking fountain, pressed and already running; the payphone, lifted and already held. */
     public static final String CARVED="A park bench. Cut into its back long ago, and gone the same weathered way as the wood: R.D., a heart, A.L. Nobody has cut these out.";
     /** 0.4.519 (the owner: "both benches should have unique text"): the third bench, nearest the gate. */
@@ -32,10 +32,10 @@ public final class BikeNightTexts {
     public static String bench(int which){return which==BikeNightSite.BY_THE_PLAYGROUND?CARVED:which==BikeNightSite.BY_THE_GATE?BENCH_WORN:BENCH;}
     public static final String FOUNTAIN="You press the button and drink. The water is cold, and tastes of the pipe.";
     public static final String FOUNTAIN_RUNNING="It is still running.";
-    public static final String PHONE="A payphone. You lift the handset: a dial tone. It wants a coin, and you have not got one.";
+    public static final String PHONE="A payphone. You lift the handset: a dial tone. It wants a coin, and you don't have one.";
     public static final String PHONE_HELD="The dial tone goes on.";
     public static final String RACK="A bike rack bolted to the path. Six places.";
-    public static final String BORDER="Squared timbers round the sand, worn pale where people step over them.";
+    public static final String BORDER="Squared timbers around the sand, worn pale where people step over them.";
     /** 0.4.465, the swings: a hand on the frame; what a reader on one is told once; coming down off one; a hand on the mark. */
     public static final String SWINGS="A steel frame with four swings on chains under it. The paint is worn through where hands go. Scratched into one post: T.R. WENT OVER THE BAR. Under that, in other scratches: DID NOT.";
     /**
@@ -68,14 +68,14 @@ public final class BikeNightTexts {
     public static final String BARS_LOW="Out of reach from down here. Jump for them, or go up the ladder at either end.";
     public static final String BARS_ON="You are standing on top of them. Nobody is about to tell you to get down.";
     public static final String BARS_FAR="Not from here. Get under them.";
-    public static final String BARS_HINT="Strafe to swing. Strafe again at the top of the swing to catch the next rung. Too early, and you drop. Sneak lets go.";
+    public static final String BARS_HINT="Side to side. Reach for the next rung at the top of the swing. Too early, and you drop.";
     /** 0.4.470: a hand let go before the swing had carried it to the next rung. */
     public static final String BARS_EARLY="Too early. Your hand misses the rung.";
     public static final String BARS_ACROSS="Across, from one end to the other, and not a foot on the sand.";
     /** 0.4.468, the seesaw: a hand on it; a hand on an end somebody is on; and what a reader sitting on it is told once. */
     public static final String SEESAW="A seesaw: a long board on a steel stand, with a seat and a handle at each end.";
     public static final String SEESAW_TAKEN="Somebody is on that end.";
-    public static final String SEESAW_HINT="Jump to push off the sand when your end is down. Push just as you land, and it bounces. Sneak gets off.";
+    public static final String SEESAW_HINT="Push off the sand when your end is down. Push just as you land, and it bounces.";
     /** 0.4.470: the other end came down hard, to the reader thrown off the top; and to the one who came down, of the one they threw. */
     public static final String SEESAW_THROWN="The bump throws you off the top.";
     public static final String SEESAW_THREW="The bump throws %s off the other end.";
@@ -86,13 +86,13 @@ public final class BikeNightTexts {
     public static final String ROUNDABOUT="A merry-go-round. Push it along its rim, the way it is to go.";
     public static final String ROUNDABOUT_ON="You are on it. It is pushed from the sand, by a rail.";
     public static final String ROUNDABOUT_FAR="Too far off to push it.";
-    public static final String ROUNDABOUT_HINT="Sneak to hold on. Stand up on it when it is going fast and it throws you off.";
+    public static final String ROUNDABOUT_HINT="Keep low to hold on. Stand up on it when it is going fast and it throws you off.";
     /** 0.4.471, the climbing frame: a hand on it; and what a reader who gets to the top of it is told once. */
     public static final String DOME="A climbing dome: steel bars bolted into triangles, worn bright where hands and shoes go. Walk into it and you climb it. Keep low, and you can get in between the bars at the bottom.";
     public static final String DOME_TOP="The top of the dome. From here you can see over the railings to the street.";
     public static final String SPRING="A horse on a spring, bolted into the ground. Its paint is gone where knees go.";
     public static final String SPRING_TAKEN="Somebody is on it.";
-    public static final String SPRING_HINT="Strafe to rock it. Rock with it, and it goes further. Sneak gets off.";
+    public static final String SPRING_HINT="Side to side. Rock with it, and it goes further.";
     /** The sand: a ball packed; no more to be carried; no room for one; what is left of one carried out of the night. */
     public static final String SAND="You pack a ball of sand. It holds.";
     public static final String SAND_FULL="Your pockets are full of sand.";
@@ -211,7 +211,7 @@ public final class BikeNightTexts {
         "They never chase me. I don't know if that's good.",
         "Don't look back. Just pedal."};
     public static final String[] GUS_BEHIND={"Behind you! Right behind you!","He's on you! Go! GO!","Pedal! Don't look, just pedal!"};
-    public static final String[] GUS_ROUND={"They went round! One of them went round!","Not that way! One's waiting up there!","They split up. Since when do they split up?"};
+    public static final String[] GUS_ROUND={"They went around! One of them went around!","Not that way! One's waiting up there!","They split up. Since when do they split up?"};
     public static final String GUS_CHURCH="Not the graveyard. Anywhere else. I told you the story!";
     /** 0.4.490, in the cemetery: coming in after his friend, and past its first bank. At the row of small stones he says nothing. */
     public static final String GUS_YARD="We're in the graveyard. We are in the graveyard.",GUS_YARD_ON="Stay on the path. That's all I'm saying. Stay on the path.";
@@ -219,7 +219,7 @@ public final class BikeNightTexts {
      * 0.4.511: what somebody who was caught in the town is told of their bike when it turns up in a later hall (the make's name
      * goes in), and what a hand on it is told after that.
      */
-    public static final String CHAINED="It is %s. A chain goes round its frame and through the fence, and the front wheel is bent. The padlock is the one off the park gate.";
+    public static final String CHAINED="It is %s. A chain goes around its frame and through the fence, and the front wheel is bent. The padlock is the one off the park gate.";
     public static final String CHAINED_HAND="The chain is tight, and the padlock is shut.";
     /** 0.4.509: Gus, with his cap down off the back gate's post and on him again; and the cap, looked at where it hangs. */
     public static final String[] GUS_CAP_BACK={"That's my cap. That's my mom's writing in it. So it's mine.","Tully had it on. I'm not asking."};
@@ -279,7 +279,7 @@ public final class BikeNightTexts {
     /** Called after the readers, in the chase. */
     public static final String[] CHASE_JEERS={"You can't pedal forever!","Run, science club!","I'm keeping the hat!","Nowhere to go, dorks!","Slow down, we just want to talk!","Your bike's gonna be MY bike!",
         // 0.4.482, in the town: they call to each other as much as at the readers.
-        "Go round! Go ROUND!","They went down the alley!","Cut them off at the bank!","I see you, science club!","Take the gap! The gap!","Nice shortcut. We know it too!","That's a dead end, genius!","Where's your sand now?"};
+        "Go around! Go AROUND!","They went down the alley!","Cut them off at the bank!","I see you, science club!","Take the gap! The gap!","Nice shortcut. We know it too!","That's a dead end, genius!","Where's your sand now?"};
     /** In the hunt (0.4.482): what the one who has a reader's bike says, each his own, and what each calls as they go off with it. */
     public static final String[] CAUGHT={"Thanks for the bike!","Got it! I got the bike!","Finders keepers, science club."};
     public static final String[] LEAVING={"See you around, dorks!","Later, science club!","Nice doing business!"};
@@ -319,7 +319,7 @@ public final class BikeNightTexts {
         {"We can't go past the corner.","I got two the same. Want to swap?"},
         {"It's the late show. The one with the hands.","We've been here since seven.",LINE_NO_CUTTING},
         {"The lot's closed. We're only sitting.","You should see what those three did to the swings."},
-        {"Forty-one carts. I count them every night.","We're shut. I'm only bringing these in."}};
+        {"Forty-one carts. I count them every night.","We're closed. I'm only bringing these in."}};
     /**
      * 0.4.675 (owner: "change dialogue for morning humans"): the same people, the next morning, to a reader whose night has turned to
      * dawn. The costumes are off (the client draws them in their plain clothes).
@@ -336,7 +336,7 @@ public final class BikeNightTexts {
      */
     public static final String[] CARTS_MIND={"Mind out! These don't stop easy.","Coming through. When you're ready."};
     public static final String[] CARTS_THROUGH={"Through the gap! Go on!","Mind the handles!"};
-    public static final String[] CARTS_ROUND={"Not through my carts, Tully.","Go round, Ray-Ray. Go on.","Round the end, Duff."};
+    public static final String[] CARTS_ROUND={"Not through my carts, Tully.","Go around, Ray-Ray. Go on.","Around the end, Duff."};
     /** Every line of the people on the pavements, for the case that holds them to how they talk. */
     // 0.4.489, the cemetery: what is cut on its stones, as a hand on one is told (CalderGraves.inscription).
     /** The row of small stones near the back: the proposal's "names and nothing else", and the one date. */
@@ -387,7 +387,7 @@ public final class BikeNightTexts {
     /** 0.4.495: somebody in the Hollow has missed, on a bike and on foot. */
     public static final String UNDER_RIDING="You go down into the mist. Something in it has the back wheel, and lets go.";
     /** 0.4.499: caught in the Hollow. */
-    public static final String TAKEN="You come round on the pavement outside the cemetery gate. It is getting light. The bike is gone.";
+    public static final String TAKEN="You come to on the sidewalk outside the cemetery gate. It is getting light. The bike is gone.";
     /** 0.4.498: through the back gate. */
     public static final String THROUGH="The gate is behind you. Down the hill, the lights of Calder Falls are on again.";
     public static final String UNDER_WALKING="You go down into the mist. Something in it has your ankle, and lets go.";
@@ -455,7 +455,7 @@ public final class BikeNightTexts {
         }+", and down the hill the lights of the town were on again.");
         if(own.getBoolean("CapBack"))p.add("Gus's cap was on a nail in the gatepost. He took it down and looked inside it, and put it on.");
         int lying=own.getInt("BikesSeen");
-        if(lying>0)p.add((lying>=3?"Their three bikes were":lying==2?"Two of their bikes were":"One of their bikes was")+" lying on the pavement outside the cemetery's front gate. Nobody was with "+(lying==1?"it":"them")+".");
+        if(lying>0)p.add((lying>=3?"Their three bikes were":lying==2?"Two of their bikes were":"One of their bikes was")+" lying on the sidewalk outside the cemetery's front gate. Nobody was with "+(lying==1?"it":"them")+".");
         String left=own.getString("Left");
         if(!left.isEmpty())p.add(left.equals("park")?"I went back the way I had come.":"There was a door in the wall across the lane.");
         // 0.4.517: Gus's page said of the rack's bikes that nobody comes back for them.
@@ -468,7 +468,7 @@ public final class BikeNightTexts {
     public static ItemStack source(){
         return HouseWriting.book("A page from a school pad","Gus",pages(HouseWriting.WritingStyle.PLAIN,
             "HALLOWEEN PLAN. Secret.\n\n1. They say we are too old for trick or treat. Fine.\n\n2. Meet at Calder Park when it is dark. The gate will be chained. Come through the tool shed. The lock on it has been broken since summer.",
-            "3. Bring your bike. If you have not got one there are always some in the rack that nobody comes back for.\n\n4. Bring a flashlight. Bring candy if you have any.",
+            "3. Bring your bike. If you don't have one there are always some in the rack that nobody comes back for.\n\n4. Bring a flashlight. Bring candy if you have any.",
             "5. If Tully and those guys turn up do NOT say anything. Remember last time.\n\n6. Do NOT cut through the graveyard. I mean it. You know why.\n\nGus\n\nP.S. The one with the card in its spokes is mine. Kidding. Take any."));
     }
 
@@ -479,7 +479,7 @@ public final class BikeNightTexts {
     /** The account, from the reader's own record: the park, and (0.4.508) the streets, the Hollow and the way out of it. */
     public static ItemStack account(String name,CompoundTag own){
         var p=new ArrayList<String>();
-        p.add("It was the last night of October in a town called Calder Falls, and I was in the park after it had shut.");
+        p.add("It was the last night of October in a town called Calder Falls, and I was in the park after it had closed.");
         String bike=bike(own.getString("Bike"));
         p.add(bike.isEmpty()?"There were six bikes in the rack by the gate. I did not take one.":"There were six bikes in the rack by the gate. I took "+bike+".");
         // 0.4.476: Gus, if they met him; and his story, if they were there for the end of it.
@@ -494,9 +494,9 @@ public final class BikeNightTexts {
         if(overs>0)p.add("I went all the way over the bar on one of the swings"+(overs>1?", and then did it again":"")+". "+(seenBy.isEmpty()?"Nobody saw.":seenBy+" saw.")
             +(own.getBoolean("Scratched")?" I scratched DID TOO into the post, under DID NOT.":""));
         if(!sawOver.isEmpty())p.add("I saw "+sawOver+" go all the way over the bar on the swings.");
-        if(own.getInt("Slid")>0)p.add(own.getInt("Slid")>2?"I went down the slide, and then went round and did it again.":"I went down the slide.");
+        if(own.getInt("Slid")>0)p.add(own.getInt("Slid")>2?"I went down the slide, and then went around and did it again.":"I went down the slide.");
         String slideBike=bike(own.getString("SlideBike"));
-        if(!slideBike.isEmpty())p.add("I rode "+slideBike+" up the slide, turned it round at the top, and rode it down again.");
+        if(!slideBike.isEmpty())p.add("I rode "+slideBike+" up the slide, turned it around at the top, and rode it down again.");
         if(own.getInt("Crossed")>0)p.add("I went all the way across the monkey bars, hand over hand, without a foot on the sand.");
         else if(own.getInt("BarsMissed")>0)p.add("I went for the next rung of the monkey bars too early, and dropped into the sand.");
         else if(own.getInt("Hung")>0)p.add("I hung from the monkey bars for a while, and dropped.");
@@ -508,7 +508,7 @@ public final class BikeNightTexts {
         else if(own.getBoolean("SeesawSat"))p.add("I sat on one end of the seesaw for a while.");
         int rounds=(int)(own.getDouble("RoundTurned")/(Math.PI*2));
         if(own.getInt("RoundFlung")>0)p.add("I stood up on the merry-go-round while it was going fast, and it threw me off into the sand.");
-        else if(rounds>0)p.add("I went round on the merry-go-round "+(rounds==1?"once":Stillness.words(rounds)+" times")+".");
+        else if(rounds>0)p.add("I went around on the merry-go-round "+(rounds==1?"once":Stillness.words(rounds)+" times")+".");
         else if(own.getInt("RoundPushed")>0)p.add("I pushed the merry-go-round and watched it turn.");
         if(own.getBoolean("DomeTop"))p.add("I climbed to the top of the climbing dome and looked out over the railings.");
         if(own.getInt("Sprung")>0)p.add("I rocked the horse on its spring as far as it would go, for no reason at all.");

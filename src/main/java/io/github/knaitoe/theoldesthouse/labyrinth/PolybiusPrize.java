@@ -141,7 +141,7 @@ public class PolybiusPrize extends Item {
 
     @Override public void releaseUsing(ItemStack stack,Level level,LivingEntity e,int left){
         if(kind==Kind.FINGER_TRAP&&!level.isClientSide&&e instanceof ServerPlayer p&&pull(stack)>0)
-            p.displayClientMessage(Component.literal("It holds on. Crouch to push your fingers together."),true);
+            p.displayClientMessage(Component.literal("It holds on. Fingers pushed together might come out."),true);
     }
 
     /** The arm a worn prize goes on: the arm of the hand that held it. */

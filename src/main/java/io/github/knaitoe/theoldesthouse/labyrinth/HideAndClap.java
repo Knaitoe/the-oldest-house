@@ -637,7 +637,7 @@ public final class HideAndClap {
             player.displayClientMessage(Component.literal("Someone is waiting for you to put the blindfold on. You can still turn back.")
                     .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), true);
             // 0.4.105: the note says she will finish the game; this says what that costs, before the blindfold goes on.
-            player.displayClientMessage(Component.literal("If the minute runs out you die, and drop everything you carry, even with keepInventory on.")
+            player.displayClientMessage(Component.literal("If the minute runs out you die, and everything you carry stays here.")
                     .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), false);
         }
         closeEntry(level, data, copy);

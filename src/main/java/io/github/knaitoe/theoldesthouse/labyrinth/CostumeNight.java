@@ -266,7 +266,7 @@ public final class CostumeNight {
             var hank=cast(p.serverLevel(),w,HANK);if(hank!=null)speak(hank,HANK,"You made it. Good. You stay right there.",List.of(p),80);
         }
         else if(!out)hint(p,own,"ParkHint0503","The contest isn't over. Hank hasn't given the ribbon yet.");
-        else if(!own.getBoolean("Crossing0503"))hint(p,own,"CrossHint0503","You were already on the grass when the lights went. Go back onto the sand and cross with her in sight.");
+        else if(!own.getBoolean("Crossing0503"))hint(p,own,"CrossHint0503","You were already on the grass when the lights went. She is still out on the sand.");
         else hint(p,own,"LookHint0503","Which one was she? Look back across the sand.");
     }
     private static void hint(ServerPlayer p,CompoundTag own,String key,String text){if(own.getBoolean(key))return;own.putBoolean(key,true);p.displayClientMessage(Component.literal(text),true);}

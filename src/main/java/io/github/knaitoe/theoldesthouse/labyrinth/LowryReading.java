@@ -106,11 +106,11 @@ public final class LowryReading {
         """
         PUZZLE 31. ACROSS: 1. Long trip (7) JOURNEY. 5. Frozen rain (5) SLEET. 8. Place to wait (5) LOBBY. 9. Not on time (4) LATE.
 
-        DOWN: 1. Carry-on (3) BAG. 2. Winter month, short (3) JAN. 3. What a ticket buys (4) FARE. 6. Not found (4) LOST.
+        DOWN: 1. Preserve in glass (3) JAR. 2. Ready for business (4) OPEN. 3. Not down (2) UP. 6. Not found (4) LOST.
 
         PUZZLE 32. ACROSS: 1. Seat on a coach (5) _____. 4. Warm thing to wear (4) COAT. 7. A little bite (6) MORSEL. 10. Plenty (6) ______.
 
-        DOWN: 1. Keep for later (5) STORE. 2. Hunger, in a word (4) ____. 5. What the snow does (5) ______.
+        DOWN: 1. Keep for later (5) STORE. 2. Hunger, in a word (4) ____. 5. What the snow does (5) _____.
 
         PUZZLE 33. Not started. In pen, across the grid: 4 DAYS. Then, under it, crossed out: 7.
         """,

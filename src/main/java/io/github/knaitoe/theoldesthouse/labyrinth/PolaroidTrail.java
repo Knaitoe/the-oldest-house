@@ -191,7 +191,7 @@ public final class PolaroidTrail {
                 LiteraryVignettes.open(p,PLACE,own,"Tag"+n,PolaroidTexts.tag(n,p.getGameProfile().getName()),b.offset(rel));return true;}
             case PHOTO->{take(p,b,rel,own);return true;}
             case BALLOON->{sound(l,Vec3.atCenterOf(b.offset(rel)),PolaroidRegistry.BALLOON.get(),.6F,1.2F);cue(p,"A yellow balloon on a string, tied off on something under it.");return true;}
-            case BOWL->{cue(p,"A ceramic cat bowl with a name painted round the rim. The water in it is fresh.");return true;}
+            case BOWL->{cue(p,"A ceramic cat bowl with a name painted around the rim. The water in it is fresh.");return true;}
             case CLOTHES->{cue(p,"Sheets off somebody's line, men's shirts, a child's coat. Flattened, slept on. One of the shirts is the same as the one you had on, on the porch.");return true;}
             case SEAT->{boolean theirs=b.offset(rel).equals(sat(b,own));if(theirs)SITTER.remove(p.getUUID()); // a hand on it has them see it as it is, for a moment
                 cue(p,theirs?"Someone is sitting here. You do not look at their face.":"Velvet, worn shiny. The seat is warm.");return true;}
@@ -211,7 +211,7 @@ public final class PolaroidTrail {
         for(var q:all){var own=q==p?mine:own(q);var list=shots(own);
             for(int i=0;i<list.size();i++){var t=list.getCompound(i);var s=shot(t.getString("Id"));
                 if(s==null||!s.drop().equals(rel)||t.getInt("State")!=2)continue;
-                t.putInt("State",3);put(own,t);
+                t.putInt("State",3);t.putLong("Taken",l.getGameTime());put(own,t);
                 if(s.visit()==3)own.putInt("Collected204",own.getInt("Collected204")+1);
                 if(q!=p)save(q,own);lift(p,b,mine,s);
                 LiteraryVignettes.give(p,photo(t.getByteArray("Frame"),s.id(),q.getGameProfile().getName()));
@@ -238,14 +238,16 @@ public final class PolaroidTrail {
     // ------------------------------------------------------------------------------------------------ Josh
     record Echo(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> level,Vec3 at,Vec3 target,long until){}
     static final Map<UUID,Echo> ECHO=new HashMap<>();
+    /** How long the white border of the first photograph is left to its reader before Josh speaks: as long as its line stays up. */
+    static final int BORDER_READ=100;
     /** Josh on the walkie, once per line per reader; and, where given, his shape at a place with his flashlight on the next one. */
     static void josh(ServerPlayer p,CompoundTag own,String line,@Nullable Vec3 at,@Nullable Vec3 target){
-        var said=own.getList("Josh204",Tag.TAG_STRING);for(int i=0;i<said.size();i++)if(said.getString(i).equals(line)&&at==null)return;
-        if(at==null){said.add(StringTag.valueOf(line));own.put("Josh204",said);}
+        if(at==null){if(said(own,line))return;var said=own.getList("Josh204",Tag.TAG_STRING);said.add(StringTag.valueOf(line));own.put("Josh204",said);}
         p.displayClientMessage(Component.literal(PolaroidTexts.walkie(PolaroidTexts.josh(line))).withStyle(ChatFormatting.GOLD),true);
         p.serverLevel().playSound(null,p.blockPosition(),PolaroidRegistry.WALKIE_SOUND.get(),SoundSource.PLAYERS,.6F,1F);
         if(at!=null&&target!=null)ECHO.put(p.getUUID(),new Echo(p.level().dimension(),at,target,p.serverLevel().getGameTime()+70));
     }
+    private static boolean said(CompoundTag own,String line){var said=own.getList("Josh204",Tag.TAG_STRING);for(int i=0;i<said.size();i++)if(said.getString(i).equals(line))return true;return false;}
     static void echoes(MinecraftServer s){
         for(var it=ECHO.entrySet().iterator();it.hasNext();){var e=it.next();var p=s.getPlayerList().getPlayer(e.getKey());var echo=e.getValue();
             if(p==null||!p.level().dimension().equals(echo.level())){it.remove();continue;}
@@ -429,7 +431,9 @@ public final class PolaroidTrail {
                         if(find(own,s.id())==null)return true;}
                 }
                 case 1->{if(now>=t.getLong("At")){drop(p,b,t,s);dirty=true;}}
-                case 3->{if(s.id().equals("creek")||s.id().equals("bowl")||s.id().equals("clothes")){var spot=PolaroidSite.at(b,t.getDouble("SX"),t.getDouble("SY"),t.getDouble("SZ"));
+                // 0.4.844: with the first one in their hand, and its border read, Josh says what to do with it.
+                case 3->{if(s.id().equals("creek")&&now>=t.getLong("Taken")+BORDER_READ&&!said(own,"first")){josh(p,own,"first",null,null);dirty=true;}
+                    if(s.id().equals("creek")||s.id().equals("bowl")||s.id().equals("clothes")){var spot=PolaroidSite.at(b,t.getDouble("SX"),t.getDouble("SY"),t.getDouble("SZ"));
                     for(var q:scene(p.server,b))if(Math.hypot(q.getX()-spot.x,q.getZ()-spot.z)<=SPOT&&Math.abs(q.getY()-spot.y)<=1.2&&looking(q,at(b,s.node()),LOOK)){aligned(p,q,b,own,t,s);dirty=true;break;}}}
                 default->{}
             }
@@ -458,7 +462,7 @@ public final class PolaroidTrail {
             for(int i=0;i<PolaroidSite.ROWS.length();i++){stage(l,b.offset(-1,PolaroidSite.PLATEAU,PolaroidSite.rowZ(i)),1);stage(l,b.offset(1,PolaroidSite.PLATEAU,PolaroidSite.rowZ(i)),1);}
             own.putBoolean("Projector204",false);own.putInt("Gates204",own.getInt("Gates204")|FIRE_EXIT);open(l,b,FIRE_EXIT);finishVisit(own,3);
             sound(l,p.position(),PolaroidRegistry.POWER.get(),1F,1F);
-            josh(p,own,"power",p.position().add(0,0,1),PolaroidSite.at(b,15,4,-97));cue(p,"You turn round. The seat behind you is empty, and the power goes.");dirty=true;
+            josh(p,own,"power",p.position().add(0,0,1),PolaroidSite.at(b,15,4,-97));cue(p,"You turn around. The seat behind you is empty, and the power goes.");dirty=true;
         }
         return dirty;
     }

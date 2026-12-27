@@ -370,7 +370,7 @@ public final class DeerRoad {
         var rel=hit.subtract(s.carCentre());double x=rel.x*16,z=rel.z*16;var l=(ServerLevel)s.getLevel();
         if(z>29){
             if(!s.boot){s.boot=true;s.bootAt=l.getGameTime();sound(s,hit,SoundEvents.IRON_TRAPDOOR_OPEN,.7F,.8F);
-                if(!s.triangleTaken)say(p,"In the boot: the warning triangle in its case, a jack, a blanket.");s.sync();return true;}
+                if(!s.triangleTaken)say(p,"In the trunk: the warning triangle in its case, a jack, a blanket.");s.sync();return true;}
             if(!s.triangleTaken){s.triangleTaken=true;LiteraryVignettes.give(p,new ItemStack(DeerRoadRegistry.TRIANGLE.get()));say(p,"The triangle folds out. Its feet want the road behind the car.");var o=own(p);o.putBoolean("DeerTookTriangle",true);save(p,o);s.sync();return true;}
             s.boot=false;s.bootAt=l.getGameTime();sound(s,hit,SoundEvents.IRON_TRAPDOOR_CLOSE,.7F,.8F);s.sync();return true;
         }
@@ -449,7 +449,7 @@ public final class DeerRoad {
         var d=LabyrinthData.get(p.server);var o=LiteraryVignettes.personal(d,p.getUUID(),PLACE);var s=scene(p.server);if(s!=null){s.party.remove(p.getUUID());s.setChanged();}
         if(o.getBoolean("Completed")||o.getBoolean("Caught"))return;
         o.putString("DeerExit",how);
-        if(!o.getBoolean("DeerWitnessed")){LiteraryVignettes.save(d,p.getUUID(),PLACE,o);say(p,"You left the road before anything got up out of the doe. There was nothing yet to leave behind you.");return;}
+        if(!o.getBoolean("DeerWitnessed")){LiteraryVignettes.save(d,p.getUUID(),PLACE,o);say(p,"You left the road. The doe was still lying in it.");return;}
         String outcome=how.equals("drain")?"took_the_ditch_to_the_drainage_gate":o.getBoolean("DeerFlagged")?"flagged_the_next_vehicle_and_used_the_service_door":"walked_back_along_the_shoulder_to_the_service_door";
         o.putBoolean("Ready",true);o.putString("Outcome",outcome);o.putBoolean("Completed",true);o.putInt("Beat",o.getInt("Visit"));
         LiteraryVignettes.save(d,p.getUUID(),PLACE,o);

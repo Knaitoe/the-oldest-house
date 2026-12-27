@@ -109,8 +109,8 @@ public final class DrownedTown {
         noteFirstVisit(data, player);
         stage(level, base, data);
         player.displayClientMessage(Component.literal(data.isCompleted(ID) ? "The roof is open. The hymn carries over the lake."
-                : next == 1 ? "The high school is up Main Street on the left, by the water. Dry its three damp essays at the beach furnace; then leave and return."
-                : "The church key is in the school. The steeple stands out of the lake; open the church door beneath it, then release a breath beneath the roof hatch."), false);
+                : next == 1 ? "The high school is up Main Street on the left, by the water."
+                : "The church key is in the school. The steeple stands out of the lake."), false);
     }
 
     /** Who was in Proofrock for the essays (0.4.148), so their account of the ending is a witness's from the start. */
@@ -133,7 +133,7 @@ public final class DrownedTown {
 
     public static void guidance(ServerPlayer p){
         var state=LabyrinthData.get(p.server).state(ID);int mask=state.getInt("DryMask");
-        p.displayClientMessage(Component.literal(state.getBoolean("RoofOpened")?"The church roof is open. Follow the hymn beneath its steeple.":state.getInt("Visit")<2?"The high school is at the top of Main Street, on the left. Dry its three damp essays at the beach furnace ("+Integer.bitCount(mask)+"/3); then leave and return.":state.getBoolean("ChurchUnlocked")?"In the drowned church, release a breath directly beneath the roof hatch.":"The church key waits in the school. The steeple stands out of the lake."),false);
+        p.displayClientMessage(Component.literal(state.getBoolean("RoofOpened")?"The church roof is open. The hymn carries over the lake.":state.getInt("Visit")<2?"The high school is at the top of Main Street, on the left."+(mask==0?"":" Some of its essays are dry already."):state.getBoolean("ChurchUnlocked")?"The drowned church stands open. There is a hatch in its roof.":"The church key waits in the school. The steeple stands out of the lake."),false);
     }
     /** In-place changes only: player doors, drops, furnace contents and depleted desks survive visits/restarts. */
     public static void stage(ServerLevel level, BlockPos base, LabyrinthData data) {
@@ -189,7 +189,7 @@ public final class DrownedTown {
         if (dried(data, essay) && data.state(ID).getInt("DryMask") == 7) {
             ServerLevel level = server.getLevel(HouseDimensions.OUTSIDE); BlockPos base = base(server);
             if (level != null && base != null) for (ServerPlayer player : visitors(level, base))
-                player.displayClientMessage(Component.literal("The last page dries. The school essay says to leave, and return."), false);
+                player.displayClientMessage(Component.literal("The last page dries. All three can be read now."), false);
         }
     }
     /** 0.4.826: an essay is dry whichever furnace dried it: one carried home and dried there used to count for nothing, and it was the only one. */

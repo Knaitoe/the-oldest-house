@@ -156,7 +156,7 @@ public final class MultiplayerStoryTests {
         h.assertTrue(pages(first).size()==1&&pages(second).size()==1&&StaircaseFire.leaves(first,p.getUUID())==0&&pages(first).getFirst().raw().getString().contains("story_road"),"the shelf gives only the binding and this reader's title leaf; the story leaves are on the flights");
         String mine=story(f,p),theirs=story(f,peer);
         h.assertTrue(f.data().stateEntry(StaircaseStory.STATE,p.getUUID().toString()).getList("Pages",8).size()==5,"five story leaves are written for the five flights");
-        h.assertTrue(mine.contains("travelled on foot")&&mine.contains("died and returned")&&mine.contains("made bread")&&mine.contains("the narrow cave")&&!mine.contains("ted_caver")&&!mine.contains("1,234")&&!mine.contains("Walked:"),"one player's native facts and confirmed retreat become connected scenes rather than a statistics ledger: "+mine);
+        h.assertTrue(mine.contains("traveled on foot")&&mine.contains("died and returned")&&mine.contains("made bread")&&mine.contains("the narrow cave")&&!mine.contains("ted_caver")&&!mine.contains("1,234")&&!mine.contains("Walked:"),"one player's native facts and confirmed retreat become connected scenes rather than a statistics ledger: "+mine);
         h.assertTrue(theirs.contains("Juniper")&&!mine.contains("Juniper")&&!theirs.contains("1,234"),"a shared shelf never borrows the peer's biography");
         h.assertTrue(theirs.contains("You died, and returned.")&&!theirs.contains("keeps crossing out")&&!theirs.contains("made bread"),"the peer's single death is distinct and cannot borrow the first reader's bread-making");
         var before=mine;p.awardStat(Stats.DEATHS,1);f.reload();

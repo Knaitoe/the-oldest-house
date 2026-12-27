@@ -393,7 +393,7 @@ public final class StaircaseHouseholdChores {
             case BUTTON_TIN_OPEN->{
                 String[] buttons={"a black horn button with four holes","a brass button off a uniform","a blue glass button","a shell button, a little chipped","a covered button in the coat's own blue"};
                 int i=(own.getInt("Rummage")+1)%buttons.length;own.putInt("Rummage",i);own.putString("Button",buttons[i]);
-                cue(p,"You choose "+buttons[i]+". (Again for another.)");
+                cue(p,"You choose "+buttons[i]+". There are more in the tin.");
             }
             default->{return false;}
         }
@@ -406,7 +406,7 @@ public final class StaircaseHouseholdChores {
         // The first time, Ruth unpicks it, slowly, and lets the reader try once more.
         if(t==20)StaircaseLeaks.caption(p,"Ruth takes it from you and unpicks it, slowly, without a word about it.");
         if(t>=80){set(p,b.offset(COAT),COAT_SLEEVE);own.remove("ShutAt");StaircaseLeaks.progress(p,own);
-            p.displayClientMessage(net.minecraft.network.chat.Component.literal("Ruth: \"Turn it first.\" ").append(net.minecraft.network.chat.Component.literal("(Crouch to turn the sleeve.)").withStyle(net.minecraft.ChatFormatting.GRAY,net.minecraft.ChatFormatting.ITALIC)),true);}
+            p.displayClientMessage(net.minecraft.network.chat.Component.literal("Ruth: \"Turn it first. Bend to it.\""),true);}
     }
 
     // ------------------------------------------------------------------------------------------------ First light

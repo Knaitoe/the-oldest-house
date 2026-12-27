@@ -25,7 +25,7 @@ public final class CellarDialogue {
     public static void touched(ServerPlayer p,CompoundTag own){
         long now=p.serverLevel().getGameTime();if(own.contains("NextTouchWarning131")&&now<own.getLong("NextTouchWarning131"))return;
         own.putLong("NextTouchWarning131",now+1200);own.putInt("TouchWarnings131",own.getInt("TouchWarnings131")+1);
-        p.displayClientMessage(Component.literal("“Don't - don't let him touch you, he'll consume you too.”"),false);
+        p.displayClientMessage(Component.literal("“Don't— don't let him touch you, he'll consume you too.”"),false);
     }
     public static void actions(ServerPlayer p,BlockPos b,CompoundTag own,CompoundTag shared){
         long now=p.serverLevel().getGameTime();
@@ -51,7 +51,7 @@ public final class CellarDialogue {
     public static void cut(ServerPlayer p,BlockPos b,BlockPos rel,CompoundTag own,CompoundTag shared){
         boolean mouth=rel.equals(new BlockPos(0,-3,-21));boolean face=rel.equals(new BlockPos(0,-2,-20))||rel.getZ()==-21&&rel.getY()==-2&&Math.abs(rel.getX())==1;
         if(mouth){shared.putBoolean("MouthCut131",true);gurgle(p,b,own);own.putLong("NextManVoice130",p.serverLevel().getGameTime()+400);}
-        else if(face&&!shared.getBoolean("FaceCut131")){shared.putBoolean("FaceCut131",true);own.putBoolean("FaceCutReply131",true);if(shared.getBoolean("MouthCut131"))gurgle(p,b,own);else p.displayClientMessage(Component.literal("“I can't see. it still hurts. please.”"),false);}
+        else if(face&&!shared.getBoolean("FaceCut131")){shared.putBoolean("FaceCut131",true);own.putBoolean("FaceCutReply131",true);if(shared.getBoolean("MouthCut131"))gurgle(p,b,own);else p.displayClientMessage(Component.literal("“I can't see. It still hurts. Please.”"),false);}
     }
     public static void tick(ServerPlayer p,BlockPos b,CompoundTag own,CompoundTag shared){
         boolean below=p.getY()<b.getY()-1;if(!below){own.remove("CellarWasBelow130");return;}long now=p.serverLevel().getGameTime();

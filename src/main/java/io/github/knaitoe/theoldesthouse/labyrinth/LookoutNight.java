@@ -448,7 +448,7 @@ public final class LookoutNight {
             if(!inVoid(p,b)){
                 if(own.getInt("Returned202")==visit)continue;
                 HousePackets.send(p,new HouseFadePayload(6,30,30));var w=at(b,LookoutTower.VOID_WAKE);p.teleportTo(l,w.x,w.y,w.z,180,10);p.setDeltaMovement(Vec3.ZERO);p.connection.resetPosition();
-                cue(p,"There is no storm, and no ground. The tower stands on its legs over nothing, and there are other towers round it.");continue;
+                cue(p,"There is no storm, and no ground. The tower stands on its legs over nothing, and there are other towers around it.");continue;
             }
             var rel=rel(b,p.position());
             // Down through the opened hatch, back into the tower's own cab; any other way down, back up into the cab.
@@ -529,7 +529,7 @@ public final class LookoutNight {
             case TORN->{if(held.is(LookoutRegistry.TARP_ITEM.get())){held.shrink(1);if(t.getInt("Night")==3)did(p,"Tarped202");LookoutTower.setWall(l,b,wall,cz,LookoutBlock.Kind.TARP,0);sound(l,p.position(),LookoutRegistry.SHUTTER.get(),.9F,.8F);cue(p,"You lash the tarp over the "+name+" frame.");if(t.getInt("Night")==3)watched(l,b,t,readers,"put a tarp on the "+name+" frame");}
                 else cue(p,"The "+name+" cord hangs loose. The canvas is gone. A tarp would hold the frame.");}
             case TARP->{if(held.isEmpty()){LookoutTower.setWall(l,b,wall,cz,LookoutBlock.Kind.TORN,t.getInt("Frost"));LiteraryVignettes.give(p,new ItemStack(LookoutRegistry.TARP_ITEM.get()));cue(p,"You unlash the tarp from the "+name+" frame.");if(t.getInt("Night")==3)watched(l,b,t,readers,"took the tarp off the "+name+" frame");}
-                else cue(p,"The tarp is lashed over the "+name+" frame. Take it off with an empty hand.");}
+                else cue(p,"The tarp is lashed over the "+name+" frame. The knots want a bare hand.");}
             default->cue(p,"There is no glass in the "+name+" frame now.");
         }
     }
@@ -545,7 +545,7 @@ public final class LookoutNight {
         if(!p.getMainHandItem().is(LookoutRegistry.CRANK_ITEM.get())){cue(p,"It is primed. It needs the starter crank.");return;}
         int clock=t.getInt("Clock");int turns=clock-t.getInt("TurnAt")<=TURN_WINDOW?t.getInt("Turns")+1:1;t.putInt("Turns",turns);t.putInt("TurnAt",clock);
         sound(l,at,LookoutRegistry.CRANK.get(),.9F,.9F+turns*.06F);
-        if(turns<TURNS){cue(p,turns==1?"You fit the crank and heave it round.":"Again.");return;}
+        if(turns<TURNS){cue(p,turns==1?"You fit the crank and heave it around.":"Again.");return;}
         t.putBoolean("Power",true);power(l,b,true);sound(l,at,LookoutRegistry.GENERATOR.get(),1.2F,1F);
         l.sendParticles(ParticleTypes.LARGE_SMOKE,b.getX()-13.5,b.getY()+5,b.getZ()-24.5,8,.1,.3,.1,.02);
         for(var r:readers)if(r!=p)cue(r,"Down in the shed the diesel catches. Light in the cab again.");

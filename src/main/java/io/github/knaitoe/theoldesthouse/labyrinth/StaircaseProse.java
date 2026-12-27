@@ -40,38 +40,38 @@ public final class StaircaseProse {
     // ---------------------------------------------------------------- facts
 
     private static final List<Kind> KINDS = List.of(
-        new Kind("walked","move",1.1,5000,"Walked: {n|metre|metres}",
-            "You have walked {n|metre|metres}, all told. The count came down these stairs with you.",
-            "{n|metre|metres} on foot. Somewhere along them, going on became a habit.",
-            "Your feet kept a count you never asked for: {n|metre|metres}."),
-        new Kind("sprinted","move",1.0,3000,"Ran: {n|metre|metres}",
-            "You ran {n|metre|metres}. Hurry is written into you.",
-            "{n|metre|metres} at a run. The House has noticed how quickly you can leave.",
-            "You sprinted {n|metre|metres}. On these stairs, running is how people fall."),
-        new Kind("swum","move",1.2,500,"Swam: {n|metre|metres}",
-            "You swam {n|metre|metres}. Water held you up and asked for nothing back.",
-            "{n|metre|metres} through water. You know how to keep your head above it.",
-            "You swam {n|metre|metres}: a long way to trust something you cannot stand on."),
-        new Kind("boated","move",1.4,1000,"Rowed: {n|metre|metres}",
-            "You rowed {n|metre|metres}. A boat is a thin floor over deep water. You are used to that.",
-            "{n|metre|metres} by boat, with a few planks between you and the dark water.",
-            "You crossed {n|metre|metres} of water by boat. The oars learned your hands."),
-        new Kind("rode","move",1.5,1000,"Rode: {n|metre|metres}",
-            "You rode {n|metre|metres}. Something carried you, and you let it.",
-            "{n|metre|metres} on horseback. You have trusted another heartbeat with your weight.",
-            "You covered {n|metre|metres} in the saddle. Down here there are only your own legs."),
-        new Kind("flew","move",2.0,2000,"Flew: {n|metre|metres}",
-            "You flew {n|metre|metres}. These stairs only go one way, and it is not up.",
-            "{n|metre|metres} on wings. Down here the air has nothing to hold you with.",
-            "You glided {n|metre|metres} once the ground let go of you. Remember how that felt."),
-        new Kind("fell","move",1.0,200,"Fell: {n|metre|metres}",
-            "You fell {n|metre|metres}, all told. The ground was always there to meet you.",
-            "{n|metre|metres} of falling, counted a little at a time. Keep to the rail.",
-            "You have fallen {n|metre|metres}. The rail is there for a reason."),
-        new Kind("climbed","move",1.0,100,"Climbed: {n|metre|metres}",
-            "You climbed {n|metre|metres}, hand over hand. These stairs ask that only on the way back.",
-            "{n|metre|metres} climbed. You know how to go up when the way down is wrong.",
-            "Rung by rung, {n|metre|metres} of climbing. Up is a direction you remember."),
+        new Kind("walked","move",1.1,5000,"Walked: {n|meter|meters}",
+            "You have walked {n|meter|meters}, all told. The count came down these stairs with you.",
+            "{n|meter|meters} on foot. Somewhere along them, going on became a habit.",
+            "Your feet kept a count you never asked for: {n|meter|meters}."),
+        new Kind("sprinted","move",1.0,3000,"Ran: {n|meter|meters}",
+            "You ran {n|meter|meters}. Hurry is written into you.",
+            "{n|meter|meters} at a run. The House has noticed how quickly you can leave.",
+            "You sprinted {n|meter|meters}. On these stairs, running is how people fall."),
+        new Kind("swum","move",1.2,500,"Swam: {n|meter|meters}",
+            "You swam {n|meter|meters}. Water held you up and asked for nothing back.",
+            "{n|meter|meters} through water. You know how to keep your head above it.",
+            "You swam {n|meter|meters}: a long way to trust something you cannot stand on."),
+        new Kind("boated","move",1.4,1000,"Rowed: {n|meter|meters}",
+            "You rowed {n|meter|meters}. A boat is a thin floor over deep water. You are used to that.",
+            "{n|meter|meters} by boat, with a few planks between you and the dark water.",
+            "You crossed {n|meter|meters} of water by boat. The oars learned your hands."),
+        new Kind("rode","move",1.5,1000,"Rode: {n|meter|meters}",
+            "You rode {n|meter|meters}. Something carried you, and you let it.",
+            "{n|meter|meters} on horseback. You have trusted another heartbeat with your weight.",
+            "You covered {n|meter|meters} in the saddle. Down here there are only your own legs."),
+        new Kind("flew","move",2.0,2000,"Flew: {n|meter|meters}",
+            "You flew {n|meter|meters}. These stairs only go one way, and it is not up.",
+            "{n|meter|meters} on wings. Down here the air has nothing to hold you with.",
+            "You glided {n|meter|meters} once the ground let go of you. Remember how that felt."),
+        new Kind("fell","move",1.0,200,"Fell: {n|meter|meters}",
+            "You fell {n|meter|meters}, all told. The ground was always there to meet you.",
+            "{n|meter|meters} of falling, counted a little at a time. Keep to the rail.",
+            "You have fallen {n|meter|meters}. The rail is there for a reason."),
+        new Kind("climbed","move",1.0,100,"Climbed: {n|meter|meters}",
+            "You climbed {n|meter|meters}, hand over hand. These stairs ask that only on the way back.",
+            "{n|meter|meters} climbed. You know how to go up when the way down is wrong.",
+            "Rung by rung, {n|meter|meters} of climbing. Up is a direction you remember."),
         new Kind("deaths","loss",2.2,5,"Died: {times}",
             "You died {times}. Each time, the world gave you back.",
             "Death had you {times}, and let go {times}.",
@@ -81,13 +81,13 @@ public final class StaircaseProse {
             "{n|creature|creatures}, killed by your hand. The fire will not ask which you regret.",
             "Your hands have ended {n|life|lives}. Down here, that number is very quiet."),
         new Kind("broke","harm",1.8,1,"Last broken: {x}",
-            "Your last break in the Overworld: {x}. Something stood there. Now a space does.",
-            "{X}, broken: the last block you broke in the Overworld.",
-            "The Overworld kept a record of what you broke. The latest entry is {x}."),
+            "The last thing you broke, up there: {x}. Something stood there. Now a space does.",
+            "{X}, broken: the last thing your hands took apart before you came down.",
+            "Somebody kept a record of what you broke. The latest entry is {x}."),
         new Kind("built","make",2.0,1,"Last placed: {x}",
-            "Your last block in the Overworld: {x}. Up there, it may still stand.",
-            "{X}, placed by your hand: your latest placement in the Overworld.",
-            "You build. The last proof of it in the Overworld is {x}."),
+            "The last thing you set down, up there: {x}. It may still stand.",
+            "{X}, set down by your hand, out where there is weather.",
+            "You build. The last proof of it, out there, is {x}."),
         new Kind("bread","make",1.3,30,"Bread: {n|loaf|loaves}",
             "You made {n|loaf|loaves} of bread. Your hands know work that keeps a person alive.",
             "{n|loaf|loaves} of bread, made by you. Nothing down here will feed you like that.",
@@ -234,7 +234,7 @@ public final class StaircaseProse {
     static { PLACES.put("dare_in_the_dark","the girls' bathroom on the third floor"); }
     static { PLACES.put("feet_up","the house where the floor was lava"); }
     static { PLACES.put("whistlers","the fire lookout"); }
-    static { PLACES.put("work_print","the video shop"); }
+    static { PLACES.put("work_print","the video store"); }
     static { PLACES.put("polaroid_trail","the back yard"); }
     static { PLACES.put("left_right","the road past the toll"); }
     static { PLACES.put("dead_air","the basement studio"); }
@@ -290,11 +290,11 @@ public final class StaircaseProse {
             {"deep_maze","the deep maze"},{"abyss_maze","the lowest maze"},{"straight_hall","a straight hall"},{"bent_hall","a bent hall"},
             {"alcove_hall","a hall with alcoves"},{"offset_hall","a hall that steps aside"},{"service_landing","a service landing"},
             {"jogged_hall","a hall with a jog in it"},{"forked_hall","a hall that forks"},{"pillar_hall","a hall of pillars"},{"zigzag_hall","a hall that zigzags"},{"vaulted_hall","a hall with a ceiling far too high"},{"crumbled_hall","a hall whose floor had fallen in"},{"borrowed_light","a dressing room with a lamp and a mirror"},{"service_lift","a pantry with a dumbwaiter"},{"turning_landing","a stairwell with a landing that turned"},{"lamp_rooms","four dim rooms and one beam of light"},{"twin_lift","a lift hall with two lifts on one weight"},{"turning_stair","a tall stairwell of turning landings"},
-            {"cross_hall","a crossing hall"},{"laundry_hall","a hall hung with washing"},{"bedroom_hall","a hall of bedroom doors"},{"atrium_hall","a well with a balcony round it"},{"cistern_hall","a walk over still water"},{"stacks_hall","the stacks"},{"quiet_room","the quiet room"},{"drowned_town","the drowned town"},
+            {"cross_hall","a crossing hall"},{"laundry_hall","a hall hung with washing"},{"bedroom_hall","a hall of bedroom doors"},{"atrium_hall","a well with a balcony around it"},{"cistern_hall","a walk over still water"},{"stacks_hall","the stacks"},{"quiet_room","the quiet room"},{"drowned_town","the drowned town"},
             {"preserved_cave","the cave under the lake"},{"shallows","the shallows"},{"phone_canoe","the canoe"},
             {"goatman","the door in the woods"},{"ted_caver","the narrow cave"},{"zampano_courtyard","the blind man's courtyard"},
-            {"whale","the institute post room"},{"barn_well","the well by the barn"},{"plain","the open plain"},{"hospital","the night ward"},
-            {"karen_room","Karen's room"},{"holloway_camp","Holloway's camp"},{"seance","the seance parlour"},
+            {"whale","the institute mail room"},{"barn_well","the well by the barn"},{"plain","the open plain"},{"hospital","the night ward"},
+            {"karen_room","Karen's room"},{"holloway_camp","Holloway's camp"},{"seance","the seance parlor"},
             {"wallpaper_nursery","the yellow nursery"},{"blind_stretch","the blind stretch"},{"hotel","the hotel"},
             {"hotel_grounds","the hotel grounds"},{"hill_nursery","the Hill House nursery"},{"miniatures","the miniatures workshop"},
             {"masque","the seven rooms"},{"usher","the Usher vault"},{"winchester","the Winchester wing"},{"child_room","the child's room"},
@@ -432,18 +432,18 @@ public final class StaircaseProse {
     private static String memory(Fact f){
         String value=f.value;
         return switch(f.kind.id){
-            case "walked"->"You have travelled on foot. Here your boots bring you round the same open shaft.";
+            case "walked"->"You have traveled on foot. Here your boots bring you around the same open shaft.";
             case "sprinted"->"You have run. Here the rail bends ahead of you, and the next landing stays below.";
             case "swum"->"You have swum. The page has no water on it, but your fingers hesitate at the dark edge.";
-            case "boated"->"You have travelled by boat. You turn the paper sideways, as if its narrow fold might hold a seat.";
+            case "boated"->"You have traveled by boat. You turn the paper sideways, as if its narrow fold might hold a seat.";
             case "rode"->"You have ridden a horse. Here you have to carry your own weight down every tread.";
             case "flew"->"You have flown. There is enough empty air here to make that a difficult thing to remember.";
             case "fell"->"You have fallen. Your hand settles over the split in the paper.";
             case "climbed"->"You have climbed. You look up at the way you came; the rail runs out of sight.";
             case "deaths"->f.count==1?"You died, and returned. The writer crossed out the word final.":"You have died and returned. The writer keeps crossing out the word final.";
             case "kills"->"You have killed. A blot obscures what was written after that. You hold the page to the light.";
-            case "broke"->"The last Overworld block you broke was "+value+". The writer has shaded its empty square.";
-            case "built"->"You placed "+value+" in the Overworld. The writer drew its edges before drawing this staircase.";
+            case "broke"->"The last thing you broke out there was "+value+". The writer has shaded its empty square.";
+            case "built"->"You set down "+value+", out there. The writer drew its edges before drawing this staircase.";
             case "bread"->"You have made bread. Beside the line is a small oval, cut down the middle.";
             case "enchanted"->"You have laid an enchantment on something. Here you keep the written side away from the flame.";
             case "bred"->"You have bred animals. The writer began a second name beneath the first, and stopped.";

@@ -68,7 +68,7 @@ public final class TrialMarks {
             case 1->"Chalked on the frame as you pass through, a mark you did not make. One.";
             case 2->"Another mark on the frame. Two.";
             case 3->stories?"A third mark on the frame. "+OPEN
-                :"A third mark on the frame. Somewhere below you, a stair waits until you have heard enough of the House's rooms to their end.";
+                :"A third mark on the frame. Somewhere below you, a stair.";
             default->"Another mark on the frame. The House keeps count.";
         };
         if(n>=SEALS&&stories)tell(d,p.getUUID());
@@ -91,8 +91,7 @@ public final class TrialMarks {
         var b=new StringBuilder("THE MARKS\n\nI came through ");
         for(int i=0;i<names.size();i++){if(i>0)b.append(i==names.size()-1?" and ":", ");b.append(names.get(i));}
         b.append(" by the far door").append(names.size()==1?".":", each of them.");
-        if(names.size()<SEALS)b.append("\n\nThe House keeps its deepest stair from anyone with fewer than three marks.");
-        else if(WitnessAccount.count(d,reader)<STORIES)b.append("\n\nThe marks are enough. The stair still waits on the rooms I have not heard to their end.");
+        if(names.size()>=SEALS&&WitnessAccount.count(d,reader)<STORIES)b.append("\n\nThe marks are enough. The stair still waits on the rooms I have not heard to their end.");
         return b.toString();
     }
 }

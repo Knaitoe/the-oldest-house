@@ -16,12 +16,11 @@ public final class GrowingThingsTexts {
     private GrowingThingsTexts(){}
     public static final String TITLE="The account: growing things";
     public static final String LIST_TITLE="Saturday";
-    public static final String HINT="Help with the chores. When supper comes, what you carry up is your answer.";
     private static List<Component> pages(HouseWriting.WritingStyle style,String text){var out=new ArrayList<Component>();for(String p:LookoutTexts.pages(text,150))out.add(HouseWriting.page(style,p));return out;}
 
     /** The list in their mother's hand, with a line squeezed in at the bottom in pencil. */
     public static final String LIST="SATURDAY\n\n"
-        +"Merry: washing in off the line before it rains. ALL of it, not just yours.\n\n"
+        +"Merry: laundry in off the line before it rains. ALL of it, not just yours.\n\n"
         +"Marjorie: help your sister.\n\n"
         +"John: the table away from that window before it goes. And PLEASE the back step.\n\n"
         +"Supper's on the stove. Don't wait for me.\n— S.\n\n"
@@ -38,13 +37,13 @@ public final class GrowingThingsTexts {
         text.append("An alley behind a row of houses, and a gate with its latch tied shut with twine. Behind it, a family's yard on a Saturday afternoon. ");
         if(t.getBoolean("SawShoots"))text.append("There were shoots coming up in the lawn where nothing had been planted, more of them toward the house. ");
         int washing=t.getInt("Washing");
-        if(washing>0)text.append(washing==1?"Merry asked me to help get the washing in, and I took a piece off the line. ":"Merry asked me to help get the washing in, and I took "+washing+" things off the line. ");
+        if(washing>0)text.append(washing==1?"Merry asked me to help get the laundry in, and I took a piece off the line. ":"Merry asked me to help get the laundry in, and I took "+washing+" things off the line. ");
         if(!t.getString("TableWith").isEmpty())text.append("The kitchen window's frame was bowing in. I took one end of the table and "+t.getString("TableWith")+" took the other, and we moved it away from the window. ");
         else if(t.getBoolean("TableAlone"))text.append("The kitchen window's frame was bowing in. John dragged the table away from it on his own. ");
         if(t.getBoolean("Kept"))text.append("Merry kept the place beside her for me. ");
         if(t.getBoolean("Inside"))text.append("Inside, Marjorie stayed at the window, watching the yard. Merry talked. ");
         if(t.getBoolean("SawJohnGo"))text.append("In the afternoon John took a spade out to clear the back step. ");
-        if(t.getBoolean("SawJohnWalk"))text.append("I watched him leave the spade standing and walk round the side of the house. ");
+        if(t.getBoolean("SawJohnWalk"))text.append("I watched him leave the spade standing and walk around the side of the house. ");
         if(t.getBoolean("JohnGone")||t.getBoolean("SawJohnWalk"))text.append("He didn't come back in. ");
         if(t.getBoolean("SawSpade"))text.append("Later his spade was standing in the shoots where the back step had been. ");
         if(t.getBoolean("JohnGone"))text.append("Marjorie said he was out with them. Nobody said anything else about it. ");

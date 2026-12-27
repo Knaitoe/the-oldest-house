@@ -146,6 +146,6 @@ public final class SphinxCore {
     /** Setting or taking back a pin: the small sound of iron in a socket, and a line to the reader alone. */
     public static void pinned(ServerLevel l,ServerPlayer p,BlockPos at,int now,String where){
         l.playSound(null,at,PuzzleRegistry.SPHINX_LATCH.get(),SoundSource.BLOCKS,.35F,1.8F);
-        PuzzleRooms.say(p,now<0?"You take your survey pin back out. You have not answered.":"You set your survey pin "+where+". Nothing is answered until someone commits.");
+        PuzzleRooms.say(p,now<0?"You take your survey pin back out. You have not answered.":"You set your survey pin "+where+". Nothing is answered yet.");
     }
 }

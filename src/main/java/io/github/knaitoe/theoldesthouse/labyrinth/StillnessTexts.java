@@ -19,7 +19,7 @@ public final class StillnessTexts {
 
     /** The surveyor's page: somebody else's count, and what they learned from it. */
     public static ItemStack source(){return HouseWriting.book("A page from a survey log, nailed up","Leg 14, unsigned",styled(HouseWriting.WritingStyle.PLAIN,
-        "Leg 14. Wide hall, low. 11 across, 48 to the far door by tape. Ceiling at reach. No fixtures, no draught, no echo worth the name.\n\n"
+        "Leg 14. Wide hall, low. 11 across, 48 to the far door by tape. Ceiling at reach. No fixtures, no draft, no echo worth the name.\n\n"
         +"Noted the floor dust is disturbed in places. Took them for our own prints until I put my boot beside one.\n\n"
         +"Leg 14, later. Write this down while my hands will do it.\n\n"
         +"About halfway across we heard it come in at the far end. The door did not open. It came in anyway. Big. The floor knew before we did.\n\n"
@@ -45,5 +45,4 @@ public final class StillnessTexts {
         return t.toString();
     }
     public static ItemStack account(String name,CompoundTag own){return HouseWriting.book(LiteraryTexts.accountTitle(LabyrinthPlace.STILLNESS),name,styled(HouseWriting.WritingStyle.PLAIN,accountText(name,own)));}
-    public static final String HINT="When the hoofs come, stop where you are. It doesn't see. It listens, then it smells, then it waits for you to move.";
 }

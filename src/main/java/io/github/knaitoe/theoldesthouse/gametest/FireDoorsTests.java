@@ -92,7 +92,7 @@ public final class FireDoorsTests {
     }
 
     /**
-     * 0.4.826: "Crouch close, empty-handed", the hall's own line says, and the hand the door asks about is the one laid on it. The game
+     * 0.4.826: "a bare hand will hold it", the hall's own line says, and the hand the door asks about is the one laid on it. The game
      * keeps a crouched hand off a block while there is anything in either hand, so for a reader with a light in the other one neither
      * the crack nor closing an open door by hand did anything at all.
      */

@@ -615,7 +615,7 @@ public final class BikeNightTests {
                     for(int row=0;row<sign.rows;row++)for(int col=0;col<sign.cols;col++){var s=l.getBlockState(CalderSigns.cell(sign,at,Direction.NORTH,col,row));
                         h.assertTrue(CalderSignBlock.is(s,sign)&&s.getValue(CalderSignBlock.PIECE)==sign.first()+row*sign.cols+col&&s.getValue(CalderSignBlock.FACING)==Direction.NORTH,"the "+sign+" board, block "+col+","+row+": "+s);}
                 }
-                h.assertTrue(CalderSigns.Sign.ARCH.look().contains("CALDER PARK")&&CalderSigns.Sign.RULES.look().contains("No cycling")&&CalderSigns.Sign.RULES.look().contains("NO FUN"),"what a hand reads on each");
+                h.assertTrue(CalderSigns.Sign.ARCH.look().contains("CALDER PARK")&&CalderSigns.Sign.RULES.look().contains("No bicycles")&&CalderSigns.Sign.RULES.look().contains("NO FUN"),"what a hand reads on each");
                 // The gate: two leaves of two, shut and chained, the padlock on the park's side; as tall as the railings and a half over.
                 int[] lower={0,2,3,0};Direction[] turned={Direction.NORTH,Direction.SOUTH,Direction.NORTH,Direction.SOUTH};
                 for(int i=0;i<4;i++){var at=b.offset(BikeNightSite.PATH_W+i,0,BikeNightSite.NORTH);var s=l.getBlockState(at);var up=l.getBlockState(at.above());
@@ -1564,7 +1564,7 @@ public final class BikeNightTests {
                 h.assertTrue(r.z>end.getZ()+1.2&&r.y<.5,"waiting to be down off the end of the chute: "+r);})
             .thenWaitUntil(()->{hear.run();h.assertTrue(f.own(p[0],P).getString("SlideBike").equals("wasp")&&f.own(p[0],P).getInt("SlideRides")==1&&heard(p[0],BikeNightTexts.SLIDE_BIKE),"ridden down the slide: told, and in their record");})
             .thenExecute(()->{p[0].setPlayerInput(0,-1,false,false);
-                h.assertTrue(told("slide_rider",p[0],f).contains("I rode the Wasp up the slide, turned it round at the top, and rode it down again."),"and in their account: "+told("slide_rider",p[0],f));})
+                h.assertTrue(told("slide_rider",p[0],f).contains("I rode the Wasp up the slide, turned it around at the top, and rode it down again."),"and in their account: "+told("slide_rider",p[0],f));})
             // Gus is impressed.
             .thenWaitUntil(()->{hear.run();h.assertTrue(lines.contains(BikeNightTexts.GUS_SLIDE_BIKE),"waiting for Gus to say so: "+lines);})
             // Across the end of the chute, never having been up it, is not a ride down it.
@@ -2002,7 +2002,7 @@ public final class BikeNightTests {
             .thenWaitUntil(()->h.assertTrue(f.own(p[0],P).getInt("Slid")==3,"three times down"))
             .thenExecute(()->{
                 var account=String.join(" ",BikeNightTexts.account("slide_one",f.own(p[0],P)).get(DataComponents.WRITTEN_BOOK_CONTENT).pages().stream().map(pg->pg.raw().getString()).toList());
-                h.assertTrue(account.contains("went round and did it again"),"and their account has it: "+account);
+                h.assertTrue(account.contains("went around and did it again"),"and their account has it: "+account);
             }).thenSucceed();
     }
 
@@ -6436,9 +6436,9 @@ public final class BikeNightTests {
                 h.assertTrue(f.own(p[0],P).getInt("BikesSeen")==3&&f.own(p[1],P).getInt("BikesSeen")==0,"whoever came on them has it in their record, and nobody else");
                 var own=f.own(p[0],P).copy();own.putBoolean("Through",true);
                 var told=String.join(" ",BikeNightTexts.account("x",own).get(DataComponents.WRITTEN_BOOK_CONTENT).pages().stream().map(pg->pg.raw().getString()).toList());
-                h.assertTrue(told.contains("Their three bikes were lying on the pavement outside the cemetery's front gate. Nobody was with them."),"and their account has it: "+told);
+                h.assertTrue(told.contains("Their three bikes were lying on the sidewalk outside the cemetery's front gate. Nobody was with them."),"and their account has it: "+told);
                 own.putInt("BikesSeen",1);
-                h.assertTrue(String.join(" ",BikeNightTexts.account("x",own).get(DataComponents.WRITTEN_BOOK_CONTENT).pages().stream().map(pg->pg.raw().getString()).toList()).contains("One of their bikes was lying on the pavement outside the cemetery's front gate. Nobody was with it."),"or one, if one was all that lay there");
+                h.assertTrue(String.join(" ",BikeNightTexts.account("x",own).get(DataComponents.WRITTEN_BOOK_CONTENT).pages().stream().map(pg->pg.raw().getString()).toList()).contains("One of their bikes was lying on the sidewalk outside the cemetery's front gate. Nobody was with it."),"or one, if one was all that lay there");
                 // The night over: nothing lies there and nothing hangs there.
                 BikeNight.resetNow(l,b);
                 h.assertTrue(lying.get().isEmpty()&&!CalderHollow.capHung(l,b),"the night over, the bikes are gone from the gate and the cap from the post");

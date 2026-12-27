@@ -88,7 +88,7 @@ public final class WitnessAccount {
         LAKE_HOUSE("lake_house","The house in the third lake","connection","There was a house on the bottom of the lake, and every time we went down it let us a little further in. We kept to one rule and didn't ask how. In the end I went back to meet whoever lived there."),
         BORRASCA("borrasca","The name beside mine","understanding","I came back grown. Her name had been cut from the tree. The Sheriff and Prescott had signed for her things. I stopped the machine and brought out her name."),
         PAINTED_INTERIOR("painted_interior","The painted sun","understanding","I took a painted plank down. There was earth behind it, and people in the corners whenever I turned away. I left by the unpainted door."),
-        SECOND_WAITRESS("second_waitress","The second apron","understanding","The second waitress became heavy enough to carry a plate. I left her food untouched and asked the woman on the rota for the way out."),
+        SECOND_WAITRESS("second_waitress","The second apron","understanding","The second waitress became heavy enough to carry a plate. I left her food untouched and asked the waitress on the schedule for the way out."),
         TUNNEL_PERIPHERY("tunnel_periphery","Under the green lights","survival","She kept pace without running. At the green signals she stopped. I reached the place where the ceiling rose before she could stand upright."),
         MISSING_SLEEP("missing_sleep","The empty mattress","memory","The bed was empty during the missing hours. On the monitor the man in the hallway had my face. I closed the other bedroom door before his hand reached it."),
         LAYERED_MAN("layered_man","The cellar shift","understanding","The knife broke against the next wet layer. The man beside the sump was still working when I reached the top step. The cellar was smaller than when I entered."),
@@ -97,13 +97,13 @@ public final class WitnessAccount {
         SILO("silo","Yellow dust","memory","I climbed above the corn while a voice below invented places she could have gone. The roof opened onto painted tin. I came back down into the grain."),
         DARE_IN_THE_DARK("dare_in_the_dark","The third count","survival","I shut the door until the latch clicked and said it three times to my own eyes. The handle held from the hall. When it gave, the sheets lay empty on the floor and the glass broke behind me."),
         FEET_UP("feet_up","Feet up","survival","I kept off the floor all the way to the attic. The chairs came while I was not looking; the boards went while I was. Three touches would have put me out, and the lamps would have gone down. I pulled the ladder up after me."),
-        WHISTLERS("whistlers","The north tower","survival","I kept my eyes on the boards whenever it whistled and pulled the cords without looking. When the storm stopped there were eight towers round mine, and the one to the north was watching me through binoculars."),
+        WHISTLERS("whistlers","The north tower","survival","I kept my eyes on the boards whenever it whistled and pulled the cords without looking. When the storm stopped there were eight towers around mine, and the one to the north was watching me through binoculars."),
         WORK_PRINT("work_print","Work print","survival","I watched a tape with no label in the back of a closed shop until the film was about me. Seven days, a count on the phone and no voice. I stopped it before it stopped me."),
         POLAROID_TRAIL("polaroid_trail","The yellow balloons","understanding","I stood where every photograph had been taken of me and looked back at where he had stood. In the trees I looked straight up, and there was nobody there, only balloons."),
         LEFT_RIGHT("left_right","The left-right game","survival","I kept to the turns the road gave me and did not look away from her. Past the place where the road fell in, a green wagon was idling with its tailgate down."),
         DEAD_AIR("dead_air","Dead air","understanding","I tuned the set to a channel that was never on the air and walked into the show. At the top of the stair there was nobody in the booth, only a highchair facing nine screens of snow."),
         CLOSING_HALL("closing_hall","The closing hall","survival","I went down a hall that was getting smaller and brought two children back up it. I sent them through first."),
-        STOREROOM("storeroom","The storeroom","survival","I didn't turn round. I went into a storeroom for three things on a list in my own handwriting, and I backed out of it with all three."),
+        STOREROOM("storeroom","The storeroom","survival","I didn't turn around. I went into a storeroom for three things on a list in my own handwriting, and I backed out of it with all three."),
         STILLNESS("stillness","The stillness","survival","I let it breathe on me. Something I never saw stood over me in a low hall in the dark, and I counted its breaths, and I did not move."),
         LINE("line","The line","survival","I held on. I followed a line through a dark with no walls, with something coming along it behind me, and I got to the end of it first."),
         OWN_LIGHT("own_light","Your own light","understanding","I let it take them. Something with my walk and my light walked beside me in the dark, and turned back halfway, and I did not follow it."),
@@ -388,7 +388,7 @@ public final class WitnessAccount {
             pages.add(HouseWriting.page(HouseWriting.WritingStyle.ZAMPANO,
                     "THE WITNESS: There is someone inside.\n\n[The weapon is laid beside the cell. The witness bows, with both hands empty, and opens the door.]"));
             pages.add(HouseWriting.page(HouseWriting.WritingStyle.WILL,
-                    "The weapon is the original. The old man can tell you which.\n\nRead the play at the cell's lectern. Lay the weapon nearby. Crouch and open the bars with empty hands.\n\nLeave the door open."));
+                    "The weapon is the original. The old man can tell you which.\n\nRead the play at the cell's lectern. Do what it says to do.\n\nLeave the door open."));
         }
         if(epilogue){
             // 0.4.199: the way up was shorter than the way down (StaircaseAscent), and Will, who measures, noticed.
@@ -426,7 +426,7 @@ public final class WitnessAccount {
         String prop=switch(story){case FLOORBOARDS->"the exposed space beneath the loose board";
             case CLAP->"the open wardrobe";case HARRIGAN->"the casket";case MODEL_HOME->"the child's window";
             case DROWNED_TOWN->"the church's open roof hatch";case PRESERVED_CAVE->"the canoe behind the empty pews";case SHALLOWS->"the bank";case PHONE_CANOE->"the canoe";case GOATMAN->"the trailer door";case TED_CAVER->"the cave landing";case ZAMPANO->"the survey";case WHALE->"the pigeonholes";case BARN_WELL->"the well";case PLAIN->"the distant shape";case HOSPITAL->"the dawn chart";case HOLLOWAY->"the service latch";case MOTHER->"the keeper's record";case SEANCE->"the family album";case WALLPAPER->"the collected pages";case HOTEL->"the closing account";default->"the closing account";};
-        player.displayClientMessage(Component.literal("Someone reached the end before you. Crouch and examine "+prop+" to record what remains."),false);
+        player.displayClientMessage(Component.literal("Someone reached the end before you. What they left is at "+prop+"."),false);
     }
     /** Later explorers must inspect a resolved room's ending prop themselves. */
     public static boolean aftermathTarget(LabyrinthData data,LabyrinthPlace place,BlockPos base,BlockPos at){
@@ -458,7 +458,9 @@ public final class WitnessAccount {
             if(choosing){markRead(data,player.getUUID());updateBook(player,true);}return;
         }
         LabyrinthPlace place=LabyrinthPlaces.placeAt(origin,player.blockPosition());
-        if(place==null||Story.of(place.id())==null||!player.isShiftKeyDown())return;
+        if(place==null||Story.of(place.id())==null)return;
+        // 0.4.844: a bare hand is enough for whoever has not got the story yet, and it need not be told to crouch.
+        if(!player.isShiftKeyDown()&&!(player.getMainHandItem().isEmpty()&&!has(data,player.getUUID(),Story.of(place.id()))))return;
         // 0.4.826: once somebody has let her go there is nobody in the den to meet. Her record on its stand is what is left of her.
         boolean gone=place==LabyrinthPlace.MOTHER_DEN&&player.getMainHandItem().isEmpty()&&MotherCollection.get(player.server).banished()&&event.getPos().equals(LabyrinthPlaces.base(origin,place).offset(MotherOfStrays.RECORD));
         if(gone||aftermathTarget(data,place,LabyrinthPlaces.base(origin,place),event.getPos())){

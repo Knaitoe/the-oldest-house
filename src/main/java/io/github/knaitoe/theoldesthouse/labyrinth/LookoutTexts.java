@@ -20,7 +20,7 @@ public final class LookoutTexts {
     public static final String PROTOCOL="""
         LOOKOUT PROTOCOL. TOWER FOUR.
 
-        Check in with Tower Seven on the set when you arrive and at first light. Seven is three kilometres north-east of you. If the set is quiet, the teleprinter is not.
+        Check in with Tower Seven on the set when you arrive and at first light. Seven is two miles northeast of you. If the set is quiet, the teleprinter is not.
 
         Smoke and flares are logged by bearing. Take the alidade on the finder and turn with it until the sight lies on the smoke. You do not need the window to hold a bearing once it is given. Read it off the ring. Log it.
 
@@ -91,11 +91,11 @@ public final class LookoutTexts {
             .append(own.getBoolean("Cranked202")?"Took the crank down to the shed and got the diesel going.":"It wasn't my hand on the crank. Down in the shed the diesel caught, and the lamp came on again.")
             .append(own.getBoolean("StairHint202")?" When the lanterns on the landings burned cold I got down behind the rail and stayed down.\n\n":"\n\n");
         if(own.getBoolean("Tarps202"))b.append("Third night. The gale took three blinds. Two tarps for three frames, ")
-            .append(own.getBoolean("Tarped202")?"so I moved them round the room to wherever it whistled from, and never looked up while I did it.":"and they went round the room to wherever it whistled from.")
+            .append(own.getBoolean("Tarped202")?"so I moved them around the room to wherever it whistled from, and never looked up while I did it.":"and they went around the room to wherever it whistled from.")
             .append(" At the end, three knocks on the roof hatch. I did not open it.").append(own.getInt("Watched202")>0?" The tape printed what I was doing as I did it.":"").append("\n\n");
         int looked=own.getInt("Looked202"),broke=own.getInt("Broke202");
         if(looked>0)b.append("I looked toward it ").append(times(looked)).append(". Each time it was nearer.").append(broke>0?" The glass went "+times(broke)+", and it was pressed against the frame when it went.":"").append("\n\n");
-        if(own.getBoolean("North202"))b.append("Fourth night. No storm and no ground. Eight towers round mine at cab height, a figure in each one standing where I stood, turning when I turned. The north one did not move. It had binoculars on me. ").append(own.getBoolean("Sighted202")?"I put the finder on it, 000, and the hatch let me down.\n\n":"The finder was put on it, 000, and the hatch let me down.\n\n");
+        if(own.getBoolean("North202"))b.append("Fourth night. No storm and no ground. Eight towers around mine at cab height, a figure in each one standing where I stood, turning when I turned. The north one did not move. It had binoculars on me. ").append(own.getBoolean("Sighted202")?"I put the finder on it, 000, and the hatch let me down.\n\n":"The finder was put on it, 000, and the hatch let me down.\n\n");
         b.append("Seven's last tape, pasted in:\n\n").append(lastTape(own));
         return b.toString();
     }
@@ -103,7 +103,7 @@ public final class LookoutTexts {
         return HouseWriting.book(LiteraryTexts.accountTitle(LabyrinthPlace.WHISTLERS),name,HouseWriting.WritingStyle.WILL,pages(account(own),PAGE));
     }
     /** The Witness line. */
-    public static final String WITNESS="I kept my eyes on the boards whenever it whistled and pulled the cords without looking. When the storm stopped there were eight towers round mine, and the one to the north was watching me through binoculars.";
-    public static final String HINT="Read the binder on the desk. When something whistles outside the glass, look at the floor, walk to that wall and pull its cord.";
+    public static final String WITNESS="I kept my eyes on the boards whenever it whistled and pulled the cords without looking. When the storm stopped there were eight towers around mine, and the one to the north was watching me through binoculars.";
+    public static final String HINT="The binder is on the desk.";
     static ListTag ints(int... v){var t=new ListTag();for(int i:v)t.add(net.minecraft.nbt.IntTag.valueOf(i));return t;}
 }

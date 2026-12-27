@@ -163,7 +163,7 @@ public final class GoatmanVignette {
         // generator for the one who goes for gas. Somebody still on the trail is the latecomer.
         boolean late=false;var cohort=r.getCompound("Cohort");for(var key:cohort.getAllKeys())late|=!key.equals(p.getStringUUID())&&!cohort.getCompound(key).getBoolean("Arrived");
         String trail=late?" Somebody is still coming up the trail.":"";
-        if(gas)return "You've been at the camp since the afternoon. When the generator runs out tonight, filling it is yours: the can is in the shed across the yard. Your chair is at the table, and you sleep on "+where+"."+trail;
+        if(gas)return "You've been at the camp since the afternoon. Filling the generator is yours tonight: the can is in the shed across the yard. Your chair is at the table, and you sleep on "+where+"."+trail;
         return "You've been at the camp since the afternoon, with the others. Your chair is at the table, and you sleep on "+where+"."+trail;
     }
     /** Fixtures: where cousin {@code i} belongs now, relative to the scene's base, or null. */
@@ -1381,7 +1381,7 @@ public final class GoatmanVignette {
             // if just out of reach. A missed grip must never turn into opening the latch.
             if(p.isShiftKeyDown()&&GoatmanWoods.indoors(rel(p,b))&&!GoatmanWoods.doorOpen(p.serverLevel(),b)){
                 p.displayClientMessage(Component.literal(GoatmanStalking.bracing(p,b,r)
-                    ?"You put your shoulder against the door.":"You are not near enough to put your weight on it. Face it, empty-handed."),true);
+                    ?"You put your shoulder against the door.":p.getMainHandItem().isEmpty()?"You are not close enough to put your weight on it.":"You cannot hold the door with your hands full."),true);
                 return true;
             }
             // Whatever is out there at night is not who it says it is. The one who opens to it is taken, and it with them.

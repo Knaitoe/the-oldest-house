@@ -79,18 +79,18 @@ public final class GrowingBlock extends HorizontalDirectionalBlock {
         if(GrowingThings.use(p,pos,s))return InteractionResult.CONSUME;
         String text=switch(s.getValue(KIND)){
             case SHOOT->"New shoots, thin, as if they came up in the dark. Nobody planted them.";
-            case STEPS->s.getValue(STAGE)==2?"Where the back step was, the shoots stand thick.":"The back step. Shoots are coming up round its edges.";
+            case STEPS->s.getValue(STAGE)==2?"Where the back step was, the shoots stand thick.":"The back step. Shoots are coming up around its edges.";
             case FLOOR->"The kitchen floor's boards, lifting.";
             case FRAME->s.getValue(STAGE)==0?"The kitchen window.":"The kitchen window's frame, bowing in. Something is pushing at the sill from outside.";
-            case WASHING->"Washing on the line, nearly dry.";
-            case LINE->"The washing line.";
+            case WASHING->"Laundry on the line, nearly dry.";
+            case LINE->"The clothesline.";
             case TABLE->"The kitchen table, under its oilcloth.";
             case UP_TABLE->"The girls' card table, set by the window.";
             case COUNTER->"The kitchen counter.";
             case SPADE->"A spade, standing where somebody left it.";
             case NOTE->"A list, tied to the gate post with twine.";
             case DRAWING->"A child's drawing on the fridge.";
-            case BASKET->"The washing basket.";
+            case BASKET->"The laundry basket.";
         };
         p.displayClientMessage(net.minecraft.network.chat.Component.literal(text).withStyle(net.minecraft.ChatFormatting.GRAY,net.minecraft.ChatFormatting.ITALIC),true);
         return InteractionResult.CONSUME;

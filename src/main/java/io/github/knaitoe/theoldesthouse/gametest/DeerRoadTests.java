@@ -89,7 +89,7 @@ public final class DeerRoadTests {
                 DeerRoad.leave(p,"drain");var o=f.own(p,P);
                 h.assertTrue(o.getBoolean("Completed")&&o.getString("Outcome").equals("took_the_ditch_to_the_drainage_gate")&&WitnessAccount.has(f.data(),p.getUUID(),WitnessAccount.Story.DEER_ROAD),"off the road by the ditch, resolved");
                 String account="";for(var st:p.getInventory().items)if(st.is(Items.WRITTEN_BOOK)){var c=st.get(DataComponents.WRITTEN_BOOK_CONTENT);if(c!=null&&c.title().raw().equals(DeerRoadTexts.TITLE))account=String.join(" ",c.pages().stream().map(pg->pg.raw().getString()).toList());}
-                h.assertTrue(account.contains("stood on the brake")&&account.contains("centre line")&&account.contains("drainage gate")&&!account.contains("green")&&!account.contains("yellow"),"the account says what this reader saw: "+account);
+                h.assertTrue(account.contains("stood on the brake")&&account.contains("center line")&&account.contains("drainage gate")&&!account.contains("green")&&!account.contains("yellow"),"the account says what this reader saw: "+account);
                 DeerRoad.reset(scene(f),l);h.assertTrue(scene(f).car==DeerRoadScene.FRESH&&!l.getBlockState(b.offset(DeerRoadSite.LANE,0,-50)).is(DeerRoadRegistry.CAR.get())&&woman(f,scene(f).first)==null,"set back for the next reader");})
             .thenSucceed();
     }

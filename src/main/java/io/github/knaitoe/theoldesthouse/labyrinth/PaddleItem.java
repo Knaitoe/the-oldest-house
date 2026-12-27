@@ -28,7 +28,7 @@ public final class PaddleItem extends Item {
         if(c.getPlayer() instanceof ServerPlayer p)TableTennisTables.use(p,TableTennisBlock.anchor(s,c.getClickedPos()));
         return InteractionResult.sidedSuccess(c.getLevel().isClientSide);
     }
-    @Override public void appendHoverText(ItemStack s,TooltipContext c,List<Component> lines,TooltipFlag f){if(LentThings.lent(s))lines.add(Component.literal("Crouch and use the table to put it down.").withStyle(ChatFormatting.GRAY));}
+    @Override public void appendHoverText(ItemStack s,TooltipContext c,List<Component> lines,TooltipFlag f){if(LentThings.lent(s))lines.add(Component.literal("It belongs on the table.").withStyle(ChatFormatting.GRAY));}
     /** A paddle breaks nothing and is no weapon. */
     @Override public boolean canAttackBlock(BlockState s,Level l,net.minecraft.core.BlockPos at,Player p){return false;}
     @Override public boolean onLeftClickEntity(ItemStack stack,Player p,Entity e){return LentThings.lent(stack);}

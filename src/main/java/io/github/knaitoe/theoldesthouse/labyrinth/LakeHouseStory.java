@@ -184,7 +184,7 @@ public final class LakeHouseStory {
         if(visit>=3&&!own.getBoolean("SawPool")&&p.serverLevel().getBlockState(closet).is(LakeHouseRegistry.FITTING.get())){
             p.serverLevel().sendParticles(p,net.minecraft.core.particles.ParticleTypes.BUBBLE,true,face.x,face.y,face.z,6,.05,.8,.8,.02);
             if(own.getInt("T")%60==5&&p.distanceToSqr(face)<144)ThreeFingers.hear(p,SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT,closet,.5F,.8F);
-            if(!own.getBoolean("ClosetHint0505")&&p.distanceToSqr(face)<64&&HouseWatchers.sees(p,closet.getCenter())){own.putBoolean("ClosetHint0505",true);p.displayClientMessage(Component.literal("Bubbles are leaking out round the edges of the wardrobe."),true);}
+            if(!own.getBoolean("ClosetHint0505")&&p.distanceToSqr(face)<64&&HouseWatchers.sees(p,closet.getCenter())){own.putBoolean("ClosetHint0505",true);p.displayClientMessage(Component.literal("Bubbles are leaking out around the edges of the wardrobe."),true);}
         }
         if(visit>=4&&own.getBoolean("SawPool")&&!own.getBoolean("Lit")){
             var low=Vec3.atLowerCornerOf(b).add(LakeHouseInterior.STAIR_BELOW);
@@ -244,7 +244,7 @@ public final class LakeHouseStory {
         case TABLE->"A comb in the drawer, two buttons and a thimble.";case HALL_TABLE->"Gloves in the drawer, laid in pairs.";case CLOCK_LOW,CLOCK_HIGH->"Three o'clock. The pendulum hangs straight down.";
         case MIRROR->"The silver has gone at the edges. What is left is enough for a face.";case PICTURE_A->"A lake, painted from the middle of it.";case PICTURE_B->"A canoe, and nobody in it.";
         case PICTURE_C->"Somebody cut out of black paper. There is no name under it.";case SIDEBOARD_LEFT,SIDEBOARD,SIDEBOARD_RIGHT->"The glasses stand the right way up, full to the brim.";
-        case DESK_LEFT,DESK,DESK_RIGHT->"The ink has stayed in its well.";case DESK_CHAIR->"It turns a quarter round and stops.";case GLOBE->"It turns once. You can't find the lake on it.";
+        case DESK_LEFT,DESK,DESK_RIGHT->"The ink has stayed in its well.";case DESK_CHAIR->"It makes a quarter turn and stops.";case GLOBE->"It turns once. You can't find the lake on it.";
         case SOFA,SOFA_LEFT,SOFA_MID,SOFA_RIGHT,ARMCHAIR,STOOL->"The cushion goes down under your hand and comes back up.";case MANTEL_LEFT,MANTEL,MANTEL_RIGHT->"The clock on the mantel says the same as the one in the hall.";
         case LOG_BASKET->"Split birch. None of it floats.";case CUE_RACK->"Four cues, and a place for a fifth.";case COUNTER_DOOR,COUNTER_DRAWERS->"Cups behind the door, hung by their handles.";
         case SINK->"You turn the tap. What comes out is warmer than the lake.";case CUPBOARD->"Plates, stacked by size.";case RANGE_LEFT,RANGE_RIGHT->"The coals behind the door are still red. The kettle is full.";case ICEBOX_LOW,ICEBOX_HIGH->"It is colder inside than the lake.";

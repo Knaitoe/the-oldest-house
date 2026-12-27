@@ -31,7 +31,7 @@ public final class PolaroidTexts {
         String back=switch(n){
             case 1->"On the back, small and careful, in pencil:\n\nIt came down in my yard. I kept it. I keep all of them.";
             case 2->"On the back, the same small hand:\n\nYou crawled right past where I sleep. You did not even look. I washed the bowl for her and she never came back.";
-            case 3->"On the back:\n\nYou always sit at the front. I always sit behind you. Nobody ever turns round in a cinema.";
+            case 3->"On the back:\n\nYou always sit at the front. I always sit behind you. Nobody ever turns around in a movie theater.";
             default->"On the back:\n\nCome to where the trees are. Bring your friend. I have dug a place for each of you.";
         };
         var pages=new ArrayList<Component>();
@@ -43,8 +43,9 @@ public final class PolaroidTexts {
     /** Josh, over the walkie-talkie, after each sightline is found. Each line is static, his voice, and static again. */
     public static String josh(String shot){return switch(shot){
         case "start"->"Josh: You there? Over. I can see your porch light from my window. Over.";
+        case "first"->"Josh: A picture of you? In the creek? Go stand there again and look back. If it flashes, don't look. Over.";
         case "creek"->"Josh: There's a grate at the end of the big pipe. It's never been open. Somebody opened it. Over.";
-        case "bowl"->"Josh: That's Mrs Maggie's cat's bowl. The cat went missing in the spring. Keep going. Over.";
+        case "bowl"->"Josh: That's Mrs. Maggie's cat's bowl. The cat went missing in the spring. Keep going. Over.";
         case "clothes"->"Josh: Those are my dad's shirts. And the sheets off our line. There's a hatch. Don't go down it. Over.";
         case "cinema"->"Josh: Don't sit at the front. Over. Don't sit at the front.";
         case "power"->"Josh: The fire door. Go. Over. Go.";
@@ -82,12 +83,12 @@ public final class PolaroidTexts {
         for(String id:order){if(!kept.contains(id))continue;
             b.append(switch(id){
                 case "creek"->"The first: me in the creek, up to my ankles, looking at the raft. Taken from inside the culvert. I stood in the creek again and looked back at the pipe, and the grate at the end of it was open.";
-                case "bowl"->"Me under Mrs Maggie's house, on my elbows, by her cat's bowl. Taken from behind a pier. The water in the bowl was fresh.";
+                case "bowl"->"Me under Mrs. Maggie's house, on my elbows, by her cat's bowl. Taken from behind a pier. The water in the bowl was fresh.";
                 case "clothes"->"Me at the heap of clothes he sleeps in. There was a shirt in it the same as the one I had on that evening on the porch.";
-                case "c1"->"The cinema: me at the front, the screen lit behind me. Someone in row K.";
+                case "c1"->"The movie theater: me at the front, the screen lit behind me. Someone in row K.";
                 case "c2"->"The same, from the booth. Row H.";
                 case "c3"->"Row E.";
-                case "c4"->"Row B. When I turned round he was in A, right behind where I had been standing, and the power went.";
+                case "c4"->"Row B. When I turned around he was in A, right behind where I had been standing, and the power went.";
                 case "p1"->"The trees, and me between them, small.";
                 case "p2"->"The trees again, from higher.";
                 case "p3"->"The two trenches, and me between them.";
@@ -104,5 +105,4 @@ public final class PolaroidTexts {
         for(String p:LookoutTexts.pages(accountText(name,own),PAGE))pages.add(HouseWriting.page(HouseWriting.WritingStyle.PLAIN,p));
         return HouseWriting.book(LiteraryTexts.accountTitle(LabyrinthPlace.POLAROID_TRAIL),name,pages);
     }
-    public static final String HINT="Every flash leaves a photograph under a yellow balloon. Stand where it was taken and look back at the camera. Never look at the flash.";
 }

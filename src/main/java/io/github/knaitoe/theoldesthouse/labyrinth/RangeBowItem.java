@@ -43,7 +43,7 @@ public final class RangeBowItem extends Item {
         if(c.getPlayer() instanceof ServerPlayer p)ArcheryRanges.use(p,ArcheryTargetBlock.foot(s,c.getClickedPos()));
         return InteractionResult.sidedSuccess(c.getLevel().isClientSide);
     }
-    @Override public void appendHoverText(ItemStack s,TooltipContext c,List<Component> lines,TooltipFlag f){if(LentThings.lent(s))lines.add(Component.literal("Crouch and use the target to hang it up.").withStyle(ChatFormatting.GRAY));}
+    @Override public void appendHoverText(ItemStack s,TooltipContext c,List<Component> lines,TooltipFlag f){if(LentThings.lent(s))lines.add(Component.literal("It belongs on the hook by the target.").withStyle(ChatFormatting.GRAY));}
     @Override public boolean shouldCauseReequipAnimation(ItemStack from,ItemStack to,boolean slotChanged){return slotChanged||!to.is(from.getItem());}
 
     /** How far the aim wanders, in degrees, when a bow has been drawn this long. */

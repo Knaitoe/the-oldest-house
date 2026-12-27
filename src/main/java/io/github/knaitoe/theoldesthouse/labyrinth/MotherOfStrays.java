@@ -541,7 +541,7 @@ public final class MotherOfStrays {
                 }
                 say(player, entry != null && !player.getUUID().equals(entry.owner)
                         ? entry.offeredLife?"This one was given to me.":"This one remembers somebody else."
-                        : entry!=null&&entry.livingClaim?"Something valuable, a keepsake from another room, or another living thing. Before I stop asking.":"Give me something you would miss, a vignette keepsake, or another life, and call them again.");
+                        : entry!=null&&entry.livingClaim?"Something valuable, a keepsake from another room, or another living thing. Before I stop asking.":"Give me something you would miss, something a room let you keep, or another life, and call them again.");
                 return true;
             }
             return recoverPet(player,target,entry,held,now,collection);
@@ -606,14 +606,14 @@ public final class MotherOfStrays {
 
     private static void describeRansom(ServerPlayer player) {
         say(player,"Something valuable, a keepsake from another room, or a life in place of this one.");
-        player.displayClientMessage(Component.literal("Offer a valuable item or vignette artifact. Sneak-click with empty hands to offer an animal beside her, or another player trapped in a small closed room with her.")
+        player.displayClientMessage(Component.literal("She holds out her hand, for something you value or for someone.")
                 .withStyle(ChatFormatting.GRAY),false);
     }
     private static void warnRansom(ServerPlayer owner,MotherCollection collection) {
         if(!collection.holdsLivingPet(owner.getUUID())||collection.salved()||collection.banished())return;
         if(collection.beginRansom(owner.getUUID())) {
             say(owner,"It is still alive. Give me something valuable, or I will not leave it lost.");
-            owner.displayClientMessage(Component.literal("Offer her or your pet a valuable item or vignette artifact. Empty-hand sneak-click offers another living thing beside her; a player must be trapped in a small closed room with her. You have one minute in her den.")
+            owner.displayClientMessage(Component.literal("She will take something you value, or someone. She does not wait long.")
                     .withStyle(ChatFormatting.GRAY),false);
         }
     }

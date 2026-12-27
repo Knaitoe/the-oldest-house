@@ -166,7 +166,7 @@ public final class KitchenFittings {
         t=new CompoundTag();t.put("Raw",raw.save(l.registryAccess()));t.put("Done",out.copyWithCount(Math.min(out.getMaxStackSize(),out.getCount()*n)).save(l.registryAccess()));t.putLong("Ready",l.getGameTime()+COOK);
         hob(p.server,t);clearHob(l,b);lay(l,top,raw,0,HOB_TAG,.45F);
         l.playSound(null,b.offset(STOVE),SoundEvents.FIRECHARGE_USE,SoundSource.BLOCKS,.25F,1.8F);
-        say(p,"You light the ring and put it on.");return true;
+        say(p,"You light the burner and put it on.");return true;
     }
     /** How many things a pan takes. */
     public static final int PAN=6;
@@ -194,7 +194,7 @@ public final class KitchenFittings {
         t.remove("Raw");t.remove("Done");t.remove("Ready");t.remove("Smelled");
         hob(p.server,t);showPan(l,b);
         l.playSound(null,at,fresh?SoundEvents.FIRECHARGE_USE:SoundEvents.GENERIC_SPLASH,SoundSource.BLOCKS,.25F,fresh?1.8F:1.6F);
-        say(p,fresh?"You light the ring and put it in the pan.":"You put it in with the rest.");return true;
+        say(p,fresh?"You light the burner and put it in the pan.":"You put it in with the rest.");return true;
     }
     /** The pan on the ring, drawn as the dish it is becoming. */
     static void showPan(ServerLevel l,BlockPos b){
@@ -310,7 +310,7 @@ public final class KitchenFittings {
         if(!t.getBoolean("Off")){
             clearHob(l,b);lay(l,Vec3.atBottomCenterOf(at).add(0,1.01,0),ItemStack.parseOptional(l.registryAccess(),t.getCompound("Done")),0,HOB_TAG,.45F);
             t.putBoolean("Off",true);hob(server,t);
-            for(var p:l.players())if(FamiliarRoom.inKitchen(p,HouseSavedData.get(server).houseOrigin()))say(p,"Whatever is on the stove is done; the ring clicks off.");
+            for(var p:l.players())if(FamiliarRoom.inKitchen(p,HouseSavedData.get(server).houseOrigin()))say(p,"Whatever is on the stove is done; the burner clicks off.");
         }
     }
     /** A pan on the ring: it cooks, it smells done, it starts to catch, and then it burns and the ring clicks off. */
@@ -321,7 +321,7 @@ public final class KitchenFittings {
         int stage=ticks>=KitchenCooking.burnsAt(texture)?3:ticks>=KitchenCooking.ready(texture)*1.5?2:ticks>=KitchenCooking.ready(texture)?1:0;
         if(stage>t.getInt("Smelled")){
             t.putInt("Smelled",stage);
-            String line=switch(stage){case 1->"Whatever is in the pan smells done.";case 2->"The pan is starting to catch.";default->"The pan has burnt; the ring clicks off.";};
+            String line=switch(stage){case 1->"Whatever is in the pan smells done.";case 2->"The pan is starting to catch.";default->"It's burnt to the pan; the burner clicks off.";};
             if(stage==3){t.putBoolean("Off",true);t.putLong("OffAt",l.getGameTime());}
             hob(server,t);showPan(l,b);
             for(var p:l.players())if(FamiliarRoom.inKitchen(p,HouseSavedData.get(server).houseOrigin()))say(p,line);

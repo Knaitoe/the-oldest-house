@@ -47,7 +47,7 @@ public final class WitnessTests {
         helper.assertTrue(WitnessAccount.count(data,player)==5&&!WitnessAccount.ready(data,player),"five distinct resolutions still fall short of fifteen");
         ItemStack unfinished=WitnessAccount.book(data,player,"reader",false);
         helper.assertTrue(unfinished.get(DataComponents.WRITTEN_BOOK_CONTENT).pages().stream()
-                .noneMatch(p->p.raw().getString().contains("Crouch and open the bars")),"the final cell directions remain absent below the threshold");
+                .noneMatch(p->p.raw().getString().contains("Do what it says to do")),"the final cell directions remain absent below the threshold");
         WitnessAccount.resolve(data,player,WitnessAccount.Story.SHALLOWS,"threw_her");
         helper.assertTrue(WitnessAccount.count(data,player)==6&&!WitnessAccount.ready(data,player),"six resolutions fall short of fifteen");
         WitnessAccount.resolve(data,player,WitnessAccount.Story.PHONE_CANOE,"lost_recording");
@@ -62,7 +62,7 @@ public final class WitnessTests {
                 &&!WitnessAccount.has(data,player,WitnessAccount.Story.FLOORBOARDS),"fifteen different resolutions permit four missed stories, without a mandatory Mother outcome");
         ItemStack complete=WitnessAccount.book(data,player,"reader",false);
         helper.assertTrue(complete.get(DataComponents.WRITTEN_BOOK_CONTENT).pages().stream()
-                .anyMatch(p->p.raw().getString().contains("Crouch and open the bars")),"the fifteenth resolution restores the actual cell directions");helper.succeed();
+                .anyMatch(p->p.raw().getString().contains("Do what it says to do")),"the fifteenth resolution restores the actual cell directions");helper.succeed();
     }
     /** 0.4.105: the account lists rooms in the order this reader ended them; an older record without that order keeps the House's order. */
     @GameTest(template="empty") public static void theAccountReadsInTheOrderTheRoomsEnded(GameTestHelper helper){
@@ -179,6 +179,22 @@ public final class WitnessTests {
                 &&WitnessAccount.aftermathTarget(data,LabyrinthPlace.FLOORBOARDS,base,base.offset(TellTaleFloorboards.LOOSE_BOARD.below())),"the exposed space beneath the board must be examined");
         WitnessAccount.resolve(data,player,WitnessAccount.Story.FLOORBOARDS,"aftermath");
         helper.assertTrue(!LabyrinthDealer.vignettesAvailable(data,player).contains(LabyrinthPlace.FLOORBOARDS),"a recorded one-shot returns to its exhausted dealer state");helper.succeed();
+    }
+    /** 0.4.844: whoever comes to a story that somebody else has finished looks at what is left of it with a bare hand, and need not be told to crouch. */
+    @GameTest(template="empty",batch="witness_bare_hand0844") public static void aBareHandIsEnoughForWhatIsLeftOfAFinishedStory(GameTestHelper helper){
+        var server=helper.getLevel().getServer();var level=HouseTestLevel.get(server);BlockPos origin=new BlockPos(2200,80,2200);
+        try(var fixture=new Fixture(server,origin)){
+            var data=LabyrinthData.get(server);data.setCompleted(TellTaleFloorboards.ID,true);
+            BlockPos under=LabyrinthPlaces.base(origin,LabyrinthPlace.FLOORBOARDS).offset(TellTaleFloorboards.LOOSE_BOARD.below());level.getChunkAt(under);
+            ServerPlayer player=FakePlayerFactory.get(level,new GameProfile(UUID.randomUUID(),"bare_hand"));
+            player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);player.moveTo(Vec3.atBottomCenterOf(under.above(2).south()));
+            java.util.function.Consumer<ItemStack> touch=held->{player.setItemInHand(InteractionHand.MAIN_HAND,held);
+                NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(player,InteractionHand.MAIN_HAND,under,new BlockHitResult(Vec3.atCenterOf(under),Direction.UP,under,false)));};
+            touch.accept(new ItemStack(Items.IRON_AXE));
+            helper.assertTrue(!WitnessAccount.has(data,player.getUUID(),WitnessAccount.Story.FLOORBOARDS),"a tool laid on it looks at nothing");
+            touch.accept(ItemStack.EMPTY);
+            helper.assertTrue(!player.isShiftKeyDown()&&WitnessAccount.has(data,player.getUUID(),WitnessAccount.Story.FLOORBOARDS),"a bare hand on it, standing upright, is enough");
+        }helper.succeed();
     }
     @GameTest(template="empty") public static void heartbeatSpeedsUpAndFinishedDoorStopsLeakingIt(GameTestHelper helper){
         helper.assertTrue(TellTaleFloorboards.heartbeatInterval(0)>TellTaleFloorboards.heartbeatInterval(50)

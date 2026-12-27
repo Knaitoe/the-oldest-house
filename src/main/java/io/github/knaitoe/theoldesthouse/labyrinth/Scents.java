@@ -128,7 +128,7 @@ public final class Scents {
     public static boolean hold(TamableAnimal pet,ServerPlayer holder,ItemStack stack){
         var scent=of(stack,holder.getUUID(),holder.server);if(scent==null)return false;
         if(!holder.serverLevel().dimension().equals(HouseDimensions.INTERIOR)){
-            ExpeditionRhythm.refuse(holder,pet.blockPosition(),"companion_route","Your companion cannot find that route here. Try inside the House.");return true;
+            ExpeditionRhythm.refuse(holder,pet.blockPosition(),"companion_route","Your companion looks at you, and does not move.");return true;
         }
         var d=LabyrinthData.get(holder.server);
         var taken=scent.reader()!=null?giveReader(holder.server,d,holder.getUUID(),scent.reader(),scent.name(),pet.getUUID()):giveStory(d,holder.getUUID(),scent.place());
