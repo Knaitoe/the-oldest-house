@@ -55,7 +55,9 @@ public final class KitchenFittings {
     static final LabyrinthPlace KITCHEN=LabyrinthPlace.FAMILIAR_KITCHEN;
     /** The stove, the four wall cupboards over the counters, and where things set on the table lie. */
     public static final BlockPos STOVE=new BlockPos(-5,0,-11);
-    public static final List<BlockPos> CUPBOARDS=List.of(new BlockPos(-5,3,-3),new BlockPos(-5,3,-4),new BlockPos(-5,3,-10),new BlockPos(-5,3,-11));
+    public static final List<BlockPos> CUPBOARDS=List.of(new BlockPos(-5,2,-3),new BlockPos(-5,2,-4),new BlockPos(-5,2,-10),new BlockPos(-5,2,-11));
+    /** Which of the four hangs in a cell; also one a block over its place, as they all hung in the kitchens built before 0.4.841. */
+    private static int cupboard(BlockPos rel){int i=CUPBOARDS.indexOf(rel);return i>=0?i:CUPBOARDS.indexOf(rel.below());}
     public static final double[][] TABLE_SPOTS={{-.22,-.22},{.22,-.22},{-.22,.22},{.22,.22}};
     /**
      * 0.4.659: a place laid at the table (TraceBlock.places): its plate's centre, out from the table's centre toward its side, and the
@@ -79,7 +81,7 @@ public final class KitchenFittings {
         if(rel.equals(FamiliarRoom.SINK)&&TractHouseBlock.is(s,TractHouseBlock.Kind.COUNTER_SINK))return Fitting.SINK;
         if(rel.equals(STOVE)&&TractHouseBlock.is(s,TractHouseBlock.Kind.STOVE))return Fitting.STOVE;
         if((rel.equals(FamiliarRoom.FRIDGE)&&TractHouseBlock.is(s,TractHouseBlock.Kind.FRIDGE_LOWER))||(rel.equals(FamiliarRoom.FRIDGE.above())&&TractHouseBlock.is(s,TractHouseBlock.Kind.FRIDGE_UPPER)))return Fitting.FRIDGE;
-        if(CUPBOARDS.contains(rel)&&TractHouseBlock.is(s,TractHouseBlock.Kind.WALL_CABINET))return Fitting.CUPBOARD;
+        if(cupboard(rel)>=0&&TractHouseBlock.is(s,TractHouseBlock.Kind.WALL_CABINET))return Fitting.CUPBOARD;
         if(rel.equals(FamiliarRoom.TABLE)&&TraceBlock.is(s,TraceBlock.Kind.TABLE))return Fitting.TABLE;
         // 0.4.331: the counter by the door, where the kitchen keeps its book of what was eaten here.
         if(rel.equals(KitchenVisitors.BOOK)&&TractHouseBlock.is(s,TractHouseBlock.Kind.COUNTER))return Fitting.BOOK;
@@ -101,7 +103,7 @@ public final class KitchenFittings {
             case SINK->sink(p,l,at);
             case STOVE->stove(p,l,b);
             case FRIDGE->open(p,l,"fridge",27,b.offset(FamiliarRoom.FRIDGE),"Fridge");
-            case CUPBOARD->open(p,l,"cupboard"+CUPBOARDS.indexOf(at.subtract(b)),9,at,"Cupboard");
+            case CUPBOARD->open(p,l,"cupboard"+cupboard(at.subtract(b)),9,at,"Cupboard");
             case TABLE->table(p,l,b,hit);
             case BOOK->KitchenVisitors.read(p);
         };

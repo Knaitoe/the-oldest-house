@@ -716,20 +716,27 @@ public final class SceneCraft {
      * The explorers' camp was a box cut into the labyrinth's fill. Its faces become hewn rock,
      * its floor trodden earth and gravel, and timber shoring frames carry its ceiling, with a
      * lamp under each.
+     * <p>
+     * 0.4.841: one rock, with beds of two others in it, and a floor in patches: both had been chosen
+     * a square at a time, and the walls had looked like a chessboard. The rock goes right up to
+     * the doors, where clay had been left, and the floor on under what stands on it.
      */
     private void camp() {
-        Block[] rock = {Blocks.TUFF, Blocks.ANDESITE, Blocks.STONE, Blocks.COBBLED_DEEPSLATE, Blocks.TUFF, Blocks.DEEPSLATE};
         for (BlockPos pos : BlockPos.betweenClosed(p(r.minX(), r.minY(), r.minZ()), p(r.maxX(), r.maxY(), r.maxZ()))) {
             BlockState s = l.getBlockState(pos);
             if (!(s.is(Blocks.WHITE_TERRACOTTA) || s.is(Blocks.LIGHT_GRAY_TERRACOTTA) || s.is(Blocks.STONE) || s.is(Blocks.SMOOTH_STONE))) continue;
-            boolean face = false;
-            for (Direction d : Direction.values()) face |= l.getBlockState(pos.relative(d)).isAir() && r.isInside(pos.relative(d).subtract(b));
+            Direction face = null;
+            for (Direction d : Direction.values()) if (l.getBlockState(pos.relative(d)).isAir() && r.isInside(pos.relative(d).subtract(b))) { face = d; break; }
             int x = pos.getX() - b.getX(), y = pos.getY() - b.getY(), z = pos.getZ() - b.getZ();
-            if (!face || kept(x, y, z)) continue;
-            int h = hash(x * 7 + y, z, 911);
-            if (s.is(Blocks.SMOOTH_STONE) && y == -1)
-                set(pos.immutable(), (h % 5 == 0 ? Blocks.GRAVEL : h % 5 == 1 ? Blocks.COARSE_DIRT : h % 5 == 2 ? Blocks.PACKED_MUD : Blocks.STONE).defaultBlockState());
-            else if (!s.is(Blocks.SMOOTH_STONE)) set(pos.immutable(), rock[Math.floorMod((int) Math.round(Landscapes.noise(x * 3, z * 3 + y * 5, 13) * 3) + h % 2, rock.length)].defaultBlockState());
+            if (y == -1) {
+                // Trodden earth and gravel where there is floor; under the walls, the rock itself.
+                boolean floor = !l.getBlockState(pos.above()).isCollisionShapeFullBlock(l, pos.above());
+                set(pos.immutable(), (floor && Landscapes.patch(x, z, .3, 8601) ? Blocks.GRAVEL : floor && Landscapes.patch(x, z, .4, 8603) ? Blocks.PACKED_MUD : Blocks.STONE).defaultBlockState());
+                continue;
+            }
+            if (face == null) continue;
+            int along = face.getAxis() == Direction.Axis.X ? z : x, up = face.getAxis() == Direction.Axis.Y ? z : y - 20 * face.ordinal();
+            set(pos.immutable(), (Landscapes.patch(along, up, .3, 8605) ? Blocks.ANDESITE : Landscapes.patch(along, up, .22, 8607) ? Blocks.COBBLED_DEEPSLATE : Blocks.TUFF).defaultBlockState());
         }
         int top = -1;
         for (int y = 1; y <= r.maxY(); y++) if (!at(0, y, -5).isAir()) { top = y; break; }

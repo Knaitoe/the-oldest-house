@@ -71,9 +71,9 @@ public final class HouseSets {
         put(LabyrinthPlace.CROSS_HALL,p(Kind.UMBRELLA_STAND,3,0,-12,W));
         // The domestic halls: what a hall of a home holds on the way in. Two pushes bring a bench under a hat shelf.
         put(LabyrinthPlace.ALCOVE_HALL,p(Kind.COAT_HOOKS,4,1,-17,W),p(Kind.SHOE_BENCH,4,0,-19,W),p(Kind.UMBRELLA_STAND,4,0,-14,W),p(Kind.HALL_TABLE,-3,0,-31,E));
-        put(LabyrinthPlace.OFFSET_HALL,p(Kind.HALL_TABLE,8,0,-25,W),p(Kind.PORTER_CHAIR,3,0,-33,E));
+        put(LabyrinthPlace.OFFSET_HALL,p(Kind.HALL_TABLE,8,0,-25,W),p(Kind.PORTER_CHAIR,3,0,-32,E));
         // The landing's arrivals stand along its west wall, with the cabinet, so the one bench reaches both high shelves.
-        put(LabyrinthPlace.SERVICE_LANDING,p(Kind.HALL_CABINET,-8,0,-11,E),p(Kind.SHOE_BENCH,-8,0,-13,E),p(Kind.COAT_HOOKS,-8,1,-19,E),p(Kind.UMBRELLA_STAND,-8,0,-21,E));
+        put(LabyrinthPlace.SERVICE_LANDING,p(Kind.HALL_CABINET,-8,0,-10,E),p(Kind.SHOE_BENCH,-8,0,-13,E),p(Kind.COAT_HOOKS,-8,1,-19,E),p(Kind.UMBRELLA_STAND,-8,0,-21,E));
         put(LabyrinthPlace.JOGGED_HALL,p(Kind.HALL_TABLE,3,0,-29,W));
         // The coats face a reader arriving at the fork: pockets only.
         put(LabyrinthPlace.FORKED_HALL,p(Kind.COAT_RAIL,0,1,-19,S),p(Kind.PORTER_CHAIR,-11,0,-24,E));
@@ -91,10 +91,10 @@ public final class HouseSets {
         // The themed halls, each along its own theme: the cistern's chain on the walk's edge, over the water; steps in the stacks.
         put(LabyrinthPlace.CISTERN_HALL,p(Kind.CISTERN_CHAIN,-1,0,-13,W));
         put(LabyrinthPlace.STACKS_HALL,p(Kind.LIBRARY_STEPS,3,0,-13,W));
-        // The hallway variants: the domestic set in the plaster ones, the stone set in the ashlar ones, the coats alone on the stair
-        // and under the lintels.
+        // The hallway variants: the domestic set in the plaster ones, the stone set in the ashlar ones, on the stair a rail of
+        // coats and what stands in the rooms behind it, and the coats alone under the lintels.
         put(LabyrinthPlace.PARALLEL_PASSAGE,p(Kind.COAT_HOOKS,-3,1,-22,E),p(Kind.SHOE_BENCH,-3,0,-24,E),p(Kind.UMBRELLA_STAND,-3,0,-20,E));
-        put(LabyrinthPlace.BACK_STAIR,p(Kind.COAT_RAIL,-2,1,-10,E));
+        put(LabyrinthPlace.BACK_STAIR,p(Kind.COAT_RAIL,-2,1,-10,E),p(Kind.HALL_CABINET,1,0,-23,S),p(Kind.SHOE_BENCH,-2,0,-21,E),p(Kind.PORTER_CHAIR,5,0,-20,W));
         put(LabyrinthPlace.CROSSED_GALLERIES,p(Kind.LOOSE_STONE,-3,1,-21,E),p(Kind.SLAB,2,0,-24,W));
         put(LabyrinthPlace.THREE_VAULTS,p(Kind.LOOSE_STONE,-7,1,-8,E),p(Kind.SLAB,6,0,-10,W),p(Kind.SUPPLY_CRATE,6,0,-24,W));
         put(LabyrinthPlace.DIVIDING_WALL,p(Kind.COAT_HOOKS,-10,1,-14,E),p(Kind.SHOE_BENCH,-10,0,-16,E),p(Kind.UMBRELLA_STAND,-10,0,-12,E),p(Kind.PORTER_CHAIR,10,0,-30,W));
@@ -145,7 +145,7 @@ public final class HouseSets {
     /**
      * Whether a piece has a high shelf a reader must stand on something to reach: the cabinet's top, and the hat shelf over coats on
      * hooks. Coats hang on hooks under a shelf only where the place has something to stand on; elsewhere (the forked hall, the bent
-     * one, the stair and the lintels) they hang from a plain peg rail and are pockets only (content design 4.5).
+     * one and the lintels), and on the back stair, they hang from a plain peg rail and are pockets only (content design 4.5).
      */
     public static boolean high(LabyrinthPlace place,Piece q){return q.kind()==Kind.HALL_CABINET||q.kind()==Kind.COAT_HOOKS;}
 
@@ -184,7 +184,7 @@ public final class HouseSets {
     /** A whole block that hides what is behind it: not glass, a window, a door, a hatch or a piece. */
     private static boolean solid(ServerLevel l,BlockPos at){
         var s=l.getBlockState(at);
-        return s.isCollisionShapeFullBlock(l,at)&&s.canOcclude()&&!(s.getBlock() instanceof DoorBlock)&&!(s.getBlock() instanceof TrapDoorBlock)&&!s.hasBlockEntity()&&!HallFurnitureBlock.is(s);
+        return s.isCollisionShapeFullBlock(l,at)&&s.canOcclude()&&!s.is(HallRegistry.surface("window_lower"))&&!s.is(HallRegistry.surface("window_upper"))&&!(s.getBlock() instanceof DoorBlock)&&!(s.getBlock() instanceof TrapDoorBlock)&&!s.hasBlockEntity()&&!HallFurnitureBlock.is(s);
     }
     /** Whether the cells a piece takes are as the builder left them for it. */
     public static boolean fits(ServerLevel l,BlockPos base,Piece piece){

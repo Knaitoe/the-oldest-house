@@ -72,10 +72,10 @@ public final class FamiliarRoom {
 
     public static void build(ServerLevel l,BlockPos b){
         // Built once and kept: a kitchen that stands already is left as its readers left it.
-        if(l.getBlockState(b.offset(PANTRY)).is(Blocks.BARREL))return;
+        if(l.getBlockState(b.offset(PANTRY)).is(Blocks.BARREL)){hang(l,b);return;}
         var box=KITCHEN.room();var paper=TraceRegistry.material("paper").defaultBlockState();var panel=TraceRegistry.material("panel").defaultBlockState();
         var plaster=TraceRegistry.material("plaster").defaultBlockState();var lino=VacantRegistry.material("lino").defaultBlockState();var brick=VacantRegistry.material("brick").defaultBlockState();
-        // The whole box: brick round the yard, solid under the kitchen, air above both, a plaster ceiling over all.
+        // The whole box: brick round the yard, solid under the kitchen, air above both, a plaster ceiling over the kitchen.
         fill(l,b,box.minX(),box.minY(),box.minZ(),box.maxX(),box.maxY(),box.maxZ(),brick);
         fill(l,b,box.minX()+1,GROUND_Y+1,box.minZ()+1,-7,box.maxY()-1,-1,Blocks.AIR.defaultBlockState());
         fill(l,b,box.minX()+1,GROUND_Y,box.minZ()+1,-7,GROUND_Y,-1,ground());
@@ -95,12 +95,32 @@ public final class FamiliarRoom {
         set(l,b,SINK,tract(TractHouseBlock.Kind.COUNTER_SINK,Direction.EAST));
         set(l,b,-5,0,-11,tract(TractHouseBlock.Kind.STOVE,Direction.EAST));
         set(l,b,FRIDGE,tract(TractHouseBlock.Kind.FRIDGE_LOWER,Direction.EAST));set(l,b,FRIDGE.above(),tract(TractHouseBlock.Kind.FRIDGE_UPPER,Direction.EAST));
-        for(int z:new int[]{-3,-4,-10,-11})set(l,b,-5,3,z,tract(TractHouseBlock.Kind.WALL_CABINET,Direction.EAST));
         furnishTable(l,b);
-        set(l,b,TABLE.above(5),tract(TractHouseBlock.Kind.PENDANT_LIGHT,Direction.NORTH));
+        hang(l,b);
         LabyrinthBuilder.entrance(l,b,paper,lino,plaster);
         LabyrinthBuilder.doors(l,b,KITCHEN);
         stock(l,b);clock(l,b);
+    }
+    /**
+     * 0.4.841: what hangs in the kitchen and over its yard, in kitchens that stand already as well. The cupboards are two blocks up, over
+     * the counters (they had been three, out of most people's reach), but for one of an older kitchen that has something stood in its new
+     * place; there is a light at either end besides the one over the table, for the far end had been dark; and over the yard it is night
+     * (the kitchen's own ceiling had gone on across it).
+     */
+    private static void hang(ServerLevel l,BlockPos b){
+        for(var at:KitchenFittings.CUPBOARDS){
+            if(!l.getBlockState(b.offset(at)).isAir())continue;
+            if(TractHouseBlock.is(l.getBlockState(b.offset(at).above()),TractHouseBlock.Kind.WALL_CABINET))set(l,b,at.above(),Blocks.AIR.defaultBlockState());
+            set(l,b,at,tract(TractHouseBlock.Kind.WALL_CABINET,Direction.EAST));
+        }
+        set(l,b,TABLE.above(5),tract(TractHouseBlock.Kind.PENDANT_LIGHT,Direction.NORTH));
+        for(int z:new int[]{-12,-4})set(l,b,3,5,z,tract(TractHouseBlock.Kind.CEILING_LIGHT,Direction.NORTH));
+        var box=KITCHEN.room();fill(l,b,box.minX()+1,box.maxY(),box.minZ()+1,-7,box.maxY(),-1,Blocks.BLACK_CONCRETE.defaultBlockState());
+    }
+    /** Whether a cupboard of this kitchen still hangs where they did before that, with nothing in its new place; asked only where all of the kitchen is there. */
+    private static boolean older(ServerLevel l,BlockPos b){
+        for(var at:KitchenFittings.CUPBOARDS)if(l.getBlockState(b.offset(at)).isAir()&&TractHouseBlock.is(l.getBlockState(b.offset(at).above()),TractHouseBlock.Kind.WALL_CABINET))return true;
+        return false;
     }
     /**
      * The table, laid for one where its one chair stands (0.4.659: until then it had a chair at each side and was bare), and the other
@@ -222,6 +242,8 @@ public final class FamiliarRoom {
         }
         return out;
     }
+    /** All of the kitchen and its yard. */
+    private static AABB whole(BlockPos b){var r=KITCHEN.room();return new AABB(b.getX()+r.minX(),b.getY()+r.minY(),b.getZ()+r.minZ(),b.getX()+r.maxX()+1,b.getY()+r.maxY()+1,b.getZ()+r.maxZ()+1);}
     /** The yard as this reader sees it from the window: their halls in pale stone on the dark ground; nobody else sees it. */
     static void show(ServerPlayer p,ServerLevel l,BlockPos origin,BlockPos b){
         var cells=yard(l,origin,shown(LabyrinthData.get(p.server),p.getUUID()));
@@ -241,6 +263,7 @@ public final class FamiliarRoom {
         var b=LabyrinthPlaces.base(origin,KITCHEN);if(b==null||LabyrinthData.get(server).door(KITCHEN.entryDoorId())==null)return;
         if(!PENDING.isEmpty()){var it=PENDING.entrySet().iterator();while(it.hasNext()){var due=it.next();if(due.getValue()>now)continue;it.remove();var p=server.getPlayerList().getPlayer(due.getKey());if(p!=null&&p.serverLevel()==l&&Chunks.here(l,b))show(p,l,origin,b);}}
         if(now%20==5&&Chunks.here(l,b.offset(TABLE)))lay(server,l,b);
+        if(now%20==15&&Chunks.all(l,whole(b))&&older(l,b))hang(l,b);
         if(IN.isEmpty()||!Chunks.here(l,b))return;
         // Its own sounds: the clock every second, the tap now and then, the fridge's hum.
         if(now%20==0)l.playSound(null,b.offset(CLOCK),StaircaseLeakRegistry.CLOCK.get(),SoundSource.BLOCKS,.35F,1F);

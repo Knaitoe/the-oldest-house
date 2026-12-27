@@ -1,25 +1,32 @@
 package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.TractHouseBlock;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import io.github.knaitoe.theoldesthouse.labyrinth.KitchenCooking.Cook;
 import io.github.knaitoe.theoldesthouse.labyrinth.KitchenCooking.Dish;
 import io.github.knaitoe.theoldesthouse.labyrinth.KitchenCooking.Seasoning;
 import io.github.knaitoe.theoldesthouse.labyrinth.KitchenCooking.Texture;
 import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -31,6 +38,7 @@ public final class KitchenTests {
     private static LiteraryTests.Fixture active;
     private static void close(){if(active!=null){active.close();active=null;}KitchenFittings.clearAll();}
     @AfterBatch(batch="kitchen_cook") public static void doneCook(ServerLevel l){close();}
+    @AfterBatch(batch="kitchen_older") public static void doneOlder(ServerLevel l){close();}
     @AfterBatch(batch="kitchen_visitors") public static void doneVisitors(ServerLevel l){close();}
     @AfterBatch(batch="kitchen_weight") public static void doneWeight(ServerLevel l){close();}
     @AfterBatch(batch="kitchen_unseen") public static void doneUnseen(ServerLevel l){close();}
@@ -99,6 +107,39 @@ public final class KitchenTests {
                 h.assertTrue(burnt!=null&&burnt.texture()==Texture.CRISP,"it comes off burnt: "+burnt);
                 h.assertTrue(KitchenCooking.lift(p,burnt,true).contains("pan"),"and tastes of the pan");
             })
+            .thenSucceed();
+    }
+
+    /** A bare hand on a cupboard, and whether it opens. */
+    private static boolean opens(ServerPlayer p,ServerLevel l,BlockPos at){
+        p.closeContainer();p.gameMode.useItemOn(p,l,ItemStack.EMPTY,InteractionHand.MAIN_HAND,new BlockHitResult(at.getCenter(),Direction.EAST,at,false));
+        return p.containerMenu instanceof ChestMenu;
+    }
+    /**
+     * 0.4.841: the cupboards hang over the counters, where a hand reaches them. In a kitchen that stood before they hang a block higher. Those
+     * come down by themselves, with what was put away in them, and the kitchen gets its lights and the night over its yard. A cupboard with
+     * something stood in its new place stays where it is, and opens all the same.
+     */
+    @GameTest(template="empty",batch="kitchen_older",timeoutTicks=2400)
+    public static void anOlderKitchensCupboardsComeDownWithWhatIsInThem(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=LabyrinthPlace.FAMILIAR_KITCHEN;var b=f.base(place);var l=f.in;hold(f,place);KitchenFittings.clearAll();
+        var p=NativeTestPlayers.survival(h,"kitchen_older");f.players.add(p);
+        var first=b.offset(KitchenFittings.CUPBOARDS.getFirst());var last=b.offset(KitchenFittings.CUPBOARDS.getLast());var lamp=b.offset(3,5,-12);var over=b.offset(-20,place.room().maxY(),-7);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the kitchen is resident"))
+            .thenExecute(()->{
+                FamiliarRoom.build(l,b);LabyrinthBuilder.registerDoors(f.data(),place,b);p.teleportTo(l,b.getX()-3.5,b.getY(),b.getZ()-3.5,90,0);
+                h.assertTrue(opens(p,l,first),"a cupboard over the counter opens");
+                p.containerMenu.getSlot(0).set(new ItemStack(Items.HONEY_BOTTLE));p.closeContainer();
+                // As it stood before: the cupboards a block up, no light at the far end, the kitchen's own ceiling over the yard.
+                for(var at:KitchenFittings.CUPBOARDS){l.setBlock(b.offset(at).above(),l.getBlockState(b.offset(at)),2);l.setBlock(b.offset(at),Blocks.AIR.defaultBlockState(),2);}
+                l.setBlock(last,Blocks.FLOWER_POT.defaultBlockState(),2);l.setBlock(lamp,Blocks.AIR.defaultBlockState(),2);l.setBlock(over,TraceRegistry.material("plaster").defaultBlockState(),2);
+                h.assertTrue(opens(p,l,first.above())&&p.containerMenu.getSlot(0).getItem().is(Items.HONEY_BOTTLE),"until then it opens where it hangs, on what was put away in it");p.closeContainer();})
+            .thenWaitUntil(()->h.assertTrue(TractHouseBlock.is(l.getBlockState(first),TractHouseBlock.Kind.WALL_CABINET)&&l.getBlockState(first.above()).isAir(),"the cupboard comes down over the counter"))
+            .thenExecute(()->{
+                h.assertTrue(opens(p,l,first)&&p.containerMenu.getSlot(0).getItem().is(Items.HONEY_BOTTLE),"what was put away is in it still");p.closeContainer();
+                h.assertTrue(TractHouseBlock.is(l.getBlockState(last.above()),TractHouseBlock.Kind.WALL_CABINET)&&l.getBlockState(last).is(Blocks.FLOWER_POT),"a cupboard with something stood in its new place stays where it is");
+                h.assertTrue(opens(p,l,last.above()),"and opens there");p.closeContainer();
+                h.assertTrue(TractHouseBlock.is(l.getBlockState(lamp),TractHouseBlock.Kind.CEILING_LIGHT)&&l.getBlockState(over).is(Blocks.BLACK_CONCRETE),"a light at the far end, and night over the yard");})
             .thenSucceed();
     }
 

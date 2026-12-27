@@ -5,6 +5,7 @@ import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseWriting;
 import io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock;
+import io.github.knaitoe.theoldesthouse.house.RugFloorBlock;
 import io.github.knaitoe.theoldesthouse.house.TractHouseBlock;
 import java.util.*;
 import javax.annotation.Nullable;
@@ -59,8 +60,10 @@ public final class QuietRooms {
     private static final int F=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
 
     /** Where each rest room keeps its note, and its small store of food. */
-    public static final BlockPos ROOM_NOTE=new BlockPos(4,0,-13),READING_NOTE=new BlockPos(4,0,-4),BOOT_NOTE=new BlockPos(-3,1,-13),SUN_NOTE=new BlockPos(2,1,-6),SPARE_NOTE=new BlockPos(-3,0,-9);
-    public static final BlockPos READING_CACHE=new BlockPos(5,0,-11),BOOT_CACHE=new BlockPos(3,0,-11),SUN_CACHE=new BlockPos(7,0,-2),SPARE_CACHE=new BlockPos(-3,0,-7);
+    public static final BlockPos ROOM_NOTE=new BlockPos(4,0,-13),READING_NOTE=new BlockPos(4,0,-4),BOOT_NOTE=new BlockPos(-3,1,-13),SUN_NOTE=new BlockPos(2,1,-6),SPARE_NOTE=new BlockPos(-4,0,-10);
+    public static final BlockPos READING_CACHE=new BlockPos(5,0,-11),BOOT_CACHE=new BlockPos(3,0,-11),SUN_CACHE=new BlockPos(7,0,-2),SPARE_CACHE=new BlockPos(-4,0,-8);
+    /** Until 0.4.841 the spare room's bed stood a block out from the wall: the pillow of an older house, and its note. */
+    static final BlockPos SPARE_NOTE_BEFORE=new BlockPos(-3,0,-9);
     public static BlockPos note(LabyrinthPlace p){return switch(p){case QUIET_READING->READING_NOTE;case QUIET_BOOTROOM->BOOT_NOTE;case QUIET_SUNROOM->SUN_NOTE;case QUIET_SPARE->SPARE_NOTE;default->ROOM_NOTE;};}
     public static BlockPos cache(LabyrinthPlace p){return switch(p){case QUIET_READING->READING_CACHE;case QUIET_BOOTROOM->BOOT_CACHE;case QUIET_SUNROOM->SUN_CACHE;case QUIET_SPARE->SPARE_CACHE;default->LabyrinthHalls.QUIET_CACHE;};}
     /** Where each rest room's seats are, for the reader who wants to sit down. */
@@ -97,7 +100,8 @@ public final class QuietRooms {
         if(!l.dimension().equals(HouseDimensions.INTERIOR))return null;
         var origin=HouseSavedData.get(l.getServer()).houseOrigin();if(origin==null)return null;
         for(var place:FAMILY){var b=LabyrinthPlaces.base(origin,place);if(b!=null&&pos.equals(b.offset(note(place))))return place;}
-        return null;
+        var spare=LabyrinthPlaces.base(origin,LabyrinthPlace.QUIET_SPARE);
+        return spare!=null&&pos.equals(spare.offset(SPARE_NOTE_BEFORE))&&VacantBlock.is(l.getBlockState(pos),VacantBlock.Kind.BED)?LabyrinthPlace.QUIET_SPARE:null;
     }
     /** The rest room this player is standing in, or null. */
     @Nullable public static LabyrinthPlace roomOf(ServerPlayer p){
@@ -193,18 +197,19 @@ public final class QuietRooms {
         for(int z:new int[]{-5,-11})box(l,b,-5,4,z,5,4,z,log(Blocks.STRIPPED_DARK_OAK_LOG,Direction.Axis.X));
         for(int y=0;y<=3;y++)set(l,b,-4,y,-5,Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,Direction.EAST));
         // The hearth on the far wall: a brick breast, the firebox cold, a stone hearth before it, the mantel with candles and the clock.
-        box(l,b,-4,0,-15,-2,4,-15,Blocks.BRICKS.defaultBlockState());box(l,b,-3,0,-15,-3,1,-15,air());
+        // 0.4.841: brick at the back of the firebox and under it too; the room's own paneling had shown through it.
+        box(l,b,-4,0,-15,-2,4,-15,Blocks.BRICKS.defaultBlockState());box(l,b,-3,0,-15,-3,1,-15,air());box(l,b,-3,0,-16,-3,1,-16,Blocks.BRICKS.defaultBlockState());set(l,b,-3,-1,-15,Blocks.BRICKS.defaultBlockState());
         set(l,b,-3,0,-15,Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT,false));
         box(l,b,-4,-1,-14,-2,-1,-14,Blocks.BRICKS.defaultBlockState());
         box(l,b,-4,2,-14,-2,2,-14,Blocks.DARK_OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.TOP));
         set(l,b,-4,3,-14,Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES,2).setValue(CandleBlock.LIT,true));
         set(l,b,-2,3,-14,Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.LIT,true));
         clock(l,b,new BlockPos(-3,3,-14),Direction.SOUTH,8*3600+55*60);
-        // The armchairs and the footstool on the rug before the hearth, and the standing lamp between them and the room.
-        box(l,b,-4,0,-13,-2,0,-10,Blocks.BROWN_CARPET.defaultBlockState());
+        // The armchairs and the footstool on the rug before the hearth, and a lamp on its table between them and the room.
+        RugFloorBlock.lay((at,s)->set(l,b,at,s),-4,-1,-13,-2,-10,RugFloorBlock.Tone.BROWN);
         set(l,b,-4,0,-11,seat(HouseholdFurnitureBlock.Kind.GREEN_ARMCHAIR,Direction.NORTH));set(l,b,-2,0,-11,seat(HouseholdFurnitureBlock.Kind.FLORAL_ARMCHAIR,Direction.NORTH));
         set(l,b,-3,0,-12,seat(HouseholdFurnitureBlock.Kind.FOOTSTOOL,Direction.NORTH));
-        set(l,b,-1,0,-12,fit(HouseReadPropBlock.Part.LAMP,Direction.SOUTH));
+        set(l,b,-1,0,-12,fit(HouseReadPropBlock.Part.SIDE_TABLE,Direction.SOUTH));set(l,b,-1,1,-12,fit(HouseReadPropBlock.Part.LAMP,Direction.SOUTH));
         // The reading desk in the far east corner with its chair, the stand with the note inside the door, the sideboard in the shelves.
         set(l,b,3,0,-15,seat(HouseholdFurnitureBlock.Kind.READING_DESK,Direction.SOUTH));set(l,b,3,0,-14,seat(HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.NORTH));
         set(l,b,READING_NOTE,Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING,Direction.WEST).setValue(LecternBlock.HAS_BOOK,true));
@@ -254,26 +259,29 @@ public final class QuietRooms {
      * a small table with a folded note on it, the hamper with the food in it by the door, and the way on in the west wall.
      */
     public static void buildSunRoom(ServerLevel l,BlockPos b){
-        var plaster=TraceRegistry.material("plaster").defaultBlockState();var birch=log(Blocks.STRIPPED_BIRCH_LOG,Direction.Axis.Y);var glow=Blocks.WHITE_CONCRETE.defaultBlockState();
+        var plaster=TraceRegistry.material("plaster").defaultBlockState();var birch=log(Blocks.STRIPPED_BIRCH_LOG,Direction.Axis.Y);var glow=OrdinaryHallRegistry.material("daylight").defaultBlockState();
         shell(l,b,-8,-12,8,6,1,Blocks.TERRACOTTA.defaultBlockState(),Blocks.STONE_BRICKS.defaultBlockState(),plaster,Blocks.BIRCH_PLANKS.defaultBlockState());
         for(int x=-7;x<=7;x++)for(int z=-11;z<=-1;z++)if(((x+z)&1)==0)set(l,b,x,-1,z,Blocks.WHITE_TERRACOTTA.defaultBlockState());
-        // The far wall: frosted panes in birch frames, the daylight behind them.
+        // The far wall: frosted panes in birch frames, the daylight behind them. 0.4.841: it is daylight, not white plaster in the dark, and the
+        // frames stand alike to the left and the right.
         box(l,b,-8,0,-13,8,6,-13,glow);
-        for(int x=-7;x<=7;x++)for(int y=1;y<=5;y++)set(l,b,x,y,-12,Math.floorMod(x,3)==1?birch:Blocks.WHITE_STAINED_GLASS_PANE.defaultBlockState().setValue(IronBarsBlock.EAST,true).setValue(IronBarsBlock.WEST,true));
+        for(int x=-7;x<=7;x++)for(int y=1;y<=5;y++)set(l,b,x,y,-12,Math.floorMod(x,3)==0?birch:Blocks.WHITE_STAINED_GLASS_PANE.defaultBlockState().setValue(IronBarsBlock.EAST,true).setValue(IronBarsBlock.WEST,true));
         // The skylight: frosted glass between rafters, daylight above.
         box(l,b,-8,7,-13,8,7,0,glow);
-        for(int x=-7;x<=7;x++)for(int z=-11;z<=-1;z++)set(l,b,x,6,z,Math.floorMod(x,3)==1?log(Blocks.STRIPPED_BIRCH_LOG,Direction.Axis.Z):Blocks.WHITE_STAINED_GLASS.defaultBlockState());
-        for(int x=-6;x<=6;x+=4)for(int z=-9;z<=-3;z+=6)set(l,b,x,4,z,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,13));
+        for(int x=-7;x<=7;x++)for(int z=-11;z<=-1;z++)set(l,b,x,6,z,Math.floorMod(x,3)==0?log(Blocks.STRIPPED_BIRCH_LOG,Direction.Axis.Z):Blocks.WHITE_STAINED_GLASS.defaultBlockState());
+        for(int x=-6;x<=6;x+=4)for(int z=-9;z<=-3;z+=6)set(l,b,x,4,z,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,15));
         // The plant bench along the sill.
         var pots=List.of(Blocks.POTTED_FERN,Blocks.POTTED_AZALEA,Blocks.POTTED_LILY_OF_THE_VALLEY,Blocks.POTTED_FLOWERING_AZALEA,Blocks.POTTED_OXEYE_DAISY,Blocks.POTTED_BAMBOO);
         for(int x=-7;x<=7;x++){set(l,b,x,0,-11,Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.TOP));if(Math.floorMod(x,2)==0)set(l,b,x,1,-11,pots.get(Math.floorMod(x/2,pots.size())).defaultBlockState());}
+        // And round the corner along the east wall, as far as the table.
+        for(int z=-10;z<=-6;z++){set(l,b,7,0,z,Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.TOP));if(z!=-9&&z!=-6)set(l,b,7,1,z,pots.get(Math.floorMod(z,pots.size())).defaultBlockState());}
         // The daybed, the table and its chairs with the note, the hamper.
         set(l,b,-7,0,-2,seat(HouseholdFurnitureBlock.Kind.BLUE_SOFA,Direction.EAST));set(l,b,-7,0,-3,seat(HouseholdFurnitureBlock.Kind.BLUE_SOFA,Direction.EAST));
         set(l,b,2,0,-6,seat(HouseholdFurnitureBlock.Kind.FORMICA_TABLE,Direction.SOUTH));
         set(l,b,1,0,-6,seat(HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.EAST));set(l,b,3,0,-6,seat(HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.WEST));set(l,b,2,0,-5,seat(HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.NORTH));
         set(l,b,SUN_NOTE,fit(HouseReadPropBlock.Part.PAPER,Direction.SOUTH));
         stock(l,b,SUN_CACHE,Direction.WEST,new ItemStack(Items.APPLE,2),new ItemStack(Items.COOKIE,3),new ItemStack(Items.BREAD,1));
-        set(l,b,7,0,-10,Blocks.POTTED_AZALEA.defaultBlockState());set(l,b,-7,0,-10,Blocks.POTTED_FERN.defaultBlockState());
+        set(l,b,-7,0,-10,Blocks.POTTED_FERN.defaultBlockState());set(l,b,-7,0,-9,Blocks.POTTED_AZALEA.defaultBlockState());
         LabyrinthBuilder.entrance(l,b,plaster,Blocks.TERRACOTTA.defaultBlockState(),Blocks.BIRCH_PLANKS.defaultBlockState());
         LabyrinthBuilder.doors(l,b,LabyrinthPlace.QUIET_SUNROOM);
         // 0.4.263: every pane joined to its neighbours, as if put there by hand (set plain, they stood as bare posts).
@@ -282,7 +290,7 @@ public final class QuietRooms {
 
     /**
      * The spare room: papered, boarded, under the eaves on both sides, a small window on the far wall with the night behind it. The bed
-     * made up under the west slope with a note on the pillow, a candle on the bedside table, a blanket chest at the foot with the food
+     * made up in the corner under the west slope with a note on the pillow, a candle on the bedside table, a blanket chest at the foot with the food
      * in it; a wardrobe and a dresser under the east slope with towels folded on its top, a chair by the window, a rug, boxes nobody has
      * unpacked by the door, and a shaded light under the ridge. The way on is the far door in the east corner.
      */
@@ -299,18 +307,19 @@ public final class QuietRooms {
         // The window, and the night behind it.
         box(l,b,-1,0,-12,1,3,-12,Blocks.BLACK_CONCRETE.defaultBlockState());
         for(int y=1;y<=2;y++)set(l,b,0,y,-11,Blocks.GLASS_PANE.defaultBlockState().setValue(IronBarsBlock.EAST,true).setValue(IronBarsBlock.WEST,true));
-        // The bed, the bedside table and its candle, the blanket chest.
-        set(l,b,SPARE_NOTE,VacantBlock.of(VacantBlock.Kind.BED,Direction.SOUTH,0));set(l,b,-3,0,-8,VacantBlock.of(VacantBlock.Kind.BED,Direction.SOUTH,1));
-        set(l,b,-2,0,-10,seat(HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE,Direction.SOUTH));set(l,b,-2,1,-10,Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.LIT,true));
+        // The bed, the bedside table and its candle, the blanket chest. 0.4.841: against the walls, as the wardrobe and the dresser across the
+        // room are; all of it had stood a block out from them.
+        set(l,b,SPARE_NOTE,VacantBlock.of(VacantBlock.Kind.BED,Direction.SOUTH,0));set(l,b,-4,0,-9,VacantBlock.of(VacantBlock.Kind.BED,Direction.SOUTH,1));
+        set(l,b,-3,0,-10,seat(HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE,Direction.SOUTH));set(l,b,-3,1,-10,Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.LIT,true));
         stock(l,b,SPARE_CACHE,Direction.UP,new ItemStack(Items.BREAD,2),new ItemStack(Items.APPLE,1));
         // The wardrobe and the dresser, towels on it; the chair, the rug, the boxes.
-        set(l,b,3,0,-8,VacantBlock.of(VacantBlock.Kind.WARDROBE,Direction.WEST,0));set(l,b,3,1,-8,VacantBlock.of(VacantBlock.Kind.WARDROBE,Direction.WEST,1));
+        set(l,b,4,0,-8,VacantBlock.of(VacantBlock.Kind.WARDROBE,Direction.WEST,0));set(l,b,4,1,-8,VacantBlock.of(VacantBlock.Kind.WARDROBE,Direction.WEST,1));
         // 0.4.769 (owner: "floating artifact"): the towels were a fitting in the block above, two pixels clear of the dresser's top and out
         // past its front; they are folded on the dresser itself now (its stage 1).
-        set(l,b,3,0,-5,VacantBlock.of(VacantBlock.Kind.DRESSER,Direction.WEST,1));set(l,b,3,1,-5,air());
+        set(l,b,4,0,-5,VacantBlock.of(VacantBlock.Kind.DRESSER,Direction.WEST,1));
         set(l,b,1,0,-9,seat(HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.SOUTH));
-        box(l,b,-1,0,-6,1,0,-4,Blocks.BROWN_CARPET.defaultBlockState());
-        set(l,b,3,0,-2,VacantBlock.of(VacantBlock.Kind.BOXES,Direction.WEST));
+        RugFloorBlock.lay((at,s)->set(l,b,at,s),-1,-1,-7,1,-4,RugFloorBlock.Tone.BROWN);
+        set(l,b,4,0,-2,VacantBlock.of(VacantBlock.Kind.BOXES,Direction.WEST));
         set(l,b,0,3,-5,fit(HouseReadPropBlock.Part.PENDANT,Direction.SOUTH));
         LabyrinthBuilder.entrance(l,b,paper,boards,plaster);
         LabyrinthBuilder.doors(l,b,LabyrinthPlace.QUIET_SPARE);

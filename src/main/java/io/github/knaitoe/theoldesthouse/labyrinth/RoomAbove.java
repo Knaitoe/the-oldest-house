@@ -217,7 +217,7 @@ public final class RoomAbove {
         HallwayVariants.set(l,b,2,CEILING+1,-28,VacantBlock.of(VacantBlock.Kind.RUG,Direction.NORTH));
         HallwayVariants.set(l,b,3,CEILING+1,-29,VacantBlock.of(VacantBlock.Kind.LAMP,Direction.WEST));
         HallwayVariants.set(l,b,-5,CEILING+1,-18,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.SOUTH));
-        HallwayVariants.set(l,b,-3,CEILING+1,-6,VacantBlock.of(VacantBlock.Kind.DRESSER,Direction.EAST));
+        HallwayVariants.set(l,b,-6,CEILING+1,-6,VacantBlock.of(VacantBlock.Kind.DRESSER,Direction.EAST)); // 0.4.841: with its back to the wall; it had stood three blocks out from it
         for(var h:HOLES)HallwayVariants.set(l,b,h[0],CEILING,h[1],HallwayVariants.air());
         // A few lamps low in the walls, and the far door's passage.
         for(int[] w:new int[][]{{-1,-4},{-2,-13},{-6,-20},{3,-26},{0,-34}})HallwayVariants.set(l,b,w[0],0,w[1],TrialBlock.of(TrialBlock.Kind.STILL_LAMP,1));

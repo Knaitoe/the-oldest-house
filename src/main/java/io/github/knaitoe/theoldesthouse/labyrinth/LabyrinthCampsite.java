@@ -48,11 +48,11 @@ public final class LabyrinthCampsite {
     public static void build(MinecraftServer server, ServerLevel level, BlockPos base) {
         LabyrinthBuilder.room(level, base, -5, 5, 4, -14, -1, WALL, FLOOR, CEILING);
 
-        // Worn patch where people actually stayed.
+        // Worn patch where people actually stayed (0.4.841: the earth showing through it in patches; it had in every fifth square of each row).
         for (int x = -3; x <= 3; x++) {
             for (int z = -11; z <= -5; z++) {
                 level.setBlock(base.offset(x, -1, z),
-                        (Math.floorMod(x * 17 + z * 31, 5) == 0
+                        (Landscapes.patch(x, z, .2, 8609)
                                 ? Blocks.COARSE_DIRT
                                 : Blocks.PACKED_MUD).defaultBlockState(), FLAGS);
             }

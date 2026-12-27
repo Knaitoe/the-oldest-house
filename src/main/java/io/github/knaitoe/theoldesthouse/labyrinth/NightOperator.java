@@ -5,6 +5,7 @@ import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock;
+import io.github.knaitoe.theoldesthouse.house.RugFloorBlock;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -101,7 +102,6 @@ public final class NightOperator {
 
     static void set(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){l.setBlock(b.offset(x,y,z),s,FLAGS);}
     static void set(ServerLevel l,BlockPos b,BlockPos at,BlockState s){l.setBlock(b.offset(at),s,FLAGS);}
-    static void fill(ServerLevel l,BlockPos b,int x0,int y0,int z0,int x1,int y1,int z1,BlockState s){for(int x=Math.min(x0,x1);x<=Math.max(x0,x1);x++)for(int y=Math.min(y0,y1);y<=Math.max(y0,y1);y++)for(int z=Math.min(z0,z1);z<=Math.max(z0,z1);z++)set(l,b,x,y,z,s);}
     static CompoundTag state(ServerLevel l){return LabyrinthData.get(l.getServer()).state(STATE);}
     static void save(ServerLevel l,CompoundTag s){LabyrinthData.get(l.getServer()).setState(STATE,s);}
     public static int phase(ServerLevel l){return state(l).getInt("Phase");}
@@ -124,14 +124,14 @@ public final class NightOperator {
             set(l,b,x,y,z,y==-1?dado:y==4?plaster:wall?(y==0?dado:plaster):Blocks.AIR.defaultBlockState());
         }
         for(int x=-5;x<=5;x++)for(int z=-11;z<=-1;z++)set(l,b,x,-1,z,Blocks.DARK_OAK_PLANKS.defaultBlockState());
-        fill(l,b,-2,0,-9,2,0,-4,Blocks.BROWN_CARPET.defaultBlockState());
+        RugFloorBlock.lay((at,s)->set(l,b,at,s),-2,-1,-9,2,-4,RugFloorBlock.Tone.BROWN);
         // The board: a shelf of plugs and keys, the jacks over it, the lamps over them; the incoming line at the operator's end.
         for(int i=0;i<JACKS;i++){var at=jack(i);set(l,b,at.below(),ExchangeBlock.of(ExchangeBlock.Kind.DESK,Direction.EAST));set(l,b,at,ExchangeBlock.of(ExchangeBlock.Kind.JACK,Direction.EAST));set(l,b,at.above(),ExchangeBlock.of(ExchangeBlock.Kind.PANEL,Direction.EAST));}
         set(l,b,CALLER.below(),ExchangeBlock.of(ExchangeBlock.Kind.DESK,Direction.EAST));set(l,b,CALLER,ExchangeBlock.of(ExchangeBlock.Kind.CALLER,Direction.EAST,solved?0:1));set(l,b,CALLER.above(),ExchangeBlock.of(ExchangeBlock.Kind.PANEL,Direction.EAST));
         set(l,b,HOOK,ExchangeBlock.of(ExchangeBlock.Kind.HOOK,Direction.EAST,solved?1:0));
         set(l,b,STOOL,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.KITCHEN_STOOL,Direction.WEST));
         // The rest of the room: the shift notes, a radiator, a chair by the wall, and the one lamp.
-        set(l,b,5,1,-4,ExchangeBlock.of(ExchangeBlock.Kind.NOTES,Direction.WEST));set(l,b,5,1,-5,ExchangeBlock.of(ExchangeBlock.Kind.NOTES,Direction.WEST));
+        set(l,b,5,1,-5,ExchangeBlock.of(ExchangeBlock.Kind.NOTES,Direction.WEST));
         set(l,b,5,0,-8,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.RADIATOR,Direction.WEST));
         set(l,b,5,0,-2,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.WEST));
         set(l,b,-1,3,-6,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));

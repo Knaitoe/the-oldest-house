@@ -4,6 +4,8 @@ import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock;
+import io.github.knaitoe.theoldesthouse.house.RugFloorBlock;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
@@ -81,7 +83,7 @@ public final class HazardMaps {
         // almost unlit, and a reader standing there was a black shape in it: a second row hangs two blocks off the glass,
         // between the first row's lamps.
         for(int z=-2;z>=-32;z-=10)lamp(l,b,MIRROR_LAMP_X,4,z);
-        for(int z=-10;z>=-30;z-=10)set(l,b,6,0,z,Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.EAST));
+        for(int z=-10;z>=-30;z-=10)set(l,b,7,0,z,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.WEST));
     }
     private static void weight(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,HazardBlock.of(PIT_STONE));box(l,b,-6,0,-22,6,underCeiling(p),-22,HazardBlock.of(PIT_STONE));box(l,b,-1,0,-22,1,2,-22,AIR);
         for(int z=-5;z>=-19;z-=4)for(int x=-1;x<=1;x++)set(l,b,x,0,z,Blocks.STONE_BRICK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.BOTTOM));
@@ -100,8 +102,16 @@ public final class HazardMaps {
         for(int z:walls){box(l,b,r.minX()+1,1,z,r.maxX()-1,underCeiling(p),z,paper);box(l,b,r.minX()+1,0,z,r.maxX()-1,0,z,paneling());}
     }
     private static BlockState paneling(){return HazardBlock.of(PARLOUR_WALL).setValue(HazardBlock.STAGE,1);}
+    private static void rug(ServerLevel l,BlockPos b,int z0,int z1,RugFloorBlock.Tone tone){RugFloorBlock.lay((at,s)->set(l,b,at.getX(),at.getY(),at.getZ(),s),-3,-1,z0,3,z1,tone);}
+    /**
+     * Four parlors, each furnished as the last: an armchair against either wall, a table by one and a chest of drawers by the other, and a rug
+     * between them. 0.4.841: bare stairs had stood for chairs out in the room, their backs to nothing, and a fence post with a pressure plate on
+     * it for a table.
+     */
     private static void nested(ServerLevel l,BlockPos b,LabyrinthPlace p){parlors(l,b,p,-9,-18,-27,-39);
-        for(int r=0;r<4;r++){int z=-5-r*9;set(l,b,-4,0,z,Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.WEST));set(l,b,4,0,z,Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.EAST));set(l,b,3,0,z-2,Blocks.DARK_OAK_FENCE.defaultBlockState());set(l,b,3,1,z-2,Blocks.DARK_OAK_PRESSURE_PLATE.defaultBlockState());lamp(l,b,0,underCeiling(p),z);if(r<3){int wall=z-4;if(r==0)box(l,b,0,0,wall,0,1,wall,AIR);else set(l,b,0,0,wall,HazardBlock.of(NARROW_ARCH).setValue(HazardBlock.STAGE,r==2?1:0));}}
+        for(int r=0;r<4;r++){int z=-5-r*9;set(l,b,-6,0,z,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.GREEN_ARMCHAIR,Direction.EAST));set(l,b,-6,0,z-2,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.EAST));
+            set(l,b,6,0,z,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.FLORAL_ARMCHAIR,Direction.WEST));set(l,b,6,0,z-1,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE,Direction.WEST));set(l,b,6,1,z-1,Blocks.POTTED_FERN.defaultBlockState());
+            rug(l,b,z-2,z+2,RugFloorBlock.Tone.RED);lamp(l,b,0,underCeiling(p),z);if(r<3){int wall=z-4;if(r==0)box(l,b,0,0,wall,0,1,wall,AIR);else set(l,b,0,0,wall,HazardBlock.of(NARROW_ARCH).setValue(HazardBlock.STAGE,r==2?1:0));}}
         set(l,b,0,0,-39,HazardBlock.of(SKIRT_GAP));
     }
     public static BlockPos landing(int i){return new BlockPos(0,i*2,-3-i*6);}
@@ -150,7 +160,12 @@ public final class HazardMaps {
     private static void threshold(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,WALL);lamp(l,b,0,underCeiling(p),-11);}
     public static int missingRoom(BlockPos b){return Math.floorMod(Long.hashCode(b.asLong()^0x534556454eL),3);}
     private static void duplicates(ServerLevel l,BlockPos b,LabyrinthPlace p){parlors(l,b,p,-16,-30);int missing=missingRoom(b);
-        for(int i=0;i<3;i++){int z=-9-i*14;for(int x:new int[]{-4,4})set(l,b,x,0,z,Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,x<0?Direction.WEST:Direction.EAST));set(l,b,-5,0,z-3,Blocks.POTTED_FERN.defaultBlockState());if(i!=missing)set(l,b,5,0,z-4,LiteraryRegistry.PROP.get().defaultBlockState().setValue(LiteraryPropBlock.KIND,LiteraryPropBlock.Kind.CLOCK));lamp(l,b,0,underCeiling(p),z);
+        for(int i=0;i<3;i++){int z=-9-i*14;
+            // Alike to the last chair but for the clock. 0.4.841: everything stands along the walls, clear of the side door; the chairs had been bare stairs out in the room.
+            set(l,b,-6,0,z,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.GREEN_ARMCHAIR,Direction.EAST));set(l,b,-6,0,z+3,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.EAST));set(l,b,-6,0,z-3,Blocks.POTTED_FERN.defaultBlockState());
+            set(l,b,6,0,z+3,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.FLORAL_ARMCHAIR,Direction.WEST));set(l,b,6,0,z+4,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE,Direction.WEST));rug(l,b,z-3,z+3,RugFloorBlock.Tone.BROWN);
+            if(i!=missing)set(l,b,6,0,z-4,LiteraryRegistry.PROP.get().defaultBlockState().setValue(LiteraryPropBlock.KIND,LiteraryPropBlock.Kind.CLOCK).setValue(LiteraryPropBlock.FACING,Direction.WEST));
+            lamp(l,b,0,underCeiling(p),z);
             if(i<2)box(l,b,-1,0,z-7,1,2,z-7,AIR);}
     }
     private static void gravity(ServerLevel l,BlockPos b,LabyrinthPlace p){room(l,b,p,HazardBlock.of(DRIFT_TILE));box(l,b,-11,-1,-26,11,-1,-3,AIR);box(l,b,-11,-2,-26,11,-2,-3,AIR);box(l,b,-11,-3,-26,11,-3,-3,FLOOR);
