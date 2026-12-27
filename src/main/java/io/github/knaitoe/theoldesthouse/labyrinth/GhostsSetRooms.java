@@ -105,7 +105,7 @@ public final class GhostsSetRooms {
         prop(l,b,5,-4,-25,BOOKS,Direction.SOUTH);
         // Production equipment is kept against supported surfaces, leaving the rooms useful to a moving camera operator.
         // 0.4.220 (owner: "something should be on the monitor"): the crew's field monitor shows the camera's live picture.
-        prop(l,b,8,0,-11,COUNTER,Direction.NORTH);set(l,b,8,1,-11,BarrettHomeBlock.of(BarrettHomeBlock.Kind.FIELD_MONITOR,Direction.SOUTH));prop(l,b,9,0,-11,CASE,Direction.SOUTH);
+        prop(l,b,8,0,-11,COUNTER,Direction.SOUTH);set(l,b,8,1,-11,BarrettHomeBlock.of(BarrettHomeBlock.Kind.FIELD_MONITOR,Direction.SOUTH));prop(l,b,9,0,-11,CASE,Direction.SOUTH);
         prop(l,b,6,0,-1,CASE,Direction.NORTH);prop(l,b,5,0,-9,CAMERA,Direction.EAST);
         literary(l,b,LiteraryRooms.BOOTH,LiteraryPropBlock.Kind.RECEIVER,Direction.WEST);
         for(var at:new BlockPos[]{new BlockPos(-10,0,-13),new BlockPos(4,0,-25)})literary(l,b,at,LiteraryPropBlock.Kind.LIGHT_STAND,Direction.SOUTH);

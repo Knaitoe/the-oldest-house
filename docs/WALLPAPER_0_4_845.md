@@ -104,7 +104,7 @@ found more, and it is turned around:
   them,
 - the refrigerator in the cross hall's kitchen,
 - the sideboard in the closet off the foyer of the motion light,
-- the counter under the hatch in the kitchen of *Marsh Supper*,
+- the counter under the hatch in the kitchen of *Marsh Supper*, and the one under the camera crew's monitor on the film set,
 - the water heater in the garage of *People Lights*,
 - the chair in the old man's bedroom.
 
