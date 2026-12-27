@@ -67,6 +67,7 @@ jobs:
           python3 tools/verify_textures.py
           python3 tools/verify_comfort.py
           python3 tools/verify_names.py
+          python3 tools/verify_house_voice.py
           python3 tools/verify_case_limits.py
           python3 tools/verify_clocks.py
           python3 tools/verify_character_art.py
