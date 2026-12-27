@@ -526,7 +526,8 @@ public final class PellRite {
         if(PellSite.inWater(r)){wade(l,b,june,r,rel(b,next));return;}
         if(june.isNoGravity()){june.setNoGravity(false);june.noPhysics=false;}
         if(june.gesture()!=PellPeople.JUNE_LED)june.gesture(PellPeople.JUNE_LED);
-        SceneFootpaths.walk(june,next,LED_PACE);
+        // 0.4.841: where the reader went up over the edge of a seat she stops beside it, and goes on from there.
+        if(SceneFootpaths.walk(june,next,LED_PACE)&&h.juneTrail.size()>1)h.juneTrail.pollFirst();
     }
     private static double horizontal(Vec3 a,Vec3 c){double dx=a.x-c.x,dz=a.z-c.z;return Math.sqrt(dx*dx+dz*dz);}
     /** June in the water after the hand: wading along the shallow end, and up out of it where the way leaves the water. */

@@ -10,6 +10,17 @@ import net.minecraft.core.Direction;
  * and leaves their body in the chair ({@link LiteraryActor}).
  */
 public record ActorSeat(int seatHeight,@Nullable Direction facing){
+    /** Whether this block is somebody's seat, whoever they are. 0.4.841: nobody steps up on one on their way somewhere else ({@link SceneFootpaths}). */
+    public static boolean is(net.minecraft.world.level.block.state.BlockState s){
+        if(s.is(io.github.knaitoe.theoldesthouse.house.HouseBlocks.HOUSEHOLD_FURNITURE.get()))return s.getValue(io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.KIND).seat;
+        if(s.is(LiteraryRegistry.ROADHOUSE.get()))return s.getValue(RoadhouseBlock.KIND).seat();
+        if(s.is(HouseReadRegistry.FITTING.get()))return s.getValue(HouseReadPropBlock.PART)==HouseReadPropBlock.Part.ARMCHAIR;
+        return LowryBlock.is(s,LowryBlock.Kind.CHAIR_ROW)||LowryBlock.is(s,LowryBlock.Kind.SEAT)||LowryBlock.is(s,LowryBlock.Kind.SEAT_DRIVER)||ClubBlock.is(s,ClubBlock.Kind.CHAIR)
+            ||HeDidItBlock.is(s,HeDidItBlock.Kind.CHAIR)||MoviePropBlock.is(s,MoviePropBlock.Kind.LAWN_CHAIR)||PittBlock.is(s,PittBlock.Kind.BRAD)||PeopleLightsBlock.is(s,PeopleLightsBlock.Kind.CHAIR)
+            ||VacantBlock.is(s,VacantBlock.Kind.CHAIR)||TraceBlock.is(s,TraceBlock.Kind.CHAIR)||PellThing.is(s,PellThing.Kind.STOOL)||PellThing.seat(s)||LodgingBlock.is(s,LodgingBlock.Kind.BENCH)
+            ||LodgingThing.seat(s)||LongerBlock.seat(s)||KingBlock.is(s,KingBlock.Kind.FEAST_CHAIR)||FallowBlock.is(s,FallowBlock.Kind.STOOL)||WaxBlock.is(s,WaxBlock.Kind.CHAIR)
+            ||ColdBlock.is(s,ColdBlock.Kind.CHAIR)||LastSeenBlock.is(s,LastSeenBlock.Kind.CHAIR)||UsherBlock.is(s,UsherBlock.Kind.CHAIR);
+    }
     public static @Nullable ActorSeat of(LiteraryActor a){
         var state=a.level().getBlockState(a.blockPosition());
         // 0.4.771, Until Evening: Lowry Transfer's bolted chair rows, six pixels up, and the night coach's seats, seven.

@@ -3365,7 +3365,8 @@ public final class PellHouseTests {
      * 0.4.540, bringing June to the freezer. Two readers who have had the first two visits; the last night locked up, June in the shallow
      * end holding Tilly, the freezer opened with her lanyard and the laundry's door open. The other reader takes Tilly's hand, and June's
      * hands come away. The first takes June's: she lets them, and follows the hand out of the water at its edge, across the deck, out of
-     * the pool's gate, in at the sliding door, along the hall and into the laundry. There, a hand on her: she looks at the freezer and at
+     * the pool's gate, in at the sliding door, past the window seat the reader steps up on (0.4.841: she had been left standing before it),
+     * along the hall and into the laundry. There, a hand on her: she looks at the freezer and at
      * the reader, who says the name. June sits down on the stool by it, her hand on the plastic, and does not call again; the reader keeps
      * that they brought her, and the other, out at the pool, is told she has stopped. Let go in the water, Tilly is not taken back.
      */
@@ -3409,6 +3410,18 @@ public final class PellHouseTests {
         // Across the deck, out of the gate, in at the slider, along the hall and into the laundry: a step behind the hand each time.
         for(int i=1;i<route.length;i++){
             final var at=route[i];final int n=i;
+            // In the living room the reader walks up to the window seat, up onto the end of it, and away again.
+            if(n==7){
+                var walk=new Vec3[]{new Vec3(.6,0,-69.4),new Vec3(1.5,0,-68.2),new Vec3(2.3,0,-68.2),new Vec3(2.3,0,-70.4),new Vec3(2.3,0,-68.2),new Vec3(0,0,-68.5)};int[] leg={0};
+                seq.thenWaitUntil(()->{
+                    var j=who(h,l,b,PellPeople.JUNE);var now=p.position().subtract(b.getX(),b.getY(),b.getZ());double apart=Math.hypot(j.getX()-p.getX(),j.getZ()-p.getZ());
+                    if(leg[0]<walk.length){
+                        var way=walk[leg[0]].subtract(now).multiply(1,0,1);double far=way.length();
+                        if(far<.02)leg[0]++;else if(apart<3){var to=now.add(way.scale(Math.min(.12,far)/far));f.at(p,P,to.x,to.x>1.7&&to.x<4.3&&to.z<-69.825?.5625:0,to.z);}
+                    }
+                    h.assertTrue(p.getUUID().equals(PellRite.juneLeader(b))&&leg[0]==walk.length&&apart<1.8,"she follows the hand past the window seat they stepped up on, "+leg[0]+" of "+walk.length+": "+where.get());
+                });
+            }
             seq.thenExecute(()->f.at(p,P,at.x,at.y,at.z))
             .thenWaitUntil(()->{var j=who(h,l,b,PellPeople.JUNE);h.assertTrue(p.getUUID().equals(PellRite.juneLeader(b))&&Math.hypot(j.getX()-p.getX(),j.getZ()-p.getZ())<1.8,"she follows the hand, leg "+n+": "+where.get());});
         }
