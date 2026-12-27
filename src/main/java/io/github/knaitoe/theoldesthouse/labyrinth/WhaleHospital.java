@@ -102,7 +102,8 @@ public final class WhaleHospital {
         return null;
     }
     private static boolean wall(int x,int y,int z){return x==-13||x==13||z==-32||z==0||z==-9||((x==-2||x==2)&&z>=-25&&z<=-10)||((z==-13||z==-17||z==-21||z==-25)&&Math.abs(x)>=3)||(y>=6&&(x==-4||x==4));}
-    private static BlockState paint(int x,int y,int z){var kind=y<3&&(Math.abs(x)>=12||z<=-31)&&Math.floorMod(x*7+z,9)<3?InstituteFixtureBlock.Kind.DAMP:Math.floorMod(x*11+z*7+y/2,7)<2?InstituteFixtureBlock.Kind.PEEL:InstituteFixtureBlock.Kind.PAINT;return InstituteFixtureBlock.of(kind);}
+    /** 0.4.843: two cells of paint in seven peel, by chance of where they are; counted off by sevens along z, whole rows of the corridor had peeled from end to end and others not at all. */
+    private static BlockState paint(int x,int y,int z){var kind=y<3&&(Math.abs(x)>=12||z<=-31)&&Math.floorMod(x*7+z,9)<3?InstituteFixtureBlock.Kind.DAMP:Math.floorMod(net.minecraft.util.Mth.getSeed(x,y/2,z),7)<2?InstituteFixtureBlock.Kind.PEEL:InstituteFixtureBlock.Kind.PAINT;return InstituteFixtureBlock.of(kind);}
     private static BlockState stairs(BlockState s){return NovelRegistry.WARD_STAIRS.get().defaultBlockState().setValue(StairBlock.FACING,s.getValue(StairBlock.FACING)).setValue(StairBlock.HALF,s.getValue(StairBlock.HALF)).setValue(StairBlock.SHAPE,s.getValue(StairBlock.SHAPE)).setValue(StairBlock.WATERLOGGED,s.getValue(StairBlock.WATERLOGGED));}
     private static BlockState rail(BlockState s){var next=NovelRegistry.WARD_RAIL.get().defaultBlockState();for(var p:new BooleanProperty[]{FenceBlock.NORTH,FenceBlock.SOUTH,FenceBlock.EAST,FenceBlock.WEST,FenceBlock.WATERLOGGED})next=next.setValue(p,s.getValue(p));return next;}
 }

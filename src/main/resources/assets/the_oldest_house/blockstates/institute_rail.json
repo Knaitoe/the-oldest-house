@@ -10,8 +10,7 @@
         "north": "true"
       },
       "apply": {
-        "model": "the_oldest_house:block/ward_rail_side",
-        "uvlock": true
+        "model": "the_oldest_house:block/ward_rail_side"
       }
     },
     {
@@ -20,8 +19,7 @@
       },
       "apply": {
         "model": "the_oldest_house:block/ward_rail_side",
-        "y": 90,
-        "uvlock": true
+        "y": 90
       }
     },
     {
@@ -30,8 +28,7 @@
       },
       "apply": {
         "model": "the_oldest_house:block/ward_rail_side",
-        "y": 180,
-        "uvlock": true
+        "y": 180
       }
     },
     {
@@ -40,8 +37,7 @@
       },
       "apply": {
         "model": "the_oldest_house:block/ward_rail_side",
-        "y": 270,
-        "uvlock": true
+        "y": 270
       }
     }
   ]

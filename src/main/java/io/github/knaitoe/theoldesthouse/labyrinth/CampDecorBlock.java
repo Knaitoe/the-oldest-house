@@ -31,14 +31,14 @@ public final class CampDecorBlock extends Block {
         case WALL,FLOOR->new double[][]{{0,0,0,16,16,16}};
         case BED_HEAD->new double[][]{{0,12,0,16,16,16},{0,0,0,2,21,2},{14,0,0,16,21,2},{2,17,0,14,21,2}};
         case BED_FOOT->new double[][]{{0,12,0,16,16,16},{0,0,14,2,17,16},{14,0,14,16,17,16},{2,15,14,14,17,16}};
-        case SIGN->new double[][]{{1,3,14,15,11,16}};
+        case SIGN->new double[][]{{1,4,14,15,10,16},{2,3,14,14,11,16}};
         case NOTICE->new double[][]{{1,1,14,15,15,16}};
-        case FIRST_AID->new double[][]{{3,3,11,13,12,16}};
-        case OAR->new double[][]{{7,0,14,9,16,16},{5,10,13,11,16,15}};
-        case RING->new double[][]{{3,3,13,6,13,16},{10,3,13,13,13,16},{6,3,13,10,6,16},{6,10,13,10,13,16}};
-        case TRUNK->new double[][]{{1,0,2,15,7,14},{1,7,2,15,9,14}};
+        case FIRST_AID->new double[][]{{3,3,12,13,11,16},{3,6,11,4,8,12},{6,11,13,10,12,15}};
+        case OAR->new double[][]{{5,9,14,11,15,15},{6,7,14,10,16,15},{7,0,13,9,7,15},{7,7,13,9,10,14},{6,6,13,7,7,16},{9,6,13,10,7,16}};
+        case RING->new double[][]{{5,12,14,11,13,16},{4,11,14,12,12,16},{3,10,14,13,11,16},{3,6,14,6,10,16},{10,6,14,13,10,16},{3,5,14,13,6,16},{4,4,14,12,5,16},{5,3,14,11,4,16}};
+        case TRUNK->new double[][]{{2,0,3,14,6,13},{1,6,2,15,9,14}};
         case BOOTS->new double[][]{{3,0,4,6,3,11},{3,3,7,6,7,11},{10,0,4,13,3,11},{10,3,7,13,7,11}};
-        case LANTERN->new double[][]{{4,1,4,12,11,12},{3,0,3,13,2,13},{3,11,3,13,13,13},{7,13,7,9,16,9}};
+        case LANTERN->new double[][]{{4,0,4,12,10,12},{3,10,3,13,11,13},{4,11,4,12,12,12},{6,12,6,10,13,10},{6,13,7,10,16,8}};
     };}
     public static VoxelShape shape(BlockState s){var out=new VoxelShape[]{Shapes.empty()};int turns=s.getValue(FACING)==Direction.EAST?1:s.getValue(FACING)==Direction.SOUTH?2:s.getValue(FACING)==Direction.WEST?3:0;
         for(var box:boxes(s.getValue(KIND))){double x0=box[0],z0=box[2],x1=box[3],z1=box[5];for(int i=0;i<turns;i++){double a=16-z1,b=x0,c=16-z0,d=x1;x0=a;z0=b;x1=c;z1=d;}

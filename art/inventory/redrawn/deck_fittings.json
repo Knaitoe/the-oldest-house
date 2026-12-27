@@ -1,0 +1,23 @@
+{
+ "authorization": "Owner, 23 December 2026: \"when you come across textures like this, where the quality is out of whack with the rest of the mod/minecraft, please revise them.\"",
+ "repainted": [
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/life_ring.png",
+   "review_04100_sha256": "0f7969e1f420495feaf927250c0519c2eb556daccb4efbf6bb4965b4865b0cbf",
+   "sha256": "09bd0b70ca56fad5b9e0bc06d55d7ebc4956ebec8ecd7c7acc0d21622d04a1f5",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/yacht_rail.png",
+   "review_04100_sha256": "efda916c6233d7382cfe6f9f0efd764a6ac6ba873a9e2b33e4aba7bd398885c8",
+   "sha256": "bd6904d50eacb2e9a0bba657fcb5e77743fb7059ce6aa2fee11e3690558b16b4",
+   "size": [
+    16,
+    16
+   ]
+  }
+ ]
+}

@@ -1,6 +1,109 @@
 {
-  "parent": "minecraft:block/fence_side",
+  "ambientocclusion": true,
   "textures": {
-    "texture": "the_oldest_house:block/ward/enamel"
-  }
+    "s": "the_oldest_house:block/ward/banister",
+    "particle": "the_oldest_house:block/ward/enamel"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        12,
+        0
+      ],
+      "to": [
+        9,
+        15,
+        6
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            2.0,
+            3.0,
+            5.0,
+            4.5
+          ],
+          "texture": "#s"
+        },
+        "west": {
+          "uv": [
+            2.0,
+            3.0,
+            5.0,
+            4.5
+          ],
+          "texture": "#s"
+        },
+        "up": {
+          "uv": [
+            14.0,
+            0.0,
+            15.0,
+            3.0
+          ],
+          "texture": "#s"
+        },
+        "down": {
+          "uv": [
+            15.0,
+            0.0,
+            16.0,
+            3.0
+          ],
+          "texture": "#s"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        6,
+        0
+      ],
+      "to": [
+        9,
+        9,
+        6
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            2.0,
+            3.0,
+            5.0,
+            4.5
+          ],
+          "texture": "#s"
+        },
+        "west": {
+          "uv": [
+            2.0,
+            3.0,
+            5.0,
+            4.5
+          ],
+          "texture": "#s"
+        },
+        "up": {
+          "uv": [
+            14.0,
+            0.0,
+            15.0,
+            3.0
+          ],
+          "texture": "#s"
+        },
+        "down": {
+          "uv": [
+            15.0,
+            0.0,
+            16.0,
+            3.0
+          ],
+          "texture": "#s"
+        }
+      }
+    }
+  ]
 }

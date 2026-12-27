@@ -34,8 +34,8 @@ two kinds / three endings.
   positions: a mahogany cupboard with paneled doors and a brass escutcheon, the unposted letters tied with a faded ribbon
   on a side table, the medium's sitting record open on a tilted stand, and the family album in green leather with an
   oval photograph window. Clicking the cupboard swings its doors open (or shut) and counts as the same single
-  disturbance as before. `tools/draw_seance_fittings.py` draws the eleven textures, five models and the blockstate;
-  CI checks them.
+  disturbance as before. `tools/draw_seance_fittings.py` draws the eleven textures, five models and the blockstate
+  (since 0.4.843 `tools/draw_hotel_props.py` draws them); CI checks them.
 - The family stands at the table in front of their own chairs, hands on the wood, instead of sitting in them. Their
   flight starts from where they stand; the daughter's route steps round the table's corner first.
 

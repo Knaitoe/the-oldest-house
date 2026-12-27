@@ -30,15 +30,15 @@ public final class NightWardBlock extends HorizontalDirectionalBlock {
     public static BlockState of(Kind k){return of(k,Direction.NORTH);}
     public static BlockState of(Kind k,Direction d){return NovelRegistry.NIGHT_WARD.get().defaultBlockState().setValue(KIND,k).setValue(FACING,d);}
     public static double[][] boxes(Kind k){return switch(k){
-        case BED_HEAD->InstituteFixtureBlock.boxes(InstituteFixtureBlock.Kind.BED_HEAD);
-        case BED_FOOT->InstituteFixtureBlock.boxes(InstituteFixtureBlock.Kind.BED_FOOT);
-        case CHAIR->InstituteFixtureBlock.boxes(InstituteFixtureBlock.Kind.CHAIR);
+        case BED_HEAD->new double[][]{{1,3,0,15,5,16},{1,5,0,15,9,16},{2,9,0,14,11,5},{1,0,1,3,15,3},{13,0,1,15,15,3},{3,12,1,13,14,3}};
+        case BED_FOOT->new double[][]{{1,3,0,15,5,16},{1,5,0,15,9,16},{1,0,13,3,12,15},{13,0,13,15,12,15},{3,10,13,13,12,15}};
+        case CHAIR->new double[][]{{2,7,2,14,9,14},{2,0,2,4,7,4},{12,0,2,14,7,4},{2,0,12,4,16,14},{12,0,12,14,16,14},{3,10,12,13,16,14}};
         case BEDSIDE->new double[][]{{1,3,1,15,16,15},{2,0,2,4,3,4},{12,0,2,14,3,4},{2,0,12,4,3,14},{12,0,12,14,3,14}};
-        case TABLE->InstituteFixtureBlock.boxes(InstituteFixtureBlock.Kind.TABLE);
-        case STOOL->InstituteFixtureBlock.boxes(InstituteFixtureBlock.Kind.STOOL);
+        case TABLE->new double[][]{{0,14,0,16,16,16},{2,0,2,4,14,4},{12,0,2,14,14,4},{2,0,12,4,14,14},{12,0,12,14,14,14}};
+        case STOOL->new double[][]{{2,7,2,14,9,14},{3,0,3,5,7,5},{11,0,3,13,7,5},{3,0,11,5,7,13},{11,0,11,13,7,13}};
         case LIGHT->new double[][]{{0,0,0,16,16,16}}; // keeps the authored sea lantern's support and light volume
-        case COUNTER->InstituteFixtureBlock.boxes(InstituteFixtureBlock.Kind.COUNTER);
-        case SINK->InstituteFixtureBlock.boxes(InstituteFixtureBlock.Kind.SINK);
+        case COUNTER->new double[][]{{0,0,0,16,14,16},{0,14,0,16,16,16}};
+        case SINK->new double[][]{{2,0,4,14,10,14},{1,10,2,15,13,15},{2,13,3,4,15,14},{12,13,3,14,15,14},{4,13,3,12,15,5},{4,13,12,12,15,14},{7,15,11,9,16,14}};
         case BED_UNIT->new double[][]{{0,3,13,16,13,16},{5,9,9,11,12,13}};
         case MONITOR_STAND->new double[][]{{2,0,2,14,2,14},{7,2,7,9,16,9}};
         case MONITOR->new double[][]{{3,6,6,13,14,10},{7,0,7,9,7,9}};

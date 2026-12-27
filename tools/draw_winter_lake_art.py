@@ -6,6 +6,8 @@ ribbon Hank has carried since the shallows. The drawing helpers are Movie Night'
 
 0.4.840 (docs/TILES_0_4_840.md): every square of the black ice had a pale rim and the same five bubbles, so the lake was a grid from shore to shore. The
 ice is one sheet now, and what froze into it lies in one square here and there.
+0.4.843: the heap of snowballs had been seven cubes with a whole picture of snow squeezed onto every side. Each ball is round now, as far as four pixels go,
+and drawn a pixel to a pixel.
 
 Usage: python3 tools/draw_winter_lake_art.py [--check]
 """
@@ -16,7 +18,8 @@ import flicker
 import numpy as np
 from PIL import Image
 
-from draw_movie_night_art import ASSETS, canvas, rect, px, ellipse, line, noise, element
+from boxwork import Boxwork, art
+from draw_movie_night_art import ASSETS, canvas, rect, px, ellipse, line, noise
 
 T = 'the_oldest_house:block/'
 KINDS = ('black_ice', 'snow_ice', 'cracked', 'split', 'cattails', 'snowballs')
@@ -100,11 +103,6 @@ def textures():
     line(tails, [(5, 15), (2, 9)], (128, 120, 88))
     line(tails, [(11, 15), (14, 10)], (128, 120, 88))
     out['winter_cattails'] = tails
-    balls = canvas(16, 16, (236, 240, 248))
-    ellipse(balls, (2, 2, 13, 13), (248, 250, 255))
-    rect(balls, 9, 9, 16, 16, (204, 214, 230))
-    noise(balls, .03, 1047)
-    out['winter_snowballs'] = balls
     return {k: Image.fromarray(np.clip(v, 0, 255).astype(np.uint8), 'RGBA') for k, v in out.items()}
 
 
@@ -126,6 +124,21 @@ def ribbon():
     return Image.fromarray(np.clip(r, 0, 255).astype(np.uint8), 'RGBA')
 
 
+# Where the balls of the heap lie: five on the ice, and two on top of them.
+HEAP = ((2, 0, 3), (7, 0, 2), (11, 0, 5), (3, 0, 8), (7, 0, 8), (4, 3, 2), (8, 3, 5))
+
+
+def snowballs():
+    """The boys' heap. A ball is four pixels through: a flat box for its middle and a narrow one through it for its top and its foot."""
+    B = Boxwork('block/winter_snowballs'); b = B.box; e = []; ink = {'w': '#fcfdff', 'l': '#f0f4fb', 'm': '#dde5f1', 'd': '#bccade', 'k': '#98abc8'}
+    side, top, under = art(['lmmd', 'ddkk'], ink), art(['mllm', 'lwwd', 'lwwd', 'mddk'], ink), art(['kkkk'] * 4, ink)
+    crown, core = art(['wl', 'lm'], ink), art(['lm', 'mm', 'mm', 'kk'], ink)
+    for x, y, z in HEAP:
+        e += [b(x, y + 1, z, x + 4, y + 3, z + 4, side, up=top, down=under), b(x + 1, y, z + 1, x + 3, y + 4, z + 3, core, up=crown, down=None)]
+    B.piece('winter_snowballs', e)
+    return B
+
+
 def models():
     def cube(tex, render='minecraft:translucent'):
         return {'parent': 'minecraft:block/cube_all', 'render_type': render, 'textures': {'all': T + tex}}
@@ -134,10 +147,6 @@ def models():
         out['winter_snow_ice' + k] = {'parent': 'minecraft:block/cube_bottom_top',
                                       'textures': {'top': T + 'winter_snow_ice' + k, 'side': T + 'winter_snow_ice_side', 'bottom': T + 'winter_snow_ice_bottom' + k}}
     out['winter_cattails'] = {'parent': 'minecraft:block/cross', 'render_type': 'minecraft:cutout', 'textures': {'cross': T + 'winter_cattails'}}
-    els = []
-    for (x, z), size, y in (((2, 3), 4, 0), ((7, 2), 4, 0), ((11, 7), 4, 0), ((4, 9), 4, 0), ((8, 9), 3, 0), ((5, 5), 3, 4), ((9, 5), 3, 4)):
-        els.append(element((x, y, z), (x + size, y + size, z + size), {'all': '#snow'}, [0, 0, 16, 16]))
-    out['winter_snowballs'] = {'textures': {'snow': T + 'winter_snowballs', 'particle': T + 'winter_snowballs'}, 'elements': els}
     return out
 
 
@@ -150,6 +159,9 @@ def files():
     out = {f'textures/block/{name}.png': img for name, img in textures().items()}
     out['textures/item/winter_ribbon.png'] = ribbon()
     out.update({f'models/block/{name}.json': model for name, model in models().items()})
+    heap = snowballs()
+    out['models/block/winter_snowballs.json'] = heap.models()['winter_snowballs']
+    out['textures/block/winter_snowballs.png'] = heap.sheet.image()
     out['models/item/winter_ribbon.json'] = {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'the_oldest_house:item/winter_ribbon'}}
     variants = {f'kind={kind}': {'model': T + 'winter_' + kind} for kind in KINDS}
     variants['kind=black_ice'] = laid('winter_black_ice', ICE, (0, 90, 180, 270))

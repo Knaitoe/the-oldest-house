@@ -1,144 +1,125 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "rail": "the_oldest_house:block/yacht_rail",
-    "mesh": "the_oldest_house:block/yacht_rail",
+    "s": "the_oldest_house:block/yacht_rail",
     "particle": "the_oldest_house:block/yacht_rail"
   },
   "elements": [
     {
       "from": [
-        7.25,
-        14,
+        7,
+        15,
         0
       ],
       "to": [
-        8.75,
-        15.5,
-        8
+        9,
+        16,
+        7
       ],
       "faces": {
         "north": {
-          "texture": "#rail",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "south": {
-          "texture": "#rail",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            9.0,
+            3.0,
+            11.0,
+            4.0
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#rail",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            5.0,
+            1.0,
+            12.0,
+            2.0
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#rail",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            5.0,
+            2.0,
+            12.0,
+            3.0
+          ],
+          "texture": "#s"
         },
         "up": {
-          "texture": "#rail",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            1.0,
+            0.0,
+            3.0,
+            7.0
+          ],
+          "texture": "#s"
         },
         "down": {
-          "texture": "#rail",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            3.0,
+            0.0,
+            5.0,
+            7.0
+          ],
+          "texture": "#s"
         }
       }
     },
     {
       "from": [
-        7.6,
-        7,
+        7.5,
+        8,
         0
       ],
       "to": [
-        8.4,
-        7.8,
-        8
+        8.5,
+        9,
+        7.5
       ],
       "faces": {
         "north": {
-          "texture": "#rail",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "south": {
-          "texture": "#rail",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            15.0,
+            0.0,
+            16.0,
+            1.0
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#rail",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            5.0,
+            0.0,
+            12.5,
+            1.0
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#rail",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            5.0,
+            0.0,
+            12.5,
+            1.0
+          ],
+          "texture": "#s"
         },
         "up": {
-          "texture": "#rail",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            13.0,
+            0.0,
+            14.0,
+            7.5
+          ],
+          "texture": "#s"
         },
         "down": {
-          "texture": "#rail",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            14.0,
+            0.0,
+            15.0,
+            7.5
+          ],
+          "texture": "#s"
         }
       }
     }

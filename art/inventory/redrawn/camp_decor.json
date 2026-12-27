@@ -1,0 +1,167 @@
+{
+ "authorization": "Owner, 23 December 2026: \"when you come across textures like this, where the quality is out of whack with the rest of the mod/minecraft, please revise them.\"",
+ "repainted": [
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/camp/boots.png",
+   "review_04100_sha256": "6723351a03327f1360269236974c86a8140f952c5e6323d29fce947d51ea7b07",
+   "sha256": "7c2f2aaa7fb1fa54ee602b8423edf487c34e558200c0d0a93e7cab4cfd6e217b",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/camp/canvas.png",
+   "review_04100_sha256": "ee3996dfda01576a5f5f969f5d06528ce61f0bb37564e82f897aba216da94c72",
+   "sha256": "38ce4b61bd138ffc9d74462eb5f5e7a81ff7bbe089efa8615c4586e44918f092",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/camp/first_aid.png",
+   "review_04100_sha256": "057f535b7a401c92651b6c64cb9d677279b70f550464ae5fc03f7024705155b4",
+   "sha256": "86748497f4fec8dbf8360f67c5c6cbf08d177e2e9f187f365e1cdfc0ebfdccf1",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/camp/lantern_glass.png",
+   "review_04100_sha256": "f375fd8355389f1fdc08a6bea425a9fa4dd260082db720afaeef65078afa4ec9",
+   "sha256": "b8c01caca09fd83f05baaab0f2a6947230eaebf522d226ae40c36fad2557252d",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/camp/notice_0.png",
+   "review_04100_sha256": "3ba88a9497d7f26fa1e387aeab02a083b8403da53df04c82ac92bd707d6311c0",
+   "sha256": "526435d18fb1d8498f8f6b5ba69681586d84f025fe9c6a37fd628a6203273101",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/camp/notice_1.png",
+   "review_04100_sha256": "b89ab14ac961b44b310d6d62749a99406407301b7ee67b03cfe4e73498da822a",
+   "sha256": "c55c21b22179e3a018e27d7ae7e3739b5cb061b47d9acec42ef47c9aaf880160",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/camp/notice_2.png",
+   "review_04100_sha256": "69dbca652444add2c0148c95bfbb764d5c178ec33d1af6f75ba8f908bc971d12",
+   "sha256": "e90d14f621880ff1baac8d87e992ebe38e7cbe97e53cc158e5f5e46703df22db",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/camp/notice_3.png",
+   "review_04100_sha256": "7a3dd2455c8c861c8e0a5b64ed8ac819a881cd66071c551497ffcad8b1dbdf98",
+   "sha256": "4ac685642be54d204b01de90e8649d3785c08440fc3bba74743d118ed3872cee",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/camp/notice_4.png",
+   "review_04100_sha256": "1363197356a1e139b271312bfbd50fb55b0befd01e5542ce39e7b114a5f5274a",
+   "sha256": "f264f0bb982c56e897f7304ff0ea9e245f617bdc384ee75cd778e7372581438f",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/camp/notice_5.png",
+   "review_04100_sha256": "5fb8e8d9794768716696bf9f02438250437ecd8becf908ea247146c454e0ac58",
+   "sha256": "13f92d74241b4ba672146476b667699d24437bb8cb3f26e39e5f16f5ec432516",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/camp/oar.png",
+   "review_04100_sha256": "de484b3f728681e02fff72942e17e10ac6b386d8f79a16471e98e8db14959c1e",
+   "sha256": "c33b6af34ec98663ad3999beda47dbe25160b018a772dbb62b880dbe6fc28555",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/camp/ring.png",
+   "review_04100_sha256": "510e8dd77727d21a277912d36bde648d0c01b0f32081bb21f1d40a6be6712238",
+   "sha256": "06367c4bc04819012905f58a4f07d41780994a05df1a445f3a10f99357e381d1",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/camp/sign_0.png",
+   "review_04100_sha256": "161bf55cf469965dbadb00a2812cb4b6e6dd89b307b00b3f9d27d19e4c96c0dc",
+   "sha256": "46b38ef1e4599dd2d93bc90dd85a4c807246f7c31fc5b4d225d0607175f5d6de",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/camp/sign_1.png",
+   "review_04100_sha256": "5d0876ae91b55ea8ae693a6acab921d6b03dd8592201be1062495b3ee6447589",
+   "sha256": "56111b565b41a0b9d0ec2b763819c3defe3c323be58414b090d67ee222d5383b",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/camp/sign_2.png",
+   "review_04100_sha256": "b1d4aabb07d541e277317c0b9f58001bbd3a4a994919877e8b0e0b651ea6d976",
+   "sha256": "7ecfe738bd90a830ea08094a5b3e699ed0707886d204c63f71dbf131ab85d5ed",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/camp/sign_3.png",
+   "review_04100_sha256": "a7fefe1a037864a7057ed74bccb7b345f8be0bbc316b21ea0b847ea05ba6ade9",
+   "sha256": "fdc553d30b5fe0b0f52d63c95bda53bcccd2e8d413a8fec619b6de017c5c6144",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/camp/sign_4.png",
+   "review_04100_sha256": "9e6456f739456e95bbb3dcd175f8bc08656250a62fc3ef1126f87d2a65c533b8",
+   "sha256": "1ce04b70cfee223665996f15603de44447f4ddeaf7f41c1e70d92b6ea4710402",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/camp/sign_5.png",
+   "review_04100_sha256": "83058d3d7456dbba01c85e90dd654e6281b672044bb4fbffab2d5710c4a6d3c4",
+   "sha256": "75861f95945dfb49e4c9ae69317762338eff211a84dc5e572baec6d8941d5aa2",
+   "size": [
+    16,
+    16
+   ]
+  }
+ ]
+}

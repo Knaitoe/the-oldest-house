@@ -1,8 +1,7 @@
 {
   "ambientocclusion": true,
   "textures": {
-    "enamel": "the_oldest_house:block/ward/enamel",
-    "steel": "the_oldest_house:block/ward/steel",
+    "s": "the_oldest_house:block/ward/banister",
     "particle": "the_oldest_house:block/ward/enamel"
   },
   "elements": [
@@ -14,91 +13,181 @@
       ],
       "to": [
         11,
-        16,
+        1,
         11
       ],
       "faces": {
         "north": {
-          "texture": "#enamel"
+          "uv": [
+            8.0,
+            3.0,
+            11.0,
+            3.5
+          ],
+          "texture": "#s"
         },
         "south": {
-          "texture": "#enamel"
+          "uv": [
+            8.0,
+            3.0,
+            11.0,
+            3.5
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#enamel"
+          "uv": [
+            8.0,
+            3.0,
+            11.0,
+            3.5
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#enamel"
+          "uv": [
+            8.0,
+            3.0,
+            11.0,
+            3.5
+          ],
+          "texture": "#s"
         },
         "up": {
-          "texture": "#enamel"
+          "uv": [
+            2.0,
+            0.0,
+            5.0,
+            3.0
+          ],
+          "texture": "#s"
         },
         "down": {
-          "texture": "#enamel"
-        }
-      }
-    },
-    {
-      "from": [
-        4.5,
-        14,
-        4.5
-      ],
-      "to": [
-        11.5,
-        16,
-        11.5
-      ],
-      "faces": {
-        "north": {
-          "texture": "#enamel"
-        },
-        "south": {
-          "texture": "#enamel"
-        },
-        "east": {
-          "texture": "#enamel"
-        },
-        "west": {
-          "texture": "#enamel"
-        },
-        "up": {
-          "texture": "#enamel"
-        },
-        "down": {
-          "texture": "#enamel"
+          "uv": [
+            5.0,
+            0.0,
+            8.0,
+            3.0
+          ],
+          "texture": "#s"
         }
       }
     },
     {
       "from": [
         6,
-        13,
-        4.5
+        1,
+        6
       ],
       "to": [
-        7,
+        10,
         14,
-        5
+        10
       ],
       "faces": {
         "north": {
-          "texture": "#steel"
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.5
+          ],
+          "texture": "#s"
         },
         "south": {
-          "texture": "#steel"
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.5
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#steel"
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.5
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#steel"
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.5
+          ],
+          "texture": "#s"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        14,
+        5
+      ],
+      "to": [
+        11,
+        16,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.0,
+            3.0,
+            8.0,
+            4.0
+          ],
+          "texture": "#s"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            3.0,
+            8.0,
+            4.0
+          ],
+          "texture": "#s"
+        },
+        "east": {
+          "uv": [
+            5.0,
+            3.0,
+            8.0,
+            4.0
+          ],
+          "texture": "#s"
+        },
+        "west": {
+          "uv": [
+            5.0,
+            3.0,
+            8.0,
+            4.0
+          ],
+          "texture": "#s"
         },
         "up": {
-          "texture": "#steel"
+          "uv": [
+            8.0,
+            0.0,
+            11.0,
+            3.0
+          ],
+          "texture": "#s"
         },
         "down": {
-          "texture": "#steel"
+          "uv": [
+            11.0,
+            0.0,
+            14.0,
+            3.0
+          ],
+          "texture": "#s"
         }
       }
     }

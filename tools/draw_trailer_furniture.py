@@ -1,4 +1,9 @@
-"""Draw the trailer's dinette chairs and bunk frames: three pixel materials and their native models."""
+"""Draw the trailer's dinette chairs and bunk frames: the chair from two pixel materials, and the bunk from a picture of its own.
+
+0.4.843: the bunk frame was one board picture of 32 pixels laid over every post and rail, so that a plank's seam and its nails turned up in the middle of a
+post. It is drawn box by box now, a pixel of the picture to a pixel of the model: posts with their end grain, rails let into them with a bolt at each joint,
+slats across to bear the mattress, a ladder at the foot and two boards at the head.
+"""
 from pathlib import Path
 import argparse
 import json
@@ -6,6 +11,8 @@ import flicker
 import math
 import random
 from PIL import Image, ImageDraw
+from boxwork import Boxwork, put
+from redrawn import flat, tone
 
 ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/the_oldest_house'
@@ -54,12 +61,64 @@ def paintings():
             r, g, b, a = px[x, y]; k = rnd.randint(-6, 6); px[x, y] = (max(0, min(255, r + k)), max(0, min(255, g + k)), max(0, min(255, b + k)), a)
     for x, y in ((9, 9), (23, 23)):
         d.ellipse((x - 1, y - 1, x + 1, y + 1), fill='#4e1d14'); d.point((x, y - 1), fill='#b8664e')
-    # Darker stained bunk timber, plank seams and nail heads at the joints.
-    im = Image.new('RGBA', (32, 32)); grain(im, '#6b4429', 33, knots=1, seams=(15,)); out['bunk_wood'] = im; d = ImageDraw.Draw(im)
-    for x, y in ((3, 3), (28, 3), (3, 28), (28, 28), (3, 12), (28, 19)):
-        d.point((x, y), fill='#b0aaa0'); d.point((x + 1, y + 1), fill='#3a2616')
     return out
 
+# ------------------------------------------------------------------------------------------------ the bunk frame
+WOOD, SLAT, BOLT = '#74492b', '#8c6540', '#b0aba1'
+
+def timber(seed, base=WOOD, joint='', bolts=()):
+    """Stained wood, its grain along the longer side: light along one edge, dark along the other, a few short streaks. `joint` names the ends let into a post
+    ('a' the upper or the left one, 'z' the other), `bolts` the pixels where the head of a bolt sits."""
+    def paint(w, h):
+        rnd = random.Random(f'{seed} {w} {h}'); im = flat(w, h, base, f'{seed} {w} {h}', 1); long, wide, upright = max(w, h), min(w, h), h > w
+        for v in range(wide):
+            edge = 0 if wide == 1 else 12 if v == 0 else -14 if v == wide - 1 else 0; shades = [edge] * long; u = rnd.randint(1, 4)
+            while u < long - 2:
+                run = rnd.randint(2, 4); shades[u:u + run] = [edge - 9] * len(shades[u:u + run]); u += run + rnd.randint(3, 6)
+            if 'a' in joint:
+                shades[0] = -36
+            if 'z' in joint:
+                shades[-1] = -36
+            for u, k in enumerate(shades):
+                put(im, *((v, u) if upright else (u, v)), tone(base, k))
+        for x, y in bolts:
+            put(im, x, y, BOLT)
+        return im
+    return paint
+
+def sawn(w, h):
+    """The end of a post."""
+    im = flat(w, h, tone(WOOD, 34), 'sawn', 1); put(im, w - 1, h - 1, tone(WOOD, 14))
+    return im
+
+def bunk():
+    """Two halves, the foot to the west and the head to the east. The rails go on from one to the other, so they have a joint at their post alone."""
+    B = Boxwork('block/trailer/bunk_wood'); b = B.box; light, dark = timber('top', tone(WOOD, 14)), timber('under', tone(WOOD, -18))
+
+    def post(x, z, outer, bolts):
+        """`outer` are its two outer faces; there the bolts go through."""
+        sides = {f: timber(f'post {x} {z} {f}', bolts=[(0, y) for y in bolts[f]] if f in outer else ()) for f in ('north', 'south', 'east', 'west')}
+        return b(x, 0, z, x + 2, 16, z + 2, up=sawn, down=sawn, **sides)
+
+    def rail(x, z, north, south):
+        return b(x, 13, z, x + 14, 16, z + 1, up=light, down=dark, east=None, west=None, north=timber(f'rail {x} {z} n', joint=north), south=timber(f'rail {x} {z} s', joint=south))
+
+    def across(x, y, high, kind, base=WOOD):
+        """A board or a rung from post to post."""
+        side = timber(f'{kind} {y}', base, 'az')
+        return b(x + .5, y, 2, x + 1.5, y + high, 14, side, north=None, south=None, up=timber('top', tone(base, 14)), down=timber('under', tone(base, -18)))
+
+    def slats(*places):
+        return [b(x, 14, 1, x + 2, 15, 15, timber('slat side', SLAT), north=None, south=None, up=timber(f'slat {x}', tone(SLAT, 8)), down=timber(f'slat under {x}', tone(SLAT, -10))) for x in places]
+    B.piece('models/block/trailer_bunk_foot.json', [
+        post(0, 0, ('north', 'west'), {'north': (1,), 'west': (1,)}), post(0, 14, ('south', 'west'), {'south': (1,), 'west': (1,)}),
+        rail(2, 0, 'z', 'a'), rail(2, 15, 'z', 'a'), across(0, 13, 3, 'end')] + [across(0, y, 1, 'rung', SLAT) for y in (2, 6, 10)] + slats(4, 9, 14))
+    B.piece('models/block/trailer_bunk_head.json', [
+        post(14, 0, ('north', 'east'), {'north': (1,), 'east': (1, 6, 11)}), post(14, 14, ('south', 'east'), {'south': (1,), 'east': (1, 6, 11)}),
+        rail(0, 0, 'a', 'z'), rail(0, 15, 'a', 'z'), across(14, 13, 3, 'end'), across(14, 8, 3, 'board'), across(14, 3, 3, 'board')] + slats(3, 8))
+    return B
+
+# ------------------------------------------------------------------------------------------------ the chair
 def box(lo, hi, texture, skip=()):
     faces = {f: {'texture': '#' + texture} for f in ('north', 'south', 'east', 'west', 'up', 'down') if f not in skip}
     return {'from': lo, 'to': hi, 'faces': faces}
@@ -74,15 +133,10 @@ def models():
               box([13, 7, 2], [14.5, 19, 3.5], 'wood'), box([13, 7, 12.5], [14.5, 19, 14], 'wood'),
               box([13.2, 11, 3.5], [14.2, 18, 12.5], 'cushion'), box([13, 18, 2], [14.5, 19.5, 14], 'wood')]
     result['models/block/trailer_chair.json'] = model(chair, ['wood', 'cushion'])
-    rails = [box([0, 13, 0], [16, 16, 1], 'wood'), box([0, 13, 15], [16, 16, 16], 'wood')]
-    foot = [box([0, 0, 0], [2, 16, 2], 'wood'), box([0, 0, 14], [2, 16, 16], 'wood')] + rails
-    foot += [box([.5, y, 2], [1.5, y + 1, 14], 'wood') for y in (3, 7, 11)]
-    head = [box([14, 0, 0], [16, 16, 2], 'wood'), box([14, 0, 14], [16, 16, 16], 'wood'), box([14.5, 10, 2], [16, 16, 14], 'wood')] + rails
-    result['models/block/trailer_bunk_foot.json'] = model(foot, ['wood'])
-    result['models/block/trailer_bunk_head.json'] = model(head, ['wood'])
     for m in result.values():
-        m['textures'] = {k: (PREFIX + ('chair_' if 'cushion' in m['textures'] else 'bunk_') + k if k != 'particle' else v) for k, v in m['textures'].items()}
+        m['textures'] = {k: (PREFIX + 'chair_' + k if k != 'particle' else v) for k, v in m['textures'].items()}
         m['textures']['particle'] = m['textures']['wood']
+    result.update(bunk().models())
     variants = {f'facing={facing}': ({'model': 'the_oldest_house:block/trailer_chair', 'y': y} if y else {'model': 'the_oldest_house:block/trailer_chair'})
                 for facing, y in (('east', 0), ('south', 90), ('west', 180), ('north', 270))}
     result['blockstates/trailer_chair.json'] = {'variants': variants}
@@ -91,8 +145,8 @@ def models():
     return result
 
 def main():
-    p = argparse.ArgumentParser(); p.add_argument('--check', action='store_true'); check = p.parse_args().check
-    for name, im in paintings().items():
+    p = argparse.ArgumentParser(); p.add_argument('--check', action='store_true'); check = p.parse_args().check; frame = bunk(); frame.models()
+    for name, im in {**paintings(), 'bunk_wood': frame.sheet.image()}.items():
         path = A / f'textures/block/trailer/{name}.png'
         if check:
             with Image.open(path) as actual:

@@ -1,4 +1,7 @@
-"""Exact native camp meshes, fitted pixel textures, cottage chessmen and jointed-paw atlas. No existing skin is replaced."""
+"""The camp's iron beds and their blankets, the cottage chessmen and the jointed-paw atlas. No existing skin is replaced.
+
+The rest of block camp_decor is drawn elsewhere: its walls and floors by tools/draw_camp_boards.py since 0.4.828, what hangs on the walls by
+tools/draw_camp_decor.py since 0.4.843."""
 from pathlib import Path
 import json, random
 import flicker
@@ -16,14 +19,6 @@ def save(name,paint,size=16):
     im=Image.new('RGBA',(size,size));d=ImageDraw.Draw(im);r=random.Random(name)
     paint(im,d,r);im.save(T/f'{name}.png',optimize=True)
 
-def wood(im,d,r):
-    for y in range(16):
-        for x in range(16):
-            n=r.randint(-7,7);seam=y in (0,7,8,15);v=-24 if seam else 0
-            im.putpixel((x,y),(104+n+v,83+n+v,56+n+v,255))
-    for x,y in [(2,2),(13,2),(2,10),(13,10)]:d.point((x,y),fill='#453f34')
-    d.line((5,5,10,5),fill='#4b3f2d');d.point((10,4),fill='#4b3f2d')
-# The cabins' walls and floors have been tools/draw_camp_boards.py's since 0.4.828.
 def iron(im,d,r):
     for y in range(16):
         for x in range(16):
@@ -32,12 +27,6 @@ def iron(im,d,r):
     for x,y in ((2,2),(13,2),(2,13),(13,13)):d.point((x,y),fill='#acaa8c')
     d.rectangle((11,7,13,9),fill='#795538')
 save('iron',iron)
-def glass(im,d,r):
-    for y in range(16):
-        for x in range(16):
-            n=r.randint(-4,4);im.putpixel((x,y),(191+n,145+n,64+n,255))
-    d.rectangle((0,0,15,15),outline='#3e4d43');d.line((3,1,3,14),fill='#e2c47b');d.line((12,1,12,14),fill='#806a39');d.line((0,11,15,11),fill='#53614b')
-save('lantern_glass',glass)
 COLORS=[(111,57,44),(70,92,80),(72,85,112),(133,111,60),(109,75,90),(93,97,73)]
 for i,c in enumerate(COLORS):
     def blanket(im,d,r,c=c):
@@ -47,68 +36,14 @@ for i,c in enumerate(COLORS):
                 im.putpixel((x,y),tuple(min(255,v+n) for v in c)+(255,))
         d.rectangle((0,0,15,3),fill='#c6bea4');d.line((0,3,15,3),fill='#a49b7e');d.line((0,14,15,14),fill='#383c34')
     save(f'blanket_{i}',blanket)
-def canvas(im,d,r):
-    for y in range(16):
-        for x in range(16):
-            n=r.randint(-4,4)+(3 if (x+y)%2 else 0);im.putpixel((x,y),(127+n,128+n,85+n,255))
-    for x in (3,12):d.line((x,0,x,15),fill='#494d3d')
-    d.rectangle((6,5,9,10),outline='#9c9673');d.line((6,8,9,8),fill='#30372b')
-save('canvas',canvas)
-def boots(im,d,r):
-    for y in range(16):
-        for x in range(16):
-            n=r.randint(-4,4);im.putpixel((x,y),(51+n,45+n,35+n,255))
-    d.rectangle((0,12,15,15),fill='#202521');d.line((7,0,7,10),fill='#8b805e')
-save('boots',boots)
-def ring(im,d,r):
-    d.rectangle((0,0,15,15),fill='#ccc7ad')
-    for y in range(16):
-        for x in range(16):
-            if y in range(4,8) or x in range(4,8):im.putpixel((x,y),(161,74,45,255))
-    d.rectangle((0,0,15,15),outline='#878066');d.line((0,14,15,14),fill='#777761')
-save('ring',ring)
-def aid(im,d,r):
-    d.rectangle((0,0,15,15),fill='#c2c6b0');d.rectangle((0,0,15,15),outline='#5a695b');d.rectangle((6,3,9,12),fill='#ac554a');d.rectangle((3,6,12,9),fill='#ac554a');d.point((13,2),fill='#79866d')
-save('first_aid',aid)
-def oar(im,d,r):
-    wood(im,d,r);d.line((4,0,4,15),fill='#bca07a');d.line((12,0,12,15),fill='#52432d')
-save('oar',oar)
-for i in range(6):
-    def sign(im,d,r,i=i):
-        wood(im,d,r);d.rectangle((1,1,14,14),outline='#cac29d')
-        # Cabin number and a small lake/pine emblem, drawn as intentional pixels.
-        digits=['010110010010111','110001010100111','110001010001110','101101111001001','111100110001110','011100110101010']
-        for y,row in enumerate([digits[i][n:n+3] for n in range(0,15,3)]):
-            for x,c in enumerate(row):
-                if c=='1':d.rectangle((6+x,3+y,6+x,3+y),fill='#e1d8b9')
-        d.line((3,11,12,11),fill='#6d9391');d.line((4,12,11,12),fill='#9da896')
-    save(f'sign_{i}',sign)
-    def notice(im,d,r,i=i):
-        wood(im,d,r);d.rectangle((2,2,13,13),fill='#c9bf98');d.line((3,4,12,4),fill='#5e5d44')
-        for y,end in ((6,11),(8,10),(10,12)):d.line((4,y,end,y),fill='#777456')
-        d.rectangle((9,11,11,12),fill='#9f5546');d.point((2,2),fill='#8d8975')
-    save(f'notice_{i}',notice)
-
 BOXES={
  'bed_head':[(0,12,0,16,16,16),(0,0,0,2,21,2),(14,0,0,16,21,2),(2,17,0,14,21,2)],
- 'bed_foot':[(0,12,0,16,16,16),(0,0,14,2,17,16),(14,0,14,16,17,16),(2,15,14,14,17,16)],
- 'sign':[(1,3,14,15,11,16)],'notice':[(1,1,14,15,15,16)],'first_aid':[(3,3,11,13,12,16)],
- 'oar':[(7,0,14,9,16,16),(5,10,13,11,16,15)],'ring':[(3,3,13,6,13,16),(10,3,13,13,13,16),(6,3,13,10,6,16),(6,10,13,10,13,16)],
- 'trunk':[(1,0,2,15,7,14),(1,7,2,15,9,14)],'boots':[(3,0,4,6,3,11),(3,3,7,6,7,11),(10,0,4,13,3,11),(10,3,7,13,7,11)],
- 'lantern':[(4,1,4,12,11,12),(3,0,3,13,2,13),(3,11,3,13,13,13),(7,13,7,9,16,9)]}
-variants={k:v for k,v in json.loads((A/'blockstates/camp_decor.json').read_text())['variants'].items() if 'kind=wall' in k or 'kind=floor' in k}
+ 'bed_foot':[(0,12,0,16,16,16),(0,0,14,2,17,16),(14,0,14,16,17,16),(2,15,14,14,17,16)]}
+variants={k:v for k,v in json.loads((A/'blockstates/camp_decor.json').read_text())['variants'].items() if 'kind=bed_' not in k}
 for kind,boxes in BOXES.items():
     for stage in range(6):
-        tex='canvas' if kind=='trunk' else f'{kind}_{stage}' if kind in ('sign','notice') else kind if kind in ('oar','ring','boots','first_aid') else 'iron'
-        textures={'main':NS+tex,'iron':NS+'iron','mattress':NS+f'blanket_{stage}','particle':NS+tex}
-        els=[]
-        for n,b in enumerate(boxes):
-            t='mattress' if kind.startswith('bed_') and n==0 else 'iron' if kind.startswith('bed_') else 'main'
-            if kind=='lantern' and n==0:textures['glass']=NS+'lantern_glass';t='glass'
-            faces={d:{'texture':'#'+t,'uv':[0,0,16,16]} for d in DIRS}
-            el={'from':list(b[:3]),'to':list(b[3:]),'faces':faces}
-            if kind=='lantern' and n==0:el['neoforge_data']={'block_light':11,'sky_light':0}
-            els.append(el)
+        textures={'main':NS+'iron','iron':NS+'iron','mattress':NS+f'blanket_{stage}','particle':NS+'iron'}
+        els=[{'from':list(b[:3]),'to':list(b[3:]),'faces':{d:{'texture':'#mattress' if n==0 else '#iron','uv':[0,0,16,16]} for d in DIRS}} for n,b in enumerate(boxes)]
         model=f'camp_{kind}_{stage}'
         (M/f'{model}.json').write_text(flicker.dumps({'parent':'minecraft:block/block','render_type':'minecraft:cutout','textures':textures,'elements':els},separators=(',',':'))+'\n')
         for facing,y in [('north',0),('east',90),('south',180),('west',270)]:variants[f'facing={facing},kind={kind},stage={stage}']={'model':'the_oldest_house:block/'+model,**({'y':y} if y else {})}
@@ -150,4 +85,4 @@ im.save(A/'textures/entity/paw_clutch.png',optimize=True)
 im=Image.new('RGBA',(16,16),(0,0,0,0));d=ImageDraw.Draw(im);d.rectangle((1,4,14,12),fill='#d5ccac',outline='#8a7c5d');d.line((2,5,7,9,13,5),fill='#a69873');d.rectangle((7,8,9,10),fill='#875647');im.save(A/'textures/item/mill_letter.png',optimize=True)
 (A/'models/item/mill_letter.json').write_text(flicker.dumps({'parent':'minecraft:item/generated','textures':{'layer0':'the_oldest_house:item/mill_letter'}})+'\n')
 p=A/'lang/en_us.json';lang=json.loads(p.read_text());lang['block.the_oldest_house.camp_decor']='Camp furnishing';lang['item.the_oldest_house.mill_letter']='Envelope from the mill';p.write_text(flicker.dumps(lang,indent=2,ensure_ascii=False)+'\n')
-print('288 camp variants; 27 camp textures; modelled chessboard; jointed paw and readable envelope art')
+print('The camp beds and their seven pictures; modelled chessboard; jointed paw and readable envelope art')

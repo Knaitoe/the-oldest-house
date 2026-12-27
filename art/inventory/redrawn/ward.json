@@ -1,0 +1,158 @@
+{
+ "authorization": "Owner, 23 December 2026: \"when you come across textures like this, where the quality is out of whack with the rest of the mod/minecraft, please revise them.\"",
+ "repainted": [
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/ward/cabinet.png",
+   "review_04100_sha256": "b99f7fdc5ad39d9eacb6d2be217553f0c2bbf58cf2f7c043b94cb4cb5cfc9195",
+   "sha256": "3896e8d888953d5b072be039b02dc7678b9908631f5726a1a0044fb23bf542db",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/ward/ceiling.png",
+   "review_04100_sha256": "695a122a3bf55a7cac341aa22ede49257032503327a2d33f59e4aee6a0873c0b",
+   "sha256": "6cbaddab9a8541638553f890bb6aa5ddf41e06a27055ae404d404633f30bd641",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/ward/ceramic.png",
+   "review_04100_sha256": "5eb0d3fa1135926d09b00484c998df6c467cbec85c10fd4334fc0a58f7f34799",
+   "sha256": "6f23b485d5937bc929c937e1f2a04739fe0e91ff5cf40d2e6511f754d8f9aeeb",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/ward/dado.png",
+   "review_04100_sha256": "5828c0e3352171420cca7d3c9a361b1d08a86695a8fa3af9e39ae60256e1369c",
+   "sha256": "b8c5b549adcaf5bac1c9d8a1ed52f998004dfac49a20c20c978d82a244243c58",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/ward/damp.png",
+   "review_04100_sha256": "63c409076a9220089f1615c535d76b3e197679031c8376ac49935dc1a601b5df",
+   "sha256": "cdbebec92fe6146bbcd34c583522bf4a2986027b17f794a9c99d993f6994f0da",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/ward/diffuser.png",
+   "review_04100_sha256": "be6f6cfdcf85decbf12e5a427f4e58ad849e78f28367bc8b3b944764b117dd10",
+   "sha256": "63284086c560b3279fb96af697ea75fa346c79b7a74d79ce449c4953b83fb4a4",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/ward/diffuser_off.png",
+   "review_04100_sha256": "78ef7a32bad7207022099576a072e2d349aafa297113d225a87da21fb69a61a5",
+   "sha256": "40e14dd8c8fcfe3542f46b7cba1b0cd092798dd7256adb10a1b031742edf71d3",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/ward/enamel.png",
+   "review_04100_sha256": "9f0d20e4a1f6232bcd6206aa80327f6ba04e3dd3dcb50e9114cafea19d59e7ef",
+   "sha256": "b7449a5a22ef693bf782998336dfb56ecdcfba424902b7f308c70c12eb69bb33",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/ward/floor_gray.png",
+   "review_04100_sha256": "98daafb72bc9b244d9cc4e912066d8ba8e67ee28840f4eb866407920d38f8217",
+   "sha256": "507a2753b3522ea0b3ca56d1fc9f9a5e3c4b694574d992de8ee7f47428f1f381",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/ward/floor_ivory.png",
+   "review_04100_sha256": "fe4807f115c83c8ea89aae57c1704d012f81de2f8b72a602a999b8c60ebdffc2",
+   "sha256": "6a246181594c861f6f022e6953be391241102720bc4c58a14f78803e43a6c3d7",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/ward/glass.png",
+   "review_04100_sha256": "29c0102b3ba6f0a9ca5243123afc4bd1f8ad7157976e089909f2a0415b6ba126",
+   "sha256": "9585839d66ed5d480a45574e722327e0348f844c304bed38fd6f2373a41128d5",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/ward/ivory.png",
+   "review_04100_sha256": "410c9fba06495757bf7cf6f4903bb0bd61c09ea168152b06896bf80814338ae1",
+   "sha256": "e01e968d6be9e2525f272c1108395bf3e1e42917faeef1db6bf840c030daa65e",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/ward/laminate.png",
+   "review_04100_sha256": "317dba62656d0f31950dbd7c26c557c401fc091d92d6c26c5169c6209d0b7aee",
+   "sha256": "9c23f526a974549d9abfbe38f53e53d0431c6a25e0fbf17637e853fb63be2e7c",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/ward/paint.png",
+   "review_04100_sha256": "facae7a2ce3648cee4f1dec96c5cd5f1c9eb24b5a7940a8c0fa0b5684b00000f",
+   "sha256": "cde8faa0111325f8b34885191c33f355bc5fa779291612c5da882e1c2c306770",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/ward/peel.png",
+   "review_04100_sha256": "2fcfb8f0c598ed1b18e68d9f892c0ac477ff3f2dc31c91425019cdb2ad039a86",
+   "sha256": "0a60a6a8b61dc446bf52afaeb7ec8b959d1742a86201633a9c4d5cf313ee1aab",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/ward/steel.png",
+   "review_04100_sha256": "fd235365d1bbff8088da53fb5f33c02c0664f19b1005d1237ac21b28435846aa",
+   "sha256": "2af28362fd5a87e0de84960601575788a514322313f7ee5cd3a9cb2e299aaa6e",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/ward/vinyl.png",
+   "review_04100_sha256": "084a195994f66bb00b0036ac89e6763e61e09cb08dd29872a932f4de5379087d",
+   "sha256": "63a23c306b1146b6c2b761634acbfce6691684eaef82928da5be69a1c80764a5",
+   "size": [
+    16,
+    16
+   ]
+  }
+ ]
+}

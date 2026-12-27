@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""The hospital's ceiling lights (0.4.77): a yellowed fluorescent diffuser, its dark off state, and two original sounds.
+"""The two sounds of the hospital's ceiling lights (0.4.77). The lamp itself, lit and dark, is drawn by tools/draw_institute_ward.py (0.4.843).
 
-The diffuser is drawn here as pixel art on the ward's 32-pixel grid (it used to be cut from the painted material
-atlas); build_whale_hospital_assets.py leaves it alone. The hum is a mains buzz with its harmonics and a slow beat; the
-flicker is the click and stutter of a tube catching. Nothing is sampled. Both are subtitled.
+The hum is a mains buzz with its harmonics and a slow beat; the flicker is the click and stutter of a tube catching.
+Nothing is sampled. Both are subtitled.
 Run from the repository root:
     python3 tools/generate_ward_lights.py
 """
@@ -12,42 +11,10 @@ from pathlib import Path
 
 import numpy as np
 import soundfile
-from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/the_oldest_house'
 RATE = 22050
-
-
-def diffuser(lit):
-    """A louvred panel: a pale steel rim, then long ribs across tubes behind ribbed plastic."""
-    im = Image.new('RGBA', (32, 32))
-    rim, rim_dark = ((206, 202, 186), (150, 146, 132)) if lit else ((150, 148, 140), (104, 102, 96))
-    for x in range(32):
-        for y in range(32):
-            edge = min(x, y, 31 - x, 31 - y)
-            if edge == 0:
-                c = rim_dark
-            elif edge == 1:
-                c = rim
-            else:
-                # Two tubes run the length of the panel behind the ribs; the plastic is brightest over them.
-                tube = min(abs(y - 10.5), abs(y - 21.5))
-                rib = x % 4 == 0
-                if lit:
-                    base = (250, 232, 150) if tube < 2 else (240, 214, 124) if tube < 4 else (226, 196, 108)
-                    c = tuple(max(0, v - 26) for v in base) if rib else base
-                    if (x * 7 + y * 3) % 29 == 0:
-                        c = tuple(max(0, v - 10) for v in c)
-                else:
-                    base = (118, 116, 104) if tube < 2 else (100, 98, 90) if tube < 4 else (88, 86, 80)
-                    c = tuple(max(0, v - 18) for v in base) if rib else base
-            im.putpixel((x, y), c + (255,))
-    # Flies and dust collected in one corner of the plastic.
-    for x, y in ((25, 26), (26, 27), (24, 27), (6, 5)):
-        p = im.getpixel((x, y))
-        im.putpixel((x, y), tuple(max(0, v - 70) for v in p[:3]) + (255,))
-    return im
 
 
 def hum():
@@ -80,22 +47,6 @@ def flicker():
 
 
 def main():
-    for name, lit in (('diffuser', True), ('diffuser_off', False)):
-        diffuser(lit).save(A / f'textures/block/ward/{name}.png')
-    model = json.loads((A / 'models/block/ward_light.json').read_text())
-    model['textures']['diffuser'] = 'the_oldest_house:block/ward/diffuser_off'
-    (A / 'models/block/ward_light_off.json').write_text(json.dumps(model, indent=2) + '\n')
-    path = A / 'blockstates/institute_fixture.json'
-    states = json.loads(path.read_text())
-    variants = {}
-    for key, entry in states['variants'].items():
-        if 'kind=light' in key:
-            base = key.split(',lit=')[0]
-            variants[base + ',lit=true'] = {**entry, 'model': 'the_oldest_house:block/ward_light'}
-            variants[base + ',lit=false'] = {**entry, 'model': 'the_oldest_house:block/ward_light_off'}
-        else:
-            variants[key] = entry
-    path.write_text(json.dumps({'variants': variants}, indent=2) + '\n')
     folder = A / 'sounds/ward'
     folder.mkdir(parents=True, exist_ok=True)
     cues = {'hum': (hum, 'Fluorescent light hums'), 'flicker': (flicker, 'Fluorescent light flickers')}
@@ -107,7 +58,7 @@ def main():
         lang[f'subtitles.the_oldest_house.ward.{name}'] = subtitle
     (A / 'sounds.json').write_text(json.dumps(sounds, indent=2) + '\n')
     (A / 'lang/en_us.json').write_text(json.dumps(lang, indent=2, ensure_ascii=False) + '\n')
-    print('Drew the yellowed diffuser and its off state, and the hum and flicker.')
+    print('Wrote the hum and the flicker of the ward lights.')
 
 
 if __name__ == '__main__':

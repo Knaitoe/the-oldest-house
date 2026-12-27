@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "the_oldest_house:block/ward/floor_gray",
+    "bottom": "the_oldest_house:block/ward/ceiling_3",
+    "side": "the_oldest_house:block/ward/ceiling_3"
+  }
+}

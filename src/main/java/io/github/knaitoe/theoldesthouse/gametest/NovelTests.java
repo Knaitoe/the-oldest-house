@@ -52,6 +52,11 @@ public final class NovelTests {
             var paint=new HashSet<InstituteFixtureBlock.Kind>();
             for(int x=-13;x<=13;x++)for(int y=1;y<=4;y++){var state=f.l.getBlockState(f.b.offset(x,y,-9));if(state.is(NovelRegistry.WARD_FIXTURE.get()))paint.add(state.getValue(InstituteFixtureBlock.KIND));}
             h.assertTrue(paint.contains(InstituteFixtureBlock.Kind.PAINT)&&paint.contains(InstituteFixtureBlock.Kind.PEEL),"the ward walls contain different intact and peeling native finishes");
+            // 0.4.843: and the peeling comes in places. Along the corridor and up in the attic it had come row by row: one row peeled from end to end, the next not at all.
+            for(int x=-13;x<=13;x++)for(int y=0;y<=9;y++){int painted=0,peels=0,run=0,most=0;
+                for(int z=-31;z<=-1;z++){var state=f.l.getBlockState(f.b.offset(x,y,z));boolean peel=state.is(NovelRegistry.WARD_FIXTURE.get())&&state.getValue(InstituteFixtureBlock.KIND)==InstituteFixtureBlock.Kind.PEEL;
+                    if(state.is(NovelRegistry.WARD_FIXTURE.get()))painted++;if(peel)peels++;run=peel?run+1:0;most=Math.max(most,run);}
+                h.assertTrue(painted<10||most<=5&&peels*2<painted,"the paint peels here and there along the wall at x "+x+", y "+y+": "+peels+" of "+painted+", "+most+" together");}
             h.assertTrue(f.l.getBlockState(f.b.offset(-9,0,-18)).is(NovelRegistry.WARD_CABINET.get())&&f.l.getBlockState(f.b.offset(0,0,-30)).getValue(InstituteFixtureBlock.KIND)==InstituteFixtureBlock.Kind.CHAIR,"storage and dayroom seating are real hospital fittings");
             h.assertTrue(f.l.getBlockState(f.b.offset(10,0,-22)).getValue(InstituteFixtureBlock.KIND)==InstituteFixtureBlock.Kind.BED_FOOT&&f.l.getBlockState(f.b.offset(11,0,-22)).getValue(InstituteFixtureBlock.KIND)==InstituteFixtureBlock.Kind.BED_HEAD,"the white ward bed is two physical blocks with an enamel frame");
             h.assertTrue(f.l.getBlockState(f.b.offset(WhaleInstitute.CALENDAR)).isAir()&&f.l.getBlockState(f.b.offset(WhaleInstitute.CALENDAR_BOOK)).is(NovelRegistry.WARD_NOTEBOOK.get()),"the old wooden calendar sign becomes a notebook on a supported side table");
