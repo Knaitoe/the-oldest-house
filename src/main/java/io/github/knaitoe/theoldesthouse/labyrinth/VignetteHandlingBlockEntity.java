@@ -55,7 +55,8 @@ public final class VignetteHandlingBlockEntity extends BlockEntity {
    }
    case TAPE->{
     double x=local.x*16,z=local.z*16;
-    if(z>6){lid=!lid;mode=0;}
+    // 0.4.843: the keys end at 5.4 and the lid's catch stands before the lid itself, from 5.8 on: a hand on the catch had set the tape going.
+    if(z>=5.7){lid=!lid;mode=0;}
     else if(x>10){mode=cursor>0?2:0;}
     else if(x>6){if(lid)return InteractionResult.CONSUME;if(cursor==LENGTH)cursor=0;mode=1;}
     else mode=0;

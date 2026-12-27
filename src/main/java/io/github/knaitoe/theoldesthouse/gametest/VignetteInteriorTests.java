@@ -39,6 +39,14 @@ public final class VignetteInteriorTests {
    var reader=NativeTestPlayers.survival(h,"interior_reader");f.players.add(reader);var missing=new ArrayList<String>();
    for(var p:VignetteInteriors.PLACES){
     build(f,p);var l=f.level(p);var b=f.base(p);int fittings=0;
+    if(p==LabyrinthPlace.CONFESSION){
+     // 0.4.843: its two end walls had kept the older rooms' paneling at the foot while the two long ones got the room's own oak.
+     var other=new TreeMap<String,Integer>();
+     for(int x=-12;x<=12;x++)for(int z=-33;z<=0;z++){if(Math.abs(x)!=12&&z!=-33&&z!=0||Math.abs(x)<=1&&(z==-33||z==0))continue;var s=l.getBlockState(b.offset(x,0,z));
+      // Between its posts, and but for the bricks behind the fire.
+      if(!VignetteInteriorBlock.is(s,VignetteInteriorBlock.Kind.CONFESSION_OAK)&&!s.is(Blocks.STRIPPED_DARK_OAK_LOG)&&!s.is(Blocks.DEEPSLATE_BRICKS))other.merge((z==0?"by the way in":z==-33?"at the far end":"along the side")+": "+s.getBlock(),1,Integer::sum);}
+     h.assertTrue(other.isEmpty(),"one wainscot goes round the whole room: "+other);
+    }
     for(var edit:VignetteInteriors.plan(p)){
      if(edit.next().is(LiteraryRegistry.HANDLING.get())){
       var at=b.offset(edit.relative());h.assertTrue(l.getBlockState(at).is(LiteraryRegistry.HANDLING.get())&&l.getBlockEntity(at) instanceof VignetteHandlingBlockEntity,"the original fitting address receives its native handled object: "+p+" "+edit.relative());fittings++;continue;

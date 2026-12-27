@@ -82,6 +82,22 @@ public final class VignetteHandlingTests {
    h.succeed();
   });
  }
+ /** 0.4.843: the lid has a brass catch at its front edge now, and that is where a hand goes to lift it. It had begun the tape. */
+ @GameTest(template="empty",batch="handling_lid",timeoutTicks=2400)
+ public static void theCatchOnTheRecordersLidLiftsItAndPlaysNothing(GameTestHelper h){
+  var l=h.getLevel();var at=h.absolutePos(new BlockPos(2,2,2));chunks=new NativeTestChunks();chunks.hold(l,new AABB(at).inflate(6));
+  h.startSequence().thenWaitUntil(()->h.assertTrue(chunks.ready(),"recorder sections resident")).thenExecute(()->{
+   var p=reader(h,"lid");
+   for(var facing:Direction.Plane.HORIZONTAL){
+    var recorder=object(l,at,VignetteHandlingBlock.Kind.TAPE);l.setBlock(at,recorder.getBlockState().setValue(VignetteHandlingBlock.FACING,facing),3);
+    h.assertTrue(!recorder.view().lid()&&recorder.view().mode()==0,facing+": the recorder stands shut and still");
+    use(h,p,recorder,8,5.9,false);h.assertTrue(recorder.view().lid()&&recorder.view().mode()==0,facing+": a hand on the catch lifts the lid and plays nothing");
+    use(h,p,recorder,12,5,false);h.assertTrue(recorder.view().lid(),facing+": the keys before it are still the keys");
+    l.removeBlock(at,false);
+   }
+   h.succeed();
+  });
+ }
  @GameTest(template="empty",batch="handling_tape",timeoutTicks=2400)
  public static void recorderActuallyPlaysPausesRewindsAndFinishesWithoutAffectingItsNeighbour(GameTestHelper h){
   var l=h.getLevel();var at=h.absolutePos(new BlockPos(2,2,2));chunks=new NativeTestChunks();chunks.hold(l,new AABB(at).inflate(6));
@@ -104,5 +120,6 @@ public final class VignetteHandlingTests {
  @AfterBatch(batch="handling_keys") public static void closeKeys(ServerLevel l){close();}
  @AfterBatch(batch="handling_models") public static void closeModels(ServerLevel l){close();}
  @AfterBatch(batch="handling_tape") public static void closeTape(ServerLevel l){close();}
+ @AfterBatch(batch="handling_lid") public static void closeLid(ServerLevel l){close();}
  private static void close(){for(var p:PLAYERS)NativeTestPlayers.remove(p);PLAYERS.clear();if(chunks!=null){chunks.close();chunks=null;}if(workshop!=null){workshop.close();workshop=null;}}
 }

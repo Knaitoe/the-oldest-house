@@ -11,28 +11,27 @@ def tile(color):
  im=Image.new('RGBA',(16,16),color);ims.append(im);return ImageDraw.Draw(im)
 d=tile('#dfd6b8');d.line((0,15,15,15),fill='#8b8067');d.line((1,1,1,14),fill='#f1e9cf');d.point((10,12),fill='#b4a68d')
 d=tile('#2a302c');d.line((1,1,14,1),fill='#53615a');d.line((0,15,15,15),fill='#151c1a')
-d=tile('#b8a479');d.rectangle((0,0,15,15),outline='#675b42')
-for c in(0,5,10,15):d.line((c,0,c,15),fill='#8b815f');d.line((0,c,15,c),fill='#8b815f')
-# Four original, readable slide paintings: the bedroom window, chair, projector and open doorway.
-for scene in range(4):
- d=tile('#b5ab94');d.rectangle((0,0,15,15),outline='#e4d9bd');d.rectangle((2,2,13,13),fill='#676879');d.rectangle((2,10,13,13),fill='#907656')
- if scene==0:
-  d.rectangle((4,3,11,9),fill='#2e484d',outline='#d9cfb2');d.line((7,3,7,9),fill='#b1bdad');d.line((4,6,11,6),fill='#b1bdad')
- elif scene==1:
-  d.rectangle((5,4,10,9),fill='#405e57');d.rectangle((4,9,11,10),fill='#5d7c66');d.line((5,11,5,13),fill='#352f29');d.line((10,11,10,13),fill='#352f29')
- elif scene==2:
-  d.rectangle((3,3,12,8),fill='#d5d5bf');d.rectangle((6,10,10,12),fill='#3e4d50');d.point((10,10),fill='#bba876');d.line((5,12,4,13),fill='#292e2c')
- else:
-  d.rectangle((5,2,11,12),fill='#222c2c',outline='#ad9871');d.line((6,12,9,14),fill='#b3a185');d.rectangle((9,4,10,11),fill='#706b58')
+# 0.4.843: what is printed on a mat, a slide or a key fills the top left corner of its tile at the pixel size of everything else, and the renderer takes
+# as much of it as the thing is large. Each had been a whole tile squeezed onto a few pixels.
+def printed(ground,rows,ink):
+ d=tile(ground)
+ for y,row in enumerate(rows):
+  for x,c in enumerate(row):d.point((x,y),fill=ink[c])
+# The mat of the model kit, thirteen pixels a side: nine fields of three with a line round each.
+printed('#8b815f',['l'*13 if y%4==0 else 'lfff'*3+'l' for y in range(13)],{'l':'#8b815f','f':'#b8a479'})
+# Four slides, eight by seven in their mounts: the bedroom window, a chair, the projector before its screen, an open doorway.
+SLIDE={'c':'#e4d9bd','w':'#676879','f':'#907656','s':'#d9cfb2','d':'#2e484d','b':'#b1bdad','g':'#405e57','h':'#5d7c66','k':'#352f29','p':'#d5d5bf','m':'#3e4d50','l':'#bba876','a':'#ad9871','n':'#222c2c','o':'#706b58','t':'#b3a185'}
+for rows in (
+ 'cccccccc cwsssswc cwsddswc cwsbbswc cwsddswc cffffffc cccccccc',
+ 'cccccccc cwwggwwc cwwggwwc cwhhhhwc cfkffkfc cfkffkfc cccccccc',
+ 'cccccccc cwppppwc cwppppwc cwwwwwwc cffmmlfc cffkfkfc cccccccc',
+ 'cccccccc cwaaaawc cwanoawc cwanoawc cfanoafc cffttffc cccccccc'):printed('#e4d9bd',rows.split(),SLIDE)
 d=tile('#b5b5a0');d.ellipse((1,1,14,14),outline='#4b5953');d.rectangle((7,2,8,13),fill='#647a6d');d.rectangle((2,7,13,8),fill='#647a6d')
 d=tile('#493a2d');d.rectangle((0,0,15,15),outline='#80694b')
-for glyph in('play','pause','rewind'):
- d=tile('#bbbba8');d.rectangle((0,0,15,15),outline='#5d7069');d.line((2,2,13,2),fill='#e1dbc2')
- if glyph=='play':d.polygon([(5,4),(11,8),(5,12)],fill='#344941')
- elif glyph=='pause':d.rectangle((4,4,6,12),fill='#344941');d.rectangle((9,4,11,12),fill='#344941')
- else:
-  d.polygon([(3,8),(8,4),(8,12)],fill='#344941');d.polygon([(8,8),(13,4),(13,12)],fill='#344941')
+for rows in ('x.. xx. x..','x.x x.x x.x','..x .xx ..x'):printed('#a5a592',rows.split(),{'x':'#344941','.':'#c8c8b4'})  # play, pause, rewind
 d=tile('#d7cfb5');d.rectangle((0,0,15,15),outline='#b5a886');d.rectangle((2,2,13,13),outline='#737c6b')
+# The same four slides in their mounts, waiting beside the one that is shown.
+for middle in ('d','h','p','n'):printed('#e4d9bd',['ccc','c'+middle+'c','ccc'],SLIDE)
 atlas=Image.new('RGBA',(128,64),(0,0,0,0))
 for i,im in enumerate(ims):atlas.paste(im,(i%8*16,i//8*16))
 b=io.BytesIO();atlas.save(b,format='PNG');out[A/'textures/block/handling/atlas.png']=b.getvalue()

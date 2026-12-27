@@ -107,6 +107,8 @@ public final class VignetteInteriors {
   }
   case CONFESSION->{
    shell(e,-12,12,-33,0,1,7,LiteraryRegistry.DARK_PANEL.get(),CONFESSION_PAPER);shell(e,-12,12,-33,0,0,0,Blocks.DARK_OAK_PLANKS,CONFESSION_OAK);
+   // 0.4.843: the two end walls stand on the old paneling, not on planks: the room's own wainscot had gone along its two long sides only.
+   for(int z:new int[]{-33,0})fill(e,-12,0,z,12,0,z,LiteraryRegistry.DARK_PANEL.get(),CONFESSION_OAK);
    // An interview room inside the archive: central entrance and a two-block side opening to the blank-book shelves.
    for(int x:new int[]{-3,5})for(int z=-27;z<=-12;z++)if(!(x==-3&&(z==-24||z==-23)))partition(e,x,z,CONFESSION_OAK,CONFESSION_PAPER);
    for(int x=-3;x<=5;x++)for(int z:new int[]{-27,-12})if(!(z==-12&&x>=0&&x<=2))partition(e,x,z,CONFESSION_OAK,CONFESSION_PAPER);

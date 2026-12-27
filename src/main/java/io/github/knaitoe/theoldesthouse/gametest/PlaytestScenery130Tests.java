@@ -30,7 +30,9 @@ public final class PlaytestScenery130Tests {
             var p=NativeTestPlayers.survival(h,"cabin130");f.players.add(p);p.teleportTo(l,b.getX()-8.5,b.getY(),b.getZ()-16.5,0,0);p.hasChangedDimension();p.setNoGravity(true);
             var seat=b.offset(-8,0,-17);h.assertTrue(VignetteInteriorBlock.is(l.getBlockState(seat),VignetteInteriorBlock.Kind.CABIN_STOOL)&&HouseSitting.sit(p,seat),"the replacement log stool uses the actual native sitting interaction");p.stopRiding();p.moveTo(b.getX()-7,b.getY(),b.getZ()-16);
             var sink=b.offset(-9,0,-21);h.assertTrue(VignetteInteriorBlock.is(l.getBlockState(sink),VignetteInteriorBlock.Kind.HOLIDAY_SINK),"the pictured cabin sink uses the corrected production model");
-            h.assertTrue(l.noCollision(null,new AABB(sink.getX()+.3,sink.getY()+.83,sink.getZ()+.3,sink.getX()+.6,sink.getY()+.98,sink.getZ()+.6)),"the sink has an actual recessed open bowl, with no overlapping full worktop");
+            // 0.4.843: nearly the whole width of the bowl, from its front as far back as the end of the tap, which reaches out over it now.
+            var tap=l.getBlockState(sink).getValue(HorizontalDirectionalBlock.FACING).getOpposite();
+            h.assertTrue(l.noCollision(null,new AABB(sink.getX()+.16,sink.getY()+.8,sink.getZ()+.16,sink.getX()+.84,sink.getY()+.99,sink.getZ()+.84).contract(tap.getStepX()*.34,0,tap.getStepZ()*.34)),"the sink has an actual recessed open bowl, with no overlapping full worktop");
             h.assertTrue(VignetteInteriorBlock.interact(l,sink,p)==InteractionResult.CONSUME&&l.getBlockState(sink).getValue(VignetteInteriorBlock.ACTIVE),"the repaired tap still has native saved use");
             var jar=b.offset(-7,0,-9);h.assertTrue(l.getBlockState(jar).is(LiteraryRegistry.PROP.get())&&l.getBlockEntity(jar)!=null,"the original interactive jar and its block entity are retained");
             for(int z=-16;z>=-28;z--)h.assertTrue(l.noCollision(null,new AABB(b.getX()+.2,b.getY()+.01,b.getZ()+z+.2,b.getX()+.8,b.getY()+1.8,b.getZ()+z+.8)),"the cabin's real doorway-to-table route is unobstructed");

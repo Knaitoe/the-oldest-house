@@ -37,7 +37,8 @@ public final class VignetteHandlingRenderer implements BlockEntityRenderer<Vigne
   face(p,out,b,light,overlay,.6F,-1,0,0,new float[][]{{x0,y0,z0,z0,1-y0},{x0,y0,z1,z1,1-y0},{x0,y1,z1,z1,1-y1},{x0,y1,z0,z0,1-y1}});
   face(p,out,b,light,overlay,.6F,1,0,0,new float[][]{{x1,y0,z1,1-z1,1-y0},{x1,y0,z0,1-z0,1-y0},{x1,y1,z0,1-z0,1-y1},{x1,y1,z1,1-z1,1-y1}});
   float[][] top={{x0,y1,z0,x0,z0},{x0,y1,z1,x0,z1},{x1,y1,z1,x1,z1},{x1,y1,z0,x1,z0}};
-  if(b.picture()){top[0][3]=1;top[0][4]=1;top[1][3]=1;top[1][4]=0;top[2][3]=0;top[2][4]=0;top[3][3]=0;top[3][4]=1;}
+  // What is printed there: as much of the tile's top left corner as the thing is large, the right way up for whoever stands before it.
+  if(b.picture()){float w=x1-x0,d=z1-z0;top[0][3]=w;top[0][4]=d;top[1][3]=w;top[1][4]=0;top[2][3]=0;top[2][4]=0;top[3][3]=0;top[3][4]=d;}
   face(p,out,b,light,overlay,1,0,1,0,top);
   face(p,out,b,light,overlay,.5F,0,-1,0,new float[][]{{x0,y0,z1,x0,z1},{x0,y0,z0,x0,z0},{x1,y0,z0,x1,z0},{x1,y0,z1,x1,z1}});
  }

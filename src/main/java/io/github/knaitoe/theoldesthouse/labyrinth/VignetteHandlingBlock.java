@@ -1,5 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 import com.mojang.serialization.MapCodec;
+import java.util.Arrays;
+import java.util.List;
 import net.minecraft.core.*;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.*;
@@ -26,7 +28,14 @@ public final class VignetteHandlingBlock extends HorizontalDirectionalBlock impl
  public static BlockState of(Kind k,Direction d){return LiteraryRegistry.HANDLING.get().defaultBlockState().setValue(KIND,k).setValue(FACING,d);}
  public static int turns(Direction d){return switch(d){case EAST->1;case SOUTH->2;case WEST->3;default->0;};}
  public static Vec3 local(BlockPos at,Direction d,Vec3 point){double x=point.x-at.getX(),z=point.z-at.getZ();for(int i=0;i<turns(d);i++){double t=x;x=z;z=1-t;}return new Vec3(x,point.y-at.getY(),z);}
- public static VoxelShape shape(BlockState s,VignetteHandlingGeometry.View view){
+ private static final java.util.Map<List<Object>,VoxelShape> SHAPES=new java.util.concurrent.ConcurrentHashMap<>();
+ /** 0.4.843: kept once it has been worked out. Neither a key held down nor the tape wound from reel to reel is felt in it. */
+ public static VoxelShape shape(BlockState s,VignetteHandlingGeometry.View v){
+  var of=List.<Object>of(s.getValue(KIND),s.getValue(FACING),v.tray(),v.lid(),Arrays.hashCode(v.cells()),Arrays.hashCode(v.turns()),v.held());var known=SHAPES.get(of);if(known!=null)return known;
+  if(SHAPES.size()>400)SHAPES.clear();
+  known=build(s,new VignetteHandlingGeometry.View(-1,0,v.tray(),false,0,0,v.lid(),v.cells(),v.turns(),v.held()));SHAPES.put(of,known);return known;
+ }
+ private static VoxelShape build(BlockState s,VignetteHandlingGeometry.View view){
   VoxelShape out=Shapes.empty();for(var b:VignetteHandlingGeometry.parts(s.getValue(KIND),view,0)){
    double x0=b.x0(),z0=b.z0(),x1=b.x1(),z1=b.z1();
    // Moving reel spokes remain within their solid reel guard, so the guard is their collision envelope.
