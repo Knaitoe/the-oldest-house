@@ -22,6 +22,10 @@ public final class RugFloorBlock extends Block {
     public RugFloorBlock(BlockBehaviour.Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(TONE,Tone.GRAY).setValue(RIM,Rim.CENTER));}
     @Override protected MapCodec<? extends Block> codec(){return CODEC;}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(TONE,RIM);}
+    /** 0.4.841: one rug let into the floor at height y, from corner to corner, its border along its own edges. */
+    public static void lay(java.util.function.BiConsumer<BlockPos,BlockState> set,int x0,int y,int z0,int x1,int z1,Tone tone){
+        for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++)set.accept(new BlockPos(x,y,z),HouseBlocks.RUG_FLOOR.get().defaultBlockState().setValue(TONE,tone).setValue(RIM,Rim.at(x,z,x0,z0,x1,z1)));
+    }
     public static void patch(ServerLevel level,BlockPos b,int x0,int x1,int z0,int z1,Block edge,Block centre){
         Tone tone=centre==Blocks.RED_CARPET?Tone.RED:edge==Blocks.BLACK_CARPET?Tone.SLATE:edge==Blocks.BROWN_CARPET?Tone.BROWN:Tone.GRAY;
         for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++){
