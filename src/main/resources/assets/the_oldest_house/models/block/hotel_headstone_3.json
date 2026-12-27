@@ -1,84 +1,66 @@
 {
   "ambientocclusion": true,
   "textures": {
-    "surface": "the_oldest_house:block/stanley/walnut",
-    "metal": "the_oldest_house:block/stanley/brass",
-    "steel": "the_oldest_house:block/stanley/steel",
-    "rubber": "the_oldest_house:block/stanley/rubber",
-    "paper": "the_oldest_house:block/stanley/paper",
-    "keys": "the_oldest_house:block/stanley/keys",
-    "food": "the_oldest_house:block/stanley/food",
-    "patch": "the_oldest_house:block/stanley/patch",
-    "photo": "the_oldest_house:block/stanley/party",
-    "particle": "the_oldest_house:block/stanley/walnut",
-    "gauge": "the_oldest_house:block/stanley/gauge_3"
+    "s": "the_oldest_house:block/hotel_props/headstone_3",
+    "particle": "the_oldest_house:block/hotel_props/headstone_3"
   },
   "elements": [
     {
       "from": [
         1,
         0,
-        2
+        4
       ],
       "to": [
         15,
         2,
-        14
+        12
       ],
       "faces": {
         "north": {
-          "texture": "#steel",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            5.0,
+            7.5,
+            12.0,
+            8.5
+          ],
+          "texture": "#s"
         },
         "south": {
-          "texture": "#steel",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            5.0,
+            7.5,
+            12.0,
+            8.5
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#steel",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            5.0,
+            7.5,
+            9.0,
+            8.5
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#steel",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            5.0,
+            7.5,
+            9.0,
+            8.5
+          ],
+          "texture": "#s"
         },
         "up": {
-          "texture": "#steel",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "down": {
-          "texture": "#steel",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            0.0,
+            0.0,
+            7.0,
+            4.0
+          ],
+          "texture": "#s"
         }
       }
     },
@@ -86,205 +68,61 @@
       "from": [
         3,
         2,
-        5
+        6
       ],
       "to": [
         13,
-        18,
-        11
+        13,
+        10
       ],
       "faces": {
         "north": {
-          "texture": "#paper",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            7.0,
+            0.0,
+            12.0,
+            5.5
+          ],
+          "texture": "#s"
         },
         "south": {
-          "texture": "#paper",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            0.0,
+            4.0,
+            5.0,
+            9.5
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#paper",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            12.0,
+            0.0,
+            14.0,
+            5.5
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#paper",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            12.0,
+            0.0,
+            14.0,
+            5.5
+          ],
+          "texture": "#s"
         },
         "up": {
-          "texture": "#paper",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "down": {
-          "texture": "#paper",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        5,
-        18,
-        5
-      ],
-      "to": [
-        11,
-        21,
-        11
-      ],
-      "faces": {
-        "north": {
-          "texture": "#paper",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "south": {
-          "texture": "#paper",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "east": {
-          "texture": "#paper",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "west": {
-          "texture": "#paper",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "up": {
-          "texture": "#paper",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "down": {
-          "texture": "#paper",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        5,
-        11,
-        4.8
-      ],
-      "to": [
-        11,
-        12,
-        5
-      ],
-      "faces": {
-        "north": {
-          "texture": "#steel",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "south": {
-          "texture": "#steel",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "east": {
-          "texture": "#steel",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "west": {
-          "texture": "#steel",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "up": {
-          "texture": "#steel",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "down": {
-          "texture": "#steel",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            5.0,
+            5.5,
+            10.0,
+            7.5
+          ],
+          "texture": "#s"
         }
       }
     }
-  ]
+  ],
+  "render_type": "minecraft:cutout"
 }

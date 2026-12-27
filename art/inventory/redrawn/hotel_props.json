@@ -1,0 +1,23 @@
+{
+ "authorization": "Owner, 23 December 2026: \"when you come across textures like this, where the quality is out of whack with the rest of the mod/minecraft, please revise them.\"",
+ "repainted": [
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/seance_table.png",
+   "review_04100_sha256": "864019e6b8af5c1f12e38a5789dfe780e3b2cdc3ce0a3e8582e8e8e23df6adeb",
+   "sha256": "d7376eedc67ff22756f539927c063a10c27d83834bb80cac04f13a04bab83947",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/stanley/party.png",
+   "review_04100_sha256": "2e78f0d34d7d8d973460a9c8b36fe8a2e43175c7fd9c9a961bd12cbd92d196b7",
+   "sha256": "e6ab68a8a5dab913f188548e5e52e03010540fcb50a6e93bddefe00d118e1257",
+   "size": [
+    64,
+    64
+   ]
+  }
+ ]
+}

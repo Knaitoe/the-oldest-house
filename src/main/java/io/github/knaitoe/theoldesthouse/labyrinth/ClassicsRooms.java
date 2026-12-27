@@ -58,8 +58,8 @@ public final class ClassicsRooms {
         frame(l,b,5,-22,Direction.SOUTH);NovelRooms.door(l,b.offset(GATE),Direction.SOUTH,Blocks.IRON_DOOR,false);
         // 0.4.827: boarded over each of the two doors, which had left a hole a block high above them.
         for(int x:new int[]{-5,5})at(l,b,x,2,-22,Blocks.DARK_OAK_PLANKS);
-        // A marquetry table sits on its own modeled legs. Candle blocks have actual support.
-        for(int x=-1;x<=0;x++)for(int z=-16;z<=-15;z++)at(l,b,x,0,z,ClassicsRegistry.TABLE.get());
+        // A marquetry table of four quarters stands on the four legs of the whole. Candle blocks have actual support.
+        for(int x=-1;x<=0;x++)for(int z=-16;z<=-15;z++)BuildBlocks.set(l,b.offset(x,0,z),SeanceTableBlock.quarter(x==-1,z==-16),F);
         furniture(l,b,-3,0,-15,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.EAST);
         furniture(l,b,2,0,-15,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.WEST);
         furniture(l,b,0,0,-13,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.NORTH);

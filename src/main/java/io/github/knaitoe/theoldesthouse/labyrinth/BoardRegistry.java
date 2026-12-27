@@ -28,6 +28,9 @@ public final class BoardRegistry {
         BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_PLANKS).strength(-1,3600000).noLootTable().noOcclusion().noCollission());
     public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<LetterPlateEntity>> PLATE_ENTITY=
         BES.register("letter_plate",()->BlockEntityType.Builder.of(LetterPlateEntity::new,PLATE.get()).build(null));
+    /** 0.4.843: the words on the stand in the foyer of Peabody &amp; Sons. */
+    public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<NameStandEntity>> NAME_STAND=
+        BES.register("name_stand",()->BlockEntityType.Builder.of(NameStandEntity::new,LabyrinthRegistry.HARRIGAN_FINISH.get()).build(null));
     private BoardRegistry(){}
     public static void register(IEventBus bus){CODECS.register(bus);BLOCKS.register(bus);BES.register(bus);}
 }

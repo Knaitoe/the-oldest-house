@@ -1,17 +1,9 @@
 {
-  "ambientocclusion": true,
+  "ambientocclusion": false,
   "textures": {
-    "surface": "the_oldest_house:block/stanley/walnut",
-    "metal": "the_oldest_house:block/stanley/brass",
-    "steel": "the_oldest_house:block/stanley/steel",
-    "rubber": "the_oldest_house:block/stanley/rubber",
-    "paper": "the_oldest_house:block/stanley/paper",
-    "keys": "the_oldest_house:block/stanley/keys",
-    "food": "the_oldest_house:block/stanley/food",
-    "patch": "the_oldest_house:block/stanley/patch",
+    "s": "the_oldest_house:block/hotel_props/photo",
     "photo": "the_oldest_house:block/stanley/party",
-    "particle": "the_oldest_house:block/stanley/walnut",
-    "gauge": "the_oldest_house:block/stanley/gauge_2"
+    "particle": "the_oldest_house:block/hotel_props/photo"
   },
   "elements": [
     {
@@ -27,58 +19,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#surface",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            0.0,
+            0.0,
+            10.6667,
+            10.6667
+          ],
+          "texture": "#s"
         },
         "south": {
-          "texture": "#surface",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            0.0,
+            0.0,
+            10.6667,
+            10.6667
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#surface",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            10.6667,
+            0.0,
+            11.6667,
+            10.6667
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#surface",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            10.6667,
+            0.0,
+            11.6667,
+            10.6667
+          ],
+          "texture": "#s"
         },
         "up": {
-          "texture": "#surface",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            0.0,
+            10.6667,
+            10.6667,
+            11.6667
+          ],
+          "texture": "#s"
         },
         "down": {
-          "texture": "#surface",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            0.0,
+            10.6667,
+            10.6667,
+            11.6667
+          ],
+          "texture": "#s"
         }
       }
     },
@@ -95,60 +87,20 @@
       ],
       "faces": {
         "north": {
-          "texture": "#photo",
           "uv": [
             0,
             0,
             16,
             16
-          ]
-        },
-        "south": {
+          ],
           "texture": "#photo",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "east": {
-          "texture": "#photo",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "west": {
-          "texture": "#photo",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "up": {
-          "texture": "#photo",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "down": {
-          "texture": "#photo",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "neoforge_data": {
+            "block_light": 10,
+            "sky_light": 0
+          }
         }
       }
     }
-  ]
+  ],
+  "render_type": "minecraft:cutout"
 }

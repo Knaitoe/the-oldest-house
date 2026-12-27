@@ -1,7 +1,7 @@
 """Author exact native UV textures and block/item meshes for the two classic wings.
 
 The assets are resource-pack models rendered by Minecraft, including animated
-wallpaper, torn plaster, a marquetry table and three-dimensional keepsakes.
+wallpaper, torn plaster and three-dimensional keepsakes.
 """
 from pathlib import Path
 import json,math,random
@@ -77,10 +77,7 @@ for figure in (False,True):
         model('block/'+name,elements,{'surface':'the_oldest_house:block/'+name,'particle':'the_oldest_house:block/'+name})
         variants[f'figure={str(figure).lower()},peeled={str(peeled).lower()}']={'model':'the_oldest_house:block/'+name}
 write('blockstates/nursery_wallpaper.json',{'variants':variants})
-table=material('seance_table',(76,47,29),True);d=ImageDraw.Draw(table)
-d.rectangle((2,2,29,29),outline=(154,115,54,255),width=2);d.polygon([(16,5),(27,16),(16,27),(5,16)],outline=(146,111,62,255));d.ellipse((12,12,20,20),outline=(157,132,72,255));save('textures/block/seance_table.png',table)
-model('block/seance_table',[cube([0,14,0],[16,16,16]),cube([1,0,1],[3,14,3]),cube([13,0,1],[15,14,3]),cube([1,0,13],[3,14,15]),cube([13,0,13],[15,14,15]),cube([2,3,2],[14,5,4]),cube([2,3,12],[14,5,14])],{'surface':'the_oldest_house:block/seance_table','particle':'the_oldest_house:block/seance_table'})
-write('blockstates/seance_table.json',{'variants':{'':{'model':'the_oldest_house:block/seance_table'}}})
+# The marquetry table belongs to draw_hotel_props.py (0.4.843).
 display={'gui':{'rotation':[30,225,0],'translation':[0,0,0],'scale':[.95,.95,.95]},'ground':{'rotation':[0,0,0],'translation':[0,2,0],'scale':[.45,.45,.45]},'fixed':{'rotation':[0,180,0],'scale':[.75,.75,.75]},'firstperson_righthand':{'rotation':[0,30,0],'translation':[0,2,0],'scale':[.65,.65,.65]},'thirdperson_righthand':{'rotation':[75,45,0],'translation':[0,1,0],'scale':[.65,.65,.65]}}
 plan=Image.new('RGBA',(32,32),(66,38,25,255));d=ImageDraw.Draw(plan);d.ellipse((7,7,25,25),outline=(188,154,88,255),width=2);d.ellipse((12,12,20,20),fill=(28,35,38,255));d.arc((11,11,21,21),15,155,fill=(182,204,203,255),width=2);save('textures/item/seance_planchette.png',plan)
 model('item/seance_planchette',[cube([3,4,3],[13,5.5,9]),cube([5,4,9],[11,5.5,12]),cube([6,4,12],[10,5.5,14]),cube([3,2,4],[5,4,6]),cube([11,2,4],[13,4,6]),cube([7,2,11],[9,4,13])],{'surface':'the_oldest_house:item/seance_planchette','particle':'the_oldest_house:item/seance_planchette'},display)
@@ -114,4 +111,4 @@ def skin(name,cloth,hair,flesh):
     save('textures/entity/seance_'+name+'.png',im)
 skin('medium',(49,46,54),(91,86,83),(186,165,149));skin('mother',(79,67,58),(71,44,30),(212,182,153));skin('father',(64,75,73),(58,49,40),(199,171,143));skin('daughter',(183,174,151),(132,97,62),(224,194,164))
 lang=A/'lang/en_us.json';strings=json.loads(lang.read_text());strings.update({'item.the_oldest_house.seance_planchette':'An empty sitting','item.the_oldest_house.wallpaper_folio':'The pages she kept','block.the_oldest_house.nursery_wallpaper':'Nursery wallpaper','block.the_oldest_house.seance_table':'Marquetry table','block.the_oldest_house.seance_wallpaper':'Drawing-room wallpaper','block.the_oldest_house.seance_wainscot':'Paneled wainscot','entity.the_oldest_house.seance_actor':'Someone at the table'});lang.write_text(flicker.dumps(strings,indent=2)+'\n')
-print('Generated four cast skins, four animated wallpaper variants, framed wall materials, table and two native 3D items.')
+print('Generated four cast skins, four animated wallpaper variants, framed wall materials and two native 3D items.')

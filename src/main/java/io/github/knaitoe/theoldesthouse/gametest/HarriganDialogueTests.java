@@ -75,6 +75,15 @@ public final class HarriganDialogueTests {
         void closeBook() {
             var menu=player.containerMenu;NeoForge.EVENT_BUS.post(new PlayerContainerEvent.Close(player,menu));menu.removed(player);player.containerMenu=player.inventoryMenu;
         }
+        private int ticks=-1;private final List<Map.Entry<Integer,Runnable>> due=new ArrayList<>();
+        /** 0.4.843: so many ticks after the room shows what stands and hangs in it, which on a slow server took longer than the first of them. */
+        void after(int tick,Runnable what) {
+            if(due.isEmpty())helper.onEachTick(()->{
+                if(ticks<0&&!chunks.stream().allMatch(c->level.isPositionEntityTicking(c.getWorldPosition())))return;
+                ticks++;for(var one:due)if(one.getKey()==ticks)one.getValue().run();
+            });
+            due.add(Map.entry(tick,what));
+        }
         ItemFrame prop(Item item) { return level.getEntitiesOfClass(ItemFrame.class,bounds(),e->e.getItem().is(item)).getFirst(); }
         void take(ItemFrame frame) { NeoForge.EVENT_BUS.post(new PlayerInteractEvent.EntityInteract(player,InteractionHand.MAIN_HAND,frame)); }
         public void close() {
@@ -133,16 +142,16 @@ public final class HarriganDialogueTests {
             }).thenSucceed();
     }
     @AfterBatch(batch="harrigan_observer0493") public static void cleanObserver(ServerLevel level){if(observer!=null){observer.close();observer=null;}}
-    @GameTest(template="empty",batch="harrigan_observer0493",timeoutTicks=120)
+    @GameTest(template="empty",batch="harrigan_observer0493",timeoutTicks=2400)
     public static void anObserverCannotFinishTheReadingOrTakeItsOriginalGift(GameTestHelper h){
         observer=new Fixture(h,27600,false);var f=observer;
-        h.runAfterDelay(10,()->{f.player.gameMode.changeGameModeForPlayer(net.minecraft.world.level.GameType.SPECTATOR);f.open();f.page(4);});
-        h.runAfterDelay(30,()->{
+        f.after(10,()->{f.player.gameMode.changeGameModeForPlayer(net.minecraft.world.level.GameType.SPECTATOR);f.open();f.page(4);});
+        f.after(30,()->{
             f.closeBook();var state=f.data().state(HarriganVignette.ID);
             h.assertTrue(!state.getBoolean("ReadingStarted")&&!state.getBoolean("ReadingFinished")&&!state.getBoolean("TicketVisible")&&f.player.messages.stream().noneMatch(line->line.startsWith("Mr. Harrigan:")),"native observer pages and closing neither start the performance nor release the original gift");
             f.player.gameMode.changeGameModeForPlayer(net.minecraft.world.level.GameType.SURVIVAL);f.open();f.page(4);f.closeBook();
         });
-        h.runAfterDelay(50,()->{
+        f.after(50,()->{
             h.assertTrue(f.data().state(HarriganVignette.ID).getBoolean("TicketVisible"),"the actual participating reader can still finish the same preserved book");
             var ticket=f.prop(LabyrinthRegistry.SCRATCH_TICKET.get());var id=ticket.getUUID();f.player.gameMode.changeGameModeForPlayer(net.minecraft.world.level.GameType.SPECTATOR);f.take(ticket);
             h.assertTrue(!ticket.isRemoved()&&ticket.getUUID().equals(id)&&f.player.getInventory().countItem(Items.EMERALD)==0,"an observer interaction does not consume or replenish the original ticket");
@@ -201,59 +210,59 @@ public final class HarriganDialogueTests {
     @AfterBatch(batch="harrigan_legacy_dialogue") public static void cleanLegacy(ServerLevel level){if(legacy!=null){legacy.close();legacy=null;}}
     @AfterBatch(batch="harrigan_phone_guidance") public static void cleanPhones(ServerLevel level){if(phones!=null){phones.close();phones=null;}}
 
-    @GameTest(template="empty",batch="harrigan_reading",timeoutTicks=460)
+    @GameTest(template="empty",batch="harrigan_reading",timeoutTicks=2400)
     public static void readingPausesResumesAndDismissesOnceWithoutLaterGenericDialogue(GameTestHelper h) {
         reading=new Fixture(h,26800,false);Fixture f=reading;
-        h.runAfterDelay(9,()->h.assertTrue(f.player.messages.stream().noneMatch(line->line.startsWith("Mr. Harrigan:")),"entering the study cannot start commentary before the actual reading"));
-        h.runAfterDelay(10,()->{f.open();f.page(0);});
-        h.runAfterDelay(25,()->{
+        f.after(9,()->h.assertTrue(f.player.messages.stream().noneMatch(line->line.startsWith("Mr. Harrigan:")),"entering the study cannot start commentary before the actual reading"));
+        f.after(10,()->{f.open();f.page(0);});
+        f.after(25,()->{
             f.closeBook();h.assertTrue(!f.data().state(HarriganVignette.ID).getBoolean("TicketVisible")&&!f.player.heard("That's enough for today"),"closing before the ending pauses the reading without a reward or dismissal");
             var phone=f.prop(LabyrinthRegistry.PHONE.get());var id=phone.getUUID();for(int n=0;n<4;n++)HarriganVignette.onArrive(f.player,LabyrinthPlace.HARRIGAN);h.assertTrue(f.level.getEntitiesOfClass(ItemFrame.class,f.bounds(),frame->frame.getItem().is(LabyrinthRegistry.PHONE.get())).size()==1&&f.prop(LabyrinthRegistry.PHONE.get()).getUUID().equals(id),"repeated staging retains the one actual spare phone frame");
             f.open();f.page(1);
         });
-        h.runAfterDelay(40,()->f.page(2));
-        h.runAfterDelay(55,()->f.page(1));
-        h.runAfterDelay(70,()->f.page(2));
-        h.runAfterDelay(85,()->f.page(3));
-        h.runAfterDelay(100,()->f.page(4));
-        h.runAfterDelay(115,()->{
+        f.after(40,()->f.page(2));
+        f.after(55,()->f.page(1));
+        f.after(70,()->f.page(2));
+        f.after(85,()->f.page(3));
+        f.after(100,()->f.page(4));
+        f.after(115,()->{
             f.closeBook();
             h.assertTrue(f.player.heardCount("She kept going")==1&&f.player.heardCount("A light in a window")==1&&f.player.heardCount("Roads are promises")==1
                     &&f.player.heardCount("This is the last page")==1,"forward pages produce the authored sequence once; backtracking cannot cycle responses");
             h.assertTrue(f.player.heardCount("That's enough for today")==1&&f.data().state(HarriganVignette.ID).getBoolean("ReadingFinished"),"the final close gives one saved dismissal");
             int before=f.player.messages.size();f.open();f.closeBook();h.assertTrue(f.player.messages.size()==before,"reopening a finished reading cannot repeat the closing line");
         });
-        h.runAfterDelay(130,()->{
+        f.after(130,()->{
             f.take(f.prop(LabyrinthRegistry.SCRATCH_TICKET.get()));
             h.assertTrue(f.player.getInventory().countItem(Items.EMERALD)==12&&f.player.getInventory().countItem(LabyrinthRegistry.PHONE.get())==1,"the actual ticket still grants twelve emeralds and one owned phone");
             h.assertTrue(!WitnessAccount.has(f.data(),f.player.getUUID(),WitnessAccount.Story.HARRIGAN),"the reading and gift do not award the funeral's resolution");
             var loaded=LabyrinthData.FACTORY.deserializer().apply(f.data().save(new CompoundTag(),f.level.registryAccess()),f.level.registryAccess());
             f.level.getServer().overworld().getDataStorage().set("the_oldest_house_labyrinth",loaded);HarriganVignette.clearAll(f.level.getServer());
         });
-        h.runAfterDelay(410,()->{
+        f.after(410,()->{
             var npc=f.player.messages.stream().filter(s->s.startsWith("Mr. Harrigan:")).toList();
             h.assertTrue(npc.getLast().contains("That's enough for today")&&f.player.heardCount("That's enough for today")==1,"after native ticks and a saved-data reload the dismissal remains the last spoken line");
             h.assertTrue(f.level.getEntitiesOfClass(ItemFrame.class,f.bounds(),e->e.getItem().is(LabyrinthRegistry.SCRATCH_TICKET.get())).isEmpty(),"repeated menus cannot respawn an already scratched ticket");h.succeed();
         });
     }
-    @GameTest(template="empty",batch="harrigan_legacy_dialogue",timeoutTicks=360)
+    @GameTest(template="empty",batch="harrigan_legacy_dialogue",timeoutTicks=2400)
     public static void anOlderVisibleTicketAlreadyMeansTheReadingIsOver(GameTestHelper h) {
         legacy=new Fixture(h,27100,true);Fixture f=legacy;WitnessAccount.resolve(f.data(),f.player.getUUID(),WitnessAccount.Story.HARRIGAN,"kept_phone");
-        h.runAfterDelay(15,()->{
+        f.after(15,()->{
             h.assertTrue(f.level.getEntitiesOfClass(ItemFrame.class,f.bounds(),e->e.getItem().is(LabyrinthRegistry.SCRATCH_TICKET.get())).size()==1,"the old scene really has its ticket");
             f.open();f.page(4);f.closeBook();
         });
-        h.runAfterDelay(310,()->{
+        f.after(310,()->{
             h.assertTrue(f.player.messages.stream().noneMatch(s->s.startsWith("Mr. Harrigan:")),"older finished readings remain silent without a new flag or a repeat dismissal");
             h.assertTrue(f.level.getEntitiesOfClass(ItemFrame.class,f.bounds(),e->e.getItem().is(LabyrinthRegistry.SCRATCH_TICKET.get())).size()==1
                     &&WitnessAccount.has(f.data(),f.player.getUUID(),WitnessAccount.Story.HARRIGAN),"the finite ticket and recorded resolution survive the upgrade");h.succeed();
         });
     }
-    @GameTest(template="empty",batch="harrigan_phone_guidance",timeoutTicks=140)
+    @GameTest(template="empty",batch="harrigan_phone_guidance",timeoutTicks=2400)
     public static void bothPhonesExplainTheirUsesAndEitherFuneralChoiceKeepsNativeProgress(GameTestHelper h) {
         phones=new Fixture(h,27400,false);Fixture f=phones;
-        h.runAfterDelay(10,()->{f.open();f.page(4);f.closeBook();});
-        h.runAfterDelay(25,()->{
+        f.after(10,()->{f.open();f.page(4);f.closeBook();});
+        f.after(25,()->{
             f.take(f.prop(LabyrinthRegistry.SCRATCH_TICKET.get()));
             h.assertTrue(f.player.heard("spare phone")&&f.player.heard("time back home"),"the real gift explains whose phone it is and why its clock matters");
             var owned=f.player.getInventory().items.stream().filter(s->s.is(LabyrinthRegistry.PHONE.get())).findFirst().orElseThrow();
@@ -262,7 +271,7 @@ public final class HarriganDialogueTests {
                     &&help.stream().anyMatch(s->s.contains("Overworld bed")),"the inventory tooltip retains controls, place and delayed effect");
             HarriganVignette.onArrive(f.player,LabyrinthPlace.HARRIGAN);
         });
-        h.runAfterDelay(45,()->{
+        f.after(45,()->{
             h.assertTrue(f.player.heard("died in his chair")&&f.player.heard("Your spare phone stays yours"),"the second visit explains the two different phones");
             f.take(f.prop(LabyrinthRegistry.HARRIGANS_PHONE.get()));
             h.assertTrue(f.player.heard("right-click the casket")&&f.player.getInventory().countItem(LabyrinthRegistry.HARRIGANS_PHONE.get())==1,"taking his real phone explains both the keepsake and burial action");
@@ -273,7 +282,7 @@ public final class HarriganDialogueTests {
             h.assertTrue(!WitnessAccount.has(f.data(),f.player.getUUID(),WitnessAccount.Story.HARRIGAN),"carried out of the study, his phone is only on its way to the funeral");
             HarriganVignette.onArrive(f.player,LabyrinthPlace.HARRIGAN);
         });
-        h.runAfterDelay(65,()->{
+        f.after(65,()->{
             h.assertTrue(f.data().state(HarriganVignette.ID).getInt("Visit")==3&&f.player.heard("made ready for his funeral"),"the third visit is the funeral, and says so");
             HarriganVignette.onDepart(f.player);
             h.assertTrue(WitnessAccount.has(f.data(),f.player.getUUID(),WitnessAccount.Story.HARRIGAN)&&f.player.heard("his number has no connection"),"leaving the funeral with his phone keeps it, resolves the story and explains the silent number");

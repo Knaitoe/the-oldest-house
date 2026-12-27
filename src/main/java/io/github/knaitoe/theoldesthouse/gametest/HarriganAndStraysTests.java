@@ -72,6 +72,10 @@ public final class HarriganAndStraysTests {
         }
     }
     private static Fixture pose, meats, guarded, hands;
+    private static NativeTestChunks olderStand;private static java.util.function.Consumer<net.neoforged.neoforge.event.level.ChunkEvent.Unload> olderStandGone;
+    @AfterBatch(batch="harrigan_older_stand") public static void cleanOlderStand(ServerLevel level){if(olderStandGone!=null){NeoForge.EVENT_BUS.unregister(olderStandGone);olderStandGone=null;}if(olderStand!=null){olderStand.close();olderStand=null;}}
+    /** Whether the ground itself has what a name stand's words hang on, for that is what a client is sent. Asking the level for it would make it. */
+    private static boolean words(ServerLevel level,BlockPos at){return level.getChunkAt(at).getBlockEntities().get(at) instanceof NameStandEntity;}
     @AfterBatch(batch="harrigan_pose") public static void cleanPose(ServerLevel level){if(pose!=null){pose.close();pose=null;}}
     @AfterBatch(batch="stray_meats") public static void cleanMeats(ServerLevel level){if(meats!=null){meats.close();meats=null;}}
     @AfterBatch(batch="stray_guards") public static void cleanGuards(ServerLevel level){if(guarded!=null){guarded.close();guarded=null;}}
@@ -136,6 +140,10 @@ public final class HarriganAndStraysTests {
                     h.assertTrue(lectern.getBook().get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT).title().raw().equals("In memory"),"the foyer's stand holds the guest book");
                     var plaque=f.level.getBlockState(f.base.offset(HarriganVignette.HOME_SIGN));
                     h.assertTrue(plaque.is(LabyrinthRegistry.HARRIGAN_FINISH.get())&&plaque.getValue(HarriganFinishBlock.KIND)==HarriganFinishBlock.Kind.PLAQUE,"the funeral home's entrance has its fitted Peabody & Sons plaque");
+                    h.assertTrue(words(f.level,f.base.offset(HarriganVignette.HOME_SIGN)),"and there is what its words hang on");
+                    // 0.4.843: a home whose way on was never cut, or was laid over, is given it: its paneling is wall like any other.
+                    var wayOn=f.base.offset(8,0,-2);for(int y=0;y<2;y++)f.level.setBlock(wayOn.above(y),HarriganFinishBlock.of(HarriganFinishBlock.Kind.PANEL),3);data.removeDoor(OnwardDoors.id(LabyrinthPlace.HARRIGAN));
+                    h.assertTrue(OnwardDoors.install(f.level,f.base,LabyrinthPlace.HARRIGAN)&&f.level.getBlockState(wayOn).getBlock() instanceof net.minecraft.world.level.block.DoorBlock,"the funeral home's way on goes into its paneled wall");
                     h.assertTrue(f.level.getBlockState(f.base.offset(HarriganVignette.CASKET)).is(LabyrinthRegistry.HARRIGAN_FINISH.get())
                             &&f.level.getBlockState(f.base.offset(4,0,-8)).getBlock() instanceof net.minecraft.world.level.block.StairBlock
                             &&f.level.getBlockState(f.base.offset(0,0,-10)).is(net.minecraft.world.level.block.Blocks.RED_CARPET),"his casket stands at the front of a chapel of pews either side of an aisle");
@@ -144,6 +152,22 @@ public final class HarriganAndStraysTests {
                 });
             });
         });
+    }
+    /** 0.4.843: an older version laid the name stand without anything for its words to hang on. They are there as soon as its ground is, before anybody is sent it. */
+    @GameTest(template="empty",batch="harrigan_older_stand",timeoutTicks=2400)
+    public static void theNameStandOfAnOlderWorldHasItsWordsAsSoonAsItsGroundIsLoaded(GameTestHelper h){
+        var level=HouseTestLevel.get(h.getLevel().getServer());var at=new BlockPos(331008,80,71008);var ground=new ChunkPos(at);var stand=HarriganFinishBlock.of(HarriganFinishBlock.Kind.PLAQUE);
+        olderStand=new NativeTestChunks();olderStand.hold(level,new AABB(at));
+        level.setBlock(at,stand,3);level.getChunkAt(at).removeBlockEntity(at);
+        h.assertTrue(level.getBlockState(at)==stand&&!words(level,at),"the stand as an older version left it, with nothing for its words to hang on");
+        // Held again before the game has written the ground out it would be the same ground still, and nothing would have been loaded.
+        var gone=new boolean[1];olderStandGone=event->{if(event.getLevel()==level&&event.getChunk().getPos().equals(ground))gone[0]=true;};
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.level.ChunkEvent.Unload.class,olderStandGone);olderStand.close();
+        h.startSequence().thenWaitUntil(()->h.assertTrue(gone[0],"nobody holds its ground any more, and it is written out"))
+            .thenExecute(()->{
+                olderStand=new NativeTestChunks();olderStand.hold(level,new AABB(at));
+                h.assertTrue(level.getBlockState(at)==stand&&words(level,at),"loaded again it is the same stand, and its words have something to hang on");
+            }).thenSucceed();
     }
     @GameTest(template="empty",batch="stray_meats")
     public static void everyVanillaMeatAdoptsNativeCatsAndWolvesThroughTheRegisteredInteraction(GameTestHelper h) {

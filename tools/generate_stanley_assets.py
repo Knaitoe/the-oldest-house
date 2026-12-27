@@ -89,22 +89,7 @@ for x, y in [(3, 12), (11, 8), (22, 15), (13, 26)]:
     d.ellipse((x, y, x + 7, y + 4), fill=(119, 98, 67, 255))
 save('patch', patch)
 
-photo = base('party', (174, 153, 119), size=64)
-d = ImageDraw.Draw(photo)
-d.rectangle((2, 2, 61, 61), outline=(66, 47, 34, 255), width=3)
-d.rectangle((7, 7, 56, 56), fill=(106, 101, 85, 255))
-for row in range(3):
-    for i in range(7):
-        x, y = 10 + i * 7, 12 + row * 13
-        shade = 203 - row * 9
-        d.ellipse((x, y, x + 4, y + 5), fill=(shade, shade - 20, shade - 42, 255))
-        d.rectangle((x - 1, y + 6, x + 5, y + 12), fill=(43 + i * 2, 39 + i, 33 + i, 255))
-        d.line((x + 2, y + 6, x + 2, y + 10), fill=(188, 174, 142, 255))
-        d.point((x + 1, y + 2), fill=(63, 53, 43, 255))
-        d.point((x + 3, y + 2), fill=(63, 53, 43, 255))
-# The native player head still occupies the existing front-row opening.
-d.rectangle((28, 41, 36, 55), fill=(204, 186, 149, 255))
-save('party', photo)
+# The photograph of closing night belongs to draw_hotel_props.py (0.4.843).
 for pressure in range(4):
     im = base('gauge', (45, 47, 42))
     d = ImageDraw.Draw(im)
@@ -164,13 +149,14 @@ for index, (name, color, skin) in enumerate(roles):
     d.rectangle((100, 44, 121, 53), fill=(218, 208, 178, 255))
     im.resize((512, 256), Image.Resampling.NEAREST).save(skin_path, optimize=True)
 
-replacements = {'wood': 'walnut', 'brass': 'brass', 'steel': 'steel', 'rubber': 'rubber', 'paper': 'paper', 'keys': 'keys', 'food': 'food', 'patch': 'patch', 'party': 'party', 'carpet': 'carpet', 'wallpaper': 'wallpaper', 'wainscot': 'wainscot', 'ceiling': 'ceiling', **{f'gauge_{i}': f'gauge_{i}' for i in range(4)}}
-for folder in ('block', 'item'):
-    for p in (A / 'models' / folder).glob('hotel_*.json'):
-        data = json.loads(p.read_text())
-        for key, value in data.get('textures', {}).items():
-            prefix = 'the_oldest_house:block/hotel_'
-            if value.startswith(prefix) and value[len(prefix):] in replacements:
-                data['textures'][key] = 'the_oldest_house:block/stanley/' + replacements[value[len(prefix):]]
-        p.write_text(json.dumps(data, indent=2) + '\n')
-print('Updated seventeen hotel materials; existing painted cast atlases remain intact.')
+replacements = {'wood': 'walnut', 'brass': 'brass', 'steel': 'steel', 'rubber': 'rubber', 'paper': 'paper', 'keys': 'keys', 'food': 'food', 'patch': 'patch', 'party': 'party', 'carpet': 'carpet', 'wallpaper': 'wallpaper', 'wainscot': 'wainscot', 'ceiling': 'ceiling'}
+# Only the walls, the floor and the keepsakes are laid with these materials. The props have sheets of their own (draw_hotel_props.py, 0.4.843).
+finishes = [A / 'models/block' / f'hotel_{name}.json' for name in ('carpet', 'ceiling', 'wainscot', 'wallpaper')]
+for p in [p for p in finishes if p.is_file()] + sorted((A / 'models/item').glob('hotel_*.json')):
+    data = json.loads(p.read_text())
+    for key, value in data.get('textures', {}).items():
+        prefix = 'the_oldest_house:block/hotel_'
+        if value.startswith(prefix) and value[len(prefix):] in replacements:
+            data['textures'][key] = 'the_oldest_house:block/stanley/' + replacements[value[len(prefix):]]
+    p.write_text(json.dumps(data, indent=2) + '\n')
+print('Updated sixteen hotel materials; existing painted cast atlases remain intact.')

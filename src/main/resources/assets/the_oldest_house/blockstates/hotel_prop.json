@@ -512,70 +512,358 @@
       "model": "the_oldest_house:block/hotel_photo_3",
       "y": 270
     },
-    "facing=north,kind=headstone,pressure=0": {
-      "model": "the_oldest_house:block/hotel_headstone_0",
-      "y": 0
-    },
-    "facing=east,kind=headstone,pressure=0": {
-      "model": "the_oldest_house:block/hotel_headstone_0",
-      "y": 90
-    },
-    "facing=south,kind=headstone,pressure=0": {
-      "model": "the_oldest_house:block/hotel_headstone_0",
-      "y": 180
-    },
-    "facing=west,kind=headstone,pressure=0": {
-      "model": "the_oldest_house:block/hotel_headstone_0",
-      "y": 270
-    },
-    "facing=north,kind=headstone,pressure=1": {
-      "model": "the_oldest_house:block/hotel_headstone_1",
-      "y": 0
-    },
-    "facing=east,kind=headstone,pressure=1": {
-      "model": "the_oldest_house:block/hotel_headstone_1",
-      "y": 90
-    },
-    "facing=south,kind=headstone,pressure=1": {
-      "model": "the_oldest_house:block/hotel_headstone_1",
-      "y": 180
-    },
-    "facing=west,kind=headstone,pressure=1": {
-      "model": "the_oldest_house:block/hotel_headstone_1",
-      "y": 270
-    },
-    "facing=north,kind=headstone,pressure=2": {
-      "model": "the_oldest_house:block/hotel_headstone_2",
-      "y": 0
-    },
-    "facing=east,kind=headstone,pressure=2": {
-      "model": "the_oldest_house:block/hotel_headstone_2",
-      "y": 90
-    },
-    "facing=south,kind=headstone,pressure=2": {
-      "model": "the_oldest_house:block/hotel_headstone_2",
-      "y": 180
-    },
-    "facing=west,kind=headstone,pressure=2": {
-      "model": "the_oldest_house:block/hotel_headstone_2",
-      "y": 270
-    },
-    "facing=north,kind=headstone,pressure=3": {
-      "model": "the_oldest_house:block/hotel_headstone_3",
-      "y": 0
-    },
-    "facing=east,kind=headstone,pressure=3": {
-      "model": "the_oldest_house:block/hotel_headstone_3",
-      "y": 90
-    },
-    "facing=south,kind=headstone,pressure=3": {
-      "model": "the_oldest_house:block/hotel_headstone_3",
-      "y": 180
-    },
-    "facing=west,kind=headstone,pressure=3": {
-      "model": "the_oldest_house:block/hotel_headstone_3",
-      "y": 270
-    },
+    "facing=north,kind=headstone,pressure=0": [
+      {
+        "model": "the_oldest_house:block/hotel_headstone_0",
+        "y": 0,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_1",
+        "y": 0,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_2",
+        "y": 0,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_3",
+        "y": 0,
+        "weight": 2
+      }
+    ],
+    "facing=east,kind=headstone,pressure=0": [
+      {
+        "model": "the_oldest_house:block/hotel_headstone_0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_1",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_2",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_3",
+        "y": 90,
+        "weight": 2
+      }
+    ],
+    "facing=south,kind=headstone,pressure=0": [
+      {
+        "model": "the_oldest_house:block/hotel_headstone_0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_1",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_2",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_3",
+        "y": 180,
+        "weight": 2
+      }
+    ],
+    "facing=west,kind=headstone,pressure=0": [
+      {
+        "model": "the_oldest_house:block/hotel_headstone_0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_1",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_2",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_3",
+        "y": 270,
+        "weight": 2
+      }
+    ],
+    "facing=north,kind=headstone,pressure=1": [
+      {
+        "model": "the_oldest_house:block/hotel_headstone_0",
+        "y": 0,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_1",
+        "y": 0,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_2",
+        "y": 0,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_3",
+        "y": 0,
+        "weight": 2
+      }
+    ],
+    "facing=east,kind=headstone,pressure=1": [
+      {
+        "model": "the_oldest_house:block/hotel_headstone_0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_1",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_2",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_3",
+        "y": 90,
+        "weight": 2
+      }
+    ],
+    "facing=south,kind=headstone,pressure=1": [
+      {
+        "model": "the_oldest_house:block/hotel_headstone_0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_1",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_2",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_3",
+        "y": 180,
+        "weight": 2
+      }
+    ],
+    "facing=west,kind=headstone,pressure=1": [
+      {
+        "model": "the_oldest_house:block/hotel_headstone_0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_1",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_2",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_3",
+        "y": 270,
+        "weight": 2
+      }
+    ],
+    "facing=north,kind=headstone,pressure=2": [
+      {
+        "model": "the_oldest_house:block/hotel_headstone_0",
+        "y": 0,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_1",
+        "y": 0,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_2",
+        "y": 0,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_3",
+        "y": 0,
+        "weight": 2
+      }
+    ],
+    "facing=east,kind=headstone,pressure=2": [
+      {
+        "model": "the_oldest_house:block/hotel_headstone_0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_1",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_2",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_3",
+        "y": 90,
+        "weight": 2
+      }
+    ],
+    "facing=south,kind=headstone,pressure=2": [
+      {
+        "model": "the_oldest_house:block/hotel_headstone_0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_1",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_2",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_3",
+        "y": 180,
+        "weight": 2
+      }
+    ],
+    "facing=west,kind=headstone,pressure=2": [
+      {
+        "model": "the_oldest_house:block/hotel_headstone_0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_1",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_2",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_3",
+        "y": 270,
+        "weight": 2
+      }
+    ],
+    "facing=north,kind=headstone,pressure=3": [
+      {
+        "model": "the_oldest_house:block/hotel_headstone_0",
+        "y": 0,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_1",
+        "y": 0,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_2",
+        "y": 0,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_3",
+        "y": 0,
+        "weight": 2
+      }
+    ],
+    "facing=east,kind=headstone,pressure=3": [
+      {
+        "model": "the_oldest_house:block/hotel_headstone_0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_1",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_2",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_3",
+        "y": 90,
+        "weight": 2
+      }
+    ],
+    "facing=south,kind=headstone,pressure=3": [
+      {
+        "model": "the_oldest_house:block/hotel_headstone_0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_1",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_2",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_3",
+        "y": 180,
+        "weight": 2
+      }
+    ],
+    "facing=west,kind=headstone,pressure=3": [
+      {
+        "model": "the_oldest_house:block/hotel_headstone_0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_1",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_2",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hotel_headstone_3",
+        "y": 270,
+        "weight": 2
+      }
+    ],
     "facing=north,kind=patch,pressure=0": {
       "model": "the_oldest_house:block/hotel_patch_0",
       "y": 0

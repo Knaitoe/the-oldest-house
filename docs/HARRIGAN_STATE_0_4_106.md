@@ -32,7 +32,7 @@ waistcoat and watch chain. Their original UUIDs and dialogue remain.
 The entrance has a freestanding Peabody & Sons plaque with custom pixel lettering, laurel,
 brass frame, finished back and supported feet. Right-clicking reads it. The casket uses its own
 polished wood, restrained brass and quilted ivory lining. Five new material sheets are generated
-by `tools/draw_harrigan_funeral_assets.py`. Only the three requested mourner sheets change;
+by `tools/draw_harrigan_funeral_assets.py` (since 0.4.843 by `tools/draw_hotel_props.py`, and the game letters the stand). Only the three requested mourner sheets change;
 all other pre-existing PNGs, including Borrasca, remain exact.
 
 Fresh funeral homes place the plaque. An unchanged authored old sign is replaced only in a

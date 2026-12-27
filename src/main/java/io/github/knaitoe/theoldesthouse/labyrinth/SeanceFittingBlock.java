@@ -25,10 +25,12 @@ public final class SeanceFittingBlock extends HorizontalDirectionalBlock {
     // 0.4.767: the shape of each state, built once and kept; it was built again on every call (docs/REVIEW_REPAIRS_0_4_767.md).
     private static final java.util.Map<BlockState,VoxelShape> SHAPES_0767=new java.util.concurrent.ConcurrentHashMap<>();
     private VoxelShape shapeBuilt0767(BlockState s){return switch(s.getValue(KIND)){
-        case CABINET->switch(s.getValue(FACING)){case SOUTH->Block.box(0,0,0,16,16,13);case EAST->Block.box(0,0,0,13,16,16);case WEST->Block.box(3,0,0,16,16,16);default->Block.box(0,0,3,16,16,16);};
-        case LETTERS->Block.box(1,0,1,15,15.5,15);
-        case SITTING->Block.box(2,0,2,14,15,14);
-        case ALBUM->Block.box(1,0,1,15,16,15);};}
+        case CABINET->s.getValue(OPEN)
+            ?Shapes.or(MarshBlock.turned(s.getValue(FACING),0,0,3,16,16,16),MarshBlock.turned(s.getValue(FACING),0,2,-3,1,14,4),MarshBlock.turned(s.getValue(FACING),15,2,-3,16,14,4))
+            :MarshBlock.turned(s.getValue(FACING),0,0,3,16,16,16);
+        case LETTERS->Shapes.or(MarshBlock.turned(s.getValue(FACING),1,11,1,15,13,15),MarshBlock.turned(s.getValue(FACING),2,0,2,4,11,4),MarshBlock.turned(s.getValue(FACING),12,0,2,14,11,4),MarshBlock.turned(s.getValue(FACING),2,0,12,4,11,14),MarshBlock.turned(s.getValue(FACING),12,0,12,14,11,14),MarshBlock.turned(s.getValue(FACING),4,13,5,12,15.5,11));
+        case SITTING->Shapes.or(MarshBlock.turned(s.getValue(FACING),3,0,3,13,2,13),MarshBlock.turned(s.getValue(FACING),6,2,6,10,13,10),MarshBlock.turned(s.getValue(FACING),1,9.8,2.3,15,14,8),MarshBlock.turned(s.getValue(FACING),1,12,8,15,15.9,13.9));
+        case ALBUM->Shapes.or(MarshBlock.turned(s.getValue(FACING),1,11,1,15,13,15),MarshBlock.turned(s.getValue(FACING),2,0,2,4,11,4),MarshBlock.turned(s.getValue(FACING),12,0,2,14,11,4),MarshBlock.turned(s.getValue(FACING),2,0,12,4,11,14),MarshBlock.turned(s.getValue(FACING),12,0,12,14,11,14),MarshBlock.turned(s.getValue(FACING),3,13,4,13,16,12));};}
     @Override protected BlockState rotate(BlockState s,Rotation r){return s.setValue(FACING,r.rotate(s.getValue(FACING)));}
     @Override protected BlockState mirror(BlockState s,Mirror m){return s.rotate(m.getRotation(s.getValue(FACING)));}
 }

@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "corner=all": {
       "model": "the_oldest_house:block/seance_table"
+    },
+    "corner=north_west": {
+      "model": "the_oldest_house:block/seance_table_north_west"
+    },
+    "corner=north_east": {
+      "model": "the_oldest_house:block/seance_table_north_east"
+    },
+    "corner=south_west": {
+      "model": "the_oldest_house:block/seance_table_south_west"
+    },
+    "corner=south_east": {
+      "model": "the_oldest_house:block/seance_table_south_east"
     }
   }
 }

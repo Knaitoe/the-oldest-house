@@ -19,12 +19,13 @@ public final class HotelPropBlock extends HorizontalDirectionalBlock implements 
     @Override public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(BlockPos pos,BlockState state){return state.getValue(KIND)==Kind.PHOTO?new HotelPhotoBlockEntity(pos,state):null;}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(FACING,KIND,PRESSURE);}
     private static VoxelShape north(Kind kind){return switch(kind){
-        case PIANO->Shapes.or(Block.box(0,12,0,30,16,16),Block.box(0,16,9,30,29,17),Block.box(0,14,-3,30,17,5),Block.box(1,0,1,3,12,3),Block.box(13,0,13,15,12,15));
-        case TYPEWRITER->Shapes.or(Block.box(2,0,2,14,7,14),Block.box(4,5,11,12,16,11.4));case MEAL->Block.box(1,0,1,15,6,15);
-        case BOILER->Shapes.or(Block.box(1,0,1,15,29,15),Block.box(5,29,5,11,32,11));
-        case GAUGE->Block.box(2,2,13,14,14,16);case PHOTO->Block.box(0,0,12.8,32,32,16);
-        case HOSE_RACK->Block.box(0,0,11,16,16,16);case PATCH->Shapes.block();case HEADSTONE->Block.box(3,0,5,13,20,11);
-        case RECEPTION->Shapes.or(Shapes.block(),Block.box(10,16,4,14,20,8));
+        case PIANO->Shapes.or(Block.box(0,0,8,30,28,17),Block.box(0,28,7,30,29,17),Block.box(0,12,-3,30,14,8),Block.box(0,14,-3,30,17,10),Block.box(8,17,5,22,25,9),Block.box(0,0,-3,4,12,1),Block.box(26,0,-3,30,12,1));
+        case TYPEWRITER->Shapes.or(Block.box(4,1,2,12,2,3),Block.box(2,0,3,14,3,5),Block.box(2,0,5,14,4,7),Block.box(2,0,7,14,5,8),Block.box(2,0,8,14,8,14),Block.box(1,8,11,15,12,14),Block.box(4,9,10.6,12,16,11));
+        case MEAL->Shapes.or(Block.box(1,0,2,15,2,14),Block.box(2,2,10,4,5,12),Block.box(2,2,4,5,3,8),Block.box(7.5,2,10.5,12.5,5.5,13));
+        case BOILER->Shapes.or(Block.box(1,0,1,15,3,15),Block.box(1,3,1,15,28,15),Block.box(4,5,0,12,14,1),Block.box(5,21,0,11,27,1),Block.box(0,4,6,1,24,10),Block.box(5,28,5,11,32,11));
+        case GAUGE->Shapes.or(Block.box(2,2,13,14,14,16),Block.box(7,0,14,9,2,16));case PHOTO->Block.box(0,0,12.8,32,32,16);
+        case HOSE_RACK->Block.box(0,0,10,16,16,16);case PATCH->Shapes.block();case HEADSTONE->Shapes.or(Block.box(1,0,4,15,2,12),Block.box(3,2,6,13,16,10));
+        case RECEPTION->Shapes.or(Block.box(0,0,3,16,14,16),Block.box(0,14,0,16,16,16),Block.box(10,16,4,14,20,8),Block.box(2,16,5,8,18,13));
         };}
     @Override protected VoxelShape getShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){var kept=SHAPES_0767.get(s);if(kept==null){kept=shapeBuilt0767(s);SHAPES_0767.put(s,kept);}return kept;}
     // 0.4.767: the shape of each state, built once and kept; it was built again on every call (docs/REVIEW_REPAIRS_0_4_767.md).

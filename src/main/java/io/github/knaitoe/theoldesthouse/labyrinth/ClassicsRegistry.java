@@ -21,9 +21,8 @@ public final class ClassicsRegistry {
     public static final DeferredBlock<WallpaperPanelBlock> WALLPAPER=BLOCKS.registerBlock("nursery_wallpaper",WallpaperPanelBlock::new,BlockBehaviour.Properties.ofFullCopy(Blocks.YELLOW_TERRACOTTA).noLootTable());
     public static final DeferredBlock<Block> WAINSCOT=BLOCKS.registerSimpleBlock("seance_wainscot",BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_PLANKS).noLootTable());
     public static final DeferredBlock<Block> SEANCE_WALL=BLOCKS.registerSimpleBlock("seance_wallpaper",BlockBehaviour.Properties.ofFullCopy(Blocks.BROWN_TERRACOTTA).noLootTable());
-    public static final DeferredBlock<Block> TABLE=BLOCKS.registerBlock("seance_table",p->new Block(p){
-        @Override protected net.minecraft.world.phys.shapes.VoxelShape getShape(net.minecraft.world.level.block.state.BlockState s,net.minecraft.world.level.BlockGetter l,net.minecraft.core.BlockPos b,net.minecraft.world.phys.shapes.CollisionContext c){return Block.box(0,0,0,16,16,16);}
-    },BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_PLANKS).noOcclusion().noLootTable());
+    public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<SeanceTableBlock>> TABLE_TYPE=CODECS.register("seance_table",()->SeanceTableBlock.CODEC);
+    public static final DeferredBlock<SeanceTableBlock> TABLE=BLOCKS.registerBlock("seance_table",SeanceTableBlock::new,BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_PLANKS).noOcclusion().noLootTable());
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<SeanceFittingBlock>> FITTING_TYPE=CODECS.register("seance_fitting",()->SeanceFittingBlock.CODEC);
     public static final DeferredBlock<SeanceFittingBlock> FITTING=BLOCKS.registerBlock("seance_fitting",SeanceFittingBlock::new,BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_PLANKS).noOcclusion().noLootTable());
     public static final DeferredItem<Item> PLANCHETTE=ITEMS.registerSimpleItem("seance_planchette",new Item.Properties().stacksTo(1));

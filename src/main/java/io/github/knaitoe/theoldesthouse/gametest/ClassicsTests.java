@@ -74,6 +74,19 @@ public final class ClassicsTests {
         }
         h.assertTrue(wrong.isEmpty(),wrong.size()+": "+String.join("; ",wrong));h.succeed();
     }
+    /** 0.4.843: four blocks make the one table. Each had stood on four legs of its own, so that sixteen stood under it where the sitters' knees go. */
+    @GameTest(template="empty") public static void theTableTheySitAtStandsOnFourLegs(GameTestHelper h){
+        var l=HouseTestLevel.get(h.getLevel().getServer(),HouseDimensions.INTERIOR);var b=new BlockPos(50700,80,50700);var plan=BuildBlocks.foreseen(l,()->ClassicsRooms.build(l,b,LabyrinthPlace.SEANCE));
+        var stands=new ArrayList<String>();var seen=new ArrayList<String>();
+        for(int x=-1;x<=0;x++)for(int z=-16;z<=-15;z++){
+            var s=plan.plannedState(b.offset(x,0,z));h.assertTrue(s!=null&&s.is(ClassicsRegistry.TABLE.get()),"the table stands at "+x+", "+z);
+            for(var leg:s.getShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE,BlockPos.ZERO).toAabbs())if(leg.minY<.01)stands.add(String.format("%.2f, %.2f",x+leg.getCenter().x,z+15+leg.getCenter().z));
+            for(var leg:DrawnShapes.of(s).orElseThrow())if(leg.minY<.01)seen.add(String.format("%.2f, %.2f",x+leg.getCenter().x,z+15+leg.getCenter().z));
+        }
+        var corners=Set.of("-0.88, -0.88","-0.88, 0.88","0.88, -0.88","0.88, 0.88");
+        h.assertTrue(stands.size()==4&&Set.copyOf(stands).equals(corners),"one leg at each corner of the whole table: "+stands);
+        h.assertTrue(seen.size()==4&&Set.copyOf(seen).equals(corners),"and drawn there: "+seen);h.succeed();
+    }
     @GameTest(template="empty") public static void twoCompleteSourcesAppendAndQuotaRoundsUp(GameTestHelper h){
         h.assertTrue(LabyrinthPlace.SEANCE.slot()==40&&LabyrinthPlace.WALLPAPER_NURSERY.slot()==41&&WitnessAccount.Story.values().length==WitnessPool.SOURCES&&WitnessAccount.REQUIRED==WitnessPool.REQUIRED,"two complete native sources append without renumbering the original places");
         for(int y:new int[]{65,80,150,250})for(var place:List.of(LabyrinthPlace.SEANCE,LabyrinthPlace.WALLPAPER_NURSERY)){var o=new BlockPos(0,y,0);var b=LabyrinthPlaces.base(o,place);var slot=LabyrinthPlaces.slotBounds(o,place);h.assertTrue(b!=null&&slot.isInside(b.offset(place.room().minX(),-1,place.room().minZ()))&&slot.isInside(b.offset(place.room().maxX(),7,0)),"new native room and ceiling fit at manor height "+y);}

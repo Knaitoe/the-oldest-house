@@ -15,7 +15,10 @@ public final class HotelPhotoRenderer implements BlockEntityRenderer<HotelPhotoB
     @Override public void render(HotelPhotoBlockEntity photo,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
         if(photo.sitter()==null)return;var texture=DeathPortraitClient.texture(photo.sitter(),true);if(texture!=null)front(pose,buffers,photo.getBlockState().getValue(HotelPropBlock.FACING),texture,light);
     }
-    public static void front(PoseStack pose,MultiBufferSource buffers,Direction facing,ResourceLocation texture,int light){
+    /** The light the print has of its own (its model's face, tools/draw_hotel_props.py). A player's face is laid over it and must not be darker: the wall it hangs on gives a face there only 3 of 15. */
+    private static final int OWN=10;
+    public static void front(PoseStack pose,MultiBufferSource buffers,Direction facing,ResourceLocation texture,int around){
+        int light=LightTexture.pack(Math.max(OWN,LightTexture.block(around)),LightTexture.sky(around));
         pose.pushPose();pose.translate(.5,0,.5);pose.mulPose(Axis.YP.rotationDegrees(-((facing.get2DDataValue()+2)%4)*90));pose.translate(-.5,0,-.5);
         var out=buffers.getBuffer(RenderType.entityCutoutNoCull(texture));var p=pose.last();float lo=1/16F,hi=31/16F,z=.799F;
         out.addVertex(p,hi,lo,z).setColor(-1).setUv(0,1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(p,0,0,-1);

@@ -61,8 +61,6 @@ def paintings():
     d=tile('call_button',(0,0,0,0));d.rectangle((0,0,13,11),fill='#e2e1d4',outline='#7c9591');d.line((1,1,12,1),fill='#f3efe0')
     d.rectangle((0,12,13,13),fill='#9fb1ab');d.rectangle((18,2,23,7),fill='#b8423d');d.line((18,2,23,2),fill='#de7268');d.line((18,2,18,7),fill='#de7268')
     d.line((19,7,23,7),fill='#7d2a28');d.line((23,3,23,7),fill='#7d2a28');d.point((20,4),fill='#f0a097');d.rectangle((18,10,23,12),fill='#8e302c')
-    d=tile('controls','#d9ddd2');d.rectangle((1,0,16,3),fill='#435e5e');d.line((3,2,7,2,8,0,10,3,12,1,14,1),fill='#acd0b3')
-    d.rectangle((20,0,23,3),fill='#ad5551');d.rectangle((25,1,27,2),fill='#7b9e83')
     d=tile('door_lower','#c4d2c8');d.rectangle((1,1,30,30),outline='#809a94');d.rectangle((5,5,26,28),outline='#e0e2d2')
     d.rectangle((23,8,26,19),fill='#7f9390');d.line((24,9,24,18),fill='#d9dfd0')
     d=tile('door_upper','#c4d2c8');d.rectangle((1,1,30,30),outline='#809a94');d.rectangle((6,5,25,24),fill='#789a98');d.rectangle((7,6,24,23),fill='#b6cebf')
@@ -195,6 +193,24 @@ def paintings():
 def cube(material):
     return {'from':[0,0,0],'to':[16,16,16],'faces':{f:{'texture':'#'+material} for f in ('north','south','east','west','up','down')}}
 
+# 0.4.843: the night ward's furniture was the old ward's, read out of its models and given other pictures. The old ward's has been drawn again in shapes of
+# its own (tools/draw_institute_ward.py), so the boxes the night ward keeps are written down here.
+FURNITURE={
+    'counter':[('cabinet',0,0,0,16,14,16),('laminate',0,14,0,16,16,16),('steel',3,9,.4,7,10,1.1)],
+    'sink':[('enamel',2,0,4,14,10,14),('ceramic',1,10,2,15,13,15),('ceramic',2,13,3,4,15,14),('ceramic',12,13,3,14,15,14),('ceramic',4,13,3,12,15,5),('ceramic',4,13,12,12,15,14),
+        ('ceramic',7,15,11,9,16,14),('glass',4,13,5,12,13.2,12)],
+    'bed_head':[('enamel',1,3,0,15,5,16),('ivory',1,5,0,15,9,16),('ivory',2,9,0,14,11,5),('enamel',1,0,1,3,15,3),('enamel',13,0,1,15,15,3),('enamel',3,12,1,13,14,3)],
+    'bed_foot':[('enamel',1,3,0,15,5,16),('ivory',1,5,0,15,9,16),('enamel',1,0,13,3,12,15),('enamel',13,0,13,15,12,15),('enamel',3,10,13,13,12,15)],
+    'chair':[('vinyl',2,7,2,14,9,14),('steel',2,0,2,4,7,4),('steel',12,0,2,14,7,4),('steel',2,0,12,4,16,14),('steel',12,0,12,14,16,14),('vinyl',3,10,12,13,16,14)],
+    'bedside':[('enamel',1,3,1,15,15,15),('enamel',2,0,2,4,3,4),('enamel',12,0,2,14,3,4),('enamel',2,0,12,4,3,14),('enamel',12,0,12,14,3,14),('steel',3,9,.4,7,10,1.1)],
+    'table':[('laminate',0,14,0,16,16,16),('enamel',2,0,2,4,14,4),('enamel',12,0,2,14,14,4),('enamel',2,0,12,4,14,14),('enamel',12,0,12,14,14,14)],
+    'stool':[('vinyl',2,7,2,14,9,14),('steel',3,0,3,5,7,5),('steel',11,0,3,13,7,5),('steel',3,0,11,5,7,13),('steel',11,0,11,13,7,13)],
+}
+
+def furniture(kind):
+    boxes=[{**cube(m),'from':list(b[:3]),'to':list(b[3:])} for m,*b in FURNITURE[kind]]
+    return copy.deepcopy(flicker.settled({'elements':boxes})['elements'])
+
 def models():
     result={}
     def put(path,value):result[path]=value
@@ -260,14 +276,14 @@ def models():
             if k=='tube_station':obj['render_type']='minecraft:cutout'
             put(f'models/block/night_ward_{k}.json',obj);continue
         if k in ('counter','sink'):
-            old=json.loads((A/f'models/block/ward_{k}.json').read_text());elements=copy.deepcopy(old['elements'])
+            elements=furniture(k)
             mapping={'cabinet':'counter','laminate':'worktop','steel':'steel','enamel':'enamel','ceramic':'ceramic','glass':'ceramic'}
             for part in elements:
                 for face in part['faces'].values():face['texture']='#'+mapping[face['texture'][1:]]
             materials=sorted({f['texture'][1:] for e in elements for f in e['faces'].values()})
             put(f'models/block/night_ward_{k}.json',model(elements,materials));continue
         if k in ('bed_head','bed_foot','chair','bedside','table','stool'):
-            old=json.loads((A/f'models/block/ward_{k}.json').read_text());elements=copy.deepcopy(old['elements'])
+            elements=furniture(k)
             mapping={'enamel':'enamel','ivory':'sheet','vinyl':'blanket','steel':'steel','cabinet':'enamel','laminate':'enamel'}
             for part in elements:
                 for face in part['faces'].values():face['texture']='#'+mapping[face['texture'][1:]]
@@ -296,25 +312,7 @@ def models():
         obj=json.loads((A/f'blockstates/{state}.json').read_text())
         obj=json.loads(flicker.dumps(obj).replace('the_oldest_house:block/ward_', 'the_oldest_house:block/night_ward_'))
         put(f'blockstates/night_ward_{group}.json',obj)
-    incubator=json.loads((A/'models/block/novel_incubator.json').read_text())
-    incubator['elements']=incubator['elements'][:8]
-    incubator['textures']={'frame':PREFIX+'enamel','glass':PREFIX+'glass','fabric':PREFIX+'sheet','controls':PREFIX+'controls','particle':PREFIX+'enamel'}
-    incubator['elements'][0]['faces']['south']={'texture':'#frame'}
-    incubator['elements'][0]['faces']['north']={'texture':'#controls','uv':[0,0,14,2]}
-    # The glass is clear but for its border and a glint or two, so each pane and the lid keep only their two broad faces; their thin
-    # edges fell on the clear middle and drew nothing (0.4.651). The rails below are the frame's edges.
-    for pane in incubator['elements'][3:8]:
-        thin=min(range(3),key=lambda a:pane['to'][a]-pane['from'][a])
-        keep=(('west','east'),('down','up'),('north','south'))[thin]
-        pane['faces']={k:v for k,v in pane['faces'].items() if k in keep}
-    # A clear case needs a readable frame, even where the thin glass UVs sample its transparent centre.
-    # These rails stay inside the incubator's existing 1..15 collision footprint and 15-pixel top.
-    rails=[[x,5,z,x+.5,14.75,z+.5] for x in (1.25,14.25) for z in (1.25,14.25)]
-    rails += [[1.25,14.25,z,14.75,14.75,z+.5] for z in (1.25,14.25)]
-    rails += [[x,14.25,1.25,x+.5,14.75,14.75] for x in (1.25,14.25)]
-    for bounds in rails:
-        part=cube('frame');part['from']=bounds[:3];part['to']=bounds[3:];incubator['elements'].append(part)
-    put('models/block/novel_incubator.json',incubator)
+    # The incubator and its picture belong to draw_hotel_props.py (0.4.843).
     bezel={'from':[5,0,5.5],'to':[11,1,10.5],'faces':{'down':{'uv':[0,0,7,6],'texture':'#call_button','cullface':'down'},'up':{'uv':[0,0,7,6],'texture':'#call_button'},
         **{f:{'uv':[0,6,7,7],'texture':'#call_button'} for f in ('north','south','east','west')}}}
     for name,height in (('night_ward_call_button',2.25),('night_ward_call_button_pressed',1.4)):
