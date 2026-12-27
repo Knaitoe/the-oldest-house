@@ -310,12 +310,21 @@ final class SceneDressing {
             plant = deep > 0 ? Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, deep) : null;
         }
         else if (top.is(Blocks.SAND)) plant = h < 15 ? Blocks.DEAD_BUSH.defaultBlockState() : null;
-        if (!dry && h >= 995 && natural(top) && clearAround(level, ground)) feature(level, ground, h);
+        if (!dry && h >= 995 && natural(top) && !wayIn(place, base, ground) && clearAround(level, ground)) feature(level, ground, h);
         else if (plant != null && plant.canSurvive(level, above)) level.setBlock(above, plant, FLAGS);
     }
 
     private static boolean natural(BlockState state) {
         return state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.PODZOL) || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.COARSE_DIRT);
+    }
+
+    /** 0.4.841: the way in from the door, three to either side of it and as far as one sees on coming in: a heap of stones had lain right across it. */
+    private static boolean wayIn(LabyrinthPlace place, BlockPos base, BlockPos ground) {
+        for (var door : place.doors()) if (door.name().equals("entry")) {
+            int x = ground.getX() - base.getX() - door.rel().getX(), z = ground.getZ() - base.getZ() - door.rel().getZ();
+            return Math.abs(x) <= 3 && z <= 0 && z >= -25;
+        }
+        return false;
     }
 
     /** A boulder or a fallen trunk needs open, natural ground around it, away from any path. */

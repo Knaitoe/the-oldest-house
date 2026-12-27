@@ -52,6 +52,39 @@ public final class Playtest0488Tests {
         }
     }
 
+    /**
+     * 0.4.841: over the open ground round a story a heap of stones or a fallen trunk is strewn here and there, by where in the world the story
+     * stands. In one House such a heap lay right before the Rabbit's door. A clearing is strewn from a door off to the side, to see where the heaps
+     * come; then the story stands so that one of them would lie ten blocks in front of its door. It does not, and others lie farther off.
+     */
+    @GameTest(template="empty",batch="notes488_lawn",timeoutTicks=2400)
+    public static void nothingIsStrewnAcrossTheWayInFromTheDoor(GameTestHelper h){
+        try(var f=new LiteraryTests.Fixture(h)){
+            var place=LabyrinthPlace.HOLY_RABBIT;var l=f.level(place);var lawn=f.base(place);
+            f.chunks.hold(l,new net.minecraft.world.phys.AABB(lawn.getX()-34,lawn.getY(),lawn.getZ()-220,lawn.getX()+106,lawn.getY()+1,lawn.getZ()+53));
+            lay(l,lawn);ScenePolish.apply(l,lawn.offset(35,0,40),place);
+            var heaps=strewn(l,lawn).stream().filter(p->p.getX()>=8&&p.getX()<=62&&p.getZ()>=-78&&p.getZ()<=-8).toList();
+            h.assertTrue(heaps.size()>=3,"stones and trunks are strewn over the clearing: "+heaps);
+            var across=new java.util.ArrayList<String>();
+            for(int n=0;n<3;n++){
+                var heap=heaps.get(n*(heaps.size()-1)/2);var door=heap.south(10);
+                lay(l,lawn);ScenePolish.apply(l,lawn.offset(door),place);int farther=0;
+                for(var p:strewn(l,lawn)){var rel=p.subtract(door);if(Math.abs(rel.getX())<=2&&rel.getZ()<=0&&rel.getZ()>=-23)across.add(rel.toShortString()+" "+l.getBlockState(lawn.offset(p)).getBlock().getDescriptionId());else farther++;}
+                h.assertTrue(farther>0,"and they still are, off the way in: the door at "+door.toShortString()+" of the clearing");
+            }
+            h.assertTrue(across.isEmpty(),across.size()+" pieces of them lie on the way in: "+across.subList(0,Math.min(12,across.size())));
+            h.succeed();
+        }
+    }
+    private static void lay(ServerLevel l,net.minecraft.core.BlockPos lawn){
+        for(var at:net.minecraft.core.BlockPos.betweenClosed(lawn.offset(0,-3,-85),lawn.offset(70,5,3))){int y=at.getY()-lawn.getY();l.setBlock(at,(y==-1?Blocks.PODZOL:y<0?Blocks.DIRT:Blocks.AIR).defaultBlockState(),2);}
+    }
+    private static java.util.List<net.minecraft.core.BlockPos> strewn(ServerLevel l,net.minecraft.core.BlockPos lawn){
+        var out=new java.util.ArrayList<net.minecraft.core.BlockPos>();
+        for(var at:net.minecraft.core.BlockPos.betweenClosed(lawn.offset(0,0,-85),lawn.offset(70,0,3))){var s=l.getBlockState(at);if(s.is(Blocks.MOSSY_COBBLESTONE)||s.is(Blocks.ANDESITE)||s.is(Blocks.STONE)||s.is(Blocks.SPRUCE_LOG))out.add(at.subtract(lawn).immutable());}
+        return out;
+    }
+
     @GameTest(template="empty",batch="notes488_paw_speech",timeoutTicks=2400)
     public static void cottageSpeechChangesWithItsSpeakerAndStageAndLeavesNoStaleHoverName(GameTestHelper h){
         speech=new LiteraryTests.Fixture(h);var f=speech;var place=LabyrinthPlace.THREE_FINGERS;
