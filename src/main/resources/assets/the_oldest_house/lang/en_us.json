@@ -4120,5 +4120,7 @@
   "block.the_oldest_house.door_casing": "Door Casing",
   "block.the_oldest_house.trace_boards_dusty": "Dusty Boards",
   "block.the_oldest_house.trace_flags_gritty": "Gritty Flags",
-  "block.the_oldest_house.hall_stair_worn": "Worn Tread"
+  "block.the_oldest_house.hall_stair_worn": "Worn Tread",
+  "block.the_oldest_house.read_deck_fitting": "Boat shelter gear",
+  "block.the_oldest_house.read_bath_fitting": "Bathroom fitting"
 }

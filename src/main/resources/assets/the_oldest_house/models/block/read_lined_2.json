@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "the_oldest_house:block/house_read/clapboard_2",
+    "down": "the_oldest_house:block/house_read/clapboard_2",
+    "up": "the_oldest_house:block/house_read/clapboard_2",
+    "south": "the_oldest_house:block/house_read/clapboard_2",
+    "west": "the_oldest_house:block/house_read/clapboard_2",
+    "east": "the_oldest_house:block/house_read/clapboard_2",
+    "north": "the_oldest_house:block/house_read/wallpaper"
+  }
+}

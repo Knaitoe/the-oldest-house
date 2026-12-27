@@ -2816,6 +2816,70 @@
       "model": "the_oldest_house:block/read_jukebox_written",
       "y": 270
     },
+    "part=jukebox_top,facing=south,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_jukebox_top",
+      "y": 0
+    },
+    "part=jukebox_top,facing=south,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_jukebox_top",
+      "y": 0
+    },
+    "part=jukebox_top,facing=south,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_jukebox_top",
+      "y": 0
+    },
+    "part=jukebox_top,facing=south,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_jukebox_top",
+      "y": 0
+    },
+    "part=jukebox_top,facing=west,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_jukebox_top",
+      "y": 90
+    },
+    "part=jukebox_top,facing=west,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_jukebox_top",
+      "y": 90
+    },
+    "part=jukebox_top,facing=west,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_jukebox_top",
+      "y": 90
+    },
+    "part=jukebox_top,facing=west,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_jukebox_top",
+      "y": 90
+    },
+    "part=jukebox_top,facing=north,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_jukebox_top",
+      "y": 180
+    },
+    "part=jukebox_top,facing=north,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_jukebox_top",
+      "y": 180
+    },
+    "part=jukebox_top,facing=north,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_jukebox_top",
+      "y": 180
+    },
+    "part=jukebox_top,facing=north,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_jukebox_top",
+      "y": 180
+    },
+    "part=jukebox_top,facing=east,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_jukebox_top",
+      "y": 270
+    },
+    "part=jukebox_top,facing=east,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_jukebox_top",
+      "y": 270
+    },
+    "part=jukebox_top,facing=east,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_jukebox_top",
+      "y": 270
+    },
+    "part=jukebox_top,facing=east,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_jukebox_top",
+      "y": 270
+    },
     "part=string_light,facing=south,turned=false,writing=false": {
       "model": "the_oldest_house:block/read_string_light",
       "y": 0
@@ -6334,6 +6398,582 @@
     },
     "part=ball,facing=east,turned=true,writing=true": {
       "model": "the_oldest_house:block/read_ball",
+      "y": 270
+    },
+    "part=photographs,facing=south,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_photographs",
+      "y": 0
+    },
+    "part=photographs,facing=south,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_photographs",
+      "y": 0
+    },
+    "part=photographs,facing=south,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_photographs",
+      "y": 0
+    },
+    "part=photographs,facing=south,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_photographs",
+      "y": 0
+    },
+    "part=photographs,facing=west,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_photographs",
+      "y": 90
+    },
+    "part=photographs,facing=west,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_photographs",
+      "y": 90
+    },
+    "part=photographs,facing=west,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_photographs",
+      "y": 90
+    },
+    "part=photographs,facing=west,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_photographs",
+      "y": 90
+    },
+    "part=photographs,facing=north,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_photographs",
+      "y": 180
+    },
+    "part=photographs,facing=north,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_photographs",
+      "y": 180
+    },
+    "part=photographs,facing=north,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_photographs",
+      "y": 180
+    },
+    "part=photographs,facing=north,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_photographs",
+      "y": 180
+    },
+    "part=photographs,facing=east,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_photographs",
+      "y": 270
+    },
+    "part=photographs,facing=east,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_photographs",
+      "y": 270
+    },
+    "part=photographs,facing=east,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_photographs",
+      "y": 270
+    },
+    "part=photographs,facing=east,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_photographs",
+      "y": 270
+    },
+    "part=sampler,facing=south,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_sampler",
+      "y": 0
+    },
+    "part=sampler,facing=south,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_sampler",
+      "y": 0
+    },
+    "part=sampler,facing=south,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_sampler",
+      "y": 0
+    },
+    "part=sampler,facing=south,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_sampler",
+      "y": 0
+    },
+    "part=sampler,facing=west,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_sampler",
+      "y": 90
+    },
+    "part=sampler,facing=west,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_sampler",
+      "y": 90
+    },
+    "part=sampler,facing=west,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_sampler",
+      "y": 90
+    },
+    "part=sampler,facing=west,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_sampler",
+      "y": 90
+    },
+    "part=sampler,facing=north,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_sampler",
+      "y": 180
+    },
+    "part=sampler,facing=north,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_sampler",
+      "y": 180
+    },
+    "part=sampler,facing=north,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_sampler",
+      "y": 180
+    },
+    "part=sampler,facing=north,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_sampler",
+      "y": 180
+    },
+    "part=sampler,facing=east,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_sampler",
+      "y": 270
+    },
+    "part=sampler,facing=east,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_sampler",
+      "y": 270
+    },
+    "part=sampler,facing=east,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_sampler",
+      "y": 270
+    },
+    "part=sampler,facing=east,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_sampler",
+      "y": 270
+    },
+    "part=frame_foot,facing=south,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_frame_foot",
+      "y": 0
+    },
+    "part=frame_foot,facing=south,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_frame_foot",
+      "y": 0
+    },
+    "part=frame_foot,facing=south,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_frame_foot",
+      "y": 0
+    },
+    "part=frame_foot,facing=south,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_frame_foot",
+      "y": 0
+    },
+    "part=frame_foot,facing=west,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_frame_foot",
+      "y": 90
+    },
+    "part=frame_foot,facing=west,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_frame_foot",
+      "y": 90
+    },
+    "part=frame_foot,facing=west,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_frame_foot",
+      "y": 90
+    },
+    "part=frame_foot,facing=west,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_frame_foot",
+      "y": 90
+    },
+    "part=frame_foot,facing=north,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_frame_foot",
+      "y": 180
+    },
+    "part=frame_foot,facing=north,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_frame_foot",
+      "y": 180
+    },
+    "part=frame_foot,facing=north,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_frame_foot",
+      "y": 180
+    },
+    "part=frame_foot,facing=north,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_frame_foot",
+      "y": 180
+    },
+    "part=frame_foot,facing=east,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_frame_foot",
+      "y": 270
+    },
+    "part=frame_foot,facing=east,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_frame_foot",
+      "y": 270
+    },
+    "part=frame_foot,facing=east,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_frame_foot",
+      "y": 270
+    },
+    "part=frame_foot,facing=east,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_frame_foot",
+      "y": 270
+    },
+    "part=frame_low,facing=south,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_frame_low",
+      "y": 0
+    },
+    "part=frame_low,facing=south,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_frame_low",
+      "y": 0
+    },
+    "part=frame_low,facing=south,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_frame_low",
+      "y": 0
+    },
+    "part=frame_low,facing=south,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_frame_low",
+      "y": 0
+    },
+    "part=frame_low,facing=west,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_frame_low",
+      "y": 90
+    },
+    "part=frame_low,facing=west,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_frame_low",
+      "y": 90
+    },
+    "part=frame_low,facing=west,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_frame_low",
+      "y": 90
+    },
+    "part=frame_low,facing=west,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_frame_low",
+      "y": 90
+    },
+    "part=frame_low,facing=north,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_frame_low",
+      "y": 180
+    },
+    "part=frame_low,facing=north,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_frame_low",
+      "y": 180
+    },
+    "part=frame_low,facing=north,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_frame_low",
+      "y": 180
+    },
+    "part=frame_low,facing=north,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_frame_low",
+      "y": 180
+    },
+    "part=frame_low,facing=east,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_frame_low",
+      "y": 270
+    },
+    "part=frame_low,facing=east,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_frame_low",
+      "y": 270
+    },
+    "part=frame_low,facing=east,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_frame_low",
+      "y": 270
+    },
+    "part=frame_low,facing=east,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_frame_low",
+      "y": 270
+    },
+    "part=frame_stay,facing=south,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_frame_stay",
+      "y": 0
+    },
+    "part=frame_stay,facing=south,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_frame_stay",
+      "y": 0
+    },
+    "part=frame_stay,facing=south,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_frame_stay",
+      "y": 0
+    },
+    "part=frame_stay,facing=south,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_frame_stay",
+      "y": 0
+    },
+    "part=frame_stay,facing=west,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_frame_stay",
+      "y": 90
+    },
+    "part=frame_stay,facing=west,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_frame_stay",
+      "y": 90
+    },
+    "part=frame_stay,facing=west,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_frame_stay",
+      "y": 90
+    },
+    "part=frame_stay,facing=west,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_frame_stay",
+      "y": 90
+    },
+    "part=frame_stay,facing=north,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_frame_stay",
+      "y": 180
+    },
+    "part=frame_stay,facing=north,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_frame_stay",
+      "y": 180
+    },
+    "part=frame_stay,facing=north,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_frame_stay",
+      "y": 180
+    },
+    "part=frame_stay,facing=north,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_frame_stay",
+      "y": 180
+    },
+    "part=frame_stay,facing=east,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_frame_stay",
+      "y": 270
+    },
+    "part=frame_stay,facing=east,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_frame_stay",
+      "y": 270
+    },
+    "part=frame_stay,facing=east,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_frame_stay",
+      "y": 270
+    },
+    "part=frame_stay,facing=east,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_frame_stay",
+      "y": 270
+    },
+    "part=frame_high,facing=south,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_frame_high",
+      "y": 0
+    },
+    "part=frame_high,facing=south,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_frame_high",
+      "y": 0
+    },
+    "part=frame_high,facing=south,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_frame_high",
+      "y": 0
+    },
+    "part=frame_high,facing=south,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_frame_high",
+      "y": 0
+    },
+    "part=frame_high,facing=west,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_frame_high",
+      "y": 90
+    },
+    "part=frame_high,facing=west,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_frame_high",
+      "y": 90
+    },
+    "part=frame_high,facing=west,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_frame_high",
+      "y": 90
+    },
+    "part=frame_high,facing=west,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_frame_high",
+      "y": 90
+    },
+    "part=frame_high,facing=north,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_frame_high",
+      "y": 180
+    },
+    "part=frame_high,facing=north,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_frame_high",
+      "y": 180
+    },
+    "part=frame_high,facing=north,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_frame_high",
+      "y": 180
+    },
+    "part=frame_high,facing=north,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_frame_high",
+      "y": 180
+    },
+    "part=frame_high,facing=east,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_frame_high",
+      "y": 270
+    },
+    "part=frame_high,facing=east,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_frame_high",
+      "y": 270
+    },
+    "part=frame_high,facing=east,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_frame_high",
+      "y": 270
+    },
+    "part=frame_high,facing=east,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_frame_high",
+      "y": 270
+    },
+    "part=frame_neck,facing=south,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_frame_neck",
+      "y": 0
+    },
+    "part=frame_neck,facing=south,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_frame_neck",
+      "y": 0
+    },
+    "part=frame_neck,facing=south,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_frame_neck",
+      "y": 0
+    },
+    "part=frame_neck,facing=south,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_frame_neck",
+      "y": 0
+    },
+    "part=frame_neck,facing=west,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_frame_neck",
+      "y": 90
+    },
+    "part=frame_neck,facing=west,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_frame_neck",
+      "y": 90
+    },
+    "part=frame_neck,facing=west,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_frame_neck",
+      "y": 90
+    },
+    "part=frame_neck,facing=west,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_frame_neck",
+      "y": 90
+    },
+    "part=frame_neck,facing=north,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_frame_neck",
+      "y": 180
+    },
+    "part=frame_neck,facing=north,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_frame_neck",
+      "y": 180
+    },
+    "part=frame_neck,facing=north,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_frame_neck",
+      "y": 180
+    },
+    "part=frame_neck,facing=north,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_frame_neck",
+      "y": 180
+    },
+    "part=frame_neck,facing=east,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_frame_neck",
+      "y": 270
+    },
+    "part=frame_neck,facing=east,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_frame_neck",
+      "y": 270
+    },
+    "part=frame_neck,facing=east,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_frame_neck",
+      "y": 270
+    },
+    "part=frame_neck,facing=east,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_frame_neck",
+      "y": 270
+    },
+    "part=frame_end,facing=south,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_frame_end",
+      "y": 0
+    },
+    "part=frame_end,facing=south,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_frame_end",
+      "y": 0
+    },
+    "part=frame_end,facing=south,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_frame_end",
+      "y": 0
+    },
+    "part=frame_end,facing=south,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_frame_end",
+      "y": 0
+    },
+    "part=frame_end,facing=west,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_frame_end",
+      "y": 90
+    },
+    "part=frame_end,facing=west,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_frame_end",
+      "y": 90
+    },
+    "part=frame_end,facing=west,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_frame_end",
+      "y": 90
+    },
+    "part=frame_end,facing=west,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_frame_end",
+      "y": 90
+    },
+    "part=frame_end,facing=north,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_frame_end",
+      "y": 180
+    },
+    "part=frame_end,facing=north,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_frame_end",
+      "y": 180
+    },
+    "part=frame_end,facing=north,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_frame_end",
+      "y": 180
+    },
+    "part=frame_end,facing=north,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_frame_end",
+      "y": 180
+    },
+    "part=frame_end,facing=east,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_frame_end",
+      "y": 270
+    },
+    "part=frame_end,facing=east,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_frame_end",
+      "y": 270
+    },
+    "part=frame_end,facing=east,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_frame_end",
+      "y": 270
+    },
+    "part=frame_end,facing=east,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_frame_end",
+      "y": 270
+    },
+    "part=frame_bar,facing=south,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_frame_bar",
+      "y": 0
+    },
+    "part=frame_bar,facing=south,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_frame_bar",
+      "y": 0
+    },
+    "part=frame_bar,facing=south,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_frame_bar_turned",
+      "y": 0
+    },
+    "part=frame_bar,facing=south,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_frame_bar_turned",
+      "y": 0
+    },
+    "part=frame_bar,facing=west,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_frame_bar",
+      "y": 90
+    },
+    "part=frame_bar,facing=west,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_frame_bar",
+      "y": 90
+    },
+    "part=frame_bar,facing=west,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_frame_bar_turned",
+      "y": 90
+    },
+    "part=frame_bar,facing=west,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_frame_bar_turned",
+      "y": 90
+    },
+    "part=frame_bar,facing=north,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_frame_bar",
+      "y": 180
+    },
+    "part=frame_bar,facing=north,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_frame_bar",
+      "y": 180
+    },
+    "part=frame_bar,facing=north,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_frame_bar_turned",
+      "y": 180
+    },
+    "part=frame_bar,facing=north,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_frame_bar_turned",
+      "y": 180
+    },
+    "part=frame_bar,facing=east,turned=false,writing=false": {
+      "model": "the_oldest_house:block/read_frame_bar",
+      "y": 270
+    },
+    "part=frame_bar,facing=east,turned=false,writing=true": {
+      "model": "the_oldest_house:block/read_frame_bar",
+      "y": 270
+    },
+    "part=frame_bar,facing=east,turned=true,writing=false": {
+      "model": "the_oldest_house:block/read_frame_bar_turned",
+      "y": 270
+    },
+    "part=frame_bar,facing=east,turned=true,writing=true": {
+      "model": "the_oldest_house:block/read_frame_bar_turned",
       "y": 270
     },
     "part=under_light,facing=south,lifted=0,turned=false": {

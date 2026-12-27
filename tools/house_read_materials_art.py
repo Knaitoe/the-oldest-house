@@ -58,6 +58,28 @@ def floorboards(look=0):
 def porch_boards(look=0):
  where={2:dict(joints={0:5,2:12}),3:dict(joints={1:10,3:4}),4:dict(joints={3:11})}.get(look,{})
  return _boards('porch_boards','#7f8b92','#5b666c',[(4,0),(4,-4),(4,3),(4,-1)],look,streaks=1,deep=5,**where)
+def rain():
+ """0.4.842: the rain on the shelter's lake, four blocks of it one over the other, as the game's own is cut: thin streaks, thinning out upward, gray where the game's are blue."""
+ im=Image.new('RGBA',(64,256),(0,0,0,0));rng=_seed('lake_rain',0);kept=[]
+ while len(kept)<30:
+  x,y,long=rng.randrange(1,63),rng.randrange(256),rng.randint(12,34)
+  if any(abs(x-a)<2 and min((y-b)%256,(b-y)%256)<60 or abs(x-a)<5 and min((y-b)%256,(b-y)%256)<20 for a,b in kept):continue
+  kept.append((x,y));most=rng.choice([92,120,150,188])
+  for k in range(long):im.putpixel((x,(y-k)%256),(196,206,218,round(most*(1-k/long)**.8)))
+ return im
+def rings():
+ """0.4.842: where the lake's rain lands, eight squares side by side: a drop's rings on the water as they widen and thin out, its crown on boards and earth, and a plain bright one."""
+ im=Image.new('RGBA',(128,16),(0,0,0,0))
+ for n,(r,alpha) in enumerate(((.7,235),(2.4,200),(3.9,140),(5.3,85),(6.7,45))):
+  for y in range(16):
+   for x in range(16):
+    far=((x-7.5)**2+(y-7.5)**2)**.5
+    if abs(far-r)<.55 and (n<4 or (x*3+y*5)%7>2):im.putpixel((n*16+x,y),(198,208,220,alpha))
+ for n,spots in ((5,((7,15,220),(8,15,220),(7,14,200),(6,14,120),(9,14,150),(8,13,120))),(6,((5,13,150),(10,12,170),(7,12,110),(4,15,90),(11,15,90),(8,15,120)))):
+  for x,y,alpha in spots:im.putpixel((n*16+x,y),(204,214,226,alpha))
+ for y in range(16):
+  for x in range(16):im.putpixel((112+x,y),(206,216,228,255))
+ return im
 def pavilion(look=0):
  where={2:dict(joints={1:5}),3:dict(joints={0:11}),4:dict(joints={2:8}),5:dict(knots={2:9})}.get(look,{})
  return _boards('pavilion','#746b54','#4c4a3b',[(5,0),(5,-6),(6,4)],look,upright=True,streaks=3,run=(4,9),deep=7,light=6,edge=(6,-2),**where)
@@ -158,7 +180,35 @@ def asphalt_line(look=0):
  for x,y,much in {1:((6,4,1),(6,5,1),(7,5,.5),(9,11,1),(8,11,.4)),2:((9,3,1),(9,4,1),(8,3,.4),(6,9,1),(6,12,.6)),3:((7,7,.5),(8,7,.7),(9,7,1),(8,8,.5),(6,2,1))}.get(look,()):looks.tint(im,x,y,'#4a4d50',much)
  return im
 def overcast():return _stipple(Image.new('RGBA',(16,16),'#8d9497'),'overcast',(-2,2),3)
-def night():return _stipple(Image.new('RGBA',(16,16),'#141922'),'night',(-2,2),4)
+def night():
+ # 0.4.842: rain cloud after dark, over the boat shelter's lake and behind the bathroom's window. One color and no other: it is drawn in a light of its own,
+ # the same on every side, and nothing on it or between two squares of it shows where the sky has its corners.
+ return Image.new('RGBA',(16,16),'#151b27')
+# 0.4.842: the boat shelter's boards where the rain gets at them, its open roof, and the bathroom's floor.
+def pavilion_wet(look=0):
+ where={2:dict(joints={1:5}),3:dict(joints={0:11}),4:dict(joints={2:8})}.get(look,{})
+ return _boards('pavilion_wet','#575140','#34332a',[(5,0),(5,-5),(6,3)],look,upright=True,streaks=3,run=(4,9),deep=6,light=10,edge=(8,-2),**where)
+def roof_boards(look=0):
+ # What the shakes are nailed to, seen from below.
+ where={2:dict(joints={0:6}),3:dict(joints={1:10}),4:dict(knots={1:8})}.get(look,{})
+ return _boards('roof_boards','#7a6347','#4a3b2a',[(8,0),(8,-6)],look,upright=True,streaks=3,run=(4,9),deep=6,light=5,edge=(5,-2),**where)
+def roof_edge():
+ # The end of a course: the shakes' butts from outside, a board from inside. The upper half is an upper slab's, the lower a lower one's.
+ im=Image.new('RGBA',(16,16),'#66533c')
+ for y in (0,8):
+  for x in range(16):_put(im,[(x,y,9),(x,y+6,-8),(x,y+7,-24)],'#66533c')
+  _put(im,[((x+a)%16,y+b,k) for x,b,k,long in ((1,2,-5,9),(8,4,-5,11),(13,3,4,8)) for a in range(long)],'#66533c')
+ return im
+def bath_tile(look=0):
+ # Small eight-sided tiles with dark dots between their corners.
+ im=Image.new('RGBA',(16,16),'#d3d0c2')
+ _put(im,[(x,y,-22) for x in range(16) for y in range(16) if x%8==0 or y%8==0],'#d3d0c2')
+ _put(im,[(cx+x,cy+y,5) for cx in (0,8) for cy in (0,8) for x,y in ((2,1),(3,1),(4,1),(5,1),(1,2),(1,3),(1,4),(1,5))],'#d3d0c2')
+ _put(im,[((cx+x)%16,(cy+y)%16,0 if x or y else 9) for cx in (0,8) for cy in (0,8) for x in (-1,0,1) for y in (-1,0,1)],'#4b6152')
+ if look==1:_tints(im,[(11,11,-15),(12,12,-20),(12,13,-20),(13,14,-15)])
+ if look==2:_put(im,[(cx,cy,-9) for cx in range(2,7) for cy in range(2,7)],'#d3d0c2')
+ if look==3:_put(im,[(cx,cy,-7) for cx in range(10,15) for cy in range(2,7)],'#d3d0c2')
+ return im
 def wainscot():
  # It is only ever one block high: the cap and the foot belong to it, and its top is a plain painted ledge.
  im=Image.new('RGBA',(16,16),'#a9b29a');d=ImageDraw.Draw(im)
@@ -175,11 +225,12 @@ FURTHER={'wallpaper':(1,[],(0,)),'panels':(8,[(1,8),(2,1),(3,1)],(0,)),'linoleum
  'carpet':(1,[],looks.EVERY_WAY),'floorboards':(3,[(1,3),(2,1),(3,1),(4,1),(5,1)],(0,)),'porch_boards':(3,[(1,3),(2,1),(3,1),(4,1)],(0,)),
  'pavilion':(6,[(1,6),(2,2),(3,2),(4,2),(5,1)],(0,)),'clapboard':(12,[(1,1),(2,1),(3,1)],(0,)),'shingles':(12,[(1,1),(2,1),(3,1)],(0,)),'shake':(12,[(1,1),(2,1),(3,1)],(0,)),
  'ceiling':(20,[(1,1),(2,1)],looks.EVERY_WAY),'ceiling_tile':(40,[(1,1),(2,1)],(0,)),'trim':(10,[(1,1),(2,1)],(0,)),'asphalt':(16,[(1,1),(2,1)],looks.EVERY_WAY),
- 'asphalt_line':(14,[(1,1),(2,1),(3,1)],(0,)),'overcast':(1,[],looks.EVERY_WAY),'night':(1,[],looks.EVERY_WAY),'lot_wall':(12,[(1,1),(2,1)],(0,))}
+ 'asphalt_line':(14,[(1,1),(2,1),(3,1)],(0,)),'overcast':(1,[],looks.EVERY_WAY),'lot_wall':(12,[(1,1),(2,1)],(0,)),
+ 'pavilion_wet':(6,[(1,6),(2,2),(3,2),(4,2)],(0,)),'roof_boards':(6,[(1,6),(2,2),(3,2),(4,1)],(0,)),'bath_tile':(20,[(1,1),(2,2),(3,2)],(0,))}
 def surface(name,look=0):draw=globals()[name];return draw(look) if FURTHER[name][1] else draw()
 def textures():
  t={name:surface(name) for name in FURTHER}
- t.update(wainscot=wainscot(),wainscot_top=Image.new('RGBA',(16,16),'#bcc4ae'),counter=counter(),counter_top=counter_top())
+ t.update(night=night(),roof_edge=roof_edge(),wainscot=wainscot(),wainscot_top=Image.new('RGBA',(16,16),'#bcc4ae'),counter=counter(),counter_top=counter_top())
  # The porch: white posts, rails, lattice and windows.
  im=Image.new('RGBA',(16,16),'#e3dfd2');d=ImageDraw.Draw(im);d.line((0,0,0,15),fill='#c8c2b3');d.line((15,0,15,15),fill='#c8c2b3');d.line((1,0,1,15),fill='#f1ede1')
  _speckle(im,'post_side',['#d7d2c4','#ece8dc'],20);t['post_side']=im
@@ -233,7 +284,9 @@ BLOCKS=[
  ('read_counter','topped',{'top':'counter_top','side':'counter'}),('read_asphalt','cube',{'all':'asphalt'}),('read_asphalt_line','cube',{'all':'asphalt_line'}),
  ('read_lot_wall','cube',{'all':'lot_wall'}),('read_overcast','cube',{'all':'overcast'}),('read_porch_boards','cube',{'all':'porch_boards'}),
  ('read_shingles','cube',{'all':'shingles'}),('read_trim','cube',{'all':'trim'}),('read_floorboards','cube',{'all':'floorboards'}),
- ('read_wainscot','topped',{'top':'wainscot_top','side':'wainscot'}),('read_night','cube',{'all':'night'}),
+ ('read_wainscot','topped',{'top':'wainscot_top','side':'wainscot'}),('read_night','sky',{'all':'night'}),
+ ('read_pavilion_wet','cube',{'all':'pavilion_wet'}),('read_bath_tile','cube',{'all':'bath_tile'}),('read_lined','lined',{'out':'clapboard','in':'wallpaper'}),
+ ('read_roof_slab','roof',{'top':'shake','bottom':'roof_boards','side':'roof_edge'}),
  ('read_post','pillar',{'end':'post_end','side':'post_side'}),('read_dock_post','pillar',{'end':'dock_post_end','side':'dock_post_side'}),
  ('read_porch_board_slab','slab',{'all':'porch_boards','double':'read_porch_boards'}),('read_shingle_slab','slab',{'all':'shingles','double':'read_shingles'}),
  ('read_shake_slab','slab',{'all':'shake','double':None}),
@@ -313,6 +366,26 @@ def blocks(out):
   elif kind=='topped':
    # 0.4.840: a counter's top and a wainscot's ledge are plain. They had been the front's picture, with its edge strip and its grooves on the top as well.
    _model(data,name,{'parent':'minecraft:block/cube_bottom_top','textures':{'top':_tex(tex['top']),'bottom':_tex(tex['top']),'side':_tex(tex['side'])}});_state(data,name,{'variants':{'':{'model':m()}}})
+  elif kind=='sky':
+   # Its own light and no shade: the sides, the top and the corners between them are one color.
+   own={'block_light':15,'sky_light':15,'ambient_occlusion':False}
+   _model(data,name,{'parent':'minecraft:block/block','ambientocclusion':False,'textures':{'particle':_tex(tex['all']),'all':_tex(tex['all'])},
+    'elements':[{'from':[0,0,0],'to':[16,16,16],'shade':False,'neoforge_data':own,'faces':{side:{'texture':'#all','cullface':side} for side in ('down','up','north','south','west','east')}}]})
+   _state(data,name,{'variants':{'':{'model':m()}}})
+  elif kind=='lined':
+   # Boards outside, paper on the side it faces. The ends of a wall show boards.
+   for look,picture,_ in _every(tex['out']):
+    _model(data,name+look,{'parent':'minecraft:block/cube','textures':{'particle':_tex(picture),**{side:_tex(picture) for side in ('down','up','south','west','east')},'north':_tex(tex['in'])}})
+   _state(data,name,{'variants':{f'facing={face}':[{'model':m(look),**({'y':y} if y else {}),'weight':often} for look,_,often in _every(tex['out'])] for face,y in (('north',0),('east',90),('south',180),('west',270))}})
+  elif kind=='roof':
+   # A slab with shakes above and boards below, whose looks go by the boards: they are what is seen. A mark on the shakes comes with plain boards.
+   above,below=_every(tex['top']),_every(tex['bottom'])
+   pairs=[(above[0][1],picture,often) for _,picture,often in below]+[(picture,below[i%2][1],often) for i,(_,picture,often) in enumerate(above) if i]
+   for i,(up,down,_) in enumerate(pairs):
+    three={'top':_tex(up),'bottom':_tex(down),'side':_tex(tex['side'])};look=f'_{i}' if i else ''
+    _model(data,name+look,{'parent':'minecraft:block/slab','textures':three});_model(data,name+'_top'+look,{'parent':'minecraft:block/slab_top','textures':three})
+    _model(data,name+'_double'+look,{'parent':'minecraft:block/cube_bottom_top','textures':three})
+   _state(data,name,{'variants':{f'type={kind_}':[{'model':m(half+(f'_{i}' if i else '')),'weight':often} for i,(_,_,often) in enumerate(pairs)] for kind_,half in (('bottom',''),('double','_double'),('top','_top'))}})
   elif kind=='pillar':
    _model(data,name,{'parent':'minecraft:block/cube_column','textures':{'end':_tex(tex['end']),'side':_tex(tex['side'])}})
    _model(data,name+'_horizontal',{'parent':'minecraft:block/cube_column_horizontal','textures':{'end':_tex(tex['end']),'side':_tex(tex['side'])}})

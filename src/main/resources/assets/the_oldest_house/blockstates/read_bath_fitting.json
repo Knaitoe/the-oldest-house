@@ -1,0 +1,349 @@
+{
+  "variants": {
+    "facing=north,kind=rod_drawn": {
+      "model": "the_oldest_house:block/read_bath/rod_drawn"
+    },
+    "facing=east,kind=rod_drawn": {
+      "model": "the_oldest_house:block/read_bath/rod_drawn",
+      "y": 90
+    },
+    "facing=south,kind=rod_drawn": {
+      "model": "the_oldest_house:block/read_bath/rod_drawn",
+      "y": 180
+    },
+    "facing=west,kind=rod_drawn": {
+      "model": "the_oldest_house:block/read_bath/rod_drawn",
+      "y": 270
+    },
+    "facing=north,kind=rod": {
+      "model": "the_oldest_house:block/read_bath/rod"
+    },
+    "facing=east,kind=rod": {
+      "model": "the_oldest_house:block/read_bath/rod",
+      "y": 90
+    },
+    "facing=south,kind=rod": {
+      "model": "the_oldest_house:block/read_bath/rod",
+      "y": 180
+    },
+    "facing=west,kind=rod": {
+      "model": "the_oldest_house:block/read_bath/rod",
+      "y": 270
+    },
+    "facing=north,kind=curtain": {
+      "model": "the_oldest_house:block/read_bath/curtain"
+    },
+    "facing=east,kind=curtain": {
+      "model": "the_oldest_house:block/read_bath/curtain",
+      "y": 90
+    },
+    "facing=south,kind=curtain": {
+      "model": "the_oldest_house:block/read_bath/curtain",
+      "y": 180
+    },
+    "facing=west,kind=curtain": {
+      "model": "the_oldest_house:block/read_bath/curtain",
+      "y": 270
+    },
+    "facing=north,kind=curtain_hem": {
+      "model": "the_oldest_house:block/read_bath/curtain_hem"
+    },
+    "facing=east,kind=curtain_hem": {
+      "model": "the_oldest_house:block/read_bath/curtain_hem",
+      "y": 90
+    },
+    "facing=south,kind=curtain_hem": {
+      "model": "the_oldest_house:block/read_bath/curtain_hem",
+      "y": 180
+    },
+    "facing=west,kind=curtain_hem": {
+      "model": "the_oldest_house:block/read_bath/curtain_hem",
+      "y": 270
+    },
+    "facing=north,kind=riser": {
+      "model": "the_oldest_house:block/read_bath/riser"
+    },
+    "facing=east,kind=riser": {
+      "model": "the_oldest_house:block/read_bath/riser",
+      "y": 90
+    },
+    "facing=south,kind=riser": {
+      "model": "the_oldest_house:block/read_bath/riser",
+      "y": 180
+    },
+    "facing=west,kind=riser": {
+      "model": "the_oldest_house:block/read_bath/riser",
+      "y": 270
+    },
+    "facing=north,kind=shower": {
+      "model": "the_oldest_house:block/read_bath/shower"
+    },
+    "facing=east,kind=shower": {
+      "model": "the_oldest_house:block/read_bath/shower",
+      "y": 90
+    },
+    "facing=south,kind=shower": {
+      "model": "the_oldest_house:block/read_bath/shower",
+      "y": 180
+    },
+    "facing=west,kind=shower": {
+      "model": "the_oldest_house:block/read_bath/shower",
+      "y": 270
+    },
+    "facing=north,kind=press_low": {
+      "model": "the_oldest_house:block/read_bath/press_low"
+    },
+    "facing=east,kind=press_low": {
+      "model": "the_oldest_house:block/read_bath/press_low",
+      "y": 90
+    },
+    "facing=south,kind=press_low": {
+      "model": "the_oldest_house:block/read_bath/press_low",
+      "y": 180
+    },
+    "facing=west,kind=press_low": {
+      "model": "the_oldest_house:block/read_bath/press_low",
+      "y": 270
+    },
+    "facing=north,kind=press_high": {
+      "model": "the_oldest_house:block/read_bath/press_high"
+    },
+    "facing=east,kind=press_high": {
+      "model": "the_oldest_house:block/read_bath/press_high",
+      "y": 90
+    },
+    "facing=south,kind=press_high": {
+      "model": "the_oldest_house:block/read_bath/press_high",
+      "y": 180
+    },
+    "facing=west,kind=press_high": {
+      "model": "the_oldest_house:block/read_bath/press_high",
+      "y": 270
+    },
+    "facing=north,kind=hamper": {
+      "model": "the_oldest_house:block/read_bath/hamper"
+    },
+    "facing=east,kind=hamper": {
+      "model": "the_oldest_house:block/read_bath/hamper",
+      "y": 90
+    },
+    "facing=south,kind=hamper": {
+      "model": "the_oldest_house:block/read_bath/hamper",
+      "y": 180
+    },
+    "facing=west,kind=hamper": {
+      "model": "the_oldest_house:block/read_bath/hamper",
+      "y": 270
+    },
+    "facing=north,kind=towel_stool": {
+      "model": "the_oldest_house:block/read_bath/towel_stool"
+    },
+    "facing=east,kind=towel_stool": {
+      "model": "the_oldest_house:block/read_bath/towel_stool",
+      "y": 90
+    },
+    "facing=south,kind=towel_stool": {
+      "model": "the_oldest_house:block/read_bath/towel_stool",
+      "y": 180
+    },
+    "facing=west,kind=towel_stool": {
+      "model": "the_oldest_house:block/read_bath/towel_stool",
+      "y": 270
+    },
+    "facing=north,kind=scale": {
+      "model": "the_oldest_house:block/read_bath/scale"
+    },
+    "facing=east,kind=scale": {
+      "model": "the_oldest_house:block/read_bath/scale",
+      "y": 90
+    },
+    "facing=south,kind=scale": {
+      "model": "the_oldest_house:block/read_bath/scale",
+      "y": 180
+    },
+    "facing=west,kind=scale": {
+      "model": "the_oldest_house:block/read_bath/scale",
+      "y": 270
+    },
+    "facing=north,kind=robe_low": {
+      "model": "the_oldest_house:block/read_bath/robe_low"
+    },
+    "facing=east,kind=robe_low": {
+      "model": "the_oldest_house:block/read_bath/robe_low",
+      "y": 90
+    },
+    "facing=south,kind=robe_low": {
+      "model": "the_oldest_house:block/read_bath/robe_low",
+      "y": 180
+    },
+    "facing=west,kind=robe_low": {
+      "model": "the_oldest_house:block/read_bath/robe_low",
+      "y": 270
+    },
+    "facing=north,kind=robe_high": {
+      "model": "the_oldest_house:block/read_bath/robe_high"
+    },
+    "facing=east,kind=robe_high": {
+      "model": "the_oldest_house:block/read_bath/robe_high",
+      "y": 90
+    },
+    "facing=south,kind=robe_high": {
+      "model": "the_oldest_house:block/read_bath/robe_high",
+      "y": 180
+    },
+    "facing=west,kind=robe_high": {
+      "model": "the_oldest_house:block/read_bath/robe_high",
+      "y": 270
+    },
+    "facing=north,kind=fern": {
+      "model": "the_oldest_house:block/read_bath/fern"
+    },
+    "facing=east,kind=fern": {
+      "model": "the_oldest_house:block/read_bath/fern",
+      "y": 90
+    },
+    "facing=south,kind=fern": {
+      "model": "the_oldest_house:block/read_bath/fern",
+      "y": 180
+    },
+    "facing=west,kind=fern": {
+      "model": "the_oldest_house:block/read_bath/fern",
+      "y": 270
+    },
+    "facing=north,kind=shelf": {
+      "model": "the_oldest_house:block/read_bath/shelf"
+    },
+    "facing=east,kind=shelf": {
+      "model": "the_oldest_house:block/read_bath/shelf",
+      "y": 90
+    },
+    "facing=south,kind=shelf": {
+      "model": "the_oldest_house:block/read_bath/shelf",
+      "y": 180
+    },
+    "facing=west,kind=shelf": {
+      "model": "the_oldest_house:block/read_bath/shelf",
+      "y": 270
+    },
+    "facing=north,kind=paper_roll": {
+      "model": "the_oldest_house:block/read_bath/paper_roll"
+    },
+    "facing=east,kind=paper_roll": {
+      "model": "the_oldest_house:block/read_bath/paper_roll",
+      "y": 90
+    },
+    "facing=south,kind=paper_roll": {
+      "model": "the_oldest_house:block/read_bath/paper_roll",
+      "y": 180
+    },
+    "facing=west,kind=paper_roll": {
+      "model": "the_oldest_house:block/read_bath/paper_roll",
+      "y": 270
+    },
+    "facing=north,kind=basket": {
+      "model": "the_oldest_house:block/read_bath/basket"
+    },
+    "facing=east,kind=basket": {
+      "model": "the_oldest_house:block/read_bath/basket",
+      "y": 90
+    },
+    "facing=south,kind=basket": {
+      "model": "the_oldest_house:block/read_bath/basket",
+      "y": 180
+    },
+    "facing=west,kind=basket": {
+      "model": "the_oldest_house:block/read_bath/basket",
+      "y": 270
+    },
+    "facing=north,kind=rug_nw": {
+      "model": "the_oldest_house:block/read_bath/rug_nw"
+    },
+    "facing=east,kind=rug_nw": {
+      "model": "the_oldest_house:block/read_bath/rug_nw",
+      "y": 90
+    },
+    "facing=south,kind=rug_nw": {
+      "model": "the_oldest_house:block/read_bath/rug_nw",
+      "y": 180
+    },
+    "facing=west,kind=rug_nw": {
+      "model": "the_oldest_house:block/read_bath/rug_nw",
+      "y": 270
+    },
+    "facing=north,kind=rug_n": {
+      "model": "the_oldest_house:block/read_bath/rug_n"
+    },
+    "facing=east,kind=rug_n": {
+      "model": "the_oldest_house:block/read_bath/rug_n",
+      "y": 90
+    },
+    "facing=south,kind=rug_n": {
+      "model": "the_oldest_house:block/read_bath/rug_n",
+      "y": 180
+    },
+    "facing=west,kind=rug_n": {
+      "model": "the_oldest_house:block/read_bath/rug_n",
+      "y": 270
+    },
+    "facing=north,kind=rug_ne": {
+      "model": "the_oldest_house:block/read_bath/rug_ne"
+    },
+    "facing=east,kind=rug_ne": {
+      "model": "the_oldest_house:block/read_bath/rug_ne",
+      "y": 90
+    },
+    "facing=south,kind=rug_ne": {
+      "model": "the_oldest_house:block/read_bath/rug_ne",
+      "y": 180
+    },
+    "facing=west,kind=rug_ne": {
+      "model": "the_oldest_house:block/read_bath/rug_ne",
+      "y": 270
+    },
+    "facing=north,kind=rug_sw": {
+      "model": "the_oldest_house:block/read_bath/rug_sw"
+    },
+    "facing=east,kind=rug_sw": {
+      "model": "the_oldest_house:block/read_bath/rug_sw",
+      "y": 90
+    },
+    "facing=south,kind=rug_sw": {
+      "model": "the_oldest_house:block/read_bath/rug_sw",
+      "y": 180
+    },
+    "facing=west,kind=rug_sw": {
+      "model": "the_oldest_house:block/read_bath/rug_sw",
+      "y": 270
+    },
+    "facing=north,kind=rug_s": {
+      "model": "the_oldest_house:block/read_bath/rug_s"
+    },
+    "facing=east,kind=rug_s": {
+      "model": "the_oldest_house:block/read_bath/rug_s",
+      "y": 90
+    },
+    "facing=south,kind=rug_s": {
+      "model": "the_oldest_house:block/read_bath/rug_s",
+      "y": 180
+    },
+    "facing=west,kind=rug_s": {
+      "model": "the_oldest_house:block/read_bath/rug_s",
+      "y": 270
+    },
+    "facing=north,kind=rug_se": {
+      "model": "the_oldest_house:block/read_bath/rug_se"
+    },
+    "facing=east,kind=rug_se": {
+      "model": "the_oldest_house:block/read_bath/rug_se",
+      "y": 90
+    },
+    "facing=south,kind=rug_se": {
+      "model": "the_oldest_house:block/read_bath/rug_se",
+      "y": 180
+    },
+    "facing=west,kind=rug_se": {
+      "model": "the_oldest_house:block/read_bath/rug_se",
+      "y": 270
+    }
+  }
+}

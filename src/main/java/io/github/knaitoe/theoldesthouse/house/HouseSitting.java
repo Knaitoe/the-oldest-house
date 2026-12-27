@@ -46,6 +46,8 @@ public final class HouseSitting {
                 || io.github.knaitoe.theoldesthouse.labyrinth.DeadAirBlock.seat(state)
                 // 0.4.828: Camp Wanaki's benches and sawn logs.
                 || io.github.knaitoe.theoldesthouse.labyrinth.CampFittingBlock.seat(state)
+                // 0.4.842: the benches at the long tables in the quiet boat shelter.
+                || io.github.knaitoe.theoldesthouse.labyrinth.HouseReadDeckBlock.seat(state)
                 // 0.4.830: the folding chairs before the set in the film shop's back room.
                 || io.github.knaitoe.theoldesthouse.labyrinth.WorkPrintBlock.seat(state)
                 // 0.4.792: the night coach's seats in Until Evening.
@@ -117,6 +119,7 @@ public final class HouseSitting {
         if(io.github.knaitoe.theoldesthouse.labyrinth.UncannyFurnitureBlock.isSeat(state))height=state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.UncannyFurnitureBlock.KIND).seatHeight()/16.;
         if(io.github.knaitoe.theoldesthouse.labyrinth.DeadAirBlock.seat(state)||io.github.knaitoe.theoldesthouse.labyrinth.CampFittingBlock.seat(state))height=9/16.;
         if(io.github.knaitoe.theoldesthouse.labyrinth.CampFittingBlock.is(state,io.github.knaitoe.theoldesthouse.labyrinth.CampFittingBlock.Kind.CHAIR))height=io.github.knaitoe.theoldesthouse.labyrinth.CampFittingBlock.CHAIR_SEAT;
+        if(io.github.knaitoe.theoldesthouse.labyrinth.HouseReadDeckBlock.seat(state))height=io.github.knaitoe.theoldesthouse.labyrinth.HouseReadDeckBlock.SEAT;
         if(io.github.knaitoe.theoldesthouse.labyrinth.WorkPrintBlock.seat(state))height=io.github.knaitoe.theoldesthouse.labyrinth.WorkPrintBlock.SEAT;
         seat.moveTo(pos.getX() + 0.5, pos.getY() + height, pos.getZ() + 0.5);
         // 0.4.172: the porch swing seats the reader in the middle of its plank and swings them.
@@ -149,6 +152,7 @@ public final class HouseSitting {
         if(readChair(state)){float yaw=state.getValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING).toYRot();player.setYRot(yaw);player.setYHeadRot(yaw);}
         if(io.github.knaitoe.theoldesthouse.labyrinth.PellThing.seat(state)){float yaw=state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.PellThing.FACING).toYRot();player.setYRot(yaw);player.setYHeadRot(yaw);}
         if(io.github.knaitoe.theoldesthouse.labyrinth.LongerBlock.seat(state)){float yaw=state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.LongerBlock.FACING).toYRot();player.setYRot(yaw);player.setYHeadRot(yaw);io.github.knaitoe.theoldesthouse.labyrinth.Longer.sat(player,state);}
+        if(io.github.knaitoe.theoldesthouse.labyrinth.HouseReadDeckBlock.seat(state)){float yaw=state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.HouseReadDeckBlock.FACING).toYRot();player.setYRot(yaw);player.setYHeadRot(yaw);}
         if(io.github.knaitoe.theoldesthouse.labyrinth.WorkPrintBlock.seat(state)){float yaw=state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.WorkPrintBlock.FACING).toYRot();player.setYRot(yaw);player.setYHeadRot(yaw);}
         if(coach){float yaw=state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.LowryBlock.FACING).toYRot();player.setYRot(yaw);player.setYHeadRot(yaw);}
         if(io.github.knaitoe.theoldesthouse.labyrinth.LodgingThing.seat(state)){float yaw=state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.LodgingThing.FACING).toYRot();player.setYRot(yaw);player.setYHeadRot(yaw);}

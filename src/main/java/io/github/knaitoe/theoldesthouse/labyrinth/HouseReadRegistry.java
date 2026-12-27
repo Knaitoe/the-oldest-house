@@ -51,6 +51,14 @@ public final class HouseReadRegistry {
     public static final DeferredBlock<DoorBlock> PANEL_DOOR=BLOCKS.register("read_panel_door",()->new DoorBlock(BlockSetType.OAK,wood().noOcclusion()){}),OFFICE_DOOR=BLOCKS.register("read_office_door",()->new DoorBlock(BlockSetType.OAK,wood().noOcclusion()){}),
         BOATHOUSE_DOOR=BLOCKS.register("read_boathouse_door",()->new DoorBlock(BlockSetType.SPRUCE,wood().noOcclusion()){});
     public static final DeferredBlock<ChainBlock> ROPE=BLOCKS.register("read_rope",()->new ChainBlock(wood().noOcclusion().sound(net.minecraft.world.level.block.SoundType.WOOL)){});
+    /** 0.4.842: what stands and hangs in the bathroom and in the boat shelter, the shelter's wet boards and roof, the bathroom's floor, and the porch's house wall, papered inside. */
+    public static final DeferredBlock<HouseReadBathBlock> BATH=BLOCKS.registerBlock("read_bath_fitting",HouseReadBathBlock::new,wood().noOcclusion());
+    public static final DeferredBlock<HouseReadDeckBlock> DECK=BLOCKS.registerBlock("read_deck_fitting",HouseReadDeckBlock::new,wood().noOcclusion().lightLevel(HouseReadDeckBlock::light));
+    public static final DeferredBlock<Block> WET_PAVILION=cube("read_pavilion_wet"),BATH_TILE=cube("read_bath_tile");
+    public static final DeferredBlock<SlabBlock> ROOF_SLAB=BLOCKS.registerBlock("read_roof_slab",SlabBlock::new,wood());
+    public static final DeferredBlock<LinedWallBlock> LINED=BLOCKS.registerBlock("read_lined",LinedWallBlock::new,wood());
+    public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<HouseReadBathBlock>> BATH_TYPE=CODECS.register("read_bath_fitting",()->HouseReadBathBlock.CODEC);
+    public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<HouseReadDeckBlock>> DECK_TYPE=CODECS.register("read_deck_fitting",()->HouseReadDeckBlock.CODEC);
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<HouseReadPropBlock>> FITTING_TYPE=CODECS.register("read_fitting",()->HouseReadPropBlock.CODEC);
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<HouseReadRug>> RUG_TYPE=CODECS.register("read_kitchen_rug",()->HouseReadRug.CODEC);
     public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<HouseReadPropBlock.Fitting>> FITTING_ENTITY=BES.register("read_fitting",()->BlockEntityType.Builder.of(HouseReadPropBlock.Fitting::new,FITTING.get()).build(null));

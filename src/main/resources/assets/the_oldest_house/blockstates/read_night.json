@@ -1,21 +1,7 @@
 {
   "variants": {
-    "": [
-      {
-        "model": "the_oldest_house:block/read_night"
-      },
-      {
-        "model": "the_oldest_house:block/read_night",
-        "y": 90
-      },
-      {
-        "model": "the_oldest_house:block/read_night",
-        "y": 180
-      },
-      {
-        "model": "the_oldest_house:block/read_night",
-        "y": 270
-      }
-    ]
+    "": {
+      "model": "the_oldest_house:block/read_night"
+    }
   }
 }

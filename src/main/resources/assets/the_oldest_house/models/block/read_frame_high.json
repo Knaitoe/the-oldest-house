@@ -1,0 +1,133 @@
+{
+  "ambientocclusion": true,
+  "textures": {
+    "swing_paint": "the_oldest_house:block/house_read/swing_paint",
+    "particle": "the_oldest_house:block/house_read/oak"
+  },
+  "elements": [
+    {
+      "from": [
+        6.5,
+        -0.7,
+        15.6127
+      ],
+      "to": [
+        9.5,
+        16.7,
+        18.6127
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          17.1127
+        ],
+        "axis": "x",
+        "angle": -22.5
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            0,
+            11,
+            16
+          ],
+          "texture": "#swing_paint"
+        },
+        "south": {
+          "uv": [
+            12,
+            0,
+            15,
+            16
+          ],
+          "texture": "#swing_paint"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            3,
+            16
+          ],
+          "texture": "#swing_paint"
+        },
+        "east": {
+          "uv": [
+            4,
+            0,
+            7,
+            16
+          ],
+          "texture": "#swing_paint"
+        }
+      },
+      "neoforge_data": {
+        "ambient_occlusion": false
+      }
+    },
+    {
+      "from": [
+        6.55,
+        -0.7,
+        -2.6127
+      ],
+      "to": [
+        9.45,
+        16.7,
+        0.3873
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          -1.1127
+        ],
+        "axis": "x",
+        "angle": 22.5
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            0,
+            11,
+            16
+          ],
+          "texture": "#swing_paint"
+        },
+        "south": {
+          "uv": [
+            12,
+            0,
+            15,
+            16
+          ],
+          "texture": "#swing_paint"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            3,
+            16
+          ],
+          "texture": "#swing_paint"
+        },
+        "east": {
+          "uv": [
+            4,
+            0,
+            7,
+            16
+          ],
+          "texture": "#swing_paint"
+        }
+      },
+      "neoforge_data": {
+        "ambient_occlusion": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "ambientocclusion": true,
+  "textures": {
+    "swing_bar": "the_oldest_house:block/house_read/swing_bar",
+    "particle": "the_oldest_house:block/house_read/oak"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        8,
+        -7
+      ],
+      "to": [
+        9,
+        10,
+        8
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            0,
+            0,
+            15,
+            2
+          ],
+          "texture": "#swing_bar"
+        },
+        "east": {
+          "uv": [
+            0,
+            4,
+            15,
+            6
+          ],
+          "texture": "#swing_bar"
+        },
+        "up": {
+          "uv": [
+            0,
+            8,
+            15,
+            10
+          ],
+          "texture": "#swing_bar",
+          "rotation": 90
+        },
+        "down": {
+          "uv": [
+            0,
+            12,
+            15,
+            14
+          ],
+          "texture": "#swing_bar",
+          "rotation": 90
+        }
+      },
+      "neoforge_data": {
+        "ambient_occlusion": false
+      }
+    },
+    {
+      "from": [
+        7,
+        8,
+        8
+      ],
+      "to": [
+        9,
+        10,
+        23
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            0,
+            0,
+            15,
+            2
+          ],
+          "texture": "#swing_bar"
+        },
+        "east": {
+          "uv": [
+            0,
+            4,
+            15,
+            6
+          ],
+          "texture": "#swing_bar"
+        },
+        "up": {
+          "uv": [
+            0,
+            8,
+            15,
+            10
+          ],
+          "texture": "#swing_bar",
+          "rotation": 90
+        },
+        "down": {
+          "uv": [
+            0,
+            12,
+            15,
+            14
+          ],
+          "texture": "#swing_bar",
+          "rotation": 90
+        }
+      },
+      "neoforge_data": {
+        "ambient_occlusion": false
+      }
+    }
+  ]
+}

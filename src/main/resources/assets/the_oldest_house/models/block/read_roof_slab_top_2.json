@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "top": "the_oldest_house:block/house_read/shake",
+    "bottom": "the_oldest_house:block/house_read/roof_boards_2",
+    "side": "the_oldest_house:block/house_read/roof_edge"
+  }
+}

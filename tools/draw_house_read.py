@@ -17,17 +17,19 @@ SIDES=['up','down','north','south','east','west']
 # These are drawn to be seen whole on one face (a coat's front, a page, a dial, a screen) and stay whole on a face at least this wide
 # and this high; the thin sides of such a piece take their share like any other.
 WHOLE={**{n+'_front':(6,5) for n in ['wool','trench','barn','ringmaster','pea_coat','chore_coat','swing_coat','collared_coat','rain_mac','patched_jacket','duffel','long_cardigan','tee_jeans','vanity','radio']},
- **{n:(6,4) for n in ['long_cardigan_lower','calendar','calendar_written','postcard','postcard_written','songstrips','songstrips_written','clockface','radar','forecast','notice','snow','screen_off','newsprint','magazine_cover','placard','radio_front_off',
+ **{n:(6,4) for n in ['long_cardigan_lower','calendar','calendar_written','postcard','postcard_written','clockface','radar','forecast','notice','snow','screen_off','newsprint','magazine_cover','placard','radio_front_off',
   'tin_lid_left','tin_lid_left_written','tin_lid_right','china','china_eaten','bowl_top','hall_card','food']},'outlet':(4,4),'lamp_glass':(4,4),'hall_coat':(8,8),'plimsolls_written':(9,2)}
 # The corner a face is cut from, across and down (None: where it lies), so that a small part meets the band, the bulb or the lacing
 # drawn for it and not the end of a line drawn for a larger face.
-CORNER={'glass':(4,2),'denim':(2,None),'rose':(3,4),'sage':(3,4),'bulb':(0,0),'slip':(0,0),'towel_blue':(None,7),'fridge_front':(0,0),'lampshade':(None,10),'butter':(5,5),'milk':(1,1),'milk_top':(3,3),'bowl':(None,0),
+CORNER={'string_bulb':(0,0),'glass':(4,2),'denim':(2,None),'rose':(3,4),'sage':(3,4),'bulb':(0,0),'slip':(0,0),'towel_blue':(None,7),'fridge_front':(0,0),'lampshade':(None,10),'butter':(5,5),'milk':(1,1),'milk_top':(3,3),'bowl':(None,0),
  'hall_coat':(1,4),'hall_tag':(3,6),'hall_rubber':(6,6),'hall_glass':(0,3),'hall_glass_off':(0,3),'peep_lit':(7,7)}
 # Pictures drawn in lines: the way the lines are stacked (0 across the picture, 1 down it), and where a part no wider than the last
 # number is cut, clear of a seam or a band. The lines run along a face's longer side, as boards and rails do.
 LINES={'oak':(0,(4,9),3),'tin':(1,(9,),6),'chrome':(1,(3,),15)}
 # Pictures with a lit edge drawn one pixel in from their border: a face begins on that edge, and a sliver is cut from the plain middle.
 EDGED=('rubber','porcelain','amber','label')
+# The glass, the bulbs and the shades of the rooms' lamps.
+GLOWS=('#bulb','#string_bulb','#lamp_glass','#lampshade','#panel_light')
 def _share(a,b,side,t):
  """The piece of picture t (a name, or a name with the corner to cut from, or with a whole uv) that one side of a cuboid shows."""
  name,at=(t[0],t[1:]) if isinstance(t,tuple) else (t,CORNER.get(t));face={'texture':'#'+name}
@@ -141,7 +143,23 @@ def outputs():
  textures={n:'the_oldest_house:block/house_read/'+n for n in tiles}
  RAIL,ROPE='the_oldest_house:block/house_read/rail','the_oldest_house:block/house_read/rope'
  def model(name,elements,layer=None,extra=None):
-  data={'ambientocclusion':True,'textures':dict(textures,**(extra or {}),particle=textures.get(name,textures['oak'])),'elements':elements}
+  # 0.4.842: what gives the light is seen lit, whatever falls on it. A lamp's bulb and its shade had been as dim as the wall behind them.
+  if not name.endswith('_turned'):
+   for e in elements:
+    if e['faces'] and all(f['texture'] in GLOWS for f in e['faces'].values()):
+     e['neoforge_data']={'block_light':15,'sky_light':15}
+     if not any('shade' in f['texture'] for f in e['faces'].values()):e['shade']=False
+    else:
+     for f in e['faces'].values():
+      if f['texture'] in GLOWS:f['neoforge_data']={'block_light':15,'sky_light':15,'ambient_occlusion':False}
+     if any(f['texture'] in GLOWS for f in e['faces'].values()):e['shade']=False
+  # And what reaches well past its own block is lit alike all over. The game reckons the shade of a corner from the four blocks round it, and past those it only
+  # goes on with the sum: a mat two blocks wide lay there black at one end.
+  if any(min(e['from'])<-2.5 or max(e['to'])>18.5 for e in elements):
+   for e in elements:e['neoforge_data']=dict(e.get('neoforge_data',{}),ambient_occlusion=False)
+  # Only the pictures it shows: every model had named all of them.
+  shown={f['texture'][1:] for e in elements for f in e['faces'].values()};named=dict(textures,**(extra or {}))
+  data={'ambientocclusion':True,'textures':dict({k:v for k,v in named.items() if k in shown},particle=textures.get(name,textures['oak'])),'elements':elements}
   if layer:data['render_type']='minecraft:'+layer
   out['models/block/read_'+name+'.json']=(flicker.dumps(data,indent=2)+'\n').encode()
  parts=['wool','trench','barn','wool_boots','trench_boots','barn_boots','towel','mirror','mirror_top','umbrella','radiator','curtain','rail','swing','mailbox','plate','covered_mirror']
@@ -213,9 +231,10 @@ def outputs():
     mb([11,14.4,3.2],[11.3,16.6,6],'mailbox',east=[13,0,16,2.2],west=[13,0,16,2.2],north=[13,0,13.3,2.2],south=[13,0,13.3,2.2],up=[13,0,16,.3],down=[13,2,16,2.3]),
    ],layer='cutout',extra={k:'the_oldest_house:block/house_read/'+k for k in own})
   else:model(n,[cube([3,0,3],[13,.6,13],'cream'),cube([4,.65,4],[12,.9,12],'food')])
- more_models(out,model,cube);rooms160.models(model,cube,faced);kitchen.models(model,cube,faced);wardrobe.models(model,cube,faced);porch.models(model,cube,faced);hall.models(model,cube,faced)
+ more_models(out,model,cube,faced);rooms160.models(model,cube,faced);kitchen.models(model,cube,faced);wardrobe.models(model,cube,faced);porch.models(model,cube,faced);hall.models(model,cube,faced)
  parts+=EXTRA_PARTS+rooms160.PARTS+kitchen.PARTS+wardrobe.PARTS+porch.PARTS+hall.PARTS
  out['textures/block/house_read/radar.png.mcmeta']=(flicker.dumps({'animation':{'frametime':8}},indent=2)+'\n').encode()
+ out['textures/block/house_read/juke_tube.png.mcmeta']=(flicker.dumps({'animation':{'frametime':3,'width':32,'height':32}},indent=2)+'\n').encode()
  out['textures/block/house_read/snow.png.mcmeta']=(flicker.dumps({'animation':{'frametime':2}},indent=2)+'\n').encode()
  hall.extra(out,flicker.dumps)
  variants={}
@@ -272,6 +291,8 @@ def outputs():
  for name,im in materials.textures().items():
   buf=io.BytesIO();im.save(buf,format='PNG');out['textures/block/house_read/'+name+'.png']=buf.getvalue()
  materials.blocks(out)
+ # 0.4.842: what falls on the boat shelter's lake.
+ for name,im in (('lake_rain',materials.rain()),('lake_rings',materials.rings())):buf=io.BytesIO();im.save(buf,format='PNG');out['textures/environment/'+name+'.png']=buf.getvalue()
  kitchen.write(out,textures)
  # 0.4.159: the House's version of a reader wears these over their own skin, only in glass and copies.
  # 0.4.223 (owner: "weird glasses overlay?"): the near-black frames covered the pupils and read as a band across the eyes. Thin
@@ -309,7 +330,13 @@ def audit_models(out):
       if all(min(left['to'][a],right['to'][a])-max(left['from'][a],right['from'][a])>1e-8 for a in others):raise AssertionError(f'Overlapping coplanar exterior faces: {path}, axis {axis}, {side}')
 def geometry(out):
  parts=['wool','trench','barn','wool_boots','trench_boots','barn_boots','towel','mirror','mirror_top','umbrella','radiator','curtain','rail','swing','mailbox','plate','covered_mirror']+EXTRA_PARTS+rooms160.PARTS+kitchen.PARTS+wardrobe.PARTS+porch.PARTS+hall.PARTS
- def array(elements):return 'new double[][]{'+','.join('{'+','.join(str(v) for v in e['from']+e['to'])+'}' for e in elements)+'}'
+ def held(e):
+  # A pipe that leans (0.4.842, the swing's frame) takes up the space it is seen in, as far as its cell goes up and down.
+  turn=e.get('rotation')
+  if not turn or turn['axis']!='x':return e['from']+e['to']
+  a,(_,oy,oz)=math.radians(turn['angle']),turn['origin'];at=[((y-oy)*math.cos(a)-(z-oz)*math.sin(a)+oy,(y-oy)*math.sin(a)+(z-oz)*math.cos(a)+oz) for y in (e['from'][1],e['to'][1]) for z in (e['from'][2],e['to'][2])]
+  return [_pixels(v) for v in (e['from'][0],max(0,min(y for y,_ in at)),min(z for _,z in at),e['to'][0],min(16,max(y for y,_ in at)),max(z for _,z in at))]
+ def array(elements):return 'new double[][]{'+','.join('{'+','.join(str(v) for v in held(e))+'}' for e in elements)+'}'
  lines=['package io.github.knaitoe.theoldesthouse.labyrinth;','', '// Generated by tools/draw_house_read.py from the exact shipped model cuboids.', 'import java.util.EnumMap;', 'import net.minecraft.world.level.block.Block;', 'import net.minecraft.world.level.block.HorizontalDirectionalBlock;', 'import net.minecraft.world.level.block.state.BlockState;', 'import net.minecraft.world.phys.shapes.*;', 'import static io.github.knaitoe.theoldesthouse.labyrinth.HouseReadPropBlock.*;', '', 'public final class HouseReadGeometry {', '    private static final EnumMap<Part,VoxelShape[]> SHAPES=new EnumMap<>(Part.class);', '    static {']
  for name in parts:
   normal=json.loads(out['models/block/read_'+name+'.json'])['elements'];turned=json.loads(out.get('models/block/read_'+name+'_turned.json',out['models/block/read_'+name+'.json']))['elements'];lines.append('        add(Part.'+name.upper()+','+array(normal)+','+array(turned)+');')

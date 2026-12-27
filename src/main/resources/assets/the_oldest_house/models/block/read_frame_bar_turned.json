@@ -1,0 +1,128 @@
+{
+  "ambientocclusion": true,
+  "textures": {
+    "swing_bar": "the_oldest_house:block/house_read/swing_bar",
+    "swing_iron": "the_oldest_house:block/house_read/swing_iron",
+    "particle": "the_oldest_house:block/house_read/oak"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        6.5
+      ],
+      "to": [
+        16,
+        3,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            3
+          ],
+          "texture": "#swing_bar"
+        },
+        "south": {
+          "uv": [
+            0,
+            4,
+            16,
+            7
+          ],
+          "texture": "#swing_bar"
+        },
+        "up": {
+          "uv": [
+            0,
+            8,
+            16,
+            11
+          ],
+          "texture": "#swing_bar"
+        },
+        "down": {
+          "uv": [
+            0,
+            12,
+            16,
+            15
+          ],
+          "texture": "#swing_bar"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        -0.6,
+        6
+      ],
+      "to": [
+        10,
+        3.6,
+        10
+      ],
+      "faces": {
+        "up": {
+          "texture": "#swing_iron",
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#swing_iron",
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ]
+        },
+        "north": {
+          "texture": "#swing_iron",
+          "uv": [
+            6,
+            11,
+            10,
+            15.2
+          ]
+        },
+        "south": {
+          "texture": "#swing_iron",
+          "uv": [
+            6,
+            11,
+            10,
+            15.2
+          ]
+        },
+        "east": {
+          "texture": "#swing_iron",
+          "uv": [
+            6,
+            11,
+            10,
+            15.2
+          ]
+        },
+        "west": {
+          "texture": "#swing_iron",
+          "uv": [
+            6,
+            11,
+            10,
+            15.2
+          ]
+        }
+      }
+    }
+  ]
+}

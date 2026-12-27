@@ -1,0 +1,106 @@
+{
+  "variants": {
+    "type=bottom": [
+      {
+        "model": "the_oldest_house:block/read_roof_slab",
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/read_roof_slab_1",
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/read_roof_slab_2",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/read_roof_slab_3",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/read_roof_slab_4",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/read_roof_slab_5",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/read_roof_slab_6",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/read_roof_slab_7",
+        "weight": 1
+      }
+    ],
+    "type=double": [
+      {
+        "model": "the_oldest_house:block/read_roof_slab_double",
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/read_roof_slab_double_1",
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/read_roof_slab_double_2",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/read_roof_slab_double_3",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/read_roof_slab_double_4",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/read_roof_slab_double_5",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/read_roof_slab_double_6",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/read_roof_slab_double_7",
+        "weight": 1
+      }
+    ],
+    "type=top": [
+      {
+        "model": "the_oldest_house:block/read_roof_slab_top",
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/read_roof_slab_top_1",
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/read_roof_slab_top_2",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/read_roof_slab_top_3",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/read_roof_slab_top_4",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/read_roof_slab_top_5",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/read_roof_slab_top_6",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/read_roof_slab_top_7",
+        "weight": 1
+      }
+    ]
+  }
+}

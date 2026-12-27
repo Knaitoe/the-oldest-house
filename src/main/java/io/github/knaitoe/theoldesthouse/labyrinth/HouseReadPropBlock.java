@@ -40,7 +40,14 @@ public final class HouseReadPropBlock extends BaseEntityBlock {
         // 0.4.783: the old woman's apartment: newspapers stacked to the ceiling (lifted: four ways of stacking), the child's coat on its
         // low hook; the light under her door broken by her shape sitting against it; and the threshold of a doorway nobody goes through,
         // unseen, that stops a body.
-        NEWSPAPERS,CHILD_COAT,UNDER_SHADOW,THRESHOLD;
+        NEWSPAPERS,CHILD_COAT,UNDER_SHADOW,THRESHOLD,
+        // 0.4.842: the arch of the jukebox, over the block that has its song strips.
+        JUKEBOX_TOP,
+        // 0.4.842: what hangs on the walls of the porch's house.
+        PHOTOGRAPHS,SAMPLER,
+        // The frame of its swing, a cell of it to a part, from the ground up: a pipe on either side, looking the way its foot stands out, and the stay
+        // between them; the two together; the joint they meet in; and the bar.
+        FRAME_FOOT,FRAME_LOW,FRAME_STAY,FRAME_HIGH,FRAME_NECK,FRAME_END,FRAME_BAR;
         public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
     }
     public static final MapCodec<HouseReadPropBlock> CODEC=simpleCodec(HouseReadPropBlock::new);
@@ -62,7 +69,7 @@ public final class HouseReadPropBlock extends BaseEntityBlock {
         case THRESHOLD->Shapes.block();
         case TIN_LEFT,TIN_RIGHT,SHEET,RADIO,PLATE,TOWEL,PAPER,MAGAZINES,GLASSES,PHONE,ROUTINE_A,ROUTINE_B,ROUTINE_C,ROUTINE_D,ROUTINE_E,ROUTINE_F,ROUTINE_G,ROUTINE_H,LIGHT_SWITCH,POSTCARD,TAP,BELL,CALENDAR,STRING_LIGHT,BOTTLE,SIGN,WALL_CLOCK,OUTLET,BATH_MAT,RUNNER,VANITY_LIGHT,TOWEL_BAR,EMPTY_HANGER,SCARF_HOOK,PENDANT,PORCH_LIGHT,DECK_LANTERN,LAMP,
         // 0.4.766: the porch's small things stop nobody; the shoes stand on the top step, in the way up.
-        STRAP,SHOES,MILK,BOWL,SUPPER,BALL,
+        STRAP,SHOES,MILK,BOWL,SUPPER,BALL,PHOTOGRAPHS,SAMPLER,FRAME_FOOT,FRAME_LOW,FRAME_STAY,FRAME_HIGH,FRAME_NECK,FRAME_END,FRAME_BAR,
         // 0.4.782: nothing in the hall but its doors and walls stops a body.
         UNDER_LIGHT,UNDER_BLUE,UNDER_WATER,PEEPHOLE,CARVING,HALL_LAMP,INVITATION,COLLAR_TAG,RUBBER_BALL,CHILD_COAT,UNDER_SHADOW->Shapes.empty();default->getShape(s,l,p,c);};}
     @Override protected VoxelShape getOcclusionShape(BlockState s,BlockGetter l,BlockPos p){return Shapes.empty();}
@@ -72,7 +79,7 @@ public final class HouseReadPropBlock extends BaseEntityBlock {
         if(player instanceof ServerPlayer p){if(!HouseReadKitchen.use(p,at,s,hit)&&!HouseReadMoments.routineUse(p,at,s,hit))HouseReadSites.use(p,at,s.getValue(PART));}return InteractionResult.CONSUME;
     }
     /** How brightly a fitting lights its room; a switched-off lamp is TURNED. */
-    public static int light(BlockState s){if(s.getValue(TURNED)&&s.getValue(PART)!=Part.STRING_LIGHT)return 0;return switch(s.getValue(PART)){case STRING_LIGHT->10;case CEILING_PANEL->15;case VANITY_LIGHT,PENDANT->13;case PORCH_LIGHT,DECK_LANTERN->12;case LAMP->11;case HALL_LAMP->13;case UNDER_BLUE->5;case UNDER_LIGHT->7-2*s.getValue(LIFTED);default->0;};}
+    public static int light(BlockState s){if(s.getValue(TURNED)&&s.getValue(PART)!=Part.STRING_LIGHT)return 0;return switch(s.getValue(PART)){case STRING_LIGHT->12;case CEILING_PANEL->15;case VANITY_LIGHT,PENDANT->13;case PORCH_LIGHT->12;case DECK_LANTERN->14;case LAMP->11;case HALL_LAMP->13;case JUKEBOX,JUKEBOX_TOP->9;case UNDER_BLUE->5;case UNDER_LIGHT->7-2*s.getValue(LIFTED);default->0;};}
     /** 0.4.168: a fitting may carry what the client draws over its model: the crayons in the tin, or the colours on a drawing. */
     public static final class Fitting extends BlockEntity {
         private net.minecraft.nbt.CompoundTag read=new net.minecraft.nbt.CompoundTag();

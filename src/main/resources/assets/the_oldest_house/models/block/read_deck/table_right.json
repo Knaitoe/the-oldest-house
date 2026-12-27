@@ -1,0 +1,649 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "s": "the_oldest_house:block/read_deck/table",
+    "cedar_under": "the_oldest_house:block/read_deck/cedar_under",
+    "cedar_x": "the_oldest_house:block/read_deck/cedar_x",
+    "cedar_y": "the_oldest_house:block/read_deck/cedar_y",
+    "groove": "the_oldest_house:block/read_deck/groove",
+    "particle": "the_oldest_house:block/read_deck/table"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        11,
+        0.0
+      ],
+      "to": [
+        16,
+        13,
+        2.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.5,
+            12.5,
+            16.0,
+            13.5
+          ],
+          "texture": "#s"
+        },
+        "south": {
+          "uv": [
+            1,
+            3,
+            16,
+            5
+          ],
+          "texture": "#groove"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            13.5,
+            9.4,
+            14.5
+          ],
+          "texture": "#s"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            13.5,
+            9.4,
+            14.5
+          ],
+          "texture": "#s"
+        },
+        "up": {
+          "uv": [
+            0.5,
+            7.5,
+            8.0,
+            8.9
+          ],
+          "texture": "#s"
+        },
+        "down": {
+          "uv": [
+            1,
+            13.2,
+            16,
+            16.0
+          ],
+          "texture": "#cedar_under"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        11,
+        3.3
+      ],
+      "to": [
+        16,
+        13,
+        6.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            3,
+            16,
+            5
+          ],
+          "texture": "#groove"
+        },
+        "south": {
+          "uv": [
+            0,
+            3,
+            16,
+            5
+          ],
+          "texture": "#groove"
+        },
+        "east": {
+          "uv": [
+            9.5,
+            13.5,
+            10.9,
+            14.5
+          ],
+          "texture": "#s"
+        },
+        "west": {
+          "uv": [
+            9.5,
+            13.5,
+            10.9,
+            14.5
+          ],
+          "texture": "#s"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            9.0,
+            8.0,
+            10.4
+          ],
+          "texture": "#s"
+        },
+        "down": {
+          "uv": [
+            0,
+            9.9,
+            16,
+            12.7
+          ],
+          "texture": "#cedar_under"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        11,
+        6.6
+      ],
+      "to": [
+        16,
+        13,
+        9.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            3,
+            16,
+            5
+          ],
+          "texture": "#groove"
+        },
+        "south": {
+          "uv": [
+            0,
+            3,
+            16,
+            5
+          ],
+          "texture": "#groove"
+        },
+        "east": {
+          "uv": [
+            11.0,
+            13.5,
+            12.4,
+            14.5
+          ],
+          "texture": "#s"
+        },
+        "west": {
+          "uv": [
+            11.0,
+            13.5,
+            12.4,
+            14.5
+          ],
+          "texture": "#s"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            10.5,
+            8.0,
+            11.9
+          ],
+          "texture": "#s"
+        },
+        "down": {
+          "uv": [
+            0,
+            6.6,
+            16,
+            9.4
+          ],
+          "texture": "#cedar_under"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        11,
+        9.9
+      ],
+      "to": [
+        16,
+        13,
+        12.7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            3,
+            15,
+            5
+          ],
+          "texture": "#groove"
+        },
+        "south": {
+          "uv": [
+            1,
+            3,
+            16,
+            5
+          ],
+          "texture": "#groove"
+        },
+        "east": {
+          "uv": [
+            12.5,
+            13.5,
+            13.9,
+            14.5
+          ],
+          "texture": "#s"
+        },
+        "west": {
+          "uv": [
+            12.5,
+            13.5,
+            13.9,
+            14.5
+          ],
+          "texture": "#s"
+        },
+        "up": {
+          "uv": [
+            0.5,
+            12.0,
+            8.0,
+            13.4
+          ],
+          "texture": "#s"
+        },
+        "down": {
+          "uv": [
+            1,
+            3.3,
+            16,
+            6.1
+          ],
+          "texture": "#cedar_under"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        11,
+        13.2
+      ],
+      "to": [
+        16,
+        13,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            3,
+            16,
+            5
+          ],
+          "texture": "#groove"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            9.5,
+            16.0,
+            10.5
+          ],
+          "texture": "#s"
+        },
+        "east": {
+          "uv": [
+            14.0,
+            13.5,
+            15.4,
+            14.5
+          ],
+          "texture": "#s"
+        },
+        "west": {
+          "uv": [
+            14.0,
+            13.5,
+            15.4,
+            14.5
+          ],
+          "texture": "#s"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            13.5,
+            8.0,
+            14.9
+          ],
+          "texture": "#s"
+        },
+        "down": {
+          "uv": [
+            0,
+            0.0,
+            16,
+            2.8
+          ],
+          "texture": "#cedar_under"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        11.2,
+        0.4
+      ],
+      "to": [
+        16,
+        12.6,
+        15.6
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            2,
+            0.4,
+            16,
+            15.6
+          ],
+          "texture": "#groove"
+        },
+        "down": {
+          "uv": [
+            2,
+            0.4,
+            16,
+            15.6
+          ],
+          "texture": "#groove"
+        },
+        "west": {
+          "uv": [
+            0.4,
+            3.4,
+            15.6,
+            4.8
+          ],
+          "texture": "#groove"
+        }
+      }
+    },
+    {
+      "from": [
+        5.8,
+        9,
+        7
+      ],
+      "to": [
+        16,
+        11,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            5,
+            10.2,
+            7
+          ],
+          "texture": "#cedar_x"
+        },
+        "south": {
+          "uv": [
+            5.8,
+            5,
+            16.0,
+            7
+          ],
+          "texture": "#cedar_x"
+        },
+        "down": {
+          "uv": [
+            5.8,
+            7,
+            16.0,
+            9
+          ],
+          "texture": "#cedar_x"
+        }
+      }
+    },
+    {
+      "from": [
+        3.2,
+        9.4,
+        1
+      ],
+      "to": [
+        5.8,
+        11,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.2,
+            5,
+            12.8,
+            6.6
+          ],
+          "texture": "#cedar_x"
+        },
+        "south": {
+          "uv": [
+            3.2,
+            5,
+            5.8,
+            6.6
+          ],
+          "texture": "#cedar_x"
+        },
+        "east": {
+          "uv": [
+            1,
+            5,
+            15,
+            6.6
+          ],
+          "texture": "#cedar_x"
+        },
+        "west": {
+          "uv": [
+            1,
+            5,
+            15,
+            6.6
+          ],
+          "texture": "#cedar_x"
+        },
+        "down": {
+          "uv": [
+            3.2,
+            1,
+            5.8,
+            15
+          ],
+          "texture": "#cedar_y"
+        }
+      }
+    },
+    {
+      "from": [
+        3.0,
+        -1.8,
+        6.5
+      ],
+      "to": [
+        4.5,
+        13.8,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.5,
+            0.4,
+            13.0,
+            16.0
+          ],
+          "texture": "#cedar_y"
+        },
+        "south": {
+          "uv": [
+            3.0,
+            0.4,
+            4.5,
+            16.0
+          ],
+          "texture": "#cedar_y"
+        },
+        "east": {
+          "uv": [
+            6.5,
+            0.4,
+            9.5,
+            16.0
+          ],
+          "texture": "#cedar_y"
+        },
+        "west": {
+          "uv": [
+            6.5,
+            0.4,
+            9.5,
+            16.0
+          ],
+          "texture": "#cedar_y"
+        },
+        "up": {
+          "uv": [
+            3.0,
+            6.5,
+            4.5,
+            9.5
+          ],
+          "texture": "#cedar_y"
+        },
+        "down": {
+          "uv": [
+            3.0,
+            6.5,
+            4.5,
+            9.5
+          ],
+          "texture": "#cedar_y"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          5.5,
+          8
+        ],
+        "axis": "x",
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        4.5,
+        -1.8,
+        6.5
+      ],
+      "to": [
+        6.0,
+        13.8,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.0,
+            0.4,
+            11.5,
+            16.0
+          ],
+          "texture": "#cedar_y"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            0.4,
+            6.0,
+            16.0
+          ],
+          "texture": "#cedar_y"
+        },
+        "east": {
+          "uv": [
+            6.5,
+            0.4,
+            9.5,
+            16.0
+          ],
+          "texture": "#cedar_y"
+        },
+        "west": {
+          "uv": [
+            6.5,
+            0.4,
+            9.5,
+            16.0
+          ],
+          "texture": "#cedar_y"
+        },
+        "up": {
+          "uv": [
+            4.5,
+            6.5,
+            6.0,
+            9.5
+          ],
+          "texture": "#cedar_y"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            6.5,
+            6.0,
+            9.5
+          ],
+          "texture": "#cedar_y"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          5.5,
+          8
+        ],
+        "axis": "x",
+        "angle": -45
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

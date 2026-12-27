@@ -1,0 +1,77 @@
+{
+  "ambientocclusion": true,
+  "textures": {
+    "sampler": "the_oldest_house:block/house_read/sampler",
+    "particle": "the_oldest_house:block/house_read/sampler"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        3,
+        0
+      ],
+      "to": [
+        14,
+        13,
+        0.9
+      ],
+      "faces": {
+        "up": {
+          "texture": "#sampler",
+          "uv": [
+            0,
+            0,
+            12,
+            0.9
+          ]
+        },
+        "down": {
+          "texture": "#sampler",
+          "uv": [
+            0,
+            9,
+            12,
+            9.9
+          ]
+        },
+        "north": {
+          "texture": "#sampler",
+          "uv": [
+            0,
+            0,
+            12,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#sampler",
+          "uv": [
+            0,
+            0,
+            12,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#sampler",
+          "uv": [
+            11,
+            0,
+            11.9,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#sampler",
+          "uv": [
+            0,
+            0,
+            0.9,
+            10
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/read_pavilion_wet",
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/read_pavilion_wet_1",
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/read_pavilion_wet_2",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/read_pavilion_wet_3",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/read_pavilion_wet_4",
+        "weight": 2
+      }
+    ]
+  }
+}

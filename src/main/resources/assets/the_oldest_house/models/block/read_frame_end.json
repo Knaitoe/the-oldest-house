@@ -1,0 +1,187 @@
+{
+  "ambientocclusion": true,
+  "textures": {
+    "swing_bar": "the_oldest_house:block/house_read/swing_bar",
+    "swing_iron": "the_oldest_house:block/house_read/swing_iron",
+    "particle": "the_oldest_house:block/house_read/oak"
+  },
+  "elements": [
+    {
+      "from": [
+        5.5,
+        -4.5,
+        4.5
+      ],
+      "to": [
+        10.5,
+        4,
+        11.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#swing_iron",
+          "uv": [
+            5,
+            4,
+            10,
+            11
+          ]
+        },
+        "down": {
+          "texture": "#swing_iron",
+          "uv": [
+            5,
+            4,
+            10,
+            11
+          ]
+        },
+        "north": {
+          "texture": "#swing_iron",
+          "uv": [
+            5,
+            7,
+            10,
+            15.5
+          ]
+        },
+        "south": {
+          "texture": "#swing_iron",
+          "uv": [
+            5,
+            7,
+            10,
+            15.5
+          ]
+        },
+        "east": {
+          "texture": "#swing_iron",
+          "uv": [
+            4,
+            7,
+            11,
+            15.5
+          ]
+        },
+        "west": {
+          "texture": "#swing_iron",
+          "uv": [
+            4,
+            7,
+            11,
+            15.5
+          ]
+        }
+      },
+      "neoforge_data": {
+        "ambient_occlusion": false
+      }
+    },
+    {
+      "from": [
+        3,
+        0,
+        6.5
+      ],
+      "to": [
+        5.5,
+        3,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            2.5,
+            3
+          ],
+          "texture": "#swing_bar"
+        },
+        "south": {
+          "uv": [
+            0,
+            4,
+            2.5,
+            7
+          ],
+          "texture": "#swing_bar"
+        },
+        "up": {
+          "uv": [
+            0,
+            8,
+            2.5,
+            11
+          ],
+          "texture": "#swing_bar"
+        },
+        "down": {
+          "uv": [
+            0,
+            12,
+            2.5,
+            15
+          ],
+          "texture": "#swing_bar"
+        }
+      },
+      "neoforge_data": {
+        "ambient_occlusion": false
+      }
+    },
+    {
+      "from": [
+        10.5,
+        0,
+        6.5
+      ],
+      "to": [
+        16,
+        3,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            5.5,
+            3
+          ],
+          "texture": "#swing_bar"
+        },
+        "south": {
+          "uv": [
+            0,
+            4,
+            5.5,
+            7
+          ],
+          "texture": "#swing_bar"
+        },
+        "up": {
+          "uv": [
+            0,
+            8,
+            5.5,
+            11
+          ],
+          "texture": "#swing_bar"
+        },
+        "down": {
+          "uv": [
+            0,
+            12,
+            5.5,
+            15
+          ],
+          "texture": "#swing_bar"
+        }
+      },
+      "neoforge_data": {
+        "ambient_occlusion": false
+      }
+    }
+  ]
+}
