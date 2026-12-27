@@ -2,8 +2,9 @@
   "ambientocclusion": true,
   "textures": {
     "column": "the_oldest_house:block/night_ward/column",
+    "column_side": "the_oldest_house:block/night_ward/column_side",
     "enamel": "the_oldest_house:block/night_ward/enamel",
-    "particle": "the_oldest_house:block/night_ward/column"
+    "particle": "the_oldest_house:block/night_ward/enamel"
   },
   "elements": [
     {
@@ -22,13 +23,13 @@
           "texture": "#column"
         },
         "south": {
-          "texture": "#column"
+          "texture": "#column_side"
         },
         "east": {
-          "texture": "#column"
+          "texture": "#column_side"
         },
         "west": {
-          "texture": "#column"
+          "texture": "#column_side"
         },
         "up": {
           "texture": "#enamel"

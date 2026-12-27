@@ -61,22 +61,8 @@ def textures():
     models = ASSETS / "models/item"
     recipes = DATA / "recipe"
     for directory in (items, models, recipes): directory.mkdir(parents=True, exist_ok=True)
-    for index, number in enumerate(("one", "two", "three")):
-        for wet in (True, False):
-            name = ("waterlogged" if wet else "dried") + f"_essay_{number}"
-            icon = Image.new("RGBA", (32, 32), (0, 0, 0, 0)); d = ImageDraw.Draw(icon)
-            edge = (54, 85, 81, 255) if wet else (114, 89, 55, 255)
-            paper = (126, 152, 137, 255) if wet else (211, 193, 145, 255)
-            d.polygon([(7, 3), (22, 4), (25, 8), (23, 27), (17, 28), (8, 26), (5, 14)], fill=edge)
-            d.polygon([(8, 5), (21, 6), (22, 10), (21, 25), (9, 24), (7, 13)], fill=paper)
-            for y in range(10, 23, 3):
-                d.line((10, y, 19 - ((y + index) % 3), y), fill=(57, 72, 64, 180) if wet else (74, 65, 52, 255))
-            for k in range(index + 1): d.line((11 + 3 * k, 7, 11 + 3 * k, 8), fill=(142, 63, 54, 255))
-            if wet:
-                d.line((7, 18, 8, 24, 18, 27), fill=(55, 105, 100, 220), width=2)
-                d.rectangle((24, 17, 25, 20), fill=(82, 151, 167, 255))
-            icon.save(items / f"{name}.png")
-            (models / f"{name}.json").write_text(json.dumps({"parent": "minecraft:item/generated", "textures": {"layer0": f"the_oldest_house:item/{name}"}}, indent=2) + "\n")
+    # 0.4.846: the essays, wet and dry, are drawn by tools/draw_first_items.py at sixteen pixels. Only what dries them is told here.
+    for number in ("one", "two", "three"):
         recipe = {"type": "minecraft:smelting", "category": "misc", "ingredient": {"item": f"the_oldest_house:waterlogged_essay_{number}"},
                   "result": {"id": f"the_oldest_house:dried_essay_{number}", "count": 1}, "experience": 0.1, "cookingtime": 200}
         (recipes / f"dry_essay_{number}.json").write_text(json.dumps(recipe, indent=2) + "\n")

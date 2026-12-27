@@ -313,7 +313,7 @@ public final class SphinxDream {
         set(l,b.offset(-2,0,-6),bed.setValue(BedBlock.PART,BedPart.HEAD));set(l,b.offset(-2,0,-5),bed.setValue(BedBlock.PART,BedPart.FOOT));
         set(l,b.offset(-3,0,-6),Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.HALF,Half.TOP));
         set(l,b.offset(2,0,-6),Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING,Direction.SOUTH));
-        set(l,b.offset(-1,0,-3),Blocks.BROWN_CARPET.defaultBlockState());set(l,b.offset(-2,0,-3),Blocks.BROWN_CARPET.defaultBlockState());
+        WovenRugBlock.lay((at,s)->set(l,b.offset(at),s),WovenRugBlock.Weave.DREAM,-2,0,-3,-1,-3);
     }
 
     // ------------------------------------------------------------------ the dream itself

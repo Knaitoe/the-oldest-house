@@ -2,10 +2,14 @@
 
 The ordinary fragments keep their original blocks. These assets belong only to
 four deeper rooms and a few inert disturbances. No random noise or photo filters.
+
+0.4.846: the two photographs were sixteen pixels wide on a face of eight by seven. They are drawn at that size in their pictures'
+upper left corner now, so that a pixel of them is a pixel of the frame.
 """
 from pathlib import Path
 import argparse,json,copy
 import flicker
+from redrawn import art
 from PIL import Image,ImageDraw
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -78,12 +82,24 @@ def paintings():
     d=sheet('beer_label','#c6b591');d.rectangle((0,5,15,11),fill='#856448');d.line((2,6,13,6),fill='#e0cc9f');d.line((4,9,11,9),fill='#534d39')
     d=sheet('empty_glass','#526747');d.line((2,0,2,15),fill='#88936a');d.line((12,0,12,15),fill='#324c38');d.line((3,14,11,14),fill='#a3a47e')
     d=sheet('dust','#8e8068');d.line((1,13,14,13),fill='#b0a38a');d.rectangle((3,3,12,11),outline='#9e9279')
-    for name,count in [('photo_family',5),('photo_couple',2)]:
-        d=sheet(name,'#b9ad90');d.rectangle((1,1,14,14),fill='#7c8270');d.rectangle((1,11,14,14),fill='#626c56')
-        for i in range(count):
-            x=2+i*3 if count==5 else 4+i*6;y=5 if count==5 and i>1 else 3
-            d.rectangle((x,y,x+1,y+1),fill='#c1a58a');d.rectangle((x-1,y+2,x+2,12),fill=['#5c6d71','#8b7568','#8c684e','#74858b','#8c8e6d'][i])
-        d.rectangle((0,0,15,15),outline='#d1c2a1')
+    ink={'c':'#d1c2a1','s':'#7c8270','g':'#626c56','h':'#c1a58a','k':'#5b4a3c','b':'#5c6d71','r':'#8b7568','o':'#8c684e','t':'#74858b','y':'#b3935e'}
+    # Three grown up and two children in front of them, and two on their own; what is left of the picture is the print's border.
+    for name,rows in [('photo_family',"""
+        cccccccc
+        cskskskc
+        cshshshc
+        cbbrrooc
+        cbyrryoc
+        cbhrrhoc
+        cccccccc"""),('photo_couple',"""
+        cccccccc
+        cskksssc
+        cshhskkc
+        cbbbshhc
+        cbbbrrrc
+        cbbbrrrc
+        cccccccc""")]:
+        im=Image.new('RGBA',(16,16),ink['c']);im.paste(art(rows,ink),(0,0));out[name]=im
     # 0.4.170: the fridges. Off-white enamel worn at the handle, glass shelves, and each household's food.
     d=sheet('enamel','#dcd8c8');d.line((0,0,15,0),fill='#ece8da');d.line((0,15,15,15),fill='#bdb8a6');d.point((3,9),fill='#cfcab8');d.point((12,4),fill='#cfcab8')
     d=sheet('enamel_door','#e2ddcd');d.rectangle((0,0,15,15),outline='#c4bfad');d.line((1,1,14,1),fill='#f0ecdf');d.point((2,13),fill='#cbc5b1')
@@ -179,7 +195,7 @@ def parts(kind,stage):
     elif kind in ('photo_family','photo_couple'):
         if stage&1:
             add((3,0,7),(13,9,8),'wood');add((4,1,8),(12,8,8.1),kind)
-            for face in p[-1]['faces'].values():face['uv']=[0,0,16,16]
+            for face,data in p[-1]['faces'].items():data['uv']=[0,0,8,7] if face in ('north','south') else [0,0,8,.1] if face in ('up','down') else [0,0,.1,7]
             add((7,0,2),(8,5,7),'wood')
         else:add((3,0,3),(13,1,12),'wood');add((6,1,5),(10,1.1,10),'cardboard')
     elif kind=='folded_shirt':

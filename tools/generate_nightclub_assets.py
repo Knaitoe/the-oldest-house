@@ -3,7 +3,7 @@ from pathlib import Path
 import json, math, random, struct, subprocess, tempfile, wave
 import sys
 import flicker
-from redrawn import _where
+from redrawn import _where,in_slot
 
 ROOT=Path(__file__).resolve().parents[1]
 A=ROOT/'src/main/resources/assets/the_oldest_house'
@@ -60,7 +60,7 @@ for kind in ('wall','floor','ceiling','trim','speaker','mixer','bar','glass','st
 for name in ('glass','glass_empty','strobe_1','strobe_2'):del meshes[name]  # drawn with their own picture by tools/draw_painted_rooms.py
 for name,elements in meshes.items():save('models/block/nightclub_'+name+'.json',{'ambientocclusion':not(name.startswith(('strip','spot','strobe'))),'textures':dict({k:v for k,v in textures.items() if any(f['texture']=='#'+k for e in elements for f in e['faces'].values())},particle=textures['floor'] if name=='floor' else textures['wall']),'elements':elements})
 save('blockstates/nightclub.json',{'variants':variants})
-display={'gui':{'rotation':[30,225,0],'scale':[1.4,1.4,1.4]},'firstperson_righthand':{'rotation':[0,0,0],'translation':[0,3,0],'scale':[1.5,1.5,1.5]},'thirdperson_righthand':{'rotation':[0,0,0],'translation':[0,3,0],'scale':[1.2,1.2,1.2]}}
+display={'gui':in_slot([{'from':[5,0,5],'to':[11,6,11]}],{'rotation':[30,225,0],'scale':[1.4,1.4,1.4]}),'firstperson_righthand':{'rotation':[0,0,0],'translation':[0,3,0],'scale':[1.5,1.5,1.5]},'thirdperson_righthand':{'rotation':[0,0,0],'translation':[0,3,0],'scale':[1.2,1.2,1.2]}}
 save('models/item/nightclub_glass.json',{'parent':'the_oldest_house:block/nightclub_glass','display':display,'overrides':[{'predicate':{'the_oldest_house:empty':1},'model':'the_oldest_house:item/nightclub_glass_empty'}]})
 save('models/item/nightclub_glass_empty.json',{'parent':'the_oldest_house:block/nightclub_glass_empty','display':display})
 if '--models' in sys.argv:sys.exit()  # the pieces alone; the words, the sounds list and the loop stay as they are

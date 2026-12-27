@@ -339,30 +339,30 @@
           ]
         },
         "south": {
-          "texture": "#pea_coat",
+          "texture": "#pea_coat_front",
           "uv": [
-            3,
-            6,
-            13,
-            10
+            0.5,
+            0.5,
+            5.5,
+            2.5
           ]
         },
         "east": {
-          "texture": "#pea_coat",
+          "texture": "#pea_coat_front",
           "uv": [
+            6.5,
+            0.5,
             9,
-            6,
-            14,
-            10
+            2.5
           ]
         },
         "west": {
-          "texture": "#pea_coat",
+          "texture": "#pea_coat_front",
           "uv": [
-            2,
-            6,
-            7,
-            10
+            6.5,
+            0.5,
+            9,
+            2.5
           ]
         }
       },
@@ -410,30 +410,30 @@
           ]
         },
         "south": {
-          "texture": "#pea_coat",
+          "texture": "#pea_coat_front",
           "uv": [
-            2,
-            9,
-            4,
-            14.5
+            0,
+            2.25,
+            1,
+            5
           ]
         },
         "east": {
-          "texture": "#pea_coat",
+          "texture": "#pea_coat_front",
           "uv": [
-            9,
-            9,
-            12.8,
-            14.5
+            6.8,
+            2.25,
+            8.7,
+            5
           ]
         },
         "west": {
-          "texture": "#pea_coat",
+          "texture": "#pea_coat_front",
           "uv": [
-            2,
-            9,
-            5.8,
-            14.5
+            6.8,
+            2.25,
+            8.7,
+            5
           ]
         }
       },
@@ -481,30 +481,30 @@
           ]
         },
         "south": {
-          "texture": "#pea_coat",
+          "texture": "#pea_coat_front",
           "uv": [
-            12,
-            9,
-            14,
-            14.5
+            5,
+            2.25,
+            6,
+            5
           ]
         },
         "east": {
-          "texture": "#pea_coat",
+          "texture": "#pea_coat_front",
           "uv": [
-            9,
-            9,
-            12.8,
-            14.5
+            6.8,
+            2.25,
+            8.7,
+            5
           ]
         },
         "west": {
-          "texture": "#pea_coat",
+          "texture": "#pea_coat_front",
           "uv": [
-            2,
-            9,
-            5.8,
-            14.5
+            6.8,
+            2.25,
+            8.7,
+            5
           ]
         }
       },
@@ -554,28 +554,28 @@
         "south": {
           "texture": "#pea_coat_front",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            1,
+            1,
+            5,
+            7
           ]
         },
         "east": {
-          "texture": "#pea_coat",
+          "texture": "#pea_coat_front",
           "uv": [
-            9,
-            4,
-            13.6,
-            16
+            10.1,
+            1,
+            12.4,
+            7
           ]
         },
         "west": {
-          "texture": "#pea_coat",
+          "texture": "#pea_coat_front",
           "uv": [
-            2,
-            4,
-            6.6,
-            16
+            10.1,
+            1,
+            12.4,
+            7
           ]
         }
       },
@@ -623,30 +623,30 @@
           ]
         },
         "south": {
-          "texture": "#pea_coat",
+          "texture": "#pea_coat_front",
           "uv": [
-            4,
+            1,
+            0.1,
             5,
-            12,
-            6.5
+            0.85
           ]
         },
         "east": {
-          "texture": "#pea_coat",
+          "texture": "#pea_coat_front",
           "uv": [
-            9,
-            5,
-            13.5,
-            6.5
+            9.9,
+            0.1,
+            12.15,
+            0.85
           ]
         },
         "west": {
-          "texture": "#pea_coat",
+          "texture": "#pea_coat_front",
           "uv": [
-            1,
-            5,
-            5.5,
-            6.5
+            9.9,
+            0.1,
+            12.15,
+            0.85
           ]
         }
       },

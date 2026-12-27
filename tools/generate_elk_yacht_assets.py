@@ -5,7 +5,7 @@ cave of carcasses: 16-pixel block materials drawn in the vanilla manner, so the 
 reads as one world with the grass and stone around it. Also the killer's new atlas
 (waxed coat, hood, stitched hide mask, logging boots, felling axe), the carcass and
 body atlases, the prop meshes and their blockstates. The yacht's rail and her life ring are
-tools/draw_deck_fittings.py's since 0.4.843.
+tools/draw_deck_fittings.py's since 0.4.843, the safety fence is tools/draw_first_materials.py's since 0.4.846.
 
 Deterministic: every texture is seeded by its own name.
 Run: python3 tools/generate_elk_yacht_assets.py
@@ -234,30 +234,18 @@ def porthole(broken=False):
     return im
 
 
-def trailer():
+def trailer(look=0):
+    """The site trailer's ribbed side. 0.4.846 (docs/LAST_DRAWINGS_0_4_846.md): rust has run from a screw only in its further looks; six specks of it had been in the
+    one picture, and so in every block."""
     im, r = tex16('site_siding')
     ribs = [(206, 208, 206), (184, 186, 184), (146, 148, 146), (176, 178, 176)]
     for y in range(16):
         for x in range(16):
             px(im, x, y, shade(ribs[x % 4], r.randint(-2, 2)))
-    for _ in range(6):
-        x, y = r.randint(0, 15), r.randint(0, 15)
-        px(im, x, y, (150, 96, 56))
-        if y < 15 and r.random() < .7:
-            px(im, x, y + 1, (128, 92, 64))
-    return im
-
-
-def safety():
-    im, r = tex16('safety_fence')
-    for y in range(16):
-        for x in range(16):
-            cx, cy = x % 4, y % 4
-            hole = 1 <= cx <= 2 and 1 <= cy <= 2
-            if y == 0 or y == 15:
-                hole = False
-            if not hole:
-                px(im, x, y, shade((236, 112, 26), r.randint(-6, 6)))
+    for x, y, n in {1: ((5, 3, 6),), 2: ((9, 7, 4), (10, 8, 2)), 3: ((13, 2, 3), (2, 9, 5))}.get(look, ()):
+        px(im, x, y, (112, 100, 88))
+        for k in range(1, n):
+            px(im, x, y + k, mix(im.getpixel((x, y + k))[:3], (146, 94, 56), .75 - .5 * k / n))
     return im
 
 
@@ -649,10 +637,30 @@ def topsides():
         write('models/block/%s.json' % name, {'parent': 'minecraft:block/cube_all', 'textures': {'all': '%s:block/%s' % (MOD, name)}})
         states.append(dict({'model': '%s:block/%s' % (MOD, name)}, **({'weight': weight} if weight > 1 else {})))
     write('blockstates/yacht_hull.json', {'variants': {'': states}})
-    path = 'src/main/resources/assets/the_oldest_house/textures/block/yacht_hull.png'
-    row = {'path': path, 'review_04100_sha256': redrawn.known()[path], 'sha256': hashlib.sha256((redrawn.ROOT / path).read_bytes()).hexdigest(), 'size': [16, 16]}
+    drawn_again()
+
+
+def trailer_sides():
+    """The site trailer's side: the plain ribs, and three further looks with rust on them."""
+    states = [{'model': '%s:block/site_siding' % MOD, 'weight': 9}]
+    save('textures/block/site_siding.png', trailer())
+    for v in (1, 2, 3):
+        name = 'site_siding_%d' % v
+        save('textures/block/%s.png' % name, trailer(v))
+        write('models/block/%s.json' % name, {'parent': 'minecraft:block/cube_all', 'textures': {'all': '%s:block/%s' % (MOD, name)}})
+        states.append({'model': '%s:block/%s' % (MOD, name)})
+    write('blockstates/site_siding.json', {'variants': {'': states}})
+    drawn_again()
+
+
+def drawn_again():
+    """The record of the two pictures here that the review of 0.4.100 had listed and that are drawn anew."""
+    rows = []
+    for name in ('site_siding', 'yacht_hull'):
+        path = 'src/main/resources/assets/the_oldest_house/textures/block/%s.png' % name
+        rows.append({'path': path, 'review_04100_sha256': redrawn.known()[path], 'sha256': hashlib.sha256((redrawn.ROOT / path).read_bytes()).hexdigest(), 'size': [16, 16]})
     owner = 'Owner, 23 December 2026: "when you come across textures like this, where the quality is out of whack with the rest of the mod/minecraft, please revise them."'
-    (redrawn.RECORDS / 'yacht.json').write_text(json.dumps({'authorization': owner, 'repainted': [row]}, indent=1) + '\n')
+    (redrawn.RECORDS / 'yacht.json').write_text(json.dumps({'authorization': owner, 'repainted': rows}, indent=1) + '\n')
 
 
 def deckhead():
@@ -671,31 +679,14 @@ def blocks():
         write('models/block/%s.json' % name, {'parent': 'minecraft:block/cube_all', 'textures': {'all': '%s:block/%s' % (MOD, name)}})
     bottom_paint()
     topsides()
+    trailer_sides()
     deckhead()
     glazing()
-    save('textures/block/safety_fence.png', safety())
-    pane('safety_fence', post=[cube([7.25, 0, 7.25], [8.75, 16, 8.75], 'post')],
-         side=[cube([8, 0, 0], [8, 16, 8], 'mesh', faces_=['east', 'west'])], texture='safety_fence', cutout=True,
-         extra={'post': 'minecraft:block/green_terracotta'})
+    # 0.4.846: the safety fence is drawn by tools/draw_first_materials.py, its models and states too: its picture lay squeezed on a side half as wide.
     for kind, im in stains():
         save('textures/block/stain_%s.png' % kind, im)
     save('textures/block/elk_fur.png', fur())
     save('textures/block/hard_hat.png', hardhat())
-
-
-def pane(name, post, side, texture, cutout, extra=None):
-    tex = {'rail': '%s:block/%s' % (MOD, texture), 'mesh': '%s:block/%s' % (MOD, texture), 'particle': '%s:block/%s' % (MOD, texture)}
-    tex.update(extra or {})
-    rt = {'render_type': 'minecraft:cutout'} if cutout else {}
-    write('models/block/%s_post.json' % name, dict({'ambientocclusion': False, 'textures': tex, 'elements': post}, **rt))
-    write('models/block/%s_side.json' % name, dict({'ambientocclusion': False, 'textures': tex, 'elements': side}, **rt))
-    parts = [{'apply': {'model': '%s:block/%s_post' % (MOD, name)}}]
-    for facing, rot in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
-        apply = {'model': '%s:block/%s_side' % (MOD, name)}
-        if rot:
-            apply['y'] = rot
-        parts.append({'when': {facing: 'true'}, 'apply': apply})
-    write('blockstates/%s.json' % name, {'multipart': parts})
 
 
 PARTICLE = {'particle': '%s:block/elk_fur' % MOD}

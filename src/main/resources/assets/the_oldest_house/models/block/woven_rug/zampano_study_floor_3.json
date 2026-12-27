@@ -1,0 +1,7 @@
+{
+  "parent": "the_oldest_house:block/woven_rug/floor_3",
+  "textures": {
+    "rug": "the_oldest_house:block/woven_rug/zampano_study",
+    "floor": "minecraft:block/dark_oak_planks"
+  }
+}

@@ -1,16 +1,7 @@
 {
-  "ambientocclusion": true,
   "textures": {
-    "surface": "the_oldest_house:block/stanley/walnut",
-    "metal": "the_oldest_house:block/stanley/brass",
-    "steel": "the_oldest_house:block/stanley/steel",
-    "rubber": "the_oldest_house:block/stanley/rubber",
-    "paper": "the_oldest_house:block/stanley/paper",
-    "keys": "the_oldest_house:block/stanley/keys",
-    "food": "the_oldest_house:block/stanley/food",
-    "patch": "the_oldest_house:block/stanley/patch",
-    "photo": "the_oldest_house:block/stanley/party",
-    "particle": "the_oldest_house:block/stanley/walnut"
+    "s": "the_oldest_house:item/first_items/hotel_photograph",
+    "particle": "the_oldest_house:item/first_items/hotel_photograph"
   },
   "elements": [
     {
@@ -26,58 +17,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#paper",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            0.0,
+            0.0,
+            4.6667,
+            4.6667
+          ],
+          "texture": "#s"
         },
         "south": {
-          "texture": "#paper",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            0.0,
+            0.0,
+            4.6667,
+            4.6667
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#paper",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            13.3333,
+            0.0,
+            13.6667,
+            4.6667
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#paper",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            13.3333,
+            0.0,
+            13.6667,
+            4.6667
+          ],
+          "texture": "#s"
         },
         "up": {
-          "texture": "#paper",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            8.6667,
+            0.0,
+            13.3333,
+            0.3333
+          ],
+          "texture": "#s"
         },
         "down": {
-          "texture": "#paper",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            8.6667,
+            0.0,
+            13.3333,
+            0.3333
+          ],
+          "texture": "#s"
         }
       }
     },
@@ -94,58 +85,49 @@
       ],
       "faces": {
         "north": {
-          "texture": "#photo",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "south": {
-          "texture": "#photo",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            4.6667,
+            0.0,
+            8.6667,
+            4.0
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#photo",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            13.6667,
+            0.0,
+            13.7667,
+            4.0
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#photo",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            13.6667,
+            0.0,
+            13.7667,
+            4.0
+          ],
+          "texture": "#s"
         },
         "up": {
-          "texture": "#photo",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            8.6667,
+            0.3333,
+            12.6667,
+            0.4333
+          ],
+          "texture": "#s"
         },
         "down": {
-          "texture": "#photo",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            8.6667,
+            0.3333,
+            12.6667,
+            0.4333
+          ],
+          "texture": "#s"
         }
       }
     }
@@ -158,8 +140,8 @@
         0
       ],
       "translation": [
-        0,
-        0,
+        -0.24,
+        -0.16,
         0
       ],
       "scale": [
@@ -214,5 +196,6 @@
         0.7
       ]
     }
-  }
+  },
+  "ambientocclusion": true
 }

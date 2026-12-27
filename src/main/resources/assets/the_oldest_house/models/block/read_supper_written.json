@@ -2,11 +2,11 @@
   "ambientocclusion": true,
   "textures": {
     "metal": "the_oldest_house:block/house_read/metal",
-    "china": "the_oldest_house:block/house_read/china",
     "meatloaf": "the_oldest_house:block/house_read/meatloaf",
     "meatloaf_top": "the_oldest_house:block/house_read/meatloaf_top",
     "mash": "the_oldest_house:block/house_read/mash",
     "peas": "the_oldest_house:block/house_read/peas",
+    "china": "the_oldest_house:block/house_read/china",
     "particle": "the_oldest_house:block/house_read/oak"
   },
   "elements": [
@@ -27,8 +27,8 @@
           "uv": [
             0,
             0,
-            16,
-            16
+            11,
+            11
           ]
         },
         "down": {
@@ -36,44 +36,44 @@
           "uv": [
             0,
             0,
-            16,
-            16
+            11,
+            11
           ]
         },
         "north": {
           "texture": "#china",
           "uv": [
-            2,
-            15,
-            13,
-            15.6
+            0,
+            0,
+            11,
+            0.6
           ]
         },
         "south": {
           "texture": "#china",
           "uv": [
-            2,
-            15,
-            13,
-            15.6
+            0,
+            0,
+            11,
+            0.6
           ]
         },
         "east": {
           "texture": "#china",
           "uv": [
-            2,
-            15,
-            13,
-            15.6
+            0,
+            0,
+            11,
+            0.6
           ]
         },
         "west": {
           "texture": "#china",
           "uv": [
-            2,
-            15,
-            13,
-            15.6
+            0,
+            0,
+            11,
+            0.6
           ]
         }
       }

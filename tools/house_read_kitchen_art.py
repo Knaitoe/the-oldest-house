@@ -10,7 +10,7 @@ the crayon, all from HouseReadKitchen's own map, so the page needs no lines or m
 """
 from pathlib import Path
 from PIL import Image, ImageDraw
-import io, json, math, random, re
+import io, json, random, re
 
 ROOT = Path(__file__).resolve().parents[1]
 NS = 'the_oldest_house'
@@ -38,48 +38,13 @@ def tiles(out):
     # The drawing: off-white paper. Its pencil lines are drawn by the client (0.4.196).
     out['sheet'] = _fill('#f1ead6', 'sheet', ['#e9e1cb', '#f6f0df'], 24)
     out['sheet_edge'] = _fill('#e7dfc8', 'sheet_edge', ['#ddd5bd'], 6)
-    # The tin: painted red metal with a cream band, the lid's inside printed with the maker's sun.
+    # The tin: painted red metal with a cream band. What is printed inside its lid is with the other prints (house_read_prints_art).
     im = _fill('#b03a2e', 'tin', ['#9c3328', '#c24a3c'], 30)
     d = ImageDraw.Draw(im)
     d.line((0, 7, 15, 7), fill='#ead9b4')
     d.line((0, 8, 15, 8), fill='#ead9b4')
     out['tin'] = im
     out['tin_inside'] = _fill('#c9c4b6', 'tin_inside', ['#b9b3a4', '#d7d2c4'], 26)
-    for name, written in [('tin_lid_left', False), ('tin_lid_left_written', True)]:
-        im = Image.new('RGBA', (16, 16), '#ead9b4')
-        d = ImageDraw.Draw(im)
-        d.rectangle((0, 0, 15, 15), outline='#b03a2e')
-        cx, cy, r = (8, 6, 3) if not written else (4, 4, 2)
-        for a in range(0, 360, 45):
-            # 0.4.840: the small sun beside the writing keeps its rays off the tin's rim and off the words.
-            out_to = r + 2 if a % 90 or not written else r + 1
-            x = cx + round(math.cos(math.radians(a)) * out_to)
-            y = cy + round(math.sin(math.radians(a)) * out_to)
-            d.point((x, y), fill='#d89a2c')
-        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill='#e8b63c', outline='#c98a22')
-        if not written:
-            d.point((cx - 1, cy - 1), fill='#5a3a1a')
-            d.point((cx + 1, cy - 1), fill='#5a3a1a')
-            d.line((cx - 1, cy + 1, cx + 1, cy + 1), fill='#5a3a1a')
-            d.line((4, 12, 11, 12), fill='#b03a2e')
-        else:
-            for y, (x0, x1) in zip((9, 11, 13), ((2, 13), (2, 12), (2, 9))):
-                for x in range(x0, x1 + 1):
-                    if (x * 5 + y) % 4:
-                        d.point((x, y), fill='#4a3d33')
-            for y, (x0, x1) in zip((3, 5), ((9, 13), (9, 12))):
-                for x in range(x0, x1 + 1):
-                    if (x * 3 + y) % 5:
-                        d.point((x, y), fill='#4a3d33')
-        out[name] = im
-    im = Image.new('RGBA', (16, 16), '#ead9b4')
-    d = ImageDraw.Draw(im)
-    d.rectangle((0, 0, 15, 15), outline='#b03a2e')
-    for y in (4, 8, 12):
-        d.line((2, y, 13, y), fill='#b03a2e')
-    d.line((2, 6, 9, 6), fill='#c98a22')
-    d.line((2, 10, 11, 10), fill='#c98a22')
-    out['tin_lid_right'] = im
     # The fridge: white enamel. Its lower door carries four old drawings under magnets (a house, a dog, a sun with a face,
     # a rainbow), none of them people. The upper door is clear, for one more.
     out['fridge_side'] = _fill('#eeece4', 'fridge_side', ['#e3e0d7', '#f6f4ee'], 22)
@@ -116,19 +81,8 @@ def tiles(out):
     d = ImageDraw.Draw(im)
     d.line((0, 15, 15, 15), fill='#c9c5b8')
     out['fridge_top_front'] = im
-    # The radio: a wooden case, a cloth grille and a lit dial; switched off, the dial goes dark.
+    # The radio's wooden case.
     out['radio_side'] = _fill('#7a5233', 'radio_side', ['#6a4629', '#8a5f3d'], 30)
-    for name, lit in [('radio_front', True), ('radio_front_off', False)]:
-        im = Image.new('RGBA', (16, 16), '#7a5233')
-        d = ImageDraw.Draw(im)
-        d.rectangle((1, 2, 8, 13), fill='#cdbb94')
-        for y in range(3, 13, 2):
-            d.line((1, y, 8, y), fill='#b5a27c')
-        d.rectangle((10, 3, 14, 8), fill='#f0d78a' if lit else '#a8a28f', outline='#4a3320')
-        d.line((12, 3, 12, 8), fill='#b0302a' if lit else '#6e5a48')
-        d.ellipse((10, 10, 11, 11), fill='#2b2420')
-        d.ellipse((13, 10, 14, 11), fill='#2b2420')
-        out[name] = im
 
 
 def models(model, cube, faced):

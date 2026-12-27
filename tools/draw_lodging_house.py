@@ -335,11 +335,14 @@ def joists():
     return im
 
 
-def ceiling():
-    """A plaster ceiling, its paint gone the colour of smoke, a hair crack across it."""
+def ceiling(look=0):
+    """A plaster ceiling, its paint gone the color of smoke. In a further look it has a hair crack, or water has come through from above and dried."""
     im = new('#e0dccd', 54965, 3)
-    for x, y in ((2, 5), (3, 6), (4, 6), (5, 7), (6, 7), (7, 8), (8, 8), (9, 9)):
-        dot(im, x, y, '#c9c3b2')
+    if look == 1:
+        for x, y in ((2, 5), (3, 6), (4, 6), (5, 7), (6, 7), (7, 8), (8, 8), (9, 9)):
+            dot(im, x, y, '#c9c3b2')
+    if look == 2:
+        im = looks.spot(im, (8, 8), 5.8, 54966, '#cfc5a6', .5, rim=True)
     return im
 
 
@@ -545,7 +548,7 @@ def textures():
         out[T + f'runner_{e}.png'] = runner(e)
     out[T + 'boards_up.png'] = boards('#8a6a48', '#4c3926', 55107)
     out[T + 'boards_work.png'] = boards('#6d5238', '#3a2a1c', 55109, stains=3)
-    out[T + 'carpet.png'] = carpet(); out[T + 'joists.png'] = joists(); out[T + 'ceiling.png'] = ceiling(); out[T + 'rough.png'] = rough()
+    out[T + 'carpet.png'] = carpet(); out[T + 'joists.png'] = joists(); out.update({T + f'ceiling{n}.png': ceiling(i) for i, n in enumerate(UNDER)}); out[T + 'rough.png'] = rough()
     out[T + 'floor_edge.png'] = boards('#6a4b31', '#3e2c1e', 55111, along_x=False)
     # Fittings.
     for u in (0, 1):
@@ -713,9 +716,13 @@ FLOOR_PAIRS = {'tile': ('tile', 'joists'), 'boards': ('boards', 'joists'), 'worn
                'carpet': ('carpet', 'ceiling'), 'passage': ('bare', 'rough'), 'top': ('roof', 'ceiling'), 'top_passage': ('roof', 'rough')}
 
 
-def floor_model(pair):
+# 0.4.846 (docs/LAST_DRAWINGS_0_4_846.md): the ceiling's looks and how often each is laid. The one crack had been in every block of it.
+UNDER = {'': 20, '_1': 1, '_2': 1}
+
+
+def floor_model(pair, n=''):
     top, bottom = FLOOR_PAIRS[pair]
-    return cube('floor_edge', 'floor_edge', 'floor_edge', top, bottom)
+    return cube('floor_edge', 'floor_edge', 'floor_edge', top, bottom + n)
 
 
 def leaf(tex_low, tex_high, upper, opened, extras=()):
@@ -948,8 +955,11 @@ def files():
     out['blockstates/lodging_wall.json'] = {'variants': walls}
     floors = {}
     for pair in FLOOR_PAIRS:
-        out[f'models/block/lodging/floor_{pair}.json'] = floor_model(pair)
-        floors[f'pair={pair}'] = {'model': NS + f'block/lodging/floor_{pair}'}
+        under = UNDER if FLOOR_PAIRS[pair][1] == 'ceiling' else {'': 1}
+        for n in under:
+            out[f'models/block/lodging/floor_{pair}{n}.json'] = floor_model(pair, n)
+        shown = [{'model': NS + f'block/lodging/floor_{pair}{n}', **({'weight': often} if len(under) > 1 else {})} for n, often in under.items()]
+        floors[f'pair={pair}'] = shown if len(under) > 1 else shown[0]
     out['blockstates/lodging_floor.json'] = {'variants': floors}
     for name, top in (('lodging_stair', 'runner_m'), ('lodging_cellar_stair', 'stair_bare')):
         models, states = stair_models(name, top)

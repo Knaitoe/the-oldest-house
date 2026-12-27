@@ -562,7 +562,7 @@
       "to": [
         15.25,
         18.75,
-        17
+        0
       ],
       "faces": {
         "north": {
@@ -574,15 +574,65 @@
             14.75
           ]
         },
-        "south": {
+        "east": {
           "texture": "#galvanized",
           "uv": [
-            13.75,
+            0,
             13.25,
-            15.25,
+            1,
             14.75
           ]
         },
+        "west": {
+          "texture": "#galvanized",
+          "uv": [
+            15,
+            13.25,
+            16,
+            14.75
+          ]
+        },
+        "up": {
+          "texture": "#galvanized",
+          "uv": [
+            13.75,
+            15,
+            15.25,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#galvanized",
+          "uv": [
+            13.75,
+            0,
+            15.25,
+            1
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          14.5,
+          18,
+          8
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        13.75,
+        17.25,
+        0
+      ],
+      "to": [
+        15.25,
+        18.75,
+        16
+      ],
+      "faces": {
         "east": {
           "texture": "#galvanized",
           "uv": [
@@ -602,19 +652,75 @@
           ]
         },
         "up": {
+          "texture": "#galvanized"
+        },
+        "down": {
+          "texture": "#galvanized"
+        }
+      },
+      "rotation": {
+        "origin": [
+          14.5,
+          18,
+          8
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        13.75,
+        17.25,
+        16
+      ],
+      "to": [
+        15.25,
+        18.75,
+        17
+      ],
+      "faces": {
+        "south": {
+          "texture": "#galvanized",
+          "uv": [
+            13.75,
+            13.25,
+            15.25,
+            14.75
+          ]
+        },
+        "east": {
+          "texture": "#galvanized",
+          "uv": [
+            15,
+            13.25,
+            16,
+            14.75
+          ]
+        },
+        "west": {
+          "texture": "#galvanized",
+          "uv": [
+            0,
+            13.25,
+            1,
+            14.75
+          ]
+        },
+        "up": {
           "texture": "#galvanized",
           "uv": [
             13.75,
             0,
             15.25,
-            16
+            1
           ]
         },
         "down": {
           "texture": "#galvanized",
           "uv": [
             13.75,
-            0,
+            15,
             15.25,
             16
           ]

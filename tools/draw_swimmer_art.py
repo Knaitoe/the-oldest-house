@@ -330,13 +330,11 @@ def radio(on):
 
 
 def clipboard():
+    """The pool's checklist on its board: a steel clip, three lines, a green tick after the first two. 0.4.846: eight pixels by ten in the middle of the sheet, as large as the board."""
     im = new(base='#8a6a42', seed=2340, spread=3)
-    fill(im, 2, 1, 14, 15, '#eeeae0')
-    fill(im, 5, 0, 11, 2, '#9a9aa0')
-    for y in range(4, 14, 2):
-        fill(im, 3, y, 12 - (y % 4), y + 1, '#5a5a66')
-    for y in (4, 6):
-        dot(im, 12, y, '#2a6a3a')
+    for y, row in enumerate(('wwccccww', 'wwccccww', 'wwwwwwww', 'wkkkkwtw', 'wwwwwwww', 'wkkkwwtw', 'wwwwwwww', 'wkkkkkww', 'wwwwwwww', 'wwwwwwww')):
+        for x, letter in enumerate(row):
+            dot(im, 4 + x, 3 + y, {'w': '#eeeae0', 'c': '#9a9aa0', 'k': '#5a5a66', 't': '#2a6a3a'}[letter])
     return im
 
 
@@ -511,7 +509,7 @@ def fitting_models():
         broad, face = (2, [0, 0, 10, 16]) if n else (0, [0, 0, 16, 16])
         m[f'sign_{n}'] = model([element([-broad, 0, 15.5], [16 + broad, 16, 16], {'north': 's', 'south': 's'}, {'north': face, 'south': face})], {'s': f'sign_{n}'}, f'sign_{n}')
     m['bench_0'] = model([element([0, 6, 3], [16, 8, 13], {'all': 'b'}), element([1, 0, 4], [3, 6, 12], {'all': 'e'}), element([13, 0, 4], [15, 6, 12], {'all': 'e'})], {'b': 'bench', 'e': 'edge'}, 'bench')
-    m['clipboard_0'] = model([element([4, 0, 3], [12, 1, 13], {'all': 's', 'up': 'c'}, {'up': [2, 1, 14, 15]})], {'c': 'clipboard', 's': 'radio_side'}, 'clipboard')
+    m['clipboard_0'] = model([element([4, 0, 3], [12, 1, 13], {'all': 's', 'up': 'c'})], {'c': 'clipboard', 's': 'radio_side'}, 'clipboard')
     m['boards_0'] = model([element([2, 0, 4], [14, 7, 12], {'all': 'b'})], {'b': 'boards'}, 'boards')
     m['exit_sign_0'] = model([element([0.5, 4, 15], [15.5, 13, 16], {'north': 'x', 'south': 'x', 'up': 'r', 'down': 'r', 'east': 'r', 'west': 'r'}, {'north': [0, 3, 15, 12], 'south': [0, 3, 15, 12]})], {'x': 'exit', 'r': 'edge'}, 'exit')
     m['towel_0'] = model([element([3, 0, 4], [13, 2, 12], {'all': 't'})], {'t': 'towel'}, 'towel')

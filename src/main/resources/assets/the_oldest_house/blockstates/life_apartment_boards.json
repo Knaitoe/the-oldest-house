@@ -1,7 +1,42 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/life_stage/apartment_boards"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/life_stage/apartment_boards",
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/life_stage/apartment_boards_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/life_stage/apartment_boards_1_mirrored",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/life_stage/apartment_boards_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/life_stage/apartment_boards_2_mirrored",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/life_stage/apartment_boards_3",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/life_stage/apartment_boards_3_mirrored",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/life_stage/apartment_boards_4",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/life_stage/apartment_boards_4_mirrored",
+        "weight": 1
+      }
+    ]
   }
 }

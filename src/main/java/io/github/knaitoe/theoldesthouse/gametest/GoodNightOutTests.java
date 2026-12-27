@@ -180,8 +180,11 @@ public final class GoodNightOutTests {
             for(var k:List.of(ClubSite.Kind.TABLE,ClubSite.Kind.CHAIR,ClubSite.Kind.PARTITION,ClubSite.Kind.CRATE)){var seen=new HashSet<Integer>();
                 for(var g:ClubSite.GROUPS)if(g.kind()==k){var st=at(f,g.at());h.assertTrue(ClubBlock.isBroken(st),"broken: "+g.at());seen.add(st.getValue(ClubBlock.VAR));}
                 h.assertTrue(seen.size()>=3,"the wreck of each "+k+" not all alike: "+seen);}
+            for(var g:ClubSite.GROUPS)if(g.kind()==ClubSite.Kind.SPEAKER){int cone=at(f,g.at()).getValue(ClubBlock.VAR),horn=at(f,g.at().above()).getValue(ClubBlock.VAR);h.assertTrue(cone==2&&horn%2==1,"smashed as well as whole, a speaker has its horn over its cone at "+g.at()+": "+horn+" over "+cone);}
             for(var g:ClubSite.GROUPS)if(g.kind()!=ClubSite.Kind.SPEAKER&&g.kind()!=ClubSite.Kind.PANS)h.assertTrue(ClubBlock.low(at(f,g.at()))||!ClubBlock.is(at(f,g.at())),"nothing broken stands in the way at "+g.at()+": "+at(f,g.at()));
-            ClubSite.put(lv,b);h.assertTrue(ClubBlock.stage(at(f,ClubSite.TABLE))==0&&ClubBlock.is(at(f,pass),ClubBlock.Kind.KITCHEN),"put back whole, the pass too");}));
+            ClubSite.put(lv,b);h.assertTrue(ClubBlock.stage(at(f,ClubSite.TABLE))==0&&ClubBlock.is(at(f,pass),ClubBlock.Kind.KITCHEN),"put back whole, the pass too");
+            int hoods=0,duct=0;for(int y=0;y<ClubSite.HIGH;y++){var st=at(f,new BlockPos(12,y,-10));if(ClubBlock.is(st,ClubBlock.Kind.KITCHEN)&&st.getValue(ClubBlock.VAR)==3)hoods++;if(ClubBlock.is(st,ClubBlock.Kind.KITCHEN)&&st.getValue(ClubBlock.VAR)==6)duct++;}
+            h.assertTrue(hoods==1&&duct==ClubSite.HIGH-3,"one hood over the range, and its duct from there to the ceiling: "+hoods+" and "+duct);}));
     }
 
     /** The owner, December 8: "design a custom soundtrack for the opening. nothing as severe as what comes after the transformation, but

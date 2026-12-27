@@ -1,14 +1,52 @@
 {
   "variants": {
-    "kind=dock": {
-      "model": "the_oldest_house:block/movie_material_dock"
-    },
+    "kind=dock": [
+      {
+        "model": "the_oldest_house:block/movie_material_dock",
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/movie_material_dock_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/movie_material_dock_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/movie_material_dock_3",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/movie_material_dock_4",
+        "weight": 1
+      }
+    ],
     "kind=raft": {
       "model": "the_oldest_house:block/movie_material_raft"
     },
-    "kind=pier": {
-      "model": "the_oldest_house:block/movie_material_pier"
-    },
+    "kind=pier": [
+      {
+        "model": "the_oldest_house:block/movie_material_pier",
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/movie_material_pier_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/movie_material_pier_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/movie_material_pier_3",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/movie_material_pier_4",
+        "weight": 1
+      }
+    ],
     "kind=canvas": {
       "model": "the_oldest_house:block/movie_material_canvas"
     },

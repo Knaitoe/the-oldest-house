@@ -1,7 +1,26 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/crimson_floor"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/crimson_floor",
+        "weight": 18
+      },
+      {
+        "model": "the_oldest_house:block/crimson_floor_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/crimson_floor_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/crimson_floor_3",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/crimson_floor_4",
+        "weight": 1
+      }
+    ]
   }
 }

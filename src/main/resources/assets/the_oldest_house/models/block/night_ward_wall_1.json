@@ -1,0 +1,41 @@
+{
+  "ambientocclusion": true,
+  "textures": {
+    "wall_1": "the_oldest_house:block/night_ward/wall_1",
+    "particle": "the_oldest_house:block/night_ward/wall_1"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wall_1"
+        },
+        "south": {
+          "texture": "#wall_1"
+        },
+        "east": {
+          "texture": "#wall_1"
+        },
+        "west": {
+          "texture": "#wall_1"
+        },
+        "up": {
+          "texture": "#wall_1"
+        },
+        "down": {
+          "texture": "#wall_1"
+        }
+      }
+    }
+  ]
+}

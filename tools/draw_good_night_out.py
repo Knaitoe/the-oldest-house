@@ -10,7 +10,7 @@ paper, flat on its walls: the dance-night poster on the back lot's bricks and th
 For the review of December 15: the club's outside (BRICK: its own brick four ways, the damp course, the parapet's coping, a drainpipe,
 the toilet's window, the kitchen's extractor, the sign over the back door, the lintel; OUTWALL, the kitchen's outer wall, tiled in and
 brick out), the back lot (YARD: tarmac four ways, the lot's own wall, the bulkhead lamp, two bins, crates of empties, the dark where the
-woods close up; FENCE, posts and chain-link two high), the kitchen (KITCHEN: the sink, shelving, the hood, the prep table, the pass),
+woods close up; FENCE, posts and chain-link two high), the kitchen (KITCHEN: the sink, shelving, the hood and its duct, the prep table, the pass),
 the doors (DOOR: the kitchen's swing door and the fire door, whole, open and broken), the stage (BAND: a tinsel backdrop, a mic stand, an
 amp, a drum kit; its top in boards), a mirror ball, the club's card, three more papers for the long walls, and the drinks and the jacket
 as things of their own (item textures and models, and the jacket's worn layer).
@@ -19,8 +19,10 @@ The broken states lie low and nothing stands in the way of feet in them (ClubBlo
 --check verifies everything."""
 from pathlib import Path
 from PIL import Image, ImageDraw
-import argparse, json, random
+import argparse, functools, json, math, random
 import flicker
+import looks
+import redrawn
 
 ROOT = Path(__file__).resolve().parents[1]; A = ROOT / 'src/main/resources/assets/the_oldest_house'; NS = 'the_oldest_house:'
 T = 'block/good_night_out/'
@@ -30,7 +32,7 @@ STAGES = {'table': 3, 'chair': 4, 'speaker': 2, 'panel': 2, 'partition': 2, 'cra
           'pans': 2, 'hooks': 2, 'glasses': 1, 'poster': 1, 'card': 1, 'screen': 2, 'floor': 1, 'ceiling': 1, 'sconce': 1, 'shelf': 1,
           'counter': 1, 'stove': 1, 'menu': 1, 'host': 1, 'brick': 1, 'outwall': 1, 'yard': 1, 'fence': 1, 'kitchen': 1, 'door': 3, 'band': 1}
 # The kinds whose VAR is the thing itself, all sixteen of it (or as many as there are): no wall course, no break.
-FULL_VAR = {'brick': 16, 'outwall': 16, 'yard': 16, 'fence': 7, 'kitchen': 6, 'band': 8}
+FULL_VAR = {'brick': 16, 'outwall': 16, 'yard': 16, 'fence': 7, 'kitchen': 7, 'band': 8}
 
 
 def rng(name):
@@ -44,12 +46,16 @@ def plain(colour, edge=None):
 
 
 def grain(base, dark, light, name, vertical=True):
-    im = plain(base); d = ImageDraw.Draw(im); r = rng(name)
+    """Wood: streaks two to six pixels long, darker and lighter, along the grain, which go on over the picture's edge. 0.4.846: it had been single dots
+    thrown over the board, which read as grit."""
+    im = plain(base); px = im.load(); r = rng(name)
     for i in range(16):
-        for k in range(16):
-            if r.random() < .16:
-                x, y = (i, k) if vertical else (k, i)
-                d.point((x, y), fill=dark if r.random() < .6 else light)
+        k, left = r.randrange(16), 16
+        while left > 3:
+            n, c = r.randint(2, 6), dark if r.random() < .6 else light
+            if r.random() < .55:
+                for j in range(n): px[(i, (k + j) % 16) if vertical else ((k + j) % 16, i)] = hexa(c) if isinstance(c, str) else c
+            gap = n + r.randint(2, 5); k += gap; left -= gap
     return im
 
 
@@ -131,16 +137,56 @@ def trim():
     return im
 
 
-def wool(name):
-    im = plain('#3c3d40'); d = ImageDraw.Draw(im); r = rng(name)
-    for _ in range(40): d.point((r.randrange(16), r.randrange(16)), fill=r.choice(('#34353a', '#45464a')))
-    return im
+WOOL = {'m': '#3e3f43', 'l': '#505157', 'd': '#2c2d31', 'k': '#1c1d20', 'c': '#5c5d64', 'b': '#8e8c86', 'r': '#7a3030', 'R': '#5e2424', 't': '#d8d0b8'}
+
+
+@functools.lru_cache(None)
+def jacket():
+    """The gray jacket: from behind, hung over a chair (collar, sleeves down either side, the seam down its back), its tail; dropped on the floor, open, with
+    its red lining showing at the neck, a row of buttons and two pockets; a sleeve by itself; its edges."""
+    return sheet('coat', 32, back=redrawn.art('''
+        mlcccccccdm
+        lldddddddmd
+        mdmmmmmmmkd
+        mdlmmmmmmkd
+        mdlmmmmmmkd
+        mdlmmdmmmkd
+        mdlmmdmmmkd
+        mdlmmdmmmkd
+        ldlmmdmmmkl
+        ddlmmdmmmkd''', WOOL), tail=redrawn.art('''
+        lmmmmdmmmd
+        lmmmmdmmmd
+        lmmmmdmmmd
+        ddddddkddk''', WOOL), spread=redrawn.art('''
+        lllccrrccmmm
+        lmmcRrrcdmmd
+        lmmdccccdmmd
+        lmmmdcckmmmd
+        lmmmmmbkmmmd
+        lmdddmmkdddd
+        lmmmmmbkmmmd
+        lmmmmmmkmmmd
+        lmmmmmbkmmmd
+        dddddddkdddk''', WOOL), sleeve=redrawn.art('''
+        cdlll
+        cdmmm
+        kkddd''', WOOL), edge=redrawn.art('ld\nmd\nmd\nmd\nmd\nmd\nmd\nmd\nld\ndk', WOOL), hem=redrawn.art('mmmmmmmmmmmm\ndddddddddddd', WOOL))
 
 
 def lining():
-    im = plain('#6a2a2a'); d = ImageDraw.Draw(im)
-    for x in range(0, 16, 3): d.line((x, 0, x, 15), fill='#5a2222')
-    return im
+    """The jacket from the front as it hangs over a chair, open: its red lining, the maker's tab at the neck."""
+    return page((0, 0, redrawn.art('''
+        lcccccccccmm
+        lcRrrttrRcmm
+        mdRrrrrrRdmm
+        mdRrrRrrRdmm
+        mdRrrRrrRdmm
+        mdRrrRrrRdmm
+        mdRrrRrrRdmm
+        mdRrrRrrRdmm
+        mdRrrRrrRdmm
+        kkRRRRRRRkkk''', WOOL)))
 
 
 def steel():
@@ -148,9 +194,16 @@ def steel():
 
 
 def glass():
-    im = plain('#00000000'); d = ImageDraw.Draw(im)
-    d.rectangle((3, 2, 12, 15), fill='#c8d8e0a0', outline='#e8f0f4c0'); d.rectangle((4, 8, 11, 14), fill='#c89040b0')
-    return im
+    """The glasses left on the tables, three pixels wide: a pint with its head on, a long drink with a slice of lime, a short one, each on its thick foot,
+    clear above the drink. The second row holds their tops, the last the wine glasses a pixel wide."""
+    ink = {'r': '#dfeaf0', 'f': '#f6efdc', 'F': '#e2d6b8', 'b': '#d09a3a', 'B': '#a8741e', 't': '#c2d8d4', 'T': '#a8c2be', 'l': '#9aba4a', 'w': '#a4561e', 'W': '#7e3e14', 'v': '#7a1c2a'}
+    return page((0, 0, redrawn.art('''
+        fFfr.rr.r
+        bbBr.rr.r
+        bbBtlTwwW
+        bbBttTrrr
+        rrrttT...
+        ...rrr...''', ink)), (0, 6, redrawn.art('fffrrrrrr\nfffrlrrwr\nffFrrrrrr', ink)), (0, 9, redrawn.art('r\nv\nr', ink)))
 
 
 # A small capital font, three pixels by five, for the club's printed paper.
@@ -182,15 +235,83 @@ def centred(d, y, text, ink, x0, x1, scale=1):
     return write(d, x0 + (x1 - x0 + 1 - width) // 2, y, text, ink, scale)
 
 
+# ---- 0.4.846: a pixel of a picture is a pixel of the model ----
+# Most of the club's small things had their whole picture of sixteen pixels laid on each face, however small, so that a bin's pixels were finer than the
+# wall's behind it and a tap was a smear. Their pictures are drawn at the size of the faces now, one or several on a picture, and cut() lays them on.
+def page(*patches):
+    """Drawings side by side on one picture, each at its place: (across, down, drawing). What is left free takes the color beside it."""
+    im = Image.new('RGBA', (16, 16)); boxes = []
+    for x, y, one in patches:
+        assert x + one.width <= 16 and y + one.height <= 16 and not any(x < a + w and a < x + one.width and y < c + h and c < y + one.height for a, c, w, h in boxes), (x, y, one.size)
+        im.paste(one, (x, y)); boxes.append((x, y, *one.size))
+    src = im.copy()
+    for y in range(16):
+        for x in range(16):
+            if not any(a <= x < a + w and c <= y < c + h for a, c, w, h in boxes):
+                _, a, c, w, h = min((max(a - x, 0, x - a - w + 1) + max(c - y, 0, y - c - h + 1), a, c, w, h) for a, c, w, h in boxes)
+                im.putpixel((x, y), src.getpixel((min(max(x, a), a + w - 1), min(max(y, c), c + h - 1))))
+    return im
+
+
+def field(w, h, color, light=0, dark=0, seed=None, spread=0):
+    """A plain face w by h: its upper and left edge lighter, its lower and right one darker."""
+    im = Image.new('RGBA', (w, h), color); px = im.load(); r = random.Random(seed if seed is not None else f'{color} {w} {h}')
+    for y in range(h):
+        for x in range(w):
+            k = -dark if dark and (x == w - 1 and w > 1 or y == h - 1 and h > 1) else light if light and (y == 0 or x == 0) else 0
+            px[x, y] = shade(color, k + (r.randint(-spread, spread) if spread else 0))
+    return im
+
+
+def sheet(name, size, **faces):
+    """Several drawings of faces on one picture under one of the club's names, which finds each of them its place (redrawn.Sheet)."""
+    s = redrawn.Sheet(T + name, size)
+    for k, im in faces.items(): s.put(k, im)
+    return s
+
+
+def laid(on, key, a, b, all_=None, rot=None, **faces):
+    """An element whose faces are drawings of such a sheet, which the model calls `key`."""
+    e = redrawn.part(on, a, b, all_, spin=rot, **faces)
+    for f in e['faces'].values():
+        if f['texture'] == '#s': f['texture'] = '#' + key
+    return e
+
+
+def vessel(w, h, light, mid, dark, rim, foot):
+    """The side of a round pot: its rim, the light down its left, the shadow down its right, its foot."""
+    im = Image.new('RGBA', (w, h), mid); d = ImageDraw.Draw(im); x = 1 if w > 5 else 0
+    d.line((x, 0, x, h), fill=light); d.line((w - 1, 0, w - 1, h), fill=dark)
+    if w > 8: d.line((w - 2, 0, w - 2, h), fill=dark)
+    d.line((0, h - 1, w, h - 1), fill=foot); d.line((0, 0, w, 0), fill=rim)
+    return im
+
+
+def from_above(w, h, rim, inside, glint=None):
+    """A pot from above: the ring of its rim and what is in it."""
+    im = Image.new('RGBA', (w, h), rim); d = ImageDraw.Draw(im); d.rectangle((1, 1, w - 2, h - 2), fill=inside)
+    if glint: d.line((1, 1, w - 3, 1), fill=glint); d.line((1, 1, 1, h - 3), fill=glint)
+    return im
+
+
+def strips(light, mid, dark):
+    """Bright metal for thin things: three rows for a rod that lies (light, middle, dark), and under them three columns for one that stands."""
+    im = plain(mid); d = ImageDraw.Draw(im)
+    for k, c in enumerate((light, mid, dark)): d.line((k, 3, k, 15), fill=c); d.line((0, k, 15, k), fill=c)
+    return im
+
+
 def poster():
-    """The club's dance-night poster, pasted to the back lot's brick wall and left there through a winter: printed in red and black on
-    cream, gone soft and grey at the edges, a corner torn away and the paste showing in a stain. The face is the middle 48 pixels
-    across (12 of the block's 16) by the whole 64 down."""
-    im = Image.new('RGBA', (64, 64), (0, 0, 0, 0)); d = ImageDraw.Draw(im); rng = random.Random(810)
-    x0, x1 = 8, 55
-    d.rectangle((x0, 0, x1, 63), fill='#ddd2b8')
-    for _ in range(140):
-        x, y = rng.randint(x0, x1), rng.randint(0, 63); im.putpixel((x, y), (200 + rng.randint(-14, 6), 190 + rng.randint(-14, 6), 166 + rng.randint(-14, 6), 255))
+    """The club's dance-night poster, pasted to the back lot's brick wall and left there through a winter: printed in red and black on cream, worn at its
+    edges, damp at the foot, a corner torn away. The face is the middle 48 pixels across (12 of the block's 16) by the whole 64 down. 0.4.846: the words stay
+    as fine as they must be to be read, but the paper under them wears in the block's own pixels now, in three tones, where it had been shaded smoothly
+    toward its edges and flecked with pink and green."""
+    im = Image.new('RGBA', (64, 64), (0, 0, 0, 0)); d = ImageDraw.Draw(im); x0, x1 = 8, 55
+    ink = {'.': '#ddd2b8', 'w': '#cec2a4', 'd': '#bbae8e'}
+    wear = ('wwwwwwwwwwww', '............', '............', '............', 'w..........w', 'w...........', '...........w', 'w..........w', 'w.........ww', '...........w', 'w...........',
+            'w..........w', 'ww.........w', 'w..........w', 'ww..w....www', 'dwwddwwddddd')
+    for y, row in enumerate(wear):
+        for x, c in enumerate(row): d.rectangle((x0 + x * 4, y * 4, x0 + x * 4 + 3, y * 4 + 3), fill=ink[c])
     d.rectangle((x0, 2, x1, 15), fill='#a8231e')
     centred(d, 4, 'FRIDAY', '#f1e6cc', x0, x1, 2)
     centred(d, 19, 'DANCE', '#1e1a18', x0, x1, 2)
@@ -199,15 +320,8 @@ def poster():
     centred(d, 46, '8 TILL LATE', '#1e1a18', x0, x1)
     centred(d, 52, 'BAR TILL 11', '#1e1a18', x0, x1)
     centred(d, 58, 'ALL WELCOME', '#7a1a16', x0, x1)
-    # A season on the wall: damp at the foot, the edges greyed, a corner gone and the brick's paste showing where it was.
-    for y in range(64):
-        for x in range(x0, x1 + 1):
-            r_, g_, b_, a_ = im.getpixel((x, y))
-            edge = min(x - x0, x1 - x, y, 63 - y)
-            k = max(0, 4 - edge) * 9 + (max(0, y - 52) * 3 if rng.random() < .7 else 0)
-            if k: im.putpixel((x, y), (max(0, r_ - k), max(0, g_ - k), max(0, b_ - k + 4), a_))
     d.polygon([(x1 - 4, 63), (x1, 63), (x1, 59)], fill=(0, 0, 0, 0))
-    d.line((x1 - 4, 63, x1, 59), fill='#b9ae94')
+    d.line((x1 - 4, 63, x1, 59), fill='#ece2ca')
     return im
 
 
@@ -389,9 +503,11 @@ def parquet():
 
 
 def boards():
+    """The dance floor: four pale boards to a block, each with one joint. 0.4.846: the boards had run on without an end, and nails had stood in rows in
+    the middle of them."""
     im = grain('#b48a58', '#9c7446', '#c89c68', 'dance', vertical=False); d = ImageDraw.Draw(im)
     for y in (3, 7, 11, 15): d.line((0, y, 15, y), fill='#7a5634')
-    for x, y in ((5, 1), (12, 5), (2, 9), (9, 13)): d.point((x, y), fill='#6a4628')
+    for x, y in ((5, 1), (12, 5), (2, 9), (9, 13)): d.line((x, y - 1, x, y + 1), fill='#7a5634')
     return im
 
 
@@ -413,6 +529,15 @@ def tin():
     return im
 
 
+def beam():
+    """The ceiling's beams of black oak, the grain along them: a side of three pixels in the rows 0 to 2, the under side in the rows 3 to 12, the edges
+    between them a shade lighter."""
+    im = grain('#2a1a10', '#1f130a', '#35221a', 'beam', False); d = ImageDraw.Draw(im)
+    d.line((0, 0, 15, 0), fill='#1a0f08')
+    for y in (2, 3, 12): d.line((0, y, 15, y), fill='#3b271b')
+    return im
+
+
 def mahogany(name, light=0):
     return speckle(grain(shade('#4a2418', light), shade('#38180e', light), shade('#5c2e1e', light), name), name, .05, 4)
 
@@ -429,58 +554,99 @@ def velvet(name='velvet', base='#6e1a22'):
 
 
 def linen(name='linen', stain=None):
+    """A table's white cloth: plain, a thread darker here and there, a hem along one edge."""
     im = plain('#eeebe2'); d = ImageDraw.Draw(im); r = rng(name)
-    for y in range(0, 16, 2): d.line((0, y, 15, y), fill='#e2ded4')
+    for y in range(1, 15, 2):
+        x = r.randrange(16); d.line((x, y, min(15, x + r.randint(2, 5)), y), fill='#e4e0d6')
     d.line((0, 15, 15, 15), fill='#cfcabd')
     if stain:
         for _ in range(8): x, y = r.randrange(16), r.randrange(16); d.ellipse((x - 2, y - 1, x + 2, y + 2), fill=stain)
     return im
 
 
-def plate():
-    im = plain('#00000000'); d = ImageDraw.Draw(im)
-    d.ellipse((0, 0, 15, 15), fill='#f4f2ec', outline='#c8c4b8'); d.ellipse((4, 4, 11, 11), outline='#e0dcd2')
-    d.arc((1, 1, 14, 14), 200, 260, fill='#2e5a46')
+def linen_drop():
+    """The same cloth where it hangs over the table's edge, seven pixels deep: its folds, and the hem at its foot."""
+    im = plain('#e6e2d8'); d = ImageDraw.Draw(im); d.line((0, 0, 15, 0), fill='#f4f2ea')
+    for x, y in ((2, 2), (5, 3), (9, 1), (13, 2)): d.line((x, y, x, 15), fill='#cbc6b9'); d.line((x + 1, y, x + 1, 15), fill='#f0ede4')
+    d.line((0, 6, 15, 6), fill='#c4bfb2')
     return im
 
 
+def plate():
+    """A dinner plate, four pixels across."""
+    return page((0, 0, redrawn.art('.rr.\nrssr\nrssr\n.rr.', {'r': '#fdfcf7', 's': '#c2cdc4'})))
+
+
 def candle():
-    im = plain('#efe6c8'); d = ImageDraw.Draw(im); d.rectangle((0, 0, 15, 2), fill='#ffd27a'); d.point((7, 0), fill='#fff4c0'); return im
+    """A lit candle, a pixel wide: the flame, the glow in the wax under it."""
+    im = plain('#efe6c8'); d = ImageDraw.Draw(im); d.line((0, 0, 15, 0), fill='#fff6cc'); d.line((0, 1, 15, 1), fill='#f6b04a'); return im
 
 
 def bottle(colour='#1e4a2a'):
-    im = plain(colour); d = ImageDraw.Draw(im)
-    d.rectangle((0, 7, 15, 11), fill='#e8dcc0'); d.line((0, 9, 15, 9), fill='#8a1e1e'); d.line((3, 0, 3, 15), fill=shade(colour, 40))
+    """A bottle of the house wine, two pixels wide: the foil on its neck, its label."""
+    im = plain(colour); d = ImageDraw.Draw(im); d.line((0, 0, 15, 0), fill='#8a1e2a'); d.line((0, 1, 0, 15), fill=shade(colour, 34)); d.rectangle((0, 3, 1, 4), fill='#e8dcc0')
     return im
 
 
 def flowers():
-    im = plain('#00000000'); d = ImageDraw.Draw(im); r = rng('flowers')
-    for _ in range(26):
-        x, y = r.randrange(16), r.randrange(16); d.point((x, y), fill=r.choice(('#3a6a2e', '#2e5424', '#c8283a', '#e8d8e0', '#e8b030')))
-    return im
+    """The posy in a table's vase: two sides, four pixels by three, and from above. 0.4.846: it had been dots of five colors strewn over the picture, so that
+    one or two of them hung in the air over the vase; now it is red, white and yellow heads close together over their leaves."""
+    ink = {'r': '#c23a40', 'R': '#8e2430', 'w': '#ece2d4', 'y': '#e2ae3c', 'g': '#4c7c36', 'G': '#345c28'}
+    side = redrawn.art('.rw.\nrRyw\nGgGg', ink); other = redrawn.art('.yr.\nwgRr\ngGgG', ink); top = redrawn.art('.ry.\nwrgr\nrywR\n.wr.', ink)
+    im = Image.new('RGBA', (16, 16)); im.paste(side, (0, 0)); im.paste(other, (4, 0)); im.paste(top, (0, 4)); return im
 
 
 def bread():
-    im = plain('#a8743a'); d = ImageDraw.Draw(im)
-    for x in range(0, 16, 3): d.line((x, 0, x + 2, 15), fill='#8a5a28')
-    d.ellipse((3, 3, 12, 10), fill='#d49a52', outline='#b07a3a')
-    return im
+    """A round loaf, five pixels across, with two floury cuts over its crown (0, 0), and its side (0, 5)."""
+    ink = {'c': '#b27a3e', 'l': '#d09a58', 'd': '#8a5828', 'f': '#e6c898'}
+    top = redrawn.art('clllc\nlflfc\nlflfc\nlflfd\nccddd', ink); side = redrawn.art('lllcc\ncccdd', ink)
+    return page((0, 0, top), (0, 5, side))
 
 
 def brass():
-    im = plain('#b08a3a', '#7a5e24'); d = ImageDraw.Draw(im); d.line((2, 3, 13, 3), fill='#e8c870'); d.line((2, 4, 13, 4), fill='#d4b058'); return im
+    return strips('#dcb85c', '#b08a3a', '#7e6228')
 
 
-def lampshade(base='#e8c890'):
-    im = plain(base); d = ImageDraw.Draw(im)
-    for x in range(0, 16, 2): d.line((x, 0, x, 15), fill=shade(base, -14))
-    d.line((0, 15, 15, 15), fill='#b08a3a'); d.line((0, 0, 15, 0), fill='#b08a3a')
-    return im
+def lampshade():
+    """The wall lamps' shades: pleated cloth five pixels square, lit from inside, a braid at either end."""
+    return page((0, 0, redrawn.art('''
+        ttttt
+        pqpqp
+        PqPqP
+        PqPqP
+        ttttt''', {'t': '#b48c4a', 'p': '#ecd09a', 'P': '#f6e0b0', 'q': '#dcb880'})))
+
+
+def pendant():
+    """The green glass shade of the lamps over the tables: its side, its top and the white inside of it."""
+    ink = {'h': '#58906c', 'g': '#2e5a3a', 'G': '#234630', 'y': '#c49e48', 'Y': '#93722e', 'w': '#e2d6a4', 'W': '#fff2c0'}
+    side = '''
+        hhhhhhg
+        hggggGG
+        yyyyyYY'''
+    top = '''
+        GGGGGGG
+        GhhhhgG
+        GhggggG
+        GhgygGG
+        GhggGGG
+        GggGGGG
+        GGGGGGG'''
+    inside = '''
+        YYYYYYY
+        YwwwwwY
+        YwWWWwY
+        YwWWWwY
+        YwWWWwY
+        YwwwwwY
+        YYYYYYY'''
+    return page((0, 0, redrawn.art(side, ink)), (0, 3, redrawn.art(top, ink)), (7, 3, redrawn.art(inside, ink)))
 
 
 def bulb():
-    im = plain('#fff2c0'); d = ImageDraw.Draw(im); d.ellipse((4, 4, 11, 11), fill='#ffffff'); return im
+    """A bulb three pixels wide, and the light at the bottom of a wall lamp's shade."""
+    ink = {'a': '#ffe8a0', 'w': '#fff6d4', 'W': '#ffffff'}
+    return page((0, 0, redrawn.art('aaa\naWa\naaa', ink)), (3, 0, redrawn.art('aaaaa\nawwwa\nawWwa\nawwwa\naaaaa', ink)), (0, 3, redrawn.art('www', ink)))
 
 
 def cupboard():
@@ -492,99 +658,177 @@ def cupboard():
 
 
 # The bar's bottles (the owner, December 8: "make more distinct liquor bottles for behind the bar"), each its own kind by its shape,
-# its glass, what is in it, its label and its top: drawn at 32 pixels to the block so the shapes read from across the room. A profile
-# is the bottle's half-width at each height up from its foot, in rows: (rows, half-width at the start, half-width at the end).
+# its glass, what is in it, its label and its top.
+# 0.4.846: they had been drawn at 32 pixels to the block and then squeezed, so that a bottle's pixels were a third of the shelf's. Each is written out
+# here a pixel of the picture to a pixel of the model: c its cap, h the light down its left side, b its body, d its foot, l its label, k what is printed.
 BOTTLES = {
-    'whisky': dict(profile=[(15, 4.0, 4.0), (2, 4.0, 1.6), (6, 1.5, 1.5)], glass='#b8a070', liquid='#b06a1a', level=.85, label=('#141414', 4, 11),
-                   trim='#d4b058', cap='#1a1a1a', caprows=3),
-    'gin': dict(profile=[(17, 3.5, 3.5), (3, 3.5, 1.5), (5, 1.5, 1.5)], glass='#a8d0d8', liquid='#d8ecf0', level=.9, label=('#f0ece0', 5, 12),
-                trim='#2a5a9a', cap='#c8ccd0', caprows=2, alpha=190),
-    'vodka': dict(profile=[(20, 3.0, 3.0), (2, 3.0, 1.5), (5, 1.5, 1.5)], glass='#e4ecf0', liquid='#f4f8fa', level=.9, label=('#b8202a', 9, 13),
-                  trim='#f0f0f0', cap='#b8202a', caprows=2, alpha=200),
-    'claret': dict(profile=[(14, 3.5, 3.5), (5, 3.5, 1.5), (8, 1.5, 1.5)], glass='#1e3a22', liquid='#3a0a14', level=.8, label=('#ece2c8', 3, 9),
-                   trim='#7a1a1a', cap='#7a1a24', caprows=5),
-    'champagne': dict(profile=[(12, 4.0, 4.0), (7, 4.0, 1.5), (6, 1.5, 1.5)], glass='#1a3020', liquid='#2a4020', level=.7, label=('#e8dcb0', 3, 8),
-                      trim='#1a1a1a', cap='#d4b058', caprows=8),
-    'cognac': dict(profile=[(2, 2.73, 5.0), (6, 5.0, 5.0), (3, 5.0, 1.5), (7, 1.5, 1.5)], glass='#c89a5a', liquid='#8a4a12', level=.9,
-                   label=('#d4b058', 3, 6), trim='#5a2a10', cap='#3a2010', caprows=3),
-    'rum': dict(profile=[(15, 4.0, 4.0), (2, 4.0, 1.5), (5, 1.5, 1.5)], glass='#3a2210', liquid='#2a1408', level=.85, label=('#e8c040', 5, 11),
-                trim='#a8231e', cap='#d4b058', caprows=2),
-    'liqueur': dict(profile=[(1, 2.7, 4.5), (8, 4.5, 4.5), (3, 4.5, 1), (8, 1, 1)], glass='#e0d8d0', liquid='#c8401a', level=.8, label=('#1e3a2a', 3, 6),
-                    trim='#d4b058', cap='#c8401a', caprows=2, alpha=210),
-    'absinthe': dict(profile=[(13, 3.0, 3.0), (3, 3.0, 1.5), (4, 1.5, 1.5)], glass='#90b070', liquid='#5a9a2a', level=.85, label=('#e8e0c0', 4, 10),
-                     trim='#2a4a1a', cap='#8a6a3a', caprows=3, alpha=220),
-    'tequila': dict(profile=[(13, 3.5, 3.5), (1, 3.5, 1.5), (4, 1.5, 1.5)], glass='#e0e4d8', liquid='#d8a840', level=.9, label=('#2a4a8a', 4, 10),
-                    trim='#e8dcc0', cap='#b48a58', caprows=5, alpha=200),
-    'vermouth': dict(profile=[(16, 3.5, 3.5), (4, 3.5, 1.5), (4, 1.5, 1.5)], glass='#5a6a3a', liquid='#6a1424', level=.75, label=('#e8e0d0', 5, 13),
-                     trim='#a8231e', cap='#d4b058', caprows=2),
-    'bitters': dict(profile=[(9, 2.5, 2.5), (2, 2.5, 1.5), (3, 1.5, 1.5)], glass='#4a2a14', liquid='#3a1408', level=.9, label=('#f0ece0', 1, 9),
-                    trim='#e8c040', cap='#e8c040', caprows=3),
+    'whisky': ('''
+        .cc.
+        .cc.
+        .hb.
+        hbbb
+        hbbb
+        llll
+        kkkk
+        llll
+        hbbb
+        dddd''', dict(c='#2a2224', h='#e6a850', b='#b8702a', d='#8a4e1e', l='#1d191c', k='#d8b25a')),
+    'gin': ('''
+        .c.
+        .h.
+        .h.
+        hbb
+        hbb
+        lll
+        kkk
+        lll
+        hbb
+        hbb
+        ddd''', dict(c='#e4e8ea', h='#dcf0f4', b='#9cc6d2', d='#7aa6b6', l='#f1ede2', k='#2f5f9c')),
+    'vodka': ('''
+        .c.
+        .c.
+        .h.
+        hbb
+        hbb
+        hbb
+        kkk
+        kkk
+        hbb
+        hbb
+        hbb
+        ddd''', dict(c='#b8232c', h='#ffffff', b='#ccd8dd', d='#a4b4bc', k='#b8232c')),
+    'claret': ('''
+        .c.
+        .c.
+        .c.
+        .b.
+        hbb
+        hbb
+        lll
+        lll
+        lll
+        hbb
+        hbb
+        ddd''', dict(c='#8a1f2a', h='#4c7a50', b='#24402a', d='#182c20', l='#ece2c8')),
+    'champagne': ('''
+        .cc.
+        .cc.
+        .cc.
+        .hb.
+        hbbb
+        hbbb
+        llll
+        llll
+        hbbb
+        hbbb
+        dddd''', dict(c='#d4af50', h='#416a4a', b='#1f3a26', d='#15291d', l='#e8dcb0')),
+    'cognac': ('''
+        ..c..
+        ..c..
+        ..h..
+        .hbb.
+        hbbbb
+        hbllb
+        hbllb
+        .ddd.''', dict(c='#4a2c1a', h='#dc9c54', b='#9c5a22', d='#74401a', l='#e4c264')),
+    'rum': ('''
+        .cc.
+        .hb.
+        hbbb
+        hbbb
+        llll
+        kkkk
+        llll
+        hbbb
+        dddd''', dict(c='#d8b04a', h='#7a5030', b='#43281a', d='#2e1a12', l='#e8bf40', k='#b02a20')),
+    'liqueur': ('''
+        ..c..
+        ..h..
+        ..h..
+        ..h..
+        .hbb.
+        hbbbb
+        hbllb
+        hbbbb
+        .ddd.''', dict(c='#e8dcc8', h='#f4a47c', b='#d0552a', d='#a03c1e', l='#f0d890')),
+    'absinthe': ('''
+        .c.
+        .h.
+        hbb
+        hbb
+        lll
+        lll
+        hbb
+        hbb
+        ddd''', dict(c='#97713e', h='#b8e480', b='#6cae3c', d='#4c8632', l='#e8e0c0')),
+    'tequila': ('''
+        .cc.
+        .cc.
+        hbbb
+        hbbb
+        kkkk
+        kkkk
+        hbbb
+        dddd''', dict(c='#c09a68', h='#f8e8a4', b='#dcac48', d='#b48432', k='#2f5190')),
+    'vermouth': ('''
+        .c.
+        .h.
+        .b.
+        hbb
+        hbb
+        lll
+        kkk
+        lll
+        hbb
+        hbb
+        ddd''', dict(c='#d8b25a', h='#94a45c', b='#5e6c38', d='#46532e', l='#e8e0d0', k='#a8281e')),
+    'bitters': ('''
+        cc
+        bb
+        ll
+        ll
+        ll
+        bb''', dict(c='#e8c040', b='#5a3420', l='#f1ede2')),
 }
+SHELF_SHADOW = '#1c100c'
 
 
-def bottle_at(im, x0, kind, foot=31):
-    """One bottle, its foot on the shelf, its left edge at x0: glass with the light down its left side and shadow down its right,
-    what is in it to its level, the label round it with a line of print, and its cap, cork or foil. Returns its width."""
-    b = BOTTLES[kind]; px = im.load(); alpha = b.get('alpha', 255)
-    rows = []
-    for n, h0, h1 in b['profile']:
-        for k in range(n): rows.append(h0 + (h1 - h0) * (k + .5) / n)
-    width = int(round(max(rows) * 2)); cx = x0 + width / 2; height = len(rows)
-    body = sum(n for n, h0, h1 in b['profile'][:1]); lab, l0, l1 = b['label']
-    glass, liquid = hexa(b['glass']), hexa(b['liquid'])
-    for r, hw in enumerate(rows):
-        y = foot - r
-        if y < 0: break
-        left, right = int(round(cx - hw)), int(round(cx + hw)) - 1
-        top = r >= height - b['caprows']
-        for x in range(left, right + 1):
-            if not 0 <= x < im.width: continue
-            edge = x == left or x == right
-            if top: c = shade(b['cap'], 25 if x == left + 1 else -20 if x == right else 0); a = 255
-            elif l0 <= r <= l1 and not edge or l0 <= r <= l1 and hw > 2.5:
-                c = hexa(lab)
-                if r in (l0, l1): c = hexa(b['trim'])
-                elif r == (l0 + l1) // 2 and left + 2 <= x <= right - 2 and (x + r) % 2 == 0: c = hexa(b['trim'])
-                c = shade(c, 18 if x == left + 1 else -24 if x == right else 0); a = 255
-            else:
-                full = r < height * b['level'] and not edge
-                c = tuple(int(g * .35 + q * .65) for g, q in zip(glass[:3], liquid[:3])) + (255,) if full else glass
-                c = shade(c, 55 if x == left + 1 else -30 if edge else 0); a = alpha if not edge else min(255, alpha + 40)
-            px[x, y] = c[:3] + (a,)
-    return width
-
-
-def bottles(kinds):
-    """A shelf of bottles against the bar's mirror, each a different kind, standing with a little air between them."""
-    widths = [int(round(max(max(h0, h1) for n, h0, h1 in BOTTLES[k]['profile']) * 2)) for k in kinds]
-    span = sum(widths) + len(kinds) - 1; assert span <= 32, kinds
-    im = Image.new('RGBA', (32, 32), (0, 0, 0, 0)); x = (32 - span) // 2
-    for kind in kinds: x += bottle_at(im, x, kind) + 1
+def bottles(row, behind):
+    """A row of bottles on a shelf fourteen pixels wide, its foot on the shelf's floor, with a little air between them (a dot in `row` is a pixel more of
+    it). The row at the back stands in the shadow of the shelf."""
+    kinds = row.split(); things = [None if k == '.' else redrawn.art(*BOTTLES[k]) for k in kinds]
+    span = sum(1 if t is None else t.width + 1 for t in things) - 1; assert span <= 14, (row, span)
+    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); x = 1 + (14 - span) // 2
+    for t in things:
+        if t is None: x += 1; continue
+        im.paste(t, (x, 15 - t.height), t); x += t.width + 1
+    if behind:
+        px = im.load()
+        for y in range(16):
+            for x in range(16):
+                if px[x, y][3]: px[x, y] = hexa(redrawn.mix(px[x, y], SHELF_SHADOW, .56))
     return im
 
 
-def _shelves():
-    """Twelve shelves of bottles behind the bar, each its own (the owner, December 8: "please don't loop the liquor cabinet"): every
-    shelf a front row and a back row, no two rows alike, four bottles where four fit, three where they do not."""
-    r = random.Random(1208); kinds = sorted(BOTTLES); seen = set(); out = {}
-    def width(ks): return sum(int(round(max(max(h0, h1) for n, h0, h1 in BOTTLES[k]['profile']) * 2)) for k in ks) + len(ks) - 1
-    for i in range(24):
-        while True:
-            ks = r.sample(kinds, 4)
-            if width(ks) > 32: ks = ks[:3]
-            if tuple(ks) not in seen and width(ks) <= 32: break
-        seen.add(tuple(ks)); out['bottles_%d' % i] = tuple(ks)
-    return out
-
-
-SHELVES = _shelves()
-SHELF_SETS = 12
+# Twelve shelves of bottles behind the bar, each its own (the owner, December 8: "please don't loop the liquor cabinet"): the row at the back, which is
+# mostly the tall ones, and the row in front of it. No two rows are alike.
+SHELF_ROWS = (
+    ('champagne vodka claret', 'rum cognac bitters'), ('whisky gin vermouth', 'liqueur tequila absinthe'), ('claret whisky vodka', 'absinthe cognac tequila'),
+    ('gin champagne claret', 'bitters rum liqueur'), ('vodka vermouth whisky', 'tequila . absinthe rum'), ('vermouth claret champagne', 'gin bitters cognac'),
+    ('claret . vodka gin', 'liqueur absinthe . bitters'), ('champagne vermouth vodka', 'tequila bitters cognac'), ('gin . claret vermouth', 'whisky absinthe tequila'),
+    ('vodka champagne whisky', 'cognac bitters liqueur'), ('vermouth gin champagne', 'claret tequila bitters'), ('whisky claret . gin', 'absinthe rum . vodka'))
+SHELVES = {f'bottles_{2 * i + k}': (row, k == 0) for i, rows in enumerate(SHELF_ROWS) for k, row in enumerate(rows)}
+SHELF_SETS = len(SHELF_ROWS)
 SHELF_BARE = SHELF_SETS + 1
+assert SHELF_SETS == 12 and len({row for row, behind in SHELVES.values()}) == 24
 
 
 def mirror():
-    im = plain('#5a6a70'); d = ImageDraw.Draw(im)
-    for k in range(0, 16, 5): d.line((k, 15, k + 6, 0), fill='#7a8a90')
+    """The glass at the back of the shelves in its gilt frame, one broad glint across it."""
+    im = plain('#56666d'); d = ImageDraw.Draw(im)
+    for y in range(16):
+        x = 3 + (15 - y) // 2; d.line((x, y, x + 1, y), fill='#74868d'); d.point((x + 4, y), fill='#64757c')
     d.rectangle((0, 0, 15, 15), outline='#b08a3a')
     return im
 
@@ -596,24 +840,47 @@ def cabinet():
 
 
 def steel_top():
-    im = plain('#b4b8bc'); d = ImageDraw.Draw(im); r = rng('steel')
-    for _ in range(12): x, y = r.randrange(16), r.randrange(16); d.line((x, y, min(15, x + 3), y), fill='#c8ccd0')
-    d.rectangle((0, 0, 15, 15), outline='#8a8e92')
+    """A steel worktop: a rolled edge along its front, which its narrow sides show too, an upstand at the back, a few long scratches. No line down its
+    sides, so that a row of cupboards has one top."""
+    im = plain('#b4b8bc'); d = ImageDraw.Draw(im)
+    for x, y, n in ((2, 3, 5), (9, 5, 4), (4, 8, 3), (10, 10, 5), (1, 12, 4)): d.line((x, y, x + n - 1, y), fill='#c2c6ca')
+    for x, y, n in ((7, 6, 3), (12, 8, 2), (5, 11, 3)): d.line((x, y, x + n - 1, y), fill='#a4a8ac')
+    d.line((0, 0, 15, 0), fill='#cdd1d5'); d.line((0, 15, 15, 15), fill='#8e9296')
     return im
 
 
 def range_front():
-    im = plain('#2a2a2e', '#1a1a1c'); d = ImageDraw.Draw(im)
-    for x in (2, 6, 10, 13): d.ellipse((x - 1, 1, x + 1, 3), fill='#b4b8bc')
-    d.rectangle((2, 6, 13, 14), fill='#18181a', outline='#8a8e92'); d.rectangle((4, 8, 11, 11), fill='#4a2a10'); d.line((3, 5, 12, 5), fill='#c8ccd0')
-    return im
+    """The kitchen range: a steel strip with four knobs, the rail to hang a cloth on, the oven's door with the light on inside."""
+    return page((0, 0, redrawn.art('''
+        ssssssssssssssss
+        kKKKKKKKKKKKKKKk
+        kKlmKKlmKKlmKlmk
+        kKmdKKmdKKmdKmdk
+        kKKKKKKKKKKKKKKk
+        kkkkkkkkkkkkkkkk
+        kllllllllllllllk
+        kmddddddddddddmk
+        kKKKKKKKKKKKKKKk
+        kKKooooooooooKKk
+        kKKooOOOOooooKKk
+        kKKoooooOOOooKKk
+        kKKooooooooooKKk
+        kKKKKKKKKKKKKKKk
+        kkkkkkkkkkkkkkkk
+        kkkkkkkkkkkkkkkk''', {'s': '#8a8e92', 'k': '#1a1a1c', 'K': '#2a2a2e', 'l': '#c8ccd0', 'm': '#9a9ea2', 'd': '#5e6266', 'o': '#4a2a10', 'O': '#7a4818'})))
 
 
 def hob():
-    im = plain('#202024'); d = ImageDraw.Draw(im)
-    for cx, cy in ((4, 4), (11, 4), (4, 11), (11, 11)):
-        d.ellipse((cx - 3, cy - 3, cx + 3, cy + 3), outline='#4a4a50'); d.ellipse((cx - 1, cy - 1, cx + 1, cy + 1), fill='#3a3a40')
-    d.ellipse((8, 1, 14, 7), outline='#c84a1a')
+    """Its top: four iron rings, one of them lit."""
+    im = plain('#202024'); ring = '''
+        .oooo.
+        oxxxxo
+        oxccxo
+        oxccxo
+        oxxxxo
+        .oooo.'''
+    for x, y, lit in ((1, 1, 0), (9, 1, 1), (1, 9, 0), (9, 9, 0)):
+        one = redrawn.art(ring, {'o': '#d8581e' if lit else '#4e4e54', 'x': '#2a1a14' if lit else '#17171a', 'c': '#8a3a1a' if lit else '#38383e'}); im.paste(one, (x, y), one)
     return im
 
 
@@ -664,26 +931,39 @@ def chalk_menu():
 
 
 def picture(kind):
-    """A framed picture on the paper: a gilt frame round a landscape, a harbour, or flowers in a jug."""
-    im = Image.new('RGBA', (64, 64), (0, 0, 0, 0)); d = ImageDraw.Draw(im); r = random.Random(kind)
-    d.rectangle((6, 10, 57, 53), fill='#a8843a'); d.rectangle((8, 12, 55, 51), fill='#6a5020'); d.rectangle((10, 14, 53, 49), fill='#8a9aa0')
-    x0, y0, x1, y1 = 10, 14, 53, 49
-    if kind == 1:
-        d.rectangle((x0, y0, x1, 34), fill='#a8b8b8'); d.rectangle((x0, 34, x1, y1), fill='#5a6a34')
-        d.polygon([(x0, 34), (22, 24), (34, 34)], fill='#6a7a6a'); d.polygon([(26, 34), (42, 22), (x1, 34)], fill='#7a8a7a')
-        d.rectangle((x0, 40, x1, 42), fill='#7a7a54'); d.ellipse((40, 36, 48, 44), fill='#3a4a24')
-    elif kind == 2:
-        d.rectangle((x0, y0, x1, 30), fill='#c8c0a0'); d.rectangle((x0, 30, x1, y1), fill='#3a5a6a')
-        for bx in (16, 34):
-            d.polygon([(bx, 36), (bx + 12, 36), (bx + 9, 40), (bx + 3, 40)], fill='#5a2a1a'); d.line((bx + 6, 22, bx + 6, 36), fill='#2a1a10')
-            d.polygon([(bx + 7, 23), (bx + 12, 33), (bx + 7, 33)], fill='#e8e0c8')
-        for y in range(42, 49, 3): d.line((x0 + r.randint(0, 6), y, x1 - r.randint(0, 6), y), fill='#5a7a8a')
-    else:
-        d.rectangle((x0, y0, x1, y1), fill='#3a2a22'); d.rectangle((x0, 42, x1, y1), fill='#6a4a2a')
-        d.polygon([(26, 42), (38, 42), (36, 30), (28, 30)], fill='#c8c0b0')
-        for _ in range(16):
-            cx, cy = r.randint(22, 42), r.randint(17, 31); d.ellipse((cx - 2, cy - 2, cx + 2, cy + 2), fill=r.choice(('#c8283a', '#e8d8b0', '#d87a2a', '#3a6a2e')))
-    d.rectangle((6, 10, 57, 53), outline='#d4b058'); d.rectangle((8, 12, 55, 51), outline='#5a4218')
+    """A framed picture on the paper, twelve pixels by ten: an old gilt frame, gone dull, round hills with a lane, two boats in a harbor, or flowers in a
+    jug. 0.4.846: they had been painted at sixty-four pixels, four times as fine as the paper they hang on."""
+    ink = {'s': '#b8c8c8', 'c': '#dfe4da', 'f': '#93a396', 'h': '#6f8262', 'g': '#84934a', 'G': '#6b7a3a', 'y': '#c8b684', 'T': '#3c4f28',
+           'e': '#c2b48c', 'E': '#d2c6a0', 'o': '#4a6c7c', 'O': '#6e909c', 'w': '#fbf6e6', 'W': '#dccfae', 'm': '#4a3424', 'b': '#6a2e1c', 'B': '#4c2014',
+           'k': '#3e2c24', 'K': '#4c372c', 't': '#7a5630', 'j': '#d4ccb8', 'J': '#a8a08c', 'r': '#c8303c', 'R': '#8e1e2a', 'a': '#e08a34', 'v': '#ecdcb0', 'l': '#46703a'}
+    inside = ('''
+        sssccsssss
+        ssccccssss
+        ssssssssff
+        sfffsssfff
+        ffffhhhhhh
+        hhhhhhTTgg
+        ggygggTTgg
+        GgyygGGGgG''', '''
+        EEEeeeeeee
+        eeewWeeEEE
+        eeewwWeeee
+        EEewwwWewW
+        eeewwwWewW
+        oobbbbBobB
+        oOoBBBoooo
+        ooooooOOOo''', '''
+        kkkrRkakkk
+        kKrRlvaakk
+        kKvlrrlRkk
+        kKKvlRvKkk
+        KKKjjjJKKk
+        KKKKjJKKKK
+        tttjjjJttt
+        tttjjJJttt''')[kind - 1]
+    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rectangle((2, 3, 13, 12), fill='#74571f'); d.line((2, 3, 13, 3), fill='#a8843a'); d.line((2, 3, 2, 12), fill='#8e6c2c'); d.line((2, 12, 13, 12), fill='#5a4218')
+    im.paste(redrawn.art(inside, ink), (3, 4))
     return im
 
 
@@ -753,12 +1033,67 @@ def crate_wood(v):
 
 
 def speaker_broken_v(v):
-    im = speaker(True); d = ImageDraw.Draw(im); r = random.Random(1200 + v)
-    if v:
-        im = plain('#1a1a1c', '#5a4632'); d = ImageDraw.Draw(im)
-        pts = [(r.randint(2, 6), r.randint(3, 7)), (r.randint(9, 13), r.randint(2, 6)), (r.randint(10, 14), r.randint(10, 14)), (r.randint(2, 6), r.randint(11, 15))]
-        d.polygon(pts, fill='#060606')
-        for _ in range(3): x, y = r.randrange(3, 13), r.randrange(3, 13); d.line((x, y, x + r.randint(-3, 3), y + r.randint(-3, 3)), fill=r.choice(('#8a4a2a', '#b0a090', '#c8b080')))
+    """The same smashed in: the cloth hanging in flaps around a black hole, the paper of the cone, a wire, splinters of the box. 0.4.846: a broken cabinet
+    had been a brown wooden box, though the whole one is black with brass corners. Which look a broken cell gets comes from where it stands and not from
+    which cell it is (ClubSite): 0 is cloth alone and suits either, 2 stands at the bottom, 1 and 3 on top."""
+    hole = (('''
+        ............
+        ............
+        ....k..kk...
+        ...kkkkkkf..
+        ..fkkkpkkk..
+        ..kkkppkkkk.
+        .kkwkpkkkkk.
+        .kkkwkkkkkf.
+        ..kkwkkpkk..
+        ..fkkwppkkk.
+        ...kkkpkkkf.
+        ....kkkkkk..
+        .....fk.k...
+        ............''', '''
+        ............
+        ...k........
+        ..kkk..k....
+        ..fkkkkkkk..
+        ...kkkkskkk.
+        ..kkwkkkskf.
+        .kkkkwkkkk..
+        .fkkkwkkkkk.
+        ..kkkkwkkkkk
+        ..kskkkkkkf.
+        ...kskkkkk..
+        ....kkfkkk..
+        .......kk...
+        ............''', '''
+        ............
+        .......k....
+        ...kk.kkk...
+        ..kkkwkkkk..
+        .fkkkwkkkkk.
+        .kkkkkwkkkk.
+        ..kkkkwkkkf.
+        ..kskkkkkk..
+        .kkkkkkkppk.
+        .fkkkkkkppk.
+        ...kkkpppkf.
+        ...fkkkkkk..
+        .....kk.k...
+        ............''', '''
+        ............
+        ........kk..
+        ..k...kkkk..
+        .kkkkkkkkf..
+        ..kkkkskkkk.
+        ..fkkskkkkk.
+        .kkkwkkkkk..
+        .kkkkwwkkkf.
+        ..fkkkkwkkk.
+        ...kkkkkkkk.
+        ..kkkskkkf..
+        ..fkkkkkk...
+        ....kk.k....
+        ............''')[v])
+    im = speaker_front((None, 1, 0, 1)[v]); tear = redrawn.art(hole, {'k': '#060607', 'f': '#46464e', 'p': '#a09078', 'w': '#b4643a', 's': '#c8a878'}); im.paste(tear, (2, 1), tear)
     return im
 
 
@@ -794,65 +1129,159 @@ PRODUCE = [('potatoes', '#8a6a3e', '#a8865a'), ('onions', '#a0522e', '#c88a4a'),
 
 
 def crate_side(v):
-    """A produce crate's side: slats with dark gaps, darker corner posts, and the grower's paper label in its colour."""
-    im = crate_wood(v); d = ImageDraw.Draw(im); _, ink, light = PRODUCE[v]
-    for y in (4, 8, 12): d.line((0, y, 15, y), fill='#3a2a16')
-    d.rectangle((0, 0, 1, 15), fill=shade(('#8a6e44', '#7a5e38', '#94784e', '#6e5636')[v], -10)); d.rectangle((14, 0, 15, 15), fill=shade(('#8a6e44', '#7a5e38', '#94784e', '#6e5636')[v], -10))
-    d.rectangle((5, 5, 10, 11), fill='#e4dcc4'); d.rectangle((5, 5, 10, 6), fill=ink); d.line((6, 8, 9, 8), fill='#6a5a44'); d.line((6, 10, 8, 10), fill='#6a5a44')
-    return im
+    """A produce crate's side, fourteen pixels by eight: three slats between two posts, what is in it showing in the gaps, and the grower's paper label
+    with its band of color."""
+    _, ink, light = PRODUCE[v]; base = ('#8a6e44', '#7a5e38', '#94784e', '#6e5636')[v]; im = Image.new('RGBA', (14, 8), base); d = ImageDraw.Draw(im); r = rng('slats%d' % v)
+    for y in (0, 3, 6):
+        d.line((0, y, 13, y), fill=shade(base, 14))
+        for x in (r.randint(2, 4), r.randint(8, 10)): d.line((x, y + 1, x + r.randint(1, 3), y + 1), fill=shade(base, -10))
+    for y in (2, 5):
+        d.line((0, y, 13, y), fill='#2e2010')
+        for x in r.sample(range(2, 12), 3): d.point((x, y), fill=shade(ink, -14))
+    for x in (0, 12): d.line((x, 0, x, 7), fill=shade(base, 6)); d.line((x + 1, 0, x + 1, 7), fill=shade(base, -22))
+    d.rectangle((5, 3, 8, 6), fill='#e4dcc4'); d.line((5, 3, 8, 3), fill=ink if v != 3 else light); d.line((5, 6, 8, 6), fill='#c4bca4')
+    return page((0, 0, im))
 
 
 def crate_top(v):
-    """A crate seen from above: the rim of slats and what is in it."""
-    im = crate_wood(v); d = ImageDraw.Draw(im); r = random.Random(1300 + v); _, dark, light = PRODUCE[v]
-    d.rectangle((2, 2, 13, 13), fill='#24180c')
-    if v == 3:
-        for y in (3, 8):
-            for x in (3, 8):
-                d.ellipse((x, y, x + 4, y + 4), fill='#4a2e12'); d.ellipse((x + 1, y + 1, x + 3, y + 3), fill=light)
-    else:
-        for _ in range(9):
-            x, y = r.randint(2, 10), r.randint(2, 10); k = r.randint(3, 4)
-            d.ellipse((x, y, x + k, y + k), fill=shade(dark, r.randint(-10, 8))); d.point((x + 1, y + 1), fill=light)
-    if v == 2:
-        for _ in range(6): d.point((r.randint(3, 12), r.randint(3, 12)), fill='#9ac46a')
-    d.rectangle((0, 0, 15, 15), outline='#5a4428')
-    return im
+    """A crate from above, thirteen pixels square: its rim and what is in it, potatoes, onions, cabbages or bottles of ale."""
+    _, dark, light = PRODUCE[v]; base = ('#8a6e44', '#7a5e38', '#94784e', '#6e5636')[v]; im = field(13, 13, base, 14, 14); d = ImageDraw.Draw(im); d.rectangle((1, 1, 11, 11), fill='#22160a')
+    ink = {'m': dark, 'l': light, 'd': shade(dark, -22), 'k': '#22160a', 'g': '#8ab85a', 'c': light, 'C': '#f0d890', 'e': '#8a6a24'}
+    inside = ('''
+        lmmkklmmklm
+        mmdklmmdkmd
+        kkkkmmdkkkk
+        lmkkkkklmmk
+        mmmklmkmmmd
+        kmdklmmkmdk
+        kkkkkmdkkkk
+        klmmkkkklmk
+        lmmdklmklmm
+        kmdklmmdmmd
+        kkkkmmdkkkk''', '''
+        klmkkklmkkk
+        lmmmklmmmkl
+        mmmdkmmmdkm
+        kmdkkkmdkkk
+        kkklmkkkklm
+        lmklmmmklmm
+        mmdmmmdkmmm
+        mdkkmdkkkmd
+        kklmkkklmkk
+        klmmmklmmmk
+        kmmmdkmmmdk''', '''
+        kmmmkkkmmmk
+        mllmdkmgllm
+        mlgglmmlgmd
+        mmlgmdmmlmd
+        kmmddkkmddk
+        kkkkkkkkkkk
+        kmmmkkkmmmk
+        mlgmdkmllmd
+        mlllgmmgglm
+        mmgmdkmlmmd
+        kmddkkkmddk''', '''
+        CckCckCckCc
+        cekcekcekce
+        kkkkkkkkkkk
+        CckCckCckCc
+        cekcekcekce
+        kkkkkkkkkkk
+        CckkkkCckCc
+        cekkkkcekce
+        kkkkkkkkkkk
+        CckCckCckCc
+        cekcekcekce''')[v]
+    im.paste(redrawn.art(inside, ink), (1, 1))
+    return page((0, 0, im))
 
 
-def speaker_front(part):
-    """A PA cabinet: black tolex, brass corners, a grille of woven cloth. The bottom cell shows the woofer through the cloth, the top the
-    horn and the maker's badge."""
-    im = plain('#141416'); d = ImageDraw.Draw(im); r = rng('grille%d' % part)
-    d.rectangle((1, 1, 14, 14), fill='#26262a')
-    for y in range(1, 15):
-        for x in range(1, 15):
-            if (x + y) % 2 == 0: d.point((x, y), fill='#2e2e32')
+def speaker_front(part=None):
+    """A PA cabinet's two cells, fourteen pixels wide (columns 1 to 14): black cloth in a black box with brass corners. The lower cell (0) shows the bass
+    speaker's ring, cone and cap through the cloth, the upper one (1) the horn and the maker's badge; without a part it is the cloth alone."""
+    im = plain('#141416'); d = ImageDraw.Draw(im); px = im.load()
+    d.rectangle((2, 1, 13, 14), fill='#26262b')
+    for y in range(1, 15, 2):
+        for x in range(2 + y // 2 % 2, 14, 2): px[x, y] = hexa('#2d2d33')
     if part == 0:
-        d.ellipse((2, 2, 13, 13), outline='#1a1a1c'); d.ellipse((5, 5, 10, 10), outline='#1c1c1e'); d.ellipse((7, 7, 8, 8), fill='#18181a')
-    else:
-        d.rectangle((3, 3, 12, 8), fill='#1a1a1c', outline='#38383c'); d.line((5, 5, 10, 5), fill='#0c0c0e'); d.line((6, 6, 9, 6), fill='#0c0c0e')
-        d.rectangle((6, 11, 9, 12), fill='#b49040'); d.point((7, 11), fill='#e8d090')
-    for x, y in ((0, 0), (14, 0), (0, 14), (14, 14)): d.rectangle((x, y, x + 1, y + 1), fill='#b49040')
+        for y in range(12):
+            for x in range(12):
+                r = math.hypot(x - 5.5, y - 5.5)
+                if r < 6.1: px[x + 2, y + 2] = hexa(('#5a5a63' if x + y < 11 else '#3a3a41') if r > 4.9 else '#19191c' if r > 2.2 else '#4a4a52' if x + y < 11 else '#34343a')
+    elif part == 1:
+        d.rectangle((3, 2, 12, 8), fill='#4a4a52'); d.line((3, 8, 12, 8), fill='#34343a'); d.line((12, 3, 12, 8), fill='#34343a'); d.rectangle((4, 3, 11, 7), fill='#1c1c20'); d.rectangle((6, 4, 9, 6), fill='#08080a')
+        d.rectangle((6, 11, 9, 12), fill='#b49040'); d.line((6, 11, 8, 11), fill='#e8d090')
+    for x in (1, 13) if part is not None else ():
+        d.rectangle((x, 14 if part == 0 else 0, x + 1, 15 if part == 0 else 1), fill='#b49040'); d.point((x, 14 if part == 0 else 0), fill='#dcb85c')
     return im
 
 
 def tolex():
+    """The cabinet's other sides: black grained cloth."""
     im = plain('#18181a'); d = ImageDraw.Draw(im); r = rng('tolex')
-    for _ in range(40): d.point((r.randrange(16), r.randrange(16)), fill=r.choice(('#202024', '#101012')))
-    for x, y in ((0, 0), (14, 0), (0, 14), (14, 14)): d.rectangle((x, y, x + 1, y + 1), fill='#b49040')
+    for y in range(1, 16, 3): x = r.randrange(13); d.line((x, y, x + r.randint(1, 3), y), fill=r.choice(('#222226', '#101012')))
     return im
 
 
-def coat_hanging(base, name):
-    """A coat on a hook, seen from the front: collar and lapels, a row of buttons, pocket flaps, the hem darker."""
-    im = plain(base); d = ImageDraw.Draw(im); r = rng(name); dark = shade(base, -18); light = shade(base, 14)
-    for _ in range(30): d.point((r.randrange(16), r.randrange(16)), fill=r.choice((dark, light)))
-    d.polygon([(4, 0), (8, 5), (12, 0)], fill=dark); d.line((4, 0, 8, 5), fill=light); d.line((12, 0, 8, 5), fill=light)
-    d.line((8, 5, 8, 15), fill=dark)
-    for y in (7, 10, 13): d.point((9, y), fill='#1a140e')
-    d.line((2, 10, 5, 10), fill=dark); d.line((11, 10, 14, 10), fill=dark); d.rectangle((0, 15, 15, 15), fill=dark)
+def tolex_torn():
+    """The same, kicked in: the wood shows where the cloth is scraped off."""
+    im = tolex(); d = ImageDraw.Draw(im)
+    for x, y, n in ((3, 3, 4), (5, 4, 3), (9, 9, 3), (4, 12, 2)): d.line((x, y, x + n - 1, y), fill='#6a5440')
+    d.point((6, 3), fill='#a88a5a'); d.point((11, 9), fill='#a88a5a')
     return im
+
+
+def coat_hanging(kind):
+    """A coat on a hook, five pixels wide: the navy one with brass buttons and pocket flaps, the camel one belted; its sleeve from the side, its shoulders."""
+    if kind == 'navy':
+        ink = {'n': '#2e3a52', 'c': '#4a5a7a', 'd': '#1c2434', 'b': '#c8a24a'}
+        front, side = '''
+            dcccd
+            ncdcn
+            nncnd
+            nnbnd
+            nnnnd
+            nnbnd
+            ddndd
+            nnbnd
+            nnnnd
+            nnnnd
+            ddddd''', '''
+            cnd
+            cnd
+            cnd
+            cnd
+            cnd
+            cnd
+            cnd
+            ddd
+            nnd
+            nnd
+            ddd'''
+    else:
+        ink = {'n': '#a07a4a', 'c': '#c49e68', 'd': '#7a5a34', 'b': '#5c4022', 'B': '#dcb85c'}
+        front, side = '''
+            dcccd
+            ncdcn
+            nncnd
+            nnnnd
+            bbBbb
+            nnnnd
+            ddnnd
+            nnnnd
+            nnnnd
+            ddddd''', '''
+            cnd
+            cnd
+            cnd
+            cnd
+            bbb
+            cnd
+            cnd
+            ddd
+            nnd
+            ddd'''
+    return page((0, 0, redrawn.art(front, ink)), (5, 0, redrawn.art(side, ink)), (8, 0, redrawn.art('ncccn\nnnnnn\nddddd', ink)))
 
 
 def stage_skirt():
@@ -864,13 +1293,20 @@ def stage_skirt():
 
 
 def copper():
-    im = plain('#b4643a', '#7a3e20'); d = ImageDraw.Draw(im); d.line((2, 2, 2, 13), fill='#e8a070'); d.line((3, 2, 3, 6), fill='#d48858')
-    d.rectangle((0, 0, 15, 1), fill='#c8c8cc'); return im
+    """The copper pot, six pixels wide: its side with the tinned rim, and from above."""
+    return page((0, 0, vessel(6, 4, '#e09a68', '#b4643a', '#8a4826', '#d8d4d0', '#7a3e20')), (0, 4, from_above(6, 6, '#c8c4c0', '#4a2414', '#6a3820')))
+
+
+def pan():
+    """Black iron: the stew pot on the range, its side and from above; the frying pan's edge, its inside and its handle."""
+    return page((0, 0, vessel(6, 4, '#57575d', '#3a3a3e', '#28282b', '#66666c', '#222224')), (0, 4, from_above(6, 6, '#57575d', '#6a3a1c', '#84502a')), (6, 0, redrawn.art('hhhhm', {'h': '#4a4a50', 'm': '#34343a'})),
+                (6, 4, from_above(5, 5, '#4a4a50', '#1c1c1f', '#2a2a2e')), (12, 4, redrawn.art('h\nm\nm\nk', {'h': '#4a4a50', 'm': '#34343a', 'k': '#1c1c1f'})))
 
 
 def saucepan():
-    im = plain('#a8acb2', '#70747a'); d = ImageDraw.Draw(im); d.line((2, 3, 2, 12), fill='#e0e4ea'); d.rectangle((0, 0, 15, 1), fill='#d0d4da')
-    d.line((0, 13, 15, 13), fill='#5a5e64'); return im
+    """The saucepan, its side, its inside, and its handle a pixel wide."""
+    return page((0, 0, vessel(5, 5, '#dfe3e8', '#a8acb2', '#7a7e84', '#d0d4da', '#5e6268')), (0, 5, from_above(5, 5, '#d0d4da', '#565a60', '#3e4248')),
+                (5, 0, redrawn.art('hhhk\nmmmk', {'h': '#8a8e94', 'm': '#6a6e74', 'k': '#2a2a2e'})), (5, 2, redrawn.art('hm\nhm\nkk\nkk', {'h': '#8a8e94', 'm': '#6a6e74', 'k': '#2a2a2e'})))
 
 
 def restaurant_textures():
@@ -879,16 +1315,16 @@ def restaurant_textures():
         face = wainscot(c) if c < 2 else paper(c == 3)
         out['course_%d' % c] = face; out['course_%d_split' % c] = crack(face, 30 + c)
     out.update({'white_tile': tiles('#ecece6', '#d2d2ca', 4, 'whitetile', 3), 'quarry': tiles('#6e3424', '#4a3e36', 8, 'quarry', 9), 'parquet': parquet(),
-                'boards': boards(), 'lobby_tile': lobby(), 'tin': tin(), 'beam': grain('#2a1a10', '#1e1208', '#38241a', 'beam', False),
+                'boards': boards(), 'lobby_tile': lobby(), 'tin': tin(), 'beam': beam(),
                 'mahogany': mahogany('mahogany'), 'bar_panel': None, 'bentwood': chair_wood(), 'velvet': velvet(), 'linen': linen(), 'plate': plate(),
-                'candle': candle(), 'wine': bottle(), 'flowers': flowers(), 'vase': plain('#e8e4da', '#b8b4aa'), 'bread': bread(), 'brass': brass(),
-                'shade': lampshade(), 'shade_green': lampshade('#2e5a3a'), 'bulb': bulb(), 'cupboard': cupboard(), 'mirror': mirror(), 'cabinet': cabinet(), 'steel_top': steel_top(), 'range': range_front(), 'hob': hob(),
+                'candle': candle(), 'linen_drop': linen_drop(), 'wine': bottle(), 'flowers': flowers(), 'vase': plain('#e8e4da', '#b8b4aa'), 'bread': bread(), 'brass': brass(),
+                'shade': lampshade(), 'shade_green': pendant(), 'bulb': bulb(), 'cupboard': cupboard(), 'mirror': mirror(), 'cabinet': cabinet(), 'steel_top': steel_top(), 'range': range_front(), 'hob': hob(),
                 'range_side': plain('#2a2a2e', '#1a1a1c'), 'planter': planter(), 'ivy': ivy('ivy'), 'trellis': trellis('trellis'),
                 'host_top': host_top(), 'menu_0': chalk_menu(), 'menu_1': picture(1), 'menu_2': picture(2), 'menu_3': picture(3),
-                'speaker_lo': speaker_front(0), 'speaker_hi': speaker_front(1), 'tolex': tolex(), 'coat_navy': coat_hanging('#2a3448', 'navy'),
-                'coat_mac': coat_hanging('#a07a4a', 'mac'), 'skirt': stage_skirt(), 'copper': copper(), 'saucepan': saucepan()})
+                'speaker_lo': speaker_front(0), 'speaker_hi': speaker_front(1), 'tolex': tolex(), 'coat_navy': coat_hanging('navy'),
+                'coat_mac': coat_hanging('mac'), 'skirt': stage_skirt(), 'copper': copper(), 'saucepan': saucepan()})
     for c in range(4): out['ktile_%d' % c] = kitchen_tile(c)
-    out.update({k: bottles(v) for k, v in SHELVES.items()})
+    out.update({k: bottles(*v) for k, v in SHELVES.items()})
     bar = mahogany('barfront', 6); d = ImageDraw.Draw(bar)
     d.rectangle((2, 2, 13, 12), outline='#6a3a26'); d.line((2, 12, 13, 12), fill='#2a1008'); d.rectangle((0, 14, 15, 15), fill='#2a1008'); out['bar_panel'] = bar
     for v in range(4):
@@ -904,6 +1340,34 @@ def elx(a, b, faces, rot=None):
     e = {'from': list(a), 'to': list(b), 'faces': {f: {'texture': '#' + t} for f, t in faces.items()}}
     if rot: e['rotation'] = rot
     return e
+
+
+def cut(a, b, faces, rot=None):
+    """An element whose faces are cut out of their pictures at the size they have: a name begins at the picture's upper left corner, (name, across, down)
+    further in."""
+    e = {'from': list(a), 'to': list(b), 'faces': {}}
+    for f, t in faces.items():
+        if t is None: continue
+        name, u, v = t if isinstance(t, tuple) else (t, 0, 0); w, h = (round(n, 4) for n in redrawn.size_of(a, b, f))
+        assert u + w <= 16 and v + h <= 16, (a, b, f, t, w, h)
+        e['faces'][f] = {'texture': '#' + name, 'uv': [u, v, round(u + w, 4), round(v + h, 4)]}
+    if rot: e['rotation'] = rot
+    return e
+
+
+def jacket_over_chair():
+    """The jacket hung over a chair's back: outside and lining, and its tail below."""
+    a, b = (2.5, 7, 12.5), (13.5, 16.5, 14); hung = laid(jacket(), 'coat', a, b, 'edge', north=None, south='back', up='hem', down='hem'); hung['faces'].update(cut(a, b, {'north': 'lining'})['faces'])
+    return [hung, laid(jacket(), 'coat', (3, 3, 13.5), (13, 7, 14.5), 'edge', north='tail', south='tail', up='hem', down=('hem', 0, 1))]
+
+
+def rod(a, b, t, rot=None):
+    """A thin piece of bright metal (strips()): light on top, dark underneath."""
+    faces = {}
+    for f in ALL:
+        w, h = redrawn.size_of(a, b, f); row = 0 if f == 'up' else 2 if f == 'down' else 1
+        faces[f] = (t, 0, row) if w >= h and row + h <= 3 else (t, 0 if w > 1 or f == 'up' else 1, 3)
+    return cut(a, b, faces, rot)
 
 
 def ry(o, angle):
@@ -926,16 +1390,16 @@ def restaurant_models(out, M):
             [el((0, 0, 0), (16, 16, 16), {'north': 'tile', 'south': 'face', 'east': 'face', 'west': 'face', 'up': 'back', 'down': 'back'})])
     # A table laid for dinner: a white cloth to the knee over a pedestal, two places set, and on each table its own thing in the middle.
     base = [elx((7, 0, 7), (9, 6, 9), every('wood')), elx((4, 0, 4), (12, 1, 12), every('wood')),
-            elx((0, 11, 1), (16, 12.2, 15), every('cloth')), elx((0, 6, .8), (16, 12.2, 1), every('cloth')), elx((0, 6, 15), (16, 12.2, 15.2), every('cloth')),
-            elx((-.2, 6, .8), (0, 12.2, 15.2), every('cloth')), elx((16, 6, .8), (16.2, 12.2, 15.2), every('cloth')),
-            elx((2, 12.2, 4), (6, 12.4, 8), {'up': 'plate', 'down': 'plate'}), elx((10, 12.2, 8), (14, 12.4, 12), {'up': 'plate', 'down': 'plate'})]
-    middles = ([elx((7.5, 12.2, 7.5), (8.5, 15.5, 8.5), every('candle')), elx((7, 12.2, 7), (9, 13, 9), every('brass'))],
-               [elx((7, 12.2, 7), (9, 15, 9), every('vase')), elx((6, 15, 6), (10, 17.5, 10), every('flowers'))],
-               [elx((7.2, 12.2, 7.2), (8.8, 17.5, 8.8), every('wine')), elx((4, 12.2, 10), (5, 14, 11), every('glass')), elx((11, 12.2, 5), (12, 14, 6), every('glass'))],
-               [elx((5.5, 12.2, 5.5), (10.5, 13.6, 10.5), every('bread')), elx((11.5, 12.2, 3), (12.5, 15, 4), every('candle'))])
-    tt = dict(wood='mahogany', cloth='linen', plate='plate', candle='candle', brass='brass', vase='vase', flowers='flowers', wine='wine', glass='glass', bread='bread')
+            elx((0, 11, 1), (16, 12.2, 15), every('cloth')), cut((0, 6, .8), (16, 12.2, 1), every('drop')), cut((0, 6, 15), (16, 12.2, 15.2), every('drop')),
+            cut((-.2, 6, .8), (0, 12.2, 15.2), every('drop')), cut((16, 6, .8), (16.2, 12.2, 15.2), every('drop')),
+            cut((2, 12.2, 4), (6, 12.4, 8), {'up': 'plate', 'down': 'plate'}), cut((10, 12.2, 8), (14, 12.4, 12), {'up': 'plate', 'down': 'plate'})]
+    middles = ([cut((7.5, 12.2, 7.5), (8.5, 15.5, 8.5), every('candle')), rod((7, 12.2, 7), (9, 13, 9), 'brass')],
+               [elx((7, 12.2, 7), (9, 15, 9), every('vase')), cut((6, 15, 6), (10, 17.5, 10), dict(north='flowers', south='flowers', east=('flowers', 4, 0), west=('flowers', 4, 0), up=('flowers', 0, 4), down=None))],
+               [cut((7.2, 12.2, 7.2), (8.8, 17.5, 8.8), dict(every('wine'), down=('wine', 0, 5))), cut((4, 12.2, 10), (5, 14, 11), every(('glass', 0, 9))), cut((11, 12.2, 5), (12, 14, 6), every(('glass', 0, 9)))],
+               [cut((5.5, 12.2, 5.5), (10.5, 13.6, 10.5), dict(every(('bread', 0, 5)), up='bread', down='bread')), cut((11.5, 12.2, 3), (12.5, 15, 4), every('candle'))])
+    tt = dict(wood='mahogany', cloth='linen', drop='linen_drop', plate='plate', candle='candle', brass='brass', vase='vase', flowers='flowers', wine='wine', glass='glass', bread='bread')
     for v in range(4): put('table_0_v%d' % v, tex(**tt), base + middles[v])
-    put('table_1', tex(cloth='linen', wood='mahogany'), [el((0, 0, 3), (16, 14, 4), every('cloth')), elx((7, 7, 4), (9, 9, 12), every('wood')),
+    put('table_1', tex(cloth='linen', wood='mahogany'), [elx((0, 0, 3), (16, 14, 4), every('cloth')), elx((7, 7, 4), (9, 9, 12), every('wood')),
         elx((4, 4, 12), (12, 12, 13), every('wood')), elx((0, 0, 4), (16, .4, 12), {'up': 'cloth', 'down': 'cloth'})])
     for v in range(4):
         a = ANGLES[v]; o = 2 + v * 2
@@ -950,8 +1414,7 @@ def restaurant_models(out, M):
              elx((6.5, 7.5, 12.3), (9.5, 14, 12.8), every('seat'))]
     put('chair_0', tex(seat='velvet', wood='bentwood'), chair)
     put('chair_1', tex(seat='velvet', wood='bentwood', coat='coat', lining='lining'), chair + [
-        el((2.5, 7, 12.5), (13.5, 16.5, 14), {'north': 'lining', 'south': 'coat', 'east': 'coat', 'west': 'coat', 'up': 'coat', 'down': 'coat'}),
-        el((3, 3, 13.5), (13, 7, 14.5), every('coat'))])
+        *jacket_over_chair()])
     put('chair_2', tex(seat='velvet', wood='bentwood'), [elx((3, 0, 3), (13, 1.5, 13), {'up': 'seat', 'down': 'wood', 'north': 'wood', 'south': 'wood', 'east': 'wood', 'west': 'wood'}),
         elx((3.5, 0, 13), (12.5, 9, 14), every('wood'), {'origin': [8, 0, 13], 'axis': 'x', 'angle': -45}), elx((3.5, 1.5, 3), (4.5, 2.5, 9), every('wood')), elx((11.5, 1.5, 3), (12.5, 2.5, 9), every('wood'))])
     for v in range(4):
@@ -960,7 +1423,7 @@ def restaurant_models(out, M):
             elx((4 + v, 0, 4), (12 + v // 2, 1.4, 11), {'up': 'seat', 'down': 'wood', 'north': 'wood', 'south': 'wood', 'east': 'wood', 'west': 'wood'}, ry((8, 0, 8), a)),
             elx((1 + v, 0, 12 - v), (10 + v, .9, 13 - v), every('wood'), ry((6, 0, 12), -a if a else 45)), elx((11 - v, 0, 2 + v), (12 - v, .9, 9 + v), every('wood'))])
     for v in range(4):
-        put('speaker_1_v%d' % v, tex(face='speaker_broken_%d' % v, side='speaker_side'), [el((1, 0, 2), (15, 16, 15), faced('face', 'side'))])
+        put('speaker_1_v%d' % v, tex(face='speaker_broken_%d' % v, side='speaker_side'), [elx((1, 0, 2), (15, 16, 15), faced('face', 'side'))])
         a = ANGLES[(v + 2) % 4]
         put('crate_1_v%d' % v, tex(c='crate_%d' % v, bits='splinters_%d' % v, s='spill_%d' % v), [el((0, 0, 0), (16, .4, 16), {'up': 's', 'down': 's'}),
             el((0, .45, 0), (16, .8, 16), {'up': 'bits', 'down': 'bits'}), elx((2 + v, 0, 3), (12, 2, 12 - v), every('c'), ry((8, 0, 8), a)),
@@ -983,11 +1446,12 @@ def restaurant_models(out, M):
             elx((2, 0, 4 + v), (14, 1.8, 10 + v // 2), every('box'), ry((8, 0, 8), ANGLES[v])), elx((0, .9, 1), (16, 1.1, 7), {'up': 't', 'down': 't'}, ry((8, 1, 4), ANGLES[(v + 1) % 4]))])
     for v, t in enumerate(('quarry', 'parquet', 'boards', 'lobby_tile')): put('floor_0_v%d' % v, tex(f=t), [el((0, 0, 0), (16, 16, 16), every('f'))])
     put('ceiling_0_v0', tex(t='tin'), [el((0, 0, 0), (16, 16, 16), every('t'))])
-    put('ceiling_0_v1', tex(t='tin', b='beam'), [el((0, 0, 0), (16, 16, 16), every('t')), el((0, -3, 3), (16, 0, 13), every('b'))])
-    put('ceiling_0_v2', tex(t='tin', b='brass', s='shade_green', l='bulb'), [el((0, 0, 0), (16, 16, 16), every('t')), el((7, -1, 7), (9, 0, 9), every('b')),
-        el((7.6, -9, 7.6), (8.4, -1, 8.4), every('b')), el((4.5, -12, 4.5), (11.5, -9, 11.5), every('s')), el((6.5, -13, 6.5), (9.5, -12, 9.5), every('l'))])
-    put('sconce_0', tex(b='brass', s='shade', l='bulb'), [elx((7, 5, 15), (9, 10, 16), every('b')), elx((7.5, 7, 12), (8.5, 8, 15), every('b')),
-        elx((5.5, 8, 9.5), (10.5, 13, 14.5), {'north': 's', 'south': 's', 'east': 's', 'west': 's', 'down': 'l'}), elx((6.5, 8, 10.5), (9.5, 9, 13.5), every('l'))])
+    put('ceiling_0_v1', tex(t='tin', b='beam'), [el((0, 0, 0), (16, 16, 16), every('t')), cut((0, -3, 3), (16, 0, 13), dict(every('b'), up=('b', 0, 3), down=('b', 0, 3)))])
+    put('ceiling_0_v2', tex(t='tin', b='brass', s='shade_green', l='bulb'), [el((0, 0, 0), (16, 16, 16), every('t')), rod((7, -1, 7), (9, 0, 9), 'b'),
+        rod((7.6, -9, 7.6), (8.4, -1, 8.4), 'b'), cut((4.5, -12, 4.5), (11.5, -9, 11.5), dict(every('s'), up=('s', 0, 3), down=('s', 7, 3))),
+        cut((6.5, -13, 6.5), (9.5, -12, 9.5), dict(every(('l', 0, 3)), up='l', down='l'))])
+    put('sconce_0', tex(b='brass', s='shade', l='bulb'), [rod((7, 5, 15), (9, 10, 16), 'b'), rod((7.5, 7, 12), (8.5, 8, 15), 'b'),
+        cut((5.5, 8, 9.5), (10.5, 13, 14.5), {'north': 's', 'south': 's', 'east': 's', 'west': 's', 'down': ('l', 3, 0)}), cut((6.5, 8, 10.5), (9.5, 9, 13.5), dict(every(('l', 0, 3)), up='l', down='l'))])
     put('shelf_0_v0', tex(f='cupboard', w='mahogany'), [el((0, 0, 0), (16, 16, 16), faced('f', 'w'))])
     frame = [elx((0, 0, 15), (16, 16, 16), {'north': 'm', 'south': 'w', 'east': 'w', 'west': 'w', 'up': 'w', 'down': 'w'}),
              elx((0, 0, 0), (16, 1, 16), every('w')), elx((0, 0, 0), (1, 16, 15), every('w')), elx((15, 0, 0), (16, 16, 15), every('w'))]
@@ -999,15 +1463,15 @@ def restaurant_models(out, M):
         b, back = 'bottles_%d' % (2 * v - 2), 'bottles_%d' % (2 * v - 1)
         put('shelf_0_v%d' % v, tex(m='mirror', w='mahogany', b=b, k=back), [elx((0, 0, 15), (16, 16, 16), {'north': 'm', 'south': 'w', 'east': 'w', 'west': 'w', 'up': 'w', 'down': 'w'}),
             elx((0, 0, 0), (16, 1, 16), every('w')), elx((0, 0, 0), (1, 16, 15), every('w')), elx((15, 0, 0), (16, 16, 15), every('w')), lid,
-            el((1, 1, 9), (15, 15, 9), {'north': 'b', 'south': 'b'}), el((1, 1, 5), (15, 14, 5), {'north': 'k', 'south': 'k'})])
+            elx((1, 1, 9), (15, 15, 9), {'north': 'b'}), elx((1, 1, 5), (15, 14, 5), {'north': 'k'})])
     put('counter_0', tex(f='cabinet', t='steel_top'), [el((0, 0, 0), (16, 16, 16), {'north': 'f', 'south': 'f', 'east': 'f', 'west': 'f', 'up': 't', 'down': 'f'})])
     put('stove_0', tex(f='range', t='hob', s='range_side', p='pan'), [el((0, 0, 0), (16, 16, 16), {'north': 'f', 'south': 's', 'east': 's', 'west': 's', 'up': 't', 'down': 's'}),
-        elx((2, 16, 9), (8, 20, 15), every('p'))])
+        cut((2, 16, 9), (8, 20, 15), dict(every('p'), up=('p', 0, 4), down=('p', 0, 4)))])
     put('host_0', tex(w='mahogany', t='host_top', b='brass', s='shade_green'), [elx((4, 0, 4), (12, 12, 12), every('w')), elx((3, 0, 3), (13, 1, 13), every('w')),
         elx((2.5, 12, 2.5), (13.5, 13.5, 13.5), {'up': 't', 'down': 'w', 'north': 'w', 'south': 'w', 'east': 'w', 'west': 'w'}, {'origin': [8, 12, 8], 'axis': 'x', 'angle': -22.5}),
-        elx((11, 13, 11), (12, 16, 12), every('b')), elx((9.5, 15.5, 9.5), (13.5, 17, 13.5), every('s'))])
-    put('bar_0', tex(front='bar_panel', top='bar_top', b='brass'), [el((0, 0, 1), (16, 15, 16), {'north': 'front', 'south': 'top', 'east': 'front', 'west': 'front', 'up': 'top', 'down': 'top'}),
-        el((0, 15, 0), (16, 16, 16), every('top')), elx((0, 1.5, -1.5), (16, 2.5, -.5), every('b'))])
+        rod((11, 13, 11), (12, 16, 12), 'b'), cut((9.5, 15.5, 9.5), (13.5, 17, 13.5), dict(every(('s', 1, 1)), up=('s', 1, 4), down=('s', 8, 4)))])
+    put('bar_0', tex(front='bar_panel', top='bar_top', b='brass'), [elx((0, 0, 1), (16, 15, 16), {'north': 'front', 'south': 'top', 'east': 'front', 'west': 'front', 'up': 'top', 'down': 'top'}),
+        elx((0, 15, 0), (16, 16, 16), every('top')), rod((0, 1.5, -1.5), (16, 2.5, -.5), 'b')])
     # The bar torn up (the owner, December 8: "Daniel should be able to break the bar itself too"): its padded front stove in and
     # down, the top's slab broken off and tipped across it, the brass rail wrenched loose, splinters and glass under it all.
     for v in range(4):
@@ -1016,7 +1480,7 @@ def restaurant_models(out, M):
             elx((0, 0, 9 + v), (16, 4 - v // 2, 16), {'north': 'front', 'south': 'top', 'east': 'front', 'west': 'front', 'up': 'top', 'down': 'top'}),
             elx((1 + v, 0, 2), (15, 1.5, 9 - v // 2), {'up': 'front', 'down': 'front', 'north': 'top', 'south': 'top', 'east': 'top', 'west': 'top'}, ry((8, 0, 6), a)),
             elx((2, 1, 5 + v), (14 - v, 2, 12), every('top'), {'origin': [8, 1, 8], 'axis': 'x', 'angle': 22.5 if v % 2 else -22.5}),
-            elx((0, .5, 1 + v), (13 - v, 1.3, 1.8 + v), every('b'), ry((6, 0, 2), ANGLES[(v + 3) % 4]))])
+            rod((0, .5, 1 + v), (13 - v, 1.3, 1.8 + v), 'b', ry((6, 0, 2), ANGLES[(v + 3) % 4]))])
 
 
 # ---- outside, the kitchen, the doors, the stage, the paper, the drinks and the jacket (the review of December 15: the outside of the
@@ -1043,7 +1507,8 @@ YARD_BRICK = ('#9a8a5e', '#8a7a50', '#a89464', '#7e6e48', '#6e6040')
 def club_brick(v):
     """The club's own back wall: a soft red brick in a pale lime mortar. Four ways, so a long wall does not repeat: plain; a brick
     replaced in a newer, brighter one and soot down from the flue; three bricks spalled by frost and a patch of fresh pointing; salt
-    bloomed out of the lower courses and a crack stepping down the joints."""
+    bloomed out of the lower courses and a crack stepping down the joints. 0.4.846: two more that are plain (4, 5), each brick in another of the five reds;
+    the three with something to them had each stood in a quarter of the wall, the same crack beside the same crack, and turn up now and then."""
     im, cells = bond(CLUB_BRICK, '#a49c8a', 'club_brick%d' % v); d = ImageDraw.Draw(im); r = random.Random(1500 + v); px = im.load()
     if v == 1:
         x0, y0, x1, y1 = cells[r.randrange(len(cells))]; d.rectangle((x0, y0, x1, y1), fill='#a8644a'); d.line((x0, y0, x1, y0), fill='#bc7458')
@@ -1106,11 +1571,32 @@ def coping(v, top=False):
 
 
 def iron(name):
-    """Cast iron painted black, its paint gone in places to rust: the drainpipe and its brackets."""
-    im = plain('#24262a'); d = ImageDraw.Draw(im); r = rng(name)
-    d.line((5, 0, 5, 15), fill='#4a4e54'); d.line((6, 0, 6, 15), fill='#363a3e'); d.line((12, 0, 12, 15), fill='#141618')
-    for _ in range(7): x, y = r.randrange(16), r.randrange(16); d.point((x, y), fill=r.choice(('#6a3a1e', '#8a4a22')))
-    return im
+    """Cast iron painted black, its paint gone in places to rust: the drainpipe three pixels wide, the box it runs from and that box's lip, its straps."""
+    ink = {'h': '#565b62', 'm': '#33373c', 'd': '#1d1f22', 'r': '#7a4524', 'R': '#5a3420'}
+    pipe = '''
+        hmd
+        hmd
+        hmd
+        hrd
+        hmd
+        hmd
+        hmd
+        hmd
+        rmd
+        Rmd
+        hmd
+        hmd
+        hmd
+        hmr
+        hmd
+        hmd'''
+    box = '''
+        mmmmmmm
+        hmmmmmd
+        hmmmmrd
+        hmmmmRd
+        ddddddd'''
+    return page((0, 0, redrawn.art(pipe, ink)), (3, 0, redrawn.art(box, ink)), (3, 5, redrawn.art('hhhhhhhh', ink)), (3, 6, redrawn.art('hhhhm\nddddd', ink)))
 
 
 def window_frosted():
@@ -1135,11 +1621,19 @@ def extractor():
 
 
 def louvre():
-    im = plain('#7a7e82'); d = ImageDraw.Draw(im)
-    for y in range(0, 16, 3): d.line((0, y, 15, y), fill='#a8acb0'); d.line((0, y + 1, 15, y + 1), fill='#4a4e52')
-    d.rectangle((0, 0, 15, 15), outline='#5a5e62')
-    for x, y in ((4, 5), (10, 11), (12, 2)): d.point((x, y), fill='#6a5428')
-    return im
+    """The extractor's outside, eleven pixels square: five steel blades in a frame, the dark between them, and grease run down from the lowest."""
+    return page((0, 0, redrawn.art('''
+        hhhhhhhhhhm
+        hsssssssssd
+        hkkkkkkkkkd
+        hsssssssssd
+        hkkkkkkkkkd
+        hsssssssssd
+        hkkkkkkkkkd
+        hsssssgsssd
+        hkkkkkgkkkd
+        hsssssgsssd
+        mdddddddddd''', {'h': '#b8bcc0', 'm': '#8a8e92', 's': '#a4a8ac', 'k': '#33363a', 'd': '#5e6266', 'g': '#7a6236'})), (11, 0, field(2, 11, '#7e8286')))
 
 
 def lintel():
@@ -1168,17 +1662,20 @@ def sign_write(d, y, text, ink, x0, x1, scale):
 
 
 def club_sign():
-    """The club's sign over the back door, a painted board screwed to the brick: SOCIAL CLUB, MEMBERS ONLY. Two cells across, 64 to the
-    block; the board is the middle twelve rows, the left half as read first."""
+    """The club's sign over the back door, a painted board screwed to the brick: SOCIAL CLUB, MEMBERS ONLY. Two cells across, 64 to the block; the board is
+    the middle twelve rows, the left half as read first. 0.4.846: the words stay as fine as they must be to be read; the board's paint is worn, and gone
+    along its foot, in the block's own pixels, where it had been peppered with specks a quarter of that size."""
     im = Image.new('RGBA', (128, 64), (0, 0, 0, 0)); d = ImageDraw.Draw(im); r = random.Random(1800)
-    d.rectangle((0, 8, 127, 55), fill='#22324a'); d.rectangle((3, 11, 124, 52), outline='#d8ccaa')
+    d.rectangle((0, 8, 127, 55), fill='#22324a')
+    for y in range(8, 56, 4):
+        for x in range(0, 128, 4):
+            c = r.choices((None, '#1e2c42', '#273852'), (80, 11, 9))[0]
+            if c: d.rectangle((x, y, x + 3, y + 3), fill=c)
+    d.rectangle((3, 11, 124, 52), outline='#d8ccaa')
     centred(d, 17, 'SOCIAL CLUB', '#ece2c4', 0, 127, 2)
     sign_write(d, 35, 'MEMBERS ONLY', '#ece2c4', 0, 127, 2)
     for x, y in ((6, 14), (121, 14), (6, 49), (121, 49)): d.rectangle((x, y, x + 1, y + 1), fill='#8a8e92')
-    for _ in range(260):
-        x, y = r.randrange(128), r.randint(8, 55); im.putpixel((x, y), shade(im.getpixel((x, y)), r.randint(-14, 8)))
-    for x in range(128):
-        if r.random() < .25: d.line((x, 52, x, 55 - r.randint(0, 1)), fill='#4a3a2e')
+    for x in (4, 20, 24, 60, 88, 92, 112): d.rectangle((x, 52, x + 3, 55), fill='#4a3a2e')
     return im.crop((0, 0, 64, 64)), im.crop((64, 0, 128, 64))
 
 
@@ -1187,36 +1684,29 @@ def board_edge():
 
 
 def tarmac(v):
-    """The back lot's tarmac: black stone chippings in their binder, worn grey. Four, so the lot does not tile: plain; cracked across,
-    a weed in the crack; the painted line of a bay along its edge, worn to the stone; an oil stain where a car stood. The line (2) goes where a bay is marked, the other three anywhere."""
-    im = plain('#3c3c40'); px = im.load(); r = random.Random(1900 + v)
+    """The back lot's tarmac: black stone chippings in their binder, worn gray. Plain (0); cracked, with a weed in the crack (1); the painted line of a bay
+    along its foot, worn to the stone (2), which goes where a bay is marked and is laid turned a quarter there, so that the squares make one line along the
+    fence; an oil stain where a car stood (3). 0.4.846: the crack and the stain had been in every fourth square each; the ground is plain now, turned four
+    ways, and they turn up now and then (NOW_AND_THEN)."""
+    im = plain('#3c3c40'); px = im.load(); r = random.Random(1900)
     for y in range(16):
-        for x in range(16):
-            px[x, y] = shade('#3c3c40', r.randint(-9, 9))
-            if r.random() < .08: px[x, y] = hexa(r.choice(('#6a6a6c', '#56565a', '#7a766e')))
-    d = ImageDraw.Draw(im)
+        for x in range(16): px[x, y] = hexa(r.choices(('#3c3c40', '#353539', '#434347', '#4d4d51'), (60, 20, 16, 4))[0])
     if v == 1:
-        pts = [(0, r.randint(4, 7))]
-        for x in range(3, 17, 3): pts.append((x, max(1, min(14, pts[-1][1] + r.randint(-2, 2)))))
-        d.line(pts, fill='#141416'); d.point((pts[2][0], pts[2][1] - 1), fill='#4a7a2e'); d.point((pts[2][0] + 1, pts[2][1] - 2), fill='#5a8a34')
-        d.point((pts[2][0] - 1, pts[2][1] - 1), fill='#3a6a24')
+        im = looks.crack(im, (2, 6), (1, 0), 12, 1911, -20); px = im.load()
+        for x, y, c in ((7, 5, '#4a7a2e'), (8, 4, '#5a8a34'), (6, 4, '#3a6a24'), (8, 5, '#3a6a24')): px[x, y] = hexa(c)
     elif v == 2:
         for y in range(16):
-            for x in (1, 2):
-                if r.random() < .78: px[x, y] = shade('#d4cebc', r.randint(-14, 6))
-    elif v == 3:
-        for _ in range(40):
-            x, y = int(r.gauss(5, 2.2)), int(r.gauss(11, 1.8))
-            if 0 <= x < 16 and 0 <= y < 16: px[x, y] = shade(px[x, y], -16)
-        d.point((4, 11), fill='#4a4458'); d.point((6, 12), fill='#44504a')
+            for x in (13, 14):
+                if r.random() < .8: px[y, x] = hexa(r.choice(('#d4cebc', '#c4beac')))
+    elif v == 3: im = looks.spot(im, (8, 8), 4.4, 1913, -15)
     return im
 
 
 def yard_brick(v):
-    """The back lot's own walls: an older yellow stock brick in a sooty mortar, not the club's. Plain and sooted; moss in the low joints;
-    a patch rebuilt in odd red bricks."""
+    """The back lot's own walls: an older yellow stock brick in a sooty mortar, not the club's. Plain and sooted (0, and 3 with its bricks in other
+    yellows); moss in the low joints (1); a patch rebuilt in odd red bricks (2)."""
     im, cells = bond(YARD_BRICK, '#5e5a50', 'yard_brick%d' % v, jitter=10); px = im.load(); r = random.Random(2000 + v); d = ImageDraw.Draw(im)
-    if v == 0:
+    if v in (0, 3):
         for y in range(16):
             for x in range(16):
                 if r.random() < .12 + (15 - y) * .01: px[x, y] = shade(px[x, y], -14)
@@ -1261,17 +1751,21 @@ def woods_dark(v):
 
 
 def bulkhead():
-    """The caged bulkhead lamp over the back door: a frosted dome, lit, in a wire cage on a cast base."""
-    im = plain('#2a2a2c'); d = ImageDraw.Draw(im)
-    d.ellipse((1, 1, 14, 14), fill='#f4ecc8'); d.ellipse((4, 4, 11, 11), fill='#fffbe8'); d.ellipse((6, 6, 9, 9), fill='#ffffff')
-    for k in (5, 10): d.line((k, 1, k, 14), fill='#3a3a3c'); d.line((1, k, 14, k), fill='#3a3a3c')
-    d.ellipse((1, 1, 14, 14), outline='#3a3a3c')
-    return im
+    """The caged bulkhead lamp over the back door, its front seven pixels square: a frosted dome, lit."""
+    return page((0, 0, redrawn.art('''
+        kyyyyyk
+        yYYYYYy
+        yYWWWYy
+        yYWWWYy
+        yYWWWYy
+        yYYYYYy
+        kyyyyyk''', {'k': '#3a3a3c', 'y': '#dccf98', 'Y': '#f6eec8', 'W': '#fffef4'})))
 
 
 def bulk_glass():
-    im = plain('#e8e0bc'); d = ImageDraw.Draw(im)
-    for x in range(0, 16, 3): d.line((x, 0, x, 15), fill='#f6f0d6')
+    """The same dome from the side, ribbed."""
+    im = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(im)
+    for x in range(16): d.line((x, 0, x, 15), fill=('#f4ecc6', '#dccf98')[x % 2])
     return im
 
 
@@ -1282,58 +1776,81 @@ def cast():
     return im
 
 
+BINS = ('#33463a', '#2e3a32')
+
+
 def bin_side(v):
-    """A wheelie bin's side: moulded plastic in ribs, scuffed, a fly-tipped sticker on one; the second bin older and dirtier."""
-    base = ('#2e3e34', '#2a342e')[v]; im = plain(base); d = ImageDraw.Draw(im); r = random.Random(2200 + v)
-    for y in (3, 9): d.line((0, y, 15, y), fill=shade(base, 14)); d.line((0, y + 1, 15, y + 1), fill=shade(base, -12))
-    for _ in range(20 + v * 20): d.point((r.randrange(16), r.randrange(16)), fill=shade(base, r.choice((-16, 12))))
+    """A wheelie bin's side: molded plastic with two ribs across it, scuffed; the second one older, with mud splashed up it."""
+    base = BINS[v]; im = plain(base); d = ImageDraw.Draw(im)
+    d.line((0, 0, 15, 0), fill=shade(base, -20))
+    for y in (4, 9): d.line((0, y, 15, y), fill=shade(base, 20)); d.line((0, y + 1, 15, y + 1), fill=shade(base, -14))
+    d.line((0, 13, 15, 13), fill=shade(base, -20))
+    for x, y, n in (((2, 7, 3), (8, 2, 2)), ((1, 2, 3), (6, 7, 4)))[v]: d.line((x, y, x + n - 1, y), fill=shade(base, 12))
     if v:
-        for _ in range(16): d.point((r.randrange(16), r.randint(11, 15)), fill='#4a3e2a')
-    d.line((0, 15, 15, 15), fill=shade(base, -20))
+        for x, y in ((0, 12), (1, 12), (1, 11), (4, 12), (7, 12), (7, 11), (8, 12), (11, 12)): d.point((x, y), fill='#4a3e2a')
     return im
 
 
 def bin_front(v):
-    im = bin_side(v); d = ImageDraw.Draw(im)
-    d.rectangle((3, 5, 12, 11), fill=shade(('#2e3e34', '#2a342e')[v], -8))
-    write(d, 1, 6, 'CLUB', '#d8d4c4') if v == 0 else write(d, 7, 6, '2', '#d8d4c4')
-    return im
+    """Its front, twelve pixels by fourteen: a raised plate with the bin's number painted on it (0.4.846: the first had borne the word CLUB, which takes
+    more pixels than a bin is wide)."""
+    base = BINS[v]; im = field(12, 14, base); d = ImageDraw.Draw(im)
+    d.line((0, 0, 11, 0), fill=shade(base, -20)); d.line((0, 13, 11, 13), fill=shade(base, -20)); d.rectangle((2, 3, 9, 11), fill=shade(base, 7))
+    d.line((2, 3, 9, 3), fill=shade(base, 22)); d.line((2, 11, 9, 11), fill=shade(base, -16))
+    write(d, 4, 5, '12'[v], '#d8d4c4')
+    if v:
+        for x, y in ((1, 12), (4, 12), (5, 12), (10, 12)): d.point((x, y), fill='#4a3e2a')
+    return page((0, 0, im))
 
 
 def bin_lid(v):
-    base = ('#2e3e34', '#2a342e')[v]; im = plain(base); d = ImageDraw.Draw(im)
-    d.rectangle((0, 0, 15, 2), fill=shade(base, -14)); d.line((0, 3, 15, 3), fill=shade(base, 14))
-    for y in (7, 11): d.line((2, y, 13, y), fill=shade(base, 10))
-    return speckle(im, 'bin_lid%d' % v, .2, 8)
+    """Its lid from above, thirteen pixels square: two ribs across it and the hinge at the back; under it the row for the lid's edge."""
+    base = BINS[v]; im = field(13, 13, shade(base, 4), 14, 10); d = ImageDraw.Draw(im)
+    for y in (3, 7): d.line((2, y, 10, y), fill=shade(base, 20)); d.line((2, y + 1, 10, y + 1), fill=shade(base, -12))
+    d.line((0, 11, 12, 11), fill=shade(base, -20))
+    return page((0, 0, im), (0, 13, field(16, 1, shade(base, 16))))
 
 
 def binbag():
-    im = plain('#141416'); d = ImageDraw.Draw(im); r = rng('binbag')
-    for _ in range(9): x, y = r.randrange(16), r.randrange(16); d.line((x, y, x + r.randint(1, 4), y + r.randint(-1, 2)), fill='#3a3a40')
-    d.point((5, 3), fill='#6a6a72'); d.point((11, 8), fill='#6a6a72')
+    """A tied black bag: folds that catch the light."""
+    im = plain('#17171a'); d = ImageDraw.Draw(im)
+    for a, b in (((1, 2), (4, 1)), ((7, 3), (9, 5)), ((3, 6), (5, 9)), ((11, 1), (12, 4)), ((10, 9), (13, 8)), ((1, 11), (3, 13)), ((7, 12), (10, 13))): d.line((*a, *b), fill='#2c2c32')
+    for x, y in ((2, 1), (8, 4), (12, 2), (4, 7), (11, 9)): d.point((x, y), fill='#55555e')
     return im
 
 
 def wheel():
-    im = plain('#1a1a1a'); d = ImageDraw.Draw(im); d.ellipse((3, 3, 12, 12), fill='#3a3a3c'); d.ellipse((6, 6, 9, 9), fill='#7a7a7e'); return im
+    """A bin's wheel, two pixels square."""
+    return page((0, 0, redrawn.art('hm\nmk', {'h': '#4a4a4e', 'm': '#2c2c2e', 'k': '#19191a'})))
 
 
 def empties(top):
-    """A plastic crate of empties out for the brewery: its side with a hand hole and the maker's mark; from above, sixteen bottle
-    necks standing in their grid, a cap left on one."""
-    base = '#a8282a'; im = plain(base); d = ImageDraw.Draw(im); r = rng('empties%d' % top)
+    """A plastic crate of empties out for the brewery, fourteen pixels long: its side with a hand hole and the bottles showing through the slots; from
+    above, sixteen necks standing in their grid."""
+    ink = {'h': '#c8483e', 'r': '#a8282a', 'd': '#7c1c22', 'k': '#2a0e10', 'b': '#5a3a18', 'g': '#33502a', 'B': '#8a5e2a', 'G': '#5c7e42', 'c': '#d4b058', 'C': '#f0d890'}
     if top:
-        d.rectangle((0, 0, 15, 15), outline=shade(base, -30))
-        for x in range(0, 16, 4):
-            for y in range(0, 16, 4):
-                d.rectangle((x + 1, y + 1, x + 3, y + 3), fill='#1e1612'); g = r.choice(('#5a3a14', '#2e4a22', '#6a4a1a'))
-                d.ellipse((x + 1, y + 1, x + 3, y + 3), fill=g); d.point((x + 2, y + 2), fill='#100c08')
-        d.point((10, 6), fill='#d4b058')
-        return im
-    for y in range(0, 16, 4): d.line((0, y, 15, y), fill=shade(base, -22))
-    d.rectangle((5, 2, 10, 4), fill='#2a0e0e'); d.rectangle((3, 8, 12, 12), outline=shade(base, 20))
-    for x in range(4, 12, 2): d.point((x, 10), fill=shade(base, 30))
-    return speckle(im, 'empties_side', .1, 8)
+        return page((0, 0, redrawn.art('''
+            hhhhhhhhhhhhr
+            hBbkGgdBbkBbd
+            hbbkggdbbkbbd
+            hkkkkkdkkkkkd
+            hGgkBbdBbkGgd
+            hggkbbdbbkggd
+            hdddddddddddd
+            hBbkBbdCckBbd
+            hbbkbbdcckbbd
+            hkkkkkdkkkkkd
+            hBbkGgdGgkBbd
+            hbbkggdggkbbd
+            rdddddddddddd''', ink)))
+    return page((0, 0, redrawn.art('''
+        hhhhhhhhhhhhhh
+        rrrrkkkkkkrrrr
+        rrrrrrrrrrrrrr
+        rrbbbrggrbbbrr
+        rrbbbrggrbbbrr
+        rrrrrrrrrrrrrr
+        dddddddddddddd''', ink)))
 
 
 def chainlink(top=False):
@@ -1360,60 +1877,97 @@ def fence_post():
 
 # The kitchen.
 def sink_top():
-    """The kitchen's sink seen from above: a steel double bowl, each with its plug, the drainer ribbed down the right, the tap holes along
-    the back, a cloth over the edge."""
-    im = plain('#b4b8bc'); d = ImageDraw.Draw(im)
-    for x0 in (1, 6):
-        d.rectangle((x0, 4, x0 + 4, 14), fill='#7e8286', outline='#d0d4d8'); d.line((x0 + 4, 5, x0 + 4, 14), fill='#e0e4e8')
-        d.line((x0 + 1, 14, x0 + 4, 14), fill='#e0e4e8'); d.point((x0 + 2, 11), fill='#2a2a2c')
-    for y in range(5, 15, 2): d.line((12, y, 15, y), fill='#8a8e92')
-    d.rectangle((0, 0, 15, 2), fill='#c4c8cc'); d.point((3, 1), fill='#4a4e52'); d.point((8, 1), fill='#4a4e52')
-    d.rectangle((11, 3, 13, 9), fill='#c8d4dc'); d.line((11, 3, 11, 9), fill='#9aa8b0')
-    d.rectangle((0, 0, 15, 15), outline='#8a8e92')
-    return im
+    """The kitchen's sink from above: a double bowl with its plug holes, a ribbed drainer at the right with a cloth over its front edge, and the ledge the
+    taps stand on at the back (0.4.846: the ledge had been drawn along the front, and the taps stood in the bowls)."""
+    return page((0, 0, redrawn.art('''
+        hhhhhhhhhhhhhcch
+        mmmmmmmmmmmmmcCm
+        mkkkklmkkkklmcCm
+        mkddddmkddddmccm
+        mkddddmkddddmsmm
+        mkddddmkddddmsmm
+        mkdpddmkdpddmsmm
+        mkddddmkddddmsmm
+        mkddddmkddddmsmm
+        mkddddmkddddmsmm
+        mlllllmlllllmsmm
+        mmmmmmmmmmmmmsmm
+        hhhhhhhhhhhhhhhh
+        mmmmmmmmmmmmmmmm
+        mmmmmmmmmmmmmmmm
+        ssssssssssssssss''', {'h': '#cdd1d5', 'm': '#b4b8bc', 's': '#8e9296', 'k': '#5e6266', 'd': '#7e8286', 'l': '#d4d8dc', 'p': '#232326', 'c': '#c8d8e2', 'C': '#9ab0be'})))
 
 
 def chrome():
-    im = plain('#b8bcc2'); d = ImageDraw.Draw(im); d.line((0, 3, 15, 3), fill='#f0f2f4'); d.line((0, 4, 15, 4), fill='#dadde0'); d.line((0, 12, 15, 12), fill='#7a7e84'); return im
+    return strips('#e4e8eb', '#b4b9be', '#7a7f85')
 
 
 def wire_shelf():
+    """A wire shelf from above, thirteen pixels deep: wires with gaps between them, and the two rails and the rib that carry them."""
     im = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    for x in range(0, 16, 2): d.line((x, 0, x, 15), fill='#a4a8ac')
-    for y in (0, 7, 15): d.line((0, y, 15, y), fill='#c4c8cc')
+    for x in range(0, 16, 2): d.line((x, 0, x, 12), fill='#a4a8ac')
+    for y in (0, 6, 12): d.line((0, y, 15, y), fill='#c4c8cc')
     return im
 
 
 def post_steel():
-    im = plain('#9a9ea2'); d = ImageDraw.Draw(im); d.line((4, 0, 4, 15), fill='#d0d4d8'); d.line((11, 0, 11, 15), fill='#6a6e72')
-    for y in range(1, 16, 3): d.point((8, y), fill='#4a4e52')
+    """The shelving's uprights, a pixel wide: a lit side, the front with a hole punched in it here and there, a dark side."""
+    im = plain('#9a9ea2'); d = ImageDraw.Draw(im); d.line((0, 0, 0, 15), fill='#b6babe'); d.line((2, 0, 2, 15), fill='#7e8286')
+    for y in range(2, 16, 5): d.point((1, y), fill='#7e8286')
     return im
 
 
-def stockpot():
-    im = plain('#a6aaae'); d = ImageDraw.Draw(im); d.rectangle((0, 0, 15, 1), fill='#d4d8dc'); d.line((3, 2, 3, 14), fill='#dfe2e6'); d.line((12, 2, 12, 14), fill='#7a7e82')
-    d.rectangle((0, 4, 1, 5), fill='#3a3a3e'); d.rectangle((14, 4, 15, 5), fill='#3a3a3e'); d.line((0, 15, 15, 15), fill='#6a6e72')
-    for x, y in ((6, 13), (9, 12)): d.point((x, y), fill='#5a4a2a')
-    return im
+@functools.lru_cache(None)
+def pots():
+    """The steel on the kitchen's shelves: five pots and deep trays with their lids on, each face drawn at its own size, a grip at either end."""
+    steel, out = ('#d8dce0', '#a6aaae', '#7e8286', '#c8ccd0', '#6a6e72'), {}
+    for w, h in ((7, 7), (5, 5), (5, 4), (5, 6), (3, 6)):
+        im = vessel(w, h, *steel); d = ImageDraw.Draw(im); d.line((0, 1, w - 1, 1), fill='#8e9296')
+        if w > 3: d.point((0, 3), fill='#3a3a3e'); d.point((w - 1, 3), fill='#3a3a3e')
+        out['side%d_%d' % (w, h)] = im
+    for w, h in ((9, 7), (7, 5), (7, 4), (9, 6), (7, 6)):
+        im = vessel(w, h, *steel); d = ImageDraw.Draw(im); d.line((0, 1, w - 1, 1), fill='#8e9296'); d.line((w // 2 - 1, 3 if h > 4 else 2, w // 2 + 1, 3 if h > 4 else 2), fill='#3a3a3e')
+        out['side%d_%d' % (w, h)] = im
+    for w, h in ((7, 9), (5, 7), (5, 9), (3, 7)):
+        im = field(w, h, '#b4b8bc', 24, 30); d = ImageDraw.Draw(im); d.line((w // 2, h // 2 - 1, w // 2, h // 2 + 1), fill='#3a3a3e'); out['lid%d_%d' % (w, h)] = im
+    return sheet('stockpot', 32, **out)
+
+
+def pot(a, b):
+    w, h, l = (math.ceil(b[i] - a[i]) for i in range(3)); front, side = 'side%d_%d' % (w, h), 'side%d_%d' % (l, h)
+    return laid(pots(), 's', a, b, front, east=side, west=side, up='lid%d_%d' % (w, l), down='lid%d_%d' % (w, l))
 
 
 def plate_stack():
-    im = plain('#f0eee6'); d = ImageDraw.Draw(im)
-    for y in range(1, 16, 2): d.line((0, y, 15, y), fill='#cac6bc')
-    d.line((0, 0, 15, 0), fill='#2e5a46'); d.line((0, 8, 15, 8), fill='#2e5a46')
+    """Stacks of the club's plates: the rims one over another, and three stacks from above, each plate with a green line around it."""
+    im = plain('#efece2'); d = ImageDraw.Draw(im)
+    for y in range(1, 5, 2): d.line((0, y, 15, y), fill='#bdb8aa')
+    for x, w, h in ((0, 5, 8), (5, 4, 8), (9, 7, 7)):
+        d.rectangle((x, 5, x + w - 1, 4 + h), fill='#efece2'); d.rectangle((x + 1, 6, x + w - 2, 3 + h), outline='#3c6e56')
+        if w > 5: d.rectangle((x + 2, 7, x + w - 3, 2 + h), fill='#dcd8cc')
     return im
 
 
 def hood():
-    """The extractor hood over the range: brushed steel in sheets, riveted at its seams, a grease line at its lip."""
-    im = plain('#a8acb0'); d = ImageDraw.Draw(im); r = rng('hood')
-    for y in range(16):
-        for x in range(16):
-            if r.random() < .3: d.point((x, y), fill=r.choice(('#b8bcc0', '#9a9ea2')))
-    d.line((0, 7, 15, 7), fill='#7a7e82')
-    for x in range(1, 16, 4): d.point((x, 6), fill='#5a5e62'); d.point((x, 8), fill='#5a5e62')
-    d.line((0, 15, 15, 15), fill='#6a5a3a')
-    return im
+    """The extractor hood over the range: its canopy, sixteen pixels by six, in brushed steel with a bright edge and a greasy lip, and the duct above it."""
+    ink = {'h': '#ccd0d4', 'm': '#a8acb0', 'l': '#b6babe', 'd': '#7e8388', 'g': '#8a7444'}
+    return page((0, 0, redrawn.art('''
+        hhhhhhhhhhhhhhhh
+        mmllllmmmmmlllmm
+        mmmmmmmlllmmmmmm
+        mlllmmmmmmmmllll
+        dddddddddddddddd
+        lllgllllllggllll''', ink)), (0, 6, redrawn.art('''
+        hmmmmmmmmmmd
+        hmmlllmmmmmd
+        hmmmmmmmmmmd
+        hmmmmmmlllmd
+        hddddddddddd
+        hhhhhhhhhhhd
+        hmllmmmmmmmd
+        hmmmmmmllmmd
+        hmmmmmmmmmmd
+        hddddddddddd''', ink)))
 
 
 def hood_filter():
@@ -1425,38 +1979,57 @@ def hood_filter():
 
 
 def chopping_board():
-    im = grain('#d8bc8a', '#c4a472', '#e8d0a0', 'board', False); d = ImageDraw.Draw(im)
-    for k in range(4): d.line((3 + k * 3, 4, 6 + k * 3, 11), fill='#b8986a')
-    d.rectangle((0, 0, 15, 15), outline='#a8885a')
-    return im
+    """The chopping board, eight pixels by six, scored by the knife; its edge under it."""
+    return page((0, 0, redrawn.art('''
+        llllllll
+        lwwwwwwm
+        lwkwwkwm
+        lwwkwwkm
+        lwwwwwwm
+        lmmmmmmm''', {'l': '#ecd6a6', 'w': '#d8bc8a', 'm': '#c0a06c', 'k': '#b8986a'})), (0, 6, redrawn.art('mmmmmmmm', {'m': '#b8986a'})))
 
 
 def knife():
-    im = plain('#d8dce0'); d = ImageDraw.Draw(im); d.rectangle((0, 0, 5, 15), fill='#1e1e20'); d.point((2, 4), fill='#b8bcc0'); d.point((2, 11), fill='#b8bcc0')
-    d.line((6, 0, 15, 0), fill='#f4f6f8'); return im
+    """The knife on it: a black handle and a blade, seven pixels in all."""
+    return page((0, 0, redrawn.art('kkkssss', {'k': '#1e1e20', 's': '#dfe3e7'})))
 
 
 def onion():
-    im = plain('#c8884a'); d = ImageDraw.Draw(im); d.ellipse((2, 2, 13, 13), fill='#ece0c8', outline='#b07040'); d.ellipse((5, 5, 10, 10), outline='#d8c8a8'); return im
+    """An onion, from the side and from above."""
+    ink = {'l': '#e0a466', 'm': '#c8884a', 'd': '#9a5e2c', 'r': '#e8dcc0'}
+    return page((0, 0, redrawn.art('lmm\nmmd', ink)), (0, 2, redrawn.art('lmm\nmrm\nmmd', ink)))
 
 
 def tickets():
-    """The order tickets clipped to the pass: slips of paper in a row, each with the table's number at its head and the order scrawled under
-    it, one spiked and torn."""
-    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(im); r = rng('tickets')
-    for i, x in enumerate((0, 4, 8, 12)):
-        h = r.randint(9, 13); d.rectangle((x, 2, x + 3, 2 + h), fill='#f0ecdc' if i != 2 else '#ece4cc')
-        d.line((x, 3, x + 2, 3), fill='#2a2a3a')
-        for y in range(5, 2 + h, 2): d.line((x + r.randint(0, 1), y, x + r.randint(1, 2), y), fill='#5a5a6a')
-    d.line((0, 0, 15, 1), fill='#9a9ea2'); d.line((0, 1, 15, 1), fill='#9a9ea2')
-    return im
+    """The orders clipped to the pass, sixteen pixels by ten: slips three pixels wide, each with the table's number in ink at its head and a line or two
+    of scrawl, one of them yellow, none as long as the next."""
+    return page((0, 0, redrawn.art('''
+        ssssssssssssssss
+        nnn.nnn.nnn.nnn.
+        ppp.ppp.yyy.ppp.
+        pii.iip.iiy.pii.
+        ppp.ppp.yyy.ppp.
+        iip.pii.yiy.iip.
+        ppp.ppp.yyy.ppp.
+        .pp.ppp.....pii.
+        ....iip.....ppp.
+        ....ppp.........''', {'s': '#a4a8ac', 'n': '#4a4a62', 'p': '#f0ecdc', 'y': '#ecd894', 'i': '#a09c98'})))
 
 
 def heat_lamp():
-    im = plain('#3a3a3e'); d = ImageDraw.Draw(im)
-    for x in (2, 7, 12): d.ellipse((x - 1, 9, x + 2, 14), fill='#e8784a'); d.point((x, 11), fill='#ffd0a0')
-    d.line((0, 0, 15, 0), fill='#6a6a6e')
-    return im
+    """The bar of lamps that keeps the plates warm: its front, its underside with the three lamps, its top."""
+    ink = {'h': '#6e6e74', 'm': '#4a4a50', 'd': '#2e2e32', 'o': '#e8743c', 'O': '#ffd49a'}
+    return page((0, 0, redrawn.art('''
+        hhhhhhhhhhhhhhhh
+        mmoommmmoommmoom
+        dddddddddddddddd
+        ddOoddddOodddOod
+        ddooddddoodddood
+        dddddddddddddddd
+        hhhhhhhhhhhhhhhh
+        mmmmmmmmmmmmmmmm
+        mmmmmmmmmmmmmmmm
+        dddddddddddddddd''', ink)))
 
 
 # The doors.
@@ -1465,35 +2038,36 @@ def veneer(name):
 
 
 def swing_door(upper):
-    """The kitchen's swing door from the dining room: a veneered leaf, a steel kick plate and push plate scuffed by every tray through it;
-    up top, a round porthole of wired glass to see who is coming."""
+    """The kitchen's swing door from the dining room, fourteen pixels wide (columns 1 to 14): a veneered leaf, a steel kick plate and push plate scuffed by
+    every tray through it; up top, a round porthole of wired glass to see who is coming."""
     im = veneer('swing%d' % upper); d = ImageDraw.Draw(im)
     if upper:
-        d.ellipse((2, 1, 13, 12), fill='#9aa4a8', outline='#c8ccd0'); d.ellipse((3, 2, 12, 11), fill=(176, 198, 206, 140))
-        for k in (5, 8, 11): d.line((3, k, 12, k), fill=(120, 128, 132, 150))
-        d.arc((4, 3, 11, 10), 200, 250, fill='#f0f4f6')
+        for y, (x0, x1) in enumerate(((5, 10), (4, 11), (3, 12), (3, 12), (3, 12), (3, 12), (3, 12), (3, 12), (4, 11), (5, 10)), 4):
+            d.line((x0, y, x1, y), fill='#c8ccd0' if y < 12 else '#868c90'); d.point((x1, y), fill='#868c90')
+            if 4 < y < 13: d.line((x0 + 1, y, x1 - 1, y), fill=(150, 170, 178, 160) if y in (7, 10) else (176, 198, 206, 140))
+        for x in (6, 9): d.line((x, 5, x, 12), fill=(150, 170, 178, 160))
+        for a, b in (((4, 8), (7, 5)), ((8, 11), (11, 8))): d.line((*a, *b), fill=(226, 238, 242, 190))
     else:
-        d.rectangle((0, 10, 15, 15), fill='#a8acb0'); d.line((0, 10, 15, 10), fill='#d0d4d8')
-        r = rng('kick')
-        for _ in range(8): x, y = r.randrange(16), r.randint(11, 15); d.line((x, y, x + r.randint(1, 3), y), fill='#7a7e82')
-        d.rectangle((10, 1, 13, 7), fill='#b8bcc0', outline='#7a7e82'); d.point((11, 3), fill='#e8ecf0')
+        d.rectangle((1, 10, 14, 15), fill='#a8acb0'); d.line((1, 10, 14, 10), fill='#d0d4d8'); d.line((1, 15, 14, 15), fill='#7e8286')
+        for x, y, n in ((3, 12, 3), (9, 11, 2), (7, 13, 4), (2, 14, 2), (12, 13, 2)): d.line((x, y, x + n - 1, y), fill='#8a8e92')
+        d.rectangle((10, 1, 13, 7), fill='#b8bcc0'); d.line((10, 1, 13, 1), fill='#dfe3e7'); d.line((10, 1, 10, 7), fill='#dfe3e7'); d.line((10, 7, 13, 7), fill='#7a7e82'); d.line((13, 2, 13, 7), fill='#7a7e82')
     return im
 
 
 def fire_door(upper, inside):
-    """The service door, a steel fire door painted in a hard gloss: inside, its push bar and the scuffs of the crates; outside, plain and
-    rusting at its foot, nothing to take hold of."""
+    """The service door, a steel fire door in gray-green gloss, fourteen pixels wide (columns 1 to 14): inside, the scuffs of the crates under its push bar;
+    outside, plain and rusting at its foot, nothing to take hold of."""
     base = '#5e6c64'; im = plain(base); d = ImageDraw.Draw(im); r = rng('fire%d%d' % (upper, inside))
-    for _ in range(18): d.point((r.randrange(16), r.randrange(16)), fill=shade(base, r.choice((-10, 8))))
-    d.line((0, 0, 0, 15), fill=shade(base, 14)); d.line((15, 0, 15, 15), fill=shade(base, -16))
+    for y in range(2, 15, 3):
+        x = r.randint(2, 11); d.line((x, y, x + r.randint(1, 3), y), fill=shade(base, r.choice((-9, 8))))
+    d.line((1, 0, 1, 15), fill=shade(base, 18)); d.line((14, 0, 14, 15), fill=shade(base, -18))
     if not upper:
         if inside:
-            for _ in range(10): x, y = r.randrange(16), r.randint(9, 15); d.line((x, y, x + r.randint(1, 4), y), fill='#3a4038')
+            for x, y, n in ((3, 9, 3), (8, 11, 4), (4, 13, 2), (10, 14, 3), (2, 11, 2)): d.line((x, y, x + n - 1, y), fill='#424a44')
         else:
-            for y in range(11, 16):
-                for x in range(16):
-                    if r.random() < .15 + (y - 11) * .12: d.point((x, y), fill=r.choice(('#6a3a1e', '#8a4a22', '#4a3020')))
-            d.rectangle((12, 1, 13, 3), fill='#8a8e92'); d.point((12, 2), fill='#1a1a1a')
+            for x, top in enumerate((13, 13, 12, 13, 14, 14, 13, 11, 12, 14, 15, 14, 13, 12, 13, 14)):
+                d.line((x, top, x, 15), fill='#6a3a1e'); d.point((x, top), fill='#8a4a22')
+            d.rectangle((11, 1, 12, 3), fill='#8a8e92'); d.line((11, 1, 12, 1), fill='#c4c8cc'); d.point((12, 2), fill='#1a1a1a')
     return im
 
 
@@ -1511,25 +2085,21 @@ def fire_sign(inside):
 
 
 def door_frame():
-    im = plain('#e2ded2'); d = ImageDraw.Draw(im); d.line((0, 0, 0, 15), fill='#f4f2ea'); d.line((15, 0, 15, 15), fill='#a8a498')
-    for y in (4, 12): d.point((8, y), fill='#c4c0b4')
+    """The doors' white woodwork: a lit edge, a chip or two in the paint."""
+    im = plain('#e2ded2'); d = ImageDraw.Draw(im); d.line((0, 0, 0, 15), fill='#efece2')
+    for x, y in ((1, 5), (3, 12), (2, 9)): d.point((x, y), fill='#cdc9bc')
     return im
 
 
 # The stage.
 def stage_boards(v):
-    """The stage's top: stained boards worn pale where the band stands, nail heads in rows; one with the gaffer tape marks of where the
-    mic stands go, one scuffed by the drum kit's spurs."""
-    im = grain('#4e3420', '#3e2816', '#5e4028', 'stage_boards%d' % v, vertical=False); d = ImageDraw.Draw(im); r = random.Random(2300 + v)
+    """The stage's top: stained boards with a nail by each joint, three ways, and (2) a strip of gaffer tape left where a microphone's stand goes. 0.4.846: a
+    white star of tape and a spatter of wear had stood in every other square of the stage; the tape is one strip now and turns up now and then (NOW_AND_THEN)."""
+    im = grain('#4e3420', '#432b18', '#5a3c26', 'stage_boards%d' % (v if v != 2 else 0), vertical=False); d = ImageDraw.Draw(im); r = random.Random(2300 + (v if v != 2 else 0))
     for y in (3, 7, 11, 15): d.line((0, y, 15, y), fill='#22160c')
     for y in (1, 5, 9, 13):
-        j = r.randint(2, 13); d.line((j, y - 1, j, y + 2), fill='#22160c'); d.point(((j + 4) % 16, y), fill='#8a8a8e')
-    if v == 1:
-        for _ in range(30): x, y = int(r.gauss(8, 3)), int(r.gauss(8, 3)); d.point((max(0, min(15, x)), max(0, min(15, y))), fill='#6e5236')
-    elif v == 2:
-        d.line((5, 5, 10, 10), fill='#d8d0b8', width=2); d.line((10, 5, 5, 10), fill='#d8d0b8', width=2)
-    elif v == 3:
-        for _ in range(6): x, y = r.randrange(14), r.randrange(16); d.line((x, y, x + r.randint(2, 4), y), fill='#2a1c10')
+        j = r.randint(2, 12); d.line((j, y - 1, j, y + 1), fill='#22160c'); d.point((j + 1, y), fill='#6e6458')
+    if v == 2: d.line((5, 5, 9, 5), fill='#d0c8b0'); d.line((5, 6, 8, 6), fill='#b0a890')
     return im
 
 
@@ -1549,81 +2119,157 @@ def tinsel(v):
 
 
 def mic():
-    im = plain('#4a4a4e'); d = ImageDraw.Draw(im)
-    for k in range(0, 16, 2): d.line((k, 0, k, 15), fill='#6a6a70'); d.line((0, k, 15, k), fill='#2a2a2e')
-    return im
+    """The microphone: its wire ball from the front, and from the side with the collar behind it."""
+    ink = {'l': '#9a9aa2', 'm': '#6a6a72', 'd': '#45454b', 'k': '#1c1c1f'}
+    return page((0, 0, redrawn.art('lm\nmd', ink)), (2, 0, redrawn.art('lmk\nmdk', ink)), (0, 2, redrawn.art('ml\ndm\nkk', ink)))
 
 
 def amp_front():
-    """A combo amplifier: its control panel along the top, knobs and the jewel of its pilot light; under it the grille cloth, woven, and
-    the maker's plate."""
-    im = plain('#d8ccb0'); d = ImageDraw.Draw(im)
-    d.rectangle((1, 1, 14, 3), fill='#24242a');
-    for x in (3, 5, 7, 9, 11): d.point((x, 2), fill='#e8e8ec')
-    d.point((13, 2), fill='#e84a2a')
-    for y in range(4, 15):
-        for x in range(1, 15): d.point((x, y), fill=('#6a5a44', '#5a4c38')[(x + y) % 2])
-    d.rectangle((5, 12, 10, 13), fill='#c8c0a8'); d.rectangle((0, 0, 15, 15), outline='#b4a888')
-    return im
+    """A combo amplifier's front, twelve pixels square: its control panel with knobs and the red pilot light, the grille cloth, the maker's plate."""
+    return page((0, 0, redrawn.art('''
+        llllllllllll
+        lkkkkkkkkkkm
+        lkwkwkwkwkrm
+        lkkkkkkkkkkm
+        lmmmmmmmmmmm
+        lgggggggggGm
+        lgGgGgGgGgGm
+        lggggggggGGm
+        lgGgGgGgGgGm
+        lgggggpppgGm
+        lgGGGGGGGGGm
+        mmmmmmmmmmmm''', {'l': '#e8dec6', 'm': '#b8ab8a', 'k': '#24242a', 'w': '#e4e4e8', 'r': '#e84a2a', 'g': '#6c5c46', 'G': '#584a37', 'p': '#d8c890'})))
 
 
 def amp_side():
-    im = plain('#d8ccb0'); d = ImageDraw.Draw(im); r = rng('amp_side')
-    for _ in range(40): d.point((r.randrange(16), r.randrange(16)), fill=r.choice(('#c8bca0', '#e4d8bc')))
-    d.rectangle((0, 0, 15, 15), outline='#9a8e72')
+    """Its other sides, in cream cloth: rows 0 to 11 a side, rows 4 to 15 for the top."""
+    im = plain('#d8ccb0'); d = ImageDraw.Draw(im); d.line((0, 0, 15, 0), fill='#e8dec6')
+    for x, y, n in ((2, 3, 3), (6, 7, 2), (1, 9, 2), (10, 5, 2), (9, 9, 3)): d.line((x, y, x + n - 1, y), fill='#cec1a4')
+    d.line((0, 11, 15, 11), fill='#b8ab8a')
     return im
 
 
-def drum_shell():
-    """The kit's shells: a sparkle wrap, a band of chrome lugs round each."""
-    im = plain('#3a1e4a'); px = im.load(); r = rng('shell')
-    for y in range(16):
-        for x in range(16): px[x, y] = shade('#3a1e4a', r.randint(-12, 12)) if r.random() > .1 else hexa(r.choice(('#c8a8e0', '#8a6aa8')))
-    d = ImageDraw.Draw(im); d.line((0, 0, 15, 0), fill='#c8ccd0'); d.line((0, 15, 15, 15), fill='#c8ccd0')
-    for x in range(1, 16, 4): d.rectangle((x, 6, x + 1, 9), fill='#d8dce0')
-    return im
+SHELL = {'m': '#4a2a60', 'l': '#6c4688', 'd': '#331c44', 'c': '#d0d4d8', 'C': '#8e9296'}
+
+
+@functools.lru_cache(None)
+def shells():
+    """The kit's shells in a purple wrap, each at its own size, with the bright hoops and lugs of each: the bass drum from the side and from above, the
+    small drums, the big one that stands on the floor, the snare."""
+    side = '''
+        CmmmmmmC
+        cllllllc
+        cmcmmcmc
+        cmcmmcmc
+        cmmmmmmc
+        cmmmmmmc
+        cmcmmcmc
+        cmcmmcmc
+        cmmmmmmc
+        CddddddC'''
+    top = '''
+        ccccc
+        lllll
+        lmcml
+        lmcml
+        lmcml
+        lmcml
+        lllll
+        CCCCC'''
+    floor = '''
+        cccccc
+        lmmmmd
+        lcmmcd
+        lcmmcd
+        lmmmmd
+        lcmmcd
+        lmmmmd
+        CCCCCC'''
+    return sheet('drum_shell', 32, bass=redrawn.art(side, SHELL), over=redrawn.art(top, SHELL), floor=redrawn.art(floor, SHELL),
+                 tom=redrawn.art('ccccc\nlmcmd\nlmcmd\nCCCCC', SHELL), snare=redrawn.art('cccccc\nlcmmcd\nCCCCCC', SHELL))
 
 
 def drum_head():
-    im = plain('#ece8de'); d = ImageDraw.Draw(im); d.ellipse((5, 5, 10, 10), fill='#d8d2c4'); d.rectangle((0, 0, 15, 15), outline='#b8bcc0')
-    for x, y in ((7, 7), (8, 8), (6, 8)): d.point((x, y), fill='#c4bcaa')
-    return im
+    """The drums from above, four pixels by five and six by six: the hoop, the skin, the gray worn into it where the sticks land."""
+    ink = {'c': '#c4c8cc', 'C': '#9a9ea2', 'w': '#ece8de', 'g': '#cfc8b8'}
+    return page((0, 0, redrawn.art('cccC\ncwwC\ncggC\ncwwC\nCCCC', ink)), (4, 0, redrawn.art('cccccC\ncwwwwC\ncwggwC\ncwggwC\ncwwwwC\nCCCCCC', ink)))
 
 
 def bass_head():
-    """The bass drum's front head, as the room sees it: its hoop and a circle painted on it, and a port cut low to one side."""
-    im = plain('#e8e2d2'); d = ImageDraw.Draw(im)
-    d.rectangle((0, 0, 15, 15), outline='#3a1e4a'); d.ellipse((3, 3, 12, 12), outline='#3a1e4a'); d.ellipse((5, 5, 10, 10), outline='#c8a858')
-    d.ellipse((10, 11, 13, 14), fill='#1a1a1a')
-    return im
+    """The bass drum's front, ten pixels square over the kit's two cells: the round head in its hoop, a gold ring painted on the skin, a port cut low to one side,
+    and the shell's dark purple in the corners; and half of the head the pedal strikes."""
+    ink = {'p': '#c4c8cc', 'P': '#8e9296', 'w': '#e8e2d2', 'W': '#d2cbb8', 'g': '#c8a24a', 'k': '#1a1a1a', 's': SHELL['m'], 'S': SHELL['d']}
+    return page((0, 0, redrawn.art('''
+        sssppppsss
+        sspwwwwPss
+        spwwggwwPs
+        pwwgwwgwwP
+        pwgwwwwgwP
+        pwgwwwwgwP
+        pwwgwwkkWP
+        SpwwggkkPS
+        SSpwwWWPSS
+        SSSPPPPSSS''', ink)), (10, 0, redrawn.art('ppsss\nwwPss\nwwwPs\nwwwwP\ngwwwP\ngwwwP\nwwwWP\nwwWPS\nWWPSS\nPPSSS', ink)))
 
 
 def cymbal():
-    im = plain('#c8a24a'); d = ImageDraw.Draw(im)
-    for k in range(0, 8, 2): d.ellipse((k, k, 15 - k, 15 - k), outline='#a8822e')
-    d.ellipse((6, 6, 9, 9), fill='#d8b860'); d.line((2, 4, 6, 2), fill='#f0d890')
-    return im
+    """The cymbals from above, nine pixels across and seven, and their edges: round, a groove in the brass, the bell in the middle."""
+    ink = {'m': '#c8a24a', 'l': '#ecd084', 'd': '#9c7830'}
+    return page((0, 0, redrawn.art('''
+        ..mmmmm..
+        .mlldddm.
+        mlmmmmmdm
+        mlmlllmdm
+        mdmlmdmdm
+        mdmmddmlm
+        mdmmmmmlm
+        .mdddllm.
+        ..mmmmm..''', ink)), (9, 0, redrawn.art('''
+        ..mmm..
+        .mlldm.
+        mlmmmdm
+        mlmlmdm
+        mdmmmlm
+        .mdllm.
+        ..mmm..''', ink)), (0, 9, redrawn.art('..mmmmm..', ink)), (9, 9, redrawn.art('..mmm..', ink)))
 
 
 def stool_top():
-    im = plain('#1e1e20'); d = ImageDraw.Draw(im); d.ellipse((1, 1, 14, 14), fill='#2a2a2e', outline='#4a4a50'); d.point((5, 5), fill='#6a6a70'); return im
+    """Black: the foot of the microphone's stand, six pixels square, and its edge; the drummer's stool, five, and from the side: a cushion on three legs."""
+    ink = {'l': '#4a4a50', 'm': '#2c2c30', 'k': '#1a1a1c', 'c': '#b4b9be', 'C': '#7a7f85'}
+    return page((0, 0, redrawn.art('mllllk\nlmmmmk\nlmmmmk\nlmmmmk\nlmmmmk\nkkkkkk', ink)), (6, 0, redrawn.art('lllll\nlmmmk\nlmmmk\nlmmmk\nkkkkk', ink)),
+                (0, 6, redrawn.art('mmmmmm', ink)), (11, 0, redrawn.art('lllll\nkkkkk\n.cCc.\n.cCc.\nc.C.c\ncCCCc\nc...c', ink)))
 
 
 def mirrorball():
-    """The mirror ball over the dance floor: a sphere of little square mirrors, each a different grey, one or two throwing the light."""
-    im = plain('#5a5e66'); d = ImageDraw.Draw(im); r = rng('mirrorball')
-    for y in range(0, 16, 2):
-        for x in range(0, 16, 2):
-            c = shade('#8a8e98', r.randint(-40, 30)); d.rectangle((x, y, x, y), fill=c); d.point((x + 1, y), fill=shade(c, -20))
-            d.point((x, y + 1), fill=shade(c, -30)); d.point((x + 1, y + 1), fill='#30343a')
-    for x, y in ((4, 4), (10, 2), (6, 10)): d.point((x, y), fill='#ffffff'); d.point((x + 1, y), fill='#e8f0ff')
-    return im
+    """The mirror ball over the dance floor, six pixels across: a pixel to a mirror, most of them dull, a few throwing the light."""
+    ink = {'k': '#3a3e46', 'd': '#5c626c', 'm': '#868d98', 'l': '#b4bcc8', 'w': '#ffffff'}
+    one, two, top = '''
+        dmlmdk
+        mlwlmd
+        lmlmdm
+        mlmdmd
+        dmdmld
+        kdmddk''', '''
+        kdmlmd
+        dmlmlm
+        mlmwmd
+        lmlmdm
+        mdmlmd
+        dmdmdk''', '''
+        dmlmld
+        mlmlml
+        lmwmlm
+        mlmlmd
+        lmlmdm
+        dmdmdk'''
+    return page((0, 0, redrawn.art(one, ink)), (6, 0, redrawn.art(two, ink)), (0, 6, redrawn.art(top, ink)))
 
 
 def chain():
-    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    for y in range(0, 16, 4): d.rectangle((6, y, 9, y + 2), outline='#8a8e92')
-    return im
+    """The ball's chain, a pixel wide: a link seen flat, the next on its edge, and so on."""
+    ink = {'l': '#b2b8bd', 'm': '#8a9096', 'k': '#4a4e54'}
+    return page((0, 0, redrawn.art('l\nm\nk\nl\nm\nk', ink)), (1, 0, redrawn.art('k\nl\nm\nk\nl\nm', ink)))
 
 
 def club_card():
@@ -1642,24 +2288,23 @@ def club_card():
 
 # The paper above the wainscot, by the wall's length (the review: "Break up the paper with 2-4 variants of course_2").
 def paper_v(cornice, pv):
-    """The oxblood damask again, and three ways it has aged on a long wall: (1) a paler square where a picture hung for years, its nail
-    still there; (2) a seam between two drops, the pattern a pixel out across it and its edge lifting; (3) a tide-line where water came
-    through once, brown and dry."""
-    im = paper(cornice).copy(); d = ImageDraw.Draw(im); px = im.load(); top = 6 if cornice else 0
+    """The oxblood damask again, and three ways it has aged on a long wall: (1) a paler square where a picture hung for years, its nail still there; (2) a
+    seam between two drops that has come away for a hand's breadth, its edge curling; (3) a stain where water came through once, dried to a brown ring.
+    0.4.846: the seam had run from edge to edge with the pattern a pixel out beside it, the water's line had been cut off at both sides, and each stood in
+    every fourth square of the wall; now each lies whole inside its square over the same pattern, and turns up now and then (NOW_AND_THEN)."""
+    im = paper(cornice).copy(); px = im.load(); top = 6 if cornice else 0
     if pv == 1:
-        for y in range(max(top, 4) + 1, 13):
-            for x in range(5, 12): px[x, y] = shade(px[x, y], 7)
-        d.point((8, max(top, 4) - 1), fill='#2a2a2a')
+        for y in range(top + 5 - top // 3, 14 if cornice else 13):
+            for x in range(5, 12): px[x, y] = shade(px[x, y], 9)
+        px[8, top + 1 if cornice else 3] = hexa('#2a2422')
     elif pv == 2:
-        src = im.copy()
-        for y in range(top, 16):
-            for x in range(10, 16): px[x, y] = src.getpixel((x, top + (y - top + 1) % (16 - top)))
-        d.line((10, top, 10, 15), fill='#4a1418'); d.line((11, top, 11, top + 3), fill='#7a3a36')
+        for y in range(top + 3, top + 9): px[10, y] = hexa('#3c1014')
+        for y, x in ((top + 4, 11), (top + 5, 11), (top + 6, 11), (top + 7, 11), (top + 6, 12)): px[x, y] = hexa('#8c4a42' if x == 11 else '#74322e')
     else:
-        for y in range(top, 16):
-            for x in range(16):
-                if y < top + 5 + (x * 7 % 5) // 2: px[x, y] = shade(px[x, y], -8 + (y - top) * 2)
-        for x in range(16): d.point((x, top + 5 + (x * 7 % 5) // 2), fill='#6a4a2a')
+        ring = ('..####..', '.#....#.', '#......#', '#.....#.', '.##..#..', '...##...')
+        for y, row in enumerate(ring):
+            for x, c in enumerate(row):
+                at = 3 + x, top + (2 if cornice else 5) + y; px[at] = hexa('#5a3420') if c == '#' else shade(px[at], -7) if '#' in row[:x] and '#' in row[x:] else px[at]
     return im
 
 
@@ -1756,19 +2401,20 @@ def new_textures():
         out['club_brick_%d' % v] = club_brick(v); out['tarmac_%d' % v] = tarmac(v); out['woods_dark_%d' % v] = woods_dark(v)
         out['stage_boards_%d' % v] = stage_boards(v); out['tinsel_%d' % v] = tinsel(v)
     for v in range(2): out['damp_course_%d' % v] = damp_course(v); out['coping_%d' % v] = coping(v); out['coping_top_%d' % v] = coping(v, True)
-    for v in range(3): out['yard_brick_%d' % v] = yard_brick(v)
+    for v in range(4): out['yard_brick_%d' % v] = yard_brick(v)
+    for v in (4, 5): out['club_brick_%d' % v] = club_brick(v)
     for v in range(2): out['bin_side_%d' % v] = bin_side(v); out['bin_front_%d' % v] = bin_front(v); out['bin_lid_%d' % v] = bin_lid(v)
     sl, sr = club_sign()
     out.update({'brick_top': club_brick_top(), 'pipe': iron('pipe'), 'frosted_window': window_frosted(), 'extractor': extractor(), 'louvre': louvre(),
                 'lintel': lintel(), 'club_sign_l': sl, 'club_sign_r': sr, 'board_edge': board_edge(), 'yard_coping': yard_coping(), 'yard_coping_top': yard_coping(True),
                 'bulkhead': bulkhead(), 'bulk_glass': bulk_glass(), 'cast': cast(), 'binbag': binbag(), 'wheel': wheel(),
                 'empties_side': empties(False), 'empties_top': empties(True), 'chainlink': chainlink(), 'chainlink_top': chainlink(True), 'fence_post': fence_post(),
-                'sink_top': sink_top(), 'chrome': chrome(), 'wire_shelf': wire_shelf(), 'post_steel': post_steel(), 'stockpot': stockpot(),
+                'sink_top': sink_top(), 'chrome': chrome(), 'wire_shelf': wire_shelf(), 'post_steel': post_steel(), 'stockpot': pots().image(),
                 'plate_stack': plate_stack(), 'hood': hood(), 'hood_filter': hood_filter(), 'chopping_board': chopping_board(), 'knife': knife(), 'onion': onion(),
                 'tickets': tickets(), 'heat_lamp': heat_lamp(), 'swing_door_lo': swing_door(0), 'swing_door_hi': swing_door(1),
                 'fire_door_lo_in': fire_door(0, 1), 'fire_door_hi_in': fire_door(1, 1), 'fire_door_lo_out': fire_door(0, 0), 'fire_door_hi_out': fire_door(1, 0),
                 'fire_sign_in': fire_sign(1), 'fire_sign_out': fire_sign(0), 'door_frame': door_frame(), 'mic': mic(), 'amp_front': amp_front(), 'amp_side': amp_side(),
-                'drum_shell': drum_shell(), 'drum_head': drum_head(), 'bass_head': bass_head(), 'cymbal': cymbal(), 'stool_top': stool_top(),
+                'drum_shell': shells().image(), 'drum_head': drum_head(), 'bass_head': bass_head(), 'cymbal': cymbal(), 'stool_top': stool_top(),
                 'mirrorball': mirrorball(), 'chain': chain(), 'club_card': club_card()})
     for c in (2, 3):
         for pv in (1, 2, 3):
@@ -1791,17 +2437,22 @@ def new_models(out, M):
     def brick(name, face, extra=(), up='top', side=None, **kw):
         put(name, tex(f=face, s=side or 'club_brick_%d' % (len(name) % 4), top='brick_top', **kw), [el((0, 0, 0), (16, 16, 16), box('f', 's', up))] + list(extra))
     for v in range(4): brick('brick_0_v%d' % v, 'club_brick_%d' % v)
+    for v in (1, 2): brick('brick_0_v%d_plain' % v, 'club_brick_%d' % (3 + v))
     for v in range(2): brick('brick_0_v%d' % (4 + v), 'damp_course_%d' % v)
     for v in range(2):
-        brick('brick_0_v%d' % (6 + v), 'coping_%d' % v, [el((-.5, 16, -1.5), (16.5, 17, 16), {'north': 'ct', 'east': 'ct', 'west': 'ct', 'up': 'ct', 'down': 'ct'})],
-              up='ct', side='coping_%d' % v, ct='coping_top_%d' % v)
-    pipe = lambda y0, y1: el((6.5, y0, -3), (9.5, y1, 0), every('p'))
-    bracket = lambda y: el((5.5, y, -3.5), (10.5, y + 1, 0), every('p'))
+        # The coping reaches half a pixel over its neighbors at either end, so its sides are a pixel longer than a picture; its edge is one row of the stone.
+        cap = el((-.5, 16, -1.5), (16.5, 17, 16), {'north': 'ct', 'east': 'ct', 'west': 'ct', 'up': 'ct', 'down': 'ct'})
+        for f in ('north', 'east', 'west'): cap['faces'][f]['uv'] = [0, 5, 16, 6]
+        brick('brick_0_v%d' % (6 + v), 'coping_%d' % v, [cap], up='ct', side='coping_%d' % v, ct='coping_top_%d' % v)
+    iron_box = dict(every(('p', 3, 0)), up=('p', 3, 6), down=('p', 3, 6))
+    pipe = lambda y0, y1: cut((6.5, y0, -3), (9.5, y1, 0), every('p'))
+    bracket = lambda y: cut((5.5, y, -3.5), (10.5, y + 1, 0), dict(every(('p', 3, 6)), up=('p', 3, 1), down=('p', 3, 1)))
     brick('brick_0_v8', 'club_brick_1', [pipe(0, 16), bracket(10)], p='pipe')
-    brick('brick_0_v9', 'club_brick_3', [pipe(0, 10), el((4.5, 10, -5), (11.5, 15, 0), every('p')), el((4, 14.5, -5.5), (12, 15.5, -4.5), every('p')), bracket(4)], p='pipe')
-    brick('brick_0_v10', 'damp_course_1', [pipe(3, 16), el((6.5, 0, -6), (9.5, 3, -2), every('p'), {'origin': [8, 3, -3], 'axis': 'x', 'angle': 22.5}), bracket(12)], p='pipe')
-    brick('brick_0_v11', 'frosted_window', [el((1, 2, -1), (15, 3, 0), {'north': 'sill', 'up': 'sill', 'down': 'sill', 'east': 'sill', 'west': 'sill'})], sill='coping_top_0')
-    brick('brick_0_v12', 'extractor', [el((2.5, 2.5, -1.5), (13.5, 13.5, 0), {'north': 'l', 'east': 'l', 'west': 'l', 'up': 'l', 'down': 'l'})], l='louvre')
+    brick('brick_0_v9', 'club_brick_3', [pipe(0, 10), cut((4.5, 10, -5), (11.5, 15, 0), iron_box),
+        cut((4, 14.5, -5.5), (12, 15.5, -4.5), every(('p', 3, 5))), bracket(4)], p='pipe')
+    brick('brick_0_v10', 'damp_course_1', [pipe(3, 16), cut((6.5, 0, -6), (9.5, 3, -2), every('p'), {'origin': [8, 3, -3], 'axis': 'x', 'angle': 22.5}), bracket(12)], p='pipe')
+    brick('brick_0_v11', 'frosted_window', [cut((1, 2, -1), (15, 3, 0), {'north': ('sill', 1, 5), 'up': ('sill', 1, 8), 'down': ('sill', 1, 7), 'east': ('sill', 1, 5), 'west': ('sill', 1, 5)})], sill='coping_top_0')
+    brick('brick_0_v12', 'extractor', [cut((2.5, 2.5, -1.5), (13.5, 13.5, 0), {'north': 'l', 'east': ('l', 11, 0), 'west': ('l', 11, 0), 'up': 'l', 'down': 'l'})], l='louvre')
     for v, half in ((13, 'club_sign_l'), (14, 'club_sign_r')):
         face = {'texture': '#sg', 'uv': [0, 2, 16, 14]}
         brick('brick_0_v%d' % v, 'club_brick_%d' % (v - 13), [{'from': [0, 2, -1], 'to': [16, 14, 0], 'faces': {'north': face, 'up': {'texture': '#be', 'uv': [0, 0, 16, 1]},
@@ -1813,18 +2464,19 @@ def new_models(out, M):
             [el((0, 0, 0), (16, 16, 16), {'north': 't', 'south': 'b', 'east': 'b', 'west': 'b', 'up': 'top', 'down': 'top'})])
     # YARD: the back lot.
     for v in range(4): put('yard_0_v%d' % v, tex(t='tarmac_%d' % v), [el((0, 0, 0), (16, 16, 16), every('t'))])
-    for v in range(3): put('yard_0_v%d' % (4 + v), tex(b='yard_brick_%d' % v, top='yard_coping_top'), [el((0, 0, 0), (16, 16, 16), box('b', 'b', 'top'))])
+    for n, v in (('4', 0), ('5', 1), ('6', 2), ('5_plain', 3)): put('yard_0_v' + n, tex(b='yard_brick_%d' % v, top='yard_coping_top'), [el((0, 0, 0), (16, 16, 16), box('b', 'b', 'top'))])
     put('yard_0_v7', tex(b='yard_coping', s='yard_brick_0', top='yard_coping_top'), [el((0, 0, 0), (16, 16, 16), {'north': 'b', 'south': 'b', 'east': 'b', 'west': 'b', 'up': 'top', 'down': 's'})])
-    put('yard_0_v8', tex(c='cast', d='bulkhead', g='bulk_glass'), [elx((3, 3, 14), (13, 13, 16), every('c')), el((4.5, 4.5, 10.5), (11.5, 11.5, 14), box('d', 'g')),
+    put('yard_0_v8', tex(c='cast', d='bulkhead', g='bulk_glass'), [elx((3, 3, 14), (13, 13, 16), every('c')), cut((4.5, 4.5, 10.5), (11.5, 11.5, 14), box('d', 'g')),
         elx((4, 7.5, 10), (12, 8.5, 10.5), every('c')), elx((7.5, 4, 10), (8.5, 12, 10.5), every('c')), elx((7.5, 13, 14.5), (8.5, 16, 15.5), every('c'))])
     for v in range(2):
-        body = [el((2, 1, 2), (14, 15, 13), {'north': 'f', 'south': 's', 'east': 's', 'west': 's', 'up': 'l', 'down': 's'}),
-                elx((3, 0, 11.5), (5, 2, 13.5), every('w')), elx((11, 0, 11.5), (13, 2, 13.5), every('w')), elx((3, 13, 13), (13, 14, 14.5), every('l'))]
-        lid = [el((1.5, 15, 1.5), (14.5, 16, 14), every('l'))] if v == 0 else [
-            el((1.5, 15, 1.5), (14.5, 16, 14), every('l'), {'origin': [8, 15, 14], 'axis': 'x', 'angle': 22.5}), elx((3, 13, 3), (13, 17, 12), every('bag'))]
+        edge = ('l', 0, 13); shut = dict(every(edge), up='l', down='l')
+        body = [cut((2, 1, 2), (14, 15, 13), {'north': 'f', 'south': 's', 'east': 's', 'west': 's', 'up': 'bag', 'down': 's'}),
+                cut((3, 0, 11.5), (5, 2, 13.5), every('w')), cut((11, 0, 11.5), (13, 2, 13.5), every('w')), cut((3, 13, 13), (13, 14, 14.5), every(edge))]
+        lid = [cut((1.5, 15, 1.5), (14.5, 16, 14), shut)] if v == 0 else [
+            cut((1.5, 15, 1.5), (14.5, 16, 14), shut, {'origin': [8, 15, 14], 'axis': 'x', 'angle': 22.5}), cut((3, 13, 3), (13, 17, 12), every(('bag', 1, 1)))]
         put('yard_0_v%d' % (9 + v), tex(f='bin_front_%d' % v, s='bin_side_%d' % v, l='bin_lid_%d' % v, w='wheel', bag='binbag'), body + lid)
-    put('yard_0_v11', tex(s='empties_side', t='empties_top'), [el((1, 0, 1), (15, 7, 15), box('s', 's', 't')),
-        el((1.5, 7, 1.5), (14.5, 14, 14.5), box('s', 's', 't'), {'origin': [8, 8, 8], 'axis': 'y', 'angle': 22.5})])
+    put('yard_0_v11', tex(s='empties_side', t='empties_top'), [cut((1, 0, 1), (15, 7, 15), box('s', 's', 't')),
+        cut((1.5, 7, 1.5), (14.5, 14, 14.5), box('s', 's', 't'), {'origin': [8, 8, 8], 'axis': 'y', 'angle': 22.5})])
     for v in range(4): put('yard_0_v%d' % (12 + v), tex(t='woods_dark_%d' % v), [el((0, 0, 0), (16, 16, 16), every('t'))])
     # FENCE: concrete posts and chain-link, two cells high, standing (0, 1), leaning (2, 3), flattened (4), a post alone (5, 6).
     post = lambda h: elx((0, 0, 6.5), (2.5, h, 9.5), every('p'))
@@ -1832,30 +2484,34 @@ def new_models(out, M):
     lean = {'origin': [8, 0, 8], 'axis': 'x', 'angle': -22.5}; lean_hi = {'origin': [8, -16, 8], 'axis': 'x', 'angle': -22.5}
     put('fence_0_v0', tex(p='fence_post', m='chainlink'), [post(16), mesh('m', 16)])
     put('fence_0_v1', tex(p='fence_post', m='chainlink_top'), [post(14), elx((0, 14, 6.5), (2.5, 15, 8), every('p')), mesh('m', 16)])
-    put('fence_0_v2', tex(p='fence_post', m='chainlink'), [post(16), el((2.5, 0, 7.9), (16, 16, 8.1), {'north': 'm', 'south': 'm'}, lean)])
-    put('fence_0_v3', tex(p='fence_post', m='chainlink_top'), [post(14), el((2.5, 0, 7.9), (16, 16, 8.1), {'north': 'm', 'south': 'm'}, lean_hi)])
+    put('fence_0_v2', tex(p='fence_post', m='chainlink'), [post(16), cut((2.5, 0, 7.9), (16, 16, 8.1), {'north': 'm', 'south': ('m', 2, 0)}, lean)])
+    put('fence_0_v3', tex(p='fence_post', m='chainlink_top'), [post(14), cut((2.5, 0, 7.9), (16, 16, 8.1), {'north': 'm', 'south': ('m', 2, 0)}, lean_hi)])
     put('fence_0_v4', tex(p='fence_post', m='chainlink', t='chainlink_top'), [el((0, .2, 0), (16, .4, 16), {'up': 'm', 'down': 'm'}),
-        el((0, .5, 1), (16, .7, 15), {'up': 't', 'down': 't'}, ry((8, 0, 8), 22.5)), elx((1, 0, 2), (3.5, 2.5, 15), every('p'), ry((2, 0, 8), -22.5))])
+        elx((0, .5, 1), (16, .7, 15), {'up': 't', 'down': 't'}, ry((8, 0, 8), 22.5)), elx((1, 0, 2), (3.5, 2.5, 15), every('p'), ry((2, 0, 8), -22.5))])
     put('fence_0_v5', tex(p='fence_post'), [post(16)])
     put('fence_0_v6', tex(p='fence_post'), [post(14), elx((0, 14, 6.5), (2.5, 15, 8), every('p'))])
-    # KITCHEN: the sink (0), the shelving two high (1, 2), the hood over the range (3), the prep table (4), the pass (5).
+    # KITCHEN: the sink (0), the shelving two high (1, 2), the hood over the range (3), the prep table (4), the pass (5), the hood's duct going up (6).
     put('kitchen_0_v0', tex(f='cabinet', t='sink_top', c='chrome'), [el((0, 0, 0), (16, 16, 16), box('f', 'f', 't')),
-        el((2.5, 16, 13), (3.5, 19, 14), every('c')), el((2.5, 18, 10.5), (3.5, 19, 13), every('c')), el((7.5, 16, 13), (8.5, 19, 14), every('c')),
-        el((7.5, 18, 10.5), (8.5, 19, 13), every('c'))])
-    posts = [elx((x, 0, z), (x + 1, 16, z + 1), every('p')) for x, z in ((0, 3), (15, 3), (0, 15), (15, 15))]
-    shelf = lambda y: el((0, y, 3), (16, y + .5, 16), {'up': 'w', 'down': 'w'})
+        rod((2.5, 16, 13), (3.5, 19, 14), 'c'), rod((2.5, 18, 10.5), (3.5, 19, 13), 'c'), rod((7.5, 16, 13), (8.5, 19, 14), 'c'),
+        rod((7.5, 18, 10.5), (8.5, 19, 13), 'c')])
+    upright = lambda x, y0, y1, z: cut((x, y0, z), (x + 1, y1, z + 1), dict(north=('p', 1, 0), south=('p', 1, 0), east=('p', 2, 0), west=('p', 2, 0), up='p', down=('p', 2, 0)))
+    posts = [upright(x, 0, 16, z) for x, z in ((0, 3), (15, 3), (0, 15), (15, 15))]
+    shelf = lambda y: cut((0, y, 3), (16, y + .5, 16), {'up': 'w', 'down': 'w'})
     put('kitchen_0_v1', tex(p='post_steel', w='wire_shelf', s='stockpot'), posts + [shelf(1), shelf(8), shelf(15),
-        elx((1.5, 1.5, 5), (8.5, 8, 14), every('s')), elx((9.5, 1.5, 6), (14.5, 6, 13), every('s')), elx((2, 8.5, 6), (7, 12, 13), every('s')), elx((9, 8.5, 5), (14, 14, 14), every('s'))])
+        pot((1.5, 1.5, 5), (8.5, 8, 14)), pot((9.5, 1.5, 6), (14.5, 6, 13)), pot((2, 8.5, 6), (7, 12, 13)), pot((9, 8.5, 5), (14, 14, 14))])
     put('kitchen_0_v2', tex(p='post_steel', w='wire_shelf', pl='plate_stack', s='stockpot'), posts + [shelf(6), shelf(13),
-        elx((1.5, 6.5, 5), (6.5, 11, 13), every('pl')), elx((7, 6.5, 5), (11, 9.5, 13), every('pl')), elx((11.5, 6.5, 6), (14.5, 12, 13), every('s')),
-        elx((2, 13.5, 6), (9, 15.5, 13), every('pl'))])
-    put('kitchen_0_v3', tex(h='hood', f='hood_filter'), [el((0, 0, 0), (16, 6, 16), {'north': 'h', 'south': 'h', 'east': 'h', 'west': 'h', 'up': 'h', 'down': 'f'}),
-        el((3, 6, 4), (13, 16, 16), every('h'))])
+        cut((1.5, 6.5, 5), (6.5, 11, 13), dict(every('pl'), up=('pl', 0, 5), down=('pl', 0, 5))), cut((7, 6.5, 5), (11, 9.5, 13), dict(every('pl'), up=('pl', 5, 5), down=('pl', 5, 5))),
+        pot((11.5, 6.5, 6), (14.5, 12, 13)), cut((2, 13.5, 6), (9, 15.5, 13), dict(every('pl'), up=('pl', 9, 5), down=('pl', 9, 5)))])
+    put('kitchen_0_v3', tex(h='hood', f='hood_filter', t='steel_top'), [cut((0, 0, 0), (16, 6, 16), {'north': 'h', 'south': 'h', 'east': 'h', 'west': 'h', 'up': 't', 'down': 'f'}),
+        cut((3, 6, 4), (13, 16, 16), {'north': ('h', 0, 6), 'south': ('h', 2, 6), 'east': ('h', 0, 6), 'west': ('h', 0, 6), 'up': ('t', 0, 1), 'down': ('t', 0, 1)})])
+    # 0.4.846: a second hood had stood on the first, like the upper floor of a house.
+    put('kitchen_0_v6', tex(h='hood', t='steel_top'), [cut((3, y, 4), (13, y + 8, 16), {'north': ('h', 0, 7), 'south': ('h', 2, 7), 'east': ('h', 0, 7), 'west': ('h', 0, 7), 'up': ('t', 0, 1), 'down': ('t', 0, 1)}) for y in (0, 8)])
     put('kitchen_0_v4', tex(t='steel_top', p='post_steel', w='wire_shelf', b='chopping_board', k='knife', o='onion'), [
-        el((0, 13, 1), (16, 14, 15), every('t')), shelf(3), *[elx((x, 0, z), (x + 1, 13, z + 1), every('p')) for x, z in ((0, 1), (15, 1), (0, 14), (15, 14))],
-        elx((3, 14, 4), (11, 15, 10), every('b')), elx((6, 15, 7), (13, 15.3, 8), every('k'), ry((8, 15, 7), -22.5)), elx((11.5, 14, 10), (14, 15.5, 12.5), every('o'))])
-    put('kitchen_0_v5', tex(t='steel_top', k='tickets', h='heat_lamp', p='post_steel'), [el((0, 6, 10), (16, 7, 16), every('t')),
-        el((0, 12, 12), (16, 13.5, 16), box('h', 'p', 'p')), el((0, 2, 15.6), (16, 12, 15.8), {'north': 'k', 'south': 'k'}), elx((0, 11.5, 15), (16, 12, 15.6), every('p'))])
+        cut((0, 13, 1), (16, 14, 15), dict(every('t'), up=('t', 0, 1), down=('t', 0, 1))), shelf(3), *[upright(x, 0, 13, z) for x, z in ((0, 1), (15, 1), (0, 14), (15, 14))],
+        cut((3, 14, 4), (11, 15, 10), dict(every(('b', 0, 6)), up='b', down='b')), cut((6, 15, 7), (13, 15.3, 8), dict(every('k'), east=('k', 6, 0), west='k'), ry((8, 15, 7), -22.5)),
+        cut((11.5, 14, 10), (14, 15.5, 12.5), dict(every('o'), up=('o', 0, 2), down=('o', 0, 2)))])
+    put('kitchen_0_v5', tex(t='steel_top', k='tickets', h='heat_lamp'), [cut((0, 6, 10), (16, 7, 16), every('t')),
+        cut((0, 12, 12), (16, 13.5, 16), dict(every('h'), up=('h', 0, 6), down=('h', 0, 2))), cut((0, 2, 15.6), (16, 12, 15.8), {'north': 'k', 'south': 'k'}), cut((0, 11.5, 15), (16, 12, 15.6), every('t'))])
     # DOOR: whole (stage 0), open (1), broken (2). The swing door is 0 and 1 (its foot and its head), the fire door 2 and 3.
     for v in range(4):
         fire, hi = v >= 2, v % 2
@@ -1863,44 +2519,49 @@ def new_models(out, M):
         t = tex(i=inside, o=outside, fr='door_frame', c='chrome', si='fire_sign_in', so='fire_sign_out')
         frame = [elx((0, 0, 6), (1, 16, 10), every('fr')), elx((15, 0, 6), (16, 16, 10), every('fr'))] + ([elx((0, 14, 6), (16, 16, 10), every('fr'))] if hi else [])
         top = 14 if hi else 16
-        leaf = el((1, 0, 7), (15, top, 9), {'north': 'i', 'south': 'o', 'east': 'fr', 'west': 'fr', 'up': 'fr', 'down': 'fr'})
+        face = lambda name: (name, 1, 16 - top)
+        leaf = cut((1, 0, 7), (15, top, 9), {'north': face('i'), 'south': face('o'), 'east': 'fr', 'west': 'fr', 'up': 'fr', 'down': 'fr'})
         bits = []
         if fire and hi: bits = [{'from': [3, 4, 6.9], 'to': [13, 11, 7], 'faces': {'north': {'texture': '#si', 'uv': [2, 4, 14, 12]}}},
                                 {'from': [3, 4, 9], 'to': [13, 11, 9.1], 'faces': {'south': {'texture': '#so', 'uv': [2, 4, 14, 12]}}}]
         if fire and not hi: bits = [elx((2.5, 13, 5.5), (13.5, 14.5, 6.5), every('c')), elx((2.5, 12.5, 6.5), (3.5, 15, 7), every('c')), elx((12.5, 12.5, 6.5), (13.5, 15, 7), every('c'))]
         put('door_0_v%d' % v, t, frame + [leaf] + bits)
         # Open: the leaf swung back square to the wall on its hinge side, out of the way.
-        put('door_1_v%d' % v, t, frame + [el((1, 0, -5), (3, top, 9), {'east': 'i', 'west': 'o', 'north': 'fr', 'south': 'fr', 'up': 'fr', 'down': 'fr'})])
+        put('door_1_v%d' % v, t, frame + [cut((1, 0, -5), (3, top, 9), {'east': face('i'), 'west': face('o'), 'north': 'fr', 'south': 'fr', 'up': 'fr', 'down': 'fr'})])
         wreck = [el((0, 0, 0), (16, .5, 16), {'up': 'bits', 'down': 'bits'}), elx((2, 0, 1 + v), (14, 1.5, 13), {'up': 'i', 'down': 'o', 'north': 'fr', 'south': 'fr', 'east': 'fr', 'west': 'fr'},
                  ry((8, 0, 8), ANGLES[v]))] if not hi else [elx((0, 14, 6), (16, 16, 10), every('fr')), elx((0, 6, 6), (1, 16, 10), every('fr'))]
         put('door_2_v%d' % v, tex(i=inside, o=outside, fr='door_frame', bits='splinters_%d' % v), wreck)
     # BAND: the stage's things. The tinsel backdrop (0 to 3), the mic stand (4), the amp (5), the drum kit's two cells (6, 7).
     for v in range(4): put('band_0_v%d' % v, tex(t='tinsel_%d' % v, r='chrome'), [el((0, 0, 13), (16, 16, 15), {'north': 't', 'south': 't'}),
         *([elx((0, 15, 12.5), (16, 16, 15.5), every('r'))] if v % 2 == 0 else [])])
-    put('band_0_v4', tex(c='chrome', m='mic', k='stool_top'), [elx((5, 0, 5), (11, 1, 11), every('k')), elx((7.5, 1, 7.5), (8.5, 13, 8.5), every('c')),
-        elx((7.5, 12, 2), (8.5, 13, 9), every('c'), {'origin': [8, 12.5, 8], 'axis': 'x', 'angle': -22.5}), el((7, 12.5, 0.5), (9, 14.5, 3), every('m'), {'origin': [8, 12.5, 8], 'axis': 'x', 'angle': -22.5})])
-    put('band_0_v5', tex(f='amp_front', s='amp_side', h='cast'), [el((2, 0, 5), (14, 12, 13), box('f', 's')), elx((5, 12, 8.5), (11, 12.8, 9.5), every('h'))])
-    head = lambda u0, u1: {'texture': '#bh', 'uv': [u0, 0, u1, 16]}
-    shell = {'east': {'texture': '#sh'}, 'west': {'texture': '#sh'}, 'up': {'texture': '#sh'}, 'down': {'texture': '#sh'}, 'south': {'texture': '#dh'}}
-    def bass(x0, x1, u0, u1):
-        e = {'from': [x0, 0, 4], 'to': [x1, 10, 12], 'faces': dict(shell, north=head(u0, u1))}
-        for f in ('east', 'west', 'up', 'down'): e['faces'][f] = {'texture': '#sh'}
+    put('band_0_v4', tex(c='chrome', m='mic', k='stool_top'), [cut((5, 0, 5), (11, 1, 11), dict(every(('k', 0, 6)), up='k', down='k')), rod((7.5, 1, 7.5), (8.5, 13, 8.5), 'c'),
+        rod((7.5, 12, 2), (8.5, 13, 9), 'c', {'origin': [8, 12.5, 8], 'axis': 'x', 'angle': -22.5}), cut((7, 12.5, 0.5), (9, 14.5, 3), {'north': 'm', 'south': 'm', 'east': ('m', 2, 0), 'west': ('m', 2, 0), 'up': ('m', 0, 2), 'down': ('m', 0, 2)}, {'origin': [8, 12.5, 8], 'axis': 'x', 'angle': -22.5})])
+    put('band_0_v5', tex(f='amp_front', s='amp_side', h='cast'), [cut((2, 0, 5), (14, 12, 13), box('f', 's', ('s', 0, 4))), elx((5, 12, 8.5), (11, 12.8, 9.5), every('h'))])
+    # The bass drum is ten pixels across and stands in both cells, half in each; its back head's half is drawn once and turned over for the other.
+    def bass(x0, x1, u):
+        e = laid(shells(), 'sh', (x0, 0, 4), (x1, 10, 12), 'bass', up='over', down='over')
+        e['faces']['north'] = {'texture': '#bh', 'uv': [u, 0, u + 5, 10]}; e['faces']['south'] = {'texture': '#bh', 'uv': [15, 0, 10, 10] if u else [10, 0, 15, 10]}
         return e
-    cym = lambda x, z, y, w: el((x - w, y, z - w), (x + w, y + .5, z + w), {'up': 'cy', 'down': 'cy', 'north': 'c', 'south': 'c', 'east': 'c', 'west': 'c'})
-    drum = lambda a, b: el(a, b, {'up': 'dh', 'down': 'dh', 'north': 'sh', 'south': 'sh', 'east': 'sh', 'west': 'sh'})
-    stand = lambda x, z, h: elx((x - .5, 0, z - .5), (x + .5, h, z + .5), every('c'))
+    def cym(x, z, y, w):
+        u, n = (0, 9) if w > 4 else (9, 7)
+        return cut((x - w, y, z - w), (x + w, y + .5, z + w), dict(every(('cy', u, 9)), up=('cy', u, 0), down=('cy', u, 0)))
+    def drum(a, b, kind, u):
+        e = laid(shells(), 'sh', a, b, kind, up=None, down=None)
+        e['faces'].update(cut(a, b, {'up': ('dh', u, 0), 'down': ('dh', u, 0)})['faces']); return e
+    stand = lambda x, z, h: rod((x - .5, 0, z - .5), (x + .5, h, z + .5), 'c')
     kit = tex(bh='bass_head', sh='drum_shell', dh='drum_head', cy='cymbal', c='chrome', st='stool_top')
     # As seen from the front (north), the left cell (6) is the east one in the model's own frame, so the bass drum's two halves meet at x 0
     # of the left cell and x 16 of the right.
-    put('band_0_v6', kit, [bass(0, 5, 0, 8), drum((0, 10, 5), (4, 14, 10)), drum((8, 0, 8), (14, 8, 14)), stand(4, 4, 13), cym(4, 4, 13, 4.5)])
-    put('band_0_v7', kit, [bass(11, 16, 8, 16), drum((12, 10, 5), (16, 14, 10)), stand(5, 10, 9), drum((2, 9, 7.5), (8, 12, 13.5)), stand(13, 14, 11),
-        cym(13, 14, 11, 3.5), cym(13, 14, 11.8, 3.5), el((9, 0, 15), (14, 7, 20), {'up': 'st', 'down': 'c', 'north': 'c', 'south': 'c', 'east': 'c', 'west': 'c'})])
+    put('band_0_v6', kit, [bass(0, 5, 0), drum((0, 10, 5), (4, 14, 10), 'tom', 0), drum((8, 0, 8), (14, 8, 14), 'floor', 4), stand(4, 4, 13), cym(4, 4, 13, 4.5)])
+    put('band_0_v7', kit, [bass(11, 16, 5), drum((12, 10, 5), (16, 14, 10), 'tom', 0), stand(5, 10, 9), drum((2, 9, 7.5), (8, 12, 13.5), 'snare', 4), stand(13, 14, 11),
+        cym(13, 14, 11, 3.5), cym(13, 14, 11.8, 3.5), cut((9, 0, 15), (14, 7, 20), dict(every(('st', 11, 0)), up=('st', 6, 0), down=('st', 6, 0)))])
     # The stage's top in boards, four ways (STAGE_EDGE by VAR).
     for v in range(4):
         put('stage_edge_0_v%d' % v, tex(t='trim', k='skirt', top='stage_boards_%d' % v), [el((0, 0, 0), (16, 16, 16), {'north': 'k', 'south': 't', 'east': 't', 'west': 't', 'up': 'top', 'down': 't'})])
     # The mirror ball (CEILING 3), on its chain under the tin.
-    put('ceiling_0_v3', tex(t='tin', c='chain', m='mirrorball'), [el((0, 0, 0), (16, 16, 16), every('t')), el((7.5, -6, 7.9), (8.5, 0, 8.1), {'north': 'c', 'south': 'c'}),
-        el((7.9, -6, 7.5), (8.1, 0, 8.5), {'east': 'c', 'west': 'c'}), el((5, -12, 5), (11, -6, 11), every('m'))])
+    put('ceiling_0_v3', tex(t='tin', c='chain', m='mirrorball'), [el((0, 0, 0), (16, 16, 16), every('t')), cut((7.5, -6, 7.9), (8.5, 0, 8.1), {'north': 'c', 'south': 'c'}),
+        cut((7.9, -6, 7.5), (8.1, 0, 8.5), {'east': ('c', 1, 0), 'west': ('c', 1, 0)}),
+        cut((5, -12, 5), (11, -6, 11), {'north': 'm', 'south': ('m', 6, 0), 'east': ('m', 6, 0), 'west': 'm', 'up': ('m', 0, 6), 'down': ('m', 0, 6)})])
     # The club's own card (CARD 1).
     # The paper's variants on the long walls (PANEL, WALL and PARTITION, VAR = course + 4 x variant, for the paper's two courses).
     side = {'north': 'face', 'south': 'back', 'east': 'face', 'west': 'face', 'up': 'back', 'down': 'back'}
@@ -1938,10 +2599,10 @@ def mname(kind, stage, var):
 
 def textures():
     out = {'panel': panel_whole(), 'panel_splintered': panel_splintered(), 'speaker': speaker(False), 'speaker_broken': speaker(True),
-           'speaker_side': grain('#5a4632', '#463624', '#6a5440', 'cabinet'), 'formica': formica(), 'leg': steel(),
+           'speaker_side': tolex_torn(), 'formica': formica(), 'leg': steel(),
            'seat': vinyl('#6a2a24', '#541e1a'), 'crate': crate(), 'plaster': plaster(), 'stud': grain('#b08a5a', '#8e6a40', '#c49c6a', 'stud'),
            'rubble': rubble(), 'splinters': splinters(), 'trim': trim(), 'bar_front': vinyl('#5a1e1e', '#3e1212'), 'bar_top': grain('#3a2414', '#2a180a', '#4a3020', 'bartop', False),
-           'coat': wool('coat'), 'lining': lining(), 'pan': plain('#3a3a3e', '#26262a'), 'hook': steel(), 'coat_blue': plain('#2a3448', '#1e2636'),
+           'coat': jacket().image(), 'lining': lining(), 'pan': pan(), 'hook': steel(), 'coat_blue': plain('#2a3448', '#1e2636'),
            'coat_camel': plain('#a07a4a', '#86623a'), 'glass': glass(),
            'poster': poster(), 'card': card()}
     out.update(restaurant_textures())
@@ -1994,15 +2655,14 @@ def models():
             [el((x, 0, z), (x + 1, 6, z + 1), every('leg')) for x, z in ((3, 3), (12, 3), (3, 12), (12, 12))]
     out[M + 'chair_0.json'] = model(tex(seat='seat', leg='leg'), chair)
     out[M + 'chair_1.json'] = model(tex(seat='seat', leg='leg', coat='coat', lining='lining'), chair + [
-        el((2.5, 7, 12.5), (13.5, 16.5, 14), {'north': 'lining', 'south': 'coat', 'east': 'coat', 'west': 'coat', 'up': 'coat', 'down': 'coat'}),
-        el((3, 3, 13.5), (13, 7, 14.5), every('coat'))])
+        *jacket_over_chair()])
     out[M + 'chair_2.json'] = model(tex(seat='seat', leg='leg'), [el((3, 0, 3), (13, 1, 13), every('seat')), el((3, 0, 13), (13, 10, 14), every('seat'), {'origin': [8, 0, 13], 'axis': 'x', 'angle': -45}),
         el((3, 1, 3), (4, 2, 9), every('leg')), el((12, 1, 3), (13, 2, 9), every('leg'))])
     out[M + 'chair_3.json'] = model(tex(seat='seat', leg='leg', bits='splinters'), [flat('bits'), el((4, 0, 5), (12, .8, 12), every('seat'), {'origin': [8, 0, 8], 'axis': 'y', 'angle': 45}),
         el((2, 0, 11), (10, .8, 12), every('leg'))])
     # A PA cabinet two cells high: the woofer's cell under the horn's.
     for v, f in ((0, 'speaker_lo'), (1, 'speaker_hi')):
-        out[M + 'speaker_0_v%d.json' % v] = model(tex(face=f, side='tolex'), [el((1, 0, 2), (15, 16, 15), {'north': 'face', 'south': 'side', 'east': 'side', 'west': 'side', 'up': 'side', 'down': 'side'})])
+        out[M + 'speaker_0_v%d.json' % v] = model(tex(face=f, side='tolex'), [elx((1, 0, 2), (15, 16, 15), {'north': 'face', 'south': 'side', 'east': 'side', 'west': 'side', 'up': 'side', 'down': 'side'})])
     out[M + 'speaker_1.json'] = model(tex(face='speaker_broken', side='speaker_side'), [el((1, 0, 2), (15, 16, 15), {'north': 'face', 'south': 'side', 'east': 'side', 'west': 'side', 'up': 'side', 'down': 'side'})])
     out[M + 'panel_0.json'] = model(tex(face='panel', back='plaster'), [el((0, 0, 0), (16, 16, 16), {'north': 'face', 'south': 'back', 'east': 'back', 'west': 'back', 'up': 'back', 'down': 'back'})])
     out[M + 'panel_1.json'] = model(tex(face='panel_splintered', back='plaster'), [el((0, 0, 0), (16, 16, 16), {'north': 'face', 'south': 'back', 'east': 'back', 'west': 'back', 'up': 'back', 'down': 'back'})])
@@ -2012,8 +2672,8 @@ def models():
     # A stack of two produce crates, by what came in them: potatoes, onions, greens, a crate of ale.
     for v in range(4):
         box = {'north': 's', 'south': 's', 'east': 's', 'west': 's', 'up': 't', 'down': 's'}
-        out[M + 'crate_0_v%d.json' % v] = model(tex(s='crate_side_%d' % v, t='crate_top_%d' % v), [el((1, 0, 1), (15, 7.5, 15), box),
-            el((1.5, 7.5, 1.2), (14.5, 15, 14.2), box, {'origin': [8, 8, 8], 'axis': 'y', 'angle': (0, 22.5, -22.5, 0)[v] if v in (1, 2) else 0})])
+        out[M + 'crate_0_v%d.json' % v] = model(tex(s='crate_side_%d' % v, t='crate_top_%d' % v), [cut((1, 0, 1), (15, 7.5, 15), box),
+            cut((1.5, 7.5, 1.2), (14.5, 15, 14.2), box, {'origin': [8, 8, 8], 'axis': 'y', 'angle': (0, 22.5, -22.5, 0)[v] if v in (1, 2) else 0})])
     out[M + 'crate_1.json'] = model(tex(c='crate', bits='splinters'), [flat('bits'), el((2, 0, 3), (12, 2, 13), every('c'), {'origin': [8, 0, 8], 'axis': 'y', 'angle': 22.5})])
     out[M + 'wall_0.json'] = model(tex(face='panel', back='plaster', stud='stud'), [el((0, 0, 0), (16, 16, 16), {'north': 'face', 'south': 'back', 'east': 'stud', 'west': 'stud', 'up': 'stud', 'down': 'stud'})])
     out[M + 'wall_1.json'] = model(tex(r='rubble', p='plaster', s='stud'), [flat('r'), el((2, 0, 4), (7, 2, 8), every('p'), {'origin': [4, 0, 6], 'axis': 'y', 'angle': 22.5}),
@@ -2022,23 +2682,25 @@ def models():
         el((2, 0, 2), (14, 1.5, 6), every('t'), {'origin': [8, 0, 4], 'axis': 'y', 'angle': 22.5})])
     out[M + 'bar_0.json'] = model(tex(front='bar_front', top='bar_top'), [el((0, 0, 1), (16, 15, 16), {'north': 'front', 'south': 'top', 'east': 'front', 'west': 'front', 'up': 'top', 'down': 'top'}),
         el((0, 15, 0), (16, 16, 16), every('top'))])
-    out[M + 'coat_0.json'] = model(tex(coat='coat', lining='lining'), [el((2, 0, 3), (14, 1.2, 13), {'up': 'coat', 'down': 'lining', 'north': 'coat', 'south': 'coat', 'east': 'coat', 'west': 'coat'}),
-        el((0, 0, 9), (5, 1, 12), every('coat'), {'origin': [3, 0, 10], 'axis': 'y', 'angle': -22.5}), el((11, 0, 4), (16, 1, 7), every('coat'))])
+    out[M + 'coat_0.json'] = model(tex(coat='coat', lining='lining'), [laid(jacket(), 'coat', (2, 0, 3), (14, 1.2, 13), 'hem', up='spread', down='spread', south=('hem', 0, 0)),
+        laid(jacket(), 'coat', (0, 0, 9), (5, 1, 12), ('hem', 0, 1), {'origin': [3, 0, 10], 'axis': 'y', 'angle': -22.5}, up='sleeve', down='sleeve'),
+        laid(jacket(), 'coat', (11, 0, 4), (16, 1, 7), ('hem', 0, 1), up='!sleeve', down='sleeve')])
     # The counter under the pans: a cupboard front and a steel top; on it a copper pot with its handle, a saucepan, and a frying pan on
     # the pot. Knocked down, the copper pot is gone off the counter and the saucepan lies on its side.
     # The counter as high as the counter beside it (counter_0), the pans on its top (the review of December 15: the worktop stepped down).
     unit = el((0, 0, 0), (16, 16, 16), {'north': 'f', 'south': 'f', 'east': 'f', 'west': 'f', 'up': 'top', 'down': 'f'})
+    grip = lambda a, b: cut(a, b, every(('sp', 5, 0)) if b[0] - a[0] > 1 else every(('sp', 5, 2)))
+    skillet = lambda y: [cut((2.5, y, 3.5), (7.5, y + .6, 8.5), dict(every(('pan', 6, 0)), up=('pan', 6, 4), down=('pan', 6, 4))), cut((4.5, y, 8.5), (5.5, y + .5, 12.5), every(('pan', 12, 4)))]
     out[M + 'pans_0.json'] = model(tex(f='cabinet', top='steel_top', cu='copper', sp='saucepan', pan='pan'), [unit,
-        el((2, 16, 3), (8, 20, 9), every('cu')), el((8, 19, 5.5), (11, 19.6, 6.5), every('sp')),
-        el((9.5, 16, 7), (14, 19.5, 11.5), every('sp')), el((11.2, 19, 11.5), (12.2, 19.6, 15), every('sp')),
-        el((2.5, 20, 3.5), (7.5, 20.6, 8.5), every('pan')), el((4.5, 20, 8.5), (5.5, 20.5, 12.5), every('pan'))])
+        cut((2, 16, 3), (8, 20, 9), dict(every('cu'), up=('cu', 0, 4), down=('cu', 0, 4))), grip((8, 19, 5.5), (11, 19.6, 6.5)),
+        cut((9.5, 16, 7), (14, 19.5, 11.5), dict(every('sp'), up=('sp', 0, 5), down=('sp', 0, 5))), grip((11.2, 19, 11.5), (12.2, 19.6, 15)), *skillet(20)])
     out[M + 'pans_1.json'] = model(tex(f='cabinet', top='steel_top', sp='saucepan', pan='pan'), [unit,
-        el((8, 16, 7), (13, 20.5, 11.5), every('sp'), {'origin': [10, 16, 9], 'axis': 'z', 'angle': -45}),
-        el((2.5, 16, 3.5), (7.5, 16.6, 8.5), every('pan'))])
-    out[M + 'hooks_0.json'] = model(tex(hook='brass', blue='coat_navy', camel='coat_mac'), [el((0, 13, 15), (16, 14, 16), every('hook')),
-        el((2, 2, 13), (7, 13, 15.5), every('blue')), el((9, 3, 13), (14, 13, 15.5), every('camel'))])
-    out[M + 'hooks_1.json'] = model(tex(hook='brass'), [el((0, 13, 15), (16, 14, 16), every('hook')), el((4, 11, 13), (5, 13, 15), every('hook')), el((11, 11, 13), (12, 13, 15), every('hook'))])
-    out[M + 'glasses_0.json'] = model(tex(g='glass'), [el((3, 0, 3), (6, 5, 6), every('g')), el((9, 0, 8), (12, 6, 11), every('g')), el((5, 0, 10), (8, 4, 13), every('g'))])
+        cut((8, 16, 7), (13, 20.5, 11.5), dict(every('sp'), up=('sp', 0, 5), down=('sp', 0, 5)), {'origin': [10, 16, 9], 'axis': 'z', 'angle': -45}), skillet(16)[0]])
+    out[M + 'hooks_0.json'] = model(tex(hook='brass', blue='coat_navy', camel='coat_mac'), [rod((0, 13, 15), (16, 14, 16), 'hook'),
+        *[cut(a, b, dict(north=c, south=c, east=(c, 5, 0), west=(c, 5, 0), up=(c, 8, 0), down=(c, 8, 0))) for a, b, c in (((2, 2, 13), (7, 13, 15.5), 'blue'), ((9, 3, 13), (14, 13, 15.5), 'camel'))]])
+    out[M + 'hooks_1.json'] = model(tex(hook='brass'), [rod((0, 13, 15), (16, 14, 16), 'hook'), rod((4, 11, 13), (5, 13, 15), 'hook'), rod((11, 11, 13), (12, 13, 15), 'hook')])
+    out[M + 'glasses_0.json'] = model(tex(g='glass'), [cut(a, b, dict(every(('g', u, 0)), up=('g', u, 6), down=('g', u, 6)))
+        for a, b, u in (((3, 0, 3), (6, 5, 6), 0), ((9, 0, 8), (12, 6, 11), 3), ((5, 0, 10), (8, 4, 13), 6))])
     # The club's paper, flat on the wall behind it (the wall is to the south of a fitting that faces north): a sheet a third of a
     # pixel thick, printed on its face, its edges the paper's own.
     def sheet(name, x0, y0, x1, y1):
@@ -2061,19 +2723,33 @@ def models():
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 
 
+# 0.4.846: what had stood in every square of a look the site picks for a quarter of them. The state keeps its name; it is the plain look now, that often and
+# turned those ways, and the marked one once.
+NOW_AND_THEN = {'stage_edge_0_v2': (('stage_edge_0_v0', 'stage_edge_0_v1'), 7, (0,)), 'yard_0_v1': (('yard_0_v0',), 3, (0, 90, 180, 270)), 'yard_0_v3': (('yard_0_v0',), 3, (0, 90, 180, 270)),
+                'yard_0_v0': (('yard_0_v0',), 1, (0, 90, 180, 270)), 'yard_0_v5': (('yard_0_v5_plain',), 7, (0,)), 'yard_0_v6': (('yard_0_v4', 'yard_0_v5_plain'), 5, (0,)),
+                'brick_0_v1': (('brick_0_v1_plain',), 9, (0,)), 'brick_0_v2': (('brick_0_v2_plain',), 9, (0,)), 'brick_0_v3': (('brick_0_v0', 'brick_0_v1_plain', 'brick_0_v2_plain'), 4, (0,)),
+                **{'%s_0_v%d_p%d' % (kind, c, pv): (('%s_0_v%d' % (kind, c),), 13, (0,)) for kind in ('panel', 'wall', 'partition') for c in (2, 3) for pv in (1, 2, 3)}}
+
+
+def look(name, y):
+    """The model of a state, turned to its facing; where its mark turns up only now and then, all it may show and how often."""
+    one = lambda n, y, **more: {'model': NS + 'block/good_night_out/' + n, **({'y': y % 360} if y % 360 else {}), **more}
+    if name not in NOW_AND_THEN: return one(name, y)
+    common, often, turns = NOW_AND_THEN[name]; every = [one(n, y + turn, weight=often) for n in common for turn in turns]
+    return every if name in common else every + [one(name, y, weight=1)]
+
+
 def files():
     out = dict(models()); out.update(item_models()); variants = {}
     for facing, y in FACING_Y.items():
         for kind in KINDS:
             for stage in range(4):
                 for var in range(16):
-                    v = {'model': NS + 'block/good_night_out/' + mname(kind, stage, var)}
-                    if y: v['y'] = y
-                    variants[f'facing={facing},kind={kind},stage={stage},var={var}'] = v
+                    variants[f'facing={facing},kind={kind},stage={stage},var={var}'] = look(mname(kind, stage, var), y)
     for k, m in out.items():
         for e in m.get('elements', ()):
             assert e.get('rotation', {}).get('angle', 0) in (-45, -22.5, 0, 22.5, 45), k
-    missing = {v['model'] for v in variants.values()} - {NS + 'block/' + k[len('models/block/'):-len('.json')] for k in out if k.startswith('models/block/')}
+    missing = {one['model'] for v in variants.values() for one in (v if isinstance(v, list) else [v])} - {NS + 'block/' + k[len('models/block/'):-len('.json')] for k in out if k.startswith('models/block/')}
     assert not missing, sorted(missing)
     out['blockstates/club_fitting.json'] = {'variants': variants}
     return out

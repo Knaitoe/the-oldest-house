@@ -3,6 +3,7 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "r": "the_oldest_house:block/resonance/reeds_0",
+    "c": "the_oldest_house:block/resonance/reed_case",
     "particle": "the_oldest_house:block/resonance/reeds_0"
   },
   "elements": [
@@ -19,28 +20,22 @@
       ],
       "faces": {
         "north": {
-          "texture": "#r",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#r"
         },
         "south": {
-          "texture": "#r"
+          "texture": "#c"
         },
         "east": {
-          "texture": "#r"
+          "texture": "#c"
         },
         "west": {
-          "texture": "#r"
+          "texture": "#c"
         },
         "up": {
-          "texture": "#r"
+          "texture": "#c"
         },
         "down": {
-          "texture": "#r"
+          "texture": "#c"
         }
       }
     }

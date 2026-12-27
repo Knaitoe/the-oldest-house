@@ -3,6 +3,7 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "s": "the_oldest_house:block/second/sheet",
+    "c": "the_oldest_house:block/second/cream",
     "particle": "the_oldest_house:block/second/sheet"
   },
   "elements": [
@@ -23,12 +24,12 @@
           "uv": [
             0,
             0,
-            16,
-            16
+            10,
+            12
           ]
         },
         "down": {
-          "texture": "#s"
+          "texture": "#c"
         }
       }
     }

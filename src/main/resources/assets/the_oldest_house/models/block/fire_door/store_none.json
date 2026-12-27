@@ -12,7 +12,7 @@
     "red": "the_oldest_house:block/fire_door/red",
     "chair": "the_oldest_house:block/fire_door/chair",
     "steel": "the_oldest_house:block/fire_door/steel",
-    "card": "the_oldest_house:block/delivery/card",
+    "box": "the_oldest_house:block/delivery/box",
     "particle": "the_oldest_house:block/fire_door/door"
   },
   "elements": []

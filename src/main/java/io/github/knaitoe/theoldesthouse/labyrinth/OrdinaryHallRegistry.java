@@ -129,18 +129,18 @@ public final class OrdinaryHallRegistry {
     /**
      * The Night Collection's street, each drawn in variants its block state picks by position (tools/draw_night_collection.py): the
      * fronts' red brick, yellow stock brick, painted render and pebble-dash; the sills' and lintels' stone; slate and clay-tile roofs; the
-     * road's tarmac, its no-waiting line by the curb and a gully; the pavement's flags and the granite curb; the gardens' tiled paths;
+     * road's tarmac, its no-waiting line by the curb and a gully; the pavement's flags and the granite curb; the gardens' tiled paths and porches;
      * the alley's setts; the railway arch's sooty brick, the dark under it and the see-through fade into that dark; the corner shop's
      * roller shutter; the embankment's scrub and the gardens' privet; the bridge's parapet and the ballast and rails on it.
      */
     public static final List<String> COLLECTION_MATERIAL_NAMES=List.of("brick_red","brick_stock","render","pebbledash","stone_band","slate",
-        "roof_tile","tarmac","tarmac_line","gully","paving","kerb","path_tiles","alley_setts","arch_brick","arch_dark","arch_fade","shutter",
+        "roof_tile","tarmac","tarmac_line","gully","paving","kerb","path_tiles","porch_tiles","alley_setts","arch_brick","arch_dark","arch_fade","shutter",
         "scrub","privet","parapet","ballast");
     private static BlockBehaviour.Properties collectionLike(String name){
         return switch(name){
             case "brick_red","brick_stock","arch_brick","parapet"->fixed(Blocks.BRICKS);
             case "slate","roof_tile"->fixed(Blocks.DEEPSLATE_TILES);
-            case "path_tiles"->fixed(Blocks.TERRACOTTA);
+            case "path_tiles","porch_tiles"->fixed(Blocks.TERRACOTTA);
             case "alley_setts"->fixed(Blocks.COBBLESTONE);
             case "ballast"->fixed(Blocks.GRAVEL);
             case "shutter"->fixed(Blocks.IRON_BLOCK);

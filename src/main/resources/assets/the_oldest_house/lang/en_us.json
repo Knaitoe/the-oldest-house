@@ -1135,7 +1135,10 @@
   "block.the_oldest_house.sp_party": "Papered Brick",
   "block.the_oldest_house.papered_wall": "Papered Wall",
   "block.the_oldest_house.ceiled_floor": "Floor over a Ceiling",
+  "block.the_oldest_house.woven_rug": "Woven Rug",
+  "block.the_oldest_house.woven_rug_floor": "Woven Rug over Boards",
   "block.the_oldest_house.sp_paving": "Paving Slab",
+  "block.the_oldest_house.sp_leaves": "Fallen Leaves",
   "block.the_oldest_house.sp_road": "Road",
   "block.the_oldest_house.sp_kerb": "Curb",
   "block.the_oldest_house.sp_shopfront": "Painted Shopfront",
@@ -2507,6 +2510,7 @@
   "block.the_oldest_house.collection_paving": "Paving Flags",
   "block.the_oldest_house.collection_kerb": "Curb",
   "block.the_oldest_house.collection_path_tiles": "Path Tiles",
+  "block.the_oldest_house.collection_porch_tiles": "Porch Tiles",
   "block.the_oldest_house.collection_alley_setts": "Alley Setts",
   "block.the_oldest_house.collection_arch_brick": "Arch Brick",
   "block.the_oldest_house.collection_arch_dark": "The Dark",
@@ -3972,6 +3976,7 @@
   "piece.the_oldest_house.tract_house.map_toys": "Toys on the floor",
   "piece.the_oldest_house.tract_house.map_photo_father": "Photograph of the father",
   "piece.the_oldest_house.tract_house.map_photo_boys": "Photograph of the boys",
+  "piece.the_oldest_house.tract_house.map_ball": "Flat tetherball",
   "piece.the_oldest_house.usher.stone": "Vault stone",
   "piece.the_oldest_house.usher.fissure": "Cracked stone",
   "piece.the_oldest_house.usher.fissure_b": "Cracked stone, second",
@@ -4126,5 +4131,6 @@
   "block.the_oldest_house.trace_flags_gritty": "Gritty Flags",
   "block.the_oldest_house.hall_stair_worn": "Worn Tread",
   "block.the_oldest_house.read_deck_fitting": "Boat shelter gear",
-  "block.the_oldest_house.read_bath_fitting": "Bathroom fitting"
+  "block.the_oldest_house.read_bath_fitting": "Bathroom fitting",
+  "block.the_oldest_house.fallow_trailer_band": "Trailer Trim"
 }

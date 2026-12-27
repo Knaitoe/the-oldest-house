@@ -127,7 +127,7 @@ public final class WhaleInstitute {
         NovelRooms.furniture(l,b.offset(7,0,-23),HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.NORTH);
         NovelRooms.lectern(l,b.offset(LECTERN),NovelTexts.whaleOpening());
         NovelRooms.furniture(l,b.offset(12,0,-24),HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.WEST);
-        for(int x=8;x<=11;x++)set(l,b,x,0,-23,Blocks.BROWN_CARPET);
+        WovenRugBlock.lay(l,b,WovenRugBlock.Weave.WARD,8,0,-23,11,-23);
         sign(l,b.offset(CALENDAR),Direction.SOUTH,new String[]{"","Thursday","the 14th",""});lantern(l,b,8,4,-23);
     }
     private static void dayroom(ServerLevel l,BlockPos b){

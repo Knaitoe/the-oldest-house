@@ -104,7 +104,7 @@ public final class WindowCleaner {
         fill(l,b,2,-1,-14,15,15,-11,plaster);
         // The corridor: plaster, boards and a runner, a lamp on a little table, a radiator. 0.4.845: its end wall is plaster too; it had been the building's stone.
         fill(l,b,-2,-1,-14,2,3,0,plaster);fill(l,b,-1,-1,-13,1,-1,-1,boards);fill(l,b,-1,0,-13,1,2,-1,air());
-        for(int z=-1;z>=-13;z--)set(l,b,0,0,z,Blocks.RED_CARPET.defaultBlockState());
+        WovenRugBlock.lay((at,s)->set(l,b,at,s),WovenRugBlock.Weave.CORRIDOR,0,0,-13,0,-1);
         set(l,b,-1,0,-3,Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,net.minecraft.world.level.block.state.properties.SlabType.TOP));set(l,b,-1,1,-3,Blocks.LANTERN.defaultBlockState());
         set(l,b,-1,0,-9,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.RADIATOR,Direction.EAST));
         set(l,b,0,2,-7,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));

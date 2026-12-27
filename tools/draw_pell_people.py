@@ -42,6 +42,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from draw_pell_house import A, NS, fill, dot, shade  # noqa: E402
+from redrawn import in_slot  # noqa: E402
 
 ITEMS = ('pell_cane', 'pell_folder', 'pell_plate', 'pell_dinner', 'pell_plate_scraped', 'pell_saucepan', 'pell_hairbrush',
          'pell_lantern', 'pell_tin', 'pell_paintbrush', 'pell_breakfast', 'pell_receiver', 'pell_lane', 'pell_lane_gap', 'pell_knife',
@@ -826,9 +827,9 @@ def models():
             'thirdperson_lefthand': {'rotation': [120, 0, 0], 'translation': [0, 2.4, -4.2], 'scale': [.8, .8, .8]},
             'firstperson_righthand': {'rotation': [30, 0, 0], 'translation': [0, -2, 0], 'scale': [.6, .6, .6]},
             'firstperson_lefthand': {'rotation': [30, 0, 0], 'translation': [0, -2, 0], 'scale': [.6, .6, .6]},
-            'gui': {'rotation': [0, 0, -45], 'translation': [0, 0, 0], 'scale': [.68, .68, .68]},
             'ground': {'translation': [0, 2, 0], 'scale': [.5, .5, .5]},
             'fixed': {'rotation': [0, 0, -45], 'scale': [.68, .68, .68]}}}
+    cane_model['display']['gui'] = in_slot(cane_model['elements'], {'rotation': [0, 0, -45], 'scale': [.68, .68, .68]})
     folder_model = {
         'textures': {'f': NS + 'item/pell_folder', 'particle': NS + 'item/pell_folder'},
         'elements': [

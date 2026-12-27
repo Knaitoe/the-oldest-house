@@ -94,7 +94,7 @@ public final class BorrascaGarritys {
         NovelRooms.furniture(l,b.offset(X1-4,0,SOUTH-3),HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.EAST);
         NovelRooms.furniture(l,b.offset(X1-2,0,SOUTH-3),HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.WEST);
         NovelRooms.furniture(l,b.offset(X1-3,0,SOUTH-2),HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.NORTH);
-        for(int x=X0+3;x<=X0+5;x++)for(int z=MIDDLE-1;z<=MIDDLE;z++)BuildBlocks.set(l,b.offset(x,0,z),Blocks.LIGHT_GRAY_CARPET.defaultBlockState(),F);
+        WovenRugBlock.lay(l,b,WovenRugBlock.Weave.HOME_TEAL,X0+3,0,MIDDLE-1,X0+5,MIDDLE);
     }
     private static void bed(ServerLevel l,BlockPos b,int x,int head,Block bed){
         BuildBlocks.set(l,b.offset(x,0,head+1),bed.defaultBlockState().setValue(BedBlock.FACING,Direction.NORTH).setValue(BedBlock.PART,BedPart.FOOT),F);

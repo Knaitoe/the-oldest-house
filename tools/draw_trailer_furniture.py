@@ -1,67 +1,24 @@
-"""Draw the trailer's dinette chairs and bunk frames: the chair from two pixel materials, and the bunk from a picture of its own.
+"""Draw the trailer's dinette chairs and bunk frames, each from pictures of its own.
 
 0.4.843: the bunk frame was one board picture of 32 pixels laid over every post and rail, so that a plank's seam and its nails turned up in the middle of a
 post. It is drawn box by box now, a pixel of the picture to a pixel of the model: posts with their end grain, rails let into them with a bolt at each joint,
 slats across to bear the mattress, a ladder at the foot and two boards at the head.
+
+0.4.846: the chair is drawn the same way. Its pine and its tartan had been painted at 32 pixels to a block with a hundred browns and reds in them, twice as fine
+as the trailer's walls; the cushions are cut to their size now, a check of five pixels with a piping around it.
 """
 from pathlib import Path
 import argparse
 import json
 import flicker
-import math
 import random
-from PIL import Image, ImageDraw
+from PIL import Image
 from boxwork import Boxwork, put
-from redrawn import flat, tone
+from redrawn import Sheet, flat, part, tone
 
 ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/the_oldest_house'
 PREFIX = 'the_oldest_house:block/trailer/'
-
-def shade(c, k):
-    c = c.lstrip('#'); r, g, b = (int(c[i:i + 2], 16) for i in (0, 2, 4))
-    return (max(0, min(255, r + k)), max(0, min(255, g + k)), max(0, min(255, b + k)), 255)
-
-def grain(im, base, seed, streaks=7, knots=1, seams=()):
-    """Plank grain like the native planks: tone noise, long wavy streaks, oval knots and optional plank seams."""
-    rnd = random.Random(seed); px = im.load()
-    for y in range(32):
-        row = rnd.randint(-6, 6)
-        for x in range(32):
-            px[x, y] = shade(base, row + rnd.randint(-4, 4))
-    for _ in range(streaks):
-        y0, amp, period, phase, k = rnd.randint(0, 31), rnd.choice((0, 1, 1, 2)), rnd.uniform(6, 14), rnd.uniform(0, 6), rnd.choice((-18, -13, -9, 9))
-        x0 = rnd.randint(0, 31)
-        for i in range(rnd.randint(10, 32)):
-            x = (x0 + i) % 32; y = (y0 + round(math.sin((x + phase) / period * math.pi) * amp)) % 32
-            px[x, y] = shade(base, k + rnd.randint(-2, 2))
-    for _ in range(knots):
-        kx, ky = rnd.randint(4, 27), rnd.randint(4, 27)
-        for dx in range(-2, 3):
-            for dy in range(-1, 2):
-                if abs(dx) + abs(dy) <= 2:
-                    px[kx + dx, ky + dy] = shade(base, -30 if dy == 0 and abs(dx) <= 1 else -14)
-    for y in seams:
-        for x in range(32):
-            px[x, y] = shade(base, -34); px[x, (y + 1) % 32] = shade(base, 10)
-
-def paintings():
-    out = {}
-    # Warm knotty pine for the chairs.
-    im = Image.new('RGBA', (32, 32)); grain(im, '#b9824c', 31, knots=2); out['chair_wood'] = im
-    # A worn tartan cushion: rust ground, brown bands, a thin mustard and cream overcheck, two tufting buttons.
-    im = Image.new('RGBA', (32, 32), '#9a3f2b'); out['chair_cushion'] = im; d = ImageDraw.Draw(im); rnd = random.Random(32); px = im.load()
-    for n in range(0, 32, 10):
-        d.rectangle((n, 0, n + 3, 31), fill='#7a3022'); d.rectangle((0, n, 31, n + 3), fill='#7a3022')
-        d.rectangle((n, n, n + 3, n + 3), fill='#5e2419')
-    for n in range(6, 32, 10):
-        d.line((n, 0, n, 31), fill='#a8843e'); d.line((0, n + 2, 31, n + 2), fill='#b49a74')
-    for y in range(32):
-        for x in range(32):
-            r, g, b, a = px[x, y]; k = rnd.randint(-6, 6); px[x, y] = (max(0, min(255, r + k)), max(0, min(255, g + k)), max(0, min(255, b + k)), a)
-    for x, y in ((9, 9), (23, 23)):
-        d.ellipse((x - 1, y - 1, x + 1, y + 1), fill='#4e1d14'); d.point((x, y - 1), fill='#b8664e')
-    return out
 
 # ------------------------------------------------------------------------------------------------ the bunk frame
 WOOD, SLAT, BOLT = '#74492b', '#8c6540', '#b0aba1'
@@ -119,23 +76,44 @@ def bunk():
     return B
 
 # ------------------------------------------------------------------------------------------------ the chair
-def box(lo, hi, texture, skip=()):
-    faces = {f: {'texture': '#' + texture} for f in ('north', 'south', 'east', 'west', 'up', 'down') if f not in skip}
-    return {'from': lo, 'to': hi, 'faces': faces}
+PINE = '#b9824c'
+RUST, BAND, CROSSED, THREAD, PIPING = '#a04530', '#7c3223', '#5c2419', '#a8763c', '#6a2a1d'
+
+def tartan(w, h, x0=0, y0=0):
+    """A worn cushion: brown bands two pixels wide across a rust ground, darker where they cross, a mustard thread down between them, duller where it runs
+    under a band (a thread both ways made plus signs of the crossings); its piping, lit above and at the left. `x0`, `y0` say where in the check the cloth
+    was cut."""
+    im = Image.new('RGBA', (w, h))
+    for y in range(h):
+        for x in range(w):
+            across, down = (x + x0) % 5, (y + y0) % 4
+            put(im, x, y, (THREAD if down > 1 else tone(THREAD, -26)) if across == 3 else (RUST, BAND, CROSSED)[(across < 2) + (down < 2)])
+            if x in (0, w - 1) or y in (0, h - 1):
+                put(im, x, y, tone(PIPING, 26) if (y == 0 or x == 0) and x < w - 1 and y < h - 1 else PIPING)
+    return im
+
+def chair():
+    """Its back is on the east side, as a stair's raised step is in the native east-facing model."""
+    B, soft = Boxwork('block/trailer/chair_wood'), Sheet('block/trailer/chair_cushion', 32); b = B.box
+    post, top, under = timber('chair', PINE), timber('chair top', tone(PINE, 12)), timber('chair under', tone(PINE, -26)); end = lambda w, h: flat(w, h, tone(PINE, 26), 'chair end', 1)
+    B.piece('models/block/trailer_chair.json', [b(x, 0, z, x + 1.5, 6, z + 1.5, post, up=None, down=end) for x in (2, 12.5) for z in (2, 12.5)] + [
+        b(1.5, 6, 1.5, 14.5, 7, 14.5, timber('chair seat', PINE), up=top, down=under), b(13, 7, 2, 14.5, 19, 3.5, post, up=end, down=None), b(13, 7, 12.5, 14.5, 19, 14, post, up=end, down=None),
+        b(13, 18, 2, 14.5, 19.5, 14, timber('chair rail', PINE), up=top, down=under)])
+    soft.put('seat', tartan(11, 12, 4, 3)); soft.put('back', tartan(9, 7, 1, 1)); soft.put('edge', flat(12, 1, PIPING, 'edge', 1)); soft.put('side', flat(1, 7, PIPING, 'side', 1))
+    cushions = [part(soft, (2, 7, 2), (13, 8, 14), 'edge', up='seat', down=None), part(soft, (13.2, 11, 3.5), (14.2, 18, 12.5), 'side', west='back', east='back', up=None, down=None)]
+    # The narrow upper and lower sides of the back's cushion lie the other way than its ends: they take the piping's long strip, turned.
+    for e, sides in ((cushions[1], ('up', 'down')),):
+        for f in sides:
+            x, y = soft.lay()['edge']; e['faces'][f] = {'uv': [x / 2, y / 2, (x + 9) / 2, (y + 1) / 2], 'rotation': 90, 'texture': '#s'}
+    m = B.models()['models/block/trailer_chair.json']
+    for e in cushions:
+        for f in e['faces'].values():
+            f['texture'] = '#cushion'
+    m['elements'] += cushions; m['textures']['cushion'] = PREFIX + 'chair_cushion'
+    return m, {'chair_wood': B.sheet.image(), 'chair_cushion': soft.image()}
 
 def models():
-    def model(elements, materials):
-        return {'ambientocclusion': True, 'textures': {**{m: PREFIX + m for m in materials}, 'particle': PREFIX + materials[0]}, 'elements': elements}
-    result = {}
-    # The chair's back is on the east side, as a stair's raised step is in the native east-facing model.
-    chair = [box([x, 0, z], [x + 1.5, 6, z + 1.5], 'wood', ('up',)) for x in (2, 12.5) for z in (2, 12.5)]
-    chair += [box([1.5, 6, 1.5], [14.5, 7, 14.5], 'wood'), box([2, 7, 2], [13, 8, 14], 'cushion', ('down',)),
-              box([13, 7, 2], [14.5, 19, 3.5], 'wood'), box([13, 7, 12.5], [14.5, 19, 14], 'wood'),
-              box([13.2, 11, 3.5], [14.2, 18, 12.5], 'cushion'), box([13, 18, 2], [14.5, 19.5, 14], 'wood')]
-    result['models/block/trailer_chair.json'] = model(chair, ['wood', 'cushion'])
-    for m in result.values():
-        m['textures'] = {k: (PREFIX + 'chair_' + k if k != 'particle' else v) for k, v in m['textures'].items()}
-        m['textures']['particle'] = m['textures']['wood']
+    result = {'models/block/trailer_chair.json': chair()[0]}
     result.update(bunk().models())
     variants = {f'facing={facing}': ({'model': 'the_oldest_house:block/trailer_chair', 'y': y} if y else {'model': 'the_oldest_house:block/trailer_chair'})
                 for facing, y in (('east', 0), ('south', 90), ('west', 180), ('north', 270))}
@@ -146,7 +124,7 @@ def models():
 
 def main():
     p = argparse.ArgumentParser(); p.add_argument('--check', action='store_true'); check = p.parse_args().check; frame = bunk(); frame.models()
-    for name, im in {**paintings(), 'bunk_wood': frame.sheet.image()}.items():
+    for name, im in {**chair()[1], 'bunk_wood': frame.sheet.image()}.items():
         path = A / f'textures/block/trailer/{name}.png'
         if check:
             with Image.open(path) as actual:

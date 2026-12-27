@@ -55,18 +55,6 @@ def tiles(out):
  for _ in range(24):d.point((rng.randrange(16),rng.randrange(16)),fill=rng.choice(['#7d8589','#a3abaf']))
  d.line((0,0,15,0),fill='#c7cdd0');d.line((0,1,15,1),fill='#b2b9bc')
  out['bowl']=im
- im=Image.new('RGBA',(16,16),'#9aa2a6');d=ImageDraw.Draw(im)
- d.rectangle((0,0,15,15),outline='#c7cdd0');d.rectangle((1,1,14,14),outline='#7d8589')
- d.rectangle((2,2,13,13),fill='#4f6f86');d.line((4,4,7,4),fill='#7f9fb4');d.point((10,9),fill='#6d8ea4')
- out['bowl_top']=im
- # Supper: a white plate with a blue line inside the rim; meatloaf, glazed on top; mashed potatoes; peas; a pat of butter.
- im=Image.new('RGBA',(16,16),'#f1eee6');d=ImageDraw.Draw(im)
- d.rectangle((0,0,15,15),outline='#dedad0');d.rectangle((1,1,14,14),outline='#6f86a8');d.rectangle((2,2,13,13),outline='#e8e4da')
- out['china']=im
- im=out['china'].copy();d=ImageDraw.Draw(im);rng=_rng('eaten')
- for _ in range(10):d.point((rng.randrange(4,12),rng.randrange(4,12)),fill=rng.choice(['#b9a27a','#8a5a3a','#6e8a3a']))
- d.line((5,9,9,7),fill='#a07850');d.line((6,10,10,8),fill='#c8b48e')
- out['china_eaten']=im
  im=Image.new('RGBA',(16,16),'#7a4a2c');d=ImageDraw.Draw(im);rng=_rng('loaf')
  for _ in range(46):d.point((rng.randrange(16),rng.randrange(16)),fill=rng.choice(['#6a3e24','#8a5836','#93623e','#5c3520']))
  for _ in range(10):d.point((rng.randrange(16),rng.randrange(16)),fill='#b08458')

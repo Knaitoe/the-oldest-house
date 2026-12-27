@@ -1,0 +1,77 @@
+{
+ "authorization": "Owner, 23 December 2026: \"when you come across textures like this, where the quality is out of whack with the rest of the mod/minecraft, please revise them.\"",
+ "repainted": [
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/camp/blanket_0.png",
+   "review_04100_sha256": "a3508160e4f64f2281b772b9ead906077fa7919b92150bca7db884435070b74b",
+   "sha256": "7bbdabee62868c06d461b92b0d5e758be203ac2d75191b5809803ef00229d58d",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/camp/blanket_1.png",
+   "review_04100_sha256": "62781645146c56d77fcb9b8252fd2f602690eb03c7615eb321fc9c644b571409",
+   "sha256": "12f555c75d2e2895ec257af6fc51f6ca4bf4bbc81bfe4b0d9650dd3fc6b327dd",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/camp/blanket_2.png",
+   "review_04100_sha256": "0890a5602545081b9342a7b09017ffae9392f2d4a21fb7c18a9c82362825b5a3",
+   "sha256": "831f9df883b92359304d7839575bd5c60d5f131fbcebee344ed4c1948f4c3b07",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/camp/blanket_3.png",
+   "review_04100_sha256": "1c39b66a099f565075954f994495e8b5e09d2c97609b0af93b87cdcbe611fabd",
+   "sha256": "0d6279b0b716e8f4edf88db87a5d357ef516143069d2d348e4ca0febc3af4918",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/camp/blanket_4.png",
+   "review_04100_sha256": "dbe8a3d677fc0495721b972ac0dd8b9c9fc57e5cde325e748dcd0aa07fcf1242",
+   "sha256": "8fe7ca883c2faa0f4e9f39fe27c9b0fd7563f29e69124bcc29977f79bb17f8bc",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/camp/blanket_5.png",
+   "review_04100_sha256": "5c565df63229f9965c249e3c17869a2c953be5ee0cbf5dca51cbf31258026d3a",
+   "sha256": "dda7bd27ea3e140c93f648f131fa6086641628896703335cbe07d9441c8c2260",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/camp/iron.png",
+   "review_04100_sha256": "c4a66214905d90fef1828248174ef34702481ba2a8da0889abd4d0f27dfd20ce",
+   "sha256": "da3f8fd48eed5c24a05c980aecb7713ad92baa8183f040021b03f0c3260c6bc1",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/cottage/chessboard.png",
+   "review_04100_sha256": "269058fcb3e89ab166909580d90043014c08808c79a555d70e6d7a02a5e38c6e",
+   "sha256": "89e431355d5aa24c1303ca66319609c18320ec3f303aac64ab143a28d37024fe",
+   "size": [
+    16,
+    16
+   ]
+  }
+ ]
+}

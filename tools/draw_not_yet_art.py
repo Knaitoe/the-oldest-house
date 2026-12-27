@@ -32,6 +32,7 @@ import math
 import random
 import flicker
 import looks
+from redrawn import art
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -317,21 +318,30 @@ def housing():
 
 def screen_frame(im):
     for i in range(16):
-        for k in (0, 1):
-            dot(im, i, k, '#33373a'); dot(im, i, 15 - k, '#26292c'); dot(im, k, i, '#33373a'); dot(im, 15 - k, i, '#26292c')
+        dot(im, i, 0, '#33373a'); dot(im, 0, i, '#33373a'); dot(im, i, 15, '#26292c'); dot(im, 15, i, '#26292c')
+
+
+def screen_glass(base, seed):
+    """0.4.846: a screen's front, twelve pixels by ten as the box is, in the middle of its sheet, with a rim one pixel wide. The whole sheet had been pressed onto it."""
+    im = new(base, seed, 1)
+    for x in range(2, 14):
+        dot(im, x, 3, '#33373a'); dot(im, x, 12, '#26292c')
+    for y in range(4, 13):
+        dot(im, 2, y, '#33373a'); dot(im, 13, y, '#26292c')
+    return im
 
 
 def screen_dark():
-    im = new('#141a17', 66330, 1); screen_frame(im)
-    for k in range(3):
-        dot(im, 4 + k, 3, '#26302a'); dot(im, 3, 4 + k, '#26302a')
+    im = screen_glass('#141a17', 66330)
+    for x, y in ((4, 5), (5, 5), (6, 5), (4, 6), (4, 7)):
+        dot(im, x, y, '#26302a')
     return im
 
 
 # The machine's hand: square letters, every stroke the same weight, as if set by something that has never held a pen.
 GLYPHS = {
     'N': ['#..#', '##.#', '#.##', '#..#', '#..#'],
-    'O': ['.##.', '#..#', '#..#', '#..#', '.##.'],
+    'O': ['###', '#.#', '#.#', '#.#', '###'],
     'T': ['###', '.#.', '.#.', '.#.', '.#.'],
     'Y': ['#.#', '#.#', '.#.', '.#.', '.#.'],
     'E': ['###', '#..', '##.', '#..', '###'],
@@ -349,12 +359,13 @@ def word(im, text, x, y, colour):
 
 
 def screen_words():
-    # NOT on the first line, YET on the second, glowing, with the scan line rolling down: two frames.
+    # NOT on the first line, YET on the second, glowing, with the scan line rolling down: two frames. The one screen drawn finer than its box, for its words are there
+    # to be read; 0.4.846: a narrower O, for the T had run into the rim.
     frames = []
     for f in range(2):
         im = new('#0f1512', 66331 + f, 1); screen_frame(im)
-        word(im, 'NOT', 3, 3, '#e8f0e6'); word(im, 'YET', 3, 9, '#e8f0e6')
-        for x in range(2, 14):
+        word(im, 'NOT', 2, 2, '#e8f0e6'); word(im, 'YET', 3, 9, '#e8f0e6')
+        for x in range(1, 15):
             y = 5 + f * 5
             r, g, b, a = im.getpixel((x, y)); im.putpixel((x, y), (min(255, r + 26), min(255, g + 30), min(255, b + 26), 255))
         frames.append(im)
@@ -364,26 +375,40 @@ def screen_words():
 
 def door_picture(figure):
     # What the screen says the far door is doing: a corridor's end, the door slid open, light beyond it. With somebody in it.
-    im = new('#18201c', 66333 + figure, 1); screen_frame(im)
-    fill(im, 3, 3, 13, 13, '#26302b')
-    for y in range(3, 13):
-        dot(im, 3, y, '#1c2420'); dot(im, 12, y, '#1c2420')
-    fill(im, 6, 4, 10, 12, '#c8d2c4'); fill(im, 6, 4, 10, 5, '#a8b4a6')
-    line(im, 4, 12, 6, 11, '#3a463e'); line(im, 11, 12, 9, 11, '#3a463e')
+    im = screen_glass('#26302b', 66333 + figure)
+    rows = """
+        kkkkkkkkkk
+        w..aaaa..w
+        w..llll..w
+        w..llll..w
+        w..llll..w
+        w..llll..w
+        w.sllllf.w
+        wfsllllffw"""
     if figure:
-        fill(im, 7, 6, 9, 12, '#1a201c'); fill(im, 7, 5, 9, 6, '#1a201c'); dot(im, 6, 8, '#1a201c'); dot(im, 9, 8, '#1a201c')
+        rows = """
+        kkkkkkkkkk
+        w..aaaa..w
+        w..lbbl..w
+        w..lbbl..w
+        w..bbbb..w
+        w..bbbb..w
+        w.slbblf.w
+        wfslbblffw"""
+    front = art(rows, dict(k='#18201c', w='#1c2420', a='#a8b4a6', l='#c8d2c4', b='#1a201c', f='#3a463e', s='#4a584e'))
+    im.paste(front, (3, 4), front)
     return im
 
 
 def screen_static():
     frames = []
     for f in range(4):
-        im = new('#2a302c', 66340 + f, 1); rnd = random.Random(66345 + f)
-        for y in range(2, 14):
-            for x in range(2, 14):
+        im = screen_glass('#2a302c', 66340 + f); rnd = random.Random(66345 + f)
+        for y in range(4, 12):
+            for x in range(3, 13):
                 v = rnd.choice((40, 70, 110, 150, 190))
                 im.putpixel((x, y), (v, v + 6, v, 255))
-        screen_frame(im); frames.append(im)
+        frames.append(im)
     sheet = Image.new('RGBA', (16, 64))
     for f, im in enumerate(frames):
         sheet.paste(im, (0, f * 16))
@@ -823,7 +848,7 @@ def lamp_model(stage):
 
 def screen_model(stage):
     face = ['screen_dark', 'screen_words', 'screen_door', 'screen_figure', 'screen_static'][stage]
-    return model([element([2, 3, 12], [14, 13, 16], {'all': 'h', 'north': 'f'}, uv={'north': [0, 0, 16, 16]})], {'h': 'housing', 'f': face}, 'housing', False)
+    return model([element([2, 3, 12], [14, 13, 16], {'all': 'h', 'north': 'f'}, uv={'north': [0, 0, 16, 16]} if stage == 1 else None)], {'h': 'housing', 'f': face}, 'housing', False)
 
 
 def counter_model():

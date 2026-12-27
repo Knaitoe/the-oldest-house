@@ -1040,7 +1040,8 @@ public final class ElkCarcassMap {
             prop(-5, 0, -10, G, Direction.WEST, 0);
             prop(-4, 0, -11, LiteraryPropBlock.Kind.STAIN, Direction.SOUTH, 0);
             mattress(7, 8, -12, -9);
-            set(7, 1, -11, Blocks.RED_CARPET);
+            // 0.4.846: a blanket over the mattress. It had been one square of plain red carpet.
+            WovenRugBlock.lay((at, s) -> set(at.getX(), at.getY(), at.getZ(), s), WovenRugBlock.Weave.CREW, 7, 1, -11, 8, -10);
             prop(4, 0, -10, LiteraryPropBlock.Kind.STAIN, Direction.WEST, 1);
             mattress(-8, -7, -18, -15);
             prop(-5, 0, -17, G, Direction.NORTH, 3);

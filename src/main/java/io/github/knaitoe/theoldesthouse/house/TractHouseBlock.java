@@ -34,7 +34,9 @@ public final class TractHouseBlock extends Block {
          *  Mapping the Interior has its own things, on the same frames where a frame fits (tools/draw_tract_house.py). */
         MAP_SOFA_LEFT,MAP_SOFA_MIDDLE,MAP_SOFA_RIGHT,MAP_RECLINER,MAP_COUNTER,MAP_COUNTER_SINK,MAP_WALL_CABINET,MAP_STOVE,
         MAP_FRIDGE_LOWER,MAP_FRIDGE_UPPER,MAP_TABLE_EAST,MAP_CHAIR,MAP_CURTAIN_LEFT,MAP_CURTAIN_RIGHT,MAP_TV,MAP_DRESSER,
-        MAP_MOM_DRESSER,MAP_TOYS,MAP_PHOTO_FATHER,MAP_PHOTO_BOYS;
+        MAP_MOM_DRESSER,MAP_TOYS,MAP_PHOTO_FATHER,MAP_PHOTO_BOYS,
+        /** 0.4.846: the tetherball in their yard, flat, its cord toward the pole. A square of brown carpet had stood for it. */
+        MAP_BALL;
         public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
         public boolean television(){return this==TV_OFF||this==TV_STATIC||this==MAP_TV;}
     }
@@ -70,6 +72,7 @@ public final class TractHouseBlock extends Block {
         case MAP_CURTAIN_LEFT->Block.box(0,0,14,5,16,16);case MAP_CURTAIN_RIGHT->Block.box(11,0,14,16,16,16);
         case MAP_TV->Block.box(1,0,3,15,15,14);case MAP_DRESSER,MAP_MOM_DRESSER->Block.box(1,0,3,15,15,15);
         case MAP_TOYS->Block.box(2,0,2,14,4,12);case MAP_PHOTO_FATHER->Block.box(2,4,15,14,14,16);case MAP_PHOTO_BOYS->Block.box(3,4,15,13,14,16);
+        case MAP_BALL->Block.box(3.5,0,3.5,12.5,3,12.5);
     };}
     private static VoxelShape rotated(VoxelShape shape,Direction facing){
         if(facing==Direction.NORTH)return shape;var out=new VoxelShape[]{Shapes.empty()};int turns=facing.get2DDataValue()==0?2:facing.get2DDataValue()==1?3:facing.get2DDataValue()==3?1:0;

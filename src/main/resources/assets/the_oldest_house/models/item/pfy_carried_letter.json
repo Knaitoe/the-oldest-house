@@ -1,21 +1,22 @@
 {
   "parent": "the_oldest_house:block/place/letter_item",
+  "gui_light": "front",
   "display": {
     "gui": {
       "rotation": [
-        30,
-        225,
+        90,
+        0,
         0
       ],
       "translation": [
-        0,
-        0,
+        0.0,
+        0.0,
         0
       ],
       "scale": [
-        0.625,
-        0.625,
-        0.625
+        1.0,
+        1.0,
+        1.0
       ]
     },
     "ground": {

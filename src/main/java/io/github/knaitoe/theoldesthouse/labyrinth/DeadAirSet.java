@@ -72,7 +72,7 @@ public final class DeadAirSet {
         var black=mat("studio");
         box(l,b,-14,-1,0,14,9,-14,black);box(l,b,-13,0,-1,13,8,-13,AIR);
         for(int x=-12;x<=12;x+=4)set(l,b,x,8,-7,fit(SPOT,Direction.NORTH,0));
-        set(l,b,TELEPROMPTER,fit(DeadAirBlock.Kind.TELEPROMPTER,Direction.SOUTH));set(l,b,-12,0,-11,Blocks.BLACK_CARPET.defaultBlockState());
+        set(l,b,TELEPROMPTER,fit(DeadAirBlock.Kind.TELEPROMPTER,Direction.SOUTH));set(l,b,-12,0,-11,WovenRugBlock.mat(WovenRugBlock.Weave.STUDIO));
         set(l,b,STUDIO_BREAKER,fit(BREAKER,Direction.EAST));
         for(int z=-3;z>=-11;z-=4){set(l,b,-10,0,z,fit(BRACE,Direction.EAST));set(l,b,10,0,z,fit(BRACE,Direction.WEST));}
         // The stair up the east side to a landing, and the back curtain in the north wall.

@@ -304,6 +304,15 @@ def cabinet_side():
     return im
 
 
+def cabinet_end(upper):
+    """0.4.846: an end of the cabinet, ten pixels deep: a frame round one sunk panel, the upper half's in the last eleven rows. The back's picture, sixteen wide, had been
+    pressed onto the ends."""
+    im = grain(DOAK, DOAK_D, DOAK_L, 57 if upper else 56); top = 5 if upper else 0
+    frame(im, (0, top, 9, 15), sh(C(DOAK_D), -4)); frame(im, (2, top + 2, 7, 13), C(DOAK_D))
+    rect(im, (2, top + 2, 7, top + 2), sh(C(DOAK_D), -6)); rect(im, (7, top + 3, 7, 13), C(DOAK_L)); rect(im, (3, 13, 7, 13), C(DOAK_L))
+    return im
+
+
 def cabinet_lower():
     im = grain(DOAK, DOAK_D, DOAK_L, 52)
     rect(im, (0, 14, 15, 15), sh(C(DOAK_D), -10)); rect(im, (0, 0, 15, 0), DOAK_L)
@@ -464,9 +473,10 @@ def pack_flap():
 
 
 def pack_pocket():
+    """The pack's side pocket. 0.4.846: its front, four pixels by five, is drawn in the sheet's corner as large as it is: the flap, its strap and the buckle."""
     im = jitter(solid(CANVAS), 4, 93)
-    frame(im, (0, 0, 15, 15), C(CANVAS_D)); rect(im, (0, 0, 15, 4), CANVAS_L); rect(im, (0, 5, 15, 5), CANVAS_D)
-    rect(im, (7, 3, 8, 7), '#5a3a22'); dot(im, 7, 7, '#a8acb0'); dot(im, 8, 7, '#a8acb0')
+    rect(im, (0, 0, 3, 1), CANVAS_L); rect(im, (0, 2, 3, 2), CANVAS_D); rect(im, (0, 4, 3, 4), CANVAS_D)
+    rect(im, (1, 0, 2, 2), '#5a3a22'); rect(im, (1, 3, 2, 3), '#a8acb0')
     return im
 
 
@@ -573,7 +583,7 @@ def textures():
             'coat_tweed': coat('#6d5c4a', '#4a3d31', '#8a7862', 43, 'tweed'),
             'coat_mac': coat('#4f5638', '#363b25', '#6a7250', 44, 'mac'),
             'coat_wool': coat('#2f3650', '#1f2438', '#444c6a', 46, 'wool'),
-            'cabinet_side': cabinet_side(), 'cabinet_lower': cabinet_lower(), 'cabinet_upper': cabinet_upper(), 'cabinet_top': cabinet_top(),
+            'cabinet_side': cabinet_side(), 'cabinet_end': cabinet_end(False), 'cabinet_end_top': cabinet_end(True), 'cabinet_lower': cabinet_lower(), 'cabinet_upper': cabinet_upper(), 'cabinet_top': cabinet_top(),
             'loose_stone': loose_stone(), 'loose_stone_hole': loose_stone_hole(), 'loose_brick': loose_brick(),
             'slab_top': slab_top(), 'slab_side': slab_side(),
             'crate_side': crate_side(), 'crate_lid': crate_lid(), 'crate_rope': crate_rope(),
@@ -707,12 +717,12 @@ def piece_coat_rail():
 
 
 def piece_hall_cabinet(upper):
-    side = {'east': 'cabinet_side', 'west': 'cabinet_side', 'south': 'cabinet_side'}
+    end = 'cabinet_end_top' if upper else 'cabinet_end'; side = {'east': end, 'west': end, 'south': 'cabinet_side'}
     if not upper:
         parts = [el((0, 0, 6), (16, 16, 16), dict(side, north='cabinet_lower', down='cabinet_side'),
-                    uv={'east': (0, 0, 16, 16), 'west': (0, 0, 16, 16), 'north': (0, 0, 16, 16)})]
+                    uv={'east': (0, 0, 10, 16), 'west': (0, 0, 10, 16), 'north': (0, 0, 16, 16)})]
         return model(parts, 'cabinet_side')
-    parts = [el((0, 0, 6), (16, 11, 16), dict(side, north='cabinet_upper'), uv={'east': (0, 5, 16, 16), 'west': (0, 5, 16, 16), 'north': (0, 5, 16, 16)}),
+    parts = [el((0, 0, 6), (16, 11, 16), dict(side, north='cabinet_upper'), uv={'east': (0, 5, 10, 16), 'west': (0, 5, 10, 16), 'north': (0, 5, 16, 16)}),
              el((0, 11, 5), (16, 12, 16), {'north': 'cabinet_upper', 'east': 'cabinet_upper', 'west': 'cabinet_upper', 'up': 'cabinet_top',
                                          'down': 'cabinet_top', 'south': 'cabinet_side'},
                 uv={'north': (0, 4, 16, 5), 'east': (0, 4, 11, 5), 'west': (5, 4, 16, 5), 'up': (0, 0, 16, 11), 'down': (0, 0, 16, 1)})]
@@ -759,7 +769,7 @@ def piece_pack_frame():
              el((3, 7.5, 3.5), (13, 11, 4), {'north': 'pack_flap', 'east': 'pack_flap', 'west': 'pack_flap', 'down': 'pack_flap'}, rot=lean,
                 uv={'north': (3, 11, 13, 14.5), 'down': (3, 14, 13, 14.5)}),
              el((13, 2, 5), (14.5, 7, 9), {'east': 'pack_pocket', 'north': 'pack_pocket', 'south': 'pack_pocket', 'up': 'pack_pocket', 'down': 'pack_pocket'},
-                rot=lean, uv={'east': (2, 3, 14, 16)})]
+                rot=lean, uv={'east': (0, 0, 4, 5)})]
     return model(parts, 'pack_canvas')
 
 

@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 from PIL import Image
+from redrawn import art
 
 ROOT = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/the_oldest_house'
 TEX = ROOT / 'textures/block/camp_session'
@@ -116,15 +117,22 @@ def horn_mouth():
 
 
 def flashlight():
-    """A counselor's flashlight: chrome tube, a red rubber grip, a switch."""
-    img = canvas()
-    for y in range(16):
-        for x in range(16):
-            band = (186, 192, 198) if y in (5, 6) else (120, 126, 132) if y in (12, 13) else (160, 166, 170)
-            if 7 <= x <= 11:
-                band = (170, 42, 36) if y % 2 else (150, 34, 30)
-            px(img, x, y, band)
-    px(img, 4, 7, (40, 40, 40)); px(img, 4, 8, (40, 40, 40))
+    """A counselor's flashlight: chrome tube, a red rubber grip, a switch. 0.4.846: the tube's side, its top and the head lie apart on the sheet, each as large as it is."""
+    img = Image.new('RGBA', (16, 16), (160, 166, 170, 255))
+    ink = {'l': '#bac0c6', 'm': '#a0a6aa', 'd': '#787e84', 'R': '#aa2a24', 'q': '#8a201c', 's': '#282828'}
+    img.alpha_composite(art("""
+        lllRRRll
+        mmmqqqmm
+        dddqqqdd""", ink), (0, 0))
+    img.alpha_composite(art("""
+        mmmRqRmm
+        lslRqRll
+        mmmRqRmm""", ink), (0, 4))
+    img.alpha_composite(art("""
+        llll
+        mmmm
+        dddd
+        mmmm""", ink), (9, 0))
     return img
 
 
@@ -148,20 +156,20 @@ def table():
 
 
 def clipboard():
-    """The director's clipboard: brown hardboard, a typed form under the clip, a box at the foot unsigned."""
+    """The director's clipboard: brown hardboard, a typed form under the clip, a box at the foot unsigned. 0.4.846: eight pixels by ten, as large as the board, where its face
+    takes it from."""
     img = ground((132, 96, 62), 3107, .03)
-    for y in range(2, 15):
-        for x in range(2, 14):
-            px(img, x, y, (238, 234, 222))
-    for y in (4, 6, 8, 10):
-        for x in range(3, 13):
-            if (x * 5 + y) % 6:
-                px(img, x, y, (60, 60, 70))
-    for x in range(8, 13):
-        px(img, x, 13, (140, 140, 150))
-    px(img, 8, 12, (140, 140, 150)); px(img, 12, 12, (140, 140, 150))
-    for x in range(5, 11):
-        px(img, x, 0, (170, 174, 180)); px(img, x, 1, (140, 144, 150))
+    img.alpha_composite(art("""
+        ..cccc..
+        .pkkkkp.
+        .pppppp.
+        .plllpp.
+        .pppppp.
+        .pllllp.
+        .pppppp.
+        .pppggp.
+        .pppggp.
+        ........""", {'c': '#aaaeb4', 'k': '#8c9096', 'p': '#eeeade', 'l': '#6a6a74', 'g': '#c4c4cc'}), (4, 3))
     return img
 
 
@@ -273,7 +281,12 @@ def m_pa_horn():
 
 @spec('flashlight', {'f': 'flashlight', 'l': 'lens'}, 'flashlight')
 def m_flashlight():
-    return [box((3, 0, 7), (11, 2.5, 9.5), 'f', uv=(0, 0, 16, 5)), box((11, 0, 6.5), (13.5, 3, 10), 'f', over={'east': 'l'})]
+    tube, head = box((3, 0, 7), (11, 2.5, 9.5), 'f'), box((11, 0, 6.5), (13.5, 3, 10), 'f', over={'east': 'l'})
+    for side, uv in {'north': (0, 0, 8, 2.5), 'south': (8, 0, 0, 2.5), 'west': (0, 0, 2.5, 2.5), 'east': (0, 0, 2.5, 2.5), 'up': (0, 4, 8, 6.5), 'down': (0, 1, 8, 3)}.items():
+        tube['faces'][side]['uv'] = list(uv)
+    for side, uv in {'north': (9, 0, 11.5, 3), 'south': (9, 0, 11.5, 3), 'west': (9, 0, 12.5, 3), 'up': (9, 0, 11.5, 3.5), 'down': (9, 1, 11.5, 3)}.items():
+        head['faces'][side]['uv'] = list(uv)
+    return [tube, head]
 
 
 @spec('mess_table', {'t': 'table'}, 'table')
@@ -289,7 +302,7 @@ def m_bench():
 
 @spec('clipboard', {'c': 'clipboard'}, 'clipboard')
 def m_clipboard():
-    return [box((4, 0, 3), (12, 0.5, 13), 'c', uv=(0, 0, 16, 16))]
+    return [box((4, 0, 3), (12, 0.5, 13), 'c')]
 
 
 @spec('schedule_stand', {'b': 'board', 't': 'table'}, 'board')

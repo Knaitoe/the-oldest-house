@@ -16,6 +16,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.RenderTypeHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -27,6 +29,8 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.model.data.ModelData;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /**
  * 0.4.758 (docs/BUILDING_OUTSIDE_0_4_758.md): a story piece in the hand and the inventory is drawn as the block it places, in the kind
@@ -50,13 +54,44 @@ public final class PieceClient {
                         @Override public void renderByItem(ItemStack stack,ItemDisplayContext context,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
                             // 0.4.800: the mask worn is drawn on the face (MaskLayer), not as its block on top of the head.
                             if(context==ItemDisplayContext.HEAD&&PieceItem.mask(stack))return;
-                            drawModel(StoryPieces.state(stack),pose,buffers,light,overlay);
+                            var state=StoryPieces.state(stack);pose.pushPose();
+                            if(context==ItemDisplayContext.GUI)inSlot(state,pose);
+                            drawModel(state,pose,buffers,light,overlay);pose.popPose();
                         }
                     };
                 }
                 return renderer;
             }
         },items.toArray(Item[]::new));
+    }
+    /** How a piece stands in its slot: this much smaller, and this point of it in the slot's middle; the model it was worked out from. */
+    private record Placed(BakedModel model,float scale,Vector3f middle){}
+    private static final java.util.Map<BlockState,Placed> PLACED=new java.util.HashMap<>();
+    /**
+     * 0.4.846: a piece larger than its own cell (a windmill's wheel, a double bed, a door in its frame) lay over the slots around it, in the inventory
+     * and in the stonecutter's list. It is drawn as much smaller as it must be to stay in its own, its middle in the slot's. Whatever fits is drawn as
+     * before, the size of a block.
+     */
+    private static void inSlot(BlockState state,PoseStack pose){
+        var model=Minecraft.getInstance().getBlockRenderer().getBlockModel(state);var at=PLACED.get(state);
+        if(at==null||at.model!=model)PLACED.put(state,at=placed(state,model));
+        if(at.scale==1)return;
+        pose.translate(.5F,.5F,.5F);pose.scale(at.scale,at.scale,at.scale);pose.translate(-at.middle.x,-at.middle.y,-at.middle.z);
+    }
+    private static Placed placed(BlockState state,BakedModel model){
+        // The turn and the size item/story_piece gives a piece in a slot: the game's own for a block.
+        var turn=new Quaternionf().rotationXYZ(30*Mth.DEG_TO_RAD,225*Mth.DEG_TO_RAD,0);float size=.625F,x0=0,y0=0,x1=0,y1=0;
+        var sides=new java.util.ArrayList<>(java.util.Arrays.asList(Direction.values()));sides.add(null);
+        for(var side:sides)for(var quad:model.getQuads(state,side,RandomSource.create(42L),ModelData.EMPTY,null)){
+            int[] v=quad.getVertices();
+            for(int i=0;i<4;i++){
+                var p=new Vector3f(Float.intBitsToFloat(v[i*8])-.5F,Float.intBitsToFloat(v[i*8+1])-.5F,Float.intBitsToFloat(v[i*8+2])-.5F).rotate(turn).mul(size);
+                x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);
+            }
+        }
+        if(Math.max(Math.max(-x0,x1),Math.max(-y0,y1))<=.5F)return new Placed(model,1,new Vector3f());
+        var middle=new Vector3f((x0+x1)/2,(y0+y1)/2,0).div(size).rotate(turn.conjugate(new Quaternionf())).add(.5F,.5F,.5F);
+        return new Placed(model,Math.min(.999F,15F/16/Math.max(x1-x0,y1-y0)),middle);
     }
     /**
      * The block's baked model only. renderSingleBlock would hand a block drawn by its block entity back to the item renderer of

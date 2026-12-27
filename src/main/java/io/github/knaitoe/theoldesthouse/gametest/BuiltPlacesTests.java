@@ -84,7 +84,10 @@ public final class BuiltPlacesTests {
             var past=new ArrayList<String>();for(long c:here(l,ground))if(!before.contains(c))past.add("["+(ChunkPos.getX(c)*16-base.getX())+","+(ChunkPos.getZ(c)*16-base.getZ())+"]");
             if(!past.isEmpty())wrong.add(place+" went on to "+past.size()+" chunks it had not asked for: "+String.join(" ",past.subList(0,Math.min(6,past.size()))));
             look(l,base,place+"",own,held,wrong);stays(l,base,place+"",ground0,held,wrong);furnished(l,base,place+"",!NovelRooms.outside(place),own,held,wrong);hangs(l,base,place+"",own,held,wrong);borne(l,base,place+"",own,held,wrong);
-            if(!NovelRooms.outside(place))bare(l,base,place,own,planned?()->LabyrinthBuilder.author(server,l,base,place):null,wrong);
+            if(!NovelRooms.outside(place)){
+                Runnable author=planned?()->LabyrinthBuilder.author(server,l,base,place):null;var rock=rock(l,place,own,author);
+                bare(l,base,place,own,author,wrong);for(var at:rock)l.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);
+            }
             if(!elsewhere(place))PlainFaults.rules(l,base,place+"",own,held,PlainFaults.elsewhere(base,place),wrong);
             PlainFaults.look(l,origin,base,place,wrong);
             if(NovelRooms.outside(place))OpenLand.look(l,base,place+"",own,wrong);
@@ -356,11 +359,26 @@ public final class BuiltPlacesTests {
                 if((mixed(face.clay(),stand)&few-1)!=0)continue;
                 var eye=stand.getBottomCenter().add(0,1.62,0);var way=eye.subtract(to);
                 if(way.x*side.getStepX()+way.y*side.getStepY()+way.z*side.getStepZ()<=.05||way.lengthSqr()>64*64)continue;
-                if(l.clip(new net.minecraft.world.level.ClipContext(eye,to,net.minecraft.world.level.ClipContext.Block.VISUAL,net.minecraft.world.level.ClipContext.Fluid.NONE,net.minecraft.world.phys.shapes.CollisionContext.empty())).getType()!=net.minecraft.world.phys.HitResult.Type.MISS)continue;
+                if(l.clip(new net.minecraft.world.level.ClipContext(eye,to,net.minecraft.world.level.ClipContext.Block.VISUAL,net.minecraft.world.level.ClipContext.Fluid.NONE,net.minecraft.world.phys.shapes.CollisionContext.empty())).getType()!=net.minecraft.world.phys.HitResult.Type.MISS||ribbed(l,eye,to))continue;
                 seen.add(rel(face.clay(),b)+" from "+rel(stand,b));break;
             }
         }
         if(!seen.isEmpty()&&!meant(place+"",BARE))wrong.add(place+" "+BARE+": "+seen.size()+" of "+looked+" faces of it, "+String.join(", ",seen.subList(0,Math.min(4,seen.size()))));
+    }
+    /** The Whalestoe's windows have ribbed glass, drawn without a gap in it: what lies behind such a pane is seen by nobody. */
+    private static boolean ribbed(ServerLevel l,net.minecraft.world.phys.Vec3 eye,net.minecraft.world.phys.Vec3 to){
+        return net.minecraft.world.level.BlockGetter.traverseBlocks(eye,to,l,(level,at)->level.getBlockState(at).is(NovelRegistry.WARD_GLASS.get())?Boolean.TRUE:null,level->Boolean.FALSE);
+    }
+    /**
+     * 0.4.846: the ground around a few rooms is never filled in: they stand in whatever it holds there, stone and ore. Clay stands in for that here, so that
+     * nobody gets to see any of it either. The windows of the night ward had looked straight out on it.
+     */
+    private static List<BlockPos> rock(ServerLevel l,LabyrinthPlace place,BoundingBox own,@org.jetbrains.annotations.Nullable Runnable author){
+        if(author==null||!NovelVignettes.isNovel(place))return List.of();
+        var plan=BuildBlocks.foreseen(l,author);var out=new ArrayList<BlockPos>();
+        for(var at:BlockPos.betweenClosed(own.minX()-1,own.minY()-1,own.minZ()-1,own.maxX()+1,own.maxY()+1,own.maxZ()+1))if(plan.plannedState(at)==null&&l.getBlockState(at).isAir()){
+            l.setBlock(at,Blocks.WHITE_TERRACOTTA.defaultBlockState(),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);out.add(at.immutable());}
+        return out;
     }
     /** Two cells, stirred into a number that goes with them alone. */
     private static int mixed(BlockPos one,BlockPos other){long n=(one.asLong()*31+other.asLong())*0x9E3779B97F4A7C15L;return (int)(n>>>40);}

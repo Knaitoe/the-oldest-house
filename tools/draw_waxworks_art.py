@@ -23,6 +23,7 @@ import random
 import flicker
 import looks
 from PIL import Image
+from redrawn import art
 
 ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/the_oldest_house'
@@ -276,14 +277,15 @@ def plinth_top():
 
 
 def plaque_face():
-    # A brass plate engraved with three lines of small capitals.
+    """A brass plate with two lines of engraving, twelve pixels by five in the sheet's middle, where its face takes it from. 0.4.846: at one pixel to one; three lines of a taller
+    picture had been pressed onto it."""
     im = new(BRASS, 74925, 3)
-    frame(im, '#d4b46a', '#7a5e2a')
-    for y, w in ((4, 10), (7, 12), (10, 8)):
-        x0 = (16 - w) // 2
-        for x in range(x0, x0 + w):
-            if (x + y) % 3:
-                dot(im, x, y, '#5a4420')
+    im.alpha_composite(art("""
+        hhhhhhhhhhhd
+        h.eee.ee.e.d
+        h..........d
+        h.ee.eeee..d
+        dddddddddddd""", {'h': '#d4b46a', 'd': '#7a5e2a', 'e': '#5a4420'}), (2, 1))
     return im
 
 
@@ -394,22 +396,30 @@ def clock_face(hour, minute):
 
 
 def timeclock_face():
-    # A punch clock: a small dial at the top, the card slot below it, the maker's plate.
+    """A punch clock: a small round dial at the top, the card slot below it, the maker's plate. 0.4.846: the dial had been a pale square whose two hands read as a letter."""
     im = steel(74934)
-    fill(im, 4, 2, 12, 8, '#d8d2c0')
-    line(im, 8, 5, 8, 3, '#1a1612'); line(im, 8, 5, 10, 5, '#1a1612')
-    fill(im, 5, 10, 11, 11, '#141414')
-    fill(im, 6, 13, 10, 14, BRASS)
+    im.alpha_composite(art("""
+        ..oooo..
+        .owwwwo.
+        .owwwho.
+        .owwhwo.
+        .owwwwo.
+        ..oooo..
+        ........
+        .kkkkkk.
+        .llllll.
+        ........
+        ..bbbb..""", {'o': '#3e4246', 'w': '#d8d2c0', 'h': '#1a1612', 'k': '#141414', 'l': '#9a9ea2', 'b': BRASS}), (4, 2))
     return im
 
 
 def card_rack():
+    """The plate the clock hangs on, and the cards in it behind the clock. 0.4.846: ten pixels by thirteen, as large as the plate."""
     im = steel(74935)
-    for y in (2, 6, 10):
-        fill(im, 2, y, 14, y + 3, '#d8d0b8')
-        for x in range(3, 13):
-            if x % 3:
-                dot(im, x, y + 1, '#8a8270')
+    for y in (3, 7, 11):
+        fill(im, 5, y, 11, y + 3, '#d8d0b8')
+        for x in (6, 7, 9):
+            dot(im, x, y + 1, '#8a8270')
     return im
 
 
@@ -641,7 +651,7 @@ def plaque_model():
     # A reading stand at the height of a visitor's hand, its plate tilted back so the engraving looks up at whoever stands before it
     # (the owner: "Informational plaques need to face player/guests"; the plate used to lean the other way, its face to the floor).
     return model([element([6.5, 0, 6.5], [9.5, 1, 9.5], {'all': 'b'}), element([7.5, 1, 7.5], [8.5, 10, 8.5], {'all': 'b'}),
-                  element([2, 10, 6.5], [14, 15, 8.5], {'all': 'b', 'north': 'p'}, uv={'north': [0, 3, 16, 13]},
+                  element([2, 10, 6.5], [14, 15, 8.5], {'all': 'b', 'north': 'p'}, uv={'north': [2, 1, 14, 6]},
                           rotation={'origin': [8, 10, 8], 'axis': 'x', 'angle': 22.5})],
                  {'b': 'brass', 'p': 'plaque'}, 'brass')
 
@@ -692,7 +702,7 @@ def clock_model(stage):
 
 def timeclock_model():
     return model([element([4, 2, 11], [12, 15, 16], {'all': 's', 'north': 'f'}),
-                  element([3, 1, 14], [13, 14, 16], {'north': 'r'}, uv={'north': [0, 0, 16, 16]})],
+                  element([3, 1, 14], [13, 14, 16], {'north': 'r'})],
                  {'s': 'steel', 'f': 'timeclock', 'r': 'card_rack'}, 'timeclock')
 
 

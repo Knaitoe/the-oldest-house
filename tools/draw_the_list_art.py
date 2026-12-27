@@ -30,6 +30,7 @@ import math
 import random
 import flicker
 import looks
+from redrawn import art
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -715,15 +716,58 @@ def goathead():
 
 
 def pear_pad():
-    rnd = random.Random(9224); im = new('#5f7f3e', 9224, 6)
-    for x in range(16):
-        for y in range(16):
-            if (x - 7.5) ** 2 / 56 + (y - 7.5) ** 2 / 64 > 1:
-                im.putpixel((x, y), (0, 0, 0, 0))
-    for _ in range(14):
-        x, y = rnd.randint(2, 13), rnd.randint(2, 13)
-        if im.getpixel((x, y))[3]:
-            dot(im, x, y, '#d8d0a8'); dot(im, x, y + 1, '#4a6430')
+    """The three pads of a prickly pear and their edges on one sheet: eight pixels by nine, six by seven and five by six, rounded, a few pale spines on each; and
+    to the right strips one pixel wide for the edges, open at both ends where the pad's corners are cut. 0.4.846: one round pad had been squeezed onto all three."""
+    im = new(None)
+    ink = {'l': '#769b52', 'g': '#5f7f3e', 'd': '#4a6430', 's': '#d8d0a8'}
+    for x, y, rows in ((0, 0, """
+            ..gggg..
+            .glllgg.
+            glsgggsg
+            gggggggg
+            ggggsggd
+            gsgggggd
+            gggggsgd
+            .ggsggd.
+            ..gddd.."""), (8, 0, """
+            .gggg.
+            glllgg
+            gsggsg
+            gggggd
+            ggsggd
+            gggggd
+            .gddd."""), (0, 9, """
+            .ggg.
+            gllsg
+            ggggd
+            gsggd
+            gggsd
+            .gdd."""), (15, 0, """
+            .
+            .
+            l
+            g
+            g
+            g
+            d
+            .
+            ."""), (14, 7, """
+            .
+            l
+            g
+            g
+            d
+            ."""), (5, 9, """
+            ..llll.."""), (5, 11, """
+            .lll."""), (13, 7, """
+            .
+            l
+            g
+            g
+            g
+            g
+            .""")):
+        im.paste(art(rows, ink), (x, y))
     return im
 
 
@@ -764,9 +808,12 @@ def weed_model(stage):
         return model([element([1, 0.1, 1], [15, 0.1, 15], {'up': 'g', 'down': 'g'})], {'g': 'goathead'}, 'goathead')
     if stage == 4:
         t = {'p': 'pear_pad'}
-        e = [element([4, 0, 7.5], [12, 9, 8.5], {'north': 'p', 'south': 'p', 'east': 'p', 'west': 'p', 'up': 'p'}, uv={'north': [2, 3, 14, 16], 'south': [2, 3, 14, 16]}),
-             element([7, 6, 4], [8, 13, 10], {'east': 'p', 'west': 'p', 'north': 'p', 'south': 'p', 'up': 'p'}, uv={'east': [3, 2, 13, 13], 'west': [3, 2, 13, 13]}, rotation={'angle': 22.5, 'axis': 'x', 'origin': [8, 6, 7]}),
-             element([9, 5, 7], [14, 11, 8], {'north': 'p', 'south': 'p', 'east': 'p', 'west': 'p', 'up': 'p'}, uv={'north': [3, 3, 13, 14], 'south': [3, 3, 13, 14]}, rotation={'angle': -22.5, 'axis': 'z', 'origin': [10, 5, 8]})]
+        e = [element([4, 0, 7.5], [12, 9, 8.5], {'north': 'p', 'south': 'p', 'east': 'p', 'west': 'p', 'up': 'p'},
+                     uv={'north': [0, 0, 8, 9], 'south': [0, 0, 8, 9], 'east': [15, 0, 16, 9], 'west': [15, 0, 16, 9], 'up': [5, 9, 13, 10]}),
+             element([7, 6, 4], [8, 13, 10], {'east': 'p', 'west': 'p', 'north': 'p', 'south': 'p', 'up': 'p'},
+                     uv={'east': [8, 0, 14, 7], 'west': [8, 0, 14, 7], 'north': [13, 7, 14, 14], 'south': [13, 7, 14, 14], 'up': [14, 7, 15, 13]}, rotation={'angle': 22.5, 'axis': 'x', 'origin': [8, 6, 7]}),
+             element([9, 5, 7], [14, 11, 8], {'north': 'p', 'south': 'p', 'east': 'p', 'west': 'p', 'up': 'p'},
+                     uv={'north': [0, 9, 5, 15], 'south': [0, 9, 5, 15], 'east': [14, 7, 15, 13], 'west': [14, 7, 15, 13], 'up': [5, 11, 10, 12]}, rotation={'angle': -22.5, 'axis': 'z', 'origin': [10, 5, 8]})]
         return model(e, t, 'pear_pad')
     return model(cross('w', 12 if stage == 2 else 13), {'w': f'weed_{stage}'}, f'weed_{stage}')
 
@@ -925,8 +972,12 @@ def mailbox():
 
 def mailbox_front():
     im = new('#7f8385', 9241, 3)
-    fill(im, 6, 6, 10, 8, '#555a5c')
     write(im, 2, 9, '2207', TALL, '#20201e')  # its house number, in stick-on letters
+    im.paste(art("""
+        llllll
+        mmmmmm
+        mmkkmm
+        dddddd""", {'l': '#a3a8aa', 'm': '#7f8385', 'k': '#3f4446', 'd': '#666b6d'}), (5, 1))  # 0.4.846: the door in the box's front, six pixels by four, with its latch
     return im
 
 
@@ -1003,7 +1054,7 @@ def signpost_model(stage):
              element([-6, 14, 7.5], [22, 21, 8.5], {'north': 'a', 'south': 'a', 'up': 'a', 'down': 'a', 'east': 'a', 'west': 'a'},
                      uv={'north': [0, 0, 14, 7], 'south': [0, 0, 14, 7], 'up': [0, 8, 14, 9], 'down': [0, 8, 14, 9], 'east': [0, 8, 0.5, 15], 'west': [0, 8, 0.5, 15]}),
              element([7.5, 22, -6], [8.5, 29, 22], {'east': 'b', 'west': 'b', 'up': 'b', 'down': 'b', 'north': 'b', 'south': 'b'},
-                     uv={'east': [0, 0, 14, 7], 'west': [0, 0, 14, 7], 'up': [0, 8, 14, 9], 'down': [0, 8, 14, 9], 'north': [0, 8, 0.5, 15], 'south': [0, 8, 0.5, 15]})]
+                     uv={'east': [0, 0, 14, 7], 'west': [0, 0, 14, 7], 'up': [0, 8, 0.5, 15], 'down': [0, 8, 0.5, 15], 'north': [0, 8, 0.5, 15], 'south': [0, 8, 0.5, 15]})]
         return model(e, t, 'galv')
     if stage == 3:
         t['s'] = 'stop_sign'
@@ -1030,7 +1081,7 @@ def mailbox_model():
     t = {'p': 'post_wood', 'm': 'mailbox', 'f': 'mailbox_front', 'r': 'flag_red'}
     return model([element([6.5, 0, 6.5], [9.5, 11, 9.5], {'all': 'p'}),
                   element([5, 11, 3], [11, 15, 13], {'north': 'f', 'south': 'm', 'east': 'm', 'west': 'm', 'up': 'm', 'down': 'm'}),
-                  element([5.5, 15, 3], [10.5, 16, 13], {'north': 'f', 'south': 'm', 'east': 'm', 'west': 'm', 'up': 'm'}, uv={'north': [4, 4, 12, 6]}),
+                  element([5.5, 15, 3], [10.5, 16, 13], {'north': 'f', 'south': 'm', 'east': 'm', 'west': 'm', 'up': 'm'}),
                   element([11, 12, 9], [11.5, 17, 10], {'all': 'r'})], t, 'mailbox', render=None)
 
 
@@ -1184,13 +1235,22 @@ def fridge_side():
 
 
 def phone_face():
-    # The wall phone: its cradle and handset, the dial's buttons, and the coiled cord hanging down past the frame.
-    im = new(None)
-    fill(im, 3, 0, 13, 16, '#d9c79a'); fill(im, 4, 1, 12, 15, '#cdb98a')
-    fill(im, 4, 1, 12, 4, '#e2d2a8')
-    for y in (6, 8, 10, 12):
-        for x in (5, 7, 9):
-            dot(im, x, y, '#6f6450')
+    """The wall phone in the middle of its sheet, eight pixels by twelve: the pale plate the handset hangs before, and three rows of buttons under it. Its keypad is also the
+    top of the phone on her desk. 0.4.846: at the size of the phone, and the sheet around it is the phone's plain plastic, so that its sides carry no buttons."""
+    im = Image.new('RGBA', (16, 16), '#d9c79a')
+    im.paste(art("""
+        llllllll
+        llllllll
+        llllllll
+        lllllllb
+        bbbbbbbd
+        bkbkbkbd
+        bbbbbbbd
+        bkbkbkbd
+        bbbbbbbd
+        bkbkbkbd
+        bbbbbbbd
+        dddddddd""", {'l': '#e2d2a8', 'b': '#cdb98a', 'd': '#b19d6f', 'k': '#6f6450'}), (4, 1))
     return im
 
 
@@ -1202,13 +1262,20 @@ def phone_cord():
 
 
 def canisters():
+    """Three canisters in a row, large to small, each three pixels wide with a pixel between them: a brown lid, a cream body lit at the left. 0.4.846: eleven pixels by ten,
+    as large as they stand on the counter."""
     im = new(None)
-    for i, x0 in enumerate((1, 6, 11)):
-        h = (10, 8, 6)[i]
-        fill(im, x0, 16 - h, x0 + 4, 16, '#d8cba6')
-        fill(im, x0, 16 - h, x0 + 4, 16 - h + 2, '#8a5a32')
-        for y in range(16 - h + 3, 16):
-            dot(im, x0 + 1, y, '#e6dcbd')
+    im.paste(art("""
+        bbb........
+        BBB........
+        lcd.bbb....
+        lcd.BBB....
+        lcd.lcd.bbb
+        lcd.lcd.BBB
+        lcd.lcd.lcd
+        lcd.lcd.lcd
+        lcd.lcd.lcd
+        lcd.lcd.lcd""", {'b': '#9a6a3c', 'B': '#74482a', 'l': '#eae0c2', 'c': '#d8cba6', 'd': '#b9ab84'}), (1, 6))
     return im
 
 
@@ -1331,7 +1398,9 @@ def boombox():
 def clock_radio():
     im = new('#3a3632', 9329, 2)
     fill(im, 2, 3, 14, 9, '#120c0a')
-    write(im, 2, 4, '1', TALL, '#e8302a'); write(im, 5, 4, '47', TALL, '#e8302a'); dot(im, 4, 5, '#e8302a'); dot(im, 4, 7, '#e8302a')
+    # 0.4.846: 1:47 with room between its figures; the one, the colon and the four had run together.
+    line(im, 3, 4, 3, 8, '#e8302a'); dot(im, 5, 5, '#e8302a'); dot(im, 5, 7, '#e8302a')
+    write(im, 7, 4, '4', TALL, '#e8302a'); write(im, 11, 4, '7', TALL, '#e8302a')
     for x in range(2, 14, 2):
         dot(im, x, 12, '#5a5650')
     return im
@@ -1673,11 +1742,11 @@ def kitchen_model(stage):
         return model([element([0, 0, 9], [16, 16, 16], {'north': 'c', 'east': 'd', 'west': 'd', 'up': 'd', 'down': 'd', 'south': 'd'})], t, 'cabinet_front', render=None)
     if stage == 6:
         t.update({'p': 'phone_face', 'o': 'phone_cord'})
-        return model([element([4, 3, 13], [12, 15, 16], {'north': 'p', 'east': 'p', 'west': 'p', 'up': 'p', 'down': 'p'}, uv={'north': [3, 0, 13, 16], 'east': [3, 0, 6, 12], 'west': [3, 0, 6, 12], 'up': [3, 0, 13, 3], 'down': [3, 0, 13, 3]}),
-                      element([5, 11, 11.5], [11, 14.5, 13], {'all': 'p'}, uv={'north': [4, 1, 12, 4], 'south': [4, 1, 12, 4]}),
+        return model([element([4, 3, 13], [12, 15, 16], {'north': 'p', 'east': 'p', 'west': 'p', 'up': 'p', 'down': 'p'}, uv={'up': [4, 13, 12, 16], 'down': [4, 13, 12, 16]}),
+                      element([5, 11, 11.5], [11, 14.5, 13], {'all': 'p'}, uv={'north': [5, 1, 11, 4.5], 'south': [5, 1, 11, 4.5], 'up': [5, 1, 11, 2.5], 'down': [5, 13, 11, 14.5]}),
                       element([5, -8, 12], [7, 4, 12], {'north': 'o', 'south': 'o'}, uv={'north': [7, 0, 9, 12], 'south': [7, 0, 9, 12]})], t, 'phone_face')
     t.update({'n': 'canisters', 'o': 'toaster'})
-    return model(base + [element([1, 16, 10], [12, 26, 15], {'north': 'n', 'south': 'n'}, uv={'north': [1, 6, 15, 16], 'south': [1, 6, 15, 16]}),
+    return model(base + [element([1, 16, 10], [12, 26, 15], {'north': 'n', 'south': 'n'}, uv={'north': [1, 6, 12, 16], 'south': [1, 6, 12, 16]}),
                          element([12.5, 16, 4], [15.5, 20, 10], {'north': 'o', 'south': 'o', 'east': 'o', 'west': 'o', 'up': 'o'})], t, 'counter_top')
 
 
@@ -1717,12 +1786,14 @@ def room_model(stage):
                       element([2, 14, 13], [14, 28, 14.5], {'north': 'm', 'south': 'w', 'east': 'w', 'west': 'w', 'up': 'w'})], t, 'drawers', render=None)
     if stage == 1:
         e = [element([0, 13, 3], [16, 15, 16], {'all': 'w'}), element([0, 0, 3], [2, 13, 16], {'all': 'd'}), element([14, 0, 3], [16, 13, 16], {'all': 'd'}),
-             element([2, 15, 7], [14, 22, 12], {'north': 'b', 'south': 'b', 'east': 'b', 'west': 'b', 'up': 'b'}, uv={'east': [0, 0, 5, 7], 'west': [0, 0, 5, 7], 'up': [0, 0, 16, 5]}),
+             element([2, 15, 7], [14, 22, 12], {'north': 'b', 'south': 'b', 'east': 'b', 'west': 'b', 'up': 'b'}, uv={'east': [0, 0, 5, 7], 'west': [0, 0, 5, 7], 'up': [2, 0, 14, 5]}),
              element([7.5, 22, 9], [8.5, 23, 10], {'all': 'b'}), element([3, 22, 9], [13, 23, 10], {'all': 'b'})]
         return model(e, t, 'boombox', render=None)
     if stage == 2:
-        e = [element([2, 0, 2], [14, 10, 14], {'north': 'd', 'up': 'w', 'east': 'w', 'west': 'w', 'south': 'w'}, uv={'north': [0, 5, 16, 15]}),
-             element([4, 10, 6], [12, 13, 11], {'north': 'r', 'south': 'r', 'east': 'r', 'west': 'r', 'up': 'r'}, uv={'north': [1, 2, 15, 10]})]
+        e = [element([2, 0, 2], [14, 10, 14], {'north': 'd', 'up': 'w', 'east': 'w', 'west': 'w', 'south': 'w'}, uv={'north': [2, 5, 14, 15]}),
+             element([4, 10, 6], [12, 13, 11], {'north': 'r', 'south': 'r', 'east': 'r', 'west': 'r', 'up': 'r'},
+                     # 0.4.846: the figures on its front alone (they are there to be read); its top had shown pieces of them, its sides too.
+                     uv={'north': [1, 2, 15, 10], 'south': [4, 13, 12, 16], 'east': [2, 13, 7, 16], 'west': [2, 13, 7, 16], 'up': [2, 10, 10, 15]})]
         glow(e[1:], 4)
         return model(e, t, 'drawers', render=None)
     if stage == 3:
@@ -1748,7 +1819,7 @@ def den_model(stage):
         return model(e, t, 'corduroy', render=None)
     if stage == 3:
         e = [element([1, 0, 3], [15, 14, 16], {'north': 'f', 'east': 'k', 'west': 'k', 'up': 'k', 'south': 'k', 'down': 'k'})]
-        e += glow([element([2, 3, 2.9], [12, 13, 2.9], {'north': 's'}, uv={'north': [2, 2, 14, 14]})], 8)
+        e += glow([element([2, 3, 2.9], [12, 13, 2.9], {'north': 's'}, uv={'north': [3, 3, 13, 13]})], 8)
         return model(e, t, 'tv_front', render=None)
     if stage == 4:
         e = [element([2, 0, 2], [14, 9, 14], {'all': 'w'}), element([6.5, 9, 6.5], [9.5, 15, 9.5], {'all': 'b'})]
@@ -2349,24 +2420,28 @@ def cooler_body():
 
 
 def feed_sack():
-    # A feed sack, paper, stitched across its top, printed with a bale and a brand.
-    rnd = random.Random(9450); im = new('#cdbd96', 9450, 4)
-    for x in range(16):
-        dot(im, x, 1, '#8a7a5a') if x % 2 else dot(im, x, 1, '#a8987a')
-    fill(im, 4, 5, 12, 10, '#2e5a32'); fill(im, 5, 6, 11, 9, '#e9e4d6'); line(im, 6, 7, 10, 7, '#2e5a32')
-    for x in range(3, 13):
-        dot(im, x, 12, '#7a2a24')
-    for x in range(16):
-        dot(im, x, 15, '#9a8a66')
+    # A feed sack, paper, stitched across its top and printed with a sun coming up over a green field, a brand's line in red under it. 0.4.846: drawn eight pixels high,
+    # as a sack is, once in each half of its sheet; the whole sheet had been pressed onto the lowest one, and the bale printed on it had looked like a letter.
+    im = new('#cdbd96', 9450, 4)
+    for top in (0, 8):
+        for x in range(16):
+            dot(im, x, top, '#8a7a5a' if x % 2 else '#a8987a')
+            dot(im, x, top + 7, '#a89872')
+        front = art("""
+            .gggggg.
+            gggyyggg
+            ggyyyygg
+            .gggggg.
+            ........
+            .rrr.rr.""", dict(g='#2e5a32', y='#dcb850', r='#8a3a2e'))
+        im.paste(front, (4, top + 1), front)
     return im
 
 
 def sack_top():
+    # Two sacks side by side, seen from above. 0.4.846: one seam between them; a second across it had made a cross.
     im = new('#c4b48e', 9451, 4)
-    for x in range(0, 16, 8):
-        for y in range(16):
-            dot(im, x, y, '#9a8a66')
-    for y in range(0, 16, 8):
+    for y in (0, 8):
         for x in range(16):
             dot(im, x, y, '#9a8a66')
     return im
@@ -2580,7 +2655,7 @@ def video_model(stage):
                       element([6, 0, 8], [10, 10, 12], {'all': 'g'}, rotation={'angle': -22.5, 'axis': 'x', 'origin': [8, 0, 8]})], t, 'standee')
     e = [element([2, 4, 4], [14, 14, 14], {'north': 'k', 'south': 'k', 'east': 'k', 'west': 'k', 'up': 'k', 'down': 'k'}),
          element([7, 9, 14], [9, 11, 16], {'all': 'g'})]
-    e += glow([element([3, 5, 3.9], [13, 13, 3.9], {'north': 'p'}, uv={'north': [2, 2, 14, 14]})], 8)
+    e += glow([element([3, 5, 3.9], [13, 13, 3.9], {'north': 'p'}, uv={'north': [3, 3, 13, 11]})], 8)
     return model(e, t, 'tape_screen')
 
 
@@ -2611,7 +2686,7 @@ def feed_model(stage):
     t = {'s': 'feed_sack', 't': 'sack_top', 'm': 'mineral', 'c': 'counter_front_w', 'w': 'counter_top', 'e': 'counter_edge', 'b': 'bench_wood',
          'a': 'bench_ad', 'p': 'seed_bin_top', 'r': 'rubber', 'k': NS + 'block/list_slab', 'o': 'oak_door'}
     if stage == 0:
-        return model([element([0, 0, 0], [16, 8, 16], {'north': 's', 'south': 's', 'east': 's', 'west': 's', 'up': 't', 'down': 't'}, uv={k: [0, 0, 16, 16] for k in ('north', 'south', 'east', 'west')}),
+        return model([element([0, 0, 0], [16, 8, 16], {'north': 's', 'south': 's', 'east': 's', 'west': 's', 'up': 't', 'down': 't'}),
                       element([1, 8, 1], [15, 16, 15], {'north': 's', 'south': 's', 'east': 's', 'west': 's', 'up': 't'})], t, 'feed_sack', render=None)
     if stage == 1:
         return model([element([0, 0, 0], [16, 8, 16], {'north': 's', 'south': 's', 'east': 's', 'west': 's', 'up': 't', 'down': 't'})], t, 'feed_sack', render=None)
@@ -2979,9 +3054,7 @@ def tower_model(stage):
         # 0.4.738: a light tower's bank of floodlights, lit: the field's bank (field 7) with its lamps on and glowing.
         t2 = {'g': 'galv', 'b': 'light_bank_lit'}
         e = [element([6, 0, 6], [10, 4, 10], {'all': 'g'})]
-        e += glow([element([-4, 4, 2], [20, 16, 6], {'north': 'b', 'south': 'g', 'east': 'g', 'west': 'g', 'up': 'g', 'down': 'g'},
-                           uv={'north': [0, 0, 16, 16], 'east': [0, 0, 4, 12], 'west': [0, 0, 4, 12], 'up': [0, 0, 16, 4], 'down': [0, 0, 16, 4]},
-                           rotation={'angle': -22.5, 'axis': 'x', 'origin': [8, 10, 4]})], 15)
+        e += glow(light_banks('b'), 15)
         return model(e, t2, 'light_bank_lit', render=None)
     return model([element([4, 0, 4], [12, 16, 12], {'north': 'o', 'south': 'o', 'east': 'o', 'west': 'o', 'up': 'p', 'down': 'p'})], t, 'pipe', render=None)
 
@@ -3064,25 +3137,41 @@ def goal_pad():
     return im
 
 
+LAMPS = (4, 6), (12, 6), (-4, 6), (4, 0), (12, 0), (-4, 0)
+
+
 def light_bank():
-    # A bank of floodlights at the top of a tower, six lamps in their housings, dark tonight.
+    # A bank of floodlights at the top of a tower, six lamps in their housings, dark tonight. 0.4.846: a lamp's housing is eight pixels by six, so that three stand side by side across
+    # the bank's twenty-four; the sheet begins half a housing in, where the bank's middle block does.
     im = new('#6e7274', 9609, 3)
-    for cx in (0, 5, 10):
-        for cy in (1, 8):
-            fill(im, cx + 1, cy + 1, cx + 5, cy + 6, '#2a2e30')
-            dot(im, cx + 2, cy + 2, '#8a9294'); dot(im, cx + 3, cy + 3, '#4e5456')
+    for x, y in LAMPS:
+        fill(im, max(0, x + 1), y + 1, min(16, x + 7), y + 5, '#2a2e30')
+        for dx, dy, c in ((2, 2, '#8a9294'), (3, 2, '#8a9294'), (4, 3, '#4e5456'), (5, 3, '#4e5456')):
+            if 0 <= x + dx < 16:
+                dot(im, x + dx, y + dy, c)
     return im
 
 
 def light_bank_lit():
     # 0.4.738: the same bank with its lamps on, each lens burning in its housing, the frame between them catching the glare.
     im = new('#a8acaa', 9609, 3)
-    for cx in (0, 5, 10):
-        for cy in (1, 8):
-            fill(im, cx + 1, cy + 1, cx + 5, cy + 6, '#f2ecd0')
-            fill(im, cx + 2, cy + 2, cx + 4, cy + 5, '#fffbea')
-            dot(im, cx + 1, cy + 1, '#d8d0aa'); dot(im, cx + 4, cy + 5, '#d8d0aa')
+    for x, y in LAMPS:
+        fill(im, max(0, x + 1), y + 1, min(16, x + 7), y + 5, '#f2ecd0')
+        fill(im, max(0, x + 2), y + 2, min(16, x + 6), y + 4, '#fffbea')
+        for dx, dy in ((1, 1), (6, 4)):
+            if 0 <= x + dx < 16:
+                dot(im, x + dx, y + dy, '#d8d0aa')
     return im
+
+
+def light_banks(k):
+    """The bank itself, twenty-four pixels wide, in three pieces that each show their own part of the lamps and of the metal round them."""
+    lean = {'angle': -22.5, 'axis': 'x', 'origin': [8, 10, 4]}
+    plain = lambda w: {'south': [0, 0, w, 12], 'up': [0, 0, w, 4], 'down': [0, 0, w, 4], 'east': [0, 0, 4, 12], 'west': [0, 0, 4, 12]}
+    sides = {'north': k, 'south': 'g', 'up': 'g', 'down': 'g'}
+    return [element([-4, 4, 2], [0, 16, 6], {**sides, 'west': 'g'}, uv={**plain(4), 'north': [0, 0, 4, 12]}, rotation=lean),
+            element([0, 4, 2], [16, 16, 6], sides, uv={**plain(16), 'north': [0, 0, 16, 12]}, rotation=lean),
+            element([16, 4, 2], [20, 16, 6], {**sides, 'east': 'g'}, uv={**plain(4), 'north': [12, 0, 16, 12]}, rotation=lean)]
 
 
 def alum(edge):
@@ -3426,10 +3515,7 @@ def field_model(stage):
         e += [element([5, y, 7.5], [11, y + 1, 8.5], {'all': 'g'}) for y in (4, 12)]
         return model(e, t, 'galv', render=None)
     # The bank on its tower's top, leaning toward the field.
-    e = [element([6, 0, 6], [10, 4, 10], {'all': 'g'}),
-         element([-4, 4, 2], [20, 16, 6], {'north': 'b', 'south': 'g', 'east': 'g', 'west': 'g', 'up': 'g', 'down': 'g'},
-                 uv={'north': [0, 0, 16, 16], 'east': [0, 0, 4, 12], 'west': [0, 0, 4, 12], 'up': [0, 0, 16, 4], 'down': [0, 0, 16, 4]},
-                 rotation={'angle': -22.5, 'axis': 'x', 'origin': [8, 10, 4]})]
+    e = [element([6, 0, 6], [10, 4, 10], {'all': 'g'}), *light_banks('b')]
     return model(e, t, 'light_bank', render=None)
 
 
@@ -3512,7 +3598,7 @@ def amber_model(stage):
         # The television on its stand, the VCR on the shelf under it, the set on and showing nothing much.
         e = [element([1, 0, 3], [15, 6, 15], {'north': 'v', 'south': 'w', 'east': 'w', 'west': 'w', 'up': 'w', 'down': 'w'}),
              element([2, 6, 4], [14, 16, 15], {'north': 'f', 'south': 'k', 'east': 'k', 'west': 'k', 'up': 'k', 'down': 'k'})]
-        e += glow([element([3, 8, 3.9], [12, 15, 3.9], {'north': 's'}, uv={'north': [2, 2, 14, 14]})], 8)
+        e += glow([element([3, 8, 3.9], [12, 15, 3.9], {'north': 's'}, uv={'north': [3, 5, 12, 12]})], 8)
         return model(e, t, 'tv_front', render=None)
     if stage == 1:
         return model([element([0, 0, 6], [16, 16, 16], {'north': 'r', 'south': 'w', 'east': 'w', 'west': 'w', 'up': 'w', 'down': 'w'},

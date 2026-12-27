@@ -96,8 +96,14 @@ public final class BorrascaHomes {
     }
 
     private static void furniture(ServerLevel l,BlockPos b,int h,int u,int v,HouseholdFurnitureBlock.Kind kind,Direction facing){NovelRooms.furniture(l,b.offset(cell(h,u,v,0)),kind,facing);}
-    private static void rug(ServerLevel l,BlockPos b,int h,int u0,int v0,int u1,int v1,Block carpet){
-        for(int u=u0;u<=u1;u++)for(int v=v0;v<=v1;v++)BuildBlocks.set(l,b.offset(cell(h,u,v,0)),carpet.defaultBlockState(),F);
+    private static void rug(ServerLevel l,BlockPos b,int h,int u0,int v0,int u1,int v1,WovenRugBlock.Weave weave){
+        var one=cell(h,u0,v0,0);var other=cell(h,u1,v1,0);
+        WovenRugBlock.lay(l,b,weave,Math.min(one.getX(),other.getX()),0,one.getZ(),Math.max(one.getX(),other.getX()),other.getZ());
+    }
+    /** The same rug again, once what stands on it is there: it goes on under the legs. */
+    private static void under(ServerLevel l,BlockPos b,int h,int u0,int v0,int u1,int v1,WovenRugBlock.Weave weave){
+        var one=cell(h,u0,v0,0);var other=cell(h,u1,v1,0);
+        WovenRugFloorBlock.goOn(l,b,weave,Math.min(one.getX(),other.getX()),0,one.getZ(),Math.max(one.getX(),other.getX()),other.getZ());
     }
     /** The bed against the back wall, its head at the north end. */
     private static void bed(ServerLevel l,BlockPos b,int h,DyeColor colour){
@@ -110,7 +116,7 @@ public final class BorrascaHomes {
         Direction street=out(h),back=street.getOpposite();
         switch(h){
             case PRUITT->{
-                bed(l,b,h,DyeColor.LIGHT_BLUE);rug(l,b,h,2,2,4,4,Blocks.BROWN_CARPET);
+                bed(l,b,h,DyeColor.LIGHT_BLUE);rug(l,b,h,2,2,4,4,WovenRugBlock.Weave.HOME_BRAID);
                 furniture(l,b,h,0,4,HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,street);
                 // The armchair is turned to the window that looks on the street.
                 furniture(l,b,h,5,5,HouseholdFurnitureBlock.Kind.GREEN_ARMCHAIR,street);
@@ -127,17 +133,17 @@ public final class BorrascaHomes {
                 furniture(l,b,h,5,5,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.SOUTH);
             }
             case WEBB->{
-                bed(l,b,h,DyeColor.RED);rug(l,b,h,1,3,2,5,Blocks.ORANGE_CARPET);
+                bed(l,b,h,DyeColor.RED);rug(l,b,h,1,3,2,5,WovenRugBlock.Weave.HOME_WHEEL);
                 // The sofa is set before the television, and a stool for the feet.
                 furniture(l,b,h,3,4,HouseholdFurnitureBlock.Kind.BLUE_SOFA,back);
                 furniture(l,b,h,3,5,HouseholdFurnitureBlock.Kind.BLUE_SOFA,back);
-                furniture(l,b,h,2,5,HouseholdFurnitureBlock.Kind.FOOTSTOOL,back);
+                furniture(l,b,h,2,5,HouseholdFurnitureBlock.Kind.FOOTSTOOL,back);under(l,b,h,1,3,2,5,WovenRugBlock.Weave.HOME_WHEEL);
                 furniture(l,b,h,2,0,HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.SOUTH);
                 furniture(l,b,h,5,6,HouseholdFurnitureBlock.Kind.FORMICA_TABLE,street);
                 furniture(l,b,h,4,6,HouseholdFurnitureBlock.Kind.KITCHEN_STOOL,street);
             }
             default->{
-                bed(l,b,h,DyeColor.GREEN);rug(l,b,h,2,2,4,4,Blocks.GREEN_CARPET);
+                bed(l,b,h,DyeColor.GREEN);rug(l,b,h,2,2,4,4,WovenRugBlock.Weave.HOME_MOSS);
                 furniture(l,b,h,0,5,HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,street);
                 furniture(l,b,h,4,0,HouseholdFurnitureBlock.Kind.FLORAL_ARMCHAIR,Direction.SOUTH);
                 furniture(l,b,h,5,6,HouseholdFurnitureBlock.Kind.FORMICA_TABLE,street);

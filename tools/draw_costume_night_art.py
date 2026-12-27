@@ -1,9 +1,10 @@
 """Costume Night (0.4.103): the party's props, drawn in code.
 
-A string of coloured bulbs on its wire (lit, and dark once the power goes), the radio (its dial glowing, then not), the
-tub for bobbing apples, a plastic jack-o'-lantern pail of candy, and the contest board in two halves: the title band, a
-crawling witch, the twelve numbers and a ribbon. Each model faces north; the blockstate turns it and swaps the lit and
-dark bulbs and radio. The drawing helpers are Movie Night's.
+A string of colored bulbs on its wire (lit, and dark once the power goes), the radio (its dial glowing, then not), a
+plastic jack-o'-lantern pail of candy, and the contest board in two halves: the title band, a crawling witch, the twelve
+numbers and a ribbon. Each model faces north; the blockstate turns it and swaps the lit and dark bulbs and radio. The
+drawing helpers are Movie Night's. The tub for bobbing apples is drawn by tools/draw_first_materials.py since 0.4.846;
+only its states are told here.
 
 Usage: python3 tools/draw_costume_night_art.py
 """
@@ -59,25 +60,6 @@ def textures():
         rect(side, x, 0, x + 1, 16, (84, 52, 30))
     noise(side, .04, 602)
     out['costume_radio_side'] = side
-    # The apple tub: staves and two iron bands; water and red apples bobbing at the top.
-    tub = canvas(16, 16, (126, 88, 52))
-    for x in range(0, 16, 3):
-        rect(tub, x, 0, x + 1, 16, (104, 70, 40))
-    for y in (2, 12):
-        rect(tub, 0, y, 16, y + 2, (70, 70, 74))
-    noise(tub, .04, 603)
-    out['costume_tub_side'] = tub
-    top = canvas(16, 16, (40, 70, 96))
-    rect(top, 0, 0, 16, 1, (104, 70, 40))
-    rect(top, 0, 15, 16, 16, (104, 70, 40))
-    rect(top, 0, 0, 1, 16, (104, 70, 40))
-    rect(top, 15, 0, 16, 16, (104, 70, 40))
-    for x, y in ((3, 3), (9, 4), (5, 9), (11, 10), (7, 6)):
-        ellipse(top, (x, y, x + 3, y + 3), (186, 30, 34))
-        px(top, x + 1, y, (70, 110, 40))
-    for x, y in ((2, 12), (12, 2), (8, 13)):
-        px(top, x, y, (120, 160, 190))
-    out['costume_tub_top'] = top
     # A plastic jack-o'-lantern pail: orange sides, a face on the front, candy wrappers heaped in it.
     pail = canvas(16, 16, (236, 122, 24))
     for x in range(0, 16, 5):
@@ -153,8 +135,6 @@ def models():
         f['uv'] = [0, 0, 16, 16]
     for f in out['costume_radio_off']['elements'][0]['faces'].values():
         f['uv'] = [0, 0, 16, 16]
-    out['costume_apple_tub'] = {'textures': {'side': T + 'costume_tub_side', 'top': T + 'costume_tub_top', 'particle': T + 'costume_tub_side'},
-                                'elements': [element((1, 0, 1), (15, 9, 15), {'north': '#side', 'south': '#side', 'east': '#side', 'west': '#side', 'down': '#side', 'up': '#top'}, [0, 0, 16, 16])]}
     out['costume_candy_bowl'] = {'textures': {'side': T + 'costume_pail_side', 'face': T + 'costume_pail_face', 'candy': T + 'costume_candy', 'dark': dark, 'particle': T + 'costume_pail_side'},
                                  'elements': [element((4, 0, 4), (12, 6, 12), {'north': '#face', 'south': '#side', 'east': '#side', 'west': '#side', 'down': '#side', 'up': '#candy'}, [0, 0, 16, 16]),
                                               element((7.5, 6, 3.5), (8.5, 9, 4), {'all': '#dark'}), element((7.5, 6, 12), (8.5, 9, 12.5), {'all': '#dark'}),

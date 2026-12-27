@@ -5,7 +5,6 @@
     "t": "the_oldest_house:block/good_night_out/steel_top",
     "k": "the_oldest_house:block/good_night_out/tickets",
     "h": "the_oldest_house:block/good_night_out/heat_lamp",
-    "p": "the_oldest_house:block/good_night_out/post_steel",
     "particle": "the_oldest_house:block/good_night_out/steel_top"
   },
   "elements": [
@@ -27,7 +26,7 @@
             0,
             0,
             16,
-            16
+            1
           ]
         },
         "south": {
@@ -36,7 +35,7 @@
             0,
             0,
             16,
-            16
+            1
           ]
         },
         "east": {
@@ -44,8 +43,8 @@
           "uv": [
             0,
             0,
-            16,
-            16
+            6,
+            1
           ]
         },
         "west": {
@@ -53,8 +52,8 @@
           "uv": [
             0,
             0,
-            16,
-            16
+            6,
+            1
           ]
         },
         "up": {
@@ -63,7 +62,7 @@
             0,
             0,
             16,
-            16
+            6
           ]
         },
         "down": {
@@ -72,7 +71,7 @@
             0,
             0,
             16,
-            16
+            6
           ]
         }
       }
@@ -95,52 +94,52 @@
             0,
             0,
             16,
-            16
+            1.5
           ]
         },
         "south": {
-          "texture": "#p",
+          "texture": "#h",
           "uv": [
             0,
             0,
             16,
-            16
+            1.5
           ]
         },
         "east": {
-          "texture": "#p",
+          "texture": "#h",
           "uv": [
             0,
             0,
-            16,
-            16
+            4,
+            1.5
           ]
         },
         "west": {
-          "texture": "#p",
+          "texture": "#h",
           "uv": [
             0,
             0,
-            16,
-            16
+            4,
+            1.5
           ]
         },
         "up": {
-          "texture": "#p",
+          "texture": "#h",
           "uv": [
             0,
-            0,
+            6,
             16,
-            16
+            10
           ]
         },
         "down": {
-          "texture": "#p",
+          "texture": "#h",
           "uv": [
             0,
-            0,
+            2,
             16,
-            16
+            6
           ]
         }
       }
@@ -163,7 +162,7 @@
             0,
             0,
             16,
-            16
+            10
           ]
         },
         "south": {
@@ -172,7 +171,7 @@
             0,
             0,
             16,
-            16
+            10
           ]
         }
       }
@@ -190,22 +189,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#p"
+          "texture": "#t",
+          "uv": [
+            0,
+            0,
+            16,
+            0.5
+          ]
         },
         "south": {
-          "texture": "#p"
+          "texture": "#t",
+          "uv": [
+            0,
+            0,
+            16,
+            0.5
+          ]
         },
         "east": {
-          "texture": "#p"
+          "texture": "#t",
+          "uv": [
+            0,
+            0,
+            0.6,
+            0.5
+          ]
         },
         "west": {
-          "texture": "#p"
+          "texture": "#t",
+          "uv": [
+            0,
+            0,
+            0.6,
+            0.5
+          ]
         },
         "up": {
-          "texture": "#p"
+          "texture": "#t",
+          "uv": [
+            0,
+            0,
+            16,
+            0.6
+          ]
         },
         "down": {
-          "texture": "#p"
+          "texture": "#t",
+          "uv": [
+            0,
+            0,
+            16,
+            0.6
+          ]
         }
       }
     }

@@ -15,8 +15,11 @@
   "facing=north,kind=storey": {
    "model": "the_oldest_house:block/barrett/storey"
   },
-  "facing=north,kind=ceiling_light": {
+  "facing=north,kind=ceiling_light,lit=true": {
    "model": "the_oldest_house:block/barrett/ceiling_light"
+  },
+  "facing=north,kind=ceiling_light,lit=false": {
+   "model": "the_oldest_house:block/barrett/ceiling_light_out"
   },
   "facing=north,kind=console": {
    "model": "the_oldest_house:block/barrett/console"
@@ -45,8 +48,11 @@
   "facing=north,kind=sofa_b": {
    "model": "the_oldest_house:block/barrett/sofa_b"
   },
-  "facing=north,kind=tv_stand": {
+  "facing=north,kind=tv_stand,lit=true": {
    "model": "the_oldest_house:block/barrett/tv_stand"
+  },
+  "facing=north,kind=tv_stand,lit=false": {
+   "model": "the_oldest_house:block/barrett/tv_stand_out"
   },
   "facing=north,kind=bookshelf": {
    "model": "the_oldest_house:block/barrett/bookshelf"
@@ -111,14 +117,20 @@
   "facing=north,kind=cable_corner": {
    "model": "the_oldest_house:block/barrett/cable_corner"
   },
-  "facing=north,kind=softbox": {
+  "facing=north,kind=softbox,lit=true": {
    "model": "the_oldest_house:block/barrett/softbox"
+  },
+  "facing=north,kind=softbox,lit=false": {
+   "model": "the_oldest_house:block/barrett/softbox_out"
   },
   "facing=north,kind=directors_chair": {
    "model": "the_oldest_house:block/barrett/directors_chair"
   },
-  "facing=north,kind=village_cart": {
+  "facing=north,kind=village_cart,lit=true": {
    "model": "the_oldest_house:block/barrett/village_cart"
+  },
+  "facing=north,kind=village_cart,lit=false": {
+   "model": "the_oldest_house:block/barrett/village_cart_out"
   },
   "facing=north,kind=apple_boxes": {
    "model": "the_oldest_house:block/barrett/apple_boxes"
@@ -207,8 +219,11 @@
   "facing=north,kind=coffee_table": {
    "model": "the_oldest_house:block/barrett/coffee_table"
   },
-  "facing=north,kind=floor_lamp": {
+  "facing=north,kind=floor_lamp,lit=true": {
    "model": "the_oldest_house:block/barrett/floor_lamp"
+  },
+  "facing=north,kind=floor_lamp,lit=false": {
+   "model": "the_oldest_house:block/barrett/floor_lamp_out"
   },
   "facing=north,kind=toys": {
    "model": "the_oldest_house:block/barrett/toys"
@@ -231,14 +246,20 @@
   "facing=north,kind=stuffed": {
    "model": "the_oldest_house:block/barrett/stuffed"
   },
-  "facing=north,kind=ceiling_stars": {
+  "facing=north,kind=ceiling_stars,lit=true": {
    "model": "the_oldest_house:block/barrett/ceiling_stars"
+  },
+  "facing=north,kind=ceiling_stars,lit=false": {
+   "model": "the_oldest_house:block/barrett/ceiling_stars_out"
   },
   "facing=north,kind=drawings": {
    "model": "the_oldest_house:block/barrett/drawings"
   },
-  "facing=north,kind=fairy_lights": {
+  "facing=north,kind=fairy_lights,lit=true": {
    "model": "the_oldest_house:block/barrett/fairy_lights"
+  },
+  "facing=north,kind=fairy_lights,lit=false": {
+   "model": "the_oldest_house:block/barrett/fairy_lights_out"
   },
   "facing=north,kind=poster_c": {
    "model": "the_oldest_house:block/barrett/poster_c"
@@ -273,8 +294,11 @@
   "facing=north,kind=range": {
    "model": "the_oldest_house:block/barrett/range"
   },
-  "facing=north,kind=range_hood": {
+  "facing=north,kind=range_hood,lit=true": {
    "model": "the_oldest_house:block/barrett/range_hood"
+  },
+  "facing=north,kind=range_hood,lit=false": {
+   "model": "the_oldest_house:block/barrett/range_hood_out"
   },
   "facing=north,kind=wall_cabinet": {
    "model": "the_oldest_house:block/barrett/wall_cabinet"
@@ -291,8 +315,11 @@
   "facing=north,kind=dishwasher": {
    "model": "the_oldest_house:block/barrett/dishwasher"
   },
-  "facing=north,kind=field_monitor": {
+  "facing=north,kind=field_monitor,lit=true": {
    "model": "the_oldest_house:block/barrett/field_monitor"
+  },
+  "facing=north,kind=field_monitor,lit=false": {
+   "model": "the_oldest_house:block/barrett/field_monitor_out"
   },
   "facing=north,kind=rug_runner": {
    "model": "the_oldest_house:block/barrett/rug_runner"
@@ -332,8 +359,12 @@
    "model": "the_oldest_house:block/barrett/storey",
    "y": 90
   },
-  "facing=east,kind=ceiling_light": {
+  "facing=east,kind=ceiling_light,lit=true": {
    "model": "the_oldest_house:block/barrett/ceiling_light",
+   "y": 90
+  },
+  "facing=east,kind=ceiling_light,lit=false": {
+   "model": "the_oldest_house:block/barrett/ceiling_light_out",
    "y": 90
   },
   "facing=east,kind=console": {
@@ -372,8 +403,12 @@
    "model": "the_oldest_house:block/barrett/sofa_b",
    "y": 90
   },
-  "facing=east,kind=tv_stand": {
+  "facing=east,kind=tv_stand,lit=true": {
    "model": "the_oldest_house:block/barrett/tv_stand",
+   "y": 90
+  },
+  "facing=east,kind=tv_stand,lit=false": {
+   "model": "the_oldest_house:block/barrett/tv_stand_out",
    "y": 90
   },
   "facing=east,kind=bookshelf": {
@@ -460,16 +495,24 @@
    "model": "the_oldest_house:block/barrett/cable_corner",
    "y": 90
   },
-  "facing=east,kind=softbox": {
+  "facing=east,kind=softbox,lit=true": {
    "model": "the_oldest_house:block/barrett/softbox",
+   "y": 90
+  },
+  "facing=east,kind=softbox,lit=false": {
+   "model": "the_oldest_house:block/barrett/softbox_out",
    "y": 90
   },
   "facing=east,kind=directors_chair": {
    "model": "the_oldest_house:block/barrett/directors_chair",
    "y": 90
   },
-  "facing=east,kind=village_cart": {
+  "facing=east,kind=village_cart,lit=true": {
    "model": "the_oldest_house:block/barrett/village_cart",
+   "y": 90
+  },
+  "facing=east,kind=village_cart,lit=false": {
+   "model": "the_oldest_house:block/barrett/village_cart_out",
    "y": 90
   },
   "facing=east,kind=apple_boxes": {
@@ -588,8 +631,12 @@
    "model": "the_oldest_house:block/barrett/coffee_table",
    "y": 90
   },
-  "facing=east,kind=floor_lamp": {
+  "facing=east,kind=floor_lamp,lit=true": {
    "model": "the_oldest_house:block/barrett/floor_lamp",
+   "y": 90
+  },
+  "facing=east,kind=floor_lamp,lit=false": {
+   "model": "the_oldest_house:block/barrett/floor_lamp_out",
    "y": 90
   },
   "facing=east,kind=toys": {
@@ -620,16 +667,24 @@
    "model": "the_oldest_house:block/barrett/stuffed",
    "y": 90
   },
-  "facing=east,kind=ceiling_stars": {
+  "facing=east,kind=ceiling_stars,lit=true": {
    "model": "the_oldest_house:block/barrett/ceiling_stars",
+   "y": 90
+  },
+  "facing=east,kind=ceiling_stars,lit=false": {
+   "model": "the_oldest_house:block/barrett/ceiling_stars_out",
    "y": 90
   },
   "facing=east,kind=drawings": {
    "model": "the_oldest_house:block/barrett/drawings",
    "y": 90
   },
-  "facing=east,kind=fairy_lights": {
+  "facing=east,kind=fairy_lights,lit=true": {
    "model": "the_oldest_house:block/barrett/fairy_lights",
+   "y": 90
+  },
+  "facing=east,kind=fairy_lights,lit=false": {
+   "model": "the_oldest_house:block/barrett/fairy_lights_out",
    "y": 90
   },
   "facing=east,kind=poster_c": {
@@ -676,8 +731,12 @@
    "model": "the_oldest_house:block/barrett/range",
    "y": 90
   },
-  "facing=east,kind=range_hood": {
+  "facing=east,kind=range_hood,lit=true": {
    "model": "the_oldest_house:block/barrett/range_hood",
+   "y": 90
+  },
+  "facing=east,kind=range_hood,lit=false": {
+   "model": "the_oldest_house:block/barrett/range_hood_out",
    "y": 90
   },
   "facing=east,kind=wall_cabinet": {
@@ -700,8 +759,12 @@
    "model": "the_oldest_house:block/barrett/dishwasher",
    "y": 90
   },
-  "facing=east,kind=field_monitor": {
+  "facing=east,kind=field_monitor,lit=true": {
    "model": "the_oldest_house:block/barrett/field_monitor",
+   "y": 90
+  },
+  "facing=east,kind=field_monitor,lit=false": {
+   "model": "the_oldest_house:block/barrett/field_monitor_out",
    "y": 90
   },
   "facing=east,kind=rug_runner": {
@@ -747,8 +810,12 @@
    "model": "the_oldest_house:block/barrett/storey",
    "y": 180
   },
-  "facing=south,kind=ceiling_light": {
+  "facing=south,kind=ceiling_light,lit=true": {
    "model": "the_oldest_house:block/barrett/ceiling_light",
+   "y": 180
+  },
+  "facing=south,kind=ceiling_light,lit=false": {
+   "model": "the_oldest_house:block/barrett/ceiling_light_out",
    "y": 180
   },
   "facing=south,kind=console": {
@@ -787,8 +854,12 @@
    "model": "the_oldest_house:block/barrett/sofa_b",
    "y": 180
   },
-  "facing=south,kind=tv_stand": {
+  "facing=south,kind=tv_stand,lit=true": {
    "model": "the_oldest_house:block/barrett/tv_stand",
+   "y": 180
+  },
+  "facing=south,kind=tv_stand,lit=false": {
+   "model": "the_oldest_house:block/barrett/tv_stand_out",
    "y": 180
   },
   "facing=south,kind=bookshelf": {
@@ -875,16 +946,24 @@
    "model": "the_oldest_house:block/barrett/cable_corner",
    "y": 180
   },
-  "facing=south,kind=softbox": {
+  "facing=south,kind=softbox,lit=true": {
    "model": "the_oldest_house:block/barrett/softbox",
+   "y": 180
+  },
+  "facing=south,kind=softbox,lit=false": {
+   "model": "the_oldest_house:block/barrett/softbox_out",
    "y": 180
   },
   "facing=south,kind=directors_chair": {
    "model": "the_oldest_house:block/barrett/directors_chair",
    "y": 180
   },
-  "facing=south,kind=village_cart": {
+  "facing=south,kind=village_cart,lit=true": {
    "model": "the_oldest_house:block/barrett/village_cart",
+   "y": 180
+  },
+  "facing=south,kind=village_cart,lit=false": {
+   "model": "the_oldest_house:block/barrett/village_cart_out",
    "y": 180
   },
   "facing=south,kind=apple_boxes": {
@@ -1003,8 +1082,12 @@
    "model": "the_oldest_house:block/barrett/coffee_table",
    "y": 180
   },
-  "facing=south,kind=floor_lamp": {
+  "facing=south,kind=floor_lamp,lit=true": {
    "model": "the_oldest_house:block/barrett/floor_lamp",
+   "y": 180
+  },
+  "facing=south,kind=floor_lamp,lit=false": {
+   "model": "the_oldest_house:block/barrett/floor_lamp_out",
    "y": 180
   },
   "facing=south,kind=toys": {
@@ -1035,16 +1118,24 @@
    "model": "the_oldest_house:block/barrett/stuffed",
    "y": 180
   },
-  "facing=south,kind=ceiling_stars": {
+  "facing=south,kind=ceiling_stars,lit=true": {
    "model": "the_oldest_house:block/barrett/ceiling_stars",
+   "y": 180
+  },
+  "facing=south,kind=ceiling_stars,lit=false": {
+   "model": "the_oldest_house:block/barrett/ceiling_stars_out",
    "y": 180
   },
   "facing=south,kind=drawings": {
    "model": "the_oldest_house:block/barrett/drawings",
    "y": 180
   },
-  "facing=south,kind=fairy_lights": {
+  "facing=south,kind=fairy_lights,lit=true": {
    "model": "the_oldest_house:block/barrett/fairy_lights",
+   "y": 180
+  },
+  "facing=south,kind=fairy_lights,lit=false": {
+   "model": "the_oldest_house:block/barrett/fairy_lights_out",
    "y": 180
   },
   "facing=south,kind=poster_c": {
@@ -1091,8 +1182,12 @@
    "model": "the_oldest_house:block/barrett/range",
    "y": 180
   },
-  "facing=south,kind=range_hood": {
+  "facing=south,kind=range_hood,lit=true": {
    "model": "the_oldest_house:block/barrett/range_hood",
+   "y": 180
+  },
+  "facing=south,kind=range_hood,lit=false": {
+   "model": "the_oldest_house:block/barrett/range_hood_out",
    "y": 180
   },
   "facing=south,kind=wall_cabinet": {
@@ -1115,8 +1210,12 @@
    "model": "the_oldest_house:block/barrett/dishwasher",
    "y": 180
   },
-  "facing=south,kind=field_monitor": {
+  "facing=south,kind=field_monitor,lit=true": {
    "model": "the_oldest_house:block/barrett/field_monitor",
+   "y": 180
+  },
+  "facing=south,kind=field_monitor,lit=false": {
+   "model": "the_oldest_house:block/barrett/field_monitor_out",
    "y": 180
   },
   "facing=south,kind=rug_runner": {
@@ -1162,8 +1261,12 @@
    "model": "the_oldest_house:block/barrett/storey",
    "y": 270
   },
-  "facing=west,kind=ceiling_light": {
+  "facing=west,kind=ceiling_light,lit=true": {
    "model": "the_oldest_house:block/barrett/ceiling_light",
+   "y": 270
+  },
+  "facing=west,kind=ceiling_light,lit=false": {
+   "model": "the_oldest_house:block/barrett/ceiling_light_out",
    "y": 270
   },
   "facing=west,kind=console": {
@@ -1202,8 +1305,12 @@
    "model": "the_oldest_house:block/barrett/sofa_b",
    "y": 270
   },
-  "facing=west,kind=tv_stand": {
+  "facing=west,kind=tv_stand,lit=true": {
    "model": "the_oldest_house:block/barrett/tv_stand",
+   "y": 270
+  },
+  "facing=west,kind=tv_stand,lit=false": {
+   "model": "the_oldest_house:block/barrett/tv_stand_out",
    "y": 270
   },
   "facing=west,kind=bookshelf": {
@@ -1290,16 +1397,24 @@
    "model": "the_oldest_house:block/barrett/cable_corner",
    "y": 270
   },
-  "facing=west,kind=softbox": {
+  "facing=west,kind=softbox,lit=true": {
    "model": "the_oldest_house:block/barrett/softbox",
+   "y": 270
+  },
+  "facing=west,kind=softbox,lit=false": {
+   "model": "the_oldest_house:block/barrett/softbox_out",
    "y": 270
   },
   "facing=west,kind=directors_chair": {
    "model": "the_oldest_house:block/barrett/directors_chair",
    "y": 270
   },
-  "facing=west,kind=village_cart": {
+  "facing=west,kind=village_cart,lit=true": {
    "model": "the_oldest_house:block/barrett/village_cart",
+   "y": 270
+  },
+  "facing=west,kind=village_cart,lit=false": {
+   "model": "the_oldest_house:block/barrett/village_cart_out",
    "y": 270
   },
   "facing=west,kind=apple_boxes": {
@@ -1418,8 +1533,12 @@
    "model": "the_oldest_house:block/barrett/coffee_table",
    "y": 270
   },
-  "facing=west,kind=floor_lamp": {
+  "facing=west,kind=floor_lamp,lit=true": {
    "model": "the_oldest_house:block/barrett/floor_lamp",
+   "y": 270
+  },
+  "facing=west,kind=floor_lamp,lit=false": {
+   "model": "the_oldest_house:block/barrett/floor_lamp_out",
    "y": 270
   },
   "facing=west,kind=toys": {
@@ -1450,16 +1569,24 @@
    "model": "the_oldest_house:block/barrett/stuffed",
    "y": 270
   },
-  "facing=west,kind=ceiling_stars": {
+  "facing=west,kind=ceiling_stars,lit=true": {
    "model": "the_oldest_house:block/barrett/ceiling_stars",
+   "y": 270
+  },
+  "facing=west,kind=ceiling_stars,lit=false": {
+   "model": "the_oldest_house:block/barrett/ceiling_stars_out",
    "y": 270
   },
   "facing=west,kind=drawings": {
    "model": "the_oldest_house:block/barrett/drawings",
    "y": 270
   },
-  "facing=west,kind=fairy_lights": {
+  "facing=west,kind=fairy_lights,lit=true": {
    "model": "the_oldest_house:block/barrett/fairy_lights",
+   "y": 270
+  },
+  "facing=west,kind=fairy_lights,lit=false": {
+   "model": "the_oldest_house:block/barrett/fairy_lights_out",
    "y": 270
   },
   "facing=west,kind=poster_c": {
@@ -1506,8 +1633,12 @@
    "model": "the_oldest_house:block/barrett/range",
    "y": 270
   },
-  "facing=west,kind=range_hood": {
+  "facing=west,kind=range_hood,lit=true": {
    "model": "the_oldest_house:block/barrett/range_hood",
+   "y": 270
+  },
+  "facing=west,kind=range_hood,lit=false": {
+   "model": "the_oldest_house:block/barrett/range_hood_out",
    "y": 270
   },
   "facing=west,kind=wall_cabinet": {
@@ -1530,8 +1661,12 @@
    "model": "the_oldest_house:block/barrett/dishwasher",
    "y": 270
   },
-  "facing=west,kind=field_monitor": {
+  "facing=west,kind=field_monitor,lit=true": {
    "model": "the_oldest_house:block/barrett/field_monitor",
+   "y": 270
+  },
+  "facing=west,kind=field_monitor,lit=false": {
+   "model": "the_oldest_house:block/barrett/field_monitor_out",
    "y": 270
   },
   "facing=west,kind=rug_runner": {

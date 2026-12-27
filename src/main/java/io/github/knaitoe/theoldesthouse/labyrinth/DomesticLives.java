@@ -103,7 +103,8 @@ public final class DomesticLives {
                 for(int x:new int[]{-11,-10}){common(e,x,0,-21,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.NORTH);common(e,x,0,-23,HouseholdFurnitureBlock.Kind.KITCHEN_STOOL,Direction.SOUTH);}
                 common(e,-9,0,-22,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.WEST);
                 fit(e,-12,0,-15,UncannyFurnitureBlock.Kind.SOFA_LEFT);fit(e,-11,0,-15,UncannyFurnitureBlock.Kind.SOFA_RIGHT);fit(e,-11,0,-17,UncannyFurnitureBlock.Kind.COFFEE_TABLE);
-                window(e,-8,-17,Direction.WEST);lamp(e,-11,-19);lamp(e,-17,-22);lamp(e,-17,-17);
+                // 0.4.846: in the wall beside the sofa. It had hung in the one the home shares with the hall's kitchen, and its dark recess was a black square there.
+                window(e,-9,-15,Direction.NORTH);lamp(e,-11,-19);lamp(e,-17,-22);lamp(e,-17,-17);
             }
             case "students"->{
                 wallX(e,h,14,-17,-8,-15,-10);wallZ(e,h,-13,15,19);
@@ -160,6 +161,8 @@ public final class DomesticLives {
             var at=h.opening.relative(sideways?Direction.NORTH:Direction.WEST,n).above(y);e.remove(at);
             e.put(at,y==-1?DomesticPalette.entry(h.id,at.getX(),at.getZ()):Blocks.AIR.defaultBlockState());
         }
+        // 0.4.846: the kitchen's window reaches a block past her own wall, and that half of it had stayed among the roses.
+        if(h.id.equals("grandmother"))for(int y=0;y<4;y++)put(e,h.x1+1,y,h.z0,DomesticRegistry.material(h.paper).defaultBlockState());
         DomesticStories.plan(e,h.id);
         return e.entrySet().stream().map(v->new Edit(v.getKey(),v.getValue())).toList();
     });}
@@ -188,19 +191,25 @@ public final class DomesticLives {
         d.setState(STATE,tag);
         for(var home:HOMES)if(home.hall()==place)BuildBlocks.after(l,()->DomesticDuct.prepare(l,base,home));
     }
-    /** The plan cells a reader in the hall could see: everything outside the home's own box, and its walls where the hall's air meets them. */
+    /**
+     * The plan cells a reader in the hall could see: everything outside the home's own box, its walls wherever something stands before them that does not
+     * hide them, and what one looks at through a wall's window. 0.4.846: only bare air had counted. Her roses showed over the kitchen's stove from the first
+     * visit, and through the panes of the small rooms, whose blank backing had been cleared for the home, one looked right into it.
+     */
     static Set<BlockPos> join(ServerLevel l,BlockPos base,Home h){
-        var out=new HashSet<BlockPos>();var box=h.local();
+        var out=new HashSet<BlockPos>();var box=h.local();var next=new ArrayDeque<BlockPos>();
         for(var edit:plan(h)){var r=edit.at;
             if(!box.isInside(r)){out.add(r);continue;}
             if(r.getX()!=h.x0&&r.getX()!=h.x1&&r.getZ()!=h.z0&&r.getZ()!=h.z1)continue;
-            for(var side:Direction.Plane.HORIZONTAL){var n=r.relative(side);if(!box.isInside(n)&&BuildBlocks.state(l,base.offset(n)).isAir()){out.add(r);break;}}
+            for(var side:Direction.Plane.HORIZONTAL){var n=r.relative(side);if(!box.isInside(n)&&!hides(l,base.offset(n))){if(out.add(r))next.add(r);break;}}
         }
+        while(!next.isEmpty()){var r=next.remove();if(hides(l,base.offset(r)))continue;for(var way:Direction.values()){var n=r.relative(way);if(box.isInside(n)&&out.add(n))next.add(n);}}
         // The opening itself always waits, whatever stands beside it in the hall.
         boolean sideways=!h.id.equals("grandmother");
         for(int n=0;n<2;n++)for(int y=-1;y<4;y++)out.add(h.opening.relative(sideways?Direction.NORTH:Direction.WEST,n).above(y));
         return out;
     }
+    private static boolean hides(ServerLevel l,BlockPos at){return BuildBlocks.state(l,at).isSolidRender(l,at);}
     /** Whether this home is still sealed behind its fragment. */
     public static boolean sealed(LabyrinthData d,BlockPos base,Home h){return d.state(STATE).contains(key(base,h)+":join");}
     static int returns(LabyrinthData d,BlockPos origin,LabyrinthPlace p){return d.stateEntry(HallAtmosphere.STATE,origin.asLong()+":"+p.id()).getInt("Returns");}
@@ -216,9 +225,20 @@ public final class DomesticLives {
         for(int x=(int)Math.floor(area.minX)>>4;x<=((int)Math.ceil(area.maxX)-1)>>4;x++)for(int z=(int)Math.floor(area.minZ)>>4;z<=((int)Math.ceil(area.maxZ)-1)>>4;z++)if(!Chunks.chunk(l,x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return false;
         if(l.players().stream().anyMatch(p->area.inflate(16).intersects(p.getCamera().getBoundingBox())))return false;
         if(!l.getEntitiesOfClass(LivingEntity.class,area,e->e.isAlive()).isEmpty())return false;
-        var join=new HashSet<BlockPos>();for(long at:tag.getLongArray(key+":join"))join.add(BlockPos.of(at));
+        var join=new HashSet<BlockPos>(since0846(h));for(long at:tag.getLongArray(key+":join"))join.add(BlockPos.of(at));
         for(var edit:plan(h)){if(!join.contains(edit.at))continue;var at=base.offset(edit.at);if(l.getBlockEntity(at)==null)l.setBlock(at,edit.next,Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);}
         tag.remove(key+":join");tag.putBoolean(key+":bled",true);d.setState(STATE,tag);return true;
+    }
+    /**
+     * What 0.4.846 moved: the family's window from the wall beside the hall's kitchen to the one beside the sofa, and the half of hers that reached past her own wall.
+     * A home shut by an older version does not have these cells in its list of what waits, and would open with the old frame on plain paper.
+     */
+    static List<BlockPos> since0846(Home h){
+        return switch(h.id){
+            case "family"->List.of(new BlockPos(-8,1,-17),new BlockPos(-9,1,-15),new BlockPos(-9,1,-14));
+            case "grandmother"->List.of(new BlockPos(h.x1+1,0,h.z0),new BlockPos(h.x1+1,1,h.z0),new BlockPos(h.x1+1,2,h.z0),new BlockPos(h.x1+1,3,h.z0));
+            default->List.of();
+        };
     }
     public static boolean step(ServerLevel l,BlockPos base,Home h){
         var d=LabyrinthData.get(l.getServer());var tag=d.state(STATE);String key=key(base,h);if(tag.getBoolean(key))return true;

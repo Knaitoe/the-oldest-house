@@ -214,14 +214,17 @@ public final class SecondPersonSite {
      *  0.4.633, spring, the tree in blossom (4). */
     public static void season(ServerLevel l,BlockPos b,int season){
         var crown=season==0?leaves(Blocks.OAK_LEAVES):season==1?leaves(Blocks.DARK_OAK_LEAVES):season==4?leaves(Blocks.CHERRY_LEAVES):Blocks.AIR.defaultBlockState();
-        snow(l,b,season==2);
         // 0.4.283: the crown rounded, its eight corners left open.
         for(int x=-2;x<=0;x++)for(int z=-11;z<=-9;z++)for(int y=3;y<=5;y++){if(x==-1&&z==-10&&y==3)continue;if(x!=-1&&z!=-10&&y!=4){set(l,b,x,y,z,Blocks.AIR.defaultBlockState());continue;}boolean edge=Math.abs(x+1)+Math.abs(z+10)+Math.abs(y-4)>2;set(l,b,x,y,z,season==1&&edge&&Math.floorMod(x*7+z*3+y,3)==0?Blocks.AIR.defaultBlockState():crown);}
-        for(int x=-4;x<=3;x++)for(int z=-11;z<=-9;z++)if(x!=-1||z!=-10){var at=b.offset(x,0,z);if(BuildBlocks.state(l,at).isAir()||BuildBlocks.state(l,at).is(Blocks.BROWN_CARPET))set(l,b,x,0,z,season==1&&Math.floorMod(x*5+z*3,4)==0?Blocks.BROWN_CARPET.defaultBlockState():Blocks.AIR.defaultBlockState());}
+        // 0.4.846: the leaves that have come down, thickest beside the grating around the trunk. The snow comes after them: it had left the squares bare where they lay.
+        for(int x=-4;x<=3;x++)for(int z=-11;z<=-9;z++)if(x!=-1||z!=-10){
+            var lies=BuildBlocks.state(l,b.offset(x,0,z));if(!lies.isAir()&&!lies.is(SecondPersonRegistry.LEAVES.get())&&!lies.is(Blocks.BROWN_CARPET))continue;
+            set(l,b,x,0,z,season==1&&LakeHouseShore.chance(x,z,8656)<(Math.abs(x+1)<=2?.85:.45)?SecondPersonRegistry.LEAVES.get().defaultBlockState():Blocks.AIR.defaultBlockState());}
+        snow(l,b,season==2);
         // Inside: the rota on the kitchen wall and the radio on the counter from autumn; the boxes flattened and put out of the way.
         set(l,b,ROTA,season>=1?fit(SecondPersonBlock.Kind.ROTA,Direction.NORTH,0):Blocks.AIR.defaultBlockState());
         set(l,b,RADIO,season>=1?read(HouseReadPropBlock.Part.RADIO,Direction.SOUTH):Blocks.AIR.defaultBlockState());
-        if(season>=1){for(var at:List.of(PHOTO_BOX,COAT_BOX,DRAWING_BOX,LAST_BOX))set(l,b,at,Blocks.AIR.defaultBlockState());for(int x=-6;x<=-5;x++)for(int z=-16;z<=-15;z++)set(l,b,x,UP,z,Blocks.BROWN_CARPET.defaultBlockState());}
+        if(season>=1){for(var at:List.of(PHOTO_BOX,COAT_BOX,DRAWING_BOX,LAST_BOX))set(l,b,at,Blocks.AIR.defaultBlockState());WovenRugBlock.lay(l,b,WovenRugBlock.Weave.FLAT,-6,UP,-16,-5,-15);}
     }
     /** 0.4.369: snow lying on both pavements in winter, in drifts against the walls, and gone again by the last morning. */
     static void snow(ServerLevel l,BlockPos b,boolean lying){
@@ -269,6 +272,6 @@ public final class SecondPersonSite {
         case "ticket"->fit(SecondPersonBlock.Kind.TICKET,Direction.NORTH,0);case "sleeve"->fit(SecondPersonBlock.Kind.SLEEVE,Direction.NORTH,2);default->fit(PHOTO,Direction.NORTH,0);};}
     /** Which of the resident's things stands at a position, if any. */
     public static @Nullable String thingAt(ServerLevel l,BlockPos at){var k=SecondPersonBlock.kind(l.getBlockState(at));if(k==null)return null;return switch(k){case ROUTINE->"routine";case COAT->"coat";case SHEET->"drawing";case PHOTO->"photo";case TICKET->"ticket";case SLEEVE->"sleeve";default->null;};}
-    /** The keepsake waiting on the bus-stop bench at the end. */
-    public static void benchBook(ServerLevel l,BlockPos b,boolean there){set(l,b,BENCH_BOOK,there?fit(SecondPersonBlock.Kind.BOOK,Direction.SOUTH,1):Blocks.SPRUCE_SLAB.defaultBlockState());}
+    /** The keepsake waiting on the bus-stop bench at the end, the right way up for whoever comes over the street. */
+    public static void benchBook(ServerLevel l,BlockPos b,boolean there){set(l,b,BENCH_BOOK,there?fit(SecondPersonBlock.Kind.BOOK,Direction.NORTH,1):Blocks.SPRUCE_SLAB.defaultBlockState());}
 }

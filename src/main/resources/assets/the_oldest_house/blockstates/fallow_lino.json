@@ -1,7 +1,26 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/fallow_lino"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/fallow_lino",
+        "weight": 12
+      },
+      {
+        "model": "the_oldest_house:block/fallow_lino_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/fallow_lino_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/fallow_lino_3",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/fallow_lino_4",
+        "weight": 1
+      }
+    ]
   }
 }

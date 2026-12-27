@@ -594,36 +594,78 @@
     "facing=north,kind=panel,stage=0,var=5": {
       "model": "the_oldest_house:block/good_night_out/panel_0_v1"
     },
-    "facing=north,kind=panel,stage=0,var=6": {
-      "model": "the_oldest_house:block/good_night_out/panel_0_v2_p1"
-    },
-    "facing=north,kind=panel,stage=0,var=7": {
-      "model": "the_oldest_house:block/good_night_out/panel_0_v3_p1"
-    },
+    "facing=north,kind=panel,stage=0,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v2",
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v2_p1",
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=panel,stage=0,var=7": [
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v3",
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v3_p1",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=panel,stage=0,var=8": {
       "model": "the_oldest_house:block/good_night_out/panel_0_v0"
     },
     "facing=north,kind=panel,stage=0,var=9": {
       "model": "the_oldest_house:block/good_night_out/panel_0_v1"
     },
-    "facing=north,kind=panel,stage=0,var=10": {
-      "model": "the_oldest_house:block/good_night_out/panel_0_v2_p2"
-    },
-    "facing=north,kind=panel,stage=0,var=11": {
-      "model": "the_oldest_house:block/good_night_out/panel_0_v3_p2"
-    },
+    "facing=north,kind=panel,stage=0,var=10": [
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v2",
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v2_p2",
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=panel,stage=0,var=11": [
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v3",
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v3_p2",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=panel,stage=0,var=12": {
       "model": "the_oldest_house:block/good_night_out/panel_0_v0"
     },
     "facing=north,kind=panel,stage=0,var=13": {
       "model": "the_oldest_house:block/good_night_out/panel_0_v1"
     },
-    "facing=north,kind=panel,stage=0,var=14": {
-      "model": "the_oldest_house:block/good_night_out/panel_0_v2_p3"
-    },
-    "facing=north,kind=panel,stage=0,var=15": {
-      "model": "the_oldest_house:block/good_night_out/panel_0_v3_p3"
-    },
+    "facing=north,kind=panel,stage=0,var=14": [
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v2",
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v2_p3",
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=panel,stage=0,var=15": [
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v3",
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v3_p3",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=panel,stage=1,var=0": {
       "model": "the_oldest_house:block/good_night_out/panel_1_v0"
     },
@@ -786,36 +828,78 @@
     "facing=north,kind=partition,stage=0,var=5": {
       "model": "the_oldest_house:block/good_night_out/partition_0_v1"
     },
-    "facing=north,kind=partition,stage=0,var=6": {
-      "model": "the_oldest_house:block/good_night_out/partition_0_v2_p1"
-    },
-    "facing=north,kind=partition,stage=0,var=7": {
-      "model": "the_oldest_house:block/good_night_out/partition_0_v3_p1"
-    },
+    "facing=north,kind=partition,stage=0,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v2",
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v2_p1",
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=partition,stage=0,var=7": [
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v3",
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v3_p1",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=partition,stage=0,var=8": {
       "model": "the_oldest_house:block/good_night_out/partition_0_v0"
     },
     "facing=north,kind=partition,stage=0,var=9": {
       "model": "the_oldest_house:block/good_night_out/partition_0_v1"
     },
-    "facing=north,kind=partition,stage=0,var=10": {
-      "model": "the_oldest_house:block/good_night_out/partition_0_v2_p2"
-    },
-    "facing=north,kind=partition,stage=0,var=11": {
-      "model": "the_oldest_house:block/good_night_out/partition_0_v3_p2"
-    },
+    "facing=north,kind=partition,stage=0,var=10": [
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v2",
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v2_p2",
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=partition,stage=0,var=11": [
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v3",
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v3_p2",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=partition,stage=0,var=12": {
       "model": "the_oldest_house:block/good_night_out/partition_0_v0"
     },
     "facing=north,kind=partition,stage=0,var=13": {
       "model": "the_oldest_house:block/good_night_out/partition_0_v1"
     },
-    "facing=north,kind=partition,stage=0,var=14": {
-      "model": "the_oldest_house:block/good_night_out/partition_0_v2_p3"
-    },
-    "facing=north,kind=partition,stage=0,var=15": {
-      "model": "the_oldest_house:block/good_night_out/partition_0_v3_p3"
-    },
+    "facing=north,kind=partition,stage=0,var=14": [
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v2",
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v2_p3",
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=partition,stage=0,var=15": [
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v3",
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v3_p3",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=partition,stage=1,var=0": {
       "model": "the_oldest_house:block/good_night_out/partition_1_v0"
     },
@@ -1170,36 +1254,78 @@
     "facing=north,kind=wall,stage=0,var=5": {
       "model": "the_oldest_house:block/good_night_out/wall_0_v1"
     },
-    "facing=north,kind=wall,stage=0,var=6": {
-      "model": "the_oldest_house:block/good_night_out/wall_0_v2_p1"
-    },
-    "facing=north,kind=wall,stage=0,var=7": {
-      "model": "the_oldest_house:block/good_night_out/wall_0_v3_p1"
-    },
+    "facing=north,kind=wall,stage=0,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v2",
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v2_p1",
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=wall,stage=0,var=7": [
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v3",
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v3_p1",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=wall,stage=0,var=8": {
       "model": "the_oldest_house:block/good_night_out/wall_0_v0"
     },
     "facing=north,kind=wall,stage=0,var=9": {
       "model": "the_oldest_house:block/good_night_out/wall_0_v1"
     },
-    "facing=north,kind=wall,stage=0,var=10": {
-      "model": "the_oldest_house:block/good_night_out/wall_0_v2_p2"
-    },
-    "facing=north,kind=wall,stage=0,var=11": {
-      "model": "the_oldest_house:block/good_night_out/wall_0_v3_p2"
-    },
+    "facing=north,kind=wall,stage=0,var=10": [
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v2",
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v2_p2",
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=wall,stage=0,var=11": [
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v3",
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v3_p2",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=wall,stage=0,var=12": {
       "model": "the_oldest_house:block/good_night_out/wall_0_v0"
     },
     "facing=north,kind=wall,stage=0,var=13": {
       "model": "the_oldest_house:block/good_night_out/wall_0_v1"
     },
-    "facing=north,kind=wall,stage=0,var=14": {
-      "model": "the_oldest_house:block/good_night_out/wall_0_v2_p3"
-    },
-    "facing=north,kind=wall,stage=0,var=15": {
-      "model": "the_oldest_house:block/good_night_out/wall_0_v3_p3"
-    },
+    "facing=north,kind=wall,stage=0,var=14": [
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v2",
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v2_p3",
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=wall,stage=0,var=15": [
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v3",
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v3_p3",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=wall,stage=1,var=0": {
       "model": "the_oldest_house:block/good_night_out/wall_1_v0"
     },
@@ -1350,9 +1476,20 @@
     "facing=north,kind=stage_edge,stage=0,var=1": {
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1"
     },
-    "facing=north,kind=stage_edge,stage=0,var=2": {
-      "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2"
-    },
+    "facing=north,kind=stage_edge,stage=0,var=2": [
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v0",
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1",
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=stage_edge,stage=0,var=3": {
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v3"
     },
@@ -1362,9 +1499,20 @@
     "facing=north,kind=stage_edge,stage=0,var=5": {
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1"
     },
-    "facing=north,kind=stage_edge,stage=0,var=6": {
-      "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2"
-    },
+    "facing=north,kind=stage_edge,stage=0,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v0",
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1",
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=stage_edge,stage=0,var=7": {
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v3"
     },
@@ -1374,9 +1522,20 @@
     "facing=north,kind=stage_edge,stage=0,var=9": {
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1"
     },
-    "facing=north,kind=stage_edge,stage=0,var=10": {
-      "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2"
-    },
+    "facing=north,kind=stage_edge,stage=0,var=10": [
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v0",
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1",
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=stage_edge,stage=0,var=11": {
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v3"
     },
@@ -1386,9 +1545,20 @@
     "facing=north,kind=stage_edge,stage=0,var=13": {
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1"
     },
-    "facing=north,kind=stage_edge,stage=0,var=14": {
-      "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2"
-    },
+    "facing=north,kind=stage_edge,stage=0,var=14": [
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v0",
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1",
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=stage_edge,stage=0,var=15": {
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v3"
     },
@@ -4611,15 +4781,44 @@
     "facing=north,kind=brick,stage=0,var=0": {
       "model": "the_oldest_house:block/good_night_out/brick_0_v0"
     },
-    "facing=north,kind=brick,stage=0,var=1": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v1"
-    },
-    "facing=north,kind=brick,stage=0,var=2": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v2"
-    },
-    "facing=north,kind=brick,stage=0,var=3": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v3"
-    },
+    "facing=north,kind=brick,stage=0,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1",
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=brick,stage=0,var=2": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2",
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=brick,stage=0,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v0",
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v3",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=brick,stage=0,var=4": {
       "model": "the_oldest_house:block/good_night_out/brick_0_v4"
     },
@@ -4659,15 +4858,44 @@
     "facing=north,kind=brick,stage=1,var=0": {
       "model": "the_oldest_house:block/good_night_out/brick_0_v0"
     },
-    "facing=north,kind=brick,stage=1,var=1": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v1"
-    },
-    "facing=north,kind=brick,stage=1,var=2": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v2"
-    },
-    "facing=north,kind=brick,stage=1,var=3": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v3"
-    },
+    "facing=north,kind=brick,stage=1,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1",
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=brick,stage=1,var=2": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2",
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=brick,stage=1,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v0",
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v3",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=brick,stage=1,var=4": {
       "model": "the_oldest_house:block/good_night_out/brick_0_v4"
     },
@@ -4707,15 +4935,44 @@
     "facing=north,kind=brick,stage=2,var=0": {
       "model": "the_oldest_house:block/good_night_out/brick_0_v0"
     },
-    "facing=north,kind=brick,stage=2,var=1": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v1"
-    },
-    "facing=north,kind=brick,stage=2,var=2": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v2"
-    },
-    "facing=north,kind=brick,stage=2,var=3": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v3"
-    },
+    "facing=north,kind=brick,stage=2,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1",
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=brick,stage=2,var=2": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2",
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=brick,stage=2,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v0",
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v3",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=brick,stage=2,var=4": {
       "model": "the_oldest_house:block/good_night_out/brick_0_v4"
     },
@@ -4755,15 +5012,44 @@
     "facing=north,kind=brick,stage=3,var=0": {
       "model": "the_oldest_house:block/good_night_out/brick_0_v0"
     },
-    "facing=north,kind=brick,stage=3,var=1": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v1"
-    },
-    "facing=north,kind=brick,stage=3,var=2": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v2"
-    },
-    "facing=north,kind=brick,stage=3,var=3": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v3"
-    },
+    "facing=north,kind=brick,stage=3,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1",
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=brick,stage=3,var=2": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2",
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=brick,stage=3,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v0",
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v3",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=brick,stage=3,var=4": {
       "model": "the_oldest_house:block/good_night_out/brick_0_v4"
     },
@@ -4992,27 +5278,107 @@
     "facing=north,kind=outwall,stage=3,var=15": {
       "model": "the_oldest_house:block/good_night_out/outwall_0_v15"
     },
-    "facing=north,kind=yard,stage=0,var=0": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v0"
-    },
-    "facing=north,kind=yard,stage=0,var=1": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v1"
-    },
+    "facing=north,kind=yard,stage=0,var=0": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=yard,stage=0,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v1",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=yard,stage=0,var=2": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v2"
     },
-    "facing=north,kind=yard,stage=0,var=3": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v3"
-    },
+    "facing=north,kind=yard,stage=0,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v3",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=yard,stage=0,var=4": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v4"
     },
-    "facing=north,kind=yard,stage=0,var=5": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v5"
-    },
-    "facing=north,kind=yard,stage=0,var=6": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v6"
-    },
+    "facing=north,kind=yard,stage=0,var=5": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5",
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=yard,stage=0,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v4",
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v6",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=yard,stage=0,var=7": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v7"
     },
@@ -5040,27 +5406,107 @@
     "facing=north,kind=yard,stage=0,var=15": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v15"
     },
-    "facing=north,kind=yard,stage=1,var=0": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v0"
-    },
-    "facing=north,kind=yard,stage=1,var=1": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v1"
-    },
+    "facing=north,kind=yard,stage=1,var=0": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=yard,stage=1,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v1",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=yard,stage=1,var=2": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v2"
     },
-    "facing=north,kind=yard,stage=1,var=3": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v3"
-    },
+    "facing=north,kind=yard,stage=1,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v3",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=yard,stage=1,var=4": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v4"
     },
-    "facing=north,kind=yard,stage=1,var=5": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v5"
-    },
-    "facing=north,kind=yard,stage=1,var=6": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v6"
-    },
+    "facing=north,kind=yard,stage=1,var=5": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5",
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=yard,stage=1,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v4",
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v6",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=yard,stage=1,var=7": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v7"
     },
@@ -5088,27 +5534,107 @@
     "facing=north,kind=yard,stage=1,var=15": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v15"
     },
-    "facing=north,kind=yard,stage=2,var=0": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v0"
-    },
-    "facing=north,kind=yard,stage=2,var=1": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v1"
-    },
+    "facing=north,kind=yard,stage=2,var=0": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=yard,stage=2,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v1",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=yard,stage=2,var=2": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v2"
     },
-    "facing=north,kind=yard,stage=2,var=3": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v3"
-    },
+    "facing=north,kind=yard,stage=2,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v3",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=yard,stage=2,var=4": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v4"
     },
-    "facing=north,kind=yard,stage=2,var=5": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v5"
-    },
-    "facing=north,kind=yard,stage=2,var=6": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v6"
-    },
+    "facing=north,kind=yard,stage=2,var=5": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5",
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=yard,stage=2,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v4",
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v6",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=yard,stage=2,var=7": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v7"
     },
@@ -5136,27 +5662,107 @@
     "facing=north,kind=yard,stage=2,var=15": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v15"
     },
-    "facing=north,kind=yard,stage=3,var=0": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v0"
-    },
-    "facing=north,kind=yard,stage=3,var=1": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v1"
-    },
+    "facing=north,kind=yard,stage=3,var=0": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=yard,stage=3,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v1",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=yard,stage=3,var=2": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v2"
     },
-    "facing=north,kind=yard,stage=3,var=3": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v3"
-    },
+    "facing=north,kind=yard,stage=3,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v3",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=yard,stage=3,var=4": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v4"
     },
-    "facing=north,kind=yard,stage=3,var=5": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v5"
-    },
-    "facing=north,kind=yard,stage=3,var=6": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v6"
-    },
+    "facing=north,kind=yard,stage=3,var=5": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5",
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=yard,stage=3,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v4",
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v6",
+        "weight": 1
+      }
+    ],
     "facing=north,kind=yard,stage=3,var=7": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v7"
     },
@@ -5395,34 +6001,34 @@
       "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
     },
     "facing=north,kind=kitchen,stage=0,var=6": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=0,var=7": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=0,var=8": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=0,var=9": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=0,var=10": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=0,var=11": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=0,var=12": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=0,var=13": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=0,var=14": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=0,var=15": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=1,var=0": {
       "model": "the_oldest_house:block/good_night_out/kitchen_0_v0"
@@ -5443,34 +6049,34 @@
       "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
     },
     "facing=north,kind=kitchen,stage=1,var=6": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=1,var=7": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=1,var=8": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=1,var=9": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=1,var=10": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=1,var=11": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=1,var=12": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=1,var=13": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=1,var=14": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=1,var=15": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=2,var=0": {
       "model": "the_oldest_house:block/good_night_out/kitchen_0_v0"
@@ -5491,34 +6097,34 @@
       "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
     },
     "facing=north,kind=kitchen,stage=2,var=6": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=2,var=7": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=2,var=8": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=2,var=9": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=2,var=10": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=2,var=11": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=2,var=12": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=2,var=13": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=2,var=14": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=2,var=15": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=3,var=0": {
       "model": "the_oldest_house:block/good_night_out/kitchen_0_v0"
@@ -5539,34 +6145,34 @@
       "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
     },
     "facing=north,kind=kitchen,stage=3,var=6": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=3,var=7": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=3,var=8": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=3,var=9": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=3,var=10": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=3,var=11": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=3,var=12": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=3,var=13": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=3,var=14": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=kitchen,stage=3,var=15": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5"
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6"
     },
     "facing=north,kind=door,stage=0,var=0": {
       "model": "the_oldest_house:block/good_night_out/door_0_v0"
@@ -6744,14 +7350,30 @@
       "model": "the_oldest_house:block/good_night_out/panel_0_v1",
       "y": 90
     },
-    "facing=east,kind=panel,stage=0,var=6": {
-      "model": "the_oldest_house:block/good_night_out/panel_0_v2_p1",
-      "y": 90
-    },
-    "facing=east,kind=panel,stage=0,var=7": {
-      "model": "the_oldest_house:block/good_night_out/panel_0_v3_p1",
-      "y": 90
-    },
+    "facing=east,kind=panel,stage=0,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v2",
+        "y": 90,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v2_p1",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=panel,stage=0,var=7": [
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v3",
+        "y": 90,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v3_p1",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=panel,stage=0,var=8": {
       "model": "the_oldest_house:block/good_night_out/panel_0_v0",
       "y": 90
@@ -6760,14 +7382,30 @@
       "model": "the_oldest_house:block/good_night_out/panel_0_v1",
       "y": 90
     },
-    "facing=east,kind=panel,stage=0,var=10": {
-      "model": "the_oldest_house:block/good_night_out/panel_0_v2_p2",
-      "y": 90
-    },
-    "facing=east,kind=panel,stage=0,var=11": {
-      "model": "the_oldest_house:block/good_night_out/panel_0_v3_p2",
-      "y": 90
-    },
+    "facing=east,kind=panel,stage=0,var=10": [
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v2",
+        "y": 90,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v2_p2",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=panel,stage=0,var=11": [
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v3",
+        "y": 90,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v3_p2",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=panel,stage=0,var=12": {
       "model": "the_oldest_house:block/good_night_out/panel_0_v0",
       "y": 90
@@ -6776,14 +7414,30 @@
       "model": "the_oldest_house:block/good_night_out/panel_0_v1",
       "y": 90
     },
-    "facing=east,kind=panel,stage=0,var=14": {
-      "model": "the_oldest_house:block/good_night_out/panel_0_v2_p3",
-      "y": 90
-    },
-    "facing=east,kind=panel,stage=0,var=15": {
-      "model": "the_oldest_house:block/good_night_out/panel_0_v3_p3",
-      "y": 90
-    },
+    "facing=east,kind=panel,stage=0,var=14": [
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v2",
+        "y": 90,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v2_p3",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=panel,stage=0,var=15": [
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v3",
+        "y": 90,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v3_p3",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=panel,stage=1,var=0": {
       "model": "the_oldest_house:block/good_night_out/panel_1_v0",
       "y": 90
@@ -7000,14 +7654,30 @@
       "model": "the_oldest_house:block/good_night_out/partition_0_v1",
       "y": 90
     },
-    "facing=east,kind=partition,stage=0,var=6": {
-      "model": "the_oldest_house:block/good_night_out/partition_0_v2_p1",
-      "y": 90
-    },
-    "facing=east,kind=partition,stage=0,var=7": {
-      "model": "the_oldest_house:block/good_night_out/partition_0_v3_p1",
-      "y": 90
-    },
+    "facing=east,kind=partition,stage=0,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v2",
+        "y": 90,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v2_p1",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=partition,stage=0,var=7": [
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v3",
+        "y": 90,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v3_p1",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=partition,stage=0,var=8": {
       "model": "the_oldest_house:block/good_night_out/partition_0_v0",
       "y": 90
@@ -7016,14 +7686,30 @@
       "model": "the_oldest_house:block/good_night_out/partition_0_v1",
       "y": 90
     },
-    "facing=east,kind=partition,stage=0,var=10": {
-      "model": "the_oldest_house:block/good_night_out/partition_0_v2_p2",
-      "y": 90
-    },
-    "facing=east,kind=partition,stage=0,var=11": {
-      "model": "the_oldest_house:block/good_night_out/partition_0_v3_p2",
-      "y": 90
-    },
+    "facing=east,kind=partition,stage=0,var=10": [
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v2",
+        "y": 90,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v2_p2",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=partition,stage=0,var=11": [
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v3",
+        "y": 90,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v3_p2",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=partition,stage=0,var=12": {
       "model": "the_oldest_house:block/good_night_out/partition_0_v0",
       "y": 90
@@ -7032,14 +7718,30 @@
       "model": "the_oldest_house:block/good_night_out/partition_0_v1",
       "y": 90
     },
-    "facing=east,kind=partition,stage=0,var=14": {
-      "model": "the_oldest_house:block/good_night_out/partition_0_v2_p3",
-      "y": 90
-    },
-    "facing=east,kind=partition,stage=0,var=15": {
-      "model": "the_oldest_house:block/good_night_out/partition_0_v3_p3",
-      "y": 90
-    },
+    "facing=east,kind=partition,stage=0,var=14": [
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v2",
+        "y": 90,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v2_p3",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=partition,stage=0,var=15": [
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v3",
+        "y": 90,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v3_p3",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=partition,stage=1,var=0": {
       "model": "the_oldest_house:block/good_night_out/partition_1_v0",
       "y": 90
@@ -7512,14 +8214,30 @@
       "model": "the_oldest_house:block/good_night_out/wall_0_v1",
       "y": 90
     },
-    "facing=east,kind=wall,stage=0,var=6": {
-      "model": "the_oldest_house:block/good_night_out/wall_0_v2_p1",
-      "y": 90
-    },
-    "facing=east,kind=wall,stage=0,var=7": {
-      "model": "the_oldest_house:block/good_night_out/wall_0_v3_p1",
-      "y": 90
-    },
+    "facing=east,kind=wall,stage=0,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v2",
+        "y": 90,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v2_p1",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=wall,stage=0,var=7": [
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v3",
+        "y": 90,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v3_p1",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=wall,stage=0,var=8": {
       "model": "the_oldest_house:block/good_night_out/wall_0_v0",
       "y": 90
@@ -7528,14 +8246,30 @@
       "model": "the_oldest_house:block/good_night_out/wall_0_v1",
       "y": 90
     },
-    "facing=east,kind=wall,stage=0,var=10": {
-      "model": "the_oldest_house:block/good_night_out/wall_0_v2_p2",
-      "y": 90
-    },
-    "facing=east,kind=wall,stage=0,var=11": {
-      "model": "the_oldest_house:block/good_night_out/wall_0_v3_p2",
-      "y": 90
-    },
+    "facing=east,kind=wall,stage=0,var=10": [
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v2",
+        "y": 90,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v2_p2",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=wall,stage=0,var=11": [
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v3",
+        "y": 90,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v3_p2",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=wall,stage=0,var=12": {
       "model": "the_oldest_house:block/good_night_out/wall_0_v0",
       "y": 90
@@ -7544,14 +8278,30 @@
       "model": "the_oldest_house:block/good_night_out/wall_0_v1",
       "y": 90
     },
-    "facing=east,kind=wall,stage=0,var=14": {
-      "model": "the_oldest_house:block/good_night_out/wall_0_v2_p3",
-      "y": 90
-    },
-    "facing=east,kind=wall,stage=0,var=15": {
-      "model": "the_oldest_house:block/good_night_out/wall_0_v3_p3",
-      "y": 90
-    },
+    "facing=east,kind=wall,stage=0,var=14": [
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v2",
+        "y": 90,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v2_p3",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=wall,stage=0,var=15": [
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v3",
+        "y": 90,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v3_p3",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=wall,stage=1,var=0": {
       "model": "the_oldest_house:block/good_night_out/wall_1_v0",
       "y": 90
@@ -7752,10 +8502,23 @@
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1",
       "y": 90
     },
-    "facing=east,kind=stage_edge,stage=0,var=2": {
-      "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2",
-      "y": 90
-    },
+    "facing=east,kind=stage_edge,stage=0,var=2": [
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v0",
+        "y": 90,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1",
+        "y": 90,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=stage_edge,stage=0,var=3": {
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v3",
       "y": 90
@@ -7768,10 +8531,23 @@
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1",
       "y": 90
     },
-    "facing=east,kind=stage_edge,stage=0,var=6": {
-      "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2",
-      "y": 90
-    },
+    "facing=east,kind=stage_edge,stage=0,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v0",
+        "y": 90,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1",
+        "y": 90,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=stage_edge,stage=0,var=7": {
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v3",
       "y": 90
@@ -7784,10 +8560,23 @@
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1",
       "y": 90
     },
-    "facing=east,kind=stage_edge,stage=0,var=10": {
-      "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2",
-      "y": 90
-    },
+    "facing=east,kind=stage_edge,stage=0,var=10": [
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v0",
+        "y": 90,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1",
+        "y": 90,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=stage_edge,stage=0,var=11": {
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v3",
       "y": 90
@@ -7800,10 +8589,23 @@
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1",
       "y": 90
     },
-    "facing=east,kind=stage_edge,stage=0,var=14": {
-      "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2",
-      "y": 90
-    },
+    "facing=east,kind=stage_edge,stage=0,var=14": [
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v0",
+        "y": 90,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1",
+        "y": 90,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=stage_edge,stage=0,var=15": {
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v3",
       "y": 90
@@ -12100,18 +12902,52 @@
       "model": "the_oldest_house:block/good_night_out/brick_0_v0",
       "y": 90
     },
-    "facing=east,kind=brick,stage=0,var=1": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v1",
-      "y": 90
-    },
-    "facing=east,kind=brick,stage=0,var=2": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v2",
-      "y": 90
-    },
-    "facing=east,kind=brick,stage=0,var=3": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v3",
-      "y": 90
-    },
+    "facing=east,kind=brick,stage=0,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=brick,stage=0,var=2": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=brick,stage=0,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v0",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v3",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=brick,stage=0,var=4": {
       "model": "the_oldest_house:block/good_night_out/brick_0_v4",
       "y": 90
@@ -12164,18 +13000,52 @@
       "model": "the_oldest_house:block/good_night_out/brick_0_v0",
       "y": 90
     },
-    "facing=east,kind=brick,stage=1,var=1": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v1",
-      "y": 90
-    },
-    "facing=east,kind=brick,stage=1,var=2": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v2",
-      "y": 90
-    },
-    "facing=east,kind=brick,stage=1,var=3": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v3",
-      "y": 90
-    },
+    "facing=east,kind=brick,stage=1,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=brick,stage=1,var=2": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=brick,stage=1,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v0",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v3",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=brick,stage=1,var=4": {
       "model": "the_oldest_house:block/good_night_out/brick_0_v4",
       "y": 90
@@ -12228,18 +13098,52 @@
       "model": "the_oldest_house:block/good_night_out/brick_0_v0",
       "y": 90
     },
-    "facing=east,kind=brick,stage=2,var=1": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v1",
-      "y": 90
-    },
-    "facing=east,kind=brick,stage=2,var=2": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v2",
-      "y": 90
-    },
-    "facing=east,kind=brick,stage=2,var=3": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v3",
-      "y": 90
-    },
+    "facing=east,kind=brick,stage=2,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=brick,stage=2,var=2": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=brick,stage=2,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v0",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v3",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=brick,stage=2,var=4": {
       "model": "the_oldest_house:block/good_night_out/brick_0_v4",
       "y": 90
@@ -12292,18 +13196,52 @@
       "model": "the_oldest_house:block/good_night_out/brick_0_v0",
       "y": 90
     },
-    "facing=east,kind=brick,stage=3,var=1": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v1",
-      "y": 90
-    },
-    "facing=east,kind=brick,stage=3,var=2": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v2",
-      "y": 90
-    },
-    "facing=east,kind=brick,stage=3,var=3": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v3",
-      "y": 90
-    },
+    "facing=east,kind=brick,stage=3,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=brick,stage=3,var=2": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=brick,stage=3,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v0",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v3",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=brick,stage=3,var=4": {
       "model": "the_oldest_house:block/good_night_out/brick_0_v4",
       "y": 90
@@ -12608,34 +13546,116 @@
       "model": "the_oldest_house:block/good_night_out/outwall_0_v15",
       "y": 90
     },
-    "facing=east,kind=yard,stage=0,var=0": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v0",
-      "y": 90
-    },
-    "facing=east,kind=yard,stage=0,var=1": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v1",
-      "y": 90
-    },
+    "facing=east,kind=yard,stage=0,var=0": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=yard,stage=0,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v1",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=yard,stage=0,var=2": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v2",
       "y": 90
     },
-    "facing=east,kind=yard,stage=0,var=3": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v3",
-      "y": 90
-    },
+    "facing=east,kind=yard,stage=0,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v3",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=yard,stage=0,var=4": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v4",
       "y": 90
     },
-    "facing=east,kind=yard,stage=0,var=5": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v5",
-      "y": 90
-    },
-    "facing=east,kind=yard,stage=0,var=6": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v6",
-      "y": 90
-    },
+    "facing=east,kind=yard,stage=0,var=5": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "y": 90,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=yard,stage=0,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v4",
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v6",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=yard,stage=0,var=7": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v7",
       "y": 90
@@ -12672,34 +13692,116 @@
       "model": "the_oldest_house:block/good_night_out/yard_0_v15",
       "y": 90
     },
-    "facing=east,kind=yard,stage=1,var=0": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v0",
-      "y": 90
-    },
-    "facing=east,kind=yard,stage=1,var=1": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v1",
-      "y": 90
-    },
+    "facing=east,kind=yard,stage=1,var=0": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=yard,stage=1,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v1",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=yard,stage=1,var=2": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v2",
       "y": 90
     },
-    "facing=east,kind=yard,stage=1,var=3": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v3",
-      "y": 90
-    },
+    "facing=east,kind=yard,stage=1,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v3",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=yard,stage=1,var=4": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v4",
       "y": 90
     },
-    "facing=east,kind=yard,stage=1,var=5": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v5",
-      "y": 90
-    },
-    "facing=east,kind=yard,stage=1,var=6": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v6",
-      "y": 90
-    },
+    "facing=east,kind=yard,stage=1,var=5": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "y": 90,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=yard,stage=1,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v4",
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v6",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=yard,stage=1,var=7": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v7",
       "y": 90
@@ -12736,34 +13838,116 @@
       "model": "the_oldest_house:block/good_night_out/yard_0_v15",
       "y": 90
     },
-    "facing=east,kind=yard,stage=2,var=0": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v0",
-      "y": 90
-    },
-    "facing=east,kind=yard,stage=2,var=1": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v1",
-      "y": 90
-    },
+    "facing=east,kind=yard,stage=2,var=0": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=yard,stage=2,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v1",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=yard,stage=2,var=2": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v2",
       "y": 90
     },
-    "facing=east,kind=yard,stage=2,var=3": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v3",
-      "y": 90
-    },
+    "facing=east,kind=yard,stage=2,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v3",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=yard,stage=2,var=4": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v4",
       "y": 90
     },
-    "facing=east,kind=yard,stage=2,var=5": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v5",
-      "y": 90
-    },
-    "facing=east,kind=yard,stage=2,var=6": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v6",
-      "y": 90
-    },
+    "facing=east,kind=yard,stage=2,var=5": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "y": 90,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=yard,stage=2,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v4",
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v6",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=yard,stage=2,var=7": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v7",
       "y": 90
@@ -12800,34 +13984,116 @@
       "model": "the_oldest_house:block/good_night_out/yard_0_v15",
       "y": 90
     },
-    "facing=east,kind=yard,stage=3,var=0": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v0",
-      "y": 90
-    },
-    "facing=east,kind=yard,stage=3,var=1": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v1",
-      "y": 90
-    },
+    "facing=east,kind=yard,stage=3,var=0": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=yard,stage=3,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v1",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=yard,stage=3,var=2": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v2",
       "y": 90
     },
-    "facing=east,kind=yard,stage=3,var=3": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v3",
-      "y": 90
-    },
+    "facing=east,kind=yard,stage=3,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v3",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=yard,stage=3,var=4": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v4",
       "y": 90
     },
-    "facing=east,kind=yard,stage=3,var=5": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v5",
-      "y": 90
-    },
-    "facing=east,kind=yard,stage=3,var=6": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v6",
-      "y": 90
-    },
+    "facing=east,kind=yard,stage=3,var=5": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "y": 90,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=yard,stage=3,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v4",
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v6",
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "facing=east,kind=yard,stage=3,var=7": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v7",
       "y": 90
@@ -13145,43 +14411,43 @@
       "y": 90
     },
     "facing=east,kind=kitchen,stage=0,var=6": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=0,var=7": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=0,var=8": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=0,var=9": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=0,var=10": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=0,var=11": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=0,var=12": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=0,var=13": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=0,var=14": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=0,var=15": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=1,var=0": {
@@ -13209,43 +14475,43 @@
       "y": 90
     },
     "facing=east,kind=kitchen,stage=1,var=6": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=1,var=7": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=1,var=8": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=1,var=9": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=1,var=10": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=1,var=11": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=1,var=12": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=1,var=13": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=1,var=14": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=1,var=15": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=2,var=0": {
@@ -13273,43 +14539,43 @@
       "y": 90
     },
     "facing=east,kind=kitchen,stage=2,var=6": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=2,var=7": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=2,var=8": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=2,var=9": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=2,var=10": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=2,var=11": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=2,var=12": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=2,var=13": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=2,var=14": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=2,var=15": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=3,var=0": {
@@ -13337,43 +14603,43 @@
       "y": 90
     },
     "facing=east,kind=kitchen,stage=3,var=6": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=3,var=7": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=3,var=8": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=3,var=9": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=3,var=10": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=3,var=11": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=3,var=12": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=3,var=13": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=3,var=14": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=kitchen,stage=3,var=15": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 90
     },
     "facing=east,kind=door,stage=0,var=0": {
@@ -14680,14 +15946,30 @@
       "model": "the_oldest_house:block/good_night_out/panel_0_v1",
       "y": 180
     },
-    "facing=south,kind=panel,stage=0,var=6": {
-      "model": "the_oldest_house:block/good_night_out/panel_0_v2_p1",
-      "y": 180
-    },
-    "facing=south,kind=panel,stage=0,var=7": {
-      "model": "the_oldest_house:block/good_night_out/panel_0_v3_p1",
-      "y": 180
-    },
+    "facing=south,kind=panel,stage=0,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v2",
+        "y": 180,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v2_p1",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=panel,stage=0,var=7": [
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v3",
+        "y": 180,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v3_p1",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=panel,stage=0,var=8": {
       "model": "the_oldest_house:block/good_night_out/panel_0_v0",
       "y": 180
@@ -14696,14 +15978,30 @@
       "model": "the_oldest_house:block/good_night_out/panel_0_v1",
       "y": 180
     },
-    "facing=south,kind=panel,stage=0,var=10": {
-      "model": "the_oldest_house:block/good_night_out/panel_0_v2_p2",
-      "y": 180
-    },
-    "facing=south,kind=panel,stage=0,var=11": {
-      "model": "the_oldest_house:block/good_night_out/panel_0_v3_p2",
-      "y": 180
-    },
+    "facing=south,kind=panel,stage=0,var=10": [
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v2",
+        "y": 180,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v2_p2",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=panel,stage=0,var=11": [
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v3",
+        "y": 180,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v3_p2",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=panel,stage=0,var=12": {
       "model": "the_oldest_house:block/good_night_out/panel_0_v0",
       "y": 180
@@ -14712,14 +16010,30 @@
       "model": "the_oldest_house:block/good_night_out/panel_0_v1",
       "y": 180
     },
-    "facing=south,kind=panel,stage=0,var=14": {
-      "model": "the_oldest_house:block/good_night_out/panel_0_v2_p3",
-      "y": 180
-    },
-    "facing=south,kind=panel,stage=0,var=15": {
-      "model": "the_oldest_house:block/good_night_out/panel_0_v3_p3",
-      "y": 180
-    },
+    "facing=south,kind=panel,stage=0,var=14": [
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v2",
+        "y": 180,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v2_p3",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=panel,stage=0,var=15": [
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v3",
+        "y": 180,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v3_p3",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=panel,stage=1,var=0": {
       "model": "the_oldest_house:block/good_night_out/panel_1_v0",
       "y": 180
@@ -14936,14 +16250,30 @@
       "model": "the_oldest_house:block/good_night_out/partition_0_v1",
       "y": 180
     },
-    "facing=south,kind=partition,stage=0,var=6": {
-      "model": "the_oldest_house:block/good_night_out/partition_0_v2_p1",
-      "y": 180
-    },
-    "facing=south,kind=partition,stage=0,var=7": {
-      "model": "the_oldest_house:block/good_night_out/partition_0_v3_p1",
-      "y": 180
-    },
+    "facing=south,kind=partition,stage=0,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v2",
+        "y": 180,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v2_p1",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=partition,stage=0,var=7": [
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v3",
+        "y": 180,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v3_p1",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=partition,stage=0,var=8": {
       "model": "the_oldest_house:block/good_night_out/partition_0_v0",
       "y": 180
@@ -14952,14 +16282,30 @@
       "model": "the_oldest_house:block/good_night_out/partition_0_v1",
       "y": 180
     },
-    "facing=south,kind=partition,stage=0,var=10": {
-      "model": "the_oldest_house:block/good_night_out/partition_0_v2_p2",
-      "y": 180
-    },
-    "facing=south,kind=partition,stage=0,var=11": {
-      "model": "the_oldest_house:block/good_night_out/partition_0_v3_p2",
-      "y": 180
-    },
+    "facing=south,kind=partition,stage=0,var=10": [
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v2",
+        "y": 180,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v2_p2",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=partition,stage=0,var=11": [
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v3",
+        "y": 180,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v3_p2",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=partition,stage=0,var=12": {
       "model": "the_oldest_house:block/good_night_out/partition_0_v0",
       "y": 180
@@ -14968,14 +16314,30 @@
       "model": "the_oldest_house:block/good_night_out/partition_0_v1",
       "y": 180
     },
-    "facing=south,kind=partition,stage=0,var=14": {
-      "model": "the_oldest_house:block/good_night_out/partition_0_v2_p3",
-      "y": 180
-    },
-    "facing=south,kind=partition,stage=0,var=15": {
-      "model": "the_oldest_house:block/good_night_out/partition_0_v3_p3",
-      "y": 180
-    },
+    "facing=south,kind=partition,stage=0,var=14": [
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v2",
+        "y": 180,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v2_p3",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=partition,stage=0,var=15": [
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v3",
+        "y": 180,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v3_p3",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=partition,stage=1,var=0": {
       "model": "the_oldest_house:block/good_night_out/partition_1_v0",
       "y": 180
@@ -15448,14 +16810,30 @@
       "model": "the_oldest_house:block/good_night_out/wall_0_v1",
       "y": 180
     },
-    "facing=south,kind=wall,stage=0,var=6": {
-      "model": "the_oldest_house:block/good_night_out/wall_0_v2_p1",
-      "y": 180
-    },
-    "facing=south,kind=wall,stage=0,var=7": {
-      "model": "the_oldest_house:block/good_night_out/wall_0_v3_p1",
-      "y": 180
-    },
+    "facing=south,kind=wall,stage=0,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v2",
+        "y": 180,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v2_p1",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=wall,stage=0,var=7": [
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v3",
+        "y": 180,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v3_p1",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=wall,stage=0,var=8": {
       "model": "the_oldest_house:block/good_night_out/wall_0_v0",
       "y": 180
@@ -15464,14 +16842,30 @@
       "model": "the_oldest_house:block/good_night_out/wall_0_v1",
       "y": 180
     },
-    "facing=south,kind=wall,stage=0,var=10": {
-      "model": "the_oldest_house:block/good_night_out/wall_0_v2_p2",
-      "y": 180
-    },
-    "facing=south,kind=wall,stage=0,var=11": {
-      "model": "the_oldest_house:block/good_night_out/wall_0_v3_p2",
-      "y": 180
-    },
+    "facing=south,kind=wall,stage=0,var=10": [
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v2",
+        "y": 180,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v2_p2",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=wall,stage=0,var=11": [
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v3",
+        "y": 180,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v3_p2",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=wall,stage=0,var=12": {
       "model": "the_oldest_house:block/good_night_out/wall_0_v0",
       "y": 180
@@ -15480,14 +16874,30 @@
       "model": "the_oldest_house:block/good_night_out/wall_0_v1",
       "y": 180
     },
-    "facing=south,kind=wall,stage=0,var=14": {
-      "model": "the_oldest_house:block/good_night_out/wall_0_v2_p3",
-      "y": 180
-    },
-    "facing=south,kind=wall,stage=0,var=15": {
-      "model": "the_oldest_house:block/good_night_out/wall_0_v3_p3",
-      "y": 180
-    },
+    "facing=south,kind=wall,stage=0,var=14": [
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v2",
+        "y": 180,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v2_p3",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=wall,stage=0,var=15": [
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v3",
+        "y": 180,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v3_p3",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=wall,stage=1,var=0": {
       "model": "the_oldest_house:block/good_night_out/wall_1_v0",
       "y": 180
@@ -15688,10 +17098,23 @@
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1",
       "y": 180
     },
-    "facing=south,kind=stage_edge,stage=0,var=2": {
-      "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2",
-      "y": 180
-    },
+    "facing=south,kind=stage_edge,stage=0,var=2": [
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v0",
+        "y": 180,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1",
+        "y": 180,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=stage_edge,stage=0,var=3": {
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v3",
       "y": 180
@@ -15704,10 +17127,23 @@
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1",
       "y": 180
     },
-    "facing=south,kind=stage_edge,stage=0,var=6": {
-      "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2",
-      "y": 180
-    },
+    "facing=south,kind=stage_edge,stage=0,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v0",
+        "y": 180,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1",
+        "y": 180,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=stage_edge,stage=0,var=7": {
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v3",
       "y": 180
@@ -15720,10 +17156,23 @@
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1",
       "y": 180
     },
-    "facing=south,kind=stage_edge,stage=0,var=10": {
-      "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2",
-      "y": 180
-    },
+    "facing=south,kind=stage_edge,stage=0,var=10": [
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v0",
+        "y": 180,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1",
+        "y": 180,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=stage_edge,stage=0,var=11": {
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v3",
       "y": 180
@@ -15736,10 +17185,23 @@
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1",
       "y": 180
     },
-    "facing=south,kind=stage_edge,stage=0,var=14": {
-      "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2",
-      "y": 180
-    },
+    "facing=south,kind=stage_edge,stage=0,var=14": [
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v0",
+        "y": 180,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1",
+        "y": 180,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=stage_edge,stage=0,var=15": {
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v3",
       "y": 180
@@ -20036,18 +21498,52 @@
       "model": "the_oldest_house:block/good_night_out/brick_0_v0",
       "y": 180
     },
-    "facing=south,kind=brick,stage=0,var=1": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v1",
-      "y": 180
-    },
-    "facing=south,kind=brick,stage=0,var=2": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v2",
-      "y": 180
-    },
-    "facing=south,kind=brick,stage=0,var=3": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v3",
-      "y": 180
-    },
+    "facing=south,kind=brick,stage=0,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "y": 180,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=brick,stage=0,var=2": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "y": 180,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=brick,stage=0,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v0",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v3",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=brick,stage=0,var=4": {
       "model": "the_oldest_house:block/good_night_out/brick_0_v4",
       "y": 180
@@ -20100,18 +21596,52 @@
       "model": "the_oldest_house:block/good_night_out/brick_0_v0",
       "y": 180
     },
-    "facing=south,kind=brick,stage=1,var=1": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v1",
-      "y": 180
-    },
-    "facing=south,kind=brick,stage=1,var=2": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v2",
-      "y": 180
-    },
-    "facing=south,kind=brick,stage=1,var=3": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v3",
-      "y": 180
-    },
+    "facing=south,kind=brick,stage=1,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "y": 180,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=brick,stage=1,var=2": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "y": 180,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=brick,stage=1,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v0",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v3",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=brick,stage=1,var=4": {
       "model": "the_oldest_house:block/good_night_out/brick_0_v4",
       "y": 180
@@ -20164,18 +21694,52 @@
       "model": "the_oldest_house:block/good_night_out/brick_0_v0",
       "y": 180
     },
-    "facing=south,kind=brick,stage=2,var=1": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v1",
-      "y": 180
-    },
-    "facing=south,kind=brick,stage=2,var=2": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v2",
-      "y": 180
-    },
-    "facing=south,kind=brick,stage=2,var=3": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v3",
-      "y": 180
-    },
+    "facing=south,kind=brick,stage=2,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "y": 180,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=brick,stage=2,var=2": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "y": 180,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=brick,stage=2,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v0",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v3",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=brick,stage=2,var=4": {
       "model": "the_oldest_house:block/good_night_out/brick_0_v4",
       "y": 180
@@ -20228,18 +21792,52 @@
       "model": "the_oldest_house:block/good_night_out/brick_0_v0",
       "y": 180
     },
-    "facing=south,kind=brick,stage=3,var=1": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v1",
-      "y": 180
-    },
-    "facing=south,kind=brick,stage=3,var=2": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v2",
-      "y": 180
-    },
-    "facing=south,kind=brick,stage=3,var=3": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v3",
-      "y": 180
-    },
+    "facing=south,kind=brick,stage=3,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "y": 180,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=brick,stage=3,var=2": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "y": 180,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=brick,stage=3,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v0",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v3",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=brick,stage=3,var=4": {
       "model": "the_oldest_house:block/good_night_out/brick_0_v4",
       "y": 180
@@ -20544,34 +22142,116 @@
       "model": "the_oldest_house:block/good_night_out/outwall_0_v15",
       "y": 180
     },
-    "facing=south,kind=yard,stage=0,var=0": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v0",
-      "y": 180
-    },
-    "facing=south,kind=yard,stage=0,var=1": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v1",
-      "y": 180
-    },
+    "facing=south,kind=yard,stage=0,var=0": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=yard,stage=0,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v1",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=yard,stage=0,var=2": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v2",
       "y": 180
     },
-    "facing=south,kind=yard,stage=0,var=3": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v3",
-      "y": 180
-    },
+    "facing=south,kind=yard,stage=0,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v3",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=yard,stage=0,var=4": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v4",
       "y": 180
     },
-    "facing=south,kind=yard,stage=0,var=5": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v5",
-      "y": 180
-    },
-    "facing=south,kind=yard,stage=0,var=6": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v6",
-      "y": 180
-    },
+    "facing=south,kind=yard,stage=0,var=5": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "y": 180,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=yard,stage=0,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v4",
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v6",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=yard,stage=0,var=7": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v7",
       "y": 180
@@ -20608,34 +22288,116 @@
       "model": "the_oldest_house:block/good_night_out/yard_0_v15",
       "y": 180
     },
-    "facing=south,kind=yard,stage=1,var=0": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v0",
-      "y": 180
-    },
-    "facing=south,kind=yard,stage=1,var=1": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v1",
-      "y": 180
-    },
+    "facing=south,kind=yard,stage=1,var=0": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=yard,stage=1,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v1",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=yard,stage=1,var=2": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v2",
       "y": 180
     },
-    "facing=south,kind=yard,stage=1,var=3": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v3",
-      "y": 180
-    },
+    "facing=south,kind=yard,stage=1,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v3",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=yard,stage=1,var=4": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v4",
       "y": 180
     },
-    "facing=south,kind=yard,stage=1,var=5": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v5",
-      "y": 180
-    },
-    "facing=south,kind=yard,stage=1,var=6": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v6",
-      "y": 180
-    },
+    "facing=south,kind=yard,stage=1,var=5": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "y": 180,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=yard,stage=1,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v4",
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v6",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=yard,stage=1,var=7": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v7",
       "y": 180
@@ -20672,34 +22434,116 @@
       "model": "the_oldest_house:block/good_night_out/yard_0_v15",
       "y": 180
     },
-    "facing=south,kind=yard,stage=2,var=0": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v0",
-      "y": 180
-    },
-    "facing=south,kind=yard,stage=2,var=1": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v1",
-      "y": 180
-    },
+    "facing=south,kind=yard,stage=2,var=0": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=yard,stage=2,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v1",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=yard,stage=2,var=2": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v2",
       "y": 180
     },
-    "facing=south,kind=yard,stage=2,var=3": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v3",
-      "y": 180
-    },
+    "facing=south,kind=yard,stage=2,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v3",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=yard,stage=2,var=4": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v4",
       "y": 180
     },
-    "facing=south,kind=yard,stage=2,var=5": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v5",
-      "y": 180
-    },
-    "facing=south,kind=yard,stage=2,var=6": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v6",
-      "y": 180
-    },
+    "facing=south,kind=yard,stage=2,var=5": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "y": 180,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=yard,stage=2,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v4",
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v6",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=yard,stage=2,var=7": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v7",
       "y": 180
@@ -20736,34 +22580,116 @@
       "model": "the_oldest_house:block/good_night_out/yard_0_v15",
       "y": 180
     },
-    "facing=south,kind=yard,stage=3,var=0": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v0",
-      "y": 180
-    },
-    "facing=south,kind=yard,stage=3,var=1": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v1",
-      "y": 180
-    },
+    "facing=south,kind=yard,stage=3,var=0": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=yard,stage=3,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v1",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=yard,stage=3,var=2": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v2",
       "y": 180
     },
-    "facing=south,kind=yard,stage=3,var=3": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v3",
-      "y": 180
-    },
+    "facing=south,kind=yard,stage=3,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v3",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=yard,stage=3,var=4": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v4",
       "y": 180
     },
-    "facing=south,kind=yard,stage=3,var=5": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v5",
-      "y": 180
-    },
-    "facing=south,kind=yard,stage=3,var=6": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v6",
-      "y": 180
-    },
+    "facing=south,kind=yard,stage=3,var=5": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "y": 180,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=yard,stage=3,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v4",
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v6",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "facing=south,kind=yard,stage=3,var=7": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v7",
       "y": 180
@@ -21081,43 +23007,43 @@
       "y": 180
     },
     "facing=south,kind=kitchen,stage=0,var=6": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=0,var=7": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=0,var=8": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=0,var=9": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=0,var=10": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=0,var=11": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=0,var=12": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=0,var=13": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=0,var=14": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=0,var=15": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=1,var=0": {
@@ -21145,43 +23071,43 @@
       "y": 180
     },
     "facing=south,kind=kitchen,stage=1,var=6": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=1,var=7": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=1,var=8": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=1,var=9": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=1,var=10": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=1,var=11": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=1,var=12": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=1,var=13": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=1,var=14": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=1,var=15": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=2,var=0": {
@@ -21209,43 +23135,43 @@
       "y": 180
     },
     "facing=south,kind=kitchen,stage=2,var=6": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=2,var=7": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=2,var=8": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=2,var=9": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=2,var=10": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=2,var=11": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=2,var=12": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=2,var=13": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=2,var=14": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=2,var=15": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=3,var=0": {
@@ -21273,43 +23199,43 @@
       "y": 180
     },
     "facing=south,kind=kitchen,stage=3,var=6": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=3,var=7": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=3,var=8": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=3,var=9": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=3,var=10": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=3,var=11": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=3,var=12": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=3,var=13": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=3,var=14": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=kitchen,stage=3,var=15": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 180
     },
     "facing=south,kind=door,stage=0,var=0": {
@@ -22616,14 +24542,30 @@
       "model": "the_oldest_house:block/good_night_out/panel_0_v1",
       "y": 270
     },
-    "facing=west,kind=panel,stage=0,var=6": {
-      "model": "the_oldest_house:block/good_night_out/panel_0_v2_p1",
-      "y": 270
-    },
-    "facing=west,kind=panel,stage=0,var=7": {
-      "model": "the_oldest_house:block/good_night_out/panel_0_v3_p1",
-      "y": 270
-    },
+    "facing=west,kind=panel,stage=0,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v2",
+        "y": 270,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v2_p1",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=panel,stage=0,var=7": [
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v3",
+        "y": 270,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v3_p1",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=panel,stage=0,var=8": {
       "model": "the_oldest_house:block/good_night_out/panel_0_v0",
       "y": 270
@@ -22632,14 +24574,30 @@
       "model": "the_oldest_house:block/good_night_out/panel_0_v1",
       "y": 270
     },
-    "facing=west,kind=panel,stage=0,var=10": {
-      "model": "the_oldest_house:block/good_night_out/panel_0_v2_p2",
-      "y": 270
-    },
-    "facing=west,kind=panel,stage=0,var=11": {
-      "model": "the_oldest_house:block/good_night_out/panel_0_v3_p2",
-      "y": 270
-    },
+    "facing=west,kind=panel,stage=0,var=10": [
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v2",
+        "y": 270,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v2_p2",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=panel,stage=0,var=11": [
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v3",
+        "y": 270,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v3_p2",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=panel,stage=0,var=12": {
       "model": "the_oldest_house:block/good_night_out/panel_0_v0",
       "y": 270
@@ -22648,14 +24606,30 @@
       "model": "the_oldest_house:block/good_night_out/panel_0_v1",
       "y": 270
     },
-    "facing=west,kind=panel,stage=0,var=14": {
-      "model": "the_oldest_house:block/good_night_out/panel_0_v2_p3",
-      "y": 270
-    },
-    "facing=west,kind=panel,stage=0,var=15": {
-      "model": "the_oldest_house:block/good_night_out/panel_0_v3_p3",
-      "y": 270
-    },
+    "facing=west,kind=panel,stage=0,var=14": [
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v2",
+        "y": 270,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v2_p3",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=panel,stage=0,var=15": [
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v3",
+        "y": 270,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/panel_0_v3_p3",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=panel,stage=1,var=0": {
       "model": "the_oldest_house:block/good_night_out/panel_1_v0",
       "y": 270
@@ -22872,14 +24846,30 @@
       "model": "the_oldest_house:block/good_night_out/partition_0_v1",
       "y": 270
     },
-    "facing=west,kind=partition,stage=0,var=6": {
-      "model": "the_oldest_house:block/good_night_out/partition_0_v2_p1",
-      "y": 270
-    },
-    "facing=west,kind=partition,stage=0,var=7": {
-      "model": "the_oldest_house:block/good_night_out/partition_0_v3_p1",
-      "y": 270
-    },
+    "facing=west,kind=partition,stage=0,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v2",
+        "y": 270,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v2_p1",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=partition,stage=0,var=7": [
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v3",
+        "y": 270,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v3_p1",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=partition,stage=0,var=8": {
       "model": "the_oldest_house:block/good_night_out/partition_0_v0",
       "y": 270
@@ -22888,14 +24878,30 @@
       "model": "the_oldest_house:block/good_night_out/partition_0_v1",
       "y": 270
     },
-    "facing=west,kind=partition,stage=0,var=10": {
-      "model": "the_oldest_house:block/good_night_out/partition_0_v2_p2",
-      "y": 270
-    },
-    "facing=west,kind=partition,stage=0,var=11": {
-      "model": "the_oldest_house:block/good_night_out/partition_0_v3_p2",
-      "y": 270
-    },
+    "facing=west,kind=partition,stage=0,var=10": [
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v2",
+        "y": 270,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v2_p2",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=partition,stage=0,var=11": [
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v3",
+        "y": 270,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v3_p2",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=partition,stage=0,var=12": {
       "model": "the_oldest_house:block/good_night_out/partition_0_v0",
       "y": 270
@@ -22904,14 +24910,30 @@
       "model": "the_oldest_house:block/good_night_out/partition_0_v1",
       "y": 270
     },
-    "facing=west,kind=partition,stage=0,var=14": {
-      "model": "the_oldest_house:block/good_night_out/partition_0_v2_p3",
-      "y": 270
-    },
-    "facing=west,kind=partition,stage=0,var=15": {
-      "model": "the_oldest_house:block/good_night_out/partition_0_v3_p3",
-      "y": 270
-    },
+    "facing=west,kind=partition,stage=0,var=14": [
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v2",
+        "y": 270,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v2_p3",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=partition,stage=0,var=15": [
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v3",
+        "y": 270,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/partition_0_v3_p3",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=partition,stage=1,var=0": {
       "model": "the_oldest_house:block/good_night_out/partition_1_v0",
       "y": 270
@@ -23384,14 +25406,30 @@
       "model": "the_oldest_house:block/good_night_out/wall_0_v1",
       "y": 270
     },
-    "facing=west,kind=wall,stage=0,var=6": {
-      "model": "the_oldest_house:block/good_night_out/wall_0_v2_p1",
-      "y": 270
-    },
-    "facing=west,kind=wall,stage=0,var=7": {
-      "model": "the_oldest_house:block/good_night_out/wall_0_v3_p1",
-      "y": 270
-    },
+    "facing=west,kind=wall,stage=0,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v2",
+        "y": 270,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v2_p1",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=wall,stage=0,var=7": [
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v3",
+        "y": 270,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v3_p1",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=wall,stage=0,var=8": {
       "model": "the_oldest_house:block/good_night_out/wall_0_v0",
       "y": 270
@@ -23400,14 +25438,30 @@
       "model": "the_oldest_house:block/good_night_out/wall_0_v1",
       "y": 270
     },
-    "facing=west,kind=wall,stage=0,var=10": {
-      "model": "the_oldest_house:block/good_night_out/wall_0_v2_p2",
-      "y": 270
-    },
-    "facing=west,kind=wall,stage=0,var=11": {
-      "model": "the_oldest_house:block/good_night_out/wall_0_v3_p2",
-      "y": 270
-    },
+    "facing=west,kind=wall,stage=0,var=10": [
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v2",
+        "y": 270,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v2_p2",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=wall,stage=0,var=11": [
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v3",
+        "y": 270,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v3_p2",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=wall,stage=0,var=12": {
       "model": "the_oldest_house:block/good_night_out/wall_0_v0",
       "y": 270
@@ -23416,14 +25470,30 @@
       "model": "the_oldest_house:block/good_night_out/wall_0_v1",
       "y": 270
     },
-    "facing=west,kind=wall,stage=0,var=14": {
-      "model": "the_oldest_house:block/good_night_out/wall_0_v2_p3",
-      "y": 270
-    },
-    "facing=west,kind=wall,stage=0,var=15": {
-      "model": "the_oldest_house:block/good_night_out/wall_0_v3_p3",
-      "y": 270
-    },
+    "facing=west,kind=wall,stage=0,var=14": [
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v2",
+        "y": 270,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v2_p3",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=wall,stage=0,var=15": [
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v3",
+        "y": 270,
+        "weight": 13
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/wall_0_v3_p3",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=wall,stage=1,var=0": {
       "model": "the_oldest_house:block/good_night_out/wall_1_v0",
       "y": 270
@@ -23624,10 +25694,23 @@
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1",
       "y": 270
     },
-    "facing=west,kind=stage_edge,stage=0,var=2": {
-      "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2",
-      "y": 270
-    },
+    "facing=west,kind=stage_edge,stage=0,var=2": [
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v0",
+        "y": 270,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1",
+        "y": 270,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=stage_edge,stage=0,var=3": {
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v3",
       "y": 270
@@ -23640,10 +25723,23 @@
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1",
       "y": 270
     },
-    "facing=west,kind=stage_edge,stage=0,var=6": {
-      "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2",
-      "y": 270
-    },
+    "facing=west,kind=stage_edge,stage=0,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v0",
+        "y": 270,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1",
+        "y": 270,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=stage_edge,stage=0,var=7": {
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v3",
       "y": 270
@@ -23656,10 +25752,23 @@
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1",
       "y": 270
     },
-    "facing=west,kind=stage_edge,stage=0,var=10": {
-      "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2",
-      "y": 270
-    },
+    "facing=west,kind=stage_edge,stage=0,var=10": [
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v0",
+        "y": 270,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1",
+        "y": 270,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=stage_edge,stage=0,var=11": {
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v3",
       "y": 270
@@ -23672,10 +25781,23 @@
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1",
       "y": 270
     },
-    "facing=west,kind=stage_edge,stage=0,var=14": {
-      "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2",
-      "y": 270
-    },
+    "facing=west,kind=stage_edge,stage=0,var=14": [
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v0",
+        "y": 270,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v1",
+        "y": 270,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/stage_edge_0_v2",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=stage_edge,stage=0,var=15": {
       "model": "the_oldest_house:block/good_night_out/stage_edge_0_v3",
       "y": 270
@@ -27972,18 +30094,52 @@
       "model": "the_oldest_house:block/good_night_out/brick_0_v0",
       "y": 270
     },
-    "facing=west,kind=brick,stage=0,var=1": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v1",
-      "y": 270
-    },
-    "facing=west,kind=brick,stage=0,var=2": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v2",
-      "y": 270
-    },
-    "facing=west,kind=brick,stage=0,var=3": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v3",
-      "y": 270
-    },
+    "facing=west,kind=brick,stage=0,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "y": 270,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=brick,stage=0,var=2": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "y": 270,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=brick,stage=0,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v0",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v3",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=brick,stage=0,var=4": {
       "model": "the_oldest_house:block/good_night_out/brick_0_v4",
       "y": 270
@@ -28036,18 +30192,52 @@
       "model": "the_oldest_house:block/good_night_out/brick_0_v0",
       "y": 270
     },
-    "facing=west,kind=brick,stage=1,var=1": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v1",
-      "y": 270
-    },
-    "facing=west,kind=brick,stage=1,var=2": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v2",
-      "y": 270
-    },
-    "facing=west,kind=brick,stage=1,var=3": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v3",
-      "y": 270
-    },
+    "facing=west,kind=brick,stage=1,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "y": 270,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=brick,stage=1,var=2": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "y": 270,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=brick,stage=1,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v0",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v3",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=brick,stage=1,var=4": {
       "model": "the_oldest_house:block/good_night_out/brick_0_v4",
       "y": 270
@@ -28100,18 +30290,52 @@
       "model": "the_oldest_house:block/good_night_out/brick_0_v0",
       "y": 270
     },
-    "facing=west,kind=brick,stage=2,var=1": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v1",
-      "y": 270
-    },
-    "facing=west,kind=brick,stage=2,var=2": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v2",
-      "y": 270
-    },
-    "facing=west,kind=brick,stage=2,var=3": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v3",
-      "y": 270
-    },
+    "facing=west,kind=brick,stage=2,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "y": 270,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=brick,stage=2,var=2": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "y": 270,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=brick,stage=2,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v0",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v3",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=brick,stage=2,var=4": {
       "model": "the_oldest_house:block/good_night_out/brick_0_v4",
       "y": 270
@@ -28164,18 +30388,52 @@
       "model": "the_oldest_house:block/good_night_out/brick_0_v0",
       "y": 270
     },
-    "facing=west,kind=brick,stage=3,var=1": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v1",
-      "y": 270
-    },
-    "facing=west,kind=brick,stage=3,var=2": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v2",
-      "y": 270
-    },
-    "facing=west,kind=brick,stage=3,var=3": {
-      "model": "the_oldest_house:block/good_night_out/brick_0_v3",
-      "y": 270
-    },
+    "facing=west,kind=brick,stage=3,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "y": 270,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=brick,stage=3,var=2": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "y": 270,
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=brick,stage=3,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v0",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v1_plain",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v2_plain",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/brick_0_v3",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=brick,stage=3,var=4": {
       "model": "the_oldest_house:block/good_night_out/brick_0_v4",
       "y": 270
@@ -28480,34 +30738,116 @@
       "model": "the_oldest_house:block/good_night_out/outwall_0_v15",
       "y": 270
     },
-    "facing=west,kind=yard,stage=0,var=0": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v0",
-      "y": 270
-    },
-    "facing=west,kind=yard,stage=0,var=1": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v1",
-      "y": 270
-    },
+    "facing=west,kind=yard,stage=0,var=0": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=yard,stage=0,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v1",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=yard,stage=0,var=2": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v2",
       "y": 270
     },
-    "facing=west,kind=yard,stage=0,var=3": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v3",
-      "y": 270
-    },
+    "facing=west,kind=yard,stage=0,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v3",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=yard,stage=0,var=4": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v4",
       "y": 270
     },
-    "facing=west,kind=yard,stage=0,var=5": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v5",
-      "y": 270
-    },
-    "facing=west,kind=yard,stage=0,var=6": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v6",
-      "y": 270
-    },
+    "facing=west,kind=yard,stage=0,var=5": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "y": 270,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=yard,stage=0,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v4",
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v6",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=yard,stage=0,var=7": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v7",
       "y": 270
@@ -28544,34 +30884,116 @@
       "model": "the_oldest_house:block/good_night_out/yard_0_v15",
       "y": 270
     },
-    "facing=west,kind=yard,stage=1,var=0": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v0",
-      "y": 270
-    },
-    "facing=west,kind=yard,stage=1,var=1": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v1",
-      "y": 270
-    },
+    "facing=west,kind=yard,stage=1,var=0": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=yard,stage=1,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v1",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=yard,stage=1,var=2": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v2",
       "y": 270
     },
-    "facing=west,kind=yard,stage=1,var=3": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v3",
-      "y": 270
-    },
+    "facing=west,kind=yard,stage=1,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v3",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=yard,stage=1,var=4": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v4",
       "y": 270
     },
-    "facing=west,kind=yard,stage=1,var=5": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v5",
-      "y": 270
-    },
-    "facing=west,kind=yard,stage=1,var=6": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v6",
-      "y": 270
-    },
+    "facing=west,kind=yard,stage=1,var=5": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "y": 270,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=yard,stage=1,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v4",
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v6",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=yard,stage=1,var=7": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v7",
       "y": 270
@@ -28608,34 +31030,116 @@
       "model": "the_oldest_house:block/good_night_out/yard_0_v15",
       "y": 270
     },
-    "facing=west,kind=yard,stage=2,var=0": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v0",
-      "y": 270
-    },
-    "facing=west,kind=yard,stage=2,var=1": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v1",
-      "y": 270
-    },
+    "facing=west,kind=yard,stage=2,var=0": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=yard,stage=2,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v1",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=yard,stage=2,var=2": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v2",
       "y": 270
     },
-    "facing=west,kind=yard,stage=2,var=3": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v3",
-      "y": 270
-    },
+    "facing=west,kind=yard,stage=2,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v3",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=yard,stage=2,var=4": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v4",
       "y": 270
     },
-    "facing=west,kind=yard,stage=2,var=5": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v5",
-      "y": 270
-    },
-    "facing=west,kind=yard,stage=2,var=6": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v6",
-      "y": 270
-    },
+    "facing=west,kind=yard,stage=2,var=5": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "y": 270,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=yard,stage=2,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v4",
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v6",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=yard,stage=2,var=7": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v7",
       "y": 270
@@ -28672,34 +31176,116 @@
       "model": "the_oldest_house:block/good_night_out/yard_0_v15",
       "y": 270
     },
-    "facing=west,kind=yard,stage=3,var=0": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v0",
-      "y": 270
-    },
-    "facing=west,kind=yard,stage=3,var=1": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v1",
-      "y": 270
-    },
+    "facing=west,kind=yard,stage=3,var=0": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=yard,stage=3,var=1": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v1",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=yard,stage=3,var=2": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v2",
       "y": 270
     },
-    "facing=west,kind=yard,stage=3,var=3": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v3",
-      "y": 270
-    },
+    "facing=west,kind=yard,stage=3,var=3": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v0",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v3",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=yard,stage=3,var=4": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v4",
       "y": 270
     },
-    "facing=west,kind=yard,stage=3,var=5": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v5",
-      "y": 270
-    },
-    "facing=west,kind=yard,stage=3,var=6": {
-      "model": "the_oldest_house:block/good_night_out/yard_0_v6",
-      "y": 270
-    },
+    "facing=west,kind=yard,stage=3,var=5": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "y": 270,
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=yard,stage=3,var=6": [
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v4",
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v5_plain",
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/good_night_out/yard_0_v6",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=west,kind=yard,stage=3,var=7": {
       "model": "the_oldest_house:block/good_night_out/yard_0_v7",
       "y": 270
@@ -29017,43 +31603,43 @@
       "y": 270
     },
     "facing=west,kind=kitchen,stage=0,var=6": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=0,var=7": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=0,var=8": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=0,var=9": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=0,var=10": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=0,var=11": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=0,var=12": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=0,var=13": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=0,var=14": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=0,var=15": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=1,var=0": {
@@ -29081,43 +31667,43 @@
       "y": 270
     },
     "facing=west,kind=kitchen,stage=1,var=6": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=1,var=7": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=1,var=8": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=1,var=9": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=1,var=10": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=1,var=11": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=1,var=12": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=1,var=13": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=1,var=14": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=1,var=15": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=2,var=0": {
@@ -29145,43 +31731,43 @@
       "y": 270
     },
     "facing=west,kind=kitchen,stage=2,var=6": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=2,var=7": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=2,var=8": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=2,var=9": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=2,var=10": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=2,var=11": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=2,var=12": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=2,var=13": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=2,var=14": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=2,var=15": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=3,var=0": {
@@ -29209,43 +31795,43 @@
       "y": 270
     },
     "facing=west,kind=kitchen,stage=3,var=6": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=3,var=7": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=3,var=8": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=3,var=9": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=3,var=10": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=3,var=11": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=3,var=12": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=3,var=13": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=3,var=14": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=kitchen,stage=3,var=15": {
-      "model": "the_oldest_house:block/good_night_out/kitchen_0_v5",
+      "model": "the_oldest_house:block/good_night_out/kitchen_0_v6",
       "y": 270
     },
     "facing=west,kind=door,stage=0,var=0": {

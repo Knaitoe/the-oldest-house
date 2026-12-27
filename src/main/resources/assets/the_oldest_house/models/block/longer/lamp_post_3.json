@@ -84,40 +84,16 @@
       ],
       "faces": {
         "north": {
-          "texture": "#g",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#g"
         },
         "south": {
-          "texture": "#g",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#g"
         },
         "east": {
-          "texture": "#g",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#g"
         },
         "west": {
-          "texture": "#g",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#g"
         }
       }
     },

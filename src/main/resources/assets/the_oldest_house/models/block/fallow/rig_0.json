@@ -13,6 +13,7 @@
     "k": "the_oldest_house:block/fallow/box_frame",
     "s": "the_oldest_house:block/fallow/sleeper_side",
     "f": "the_oldest_house:block/fallow/mud_flap",
+    "o": "the_oldest_house:block/fallow/sleeper_low",
     "particle": "the_oldest_house:block/fallow/rig_paint"
   },
   "elements": [
@@ -134,15 +135,6 @@
         0
       ],
       "faces": {
-        "north": {
-          "texture": "#g",
-          "uv": [
-            8,
-            0,
-            16,
-            16
-          ]
-        },
         "west": {
           "texture": "#p",
           "uv": [
@@ -198,15 +190,6 @@
         0
       ],
       "faces": {
-        "north": {
-          "texture": "#g",
-          "uv": [
-            0,
-            0,
-            8,
-            16
-          ]
-        },
         "east": {
           "texture": "#p",
           "uv": [
@@ -732,6 +715,52 @@
             2,
             11,
             14
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        4,
+        -4
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#g",
+          "uv": [
+            0,
+            4,
+            11,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        4,
+        -4
+      ],
+      "to": [
+        27,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#g",
+          "uv": [
+            5,
+            4,
+            16,
+            16
           ]
         }
       }

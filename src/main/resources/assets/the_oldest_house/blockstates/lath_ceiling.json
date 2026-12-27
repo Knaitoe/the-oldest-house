@@ -3,8 +3,16 @@
     "cracked=false": {
       "model": "the_oldest_house:block/lath_ceiling/whole"
     },
-    "cracked=true": {
-      "model": "the_oldest_house:block/lath_ceiling/cracked"
-    }
+    "cracked=true": [
+      {
+        "model": "the_oldest_house:block/lath_ceiling/cracked"
+      },
+      {
+        "model": "the_oldest_house:block/lath_ceiling/cracked_2"
+      },
+      {
+        "model": "the_oldest_house:block/lath_ceiling/cracked_3"
+      }
+    ]
   }
 }

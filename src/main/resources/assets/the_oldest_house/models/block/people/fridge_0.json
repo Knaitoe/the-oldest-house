@@ -572,14 +572,20 @@
         "north": {
           "texture": "#calendar",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            6.0,
+            7.0
           ]
         },
         "south": {
-          "texture": "#calendar"
+          "texture": "#calendar",
+          "uv": [
+            0.0,
+            0.0,
+            6.0,
+            7.0
+          ]
         }
       }
     },

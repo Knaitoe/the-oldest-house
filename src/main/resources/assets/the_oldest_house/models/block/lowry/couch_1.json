@@ -96,13 +96,7 @@
           "texture": "#b"
         },
         "up": {
-          "texture": "#b",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#b"
         },
         "down": {
           "texture": "#b"

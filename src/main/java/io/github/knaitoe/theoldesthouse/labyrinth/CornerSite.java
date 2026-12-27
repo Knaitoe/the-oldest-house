@@ -227,7 +227,7 @@ public final class CornerSite {
         set(l,b,FRONT_DOOR.south().below(),Blocks.SMOOTH_STONE.defaultBlockState());
         for(var w:WINDOWS)if(w.getY()<4)set(l,b,w.north(),air);
         // A front room someone keeps: a rug, two armchairs, a low table, a sideboard.
-        box(l,b,16,0,-83,20,0,-80,Blocks.LIGHT_GRAY_CARPET.defaultBlockState());
+        WovenRugBlock.lay(l,b,WovenRugBlock.Weave.CORNER,16,0,-83,20,-80);
         set(l,b,ROOM_E,0,-81,Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.EAST));set(l,b,ROOM_E,0,-82,Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.EAST));
         set(l,b,21,0,-81,Blocks.DARK_OAK_FENCE.defaultBlockState());set(l,b,21,1,-81,Blocks.DARK_OAK_PRESSURE_PLATE.defaultBlockState());
         set(l,b,ROOM_E,0,-79,Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.HALF,Half.TOP).setValue(TrapDoorBlock.FACING,Direction.WEST));

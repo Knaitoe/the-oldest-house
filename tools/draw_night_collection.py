@@ -20,7 +20,9 @@ from PIL import Image, ImageDraw
 import argparse, json, math, random
 import flicker
 import looks
+import redrawn
 import tile_marks
+from redrawn import Sheet, art
 
 ROOT = Path(__file__).resolve().parents[1]; A = ROOT / 'src/main/resources/assets/the_oldest_house'; NS = 'the_oldest_house:'
 T = 'block/night_collection/'
@@ -65,174 +67,329 @@ def grain(seed, base, amp, w=16, h=16):
     return im
 
 
-def walk(px, r, x, y, n, c, w=16, h=16, dx=(-1, 0, 1), dy=(1,)):
-    """A crack or a streak: a random walk of n pixels."""
-    for _ in range(n):
-        if 0 <= x < w and 0 <= y < h: put(px, x, y, c)
-        x = (x + r.choice(dx)) % w; y = y + r.choice(dy)
-        if y >= h or y < 0: break
-
-
 def plain(colour, edge=None):
     im = Image.new('RGBA', (16, 16), colour); d = ImageDraw.Draw(im)
     if edge: d.rectangle((0, 0, 15, 15), outline=edge)
     return im
 
 
+# 0.4.846: a small thing's picture had been squeezed whole onto each of its faces, so that a bin's front of ten pixels had the sixteen columns of a block in it
+# and its pixels came out half as big as those of the wall behind it. Whatever has a front of its own is now drawn at that front's size: a picture is a sheet
+# of such drawings, each named, and a face takes the one it names (see model()).
+SHEETS = {}
+
+
+def things(name, size=16, **drawings):
+    SHEETS[name] = Sheet(name, size)
+    for key, im in drawings.items(): SHEETS[name].put(key, im)
+
+
+def even(w, h, color, seed, spread=1):
+    return redrawn.flat(w, h, color, seed, spread)
+
+
 # ------------------------------------------------------------------------------------------------ the street's things (0.4.809)
-def bin_side():
-    im = plain('#2f4a3a'); d = ImageDraw.Draw(im)
-    for x in (3, 7, 11): d.line((x, 2, x, 14), fill='#274031')
-    d.line((0, 1, 15, 1), fill='#3d5d49'); d.line((0, 15, 15, 15), fill='#1f3328')
-    return im
+BIN = {'h': '#3d5d49', 'b': '#2f4a3a', 'd': '#274031', 'k': '#1f3328', 'w': '#d8d2c0', 's': '#b9b3a1', 'g': '#5a5a5a', 't': '#264034', 'e': '#1b2e25', 'l': '#355a47'}
+things('bin_front', front=art("""
+    hhhhhhhhhh
+    kkkkkkkkkk
+    hbbbbbbbbd
+    hbdbbbbdbd
+    hbdwwwwdbd
+    hbdwggwdbd
+    hbdssssdbd
+    hbdbbbbdbd
+    hbdbbbbdbd
+    hbdbbbbdbd
+    hbdbbbbdbd
+    hbdbbbbdbd
+    hbbbbbbbbd
+    kkkkkkkkkk""", BIN))
+things('bin_side', side=art("""
+    hhhhhhhhhhh
+    kkkkkkkkkkk
+    hbbbbbbbbbd
+    hbdbbbbbdbd
+    hbdbbbbbdbd
+    hbdbbbbbdbd
+    hbdbbbbbdbd
+    hbdbbbbbdbd
+    hbdbbbbbdbd
+    hbdbbbbbdbd
+    hbdbbbbbdbd
+    hbdbbbbbdbd
+    hbbbbbbbbbd
+    kkkkkkkkkkk""", BIN))
+things('bin_lid', top=art("""
+    eeeeeeeeeee
+    ellllllllle
+    eltttttttte
+    eltttttttte
+    eltttttttte
+    eltttttttte
+    eltttttttte
+    eltttttttte
+    eltttttttte
+    eltttttttte
+    eltttttttte
+    eeeeeeeeeee""", BIN), edge=art('e' * 12, BIN), grip=art('llllllll\ntttttttt', BIN))
+things('wheel', side=art("""
+    kkk
+    kgk
+    kkk""", {'k': '#141414', 'g': '#6a6c6e'}))
 
+BAG = {'k': '#0f1012', 'b': '#17181b', 'f': '#25272b', 'h': '#3a3d43'}
+things('bag', 32, front=art("""
+    bbfhbbbfbb
+    bfhkbbbkfb
+    bfkbbbbbfb
+    fhkbbbbbkf
+    fkbbbfbbkf
+    fkbbfhbbbf
+    kbbbbbbbbk
+    kkkkkkkkkk""", BAG), side=art("""
+    bbbfbbfhbb
+    bbfkbbkfhb
+    bfkbbbbkfb
+    bfkbbbbbfb
+    fkbbfbbbkf
+    fkbfhbbbkf
+    kbbbbbbbbk
+    kkkkkkkkkk""", BAG), top=art("""
+    kbbbbbbbbk
+    bfbbbbbbfb
+    bbfbbbbfbb
+    bbbkbbkbbb
+    bbbbbbbbbb
+    bbbbbbbbbb
+    bbbkbbkbbb
+    bbfbbbbfbb
+    bfbbbbbbfb
+    kbbbbbbbbk""", BAG), neck=art("""
+    fhkfhk
+    bfkbfk""", BAG), gathered=art("""
+    bfbbfb
+    fbkkbf
+    bkbbkb
+    bkbbkb
+    fbkkbf
+    bfbbfb""", BAG), knot=art("""
+    hf
+    fb""", BAG))
 
-def bin_front():
-    im = bin_side(); d = ImageDraw.Draw(im)
-    d.rectangle((5, 5, 10, 9), fill='#d8d2c0'); d.text((6, 4), '', fill='#000')
-    d.line((6, 7, 9, 7), fill='#5a5a5a')
-    return im
+ENAMEL = {'h': '#dadad5', 'b': '#c9c9c4', 'd': '#adada8', 's': '#8f8f8a', 'k': '#4b4e50', 'g': '#232628', 'c': '#8a9196', 'p': '#3a3d3f', 'o': '#7a7a76', 'w': '#ecebe3', 'l': '#77776f'}
+things('microwave_front', front=art("""
+    hhhhhhhhhhhh
+    bkkkkkkkkbpp
+    bkcgggggkbbb
+    bkgccgggkbob
+    bkgggcggkbbb
+    bkggggcckbob
+    bkkkkkkkkbbb
+    ssssssssssss""", ENAMEL))
+things('microwave', 32, side=art("""
+    hhhhhhhhh
+    bbbbbbbbb
+    bbbbbbbbb
+    bbbbbbbbb
+    bbbbbbdbb
+    bbbbbdbbb
+    ddddddddd
+    sssssssss""", ENAMEL), vents=art("""
+    hhhhhhhhh
+    bbbbbbbbb
+    bbsbsbsbb
+    bbsbsbsbb
+    bbsbsbsbb
+    bbbbbbbbb
+    ddddddddd
+    sssssssss""", ENAMEL), back=art("""
+    hhhhhhhhhhhh
+    bbbbbbbbbbbb
+    bsssssbwwwwb
+    bbbbbbbwllwb
+    bsssssbwwwwb
+    bbbbbbbbbbbb
+    dddddddddddd
+    ssssssssssss""", ENAMEL), top=art("""
+    hhhhhhhhhhhh
+    hbbbbbbbbbbd
+    hbbbbbbbdbbd
+    hbbbbbbdbbbd
+    hbbbbbbbbbbd
+    hbbdbbbbbbbd
+    hbbbdbbbbbbd
+    hbbbbbbbbbbd
+    dddddddddddd""", ENAMEL))
 
+CARPET = {'l': '#a0463d', 'r': '#8c3731', 'b': '#7d2e2a', 'd': '#6a2622', 'k': '#4c1a17', 's': '#d8c79a', 'z': '#ab9a6e', 'n': '#2e0f0d'}
+things('carpet_side', long=art("""
+    rrrsrrrrrrrrsrrr
+    bbbsbbbbbbbbsbbb
+    bbbsbbbbbbbbsbbb
+    kkkzkkkkkkkkzkkk
+    dddzddddddddzddd""", CARPET), top=art("""
+    bbbsbbbbbbbbsbbb
+    rrrsrrrrrrrrsrrr
+    lllsllllllllslll
+    rrrsrrrrrrrrsrrr
+    bbbsbbbbbbbbsbbb""", CARPET))
+things('carpet_end', end=art("""
+    ddddd
+    dllld
+    dlnld
+    dllnd
+    dddnd""", CARPET))
 
-def bin_lid():
-    im = plain('#264034', '#1b2e25'); d = ImageDraw.Draw(im)
-    d.rectangle((2, 12, 13, 14), fill='#1b2e25'); d.line((3, 13, 12, 13), fill='#355a47')
-    return im
+LAMP = {'t': '#cdbb91', 'e': '#e3d4b0', 'p': '#d6c59e', 'u': '#b9a67c', 'd': '#6e5626', 'b': '#93743a', 'h': '#c9a24e'}
+things('shade', side=art("""
+    tttttttt
+    eepeepee
+    eepeepee
+    eepeepep
+    uuuuuuuu""", LAMP), under=even(8, 8, '#b9a67c', 8091))
+things('brass', foot=art("""
+    hhhhhb
+    hbbbbb
+    hbbbbb
+    hbbbbb
+    hbbbbd
+    bbbbdd""", LAMP), edge=art('bbbbbb', LAMP), stem=art('d\nd\nb\nb\nh\nh\nb\nb\nb\nd', LAMP))
 
-
-def bag():
-    im = plain('#17181a'); d = ImageDraw.Draw(im)
-    for x, y, w in ((2, 3, 4), (9, 5, 3), (4, 10, 5), (11, 12, 2)): d.line((x, y, x + w, y + 1), fill='#3a3d42')
-    d.point((7, 7), fill='#55595f'); d.point((12, 3), fill='#55595f')
-    return im
-
-
-def microwave_front():
-    im = plain('#c9c9c4', '#8f8f8a'); d = ImageDraw.Draw(im)
-    d.rectangle((1, 2, 10, 13), fill='#26292b', outline='#6b6b67'); d.line((2, 3, 6, 3), fill='#4a5257')
-    d.line((3, 6, 9, 12), fill='#8a9196')
-    d.rectangle((12, 3, 14, 5), fill='#3a3d3f')
-    for y in (7, 9, 11): d.line((12, y, 14, y), fill='#7a7a76')
-    return im
-
-
-def microwave_body():
-    """Scuffed enamel sides, lit from above, and a rating sticker half peeled."""
-    r = random.Random(8091); im = canvas(); px = im.load(); b = C('#c9c9c4')
-    for y in range(16):
-        for x in range(16): put(px, x, y, lift(b, 10 - y * 1.1 + r.randint(-3, 3)))
-    for _ in range(7):
-        x, y = r.randint(1, 14), r.randint(2, 14)
-        for i in range(r.randint(2, 4)):
-            if x + i < 16: put(px, x + i, y, lift(b, -38))
-    d = ImageDraw.Draw(im); d.rectangle((9, 9, 13, 12), fill='#ecebe3'); d.line((10, 10, 12, 10), fill='#77776f'); d.point((10, 11), fill='#77776f')
-    d.point((13, 12), fill='#b5b4ac'); d.rectangle((0, 0, 15, 15), outline='#8f8f8a')
-    return im
-
-
-def carpet_side():
-    im = plain('#7d2e2a'); d = ImageDraw.Draw(im)
-    for x in range(0, 16, 4): d.line((x, 0, x + 2, 15), fill='#943b34')
-    for x in (3, 12): d.rectangle((x, 0, x, 15), fill='#d8c79a')
-    return im
-
-
-def carpet_end():
-    im = plain('#6a2622'); d = ImageDraw.Draw(im)
-    for r in (6, 4, 2): d.ellipse((7.5 - r, 7.5 - r, 7.5 + r, 7.5 + r), outline='#a0463d')
-    d.point((7, 7), fill='#2e0f0d')
-    return im
-
-
-def shade():
-    im = plain('#e3d4b0'); d = ImageDraw.Draw(im)
-    for x in range(1, 16, 3): d.line((x, 0, x, 15), fill='#d6c59e')
-    d.line((0, 15, 15, 15), fill='#b9a67c')
-    return im
-
-
-def brass():
-    """The standard lamp's stem and foot: brass gone brown from the top down, bright where hands held it."""
-    r = random.Random(8092); im = canvas(); px = im.load(); bright, dull = C('#c9a24e'), C('#6e5626')
-    for y in range(16):
-        for x in range(16):
-            t = 0.25 + 0.5 * (1 - y / 15) + (0.15 if x in (0, 1, 14, 15) else 0)
-            c = mix(bright, dull, min(1, t))
-            if x in (5, 6): c = lift(c, 22)
-            put(px, x, y, lift(c, r.randint(-4, 4)))
-    for _ in range(6): put(px, r.randint(0, 15), r.randint(0, 9), C('#4f5a3a'))
-    return im
-
-
-def fabric():
-    im = plain('#3d4148'); d = ImageDraw.Draw(im)
-    for y in range(1, 16, 3): d.line((0, y, 15, y), fill='#353840')
-    d.rectangle((6, 4, 9, 12), fill='#2a2c31')
-    return im
+SEAT = {'s': '#4c5159', 'f': '#3d4148', 'k': '#2a2c31', 't': '#6d7178', 'r': '#93402f'}
+things('fabric', 32, back=art("""
+    ssssssssss
+    sffffffffs
+    sfktkktkfs
+    sfktkktkfs
+    sfktkktkfs
+    sfktkktkfs
+    sfktkktkfs
+    sfktkktkfs""", SEAT), cushion=art("""
+    ssssssss
+    sffffffs
+    sfkkkkfs
+    sfkrrkfs
+    sfkttkfs
+    sftkktfs
+    sftkktfs""", SEAT), edge=art("""
+    ssssssss
+    ffffffff""", SEAT))
 
 
 def shell():
-    """The car seat's molded shell: ribs, a lighter rim and scuffs."""
-    r = random.Random(8093); im = canvas(); px = im.load(); b = C('#25272b')
+    """The car seat's molded shell: ribs and a lighter rim."""
+    im = even(16, 16, '#25272b', 8093); px = im.load()
     for y in range(16):
         for x in range(16):
-            c = lift(b, r.randint(-2, 2))
-            if x % 5 == 1: c = lift(c, 12)
-            if x % 5 == 2: c = lift(c, -6)
-            if y < 2: c = lift(c, 14)
-            put(px, x, y, c)
-    for _ in range(4): put(px, r.randint(0, 15), r.randint(3, 15), lift(b, 34))
+            if x % 5 == 1: put(px, x, y, lift(px[x, y], 11))
+            if x % 5 == 2: put(px, x, y, lift(px[x, y], -6))
     return im
 
 
-def cardboard():
-    im = plain('#b48a58', '#8e6a40'); d = ImageDraw.Draw(im)
-    d.line((0, 7, 15, 7), fill='#c9a06a'); d.line((2, 10, 9, 10), fill='#5a4a3a')
-    return im
+BOX = {'l': '#c9a06a', 'b': '#b48a58', 'd': '#9c7446', 'e': '#8e6a40', 'm': '#5a4a3a', 'i': '#6f5231', 'w': '#ecebe4', 'g': '#cfcec6', 's': '#a9a89f'}
+things('cardboard', 32, side=art("""
+    llllllllll
+    bbbbbbbbbb
+    bbbbbbbbbb
+    bmmmmbmmbb
+    bbbbbbbbbb
+    bmmmbbbbbb
+    bbbbbbbbbb
+    dddddddddd""", BOX), under=art("""
+    dbbbblbbbd
+    dbbbblbbbd
+    dbbbblbbbd
+    dbbbblbbbd
+    dbbbblbbbd
+    dbbbblbbbd
+    dbbbblbbbd
+    dbbbblbbbd
+    dbbbblbbbd
+    dbbbblbbbd""", BOX))
+things('plates_top', top=art("""
+    eeeeeeeeee
+    eiiwwwwiie
+    eiwggwgwie
+    ewwwwwwwwe
+    ewgwggggwe
+    ewwwwwwwse
+    ewgggwgwse
+    eiwwwwssie
+    eiiwsssiie
+    eeeeeeeeee""", BOX))
 
+# The heater's cord goes once around it, over the top, and its plug hangs down in front.
+HEATER = {'h': '#e6dfca', 'b': '#d8d0b8', 'y': '#c9b98c', 'd': '#b3a98d', 'e': '#9e957c', 'k': '#4a463e', 'g': '#8a8270', 'r': '#a8402e', 'c': '#2a2a2a', 'w': '#8a7f62',
+          'p': '#dadde0'}
+things('grille', front=art("""
+    hhchhhhh
+    bkckkkke
+    bgcgggge
+    bkckkkke
+    bgcgggge
+    bkckkkke
+    bcccbbbe
+    bcccbrre
+    epepeeee""", HEATER))
+things('heater', 32, side=art("""
+    hhhhhh
+    ybbbbe
+    ybbbbe
+    bbbbbe
+    bbbbbe
+    bbbbbe
+    bbbbbe
+    bbbbbe
+    eeeeee""", HEATER), back=art("""
+    hhhhhchh
+    ywywycye
+    ywywycye
+    bwbwbcbe
+    bbbbbcbe
+    bbbbbcbe
+    bbbbbcbe
+    bbbbbcbe
+    eeeeecee""", HEATER), top=art("""
+    hhhhhchh
+    hyyyycyd
+    hwwwwcwd
+    hyyyycyd
+    hwwwwcwd
+    dddddcdd""", HEATER))
 
-def plates_top():
-    im = cardboard(); d = ImageDraw.Draw(im)
-    for cx, cy in ((5, 5), (11, 5), (5, 11), (11, 11)):
-        d.ellipse((cx - 3, cy - 3, cx + 2, cy + 2), fill='#ecebe4', outline='#bdbcb4'); d.ellipse((cx - 1, cy - 1, cx, cy), fill='#d9d8d0')
-    return im
-
-
-def grille():
-    im = plain('#d8d0b8', '#9e957c'); d = ImageDraw.Draw(im)
-    d.rectangle((2, 3, 13, 11), fill='#4a463e')
-    for y in range(4, 11, 2): d.line((3, y, 12, y), fill='#8a8270')
-    d.rectangle((10, 13, 12, 14), fill='#a8402e')
-    return im
-
-
-def heater_body():
-    """The fan heater's case: cream plastic yellowed from the vents, scuffs, and the flex frayed where it leaves the back."""
-    r = random.Random(8094); im = canvas(); px = im.load(); b, yellow = C('#d8d0b8'), C('#bba874')
-    for y in range(16):
-        for x in range(16): put(px, x, y, lift(mix(b, yellow, max(0, (5 - y) / 10)), 6 - y * .6 + r.randint(-3, 3)))
-    d = ImageDraw.Draw(im)
-    for x in range(3, 13, 2): d.line((x, 1, x, 3), fill='#8a7f62')
-    for _ in range(5): x, y = r.randint(1, 13), r.randint(5, 14); d.line((x, y, x + 2, y), fill='#a89f86')
-    d.line((11, 15, 13, 11), fill='#2a2a2a'); d.line((13, 11, 15, 11), fill='#2a2a2a'); d.point((14, 10), fill='#b07a40'); d.point((15, 12), fill='#b07a40')
-    d.rectangle((0, 0, 15, 15), outline='#9e957c')
-    return im
-
-
-def porch_glass(on):
-    im = plain('#fff1c4' if on else '#8d8a80', '#2a2a2a'); d = ImageDraw.Draw(im)
-    if on: d.rectangle((4, 4, 11, 11), fill='#ffffff')
-    else: d.rectangle((4, 4, 11, 11), fill='#a7a398')
-    return im
+PORCH = {'k': '#2a2a2a', 'g': '#8d8a80', 'c': '#a7a398', 'l': '#ffe9b0', 'w': '#ffffff'}
+things('porch_off', front=art("""
+    kkkk
+    kgck
+    kcck
+    kcck
+    kcgk
+    kkkk""", PORCH), side=art("""
+    kk
+    gg
+    cc
+    cc
+    gg
+    kk""", PORCH), under=even(4, 2, '#8d8a80', 8098))
+things('porch_on', front=art("""
+    kkkk
+    kllk
+    kwwk
+    kwwk
+    kllk
+    kkkk""", PORCH), side=art("""
+    kk
+    ll
+    ww
+    ww
+    ll
+    kk""", PORCH), under=even(4, 2, '#ffe9b0', 8099))
 
 
 def lamp_metal():
-    """The porch light's black metal: lit on its top edge, a little rust at the seams."""
-    r = random.Random(8095); im = canvas(); px = im.load(); b = C('#2b2b2b')
-    for y in range(16):
-        for x in range(16): put(px, x, y, lift(b, (14 if y < 2 else 0) + (6 if x < 2 else 0) - (8 if y > 13 else 0) + r.randint(-3, 3)))
-    for _ in range(5): put(px, r.choice((0, 15)), r.randint(2, 15), C('#5a3a24'))
-    return im
+    """The porch light's black metal."""
+    return even(16, 16, '#2b2b2b', 8095, 2)
 
 
 def window(state):
@@ -270,27 +427,6 @@ def panel(state):
     for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)): d.point((x, y), fill='#6c7072')
     d.rectangle((11, 7, 13, 9), fill='#3c3f41'); d.line((12, 8, 13, 8), fill='#d0d4d6')
     d.line((1, 1, 14, 1), fill='#c4c8ca')
-    return im
-
-
-def round_face(size, tire, rim, hub, seed, tread=True):
-    """A wheel seen from its side, clear outside the tire, so a square face reads round."""
-    r = random.Random(seed); im = canvas(size, size); px = im.load(); c = (size - 1) / 2; R = size / 2
-    for y in range(size):
-        for x in range(size):
-            dist = math.hypot(x - c, y - c) / R
-            if dist > 0.98: continue
-            if dist > 0.62:
-                col = lift(C(tire), r.randint(-3, 3) + (8 if dist < 0.7 else 0))
-                if tread and dist > 0.88 and (round(math.degrees(math.atan2(y - c, x - c))) // 30) % 2: col = lift(col, -10)
-            elif dist > 0.30:
-                col = lift(C(rim), r.randint(-4, 4) - (18 if dist > 0.55 else 0) + (14 if (y - c) < -1 else 0))
-            else:
-                col = lift(C(hub), r.randint(-3, 3))
-            put(px, x, y, col)
-    for a in range(0, 360, 72):
-        x, y = round(c + R * .42 * math.cos(math.radians(a))), round(c + R * .42 * math.sin(math.radians(a)))
-        put(px, x, y, lift(C(hub), -30))
     return im
 
 
@@ -506,6 +642,19 @@ def path_tiles(i):
     if i == 2:
         for tx, ty in ((3, 5), (4, 5), (4, 6)):
             for x, y in ((0, 0), (1, 0), (0, 1), (1, 1)): put(im.load(), 3 + (tx - 1) * 2 + x, ty * 2 + y, lift(C('#8a857c'), r.randint(-3, 3) - 4 * y))
+    return im
+
+
+def porch_tiles(i):
+    """The porch's: the path's checker going on from square to square, in step with the path's own. 0.4.846 (docs/LAST_DRAWINGS_0_4_846.md): the porch had been laid with the path's own tile, five
+    wide, so that its two rope borders ran across it five times."""
+    r = random.Random(8212); im = canvas(); px = im.load(); red, cream = C('#8a3b2a'), C('#d8cbb0')
+    for y in range(16):
+        for x in range(16): put(px, x, y, lift(red if ((x + 1) // 2 + y // 2) % 2 else cream, r.randint(-3, 3)))
+    if i == 1: im = salted(im, (4, 5), ('  t t   ', ' ts st  ', 't sss t ', ' tsssst ', '  tss t ', ' t st   ', '   t t  '), '#968c7c', .42)
+    if i == 2:
+        for tx, ty in ((2, 3), (3, 3), (2, 4)):
+            for x, y in ((0, 0), (1, 0), (0, 1), (1, 1)): put(im.load(), tx * 2 - 1 + x, ty * 2 + y, lift(C('#8a857c'), r.randint(-3, 3) - 4 * y))
     return im
 
 
@@ -759,16 +908,18 @@ def painted_board(seed, base, shade_rows=(), lines=()):
     return im
 
 
-def post():
-    """A turned porch post, painted: lit on its left, shadowed on its right, swelling at two collars."""
-    r = random.Random(8325); im = canvas(); px = im.load(); b = C('#e2ddd0')
+def upright(name, colors, rows={}):
+    """A thin upright, three or four pixels wide: lit on its left and in shadow on its right. `rows` lightens or darkens a row all round. It has no marks: standing
+    several blocks high it would show them again in each."""
+    im = canvas(len(colors), 16); px = im.load()
     for y in range(16):
-        for x in range(16):
-            c = lift(b, 10 - abs(x - 5) * 3 + r.randint(-2, 2))
-            if y in (2, 13): c = lift(c, 10)
-            if y in (3, 12): c = lift(c, -18)
-            put(px, x, y, c)
-    return im
+        for x, c in enumerate(colors): put(px, x, y, lift(C(c), rows.get(y, 0)))
+    things(name, side=im)
+
+
+# The turned porch post, painted, with its two collars.
+upright('porch_post', ('#ece7da', '#e2ddd0', '#d6d1c4', '#c2bdb0'), rows={2: 10, 3: -20, 12: -20, 13: 10})
+SHEETS['porch_post'].put('block', art('hhhhh\nbbbbd\nbbbbd\nbbbbd\nddddd', {'h': '#ece7da', 'b': '#e2ddd0', 'd': '#c9c4b7'}))
 
 
 def coping():
@@ -782,7 +933,9 @@ def coping():
 
 
 def flaunch():
-    return grain(8335, '#827f78', 9)
+    im = grain(8335, '#827f78', 3); px = im.load()
+    for x, y in tile_marks.strewn(random.Random(8336), 14, 3): put(px, x, y, C('#716e68'))
+    return im
 
 
 def chimney_pot():
@@ -796,162 +949,233 @@ def chimney_pot():
     return im
 
 
-def pot_top():
-    im = canvas(); d = ImageDraw.Draw(im)
-    d.rectangle((0, 0, 15, 15), fill=(130, 72, 48)); d.ellipse((2, 2, 13, 13), fill=(16, 13, 12)); d.ellipse((4, 4, 11, 11), fill=(6, 5, 5))
-    return im
+POT = {'r': '#8a4a32', 'h': '#a45a3c', 'd': '#6a3826', 'k': '#17120f', 'i': '#0a0808'}
+things('pot_top', six=art("""
+    rhhhhr
+    hkkkkr
+    hkiikr
+    hkiikr
+    hkkkkd
+    rrrddd""", POT), five=art("""
+    rhhhr
+    hkkkr
+    hkikr
+    hkkkd
+    rrddd""", POT))
 
 
 def cowl():
-    r = random.Random(8345); im = canvas(); px = im.load(); b = C('#8c8e8c')
-    for y in range(16):
-        for x in range(16):
-            c = lift(b, r.randint(-6, 6) + (8 if y % 4 == 0 else 0))
-            if r.random() < .08: c = C('#7a4a2a')
-            put(px, x, y, c)
+    """The cowl on a pot that is no longer used: gray metal in bands, a spot of rust here and there."""
+    im = grain(8345, '#8c8e8c', 2); px = im.load()
+    for x in range(16):
+        for y in range(16): put(px, x, y, lift(px[x, y], (9, 0, -9)[y % 3] if y < 3 else 0))
+    for x, y in ((4, 1), (10, 2), (6, 6), (9, 10)): put(px, x, y, C('#7d6048'))
     return im
 
 
-def downpipe():
-    """Cast iron painted over and over: a highlight down the pipe, a socket collar, paint lifting to rust."""
-    r = random.Random(8350); im = canvas(); px = im.load(); b = C('#232426')
-    for y in range(16):
-        for x in range(16):
-            c = lift(b, r.randint(-2, 2) + (24 if x in (4, 5) else 0) - (6 if x > 11 else 0))
-            if y in (6, 7): c = lift(c, 14)
-            if r.random() < .03: c = C('#5a3420')
-            put(px, x, y, c)
-    return im
+# The downpipe: cast iron painted over and over, bright down one side, with a socket, a hopper head and a shoe.
+IRON = {'h': '#46484b', 'b': '#26272a', 'd': '#18191b', 'l': '#36383b'}
+upright('downpipe', ('#404245', '#26272a', '#18191b'))
+SHEETS['downpipe'].put('socket', art('hllb\nlbbd\nlbbd\nbddd', IRON))
+SHEETS['downpipe'].put('head', art("""
+    hhhhhh
+    lbbbbd
+    lbbbbd
+    lbbbbd
+    lbbbbd
+    dddddd""", IRON))
+SHEETS['downpipe'].put('shoe', art('llllll\ndddddd', IRON))
 
 
 def dish(back):
-    im = canvas(); d = ImageDraw.Draw(im); px = im.load()
+    """The satellite dish, twelve pixels across and clear at its corners: from the front pale and rounded by its shadow, with rust run down from the bracket."""
+    im = canvas(12, 12); px = im.load()
+    for y in range(12):
+        for x in range(12):
+            far = math.hypot(x - 5.5, y - 5.5)
+            if far > 6: continue
+            if back: c = C('#8a8c8e') if far > 5 else C('#94969a') if y < 6 else C('#84868a')
+            else: c = C('#aeb2b4') if far > 5.2 and x + y > 9 else C('#e0e3e3') if (x - 4) ** 2 + (y - 4) ** 2 < 7 else C('#cfd3d3') if x + y < 13 else C('#bfc3c4')
+            put(px, x, y, c)
     if back:
-        d.ellipse((0, 0, 15, 15), fill=(148, 150, 152)); d.ellipse((6, 6, 9, 9), fill=(110, 112, 114)); return im
-    for y in range(16):
-        for x in range(16):
-            dist = math.hypot(x - 7.5, y - 7.5) / 8
-            if dist <= 1: put(px, x, y, lift((214, 216, 216), -dist * 30 + (10 if y < 6 else 0)))
-    put(px, 4, 11, (120, 110, 90)); put(px, 5, 12, (120, 110, 90)); put(px, 10, 3, (236, 238, 238))
+        for x, y in ((5, 5), (6, 5), (5, 6), (6, 6)): put(px, x, y, C('#6e7072'))
+    else:
+        for x, y in ((4, 8), (4, 9)): put(px, x, y, C('#a08a6c'))
     return im
+
+
+things('dish', front=dish(False))
+things('dish_back', back=dish(True))
 
 
 def galvanized():
-    return grain(8355, '#9a9c9a', 8)
+    return grain(8355, '#9a9c9a', 3)
 
 
-def crate_side():
-    """The council's recycling crate: ribbed plastic, scuffed, the three chasing arrows molded in."""
-    r = random.Random(8360); im = canvas(); px = im.load(); b = C('#24262a')
-    for y in range(16):
-        for x in range(16): put(px, x, y, lift(b, r.randint(-3, 3) + (8 if y < 2 else 0) + (5 if x % 4 == 0 else 0)))
-    d = ImageDraw.Draw(im); c = (172, 176, 172)
-    d.line((6, 10, 8, 6), fill=c); d.line((8, 6, 10, 10), fill=c); d.line((6, 10, 10, 10), fill=c)
-    d.point((7, 6), fill=c); d.point((10, 9), fill=c); d.point((5, 10), fill=c)
-    for _ in range(4): x, y = r.randint(1, 13), r.randint(3, 14); d.line((x, y, x + 2, y), fill=(60, 62, 66))
-    return im
+# The council's recycling crate: ribbed plastic with a rim and a hand hold, a sticker on it, and what was put out in it: papers, a bottle, a jar and two tins.
+CRATE = {'h': '#3b3e44', 'b': '#26282c', 'r': '#2e3136', 'k': '#17181b', 'w': '#aab0aa', 'g': '#5f8a66',
+         'i': '#322a22', 'p': '#d2cec0', 'l': '#99968c', 'v': '#3f7441', 'V': '#7fb27c', 't': '#b4b4ba', 'T': '#dcdce2', 'c': '#97302e', 'C': '#c25a50', 'j': '#a5b8bc'}
+things('crate_side', 32, long=art("""
+    hhhhhhhhhhhh
+    kkkkkkkkkkkk
+    rbbkkkkkkbbr
+    rbbbbbbbbbbr
+    rbbbbbbwwwbr
+    rbbbbbbgggbr
+    kkkkkkkkkkkk""", CRATE), end=art("""
+    hhhhhhhhhh
+    kkkkkkkkkk
+    rbbkkkkbbr
+    rbbbbbbbbr
+    rbbbbbbbbr
+    rbbbbbbbbr
+    kkkkkkkkkk""", CRATE), under=art('kkkkkkkkkkkk\n' + 'kbbrbbrbbrbk\n' * 8 + 'kkkkkkkkkkkk', CRATE))
+things('crate_top', top=art("""
+    hhhhhhhhhhhh
+    hppppivijjih
+    hpllpivijjih
+    hppppivitcih
+    hpllpiVitCih
+    hppppiiiiiih
+    hittiTtippph
+    hitTittipllh
+    hiiiiiippppk
+    hkkkkkkkkkkk""", CRATE))
+
+TERRA = {'h': '#bd7450', 'b': '#a8603e', 'd': '#8c4d32', 'k': '#6e3b27'}
+things('pot_side', body=art("""
+    kkkkkkkk
+    hbbbbbbd
+    hbbbbbbd
+    hbbbbbbd
+    ddddddkk""", TERRA), rim=art("""
+    hhhhhhhhh
+    bbbbbbbbd""", TERRA), under=even(8, 8, '#7c452e', 8371))
 
 
-def crate_top():
-    im = canvas(); d = ImageDraw.Draw(im); px = im.load(); r = random.Random(8365)
-    d.rectangle((0, 0, 15, 15), fill=(30, 32, 36)); d.rectangle((2, 2, 13, 13), fill=(54, 46, 38))
-    d.rectangle((2, 2, 8, 7), fill=(206, 202, 190));
-    for y in (3, 5): d.line((3, y, 7, y), fill=(140, 138, 130))
-    d.rectangle((9, 3, 10, 9), fill=(60, 110, 62)); d.point((9, 3), fill=(120, 170, 120))
-    d.rectangle((11, 9, 12, 12), fill=(170, 186, 190)); d.ellipse((3, 9, 6, 12), fill=(176, 176, 182)); d.point((4, 10), fill=(220, 220, 226))
-    d.rectangle((7, 10, 9, 12), fill=(150, 40, 40)); d.point((8, 10), fill=(200, 200, 204))
-    d.rectangle((9, 0, 15, 1), fill=(44, 46, 50))
-    return im
+EARTH = {'h': '#bd7450', 'b': '#a8603e', 'd': '#8c4d32', 's': '#3c2a1e', 'S': '#4a3424', 'k': '#2c2018'}
+things('soil', top=art("""
+    hhhhhhhhb
+    hkkkkkkkb
+    hksSssssb
+    hkssssSsb
+    hksssssSb
+    hkSsssssb
+    hksssSssb
+    hkssssssd
+    bbbbbbbdd""", EARTH))
+
+# What grows in the pot, as large as it stands: a geranium, one left to die, and nothing but a weed.
+PLANT = {'G': '#4d7d3c', 'g': '#3e6a32', 'd': '#2f5226', 'R': '#d64a42', 'r': '#ad2f30', 'b': '#8c6e3e', 'n': '#6a5230', 'l': '#a48850', 'w': '#6e9248', 'v': '#5a7a3a'}
+things('plant_0', plant=art("""
+    ...RR.........
+    ..RRrr....RR..
+    ..Rrrr...RRrr.
+    ...rr.RR.Rrrr.
+    ...g.RRrr.rr..
+    .GGg.Rrrr.gGG.
+    GGggG.rr.GGgg.
+    .gGGggGgGGggd.
+    ..dgGGgGggGd..
+    ...ddggdggd...""", PLANT))
+things('plant_1', plant=art("""
+    ...b..........
+    ..lb.....ll...
+    ...b....l.b...
+    ...nb.....b...
+    .l..b.b..nb...
+    .bl.b.b..b..l.
+    ..b.n.b.nb.lb.
+    ..nb.nb.b..b..
+    ...nbnb.bnn...
+    ....nnbnnn....""", PLANT))
+things('plant_2', plant=art("""
+    ..............
+    ..............
+    ..............
+    ..............
+    ........w.....
+    .....ww.vw....
+    ....wv..v.....
+    .....v.vv.ww..
+    ......vv.vv...
+    ......vvvv....""", PLANT))
 
 
-def pot_side():
-    r = random.Random(8370); im = canvas(); px = im.load(); b = C('#a8603e')
-    for y in range(16):
-        for x in range(16):
-            c = lift(b, r.randint(-5, 5) + 10 - abs(x - 6) * 2)
-            if y < 3: c = lift(c, 10)
-            if y == 3: c = lift(c, -24)
-            if r.random() < .04: c = C('#d8d2c0')
-            put(px, x, y, c)
-    return im
+# The street lamp's column: painted steel, bright down one side; and the box at its foot with a number plate and the hatch for its wiring.
+upright('lamp_column', ('#55625a', '#3f4a43', '#2b322e'))
+STEEL = {'h': '#55625a', 'b': '#3f4a43', 'd': '#2b322e', 'k': '#1c211e', 'w': '#c4c0b0', 'i': '#48544c'}
+SHEETS['lamp_column'].put('top', art('hhb\nhbb\nbbd', STEEL))
+SHEETS['lamp_column'].put('arm', art('hhhhhhhhh\nddddddddd', STEEL))
+things('lamp_base', hatch=art("""
+    hhhhh
+    hwwwd
+    hbbbd
+    hkkkd
+    hkikd
+    hkikd
+    hkikd
+    hkkkd
+    hbbbd
+    kkkkk""", STEEL), side=art("""
+    hhhhh
+    hbbbd
+    hbbbd
+    hbbbd
+    hbbbd
+    hbbbd
+    hbbbd
+    hbbbd
+    hbbbd
+    kkkkk""", STEEL), top=art("""
+    hhhhb
+    hbbbd
+    hbbbd
+    hbbbd
+    bdddd""", STEEL))
 
+# The lamp over the street: a gray housing, and under it the low-pressure tube, one color of light and brightest along its middle.
+SODIUM = {'h': '#7b8084', 'b': '#62666a', 'd': '#4a4e52', 'o': '#d67614', 'y': '#f0a030', 'w': '#ffce60'}
+things('sodium_housing', side=art("""
+    hhhhhhhh
+    bbbbbbbb
+    dddddddd""", SODIUM), top=art("""
+    hhhhhh
+    hbbbbd
+    hbbbbd
+    hbbbbd
+    hbbbbd
+    hbbbbd
+    hbbbbd
+    hddddd""", SODIUM))
+things('sodium_head', lens=art("""
+    ooooo
+    oywyo
+    oywyo
+    oywyo
+    oywyo
+    oywyo
+    ooooo""", SODIUM), side=art('yyyyyyy', SODIUM))
 
-def soil():
-    r = random.Random(8372); im = canvas(); px = im.load()
-    for y in range(16):
-        for x in range(16): put(px, x, y, lift(r.choice((C('#3c2a1e'), C('#4a3424'), C('#2c2018'))), r.randint(-4, 4)))
-    return im
-
-
-def plant(stage):
-    """What grows in the pot: a geranium (0), a plant left to die (1), nothing but a weed (2)."""
-    r = random.Random(8375 + stage); im = canvas(); px = im.load(); d = ImageDraw.Draw(im)
-    if stage == 0:
-        for _ in range(14):
-            x, y = r.randint(2, 13), r.randint(6, 15); d.ellipse((x - 1, y - 1, x + 1, y + 1), fill=lift(C('#3e6a32'), r.randint(-10, 10)))
-        for cx, cy in ((5, 4), (10, 3), (8, 7)):
-            d.line((cx, cy + 2, cx, 12), fill=(70, 100, 50))
-            for dx, dy in ((0, 0), (1, 0), (0, 1), (-1, 0), (0, -1), (1, 1)): put(px, cx + dx, cy + dy, lift(C('#c23a3a'), r.randint(-20, 20)))
-    elif stage == 1:
-        for x0 in (4, 7, 10, 12):
-            walk(px, r, x0, 15, 12, C('#7a5a34'), dx=(-1, 0, 0, 1), dy=(-1,))
-        for _ in range(10): put(px, r.randint(2, 13), r.randint(4, 15), r.choice((C('#8c6e3e'), C('#6a5230'), C('#a48850'))))
-    else:
-        for x0, h in ((7, 5), (9, 4)):
-            for y in range(15, 15 - h, -1): put(px, x0, y, C('#5a7a3a'))
-        put(px, 6, 11, C('#6e9248')); put(px, 10, 12, C('#6e9248'))
-    return im
-
-
-def column():
-    """The street lamp's column: painted steel, a highlight down its round, the paint chipped at knee height."""
-    r = random.Random(8380); im = canvas(); px = im.load(); b = C('#3c4640')
-    for y in range(16):
-        for x in range(16):
-            c = lift(b, 14 - abs(x - 5) * 3 + r.randint(-2, 2))
-            if r.random() < .025: c = C('#8a8c84')
-            put(px, x, y, c)
-    return im
-
-
-def lamp_base():
-    im = column(); d = ImageDraw.Draw(im)
-    d.rectangle((4, 2, 11, 12), outline=(30, 36, 32)); d.point((10, 7), fill=(150, 150, 140))
-    d.rectangle((5, 4, 9, 5), fill=(200, 196, 180)); d.line((6, 4, 8, 4), fill=(60, 60, 60))
-    d.line((0, 15, 15, 15), fill=(26, 30, 28)); d.line((0, 14, 15, 14), fill=(70, 80, 74))
-    return im
-
-
-def sodium_housing():
-    r = random.Random(8385); im = canvas(); px = im.load(); b = C('#62666a')
-    for y in range(16):
-        for x in range(16): put(px, x, y, lift(b, r.randint(-4, 4) + (12 if y < 3 else 0) - (14 if y > 12 else 0) + (6 if x % 8 == 0 else 0)))
-    return im
-
-
-def sodium_glow():
-    """Low-pressure sodium: one color of light, brightest along the tube."""
-    r = random.Random(8387); im = canvas(); px = im.load()
-    for y in range(16):
-        for x in range(16):
-            t = max(0, 1 - abs(y - 7.5) / 8); put(px, x, y, mix((214, 118, 20), (255, 206, 96), t * t + r.random() * .06))
-    return im
-
-
-def bulkhead():
-    """The alley's bulkhead: a cast body, an oval of ribbed glass lit from inside, the cage's bars across it."""
-    im = canvas(); d = ImageDraw.Draw(im); px = im.load()
-    d.rectangle((0, 0, 15, 15), fill=(58, 60, 62)); d.ellipse((2, 3, 13, 12), fill=(250, 214, 150))
-    for y in range(3, 13):
-        for x in range(2, 14):
-            if px[x, y][0] > 200 and x % 3 == 0: put(px, x, y, (236, 190, 120))
-    for x in (5, 10): d.line((x, 2, x, 13), fill=(34, 34, 36))
-    d.line((2, 7, 13, 7), fill=(34, 34, 36)); d.ellipse((2, 3, 13, 12), outline=(34, 34, 36))
-    return im
+# The alley's bulkhead: a cast body, a round of glass lit from inside, and the cage's bars before it.
+CAST = {'b': '#3c3e40', 'h': '#55585b', 'd': '#2a2b2d', 'k': '#222224', 'y': '#ecbe78', 'w': '#fad696'}
+things('bulkhead', front=art("""
+    hhhhhhhb
+    hbkyykbd
+    hykwwkyd
+    hykwwkyd
+    hykwwkyd
+    hykwwkyd
+    hbkyykbd
+    bddddddd""", CAST))
 
 
 def bulkhead_body():
-    return grain(8390, '#3c3e40', 4)
+    im = even(16, 16, '#3c3e40', 8390, 2); px = im.load()
+    for x in range(16):
+        for y in range(16):
+            if y in (0, 4): put(px, x, y, C('#505356'))
+    return im
 
 
 def council_notice():
@@ -987,162 +1211,253 @@ def alley_notice():
 
 
 # ------------------------------------------------------------------------------------------------ the refuse truck
-WHITE, GREEN = C('#e4e4dc'), C('#2f5c40')
+# 0.4.846: the truck stands on the street as block displays that stretch each part's block to the part's size (NightCollection.PARTS), so its body of 6.2 blocks
+# had five pixels to a block and its cab thirteen, with dozens of shades in each. A part's picture is now as large as the part stands there, sixteen pixels to a
+# block of the street, in a few shades. The sides are drawn with the nose to the left, which is how the road side sees them; the curb side takes them mirrored.
+WHITE, GREEN, STEEL_GRAY = C('#e4e4dc'), C('#2f5c40'), C('#6e7274')
+CAB, BODY, HOPPER = (38, 39, 45), (99, 47, 46), (22, 36, 45)   # how long, how high and how wide, in pixels
+WHEELS = (17.2, 52.4, 74.8)                                    # the middle of each axle: on the cab's side, and on the body's
+
+
+def framed(im):
+    """A drawing in the corner of a picture whose sides are multiples of sixteen; what is left over goes on in the color of its edge."""
+    out = canvas(-(-im.width // 16) * 16, -(-im.height // 16) * 16); a, b = im.load(), out.load()
+    for y in range(out.height):
+        for x in range(out.width): b[x, y] = a[min(x, im.width - 1), min(y, im.height - 1)]
+    return out
+
+
+def paint(w, h, base, seed):
+    """Paintwork: one color, and a few pixels a shade off it."""
+    im = canvas(w, h, base + (255,)); px = im.load(); r = random.Random(seed)
+    for y in range(0, h - 7, 8):
+        for x in range(0, w - 7, 8): put(px, x + r.randrange(8), y + r.randrange(8), lift(base, r.choice((5, -5))))
+    return im
+
+
+def disc(px, w, h, cx, cy, radius, c):
+    for y in range(h):
+        for x in range(w):
+            if math.hypot(x + .5 - cx, y + .5 - cy) <= radius: put(px, x, y, c)
+
+
+def stripes(x, y, a, b):
+    return a if ((x + y) // 4) % 2 else b
+
+
+def hazard(x, y):
+    return stripes(x, y, C('#e6ba24'), C('#1c1c1e'))
 
 
 def cab_side():
-    """The cab's side, its front to the left: the door with its window, the mirror on its arm, the step and grab rail, a blank panel
-    where the council's crest goes, the front wheel's arch, grime low down."""
-    r = random.Random(8400); im = canvas(32, 32); px = im.load(); d = ImageDraw.Draw(im)
-    for y in range(32):
-        for x in range(32): put(px, x, y, lift(WHITE, r.randint(-3, 3) - max(0, y - 22) * 2 - (6 if x < 2 else 0)))
-    d.polygon([(2, 16), (5, 6), (11, 6), (11, 16)], fill=(26, 32, 42)); d.line((5, 6, 3, 15), fill=(70, 84, 100))
-    d.rectangle((12, 5, 27, 27), outline=(150, 150, 146)); d.rectangle((13, 6, 26, 15), fill=(24, 30, 40)); d.line((14, 14, 19, 7), fill=(60, 72, 90))
-    d.rectangle((24, 17, 25, 18), fill=(70, 72, 74))
-    d.rectangle((15, 19, 23, 24), fill=(240, 240, 234), outline=(176, 176, 170))
-    d.rectangle((0, 7, 1, 13), fill=(30, 30, 32)); d.line((1, 9, 3, 9), fill=(30, 30, 32))
-    d.line((29, 9, 29, 24), fill=(196, 200, 204)); d.point((29, 8), fill=(120, 120, 120)); d.point((29, 25), fill=(120, 120, 120))
-    d.rectangle((14, 28, 26, 30), fill=(46, 46, 48)); d.line((15, 29, 25, 29), fill=(90, 90, 92))
-    d.pieslice((0, 22, 12, 40), 180, 360, fill=(14, 14, 16))
-    for _ in range(30):
-        x, y = r.randint(0, 31), r.randint(24, 31)
-        if px[x, y][0] > 100: put(px, x, y, mix(px[x, y], (80, 70, 56), .5))
+    """The cab's side: the mirror, the door with its window, handle and a blank panel where the council's crest goes, the steps before the wheel, the wheel's
+    arch, the grab rail behind the door, and the road's dirt along the foot."""
+    w, h, _ = CAB; im = paint(w, h, WHITE, 8400); px = im.load(); d = ImageDraw.Draw(im); seam, seam_dark = '#bdbdb4', '#a2a299'
+    d.line((0, 0, w, 0), fill='#f4f4ee'); d.line((0, 1, w, 1), fill='#eeeee7'); d.line((0, 0, 0, h), fill='#f0f0e9')
+    d.rectangle((5, 3, 27, 31), outline=seam); d.line((27, 3, 27, 31), fill=seam_dark); d.line((5, 31, 27, 31), fill=seam_dark)
+    d.rectangle((7, 5, 25, 17), fill='#4a5058'); d.rectangle((8, 6, 24, 16), fill='#1a222d')
+    for x0, c in ((11, '#33425a'), (12, '#33425a'), (15, '#26323f')): d.line((x0, 15, x0 + 8, 7), fill=c)
+    d.rectangle((1, 7, 3, 14), fill='#1e1f22'); d.line((1, 7, 1, 14), fill='#3b3e42'); d.point((4, 9), fill='#1e1f22')
+    d.rectangle((22, 20, 25, 21), fill='#4a4c4e'); d.line((22, 20, 25, 20), fill='#7a7c7e')
+    d.rectangle((9, 20, 18, 26), fill='#f2f2ec', outline=seam)
+    d.line((31, 9, 31, 27), fill='#8f9396'); d.line((32, 9, 32, 27), fill='#c8c8c0'); d.point((31, 8), fill='#5c5e60'); d.point((31, 28), fill='#5c5e60')
+    for x in range(w):
+        for y in (36, 37, 38): put(px, x, y, C(('#d2d0c4', '#c2bfb1', '#a9a594')[y - 36]))
+        if x % 7 in (1, 2, 5): put(px, x, 35, C('#d2d0c4'))
+    d.rectangle((1, 30, 6, 36), fill='#2a2b2d'); d.line((1, 32, 6, 32), fill='#6a6c6e'); d.line((1, 36, 6, 36), fill='#6a6c6e')
+    disc(px, w, h, WHEELS[0], 40.2, 9.6, C('#8e8e86')); disc(px, w, h, WHEELS[0], 40.2, 8.6, C('#131315'))
     return im
 
 
 def cab_front():
-    """The cab's front: the windscreen and its wipers, the grille, two headlamps, the bumper and a blank plate."""
-    r = random.Random(8402); im = canvas(32, 32); px = im.load(); d = ImageDraw.Draw(im)
-    for y in range(32):
-        for x in range(32): put(px, x, y, lift(WHITE, r.randint(-3, 3) - max(0, y - 20) * 2))
-    d.rectangle((2, 3, 29, 15), fill=(22, 28, 38)); d.line((3, 4, 10, 14), fill=(52, 64, 82)); d.line((16, 4, 22, 14), fill=(40, 50, 66))
-    d.line((6, 15, 13, 11), fill=(30, 30, 30)); d.line((18, 15, 25, 11), fill=(30, 30, 30))
-    d.rectangle((9, 18, 22, 25), fill=(36, 38, 40))
-    for y in range(19, 25, 2): d.line((10, y, 21, y), fill=(84, 88, 92))
-    for x0 in (2, 24):
-        d.rectangle((x0, 18, x0 + 5, 22), fill=(60, 62, 64)); d.rectangle((x0 + 1, 19, x0 + 4, 21), fill=(242, 236, 206))
-        d.rectangle((x0 + 1, 23, x0 + 4, 23), fill=(232, 150, 40))
-    d.rectangle((0, 27, 31, 31), fill=(52, 54, 56)); d.line((0, 27, 31, 27), fill=(84, 86, 88))
-    d.rectangle((12, 28, 19, 30), fill=(236, 232, 214))
-    for x in (12, 14, 16, 18): put(px, x, 0, (230, 140, 40))
+    """The cab's front: the marker lamps, the windscreen and its wipers, the grille between the headlamps with their indicators, the bumper and a blank plate."""
+    _, h, w = CAB; im = paint(w, h, WHITE, 8402); d = ImageDraw.Draw(im)
+    d.line((0, 0, w, 0), fill='#f4f4ee'); d.line((0, 0, 0, h), fill='#f0f0e9'); d.line((w - 1, 1, w - 1, h), fill='#c9c9c0')
+    for x in (12, 18, 25, 31): d.line((x, 1, x + 1, 1), fill='#e68c28')
+    d.rectangle((2, 3, 42, 18), fill='#4a5058'); d.rectangle((3, 4, 41, 17), fill='#1a222d')
+    for x0, c in ((6, '#33425a'), (7, '#33425a'), (11, '#26323f'), (27, '#2b384a')): d.line((x0, 15, x0 + 10, 5), fill=c)
+    for x0 in (8, 24):
+        d.line((x0, 17, x0 + 11, 13), fill='#0c0e12')
+    d.line((2, 19, 42, 19), fill='#f0f0e9'); d.line((2, 21, 42, 21), fill='#bdbdb4')
+    d.rectangle((14, 23, 30, 31), fill='#26282a')
+    for y in (24, 26, 28, 30): d.line((15, y, 29, y), fill='#5b5f63')
+    for x0 in (3, 34):
+        d.rectangle((x0, 23, x0 + 7, 28), fill='#4a4c4e'); d.rectangle((x0 + 1, 24, x0 + 6, 27), fill='#f2ecce'); d.rectangle((x0 + 2, 24, x0 + 3, 25), fill='#fffdf0')
+        d.rectangle((x0 + 1, 30, x0 + 6, 31), fill='#e89628'); d.line((x0 + 1, 31, x0 + 6, 31), fill='#b8701a')
+    d.rectangle((0, 33, w - 1, h - 1), fill='#34363a'); d.line((0, 33, w - 1, 33), fill='#5a5d61'); d.line((0, h - 1, w - 1, h - 1), fill='#202124')
+    d.rectangle((15, 34, 29, 37), fill='#ece8d6'); d.line((15, 37, 29, 37), fill='#c4bfa9')
     return im
 
 
 def cab_roof():
-    im = grain(8404, WHITE, 3); d = ImageDraw.Draw(im); d.rectangle((5, 4, 10, 9), fill=(196, 196, 190), outline=(160, 160, 156)); return im
+    w, _, h = CAB; im = paint(h, w, WHITE, 8404); d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, h - 1, w - 1), outline='#c9c9c0'); d.rectangle((14, 14, 30, 26), fill='#dadad1', outline='#a9a9a0'); d.line((15, 15, 29, 15), fill='#f4f4ee')
+    return im
+
+
+def ribbed(im, across, along, first=12, apart=12):
+    """The body's panels: every twelve pixels a rib, lit on one side and in shadow on the other."""
+    px = im.load(); n = first
+    while n < along - 6:
+        for k in range(across):
+            for j, by in ((0, 16), (1, -14)):
+                x, y = (n + j, k) if im.width == along else (k, n + j); put(px, x, y, lift(GREEN, by))
+        n += apart
+    return im
 
 
 def body_side():
-    """The body's side, 32 by 16 along its length: ribbed panels, rivet lines top and bottom, a reflective band of chevrons, grime
-    thrown up over the rear wheels."""
-    r = random.Random(8406); im = canvas(32, 16); px = im.load()
-    for y in range(16):
-        for x in range(32):
-            c = lift(GREEN, r.randint(-3, 3) + (10 if x % 4 == 0 else 0) - (8 if x % 4 == 1 else 0))
-            if x in (0, 16): c = lift(GREEN, -26)
-            if y in (1, 13) and x % 2 == 0: c = lift(GREEN, 30)
-            if y in (0, 15): c = lift(GREEN, -18)
-            if y in (10, 11):
-                c = (226, 196, 60) if ((x + (y - 10)) // 2) % 2 else (196, 46, 40)
-                c = lift(c, r.randint(-8, 4))
-            put(px, x, y, c)
-    for _ in range(40):
-        x, y = r.randint(12, 28), r.randint(8, 15)
-        put(px, x, y, mix(px[x, y], (52, 44, 34), .55))
-    for x in range(13, 28, 3):
-        for y in range(15, 15 - r.randint(2, 6), -1): put(px, x, y, mix(px[x, y], (40, 34, 28), .5))
+    """The body's side: ribbed panels between a top and a bottom rail, a reflective band of slanting red and yellow, an arch over each of the rear wheels, and
+    the dirt they throw up. The upper part of each wheel is drawn in its arch, for the wheel's own side lies level with the body's."""
+    w, h, _ = BODY; im = ribbed(paint(w, h, GREEN, 8406), h, w); px = im.load(); d = ImageDraw.Draw(im)
+    for y, by in ((0, 30), (1, 14), (2, -24), (43, 14), (44, -6), (45, -14), (46, -26)):
+        for x in range(w): put(px, x, y, lift(GREEN, by))
+    for x, by in ((0, 14), (1, -14), (w - 2, 14), (w - 1, -20)):
+        for y in range(2, 43): put(px, x, y, lift(GREEN, by))
+    for x in range(6, w - 4, 6):
+        if x % 12:
+            for y in (5, 40): put(px, x, y, lift(GREEN, 24))
+    for y in range(28, 32):
+        for x in range(2, w - 2): put(px, x, y, stripes(x, y, C('#e0c03a'), C('#c03228')))
+    r = random.Random(8407); dirt = mix(GREEN, C('#4a3e2e'), .55)
+    for x in range(38, 92):
+        high = r.choice((0, 2, 3, 5, 6)) if x % 2 else r.choice((1, 2, 4))
+        for y in range(43 - high, 47): put(px, x, y, dirt if y < 43 else mix(px[x, y][:3], C('#4a3e2e'), .5))
+    wheel = truck_wheel()
+    for cx in WHEELS[1:]:
+        disc(px, w, h, cx, 48.4, 9.8, lift(GREEN, -30)); disc(px, w, h, cx, 48.4, 8.8, C('#0f0f11'))
+        im.alpha_composite(wheel.crop((0, 0, 16, 7)), (round(cx - 8), 40))
     return im
 
 
 def body_top():
-    im = canvas(); px = im.load(); r = random.Random(8408)
-    for y in range(16):
-        for x in range(16): put(px, x, y, lift(GREEN, r.randint(-4, 4) + (8 if y % 4 == 0 else 0)))
-    for _ in range(10): put(px, r.randint(0, 15), r.randint(0, 15), (78, 74, 60))
+    w, _, h = BODY; im = ribbed(paint(h, w, GREEN, 8408), h, w); d = ImageDraw.Draw(im); edge = lift(GREEN, 18)
+    d.line((0, 0, 0, w), fill=edge); d.line((h - 1, 0, h - 1, w), fill=edge); d.line((1, 0, 1, w), fill=lift(GREEN, -16)); d.line((h - 2, 0, h - 2, w), fill=lift(GREEN, -16))
     return im
 
 
 def body_end():
-    im = canvas(); px = im.load(); r = random.Random(8409)
-    for y in range(16):
-        for x in range(16): put(px, x, y, lift(GREEN, r.randint(-3, 3) - (20 if x in (0, 15) or y in (0, 15) else 0)))
-    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)): put(px, x, y, lift(GREEN, 30))
+    """The body's two ends, of which only the strip over the cab and the one over the hopper are seen."""
+    _, h, w = BODY; im = paint(w, h, GREEN, 8409); d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, w - 1, h - 1), outline=lift(GREEN, -20)); d.line((0, 0, w - 1, 0), fill=lift(GREEN, 30)); d.line((1, 1, w - 2, 1), fill=lift(GREEN, 14)); d.line((1, 2, w - 2, 2), fill=lift(GREEN, -24))
     return im
 
 
-def hazard(x, y):
-    return (230, 186, 36) if ((x + y) // 3) % 2 else (28, 28, 30)
-
-
 def hopper_rear():
-    """The hopper's mouth from behind: the packer blade hanging in the dark, the bin lift's arms and comb below, the tailgate's edge
-    striped, the rear lamps."""
-    r = random.Random(8410); im = canvas(32, 32); px = im.load(); d = ImageDraw.Draw(im); steel = C('#6e7274')
-    for y in range(32):
-        for x in range(32):
-            c = lift(steel, r.randint(-4, 4))
-            if x < 3 or x > 28 or y < 3: c = hazard(x, y)
-            put(px, x, y, c)
-    d.rectangle((5, 6, 26, 21), fill=(12, 12, 14)); d.polygon([(5, 6), (26, 6), (26, 11), (5, 14)], fill=(96, 100, 102))
-    d.line((5, 14, 26, 11), fill=(150, 154, 156)); d.line((7, 7, 24, 7), fill=(120, 124, 126))
-    for x0 in (7, 21):
-        d.rectangle((x0, 20, x0 + 3, 31), fill=(150, 152, 154)); d.line((x0, 20, x0, 31), fill=(190, 192, 194))
-    d.rectangle((6, 24, 25, 26), fill=(120, 122, 124)); d.line((6, 24, 25, 24), fill=(170, 172, 174))
-    for x in range(7, 25, 3): put(px, x, 23, (120, 122, 124))
-    d.rectangle((3, 26, 5, 30), fill=(190, 34, 30)); d.rectangle((26, 26, 28, 30), fill=(190, 34, 30))
-    d.rectangle((3, 23, 5, 25), fill=(232, 150, 40)); d.rectangle((26, 23, 28, 25), fill=(232, 150, 40))
-    for _ in range(25):
-        x, y = r.randint(5, 26), r.randint(19, 31); put(px, x, y, mix(px[x, y], (60, 50, 36), .45))
+    """The hopper from behind: its mouth with the packer's blade hanging in the dark, the tailgate's edge striped, the lift's two arms with the comb between
+    them, and the rear lamps, amber over red."""
+    _, h, w = HOPPER; im = paint(w, h, STEEL_GRAY, 8410); px = im.load(); d = ImageDraw.Draw(im)
+    for y in range(h):
+        for x in range(w):
+            if x < 3 or x >= w - 3 or y < 3: put(px, x, y, hazard(min(x, w - 1 - x, w // 2 - 1), y))
+    d.line((3, 3, w - 4, 3), fill='#8d9193')
+    d.rectangle((6, 5, w - 7, 21), fill='#0e0e10')
+    d.rectangle((6, 5, w - 7, 11), fill='#5b5f62'); d.line((6, 5, w - 7, 5), fill='#787c7f'); d.line((6, 12, w - 7, 12), fill='#a4a8aa'); d.line((6, 13, w - 7, 13), fill='#3a3d3f')
+    d.line((6, 22, w - 7, 22), fill='#a4a8aa')
+    d.rectangle((8, 26, w - 9, 28), fill='#7f8385'); d.line((8, 26, w - 9, 26), fill='#a4a8aa'); d.line((8, 28, w - 9, 28), fill='#55595b')
+    for x in range(16, w - 16, 3): d.line((x, 24, x, 25), fill='#8d9193')
+    for x0 in (10, w - 14):
+        d.rectangle((x0, 20, x0 + 3, h - 1), fill='#969a9c'); d.line((x0, 20, x0, h - 1), fill='#bec2c4'); d.line((x0 + 3, 20, x0 + 3, h - 1), fill='#6c7072')
+    for x0 in (4, w - 8):
+        d.rectangle((x0, 24, x0 + 3, 26), fill='#e89628'); d.line((x0, 24, x0 + 3, 24), fill='#f6bc5c')
+        d.rectangle((x0, 28, x0 + 3, 32), fill='#be221e'); d.line((x0, 28, x0 + 3, 28), fill='#e4564c')
+    for x in range(3, w - 3):
+        if not (10 <= x < 14 or w - 14 <= x < w - 10): put(px, x, h - 1, C('#4c5052')); put(px, x, h - 2, C('#5b5f61'))
     return im
 
 
 def hopper_side():
-    """The hopper's side: steel, the packer's ram slanting up it, hazard stripes at the tailgate's edge."""
-    r = random.Random(8412); im = canvas(); px = im.load(); d = ImageDraw.Draw(im); steel = C('#6e7274')
-    for y in range(16):
-        for x in range(16): put(px, x, y, lift(steel, r.randint(-4, 4) - (12 if y > 12 else 0)))
-    d.line((2, 13, 11, 3), fill=(200, 204, 206), width=2); d.line((3, 14, 12, 4), fill=(110, 112, 114))
-    for y in range(16):
-        for x in (14, 15): put(px, x, y, hazard(x, y))
+    """The hopper's side: steel, the packer's ram slanting up it, and the stripes at the tailgate's edge."""
+    w, h, _ = HOPPER; im = paint(w, h, STEEL_GRAY, 8412); px = im.load(); d = ImageDraw.Draw(im)
+    d.line((0, 0, w - 1, 0), fill='#9a9ea0'); d.line((0, 1, w - 1, 1), fill='#83878a'); d.line((0, h - 2, w - 1, h - 2), fill='#5b5f61'); d.line((0, h - 1, w - 1, h - 1), fill='#4c5052')
+    d.line((0, 0, 0, h - 1), fill='#585c5e')
+    for k, c in ((0, '#c8ccce'), (1, '#a4a8aa'), (2, '#a4a8aa'), (3, '#55595b')):
+        for i in range(20): d.point((3 + i // 2 + k, 28 - i), fill=c)
+    d.rectangle((2, 28, 7, 31), fill='#55595b'); d.rectangle((3, 29, 6, 30), fill='#83878a')
+    d.rectangle((12, 6, 17, 9), fill='#55595b'); d.rectangle((13, 7, 16, 8), fill='#83878a')
+    for y in range(h):
+        for x in range(w - 3, w): put(px, x, y, hazard(x, y))
     return im
+
+
+def hopper_top():
+    w, _, h = HOPPER; im = paint(h, w, STEEL_GRAY, 8413); px = im.load(); d = ImageDraw.Draw(im)
+    d.line((0, 0, 0, w), fill='#83878a'); d.line((h - 1, 0, h - 1, w), fill='#83878a'); d.line((0, 7, h - 1, 7), fill='#585c5e'); d.line((0, 8, h - 1, 8), fill='#83878a')
+    for y in range(w - 3, w):
+        for x in range(h): put(px, x, y, hazard(x, y))
+    return im
+
+
+def truck_wheel():
+    """A wheel from its side, clear outside the tire: the tire, the rim lit from above, the hub and its nuts."""
+    return art("""
+        .....kkkkkk.....
+        ...kkttttttkk...
+        ..kttttttttttk..
+        .ktttthhhhttttk.
+        .kttthrrrrhtttk.
+        kttthrrrrrrstttk
+        ktthrrrnnrrrsttk
+        ktthrrnccnrrsttk
+        ktthrrnccnrrsttk
+        ktthrrrnnrrrsttk
+        kttthrrrrrrstttk
+        .ktttsrrrrstttk.
+        .kttttssssttttk.
+        ..kttttttttttk..
+        ...kkttttttkk...
+        .....kkkkkk.....""", {'k': '#151516', 't': '#212123', 'h': '#abadaf', 'r': '#8e9092', 's': '#66686a', 'n': '#5a5c5e', 'c': '#3a3c3e'})
 
 
 def chassis():
-    r = random.Random(8414); im = canvas(); px = im.load()
-    for y in range(16):
-        for x in range(16):
-            c = lift(C('#222426'), r.randint(-3, 3))
-            if (x % 5, y % 6) == (2, 3): c = C('#5a5c5e')
-            if r.random() < .04: c = C('#5a3420')
-            put(px, x, y, c)
+    """The frame under the truck: a dark rail along each side, and its underside."""
+    im = even(16, 16, '#1c1d1f', 8414); d = ImageDraw.Draw(im)
+    d.line((0, 0, 15, 0), fill='#3a3d40'); d.line((0, 1, 15, 1), fill='#292b2d'); d.line((0, 2, 15, 2), fill='#17181a')
     return im
 
 
-def lift_steel():
-    r = random.Random(8416); im = canvas(); px = im.load(); d = ImageDraw.Draw(im)
-    for y in range(16):
-        for x in range(16): put(px, x, y, lift(C('#8c8e90'), r.randint(-5, 5) + (14 if y < 3 else 0)))
-    for x in range(1, 16, 3): d.rectangle((x, 0, x + 1, 2), fill=(176, 178, 180))
-    for _ in range(6): put(px, r.randint(0, 15), r.randint(4, 15), (40, 36, 30))
-    return im
-
-
-def beacon():
-    im = canvas(); px = im.load()
-    for y in range(16):
-        for x in range(16): put(px, x, y, mix((214, 118, 10), (255, 196, 70), .5 + .5 * math.sin(x / 1.3)))
-    return im
+# The bin lift on the curb side: a comb on a hinge bar, two legs and a foot bar; between its teeth and its legs one sees the hopper behind it.
+COMB = {'h': '#b4b8ba', 'b': '#8c9092', 'd': '#6a6e70', 'k': '#3a3c3e'}
+things('truck_lift', 32, face=art("""
+    hb..hb..hb..hb..
+    bd..bd..bd..bd..
+    hhhhhhhhhhhhhhhh
+    bbbbbbbbbbbbbbbb
+    dddddddddddddddd
+    kkkkkkkkkkkkkkkk
+    .hbd........hbd.
+    .hbd........hbd.
+    .hbd........hbd.
+    hhhhhhhhhhhhhhhh
+    dddddddddddddddd""", COMB), end=art("""
+    hbbd
+    hbbd
+    hhhh
+    bbbb
+    dddd
+    kkkk
+    hbbd
+    hbbd
+    hbbd
+    hhhh
+    dddd""", COMB), top=art('\n'.join(['hbbb', 'dddd', '....', '....'] * 4), COMB))
+things('truck_beacon', side=art("""
+    yyyyyy
+    oywwyo
+    oywwyo
+    oywwyo
+    kkkkkk""", {'y': '#ffc446', 'o': '#e08a16', 'w': '#ffe29a', 'k': '#b0660c'}), top=art("""
+    oyyyyo
+    ywwwwy
+    ywwwwy
+    ywwwwy
+    ywwwwy
+    oyyyyo""", {'y': '#ffc446', 'o': '#e08a16', 'w': '#ffe29a'}))
 
 
 def panel_body():
-    """The body's ribs where a panel sits, to match the body's side."""
-    r = random.Random(8418); im = canvas(); px = im.load()
-    for y in range(16):
-        for x in range(16):
-            c = lift(GREEN, r.randint(-3, 3) + (10 if x % 4 == 0 else 0) - (8 if x % 4 == 1 else 0))
-            if y in (1, 14) and x % 2 == 0: c = lift(GREEN, 30)
-            put(px, x, y, c)
-    return im
+    """The body's paint at the edges of a panel."""
+    return paint(16, 16, GREEN, 8418)
 
 
 # ------------------------------------------------------------------------------------------------ the keepsakes
@@ -1221,7 +1536,7 @@ KEEPSAKES = {'collection_slipper': slipper, 'collection_lead': lead, 'collection
 # ------------------------------------------------------------------------------------------------ what is drawn
 MATERIALS = {'brick_red': (brick_red, 4), 'brick_stock': (brick_stock, 4), 'render': (render, 4), 'pebbledash': (pebbledash, 4),
              'stone_band': (stone_band, 3), 'slate': (slate, 4), 'roof_tile': (roof_tile, 4), 'tarmac': (tarmac, 4),
-             'tarmac_line': (tarmac_line, 3), 'paving': (paving, 4), 'path_tiles': (path_tiles, 3), 'alley_setts': (alley_setts, 4),
+             'tarmac_line': (tarmac_line, 3), 'paving': (paving, 4), 'path_tiles': (path_tiles, 3), 'porch_tiles': (porch_tiles, 3), 'alley_setts': (alley_setts, 4),
              'arch_brick': (arch_brick, 4), 'arch_dark': (arch_dark, 2), 'arch_fade': (arch_fade, 3), 'shutter': (shutter, 3),
              'scrub': (scrub, 4), 'privet': (privet, 3), 'parapet': (parapet, 3), 'ballast': (ballast, 3)}
 RENDER_TYPE = {'arch_fade': 'minecraft:translucent', 'scrub': 'minecraft:cutout', 'privet': 'minecraft:cutout'}
@@ -1230,7 +1545,7 @@ ROOFS = ('slate', 'roof_tile')
 # rust stood in every third or fourth square.
 WEIGHTS = {'brick_red': [12, 12, 2, 1], 'brick_stock': [12, 12, 2, 1], 'render': [36, 1, 1, 1], 'pebbledash': [8, 8, 8, 1], 'stone_band': [6, 6, 1],
            'slate': [12, 12, 1, 1], 'roof_tile': [12, 12, 1, 1], 'tarmac': [36, 1, 1, 1], 'tarmac_line': [6, 2, 2], 'paving': [28, 1, 1, 2],
-           'path_tiles': [12, 2, 1], 'alley_setts': [8, 8, 2, 1], 'arch_brick': [10, 10, 1, 1], 'shutter': [16, 1, 1], 'parapet': [8, 8, 1], 'kerb': [6, 6, 1]}
+           'path_tiles': [12, 2, 1], 'porch_tiles': [12, 2, 1], 'alley_setts': [8, 8, 2, 1], 'arch_brick': [10, 10, 1, 1], 'shutter': [16, 1, 1], 'parapet': [8, 8, 1], 'kerb': [6, 6, 1]}
 
 
 def dealt(name, path, n):
@@ -1255,48 +1570,33 @@ def new_textures():
     out.update({T + k + '.png': v for k, v in {
         'reveal': reveal(), 'canopy_lead': canopy_lead(), 'canopy_fascia': painted_board(8322, '#e2ddd0', shade_rows=(14, 15)),
         'canopy_soffit': painted_board(8323, '#c8c2b4', lines=(3, 7, 11, 15)), 'canopy_bracket': painted_board(8324, '#d8d2c4', shade_rows=(0, 15)),
-        'porch_post': post(), 'coping': coping(), 'flaunch': flaunch(), 'chimney_pot': chimney_pot(), 'pot_top': pot_top(), 'cowl': cowl(),
-        'downpipe': downpipe(), 'dish': dish(False), 'dish_back': dish(True), 'galvanized': galvanized(), 'crate_side': crate_side(),
-        'crate_top': crate_top(), 'pot_side': pot_side(), 'soil': soil(), 'plant_0': plant(0), 'plant_1': plant(1), 'plant_2': plant(2),
-        'lamp_column': column(), 'lamp_base': lamp_base(), 'sodium_housing': sodium_housing(), 'sodium_head': sodium_glow(),
-        'bulkhead': bulkhead(), 'bulkhead_body': bulkhead_body(), 'council_notice': council_notice(), 'cable_tie': cable_tie(),
-        'alley_notice': alley_notice(),
-        'truck_cab_side': cab_side(), 'truck_cab_front': cab_front(), 'truck_cab_roof': cab_roof(), 'truck_body_side': body_side(),
-        'truck_body_top': body_top(), 'truck_body_end': body_end(), 'truck_hopper_rear': hopper_rear(), 'truck_hopper_side': hopper_side(),
-        'truck_wheel': round_face(16, '#1c1c1e', '#8e9092', '#4a4c4e', 8420), 'truck_tread': tread(8421), 'truck_chassis': chassis(),
-        'truck_lift': lift_steel(), 'truck_beacon': beacon(), 'panel_body': panel_body(), 'bin_tread': tread(8422, '#141414'),
+        'coping': coping(), 'flaunch': flaunch(), 'chimney_pot': chimney_pot(), 'cowl': cowl(), 'galvanized': galvanized(),
+        'bulkhead_body': bulkhead_body(), 'council_notice': council_notice(), 'cable_tie': cable_tie(), 'alley_notice': alley_notice(),
+        'truck_cab_side': framed(cab_side()), 'truck_cab_front': framed(cab_front()), 'truck_cab_roof': framed(cab_roof()), 'truck_body_side': framed(body_side()),
+        'truck_body_top': framed(body_top()), 'truck_body_end': framed(body_end()), 'truck_hopper_rear': framed(hopper_rear()), 'truck_hopper_side': framed(hopper_side()),
+        'truck_hopper_top': framed(hopper_top()), 'truck_wheel': truck_wheel(), 'truck_tread': tread(8421), 'truck_chassis': chassis(), 'panel_body': panel_body(),
+        'bin_tread': tread(8422, '#141414'),
     }.items()})
     for name, fn in KEEPSAKES.items(): out[f'item/{name}.png'] = fn()
     return out
 
 
-REDRAWN = ('wheel', 'heater', 'microwave', 'shell', 'lamp_metal', 'brass', 'window_open')
-
-
 def textures():
-    out = {T + 'bin_side.png': bin_side(), T + 'bin_front.png': bin_front(), T + 'bin_lid.png': bin_lid(),
-           T + 'wheel.png': round_face(16, '#141414', '#5a5c5e', '#2a2a2c', 8090, tread=False),
-           T + 'bag.png': bag(), T + 'microwave_front.png': microwave_front(), T + 'microwave.png': microwave_body(),
-           T + 'carpet_side.png': carpet_side(), T + 'carpet_end.png': carpet_end(), T + 'shade.png': shade(), T + 'brass.png': brass(),
-           T + 'fabric.png': fabric(), T + 'shell.png': shell(), T + 'cardboard.png': cardboard(), T + 'plates_top.png': plates_top(),
-           T + 'grille.png': grille(), T + 'heater.png': heater_body(), T + 'porch_off.png': porch_glass(False), T + 'porch_on.png': porch_glass(True),
-           T + 'lamp_metal.png': lamp_metal(), T + 'window_dark.png': window(0), T + 'window_lit.png': window(1), T + 'window_open.png': window_open(),
-           T + 'panel_shut.png': panel(0), T + 'panel_open.png': panel(1)}
-    out.update(new_textures())
+    out = {T + name + '.png': things_.image() for name, things_ in SHEETS.items()}
+    out.update({T + 'shell.png': shell(), T + 'lamp_metal.png': lamp_metal(), T + 'window_dark.png': window(0), T + 'window_lit.png': window(1),
+                T + 'window_open.png': window_open(), T + 'panel_shut.png': panel(0), T + 'panel_open.png': panel(1)})
+    new = new_textures(); assert not set(new) & set(out), sorted(set(new) & set(out)); out.update(new)
     return out
 
 
 # ------------------------------------------------------------------------------------------------ models
 def el(a, b, faces, rot=None):
-    """A piece from a to b; each face names its texture, or (texture, uv), or (texture, uv, extra face keys)."""
+    """A piece from a to b. A face names its texture, and takes of it, at the game's own place, a patch as large as itself; or (texture, the name of a drawing on
+    that texture's sheet), a `!` before the name turning it half round; or (texture, uv). Any of the last two may bring extra face keys."""
     fs = {}
     for f, t in faces.items():
-        if isinstance(t, tuple):
-            face = {'texture': '#' + t[0], 'uv': list(t[1])}
-            if len(t) > 2: face.update(t[2])
-        else:
-            face = {'texture': '#' + t, 'uv': [0, 0, 16, 16]}
-        fs[f] = face
+        name, at, *extra = t if isinstance(t, tuple) else (t, redrawn._where(a, b, f))
+        fs[f] = {'texture': '#' + name, **({'drawing': at} if isinstance(at, str) else {'uv': list(at)}), **(extra[0] if extra else {})}
     e = {'from': list(a), 'to': list(b), 'faces': fs}
     if rot: e['rotation'] = rot
     return e
@@ -1314,11 +1614,22 @@ def tex(**kw):
 
 
 def model(textures_, elements, render_type='minecraft:cutout'):
+    for e in elements:
+        for side, face in e['faces'].items():
+            if 'drawing' in face:
+                page = SHEETS[textures_[face['texture'][1:]][len(NS + T):]]
+                e['faces'][side] = {'texture': face['texture'], 'uv': page.uv(face['drawing'], *redrawn.size_of(e['from'], e['to'], side), False),
+                                    **{k: v for k, v in face.items() if k not in ('texture', 'drawing')}}
     return {'parent': 'minecraft:block/block', 'render_type': render_type, 'textures': textures_, 'elements': elements}
 
 
 def every(t):
     return {s: t for s in ALL}
+
+
+def round_(t, top=None):
+    """The four sides of a thin upright (see upright()), and its two ends."""
+    return {**{s: (t, 'side') for s in SIDES}, **({'up': (t, top), 'down': (t, top)} if top else {})}
 
 
 def new_models():
@@ -1352,15 +1663,15 @@ def new_models():
                      el((14, 0, 0), (16, 16, 16), {'north': ('door', (14, 0, 16, 16)), 'east': 'reveal', 'west': 'reveal', 'up': 'reveal', 'down': 'reveal'}),
                      el((2, 0, 3), (14, 16, 16), {'north': ('door', (2, 0, 14, 16)), 'up': 'reveal', 'down': 'reveal'})]
             if half == 0:
-                parts.append(el((1, 0, -1.5), (15, 1, 3), {'north': ('band', (1, 14, 15, 16)), 'up': ('band', (1, 0, 15, 4)),
-                                                           'east': ('band', (0, 14, 4, 16)), 'west': ('band', (0, 14, 4, 16))}))
+                parts.append(el((1, 0, -1.5), (15, 1, 3), {'north': ('band', (1, 14, 15, 15)), 'up': ('band', (1, 0, 15, 4.5)),
+                                                           'east': ('band', (0, 14, 4.5, 15)), 'west': ('band', (0, 14, 4.5, 15))}))
             else:
                 parts.append(el((2, 14, 0), (14, 16, 3), {'north': ('reveal', (2, 0, 14, 2)), 'down': ('door', (2, 0, 14, 3)), 'east': 'reveal', 'west': 'reveal'}))
             out[M + f'door_{design}_{half}.json'] = model(tex(door=T + leaf, reveal=T + 'reveal', band=T + 'stone_band_0'), parts)
     for n in range(1, 8):
         out[M + f'number_{n}_0.json'] = model(tex(plaque=T + f'number_{n}'), [
-            el((4, 3, 15.5), (12, 13, 16), {'north': ('plaque', (4, 3, 12, 13)), 'east': ('plaque', (7, 3, 7.5, 13)),
-                                             'west': ('plaque', (8, 3, 8.5, 13)), 'up': ('plaque', (5, 7, 11, 7.5)), 'down': ('plaque', (5, 8, 11, 8.5))})])
+            el((4, 3, 15.5), (12, 13, 16), {'north': ('plaque', (4, 3, 12, 13)), 'east': ('plaque', (4, 3, 4.5, 13)),
+                                             'west': ('plaque', (11.5, 3, 12, 13)), 'up': ('plaque', (4, 3, 12, 3.5)), 'down': ('plaque', (4, 12.5, 12, 13))})])
     for kind in ('sash', 'net'):
         for half, name in ((0, 'lower'), (1, 'upper')):
             for state in range(3):
@@ -1378,8 +1689,8 @@ def new_models():
         el((1, 8, 12), (2.5, 13, 16), every('bracket')), el((13.5, 8, 12), (15, 13, 16), every('bracket')),
         el((1, 11, 8), (2.5, 13, 12), every('bracket')), el((13.5, 11, 8), (15, 13, 12), every('bracket'))])
     out[M + 'porch_post_0.json'] = model(tex(post=T + 'porch_post'), [
-        el((6, 0, 6), (10, 16, 10), {s: 'post' for s in SIDES}), el((5.5, 14.5, 5.5), (10.5, 16, 10.5), every('post')),
-        el((5.5, 0, 5.5), (10.5, 1.5, 10.5), every('post'))])
+        el((6, 0, 6), (10, 16, 10), round_('post')), el((5.5, 14.5, 5.5), (10.5, 16, 10.5), every(('post', 'block'))),
+        el((5.5, 0, 5.5), (10.5, 1.5, 10.5), every(('post', 'block')))])
     for stage, wall in enumerate(('brick_red_0', 'brick_stock_1', 'render_0')):
         out[M + f'garden_wall_{stage}.json'] = model(tex(wall=T + wall, coping=T + 'coping'), [
             el((0, 0, 4), (16, 10, 12), {'north': ('wall', (0, 6, 16, 16)), 'south': ('wall', (0, 6, 16, 16)), 'east': ('wall', (4, 6, 12, 16)),
@@ -1390,50 +1701,48 @@ def new_models():
     for stage, ps in pots.items():
         parts = [el((2, 0, 2), (14, 2, 14), {**{s: ('flaunch', (2, 14, 14, 16)) for s in SIDES}, 'up': 'flaunch', 'down': 'flaunch'})]
         for (x0, z0, x1, z1, top) in ps:
-            parts.append(el((x0, 2, z0), (x1, top, z1), {**{s: ('pot', (3, 16 - top, 3 + x1 - x0, 14)) for s in SIDES}, 'up': 'pot_top'}))
+            parts.append(el((x0, 2, z0), (x1, top, z1), {**{s: ('pot', (3, 16 - top, 3 + x1 - x0, 14)) for s in SIDES}, 'up': ('pot_top', 'six' if x1 - x0 == 6 else 'five')}))
         if stage == 2:
             parts.append(el((4, 13, 4), (12, 16, 12), {**{s: ('cowl', (4, 0, 12, 3)) for s in SIDES}, 'up': 'cowl', 'down': 'cowl'}))
         out[M + f'chimney_pot_{stage}.json'] = model(tex(flaunch=T + 'flaunch', pot=T + 'chimney_pot', pot_top=T + 'pot_top', cowl=T + 'cowl'), parts)
     for stage in range(3):
         parts = []
         if stage == 0:
-            parts += [el((6.5, 0, 13), (9.5, 16, 16), {s: 'pipe' for s in SIDES}), el((6, 7, 12.5), (10, 8, 16), every('pipe'))]
+            parts += [el((6.5, 0, 13), (9.5, 16, 16), round_('pipe')), el((6, 7, 12.5), (10, 8, 16), every(('pipe', 'socket')))]
         if stage == 1:
-            parts += [el((6.5, 0, 13), (9.5, 10, 16), {s: 'pipe' for s in SIDES}),
-                      el((5, 10, 11), (11, 16, 16), {**{s: 'pipe' for s in SIDES}, 'up': 'pipe', 'down': 'pipe'})]
+            parts += [el((6.5, 0, 13), (9.5, 10, 16), round_('pipe')), el((5, 10, 11), (11, 16, 16), every(('pipe', 'head')))]
         if stage == 2:
-            parts += [el((6.5, 2, 13), (9.5, 16, 16), {s: 'pipe' for s in SIDES}),
-                      el((6.5, 0, 10), (9.5, 2, 16), {**{s: 'pipe' for s in SIDES}, 'up': 'pipe', 'down': 'pipe'})]
+            parts += [el((6.5, 2, 13), (9.5, 16, 16), round_('pipe')),
+                      el((6.5, 0, 10), (9.5, 2, 16), {**{s: ('pipe', 'shoe') for s in SIDES}, 'up': ('pipe', 'head'), 'down': ('pipe', 'head')})]
         out[M + f'downpipe_{stage}.json'] = model(tex(pipe=T + 'downpipe'), parts)
     out[M + 'satellite_dish_0.json'] = model(tex(dish=T + 'dish', back=T + 'dish_back', metal=T + 'galvanized'), [
         el((7, 4, 14), (9, 12, 16), every('metal')), el((7.5, 8, 7), (8.5, 9, 14), every('metal')),
-        el((2, 3, 6), (14, 15, 6.5), {'north': 'dish', 'south': 'back', 'east': ('back', (0, 0, 1, 16)), 'west': ('back', (0, 0, 1, 16)),
-                                      'up': ('back', (0, 0, 16, 1)), 'down': ('back', (0, 0, 16, 1))},
+        el((2, 3, 6), (14, 15, 6.5), {'north': ('dish', 'front'), 'south': ('back', 'back'), **{s: ('back', 'back') for s in ('east', 'west', 'up', 'down')}},
            rot={'origin': [8, 9, 6.25], 'axis': 'x', 'angle': 22.5}),
         el((7.5, 5, 1), (8.5, 6, 6), every('metal')), el((6.5, 4.5, 0), (9.5, 7, 2), every('metal'))])
     out[M + 'recycling_crate_0.json'] = model(tex(side=T + 'crate_side', top=T + 'crate_top'), [
-        el((2, 0, 3), (14, 7, 13), {**{s: ('side', (0, 6, 16, 13)) for s in SIDES}, 'up': 'top', 'down': 'side'})])
+        el((2, 0, 3), (14, 7, 13), {'north': ('side', 'long'), 'south': ('side', 'long'), 'east': ('side', 'end'), 'west': ('side', 'end'), 'up': ('top', 'top'), 'down': ('side', 'under')})])
     for stage in range(3):
-        parts = [el((4, 0, 4), (12, 5, 12), {**{s: ('pot', (0, 4, 16, 16)) for s in SIDES}, 'up': 'soil', 'down': 'pot'}),
-                 el((3.5, 5, 3.5), (12.5, 6.5, 12.5), {**{s: ('pot', (0, 0, 16, 3)) for s in SIDES}, 'up': 'soil', 'down': 'pot'})]
-        parts.append(el((1, 6.5, 8), (15, 16, 8), {'north': ('plant', (0, 0, 16, 16)), 'south': ('plant', (0, 0, 16, 16))},
+        parts = [el((4, 0, 4), (12, 5, 12), {**{s: ('pot', 'body') for s in SIDES}, 'up': ('soil', 'top'), 'down': ('pot', 'under')}),
+                 el((3.5, 5, 3.5), (12.5, 6.5, 12.5), {**{s: ('pot', 'rim') for s in SIDES}, 'up': ('soil', 'top'), 'down': ('soil', 'top')})]
+        parts.append(el((1, 6.5, 8), (15, 16, 8), {'north': ('plant', 'plant'), 'south': ('plant', 'plant')},
                         rot={'origin': [8, 8, 8], 'axis': 'y', 'angle': 45}))
-        parts.append(el((8, 6.5, 1), (8, 16, 15), {'east': ('plant', (0, 0, 16, 16)), 'west': ('plant', (0, 0, 16, 16))},
+        parts.append(el((8, 6.5, 1), (8, 16, 15), {'east': ('plant', 'plant'), 'west': ('plant', 'plant')},
                         rot={'origin': [8, 8, 8], 'axis': 'y', 'angle': 45}))
         out[M + f'plant_pot_{stage}.json'] = model(tex(pot=T + 'pot_side', soil=T + 'soil', plant=T + f'plant_{stage}'), parts)
-    out[M + 'lamp_post_0.json'] = model(tex(column=T + 'lamp_column'), [el((6.5, 0, 6.5), (9.5, 16, 9.5), every('column'))])
+    out[M + 'lamp_post_0.json'] = model(tex(column=T + 'lamp_column'), [el((6.5, 0, 6.5), (9.5, 16, 9.5), round_('column', 'top'))])
     out[M + 'lamp_post_1.json'] = model(tex(column=T + 'lamp_column', base=T + 'lamp_base'), [
-        el((5.5, 0, 5.5), (10.5, 10, 10.5), {**{s: ('base', (2, 6, 14, 16)) for s in SIDES}, 'up': 'column', 'down': 'column'}),
-        el((6.5, 10, 6.5), (9.5, 16, 9.5), {s: 'column' for s in SIDES})])
+        el((5.5, 0, 5.5), (10.5, 10, 10.5), {'north': ('base', 'hatch'), **{s: ('base', 'side') for s in ('south', 'east', 'west')}, 'up': ('base', 'top'), 'down': ('base', 'top')}),
+        el((6.5, 10, 6.5), (9.5, 16, 9.5), round_('column'))])
     out[M + 'lamp_head_0.json'] = model(tex(column=T + 'lamp_column', housing=T + 'sodium_housing', glow=T + 'sodium_head'), [
-        el((6.5, 0, 6.5), (9.5, 7, 9.5), {**{s: 'column' for s in SIDES}, 'up': 'column'}),
-        el((7, 5.5, -2), (9, 7.5, 6.5), {s: 'column' for s in ('north', 'east', 'west', 'up', 'down')}),
-        el((5, 4, -9), (11, 6.5, -1), {**{s: 'housing' for s in SIDES}, 'up': 'housing'}),
-        el((5.5, 3, -8.5), (10.5, 4, -1.5), {s: ('glow', (0, 0, 16, 16), {**GLOW}) for s in ('north', 'south', 'east', 'west', 'down')})])
+        el((6.5, 0, 6.5), (9.5, 7, 9.5), {**round_('column'), 'up': ('column', 'top')}),
+        el((7, 5.5, -2), (9, 7.5, 6.5), {'north': ('column', 'top'), 'east': ('column', 'arm'), 'west': ('column', 'arm'), 'up': ('column', 'side'), 'down': ('column', 'side')}),
+        el((5, 4, -9), (11, 6.5, -1), {**{s: ('housing', 'side') for s in SIDES}, 'up': ('housing', 'top')}),
+        el((5.5, 3, -8.5), (10.5, 4, -1.5), {**{s: ('glow', 'side', {**GLOW}) for s in SIDES}, 'down': ('glow', 'lens', {**GLOW})})])
     out[M + 'bulkhead_0.json'] = model(tex(body=T + 'bulkhead_body', glass=T + 'bulkhead'), [
-        el((4, 4, 13), (12, 12, 16), {'north': ('glass', (0, 0, 16, 16), {**GLOW}), 'east': 'body', 'west': 'body', 'up': 'body', 'down': 'body'})])
+        el((4, 4, 13), (12, 12, 16), {'north': ('glass', 'front', {**GLOW}), 'east': 'body', 'west': 'body', 'up': 'body', 'down': 'body'})])
     out[M + 'cable_tie_notice_0.json'] = model(tex(column=T + 'lamp_column', notice=T + 'council_notice', tie=T + 'cable_tie'), [
-        el((6.5, 0, 6.5), (9.5, 16, 9.5), every('column')),
+        el((6.5, 0, 6.5), (9.5, 16, 9.5), round_('column', 'top')),
         el((4, 3, 6), (12, 15, 6.5), {'north': ('notice', (4, 2, 12, 14)), 'east': ('notice', (11, 2, 11.5, 14)), 'west': ('notice', (4, 2, 4.5, 14)),
                                       'up': ('notice', (4, 2, 12, 2.5)), 'down': ('notice', (4, 13, 12, 13.5))}),
         el((6.3, 12.5, 5.8), (9.7, 13, 9.7), every('tie')), el((6.3, 5, 5.8), (9.7, 5.5, 9.7), every('tie'))])
@@ -1441,23 +1750,37 @@ def new_models():
         el((3, 2, 15.6), (13, 15, 16), {'north': ('notice', (3, 1, 13, 14)), 'east': ('notice', (12, 1, 12.4, 14)), 'west': ('notice', (3, 1, 3.4, 14)),
                                         'up': ('notice', (3, 1, 13, 1.4)), 'down': ('notice', (3, 13, 13, 13.4))})])
 
-    # The truck's parts, each drawn to fill its block: its display stretches it to the part's size, facing west for the nose.
-    mirror = lambda t: (t, (16, 0, 0, 16))
+    # The truck's parts, each a whole block that its display stretches to the part's size; a block's north is the truck's nose, and its east the curb side.
+    def whole(name, wide, high, mirrored=False):
+        im = pictures[T + name + '.png']; u, v = round(wide * 16 / im.width, 4), round(high * 16 / im.height, 4)
+        return (u, 0, 0, v) if mirrored else (0, 0, u, v)
+    pictures = new_textures(); under = ('under', (0, 4, 16, 16)); (cl, ch, cw), (bl, bh, bw), (hl, hh, hw) = CAB, BODY, HOPPER
     out[M + 'truck_cab_0.json'] = model(tex(side=T + 'truck_cab_side', front=T + 'truck_cab_front', roof=T + 'truck_cab_roof', under=T + 'truck_chassis'), [
-        el((0, 0, 0), (16, 16, 16), {'north': 'front', 'east': 'side', 'west': mirror('side'), 'south': 'roof', 'up': 'roof', 'down': 'under'})])
+        el((0, 0, 0), (16, 16, 16), {'north': ('front', whole('truck_cab_front', cw, ch)), 'east': ('side', whole('truck_cab_side', cl, ch, True)),
+                                     'west': ('side', whole('truck_cab_side', cl, ch)), 'south': ('roof', whole('truck_cab_roof', cw, cl)),
+                                     'up': ('roof', whole('truck_cab_roof', cw, cl)), 'down': under})])
     out[M + 'truck_body_0.json'] = model(tex(side=T + 'truck_body_side', top=T + 'truck_body_top', end=T + 'truck_body_end', under=T + 'truck_chassis'), [
-        el((0, 0, 0), (16, 16, 16), {'north': 'end', 'south': 'end', 'east': 'side', 'west': mirror('side'), 'up': 'top', 'down': 'under'})])
-    out[M + 'truck_hopper_0.json'] = model(tex(rear=T + 'truck_hopper_rear', side=T + 'truck_hopper_side', end=T + 'truck_body_end', under=T + 'truck_chassis'), [
-        el((0, 0, 0), (16, 16, 16), {'north': 'end', 'south': 'rear', 'east': 'side', 'west': mirror('side'), 'up': 'end', 'down': 'under'})])
+        el((0, 0, 0), (16, 16, 16), {'north': ('end', whole('truck_body_end', bw, bh)), 'south': ('end', whole('truck_body_end', bw, bh)),
+                                     'east': ('side', whole('truck_body_side', bl, bh, True)), 'west': ('side', whole('truck_body_side', bl, bh)),
+                                     'up': ('top', whole('truck_body_top', bw, bl)), 'down': under})])
+    out[M + 'truck_hopper_0.json'] = model(tex(rear=T + 'truck_hopper_rear', side=T + 'truck_hopper_side', top=T + 'truck_hopper_top', end=T + 'truck_body_end', under=T + 'truck_chassis'), [
+        el((0, 0, 0), (16, 16, 16), {'north': ('end', whole('truck_body_end', bw, bh)), 'south': ('rear', whole('truck_hopper_rear', hw, hh)),
+                                     'east': ('side', whole('truck_hopper_side', hl, hh, True)), 'west': ('side', whole('truck_hopper_side', hl, hh)),
+                                     'up': ('top', whole('truck_hopper_top', hw, hl)), 'down': under})])
     wheel = [el((2.5, 0, 0), (13.5, 16, 16), {'east': 'wheel', 'west': 'wheel'})]
     for angle in (0, 22.5, 45, -22.5):
-        e = el((3, 2.35, 2.35), (13, 13.65, 13.65), {s: 'tread' for s in ('north', 'south', 'up', 'down')})
+        e = el((3, 2.35, 2.35), (13, 13.65, 13.65), {s: ('tread', (0, 0, 4, 11)) for s in ('north', 'south', 'up', 'down')})
         if angle: e['rotation'] = {'origin': [8, 8, 8], 'axis': 'x', 'angle': angle}
         wheel.append(e)
     out[M + 'truck_wheel_0.json'] = model(tex(wheel=T + 'truck_wheel', tread=T + 'truck_tread'), wheel)
-    out[M + 'truck_chassis_0.json'] = model(tex(steel=T + 'truck_chassis'), [el((0, 0, 0), (16, 16, 16), every('steel'))])
-    out[M + 'truck_lift_0.json'] = model(tex(steel=T + 'truck_lift'), [el((0, 0, 0), (16, 16, 16), every('steel'))])
-    out[M + 'truck_beacon_0.json'] = model(tex(lens=T + 'truck_beacon'), [el((0, 0, 0), (16, 16, 16), {s: ('lens', (0, 0, 16, 16), {**GLOW}) for s in ALL})])
+    out[M + 'truck_chassis_0.json'] = model(tex(steel=T + 'truck_chassis'), [
+        el((0, 0, 0), (16, 16, 16), {**{s: ('steel', (0, 0, 16, 3)) for s in SIDES}, 'up': ('steel', (0, 4, 16, 16)), 'down': ('steel', (0, 4, 16, 16))})])
+    lift_ = SHEETS['truck_lift']; face, end, top = lift_.uv('face', 16, 11, False), lift_.uv('end', 4, 11, False), lift_.uv('top', 4, 16, False)
+    out[M + 'truck_lift_0.json'] = model(tex(steel=T + 'truck_lift'), [
+        el((0, 0, 0), (16, 16, 16), {'east': ('steel', face), 'west': ('steel', face), 'north': ('steel', end), 'south': ('steel', end), 'up': ('steel', top), 'down': ('steel', top)})])
+    lens = SHEETS['truck_beacon']; side, top = lens.uv('side', 6, 5, False), lens.uv('top', 6, 6, False)
+    out[M + 'truck_beacon_0.json'] = model(tex(lens=T + 'truck_beacon'), [
+        el((0, 0, 0), (16, 16, 16), {**{s: ('lens', side, {**GLOW}) for s in SIDES}, 'up': ('lens', top, {**GLOW}), 'down': ('lens', top, {**GLOW})})])
     # The keepsakes.
     for name in KEEPSAKES: out[f'models/item/{name}.json'] = {'parent': 'minecraft:item/generated', 'textures': {'layer0': NS + f'item/{name}'}}
     return out
@@ -1465,33 +1788,37 @@ def new_models():
 
 def models():
     out = {}; M = 'models/block/night_collection/'
+    wheel = {'east': ('wheel', (.25, .25, 2.75, 2.75)), 'west': ('wheel', (.25, .25, 2.75, 2.75)), 'north': 'tread', 'south': 'tread', 'up': 'tread', 'down': 'tread'}
+    side = ('side', 'side')
     out[M + 'bin_0.json'] = model(tex(side=T + 'bin_side', front=T + 'bin_front', lid=T + 'bin_lid', wheel=T + 'wheel', tread=T + 'bin_tread'), [
-        el((3, 1, 3), (13, 15, 13.5), {'north': 'front', 'south': 'side', 'east': 'side', 'west': 'side', 'down': 'side'}),
-        el((2.5, 15, 2.5), (13.5, 16, 14), {**{s: 'lid' for s in SIDES}, 'up': 'lid', 'down': 'lid'}),
-        el((2, 0, 12), (3, 2.5, 14.5), {'east': 'wheel', 'west': 'wheel', 'north': 'tread', 'south': 'tread', 'up': 'tread', 'down': 'tread'}),
-        el((13, 0, 12), (14, 2.5, 14.5), {'east': 'wheel', 'west': 'wheel', 'north': 'tread', 'south': 'tread', 'up': 'tread', 'down': 'tread'}),
-        el((3, 1, 13), (13, 2, 14), every('tread')),
-        el((4, 13, 13.5), (12, 14.5, 15), every('lid'))])
-    out[M + 'bag_0.json'] = model(tex(bag=T + 'bag'), [el((3, 0, 3), (13, 8, 13), every('bag')), el((5, 8, 5), (11, 10, 11), every('bag')),
-                                                      el((7, 10, 7), (9, 12, 9), every('bag'))])
+        el((3, 1, 3), (13, 15, 13.5), {'north': ('front', 'front'), 'south': side, 'east': side, 'west': side, 'down': ('lid', 'top')}),
+        el((2.5, 15, 2.5), (13.5, 16, 14), {**{s: ('lid', 'edge') for s in SIDES}, 'up': ('lid', 'top'), 'down': ('lid', 'top')}),
+        el((2, 0, 12), (3, 2.5, 14.5), wheel), el((13, 0, 12), (14, 2.5, 14.5), wheel), el((3, 1, 13), (13, 2, 14), every('tread')),
+        el((4, 13, 13.5), (12, 14.5, 15), every(('lid', 'grip')))])
+    out[M + 'bag_0.json'] = model(tex(bag=T + 'bag'), [
+        el((3, 0, 3), (13, 8, 13), {'north': ('bag', 'front'), 'south': ('bag', 'front'), 'east': ('bag', 'side'), 'west': ('bag', 'side'), 'up': ('bag', 'top'), 'down': ('bag', 'top')}),
+        el((5, 8, 5), (11, 10, 11), {**{s: ('bag', 'neck') for s in SIDES}, 'up': ('bag', 'gathered'), 'down': ('bag', 'gathered')}),
+        el((7, 10, 7), (9, 12, 9), every(('bag', 'knot')))])
     out[M + 'microwave_0.json'] = model(tex(front=T + 'microwave_front', body=T + 'microwave'), [
-        el((2, 0, 4), (14, 8, 13), {'north': 'front', 'south': 'body', 'east': 'body', 'west': 'body', 'up': 'body', 'down': 'body'})])
+        el((2, 0, 4), (14, 8, 13), {'north': ('front', 'front'), 'south': ('body', 'back'), 'east': ('body', 'side'), 'west': ('body', 'vents'), 'up': ('body', 'top'), 'down': ('body', 'top')})])
     out[M + 'carpet_0.json'] = model(tex(side=T + 'carpet_side', end=T + 'carpet_end'), [
-        el((0, 0, 5.5), (16, 5, 10.5), {'north': 'side', 'south': 'side', 'up': 'side', 'down': 'side', 'east': 'end', 'west': 'end'})])
+        el((0, 0, 5.5), (16, 5, 10.5), {'north': ('side', 'long'), 'south': ('side', 'long'), 'up': ('side', 'top'), 'down': ('side', 'long'), 'east': ('end', 'end'), 'west': ('end', 'end')})])
     out[M + 'lamp_0.json'] = model(tex(shade=T + 'shade', brass=T + 'brass'), [
-        el((5, 0, 5), (11, 1, 11), every('brass')), el((7.5, 1, 7.5), (8.5, 11, 8.5), every('brass')),
-        el((4, 11, 4), (12, 16, 12), {**{s: 'shade' for s in SIDES}, 'down': 'shade'})])
+        el((5, 0, 5), (11, 1, 11), {**{s: ('brass', 'edge') for s in SIDES}, 'up': ('brass', 'foot'), 'down': ('brass', 'foot')}),
+        el((7.5, 1, 7.5), (8.5, 11, 8.5), {s: ('brass', 'stem') for s in SIDES}),
+        el((4, 11, 4), (12, 16, 12), {**{s: ('shade', 'side') for s in SIDES}, 'down': ('shade', 'under')})])
     out[M + 'car_seat_0.json'] = model(tex(fabric=T + 'fabric', shell=T + 'shell'), [
-        el((3, 0, 3), (13, 3, 14), every('shell')), el((4, 3, 4), (12, 5, 11), every('fabric')),
-        el((3, 3, 11), (13, 11, 14), {'north': 'fabric', 'south': 'shell', 'east': 'shell', 'west': 'shell', 'up': 'shell', 'down': 'shell'}),
+        el((3, 0, 3), (13, 3, 14), every('shell')), el((4, 3, 4), (12, 5, 11), {'north': ('fabric', 'edge'), 'up': ('fabric', 'cushion')}),
+        el((3, 3, 11), (13, 11, 14), {'north': ('fabric', 'back'), 'south': 'shell', 'east': 'shell', 'west': 'shell', 'up': 'shell', 'down': 'shell'}),
         el((3, 3, 3), (4, 7, 11), every('shell')), el((12, 3, 3), (13, 7, 11), every('shell'))])
     out[M + 'plates_0.json'] = model(tex(box=T + 'cardboard', top=T + 'plates_top'), [
-        el((3, 0, 3), (13, 8, 13), {**{s: 'box' for s in SIDES}, 'up': 'top', 'down': 'box'})])
+        el((3, 0, 3), (13, 8, 13), {**{s: ('box', 'side') for s in SIDES}, 'up': ('top', 'top'), 'down': ('box', 'under')})])
     out[M + 'heater_0.json'] = model(tex(front=T + 'grille', body=T + 'heater'), [
-        el((4, 0, 5), (12, 9, 11), {'north': 'front', 'south': 'body', 'east': 'body', 'west': 'body', 'up': 'body', 'down': 'body'})])
+        el((4, 0, 5), (12, 9, 11), {'north': ('front', 'front'), 'south': ('body', 'back'), 'east': ('body', 'side'), 'west': ('body', 'side'), 'up': ('body', 'top'), 'down': ('body', 'top')})])
     for i, glass in enumerate(('porch_off', 'porch_on')):
         out[M + f'porch_light_{i}.json'] = model(tex(glass=T + glass, metal=T + 'lamp_metal'), [
-            el((7, 6, 14), (9, 8, 16), every('metal')), el((6, 4, 12), (10, 10, 14), {**{s: 'glass' for s in SIDES}, 'up': 'metal', 'down': 'glass'}),
+            el((7, 6, 14), (9, 8, 16), every('metal')),
+            el((6, 4, 12), (10, 10, 14), {'north': ('glass', 'front'), 'south': ('glass', 'front'), 'east': ('glass', 'side'), 'west': ('glass', 'side'), 'up': 'metal', 'down': ('glass', 'under')}),
             el((5.5, 10, 11.5), (10.5, 11, 14.5), every('metal'))])
     for i, glass in enumerate(('window_dark', 'window_lit', 'window_open')):
         out[M + f'window_{i}.json'] = model(tex(glass=T + glass, brick=T + 'brick_red_0'), [
@@ -1564,20 +1891,18 @@ NAMES = {'block.the_oldest_house.collection_fitting': 'Street Fitting'}
 
 # ------------------------------------------------------------------------------------------------ the contact sheet
 def sheet(path):
-    """Every new or redrawn picture eight times up, on a checker so the clear parts show, each with its name."""
-    images = new_textures(); old = textures()
-    for name in REDRAWN: images[T + name + '.png'] = old[T + name + '.png']
-    items = sorted(images.items(), key=lambda kv: (kv[0].startswith('item/'), kv[0]))
+    """Every picture up to sixteen times up, on a checker so the clear parts show, each with its name."""
+    items = sorted(textures().items(), key=lambda kv: (kv[0].startswith('item/'), kv[0]))
     cols, cw, label = 8, 272, 14; rows = []; row = []
     for k, im in items:
         row.append((k, im))
         if len(row) == cols: rows.append(row); row = []
     if row: rows.append(row)
-    heights = [max(im.size[1] * 8 for _, im in r) + label + 10 for r in rows]
+    up = lambda im: 256 // max(im.size); heights = [max(im.size[1] * up(im) for _, im in r) + label + 10 for r in rows]
     out = Image.new('RGB', (cols * cw, sum(heights) + 10), (30, 30, 34)); d = ImageDraw.Draw(out); y = 5
     for r, h in zip(rows, heights):
         for c, (k, im) in enumerate(r):
-            big = im.resize((im.size[0] * 8, im.size[1] * 8), Image.NEAREST); x = c * cw + 8
+            big = im.resize((im.size[0] * up(im), im.size[1] * up(im)), Image.NEAREST); x = c * cw + 8
             check = Image.new('RGB', big.size, (90, 90, 96)); cd = ImageDraw.Draw(check)
             for yy in range(0, big.size[1], 16):
                 for xx in range(0, big.size[0], 16):

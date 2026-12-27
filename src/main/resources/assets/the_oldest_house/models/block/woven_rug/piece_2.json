@@ -1,0 +1,84 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#rug",
+    "rug": "the_oldest_house:block/woven_rug/parlor"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        1,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8,
+            0,
+            12,
+            4
+          ],
+          "texture": "#rug"
+        },
+        "down": {
+          "uv": [
+            8,
+            0,
+            12,
+            4
+          ],
+          "texture": "#rug",
+          "cullface": "down"
+        },
+        "north": {
+          "uv": [
+            12,
+            0,
+            8,
+            0.25
+          ],
+          "texture": "#rug",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            8,
+            3.75,
+            12,
+            4
+          ],
+          "texture": "#rug",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [
+            8,
+            0,
+            8.25,
+            4
+          ],
+          "texture": "#rug",
+          "rotation": 270,
+          "cullface": "west"
+        },
+        "east": {
+          "uv": [
+            11.75,
+            0,
+            12,
+            4
+          ],
+          "texture": "#rug",
+          "rotation": 90,
+          "cullface": "east"
+        }
+      }
+    }
+  ]
+}

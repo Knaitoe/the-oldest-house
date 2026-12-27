@@ -7,8 +7,6 @@ R=Path(__file__).resolve().parents[1]
 A=R/'src/main/resources/assets/the_oldest_house'
 def write(path,data):
  p=A/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(flicker.dumps(data,indent=2)+'\n')
-def cube(bounds,texture):
- return {'from':bounds[:3],'to':bounds[3:],'faces':{face:{'texture':'#'+texture} for face in ['up','down','north','south','east','west']}}
 # sealed_window, archive_paper and the archive key and ribbon sprites belong to generate_playtest_assets.py (0.4.64).
 # The institute's paint, in three pictures, belongs to draw_painted_rooms.py (0.4.827).
 # The plaster belongs to draw_zampano_naturalized.py, in all its looks (0.4.840).
@@ -18,8 +16,8 @@ for name in ['cell_gouges','well_carvings']:
 from generate_well_model import write_model
 write_model(A)
 # The projector, the incubator, the mail slot and the shelf of files belong to draw_hotel_props.py (0.4.843).
-for name,texture in [('cat_collar','minecraft:item/lead')]:write(f'models/item/{name}.json',{'parent':'minecraft:item/generated','textures':{'layer0':texture}})
-write('models/item/walkie_talkie.json',{'parent':'minecraft:block/block','textures':{'case':'minecraft:block/gray_concrete','metal':'minecraft:block/iron_block','particle':'minecraft:block/gray_concrete'},'elements':[cube([4,2,5,12,13,11],'case'),cube([5,13,7,6,20,8],'metal'),cube([5,8,4.6,11,12,5],'metal')],'display':{'gui':{'rotation':[20,35,0],'translation':[0,-2,0],'scale':[.85,.85,.85]},'firstperson_righthand':{'rotation':[0,-45,0],'translation':[1,3,0],'scale':[.5,.5,.5]}}})
+# 0.4.846: the cat's collar and the walkie-talkie are told by tools/draw_first_items.py, which draws their pictures. The two models told
+# here were older than the pictures.
 # A distinct compressed bitmap provider in the established handwriting system.
 from generate_writing_fonts import make as make_font
 make_font('pelafina')

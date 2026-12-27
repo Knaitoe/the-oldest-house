@@ -1,0 +1,54 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#rug",
+    "rug": "the_oldest_house:block/woven_rug/hotel_dining",
+    "floor": "minecraft:block/dark_oak_planks"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8,
+            4,
+            12,
+            8
+          ],
+          "texture": "#rug",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#floor",
+          "cullface": "down"
+        },
+        "north": {
+          "texture": "#floor",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#floor",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#floor",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#floor",
+          "cullface": "east"
+        }
+      }
+    }
+  ]
+}

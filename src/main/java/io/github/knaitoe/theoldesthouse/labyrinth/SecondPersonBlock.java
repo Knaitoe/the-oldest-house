@@ -58,7 +58,7 @@ public final class SecondPersonBlock extends HorizontalDirectionalBlock {
             case SHELF->box(f,0,0,2,16,16,16);
             case BOX->stage==3?Block.box(0,0,1,16,1.5,15):Block.box(1,0,1,15,12,15);
             case GLASS->box(f,3,1,15,13,15,16);
-            case MIRROR->box(f,2,2,12,14,14,16);
+            case MIRROR->box(f,2,2,15,14,14,16);
             case TANK->stage==0?Block.box(2,0,2,14,16,14):Block.box(2,0,2,14,10,14);
             case PHOTO->stage==1?box(f,4,0,3,12,1,12):box(f,4,0,7,12,9,11);
             case SHEET,ROUTINE->Block.box(2,0,2,14,1,14);

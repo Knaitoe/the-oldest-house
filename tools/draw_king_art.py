@@ -19,6 +19,7 @@ import re
 import flicker
 import looks
 from PIL import Image
+from redrawn import in_slot
 
 ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/the_oldest_house'
@@ -582,18 +583,17 @@ def mahogany():
 
 
 def problem():
-    # The chess problem, printed backwards: a little board of eight by eight, its last move left blank, a line of type under it
-    # that reads right only in a glass.
+    # The chess problem: a little board with the red king and a white pawn on it, and a line of type under it, printed backwards, so that
+    # it reads right only in a glass. 0.4.846: the paper is ten pixels square, but the drawing had been fifteen high; on the table its
+    # board was cut off and its type missing, and behind the glass it was squeezed. It is drawn to the paper's size now, in the middle
+    # of the picture (3 to 12), the way it reads right.
     im = new(base='#ece4cc', seed=6781, spread=2)
-    for r in range(8):
-        for c in range(8):
-            if (r + c) % 2:
-                dot(im, 4 + c, 2 + r, '#5a5248')
-    frame(im, 3, 1, 13, 11, '#3a342e')
-    for x in (12, 10, 9, 7, 5, 4):
-        dot(im, x, 13, '#3a342e')
-    for x in (11, 8, 6):
-        dot(im, x, 14, '#3a342e')
+    for r in range(6):
+        for c in range(6):
+            dot(im, 5 + c, 4 + r, '#5a5248' if (r + c) % 2 else '#cdc1a2')
+    dot(im, 9, 5, '#b03a2a'); dot(im, 6, 7, '#ffffff')
+    for x in (4, 5, 7, 8, 9, 11):
+        dot(im, x, 11, '#3a342e')
     return im
 
 
@@ -1035,11 +1035,11 @@ def fitting_models():
     m['table_0'] = model([element([0, 13, 0], [16, 15, 16], {'all': 'h'}), element([6, 1, 6], [10, 13, 10], {'all': 'h'}),
                           element([3, 0, 7], [13, 1, 9], {'all': 'h'}), element([7, 0, 3], [9, 1, 13], {'all': 'h'})],
                          {'h': 'mahogany'}, 'mahogany')
-    m['problem_0'] = model([element([3, 0, 3], [13, 0.25, 13], {'up': 'p', 'down': 'p'}, rot={'origin': [8, 0, 8], 'axis': 'y', 'angle': -22.5})],
-                           {'p': 'problem'}, 'problem')
-    # Behind the glass the same paper lies the other way round, and so reads the right way.
-    m['problem_1'] = model([element([3, 0, 3], [13, 0.25, 13], {'up': 'p', 'down': 'p'}, uv={'up': [16, 0, 0, 16], 'down': [16, 0, 0, 16]},
-                                    rot={'origin': [8, 0, 8], 'axis': 'y', 'angle': 22.5})], {'p': 'problem'}, 'problem')
+    # Behind the glass the same paper lies the other way round, and so reads the right way. 0.4.846: a pixel to a pixel, and its foot toward
+    # whoever stands before the table.
+    for stage, (left, right), turn in ((0, (3, 13), -22.5), (1, (13, 3), 22.5)):
+        m[f'problem_{stage}'] = model([element([3, 0, 3], [13, 0.25, 13], {'up': 'p', 'down': 'p'}, uv={'up': [left, 13, right, 3], 'down': [left, 3, right, 13]},
+                                               rot={'origin': [8, 0, 8], 'axis': 'y', 'angle': turn})], {'p': 'problem'}, 'problem')
     m['armchair_0'] = model([element([2, 3, 2], [14, 7, 14], {'all': 'v'}), element([2, 7, 12], [14, 20, 15], {'all': 'v'}),
                              element([1, 7, 3], [3, 12, 15], {'all': 'v'}), element([13, 7, 3], [15, 12, 15], {'all': 'v'}),
                              element([0, 12, 11], [3, 19, 15], {'all': 'v'}), element([13, 12, 11], [16, 19, 15], {'all': 'v'})]
@@ -1173,7 +1173,7 @@ def crown_model():
             'particle': NS + 'item/king/crown_gold'}, 'elements': els,
             # 0.4.649: outside the King's country, and unwatched, the crown is its own drawing (client.KingCrownClient).
             'overrides': [{'predicate': {NS + 'drawn': 1}, 'model': NS + 'item/king_crown_drawn'}],
-            'display': CROWN_DISPLAY}
+            'display': {**CROWN_DISPLAY, 'gui': in_slot(els, CROWN_DISPLAY['gui'])}}
 
 
 def crown_drawn_model():
@@ -1215,7 +1215,7 @@ def crown_drawn_model():
         return out
     els += stone('z', .8) + stone('x', .8) + stone('x', 14.9)
     return {'parent': 'minecraft:block/block', 'textures': {'pencil': NS + 'item/king/crown_pencil', 'particle': NS + 'item/king/crown_pencil'},
-            'elements': els, 'display': CROWN_DISPLAY}
+            'elements': els, 'display': {**CROWN_DISPLAY, 'gui': in_slot(els, CROWN_DISPLAY['gui'])}}
 
 
 CROWN_DISPLAY = {'gui': {'rotation': [30, 225, 0], 'translation': [0, -2.5, 0], 'scale': [0.85, 0.85, 0.85]},

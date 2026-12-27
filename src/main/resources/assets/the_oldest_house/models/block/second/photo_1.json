@@ -35,7 +35,13 @@
           "texture": "#f"
         },
         "down": {
-          "texture": "#i"
+          "texture": "#i",
+          "uv": [
+            0,
+            0,
+            8,
+            9
+          ]
         }
       }
     }

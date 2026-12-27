@@ -16,58 +16,58 @@
         10
       ],
       "faces": {
-        "north": {
-          "texture": "#ball",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "east": {
-          "texture": "#ball",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "south": {
-          "texture": "#ball",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "west": {
-          "texture": "#ball",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
         "up": {
           "texture": "#ball",
           "uv": [
             0,
-            0,
-            16,
-            16
+            1,
+            4,
+            5
           ]
         },
         "down": {
           "texture": "#ball",
           "uv": [
             0,
-            0,
-            16,
-            16
+            1,
+            4,
+            5
+          ]
+        },
+        "north": {
+          "texture": "#ball",
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#ball",
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#ball",
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#ball",
+          "uv": [
+            6,
+            6,
+            10,
+            10
           ]
         }
       }

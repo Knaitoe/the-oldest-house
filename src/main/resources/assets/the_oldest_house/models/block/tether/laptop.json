@@ -65,13 +65,7 @@
           "texture": "#s"
         },
         "up": {
-          "texture": "#k",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#k"
         },
         "down": {
           "texture": "#s"
@@ -91,13 +85,7 @@
       ],
       "faces": {
         "north": {
-          "texture": "#d",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#d"
         },
         "south": {
           "texture": "#s"

@@ -11,6 +11,7 @@ import math
 import random
 from pathlib import Path
 from PIL import Image, ImageDraw
+from redrawn import in_slot
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'src/main/resources/assets/the_oldest_house'
@@ -498,7 +499,7 @@ def compass_model(k):
         els.append(element(turn(box), colour, rotation=rotation))
     els.append(element((7.6, 2.85, 7.6, 8.4, 3.05, 8.4), 'pivot', 'shine'))
     return {'textures': {'parts': COMPASS_PARTS, 'particle': COMPASS_PARTS}, 'gui_light': 'front', 'elements': els,
-            'display': {'gui': {'rotation': [72, 0, 0], 'translation': [0, 1.2, 0], 'scale': [1.05, 1.05, 1.05]},
+            'display': {'gui': in_slot(els, {'rotation': [72, 0, 0], 'scale': [1.05, 1.05, 1.05]}),
                         'fixed': {'rotation': [90, 0, 0], 'translation': [0, 0, -1], 'scale': [1, 1, 1]},
                         'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [.55, .55, .55]},
                         'thirdperson_righthand': {'rotation': [10, 0, 0], 'translation': [0, 2.5, 1.5], 'scale': [.45, .45, .45]},

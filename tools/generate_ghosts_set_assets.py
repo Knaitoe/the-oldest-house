@@ -1,9 +1,10 @@
-"""The Barrett home's first plain materials, the picture-book page, the handheld camcorder and the two names in the language file.
+"""The Barrett home's first plain materials, the picture-book page, the camcorder's frame on the screen and the two names in the language
+file.
 
 The painted cast is imported unchanged from painted and deliberately retained. Cast art and hashes: docs/GHOSTS_CAST_AND_TAKE_0_4_88.md.
 Since 0.4.843 every room surface, piece of furniture, meal and state of the block ghosts_set is drawn by tools/draw_ghosts_set.py and the
-later draw_ghosts_* tools; of the pictures written here only the writing desk's wood and the white of the ritual cloth are still worn by
-something, and the others stay because the character review names them.
+later draw_ghosts_* tools, the writing desk's wood too since 0.4.846 (tools/draw_ghosts_writing_desk.py); of the pictures written here only the
+white of the ritual cloth is still worn by something, and the others stay because the character review names them.
 """
 from pathlib import Path
 import json, random
@@ -14,16 +15,13 @@ ROOT=Path(__file__).resolve().parents[1]
 A=ROOT/'src/main/resources/assets/the_oldest_house'
 T=A/'textures/block/ghosts';T.mkdir(parents=True,exist_ok=True)
 E=A/'textures/entity'
-palette={'wood':(105,75,48),'metal':(56,64,61),'cream':(225,215,183),'cardboard':(164,133,90),
+palette={'metal':(56,64,61),'cream':(225,215,183),'cardboard':(164,133,90),
          'denim':(64,82,114),'red':(126,47,36),'green':(89,115,61),'cloth':(126,139,155),'white':(220,218,199)}
 for name,c in palette.items():
     im=Image.new('RGBA',(16,16));d=ImageDraw.Draw(im);rng=random.Random(name)
     for y in range(16):
         for x in range(16):
             n=rng.randint(-4,4);im.putpixel((x,y),tuple(max(0,min(255,v+n)) for v in c)+(255,))
-    if name=='wood':
-        for y in (0,7,15):d.line((0,y,15,y),fill=tuple(v-20 for v in c)+(255,))
-        d.line((3,1,3,6),fill=tuple(v-12 for v in c)+(255,));d.line((11,8,11,14),fill=tuple(v-12 for v in c)+(255,))
     if name=='metal':
         for x,y in ((2,2),(13,2),(2,13),(13,13)):d.point((x,y),fill='#b9b5a0')
     im.save(T/f'{name}.png')
@@ -57,25 +55,15 @@ if source.exists():
     Image.open(source).convert('RGBA').resize((64,64),Image.Resampling.NEAREST).save(T/'drawing.png')
 else:raise FileNotFoundError(source)
 
-def box(a,b,t,face=None):
-    faces={f:{'texture':'#'+t,'uv':[0,0,16,16]} for f in ('north','south','east','west','up','down')}
-    if face:faces.update(face)
-    return {'from':a,'to':b,'faces':faces}
-def q(a,b,t):return box(a,b,t)
-
 # Painted cast atlases are original painted imports. Never regenerate the retired flat-colour skins.
 for name in ('marjorie','merry','john','sarah','barry','father_wanderly','marjorie_dinner','john_hand'):
     if not (E/f'ghosts_{name}.png').exists():raise FileNotFoundError(E/f'ghosts_{name}.png')
 
-item=Image.new('RGBA',(32,32));d=ImageDraw.Draw(item);d.rectangle((5,10,25,23),fill='#3d4943',outline='#b4b39b');d.rectangle((1,12,7,20),fill='#26332f');d.rectangle((8,7,20,10),fill='#6a7161');d.rectangle((11,13,22,20),fill='#739182');d.rectangle((23,8,27,11),fill='#494c3e');d.point((21,12),fill='#b94535')
-item.save(A/'textures/item/camcorder.png')
-camera={'textures':{'metal':'the_oldest_house:block/ghosts/metal','controls':'the_oldest_house:block/ghosts/controls'},'elements':[q([3,6,5],[13,12,12],'metal'),q([6,7,1],[10,11,5],'controls'),q([4,12,7],[10,14,8],'metal'),q([12,7,5],[15,12,6],'controls')],
-        'display':{'gui':{'rotation':[20,135,0],'translation':[0,-1,0],'scale':[.9,.9,.9]},'thirdperson_righthand':{'rotation':[0,-90,0],'translation':[0,2,0],'scale':[.75,.75,.75]},'firstperson_righthand':{'rotation':[0,0,0],'translation':[0,1,0],'scale':[.7,.7,.7]},'ground':{'rotation':[0,0,0],'translation':[0,3,0],'scale':[.5,.5,.5]}},'gui_light':'side'}
-(A/'models/item/camcorder.json').write_text(flicker.dumps(camera,indent=2)+'\n')
+# 0.4.846: the camcorder in the hand is drawn by tools/draw_first_items.py, on a sheet of its own at one pixel to a pixel.
 gui=Image.new('RGBA',(24,16));d=ImageDraw.Draw(gui);d.rectangle((1,2,18,13),outline='#d5cdb4');d.rectangle((18,5,23,10),outline='#d5cdb4');d.rectangle((3,4,16,11),outline='#767e6f');gui.save(A/'textures/gui/camcorder.png')
 lang=A/'lang/en_us.json';data=json.loads(lang.read_text());data['item.the_oldest_house.camcorder']='Production camcorder';data['block.the_oldest_house.ghosts_set']='Barrett home';lang.write_text(flicker.dumps(data,ensure_ascii=False,indent=2)+'\n')
-print(f'Generated {len(palette)+7+1} home textures and camcorder art; the eight fitted cast atlases are in place.')
+print(f'Generated {len(palette)+7+1} home textures and the frame of the camcorder on the screen; the eight fitted cast atlases are in place.')
 
-# The camcorder's faces are cut from the retained original atlases, and the camera case gets its states, after this pass.
+# The camera case gets its states after this pass.
 import runpy
 runpy.run_path(str(ROOT/'tools/update_ghosts_fixture_models.py'),run_name='__main__')

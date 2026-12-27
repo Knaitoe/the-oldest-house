@@ -4,7 +4,7 @@ Draws, in native Minecraft pixels from fixed seeds: twelve materials (yellow sto
 launderette's green fascia, the flat's faded wallpaper, the kitchen's flowered tiles, a worn carpet, chequered lino, avocado bathroom
 tile, an artexed ceiling and the launderette's floor), and every fitting of the sp_fitting block, its models facing north and turned
 by its facing: the children's adventure book lying on a shelf; the low bookcase; a moving box, taped, opened and full, opened and
-empty, and flattened; the hall glass as it hangs and turned to the wall; the bathroom mirror cabinet, clear and steamed; the airing
+empty, and flattened; the hall glass as it hangs and turned to the wall; the bathroom mirror, clear and steamed; the airing
 cupboard's tank (lower and upper); the photograph from home, standing and face down; the drawing as a loose sheet; the coat folded
 over itself; the sixteen routine items lying flat, each from that item's own picture; the launderette's fascia (three parts); the
 bus stop flag on its pole; the shift rota on the wall; the tablecloth rumpled, straightened and laid for two; and the telephone on
@@ -23,6 +23,7 @@ import looks
 import math
 import random
 from PIL import Image
+from redrawn import in_slot
 
 ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/the_oldest_house'
@@ -67,6 +68,26 @@ def frame(im, x0, y0, x1, y1, colour):
         dot(im, x, y0, colour); dot(im, x, y1 - 1, colour)
     for y in range(y0, y1):
         dot(im, x0, y, colour); dot(im, x1 - 1, y, colour)
+
+
+def written(rows, ink, w=16, h=16):
+    """A picture written out, a letter to a pixel; what is left of the sixteen by sixteen stays clear."""
+    rows = [x.strip() for x in rows.strip().split('\n')]
+    assert len(rows) <= h and all(len(x) == len(rows[0]) <= w for x in rows), [len(x) for x in rows]
+    im = new(); px = im.load()
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c in ink:
+                px[x, y] = shade(ink[c], 0)
+    return im
+
+
+def front(rows, ink, rest, seed, spread=2, at=(0, 0)):
+    """0.4.846: a thing's own front, drawn at the size of the face it goes on, in the top left corner; the rest is plain, for the thing's edges. These
+    pictures were sixteen across on faces of five to ten, so their pixels came out half as big as those of everything round them."""
+    im = new(base=rest, seed=seed, spread=spread)
+    im.alpha_composite(written(rows, ink), at)
+    return im
 
 
 # ------------------------------------------------------------------------------------------------ materials
@@ -217,17 +238,18 @@ def grain(base, seed):
 
 
 def book_cover():
-    # A children's adventure book, cloth over board, rubbed pale at the corners; a white panel with a little red figure.
-    im = new(base='#2a5a8a', seed=2770, spread=3)
-    for x, y in ((0, 0), (15, 0), (0, 15), (15, 15), (1, 0), (0, 1), (14, 15), (15, 14)):
-        dot(im, x, y, '#8aa0b8')
-    fill(im, 3, 3, 13, 10, '#e8e0cc'); frame(im, 3, 3, 13, 10, '#c8b890')
-    for y in range(5, 9):
-        dot(im, 8, y, '#b03028')
-    dot(im, 7, 6, '#b03028'); dot(im, 9, 6, '#b03028'); dot(im, 8, 4, '#d8a070')
-    for x in range(4, 12):
-        dot(im, x, 12, '#e8e0cc') if x % 2 else None
-    return im
+    # A children's adventure book, cloth over board, rubbed pale at the corners; a white panel with a little red figure on a hill.
+    return front('''
+        cBBBBBBc
+        BwwwwwwB
+        BwwwhwwB
+        BwwwrwwB
+        BwwwrwgB
+        BwgggggB
+        BGGGGGGB
+        BBBBBBBB
+        BttttBBB
+        cBBBBBBc''', {'B': '#2a5a8a', 'c': '#8aa0b8', 'w': '#e8e0cc', 'h': '#d8a070', 'r': '#b03028', 'g': '#8aa06a', 'G': '#6a8450', 't': '#e8e0cc'}, '#2a5a8a', 2770)
 
 
 def pages():
@@ -275,11 +297,11 @@ def box_full():
 
 
 def glass():
+    # 0.4.846: the light in it was two lines that crossed, corner to corner: a great X on the hall glass and the bathroom cabinet.
     im = new(base='#9ab0b8', seed=2777, spread=3)
-    for i in range(16):
-        dot(im, i, i, '#c8dce0'); dot(im, i, (i + 1) % 16, '#c8dce0')
-    for i in range(3, 9):
-        dot(im, 15 - i, i, '#d8eaee')
+    for x, y, n in ((4, 10, 6), (5, 10, 6), (9, 12, 3)):
+        for i in range(n):
+            dot(im, x + i, y - i, '#c8dce0')
     return im
 
 
@@ -315,23 +337,35 @@ def lagging():
 
 def photo():
     # A small house front, two figures in front of it, sun-faded.
-    im = new(base='#c8c0a0', seed=2783, spread=2)
-    fill(im, 0, 0, 16, 6, '#a8c0d0'); fill(im, 3, 4, 13, 12, '#b07a5a'); fill(im, 2, 3, 14, 5, '#5a4038')
-    fill(im, 5, 7, 7, 9, '#e0e8e8'); fill(im, 9, 7, 11, 9, '#e0e8e8'); fill(im, 7, 9, 9, 12, '#5a3a2a')
-    fill(im, 0, 12, 16, 16, '#7a9a5a')
-    for x, c in ((4, '#3a3a5a'), (11, '#8a3a3a')):
-        dot(im, x, 10, '#d8a888'); fill(im, x, 11, x + 1, 14, c)
-    frame(im, 0, 0, 16, 16, '#f0ece0')
-    return im
+    return front('''
+        wwwwwwww
+        wssssssw
+        wsRRRRsw
+        wRRRRRRw
+        wBgBBBBw
+        wBBfBfBw
+        wBdnBmBw
+        wGGnGmGw
+        wwwwwwww''', {'w': '#f0ece0', 's': '#a8c0d0', 'R': '#5a4038', 'B': '#b07a5a', 'g': '#e0e8e8', 'd': '#5a3a2a', 'f': '#ecc8a8', 'n': '#3a3a5a', 'm': '#8a3a3a',
+                        'G': '#7a9a5a'}, '#f0ece0', 2783)
 
 
 def sheet():
-    im = new(base='#f0ece0', seed=2784, spread=2)
-    for x in range(3, 13):
-        dot(im, x, 5, '#3a3a3a') if x % 3 else None
-    for y in range(4, 12):
-        dot(im, 8, y, '#5a5a5a') if y % 2 else None
-    return im
+    # The reader's own drawing, the face from the kitchen table. Pencil only: what color skin and hair have is each reader's own choice,
+    # and all of them carry this one sheet.
+    return front('''
+        pppppppppp
+        ppggggggpp
+        pgGgggGggp
+        pggppppggp
+        pgppppppgp
+        plpeppeplp
+        plpppppplp
+        plppmmpplp
+        pplpppplpp
+        pppllllppp
+        ppttppttpp
+        pttttttttp''', {'p': '#f0ece0', 'g': '#7e7a72', 'G': '#928e84', 'l': '#b4b0a6', 'e': '#3a3a3a', 'm': '#7a766e', 't': '#a4a096'}, '#f0ece0', 2784)
 
 
 def coat():
@@ -359,18 +393,6 @@ def fascia(part):
             for gx, c in enumerate(row):
                 if c == '1':
                     dot(im, x0 + i * 4 + gx, 6 + gy, '#ece0c0')
-    return im
-
-
-def written(rows, ink, w=16, h=16):
-    """A picture written out, a letter to a pixel; what is left of the sixteen by sixteen stays clear."""
-    rows = [x.strip() for x in rows.strip().split('\n')]
-    assert len(rows) <= h and all(len(x) == len(rows[0]) <= w for x in rows), [len(x) for x in rows]
-    im = new(); px = im.load()
-    for y, row in enumerate(rows):
-        for x, c in enumerate(row):
-            if c in ink:
-                px[x, y] = shade(ink[c], 0)
     return im
 
 
@@ -449,16 +471,20 @@ def front_door(paint, low):
 
 
 def rota():
-    im = new(base='#f4f0e4', seed=2787, spread=1)
-    for y in range(2, 15, 2):
-        for x in range(2, 14):
-            dot(im, x, y, '#a4a09a')
-    for x in range(2, 14, 3):
-        for y in range(2, 15):
-            dot(im, x, y, '#a4a09a')
-    for x, y in ((5, 4), (8, 8), (11, 10), (5, 12)):
-        fill(im, x, y, x + 2, y + 1, '#3a5a9a')
-    return im
+    # A printed sheet: a heading, a line for each name, and the shifts filled in with blue pen.
+    return front('''
+        pppppppppp
+        ptttttpppp
+        pppppppppp
+        pllllllllp
+        pnpbbppppp
+        pnppppbbpp
+        pllllllllp
+        pnppbbpppp
+        pnbbpppbbp
+        pllllllllp
+        pnppppbbpp
+        pppppppppp''', {'p': '#f4f0e4', 't': '#5a5650', 'l': '#c4c0b6', 'n': '#8a867e', 'b': '#3a5a9a'}, '#f4f0e4', 2787, 1)
 
 
 def cloth(rumpled):
@@ -477,9 +503,14 @@ def cloth(rumpled):
 
 
 def plate():
-    im = new(base='#f0ede4', seed=2791, spread=1)
-    frame(im, 2, 2, 14, 14, '#d4d0c4'); fill(im, 5, 5, 11, 11, '#c8a060'); fill(im, 6, 6, 9, 9, '#8a4a2a')
-    return im
+    # A plate from above: a chop, potatoes and beans.
+    return front('''
+        wwwwww
+        wsssgw
+        wmmsgw
+        wmMsgw
+        wspppw
+        wwwwww''', {'w': '#f0ede4', 's': '#d4d0c4', 'm': '#a86a3a', 'M': '#8a4a2a', 'p': '#d8b468', 'g': '#6e8a48'}, '#f0ede4', 2791, 1)
 
 
 def bakelite():
@@ -490,34 +521,30 @@ def bakelite():
 
 
 def dial():
-    im = new(base='#2a2624', seed=2793, spread=2)
-    for x in range(16):
-        for y in range(16):
-            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** .5
-            if d < 6:
-                dot(im, x, y, '#e0dcd0')
-            if 3.5 < d < 5.2 and (x + y) % 3 == 0:
-                dot(im, x, y, '#2a2624')
-    dot(im, 7, 7, '#b08a40'); dot(im, 8, 8, '#b08a40')
-    return im
+    # 0.4.846: a dial twelve across was cut off at both sides of a phone eight deep; this one lies whole on it, with its finger holes and its brass middle.
+    return front('''
+        kkcccccckk
+        kcchcchcck
+        kchcccchck
+        kcccbbccck
+        kcccbbccck
+        kchcccchck
+        kcchcchcck
+        kkcccccckk''', {'k': '#2a2624', 'c': '#e0dcd0', 'h': '#4a4440', 'b': '#b08a40'}, '#2a2624', 2793, at=(3, 4))
 
 
 def tin_lid():
     # A biscuit tin kept for sewing: a painted lid of flowers round a ring, its rim worn to metal.
-    im = new(base='#2c4a6a', seed=2810, spread=3)
-    for x in range(16):
-        for y in range(16):
-            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** .5
-            if 6.2 < d < 7.4:
-                dot(im, x, y, '#c8b070')
-            elif d < 3:
-                dot(im, x, y, '#d8d0b8')
-    rnd = random.Random(2811)
-    for _ in range(9):
-        x, y = rnd.randrange(2, 14), rnd.randrange(2, 14)
-        if 3.5 < ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** .5 < 6:
-            dot(im, x, y, '#c85a5a'); dot(im, x + 1, y, '#e8a0a0')
-    return im
+    return front('''
+        bbbbbbbbb
+        bbgggggbb
+        bgrpbbbgb
+        bgpcccrgb
+        bgbcccpgb
+        bgbcccbgb
+        bgrpbprgb
+        bbgggggbb
+        bbbbbbbbb''', {'b': '#2c4a6a', 'g': '#c8b070', 'c': '#d8d0b8', 'r': '#c85a5a', 'p': '#e8a0a0'}, '#2c4a6a', 2810, 3)
 
 
 def tin_side():
@@ -563,27 +590,33 @@ def needle():
 
 
 def envelope():
-    # The post nobody opened: a brown envelope, its flap, a stamp and the address in a hand they know.
-    im = new(base='#c8b088', seed=2817, spread=3)
-    for i in range(8):
-        dot(im, i, i // 2 + 1, '#a89068'); dot(im, 15 - i, i // 2 + 1, '#a89068')
-    fill(im, 11, 9, 14, 13, '#c84a4a'); frame(im, 11, 9, 14, 13, '#e8e0c8')
-    for x in range(3, 10):
-        dot(im, x, 10, '#4a4a5a')
-        if x < 8:
-            dot(im, x, 12, '#4a4a5a')
+    # The post nobody opened: a brown envelope with a stamp and the address in a hand they know; under it, its back with the flap.
+    im = front('''
+        eeeeeeeeee
+        eeeeeeeeee
+        eeeeeeeeee
+        eekkkkeeee
+        eeeeeewwwe
+        eekkkewrwe
+        eeeeeewwwe
+        ffffffffff''', {'e': '#c8b088', 'f': '#b49c74', 'w': '#e8e0c8', 'r': '#c84a4a', 'k': '#4a4a5a'}, '#c8b088', 2817)
+    im.alpha_composite(written('''
+        feeeeeeeef
+        efeeeeeefe
+        eefeeeefee
+        eeefeefeee
+        eeeeffeeee
+        eeeeeeeeee
+        eeeeeeeeee
+        eeeeeeeeee''', {'e': '#c8b088', 'f': '#a89068'}), (0, 8))
     return im
 
 
 def ticket():
-    im = new(base='#e8dcb8', seed=2818, spread=2)
-    fill(im, 0, 0, 16, 3, '#c86a3a')
-    for x in range(2, 14, 2):
-        dot(im, x, 6, '#3a3a4a'); dot(im, x, 9, '#3a3a4a')
-    for y in range(16):
-        if y % 2 == 0:
-            dot(im, 12, y, '#a89a80')
-    return im
+    return front('''
+        ooooo
+        wkkkw
+        wwwww''', {'o': '#c86a3a', 'w': '#e8dcb8', 'k': '#6a6458'}, '#e8dcb8', 2818)
 
 
 def form():
@@ -676,12 +709,17 @@ def hardboard():
 
 
 def knit_folded():
-    im = wool()
-    for x in range(16):
-        dot(im, x, 7, '#5a4a6a'); dot(im, x, 8, '#9888a8')
-    for y in range(16):
-        dot(im, 3, y, '#5a4a6a')
-    return im
+    # The cardigan folded on the seat: the neck, the band down the front with its buttons, the sleeves folded in behind.
+    return front('''
+        mmdDDDDdmm
+        lmmdDDdmml
+        mmmmdbmmmm
+        lmlmddmlml
+        mmmmdbmmmm
+        lmlmddmlml
+        mmmmdbmmmm
+        lmlmddmlml
+        dddddddddd''', {'m': '#8a7a9a', 'l': '#9c8cac', 'd': '#6a5a7a', 'D': '#5a4a6a', 'b': '#e8e0c8'}, '#8a7a9a', 2815)
 
 
 def textures():
@@ -735,11 +773,12 @@ def sash_frame(low):
 
 def fitting_models():
     m = {}
-    m['book_0'] = model([element([4, 0, 3], [12, 1.5, 13], {'up': 'b', 'down': 'b', 'north': 'p', 'south': 'p', 'east': 'p', 'west': 'w'}, uv={'up': [0, 0, 16, 16], 'west': [0, 7, 16, 9]})],
+    cover = {'up': [0, 0, 8, 10], 'down': [0, 0, 8, 10], 'west': [0, 7, 10, 8.5]}
+    m['book_0'] = model([element([4, 0, 3], [12, 1.5, 13], {'up': 'b', 'down': 'b', 'north': 'p', 'south': 'p', 'east': 'p', 'west': 'w'}, uv=cover)],
                         {'b': 'book', 'p': 'pages', 'w': 'wood_dark'}, 'book')
     # The keepsake at the end: the same book lying on the middle of the bus-stop bench, drawn with the bench's own seat under it.
     m['book_1'] = model([element([0, 0, 0], [16, 8, 16], {'all': 's'}),
-                         element([4, 8, 3], [12, 9.5, 13], {'up': 'b', 'down': 'b', 'north': 'p', 'south': 'p', 'east': 'p', 'west': 'w'}, uv={'up': [0, 0, 16, 16], 'west': [0, 7, 16, 9]})],
+                         element([4, 8, 3], [12, 9.5, 13], {'up': 'b', 'down': 'b', 'north': 'p', 'south': 'p', 'east': 'p', 'west': 'w'}, uv=cover)],
                         {'b': 'book', 'p': 'pages', 'w': 'wood_dark', 's': 'minecraft:block/spruce_planks'}, 'book')
     m['shelf_0'] = model([element([0, 0, 2], [16, 16, 16], {'north': 's', 'south': 'w', 'east': 'w', 'west': 'w', 'up': 'w', 'down': 'w'}, uv={'north': [0, 0, 16, 16]})],
                          {'s': 'shelf', 'w': 'wood'}, 'shelf')
@@ -753,15 +792,16 @@ def fitting_models():
     m['glass_0'] = model([element([3, 1, 15], [13, 15, 16], face, uv={'north': [3, 1, 13, 15]})], {'g': 'glass', 'w': 'wood_dark'}, 'glass')
     m['glass_1'] = model([element([3, 1, 15], [13, 15, 16], {**face, 'north': 'w'})], {'w': 'wood_dark'}, 'wood_dark')
     for stage, g in ((0, 'glass'), (1, 'steam')):
-        m[f'mirror_{stage}'] = model([element([2, 2, 12], [14, 14, 16], {'north': 'g', 'south': 'c', 'east': 'c', 'west': 'c', 'up': 'c', 'down': 'c'}, uv={'north': [2, 2, 14, 14]})],
+        # 0.4.846: flat on the wall. It had been a cabinet four pixels deep, and the tap of the basin below it stood inside that.
+        m[f'mirror_{stage}'] = model([element([2, 2, 15], [14, 14, 16], {'north': 'g', 'south': 'c', 'east': 'c', 'west': 'c', 'up': 'c', 'down': 'c'}, uv={'north': [2, 2, 14, 14]})],
                                      {'g': g, 'c': 'cream'}, g)
     m['tank_0'] = model([element([2, 0, 2], [14, 16, 14], {'all': 'l', 'up': 'c', 'down': 'c'}), element([7, 2, 0], [9, 4, 2], {'all': 'c'})], {'l': 'lagging', 'c': 'copper'}, 'lagging')
     m['tank_1'] = model([element([2, 0, 2], [14, 8, 14], {'all': 'l', 'up': 'c'}), element([3, 8, 3], [13, 10, 13], {'all': 'c'}), element([7.5, 10, 7.5], [8.5, 16, 8.5], {'all': 'c'})],
                         {'l': 'lagging', 'c': 'copper'}, 'lagging')
-    m['photo_0'] = model([element([4, 0, 7], [12, 9, 8], {'north': 'i', 'south': 'f', 'east': 'f', 'west': 'f', 'up': 'f', 'down': 'f'}, uv={'north': [0, 0, 16, 16]}),
+    m['photo_0'] = model([element([4, 0, 7], [12, 9, 8], {'north': 'i', 'south': 'f', 'east': 'f', 'west': 'f', 'up': 'f', 'down': 'f'}, uv={'north': [0, 0, 8, 9]}),
                           element([7.5, 0, 8], [8.5, 5, 11], {'all': 'f'})], {'i': 'photo', 'f': 'frame'}, 'photo')
-    m['photo_1'] = model([element([4, 0, 3], [12, 1, 12], {'up': 'f', 'down': 'i', 'north': 'f', 'south': 'f', 'east': 'f', 'west': 'f'})], {'i': 'photo', 'f': 'frame'}, 'frame')
-    m['sheet_0'] = model([element([3, 0, 2], [13, 0.25, 14], {'up': 's', 'down': 's'}, uv={'up': [0, 0, 16, 16]})], {'s': 'sheet'}, 'sheet')
+    m['photo_1'] = model([element([4, 0, 3], [12, 1, 12], {'up': 'f', 'down': 'i', 'north': 'f', 'south': 'f', 'east': 'f', 'west': 'f'}, uv={'down': [0, 0, 8, 9]})], {'i': 'photo', 'f': 'frame'}, 'frame')
+    m['sheet_0'] = model([element([3, 0, 2], [13, 0.25, 14], {'up': 's', 'down': 'c'}, uv={'up': [0, 0, 10, 12]})], {'s': 'sheet', 'c': 'cream'}, 'sheet')
     m['coat_0'] = model([element([2, 0, 3], [14, 2, 13], {'all': 'c'}), element([3, 2, 4], [13, 3, 12], {'all': 'c'})], {'c': 'coat'}, 'coat')
     for i in range(16):
         m[f'routine_{i}'] = model([element([2, 0, 2], [14, 0.25, 14], {'up': 'i'}, uv={'up': [0, 0, 16, 16]})], {'i': NS + f'item/read_routine_{i}'}, 'i')
@@ -769,7 +809,7 @@ def fitting_models():
         m[f'sign_{i}'] = model([element([0, 0, 14], [16, 16, 16], {'north': 'f', 'south': 'g', 'east': 'g', 'west': 'g', 'up': 'g', 'down': 'g'}, uv={'north': [0, 0, 16, 16]})],
                                {'f': f'fascia_{i}', 'g': 'pole'}, f'fascia_{i}')
     # A pole a person's height, a collar at its foot, and the flag standing out from one side of it: the same picture whichever way it is met.
-    m['stop_0'] = model([element([7, 0, 7], [9, 32, 9], {'all': 'p', 'down': None}, uv={**{f: [7, 0, 9, 16] for f in ('north', 'south', 'east', 'west')}, 'up': [7, 7, 9, 9]}),
+    m['stop_0'] = model([element([7, 0, 7], [9, 32, 9], {'all': 'p', 'down': None}),
                          element([6, 0, 6], [10, 2, 10], {'all': 'p', 'down': None}, uv={**{f: [6, 0, 10, 2] for f in ('north', 'south', 'east', 'west')}, 'up': [6, 6, 10, 10]}),
                          element([9, 19, 7.5], [19, 31, 8.5], {'north': 'f', 'south': 'f', 'east': 'p', 'up': 'p', 'down': 'p'},
                                  uv={'north': [0, 0, 10, 12], 'south': [0, 0, 10, 12], 'east': [0, 0, 1, 12], 'up': [0, 0, 10, 1], 'down': [0, 0, 10, 1]})],
@@ -788,11 +828,11 @@ def fitting_models():
             leaf += [element([5, 0, 2.5], [11, 2, 3], {'all': 'b', 'south': None}), element([7, 5, 2], [9, 9, 3], {'all': 'b', 'south': None})] if high else \
                 [element([2, 0, 2], [14, 1, 3], {'all': 'b', 'south': None}), element([3, 13, 1.5], [4.5, 14.5, 3], {'all': 'b', 'south': None})]
             m[f'front_{2 * i + high}'] = model(leaf, {'w': 'sash_paint', 'd': f'door_{paint}_{part}', 'b': 'brass'}, f'door_{paint}_{part}')
-    m['rota_0'] = model([element([3, 2, 15.5], [13, 14, 16], {'north': 'r', 'south': 'r', 'east': 'r', 'west': 'r', 'up': 'r', 'down': 'r'}, uv={'north': [0, 0, 16, 16]})], {'r': 'rota'}, 'rota')
+    m['rota_0'] = model([element([3, 2, 15.5], [13, 14, 16], {'north': 'r', 'south': 'r', 'east': 'r', 'west': 'r', 'up': 'r', 'down': 'r'}, uv={'north': [0, 0, 10, 12]})], {'r': 'rota'}, 'rota')
     m['cloth_0'] = model([element([0, 0, 0], [16, 0.5, 16], {'up': 'c', 'down': 'c', 'north': 'c', 'south': 'c', 'east': 'c', 'west': 'c'}, rot={'origin': [8, 0, 8], 'axis': 'y', 'angle': 22.5})], {'c': 'cloth_rumpled'}, 'cloth_rumpled')
     m['cloth_1'] = model([element([0, 0, 0], [16, 0.5, 16], {'up': 'c', 'down': 'c', 'north': 'c', 'south': 'c', 'east': 'c', 'west': 'c'})], {'c': 'cloth'}, 'cloth')
     m['cloth_2'] = model([element([0, 0, 0], [16, 0.5, 16], {'up': 'c', 'down': 'c', 'north': 'c', 'south': 'c', 'east': 'c', 'west': 'c'})] +
-                         [element([x, 0.5, 4], [x + 6, 1, 10], {'up': 'p', 'north': 'w', 'south': 'w', 'east': 'w', 'west': 'w'}, uv={'up': [0, 0, 16, 16]}) for x in (1, 9)],
+                         [element([x, 0.5, 4], [x + 6, 1, 10], {'up': 'p', 'north': 'w', 'south': 'w', 'east': 'w', 'west': 'w'}, uv={'up': [0, 0, 6, 6]}) for x in (1, 9)],
                          {'c': 'cloth', 'p': 'plate', 'w': 'cream'}, 'cloth')
     base = element([3, 0, 4], [13, 3, 12], {'all': 'k', 'up': 'd'}, uv={'up': [3, 4, 13, 12]})
     m['phone_0'] = model([base, element([2.5, 3, 6], [13.5, 5, 8], {'all': 'k'})], {'k': 'bakelite', 'd': 'dial'}, 'bakelite')
@@ -802,20 +842,20 @@ def fitting_models():
     m['receiver'] = model([element([2.5, 0, 7], [13.5, 2, 9], {'all': 'k'}), element([2.5, 2, 7], [4.5, 3, 9], {'all': 'k'}), element([11.5, 2, 7], [13.5, 3, 9], {'all': 'k'})], {'k': 'bakelite'}, 'bakelite')
     # Iris's tin: shut; open with the sleeve on its needles bunched in it and the lid leant against the back; open with only the bits.
     can = element([4, 0, 4], [12, 4, 12], {'north': 's', 'south': 's', 'east': 's', 'west': 's', 'down': 's', 'up': 'i'}, uv={'up': [4, 4, 12, 12]})
-    m['tin_0'] = model([element([4, 0, 4], [12, 4, 12], {'all': 's'}), element([3.5, 4, 3.5], [12.5, 5, 12.5], {'north': 's', 'south': 's', 'east': 's', 'west': 's', 'down': 's', 'up': 'l'}, uv={'up': [0, 0, 16, 16]})],
+    m['tin_0'] = model([element([4, 0, 4], [12, 4, 12], {'all': 's'}), element([3.5, 4, 3.5], [12.5, 5, 12.5], {'north': 's', 'south': 's', 'east': 's', 'west': 's', 'down': 's', 'up': 'l'}, uv={'up': [0, 0, 9, 9]})],
                        {'s': 'tin_side', 'l': 'tin_lid', 'i': 'tin_in'}, 'tin_lid')
-    lid = element([3.5, 0, 12.5], [12.5, 9, 13.5], {'north': 'l', 'south': 's', 'east': 's', 'west': 's', 'up': 's', 'down': 's'}, uv={'north': [0, 0, 16, 16]}, rot={'origin': [8, 0, 13], 'axis': 'x', 'angle': 22.5})
+    lid = element([3.5, 0, 12.5], [12.5, 9, 13.5], {'north': 'l', 'south': 's', 'east': 's', 'west': 's', 'up': 's', 'down': 's'}, uv={'north': [0, 0, 9, 9]}, rot={'origin': [8, 0, 13], 'axis': 'x', 'angle': 22.5})
     m['tin_1'] = model([can, lid, element([5, 3, 5], [11, 5, 10], {'all': 'w'}), element([6, 4.5, 4], [6.5, 5, 12], {'all': 'n'}), element([9, 4.5, 4], [9.5, 5, 12], {'all': 'n'})],
                        {'s': 'tin_side', 'l': 'tin_lid', 'i': 'tin_in', 'w': 'wool', 'n': 'needle'}, 'tin_lid')
     m['tin_2'] = model([can, lid], {'s': 'tin_side', 'l': 'tin_lid', 'i': 'tin_in'}, 'tin_lid')
-    m['ticket_0'] = model([element([3, 0, 4], [13, 0.25, 12], {'up': 'e', 'down': 'e', 'north': 'e', 'south': 'e', 'east': 'e', 'west': 'e'}, uv={'up': [0, 0, 16, 16]}),
-                           element([9, 0.25, 5], [14, 0.5, 8], {'up': 't', 'down': 't', 'north': 't', 'south': 't', 'east': 't', 'west': 't'}, uv={'up': [0, 0, 16, 7]}, rot={'origin': [11, 0, 6], 'axis': 'y', 'angle': -22.5})],
+    m['ticket_0'] = model([element([3, 0, 4], [13, 0.25, 12], {'up': 'e', 'down': 'e', 'north': 'e', 'south': 'e', 'east': 'e', 'west': 'e'}, uv={'up': [0, 0, 10, 8], 'down': [0, 8, 10, 16]}),
+                           element([9, 0.25, 5], [14, 0.5, 8], {'up': 't', 'down': 't', 'north': 't', 'south': 't', 'east': 't', 'west': 't'}, uv={'up': [0, 0, 5, 3]}, rot={'origin': [11, 0, 6], 'axis': 'y', 'angle': -22.5})],
                           {'e': 'envelope', 't': 'ticket'}, 'envelope')
     # The sleeve along the armchair's right arm (arm tops at 12 in the cell below, so -4 here), its two needles through the last row.
-    sleeve = [element([13, -4, 2], [16, -3.25, 13], {'all': 'w'}, uv={'up': [0, 0, 6, 16]}), element([12.5, -3.25, 12], [16.5, -3, 12.5], {'all': 'n'}), element([12.5, -3.25, 13], [16.5, -3, 13.5], {'all': 'n'})]
+    sleeve = [element([13, -4, 2], [16, -3.25, 13], {'all': 'w'}, uv={'up': [0, 0, 3, 11]}), element([12.5, -3.25, 12], [16.5, -3, 12.5], {'all': 'n'}), element([12.5, -3.25, 13], [16.5, -3, 13.5], {'all': 'n'})]
     m['sleeve_0'] = model(sleeve, {'w': 'wool', 'n': 'needle'}, 'wool')
-    m['sleeve_1'] = model([element([3, -8, 3], [13, -6, 12], {'up': 'f', 'north': 'w', 'south': 'w', 'east': 'w', 'west': 'w', 'down': 'w'}, uv={'up': [0, 0, 16, 16]})], {'f': 'knit_folded', 'w': 'wool'}, 'knit_folded')
-    m['sleeve_2'] = model([element([3, 0, 2], [13, 0.75, 13], {'all': 'w'}, uv={'up': [0, 0, 16, 16]}), element([2.5, 0.75, 12], [13.5, 1, 12.5], {'all': 'n'}), element([2.5, 0.75, 13], [13.5, 1, 13.5], {'all': 'n'})],
+    m['sleeve_1'] = model([element([3, -8, 3], [13, -6, 12], {'up': 'f', 'north': 'w', 'south': 'w', 'east': 'w', 'west': 'w', 'down': 'w'}, uv={'up': [0, 0, 10, 9]})], {'f': 'knit_folded', 'w': 'wool'}, 'knit_folded')
+    m['sleeve_2'] = model([element([3, 0, 2], [13, 0.75, 13], {'all': 'w'}, uv={'up': [0, 0, 10, 11]}), element([2.5, 0.75, 12], [13.5, 1, 12.5], {'all': 'n'}), element([2.5, 0.75, 13], [13.5, 1, 13.5], {'all': 'n'})],
                           {'w': 'wool', 'n': 'needle'}, 'wool')
     # 0.4.633: the agent's clipboard, the form clipped to hardboard under a steel clip.
     m['clipboard'] = model([element([3, 0, 1], [13, 0.5, 15], {'all': 'h'}, uv={'up': [3, 1, 13, 15], 'down': [3, 1, 13, 15]}),
@@ -869,6 +909,11 @@ RECEIVER_DISPLAY = dict(DISPLAY, thirdperson_righthand={'rotation': [146.7, 8.1,
 # 0.4.633: the clipboard held upright against the forearm, its face out, the way it is carried round a flat.
 CLIPBOARD_DISPLAY = dict(DISPLAY, thirdperson_righthand={'rotation': [0, 0, 0], 'translation': [0, 1, -1], 'scale': [0.6, 0.6, 0.6]},
                          thirdperson_lefthand={'rotation': [0, 0, 0], 'translation': [0, 1, -1], 'scale': [0.6, 0.6, 0.6]})
+# 0.4.846: whatever is flat (what a morning needs, the drawing, the ticket, the knitting, the photograph) was a thin slanting diamond in the slot, the
+# drawing's face on its head. It is seen straight on there now, a pixel of it to a pixel of the slot, as the game shows its own flat things.
+FLAT = {'sheet': ([90, 0, 0], 0), 'ticket': ([90, 0, 0], 0), 'sleeve': ([90, 180, 0], 0), 'photo': ([0, 180, 0], 3), **{f'routine_{i}': ([90, 0, 0], 0) for i in range(16)}}   # turned so, and lifted so far
+DISPLAYS = {'receiver': RECEIVER_DISPLAY, 'form': CLIPBOARD_DISPLAY,
+            **{name: dict(DISPLAY, gui={'rotation': turn, 'translation': [0, up, 0], 'scale': [1, 1, 1]}) for name, (turn, up) in FLAT.items()}}
 # What a reader carries: the routine item by its number (custom model data 1-16), the coat (17), the drawing (18), the photograph (19);
 # 0.4.369, the train ticket (20) and Iris's sleeve (21); 0.4.370, the landline's receiver in the resident's hand (22); 0.4.633, the agent's
 # clipboard form (23).
@@ -901,7 +946,9 @@ def files():
                 variants[f'facing={facing},kind={kind},stage={stage}'] = v
     out['blockstates/sp_fitting.json'] = {'variants': variants}
     for name, parent in CARRIED:
-        out[f'models/item/sp_carried_{name}.json'] = {'parent': NS + f'block/second/{parent}', 'display': RECEIVER_DISPLAY if name == 'receiver' else CLIPBOARD_DISPLAY if name == 'form' else DISPLAY}
+        held = DISPLAYS.get(name, DISPLAY); boxes = out[f'models/block/second/{parent}.json']['elements']
+        out[f'models/item/sp_carried_{name}.json'] = {'parent': NS + f'block/second/{parent}', **({'gui_light': 'front'} if name in FLAT else {}),
+                                                      'display': held if name in FLAT else {**held, 'gui': in_slot(boxes, held['gui'])}}
     out['models/item/sp_carried.json'] = {'parent': NS + 'item/sp_carried_coat',
                                           'overrides': [{'predicate': {'custom_model_data': i + 1}, 'model': NS + f'item/sp_carried_{name}'} for i, (name, _) in enumerate(CARRIED)]}
     return out

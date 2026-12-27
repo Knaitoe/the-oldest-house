@@ -193,6 +193,11 @@ public final class DomesticLivesTests {
         });
     }
     @AfterBatch(batch="domestic_lives_handling") public static void handlingDone(ServerLevel l){close();}
+    /** The House lays its halls into solid ground. On bare ground a home would stand in the open behind its hall. */
+    private static void solid(LiteraryTests.Fixture f,LabyrinthPlace p){
+        var box=IndianLakeRooms.bounds(f.base(p),p);
+        for(var at:BlockPos.betweenClosed(BlockPos.containing(box.minX,box.minY,box.minZ),BlockPos.containing(box.maxX-1,box.maxY-1,box.maxZ-1)))f.in.setBlock(at,Blocks.WHITE_TERRACOTTA.defaultBlockState(),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);
+    }
     private static void passes(LiteraryTests.Fixture f,LabyrinthPlace hall,int returns){var d=f.data();String key=f.origin.asLong()+":"+hall.id();var t=d.stateEntry(HallAtmosphere.STATE,key);t.putInt("Returns",returns);d.setStateEntry(HallAtmosphere.STATE,key,t);}
     /**
      * 0.4.170 (owner: "Ensure they don't appear until several passes through the hallways, so they feel more impactful when
@@ -204,7 +209,7 @@ public final class DomesticLivesTests {
         var f=fixture(h);var home=DomesticLives.HOMES.getFirst();var b=f.base(home.hall());f.chunks.hold(f.in,IndianLakeRooms.bounds(b,home.hall()));ServerPlayer[] camera={null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident")).thenExecute(()->{
             var chosen=f.data().state(DomesticLives.STATE);for(var each:DomesticLives.HOMES)if(each.hall()==home.hall())chosen.putBoolean(DomesticLives.key(b,each)+":chosen",true);f.data().setState(DomesticLives.STATE,chosen);
-            f.built.add(home.hall());LabyrinthHalls.build(f.in,b,home.hall());LabyrinthBuilder.registerDoors(f.data(),home.hall(),b);
+            solid(f,home.hall());f.built.add(home.hall());LabyrinthHalls.build(f.in,b,home.hall());LabyrinthBuilder.registerDoors(f.data(),home.hall(),b);
             var opening=b.offset(home.opening());
             h.assertTrue(DomesticLives.sealed(f.data(),b,home)&&!clear(f.in,opening)&&!clear(f.in,opening.north()),"a new home's opening stays the fragment's wall");
             h.assertTrue(f.in.getBlockState(b.offset(-8,0,-25)).is(DomesticRegistry.FITTING.get())&&f.in.getBlockState(b.offset(-11,1,-22)).is(DomesticRegistry.RECORD.get()),"the home itself already stands behind it, its papers in place");
@@ -222,6 +227,66 @@ public final class DomesticLivesTests {
         });
     }
     @AfterBatch(batch="domestic170_bleed") public static void bleed170Done(ServerLevel l){close();}
+    /**
+     * 0.4.846: nothing of a home shows in its hall before it opens. Its walls had been held back only where bare air stood before them: past the shelf over a
+     * stove, and through the panes of the small rooms' windows, one looked at the paper of a home that was still to come.
+     */
+    @GameTest(template="empty",batch="domestic0846_sealed",timeoutTicks=2400)
+    public static void nothingOfAHomeShowsInItsHallBeforeItOpens(GameTestHelper h){
+        var f=fixture(h);var halls=List.of(LabyrinthPlace.STRAIGHT_HALL,LabyrinthPlace.BENT_HALL,LabyrinthPlace.CROSS_HALL);
+        for(var p:halls)f.chunks.hold(f.in,IndianLakeRooms.bounds(f.base(p),p));
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the three halls are resident")).thenExecute(()->{
+            var wrong=new ArrayList<String>();
+            for(var p:halls){
+                var b=f.base(p);var state=f.data().state(DomesticLives.STATE);for(var home:DomesticLives.HOMES)if(home.hall()==p)state.putBoolean(DomesticLives.key(b,home)+":chosen",true);f.data().setState(DomesticLives.STATE,state);
+                solid(f,p);f.built.add(p);LabyrinthHalls.build(f.in,b,p);LabyrinthBuilder.registerDoors(f.data(),p,b);
+                var shown=shown(f.in,b,p);
+                for(var home:DomesticLives.HOMES)if(home.hall()==p){
+                    h.assertTrue(DomesticLives.sealed(f.data(),b,home),home.id()+": the home is still sealed");
+                    var waits=new HashSet<BlockPos>();for(long at:f.data().state(DomesticLives.STATE).getLongArray(DomesticLives.key(b,home)+":join"))waits.add(BlockPos.of(at));
+                    var early=DomesticLives.plan(home).stream().filter(e->shown.contains(e.at())&&!waits.contains(e.at())).map(e->e.at().toShortString()).sorted().toList();
+                    if(!early.isEmpty())wrong.add(home.id()+" "+early.size()+": "+String.join("; ",early));
+                }
+            }
+            h.assertTrue(wrong.isEmpty(),"blocks of a home to be seen in its hall before it opens: "+String.join(" | ",wrong));h.succeed();
+        });
+    }
+    /** Every cell somebody in the hall gets to see, from its door on: whatever one can look through, and what stands against that. */
+    private static Set<BlockPos> shown(ServerLevel l,BlockPos b,LabyrinthPlace p){
+        var box=IndianLakeRooms.bounds(b,p);var out=new HashSet<BlockPos>();var next=new ArrayDeque<BlockPos>();next.add(b.above());out.add(BlockPos.ZERO.above());
+        while(!next.isEmpty()){var at=next.remove();if(l.getBlockState(at).isSolidRender(l,at))continue;for(var way:Direction.values()){var to=at.relative(way);if(box.contains(Vec3.atCenterOf(to))&&out.add(to.subtract(b)))next.add(to);}}
+        return out;
+    }
+    @AfterBatch(batch="domestic0846_sealed") public static void sealed0846Done(ServerLevel l){close();}
+    /**
+     * 0.4.846: a home shut by an older version keeps that version's list of what waits. The family's window hung in the wall beside the hall's kitchen then, and half of
+     * the grandmother's stood past her own wall. Both homes open as they are drawn now.
+     */
+    @GameTest(template="empty",batch="domestic0846_older",timeoutTicks=2400)
+    public static void aHomeShutByAnOlderVersionOpensAsItIsDrawnNow(GameTestHelper h){
+        var f=fixture(h);var homes=DomesticLives.HOMES.stream().filter(home->Set.of("family","grandmother").contains(home.id())).toList();
+        for(var home:homes)f.chunks.hold(f.in,IndianLakeRooms.bounds(f.base(home.hall()),home.hall()));
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the two halls are resident")).thenExecute(()->{
+            for(var home:homes){
+                var p=home.hall();var b=f.base(p);var state=f.data().state(DomesticLives.STATE);state.putBoolean(DomesticLives.key(b,home)+":chosen",true);f.data().setState(DomesticLives.STATE,state);
+                solid(f,p);f.built.add(p);LabyrinthHalls.build(f.in,b,p);LabyrinthBuilder.registerDoors(f.data(),p,b);h.assertTrue(DomesticLives.sealed(f.data(),b,home),home.id()+": the home is shut");
+                // What an older version had laid, and what it had not written down.
+                var unnamed=new HashSet<BlockPos>();
+                if(home.id().equals("family")){
+                    f.in.setBlock(b.offset(-8,1,-17),UncannyFurnitureBlock.of(UncannyFurnitureBlock.Kind.WINDOW_FRAME,Direction.WEST),2);
+                    f.in.setBlock(b.offset(-9,1,-15),Blocks.AIR.defaultBlockState(),2);f.in.setBlock(b.offset(-9,1,-14),DomesticRegistry.material(home.paper()).defaultBlockState(),2);
+                    unnamed.addAll(List.of(new BlockPos(-8,1,-17),new BlockPos(-9,1,-15),new BlockPos(-9,1,-14)));
+                }else for(int y=0;y<4;y++)unnamed.add(new BlockPos(home.x1()+1,y,home.z0()));
+                var tag=f.data().state(DomesticLives.STATE);var key=DomesticLives.key(b,home)+":join";
+                tag.putLongArray(key,Arrays.stream(tag.getLongArray(key)).filter(at->!unnamed.contains(BlockPos.of(at))).toArray());f.data().setState(DomesticLives.STATE,tag);
+            }
+        }).thenWaitUntil(()->h.assertTrue(homes.stream().allMatch(home->DomesticLives.bleed(f.in,f.base(home.hall()),home)),"with nobody near, both open")).thenExecute(()->{
+            var wrong=new ArrayList<String>();
+            for(var home:homes){var b=f.base(home.hall());for(var e:DomesticLives.plan(home))if(!f.in.getBlockState(b.offset(e.at())).is(e.next().getBlock()))wrong.add(home.id()+" "+e.at().toShortString()+": "+f.in.getBlockState(b.offset(e.at())).getBlock()+" for "+e.next().getBlock());}
+            h.assertTrue(wrong.isEmpty(),"of a home shut by an older version, "+wrong.size()+" not as drawn: "+String.join("; ",wrong));h.succeed();
+        });
+    }
+    @AfterBatch(batch="domestic0846_older") public static void older0846Done(ServerLevel l){close();}
     /** 0.4.170 (owner: "Maybe add food to the fridges"): each household's fridge holds its own food, shelf by shelf, once. */
     @GameTest(template="empty",batch="domestic170_fridges",timeoutTicks=2400)
     public static void eachHouseholdsFridgeHoldsItsOwnFoodOnceAndTheFreezerOpensOnItsOwn(GameTestHelper h){

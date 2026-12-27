@@ -28,7 +28,11 @@
       0,
       16,
       16
-     ]
+     ],
+     "neoforge_data": {
+      "block_light": 6,
+      "sky_light": 0
+     }
     },
     "south": {
      "texture": "#b",
@@ -37,7 +41,11 @@
       0,
       0,
       16
-     ]
+     ],
+     "neoforge_data": {
+      "block_light": 6,
+      "sky_light": 0
+     }
     },
     "east": {
      "texture": "#p"

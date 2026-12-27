@@ -74,6 +74,18 @@ def bevel(img, x0, y0, x1, y1, light=1.12, dark=.78):
         r, g, b, a = img.getpixel((x1, y)); px(img, x1, y, mul((r, g, b), dark), a)
 
 
+def front(rows, ink, rest, size=16):
+    """0.4.846: a thing's own front, drawn at the size of the face it goes on (a letter is a pixel of the picture and of the model), in the picture's top left
+    corner; the rest is plain, for the thing's edges. Whole pictures of sixteen by sixteen had been pressed onto faces three to ten pixels wide."""
+    img = canvas(size, size, clamp(rest) + (255,))
+    rows = rows.split()
+    assert len({len(r) for r in rows}) == 1 and max(len(rows), len(rows[0])) <= size, [len(r) for r in rows]
+    for y, row in enumerate(rows):
+        for x, cell in enumerate(row):
+            px(img, x, y, ink[cell])
+    return img
+
+
 GLYPHS = {
     '1': ['.#.', '##.', '.#.', '.#.', '###'], '2': ['##.', '..#', '.#.', '#..', '###'], '3': ['##.', '..#', '.#.', '..#', '##.'],
     '4': ['#.#', '#.#', '###', '..#', '..#'], '5': ['###', '#..', '##.', '..#', '##.'],
@@ -198,8 +210,9 @@ def apartment_wall(look=0):
     return img
 
 
-def apartment_boards():
-    """Bare pine boards, sanded long ago, with dark gaps between them and a few nail heads."""
+def apartment_boards(look=0):
+    """Bare pine boards, sanded long ago, with dark gaps between them. In further looks one of them ends, a nail in either end (0.4.846: the one picture had had
+    six black nail heads, the same ones in every block)."""
     rng = random.Random(2108)
     img = canvas()
     base = (190, 150, 102)
@@ -212,10 +225,12 @@ def apartment_boards():
         if y % 4 == 3:
             for x in range(16):
                 px(img, x, y, mul(base, .55))
-    for x, y in ((2, 1), (13, 1), (6, 5), (10, 9), (1, 13), (14, 13)):
-        px(img, x, y, (70, 60, 50))
-    for y in range(4):
-        px(img, (5 + y * 4) % 16, y * 4 + 1, mul(base, .7))
+    if look:
+        board, at = look - 1, (5, 11, 4, 9)[look - 1]
+        for y in range(board * 4, board * 4 + 3):
+            px(img, at, y, mul(base, .58))
+        for x in (at - 2, at + 2):
+            px(img, x, board * 4 + 1, mul(base, .5))
     return img
 
 
@@ -460,61 +475,49 @@ def pillow():
 
 
 def crayon(color):
-    """A crayon's wax and its paper wrapper: the colour itself, a darker band and a black stripe printed on the wrapper."""
+    """A crayon's wax and its paper wrapper: the color itself, a darker band and a black stripe printed on the wrapper. 0.4.846: the first five rows are bare
+    wax, for the point and the ends, which had shown squeezed pieces of the wrapper."""
     img = canvas()
     for y in range(16):
         for x in range(16):
             c = color
-            if 3 <= x <= 12:
+            if 3 <= x <= 12 and y > 4:
                 c = mul(color, .86)
                 if x in (5, 10):
                     c = (34, 30, 30)
-            px(img, x, y, mul(c, 1.1 if y < 5 else .92 if y > 10 else 1))
+            px(img, x, y, mul(c, .92 if y > 10 else 1))
     return img
 
 
 def drawing():
-    """A child's crayon drawing: a house, a very tall mother, a small girl up to her pocket, stars above."""
-    img = canvas()
-    for y in range(16):
-        for x in range(16):
-            px(img, x, y, (244, 240, 226))
-    red, blue, green, yellow, brown = (210, 56, 50), (60, 90, 190), (70, 150, 70), (236, 200, 50), (120, 80, 50)
-    for x in range(1, 7):
-        px(img, x, 13, green)
-    for y in range(8, 13):
-        px(img, 1, y, red); px(img, 6, y, red)
-    for i in range(4):
-        px(img, 1 + i, 8 - i, red); px(img, 6 - i, 8 - i, red)
-    px(img, 3, 11, brown); px(img, 3, 12, brown); px(img, 4, 11, brown); px(img, 4, 12, brown)
-    # Mother: a circle head and a long dress, the tallest thing on the page.
-    for x, y in ((10, 2), (11, 2), (9, 3), (12, 3), (10, 4), (11, 4)):
-        px(img, x, y, brown)
-    for y in range(5, 14):
-        px(img, 10, y, blue); px(img, 11, y, blue)
-    for y in range(8, 14):
-        px(img, 9, y, blue); px(img, 12, y, blue)
-    px(img, 8, 7, brown); px(img, 13, 7, brown)
-    # The girl, up to Mother's pocket.
-    px(img, 14, 9, brown); px(img, 14, 10, red); px(img, 14, 11, red); px(img, 14, 12, red); px(img, 13, 13, brown); px(img, 15, 13, brown)
-    for x, y in ((2, 2), (6, 1), (4, 4), (14, 1)):
-        px(img, x, y, yellow)
-    return img
+    """A child's crayon drawing: a house, a very tall mother, a small girl up to her pocket and a sweet in the pocket, stars above. All faces are the
+    brown crayon's outline on the bare paper, as a child draws them."""
+    return front("""
+        pppyppppnnpppp
+        pppppppnppnppp
+        pypppyppnnppyp
+        ppppppppbbpppp
+        ppprpppnbbnppp
+        pprrrppnbbnppp
+        prrrrrpbbbbppp
+        prppprpbbsbpnp
+        prppprpbbbbprp
+        prpnprpbbbbrrr
+        prpnprppnnpnpn
+        pggggggggggggp""", {'p': (244, 240, 226), 'r': (210, 56, 50), 'b': (60, 90, 190), 'g': (70, 150, 70), 'y': (236, 200, 50), 'n': (120, 80, 50),
+                             's': (244, 160, 190)}, (244, 240, 226))
 
 
 def moon_light():
-    """The night light: a smiling crescent moon in warm yellow plastic."""
-    img = canvas()
-    for y in range(16):
-        for x in range(16):
-            d = (x - 7.5) ** 2 + (y - 7.5) ** 2
-            d2 = (x - 10.5) ** 2 + (y - 6) ** 2
-            if d < 49 and d2 > 25:
-                px(img, x, y, mul((252, 230, 140), 1.05 - d / 200))
-            else:
-                px(img, x, y, (236, 226, 196))
-    px(img, 5, 7, (180, 140, 60)); px(img, 6, 10, (190, 150, 70)); px(img, 7, 11, (190, 150, 70))
-    return img
+    """The night light: a crescent moon in warm yellow plastic, tipped back, on a cream plate."""
+    return front("""
+        ppmmpp
+        pmmppp
+        mmpppp
+        mmpppp
+        mmmppm
+        smmmms
+        pssssp""", {'p': (214, 200, 166), 'm': (255, 238, 152), 's': (236, 196, 96)}, (214, 200, 166))
 
 
 # ------------------------------------------------------------------------------------------------ the teenage room
@@ -680,17 +683,14 @@ def clothes():
 
 
 def keep_out():
-    """A hand-lettered door sign: yellow card, KEEP OUT in thick black marker, a skull doodle."""
-    img = canvas()
-    for y in range(16):
-        for x in range(16):
-            px(img, x, y, (238, 210, 70))
-    for i, ch in enumerate('KEEP'):
-        glyph(img, ch, 1 + i * 4 - (1 if i == 3 else 0), 2, (24, 20, 20))
-    for i, ch in enumerate('OUT'):
-        glyph(img, ch, 3 + i * 4, 9, (24, 20, 20))
-    for i in range(16):
-        px(img, i, 0, (200, 176, 50)); px(img, i, 15, (200, 176, 50))
+    """A hand-lettered door sign: yellow card, KEEP OUT in thick black marker. 0.4.846: its letters stay two pixels to one of the model's, for they are there to
+    be read, but they are square now; the picture had been wider than it was high on a face that is not."""
+    img = canvas(32, 32, (238, 210, 70, 255))
+    for y, word, x0 in ((1, 'KEEP', 2), (8, 'OUT', 4)):
+        for i, ch in enumerate(word):
+            glyph(img, ch, x0 + i * 4, y, (24, 20, 20))
+    for x in range(18):
+        px(img, x, 13, (200, 176, 50))
     return img
 
 
@@ -720,13 +720,14 @@ def cardboard_top():
 
 
 def box_kitchen():
-    """A box side marked KITCHEN in black marker, the word crossed through and BEDROOM written under it."""
+    """A box side marked in black marker: the room it came from scribbled out, the room it goes to written under it. 0.4.846: the letters of KITCHEN lay one over
+    the other, seven of them in fifteen pixels, and nobody could read them; what is left is the marker's strokes."""
     img = cardboard(2403)
-    for i, ch in enumerate('KITCHEN'):
-        if ch in GLYPHS:
-            glyph(img, ch, 1 + i * 2, 5, (30, 26, 24))
-    for x in range(0, 16):
-        px(img, x, 7, (30, 26, 24))
+    ink = (30, 26, 24)
+    for y, row in ((5, '.##.###.##..'), (6, '############'), (7, '##.##.###.#.'), (9, '#######.....')):
+        for x, cell in enumerate(row):
+            if cell == '#':
+                px(img, 1 + x, y, ink)
     return img
 
 
@@ -761,17 +762,15 @@ def sleeping_bag():
 
 
 def hot_plate():
-    """A single-ring hot plate: white enamel and a black coil."""
+    """A single-ring hot plate: white enamel and a black coil. 0.4.846: the coil lies whole on the plate, which cut it off on two sides."""
     img = canvas()
     for y in range(16):
         for x in range(16):
             px(img, x, y, (232, 230, 224))
-    for y in range(16):
-        for x in range(16):
-            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** .5
-            if 2 < d < 6.3 and int(d * 1.3) % 2 == 0:
-                px(img, x, y, (34, 32, 32))
-    px(img, 13, 13, (200, 40, 30))
+    for y, row in enumerate(('...####...', '..#....#..', '.#..##..#.', '.#.#..#.#.', '.#.#..#.#.', '.#..##..#.', '..#....#..', '...####..r')):
+        for x, cell in enumerate(row):
+            if cell != '.':
+                px(img, 3 + x, 4 + y, (34, 32, 32) if cell == '#' else (200, 40, 30))
     return img
 
 
@@ -785,18 +784,14 @@ def bulb():
 
 def letter():
     """Mother's letter on its envelope: blue ink on lined paper, a stamp on the envelope's corner."""
-    img = canvas()
-    for y in range(16):
-        for x in range(16):
-            px(img, x, y, (232, 224, 204) if x < 10 or y > 5 else (240, 236, 222))
-    for y in (2, 4, 6, 8, 10, 12):
-        for x in range(1, 9):
-            if (x * 7 + y) % 5:
-                px(img, x, y, (60, 76, 150))
-    for x in range(11, 15):
-        for y in range(1, 5):
-            px(img, x, y, (190, 60, 60) if (x + y) % 2 else (170, 50, 50))
-    return img
+    return front("""
+        eeeeeeeeee
+        ewwwwwwrre
+        ewbbbbwrre
+        ewwwwwweee
+        ewbbbwweee
+        ewwwwwweee
+        eeeeeeeeee""", {'e': (216, 206, 182), 'w': (242, 238, 226), 'b': (84, 98, 164), 'r': (184, 56, 56)}, (216, 206, 182))
 
 
 # ------------------------------------------------------------------------------------------------ the hospital room
@@ -833,30 +828,25 @@ def bed_panel():
 
 
 def iv_bag():
-    img = canvas()
-    for y in range(16):
-        for x in range(16):
-            px(img, x, y, (220, 232, 236) if y < 4 else (196, 220, 228))
-    for y in range(6, 12):
-        px(img, 7, y, (90, 110, 120))
-    return img
+    """The drip's bag, three wide in front and two at its side: clear above, full below, its scale in the middle; the rest is what is in it, for the tube."""
+    return front("""
+        lllll
+        lllll
+        fffff
+        fkfff
+        fkfff
+        fffff
+        fffff""", {'l': (220, 232, 236), 'f': (196, 220, 228), 'k': (120, 142, 152)}, (196, 220, 228))
 
 
 def monitor_screen():
     """The monitor's screen: black, a green trace with one beat on it and the numbers beside."""
-    img = canvas()
-    for y in range(16):
-        for x in range(16):
-            px(img, x, y, (10, 20, 14))
-    trace = [9, 9, 9, 9, 9, 8, 3, 13, 9, 9, 9, 9, 9, 9, 9, 9]
-    for x, y in enumerate(trace):
-        px(img, x, y, (90, 240, 120))
-        if x and abs(trace[x - 1] - y) > 1:
-            for yy in range(min(y, trace[x - 1]), max(y, trace[x - 1])):
-                px(img, x, yy, (90, 240, 120))
-    for x in range(11, 15):
-        px(img, x, 2, (240, 220, 90))
-    return img
+    return front("""
+        dddddyyd
+        ddgddddd
+        ddggdddd
+        gggddggg
+        dddggddd""", {'d': (10, 20, 14), 'g': (90, 240, 120), 'y': (240, 220, 90)}, (10, 20, 14))
 
 
 def beige_plastic():
@@ -892,23 +882,14 @@ def stems():
 
 def chart():
     """The chart on the bed's foot: a brown clipboard, a white form ruled in boxes, entries in blue."""
-    img = canvas()
-    for y in range(16):
-        for x in range(16):
-            px(img, x, y, (130, 96, 60))
-    for y in range(2, 15):
-        for x in range(2, 14):
-            px(img, x, y, (244, 242, 236))
-    for x in range(5, 11):
-        px(img, x, 1, (170, 170, 176)); px(img, x, 2, (140, 140, 146))
-    for y in (5, 8, 11):
-        for x in range(2, 14):
-            px(img, x, y, (170, 190, 210))
-    for y in (4, 7, 10, 13):
-        for x in range(3, 12):
-            if (x * 3 + y) % 4:
-                px(img, x, y, (50, 70, 150))
-    return img
+    return front("""
+        nncccnn
+        nwwwwwn
+        nwbbbwn
+        nwwwwwn
+        nwbbwwn
+        nwwwwwn
+        nnnnnnn""", {'n': (130, 96, 60), 'c': (158, 158, 164), 'w': (244, 242, 236), 'b': (84, 102, 168)}, (130, 96, 60))
 
 
 # ------------------------------------------------------------------------------------------------ Mother's room and the hall
@@ -935,13 +916,12 @@ def walnut(seed=2602):
 
 
 def mirror():
-    """An old mirror's glass: grey-blue, a pale reflection streak, foxing at the edge."""
-    img = canvas()
-    for y in range(16):
-        for x in range(16):
-            c = mix((150, 170, 180), (200, 214, 220), max(0, 1 - abs(x - y - 2) / 4))
-            px(img, x, y, c)
-    for x, y in ((0, 3), (1, 13), (14, 1), (15, 10), (0, 9)):
+    """An old mirror's glass: gray-blue, a pale reflection streak, foxing at the edge."""
+    img = canvas(color=(150, 170, 180, 255))
+    for x, y, n, c in ((1, 8, 7, (200, 214, 220)), (2, 8, 7, (174, 191, 199)), (5, 10, 4, (174, 191, 199))):
+        for i in range(n):
+            px(img, x + i, y - i, c)
+    for x, y in ((0, 2), (0, 3), (9, 8), (1, 11), (8, 0)):
         px(img, x, y, (120, 110, 90))
     return img
 
@@ -956,16 +936,13 @@ def maple():
 
 
 def brass_plaque(ch):
-    """A brass house-number plaque: a polished oval plate with a black numeral."""
-    img = canvas()
-    for y in range(16):
-        for x in range(16):
-            px(img, x, y, (200, 160, 76) if (x - 7.5) ** 2 / 64 + (y - 7.5) ** 2 / 64 < 1 else (150, 112, 46))
-    for x in range(16):
-        for y in range(16):
-            if (x - 7.5) ** 2 / 64 + (y - 7.5) ** 2 / 64 < .62:
-                px(img, x, y, (226, 190, 100) if x + y < 14 else (196, 156, 70))
-    glyph(img, ch, 5, 3, (36, 28, 18), 2)
+    """A brass house-number plaque: a polished plate, its corners rounded off, with a black numeral."""
+    img = canvas(color=(150, 112, 46, 255))
+    for y in range(8):
+        for x in range(7):
+            if (x in (0, 6)) + (y in (0, 7)) < 2:
+                px(img, x, y, (226, 190, 100) if x == 0 or y == 0 else (166, 126, 54) if x == 6 or y == 7 else (204, 166, 80))
+    glyph(img, ch, 2, 1, (36, 28, 18))
     return img
 
 
@@ -987,6 +964,23 @@ def mobile():
     return img
 
 
+def mobile_big():
+    """0.4.846: the same four shapes for the mobile at twice the size, eleven pixels each, and each at the end of its string; the small ones had been stretched on it to
+    pixels of a pixel and a half."""
+    img = canvas(32, 32)
+    duck = ['.....###...', '....#####..', '....###e#oo', '....#####..', '#....###...', '##.######..', '#########..', '.########..', '..######...', '...........', '...........']
+    star = ['.....#.....', '.....#.....', '....###....', '....###....', '###########', '.#########.', '..#######..', '...#####...', '..#######..', '..###.###..', '.##.....##.']
+    moon = ['....##.....', '..###......', '.###.......', '.###.......', '####.......', '####......#', '#####....##', '.#########.', '.#########.', '..#######..', '....###....']
+    cloud = ['....###....', '...#####.#.', '.##########', '###########', '###########', '.#########.', '...........', '...........', '...........', '...........', '...........']
+    for qx, qy, rows, c in ((0, 0, duck, (240, 206, 84)), (16, 0, star, (110, 150, 214)), (0, 16, moon, (240, 238, 226)), (16, 16, cloud, (232, 168, 186))):
+        for y, row in enumerate(rows):
+            for x, cell in enumerate(row):
+                if cell != '.':
+                    below = y + 1 < 11 and rows[y + 1][x] != '.'
+                    px(img, qx + x, qy + y, {'#': mul(c, 1.0 if below else .82), 'e': (40, 40, 40), 'o': (232, 140, 60)}[cell])
+    return img
+
+
 def notebook():
     """The daughter's notebook: a red marbled cover with a label, HOUSE NUMBERS written on it."""
     rng = random.Random(2606)
@@ -994,12 +988,12 @@ def notebook():
     for y in range(16):
         for x in range(16):
             px(img, x, y, mul((150, 46, 44), 1 + rng.uniform(-.1, .1)))
-    for x in range(3, 13):
-        for y in range(5, 10):
+    # 0.4.846: the label lies inside the seven by five that are seen of the cover; it had run over three of its edges.
+    for x in range(5, 10):
+        for y in range(7, 10):
             px(img, x, y, (236, 228, 204))
-    for x in range(4, 12):
-        if x % 3:
-            px(img, x, 7, (40, 40, 60))
+    for x in range(6, 9):
+        px(img, x, 8, (40, 40, 60))
     for y in range(16):
         px(img, 0, y, (60, 30, 30)); px(img, 1, y, (90, 36, 34))
     return img
@@ -1022,7 +1016,7 @@ TEXTURES = {
     'hosp_sheet': hosp_sheet, 'chrome': chrome, 'cellular': cellular, 'bed_panel': bed_panel, 'iv_bag': iv_bag,
     'monitor_screen': monitor_screen, 'beige_plastic': beige_plastic, 'vinyl': vinyl, 'carnations': carnations, 'stems': stems,
     'chart': chart, 'candlewick': candlewick, 'walnut': walnut, 'mirror': mirror, 'maple': maple, 'notebook': notebook,
-    'mobile': mobile, **{f'number_{n}': (lambda n=n: brass_plaque(str(n))) for n in range(1, 7)},
+    'mobile': mobile, 'mobile_big': mobile_big, **{f'number_{n}': (lambda n=n: brass_plaque(str(n))) for n in range(1, 7)},
 }
 # Plain material blocks; the star ceiling is a material with its own model (stars glowing below the paint).
 MATERIALS = ('nursery_paper', 'nursery_carpet', 'child_paper', 'teen_paint', 'teen_carpet', 'apartment_wall', 'apartment_boards',
@@ -1049,6 +1043,16 @@ def box(frm, to, tex, faces=DIRS, uv=None, over=None, glow=0):
     if glow:
         el['neoforge_data'] = {'block_light': glow, 'sky_light': 0}
     return el
+
+
+def card(frm, to, tex, glow=0, flat=False):
+    """0.4.846: a thin thing whose front is drawn at the size of its face (see front): the front and the back take that patch, the edges the plain last row and column."""
+    (w, h, d) = (to[i] - frm[i] for i in range(3))
+    if flat:
+        uvs = {'up': (0, 0, w, d), 'down': (0, 0, w, d), 'north': (0, 16 - h, w, 16), 'south': (0, 16 - h, w, 16), 'east': (0, 16 - h, d, 16), 'west': (0, 16 - h, d, 16)}
+    else:
+        uvs = {'north': (0, 0, w, h), 'south': (0, 0, w, h), 'east': (16 - d, 0, 16, h), 'west': (16 - d, 0, 16, h), 'up': (0, 16 - d, w, 16), 'down': (0, 16 - d, w, 16)}
+    return box(frm, to, tex, faces=(), over={face: (tex, uv) for face, uv in uvs.items()}, glow=glow)
 
 
 def legs(x0, z0, x1, z1, top, tex, w=1.5):
@@ -1121,12 +1125,11 @@ def m_crib_end():
     return els
 
 
-def mobile_shapes(arm, hang):
+def mobile_shapes(arm, hang, quads=((0, 0, 8, 8), (8, 0, 16, 8), (0, 8, 8, 16), (8, 8, 16, 16))):
     """Four felt shapes on threads from the ends of a cross; arm is the half-span, hang the thread's length."""
     els = [box((7.5, 16 - hang * .5, 7.5), (8.5, 16, 8.5), 'w')]
     y = 16 - hang * .5
     els += [box((8 - arm, y - .75, 7.6), (8 + arm, y, 8.4), 'w'), box((7.6, y - .75, 8 - arm), (8.4, y, 8 + arm), 'w')]
-    quads = ((0, 0, 8, 8), (8, 0, 16, 8), (0, 8, 8, 16), (8, 8, 16, 16))
     size = 2 + arm / 4
     for (x, z), uv in zip(((8 - arm, 8), (8 + arm, 8), (8, 8 - arm), (8, 8 + arm)), quads):
         top = y - .75
@@ -1145,10 +1148,10 @@ def m_mobile():
     return mobile_shapes(5, 10)
 
 
-@spec('mobile_big', {'w': 'white_paint', 'm': 'mobile'}, 'mobile')
+@spec('mobile_big', {'w': 'white_paint', 'm': 'mobile_big'}, 'mobile')
 def m_mobile_big():
     """The nursery's mobile, twice the size: its shapes hang into the cells around it, no lower than a model may reach."""
-    return mobile_shapes(14, 18)
+    return mobile_shapes(14, 18, ((0, 0, 5.5, 5.5), (8, 0, 13.5, 5.5), (0, 8, 5.5, 13.5), (8, 8, 13.5, 13.5)))
 
 
 @spec('mobile_string', {'w': 'white_paint'}, 'white_paint')
@@ -1250,8 +1253,10 @@ def m_bigbed_foot():
 
 
 def crayon_model():
-    return [box((0, 0, 5.5), (12, 5, 10.5), 'c'), box((12, .75, 6.25), (14.5, 4.25, 9.75), 'c', uv=(0, 0, 3, 16)),
-            box((14.5, 1.75, 7.25), (16, 3.25, 8.75), 'c', uv=(0, 0, 2, 16))]
+    wax = {'east': ('c', (0, 0, 5, 5)), 'west': ('c', (0, 0, 5, 5))}
+    cone = {**{d: ('c', (0, 0, 2.5, 3.5)) for d in ('north', 'south', 'up', 'down')}, **{d: ('c', (0, 0, 3.5, 3.5)) for d in ('east', 'west')}}
+    return [box((0, 0, 5.5), (12, 5, 10.5), 'c', over=wax), box((12, .75, 6.25), (14.5, 4.25, 9.75), 'c', over=cone),
+            box((14.5, 1.75, 7.25), (16, 3.25, 8.75), 'c', uv=(0, 0, 1.5, 1.5))]
 
 
 @spec('crayon_red', {'c': 'crayon_red'}, 'crayon_red')
@@ -1266,23 +1271,27 @@ def m_crayon_blue():
 
 @spec('drawing', {'d': 'drawing'}, 'drawing')
 def m_drawing():
-    return [box((1, 2, 15.5), (15, 14, 16), 'd', uv=(0, 0, 16, 16))]
+    return [card((1, 2, 15.5), (15, 14, 16), 'd')]
 
 
 @spec('night_light', {'n': 'moon_light'}, 'moon_light')
 def m_night_light():
-    return [box((5, 2, 14.5), (11, 9, 16), 'n', uv=(0, 0, 16, 16), glow=12)]
+    return [card((5, 2, 14.5), (11, 9, 16), 'n', glow=12)]
 
 
 # ---------------------------------------------------------------- the teenage room
+# 0.4.846: a poster's edges take the paper's own margin; each had the whole poster pressed onto it.
+POSTER_EDGES = {'up': ('p', (1, 0, 15, .4)), 'down': ('p', (1, 15.6, 15, 16)), 'east': ('p', (15.6, 0, 16, 16)), 'west': ('p', (0, 0, .4, 16))}
+
+
 @spec('poster_band', {'p': 'poster_band'}, 'poster_band')
 def m_poster_band():
-    return [box((1, 0, 15.6), (15, 16, 16), 'p', uv=(0, 0, 16, 16))]
+    return [box((1, 0, 15.6), (15, 16, 16), 'p', uv=(0, 0, 16, 16), over=POSTER_EDGES)]
 
 
 @spec('poster_moon', {'p': 'poster_moon'}, 'poster_moon')
 def m_poster_moon():
-    return [box((1, 0, 15.6), (15, 16, 16), 'p', uv=(0, 0, 16, 16))]
+    return [box((1, 0, 15.6), (15, 16, 16), 'p', uv=(0, 0, 16, 16), over=POSTER_EDGES)]
 
 
 @spec('stereo', {'b': 'plastic_black', 's': 'stereo', 'i': 'silver'}, 'plastic_black')
@@ -1309,7 +1318,7 @@ def m_clothes():
 
 @spec('keep_out', {'k': 'keep_out'}, 'keep_out')
 def m_keep_out():
-    return [box((3.5, 5, 15.6), (12.5, 12, 16), 'k', uv=(0, 0, 16, 16))]
+    return [card((3.5, 5, 15.6), (12.5, 12, 16), 'k')]
 
 
 def iron_end(z0, top):
@@ -1372,7 +1381,7 @@ def m_bulb():
 
 @spec('letter', {'l': 'letter'}, 'letter')
 def m_letter():
-    return [box((3, 0, 4.5), (13, .5, 11.5), 'l', faces=('up', 'down', 'north', 'south', 'east', 'west'), uv=(0, 0, 16, 16))]
+    return [card((3, 0, 4.5), (13, .5, 11.5), 'l', flat=True)]
 
 
 # ---------------------------------------------------------------- the hospital room
@@ -1391,7 +1400,7 @@ def m_hosp_bed_head():
 @spec('hosp_bed_foot', {'c': 'chrome', 's': 'hosp_sheet', 'b': 'cellular', 'h': 'bed_panel', 'k': 'chart'}, 'cellular')
 def m_hosp_bed_foot():
     return hosp_base(1.5, 16) + [box((.5, 9, 1.5), (15.5, 10, 16), 'b'), box((0, 3, 0), (16, 12, 1.5), 'h'),
-                                 box((4.5, 5, -.6), (11.5, 11.5, 0), 'k', uv=(0, 0, 16, 16)), box((0, 9, 4), (.75, 12, 14), 'c'), box((15.25, 9, 4), (16, 12, 14), 'c')]
+                                 card((4.5, 5, -.6), (11.5, 11.5, 0), 'k'), box((0, 9, 4), (.75, 12, 14), 'c'), box((15.25, 9, 4), (16, 12, 14), 'c')]
 
 
 @spec('iv_lower', {'c': 'chrome'}, 'chrome')
@@ -1401,14 +1410,16 @@ def m_iv_lower():
 
 @spec('iv_upper', {'c': 'chrome', 'v': 'iv_bag'}, 'iv_bag')
 def m_iv_upper():
-    return [box((7.5, 0, 7.5), (8.5, 13, 8.5), 'c'), box((4, 12, 7.6), (12, 12.6, 8.4), 'c'), box((3.5, 5, 7), (6.5, 11.5, 9), 'v', uv=(0, 0, 16, 16)),
-            box((4.75, 0, 7.75), (5.25, 5, 8.25), 'v', uv=(7, 14, 8, 16))]
+    bag = {'north': (0, 0, 3, 6.5), 'south': (0, 0, 3, 6.5), 'east': (3, 0, 5, 6.5), 'west': (3, 0, 5, 6.5), 'up': (0, 0, 3, 2), 'down': (0, 8, 3, 10)}
+    return [box((7.5, 0, 7.5), (8.5, 13, 8.5), 'c'), box((4, 12, 7.6), (12, 12.6, 8.4), 'c'),
+            box((3.5, 5, 7), (6.5, 11.5, 9), 'v', faces=(), over={d: ('v', uv) for d, uv in bag.items()}),
+            box((4.75, 0, 7.75), (5.25, 5, 8.25), 'v', uv=(8, 8, 8.5, 13))]
 
 
 @spec('monitor', {'c': 'chrome', 'p': 'beige_plastic', 's': 'monitor_screen'}, 'beige_plastic')
 def m_monitor():
     return [box((4, 0, 7.25), (12, 1, 8.75), 'c'), box((7.25, 0, 4), (8.75, 1, 12), 'c'), box((7.5, 1, 7.5), (8.5, 8, 8.5), 'c'),
-            box((3, 8, 5), (13, 15, 12), 'p'), box((4, 9, 4.8), (12, 14, 5), 's', faces=('north',), uv=(0, 0, 16, 16), glow=9)]
+            box((3, 8, 5), (13, 15, 12), 'p'), box((4, 9, 4.8), (12, 14, 5), 's', faces=('north',), uv=(0, 0, 8, 5), glow=9)]
 
 
 @spec('visitor_chair', {'c': 'chrome', 'v': 'vinyl'}, 'vinyl')
@@ -1442,7 +1453,7 @@ def m_wardrobe_lower():
 
 @spec('wardrobe_upper', {'w': 'walnut', 'm': 'mirror'}, 'walnut')
 def m_wardrobe_upper():
-    return [box((0, 0, 2), (16, 14, 16), 'w'), box((-.5, 14, 1.5), (16.5, 16, 16), 'w'), box((3, 1, 1.75), (13, 13, 2), 'm', faces=('north',), uv=(0, 0, 16, 16))]
+    return [box((0, 0, 2), (16, 14, 16), 'w'), box((-.5, 14, 1.5), (16.5, 16, 16), 'w'), box((3, 1, 1.75), (13, 13, 2), 'm', faces=('north',), uv=(0, 0, 10, 12))]
 
 
 @spec('notebook', {'m': 'maple', 'n': 'notebook', 'w': 'white_paint'}, 'maple')
@@ -1451,7 +1462,7 @@ def m_notebook():
 
 
 def plaque(n):
-    return [box((4.5, 3, 15.5), (11.5, 11, 16), f'n', uv=(0, 0, 16, 16))]
+    return [card((4.5, 3, 15.5), (11.5, 11, 16), 'n')]
 
 
 for _n in range(1, 7):
@@ -1496,11 +1507,12 @@ def files():
         out[STATES / f'life_{m}.json'] = flicker.dumps({'variants': {'': {'model': NS + m}}}, indent=2) + '\n'
         out[MODELS / f'{m}.json'] = flicker.dumps({'parent': 'minecraft:block/cube_all', 'textures': {'all': NS + m}}, indent=2) + '\n'
     # 0.4.840 (docs/TILES_0_4_840.md): what had been in every square of the wall is on one here and there, and no two pieces of the lino lie the same way.
-    for m, plain, marked, turns in (('apartment_wall', 22, [(apartment_wall(1), 1), (apartment_wall(2), 1), (apartment_wall(3), 2)], (0,)),
+    # 0.4.846 (docs/LAST_DRAWINGS_0_4_846.md): the flat's boards end here and there.
+    for m, plain, marked, turns in (('apartment_boards', 9, [(apartment_boards(v), 1) for v in (1, 2, 3, 4)], (0,)), ('apartment_wall', 22, [(apartment_wall(1), 1), (apartment_wall(2), 1), (apartment_wall(3), 2)], (0,)),
                                     ('hospital_lino', 1, [(hospital_lino(1), 1), (hospital_lino(2), 1)], looks.EVERY_WAY)):
         pictures = {f'{m}.png': out[TEX / f'{m}.png']}
         data = {f'blockstates/life_{m}.json': {'variants': {'': {'model': NS + m}}}, f'models/block/life_stage/{m}.json': {'parent': 'minecraft:block/cube_all', 'textures': {'all': NS + m}}}
-        looks.looks(pictures, data, f'life_{m}', f'block/life_stage/{m}', plain, marked, turns, lambda p: p.rsplit('/', 1)[1] + '.png')
+        looks.looks(pictures, data, f'life_{m}', f'block/life_stage/{m}', plain, marked, turns, lambda p: p.rsplit('/', 1)[1] + '.png', mirrored=m == 'apartment_boards')
         out.update({TEX / k: im for k, im in pictures.items()}); out.update({ROOT / k: flicker.dumps(obj, indent=2) + '\n' for k, obj in data.items()})
     out[STATES / 'life_star_ceiling.json'] = flicker.dumps({'variants': {'': {'model': NS + 'star_ceiling'}}}, indent=2) + '\n'
     out[MODELS / 'star_ceiling.json'] = flicker.dumps(star_ceiling_model(), indent=1) + '\n'

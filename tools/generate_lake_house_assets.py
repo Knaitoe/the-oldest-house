@@ -2,12 +2,13 @@
 
 - Three original subtitled sounds under sounds/lake_house/: the compressor's engine, the canoe scraping the culvert, and
   air hissing into the tanks. Each gets its sounds.json entry and subtitle.
-- The lent gear's item models: the diving helmet is built of elements, so it reads as a helmet in the hand and is worn
-  whole on the head (the vanilla head layer draws any worn item model); the tanks and flashlight are flat icons.
-- The compressor's block model and blockstate.
+- The lent gear's item models: the tanks and flashlight are flat icons. The diving helmet is built of elements, so it reads as
+  a helmet in the hand and is worn whole on the head (the vanilla head layer draws any worn item model); since 0.4.846 its
+  model and its pictures belong to tools/draw_first_items.py.
 - The names of the canoe, the gear and the compressor.
 
-The textures are drawn by tools/draw_lake_house_art.py. Run both again only to redraw.
+The textures are drawn by tools/draw_lake_house_art.py. Run both again only to redraw. The compressor on the raft, its pictures, its model
+and its states, is tools/draw_first_materials.py's since 0.4.846.
 Usage: python3 tools/generate_lake_house_assets.py
 """
 from pathlib import Path
@@ -94,70 +95,7 @@ SOUNDS = {
 }
 
 
-# ------------------------------------------------------------------------------------------------ models
-def face(texture, uv=(0, 0, 16, 16)):
-    return {'texture': texture, 'uv': list(uv)}
-
-
-def faces(texture, uv=(0, 0, 16, 16), **overrides):
-    out = {side: face(texture, uv) for side in ('north', 'south', 'east', 'west', 'up', 'down')}
-    for side, value in overrides.items():
-        out[side] = value
-    return out
-
-
-BLOCK_DISPLAY = {
-    'gui': {'rotation': [30, 225, 0], 'translation': [0, 0, 0], 'scale': [.625, .625, .625]},
-    'ground': {'rotation': [0, 0, 0], 'translation': [0, 3, 0], 'scale': [.25, .25, .25]},
-    'fixed': {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [.5, .5, .5]},
-    'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [.375, .375, .375]},
-    'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, 0, 0], 'scale': [.4, .4, .4]},
-    'firstperson_lefthand': {'rotation': [0, 225, 0], 'translation': [0, 0, 0], 'scale': [.4, .4, .4]},
-    'head': {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]},
-}
-
-
-def helmet_model():
-    """The gold diving helmet: a brass shell over a wider collar, a bolted window in front, small windows at the sides, a
-    valve on top and the hose coupling behind. North is the front; worn, it faces where the reader faces."""
-    shell, port, collar = f'{NS}:item/lake_house_helmet', f'{NS}:item/lake_house_helmet_port', f'{NS}:item/lake_house_helmet_collar'
-    return {
-        'textures': {'shell': shell, 'port': port, 'collar': collar, 'particle': shell},
-        'elements': [
-            {'from': [0, 3, 0], 'to': [16, 16, 16], 'faces': faces('#shell', down=face('#collar'))},
-            {'from': [-1, 0, -1], 'to': [17, 3, 17], 'faces': faces('#collar')},
-            {'from': [3.5, 5, -1], 'to': [12.5, 14, 0], 'faces': faces('#port', north=face('#port'), south=face('#shell'))},
-            {'from': [-1, 7, 5], 'to': [0, 12, 11], 'faces': faces('#port', west=face('#port', (3, 3, 13, 13)))},
-            {'from': [16, 7, 5], 'to': [17, 12, 11], 'faces': faces('#port', east=face('#port', (3, 3, 13, 13)))},
-            {'from': [6, 16, 6], 'to': [10, 18, 10], 'faces': faces('#collar')},
-            {'from': [6, 8, 16], 'to': [10, 12, 18.5], 'faces': faces('#collar')},
-        ],
-        'display': BLOCK_DISPLAY,
-    }
-
-
-def compressor_model():
-    """The compressor, facing north: an iron skid, a red tank lying along it, a grey engine on top with a pressure gauge
-    on its face, a flywheel at one side and an exhaust pipe."""
-    tank, engine, base, gauge = (f'{NS}:block/lake_house_compressor_{n}' for n in ('tank', 'engine', 'base', 'gauge'))
-    return {
-        'textures': {'tank': tank, 'engine': engine, 'base': base, 'gauge': gauge, 'particle': tank},
-        'elements': [
-            {'from': [2, 0, 3], 'to': [14, 1, 13], 'faces': faces('#base')},
-            {'from': [3, 1, 4], 'to': [13, 6, 12], 'faces': faces('#tank')},
-            {'from': [4, 6, 5], 'to': [11, 10, 11], 'faces': faces('#engine', north=face('#gauge', (2, 2, 14, 14)))},
-            {'from': [11, 4, 6], 'to': [13, 10, 10], 'faces': faces('#base')},
-            {'from': [9, 10, 8], 'to': [10, 11.5, 9], 'faces': faces('#base')},
-        ],
-    }
-
-
-def blockstate():
-    rotation = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
-    return {'variants': {f'facing={f},running={r}': ({'model': f'{NS}:block/lake_house_compressor', 'y': y} if y else {'model': f'{NS}:block/lake_house_compressor'})
-                         for f, y in rotation.items() for r in ('false', 'true')}}
-
-
+# ------------------------------------------------------------------------------------------------ names
 NAMES = {
     'item.the_oldest_house.lake_house_flashlight': 'Flashlight',
     'item.the_oldest_house.lake_house_helmet': 'Gold diving helmet',
@@ -189,12 +127,9 @@ def main():
     lang.update(NAMES)
     write_json(ASSETS / 'sounds.json', table)
     write_json(ASSETS / 'lang/en_us.json', lang)
-    write_json(ASSETS / 'models/item/lake_house_helmet.json', helmet_model())
     write_json(ASSETS / 'models/item/lake_house_tanks.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/lake_house_tanks'}})
     write_json(ASSETS / 'models/item/lake_house_flashlight.json', {'parent': 'minecraft:item/handheld', 'textures': {'layer0': f'{NS}:item/lake_house_flashlight'}})
-    write_json(ASSETS / 'models/block/lake_house_compressor.json', compressor_model())
-    write_json(ASSETS / 'blockstates/lake_house_compressor.json', blockstate())
-    print('wrote three sounds, the gear and compressor models, the blockstate and the names')
+    print('wrote three sounds, the gear models and the names')
 
 
 if __name__ == '__main__':

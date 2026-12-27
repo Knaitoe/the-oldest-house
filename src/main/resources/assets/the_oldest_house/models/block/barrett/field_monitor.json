@@ -87,56 +87,30 @@
     "north": {
      "texture": "#s",
      "uv": [
-      0,
-      0,
-      16,
-      16
-     ]
+      0.0,
+      0.0,
+      14.0,
+      10.0
+     ],
+     "neoforge_data": {
+      "block_light": 8,
+      "sky_light": 0
+     }
     },
     "south": {
-     "texture": "#k",
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ]
+     "texture": "#k"
     },
     "east": {
-     "texture": "#k",
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ]
+     "texture": "#k"
     },
     "west": {
-     "texture": "#k",
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ]
+     "texture": "#k"
     },
     "up": {
-     "texture": "#k",
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ]
+     "texture": "#k"
     },
     "down": {
-     "texture": "#k",
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ]
+     "texture": "#k"
     }
    }
   }

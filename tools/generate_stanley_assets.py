@@ -1,7 +1,7 @@
 """Original fitted Stanley cast and Edwardian hotel materials. No source geometry or saved originals change."""
 from pathlib import Path
 from PIL import Image, ImageDraw
-import json, math, random
+import math, random
 
 A = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/the_oldest_house'
 T = A / 'textures/block/stanley'
@@ -44,37 +44,8 @@ for name, color in [('brass', (149, 112, 54)), ('steel', (43, 48, 46)), ('rubber
             d.line((3, y, 28, y), fill=(179, 169, 145, 255))
     save(name, im)
 
-carpet = base('carpet', (70, 28, 38))
-d = ImageDraw.Draw(carpet)
-for cx, cy in [(8, 8), (24, 24), (8, 24), (24, 8)]:
-    d.polygon([(cx, cy - 7), (cx + 7, cy), (cx, cy + 7), (cx - 7, cy)], outline=(151, 121, 69, 255))
-    d.polygon([(cx, cy - 4), (cx + 3, cy), (cx, cy + 4), (cx - 3, cy)], fill=(95, 83, 52, 255))
-    d.rectangle((cx - 1, cy - 1, cx + 1, cy + 1), fill=(198, 170, 111, 255))
-save('carpet', carpet)
-wallpaper = base('wallpaper', (171, 154, 118))
-d = ImageDraw.Draw(wallpaper)
-for cx in (8, 24):
-    for cy in (8, 24):
-        d.line((cx, cy - 7, cx, cy + 7), fill=(114, 110, 72, 255))
-        for side in (-1, 1):
-            d.polygon([(cx, cy), (cx + side * 5, cy - 4), (cx + side * 3, cy + 1)], fill=(128, 122, 83, 255))
-            d.line((cx, cy + 3, cx + side * 4, cy + 6), fill=(117, 108, 75, 255))
-        d.rectangle((cx - 1, cy - 5, cx + 1, cy - 3), fill=(151, 93, 67, 255))
-save('wallpaper', wallpaper)
-wainscot = base('wainscot', (61, 40, 31), True)
-d = ImageDraw.Draw(wainscot)
-d.rectangle((2, 5, 29, 29), outline=(111, 77, 48, 255))
-d.rectangle((4, 7, 27, 27), outline=(35, 24, 23, 255))
-for y, c in [(0, (143, 107, 58, 255)), (2, (103, 73, 42, 255)), (3, (30, 23, 22, 255))]:
-    d.line((0, y, 31, y), fill=c)
-save('wainscot', wainscot)
-ceiling = base('ceiling', (218, 207, 178))
-d = ImageDraw.Draw(ceiling)
-d.rectangle((1, 1, 30, 30), outline=(185, 169, 133, 255))
-d.rectangle((3, 3, 28, 28), outline=(235, 224, 195, 255))
-for r in (7, 4, 1):
-    d.ellipse((16 - r, 16 - r, 16 + r, 16 + r), outline=(187, 170, 131, 255))
-save('ceiling', ceiling)
+# 0.4.846: the carpet, the wallpaper, the wainscot and the ceiling are drawn by tools/draw_first_materials.py, their blocks' models too, for they were
+# twice as fine as the blocks beside them.
 keys = base('keys', (232, 222, 196))
 d = ImageDraw.Draw(keys)
 for x in range(0, 32, 4):
@@ -149,14 +120,6 @@ for index, (name, color, skin) in enumerate(roles):
     d.rectangle((100, 44, 121, 53), fill=(218, 208, 178, 255))
     im.resize((512, 256), Image.Resampling.NEAREST).save(skin_path, optimize=True)
 
-replacements = {'wood': 'walnut', 'brass': 'brass', 'steel': 'steel', 'rubber': 'rubber', 'paper': 'paper', 'keys': 'keys', 'food': 'food', 'patch': 'patch', 'party': 'party', 'carpet': 'carpet', 'wallpaper': 'wallpaper', 'wainscot': 'wainscot', 'ceiling': 'ceiling'}
-# Only the walls, the floor and the keepsakes are laid with these materials. The props have sheets of their own (draw_hotel_props.py, 0.4.843).
-finishes = [A / 'models/block' / f'hotel_{name}.json' for name in ('carpet', 'ceiling', 'wainscot', 'wallpaper')]
-for p in [p for p in finishes if p.is_file()] + sorted((A / 'models/item').glob('hotel_*.json')):
-    data = json.loads(p.read_text())
-    for key, value in data.get('textures', {}).items():
-        prefix = 'the_oldest_house:block/hotel_'
-        if value.startswith(prefix) and value[len(prefix):] in replacements:
-            data['textures'][key] = 'the_oldest_house:block/stanley/' + replacements[value[len(prefix):]]
-    p.write_text(json.dumps(data, indent=2) + '\n')
-print('Updated sixteen hotel materials; existing painted cast atlases remain intact.')
+# 0.4.846: no model is laid over with these materials here any more. The props have sheets of their own (draw_hotel_props.py, 0.4.843), and so have the
+# rooms' walls, floor and ceiling (draw_first_materials.py) and the keepsakes (draw_first_items.py).
+print('Updated the hotel materials that are drawn here; existing painted cast atlases remain intact.')

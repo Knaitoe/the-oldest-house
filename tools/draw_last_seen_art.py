@@ -359,16 +359,12 @@ def flap():
 
 
 def card():
-    # The typed card: a heading in capitals, the lines under it, a corner turned.
+    # The typed card: a heading in capitals, the lines under it, a corner turned. 0.4.846: eight pixels by six, as the card is, in the corner of its sheet.
     im = new('#e7e1cf', 77230, 2)
-    for x in range(3, 13):
-        dot(im, x, 2, '#3c3c3e') if x % 3 else None
-    for y in (5, 7, 9, 11, 13):
-        n = 11 if y != 13 else 6
-        for x in range(2, 2 + n):
-            if (x * 7 + y) % 5:
-                dot(im, x, y, '#58585c')
-    dot(im, 15, 0, '#c9c3b1'); dot(im, 14, 0, '#d4cebc'); dot(im, 15, 1, '#d4cebc')
+    for y, row in enumerate(('.......c', '.kkk.kk.', '........', '.ll.lll.', '........', '.lll.l..')):
+        for x, c in enumerate(row):
+            if c != '.':
+                dot(im, x, y, {'c': '#c0b9a5', 'k': '#3c3c3e', 'l': '#8b8a86'}[c])
     return im
 
 
@@ -1233,7 +1229,7 @@ def counter_model(stage):
 
 def card_model():
     return model([element([4, 0, 5], [12, .25, 11], {'up': 'c', 'down': 'c', 'north': 'c', 'south': 'c', 'east': 'c', 'west': 'c'},
-                          uv={'up': [0, 0, 16, 12]})], {'c': 'card'}, 'card')
+                          uv={'up': [0, 0, 8, 6]})], {'c': 'card'}, 'card')
 
 
 def chair_model():
@@ -1263,7 +1259,7 @@ def table_model(stage):
          element([1, 0, 1], [2, 12, 2], {'all': 'm'}), element([14, 0, 1], [15, 12, 2], {'all': 'm'}),
          element([1, 0, 14], [2, 12, 15], {'all': 'm'}), element([14, 0, 14], [15, 12, 15], {'all': 'm'})]
     if stage == 1:
-        e += [element([3, 13, 4], [11, 15.5, 11], {'all': 'f'}, uv={'north': [0, 6, 16, 11], 'south': [0, 6, 16, 11], 'east': [0, 6, 14, 11], 'west': [0, 6, 14, 11]}),
+        e += [element([3, 13, 4], [11, 15.5, 11], {'all': 'f'}, uv={'north': [0, 6, 8, 8.5], 'south': [0, 6, 8, 8.5], 'east': [0, 6, 7, 8.5], 'west': [0, 6, 7, 8.5]}),
               element([4, 15.5, 5], [10.5, 16.5, 10.5], {'all': 'f'})]
     if stage == 2:
         lamp = [element([10, 13, 9], [13, 13.5, 12], {'all': 'b'}), element([11.25, 13.5, 10.25], [11.75, 17, 10.75], {'all': 'b'}),
@@ -1438,19 +1434,23 @@ def kiosk_model(stage):
 
 
 def ring(lo, hi, y0, y1, tex, top=False):
-    # A square section of trunk from lo to hi (which may stand out past the block), its sides mapped onto the whole bark picture.
-    sides = {k: [0, 16 - y1, 16, 16 - y0] for k in ('north', 'south', 'east', 'west')}
+    # A square section of trunk from lo to hi (which may stand out past the block). 0.4.846: a section narrower than a block shows as much of the bark as it is wide; the
+    # whole picture had been pressed into it.
+    a, b = max(0, lo), min(16, hi)
+    sides = {k: [a, 16 - y1, b, 16 - y0] for k in ('north', 'south', 'east', 'west')}
     faces = {'north': tex, 'south': tex, 'east': tex, 'west': tex}
     if top:
-        faces['up'] = tex; sides['up'] = [2, 2, 14, 14]
+        faces['up'] = tex; sides['up'] = [a, a, b, b]
     return element([lo, y0, lo], [hi, y1, hi], faces, uv=sides)
 
 
 def trunk_model(stage):
     t = {'b': 'silk_bark', 'f': 'silk_foot'}
     if stage == 0:
-        return model([ring(0, 16, 0, 16, 'f'), element([-2, 0, 4], [18, 3, 12], {'all': 'f'}, uv={k: [0, 13, 16, 16] for k in ('north', 'south', 'east', 'west', 'up', 'down')}),
-                      element([4, 0, -2], [12, 3, 18], {'all': 'f'}, uv={k: [0, 13, 16, 16] for k in ('north', 'south', 'east', 'west', 'up', 'down')})], t, 'silk_bark')
+        return model([ring(0, 16, 0, 16, 'f'), element([-2, 0, 4], [18, 3, 12], {'all': 'f'},
+                              uv={'north': [0, 13, 16, 16], 'south': [0, 13, 16, 16], 'east': [4, 13, 12, 16], 'west': [4, 13, 12, 16], 'up': [0, 4, 16, 12], 'down': [0, 4, 16, 12]}),
+                      element([4, 0, -2], [12, 3, 18], {'all': 'f'},
+                              uv={'north': [4, 13, 12, 16], 'south': [4, 13, 12, 16], 'east': [0, 13, 16, 16], 'west': [0, 13, 16, 16], 'up': [4, 0, 12, 16], 'down': [4, 0, 12, 16]})], t, 'silk_bark')
     if stage == 1:
         return model([ring(-1, 17, 0, 4, 'b'), ring(-2, 18, 4, 12, 'b'), ring(-1, 17, 12, 16, 'b', top=True)], t, 'silk_bark')
     if stage == 2:

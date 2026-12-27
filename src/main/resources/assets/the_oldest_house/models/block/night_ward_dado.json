@@ -2,6 +2,7 @@
   "ambientocclusion": true,
   "textures": {
     "dado": "the_oldest_house:block/night_ward/dado",
+    "dado_sill": "the_oldest_house:block/night_ward/dado_sill",
     "particle": "the_oldest_house:block/night_ward/dado"
   },
   "elements": [
@@ -30,10 +31,10 @@
           "texture": "#dado"
         },
         "up": {
-          "texture": "#dado"
+          "texture": "#dado_sill"
         },
         "down": {
-          "texture": "#dado"
+          "texture": "#dado_sill"
         }
       }
     }

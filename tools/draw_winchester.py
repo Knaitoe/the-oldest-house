@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 from PIL import Image
+from redrawn import art
 
 ROOT = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/the_oldest_house'
 TEX = ROOT / 'textures/block/winchester'
@@ -248,18 +249,14 @@ def steel():
 
 
 def plaque():
-    """A brass door plate with 13 stamped into it."""
+    """A brass door plate with 13 stamped into it. 0.4.846: eight pixels by seven, as large as the plate, where its face takes it from."""
     img = brass()
-    one = ['.#', '##', '.#', '.#', '.#', '.#', '##']
-    three = ['###.', '...#', '...#', '.##.', '...#', '...#', '###.']
-    for j, row in enumerate(one):
-        for i, cell in enumerate(row):
-            if cell == '#':
-                px(img, 4 + i, 4 + j, (74, 52, 22))
-    for j, row in enumerate(three):
-        for i, cell in enumerate(row):
-            if cell == '#':
-                px(img, 7 + i, 4 + j, (74, 52, 22))
+    img.alpha_composite(art("""
+        ..1.333.
+        .11...3.
+        ..1..33.
+        ..1...3.
+        ..1.333.""", {'1': '#4a3416', '3': '#4a3416'}), (4, 5))
     return img
 
 
@@ -468,7 +465,7 @@ def m_spider_window():
 
 @spec('plaque', {'b': 'plaque'}, 'plaque')
 def m_plaque():
-    return [box((4, 5, 15), (12, 12, 16), 'b', uv=(2, 2, 14, 13))]
+    return [box((4, 5, 15), (12, 12, 16), 'b')]
 
 
 # ------------------------------------------------------------------------------------------------ 0.4.220: the house furnished
@@ -541,14 +538,18 @@ def table_top():
 
 
 def lace():
-    """A lace runner: cream thread in an open pattern, the table showing dark through it."""
+    """A lace runner: cream thread in an open pattern between two hems, scalloped along both edges, the table showing dark through it. 0.4.846: it runs along the table, eight
+    pixels wide in the sheet's middle, as wide as the runner; the whole sheet had been pressed onto it, with a hem across it at every block."""
     img = canvas()
-    for y in range(16):
-        for x in range(16):
-            if (x + y) % 4 == 0 or (x - y) % 4 == 0 or x in (0, 15):
-                px(img, x, y, (232, 224, 204))
-            else:
-                px(img, x, y, (232, 224, 204), 0)
+    img.alpha_composite(art("""
+        .tt..tt..tt..tt.
+        tttttttttttttttt
+        t...t...t...t...
+        .t.t.t.t.t.t.t.t
+        ..t...t...t...t.
+        .t.t.t.t.t.t.t.t
+        tttttttttttttttt
+        .tt..tt..tt..tt.""", {'t': '#e8e0cc'}), (0, 4))
     return img
 
 
@@ -734,14 +735,14 @@ def m_table_end():
 def m_table_mid():
     """The middle of the table: the top, the apron down both sides, the lace runner along it."""
     return [box((0, 14, 0), (16, 15.5, 16), 'm', over={'up': 't'}), box((0, 12, 1), (16, 14, 2.5), 'm'), box((0, 12, 13.5), (16, 14, 15), 'm'),
-            box((0, 15.5, 4), (16, 15.7, 12), 'l', faces=('up',), uv=(0, 0, 16, 16))]
+            box((0, 15.5, 4), (16, 15.7, 12), 'l', faces=('up',), uv=(0, 4, 16, 12))]
 
 
 @spec('table_pedestal', {'m': 'mahogany', 't': 'table_top', 'l': 'lace'}, 'table_top')
 def m_table_pedestal():
     """The middle of a long table, where its pedestal stands: a turned column on four splayed feet."""
     return [box((0, 14, 0), (16, 15.5, 16), 'm', over={'up': 't'}), box((0, 12, 1), (16, 14, 2.5), 'm'), box((0, 12, 13.5), (16, 14, 15), 'm'),
-            box((0, 15.5, 4), (16, 15.7, 12), 'l', faces=('up',), uv=(0, 0, 16, 16)),
+            box((0, 15.5, 4), (16, 15.7, 12), 'l', faces=('up',), uv=(0, 4, 16, 12)),
             box((6, 2, 6), (10, 12, 10), 'm'), box((1, 0, 7), (15, 2, 9), 'm'), box((7, 0, 1), (9, 2, 15), 'm')]
 
 
@@ -841,7 +842,7 @@ def m_hall_stand():
 @spec('hall_stand_top', {'m': 'mahogany', 'b': 'brass', 'g': 'mirror_glass', 'c': 'velvet_green'}, 'mahogany')
 def m_hall_stand_top():
     """The hall stand's top: the mirror in its frame, the brass hooks, a bowler hat hung on one."""
-    return [box((0, 0, 14.5), (16, 14, 16), 'm', over={'north': 'g'}, uv=(0, 0, 16, 16)), box((0, 14, 14), (16, 16, 16), 'm'),
+    return [box((0, 0, 14.5), (16, 14, 16), 'm', over={'north': 'g'}), box((0, 14, 14), (16, 16, 16), 'm'),
             box((0, 0, 9.5), (1.5, 14, 15), 'm'), box((14.5, 0, 9.5), (16, 14, 15), 'm'),
             box((2, 10, 12), (3, 11, 14.5), 'b'), box((13, 10, 12), (14, 11, 14.5), 'b'),
             box((11, 7, 10), (15, 9, 14), 'c'), box((12, 9, 11), (14, 11, 13), 'c')]

@@ -407,7 +407,8 @@ public final class FallowSite {
         for(int x=TRAILER_W;x<=TRAILER_E;x++)for(int z=TRAILER_N;z<=TRAILER_S;z++){
             boolean wall=x==TRAILER_W||x==TRAILER_E||z==TRAILER_N||z==TRAILER_S;
             set(l,b,x,0,z,wall?mat("skirting"):mat("lino"));
-            for(int y=1;y<=3;y++)set(l,b,x,y,z,wall?mat("trailer"):AIR);
+            // 0.4.846: the trim goes around its middle only; it had been in the one picture of its sides, and so around it three times.
+            for(int y=1;y<=3;y++)set(l,b,x,y,z,wall?mat(y==2?"trailer_band":"trailer"):AIR);
             set(l,b,x,4,z,mat("trailer_roof"));
         }
         for(int z:new int[]{-5,-11,-12})set(l,b,TRAILER_E,2,z,fit(FallowBlock.Kind.TRAILER,Direction.EAST,0));

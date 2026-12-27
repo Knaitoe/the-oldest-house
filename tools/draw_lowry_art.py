@@ -31,6 +31,7 @@ from PIL import Image
 
 from draw_tank_fittings import dot, fill, frame, element, line
 from draw_sphinx_fittings import noisy
+from redrawn import art
 
 ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/the_oldest_house'
@@ -64,6 +65,14 @@ def clear():
     return Image.new('RGBA', (16, 16), (0, 0, 0, 0))
 
 
+def drawn(im, x, y, ink, rows):
+    """0.4.846: a thing's own front, a letter to a pixel, laid on a sheet of its material where the face is cut from it. Whole pictures of sixteen
+    pixels had been pressed onto faces of eight, ten or twelve, twice as fine as the wall behind them."""
+    front = art(rows, ink)
+    im.paste(front, (x, y), front)
+    return im
+
+
 def digits(im, text, x, y, color):
     for ch in text:
         for r, row in enumerate(DIGITS[ch]):
@@ -87,15 +96,16 @@ def seat_back():
 
 
 def dash():
-    im = noisy(VINYL, 7102)
-    for cx in (4, 11):                                     # two gauges, needles down at rest
-        for a in range(0, 360, 30):
-            dot(im, cx + round(2.5 * math.cos(math.radians(a))), 6 + round(2.5 * math.sin(math.radians(a))), '#9a9ea2')
-        dot(im, cx, 6, '#e0e0d8'); dot(im, cx - 1, 7, '#e05a2a')
-    for x in range(2, 14, 2):                              # the switch row
-        dot(im, x, 12, '#5a5e62')
-    dot(im, 13, 12, AMBER)
-    return im
+    # 0.4.846: one speedometer with its needle, two lamps and a small display behind one pane. Two round gauges over a row of lights had made a face.
+    return drawn(noisy(VINYL, 7102), 0, 2, dict(e='#3a3a3e', f='#101012', g='#9a9ea2', n='#e05a2a', w='#e0e0d8', s='#5a5e62', a=AMBER, v='#4f9a58', t='#2c2c30'), """
+        .eeeeeeeeeeeeee.
+        .effgggffffffff.
+        .efgfffgffafvff.
+        .egfffnfgffffff.
+        .egffnffgfssssf.
+        .egffwffgfssssf.
+        .efffffffffffff.
+        .tttttttttttttt.""")
 
 
 def dash_top():
@@ -119,9 +129,19 @@ def glass(seed, base_alpha, streaks):
 
 
 def roof_light():
-    im = noisy(['#f2ead2', '#eee6cc', '#f6eed8'], 7104)
-    frame(im, 0, 0, 16, 16, '#9a9ea2')
-    return im
+    return drawn(noisy(['#f2ead2', '#eee6cc', '#f6eed8'], 7104), 4, 2, dict(f='#9a9ea2', d='#83878b', l='#fffaea', s='#ddd5bb'), """
+        ffffffff
+        f......d
+        f.ll...d
+        f.ll...d
+        f......d
+        fssssssd
+        f......d
+        f.ll...d
+        f.ll...d
+        f......d
+        f......d
+        dddddddd""")
 
 
 def stair():
@@ -192,12 +212,17 @@ def shell_roof():
 
 
 def wheel():
-    im = clear()
-    for a in range(0, 360, 10):
-        dot(im, 8 + round(6 * math.cos(math.radians(a))), 8 + round(6 * math.sin(math.radians(a))), '#2a2a2c')
-    line(im, 2, 8, 14, 8, '#3a3a3c'); line(im, 8, 8, 8, 14, '#3a3a3c')
-    fill(im, 7, 7, 10, 10, '#4a4a4c')
-    return im
+    return drawn(clear(), 0, 0, dict(l='#4e4e52', k='#2c2c2f', h='#5a5a5e', d='#1c1c1e'), """
+        ...llll...
+        .ll....kk.
+        .l......k.
+        l........k
+        l...hh...k
+        lkkkhhkkkk
+        k...kk...k
+        .k..kk..d.
+        .kk.kk.dd.
+        ...dddd...""")
 
 
 # ---------------------------------------------------------------------------------------------------------- the terminal
@@ -254,35 +279,56 @@ def day(text):
 
 
 def clock():
-    im = clear()
-    for y in range(16):
-        for x in range(16):
-            d = math.hypot(x - 7.5, y - 7.5)
-            if d <= 7.5:
-                im.putpixel((x, y), (34, 34, 36, 255) if d > 6.4 else (238, 234, 222, 255))
-    for h in range(12):
-        a = math.radians(h * 30 - 90)
-        dot(im, round(7.5 + 5.5 * math.cos(a)), round(7.5 + 5.5 * math.sin(a)), '#3a3a3c')
-    line(im, 7, 7, 7, 3, '#1a1a1a')                        # eight minutes to twelve
-    line(im, 8, 8, 4, 5, '#1a1a1a')
-    return im
+    # Eight minutes to twelve.
+    return drawn(noisy(STEEL, 7009), 0, 0, dict(k='#222224', w='#eeeade', t='#8f8c84', m='#1a1a1a'), """
+        ..kkkkkk..
+        .kwwttwwk.
+        kwmwwwwwwk
+        kwwmwmwwwk
+        kwwwmmwwwk
+        ktwwwmwwtk
+        kwwwwwwwwk
+        kwwwwwwwwk
+        .kwwttwwk.
+        ..kkkkkk..""")
 
 
 def phone(dead):
-    im = clear()
-    fill(im, 0, 0, 16, 16, '#9a9ea2')
-    fill(im, 2, 1, 14, 6, '#2a2a2c')                       # the hood's shadow
-    fill(im, 5, 7, 11, 13, '#3a3a3c')                      # the keypad
-    for y in range(8, 13, 2):
-        for x in range(6, 11, 2):
-            dot(im, x, y, '#c4c8cc')
-    fill(im, 13, 2, 14, 15, '#1a1a1c')                     # the cord
-    if dead:
-        fill(im, 1, 9, 3, 15, '#1a1a1c')                   # the handset hanging, the cord cut short
-        fill(im, 13, 2, 14, 15, '#9a9ea2'); dot(im, 13, 2, '#1a1a1c'); dot(im, 13, 3, '#1a1a1c')
-    else:
-        fill(im, 2, 2, 4, 14, '#1a1a1c')                   # the handset on its hook
-    return im
+    # 0.4.846: the handset at the left, the plate with its card, nine keys that stand apart and the coin return under them. The keys had run together to a
+    # checkerboard.
+    ink = dict(l='#c4c8cc', m='#9a9ea2', d='#6f7377', k='#1a1a1c', s='#26262a', c='#dcd8c6', r='#b23a2e', p='#3a3a3e')
+    sheet = noisy(CHROME, 7005)
+    if dead:                                               # the card gone, the hook empty and the handset hanging low
+        return drawn(sheet, 4, 1, ink, """
+            llllllll
+            ddmssssd
+            lmmssssd
+            lmmssssd
+            ddmmmmmd
+            lmpmpmpd
+            lmmmmmmd
+            lmpmpmpd
+            kkmmmmmd
+            kmpmpmpd
+            kmmmmmmd
+            kmmmsssd
+            kkmmmmmd
+            kkdddddd""")
+    return drawn(sheet, 4, 1, ink, """
+        llllllll
+        kkmssssd
+        kkmsccsd
+        kmmsrcsd
+        kmmmmmmd
+        kmpmpmpd
+        kmmmmmmd
+        kmpmpmpd
+        kmmmmmmd
+        kmpmpmpd
+        kkmmmmmd
+        kkmmsssd
+        mkkkmmmd
+        dddddddd""")
 
 
 def shutter():
@@ -303,16 +349,12 @@ def bin_side():
 
 
 def bin_top(stage):
-    im = noisy(STEEL, 7205)
-    fill(im, 2, 2, 14, 14, '#141414')
-    if stage == 2:
-        # 0.4.788: the camp's fire burned down to embers.
-        for x, y, c in ((5, 7, '#6a1e12'), (8, 6, '#8a2a14'), (10, 9, '#a8441c'), (6, 10, '#7a2414'), (9, 8, '#c25a20'), (11, 6, '#5a1a10')):
-            dot(im, x, y, c)
-    if stage == 1:
-        for x, y, c in ((5, 6, '#e8b82a'), (8, 5, '#f0d060'), (10, 8, '#e07a2a'), (6, 9, '#c8322a'), (9, 10, '#e8b82a'), (7, 7, '#f8e8a0'), (11, 6, '#e07a2a')):
-            fill(im, x, y, x + 2, y + 2, c)
-    return im
+    ink = dict(l='#7d8185', d='#53575b', k='#141414', K='#222224', r='#c8322a', o='#e07a2a', y='#e8b82a', Y='#f8e8a0', e='#6a1e12', E='#a8441c', c='#c25a20')
+    inside = (""" KKKKKKKK kkkkkkkk kkkkkkkk kkkkkkkk kkkkkkkk kkkkkkkk kkkkkkkk kkkkkkkk""",
+              """ KKroKKKK kroyokrk koyYyork krYYyokk krryYyok kroyyork kkrookrk kkkrrkkk""",
+              # 0.4.788: the camp's fire burned down to embers.
+              """ KKKKKKKK kkekkEkk kEkkekkk kkkckkek kekkEkkk kkEkkkek kkkekkkk kkkkkkkk""")[stage].split()
+    return drawn(noisy(STEEL, 7205), 3, 3, ink, "\n".join(['l' * 10] + ['l' + row + 'd' for row in inside] + ['d' * 10]))
 
 
 def bay_door():
@@ -333,7 +375,7 @@ def drifted():
 
 def leaf(top):
     im = clear()
-    fill(im, 0, 0, 16, 16, '#a8acb0')                      # the aluminium frame
+    fill(im, 0, 0, 16, 16, '#a8acb0')                      # the aluminum frame
     fill(im, 2, 2 if top else 0, 14, 16 if top else 11, '#dfe6ee')   # snow packed against the glass
     for x in range(2, 14):
         dot(im, x, 2 if top else 0, '#c8d2e0')
@@ -344,20 +386,24 @@ def leaf(top):
 
 
 def ceiling_light():
-    im = noisy(['#f6f4ec', '#f2f0e8', '#fafaf2'], 7208)
-    frame(im, 0, 0, 16, 16, '#9a9ea2')
-    for x in range(1, 15):
-        dot(im, x, 8, '#d8d6ce')
-    return im
+    return drawn(noisy(['#f6f4ec', '#f2f0e8', '#fafaf2'], 7208), 2, 5, dict(f='#9a9ea2', d='#83878b', t='#ffffff', s='#d8d6ce'), """
+        ffffffffffff
+        f..........d
+        f.tttttttt.d
+        f.ssssssss.d
+        f..........d
+        dddddddddddd""")
 
 
 def ceiling_light_off():
-    # 0.4.776: the power gone: the diffuser grey, the tube a darker line behind it.
-    im = noisy(['#8e9088', '#8a8c84', '#92948c'], 7210)
-    frame(im, 0, 0, 16, 16, '#6a6e72')
-    for x in range(1, 15):
-        dot(im, x, 8, '#6e7068')
-    return im
+    # 0.4.776: the power gone: the diffuser gray, the tube a darker line behind it.
+    return drawn(noisy(['#8e9088', '#8a8c84', '#92948c'], 7210), 2, 5, dict(f='#6a6e72', d='#5a5e62', s='#6e7068'), """
+        ffffffffffff
+        f..........d
+        f.ssssssss.d
+        f.ssssssss.d
+        f..........d
+        dddddddddddd""")
 
 
 def lockers():
@@ -396,22 +442,38 @@ def cabinet():
 
 
 def route_map():
-    im = noisy(['#e8e2c8', '#e2dcc2', '#ece6ce'], 7213)
-    frame(im, 0, 0, 16, 16, '#5a3e26')
-    for a, b in (((2, 12), (6, 8)), ((6, 8), (11, 9)), ((11, 9), (14, 3)), ((6, 8), (5, 2)), ((11, 9), (13, 14))):
-        line(im, *a, *b, '#c8322a')
-    for p in ((2, 12), (6, 8), (11, 9), (14, 3), (5, 2), (13, 14)):
-        dot(im, *p, '#1a1a1a')
-    return im
+    # 0.4.846: the roads as a map shows them, along a river. They had met in a figure with its arms up.
+    return drawn(noisy(['#e8e2c8', '#e2dcc2', '#ece6ce'], 7213), 0, 0, dict(f='#5a3e26', F='#74543a', w='#a9c4cc', r='#c8322a', o='#d8a03a', k='#1a1a1a'), """
+        FFFFFFFFFFFFFFFf
+        F..............f
+        F.k....w....k..f
+        F.r...ww....r..f
+        F.rr..w....rr..f
+        F..r.ww....r...f
+        F..rrwrrrrkr...f
+        F..o.w....ro...f
+        F..o.ww....oo..f
+        F..k..w.....o..f
+        F..o..ww....o..f
+        F.oo...w..ook..f
+        F.o....wwoo....f
+        F.krrrrrwk.....f
+        F.......w......f
+        ffffffffffffffff""")
 
 
 def papers():
-    im = noisy(['#f2f0e6', '#eeece2', '#f6f4ea'], 7214)
-    for y in range(2, 15, 2):
-        for x in range(2, 14):
-            if (x * 3 + y) % 7:
-                dot(im, x, y, '#8a8a90')
-    return im
+    # The passengers' names, sheet on sheet: a heading, and a line for each.
+    return drawn(noisy(['#f2f0e6', '#eeece2', '#f6f4ea'], 7214), 0, 0, dict(k='#5a5a60', g='#a2a2a6', e='#d8d5c8'), """
+        ........e
+        .kkkk...e
+        ........e
+        .ggg.gg.e
+        ........e
+        .gg.ggg.e
+        ........e
+        .gggg.g.e
+        eeeeeeeee""")
 
 
 def desk():
@@ -454,35 +516,41 @@ def counter_top():
 
 
 def coffee_machine():
-    im = clear()
-    fill(im, 0, 0, 16, 16, '#2a2a2c')
-    fill(im, 2, 2, 14, 5, '#3a3a3c')
-    fill(im, 4, 7, 12, 14, '#1a1410')                      # the pot on its plate
-    fill(im, 5, 10, 11, 14, '#3a2416')
-    dot(im, 13, 3, '#c8322a')
-    return im
+    # The pot on its plate, half full.
+    return drawn(noisy(VINYL, 7004), 0, 0, dict(l='#4a4a4e', p='#38383c', k='#0f0f10', r='#c8322a', g='#7d8a90', G='#59646a', c='#4a2c18', C='#352012', s='#8a8e92'), """
+        llllllllll
+        lppppppprp
+        lppppppppp
+        lkkksskkkp
+        lkgggggkkp
+        lkGkkkGgkp
+        lkGccCGkgp
+        lkGcCCGgkp
+        lkkCCCkkkp
+        lssssssssp""")
 
 
 def candy_rack():
-    im = clear()
-    fill(im, 0, 0, 16, 16, '#9a9ea2')
-    for y0 in (1, 6, 11):
-        for x in range(1, 15, 3):
-            fill(im, x, y0, x + 2, y0 + 4, ['#5a3018', '#c8322a', '#e8b82a', '#2a4a7a'][(x + y0) % 4])
-            dot(im, x, y0 + 1, '#d87a2a')
-    return im
+    # Two shelves of bars standing in their boxes.
+    return drawn(noisy(CHROME, 7005), 0, 0, dict(c='#c4c8cc', s='#8a8e92', k='#4a4c50', r='#c8322a', R='#e0604a', y='#d8a424', Y='#f2cf5a', b='#2a4a7a', B='#4a70a8', n='#5a3018', N='#8a5530'), """
+        cccccccccccc
+        RRkYYkBBkNNk
+        rrkyykbbknnk
+        ssssssssssss
+        NNkRRkYYkBBk
+        nnkrrkyykbbk
+        ssssssssssss""")
 
 
 def register():
-    im = clear()
-    fill(im, 0, 0, 16, 16, '#4a4e52')
-    fill(im, 2, 1, 14, 5, '#10141a')
-    fill(im, 3, 2, 13, 4, '#2a6a3a')                       # the green figures, dark
-    for y in range(7, 14, 2):
-        for x in range(2, 14, 2):
-            dot(im, x, y, '#c4c8cc')
-    fill(im, 0, 14, 16, 16, '#3a3e42')                     # the drawer
-    return im
+    # 0.4.846: the lit readout over four key caps, each light above and in shade below, the last one red.
+    return drawn(noisy(['#4a4e52', '#44484c', '#505458'], 7303), 0, 0, dict(l='#676b70', k='#10141a', e='#3f8a50', E='#6fbf7c', w='#c4c8cc', W='#8b8f94', d='#3a3e42', r='#b8402f',
+                                                                            R='#7c2a20'), """
+        llllllllll
+        lkkkeeEkk.
+        l.w.w.w.r.
+        l.W.W.W.R.
+        dddddddddd""")
 
 
 def register_top():
@@ -491,13 +559,21 @@ def register_top():
 
 
 def sign():
-    im = clear()
-    fill(im, 0, 0, 16, 16, '#f6eed0')
-    frame(im, 0, 0, 16, 16, '#9a9ea2')
-    fill(im, 5, 5, 10, 12, '#c8322a')                      # a cup
-    fill(im, 10, 6, 12, 10, '#c8322a'); fill(im, 10, 7, 11, 9, '#f6eed0')
-    for x, y in ((6, 2), (7, 3), (8, 2)):
-        dot(im, x, y, '#9a9ea2')
+    """The kiosk's sign: a red mug with steam over it on a cream board in a gray frame. 0.4.846: fourteen pixels by twelve, as large as the board."""
+    im = Image.new('RGBA', (16, 16), '#9a9ea2')
+    im.paste(art("""
+        ffffffffffffff
+        fccccccccccccf
+        fccccgcccgcccf
+        fcccccgcgccccf
+        fccccccccccccf
+        fcccrrrrrccccf
+        fcccrrrrdrrccf
+        fcccrrrrdcrccf
+        fcccrrrrdrrccf
+        fcccrrrrdccccf
+        fcccccccccccc.
+        ffffffffffffff""".replace('.', 'f'), {'f': '#9a9ea2', 'c': '#f6eed0', 'r': '#c8322a', 'd': '#9e2420', 'g': '#a9aca8'}), (1, 2))
     return im
 
 
@@ -764,8 +840,9 @@ def grill():
 def grill_top():
     im = clear()
     fill(im, 0, 0, 16, 16, '#3a1a12')                       # the coals, gone dull
-    for x, y in ((3, 4), (9, 2), (12, 9), (5, 11), (8, 7), (2, 13)):
-        dot(im, x, y, '#a83a1a')                           # a few still red
+    for x, y, c in ((3, 3, '#a83a1a'), (4, 3, '#6a2816'), (10, 3, '#6a2816'), (7, 5, '#a83a1a'), (12, 6, '#a83a1a'), (11, 6, '#6a2816'), (2, 6, '#6a2816'),
+                    (5, 8, '#6a2816'), (9, 9, '#a83a1a'), (10, 9, '#6a2816'), (3, 11, '#a83a1a'), (13, 12, '#6a2816'), (7, 11, '#6a2816')):
+        dot(im, x, y, c)                                   # a few still red
     for y in range(1, 16, 3):
         line(im, 0, y, 15, y, '#5a5a5e')                   # the grate over them
     return im
@@ -806,11 +883,18 @@ def stockpot():
 
 
 def stockpot_lid():
-    im = clear()
-    fill(im, 0, 0, 16, 16, '#8a8e92')                       # its lid
-    fill(im, 6, 6, 10, 10, '#2a2a2c')                       # the lid's black knob
-    dot(im, 3, 12, '#c0c4c8'); dot(im, 12, 3, '#c0c4c8')    # light on it
-    return im
+    # Its lid in two steps, with the light on it; the knob's black lies in the corner of the sheet.
+    return drawn(Image.new('RGBA', (16, 16), '#2a2a2c'), 3, 4, dict(l='#b9bdc1', m='#94989c', d='#74787c', k='#2a2a2c'), """
+        lllllllllm
+        lmmmmmmmmd
+        lmddddddmd
+        lmdlmmmdmd
+        lmdmkkmdmd
+        lmdmkkmdmd
+        lmdmmmmdmd
+        lmdddddlmd
+        lmmmmmmmmd
+        mddddddddd""")
 
 
 def coat_pile():
@@ -847,12 +931,18 @@ def blood(dried):
 
 
 def blanket():
-    im = clear()
-    fill(im, 0, 0, 16, 16, '#4a4a5a')                       # a coat laid over the couch for a blanket
-    fill(im, 0, 0, 16, 3, '#5a4a3a')                        # a second over it
-    line(im, 0, 8, 15, 6, '#3a3a48'); line(im, 3, 13, 15, 11, '#3a3a48')   # creases
-    dot(im, 7, 10, '#b8a888')                               # a button
-    return im
+    # A coat laid over the couch for a blanket, a second along its edge.
+    return drawn(Image.new('RGBA', (16, 16), '#4a4a5a'), 0, 1, dict(b='#5a4a3a', B='#46392c', d='#3a3a48', l='#5b5b6d', o='#b8a888'), """
+        bbbbbbbbbbbbbbbb
+        bbbbbBBbbbbbbbbb
+        BBBBB..BBBBBBBBB
+        ................
+        .lll.....ddd....
+        ....ddd.........
+        ........oll.....
+        ...dd.......dddd
+        dddd....ol......
+        ......lll.......""")
 
 
 def dash_clock(night=False):
@@ -1028,9 +1118,9 @@ def model(elements, textures, particle, render='cutout'):
     return {'ambientocclusion': True, 'render_type': 'minecraft:' + render, 'textures': {**{k: P + v for k, v in textures.items()}, 'particle': P + particle}, 'elements': elements}
 
 
-def el(lo, hi, faces, whole=()):
-    """An element whose faces named in `whole` show their texture entire, however small the face."""
-    return element(lo, hi, faces, uv={f: FULL for f in whole} or None)
+def el(lo, hi, faces, whole=(), cut=None):
+    """An element whose faces named in `whole` show their texture entire, however small the face, and those named in `cut` the piece of it given there."""
+    return element(lo, hi, faces, uv={**{f: FULL for f in whole}, **(cut or {})} or None)
 
 
 def cube(sides, up=None, down=None, north=None):
@@ -1052,7 +1142,7 @@ def fitting_models():
     m['seat_1'] = model(seat + [el([3, 7, 3], [12, 15, 11], {'all': 's'}), el([6, 15, 5], [9, 17, 8], {'all': 's'})],
                         {'c': 'chrome', 'm': 'moquette', 'b': 'seat_back', 's': 'sack'}, 'moquette')
     m['seat_driver_0'] = model([el([7, 0, 5], [9, 4, 9], {'all': 'c'}), el([1, 4, 2], [15, 7, 13], {'all': 'v'}), el([1, 7, 12], [15, 22, 15], {'all': 'v'}),
-                                el([3, 10, -6], [13, 20, -5], {'north': 'w', 'south': 'w'}, ('north', 'south')), el([7.5, 8, -5], [8.5, 10, 0], {'all': 'v'})],
+                                el([3, 10, -6], [13, 20, -5], {'north': 'w', 'south': 'w'}, cut={'north': [0, 0, 10, 10], 'south': [10, 0, 0, 10]}), el([7.5, 8, -5], [8.5, 10, 0], {'all': 'v'})],
                                {'c': 'chrome', 'v': 'vinyl', 'w': 'wheel'}, 'vinyl')
     m['dash_0'] = model([cube('p', up='t', north='d')], {'p': 'vinyl', 't': 'dash_top', 'd': 'dash'}, 'vinyl')
     m['panel_0'] = model([el([0, 0, 0], [16, 16, 16], {'all': 'c', 'north': 'p'})], {'c': 'cream', 'p': 'panel'}, 'panel')
@@ -1061,13 +1151,15 @@ def fitting_models():
         if bars:
             parts += [el([0, 15, 6], [16, 16, 10], {'all': 'r'}), el([0, 1, 6], [1, 15, 10], {'all': 'r'}), el([15, 1, 6], [16, 15, 10], {'all': 'r'})]
         m[f'{kind}_0'] = model(parts, {'g': tex, 'r': 'rubber'}, 'rubber', 'translucent')
-    m['roof_light_0'] = model([el([4, 15, 2], [12, 16, 14], {'all': 'c', 'down': 'l'}, ('down',))], {'c': 'chrome', 'l': 'roof_light'}, 'roof_light')
+    m['roof_light_0'] = model([el([4, 15, 2], [12, 16, 14], {'all': 'c', 'down': 'l'})], {'c': 'chrome', 'l': 'roof_light'}, 'roof_light')
     m['stairwell_0'] = model([el([0, 0, 0], [16, 8, 16], {'all': 'r', 'up': 's'}, ('up',))], {'r': 'rubber', 's': 'stair'}, 'rubber')
     for kind, tex in (('front_door', 'coach_door'), ('front_door_top', 'coach_door_top'), ('front_leaf', 'leaf'), ('front_leaf_top', 'leaf_top')):
         edge = 'rubber' if kind.startswith('front_door') else 'chrome'
         m[f'{kind}_0'] = model([el([0, 0, 7], [16, 16, 9], {'all': 'e', 'north': 'd', 'south': 'd'}, ('north', 'south'))], {'e': edge, 'd': tex}, edge)
-        m[f'{kind}_1'] = model([el([0, 0, 6], [3, 16, 10], {'all': 'e', 'east': 'd', 'west': 'd'}, ('east', 'west')),
-                                el([13, 0, 6], [16, 16, 10], {'all': 'e', 'east': 'd', 'west': 'd'}, ('east', 'west'))], {'e': edge, 'd': tex}, edge)
+        # 0.4.846: folded back, a leaf shows four pixels of itself, not the whole of it pressed into them.
+        folded = {'east': [0, 0, 4, 16], 'west': [12, 0, 16, 16]}
+        m[f'{kind}_1'] = model([el([0, 0, 6], [3, 16, 10], {'all': 'e', 'east': 'd', 'west': 'd'}, cut=folded),
+                                el([13, 0, 6], [16, 16, 10], {'all': 'e', 'east': 'd', 'west': 'd'}, cut=folded)], {'e': edge, 'd': tex}, edge)
     spruce = {'bottom': 'minecraft:block/spruce_door_bottom', 'top': 'minecraft:block/spruce_door_top'}
     m['rear_door_0'] = {'parent': 'minecraft:block/door_bottom_left', 'textures': {**spruce, 'particle': 'minecraft:block/spruce_door_bottom'}}
     m['rear_door_top_0'] = {'parent': 'minecraft:block/door_top_left', 'textures': {**spruce, 'particle': 'minecraft:block/spruce_door_top'}}
@@ -1087,11 +1179,11 @@ def fitting_models():
     for kind, days in (('board_day_a', DAYS_A), ('board_day_b', DAYS_B)):
         for n, d in enumerate(days):
             m[f'{kind}_{n}'] = model([el([0, 0, 12], [16, 16, 16], {'all': 's', 'north': 'f'}, ('north',))], {'s': 'steel', 'f': f'day_{d}'}, 'steel')
-    m['clock_0'] = model([el([3, 3, 14], [13, 13, 16], {'all': 's', 'north': 'f'}, ('north',))], {'s': 'steel', 'f': 'clock'}, 'clock')
+    m['clock_0'] = model([el([3, 3, 14], [13, 13, 16], {'all': 's', 'north': 'f'}, cut={'north': [0, 0, 10, 10]})], {'s': 'steel', 'f': 'clock'}, 'clock')
     for n in range(2):
-        m[f'phone_{n}'] = model([el([4, 1, 11], [12, 15, 16], {'all': 'c', 'north': 'f'}, ('north',))], {'c': 'chrome', 'f': f'phone_{n}'}, 'chrome')
+        m[f'phone_{n}'] = model([el([4, 1, 11], [12, 15, 16], {'all': 'c', 'north': 'f'})], {'c': 'chrome', 'f': f'phone_{n}'}, 'chrome')
     for n in range(3):
-        m[f'bin_{n}'] = model([el([3, 0, 3], [13, 13, 13], {'all': 's', 'up': 't'}, ('up',))], {'s': 'bin', 't': f'bin_top_{n}'}, 'bin')
+        m[f'bin_{n}'] = model([el([3, 0, 3], [13, 13, 13], {'all': 's', 'up': 't'})], {'s': 'bin', 't': f'bin_top_{n}'}, 'bin')
     m['shutter_0'] = model([cube('b', north='s')], {'b': 'brick', 's': 'shutter'}, 'shutter')
     m['bell_0'] = model([el([5, 0, 5], [11, 1, 11], {'all': 's'}), el([6, 1, 6], [10, 3, 10], {'all': 'c'}), el([7.5, 3, 7.5], [8.5, 4, 8.5], {'all': 'c'})],
                         {'s': 'steel', 'c': 'chrome'}, 'chrome')
@@ -1099,39 +1191,39 @@ def fitting_models():
     m['bay_door_1'] = model([el([0, 0, 6], [16, 16, 10], {'all': 's', 'north': 'd', 'south': 'd'}, ('north', 'south'))], {'s': 'steel', 'd': 'bay_door'}, 'bay_door')
     m['drifted_glass_0'] = model([cube('g')], {'g': 'drifted'}, 'drifted')
     for n, tex in enumerate(('ceiling_light', 'ceiling_light_off')):
-        m[f'ceiling_light_{n}'] = model([el([2, 14, 5], [14, 16, 11], {'all': 's', 'down': 'l'}, ('down',))], {'s': 'steel', 'l': tex}, tex)
+        m[f'ceiling_light_{n}'] = model([el([2, 14, 5], [14, 16, 11], {'all': 's', 'down': 'l'})], {'s': 'steel', 'l': tex}, tex)
     m['lockers_0'] = model([el([0, 0, 2], [16, 16, 16], {'all': 'e', 'north': 'f'}, ('north',))], {'e': 'enamel', 'f': 'lockers'}, 'enamel')
     m['couch_0'] = model([el([0, 0, 1], [16, 8, 15], {'all': 'c'}), el([0, 8, 11], [16, 14, 15], {'all': 'c'})], {'c': 'couch'}, 'couch')
     m['couch_1'] = model([el([0, 0, 1], [16, 8, 15], {'all': 'c'}), el([0, 8, 11], [16, 14, 15], {'all': 'c'}),
-                          el([0, 8, 1], [16, 9, 11], {'all': 'b', 'up': 'b'}, ('up',)), el([1, 9, 8], [6, 11, 11], {'all': 'b'})], {'c': 'couch', 'b': 'blanket'}, 'couch')
+                          el([0, 8, 1], [16, 9, 11], {'all': 'b'}), el([1, 9, 8], [6, 11, 11], {'all': 'b'})], {'c': 'couch', 'b': 'blanket'}, 'couch')
     m['paperbacks_0'] = model([el([0, 0, 8], [16, 14, 16], {'all': 'w', 'north': 'b'}, ('north',))], {'w': 'wood', 'b': 'books'}, 'wood')
     m['kettle_0'] = model([el([0, 0, 1], [16, 15, 16], {'all': 'e', 'north': 'f', 'up': 't'}, ('north',)), el([5, 15, 5], [10, 20, 10], {'all': 'k'}),
                            el([10, 16, 7], [11, 19, 8], {'all': 'k'})], {'e': 'enamel', 'f': 'cabinet', 't': 'counter_top', 'k': 'kettle'}, 'enamel')
     m['route_map_0'] = model([el([0, 0, 15], [16, 16, 16], {'all': 'm'}, ('north', 'south'))], {'m': 'route_map'}, 'route_map')
     desk_parts = [el([0, 0, 1], [16, 13, 15], {'all': 'w', 'north': 'd'}, ('north',)), el([0, 13, 0], [16, 15, 16], {'all': 'w'})]
-    m['papers_0'] = model(desk_parts + [el([3, 15, 2], [12, 15.5, 11], {'all': 'e', 'up': 'p'}, ('up',)), el([4, 15.5, 3], [13, 16, 12], {'all': 'e', 'up': 'p'}, ('up',))],
+    m['papers_0'] = model(desk_parts + [el([3, 15, 2], [12, 15.5, 11], {'all': 'e', 'up': 'p'}, cut={'up': [0, 0, 9, 9]}), el([4, 15.5, 3], [13, 16, 12], {'all': 'e', 'up': 'p'}, cut={'up': [0, 0, 9, 9]})],
                           {'w': 'wood', 'd': 'desk', 'e': 'paper_edge', 'p': 'papers'}, 'wood')
     m['mic_0'] = model(desk_parts + [el([6, 15, 6], [10, 16, 10], {'all': 's'}), el([7.5, 16, 7.5], [8.5, 22, 8.5], {'all': 's'}), el([7, 22, 6.5], [9, 25, 9.5], {'all': 'm'})],
                        {'w': 'wood', 'd': 'desk', 's': 'steel', 'm': 'mic'}, 'wood')
     m['canopy_0'] = model([el([0, 12, 0], [16, 16, 16], {'all': 's', 'down': 'c', 'up': 'n'})], {'s': 'steel', 'c': 'canopy', 'n': 'snow'}, 'steel')
     counter_body = el([0, 0, 0], [16, 15, 16], {'all': 'w', 'north': 'f', 'up': 't'}, ('north',))
     m['kiosk_counter_0'] = model([counter_body], {'w': 'wood', 'f': 'counter', 't': 'counter_top'}, 'wood')
-    m['kiosk_coffee_0'] = model([counter_body, el([3, 15, 6], [13, 25, 14], {'all': 'k', 'north': 'm'}, ('north',))],
+    m['kiosk_coffee_0'] = model([counter_body, el([3, 15, 6], [13, 25, 14], {'all': 'k', 'north': 'm'}, cut={'north': [0, 0, 10, 10]})],
                                 {'w': 'wood', 'f': 'counter', 't': 'counter_top', 'k': 'vinyl', 'm': 'coffee_machine'}, 'wood')
-    m['kiosk_candy_0'] = model([counter_body, el([2, 15, 4], [14, 22, 12], {'all': 'c', 'north': 'r'}, ('north',))],
+    m['kiosk_candy_0'] = model([counter_body, el([2, 15, 4], [14, 22, 12], {'all': 'c', 'north': 'r'}, cut={'north': [0, 0, 12, 7]})],
                                {'w': 'wood', 'f': 'counter', 't': 'counter_top', 'c': 'chrome', 'r': 'candy_rack'}, 'wood')
-    m['kiosk_register_0'] = model([counter_body, el([3, 15, 5], [13, 20, 13], {'all': 'g', 'north': 'r'}, ('north',))],
+    m['kiosk_register_0'] = model([counter_body, el([3, 15, 5], [13, 20, 13], {'all': 'g', 'north': 'r'}, cut={'north': [0, 0, 10, 5]})],
                                   {'w': 'wood', 'f': 'counter', 't': 'counter_top', 'g': 'register_top', 'r': 'register'}, 'wood')
-    m['kiosk_sign_0'] = model([el([1, 2, 14], [15, 14, 16], {'all': 's', 'north': 'f'}, ('north',))], {'s': 'steel', 'f': 'sign'}, 'sign')
+    m['kiosk_sign_0'] = model([el([1, 2, 14], [15, 14, 16], {'all': 's', 'north': 'f'})], {'s': 'steel', 'f': 'sign'}, 'sign')
     cabinet_body = el([0, 0, 1], [16, 15, 16], {'all': 'e', 'north': 'f', 'up': 't'}, ('north',))
-    m['grill_0'] = model([cabinet_body, el([2, 15, 3], [14, 19, 13], {'all': 'g', 'up': 'u'}, ('up',))],
+    m['grill_0'] = model([cabinet_body, el([2, 15, 3], [14, 19, 13], {'all': 'g', 'up': 'u'})],
                          {'e': 'enamel', 'f': 'cabinet', 't': 'counter_top', 'g': 'grill', 'u': 'grill_top'}, 'grill')
     # 0.4.794: on day 19, meat on the grate.
-    m['grill_1'] = model([cabinet_body, el([2, 15, 3], [14, 19, 13], {'all': 'g', 'up': 'u'}, ('up',)),
+    m['grill_1'] = model([cabinet_body, el([2, 15, 3], [14, 19, 13], {'all': 'g', 'up': 'u'}),
                           el([3.5, 19, 4], [8.5, 20.5, 9.5], {'all': 'm'}), el([9, 19, 6], [13, 20.5, 12], {'all': 'm'}),
                           el([4, 19, 10.5], [7.5, 20, 12.5], {'all': 'm'})],
                          {'e': 'enamel', 'f': 'cabinet', 't': 'counter_top', 'g': 'grill', 'u': 'grill_top', 'm': 'meat'}, 'grill')
-    m['stockpot_0'] = model([cabinet_body, el([3, 15, 4], [13, 25, 14], {'all': 's', 'up': 'l'}, ('up',)), el([7, 25, 8], [9, 26, 10], {'all': 'l'})],
+    m['stockpot_0'] = model([cabinet_body, el([3, 15, 4], [13, 25, 14], {'all': 's', 'up': 'l'}), el([7, 25, 8], [9, 26, 10], {'all': 'l'}, cut={f: [0, 0, 2, 2] for f in ('north', 'south', 'east', 'west', 'up')})],
                             {'e': 'enamel', 'f': 'cabinet', 't': 'counter_top', 's': 'stockpot', 'l': 'stockpot_lid'}, 'stockpot')
     m['coat_pile_0'] = model([el([0, 0, 0], [16, 5, 16], {'all': 'c'}), el([2, 5, 1], [14, 9, 14], {'all': 'c'}), el([4, 9, 3], [12, 11, 11], {'all': 'c'})],
                              {'c': 'coat_pile'}, 'coat_pile')
@@ -1141,7 +1233,7 @@ def fitting_models():
         m[f'blood_{n}'] = model([el([0, 0, 0], [16, 0.25, 16], {'up': 'b'}, ('up',))], {'b': f'blood_{n}'}, f'blood_{n}')
     m['box_0'] = model([el([2, 0, 2], [14, 7, 14], {'all': 'c', 'up': 't'})], {'c': 'cardboard', 't': 'carton_top'}, 'cardboard')
     m['snow_pole_0'] = model([el([7.5, 0, 7.5], [8.5, 22, 8.5], {'all': 'p'}), el([7.5, 22, 7.5], [8.5, 26, 8.5], {'all': 't'}),
-                              el([6.5, 18, 7], [9.5, 20, 7.5], {'all': 'r'}, ('north', 'south'))], {'p': 'pole', 't': 'pole_tip', 'r': 'reflector'}, 'pole')
+                              el([6.5, 18, 7], [9.5, 20, 7.5], {'all': 'r'}, cut={f: [6, 6, 9, 8] for f in ('north', 'south')})], {'p': 'pole', 't': 'pole_tip', 'r': 'reflector'}, 'pole')
     return m
 
 

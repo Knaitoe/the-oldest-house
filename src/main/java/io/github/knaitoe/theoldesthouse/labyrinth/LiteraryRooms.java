@@ -246,7 +246,7 @@ public final class LiteraryRooms {
         terrain(l,b,LabyrinthPlace.HOLY_RABBIT,Blocks.SNOW_BLOCK);tree(l,b,0,0,-25,19);box(l,b,-5,0,-29,5,4,-20,Blocks.SPRUCE_LEAVES);box(l,b,-3,0,-28,3,0,-21,Blocks.AIR);box(l,b,-3,-1,-28,3,-1,-21,Blocks.PODZOL);box(l,b,-2,0,-20,2,2,-18,Blocks.AIR);
         HolyRabbit.shelter(l,b);
         PlaytestScenes0488.fresh(l,b,LabyrinthPlace.HOLY_RABBIT);
-        for(int y=0;y<=4;y++)at(l,b,0,y,-25,y==2?LiteraryRegistry.CARVED_TRUNK.get():Blocks.OAK_LOG);prop(l,b,new BlockPos(0,3,-25),LiteraryPropBlock.Kind.TRUNK_MARK,Direction.SOUTH);at(l,b,0,3,-24,Blocks.AIR);
+        for(int y=0;y<=4;y++)at(l,b,0,y,-25,Blocks.OAK_LOG);HolyRabbit.uncut(l,b);at(l,b,0,3,-24,Blocks.AIR);
         // The deep snow past the tree, and the trench the father's leg has plowed through it: no side route over the drifts.
         RabbitTrail.lay(l,b);
         at(l,b,0,0,-120,Blocks.BARREL);box(l,b,-3,-1,-123,3,-1,-119,Blocks.SNOW_BLOCK);

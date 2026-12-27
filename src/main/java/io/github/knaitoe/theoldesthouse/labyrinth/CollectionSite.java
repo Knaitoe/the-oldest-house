@@ -138,7 +138,7 @@ public final class CollectionSite {
     /** A house front: its garden wall and gate, its path, its porch and door, its windows, and the solid house behind under a pitched roof. */
     static void house(ServerLevel l,BlockPos b,int k){
         int px=path(k),x0=px-4,x1=px+5,fam=FAMILY[k];var front=mat(FRONTS[fam]);var tiles=mat("path_tiles");
-        box(l,b,x0,-1,FRONT+1,x1,-1,FRONT_WALL,k==5?mat("paving"):GRASS);box(l,b,px,-1,PORCH,px,-1,FRONT_WALL,tiles);box(l,b,px-2,-1,PORCH,px+2,-1,PORCH-1,tiles);
+        box(l,b,x0,-1,FRONT+1,x1,-1,FRONT_WALL,k==5?mat("paving"):GRASS);box(l,b,px,-1,PORCH,px,-1,FRONT_WALL,tiles);box(l,b,px-2,-1,PORCH,px+2,-1,PORCH-1,mat("porch_tiles"));
         box(l,b,x0,0,FRONT_WALL,x1,0,FRONT_WALL,of(CollectionBlock.Kind.GARDEN_WALL,Direction.SOUTH,Math.min(fam,2)));
         box(l,b,x1,0,FRONT+1,x1,0,FRONT_WALL-1,of(CollectionBlock.Kind.GARDEN_WALL,Direction.EAST,Math.min(fam,2)));
         set(l,b,gate(k),OrdinaryHallRegistry.GARDEN_GATE.get().defaultBlockState().setValue(FenceGateBlock.FACING,Direction.SOUTH).setValue(FenceGateBlock.OPEN,false));

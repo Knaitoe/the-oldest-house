@@ -61,12 +61,8 @@ public final class LabyrinthCampsite {
         level.setBlock(base.offset(FIRE),
                 Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true), FLAGS);
         // Bedrolls, not beds: nobody has successfully made this home.
-        for (int x = -3; x <= -1; x++) {
-            level.setBlock(base.offset(x, 0, -10), Blocks.BROWN_CARPET.defaultBlockState(), FLAGS);
-        }
-        for (int x = 1; x <= 3; x++) {
-            level.setBlock(base.offset(x, 0, -6), Blocks.GRAY_CARPET.defaultBlockState(), FLAGS);
-        }
+        WovenRugBlock.lay((at, s) -> level.setBlock(base.offset(at), s, FLAGS), WovenRugBlock.Weave.CAMP_BROWN, -3, 0, -10, -1, -10);
+        WovenRugBlock.lay((at, s) -> level.setBlock(base.offset(at), s, FLAGS), WovenRugBlock.Weave.CAMP_GRAY, 1, 0, -6, 3, -6);
         level.setBlock(base.offset(-4, 0, -7), Blocks.CRAFTING_TABLE.defaultBlockState(), FLAGS);
         level.setBlock(base.offset(4, 0, -7), Blocks.CAULDRON.defaultBlockState(), FLAGS);
         level.setBlock(base.offset(CACHE), Blocks.BARREL.defaultBlockState(), FLAGS);

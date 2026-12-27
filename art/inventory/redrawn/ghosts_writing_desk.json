@@ -1,0 +1,14 @@
+{
+ "authorization": "Owner, 23 December 2026: \"when you come across textures like this, where the quality is out of whack with the rest of the mod/minecraft, please revise them.\"",
+ "repainted": [
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/ghosts/wood.png",
+   "review_04100_sha256": "cc6d5dd5403a04afe36138c5056ca479bbd2a3bf6aab0c67753a9c9e86ee5fec",
+   "sha256": "73d5d5783bc803ea180d234b37f1f32254019a3d7afe2b7f95d0fa09cfa9f88b",
+   "size": [
+    32,
+    32
+   ]
+  }
+ ]
+}

@@ -3,8 +3,8 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "black": "the_oldest_house:block/people/black",
-    "card_books": "the_oldest_house:block/people/card_books",
-    "card_side": "the_oldest_house:block/people/card_side",
+    "card": "the_oldest_house:block/people/card",
+    "card_back": "the_oldest_house:block/people/card_back",
     "card_top": "the_oldest_house:block/people/card_top",
     "jug": "the_oldest_house:block/people/jug",
     "magnet_red": "the_oldest_house:block/people/magnet_red",
@@ -535,20 +535,38 @@
         "north": {
           "texture": "#paint_can",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            4.0,
+            5.0
           ]
         },
         "south": {
-          "texture": "#paint_can"
+          "texture": "#paint_can",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            5.0
+          ]
         },
         "east": {
-          "texture": "#paint_can"
+          "texture": "#paint_can",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            5.0
+          ]
         },
         "west": {
-          "texture": "#paint_can"
+          "texture": "#paint_can",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            5.0
+          ]
         },
         "up": {
           "texture": "#stainless"
@@ -573,20 +591,38 @@
         "north": {
           "texture": "#paint_can",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            4.0,
+            5.0
           ]
         },
         "south": {
-          "texture": "#paint_can"
+          "texture": "#paint_can",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            5.0
+          ]
         },
         "east": {
-          "texture": "#paint_can"
+          "texture": "#paint_can",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            5.0
+          ]
         },
         "west": {
-          "texture": "#paint_can"
+          "texture": "#paint_can",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            5.0
+          ]
         },
         "up": {
           "texture": "#stainless"
@@ -609,16 +645,40 @@
       ],
       "faces": {
         "north": {
-          "texture": "#paint_can"
+          "texture": "#paint_can",
+          "uv": [
+            4.0,
+            0.0,
+            6.5,
+            2.5
+          ]
         },
         "south": {
-          "texture": "#paint_can"
+          "texture": "#paint_can",
+          "uv": [
+            4.0,
+            0.0,
+            6.5,
+            2.5
+          ]
         },
         "east": {
-          "texture": "#paint_can"
+          "texture": "#paint_can",
+          "uv": [
+            4.0,
+            0.0,
+            6.5,
+            2.5
+          ]
         },
         "west": {
-          "texture": "#paint_can"
+          "texture": "#paint_can",
+          "uv": [
+            4.0,
+            0.0,
+            6.5,
+            2.5
+          ]
         },
         "up": {
           "texture": "#stainless"
@@ -643,26 +703,56 @@
         "north": {
           "texture": "#toolbox",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            12.0,
+            8.5,
+            16.0
           ]
         },
         "south": {
-          "texture": "#toolbox"
+          "texture": "#toolbox",
+          "uv": [
+            0.0,
+            0.0,
+            8.5,
+            4.0
+          ]
         },
         "east": {
-          "texture": "#toolbox"
+          "texture": "#toolbox",
+          "uv": [
+            0.0,
+            0.0,
+            6.0,
+            4.0
+          ]
         },
         "west": {
-          "texture": "#toolbox"
+          "texture": "#toolbox",
+          "uv": [
+            0.0,
+            0.0,
+            6.0,
+            4.0
+          ]
         },
         "up": {
-          "texture": "#toolbox"
+          "texture": "#toolbox",
+          "uv": [
+            0.0,
+            0.0,
+            8.5,
+            6.0
+          ]
         },
         "down": {
-          "texture": "#toolbox"
+          "texture": "#toolbox",
+          "uv": [
+            0.0,
+            0.0,
+            8.5,
+            6.0
+          ]
         }
       }
     },
@@ -713,44 +803,56 @@
         "north": {
           "texture": "#jug",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            4.0,
+            6.0
           ]
         },
         "south": {
           "texture": "#jug",
           "uv": [
-            3,
-            7,
-            7,
-            13
+            0.0,
+            0.0,
+            4.0,
+            6.0
           ]
         },
         "east": {
           "texture": "#jug",
           "uv": [
-            4,
-            7,
-            8,
-            13
+            0.0,
+            0.0,
+            4.0,
+            6.0
           ]
         },
         "west": {
           "texture": "#jug",
           "uv": [
-            8,
-            7,
-            12,
-            13
+            0.0,
+            0.0,
+            4.0,
+            6.0
           ]
         },
         "up": {
-          "texture": "#jug"
+          "texture": "#jug",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ]
         },
         "down": {
-          "texture": "#jug"
+          "texture": "#jug",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ]
         }
       }
     },
@@ -935,25 +1037,25 @@
       ],
       "faces": {
         "north": {
-          "texture": "#card_books",
+          "texture": "#card_back",
           "uv": [
+            5,
             0,
-            0,
-            16,
-            16
+            11,
+            2.5
           ]
         },
         "south": {
-          "texture": "#card_side",
+          "texture": "#card_back",
           "uv": [
-            3,
-            2,
-            9,
-            4.5
+            5,
+            0,
+            11,
+            2.5
           ]
         },
         "east": {
-          "texture": "#card_side",
+          "texture": "#card",
           "uv": [
             2,
             2,
@@ -962,7 +1064,7 @@
           ]
         },
         "west": {
-          "texture": "#card_side",
+          "texture": "#card",
           "uv": [
             7.5,
             2,
@@ -973,14 +1075,14 @@
         "up": {
           "texture": "#card_top",
           "uv": [
+            5,
             0,
-            0,
-            16,
-            16
+            11,
+            6.5
           ]
         },
         "down": {
-          "texture": "#card_side"
+          "texture": "#card"
         }
       }
     }

@@ -13,6 +13,7 @@
     "k": "the_oldest_house:block/fallow/box_frame",
     "s": "the_oldest_house:block/fallow/sleeper_side",
     "f": "the_oldest_house:block/fallow/mud_flap",
+    "o": "the_oldest_house:block/fallow/sleeper_low",
     "particle": "the_oldest_house:block/fallow/rig_paint"
   },
   "elements": [

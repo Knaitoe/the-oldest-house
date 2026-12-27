@@ -261,7 +261,7 @@ public final class StaircaseAccessTests {
             h.assertTrue(plan.get(hearth)!=null&&plan.get(hearth).is(Blocks.CAMPFIRE)&&!plan.get(hearth).getValue(CampfireBlock.LIT),"camp "+k+" is built with its hearth cold");
             h.assertTrue(plan.get(hearth.below()).is(Blocks.POLISHED_BASALT),"the hearth stands on a hearthstone");
             for(int w=6;w<=7;w++)for(var bed:List.of(camp.offset(sx*w,0,sz*3),camp.offset(sx*3,0,sz*w))){
-                h.assertTrue(plan.get(bed)!=null&&plan.get(bed).is(net.minecraft.tags.BlockTags.WOOL_CARPETS),"a bedroll lies out from camp "+k+"'s fire at "+bed);
+                h.assertTrue(plan.get(bed)!=null&&plan.get(bed).getBlock() instanceof WovenRugBlock,"a bedroll lies out from camp "+k+"'s fire at "+bed);
                 h.assertTrue(plan.get(bed.below())!=null&&!plan.get(bed.below()).isAir(),"the bedroll lies on the landing's own floor");
                 h.assertTrue(!route.contains(bed)&&bed.distManhattan(camp)>=6,"the bedroll is clear of the walk from one flight to the next");}
             var leaf=leaves.get(k);var landing=corners.get(StaircaseLeaves.LANDINGS[k]);

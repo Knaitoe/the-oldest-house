@@ -65,7 +65,7 @@ final class BorrascaTown {
         for(int z:new int[]{-4,-8})box(l,b,-6,stationRoof(z)/2-1,z,6,stationRoof(z)/2-1,z,log(Blocks.STRIPPED_SPRUCE_LOG,Direction.Axis.X));
         set(l,b,0,4,-4,hanging());set(l,b,0,3,-8,hanging());set(l,b,-4,4,-4,hanging());
         // Inside: a runner down the aisle (stopping short of where the reader steps in), a stove and its woodpile, a bench under the window, pamphlets, the trail map.
-        box(l,b,-1,0,-10,1,0,-5,Blocks.BROWN_CARPET);
+        WovenRugBlock.lay(l,b,WovenRugBlock.Weave.RANGER,-1,0,-10,1,-5);
         // 0.4.460: a pot-bellied stove and its pipe up through the roof (a smoker under iron bars).
         set(l,b,-6,0,-1,BorrascaShopBlock.of(BorrascaShopBlock.Kind.STOVE,Direction.EAST));box(l,b,-6,1,-1,-6,stationRoof(-1)/2-1,-1,BorrascaShopBlock.of(BorrascaShopBlock.Kind.PIPE,Direction.EAST));
         box(l,b,-6,0,0,-4,0,0,log(Blocks.SPRUCE_LOG,Direction.Axis.X));set(l,b,-6,1,0,log(Blocks.SPRUCE_LOG,Direction.Axis.X));
@@ -209,7 +209,7 @@ final class BorrascaTown {
         BorrascaSigns.span(l,b.offset(-2,7,-88),BorrascaSigns.Sign.FORT,Direction.SOUTH); // 0.4.449: three scrap boards the children painted
         // Inside.
         furniture(l,b,-3,6,-95,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.EAST);set(l,b,-3,6,-99,Blocks.BARREL);set(l,b,4,6,-91,Blocks.BARREL);set(l,b,-4,6,-90,Blocks.BOOKSHELF);
-        box(l,b,-2,6,-97,0,6,-93,Blocks.RED_CARPET);set(l,b,-4,6,-99,Blocks.CANDLE.defaultBlockState());
+        WovenRugBlock.lay(l,b,WovenRugBlock.Weave.TREEHOUSE,-2,6,-97,0,-93);set(l,b,-4,6,-99,Blocks.CANDLE.defaultBlockState());
         fitAt(l,b,BorrascaRooms.NOTES,BorrascaFittingBlock.Kind.NOTICE,Direction.SOUTH);
         set(l,b,0,11,-94,hanging());
         // The three trunks run up through the floor, wall and roof, and crown together above it.

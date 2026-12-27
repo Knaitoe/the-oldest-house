@@ -1,36 +1,121 @@
-"""Small native paper surfaces. Drawings and inscriptions are readable shared originals in game."""
+"""Small native paper surfaces. Drawings and inscriptions are readable shared originals in game.
+
+0.4.846: each picture was sixteen pixels wide and squeezed onto a sheet of ten or twelve, or onto the award's plate of eight. Each is
+drawn at the size of what it lies on now, with what its own page says of it: the two beside the blue bicycle, the five in the windows,
+Kit on her first ride, the cup on the plate."""
 from pathlib import Path
 import argparse,json,copy
 import flicker
-from PIL import Image,ImageDraw
+import redrawn
+from PIL import Image
+from redrawn import Sheet,art,part
 ROOT=Path(__file__).resolve().parents[1];A=ROOT/'src/main/resources/assets/the_oldest_house'
 KINDS=['note','drawing','photo','award','recipe','family_drawing','couple']
-def paintings():
+INK={'p':'#cfbea0','P':'#e1d1b2','q':'#b9a98b','k':'#7a786b','g':'#789269','b':'#9c795c','B':'#667f8a','r':'#9d6a5a','w':'#7a8e93','s':'#bfae92','a':'#a3644f','A':'#bd8468',
+     'c':'#d2c6a5','S':'#81917e','G':'#636d56','h':'#c3a58a','H':'#5d4a3a','u':'#586e79','U':'#4a5d67','m':'#947863','M':'#7f6654','n':'#94715d','t':'#39403c',
+     'o':'#a78a48','O':'#d0b56b','L':'#e0c783','d':'#86703a','D':'#675940'}
+FRONTS={
+    'note':"""
+        PPPPPPPPPPPP
+        pkkkkppppppp
+        pppppppppppp
+        pkkkkkkkkppp
+        pppppppppppp
+        pkkkkkkkkkpp
+        pppppppppppp
+        pkkkkkkppppp
+        pppppppppppp
+        pppppppppppp
+        ppppppkkkkpp
+        qqqqqqqqqqqq""",
+    # Ada's apple cake: what goes in, line by line, and the apple beside it.
+    'recipe':"""
+        PPPPPPPPPPPP
+        pkkkkkpppppp
+        pppppppppgpp
+        pkkkkpppgppp
+        ppppppaagaap
+        pkkkppaAaaap
+        ppppppaaaarp
+        pkkkkppaarpp
+        pppppppppppp
+        pkkkkkkkpppp
+        pppppppppppp
+        qqqqqqqqqqqq""",
+    # Two stick figures behind a blue bicycle. The taller one's hand is enormous and lies over the smaller one's.
+    'drawing':"""
+        pbbbpppppp
+        pbbbppaaap
+        ppbpppaaap
+        bbbbbbpapp
+        ppbpbbaaap
+        ppbBpppaBp
+        pbpBBBBBBp
+        pBBBppBBBp
+        pBpBppBpBp
+        gBBBggBBBg""",
+    # Five people in the windows of a narrow house, and the place downstairs where one was rubbed out.
+    'family_drawing':"""
+        pppprrpppp
+        ppprpprppp
+        pprpppprpp
+        prrrrrrrrp
+        prwpwpwprp
+        prwpwpwprp
+        prpppppprp
+        prwpwpssrp
+        prwpwpssrp
+        gggggggggg""",
+    # Kit on the bicycle and Martin running beside it.
+    'photo':"""
+        cccccccccc
+        cSSHHSSSSc
+        cSShhSSSSc
+        cSuuuSHHSc
+        cSuuuhhhSc
+        cSuuUSnnSc
+        cGuUGaaaac
+        cGUUttGttc
+        cGUGttGttc
+        cccccccccc""",
+    'couple':"""
+        cccccccccc
+        cSSSSSSSSc
+        cSHHSSHHSc
+        cShhSSHhSc
+        cuuuSmmmmc
+        cuuuummmMc
+        cuuUummmMc
+        cGuUGGmMGc
+        cGuUGGmMGc
+        cccccccccc""",
+    # A cup over the line with the name on it.
+    'award':"""
+        LOOOOOOo
+        odLLLLdo
+        oOLLLLOo
+        oOLLLLOo
+        oddLLddo
+        oddLLddo
+        odLLLLdo
+        odDDDDdo
+        oooooood"""}
+def sheets():
     out={}
     for name in KINDS:
-        im=Image.new('RGBA',(16,16),'#cfbea0');d=ImageDraw.Draw(im);out[name]=im
-        if name in ('note','recipe'):
-            d.line((1,1,14,1),fill='#e1d1b2')
-            for y,n in [(4,10),(7,11),(10,8),(13,5)]:d.line((3,y,n,y),fill='#7a786b')
-            if name=='recipe':d.rectangle((11,9,14,13),fill='#a2936f');d.point((12,10),fill='#bca878')
-        elif name in ('drawing','family_drawing'):
-            d.line((1,14,14,14),fill='#789269')
-            if name=='drawing':
-                d.rectangle((2,9,5,12),outline='#667f8a');d.rectangle((10,9,13,12),outline='#667f8a');d.line((4,10,10,7),fill='#667f8a');d.line((10,7,12,10),fill='#667f8a')
-                d.rectangle((4,2,6,4),outline='#9c795c');d.line((5,5,5,8),fill='#9c795c');d.line((5,6,8,6),fill='#9c795c');d.line((4,9,5,8,6,9),fill='#9c795c');d.rectangle((10,3,11,4),outline='#9c795c');d.line((10,5,10,7),fill='#9c795c');d.line((8,6,10,5),fill='#9c795c')
-            else:
-                d.line((1,6,8,1,14,6),fill='#9d6a5a');d.rectangle((2,6,13,13),outline='#9d6a5a')
-                for x in (4,8,11):d.rectangle((x,6,x+1,7),fill='#7a8e93');d.line((x,8,x,10),fill='#7a8e93')
-        elif name=='award':
-            im.paste('#a78a48',(0,0,16,16));d=ImageDraw.Draw(im);d.rectangle((1,1,14,14),outline='#d0b56b');d.rectangle((4,3,11,7),outline='#e0c783');d.rectangle((7,8,8,10),fill='#e0c783');d.line((5,11,10,11),fill='#e0c783');d.line((3,13,12,13),fill='#675940')
-        else:
-            d.rectangle((1,1,14,14),fill='#81917e');d.rectangle((1,11,14,14),fill='#636d56')
-            for x,y,c in [(3,4,'#586e79'),(11,4,'#947863'),(7,7,'#94715d')][:2 if name=='couple' else 3]:
-                d.rectangle((x,y,x+1,y+1),fill='#c3a58a');d.rectangle((x-1,y+2,x+2,12),fill=c)
-            if name=='photo':d.rectangle((5,10,7,12),outline='#758b95');d.rectangle((10,10,12,12),outline='#758b95')
-            d.rectangle((0,0,15,15),outline='#d2c6a5')
+        s=Sheet('block/domestic_record/'+name);s.put('front',art(FRONTS[name],INK))
+        if name=='award':
+            s.put('side',art("Oo\noo\noo\noo\noo\noo\noo\noo\ndd",INK));s.put('top',art("LOOOOOOo\noooooood",INK));s.put('stem',art("Oo\nod\ndD",INK))
+        else:s.put('edge',art({'note':'q','recipe':'q'}.get(name,'c' if name in ('photo','couple') else 'p')*s.pictures['front'].width,INK))
+        out[name]=s
     return out
-def box(a,b,t,uv=None):return {'from':list(a),'to':list(b),'faces':{f:{'texture':'#'+t,**({'uv':uv} if uv else {})} for f in ['north','south','east','west','up','down']}}
+SHEETS=sheets()
+def box(a,b,t):return part(None,a,b,'#'+t)
+def on(kind,a,b,**faces):
+    """A box with this kind's own picture on it, each face on a patch as large as the face."""
+    e=part(SHEETS[kind],a,b,**faces)
+    for f in e['faces'].values():f['texture']='#art' if f['texture']=='#s' else f['texture']
+    return e
 def models():
     out={};variants={}
     for kind in KINDS:
@@ -38,13 +123,13 @@ def models():
             texture='the_oldest_house:block/domestic_record/'+kind
             tex={'art':texture,'wood':'the_oldest_house:block/household/walnut','paper':'the_oldest_house:block/domestic/cardboard','particle':texture}
             if kind in ('note','recipe'):
-                ps=[box((2,0,2),(14,.5,14),'art' if present else 'paper',[0,0,16,16])]
+                ps=[on(kind,(2,0,2),(14,.5,14),up='front',down=('front',0,0),north='edge',south='edge',east='edge',west='edge') if present else box((2,0,2),(14,.5,14),'paper')]
             elif kind=='award':
                 ps=[box((3,0,3),(13,2,13),'wood')]
-                if present:ps +=[box((7,2,7),(9,5,9),'art'),box((4,5,7),(12,14,9),'art',[0,0,16,16])]
+                if present:ps +=[on(kind,(7,2,7),(9,5,9),north='stem',south='stem',east='stem',west='stem'),on(kind,(4,5,7),(12,14,9),north='front',south='front',east='side',west='side',up='top',down='top')]
             else:
                 ps=[box((2,2,14),(14,14,16),'wood')]
-                if present:ps +=[box((3,3,13.9),(13,13,14),'art',[0,0,16,16])]
+                if present:ps +=[on(kind,(3,3,13.9),(13,13,14),north='front',east='front',west='front',up='edge',down='edge')]
             name=f'domestic_record/{kind}_{int(present)}';out[A/f'models/block/{name}.json']={'parent':'minecraft:block/block','textures':tex,'elements':ps}
             for drop in range(17):
                 lowered=kind in ('note','recipe','award')
@@ -58,8 +143,8 @@ def models():
     out[A/'blockstates/domestic_record.json']={'variants':variants};return out
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--check',action='store_true');args=ap.parse_args()
-    for n,im in paintings().items():
-        p=A/f'textures/block/domestic_record/{n}.png'
+    for n,s in SHEETS.items():
+        im=s.image();p=A/f'textures/block/domestic_record/{n}.png'
         if args.check:
             with Image.open(p) as old:assert old.convert('RGBA').tobytes()==im.tobytes(),n
         else:p.parent.mkdir(parents=True,exist_ok=True);im.save(p,optimize=True)

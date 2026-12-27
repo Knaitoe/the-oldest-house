@@ -1,0 +1,239 @@
+{
+ "authorization": "Owner, 23 December 2026: \"when you come across textures like this, where the quality is out of whack with the rest of the mod/minecraft, please revise them.\"",
+ "repainted": [
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/item/blindfold.png",
+   "review_04100_sha256": "e19b8487e8f687ca6b0977ca13e8c30c9692e8147da02765475a17ddb21e2d59",
+   "sha256": "83e77a202ba687be57040f8894aadbc1aa0d6646eec73e8f22cd3758345c9bfe",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/item/cabin_given_arm.png",
+   "review_04100_sha256": "b5e5f950b8e42f4d2b30820c148833fd6e37d02a10df409a235a788389981996",
+   "sha256": "43d5ce454731a4f313d65fbf8d68cdb4e8d76fe914a1a170e414561a71cdf50b",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/item/cabin_globe_base.png",
+   "review_04100_sha256": "dc3f5cd1367cadc43775f062bf26fccafcd466c5029a77bd715338e849b19df3",
+   "sha256": "23e9a4b1ff9a7508fdb6100609d1cb89cfe1a0a6b73f5f5b44fa8689cebbc5b4",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/item/cabin_globe_glass.png",
+   "review_04100_sha256": "92b0378f7c24db2d54057ed16ee8844cb5c3c6d80cc6649cbe334142efb281b6",
+   "sha256": "9d079b638148658ad90c65918db5722ef1c8d1b11cbc474c84252ac7d651db08",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/item/cabin_globe_glass_cracked.png",
+   "review_04100_sha256": "70052820800dfd2d5d3e15d3984e00ba0141c4ca611e78e3afb621045e06d200",
+   "sha256": "90309e53c972d3be1ebe1de6ca73fad8bdb5b4b42ab913d3701e608a77a85237",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/item/cabin_globe_scene.png",
+   "review_04100_sha256": "42b8ce2f141c3c7fd8ffe8c86fda686287ff89c9f53e7072be75bc92d320b954",
+   "sha256": "3b131e364a1246dc994920e2b7ceb961c4bbd34f9114dd4485197adcd1b19a52",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/item/cat_collar.png",
+   "review_04100_sha256": "1b6fdb69bf34cf9fdc395850f5e0dec3f90add4c92cc245b40cde6d9070d74b4",
+   "sha256": "b41320de10abf4c7537fbcd9b04a9b93ceb5f0a9f09f70db279e059b8d9d5179",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/item/dried_essay_one.png",
+   "review_04100_sha256": "233a253b335d3c514b63266f02751dc031e4c90be3108c890a987700eca3bfbe",
+   "sha256": "ba2b5a7ab858aba4647e28eb065cc8a77bd2a558bfba84118c412b63d77f6bb8",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/item/dried_essay_three.png",
+   "review_04100_sha256": "d3de234c856da20ece680770dddb95abac6457cedb46552f2e35a4068609ba47",
+   "sha256": "2abcbbcd5778fe4c90fde512e22540a9b4ad469da825e588ed2dfd2b9f6a0729",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/item/dried_essay_two.png",
+   "review_04100_sha256": "25ebdb36fdb822a837317c9821033d1ac60f3bba81891c84d63e1ffdb2f87bc8",
+   "sha256": "33a40bacb1daa9574c0457f7745d02629bfc9ab1d39bde293f9be801093c80a7",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/item/father_meat0491.png",
+   "review_04100_sha256": "cd75658201cfbdc546b6839ca3fd5da6151a7d5bd7948f446b0f0ba9e81bb005",
+   "sha256": "86b1e8f3e73297e60237b4e18ccdfbe1bc948eeae5c1b1219aa4954d72775911",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/item/harrigans_phone.png",
+   "review_04100_sha256": "b7ba9562518610df7cebc31657588491d5118479df020515c666e4ea1813a601",
+   "sha256": "d3b42309fb385ff4c6cac9acccb65108a4e5680d49f7215357c409b50a16d516",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/item/lake_house_helmet.png",
+   "review_04100_sha256": "6e8a018be45bf09fa3dcbcafe31e715742780cdff7b9a6444f40137085c3ecb0",
+   "sha256": "9c377c241c686d414d132f21b7feb657cad8438266824a97f8f2aa4c0dab2bf3",
+   "size": [
+    48,
+    48
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/item/lake_house_helmet_collar.png",
+   "review_04100_sha256": "d7cfa85fd3e9cb4d85d8df38b5bdecde5179bc2536d3aeafef4012cdf1921507",
+   "sha256": "c227566d2cc364ca83012dede98ea92001973d4fa64e8cba5cd26850afbe8fa9",
+   "size": [
+    48,
+    48
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/item/lake_house_helmet_port.png",
+   "review_04100_sha256": "cfb36b658cba3e895a55a3df123789e34cc1f57cc5d9be980c40d83cd604f6d8",
+   "sha256": "5f4a89035d0634e0d4ab10bbd09a9bf4585f7ba8f5a6b05e3202bce07e622a62",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/item/lake_phone.png",
+   "review_04100_sha256": "d3da786562514c75388b453250b533970495a65a8149925ad6492f26827697d5",
+   "sha256": "69aaa7691be1cef3ec5b4fccb7e31479f4cb906750a457f17404c260c6bb28c4",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/item/phone.png",
+   "review_04100_sha256": "73fb8bf005bdfd29fb1b98ab0e358de24e62b6a65e38a600a95e808e749844b0",
+   "sha256": "5fbfa94ce9d0504aa6003c3f2ab2cd73932f383962ce2bb7ba07c53963f8ca44",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/item/scratch_ticket.png",
+   "review_04100_sha256": "abcaa760ef6280afcb7d1c947916869e64c4a138cd31fdf6b4608d63c1841c34",
+   "sha256": "217ca548f22d1a7787c3604208281a94081d7c51c7dd4e2f2786e624cc8fc7c6",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/item/seance_planchette.png",
+   "review_04100_sha256": "2e1032175187f057dac0a1913aeee07d7adf2ebfd9ab4f89c32ee9c692669e46",
+   "sha256": "89e565819a15a523399e5c24956837dde6bd33103b195fda1a8308599b737177",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/item/shallows_burden.png",
+   "review_04100_sha256": "9359e000aa4ac6d4782b1580b4ea6f1a042361b4d4e4fc019af0ded015898a29",
+   "sha256": "fcbfbfe246af0b17bd6e3c929be13360f2c12f1922ab23c5b2ce4b370c84fc6b",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/item/trailer_plate.png",
+   "review_04100_sha256": "6f033fec676c33b99ad2701745513203d02107234c2b9ae5cc3923025776e513",
+   "sha256": "7037ac4b469d70a355764e89adf86b75f960e2a4c3e4929e2f17cf4e3874c6b0",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/item/walkie_talkie.png",
+   "review_04100_sha256": "9024df57c4d0dac94d4b680e942fc6e6c60350c5a7c05a9e7c6ad11fdcb07183",
+   "sha256": "6dbe7196ab3a8da65d6a1739a244d16ee73659e164170fba55d5d15c7c849404",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/item/wallpaper_folio.png",
+   "review_04100_sha256": "49db9378cc01ff2b5cd0212c84941c1bdd2a7a425f3880b06f75c6cd6929150a",
+   "sha256": "05774fbd1cd11796db46336d9e9c0449bb76144b6a8fffdbece697088c4c4dfb",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/item/waterlogged_essay_one.png",
+   "review_04100_sha256": "460b52dc35e18cc700ee9a178577f344f6164a4ee812b778a73e27dd91b44dac",
+   "sha256": "5222d922fcea1e9d9b262eeca7fb45d78bf3e7dcf4c6668c8267773944546c47",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/item/waterlogged_essay_three.png",
+   "review_04100_sha256": "a8d4fd6fda8d9c2605fd9801ce61eb4eaa9abc814fe3d2afba01debf795c00ff",
+   "sha256": "5a589d40c59d1773f210ce534b7b4fa0425bd8a3943233bfa4d2d46c1b266486",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/item/waterlogged_essay_two.png",
+   "review_04100_sha256": "e741e073864d9e92059bada4c354ce87c39b82d1b0c1f9054b3f3fdab389fcd1",
+   "sha256": "ada86968088ea833695c55a2d8056ba2d000d403970fbc78d852969454f9370e",
+   "size": [
+    16,
+    16
+   ]
+  }
+ ]
+}

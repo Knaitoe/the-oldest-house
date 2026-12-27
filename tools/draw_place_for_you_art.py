@@ -16,6 +16,7 @@ import json
 import flicker
 import random
 from PIL import Image
+from redrawn import in_slot
 
 ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/the_oldest_house'
@@ -60,6 +61,20 @@ def frame(im, x0, y0, x1, y1, colour):
         dot(im, x, y0, colour); dot(im, x, y1 - 1, colour)
     for y in range(y0, y1):
         dot(im, x0, y, colour); dot(im, x1 - 1, y, colour)
+
+
+def drawn(rows, ink, x0=0, y0=0, rest=None):
+    """0.4.846: a small thing drawn at the size of the face it goes on, its top left corner at (x0, y0); around it the one color `rest`, or nothing. Whole
+    pictures had been pressed onto faces five to ten pixels wide."""
+    im = new()
+    if rest:
+        fill(im, 0, 0, 16, 16, rest)
+    assert len({len(row) for row in rows}) == 1, [len(row) for row in rows]
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != '.':
+                dot(im, x0 + x, y0 + y, ink[ch])
+    return im
 
 
 # ------------------------------------------------------------------------------------------------ materials
@@ -501,19 +516,10 @@ def drawer_in():
 
 def porch_photo():
     # The photograph in the drawer: Mara and Theo side by side on the porch steps the day before; a white border, the house behind.
-    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-    fill(im, 0, 0, 16, 16, '#f0ece2')
-    fill(im, 1, 1, 15, 15, '#8a9a82')
-    for y in range(1, 9, 2):
-        for x in range(1, 15):
-            dot(im, x, y, '#7a8a72')
-    fill(im, 1, 10, 15, 12, '#cbbd9a'); fill(im, 1, 12, 15, 15, '#b8a888')
-    for x in range(1, 15):
-        dot(im, x, 12, '#9a8c6c')
-    # Mara on the left: hair pinned up, her cardigan; Theo on the right, half turned, in the work shirt.
-    fill(im, 4, 4, 6, 5, '#5c4030'); fill(im, 4, 5, 6, 7, '#cfa088'); fill(im, 3, 7, 7, 11, '#6a7a5c')
-    fill(im, 9, 4, 11, 5, '#4a3a2a'); fill(im, 9, 5, 11, 7, '#c99a7c'); fill(im, 8, 7, 12, 11, '#5a6a7a'); fill(im, 10, 7, 11, 9, '#d8d0c0')
-    return im
+    return drawn(('wmgtw',
+                  'wfgfw',
+                  'wabbw',
+                  'wwwww'), {'w': '#f0ece2', 'g': '#8a9a82', 'm': '#5c4030', 't': '#4a3a2a', 'f': '#cfa088', 'a': '#6a7a5c', 'b': '#5a6a7a'}, rest='#f0ece2')
 
 
 def room_models():
@@ -535,7 +541,7 @@ def room_models():
     drawer = [element([2, 9.5, -4], [14, 13, -3], {'all': 'w', 'north': 'n'}, uv={'north': [2, 1, 14, 5]}),
               element([2, 9.5, -3], [3, 12.5, 2], {'all': 'w'}), element([13, 9.5, -3], [14, 12.5, 2], {'all': 'w'}),
               element([3, 9.5, -3], [13, 10, 2], {'all': 'w', 'up': 'i'}),
-              element([5, 10, -2.5], [10, 10.1, 1.5], {'up': 'p', 'north': 'p', 'south': 'p', 'east': 'p', 'west': 'p'}, uv={'up': [0, 0, 16, 16]})]
+              element([5, 10, -2.5], [10, 10.1, 1.5], {'up': 'p', 'north': 'p', 'south': 'p', 'east': 'p', 'west': 'p'}, uv={'up': [5, 4, 0, 0]})]  # its foot to whoever opens the drawer
     m['dresser_1'] = model([element([1, 0, 2], [15, 14, 16], body, uv={'north': [1, 1, 15, 15]}), top] + drawer,
                            {'f': 'dresser_open', 'n': 'dresser', 'w': 'wood', 'i': 'drawer_in', 'p': 'porch_photo'}, 'wood')
     return m
@@ -608,32 +614,30 @@ def stool():
 
 
 def stool_tread():
-    # A tread from above: the paint worn through to the wood in the middle, where feet go.
+    # A tread from above, eight pixels by five (at 4, 5): the paint worn through to the wood in the middle, where feet go.
     im = new(base='#d4cab0', seed=2640, spread=3)
-    for y in range(3, 13):
-        for x in range(2, 14):
-            d = ((x - 7.5) / 5.5) ** 2 + ((y - 7.5) / 4.5) ** 2
-            if d < 1:
-                dot(im, x, y, '#ac8e66' if d < .55 else '#c2ae8a')
-    for x in range(4, 12):
-        dot(im, x, 6, '#9c7e58'); dot(im, x + (1 if x < 11 else 0), 9, '#9c7e58')
+    for y, row in enumerate(('..ooooo.',
+                             '.owwddwo',
+                             '.owddwwo',
+                             '..oooo..')):
+        for x, ch in enumerate(row):
+            if ch != '.':
+                dot(im, 4 + x, 5 + y, {'o': '#c2ae8a', 'w': '#ac8e66', 'd': '#9c7e58'}[ch])
     return im
 
 
 def keys():
-    # The back door key on its own ring with a paper tag, the way it lay under the tea towels.
-    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-    for x, y in ((4, 3), (5, 2), (6, 2), (7, 3), (7, 4), (6, 5), (5, 5), (4, 4)):
-        dot(im, x, y, '#8c8c84')
-    for i in range(7):
-        dot(im, 6 + i, 6 + i, '#b89a50')
-        dot(im, 7 + i, 6 + i, '#9a7c3a')
-    dot(im, 12, 13, '#b89a50'); dot(im, 13, 11, '#b89a50'); dot(im, 11, 12, '#9a7c3a')
-    fill(im, 1, 7, 5, 13, '#e8dfc6')
-    frame(im, 1, 7, 5, 13, '#c8bc9c')
-    dot(im, 2, 9, '#5a5a6a'); dot(im, 3, 9, '#5a5a6a'); dot(im, 2, 11, '#5a5a6a')
-    dot(im, 4, 6, '#a89c84'); dot(im, 3, 6, '#a89c84')
-    return im
+    # The back door key on its own ring with a paper tag, the way it lay under the tea towels: ten pixels by ten, in the middle of the picture.
+    return drawn(('..rrr.....',
+                  '.r...bbb..',
+                  '.r..rb..B.',
+                  '..rrrb..B.',
+                  '.t...bBBB.',
+                  'pppp..bB..',
+                  'pnnp..bB..',
+                  'pppp..bBBb',
+                  'pnpp..bB..',
+                  'pppp..bBBb'), {'r': '#8c8c84', 't': '#a89c84', 'b': '#b89a50', 'B': '#9a7c3a', 'p': '#e8dfc6', 'n': '#5a5a6a'}, 3, 3)
 
 
 def back_models():
@@ -662,13 +666,13 @@ def back_models():
         s = {'all': 's', 'up': 't', 'down': 's'}
         return [element([x0, 0, z0], [x0 + 1, 10, z0 + 5], {'all': 's'}), element([x0, 0, z0 + 5], [x0 + 1, 5, z0 + 10], {'all': 's'}),
                 element([x1 - 1, 0, z0], [x1, 10, z0 + 5], {'all': 's'}), element([x1 - 1, 0, z0 + 5], [x1, 5, z0 + 10], {'all': 's'}),
-                element([x0, 9, z0], [x1, 10, z0 + 5], s, uv={'up': [3, 4, 13, 12]}), element([x0, 4, z0 + 5], [x1, 5, z0 + 10], s, uv={'up': [3, 4, 13, 12]}),
+                element([x0, 9, z0], [x1, 10, z0 + 5], s, uv={'up': [4, 5, 12, 10]}), element([x0, 4, z0 + 5], [x1, 5, z0 + 10], s, uv={'up': [4, 5, 12, 10]}),
                 element([x0 + 1, 5, z0 + 5], [x1 - 1, 9, z0 + 5.5], {'all': 's'}), element([x0 + 1, 0, z0 + 0.5], [x1 - 1, 9, z0 + 1], {'all': 's'})]
     # Standing in the hall's back corner; and against the back door, its tall end to the door's free edge.
     m['stool_0'] = model(step_stool(4, 3), {'s': 'stool', 't': 'stool_tread'}, 'stool')
     m['stool_1'] = model(step_stool(0, 0), {'s': 'stool', 't': 'stool_tread'}, 'stool')
     # The back door key on its ring, for carrying.
-    m['keys_0'] = model([element([3, 0, 3], [13, 0.25, 13], {'up': 'k', 'down': 'k'}, uv={'up': [0, 0, 16, 16], 'down': [0, 0, 16, 16]})], {'k': 'keys'}, 'keys')
+    m['keys_0'] = model([element([3, 0, 3], [13, 0.25, 13], {'up': 'k', 'down': 'k'}, uv={'up': [3, 3, 13, 13], 'down': [3, 3, 13, 13]})], {'k': 'keys'}, 'keys')
     return m
 
 
@@ -758,11 +762,11 @@ def photobox():
 
 
 def photobox_lid():
-    """The lid from above: cardboard, a string tied round it both ways and knotted at the middle."""
+    """The lid from above, eleven pixels by nine: cardboard, a string tied around it both ways and knotted where it crosses, one end left long."""
     im = new(base='#bc9e70', seed=2691, spread=4)
-    frame(im, 0, 0, 16, 16, '#957a52')
-    fill(im, 7, 0, 8, 16, '#e4dccb'); fill(im, 0, 8, 16, 9, '#e4dccb')
-    dot(im, 7, 8, '#c8bea8'); dot(im, 6, 9, '#e4dccb'); dot(im, 8, 7, '#e4dccb')
+    frame(im, 0, 0, 11, 9, '#957a52')
+    fill(im, 3, 0, 4, 9, '#e4dccb'); fill(im, 0, 3, 11, 4, '#e4dccb')
+    dot(im, 3, 3, '#a89c84'); dot(im, 4, 4, '#e4dccb'); dot(im, 5, 5, '#e4dccb'); dot(im, 6, 5, '#e4dccb')
     return im
 
 
@@ -773,7 +777,8 @@ def photobox_in():
     fill(im, 4, 5, 8, 9, SEPIA[1]); frame(im, 4, 5, 8, 9, '#efe8d8')
     fill(im, 9, 7, 12, 11, SEPIA[2]); frame(im, 9, 7, 12, 11, '#efe8d8')
     fill(im, 5, 6, 11, 11, '#3a2c22'); fill(im, 6, 7, 10, 10, '#f4f0e8')
-    dot(im, 8, 7, '#6a6660'); dot(im, 8, 8, '#6a6660'); dot(im, 7, 8, '#8a8680'); dot(im, 9, 8, '#8a8680'); dot(im, 8, 9, '#6a6660')
+    # 0.4.846: a head and shoulders; the five dots it was read as a plus sign.
+    fill(im, 7, 7, 9, 9, '#8a8680'); fill(im, 6, 9, 10, 10, '#6a6660')
     return im
 
 
@@ -824,10 +829,10 @@ def older_models():
                                  element([7.5, 15, 15.3], [8.5, 15.9, 16], {'all': 'o'}, uv={f: [2, 1, 3, 2] for f in ('north', 'south', 'east', 'west', 'up', 'down')})], {'o': f'older_{i}', 'f': 'frame'}, 'frame')
     body = {'north': 'b', 'south': 'b', 'east': 'b', 'west': 'b', 'down': 'b'}
     m['photo_box_0'] = model([element([3, 0, 4], [13, 4, 12], {**body, 'up': 'b'}),
-                              element([2.75, 3.5, 3.75], [13.25, 5, 12.25], {**body, 'up': 'l'}, uv={'up': [0, 0, 16, 16]})],
+                              element([2.75, 3.5, 3.75], [13.25, 5, 12.25], {**body, 'up': 'l'}, uv={'up': [0, 0, 10.5, 8.5]})],
                              {'b': 'photobox', 'l': 'photobox_lid'}, 'photobox')
     m['photo_box_1'] = model([element([3, 0, 4], [13, 4, 12], {**body, 'up': 'i'}),
-                              element([2.5, 0, 12.5], [13.5, 1, 15.5], {'all': 'l'}, uv={'up': [0, 0, 16, 16]})],
+                              element([2.5, 0, 12.5], [13.5, 1, 15.5], {'all': 'l'}, uv={'up': [0, 0, 11, 3]})],
                              {'b': 'photobox', 'i': 'photobox_in', 'l': 'photobox_lid'}, 'photobox')
     m['portrait_item'] = model([element([3, 2, 7.5], [13, 14, 8.5], {'north': 'p', 'south': 'p', 'east': 'f', 'west': 'f', 'up': 'f', 'down': 'f'},
                                         uv={'north': [3, 2, 13, 14], 'south': [3, 2, 13, 14]})], {'p': 'portrait_carried', 'f': 'frame'}, 'frame')
@@ -944,6 +949,10 @@ DISPLAY = {
     'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, -2, 0], 'scale': [0.6, 0.6, 0.6]},
     'firstperson_lefthand': {'rotation': [0, 225, 0], 'translation': [0, -2, 0], 'scale': [0.6, 0.6, 0.6]},
 }
+# 0.4.846: the key, the spoon and the letter lie flat, and in the slot they were a few pixels seen from the side. They are seen from above there, a pixel of them to
+# a pixel of the slot.
+LIES = ('key', 'spoon', 'letter')
+KEY_DISPLAY = dict(DISPLAY, gui={'rotation': [90, 0, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]})
 NAMES = {'pfy_fitting': 'Household Things', 'pfy_siding': 'Sage Clapboard', 'pfy_shingle': 'Roof Shingle', 'pfy_paper': 'Sprigged Wallpaper',
          'pfy_stripe': 'Striped Wallpaper', 'pfy_boards': 'Floorboards', 'pfy_lino': 'Kitchen Linoleum', 'pfy_porch': 'Porch Boards',
          'pfy_tile': 'Bathroom Tile', 'pfy_trim': 'Cream Trim', 'pfy_portrait': 'Your Picture'}
@@ -971,7 +980,9 @@ def files():
     out['blockstates/pfy_portrait.json'] = {'variants': {f'facing={f},hung={h}': {'model': NS + 'block/place/portrait_nail'}
                                                          for f in FACING_Y for h in ('false', 'true')}}
     for name, parent in CARRIED:
-        out[f'models/item/pfy_carried_{name}.json'] = {'parent': NS + f'block/place/{parent}', 'display': DISPLAY}
+        boxes = out[f'models/block/place/{parent}.json'].get('elements'); held = KEY_DISPLAY if name in LIES else DISPLAY
+        out[f'models/item/pfy_carried_{name}.json'] = {'parent': NS + f'block/place/{parent}', **({'gui_light': 'front'} if name in LIES else {}),
+                                                       'display': {**held, 'gui': in_slot(boxes, held['gui'], 0 if name in LIES else 12)} if boxes else held}
     out['models/item/pfy_carried.json'] = {'parent': NS + 'item/pfy_carried_bag',
                                            'overrides': [{'predicate': {'custom_model_data': i + 1}, 'model': NS + f'item/pfy_carried_{name}'} for i, (name, _) in enumerate(CARRIED)]}
     return out

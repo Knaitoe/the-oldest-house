@@ -4,6 +4,7 @@
   "textures": {
     "brass": "the_oldest_house:block/people/brass",
     "card": "the_oldest_house:block/people/card",
+    "card_back": "the_oldest_house:block/people/card_back",
     "card_cut": "the_oldest_house:block/people/card_cut",
     "card_in": "the_oldest_house:block/people/card_in",
     "card_kitchen": "the_oldest_house:block/people/card_kitchen",
@@ -29,10 +30,10 @@
         "north": {
           "texture": "#card_kitchen",
           "uv": [
+            2,
             0,
-            0,
-            16,
-            16
+            14,
+            9
           ]
         },
         "south": {
@@ -68,12 +69,12 @@
           "texture": "#card_in"
         },
         "south": {
-          "texture": "#card_side",
+          "texture": "#card_back",
           "uv": [
+            2,
             0,
-            0,
-            16,
-            16
+            14,
+            9
           ]
         },
         "east": {
@@ -114,10 +115,10 @@
         "west": {
           "texture": "#card_side",
           "uv": [
+            2,
             0,
-            0,
-            16,
-            16
+            13,
+            9
           ]
         },
         "up": {
@@ -149,10 +150,10 @@
         "east": {
           "texture": "#card_side",
           "uv": [
+            2,
             0,
-            0,
-            16,
-            16
+            13,
+            9
           ]
         },
         "west": {

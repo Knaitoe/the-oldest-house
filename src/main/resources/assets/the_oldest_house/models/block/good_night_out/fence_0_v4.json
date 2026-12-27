@@ -54,24 +54,12 @@
       "faces": {
         "up": {
           "texture": "#t",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
           "neoforge_data": {
             "ambient_occlusion": false
           }
         },
         "down": {
-          "texture": "#t",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#t"
         }
       },
       "rotation": {

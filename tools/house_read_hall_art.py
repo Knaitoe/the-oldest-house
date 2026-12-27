@@ -10,6 +10,7 @@ rubber ball lie on the hall carpet.
 on a low hook, and under her door the light broken by her shape sitting against it."""
 from PIL import Image,ImageDraw
 import random
+from redrawn import art
 PARTS=['under_light','under_blue','under_water','peephole','carving','hall_lamp','invitation','collar_tag','rubber_ball','newspapers','child_coat','under_shadow','threshold']
 TURNED=['under_light','under_blue','peephole','hall_lamp']
 LIFTED=['under_light','under_water','peephole','newspapers']
@@ -83,10 +84,6 @@ def tiles(out):
     if bit=='1':d.point((x+c,dy+r),fill='#d9b98a');d.point((x+c,dy+r+1),fill=(60,40,26,255)) if (r==len(rows)-1 or rows[r+1][c]!='1') else None
   x+=len(rows[0])+1
  out['hall_carving']=im
- # The card that slides out: cream, folded once, a line of handwriting.
- im=Image.new('RGBA',(16,16),'#efe6cf');d=ImageDraw.Draw(im)
- d.rectangle((0,0,15,15),outline='#d6cbae');d.line((3,6,12,6),fill='#5b4a3a');d.line((3,9,10,9),fill='#5b4a3a')
- out['hall_card']=im
  # A dog's collar tag: worn brass, the name scratched off.
  im=Image.new('RGBA',(16,16),'#b8a260');d=ImageDraw.Draw(im);rng=_rng('tag')
  for _ in range(30):d.point((rng.randrange(16),rng.randrange(16)),fill=rng.choice(['#9c8749','#d1bd7d','#a89252']))
@@ -108,7 +105,19 @@ def tiles(out):
  # A small coat, faded blue, two buttons, and its lining showing at the hood.
  im=Image.new('RGBA',(16,16),'#5a7fa8');d=ImageDraw.Draw(im);rng=_rng('coat')
  for _ in range(26):d.point((rng.randrange(16),rng.randrange(16)),fill=rng.choice(['#4f7299','#6489b2','#527699']))
- d.line((8,2,8,15),fill='#466686');d.point((10,6),fill='#d9cfa8');d.point((10,10),fill='#d9cfa8');d.rectangle((5,0,11,1),fill='#c9b48a')
+ # 0.4.846: its front lies in the upper left corner at the coat's own size, a letter to a pixel from x 2 and y 13.5 on, and each box shows its own part of it.
+ front=art("""
+  ...lttttl...
+  ...lttttl...
+  ..lllddlll..
+  .....db.....
+  .....d......
+  .....d......
+  .....db.....
+  ..ll.d.lll..
+  dddd.d.ddddd
+  .....db.....
+  ..dddddddd..""",dict(l='#6f94bb',d='#466686',b='#d9cfa8',t='#c9b48a'));im.paste(front,(0,0),front)
  out['hall_coat']=im
 def extra(out,dumps):
  out['textures/block/house_read/hall_blue.png.mcmeta']=(dumps({'animation':{'frametime':3}},indent=2)+'\n').encode()
@@ -161,7 +170,10 @@ def models(model,cube,faced):
          2:[(1,0,2,15,4,15),(1.5,4,1,14,9,14.5),(1,9,1.5,15,13,15),(2,13,2,14,16,14)],3:[(2,0,1,15,7,15),(1,7,2,14,12,15),(1.5,12,1.5,15,16,14.5)]}
  for k,bundles in stacks.items():M('newspapers'+('' if k==0 else '_lifted_'+str(k)),[C([a,b,c],[d,e,f],'hall_papers') for a,b,c,d,e,f in bundles])
  # A child's coat on a low hook on the wall (the wall north, at facing south): the hook at a child's height, the hood, the sleeves.
- M('child_coat',[C([7,13,0],[9,14,2.2],'brass'),C([5.5,11.5,.5],[10.5,13.5,2.5],'hall_coat'),C([4,3,.5],[12,11.5,3],'hall_coat'),C([2.6,5,1],[4,11,2.6],'hall_coat'),C([12,5,1],[13.4,11,2.6],'hall_coat')],layer='cutout')
+ def small(a,b):
+  share=('hall_coat',round(a[0]-2,2),13.5-b[1],round(b[0]-2,2),13.5-a[1]);over=('hall_coat',2,12)
+  return faced(a,b,('hall_coat',12,0),south=share,north=share,up=over,down=over)
+ M('child_coat',[C([7,13,0],[9,14,2.2],'brass'),small([5.5,11.5,.5],[10.5,13.5,2.5]),small([4,3,.5],[12,11.5,3]),small([2.6,5,1],[4,11,2.6]),small([12,5,1],[13.4,11,2.6])],layer='cutout')
  # The light under her door broken by her shape, sitting against it on the other side.
  # The threshold of a doorway nobody goes through: nothing to see.
  M('threshold',[])

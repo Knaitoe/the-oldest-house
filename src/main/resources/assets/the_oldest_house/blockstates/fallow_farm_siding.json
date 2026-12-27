@@ -1,7 +1,50 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/fallow_farm_siding"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/fallow_farm_siding",
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/fallow_farm_siding_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/fallow_farm_siding_1_mirrored",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/fallow_farm_siding_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/fallow_farm_siding_2_mirrored",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/fallow_farm_siding_3",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/fallow_farm_siding_3_mirrored",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/fallow_farm_siding_4",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/fallow_farm_siding_4_mirrored",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/fallow_farm_siding_5",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/fallow_farm_siding_5_mirrored",
+        "weight": 1
+      }
+    ]
   }
 }

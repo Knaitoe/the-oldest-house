@@ -1,1 +1,645 @@
-{"parent":"minecraft:block/block","render_type":"minecraft:cutout","textures":{"main":"the_oldest_house:block/camp/iron","iron":"the_oldest_house:block/camp/iron","mattress":"the_oldest_house:block/camp/blanket_3","particle":"the_oldest_house:block/camp/iron"},"elements":[{"from":[0,12,0],"to":[16,16,16],"faces":{"north":{"texture":"#mattress","uv":[0,0,16,16]},"south":{"texture":"#mattress","uv":[0,0,16,16]},"east":{"texture":"#mattress","uv":[0,0,16,16]},"west":{"texture":"#mattress","uv":[0,0,16,16]},"up":{"texture":"#mattress","uv":[0,0,16,16]},"down":{"texture":"#mattress","uv":[0,0,16,16]}}},{"from":[0,0,0],"to":[2,21,2],"faces":{"north":{"texture":"#iron","uv":[0,0,16,16]},"south":{"texture":"#iron","uv":[0,0,16,16]},"east":{"texture":"#iron","uv":[0,0,16,16]},"west":{"texture":"#iron","uv":[0,0,16,16]},"up":{"texture":"#iron","uv":[0,0,16,16]},"down":{"texture":"#iron","uv":[0,0,16,16]}}},{"from":[14,0,0],"to":[16,21,2],"faces":{"north":{"texture":"#iron","uv":[0,0,16,16]},"south":{"texture":"#iron","uv":[0,0,16,16]},"east":{"texture":"#iron","uv":[0,0,16,16]},"west":{"texture":"#iron","uv":[0,0,16,16]},"up":{"texture":"#iron","uv":[0,0,16,16]},"down":{"texture":"#iron","uv":[0,0,16,16]}}},{"from":[2,17,0],"to":[14,21,2],"faces":{"north":{"texture":"#iron","uv":[0,0,16,16]},"south":{"texture":"#iron","uv":[0,0,16,16]},"east":{"texture":"#iron","uv":[0,0,16,16]},"west":{"texture":"#iron","uv":[0,0,16,16]},"up":{"texture":"#iron","uv":[0,0,16,16]},"down":{"texture":"#iron","uv":[0,0,16,16]}}},{"__comment":"laid over the face behind it so the two do not flicker (tools/flicker.py)","from":[0,0,-0.02],"to":[2,21,0],"faces":{"north":{"texture":"#iron","uv":[0,0,16,16]},"west":{"texture":"#iron","uv":[0.16,0,0,16]},"up":{"texture":"#iron","uv":[0,0.16,16,0]},"down":{"texture":"#iron","uv":[0,16,16,15.84]}}},{"__comment":"laid over the face behind it so the two do not flicker (tools/flicker.py)","from":[-0.02,0,0],"to":[0,21,2],"faces":{"west":{"texture":"#iron","uv":[0,0,16,16]},"up":{"texture":"#iron","uv":[0.16,0,0,16]},"down":{"texture":"#iron","uv":[0.16,0,0,16]},"north":{"texture":"#iron","uv":[16,0,15.84,16]}}},{"__comment":"laid over the face behind it so the two do not flicker (tools/flicker.py)","from":[14,0,-0.02],"to":[16,21,0],"faces":{"north":{"texture":"#iron","uv":[0,0,16,16]},"east":{"texture":"#iron","uv":[16,0,15.84,16]},"up":{"texture":"#iron","uv":[0,0.16,16,0]},"down":{"texture":"#iron","uv":[0,16,16,15.84]}}},{"__comment":"laid over the face behind it so the two do not flicker (tools/flicker.py)","from":[16,0,0],"to":[16.02,21,2],"faces":{"east":{"texture":"#iron","uv":[0,0,16,16]},"up":{"texture":"#iron","uv":[16,0,15.84,16]},"down":{"texture":"#iron","uv":[16,0,15.84,16]},"north":{"texture":"#iron","uv":[0.16,0,0,16]}}},{"__comment":"laid over the face behind it so the two do not flicker (tools/flicker.py)","from":[2,16,-0.02],"to":[2,17,0],"faces":{"east":{"texture":"#iron","uv":[16,3.04762,15.84,3.80952]}}},{"__comment":"laid over the face behind it so the two do not flicker (tools/flicker.py)","from":[2,0,-0.02],"to":[2,12,0],"faces":{"east":{"texture":"#iron","uv":[16,6.85714,15.84,16]}}},{"__comment":"laid over the face behind it so the two do not flicker (tools/flicker.py)","from":[-0.02,0,2],"to":[0,12,2],"faces":{"south":{"texture":"#iron","uv":[0.16,6.85714,0,16]}}},{"__comment":"laid over the face behind it so the two do not flicker (tools/flicker.py)","from":[-0.02,16,2],"to":[0,21,2],"faces":{"south":{"texture":"#iron","uv":[0.16,0,0,3.80952]}}},{"__comment":"laid over the face behind it so the two do not flicker (tools/flicker.py)","from":[14,0,-0.02],"to":[14,12,0],"faces":{"west":{"texture":"#iron","uv":[0.16,6.85714,0,16]}}},{"__comment":"laid over the face behind it so the two do not flicker (tools/flicker.py)","from":[14,16,-0.02],"to":[14,17,0],"faces":{"west":{"texture":"#iron","uv":[0.16,3.04762,0,3.80952]}}},{"__comment":"laid over the face behind it so the two do not flicker (tools/flicker.py)","from":[16,16,2],"to":[16.02,21,2],"faces":{"south":{"texture":"#iron","uv":[16,0,15.84,3.80952]}}},{"__comment":"laid over the face behind it so the two do not flicker (tools/flicker.py)","from":[16,0,2],"to":[16.02,12,2],"faces":{"south":{"texture":"#iron","uv":[16,6.85714,15.84,16]}}}]}
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "iron": "the_oldest_house:block/camp/iron",
+    "mattress": "the_oldest_house:block/camp/blanket_3",
+    "particle": "the_oldest_house:block/camp/iron"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        12,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            8.0,
+            8.0,
+            10.0
+          ],
+          "texture": "#mattress"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            12.0,
+            16.0,
+            14.0
+          ],
+          "texture": "#mattress"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            12.0,
+            8.0,
+            14.0
+          ],
+          "texture": "#mattress"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            10.0,
+            16.0,
+            12.0
+          ],
+          "texture": "#mattress"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            0.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#mattress"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        2,
+        21,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14.0,
+            0.0,
+            15.0,
+            10.5
+          ],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [
+            14.0,
+            0.0,
+            15.0,
+            10.5
+          ],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [
+            14.0,
+            0.0,
+            15.0,
+            10.5
+          ],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [
+            14.0,
+            0.0,
+            15.0,
+            10.5
+          ],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [
+            10.0,
+            2.0,
+            11.0,
+            3.0
+          ],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        21,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            15.0,
+            0.0,
+            16.0,
+            10.5
+          ],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [
+            15.0,
+            0.0,
+            16.0,
+            10.5
+          ],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [
+            15.0,
+            0.0,
+            16.0,
+            10.5
+          ],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [
+            15.0,
+            0.0,
+            16.0,
+            10.5
+          ],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [
+            10.0,
+            2.0,
+            11.0,
+            3.0
+          ],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        17,
+        0
+      ],
+      "to": [
+        14,
+        21,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            0.0,
+            14.0,
+            2.0
+          ],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            0.0,
+            14.0,
+            2.0
+          ],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            8.0,
+            6.0,
+            9.0
+          ],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            9.0,
+            6.0,
+            10.0
+          ],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        0,
+        0,
+        -0.02
+      ],
+      "to": [
+        2,
+        21,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14.0,
+            0.0,
+            15.0,
+            10.5
+          ],
+          "texture": "#iron"
+        },
+        "west": {
+          "texture": "#iron",
+          "uv": [
+            14.01,
+            0,
+            14,
+            10.5
+          ]
+        },
+        "up": {
+          "texture": "#iron",
+          "uv": [
+            10,
+            2.01,
+            11,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#iron",
+          "uv": [
+            15,
+            10.49,
+            14,
+            10.5
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        -0.02,
+        0,
+        0
+      ],
+      "to": [
+        0,
+        21,
+        2
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            14.0,
+            0.0,
+            15.0,
+            10.5
+          ],
+          "texture": "#iron"
+        },
+        "up": {
+          "texture": "#iron",
+          "uv": [
+            10.01,
+            2,
+            10,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#iron",
+          "uv": [
+            15,
+            10.49,
+            14,
+            10.5
+          ],
+          "rotation": 90
+        },
+        "north": {
+          "texture": "#iron",
+          "uv": [
+            15,
+            0,
+            14.99,
+            10.5
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        14,
+        0,
+        -0.02
+      ],
+      "to": [
+        16,
+        21,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            15.0,
+            0.0,
+            16.0,
+            10.5
+          ],
+          "texture": "#iron"
+        },
+        "east": {
+          "texture": "#iron",
+          "uv": [
+            16,
+            0,
+            15.99,
+            10.5
+          ]
+        },
+        "up": {
+          "texture": "#iron",
+          "uv": [
+            10,
+            2.01,
+            11,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#iron",
+          "uv": [
+            16,
+            10.49,
+            15,
+            10.5
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        16,
+        0,
+        0
+      ],
+      "to": [
+        16.02,
+        21,
+        2
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            15.0,
+            0.0,
+            16.0,
+            10.5
+          ],
+          "texture": "#iron"
+        },
+        "up": {
+          "texture": "#iron",
+          "uv": [
+            11,
+            2,
+            10.99,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#iron",
+          "uv": [
+            15,
+            10.5,
+            16,
+            10.49
+          ],
+          "rotation": 90
+        },
+        "north": {
+          "texture": "#iron",
+          "uv": [
+            15.01,
+            0,
+            15,
+            10.5
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        2,
+        16,
+        -0.02
+      ],
+      "to": [
+        2,
+        17,
+        0
+      ],
+      "faces": {
+        "east": {
+          "texture": "#iron",
+          "uv": [
+            15,
+            2,
+            14.99,
+            2.5
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        2,
+        0,
+        -0.02
+      ],
+      "to": [
+        2,
+        12,
+        0
+      ],
+      "faces": {
+        "east": {
+          "texture": "#iron",
+          "uv": [
+            15,
+            4.5,
+            14.99,
+            10.5
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        -0.02,
+        0,
+        2
+      ],
+      "to": [
+        0,
+        12,
+        2
+      ],
+      "faces": {
+        "south": {
+          "texture": "#iron",
+          "uv": [
+            14.01,
+            4.5,
+            14,
+            10.5
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        -0.02,
+        16,
+        2
+      ],
+      "to": [
+        0,
+        21,
+        2
+      ],
+      "faces": {
+        "south": {
+          "texture": "#iron",
+          "uv": [
+            14.01,
+            0,
+            14,
+            2.5
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        14,
+        0,
+        -0.02
+      ],
+      "to": [
+        14,
+        12,
+        0
+      ],
+      "faces": {
+        "west": {
+          "texture": "#iron",
+          "uv": [
+            15.01,
+            4.5,
+            15,
+            10.5
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        14,
+        16,
+        -0.02
+      ],
+      "to": [
+        14,
+        17,
+        0
+      ],
+      "faces": {
+        "west": {
+          "texture": "#iron",
+          "uv": [
+            15.01,
+            2,
+            15,
+            2.5
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        16,
+        16,
+        2
+      ],
+      "to": [
+        16.02,
+        21,
+        2
+      ],
+      "faces": {
+        "south": {
+          "texture": "#iron",
+          "uv": [
+            16,
+            0,
+            15.99,
+            2.5
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        16,
+        0,
+        2
+      ],
+      "to": [
+        16.02,
+        12,
+        2
+      ],
+      "faces": {
+        "south": {
+          "texture": "#iron",
+          "uv": [
+            16,
+            4.5,
+            15.99,
+            10.5
+          ]
+        }
+      }
+    }
+  ]
+}

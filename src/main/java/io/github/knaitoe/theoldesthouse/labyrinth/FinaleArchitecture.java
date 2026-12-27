@@ -359,7 +359,8 @@ public final class FinaleArchitecture {
      */
     private static void camp(Map<BlockPos,BlockState> plan,BlockPos at,int sx,int sz){
         plan.put(at.offset(sx*3,0,sz*3),Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT,false));
-        for(int w=6;w<=7;w++){plan.put(at.offset(sx*w,0,sz*3),Blocks.BROWN_CARPET.defaultBlockState());plan.put(at.offset(sx*3,0,sz*w),Blocks.GREEN_CARPET.defaultBlockState());}
+        WovenRugBlock.lay((rel,s)->plan.put(at.offset(rel),s),WovenRugBlock.Weave.LANDING_BROWN,Math.min(sx*6,sx*7),0,sz*3,Math.max(sx*6,sx*7),sz*3);
+        WovenRugBlock.lay((rel,s)->plan.put(at.offset(rel),s),WovenRugBlock.Weave.LANDING_GREEN,sx*3,0,Math.min(sz*6,sz*7),sx*3,Math.max(sz*6,sz*7));
     }
     /**
      * Where a flight passes a pilaster a stone tie crosses from its string to the wall: as high as the rail (behind the rail's

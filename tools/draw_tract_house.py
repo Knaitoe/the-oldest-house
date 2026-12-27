@@ -406,34 +406,28 @@ def tv_front():
 
 
 def screen_off():
-    img = canvas()
-    for y in range(16):
-        for x in range(16):
-            d = max(abs(x - 7.5), abs(y - 7.5))
-            px(img, x, y, mul((44, 52, 48), 1.15 - d * .045))
-    for i in range(3):
-        px(img, 3 + i, 3 + i, (96, 104, 100))
-    for c in ((0, 0), (15, 0), (0, 15), (15, 15)):
-        px(img, *c, (14, 16, 16))
+    """0.4.846: the tube is eight pixels a side, and so is its picture, in the corner of the sheet; sixteen had been pressed onto it, shaded from edge to edge."""
+    img = canvas(color=(24, 28, 27, 255))
+    fill(img, 0, 0, 7, 7, (40, 47, 44)); fill(img, 1, 1, 6, 6, (46, 54, 50))
+    for x, y in ((2, 2), (3, 2), (2, 3)):
+        px(img, x, y, (92, 102, 98))
+    for x, y in ((0, 0), (7, 0), (0, 7), (7, 7)):
+        px(img, x, y, (20, 23, 22))
     return img
 
 
 def screen_static(frames=8):
-    """Broadcast snow: grey noise with brighter bands that roll, a dark rounded corner on the tube. Animated."""
-    strip = canvas(16, 16 * frames)
+    """Broadcast snow in five grays, a brighter band rolling down through it, the tube's corners dark. Animated. 0.4.846: eight pixels a side, as the tube is; there had
+    been sixteen, in more than three hundred grays."""
+    strip = canvas(16, 16 * frames, (24, 28, 27, 255))
+    grays = ((44, 44, 48), (84, 84, 89), (128, 128, 134), (172, 172, 178), (212, 212, 218))
     for f in range(frames):
         rng = random.Random(1240 + f)
-        band = (f * 5) % 16
-        for y in range(16):
-            for x in range(16):
-                v = rng.randint(40, 230)
-                if abs(y - band) <= 1:
-                    v = min(255, v + 40)
-                d = max(abs(x - 7.5), abs(y - 7.5))
-                v = v * (1.05 - d * .03)
-                if d > 7.2 and (x in (0, 15)) and (y in (0, 15)):
-                    v = 12
-                px(strip, x, y + f * 16, (v, v, v * 1.04))
+        for y in range(8):
+            for x in range(8):
+                px(strip, x, y + f * 16, grays[rng.choice((2, 3, 4, 4)) if y == f else rng.choice((0, 0, 1, 2, 3))])
+        for x, y in ((0, 0), (7, 0), (0, 7), (7, 7)):
+            px(strip, x, y + f * 16, (20, 23, 22))
     return strip
 
 
@@ -479,12 +473,11 @@ def clown():
     img = canvas()
     skin, white, red, black, blue = (236, 228, 214), (240, 236, 228), (196, 48, 44), (30, 26, 28), (60, 90, 170)
     fill(img, 0, 0, 7, 7, skin)
-    for x, y in ((2, 2), (5, 2)):
-        px(img, x, y, black); px(img, x, y - 1, blue)  # eyes, painted brows
-    px(img, 3, 4, red); px(img, 4, 4, red)  # nose
-    for x in range(1, 7):
-        px(img, x, 6, red)  # the painted grin, too wide
-    px(img, 1, 5, red); px(img, 6, 5, red)
+    # 0.4.846: the face is five pixels by five, as large as the doll's: brows, eyes, the nose, and the grin, too wide
+    for y, row in enumerate(('.b.b.', '.k.k.', '..r..', 'r...r', '.rrr.')):
+        for x, letter in enumerate(row):
+            if letter != '.':
+                px(img, x, y, {'b': blue, 'k': black, 'r': red}[letter])
     for y in range(8):
         for x in range(8, 16):
             px(img, x, y, white if ((x - 8) // 2 + y // 2) % 2 == 0 else red)
@@ -527,33 +520,24 @@ def curtain():
 
 
 def phone():
-    """The kitchen wall phone: gold, a rotary dial with its finger holes, the cord."""
+    """The kitchen wall phone: gold, a rotary dial with its finger holes around a card. 0.4.846: the dial whole, six pixels across, on the front's own share of the sheet;
+    the front had cut it off so that it looked like a bear's face."""
     img = gold(1251)
-    for y in range(16):
-        for x in range(16):
-            d = ((x - 8) ** 2 + (y - 9) ** 2) ** .5
-            if d < 4.5:
-                px(img, x, y, (232, 220, 190) if d < 2 else (160, 120, 40))
-            if 3 < d < 4.4 and (x + y) % 2 == 0:
-                px(img, x, y, (60, 46, 24))
+    ink = {'d': (160, 120, 40), 'h': (60, 46, 24), 'c': (232, 220, 190)}
+    for y, row in enumerate(('.dddd.', 'dhdhdd', 'ddccdh', 'hdccdd', 'ddhdhd', '.dddd.')):
+        for x, k in enumerate(row):
+            if k in ink:
+                px(img, 5 + x, 5 + y, ink[k])
     return img
 
 
 def photo():
-    """A framed family snapshot: a sky, a lawn and three small figures in front of a tract house."""
+    """A framed family snapshot: a sky, a lawn and three small figures in front of a tract house. 0.4.846: ten pixels by eight, as it hangs, in the corner of its sheet."""
     img = canvas()
-    for y in range(16):
-        for x in range(16):
-            px(img, x, y, (130, 92, 48) if x in (0, 15) or y in (0, 15) else (150, 186, 214) if y < 7 else (96, 140, 70))
-    for x in range(4, 12):
-        for y in range(4, 8):
-            px(img, x, y, (226, 214, 190))
-    for x in range(3, 13):
-        px(img, x, 3, (140, 70, 50))
-    for x, h in ((5, 3), (7, 4), (10, 2)):
-        for y in range(11 - h, 11):
-            px(img, x, y, (60, 50, 70))
-        px(img, x, 10 - h, (230, 196, 170))
+    ink = {'f': (130, 92, 48), 's': (150, 186, 214), 'r': (140, 70, 50), 'h': (226, 214, 190), 'g': (96, 140, 70), 'c': (230, 196, 170), 'a': (62, 66, 104), 'b': (150, 62, 66), 'd': (120, 92, 66)}
+    for y, row in enumerate(('ffffffffff', 'fssssssssf', 'fsrrrrrrsf', 'fshchhhhsf', 'fshahchcsf', 'fggagbgdgf', 'fggggggggf', 'ffffffffff')):
+        for x, k in enumerate(row):
+            px(img, x, y, ink[k])
     return img
 
 
@@ -768,7 +752,7 @@ def m_recliner():
 @spec('coffee_table', {'oak': 'oak', 'mag': 'tv_guide'}, 'oak')
 def m_coffee_table():
     els = legs(1, 3, 15, 13, 6, 'oak') + [box((1, 6, 3), (15, 8, 13), 'oak'), box((1.5, 2, 3.5), (14.5, 3, 12.5), 'oak')]
-    els.append(box((3, 8, 5), (8, 8.5, 9), 'mag', uv=(1, 1, 15, 15)))
+    els.append(box((3, 8, 5), (8, 8.5, 9), 'mag', over={s: ('mag', (8, 8, 12, 8.5)) for s in ('north', 'south', 'east', 'west')} | {'up': ('mag', (0, 0, 5, 4))}))
     return els
 
 
@@ -792,7 +776,7 @@ def m_tv_static():
 def tv():
     els = [box((1, 2, 3), (15, 15, 14), 'w', over={'north': 'f'})]
     els += [box((x, 0, z), (x + 1.5, 2, z + 1.5), 'w') for x in (2, 12.5) for z in (4, 11.5)]
-    els.append(box((3, 5, 2.6), (11, 13, 3), 's', faces=('north',), uv=(0, 0, 16, 16)))
+    els.append(box((3, 5, 2.6), (11, 13, 3), 's', faces=('north',), uv=(0, 0, 8, 8)))
     els.append(box((2.5, 4.5, 2.8), (11.5, 13.5, 3), 'w', faces=('north',), uv=(0, 0, 1, 1)))
     els.append(box((6, 15, 7), (10, 15.5, 10), 'w'))
     return els
@@ -862,13 +846,14 @@ def m_pendant_light():
 
 @spec('clown_doll', {'k': 'clown'}, 'clown')
 def m_clown_doll():
+    share = lambda **parts: {side: ('k', uv) for side, uv in parts.items()}
     return [
         box((5, 0, 3), (7, 2, 9), 'k', uv=(1, 13, 3, 15)), box((9, 0, 3), (11, 2, 9), 'k', uv=(1, 13, 3, 15)),
-        box((5, 0, 8), (11, 6, 12), 'k', uv=(9, 1, 15, 7)),
-        box((3.5, 3, 8.5), (5, 6, 10.5), 'k', uv=(9, 2, 11, 5)), box((11, 3, 8.5), (12.5, 6, 10.5), 'k', uv=(9, 2, 11, 5)),
-        box((4.5, 6, 7.5), (11.5, 7, 12.5), 'k', uv=(0, 8, 7, 11)),
-        box((5.5, 7, 7.5), (10.5, 12, 11.5), 'k', uv=(9, 1, 14, 6), over={'north': ('k', (0, 0, 8, 8))}),
-        box((4, 9, 8), (5.5, 12, 11), 'k', uv=(8, 8, 11, 11)), box((10.5, 9, 8), (12, 12, 11), 'k', uv=(8, 8, 11, 11)),
+        box((5, 0, 8), (11, 6, 12), 'k', uv=(9, 1, 15, 7), over=share(east=(9, 1, 13, 7), west=(9, 1, 13, 7), up=(9, 1, 15, 5), down=(9, 1, 15, 5))),
+        *(box((x, 3, 8.5), (x + 1.5, 6, 10.5), 'k', uv=(9, 2, 11, 5), over=share(north=(9, 2, 10.5, 5), south=(9, 2, 10.5, 5), up=(9, 2, 10.5, 4), down=(9, 2, 10.5, 4))) for x in (3.5, 11)),
+        box((4.5, 6, 7.5), (11.5, 7, 12.5), 'k', uv=(0, 8, 7, 9), over=share(east=(0, 8, 5, 9), west=(0, 8, 5, 9), up=(0, 8, 7, 12), down=(0, 8, 7, 12))),
+        box((5.5, 7, 7.5), (10.5, 12, 11.5), 'k', uv=(9, 1, 14, 6), over=share(north=(0, 0, 5, 5), east=(9, 1, 13, 6), west=(9, 1, 13, 6), up=(9, 1, 14, 5), down=(9, 1, 14, 5))),
+        *(box((x, 9, 8), (x + 1.5, 12, 11), 'k', uv=(8, 8, 11, 11), over=share(north=(8, 8, 9.5, 11), south=(8, 8, 9.5, 11), up=(8, 8, 9.5, 11), down=(8, 8, 9.5, 11))) for x in (4, 10.5)),
     ]
 
 
@@ -894,14 +879,19 @@ def m_wall_phone():
 
 @spec('family_photo', {'p': 'photo'}, 'photo')
 def m_family_photo():
-    return [box((3, 5, 15), (13, 13, 16), 'p', uv=(0, 0, 16, 16))]
+    return hung(3, 5, 10, 8)
+
+
+def hung(x0, y0, w, h):
+    """A picture on the wall, its pixels square. 0.4.846: its edges show its border; the whole picture had been pressed onto each of them."""
+    return [box((x0, y0, 15), (x0 + w, y0 + h, 16), 'p', over={
+        'north': ('p', (0, 0, w, h)), 'south': ('p', (0, 0, w, 1)), 'east': ('p', (0, 0, 1, h)), 'west': ('p', (0, 0, 1, h)), 'up': ('p', (0, 0, w, 1)), 'down': ('p', (0, h - 1, w, h))})]
 
 
 # The four snapshots: each picture's own size, its pixels square on the wall.
 for _name, _w, _h in (('photo_wedding', 8, 10), ('photo_beach', 12, 8), ('photo_school', 8, 10), ('photo_dog', 12, 8)):
     def _make(w=_w, h=_h):
-        x0, y0 = 8 - w // 2, 9 - h // 2
-        return [box((x0, y0, 15), (x0 + w, y0 + h, 16), 'p', uv=(0, 0, w, h))]
+        return hung(8 - w // 2, 9 - h // 2, w, h)
     MODEL_SPECS[_name] = (_make, {'p': _name}, _name)
 
 
@@ -910,17 +900,9 @@ for _name, _w, _h in (('photo_wedding', 8, 10), ('photo_beach', 12, 8), ('photo_
 # The owner: "duplicated pictures", "recycled cabinets", "floating, recycled clutter blocks". The boys' modular house has its
 # own things now: what a mother on her own with two boys has in a small house at the edge of a dirt lot.
 def tv_guide():
-    """The week's TV listings, folded back on the coffee table: a red masthead, grey columns of listings, a pen ring."""
-    img = canvas()
-    for y in range(16):
-        for x in range(16):
-            px(img, x, y, (228, 224, 212) if y > 3 else (186, 44, 40))
-    for y in range(5, 15, 2):
-        for x in range(2, 14):
-            if (x * 7 + y * 3) % 5:
-                px(img, x, y, (120, 118, 112))
-    for x, y in ((9, 7), (10, 7), (11, 8), (11, 9), (10, 10), (9, 10), (8, 9), (8, 8)):
-        px(img, x, y, (40, 60, 150))
+    """The week's TV listings, folded back on the coffee table: a red masthead, gray listings, a pen mark. 0.4.846: five pixels by four, as large as it lies there."""
+    img = canvas(color=(228, 224, 212, 255))
+    fill(img, 0, 0, 4, 0, (186, 44, 40)); fill(img, 1, 1, 3, 3, (176, 172, 162)); fill(img, 2, 2, 3, 2, (62, 84, 160))
     return img
 
 
@@ -1085,6 +1067,28 @@ def map_toys():
     return img
 
 
+def map_ball():
+    """0.4.846: the tetherball gone flat in the yard, sun-bleached yellow with its seams dark. Columns 0 to 8 are its top as it lies, rows 0 to 8;
+    below it what one sees from the side; at the right and at the foot the cord."""
+    img = canvas()
+    yellow, pale, seam, dirt = (206, 170, 82), (224, 195, 116), (146, 108, 56), (178, 142, 70)
+    for y in range(9):
+        for x in range(9):
+            px(img, x, y, pale if x + y < 7 and 1 < x < 6 else yellow)
+    for x, y in ((0, 4), (1, 4), (2, 3), (3, 3), (4, 3), (5, 4), (6, 4), (7, 5), (8, 5), (4, 0), (4, 1), (4, 2)):
+        px(img, x, y, seam)
+    for x, y in ((6, 6), (7, 6), (6, 7), (1, 6), (2, 7), (2, 6), (5, 5)):
+        px(img, x, y, dirt)
+    for x in range(9):
+        px(img, x, 9, yellow if x not in (2, 6) else seam)
+        px(img, x, 10, dirt if x not in (2, 6) else seam)
+        px(img, x, 11, mul(dirt, .78))
+    for n in range(11):
+        for x, y in ((12, n), (n, 13)):
+            px(img, x, y, (204, 194, 168) if n % 3 else (158, 146, 118))
+    return img
+
+
 def map_curtain():
     """A flowered bed sheet tacked over the window for a curtain, the tacks showing at its hem."""
     img = canvas()
@@ -1134,7 +1138,7 @@ def map_photo_boys():
 TEXTURES.update({'tv_guide': tv_guide, 'map_couch': map_couch, 'map_recliner': map_recliner, 'map_cabinet': map_cabinet,
                  'map_counter': map_counter, 'map_stove': map_stove, 'map_fridge_upper': lambda: map_fridge(True),
                  'map_fridge_lower': lambda: map_fridge(False), 'map_table': map_table, 'map_dresser': map_dresser,
-                 'map_dresser_mom': map_dresser_mom, 'map_lace': map_lace, 'map_toys': map_toys, 'map_curtain': map_curtain,
+                 'map_dresser_mom': map_dresser_mom, 'map_lace': map_lace, 'map_toys': map_toys, 'map_ball': map_ball, 'map_curtain': map_curtain,
                  'map_photo_father': map_photo_father, 'map_photo_boys': map_photo_boys})
 
 
@@ -1193,9 +1197,19 @@ def m_map_toys():
 
 for _name, _w, _h in (('map_photo_father', 12, 10), ('map_photo_boys', 10, 10)):
     def _make(w=_w, h=_h):
-        x0, y0 = 8 - w // 2, 9 - h // 2
-        return [box((x0, y0, 15), (x0 + w, y0 + h, 16), 'p', uv=(0, 0, w, h))]
+        return hung(8 - w // 2, 9 - h // 2, w, h)
     MODEL_SPECS[_name] = (_make, {'p': _name}, _name)
+
+
+@spec('map_ball', {'b': 'map_ball'}, 'map_ball')
+def m_map_ball():
+    """Slumped on the ground at the pole's foot, one side of it still a little round; its cord goes over the ground to the pole, toward -z."""
+    def slab(x0, z0, x1, z1, y0, y1):
+        top = (x0 - 3.5, z0 - 3.5, x1 - 3.5, z1 - 3.5)
+        side = {d: ('b', (a - 3.5, 9, e - 3.5, 9 + y1 - y0)) for d, a, e in (('north', x0, x1), ('south', x0, x1), ('east', z0, z1), ('west', z0, z1))}
+        return box((x0, y0, z0), (x1, y1, z1), 'b', faces=(), over={'up': ('b', top), **side})
+    return [slab(3.5, 5.5, 12.5, 10.5, 0, 1), slab(5.5, 3.5, 10.5, 12.5, 0, 1), slab(4.5, 4.5, 11.5, 11.5, 0, 2), slab(5.5, 8.5, 11.5, 11.5, 2, 3),
+            box((7.5, 0, -7), (8.5, .5, 4), 'b', faces=(), over={'up': ('b', (12, 0, 13, 11)), 'east': ('b', (0, 13, 11, 13.5)), 'west': ('b', (11, 13, 0, 13.5))})]
 
 
 KINDS = list(MODEL_SPECS)

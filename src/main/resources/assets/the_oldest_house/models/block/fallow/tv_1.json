@@ -247,13 +247,7 @@
       ],
       "faces": {
         "north": {
-          "texture": "#f",
-          "uv": [
-            2,
-            3,
-            10,
-            12
-          ]
+          "texture": "#f"
         }
       },
       "neoforge_data": {

@@ -270,15 +270,15 @@
         },
         "north": {
           "texture": "#c",
-          "neoforge_data": {
-            "ambient_occlusion": false
-          },
           "uv": [
             0,
             0.02,
             16,
             0
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         }
       }
     }

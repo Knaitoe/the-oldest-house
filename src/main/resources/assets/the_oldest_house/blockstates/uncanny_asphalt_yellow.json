@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/ground_marks/line_yellow_0"
+      },
+      {
+        "model": "the_oldest_house:block/ground_marks/line_yellow_0",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/ground_marks/line_yellow_1"
+      },
+      {
+        "model": "the_oldest_house:block/ground_marks/line_yellow_1",
+        "y": 180
+      }
+    ]
+  }
+}

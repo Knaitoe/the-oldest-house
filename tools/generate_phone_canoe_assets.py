@@ -1,18 +1,12 @@
 #!/usr/bin/env python3
-"""A native pixel phone and three original mono lake recordings; no licensed footage or audio."""
+"""Three original mono lake recordings and the lake phone's name; no licensed footage or audio.
+
+0.4.846: the phone itself is drawn by tools/draw_first_items.py, at sixteen pixels."""
 import json
 import numpy as np
-from PIL import Image, ImageDraw
 from generate_indian_lake_assets import ASSETS, ogg
 
 def main():
-    icon=Image.new('RGBA',(32,32),(0,0,0,0));d=ImageDraw.Draw(icon)
-    d.rounded_rectangle((8,2,24,30),radius=3,fill=(27,31,33,255),outline=(112,117,109,255))
-    d.rectangle((10,6,22,24),fill=(14,24,34,255));d.line((11,17,21,17),fill=(57,75,82,255))
-    d.polygon([(15,17),(16,12),(18,17)],fill=(94,97,86,255));d.point((13,9),fill=(195,198,181,255))
-    d.ellipse((19,7,21,9),fill=(164,54,47,255));d.line((14,4,18,4),fill=(115,118,109,255))
-    d.rectangle((15,27,17,28),fill=(82,85,79,255));icon.save(ASSETS/'textures/item/lake_phone.png')
-    (ASSETS/'models/item/lake_phone.json').write_text(json.dumps({'parent':'minecraft:item/generated','textures':{'layer0':'the_oldest_house:item/lake_phone'}},indent=2)+'\n')
     rate=24000;rng=np.random.default_rng(415)
     t=np.arange(3*rate)/rate
     waves=np.convolve(rng.normal(0,.25,len(t)),np.ones(37)/37,mode='same')*(.6+.35*np.sin(t*3.2)**2)
@@ -32,6 +26,6 @@ def main():
     path.write_text(json.dumps(sounds,indent=2)+'\n')
     path=ASSETS/'lang/en_us.json';lang=json.loads(path.read_text());lang.update({'item.the_oldest_house.lake_phone':'Lake phone','subtitles.the_oldest_house.canoe_door':'Water against a wooden hull','subtitles.the_oldest_house.phone_water':'Something falls into the water','subtitles.the_oldest_house.phone_record':'Recording begins'})
     path.write_text(json.dumps(lang,indent=2)+'\n')
-    print('Generated the native phone icon and three original mono recordings.')
+    print('Generated three original mono recordings.')
 
 if __name__=='__main__':main()

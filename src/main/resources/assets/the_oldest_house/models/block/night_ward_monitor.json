@@ -1,9 +1,7 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "enamel": "the_oldest_house:block/night_ward/enamel",
-    "monitor": "the_oldest_house:block/night_ward/monitor",
-    "steel": "the_oldest_house:block/night_ward/steel",
+    "s": "the_oldest_house:block/night_ward/monitor",
     "particle": "the_oldest_house:block/night_ward/enamel"
   },
   "elements": [
@@ -20,22 +18,49 @@
       ],
       "faces": {
         "north": {
-          "texture": "#steel"
+          "uv": [
+            15.5,
+            0.0,
+            16.0,
+            3.0
+          ],
+          "texture": "#s"
         },
         "south": {
-          "texture": "#steel"
+          "uv": [
+            15.5,
+            0.0,
+            16.0,
+            3.0
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#steel"
+          "uv": [
+            15.5,
+            0.0,
+            16.0,
+            3.0
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#steel"
-        },
-        "up": {
-          "texture": "#steel"
+          "uv": [
+            15.5,
+            0.0,
+            16.0,
+            3.0
+          ],
+          "texture": "#s"
         },
         "down": {
-          "texture": "#steel"
+          "uv": [
+            15.5,
+            3.0,
+            16.0,
+            3.5
+          ],
+          "texture": "#s"
         }
       }
     },
@@ -52,22 +77,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#steel"
+          "uv": [
+            14.0,
+            4.0,
+            15.0,
+            5.0
+          ],
+          "texture": "#s"
         },
         "south": {
-          "texture": "#steel"
+          "uv": [
+            14.0,
+            4.0,
+            15.0,
+            5.0
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#steel"
+          "uv": [
+            14.0,
+            4.0,
+            15.0,
+            5.0
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#steel"
+          "uv": [
+            14.0,
+            4.0,
+            15.0,
+            5.0
+          ],
+          "texture": "#s"
         },
         "up": {
-          "texture": "#steel"
+          "uv": [
+            8.0,
+            5.0,
+            9.0,
+            6.0
+          ],
+          "texture": "#s"
         },
         "down": {
-          "texture": "#steel"
+          "uv": [
+            14.0,
+            4.0,
+            15.0,
+            5.0
+          ],
+          "texture": "#s"
         }
       }
     },
@@ -84,22 +145,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#monitor"
+          "uv": [
+            0.0,
+            0.0,
+            5.0,
+            4.0
+          ],
+          "texture": "#s"
         },
         "south": {
-          "texture": "#enamel"
+          "uv": [
+            5.0,
+            0.0,
+            10.0,
+            4.0
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#enamel"
+          "uv": [
+            0.0,
+            4.0,
+            2.0,
+            8.0
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#enamel"
+          "uv": [
+            0.0,
+            4.0,
+            2.0,
+            8.0
+          ],
+          "texture": "#s"
         },
         "up": {
-          "texture": "#enamel"
+          "uv": [
+            10.0,
+            0.0,
+            15.0,
+            2.0
+          ],
+          "texture": "#s"
         },
         "down": {
-          "texture": "#enamel"
+          "uv": [
+            10.0,
+            2.0,
+            15.0,
+            4.0
+          ],
+          "texture": "#s"
         }
       }
     }

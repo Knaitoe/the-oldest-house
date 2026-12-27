@@ -2388,9 +2388,9 @@ def thing_models():
         # pole: three bands, each its own strip of the pleated cloth (the hem at the foot), closed over the top.
         sides = ('north', 'south', 'east', 'west')
         shade_els = []
-        for y0, y1, a, b, rows in ((17, 20, 3.5, 12.5, (10, 16)), (20, 22.5, 4, 12, (5, 10)), (22.5, 24.5, 4.5, 11.5, (0, 5))):
+        for y0, y1, a, b, rows in ((17, 20, 3.5, 12.5, (13, 16)), (20, 22.5, 4, 12, (10.5, 13)), (22.5, 24.5, 4.5, 11.5, (8.5, 10.5))):
             faces = {k: 's' for k in sides}
-            uv = {k: [0, rows[0], 16, rows[1]] for k in sides}
+            uv = {k: [a, rows[0], b, rows[1]] for k in sides}
             if y0 == 17:
                 faces['down'] = 's'; uv['down'] = [a, a, b, b]
             if y1 == 24.5:

@@ -441,8 +441,11 @@ def wheel(wide):
     parts = []; half = round(RADIUS * math.tan(math.pi / 8), 3)
     for i, (dims, angle) in enumerate((((RADIUS, half), 0), ((half, RADIUS), 0), ((RADIUS, half), 45), ((RADIUS, half), -45))):
         w = wide / 2 - i * SLIP
+        # 0.4.846: a patch of the rubber as large as each face; a patch of twelve pixels by twelve had been pressed onto all of them, two and three to one.
+        x, y, z = (round(2 + 2 * v, 3) for v in (*dims, w))
+        uv = {'north': [2, 2, x, y], 'south': [2, 2, x, y], 'east': [2, 2, z, y], 'west': [2, 2, z, y], 'up': [2, 2, x, z], 'down': [2, 2, x, z]}
         parts.append(element([round(8 - dims[0], 3), round(8 - dims[1], 3), round(8 - w, 3)], [round(8 + dims[0], 3), round(8 + dims[1], 3), round(8 + w, 3)],
-                             {'all': 'tyre'}, {f: [2, 2, 14, 14] for f in FACES}, {'angle': angle, 'axis': 'z', 'origin': [8, 8, 8]} if angle else None))
+                             {'all': 'tyre'}, uv, {'angle': angle, 'axis': 'z', 'origin': [8, 8, 8]} if angle else None))
     w = wide / 2 + .2
     parts.append(element([4, 4, round(8 - w, 3)], [12, 12, round(8 + w, 3)], {'north': 'hubcap', 'south': 'hubcap'}, {'north': [4, 4, 12, 12], 'south': [4, 4, 12, 12]}))
     return parts

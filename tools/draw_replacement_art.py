@@ -65,20 +65,36 @@ def asphalt():
     return im
 
 
-def siding(base, seed, stained=False):
+def siding(base, seed, stained=0):
+    # 0.4.846 (docs/LAST_DRAWINGS_0_4_846.md): the open house's walls are the same boards, and its stains are further looks of them: something has soaked in, or run
+    # down from a lap, or been splashed, or grown there. The one picture had had two drips and twenty-six brown specks, the same ones in every block.
     im = new(base=base, seed=seed, spread=3)
     for y in range(3, 16, 4):
         for x in range(16):
             dot(im, x, y, shade(base, -24)[:3]); dot(im, x, y - 1, shade(base, 10)[:3])
-    if stained:
+    if stained == 1:
+        # It has spread along the boards, and stands darkest under each lap.
         rnd = random.Random(seed + 1)
-        for _ in range(26):
-            x, y = rnd.randrange(16), rnd.randrange(16)
-            dot(im, x, y, rnd.choice(['#5a4a2e', '#4a3e2a', '#6a5a3a']))
-        for y in range(9, 16):
-            dot(im, 5, y, '#4a3e2a')
-            if y > 11:
-                dot(im, 11, y, '#5a4a2e')
+        for y0, x0, x1 in ((4, 2, 14), (8, 5, 13)):
+            for y in range(y0, y0 + 4):
+                for x in range(max(1, x0 + rnd.randint(-1, 1)), min(15, x1 + rnd.randint(-1, 2))):
+                    looks.tint(im, x, y, '#5f4f33', (.42, .34, .26, .3)[y - y0] * (1 if x0 < x < x1 - 1 else .55))
+    elif stained == 2:
+        for x, y0, n in ((6, 2, 11), (7, 3, 6), (5, 4, 3)):
+            for k in range(n):
+                looks.tint(im, x, y0 + k, '#54452b', (.7 if x == 6 else .45) * (1 - k / (n + 1)))
+    elif stained == 3:
+        for x, y0, n in ((11, 5, 8), (12, 5, 5), (9, 1, 4)):
+            for k in range(n):
+                looks.tint(im, x, y0 + k, '#54452b', .6 * (1 - k / (n + 1)))
+    elif stained == 4:
+        im = looks.spot(looks.spot(im, (4, 11), 2.6, seed + 4, '#54452b', .55), (11, 5), 1.9, seed + 5, '#54452b', .45)
+    elif stained == 5:
+        rnd = random.Random(seed + 6)
+        for x in range(2, 13):
+            for y, much in ((8, .5), (9, .3), (10, .15)):
+                if rnd.random() < .75 - (y - 8) * .2:
+                    looks.tint(im, x, y, '#4d4a38', much)
     return im
 
 
@@ -92,7 +108,7 @@ def carpet():
 
 def materials():
     return {'asphalt': asphalt(), 'siding_a': siding('#9aa8b0', 221), 'siding_b': siding('#c8bc98', 222), 'siding_c': siding('#8c9a7c', 223),
-            'siding_stained': siding('#a89e88', 224, True), 'carpet_stained': carpet()}
+            'siding_stained': siding('#a89e88', 224), 'carpet_stained': carpet()}
 
 
 # ------------------------------------------------------------------------------------------------ fittings
@@ -366,6 +382,7 @@ def main():
     images, data = textures(), files()
     # 0.4.840 (docs/TILES_0_4_840.md): what is lighter or darker in these stands at another place in each square: they are laid in all four turns.
     looks.turned(data, 'replacement_asphalt')
+    looks.looks(images, data, 'replacement_siding_stained', 'block/replacement/siding_stained', 7, [(siding('#a89e88', 224, v), 1) for v in (1, 2, 3, 4, 5)], mirrored=True)
     models = fitting_models()
     for kind in KINDS:
         for stage in range(STAGES.get(kind, 1)):

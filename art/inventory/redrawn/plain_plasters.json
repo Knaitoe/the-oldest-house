@@ -1,0 +1,14 @@
+{
+ "authorization": "Owner, 23 December 2026: \"when you come across textures like this, where the quality is out of whack with the rest of the mod/minecraft, please revise them.\"",
+ "repainted": [
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/cottage/whitewash.png",
+   "review_04100_sha256": "69c62de4a65a6ab1cb5d14af51561788589f29b8e6790e30a9f9f2779987c735",
+   "sha256": "87d81ca85cb92af609b7575d44c3c9f0052dd77c6d9b6e58c7f8ada3a5144aeb",
+   "size": [
+    16,
+    16
+   ]
+  }
+ ]
+}

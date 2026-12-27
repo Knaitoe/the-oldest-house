@@ -35,13 +35,7 @@ def textures():
         if era==2:d.rectangle((20,26,22,28),fill=(104,99,77,255))
         if era==3:d.line((20,23,27,23),fill=(182,154,131,255))
         skin.save(folder/('lake_boy.png' if era==4 else f'lake_congregant_{era}.png'))
-    icon=Image.new('RGBA',(32,32),(0,0,0,0));d=ImageDraw.Draw(icon)
-    d.polygon([(3,24),(6,17),(11,14),(13,17),(12,24),(8,29)],fill=(151,113,85,255))
-    d.polygon([(29,24),(26,17),(21,14),(19,17),(20,24),(24,29)],fill=(151,113,85,255))
-    d.line((9,17,12,20),fill=(205,166,122,255),width=2);d.line((23,17,20,20),fill=(205,166,122,255),width=2)
-    d.polygon([(12,12),(16,10),(20,12),(19,24),(13,24)],fill=(82,74,71,255))
-    icon.save(ASSETS/'textures/item/shallows_burden.png')
-    (ASSETS/'models/item/shallows_burden.json').write_text(json.dumps({'parent':'minecraft:item/generated','textures':{'layer0':'the_oldest_house:item/shallows_burden'}},indent=2)+'\n')
+    # 0.4.846: the burden in both hands is drawn by tools/draw_first_items.py, at sixteen pixels.
 
 
 def audio():

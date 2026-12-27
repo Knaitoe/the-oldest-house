@@ -340,30 +340,30 @@
           ]
         },
         "south": {
-          "texture": "#barn",
+          "texture": "#barn_front",
           "uv": [
-            3,
-            6,
-            13,
-            10
+            0.5,
+            0.5,
+            5.5,
+            2.5
           ]
         },
         "east": {
-          "texture": "#barn",
+          "texture": "#barn_front",
           "uv": [
+            6.5,
+            0.5,
             9,
-            6,
-            14,
-            10
+            2.5
           ]
         },
         "west": {
-          "texture": "#barn",
+          "texture": "#barn_front",
           "uv": [
-            2,
-            6,
-            7,
-            10
+            6.5,
+            0.5,
+            9,
+            2.5
           ]
         }
       },
@@ -386,55 +386,55 @@
         "up": {
           "texture": "#barn",
           "uv": [
-            9,
             2,
-            11,
+            2,
+            4,
             5.8
           ]
         },
         "down": {
           "texture": "#barn",
           "uv": [
+            2,
             9,
-            9,
-            11,
+            4,
             12.8
           ]
         },
         "north": {
           "texture": "#barn",
           "uv": [
+            12,
             9,
-            9,
-            11,
+            14,
             14.5
           ]
         },
         "south": {
-          "texture": "#barn",
+          "texture": "#barn_front",
           "uv": [
-            9,
-            9,
-            11,
-            14.5
+            0,
+            2.25,
+            1,
+            5
           ]
         },
         "east": {
-          "texture": "#barn",
+          "texture": "#barn_front",
           "uv": [
-            9,
-            9,
-            12.8,
-            14.5
+            6.8,
+            2.25,
+            8.7,
+            5
           ]
         },
         "west": {
-          "texture": "#barn",
+          "texture": "#barn_front",
           "uv": [
-            9,
-            9,
-            12.8,
-            14.5
+            6.8,
+            2.25,
+            8.7,
+            5
           ]
         }
       },
@@ -457,55 +457,55 @@
         "up": {
           "texture": "#barn",
           "uv": [
-            9,
+            12,
             2,
-            11,
+            14,
             5.8
           ]
         },
         "down": {
           "texture": "#barn",
           "uv": [
+            12,
             9,
-            9,
-            11,
+            14,
             12.8
           ]
         },
         "north": {
           "texture": "#barn",
           "uv": [
+            2,
             9,
-            9,
-            11,
+            4,
             14.5
           ]
         },
         "south": {
-          "texture": "#barn",
+          "texture": "#barn_front",
           "uv": [
-            9,
-            9,
-            11,
-            14.5
+            5,
+            2.25,
+            6,
+            5
           ]
         },
         "east": {
-          "texture": "#barn",
+          "texture": "#barn_front",
           "uv": [
-            9,
-            9,
-            12.8,
-            14.5
+            6.8,
+            2.25,
+            8.7,
+            5
           ]
         },
         "west": {
-          "texture": "#barn",
+          "texture": "#barn_front",
           "uv": [
-            9,
-            9,
-            12.8,
-            14.5
+            6.8,
+            2.25,
+            8.7,
+            5
           ]
         }
       },
@@ -555,28 +555,28 @@
         "south": {
           "texture": "#barn_front",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            1,
+            1,
+            5,
+            7
           ]
         },
         "east": {
-          "texture": "#barn",
+          "texture": "#barn_front",
           "uv": [
-            9,
-            4,
-            13.6,
-            16
+            10.1,
+            1,
+            12.4,
+            7
           ]
         },
         "west": {
-          "texture": "#barn",
+          "texture": "#barn_front",
           "uv": [
-            2,
-            4,
-            6.6,
-            16
+            10.1,
+            1,
+            12.4,
+            7
           ]
         }
       },

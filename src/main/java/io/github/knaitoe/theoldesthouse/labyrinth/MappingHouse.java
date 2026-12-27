@@ -133,7 +133,7 @@ public final class MappingHouse {
         set(l, b, -15, 2, -20, Blocks.LIGHTNING_ROD);
         // The old tetherball pole out back, its ball gone flat at its foot.
         for (int y = 0; y <= 3; y++) set(l, b, POLE.getX(), y, POLE.getZ(), Blocks.IRON_BARS);
-        set(l, b, POLE.getX(), 4, POLE.getZ(), Blocks.LIGHTNING_ROD);set(l, b, POLE.getX() + 1, 0, POLE.getZ(), Blocks.BROWN_CARPET);
+        set(l, b, POLE.getX(), 4, POLE.getZ(), Blocks.LIGHTNING_ROD);set(l, b, POLE.getX() + 1, 0, POLE.getZ(), TractHouseBlock.of(TractHouseBlock.Kind.MAP_BALL, Direction.WEST));
 
         // ---- the neighbour's dog run: chain-link, a doghouse, a gate onto this lot
         for (int z = -21; z <= -7; z++) for (int x : new int[]{13, 19}) for (int y = 0; y <= 1; y++) set(l, b, x, y, z, Blocks.IRON_BARS);

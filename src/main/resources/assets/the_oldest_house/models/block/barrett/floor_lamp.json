@@ -49,6 +49,41 @@
    ],
    "to": [
     8.5,
+    16,
+    8.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#c"
+    },
+    "south": {
+     "texture": "#c"
+    },
+    "east": {
+     "texture": "#c"
+    },
+    "west": {
+     "texture": "#c"
+    },
+    "down": {
+     "texture": "#c",
+     "uv": [
+      7.5,
+      7.5,
+      8.5,
+      8.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.5,
+    16,
+    7.5
+   ],
+   "to": [
+    8.5,
     24,
     8.5
    ],
@@ -57,7 +92,7 @@
      "texture": "#c",
      "uv": [
       7.5,
-      0,
+      8,
       8.5,
       16
      ]
@@ -66,7 +101,7 @@
      "texture": "#c",
      "uv": [
       7.5,
-      0,
+      8,
       8.5,
       16
      ]
@@ -75,7 +110,7 @@
      "texture": "#c",
      "uv": [
       7.5,
-      0,
+      8,
       8.5,
       16
      ]
@@ -84,21 +119,12 @@
      "texture": "#c",
      "uv": [
       7.5,
-      0,
+      8,
       8.5,
       16
      ]
     },
     "up": {
-     "texture": "#c",
-     "uv": [
-      7.5,
-      7.5,
-      8.5,
-      8.5
-     ]
-    },
-    "down": {
      "texture": "#c",
      "uv": [
       7.5,
@@ -128,7 +154,11 @@
       2,
       12,
       8
-     ]
+     ],
+     "neoforge_data": {
+      "block_light": 12,
+      "sky_light": 0
+     }
     },
     "south": {
      "texture": "#l",
@@ -137,7 +167,11 @@
       2,
       12,
       8
-     ]
+     ],
+     "neoforge_data": {
+      "block_light": 12,
+      "sky_light": 0
+     }
     },
     "east": {
      "texture": "#l",
@@ -146,7 +180,11 @@
       2,
       12,
       8
-     ]
+     ],
+     "neoforge_data": {
+      "block_light": 12,
+      "sky_light": 0
+     }
     },
     "west": {
      "texture": "#l",
@@ -155,7 +193,11 @@
       2,
       12,
       8
-     ]
+     ],
+     "neoforge_data": {
+      "block_light": 12,
+      "sky_light": 0
+     }
     },
     "down": {
      "texture": "#l",
@@ -164,7 +206,11 @@
       4,
       12,
       12
-     ]
+     ],
+     "neoforge_data": {
+      "block_light": 12,
+      "sky_light": 0
+     }
     }
    }
   }

@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/site_siding"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/site_siding",
+        "weight": 9
+      },
+      {
+        "model": "the_oldest_house:block/site_siding_1"
+      },
+      {
+        "model": "the_oldest_house:block/site_siding_2"
+      },
+      {
+        "model": "the_oldest_house:block/site_siding_3"
+      }
+    ]
   }
 }

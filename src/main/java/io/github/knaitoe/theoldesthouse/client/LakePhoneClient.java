@@ -151,11 +151,11 @@ public final class LakePhoneClient {
         Vector3f arm=new Vector3f(i*(.56F-.4F*arc),-.52F-.6F*e+.2F*Mth.sin(root*Mth.PI*2),-.72F-.2F*Mth.sin(swing*Mth.PI));
         Quaternionf from=Axis.YP.rotationDegrees(i*(45-20*Mth.sin(swing*swing*Mth.PI))).mul(Axis.ZP.rotationDegrees(i*arc*-20)).mul(Axis.XP.rotationDegrees(arc*-80)).mul(Axis.YP.rotationDegrees(i*-45));
         // At the eye the item model's own first-person turn is undone, so the screen faces the reader, and the phone goes over on its
-        // side (the sprite draws it leaning 20 degrees; 70 more lays it level). The phone's middle, not the item square's, comes to the
-        // middle of the view: 0.3 out, a little high on the way, twice the size.
+        // side (0.4.846: the sprite draws it upright, in the middle of the item's square; it had leaned by 20 degrees). Its middle comes to
+        // the middle of the view: 0.3 out, a little high on the way, twice the size.
         var probe=new PoseStack();mc.getItemRenderer().getModel(stack,player.level(),player,0).applyTransform(context,probe,!right);var shown=probe.last().pose();
-        Quaternionf model=shown.getUnnormalizedRotation(new Quaternionf());Vector3f middle=shown.transformPosition(new Vector3f(-.03F,.015F,0));
-        Quaternionf turn=new Quaternionf(from).slerp(Axis.ZP.rotationDegrees(70).mul(new Quaternionf(model).conjugate()),m);
+        Quaternionf model=shown.getUnnormalizedRotation(new Quaternionf());Vector3f middle=shown.transformPosition(new Vector3f());
+        Quaternionf turn=new Quaternionf(from).slerp(Axis.ZP.rotationDegrees(90).mul(new Quaternionf(model).conjugate()),m);
         float grow=1+m;Vector3f at=new Vector3f(middle).rotate(from).add(arm).lerp(new Vector3f(0,0,-.3F),m).add(0,Mth.sin(m*Mth.PI)*.05F,0).sub(new Vector3f(middle).mul(grow).rotate(turn));
         var pose=event.getPoseStack();pose.pushPose();pose.translate(at.x,at.y,at.z);pose.mulPose(turn);pose.scale(grow,grow,grow);
         MultiBufferSource buffers=alpha>=1?event.getMultiBufferSource():type->new Faded(event.getMultiBufferSource().getBuffer(type),alpha);

@@ -18,6 +18,7 @@ import math
 import random
 import flicker
 import looks
+from redrawn import art, in_slot
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -136,37 +137,47 @@ def centre(im, y, s, font, colour, shadow=None, width=None):
 
 
 # ------------------------------------------------------------------------------------------------ materials
-def clapboard(base, seed, peel, wood='#8f8778'):
-    # Lapped boards, four to a block, each lit on its face and shadowed under the lap of the one above; the paint chalked and
-    # sun-faded, worn through to the grey wood in places along the laps and at the ends of the boards.
+def clapboard(base, seed, worn=(), wood='#8f8778'):
+    # Lapped boards, four to a block, each lit on its face and shadowed under the lap of the one above; the paint chalked and sun-faded.
+    # 0.4.846 (docs/LAST_DRAWINGS_0_4_846.md): where it has come off down to the gray wood is told by `worn`, a row, a first pixel and a length at a
+    # time, and only the further looks have any. The one picture had carried every flake and four nail heads, the same ones in every block.
     im = new(base, seed, 3)
     rnd = random.Random(seed + 1)
     for b in range(4):
         y0 = b * 4
         for x in range(16):
             dot(im, x, y0, shade(base, -34)); dot(im, x, y0 + 1, shade(base, 10)); dot(im, x, y0 + 3, shade(base, -8))
-    for _ in range(peel):
-        x, y = rnd.randrange(16), rnd.choice((1, 2, 5, 6, 9, 10, 13, 14))
-        n = rnd.randint(1, 3)
+    for y, x, n in worn:
+        assert y % 4 and 0 < x and x + n < 16, ('a flake lies on a lap or runs out of its picture', y, x, n)
         for i in range(n):
             dot(im, x + i, y, shade(wood, rnd.randint(-6, 6)))
         dot(im, x - 1, y, shade(base, 14))
-    # a nail head in the middle of each board's run
-    for b in range(4):
-        dot(im, (b * 7 + 3) % 16, b * 4 + 2, shade(base, -46))
     return im
 
 
-def siding():
-    return clapboard('#d8cfb5', 72001, 9)
+WORN = {1: ((5, 4, 3), (6, 5, 4)), 2: ((13, 8, 4), (14, 10, 3), (1, 3, 2)), 3: ((9, 8, 2), (10, 8, 5), (11, 11, 3)), 4: ((2, 6, 3), (13, 2, 1), (14, 2, 4))}
 
 
-def farm_siding():
-    im = clapboard('#c9c6bb', 72002, 18, '#7f7a70')
-    rnd = random.Random(72003)
-    for _ in range(5):  # weather streaks down from the laps
-        x = rnd.randrange(16); y = rnd.choice((2, 6, 10))
-        for k in range(rnd.randint(1, 3)):
+def siding(look=0):
+    # The store's boards. In further looks the paint has flaked, or one of the boards ends, a nail in either end.
+    im = clapboard('#d8cfb5', 72001, WORN.get(look, ()))
+    if look == 5:
+        for y in (9, 10, 11):
+            dot(im, 6, y, '#8f8670')
+        for x in (4, 8):
+            dot(im, x, 10, '#9c937c')
+    return im
+
+
+# The farmhouse has not been painted for longer: more of it is off, and rain has run down from the laps.
+FARM_WORN = {1: ((1, 2, 4), (2, 3, 5), (6, 9, 5), (5, 12, 2)), 2: ((9, 1, 3), (10, 2, 5), (11, 5, 3), (14, 11, 3)), 3: ((13, 5, 6), (14, 8, 4), (15, 10, 3), (2, 11, 3)),
+             4: ((5, 2, 2), (6, 2, 5), (7, 4, 5), (10, 12, 3), (9, 10, 4)), 5: ((1, 10, 4), (2, 12, 3), (13, 1, 2), (14, 1, 5))}
+
+
+def farm_siding(look=0):
+    im = clapboard('#c9c6bb', 72002, FARM_WORN.get(look, ()), '#7f7a70')
+    for x, y, n in {2: ((13, 1, 3), (6, 13, 2)), 4: ((12, 1, 3),), 5: ((4, 5, 3), (10, 9, 2))}.get(look, ()):
+        for k in range(n):
             darken(im, x, y + k, -10)
     return im
 
@@ -191,8 +202,9 @@ def plinth():
     return im
 
 
-def lino():
-    # Linoleum tiles, eight pixels square, two tones laid checkerwise, a path worn paler across them, wax gone dull in the grooves.
+def lino(look=0):
+    # Linoleum tiles, eight pixels square, two tones laid checkerwise, worn paler here and there, wax gone dull in the grooves. In further looks
+    # somebody's heel has left a black mark; the one picture had had four of them (0.4.846).
     im = new(None)
     rnd = random.Random(72020)
     for y in range(16):
@@ -205,23 +217,22 @@ def lino():
     for _ in range(18):
         x, y = rnd.randrange(16), rnd.randrange(16)
         p = im.getpixel((x, y)); im.putpixel((x, y), shade(p, 9))
-    for _ in range(4):  # black heel marks
-        x, y = rnd.randrange(15), rnd.randrange(16)
-        dot(im, x, y, '#4d4a40'); dot(im, x + 1, y, '#5b5848')
+    for x, y, much in {1: ((3, 12, .5), (4, 11, .8), (5, 11, .7), (6, 10, .4)), 2: ((10, 3, .6), (11, 3, .8), (12, 4, .4)), 3: ((11, 12, .4), (12, 13, .8), (13, 13, .5)),
+                       4: ((3, 5, .7), (4, 4, .5), (12, 10, .4), (13, 10, .6))}.get(look, ()):
+        looks.tint(im, x, y, '#4d4a40', much)
     return im
 
 
-def ceiling():
-    # Painted beadboard: narrow tongue-and-groove boards with a bead along each, a water ring in one corner.
+def ceiling(look=0):
+    # Painted beadboard: narrow tongue-and-groove boards with a bead along each. In further looks water has come through and dried (0.4.846: it had in every block).
     im = new('#d6d0bd', 72030, 2)
     for x in range(0, 16, 4):
         for y in range(16):
             dot(im, x, y, '#b0aa98'); dot(im, x + 1, y, '#e1dccb')
-    rnd = random.Random(72031)
-    for a in range(0, 360, 20):
-        x, y = round(11 + 3 * math.cos(math.radians(a))), round(11 + 2.5 * math.sin(math.radians(a)))
-        darken(im, x, y, -12)
-    speckle(im, rnd, 4, ['#c6c0ac'])
+    if look == 1:
+        im = looks.spot(im, (8, 8), 5, 72032, '#b09c72', .4, rim=True)
+    elif look == 2:
+        im = looks.spot(im, (6, 9), 3, 72033, '#b09c72', .35)
     return im
 
 
@@ -230,6 +241,28 @@ def roof():
     im = new('#4b4741', 72040, 4)
     rnd = random.Random(72041)
     speckle(im, rnd, 46, ['#8a847a', '#a39d91', '#6e6960', '#5c5750'])
+    return im
+
+
+def roof_edge():
+    # The rim of that roof, seen from the forecourt: a pale metal coping bent over the top of the corrugated wall, and the wall's own ridges below it
+    # (0.4.846: tar and gravel had shown on the sides as well).
+    im = metal()
+    rnd = random.Random(72042)
+    for x in range(16):
+        for y, c in enumerate(('#d2d5d2', '#bfc3c0', '#b2b6b3', '#8b908e', '#747977')):
+            im.putpixel((x, y), shade(c, rnd.randint(-2, 2)))
+    return im
+
+
+def roof_under():
+    # What the garage looks up at: the steel deck that carries the roof. Its ribs are the same from either end, so a block may lie turned half round.
+    im = new(None)
+    rnd = random.Random(72043)
+    rib = [-20, -7, 0, 6, 6, 0, -7, -20]
+    for y in range(16):
+        for x in range(16):
+            im.putpixel((x, y), shade('#8f9493', rib[x % 8] + rnd.randint(-2, 2)))
     return im
 
 
@@ -292,9 +325,9 @@ def gravel():
     return gravel_tex(72075, '#a29c91', ['#c2bcb1', '#b0aa9f', '#7f7a71', '#d0cbc1'])
 
 
-def metal():
-    # Corrugated iron, galvanized long ago: ridges four pixels apart catching the light on one flank, rivet heads along a purlin,
-    # rust run down from each rivet.
+def metal(look=0):
+    # Corrugated iron, galvanized long ago: ridges four pixels apart catching the light on one flank, rivet heads along a purlin. In further looks rust has
+    # run down from one of the rivets, or taken hold where two sheets lap (0.4.846: it had run from both, in every block).
     im = new(None)
     rnd = random.Random(72080)
     flank = [12, 4, -6, -14]
@@ -302,12 +335,14 @@ def metal():
         for x in range(16):
             im.putpixel((x, y), shade('#a6abab', flank[x % 4] + rnd.randint(-3, 3)))
     for x in (2, 10):
-        dot(im, x, 5, '#5f625f'); dot(im, x, 4, '#c9cdcb')
-        for k in range(rnd.randint(3, 8)):
-            dot(im, x, 6 + k, mix(im.getpixel((x, 6 + k)), '#8a5a34', .55 - k * .05))
-    for _ in range(6):
-        x, y = rnd.randrange(16), rnd.randrange(16)
-        dot(im, x, y, mix(im.getpixel((x, y)), '#7d5232', .35))
+        dot(im, x, 5, '#7c807d'); dot(im, x, 4, '#c0c4c2')
+    for x, n in {1: ((2, 7),), 2: ((10, 9), (11, 3)), 3: ((10, 4),)}.get(look, ()):
+        for k in range(n):
+            looks.tint(im, x, 6 + k, '#8a5a34', .6 - k * .05)
+    if look == 3:
+        for x, y0, n, much in ((4, 11, 4, .35), (5, 9, 6, .6), (6, 12, 3, .4), (7, 13, 2, .25)):
+            for k in range(n):
+                looks.tint(im, x, y0 + k, '#7d5232', much)
     return im
 
 
@@ -326,32 +361,34 @@ def garage_floor(look=0):
     return im
 
 
-def trailer():
-    # Ribbed aluminium siding run sideways: a rib every four pixels, lit on its top and shadowed below, chalky paint, a band of the
-    # trailer's trim across its middle, and road dirt splashed up from the bottom.
+def trailer(look=0, band=False):
+    # Ribbed aluminium siding run sideways: a rib every four pixels, lit on its top and shadowed below, chalky paint. In further looks a rivet has wept rust,
+    # or something has scraped along it. 0.4.846: the trim is a band across the trailer's middle only, a material of its own; in the one picture it had gone
+    # around the trailer once for every block of its height, and so had the dirt splashed up from the road.
     im = new('#d9d6cb', 72100, 2)
-    rnd = random.Random(72101)
     for y in range(16):
         for x in range(16):
             k = {0: 10, 1: 0, 2: -4, 3: -12}[y % 4]
             p = im.getpixel((x, y)); im.putpixel((x, y), shade(p, k))
-    for y in (8, 9, 10, 11):
-        for x in range(16):
-            p = im.getpixel((x, y)); im.putpixel((x, y), mix(p, '#6f8f8a', .7))
-    for x in range(16):
-        for y in range(13, 16):
-            if rnd.random() < .25 * (y - 12):
-                darken(im, x, y, -18)
+    if band:
+        for y in (8, 9, 10, 11):
+            for x in range(16):
+                p = im.getpixel((x, y)); im.putpixel((x, y), mix(p, '#6f8f8a', .7))
+    for x, y, to, much in {1: ((5, 4, '#6d6a62', .7), (5, 5, '#8a5a34', .5), (5, 6, '#8a5a34', .4), (5, 7, '#8a5a34', .3), (5, 8, '#8a5a34', .2)),
+                           2: tuple((x, 9 + x // 7, -26, .8) for x in range(3, 12)),
+                           3: ((10, 12, '#6d6a62', .6), (10, 13, '#8a5a34', .45), (10, 14, '#8a5a34', .3), (9, 14, '#8a5a34', .2))}.get(look, ()):
+        looks.tint(im, x, y, to, much)
     return im
 
 
-def trailer_roof():
+def trailer_roof(look=0):
+    # Sheets lapped every half block. In further looks the paint has gone in a few specks along a lap (0.4.846: the same ones had been in every block).
     im = new('#c3bfb4', 72110, 3)
-    rnd = random.Random(72111)
     for x in (0, 8):
         for y in range(16):
             dot(im, x, y, '#9e9a90'); dot(im, x + 1, y, '#d4d0c6')
-    speckle(im, rnd, 10, ['#aaa59a', '#8f8a80'])
+    for x, y, c in {1: ((9, 5, '#8f8a80'), (10, 6, '#aaa59a'), (9, 7, '#aaa59a')), 2: ((2, 10, '#aaa59a'), (1, 11, '#8f8a80'), (2, 12, '#8f8a80'), (3, 12, '#aaa59a'))}.get(look, ()):
+        dot(im, x, y, c)
     return im
 
 
@@ -522,7 +559,7 @@ def box():
 def materials():
     return {'siding': siding(), 'plinth': plinth(), 'lino': lino(), 'ceiling': ceiling(), 'roof': roof(), 'apron': apron(),
             'asphalt': asphalt(), 'road_line': road_line(), 'shoulder': shoulder(), 'metal': metal(), 'garage_floor': garage_floor(),
-            'trailer': trailer(), 'trailer_roof': trailer_roof(), 'skirting': skirting(), 'yard': yard(), 'soil': soil(), 'track': track(),
+            'trailer': trailer(), 'trailer_band': trailer(band=True), 'trailer_roof': trailer_roof(), 'skirting': skirting(), 'yard': yard(), 'soil': soil(), 'track': track(),
             'gravel': gravel(), 'cellar_stone': cellar_stone(), 'cellar_floor': cellar_floor(), 'cellar_roof': cellar_ceiling(),
             'farm_siding': farm_siding(), 'farm_shingle': shingle(), 'porch': porch(), 'brick': brick(), 'box': box(),
             'ash_ground': ash_ground(), 'scorched': scorched(), 'charred': charred(), 'charred_log': charred_log()}
@@ -776,23 +813,21 @@ def register_flags():
 
 
 def candy():
-    # The candy rack's front: three tiers of bars in their wrappers, and gum in packets, each a different paper.
+    # The candy rack's front: two tiers of bars in their wrappers, each a different paper. 0.4.846: drawn at the rack's own twelve pixels, not sixteen
+    # pressed into them. Above it on the sheet the same bars from above, which the tiers behind show.
     im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-    rnd = random.Random(72360)
     wraps = ['#b8352b', '#d7b13a', '#3a5e9a', '#5e3a22', '#e4dccb', '#2f7a4a', '#9a2f6a', '#d6762e']
-    for tier, y0 in enumerate((1, 6, 11)):
-        x = 1
-        while x < 15:
-            w = rnd.choice((2, 2, 3))
-            c = rnd.choice(wraps)
-            fill(im, x, y0, min(15, x + w), y0 + 4, shade(c, rnd.randint(-6, 6)))
-            for xx in range(x, min(15, x + w)):
-                dot(im, xx, y0, shade(c, 22))
+    tiers = (((0, 2), (3, 2), (1, 3), (5, 2), (7, 3)), ((4, 3), (2, 2), (6, 2), (0, 3), (1, 2)))
+    for tier, bars in enumerate(tiers):
+        x = 2
+        for c, w in bars:
+            fill(im, x, 8 + tier * 3, x + w, 10 + tier * 3, wraps[c])
+            fill(im, x, 8 + tier * 3, x + w, 9 + tier * 3, shade(wraps[c], 26))
+            fill(im, x, tier * 4, x + w, 4 + tier * 4, wraps[c])
+            for y in (0, 2):
+                fill(im, x, tier * 4 + y, x + w, tier * 4 + y + 1, shade(wraps[c], 18))
             x += w
-        for xx in range(16):
-            dot(im, xx, y0 + 4, '#8e9296')
-    for y in range(16):
-        dot(im, 0, y, '#8e9296'); dot(im, 15, y, '#8e9296')
+        fill(im, 2, 10 + tier * 3, 14, 11 + tier * 3, '#8e9296')
     return im
 
 
@@ -801,20 +836,12 @@ def wire():
 
 
 def note():
-    # Harlan's note: a sheet torn from a pad and folded so it stands against the register, in pencil, capitals pressed hard.
+    # Harlan's note: a sheet torn from a pad and folded so it stands against the register, in pencil, capitals pressed hard. 0.4.846: at the note's own size.
     im = new('#efe9d8', 72380, 2)
-    rnd = random.Random(72381)
-    for y in (3, 6, 9, 12):
-        x = 2
-        while x < 14:
-            n = rnd.randint(2, 4)
-            for k in range(n):
-                if x + k < 14:
-                    dot(im, x + k, y, '#4a4842' if rnd.random() < .85 else '#7a776e')
-            x += n + 1
-    for x in range(16):
-        if x % 3 == 0:
-            dot(im, x, 0, '#d6d0bf')
+    for y, row in enumerate(('tttttttt', '.kkk.kk.', '........', '.kk.kkg.', '........', '.kkgk...', '........')):
+        for x, c in enumerate(row):
+            if c != '.':
+                dot(im, x, y, {'t': '#dbd4c1', 'k': '#4a4842', 'g': '#77736a'}[c])
     return im
 
 
@@ -873,15 +900,16 @@ def cartons():
 
 
 def cans():
+    # 0.4.846: cans on a shelf at their own size, three pixels wide and six high, light along the left: from above in the first rows, from the front below.
     im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-    rnd = random.Random(72430)
-    labels = ['#3a5e9a', '#b8352b', '#2f7a4a', '#d7b13a', '#5a5550']
-    for x0 in range(0, 16, 4):
-        c = rnd.choice(labels)
-        fill(im, x0, 5, x0 + 3, 16, c)
-        fill(im, x0, 5, x0 + 3, 6, '#b5b9b9'); fill(im, x0, 15, x0 + 3, 16, '#8e9296')
-        fill(im, x0, 8, x0 + 3, 11, shade(c, 40))
-        dot(im, x0, 6, shade(c, 20))
+    for x0, c in ((1, '#3a5e9a'), (4, '#b8352b'), (8, '#2f7a4a'), (11, '#d7b13a')):
+        for y0 in (0, 3):
+            fill(im, x0, y0, x0 + 3, y0 + 3, '#8e9296'); fill(im, x0, y0, x0 + 2, y0 + 2, '#b5b9b9'); dot(im, x0 + 1, y0 + 1, '#a2a6a8')
+        fill(im, x0, 8, x0 + 3, 14, c)
+        fill(im, x0, 10, x0 + 3, 12, mix(c, '#efe9d8', .7))
+        for y in range(9, 13):
+            darken(im, x0 + 2, y, -26)
+        fill(im, x0, 8, x0 + 3, 9, '#b5b9b9'); fill(im, x0, 13, x0 + 3, 14, '#8e9296')
     return im
 
 
@@ -909,30 +937,42 @@ def tv_case():
 
 
 def tv_screen(stage):
-    """The set's front: a wood surround, the curved screen inside it, and two dials on the right. The picture is the weather (0): a map
-    with a front drawn across it and a low pressure; a card with nothing on it (1); or nothing (2)."""
+    """The set's front: a wood surround, the curved screen inside it, and two dials beside it. The picture is the weather (0): a map
+    with a front drawn across it and the sun in a corner; a card with nothing on it (1); or nothing (2). 0.4.846: the screen is seven pixels by six, and the lit
+    pane that lies over it shows the same pixels in the same place; at another size, it had shown a second picture over the first."""
     im = tv_case()
-    fill(im, 1, 2, 11, 13, '#1a1a18')
-    if stage == 0:
-        fill(im, 2, 3, 10, 12, '#4f7a68')
-        for x, y in ((3, 4), (4, 4), (5, 5), (6, 4), (8, 5), (8, 6), (9, 7), (3, 8), (4, 9), (6, 10), (7, 9)):
-            dot(im, x, y, '#89a87a')
-        for i in range(8):
-            dot(im, 2 + i, 6 + (i % 3 == 0), '#d8e0e8')
-        dot(im, 5, 8, '#e4e8ec'); dot(im, 6, 8, '#e4e8ec'); dot(im, 5, 9, '#e4e8ec')
-        dot(im, 9, 3, '#e8d050'); dot(im, 9, 4, '#e8d050')
-    elif stage == 1:
-        fill(im, 2, 3, 10, 12, '#8a8e92')
-        for x in range(2, 10):
-            c = ['#c9c9c9', '#c9c445', '#45c1c5', '#45c145', '#c145c1', '#c14545', '#4545c1', '#c9c9c9'][x - 2]
-            for y in range(3, 9):
-                dot(im, x, y, c)
-        fill(im, 2, 9, 10, 12, '#2a2a2a')
-    else:
-        fill(im, 2, 3, 10, 12, '#2e322f')
-        dot(im, 3, 4, '#4a504c'); dot(im, 4, 4, '#4a504c'); dot(im, 3, 5, '#424844')
-    fill(im, 12, 3, 15, 13, '#3a2a1c')
-    dot(im, 13, 5, '#c8c0a8'); dot(im, 13, 9, '#c8c0a8'); dot(im, 14, 5, '#8a826e'); dot(im, 14, 9, '#8a826e')
+    screen = ("""
+        gglggyy
+        glllgyy
+        wwllggg
+        ggwwlgg
+        ggggwwl
+        gllgggw""", """
+        WYCGMRB
+        WYCGMRB
+        WYCGMRB
+        WYCGMRB
+        nnnnnnn
+        nnnnnnn""", """
+        nhhnnnn
+        nhnnnnn
+        nnnnnnn
+        nnnnnnn
+        nnnnnnn
+        nnnnnnn""")[stage]
+    ink = ({'g': '#4f7a68', 'l': '#89a87a', 'w': '#e4e8ec', 'y': '#e8d050'},
+           {'W': '#c9c9c9', 'Y': '#c9c445', 'C': '#45c1c5', 'G': '#45c145', 'M': '#c145c1', 'R': '#c14545', 'B': '#4545c1', 'n': '#2a2a2a'},
+           {'n': '#2e322f', 'h': '#4a504c'})[stage]
+    front = art("""
+        ppkkkkkkkkk
+        ppk.......k
+        odk.......k
+        ppk.......k
+        ppk.......k
+        odk.......k
+        ppk.......k
+        ppkkkkkkkkk""", {'p': '#3a2a1c', 'o': '#c8c0a8', 'd': '#8a826e', 'k': '#1a1a18'})
+    im.paste(front, (3, 4), front); im.paste(art(screen, ink), (6, 5))
     return im
 
 
@@ -1147,8 +1187,9 @@ def signband_back():
 
 # ------------------------------------------------------------------------------------------------ the forecourt
 def pump_body(diesel):
-    """A pump's cabinet: enamelled steel, a panel door with its louvres at the foot, a holster on its face where the nozzle hangs,
-    the paint chalked by sun. The gasoline pumps are the station's own, the diesel pump set apart in another paint."""
+    """A pump's cabinet: enamelled steel, a card across its face with what it gives, and its louvres at the foot, the paint chalked by sun. The gasoline pumps are the station's
+    own, the diesel pump set apart in another paint. 0.4.846: the card runs across the whole front, twelve pixels, so that its three letters stand on it whole and can be
+    read; they had hung over the edges of a card of eight."""
     base = '#c9372b' if not diesel else '#3d6a3a'
     im = new(base, 72600 + diesel, 3)
     rnd = random.Random(72610 + diesel)
@@ -1157,33 +1198,47 @@ def pump_body(diesel):
     for y in (11, 12, 13):
         for x in range(3, 13):
             dot(im, x, y, shade(base, -30 if y % 2 else -10))
-    fill(im, 2, 2, 14, 9, shade(base, -12))
-    fill(im, 4, 3, 12, 8, '#e8e2cf')
-    centre(im, 4, 'DSL' if diesel else 'REG', SMALL, base)
     for _ in range(10):
         x, y = rnd.randrange(16), rnd.randrange(16)
         p = im.getpixel((x, y)); im.putpixel((x, y), shade(p, 14))
+    im.paste(art(("""
+        cccccccccccc
+        c##cc##cc##c
+        c#c#c#cc#ccc
+        c##cc##c#c#c
+        c#c#c#cc#c#c
+        c#c#c##cc##c
+        ssssssssssss""", """
+        cccccccccccc
+        c##ccc##c#cc
+        c#c#c#ccc#cc
+        c#c#cc#cc#cc
+        c#c#ccc#c#cc
+        c##cc##cc##c
+        ssssssssssss""")[diesel], {'c': '#e8e2cf', '#': base, 's': shade(base, -46)[:3]}), (2, 2))
     return im
 
 
 def pump_head(diesel):
-    """A pump's head: the lit panel along its top, and under it the dial window, its drums for the sale and the gallons rolled back
-    to nothing."""
+    """A pump's head: behind the glass two rows of drums rolled back to nothing, the sale above and the gallons below, each drum's nought dark on the lit white, in a chrome
+    bezel, with a red tick by each row for what it counts. 0.4.846: the front is ten pixels by twelve, and the lit pane that lies over its upper row shows the same
+    pixels in the same place. The pane had shown the whole front again, smaller, over the noughts behind it."""
     base = '#c9372b' if not diesel else '#3d6a3a'
     im = new(base, 72620 + diesel, 3)
-    fill(im, 1, 1, 15, 3, '#f2ecd6')
-    for x in range(1, 15):
-        dot(im, x, 2, '#ddd4b8')
-    # The window: a chrome bezel round two rows of drums behind the glass, the sale above and the gallons below, each drum's
-    # nought pale on the dark, the game's own five pixels high, and a red tick by each row for what it counts.
-    fill(im, 1, 3, 15, 15, '#b9bdbd')
-    fill(im, 2, 4, 14, 15, '#1e1e1c')
-    for y0 in (4, 10):
-        for x0 in (4, 9):
-            write(im, x0, y0, 'O', PLAIN, '#ece6d2')
-    dot(im, 1, 6, '#b8352b'); dot(im, 1, 12, '#b8352b')
-    for x in range(16):
-        dot(im, x, 15, shade(base, -40))
+    ink = {'l': '#f2ecd6', 'c': '#b9bdbd', 'k': '#1e1e1c', 'o': '#ece6d2', 'r': '#b8352b', 'b': shade(base, -40)[:3]}
+    im.paste(art("""
+        llllllllll
+        cokkkokkkc
+        crkokokokc
+        cokokokokc
+        cokkkokkkc
+        cccccccccc
+        cokkkokkkc
+        crkokokokc
+        cokokokokc
+        cokkkokkkc
+        cccccccccc
+        bbbbbbbbbb""", ink), (3, 4))
     return im
 
 
@@ -1643,7 +1698,7 @@ def rags():
 def trailer_window():
     # A window in the trailer's side: an aluminium frame, louvred glass, and drawn across it from inside a curtain with a print of
     # small flowers, faded where the sun reaches it.
-    im = trailer()
+    im = trailer(band=True)
     fill(im, 2, 3, 14, 13, '#c9cdcd')
     fill(im, 3, 4, 13, 12, '#e4d8bc')
     rnd = random.Random(72980)
@@ -2017,8 +2072,17 @@ def headlight():
 def sleeper_side():
     im = rig_paint()
     fill(im, 5, 4, 11, 8, '#2a3a42')
+    for y in range(16):
+        dot(im, 15, y, '#4a1a14')
+    return im
+
+
+def sleeper_low():
+    # 0.4.846: the sleeper below its window, where the drive wheels stand: the paint, the seam, and the pinstripe carried on from the cab's door at the door's own
+    # height. The whole side had been pressed into it, with a second window just over the wheels.
+    im = rig_paint()
     for x in range(16):
-        dot(im, x, 12, '#d8b860')
+        dot(im, x, 2, '#d8b860')
     for y in range(16):
         dot(im, 15, y, '#4a1a14')
     return im
@@ -2324,7 +2388,7 @@ def counter_model(stage):
               element([13, 18, 7], [14.5, 19, 8], {'all': 'h'}), element([14, 17, 7], [15, 19, 8], {'all': 'h'})]
     if stage == 3:
         t.update({'c': 'candy', 'w': 'wire'})
-        e += [element([2, 16, 2], [14, 22, 2.5], {'north': 'c', 'south': 'c'}, uv={'north': [1, 1, 15, 15], 'south': [1, 1, 15, 15]}),
+        e += [element([2, 16, 2], [14, 22, 2.5], {'north': 'c', 'south': 'c'}, uv={'north': [2, 8, 14, 14], 'south': [2, 8, 14, 14]}),
               element([2, 16, 2.5], [14, 16.5, 7], {'up': 'w', 'north': 'w'}), element([2, 18, 3], [14, 18.5, 6], {'up': 'c'}),
               element([2, 20, 4], [14, 20.5, 7], {'up': 'c'}),
               element([1.5, 16, 2], [2, 22.5, 7], {'all': 'w'}), element([14, 16, 2], [14.5, 22.5, 7], {'all': 'w'})]
@@ -2334,7 +2398,7 @@ def counter_model(stage):
 def note_model():
     # The note, folded once and propped against the register, leaning back a little so it can be read from the customers' side.
     return model([element([4, 0, 8], [12, 7, 8.25], {'north': 'n', 'south': 'n', 'east': 'n', 'west': 'n', 'up': 'n'},
-                          uv={'north': [2, 2, 14, 14]}, rotation={'angle': -22.5, 'axis': 'x', 'origin': [8, 0, 8]})], {'n': 'note'}, 'note')
+                          uv={'north': [0, 0, 8, 7]}, rotation={'angle': -22.5, 'axis': 'x', 'origin': [8, 0, 8]})], {'n': 'note'}, 'note')
 
 
 def stool_model():
@@ -2358,10 +2422,12 @@ def backshelf_model(stage):
          element([0, 1, 6], [1, 15, 16], {'all': 'b'}), element([15, 1, 6], [16, 15, 16], {'all': 'b'}),
          element([1, 1, 8], [15, 7.5, 15], {'north': 'c', 'up': 'c', 'east': 'c', 'west': 'c'}, uv={'up': [0, 2, 16, 4]})]
     if stage == 1:
-        e.append(element([1, 8.5, 9], [15, 14, 15], {'north': 'n', 'up': 'n', 'east': 'n', 'west': 'n'}, uv={'north': [0, 5, 16, 16], 'up': [0, 5, 16, 6]}))
+        e.append(element([1, 8.5, 9], [15, 14, 15], {'north': 'n', 'up': 'n', 'east': 'n', 'west': 'n'},
+                         uv={'north': [1, 8, 15, 13.5], 'up': [1, 0, 15, 6], 'east': [1, 8, 7, 13.5], 'west': [8, 8, 14, 13.5]}))
     else:
-        e += [element([2, 8.5, 9], [10, 14.5, 14], {'north': 'r', 'up': 'r', 'east': 'r', 'west': 'r'}, uv={'up': [0, 3, 16, 4]}),
-              element([11, 8.5, 9], [15, 13, 15], {'north': 'n', 'up': 'n', 'east': 'n', 'west': 'n'}, uv={'north': [0, 5, 16, 16]})]
+        e += [element([2, 8.5, 9], [10, 14.5, 14], {'north': 'r', 'up': 'r', 'east': 'r', 'west': 'r'}, uv={'up': [0, 3, 8, 4]}),
+              element([11, 8.5, 9], [15, 13, 15], {'north': 'n', 'up': 'n', 'east': 'n', 'west': 'n'},
+                      uv={'north': [4, 8, 8, 12.5], 'up': [4, 0, 8, 6], 'east': [1, 8, 7, 12.5], 'west': [8, 8, 14, 12.5]})]
     return model(e, t, 'shelf_board')
 
 
@@ -2372,7 +2438,7 @@ def tv_model(stage):
          element([7.5, 13, 9], [8, 19, 9.5], {'all': 'm'}, rotation={'angle': 22.5, 'axis': 'z', 'origin': [8, 13, 9]}),
          element([8, 13, 9], [8.5, 19, 9.5], {'all': 'm'}, rotation={'angle': -22.5, 'axis': 'z', 'origin': [8, 13, 9]})]
     if stage < 2:
-        e.append(element([3, 5, 3.9], [10.5, 11.5, 4], {'north': 'f'}, uv={'north': [2, 3, 10, 12]}))
+        e.append(element([3, 5, 3.9], [10.5, 11.5, 4], {'north': 'f'}))
         glow(e[-1:], 10)
     return model(e, t, 'tv_case')
 
@@ -2400,7 +2466,7 @@ def maps_model(stage):
         return model([element([3, 0, 12.5], [13, 6, 13], {'north': 'h', 'south': 'h', 'east': 'w', 'west': 'w', 'up': 'w', 'down': 'w'},
                                uv={'north': [0, 0, 16, 11], 'south': [0, 0, 16, 11]}),
                       element([3, 0, 13], [3.5, 6, 14], {'all': 'w'}), element([12.5, 0, 13], [13, 6, 14], {'all': 'w'})], t, 'maps')
-    return model([element([3, 0, 10], [13, 16, 15], {'north': 'm', 'south': 'w', 'east': 'w', 'west': 'w', 'up': 'm'}, uv={'up': [0, 0, 16, 5]}),
+    return model([element([3, 0, 10], [13, 16, 15], {'north': 'm', 'south': 'w', 'east': 'w', 'west': 'w', 'up': 'm'}, uv={'up': [3, 0, 13, 5]}),
                   element([3, 0, 15], [13, 16, 16], {'all': 'w'})], t, 'maps')
 
 
@@ -2409,7 +2475,7 @@ def coffee_model():
     e = [element([1, 0, 2], [15, 10, 16], {'north': 's', 'south': 's', 'east': 's', 'west': 's', 'up': 'h', 'down': 's'}),
          element([2, 10, 9], [14, 16, 15], {'north': 'm', 'south': 'h', 'east': 'h', 'west': 'h', 'up': 'h'}),
          element([2, 16, 8], [14, 17, 15], {'all': 'h'}),
-         element([3, 10.5, 4], [7.5, 15.5, 8.5], {'all': 'p'}, uv={'up': [2, 0, 14, 2]}),
+         element([3, 10.5, 4], [7.5, 15.5, 8.5], {'all': 'p'}, uv={'up': [2, 0, 6.5, 2]}),
          element([7.5, 13, 5.5], [8.5, 14, 7], {'all': 'p'}),
          element([9.5, 10, 4], [11.5, 14, 6], {'all': 'c'}),
          element([12, 10, 4], [14, 12.5, 6], {'all': 'k'})]
@@ -2493,7 +2559,7 @@ def pump_model(stage):
     e = [element([3, 0, 4], [13, 12, 12], {'north': 'h', 'south': 'h', 'east': 's', 'west': 's', 'up': 's', 'down': 's'}),
          element([2.5, 12, 3.5], [13.5, 13, 12.5], {'all': 'c'}),
          element([13, 2, 7], [14, 10, 8], {'all': 'o'}), element([14, 0, 7], [15, 3, 8], {'all': 'o'})]
-    e.append(element([4, 7, 3.9], [12, 11, 4], {'north': 'h', 'south': 'h'}, uv={'north': [2, 5, 14, 12], 'south': [2, 5, 14, 12]}))
+    e.append(element([4, 7, 3.9], [12, 11, 4], {'north': 'h', 'south': 'h'}))
     glow(e[-1:], 8)
     return model(e, t, f'{d}_head', render=None)
 
@@ -2512,7 +2578,7 @@ def canopy_model(stage):
     if stage in (4, 6):
         e = [element([5, 0, 5], [11, 16, 11], {'north': 'm' if stage == 4 else 'c', 'south': 'c', 'east': 'c', 'west': 'c'})]
         if stage == 6:
-            e += [element([5, 16, 5], [11, 24, 11], {'north': 'c', 'south': 'c', 'east': 'c', 'west': 'c'}, uv={k: [0, 8, 16, 16] for k in ('north', 'south', 'east', 'west')}),
+            e += [element([5, 16, 5], [11, 24, 11], {'north': 'c', 'south': 'c', 'east': 'c', 'west': 'c'}, uv={k: [5, 8, 11, 16] for k in ('north', 'south', 'east', 'west')}),
                   element([4, 23, 4], [12, 24, 12], {'all': 'k'})]
         return model(e, t, 'column')
     if stage == 5:
@@ -2599,7 +2665,7 @@ def pad_model(stage):
     if stage == 4:
         e = [element([7, 0, 7], [9, 6, 9], {'north': 'w', 'south': 'w', 'east': 'w', 'west': 'w', 'up': 'w'}),
              element([7.5, 5, 2], [8.5, 6, 7], {'all': 'k'}),
-             element([5, 3, 0], [11, 7, 4], {'north': 'f', 'down': 'f', 'east': 'k', 'west': 'k', 'up': 'k', 'south': 'k'}, uv={'down': [2, 2, 14, 14]})]
+             element([5, 3, 0], [11, 7, 4], {'north': 'f', 'down': 'f', 'east': 'k', 'west': 'k', 'up': 'k', 'south': 'k'}, uv={'down': [5, 9, 11, 13]})]
         glow(e[-1:], 15)
         return model(e, t, 'flood_lit')
     if stage in (5, 6):
@@ -2778,12 +2844,17 @@ def farm_model(stage):
                   element([11, 13, 9], [11.5, 14, 11], {'all': 'g'}), element([11, 12, 10.5], [11.5, 14, 11], {'all': 'g'})], t, 'mailbox')
 
 
+def grille_faces(y0, y1, v):
+    """0.4.846: the front of the hood in two pieces, eleven pixels each, a bar of the grille a pixel wide; its twenty-two had shown the picture's sixteen, drawn out."""
+    return [element([x, y0, -4], [x + 11, y1, 16], {'north': 'g'}, uv={'north': [u, v, u + 11, v + y1 - y0]}) for x, u in ((5, 0), (16, 5))]
+
+
 def rig_model(stage):
     """A slice of the rig, facing west, drawn across both its cells: local x 0 to 16 is the cell it stands in, 16 to 32 the cell to its
     north. The hood with its front wheels, bumper, grille and headlamps (0 below, 1 above); the cab with its fuel tanks and steps, its
     doors, windscreen and mirrors (2, 3); the sleeper, its drive wheels reaching back under the trailer, its stacks (4, 5); the roof (6)."""
     t = {'p': 'rig_paint', 'd': 'rig_door', 'c': 'rig_cab_side', 'v': 'windshield', 'g': 'grille', 'y': 'tyre_tread', 'h': 'hub',
-         'l': 'headlight', 'm': 'chrome', 'k': 'box_frame', 's': 'sleeper_side', 'f': 'mud_flap'}
+         'l': 'headlight', 'm': 'chrome', 'k': 'box_frame', 's': 'sleeper_side', 'f': 'mud_flap', 'o': 'sleeper_low'}
     def wheel(x0, z0, z1, outer):
         side = 'west' if outer == 0 else 'east'
         faces = {'north': 'y', 'south': 'y', 'up': 'y', 'down': 'y', 'east': 'y', 'west': 'y'}
@@ -2791,7 +2862,7 @@ def rig_model(stage):
         return element([x0, 0, z0], [x0 + 4.5, 10, z1], faces)
     if stage == 0:
         e = [element([1, 3, -6], [31, 6, -4], {'all': 'm'}),
-             element([5, 4, -4], [27, 16, 16], {'north': 'g', 'south': 'p', 'east': 'p', 'west': 'p', 'down': 'k'}, uv={'north': [0, 0, 16, 16]}),
+             element([5, 4, -4], [27, 16, 16], {'south': 'p', 'east': 'p', 'west': 'p', 'down': 'k'}),
              # The wheels sit a quarter inside the fenders' outer faces, so neither lies on the model's edge with the other.
              wheel(.25, -1, 9, 0), wheel(27.25, -1, 9, 1),
              element([-0.5, 9, -3], [5, 11, 11], {'all': 'p'}), element([27, 9, -3], [32, 11, 11], {'all': 'p'}),
@@ -2799,12 +2870,12 @@ def rig_model(stage):
              element([27.5, 11, -3], [31, 14, -2], {'north': 'l', 'south': 'm', 'east': 'm', 'west': 'm', 'up': 'm', 'down': 'm'}),
              element([5, 0.5, 2], [27, 3, 14], {'all': 'k'})]
         glow(e[6:8], 6)
-        return model(e, t, 'rig_paint', render=None)
+        return model(e + grille_faces(4, 16, 4), t, 'rig_paint', render=None)
     if stage == 1:
-        return model([element([5, 0, -4], [27, 6, 16], {'north': 'g', 'up': 'p', 'east': 'p', 'west': 'p', 'south': 'p'}, uv={'north': [0, 0, 16, 6]}),
+        return model([element([5, 0, -4], [27, 6, 16], {'up': 'p', 'east': 'p', 'west': 'p', 'south': 'p'}), *grille_faces(0, 6, 0),
                       element([15, 6, -3.5], [17, 7.5, -2], {'all': 'm'})], t, 'rig_paint', render=None)
     if stage == 2:
-        return model([element([2, 6, 0], [30, 16, 16], {'north': 'p', 'east': 'd', 'west': 'd', 'south': 'p', 'down': 'k'}, uv={'west': [16, 0, 0, 16]}),
+        return model([element([2, 6, 0], [30, 16, 16], {'north': 'p', 'east': 'd', 'west': 'd', 'south': 'p', 'down': 'k'}, uv={'west': [16, 0, 0, 10]}),
                       element([0, 2, 3], [3, 7, 13], {'all': 'm'}), element([29, 2, 3], [32, 7, 13], {'all': 'm'}),
                       element([0, 0.5, 2], [2, 1.5, 6], {'all': 'k'}), element([30, 0.5, 2], [32, 1.5, 6], {'all': 'k'}),
                       element([2, 0, 1], [30, 6, 15], {'all': 'k'})], t, 'rig_paint', render=None)
@@ -2814,7 +2885,7 @@ def rig_model(stage):
                       element([0, 2, 1], [1.5, 9, 2], {'all': 'm'}), element([1.5, 5, 1.25], [2, 5.5, 1.75], {'all': 'm'}),
                       element([30.5, 2, 1], [32, 9, 2], {'all': 'm'}), element([30, 5, 1.25], [30.5, 5.5, 1.75], {'all': 'm'})], t, 'rig_paint', render=None)
     if stage == 4:
-        return model([element([2, 6, 0], [30, 16, 16], {'north': 'p', 'east': 's', 'west': 's', 'south': 'p', 'down': 'k'}, uv={'west': [16, 0, 0, 16]}),
+        return model([element([2, 6, 0], [30, 16, 16], {'north': 'p', 'east': 'o', 'west': 'o', 'south': 'p', 'down': 'k'}, uv={'west': [16, 0, 0, 10]}),
                       wheel(-0.5, 4, 14, 0), wheel(27.5, 4, 14, 1), wheel(-0.5, 14.5, 24.5, 0), wheel(27.5, 14.5, 24.5, 1),
                       element([6, 6, 14], [26, 10, 26], {'all': 'k'}), element([4, 1, 2], [28, 6, 26], {'all': 'k'}),
                       element([0, 0, 25], [4, 7, 25.5], {'all': 'f'}), element([28, 0, 25], [32, 7, 25.5], {'all': 'f'}),
@@ -2941,7 +3012,7 @@ def textures():
         'lantern_lit': lantern_glass(1), 'lantern_dark': lantern_glass(0), 'lantern_low': lantern_glass(2), 'tin': tin(), 'farm_window': farm_window(),
         'porch_paint': porch_paint(), 'mailbox': mailbox(), 'mailbox_front': mailbox_front(), 'flag': flag(), 'rig_paint': rig_paint(),
         'rig_door': rig_door(), 'rig_cab_side': rig_cab_side(), 'windshield': windshield(), 'grille': grille(),
-        'tyre_tread': tyre_tread(), 'hub': hub(), 'headlight': headlight(), 'sleeper_side': sleeper_side(), 'box_doors': box_doors(),
+        'tyre_tread': tyre_tread(), 'hub': hub(), 'headlight': headlight(), 'sleeper_side': sleeper_side(), 'sleeper_low': sleeper_low(), 'box_doors': box_doors(),
         'box_frame': box_frame(), 'mud_flap': mud_flap(), 'bean_cup': bean_cup(), 'bean_soil': bean_soil(),
         'debris_top': debris_top(), 'debris_side': debris_side(), 'joist': joist(), 'window_shards_0': window_shards(0),
         'window_shards_1': window_shards(1), 'pole_wood_lying': pole_wood().rotate(90), 'pole_end': pole_end(),
@@ -2984,7 +3055,7 @@ STAGE_MAX = 8
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 MATERIAL_NAMES = {'siding': 'Painted Clapboard', 'plinth': 'Painted Block', 'lino': 'Store Linoleum', 'ceiling': 'Beadboard Ceiling',
                   'roof': 'Tar and Gravel', 'apron': 'Forecourt Concrete', 'asphalt': 'Highway Asphalt', 'road_line': 'Center Line',
-                  'shoulder': 'Gravel Shoulder', 'metal': 'Corrugated Iron', 'garage_floor': 'Garage Floor', 'trailer': 'Trailer Siding',
+                  'shoulder': 'Gravel Shoulder', 'metal': 'Corrugated Iron', 'garage_floor': 'Garage Floor', 'trailer': 'Trailer Siding', 'trailer_band': 'Trailer Trim',
                   'trailer_roof': 'Trailer Roof', 'skirting': 'Trailer Skirting', 'yard': 'Trodden Yard', 'soil': 'Field Soil',
                   'track': 'Dirt Track', 'gravel': 'Pad Gravel', 'cellar_stone': 'Fieldstone', 'cellar_floor': 'Cellar Floor',
                   'cellar_roof': 'Cellar Roof', 'farm_siding': 'Farmhouse Siding', 'farm_shingle': 'Asphalt Shingles', 'porch': 'Porch Boards',
@@ -3051,7 +3122,7 @@ def files():
     out['blockstates/fallow_fitting.json'] = {'variants': variants}
     for name in ITEM_ART:
         out[f'models/item/fallow_{name}.json'] = {'parent': 'minecraft:item/generated', 'textures': {'layer0': NS + f'item/fallow_{name}'}}
-    out['models/item/fallow_bean_cup.json'] = {'parent': P + 'bean_0', 'display': BEAN_HELD}
+    out['models/item/fallow_bean_cup.json'] = {'parent': P + 'bean_0', 'display': {**BEAN_HELD, 'gui': in_slot(out['models/block/fallow/bean_0.json']['elements'], BEAN_HELD['gui'])}}
     # 0.4.680: a reader's shadow on the station's front is drawn by its own renderer, from the body they wore; the block draws nothing.
     out['models/block/fallow_shadow.json'] = {'textures': {'particle': NS + 'block/fallow_siding'}}
     out['blockstates/fallow_shadow.json'] = {'variants': {f'facing={f}': {'model': NS + 'block/fallow_shadow'} for f in FACING_Y}}
@@ -3071,13 +3142,25 @@ def main():
     base = Path(opts.out) / 'assets/the_oldest_house' if opts.out else A
     images, data = textures(), files()
     # 0.4.840 (docs/TILES_0_4_840.md): the marks that had been in every square are in one here and there.
-    ground = lambda name, plain, marked, turns=(0,): looks.looks(images, data, f'fallow_{name}', f'block/fallow_{name}', plain, marked, turns)
+    ground = lambda name, plain, marked, turns=(0,), **ways: looks.looks(images, data, f'fallow_{name}', f'block/fallow_{name}', plain, marked, turns, **ways)
     ground('asphalt', 11, [(asphalt(1), 1), (asphalt(2), 1)], looks.EVERY_WAY)
     ground('road_line', 2, [(road_line(1), 2), (road_line(2), 1)])
     ground('apron', 14, [(apron(1), 1), (apron(2), 1), (apron(3), 1), (apron(4), 1)])
     ground('garage_floor', 12, [(garage_floor(1), 1), (garage_floor(2), 1), (garage_floor(3), 1)], looks.EVERY_WAY)
-    ground('roof', 1, [], looks.EVERY_WAY)
+    # 0.4.846: tar and gravel on top, a coping around the rim, a steel deck underneath.
+    images['block/fallow_roof_edge.png'], images['block/fallow_roof_under.png'] = roof_edge(), roof_under()
+    data['models/block/fallow_roof.json'] = {'parent': 'minecraft:block/cube_bottom_top',
+                                             'textures': {'top': NS + 'block/fallow_roof', 'side': NS + 'block/fallow_roof_edge', 'bottom': NS + 'block/fallow_roof_under'}}
+    data['blockstates/fallow_roof.json'] = {'variants': {'': [{'model': NS + 'block/fallow_roof'}, {'model': NS + 'block/fallow_roof', 'y': 180}]}}
     ground('yard', 1, [], looks.EVERY_WAY)
+    # 0.4.846 (docs/LAST_DRAWINGS_0_4_846.md): and so are the flakes, the heel marks, the water stain, the rust.
+    ground('siding', 10, [(siding(v), 1) for v in (1, 2, 3, 4, 5)], mirrored=True)
+    ground('farm_siding', 5, [(farm_siding(v), 1) for v in (1, 2, 3, 4, 5)], mirrored=True)
+    ground('lino', 12, [(lino(v), 1) for v in (1, 2, 3, 4)])
+    ground('ceiling', 18, [(ceiling(1), 1), (ceiling(2), 1)])
+    ground('metal', 7, [(metal(v), 1) for v in (1, 2, 3)])
+    ground('trailer', 8, [(trailer(v), 1) for v in (1, 2, 3)], mirrored=True)
+    ground('trailer_roof', 9, [(trailer_roof(1), 1), (trailer_roof(2), 1)])
     # 0.4.840 (docs/TILES_0_4_840.md): what is lighter or darker in these stands at another place in each square: they are laid in all four turns.
     looks.turned(data, 'fallow_gravel', 'fallow_cellar_floor')
     models = fitting_models()

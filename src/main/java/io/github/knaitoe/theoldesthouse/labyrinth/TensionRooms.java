@@ -1,8 +1,10 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.HouseBlocks;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseInternalTeleport;
+import io.github.knaitoe.theoldesthouse.house.SceneDetailBlock;
 import java.util.*;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -90,7 +92,7 @@ public final class TensionRooms {
         // The loft's things: a lantern on each rafter, boxes and a coil of old rope along the east wall.
         for(int z=-3;z>=-13;z-=4)set(l,b,1,3,z,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
         set(l,b,4,0,-2,Blocks.BARREL.defaultBlockState());set(l,b,4,0,-5,Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING,Direction.WEST));
-        set(l,b,4,0,-8,Blocks.BROWN_CARPET.defaultBlockState());set(l,b,4,0,-10,Blocks.BARREL.defaultBlockState());
+        set(l,b,4,0,-8,HouseBlocks.SCENE_DETAIL.get().defaultBlockState().setValue(SceneDetailBlock.KIND,SceneDetailBlock.Kind.ROPE_COIL).setValue(SceneDetailBlock.FACING,Direction.WEST));set(l,b,4,0,-10,Blocks.BARREL.defaultBlockState());
         set(l,b,weight(solved?MARK:0));
         loop(l,b,solved?0:SLACK);
         setPlatform(l,b,solved);

@@ -252,7 +252,7 @@ public final class PinehookSite {
         set(l,b,CAB_W+1,-1,-24,s(Blocks.STONE_BRICKS));
         // The living room: the couch facing the fire, a rug, the stereo, the television with its tapes and an armchair facing it.
         for(int z=-23;z>=-25;z--)set(l,b,-3,0,z,stairs(Blocks.SPRUCE_STAIRS,Direction.EAST));
-        box(l,b,-2,0,-25,2,0,-23,s(Blocks.BROWN_CARPET));
+        WovenRugBlock.lay(l,b,WovenRugBlock.Weave.CABIN,-2,0,-25,2,-23);
         set(l,b,STEREO,fit(Kind.STEREO,Direction.SOUTH,0));set(l,b,-7,0,-27,s(Blocks.BARREL).setValue(BarrelBlock.FACING,Direction.UP));
         set(l,b,TV,fit(Kind.TV,Direction.WEST,0));set(l,b,TAPES,fit(Kind.TAPES,Direction.WEST,0));
         set(l,b,3,0,-24,stairs(Blocks.SPRUCE_STAIRS,Direction.WEST));

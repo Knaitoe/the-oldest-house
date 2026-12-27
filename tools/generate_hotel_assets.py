@@ -1,4 +1,4 @@
-"""The hotel's first material tiles, its keepsakes and skins, and original synthesized audio."""
+"""The hotel's first material tiles, its skins, its keepsakes' names and original synthesized audio."""
 from pathlib import Path
 from PIL import Image,ImageDraw
 import json,math,random,wave,struct,subprocess,tempfile
@@ -8,14 +8,6 @@ def write(path,obj):
  p=A/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(flicker.dumps(obj,indent=2)+'\n')
 def save(path,im):
  p=A/path;p.parent.mkdir(parents=True,exist_ok=True);im.save(p,optimize=True)
-def cube(a,b,tex='surface',uv=(0,0,16,16),rot=None):
- e={'from':a,'to':b,'faces':{f:{'texture':'#'+tex,'uv':list(uv)} for f in ('north','south','east','west','up','down')}}
- if rot:e['rotation']=rot
- return e
-def model(path,els,textures,display=None):
- o={'ambientocclusion':True,'textures':textures,'elements':els}
- if display:o['display']=display
- write('models/'+path+'.json',o)
 def material(name,col,grain=False):
  im=Image.new('RGBA',(32,32));rng=random.Random(name)
  for y in range(32):
@@ -37,12 +29,8 @@ for pressure in range(4):
  for i in range(9):
   a=math.radians(145+i*28);x=16+10*math.cos(a);y=16+10*math.sin(a);d.line((x,y,16+8*math.cos(a),16+8*math.sin(a)),fill=(50,47,41,255))
  a=math.radians(145+pressure*75);d.line((16,16,16+9*math.cos(a),16+9*math.sin(a)),fill=(128,31,26,255),width=2);save(f'textures/block/hotel_gauge_{pressure}.png',im)
-tex={k:'the_oldest_house:block/hotel_'+v for k,v in {'surface':'wood','metal':'brass','steel':'steel','rubber':'rubber','paper':'paper','keys':'keys','food':'food','patch':'patch','photo':'party'}.items()};tex['particle']=tex['surface']
 # The hotel's props and their states belong to draw_hotel_props.py (0.4.843).
-display={'gui':{'rotation':[28,-35,0],'translation':[0,0,0],'scale':[.85,.85,.85]},'ground':{'translation':[0,2,0],'scale':[.5,.5,.5]},'thirdperson_righthand':{'rotation':[0,0,0],'translation':[0,2,0],'scale':[.6,.6,.6]},'firstperson_righthand':{'rotation':[0,-45,15],'translation':[0,2,0],'scale':[.7,.7,.7]}}
-model('item/hotel_master_key',[cube([5,5,7],[7,15,9],'metal'),cube([9,5,7],[11,15,9],'metal'),cube([7,13,7],[9,15,9],'metal'),cube([7,5,7],[9,7,9],'metal'),cube([7,1,7],[9,5,9],'metal'),cube([9,1,7],[12,3,9],'metal')],tex,display)
-model('item/hotel_drink',[cube([4,1,4],[12,2,12],'metal'),cube([5,2,5],[11,12,11],'paper'),cube([6,3,6],[10,11,10],'food'),cube([5,12,5],[11,13,11],'metal')],tex,display)
-model('item/hotel_photograph',[cube([1,1,7],[15,15,8],'paper'),cube([2,2,6.8],[14,14,7.1],'photo')],tex,display)
+# 0.4.846: the master key, the drink and the photograph in the hand are drawn by tools/draw_first_items.py.
 roles=[('porter',(83,28,35)),('bartender',(231,220,193)),('scarred_guest',(83,84,62)),('pianist',(35,34,32)),('dancer',(49,43,37)),('dancer_dress',(87,66,97))]
 for index,(name,cloth) in enumerate(roles):
  im=Image.new('RGBA',(128,64),cloth+(255,));d=ImageDraw.Draw(im);skin=(183-index*5,140-index*3,106-index*2,255);hair=(53+index*6,43+index*3,33+index*2,255)
@@ -75,4 +63,4 @@ sounds=json.loads((A/'sounds.json').read_text())
 for name in ['piano','orchestra','bell','hose']:sounds['hotel.'+name]={'sounds':[{'name':'the_oldest_house:hotel/'+name,'stream':False}]}
 write('sounds.json',sounds)
 lang=json.loads((A/'lang/en_us.json').read_text());lang.update({'item.the_oldest_house.hotel_master_key':'Hotel master key','item.the_oldest_house.hotel_drink':'Complimentary drink','item.the_oldest_house.hotel_photograph':'Closing-night photograph','block.the_oldest_house.hotel_prop':'Hotel fixture','entity.the_oldest_house.hotel_actor':'Hotel guest','entity.the_oldest_house.hotel_hose':'Fire hose'});write('lang/en_us.json',lang)
-print('Authored three native keepsakes, seven cast/hose skins and four original sounds.')
+print('Authored seven cast/hose skins and four original sounds.')

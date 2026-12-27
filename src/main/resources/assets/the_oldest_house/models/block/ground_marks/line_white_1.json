@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_top",
+  "textures": {
+    "top": "the_oldest_house:block/ground_marks/line_white_1",
+    "side": "the_oldest_house:block/uncanny/asphalt"
+  }
+}

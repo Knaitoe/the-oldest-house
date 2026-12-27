@@ -20,21 +20,57 @@
       ],
       "faces": {
         "north": {
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
           "texture": "#wood"
         },
         "south": {
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
           "texture": "#wood"
         },
         "east": {
+          "uv": [
+            0,
+            2,
+            2,
+            14
+          ],
           "texture": "#wood"
         },
         "west": {
+          "uv": [
+            14,
+            2,
+            16,
+            14
+          ],
           "texture": "#wood"
         },
         "up": {
+          "uv": [
+            2,
+            14,
+            14,
+            16
+          ],
           "texture": "#wood"
         },
         "down": {
+          "uv": [
+            2,
+            0,
+            14,
+            2
+          ],
           "texture": "#wood"
         }
       }

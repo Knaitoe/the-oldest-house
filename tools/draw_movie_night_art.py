@@ -696,8 +696,8 @@ def prop_textures():
 
 
 # ------------------------------------------------------------------------------------------------ the lake's boards and the audience's things
-def boards(base, gap, grain, seed, width=4, nails=True, horizontal=False, joints=True):
-    """Boards four pixels wide with a dark gap, a little grain, nail heads and a butt joint at a different place on each."""
+def boards(base, gap, grain, seed, width=4, nails=True, horizontal=False, joints=True, ends=None):
+    """Boards four pixels wide with a dark gap, a little grain, nail heads and a butt joint at a different place on each, or only on the boards `ends` names."""
     img = canvas(16, 16, base)
     rng = np.random.default_rng(seed)
     for i in range(16 // width):
@@ -715,6 +715,8 @@ def boards(base, gap, grain, seed, width=4, nails=True, horizontal=False, joints
                 px(img, gx, y % 16, grain)
         if joints:
             jy = int(rng.integers(2, 14))
+            if ends is not None and i not in ends:
+                continue
             rect(img, x0 + 1, jy, x0 + width, jy + 1, gap)
             if nails:
                 px(img, x0 + 2, (jy + 2) % 16, (40, 38, 36))
@@ -725,17 +727,23 @@ def boards(base, gap, grain, seed, width=4, nails=True, horizontal=False, joints
     return img
 
 
+BOARD_ENDS = ((), (0,), (1,), (2,), (3,))
+
+
 def material_textures():
     out = {}
-    # The dock and the barge: sun-greyed boards. She can stand on these.
-    out['movie_dock'] = boards((132, 126, 114), (62, 58, 52), (156, 150, 138), 501)
+    # The dock and the barge: sun-greyed boards. She can stand on these. 0.4.846 (docs/LAST_DRAWINGS_0_4_846.md): the dock's boards and the pier's run on from
+    # block to block, and one of them ends in each further look; every one had ended in every block, a black nail on either side of the joint.
+    for v, ends in enumerate(BOARD_ENDS):
+        out['movie_dock' + (f'_{v}' if v else '')] = boards((132, 126, 114), (62, 58, 52), (156, 150, 138), 501, ends=ends)
     # The screen's raft: tarred, nearly black, with a sheen where the tar is thick.
     raft = boards((44, 40, 36), (20, 18, 16), (70, 66, 58), 502, horizontal=True)
     for x, y in ((3, 2), (9, 6), (12, 13), (5, 10)):
         px(raft, x, y, (92, 88, 80))
     out['movie_raft'] = raft
     # The far pier: oiled cedar, warm and red. She cannot.
-    out['movie_pier'] = boards((166, 104, 62), (92, 54, 30), (192, 128, 80), 503)
+    for v, ends in enumerate(BOARD_ENDS):
+        out['movie_pier' + (f'_{v}' if v else '')] = boards((166, 104, 62), (92, 54, 30), (178, 115, 70), 503, ends=ends)
     # The screen's back and border: black canvas, a woven ground and one seam with its stitches.
     c = canvas(16, 16, (26, 26, 28))
     for y in range(16):
@@ -1026,10 +1034,16 @@ def write_models():
                 v['y'] = y
             variants[f'facing={facing},kind={kind}'] = v
     (ASSETS / 'blockstates/movie_prop.json').write_text(flicker.dumps({'variants': variants}, indent=2) + '\n')
+    states = {}
     for kind in MATERIAL_KINDS:
-        model = {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'the_oldest_house:block/movie_{kind}'}}
-        (folder / f'movie_material_{kind}.json').write_text(flicker.dumps(model, indent=2) + '\n')
-    (ASSETS / 'blockstates/movie_material.json').write_text(flicker.dumps({'variants': {f'kind={k}': {'model': f'the_oldest_house:block/movie_material_{k}'} for k in MATERIAL_KINDS}}, indent=2) + '\n')
+        laid = []
+        for v in range(len(BOARD_ENDS) if kind in ('dock', 'pier') else 1):
+            n = f'_{v}' if v else ''
+            model = {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'the_oldest_house:block/movie_{kind}{n}'}}
+            (folder / f'movie_material_{kind}{n}.json').write_text(flicker.dumps(model, indent=2) + '\n')
+            laid.append({'model': f'the_oldest_house:block/movie_material_{kind}{n}', 'weight': 1 if v else 6})
+        states[f'kind={kind}'] = laid if len(laid) > 1 else {'model': laid[0]['model']}
+    (ASSETS / 'blockstates/movie_material.json').write_text(flicker.dumps({'variants': states}, indent=2) + '\n')
     (ASSETS / 'blockstates/movie_screen.json').write_text(flicker.dumps({'variants': {'': {'model': 'the_oldest_house:block/movie_material_canvas'}}}, indent=2) + '\n')
 
 

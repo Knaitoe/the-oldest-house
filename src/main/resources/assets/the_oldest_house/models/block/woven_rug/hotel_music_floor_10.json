@@ -1,0 +1,7 @@
+{
+  "parent": "the_oldest_house:block/woven_rug/floor_10",
+  "textures": {
+    "rug": "the_oldest_house:block/woven_rug/hotel_music",
+    "floor": "the_oldest_house:block/stanley/lino"
+  }
+}

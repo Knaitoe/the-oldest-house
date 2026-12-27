@@ -65,22 +65,10 @@
           "texture": "#s"
         },
         "up": {
-          "texture": "#d",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#d"
         },
         "down": {
-          "texture": "#d",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#d"
         }
       }
     },

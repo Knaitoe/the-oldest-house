@@ -1,4 +1,4 @@
-"""Author exact Minecraft cuboids/UVs for the girl and woven blindfold. No runtime dependencies."""
+"""Author exact Minecraft cuboids/UVs for the girl, and the cloth's edge on the screen. No runtime dependencies."""
 from pathlib import Path
 import json, math
 import numpy as np
@@ -44,16 +44,9 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from draw_clap_girl import paint as paint_girl
 tex=paint_girl()
 
-item=Image.new('RGBA',(32,32));di=ImageDraw.Draw(item)
-di.polygon([(3,12),(6,8),(23,8),(25,12),(23,19),(7,19),(4,16)],fill=(39,35,43,255))
-for yy in range(9,19):
-    for xx in range(6,24):
-        if item.getpixel((xx,yy))[3]:di.point((xx,yy),fill=(49 if (xx+yy)%3==0 else 34,39 if yy%2==0 else 31,46 if xx%2==0 else 38,255))
-di.line((5,12,2,9),fill=(74,62,75,255),width=2);di.line((24,12,29,8),fill=(74,62,75,255),width=2)
-di.polygon([(25,12),(29,17),(27,23),(24,16)],fill=(45,38,49,255))
-di.polygon([(24,15),(22,23),(24,27),(26,20)],fill=(59,47,61,255))
-di.line((7,9,21,9),fill=(81,68,82,255));di.line((6,18,23,18),fill=(21,18,24,255))
-item.save(ASSETS/'item/blindfold.png')
+# 0.4.846: the blindfold in the hand is drawn by tools/draw_first_items.py, at the game's sixteen pixels. It is opened here for the
+# preview only.
+item=Image.open(ASSETS/'item/blindfold.png').convert('RGBA')
 
 edge=Image.new('RGBA',(64,16));de=ImageDraw.Draw(edge)
 for xx in range(64):

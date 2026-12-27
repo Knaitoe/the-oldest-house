@@ -117,29 +117,47 @@
         "north": {
           "texture": "#t",
           "uv": [
-            0,
             3,
-            16,
+            6,
+            12,
             16
           ]
         },
         "south": {
           "texture": "#t",
           "uv": [
-            0,
             3,
-            16,
+            6,
+            12,
             16
           ]
         },
         "east": {
-          "texture": "#t"
+          "texture": "#t",
+          "uv": [
+            3,
+            6,
+            3.75,
+            16
+          ]
         },
         "west": {
-          "texture": "#t"
+          "texture": "#t",
+          "uv": [
+            3,
+            6,
+            3.75,
+            16
+          ]
         },
         "up": {
-          "texture": "#t"
+          "texture": "#t",
+          "uv": [
+            3,
+            2,
+            12,
+            2.75
+          ]
         },
         "down": {
           "texture": "#t"
@@ -171,7 +189,13 @@
           "texture": "#t"
         },
         "up": {
-          "texture": "#t"
+          "texture": "#t",
+          "uv": [
+            3,
+            4,
+            12,
+            4.75
+          ]
         },
         "down": {
           "texture": "#t"
@@ -203,7 +227,13 @@
           "texture": "#t"
         },
         "up": {
-          "texture": "#t"
+          "texture": "#t",
+          "uv": [
+            3,
+            3,
+            12,
+            4
+          ]
         },
         "down": {
           "texture": "#t"

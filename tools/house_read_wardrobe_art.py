@@ -47,6 +47,209 @@ TANK, JERSEY = ('#e2ded3', '#c8c3b6', '#f1eee6'), ('#8a8d90', '#74777a', '#a3a6a
 PRINT, RUST, THREAD, BUTTON = '#b9b2a0', '#9c6a4f', '#e3e6e3', '#b0904a'
 
 
+# 0.4.846: the coats as they are seen from the hall, sleeves and all, a letter to a pixel (rooms160.hanging has the rule): the row each ends on, its colors, its rows.
+# What tells them apart is drawn first: the ringmaster's braid, the pea coat's two rows of buttons, the chore coat's pockets and the paler square where a badge was
+# unpicked, the swing coat's round collar and pleats, the mac's clasps, five patches, the duffel's horn on cords, the cardigan's second yarn.
+FRONTS = {
+    'ringmaster': (24, dict(m='#7c2423', d='#5a1716', o='#3d1011', k='#1d1615', K='#362826', G='#caa24c', g='#8e6e2c', W='#e4c574'), """
+        ..GWGGGGWG..
+        .GGKKddKKGG.
+        .WgkKddKkgW.
+        .g.kKddKk.g.
+        ....kddk....
+        .m...dd...m.
+        .m.gGWWGg.m.
+        .m...d....m.
+        .m.gGWWGg.m.
+        GG...d....GG
+        gg.gGWWGg.gg
+        .....d......
+        ...gGWWGg...
+        ....GooG....
+        ...GooooG...
+        ..mGoddoGm..
+        ..mGoddoGm..
+        ..mGoddoGm..
+        ..mGoddoGm..
+        ..mGoddoGm..
+        ..mGoddoGm..
+        ..mGoddoGm..
+        ..mGoddoGm..
+        ..mGoddoGm..
+        ..GGooooGG.."""),
+    'pea_coat': (13, dict(l='#445270', m='#38445c', e='#263044', d='#1a2130', k='#12161f', b='#a8adb6'), """
+        ..mmmmmmmm..
+        ..llkkkkll..
+        .dlllkklllm.
+        ..dlllkllld.
+        ...dlllkld..
+        .e..dlldd.e.
+        .e.b...bd.e.
+        .e.....d..e.
+        de.b...bd.ed
+        dd.....d..dd
+        ...b...bd...
+        ..d....d.d..
+        .d.....d..d.
+        ..dddddddd.."""),
+    'chore_coat': (15, dict(l='#7590ad', p='#5c7897', m='#486280', d='#3a5068', k='#273749', b='#d8d2bf', L='#8facc6', c='#55708f'), """
+        ..mmmmmmmm..
+        ..llkkkkll..
+        ..lllkklll..
+        ..dllddlld..
+        ...ddccdd...
+        .mllldbccLm.
+        .mpppdcLLLm.
+        .mpppdcLLLm.
+        .mdddcccccm.
+        .mcccdbcccm.
+        .mlllcclllm.
+        ddpppdcpppdd
+        ..pppdcppp..
+        ..pppdbppp..
+        ..dddccddd..
+        ..mmmdmmmm.."""),
+    'swing_coat': (22, dict(l='#bb8890', m='#955f68', d='#7a4a53', c='#d6b0b4', C='#b48a90', b='#5e363d', B='#81525a', k='#4d2b31'), """
+        ..mmmmmmmm..
+        ..ccckkccc..
+        ..cccddccc..
+        ..Cccd.ccC..
+        ...CC...CC..
+        .m........m.
+        .m...Bb...m.
+        .m...bb...m.
+        .m........m.
+        .m........m.
+        .m...Bb...m.
+        .m...bb...m.
+        .m........m.
+        dm.mmmmmm.md
+        mm.m.lm.m.mm
+        .m.m.Bbm.m.l
+        .m.m.bbm.m.l
+        .m..m..m.m.l
+        .m..m..m..ml
+        m..lm.l.m.ml
+        m..lm.l.m.ml
+        m.l.m.l.m.ml
+        dddddddddddd"""),
+    'collared_coat': (20, dict(l='#8d7f71', m='#6c5f54', d='#54493f', k='#3a322b', f='#ece5d6', F='#d3c9b5', w='#c2b8a3'), """
+        ..fFffffFf..
+        .fffFffFfff.
+        .FwfffFfwfF.
+        ..wwFwwFww..
+        ....mddm....
+        .m...d....m.
+        .m...dk...m.
+        .m...d....m.
+        .m...d....m.
+        .m...dk...m.
+        .m...d....m.
+        .m...d....m.
+        .m...dk...m.
+        dd...d....dd
+        .....d......
+        .....d......
+        .mmmmdmmmmm.
+        .....d......
+        .....d......
+        .....d......
+        .dddddddddd."""),
+    'rain_mac': (22, dict(l='#dec05f', m='#b8942f', d='#94761f', k='#6b5416', b='#3d3a35', B='#7d776a'), """
+        ..mmmmmmmm..
+        ..llkkkkll..
+        ..lllkklll..
+        ..dllddlld..
+        ...ddd.dd...
+        .m...d....m.
+        .m...bB...m.
+        .m...d....m.
+        .m...d....m.
+        .m...bB...m.
+        .m...d....m.
+        .m...d....m.
+        .m...bB...m.
+        dd...d....dd
+        .....d......
+        .....d......
+        .mmmmdmmmmm.
+        .....d......
+        ..ll.d..ll..
+        ..dd.d..dd..
+        .....d......
+        .....d......
+        .dddddddddd."""),
+    'patched_jacket': (12, dict(c='#526a8b', l='#6e86a6', m='#455b7a', d='#34465f', k='#212d3e', b='#c79b56', r='#b8483c', R='#8e342b', y='#d8b84a', Y='#a98a2c', g='#5e8c56', G='#3f653a',
+                                w='#e6e0cf', W='#b3ac98', p='#7c4f86', P='#593863'), """
+        ..mmmmmmmm..
+        ..llkkkkll..
+        .clllddlllc.
+        .crrrcclyyy.
+        .crrrdccYYY.
+        mcRRRdbcyyym
+        mccccdcccccm
+        mcwwwdcgggcm
+        ddwwwdbgggdd
+        ..WWWdcGGG..
+        ..cccdcccc..
+        ..mpPdbmmm..
+        ..mPpdmmmm.."""),
+    'duffel': (23, dict(l='#4f6d5a', m='#33503f', d='#263a2d', k='#17241b', h='#e4d7b4', t='#2a2017', T='#5b442d', L='#6a8a74'), """
+        ..mmmmmmmm..
+        ..lkkkkkkl..
+        .lllkkkklll.
+        .LllllllllL.
+        ..ddllllddd.
+        .m..dddd..m.
+        .m.TthhtT.m.
+        .m...d....m.
+        .m...d....m.
+        .m...d....m.
+        .m.TthhtT.m.
+        .m...d....m.
+        .m...d....m.
+        dd...d....dd
+        ...TthhtT...
+        .....d......
+        .....d......
+        ..lll.d.lll.
+        ..ddd.d.ddd.
+        ..mmm.d.mmm.
+        ..ddd.d.ddd.
+        .....d......
+        .....d......
+        ..dddddddd.."""),
+    'long_cardigan': (25, dict(l='#d6cab2', c='#c0b298', m='#a89a80', d='#8e8169', k='#5f5342', b='#6f5a3e', s='#7c8694', S='#626b78', L='#97a0ad', D='#4f5865'), """
+        ............
+        ..llkkkkll..
+        .clcmkkmclc.
+        .cmclkklcmc.
+        .cmcldklcmc.
+        mcmcmldlmcmc
+        mcmcmdlbmcmc
+        mcmcmdlcmcmc
+        mcmcmdlcmcmc
+        mcmcmdlbmcmc
+        mcmcmdlcmcmc
+        mcmcmdlcmcmc
+        mcmcmdlbmcmc
+        SsmcmdlcmcSs
+        SsddddddddSs
+        ..sSsDLsSs..
+        ..sSsDLsSs..
+        ..sSsDLbSs..
+        ..sSsDLsSs..
+        ..sSsDLsSs..
+        ..sSsDLsSs..
+        ..sSsDLbSs..
+        ..sSsDLsSs..
+        ..sSsDLsSs..
+        ..sSsDLsSs..
+        ..DDDDDDDD..
+        ............"""),
+}
+
+
 def _jersey(d, box, mid, dark, light, rng, rib=False):
     """Knit cotton: speckled, or ribbed in fine vertical lines."""
     for name, (x0, y0, x1, y1) in box.items():
@@ -82,53 +285,15 @@ def tiles(out):
         out[n] = im
     # 0.4.840: the galoshes' rolled rim, its shadow under it.
     d = ImageDraw.Draw(out['galoshes']); d.line((0, 0, 15, 0), fill=CLOTH['galoshes'][2]); d.line((0, 1, 15, 1), fill=CLOTH['galoshes'][1])
-    # The fronts.
-    im = out['ringmaster'].copy(); d = ImageDraw.Draw(im)
-    d.polygon([(4, 0), (8, 7), (6, 0)], fill='#1d1615'); d.polygon([(12, 0), (8, 7), (10, 0)], fill='#1d1615')
-    for y in (6, 8, 10, 12): d.line((3, y, 13, y), fill=GOLD); d.point((3, y), fill='#8e6e2c'); d.point((13, y), fill='#8e6e2c')
-    d.line((8, 7, 8, 15), fill='#5a1716'); out['ringmaster_front'] = im
-    im = out['pea_coat'].copy(); d = ImageDraw.Draw(im)
-    d.polygon([(3, 0), (7, 5), (6, 0)], fill='#252d3c'); d.polygon([(13, 0), (9, 5), (10, 0)], fill='#252d3c'); d.line((10, 5, 10, 15), fill='#1b2130')
-    for y in (6, 9, 12):
-        for x in (5, 11): d.point((x, y), fill='#9aa0aa')
-    d.line((2, 13, 4, 11), fill='#1b2130'); d.line((14, 13, 12, 11), fill='#1b2130'); out['pea_coat_front'] = im
-    im = out['chore_coat'].copy(); d = ImageDraw.Draw(im)
-    d.line((8, 0, 8, 15), fill='#3a5068')
-    for y in (2, 6, 10, 14): d.point((9, y), fill='#c6c0ad')
-    d.rectangle((2, 3, 6, 6), outline='#3a5068'); d.rectangle((2, 9, 6, 13), outline='#3a5068'); d.rectangle((10, 9, 14, 13), outline='#3a5068')
-    d.rectangle((11, 3, 13, 5), fill='#7e98b3'); out['chore_coat_front'] = im  # a lighter square where a badge was unpicked
-    im = out['swing_coat'].copy(); d = ImageDraw.Draw(im)
-    d.ellipse((3, 0, 8, 3), fill='#c69ba2', outline='#86565e'); d.ellipse((8, 0, 13, 3), fill='#c69ba2', outline='#86565e')
-    for y in (5, 9, 13): d.rectangle((7, y, 9, y + 1), fill='#6e434a')
-    out['swing_coat_front'] = im
-    im = out['collared_coat'].copy(); d = ImageDraw.Draw(im)
-    d.line((8, 0, 8, 15), fill='#54493f')
-    for y in (4, 8): d.point((9, y), fill='#3a322b')
-    out['collared_coat_front'] = im
-    im = out['rain_mac'].copy(); d = ImageDraw.Draw(im)
-    d.line((7, 0, 7, 15), fill='#9a7c24')
-    for y in (3, 6): d.rectangle((8, y, 9, y), fill='#3d3a35'); d.line((6, y, 8, y), fill='#3d3a35')
-    out['rain_mac_front'] = im
-    # 0.4.840: the belt and its buckle lie round the waist, where these two are gathered; they had been painted across the chest above it.
-    for n, (belt, shade, buckle) in BELTS.items(): out[n + '_belt'] = rooms160.belt(n + '_belt', belt, shade, buckle)
-    im = out['patched_jacket'].copy(); d = ImageDraw.Draw(im)
-    d.line((8, 0, 8, 15), fill='#3a4c66')
-    for x, y, c in ((3, 3, '#b8483c'), (11, 2, '#d8b84a'), (4, 9, '#5e8c56'), (11, 10, '#e6e0cf'), (7, 13, '#7c4f86')):
-        d.rectangle((x - 1, y - 1, x + 1, y + 1), fill=c); d.point((x, y), fill='#2f2b28')
-    out['patched_jacket_front'] = im
-    im = out['duffel'].copy(); d = ImageDraw.Draw(im)
-    d.line((8, 0, 8, 15), fill='#263a2d')
-    for y in (3, 7, 11): d.line((5, y, 7, y), fill='#2a2620'); d.rectangle((8, y - 1, 10, y), fill=HORN); d.line((11, y, 12, y), fill='#2a2620')
-    d.rectangle((2, 12, 5, 15), outline='#2c4234'); d.rectangle((11, 12, 14, 15), outline='#2c4234'); out['duffel_front'] = im
-    im = out['long_cardigan'].copy(); d = ImageDraw.Draw(im)
-    d.line((8, 0, 8, 15), fill='#8e8169')
-    for y in (2, 6, 10, 14): d.point((9, y), fill='#6f5a3e')
-    out['long_cardigan_front'] = im
+    # The cardigan's second yarn, from the hip down.
     im = Image.new('RGBA', (16, 16), LOWER[0]); d = ImageDraw.Draw(im)
     for x in range(0, 16, 2): d.line((x, 0, x, 15), fill=LOWER[1])
-    d.line((8, 0, 8, 15), fill='#5a6270')
-    for y in (2, 6, 10, 14): d.point((9, y), fill='#6f5a3e')
     out['long_cardigan_lower'] = im
+    # 0.4.846: the fronts, each with its own cut and drawn at the coat's own size (rooms160.hanging).
+    for n, (hem, ink, rows) in FRONTS.items():
+        out[n + '_front'] = rooms160.hanging(out[n], hem, ink, rows, (15, out['long_cardigan_lower']) if n == 'long_cardigan' else None)
+    # 0.4.840: the belt and its buckle lie around the waist, where these two are gathered; they had been painted across the chest above it.
+    for n, (belt, shade, buckle) in BELTS.items(): out[n + '_belt'] = rooms160.belt(n + '_belt', belt, shade, buckle)
     im = Image.new('RGBA', (16, 16), GOLD); _speck(im, 'braid', GOLD, '#9c7a34', '#e4c574', 40); out['wardrobe_braid'] = im
     im = Image.new('RGBA', (16, 16), FLEECE); _speck(im, 'fleece', FLEECE, '#c2b8a3', '#ece5d6', 90); out['wardrobe_fleece'] = im
     im = Image.new('RGBA', (16, 16), HORN); _speck(im, 'horn', HORN, '#b9a781', '#ebdfc0', 30); out['wardrobe_horn'] = im
@@ -137,11 +302,6 @@ def tiles(out):
     d.rectangle((2, 2, 7, 6), fill='#77746c'); out['wardrobe_newsprint'] = im
     im = Image.new('RGBA', (16, 16), '#efe9d6'); _speck(im, 'rubber_toe', '#efe9d6', '#d4ccb4', '#fbf7ea', 25); out['wardrobe_rubber'] = im
     im = Image.new('RGBA', (16, 16), '#2a2420'); _speck(im, 'dark_sole', '#2a2420', '#1d1916', '#3a332d', 25); out['wardrobe_sole'] = im
-    # The plimsolls' sides, written on: a phone number and a heart.
-    im = out['plimsolls'].copy(); d = ImageDraw.Draw(im)
-    for x in (2, 4, 6, 9, 11, 13): d.line((x, 6, x, 8), fill=INK)
-    d.line((3, 7, 3, 7), fill=INK); d.point((7, 11), fill=INK); d.point((9, 11), fill=INK); d.line((7, 12, 9, 12), fill=INK); d.point((8, 13), fill=INK)
-    out['plimsolls_written'] = im
     # The riding boots' scuffed heel.
     im = out['riding_boots'].copy(); d = ImageDraw.Draw(im); d.line((1, 13, 5, 12), fill='#a5774f'); d.point((3, 14), fill='#a5774f'); out['riding_boots_scuffed'] = im
     outfit_tiles(out)
@@ -157,11 +317,6 @@ def outfit_tiles(out):
         elif name == 'tank_shorts':
             for x in range(0, 16, 2): d.line((x, 0, x, 15), fill=dark)
         out[name] = im
-    # The tee's front: a crew neck and a faded print from a concert nobody remembers.
-    im = out['tee_jeans'].copy(); d = ImageDraw.Draw(im)
-    d.line((5, 0, 10, 0), fill=TEE[1]); d.line((6, 1, 9, 1), fill=TEE[1])
-    d.ellipse((5, 5, 10, 10), outline=PRINT); d.line((6, 8, 9, 8), fill=RUST); d.point((7, 6), fill=RUST); d.point((8, 7), fill=PRINT)
-    out['tee_jeans_front'] = im
     # 0.4.840: the outfits' fronts are drawn for the size of the garment, sixteen pixels to a block, and each piece of it (the waistband,
     # a leg) shows its own part. The whole picture had been squeezed onto every one of them.
     # The jeans: a waistband with its button; a leg below it on each side, the pocket's stitching running out to the side seam, and
@@ -191,27 +346,29 @@ def models(model, cube, faced):
     frame = [cube([7, 28, 0], [9, 29, 3], 'brass'), cube([7, 29, 2], [9, 31, 3], 'brass'), cube([7.5, 27, 2.1], [8.5, 28, 2.9], 'metal'), cube([3, 26, 1.5], [13, 27, 3.5], 'oak')]
     tops = {'ringmaster': 12, 'pea_coat': 13, 'chore_coat': 11, 'swing_coat': 4, 'collared_coat': 6, 'rain_mac': 4, 'patched_jacket': 14, 'duffel': 3, 'long_cardigan': 1}
     for n in COATS:
-        top = tops[n]; front = n + '_front'; cut = CUT[n]
-        garment = [cube([3, 22, 2], [13, 26, 7], n), cube([2, max(top, 8) + 4, 2.6], [4, 22.5, 6.4], n), cube([12, max(top, 8) + 4, 2.6], [14, 22.5, 6.4], n)]
+        # 0.4.846: each box shows its own part of the coat's front, shoulders and sleeves too (rooms160.hung).
+        top, cut = tops[n], CUT[n]
+        piece = lambda a, b, side=rooms160.SIDE, cloth=n: rooms160.hung(faced, n + '_front', cloth, a, b, side)
+        garment = [piece([3, 22, 2], [13, 26, 7], rooms160.SLEEVE)] + [piece([x, max(top, 8) + 4, 2.6], [x + 2, 22.5, 6.4], rooms160.SLEEVE) for x in (2, 12)]
         if n == 'ringmaster':
-            # A cutaway front to the waist, and the two tails hanging behind it to the knee.
-            garment += [faced([4, 12, 2.2], [12, 25, 6.8], n, south=front), cube([4.2, 2, 2.4], [7.6, 12, 5.2], n), cube([8.4, 2, 2.4], [11.8, 12, 5.2], n),
+            # A cutaway front to the waist, and the two tails hanging behind it to the knee, edged with braid.
+            garment += [piece([4, 12, 2.2], [12, 25, 6.8]), piece([4.2, 2, 2.4], [7.6, 12, 5.2]), piece([8.4, 2, 2.4], [11.8, 12, 5.2]),
                         cube([3.4, 25.4, 2.5], [12.6, 26.6, 6.6], 'wardrobe_braid')]
         elif n == 'swing_coat':
-            # The bodice, then the skirt flaring out wider than the shoulders. 0.4.840: the skirt shows the front from under the lapels down; they had come again at the waist.
-            garment += [faced([4, 13, 2.2], [12, 25, 6.8], n, south=front), faced([2.6, top, 1.6], [13.4, 13.2, 7.4], n, south=(front, 0, 5, 16, 16)), cube([4.5, 25.5, 1.8], [11.5, 26.8, 6], n)]
+            # The bodice, then the skirt flaring out wider than the shoulders.
+            garment += [piece([4, 13, 2.2], [12, 25, 6.8]), piece([2.6, top, 1.6], [13.4, 13.2, 7.4]), piece([4.5, 25.5, 1.8], [11.5, 26.8, 6])]
         elif n == 'long_cardigan':
             # Knitted to the shins: the first yarn to the hip, then the other.
-            garment += [faced([4, 12, 2.2], [12, 25, 6.8], n, south=front), faced([4.2, top, 2.3], [11.8, 12.1, 6.7], ('long_cardigan_lower', 0, 0), south='long_cardigan_lower')]
+            garment += [piece([4, 12, 2.2], [12, 25, 6.8]), piece([4.2, top, 2.3], [11.8, 12.1, 6.7], cloth='long_cardigan_lower')]
         elif n == 'duffel':
-            garment += [faced([4, top, 2.2], [12, 25, 6.8], n, south=front), cube([4.5, 25.5, 1.8], [11.5, 26.8, 6], n)] + \
+            garment += [piece([4, top, 2.2], [12, 25, 6.8]), piece([4.5, 25.5, 1.8], [11.5, 26.8, 6])] + \
                        [cube([7.4, y, 6.8], [8.6, y + 1.2, 7.4], 'wardrobe_horn') for y in (20, 16, 12)]
         elif cut == 'belted':
             collar = cube([2.8, 24.5, 1.6], [13.2, 26.9, 7.4], 'wardrobe_fleece') if n == 'collared_coat' else cube([3.2, 25.5, 3.5], [12.8, 26.5, 5.5], n)
-            garment += [faced([4, 12, 2.2], [12, 25, 6.8], n, south=front), cube([3.5, top, 2], [12.5, 12.5, 7], n), 
+            garment += [piece([4, 12, 2.2], [12, 25, 6.8]), piece([3.5, top, 2], [12.5, 12.5, 7]),
                         faced([3.8, 11, 1.9], [12.2, 12.2, 7.1], (n + '_belt', 0, 8), south=(n + '_belt', 0, 0)), collar]
         else:  # short jackets with a collar
-            garment += [faced([4, top, 2.2], [12, 25, 6.8], n, south=front), cube([4, 25.3, 1.8], [12, 26.8, 6.3], n)]
+            garment += [piece([4, top, 2.2], [12, 25, 6.8]), piece([4, 25.3, 1.8], [12, 26.8, 6.3])]
         model(n, frame + garment); model(n + '_turned', frame)
     pair = lambda make: [e for x in (0, 8) for e in make(x)]
     model('riding_boots', pair(lambda x: [cube([x + 2, 0, 3], [x + 7, 1, 13], 'wardrobe_sole'), faced([x + 2.2, 1, 3.2], [x + 6.8, 4, 12.8], 'riding_boots', east='riding_boots_scuffed'),
@@ -226,7 +383,7 @@ def models(model, cube, faced):
                 faced([x + 3, 4.5, 7.5], [x + 6, 10, 8.5], ('galoshes', None, 0), south=dark), faced([x + 3, 4.5, 12], [x + 6, 10, 13], ('galoshes', None, 0), north=dark),
                 cube([x + 3, 4.5, 8.5], [x + 6, 5, 12], dark), cube([x + 3, 5, 8.8], [x + 4.7, 8.6, 12], (paper, 8, 7)), cube([x + 4.7, 5, 8.5], [x + 6, 7.8, 11.4], (paper, 8, 8))]
     model('galoshes', pair(galosh))
-    model('plimsolls', pair(lambda x: [cube([x + 2, 0, 3], [x + 7, 1.2, 13], 'wardrobe_rubber'), faced([x + 2.2, 1.2, 3.2], [x + 6.8, 4, 12.8], 'plimsolls', east='plimsolls_written', west='plimsolls_written'),
+    model('plimsolls', pair(lambda x: [cube([x + 2, 0, 3], [x + 7, 1.2, 13], 'wardrobe_rubber'), faced([x + 2.2, 1.2, 3.2], [x + 6.8, 4, 12.8], 'plimsolls', east='plimsolls_written', west='plimsolls_written', up=('plimsolls_written', .2, 4.2, 4.8, 13.8)),
                                        cube([x + 2.1, .6, 2.6], [x + 6.9, 2.4, 3.4], 'wardrobe_rubber')]))
     for n in BOOTS: model(n + '_turned', [cube([2, 0, 3], [14, .5, 13], 'rubber')])
     # 0.4.172: the outfits. A brass rail runs the width of each block on a bracket, so three side by side make one rail; each

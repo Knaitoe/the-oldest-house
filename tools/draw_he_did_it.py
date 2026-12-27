@@ -75,6 +75,21 @@ def grid(palette, rows):
     return im
 
 
+def front(palette, rows, rest=None, beside=()):
+    """0.4.846: a thing's own front, drawn at the size of the face it goes on, in the picture's top left corner (and more of them `beside`, each at its place); what
+    is left is the one color `rest`, for the thing's edges. Whole pictures had been pressed onto faces five to nine pixels wide, two or three pixels to one."""
+    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    if rest:
+        fill(im, 0, 0, 16, 16, rest)
+    for x0, y0, drawn in ((0, 0, rows), *beside):
+        assert len({len(row) for row in drawn}) == 1 and x0 + len(drawn[0]) <= 16 and y0 + len(drawn) <= 16, [len(row) for row in drawn]
+        for y, row in enumerate(drawn):
+            for x, ch in enumerate(row):
+                if ch != '.':
+                    dot(im, x0 + x, y0 + y, palette[ch])
+    return im
+
+
 def plank(seed, base, seams=(), knots=0):
     # Wood: a little grain running along it, seams between the boards, and a knot or two.
     im = new(base, seed, 3); rnd = random.Random(seed + 1)
@@ -101,60 +116,37 @@ def table_top():
     return im
 
 
+SUPPER = (('..oooo..',
+           '.owwwwo.',
+           'owPpwgwo',
+           'owpywwgo',
+           'owwwgwwo',
+           'owmmmvwo',
+           '.ommmvo.',
+           '..oooo..'),
+          ('..oooo..',
+           '.owwwwo.',
+           'owpwwwwo',
+           'owppwgwo',
+           'owwwwwwo',
+           'owmmvwwo',
+           '.owvwwo.',
+           '..oooo..'),
+          ('..oooo..',
+           '.owwwwo.',
+           'owwwwcwo',
+           'owcwwwwo',
+           'owwwsswo',
+           'owwwwswo',
+           '.ocwwwo.',
+           '..oooo..'))
+
+
 def plate(stage):
-    # The supper on a white plate with a blue rim, seen from above: mashed potato, peas and a slice of meat in gravy (0); half of it
-    # gone, the peas pushed about (1); nothing but crumbs and a smear of gravy (2). The corners are clear: the plate is round.
-    rows = ['................',
-            '.....oooooo.....',
-            '...oowwwwwwoo...',
-            '..owwwwwwwwwwo..',
-            '..owwwwwwwwwwo..',
-            '.owwwwwwwwwwwwo.',
-            '.owwwwwwwwwwwwo.',
-            '.owwwwwwwwwwwwo.',
-            '.owwwwwwwwwwwwo.',
-            '.owwwwwwwwwwwwo.',
-            '.owwwwwwwwwwwwo.',
-            '..owwwwwwwwwwo..',
-            '..owwwwwwwwwwo..',
-            '...oowwwwwwoo...',
-            '.....oooooo.....',
-            '................']
-    im = grid({'o': BAND, 'w': CHINA}, rows)
-    potato = ((4, 4), (5, 4), (6, 4), (3, 5), (4, 5), (5, 5), (6, 5), (7, 5), (3, 6), (4, 6), (5, 6), (6, 6), (7, 6), (4, 7), (5, 7), (6, 7))
-    peas = ((9, 4), (11, 4), (10, 5), (12, 5), (9, 6), (11, 6), (10, 7), (12, 7), (11, 8))
-    meat = ((5, 9), (6, 9), (7, 9), (8, 9), (4, 10), (5, 10), (6, 10), (7, 10), (8, 10), (9, 10), (5, 11), (6, 11), (7, 11), (8, 11))
-    gravy = ((9, 9), (10, 10), (10, 11), (9, 12), (4, 11), (8, 12))
-    if stage == 0:
-        for x, y in potato:
-            dot(im, x, y, '#efe2b0')
-        for x, y in ((4, 4), (5, 4), (3, 5)):
-            dot(im, x, y, '#fbf2cc')
-        dot(im, 5, 5, '#e6c860')  # a knob of butter melting into it
-        for x, y in peas:
-            dot(im, x, y, '#5a9a3a')
-        for x, y in meat:
-            dot(im, x, y, '#7a4a30')
-        for x, y in gravy:
-            dot(im, x, y, '#8a5a34')
-    elif stage == 1:
-        for x, y in potato[:7]:
-            dot(im, x, y, '#efe2b0')
-        for x, y in ((3, 6), (5, 7), (7, 7)):
-            dot(im, x, y, '#e2d6a8')
-        for x, y in peas[:4]:
-            dot(im, x, y, '#5a9a3a')
-        dot(im, 6, 11, '#5a9a3a')
-        for x, y in meat[:5]:
-            dot(im, x, y, '#7a4a30')
-        for x, y in gravy[:4] + ((6, 10), (7, 10)):
-            dot(im, x, y, '#9a6a44')
-    else:
-        for x, y in ((4, 6), (8, 10), (10, 5), (6, 11), (11, 9), (5, 8)):
-            dot(im, x, y, '#d8c89a')
-        for x, y in ((7, 9), (8, 9), (9, 10), (9, 11), (8, 12)):
-            dot(im, x, y, '#b48a62')
-    return im
+    # The supper on a white plate with a blue rim, seen from above: mashed potato with a knob of butter, peas and a slice of meat in gravy
+    # (0); half of it gone, the peas pushed about (1); nothing but crumbs and a smear of gravy (2). The corners are clear: the plate is round.
+    return front({'o': BAND, 'w': CHINA, 'P': '#fbf2cc', 'p': '#efe2b0', 'y': '#e6c860', 'g': '#5a9a3a', 'm': '#7a4a30', 'v': '#a0703e', 'c': '#d8c89a',
+                  's': '#b48a62'}, SUPPER[stage])
 
 
 def china():
@@ -278,17 +270,19 @@ def basin():
 
 
 def dirty_plate():
-    # A plate gone in to soak: china with the blue band, smeared with gravy and potato.
-    im = new(CHINA, 12113, 2)
-    for x in range(16):
-        dot(im, x, 0, BAND); dot(im, x, 15, BAND)
-    for y in range(16):
-        dot(im, 0, y, BAND); dot(im, 15, y, BAND)
-    for x, y in ((4, 4), (5, 4), (6, 5), (9, 8), (10, 8), (10, 9), (5, 10), (6, 11), (11, 4)):
-        dot(im, x, y, '#a07a52')
-    for x, y in ((7, 6), (8, 6), (4, 9)):
-        dot(im, x, y, '#e2d4a0')
-    return im
+    # A plate gone in to soak: china with the blue band, smeared with gravy and potato; lying down, and beside it the one that leans.
+    return front({'o': BAND, 'w': CHINA, 'g': '#a07a52', 'p': '#e2d4a0'}, (
+        'ooooooo',
+        'owwwwwo',
+        'owggwwo',
+        'owwgpwo',
+        'owwwwwo',
+        'ooooooo'), CHINA, beside=((8, 0, (
+            'oooooo',
+            'owwwwo',
+            'owwggo',
+            'owpgwo',
+            'owwwwo')),))
 
 
 def water(seed=12114, base='#8ab4c8'):
@@ -356,54 +350,38 @@ def magnet(color, seed):
 
 
 def fridge_drawing(scribbled):
-    # Bea's drawing, held on the fridge door: the tall dark-blue figure with the huge round head, very long arms and short legs, holding
-    # hands with the small girl in the yellow cardigan; beside them three little stick figures, a sun, the grass. Scribbled (2): the
-    # stick figure nearest them gone under hard black crayon.
-    im = new(PAPER, 12161, 1)
-    blue, edge, red, graphite = CRAYON_BLUE, CRAYON_LINE, '#d0302a', '#3a3a3e'
-    head = ['.DDDDD.',
-            'DBkBkBD',
-            'DBBBBBD',
-            'DrBBBrD',
-            'DBrrrBD',
-            '.DDDDD.']
-    for j, row in enumerate(head):
-        for i, ch in enumerate(row):
-            if ch != '.':
-                dot(im, i, 1 + j, {'D': edge, 'B': blue, 'k': '#141418', 'r': red}[ch])
-    for x, y in ((3, 7), (3, 8), (2, 9), (4, 9), (2, 10), (4, 10)):            # body and short legs
-        dot(im, x, y, blue)
-    for x, y in ((2, 7), (1, 8), (0, 9), (0, 10), (0, 11), (1, 12)):           # an arm hanging to the ground
-        dot(im, x, y, blue)
-    for x, y in ((4, 7), (5, 8), (6, 8), (7, 8)):                              # an arm out to her hand
-        dot(im, x, y, blue)
-    # Bea: brown hair, her face, the yellow cardigan, her legs.
-    for x, y in ((8, 6), (9, 6), (10, 6), (8, 7), (10, 7)):
-        dot(im, x, y, '#7a4a2a')
-    dot(im, 9, 7, '#e8b898'); dot(im, 10, 5, '#c8302c')
-    for x in (8, 9, 10):
-        dot(im, x, 8, '#e8c030'); dot(im, x, 9, '#e8c030')
-    for x, y in ((8, 10), (10, 10), (8, 11), (10, 11)):
-        dot(im, x, y, '#e8b898')
-    # The three little stick figures.
-    for cx, top in ((12, 8), (15, 8), (13, 2)):
-        dot(im, cx, top, graphite); dot(im, cx, top + 1, graphite); dot(im, cx, top + 2, graphite)
-        dot(im, cx - 1, top + 1, graphite); dot(im, cx + 1, top + 1, graphite)
-        dot(im, cx - 1, top + 3, graphite); dot(im, cx + 1, top + 3, graphite)
-    for x, y in ((14, 0), (15, 0), (15, 1), (14, 1)):                          # the sun in the corner
-        dot(im, x, y, '#f0c020')
-    for x in range(16):                                                         # the grass
-        dot(im, x, 13, '#5aa040')
-    if scribbled:
-        # The nearest little figure scribbled out, round and round, the crayon pressed so hard it shines.
-        for y in range(7, 13):
-            for x in range(11, 14):
-                dot(im, x, y, '#141416')
-        for x, y in ((11, 6), (12, 6), (13, 13), (12, 13), (10, 12), (14, 8)):
-            dot(im, x, y, '#141416')
-        for x, y in ((12, 8), (11, 10), (13, 11)):
-            dot(im, x, y, '#4a4a52')
-    return im
+    # Bea's drawing, held on the fridge door: the dark-blue figure with the huge round head and the red smile, his arm down to the ground, holding hands
+    # with the small girl in yellow and she with somebody taller; the sun, the grass. The somebody is whoever sits for her tonight, so the head and
+    # hands are bare pencil. What the magnets cover is left empty. Scribbled (2): the somebody gone under hard black crayon. Beside it on the sheet
+    # (9, 0), smaller, the one he taped to his own chair.
+    colors = {'B': CRAYON_BLUE, 'k': '#141418', 'l': '#4a4a52', 'm': '#b8b4ac', 'r': '#d0302a', 'n': '#7a4a2a', 'f': '#e8b898', 'y': '#e8c030', 's': '#f0c020',
+              't': '#4a9088', 'G': '#5aa040', 'p': PAPER}
+    kept = ('pppppsspp',
+            'pBBBpsspp',
+            'BBBBBpppp',
+            'BkBkBpplp',
+            'BrrrBnpmp',
+            'pBBBpfptp',
+            'BpBBBymtp',
+            'BpBBpyplp',
+            'GGGGGGGGG')
+    gone = ('pppppsspp',
+            'pBBBpsspp',
+            'BBBBBpppk',
+            'BkBkBpkkk',
+            'BrrrBnklk',
+            'pBBBpfkkk',
+            'BpBBBykkl',
+            'BpBBpylkk',
+            'GGGGGGkGG')
+    his = ('pBBBpss',
+           'BBBBBss',
+           'BkBkBpp',
+           'BrrrBnp',
+           'pBBBpfp',
+           'BpBBByp',
+           'GGGGGGG')
+    return front(colors, gone if scribbled else kept, PAPER, beside=((9, 0, his),))
 
 
 def bath():
@@ -523,39 +501,23 @@ def hall_wood():
 
 
 def note():
-    # The parents' note: a sheet of lined notepaper folded once, a few lines in a grown-up's ballpoint across it, signed under them.
-    im = new('#f6f4ec', 12131, 1)
-    for y in (2, 5, 8, 11, 14):
-        for x in range(16):
-            dot(im, x, y, '#c4d4e2')
-    for y in range(16):
-        dot(im, 1, y, '#e4a4a4')
-    for y, x0, x1 in ((4, 3, 14), (7, 3, 13), (10, 3, 11), (13, 8, 13)):
-        for x in range(x0, x1):
-            if (x * 5 + y) % 4:
-                dot(im, x, y, '#2a3a6a')
-    for y in range(16):
-        dot(im, 15, y, '#d8d4c8')
-    return im
+    # The parents' note: a sheet of notepaper, two lines in a grown-up's ballpoint across it.
+    return front({'w': '#f6f4ec', 'b': '#46568c'}, (
+        'wwwww',
+        'wbbbw',
+        'wwwww',
+        'wbbww'), '#e4e0d4')
 
 
 def pad_sheet():
-    # A sheet torn from a drawing pad: thick white cartridge paper, its top edge ragged where it came off the spiral, and on it a few
-    # big uneven lines in pencil.
-    im = new('#fbfaf6', 12132, 1)
-    for x in range(16):
-        if x % 3 != 1:
-            dot(im, x, 0, '#d8d4cc')
-        else:
-            im.putpixel((x, 0), (0, 0, 0, 0))
-    for x in range(1, 16, 3):
-        dot(im, x, 1, '#c8c4bc')
-    rnd = random.Random(12133)
-    for y in (4, 7, 10, 13):
-        for x in range(2, 14 if y < 13 else 9):
-            if rnd.random() < .8:
-                dot(im, x, y + rnd.choice((0, 0, 1)), '#5a5a60')
-    return im
+    # A sheet torn from a drawing pad: thick white cartridge paper, its top edge ragged where it came off the spiral, and on it two big uneven lines in pencil.
+    return front({'w': '#fbfaf6', 'd': '#c8c4bc', 'g': '#6e6e74'}, (
+        'wdwdwd',
+        'wwwwww',
+        'wggggw',
+        'wwwwww',
+        'wgggww',
+        'wwwwww'), '#e4e0d8')
 
 
 def wicker():
@@ -1298,43 +1260,49 @@ def porcelain():
 
 
 def toilet_seat():
-    # The toilet seen from above, its seat up: a white ring of the pan's rim round the water in the bowl.
-    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-    for y in range(16):
-        for x in range(16):
-            d = ((x - 7.5) / 7.5) ** 2 + ((y - 8.5) / 8.5) ** 2
-            if d <= 1:
-                dot(im, x, y, '#f2f2ec')
-            if d <= .45:
-                dot(im, x, y, '#dcdcd6')
-            if d <= .3:
-                dot(im, x, y, '#9cc4d0' if y > 7 else '#e6e6e0')
-    return im
+    # The toilet seen from above, its seat up: the pan's rim around the bowl, the water in it.
+    return front({'c': '#dcdcd4', 's': '#f6f6f0', 'd': '#cfcfc8', 'w': '#9cc4d0', 'b': '#e6e6e0'}, (
+        'ccssssscc',
+        'csssssssc',
+        'ssdddddss',
+        'sddbbbdds',
+        'sdbwwwbds',
+        'sdbwwwbds',
+        'sddwwwdds',
+        'ssdddddss',
+        'csssssssc',
+        'ccssssscc'), '#f4f4ee')
 
 
 def toilet_lid():
-    # The lid down: an oval of white plastic, its hinge at the back.
-    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-    for y in range(16):
-        for x in range(16):
-            d = ((x - 7.5) / 7.5) ** 2 + ((y - 8.5) / 8.5) ** 2
-            if d <= 1:
-                dot(im, x, y, '#f4f2ea' if d < .7 else '#dedad0')
-    for x, y in ((5, 4), (6, 4), (4, 5)):
-        dot(im, x, y, '#ffffff')
-    return im
+    # The lid down: an oval of white plastic, its hinge at the back. Standing up it shows as much of itself as there is room for.
+    return front({'c': '#cccac0', 'e': '#dedad0', 'l': '#f4f2ea', 'h': '#ffffff'}, (
+        'cceeeeecc',
+        'cehhlllec',
+        'ehhllllle',
+        'ehlllllle',
+        'ellllllle',
+        'ellllllle',
+        'ellllllle',
+        'ellllllle',
+        'celllllec',
+        'cceeeeecc'), '#dedad0')
 
 
 def basin_top():
-    # The washbasin from above: a china rim round its bowl, the plughole, a bar of soap in the dish at the back.
-    im = porcelain()
-    for y in range(3, 14):
-        for x in range(2, 14):
-            if ((x - 7.5) / 5.5) ** 2 + ((y - 8) / 5) ** 2 <= 1:
-                dot(im, x, y, '#e2e2dc')
-    dot(im, 7, 9, '#6a6e72'); dot(im, 8, 9, '#4a4c50')
-    fill(im, 11, 1, 14, 3, '#e8a8b8'); dot(im, 11, 1, '#f4c8d0')
-    return im
+    # The washbasin from above: a china rim around its bowl, its near side in the light, the plughole, and a bar of soap between the taps at the back.
+    return front({'r': '#f4f4ee', 'b': '#e2e2dc', 'd': '#cdcdc6', 'k': '#6a6e72', 'K': '#4a4c50', 's': '#e8a8b8', 'S': '#f4c8d0', 'e': '#dcdcd6'}, (
+        'rrrrrrrrrrrr',
+        'rrrddddddrrr',
+        'rrddbbbbbbrr',
+        'rddbbbbbbbbr',
+        'rdbbbkKbbbbr',
+        'rdbbbbbbbbbr',
+        'rrbbbbbbbbrr',
+        'rrrbbbbbbrrr',
+        'rrrrrrrrrrrr',
+        'rrrrrSsrrrrr',
+        'eeeeeeeeeeee'), '#f4f4ee')
 
 
 def towel():
@@ -1438,10 +1406,11 @@ def vacuum_bag():
 def vacuum_body():
     # Its hood and base: red plastic, a chrome strip, the dark bumper at the bottom.
     im = new('#b8302a', 12571, 3)
+    # 0.4.846: the strip runs around the base over its bumper, a pixel each; in front and behind the picture had been pressed to half its size to show it.
     for x in range(16):
-        dot(im, x, 3, '#d0d4d8'); dot(im, x, 4, '#9aa0a6'); dot(im, x, 14, '#2a2624'); dot(im, x, 15, '#1a1816')
+        dot(im, x, 14, '#d0d4d8'); dot(im, x, 15, '#1a1816')
     for x in range(16):
-        dot(im, x, 0, '#d8524a')
+        dot(im, x, 0, '#d8524a'); dot(im, x, 3, '#d8524a')
     return im
 
 
@@ -1646,10 +1615,9 @@ def table_model(supper=None, laid=False, spilt=False):
     if supper:
         # The plate: its round picture laid over a thin disc of china, a heap of potato standing up off it.
         e += [element([4, 12, 3], [12, 12.5, 11], {'up': 's', 'north': 'p', 'south': 'p', 'east': 'p', 'west': 'p'},
-                      uv={'up': FULL, 'north': [4, 1, 12, 1.5], 'south': [4, 1, 12, 1.5], 'east': [3, 1, 11, 1.5], 'west': [3, 1, 11, 1.5]})]
+                      uv={'up': [0, 0, 8, 8], 'north': [4, 1, 12, 1.5], 'south': [4, 1, 12, 1.5], 'east': [3, 1, 11, 1.5], 'west': [3, 1, 11, 1.5]})]
         if supper == 'supper':
-            e.append(element([6, 12.5, 5], [8, 13.5, 7], {'all': 's'}, uv={'up': [4, 4, 8, 8], 'north': [4, 5, 8, 6],
-                     'south': [4, 5, 8, 6], 'east': [4, 5, 8, 6], 'west': [4, 5, 8, 6]}))
+            e.append(element([6, 12.5, 5], [8, 13.5, 7], {'all': 's'}, uv={'up': [2, 2, 4, 4], 'down': [2, 2, 4, 4], **{side: [2, 2, 4, 3] for side in ('north', 'south', 'east', 'west')}}))
         # The fork beside it.
         e.append(element([12.5, 12, 4], [13.2, 12.3, 10], {'all': 'f'}))
     if laid and not spilt:
@@ -1678,7 +1646,7 @@ def chair_model(stage):
         e.append(element([3.5, 9, 3.5], [12.5, 10.5, 11.5], {'all': 'c'}))
     if stage == 2:
         # His picture, taped to the back of the backrest by its corners, out toward whoever comes up behind his chair.
-        e += [element([4.5, 9.25, 12.75], [11.5, 16.25, 12.85], {'south': 'd', 'north': 'b'}, uv={'south': FULL}),
+        e += [element([4.5, 9.25, 12.75], [11.5, 16.25, 12.85], {'south': 'd', 'north': 'b'}, uv={'south': [9, 0, 16, 7]}),
               element([4.5, 15.75, 12.85], [5.75, 16.5, 12.95], {'south': 't', 'north': 't'}),
               element([10.25, 15.75, 12.85], [11.5, 16.5, 12.95], {'south': 't', 'north': 't'})]
     return model(e, t, 'chair_paint')
@@ -1702,8 +1670,8 @@ def sink_model(stage):
     if plates:
         # Supper's plates stacked to soak, one leaning up against the side, a cup on its side.
         for i, y in enumerate((11.25, 11.75, 12.25)):
-            e.append(element([4 + i * .5, y, 5 + i * .25], [10.5 + i * .5, y + .5, 11 + i * .25], {'all': 'q', 'up': 'p'}, uv={'up': FULL}))
-        e += [element([4.5, 11.25, 11], [10.5, 15.5, 11.5], {'all': 'q', 'north': 'p'}, uv={'north': FULL}),
+            e.append(element([4 + i * .5, y, 5 + i * .25], [10.5 + i * .5, y + .5, 11 + i * .25], {'all': 'q', 'up': 'p'}, uv={'up': [0, 0, 6.5, 6]}))
+        e += [element([4.5, 11.25, 11], [10.5, 15.5, 11.5], {'all': 'q', 'north': 'p'}, uv={'north': [8, 0, 14, 4.25]}),
               element([11, 11.25, 6], [12.75, 13.25, 8], {'all': 'q'})]
     if running:
         # The tap running: a column from the spout to the water standing in the basin.
@@ -1723,7 +1691,7 @@ def fridge_model(stage):
     e = [element([1, 0, 2], [15, 13, 16], {'all': 'f', 'north': 'u'}, uv={'north': [0, 3, 16, 16]}),
          element([1.5, 13, 2.5], [14.5, 14, 15.5], {'all': 'f'}), element([2.5, 14, 3.5], [13.5, 14.5, 14.5], {'all': 'f'}),
          element([12.5, 2, 1.25], [13.5, 8, 2], {'all': 'h'}),
-         element([3, 1.5, 1.85], [11.5, 10, 2], {'north': 'd'}, uv={'north': FULL})]
+         element([3, 1.5, 1.85], [11.5, 10, 2], {'north': 'd'}, uv={'north': [0, 0, 8.5, 8.5]})]
     for x, y, c in ((3.25, 8.75, 'r'), (10, 8.75, 'y'), (6.5, 1.75, 'g')):
         e.append(element([x, y, 1.35], [x + 1.25, y + 1, 1.85], {'all': c}))
     return model(e, t, 'fridge')
@@ -1816,9 +1784,9 @@ def hall_table_model(stage):
     for x, z in ((1.5, 9.5), (13.5, 9.5), (1.5, 14.5), (13.5, 14.5)):
         e.append(element([x, 0, z], [x + 1, 12, z + 1], {'all': 'w'}))
     if stage >= 1:
-        e.append(element([2.5, 13, 10.5], [7.5, 13.25, 14.5], {'up': 'n', 'north': 'n', 'south': 'n', 'east': 'n', 'west': 'n'}, uv={'up': FULL}))
+        e.append(element([2.5, 13, 10.5], [7.5, 13.25, 14.5], {'up': 'n', 'north': 'n', 'south': 'n', 'east': 'n', 'west': 'n'}, uv={'up': [0, 0, 5, 4]}))
     if stage == 2:
-        e.append(element([8.5, 13, 10], [14, 13.15, 15.5], {'up': 'a', 'north': 'a', 'south': 'a', 'east': 'a', 'west': 'a'}, uv={'up': FULL}))
+        e.append(element([8.5, 13, 10], [14, 13.15, 15.5], {'up': 'a', 'north': 'a', 'south': 'a', 'east': 'a', 'west': 'a'}, uv={'up': [0, 0, 5.5, 5.5]}))
     return model(e, t, 'hall_wood')
 
 
@@ -1909,14 +1877,14 @@ def toilet_model(stage):
     # against the cistern with the seat and the water showing (1).
     t = {'p': 'porcelain', 's': 'toilet_seat', 'l': 'toilet_lid', 'h': 'chrome'}
     e = [element([5, 0, 5], [11, 6, 12], {'all': 'p'}),
-         element([3.5, 6, 2], [12.5, 8, 12], {'all': 'p', 'up': 's'}, uv={'up': FULL}),
+         element([3.5, 6, 2], [12.5, 8, 12], {'all': 'p', 'up': 's'}, uv={'up': [0, 0, 9, 10]}),
          element([2.5, 8, 12], [13.5, 15, 16], {'all': 'p'}),
          element([2, 15, 11.5], [14, 16, 16], {'all': 'p'}),
          element([12.5, 13, 11.25], [13.5, 13.75, 12], {'all': 'h'})]
     if stage == 0:
-        e.append(element([3.5, 8, 2], [12.5, 8.75, 11.5], {'all': 'p', 'up': 'l'}, uv={'up': FULL}))
+        e.append(element([3.5, 8, 2], [12.5, 8.75, 11.5], {'all': 'p', 'up': 'l'}, uv={'up': [0, 0, 9, 9.5]}))
     else:
-        e.append(element([3.5, 8, 11], [12.5, 15, 11.75], {'all': 'p', 'north': 'l'}, uv={'north': FULL}))
+        e.append(element([3.5, 8, 11], [12.5, 15, 11.75], {'all': 'p', 'north': 'l'}, uv={'north': [0, 0, 9, 7]}))
     return model(e, t, 'porcelain')
 
 
@@ -1925,7 +1893,7 @@ def basin_model(stage):
     # tap left running into it (1).
     t = {'p': 'porcelain', 'b': 'basin_top', 'h': 'chrome', 'w': 'water', 'r': 'stream', 'y': 'magnet_yellow', 'g': 'magnet_green'}
     e = [element([6, 0, 9], [10, 9, 14], {'all': 'p'}),
-         element([2, 9, 5], [14, 12, 16], {'all': 'p', 'up': 'b'}, uv={'up': [0, 2, 16, 16]}),
+         element([2, 9, 5], [14, 12, 16], {'all': 'p', 'up': 'b'}, uv={'up': [0, 0, 12, 11]}),
          element([4.5, 12, 13.5], [5.5, 14, 14.5], {'all': 'h'}), element([10.5, 12, 13.5], [11.5, 14, 14.5], {'all': 'h'}),
          element([10.5, 13.5, 12], [11.5, 14, 13.5], {'all': 'h'}),
          element([2.5, 12, 13], [4, 14, 14.5], {'all': 'p'}),
@@ -1942,9 +1910,10 @@ def towel_rail_model(stage):
     e = [element([2, 11, 13], [3, 13, 16], {'all': 'h'}), element([13, 11, 13], [14, 13, 16], {'all': 'h'}),
          element([2, 11.5, 12.5], [14, 12.5, 13.5], {'all': 'h'})]
     if stage == 0:
-        e += [element([3.5, 3, 11.75], [12.5, 13, 12.5], {'all': 't'}, uv={'north': [0, 3, 16, 16], 'south': [0, 3, 16, 16]}),
-              element([3.5, 6, 13.5], [12.5, 13, 14.25], {'all': 't'}),
-              element([3.5, 12.5, 12.5], [12.5, 13, 13.5], {'all': 't'})]
+        e += [element([3.5, 3, 11.75], [12.5, 13, 12.5], {'all': 't'}, uv={'north': [3, 6, 12, 16], 'south': [3, 6, 12, 16], 'east': [3, 6, 3.75, 16], 'west': [3, 6, 3.75, 16],
+                                                                        'up': [3, 2, 12, 2.75]}),
+              element([3.5, 6, 13.5], [12.5, 13, 14.25], {'all': 't'}, uv={'up': [3, 4, 12, 4.75]}),
+              element([3.5, 12.5, 12.5], [12.5, 13, 13.5], {'all': 't'}, uv={'up': [3, 3, 12, 4]})]
     else:
         e += [element([3, 0, 5], [13, 1.5, 13], {'all': 't'}), element([5, 1.5, 6], [11, 2.5, 11], {'all': 't'})]
     return model(e, t, 'towel')
@@ -2022,7 +1991,7 @@ def vacuum_model(stage):
     # The vacuum cleaner in the cupboard under the stairs: an upright, its red hood and base, the cloth bag up the handle, the flex wound
     # round its hooks.
     t = {'b': 'vacuum_body', 'g': 'vacuum_bag', 'm': 'metal', 'f': 'flex', 'k': 'dark'}
-    e = [element([4, 0, 3], [12, 3, 11], {'all': 'b'}, uv={'north': [0, 0, 16, 6], 'south': [0, 0, 16, 6]}),
+    e = [element([4, 0, 3], [12, 3, 11], {'all': 'b'}),
          element([4.5, 0, 2.5], [11.5, 1, 3], {'all': 'k'}),
          element([6, 3, 7], [10, 5, 11], {'all': 'b'}),
          element([5.5, 5, 8], [10.5, 14, 12], {'all': 'g'}),

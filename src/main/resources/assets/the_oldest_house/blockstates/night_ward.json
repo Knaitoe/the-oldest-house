@@ -1,65 +1,284 @@
 {
   "variants": {
-    "facing=north,kind=wall": {
-      "model": "the_oldest_house:block/night_ward_wall"
-    },
-    "facing=east,kind=wall": {
-      "model": "the_oldest_house:block/night_ward_wall",
-      "y": 90
-    },
-    "facing=south,kind=wall": {
-      "model": "the_oldest_house:block/night_ward_wall",
-      "y": 180
-    },
-    "facing=west,kind=wall": {
-      "model": "the_oldest_house:block/night_ward_wall",
-      "y": 270
-    },
-    "facing=north,kind=dado": {
-      "model": "the_oldest_house:block/night_ward_dado"
-    },
-    "facing=east,kind=dado": {
-      "model": "the_oldest_house:block/night_ward_dado",
-      "y": 90
-    },
-    "facing=south,kind=dado": {
-      "model": "the_oldest_house:block/night_ward_dado",
-      "y": 180
-    },
-    "facing=west,kind=dado": {
-      "model": "the_oldest_house:block/night_ward_dado",
-      "y": 270
-    },
-    "facing=north,kind=floor": {
-      "model": "the_oldest_house:block/night_ward_floor"
-    },
-    "facing=east,kind=floor": {
-      "model": "the_oldest_house:block/night_ward_floor",
-      "y": 90
-    },
-    "facing=south,kind=floor": {
-      "model": "the_oldest_house:block/night_ward_floor",
-      "y": 180
-    },
-    "facing=west,kind=floor": {
-      "model": "the_oldest_house:block/night_ward_floor",
-      "y": 270
-    },
-    "facing=north,kind=ceiling": {
-      "model": "the_oldest_house:block/night_ward_ceiling"
-    },
-    "facing=east,kind=ceiling": {
-      "model": "the_oldest_house:block/night_ward_ceiling",
-      "y": 90
-    },
-    "facing=south,kind=ceiling": {
-      "model": "the_oldest_house:block/night_ward_ceiling",
-      "y": 180
-    },
-    "facing=west,kind=ceiling": {
-      "model": "the_oldest_house:block/night_ward_ceiling",
-      "y": 270
-    },
+    "facing=north,kind=wall": [
+      {
+        "model": "the_oldest_house:block/night_ward_wall",
+        "weight": 24
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_wall_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_wall_2",
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=wall": [
+      {
+        "model": "the_oldest_house:block/night_ward_wall",
+        "y": 90,
+        "weight": 24
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_wall_1",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_wall_2",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=wall": [
+      {
+        "model": "the_oldest_house:block/night_ward_wall",
+        "y": 180,
+        "weight": 24
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_wall_1",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_wall_2",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=wall": [
+      {
+        "model": "the_oldest_house:block/night_ward_wall",
+        "y": 270,
+        "weight": 24
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_wall_1",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_wall_2",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=dado": [
+      {
+        "model": "the_oldest_house:block/night_ward_dado",
+        "weight": 20
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_dado_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_dado_2",
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=dado": [
+      {
+        "model": "the_oldest_house:block/night_ward_dado",
+        "y": 90,
+        "weight": 20
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_dado_1",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_dado_2",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=dado": [
+      {
+        "model": "the_oldest_house:block/night_ward_dado",
+        "y": 180,
+        "weight": 20
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_dado_1",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_dado_2",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=dado": [
+      {
+        "model": "the_oldest_house:block/night_ward_dado",
+        "y": 270,
+        "weight": 20
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_dado_1",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_dado_2",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=floor": [
+      {
+        "model": "the_oldest_house:block/night_ward_floor",
+        "weight": 20
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_floor_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_floor_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_floor_3",
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=floor": [
+      {
+        "model": "the_oldest_house:block/night_ward_floor",
+        "y": 90,
+        "weight": 20
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_floor_1",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_floor_2",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_floor_3",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=floor": [
+      {
+        "model": "the_oldest_house:block/night_ward_floor",
+        "y": 180,
+        "weight": 20
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_floor_1",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_floor_2",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_floor_3",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=floor": [
+      {
+        "model": "the_oldest_house:block/night_ward_floor",
+        "y": 270,
+        "weight": 20
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_floor_1",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_floor_2",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_floor_3",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=north,kind=ceiling": [
+      {
+        "model": "the_oldest_house:block/night_ward_ceiling",
+        "weight": 30
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_ceiling_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_ceiling_2",
+        "weight": 1
+      }
+    ],
+    "facing=east,kind=ceiling": [
+      {
+        "model": "the_oldest_house:block/night_ward_ceiling",
+        "y": 90,
+        "weight": 30
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_ceiling_1",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_ceiling_2",
+        "y": 90,
+        "weight": 1
+      }
+    ],
+    "facing=south,kind=ceiling": [
+      {
+        "model": "the_oldest_house:block/night_ward_ceiling",
+        "y": 180,
+        "weight": 30
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_ceiling_1",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_ceiling_2",
+        "y": 180,
+        "weight": 1
+      }
+    ],
+    "facing=west,kind=ceiling": [
+      {
+        "model": "the_oldest_house:block/night_ward_ceiling",
+        "y": 270,
+        "weight": 30
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_ceiling_1",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/night_ward_ceiling_2",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "facing=north,kind=curtain": {
       "model": "the_oldest_house:block/night_ward_curtain"
     },

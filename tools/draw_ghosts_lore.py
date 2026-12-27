@@ -1,47 +1,71 @@
 """Draw the Barretts' papers, laptop, stored cross and camera-only shrine at native pixel scale.
 
 0.4.325 adds the sisters' plan: Merry's glittery pocket pad, the sugar and flour canisters (closed, and left open with a spoon and
-spilled powder), the small capped jar of white powder on the shrine's bench, and the empty jar Merry sets down by the cross."""
+spilled powder), the small capped jar of white powder on the shrine's bench, and the empty jar Merry sets down by the cross.
+
+0.4.846: every picture had been squeezed whole onto every face, a slip's 32 pixels onto 12 and a cross's arm two pixels wide showing the sixteen columns of a
+block. A pixel of a picture is a pixel of the model now: what has a front of its own is drawn at that front's size, and a plain material lies on a face at the
+game's own place, a patch as large as the face."""
 from pathlib import Path
 from PIL import Image, ImageDraw
 import argparse, io, json, random
 import flicker
+import redrawn
+import tile_marks
+from redrawn import art
 
 ROOT=Path(__file__).resolve().parents[1]
 A=ROOT/'src/main/resources/assets/the_oldest_house'
 FACES=('north','south','east','west','up','down')
-GLYPHS={'D':['110','101','101','101','110'],'U':['101','101','101','101','111'],
-        'E':['111','100','110','100','111'],'4':['101','101','111','001','001'],
-        'T':['111','010','010','010','010'],'Y':['101','101','010','010','010'],
-        'P':['110','101','110','100','100'],'S':['111','100','111','001','111'],
-        'F':['111','100','110','100','100'],'A':['010','101','111','101','101'],
-        'M':['101','111','111','101','101'],'I':['111','010','010','010','111'],
-        'L':['100','100','100','100','111'],'O':['111','101','101','101','111'],
-        'R':['110','101','110','101','101'],'G':['111','100','101','101','111']}
 
-def word(draw,text,x,y,color,scale=1):
-    for c in text:
-        for row,line in enumerate(GLYPHS.get(c,['000']*5)):
-            for col,pixel in enumerate(line):
-                if pixel=='1':draw.rectangle((x+col*scale,y+row*scale,x+(col+1)*scale-1,y+(row+1)*scale-1),fill=color)
-        x+=4*scale
+def corner(size,*drawings):
+    """Drawings laid into a picture, each with the place of its upper left corner; what they leave free takes the color of the first one's last pixel."""
+    im=Image.new('RGBA',(size,size),drawings[0][0].getpixel((drawings[0][0].width-1,drawings[0][0].height-1)))
+    for drawing,x,y in drawings:im.paste(drawing,(x,y))
+    return im
 
+SLIP={'p':'#e4ddc7','h':'#8b9798','r':'#9b5e52','l':'#aaa393'}
+LAPTOP={'c':'#777b79','h':'#8b8f8d','k':'#323839','K':'#454c4d','t':'#5a6263','b':'#43596a','B':'#8fa1ac','p':'#deded4','d':'#415868','g':'#9a9c95','y':'#d9ce87'}
+JAR={'L':'#dfeceb','g':'#b9cac8','G':'#a3b5b3','w':'#e9e6dc','v':'#d3cfc3','d':'#dedad0'}
+TIN={'h':'#e9e2cf','c':'#ddd5c0','d':'#bfb6a0','b':'#6e898b','B':'#5b7476','w':'#ece6d4'}
+PAD={'g':'#8c8b84','y':'#d8b739','L':'#f7e68c','d':'#b9982b','W':'#fff6c6'}
 def paintings():
     out={}
-    paper=Image.new('RGBA',(32,32),'#e4ddc7');d=ImageDraw.Draw(paper)
-    d.line((2,2,29,2),fill='#8b9798');d.line((3,6,25,6),fill='#81827b')
-    for y in (10,13,16,27):d.line((4,y,26-(y%3)*2,y),fill='#aaa393')
-    word(d,'DUE',8,20,'#9b5e52');d.line((17,0,17,31),fill='#d5ccb5');out['paper']=paper
-    keys=Image.new('RGBA',(32,16),'#777b79');d=ImageDraw.Draw(keys)
-    for y in (2,5,8):
-        for x in range(2,30,4):d.rectangle((x,y,x+2,y+1),fill='#323839')
-    d.rectangle((12,11,20,14),fill='#5a6263');out['keyboard']=keys
-    screen=Image.new('RGBA',(64,48),'#deded4');d=ImageDraw.Draw(screen)
-    d.rectangle((0,0,63,10),fill='#43596a');word(d,'FAMILY',3,3,'#e4e4d9')
-    word(d,'4',5,17,'#415868',3);word(d,'TYPES',23,14,'#555d5c')
-    d.rectangle((22,25,59,30),fill='#d9ce87')
-    for y,length in ((23,35),(27,36),(31,31),(36,35),(40,29),(44,34)):d.line((23,y,23+length,y),fill='#83857d')
-    out['screen']=screen
+    # A slip from the bank, twelve pixels by ten: a heading, what is owed line by line with its sums to the right, and the total in red.
+    out['paper']=corner(16,(art("""
+        pppppppppppp
+        phhhhhhppppp
+        pppppppppppp
+        plllllppllpp
+        pppppppppppp
+        pllllllpllpp
+        pppppppppppp
+        plllppprrrpp
+        ppppppprrrpp
+        pppppppppppp""",SLIP),0,0))
+    # The laptop. Whoever uses it sits to the north, so the touchpad is at the top of the picture and the last row of keys below, by the screen.
+    out['keyboard']=corner(16,(art("""
+        hhhhhhhhhhhh
+        ccccttttcccc
+        ccccttttcccc
+        cccccccccccc
+        ckckkkkkkckc
+        cccccccccccc
+        kkckkckkckkc
+        cccccccccccc
+        ckkckkckkckk
+        cccccccccccc""",LAPTOP),0,0))
+    # Her shot of it says that a large 4 is to be seen above the paragraphs; the paragraph she had selected is the yellow one.
+    out['screen']=corner(16,(art("""
+        bBBBbbbbbbbb
+        pppppppppppp
+        pdpdpppppppp
+        pdpdpggggggp
+        pdddpppppppp
+        pppdpggggppp
+        pppdpppppppp
+        pyyyyyyyyyyp
+        pggggggggppp""",LAPTOP),0,0))
     for name,color in [('pewter','#777870'),('cloth','#d7d0b8')]:
         im=Image.new('RGBA',(16,16),color);d=ImageDraw.Draw(im)
         if name=='pewter':
@@ -51,25 +75,34 @@ def paintings():
             for x in (2,6,11,14):d.line((x,0,x,15),fill='#c4bca4')
             for box in ((1,11,4,14),(10,7,12,9),(6,14,10,15)):d.rectangle(box,fill='#b5a98e')
         out[name]=im
-    # Merry's pocket pad: a glittery yellow cover over its spiral, the page edges showing.
-    pad=Image.new('RGBA',(16,16),'#d8b739');d=ImageDraw.Draw(pad)
-    for x,y,c in ((2,4,'#f7e68c'),(6,7,'#fff6c6'),(11,5,'#f2db6a'),(4,11,'#f7e68c'),(9,12,'#fff6c6'),(13,9,'#f2db6a'),(7,2,'#b9982b'),(12,13,'#b9982b'),(3,8,'#b9982b')):d.point((x,y),fill=c)
-    for x in range(1,15,3):d.rectangle((x,0,x+1,1),fill='#8c8b84')
-    out['pad']=pad
+    # Merry's pocket pad: a glittery yellow cover under its spiral, the page edges showing.
+    out['pad']=corner(16,(art("""
+        gdgdgd
+        yyyyyy
+        yLyyyd
+        yyyyWd
+        yyyyyd
+        yyWyyd
+        Lyyydd""",PAD),0,0))
     # The jar: a small glass jar, full of white powder or empty but for a dusting at the bottom.
-    for name,full in (('jar_full',True),('jar_empty',False)):
-        im=Image.new('RGBA',(16,16),'#b9cac8');d=ImageDraw.Draw(im)
-        if full:
-            d.rectangle((0,2,15,15),fill='#e9e6dc')
-            for x,y in ((2,5),(7,9),(12,4),(4,13),(10,12),(14,8)):d.point((x,y),fill='#d3cfc3')
-        else:
-            d.rectangle((0,13,15,15),fill='#dedad0')
-        d.line((2,1,2,12),fill='#dfeceb');d.line((3,1,3,6),fill='#d2e1df');out[name]=im
-    # The canisters: cream enamel, a band with the word on it, and what is inside them.
-    for name,word_ in (('canister_sugar','SUGAR'),('canister_flour','FLOUR')):
-        im=Image.new('RGBA',(32,32),'#ddd5c0');d=ImageDraw.Draw(im)
-        d.rectangle((0,9,31,20),fill='#6e898b');word(d,word_,6,12,'#ece6d4')
-        d.line((0,30,31,30),fill='#bfb6a0');d.line((4,0,4,31),fill='#e9e2cf');out[name]=im
+    out['jar_full']=corner(16,(art("LgG\nwww\nwwv\nwvv",JAR),0,0));out['jar_empty']=corner(16,(art("LgG\nLgG\nLgG\nddd",JAR),0,0))
+    # The canisters: cream enamel with a band round them. Four and a half pixels are too few for the word on it, and any mark there read as a letter.
+    out['canister_sugar']=corner(16,(art("""
+        hcccd
+        hcccd
+        bbbbB
+        bbbbB
+        hcccd
+        hcccd
+        ddddd""",TIN),0,0));out['canister_flour']=corner(16,(art("""
+        hcccd
+        hcccd
+        bbbbB
+        bbbbB
+        bbbbB
+        hcccd
+        hcccd
+        ddddd""",TIN),0,0))
     powder=Image.new('RGBA',(16,16),'#ece9df');d=ImageDraw.Draw(powder)
     for x,y in ((1,2),(5,6),(9,3),(13,10),(3,12),(11,14),(7,9)):d.point((x,y),fill='#d6d1c4')
     out['powder']=powder
@@ -81,50 +114,65 @@ def paintings():
     d.rectangle((22,23,27,26),fill='#d8d1b1');d.rectangle((26,21,28,24),fill='#d8d1b1');out['picture']=picture
     return out
 
-def speckle(im,rng,colours,count):
-    d=ImageDraw.Draw(im)
-    for _ in range(count):d.point((rng.randrange(im.width),rng.randrange(im.height)),fill=rng.choice(colours))
-
+SHRINE={'k':'#120d0a','b':'#2c241c','B':'#221b15','s':'#77604c','g':'#8a8a80','r':'#523927','o':'#3f4035','w':'#8b857a','W':'#a39c8f','t':'#3a3530','x':'#4a2f27',
+        'c':'#4a4237','C':'#574d40','e':'#352f27','f':'#292420','a':'#4a4337','n':'#6f6553','N':'#5a5243'}
 def shrine_paintings():
     """0.4.325 (owner: "texture custom blocks for the effigy. they should be dark and ominous. still painted in minecraft's vanilla
-    style"): the shrine's own materials, 16 pixels to the block like vanilla's, in a few close dark tones each."""
-    rng=random.Random(325);out={}
-    # Bench wood stained almost black: four planks, grain lines, a knot, the seams darker still.
-    wood=Image.new('RGBA',(16,16),'#2e2219');d=ImageDraw.Draw(wood)
-    for y in (3,7,11,15):d.line((0,y,15,y),fill='#160f0b')
-    for y,shift in ((1,3),(5,9),(9,1),(13,6)):d.line((shift,y,shift+5,y),fill='#3b2b1f');d.point(((shift+9)%16,y+1),fill='#241a13')
-    d.point((11,5),fill='#140e0a');d.point((12,5),fill='#1c140f');d.point((4,13),fill='#140e0a')
-    speckle(wood,rng,['#33261c','#281d15'],22);out['altar_wood']=wood
-    # Drop cloth gone grey-brown with damp: long folds, a tide line, rust-coloured stains low down.
-    shroud=Image.new('RGBA',(16,16),'#3b3631');d=ImageDraw.Draw(shroud)
-    for x in (2,7,12):d.line((x,0,x,15),fill='#2c2824')
-    for x in (4,10):d.line((x,0,x,15),fill='#46403a')
-    d.line((0,11,15,10),fill='#322d29')
-    for box_ in ((3,12,5,14),(9,13,10,15),(13,11,14,12)):d.rectangle(box_,fill='#4a2f27')
-    d.point((4,15),fill='#3a221c');speckle(shroud,rng,['#35302c','#403a35'],18);out['shroud']=shroud
-    # Pewter blackened with tarnish, a few dull highlights where it was handled.
-    tarnish=Image.new('RGBA',(16,16),'#454741');d=ImageDraw.Draw(tarnish)
-    for box_,c in (((1,2,2,6),'#5e605a'),((9,1,10,3),'#666861'),((4,9,7,12),'#2c2e2a'),((11,7,14,9),'#313330'),((6,4,8,5),'#383a36')):d.rectangle(box_,fill=c)
-    speckle(tarnish,rng,['#3a3c37','#50524c','#262824'],26);out['tarnish']=tarnish
-    # The rag over the head: filthy, knotted, darker at the edges.
-    rag=Image.new('RGBA',(16,16),'#4a4237');d=ImageDraw.Draw(rag)
-    d.rectangle((0,0,15,1),fill='#352f27');d.rectangle((0,14,15,15),fill='#352f27')
-    for x,y in ((3,4),(9,6),(12,10),(5,11)):d.rectangle((x,y,x+1,y+1),fill='#2b261f')
-    speckle(rag,rng,['#544b3f','#3e372e'],20);out['rag']=rag
+    style"): the shrine's own materials, 16 pixels to the block like vanilla's, in a few close dark tones each. 0.4.846: the bench is 24 pixels long, the
+    cross 32 high and the cloths hang 22 down, so wood, cloth and pewter are pictures of 32 pixels here, at the same sixteen to a block."""
+    out={}
+    # Bench wood stained almost black: planks four pixels wide, each with its grain, the seams darker still; a knot here and there.
+    wood=Image.new('RGBA',(32,32),'#2e2219');d=ImageDraw.Draw(wood);rng=random.Random(325)
+    for row in range(8):
+        y=row*4;d.line((0,y+3,31,y+3),fill='#160f0b')
+        for x in range(0,32,16):
+            at=(x+3+row*7)%32;d.line((at,y+1,min(31,at+5),y+1),fill='#3b2b1f');d.line(((at+8)%32,y+2,min(31,(at+8)%32+3),y+2),fill='#241a13');d.line(((at+12)%32,y,min(31,(at+12)%32+2),y),fill='#36281d')
+    for x,y in ((11,5),(20,17),(5,26),(27,9)):d.line((x,y,x+1,y),fill='#140e0a')
+    out['altar_wood']=wood
+    # Drop cloth gone gray-brown with damp, five pixels wide and 22 long: folds down its length, a tide line, rust-colored stains low down.
+    def hanging(stains,tide):
+        im=Image.new('RGBA',(5,22),'#3b3631');px=im.load();c=lambda h:tuple(int(h[i:i+2],16) for i in (1,3,5))+(255,)
+        for y in range(22):
+            for x,fold in ((1,'#2c2824'),(3,'#46403a')):px[x,y]=c(fold)
+            if y>=tide:
+                for x in range(5):px[x,y]=c(('#312c28','#26221f','#312c28','#3a352f','#312c28')[x])
+        for x,y in stains:px[x,y]=c('#4a2f27')
+        for x in range(0,5,2):px[x,21]=c('#26221f')
+        return im
+    out['shroud']=corner(32,(hanging([(2,16),(2,17),(3,17),(2,18),(3,18),(3,19),(3,20),(0,19),(0,20)],14),0,0),(hanging([(0,15),(1,15),(1,16),(0,17),(1,17),(1,18),(1,19),(4,18),(4,19),(3,20),(4,20)],13),5,0))
+    # Pewter blackened with tarnish: a few duller patches, and fewer highlights where it was handled.
+    tarnish=Image.new('RGBA',(32,32),'#454741');d=ImageDraw.Draw(tarnish);rng=random.Random(326)
+    for n,(x,y) in enumerate(tile_marks.strewn(rng,20,5,size=32)):
+        w,h=rng.choice(((2,3),(3,2),(2,2),(1,3)));d.rectangle((x,y,min(31,x+w-1),min(31,y+h-1)),fill=('#383a36','#50524c','#2f312d','#50524c','#383a36','#62645d')[n%6])
+    out['tarnish']=tarnish
+    # The rag over the head: filthy, folded over, darker at its hem.
+    out['rag']=corner(16,(art("""
+        cccccc
+        Ccccce
+        cCccec
+        ccCcec
+        cccecc
+        eeeeee""",SHRINE),0,0),(art("cCccec\nccCecc\neeeeee",SHRINE),6,0))
     # Two dim pictures in black frames: a robed man with a knife raised over a kneeling figure, and a lamb tied on a stone.
-    knife=Image.new('RGBA',(16,16),'#120d0a');d=ImageDraw.Draw(knife)
-    d.rectangle((1,1,14,14),fill='#2c241c');d.rectangle((1,10,14,14),fill='#221b15')
-    d.rectangle((4,4,6,10),fill='#4a3324');d.rectangle((4,2,6,3),fill='#6b5442');d.line((7,4,9,2),fill='#7a7a70')
-    d.rectangle((9,8,12,10),fill='#3a3a30');d.point((10,7),fill='#6b5442');speckle(knife,rng,['#30281f'],8);out['icon_knife']=knife
-    lamb=Image.new('RGBA',(16,16),'#120d0a');d=ImageDraw.Draw(lamb)
-    d.rectangle((1,1,14,14),fill='#26201a');d.rectangle((2,10,13,13),fill='#3a3530')
-    d.rectangle((4,7,10,9),fill='#8b857a');d.rectangle((10,6,12,8),fill='#8b857a');d.point((11,7),fill='#1a1612')
-    for x in (5,9):d.line((x,10,x,10),fill='#5c574e')
-    d.line((3,8,13,8),fill='#4a2f27');speckle(lamb,rng,['#2c251e'],8);out['icon_lamb']=lamb
-    # Candle stubs: grimy tallow, dark wax runs.
-    wax=Image.new('RGBA',(16,16),'#6f6553');d=ImageDraw.Draw(wax)
-    for x in (2,6,11):d.line((x,4,x,12+(x%3)),fill='#5a5243')
-    d.rectangle((0,0,15,2),fill='#4a4337');speckle(wax,rng,['#7a705d','#625946'],14);out['wax']=wax
+    out['icon_knife']=corner(16,(art("""
+        kkkkkk
+        kbbbgk
+        kbsgbk
+        krrbbk
+        krrbsk
+        krrook
+        krrook
+        kkkkkk""",SHRINE),0,0));out['icon_lamb']=corner(16,(art("""
+        kkkkkk
+        kbbbbk
+        kbbbbk
+        kbbbWk
+        kwwwWk
+        kwxwbk
+        kttttk
+        kkkkkk""",SHRINE),0,0))
+    # Candle stubs: grimy tallow, dark wax run down one side.
+    out['wax']=corner(16,(art("aa\nnN\nnN\nnn",SHRINE),0,0))
     return out
 
 def cats(vines):
@@ -145,33 +193,43 @@ def cats(vines):
     return im
 
 def box(lo,hi,texture,over=None,rotation=None):
-    faces={f:{'texture':'#'+texture,'uv':[0,0,16,16]} for f in FACES}
-    for f,t in (over or {}).items():faces[f]['texture']='#'+t
+    """One box. A texture is a material, which lies at the game's own place; or (name, x, y), the patch of a drawing that begins there. Either is as large as the face."""
+    faces={}
+    for f in FACES:
+        spec=(over or {}).get(f,texture);name,*at=spec if isinstance(spec,tuple) else (spec,);w,h=redrawn.size_of(lo,hi,f);size=SIZES.get(name,16)
+        if not at:
+            x0,y0,z0,x1,y1,z1=*lo,*hi
+            own={'north':(16-x1,16-y1),'south':(x0,16-y1),'west':(z0,16-y1),'east':(16-z1,16-y1),'up':(x0,z0),'down':(x0,16-z1)}[f]
+            at=[v%size if v%size+n<=size else size-n for v,n in zip(own,(w,h))]
+        assert at[0]+w<=size and at[1]+h<=size,(name,at,w,h)
+        faces[f]={'texture':'#'+name,'uv':[round(v*16/size,4) for v in (at[0],at[1],at[0]+w,at[1]+h)]}
     result={'from':list(lo),'to':list(hi),'faces':faces}
     if rotation:result['rotation']=rotation
     return result
 
+SIZES={n:im.width for n,im in paintings().items()}
 def models():
-    textures={n:'the_oldest_house:block/ghosts_lore/'+n for n in paintings()}
+    textures={n:'the_oldest_house:block/ghosts_lore/'+n for n in SIZES}
     textures.update(wood='minecraft:block/spruce_planks',dark='minecraft:block/gray_concrete',black='minecraft:block/black_concrete',particle='the_oldest_house:block/ghosts_lore/pewter')
-    base=[box((2,-1,4),(14,0,14),'dark',{'up':'keyboard'})]
+    base=[box((2,-1,4),(14,0,14),'dark',{'up':('keyboard',0,0)})]
     closed=base+[box((2,0,4),(14,1,14),'dark')]
-    opened=base+[box((2,0,12),(14,9,13),'black',{'north':'screen'}, {'origin':[8,0,12],'axis':'x','angle':22.5})]
-    papers=[box((2,0,3),(14,.2,13),'paper'),box((3,.2,4),(15,.4,14),'paper'),box((9,.4,10),(12,.55,10.3),'pewter'),box((11.7,.4,10),(12,.55,13),'pewter')]
+    opened=base+[box((2,0,12),(14,9,13),'black',{'north':('screen',0,0)}, {'origin':[8,0,12],'axis':'x','angle':22.5})]
+    slip=lambda lo,hi:box(lo,hi,('paper',0,12),{'up':('paper',0,0),'down':('paper',0,0)})
+    papers=[slip((2,0,3),(14,.2,13)),slip((3,.2,4),(15,.4,14)),box((9,.4,10),(12,.55,10.3),'pewter'),box((11.7,.4,10),(12,.55,13),'pewter')]
     # The stored cross as the novel has it: tarnished and smeared with dirt, a dirty rag over the head.
-    cross=[box((7,0,8),(9,32,10),'tarnish'),box((-2,23,8),(18,26,10),'tarnish'),box((5,24,5),(11,30,10.5),'rag')]
+    cross=[box((7,0,8),(9,32,10),'tarnish'),box((-2,23,8),(18,26,10),'tarnish'),box((5,24,5),(11,30,10.5),('rag',0,0))]
     # 0.4.325: the shrine in its own dark materials (shrine_paintings): black-stained bench, damp drop cloths, tarnished figure and
     # cross, a filthy rag, two dim pictures, and three burnt-down candles on the bench.
     shrine=[box((-4,7,2),(20,9,15),'altar_wood'),box((-3,0,3),(-1,7,5),'altar_wood'),box((17,0,12),(19,7,14),'altar_wood'),
-            box((-4,10,14),(1,32,14.3),'shroud'),box((15,10,14),(20,32,14.3),'shroud'),
+            box((-4,10,14),(1,32,14.3),('shroud',0,0)),box((15,10,14),(20,32,14.3),('shroud',5,0)),
             box((5.5,16,6),(10.5,24.4,8),'tarnish'),box((0,22,6),(16,23.5,8),'tarnish'),
-            box((6,9,6.5),(7.5,16,8),'tarnish'),box((8.5,9,6.5),(10,16,8),'tarnish'),box((5,14,5.5),(11,17,8.5),'rag'),
-            box((-3,9,12),(3,17,12.4),'altar_wood',{'north':'icon_knife'}),box((13,9,12),(19,17,12.4),'altar_wood',{'north':'icon_lamb'}),
-            box((-2.5,9,4),(-1,11.5,5.5),'wax'),box((-1.9,11.5,4.6),(-1.6,12.3,4.9),'dark'),
-            box((12,9,3.5),(13.5,10.5,5),'wax'),box((15.5,9,5),(17,12,6.5),'wax'),box((16.1,12,5.6),(16.4,12.8,5.9),'dark')]
-    pad=[box((5,0,6),(10.5,.6,13),'paper',{'up':'pad'}),box((11.5,0,6.5),(12.1,.5,12.5),'dark')]
+            box((6,9,6.5),(7.5,16,8),'tarnish'),box((8.5,9,6.5),(10,16,8),'tarnish'),box((5,14,5.5),(11,17,8.5),('rag',6,0)),
+            box((-3,9,12),(3,17,12.4),'altar_wood',{'north':('icon_knife',0,0)}),box((13,9,12),(19,17,12.4),'altar_wood',{'north':('icon_lamb',0,0)}),
+            box((-2.5,9,4),(-1,11.5,5.5),('wax',0,0)),box((-1.9,11.5,4.6),(-1.6,12.3,4.9),'dark'),
+            box((12,9,3.5),(13.5,10.5,5),('wax',0,0)),box((15.5,9,5),(17,12,6.5),('wax',0,0)),box((16.1,12,5.6),(16.4,12.8,5.9),'dark')]
+    pad=[box((5,0,6),(10.5,.6,13),('paper',0,12),{'up':('pad',0,0),'down':('pad',0,0)}),box((11.5,0,6.5),(12.1,.5,12.5),'dark')]
     def canister(x0,word_,h,lid):
-        out=[box((x0,0,6),(x0+4.5,h,10.5),'canister_'+word_,{'up':'pewter' if lid else 'powder','down':'pewter'})]
+        out=[box((x0,0,6),(x0+4.5,h,10.5),('canister_'+word_,0,0),{'up':'pewter' if lid else 'powder','down':'pewter'})]
         if lid:out.append(box((x0-.2,h,5.8),(x0+4.7,h+.6,10.7),'pewter'))
         return out
     closed_tins=canister(2.5,'sugar',7,True)+canister(9,'flour',8,True)
@@ -179,8 +237,8 @@ def models():
         box((1,0,11.5),(5.5,.5,15.5),'pewter'),box((9.5,0,11.8),(14,.5,15.8),'pewter'),
         box((6,0,4),(7.6,.3,12),'pewter'),box((6.2,.3,3.2),(7.4,.6,4.6),'pewter'),
         box((5.5,0,12),(9,.12,14),'powder'),box((7.5,0,14),(9.5,.1,15.5),'powder'),box((0.5,0,4.5),(2.5,.1,6),'powder')]
-    jar_on_bench=[box((2.5,9,8),(5.5,12.5,11),'jar_full'),box((2.3,12.5,7.8),(5.7,13.3,11.2),'pewter')]
-    empty=[box((6.5,0,3),(9.5,3.5,6),'jar_empty'),box((6.3,3.5,2.8),(9.7,4.3,6.2),'pewter')]
+    jar_on_bench=[box((2.5,9,8),(5.5,12.5,11),('jar_full',0,0)),box((2.3,12.5,7.8),(5.7,13.3,11.2),'pewter')]
+    empty=[box((6.5,0,3),(9.5,3.5,6),('jar_empty',0,0)),box((6.3,3.5,2.8),(9.7,4.3,6.2),'pewter')]
     return {name:{'textures':textures,'elements':elements,'ambientocclusion':True} for name,elements in {
         'bank_slips':papers,'laptop_closed':closed,'laptop_study':opened,'stored_cross':cross,'basement_effigy':shrine,
         'plan_pad':pad,'canisters':closed_tins,'canisters_open':open_tins,'basement_effigy_jar':shrine+jar_on_bench,'empty_jar':empty}.items()}

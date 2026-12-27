@@ -18,6 +18,7 @@ import flicker
 import math
 import random
 from PIL import Image
+from redrawn import art
 
 ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/the_oldest_house'
@@ -384,16 +385,34 @@ def propane(part):
 
 
 def lantern(stage):
-    """A trail lantern: an iron cage round a glass chimney; its flame yellow, cold and blue, or out."""
-    im = new(); px = im.load()
-    flame = ('#ffd36a', VIOLET, '#3a3a3a')[stage]
-    fill(im, 4, 3, 12, 13, '#d8e4e4', a=90)
-    fill(im, 6, 6, 10, 11, flame, a=255 if stage < 2 else 160)
-    if stage < 2:
-        fill(im, 7, 7, 9, 10, '#fff6c8' if stage == 0 else '#b8b0ff')
-    for x in (3, 12):
-        line(im, x, 2, x, 13, '#3a3a3a')
-    line(im, 3, 2, 12, 2, '#3a3a3a'); line(im, 3, 13, 12, 13, '#3a3a3a')
+    """A trail lantern: an iron cage around a glass chimney; its flame yellow, cold and blue, or out. 0.4.846: six pixels by eleven, as large as a side of the lantern, where its
+    faces take it from; the flame is a flame now, and out it leaves the wick and the soot on the glass."""
+    im = new()
+    fill(im, 6, 5, 10, 13, '#d8e4e4', a=90)
+    flame = """
+        iiiiii
+        i....i
+        i....i
+        i.f..i
+        i.ff.i
+        i.fc.i
+        i.cc.i
+        i.cc.i
+        i.bb.i
+        ibbbbi
+        iiiiii""" if stage < 2 else """
+        iiiiii
+        issssi
+        i.ss.i
+        i....i
+        i....i
+        i....i
+        i....i
+        i.w..i
+        i.bb.i
+        ibbbbi
+        iiiiii"""
+    im.alpha_composite(art(flame, {'i': '#3a3a3a', 'b': '#55534f', 'w': '#1e1c1a', 's': '#5a605e', 'f': ('#ffd36a', VIOLET, VIOLET)[stage], 'c': ('#fff6c8', '#b8b0ff', VIOLET)[stage]}), (5, 4))
     return im
 
 
@@ -535,7 +554,7 @@ def fitting_models():
                                       {'p': 'propane', 'c': 'timber', 'v': 'propane_valve'}, 'propane')
     for stage in range(3):
         m[f'teleprinter_{stage}'] = model([element([1, 0, 1], [15, 14, 15], {'all': 's', 'north': 'f', 'up': 't'})], {'s': 'tty_side', 'f': f'tty_front_{stage}', 't': 'tty_side'}, 'tty_side')
-        m[f'lantern_{stage}'] = model([element([5, 1, 5], [11, 12, 11], {'all': 'l', 'up': 'c', 'down': 'c'}, None, {'north': [3, 2, 13, 14], 'south': [3, 2, 13, 14], 'east': [3, 2, 13, 14], 'west': [3, 2, 13, 14]}),
+        m[f'lantern_{stage}'] = model([element([5, 1, 5], [11, 12, 11], {'all': 'l', 'up': 'c', 'down': 'c'}),
                                        element([7.5, 12, 7.5], [8.5, 16, 8.5], {'all': 'c'})], {'l': f'lantern_{stage}', 'c': 'iron_dark'}, f'lantern_{stage}', 'translucent')
     m['radio_0'] = model([element([2, 0, 4], [14, 8, 12], {'all': 's', 'north': 'f'}), element([12, 8, 9], [12.5, 15, 9.5], {'all': 's'})], {'s': 'radio_side', 'f': 'radio_front'}, 'radio_front')
     m['desk_0'] = model([element([0, 0, 0], [16, 16, 16], {'all': 's', 'up': 't', 'north': 'f'})], {'s': 'desk_side', 't': 'desk_top', 'f': 'desk_front'}, 'desk_top')

@@ -248,7 +248,7 @@ def model(kind, off=False, small=False):
     elif kind in ('net','sculk_boards'):boxes=[([0,14,0],[16,16,16])]
     elif kind=='narrow_arch':boxes=[([0,0,0],[4,16,16]),([12,0,0],[16,16,16]),([4,12,0],[12,16,16])] if small else [([0,0,0],[3,16,16]),([13,0,0],[16,16,16]),([3,15,0],[13,16,16])]
     elif kind=='skirt_gap':boxes=[([0,0,0],[5,16,16]),([11,0,0],[16,16,16]),([5,10,0],[11,16,16])]
-    return {'ambientocclusion':kind not in ('mirror_glass','heat_lamp','sconce'),'render_type':'minecraft:translucent' if kind=='mirror_glass' else 'minecraft:cutout','textures':{'all':tex,'particle':tex},'elements':[element(a,b,tex,kind in ('rail','hook','narrow_arch','skirt_gap')) for a,b in boxes]}
+    return {'ambientocclusion':kind not in ('mirror_glass','heat_lamp','sconce'),'render_type':'minecraft:translucent' if kind=='mirror_glass' else 'minecraft:cutout','textures':{'all':tex,'particle':tex},'elements':[element(a,b,tex,kind in ('rail','hook','narrow_arch','skirt_gap','net','number_four','sculk_boards')) for a,b in boxes]}
 
 def plate(palette,look):
     """0.4.840 (docs/TILES_0_4_840.md): every plate of the listing hall had the same stiffener across it and the same rust at its left edge. Beside the first: a plain

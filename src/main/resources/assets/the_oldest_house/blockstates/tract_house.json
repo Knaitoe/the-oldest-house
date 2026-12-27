@@ -150,6 +150,9 @@
   "facing=north,kind=map_photo_boys": {
    "model": "the_oldest_house:block/tract_house/map_photo_boys"
   },
+  "facing=north,kind=map_ball": {
+   "model": "the_oldest_house:block/tract_house/map_ball"
+  },
   "facing=east,kind=dining_chair": {
    "model": "the_oldest_house:block/tract_house/dining_chair",
    "y": 90
@@ -348,6 +351,10 @@
   },
   "facing=east,kind=map_photo_boys": {
    "model": "the_oldest_house:block/tract_house/map_photo_boys",
+   "y": 90
+  },
+  "facing=east,kind=map_ball": {
+   "model": "the_oldest_house:block/tract_house/map_ball",
    "y": 90
   },
   "facing=south,kind=dining_chair": {
@@ -550,6 +557,10 @@
    "model": "the_oldest_house:block/tract_house/map_photo_boys",
    "y": 180
   },
+  "facing=south,kind=map_ball": {
+   "model": "the_oldest_house:block/tract_house/map_ball",
+   "y": 180
+  },
   "facing=west,kind=dining_chair": {
    "model": "the_oldest_house:block/tract_house/dining_chair",
    "y": 270
@@ -748,6 +759,10 @@
   },
   "facing=west,kind=map_photo_boys": {
    "model": "the_oldest_house:block/tract_house/map_photo_boys",
+   "y": 270
+  },
+  "facing=west,kind=map_ball": {
+   "model": "the_oldest_house:block/tract_house/map_ball",
    "y": 270
   }
  }

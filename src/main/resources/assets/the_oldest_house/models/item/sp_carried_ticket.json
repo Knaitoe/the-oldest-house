@@ -1,21 +1,22 @@
 {
   "parent": "the_oldest_house:block/second/ticket_0",
+  "gui_light": "front",
   "display": {
     "gui": {
       "rotation": [
-        30,
-        225,
+        90,
+        0,
         0
       ],
       "translation": [
         0,
-        2,
+        0,
         0
       ],
       "scale": [
-        0.8,
-        0.8,
-        0.8
+        1,
+        1,
+        1
       ]
     },
     "ground": {

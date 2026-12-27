@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_column",
   "textures": {
-    "all": "the_oldest_house:block/rabbit_carved_trunk"
+    "end": "minecraft:block/oak_log_top",
+    "side": "minecraft:block/oak_log"
   }
 }

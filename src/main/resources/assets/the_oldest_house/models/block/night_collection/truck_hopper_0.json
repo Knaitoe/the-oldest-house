@@ -4,6 +4,7 @@
   "textures": {
     "rear": "the_oldest_house:block/night_collection/truck_hopper_rear",
     "side": "the_oldest_house:block/night_collection/truck_hopper_side",
+    "top": "the_oldest_house:block/night_collection/truck_hopper_top",
     "end": "the_oldest_house:block/night_collection/truck_body_end",
     "under": "the_oldest_house:block/night_collection/truck_chassis",
     "particle": "the_oldest_house:block/night_collection/truck_hopper_rear"
@@ -26,8 +27,8 @@
           "uv": [
             0,
             0,
-            16,
-            16
+            15.3333,
+            15.6667
           ]
         },
         "south": {
@@ -35,42 +36,42 @@
           "uv": [
             0,
             0,
-            16,
-            16
+            15.0,
+            12.0
           ]
         },
         "east": {
           "texture": "#side",
           "uv": [
+            11.0,
             0,
             0,
-            16,
-            16
+            12.0
           ]
         },
         "west": {
           "texture": "#side",
           "uv": [
-            16,
             0,
             0,
-            16
+            11.0,
+            12.0
           ]
         },
         "up": {
-          "texture": "#end",
+          "texture": "#top",
           "uv": [
             0,
             0,
-            16,
-            16
+            15.0,
+            11.0
           ]
         },
         "down": {
           "texture": "#under",
           "uv": [
             0,
-            0,
+            4,
             16,
             16
           ]

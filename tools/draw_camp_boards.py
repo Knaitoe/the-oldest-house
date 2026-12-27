@@ -3,7 +3,7 @@
 
 The boards of 0.4.83 were noise with the same nails, scratches and pale dashes stamped on every block. These are eight-pixel boards with
 their grain along them, an end joint and its two nails here and there, and four pictures of each, the plain one laid most, so that no wall
-or floor repeats itself block by block. tools/generate_playtest_0483_assets.py drew the rest of that block and leaves these to this tool. Run with --check to
+or floor repeats itself block by block. The rest of that block is tools/draw_camp_decor.py's and tools/draw_cot_and_chessboard.py's. Run with --check to
 confirm the committed files.
 """
 import json

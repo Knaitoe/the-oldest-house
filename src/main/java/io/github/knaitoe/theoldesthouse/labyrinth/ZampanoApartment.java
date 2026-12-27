@@ -72,7 +72,7 @@ public final class ZampanoApartment {
             set(l, b, x, 1, -12, VignetteDetailBlock.state(VignetteDetailBlock.Kind.CHESS, Direction.NORTH));
         }
         // The mat the cat keeps, before his door.
-        set(l, b, NovelRooms.MAT.getX(), NovelRooms.MAT.getY(), NovelRooms.MAT.getZ(), Blocks.BROWN_CARPET.defaultBlockState());
+        set(l, b, NovelRooms.MAT.getX(), NovelRooms.MAT.getY(), NovelRooms.MAT.getZ(), WovenRugBlock.mat(WovenRugBlock.Weave.ZAMPANO_MAT));
         // Two lamps on posts by his door and two by the gate; the court is otherwise lit by the windows that are lit.
         for (int side : new int[]{-1, 1}) { post(l, b, side * 3, -17);post(l, b, side * 4, -2); }
         // Pots along the wing walls, clear of the side doors.
@@ -213,7 +213,7 @@ public final class ZampanoApartment {
         // Tile in the kitchen and the bathroom; a runner down the hall.
         var tile = VignetteInteriorBlock.of(VignetteInteriorBlock.Kind.HOLIDAY_TILE, Direction.NORTH);
         box(l, b, -11, -1, -25, -3, -1, -20, tile);box(l, b, -6, -1, -30, -3, -1, -27, tile);
-        for (int z = -37; z <= -20; z++) set(l, b, 0, 0, z, Blocks.BROWN_CARPET);
+        WovenRugBlock.lay(l, b, WovenRugBlock.Weave.ZAMPANO_HALL, 0, 0, -37, 0, -20);
         // The side windows he sealed: the kitchen's and the study's on the west, the bedroom's on the east.
         for (int[] w : new int[][]{{-12, -23}, {-12, -28}, {-12, -35}, {12, -32}, {12, -36}}) for (int y = 1; y <= 2; y++) set(l, b, w[0], y, w[1], NovelRegistry.SEALED_WINDOW.get().defaultBlockState());
         // A little light in each room, enough for a reader; he had no use for more.
@@ -258,14 +258,16 @@ public final class ZampanoApartment {
         set(l, b, NovelRooms.ARCHIVE_DESK.getX(), NovelRooms.ARCHIVE_DESK.getY(), NovelRooms.ARCHIVE_DESK.getZ(), HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.READING_DESK, Direction.SOUTH));
         detail(l, b, -3, 0, -32, SceneDetailBlock.Kind.INK_PAPERS, Direction.WEST);
         // ---- the front room: his chair facing the two the readers sat in, a writing table, the radiator, the lamp
+        // 0.4.846: the rug first. Laid last, it had taken his footstool away.
+        WovenRugBlock.lay(l, b, WovenRugBlock.Weave.ZAMPANO_STUDY, 6, 0, -27, 8, -23);
         furniture(l, b, 9, 0, -25, HouseholdFurnitureBlock.Kind.GREEN_ARMCHAIR, Direction.WEST);
         furniture(l, b, 8, 0, -25, HouseholdFurnitureBlock.Kind.FOOTSTOOL, Direction.WEST);
+        WovenRugFloorBlock.goOn(l, b, WovenRugBlock.Weave.ZAMPANO_STUDY, 6, 0, -27, 8, -23);
         furniture(l, b, 5, 0, -24, HouseholdFurnitureBlock.Kind.CANE_CHAIR, Direction.EAST);furniture(l, b, 5, 0, -26, HouseholdFurnitureBlock.Kind.CANE_CHAIR, Direction.EAST);
         furniture(l, b, 5, 0, -21, HouseholdFurnitureBlock.Kind.WALNUT_DESK, Direction.NORTH);
         furniture(l, b, 7, 0, -20, HouseholdFurnitureBlock.Kind.RADIATOR, Direction.NORTH);
         furniture(l, b, 9, 0, -20, HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE, Direction.NORTH);detail(l, b, 9, 1, -20, SceneDetailBlock.Kind.TABLE_LAMP, Direction.NORTH);
         detail(l, b, 3, 0, -28, SceneDetailBlock.Kind.BOOKS, Direction.EAST);detail(l, b, 4, 0, -28, SceneDetailBlock.Kind.CRATE, Direction.NORTH);
-        rug(l, b, 6, 8, -27, -23);
         // ---- the bedroom: the bed against the east wall, a chair with his clothes on it, the trunk and the marks beside it, and
         // the two desks before the paper wall, his chair between them and it
         NovelRooms.bed(l, b.offset(10, 0, -34), Blocks.BROWN_BED, Direction.EAST);
@@ -285,9 +287,6 @@ public final class ZampanoApartment {
                 chest.setChanged();
             }
         });
-    }
-    private static void rug(ServerLevel l, BlockPos b, int x0, int x1, int z0, int z1) {
-        for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) set(l, b, x, 0, z, (x == x0 || x == x1 || z == z0 || z == z1 ? Blocks.GRAY_CARPET : Blocks.BROWN_CARPET).defaultBlockState());
     }
 
     /** The drafts on their desks and tables, his sheets pinned down both sides of the hall, and the dense wall of his hand at the back. */

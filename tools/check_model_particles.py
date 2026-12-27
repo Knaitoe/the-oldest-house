@@ -5,7 +5,7 @@ import json, sys
 from pathlib import Path
 
 A = Path(__file__).resolve().parent.parent / 'src/main/resources/assets/the_oldest_house/models'
-VANILLA = {'block/block': None, 'block/cube': None, 'block/cube_all': 'all', 'block/orientable': 'front', 'block/carpet': 'wool',
+VANILLA = {'block/block': None, 'block/cube': None, 'block/cube_all': 'all', 'block/cube_mirrored_all': 'all', 'block/cube_top': 'side', 'block/orientable': 'front', 'block/carpet': 'wool',
            'block/cube_bottom_top': 'side', 'block/slab': 'side', 'block/slab_top': 'side', 'block/stairs': 'side', 'block/inner_stairs': 'side',
            'block/outer_stairs': 'side', 'block/cross': 'cross', 'block/cube_column': 'side', 'block/cube_column_horizontal': 'side',
            'block/fence_side': 'texture', 'block/fence_post': 'texture', 'block/ladder': '=', 'block/chain': '='}

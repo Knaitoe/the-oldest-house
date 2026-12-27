@@ -140,6 +140,41 @@
    ],
    "to": [
     8.5,
+    16,
+    8.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#k"
+    },
+    "south": {
+     "texture": "#k"
+    },
+    "east": {
+     "texture": "#k"
+    },
+    "west": {
+     "texture": "#k"
+    },
+    "down": {
+     "texture": "#k",
+     "uv": [
+      7.5,
+      7.5,
+      8.5,
+      8.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.5,
+    16,
+    7.5
+   ],
+   "to": [
+    8.5,
     22,
     8.5
    ],
@@ -148,7 +183,7 @@
      "texture": "#k",
      "uv": [
       7.5,
-      0,
+      10,
       8.5,
       16
      ]
@@ -157,7 +192,7 @@
      "texture": "#k",
      "uv": [
       7.5,
-      0,
+      10,
       8.5,
       16
      ]
@@ -166,7 +201,7 @@
      "texture": "#k",
      "uv": [
       7.5,
-      0,
+      10,
       8.5,
       16
      ]
@@ -175,21 +210,12 @@
      "texture": "#k",
      "uv": [
       7.5,
-      0,
+      10,
       8.5,
       16
      ]
     },
     "up": {
-     "texture": "#k",
-     "uv": [
-      7.5,
-      7.5,
-      8.5,
-      8.5
-     ]
-    },
-    "down": {
      "texture": "#k",
      "uv": [
       7.5,
@@ -219,7 +245,11 @@
       1,
       15,
       15
-     ]
+     ],
+     "neoforge_data": {
+      "block_light": 15,
+      "sky_light": 0
+     }
     },
     "south": {
      "texture": "#b",
@@ -340,66 +370,6 @@
    "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
    "from": [
     7.5,
-    0,
-    7.48
-   ],
-   "to": [
-    8.5,
-    7,
-    7.5
-   ],
-   "rotation": {
-    "origin": [
-     8,
-     0,
-     8
-    ],
-    "axis": "y",
-    "angle": 0
-   },
-   "faces": {
-    "north": {
-     "texture": "#k",
-     "uv": [
-      7.5,
-      9,
-      8.5,
-      16
-     ]
-    },
-    "east": {
-     "texture": "#k",
-     "uv": [
-      8.5,
-      9,
-      8.48,
-      16
-     ]
-    },
-    "west": {
-     "texture": "#k",
-     "uv": [
-      7.52,
-      9,
-      7.5,
-      16
-     ]
-    },
-    "down": {
-     "texture": "#k",
-     "uv": [
-      7.5,
-      8.5,
-      8.5,
-      8.48
-     ]
-    }
-   }
-  },
-  {
-   "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-   "from": [
-    7.5,
     7,
     7.5
    ],
@@ -560,108 +530,6 @@
       16,
       8.5,
       15.96
-     ]
-    }
-   }
-  },
-  {
-   "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-   "from": [
-    8.5,
-    0,
-    7.5
-   ],
-   "to": [
-    8.52,
-    22,
-    8.5
-   ],
-   "faces": {
-    "east": {
-     "texture": "#k",
-     "uv": [
-      7.5,
-      0,
-      8.5,
-      16
-     ]
-    },
-    "up": {
-     "texture": "#k",
-     "uv": [
-      8.5,
-      7.5,
-      8.48,
-      8.5
-     ]
-    },
-    "down": {
-     "texture": "#k",
-     "uv": [
-      8.5,
-      7.5,
-      8.48,
-      8.5
-     ]
-    },
-    "north": {
-     "texture": "#k",
-     "uv": [
-      7.52,
-      0,
-      7.5,
-      16
-     ]
-    }
-   }
-  },
-  {
-   "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-   "from": [
-    7.48,
-    0,
-    7.5
-   ],
-   "to": [
-    7.5,
-    22,
-    8.5
-   ],
-   "faces": {
-    "west": {
-     "texture": "#k",
-     "uv": [
-      7.5,
-      0,
-      8.5,
-      16
-     ]
-    },
-    "up": {
-     "texture": "#k",
-     "uv": [
-      7.52,
-      7.5,
-      7.5,
-      8.5
-     ]
-    },
-    "down": {
-     "texture": "#k",
-     "uv": [
-      7.52,
-      7.5,
-      7.5,
-      8.5
-     ]
-    },
-    "north": {
-     "texture": "#k",
-     "uv": [
-      8.5,
-      0,
-      8.48,
-      16
      ]
     }
    }
@@ -1354,54 +1222,6 @@
    "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
    "from": [
     8.5,
-    7,
-    8.5
-   ],
-   "to": [
-    8.52,
-    22,
-    8.5
-   ],
-   "faces": {
-    "south": {
-     "texture": "#k",
-     "uv": [
-      8.5,
-      0,
-      8.48,
-      10.90909
-     ]
-    }
-   }
-  },
-  {
-   "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-   "from": [
-    7.48,
-    7,
-    8.5
-   ],
-   "to": [
-    7.5,
-    22,
-    8.5
-   ],
-   "faces": {
-    "south": {
-     "texture": "#k",
-     "uv": [
-      7.52,
-      0,
-      7.5,
-      10.90909
-     ]
-    }
-   }
-  },
-  {
-   "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-   "from": [
-    8.5,
     -0.06,
     7.5
    ],
@@ -1417,7 +1237,7 @@
       8.20711,
       16,
       8.5,
-      15.95636
+      15.94
      ]
     }
    }
@@ -1441,7 +1261,7 @@
       7.5,
       16,
       7.79289,
-      15.95636
+      15.94
      ]
     }
    }
@@ -1465,7 +1285,7 @@
       8.20711,
       16,
       8.5,
-      15.95636
+      15.94
      ]
     }
    }
@@ -1489,7 +1309,7 @@
       7.5,
       16,
       7.79289,
-      15.95636
+      15.94
      ]
     }
    }

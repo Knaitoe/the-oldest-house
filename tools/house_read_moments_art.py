@@ -1,6 +1,6 @@
 """Native sixteen-pixel domestic materials and fitted cuboids for the remaining quiet rooms."""
 from PIL import Image, ImageDraw
-import io,json,math
+import io,json
 EXTRA_PARTS=['clock_base','clock_face','bell','calendar','reception','crt','cooler','paper','magazines','glasses','phone','armchair','sink','tap','cabinet','routine_a','routine_b','routine_c','routine_d','routine_e','routine_f','routine_g','routine_h','light_switch','postcard','jukebox','jukebox_top','string_light','rowboat','bottle','ashtray']
 # The two tools in each routine block, by item (0.4.167). Sets: 0, 1, 2, 12 wrapped; 3, 4, 5, 13 braided and oiled;
 # 6, 7, 8, 14 brushed dry; 9, 10, 11, 15 washed and barbered.
@@ -79,49 +79,7 @@ def tiles(out):
  for x in (3,11):
   for y,step in ((0,1),(11,-1)):d.line((x,y+step,x,y+3*step),fill='#7b8c79');d.line((x+1,y+step,x+1,y+2*step),fill='#8d9e8a');d.point((x,y),fill='#c5bc9c')
  out['boat_cover']=im
- face=Image.new('RGBA',(16,16),'#c9c0a3');d=ImageDraw.Draw(face);d.rectangle((0,0,15,15),outline='#6e5b42');d.rectangle((2,2,13,13),outline='#91815e')
- for x,y in [(8,3),(12,8),(8,12),(3,8)]:d.point((x,y),fill='#484c40')
- d.line((8,8,8,4),fill='#44483d');d.line((8,8,11,10),fill='#44483d');out['clockface']=face
- for name,written in [('calendar',False),('calendar_written',True),('postcard',False),('postcard_written',True)]:
-  im=Image.new('RGBA',(16,16),'#d8cfb5');d=ImageDraw.Draw(im)
-  if 'postcard' in name and not written:d.rectangle((1,1,14,8),fill='#87999b');d.rectangle((1,9,14,14),fill='#637d7e');d.polygon([(1,9),(5,5),(9,9),(14,7),(14,10)],fill='#566a58')
-  elif 'calendar' in name:
-   d.rectangle((0,0,15,3),fill='#7e6953')
-   for x in range(2,15,3):
-    for y in range(5,12,3):d.point((x,y),fill='#796e58')
-  if written:
-   for y,length in [(5,12),(8,13),(11,11),(14,12)]:d.line((2,y,length,y),fill='#514938')
-  out[name]=im
  jukebox(out)
- # A low-resolution animated weather radar, authored directly at native texel scale.
- frames=Image.new('RGBA',(16,128))
- for n in range(8):
-  im=Image.new('RGBA',(16,16),'#283f3c');d=ImageDraw.Draw(im)
-  for x in [3,8,13]:d.line((x,0,x,15),fill='#36554d')
-  for y in [4,9,14]:d.line((0,y,15,y),fill='#36554d')
-  d.line((1,13,5,8,9,9,14,3),fill='#84926b')
-  for k in range(3):
-   x=(n+k*4)%18-2;d.rectangle((x,3+k*3,x+3,5+k*3),fill=['#567e5d','#8d9b61','#baaa6d'][k])
-  d.line((8,8,8+int(7*math.cos(n*math.pi/4)),8+int(7*math.sin(n*math.pi/4))),fill='#9ebc86');frames.paste(im,(0,n*16))
- out['radar']=frames
- forecast=Image.new('RGBA',(16,16),'#435964');d=ImageDraw.Draw(forecast);d.rectangle((0,12,15,15),fill='#a9b8ae');d.rectangle((2,3,6,6),fill='#b6c0b5');d.rectangle((5,2,12,6),fill='#cbd1bd')
- for x in [4,7,10]:d.line((x,8,x-1,10),fill='#829fa6')
- for x,h in [(2,2),(5,3),(8,2),(11,1)]:d.line((x,14,x,14-h),fill='#62786e')
- out['forecast']=forecast
- notice=Image.new('RGBA',(16,16),'#797959');d=ImageDraw.Draw(notice);d.rectangle((1,1,14,3),fill='#c3bd9a')
- for y,length in [(6,12),(8,10),(10,13),(13,8)]:d.line((2,y,length,y),fill='#d1c9a8')
- out['notice']=notice
- snow=Image.new('RGBA',(16,64))
- for frame in range(4):
-  im=Image.new('RGBA',(16,16));d=ImageDraw.Draw(im)
-  for y in range(16):
-   for x in range(16):v=65+((x*17+y*29+frame*31)%67);d.point((x,y),fill=(v,v+3,v-2,255))
-  snow.paste(im,(0,frame*16))
- out['snow']=snow
- # 0.4.783 (docs/FURTHER_DOWN_0_4_783.md): the knock hall's set, off: dark glass, a little green, a soft highlight in its upper corner.
- off=Image.new('RGBA',(16,16),'#1c2120');d=ImageDraw.Draw(off)
- d.rectangle((1,1,14,14),fill='#232a28');d.line((2,2,5,2),fill='#3a4441');d.line((2,3,3,3),fill='#323b38');d.line((1,15,15,15),fill='#151918')
- out['screen_off']=off
 
 def models(out,model,cube,faced):
  def C(a,b,t):return cube(a,b,t)

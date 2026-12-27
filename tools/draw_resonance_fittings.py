@@ -52,29 +52,29 @@ def wheel():
 
 
 def reeds(stage):
-    im = noisy(['#5a3e24', '#523820', '#62442a'], 3607)
-    for x in range(2, 14):
-        for y in range(3, 13):
-            dot(im, x, y, '#1e160e')
+    """The box's front: five brass reeds behind a bar, still (0), throwing up dust (1), or singing (2). 0.4.846: twelve pixels by fourteen in the middle of the sheet, as large as the box; its
+    sides are plain wood (reed_case), and had shown a slice of the reeds."""
+    im = Image.new('RGBA', (16, 16), '#3a2814')
+    for x in range(3, 13):
+        for y in range(2, 14):
+            dot(im, x, y, '#5a3e24' if y in (2, 13) else '#1e160e')
     rnd = random.Random(3608 + stage)
-    for x in range(3, 13, 2):
-        top = 4 + (x % 3)
+    for x, top in ((3, 6), (5, 4), (7, 5), (8, 5), (10, 4), (12, 6)):
         for y in range(top, 12):
             wobble = (rnd.randrange(3) - 1) if stage == 2 else 0
-            dot(im, max(2, min(13, x + wobble)), y, '#c8a050')
+            dot(im, max(3, min(12, x + wobble)), y, '#c8a050' if x != 8 else '#b08a40')
     if stage == 1:
-        for _ in range(12):
-            dot(im, rnd.randrange(2, 14), rnd.randrange(1, 5), '#f4ecd8', 190)
-    for x in range(2, 14):
-        dot(im, x, 7, '#3a2a18', 200)
-    frame(im, 0, 0, 16, 16, '#3a2814')
+        for x, y in ((4, 3), (6, 4), (6, 3), (9, 4), (11, 3), (11, 5), (4, 5), (9, 2)):
+            dot(im, x, y, '#d8d0bc')
+    for x in range(3, 13):
+        dot(im, x, 8, '#4a3420')
     return im
 
 
 def textures():
     t = {'brass_0': brass(False), 'brass_1': brass(True), 'iron': iron(), 'wheel': wheel()}
     t.update({f'drum_{n}': drum_face(n + 1) for n in range(3)})
-    t.update({f'reeds_{n}': reeds(n) for n in range(3)})
+    t.update({f'reeds_{n}': reeds(n) for n in range(3)}); t['reed_case'] = noisy(['#5a3e24', '#523820', '#62442a'], 3607)
     return {f'block/resonance/{k}.png': v for k, v in t.items()}
 
 
@@ -119,8 +119,8 @@ def fitting_models():
         loose = [element([5, 0, 4], [11, 4, 12], {'all': 'b'}), element([7, 4, 7], [9, 5, 9], {'all': 'i'})]
         m[f'section_{s}'] = model(flanges + (pipe_along_z('b') if s == 1 else loose), {'b': 'brass_0', 'i': 'iron'}, 'brass_0')
     for s in range(3):
-        m[f'reed_{s}'] = model([element([2, 1, 11], [14, 15, 16], {'north': 'r', 'south': 'r', 'east': 'r', 'west': 'r', 'up': 'r', 'down': 'r'},
-                                        uv={'north': [0, 0, 16, 16]})], {'r': f'reeds_{s}'}, f'reeds_{s}')
+        m[f'reed_{s}'] = model([element([2, 1, 11], [14, 15, 16], {'north': 'r', 'south': 'c', 'east': 'c', 'west': 'c', 'up': 'c', 'down': 'c'})],
+                               {'r': f'reeds_{s}', 'c': 'reed_case'}, f'reeds_{s}')
     for s in range(2):
         catch = element([3, 10, 13], [13, 12, 15], {'all': 'i'}) if s == 0 else element([3, 10, 13], [5, 15, 15], {'all': 'i'})
         m[f'latch_{s}'] = model([element([2, 8, 15], [14, 14, 16], {'all': 'i'}), catch], {'i': 'iron'}, 'iron')

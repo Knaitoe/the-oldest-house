@@ -1,5 +1,6 @@
 {
   "textures": {
+    "cabinet_end": "the_oldest_house:block/hall_furniture/cabinet_end",
     "cabinet_lower": "the_oldest_house:block/hall_furniture/cabinet_lower",
     "cabinet_side": "the_oldest_house:block/hall_furniture/cabinet_side",
     "particle": "the_oldest_house:block/hall_furniture/cabinet_side"
@@ -36,20 +37,20 @@
           ]
         },
         "east": {
-          "texture": "#cabinet_side",
+          "texture": "#cabinet_end",
           "uv": [
             0,
             0,
-            16,
+            10,
             16
           ]
         },
         "west": {
-          "texture": "#cabinet_side",
+          "texture": "#cabinet_end",
           "uv": [
             0,
             0,
-            16,
+            10,
             16
           ]
         },

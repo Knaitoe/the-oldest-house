@@ -147,7 +147,7 @@ public final class GoatmanWoods {
         door(l,b,BATH_DOOR,Direction.WEST,false);
         put(l,b,7,1,-74,GoatmanRegistry.SINK.get().defaultBlockState().setValue(TrailerFixtureBlock.FACING,Direction.WEST).setValue(TrailerFixtureBlock.FILLED,true));
         put(l,b,7,1,-76,GoatmanRegistry.TOILET.get().defaultBlockState().setValue(TrailerFixtureBlock.FACING,Direction.WEST));
-        put(l,b,5,1,-75,Blocks.WHITE_CARPET);
+        put(l,b,5,1,-75,WovenRugBlock.mat(WovenRugBlock.Weave.TRAILER_BATH));
         window(l,b,false);
         // Warm, ordinary light: pendants over the table, reading lamps on shelves by the bunks, the kitchenette, the bathroom, the door.
         for(int z:new int[]{-62,-68}){put(l,b,0,5,z,Blocks.CHAIN);put(l,b,0,4,z,hanging());}

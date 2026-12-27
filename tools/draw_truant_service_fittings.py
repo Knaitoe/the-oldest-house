@@ -87,50 +87,45 @@ INK = '#2a2a3a'
 
 
 def paper(kind):
-    """A sheet of his papers, ruled: written in a small even hand (0), the same with one line run by a drip (1), or blank (2)."""
-    im = noisy(['#e8e2d0', '#e2dcc8', '#ece6d6'], 3590); rnd = random.Random(3591)
-    for y in (3, 6, 9, 12):
-        for x in range(1, 15):
-            dot(im, x, y + 1, '#c9c4b4')
+    """A sheet of his papers, ruled: written in a small even hand (0), the same with one line run by a drip (1), or blank (2). 0.4.846: the sheet is eleven pixels
+    wide, as it lies on the desk, in the middle of the picture; sixteen had been pressed onto it."""
+    im = noisy(['#e8e2d0', '#e2dcc8', '#ece6d6'], 3590)
+    for y in (5, 8, 11):
+        line(im, 3, y, 11, y, '#cbc6b6')
     if kind != 2:
-        for y in (3, 6, 9, 12):
-            x = 2
-            while x < 14:
-                word = rnd.randrange(1, 4)
-                for i in range(word):
-                    if x + i < 14:
-                        dot(im, x + i, y, INK, 220 if rnd.random() < .8 else 150)
-                x += word + 1
+        for y, words in ((4, '.kkk.kk.k'), (7, '.kk.kkkk.'), (10, '.k.kk.kk.')):
+            for x, c in enumerate(words):
+                if c == 'k':
+                    dot(im, 3 + x, y, INK)
     if kind == 1:
-        # The run: a drip landed on the third line and took its ink down the sheet in a streak.
-        for x in range(3, 13):
-            dot(im, x, 9, '#7a7a8c', 150)
-        for y in range(9, 16):
-            for x in (7, 8):
-                dot(im, x, y, '#5a5a70', max(60, 190 - (y - 9) * 18))
-    frame(im, 0, 0, 16, 16, '#bdb6a2')
+        # The run: a drip landed on the end of the second line and took its ink down the sheet, paler and narrower as it went.
+        for y, x0, x1, tone in ((7, 7, 11, '#5a5a70'), (8, 7, 11, '#7d7d8e'), (9, 8, 11, '#8f8f9c'), (10, 9, 11, '#a6a5ac'), (11, 9, 10, '#b4b2b2')):
+            line(im, x0, y, x1, y, tone)
+        for x, y in ((8, 7), (10, 8)):
+            dot(im, x, y, INK if y == 7 else '#6d6d80')
+    frame(im, 2, 2, 13, 13, '#bdb6a2')
     return im
 
 
 def blotter(inked):
+    # 0.4.846: the pad lies in the middle of its sheet, fourteen pixels by twelve, as large as it is on the desk, a leather corner at each end.
     im = noisy(['#3f5a3c', '#3a5437', '#466243'], 3592)
-    for corner in ((0, 0), (12, 0), (0, 12), (12, 12)):
-        for dx in range(4):
-            for dy in range(4):
-                if dx + dy < 4:
-                    x = corner[0] + (dx if corner[0] == 0 else 3 - dx); y = corner[1] + (dy if corner[1] == 0 else 3 - dy)
+    for dx in range(3):
+        for dy in range(3 - dx):
+            for x in (1 + dx, 14 - dx):
+                for y in (2 + dy, 13 - dy):
                     dot(im, x, y, '#5a3a24')
     if inked:
-        # A line of writing taken off backwards where the wet page lay on it.
+        # A line of writing taken off backwards where the wet page lay on it. 0.4.846: in ink that thins in whole tones; as half clear pixels it all came out one dark.
         rnd = random.Random(3593); x = 13
         while x > 2:
             word = rnd.randrange(1, 4)
             for i in range(word):
                 if x - i > 2:
-                    dot(im, x - i, 8, '#1e2030', 200)
+                    dot(im, x - i, 8, '#252d33')
             x -= word + 1
         for x in (7, 8):
-            dot(im, x, 9, '#1e2030', 120); dot(im, x, 10, '#1e2030', 80)
+            dot(im, x, 9, '#2f3f36'); dot(im, x, 10, '#354838')
     return im
 
 
@@ -240,11 +235,10 @@ def fitting_models():
     # 0.4.359, the copying room: a sheaf of pages lying on the desk, the blotter, and a run of pigeonholes (a whole block).
     for k in range(3):
         under = element([3, 0, 3.5], [14, .25, 14], {'up': 'b', 'north': 'b', 'south': 'b', 'east': 'b', 'west': 'b'})
-        top = element([2, .25, 2.5], [13, .5, 13], {'up': 'w', 'north': 'b', 'south': 'b', 'east': 'b', 'west': 'b'}, uv={'up': [0, 0, 16, 16]})
+        top = element([2, .25, 2.5], [13, .5, 13], {'up': 'w', 'north': 'b', 'south': 'b', 'east': 'b', 'west': 'b'}, uv={'up': [2, 2, 13, 12.5]})
         m[f'page_{k}'] = model([under, top], {'b': 'paper_2', 'w': f'paper_{k}'}, f'paper_{k}')
     for k in range(2):
         m[f'blotter_{k}'] = model([element([1, 0, 2], [15, .5, 14], {'up': 'f', 'north': 'o', 'south': 'o', 'east': 'o', 'west': 'o', 'down': 'o'})], {'f': f'blotter_{k}', 'o': 'oak'}, f'blotter_{k}')
-        m[f'blotter_{k}']['elements'][0]['faces']['up']['uv'] = [0, 0, 16, 16]
     for look in range(len(FRONTS)):
         n = f'_{look}' if look else ''
         # Above and below, its boards lie along the run.

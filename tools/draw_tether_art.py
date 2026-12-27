@@ -26,6 +26,7 @@ from PIL import Image
 
 from draw_tank_fittings import dot, fill, frame, element, line, shade
 from draw_sphinx_fittings import noisy
+from redrawn import art
 
 ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/the_oldest_house'
@@ -94,13 +95,23 @@ def viewport_glass():
 
 
 def checklist():
-    im = clear()
-    fill(im, 1, 0, 15, 16, '#f2f0e8')                      # a laminated card
-    fill(im, 1, 0, 15, 2, ORANGE)                          # its band
-    for y in range(4, 14, 2):
-        line(im, 3, y, 3 + (7 if y % 4 else 10), y, '#3a3a40')   # its lines
-    line(im, 3, 13, 11, 13, '#c02020')                     # the last one underlined in grease pencil
-    frame(im, 1, 0, 15, 16, '#d0d0c8')
+    """The laminated card by the hatch: an orange band, its lines, and the last one underlined in grease pencil. 0.4.846: twelve pixels by thirteen, as large as the card on the
+    wall, and the rest of the sheet is its plain edge; the ends of its lines had stood on its sides."""
+    im = Image.new('RGBA', (16, 16), '#d0d0c8')
+    im.paste(art("""
+        eeeeeeeeeeee
+        eooooooooooe
+        eooooooooooe
+        ewwwwwwwwwwe
+        ewkkkkkkkkwe
+        ewwwwwwwwwwe
+        ewkkkkkwwwwe
+        ewwwwwwwwwwe
+        ewkkkkkkkkwe
+        ewwwwwwwwwwe
+        ewkkkkkkkwwe
+        ewrrrrrrrwwe
+        eeeeeeeeeeee""", {'e': '#d0d0c8', 'o': ORANGE, 'w': '#f2f0e8', 'k': '#3a3a40', 'r': '#c02020'}), (2, 1))
     return im
 
 
@@ -228,13 +239,30 @@ def clip():
 
 
 
-def lamp():
-    im = clear()
-    fill(im, 0, 0, 16, 16, '#f4f8ff')                      # a lit panel
-    frame(im, 0, 0, 16, 16, '#9ea2a6')
-    for x in range(3, 16, 4):
-        line(im, x, 1, x, 14, '#e2e8f2')
+def new_sheet(color):
+    return Image.new('RGBA', (16, 16), color)
+
+
+def laid(im, x, y, ink, rows):
+    """A front drawn a letter to a pixel, laid on its sheet where the model's face lies, so one pixel of it is one of the model."""
+    front = art(rows, ink)
+    im.paste(front, (x, y), front)
     return im
+
+
+def lamp():
+    # A lit panel, two tubes behind its cover. 0.4.846: ten pixels a side, as the lamp is, in the middle of its sheet; so are the gauge and the laptop below.
+    return laid(new_sheet('#9ea2a6'), 3, 3, dict(f='#b2b6ba', d='#868a8e', w='#f4f8ff', s='#dfe6f2'), """
+        ffffffffff
+        fwwwwwwwwd
+        fwsswwsswd
+        fwsswwsswd
+        fwsswwsswd
+        fwsswwsswd
+        fwsswwsswd
+        fwsswwsswd
+        fwwwwwwwwd
+        dddddddddd""")
 
 
 def carabiner(im, body, light, dark, gate, gate_dark, open_gate, shine=None):
@@ -804,20 +832,26 @@ def wall_screen():
 
 def laptop(part):
     """A laptop strapped to a wall arm: its open screen (an email half written) and its keys."""
-    im = noisy(['#3a3c40', '#36383c', '#3e4044'], 9179 + part)
-    frame(im, 0, 0, 16, 16, '#26282c')
+    ink = dict(d='#26282c', D='#3a3c40', w='#e8ecf0', t='#5a6068', c='#2a2c30', o='#74787e', p='#565a60', b='#4a4c50')
     if part == 0:
-        rect(im, 1, 1, 15, 15, '#e8ecf0')
-        for y in range(3, 13, 2):
-            seg(im, 2, y, 2 + (11 if y < 11 else 5), y, '#5a6068')
-        dot(im, 8, 11, '#2a2c30')
-    else:
-        for y in range(2, 10, 2):
-            for x in range(1 + y % 4 // 2, 15, 2):
-                dot(im, x, y, '#8a8e92')
-        rect(im, 5, 11, 11, 14, '#4a4c50')
-        rect(im, 1, 14, 3, 16, '#3a3a3a')
-    return im
+        return laid(new_sheet('#3a3c40'), 3, 1, ink, """
+            DDDDDDDDDd
+            Dwwwwwwwwd
+            Dwttttttwd
+            Dwwwwwwwwd
+            Dwtttttwwd
+            Dwwwwwwwwd
+            Dwttcwwwwd
+            dddddddddd""")
+    return laid(new_sheet('#3a3c40'), 3, 6, ink, """
+        dddddddddd
+        dopopopopd
+        dpopopopod
+        dopooooopd
+        dDDDDDDDDd
+        dDDbbbbDDd
+        dDDbbbbDDd
+        dddddddddd""")
 
 
 def cable():
@@ -849,40 +883,30 @@ def suit_hook():
 
 
 def gauge():
-    """The airlock's pressure gauge: a round dial, its ticks, the needle in the green, and a bezel bolted to the wall."""
-    im = noisy(STEEL, 9182)
-    frame(im, 0, 0, 16, 16, '#4a4e52')
-    for y in range(16):
-        for x in range(16):
-            d = math.hypot(x - 7.5, y - 7.5)
-            if d < 5.5:
-                im.putpixel((x, y), shade('#f2f0e8', 0))
-            elif d < 6.6:
-                im.putpixel((x, y), shade('#2e3034', 0))
-    for a in range(0, 271, 45):
-        t = math.radians(225 - a)
-        dot(im, round(7.5 + 4.4 * math.cos(t)), round(7.5 - 4.4 * math.sin(t)), '#2a2c30')
-    for a, colour in ((200, '#5ac070'), (220, '#5ac070'), (30, '#d84a3a')):
-        t = math.radians(225 - a)
-        dot(im, round(7.5 + 4.4 * math.cos(t)), round(7.5 - 4.4 * math.sin(t)), colour)
-    seg(im, 8, 8, 11, 5, '#c02020'); dot(im, 8, 8, '#2a2c30')
-    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
-        dot(im, x, y, RIVET)
-    return im
+    """The airlock's pressure gauge: a round dial, its ticks, the needle just short of the green, set in the steel of its box."""
+    return laid(noisy(STEEL, 9182), 3, 3, dict(k='#2e3034', w='#f2f0e8', t='#7c7e84', g='#4fae66', r='#d84a3a', n='#c02020', h='#2a2c30'), """
+        ..kkkkkk..
+        .kwwttwwk.
+        kwtwwwwtwk
+        kwwwwwnwgk
+        ktwwwnwwgk
+        ktwwhwwwgk
+        krwwwwwwwk
+        kwrwwwwtwk
+        .kwwwwwwk.
+        ..kkkkkk..""")
 
 
 def photo():
-    """A photo stuck to the wall with a tab of velcro: a house at the end of a path, its door open, trees behind."""
-    im = clear()
-    rect(im, 0, 0, 16, 16, '#f6f4ee'); box(im, 0, 0, 16, 16, '#d8d4c8')
-    rect(im, 1, 1, 15, 12, '#9ab8d0')
-    rect(im, 1, 8, 15, 12, '#6a8a4a')
-    for x in (2, 3, 12, 13):
-        rect(im, x, 4, x + 1, 9, '#3e5a32')
-    rect(im, 5, 5, 11, 10, '#e8dcc0'); seg(im, 4, 5, 8, 2, '#8a4a3a'); seg(im, 8, 2, 12, 5, '#8a4a3a')
-    rect(im, 7, 7, 9, 10, '#2a2420')
-    seg(im, 8, 10, 7, 11, '#c8b890')
-    rect(im, 6, 0, 10, 1, '#3a3a3a')
+    """A photo stuck to the wall with a tab of velcro: a house at the end of a path, its door open, a tree beside it. 0.4.846: six pixels by six, as large as it hangs."""
+    im = Image.new('RGBA', (16, 16), '#e4e0d4')
+    im.paste(art("""
+        wwwtww
+        wsrssw
+        wrrrTw
+        wcdcTw
+        wgpggw
+        wwwwww""", {'w': '#f6f4ee', 't': '#3a3a3a', 's': '#9ab8d0', 'r': '#9a4a38', 'c': '#e8dcc0', 'd': '#2a2420', 'g': '#6a8a4a', 'p': '#d8c898', 'T': '#3e5a32'}), (5, 5))
     return im
 
 
@@ -895,12 +919,13 @@ def antenna(top):
             seg(im, 0, y, 15, y, '#9ea2a6')
         dot(im, (y * 4) % 16, y, '#b4b8bc')
     if top:
+        # 0.4.846: twelve pixels across, as the dish is, in the middle of the sheet, on a darker plate: a rim, the bowl and the dark foot of its mast
+        im = noisy(['#8e9296', '#94989c', '#888c90'], 9185)
         for y in range(16):
             for x in range(16):
                 d = math.hypot(x - 7.5, y - 7.5)
-                if d < 7.5:
-                    im.putpixel((x, y), shade('#f0f0ea' if d > 2 else '#7e8286', -int(d * 2)))
-        dot(im, 7, 7, '#2a2c30')
+                if d < 6:
+                    im.putpixel((x, y), shade('#7e8286' if d < 1.5 else '#f0f0ea' if d < 4.8 else '#d4d6d2', 0))
     else:
         for y in (5, 6, 13, 14):
             seg(im, 0, y, 15, y, '#c8541a')
@@ -957,14 +982,14 @@ def truss():
 
 
 def nav_light():
-    im = noisy(STEEL, 9192)
-    frame(im, 0, 0, 16, 16, '#4a4e52')
-    for y in range(16):
-        for x in range(16):
-            d = math.hypot(x - 7.5, y - 7.5)
-            if d < 5:
-                im.putpixel((x, y), shade('#ffe8b0' if d < 2.5 else '#f0b040', 0))
-    return im
+    """The amber lamp on the hull. 0.4.846: six pixels a side, as the lamp is, in the middle of its sheet."""
+    return laid(noisy(STEEL, 9192), 5, 5, dict(r='#4a4e52', a='#f0b040', l='#ffe8b0'), """
+        rrrrrr
+        raaaar
+        rallar
+        rallar
+        raaaar
+        rrrrrr""")
 
 
 def far_hatch(upper):
@@ -1151,7 +1176,7 @@ def fitting_models():
     m['viewport'] = model([el([0, 0, 0], [16, 16, 16], {'all': 'f'}), el([0, 0, 7.5], [16, 16, 8.5], {'north': 'g', 'south': 'g'})],
                           {'f': 'viewport_frame', 'g': 'viewport_glass'}, 'viewport_frame', 'translucent')
     # The card's edges show its frame's column of the picture.
-    m['checklist'] = model([element([2, 2, 15], [14, 15, 16], {'all': 'c'}, uv={'north': FULL, 'east': [1, 1, 2, 14], 'west': [1, 1, 2, 14]})], {'c': 'checklist'}, 'checklist')
+    m['checklist'] = model([element([2, 2, 15], [14, 15, 16], {'all': 'c'})], {'c': 'checklist'}, 'checklist')
     m['handhold'] = model([el([1, 7, 13], [15, 9, 15], {'all': 'y'}), el([1, 7, 15], [3, 9, 16], {'all': 'y'}), el([13, 7, 15], [15, 9, 16], {'all': 'y'})],
                           {'y': 'handhold'}, 'handhold')
     for half in ('', '_lower', '_upper'):
@@ -1161,7 +1186,7 @@ def fitting_models():
     m['rail'] = model([bar, post], {'r': 'rail', 's': 'stanchion'}, 'rail')
     m['clip'] = model([bar, post, el([5, 6, 6], [10, 12, 10], {'all': 'c'}), el([7.5, 9.5, 0], [8.5, 10.5, 6], {'all': 'l'})],
                       {'r': 'rail', 's': 'stanchion', 'c': 'clip', 'l': 'line'}, 'clip')
-    m['lamp'] = model([el([3, 15, 3], [13, 16, 13], {'all': 's', 'down': 'l'}, ('down',))], {'s': 'steel', 'l': 'lamp'}, 'lamp')
+    m['lamp'] = model([el([3, 15, 3], [13, 16, 13], {'all': 's', 'down': 'l'})], {'s': 'steel', 'l': 'lamp'}, 'lamp')
     # 0.4.813: the hull's middle row, worn by boots, and its edge with a lip.
     m['plate_tread'] = model([cube({'all': 'p', 'up': 't'})], {'p': 'plate', 't': 'plate_tread'}, 'plate_tread', 'solid')
     m['plate_edge'] = model([cube({'all': 'p', 'up': 'e'})], {'p': 'plate', 'e': 'plate_edge'}, 'plate_edge', 'solid')
@@ -1172,20 +1197,20 @@ def fitting_models():
     m['stow_net'] = model([el([1, 2, 15], [15, 14, 16], {'north': 'k'}), el([0, 0, 13.5], [16, 16, 13.5], {'north': 'n', 'south': 'n'}, ('north', 'south'))],
                           {'k': 'stow_kit', 'n': 'stow_net'}, 'stow_net')
     m['screen'] = model([el([1, 1, 14], [15, 15, 16], {'all': 's', 'north': 'd'}, ('north',))], {'s': 'steel', 'd': 'screen'}, 'screen')
-    m['laptop'] = model([el([7, 4, 12], [9, 6, 16], {'all': 's'}), el([3, 6, 6], [13, 7, 14], {'all': 's', 'up': 'k'}, ('up',)),
-                         el([3, 7, 12], [13, 15, 13], {'all': 's', 'north': 'd'}, ('north',))],
+    m['laptop'] = model([el([7, 4, 12], [9, 6, 16], {'all': 's'}), el([3, 6, 6], [13, 7, 14], {'all': 's', 'up': 'k'}),
+                         el([3, 7, 12], [13, 15, 13], {'all': 's', 'north': 'd'})],
                          {'s': 'steel', 'k': 'laptop_keys', 'd': 'laptop_screen'}, 'laptop_screen')
     m['cable'] = model([el([0, 13, 13], [16, 15, 16], {'all': 'c'}), el([0, 15, 10], [16, 16, 13], {'all': 'c'})], {'c': 'cable'}, 'cable')
     m['suit_hook'] = model([el([1, 1, 15], [15, 15, 16], {'all': 's', 'north': 'h'}, ('north',)), el([11, 9, 12], [12, 11, 15], {'all': 's'})],
                            {'s': 'steel', 'h': 'suit_hook'}, 'suit_hook')
-    m['gauge'] = model([el([3, 3, 14], [13, 13, 16], {'all': 's', 'north': 'g'}, ('north',))], {'s': 'steel', 'g': 'gauge'}, 'gauge')
-    m['photo'] = model([el([5, 5, 15.5], [11, 11, 16], {'all': 'p', 'north': 'p'}, ('north',))], {'p': 'photo'}, 'photo')
+    m['gauge'] = model([el([3, 3, 14], [13, 13, 16], {'all': 's', 'north': 'g'})], {'s': 'steel', 'g': 'gauge'}, 'gauge')
+    m['photo'] = model([el([5, 5, 15.5], [11, 11, 16], {'all': 'p'})], {'p': 'photo'}, 'photo')
     # Outside: the antenna, its top, the truss under the hull and the lights on its corners.
     m['antenna'] = model([el([6, 0, 6], [10, 16, 10], {'all': 'a'})], {'a': 'antenna'}, 'antenna')
-    m['antenna_top'] = model([el([7, 0, 7], [9, 9, 9], {'all': 'a'}), el([2, 9, 2], [14, 10, 14], {'all': 's', 'up': 'd', 'down': 'd'}, ('up', 'down')),
+    m['antenna_top'] = model([el([7, 0, 7], [9, 9, 9], {'all': 'a'}), el([2, 9, 2], [14, 10, 14], {'all': 's', 'up': 'd', 'down': 'd'}),
                               el([7.5, 10, 7.5], [8.5, 14, 8.5], {'all': 's'})], {'a': 'antenna', 's': 'steel', 'd': 'antenna_top'}, 'antenna_top')
     m['truss'] = model([el([0, 0, 0], [16, 16, 16], {'all': 't'}, ('north', 'south', 'east', 'west', 'up', 'down'))], {'t': 'truss'}, 'truss')
-    m['nav_light'] = model([el([5, 0, 5], [11, 3, 11], {'all': 's', 'up': 'l'}, ('up',))], {'s': 'steel', 'l': 'nav_light'}, 'nav_light')
+    m['nav_light'] = model([el([5, 0, 5], [11, 3, 11], {'all': 's', 'up': 'l'})], {'s': 'steel', 'l': 'nav_light'}, 'nav_light')
     return m
 
 

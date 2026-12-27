@@ -115,6 +115,37 @@ def size_of(lo, hi, face):
     return {'north': (x, y), 'south': (x, y), 'east': (z, y), 'west': (z, y), 'up': (x, z), 'down': (x, z)}[face]
 
 
+def seen(elements, turn):
+    """The least and the greatest across and up of a thing made of boxes, turned as the game turns it for a slot, from the middle of its block."""
+    def turned(p, angles):
+        x, y, z = p; a, b, c = (math.radians(v) for v in angles)
+        x, y = x * math.cos(c) - y * math.sin(c), x * math.sin(c) + y * math.cos(c)
+        x, z = x * math.cos(b) + z * math.sin(b), z * math.cos(b) - x * math.sin(b)
+        return x, y * math.cos(a) - z * math.sin(a), y * math.sin(a) + z * math.cos(a)
+    at = []
+    for e in elements:
+        r = e.get('rotation'); o = r['origin'] if r else (0, 0, 0)
+        for x in (e['from'][0], e['to'][0]):
+            for y in (e['from'][1], e['to'][1]):
+                for z in (e['from'][2], e['to'][2]):
+                    p = (x - o[0], y - o[1], z - o[2])
+                    if r:
+                        p = turned(p, [r['angle'] if r['axis'] == axis else 0 for axis in 'xyz'])
+                    at.append(turned([p[i] + o[i] - 8 for i in range(3)], turn))
+    return min(p[0] for p in at), min(p[1] for p in at), max(p[0] for p in at), max(p[1] for p in at)
+
+
+def in_slot(elements, gui, fill=0):
+    """
+    0.4.846: how a thing made of boxes stands in its slot of the inventory: seen from the angle `gui` gives, its middle in the slot's middle, at the scale `gui`
+    gives or as much smaller as it must be to stay within the slot's sixteen pixels. (Plates, coats and a compass had hung over the edge.) A small thing is
+    brought up to `fill` pixels.
+    """
+    turn = gui.get('rotation', [0, 0, 0]); x0, y0, x1, y1 = seen(elements, turn); size = max(x1 - x0, y1 - y0)
+    scale = math.floor(min(max(gui['scale'][0], fill / size), 15.5 / size) * 100 + 1e-6) / 100
+    return {'rotation': list(turn), 'translation': [round(-scale * (x0 + x1) / 2, 2) + 0.0, round(-scale * (y0 + y1) / 2, 2) + 0.0, 0], 'scale': [scale] * 3}
+
+
 def _where(lo, hi, face):
     """The game's own place for a face on its picture, brought back onto the picture where the box reaches beyond its cell."""
     x0, y0, z0, x1, y1, z1 = *lo, *hi

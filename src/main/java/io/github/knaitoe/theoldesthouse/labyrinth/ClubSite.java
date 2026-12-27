@@ -200,7 +200,7 @@ public final class ClubSite {
         // The kitchen: tiled, a sink and the counter with the pans on it, the range under its hood, steel shelving, a prep table, the pass
         // by the door, the service door behind its crates.
         box(l,b,6,-1,-10,X1,-1,Z1,tile());box(l,b,6,0,-10,X1,0,-10,fit(ClubBlock.Kind.COUNTER,Direction.SOUTH,0));set(l,b,7,0,-10,fit(ClubBlock.Kind.KITCHEN,Direction.SOUTH,0));
-        set(l,b,12,0,-10,fit(ClubBlock.Kind.STOVE,Direction.SOUTH,0));set(l,b,12,2,-10,fit(ClubBlock.Kind.KITCHEN,Direction.SOUTH,3));set(l,b,12,3,-10,fit(ClubBlock.Kind.KITCHEN,Direction.SOUTH,3));
+        set(l,b,12,0,-10,fit(ClubBlock.Kind.STOVE,Direction.SOUTH,0));set(l,b,12,2,-10,fit(ClubBlock.Kind.KITCHEN,Direction.SOUTH,3));for(int y=3;y<HIGH;y++)set(l,b,12,y,-10,fit(ClubBlock.Kind.KITCHEN,Direction.SOUTH,6));
         set(l,b,12,0,-9,fit(ClubBlock.Kind.KITCHEN,Direction.WEST,1));set(l,b,12,1,-9,fit(ClubBlock.Kind.KITCHEN,Direction.WEST,2));
         set(l,b,8,0,-9,fit(ClubBlock.Kind.KITCHEN,Direction.NORTH,4));set(l,b,PASS,pass());
         // The kitchen's wall above its partitions, to the ceiling, and the corner where its two runs meet.
@@ -314,7 +314,8 @@ public final class ClubSite {
         switch(gr.kind()){
             case TABLE->set(l,b,bottom,ClubBlock.of(ClubBlock.Kind.TABLE,gr.facing(),2,v));
             case CHAIR->set(l,b,bottom,ClubBlock.of(ClubBlock.Kind.CHAIR,gr.facing(),3,v));
-            case SPEAKER->{for(var c:gr.cells())set(l,b,c,ClubBlock.of(ClubBlock.Kind.SPEAKER,gr.facing(),1,var(c)));}
+            // 0.4.846: the horn is in the upper half and the cone in the lower, smashed as well as whole.
+            case SPEAKER->{for(var c:gr.cells())set(l,b,c,ClubBlock.of(ClubBlock.Kind.SPEAKER,gr.facing(),1,c.getY()>bottom.getY()?1+v/2*2:2));}
             case PARTITION->{set(l,b,bottom,ClubBlock.of(screen(gr)?ClubBlock.Kind.SCREEN:ClubBlock.Kind.PARTITION,gr.facing(),1,v));for(var c:gr.cells())if(!c.equals(bottom))set(l,b,c,AIR);}
             case CRATE->{set(l,b,bottom,ClubBlock.of(ClubBlock.Kind.CRATE,gr.facing(),1,v));for(var c:gr.cells())if(!c.equals(bottom))set(l,b,c,AIR);}
             case STAGE->{for(var c:gr.cells())set(l,b,c,ClubBlock.of(ClubBlock.Kind.STAGE_EDGE,gr.facing(),1,var(c)));}

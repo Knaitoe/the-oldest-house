@@ -99,7 +99,7 @@ public final class BorrascaShops {
      * painted board ({@link BorrascaSigns}), centred on the false front with its bottom row at {@code signY}: 5 is just over the
      * awning, 6 the false front's top course.
      */
-    private static void shop(ServerLevel l,BlockPos b,int x0,int z0,int x1,int z1,boolean west,BlockState wall,Block corner,BlockState floor,BlockState roof,int doorZ,int[] windows,Block awning,Block door,BorrascaSigns.Sign fascia,int signY){
+    private static void shop(ServerLevel l,BlockPos b,int x0,int z0,int x1,int z1,boolean west,BlockState wall,Block corner,BlockState floor,BlockState roof,int doorZ,int[] windows,WovenRugBlock.Weave awning,Block door,BorrascaSigns.Sign fascia,int signY){
         int front=west?x1:x0;Direction out=west?Direction.EAST:Direction.WEST;int o=west?1:-1;
         box(l,b,x0-1,0,z1-1,x1+1,9,z0+1,AIR);
         for(int x=x0;x<=x1;x++)for(int z=z1;z<=z0;z++)set(l,b,x,-1,z,(x==x0||x==x1||z==z0||z==z1)?Blocks.STONE_BRICKS.defaultBlockState():floor);
@@ -113,7 +113,8 @@ public final class BorrascaShops {
         for(int z:windows)box(l,b,front,1,z,front,2,z,Blocks.GLASS_PANE);
         // Side windows, small, high on the walls.
         for(int x=x0+3;x<=x1-3;x+=4){set(l,b,x,2,z0,Blocks.GLASS_PANE);set(l,b,x,2,z1,Blocks.GLASS_PANE);}
-        for(int z=z1+1;z<=z0-1;z++){set(l,b,front+o,3,z,slab(Blocks.SPRUCE_SLAB,SlabType.TOP));set(l,b,front+o,4,z,awning);}
+        for(int z=z1+1;z<=z0-1;z++)set(l,b,front+o,3,z,slab(Blocks.SPRUCE_SLAB,SlabType.TOP));
+        WovenRugBlock.lay(l,b,awning,front+o,4,z1+1,front+o,z0-1);
         for(int z=z1-1;z<=z0+1;z++){set(l,b,front+o,-1,z,Blocks.SMOOTH_STONE);set(l,b,front+2*o,-1,z,Blocks.SMOOTH_STONE);}
         BorrascaSigns.span(l,b.offset(front+o,signY,z1+2+(z0-z1-3-fascia.cols)/2),fascia,out);
         BorrascaRooms.join(l,b,x0-1,0,z1-1,x1+1,3,z0+1);
@@ -126,7 +127,7 @@ public final class BorrascaShops {
     /** The Hilltop Cafe: a counter with stools, booths along the windows, the pie case and the urn on the counter, the kitchen behind. */
     private static void diner(ServerLevel l,BlockPos b){
         shop(l,b,-21,-78,-7,-91,true,BorrascaRegistry.WEATHERBOARD.get().defaultBlockState(),Blocks.STRIPPED_BIRCH_LOG,BorrascaRegistry.CHECKER.get().defaultBlockState(),Blocks.SPRUCE_PLANKS.defaultBlockState(),
-            DINER_DOOR.getZ(),new int[]{-89,-88,-87,-81,-80,-79},Blocks.RED_CARPET,Blocks.SPRUCE_DOOR,BorrascaSigns.Sign.DINER,5);
+            DINER_DOOR.getZ(),new int[]{-89,-88,-87,-81,-80,-79},WovenRugBlock.Weave.AWNING_DINER,Blocks.SPRUCE_DOOR,BorrascaSigns.Sign.DINER,5);
         for(int z=-89;z<=-80;z++)road(l,b,-16,0,z,RoadhouseBlock.Kind.COUNTER,Direction.EAST);
         for(int z:new int[]{-88,-86,-82,-80})road(l,b,-15,0,z,RoadhouseBlock.Kind.STOOL,Direction.WEST);
         fit(l,b,PIE_CASE,BorrascaShopBlock.Kind.PIE_CASE,Direction.EAST);fit(l,b,URN,BorrascaShopBlock.Kind.URN,Direction.EAST);road(l,b,DINER_TILL.getX(),DINER_TILL.getY(),DINER_TILL.getZ(),RoadhouseBlock.Kind.REGISTER,Direction.WEST);
@@ -146,7 +147,7 @@ public final class BorrascaShops {
     /** Rowe's Antiques in front, the Drisking Historical Society through the door at the back. */
     private static void antiques(ServerLevel l,BlockPos b){
         shop(l,b,-21,-94,-7,-107,true,Blocks.BRICKS.defaultBlockState(),Blocks.STRIPPED_DARK_OAK_LOG,Blocks.DARK_OAK_PLANKS.defaultBlockState(),Blocks.SPRUCE_PLANKS.defaultBlockState(),
-            ANTIQUES_DOOR.getZ(),new int[]{-105,-104,-103,-97,-96,-95},Blocks.GREEN_CARPET,Blocks.DARK_OAK_DOOR,BorrascaSigns.Sign.ANTIQUES,6);
+            ANTIQUES_DOOR.getZ(),new int[]{-105,-104,-103,-97,-96,-95},WovenRugBlock.Weave.AWNING_ANTIQUES,Blocks.DARK_OAK_DOOR,BorrascaSigns.Sign.ANTIQUES,6);
         box(l,b,-20,4,-106,-8,4,-95,BorrascaRegistry.TIN.get().defaultBlockState());
         // The partition and its door into the society.
         box(l,b,-15,0,-106,-15,4,-95,Blocks.DARK_OAK_PLANKS);NovelRooms.door(l,b.offset(SOCIETY_DOOR),Direction.EAST,Blocks.DARK_OAK_DOOR,false);
@@ -170,7 +171,7 @@ public final class BorrascaShops {
     /** The Ridge Service station: two pumps under a canopy on the forecourt, the price board by the street, the payphone, the cooler. */
     private static void station(ServerLevel l,BlockPos b){
         shop(l,b,-26,-110,-16,-119,true,Blocks.SMOOTH_SANDSTONE.defaultBlockState(),Blocks.STRIPPED_SPRUCE_LOG,Blocks.SMOOTH_STONE.defaultBlockState(),Blocks.SPRUCE_PLANKS.defaultBlockState(),
-            STATION_DOOR.getZ(),new int[]{-112,-111,-116,-117},Blocks.WHITE_CARPET,Blocks.SPRUCE_DOOR,BorrascaSigns.Sign.STATION,6);
+            STATION_DOOR.getZ(),new int[]{-112,-111,-116,-117},WovenRugBlock.Weave.AWNING_STATION,Blocks.SPRUCE_DOOR,BorrascaSigns.Sign.STATION,6);
         // The forecourt and the pump island under the canopy.
         for(int x=-13;x<=-6;x++)for(int z=-121;z<=-108;z++)set(l,b,x,-1,z,Landscapes.patch(x,z,.15,8414)?Blocks.COARSE_DIRT:Blocks.GRAVEL);
         box(l,b,-11,-1,-119,-9,-1,-110,Blocks.SMOOTH_STONE);
@@ -191,7 +192,7 @@ public final class BorrascaShops {
         fit(l,b,-25,0,-115,BorrascaShopBlock.Kind.OIL,Direction.EAST);fit(l,b,-25,0,-116,BorrascaShopBlock.Kind.OIL,Direction.EAST);
         fit(l,b,-25,1,-117,BorrascaShopBlock.Kind.CALENDAR,Direction.EAST);
         fit(l,b,-22,0,-118,BorrascaShopBlock.Kind.COOLER,Direction.SOUTH);set(l,b,-21,4,-114,hanging());set(l,b,-23,4,-115,hanging());
-        box(l,b,-18,0,-114,-17,0,-114,Blocks.GRAY_CARPET);joists(l,b,-25,-17,Blocks.STRIPPED_SPRUCE_LOG,-112,-117);
+        WovenRugBlock.lay(l,b,WovenRugBlock.Weave.STATION,-18,0,-114,-17,-114);joists(l,b,-25,-17,Blocks.STRIPPED_SPRUCE_LOG,-112,-117);
         fit(l,b,-15,0,-119,BorrascaShopBlock.Kind.TIRES,Direction.WEST);
     }
     /** 0.4.430: ceiling joists across a shop, under its roof, on rows clear of every hanging lamp. */
@@ -202,7 +203,7 @@ public final class BorrascaShops {
     /** Dr. Hale's office: a waiting room with the corkboard of birth cards and the lollipop jar, the examination room behind. */
     private static void doctor(ServerLevel l,BlockPos b){
         shop(l,b,7,-78,19,-89,false,BorrascaRegistry.WEATHERBOARD_WHITE.get().defaultBlockState(),Blocks.STRIPPED_BIRCH_LOG,BorrascaRegistry.LINO.get().defaultBlockState(),Blocks.SPRUCE_PLANKS.defaultBlockState(),
-            DOCTOR_DOOR.getZ(),new int[]{-87,-86,-81,-80},Blocks.LIGHT_BLUE_CARPET,Blocks.BIRCH_DOOR,BorrascaSigns.Sign.DOCTOR,5);
+            DOCTOR_DOOR.getZ(),new int[]{-87,-86,-81,-80},WovenRugBlock.Weave.AWNING_DOCTOR,Blocks.BIRCH_DOOR,BorrascaSigns.Sign.DOCTOR,5);
         // Waiting room: chairs along the walls, a low table, the receptionist's desk with the jar on it.
         for(int x=9;x<=11;x++){furniture(l,b,x,0,-79,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.NORTH);furniture(l,b,x,0,-88,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.SOUTH);}
         furniture(l,b,8,0,-79,HouseholdFurnitureBlock.Kind.FORMICA_TABLE,Direction.NORTH);
@@ -220,7 +221,7 @@ public final class BorrascaShops {
     /** Main Street Drug: the soda fountain with its stools, the pharmacy counter at the back, the comic spinner and the candy rack. */
     private static void drugstore(ServerLevel l,BlockPos b){
         shop(l,b,7,-92,21,-105,false,Blocks.MUD_BRICKS.defaultBlockState(),Blocks.STRIPPED_DARK_OAK_LOG,BorrascaRegistry.LINO.get().defaultBlockState(),Blocks.SPRUCE_PLANKS.defaultBlockState(),
-            DRUG_DOOR.getZ(),new int[]{-103,-102,-101,-95,-94,-93},Blocks.RED_CARPET,Blocks.SPRUCE_DOOR,BorrascaSigns.Sign.DRUG,5);
+            DRUG_DOOR.getZ(),new int[]{-103,-102,-101,-95,-94,-93},WovenRugBlock.Weave.AWNING_DRUG,Blocks.SPRUCE_DOOR,BorrascaSigns.Sign.DRUG,5);
         // The soda fountain along the north wall: counter, taps and stools.
         for(int x=10;x<=16;x++)road(l,b,x,0,-103,RoadhouseBlock.Kind.COUNTER,Direction.SOUTH);
         fit(l,b,FOUNTAIN,BorrascaShopBlock.Kind.FOUNTAIN,Direction.SOUTH);fit(l,b,11,1,-103,BorrascaShopBlock.Kind.URN,Direction.SOUTH);
@@ -241,7 +242,7 @@ public final class BorrascaShops {
     /** The Tipple: a long bar with its back bar, stools, a pool table and a dartboard, a booth, and a beer sign in the window. */
     private static void bar(ServerLevel l,BlockPos b){
         shop(l,b,7,-108,22,-121,false,Blocks.SPRUCE_PLANKS.defaultBlockState(),Blocks.DARK_OAK_LOG,Blocks.DARK_OAK_PLANKS.defaultBlockState(),Blocks.SPRUCE_PLANKS.defaultBlockState(),
-            BAR_DOOR.getZ(),new int[]{-111,-117},Blocks.BLACK_CARPET,Blocks.DARK_OAK_DOOR,BorrascaSigns.Sign.TIPPLE,6);
+            BAR_DOOR.getZ(),new int[]{-111,-117},WovenRugBlock.Weave.AWNING_BAR,Blocks.DARK_OAK_DOOR,BorrascaSigns.Sign.TIPPLE,6);
         // 0.4.839: shelves along the whole of the wall, and the mirror among them. One mirror had hung there, and a tray of glasses in the air over the cabinet.
         for(int x=10;x<=17;x++){for(int y=0;y<=2;y++)set(l,b,x,y,-120,RoadhouseBlock.behindTheBar(Direction.SOUTH,x-7,y,5,8));road(l,b,x,0,-118,RoadhouseBlock.Kind.COUNTER,Direction.SOUTH);}
         road(l,b,12,1,-118,RoadhouseBlock.Kind.TAPS,Direction.SOUTH);road(l,b,15,1,-118,RoadhouseBlock.Kind.GLASSES,Direction.SOUTH);
@@ -258,7 +259,8 @@ public final class BorrascaShops {
 
     /** 0.4.444: the mouth of the alley between the drugstore and the Tipple, and the flattened boxes where, years later, Earl sits. */
     private static void alley(ServerLevel l,BlockPos b){
-        for(int x=8;x<=9;x++){set(l,b,x,-1,-107,Blocks.GRAVEL);set(l,b,x,0,-107,Blocks.BROWN_CARPET);}
+        for(int x=8;x<=9;x++)set(l,b,x,-1,-107,Blocks.GRAVEL);
+        WovenRugBlock.lay(l,b,WovenRugBlock.Weave.EARL,8,0,-107,9,-107);
     }
 
     /**

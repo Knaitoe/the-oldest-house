@@ -26,9 +26,9 @@
         "north": {
           "texture": "#d",
           "uv": [
-            0,
+            2,
             5,
-            16,
+            14,
             15
           ]
         },
@@ -68,16 +68,40 @@
           ]
         },
         "south": {
-          "texture": "#r"
+          "texture": "#r",
+          "uv": [
+            4,
+            13,
+            12,
+            16
+          ]
         },
         "east": {
-          "texture": "#r"
+          "texture": "#r",
+          "uv": [
+            2,
+            13,
+            7,
+            16
+          ]
         },
         "west": {
-          "texture": "#r"
+          "texture": "#r",
+          "uv": [
+            2,
+            13,
+            7,
+            16
+          ]
         },
         "up": {
-          "texture": "#r"
+          "texture": "#r",
+          "uv": [
+            2,
+            10,
+            10,
+            15
+          ]
         }
       },
       "neoforge_data": {

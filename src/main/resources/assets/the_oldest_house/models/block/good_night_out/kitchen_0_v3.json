@@ -4,6 +4,7 @@
   "textures": {
     "h": "the_oldest_house:block/good_night_out/hood",
     "f": "the_oldest_house:block/good_night_out/hood_filter",
+    "t": "the_oldest_house:block/good_night_out/steel_top",
     "particle": "the_oldest_house:block/good_night_out/hood"
   },
   "elements": [
@@ -25,7 +26,7 @@
             0,
             0,
             16,
-            16
+            6
           ]
         },
         "south": {
@@ -34,7 +35,7 @@
             0,
             0,
             16,
-            16
+            6
           ]
         },
         "east": {
@@ -43,7 +44,7 @@
             0,
             0,
             16,
-            16
+            6
           ]
         },
         "west": {
@@ -52,11 +53,11 @@
             0,
             0,
             16,
-            16
+            6
           ]
         },
         "up": {
-          "texture": "#h",
+          "texture": "#t",
           "uv": [
             0,
             0,
@@ -91,17 +92,17 @@
           "texture": "#h",
           "uv": [
             0,
-            0,
-            16,
+            6,
+            10,
             16
           ]
         },
         "south": {
           "texture": "#h",
           "uv": [
-            0,
-            0,
-            16,
+            2,
+            6,
+            12,
             16
           ]
         },
@@ -109,8 +110,8 @@
           "texture": "#h",
           "uv": [
             0,
-            0,
-            16,
+            6,
+            12,
             16
           ]
         },
@@ -118,27 +119,27 @@
           "texture": "#h",
           "uv": [
             0,
-            0,
-            16,
+            6,
+            12,
             16
           ]
         },
         "up": {
-          "texture": "#h",
+          "texture": "#t",
           "uv": [
             0,
-            0,
-            16,
-            16
+            1,
+            10,
+            13
           ]
         },
         "down": {
-          "texture": "#h",
+          "texture": "#t",
           "uv": [
             0,
-            0,
-            16,
-            16
+            1,
+            10,
+            13
           ]
         }
       }

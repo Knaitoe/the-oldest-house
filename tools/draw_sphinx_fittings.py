@@ -13,8 +13,9 @@ import flicker
 import random
 import looks
 from PIL import Image
+from redrawn import art
 
-from draw_tank_fittings import shade, fill, dot, frame, line, element
+from draw_tank_fittings import new, shade, fill, dot, frame, line, element
 import sphinx_face_art
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -204,10 +205,15 @@ def umbrella():
 
 
 def flap():
-    im = brass(); frame(im, 0, 0, 16, 16, '#7a5e1c')
-    fill(im, 3, 6, 13, 8, '#3a2e14')
-    for x in (2, 13):
-        dot(im, x, 2, '#f2dc6e')
+    """The letter flap's plate: ten pixels by six in the middle of the sheet, where its face takes it from. 0.4.846: at one pixel to one; the whole sheet had been pressed onto it."""
+    im = brass()
+    im.alpha_composite(art("""
+        rrrrrrrrrr
+        rh......hr
+        r.ssssss.r
+        r.llllll.r
+        r........r
+        rrrrrrrrrr""", {'r': '#7a5e1c', 'h': '#f2dc6e', 's': '#3a2e14', 'l': '#e0c05c'}), (3, 5))
     return im
 
 
@@ -347,9 +353,9 @@ def socket():
 
 
 def tag():
-    # A strip of surveyor's cloth tied below a pin's ring, a pencil tick on it.
-    im = noisy(['#e4dccb', '#dcd3c0', '#ece6d6'], 3090)
-    line(im, 4, 9, 6, 11, '#3a3a3a'); line(im, 6, 11, 11, 5, '#3a3a3a')
+    # A strip of surveyor's cloth tied below a pin's ring, darker at its knot. 0.4.846: the strip is a pixel and a half wide, so the pencil tick it had was a scribble; it went.
+    im = new(base='#e4dccb', seed=3090, spread=2)
+    fill(im, 0, 0, 16, 1, '#bdb39c')
     return im
 
 
@@ -366,12 +372,29 @@ def chip():
 
 
 def tray():
-    # A shallow spruce tray, its rim darker, loose chips lying in it.
-    im = noisy(['#6b4d2e', '#735432', '#664a2c'], 3096)
-    frame(im, 0, 0, 16, 16, '#4f3a22'); rnd = random.Random(3097)
-    for _ in range(14):
-        x, y = rnd.randrange(2, 14), rnd.randrange(2, 14)
-        dot(im, x, y, rnd.choice(['#b0a995', '#968f7d', '#c2bba6'])); dot(im, x + 1, y, '#7d786a')
+    # A shallow spruce tray's boards, for its rim and its underside.
+    im = new(base='#5c4227', seed=3096, spread=2)
+    for y in range(16):
+        for x in range(16):
+            if (x * 3 + y * 7) % 11 == 0:
+                dot(im, x, y, '#4f3a22')
+    return im
+
+
+def tray_top():
+    """The tray from above: a darker rim round three boards, and loose chips lying in it. 0.4.846: twelve pixels by ten, as large as the tray."""
+    im = tray()
+    im.alpha_composite(art("""
+        rrrrrrrrrrrr
+        r.lcc...l.lr
+        r.ddd.lc...r
+        rjjjjjddjjjr
+        r.l......c.r
+        r...lcc..d.r
+        r.l.ddd....r
+        rjjjjjjjjjjr
+        r..l...lc..r
+        rrrrrrrrrrrr""", {'r': '#4f3a22', '.': '#6b4d2e', 'l': '#735432', 'j': '#5c4227', 'c': '#b0a995', 'd': '#7d786a'}), (2, 3))
     return im
 
 
@@ -485,7 +508,7 @@ def drift():
 def textures():
     out = {f'block/sphinx_{k}.png': v for k, v in materials().items()}
     t = {'fur': fur(), 'claw': claw(), 'pad': pad(), 'iron': iron(), 'stop_plate': stop_plate(False), 'stop_plate_pulled': stop_plate(True), 'brass': brass(), 'pot': pot(), 'umbrella': umbrella(), 'flap': flap(), 'latch_0': latch(False), 'latch_1': latch(True),
-         'grille': grille(), 'socket': socket(), 'tag': tag(), 'rail': rail(), 'chip': chip(), 'tray': tray(), 'grate': grate(), 'ashlar': ashlar(3098),
+         'grille': grille(), 'socket': socket(), 'tag': tag(), 'rail': rail(), 'chip': chip(), 'tray': tray(), 'tray_top': tray_top(), 'grate': grate(), 'ashlar': ashlar(3098),
          'shelf': shelf(), 'peg': peg(), 'wood': wood(), 'rock': noisy(ROCK, 3106, [4, 3, 2, 2]), 'skin': skin(), 'nail': nail(), 'plaster': plaster(3066), 'reach': reach(), 'skin_dark': skin_dark(),
          'earth': earth(), 'soil_0': soil(0), 'soil_1': soil(1), 'soil_2': soil(2), 'flat_corn': flat_corn(), 'tin': tin(), 'drift': drift()}
     for look in range(9):
@@ -503,11 +526,11 @@ def fitting_models():
     m = {}
     m['stand_0'] = model([element([4, 0, 4], [12, 9, 12], {'all': 'p', 'up': 'i'}), element([6, 9, 5], [8, 15, 7], {'all': 'u'}), element([8, 9, 8], [10, 14, 10], {'all': 'u'}),
                           element([9.5, 9, 5.5], [10.5, 16, 6.5], {'all': 'i'})], {'p': 'pot', 'u': 'umbrella', 'i': 'iron'}, 'pot')
-    m['flap_0'] = model([element([0, 0, 0], [16, 16, 16], {'all': 'w', 'south': 'w'}), element([3, 5, -0.5], [13, 11, 0], {'north': 'f'}, uv={'north': [0, 0, 16, 16]})],
+    m['flap_0'] = model([element([0, 0, 0], [16, 16, 16], {'all': 'w', 'south': 'w'}), element([3, 5, -0.5], [13, 11, 0], {'north': 'f'})],
                         {'w': 'plaster', 'f': 'flap'}, 'plaster')
     # Open, the plaster round a real hole, and the flap swung up above it.
     m['flap_1'] = model([element([0, 0, 0], [16, 4, 16], {'all': 'w'}), element([0, 12, 0], [16, 16, 16], {'all': 'w'}), element([0, 4, 0], [3, 12, 16], {'all': 'w'}),
-                         element([13, 4, 0], [16, 12, 16], {'all': 'w'}), element([3, 11, -1.5], [13, 12, 0], {'all': 'f'}, uv={f: [0, 0, 16, 2] for f in ('north', 'south', 'east', 'west', 'up', 'down')})],
+                         element([13, 4, 0], [16, 12, 16], {'all': 'w'}), element([3, 11, -1.5], [13, 12, 0], {'all': 'f'}, uv={'north': [3, 5, 13, 6], 'south': [3, 5, 13, 6], 'east': [3, 5, 4.5, 6], 'west': [3, 5, 4.5, 6], 'up': [3, 0, 13, 1.5], 'down': [3, 1, 13, 2.5]})],
                         {'w': 'plaster', 'f': 'flap'}, 'plaster')
     for s in range(2):
         m[f'latch_{s}'] = model([element([0, 0, 15.5], [16, 16, 16], {'north': 'l'}, uv={'north': [0, 0, 16, 16]})], {'l': f'latch_{s}'}, 'iron')
@@ -521,12 +544,12 @@ def fitting_models():
     # down into the wood. 0.4.447 (owner: "Sphinx talons still need three distinct nails, not the many several smaller ones."): three
     # of these always stand side by side under the three columns of her foreleg, and each had four toes with a claw apiece, a fringe of
     # twelve small claws. The talon is one nail in three pieces (root, body, tip), the claw's pale root on the top piece only.
-    sides = ('north', 'south', 'east', 'west')
     els = [element([0, 9, 9], [16, 16, 16], {'all': 'f', 'down': 'd'}),
            element([1, 4.5, 7.5], [15, 11, 13.5], {'all': 'f', 'down': 'd'}),
-           element([4.5, 2.5, 5.8], [11.5, 7, 8.4], {'all': 'c'}, uv={**{f: [0, 0, 16, 7] for f in sides}, 'up': [0, 0, 16, 3], 'down': [2, 7, 14, 12]}),
-           element([5.5, -.5, 5.6], [10.5, 3, 7.6], {'all': 'c'}, uv={**{f: [2, 7, 14, 12] for f in sides}, 'up': [2, 7, 14, 12], 'down': [5, 12, 11, 16]}),
-           element([6.75, -3, 5.4], [9.25, 0, 6.8], {'all': 'c'}, uv={**{f: [5, 12, 11, 16] for f in sides}, 'up': [5, 12, 11, 16], 'down': [5, 12, 11, 16]})]
+           # 0.4.846: each piece takes a patch as large as itself, the light edge running on from one to the next; the whole picture's width had been pressed onto each.
+           element([4.5, 2.5, 5.8], [11.5, 7, 8.4], {'all': 'c'}, uv={'north': [0, 0, 7, 4.5], 'south': [7, 0, 14, 4.5], 'east': [3, 0, 5.6, 4.5], 'west': [3, 0, 5.6, 4.5], 'up': [0, 0, 7, 2.6], 'down': [3, 7, 10, 9.6]}),
+           element([5.5, -.5, 5.6], [10.5, 3, 7.6], {'all': 'c'}, uv={'north': [1, 7, 6, 10.5], 'south': [7, 7, 12, 10.5], 'east': [3, 7, 5, 10.5], 'west': [3, 7, 5, 10.5], 'up': [3, 7, 8, 9], 'down': [3, 7, 8, 9]}),
+           element([6.75, -3, 5.4], [9.25, 0, 6.8], {'all': 'c'}, uv={'north': [2.25, 12, 4.75, 15], 'south': [7, 12, 9.5, 15], 'east': [3, 12, 4.4, 15], 'west': [3, 12, 4.4, 15], 'up': [3, 12, 5.5, 13.4], 'down': [3, 12, 5.5, 13.4]})]
     m['fingers_0'] = model(els, {'f': 'fur', 'c': 'claw', 'd': 'pad'}, 'fur')
     # Her foreleg down the wall: a thick furred limb against the plaster, a darker ridge down its front.
     m['reach_0'] = model([element([1, 0, 9], [15, 16, 16], {'north': 'f', 'south': 'f', 'east': 'f', 'west': 'f', 'up': 'f', 'down': 'f'})], {'f': 'fur'}, 'fur')
@@ -534,7 +557,7 @@ def fitting_models():
     def survey_pin(x, y):
         return [element([x, y, 9.5], [x + 1, y + 1, 15.5], {'all': 'i'}),
                 element([x - .5, y - .5, 9], [x + 1.5, y + 1.5, 9.5], {'all': 'i'}),
-                element([x - .25, y - 3, 10], [x + 1.25, y - .5, 10.5], {'all': 't'}, uv={f: [3, 3, 13, 13] for f in ('north', 'south', 'east', 'west', 'up', 'down')})]
+                element([x - .25, y - 3, 10], [x + 1.25, y - .5, 10.5], {'all': 't'}, uv={**{f: [4, 0, 5.5, 2.5] for f in ('north', 'south')}, **{f: [4, 0, 4.5, 2.5] for f in ('east', 'west')}, **{f: [4, 1, 5.5, 1.5] for f in ('up', 'down')}})]
     # The plate shows its picture one pixel to one, as the block's own shape is drawn: eight by ten of brass with its rim round every
     # edge. Until 0.4.656 the whole picture was squeezed onto its face, so the brass showed at half size in a clear margin and its
     # edges drew nothing.
@@ -555,8 +578,8 @@ def fitting_models():
                         + [element([.25, 3, z], [1.75, 13, z + 1.5], {'all': 'r'}) for z in (1, 5, 9, 13)],
                         {'r': 'rail'}, 'rail')
     m['rail_2'] = model(gate(11, 4), {'r': 'rail'}, 'rail')
-    m['tray_0'] = model([element([6, 0, 6], [10, 9, 10], {'all': 'a'}), element([2, 9, 3], [14, 11, 13], {'all': 't'}, uv={'up': [0, 0, 16, 16]})],
-                        {'a': 'ashlar', 't': 'tray'}, 'tray')
+    m['tray_0'] = model([element([6, 0, 6], [10, 9, 10], {'all': 'a'}), element([2, 9, 3], [14, 11, 13], {'all': 't', 'up': 'c'})],
+                        {'a': 'ashlar', 't': 'tray', 'c': 'tray_top'}, 'tray')
     m['chip_0'] = model([element([6, 0, 6], [9.5, 1.5, 9], {'all': 'c'}), element([8, 0, 7.5], [10, 1, 10], {'all': 'c'})], {'c': 'chip'}, 'chip')
     m['grate_0'] = model([element([0, 13, 0], [16, 16, 16], {'all': 'g'}, uv={'up': [0, 0, 16, 16], 'down': [0, 0, 16, 16]})], {'g': 'grate'}, 'grate')
     # The landing's edge: the same grating with a low stone lip along its south side, for a chip to stop against.

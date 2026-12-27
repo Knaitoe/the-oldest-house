@@ -198,11 +198,12 @@ public final class HotelRooms {
 
     private static void dining(ServerLevel l,BlockPos b){
         // The table for two under 217's patched floor; every other table has been cleared.
-        fill(l,b,-24,0,-24,-18,0,-18,Blocks.RED_CARPET);
+        WovenRugBlock.lay(l,b,WovenRugBlock.Weave.HOTEL_DINING,-24,0,-24,-18,-18);
         for(int[] t:new int[][]{{-25,-15},{-17,-16},{-25,-28},{-19,-26},{-25,-21}})put(l,b,t[0],0,t[1],Kind.TABLE,Direction.NORTH);
         furniture(l,b,TABLE.getX(),0,TABLE.getZ()+1,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.NORTH);
         furniture(l,b,TABLE.getX(),0,TABLE.getZ()-1,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.SOUTH);
         put(l,b,TABLE,Kind.TABLE_SET,Direction.NORTH);
+        WovenRugFloorBlock.goOn(l,b,WovenRugBlock.Weave.HOTEL_DINING,-24,0,-24,-18,-18);
         // The fire, set into the north wall under a stone breast and a mantel.
         for(int x:new int[]{-22,-18})fill(l,b,x,0,-33,x,4,-33,Blocks.STONE_BRICKS);
         for(int x:new int[]{-21,-19})fill(l,b,x,0,-33,x,1,-33,Blocks.STONE_BRICKS);
@@ -326,9 +327,10 @@ public final class HotelRooms {
         furniture(l,b,-27,0,-63,HouseholdFurnitureBlock.Kind.WALNUT_DESK,Direction.EAST);prop(l,b,TYPEWRITER,HotelPropBlock.Kind.TYPEWRITER,Direction.EAST);
         furniture(l,b,-26,0,-63,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.WEST);
         // 0.4.827: the carpet first, then the armchair on it with the bottles at its elbow. Laid last, the carpet had taken the chair away.
-        fill(l,b,-24,0,-64,-20,0,-61,Blocks.BROWN_CARPET);
+        WovenRugBlock.lay(l,b,WovenRugBlock.Weave.HOTEL_MUSIC,-24,0,-64,-20,-61);
         furniture(l,b,-20,0,-62,HouseholdFurnitureBlock.Kind.FLORAL_ARMCHAIR,Direction.WEST);furniture(l,b,-20,0,-63,HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE,Direction.WEST);
         detail(l,b,-20,1,-63,SceneDetailBlock.Kind.BOTTLES,Direction.WEST);
+        WovenRugFloorBlock.goOn(l,b,WovenRugBlock.Weave.HOTEL_MUSIC,-24,0,-64,-20,-61);
         furniture(l,b,-15,0,-60,HouseholdFurnitureBlock.Kind.RADIATOR,Direction.WEST);furniture(l,b,-18,0,-66,HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.SOUTH);
         detail(l,b,-15,2,-63,SceneDetailBlock.Kind.CLOCK,Direction.WEST);
         lantern(l,b,-21,4,-62);
@@ -434,7 +436,7 @@ public final class HotelRooms {
         furniture(l,b,DRAWER.getX(),DRAWER.getY(),DRAWER.getZ(),HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.WEST);detail(l,b,-18,7,-18,SceneDetailBlock.Kind.TOWELS,Direction.WEST);
         furniture(l,b,-27,6,-21,HouseholdFurnitureBlock.Kind.GREEN_ARMCHAIR,Direction.EAST);furniture(l,b,-26,6,-21,HouseholdFurnitureBlock.Kind.FOOTSTOOL,Direction.EAST);
         furniture(l,b,-18,6,-22,HouseholdFurnitureBlock.Kind.RADIATOR,Direction.WEST);
-        fill(l,b,-26,6,-20,-23,6,-18,Blocks.RED_CARPET);
+        WovenRugBlock.lay(l,b,WovenRugBlock.Weave.HOTEL_RED,-26,6,-20,-23,-18);
         // The pale boards over the dinner table, patched from below.
         prop(l,b,PATCH,HotelPropBlock.Kind.PATCH,Direction.NORTH);
         // The bathroom behind a papered partition: the tub under the window, the basin, tiles.
@@ -442,7 +444,7 @@ public final class HotelRooms {
         set(l,b,-25,6,-23,Blocks.AIR);set(l,b,-25,7,-23,Blocks.AIR);
         for(int y=6;y<=8;y++){fill(l,b,-28,y,-26,-28,y,-24,st(Kind.WHITE_TILE));fill(l,b,-27,y,-27,-23,y,-27,st(Kind.WHITE_TILE));}
         set(l,b,-27,6,-25,StanleyBlock.of(Kind.TUB,Direction.NORTH,0));set(l,b,-27,6,-24,StanleyBlock.of(Kind.TUB,Direction.NORTH,1));
-        put(l,b,-23,6,-26,Kind.SINK,Direction.SOUTH);fill(l,b,-25,6,-26,-24,6,-25,Blocks.WHITE_CARPET);
+        put(l,b,-23,6,-26,Kind.SINK,Direction.SOUTH);WovenRugBlock.lay(l,b,WovenRugBlock.Weave.HOTEL_BATH,-25,6,-26,-24,-25);
         // 0.4.845: the partition has the room's wainscot and paper on the one side and tiles on the other. It had been rose paper from the floor up, on both.
         var wainscot=HouseBlocks.HOTEL_WAINSCOT.get().defaultBlockState();var rose=st(Kind.ROSE);
         PartyWalls.paper(l,b,List.of(PartyWalls.room(-27,6,-22,-18,8,-16,wainscot,rose,rose),PartyWalls.room(-21,6,-26,-18,8,-23,wainscot,rose,rose),PartyWalls.room(-27,6,-26,-23,8,-24,st(Kind.WHITE_TILE))));
@@ -463,7 +465,7 @@ public final class HotelRooms {
         furniture(l,b,-22,6,-44,HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE,Direction.EAST);put(l,b,FAMILY_NOTE,Kind.CARD,Direction.EAST);
         furniture(l,b,-21,6,-48,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.WEST);detail(l,b,-19,6,-50,SceneDetailBlock.Kind.TOYS,Direction.NORTH);
         furniture(l,b,-18,6,-46,HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.WEST);
-        fill(l,b,-26,6,-45,-23,6,-42,Blocks.BLUE_CARPET);
+        WovenRugBlock.lay(l,b,WovenRugBlock.Weave.HOTEL_BLUE,-26,6,-45,-23,-42);
         lantern(l,b,-22,8,-46);
     }
 

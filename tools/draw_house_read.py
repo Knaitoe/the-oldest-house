@@ -10,19 +10,19 @@ import house_read_kitchen_art as kitchen
 import house_read_wardrobe_art as wardrobe
 import house_read_porch_art as porch
 import house_read_hall_art as hall
+import house_read_prints_art as prints
+from redrawn import in_slot
 ROOT=Path(__file__).resolve().parents[1];A=ROOT/'src/main/resources/assets/the_oldest_house'
 SIDES=['up','down','north','south','east','west']
 # 0.4.840: a face shows a piece of its picture as large as itself, sixteen pixels to a block. The whole picture had been laid on every
 # face whatever its size, so a chair's leg two pixels wide carried sixteen columns of grain, squeezed to stripes.
-# These are drawn to be seen whole on one face (a coat's front, a page, a dial, a screen) and stay whole on a face at least this wide
-# and this high; the thin sides of such a piece take their share like any other.
-WHOLE={**{n+'_front':(6,5) for n in ['wool','trench','barn','ringmaster','pea_coat','chore_coat','swing_coat','collared_coat','rain_mac','patched_jacket','duffel','long_cardigan','tee_jeans','vanity','radio']},
- **{n:(6,4) for n in ['long_cardigan_lower','calendar','calendar_written','postcard','postcard_written','clockface','radar','forecast','notice','snow','screen_off','newsprint','magazine_cover','placard','radio_front_off',
-  'tin_lid_left','tin_lid_left_written','tin_lid_right','china','china_eaten','bowl_top','hall_card','food']},'outlet':(4,4),'lamp_glass':(4,4),'hall_coat':(8,8),'plimsolls_written':(9,2)}
+# 0.4.846: only the vanity's doors, a block wide, are still one picture seen whole on a face at least this wide and this high. The coats, pages, dials and
+# screens are drawn at their own size in a corner of their sheets (house_read_prints_art, rooms160.hanging).
+WHOLE={'vanity_front':(6,5)}
 # The corner a face is cut from, across and down (None: where it lies), so that a small part meets the band, the bulb or the lacing
 # drawn for it and not the end of a line drawn for a larger face.
 CORNER={'string_bulb':(0,0),'glass':(4,2),'denim':(2,None),'rose':(3,4),'sage':(3,4),'bulb':(0,0),'slip':(0,0),'towel_blue':(None,7),'fridge_front':(0,0),'lampshade':(None,10),'butter':(5,5),'milk':(1,1),'milk_top':(3,3),'bowl':(None,0),
- 'hall_coat':(1,4),'hall_tag':(3,6),'hall_rubber':(6,6),'hall_glass':(0,3),'hall_glass_off':(0,3),'peep_lit':(7,7)}
+ **dict.fromkeys([*prints.PRINTS,'radar','snow'],(0,0)),'hall_tag':(3,6),'hall_rubber':(6,6),'hall_glass':(0,3),'hall_glass_off':(0,3),'peep_lit':(7,7)}
 # Pictures drawn in lines: the way the lines are stacked (0 across the picture, 1 down it), and where a part no wider than the last
 # number is cut, clear of a seam or a band. The lines run along a face's longer side, as boards and rails do.
 LINES={'oak':(0,(4,9),3),'tin':(1,(9,),6),'chrome':(1,(3,),15)}
@@ -63,7 +63,7 @@ def _between(a,b):
  a,b=(ImageColor.getrgb(c) for c in (a,b));return tuple((x+y)//2 for x,y in zip(a,b))
 def outputs():
  out={};tiles={}
- colors={'oak':('#8e6e43','#5f4b33','#b19660'),'brass':('#a18b51','#695d3d','#cfb773'),'glass':('#8caaa6','#728e8a','#bed0c6'),'trench':('#b59d73','#8c7758','#d3bb8e'),'boot':('#65513b','#423b2e','#8f7754'),'cream':('#d8d1b5','#afa990','#efe5c7'),'curtain':('#794841','#5c3733','#9f6454'),'metal':('#9b9d91','#727970','#c2c0ae'),'food':('#dfc398','#a37542','#eee1c0')}
+ colors={'oak':('#8e6e43','#5f4b33','#b19660'),'brass':('#a18b51','#695d3d','#cfb773'),'glass':('#8caaa6','#728e8a','#bed0c6'),'trench':('#b59d73','#8c7758','#d3bb8e'),'boot':('#65513b','#423b2e','#8f7754'),'cream':('#d8d1b5','#afa990','#efe5c7'),'curtain':('#794841','#5c3733','#9f6454'),'metal':('#9b9d91','#727970','#c2c0ae')}
  for name,(mid,dark,light) in colors.items():
   im=Image.new('RGBA',(16,16),mid);d=ImageDraw.Draw(im);rng=random.Random(138+sum(map(ord,name)))
   # 0.4.840: a speck is half as strong as the material's own lines now that it is a whole pixel on a small part.
@@ -72,11 +72,8 @@ def outputs():
    for x in [2,7,12]:d.line((x,0,x,15),fill=dark);d.line((x+1,2,x+1,13),fill=light)
   elif name=='glass':
    for x,y,long in [(3,1,5),(3,5,4)]:d.line((x,y,x+long,y+long),fill=_between(mid,light))
-  elif name=='trench':d.line((7,0,7,15),fill=dark);d.rectangle((2,10,5,11),fill=dark)
   elif name=='curtain':
    for x in range(0,16,4):d.line((x,0,x,15),fill=dark);d.line((x+1,0,x+1,15),fill=light)
-  elif name=='food':
-   d.rectangle((2,3,13,12),fill=light);d.rectangle((5,6,11,8),fill='#a16b42');d.rectangle((3,9,6,11),fill='#71814d')
   tiles[name]=im
  # Carved rail and the folded slip are blank first. Only their unseen state gains marks. 0.4.163: the porch rail is
  # painted white like the rest of the railing, so the carving is cut into the painted wood.
@@ -137,7 +134,7 @@ def outputs():
  own['mailbox_post']=im
  for name,image in own.items():
   buf=io.BytesIO();image.save(buf,format='PNG');out['textures/block/house_read/'+name+'.png']=buf.getvalue()
- more_tiles(tiles);rooms160.tiles(tiles);kitchen.tiles(tiles);wardrobe.tiles(tiles);porch.tiles(tiles);hall.tiles(tiles)
+ more_tiles(tiles);rooms160.tiles(tiles);kitchen.tiles(tiles);wardrobe.tiles(tiles);porch.tiles(tiles);hall.tiles(tiles);prints.tiles(tiles)
  for name,im in tiles.items():
   buf=io.BytesIO();im.save(buf,format='PNG');out['textures/block/house_read/'+name+'.png']=buf.getvalue()
  textures={n:'the_oldest_house:block/house_read/'+n for n in tiles}
@@ -171,10 +168,11 @@ def outputs():
    # short olive barn jacket with a corduroy collar.
    # 0.4.840: the hanger's wire reaches up to the hook; the coats had hung a pixel under it, on nothing.
    frame=[cube([7,28,0],[9,29,3],'brass'),cube([7,29,2],[9,31,3],'brass'),cube([7.5,27,2.1],[8.5,28,2.9],'metal'),cube([3,26,1.5],[13,27,3.5],'oak')]
-   top={'wool':3,'trench':5,'barn':13}[n];front={'wool':'wool_front','trench':'trench_front','barn':'barn_front'}[n]
-   sleeve=(n,9,None);garment=[cube([3,22,2],[13,26,7],n),cube([2,top+4,2.6],[4,22.5,6.4],sleeve),cube([12,top+4,2.6],[14,22.5,6.4],sleeve)]
-   if n=='trench':garment+=[faced([4,12,2.2],[12,25,6.8],n,south=front),cube([3.5,top,2],[12.5,12.5,7],n),faced([3.8,11,1.9],[12.2,12.2,7.1],('trench_belt',0,8),south=('trench_belt',0,0)),cube([3.2,25.5,3.5],[5,26.5,5.5],n),cube([11,25.5,3.5],[12.8,26.5,5.5],n)]
-   else:garment+=[faced([4,top,2.2],[12,25,6.8],n,south=front),cube([4.5,25.5,1.8],[11.5,26.8,6],'boot' if n=='barn' else n)]
+   # 0.4.846: each box shows its own part of the coat's front (rooms160.hanging), shoulders and sleeves too.
+   top={'wool':3,'trench':5,'barn':13}[n];piece=lambda a,b,side=rooms160.SIDE:rooms160.hung(faced,n+'_front',n,a,b,side)
+   garment=[piece([3,22,2],[13,26,7],rooms160.SLEEVE)]+[piece([x,top+4,2.6],[x+2,22.5,6.4],rooms160.SLEEVE) for x in (2,12)]
+   if n=='trench':garment+=[piece([4,12,2.2],[12,25,6.8]),piece([3.5,top,2],[12.5,12.5,7]),faced([3.8,11,1.9],[12.2,12.2,7.1],('trench_belt',0,8),south=('trench_belt',0,0)),cube([3.2,25.5,3.5],[5,26.5,5.5],n),cube([11,25.5,3.5],[12.8,26.5,5.5],n)]
+   else:garment+=[piece([4,top,2.2],[12,25,6.8]),cube([4.5,25.5,1.8],[11.5,26.8,6],'boot') if n=='barn' else piece([4.5,25.5,1.8],[11.5,26.8,6])]
    model(n,frame+garment);model(n+'_turned',frame)
   elif 'boots' in n:
    # Tall heavy leather lace-ups, black heeled ankle boots, tan work boots on a thick sole.
@@ -218,15 +216,16 @@ def outputs():
    model(n+'_turned',[],extra={'rope':ROPE})
   elif n=='mailbox':
    # 0.4.397: a rural box on a cedar post and cross-board, the door to the north with a latch, a rounded top in two steps, and
-   # the flag down along its east side (the box is empty). Every face is mapped to its own part of the atlas, pixel for pixel.
+   # the flag down along its east side (the box is empty). Every face is mapped to its own part of the atlas, pixel for pixel. 0.4.846: the two steps of
+   # its top too, which had each shown the whole of it.
    def mb(a,b,t,**uv):return {'from':a,'to':b,'faces':{f:dict({'texture':'#'+t,'uv':u[:4]},**({'rotation':u[4]} if len(u)>4 else {})) for f,u in uv.items()}}
    side,top,door,back=[0,5,13,9],[0,9,13,15,90],[0,1,6,5],[7,0,13,4]
    model(n,[
     mb([7,0,7],[9,12.5,9],'mailbox_post',north=[7,3.5,9,16],south=[7,3.5,9,16],east=[7,3.5,9,16],west=[7,3.5,9,16],down=[7,7,9,9]),
     mb([5,12.5,3],[11,13,15],'mailbox_post',north=[5,0,11,.5],south=[5,0,11,.5],east=[1,0,13,.5],west=[1,0,13,.5],up=[5,1,11,13],down=[5,1,11,13]),
     mb([5,13,2],[11,17,15],'mailbox',south=back,east=side,west=side,up=top,down=top),
-    mb([5.5,17,2],[10.5,17.75,15],'mailbox',north=[.5,0,5.5,.75],south=[7.5,0,12.5,.75],east=[0,5,13,5.75],west=[0,5,13,5.75],up=top),
-    mb([6.5,17.75,2],[9.5,18.25,15],'mailbox',north=[1.5,0,4.5,.5],south=[8.5,0,11.5,.5],east=[0,5,13,5.5],west=[0,5,13,5.5],up=top),
+    mb([5.5,17,2],[10.5,17.75,15],'mailbox',north=[.5,0,5.5,.75],south=[7.5,0,12.5,.75],east=[0,5,13,5.75],west=[0,5,13,5.75],up=[0,9.5,13,14.5,90]),
+    mb([6.5,17.75,2],[9.5,18.25,15],'mailbox',north=[1.5,0,4.5,.5],south=[8.5,0,11.5,.5],east=[0,5,13,5.5],west=[0,5,13,5.5],up=[0,10.5,13,13.5,90]),
     mb([5,13,1.6],[11,17,2],'mailbox',north=door,east=[0,1,.4,5],west=[5.6,1,6,5],up=[0,4,6,4.4],down=[0,4,6,4.4]),
     mb([7.5,14.8,1.2],[8.5,15.6,1.6],'mailbox',north=[2,2,3,3],east=[2,2,3,3],west=[2,2,3,3],up=[2,2,3,3],down=[2,2,3,3]),
     mb([11,15,6],[11.3,15.6,13],'mailbox',east=[13,5,16,5.6],west=[13,5,16,5.6],up=[13,5,16,5.3],down=[13,5,16,5.3]),
@@ -276,7 +275,7 @@ def outputs():
     out['models/block/read_screen_'+n+'.json']=(flicker.dumps({'parent':'minecraft:block/door_'+n,'render_type':'minecraft:cutout','textures':{'bottom':textures['screen_bottom'],'top':textures['screen_top']}},indent=2)+'\n').encode()
     for face,rot in [('east',0),('south',90),('west',180),('north',270)]:variants[f'facing={face},half={half},hinge={hinge},open={str(opened).lower()}']={'model':'the_oldest_house:block/read_screen_'+n,'y':(rot+(90 if hinge=='left' else -90) if opened else rot)%360}
  out['blockstates/read_screen_door.json']=(flicker.dumps({'variants':variants},indent=2)+'\n').encode()
- for name in parts[:6]+wardrobe.PARTS:out['models/item/read_'+name+'.json']=(flicker.dumps({'parent':'the_oldest_house:block/read_'+name,'display':{'gui':{'rotation':[20,-35,0],'translation':[0,-3,0],'scale':[.65,.65,.65]}}},indent=2)+'\n').encode()
+ for name in parts[:6]+wardrobe.PARTS:out['models/item/read_'+name+'.json']=(flicker.dumps({'parent':'the_oldest_house:block/read_'+name,'display':{'gui':in_slot(json.loads(out['models/block/read_'+name+'.json'])['elements'],{'rotation':[20,-35,0],'scale':[.65]*3})}},indent=2)+'\n').encode()
  # 0.4.161: the worn coats and boots, each drawn to its own fitted mesh layout.
  for n,im in {**rooms160.worn(),**wardrobe.worn()}.items():
   buf=io.BytesIO();im.save(buf,format='PNG');out['textures/entity/house_read/'+n+'.png']=buf.getvalue()
@@ -289,6 +288,10 @@ def outputs():
   if name=='cone':data['overrides']=[{'predicate':{'custom_model_data':1},'model':'the_oldest_house:item/read_cone_empty'}]
   out['models/item/read_'+name+'.json']=(flicker.dumps(data,indent=2)+'\n').encode()
  out['models/item/read_cone_empty.json']=(flicker.dumps({'parent':'minecraft:item/generated','textures':{'layer0':'the_oldest_house:item/read_cone_empty'}},indent=2)+'\n').encode()
+ # 0.4.846: the dog's ball in the hand shows its pictures as it does in the grass. The whole of them had been pressed onto its four pixels.
+ ball=faced([6,6,6],[10,10,10],('ball',6,6),up=('ball',0,1),down=('ball',0,1));palm=lambda turn,up,size:{'rotation':turn,'translation':[0,up,0],'scale':[size]*3}
+ out['models/item/read_ball.json']=(flicker.dumps({'textures':{t:'the_oldest_house:block/house_read/ball' for t in ('ball','particle')},'elements':[ball],'display':{'gui':{'rotation':[30,225,0],'scale':[2.4]*3},'ground':{'translation':[0,-2,0],'scale':[1]*3},'fixed':{'scale':[2]*3},
+  **{'thirdperson_'+hand:palm([75,45,0],2.5,1) for hand in ('righthand','lefthand')},**{'firstperson_'+hand:palm([0,45,0],1,1.6) for hand in ('righthand','lefthand')}}},indent=2)+'\n').encode()
  # 0.4.160: the rooms' own building materials.
  for name,im in materials.textures().items():
   buf=io.BytesIO();im.save(buf,format='PNG');out['textures/block/house_read/'+name+'.png']=buf.getvalue()

@@ -85,11 +85,12 @@ public final class UncannyRooms {
         for(int x=-2;x<=2;x++)for(int y=1;y<=2;y++)fit(l,b,new BlockPos(x,y,-28),PAINTED_BOARD,Direction.SOUTH);
         door(l,b,PARLOR_DOOR,Direction.WEST,false);
         furnishing(l,b,3,0,-11,UncannyFurnitureBlock.Kind.DESK,Direction.SOUTH);chair(l,b,3,0,-9,Direction.NORTH);note(l,b,LabyrinthPlace.PAINTED_INTERIOR,PAPER);
-        for(int x=-3;x<=2;x++)for(int z=-24;z<=-18;z++)at(l,b,x,0,z,(x==-3||x==2||z==-24||z==-18)?Blocks.BROWN_CARPET:UncannyRegistry.PARLOR_RUG.get());
+        WovenRugBlock.lay(l,b,WovenRugBlock.Weave.PARLOR,-3,0,-24,2,-18);
         sofa(l,b,-6,0,-22,Direction.EAST);
         furnishing(l,b,4,0,-20,UncannyFurnitureBlock.Kind.ARMCHAIR,Direction.WEST);
         furnishing(l,b,4,0,-23,UncannyFurnitureBlock.Kind.ARMCHAIR,Direction.WEST);
         for(int z=-21;z>=-22;z--)furnishing(l,b,0,0,z,UncannyFurnitureBlock.Kind.COFFEE_TABLE,Direction.EAST);
+        WovenRugFloorBlock.goOn(l,b,WovenRugBlock.Weave.PARLOR,-3,0,-24,2,-18);
         for(int x=-6;x<=-4;x++)for(int y=0;y<=1;y++)furnishing(l,b,x,y,-27,UncannyFurnitureBlock.Kind.BOOKCASE,Direction.SOUTH);
         furnishing(l,b,6,0,-16,UncannyFurnitureBlock.Kind.SIDEBOARD,Direction.WEST);
         furnishing(l,b,6,1,-16,UncannyFurnitureBlock.Kind.DESK_LAMP);
@@ -134,8 +135,9 @@ public final class UncannyRooms {
         rim(l,b);
         box(l,b,-12,-1,-34,16,-1,-1,material("pavement"));
         box(l,b,-12,-1,-41,16,-1,-35,material("asphalt"));
-        for(int z=-4;z>=-54;z-=7)box(l,b,22,0,z-2,22,0,z,Blocks.YELLOW_CARPET);
-        for(int x=-11;x<=13;x+=4)box(l,b,x,0,-41,x,0,-36,Blocks.WHITE_CARPET);
+        // 0.4.846: painted on the asphalt; the lines had been strips of the game's wool, a block wide and lying on top of it.
+        for(int z=-4;z>=-54;z-=7)box(l,b,22,-1,z-2,22,-1,z,material("asphalt_yellow"));
+        for(int x=-11;x<=13;x+=4)box(l,b,x,-1,-41,x,-1,-36,material("asphalt_white"));
         for(int x=-18;x<=-13;x++)for(int z=-4;z>=-31;z--)if(Landscapes.patch(x,z,.18,8460))at(l,b,x,-1,z,Blocks.COARSE_DIRT);else if(LakeHouseShore.chance(x,z,8462)<.16)at(l,b,x,0,z,Blocks.SHORT_GRASS);
         room(l,b,-10,10,-32,-3,0,5,material("diner_wall"),material("diner_tile"));
         for(int y=0;y<=1;y++){
@@ -274,7 +276,7 @@ public final class UncannyRooms {
         NovelRooms.furniture(l,b.offset(-1,5,-2),HouseholdFurnitureBlock.Kind.FLORAL_ARMCHAIR,Direction.NORTH);
         // The hall: a runner to the parents' door and past it, a table with a lamp and photographs, pictures between the
         // doors, a window at the far end with the radiator under it.
-        for(int z=-4;z>=-27;z--)for(int x=0;x<=1;x++)at(l,b,x,5,z,UncannyRegistry.PARLOR_RUG.get());
+        WovenRugBlock.lay(l,b,WovenRugBlock.Weave.SLEEP_HALL,0,5,-27,1,-4);
         for(int z=-21;z>=-22;z--)furnishing(l,b,-2,5,z,UncannyFurnitureBlock.Kind.SIDEBOARD,Direction.EAST);
         furnishing(l,b,-2,6,-21,UncannyFurnitureBlock.Kind.DESK_LAMP);furnishing(l,b,-2,7,-22,UncannyFurnitureBlock.Kind.PICTURE,Direction.EAST);
         furnishing(l,b,3,7,-19,UncannyFurnitureBlock.Kind.PICTURE,Direction.WEST);furnishing(l,b,3,7,-24,UncannyFurnitureBlock.Kind.PICTURE,Direction.WEST);
@@ -283,7 +285,7 @@ public final class UncannyRooms {
         // The bathroom.
         state(l,b,new BlockPos(8,5,-8),ServiceFittingBlock.of(ServiceFittingBlock.Kind.TOILET,Direction.WEST));
         state(l,b,new BlockPos(8,5,-4),ServiceFittingBlock.of(ServiceFittingBlock.Kind.BASIN,Direction.WEST));state(l,b,new BlockPos(8,7,-4),ServiceFittingBlock.of(ServiceFittingBlock.Kind.MIRROR,Direction.WEST));
-        at(l,b,7,5,-4,Blocks.LIGHT_BLUE_CARPET);at(l,b,7,5,-5,Blocks.LIGHT_BLUE_CARPET);
+        WovenRugBlock.lay(l,b,WovenRugBlock.Weave.SLEEP_BATH,7,5,-5,7,-4);
         // A furnished home below the five real stair treads, rather than an empty plinth.
         box(l,b,-8,0,-12,8,3,-12,hall);for(int x=-8;x<=8;x++)at(l,b,x,0,-12,wainscot);door(l,b,new BlockPos(1,0,-12),Direction.SOUTH,true);
         sofa(l,b,6,0,-18,Direction.WEST);
@@ -311,7 +313,7 @@ public final class UncannyRooms {
         furnishing(l,b,-6,5,-28,UncannyFurnitureBlock.Kind.HEADBOARD,Direction.NORTH);
         furnishing(l,b,-7,5,-27,UncannyFurnitureBlock.Kind.BEDSIDE,Direction.SOUTH);furnishing(l,b,-7,6,-27,UncannyFurnitureBlock.Kind.DESK_LAMP);
         for(int x=-5;x<=-4;x++)furnishing(l,b,x,5,-28,UncannyFurnitureBlock.Kind.BOOKCASE,Direction.SOUTH);
-        for(int x=-8;x<=-7;x++)for(int z=-22;z>=-23;z--)at(l,b,x,5,z,Blocks.LIGHT_BLUE_CARPET);
+        WovenRugBlock.lay(l,b,WovenRugBlock.Weave.SLEEP_STARS,-8,5,-23,-7,-22);
         furnishing(l,b,-8,5,-17,UncannyFurnitureBlock.Kind.WARDROBE,Direction.EAST);
         furnishing(l,b,-8,5,-25,UncannyFurnitureBlock.Kind.HAMPER);
         furnishing(l,b,-8,7,-21,UncannyFurnitureBlock.Kind.PICTURE,Direction.EAST);
@@ -325,7 +327,7 @@ public final class UncannyRooms {
         NovelRooms.bed(l,b.offset(SplitFeedNight.BED_A.south()),Blocks.BLUE_BED,Direction.NORTH);NovelRooms.bed(l,b.offset(SplitFeedNight.BED_B.south()),Blocks.BLUE_BED,Direction.NORTH);
         for(int x=6;x<=7;x++)furnishing(l,b,x,5,-27,UncannyFurnitureBlock.Kind.HEADBOARD,Direction.NORTH);
         for(int x:new int[]{5,8}){furnishing(l,b,x,5,-26,UncannyFurnitureBlock.Kind.BEDSIDE,Direction.SOUTH);state(l,b,new BlockPos(x,6,-26),UncannyFurnitureBlock.of(UncannyFurnitureBlock.Kind.DESK_LAMP,Direction.NORTH).setValue(UncannyFurnitureBlock.OPEN,x==5));}
-        for(int x=5;x<=8;x++)for(int z=-22;z>=-24;z--)at(l,b,x,5,z,Blocks.LIGHT_GRAY_CARPET);
+        WovenRugBlock.lay(l,b,WovenRugBlock.Weave.SLEEP_ROSES,5,5,-24,8,-22);
         furnishing(l,b,8,5,-19,UncannyFurnitureBlock.Kind.WARDROBE,Direction.WEST);
         furnishing(l,b,8,7,-23,UncannyFurnitureBlock.Kind.PICTURE,Direction.WEST);
         NovelRooms.furniture(l,b.offset(7,5,-11),HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.NORTH);furnishing(l,b,7,7,-11,UncannyFurnitureBlock.Kind.PICTURE,Direction.NORTH);

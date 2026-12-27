@@ -90,55 +90,55 @@
         "north": {
           "texture": "#curtain_kelly",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            8.0,
+            0.0,
+            10.0,
+            12.0
           ]
         },
         "south": {
           "texture": "#curtain_kelly",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            8.0,
+            0.0,
+            10.0,
+            12.0
           ]
         },
         "east": {
           "texture": "#curtain_kelly",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            10.0,
+            0.0,
+            11.25,
+            12.0
           ]
         },
         "west": {
           "texture": "#curtain_kelly",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            10.0,
+            0.0,
+            11.25,
+            12.0
           ]
         },
         "up": {
           "texture": "#curtain_kelly",
           "uv": [
-            0,
-            13.5,
-            4,
-            16.0
+            8.0,
+            0.0,
+            10.0,
+            1.25
           ]
         },
         "down": {
           "texture": "#curtain_kelly",
           "uv": [
-            0,
-            0,
-            4,
-            2.5
+            8.0,
+            0.0,
+            10.0,
+            1.25
           ]
         }
       }

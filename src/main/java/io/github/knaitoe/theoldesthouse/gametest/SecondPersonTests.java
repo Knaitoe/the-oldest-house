@@ -116,6 +116,7 @@ public final class SecondPersonTests {
             .thenWaitUntil(()->h.assertTrue(season(f,p)==SecondPerson.AUTUMN,"in the warm cupboard with the door shut, the summer goes by"))
             .thenExecute(()->{var own=f.own(p,P);
                 h.assertTrue(SecondPersonBlock.is(l.getBlockState(b.offset(SecondPersonSite.ROTA)),SecondPersonBlock.Kind.ROTA)&&l.getBlockState(b.offset(SecondPersonSite.PHOTO_BOX)).isAir(),"autumn in the flat: the rota on the wall, the boxes gone");
+                for(int x=-6;x<=-5;x++)for(int z=-16;z<=-15;z++)h.assertTrue(l.getBlockState(b.offset(x,SecondPersonSite.UP,z)).getBlock() instanceof WovenRugBlock,"and a rug of its own on the floor: "+l.getBlockState(b.offset(x,SecondPersonSite.UP,z)));
                 h.assertTrue(SecondPersonStory.whileAway(own,1).contains("off the hook")&&SecondPersonBlock.is(l.getBlockState(b.offset(SecondPersonSite.PHOTO_HOME)),SecondPersonBlock.Kind.PHOTO),"what happened while the reader was away, and the photograph still where they put it");
                 h.assertTrue(SecondPerson.book(p,b,own)&&p.containerMenu instanceof LiteraryVignettes.Pages pages&&pages.original().get(DataComponents.WRITTEN_BOOK_CONTENT).pages().get(0).raw().getString().contains("While you were in the cupboard"),"the book opens at its latest page");
                 p.closeContainer();})
@@ -630,4 +631,24 @@ public final class SecondPersonTests {
             .thenSucceed();
     }
     @AfterBatch(batch="second_walls") public static void wallsDone(ServerLevel l){close();}
+
+    /**
+     * 0.4.846: the leaves under the tree are leaves. They had been squares of the game's brown wool laid out on a slant, and the winter's snow left a bare square
+     * for every one of them: it came down before they were taken away.
+     */
+    @GameTest(template="empty",timeoutTicks=2400,batch="second_leaves")
+    public static void theLeavesComeDownAndTheSnowLiesWhereTheyLay(GameTestHelper h){
+        var f=fixture(h);var p=f.player("flat_leaves",P);var b=f.base(P);var l=f.level(P);
+        resident(h,f,p).thenExecute(()->{
+            // Beside the iron grating around the trunk, on which nothing lies.
+            SecondPersonSite.season(l,b,0);var under=new java.util.ArrayList<BlockPos>();for(int x=-4;x<=3;x++)for(int z=-11;z<=-9;z++)if(l.getBlockState(b.offset(x,0,z)).isAir())under.add(new BlockPos(x,0,z));
+            h.assertTrue(under.size()==15,"fifteen squares of pavement are free under the tree in the summer: "+under.size());
+            SecondPersonSite.season(l,b,1);var lie=new java.util.ArrayList<BlockPos>();var wool=new java.util.ArrayList<String>();
+            for(var at:under){var s=l.getBlockState(b.offset(at));if(s.isAir())continue;lie.add(at);if(!s.is(SecondPersonRegistry.LEAVES.get()))wool.add(at.toShortString()+" "+s);}
+            SecondPersonSite.season(l,b,2);var bare=new java.util.ArrayList<String>();
+            for(var at:lie){var s=l.getBlockState(b.offset(at));if(at.getZ()==-11&&!s.is(Blocks.SNOW))bare.add(at.toShortString()+" "+s);else if(!s.isAir()&&!s.is(Blocks.SNOW))bare.add(at.toShortString()+" "+s);}
+            h.assertTrue(lie.size()>=8&&lie.size()<under.size()&&wool.isEmpty()&&bare.isEmpty(),lie.size()+" squares of "+under.size()+" under the tree have leaves; not leaves: "+wool+"; no snow where they lay: "+bare);})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="second_leaves") public static void leavesDone(ServerLevel l){close();}
 }

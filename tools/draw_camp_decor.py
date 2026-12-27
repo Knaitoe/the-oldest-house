@@ -8,7 +8,7 @@ from a slab, with the cabin's number and the cabin's color; a board with the cam
 with a red cross on its door; an oar hung by its blade on two pegs; an eight-sided ring with a rope round it; a lantern with a flame that shows. A footlocker
 and a pair of boots of the old kind stand only in worlds made before 0.4.829.
 
-The walls and floors of that block are tools/draw_camp_boards.py's, its iron beds tools/generate_playtest_0483_assets.py's; this tool puts its own keys into
+The walls and floors of that block are tools/draw_camp_boards.py's, its iron beds tools/draw_cot_and_chessboard.py's; this tool puts its own keys into
 blockstates/camp_decor.json and leaves theirs. The outlines a hand meets are in CampDecorBlock. Run with '--check' to confirm the committed files.
 """
 import json

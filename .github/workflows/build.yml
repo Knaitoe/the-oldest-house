@@ -329,9 +329,12 @@ jobs:
               assert 'io/github/knaitoe/theoldesthouse/client/LiteraryEffectsVisualProof.class' in z.namelist()
               literary = json.loads(z.read('assets/the_oldest_house/blockstates/literary_prop.json'))['variants']
               assert len(literary) == 384
-              for name in ('elk_tooth','wheel_house_key','father_knife','grasshopper_jar','literary_photograph','family_film','father_meal','family_stew','wax_cylinder_one','wax_cylinder_two','wax_cylinder_three'):
+              for name in ('elk_tooth','wheel_house_key','father_knife','literary_photograph','family_film','father_meal','family_stew','wax_cylinder_one','wax_cylinder_two','wax_cylinder_three'):
                   mesh=json.loads(z.read(f'assets/the_oldest_house/models/item/{name}.json'))
                   assert len(mesh['elements']) >= 2 and 'display' in mesh
+              # 0.4.846: the jar somebody carries is the jar of the story itself.
+              carried=json.loads(z.read('assets/the_oldest_house/models/item/grasshopper_jar.json'))
+              assert carried['parent'] == 'the_oldest_house:block/literary_jar_0' and 'display' in carried
               for name in ('cylinder_one','cylinder_two','cylinder_three','family_film','party','blizzard','drip','giggle','scratch','hooves'):
                   assert z.read(f'assets/the_oldest_house/sounds/literary/{name}.ogg').startswith(b'OggS')
               # The cabin bargain (0.4.51): original cues, the two globes, the given arm and the stump's bandage.
@@ -496,10 +499,12 @@ jobs:
                   states = json.loads(z.read(f'assets/the_oldest_house/blockstates/{block}.json'))['variants']
                   assert len(states) == count, (block, len(states))
                   for variant in states.values():
-                      model = json.loads(z.read(variant['model'].replace('the_oldest_house:', 'assets/the_oldest_house/models/') + '.json'))
-                      for texture in model['textures'].values():
-                          if texture.startswith('the_oldest_house:'):
-                              assert z.read(texture.replace('the_oldest_house:', 'assets/the_oldest_house/textures/') + '.png').startswith(b'\x89PNG'), (block, texture)
+                      # 0.4.846: the manor's plaster and its cornice are several drawings, one of them for each place.
+                      for drawn in variant if isinstance(variant, list) else [variant]:
+                          model = json.loads(z.read(drawn['model'].replace('the_oldest_house:', 'assets/the_oldest_house/models/') + '.json'))
+                          for texture in model['textures'].values():
+                              if texture.startswith('the_oldest_house:'):
+                                  assert z.read(texture.replace('the_oldest_house:', 'assets/the_oldest_house/textures/') + '.png').startswith(b'\x89PNG'), (block, texture)
               assert json.loads(z.read('assets/the_oldest_house/textures/block/masque/clock_case.png.mcmeta'))['animation']['frametime'] == 3
               for name in ('labyrinth/MasqueBlock','labyrinth/MasqueSuite','labyrinth/ManorBlock','labyrinth/BlyManor','labyrinth/StanleyBlock'):
                   assert f'io/github/knaitoe/theoldesthouse/{name}.class' in z.namelist(), name
@@ -523,7 +528,8 @@ jobs:
               assert z.read('assets/the_oldest_house/textures/entity/paw_clutch.png').startswith(b'\x89PNG')
               assert z.read('assets/the_oldest_house/textures/item/mill_letter.png').startswith(b'\x89PNG')
               for variant in cottage.values():
-                  assert variant['model'].replace('the_oldest_house:', 'assets/the_oldest_house/models/') + '.json' in z.namelist(), variant['model']
+                  for drawn in variant if isinstance(variant, list) else [variant]:
+                      assert drawn['model'].replace('the_oldest_house:', 'assets/the_oldest_house/models/') + '.json' in z.namelist(), drawn['model']
               for name in ('whitewash','wallpaper','wainscot','flagstone','thatch','range_front','kettle','dresser_plates','mantel','clock','sampler','pocketbook','bible','lamp_lit','lamp_dim','milestone','doorstep'):
                   assert z.read(f'assets/the_oldest_house/textures/block/cottage/{name}.png').startswith(b'\x89PNG'), name
               for cue in ('knock', 'hammer', 'wind', 'twist', 'scratch', 'hiss'):
@@ -584,7 +590,7 @@ jobs:
                       assert model['textures']['layer0'] == f'the_oldest_house:item/{name}'
                   icon = Image.open(BytesIO(z.read(f'assets/the_oldest_house/textures/item/{name}.png')))
                   icon.load()
-                  expected_size = (16, 16) if name in ('church_key','archive_key','well_ribbon') else (32, 32)
+                  expected_size = (32, 32) if name in ('chalk','trail_spool') else (16, 16)
                   assert icon.size == expected_size and icon.mode == 'RGBA', (name, icon.size, icon.mode)
               for name in ('plain_camera','archive_key','church_key','well_ribbon','franks_package'):
                   icon = Image.open(BytesIO(z.read(f'assets/the_oldest_house/textures/item/{name}.png')))

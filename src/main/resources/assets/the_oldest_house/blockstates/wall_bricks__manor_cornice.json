@@ -39,36 +39,63 @@
       "when": {
         "facing": "north"
       },
-      "apply": {
-        "model": "the_oldest_house:block/party_wall/manor_cornice_back_0"
-      }
+      "apply": [
+        {
+          "model": "the_oldest_house:block/party_wall/manor_cornice_back_0",
+          "weight": 12
+        },
+        {
+          "model": "the_oldest_house:block/party_wall/manor_cornice_back_1"
+        }
+      ]
     },
     {
       "when": {
         "facing": "east"
       },
-      "apply": {
-        "model": "the_oldest_house:block/party_wall/manor_cornice_back_0",
-        "y": 90
-      }
+      "apply": [
+        {
+          "model": "the_oldest_house:block/party_wall/manor_cornice_back_0",
+          "y": 90,
+          "weight": 12
+        },
+        {
+          "model": "the_oldest_house:block/party_wall/manor_cornice_back_1",
+          "y": 90
+        }
+      ]
     },
     {
       "when": {
         "facing": "south"
       },
-      "apply": {
-        "model": "the_oldest_house:block/party_wall/manor_cornice_back_0",
-        "y": 180
-      }
+      "apply": [
+        {
+          "model": "the_oldest_house:block/party_wall/manor_cornice_back_0",
+          "y": 180,
+          "weight": 12
+        },
+        {
+          "model": "the_oldest_house:block/party_wall/manor_cornice_back_1",
+          "y": 180
+        }
+      ]
     },
     {
       "when": {
         "facing": "west"
       },
-      "apply": {
-        "model": "the_oldest_house:block/party_wall/manor_cornice_back_0",
-        "y": 270
-      }
+      "apply": [
+        {
+          "model": "the_oldest_house:block/party_wall/manor_cornice_back_0",
+          "y": 270,
+          "weight": 12
+        },
+        {
+          "model": "the_oldest_house:block/party_wall/manor_cornice_back_1",
+          "y": 270
+        }
+      ]
     }
   ]
 }

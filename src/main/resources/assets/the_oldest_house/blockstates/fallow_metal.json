@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/fallow_metal"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/fallow_metal",
+        "weight": 7
+      },
+      {
+        "model": "the_oldest_house:block/fallow_metal_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/fallow_metal_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/fallow_metal_3",
+        "weight": 1
+      }
+    ]
   }
 }

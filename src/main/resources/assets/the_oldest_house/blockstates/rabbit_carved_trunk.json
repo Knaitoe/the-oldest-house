@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "cut=true": {
       "model": "the_oldest_house:block/rabbit_carved_trunk"
+    },
+    "cut=false": {
+      "model": "the_oldest_house:block/rabbit_carved_trunk_bare"
     }
   }
 }

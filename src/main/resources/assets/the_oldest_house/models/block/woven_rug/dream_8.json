@@ -1,0 +1,6 @@
+{
+  "parent": "the_oldest_house:block/woven_rug/piece_8",
+  "textures": {
+    "rug": "the_oldest_house:block/woven_rug/dream"
+  }
+}

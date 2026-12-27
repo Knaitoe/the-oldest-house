@@ -52,13 +52,7 @@
       ],
       "faces": {
         "north": {
-          "texture": "#r",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#r"
         }
       }
     }

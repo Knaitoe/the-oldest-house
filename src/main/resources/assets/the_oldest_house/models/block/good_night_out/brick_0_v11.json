@@ -92,19 +92,19 @@
         "north": {
           "texture": "#sill",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            1,
+            5,
+            15,
+            6
           ]
         },
         "up": {
           "texture": "#sill",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            1,
+            8,
+            15,
+            9
           ],
           "neoforge_data": {
             "ambient_occlusion": false
@@ -113,28 +113,28 @@
         "down": {
           "texture": "#sill",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            1,
+            7,
+            15,
+            8
           ]
         },
         "east": {
           "texture": "#sill",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            1,
+            5,
+            2,
+            6
           ]
         },
         "west": {
           "texture": "#sill",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            1,
+            5,
+            2,
+            6
           ]
         }
       }

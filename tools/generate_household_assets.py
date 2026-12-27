@@ -85,7 +85,7 @@ for name, base, mode in [
     ('blue_weave', (68, 88, 110), 'cloth'), ('formica', (185, 111, 87), 'plain'),
     ('enamel', (211, 205, 181), 'plain'), ('metal_legs', (107, 105,  90), 'plain'),
     ('washer_front', (218, 211, 190), 'plain'), ('paper', (226, 216, 183), 'plain'),
-    ('letter', (222, 207, 168), 'plain'), ('notebook_cover', (87, 45, 43), 'cloth')]:
+    ('letter', (222, 207, 168), 'plain')]:
     material(name, base, mode)
 
 
@@ -137,8 +137,8 @@ for kind in specs:
 write_json('blockstates/household_furniture.json',{'variants':variants})
 write_json('models/item/household_furniture.json',{'parent':'the_oldest_house:block/furniture_cane_chair'})
 
+# 0.4.846: the housekeeping notebook, its cloth and its page, is drawn by tools/draw_first_materials.py, a pixel of the picture to a pixel of the model.
 notes={
- 'housekeeping': [([2,0,3,14,.5,13],'notebook_cover',None),([2.5,.5,3.5,13.5,1.5,12.5],'paper',None),([7.5,1.5,3.5,8.5,1.7,12.5],'notebook_cover',None)],
  'calls': [([3,0,3,13,.5,13],'letter',None)],
  'room': [([2,0,2,13,.4,12],'paper',None),([3,.4,4,14,.8,14],'paper',None)],
  'poems': [([3,0,3,13,.6,13],'letter',None)],
@@ -147,7 +147,7 @@ for thread,parts in notes.items():
     textures={t:'the_oldest_house:block/'+t for _,t,_ in parts}; textures['particle']='the_oldest_house:block/paper'
     write_json('models/block/note_'+thread+'.json',{'parent':'minecraft:block/block','textures':textures,'elements':[cube(b,t) for b,t,_ in parts]})
 variants={f'facing={facing},thread={thread}':{'model':'the_oldest_house:block/note_'+thread,'y':y}
-          for thread in notes for facing,y in [('north',0),('east',90),('south',180),('west',270)]}
+          for thread in ('housekeeping',*notes) for facing,y in [('north',0),('east',90),('south',180),('west',270)]}
 write_json('blockstates/note_surface.json',{'variants':variants})
 write_json('models/item/note_surface.json',{'parent':'the_oldest_house:block/note_housekeeping'})
 
@@ -163,4 +163,4 @@ for i,name in enumerate(names):
     x,y=i%4*144,i//4*172; sheet.paste(Image.open(ASSETS/'textures/block'/f'{name}.png').resize((128,128),Image.Resampling.NEAREST),(x+8,y+8))
     d.text((x+8,y+142),name,fill=(220,210,190))
 sheet.save(ROOT/'tools/household_materials_preview.png')
-print(f'Generated {len(specs)} furniture models, four paper models, 14 materials and one scratched font.')
+print(f'Generated {len(specs)} furniture models, three paper models, 13 materials and one scratched font.')

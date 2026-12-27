@@ -832,7 +832,7 @@ public final class SecondPerson {
     /** The reader's eye behind theirs, where the glass in front of them would show it. */
     static boolean reflected(BlockPos b,String surface,LiteraryActor a,ServerPlayer p){
         boolean mirror=surface.equals("mirror");
-        var s=mirror?abs(b,at(MIRROR.getX()+.5,MIRROR.getY()+.5,MIRROR.getZ()+.25)):abs(b,at(TV.getX()+.75,TV.getY()+.55,TV.getZ()+.5));
+        var s=mirror?abs(b,at(MIRROR.getX()+.5,MIRROR.getY()+.5,MIRROR.getZ()+.0625)):abs(b,at(TV.getX()+.75,TV.getY()+.55,TV.getZ()+.5));
         var n=mirror?new Vec3(0,0,1):new Vec3(1,0,0);
         // Only from inside the same room as the glass; a seated eye is lower than a standing one.
         var pr=rel(p.position(),b);if(mirror?!inBathroom(pr):!inSitting(pr))return false;
@@ -1028,7 +1028,7 @@ public final class SecondPerson {
         var display=EntityType.TEXT_DISPLAY.create(l);
         if(display!=null){var tag=new CompoundTag();display.saveWithoutId(tag);tag.putString("text",Component.Serializer.toJson(Component.literal(word),p.registryAccess()));tag.putString("billboard","fixed");tag.putInt("background",0);tag.putInt("text_opacity",120);
             display.load(tag);boolean mirror=surface.equals("mirror");
-            if(mirror)display.moveTo(b.getX()+MIRROR.getX()+.5,b.getY()+MIRROR.getY()+.35,b.getZ()+MIRROR.getZ()+.27,0,0);
+            if(mirror)display.moveTo(b.getX()+MIRROR.getX()+.5,b.getY()+MIRROR.getY()+.45,b.getZ()+MIRROR.getZ()+.08,0,0);
             else display.moveTo(b.getX()+(WINDOW_X0+WINDOW_X1)/2.0+.5,b.getY()+UP+1.4,b.getZ()-12+.44,180,0);
             display.addTag(TAG);display.addTag("SpWord_"+surface);l.addFreshEntity(display);}
         save(p,own);

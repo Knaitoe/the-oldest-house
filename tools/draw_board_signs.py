@@ -130,6 +130,26 @@ def private(rnd):
     return im, None
 
 
+# 0.4.846: wider than the small letters of the other boards, for a line that is read from the path: there a V had looked like a U, and an N like an M.
+WIDE = {'M': ('#...#', '##.##', '#.#.#', '#...#', '#...#'), 'O': ('.##.', '#..#', '#..#', '#..#', '.##.'), 'V': ('#...#', '#...#', '#...#', '.#.#.', '..#..'),
+        'I': ('#', '#', '#', '#', '#'), 'E': ('####', '#...', '###.', '#...', '####'), 'N': ('#...#', '##..#', '#.#.#', '#..##', '#...#'),
+        'G': ('.###', '#...', '#.##', '#..#', '.###'), 'H': ('#..#', '#..#', '####', '#..#', '#..#'), 'T': ('#####', '..#..', '..#..', '..#..', '..#..')}
+
+
+def wide(im, y, words, color):
+    """A line of WIDE letters across the middle of the board, a pixel between two letters and four between two words."""
+    x = (im.width - (sum(len(WIDE[c][0]) + 1 for c in words if c != ' ') + 3 * words.count(' ') - 1)) // 2
+    for c in words:
+        if c == ' ':
+            x += 3
+            continue
+        for dy, row in enumerate(WIDE[c]):
+            for dx, dot in enumerate(row):
+                if dot == '#':
+                    im.putpixel((x + dx, y + dy), tone(color))
+        x += len(WIDE[c][0]) + 1
+
+
 def tickets(rnd):
     """Across the top of the ticket hut's open front, post to post: a yellow board with a row of bulbs round it, TICKETS in red,
     MOVIE NIGHT under it."""
@@ -143,7 +163,7 @@ def tickets(rnd):
         for x in (0, 79):
             im.putpixel((x, y), tone('#fff2b8'))
     centre(im, 2, 'TICKETS', '#b3261c', True)
-    centre(im, 10, 'MOVIE NIGHT', '#2a1a10')
+    wide(im, 10, 'MOVIE NIGHT', '#2a1a10')
     for x in (6, 70):
         stamp(im, x, 3, STAR, {'#': '#b3261c'})
     return im, None

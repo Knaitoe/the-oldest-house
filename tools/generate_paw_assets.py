@@ -2,7 +2,7 @@
 """Three Fingers (0.4.81): the cottage on the mill road, the withered paw and the night's sounds.
 
 Environment textures are vanilla-style 16x16 pixel art drawn here (small palettes, one-pixel bevels and seams, scattered
-single-pixel noise; nothing sampled): whitewash, faded wallpaper, wainscot, kitchen flags, thatch, the range and kettle,
+single-pixel noise; nothing sampled): faded wallpaper, wainscot, kitchen flags, thatch, the range and kettle,
 the dresser and its plates, the mantel and clock, a sampler, the soldier's pocketbook, the family Bible, the lamp on the
 road, a milestone and the doorstep. Six original synthesized sounds get subtitles.
 
@@ -58,19 +58,8 @@ def noisy(base, seed, spread=(-.06, -.03, 0, 0, 0, .03, .05)):
     return img
 
 
-def whitewash():
-    """Lime render over rough stone: off-white, uneven, a hairline crack and a damp corner."""
-    img = noisy((214, 208, 192), 811, (-.05, -.02, 0, 0, .02, .03))
-    rng = random.Random(812)
-    for _ in range(10):
-        x, y = rng.randrange(16), rng.randrange(16)
-        px(img, x, y, (196, 190, 174))
-    for x, y in ((3, 4), (4, 5), (4, 6), (5, 7), (5, 8), (6, 8)):
-        px(img, x, y, (170, 164, 150))
-    for y in range(12, 16):
-        for x in range(0, 5 - (y - 12)):
-            px(img, x, y, mul(img.getpixel((x, y)), .9))
-    return img
+# 0.4.846: the whitewash is drawn by tools/draw_plain_plasters.py, its models too. The states of cottage.json are written whole here: run that tool and
+# tools/draw_cot_and_chessboard.py again after this one.
 
 
 def wallpaper():
@@ -382,7 +371,7 @@ def doorstep():
 
 
 TEXTURES = {
-    'whitewash': whitewash, 'wallpaper': wallpaper, 'wainscot': wainscot,
+    'wallpaper': wallpaper, 'wainscot': wainscot,
     'flagstone': lambda: flagstone(True), 'flagstone_side': lambda: flagstone(False),
     'thatch': lambda: thatch(False), 'thatch_top': lambda: thatch(True),
     'range_front': range_front, 'range_top': range_top, 'range_side': lambda: iron(863),
@@ -428,7 +417,6 @@ def models():
     cube('wallpaper', all6('wallpaper'))
     cube('wainscot', {**all6('wainscot'), 'up': 'dresser_wood', 'down': 'dresser_wood'})
     cube('flagstone', {**all6('flagstone_side'), 'up': 'flagstone'})
-    cube('whitewash', all6('whitewash'))
     cube('thatch', {**all6('thatch'), 'up': 'thatch_top'})
     model('range', [box((0, 0, 0), (16, 16, 16), 's', overrides={'north': 'f', 'up': 't'})], {'f': 'range_front', 't': 'range_top', 's': 'range_side'}, 'range_side')
     model('kettle', [box((4, 0, 4), (12, 6, 12), 'k'), box((6, 6, 6), (10, 7, 10), 'k'), box((11, 2, 7), (14, 4, 9), 'k'), box((7, 7, 7.5), (9, 9, 8.5), 'k')], {'k': 'kettle'})

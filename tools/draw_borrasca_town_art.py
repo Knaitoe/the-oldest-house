@@ -24,6 +24,8 @@ import math
 import random
 from PIL import Image
 
+from redrawn import art as drawn
+
 ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/the_oldest_house'
 NS = 'the_oldest_house:'
@@ -513,16 +515,18 @@ def photos():
 
 
 def clock():
-    im = new()
-    for y in range(16):
-        for x in range(16):
-            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** .5
-            if d < 7.5:
-                im.putpixel((x, y), shade('#3e2a18' if d > 6.2 else '#efe8d6', 0))
-    for i in range(3, 8):
-        dot(im, 7, i, '#1d1d1d')
-    for i in range(8, 11):
-        dot(im, i, 8, '#1d1d1d')
+    # 0.4.846: eight pixels a side, as the clock is, in the middle of its sheet, a round dial in its wooden case. The whole sheet had been pressed onto it.
+    im = Image.new('RGBA', (16, 16), '#5e4026')
+    front = drawn("""
+        ..kkkk..
+        .kwhwwk.
+        kwwhwwwk
+        ktwhwwtk
+        kwwwhwwk
+        kwwwwhwk
+        .kwwtwk.
+        ..kkkk..""", dict(k='#34220f', w='#efe8d6', t='#a08c6a', h='#1d1d1d'))
+    im.paste(front, (4, 4), front)
     return im
 
 
@@ -596,24 +600,35 @@ def steel():
 
 
 def oil(base, band, cap):
-    """Quarts of motor oil, one can in each four-by-eight cell: its cap, a coloured body and the band round it (no maker's name)."""
-    im = new(); rnd = random.Random(42281 + len(base))
-    for y0 in (0, 8):
-        for x0 in range(0, 16, 4):
-            fill(im, x0, y0, x0 + 4, y0 + 8, base)
-            fill(im, x0, y0, x0 + 4, y0 + 1, cap); dot(im, x0 + 1, y0, '#e2e2e2')
-            fill(im, x0, y0 + 3, x0 + 4, y0 + 5, band)
-            for y in range(y0 + 1, y0 + 8):
-                dot(im, x0, y, shade(base, 18)[:3]); dot(im, x0 + 3, y, shade(base, -22)[:3])
-            dot(im, x0 + 2, y0 + rnd.randint(5, 7), shade(base, -30)[:3])
+    """Quarts of motor oil: the cap, a colored body and the band around it (no maker's name). 0.4.846: a can is three pixels by four, as large as it stands on the shelf, and its
+    top lies below it; so are the tins and the boxes of groceries, one beside another on their sheets."""
+    im = new(base, 42281 + len(base), 2)
+    for x in (0, 3, 6, 9):
+        im.paste(drawn("""
+            ked
+            lbd
+            BBd
+            lbd
+            kkk
+            kek
+            kkk""", {'k': cap, 'e': '#e2e2e2', 'l': shade(base, 18), 'b': base, 'd': shade(base, -46), 'B': band}), (x, 0))
     return im
 
 
 def jug():
-    """Gallon jugs of antifreeze: green, a white label, the handle's hollow dark."""
+    """Gallon jugs of antifreeze: green, a white cap and label, the handle's hollow dark. 0.4.846: the front, a side and the top, each as large as it is on the shelf."""
     im = new('#3f9a4a', 42283, 4)
-    fill(im, 0, 0, 16, 2, '#e9e6dd'); fill(im, 2, 6, 14, 11, '#efeee8'); fill(im, 4, 7, 12, 10, '#2c6e35')
-    fill(im, 10, 2, 14, 5, '#2a6b33')
+    im.paste(drawn("""
+        gwwd.ggwgg
+        gDDd.ggggg
+        wwwd.wwwww
+        wwwd.wwwww
+        gggd.ggggg
+        gggg.ggggg
+        gwwg.ggggg
+        gwwg.ggggg
+        gggg.ggggg
+        gggg.ggggg""", {'g': '#3f9a4a', '.': '#3f9a4a', 'w': '#e9e6dd', 'D': '#2a6b33', 'd': '#2c7538'}), (0, 0))
     return im
 
 
@@ -642,32 +657,49 @@ def cup():
     return im
 
 
+CHIPS = {(0, 0): '#c43a2c', (5, 0): '#e0a52a', (10, 0): '#2f6fb3', (0, 8): '#3b8a3e', (5, 8): '#d0641f', (10, 8): '#7d4fb0'}
+
+
 def chips():
-    """Bags of chips on a wire rack: a bright bag, a white window, a crimped top."""
-    im = new(); rnd = random.Random(42287)
-    for x0 in range(0, 16, 4):
-        c = rnd.choice(('#d6402f', '#f4b52a', '#2f6fb3', '#3b8a3e', '#c95a1f', '#8a55c4'))
-        fill(im, x0, 0, x0 + 4, 16, c)
-        for x in range(x0, x0 + 4, 2):
-            dot(im, x, 0, '#f2ede2')
-        fill(im, x0 + 1, 6, x0 + 3, 10, '#f2ede2'); dot(im, x0 + 2, 8, '#e3b26a')
-        for y in range(1, 16):
-            dot(im, x0 + 3, y, shade(c, -30)[:3])
+    """Bags of chips on a wire rack, six flavors: a crimped top, the bag's own color, and a white label with a chip on it. 0.4.846: each bag's front is three
+    pixels by four, its side two by four below the same crimp, and its top three by two; the bags had shown the corner of one large bag, all of them green."""
+    im = new()
+    for k, ((x, y), c) in enumerate(CHIPS.items()):
+        im.paste(drawn(("""
+            lllll
+            cccdd
+            wowdd
+            cccdd
+            lll..
+            ddd..""", """
+            lllll
+            cwcdd
+            cowdd
+            cccdd
+            lll..
+            ddd..""")[k % 2], {'l': shade(c, 46)[:3], 'c': c, 'd': shade(c, -34)[:3], 'w': '#f2ede2', 'o': '#e3a94a' if k != 1 else '#b8562a'}), (x, y))
     return im
 
 
 def calendar():
-    """A feed store's calendar: a largemouth bass leaping over the water above, the month's grid below, one square marked."""
-    im = new('#f2efe6', 42288, 2)
-    fill(im, 1, 1, 15, 8, '#7fb2d6'); fill(im, 1, 6, 15, 8, '#3c6f93')
-    for x, y in ((4, 4), (5, 3), (6, 3), (7, 3), (8, 3), (9, 4), (10, 3), (11, 2), (11, 4), (5, 4), (6, 4), (7, 4), (8, 4), (9, 5)):
-        dot(im, x, y, '#4f7a3a')
-    dot(im, 5, 3, '#1b1b1b')
-    for row in range(3):
-        for col in range(5):
-            dot(im, 2 + col * 3, 10 + row * 2, '#8a8780')
-    dot(im, 8, 12, '#c0302a'); dot(im, 9, 12, '#c0302a')
-    fill(im, 7, 0, 9, 1, '#26252a')
+    """A feed store's calendar: a largemouth bass leaping over the water above, the month's grid below, one square marked. 0.4.846: ten pixels by fourteen, as large as
+    the sheet on the wall."""
+    im = Image.new('RGBA', (16, 16), '#f2efe6')
+    im.paste(drawn("""
+        ppppkkpppp
+        ssssssssss
+        sssGGGssgs
+        ssGkGGGgss
+        ssLLLLGsgs
+        ssssssssss
+        wwfwwwfwww
+        WWWWWWWWWW
+        pppppppppp
+        pdpdppdpdp
+        pppppppppp
+        pdpdpprpdp
+        pppppppppp
+        pdpdppdpdp""", {'p': '#f2efe6', 'k': '#26252a', 's': '#7fb2d6', 'G': '#4f7a3a', 'g': '#3f6630', 'L': '#a9bf7c', 'w': '#5d93b8', 'f': '#cfe2ee', 'W': '#3c6f93', 'd': '#8a8780', 'r': '#c0302a'}), (3, 1))
     return im
 
 
@@ -699,50 +731,61 @@ def tire_top():
 
 
 def tins():
-    """Tins of soup and beans on the store's shelf, one in each four-by-eight cell: a red top, a white band, a silver rim."""
-    im = new(); rnd = random.Random(42292)
-    for y0 in (0, 8):
-        for x0 in range(0, 16, 4):
-            top = rnd.choice(('#b8312b', '#b8312b', '#3f7a3a', '#d89a2a'))
-            fill(im, x0, y0, x0 + 4, y0 + 8, '#f2ede2'); fill(im, x0, y0 + 1, x0 + 4, y0 + 4, top)
-            fill(im, x0, y0, x0 + 4, y0 + 1, '#c6c9cb'); fill(im, x0, y0 + 7, x0 + 4, y0 + 8, '#9ea2a5')
-            dot(im, x0 + 1, y0 + 5, shade(top, -10)[:3]); dot(im, x0 + 2, y0 + 5, shade(top, -10)[:3])
-            for y in range(y0 + 1, y0 + 7):
-                dot(im, x0 + 3, y, shade('#f2ede2', -30)[:3] if y > y0 + 3 else shade(top, -30)[:3])
+    """Tins of soup and beans on the store's shelf: a silver rim, a colored top, a white band; their lids below them."""
+    im = new('#c6c9cb', 42292, 2)
+    for x, c in ((0, '#b8312b'), (3, '#3f7a3a'), (6, '#b8312b'), (9, '#d89a2a')):
+        im.paste(drawn("""
+            sSn
+            ccd
+            wwv
+            wwv
+            sss
+            sSs
+            sss""", {'c': c, 'd': shade(c, -30), 'w': '#f2ede2', 'v': '#b8b1a2', 's': '#c6c9cb', 'S': '#dde0e2', 'n': '#9ea2a5'}), (x, 0))
     return im
 
 
 def boxes():
-    """Boxes of cereal, soap and matches, one in each four-by-eight cell, a white panel on each."""
-    im = new(); rnd = random.Random(42293)
-    for y0 in (0, 8):
-        for x0 in range(0, 16, 4):
-            c = rnd.choice(('#d6402f', '#f4b52a', '#2f6fb3', '#7a4a8a', '#3b8a3e', '#e07a2a'))
-            fill(im, x0, y0, x0 + 4, y0 + 8, c); fill(im, x0 + 1, y0 + 2, x0 + 3, y0 + 5, '#f2ede2')
-            dot(im, x0 + 1, y0 + 3, shade(c, -20)[:3])
-            for y in range(y0, y0 + 8):
-                dot(im, x0 + 3, y, shade(c, -30)[:3])
+    """Boxes of cereal, soap and matches, a white panel on each, their tops below them."""
+    im = new('#d6402f', 42293, 2)
+    for x, c in ((0, '#d6402f'), (3, '#f4b52a'), (6, '#2f6fb3'), (9, '#3b8a3e')):
+        im.paste(drawn("""
+            lll
+            wwd
+            wwd
+            ccd
+            lcc
+            lcc
+            lcc
+            lcc""", {'c': c, 'l': shade(c, 22), 'd': shade(c, -30), 'w': '#f2ede2'}), (x, 0))
     return im
 
 
 def sack():
-    """A flour sack, cream cotton printed with a blue wheat sheaf, tied at the neck."""
+    """A flour sack, cream cotton printed in blue, tied at the neck. 0.4.846: the front, a side and the top, each as large as it is on the shelf."""
     im = new('#efe6cf', 42294, 4)
-    fill(im, 5, 0, 11, 2, '#d8cba8'); fill(im, 4, 2, 12, 3, '#b9a77e')
-    for x, y in ((8, 6), (7, 7), (9, 7), (8, 8), (7, 9), (9, 9), (8, 10), (8, 11), (8, 12)):
-        dot(im, x, y, '#2f5f9e')
-    fill(im, 3, 13, 13, 14, '#b8312b')
+    im.paste(drawn("""
+        dttd.dtttd
+        ccce.ccccc
+        cbbe.ccccc
+        ccce.ccccc
+        rrrr.rrrrr
+        dddd.ccccc
+        dttd.ccccc
+        dttd.ccccc
+        dttd.ccccc
+        dddd.ccccc""", {'c': '#efe6cf', '.': '#efe6cf', 'd': '#d8cba8', 't': '#b9a77e', 'b': '#2f5f9e', 'e': '#d8cba8', 'r': '#b8312b'}), (0, 0))
     return im
 
 
 def plate():
-    """Plates stacked on a shelf, seen edge on: white, a blue line near the rim, every edge a darker line."""
+    """Plates: seen from above, three times, as large as each stack is, a white rim around the well; and below them a stack seen edge on, a blue line near the top one's rim.
+    0.4.846: one pixel of it is one of the plates'; twice as fine, they had been a block of stripes."""
     im = new('#f2efe8', 42295, 2)
-    for y in range(0, 16, 2):
-        for x in range(16):
-            dot(im, x, y, '#c9c6bd')
-    for x in range(16):
-        dot(im, x, 1, '#5d7fb3')
+    for x, y, w, h in ((0, 0, 6, 6), (6, 0, 5, 4), (11, 0, 4, 4)):
+        fill(im, x + 1, y + 1, x + w - 1, y + h - 1, '#d6d3ca')
+    for y, c in ((9, '#5d7fb3'), (11, '#c9c6bd'), (13, '#c9c6bd'), (15, '#c9c6bd')):
+        fill(im, 0, y, 16, y + 1, c)
     return im
 
 
@@ -877,14 +920,22 @@ def cab_side(game):
 
 
 def cab_coin():
-    """The coin door under the controls: a steel plate, two lit coin slots, the return buttons and a scuffed kick plate."""
+    """The coin door under the controls: a steel plate, two lit coin slots, the return buttons and a scuffed kick plate. 0.4.846: fourteen pixels by eleven, as large as
+    the cabinet's front."""
     im = new('#1c1c20', 43603, 2)
-    fill(im, 3, 2, 13, 11, '#4a4c54'); frame(im, '#2a2a30', 3, 2, 13, 11)
-    for x0 in (4, 9):
-        fill(im, x0, 4, x0 + 3, 7, '#c8601c'); fill(im, x0 + 1, 4, x0 + 2, 7, '#1a1010'); dot(im, x0 + 1, 8, '#a0a0a8')
-    fill(im, 2, 12, 14, 16, '#2a2a30')
-    for x in (4, 9, 12):
-        dot(im, x, 13, '#4a4a52')
+    front = drawn("""
+        ..............
+        ..ffffffffff..
+        ..fssssssssf..
+        ..fohossohof..
+        ..fohossohof..
+        ..fohossohof..
+        ..fsbssssbsf..
+        ..ffffffffff..
+        ..............
+        .kkkkkkkkkkkk.
+        .kcckkkkkkkck.""", {'f': '#2a2a30', 's': '#4a4c54', 'o': '#c8601c', 'h': '#1a1010', 'b': '#a0a0a8', 'k': '#2a2a30', 'c': '#4a4a52'})
+    im.paste(front, (1, 5), front)
     return im
 
 
@@ -919,23 +970,25 @@ def cab_screen(game):
 
 
 def cab_marquee(game):
-    """The lit marquee over the screen: a lamp over crossed picks for DEEP SEAM, a catfish with its whiskers for BIG CAT."""
+    """The lit marquee over the screen: a lamp over crossed picks for DEEP SEAM, a catfish with its whiskers for BIG CAT. 0.4.846: drawn at its own fourteen pixels by
+    four, in the sheet's first rows; a square picture had been pressed flat onto it."""
     if game == 0:
-        im = new('#1a120a', 43607, 2)
-        fill(im, 0, 0, 16, 16, '#d89a22')
-        fill(im, 1, 1, 15, 15, '#2a1a0c')
-        for i in range(10):  # two picks crossed behind the lamp
-            dot(im, 3 + i, 3 + i, '#c8c8c8'); dot(im, 3 + i, 12 - i, '#c8c8c8')
-        fill(im, 6, 5, 10, 10, '#ffe080'); fill(im, 7, 4, 9, 5, '#5a5040'); fill(im, 6, 10, 10, 11, '#8a6418')
+        rows = """
+            aa.g..oYYo..g.aa
+            aa..g.YyyY.g..aa
+            aa...gYyyYg...aa
+            aa..g.oYYo.g..aa"""
+        ink = {'a': '#d89a22', '.': '#2a1a0c', 'g': '#b4b4b0', 'o': '#a8741a', 'Y': '#ffe080', 'y': '#fff4c4'}
     else:
-        im = new('#0e2a20', 43608, 2)
-        fill(im, 0, 0, 16, 16, '#58c0a0')
-        fill(im, 1, 1, 15, 15, '#0e2a30')
-        fill(im, 3, 6, 12, 10, '#9a8e7e'); fill(im, 12, 7, 14, 9, '#9a8e7e'); fill(im, 1, 5, 3, 11, '#7a6e5e')
-        dot(im, 4, 7, '#101010')
-        for x in (2, 3):
-            dot(im, x - 1, 9 + (3 - x), '#c8c0a8'); dot(im, x - 1, 10 + (3 - x), '#c8c0a8')
-        fill(im, 3, 12, 13, 13, '#3e7ea8')
+        rows = """
+            cc.w.FFFF...F.cc
+            cc..FeFFFFFFF.cc
+            cc.w.ffffffff.cc
+            cc....ffff..f.cc"""
+        ink = {'c': '#58c0a0', '.': '#0e2a30', 'F': '#a89c8a', 'f': '#84786a', 'w': '#c8c0a8', 'e': '#101010'}
+    im = Image.new('RGBA', (16, 16), ink['.'])
+    front = drawn(rows, ink)
+    im.paste(front, (0, 0), front)
     return im
 
 
@@ -945,15 +998,16 @@ def cabinet_models(m):
     for game in (0, 1):
         tex = {'s': f'cab_side_{game}', 't': f'cab_side_top_{game}', 'k': 'black', 'c': 'cab_coin', 'p': 'cab_panel', 'r': 'cab_red', 'y': 'cab_yellow',
                'v': f'cab_screen_{game}', 'q': f'cab_marquee_{game}'}
-        full = {'north': [0, 0, 16, 16]}
-        lower = [element([1, 0, 3], [15, 11, 16], {'north': 'c', 'south': 'k', 'east': 's', 'west': 's', 'up': 'k', 'down': 'k'}, full),
+        # 0.4.846: the fourteen pixels by twelve of the picture that are the screen; the whole sheet had been pressed onto the glass
+        glass = {'north': [1, 1, 15, 13]}
+        lower = [element([1, 0, 3], [15, 11, 16], {'north': 'c', 'south': 'k', 'east': 's', 'west': 's', 'up': 'k', 'down': 'k'}),
                  element([1, 11, 0], [15, 14, 16], {'north': 'k', 'south': 'k', 'east': 's', 'west': 's', 'up': 'p', 'down': 'k'}),
                  # 0.4.444 (owner: "Arcade machines have gap in center?"): the sides carry on up behind the panel to meet the upper half.
                  element([1, 14, 5], [15, 16, 16], {'north': 'k', 'south': 'k', 'east': 's', 'west': 's'}),
                  element([4, 14, 3], [5, 16.5, 4], {'all': 'k'}), element([3.5, 16.5, 2.5], [5.5, 18, 4.5], {'all': 'r'}),
                  element([8, 14, 2.5], [9.5, 14.6, 4], {'all': 'r'}), element([10.5, 14, 2.5], [12, 14.6, 4], {'all': 'y'})]
-        upper = [element([1, 0, 5], [15, 12, 16], {'north': 'v', 'south': 'k', 'east': 't', 'west': 't', 'up': 'k', 'down': 'k'}, full),
-                 element([1, 12, 3], [15, 16, 16], {'north': 'q', 'south': 'k', 'east': 't', 'west': 't', 'up': 'k', 'down': 'k'}, full)]
+        upper = [element([1, 0, 5], [15, 12, 16], {'north': 'v', 'south': 'k', 'east': 't', 'west': 't', 'up': 'k', 'down': 'k'}, glass),
+                 element([1, 12, 3], [15, 16, 16], {'north': 'q', 'south': 'k', 'east': 't', 'west': 't', 'up': 'k', 'down': 'k'})]
         m[f'cabinet_{game}'] = model(lower, tex, f'cab_side_{game}')
         m[f'cabinet_top_{game}'] = model(upper, tex, f'cab_side_{game}')
 
@@ -1718,7 +1772,7 @@ def standin_models(m):
     m['toilet_0'] = model(
         [element([4, 0, 3], [12, 6, 12], {'all': 't'}, every([0, 11, 8, 16])),
          element([3, 6, 2], [13, 7, 13], {'all': 't'}, {**every([0, 11, 10, 12]), 'up': [0, 0, 10, 11]}),
-         element([2, 0, 12], [14, 12, 16], {'all': 't'}, {**every([10, 12, 16, 16]), 'north': [10, 0, 16, 12], 'up': [0, 11, 10, 15]})],
+         element([2, 0, 12], [14, 12, 16], {'all': 't'}, {**every([10, 12, 14, 16]), 'north': [10, 0, 16, 12], 'up': [0, 11, 10, 15]})],
         {'t': 'toilet'}, 'toilet')
     for stage in range(2):
         d = {'all': 'd', 'up': 't', 'down': 't'}
@@ -1755,11 +1809,11 @@ def standin_models(m):
         for lo, hi, f in boxes:
             shelf.append(element(list(lo), list(hi), c, {**every(f), 'up': [0, 9, hi[0] - lo[0], 15] if stage and lo == (1, 9, 5) else [0, 0, hi[0] - lo[0], 7]}))
         m[f'effects_{stage}'] = model(shelf, {'c': f'effects_{stage}', 's': 'steel'}, f'effects_{stage}')
-    steel = every([0, 8, 2, 12])
+    steel = {**every([0, 8, 2, 13]), 'up': [0, 8, 2, 10], 'down': [0, 8, 2, 10]}
     m['hook_0'] = model(
-        [element([5, 8, 6], [11, 16, 10], {'all': 'h'}, {**every([0, 0, 4, 8]), 'north': [0, 0, 6, 8], 'south': [0, 0, 6, 8]}),
-         element([7, 3, 7], [9, 8, 9], {'all': 'h'}, steel), element([7, 1, 7], [12, 3, 9], {'all': 'h'}, every([0, 8, 5, 10])),
-         element([10, 3, 7], [12, 5, 9], {'all': 'h'}, steel)],
+        [element([5, 8, 6], [11, 16, 10], {'all': 'h'}, {**every([0, 0, 4, 8]), 'north': [0, 0, 6, 8], 'south': [0, 0, 6, 8], 'up': [0, 0, 6, 4], 'down': [0, 0, 6, 4]}),
+         element([7, 3, 7], [9, 8, 9], {'all': 'h'}, steel), element([7, 1, 7], [12, 3, 9], {'all': 'h'}, {**every([0, 8, 5, 10]), 'east': [0, 8, 2, 10], 'west': [0, 8, 2, 10]}),
+         element([10, 3, 7], [12, 5, 9], {'all': 'h'}, every([0, 8, 2, 10]))],
         {'h': 'hook'}, 'hook')
     m['desk_bell_0'] = model(
         [element([5, 0, 5], [11, 1, 11], {'all': 'b'}, every([0, 8, 6, 9])),
@@ -1866,17 +1920,18 @@ def table(stage, laid):
     """Half of a folding table: a top the height of a block, an edge band, and the legs under its outer end (to the model's west
     at stage 0, east at stage 1). Laid, it has its cloth and two places."""
     x = 2 if stage == 0 else 13
-    tube = every([14, 0, 15, 14])
+    tube = {**every([14, 0, 15, 14.5]), 'up': [14, 0, 15, 1], 'down': [14, 0, 15, 1]}
     parts = [element([0, 14.5, 1], [16, 16, 15], {'all': 't'}, {'up': [0, 1, 14, 15], 'down': [0, 1, 14, 15], 'north': [0, 0, 14, 1.5], 'south': [0, 0, 14, 1.5], 'east': [0, 0, 14, 1.5], 'west': [0, 0, 14, 1.5]}),
              element([x, 0, 2], [x + 1, 14.5, 3], {'all': 't'}, tube), element([x, 0, 13], [x + 1, 14.5, 14], {'all': 't'}, tube),
-             element([x, 5, 3], [x + 1, 6, 13], {'all': 't'}, every([14, 0, 15, 10]))]
+             element([x, 5, 3], [x + 1, 6, 13], {'all': 't'}, {**every([14, 0, 15, 10]), 'east': [14, 0, 15, 10, 90], 'west': [14, 0, 15, 10, 90],
+                                                               'north': [14, 0, 15, 1], 'south': [14, 0, 15, 1]})]
     tex = {'t': 'folding'}
     if laid:
         g = {'all': 'g'}
         parts += [element([0, 16, .5], [16, 16.2, 15.5], g, {'up': [0, 0, 16, 15], 'down': [0, 0, 16, 15], 'north': [0, 0, 16, .2], 'south': [0, 0, 16, .2], 'east': [0, 0, 15, .2], 'west': [0, 0, 15, .2]}),
                   element([0, 11, .5], [16, 16, .7], g, {'north': [0, 0, 16, 5], 'south': [0, 0, 16, 5], 'down': [0, 0, 16, .2]}),
                   element([0, 11, 15.3], [16, 16, 15.5], g, {'north': [0, 0, 16, 5], 'south': [0, 0, 16, 5], 'down': [0, 0, 16, .2]})]
-        plate = {'up': [3, 3, 13, 13], 'north': [3, 12, 13, 13], 'south': [3, 12, 13, 13], 'east': [3, 12, 13, 13], 'west': [3, 12, 13, 13]}
+        plate = {'up': [6, 0, 11, 4], 'north': [0, 8, 5, 8.5], 'south': [0, 8, 5, 8.5], 'east': [0, 8, 4, 8.5], 'west': [0, 8, 4, 8.5]}
         parts += [element([5, 16.2, 2.5], [10, 16.7, 6.5], {'all': 'p'}, plate), element([6, 16.2, 9.5], [11, 16.7, 13.5], {'all': 'p'}, plate)]
         tex.update({'g': 'gingham', 'p': 'plate'})
     return model(parts, tex, 'folding')
@@ -1887,10 +1942,9 @@ def supper_models(m):
         m[f'folding_{stage}'] = table(stage, False); m[f'folding_set_{stage}'] = table(stage, True)
         # The tables as they ride in the truck: on edge, in the cell over the bed, standing on the bed's floor ten below it.
         one = lambda x: element([x, -10, 0], [x + 2, 3, 16], {'all': 'u', 'east': 'u', 'west': 't'},
-                                {'east': [0, 0, 16, 13], 'west': [0, 1, 14, 14], 'up': [0, 0, 16, 1], 'north': [0, 0, 2, 13], 'south': [0, 0, 2, 13], 'down': [0, 0, 16, 1]})
+                                {'east': [0, 0, 16, 13], 'west': [0, 1, 14, 14], 'up': [0, 0, 16, 1, 90], 'north': [0, 0, 2, 13], 'south': [0, 0, 2, 13], 'down': [0, 0, 16, 1, 90]})
         m[f'tables_{stage}'] = model(([one(5)] if stage == 0 else []) + [one(9)], {'u': 'folding_under', 't': 'folding'}, 'folding')
-    plate = {'up': [3, 3, 13, 13], 'north': [3, 12, 13, 13], 'south': [3, 12, 13, 13], 'east': [3, 12, 13, 13], 'west': [3, 12, 13, 13]}
-    m['plates_0'] = model([element([3, 0, 5], [9, 4, 11], {'all': 'p'}, {**plate, 'north': [3, 9, 13, 13], 'south': [3, 9, 13, 13], 'east': [3, 9, 13, 13], 'west': [3, 9, 13, 13]}),
+    m['plates_0'] = model([element([3, 0, 5], [9, 4, 11], {'all': 'p'}, {**every([0, 8, 6, 12]), 'up': [0, 0, 6, 6], 'down': [0, 0, 6, 6]}),
                            element([10, 0, 4], [14, 1.5, 12], {'all': 's'}), element([10.5, 1.5, 5], [11, 1.8, 11], {'all': 'c'}), element([12, 1.5, 5], [12.5, 1.8, 11], {'all': 'c'}),
                            element([13.2, 1.5, 5], [13.7, 1.8, 11], {'all': 'c'})],
                           {'p': 'plate', 's': 'steel', 'c': 'chrome'}, 'plate')
@@ -1955,7 +2009,9 @@ def element(lo, hi, textures, uv=None, rot=None):
         if k in textures:
             face = {'texture': '#' + textures[k]}
             if uv and k in uv:
-                face['uv'] = uv[k]
+                face['uv'] = uv[k][:4]
+                if len(uv[k]) > 4:  # 0.4.846: a fifth number turns the picture on its face, for what lies along its thing in the picture
+                    face['rotation'] = uv[k][4]
             faces[k] = face
     e = {'from': lo, 'to': hi, 'faces': faces}
     if rot:
@@ -2010,8 +2066,8 @@ def shop_models():
                           {'w': 'wood', 'h': 'helmet', 'l': 'lamp'}, 'helmet')
     m['map_0'] = wall('map')
     m['photos_0'] = model([element([0, 0, 15.5], [16, 16, 16], {'north': 'p'})], {'p': 'photos'}, 'photos')
-    m['clock_0'] = model([element([4, 4, 14.5], [12, 12, 16], {'north': 'c', 'south': 'w', 'east': 'w', 'west': 'w', 'up': 'w', 'down': 'w'},
-                                  {'north': [0, 0, 16, 16]})], {'c': 'clock', 'w': 'wood'}, 'clock')
+    m['clock_0'] = model([element([4, 4, 14.5], [12, 12, 16], {'north': 'c', 'south': 'w', 'east': 'w', 'west': 'w', 'up': 'w', 'down': 'w'})],
+                         {'c': 'clock', 'w': 'wood'}, 'clock')
     m['scale_0'] = model([element([3, 0, 3], [13, 2, 13], {'all': 'k'}), element([7, 2, 7], [9, 14, 9], {'all': 'e'}),
                           element([3, 13, 7.5], [13, 15, 8.5], {'all': 's'})], {'k': 'black', 'e': 'enamel', 's': 'scale'}, 'scale')
     # 0.4.444 (owner: "This ain't exactly the candy jar you promised lol"): a glass jar with a lid, and lollipops standing in it on
@@ -2056,23 +2112,28 @@ def shop_models():
     m['open_0'] = model([element([0, 4, .2], [16, 11, 1.2], {'all': 'b', 'north': 'o'}, {'north': [0, 5, 16, 12]}),
                          element([2, 11, .5], [2.5, 16, 1], {'all': 'b'}), element([13.5, 11, .5], [14, 16, 1], {'all': 'b'})], {'b': 'black', 'o': 'open'}, 'open')
     # 0.4.430: steel shelving of motor oil, quarts on the two upper shelves and gallon jugs on the bottom, each can its own block.
-    def cans(y0, h, tex, xs, z0=4, d=3, w=3, uv=(0, 0, 4, 8)):
-        sides = {k: list(uv) for k in ('north', 'south', 'east', 'west')}
-        return [element([x, y0, z0], [x + w, y0 + h, z0 + d], {'all': tex}, {**sides, 'up': [uv[0], uv[1], uv[2], uv[1] + 1], 'down': [uv[0], uv[1], uv[2], uv[1] + 1]}) for x in xs]
+    def cans(y0, tex, xs, z0=4, d=3):
+        """Four in a row, three wide and four high, each with its own look from the sheet."""
+        return [element([x, y0, z0], [x + 3, y0 + 4, z0 + d], {'all': tex}, {**every([u, 0, u + 3, 4]), 'up': [u, 4, u + 3, 4 + d], 'down': [u, 4, u + 3, 4 + d]}) for x, u in zip(xs, (0, 3, 6, 9))]
+
+    def gallons(tex):
+        """Three on the bottom shelf, jugs or sacks."""
+        front, side, top = [0, 0, 3.75, 4.5], [5, 0, 10, 4.5], [0, 5, 3.75, 10]
+        return [element([x, 1, 3], [x + 3.75, 5.5, 8], {'all': tex}, {'north': front, 'south': front, 'east': side, 'west': side, 'up': top, 'down': top}) for x in (1.5, 5.75, 10)]
     shelf = [element([0, 0, 2], [1, 16, 14], {'all': 's'}), element([15, 0, 2], [16, 16, 14], {'all': 's'}), element([1, 0, 13], [15, 16, 14], {'all': 's'})]
     for y in (0, 5.5, 11, 15.5):
         shelf.append(element([1, y, 2], [15, y + .5 if y else 1, 13], {'all': 's'}))
-    m['oil_0'] = model(shelf + cans(1, 4.5, 'j', (1.5, 5.75, 10), 3, 5, 3.75, (0, 0, 16, 16)) + cans(6, 4, 'b', (2, 5, 8, 11)) + cans(11.5, 4, 'r', (2, 5, 8, 11)),
+    m['oil_0'] = model(shelf + gallons('j') + cans(6, 'b', (2, 5, 8, 11)) + cans(11.5, 'r', (2, 5, 8, 11)),
                        {'s': 'steel', 'b': 'oil_blue', 'r': 'oil_red', 'j': 'jug'}, 'oil_blue')
     # The general store's shelf of groceries and the diner's shelf of crockery, on the same frame in wood.
     wooden = [element([0, 0, 2], [1, 16, 14], {'all': 's'}), element([15, 0, 2], [16, 16, 14], {'all': 's'}), element([1, 0, 13], [15, 16, 14], {'all': 's'})]
     for y in (0, 5.5, 11, 15.5):
         wooden.append(element([1, y, 2], [15, y + .5 if y else 1, 13], {'all': 's'}))
-    m['groceries_0'] = model(wooden + cans(1, 4.5, 'k', (1.5, 5.75, 10), 3, 5, 3.75, (0, 0, 16, 16)) + cans(6, 4, 't', (2, 5, 8, 11)) + cans(11.5, 4, 'x', (1.5, 4.5, 7.5, 10.5), 3.5, 3, 3),
+    m['groceries_0'] = model(wooden + gallons('k') + cans(6, 't', (2, 5, 8, 11)) + cans(11.5, 'x', (1.5, 4.5, 7.5, 10.5), 3.5),
                              {'s': 'wood', 't': 'tins', 'x': 'boxes', 'k': 'sack'}, 'tins')
-    crockery = [element([x, 1, 4], [x + 4, 4.5, 8], {'all': 'p'}, {k: [0, 0, 16, 7] for k in ('north', 'south', 'east', 'west')}) for x in (2, 6.5, 11)]
+    crockery = [element([x, 1, 4], [x + 4, 4.5, 8], {'all': 'p'}, {**every([0, 8, 4, 11.5]), 'up': [11, 0, 15, 4], 'down': [11, 0, 15, 4]}) for x in (2, 6.5, 11)]
     crockery += [element([x, 6, 5], [x + 2, 8, 7], {'all': 'm'}) for x in (2.5, 5.5, 8.5, 11.5)]
-    crockery += [element([x, 11.5, 4], [x + 3.5, 13, 7.5], {'all': 'p'}, {k: [0, 0, 16, 3] for k in ('north', 'south', 'east', 'west')}) for x in (2, 6, 10)]
+    crockery += [element([x, 11.5, 4], [x + 3.5, 13, 7.5], {'all': 'p'}, {**every([0, 8, 3.5, 9.5]), 'up': [11, 0, 14.5, 3.5], 'down': [11, 0, 14.5, 3.5]}) for x in (2, 6, 10)]
     m['crockery_0'] = model(wooden + crockery, {'s': 'wood', 'p': 'plate', 'm': 'mug'}, 'plate')
     m['bait_0'] = model([element([1, 0, 2], [15, 10, 14], {'all': 'f', 'up': 't'}),
                          element([3, 10, 5], [6, 13, 8], {'all': 'c'}), element([7, 10, 4], [10, 13, 7], {'all': 'c'}), element([4, 10, 9], [7, 13, 12], {'all': 'c'})],
@@ -2080,9 +2141,12 @@ def shop_models():
     rack = [element([1, 0, 6], [2, 16, 10], {'all': 'k'}), element([14, 0, 6], [15, 16, 10], {'all': 'k'})]
     for y in (1, 6, 11):
         rack.append(element([2, y, 5], [14, y + .5, 11], {'all': 'k'}))
-        rack += [element([x, y + .5, 6], [x + 3, y + 4.5, 8], {'all': 'p'}, {k: [0, 0, 3, 4] for k in ('north', 'south', 'east', 'west')}, {'angle': -22.5, 'axis': 'x', 'origin': [8, y, 7]}) for x in (2.5, 6.5, 10.5)]
+        for k, x in enumerate((2.5, 6.5, 10.5)):
+            u, v = list(CHIPS)[(k + (y - 1) // 5 * 2) % 6]
+            rack.append(element([x, y + .5, 6], [x + 3, y + 4.5, 8], {'all': 'p'}, {**{s: [u, v, u + 3, v + 4] for s in ('north', 'south')}, **{s: [u + 3, v, u + 5, v + 4] for s in ('east', 'west')},
+                                **{s: [u, v + 4, u + 3, v + 6] for s in ('up', 'down')}}, {'angle': -22.5, 'axis': 'x', 'origin': [8, y, 7]}))
     m['snacks_0'] = model(rack, {'k': 'chrome', 'p': 'chips'}, 'chips')
-    m['calendar_0'] = model([element([3, 1, 15.5], [13, 15, 16], {'north': 'c', 'south': 'c', 'east': 'c', 'west': 'c', 'up': 'c', 'down': 'c'}, {'north': [1, 0, 15, 16]})], {'c': 'calendar'}, 'calendar')
+    m['calendar_0'] = model([element([3, 1, 15.5], [13, 15, 16], {'north': 'c', 'south': 'c', 'east': 'c', 'west': 'c', 'up': 'c', 'down': 'c'})], {'c': 'calendar'}, 'calendar')
     m['bait_sign_0'] = wall('bait_sign')
     tires = []
     for i in range(3):

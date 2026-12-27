@@ -1,6 +1,6 @@
 """Authored Minecraft UV art and native meshes for the remaining literary sites.
 
-Deterministic layered material drawing, joint-specific skin atlases, finite keepsakes,
+Deterministic layered material drawing, joint-specific skin atlases, the keepsakes' names,
 mono positional effects and original, clearly synthetic wax-cylinder performances.
 """
 from pathlib import Path
@@ -24,36 +24,16 @@ def material(name,col,kind):
  if kind=='wood':
   for x in (1,30,33,62):d.line((x,0,x,63),fill=tuple(max(0,c-16) for c in col)+(255,))
   d.rectangle((4,5,27,58),outline=tuple(min(255,c+22) for c in col)+(255,));d.rectangle((7,9,24,54),outline=tuple(max(0,c-10) for c in col)+(255,))
- elif kind=='siding':
-  for y in range(0,64,10):d.line((0,y,63,y),fill=(49,47,38,255));d.line((0,y+1,63,y+1),fill=(167,158,125,255))
-  for x,y in ((8,8),(49,29),(14,50)):d.line((x,y,x+11,y),fill=(61,66,51,255));d.point((x-2,y-2),fill=(74,79,65,255))
- elif kind=='crack':
-  d.line((31,0,27,9,33,18,24,26,30,35,23,44,26,53,19,63),fill=(13,14,19,255),width=4)
-  d.line((27,9,18,11,11,19),fill=(25,25,29,255),width=2);d.line((30,35,40,39,49,42),fill=(22,23,26,255),width=2)
- elif kind=='red':
-  for x in (0,31,63):d.line((x,0,x,63),fill=(52,24,21,255))
-  for y in (0,31,63):d.line((0,y,63,y),fill=(52,24,21,255))
-  d.line((2,51,21,36,25,27,50,8),fill=(118,49,34,255),width=3);d.line((7,53,24,40,32,36,46,27),fill=(93,38,30,255),width=2)
  elif kind=='snow':
   for x in (24,27,34,38):d.line((x,0,x-4,17,x+2,42,x-3,63),fill=(147,165,177,255),width=2)
- elif kind=='trunk':
-  for x in range(4,64,9):d.line((x,0,x+3,21,x-2,63),fill=(31,26,20,255),width=2)
-  d.line((18,18,18,37,27,37),fill=(191,161,112,255),width=2);d.line((35,18,44,18,39,18,39,37),fill=(191,161,112,255),width=2)
  elif kind=='metal':
   for y in (1,62):d.line((0,y,63,y),fill=tuple(min(255,c+25) for c in col)+(255,))
   for x,y in ((4,4),(59,4),(4,59),(59,59)):d.ellipse((x-1,y-1,x+1,y+1),fill=(36,36,35,255))
  save('textures/block/'+name+'.png',im);return im
-for n,col,k in [('usher_crack',(70,73,82),'crack'),('crimson_floor',(111,46,36),'red'),('rabbit_carved_trunk',(89,62,40),'trunk'),('manufactured_siding',(125,123,103),'siding'),('literary_oak',(77,48,30),'wood'),('literary_iron',(61,64,65),'metal'),('literary_brass',(142,113,54),'metal'),('literary_wax',(106,63,32),'metal'),('literary_paper',(218,208,177),'paper'),('literary_glass',(162,181,172),'metal'),('literary_hide',(102,72,51),'wood')]:
+# 0.4.846: the crack in Usher's vault, the crimson hall's floor, the carved trunk, the siding and the tape on the fan room's carpet are drawn by
+# tools/draw_first_materials.py, their models and states too, for they were four times as fine as the blocks beside them.
+for n,col,k in [('literary_oak',(77,48,30),'wood'),('literary_iron',(61,64,65),'metal'),('literary_brass',(142,113,54),'metal'),('literary_wax',(106,63,32),'metal'),('literary_paper',(218,208,177),'paper'),('literary_glass',(162,181,172),'metal'),('literary_hide',(102,72,51),'wood')]:
  material(n,col,k)
- if not n.startswith('literary_'):
-  write('blockstates/'+n+'.json',{'variants':{'':{'model':'the_oldest_house:block/'+n}}});write('models/block/'+n+'.json',{'parent':'minecraft:block/cube_all','textures':{'all':'the_oldest_house:block/'+n}})
-for peeled in (False,True):
- im=material('elk_tape_peeled' if peeled else 'elk_tape',(93,85,74),'paper');d=ImageDraw.Draw(im)
- if peeled:
-  d.line((3,3,3,59,60,59,60,3,3,3),fill=(64,62,54,255),width=3);d.line((8,3,49,3),fill=(111,104,89,255),width=2)
- else:d.line((3,3,3,59,60,59,60,3,3,3),fill=(206,199,163,255),width=3)
- save('textures/block/'+('elk_tape_peeled' if peeled else 'elk_tape')+'.png',im)
- n='elk_tape_peeled' if peeled else 'elk_tape';write('blockstates/'+n+'.json',{'variants':{'':{'model':'the_oldest_house:block/'+n}}});write('models/block/'+n+'.json',{'parent':'minecraft:block/cube_all','textures':{'all':'the_oldest_house:block/'+n}})
 photo=Image.new('RGBA',(64,64),(184,158,119,255));d=ImageDraw.Draw(photo);d.rectangle((3,3,60,60),outline=(68,45,29,255),width=3);d.rectangle((8,8,55,55),fill=(126,116,94,255))
 for i in range(4):
  x=15+i*9;d.ellipse((x,17+i%2*4,x+6,25+i%2*4),fill=(205,179,145,255));d.rectangle((x-2,26+i%2*4,x+8,48),fill=(58+i*7,53+i*4,49+i*3,255))
@@ -63,19 +43,9 @@ for i in range(12):
  a=i*math.pi/6;d.line((32+24*math.sin(a),32-24*math.cos(a),32+20*math.sin(a),32-20*math.cos(a)),fill=(34,30,25,255),width=2)
 d.line((32,32,32,14),fill=(28,27,24,255),width=2);d.line((32,32,47,36),fill=(28,27,24,255),width=2);save('textures/block/literary_clock_face.png',clock)
 
-def cube(a,b,tex='wood',uv=(0,0,16,16),rot=None):
- e={'from':a,'to':b,'faces':{f:{'texture':'#'+tex,'uv':list(uv)} for f in ['north','south','east','west','up','down']}}
- if rot:e['rotation']=rot
- return e
-tex={k:'the_oldest_house:block/literary_'+v for k,v in {'wood':'oak','iron':'iron','brass':'brass','wax':'wax','paper':'paper','glass':'glass','hide':'hide','photo':'photo','face':'clock_face'}.items()};tex['particle']=tex['wood']
 # What stands in a room is drawn by tools/draw_literary_props.py (0.4.843), and only its states are told here. Camera 1 to 3 are drawn by
-# tools/draw_rock_cameras.py, photo 1 and 2 by tools/draw_family_photographs.py, ledger 3 by tools/draw_cabin_objects.py; the trunk mark
-# keeps the reviewed continuous carved-tree models and its own block entity. These three shapes are what the hand holds.
-held={
- 'jar':[cube([4,0,4],[12,1,12],'glass'),cube([4,1,4],[12,10,12],'glass'),cube([3.5,10,3.5],[12.5,12,12.5],'brass'),cube([6,2,6],[10,4,10],'hide'),cube([5,5,8],[9,6,9],'hide')],
- 'cylinder':[cube([4,0,4],[12,1,12],'brass'),cube([5,1,5],[11,10,11],'wax'),cube([4,10,4],[12,11,12],'brass'),cube([5,4,4.8],[11,7,5],'paper')],
- 'photo':[cube([0,0,13],[16,16,16]),cube([1,1,12.8],[15,15,13],'photo')]
-}
+# tools/draw_rock_cameras.py, photo 1 and 2 by tools/draw_family_photographs.py, ledger 3 by tools/draw_cabin_objects.py, the trunk
+# mark's by tools/draw_first_materials.py.
 variants={}
 for kind in ('clock','coffin','fan','miniature','camera','tripod','light_stand','tape_x','jar','belongings','cylinder','photo','television','receiver','page','ledger'):
  for stage in range(4):
@@ -86,18 +56,10 @@ _prop=A/'blockstates/literary_prop.json'
 if _prop.exists():
  for key,value in json.loads(_prop.read_text())['variants'].items():variants.setdefault(key,value)
 write('blockstates/literary_prop.json',{'variants':variants})
-display={'gui':{'rotation':[25,-35,0],'translation':[0,0,0],'scale':[.9,.9,.9]},'ground':{'translation':[0,2,0],'scale':[.5,.5,.5]},'thirdperson_righthand':{'rotation':[0,0,0],'translation':[0,2,0],'scale':[.65,.65,.65]},'firstperson_righthand':{'rotation':[0,-45,15],'translation':[0,2,0],'scale':[.75,.75,.75]}}
-items={'elk_tooth':[cube([6,1,7],[10,3,9],'paper'),cube([5,3,7],[11,9,9],'paper'),cube([6,9,7],[10,14,9],'paper'),cube([7,14,7],[9,16,9],'paper')],
- 'wheel_house_key':[cube([4,10,7],[6,16,9],'brass'),cube([10,10,7],[12,16,9],'brass'),cube([6,14,7],[10,16,9],'brass'),cube([6,10,7],[10,12,9],'brass'),cube([7,2,7],[9,10,9],'brass'),cube([9,2,7],[12,4,9],'brass')],
- 'father_knife':[cube([7,0,7],[9,7,9]),cube([5,7,6],[11,8,10],'brass'),cube([7,8,7],[10,15,9],'iron'),cube([8,15,7],[9,17,9],'iron')],
- 'grasshopper_jar':held['jar'],'literary_photograph':held['photo'],
- 'family_film':[cube([2,5,3],[14,11,13],'iron'),cube([3,6,2],[7,10,3],'brass'),cube([9,6,2],[13,10,3],'brass'),cube([6,7,1.8],[10,9,2],'paper')],
- 'father_meal':[cube([3,0,3],[13,2,13],'paper'),cube([4,2,4],[12,4,12],'hide'),cube([5,4,5],[11,5,11],'wax')],
- 'family_stew':[cube([4,0,4],[12,2,12]),cube([3,2,3],[13,5,13],'iron'),cube([4,5,4],[12,6,12],'wax')]}
-for n in ('one','two','three'):items['wax_cylinder_'+n]=held['cylinder']
-for name,els in items.items():
- if name=='father_meal':continue  # Keep the authored folded hide and painted cooked-meat material.
- write('models/item/'+name+'.json',{'textures':tex,'elements':els,'display':display})
+# 0.4.846: the keepsakes are drawn by tools/draw_first_items.py, each on a sheet of its own at one pixel to a pixel, and the jar by
+# tools/draw_cabin_objects.py. Only their names are told here.
+items=['elk_tooth','wheel_house_key','father_knife','grasshopper_jar','literary_photograph','family_film','father_meal','family_stew',
+ 'wax_cylinder_one','wax_cylinder_two','wax_cylinder_three']
 
 # Standard humanoid faces and limbs occupy the left 64 pixels; tailoring occupies the right.
 skins={'mother':((211,182,153),(59,43,48),(46,31,25)), 'dancer':((190,159,127),(36,45,61),(24,20,19)), 'red_figure':((110,67,54),(117,27,23),(49,21,18)), 'coffin_woman':((206,177,152),(191,183,165),(62,41,31)), 'lady':((184,179,164),(174,172,159),(38,28,27)), 'silhouette':((24,23,25),(22,22,25),(20,20,22)), 'brother':((168,138,109),(70,83,107),(42,29,23)), 'father':((164,132,101),(83,73,57),(46,35,28)), 'visitor':((176,148,116),(56,46,40),(111,104,88)), 'killer':((104,98,87),(31,34,31),(26,24,21)), 'family_father':((194,160,126),(60,76,72),(53,37,26)), 'family_mother':((216,184,154),(115,92,85),(60,40,27)), 'family_child':((197,164,130),(102,107,123),(54,36,26)), 'old_man':((189,161,131),(74,64,50),(190,183,163)), 'camera':((0,0,0),(0,0,0),(0,0,0))}

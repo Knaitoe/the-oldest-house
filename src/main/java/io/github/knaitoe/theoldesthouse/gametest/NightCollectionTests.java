@@ -577,7 +577,9 @@ public final class NightCollectionTests {
                 h.assertTrue(CollectionBlock.is(at(f,CollectionSite.number(k)),CollectionBlock.Kind.valueOf("NUMBER_"+(k+1))),"number "+(k+1)+" by its door");
                 h.assertTrue(at(f,CollectionSite.gate(k)).is(OrdinaryHallRegistry.GARDEN_GATE.get()),"number "+(k+1)+"'s own gate");
                 h.assertTrue(at(f,new BlockPos(px,CollectionSite.EAVES,CollectionSite.FRONT)).is((CollectionSite.tiled(k)?OrdinaryHallRegistry.ROOF_TILE_STAIRS:OrdinaryHallRegistry.SLATE_STAIRS).get()),"number "+(k+1)+"'s pitched roof");
-                h.assertTrue(at(f,new BlockPos(px,-1,-12)).is(mat("path_tiles")),"number "+(k+1)+"'s tiled path");}
+                // 0.4.846: the porch is five wide; laid with the path's own tile, the path's two borders had run across it five times.
+                for(int z=CollectionSite.PORCH+1;z<CollectionSite.FRONT_WALL;z++)h.assertTrue(at(f,new BlockPos(px,-1,z)).is(mat("path_tiles")),"number "+(k+1)+"'s tiled path, a border down each side: "+at(f,new BlockPos(px,-1,z)));
+                for(int x=px-2;x<=px+2;x++)for(int z=CollectionSite.PORCH-1;z<=CollectionSite.PORCH;z++)h.assertTrue(at(f,new BlockPos(x,-1,z)).is(mat("porch_tiles")),"number "+(k+1)+"'s porch, one checker without the path's borders: "+at(f,new BlockPos(x,-1,z)));}
             h.assertTrue(CollectionBlock.is(at(f,new BlockPos(CollectionSite.path(0)-3,1,CollectionSite.FRONT)),CollectionBlock.Kind.SASH_LOWER)&&CollectionBlock.is(at(f,new BlockPos(CollectionSite.path(0)-3,2,CollectionSite.FRONT)),CollectionBlock.Kind.SASH_UPPER),"a sash window two blocks high");
             h.assertTrue(CollectionBlock.is(at(f,new BlockPos(CollectionSite.LAMPS[1],4,CollectionSite.KERB)),CollectionBlock.Kind.LAMP_HEAD)&&CollectionBlock.is(at(f,new BlockPos(CollectionSite.LAMPS[1],2,CollectionSite.KERB)),CollectionBlock.Kind.LAMP_POST),"a sodium lamp on its column");
             h.assertTrue(CollectionBlock.is(at(f,CollectionSite.BULKHEAD_A),CollectionBlock.Kind.BULKHEAD)&&at(f,CollectionSite.BULKHEAD_A.west()).is(mat("brick_red")),"the alley's bulkhead on its wall");

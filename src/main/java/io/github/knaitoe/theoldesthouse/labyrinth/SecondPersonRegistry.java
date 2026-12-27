@@ -27,6 +27,8 @@ public final class SecondPersonRegistry {
     public static Block material(String name){var block=MATERIALS.get(name);if(block==null)throw new IllegalArgumentException(name);return block.get();}
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<SecondPersonBlock>> FITTING_TYPE=CODECS.register("sp_fitting",()->SecondPersonBlock.CODEC);
     public static final DeferredBlock<SecondPersonBlock> FITTING=BLOCKS.registerBlock("sp_fitting",SecondPersonBlock::new,fixed(Blocks.OAK_PLANKS).noOcclusion());
+    /** 0.4.846: the leaves under the tree in the autumn (tools/draw_ground_marks.py). They had been squares of the game's brown wool. */
+    public static final DeferredBlock<CarpetBlock> LEAVES=BLOCKS.registerBlock("sp_leaves",CarpetBlock::new,BlockBehaviour.Properties.ofFullCopy(Blocks.MOSS_CARPET).noCollission().noOcclusion().noLootTable());
     /** What a reader carries for the resident: the routine item (custom model data 1-16, by its number), the coat (17), the drawing (18), the photograph (19). */
     public static final DeferredItem<Item> CARRIED=ITEMS.registerSimpleItem("sp_carried",new Item.Properties().stacksTo(1));
     public static final int COAT_MODEL=17,SHEET_MODEL=18,PHOTO_MODEL=19,TICKET_MODEL=20,SLEEVE_MODEL=21,RECEIVER_MODEL=22,FORM_MODEL=23;

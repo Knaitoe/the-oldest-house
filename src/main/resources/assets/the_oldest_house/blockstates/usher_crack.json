@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/usher_crack"
-    }
+    "": [
+      {
+        "model": "the_oldest_house:block/usher_crack",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/usher_crack_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/usher_crack_2",
+        "weight": 1
+      }
+    ]
   }
 }

@@ -93,7 +93,7 @@ textures['particle']=textures['oak']
 variants={}
 for index,elements in enumerate(parts):
     model={'ambientocclusion':True,'textures':textures,'elements':[
-        {'from':coords[:3],'to':coords[3:],'faces':{face:{'texture':'#'+mat,'uv':[0,0,16,16]}
+        {'from':coords[:3],'to':coords[3:],'faces':{face:{'texture':'#'+mat}
          for face in ('down','up','north','south','east','west')}} for coords,mat in elements]}
     write(A/'models/block'/f'fan_ladder_{index}.json',model)
     variants[f'part={index}']={'model':f'the_oldest_house:block/fan_ladder_{index}'}

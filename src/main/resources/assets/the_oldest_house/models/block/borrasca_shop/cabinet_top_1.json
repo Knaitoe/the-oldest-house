@@ -29,10 +29,10 @@
         "north": {
           "texture": "#v",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            1,
+            1,
+            15,
+            13
           ]
         },
         "south": {
@@ -65,13 +65,7 @@
       ],
       "faces": {
         "north": {
-          "texture": "#q",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#q"
         },
         "south": {
           "texture": "#k"

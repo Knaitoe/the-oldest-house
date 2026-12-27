@@ -2,8 +2,8 @@
   "parent": "minecraft:block/block",
   "textures": {
     "notebook_cover": "the_oldest_house:block/notebook_cover",
-    "paper": "the_oldest_house:block/paper",
-    "particle": "the_oldest_house:block/paper"
+    "paper": "the_oldest_house:block/notebook_page",
+    "particle": "the_oldest_house:block/notebook_page"
   },
   "elements": [
     {
@@ -20,55 +20,55 @@
       "faces": {
         "north": {
           "uv": [
-            2,
-            15.5,
-            14,
-            16
+            0.0,
+            10.0,
+            12.0,
+            10.5
           ],
           "texture": "#notebook_cover"
         },
         "south": {
           "uv": [
-            2,
-            15.5,
-            14,
-            16
-          ],
-          "texture": "#notebook_cover"
-        },
-        "west": {
-          "uv": [
-            3,
-            15.5,
-            13,
-            16
+            0.0,
+            10.0,
+            12.0,
+            10.5
           ],
           "texture": "#notebook_cover"
         },
         "east": {
           "uv": [
-            3,
-            15.5,
-            13,
-            16
+            0.0,
+            10.0,
+            10.0,
+            10.5
+          ],
+          "texture": "#notebook_cover"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            10.0,
+            10.0,
+            10.5
           ],
           "texture": "#notebook_cover"
         },
         "up": {
           "uv": [
-            2,
-            3,
-            14,
-            13
+            0.0,
+            0.0,
+            12.0,
+            10.0
           ],
           "texture": "#notebook_cover"
         },
         "down": {
           "uv": [
-            2,
-            3,
-            14,
-            13
+            0.0,
+            0.0,
+            12.0,
+            10.0
           ],
           "texture": "#notebook_cover"
         }
@@ -88,55 +88,46 @@
       "faces": {
         "north": {
           "uv": [
-            2.5,
-            14.5,
-            13.5,
-            15.5
+            0.0,
+            9.0,
+            11.0,
+            10.0
           ],
           "texture": "#paper"
         },
         "south": {
           "uv": [
-            2.5,
-            14.5,
-            13.5,
-            15.5
-          ],
-          "texture": "#paper"
-        },
-        "west": {
-          "uv": [
-            3.5,
-            14.5,
-            12.5,
-            15.5
+            0.0,
+            9.0,
+            11.0,
+            10.0
           ],
           "texture": "#paper"
         },
         "east": {
           "uv": [
-            3.5,
-            14.5,
-            12.5,
-            15.5
+            0.0,
+            9.0,
+            9.0,
+            10.0
+          ],
+          "texture": "#paper"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            9.0,
+            9.0,
+            10.0
           ],
           "texture": "#paper"
         },
         "up": {
           "uv": [
-            2.5,
-            3.5,
-            13.5,
-            12.5
-          ],
-          "texture": "#paper"
-        },
-        "down": {
-          "uv": [
-            2.5,
-            3.5,
-            13.5,
-            12.5
+            0.0,
+            0.0,
+            11.0,
+            9.0
           ],
           "texture": "#paper"
         }
@@ -156,55 +147,46 @@
       "faces": {
         "north": {
           "uv": [
-            7.5,
-            14.3,
-            8.5,
-            14.5
+            0.0,
+            10.0,
+            1.0,
+            10.2
           ],
           "texture": "#notebook_cover"
         },
         "south": {
           "uv": [
-            7.5,
-            14.3,
-            8.5,
-            14.5
-          ],
-          "texture": "#notebook_cover"
-        },
-        "west": {
-          "uv": [
-            3.5,
-            14.3,
-            12.5,
-            14.5
+            0.0,
+            10.0,
+            1.0,
+            10.2
           ],
           "texture": "#notebook_cover"
         },
         "east": {
           "uv": [
-            3.5,
-            14.3,
-            12.5,
-            14.5
+            0.0,
+            10.0,
+            9.0,
+            10.2
+          ],
+          "texture": "#notebook_cover"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            10.0,
+            9.0,
+            10.2
           ],
           "texture": "#notebook_cover"
         },
         "up": {
           "uv": [
-            7.5,
-            3.5,
-            8.5,
-            12.5
-          ],
-          "texture": "#notebook_cover"
-        },
-        "down": {
-          "uv": [
-            7.5,
-            3.5,
-            8.5,
-            12.5
+            12.0,
+            0.0,
+            13.0,
+            9.0
           ],
           "texture": "#notebook_cover"
         }

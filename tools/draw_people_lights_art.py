@@ -31,6 +31,7 @@ import math
 import random
 import tile_marks
 from PIL import Image
+from redrawn import Sheet, art, flat, in_slot, size_of
 
 ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/the_oldest_house'
@@ -75,6 +76,41 @@ def frame(im, x0, y0, x1, y1, colour):
         dot(im, x, y0, colour); dot(im, x, y1 - 1, colour)
     for y in range(y0, y1):
         dot(im, x0, y, colour); dot(im, x1 - 1, y, colour)
+
+
+# ------------------------------------------------------------------------------------------------ fronts at the size of their faces
+# 0.4.846: a thing's own front (a label, a screen, a wheel) was sixteen pixels square and squeezed whole onto a face of six or ten, which drew it two to
+# eight times as fine as the wall behind it. Each is drawn at the size of every face it goes on now, a pixel of the picture to a pixel of the model, side
+# by side on the picture of its name. FRONTS says where they lie: a face that asks for the whole picture is given the drawing of its own size.
+FRONTS = {}
+FULL, MIRROR = [0, 0, 16, 16], [16, 0, 0, 16]
+
+
+def fronts(name, *drawings, size=16, **named):
+    """A picture made of drawings, each called by its size (or by the name it is given), and its place in FRONTS."""
+    sheet = FRONTS[name] = Sheet(name, size)
+    for key, im in [(f'{im.width}x{im.height}', im) for im in drawings] + list(named.items()):
+        sheet.put(key, im)
+    return sheet.image()
+
+
+def on(name, w, h, key=None, dx=0, dy=0):
+    """The uv of a face w by h on a drawing: the one of its name, or the one drawn for a face of that size."""
+    return FRONTS[name].uv((key or f'{math.ceil(w - .01)}x{math.ceil(h - .01)}', dx, dy), w, h, False)
+
+
+def anywhere(name, w, h):
+    """The uv of a face that has no drawing of its own: a patch as large as the face, on the drawing called 'plain' or else on the smallest it fits on."""
+    pictures = FRONTS[name].pictures
+    keys = [k for k, im in pictures.items() if im.width >= w - .01 and im.height >= h - .01]
+    assert keys, (name, w, h)
+    return on(name, w, h, 'plain' if 'plain' in keys else min(keys, key=lambda k: (pictures[k].width * pictures[k].height, k)))
+
+
+def put(im, spots, color):
+    for x, y in spots:
+        im.putpixel((x, y), shade(color, 0))
+    return im
 
 
 # ------------------------------------------------------------------------------------------------ materials
@@ -179,35 +215,23 @@ def materials():
 
 # ------------------------------------------------------------------------------------------------ fittings
 def wheel_face():
-    # The big wheel seen from the side: a black tyre, the push rim inside it, spokes to the hub; transparent outside the circle.
-    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-    c = 7.5
-    for y in range(16):
-        for x in range(16):
-            r = math.hypot(x - c, y - c)
-            if r > 7.6:
-                continue
-            if r > 6.2:
-                im.putpixel((x, y), shade('#1c1c1e', 0))
-            elif r > 5.2:
-                im.putpixel((x, y), shade('#9a9ca0', 0))
-            elif r < 1.3:
-                im.putpixel((x, y), shade('#5a5c60', 0))
-            else:
-                a = math.atan2(y - c, x - c)
-                if min(abs(math.sin(a * 4)), 1) < .22:
-                    im.putpixel((x, y), shade('#b4b6ba', 0))
-    return im
+    # The big wheel seen from the side: a black tire, the push rim inside it, spokes to the hub; clear outside the circle and between the spokes.
+    return fronts('wheel', art("""
+        ...ttttt...
+        .ttrrrrrtt.
+        .tr.....rt.
+        tr.s...s.rt
+        tr..s.s..rt
+        tr...h...rt
+        tr..s.s..rt
+        tr.s...s.rt
+        .tr.....rt.
+        .ttrrrrrtt.
+        ...ttttt...""", {'t': '#1c1c1e', 'r': '#a4a6aa', 's': '#85878c', 'h': '#4a4c50'}))
 
 
 def caster_face():
-    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-    for y in range(16):
-        for x in range(16):
-            r = math.hypot(x - 7.5, y - 7.5)
-            if r <= 7.6:
-                im.putpixel((x, y), shade('#1c1c1e' if r > 4 else '#6a6c70', 0))
-    return im
+    return fronts('caster', art("ttt\ntgt\nttt", {'t': '#1c1c1e', 'g': '#6a6c70'}))
 
 
 def mirror_glass():
@@ -324,14 +348,18 @@ def runner(rolled):
 
 
 def runner_end():
-    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-    for y in range(16):
-        for x in range(16):
-            r = math.hypot(x - 7.5, y - 7.5)
-            if r <= 7.6:
-                ring = int(r) % 2
-                im.putpixel((x, y), shade('#6a3a3a' if ring else '#4a2a2a', 0))
-    return im
+    # The rolled runner seen from its end, the winding dark between the turns of red: lying on the floor, and carried.
+    red = {'r': '#6a3a3a', 'd': '#4a2a2a'}
+    return fronts('runner_end', art("""
+        rrrrr
+        rdddr
+        rdrdr
+        rdrrr
+        rdddd""", red), art("""
+        rrrr
+        rddr
+        rdrr
+        rddd""", red))
 
 
 def bucket_side():
@@ -348,24 +376,35 @@ def bucket_side():
 
 
 def bucket_inside():
-    # Looking in: greasy paper, chicken bones, and the car's lighter.
-    im = new(base='#9a8458', seed=2574, spread=5); rnd = random.Random(2575)
-    for _ in range(14):
-        dot(im, rnd.randrange(16), rnd.randrange(16), shade('#9a8458', rnd.choice([-20, 14]))[:3])
-    fill(im, 6, 5, 10, 8, '#f0e8d8'); fill(im, 7, 6, 9, 7, '#e0d0b8')
-    fill(im, 4, 9, 7, 13, '#1e1e24'); fill(im, 5, 9, 6, 10, '#b4b6ba')
-    return im
+    # Looking in: greasy paper, two chicken bones, and the car's lighter.
+    return fronts('bucket_in', art("""
+        eeeeeeee
+        ebbbbbbe
+        ebWbbkke
+        ebbWbgke
+        eBbbWkke
+        eWWWBbbe
+        ebbBbbbe
+        eeeeeeee""", {'e': '#7d6a44', 'b': '#9a8458', 'B': '#867148', 'W': '#efe6d2', 'k': '#1e1e24', 'g': '#b4b6ba'}))
 
 
 def cup():
-    # A clear plastic drink, half full of something dark, the lid's rim at the top.
-    im = new(base='#c4d4d8', seed=2576, spread=3)
-    fill(im, 0, 7, 16, 16, '#6a3a22')
-    for x in range(16):
-        dot(im, x, 0, '#e8f0f2'); dot(im, x, 7, '#8a5a3a')
-    for y in range(1, 15):
-        dot(im, 2, y, '#eef4f6')
-    return im
+    # A clear plastic drink, half full of something dark, the lid's rim at the top; and the lid from above.
+    ink = {'L': '#e8f0f2', 'l': '#d2dfe2', 'h': '#eef4f6', 'c': '#c4d4d8', 's': '#adbfc4', 'g': '#a98a78', 'w': '#8a5a3a', 'b': '#6a3a22', 'd': '#54301c'}
+    return fronts('cup', art("""
+        LLLLLL
+        hcccch
+        hccccs
+        gwwwwd
+        gbbbbd
+        gbbbbd
+        gbbbbd""", ink), lid=art("""
+        LLLLLL
+        LllllL
+        LllllL
+        LllllL
+        LllllL
+        LLLLLs""", ink))
 
 
 def straw():
@@ -400,7 +439,6 @@ CHROME, BRASS, MARKER = '#c8ccd0', '#c09a4e', '#1e1a1a'
 CARD, TAPE = '#a87a48', '#d6b878'
 QUILT, SOFA = '#5c7290', '#6a7c62'
 CAR, TRUCK = '#27463a', '#a8906a'
-FULL = [0, 0, 16, 16]
 
 
 def line(im, x0, y0, x1, y1, color):
@@ -556,14 +594,16 @@ def stainless(seed=3015, base='#b4b8bc'):
 
 
 def basin_floor():
-    # Looking down into a basin of the double sink: brushed steel gone darker in the bottom, the drain basket in the middle.
-    im = stainless(3017, '#8a8e92')
-    for y in range(16):
-        for x in range(16):
-            r = math.hypot(x - 7.5, y - 7.5)
-            if r < 2.2:
-                dot(im, x, y, '#5a5e62' if r > 1.2 else '#2a2c2e')
-    return im
+    # Looking down into one half of the sink: the steel's bottom in the shadow of its walls, the drain in the middle.
+    return fronts('basin', art("""
+        dddddd
+        dsssss
+        dsgggs
+        dsgkgs
+        dsgggs
+        dsssss
+        dsssss
+        dSSSSS""", {'d': '#6d7276', 's': '#8b9094', 'S': '#a3a8ac', 'g': '#5c6064', 'k': '#2a2c2e'}))
 
 
 def range_front():
@@ -631,22 +671,15 @@ def fridge_seam():
 
 
 def calendar():
-    # A bank's free calendar: a picture of a lake and mountains, the month's grid of days below, one ringed in red.
-    im = new(base='#f4f0e6', seed=3025, spread=1)
-    fill(im, 1, 1, 15, 7, '#9ab8d0')
-    for x, h in ((1, 3), (2, 4), (3, 5), (4, 4), (5, 3), (6, 4), (7, 6), (8, 5), (9, 4), (10, 3), (11, 4), (12, 5), (13, 4), (14, 3)):
-        fill(im, x, 7 - h, x + 1, 6, '#6a7a8a')
-    fill(im, 1, 5, 15, 7, '#4a7a5a')
-    for x in range(1, 15):
-        dot(im, x, 7, '#3a5a8a')
-    fill(im, 2, 9, 14, 15, '#e8e2d6')
-    for y in (9, 11, 13):
-        for x in range(2, 14, 2):
-            dot(im, x, y, '#8a8478')
-    dot(im, 7, 11, '#c83a32'); dot(im, 8, 11, '#c83a32')
-    for x in range(16):
-        dot(im, x, 0, '#c83a32')
-    return im
+    # A bank's free calendar: a picture of a lake and mountains, the month's days below, one ringed in red.
+    return fronts('calendar', art("""
+        RRRRRR
+        smssms
+        mmmmmm
+        gllllg
+        wwwwww
+        wkwkwk
+        wkwRwk""", {'R': '#c83a32', 's': '#9ab8d0', 'm': '#6a7a8a', 'l': '#3a5a8a', 'g': '#4a7a5a', 'w': '#f4f0e6', 'k': '#a8a294'}))
 
 
 def hood_front():
@@ -666,42 +699,19 @@ def grille():
 
 
 def magazine():
-    # A home magazine on the coffee table: a masthead band, a picture of somebody's kitchen, lines of cover type.
-    im = new(base='#f0ebe0', seed=3028, spread=1)
-    fill(im, 1, 1, 15, 4, '#b83a3a')
-    for x in range(2, 13, 2):
-        dot(im, x, 2, '#f4f0ea')
-    fill(im, 2, 5, 14, 11, '#c8a878'); fill(im, 2, 5, 14, 7, '#e8e2d2'); fill(im, 4, 8, 9, 11, '#7a5a3a')
-    for y in (12, 14):
-        for x in range(2, 11):
-            dot(im, x, y, '#4a4a52')
-    return im
+    # A home magazine on the coffee table: a masthead, a picture of somebody's kitchen, a line of cover type.
+    return fronts('magazine', art("""
+        RRRRR
+        RwwwR
+        ccccc
+        cbbtt
+        cbbtt
+        wkkkw""", {'R': '#b83a3a', 'w': '#f0ebe0', 'c': '#e8e2d2', 't': '#c8a878', 'b': '#7a5a3a', 'k': '#6a6a70'}), plain=flat(6, 1, '#e4dfd4', 1, 1))
 
 
 # ---------------------------------------------------------------------------- moving boxes
-GLYPHS = {
-    'B': ['##.', '###', '#.#', '##.'], 'O': ['.#.', '#.#', '#.#', '.#.'], 'K': ['#.#', '##.', '##.', '#.#'],
-    'S': ['.##', '#..', '..#', '##.'], 'A': ['.#.', '#.#', '###', '#.#'], 'T': ['###', '.#.', '.#.', '.#.'],
-    'H': ['#.#', '###', '#.#', '#.#'], 'I': ['#', '#', '#', '#'], 'C': ['.##', '#..', '#..', '.##'], 'E': ['###', '##.', '#..', '###'],
-    'N': ['#.#', '###', '###', '#.#'], 'M': ['#.#', '###', '#.#', '#.#'], 'R': ['##.', '#.#', '##.', '#.#'], 'L': ['#..', '#..', '#..', '###'],
-}
-
-
-def scrawl(im, words, y, seed, gap=1):
-    # Black marker in a hurry: each letter a few strokes, hopping up and down a pixel as the hand went.
-    rnd = random.Random(seed)
-    for row, word in enumerate(words):
-        width = sum(len(GLYPHS[c][0]) for c in word) + gap * (len(word) - 1)
-        x = max(0, (16 - width) // 2 + rnd.choice([-1, 0, 0, 1]))
-        for c in word:
-            g = GLYPHS[c]; hop = rnd.choice([0, 0, 1, -1]) if c != word[0] else 0
-            for gy, r in enumerate(g):
-                for gx, ch in enumerate(r):
-                    if ch == '#':
-                        dot(im, x + gx, y + row * 5 + gy + hop, MARKER)
-            x += len(g[0]) + gap
-
-
+# 0.4.846: each box's face showed the whole of a sixteen pixel picture, down to a face of seven by five. A face is a window of its own size on the picture now,
+# the tape in its middle (see taped), and only the word on a box is finer than the board, as on a sign, so that it can be read.
 def corrugated(seed, base=CARD):
     # Brown corrugated board: the flutes show as faint vertical stripes under the liner, a scuff or two.
     im = new(base=base, seed=seed, spread=3); rnd = random.Random(seed + 1)
@@ -713,33 +723,57 @@ def corrugated(seed, base=CARD):
     return im
 
 
-def tape_down(im, rows=5):
-    # The tape run over the top and down the side, its edges a shade darker, a crease where it was smoothed.
-    for y in range(rows):
-        for x in (6, 7, 8, 9):
-            dot(im, x, y, shade(TAPE, -14 if x in (6, 9) else (8 if (x + y) % 3 == 0 else 0))[:3])
-    for x in (6, 7, 8, 9):
-        dot(im, x, rows, shade(TAPE, -24)[:3])
+def tape_down(im, rows=2):
+    # The tape run over the top and down the side, its lower edge a shade darker.
+    for x, k in ((7, 6), (8, -10)):
+        for y in range(rows):
+            dot(im, x, y, shade(TAPE, k)[:3])
+        dot(im, x, rows, shade(TAPE, k - 22)[:3])
+    return im
 
 
-def card_face(words, seed, tape=True, y=8, gap=1):
-    im = corrugated(seed)
-    if tape:
-        tape_down(im)
-    scrawl(im, words, y, seed + 7, gap)
+def card_face(seed):
+    return tape_down(corrugated(seed))
+
+
+LETTERS = {'A': '.#.|#.#|###|#.#|#.#', 'B': '##.|#.#|##.|#.#|##.', 'C': '.##|#..|#..|#..|.##', 'E': '###|#..|##.|#..|###', 'H': '#.#|#.#|###|#.#|#.#',
+           'I': '#|#|#|#|#', 'K': '#.#|#.#|##.|#.#|#.#', 'N': '#..#|##.#|#.##|#..#|#..#', 'O': '.#.|#.#|#.#|#.#|.#.', 'S': '.##|#..|.#.|..#|##.', 'T': '###|.#.|.#.|.#.|.#.'}
+
+
+def marked(seed, word, y):
+    # A box's face with its room written on it in black marker: three dots of the pen to one of the board, each letter a little above or below the last.
+    im = card_face(seed).resize((48, 48), Image.NEAREST); rnd = random.Random(seed + 7)
+    x = (48 - sum(LETTERS[c].index('|') + 1 for c in word) + 1) // 2; ink = shade(MARKER, 0)
+    for i, c in enumerate(word):
+        rows = LETTERS[c].split('|'); hop = rnd.choice((0, 0, 1, -1)) if i else 0
+        for gy, row in enumerate(rows):
+            for gx, cell in enumerate(row):
+                if cell == '#':
+                    im.putpixel((x + gx, 3 * y + gy + hop), ink)
+        x += len(rows[0]) + 1
+    return im
+
+
+def card_side():
+    # An end of the box: the hole a hand goes through, its lower edge lit.
+    im = corrugated(3039)
+    for x in range(6, 10):
+        dot(im, x, 2, '#4e3318'); dot(im, x, 3, shade(CARD, 16)[:3])
     return im
 
 
 def card_top():
-    # The box's top: the two flaps meeting down the middle under a run of tape, the flaps' edges dark where they bend.
+    # The box's top: the two flaps meeting down the middle under a run of tape.
     im = corrugated(3031)
     for y in range(16):
-        for x in (6, 7, 8, 9):
-            dot(im, x, y, shade(TAPE, -14 if x in (6, 9) else (8 if (x + y) % 4 == 0 else 0))[:3])
-    for x in range(16):
-        dot(im, x, 0, shade(CARD, -16)[:3]); dot(im, x, 15, shade(CARD, -16)[:3])
-    line(im, 2, 3, 4, 3, MARKER)
+        dot(im, 7, y, shade(TAPE, 6)[:3]); dot(im, 8, y, shade(TAPE, -10)[:3])
     return im
+
+
+def taped(w, h):
+    """A face w by h of a moving box: a window on its picture, on whole pixels, with the picture's middle (the tape, or the hand hole) in its middle."""
+    x = math.floor(8 - w / 2)
+    return [x, 0, x + w, h]
 
 
 def card_cut():
@@ -933,45 +967,65 @@ def sofa_cushion():
 
 
 def tv_bezel():
-    # The television's gray-black cabinet: a speaker grille at its sides, the badge and the buttons under the screen.
-    im = new(base='#3a3a3e', seed=3056, spread=2)
-    for y in range(2, 13):
-        for x in (0, 15):
-            dot(im, x, y, '#2a2a2c' if y % 2 else '#4a4a4e')
-    for x in (3, 5, 11, 12):
-        dot(im, x, 14, '#1e1e20')
-    dot(im, 7, 14, '#b8b8bc'); dot(im, 8, 14, '#b8b8bc'); dot(im, 13, 14, '#c84a3a')
-    return im
+    # The television's gray-black cabinet: the edge of its front lit along the top, the speaker's slots, the badge and the standby light under the screen;
+    # and its sides, with the vents.
+    ink = {'L': '#4c4c50', 'b': '#3a3a3e', 'd': '#2e2e31', 'k': '#1e1e20', 'g': '#a4a4a8', 'r': '#c84a3a'}
+    return fronts('tv_bezel', art("""
+        LLLLLLLLLLLL
+        Lkkkkkkkkkkd
+        Lkkkkkkkkkkd
+        Lkkkkkkkkkkd
+        Lkkkkkkkkkkd
+        Lkkkkkkkkkkd
+        Lkkkkkkkkkkd
+        Lkkkkkkkkkkd
+        Lkkkkkkkkkkd
+        Lkkkkkkkkkkd
+        Lbbbbbbbbbbd
+        Lbkkkbggbrbd""", ink), plain=art("""
+        LLLLLLLLLLLL
+        bbbbbbbbbbbd
+        bkkkkkkkkkbd
+        bbbbbbbbbbbd
+        bkkkkkkkkkbd
+        bbbbbbbbbbbd
+        bkkkkkkkkkbd
+        bbbbbbbbbbbd
+        bbbbbbbbbbbd
+        bbbbbbbbbbbd
+        bbbbbbbbbbbd
+        dddddddddddd""", ink), size=32)
 
 
-def tv_screen(on):
-    # The tube's glass: off, a dark gray with the room's reflection in it; on, the blue-gray glow of a channel gone to the blue screen.
-    if not on:
-        im = new(base='#2c3032', seed=3057, spread=2)
-        for i in range(5):
-            dot(im, 3 + i, 2 + i, '#4a5056'); dot(im, 4 + i, 2 + i, '#3e4448')
-        return im
-    im = new(base='#a8c0d8', seed=3058, spread=3)
-    for y in range(16):
-        for x in range(16):
-            r = math.hypot(x - 7.5, y - 7.5)
-            k = 18 - int(r * 2.4)
-            dot(im, x, y, shade('#a8c0d8', k + (-6 if y % 2 else 0))[:3])
-    for x in range(3, 13):
-        dot(im, x, 13, '#e8f0f8')
-    return im
+def tv_screen(on_):
+    # The tube's glass: off, a dark gray with the room's window in it; on, the blue-gray glow of a channel gone to the blue screen, lighter in its middle.
+    if not on_:
+        return fronts('tv_off', art("""
+            dddddddddd
+            dggggggggd
+            dgllmggggd
+            dglmgggggd
+            dgmggggggd
+            dggggggggd
+            dggggggggd
+            dggggggggd
+            dddddddddd""", {'d': '#24282a', 'g': '#2c3032', 'm': '#3e4448', 'l': '#4f565c'}))
+    return fronts('tv_on', art("""
+        eeeeeeeeee
+        ebbbbbbbbe
+        ebBBBBBBbe
+        ebBBBBBBbe
+        ebBBBBBBbe
+        ebBBBBBBbe
+        ebbbbbbbbe
+        ewwwbwwwbe
+        eeeeeeeeee""", {'e': '#93abc4', 'b': '#a8c0d8', 'B': '#b9cfe4', 'w': '#e8f0f8'}))
 
 
 def vcr():
-    im = new(base='#1e1e22', seed=3059, spread=2)
-    fill(im, 2, 6, 9, 8, '#0e0e10'); frame(im, 2, 6, 9, 8, '#3a3a3e')
-    for x in (11, 12, 14):
-        dot(im, x, 7, '#5adc6a')
-    for x in (11, 13, 14):
-        dot(im, x, 9, '#5adc6a')
-    for x in range(16):
-        dot(im, x, 4, '#3a3a3e')
-    return im
+    return fronts('vcr', art("""
+        KddddddKK
+        KKKKKKgKg""", {'K': '#26262a', 'd': '#0e0e10', 'g': '#5adc6a'}))
 
 
 def brass(seed=3060):
@@ -997,31 +1051,55 @@ def glass(lit):
 
 
 def parka():
-    # His winter parka, dark teal nylon in quilted bands, a zip down the front, the hood's fur ruff at the top.
-    base = '#3a5868'
-    im = new(base=base, seed=3063, spread=3)
-    for y in range(3, 16, 3):
-        for x in range(16):
-            dot(im, x, y, shade(base, -20)[:3])
-    for y in range(16):
-        dot(im, 7, y, '#b8bcc0' if y % 2 else '#7a7e82'); dot(im, 8, y, shade(base, -24)[:3])
-    for x in range(16):
-        dot(im, x, 0, '#b8a888'); dot(im, x, 1, '#a89878' if x % 2 else '#c8b898')
-    return im
+    # His winter parka, dark teal nylon in quilted bands, a zip down the front, the hood's fur ruff at the top; and its back and sides.
+    ink = {'f': '#b8a888', 'F': '#cbbb9b', 'b': '#3a5868', 'B': '#456577', 'q': '#264454', 'z': '#b8bcc0', 'Z': '#8a8e92'}
+    return fronts('parka', art("""
+        fFfFf
+        FfffF
+        BbzbB
+        BbzbB
+        qqZqq
+        BbzbB
+        BbzbB
+        qqZqq
+        BbzbB
+        BbzbB
+        qqZqq""", ink), plain=art("""
+        bbbbb
+        bbbbb
+        bBBBb
+        bbbbb
+        qqqqq
+        bBBBb
+        bbbbb
+        qqqqq
+        bBBBb
+        bbbbb
+        qqqqq""", ink), hood=art("FfF\nfFf", ink))
 
 
 def cardigan():
-    base = '#c8b898'
-    im = new(base=base, seed=3064, spread=3)
-    for y in range(16):
-        for x in range(16):
-            if (x + y) % 2 == 0 and x % 4 == 1:
-                dot(im, x, y, shade(base, -14)[:3])
-    for y in (3, 7, 11):
-        dot(im, 8, y, '#6a4a30')
-    for y in range(16):
-        dot(im, 7, y, shade(base, -24)[:3])
-    return im
+    # Her cardigan: cream wool, the opening down its front with four dark buttons, the ribbed hem; and its back and sides.
+    ink = {'c': '#c8b898', 'C': '#d6c7a8', 'd': '#a89878', 'k': '#6a4a30', 'r': '#b9a989'}
+    return fronts('cardigan', art("""
+        cdkdc
+        CcdcC
+        CckcC
+        CcdcC
+        CckcC
+        CcdcC
+        CckcC
+        CcdcC
+        rrkrr""", ink), plain=art("""
+        ccccc
+        cCcCc
+        cCcCc
+        cCcCc
+        cCcCc
+        cCcCc
+        cCcCc
+        cCcCc
+        rrrrr""", ink))
 
 
 def scarf():
@@ -1043,12 +1121,12 @@ def shoe(color, seed, sole='#e8e4dc', stripe=None):
 
 
 def papers():
-    im = new(base='#f4f2ea', seed=3066, spread=1)
-    for y in range(2, 15, 2):
-        for x in range(2, 13 if y % 4 else 9):
-            dot(im, x, y, '#8a8a92')
-    fill(im, 10, 11, 15, 16, '#e8d878')
-    return im
+    return fronts('papers', art("""
+        wwwwww
+        wkkkkw
+        wwwwww
+        wkkkyy
+        wwwwyy""", {'w': '#f4f2ea', 'k': '#9a9aa0', 'y': '#e8d878'}))
 
 
 def mug():
@@ -1140,28 +1218,47 @@ def perforated():
 
 
 def paint_can():
-    im = new(base='#b8bcc0', seed=3074, spread=3)
-    fill(im, 0, 4, 16, 12, '#e8e2d4')
-    fill(im, 2, 6, 8, 10, '#c8a03a')
-    for x in range(9, 15):
-        dot(im, x, 7, '#4a4a52'); dot(im, x, 9, '#4a4a52')
-    for x in range(16):
-        dot(im, x, 0, '#8a8e92'); dot(im, x, 15, '#8a8e92'); dot(im, x, 13, '#b8a86a' if x % 3 == 0 else '#b8bcc0')
-    return im
+    # A tin of paint: the rims, the label around it with a square of its color; and a small one.
+    ink = {'g': '#b8bcc0', 'G': '#d2d6d9', 'd': '#8a8e92', 'c': '#e8e2d4', 'o': '#c8a03a'}
+    return fronts('paint_can', art("""
+        GGGd
+        cccc
+        cooc
+        cooc
+        gggd""", ink), art("GGd\ncoc\nggd", ink))
 
 
 def toolbox():
-    im = new(base='#b83a2a', seed=3075, spread=3)
-    for x in range(16):
-        dot(im, x, 5, '#8a2a1e')
-    fill(im, 7, 6, 9, 8, '#c4c8cc')
-    return im
+    # A red steel toolbox: its lid, the lid's edge, the catch in the middle; and its top and sides.
+    ink = {'r': '#b83a2a', 'R': '#cf5140', 'd': '#8a2a1e', 'g': '#c4c8cc', 'G': '#8a8e92'}
+    return fronts('toolbox', art("""
+        RRRRRRRRR
+        rrrrgrrrr
+        ddddGdddd
+        rrrrrrrrr""", ink), plain=art("""
+        RRRRRRRRR
+        rrrrrrrrr
+        ddddddddd
+        rrrrrrrrr
+        rrrrrrrrr
+        rrrrrrrrr""", ink), top=art("""
+        RRRRRRRRR
+        Rrrrrrrrr
+        Rrrrrrrrr
+        Rrrrrrrrr
+        Rrrrrrrrr
+        rrrrrrrrr""", ink))
 
 
 def jug():
-    im = new(base='#e8e6dc', seed=3076, spread=2)
-    fill(im, 3, 6, 13, 12, '#f4f2ea'); fill(im, 4, 7, 12, 9, '#3a6aa8')
-    return im
+    # Washer fluid in a white jug, a blue label around it.
+    return fronts('jug', art("""
+        wwws
+        wwws
+        BBBb
+        bbbb
+        wwws
+        ssss""", {'w': '#f0eee5', 's': '#d8d5ca', 'B': '#4a7ab8', 'b': '#3a6aa8'}))
 
 
 def tarp():
@@ -1181,12 +1278,15 @@ def heater():
 
 
 def heater_label():
-    im = new(base='#f0e8c8', seed=3079, spread=1)
-    fill(im, 0, 0, 16, 3, '#c8382a')
-    for y in (5, 7, 9, 11, 13):
-        for x in range(1, 15 if y != 13 else 8):
-            dot(im, x, y, '#4a4a52')
-    return im
+    return fronts('heater_label', art("""
+        RRRRRRRR
+        RRRRRRRR
+        cccccccc
+        ckkkkkkc
+        cccccccc
+        ckkkkkkc
+        cccccccc
+        ckkkcccc""", {'R': '#c8382a', 'c': '#f0e8c8', 'k': '#77756c'}))
 
 
 def copper():
@@ -1285,29 +1385,28 @@ def car_side(cell, truck=False):
 
 def wheel(truck=False):
     # A wheel seen from the side: the black tire, a silver hubcap with its slots (the sedan's) or Stan's plain chrome hub.
-    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-    for y in range(16):
-        for x in range(16):
-            r = math.hypot(x - 7.5, y - 7.5)
-            if r > 7.7:
-                continue
-            c = '#1a1a1c' if r > 6.4 else '#26262a'
-            if r <= 5.2:
-                a = math.atan2(y - 7.5, x - 7.5)
-                if truck:
-                    c = '#c8ccd0' if r > 2 else '#8a8e92'
-                    if abs(r - 3.6) < .5 and int((a + math.pi) * 8 / math.pi) % 2 == 0:
-                        c = '#3a3a3e'
-                else:
-                    c = '#a8acb0'
-                    if 1.8 < r < 4.6 and math.sin(a * 5) > .55:
-                        c = '#3a3c40'
-                    if r < 1.3:
-                        c = '#6a6e72'
-                    if 4.6 <= r:
-                        c = '#c8ccd0'
-            dot(im, x, y, c)
-    return im
+    if truck:
+        return fronts('truck_wheel', art("""
+            ...tttt...
+            .tttttttt.
+            .ttcccctt.
+            ttcCCCCctt
+            ttcCddCctt
+            ttcCddCctt
+            ttcCCCCctt
+            .ttcccctt.
+            .tttttttt.
+            ...tttt...""", {'t': '#1a1a1c', 'c': '#9ca0a4', 'C': '#c8ccd0', 'd': '#6a6e72'}))
+    return fronts('car_wheel', art("""
+        ..ttttt..
+        .ttttttt.
+        tttccCttt
+        ttcsssCtt
+        ttcsdsCtt
+        ttcsssctt
+        tttccCttt
+        .ttttttt.
+        ..ttttt..""", {'t': '#1a1a1c', 'c': '#b9bdc1', 's': '#4a4c50', 'd': '#7a7e82'}))
 
 
 def car_glass(truck=False):
@@ -1320,41 +1419,34 @@ def car_glass(truck=False):
 
 
 def headlight(lit, square=False):
+    # The sedan's lamps, long, with the amber of the indicator at their outer end; Stan's, nearly square.
+    ink = {'w': '#ffffff', 'l': '#fff6d4', 'y': '#f2dfa4', 'g': '#c8ccc8', 'h': '#e8ecea', 'd': '#a9aeaa', 'o': '#d8b880', 'O': '#eccf9a'}
+    long_on = art("llllllll\nlwwwwwwl\nyyyyyyyy", ink)
+    square_on = art("lllll\nlwwwl\nlwwwl\nlwwwl\nyyyyy", ink)
     if lit:
-        im = new(base='#fff6d4', seed=3112, spread=2)
-        for y in range(16):
-            for x in range(16):
-                if (x + y) % 4 == 0:
-                    dot(im, x, y, '#ffffff')
-        return im
-    im = new(base='#c8ccc8', seed=3113, spread=3)
-    for y in range(0, 16, 3):
-        for x in range(16):
-            dot(im, x, y, '#e8ecea')
-    if not square:
-        for x in range(8, 16):
-            for y in range(16):
-                dot(im, x, y, '#d8b880' if y % 3 else '#e8c890')
-    return im
+        return fronts('headlight_on', long_on, square_on)
+    if square:
+        return fronts('truck_light_off', art("hhhhh\nhhggd\nhgggd\ngggdd\nddddd", ink))
+    return fronts('headlight_off', art("hhhhhOOO\ngghggooo\ndddddooo", ink))
 
 
 def car_grille():
-    im = new(base='#1a1c1c', seed=3114, spread=2)
-    for y in range(1, 16, 3):
-        for x in range(16):
-            dot(im, x, y, '#4a4e4e')
-    fill(im, 6, 6, 10, 10, '#c8ccd0'); fill(im, 7, 7, 9, 9, '#27463a')
-    return im
+    return fronts('car_grille', art("""
+        kkkkcckkkk
+        bbbbccbbbb
+        kkkkkkkkkk""", {'k': '#1a1c1c', 'b': '#4a4e4e', 'c': '#c8ccd0'}))
 
 
 def truck_grille():
-    im = new(base='#c8ccd0', seed=3115, spread=3)
-    for y in range(2, 16, 4):
-        for x in range(1, 15):
-            dot(im, x, y, '#2a2a2e'); dot(im, x, y + 1, '#3a3a3e')
-    for y in range(16):
-        dot(im, 0, y, '#e8ecef'); dot(im, 15, y, '#8a8e92')
-    return im
+    # Chrome bars across the front of the pickup, the dark between them.
+    return fronts('truck_grille', art("""
+        CCCCCCCCCCCCCCCCCd
+        CkkkkkkkcckkkkkkkD
+        CccccccccccccccccD
+        CkkkkkkkcckkkkkkkD
+        CccccccccccccccccD
+        CkkkkkkkcckkkkkkkD
+        cddddddddddddddddD""", {'C': '#dfe3e6', 'c': '#c0c4c8', 'k': '#2a2a2e', 'd': '#9ca0a4', 'D': '#8a8e92'}), size=32)
 
 
 def bumper():
@@ -1365,24 +1457,16 @@ def bumper():
 
 
 def taillight():
-    im = new(base='#b8282a', seed=3117, spread=4)
-    for y in range(16):
-        for x in range(12, 16):
-            dot(im, x, y, '#d88a2a' if x < 14 else '#e8e6e0')
-    for x in range(16):
-        dot(im, x, 7, '#8a1a1c')
-    return im
+    # The sedan's: red, with the amber and the white at its outer end; the pickup's: a post of red with the white of the reversing light low in it.
+    ink = {'r': '#b8282a', 'R': '#d0403c', 'd': '#8a1a1c', 'o': '#d88a2a', 'w': '#e8e6e0'}
+    return fronts('taillight', art("RRRRRow\nrrrrrow\ndddddow\nrrrrrow", ink), plain=art("Rr\nrr\nrr\nrr\nww\ndd", ink))
 
 
 def plate():
-    # A license plate: white with a blue band, dark characters, the dealer's frame.
-    im = new(base='#ecece6', seed=3118, spread=1)
-    fill(im, 0, 0, 16, 3, '#2a4a8a')
-    for x in (2, 4, 5, 7, 9, 10, 12, 13):
-        for y in range(6, 11):
-            dot(im, x, y, '#1e2a4a')
-    frame(im, 0, 0, 16, 16, '#2a2a2a')
-    return im
+    # A license plate: white, its characters one dark line (they cannot be read at this size), with the state's blue band where there
+    # is room for it: the pickup's is only two and a half pixels tall.
+    ink = {'b': '#2a4a8a', 'w': '#ecece6', 'k': '#3a4460'}
+    return fronts('plate', art("bbbbbbb\nwwwwwww\nwkkkkkw\nwwwwwww", ink), art("wwwwwwww\nwkkkkkkw\nwwwwwwww", ink))
 
 
 def diamond():
@@ -1404,23 +1488,21 @@ def bedliner():
 
 
 def tailgate():
-    # The pickup's tailgate seen from behind: faded tan, the maker's stamped letters gone pale, the latch handle, a dent.
-    im = paint(TRUCK, 3121, chalk=True)
-    for x in range(16):
-        dot(im, x, 0, shade(TRUCK, 16)[:3]); dot(im, x, 15, shade(TRUCK, -26)[:3])
-    for x in range(2, 14):
-        if x % 3:
-            dot(im, x, 6, shade(TRUCK, 26)[:3])
-    fill(im, 6, 2, 10, 4, '#2a2a2a')
-    for x, y in ((11, 10), (12, 10), (12, 11)):
-        dot(im, x, y, shade(TRUCK, -20)[:3])
-    return im
+    # The pickup's tailgate seen from behind, all of it on one picture: faded tan, a pressed panel, the maker's letters gone pale, the latch's handle, a dent.
+    w, h = 29, 12
+    im = flat(w, h, TRUCK, 3121, 2); lit, dark = shade(TRUCK, 16)[:3], shade(TRUCK, -26)[:3]
+    put(im, [(x, 0) for x in range(w)], lit); put(im, [(x, h - 1) for x in range(w)], dark)
+    put(im, [(x, 3) for x in range(3, 26)] + [(3, y) for y in range(3, 9)], shade(TRUCK, -18)[:3])
+    put(im, [(x, 8) for x in range(4, 26)] + [(25, y) for y in range(4, 9)], shade(TRUCK, 12)[:3])
+    put(im, [(x, 6) for x in range(6, 23) if x % 4 != 1], shade(TRUCK, 26)[:3])
+    put(im, [(x, y) for x in range(12, 17) for y in (1, 2)], '#2a2a2a'); put(im, [(x, 1) for x in range(12, 17)], '#454545')
+    put(im, [(20, 9), (21, 9), (21, 10)], shade(TRUCK, -20)[:3])
+    return fronts('tailgate', im, size=32)
 
 
 def mirror_face():
-    im = new(base='#8a98a2', seed=3122, spread=3)
-    line(im, 2, 13, 12, 3, '#c8d4da')
-    return im
+    ink = {'m': '#8a98a2', 'l': '#c8d4da', 'd': '#73818b'}
+    return fronts('side_mirror', art("mml\nmlm\nlmm\nmmd", ink), art("mlmm\nlmmd", ink))
 
 
 def house_textures():
@@ -1431,8 +1513,8 @@ def house_textures():
         'black': solid('#1e1e20', 3006, 2), 'fridge_door': fridge_door(), 'fridge_seam': fridge_seam(), 'calendar': calendar(),
         'magnet_red': solid('#c83a32', 3007), 'magnet_yellow': solid('#e0b83a', 3008), 'magnet_green': solid('#4a8a4a', 3009),
         'hood': hood_front(), 'grille': grille(),
-        'card': corrugated(3030), 'card_kitchen': card_face(['KIT', 'CHEN'], 3036, y=6), 'card_books': card_face(['BOOKS'], 3037, y=9, gap=0),
-        'card_bath': card_face(['BATH'], 3038, y=9), 'card_side': card_face([], 3039), 'card_top': card_top(), 'card_cut': card_cut(),
+        'card': corrugated(3030), 'card_kitchen': marked(3036, 'KITCHEN', 4), 'card_books': marked(3037, 'BOOKS', 4),
+        'card_bath': marked(3038, 'BATH', 3), 'card_back': card_face(3040), 'card_side': card_side(), 'card_top': card_top(), 'card_cut': card_cut(),
         'card_in': card_inside(), 'poster': poster(), 'newsprint': newsprint(),
         'porcelain': porcelain(), 'toilet_seat': toilet_seat(), 'marble_top': marble_top(), 'marble': marble(), 'tub_in': tub_inside(),
         'towel': towel(), 'bath_mat': bath_mat(),
@@ -1509,9 +1591,9 @@ def chair():
     # Facing north as its sitter would: the footrests to the north, the big wheels behind, the push handles at the back.
     e = []
     for x in (1.5, 14):
-        e.append(element([x, 0, 4.5], [x + 0.5, 11, 15.5], {'east': 'w', 'west': 'w'}, uv={'east': [0, 0, 16, 16], 'west': [0, 0, 16, 16]}))
+        e.append(element([x, 0, 4.5], [x + 0.5, 11, 15.5], {'east': 'w', 'west': 'w'}, uv={'east': on('wheel', 11, 11), 'west': on('wheel', 11, 11)}))
     for x in (4, 11):
-        e.append(element([x, 0, 1], [x + 1, 3, 4], {'east': 'k', 'west': 'k'}, uv={'east': [0, 0, 16, 16], 'west': [0, 0, 16, 16]}))
+        e.append(element([x, 0, 1], [x + 1, 3, 4], {'east': 'k', 'west': 'k'}, uv={'east': on('caster', 3, 3), 'west': on('caster', 3, 3)}))
         e.append(element([x, 3, 2], [x + 1, 7, 3], {'all': 'c'}))
     for x in (2.5, 12.5):
         e.append(element([x, 6, 3], [x + 1, 7, 14], {'all': 'c'}))
@@ -1573,20 +1655,22 @@ def fitting_models():
     m['grab_rail_0'] = model([element([1, 6, 13], [15, 8, 14], {'all': 's'}), element([1, 5.5, 14], [3, 8.5, 16], {'all': 's'}), element([13, 5.5, 14], [15, 8.5, 16], {'all': 's'})],
                              {'s': 'steel'}, 'steel')
     m['runner_0'] = model([element([0, 0, 0], [16, 0.5, 16], {'up': 'r', 'down': 'r'})], {'r': 'runner'}, 'runner')
-    m['runner_1'] = model([element([1, 0, 10], [15, 5, 15], {'north': 'r', 'south': 'r', 'up': 'r', 'down': 'r', 'east': 'n', 'west': 'n'}, uv={'east': [0, 0, 16, 16], 'west': [0, 0, 16, 16]})],
+    m['runner_1'] = model([element([1, 0, 10], [15, 5, 15], {'north': 'r', 'south': 'r', 'up': 'r', 'down': 'r', 'east': 'n', 'west': 'n'}, uv={'east': on('runner_end', 5, 5), 'west': on('runner_end', 5, 5)})],
                           {'r': 'runner_roll', 'n': 'runner_end'}, 'runner_roll')
     # 0.4.817: the runner rolled and carried upright on a shoulder.
-    m['runner_carry'] = model([element([6, 1, 6], [10, 15, 10], {'north': 'r', 'south': 'r', 'east': 'r', 'west': 'r', 'up': 'n', 'down': 'n'})],
+    m['runner_carry'] = model([element([6, 1, 6], [10, 15, 10], {'north': 'r', 'south': 'r', 'east': 'r', 'west': 'r', 'up': 'n', 'down': 'n'}, uv={'up': on('runner_end', 4, 4), 'down': on('runner_end', 4, 4)})],
                               {'r': 'runner_roll', 'n': 'runner_end'}, 'runner_roll')
     # 0.4.817: the newel before Stan turned its finial, the prologue's post.
     m['newel_1'] = newel(False)
     # The chicken bucket: on the loft's floor (0), standing at the edge as the railing (1), on its side in the morning (2).
     for stage in range(2):
-        m[f'bucket_{stage}'] = model([element([4, 0, 4], [12, 9, 12], {'north': 'b', 'south': 'b', 'east': 'b', 'west': 'b', 'down': 'b', 'up': 'i'}, uv={'up': [0, 0, 16, 16]})],
+        m[f'bucket_{stage}'] = model([element([4, 0, 4], [12, 9, 12], {'north': 'b', 'south': 'b', 'east': 'b', 'west': 'b', 'down': 'b', 'up': 'i'}, uv={'up': on('bucket_in', 8, 8)})],
                                      {'b': 'bucket', 'i': 'bucket_in'}, 'bucket')
-    m['bucket_2'] = model([element([4, 0, 3.5], [12, 8, 12.5], {'north': 'i', 'south': 'b', 'east': 'b', 'west': 'b', 'up': 'b', 'down': 'b'}, rotation={'east': 90, 'west': 90})],
+    m['bucket_2'] = model([element([4, 0, 3.5], [12, 8, 12.5], {'north': 'i', 'south': 'b', 'east': 'b', 'west': 'b', 'up': 'b', 'down': 'b'}, uv={'north': on('bucket_in', 8, 8)},
+                                  rotation={'east': 90, 'west': 90})],
                           {'b': 'bucket', 'i': 'bucket_in'}, 'bucket')
-    m['cup_0'] = model([element([5, 0, 5], [11, 7, 11], {'all': 'c'}, uv={'north': [0, 0, 16, 16], 'south': [0, 0, 16, 16], 'east': [0, 0, 16, 16], 'west': [0, 0, 16, 16]}),
+    m['cup_0'] = model([element([5, 0, 5], [11, 7, 11], {'all': 'c'},
+                                uv={**{f: on('cup', 6, 7) for f in ('north', 'south', 'east', 'west')}, 'up': on('cup', 6, 6, 'lid'), 'down': on('cup', 6, 6, 'lid')}),
                         element([8.5, 1, 7.5], [9.5, 11, 8.5], {'all': 's'})], {'c': 'cup', 's': 'straw'}, 'cup')
     m['streak_0'] = model([element([1, 0, 1], [15, 0.25, 15], {'up': 't'}, uv={'up': [1, 1, 15, 15]})], {'t': 'streak_0'}, 'streak_0')
     m.update(house_models())
@@ -1611,12 +1695,21 @@ def piece(lo, hi, tex, uv=None, rot=None, glow=False, local=(), full=()):
     """A piece of a model: tex names a picture for 'all' and for any face by name (None leaves a face off); local faces take the uv of
     where they lie in their own cell, full faces the whole picture."""
     faces = {f: tex.get(f, tex.get('all')) for f in SIDES}
-    uv = dict(uv or {})
+    uv, drawn = dict(uv or {}), set(uv or {})
     off = [16 * math.floor((v + 1e-6) / 16) for v in lo]
     for f in local:
         uv.setdefault(f, lies(f, lo, hi, off))
     for f in full:
         uv.setdefault(f, FULL)
+    for f, name in faces.items():
+        if name in FRONTS:
+            w, h = size_of(lo, hi, f)
+            if uv.get(f) == MIRROR:
+                u = on(name, w, h); uv[f] = [u[2], u[1], u[0], u[3]]
+            elif uv.get(f) == FULL:
+                uv[f] = on(name, w, h)
+            elif f not in drawn:
+                uv[f] = anywhere(name, w, h)
     e = element(lo, hi, {f: n for f, n in faces.items() if n}, uv={f: v for f, v in uv.items() if faces.get(f)})
     if not e['faces']:
         return None
@@ -1788,8 +1881,8 @@ def kitchen_chair():
 
 # ---------------------------------------------------------------------------- moving boxes
 def carton(lo, hi, front, rot=None):
-    return piece(lo, hi, {'all': 'card_side', 'north': front, 'south': 'card', 'up': 'card_top', 'down': 'card'}, rot=rot,
-                 full=('north', 'south', 'east', 'west', 'up'))
+    return piece(lo, hi, {'all': 'card_side', 'north': front, 'south': 'card_back', 'up': 'card_top', 'down': 'card'}, rot=rot,
+                 uv={f: taped(*size_of(lo, hi, f)) for f in SIDES[:5]})
 
 
 def boxes(stage):
@@ -1804,10 +1897,10 @@ def boxes(stage):
              carton([2.5, 8.5, 3.5], [12.5, 15, 12], 'card_bath', rot=('y', -22.5, [7.5, 8.5, 7.75]))]
         return house_model(e, 'card')
     k = {'up': 'card_cut', 'down': 'card'}
-    e = [piece([2, 0, 2], [14, 9, 2.5], {**k, 'all': 'card_in', 'north': 'card_kitchen'}, full=('north',)),
-         piece([2, 0, 13.5], [14, 9, 14], {**k, 'all': 'card_in', 'south': 'card_side'}, full=('south',)),
-         piece([2, 0, 2.5], [2.5, 9, 13.5], {**k, 'all': 'card_in', 'west': 'card_side'}, full=('west',)),
-         piece([13.5, 0, 2.5], [14, 9, 13.5], {**k, 'all': 'card_in', 'east': 'card_side'}, full=('east',)),
+    e = [piece([2, 0, 2], [14, 9, 2.5], {**k, 'all': 'card_in', 'north': 'card_kitchen'}, uv={'north': taped(12, 9)}),
+         piece([2, 0, 13.5], [14, 9, 14], {**k, 'all': 'card_in', 'south': 'card_back'}, uv={'south': taped(12, 9)}),
+         piece([2, 0, 2.5], [2.5, 9, 13.5], {**k, 'all': 'card_in', 'west': 'card_side'}, uv={'west': taped(11, 9)}),
+         piece([13.5, 0, 2.5], [14, 9, 13.5], {**k, 'all': 'card_in', 'east': 'card_side'}, uv={'east': taped(11, 9)}),
          piece([2.5, 0, 2.5], [13.5, 0.5, 13.5], {'up': 'card_in'})]
     flap = {'all': 'card_cut', 'north': 'card', 'south': 'card_in', 'east': 'card', 'west': 'card_in'}
     e += [piece([2, 9, 2], [14, 14, 2.5], {**flap, 'north': 'card', 'south': 'card_in'}, rot=('x', -45, [8, 9, 2.5])),
@@ -2070,7 +2163,8 @@ def shelf():
           piece([2.5, 10.5, 8], [11, 14.5, 14], {'all': 'toolbox'}, full=('north',)), piece([5, 14.5, 10.5], [8.5, 15.5, 11.5], {'all': 'black'}),
           piece([3, 19, 8], [7, 25, 12], {'all': 'jug'}, full=('north',)), piece([4.5, 25, 9.5], [5.5, 26, 10.5], {'all': 'magnet_red'}),
           piece([8, 19, 7.5], [13.5, 21.5, 15], {'all': 'tarp'}), piece([8.5, 21.5, 8], [13, 23, 14.5], {'all': 'tarp'}),
-          piece([3, 27.5, 7.5], [9, 30, 14], {'all': 'card_side', 'north': 'card_books', 'up': 'card_top'}, full=('north', 'up'))]
+          piece([3, 27.5, 7.5], [9, 30, 14], {'all': 'card', 'north': 'card_back', 'south': 'card_back', 'up': 'card_top'},
+                uv={'north': taped(6, 2.5), 'south': taped(6, 2.5), 'up': taped(6, 6.5)})]
     return house_model(e, 'perforated')
 
 
@@ -2925,62 +3019,123 @@ def laminate_almond():
 
 
 def med_mirror():
-    # The medicine cabinet's door: a plain mirror with a polished edge, a slant of light across it, the chrome frame.
-    im = new(base='#8e9ca4', seed=4333, spread=2)
-    line(im, 3, 14, 13, 4, '#c4d0d6'); line(im, 4, 14, 14, 4, '#d8e2e6'); line(im, 9, 14, 14, 9, '#b0bec4')
-    frame(im, 0, 0, 16, 16, '#d2d6da'); frame(im, 1, 1, 15, 15, '#a8b2b8')
-    return im
+    # The medicine cabinet's door: a plain mirror in its chrome frame, a slant of light across it.
+    return fronts('med_mirror', art("""
+        CCCCCCCCCCC
+        CgggggglLLc
+        CggggglLLgc
+        CgggglLLggc
+        CggglLLgglc
+        CgglLLgglgc
+        CglLLgglggc
+        ClLLgglgggc
+        CLLgglggggc
+        CLgglgggggc
+        Cgglggggggc
+        Cgggggggggc
+        ccccccccccc""", {'C': '#dadee2', 'c': '#a8b2b8', 'g': '#8e9ca4', 'l': '#9dabb2', 'L': '#bccad1'}))
 
 
 def stripe_towel():
-    # His towel: a sage terry with two cream stripes, the loops in it, the woven band.
-    base = '#8a9a7e'
-    im = new(base=base, seed=4334, spread=4)
-    for y in (4, 5, 10):
-        for x in range(16):
-            dot(im, x, y, '#e2dcc8' if y != 5 else '#cfc8b2')
-    for x in range(0, 16, 2):
-        dot(im, x, 13, '#76866a')
-    return im
+    # His towel: a sage terry with a cream band and its loose end; where it lies over the rail it is plain.
+    ink = {'t': '#8a9a7e', 'T': '#95a589', 'w': '#e2dcc8', 'W': '#cfc8b2', 'd': '#76866a'}
+    return fronts('towel_stripe', art("""
+        TTTTTTTT
+        tttttttt
+        wwwwwwww
+        tttttttt
+        wwwwwwww
+        WWWWWWWW
+        tttttttt
+        tttttttt
+        dddddddd""", ink), art("""
+        TTTTTTTT
+        tttttttt
+        wwwwwwww
+        tttttttt
+        wwwwwwww
+        WWWWWWWW
+        dddddddd""", ink), plain=art("TTTTTTTT\nTTTTTTTT\ntttttttt", ink), size=32)
 
 
 def robe():
-    # His robe: a heathered charcoal terry, the shawl collar's edge lighter, the belt across.
-    base = '#55585c'
-    im = new(base=base, seed=4335, spread=5)
-    for y in range(16):
-        dot(im, 7, y, '#3e4044'); dot(im, 8, y, '#6c7074')
-    for x in range(16):
-        dot(im, x, 9, '#46484c'); dot(im, x, 10, '#64686c')
-    return im
+    # His robe: a heathered charcoal terry, the shawl collar lighter down to the belt, the folds under it; its back, and a sleeve with its cuff.
+    ink = {'b': '#55585c', 'c': '#6c7074', 'C': '#7a7e82', 'd': '#4a4d51', 'k': '#35373b', 'B': '#64686c', 'K': '#46484c'}
+    return fronts('robe', art("""
+        bCcckcccb
+        bbCckccbb
+        bbCckccbb
+        bbbCkcbbb
+        bbbCkcbbb
+        bbbCkcbbb
+        bbbbkbbbb
+        bbbbkbbbb
+        BBBBBBBBB
+        KKKKKKKKK
+        bbbbkbbbb
+        bdbbkbbdb
+        bdbbkbbdb
+        bdbbkbbdb
+        bdbbkbbdb
+        bdbbkbbdb
+        bdbbkbbdb
+        ddddddddd""", ink), back=art("""
+        bcccccccb
+        bbbbbbbbb
+        bbbbbbbbb
+        bbbbbbbbb
+        bbbbbbbbb
+        bbbbbbbbb
+        bbbbbbbbb
+        bbbbbbbbb
+        BBBBBBBBB
+        KKKKKKKKK
+        bbbbbbbbb
+        bdbbdbbdb
+        bdbbdbbdb
+        bdbbdbbdb
+        bdbbdbbdb
+        bdbbdbbdb
+        bdbbdbbdb
+        ddddddddd""", ink), plain=art("""
+        ccccccccc
+        bbbbbbbbb
+        bbbbbbbbb
+        bbbbbbbbb
+        bbbbbbbbb
+        bbbbbbbbb
+        bbbbbbbbb
+        bbbbbbbbb
+        bbbbbbbbb
+        bbbbbbbbb
+        KKKKKKKKK
+        BBBBBBBBB""", ink), size=32)
 
 
 def shower_curtain(kelly):
-    # The shower curtains. His (upstairs): plain vinyl in a muted gray-green with its hem and grommets. Hers: a cotton liner-backed
-    # curtain in the soft blue of her things, a small sprig printed on it.
+    # The shower curtains, a block wide and a block and a half long: drawn across, and pushed back to one end with its folds close together. His (upstairs):
+    # plain vinyl in a muted gray-green with its hem and grommets. Hers: cotton in the soft blue of her things, a small sprig printed on it.
     base = '#86a2bc' if kelly else VINYL
-    im = new(base=base, seed=4336 + kelly, spread=2); rnd = random.Random(4338 + kelly)
-    for x in range(16):
-        k = (-10 if x % 4 == 0 else 6 if x % 4 == 2 else 0)
-        for y in range(16):
-            dot(im, x, y, shade(im.getpixel((x, y)), k)[:3])
-        dot(im, x, 0, shade(base, 14)[:3]); dot(im, x, 1, shade(base, -6)[:3]); dot(im, x, 14, shade(base, 10)[:3]); dot(im, x, 15, shade(base, -12)[:3])
-    for x in (2, 6, 10, 14):
-        dot(im, x, 0, '#c8ccd0')
-    if kelly:
-        for x0, y0 in ((2, 4), (9, 7), (4, 10), (12, 2), (13, 11)):
-            dot(im, x0, y0, '#e8eef2'); dot(im, x0 + 1, y0 - 1, '#e8eef2'); dot(im, x0, y0 + 1, '#5e7a92')
-    return im
+    def hung(w, folds, sprigs=()):
+        im = flat(w, 24, base, 4336 + kelly, 1)
+        for y in range(24):
+            for x in range(w):
+                im.putpixel((x, y), shade(im.getpixel((x, y)), folds[x % len(folds)] + (8 if y == 0 else -6 if y == 1 else 8 if y == 22 else -12 if y == 23 else 0)))
+        for x, y in sprigs:
+            put(im, [(x, y), (x + 1, y - 1)], '#e4ebf0'); put(im, [(x, y + 1)], '#5e7a92')
+        return im
+    whole = put(hung(16, (-10, 0, 6, 0), ((2, 5), (10, 8), (5, 13), (13, 15), (1, 18), (9, 20)) if kelly else ()), [(x, 0) for x in (2, 6, 10, 14)], '#d4d8dc')
+    return fronts('curtain_kelly' if kelly else 'curtain_vinyl', whole, put(hung(4, (6, -8, 4, -14)), [(0, 0), (2, 0)], '#d4d8dc'), hung(3, (-14, 2, -8)), size=32)
 
 
 def molded_seat():
-    # The transfer bench's seat: molded white plastic, the drain holes in rows, a lip round it.
-    im = new(base='#f0eee8', seed=4339, spread=1)
-    frame(im, 0, 0, 16, 16, '#d6d2c8')
-    for y in range(3, 14, 3):
-        for x in range(3, 14, 3):
-            dot(im, x, y, '#8a8880')
-    return im
+    # The transfer bench's seat: molded white plastic, a lip around it, the drain holes in rows; its back, with a slot to hold it by; and its edges.
+    white, lip, hole = '#f0eee8', '#d6d2c8', '#8a8880'
+    def panel(w, h, holes):
+        im = flat(w, h, white, 4339, 1); put(im, [(x, y) for x in range(w) for y in range(h) if x in (0, w - 1) or y in (0, h - 1)], lip)
+        return put(im, holes, hole)
+    return fronts('bench_seat', panel(21, 10, [(x, y) for x in range(3, 18, 3) for y in (3, 6)]), panel(10, 6, [(x, 2) for x in range(3, 7)]),
+                  plain=flat(21, 2, shade(white, -6)[:3], 4340, 1), size=32)
 
 
 def aluminum():
@@ -3001,13 +3156,7 @@ def tp_roll():
 
 
 def tp_end():
-    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-    for y in range(16):
-        for x in range(16):
-            r = math.hypot(x - 7.5, y - 7.5)
-            if r <= 7.6:
-                im.putpixel((x, y), shade('#f4f2ee' if r > 3.2 else '#a8946e', -int(r) % 3 * 3))
-    return im
+    return fronts('tp_end', art("pppq\npbBp\npBbp\npppq\nqqqq", {'p': '#f4f2ee', 'q': '#e2dfd8', 'b': '#8d7a58', 'B': '#a8946e'}))
 
 
 def wastebasket(wire):
@@ -3050,11 +3199,12 @@ def toiletry(kind):
     the brushes, her hairbrush; his shaving mug (stoneware), the brush, the razor and the aftershave."""
     colors = {'lotion': '#7fa2a0', 'cup': '#d8e0e2', 'bristle': '#eef2f2', 'handle': '#c87a8a', 'handle_b': '#6a8aa8',
               'mug': '#8a7a6a', 'lather': '#f4f2ec', 'razor': '#3a3c40', 'aftershave': '#a87a3a', 'pump': '#f0eee8', 'hairbrush': '#5a4a3a'}
-    im = new(base=colors[kind], seed=4350 + len(kind), spread=2)
     if kind in ('lotion', 'aftershave'):
-        fill(im, 3, 6, 13, 11, '#f2efe6')
-        for x in range(4, 12, 2):
-            dot(im, x, 8, '#8a8680')
+        # The bottle, lit down one side, and its paper label.
+        ink = {'b': colors[kind], 'l': shade(colors[kind], 18)[:3], 'd': shade(colors[kind], -18)[:3], 'w': '#f2efe6', 'k': '#a8a49a'}
+        tall = kind == 'lotion'
+        return fronts('kit_' + kind, art('lbd\nwww\nwkw\nwww\nlbd\nlbd' if tall else 'lbd\nwww\nwkw\nwww\nlbd', ink), plain=art('\n'.join(['lbd'] * (6 if tall else 5)), ink))
+    im = new(base=colors[kind], seed=4350 + len(kind), spread=2)
     if kind == 'mug':
         for x in range(16):
             dot(im, x, 1, '#c8b49a'); dot(im, x, 2, '#6a5a4a')
@@ -3062,21 +3212,19 @@ def toiletry(kind):
 
 
 def clock_face():
-    # Mark's side: the clock radio's face. A dark smoked lens, the hour and minutes in glowing red segments (two forty-seven, the
-    # middle of the night), the colon between, a small dot for the alarm set.
-    im = new(base='#1c1a1c', seed=4360, spread=2)
-    seg = '#ff4a3a'
-    digits = {2: ['111', '001', '111', '100', '111'], 4: ['101', '101', '111', '001', '001'], 7: ['111', '001', '001', '001', '001']}
-    for d, x0 in ((2, 2), (4, 8), (7, 12)):
-        for y, row in enumerate(digits[d]):
-            for x, ch in enumerate(row):
-                if ch == '1':
-                    dot(im, x0 + x, 5 + y, seg)
-    dot(im, 6, 6, seg); dot(im, 6, 8, seg)
-    dot(im, 1, 11, '#ff8a6a')
-    for x in range(16):
-        dot(im, x, 0, '#3a383a'); dot(im, x, 15, '#0e0c0e')
-    return im
+    # Mark's side: the clock radio's face, a dark lens with its red numbers glowing, two forty-seven, the middle of the night, and a dot for the alarm. The numbers
+    # are as fine as a sign's letters, four dots to a pixel of the case.
+    return fronts('clock_face', art("""
+        kkkkkkkkkkkkkkkk
+        dddddddddddddddd
+        drrrddrdrdrrrddd
+        dddrdrrdrdddrddd
+        drrrdddrrrddrddd
+        drdddrddrdddrddd
+        drrrddddrdddrddd
+        dddddddddddddddd
+        dddddddddddddadd
+        oooooooooooooooo""", {'k': '#3a383a', 'd': '#1c1a1c', 'o': '#0e0c0e', 'r': '#ff4a3a', 'a': '#ff8a6a'}))
 
 
 def clock_case():
@@ -3088,29 +3236,12 @@ def clock_case():
 
 
 def water_glass():
-    im = new(base='#ccdadc', seed=4362, spread=2)
-    for y in range(6, 16):
-        for x in range(16):
-            dot(im, x, y, shade('#b4c8cc', (x % 5) - 2)[:3])
-    for y in range(16):
-        dot(im, 3, y, '#eef4f6')
-    for x in range(16):
-        dot(im, x, 6, '#e2eef0')
-    return im
+    return fronts('water_glass', art("Hg\nHg\nLw\nLw", {'H': '#eef4f6', 'g': '#ccdadc', 'L': '#d2e2e6', 'w': '#b0c6cc'}))
 
 
 def pill_bottle():
-    # Her pills: an amber vial with the pharmacy's white label round it (lines of print, no words) under a white cap.
-    im = new(base='#b8742a', seed=4363, spread=4)
-    fill(im, 0, 5, 16, 12, '#f2efe6')
-    for x in range(1, 15):
-        if x % 3:
-            dot(im, x, 7, '#6a6a70')
-        if x % 4:
-            dot(im, x, 9, '#8a8a90')
-    for x in range(16):
-        dot(im, x, 0, '#f6f4ee'); dot(im, x, 1, '#f6f4ee'); dot(im, x, 2, '#d8d6d0')
-    return im
+    # Her pills: an amber vial with the pharmacy's white label on it, under a white cap.
+    return fronts('pill_bottle', art("cC\nlw\nab", {'c': '#f6f4ee', 'C': '#dedcd4', 'l': '#c8843a', 'w': '#f2efe6', 'a': '#b8742a', 'b': '#a26424'}))
 
 
 def remote():
@@ -3144,18 +3275,17 @@ def braided_rug():
 
 
 def linen_curtain():
-    # The bedroom's curtains: plain unbleached linen, the pleats as soft light and shadow down it, the slub of the weave, a hem.
-    im = new(base=LINEN, seed=4365, spread=3); rnd = random.Random(4366)
-    for x in range(16):
-        k = int(9 * math.sin(x * math.pi / 4))
-        for y in range(16):
-            dot(im, x, y, shade(im.getpixel((x, y)), k)[:3])
-    for _ in range(10):
-        x, y = rnd.randrange(15), rnd.randrange(16)
-        dot(im, x, y, shade(LINEN, -12)[:3]); dot(im, x + 1, y, shade(LINEN, -8)[:3])
-    for x in range(16):
-        dot(im, x, 14, shade(LINEN, 8)[:3]); dot(im, x, 15, shade(LINEN, -14)[:3])
-    return im
+    # The bedroom's curtains: plain unbleached linen, the pleats as light and shadow down it. A panel drawn shut is ten wide, the lower block's with the hem at
+    # its foot and the upper's gathered under the rod; one pushed open is four wide and hangs down through both.
+    def cloth(w, h, pleats, hem=False, head=False):
+        im = flat(w, h, LINEN, 4365, 1)
+        for y in range(h):
+            for x in range(w):
+                k = pleats[x % len(pleats)] + (-8 if head and y == 0 else 0) + ({h - 3: -10, h - 1: -12}.get(y, 6 if y == h - 2 else 0) if hem else 0)
+                im.putpixel((x, y), shade(im.getpixel((x, y)), k))
+        return im
+    shut = (8, 3, -3, -14, -5)
+    return fronts('curtain_linen', cloth(10, 16, shut, hem=True), cloth(10, 14, shut, head=True), cloth(4, 30, (8, -12, 5, -9), hem=True, head=True), plain=cloth(2, 30, (-4, -14)), size=32)
 
 
 def wicker():
@@ -3259,8 +3389,11 @@ def kept_on(r):
 
 
 def pc(lo, hi, tex, uv=None, rot=None, glow=False):
-    """A piece whose every face takes the picture from where it lies (as the game would), kept on the picture."""
-    u = {f: kept_on(lies(f, lo, hi)) for f in SIDES}
+    """A piece whose every face takes the picture from where it lies (as the game would), kept on the picture.
+    0.4.846: a face longer than its picture (a sill twenty-two long) is given no place on it, so that the piece is cut where the cells meet and the wood
+    is not drawn out along it. The painted casings stay in one piece: their picture has a molded edge, which would come back in the middle of the board."""
+    name = {f: tex.get(f, tex.get('all')) for f in SIDES}
+    u = {f: kept_on(lies(f, lo, hi)) for f in SIDES if name[f] not in FRONTS and (name[f] == 'sash' or max(size_of(lo, hi, f)) <= 16)}
     u.update(uv or {})
     return piece(lo, hi, tex, uv=u, rot=rot, glow=glow)
 
@@ -3468,7 +3601,7 @@ def towel_bar_b(stage):
                             pc([4, 10.25, 12], [12, 10.75, 14.5], t)], 'towel_stripe')
     b, r = {'all': 'brass'}, {'all': 'robe'}
     return house_model([pc([7, 12, 14.5], [9, 13, 16], b), pc([7, 13, 14], [9, 14, 15], b),
-                        pc([3.5, -6, 11.5], [12.5, 12, 14.5], r, uv={'north': FULL, 'south': FULL}),
+                        pc([3.5, -6, 11.5], [12.5, 12, 14.5], r, uv={'north': FULL, 'south': on('robe', 9, 18, 'back')}),
                         pc([5.5, 11.5, 11], [10.5, 13.5, 14.5], r),
                         pc([2, -1, 12], [3.5, 11, 14], r), pc([12.5, -1, 12], [14, 11, 14], r),
                         pc([6, -3, 11], [7, 3, 11.5], r), pc([9, -2, 11], [10, 3, 11.5], r)], 'robe')
@@ -3540,7 +3673,7 @@ def nightstand_with(stage, kelly):
                  pc([3, 12.75, 3.5], [4.75, 15, 5.25], {'all': 'pill_bottle', 'up': 'kit_pump'}, uv={'north': FULL, 'south': FULL, 'east': FULL, 'west': FULL}),
                  pc([2.5, 12.75, 8], [4, 13.25, 12.5], {'all': 'remote'})]
         return house_model(e, 'pill_bottle')
-    e = e + [pc([2.25, 12.75, 3.25], [6.25, 15.25, 6], {'all': 'clock_case', 'north': 'clock_face'}, uv={'north': FULL}, glow=True)]
+    e = e + [pc([2.25, 12.75, 3.25], [6.25, 15.25, 6], {'all': 'clock_case', 'north': 'clock_face'}, uv={'north': FRONTS['clock_face'].uv('16x10', 16, 10, False)}, glow=True)]
     return house_model(e, 'clock_face')
 
 
@@ -4018,7 +4151,8 @@ def files():
                 variants[f'facing={facing},kind={kind},stage={stage}'] = v
     out['blockstates/people_fitting.json'] = {'variants': variants}
     for kind, drawn in CARRIED.items():
-        out[f'models/item/people_carried_{kind}.json'] = {'parent': NS + f'block/people/{drawn}', 'display': DISPLAY}
+        out[f'models/item/people_carried_{kind}.json'] = {'parent': NS + f'block/people/{drawn}',
+                                                          'display': {**DISPLAY, 'gui': in_slot(out[f'models/block/people/{drawn}.json']['elements'], DISPLAY['gui'], 12)}}
     out['models/item/people_carried.json'] = {'parent': NS + 'item/people_carried_case',
                                               'overrides': [{'predicate': {'custom_model_data': i + 1}, 'model': NS + f'item/people_carried_{kind}'} for i, kind in enumerate(CARRIED)]}
     out.update(review_files())

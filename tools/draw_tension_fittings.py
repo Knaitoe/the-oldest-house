@@ -15,6 +15,7 @@ import math
 import random
 from PIL import Image
 
+from redrawn import art
 from draw_tank_fittings import rgb, shade, new, fill, dot, frame, line, element
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -90,12 +91,26 @@ def wheel(turn):
 
 
 def cleat(fast):
-    # A horn cleat on its plate, seen from the front; made fast, figure-of-eight turns of rope across it.
+    """A horn cleat on its plate, seen from the front: the horn on its two feet; made fast, turns of rope wound over its middle with the horn's tips out at both sides and the
+    end hanging. 0.4.846: ten pixels by eight, as large as the plate, where its face takes it from; the horn had looked like a plus sign."""
     im = new(base='#8a8478', seed=3072, spread=2)
-    frame(im, 0, 0, 16, 16, '#4a463e')
-    fill(im, 2, 6, 14, 10, '#3c3e40'); fill(im, 6, 4, 10, 12, '#3c3e40')
-    if fast:
-        line(im, 2, 4, 13, 11, '#b09a6a'); line(im, 2, 11, 13, 4, '#b09a6a'); line(im, 3, 4, 14, 11, '#7e6a44'); line(im, 3, 11, 14, 4, '#7e6a44')
+    im.alpha_composite(art("""
+        rrrrrrrrrr
+        r.b....b.r
+        r..RlRl..r
+        rhhRlRlhhr
+        r.iRlRli.r
+        r..dRdR..r
+        r..R..i..r
+        rrrRrrrrrr""" if fast else """
+        rrrrrrrrrr
+        r.b....b.r
+        r........r
+        rhhhhhhhhr
+        r.iiiiii.r
+        r..issi..r
+        r..i..i..r
+        rrrrrrrrrr""", {'r': '#4a463e', 'b': '#6a655a', 'h': '#5c6064', 'i': '#3c3e40', 's': '#6e695f', 'R': '#98824f', 'l': '#c0aa78', 'd': '#6e5b38'}), (3, 4))
     return im
 
 
@@ -154,7 +169,7 @@ def fitting_models():
                                     element([1, 1, 10.5], [15, 15, 11], {'north': 'w', 'south': 'w'}, uv={'north': [0, 0, 16, 16], 'south': [16, 0, 0, 16]})],
                                    {'r': 'rope', 'i': 'iron', 'w': f'wheel_{turn}'}, 'iron')
     for stage in range(2):
-        m[f'cleat_{stage}'] = model([element([3, 4, 14], [13, 12, 16], {'all': 'i', 'north': 'c'}, uv={'north': [0, 0, 16, 16]})],
+        m[f'cleat_{stage}'] = model([element([3, 4, 14], [13, 12, 16], {'all': 'i', 'north': 'c'})],
                                     {'i': 'iron', 'c': f'cleat_{stage}'}, 'iron')
     m['weight_0'] = model([element([3, 0, 3], [13, 12, 13], {'all': 'w'}), element([7, 12, 7], [9, 16, 9], {'all': 'i'})], {'w': 'weight', 'i': 'iron'}, 'weight')
     m['release_bar_0'] = model([element([1, 5, 14], [15, 11, 16], {'all': 'i'}),

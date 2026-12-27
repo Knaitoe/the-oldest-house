@@ -117,7 +117,7 @@ public final class ClassicsRooms {
         box(l,b,-8,0,-10,-8,2,-10,Blocks.BOOKSHELF);
         furniture(l,b,8,0,-17,HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE,Direction.WEST);
         at(l,b,8,1,-17,Blocks.FLOWER_POT);
-        for(int z=-16;z<=-13;z++)for(int x=-3;x<=3;x++)at(l,b,x,0,z,(x==-3||x==3||z==-16||z==-13)?Blocks.BROWN_CARPET:Blocks.YELLOW_CARPET);
+        WovenRugBlock.lay(l,b,WovenRugBlock.Weave.NURSERY,-3,0,-16,3,-13);
         // Four low seams can be watched from the floor. Ordinary wallpaper remains around them.
         for(BlockPos panel:PANELS){BuildBlocks.set(l,b.offset(panel),ClassicsRegistry.WALLPAPER.get().defaultBlockState(),F);at(l,b,panel.getX(),2,panel.getZ(),ClassicsRegistry.WALLPAPER.get());}
         at(l,b,0,5,-18,Blocks.CHAIN);BuildBlocks.set(l,b.offset(0,4,-18),Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true),F);

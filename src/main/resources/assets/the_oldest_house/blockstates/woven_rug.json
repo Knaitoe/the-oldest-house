@@ -1,0 +1,2212 @@
+{
+  "variants": {
+    "east=false,north=false,south=false,weave=parlor,west=false": {
+      "model": "the_oldest_house:block/woven_rug/parlor_0"
+    },
+    "east=false,north=true,south=false,weave=parlor,west=false": {
+      "model": "the_oldest_house:block/woven_rug/parlor_1"
+    },
+    "east=true,north=false,south=false,weave=parlor,west=false": {
+      "model": "the_oldest_house:block/woven_rug/parlor_2"
+    },
+    "east=true,north=true,south=false,weave=parlor,west=false": {
+      "model": "the_oldest_house:block/woven_rug/parlor_3"
+    },
+    "east=false,north=false,south=true,weave=parlor,west=false": {
+      "model": "the_oldest_house:block/woven_rug/parlor_4"
+    },
+    "east=false,north=true,south=true,weave=parlor,west=false": {
+      "model": "the_oldest_house:block/woven_rug/parlor_5"
+    },
+    "east=true,north=false,south=true,weave=parlor,west=false": {
+      "model": "the_oldest_house:block/woven_rug/parlor_6"
+    },
+    "east=true,north=true,south=true,weave=parlor,west=false": {
+      "model": "the_oldest_house:block/woven_rug/parlor_7"
+    },
+    "east=false,north=false,south=false,weave=parlor,west=true": {
+      "model": "the_oldest_house:block/woven_rug/parlor_8"
+    },
+    "east=false,north=true,south=false,weave=parlor,west=true": {
+      "model": "the_oldest_house:block/woven_rug/parlor_9"
+    },
+    "east=true,north=false,south=false,weave=parlor,west=true": {
+      "model": "the_oldest_house:block/woven_rug/parlor_10"
+    },
+    "east=true,north=true,south=false,weave=parlor,west=true": {
+      "model": "the_oldest_house:block/woven_rug/parlor_11"
+    },
+    "east=false,north=false,south=true,weave=parlor,west=true": {
+      "model": "the_oldest_house:block/woven_rug/parlor_12"
+    },
+    "east=false,north=true,south=true,weave=parlor,west=true": {
+      "model": "the_oldest_house:block/woven_rug/parlor_13"
+    },
+    "east=true,north=false,south=true,weave=parlor,west=true": {
+      "model": "the_oldest_house:block/woven_rug/parlor_14"
+    },
+    "east=true,north=true,south=true,weave=parlor,west=true": {
+      "model": "the_oldest_house:block/woven_rug/parlor_15"
+    },
+    "east=false,north=false,south=false,weave=hotel_dining,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_dining_0"
+    },
+    "east=false,north=true,south=false,weave=hotel_dining,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_dining_1"
+    },
+    "east=true,north=false,south=false,weave=hotel_dining,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_dining_2"
+    },
+    "east=true,north=true,south=false,weave=hotel_dining,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_dining_3"
+    },
+    "east=false,north=false,south=true,weave=hotel_dining,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_dining_4"
+    },
+    "east=false,north=true,south=true,weave=hotel_dining,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_dining_5"
+    },
+    "east=true,north=false,south=true,weave=hotel_dining,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_dining_6"
+    },
+    "east=true,north=true,south=true,weave=hotel_dining,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_dining_7"
+    },
+    "east=false,north=false,south=false,weave=hotel_dining,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_dining_8"
+    },
+    "east=false,north=true,south=false,weave=hotel_dining,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_dining_9"
+    },
+    "east=true,north=false,south=false,weave=hotel_dining,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_dining_10"
+    },
+    "east=true,north=true,south=false,weave=hotel_dining,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_dining_11"
+    },
+    "east=false,north=false,south=true,weave=hotel_dining,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_dining_12"
+    },
+    "east=false,north=true,south=true,weave=hotel_dining,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_dining_13"
+    },
+    "east=true,north=false,south=true,weave=hotel_dining,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_dining_14"
+    },
+    "east=true,north=true,south=true,weave=hotel_dining,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_dining_15"
+    },
+    "east=false,north=false,south=false,weave=hotel_music,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_music_0"
+    },
+    "east=false,north=true,south=false,weave=hotel_music,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_music_1"
+    },
+    "east=true,north=false,south=false,weave=hotel_music,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_music_2"
+    },
+    "east=true,north=true,south=false,weave=hotel_music,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_music_3"
+    },
+    "east=false,north=false,south=true,weave=hotel_music,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_music_4"
+    },
+    "east=false,north=true,south=true,weave=hotel_music,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_music_5"
+    },
+    "east=true,north=false,south=true,weave=hotel_music,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_music_6"
+    },
+    "east=true,north=true,south=true,weave=hotel_music,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_music_7"
+    },
+    "east=false,north=false,south=false,weave=hotel_music,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_music_8"
+    },
+    "east=false,north=true,south=false,weave=hotel_music,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_music_9"
+    },
+    "east=true,north=false,south=false,weave=hotel_music,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_music_10"
+    },
+    "east=true,north=true,south=false,weave=hotel_music,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_music_11"
+    },
+    "east=false,north=false,south=true,weave=hotel_music,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_music_12"
+    },
+    "east=false,north=true,south=true,weave=hotel_music,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_music_13"
+    },
+    "east=true,north=false,south=true,weave=hotel_music,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_music_14"
+    },
+    "east=true,north=true,south=true,weave=hotel_music,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_music_15"
+    },
+    "east=false,north=false,south=false,weave=hotel_red,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_red_0"
+    },
+    "east=false,north=true,south=false,weave=hotel_red,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_red_1"
+    },
+    "east=true,north=false,south=false,weave=hotel_red,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_red_2"
+    },
+    "east=true,north=true,south=false,weave=hotel_red,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_red_3"
+    },
+    "east=false,north=false,south=true,weave=hotel_red,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_red_4"
+    },
+    "east=false,north=true,south=true,weave=hotel_red,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_red_5"
+    },
+    "east=true,north=false,south=true,weave=hotel_red,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_red_6"
+    },
+    "east=true,north=true,south=true,weave=hotel_red,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_red_7"
+    },
+    "east=false,north=false,south=false,weave=hotel_red,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_red_8"
+    },
+    "east=false,north=true,south=false,weave=hotel_red,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_red_9"
+    },
+    "east=true,north=false,south=false,weave=hotel_red,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_red_10"
+    },
+    "east=true,north=true,south=false,weave=hotel_red,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_red_11"
+    },
+    "east=false,north=false,south=true,weave=hotel_red,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_red_12"
+    },
+    "east=false,north=true,south=true,weave=hotel_red,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_red_13"
+    },
+    "east=true,north=false,south=true,weave=hotel_red,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_red_14"
+    },
+    "east=true,north=true,south=true,weave=hotel_red,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_red_15"
+    },
+    "east=false,north=false,south=false,weave=hotel_blue,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_blue_0"
+    },
+    "east=false,north=true,south=false,weave=hotel_blue,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_blue_1"
+    },
+    "east=true,north=false,south=false,weave=hotel_blue,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_blue_2"
+    },
+    "east=true,north=true,south=false,weave=hotel_blue,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_blue_3"
+    },
+    "east=false,north=false,south=true,weave=hotel_blue,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_blue_4"
+    },
+    "east=false,north=true,south=true,weave=hotel_blue,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_blue_5"
+    },
+    "east=true,north=false,south=true,weave=hotel_blue,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_blue_6"
+    },
+    "east=true,north=true,south=true,weave=hotel_blue,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_blue_7"
+    },
+    "east=false,north=false,south=false,weave=hotel_blue,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_blue_8"
+    },
+    "east=false,north=true,south=false,weave=hotel_blue,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_blue_9"
+    },
+    "east=true,north=false,south=false,weave=hotel_blue,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_blue_10"
+    },
+    "east=true,north=true,south=false,weave=hotel_blue,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_blue_11"
+    },
+    "east=false,north=false,south=true,weave=hotel_blue,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_blue_12"
+    },
+    "east=false,north=true,south=true,weave=hotel_blue,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_blue_13"
+    },
+    "east=true,north=false,south=true,weave=hotel_blue,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_blue_14"
+    },
+    "east=true,north=true,south=true,weave=hotel_blue,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_blue_15"
+    },
+    "east=false,north=false,south=false,weave=hotel_bath,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_bath_0"
+    },
+    "east=false,north=true,south=false,weave=hotel_bath,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_bath_1"
+    },
+    "east=true,north=false,south=false,weave=hotel_bath,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_bath_2"
+    },
+    "east=true,north=true,south=false,weave=hotel_bath,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_bath_3"
+    },
+    "east=false,north=false,south=true,weave=hotel_bath,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_bath_4"
+    },
+    "east=false,north=true,south=true,weave=hotel_bath,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_bath_5"
+    },
+    "east=true,north=false,south=true,weave=hotel_bath,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_bath_6"
+    },
+    "east=true,north=true,south=true,weave=hotel_bath,west=false": {
+      "model": "the_oldest_house:block/woven_rug/hotel_bath_7"
+    },
+    "east=false,north=false,south=false,weave=hotel_bath,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_bath_8"
+    },
+    "east=false,north=true,south=false,weave=hotel_bath,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_bath_9"
+    },
+    "east=true,north=false,south=false,weave=hotel_bath,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_bath_10"
+    },
+    "east=true,north=true,south=false,weave=hotel_bath,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_bath_11"
+    },
+    "east=false,north=false,south=true,weave=hotel_bath,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_bath_12"
+    },
+    "east=false,north=true,south=true,weave=hotel_bath,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_bath_13"
+    },
+    "east=true,north=false,south=true,weave=hotel_bath,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_bath_14"
+    },
+    "east=true,north=true,south=true,weave=hotel_bath,west=true": {
+      "model": "the_oldest_house:block/woven_rug/hotel_bath_15"
+    },
+    "east=false,north=false,south=false,weave=corner,west=false": {
+      "model": "the_oldest_house:block/woven_rug/corner_0"
+    },
+    "east=false,north=true,south=false,weave=corner,west=false": {
+      "model": "the_oldest_house:block/woven_rug/corner_1"
+    },
+    "east=true,north=false,south=false,weave=corner,west=false": {
+      "model": "the_oldest_house:block/woven_rug/corner_2"
+    },
+    "east=true,north=true,south=false,weave=corner,west=false": {
+      "model": "the_oldest_house:block/woven_rug/corner_3"
+    },
+    "east=false,north=false,south=true,weave=corner,west=false": {
+      "model": "the_oldest_house:block/woven_rug/corner_4"
+    },
+    "east=false,north=true,south=true,weave=corner,west=false": {
+      "model": "the_oldest_house:block/woven_rug/corner_5"
+    },
+    "east=true,north=false,south=true,weave=corner,west=false": {
+      "model": "the_oldest_house:block/woven_rug/corner_6"
+    },
+    "east=true,north=true,south=true,weave=corner,west=false": {
+      "model": "the_oldest_house:block/woven_rug/corner_7"
+    },
+    "east=false,north=false,south=false,weave=corner,west=true": {
+      "model": "the_oldest_house:block/woven_rug/corner_8"
+    },
+    "east=false,north=true,south=false,weave=corner,west=true": {
+      "model": "the_oldest_house:block/woven_rug/corner_9"
+    },
+    "east=true,north=false,south=false,weave=corner,west=true": {
+      "model": "the_oldest_house:block/woven_rug/corner_10"
+    },
+    "east=true,north=true,south=false,weave=corner,west=true": {
+      "model": "the_oldest_house:block/woven_rug/corner_11"
+    },
+    "east=false,north=false,south=true,weave=corner,west=true": {
+      "model": "the_oldest_house:block/woven_rug/corner_12"
+    },
+    "east=false,north=true,south=true,weave=corner,west=true": {
+      "model": "the_oldest_house:block/woven_rug/corner_13"
+    },
+    "east=true,north=false,south=true,weave=corner,west=true": {
+      "model": "the_oldest_house:block/woven_rug/corner_14"
+    },
+    "east=true,north=true,south=true,weave=corner,west=true": {
+      "model": "the_oldest_house:block/woven_rug/corner_15"
+    },
+    "east=false,north=false,south=false,weave=den,west=false": {
+      "model": "the_oldest_house:block/woven_rug/den_0"
+    },
+    "east=false,north=true,south=false,weave=den,west=false": {
+      "model": "the_oldest_house:block/woven_rug/den_1"
+    },
+    "east=true,north=false,south=false,weave=den,west=false": {
+      "model": "the_oldest_house:block/woven_rug/den_2"
+    },
+    "east=true,north=true,south=false,weave=den,west=false": {
+      "model": "the_oldest_house:block/woven_rug/den_3"
+    },
+    "east=false,north=false,south=true,weave=den,west=false": {
+      "model": "the_oldest_house:block/woven_rug/den_4"
+    },
+    "east=false,north=true,south=true,weave=den,west=false": {
+      "model": "the_oldest_house:block/woven_rug/den_5"
+    },
+    "east=true,north=false,south=true,weave=den,west=false": {
+      "model": "the_oldest_house:block/woven_rug/den_6"
+    },
+    "east=true,north=true,south=true,weave=den,west=false": {
+      "model": "the_oldest_house:block/woven_rug/den_7"
+    },
+    "east=false,north=false,south=false,weave=den,west=true": {
+      "model": "the_oldest_house:block/woven_rug/den_8"
+    },
+    "east=false,north=true,south=false,weave=den,west=true": {
+      "model": "the_oldest_house:block/woven_rug/den_9"
+    },
+    "east=true,north=false,south=false,weave=den,west=true": {
+      "model": "the_oldest_house:block/woven_rug/den_10"
+    },
+    "east=true,north=true,south=false,weave=den,west=true": {
+      "model": "the_oldest_house:block/woven_rug/den_11"
+    },
+    "east=false,north=false,south=true,weave=den,west=true": {
+      "model": "the_oldest_house:block/woven_rug/den_12"
+    },
+    "east=false,north=true,south=true,weave=den,west=true": {
+      "model": "the_oldest_house:block/woven_rug/den_13"
+    },
+    "east=true,north=false,south=true,weave=den,west=true": {
+      "model": "the_oldest_house:block/woven_rug/den_14"
+    },
+    "east=true,north=true,south=true,weave=den,west=true": {
+      "model": "the_oldest_house:block/woven_rug/den_15"
+    },
+    "east=false,north=false,south=false,weave=sleep_bath,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_bath_0"
+    },
+    "east=false,north=true,south=false,weave=sleep_bath,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_bath_1"
+    },
+    "east=true,north=false,south=false,weave=sleep_bath,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_bath_2"
+    },
+    "east=true,north=true,south=false,weave=sleep_bath,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_bath_3"
+    },
+    "east=false,north=false,south=true,weave=sleep_bath,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_bath_4"
+    },
+    "east=false,north=true,south=true,weave=sleep_bath,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_bath_5"
+    },
+    "east=true,north=false,south=true,weave=sleep_bath,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_bath_6"
+    },
+    "east=true,north=true,south=true,weave=sleep_bath,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_bath_7"
+    },
+    "east=false,north=false,south=false,weave=sleep_bath,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_bath_8"
+    },
+    "east=false,north=true,south=false,weave=sleep_bath,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_bath_9"
+    },
+    "east=true,north=false,south=false,weave=sleep_bath,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_bath_10"
+    },
+    "east=true,north=true,south=false,weave=sleep_bath,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_bath_11"
+    },
+    "east=false,north=false,south=true,weave=sleep_bath,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_bath_12"
+    },
+    "east=false,north=true,south=true,weave=sleep_bath,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_bath_13"
+    },
+    "east=true,north=false,south=true,weave=sleep_bath,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_bath_14"
+    },
+    "east=true,north=true,south=true,weave=sleep_bath,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_bath_15"
+    },
+    "east=false,north=false,south=false,weave=sleep_stars,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_stars_0"
+    },
+    "east=false,north=true,south=false,weave=sleep_stars,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_stars_1"
+    },
+    "east=true,north=false,south=false,weave=sleep_stars,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_stars_2"
+    },
+    "east=true,north=true,south=false,weave=sleep_stars,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_stars_3"
+    },
+    "east=false,north=false,south=true,weave=sleep_stars,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_stars_4"
+    },
+    "east=false,north=true,south=true,weave=sleep_stars,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_stars_5"
+    },
+    "east=true,north=false,south=true,weave=sleep_stars,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_stars_6"
+    },
+    "east=true,north=true,south=true,weave=sleep_stars,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_stars_7"
+    },
+    "east=false,north=false,south=false,weave=sleep_stars,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_stars_8"
+    },
+    "east=false,north=true,south=false,weave=sleep_stars,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_stars_9"
+    },
+    "east=true,north=false,south=false,weave=sleep_stars,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_stars_10"
+    },
+    "east=true,north=true,south=false,weave=sleep_stars,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_stars_11"
+    },
+    "east=false,north=false,south=true,weave=sleep_stars,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_stars_12"
+    },
+    "east=false,north=true,south=true,weave=sleep_stars,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_stars_13"
+    },
+    "east=true,north=false,south=true,weave=sleep_stars,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_stars_14"
+    },
+    "east=true,north=true,south=true,weave=sleep_stars,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_stars_15"
+    },
+    "east=false,north=false,south=false,weave=sleep_roses,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_roses_0"
+    },
+    "east=false,north=true,south=false,weave=sleep_roses,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_roses_1"
+    },
+    "east=true,north=false,south=false,weave=sleep_roses,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_roses_2"
+    },
+    "east=true,north=true,south=false,weave=sleep_roses,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_roses_3"
+    },
+    "east=false,north=false,south=true,weave=sleep_roses,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_roses_4"
+    },
+    "east=false,north=true,south=true,weave=sleep_roses,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_roses_5"
+    },
+    "east=true,north=false,south=true,weave=sleep_roses,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_roses_6"
+    },
+    "east=true,north=true,south=true,weave=sleep_roses,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_roses_7"
+    },
+    "east=false,north=false,south=false,weave=sleep_roses,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_roses_8"
+    },
+    "east=false,north=true,south=false,weave=sleep_roses,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_roses_9"
+    },
+    "east=true,north=false,south=false,weave=sleep_roses,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_roses_10"
+    },
+    "east=true,north=true,south=false,weave=sleep_roses,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_roses_11"
+    },
+    "east=false,north=false,south=true,weave=sleep_roses,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_roses_12"
+    },
+    "east=false,north=true,south=true,weave=sleep_roses,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_roses_13"
+    },
+    "east=true,north=false,south=true,weave=sleep_roses,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_roses_14"
+    },
+    "east=true,north=true,south=true,weave=sleep_roses,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_roses_15"
+    },
+    "east=false,north=false,south=false,weave=sleep_hall,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_hall_0"
+    },
+    "east=false,north=true,south=false,weave=sleep_hall,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_hall_1"
+    },
+    "east=true,north=false,south=false,weave=sleep_hall,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_hall_2"
+    },
+    "east=true,north=true,south=false,weave=sleep_hall,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_hall_3"
+    },
+    "east=false,north=false,south=true,weave=sleep_hall,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_hall_4"
+    },
+    "east=false,north=true,south=true,weave=sleep_hall,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_hall_5"
+    },
+    "east=true,north=false,south=true,weave=sleep_hall,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_hall_6"
+    },
+    "east=true,north=true,south=true,weave=sleep_hall,west=false": {
+      "model": "the_oldest_house:block/woven_rug/sleep_hall_7"
+    },
+    "east=false,north=false,south=false,weave=sleep_hall,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_hall_8"
+    },
+    "east=false,north=true,south=false,weave=sleep_hall,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_hall_9"
+    },
+    "east=true,north=false,south=false,weave=sleep_hall,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_hall_10"
+    },
+    "east=true,north=true,south=false,weave=sleep_hall,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_hall_11"
+    },
+    "east=false,north=false,south=true,weave=sleep_hall,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_hall_12"
+    },
+    "east=false,north=true,south=true,weave=sleep_hall,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_hall_13"
+    },
+    "east=true,north=false,south=true,weave=sleep_hall,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_hall_14"
+    },
+    "east=true,north=true,south=true,weave=sleep_hall,west=true": {
+      "model": "the_oldest_house:block/woven_rug/sleep_hall_15"
+    },
+    "east=false,north=false,south=false,weave=clap,west=false": {
+      "model": "the_oldest_house:block/woven_rug/clap_0"
+    },
+    "east=false,north=true,south=false,weave=clap,west=false": {
+      "model": "the_oldest_house:block/woven_rug/clap_1"
+    },
+    "east=true,north=false,south=false,weave=clap,west=false": {
+      "model": "the_oldest_house:block/woven_rug/clap_2"
+    },
+    "east=true,north=true,south=false,weave=clap,west=false": {
+      "model": "the_oldest_house:block/woven_rug/clap_3"
+    },
+    "east=false,north=false,south=true,weave=clap,west=false": {
+      "model": "the_oldest_house:block/woven_rug/clap_4"
+    },
+    "east=false,north=true,south=true,weave=clap,west=false": {
+      "model": "the_oldest_house:block/woven_rug/clap_5"
+    },
+    "east=true,north=false,south=true,weave=clap,west=false": {
+      "model": "the_oldest_house:block/woven_rug/clap_6"
+    },
+    "east=true,north=true,south=true,weave=clap,west=false": {
+      "model": "the_oldest_house:block/woven_rug/clap_7"
+    },
+    "east=false,north=false,south=false,weave=clap,west=true": {
+      "model": "the_oldest_house:block/woven_rug/clap_8"
+    },
+    "east=false,north=true,south=false,weave=clap,west=true": {
+      "model": "the_oldest_house:block/woven_rug/clap_9"
+    },
+    "east=true,north=false,south=false,weave=clap,west=true": {
+      "model": "the_oldest_house:block/woven_rug/clap_10"
+    },
+    "east=true,north=true,south=false,weave=clap,west=true": {
+      "model": "the_oldest_house:block/woven_rug/clap_11"
+    },
+    "east=false,north=false,south=true,weave=clap,west=true": {
+      "model": "the_oldest_house:block/woven_rug/clap_12"
+    },
+    "east=false,north=true,south=true,weave=clap,west=true": {
+      "model": "the_oldest_house:block/woven_rug/clap_13"
+    },
+    "east=true,north=false,south=true,weave=clap,west=true": {
+      "model": "the_oldest_house:block/woven_rug/clap_14"
+    },
+    "east=true,north=true,south=true,weave=clap,west=true": {
+      "model": "the_oldest_house:block/woven_rug/clap_15"
+    },
+    "east=false,north=false,south=false,weave=cabin,west=false": {
+      "model": "the_oldest_house:block/woven_rug/cabin_0"
+    },
+    "east=false,north=true,south=false,weave=cabin,west=false": {
+      "model": "the_oldest_house:block/woven_rug/cabin_1"
+    },
+    "east=true,north=false,south=false,weave=cabin,west=false": {
+      "model": "the_oldest_house:block/woven_rug/cabin_2"
+    },
+    "east=true,north=true,south=false,weave=cabin,west=false": {
+      "model": "the_oldest_house:block/woven_rug/cabin_3"
+    },
+    "east=false,north=false,south=true,weave=cabin,west=false": {
+      "model": "the_oldest_house:block/woven_rug/cabin_4"
+    },
+    "east=false,north=true,south=true,weave=cabin,west=false": {
+      "model": "the_oldest_house:block/woven_rug/cabin_5"
+    },
+    "east=true,north=false,south=true,weave=cabin,west=false": {
+      "model": "the_oldest_house:block/woven_rug/cabin_6"
+    },
+    "east=true,north=true,south=true,weave=cabin,west=false": {
+      "model": "the_oldest_house:block/woven_rug/cabin_7"
+    },
+    "east=false,north=false,south=false,weave=cabin,west=true": {
+      "model": "the_oldest_house:block/woven_rug/cabin_8"
+    },
+    "east=false,north=true,south=false,weave=cabin,west=true": {
+      "model": "the_oldest_house:block/woven_rug/cabin_9"
+    },
+    "east=true,north=false,south=false,weave=cabin,west=true": {
+      "model": "the_oldest_house:block/woven_rug/cabin_10"
+    },
+    "east=true,north=true,south=false,weave=cabin,west=true": {
+      "model": "the_oldest_house:block/woven_rug/cabin_11"
+    },
+    "east=false,north=false,south=true,weave=cabin,west=true": {
+      "model": "the_oldest_house:block/woven_rug/cabin_12"
+    },
+    "east=false,north=true,south=true,weave=cabin,west=true": {
+      "model": "the_oldest_house:block/woven_rug/cabin_13"
+    },
+    "east=true,north=false,south=true,weave=cabin,west=true": {
+      "model": "the_oldest_house:block/woven_rug/cabin_14"
+    },
+    "east=true,north=true,south=true,weave=cabin,west=true": {
+      "model": "the_oldest_house:block/woven_rug/cabin_15"
+    },
+    "east=false,north=false,south=false,weave=nursery,west=false": {
+      "model": "the_oldest_house:block/woven_rug/nursery_0"
+    },
+    "east=false,north=true,south=false,weave=nursery,west=false": {
+      "model": "the_oldest_house:block/woven_rug/nursery_1"
+    },
+    "east=true,north=false,south=false,weave=nursery,west=false": {
+      "model": "the_oldest_house:block/woven_rug/nursery_2"
+    },
+    "east=true,north=true,south=false,weave=nursery,west=false": {
+      "model": "the_oldest_house:block/woven_rug/nursery_3"
+    },
+    "east=false,north=false,south=true,weave=nursery,west=false": {
+      "model": "the_oldest_house:block/woven_rug/nursery_4"
+    },
+    "east=false,north=true,south=true,weave=nursery,west=false": {
+      "model": "the_oldest_house:block/woven_rug/nursery_5"
+    },
+    "east=true,north=false,south=true,weave=nursery,west=false": {
+      "model": "the_oldest_house:block/woven_rug/nursery_6"
+    },
+    "east=true,north=true,south=true,weave=nursery,west=false": {
+      "model": "the_oldest_house:block/woven_rug/nursery_7"
+    },
+    "east=false,north=false,south=false,weave=nursery,west=true": {
+      "model": "the_oldest_house:block/woven_rug/nursery_8"
+    },
+    "east=false,north=true,south=false,weave=nursery,west=true": {
+      "model": "the_oldest_house:block/woven_rug/nursery_9"
+    },
+    "east=true,north=false,south=false,weave=nursery,west=true": {
+      "model": "the_oldest_house:block/woven_rug/nursery_10"
+    },
+    "east=true,north=true,south=false,weave=nursery,west=true": {
+      "model": "the_oldest_house:block/woven_rug/nursery_11"
+    },
+    "east=false,north=false,south=true,weave=nursery,west=true": {
+      "model": "the_oldest_house:block/woven_rug/nursery_12"
+    },
+    "east=false,north=true,south=true,weave=nursery,west=true": {
+      "model": "the_oldest_house:block/woven_rug/nursery_13"
+    },
+    "east=true,north=false,south=true,weave=nursery,west=true": {
+      "model": "the_oldest_house:block/woven_rug/nursery_14"
+    },
+    "east=true,north=true,south=true,weave=nursery,west=true": {
+      "model": "the_oldest_house:block/woven_rug/nursery_15"
+    },
+    "east=false,north=false,south=false,weave=ward,west=false": {
+      "model": "the_oldest_house:block/woven_rug/ward_0"
+    },
+    "east=false,north=true,south=false,weave=ward,west=false": {
+      "model": "the_oldest_house:block/woven_rug/ward_1"
+    },
+    "east=true,north=false,south=false,weave=ward,west=false": {
+      "model": "the_oldest_house:block/woven_rug/ward_2"
+    },
+    "east=true,north=true,south=false,weave=ward,west=false": {
+      "model": "the_oldest_house:block/woven_rug/ward_3"
+    },
+    "east=false,north=false,south=true,weave=ward,west=false": {
+      "model": "the_oldest_house:block/woven_rug/ward_4"
+    },
+    "east=false,north=true,south=true,weave=ward,west=false": {
+      "model": "the_oldest_house:block/woven_rug/ward_5"
+    },
+    "east=true,north=false,south=true,weave=ward,west=false": {
+      "model": "the_oldest_house:block/woven_rug/ward_6"
+    },
+    "east=true,north=true,south=true,weave=ward,west=false": {
+      "model": "the_oldest_house:block/woven_rug/ward_7"
+    },
+    "east=false,north=false,south=false,weave=ward,west=true": {
+      "model": "the_oldest_house:block/woven_rug/ward_8"
+    },
+    "east=false,north=true,south=false,weave=ward,west=true": {
+      "model": "the_oldest_house:block/woven_rug/ward_9"
+    },
+    "east=true,north=false,south=false,weave=ward,west=true": {
+      "model": "the_oldest_house:block/woven_rug/ward_10"
+    },
+    "east=true,north=true,south=false,weave=ward,west=true": {
+      "model": "the_oldest_house:block/woven_rug/ward_11"
+    },
+    "east=false,north=false,south=true,weave=ward,west=true": {
+      "model": "the_oldest_house:block/woven_rug/ward_12"
+    },
+    "east=false,north=true,south=true,weave=ward,west=true": {
+      "model": "the_oldest_house:block/woven_rug/ward_13"
+    },
+    "east=true,north=false,south=true,weave=ward,west=true": {
+      "model": "the_oldest_house:block/woven_rug/ward_14"
+    },
+    "east=true,north=true,south=true,weave=ward,west=true": {
+      "model": "the_oldest_house:block/woven_rug/ward_15"
+    },
+    "east=false,north=false,south=false,weave=corridor,west=false": {
+      "model": "the_oldest_house:block/woven_rug/corridor_0"
+    },
+    "east=false,north=true,south=false,weave=corridor,west=false": {
+      "model": "the_oldest_house:block/woven_rug/corridor_1"
+    },
+    "east=true,north=false,south=false,weave=corridor,west=false": {
+      "model": "the_oldest_house:block/woven_rug/corridor_2"
+    },
+    "east=true,north=true,south=false,weave=corridor,west=false": {
+      "model": "the_oldest_house:block/woven_rug/corridor_3"
+    },
+    "east=false,north=false,south=true,weave=corridor,west=false": {
+      "model": "the_oldest_house:block/woven_rug/corridor_4"
+    },
+    "east=false,north=true,south=true,weave=corridor,west=false": {
+      "model": "the_oldest_house:block/woven_rug/corridor_5"
+    },
+    "east=true,north=false,south=true,weave=corridor,west=false": {
+      "model": "the_oldest_house:block/woven_rug/corridor_6"
+    },
+    "east=true,north=true,south=true,weave=corridor,west=false": {
+      "model": "the_oldest_house:block/woven_rug/corridor_7"
+    },
+    "east=false,north=false,south=false,weave=corridor,west=true": {
+      "model": "the_oldest_house:block/woven_rug/corridor_8"
+    },
+    "east=false,north=true,south=false,weave=corridor,west=true": {
+      "model": "the_oldest_house:block/woven_rug/corridor_9"
+    },
+    "east=true,north=false,south=false,weave=corridor,west=true": {
+      "model": "the_oldest_house:block/woven_rug/corridor_10"
+    },
+    "east=true,north=true,south=false,weave=corridor,west=true": {
+      "model": "the_oldest_house:block/woven_rug/corridor_11"
+    },
+    "east=false,north=false,south=true,weave=corridor,west=true": {
+      "model": "the_oldest_house:block/woven_rug/corridor_12"
+    },
+    "east=false,north=true,south=true,weave=corridor,west=true": {
+      "model": "the_oldest_house:block/woven_rug/corridor_13"
+    },
+    "east=true,north=false,south=true,weave=corridor,west=true": {
+      "model": "the_oldest_house:block/woven_rug/corridor_14"
+    },
+    "east=true,north=true,south=true,weave=corridor,west=true": {
+      "model": "the_oldest_house:block/woven_rug/corridor_15"
+    },
+    "east=false,north=false,south=false,weave=aisle,west=false": {
+      "model": "the_oldest_house:block/woven_rug/aisle_0"
+    },
+    "east=false,north=true,south=false,weave=aisle,west=false": {
+      "model": "the_oldest_house:block/woven_rug/aisle_1"
+    },
+    "east=true,north=false,south=false,weave=aisle,west=false": {
+      "model": "the_oldest_house:block/woven_rug/aisle_2"
+    },
+    "east=true,north=true,south=false,weave=aisle,west=false": {
+      "model": "the_oldest_house:block/woven_rug/aisle_3"
+    },
+    "east=false,north=false,south=true,weave=aisle,west=false": {
+      "model": "the_oldest_house:block/woven_rug/aisle_4"
+    },
+    "east=false,north=true,south=true,weave=aisle,west=false": {
+      "model": "the_oldest_house:block/woven_rug/aisle_5"
+    },
+    "east=true,north=false,south=true,weave=aisle,west=false": {
+      "model": "the_oldest_house:block/woven_rug/aisle_6"
+    },
+    "east=true,north=true,south=true,weave=aisle,west=false": {
+      "model": "the_oldest_house:block/woven_rug/aisle_7"
+    },
+    "east=false,north=false,south=false,weave=aisle,west=true": {
+      "model": "the_oldest_house:block/woven_rug/aisle_8"
+    },
+    "east=false,north=true,south=false,weave=aisle,west=true": {
+      "model": "the_oldest_house:block/woven_rug/aisle_9"
+    },
+    "east=true,north=false,south=false,weave=aisle,west=true": {
+      "model": "the_oldest_house:block/woven_rug/aisle_10"
+    },
+    "east=true,north=true,south=false,weave=aisle,west=true": {
+      "model": "the_oldest_house:block/woven_rug/aisle_11"
+    },
+    "east=false,north=false,south=true,weave=aisle,west=true": {
+      "model": "the_oldest_house:block/woven_rug/aisle_12"
+    },
+    "east=false,north=true,south=true,weave=aisle,west=true": {
+      "model": "the_oldest_house:block/woven_rug/aisle_13"
+    },
+    "east=true,north=false,south=true,weave=aisle,west=true": {
+      "model": "the_oldest_house:block/woven_rug/aisle_14"
+    },
+    "east=true,north=true,south=true,weave=aisle,west=true": {
+      "model": "the_oldest_house:block/woven_rug/aisle_15"
+    },
+    "east=false,north=false,south=false,weave=zampano_hall,west=false": {
+      "model": "the_oldest_house:block/woven_rug/zampano_hall_0"
+    },
+    "east=false,north=true,south=false,weave=zampano_hall,west=false": {
+      "model": "the_oldest_house:block/woven_rug/zampano_hall_1"
+    },
+    "east=true,north=false,south=false,weave=zampano_hall,west=false": {
+      "model": "the_oldest_house:block/woven_rug/zampano_hall_2"
+    },
+    "east=true,north=true,south=false,weave=zampano_hall,west=false": {
+      "model": "the_oldest_house:block/woven_rug/zampano_hall_3"
+    },
+    "east=false,north=false,south=true,weave=zampano_hall,west=false": {
+      "model": "the_oldest_house:block/woven_rug/zampano_hall_4"
+    },
+    "east=false,north=true,south=true,weave=zampano_hall,west=false": {
+      "model": "the_oldest_house:block/woven_rug/zampano_hall_5"
+    },
+    "east=true,north=false,south=true,weave=zampano_hall,west=false": {
+      "model": "the_oldest_house:block/woven_rug/zampano_hall_6"
+    },
+    "east=true,north=true,south=true,weave=zampano_hall,west=false": {
+      "model": "the_oldest_house:block/woven_rug/zampano_hall_7"
+    },
+    "east=false,north=false,south=false,weave=zampano_hall,west=true": {
+      "model": "the_oldest_house:block/woven_rug/zampano_hall_8"
+    },
+    "east=false,north=true,south=false,weave=zampano_hall,west=true": {
+      "model": "the_oldest_house:block/woven_rug/zampano_hall_9"
+    },
+    "east=true,north=false,south=false,weave=zampano_hall,west=true": {
+      "model": "the_oldest_house:block/woven_rug/zampano_hall_10"
+    },
+    "east=true,north=true,south=false,weave=zampano_hall,west=true": {
+      "model": "the_oldest_house:block/woven_rug/zampano_hall_11"
+    },
+    "east=false,north=false,south=true,weave=zampano_hall,west=true": {
+      "model": "the_oldest_house:block/woven_rug/zampano_hall_12"
+    },
+    "east=false,north=true,south=true,weave=zampano_hall,west=true": {
+      "model": "the_oldest_house:block/woven_rug/zampano_hall_13"
+    },
+    "east=true,north=false,south=true,weave=zampano_hall,west=true": {
+      "model": "the_oldest_house:block/woven_rug/zampano_hall_14"
+    },
+    "east=true,north=true,south=true,weave=zampano_hall,west=true": {
+      "model": "the_oldest_house:block/woven_rug/zampano_hall_15"
+    },
+    "east=false,north=false,south=false,weave=zampano_study,west=false": {
+      "model": "the_oldest_house:block/woven_rug/zampano_study_0"
+    },
+    "east=false,north=true,south=false,weave=zampano_study,west=false": {
+      "model": "the_oldest_house:block/woven_rug/zampano_study_1"
+    },
+    "east=true,north=false,south=false,weave=zampano_study,west=false": {
+      "model": "the_oldest_house:block/woven_rug/zampano_study_2"
+    },
+    "east=true,north=true,south=false,weave=zampano_study,west=false": {
+      "model": "the_oldest_house:block/woven_rug/zampano_study_3"
+    },
+    "east=false,north=false,south=true,weave=zampano_study,west=false": {
+      "model": "the_oldest_house:block/woven_rug/zampano_study_4"
+    },
+    "east=false,north=true,south=true,weave=zampano_study,west=false": {
+      "model": "the_oldest_house:block/woven_rug/zampano_study_5"
+    },
+    "east=true,north=false,south=true,weave=zampano_study,west=false": {
+      "model": "the_oldest_house:block/woven_rug/zampano_study_6"
+    },
+    "east=true,north=true,south=true,weave=zampano_study,west=false": {
+      "model": "the_oldest_house:block/woven_rug/zampano_study_7"
+    },
+    "east=false,north=false,south=false,weave=zampano_study,west=true": {
+      "model": "the_oldest_house:block/woven_rug/zampano_study_8"
+    },
+    "east=false,north=true,south=false,weave=zampano_study,west=true": {
+      "model": "the_oldest_house:block/woven_rug/zampano_study_9"
+    },
+    "east=true,north=false,south=false,weave=zampano_study,west=true": {
+      "model": "the_oldest_house:block/woven_rug/zampano_study_10"
+    },
+    "east=true,north=true,south=false,weave=zampano_study,west=true": {
+      "model": "the_oldest_house:block/woven_rug/zampano_study_11"
+    },
+    "east=false,north=false,south=true,weave=zampano_study,west=true": {
+      "model": "the_oldest_house:block/woven_rug/zampano_study_12"
+    },
+    "east=false,north=true,south=true,weave=zampano_study,west=true": {
+      "model": "the_oldest_house:block/woven_rug/zampano_study_13"
+    },
+    "east=true,north=false,south=true,weave=zampano_study,west=true": {
+      "model": "the_oldest_house:block/woven_rug/zampano_study_14"
+    },
+    "east=true,north=true,south=true,weave=zampano_study,west=true": {
+      "model": "the_oldest_house:block/woven_rug/zampano_study_15"
+    },
+    "east=false,north=false,south=false,weave=zampano_mat,west=false": {
+      "model": "the_oldest_house:block/woven_rug/zampano_mat_0"
+    },
+    "east=false,north=true,south=false,weave=zampano_mat,west=false": {
+      "model": "the_oldest_house:block/woven_rug/zampano_mat_1"
+    },
+    "east=true,north=false,south=false,weave=zampano_mat,west=false": {
+      "model": "the_oldest_house:block/woven_rug/zampano_mat_2"
+    },
+    "east=true,north=true,south=false,weave=zampano_mat,west=false": {
+      "model": "the_oldest_house:block/woven_rug/zampano_mat_3"
+    },
+    "east=false,north=false,south=true,weave=zampano_mat,west=false": {
+      "model": "the_oldest_house:block/woven_rug/zampano_mat_4"
+    },
+    "east=false,north=true,south=true,weave=zampano_mat,west=false": {
+      "model": "the_oldest_house:block/woven_rug/zampano_mat_5"
+    },
+    "east=true,north=false,south=true,weave=zampano_mat,west=false": {
+      "model": "the_oldest_house:block/woven_rug/zampano_mat_6"
+    },
+    "east=true,north=true,south=true,weave=zampano_mat,west=false": {
+      "model": "the_oldest_house:block/woven_rug/zampano_mat_7"
+    },
+    "east=false,north=false,south=false,weave=zampano_mat,west=true": {
+      "model": "the_oldest_house:block/woven_rug/zampano_mat_8"
+    },
+    "east=false,north=true,south=false,weave=zampano_mat,west=true": {
+      "model": "the_oldest_house:block/woven_rug/zampano_mat_9"
+    },
+    "east=true,north=false,south=false,weave=zampano_mat,west=true": {
+      "model": "the_oldest_house:block/woven_rug/zampano_mat_10"
+    },
+    "east=true,north=true,south=false,weave=zampano_mat,west=true": {
+      "model": "the_oldest_house:block/woven_rug/zampano_mat_11"
+    },
+    "east=false,north=false,south=true,weave=zampano_mat,west=true": {
+      "model": "the_oldest_house:block/woven_rug/zampano_mat_12"
+    },
+    "east=false,north=true,south=true,weave=zampano_mat,west=true": {
+      "model": "the_oldest_house:block/woven_rug/zampano_mat_13"
+    },
+    "east=true,north=false,south=true,weave=zampano_mat,west=true": {
+      "model": "the_oldest_house:block/woven_rug/zampano_mat_14"
+    },
+    "east=true,north=true,south=true,weave=zampano_mat,west=true": {
+      "model": "the_oldest_house:block/woven_rug/zampano_mat_15"
+    },
+    "east=false,north=false,south=false,weave=ranger,west=false": {
+      "model": "the_oldest_house:block/woven_rug/ranger_0"
+    },
+    "east=false,north=true,south=false,weave=ranger,west=false": {
+      "model": "the_oldest_house:block/woven_rug/ranger_1"
+    },
+    "east=true,north=false,south=false,weave=ranger,west=false": {
+      "model": "the_oldest_house:block/woven_rug/ranger_2"
+    },
+    "east=true,north=true,south=false,weave=ranger,west=false": {
+      "model": "the_oldest_house:block/woven_rug/ranger_3"
+    },
+    "east=false,north=false,south=true,weave=ranger,west=false": {
+      "model": "the_oldest_house:block/woven_rug/ranger_4"
+    },
+    "east=false,north=true,south=true,weave=ranger,west=false": {
+      "model": "the_oldest_house:block/woven_rug/ranger_5"
+    },
+    "east=true,north=false,south=true,weave=ranger,west=false": {
+      "model": "the_oldest_house:block/woven_rug/ranger_6"
+    },
+    "east=true,north=true,south=true,weave=ranger,west=false": {
+      "model": "the_oldest_house:block/woven_rug/ranger_7"
+    },
+    "east=false,north=false,south=false,weave=ranger,west=true": {
+      "model": "the_oldest_house:block/woven_rug/ranger_8"
+    },
+    "east=false,north=true,south=false,weave=ranger,west=true": {
+      "model": "the_oldest_house:block/woven_rug/ranger_9"
+    },
+    "east=true,north=false,south=false,weave=ranger,west=true": {
+      "model": "the_oldest_house:block/woven_rug/ranger_10"
+    },
+    "east=true,north=true,south=false,weave=ranger,west=true": {
+      "model": "the_oldest_house:block/woven_rug/ranger_11"
+    },
+    "east=false,north=false,south=true,weave=ranger,west=true": {
+      "model": "the_oldest_house:block/woven_rug/ranger_12"
+    },
+    "east=false,north=true,south=true,weave=ranger,west=true": {
+      "model": "the_oldest_house:block/woven_rug/ranger_13"
+    },
+    "east=true,north=false,south=true,weave=ranger,west=true": {
+      "model": "the_oldest_house:block/woven_rug/ranger_14"
+    },
+    "east=true,north=true,south=true,weave=ranger,west=true": {
+      "model": "the_oldest_house:block/woven_rug/ranger_15"
+    },
+    "east=false,north=false,south=false,weave=treehouse,west=false": {
+      "model": "the_oldest_house:block/woven_rug/treehouse_0"
+    },
+    "east=false,north=true,south=false,weave=treehouse,west=false": {
+      "model": "the_oldest_house:block/woven_rug/treehouse_1"
+    },
+    "east=true,north=false,south=false,weave=treehouse,west=false": {
+      "model": "the_oldest_house:block/woven_rug/treehouse_2"
+    },
+    "east=true,north=true,south=false,weave=treehouse,west=false": {
+      "model": "the_oldest_house:block/woven_rug/treehouse_3"
+    },
+    "east=false,north=false,south=true,weave=treehouse,west=false": {
+      "model": "the_oldest_house:block/woven_rug/treehouse_4"
+    },
+    "east=false,north=true,south=true,weave=treehouse,west=false": {
+      "model": "the_oldest_house:block/woven_rug/treehouse_5"
+    },
+    "east=true,north=false,south=true,weave=treehouse,west=false": {
+      "model": "the_oldest_house:block/woven_rug/treehouse_6"
+    },
+    "east=true,north=true,south=true,weave=treehouse,west=false": {
+      "model": "the_oldest_house:block/woven_rug/treehouse_7"
+    },
+    "east=false,north=false,south=false,weave=treehouse,west=true": {
+      "model": "the_oldest_house:block/woven_rug/treehouse_8"
+    },
+    "east=false,north=true,south=false,weave=treehouse,west=true": {
+      "model": "the_oldest_house:block/woven_rug/treehouse_9"
+    },
+    "east=true,north=false,south=false,weave=treehouse,west=true": {
+      "model": "the_oldest_house:block/woven_rug/treehouse_10"
+    },
+    "east=true,north=true,south=false,weave=treehouse,west=true": {
+      "model": "the_oldest_house:block/woven_rug/treehouse_11"
+    },
+    "east=false,north=false,south=true,weave=treehouse,west=true": {
+      "model": "the_oldest_house:block/woven_rug/treehouse_12"
+    },
+    "east=false,north=true,south=true,weave=treehouse,west=true": {
+      "model": "the_oldest_house:block/woven_rug/treehouse_13"
+    },
+    "east=true,north=false,south=true,weave=treehouse,west=true": {
+      "model": "the_oldest_house:block/woven_rug/treehouse_14"
+    },
+    "east=true,north=true,south=true,weave=treehouse,west=true": {
+      "model": "the_oldest_house:block/woven_rug/treehouse_15"
+    },
+    "east=false,north=false,south=false,weave=home_wheel,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_wheel_0"
+    },
+    "east=false,north=true,south=false,weave=home_wheel,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_wheel_1"
+    },
+    "east=true,north=false,south=false,weave=home_wheel,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_wheel_2"
+    },
+    "east=true,north=true,south=false,weave=home_wheel,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_wheel_3"
+    },
+    "east=false,north=false,south=true,weave=home_wheel,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_wheel_4"
+    },
+    "east=false,north=true,south=true,weave=home_wheel,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_wheel_5"
+    },
+    "east=true,north=false,south=true,weave=home_wheel,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_wheel_6"
+    },
+    "east=true,north=true,south=true,weave=home_wheel,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_wheel_7"
+    },
+    "east=false,north=false,south=false,weave=home_wheel,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_wheel_8"
+    },
+    "east=false,north=true,south=false,weave=home_wheel,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_wheel_9"
+    },
+    "east=true,north=false,south=false,weave=home_wheel,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_wheel_10"
+    },
+    "east=true,north=true,south=false,weave=home_wheel,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_wheel_11"
+    },
+    "east=false,north=false,south=true,weave=home_wheel,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_wheel_12"
+    },
+    "east=false,north=true,south=true,weave=home_wheel,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_wheel_13"
+    },
+    "east=true,north=false,south=true,weave=home_wheel,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_wheel_14"
+    },
+    "east=true,north=true,south=true,weave=home_wheel,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_wheel_15"
+    },
+    "east=false,north=false,south=false,weave=home_braid,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_braid_0"
+    },
+    "east=false,north=true,south=false,weave=home_braid,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_braid_1"
+    },
+    "east=true,north=false,south=false,weave=home_braid,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_braid_2"
+    },
+    "east=true,north=true,south=false,weave=home_braid,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_braid_3"
+    },
+    "east=false,north=false,south=true,weave=home_braid,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_braid_4"
+    },
+    "east=false,north=true,south=true,weave=home_braid,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_braid_5"
+    },
+    "east=true,north=false,south=true,weave=home_braid,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_braid_6"
+    },
+    "east=true,north=true,south=true,weave=home_braid,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_braid_7"
+    },
+    "east=false,north=false,south=false,weave=home_braid,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_braid_8"
+    },
+    "east=false,north=true,south=false,weave=home_braid,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_braid_9"
+    },
+    "east=true,north=false,south=false,weave=home_braid,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_braid_10"
+    },
+    "east=true,north=true,south=false,weave=home_braid,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_braid_11"
+    },
+    "east=false,north=false,south=true,weave=home_braid,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_braid_12"
+    },
+    "east=false,north=true,south=true,weave=home_braid,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_braid_13"
+    },
+    "east=true,north=false,south=true,weave=home_braid,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_braid_14"
+    },
+    "east=true,north=true,south=true,weave=home_braid,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_braid_15"
+    },
+    "east=false,north=false,south=false,weave=home_moss,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_moss_0"
+    },
+    "east=false,north=true,south=false,weave=home_moss,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_moss_1"
+    },
+    "east=true,north=false,south=false,weave=home_moss,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_moss_2"
+    },
+    "east=true,north=true,south=false,weave=home_moss,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_moss_3"
+    },
+    "east=false,north=false,south=true,weave=home_moss,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_moss_4"
+    },
+    "east=false,north=true,south=true,weave=home_moss,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_moss_5"
+    },
+    "east=true,north=false,south=true,weave=home_moss,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_moss_6"
+    },
+    "east=true,north=true,south=true,weave=home_moss,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_moss_7"
+    },
+    "east=false,north=false,south=false,weave=home_moss,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_moss_8"
+    },
+    "east=false,north=true,south=false,weave=home_moss,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_moss_9"
+    },
+    "east=true,north=false,south=false,weave=home_moss,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_moss_10"
+    },
+    "east=true,north=true,south=false,weave=home_moss,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_moss_11"
+    },
+    "east=false,north=false,south=true,weave=home_moss,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_moss_12"
+    },
+    "east=false,north=true,south=true,weave=home_moss,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_moss_13"
+    },
+    "east=true,north=false,south=true,weave=home_moss,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_moss_14"
+    },
+    "east=true,north=true,south=true,weave=home_moss,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_moss_15"
+    },
+    "east=false,north=false,south=false,weave=home_teal,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_teal_0"
+    },
+    "east=false,north=true,south=false,weave=home_teal,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_teal_1"
+    },
+    "east=true,north=false,south=false,weave=home_teal,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_teal_2"
+    },
+    "east=true,north=true,south=false,weave=home_teal,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_teal_3"
+    },
+    "east=false,north=false,south=true,weave=home_teal,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_teal_4"
+    },
+    "east=false,north=true,south=true,weave=home_teal,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_teal_5"
+    },
+    "east=true,north=false,south=true,weave=home_teal,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_teal_6"
+    },
+    "east=true,north=true,south=true,weave=home_teal,west=false": {
+      "model": "the_oldest_house:block/woven_rug/home_teal_7"
+    },
+    "east=false,north=false,south=false,weave=home_teal,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_teal_8"
+    },
+    "east=false,north=true,south=false,weave=home_teal,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_teal_9"
+    },
+    "east=true,north=false,south=false,weave=home_teal,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_teal_10"
+    },
+    "east=true,north=true,south=false,weave=home_teal,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_teal_11"
+    },
+    "east=false,north=false,south=true,weave=home_teal,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_teal_12"
+    },
+    "east=false,north=true,south=true,weave=home_teal,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_teal_13"
+    },
+    "east=true,north=false,south=true,weave=home_teal,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_teal_14"
+    },
+    "east=true,north=true,south=true,weave=home_teal,west=true": {
+      "model": "the_oldest_house:block/woven_rug/home_teal_15"
+    },
+    "east=false,north=false,south=false,weave=earl,west=false": {
+      "model": "the_oldest_house:block/woven_rug/earl_0"
+    },
+    "east=false,north=true,south=false,weave=earl,west=false": {
+      "model": "the_oldest_house:block/woven_rug/earl_1"
+    },
+    "east=true,north=false,south=false,weave=earl,west=false": {
+      "model": "the_oldest_house:block/woven_rug/earl_2"
+    },
+    "east=true,north=true,south=false,weave=earl,west=false": {
+      "model": "the_oldest_house:block/woven_rug/earl_3"
+    },
+    "east=false,north=false,south=true,weave=earl,west=false": {
+      "model": "the_oldest_house:block/woven_rug/earl_4"
+    },
+    "east=false,north=true,south=true,weave=earl,west=false": {
+      "model": "the_oldest_house:block/woven_rug/earl_5"
+    },
+    "east=true,north=false,south=true,weave=earl,west=false": {
+      "model": "the_oldest_house:block/woven_rug/earl_6"
+    },
+    "east=true,north=true,south=true,weave=earl,west=false": {
+      "model": "the_oldest_house:block/woven_rug/earl_7"
+    },
+    "east=false,north=false,south=false,weave=earl,west=true": {
+      "model": "the_oldest_house:block/woven_rug/earl_8"
+    },
+    "east=false,north=true,south=false,weave=earl,west=true": {
+      "model": "the_oldest_house:block/woven_rug/earl_9"
+    },
+    "east=true,north=false,south=false,weave=earl,west=true": {
+      "model": "the_oldest_house:block/woven_rug/earl_10"
+    },
+    "east=true,north=true,south=false,weave=earl,west=true": {
+      "model": "the_oldest_house:block/woven_rug/earl_11"
+    },
+    "east=false,north=false,south=true,weave=earl,west=true": {
+      "model": "the_oldest_house:block/woven_rug/earl_12"
+    },
+    "east=false,north=true,south=true,weave=earl,west=true": {
+      "model": "the_oldest_house:block/woven_rug/earl_13"
+    },
+    "east=true,north=false,south=true,weave=earl,west=true": {
+      "model": "the_oldest_house:block/woven_rug/earl_14"
+    },
+    "east=true,north=true,south=true,weave=earl,west=true": {
+      "model": "the_oldest_house:block/woven_rug/earl_15"
+    },
+    "east=false,north=false,south=false,weave=camp_brown,west=false": {
+      "model": "the_oldest_house:block/woven_rug/camp_brown_0"
+    },
+    "east=false,north=true,south=false,weave=camp_brown,west=false": {
+      "model": "the_oldest_house:block/woven_rug/camp_brown_1"
+    },
+    "east=true,north=false,south=false,weave=camp_brown,west=false": {
+      "model": "the_oldest_house:block/woven_rug/camp_brown_2"
+    },
+    "east=true,north=true,south=false,weave=camp_brown,west=false": {
+      "model": "the_oldest_house:block/woven_rug/camp_brown_3"
+    },
+    "east=false,north=false,south=true,weave=camp_brown,west=false": {
+      "model": "the_oldest_house:block/woven_rug/camp_brown_4"
+    },
+    "east=false,north=true,south=true,weave=camp_brown,west=false": {
+      "model": "the_oldest_house:block/woven_rug/camp_brown_5"
+    },
+    "east=true,north=false,south=true,weave=camp_brown,west=false": {
+      "model": "the_oldest_house:block/woven_rug/camp_brown_6"
+    },
+    "east=true,north=true,south=true,weave=camp_brown,west=false": {
+      "model": "the_oldest_house:block/woven_rug/camp_brown_7"
+    },
+    "east=false,north=false,south=false,weave=camp_brown,west=true": {
+      "model": "the_oldest_house:block/woven_rug/camp_brown_8"
+    },
+    "east=false,north=true,south=false,weave=camp_brown,west=true": {
+      "model": "the_oldest_house:block/woven_rug/camp_brown_9"
+    },
+    "east=true,north=false,south=false,weave=camp_brown,west=true": {
+      "model": "the_oldest_house:block/woven_rug/camp_brown_10"
+    },
+    "east=true,north=true,south=false,weave=camp_brown,west=true": {
+      "model": "the_oldest_house:block/woven_rug/camp_brown_11"
+    },
+    "east=false,north=false,south=true,weave=camp_brown,west=true": {
+      "model": "the_oldest_house:block/woven_rug/camp_brown_12"
+    },
+    "east=false,north=true,south=true,weave=camp_brown,west=true": {
+      "model": "the_oldest_house:block/woven_rug/camp_brown_13"
+    },
+    "east=true,north=false,south=true,weave=camp_brown,west=true": {
+      "model": "the_oldest_house:block/woven_rug/camp_brown_14"
+    },
+    "east=true,north=true,south=true,weave=camp_brown,west=true": {
+      "model": "the_oldest_house:block/woven_rug/camp_brown_15"
+    },
+    "east=false,north=false,south=false,weave=camp_gray,west=false": {
+      "model": "the_oldest_house:block/woven_rug/camp_gray_0"
+    },
+    "east=false,north=true,south=false,weave=camp_gray,west=false": {
+      "model": "the_oldest_house:block/woven_rug/camp_gray_1"
+    },
+    "east=true,north=false,south=false,weave=camp_gray,west=false": {
+      "model": "the_oldest_house:block/woven_rug/camp_gray_2"
+    },
+    "east=true,north=true,south=false,weave=camp_gray,west=false": {
+      "model": "the_oldest_house:block/woven_rug/camp_gray_3"
+    },
+    "east=false,north=false,south=true,weave=camp_gray,west=false": {
+      "model": "the_oldest_house:block/woven_rug/camp_gray_4"
+    },
+    "east=false,north=true,south=true,weave=camp_gray,west=false": {
+      "model": "the_oldest_house:block/woven_rug/camp_gray_5"
+    },
+    "east=true,north=false,south=true,weave=camp_gray,west=false": {
+      "model": "the_oldest_house:block/woven_rug/camp_gray_6"
+    },
+    "east=true,north=true,south=true,weave=camp_gray,west=false": {
+      "model": "the_oldest_house:block/woven_rug/camp_gray_7"
+    },
+    "east=false,north=false,south=false,weave=camp_gray,west=true": {
+      "model": "the_oldest_house:block/woven_rug/camp_gray_8"
+    },
+    "east=false,north=true,south=false,weave=camp_gray,west=true": {
+      "model": "the_oldest_house:block/woven_rug/camp_gray_9"
+    },
+    "east=true,north=false,south=false,weave=camp_gray,west=true": {
+      "model": "the_oldest_house:block/woven_rug/camp_gray_10"
+    },
+    "east=true,north=true,south=false,weave=camp_gray,west=true": {
+      "model": "the_oldest_house:block/woven_rug/camp_gray_11"
+    },
+    "east=false,north=false,south=true,weave=camp_gray,west=true": {
+      "model": "the_oldest_house:block/woven_rug/camp_gray_12"
+    },
+    "east=false,north=true,south=true,weave=camp_gray,west=true": {
+      "model": "the_oldest_house:block/woven_rug/camp_gray_13"
+    },
+    "east=true,north=false,south=true,weave=camp_gray,west=true": {
+      "model": "the_oldest_house:block/woven_rug/camp_gray_14"
+    },
+    "east=true,north=true,south=true,weave=camp_gray,west=true": {
+      "model": "the_oldest_house:block/woven_rug/camp_gray_15"
+    },
+    "east=false,north=false,south=false,weave=landing_brown,west=false": {
+      "model": "the_oldest_house:block/woven_rug/landing_brown_0"
+    },
+    "east=false,north=true,south=false,weave=landing_brown,west=false": {
+      "model": "the_oldest_house:block/woven_rug/landing_brown_1"
+    },
+    "east=true,north=false,south=false,weave=landing_brown,west=false": {
+      "model": "the_oldest_house:block/woven_rug/landing_brown_2"
+    },
+    "east=true,north=true,south=false,weave=landing_brown,west=false": {
+      "model": "the_oldest_house:block/woven_rug/landing_brown_3"
+    },
+    "east=false,north=false,south=true,weave=landing_brown,west=false": {
+      "model": "the_oldest_house:block/woven_rug/landing_brown_4"
+    },
+    "east=false,north=true,south=true,weave=landing_brown,west=false": {
+      "model": "the_oldest_house:block/woven_rug/landing_brown_5"
+    },
+    "east=true,north=false,south=true,weave=landing_brown,west=false": {
+      "model": "the_oldest_house:block/woven_rug/landing_brown_6"
+    },
+    "east=true,north=true,south=true,weave=landing_brown,west=false": {
+      "model": "the_oldest_house:block/woven_rug/landing_brown_7"
+    },
+    "east=false,north=false,south=false,weave=landing_brown,west=true": {
+      "model": "the_oldest_house:block/woven_rug/landing_brown_8"
+    },
+    "east=false,north=true,south=false,weave=landing_brown,west=true": {
+      "model": "the_oldest_house:block/woven_rug/landing_brown_9"
+    },
+    "east=true,north=false,south=false,weave=landing_brown,west=true": {
+      "model": "the_oldest_house:block/woven_rug/landing_brown_10"
+    },
+    "east=true,north=true,south=false,weave=landing_brown,west=true": {
+      "model": "the_oldest_house:block/woven_rug/landing_brown_11"
+    },
+    "east=false,north=false,south=true,weave=landing_brown,west=true": {
+      "model": "the_oldest_house:block/woven_rug/landing_brown_12"
+    },
+    "east=false,north=true,south=true,weave=landing_brown,west=true": {
+      "model": "the_oldest_house:block/woven_rug/landing_brown_13"
+    },
+    "east=true,north=false,south=true,weave=landing_brown,west=true": {
+      "model": "the_oldest_house:block/woven_rug/landing_brown_14"
+    },
+    "east=true,north=true,south=true,weave=landing_brown,west=true": {
+      "model": "the_oldest_house:block/woven_rug/landing_brown_15"
+    },
+    "east=false,north=false,south=false,weave=landing_green,west=false": {
+      "model": "the_oldest_house:block/woven_rug/landing_green_0"
+    },
+    "east=false,north=true,south=false,weave=landing_green,west=false": {
+      "model": "the_oldest_house:block/woven_rug/landing_green_1"
+    },
+    "east=true,north=false,south=false,weave=landing_green,west=false": {
+      "model": "the_oldest_house:block/woven_rug/landing_green_2"
+    },
+    "east=true,north=true,south=false,weave=landing_green,west=false": {
+      "model": "the_oldest_house:block/woven_rug/landing_green_3"
+    },
+    "east=false,north=false,south=true,weave=landing_green,west=false": {
+      "model": "the_oldest_house:block/woven_rug/landing_green_4"
+    },
+    "east=false,north=true,south=true,weave=landing_green,west=false": {
+      "model": "the_oldest_house:block/woven_rug/landing_green_5"
+    },
+    "east=true,north=false,south=true,weave=landing_green,west=false": {
+      "model": "the_oldest_house:block/woven_rug/landing_green_6"
+    },
+    "east=true,north=true,south=true,weave=landing_green,west=false": {
+      "model": "the_oldest_house:block/woven_rug/landing_green_7"
+    },
+    "east=false,north=false,south=false,weave=landing_green,west=true": {
+      "model": "the_oldest_house:block/woven_rug/landing_green_8"
+    },
+    "east=false,north=true,south=false,weave=landing_green,west=true": {
+      "model": "the_oldest_house:block/woven_rug/landing_green_9"
+    },
+    "east=true,north=false,south=false,weave=landing_green,west=true": {
+      "model": "the_oldest_house:block/woven_rug/landing_green_10"
+    },
+    "east=true,north=true,south=false,weave=landing_green,west=true": {
+      "model": "the_oldest_house:block/woven_rug/landing_green_11"
+    },
+    "east=false,north=false,south=true,weave=landing_green,west=true": {
+      "model": "the_oldest_house:block/woven_rug/landing_green_12"
+    },
+    "east=false,north=true,south=true,weave=landing_green,west=true": {
+      "model": "the_oldest_house:block/woven_rug/landing_green_13"
+    },
+    "east=true,north=false,south=true,weave=landing_green,west=true": {
+      "model": "the_oldest_house:block/woven_rug/landing_green_14"
+    },
+    "east=true,north=true,south=true,weave=landing_green,west=true": {
+      "model": "the_oldest_house:block/woven_rug/landing_green_15"
+    },
+    "east=false,north=false,south=false,weave=station,west=false": {
+      "model": "the_oldest_house:block/woven_rug/station_0"
+    },
+    "east=false,north=true,south=false,weave=station,west=false": {
+      "model": "the_oldest_house:block/woven_rug/station_1"
+    },
+    "east=true,north=false,south=false,weave=station,west=false": {
+      "model": "the_oldest_house:block/woven_rug/station_2"
+    },
+    "east=true,north=true,south=false,weave=station,west=false": {
+      "model": "the_oldest_house:block/woven_rug/station_3"
+    },
+    "east=false,north=false,south=true,weave=station,west=false": {
+      "model": "the_oldest_house:block/woven_rug/station_4"
+    },
+    "east=false,north=true,south=true,weave=station,west=false": {
+      "model": "the_oldest_house:block/woven_rug/station_5"
+    },
+    "east=true,north=false,south=true,weave=station,west=false": {
+      "model": "the_oldest_house:block/woven_rug/station_6"
+    },
+    "east=true,north=true,south=true,weave=station,west=false": {
+      "model": "the_oldest_house:block/woven_rug/station_7"
+    },
+    "east=false,north=false,south=false,weave=station,west=true": {
+      "model": "the_oldest_house:block/woven_rug/station_8"
+    },
+    "east=false,north=true,south=false,weave=station,west=true": {
+      "model": "the_oldest_house:block/woven_rug/station_9"
+    },
+    "east=true,north=false,south=false,weave=station,west=true": {
+      "model": "the_oldest_house:block/woven_rug/station_10"
+    },
+    "east=true,north=true,south=false,weave=station,west=true": {
+      "model": "the_oldest_house:block/woven_rug/station_11"
+    },
+    "east=false,north=false,south=true,weave=station,west=true": {
+      "model": "the_oldest_house:block/woven_rug/station_12"
+    },
+    "east=false,north=true,south=true,weave=station,west=true": {
+      "model": "the_oldest_house:block/woven_rug/station_13"
+    },
+    "east=true,north=false,south=true,weave=station,west=true": {
+      "model": "the_oldest_house:block/woven_rug/station_14"
+    },
+    "east=true,north=true,south=true,weave=station,west=true": {
+      "model": "the_oldest_house:block/woven_rug/station_15"
+    },
+    "east=false,north=false,south=false,weave=studio,west=false": {
+      "model": "the_oldest_house:block/woven_rug/studio_0"
+    },
+    "east=false,north=true,south=false,weave=studio,west=false": {
+      "model": "the_oldest_house:block/woven_rug/studio_1"
+    },
+    "east=true,north=false,south=false,weave=studio,west=false": {
+      "model": "the_oldest_house:block/woven_rug/studio_2"
+    },
+    "east=true,north=true,south=false,weave=studio,west=false": {
+      "model": "the_oldest_house:block/woven_rug/studio_3"
+    },
+    "east=false,north=false,south=true,weave=studio,west=false": {
+      "model": "the_oldest_house:block/woven_rug/studio_4"
+    },
+    "east=false,north=true,south=true,weave=studio,west=false": {
+      "model": "the_oldest_house:block/woven_rug/studio_5"
+    },
+    "east=true,north=false,south=true,weave=studio,west=false": {
+      "model": "the_oldest_house:block/woven_rug/studio_6"
+    },
+    "east=true,north=true,south=true,weave=studio,west=false": {
+      "model": "the_oldest_house:block/woven_rug/studio_7"
+    },
+    "east=false,north=false,south=false,weave=studio,west=true": {
+      "model": "the_oldest_house:block/woven_rug/studio_8"
+    },
+    "east=false,north=true,south=false,weave=studio,west=true": {
+      "model": "the_oldest_house:block/woven_rug/studio_9"
+    },
+    "east=true,north=false,south=false,weave=studio,west=true": {
+      "model": "the_oldest_house:block/woven_rug/studio_10"
+    },
+    "east=true,north=true,south=false,weave=studio,west=true": {
+      "model": "the_oldest_house:block/woven_rug/studio_11"
+    },
+    "east=false,north=false,south=true,weave=studio,west=true": {
+      "model": "the_oldest_house:block/woven_rug/studio_12"
+    },
+    "east=false,north=true,south=true,weave=studio,west=true": {
+      "model": "the_oldest_house:block/woven_rug/studio_13"
+    },
+    "east=true,north=false,south=true,weave=studio,west=true": {
+      "model": "the_oldest_house:block/woven_rug/studio_14"
+    },
+    "east=true,north=true,south=true,weave=studio,west=true": {
+      "model": "the_oldest_house:block/woven_rug/studio_15"
+    },
+    "east=false,north=false,south=false,weave=cot,west=false": {
+      "model": "the_oldest_house:block/woven_rug/cot_0"
+    },
+    "east=false,north=true,south=false,weave=cot,west=false": {
+      "model": "the_oldest_house:block/woven_rug/cot_1"
+    },
+    "east=true,north=false,south=false,weave=cot,west=false": {
+      "model": "the_oldest_house:block/woven_rug/cot_2"
+    },
+    "east=true,north=true,south=false,weave=cot,west=false": {
+      "model": "the_oldest_house:block/woven_rug/cot_3"
+    },
+    "east=false,north=false,south=true,weave=cot,west=false": {
+      "model": "the_oldest_house:block/woven_rug/cot_4"
+    },
+    "east=false,north=true,south=true,weave=cot,west=false": {
+      "model": "the_oldest_house:block/woven_rug/cot_5"
+    },
+    "east=true,north=false,south=true,weave=cot,west=false": {
+      "model": "the_oldest_house:block/woven_rug/cot_6"
+    },
+    "east=true,north=true,south=true,weave=cot,west=false": {
+      "model": "the_oldest_house:block/woven_rug/cot_7"
+    },
+    "east=false,north=false,south=false,weave=cot,west=true": {
+      "model": "the_oldest_house:block/woven_rug/cot_8"
+    },
+    "east=false,north=true,south=false,weave=cot,west=true": {
+      "model": "the_oldest_house:block/woven_rug/cot_9"
+    },
+    "east=true,north=false,south=false,weave=cot,west=true": {
+      "model": "the_oldest_house:block/woven_rug/cot_10"
+    },
+    "east=true,north=true,south=false,weave=cot,west=true": {
+      "model": "the_oldest_house:block/woven_rug/cot_11"
+    },
+    "east=false,north=false,south=true,weave=cot,west=true": {
+      "model": "the_oldest_house:block/woven_rug/cot_12"
+    },
+    "east=false,north=true,south=true,weave=cot,west=true": {
+      "model": "the_oldest_house:block/woven_rug/cot_13"
+    },
+    "east=true,north=false,south=true,weave=cot,west=true": {
+      "model": "the_oldest_house:block/woven_rug/cot_14"
+    },
+    "east=true,north=true,south=true,weave=cot,west=true": {
+      "model": "the_oldest_house:block/woven_rug/cot_15"
+    },
+    "east=false,north=false,south=false,weave=crew,west=false": {
+      "model": "the_oldest_house:block/woven_rug/crew_0"
+    },
+    "east=false,north=true,south=false,weave=crew,west=false": {
+      "model": "the_oldest_house:block/woven_rug/crew_1"
+    },
+    "east=true,north=false,south=false,weave=crew,west=false": {
+      "model": "the_oldest_house:block/woven_rug/crew_2"
+    },
+    "east=true,north=true,south=false,weave=crew,west=false": {
+      "model": "the_oldest_house:block/woven_rug/crew_3"
+    },
+    "east=false,north=false,south=true,weave=crew,west=false": {
+      "model": "the_oldest_house:block/woven_rug/crew_4"
+    },
+    "east=false,north=true,south=true,weave=crew,west=false": {
+      "model": "the_oldest_house:block/woven_rug/crew_5"
+    },
+    "east=true,north=false,south=true,weave=crew,west=false": {
+      "model": "the_oldest_house:block/woven_rug/crew_6"
+    },
+    "east=true,north=true,south=true,weave=crew,west=false": {
+      "model": "the_oldest_house:block/woven_rug/crew_7"
+    },
+    "east=false,north=false,south=false,weave=crew,west=true": {
+      "model": "the_oldest_house:block/woven_rug/crew_8"
+    },
+    "east=false,north=true,south=false,weave=crew,west=true": {
+      "model": "the_oldest_house:block/woven_rug/crew_9"
+    },
+    "east=true,north=false,south=false,weave=crew,west=true": {
+      "model": "the_oldest_house:block/woven_rug/crew_10"
+    },
+    "east=true,north=true,south=false,weave=crew,west=true": {
+      "model": "the_oldest_house:block/woven_rug/crew_11"
+    },
+    "east=false,north=false,south=true,weave=crew,west=true": {
+      "model": "the_oldest_house:block/woven_rug/crew_12"
+    },
+    "east=false,north=true,south=true,weave=crew,west=true": {
+      "model": "the_oldest_house:block/woven_rug/crew_13"
+    },
+    "east=true,north=false,south=true,weave=crew,west=true": {
+      "model": "the_oldest_house:block/woven_rug/crew_14"
+    },
+    "east=true,north=true,south=true,weave=crew,west=true": {
+      "model": "the_oldest_house:block/woven_rug/crew_15"
+    },
+    "east=false,north=false,south=false,weave=household,west=false": {
+      "model": "the_oldest_house:block/woven_rug/household_0"
+    },
+    "east=false,north=true,south=false,weave=household,west=false": {
+      "model": "the_oldest_house:block/woven_rug/household_1"
+    },
+    "east=true,north=false,south=false,weave=household,west=false": {
+      "model": "the_oldest_house:block/woven_rug/household_2"
+    },
+    "east=true,north=true,south=false,weave=household,west=false": {
+      "model": "the_oldest_house:block/woven_rug/household_3"
+    },
+    "east=false,north=false,south=true,weave=household,west=false": {
+      "model": "the_oldest_house:block/woven_rug/household_4"
+    },
+    "east=false,north=true,south=true,weave=household,west=false": {
+      "model": "the_oldest_house:block/woven_rug/household_5"
+    },
+    "east=true,north=false,south=true,weave=household,west=false": {
+      "model": "the_oldest_house:block/woven_rug/household_6"
+    },
+    "east=true,north=true,south=true,weave=household,west=false": {
+      "model": "the_oldest_house:block/woven_rug/household_7"
+    },
+    "east=false,north=false,south=false,weave=household,west=true": {
+      "model": "the_oldest_house:block/woven_rug/household_8"
+    },
+    "east=false,north=true,south=false,weave=household,west=true": {
+      "model": "the_oldest_house:block/woven_rug/household_9"
+    },
+    "east=true,north=false,south=false,weave=household,west=true": {
+      "model": "the_oldest_house:block/woven_rug/household_10"
+    },
+    "east=true,north=true,south=false,weave=household,west=true": {
+      "model": "the_oldest_house:block/woven_rug/household_11"
+    },
+    "east=false,north=false,south=true,weave=household,west=true": {
+      "model": "the_oldest_house:block/woven_rug/household_12"
+    },
+    "east=false,north=true,south=true,weave=household,west=true": {
+      "model": "the_oldest_house:block/woven_rug/household_13"
+    },
+    "east=true,north=false,south=true,weave=household,west=true": {
+      "model": "the_oldest_house:block/woven_rug/household_14"
+    },
+    "east=true,north=true,south=true,weave=household,west=true": {
+      "model": "the_oldest_house:block/woven_rug/household_15"
+    },
+    "east=false,north=false,south=false,weave=dream,west=false": {
+      "model": "the_oldest_house:block/woven_rug/dream_0"
+    },
+    "east=false,north=true,south=false,weave=dream,west=false": {
+      "model": "the_oldest_house:block/woven_rug/dream_1"
+    },
+    "east=true,north=false,south=false,weave=dream,west=false": {
+      "model": "the_oldest_house:block/woven_rug/dream_2"
+    },
+    "east=true,north=true,south=false,weave=dream,west=false": {
+      "model": "the_oldest_house:block/woven_rug/dream_3"
+    },
+    "east=false,north=false,south=true,weave=dream,west=false": {
+      "model": "the_oldest_house:block/woven_rug/dream_4"
+    },
+    "east=false,north=true,south=true,weave=dream,west=false": {
+      "model": "the_oldest_house:block/woven_rug/dream_5"
+    },
+    "east=true,north=false,south=true,weave=dream,west=false": {
+      "model": "the_oldest_house:block/woven_rug/dream_6"
+    },
+    "east=true,north=true,south=true,weave=dream,west=false": {
+      "model": "the_oldest_house:block/woven_rug/dream_7"
+    },
+    "east=false,north=false,south=false,weave=dream,west=true": {
+      "model": "the_oldest_house:block/woven_rug/dream_8"
+    },
+    "east=false,north=true,south=false,weave=dream,west=true": {
+      "model": "the_oldest_house:block/woven_rug/dream_9"
+    },
+    "east=true,north=false,south=false,weave=dream,west=true": {
+      "model": "the_oldest_house:block/woven_rug/dream_10"
+    },
+    "east=true,north=true,south=false,weave=dream,west=true": {
+      "model": "the_oldest_house:block/woven_rug/dream_11"
+    },
+    "east=false,north=false,south=true,weave=dream,west=true": {
+      "model": "the_oldest_house:block/woven_rug/dream_12"
+    },
+    "east=false,north=true,south=true,weave=dream,west=true": {
+      "model": "the_oldest_house:block/woven_rug/dream_13"
+    },
+    "east=true,north=false,south=true,weave=dream,west=true": {
+      "model": "the_oldest_house:block/woven_rug/dream_14"
+    },
+    "east=true,north=true,south=true,weave=dream,west=true": {
+      "model": "the_oldest_house:block/woven_rug/dream_15"
+    },
+    "east=false,north=false,south=false,weave=trailer_bath,west=false": {
+      "model": "the_oldest_house:block/woven_rug/trailer_bath_0"
+    },
+    "east=false,north=true,south=false,weave=trailer_bath,west=false": {
+      "model": "the_oldest_house:block/woven_rug/trailer_bath_1"
+    },
+    "east=true,north=false,south=false,weave=trailer_bath,west=false": {
+      "model": "the_oldest_house:block/woven_rug/trailer_bath_2"
+    },
+    "east=true,north=true,south=false,weave=trailer_bath,west=false": {
+      "model": "the_oldest_house:block/woven_rug/trailer_bath_3"
+    },
+    "east=false,north=false,south=true,weave=trailer_bath,west=false": {
+      "model": "the_oldest_house:block/woven_rug/trailer_bath_4"
+    },
+    "east=false,north=true,south=true,weave=trailer_bath,west=false": {
+      "model": "the_oldest_house:block/woven_rug/trailer_bath_5"
+    },
+    "east=true,north=false,south=true,weave=trailer_bath,west=false": {
+      "model": "the_oldest_house:block/woven_rug/trailer_bath_6"
+    },
+    "east=true,north=true,south=true,weave=trailer_bath,west=false": {
+      "model": "the_oldest_house:block/woven_rug/trailer_bath_7"
+    },
+    "east=false,north=false,south=false,weave=trailer_bath,west=true": {
+      "model": "the_oldest_house:block/woven_rug/trailer_bath_8"
+    },
+    "east=false,north=true,south=false,weave=trailer_bath,west=true": {
+      "model": "the_oldest_house:block/woven_rug/trailer_bath_9"
+    },
+    "east=true,north=false,south=false,weave=trailer_bath,west=true": {
+      "model": "the_oldest_house:block/woven_rug/trailer_bath_10"
+    },
+    "east=true,north=true,south=false,weave=trailer_bath,west=true": {
+      "model": "the_oldest_house:block/woven_rug/trailer_bath_11"
+    },
+    "east=false,north=false,south=true,weave=trailer_bath,west=true": {
+      "model": "the_oldest_house:block/woven_rug/trailer_bath_12"
+    },
+    "east=false,north=true,south=true,weave=trailer_bath,west=true": {
+      "model": "the_oldest_house:block/woven_rug/trailer_bath_13"
+    },
+    "east=true,north=false,south=true,weave=trailer_bath,west=true": {
+      "model": "the_oldest_house:block/woven_rug/trailer_bath_14"
+    },
+    "east=true,north=true,south=true,weave=trailer_bath,west=true": {
+      "model": "the_oldest_house:block/woven_rug/trailer_bath_15"
+    },
+    "east=false,north=false,south=false,weave=awning_diner,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_diner_0"
+    },
+    "east=false,north=true,south=false,weave=awning_diner,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_diner_1"
+    },
+    "east=true,north=false,south=false,weave=awning_diner,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_diner_2"
+    },
+    "east=true,north=true,south=false,weave=awning_diner,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_diner_3"
+    },
+    "east=false,north=false,south=true,weave=awning_diner,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_diner_4"
+    },
+    "east=false,north=true,south=true,weave=awning_diner,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_diner_5"
+    },
+    "east=true,north=false,south=true,weave=awning_diner,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_diner_6"
+    },
+    "east=true,north=true,south=true,weave=awning_diner,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_diner_7"
+    },
+    "east=false,north=false,south=false,weave=awning_diner,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_diner_8"
+    },
+    "east=false,north=true,south=false,weave=awning_diner,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_diner_9"
+    },
+    "east=true,north=false,south=false,weave=awning_diner,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_diner_10"
+    },
+    "east=true,north=true,south=false,weave=awning_diner,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_diner_11"
+    },
+    "east=false,north=false,south=true,weave=awning_diner,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_diner_12"
+    },
+    "east=false,north=true,south=true,weave=awning_diner,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_diner_13"
+    },
+    "east=true,north=false,south=true,weave=awning_diner,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_diner_14"
+    },
+    "east=true,north=true,south=true,weave=awning_diner,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_diner_15"
+    },
+    "east=false,north=false,south=false,weave=awning_antiques,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_antiques_0"
+    },
+    "east=false,north=true,south=false,weave=awning_antiques,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_antiques_1"
+    },
+    "east=true,north=false,south=false,weave=awning_antiques,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_antiques_2"
+    },
+    "east=true,north=true,south=false,weave=awning_antiques,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_antiques_3"
+    },
+    "east=false,north=false,south=true,weave=awning_antiques,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_antiques_4"
+    },
+    "east=false,north=true,south=true,weave=awning_antiques,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_antiques_5"
+    },
+    "east=true,north=false,south=true,weave=awning_antiques,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_antiques_6"
+    },
+    "east=true,north=true,south=true,weave=awning_antiques,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_antiques_7"
+    },
+    "east=false,north=false,south=false,weave=awning_antiques,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_antiques_8"
+    },
+    "east=false,north=true,south=false,weave=awning_antiques,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_antiques_9"
+    },
+    "east=true,north=false,south=false,weave=awning_antiques,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_antiques_10"
+    },
+    "east=true,north=true,south=false,weave=awning_antiques,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_antiques_11"
+    },
+    "east=false,north=false,south=true,weave=awning_antiques,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_antiques_12"
+    },
+    "east=false,north=true,south=true,weave=awning_antiques,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_antiques_13"
+    },
+    "east=true,north=false,south=true,weave=awning_antiques,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_antiques_14"
+    },
+    "east=true,north=true,south=true,weave=awning_antiques,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_antiques_15"
+    },
+    "east=false,north=false,south=false,weave=awning_station,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_station_0"
+    },
+    "east=false,north=true,south=false,weave=awning_station,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_station_1"
+    },
+    "east=true,north=false,south=false,weave=awning_station,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_station_2"
+    },
+    "east=true,north=true,south=false,weave=awning_station,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_station_3"
+    },
+    "east=false,north=false,south=true,weave=awning_station,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_station_4"
+    },
+    "east=false,north=true,south=true,weave=awning_station,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_station_5"
+    },
+    "east=true,north=false,south=true,weave=awning_station,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_station_6"
+    },
+    "east=true,north=true,south=true,weave=awning_station,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_station_7"
+    },
+    "east=false,north=false,south=false,weave=awning_station,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_station_8"
+    },
+    "east=false,north=true,south=false,weave=awning_station,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_station_9"
+    },
+    "east=true,north=false,south=false,weave=awning_station,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_station_10"
+    },
+    "east=true,north=true,south=false,weave=awning_station,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_station_11"
+    },
+    "east=false,north=false,south=true,weave=awning_station,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_station_12"
+    },
+    "east=false,north=true,south=true,weave=awning_station,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_station_13"
+    },
+    "east=true,north=false,south=true,weave=awning_station,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_station_14"
+    },
+    "east=true,north=true,south=true,weave=awning_station,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_station_15"
+    },
+    "east=false,north=false,south=false,weave=awning_doctor,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_doctor_0"
+    },
+    "east=false,north=true,south=false,weave=awning_doctor,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_doctor_1"
+    },
+    "east=true,north=false,south=false,weave=awning_doctor,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_doctor_2"
+    },
+    "east=true,north=true,south=false,weave=awning_doctor,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_doctor_3"
+    },
+    "east=false,north=false,south=true,weave=awning_doctor,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_doctor_4"
+    },
+    "east=false,north=true,south=true,weave=awning_doctor,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_doctor_5"
+    },
+    "east=true,north=false,south=true,weave=awning_doctor,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_doctor_6"
+    },
+    "east=true,north=true,south=true,weave=awning_doctor,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_doctor_7"
+    },
+    "east=false,north=false,south=false,weave=awning_doctor,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_doctor_8"
+    },
+    "east=false,north=true,south=false,weave=awning_doctor,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_doctor_9"
+    },
+    "east=true,north=false,south=false,weave=awning_doctor,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_doctor_10"
+    },
+    "east=true,north=true,south=false,weave=awning_doctor,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_doctor_11"
+    },
+    "east=false,north=false,south=true,weave=awning_doctor,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_doctor_12"
+    },
+    "east=false,north=true,south=true,weave=awning_doctor,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_doctor_13"
+    },
+    "east=true,north=false,south=true,weave=awning_doctor,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_doctor_14"
+    },
+    "east=true,north=true,south=true,weave=awning_doctor,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_doctor_15"
+    },
+    "east=false,north=false,south=false,weave=awning_drug,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_drug_0"
+    },
+    "east=false,north=true,south=false,weave=awning_drug,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_drug_1"
+    },
+    "east=true,north=false,south=false,weave=awning_drug,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_drug_2"
+    },
+    "east=true,north=true,south=false,weave=awning_drug,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_drug_3"
+    },
+    "east=false,north=false,south=true,weave=awning_drug,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_drug_4"
+    },
+    "east=false,north=true,south=true,weave=awning_drug,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_drug_5"
+    },
+    "east=true,north=false,south=true,weave=awning_drug,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_drug_6"
+    },
+    "east=true,north=true,south=true,weave=awning_drug,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_drug_7"
+    },
+    "east=false,north=false,south=false,weave=awning_drug,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_drug_8"
+    },
+    "east=false,north=true,south=false,weave=awning_drug,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_drug_9"
+    },
+    "east=true,north=false,south=false,weave=awning_drug,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_drug_10"
+    },
+    "east=true,north=true,south=false,weave=awning_drug,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_drug_11"
+    },
+    "east=false,north=false,south=true,weave=awning_drug,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_drug_12"
+    },
+    "east=false,north=true,south=true,weave=awning_drug,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_drug_13"
+    },
+    "east=true,north=false,south=true,weave=awning_drug,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_drug_14"
+    },
+    "east=true,north=true,south=true,weave=awning_drug,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_drug_15"
+    },
+    "east=false,north=false,south=false,weave=awning_bar,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_bar_0"
+    },
+    "east=false,north=true,south=false,weave=awning_bar,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_bar_1"
+    },
+    "east=true,north=false,south=false,weave=awning_bar,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_bar_2"
+    },
+    "east=true,north=true,south=false,weave=awning_bar,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_bar_3"
+    },
+    "east=false,north=false,south=true,weave=awning_bar,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_bar_4"
+    },
+    "east=false,north=true,south=true,weave=awning_bar,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_bar_5"
+    },
+    "east=true,north=false,south=true,weave=awning_bar,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_bar_6"
+    },
+    "east=true,north=true,south=true,weave=awning_bar,west=false": {
+      "model": "the_oldest_house:block/woven_rug/awning_bar_7"
+    },
+    "east=false,north=false,south=false,weave=awning_bar,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_bar_8"
+    },
+    "east=false,north=true,south=false,weave=awning_bar,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_bar_9"
+    },
+    "east=true,north=false,south=false,weave=awning_bar,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_bar_10"
+    },
+    "east=true,north=true,south=false,weave=awning_bar,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_bar_11"
+    },
+    "east=false,north=false,south=true,weave=awning_bar,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_bar_12"
+    },
+    "east=false,north=true,south=true,weave=awning_bar,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_bar_13"
+    },
+    "east=true,north=false,south=true,weave=awning_bar,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_bar_14"
+    },
+    "east=true,north=true,south=true,weave=awning_bar,west=true": {
+      "model": "the_oldest_house:block/woven_rug/awning_bar_15"
+    },
+    "east=false,north=false,south=false,weave=flat,west=false": {
+      "model": "the_oldest_house:block/woven_rug/flat_0"
+    },
+    "east=false,north=true,south=false,weave=flat,west=false": {
+      "model": "the_oldest_house:block/woven_rug/flat_1"
+    },
+    "east=true,north=false,south=false,weave=flat,west=false": {
+      "model": "the_oldest_house:block/woven_rug/flat_2"
+    },
+    "east=true,north=true,south=false,weave=flat,west=false": {
+      "model": "the_oldest_house:block/woven_rug/flat_3"
+    },
+    "east=false,north=false,south=true,weave=flat,west=false": {
+      "model": "the_oldest_house:block/woven_rug/flat_4"
+    },
+    "east=false,north=true,south=true,weave=flat,west=false": {
+      "model": "the_oldest_house:block/woven_rug/flat_5"
+    },
+    "east=true,north=false,south=true,weave=flat,west=false": {
+      "model": "the_oldest_house:block/woven_rug/flat_6"
+    },
+    "east=true,north=true,south=true,weave=flat,west=false": {
+      "model": "the_oldest_house:block/woven_rug/flat_7"
+    },
+    "east=false,north=false,south=false,weave=flat,west=true": {
+      "model": "the_oldest_house:block/woven_rug/flat_8"
+    },
+    "east=false,north=true,south=false,weave=flat,west=true": {
+      "model": "the_oldest_house:block/woven_rug/flat_9"
+    },
+    "east=true,north=false,south=false,weave=flat,west=true": {
+      "model": "the_oldest_house:block/woven_rug/flat_10"
+    },
+    "east=true,north=true,south=false,weave=flat,west=true": {
+      "model": "the_oldest_house:block/woven_rug/flat_11"
+    },
+    "east=false,north=false,south=true,weave=flat,west=true": {
+      "model": "the_oldest_house:block/woven_rug/flat_12"
+    },
+    "east=false,north=true,south=true,weave=flat,west=true": {
+      "model": "the_oldest_house:block/woven_rug/flat_13"
+    },
+    "east=true,north=false,south=true,weave=flat,west=true": {
+      "model": "the_oldest_house:block/woven_rug/flat_14"
+    },
+    "east=true,north=true,south=true,weave=flat,west=true": {
+      "model": "the_oldest_house:block/woven_rug/flat_15"
+    }
+  }
+}

@@ -357,7 +357,7 @@ public final class BorrascaRooms {
         // Her room: the blanket gone, her name scratched into the wall beside the reader's (the names are set for each reader).
         BuildBlocks.set(l,b.offset(NELL_WALL),BorrascaRegistry.CARVING.get().defaultBlockState().setValue(BorrascaCarvingBlock.STAGE,2).setValue(BorrascaCarvingBlock.WALL,true),F);
         // Mara's: a blanket folded on the cot.
-        set(l,b,-24,7,ROOM_Z[0],Blocks.WHITE_CARPET);set(l,b,-24,7,ROOM_Z[0]-1,Blocks.WHITE_CARPET);
+        WovenRugBlock.lay(l,b,WovenRugBlock.Weave.COT,-24,7,ROOM_Z[0]-1,-24,ROOM_Z[0]);
         // Older names, scratched low in other rooms, from other years.
         String[] older={"DANA","RUTH ANN","LISA P","JO","KATIE"};int[] rooms={2,4,9,10,12};
         for(int i=0;i<older.length;i++){int room=rooms[i];int zc=ROOM_Z[(room-1)%6];var at=new BlockPos(room<=6?-15:-23,6,zc-2);BuildBlocks.set(l,b.offset(at),BorrascaRegistry.CARVING.get().defaultBlockState().setValue(BorrascaCarvingBlock.STAGE,1).setValue(BorrascaCarvingBlock.WALL,true),F);final String name=older[i];BuildBlocks.after(l,()->BorrascaCarvingEntity.names(l,b.offset(at),name,""));}

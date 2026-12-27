@@ -12,7 +12,7 @@
     "red": "the_oldest_house:block/fire_door/red",
     "chair": "the_oldest_house:block/fire_door/chair",
     "steel": "the_oldest_house:block/fire_door/steel",
-    "card": "the_oldest_house:block/delivery/card",
+    "box": "the_oldest_house:block/delivery/box",
     "particle": "the_oldest_house:block/fire_door/door"
   },
   "elements": [
@@ -29,58 +29,60 @@
       ],
       "faces": {
         "north": {
-          "texture": "#card",
+          "texture": "#box",
           "uv": [
             0,
-            0,
-            16,
-            16
+            10,
+            10,
+            15
           ]
         },
         "south": {
-          "texture": "#card",
+          "texture": "#box",
           "uv": [
             0,
-            0,
-            16,
-            16
-          ]
-        },
-        "east": {
-          "texture": "#card",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "west": {
-          "texture": "#card",
-          "uv": [
-            0,
-            0,
-            16,
-            16
+            10,
+            10,
+            15
           ]
         },
         "up": {
-          "texture": "#card",
+          "texture": "#box",
           "uv": [
             0,
             0,
-            16,
-            16
+            10,
+            10
           ]
         },
         "down": {
-          "texture": "#card",
+          "texture": "#box",
           "uv": [
             0,
             0,
-            16,
-            16
+            10,
+            10
           ]
+        },
+        "east": {
+          "texture": "#box",
+          "uv": [
+            0,
+            0,
+            5,
+            10
+          ],
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#box",
+          "uv": [
+            0,
+            0,
+            5,
+            10
+          ],
+          "rotation": 90
         }
       }
     },

@@ -2,6 +2,15 @@
  "authorization": "Owner, 23 December 2026: \"when you come across textures like this, where the quality is out of whack with the rest of the mod/minecraft, please revise them.\"",
  "repainted": [
   {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/site_siding.png",
+   "review_04100_sha256": "4d693afdfdc2ddebced2e8810df8039d5db81128bf33ec16a53e194053002a99",
+   "sha256": "0b504c43aec0077e3b3f4e9ce58e80ef5527ffe6ad952470cfa2dc02724fc212",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
    "path": "src/main/resources/assets/the_oldest_house/textures/block/yacht_hull.png",
    "review_04100_sha256": "c20326ad8b1493743dc36c614341e3fc4829e5d5ebc3cee4ffa98752f531d471",
    "sha256": "8f5f25e0b059d02ac6c5d308b60e5bacd3d2d6a8edf8440563557d0aae2a4118",

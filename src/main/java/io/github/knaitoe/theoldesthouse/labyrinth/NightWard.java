@@ -74,8 +74,13 @@ public final class NightWard {
         // Windows set back behind the wall plane into a reveal, wired glass onto the night outside.
         window(-9,-3,-2,-1);window(-9,-16,-15,-1);window(9,-7,-6,1);
     }
-    /** A window two wide in a long wall, from z0 to z1: the glass one block out, framed all round. */
+    /**
+     * A window two wide in a long wall, from z0 to z1: the glass one block out, framed all round. 0.4.846: and the night a block beyond it, as at Karen's
+     * windows. The panes had looked straight out on the stone and the ore the ward is cut into.
+     */
     private void window(int x,int z0,int z1,int out){
+        for(int far=2;far<=3;far++)for(int y=0;y<=CEILING_Y;y++)for(int z=z0-1;z<=z1+1;z++)
+            set(x+out*far,y,z,(far==2&&y>=1&&y<=2&&z>=z0&&z<=z1?net.minecraft.world.level.block.Blocks.AIR:net.minecraft.world.level.block.Blocks.BLACK_CONCRETE).defaultBlockState());
         for(int y=0;y<=CEILING_Y;y++){ward(x+out,y,z0-1,y==0?DADO:WALL);ward(x+out,y,z1+1,y==0?DADO:WALL);}
         for(int z=z0;z<=z1;z++){
             ward(x+out,0,z,DADO);ward(x+out,CEILING_Y,z,WALL);

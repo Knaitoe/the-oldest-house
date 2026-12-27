@@ -238,11 +238,7 @@ public final class HideAndClap {
         // 0.4.570: a post that joins nothing (HouseBlocks.BED_POST): a fence here joined the wall and knocked the blindfold off it.
         BuildBlocks.set(level, base.offset(BED_POST), HouseBlocks.BED_POST.get().defaultBlockState(), flags);
         // A rug in the corner by the door, a toy piano, a little table and chair, one lamp.
-        for (int x = 2; x <= 4; x++) {
-            for (int z = -3; z <= -2; z++) {
-                BuildBlocks.set(level, base.offset(x, 0, z), Blocks.YELLOW_CARPET.defaultBlockState(), flags);
-            }
-        }
+        WovenRugBlock.lay(level, base, WovenRugBlock.Weave.CLAP, 2, 0, -3, 4, -2);
         BuildBlocks.set(level, base.offset(4, 0, -12), Blocks.NOTE_BLOCK.defaultBlockState(), flags);
         BuildBlocks.set(level, base.offset(4, 0, -8), Blocks.SPRUCE_FENCE.defaultBlockState(), flags);
         BuildBlocks.set(level, base.offset(4, 1, -8), Blocks.SPRUCE_PRESSURE_PLATE.defaultBlockState(), flags);

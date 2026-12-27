@@ -280,6 +280,11 @@ public final class Playtest0488Tests {
     }
     @AfterBatch(batch="rabbit_pass_floor") public static void rabbitFloorDone(ServerLevel ignored){if(rabbitFloor!=null){rabbitFloor.close();rabbitFloor=null;}}
 
+    /** Whether Father's carving shows on this block of the tree. */
+    private static boolean carved(ServerLevel l,net.minecraft.core.BlockPos b,int y){
+        var s=l.getBlockState(b.offset(0,y,-25));
+        return s.is(LiteraryRegistry.CARVED_TRUNK.get())?s.getValue(CarvedTrunkBlock.CUT):s.is(LiteraryRegistry.PROP.get())&&s.getValue(LiteraryPropBlock.KIND)==LiteraryPropBlock.Kind.TRUNK_MARK&&s.getValue(LiteraryPropBlock.STAGE)!=CarvedTrunkBlock.BARE;
+    }
     @GameTest(template="empty",batch="rabbit_pass_trail",timeoutTicks=2400)
     public static void theEscapeColdWaitsForFathersRetreatAndTheCarvingIsRememberedNotRequired(GameTestHelper h){
         rabbitTrail=new LiteraryTests.Fixture(h);var f=rabbitTrail;var place=LabyrinthPlace.HOLY_RABBIT;
@@ -290,10 +295,12 @@ public final class Playtest0488Tests {
         f.at(p,place,.5,0,-22.5);p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,carving);
         h.startSequence().thenIdle(15).thenExecute(()->{
             h.assertTrue(!f.own(p,place).getBoolean("CarvingAppeared"),"nothing is cut into the tree while the reader is watching it");
+            h.assertTrue(!carved(f.out,b,2)&&!carved(f.out,b,3),"and until then its bark is whole: "+f.out.getBlockState(b.offset(0,2,-25))+", "+f.out.getBlockState(b.offset(0,3,-25)));
             p.setYRot(0);p.setXRot(0);
         }).thenIdle(15).thenExecute(()->{
             var now=f.own(p,place);
             h.assertTrue(now.getBoolean("CarvingAppeared")&&!now.getBoolean("CarvingRead"),"on the last day the carving appears the first moment nobody is looking at it");
+            h.assertTrue(carved(f.out,b,2)&&carved(f.out,b,3),"the letters and the rabbit under them: "+f.out.getBlockState(b.offset(0,2,-25))+", "+f.out.getBlockState(b.offset(0,3,-25)));
             h.assertTrue(now.getBoolean("TrailOpen"),"the seen wound, two meals and two mornings open the trail");
             f.at(p,place,.5,0,-40.5);p.setYRot(180);
         }).thenIdle(40).thenExecute(()->{
@@ -312,6 +319,12 @@ public final class Playtest0488Tests {
             var plain=text(LiteraryTexts.ending(p,place,unread));
             h.assertTrue(plain.contains("Slaney")&&!plain.contains("initials"),"the account names the rabbit and leaves out a carving the reader never looked at");
             h.assertTrue(text(LiteraryTexts.ending(p,place,read)).contains("initials"),"a carving the reader did look up at is remembered in the account");
+            f.at(p,place,.5,0,-40.5);f.player("rabbit_after",place);
+        }).thenIdle(15).thenExecute(()->{
+            h.assertTrue(carved(f.out,b,2)&&carved(f.out,b,3),"somebody new to the hollow does not take the carving from whoever has seen it");
+            f.at(p,place,.5,0,400);
+        }).thenIdle(15).thenExecute(()->{
+            h.assertTrue(!carved(f.out,b,2)&&!carved(f.out,b,3),"alone there, whoever is new to it finds the bark whole: "+f.out.getBlockState(b.offset(0,2,-25))+", "+f.out.getBlockState(b.offset(0,3,-25)));
             h.succeed();
         });
     }

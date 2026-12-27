@@ -107,7 +107,7 @@ public final class MotherOfStrays {
                 wall, Blocks.STRIPPED_SPRUCE_WOOD.defaultBlockState(), Blocks.DARK_OAK_PLANKS.defaultBlockState());
         // Shelves run along the walls. The middle is a clear route back to the door.
         for (int x : new int[] {-9, 9}) BuildBlocks.box(level, base.offset(x, 0, -24), base.offset(x, 0, -2), Blocks.DARK_OAK_SLAB.defaultBlockState(), FLAGS);
-        BuildBlocks.box(level, base.offset(-2, 0, -15), base.offset(2, 0, -7), Blocks.BROWN_CARPET.defaultBlockState(), FLAGS);
+        WovenRugBlock.lay(level, base, WovenRugBlock.Weave.DEN, -2, 0, -15, 2, -7);
         BuildBlocks.set(level, base.offset(CHAIR), Blocks.DARK_OAK_STAIRS.defaultBlockState(), FLAGS);
         BuildBlocks.set(level, base.offset(CHAIR).west(), Blocks.DARK_OAK_TRAPDOOR.defaultBlockState(), FLAGS);
         BuildBlocks.set(level, base.offset(CHAIR).east(), Blocks.DARK_OAK_TRAPDOOR.defaultBlockState(), FLAGS);

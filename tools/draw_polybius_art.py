@@ -212,11 +212,12 @@ def notice():
 
 
 def clipboard():
+    """The men's clipboard: a sheet of gray lines under a steel clip, the board showing at its top. 0.4.846: eight pixels by ten in the middle of the sheet, as large as the board."""
     im = new(base='#8a5a30', seed=263, spread=4)
-    fill(im, 2, 3, 14, 15, '#f0ece0')
-    for y in range(6, 14, 2):
-        fill(im, 3, y, 12, y + 1, '#9a9a9a')
-    fill(im, 5, 1, 11, 4, '#b0b0b8')
+    for y, row in enumerate(('..cccc..', 'wwccccww', 'wwwwwwww', 'wllllllw', 'wwwwwwww', 'wlllllww', 'wwwwwwww', 'wllllwww', 'wwwwwwww', 'wwwwwwww')):
+        for x, letter in enumerate(row):
+            if letter != '.':
+                dot(im, 4 + x, 3 + y, {'w': '#f0ece0', 'c': '#b0b0b8', 'l': '#9a9a9a'}[letter])
     return im
 
 
@@ -448,13 +449,13 @@ def brawl_side():
 
 
 def brawl_marquee(half):
-    """The marquee: a row of blocks in the four players' colours stacked up like a party, lit from behind, across both halves."""
+    """The marquee: a row of blocks in the four players' colors, up and down like a party, lit from behind, across both halves. 0.4.846: sixteen by four, as large as the
+    board over the screen; a square picture had been flattened onto it."""
     im = new(base='#2a1408', seed=306 + half, spread=2)
-    fill(im, 0, 0, 16, 1, '#5a3010'); fill(im, 0, 15, 16, 16, '#5a3010')
-    colours = ['#60d0ff', '#ff7060', '#80e060', '#f0d050']
-    for i, (x, y) in enumerate([(1, 8), (5, 5), (9, 8), (12, 4)] if half == 0 else [(1, 4), (4, 8), (8, 5), (12, 8)]):
-        c = colours[(i + half * 2) % 4]
-        fill(im, x, y, x + 4, y + 4, c); fill(im, x, y, x + 4, y + 1, shade(c, 40)); fill(im, x + 3, y + 1, x + 4, y + 4, shade(c, -40))
+    colors = ['#60d0ff', '#ff7060', '#80e060', '#f0d050']
+    for i in range(4):
+        x, y, c = i * 4, 1 - i % 2, colors[(i + half * 2) % 4]
+        fill(im, x, y, x + 4, y + 3, c); fill(im, x, y, x + 4, y + 1, shade(c, 40)); fill(im, x + 3, y + 1, x + 4, y + 3, shade(c, -40))
     return im
 
 
@@ -772,7 +773,7 @@ def fitting_models():
         m[f'light_{s}'] = model([element([2, 15, 2], [14, 16, 14], {'all': 'l'})], {'l': f'light_{s}'}, f'light_{s}')
     m['change_0'] = model([element([2, 0, 6], [14, 16, 16], {'all': 's', 'north': 'f', 'up': 's'})], {'s': 'change_side', 'f': 'change_front'}, 'change_side')
     m['notice_0'] = model([element([1, 1, 15], [15, 15, 16], {'all': 'e', 'north': 'n'}, {'north': [1, 1, 15, 15]})], {'n': 'notice', 'e': 'notice_edge'}, 'notice')
-    m['clipboard_0'] = model([element([4, 0, 3], [12, 1, 13], {'all': 'c', 'up': 'c'}, {'up': [2, 1, 14, 15]})], {'c': 'clipboard'}, 'clipboard')
+    m['clipboard_0'] = model([element([4, 0, 3], [12, 1, 13], {'all': 'c'})], {'c': 'clipboard'}, 'clipboard')
     for s in range(3):
         m[f'neon_{s}'] = model([element([0, 6, 15.5], [16, 10, 16], {'north': 'n', 'south': 'n'}, {'north': [0, 6, 16, 10], 'south': [0, 6, 16, 10]})], {'n': f'neon_{s}'}, f'neon_{s}', 'translucent')
         m[f'poster_{s}'] = model([element([1, 1, 15.5], [15, 15, 16], {'north': 'p', 'south': 'p'})], {'p': f'poster_{s}'}, f'poster_{s}')
@@ -787,7 +788,7 @@ def fitting_models():
                                 {'s': 'brawl_side', 'f': f'brawl_front_{h}', 't': 'cab_top'}, 'brawl_side')
         m[f'brawl_screen_{h}'] = model([element([0, 0, 3], [16, 16, 15], {'all': 's', 'north': 's', 'up': 't', 'down': 't'}),
                                         element([0 if h else 1, 3, 2.9], [15 if h == 0 else 16, 12, 3], {'north': 'v'}, {'north': [0, 3, 16, 12]}),
-                                        element([0, 12, 1], [16, 16, 3], {'all': 's', 'north': 'm'}, {'north': [0, 0, 16, 16]})],
+                                        element([0, 12, 1], [16, 16, 3], {'all': 's', 'north': 'm'}, {'north': [0, 0, 16, 4]})],
                                        {'s': 'brawl_side', 'm': f'brawl_marquee_{h}', 't': 'cab_top', 'v': f'brawl_screen_{h}'}, 'brawl_side')
     for g in range(3):
         m[f'other_{g}'] = model([element([1, 0, 1], [15, 16, 15], {'all': 's', 'north': 'f', 'up': 't', 'down': 't'}),

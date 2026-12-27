@@ -21,6 +21,7 @@ import random
 import work_print_figures as figures
 import work_print_cases as cases
 import work_print_room as room
+from redrawn import art
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -88,17 +89,19 @@ def materials():
 # ---------------------------------------------------------------------------------------------------- fittings
 def till(part):
     """0.4.220 (owner: "improve texture and properly face the cash register"): the shop's register, its keys toward the clerk
-    behind the counter and its little display turned to the customer. part: 0 keys, 1 body, 2 display, 3 drawer, 4 open drawer."""
+    behind the counter and its little display turned to the customer. part: 0 keys, 1 body, 2 display, 3 drawer, 4 open drawer.
+    0.4.846: the keys, the drawer's front and the money in it are drawn as large as they are, in the corner of their sheets."""
     if part == 0:
         im = new(base='#cfc6b2', seed=101, spread=2)
-        fill(im, 1, 1, 15, 4, '#2a2a2a'); fill(im, 2, 2, 10, 3, '#3a2a10')
-        for x in range(3, 9):
-            im.load()[x, 2] = shade('#e8a040', 0) if x % 2 else shade('#3a2a10', 0)
-        keys = ('#8a8478', '#8a8478', '#8a8478', '#c84a3a', '#4a7aa8')
-        for row, y in enumerate(range(6, 15, 2)):
-            for col, x in enumerate(range(2, 14, 3)):
-                fill(im, x, y, x + 2, y + 1, keys[4] if col == 3 and row < 2 else keys[3] if col == 3 else keys[0])
-        fill(im, 13, 6, 15, 15, '#e8e2d2')
+        im.alpha_composite(art("""
+            ddddddddddd
+            dodododdddd
+            ...........
+            .k.k.k.b.w.
+            .........w.
+            .k.k.k.r.w.
+            .........w.
+            .k.k.k.r.w.""", {'d': '#2f2a24', 'o': '#e8a040', 'k': '#7c766a', 'b': '#4a7aa8', 'r': '#c84a3a', 'w': '#ece6d8'}), (0, 0))
         return im
     if part == 1:
         im = new(base='#bfb6a2', seed=102, spread=2)
@@ -116,25 +119,26 @@ def till(part):
                         im.load()[x0 + i, 5 + j] = shade('#40e070', 0)
         return im
     if part == 3:
-        im = new(base='#b8af9a', seed=104, spread=2)
-        fill(im, 1, 1, 15, 15, '#c4bba6'); fill(im, 6, 6, 10, 8, '#6a6458')
+        im = new(base='#c4bba6', seed=104, spread=2)
+        fill(im, 0, 0, 11, 1, '#a89f8a'); fill(im, 4, 1, 7, 2, '#6a6458')
         return im
     im = new(base='#2a2a2a', seed=105, spread=2)
-    for i, x0 in enumerate(range(1, 15, 3)):
-        fill(im, x0, 1, x0 + 2, 8, ('#7a9a6a', '#8aa878', '#7a9a6a', '#a8b890', '#7a9a6a')[i % 5])
-    for i, x0 in enumerate(range(1, 15, 3)):
-        fill(im, x0, 10, x0 + 2, 14, '#a8a8a0' if i % 2 else '#c8a050')
+    im.alpha_composite(art("""
+        .gg.hh.gg.
+        .gg.hh.gg.
+        .ss.cc.ss.
+        bbbbbbbbbb""", {'g': '#7a9a6a', 'h': '#a8b890', 's': '#a8a8a0', 'c': '#c8a050', 'b': '#b8af9a'}), (0, 0))
     return im
 
 
 def till_on(stage):
     """0.4.220: the till on the counter keys toward the clerk (the model's south), its drawer under them; the display stands at the back,
     turned to the customer. Stage 2 is the till with its drawer open."""
-    es = [element([2.5, 16, 3], [13.5, 18.5, 13], {'all': 'b', 'south': 'd'}, None, {'south': [0, 0, 16, 16]}),
-          element([2.5, 18.5, 5], [13.5, 20, 13], {'all': 'b', 'up': 'k'}, None, {'up': [0, 0, 16, 16]}),
+    es = [element([2.5, 16, 3], [13.5, 18.5, 13], {'all': 'b', 'south': 'd'}, None, {'south': [0, 0, 11, 2.5]}),
+          element([2.5, 18.5, 5], [13.5, 20, 13], {'all': 'b', 'up': 'k'}, None, {'up': [0, 0, 11, 8]}),
           element([4, 20, 4], [12, 23.5, 6], {'all': 'b', 'north': 'v'}, None, {'north': [0, 2, 16, 14]})]
     if stage == 2:
-        es += [element([3, 16.2, 13], [13, 18.2, 17], {'all': 'b', 'up': 'o', 'south': 'd'}, None, {'up': [0, 0, 16, 16], 'south': [0, 0, 16, 16]})]
+        es += [element([3, 16.2, 13], [13, 18.2, 17], {'all': 'b', 'up': 'o', 'south': 'd'}, None, {'up': [0, 0, 10, 4], 'south': [0, 0, 10, 2]})]
     return es
 
 

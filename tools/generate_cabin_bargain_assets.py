@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""The cabin bargain (0.4.51): original synthesized cues, the two snow globes, the given arm and the stump's bandage.
+"""The cabin bargain (0.4.51): original synthesized cues, the storm's rain and leaves, and the stump's bandage.
 
 No samples, recordings or words. Every cue is mono and gets an English subtitle. Run from the repository root:
     python3 tools/generate_cabin_bargain_assets.py
 """
 from pathlib import Path
-import json, math, random
+import json, random
 import flicker
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/the_oldest_house'
@@ -194,50 +194,14 @@ def save(path, im):
 
 def textures():
     rng = random.Random(451)
-    # Glass with snow caught in the water: mostly clear, pale edge, white flakes. Cracked: a dark break and a dry upper third.
-    for name, broken in (('cabin_globe_glass', False), ('cabin_globe_glass_cracked', True)):
-        im = Image.new('RGBA', (16, 16), (196, 222, 236, 70))
-        d = ImageDraw.Draw(im)
-        d.rectangle((0, 0, 15, 15), outline=(230, 244, 250, 130))
-        d.point((2, 2), fill=(255, 255, 255, 200)); d.point((3, 2), fill=(255, 255, 255, 160)); d.point((2, 3), fill=(255, 255, 255, 160))
+    # 0.4.846: the two snow globes and the given arm are drawn by tools/draw_first_items.py. The numbers their snow, their wood and the arm's
+    # skin used up are drawn here all the same, so that the bandage comes out as it was.
+    for highest in (1, 6):
         for _ in range(14):
-            x, y = rng.randrange(1, 15), rng.randrange(1 if not broken else 6, 15)
-            im.putpixel((x, y), (250, 252, 255, 230))
-        if broken:
-            for y in range(1, 5):
-                for x in range(1, 15):
-                    im.putpixel((x, y), (214, 226, 232, 40))
-            d.line((10, 0, 9, 3, 11, 5, 8, 9, 9, 12), fill=(44, 52, 58, 220))
-            d.line((9, 3, 6, 4), fill=(60, 70, 76, 200))
-        save(f'textures/item/{name}.png', im)
-    base = Image.new('RGBA', (16, 16), (74, 46, 30, 255))
-    d = ImageDraw.Draw(base)
-    for y in range(16):
-        for x in range(16):
-            n = rng.randrange(-6, 7) + int(math.sin(x * .6 + y * .1) * 4)
-            base.putpixel((x, y), (max(0, 74 + n), max(0, 46 + n), max(0, 30 + n // 2), 255))
-    d.line((0, 3, 15, 3), fill=(112, 82, 46, 255)); d.line((0, 12, 15, 12), fill=(48, 29, 19, 255))
-    save('textures/item/cabin_globe_base.png', base)
-    # The little world inside: snow ground, a dark cabin with a lit window, a lake strip and a jetty.
-    scene = Image.new('RGBA', (16, 16), (236, 240, 244, 255))
-    d = ImageDraw.Draw(scene)
-    d.rectangle((0, 0, 15, 4), fill=(66, 92, 116, 255)); d.rectangle((6, 0, 7, 4), fill=(110, 84, 56, 255))
-    d.rectangle((3, 7, 11, 14), fill=(84, 56, 38, 255)); d.rectangle((2, 6, 12, 7), fill=(52, 36, 28, 255))
-    d.rectangle((6, 9, 8, 11), fill=(236, 196, 104, 255)); d.rectangle((9, 12, 10, 14), fill=(40, 28, 22, 255))
-    save('textures/item/cabin_globe_scene.png', scene)
-    # The given arm: skin with a sleeve hem near the top, a hand at the bottom, the cut end wrapped in stained linen.
-    arm = Image.new('RGBA', (16, 16), (196, 160, 128, 255))
-    d = ImageDraw.Draw(arm)
-    for y in range(16):
-        for x in range(16):
-            n = rng.randrange(-5, 6)
-            arm.putpixel((x, y), (184 + n, 150 + n, 120 + n, 255))
-    d.rectangle((0, 0, 15, 3), fill=(222, 214, 196, 255))
-    for x in range(0, 16, 3):
-        d.point((x, 1), fill=(180, 170, 150, 255))
-    d.rectangle((0, 2, 15, 3), fill=(120, 34, 30, 255)); d.point((4, 1), fill=(150, 46, 38, 255)); d.point((11, 0), fill=(150, 46, 38, 255))
-    d.line((0, 12, 15, 12), fill=(160, 124, 96, 255)); d.line((4, 13, 4, 15), fill=(150, 116, 90, 255)); d.line((8, 13, 8, 15), fill=(150, 116, 90, 255)); d.line((12, 13, 12, 15), fill=(150, 116, 90, 255))
-    save('textures/item/cabin_given_arm.png', arm)
+            rng.randrange(1, 15), rng.randrange(highest, 15)
+    for low, high in ((-6, 7), (-5, 6)):
+        for _ in range(16 * 16):
+            rng.randrange(low, high)
     # The stump's bandage (32x16): wide box at row 0, slim box at row 8; darker and red at the end.
     bandage = Image.new('RGBA', (32, 16), (0, 0, 0, 0))
     for row, w in ((0, 4), (8, 3)):
@@ -287,44 +251,6 @@ def particles():
         p.write_text(flicker.dumps({'textures': [f'the_oldest_house:{name}_{i}' for i in range(count)]}, indent=2) + '\n')
 
 
-def models():
-    tex = {'glass': 'the_oldest_house:item/cabin_globe_glass', 'base': 'the_oldest_house:item/cabin_globe_base',
-           'scene': 'the_oldest_house:item/cabin_globe_scene'}
-    display = {'gui': {'rotation': [25, -35, 0], 'translation': [0, 0, 0], 'scale': [.9, .9, .9]},
-               'ground': {'translation': [0, 2, 0], 'scale': [.5, .5, .5]},
-               'fixed': {'translation': [0, 0, 0], 'scale': [.9, .9, .9]},
-               'thirdperson_righthand': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [.55, .55, .55]},
-               'firstperson_righthand': {'rotation': [0, -35, 10], 'translation': [0, 3, 0], 'scale': [.7, .7, .7]},
-               'firstperson_lefthand': {'rotation': [0, -35, 10], 'translation': [0, 3, 0], 'scale': [.7, .7, .7]}}
-
-    def cube(a, b, t, uv=(0, 0, 16, 16)):
-        return {'from': a, 'to': b, 'faces': {f: {'texture': '#' + t, 'uv': list(uv)} for f in ('north', 'south', 'east', 'west', 'up', 'down')}}
-
-    def globe(cracked):
-        t = dict(tex, particle=tex['base'])
-        if cracked:
-            t['glass'] = 'the_oldest_house:item/cabin_globe_glass_cracked'
-        water = 9.5 if cracked else 13
-        els = [cube([3, 0, 3], [13, 3, 13], 'base'), cube([2.5, 0, 2.5], [13.5, 1, 13.5], 'base'),
-               cube([5.5, 3, 5.5], [10.5, 3.2, 10.5], 'scene'),
-               cube([6.5, 3.2, 7], [9.5, 5.2, 9.5], 'scene', (3, 7, 11, 14)), cube([6.2, 5.2, 6.8], [9.8, 5.8, 9.7], 'scene', (2, 6, 12, 7)),
-               cube([4, 3, 4], [12, water, 12], 'glass'), cube([5, water, 5], [11, 14, 11], 'glass')]
-        return {'textures': t, 'elements': els, 'display': display, 'render_type': 'minecraft:translucent'}
-
-    def write(path, obj):
-        p = A / path
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(flicker.dumps(obj, indent=2) + '\n')
-
-    write('models/item/cabin_snow_globe.json', globe(False))
-    write('models/item/cabin_cracked_snow_globe.json', globe(True))
-    arm = {'textures': {'skin': 'the_oldest_house:item/cabin_given_arm', 'particle': 'the_oldest_house:item/cabin_given_arm'},
-           'elements': [cube([6.5, 2, 6.5], [9.5, 13, 9.5], 'skin', (0, 2, 16, 12)), cube([6.2, 13, 6.2], [9.8, 15, 9.8], 'skin', (0, 0, 16, 4)),
-                        cube([6.4, 0, 6.6], [9.6, 2.2, 9.4], 'skin', (0, 12, 16, 16)), cube([9.3, .8, 7], [10.4, 2.4, 8.4], 'skin', (0, 12, 16, 16))],
-           'display': display}
-    write('models/item/cabin_given_arm.json', arm)
-
-
 def registry(lengths):
     sounds = json.loads((A / 'sounds.json').read_text())
     lang = json.loads((A / 'lang/en_us.json').read_text())
@@ -347,7 +273,6 @@ def main():
         lengths[name] = round(write(name, make(np.random.default_rng(4510 + i)), looped=name in LOOPED), 3)
     textures()
     particles()
-    models()
     registry(lengths)
     print(flicker.dumps(lengths))
 

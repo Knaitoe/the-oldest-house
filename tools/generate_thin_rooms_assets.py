@@ -418,31 +418,8 @@ def wainscot():
     return img
 
 
-def plaster(seed=1062, stain=False):
-    rng = random.Random(seed)
-    img = canvas()
-    for y in range(16):
-        for x in range(16):
-            px(img, x, y, mul((222, 216, 202), 1 + rng.choice((0, 0, 0, .02, -.03))))
-    if stain:  # a faint damp bloom, darker at its uneven edge
-        for y in range(16):
-            for x in range(16):
-                d = math.hypot(x - 10, (y - 6) * 1.3) + rng.choice((0, .4, -.4))
-                if d <= 3.2:
-                    r, g, b, a = img.getpixel((x, y)); px(img, x, y, mix((r, g, b), (200, 188, 160), .5 if d > 2.4 else .25))
-    x, y = 2, 13
-    for _ in range(6):  # a hairline crack
-        px(img, x, y, (170, 164, 150)); x += 1; y -= rng.choice((0, 1))
-    return img
-
-
-def plaster_cornice():
-    img = plaster(1063)
-    for x in range(16):
-        px(img, x, 0, (240, 236, 226)); px(img, x, 5, (180, 172, 160)); px(img, x, 6, (236, 230, 218)); px(img, x, 15, (170, 162, 150))
-        if x % 3 == 0:
-            px(img, x, 3, (190, 182, 168))
-    return img
+# 0.4.846: the manor's plaster and its cornice are drawn by tools/draw_plain_plasters.py, their models too. blockstate() writes manor.json whole: run
+# that tool again after this one.
 
 
 def flags(seed=1064):
@@ -765,7 +742,7 @@ TEXTURES = {
     'masque/clock_face': lambda: clock_face(False), 'masque/clock_face_stopped': lambda: clock_face(True),
     'masque/gilt': gilt, 'masque/music': music, 'masque/mask': mask, 'masque/invitation': invitation, 'masque/silver': silver,
     'manor/boards': boards, 'manor/wet_boards': lambda: wet(boards(), 1080), 'manor/damask': damask, 'manor/wainscot': wainscot,
-    'manor/cornice': plaster_cornice, 'manor/plaster': lambda: plaster(1062, True), 'manor/flags': flags,
+    'manor/flags': flags,
     'manor/wet_flags': lambda: wet(flags(), 1081, (4, 11)), 'manor/glazing': glazing, 'manor/rug': rug,
     **{f'manor/rug_{w}': (lambda w=w: rug_piece(w)) for w in ('field', 'edge', 'corner')},
     **{f'manor/portrait_{i}': (lambda i=i: portrait(i)) for i in range(4)},
@@ -876,8 +853,6 @@ def manor_models():
     cube('manor', 'wet_boards', side='manor/boards', top='manor/wet_boards')
     cube('manor', 'damask', 'manor/damask')
     cube('manor', 'wainscot', 'manor/wainscot')
-    cube('manor', 'cornice', side='manor/cornice', top='manor/plaster', bottom='manor/plaster')
-    cube('manor', 'plaster', 'manor/plaster')
     cube('manor', 'flags', 'manor/flags')
     cube('manor', 'wet_flags', side='manor/flags', top='manor/wet_flags')
     side = ('east', 'west', 'up', 'down')

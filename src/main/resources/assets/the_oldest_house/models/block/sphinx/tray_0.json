@@ -4,6 +4,7 @@
   "textures": {
     "a": "the_oldest_house:block/sphinx/ashlar",
     "t": "the_oldest_house:block/sphinx/tray",
+    "c": "the_oldest_house:block/sphinx/tray_top",
     "particle": "the_oldest_house:block/sphinx/tray"
   },
   "elements": [
@@ -64,13 +65,7 @@
           "texture": "#t"
         },
         "up": {
-          "texture": "#t",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#c"
         },
         "down": {
           "texture": "#t"

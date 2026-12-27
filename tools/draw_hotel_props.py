@@ -631,6 +631,101 @@ def photo():
     p.done(*hotel('photo'), photo=NS + 'block/stanley/party')
 
 
+# ------------------------------------------------------------------------------------------------ the dining room's tables
+LINEN, SILVER, SILVER_LIT = '#e8e4d8', '#a4a8ac', '#d3d6d6'
+
+
+def damask():
+    """The cloth from above: white woven on white, a line along its border, and the two creases it was ironed with."""
+    im = flat(16, 16, LINEN, 846, 0)
+    for y in range(16):
+        for x in range(16):
+            a, b = min(x, 15 - x), min(y, 15 - y)
+            lift = -9 if min(a, b) == 1 else 0 if min(a, b) == 0 else -5 if (a + b) % 4 == 0 else 0
+            put(im, x, y, tone(LINEN, lift + (4 if x == 7 or y == 7 else -4 if x == 8 or y == 8 else 0)))
+    return im
+
+
+def drop(folds):
+    """One side of it, from the table's edge down to the corners' tips. Each fold is (where, how wide, how far down it begins): a lit ridge, and the shade it
+    throws beside it, deepest at the hem."""
+    im = flat(16, 14, tone(LINEN, -6), 852, 0)
+    for x in range(16):
+        put(im, x, 0, tone(LINEN, 4))
+    for at, wide, top in folds:
+        for y in range(top, 14):
+            deep = min(1, (y - top + 2) / 6)
+            put(im, at, y, tone(LINEN, 5))
+            for k in range(1, wide + 1):
+                if at + k < 16:
+                    put(im, at + k, y, tone(LINEN, round((-46 if k == 1 else -26) * deep)))
+    for x in range(16):
+        y = 13 if x < 3 or x > 12 else 11
+        put(im, x, y, tone(im.getpixel((x, y))[:3], -16))
+    return im
+
+
+def tables():
+    """A table for two in the dining room under a white cloth that hangs over its edges, longest at the corners, and shows the feet of four walnut legs. Cleared,
+    or laid with two places around a candle: what the guest is served lies on the plate to the south, and then what is left of it. (0.4.846. It had been one
+    whole cube of cloth, and the cleared ones read as crates.)"""
+    for name, stage in (('table', None), ('table_set_0', 0), ('table_set_1', 1), ('table_set_2', 2)):
+        p = Piece(name, 48 if stage is None else 64)
+        cloth = damask()
+        if stage is not None:
+            for z in (3, 12):  # a fork and a knife beside each plate
+                for x in (3, 12):
+                    fill(cloth, x, z - 2, x, z + 1, SILVER); put(cloth, x, z - 2 if z == 3 else z + 1, SILVER_LIT); fill(cloth, x + 1, z - 1, x + 1, z + 1, tone(LINEN, -18))
+        p.put('top', cloth)
+        p.put('drop_0', drop(((1, 1, 3), (4, 2, 2), (8, 1, 4), (11, 2, 2), (14, 1, 3)))); p.put('drop_1', drop(((0, 2, 3), (4, 1, 5), (6, 2, 2), (10, 1, 3), (13, 1, 2))))
+        p.put('leg', timber(2, 4, WALNUT, 849, 'y')); p.put('hem', flat(3, 3, tone(LINEN, -34), 850, 0))
+        if stage is not None:
+            p.put('plate', art("""
+                .www.
+                wssow
+                wsssw
+                wsssw
+                .www.""", {'w': '#faf8f1', 's': '#dedcd4', 'o': '#cdcbc3'})); p.put('rim', flat(5, 1, '#d5d1c5', 851, 0))
+            p.put('wax', art('ww\nww\nwv', {'w': '#f3ecd6', 'v': '#ddd3b8'})); p.put('wax_up', art('ww\nwv', {'w': '#f8f2df', 'v': '#e4dabf'}))
+            p.put('brass', art('ggb\ngbb\nbbd', {'g': GILT, 'b': BRASS, 'd': BRONZE})); p.put('wick', art('o\ny', {'y': '#fff0b0', 'o': '#ffb04a'}))
+            p.put('glass', art('kg\ngg', {'g': '#b9cbd0', 'k': '#eef6f7'})); p.put('glass_up', art('gg\ngw', {'g': '#e6f0f1', 'w': '#9fb4ba'}))
+            if stage == 1:
+                p.put('meat', art('mnm\nnmm', {'m': '#7c4526', 'n': '#955a31'})); p.put('green', art('gh\nhg', {'g': '#4f7a34', 'h': '#6a9444'})); p.put('potato', art('p', {'p': '#dfc36f'}))
+            if stage == 2:
+                p.put('crumb', art('c', {'c': '#a37d52'})); p.put('done', art('f\nf\nf', {'f': SILVER}))
+        sides = {'north': 'drop_0', 'south': 'drop_0', 'east': 'drop_1', 'west': 'drop_1'}
+        p.box(0, 4, 0, 16, 16, 16, up='top', **sides)
+        for x in (0, 13):  # the four tips of the cloth, each folded around its corner; a side's picture runs from the left of whoever looks at it
+            for z, f in ((0, 'north'), (15, 'south')):
+                p.box(x, 2, z, x + 3, 4, z + 1, 'hem', up=None, **{f: (sides[f], x if f == 'south' else 13 - x, 12)}, **{'west' if x == 0 else 'east': None})
+        for z in (0, 13):
+            for x, f in ((0, 'west'), (15, 'east')):
+                p.box(x, 2, z, x + 1, 4, z + 3, 'hem', up=None, **{f: (sides[f], z if f == 'west' else 13 - z, 12)}, **{'north' if z == 0 else 'south': None, 'down': None})
+        for x in (2, 12):
+            for z in (2, 12):
+                p.box(x, 0, z, x + 2, 4, z + 2, 'leg', up=None)
+        if stage is not None:
+            for z in (1, 10):  # a plate is round: a wide box with a narrow one before and behind it
+                p.box(5, 16, z + 1, 10, 16.5, z + 4, 'rim', up=('plate', 0, 1), down=None)
+                p.box(6, 16, z, 9, 16.5, z + 1, 'rim', up=('plate', 1, 0), down=None, south=None); p.box(6, 16, z + 4, 9, 16.5, z + 5, 'rim', up=('plate', 1, 4), down=None, north=None)
+            for x, z in ((2, 6), (12, 8)):  # each glass stands by its own knife
+                p.box(x, 16, z, x + 2, 16.4, z + 2, 'glass', up='glass_up', down=None); p.box(x + .6, 16.4, z + .6, x + 1.4, 17.6, z + 1.4, 'glass', up=None, down=None)
+                p.box(x, 17.6, z, x + 2, 19.6, z + 2, 'glass', up='glass_up')
+            p.box(6, 16, 6.5, 9, 16.6, 9.5, 'brass', down=None)
+            p.box(6.5, 16.6, 7, 8.5, 19.6, 9, 'wax', up='wax_up', down=None)
+            p.box(7, 19.6, 7.5, 8, 21.6, 8.5, 'wick', down=None)
+            p.boxes[-1]['shade'] = False
+            for f in p.boxes[-1]['faces'].values():
+                f['neoforge_data'] = {'block_light': 15, 'sky_light': 0}
+            if stage == 1:
+                p.box(6, 16.5, 12, 9, 17.3, 14, 'meat', down=None); p.box(6, 16.5, 11, 8, 17, 12, 'green', down=None); p.box(8, 16.5, 11, 9, 17.3, 12, 'potato', down=None)
+            if stage == 2:
+                for x, z in ((6, 11), (8, 13)):
+                    p.box(x, 16.5, z, x + 1, 16.8, z + 1, 'crumb', down=None)
+                p.box(7, 16.5, 11, 8, 16.8, 14, up='done')
+        p.done(f'stanley_{name}')
+
+
 # ------------------------------------------------------------------------------------------------ the film projector
 OLIVE, OLIVE_LIT, OLIVE_DEEP = '#757b6b', '#929983', '#4a5146'
 STEEL, STEEL_LIT, STEEL_DEEP = '#8f9498', '#c3c8ca', '#5d6266'
@@ -1067,7 +1162,7 @@ def states():
                                                             for corner in ('all', 'north_west', 'north_east', 'south_west', 'south_east')}}
 
 
-for draw in (piano, typewriter, boiler, gauge, meal, reception, hose_rack, headstones, patch, photo, projector, incubator, mail_slot, archive_files, name_stand, casket, letters, album, sitting, seance_table, cabinet, states):
+for draw in (piano, typewriter, boiler, gauge, meal, reception, hose_rack, headstones, patch, photo, tables, projector, incubator, mail_slot, archive_files, name_stand, casket, letters, album, sitting, seance_table, cabinet, states):
     draw()
 
 if __name__ == '__main__':

@@ -356,40 +356,6 @@ def back_bar():
     return img
 
 
-def cloth():
-    """White damask table linen falling in folds."""
-    img = canvas()
-    for y in range(16):
-        for x in range(16):
-            px(img, x, y, (238, 236, 230) if x % 5 else (214, 212, 206))
-    return img
-
-
-def setting(stage):
-    """The table for two from above: two plates, silver either side, glasses, a candle between. One plate is the guest's."""
-    img = cloth()
-    for y in range(16):
-        for x in range(16):
-            if (x + y) % 7 == 0:
-                px(img, x, y, (226, 224, 218))
-    for cz, mine in ((3, False), (12, True)):
-        for dx in range(-2, 3):
-            for dz in range(-2, 3):
-                if abs(dx) + abs(dz) <= 3:
-                    px(img, 7 + dx, cz + dz, (250, 250, 250) if abs(dx) + abs(dz) < 3 else (200, 196, 190))
-        for dz in range(-2, 3):
-            px(img, 4, cz + dz, (186, 190, 196)); px(img, 11, cz + dz, (186, 190, 196))
-        px(img, 12, cz - 2, (220, 228, 234))
-        if mine and stage == 1:
-            for dx, dz in ((-1, 0), (0, 0), (1, 0), (0, -1), (0, 1)):
-                px(img, 7 + dx, cz + dz, (130, 70, 38))
-            px(img, 6, cz - 1, (78, 120, 52)); px(img, 8, cz + 1, (78, 120, 52))
-        if mine and stage == 2:
-            px(img, 6, cz, (170, 140, 110)); px(img, 8, cz - 1, (170, 140, 110))
-    fill(img, 7, 7, 8, 8, (240, 232, 200)); px(img, 7, 7, (250, 200, 80))
-    return img
-
-
 def card():
     img = canvas((236, 228, 206, 255))
     for i in range(16):
@@ -595,8 +561,7 @@ TEXTURES = {
     **{f'outside_low_{s}': (lambda s=s: window_out(True, s)) for s in range(4)},
     **{f'outside_high_{s}': (lambda s=s: window_out(False, s)) for s in range(4)},
     'frame': frame, 'walnut16': walnut, 'panel_front': panel_front, 'counter_top': counter_top, 'ledger': ledger,
-    'key_rack': key_rack, 'bar_front': bar_front, 'back_bar': back_bar, 'cloth': cloth,
-    **{f'setting_{s}': (lambda s=s: setting(s)) for s in range(3)},
+    'key_rack': key_rack, 'bar_front': bar_front, 'back_bar': back_bar,
     'card': card, 'easel': easel, 'crystal': crystal, 'shade': shade, 'brass16': brass, 'notice': notice, 'book': book,
     'valve': valve, 'switch': switch, 'time_clock': time_clock, 'range_front': range_front, 'range_top': range_top,
     'steel16': steel, 'enamel': enamel, 'tub_head': lambda: tub_top(True), 'tub_foot': lambda: tub_top(False), 'trunk': trunk,
@@ -635,15 +600,7 @@ def models():
     m('bar_counter', [box((0, 0, 3), (16, 14, 16), 'w', overrides={'north': 'f'}), top(), box((0, 2, 1), (16, 3, 2), 'r')],
       {'w': 'walnut16', 'f': 'bar_front', 'c': 'counter_top', 'r': 'brass16'}, 'bar_front')
     m('back_bar', [box((0, 0, 6), (16, 16, 16), 'w', overrides={'north': 'b'})], {'w': 'walnut16', 'b': 'back_bar'}, 'back_bar')
-    m('table', [box((0, 0, 0), (16, 16, 16), 'c', overrides={'down': 'w'})], {'c': 'cloth', 'w': 'walnut16'}, 'cloth')
-    for s in range(3):
-        # The candle takes the game's own candle picture as the game's candle does: its sides from the strip down the picture's
-        # left edge, its top from the square above (0.4.651; from where it lies it fell on the picture's empty middle).
-        m(f'table_set_{s}', [box((0, 0, 0), (16, 16, 16), 'c', overrides={'up': 't', 'down': 'w'}),
-                             box((7, 16, 7), (9, 19, 9), 'k', uv={**{d: (0, 8, 2, 11) for d in ('north', 'south', 'east', 'west')},
-                                                                 'up': (0, 6, 2, 8), 'down': (0, 14, 2, 16)}),
-                             box((7.5, 19, 7.5), (8.5, 20, 8.5), 'f', glow=True, shade=False)],
-          {'c': 'cloth', 't': f'setting_{s}', 'w': 'walnut16', 'k': 'minecraft:block/white_candle', 'f': 'minecraft:block/fire_0'}, 'cloth')
+    # The dining room's tables are drawn by tools/draw_hotel_props.py (0.4.846).
     m('easel', [box((3, 0, 8), (4, 16, 9), 'w'), box((12, 0, 8), (13, 16, 9), 'w'), box((7.5, 0, 10), (8.5, 14, 11), 'w'),
                 box((2, 5, 7), (14, 6, 9), 'w'), box((3, 6, 7.5), (13, 15, 8), 'c', overrides={'south': 'w'})], {'w': 'easel', 'c': 'card'}, 'card')
     m('chandelier', [box((7.5, 10, 7.5), (8.5, 16, 8.5), 'b'), box((3, 8, 3), (13, 10, 13), 'b', overrides={'down': 'k', 'up': 'k'}),

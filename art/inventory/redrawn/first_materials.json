@@ -1,0 +1,203 @@
+{
+ "authorization": "Owner, 23 December 2026: \"when you come across textures like this, where the quality is out of whack with the rest of the mod/minecraft, please revise them.\"",
+ "repainted": [
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/crimson_floor.png",
+   "review_04100_sha256": "13c33387402ebcd0ac869e22eddc9c0acad288a34111902de1ea95821eb21232",
+   "sha256": "c4e3a27510a80612709a05972f5ac7a431b07d7f85c06c9dc8c3b2d2cda26af1",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/elk_tape.png",
+   "review_04100_sha256": "14efaf8df6f7bb102e59c876a18105aea557a9a1a7ff652e0d35105a95051a88",
+   "sha256": "1674e6afb3d18ae5ca7476a228c5612fb8ab4bc1215fccdd3b6bd4913a703be9",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/elk_tape_peeled.png",
+   "review_04100_sha256": "4ea5a90b0b872ef1a5692636bda0bdf5abb6a270af2c904e354b25dbd2f28c10",
+   "sha256": "f6add8543eb86b4503968f7c7dc61608c4b83784dabceb8cede1f68002fce71c",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/lake_house_compressor_base.png",
+   "review_04100_sha256": "b612e1fb177acb1ef126020d20d37a8c9903b1b85a62bbbaf2eb5e5f6e46e2dd",
+   "sha256": "86a44c52331c224b518c9f9292680f3551db4253ef7c42ea93114b3fcbbd0103",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/lake_house_compressor_engine.png",
+   "review_04100_sha256": "ff9de9d27ffddd784ecdd64164d950b339e0ed75c7eec7c2ce4ff6ab741c8e5e",
+   "sha256": "e97e227db3e7068a504e2c0da293c4ec60fc04376d85c1acab700e0e825438ec",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/lake_house_compressor_gauge.png",
+   "review_04100_sha256": "f30d40e981f4e94fe06c882421a3afbb878d67e754b0a16b76fd2aad0527fe07",
+   "sha256": "30b22edfd9b7104a33287428866dda3f1635b2cda07cccbdc991a3fc909adb27",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/lake_house_compressor_tank.png",
+   "review_04100_sha256": "c6659c973e836e7f59b5f8cd3b7d99f4450ef8b07235a1ec8f9ec6eaa6c6fdb7",
+   "sha256": "7eebddfcf7b8d33bc9a7d321b537f04c724218705b3b366b804b5dd20a478c79",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/manufactured_siding.png",
+   "review_04100_sha256": "1cb51d36facce5fd54f013116b0b2049d765b28797c2c76131ea53d4a01319ae",
+   "sha256": "770180470c2f81c7018d7ec9cdecfa9da1e99ae7a24409ba7d4049404cffe10c",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/notebook_cover.png",
+   "review_04100_sha256": "ac8efb5cbc2a361616057d395cc270b31095d24ecb74a05a91e0d15e8abfc594",
+   "sha256": "201c1c2c86f693a0d3323f4c83a9c58b06bc3ae28f65ff3cd515041a7718f89f",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/nursery_wallpaper.png",
+   "review_04100_sha256": "eae8935b7c575dcb124ddf2fe527026152fb83f8d8aada8fc9150d9e0b223192",
+   "sha256": "dfebbf8b787e0695f2142cd7885f2caec43d42d61a891fd024137ab91c508a0b",
+   "size": [
+    16,
+    128
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/nursery_wallpaper_figure.png",
+   "review_04100_sha256": "728f66656c16926ed2c0fdfe61e87e8954920f9fc3bed0e86e8eefbe9ee4e504",
+   "sha256": "410ca44a0d9459b77e387715a949ef583e9b13a9a1006aa2e2cde63ec5f269aa",
+   "size": [
+    16,
+    128
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/nursery_wallpaper_figure_peeled.png",
+   "review_04100_sha256": "465cbd4bc3c2de5a59ece313bc225f55bfa81d32112e388fc4dcda9497b554b4",
+   "sha256": "c52c78db4a52c0a4da1c0d5afcc3c267906493651bc11ed327fc8897cdd5e9db",
+   "size": [
+    16,
+    128
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/nursery_wallpaper_peeled.png",
+   "review_04100_sha256": "4c7eb1eb8bc1a6117f2483e7f529d73821393d2c7bd132c6693001a111c1cb4b",
+   "sha256": "b9389330a33f7607a3559425429e589e35f5a0f046927f59641282ab8f2f6f8e",
+   "size": [
+    16,
+    128
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/rabbit_carved_trunk.png",
+   "review_04100_sha256": "713b8a5ceb07282dcc98f6b462118ae815dcbf29807bb2f204d10c46dd19ea5f",
+   "sha256": "5a3d3964eb10bc5687a4643a2a029207475feccc4c8a254983169f2445e03c1f",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/safety_fence.png",
+   "review_04100_sha256": "8f0943356c97e1041d35e557ed303af49180e06961bb42d28f40f99c17e76cb7",
+   "sha256": "cf9dd2e4a43be6202642c15acc371071e701d5b229e92cd4a1ae212eb6df5b59",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/seance_wainscot.png",
+   "review_04100_sha256": "bcf21002a24690aee0f98ce3cc84e62f9fcc77590a0b465c1220e8105b0d341e",
+   "sha256": "f2c806d5e17ff8a7b4a54850b6fde3042a60a6d66131637209e6e9fd7905dab1",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/seance_wallpaper.png",
+   "review_04100_sha256": "e02253c309cfbf8df4d0511d9cbf4e904f676a5bc0d79b718621bb20baf3ae7a",
+   "sha256": "cd8d17916b6b9e47ac55a17bc1f7762bc9a88e586749ee6f6beb07a97f450d7a",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/stanley/carpet.png",
+   "review_04100_sha256": "3679e626de354074432b13eb9aa95537872c73def384334157fc5cf927a1300c",
+   "sha256": "ad282071f0688817c49acbddbad9ffb90b448afa890f9dc465b9ca0a2ced28f5",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/stanley/ceiling.png",
+   "review_04100_sha256": "a1d466ce8e960f970564ccd2061f00ba16fbfdcfdcf3cd0ee32ee8c7721747af",
+   "sha256": "1fbe6736a0a431a049c13f00fab0252ee777da59cde2a4f5d54bc33f6c2a7c29",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/stanley/wainscot.png",
+   "review_04100_sha256": "13cd1c5d8480147761492ca862085204f47fcc4001e18430ab43328d1c5f9158",
+   "sha256": "29b5b05685b891cdc5af3681acfdab3e4bffe6a1a72160cd28510bf7a8442cc0",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/stanley/wallpaper.png",
+   "review_04100_sha256": "aebb3665e829e3dec704cc2f7417d345109e3846504f0b26f52d24fa655b8d99",
+   "sha256": "26b876458a7b570adf31c9c9d7e23a025f666c2683b6edc1cc5d0d4d88a11670",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/usher_crack.png",
+   "review_04100_sha256": "9a3fd8b98f23f94129b5104876f2ae4898605708fb4f2eb35502f60d354a788d",
+   "sha256": "7abf320a720281477c5bdc2e2cce16afb0c49f4e47985e8a7ae063fdf57c4c53",
+   "size": [
+    16,
+    16
+   ]
+  }
+ ]
+}

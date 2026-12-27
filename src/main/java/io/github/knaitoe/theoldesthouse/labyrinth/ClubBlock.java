@@ -44,7 +44,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * YARD, the back lot: tarmac (0 to 3), the lot's wall (4 to 6) and its top (7), the caged lamp over the back door (8), two bins (9, 10),
  * crates of empties (11), the dark where the woods close up (12 to 15). FENCE, chain-link on concrete posts, two high: standing (0 foot,
  * 1 head), leaning (2, 3), flattened (4), a post alone (5, 6). KITCHEN: the sink (0), steel shelving (1 foot, 2 head), the hood over the
- * range (3), the prep table (4), the pass with its tickets (5). DOOR, foot and head: the kitchen's swing door (0, 1) and the fire door
+ * range (3) and its duct going up (6), the prep table (4), the pass with its tickets (5). DOOR, foot and head: the kitchen's swing door (0, 1) and the fire door
  * (2, 3), shut (stage 0), open (1) and broken (2). BAND, the stage's: a tinsel backdrop (0 to 3), a mic stand (4), an amp (5), the drum
  * kit's two cells (6, 7, left and right as seen from the front). CEILING 3 is the mirror ball, CARD 1 the club's own card.</li>
  * </ul>
@@ -105,7 +105,7 @@ public final class ClubBlock extends HorizontalDirectionalBlock {
             case CARD->t(f,2,1,15.6,14,15,16);
             case YARD->switch(s.getValue(VAR)){case 8->t(f,3,3,10,13,13,16);case 9,10->Block.box(2,0,2,14,16,14);case 11->Block.box(1,0,1,15,14,15);default->Shapes.block();};
             case FENCE->s.getValue(VAR)==4?Block.box(0,0,0,16,2,16):t(f,0,0,6.5,16,16,9.5);
-            case KITCHEN->switch(s.getValue(VAR)){case 1,2->t(f,0,0,3,16,16,16);case 4->Block.box(0,0,1,16,15,15);case 5->t(f,0,6,10,16,14,16);default->Shapes.block();};
+            case KITCHEN->switch(s.getValue(VAR)){case 1,2->t(f,0,0,3,16,16,16);case 4->Block.box(0,0,1,16,15,15);case 5->t(f,0,6,10,16,14,16);case 6->t(f,3,0,4,13,16,16);default->Shapes.block();};
             case DOOR->st==1?t(f,0,0,0,3,16,10):t(f,0,0,6,16,16,10);
             case BAND->switch(s.getValue(VAR)){case 4->Block.box(5,0,5,11,15,11);case 5->t(f,2,0,5,14,13,13);case 6,7->Block.box(0,0,2,16,14,16);default->t(f,0,0,12.5,16,16,15.5);};
             default->Shapes.block();

@@ -19,10 +19,22 @@
       ],
       "faces": {
         "up": {
-          "texture": "#p"
+          "texture": "#p",
+          "uv": [
+            3,
+            13,
+            13,
+            3
+          ]
         },
         "down": {
-          "texture": "#p"
+          "texture": "#p",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
         }
       },
       "rotation": {

@@ -24,7 +24,7 @@ final class PlainFaults {
     private PlainFaults(){}
 
     private static final String BACK="a lectern with its back to whoever comes in",TUB="half a bathtub open to the room";
-    private static final String STEP="a wall's own block for the floor of a doorway",SILL="what the wall stands on for the floor of an opening",DOWN="stairs that face down their own flight",SHORT="a last step a whole block high",ON_END="a beam of logs that stand on end",UNHUNG="a piece that hangs on a wall with no wall behind it";
+    private static final String STEP="a wall's own block for the floor of a doorway",SILL="what the wall stands on for the floor of an opening",DOWN="stairs that face down their own flight",SHORT="a last step a whole block high",ON_END="a beam of logs that stand on end",UNHUNG="a piece that hangs on a wall with no wall behind it",WOOL="squares of the game's own wool for a rug",HOLE="a square hole in a rug";
     /** Doorsteps, sills and thresholds that are meant to be of the wall, by their block; and where one is meant to climb. */
     private static final Map<String,Set<String>> MEANT=Map.ofEntries(
             // Ashlar blocks set in a floor of flags; the flags before a manor's door; a threshold of stone in a hedge, at a pump room, in a garden wall,
@@ -62,7 +62,7 @@ final class PlainFaults {
         var from=new ArrayList<>(List.of(b.offset(0,0,1),b,b.offset(0,0,-1),b.offset(0,0,-2)));
         var walk=OnFoot.from(l,own,from.toArray(new BlockPos[0]));var found=new TreeMap<String,List<String>>();var meant=MEANT.getOrDefault(place,Set.of());
         if(walk.reached().size()<4)wrong.add(place+": nobody gets into it from its door");
-        stands(l,b,own,chunks,walk,found);beams(l,b,own,chunks,found);
+        stands(l,b,own,chunks,walk,found);beams(l,b,own,chunks,found);wool(l,b,own,chunks,found);holes(l,b,own,chunks,found);
         HallFaults.rules(l,b,place,own,chunks,wrong);
         if(!elsewhere.isEmpty()){from.addAll(elsewhere);walk=OnFoot.from(l,own,from.toArray(new BlockPos[0]));}
         var seen=new HashSet<BlockPos>();var stood=new HashSet<BlockPos>();
@@ -141,6 +141,40 @@ final class PlainFaults {
                     // What stands behind the way in is laid anew at every arrival.
                     if(!onEnd(s)||!own.isInside(at)||at.getZ()>b.getZ())continue;
                     for(var along:List.of(Direction.EAST,Direction.SOUTH))if(over(l,at,s)&&over(l,at.relative(along),s)&&over(l,at.relative(along.getOpposite()),s)){found.computeIfAbsent(ON_END+", "+id(s),k->new ArrayList<>()).add(rel(at,b));break;}
+                }
+            }
+        }
+    }
+    /** 0.4.846: a rug is woven as one, with its border where it ends: no squares of the game's own wool lie side by side on a floor. */
+    private static void wool(ServerLevel l,BlockPos b,BoundingBox own,Set<ChunkPos> chunks,Map<String,List<String>> found){
+        for(var c:chunks){
+            var chunk=l.getChunkSource().getChunkNow(c.x,c.z);if(chunk==null)continue;
+            for(int i=0;i<chunk.getSectionsCount();i++){
+                var section=chunk.getSection(i);if(section.hasOnlyAir()||!section.maybeHas(s->s.getBlock() instanceof WoolCarpetBlock))continue;
+                int y0=chunk.getSectionYFromSectionIndex(i)<<4;
+                for(int y=0;y<16;y++)for(int z=0;z<16;z++)for(int x=0;x<16;x++){
+                    var s=section.getBlockState(x,y,z);var at=new BlockPos(c.getMinBlockX()+x,y0+y,c.getMinBlockZ()+z);
+                    if(s.getBlock() instanceof WoolCarpetBlock&&own.isInside(at))found.computeIfAbsent(WOOL+", "+id(s),k->new ArrayList<>()).add(rel(at,b));
+                }
+            }
+        }
+    }
+    /** 0.4.846: and it goes on under whatever stands on it. The cell of a chair or a table on legs had been a square hole in the rug, down to the boards. */
+    private static void holes(ServerLevel l,BlockPos b,BoundingBox own,Set<ChunkPos> chunks,Map<String,List<String>> found){
+        for(var c:chunks){
+            var chunk=l.getChunkSource().getChunkNow(c.x,c.z);if(chunk==null)continue;
+            for(int i=0;i<chunk.getSectionsCount();i++){
+                var section=chunk.getSection(i);if(section.hasOnlyAir()||!section.maybeHas(s->s.getBlock() instanceof WovenRugBlock))continue;
+                int y0=chunk.getSectionYFromSectionIndex(i)<<4;
+                for(int y=0;y<16;y++)for(int z=0;z<16;z++)for(int x=0;x<16;x++){
+                    var s=section.getBlockState(x,y,z);var at=new BlockPos(c.getMinBlockX()+x,y0+y,c.getMinBlockZ()+z);if(!(s.getBlock() instanceof WovenRugBlock)||!own.isInside(at))continue;
+                    for(var d:Direction.Plane.HORIZONTAL){
+                        // Where the rug ends it has its border; whatever covers a whole cell of the floor hides what lies there.
+                        var next=at.relative(d);var on=l.getBlockState(next);var under=l.getBlockState(next.below());
+                        if(s.getValue(PipeBlock.PROPERTY_BY_DIRECTION.get(d))||on.getBlock() instanceof WovenRugBlock&&on.getValue(WovenRugBlock.WEAVE)==s.getValue(WovenRugBlock.WEAVE)
+                            ||under.getBlock() instanceof WovenRugFloorBlock&&under.getValue(WovenRugFloorBlock.WEAVE)==s.getValue(WovenRugBlock.WEAVE)||Block.isFaceFull(on.getShape(l,next),Direction.DOWN))continue;
+                        var cells=found.computeIfAbsent(HOLE+", under "+id(on),k->new ArrayList<>());if(!cells.contains(rel(next,b)))cells.add(rel(next,b));
+                    }
                 }
             }
         }
@@ -244,7 +278,7 @@ final class PlainFaults {
                 for(int x=NotYetSite.HATCH_W;x<=NotYetSite.HATCH_E;x++)for(int z:new int[]{NotYetSite.HATCH_N-1,NotYetSite.HATCH_S+1})here.reads("frost round the foot of the shaft","kept_casing_frosted","",x,foot,z);
                 here.none("one square of rime in the shaft's wall","kept_rime",NotYetSite.HATCH_W-1,foot,NotYetSite.HATCH_N-1,NotYetSite.HATCH_E+1,-2,NotYetSite.HATCH_S+1);}
             // 0.4.839 (docs/UNFINISHED_CORNERS_0_4_839.md): corners that had been left as they were first set down.
-            case WHEEL->{for(int z=-6;z<=-1;z++){here.is("the one runner down the middle of the hall",HouseBlocks.LIFE_HALL_RUNNER.get(),0,-1,z);for(int x:new int[]{-1,1})here.is("the boards beside the runner",Blocks.OAK_PLANKS,x,-1,z);}
+            case WHEEL->{here.reads("the mobile over the crib, a block off the wall","life_stage","kind=mobile_big",-23,4,-17);for(int z=-6;z<=-1;z++){here.is("the one runner down the middle of the hall",HouseBlocks.LIFE_HALL_RUNNER.get(),0,-1,z);for(int x:new int[]{-1,1})here.is("the boards beside the runner",Blocks.OAK_PLANKS,x,-1,z);}
                 for(int x:new int[]{-1,1})for(int y=0;y<=2;y++)here.is("the front door's casing",OrdinaryHallRegistry.CASING.get(),x,y,-7);}
             case USHER->{for(int[] at:new int[][]{{-15,0,-2,5},{14,0,-3,6},{-10,-3,-9,8},{11,-3,-6,7},{-7,-3,-7,6},{15,-3,-10,9}}){
                     here.reads("the foot of a dead tree, its roots out over the ground","usher_tree","kind=foot",at[0],at[1],at[2]);here.reads("the broken top of a dead tree","usher_tree","kind=top",at[0],at[1]+at[3],at[2]);
@@ -257,7 +291,7 @@ final class PlainFaults {
                     middles.add(x0+1);here.reads("the furrow down the middle of the trench","father_drag_snow","",x0+1,-1,z);
                     boolean lid=false;for(int y=2;y<=12;y++)lid|=l.getBlockState(b.offset(x0+1,y,z)).is(BlockTags.SNOW);if(lid){here.wrong("a trench open to the sky, and there is snow over it",new BlockPos(x0+1,2,z));break;}}
                 if(middles.size()<3)here.wrong("a trench that winds, and it runs dead straight",new BlockPos(0,0,-78));}
-            case ZAMPANO_COURTYARD->here.reads("the chair in the old man's bedroom, its back to the wall","household_furniture","facing=north",10,0,-30);
+            case ZAMPANO_COURTYARD->{here.reads("the chair in the old man's bedroom, its back to the wall","household_furniture","facing=north",10,0,-30);here.reads("the footstool before his armchair","household_furniture","kind=footstool",8,0,-25);}
             case PEOPLE_LIGHTS->{for(int x=9;x<=14;x++)here.reads("the gate across the end of the drive","people_fitting","kind=drive_gate",x,-1,-1);}
             case STATE_ROUTE->{var tops=new TreeSet<Integer>();for(int x=-40;x<=-6;x++)for(int y=9;y>=0;y--)if(l.getBlockState(b.offset(x,y,-1)).is(BlockTags.LEAVES)){tops.add(y);break;}if(tops.size()<3)here.wrong("a hedge that has grown, and it is clipped to "+tops,new BlockPos(-20,4,-1));}
             case LEFT_RIGHT->{here.filled("the wood between the two branches",0,0,-57,0,1,-37);int gaps=0;for(int z=-52;z<=-40;z++)for(int x:new int[]{-2,2})if(free(l,b.offset(x,0,z))&&free(l,b.offset(x,1,z)))gaps++;

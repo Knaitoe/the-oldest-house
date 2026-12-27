@@ -20,7 +20,11 @@
    ],
    "faces": {
     "down": {
-     "texture": "#s"
+     "texture": "#s",
+     "neoforge_data": {
+      "block_light": 6,
+      "sky_light": 0
+     }
     }
    }
   }

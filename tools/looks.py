@@ -11,9 +11,10 @@ NS = 'the_oldest_house:'
 EVERY_WAY = (0, 90, 180, 270)
 
 
-def looks(images, data, block, picture, plain, marked, turns=(0,), key='{}.png'.format):
+def looks(images, data, block, picture, plain, marked, turns=(0,), key='{}.png'.format, mirrored=False):
     """`block` is the block's id and `picture` its plain picture, which the tool has drawn already; `plain` how often it is laid; `marked` the further
-    pictures, each with how often; `key` the name a picture goes by in `images`. Adds the pictures and models, and writes the block's states anew."""
+    pictures, each with how often; `key` the name a picture goes by in `images`. With `mirrored` each of the further pictures also comes left for right, which
+    is for whatever has no joint along its left or right side. Adds the pictures and models, and writes the block's states anew."""
     model = data[f'blockstates/{block}.json']['variants']['']
     model = (model[0] if isinstance(model, list) else model)['model'].split(':')[1]
     own = data[f'models/{model}.json']
@@ -25,6 +26,9 @@ def looks(images, data, block, picture, plain, marked, turns=(0,), key='{}.png'.
             images[key(picture + n)] = im
             data[f'models/{model}{n}.json'] = {'parent': 'minecraft:block/cube_all', 'textures': {'all': NS + picture + n}}
         every += [{'model': NS + model + n, **({'y': y} if y else {}), 'weight': often} for y in turns]
+        if v and mirrored:
+            data[f'models/{model}{n}_mirrored.json'] = {'parent': 'minecraft:block/cube_mirrored_all', 'textures': {'all': NS + picture + n}}
+            every += [{'model': NS + model + n + '_mirrored', 'weight': often}]
     data[f'blockstates/{block}.json'] = {'variants': {'': every}}
 
 

@@ -8,6 +8,7 @@ import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import io.github.knaitoe.theoldesthouse.network.LiteraryViewPayload;
 import java.util.*;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -18,6 +19,7 @@ import net.minecraft.world.entity.animal.Rabbit;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.*;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -33,6 +35,8 @@ public final class HolyRabbit {
     private static Vec3 carving(ServerLevel l,BlockPos b){return new Vec3(b.getX()+.5,b.getY()+3.3,b.getZ()-23.95);}
     private static final String SHELTER="rabbit_shelter0488",MARKER="the_oldest_house:holy_rabbit:";
     public static final BlockPos RABBIT=new BlockPos(1,0,-18);
+    /** The tree at the height Father reaches: the rabbit, and over it the letters. */
+    private static final BlockPos TRUNK=new BlockPos(0,2,-25);
     private static final double[][] WALK={{3.5,-22.5},{3.5,-18.5},{6.5,-18.5},{1.5,-18.5},{6.5,-18.5},{3.5,-18.5},{3.5,-22.5}};
     private static final double[][] LAST_HUNT={{3.5,-18.5},{6.5,-18.5},{6.5,-30.5},{.5,-30.5},{.5,-36.5}};
     /** Three hearts: the cold and Father's shaking hurt, but the scene is about staying alive, and they never take the last of them. */
@@ -147,6 +151,24 @@ public final class HolyRabbit {
         double gait=(ticks%30)<20?1:.22,speed=night==1?.09:.04;
         LiteraryMotion.toward(father,target,speed*5*gait);
     }
+    /** The tree as it stands until the last morning: where Father will cut it, the bark is whole. */
+    static void uncut(ServerLevel l,BlockPos b){
+        BuildBlocks.set(l,b.offset(TRUNK),LiteraryRegistry.CARVED_TRUNK.get().defaultBlockState().setValue(CarvedTrunkBlock.CUT,false),Block.UPDATE_CLIENTS);
+        BuildBlocks.set(l,b.offset(TRUNK).above(),LiteraryRegistry.PROP.get().defaultBlockState().setValue(LiteraryPropBlock.KIND,LiteraryPropBlock.Kind.TRUNK_MARK).setValue(LiteraryPropBlock.FACING,Direction.SOUTH).setValue(LiteraryPropBlock.STAGE,CarvedTrunkBlock.BARE),Block.UPDATE_CLIENTS);
+    }
+    /**
+     * 0.4.846: the carving shows once it is cut, and not before. It had been in the tree from the first night, two mornings before Father speaks of it. A reader
+     * who comes to it anew finds the bark whole again, unless somebody is there who has seen it cut.
+     */
+    private static void carve(ServerPlayer p,BlockPos b,boolean cut){
+        var l=p.serverLevel();var at=b.offset(TRUNK);if(!Chunks.column(l,at))return;
+        var trunk=l.getBlockState(at);var mark=l.getBlockState(at.above());
+        boolean rabbit=trunk.is(LiteraryRegistry.CARVED_TRUNK.get())&&trunk.getValue(CarvedTrunkBlock.CUT)!=cut;
+        boolean letters=mark.is(LiteraryRegistry.PROP.get())&&mark.getValue(LiteraryPropBlock.KIND)==LiteraryPropBlock.Kind.TRUNK_MARK&&(mark.getValue(LiteraryPropBlock.STAGE)!=CarvedTrunkBlock.BARE)!=cut;
+        if(!rabbit&&!letters||!cut&&l.players().stream().anyMatch(q->q!=p&&q.distanceToSqr(at.getCenter())<160*160&&LiteraryVignettes.inside(q,PLACE)))return;
+        if(rabbit)l.setBlock(at,trunk.setValue(CarvedTrunkBlock.CUT,cut),Block.UPDATE_CLIENTS);
+        if(letters)l.setBlock(at.above(),mark.setValue(LiteraryPropBlock.STAGE,cut?0:CarvedTrunkBlock.BARE),Block.UPDATE_CLIENTS);
+    }
     /** The apparent harvest uses the same living native rabbit, carried and tossed without replacing it. */
     private static boolean harvest(ServerPlayer p,LiteraryActor father,Rabbit rabbit,BlockPos b,CompoundTag own,int day){
         if(day>=3||rabbit==null||own.getInt("HarvestDay0491")>=day)return false;
@@ -169,6 +191,7 @@ public final class HolyRabbit {
     }
     public static void reader(ServerPlayer p,BlockPos b,CompoundTag own){
         var father=LiteraryVignettes.actor(p,PLACE,"Father",LiteraryActor.FATHER,new BlockPos(3,0,-22),true);
+        carve(p,b,own.getBoolean("CarvingAppeared"));
         if(!LiteraryVignettes.retreatLocked(p)){release(p);return;}
         hunger(p);cold(p,b);p.stopRiding();p.stopFallFlying();
         int night=Math.max(1,own.getInt("Night"));own.putInt("Night",night);
@@ -205,6 +228,7 @@ public final class HolyRabbit {
         }
         // The carving is cut while nobody is looking: on the last morning, or the first moment after it that nobody is.
         if(night>=3&&!own.getBoolean("CarvingAppeared")&&!LiteraryVignettes.watched(p.serverLevel(),carving(p.serverLevel(),b)))own.putBoolean("CarvingAppeared",true);
+        carve(p,b,own.getBoolean("CarvingAppeared"));
         if(own.getBoolean("CarvingAppeared")&&HouseWatchers.sees(p,carving(p.serverLevel(),b)))own.putBoolean("CarvingRead",true);
         // Older earned trails remain earned. Fresh trails require seeing why the rabbit is still alive.
         boolean revealed=own.getBoolean("WoundSeen0488")||own.getBoolean("TrailOpen")&&own.getBoolean("FatherGone");

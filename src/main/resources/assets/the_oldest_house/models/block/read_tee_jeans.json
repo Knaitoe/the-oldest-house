@@ -5,8 +5,8 @@
     "brass": "the_oldest_house:block/house_read/brass",
     "tee_jeans": "the_oldest_house:block/house_read/tee_jeans",
     "jeans": "the_oldest_house:block/house_read/jeans",
-    "tee_jeans_front": "the_oldest_house:block/house_read/tee_jeans_front",
     "jeans_front": "the_oldest_house:block/house_read/jeans_front",
+    "tee_jeans_front": "the_oldest_house:block/house_read/tee_jeans_front",
     "particle": "the_oldest_house:block/house_read/tee_jeans"
   },
   "elements": [
@@ -344,8 +344,8 @@
           "uv": [
             0,
             0,
-            16,
-            16
+            8,
+            9.3
           ]
         },
         "east": {

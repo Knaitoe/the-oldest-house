@@ -172,8 +172,9 @@ public final class WheelHouse {
         var r1 = ROOMS.get(0);
         shell(l, b, r1, HouseBlocks.LIFE_NURSERY_PAPER.get().defaultBlockState(), HouseBlocks.LIFE_NURSERY_CARPET.get().defaultBlockState(), white);
         crib(l, b, -24, -18);
-        piece(l, b, -24, 4, -17, Kind.MOBILE_BIG, Direction.NORTH);
-        for (int y = 5; y < r1.ceiling; y++) piece(l, b, -24, y, -17, Kind.MOBILE_STRING, Direction.NORTH);
+        // 0.4.846: a block off the wall. One of its four arms had ended in the wallpaper, and its duck with it.
+        piece(l, b, -23, 4, -17, Kind.MOBILE_BIG, Direction.NORTH);
+        for (int y = 5; y < r1.ceiling; y++) piece(l, b, -23, y, -17, Kind.MOBILE_STRING, Direction.NORTH);
         for (int x = -12; x <= -11; x++) for (int y = 0; y <= 1; y++) piece(l, b, x, y, -22, Kind.DRAWERS, Direction.SOUTH);
         piece(l, b, -12, 2, -22, Kind.LAMP, Direction.SOUTH);piece(l, b, -11, 2, -22, Kind.BABY_BOOK, Direction.SOUTH);
         piece(l, b, -19, 0, -12, Kind.TOY_A, Direction.NORTH);piece(l, b, -19, 1, -12, Kind.TOY_STACKED, Direction.EAST);piece(l, b, -17, 0, -13, Kind.TOY_B, Direction.WEST);

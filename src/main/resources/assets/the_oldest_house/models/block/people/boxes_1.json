@@ -3,6 +3,7 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "card": "the_oldest_house:block/people/card",
+    "card_back": "the_oldest_house:block/people/card_back",
     "card_bath": "the_oldest_house:block/people/card_bath",
     "card_books": "the_oldest_house:block/people/card_books",
     "card_side": "the_oldest_house:block/people/card_side",
@@ -25,46 +26,46 @@
         "north": {
           "texture": "#card_books",
           "uv": [
+            1,
             0,
-            0,
-            16,
-            16
+            14.5,
+            8.5
           ]
         },
         "south": {
-          "texture": "#card",
+          "texture": "#card_back",
           "uv": [
+            1,
             0,
-            0,
-            16,
-            16
+            14.5,
+            8.5
           ]
         },
         "east": {
           "texture": "#card_side",
           "uv": [
+            1,
             0,
-            0,
-            16,
-            16
+            14.5,
+            8.5
           ]
         },
         "west": {
           "texture": "#card_side",
           "uv": [
+            1,
             0,
-            0,
-            16,
-            16
+            14.5,
+            8.5
           ]
         },
         "up": {
           "texture": "#card_top",
           "uv": [
+            1,
             0,
-            0,
-            16,
-            16
+            14.5,
+            13.5
           ]
         },
         "down": {
@@ -87,46 +88,46 @@
         "north": {
           "texture": "#card_bath",
           "uv": [
+            3,
             0,
-            0,
-            16,
-            16
+            13.0,
+            6.5
           ]
         },
         "south": {
-          "texture": "#card",
+          "texture": "#card_back",
           "uv": [
+            3,
             0,
-            0,
-            16,
-            16
+            13.0,
+            6.5
           ]
         },
         "east": {
           "texture": "#card_side",
           "uv": [
+            3,
             0,
-            0,
-            16,
-            16
+            11.5,
+            6.5
           ]
         },
         "west": {
           "texture": "#card_side",
           "uv": [
+            3,
             0,
-            0,
-            16,
-            16
+            11.5,
+            6.5
           ]
         },
         "up": {
           "texture": "#card_top",
           "uv": [
+            3,
             0,
-            0,
-            16,
-            16
+            13.0,
+            8.5
           ]
         },
         "down": {

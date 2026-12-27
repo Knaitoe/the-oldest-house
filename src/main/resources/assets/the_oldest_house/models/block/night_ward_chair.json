@@ -1,241 +1,438 @@
 {
   "ambientocclusion": true,
   "textures": {
-    "blanket": "the_oldest_house:block/night_ward/blanket",
-    "steel": "the_oldest_house:block/night_ward/steel",
+    "s": "the_oldest_house:block/night_ward/seats",
     "particle": "the_oldest_house:block/night_ward/blanket"
   },
   "elements": [
     {
       "from": [
-        2.0,
-        7.0,
-        2.0
+        2,
+        7,
+        2
       ],
       "to": [
-        14.0,
-        9.0,
-        14.0
+        14,
+        9,
+        14
       ],
       "faces": {
         "north": {
-          "texture": "#blanket"
+          "uv": [
+            5.0,
+            6.0,
+            11.0,
+            7.0
+          ],
+          "texture": "#s"
         },
         "south": {
-          "texture": "#blanket"
+          "uv": [
+            5.0,
+            6.0,
+            11.0,
+            7.0
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#blanket"
+          "uv": [
+            5.0,
+            6.0,
+            11.0,
+            7.0
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#blanket"
+          "uv": [
+            5.0,
+            6.0,
+            11.0,
+            7.0
+          ],
+          "texture": "#s"
         },
         "up": {
-          "texture": "#blanket"
+          "uv": [
+            0.0,
+            0.0,
+            6.0,
+            6.0
+          ],
+          "texture": "#s"
         },
         "down": {
-          "texture": "#blanket"
+          "uv": [
+            6.0,
+            0.0,
+            12.0,
+            6.0
+          ],
+          "texture": "#s"
         }
       }
     },
     {
       "from": [
-        2.0,
-        0.0,
-        2.0
+        2,
+        0,
+        2
       ],
       "to": [
-        4.0,
-        7.0,
-        4.0
+        4,
+        7,
+        4
       ],
       "faces": {
         "north": {
-          "texture": "#steel"
+          "uv": [
+            13.0,
+            0.0,
+            14.0,
+            3.5
+          ],
+          "texture": "#s"
         },
         "south": {
-          "texture": "#steel"
+          "uv": [
+            13.0,
+            0.0,
+            14.0,
+            3.5
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#steel"
+          "uv": [
+            13.0,
+            0.0,
+            14.0,
+            3.5
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#steel"
-        },
-        "up": {
-          "texture": "#steel"
+          "uv": [
+            13.0,
+            0.0,
+            14.0,
+            3.5
+          ],
+          "texture": "#s"
         },
         "down": {
-          "texture": "#steel"
+          "uv": [
+            15.0,
+            0.0,
+            16.0,
+            1.0
+          ],
+          "texture": "#s"
         }
       }
     },
     {
       "from": [
-        12.0,
-        0.0,
-        2.0
+        12,
+        0,
+        2
       ],
       "to": [
-        14.0,
-        7.0,
-        4.0
+        14,
+        7,
+        4
       ],
       "faces": {
         "north": {
-          "texture": "#steel"
+          "uv": [
+            13.0,
+            0.0,
+            14.0,
+            3.5
+          ],
+          "texture": "#s"
         },
         "south": {
-          "texture": "#steel"
+          "uv": [
+            13.0,
+            0.0,
+            14.0,
+            3.5
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#steel"
+          "uv": [
+            13.0,
+            0.0,
+            14.0,
+            3.5
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#steel"
-        },
-        "up": {
-          "texture": "#steel"
+          "uv": [
+            13.0,
+            0.0,
+            14.0,
+            3.5
+          ],
+          "texture": "#s"
         },
         "down": {
-          "texture": "#steel"
+          "uv": [
+            15.0,
+            0.0,
+            16.0,
+            1.0
+          ],
+          "texture": "#s"
         }
       }
     },
     {
       "from": [
-        2.0,
-        0.0,
-        12.0
+        2,
+        0,
+        12
       ],
       "to": [
-        4.0,
-        16.0,
-        14.0
+        4,
+        16,
+        14
       ],
       "faces": {
         "north": {
-          "texture": "#steel"
+          "uv": [
+            12.0,
+            0.0,
+            13.0,
+            8.0
+          ],
+          "texture": "#s"
         },
         "south": {
-          "texture": "#steel"
+          "uv": [
+            12.0,
+            0.0,
+            13.0,
+            8.0
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#steel"
+          "uv": [
+            12.0,
+            0.0,
+            13.0,
+            8.0
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#steel"
+          "uv": [
+            12.0,
+            0.0,
+            13.0,
+            8.0
+          ],
+          "texture": "#s"
         },
         "up": {
-          "texture": "#steel"
+          "uv": [
+            15.0,
+            1.0,
+            16.0,
+            2.0
+          ],
+          "texture": "#s"
         },
         "down": {
-          "texture": "#steel"
+          "uv": [
+            15.0,
+            0.0,
+            16.0,
+            1.0
+          ],
+          "texture": "#s"
         }
       }
     },
     {
       "from": [
-        12.0,
-        0.0,
-        12.0
+        12,
+        0,
+        12
       ],
       "to": [
-        14.0,
-        16.0,
-        14.0
+        14,
+        16,
+        14
       ],
       "faces": {
         "north": {
-          "texture": "#steel"
+          "uv": [
+            12.0,
+            0.0,
+            13.0,
+            8.0
+          ],
+          "texture": "#s"
         },
         "south": {
-          "texture": "#steel"
+          "uv": [
+            12.0,
+            0.0,
+            13.0,
+            8.0
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#steel"
+          "uv": [
+            12.0,
+            0.0,
+            13.0,
+            8.0
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#steel"
+          "uv": [
+            12.0,
+            0.0,
+            13.0,
+            8.0
+          ],
+          "texture": "#s"
         },
         "up": {
-          "texture": "#steel"
+          "uv": [
+            15.0,
+            1.0,
+            16.0,
+            2.0
+          ],
+          "texture": "#s"
         },
         "down": {
-          "texture": "#steel"
+          "uv": [
+            15.0,
+            0.0,
+            16.0,
+            1.0
+          ],
+          "texture": "#s"
         }
       }
     },
     {
       "from": [
-        3.0,
-        10.0,
-        12.0
+        3,
+        10,
+        12
       ],
       "to": [
-        13.0,
-        16.0,
-        14.0
+        13,
+        16,
+        14
       ],
       "faces": {
         "north": {
-          "texture": "#blanket"
+          "uv": [
+            0.0,
+            6.0,
+            5.0,
+            9.0
+          ],
+          "texture": "#s"
         },
         "south": {
-          "texture": "#blanket"
+          "uv": [
+            0.0,
+            6.0,
+            5.0,
+            9.0
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#blanket"
+          "uv": [
+            14.0,
+            0.0,
+            15.0,
+            3.0
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#blanket"
+          "uv": [
+            14.0,
+            0.0,
+            15.0,
+            3.0
+          ],
+          "texture": "#s"
         },
         "up": {
-          "texture": "#blanket"
+          "uv": [
+            5.0,
+            7.0,
+            10.0,
+            8.0
+          ],
+          "texture": "#s"
         },
         "down": {
-          "texture": "#blanket"
+          "uv": [
+            5.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#s"
         }
       }
     },
     {
       "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
       "from": [
-        2.0,
-        7.0,
-        14.0
+        2,
+        7,
+        14
       ],
       "to": [
-        14.0,
-        9.0,
+        14,
+        9,
         14.04
       ],
       "faces": {
         "south": {
-          "texture": "#blanket",
           "uv": [
-            2,
-            7,
-            14,
-            9
-          ]
+            5.0,
+            6.0,
+            11.0,
+            7.0
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#blanket",
+          "texture": "#s",
           "uv": [
-            2.04,
-            7,
-            2,
-            9
+            5.02,
+            6,
+            5,
+            7
           ]
         },
         "west": {
-          "texture": "#blanket",
+          "texture": "#s",
           "uv": [
-            14,
-            7,
-            13.96,
-            9
+            11,
+            6,
+            10.98,
+            7
           ]
         }
       }
@@ -243,41 +440,41 @@
     {
       "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
       "from": [
-        14.0,
-        7.0,
-        2.0
+        14,
+        7,
+        2
       ],
       "to": [
         14.02,
-        9.0,
-        14.0
+        9,
+        14
       ],
       "faces": {
         "east": {
-          "texture": "#blanket",
           "uv": [
-            2,
-            7,
-            14,
-            9
-          ]
+            5.0,
+            6.0,
+            11.0,
+            7.0
+          ],
+          "texture": "#s"
         },
         "south": {
-          "texture": "#blanket",
+          "texture": "#s",
           "uv": [
-            14,
-            7,
-            13.98,
-            9
+            11,
+            6,
+            10.99,
+            7
           ]
         },
         "north": {
-          "texture": "#blanket",
+          "texture": "#s",
           "uv": [
-            2.02,
-            7,
-            2,
-            9
+            5.01,
+            6,
+            5,
+            7
           ]
         }
       }
@@ -286,40 +483,40 @@
       "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
       "from": [
         1.98,
-        7.0,
-        2.0
+        7,
+        2
       ],
       "to": [
-        2.0,
-        9.0,
-        14.0
+        2,
+        9,
+        14
       ],
       "faces": {
         "west": {
-          "texture": "#blanket",
           "uv": [
-            2,
-            7,
-            14,
-            9
-          ]
+            5.0,
+            6.0,
+            11.0,
+            7.0
+          ],
+          "texture": "#s"
         },
         "south": {
-          "texture": "#blanket",
+          "texture": "#s",
           "uv": [
-            2.02,
-            7,
-            2,
-            9
+            5.01,
+            6,
+            5,
+            7
           ]
         },
         "north": {
-          "texture": "#blanket",
+          "texture": "#s",
           "uv": [
-            14,
-            7,
-            13.98,
-            9
+            11,
+            6,
+            10.99,
+            7
           ]
         }
       }
@@ -327,50 +524,50 @@
     {
       "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
       "from": [
-        2.0,
-        0.0,
+        2,
+        0,
         11.98
       ],
       "to": [
-        4.0,
-        16.0,
-        12.0
+        4,
+        16,
+        12
       ],
       "faces": {
         "north": {
-          "texture": "#steel",
           "uv": [
-            12,
-            0,
-            14,
-            16
-          ]
+            12.0,
+            0.0,
+            13.0,
+            8.0
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#steel",
+          "texture": "#s",
           "uv": [
-            12.02,
+            12.01,
             0,
             12,
-            16
+            8
           ]
         },
         "up": {
-          "texture": "#steel",
+          "texture": "#s",
           "uv": [
-            2,
-            12.02,
-            4,
-            12
+            15,
+            1.01,
+            16,
+            1
           ]
         },
         "down": {
-          "texture": "#steel",
+          "texture": "#s",
           "uv": [
-            2,
-            4,
-            4,
-            3.98
+            15,
+            1,
+            16,
+            0.99
           ]
         }
       }
@@ -378,41 +575,41 @@
     {
       "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
       "from": [
-        2.0,
-        0.0,
-        14.0
+        2,
+        0,
+        14
       ],
       "to": [
-        4.0,
-        16.0,
+        4,
+        16,
         14.02
       ],
       "faces": {
         "south": {
-          "texture": "#steel",
           "uv": [
-            2,
-            0,
-            4,
-            16
-          ]
+            12.0,
+            0.0,
+            13.0,
+            8.0
+          ],
+          "texture": "#s"
         },
         "up": {
-          "texture": "#steel",
+          "texture": "#s",
           "uv": [
+            15,
             2,
-            14,
-            4,
-            13.98
+            16,
+            1.99
           ]
         },
         "down": {
-          "texture": "#steel",
+          "texture": "#s",
           "uv": [
-            2,
-            2.02,
-            4,
-            2
+            15,
+            0.01,
+            16,
+            0
           ]
         }
       }
@@ -420,49 +617,49 @@
     {
       "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
       "from": [
-        2.0,
-        16.0,
-        12.0
+        2,
+        16,
+        12
       ],
       "to": [
-        4.0,
+        4,
         16.02,
-        14.0
+        14
       ],
       "faces": {
         "up": {
-          "texture": "#steel",
           "uv": [
-            2,
-            12,
-            4,
-            14
-          ]
+            15.0,
+            1.0,
+            16.0,
+            2.0
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#steel",
+          "texture": "#s",
           "uv": [
             12,
-            0.02,
-            14,
+            0.01,
+            13,
             0
           ]
         },
         "south": {
-          "texture": "#steel",
+          "texture": "#s",
           "uv": [
-            2,
-            0.02,
-            4,
+            12,
+            0.01,
+            13,
             0
           ]
         },
         "north": {
-          "texture": "#steel",
+          "texture": "#s",
           "uv": [
             12,
-            0.02,
-            14,
+            0.01,
+            13,
             0
           ]
         }
@@ -471,50 +668,50 @@
     {
       "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
       "from": [
-        12.0,
-        0.0,
+        12,
+        0,
         11.98
       ],
       "to": [
-        14.0,
-        16.0,
-        12.0
+        14,
+        16,
+        12
       ],
       "faces": {
         "north": {
-          "texture": "#steel",
           "uv": [
-            2,
-            0,
-            4,
-            16
-          ]
+            12.0,
+            0.0,
+            13.0,
+            8.0
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#steel",
+          "texture": "#s",
           "uv": [
-            4,
+            13,
             0,
-            3.98,
-            16
+            12.99,
+            8
           ]
         },
         "up": {
-          "texture": "#steel",
+          "texture": "#s",
           "uv": [
-            12,
-            12.02,
-            14,
-            12
+            15,
+            1.01,
+            16,
+            1
           ]
         },
         "down": {
-          "texture": "#steel",
+          "texture": "#s",
           "uv": [
-            12,
-            4,
-            14,
-            3.98
+            15,
+            1,
+            16,
+            0.99
           ]
         }
       }
@@ -522,41 +719,41 @@
     {
       "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
       "from": [
-        12.0,
-        0.0,
-        14.0
+        12,
+        0,
+        14
       ],
       "to": [
-        14.0,
-        16.0,
+        14,
+        16,
         14.02
       ],
       "faces": {
         "south": {
-          "texture": "#steel",
           "uv": [
-            12,
-            0,
-            14,
-            16
-          ]
+            12.0,
+            0.0,
+            13.0,
+            8.0
+          ],
+          "texture": "#s"
         },
         "up": {
-          "texture": "#steel",
+          "texture": "#s",
           "uv": [
-            12,
-            14,
-            14,
-            13.98
+            15,
+            2,
+            16,
+            1.99
           ]
         },
         "down": {
-          "texture": "#steel",
+          "texture": "#s",
           "uv": [
-            12,
-            2.02,
-            14,
-            2
+            15,
+            0.01,
+            16,
+            0
           ]
         }
       }
@@ -564,49 +761,49 @@
     {
       "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
       "from": [
-        12.0,
-        16.0,
-        12.0
+        12,
+        16,
+        12
       ],
       "to": [
-        14.0,
+        14,
         16.02,
-        14.0
+        14
       ],
       "faces": {
         "up": {
-          "texture": "#steel",
           "uv": [
-            12,
-            12,
-            14,
-            14
-          ]
+            15.0,
+            1.0,
+            16.0,
+            2.0
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#steel",
+          "texture": "#s",
           "uv": [
-            2,
-            0.02,
-            4,
+            12,
+            0.01,
+            13,
             0
           ]
         },
         "south": {
-          "texture": "#steel",
+          "texture": "#s",
           "uv": [
             12,
-            0.02,
-            14,
+            0.01,
+            13,
             0
           ]
         },
         "north": {
-          "texture": "#steel",
+          "texture": "#s",
           "uv": [
-            2,
-            0.02,
-            4,
+            12,
+            0.01,
+            13,
             0
           ]
         }
@@ -626,12 +823,12 @@
       ],
       "faces": {
         "up": {
-          "texture": "#blanket",
+          "texture": "#s",
           "uv": [
-            4,
-            14,
-            12,
-            13.96
+            1,
+            6,
+            5,
+            5.98
           ]
         }
       }
@@ -650,12 +847,12 @@
       ],
       "faces": {
         "down": {
-          "texture": "#blanket",
+          "texture": "#s",
           "uv": [
-            4,
-            2.04,
-            12,
-            2
+            7,
+            0.02,
+            11,
+            0
           ]
         }
       }
@@ -674,12 +871,12 @@
       ],
       "faces": {
         "up": {
-          "texture": "#blanket",
+          "texture": "#s",
           "uv": [
-            14,
-            2,
-            13.98,
-            12
+            6,
+            0,
+            5.99,
+            5
           ]
         }
       }
@@ -698,12 +895,12 @@
       ],
       "faces": {
         "down": {
-          "texture": "#blanket",
+          "texture": "#s",
           "uv": [
-            14,
-            4,
-            13.98,
-            12
+            12,
+            1,
+            11.99,
+            5
           ]
         }
       }
@@ -722,12 +919,12 @@
       ],
       "faces": {
         "up": {
-          "texture": "#blanket",
+          "texture": "#s",
           "uv": [
-            2.02,
-            2,
-            2,
-            12
+            0.01,
+            0,
+            0,
+            5
           ]
         }
       }
@@ -746,12 +943,12 @@
       ],
       "faces": {
         "down": {
-          "texture": "#blanket",
+          "texture": "#s",
           "uv": [
-            2.02,
-            4,
-            2,
-            12
+            6.01,
+            1,
+            6,
+            5
           ]
         }
       }
@@ -770,12 +967,12 @@
       ],
       "faces": {
         "east": {
-          "texture": "#steel",
+          "texture": "#s",
           "uv": [
-            4,
-            6,
-            3.98,
-            16
+            13,
+            3,
+            12.99,
+            8
           ]
         }
       }
@@ -794,60 +991,60 @@
       ],
       "faces": {
         "east": {
-          "texture": "#steel",
+          "texture": "#s",
           "uv": [
-            2.02,
-            9,
-            2,
-            16
-          ]
-        }
-      }
-    },
-    {
-      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-      "from": [
-        4,
-        9,
-        14
-      ],
-      "to": [
-        4,
-        10,
-        14.02
-      ],
-      "faces": {
-        "east": {
-          "texture": "#steel",
-          "uv": [
-            2.02,
-            6,
-            2,
-            7
-          ]
-        }
-      }
-    },
-    {
-      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-      "from": [
-        12,
-        0,
-        11.98
-      ],
-      "to": [
-        12,
-        10,
-        12
-      ],
-      "faces": {
-        "west": {
-          "texture": "#steel",
-          "uv": [
-            12.02,
-            6,
+            12.01,
+            4.5,
             12,
-            16
+            8
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        4,
+        9,
+        14
+      ],
+      "to": [
+        4,
+        10,
+        14.02
+      ],
+      "faces": {
+        "east": {
+          "texture": "#s",
+          "uv": [
+            12.01,
+            3,
+            12,
+            3.5
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        12,
+        0,
+        11.98
+      ],
+      "to": [
+        12,
+        10,
+        12
+      ],
+      "faces": {
+        "west": {
+          "texture": "#s",
+          "uv": [
+            12.01,
+            3,
+            12,
+            8
           ]
         }
       }
@@ -866,12 +1063,12 @@
       ],
       "faces": {
         "west": {
-          "texture": "#steel",
+          "texture": "#s",
           "uv": [
-            14,
-            6,
-            13.98,
-            7
+            13,
+            3,
+            12.99,
+            3.5
           ]
         }
       }
@@ -890,12 +1087,12 @@
       ],
       "faces": {
         "west": {
-          "texture": "#steel",
+          "texture": "#s",
           "uv": [
-            14,
-            9,
-            13.98,
-            16
+            13,
+            4.5,
+            12.99,
+            8
           ]
         }
       }
@@ -914,12 +1111,12 @@
       ],
       "faces": {
         "west": {
-          "texture": "#steel",
+          "texture": "#s",
           "uv": [
-            14,
+            13,
             0,
-            13.98,
-            7
+            12.99,
+            3.5
           ]
         }
       }
@@ -938,12 +1135,12 @@
       ],
       "faces": {
         "west": {
-          "texture": "#steel",
+          "texture": "#s",
           "uv": [
-            14,
-            9,
-            13.98,
-            16
+            13,
+            4.5,
+            12.99,
+            8
           ]
         }
       }
@@ -962,12 +1159,12 @@
       ],
       "faces": {
         "east": {
-          "texture": "#steel",
+          "texture": "#s",
           "uv": [
-            2.02,
+            12.01,
             0,
-            2,
-            7
+            12,
+            3.5
           ]
         }
       }
@@ -986,12 +1183,12 @@
       ],
       "faces": {
         "east": {
-          "texture": "#steel",
+          "texture": "#s",
           "uv": [
-            2.02,
-            9,
-            2,
-            16
+            12.01,
+            4.5,
+            12,
+            8
           ]
         }
       }

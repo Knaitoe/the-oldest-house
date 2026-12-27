@@ -94,7 +94,7 @@ public final class StaircaseHousehold {
         plan.put(new BlockPos(wx+sx,y,z),Blocks.DEEPSLATE_TILES.defaultBlockState());plan.put(new BlockPos(wx+sx,y+1,z),Blocks.DEEPSLATE_TILES.defaultBlockState());
         var leaf=StaircaseLeakRegistry.HOUSEHOLD_DOOR.get().defaultBlockState().setValue(DoorBlock.FACING,out).setValue(DoorBlock.HINGE,DoorHingeSide.LEFT);
         plan.put(new BlockPos(wx,y,z),leaf);plan.put(new BlockPos(wx,y+1,z),leaf.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER));
-        plan.put(new BlockPos(wx-sx,y,z),Blocks.BROWN_CARPET.defaultBlockState());plan.put(new BlockPos(wx-2*sx,y+2,z),Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,9));
+        plan.put(new BlockPos(wx-sx,y,z),WovenRugBlock.mat(WovenRugBlock.Weave.HOUSEHOLD));plan.put(new BlockPos(wx-2*sx,y+2,z),Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,9));
         return plan;
     }
     private static AABB step(BlockPos origin,BlockPos door){var b=FinaleArchitecture.base(origin);int sx=Integer.signum(door.getX()-b.getX());

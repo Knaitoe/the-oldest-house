@@ -20,6 +20,7 @@ import re
 import flicker
 import looks
 from PIL import Image
+from redrawn import art
 
 ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/the_oldest_house'
@@ -122,7 +123,34 @@ def plaster(v=0):
     return im
 
 
-def boards(base='#7a5434', joint='#432c1a', width=4, seed=6218):
+def boards(v=0, base='#7a5434', joint='#432c1a', gaps=(0, 4, 8, 12), seed=6218):
+    # A floor of boards that run on from block to block. In further looks one of them ends, with a nail before and behind the joint. 0.4.846
+    # (docs/LAST_DRAWINGS_0_4_846.md): in the one picture every board had ended, so that the joints made rows across the whole floor.
+    im = new(base=base, seed=seed, spread=4); rnd = random.Random(seed + 1)
+    for x in gaps:
+        for y in range(16):
+            dot(im, x, y, joint)
+    for _ in range(12):
+        x, y = rnd.randrange(16), rnd.randrange(16)
+        if x not in gaps:
+            dot(im, x, y, shade(base, -12))
+    # Wear down the middle of each board, where feet go.
+    ends = gaps[1:] + (16,)
+    for col, end in zip(gaps, ends):
+        for y in range(16):
+            if rnd.random() < .3:
+                dot(im, (col + end) // 2, y, shade(base, 10))
+    if v:
+        col, end, y = gaps[v - 1], ends[v - 1], (9, 4, 12, 6)[v - 1]
+        for x in range(col + 1, end):
+            dot(im, x, y, joint)
+        for at in (y - 2, y + 2):
+            looks.tint(im, (col + end) // 2, at, '#2a1c10', .75)
+    return im
+
+
+def short_boards(base, joint, width, seed):
+    # A piece of furniture's boards, each with its own end and two nails: they are drawn once, on one thing.
     im = new(base=base, seed=seed, spread=4); rnd = random.Random(seed + 1)
     for x in range(0, 16, width):
         for y in range(16):
@@ -136,12 +164,16 @@ def boards(base='#7a5434', joint='#432c1a', width=4, seed=6218):
         x, y = rnd.randrange(16), rnd.randrange(16)
         if x % width:
             dot(im, x, y, shade(base, -12))
-    # Wear down the middle of each board, where feet go.
-    for col in range(0, 16, width):
+    for col in range(0, 16, width):  # worn down the middle of each
         for y in range(16):
             if rnd.random() < .3:
                 dot(im, col + width // 2, y, shade(base, 10))
     return im
+
+
+def flatboards(v=0):
+    # The flat upstairs: paler, and of three widths that fill the block, so that no two gaps lie side by side.
+    return boards(v, '#a07a50', '#5e4228', (0, 5, 11), 6240)
 
 
 def paper():
@@ -276,13 +308,13 @@ def facade(lit=None):
 
 def materials():
     return {'brick': brick(), 'coping': coping(), 'felt': felt(), 'plaster': plaster(), 'boards': boards(),
-            'paper': paper(), 'flatboards': boards(base='#a07a50', joint='#5e4228', width=5, seed=6240), 'tile': tile(),
+            'paper': paper(), 'flatboards': flatboards(), 'tile': tile(),
             'ceiling': ceiling(), 'shopfront': shopfront(), 'pavement': pavement(), 'road': road(), 'corridor': corridor(),
             'runner': runner(), 'facade': facade(), 'facade_lit': facade(True), 'facade_dark': facade(False), 'seam': seam()}
 
 
 # How often each drawing of a material comes, of those that have more than one.
-VARIANTS = {'ceiling': (ceiling, (7, 1)), 'plaster': (plaster, (18, 1, 1)), 'shopfront': (shopfront, (4, 1, 1)), 'pavement': (pavement, (5, 1, 1)), 'road': (road, (6, 1, 1))}
+VARIANTS = {'boards': (boards, (6, 1, 1, 1, 1)), 'flatboards': (flatboards, (5, 1, 1, 1)), 'ceiling': (ceiling, (7, 1)), 'plaster': (plaster, (18, 1, 1)), 'shopfront': (shopfront, (4, 1, 1)), 'pavement': (pavement, (5, 1, 1)), 'road': (road, (6, 1, 1))}
 
 
 # ------------------------------------------------------------------------------------------------ fitting textures
@@ -298,7 +330,7 @@ def grain(base, seed, lines=3):
 
 def benchtop():
     # The workbench's top: scarred boards, a burn from the iron, a ring from a cup, a pencil line.
-    im = boards(base='#8a6a46', joint='#5a4028', width=5, seed=6250)
+    im = short_boards('#8a6a46', '#5a4028', 5, 6250)
     for x, y in ((3, 4), (4, 4), (4, 5)):
         dot(im, x, y, '#2a1c12')
     for a in range(16):
@@ -433,7 +465,7 @@ def counter_front():
 
 
 def counter_top():
-    im = boards(base='#7a5a3c', joint='#4a3420', width=8, seed=6272)
+    im = short_boards('#7a5a3c', '#4a3420', 8, 6272)
     # Pale oval where elbows go.
     for y in range(5, 11):
         for x in range(4, 12):
@@ -591,20 +623,18 @@ def cast_iron():
 
 
 def lantern_pane():
-    # One side of the lantern: iron glazing bars, the glass bright round the mantle and dimmer to the corners.
-    im = new(base='#e6b45c', seed=6342, spread=4)
-    for y in range(16):
-        for x in range(16):
-            d = ((x - 7.5) / 4.6) ** 2 + ((y - 5.5) / 5.6) ** 2 + .12 * ((x + y) % 2)
-            if d < .32:
-                dot(im, x, y, '#fff2c8')
-            elif d < .85:
-                dot(im, x, y, '#f6d48a')
-            elif d > 2.2:
-                dot(im, x, y, '#c08c3c')
-    frame(im, 0, 0, 16, 16, '#23282a')
-    for x in range(16):
-        dot(im, x, 11, '#23282a')
+    """One side of the lantern: iron glazing bars, the glass bright around the mantle and dimmer to the corners. 0.4.846: eight pixels a side, as the lantern is, where its faces
+    take it from."""
+    im = new(base='#e6b45c', seed=6342, spread=0)
+    im.alpha_composite(art("""
+        iiiiiiii
+        idggggdi
+        iggwwggi
+        iggwwggi
+        iggggggi
+        iiiiiiii
+        iddggddi
+        iiiiiiii""", {'i': '#23282a', 'd': '#d8a24e', 'g': '#f6d48a', 'w': '#fff2c8'}), (4, 6))
     return im
 
 
@@ -862,9 +892,8 @@ def fitting_models():
     m['lamp_post_1'] = model([element([6, 0, 6], [10, 16, 10], {f: 'k' for f in side}, uv=side)], post, 'cast_iron')
     m['lamp_post_2'] = model([element([6, 0, 6], [10, 11, 10], {f: 'k' for f in side}), element([5.5, 9, 5.5], [10.5, 11, 10.5], {'all': 'k'}),
                               element([6.5, 11, 6.5], [9.5, 16, 9.5], {'all': 'k'}), element([2, 13, 7.25], [14, 14.5, 8.75], {'all': 'k'})], post, 'cast_iron')
-    whole = {f: [0, 0, 16, 16] for f in ('north', 'south', 'east', 'west')}
     m['lamp_post_3'] = model([element([6, 0, 6], [10, 1, 10], {'all': 'k'}), element([5, 1, 5], [11, 2, 11], {'all': 'k'}),
-                              element([4, 2, 4], [12, 10, 12], {f: 'g' for f in whole}, uv=whole), element([3, 10, 3], [13, 11, 13], {'all': 'k'}),
+                              element([4, 2, 4], [12, 10, 12], {f: 'g' for f in side}), element([3, 10, 3], [13, 11, 13], {'all': 'k'}),
                               element([4.5, 11, 4.5], [11.5, 12.5, 11.5], {'all': 'k'}), element([6.5, 12.5, 6.5], [9.5, 13.5, 9.5], {'all': 'k'}),
                               element([7.25, 13.5, 7.25], [8.75, 16, 8.75], {'all': 'k'})], post, 'cast_iron')
     for stage in range(3):

@@ -7,6 +7,7 @@ against the back of its own cell (z = 0), so it hangs on the wall behind it. Hel
 """
 from PIL import Image, ImageDraw
 import io, json, random
+from redrawn import art
 
 PARTS=['table_end','table_mid','sign','wall_clock','outlet','ceiling_panel','vanity','tub_head','tub_foot','toilet','towel_bar','vanity_light',
        'bath_mat','empty_hanger','scarf_hook','bench','pendant','runner','porch_light','chair','lamp','deck_lantern','side_table']
@@ -20,6 +21,26 @@ def _fill(mid,name,specks,count):
  im=Image.new('RGBA',(16,16),mid);d=ImageDraw.Draw(im);rng=_rng(name)
  for _ in range(count):d.point((rng.randrange(16),rng.randrange(16)),fill=rng.choice(specks))
  return im
+# 0.4.846: a coat is drawn once as the whole of it is seen from the hall, its sleeves with it: a column of the picture to a pixel of the coat from x 2 on, a
+# row to a pixel from y 27 down, and each of its boxes shows what lies before it. Sixteen pixels had been pressed onto a front of eight, twice as fine as the
+# wall behind, and the shoulders hid the top of them, so that every lapel began under the arms.
+SLEEVE,SIDE=13,19
+def hanging(cloth,hem,ink,rows,lower=None):
+ """A coat's sheet, 32 pixels: its front, and beside it its cloth once more for the sides of its sleeves (from z 2 on) and of its body (from z 1 on), with the cuffs and
+ the hem at the front's own rows. A dot is plain cloth, `hem` is the row the body ends on, and `lower` is the cloth it is finished in from a row on."""
+ front=art(rows,ink);im=Image.new('RGBA',(32,32));d=ImageDraw.Draw(im)
+ for y in range(32):
+  for x in range(32):im.putpixel((x,y),(lower[1] if lower and y>=lower[0] else cloth).getpixel(((x+2)%16,(y+5)%16)))
+ im.paste(front,(0,0),front)
+ for y in range(front.height):
+  c=front.getpixel((1 if y<5 else 0,y))
+  if c[3]:d.line((SLEEVE,y,SLEEVE+4,y),fill=c)
+ d.line((SIDE,hem,SIDE+6,hem),fill=ink['D' if lower else 'd']);return im
+def hung(faced,name,cloth,a,b,side=SIDE):
+ """One box of a coat: its front and its two sides out of the coat's sheet, where they lie, and plain cloth behind, above and below."""
+ (x0,y0,z0),(x1,y1,z1)=a,b;first=side-(2 if side==SLEEVE else 1)
+ patch=lambda u0,u1:(name,*(int(v/2) if v/2==int(v/2) else round(v/2,4) for v in (round(u0,4),round(27-y1,4),round(u1,4),round(27-y0,4))))
+ return faced(a,b,cloth,south=patch(x0-2,x1-2),west=patch(first+z0,first+z1),east=patch(first+z0,first+z1))
 def belt(name,mid,dark,buckle):
  """A coat's belt: plain cloth, and along the top edge the same with its buckle where the coat closes."""
  im=_fill(mid,name,[dark],14);d=ImageDraw.Draw(im);d.line((0,0,8,0),fill=mid);d.line((3,0,5,0),fill=buckle);d.line((0,1,8,1),fill=dark);return im
@@ -27,20 +48,10 @@ def tiles(out):
  out['tabletop']=_fill('#9c7a55','tabletop',['#8c6c4a','#ad8a63','#93724f'],60)
  d=ImageDraw.Draw(out['tabletop'])
  for y in [4,9,13]:d.line((0,y,15,y),fill='#87684a')
- im=Image.new('RGBA',(16,16),'#efe8d4');d=ImageDraw.Draw(im);d.rectangle((0,0,15,15),outline='#7d6a4c');d.rectangle((1,1,14,14),outline='#d7cdb2')
- # A printed reception notice: a bold heading over three short lines of small type, a rule between.
- d.line((3,3,12,3),fill='#3b3a40');d.line((4,4,11,4),fill='#3b3a40');d.line((3,6,12,6),fill='#b4a98e')
- for y,(x0,x1) in zip((8,10,12),((3,12),(3,10),(4,11))):
-  for x in range(x0,x1+1):
-   if (x*7+y)%5:d.point((x,y),fill='#6a6660')
- out['placard']=im
  im=Image.new('RGBA',(16,16),(0,0,0,0));d=ImageDraw.Draw(im);d.ellipse((0,0,15,15),fill='#2f3133');d.ellipse((1,1,14,14),fill='#f2f0e8')
  for a,(x,y) in enumerate([(8,2),(13,8),(8,13),(2,8)]):d.point((x,y),fill='#2f3133')
  for x,y in [(11,3),(13,5),(13,11),(11,13),(5,13),(3,11),(3,5),(5,3)]:d.point((x,y),fill='#8a8a86')
  out['wallclock']=im
- im=Image.new('RGBA',(16,16),'#e9e4d6');d=ImageDraw.Draw(im);d.rectangle((0,0,15,15),outline='#c7c0ad')
- for y in [3,9]:d.rectangle((5,y,6,y+2),fill='#3a3a38');d.rectangle((9,y,10,y+2),fill='#3a3a38');d.point((7,y+3),fill='#3a3a38');d.point((8,y+3),fill='#3a3a38')
- out['outlet']=im
  im=Image.new('RGBA',(16,16),'#f4f3ec');d=ImageDraw.Draw(im)
  for x in range(1,16,3):d.line((x,0,x,15),fill='#dfe3e0')
  d.rectangle((0,0,15,15),outline='#bdbab0');out['panel_light']=im
@@ -75,22 +86,71 @@ def tiles(out):
  out['wool']=_fill('#3f3f42','wool',['#36363a','#47474b','#323235'],40)
  out['barn']=_fill('#5d6447','barn',['#535a3f','#676e51','#4c5239'],34)
  out['felt']=_fill('#574f47','felt',['#4d463f','#61584f'],26)
- im=_fill('#3f3f42','wool_front',['#36363a','#47474b','#323235'],60);d=ImageDraw.Draw(im)
- d.polygon([(5,0),(8,6),(7,0)],fill='#2b2b2e');d.polygon([(11,0),(8,6),(9,0)],fill='#2b2b2e');d.line((8,6,8,15),fill='#2a2a2c')
- for y in [7,10,13]:d.point((6,y),fill='#1d1d1f');d.point((10,y),fill='#1d1d1f')
- out['wool_front']=im
- im=_fill('#b39a6f','trench_front',['#a68e64','#c0a77c','#9d865d'],50);d=ImageDraw.Draw(im)
- d.polygon([(4,0),(8,5),(6,0)],fill='#8f7a55');d.polygon([(12,0),(8,5),(10,0)],fill='#8f7a55')
- for y in [5,8]:d.point((5,y),fill='#5d4a30');d.point((11,y),fill='#5d4a30');d.point((6,y),fill='#5d4a30');d.point((10,y),fill='#5d4a30')
- out['trench_front']=im
+ out['wool_front']=hanging(out['wool'],23,dict(l='#55555b',m='#4a4a4f',e='#343437',d='#2a2a2d',k='#1b1b1d',b='#18181a'),"""
+ ..mmmmmmmm..
+ ...lkkkkl...
+ ..lllkklll..
+ ..dllkklld..
+ ...dlddld...
+ .e..dddd..e.
+ .e...d....e.
+ .e...db...e.
+ .e...d....e.
+ .e...d....e.
+ .e...db...e.
+ .e...d....e.
+ .e...d....e.
+ .e...db...e.
+ .e.mm...mme.
+ .e.dd...dde.
+ .e...d....e.
+ .e...d....e.
+ ee...d....ee
+ dd...d....dd
+ .....d......
+ .....d......
+ .....d......
+ ..dddddddd..""")
+ out['trench_front']=hanging(out['trench'],21,dict(l='#cfb98d',m='#a68e64',d='#8a7552',k='#5e4c36',b='#4f3d28'),"""
+ ............
+ ..llkkkkll..
+ ..lllkklll..
+ ..dllkklld..
+ ...dllkld...
+ .m..dlld..m.
+ .m...ddd..m.
+ .m..b..bd.m.
+ .m......d.m.
+ .m......d.m.
+ .m..b..bd.m.
+ .m......d.m.
+ .m......d.m.
+ .m..b..bd.m.
+ .m......d.m.
+ .m......d.m.
+ .mmmmmmmdmm.
+ dd......d.dd
+ ..lll...d...
+ ..ddd...d...
+ ........d...
+ .mmmmmmmmmm.""")
  # 0.4.840: its belt with the buckle, for the band at the waist. A second one had been painted across the chest above it.
  out['trench_belt']=belt('trench_belt','#93795a','#84694b','#5a4632')
- im=_fill('#5d6447','barn_front',['#535a3f','#676e51','#4c5239'],50);d=ImageDraw.Draw(im)
- d.rectangle((3,0,12,2),fill='#6b4a2e')
- for x in range(3,13,2):d.point((x,1),fill='#5a3d25')
- d.line((8,3,8,15),fill='#42482f');d.rectangle((2,9,6,13),outline='#454b33');d.rectangle((10,9,14,13),outline='#454b33')
- for y in [5,8,11,14]:d.point((8,y),fill='#b49a5d')
- out['barn_front']=im
+ out['barn_front']=hanging(out['barn'],13,dict(l='#6c7457',m='#535a3f',d='#434930',c='#75502f',C='#5a3d25',k='#2d2f22',b='#c2a666'),"""
+ ..cCcCcCcC..
+ ..CcCkkCcC..
+ ..CcCkkCcC..
+ ...cCd.Cc...
+ ....Cd.C....
+ .m...db...m.
+ .m...d....m.
+ .m...d....m.
+ cC.lldb.llCc
+ cC.mmd..mmCc
+ ...ddd..dd..
+ .....db.....
+ .....d......
+ ..mmmdmmmm..""")
  out['boot_black']=_fill('#2a2626','boot_black',['#221f1f','#3a3434','#463f3f'],40)
  out['boot_tan']=_fill('#a8834f','boot_tan',['#987547','#b8935c','#8a6a40'],50)
  out['sole']=_fill('#3b3530','sole',['#2f2a26','#4a433c'],30)
@@ -114,14 +174,6 @@ def tiles(out):
  im=Image.new('RGBA',(16,16),(214,226,226,110));d=ImageDraw.Draw(im)
  for x,y in [(3,4),(9,2),(12,9),(5,12),(7,7)]:d.point((x,y),fill=(240,246,244,150))
  out['frosted']=im
- im=Image.new('RGBA',(16,16),(244,226,170,200));d=ImageDraw.Draw(im);d.rectangle((0,0,15,15),outline='#3b3a36');d.line((8,0,8,15),fill='#3b3a36');out['lamp_glass']=im
- # What the waiting room's reading matter is about: the county paper's masthead and columns, the garden magazine's pears.
- im=Image.new('RGBA',(16,16),'#d8d2bf');d=ImageDraw.Draw(im);d.rectangle((1,1,14,3),fill='#2e2b26')
- for y in range(5,15,2):d.line((1,y,7,y),fill='#8f897a');d.line((9,y,14,y),fill='#8f897a')
- d.rectangle((9,5,14,9),fill='#9a9384');out['newsprint']=im
- im=Image.new('RGBA',(16,16),'#7f9a5c');d=ImageDraw.Draw(im);d.rectangle((0,0,15,3),fill='#e9e2c8');d.line((2,1,13,1),fill='#4f6b39');d.line((2,2,9,2),fill='#4f6b39')
- for x,y in [(4,9),(10,10)]:d.ellipse((x-2,y-2,x+2,y+3),fill='#c9b552');d.point((x,y-3),fill='#5a3d22')
- d.polygon([(6,13),(9,6),(11,13)],fill='#4f7a3d');d.line((0,15,15,15),fill='#5d7342');out['magazine_cover']=im
  return out
 
 def models(model,cube,faced):
@@ -171,6 +223,129 @@ def models(model,cube,faced):
  lantern=lambda lit:[C([7.5,12,7.5],[8.5,16,8.5],'metal'),C([5,10,5],[11,12,11],'metal'),C([5.5,3,5.5],[10.5,10,10.5],'lamp_glass' if lit else 'glass'),C([5,2,5],[11,3,11],'metal')]
  M('deck_lantern',lantern(True));M('deck_lantern_turned',lantern(False))
 
+# 0.4.846: seven of the washstand's tools again, as what they are: the wrap with its ends tied on top, the pick, the comb with its tail, the brush, the claw clip, the
+# pocket comb and the little brush for the edges. They had been a lump, a fork, a stick, a box and a domino on a stem.
+TOOLS={
+ 0:(dict(o='#6b4744',m='#b98a86',l='#d6aaa5',d='#99696a'),"""
+ ................
+ ...oo......oo...
+ ..olloo..oommo..
+ ..oolmmoommdoo..
+ ....oomlmmoo....
+ ...ooodmmdooo...
+ ..olllmoodmmmo..
+ .ollllmddmmmmdo.
+ .olllmdmmdmmmdo.
+ .ollmdmmmmdmmdo.
+ .olmdmmmmmmdmdo.
+ .olmmmoooommmdo.
+ .olmmo....ommdo.
+ .oooo......oooo.
+ ................
+ ................"""),
+ 2:(dict(k='#19191b',m='#39393c',l='#67676c',d='#28282b'),"""
+ ................
+ ......kkkkk.....
+ .....kllmmmk....
+ .....klkkkmk....
+ .....klk.kmk....
+ .....klkkkmk....
+ .....kmmmmdk....
+ ....klmmmmmdk...
+ ..kkllmmmmmmdkk.
+ ..kmmmmmmmmmmdk.
+ ..mkkmkkmkkmkkm.
+ ..m..m..m..m..m.
+ ..m..m..m..m..m.
+ ..m..m..m..m..m.
+ ..d..d..d..d..d.
+ ................"""),
+ 4:(dict(k='#1d1d1c',m='#42423f',l='#74746e',d='#2f2f2d'),"""
+ ................
+ ................
+ ................
+ ................
+ ......kkkkkkkkk.
+ ......klllllllk.
+ ......kmmmmmmmk.
+ .llllmmmmmmmmmk.
+ ..kkkkkkkkkkkkk.
+ ......d.d.d.dkk.
+ ......d.d.d.d.k.
+ ......d.d.d.d.k.
+ ......d.d.d.d.k.
+ ......k.k.k.k.k.
+ ................
+ ................"""),
+ 6:(dict(o='#4e3c27',l='#b19660',m='#8e6e43',k='#2f2f31',b='#9a978a'),"""
+ ................
+ .....oooooo.....
+ ....okkkkkko....
+ ...okbkbkbkko...
+ ...okkkkkkkko...
+ ...okkbkbkbko...
+ ...okkkkkkkko...
+ ...okbkbkbkko...
+ ....okkkkkko....
+ .....olmmmo.....
+ ......olmo......
+ ......olmo......
+ ......olmo......
+ ......olmo......
+ .......oo.......
+ ................"""),
+ 8:(dict(o='#54391d',l='#d3a962',m='#ac8046',d='#83602f',g='#d8d2bf'),"""
+ ................
+ ................
+ ....ooo..ooo....
+ ....olmoomdo....
+ ....olmmmmdo....
+ ...oolmggmdoo...
+ ..olllmggmmmdo..
+ .ollllmmmmmmmdo.
+ .olmmmmmmmmmddo.
+ .olmoolmmdoomdo.
+ .olmo.olmo.omdo.
+ .olmo.olmo.omdo.
+ .olmo.omdo.omdo.
+ ..olo.omdo.odo..
+ ...oo..oo..oo...
+ ................"""),
+ 9:(dict(k='#17171a',m='#36363a',l='#6a6a70'),"""
+ ................
+ ................
+ ................
+ ................
+ .kkkkkkkkkkkkkk.
+ .kllllllllllmmk.
+ .kmmmmmmmmmmmmk.
+ .kkkkkkkkkkkkkk.
+ .kk.k.k.k.k.kkk.
+ .kk.k.k.k.k.kkk.
+ .kk.k.k.k.k.kkk.
+ .kk.k.k.k.k.kkk.
+ ................
+ ................
+ ................
+ ................"""),
+ 13:(dict(k='#1d1d1f',m='#3b3b3f',l='#74747a',w='#e6dfc8',W='#bdb59a'),"""
+ ................
+ ................
+ ...........kkk..
+ ..........klmk..
+ .........klmkw..
+ ........klmkwwW.
+ .......klmkwwW..
+ ......klmk.wW...
+ .....klmk.......
+ ....klmk........
+ ...klmk.........
+ ..klmk..........
+ ..kmk...........
+ ..kk............
+ ................
+ ................"""),
+}
 def sprites():
  """Flat item sprites, so what a reader picks up shows in their hand the way any held item does."""
  out={}
@@ -186,24 +361,20 @@ def sprites():
   out[name]=im
  # The twelve routine items, by their sets: silk, curl cream, pick; oil, comb, ties; brush, dry shampoo, clip; pocket comb, pomade, washcloth.
  def draw(i,d):
-  if i==0:d.polygon([(2,10),(6,4),(12,5),(14,11),(8,13)],fill='#b98a86',outline='#8e6764');d.line((5,9,11,8),fill='#d6aaa5')
-  elif i==1:d.rectangle((4,5,11,13),fill='#efe6cf',outline='#b9ad8f');d.rectangle((4,3,11,5),fill='#859683');d.line((5,8,10,8),fill='#b19a6a')
-  elif i==2:d.rectangle((6,8,9,14),fill='#2f2f31');[d.line((x,2,x,8),fill='#2f2f31') for x in (4,6,8,10,12)];d.line((4,8,12,8),fill='#2f2f31')
+  if i==1:d.rectangle((4,5,11,13),fill='#efe6cf',outline='#b9ad8f');d.rectangle((4,3,11,5),fill='#859683');d.line((5,8,10,8),fill='#b19a6a')
   elif i==3:d.rectangle((5,5,10,14),fill='#ac8046',outline='#725837');d.rectangle((6,2,9,5),fill='#3a3a38');d.rectangle((6,9,9,11),fill='#cec8ac')
-  elif i==4:d.line((2,13,13,2),fill='#3a3a38',width=2);[d.point((x,15-x),fill='#3a3a38') for x in range(3,8)];d.line((10,5,14,1),fill='#3a3a38')
   elif i==5:d.ellipse((2,6,8,12),outline='#3a3a38');d.ellipse((7,4,13,10),outline='#a77f7b');d.ellipse((5,9,11,15),outline='#5d7f99')
-  elif i==6:d.ellipse((4,1,12,9),fill='#8e6e43',outline='#5f4b33');d.rectangle((7,9,9,15),fill='#8e6e43');[d.point((x,y),fill='#2f2f31') for x in (6,8,10) for y in (3,5,7)]
   elif i==7:d.rectangle((5,4,10,14),fill='#dbd8c2',outline='#aaa98f');d.rectangle((6,1,9,4),fill='#3a3a38');d.rectangle((6,8,9,10),fill='#a77f7b')
-  elif i==8:d.rectangle((3,5,7,11),fill='#ac8046',outline='#725837');d.rectangle((8,5,12,11),fill='#ac8046',outline='#725837');d.rectangle((6,7,9,9),fill='#a18b51')
-  elif i==9:d.rectangle((2,6,13,9),fill='#2b2b2b');[d.point((x,10),fill='#2b2b2b') for x in range(3,13,2)]
   elif i==10:d.ellipse((2,4,13,12),fill='#9b9d91',outline='#727970');d.ellipse((4,5,11,10),fill='#c2c0ae');d.line((5,8,10,8),fill='#3a3a38')
   elif i==11:d.rectangle((3,4,12,13),fill='#efe5c7',outline='#afa990');[d.line((3,y,12,y),fill='#d8d1b5') for y in (6,9,12)]
   # 0.4.167: a satin bonnet, an edge brush, a tray of hot rollers, a wave brush.
   elif i==12:d.ellipse((2,4,13,13),fill='#c79690',outline='#946865');d.arc((3,5,12,12),200,340,fill='#e2bcb5');d.line((2,11,13,11),fill='#efe5c7')
-  elif i==13:d.line((3,13,9,7),fill='#2f2f31',width=1);d.rectangle((9,3,13,7),fill='#2f2f31');[d.point((x,y),fill='#d8d1b5') for x in (10,12) for y in (4,6)]
   elif i==14:d.rectangle((2,9,13,13),fill='#b98a86',outline='#8e6764');[d.ellipse((2+k*4,4,5+k*4,9),fill=('#efe6cf' if k%2==0 else '#ac8046'),outline='#7c6b55') for k in range(3)]
   else:d.ellipse((3,3,12,13),fill='#8e6e43',outline='#5f4b33');d.ellipse((4,4,11,12),fill='#2f2f31');[d.point((x,y),fill='#6b6b6b') for x in (6,8,10) for y in (6,8,10)]
- for i in range(16):im=new();draw(i,ImageDraw.Draw(im));out[f'routine_{i}']=im
+ for i in range(16):
+  if i in TOOLS:im=art(TOOLS[i][1],TOOLS[i][0])
+  else:im=new();draw(i,ImageDraw.Draw(im))
+  out[f'routine_{i}']=im
  return out
 
 

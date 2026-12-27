@@ -149,7 +149,7 @@ public final class HarriganAndStraysTests {
                     h.assertTrue(OnwardDoors.install(f.level,f.base,LabyrinthPlace.HARRIGAN)&&f.level.getBlockState(wayOn).getBlock() instanceof net.minecraft.world.level.block.DoorBlock,"the funeral home's way on goes into its paneled wall");
                     h.assertTrue(f.level.getBlockState(f.base.offset(HarriganVignette.CASKET)).is(LabyrinthRegistry.HARRIGAN_FINISH.get())
                             &&f.level.getBlockState(f.base.offset(4,0,-8)).getBlock() instanceof net.minecraft.world.level.block.StairBlock
-                            &&f.level.getBlockState(f.base.offset(0,0,-10)).is(net.minecraft.world.level.block.Blocks.RED_CARPET),"his casket stands at the front of a chapel of pews either side of an aisle");
+                            &&f.level.getBlockState(f.base.offset(0,0,-10)).is(io.github.knaitoe.theoldesthouse.labyrinth.WovenRugs.RUG.get()),"his casket stands at the front of a chapel of pews either side of an aisle");
                     h.assertTrue(f.level.getEntitiesOfClass(LiteraryActor.class,f.bounds(),a->a.role()==LiteraryActor.HARRIGAN_MOURNER).size()==3,"three mourners stand at the funeral");
                     h.assertTrue(WitnessAccount.has(data,witness,WitnessAccount.Story.HARRIGAN),"another reader's evidence is untouched");h.succeed();
                 });

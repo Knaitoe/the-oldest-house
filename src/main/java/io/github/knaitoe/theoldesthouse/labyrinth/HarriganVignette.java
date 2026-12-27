@@ -416,7 +416,7 @@ public final class HarriganVignette {
         }
 
         // The chapel: an aisle runner, five rows of pews either side of it, all facing the casket.
-        for (int x = -1; x <= 1; x++) for (int z = -17; z <= -6; z++) level.setBlock(base.offset(x, 0, z), Blocks.RED_CARPET.defaultBlockState(), flags);
+        WovenRugBlock.lay((at, s) -> level.setBlock(base.offset(at), s, flags), WovenRugBlock.Weave.AISLE, -1, 0, -17, 1, -6);
         for (int row = 0; row < 5; row++) {
             int z = -8 - row * 2;
             for (int x = 2; x <= 6; x++) for (int side : new int[]{-1, 1})

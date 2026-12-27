@@ -30,7 +30,8 @@ from PIL import Image
 
 from draw_tank_fittings import dot, fill, frame, element, line, shade
 from draw_sphinx_fittings import noisy
-from draw_tether_art import (PIECES, MIRROR, VFLIP, put_px, piece_of, canvas, rect, box, seg, tint, stencil, text_width,
+from redrawn import art
+from draw_tether_art import (PIECES, MIRROR, VFLIP, put_px, piece_of, canvas, rect, box, tint, stencil, text_width,
                              piece_name, clear)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -412,33 +413,36 @@ def suit_locker():
 
 
 def course_card():
-    """The course card: a laminated card with a teal title band and a star on it, three numbered rules, and a small map of the
-    course at its foot, the path dotted and the finish a checker."""
-    im = clear()
-    rect(im, 1, 0, 15, 16, '#f2f0e8')
-    rect(im, 1, 0, 15, 3, TEAL); dot(im, 8, 1, '#f8f8f0'); dot(im, 7, 1, '#d0f0e8'); dot(im, 9, 1, '#d0f0e8'); dot(im, 8, 0, '#d0f0e8'); dot(im, 8, 2, '#d0f0e8')
-    for k, y in enumerate((4, 6, 8)):
-        dot(im, 3, y, '#202326')
-        seg(im, 5, y, 5 + (8, 6, 9)[k], y, '#5a5e64')
-    for x, y in ((3, 14), (5, 13), (7, 13), (9, 12), (11, 11)):
-        dot(im, x, y, TEAL_DARK)
-    dot(im, 12, 10, '#202326'); dot(im, 13, 10, '#e8e8e0'); dot(im, 12, 11, '#e8e8e0'); dot(im, 13, 11, '#202326')
-    box(im, 1, 0, 15, 16, '#d0d0c8')
+    """The course card: a laminated card with a teal title band and three stars on it, three numbered rules, and a small map of the
+    course at its foot, the path dotted and the finish a checker. 0.4.846: twelve pixels by thirteen, as large as the card on the wall, and the rest of the sheet its plain edge."""
+    im = Image.new('RGBA', (16, 16), '#d0d0c8')
+    im.paste(art("""
+        eeeeeeeeeeee
+        ettstttttste
+        ettttsttttte
+        ewwwwwwwwwwe
+        eknllllllwwe
+        ewwwwwwwwwwe
+        eknllllwwwwe
+        ewwwwwwwwwwe
+        eknlllllwkfe
+        ewwwwwwwwfke
+        ewwwwpwpwwwe
+        ewpwpwwwwwwe
+        eeeeeeeeeeee""", {'e': '#d0d0c8', 't': TEAL, 's': '#f8f8f0', 'w': '#f2f0e8', 'k': '#202326', 'n': '#f2f0e8', 'l': '#5a5e64', 'p': TEAL_DARK, 'f': '#d8d8d0'}), (2, 1))
     return im
 
 
 def start_light():
-    """The start light over the hatch: a housing with three lamps in a row, the middle one lit."""
+    """The start light over the hatch: a housing with three hooded lamps in a row, the middle one lit. 0.4.846: twelve pixels by five, as large as the housing, where its
+    face takes it from."""
     im = noisy(['#2a2e34', '#262a30', '#2e3238'], 9388)
-    frame(im, 0, 0, 16, 16, '#5a6068')
-    for k, cx in enumerate((3.5, 7.5, 11.5)):
-        for y in range(16):
-            for x in range(16):
-                d = math.hypot(x - cx, y - 7.5)
-                if d < 1.8:
-                    dot(im, x, y, '#fff0c0' if k == 1 else '#5a4a2a')
-                elif d < 2.6:
-                    dot(im, x, y, AMBER if k == 1 else '#3a3226')
+    im.alpha_composite(art("""
+        rrrrrrrrrrrr
+        r.hh.hh.hh.r
+        r.dd.ll.dd.r
+        r.ee.aa.ee.r
+        rrrrrrrrrrrr""", {'r': '#5a6068', '.': '#2a2e34', 'h': '#444a52', 'd': '#5a4a2a', 'e': '#4a3d24', 'l': '#fff0c0', 'a': AMBER}), (2, 1))
     return im
 
 
@@ -532,9 +536,9 @@ def kind_models():
         m[piece_name('dock_start', piece)] = model([cube({'all': 'p', 'up': 'f'})], {'p': p, 'f': 'dock_start'}, 'dock_start', 'solid')
         m[piece_name('dock_ceiling', piece)] = model([cube({'all': 'p', 'down': 'c'})], {'p': p, 'c': c}, c, 'solid')
     m['suit_locker'] = model([cube({'all': 'p', 'north': 'l'})], {'p': 'dock_hull_upper_left', 'l': 'suit_locker'}, 'suit_locker', 'solid')
-    m['course_card'] = model([element([2, 2, 15], [14, 15, 16], {'all': 'c'}, uv={'north': FULL, 'east': [1, 1, 2, 14], 'west': [1, 1, 2, 14]})],
+    m['course_card'] = model([element([2, 2, 15], [14, 15, 16], {'all': 'c'})],
                              {'c': 'course_card'}, 'course_card')
-    m['start_light'] = model([el([2, 10, 12], [14, 15, 16], {'all': 's', 'north': 'l'}, ('north',))], {'s': 'dock_mast', 'l': 'start_light'}, 'start_light')
+    m['start_light'] = model([el([2, 10, 12], [14, 15, 16], {'all': 's', 'north': 'l'})], {'s': 'dock_mast', 'l': 'start_light'}, 'start_light')
     m['dock_mast'] = model([el([6, 0, 6], [10, 16, 10], {'all': 'm'})], {'m': 'dock_mast'}, 'dock_mast')
     m['dock_sign'] = model([el([0, 0, 15], [16, 16, 16], {'all': 's', 'north': 's'}, ('north',))], {'s': 'dock_sign'}, 'dock_sign')
     return m
