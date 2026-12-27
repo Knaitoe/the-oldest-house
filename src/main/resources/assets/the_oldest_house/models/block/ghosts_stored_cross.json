@@ -506,5 +506,5 @@
       }
     }
   ],
-  "ambientocclusion": true
+  "ambientocclusion": false
 }

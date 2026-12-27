@@ -80,7 +80,10 @@
             0,
             2,
             2
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "south": {
           "texture": "#t",
@@ -89,7 +92,10 @@
             0,
             2,
             2
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "east": {
           "texture": "#t",
@@ -148,7 +154,10 @@
             0,
             2,
             2
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "south": {
           "texture": "#t",
@@ -157,7 +166,10 @@
             0,
             2,
             2
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "east": {
           "texture": "#t",
@@ -216,7 +228,10 @@
             0,
             2,
             2
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "south": {
           "texture": "#t",
@@ -225,7 +240,10 @@
             0,
             2,
             2
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "east": {
           "texture": "#t",
@@ -284,7 +302,10 @@
             0,
             2,
             2
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "south": {
           "texture": "#t",
@@ -293,7 +314,10 @@
             0,
             2,
             2
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "east": {
           "texture": "#t",
@@ -352,7 +376,10 @@
             0,
             2,
             2
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "south": {
           "texture": "#t",
@@ -361,7 +388,10 @@
             0,
             2,
             2
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "east": {
           "texture": "#t",
@@ -420,7 +450,10 @@
             0,
             2,
             2
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "south": {
           "texture": "#t",
@@ -429,7 +462,10 @@
             0,
             2,
             2
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "east": {
           "texture": "#t",
@@ -488,7 +524,10 @@
             0,
             2,
             2
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "south": {
           "texture": "#t",
@@ -497,7 +536,10 @@
             0,
             2,
             2
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "east": {
           "texture": "#t",
@@ -556,7 +598,10 @@
             0,
             2,
             2
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "south": {
           "texture": "#t",
@@ -565,7 +610,10 @@
             0,
             2,
             2
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "east": {
           "texture": "#t",
@@ -624,7 +672,10 @@
             4,
             5,
             16
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "south": {
           "texture": "#t",
@@ -633,7 +684,10 @@
             4,
             5,
             16
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "east": {
           "texture": "#t",
@@ -692,7 +746,10 @@
             4,
             13,
             16
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "south": {
           "texture": "#t",
@@ -701,7 +758,10 @@
             4,
             13,
             16
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "east": {
           "texture": "#t",
@@ -760,7 +820,10 @@
             0,
             3,
             3
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "south": {
           "texture": "#t",
@@ -769,7 +832,10 @@
             0,
             3,
             3
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "east": {
           "texture": "#t",
@@ -796,7 +862,10 @@
             0,
             3,
             3
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#t",
@@ -828,7 +897,10 @@
             0,
             4,
             2
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "south": {
           "texture": "#t",
@@ -837,7 +909,10 @@
             0,
             4,
             2
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "east": {
           "texture": "#t",
@@ -864,7 +939,10 @@
             0,
             4,
             2
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#t",

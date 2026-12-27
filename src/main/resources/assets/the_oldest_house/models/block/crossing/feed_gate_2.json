@@ -95,7 +95,10 @@
             15,
             9,
             16
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#i",

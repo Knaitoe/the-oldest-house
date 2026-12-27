@@ -409,5 +409,6 @@
         }
       }
     }
-  ]
+  ],
+  "ambientocclusion": false
 }

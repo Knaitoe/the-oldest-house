@@ -127,7 +127,10 @@
             0,
             15,
             4
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#loose_brick",

@@ -129,7 +129,10 @@
       12,
       8.5,
       13
-     ]
+     ],
+     "neoforge_data": {
+      "ambient_occlusion": false
+     }
     },
     "south": {
      "texture": "#f",
@@ -138,7 +141,10 @@
       12,
       8.5,
       13
-     ]
+     ],
+     "neoforge_data": {
+      "ambient_occlusion": false
+     }
     },
     "east": {
      "texture": "#f",
@@ -147,7 +153,10 @@
       12,
       8.5,
       13
-     ]
+     ],
+     "neoforge_data": {
+      "ambient_occlusion": false
+     }
     },
     "west": {
      "texture": "#f",
@@ -156,7 +165,10 @@
       12,
       8.5,
       13
-     ]
+     ],
+     "neoforge_data": {
+      "ambient_occlusion": false
+     }
     },
     "up": {
      "texture": "#f"

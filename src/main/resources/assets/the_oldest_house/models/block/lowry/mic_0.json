@@ -186,7 +186,10 @@
             7,
             9,
             10
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "south": {
           "texture": "#m",
@@ -195,7 +198,10 @@
             7,
             9,
             10
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "east": {
           "texture": "#m",

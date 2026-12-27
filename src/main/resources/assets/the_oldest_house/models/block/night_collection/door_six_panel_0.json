@@ -195,7 +195,10 @@
             0,
             15,
             4
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "east": {
           "texture": "#band",

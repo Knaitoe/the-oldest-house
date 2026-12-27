@@ -337,7 +337,10 @@
             14,
             15,
             15
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#iron",

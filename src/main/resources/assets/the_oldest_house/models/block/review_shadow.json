@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": true,
+  "ambientocclusion": false,
   "textures": {
     "black": "minecraft:block/black_concrete",
     "particle": "minecraft:block/black_concrete"

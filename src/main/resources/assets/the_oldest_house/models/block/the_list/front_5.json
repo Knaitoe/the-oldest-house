@@ -100,7 +100,10 @@
             0,
             16,
             2
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#c",
@@ -147,7 +150,10 @@
             0,
             16,
             2
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#c",
@@ -218,7 +224,10 @@
             0,
             1,
             2
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#c",
@@ -261,15 +270,15 @@
         },
         "north": {
           "texture": "#c",
+          "neoforge_data": {
+            "ambient_occlusion": false
+          },
           "uv": [
             0,
             0.02,
             16,
             0
-          ],
-          "neoforge_data": {
-            "ambient_occlusion": false
-          }
+          ]
         }
       }
     }

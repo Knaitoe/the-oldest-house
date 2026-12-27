@@ -190,7 +190,10 @@
             0,
             16,
             2
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#f",

@@ -180,7 +180,10 @@
           "texture": "#b"
         },
         "up": {
-          "texture": "#b"
+          "texture": "#b",
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#b"

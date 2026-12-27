@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": true,
+  "ambientocclusion": false,
   "textures": {
     "s": "the_oldest_house:block/review_notice",
     "w": "the_oldest_house:block/review_reading_wood",

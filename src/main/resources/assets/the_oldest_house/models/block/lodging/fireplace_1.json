@@ -133,7 +133,10 @@
             13,
             16,
             16
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#mantel",
@@ -201,7 +204,10 @@
             15,
             14,
             16
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#glass",
@@ -269,7 +275,10 @@
             14.5,
             15,
             16.0
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#mantel",
@@ -337,7 +346,10 @@
             14.5,
             15,
             16.0
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#mantel",

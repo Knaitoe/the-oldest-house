@@ -104,7 +104,10 @@
             2,
             16,
             5.5
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#band",

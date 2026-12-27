@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": true,
+  "ambientocclusion": false,
   "textures": {
     "s": "the_oldest_house:block/table_tennis_table",
     "particle": "the_oldest_house:block/table_tennis_table"

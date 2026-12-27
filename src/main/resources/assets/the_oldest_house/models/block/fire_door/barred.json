@@ -207,7 +207,10 @@
             0,
             12,
             11
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#chair",

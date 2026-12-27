@@ -130,7 +130,10 @@
             0,
             1,
             11
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#casing",
@@ -198,7 +201,10 @@
             0,
             16,
             11
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#casing",

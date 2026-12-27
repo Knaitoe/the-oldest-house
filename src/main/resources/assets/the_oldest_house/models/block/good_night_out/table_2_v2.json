@@ -131,7 +131,10 @@
           "texture": "#top"
         },
         "up": {
-          "texture": "#top"
+          "texture": "#top",
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#top"

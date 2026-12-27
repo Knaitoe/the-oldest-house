@@ -172,7 +172,10 @@
           "texture": "#wood"
         },
         "up": {
-          "texture": "#wood"
+          "texture": "#wood",
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#wood"

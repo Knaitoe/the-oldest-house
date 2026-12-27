@@ -55,7 +55,10 @@
           ]
         },
         "up": {
-          "texture": "#r"
+          "texture": "#r",
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#r"

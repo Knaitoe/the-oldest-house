@@ -128,7 +128,10 @@
             1.5,
             16,
             16.0
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#wood_dark",
@@ -221,7 +224,10 @@
             16,
             16,
             15.98
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         }
       }
     },

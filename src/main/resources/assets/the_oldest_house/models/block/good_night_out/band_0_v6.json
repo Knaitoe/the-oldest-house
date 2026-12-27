@@ -366,5 +366,6 @@
         }
       }
     }
-  ]
+  ],
+  "ambientocclusion": false
 }

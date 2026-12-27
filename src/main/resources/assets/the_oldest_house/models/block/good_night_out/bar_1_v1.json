@@ -86,7 +86,10 @@
       ],
       "faces": {
         "up": {
-          "texture": "#front"
+          "texture": "#front",
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#front"
@@ -180,7 +183,10 @@
           "texture": "#b"
         },
         "up": {
-          "texture": "#b"
+          "texture": "#b",
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#b"

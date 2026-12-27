@@ -415,5 +415,6 @@
         }
       }
     }
-  ]
+  ],
+  "ambientocclusion": false
 }

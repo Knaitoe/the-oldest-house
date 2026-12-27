@@ -181,7 +181,10 @@
             2,
             8.5,
             14
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "north": {
           "texture": "#tread",

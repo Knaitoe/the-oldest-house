@@ -1361,5 +1361,6 @@
         }
       }
     }
-  ]
+  ],
+  "ambientocclusion": false
 }

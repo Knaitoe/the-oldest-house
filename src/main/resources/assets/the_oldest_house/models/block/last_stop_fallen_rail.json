@@ -48,5 +48,6 @@
     "angle": 22.5
    }
   }
- ]
+ ],
+ "ambientocclusion": false
 }

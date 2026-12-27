@@ -106,7 +106,10 @@
             0,
             16,
             1
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#be",

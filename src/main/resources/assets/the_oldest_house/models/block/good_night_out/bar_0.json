@@ -187,7 +187,10 @@
             14.5,
             16,
             15.5
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#b",

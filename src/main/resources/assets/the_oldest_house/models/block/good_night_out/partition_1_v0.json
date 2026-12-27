@@ -95,7 +95,10 @@
       ],
       "faces": {
         "up": {
-          "texture": "#t"
+          "texture": "#t",
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#p"

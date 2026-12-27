@@ -898,13 +898,58 @@ def lit(value):
     return value
 
 
+# How bright each side of a block is drawn in full light, and how dark a corner of its cell gets where a wall meets the floor.
+SHADES = {'up': 1, 'down': .5, 'north': .8, 'south': .8, 'east': .6, 'west': .6}
+IN_SHADE = .4
+
+
+def overrun(e, k):
+    """0.4.843: whether smooth light can run over on a face. The game works it out for the four corners of the cell and draws it on from there, so on a face that reaches past
+    the cell it goes on growing, away from a corner in the shade and over one in full light. What comes to more than full does not fit its number, which wraps round: beside a
+    wall the upper half of a piano was black, and so was the top of the frame round a name stand."""
+    for name, _, points, way in quads(e):
+        if name != k:
+            continue
+        axis = max(range(3), key=lambda i: abs(way[i])); a, b = (i for i in range(3) if i != axis)
+        shade = 1 if e.get('shade') is False else SHADES[next(n for n, (i, at) in SIDE.items() if i == axis and (at == 16) == (way[axis] > 0))]
+        for x in (min(q[a] for q in points) / 16, max(q[a] for q in points) / 16):
+            for y in (min(q[b] for q in points) / 16, max(q[b] for q in points) / 16):
+                shares = ((1 - x) * (1 - y), x * (1 - y), (1 - x) * y, x * y)
+                if shade * _sum(s if s > 0 else s * IN_SHADE for s in shares) * 255 >= 256:
+                    return True
+    return False
+
+
+def overruns(value):
+    """The faces of a model drawn in smooth light on which it can run over, each as (piece, side). A thing in the hand (whatever says how it is held) never is."""
+    if value.get('ambientocclusion') is False or 'display' in value:
+        return []
+    return [(i, k) for i, e in enumerate(value.get('elements') or []) for k, f in e.get('faces', {}).items()
+            if dict(e.get('neoforge_data') or {}, **(f.get('neoforge_data') or {})).get('ambient_occlusion') is not False and overrun(e, k)]
+
+
+def held_in(value):
+    """A model whose light cannot run over. A thing that stands in a room is lit flat as a whole, as furniture is; what is part of a wall or a floor (one of its sides is as large
+    as the block's own) stays smooth like its neighbors, but for the faces that stand out too far."""
+    found = overruns(value)
+    if not found:
+        return value
+    if not any(all(abs(min(e['from'][i], e['to'][i])) <= .01 and abs(max(e['from'][i], e['to'][i]) - 16) <= .01 for i in range(3) if i != SIDE[k][0])
+               for e in value['elements'] for k in e.get('faces', {})):
+        return dict(value, ambientocclusion=False)
+    parts = copy.deepcopy(value['elements'])
+    for i, k in found:
+        f = parts[i]['faces'][k]; f['neoforge_data'] = dict(f.get('neoforge_data') or {}, ambient_occlusion=False)
+    return dict(value, elements=parts)
+
+
 def settled(value):
-    """A model as written, its faces kept on their pictures, its pieces settled and its light smooth where it is laid in fields; anything else as it is."""
+    """A model as written, its faces kept on their pictures, its pieces settled, its light smooth where it is laid in fields and nowhere run over; anything else as it is."""
     if isinstance(value, dict) and isinstance(value.get('elements'), list) and value['elements']:
         parts = settle(fitted(value['elements']))
         if parts is not value['elements']:
             value = dict(value); value['elements'] = parts
-        value = lit(value)
+        value = held_in(lit(value))
     return value
 
 
@@ -1083,14 +1128,13 @@ def cure(assets=ASSETS):
         text = file.read_text(); model = json.loads(text)
         if not model.get('elements'):
             continue
-        parts = settle(fitted(model['elements']))
-        if parts is model['elements']:
+        cured = settled(model)
+        if cured is model:
             continue
         how = next(((kind, tail) for kind in WRITTEN for tail in ('\n', '') if json.dumps(model, **kind) + tail == text), None)
         if how is None:
             strange.append(name); how = (WRITTEN[0], '\n')
-        model['elements'] = parts
-        file.write_text(json.dumps(model, **how[0]) + how[1]); changed.append(name)
+        file.write_text(json.dumps(cured, **how[0]) + how[1]); changed.append(name)
     return changed, strange
 
 
@@ -1121,6 +1165,24 @@ def main(argv):
     if off:
         print(f'{len(off)} models have faces mapped off their pictures. A tool that writes its models with flicker.dumps keeps them on; '
               f'python3 tools/flicker.py --cure keeps the pack on as it lies.')
+        if '--check' in argv:
+            return 1
+    # 0.4.843: smooth light that runs over on a face past its cell is black there.
+    models, over = pack(), {}
+    for name in models:
+        if ':item/' in name:
+            continue
+        parts, _ = whole(name, models); smooth, at, seen = None, name, set()
+        while smooth is None and at in models and at not in seen:
+            seen.add(at); smooth = models[at].get('ambientocclusion'); at = named(models[at]['parent']) if models[at].get('parent') else ''
+        got = overruns({'elements': parts, 'ambientocclusion': smooth is not False})
+        if got:
+            over[name] = got
+    for name, faces in over.items():
+        print(f'{len(faces):3d} faces reach so far past the cell that smooth light runs over on them: {name} ({", ".join(f"piece {i} {k}" for i, k in faces[:4])}{", ..." if len(faces) > 4 else ""})')
+    if over:
+        print(f'{len(over)} models can turn black at an end. A tool that writes its models with flicker.dumps lights them so that they cannot; '
+              f'python3 tools/flicker.py --cure does it in the pack as it lies.')
         if '--check' in argv:
             return 1
     # 0.4.672: the game will not load a model with a piece reaching past -16 or 32 on any side (it draws the whole block as missing),

@@ -135,7 +135,10 @@
             6,
             16
           ],
-          "cullface": "up"
+          "cullface": "up",
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#casing",

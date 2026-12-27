@@ -93,13 +93,13 @@
       "uvlock": true
     },
     "facing=north,half=top,shape=inner_left,waterlogged=true": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_left",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_right",
       "uvlock": true,
       "y": 180,
       "x": 180
     },
     "facing=north,half=top,shape=inner_left,waterlogged=false": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_left",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_right",
       "uvlock": true,
       "y": 180,
       "x": 180
@@ -115,13 +115,13 @@
       "y": 90
     },
     "facing=east,half=top,shape=inner_left,waterlogged=true": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_left",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_right",
       "uvlock": true,
       "y": 270,
       "x": 180
     },
     "facing=east,half=top,shape=inner_left,waterlogged=false": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_left",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_right",
       "uvlock": true,
       "y": 270,
       "x": 180
@@ -137,12 +137,12 @@
       "y": 180
     },
     "facing=south,half=top,shape=inner_left,waterlogged=true": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_left",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_right",
       "uvlock": true,
       "x": 180
     },
     "facing=south,half=top,shape=inner_left,waterlogged=false": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_left",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_right",
       "uvlock": true,
       "x": 180
     },
@@ -157,13 +157,13 @@
       "y": 270
     },
     "facing=west,half=top,shape=inner_left,waterlogged=true": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_left",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_right",
       "uvlock": true,
       "y": 90,
       "x": 180
     },
     "facing=west,half=top,shape=inner_left,waterlogged=false": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_left",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_right",
       "uvlock": true,
       "y": 90,
       "x": 180
@@ -177,13 +177,13 @@
       "uvlock": true
     },
     "facing=north,half=top,shape=inner_right,waterlogged=true": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_right",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_left",
       "uvlock": true,
       "y": 180,
       "x": 180
     },
     "facing=north,half=top,shape=inner_right,waterlogged=false": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_right",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_left",
       "uvlock": true,
       "y": 180,
       "x": 180
@@ -199,13 +199,13 @@
       "y": 90
     },
     "facing=east,half=top,shape=inner_right,waterlogged=true": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_right",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_left",
       "uvlock": true,
       "y": 270,
       "x": 180
     },
     "facing=east,half=top,shape=inner_right,waterlogged=false": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_right",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_left",
       "uvlock": true,
       "y": 270,
       "x": 180
@@ -221,12 +221,12 @@
       "y": 180
     },
     "facing=south,half=top,shape=inner_right,waterlogged=true": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_right",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_left",
       "uvlock": true,
       "x": 180
     },
     "facing=south,half=top,shape=inner_right,waterlogged=false": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_right",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_left",
       "uvlock": true,
       "x": 180
     },
@@ -241,13 +241,13 @@
       "y": 270
     },
     "facing=west,half=top,shape=inner_right,waterlogged=true": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_right",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_left",
       "uvlock": true,
       "y": 90,
       "x": 180
     },
     "facing=west,half=top,shape=inner_right,waterlogged=false": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_right",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_inner_left",
       "uvlock": true,
       "y": 90,
       "x": 180
@@ -261,13 +261,13 @@
       "uvlock": true
     },
     "facing=north,half=top,shape=outer_left,waterlogged=true": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_left",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_right",
       "uvlock": true,
       "y": 180,
       "x": 180
     },
     "facing=north,half=top,shape=outer_left,waterlogged=false": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_left",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_right",
       "uvlock": true,
       "y": 180,
       "x": 180
@@ -283,13 +283,13 @@
       "y": 90
     },
     "facing=east,half=top,shape=outer_left,waterlogged=true": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_left",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_right",
       "uvlock": true,
       "y": 270,
       "x": 180
     },
     "facing=east,half=top,shape=outer_left,waterlogged=false": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_left",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_right",
       "uvlock": true,
       "y": 270,
       "x": 180
@@ -305,12 +305,12 @@
       "y": 180
     },
     "facing=south,half=top,shape=outer_left,waterlogged=true": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_left",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_right",
       "uvlock": true,
       "x": 180
     },
     "facing=south,half=top,shape=outer_left,waterlogged=false": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_left",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_right",
       "uvlock": true,
       "x": 180
     },
@@ -325,13 +325,13 @@
       "y": 270
     },
     "facing=west,half=top,shape=outer_left,waterlogged=true": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_left",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_right",
       "uvlock": true,
       "y": 90,
       "x": 180
     },
     "facing=west,half=top,shape=outer_left,waterlogged=false": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_left",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_right",
       "uvlock": true,
       "y": 90,
       "x": 180
@@ -345,13 +345,13 @@
       "uvlock": true
     },
     "facing=north,half=top,shape=outer_right,waterlogged=true": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_right",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_left",
       "uvlock": true,
       "y": 180,
       "x": 180
     },
     "facing=north,half=top,shape=outer_right,waterlogged=false": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_right",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_left",
       "uvlock": true,
       "y": 180,
       "x": 180
@@ -367,13 +367,13 @@
       "y": 90
     },
     "facing=east,half=top,shape=outer_right,waterlogged=true": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_right",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_left",
       "uvlock": true,
       "y": 270,
       "x": 180
     },
     "facing=east,half=top,shape=outer_right,waterlogged=false": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_right",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_left",
       "uvlock": true,
       "y": 270,
       "x": 180
@@ -389,12 +389,12 @@
       "y": 180
     },
     "facing=south,half=top,shape=outer_right,waterlogged=true": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_right",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_left",
       "uvlock": true,
       "x": 180
     },
     "facing=south,half=top,shape=outer_right,waterlogged=false": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_right",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_left",
       "uvlock": true,
       "x": 180
     },
@@ -409,13 +409,13 @@
       "y": 270
     },
     "facing=west,half=top,shape=outer_right,waterlogged=true": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_right",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_left",
       "uvlock": true,
       "y": 90,
       "x": 180
     },
     "facing=west,half=top,shape=outer_right,waterlogged=false": {
-      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_right",
+      "model": "the_oldest_house:block/lodging/lodging_cellar_stair_outer_left",
       "uvlock": true,
       "y": 90,
       "x": 180

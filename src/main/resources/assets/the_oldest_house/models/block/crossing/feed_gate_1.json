@@ -95,7 +95,10 @@
             15,
             9,
             16
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#i",
@@ -314,7 +317,10 @@
             14.7,
             14.5,
             15.7
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#b",

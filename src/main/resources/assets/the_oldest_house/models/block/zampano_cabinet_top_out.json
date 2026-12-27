@@ -508,5 +508,6 @@
         }
       }
     }
-  ]
+  ],
+  "ambientocclusion": false
 }

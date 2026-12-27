@@ -202,7 +202,10 @@
             0,
             6,
             16
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#casing",

@@ -876,6 +876,8 @@ def fitting_models():
 
 
 def stair_models(name, top):
+    # Laid on its back a stair goes round its corner the other way: what was its left is its right.
+    other = {'straight': 'straight', 'inner_left': 'inner_right', 'inner_right': 'inner_left', 'outer_left': 'outer_right', 'outer_right': 'outer_left'}
     out = {}; states = {}
     for shape in ('straight', 'inner_left', 'inner_right', 'outer_left', 'outer_right'):
         tread = {'north': 'top', 'south': 'top', 'east': 'wood', 'west': 'wood', 'up': 'top', 'down': 'wood'}
@@ -888,7 +890,7 @@ def stair_models(name, top):
         for facing, angle in FACING_Y.items():
             for half in ('bottom', 'top'):
                 for wet in ('true', 'false'):
-                    v = {'model': NS + 'block/lodging/' + key, 'uvlock': True}
+                    v = {'model': NS + 'block/lodging/' + (key if half == 'bottom' else f'{name}_{other[shape]}'), 'uvlock': True}
                     y = angle if half == 'bottom' else (angle + 180) % 360
                     if y:
                         v['y'] = y

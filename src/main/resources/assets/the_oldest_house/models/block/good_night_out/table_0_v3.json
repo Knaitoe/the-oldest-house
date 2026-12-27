@@ -575,5 +575,6 @@
         }
       }
     }
-  ]
+  ],
+  "ambientocclusion": false
 }

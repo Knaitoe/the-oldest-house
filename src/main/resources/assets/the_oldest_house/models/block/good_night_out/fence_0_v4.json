@@ -59,7 +59,10 @@
             0,
             16,
             16
-          ]
+          ],
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#t",
@@ -106,7 +109,10 @@
           "texture": "#p"
         },
         "up": {
-          "texture": "#p"
+          "texture": "#p",
+          "neoforge_data": {
+            "ambient_occlusion": false
+          }
         },
         "down": {
           "texture": "#p"
