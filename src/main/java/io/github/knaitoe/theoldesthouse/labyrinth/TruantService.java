@@ -41,8 +41,11 @@ public final class TruantService {
     private static final int FLAGS=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
 
     // ------------------------------------------------------------------ the plans
-    /** The chalk junction: the arrow on the north wall, the junction's middle, the sump at the end of the narrow branch, his spot. */
-    public static final BlockPos ARROW_AT=new BlockPos(0,1,-11);
+    /**
+     * The chalk junction: the arrow on the north wall, the junction's middle, the sump at the end of the narrow branch, his spot. 0.4.841: the arrow
+     * is a sheet at the back of its own cell and hangs on the wall behind it; it had stood in the wall's own cell, and left a hole there.
+     */
+    public static final BlockPos ARROW_AT=new BlockPos(0,1,-10);
     public static final Vec3 JUNCTION=new Vec3(.5,0,-9.5),CHALK_SPOT=new Vec3(1.6,0,-9.4);
     public static final int SUMP_X=7,SUMP_FLOOR=-5;
     /** The elbow: its burst zone round the corner, the steam main's vents, where he waits round the corner; the cycle and its parts. */
@@ -90,8 +93,9 @@ public final class TruantService {
         floor(l,b,-6,-9,6,-10,0);
         floor(l,b,-6,-11,-4,-18,0);
         // The pipes: down the corridor's west wall, along the junction's north wall, down the west branch's west wall.
-        for(int z=-1;z>=-8;z--)set(l,b,-1,2,z,wallPipe(Direction.EAST));
-        for(int x=-6;x<=-1;x++)set(l,b,x,2,-10,wallPipe(Direction.SOUTH));
+        // They meet at the corners (0.4.841: the first had stopped two blocks short of the second).
+        for(int z=-1;z>=-10;z--)set(l,b,-1,2,z,wallPipe(Direction.EAST));
+        for(int x=-6;x<=-2;x++)set(l,b,x,2,-10,wallPipe(Direction.SOUTH));
         for(int z=-11;z>=-18;z--)set(l,b,-6,2,z,wallPipe(Direction.EAST));
         // A gutter down the floor that drains west, and the west branch a step lower past its first yard, up again a yard short of the way
         // on. 0.4.403, the owner's playtest: the dip ran right up to the door, and a reader crossing from a block below its sill came out
@@ -120,8 +124,7 @@ public final class TruantService {
         floor(l,b,-1,-1,1,-12,0);
         floor(l,b,-8,-10,-2,-12,0);
         floor(l,b,-7,-13,-5,-20,0);
-        for(int z=-1;z>=-11;z--)set(l,b,-1,2,z,pipe(Direction.EAST,0));
-        for(int x=-7;x<=-2;x++)set(l,b,x,2,-12,pipe(Direction.SOUTH,0));
+        main(l,b,0);
         lamp(l,b,0,2,-5);lamp(l,b,-6,2,-17);
         set(l,b,-7,0,-15,Blocks.BARREL.defaultBlockState());
         LabyrinthBuilder.entrance(l,b,Blocks.STONE_BRICKS.defaultBlockState(),Blocks.POLISHED_ANDESITE.defaultBlockState(),Blocks.STONE_BRICKS.defaultBlockState());
@@ -180,7 +183,7 @@ public final class TruantService {
         if(p.isSpectator())return false;var origin=HouseSavedData.get(p.server).houseOrigin();if(origin==null)return false;
         var place=LabyrinthPlaces.placeAt(origin,pos);if(!is(place))return false;var b=LabyrinthPlaces.base(origin,place);var l=p.serverLevel();
         switch(s.getValue(TruantFittingBlock.KIND)){
-            case ARROW->PuzzleRooms.say(p,switch(s.getValue(TruantFittingBlock.STAGE)){case 1->"A chalk arrow, pointing left.";case 2->"A chalk arrow, pointing right. There is a smudge where another was rubbed out.";default->"Bare plaster, chalk dust on the skirting.";});
+            case ARROW->PuzzleRooms.say(p,switch(s.getValue(TruantFittingBlock.STAGE)){case 1->"A chalk arrow, pointing left.";case 2->"A chalk arrow, pointing right. There is a smudge where another was rubbed out.";default->"Bare brick, with chalk dust on the floor under it.";});
             case PIPE->{
                 l.playSound(null,pos,PuzzleRegistry.TRUANT_KNOCK.get(),SoundSource.BLOCKS,.9F,1.1F);
                 PuzzleRooms.say(p,"You knock three times on the pipe.");
@@ -198,13 +201,16 @@ public final class TruantService {
     }
 
     // ------------------------------------------------------------------ the scenes, from Truant's clock
-    static long KNOCK_PENDING=-1;static boolean DROPPING=false;static int LURCH=0,LOWERING=0,AWAY=0;
+    static long KNOCK_PENDING=-1,LOWER_AT=-1;static boolean DROPPING=false;static int LURCH=0,LOWERING=0,AWAY=0;
     static final Set<UUID> SCALDED=new HashSet<>(),DROPPED=new HashSet<>();
-    public static void clearAll(){KNOCK_PENDING=-1;DROPPING=false;LURCH=0;LOWERING=0;AWAY=0;SCALDED.clear();DROPPED.clear();}
-    static void newScene(){DROPPING=false;LURCH=0;LOWERING=0;AWAY=0;SCALDED.clear();DROPPED.clear();}
+    public static void clearAll(){KNOCK_PENDING=-1;LOWER_AT=-1;DROPPING=false;LURCH=0;LOWERING=0;AWAY=0;SCALDED.clear();DROPPED.clear();}
+    static void newScene(){LOWER_AT=-1;DROPPING=false;LURCH=0;LOWERING=0;AWAY=0;SCALDED.clear();DROPPED.clear();}
     static Vec3 home(LabyrinthPlace place){return switch(place){case TRUANT_CHALK->CHALK_SPOT;case TRUANT_KNOCK->KNOCK_SPOT;default->LIFT_SPOT;};}
 
+    /** 0.4.841: a hand up to the wall or the pipe, and down again a second later. He had kept it held out ever after. */
+    private static void reach(ServerLevel l,LiteraryActor a){Truant.gesture(a,Truant.REACH);LOWER_AT=l.getGameTime()+20;}
     static void tick(ServerLevel l,BlockPos b,LiteraryActor a,List<ServerPlayer> readers,Truant.Scene sc){
+        if(LOWER_AT>=0&&l.getGameTime()>=LOWER_AT){LOWER_AT=-1;Truant.gesture(a,0);}
         switch(sc.place){
             case TRUANT_CHALK->chalk(l,b,a,readers,sc);
             case TRUANT_KNOCK->knock(l,b,a,readers,sc);
@@ -215,7 +221,10 @@ public final class TruantService {
 
     /** The chalk arrow: drawn for help toward the drained branch; for the one he wants, turned toward the drop. */
     static void chalk(ServerLevel l,BlockPos b,LiteraryActor a,List<ServerPlayer> readers,Truant.Scene sc){
-        var at=b.offset(ARROW_AT);int arrow=TruantFittingBlock.stage(l.getBlockState(at));
+        var at=b.offset(ARROW_AT);
+        // In a house built before 0.4.841 the arrow stands in the wall's own cell: the wall is closed behind it, and it is hung where it belongs.
+        var hole=at.north();var before=l.getBlockState(hole);if(TruantFittingBlock.is(before,ARROW)){l.setBlock(hole,Blocks.STONE_BRICKS.defaultBlockState(),FLAGS);l.setBlock(at,before,FLAGS);}
+        int arrow=TruantFittingBlock.stage(l.getBlockState(at));
         var target=Truant.target(readers);Vec3 j=Vec3.atLowerCornerOf(b).add(JUNCTION);
         boolean turned=sc.turn==Truant.Turn.ARROW&&target!=null;
         if(turned){
@@ -229,11 +238,11 @@ public final class TruantService {
         if(near==null)return;
         Truant.face(a,Vec3.atCenterOf(at));
         if(turned&&arrow!=2&&target.position().distanceTo(j)<7){
-            l.setBlock(at,TruantFittingBlock.of(ARROW,Direction.SOUTH,2),FLAGS);Truant.gesture(a,Truant.REACH);
+            l.setBlock(at,TruantFittingBlock.of(ARROW,Direction.SOUTH,2),FLAGS);reach(l,a);
             l.playSound(null,at,PuzzleRegistry.TRUANT_CHALK.get(),SoundSource.BLOCKS,.8F,1F);
             Truant.say(a,arrow==1?"Not that way, not tonight. This way. Quick.":"This way. Quick.");
         }else if(!turned&&arrow!=1){
-            l.setBlock(at,TruantFittingBlock.of(ARROW,Direction.SOUTH,1),FLAGS);Truant.gesture(a,Truant.REACH);
+            l.setBlock(at,TruantFittingBlock.of(ARROW,Direction.SOUTH,1),FLAGS);reach(l,a);
             l.playSound(null,at,PuzzleRegistry.TRUANT_CHALK.get(),SoundSource.BLOCKS,.8F,1F);
             Truant.say(a,"That way. Where the pipes go. The other one drops.");
             for(var p:readers)if(p.position().distanceTo(j)<9)Truant.helped(p,HELP_CHALK);
@@ -262,14 +271,18 @@ public final class TruantService {
         }
     }
     static void rap(ServerLevel l,BlockPos b,LiteraryActor a){
-        var at=b.offset(-5,2,-12);Truant.gesture(a,Truant.REACH);
+        var at=b.offset(-5,2,-12);reach(l,a);
         l.playSound(null,at,PuzzleRegistry.TRUANT_KNOCK.get(),SoundSource.BLOCKS,1F,1F);
+    }
+    /** The steam main's whole length, from the door's wall to the corner and from the corner to the far wall (0.4.841: it had ended in the air at both). */
+    private static void main(ServerLevel l,BlockPos b,int stage){
+        for(int z=-1;z>=-12;z--)set(l,b,-1,2,z,pipe(Direction.EAST,stage));
+        for(int x=-8;x<=-2;x++)set(l,b,x,2,-12,pipe(Direction.SOUTH,stage));
     }
     /** The main: still, shivering all its length (and rattling), or venting across the corner (and scalding). */
     static void steam(ServerLevel l,BlockPos b,int stage,int t,List<ServerPlayer> readers){
         if(t==0||t==SHIVER||t==VENT){
-            for(int z=-1;z>=-11;z--)set(l,b,-1,2,z,pipe(Direction.EAST,stage));
-            for(int x=-7;x<=-2;x++)set(l,b,x,2,-12,pipe(Direction.SOUTH,stage));
+            main(l,b,stage);
         }
         if(t==0)l.playSound(null,b.offset(-1,2,-6),PuzzleRegistry.TRUANT_RATTLE.get(),SoundSource.BLOCKS,1F,1F);
         if(t==SHIVER)l.playSound(null,b.offset(-1,2,-11),PuzzleRegistry.TRUANT_HISS.get(),SoundSource.BLOCKS,1.2F,1F);
@@ -296,7 +309,7 @@ public final class TruantService {
                 var lever=l.getBlockState(brake);if(lever.hasProperty(TruantFittingBlock.STAGE))l.setBlock(brake,lever.setValue(TruantFittingBlock.STAGE,0),FLAGS);Truant.gesture(a,0);
                 l.playSound(null,brake,PuzzleRegistry.TRUANT_BRAKE.get(),SoundSource.BLOCKS,1F,.7F);
                 Truant.say(a,"Mind the gap.");
-            }
+            }else Truant.gesture(a,Truant.HOLD);
             return;
         }
         if(target!=null&&DROPPED.contains(target.getUUID())){
@@ -306,7 +319,8 @@ public final class TruantService {
         // Help: hold the brake at the top; once everyone in the place is aboard, let it down a step at a time.
         Truant.face(a,Vec3.atCenterOf(brake));
         if(y==TOP){
-            var s=l.getBlockState(brake);if(TruantFittingBlock.stage(s)!=1){l.setBlock(brake,s.setValue(TruantFittingBlock.STAGE,1),FLAGS);Truant.gesture(a,Truant.HOLD);}
+            var s=l.getBlockState(brake);if(TruantFittingBlock.stage(s)!=1)l.setBlock(brake,s.setValue(TruantFittingBlock.STAGE,1),FLAGS);
+            Truant.gesture(a,Truant.HOLD);
             var on=aboard(l,b,readers);
             if(!on.isEmpty()&&on.size()==readers.size()){
                 if(++LOWERING==20){Truant.say(a,"Everyone in? Going down.");for(var p:on)Truant.helped(p,HELP_BRAKE);}

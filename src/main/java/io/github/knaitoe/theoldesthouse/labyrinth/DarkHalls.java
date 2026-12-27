@@ -229,7 +229,7 @@ public final class DarkHalls {
             echo(p,l,base,place,r);
             if(place==LabyrinthPlace.DARK_EDGE)edge(p,l,base,r);
             // Cold: breath in the air now and then.
-            if(tick%50==0)l.sendParticles(p,ParticleTypes.WHITE_SMOKE,true,p.getX()+p.getViewVector(1F).x*.4,p.getEyeY()-.1,p.getZ()+p.getViewVector(1F).z*.4,1,.02,.02,.02,.005);
+            if(tick%50==0)l.sendParticles(p,ParticleTypes.WHITE_SMOKE,true,p.getX()+p.getViewVector(1F).x*.9,p.getEyeY()-.35,p.getZ()+p.getViewVector(1F).z*.9,1,.02,.02,.02,.005);
         }
         // A thing thrown into the edge's dark: gone, and heard landing far too late, or never.
         for(var it=FALLING.entrySet().iterator();it.hasNext();){var en=it.next();var item=en.getKey();if(item.isRemoved()){it.remove();continue;}

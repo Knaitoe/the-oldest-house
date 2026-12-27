@@ -115,7 +115,7 @@ public final class Truant {
     static final class Scene {
         final LabyrinthPlace place;
         Scene(LabyrinthPlace place){this.place=place;}
-        long quietAt=-1,flinchUntil=-1;
+        long quietAt=-1,flinchUntil=-1;boolean begun;
         // The held door.
         long openedAt=-1;boolean holding,asked;int idle;final Set<UUID> held=new HashSet<>();
         // The crossing: whom his hand is on, the last place on the ledge they stood, and where he is in the crossing.
@@ -199,6 +199,8 @@ public final class Truant {
             if(a==null&&!s.hasUUID("Body"))a=spawn(l,b,place,s);
             if(!Objects.equals(before,s.hasUUID("Body")?s.getUUID("Body"):null))save(server,s);
             if(a==null)continue;
+            // 0.4.841: he starts over with his hands down, whatever he was holding out where he was last.
+            if(!scene.begun){scene.begun=true;gesture(a,0);}
             for(var p:readers){
                 met(p,a,now);
                 if(p.distanceToSqr(a)<=64&&p.hasLineOfSight(a))LabyrinthData.get(server).sawTruant(p.getUUID());

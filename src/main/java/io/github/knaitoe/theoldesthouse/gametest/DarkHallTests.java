@@ -6,6 +6,7 @@ import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -92,6 +93,27 @@ public final class DarkHallTests {
             h.assertTrue(!DarkHalls.takeTorch(p,level),"once a hall, no more");
         }finally{DarkHalls.clearAll();NativeTestPlayers.remove(p);}
         h.succeed();
+    }
+
+    private static LiteraryTests.Fixture cold;
+    @AfterBatch(batch="dark_breath") public static void breathDone(ServerLevel l){if(cold!=null){cold.close();cold=null;}}
+    /** 0.4.841: one's own breath is seen as a puff a step ahead, under the line of sight. It had been let out right before the eyes, and filled the view for a moment. */
+    @GameTest(template="empty",batch="dark_breath",timeoutTicks=2400)
+    public static void aReadersBreathIsSeenAStepAheadAndNotInTheirEyes(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);cold=f;var hall=LabyrinthPlace.DARK_LONG;var l=f.in;var b=f.base(hall);
+        f.chunks.hold(l,new net.minecraft.world.phys.AABB(b).inflate(24,8,40));DarkHalls.build(l,b,hall);
+        var p=NativeTestPlayers.survival(h,"dark_breath");f.players.add(p);
+        Vec3[] breath={null};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is there"))
+            .thenExecute(()->{p.teleportTo(l,b.getX()+.5,b.getY(),b.getZ()-12.5,180,0);p.setNoGravity(true);p.setDeltaMovement(Vec3.ZERO);NativeTestPlayers.flush(p);NativeTestPlayers.packets(p).clear();})
+            .thenWaitUntil(()->{
+                NativeTestPlayers.flush(p);
+                for(var q:NativeTestPlayers.packets(p))if(q instanceof net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket puff&&puff.getParticle()==net.minecraft.core.particles.ParticleTypes.WHITE_SMOKE)breath[0]=new Vec3(puff.getX(),puff.getY(),puff.getZ());
+                h.assertTrue(breath[0]!=null,"a breath is seen in the cold");})
+            .thenExecute(()->{
+                var from=breath[0].subtract(p.getEyePosition());double ahead=from.horizontalDistance(),way=from.multiply(1,0,1).normalize().dot(p.getViewVector(1F));
+                h.assertTrue(ahead>.8&&ahead<1.2&&way>.9&&from.y<-.25&&from.y>-.5,"it is a step ahead and under the line of sight: "+from);})
+            .thenSucceed();
     }
 
     @GameTest(template="empty",timeoutTicks=200)

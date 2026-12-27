@@ -41,6 +41,7 @@ public final class TruantServiceTests {
     @AfterBatch(batch="truant_lift") public static void doneLift(ServerLevel l){done();}
     @AfterBatch(batch="truant_spots") public static void doneSpots(ServerLevel l){done();}
     @AfterBatch(batch="truant_late") public static void doneLate(ServerLevel l){done();}
+    @AfterBatch(batch="truant_older_arrow") public static void doneOlderArrow(ServerLevel l){done();}
     private static void hold(LiteraryTests.Fixture f,LabyrinthPlace place){var slot=LabyrinthPlaces.slotBounds(f.origin,place);f.chunks.hold(f.in,new AABB(slot.minX(),slot.minY(),slot.minZ(),slot.maxX()+1,slot.maxY()+1,slot.maxZ()+1));}
     private static void at(ServerPlayer p,ServerLevel l,BlockPos b,double x,double y,double z,boolean floating){p.teleportTo(l,b.getX()+x,b.getY()+y,b.getZ()+z,180,0);p.setNoGravity(floating);p.setDeltaMovement(Vec3.ZERO);}
     private static void deepest(LiteraryTests.Fixture f,ServerPlayer p,int depth){var d=f.data();var exp=HouseExperience.record(d,p.getUUID());exp.putInt("Deepest",depth);HouseExperience.save(d,p.getUUID(),exp);}
@@ -96,13 +97,17 @@ public final class TruantServiceTests {
                 Truant.force(Truant.Turn.HELP);at(a,l,b,.5,0,-6.5,true);})
             .thenWaitUntil(()->h.assertTrue(TruantFittingBlock.stage(l.getBlockState(arrow))==1,"for help he chalks the arrow toward the branch the pipes run down"))
             .thenExecute(()->h.assertTrue((Truant.record(server,a.getUUID()).getInt("Help")&TruantService.HELP_CHALK)!=0,"and that help is kept"))
-            .thenExecute(()->{away(a,f);})
+            // 0.4.841: his hand had stayed held out ever after; and whatever he was holding out where he was last, he had held out in the next place too.
+            .thenExecute(()->h.assertTrue(Truant.body(l).gesture()==Truant.REACH,"his hand is up at the wall as he draws it: "+Truant.body(l).gesture()))
+            .thenIdle(25)
+            .thenExecute(()->{h.assertTrue(Truant.body(l).gesture()==0,"and comes down again: "+Truant.body(l).gesture());away(a,f);})
             .thenIdle(5)
-            .thenExecute(()->{Truant.fresh();Truant.apart();TruantService.clearAll();Truant.force(Truant.Turn.ARROW);at(a,l,b,.5,0,-6.5,true);at(e,l,b,-.5,0,-5.5,true);})
+            .thenExecute(()->{Truant.body(l).gesture(Truant.HOLD);Truant.fresh();Truant.apart();TruantService.clearAll();Truant.force(Truant.Turn.ARROW);at(a,l,b,.5,0,-6.5,true);at(e,l,b,-.5,0,-5.5,true);})
             .thenWaitUntil(()->h.assertTrue(Truant.turn()==Truant.Turn.CLAIM,"with a reader under twenty beside them, the turned arrow becomes a claim"))
             .thenIdle(20)
             .thenExecute(()->{
                 h.assertTrue(TruantFittingBlock.stage(l.getBlockState(arrow))==1,"and the arrow still points the safe way");
+                h.assertTrue(Truant.body(l).gesture()==0,"he starts over with his hands down: "+Truant.body(l).gesture());
                 away(a,f);away(e,f);})
             .thenIdle(5)
             .thenExecute(()->{Truant.fresh();Truant.apart();TruantService.clearAll();Truant.force(Truant.Turn.ARROW);at(a,l,b,.5,0,-6.5,true);})
@@ -111,6 +116,25 @@ public final class TruantServiceTests {
                 h.assertTrue(l.getBlockState(b.offset(TruantService.SUMP_X,-2,-10)).isAir()&&l.getBlockState(b.offset(TruantService.SUMP_X,-3,-12)).is(net.minecraft.world.level.block.Blocks.LADDER),"the drop is real, and there is a ladder out of it");
                 at(a,l,b,TruantService.SUMP_X+.5,TruantService.SUMP_FLOOR+1,-10.5,false);})
             .thenWaitUntil(()->h.assertTrue(Truant.record(server,a.getUUID()).getString("Harm").equals("arrow")&&Truant.record(server,a.getUUID()).getInt("Arrowed")==1,"the fall is kept against him"))
+            .thenSucceed();
+    }
+
+    /**
+     * 0.4.841: the arrow had stood in the wall's own cell, and left a hole there. In a House built before, he closes the wall behind it and draws
+     * on the wall as he would have.
+     */
+    @GameTest(template="empty",batch="truant_older_arrow",timeoutTicks=2400)
+    public static void anOlderHousesArrowIsHungOnItsWallAndTheWallIsWhole(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=TruantService.CHALK;var b=f.base(place);var l=f.in;var server=l.getServer();hold(f,place);hold(f,LabyrinthPlace.JUNCTION);
+        var a=NativeTestPlayers.survival(h,"older_arrow");f.players.add(a);
+        var arrow=b.offset(0,1,-10);var wall=b.offset(0,1,-11);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the junction is resident"))
+            .thenExecute(()->{
+                setUp(f,place);deepest(f,a,25);Truant.remember(server,a.getUUID(),history());
+                l.setBlock(arrow,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),3);l.setBlock(wall,TruantFittingBlock.of(TruantFittingBlock.Kind.ARROW,Direction.SOUTH,0),3);
+                Truant.force(Truant.Turn.HELP);at(a,l,b,.5,0,-6.5,true);})
+            .thenWaitUntil(()->h.assertTrue(TruantFittingBlock.stage(l.getBlockState(arrow))==1,"he draws his arrow on the wall: "+l.getBlockState(arrow)))
+            .thenExecute(()->h.assertTrue(l.getBlockState(wall).is(net.minecraft.world.level.block.Blocks.STONE_BRICKS),"and the wall is whole behind it: "+l.getBlockState(wall)))
             .thenSucceed();
     }
 
@@ -142,7 +166,9 @@ public final class TruantServiceTests {
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the elbow is resident"))
             .thenExecute(()->{setUp(f,place);deepest(f,a,25);Truant.remember(server,a.getUUID(),history());Truant.force(Truant.Turn.HELP);at(a,l,b,.5,0,-5.5,true);})
             .thenWaitUntil(()->h.assertTrue((Truant.record(server,a.getUUID()).getInt("Help")&TruantService.HELP_KNOCK)!=0,"from round the corner he knocks once the main is quiet"))
-            .thenExecute(()->h.assertTrue(TruantService.phase(l)>=TruantService.VENT,"his knock came in the quiet, after the vent: "+TruantService.phase(l)))
+            .thenExecute(()->h.assertTrue(TruantService.phase(l)>=TruantService.VENT&&Truant.body(l).gesture()==Truant.REACH,"his knock came in the quiet, after the vent: "+TruantService.phase(l)+", his hand on the pipe: "+Truant.body(l).gesture()))
+            .thenIdle(25)
+            .thenExecute(()->h.assertTrue(Truant.body(l).gesture()==0,"and comes down again: "+Truant.body(l).gesture()))
             .thenWaitUntil(()->h.assertTrue(TruantService.phase(l)>=1&&TruantService.phase(l)<TruantService.SHIVER&&TruantFittingBlock.stage(l.getBlockState(b.offset(-1,2,-3)))==1,"the shiver shows on the pipe all the way back up the corridor"))
             .thenExecute(()->{vulnerable(a);hp[0]=a.getHealth();at(a,l,b,-.5,0,-10.5,true);})
             .thenWaitUntil(()->h.assertTrue(a.getHealth()<hp[0],"whoever is round the corner when it vents is scalded"))
@@ -164,6 +190,7 @@ public final class TruantServiceTests {
                 setUp(f,place);deepest(f,a,25);deepest(f,c,25);Truant.remember(server,a.getUUID(),history());
                 h.assertTrue(TruantService.car(l,b)==TruantService.TOP&&l.getBlockState(b.offset(TruantService.LEDGE)).isAir()&&!l.getBlockState(b.offset(TruantService.LEDGE.below())).isAir(),"the car at the landing, a ledge in the shaft wall");
                 Truant.force(Truant.Turn.HELP);at(a,l,b,-.5,TruantService.LANDING,-12.5,false);at(c,l,b,.5,TruantService.LANDING,-11.5,false);})
+            .thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==TruantService.TOP&&Truant.body(l)!=null&&Truant.body(l).gesture()==Truant.HOLD,"he has hold of the brake while the car waits at the top"))
             .thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==TruantService.BOTTOM,"once everyone is aboard he lets it down"))
             .thenExecute(()->{
                 h.assertTrue(a.getY()-b.getY()<TruantService.BOTTOM+1.6&&c.getY()-b.getY()<TruantService.BOTTOM+1.6,"and both ride it down");

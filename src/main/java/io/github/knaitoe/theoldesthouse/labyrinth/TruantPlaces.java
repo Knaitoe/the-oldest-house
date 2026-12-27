@@ -38,7 +38,7 @@ public final class TruantPlaces {
      * north, through), where he stands holding it (beside the doorway on its far side, a hand on the door), and his lamp in the recess.
      */
     public static final BlockPos HEAVY_DOOR=new BlockPos(0,0,-11);
-    public static final Vec3 DOOR_SPOT=new Vec3(1.45,0,-12.3);
+    public static final Vec3 DOOR_SPOT=new Vec3(1.55,0,-11.4);
     public static final BlockPos DOOR_LAMP=new BlockPos(2,1,-14);
     /** 0.4.282: where he stands in the doorway itself, a hand up on the frame, facing the way readers come (the hand in the doorway). */
     public static final Vec3 IN_DOORWAY=new Vec3(.5,0,-10.5);
@@ -80,7 +80,6 @@ public final class TruantPlaces {
         for(int x=Math.min(x0,x1);x<=Math.max(x0,x1);x++)for(int y=Math.min(y0,y1);y<=Math.max(y0,y1);y++)for(int z=Math.min(z0,z1);z<=Math.max(z0,z1);z++)set(l,b,x,y,z,s);
     }
     static BlockState air(){return Blocks.AIR.defaultBlockState();}
-    static BlockState pipe(Direction along){return Blocks.LIGHTNING_ROD.defaultBlockState().setValue(LightningRodBlock.FACING,along);}
     static void door(ServerLevel l,BlockPos b,BlockPos at,Block block,Direction facing,boolean open){
         var s=block.defaultBlockState().setValue(DoorBlock.FACING,facing).setValue(DoorBlock.HINGE,DoorHingeSide.LEFT).setValue(DoorBlock.OPEN,open);
         l.setBlock(b.offset(at),s.setValue(DoorBlock.HALF,DoubleBlockHalf.LOWER),FLAGS);l.setBlock(b.offset(at).above(),s.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER),FLAGS);
@@ -95,7 +94,7 @@ public final class TruantPlaces {
         var brick=Blocks.BRICKS.defaultBlockState();var floor=Blocks.SMOOTH_STONE.defaultBlockState();var ceiling=Blocks.SMOOTH_STONE.defaultBlockState();
         box(l,b,-3,-1,-24,3,4,0,brick);
         box(l,b,-1,-1,-23,1,-1,-1,floor);box(l,b,-1,3,-23,1,3,-1,ceiling);box(l,b,-1,0,-23,1,2,-1,air());
-        for(int z=-23;z<=-1;z++)if(z!=HEAVY_DOOR.getZ())for(int x:new int[]{-1,1})set(l,b,x,2,z,pipe(Direction.NORTH));
+        for(int z=-23;z<=-1;z++)if(z!=HEAVY_DOOR.getZ())for(int x:new int[]{-1,1})set(l,b,x,2,z,TruantService.wallPipe(x<0?Direction.EAST:Direction.WEST));
         // The partition and the heavy door, shut.
         for(int x:new int[]{-1,1})box(l,b,x,0,HEAVY_DOOR.getZ(),x,2,HEAVY_DOOR.getZ(),brick);set(l,b,0,2,HEAVY_DOOR.getZ(),brick);
         door(l,b,HEAVY_DOOR,Blocks.DARK_OAK_DOOR,Direction.SOUTH,false);
@@ -122,7 +121,7 @@ public final class TruantPlaces {
         box(l,b,-4,LOWER,LEDGE_FAR,4,3,LEDGE_NEAR,air());
         for(int z=LEDGE_FAR;z<=LEDGE_NEAR;z++){set(l,b,LEDGE_X,-1,z,floor);set(l,b,LEDGE_X,-2,z,stone);}
         box(l,b,-4,LOWER-1,LEDGE_FAR,4,LOWER-1,LEDGE_NEAR,floor);
-        for(int z=LEDGE_FAR;z<=LEDGE_NEAR;z+=3)set(l,b,-5,LOWER+2,z,mossy);
+        for(int z=LEDGE_FAR;z<=LEDGE_NEAR;z++)for(int y=LOWER;y<=LOWER+3;y++)if(Landscapes.patch(z,y,.3,8611))set(l,b,-5,y,z,mossy);
         // The ladder from the lower landing back up to the near one, and a lantern by its foot.
         for(int y=LOWER;y<=-1;y++)set(l,b,0,y,LEDGE_NEAR,Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,Direction.NORTH));
         set(l,b,1,LOWER,LEDGE_NEAR,Blocks.LANTERN.defaultBlockState());
