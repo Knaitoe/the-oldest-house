@@ -12,7 +12,7 @@ Fixes to things the owner saw while playing. Hallways, puzzle rooms and artifact
 ## The Ghosts set
 - **"Remove the banisters atop the basement drop so the room behind is actually accessible."** The rails round the utility strip's stairwell are gone. The floor either side of the stair leads to the washer and the shelves behind it.
 - **"Ensure banisters are connected."**
-  - The stair rail's top no longer runs on past the corner. It stops at the landing banister's line, turns along it to meet the first landing post, and a newel stands on the landing at the corner (`tools/generate_ghosts_stairs.py`).
+  - The stair rail's top no longer runs on past the corner. It stops at the landing banister's line, turns along it to meet the first landing post, and a newel stands on the landing at the corner (`tools/generate_ghosts_stairs.py`, since 0.4.843 `tools/draw_ghosts_set.py`).
   - The landing banister's top rail is white like the stair's, so the two read as one banister.
 - **"Tv is cutting into shelf."** The den's television screen is wider than its stand, so the shelf beside it now stands one block along.
 - **"Furniture placement is also a bit off."**

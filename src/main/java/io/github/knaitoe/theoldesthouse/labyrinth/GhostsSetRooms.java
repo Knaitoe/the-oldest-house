@@ -17,6 +17,8 @@ public final class GhostsSetRooms {
     public static final int STAIR_RAIL_X=-1;
     public static final BlockPos TABLE=new BlockPos(0,0,-19),MARJORIE_ROOM=new BlockPos(-7,5,-24),
             MERRY_ROOM=new BlockPos(7,5,-23),BASEMENT=new BlockPos(7,-4,-18),MONITOR_AT=new BlockPos(8,0,-11),MARJORIE_NIGHTSTAND=new BlockPos(-4,5,-25),EXORCISM_DESK=new BlockPos(-3,5,-22);
+    /** Where the plates stand on the table, from the first cell to the last: what is on them changes with the day, and client/GhostsTakeClient has these cells drawn anew. */
+    public static final BlockPos PLATES=new BlockPos(0,1,-20),PLATES_END=new BlockPos(1,1,-18);
     /** 0.4.326 (owner: "drawer should not begin opened. Should also be rotated and placed against wall"): Marjorie's desk stands against
      *  her room's east wall under her pinboard, its drawer facing the bed. */
     public static final Direction EXORCISM_FACING=Direction.WEST;
@@ -67,7 +69,7 @@ public final class GhostsSetRooms {
         for(int[] at:new int[][]{{-8,3,-23},{2,3,-24},{-8,9,-23},{-8,9,-17},{8,9,-23},{8,9,-17}})prop(l,b,at[0],at[1],at[2],LAMP,Direction.NORTH);
         // One two-by-three table, four corner legs, and chairs close enough to eat.
         for(int x=0;x<=1;x++)for(int z=-20;z<=-18;z++)set(l,b,x,0,z,tableState(x,z));
-        for(int x=0;x<=1;x++)for(int z:new int[]{-20,-18})prop(l,b,x,1,z,x==1&&z==-20?PLAIN_PLATE:PLATE,Direction.NORTH);
+        for(int x=PLATES.getX();x<=PLATES_END.getX();x++)for(int z=PLATES.getZ();z<=PLATES_END.getZ();z+=2)prop(l,b,x,PLATES.getY(),z,x==1&&z==-20?PLAIN_PLATE:PLATE,Direction.NORTH);
         for(int x:new int[]{-1,2})for(int z:new int[]{-20,-18})prop(l,b,x,0,z,CHAIR,x<0?Direction.EAST:Direction.WEST);
         // The kitchen along the back wall, either side of the back door.
         for(int x=-9;x<=-4;x++)prop(l,b,x,0,-25,x==-7?SINK:x==-5?COOKER:COUNTER,Direction.SOUTH);

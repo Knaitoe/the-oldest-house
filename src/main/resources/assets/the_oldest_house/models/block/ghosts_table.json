@@ -1,8 +1,9 @@
 {
+  "ambientocclusion": true,
   "textures": {
-    "wood": "the_oldest_house:block/ghosts/materials_atlas",
-    "formica": "the_oldest_house:block/ghosts/materials_atlas",
-    "particle": "the_oldest_house:block/ghosts/materials_atlas"
+    "s": "the_oldest_house:block/ghosts_set/table",
+    "f": "the_oldest_house:block/ghosts/formica",
+    "particle": "the_oldest_house:block/ghosts_set/table"
   },
   "elements": [
     {
@@ -18,61 +19,60 @@
       ],
       "faces": {
         "north": {
-          "texture": "#formica",
           "uv": [
+            0.0,
             8.0,
-            4.0,
-            12.0,
-            8.0
-          ]
+            8.0,
+            8.5
+          ],
+          "texture": "#s"
         },
         "south": {
-          "texture": "#formica",
           "uv": [
+            0.0,
             8.0,
-            4.0,
-            12.0,
-            8.0
-          ]
+            8.0,
+            8.5
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#formica",
           "uv": [
+            0.0,
             8.0,
-            4.0,
-            12.0,
-            8.0
-          ]
+            8.0,
+            8.5
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#formica",
           "uv": [
+            0.0,
             8.0,
-            4.0,
-            12.0,
-            8.0
-          ]
+            8.0,
+            8.5
+          ],
+          "texture": "#s"
         },
         "up": {
-          "texture": "#formica",
           "uv": [
-            8.0,
-            4.0,
-            12.0,
-            8.0
-          ]
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#f"
         },
         "down": {
-          "texture": "#formica",
           "uv": [
+            0.0,
+            0.0,
             8.0,
-            4.0,
-            12.0,
             8.0
-          ]
+          ],
+          "texture": "#s"
         }
       }
     }
-  ],
-  "ambientocclusion": true
+  ]
 }

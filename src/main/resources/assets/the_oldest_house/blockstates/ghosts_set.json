@@ -593,7 +593,8 @@
       "y": 270
     },
     "facing=north,kind=stair": {
-      "model": "the_oldest_house:block/ghosts_stair"
+      "model": "the_oldest_house:block/ghosts_stair",
+      "y": 0
     },
     "facing=east,kind=stair": {
       "model": "the_oldest_house:block/ghosts_stair",
@@ -608,7 +609,8 @@
       "y": 270
     },
     "facing=north,kind=rail": {
-      "model": "the_oldest_house:block/ghosts_rail"
+      "model": "the_oldest_house:block/ghosts_rail",
+      "y": 0
     },
     "facing=east,kind=rail": {
       "model": "the_oldest_house:block/ghosts_rail",

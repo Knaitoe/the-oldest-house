@@ -1,14 +1,15 @@
 {
+  "ambientocclusion": false,
   "textures": {
-    "drawing": "the_oldest_house:block/ghosts/drawing",
-    "particle": "the_oldest_house:block/ghosts/drawing"
+    "s": "the_oldest_house:block/ghosts_set/drawing",
+    "particle": "the_oldest_house:block/ghosts_set/drawing"
   },
   "elements": [
     {
       "from": [
         2,
         2,
-        15
+        15.5
       ],
       "to": [
         14,
@@ -17,61 +18,60 @@
       ],
       "faces": {
         "north": {
-          "texture": "#drawing",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            6.0,
+            0.0,
+            12.0,
+            6.0
+          ],
+          "texture": "#s"
         },
         "south": {
-          "texture": "#drawing",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            0.0,
+            0.0,
+            6.0,
+            6.0
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#drawing",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            12.0,
+            0.0,
+            12.25,
+            6.0
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#drawing",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            12.0,
+            0.0,
+            12.25,
+            6.0
+          ],
+          "texture": "#s"
         },
         "up": {
-          "texture": "#drawing",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            0.0,
+            6.0,
+            6.0,
+            6.25
+          ],
+          "texture": "#s"
         },
         "down": {
-          "texture": "#drawing",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            0.0,
+            6.0,
+            6.0,
+            6.25
+          ],
+          "texture": "#s"
         }
       }
     }
-  ],
-  "ambientocclusion": true
+  ]
 }

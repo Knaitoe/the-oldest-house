@@ -1,7 +1,8 @@
 {
+  "ambientocclusion": true,
   "textures": {
-    "floor": "the_oldest_house:block/ghosts/materials_atlas",
-    "particle": "the_oldest_house:block/ghosts/materials_atlas"
+    "all": "the_oldest_house:block/ghosts/floor",
+    "particle": "the_oldest_house:block/ghosts/floor"
   },
   "elements": [
     {
@@ -17,61 +18,66 @@
       ],
       "faces": {
         "north": {
-          "texture": "#floor",
           "uv": [
-            4.0,
-            0.0,
-            8.0,
-            4.0
-          ]
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#all",
+          "cullface": "north"
         },
         "south": {
-          "texture": "#floor",
           "uv": [
-            4.0,
-            0.0,
-            8.0,
-            4.0
-          ]
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#all",
+          "cullface": "south"
         },
         "east": {
-          "texture": "#floor",
           "uv": [
-            4.0,
-            0.0,
-            8.0,
-            4.0
-          ]
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#all",
+          "cullface": "east"
         },
         "west": {
-          "texture": "#floor",
           "uv": [
-            4.0,
-            0.0,
-            8.0,
-            4.0
-          ]
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#all",
+          "cullface": "west"
         },
         "up": {
-          "texture": "#floor",
           "uv": [
-            4.0,
-            0.0,
-            8.0,
-            4.0
-          ]
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#all",
+          "cullface": "up"
         },
         "down": {
-          "texture": "#floor",
           "uv": [
-            4.0,
-            0.0,
-            8.0,
-            4.0
-          ]
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#all",
+          "cullface": "down"
         }
       }
     }
-  ],
-  "ambientocclusion": true
+  ]
 }

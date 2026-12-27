@@ -1,7 +1,9 @@
 {
+  "ambientocclusion": true,
   "textures": {
-    "wallpaper": "the_oldest_house:block/ghosts/materials_atlas",
-    "particle": "the_oldest_house:block/ghosts/materials_atlas"
+    "all": "the_oldest_house:block/ghosts/wallpaper",
+    "end": "the_oldest_house:block/ghosts/ceiling",
+    "particle": "the_oldest_house:block/ghosts/wallpaper"
   },
   "elements": [
     {
@@ -17,61 +19,66 @@
       ],
       "faces": {
         "north": {
-          "texture": "#wallpaper",
           "uv": [
-            0.0,
-            0.0,
-            4.0,
-            4.0
-          ]
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#all",
+          "cullface": "north"
         },
         "south": {
-          "texture": "#wallpaper",
           "uv": [
-            0.0,
-            0.0,
-            4.0,
-            4.0
-          ]
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#all",
+          "cullface": "south"
         },
         "east": {
-          "texture": "#wallpaper",
           "uv": [
-            0.0,
-            0.0,
-            4.0,
-            4.0
-          ]
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#all",
+          "cullface": "east"
         },
         "west": {
-          "texture": "#wallpaper",
           "uv": [
-            0.0,
-            0.0,
-            4.0,
-            4.0
-          ]
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#all",
+          "cullface": "west"
         },
         "up": {
-          "texture": "#wallpaper",
           "uv": [
-            0.0,
-            0.0,
-            4.0,
-            4.0
-          ]
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#end",
+          "cullface": "up"
         },
         "down": {
-          "texture": "#wallpaper",
           "uv": [
-            0.0,
-            0.0,
-            4.0,
-            4.0
-          ]
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#end",
+          "cullface": "down"
         }
       }
     }
-  ],
-  "ambientocclusion": true
+  ]
 }

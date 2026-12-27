@@ -1,0 +1,59 @@
+{
+ "authorization": "Owner, 23 December 2026: \"when you come across textures like this, where the quality is out of whack with the rest of the mod/minecraft, please revise them.\"",
+ "repainted": [
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/ghosts/ceiling.png",
+   "review_04100_sha256": "dca689ad58232b54d77ef414f5186361722805e8a1ec1be9fa87f1c2e65cb921",
+   "sha256": "701c0304ae0e10477734d898849c86099e2bff35d77d70702424362fb5ae3d08",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/ghosts/floor.png",
+   "review_04100_sha256": "ff4aaac6fa59bcc81f5472bd31d896834ad99c17639ca16d6b2be3322980fd7b",
+   "sha256": "946e695672a1d48bb12af93e83478abfd4467edb8c401ffe3a7e1851b69d5fef",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/ghosts/formica.png",
+   "review_04100_sha256": "fe6549cbcf287fc32c5f733ee64107c0002175e26281bcbc6e0cc8386dc22bac",
+   "sha256": "186ab64722068050841eff841bbaa9fe7bd9095cfcbad10cb95419da3c58dcff",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/ghosts/panel.png",
+   "review_04100_sha256": "70d845423036e8edd5d75a060bbe9bb5bb6c77597bd2fd40a5e878d8501bc6c1",
+   "sha256": "ec1fc0f83f690aa9a641153f36e76ca037b8d57af897af404325d538c113c78c",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/ghosts/tile.png",
+   "review_04100_sha256": "e0a10bbc55e55cf675a549a0f6b68e1d4aaa6ca03bd3fe150204eb3c30b3e69b",
+   "sha256": "6fbe442a4b499047d750d516a45f30112002cc3f54c529f0ff3d544d09834cbd",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/ghosts/wallpaper.png",
+   "review_04100_sha256": "0cbf973576304ebc547f1f998bfce468fc2206264686ab0530df92da346fa7ad",
+   "sha256": "f936b1c2f9555716fd6a1c7f140f4fb8ea76837f3fba65d301311d9cd061876b",
+   "size": [
+    16,
+    16
+   ]
+  }
+ ]
+}

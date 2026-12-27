@@ -49,6 +49,18 @@ public final class MarshSupperTests {
         return false;
     }
 
+    /** 0.4.843: nobody has been served yet when a reader comes in. The empty plates had shown a helping of spaghetti. */
+    @GameTest(template="empty",batch="marsh_supper_plates",timeoutTicks=2400)
+    public static void theEmptyPlatesAreBare(GameTestHelper h){
+        for(var kind:List.of(GhostsSetBlock.Kind.PLATE,GhostsSetBlock.Kind.PLAIN_PLATE))for(var side:Direction.Plane.HORIZONTAL){
+            // The plate itself is one pixel high, and DrawnShapes makes its thinnest parts a little thicker.
+            double top=DrawnShapes.of(GhostsSetBlock.of(kind,side)).orElseThrow().stream().mapToDouble(one->one.maxY).max().orElseThrow()*16;
+            h.assertTrue(top<=1.2,kind+" is a plate with nothing on it: it is drawn "+top+" pixels high");
+        }
+        double helping=DrawnShapes.of(GhostsSetBlock.of(GhostsSetBlock.Kind.MEAL_SPAGHETTI,Direction.NORTH)).orElseThrow().stream().mapToDouble(one->one.maxY).max().orElseThrow()*16;
+        h.assertTrue(helping>1.9,"and a helping of spaghetti is higher than that: "+helping);h.succeed();
+    }
+
     @GameTest(template="empty",batch="marsh_supper",timeoutTicks=4000)
     public static void aSupperFromTheMazeToTheMeat(GameTestHelper h){
         var f=fixture(h);var b=f.base(P);var l=f.level(P);f.build(P);

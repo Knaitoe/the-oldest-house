@@ -1,7 +1,8 @@
 {
+  "ambientocclusion": true,
   "textures": {
-    "cloth": "the_oldest_house:block/ghosts/materials_atlas",
-    "particle": "the_oldest_house:block/ghosts/materials_atlas"
+    "s": "the_oldest_house:block/ghosts_set/rug",
+    "particle": "the_oldest_house:block/ghosts_set/rug"
   },
   "elements": [
     {
@@ -17,58 +18,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#cloth",
           "uv": [
-            12.0,
             8.0,
+            0.0,
             16.0,
-            12.0
-          ]
+            0.5
+          ],
+          "texture": "#s"
         },
         "south": {
-          "texture": "#cloth",
           "uv": [
-            12.0,
             8.0,
+            0.0,
             16.0,
-            12.0
-          ]
+            0.5
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#cloth",
           "uv": [
-            12.0,
             8.0,
+            0.0,
             16.0,
-            12.0
-          ]
+            0.5
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#cloth",
           "uv": [
-            12.0,
             8.0,
+            0.0,
             16.0,
-            12.0
-          ]
+            0.5
+          ],
+          "texture": "#s"
         },
         "up": {
-          "texture": "#cloth",
           "uv": [
-            12.0,
+            0.0,
+            0.0,
             8.0,
-            16.0,
-            12.0
-          ]
+            8.0
+          ],
+          "texture": "#s"
         },
         "down": {
-          "texture": "#cloth",
           "uv": [
-            12.0,
+            0.0,
+            0.0,
             8.0,
-            16.0,
-            12.0
-          ]
+            8.0
+          ],
+          "texture": "#s"
         }
       }
     }

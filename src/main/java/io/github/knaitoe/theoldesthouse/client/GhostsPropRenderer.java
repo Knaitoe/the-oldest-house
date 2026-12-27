@@ -102,7 +102,8 @@ public final class GhostsPropRenderer extends EntityRenderer<LiteraryActor> {
         for(var part:new ModelPart[]{west,east,back,front,roofLeft,roofRight})part.render(p,buffer,light,OverlayTexture.NO_OVERLAY);
         p.popPose();
         // Torn scraps on the floor where it stood, once it has come apart.
-        if(tear>.5F){p.translate(-.5,0,-.5);block(GhostsSetBlock.Kind.TORN_CARD,p,out,light);}
+        // A hair above it: the fallen roof lies on the same floor.
+        if(tear>.5F){p.translate(-.5,.01,-.5);block(GhostsSetBlock.Kind.TORN_CARD,p,out,light);}
         p.popPose();
     }
     @Override public ResourceLocation getTextureLocation(LiteraryActor a){return PLAYHOUSE;}

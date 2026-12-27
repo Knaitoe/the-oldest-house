@@ -1,11 +1,10 @@
-"""The Barretts' beds stand on four corner legs, and each pile of books in the house is its own pile (0.4.326).
+"""Each pile of books in the Barretts' house is its own pile (0.4.326).
 
-The owner's notes (7 November): "Improperly placed leg for bed" (each half of a bed had two diagonal legs, so one stood in the
-middle of the bed) and "Give different text and textures to the piles of books in merry's room" (every pile in the house was the
-same denim-and-red slab). The head half now has its two legs at the head end and the foot half its two at the foot. Four piles are
-drawn at native pixel scale: Merry's picture books, the overdue library books on her floor, Marjorie's paperbacks and Sarah's
-cookbooks with their binder. Each book is a box: its cover on top and bottom, its spine on one side, page edges on the other three.
-The basement keeps the old box of books."""
+The owner's note (7 November): "Give different text and textures to the piles of books in merry's room" (every pile in the house was
+the same denim-and-red slab). Four piles are drawn at native pixel scale: Merry's picture books, the overdue library books on her
+floor, Marjorie's paperbacks and Sarah's cookbooks with their binder. Each book is a box: its cover on top and bottom, its spine on
+one side, page edges on the other three. The two old hardbacks in the basement and the beds, which stand on four corner legs since the
+same notes, are tools/draw_ghosts_set.py's."""
 from pathlib import Path
 from PIL import Image, ImageDraw
 import argparse, io, json
@@ -13,19 +12,7 @@ import flicker
 
 ROOT=Path(__file__).resolve().parents[1]
 A=ROOT/'src/main/resources/assets/the_oldest_house'
-ATLAS='the_oldest_house:block/ghosts/materials_atlas'
 FACES=('north','south','east','west','up','down')
-
-def bed(head):
-    """The existing mesh, materials-atlas UVs unchanged, with the legs at the right end."""
-    def cell(i):x=i%4*4;y=i//4*4;return [float(x),float(y),float(x+4),float(y+4)]
-    def b(lo,hi,uv,tex):return {'from':lo,'to':hi,'faces':{f:{'texture':'#'+tex,'uv':uv} for f in FACES}}
-    cream,cloth,wood,white=cell(8),cell(13),cell(5),cell(14)
-    z=1 if head else 13
-    elements=[b([0,6,0],[16,10,16],cream,'cream'),b([0,10,0],[16,12,16],cloth,'cloth'),b([1,0,z],[3,6,z+2],wood,'wood'),b([13,0,z],[15,6,z+2],wood,'wood')]
-    textures={'cloth':ATLAS,'cream':ATLAS,'wood':ATLAS,'particle':ATLAS}
-    if head:elements.append(b([1,12,1],[15,14,5],white,'white'));textures={'cloth':ATLAS,'white':ATLAS,'cream':ATLAS,'wood':ATLAS,'particle':ATLAS}
-    return {'textures':textures,'elements':elements,'ambientocclusion':True}
 
 def cover(base,dark,light,art=None,spine=None,label=False):
     """Rows 0-13 are the cover, rows 14-15 the spine (a thin book shows only row 15)."""
@@ -94,9 +81,8 @@ def main():
     parser=argparse.ArgumentParser();parser.add_argument('--check',action='store_true');args=parser.parse_args();files={}
     for name,im in paintings().items():
         buf=io.BytesIO();im.save(buf,format='PNG');files[A/('textures/block/ghosts_books/'+name+'.png')]=buf.getvalue()
-    meshes=dict(models());meshes['bed_head']=bed(True);meshes['bed_foot']=bed(False)
     states=A/'blockstates/ghosts_set.json';current=json.loads(states.read_text());variants={}
-    for name,model in meshes.items():
+    for name,model in models().items():
         files[A/('models/block/ghosts_'+name+'.json')]=(flicker.dumps(model,indent=2)+'\n').encode()
         for facing,y in [('north',0),('east',90),('south',180),('west',270)]:variants['kind='+name+',facing='+facing]={'model':'the_oldest_house:block/ghosts_'+name,'y':y}
     if args.check:
@@ -105,5 +91,5 @@ def main():
     else:
         for path,raw in files.items():path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(raw)
         current['variants'].update(variants);states.write_text(flicker.dumps(current,indent=2)+'\n')
-    print(('Verified' if args.check else 'Drew')+' the Barretts\' four-legged beds and their four piles of books.')
+    print(('Verified' if args.check else 'Drew')+' the Barretts\' four piles of books.')
 if __name__=='__main__':main()

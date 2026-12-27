@@ -28,7 +28,7 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
  * 0.4.241: a second page, native-devils-rock-props.png, draws Devil's Rock's props redrawn as pixel art and the Sandersons'
  * household (tools/draw_devils_rock_props.py).
  * 0.4.242: a third page, native-ghosts-set-props.png: the Barretts' fruit bowl, the last supper's two plates (the family's spaghetti
- * with red sauce and Merry's plain, tools/draw_ghosts_supper.py), the fairy lights and the hall runner with the camera cable taped
+ * with red sauce and Merry's plain, tools/draw_ghosts_set.py), the fairy lights and the hall runner with the camera cable taped
  * across it.
  */
 @EventBusSubscriber(modid=TheOldestHouse.MOD_ID,value=Dist.CLIENT)
