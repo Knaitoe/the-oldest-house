@@ -9,6 +9,7 @@ import net.minecraft.world.Clearable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -147,7 +148,12 @@ public final class HouseDimensionMirror {
      * drawing's hands full): the same block on both sides, outside the walls. What it holds never crosses, so this does not either.
      */
     static boolean isInUseInTheYard(ServerLevel overworld, BlockPos origin, BlockPos pos, BlockState insideState) {
-        if (!overworld.getBlockState(pos).is(insideState.getBlock()) || isWithinWalls(origin, pos)) {
+        BlockState outsideState = overworld.getBlockState(pos);
+        if (!outsideState.is(insideState.getBlock()) || isWithinWalls(origin, pos)) {
+            return false;
+        }
+        // 0.4.847: a chest that has got its other half since, or has lost it, is another chest.
+        if (outsideState.hasProperty(ChestBlock.TYPE) && outsideState.getValue(ChestBlock.TYPE) != insideState.getValue(ChestBlock.TYPE)) {
             return false;
         }
         BlockEntity blockEntity = overworld.getBlockEntity(pos);
@@ -261,6 +267,10 @@ public final class HouseDimensionMirror {
                                     || isOnItsWay(overworld, pos)
                                     || isUnmirrored(origin, pos)
                                     || isInUseInTheYard(overworld, origin, pos, state)) {
+                                continue;
+                            }
+                            if (YardBoxes.standsFull(interior, overworld, origin, pos)) {
+                                copyStateAndBlockEntity(overworld, interior, pos.immutable());
                                 continue;
                             }
                             overworld.setBlock(pos.immutable(), state, MIRROR_FLAGS);

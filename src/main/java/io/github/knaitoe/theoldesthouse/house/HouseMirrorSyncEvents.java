@@ -56,6 +56,13 @@ public final class HouseMirrorSyncEvents {
             event.setCanceled(true);
             return;
         }
+        if (YardBoxes.isOtherOfAFullOne(level, origin, event.getPos())) {
+            event.setCanceled(true);
+            if (event.getPlayer() instanceof ServerPlayer player) {
+                HouseKeeping.say(player, level.dimension().equals(Level.OVERWORLD) ? YardBoxes.FULL_INSIDE : YardBoxes.FULL_OUTSIDE);
+            }
+            return;
+        }
 
         queue(level, origin, event.getPos());
     }
@@ -73,7 +80,8 @@ public final class HouseMirrorSyncEvents {
         List<BlockPos> affected = event.getAffectedBlocks();
         affected.removeIf(pos -> protectsImpossibleStructure(level, data, origin, pos)
                 || HouseImpossibleHallway.isShielded(level, pos)
-                || isProtectedOverworldProxy(level, origin, pos));
+                || isProtectedOverworldProxy(level, origin, pos)
+                || YardBoxes.isOtherOfAFullOne(level, origin, pos));
 
         // Detonate fires before the affected blocks are removed. Queue them
         // now; the post-tick mirror reads the committed result.
@@ -87,7 +95,7 @@ public final class HouseMirrorSyncEvents {
         if (HouseImpossibleHallway.isShielded(event.getEntity().level(), event.getPos())) event.setCanceled(true);
         else if (event.getEntity().level() instanceof ServerLevel level && isMirroredDimension(level)) {
             BlockPos origin = HouseSavedData.get(level.getServer()).houseOrigin();
-            if (origin != null && standsWhateverIsDone(origin, event.getPos())) event.setCanceled(true);
+            if (origin != null && (standsWhateverIsDone(origin, event.getPos()) || YardBoxes.isOtherOfAFullOne(level, origin, event.getPos()))) event.setCanceled(true);
         }
     }
 
@@ -145,6 +153,10 @@ public final class HouseMirrorSyncEvents {
                     break;
                 }
             }
+        }
+        if (!touchesProtected && resolved) {
+            // What a piston runs into and breaks: a shulker box is one of those.
+            touchesProtected = resolver.getToDestroy().stream().anyMatch(pos -> YardBoxes.isOtherOfAFullOne(level, origin, pos));
         }
         if (touchesProtected) {
             event.setCanceled(true);
@@ -290,6 +302,11 @@ public final class HouseMirrorSyncEvents {
             if (HouseDimensionMirror.isOnItsWay(source, sync.pos())
                     || Chunks.here(target, sync.pos()) && HouseDimensionMirror.isOnItsWay(target, sync.pos())) {
                 pending.add(sync);
+                continue;
+            }
+            // 0.4.847: a box somebody keeps something in stands, whatever has become of its empty other, and that one comes back.
+            if (YardBoxes.standsFull(source, target, origin, sync.pos())) {
+                HouseDimensionMirror.copyStateAndBlockEntity(target, source, sync.pos());
                 continue;
             }
             if (target == server.overworld() && HouseDimensionMirror.isInUseInTheYard(target, origin, sync.pos(), source.getBlockState(sync.pos()))) {

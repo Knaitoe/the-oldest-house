@@ -503,7 +503,7 @@ public final class FinaleController {
         }
         if(!guided){player.server.overworld().setDayTime(player.server.overworld().getDayTime()+60*24000L);overgrowBase(player,record);}
         releaseAllImprisoned(player.server);
-        CompoundTag world=FinaleProgress.world(player.server);world.putBoolean("Ended",true);world.putLong("CollapsedOrigin",origin.asLong());world.putInt("Demolition",0);world.remove("Owner");
+        CompoundTag world=FinaleProgress.world(player.server);world.putBoolean("Ended",true);world.putLong("CollapsedOrigin",origin.asLong());world.putInt("Demolition",0);world.remove("Brought");world.remove("Owner");
         LabyrinthData.get(player.server).setState(FinaleProgress.STATE,world);HouseSavedData.get(player.server).collapse();
         io.github.knaitoe.theoldesthouse.network.HousePackets.sendToAll(player.server,new io.github.knaitoe.theoldesthouse.network.HouseSightlineStatePayload(BlockPos.ZERO,false));
         io.github.knaitoe.theoldesthouse.network.HousePackets.sendToAll(player.server,HouseBetweenRoom.doorPayload(HouseSavedData.get(player.server)));
@@ -531,13 +531,19 @@ public final class FinaleController {
             }
         }
         if(world.getBoolean("Ended")&&world.contains("CollapsedOrigin")){
+            BlockPos origin=BlockPos.of(world.getLong("CollapsedOrigin"));var taken=world.getList("Taken",net.minecraft.nbt.Tag.TAG_COMPOUND);int brought=world.getInt("Brought");
+            // 0.4.847: what is kept in boxes in the House's own yard comes out first, a chunk a tick (YardBoxes).
+            if(interior!=null&&brought<YardBoxes.chunks(origin)){
+                YardBoxes.bringOut(interior,server.overworld(),origin,brought,taken);world.putInt("Brought",brought+1);world.put("Taken",taken);LabyrinthData.get(server).setState(FinaleProgress.STATE,world);return;
+            }
             // The demolition clears the lot the site search found nothing built on, and nothing else (HouseLayout.SITE).
-            BlockPos origin=BlockPos.of(world.getLong("CollapsedOrigin"));var lot=HouseLayout.SITE;int cursor=world.getInt("Demolition"),nx=lot.x1()-lot.x0()+1,nz=lot.z1()-lot.z0()+1;
+            var lot=HouseLayout.SITE;int cursor=world.getInt("Demolition"),nx=lot.x1()-lot.x0()+1,nz=lot.z1()-lot.z0()+1;
             int total=nx*nz*(lot.y1()-lot.y0()+1),end=Math.min(total,cursor+1536);
             for(;cursor<end;cursor++){int x=lot.x0()+cursor%nx,z=lot.z0()+(cursor/nx)%nz,y=lot.y0()+cursor/(nx*nz);BlockPos pos=origin.offset(x,y,z);
-                var replacement=y<0?Blocks.DIRT.defaultBlockState():y==0?Blocks.GRASS_BLOCK.defaultBlockState():Blocks.AIR.defaultBlockState();server.overworld().setBlock(pos,replacement,FLAGS);
+                var replacement=y<0?Blocks.DIRT.defaultBlockState():y==0?Blocks.GRASS_BLOCK.defaultBlockState():Blocks.AIR.defaultBlockState();YardBoxes.takeUp(server.overworld(),pos,taken);server.overworld().setBlock(pos,replacement,FLAGS);
                 if(interior!=null)interior.setBlock(pos,Blocks.AIR.defaultBlockState(),FLAGS);}
-            if(cursor!=world.getInt("Demolition")){world.putInt("Demolition",cursor);changed=true;}
+            if(cursor!=world.getInt("Demolition")){world.putInt("Demolition",cursor);world.put("Taken",taken);changed=true;}
+            if(cursor==total&&!taken.isEmpty()){YardBoxes.setDown(server.overworld(),origin,taken);world.remove("Taken");changed=true;}
         }
         if(changed)LabyrinthData.get(server).setState(FinaleProgress.STATE,world);
     }

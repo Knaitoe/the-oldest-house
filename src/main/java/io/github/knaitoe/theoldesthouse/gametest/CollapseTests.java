@@ -108,6 +108,45 @@ public final class CollapseTests {
             h.succeed();
         });
     }
+    private static Fixture lawn;private static NativeTestChunks lawnGround;
+    @AfterBatch(batch="collapse_lawn") public static void cleanLawn(ServerLevel l){if(lawnGround!=null){lawnGround.close();lawnGround=null;}if(lawn!=null){lawn.close();lawn=null;}}
+    /**
+     * 0.4.847: when the House has come down its lot is cleared to the grass. A box somebody keeps something in out there is theirs: it had been cleared with the rest, a shulker box with everything
+     * in it. It stands on the grass afterward, wherever on the lot it had been, and what was put in a box on the House's own side of the yard is in the one on the lawn, for nobody can go back for it.
+     */
+    @GameTest(template="empty",batch="collapse_lawn",timeoutTicks=2400) public static void whatSomebodyKeepsOnTheLawnOutlastsTheHouse(GameTestHelper h){
+        lawn=new Fixture(h,35500);var f=lawn;var a=f.player();var server=a.server;var out=server.overworld();lawnGround=new NativeTestChunks();
+        var yard=new AABB(f.origin.getX()-4,f.origin.getY()-6,f.origin.getZ()-22,f.origin.getX()+30,f.origin.getY()+23,f.origin.getZ()+30);lawnGround.hold(out,yard);lawnGround.hold(f.l,yard);
+        var full=f.origin.offset(2,0,-6);var chest=f.origin.offset(5,-2,-6);var inside=f.origin.offset(8,0,-6);var both=f.origin.offset(11,1,-6);var bare=f.origin.offset(14,1,-6);var beyond=f.origin.offset(6,0,-20);var last=f.origin.offset(HouseLayout.MAX_X,HouseLayout.MAX_Y,HouseLayout.MAX_Z);
+        for(var at:List.of(full,chest,inside,both,bare,beyond))h.assertTrue(!HouseDimensionMirror.isWithinWalls(f.origin,at)&&HouseDimensionMirror.isSharedPosition(f.origin,at),"a place in the yard: "+at.subtract(f.origin));
+        for(var level:new ServerLevel[]{out,f.l}){level.setBlock(full,Blocks.SHULKER_BOX.defaultBlockState(),2);level.setBlock(chest,Blocks.CHEST.defaultBlockState(),2);level.setBlock(inside,Blocks.SHULKER_BOX.defaultBlockState(),2);level.setBlock(both,Blocks.BARREL.defaultBlockState(),2);level.setBlock(bare,Blocks.BARREL.defaultBlockState(),2);level.setBlock(beyond,Blocks.CHEST.defaultBlockState(),2);}
+        // Two chests of two halves each: one with something in its left half only, one with something in both.
+        var halves=List.of(f.origin.offset(18,1,-6),f.origin.offset(19,1,-6),f.origin.offset(22,1,-6),f.origin.offset(23,1,-6));
+        for(var level:new ServerLevel[]{out,f.l})for(int i=0;i<4;i++)level.setBlock(halves.get(i),Blocks.CHEST.defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.FACING,net.minecraft.core.Direction.SOUTH).setValue(net.minecraft.world.level.block.ChestBlock.TYPE,i%2==0?net.minecraft.world.level.block.state.properties.ChestType.RIGHT:net.minecraft.world.level.block.state.properties.ChestType.LEFT),2);
+        for(int i=1;i<4;i++)((Container)out.getBlockEntity(halves.get(i))).setItem(0,new ItemStack(Items.APPLE,i));
+        out.setBlock(last,Blocks.STONE.defaultBlockState(),2);
+        ((Container)out.getBlockEntity(full)).setItem(4,new ItemStack(Items.DIAMOND,3));((Container)out.getBlockEntity(chest)).setItem(0,new ItemStack(Items.EMERALD,5));((Container)f.l.getBlockEntity(inside)).setItem(0,new ItemStack(Items.GOLD_INGOT,7));
+        ((Container)out.getBlockEntity(both)).setItem(0,new ItemStack(Items.IRON_INGOT,8));((Container)f.l.getBlockEntity(both)).setItem(0,new ItemStack(Items.COPPER_INGOT,9));((Container)f.l.getBlockEntity(beyond)).setItem(26,new ItemStack(Items.LAPIS_LAZULI,11));
+        var doorstep=f.origin.offset(HouseLayout.FRONT_DOOR.x(),HouseLayout.FRONT_DOOR.y()-1,HouseLayout.FRONT_DOOR.z()-2);
+        for(var ground:BlockPos.betweenClosed(doorstep.offset(-3,0,-3),doorstep.offset(3,0,0)))out.setBlock(ground,Blocks.STONE.defaultBlockState(),3);
+        FinaleController.finish(a,true);h.assertTrue(HouseSavedData.get(server).isCollapsed(),"one reader's escape brings the House down");
+        h.startSequence().thenWaitUntil(()->h.assertTrue(out.getBlockState(last).isAir(),"the lot is cleared to its last block")).thenIdle(5).thenExecute(()->{
+            var wrong=new ArrayList<String>();
+            java.util.function.BiFunction<BlockPos,Item,Integer> over=(at,item)->{int n=0;for(int y=1;y<=4;y++)if(out.getBlockEntity(new BlockPos(at.getX(),f.origin.getY()+y,at.getZ())) instanceof Container c)n+=c.countItem(item);return n;};
+            for(var one:List.of(new Object[]{"the shulker box on the lawn",full,Items.DIAMOND,3},new Object[]{"the chest in a hollow of the lawn",chest,Items.EMERALD,5},new Object[]{"the box in the House's own yard",inside,Items.GOLD_INGOT,7},
+                    new Object[]{"a barrel in use on both sides, outside",both,Items.IRON_INGOT,8},new Object[]{"the same, inside",both,Items.COPPER_INGOT,9})){
+                int n=over.apply((BlockPos)one[1],(Item)one[2]);if(n!=(int)one[3])wrong.add(one[0]+" has "+n+" of "+one[3]);}
+            for(int i=0;i<4;i++){var at=new BlockPos(halves.get(i).getX(),f.origin.getY()+1,halves.get(i).getZ());var stands=out.getBlockState(at);
+                if(i==0){if(!stands.isAir())wrong.add("the empty half of a chest is left standing: "+stands);continue;}
+                var type=stands.is(Blocks.CHEST)?stands.getValue(net.minecraft.world.level.block.ChestBlock.TYPE).getSerializedName():"none";int n=over.apply(halves.get(i),Items.APPLE);
+                if(n!=i||!type.equals(i==1?"single":i==2?"right":"left"))wrong.add((i==1?"the half that is left of a chest":"one half of a whole chest")+" has "+n+" of "+i+" and is "+type);}
+            if(!(out.getBlockEntity(beyond) instanceof Container c)||c.countItem(Items.LAPIS_LAZULI)!=11)wrong.add("the chest past the lot is as empty as it looked from out here: "+out.getBlockState(beyond));
+            for(int y=0;y<=4;y++)if(out.getBlockState(new BlockPos(bare.getX(),f.origin.getY()+y,bare.getZ())).is(Blocks.BARREL))wrong.add("an empty barrel is left standing");
+            for(var at:List.of(full,chest,inside,both))if(!out.getBlockState(new BlockPos(at.getX(),f.origin.getY(),at.getZ())).is(Blocks.GRASS_BLOCK))wrong.add("no grass under "+at.subtract(f.origin));
+            for(var at:List.of(inside,both,beyond))if(f.l.getBlockEntity(at) instanceof Container c&&!c.isEmpty())wrong.add("a second one of what was brought out, at "+at.subtract(f.origin));
+            h.assertTrue(wrong.isEmpty(),"what somebody keeps in the yard outlasts the House: "+wrong);
+        }).thenSucceed();
+    }
     @GameTest(template="empty") public static void spectatorAndUnwalkedRouteCannotForceTheFinalLatch(GameTestHelper h){
         var p=h.makeMockServerPlayerInLevel();var own=new CompoundTag();own.putBoolean("Descended",true);own.putBoolean("Passed0",true);own.putBoolean("Passed1",true);
         h.assertTrue(!FinaleCollapse.pull(p,BlockPos.ZERO,own)&&own.getInt("DoorPulls")==0,"two checkpoints do not replace crossing the last damaged passage");p.server.getPlayerList().remove(p);h.succeed();}

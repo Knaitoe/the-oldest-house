@@ -104,7 +104,7 @@ final class HouseReturn {
         return level.getBlockState(lot.offset(door.x(), door.y(), door.z())).getBlock() instanceof DoorBlock;
     }
 
-    private static boolean holdsSomething(ServerLevel level, BlockEntity box) {
+    static boolean holdsSomething(ServerLevel level, BlockEntity box) {
         if (box instanceof Container container) {
             return !container.isEmpty();
         }

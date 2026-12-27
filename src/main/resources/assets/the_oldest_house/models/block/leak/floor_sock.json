@@ -1,8 +1,8 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "t0": "minecraft:block/purple_wool",
-    "particle": "minecraft:block/purple_wool"
+    "s": "the_oldest_house:block/staircase_linen/saturday",
+    "particle": "the_oldest_house:block/staircase_linen/saturday"
   },
   "elements": [
     {
@@ -19,65 +19,56 @@
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            14.0,
+            6.6667,
+            15.0,
+            7.0
           ],
-          "texture": "#t0"
+          "texture": "#s"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            15.0,
+            6.6667,
+            16.0,
+            7.0
           ],
-          "texture": "#t0"
+          "texture": "#s"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            6.3333,
+            6.0,
+            8.3333,
+            6.3333
           ],
-          "texture": "#t0"
+          "texture": "#s"
         },
         "west": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            8.3333,
+            6.0,
+            10.3333,
+            6.3333
           ],
-          "texture": "#t0"
+          "texture": "#s"
         },
         "up": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            7.6667,
+            2.6667,
+            8.6667,
+            4.6667
           ],
-          "texture": "#t0"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#t0"
+          "texture": "#s"
         }
       }
     },
     {
       "from": [
-        7,
+        8,
         0,
-        9
+        8
       ],
       "to": [
         11,
@@ -87,240 +78,39 @@
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            1.0,
+            7.0,
+            2.0,
+            7.3333
           ],
-          "texture": "#t0"
+          "texture": "#s"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            2.0,
+            7.0,
+            3.0,
+            7.3333
           ],
-          "texture": "#t0"
+          "texture": "#s"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            7.0,
+            1.0,
+            7.3333
           ],
-          "texture": "#t0"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#t0"
+          "texture": "#s"
         },
         "up": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            10.0,
+            4.6667,
+            11.0,
+            5.6667
           ],
-          "texture": "#t0"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#t0"
-        }
-      }
-    },
-    {
-      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-      "from": [
-        5,
-        0,
-        11
-      ],
-      "to": [
-        8,
-        1,
-        11.02
-      ],
-      "faces": {
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#t0"
-        },
-        "west": {
-          "texture": "#t0",
-          "uv": [
-            16,
-            0,
-            15.94667,
-            16
-          ]
-        },
-        "up": {
-          "texture": "#t0",
-          "uv": [
-            0,
-            16,
-            16,
-            15.94667
-          ]
-        },
-        "down": {
-          "texture": "#t0",
-          "uv": [
-            0,
-            0.05333,
-            16,
-            0
-          ]
-        }
-      }
-    },
-    {
-      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-      "from": [
-        7,
-        1,
-        9
-      ],
-      "to": [
-        11,
-        1.02,
-        11
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#t0"
-        },
-        "east": {
-          "texture": "#t0",
-          "uv": [
-            0,
-            0.32,
-            16,
-            0
-          ]
-        },
-        "south": {
-          "texture": "#t0",
-          "uv": [
-            0,
-            0.32,
-            16,
-            0
-          ]
-        }
-      }
-    },
-    {
-      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-      "from": [
-        7,
-        -0.02,
-        9
-      ],
-      "to": [
-        11,
-        0,
-        11
-      ],
-      "faces": {
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#t0"
-        },
-        "east": {
-          "texture": "#t0",
-          "uv": [
-            0,
-            16,
-            16,
-            15.68
-          ]
-        },
-        "south": {
-          "texture": "#t0",
-          "uv": [
-            0,
-            16,
-            16,
-            15.68
-          ]
-        }
-      }
-    },
-    {
-      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-      "from": [
-        8,
-        1,
-        9
-      ],
-      "to": [
-        11,
-        1.02,
-        9
-      ],
-      "faces": {
-        "north": {
-          "texture": "#t0",
-          "uv": [
-            0,
-            0.32,
-            12,
-            0
-          ]
-        }
-      }
-    },
-    {
-      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-      "from": [
-        8,
-        -0.02,
-        9
-      ],
-      "to": [
-        11,
-        0,
-        9
-      ],
-      "faces": {
-        "north": {
-          "texture": "#t0",
-          "uv": [
-            0,
-            16,
-            12,
-            15.68
-          ]
+          "texture": "#s"
         }
       }
     }

@@ -24,6 +24,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -425,6 +426,68 @@ public final class SeamDoorTests {
             h.assertTrue(p.containerMenu==p.inventoryMenu&&f.outside.getBlockState(barrel).is(Blocks.BARREL),"a barrel of the manor's own, inside the walls, neither opens nor breaks from out here");
             h.assertTrue(wrong.isEmpty(),"what a reader sets down in front of the House is theirs to use: "+wrong);
         }).thenIdle(40).thenExecute(()->h.assertTrue(f.outside.getBlockState(chest).isAir()&&f.inside.getBlockState(chest).isAir(),"taken up again, the chest is gone from both sides")).thenSucceed();
+    }
+
+    @AfterBatch(batch="seam_full_out") public static void fullOutCleanup(ServerLevel level){cleanup();}
+    @AfterBatch(batch="seam_full_in") public static void fullInCleanup(ServerLevel level){cleanup();}
+    /**
+     * 0.4.847: what is in a box stays on the side it was put in, so a box set down in front of the House has an empty other on the far side
+     * of the mirror. Whoever took that one up, or blew it up, took the full one with it, and a shulker box went with everything in it. The
+     * empty one stands now for as long as there is something in the full one.
+     */
+    @GameTest(template="empty",batch="seam_full_out",timeoutTicks=2400)
+    public static void theEmptyOtherOfAFullBoxOutsideTakesNothingWithIt(GameTestHelper h){full(h,315000,false);}
+    @GameTest(template="empty",batch="seam_full_in",timeoutTicks=2400)
+    public static void theEmptyOtherOfAFullBoxInsideTakesNothingWithIt(GameTestHelper h){full(h,325000,true);}
+    private static int in(ServerLevel level,BlockPos at,Item item){return level.getBlockEntity(at) instanceof net.minecraft.world.Container c?c.countItem(item):-1;}
+    private static void full(GameTestHelper h,int coordinate,boolean inside){
+        fixture=new Fixture(h,coordinate);var f=fixture;var here=inside?f.inside:f.outside;var there=inside?f.outside:f.inside;var wrong=new ArrayList<String>();
+        // The row before the door is yard from x -1 on; west of it the House's own wing begins.
+        var box=f.lower.offset(2,0,-4);var half=f.lower.offset(0,0,-4);var rest=half.west();var stand=Vec3.atBottomCenterOf(f.lower.north(2));
+        for(var at:new BlockPos[]{box,box.east(),half,rest})h.assertTrue(!HouseDimensionMirror.isWithinWalls(f.origin,at),"this is yard: "+at.subtract(f.origin));
+        f.player=NativeTestPlayers.survival(h,"yard_keeper_"+(inside?"in":"out"));var p=f.player;p.setNoGravity(true);
+        java.util.function.Consumer<ServerLevel> go=level->{p.teleportTo(level,stand.x,stand.y,stand.z,180,0);p.setDeltaMovement(Vec3.ZERO);};
+        go.accept(here);var packed=new ItemStack(Items.SHULKER_BOX);
+        packed.set(net.minecraft.core.component.DataComponents.CONTAINER,net.minecraft.world.item.component.ItemContainerContents.fromItems(List.of(new ItemStack(Items.DIAMOND,3))));
+        use(p,box.below(),Direction.UP,packed);use(p,half.below(),Direction.UP,new ItemStack(Items.CHEST));
+        java.util.function.Supplier<String> what=()->"the box holds "+in(here,box,Items.DIAMOND)+" of 3 diamonds, the chest "+in(here,rest,Items.EMERALD)+" of 5 emeralds, its other half is "+here.getBlockState(half);
+        h.startSequence().thenIdle(30).thenExecute(()->{
+            use(p,rest.below(),Direction.UP,new ItemStack(Items.CHEST));
+            h.assertTrue(here.getBlockState(half).is(Blocks.CHEST)&&here.getBlockState(half).getValue(net.minecraft.world.level.block.ChestBlock.TYPE)!=net.minecraft.world.level.block.state.properties.ChestType.SINGLE,
+                "two chests side by side are one: "+here.getBlockState(half)+", "+here.getBlockState(rest));
+            ((net.minecraft.world.Container)here.getBlockEntity(rest)).setItem(0,new ItemStack(Items.EMERALD,5));
+        }).thenIdle(10).thenExecute(()->{
+            for(var at:new BlockPos[]{box,half,rest}){h.assertTrue(there.getBlockEntity(at) instanceof net.minecraft.world.Container c&&c.isEmpty(),"the other side has each of them, empty: "+there.getBlockState(at));if(there.getBlockState(at)!=here.getBlockState(at))wrong.add("the other side has it as "+there.getBlockState(at)+", not as "+here.getBlockState(at));}
+            go.accept(there);NativeTestPlayers.flush(p);NativeTestPlayers.messages(p);
+            p.gameMode.destroyBlock(box);p.gameMode.destroyBlock(half);NativeTestPlayers.flush(p);
+            if(NativeTestPlayers.messages(p).stream().noneMatch(m->m.contains("there is something in it")))wrong.add("whoever tries is not told why it stands");
+            var piston=box.east();there.setBlock(piston,Blocks.PISTON.defaultBlockState().setValue(net.minecraft.world.level.block.DirectionalBlock.FACING,Direction.WEST),FLAGS);
+            if(!NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.level.PistonEvent.Pre(there,piston,Direction.WEST,net.neoforged.neoforge.event.level.PistonEvent.PistonMoveType.EXTEND)).isCanceled())wrong.add("a piston would push the empty box to pieces");
+            there.setBlock(piston,Blocks.AIR.defaultBlockState(),FLAGS);
+            var wither=EntityType.WITHER.create(there);wither.moveTo(stand.x,stand.y,stand.z,0,0);
+            for(var at:new BlockPos[]{box,half})if(!NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.living.LivingDestroyBlockEvent(wither,at,there.getBlockState(at))).isCanceled())wrong.add("a wither would tear down the empty "+there.getBlockState(at).getBlock().getName().getString());
+        }).thenIdle(10).thenExecute(()->{
+            if(in(here,box,Items.DIAMOND)!=3||in(here,rest,Items.EMERALD)!=5||!here.getBlockState(half).is(Blocks.CHEST))wrong.add("taken up by hand: "+what.get());
+            go.accept(here);there.explode(null,box.getX()+.5,box.getY()+.5,box.getZ()+.5,3,net.minecraft.world.level.Level.ExplosionInteraction.TNT);
+        }).thenIdle(50).thenExecute(()->{
+            if(in(here,box,Items.DIAMOND)!=3||in(here,rest,Items.EMERALD)!=5||!here.getBlockState(half).is(Blocks.CHEST))wrong.add("blown up: "+what.get());
+            for(var at:new BlockPos[]{box,half,rest})if(!there.getBlockState(at).is(here.getBlockState(at).getBlock()))wrong.add("the other side has lost one of them: "+there.getBlockState(at)+" at "+at.subtract(f.lower));
+            for(var e:there.getEntitiesOfClass(ItemEntity.class,new AABB(box).inflate(6)))if(e.getItem().is(Items.SHULKER_BOX)||e.getItem().is(Items.CHEST))wrong.add("one more "+e.getItem().getHoverName().getString()+" than there was");
+            // Set some other way, by a command or another mod's machine, the full one stands all the same and its other comes back.
+            there.setBlock(box,Blocks.AIR.defaultBlockState(),FLAGS);
+        }).thenIdle(50).thenExecute(()->{
+            if(in(here,box,Items.DIAMOND)!=3||!inside&&!there.getBlockState(box).is(Blocks.SHULKER_BOX))wrong.add("taken away by a command: "+what.get()+", on the other side stands "+there.getBlockState(box));
+            // Gone again, and somebody sets earth down in its place before it is back. The ground under it went with the explosion.
+            there.setBlock(box,Blocks.AIR.defaultBlockState(),FLAGS);there.setBlock(box.below(),Blocks.STONE.defaultBlockState(),FLAGS);go.accept(there);use(p,box.below(),Direction.UP,new ItemStack(Items.DIRT));
+            if(!there.getBlockState(box).is(Blocks.DIRT))wrong.add("nothing can be set down in its place: "+there.getBlockState(box));
+        }).thenIdle(10).thenExecute(()->{
+            if(in(here,box,Items.DIAMOND)!=3||!there.getBlockState(box).is(Blocks.SHULKER_BOX))wrong.add("something set down in its place: "+what.get()+", on the other side stands "+there.getBlockState(box));
+            h.assertTrue(wrong.isEmpty(),"what somebody keeps in the yard is not lost by what becomes of its empty other: "+wrong);
+            for(var at:new BlockPos[]{box,rest})((net.minecraft.world.Container)here.getBlockEntity(at)).clearContent();
+            go.accept(there);for(var at:new BlockPos[]{box,half,rest})p.gameMode.destroyBlock(at);
+        }).thenIdle(10).thenExecute(()->{
+            for(var at:new BlockPos[]{box,half,rest})h.assertTrue(here.getBlockState(at).isAir()&&there.getBlockState(at).isAir(),"once they are empty they can be taken up from either side: "+here.getBlockState(at)+", "+there.getBlockState(at));
+        }).thenSucceed();
     }
 
     /**

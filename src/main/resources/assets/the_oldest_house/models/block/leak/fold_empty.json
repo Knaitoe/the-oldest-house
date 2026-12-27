@@ -1,9 +1,8 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "t0": "minecraft:block/light_gray_wool",
-    "t1": "minecraft:block/gray_wool",
-    "particle": "minecraft:block/light_gray_wool"
+    "s": "the_oldest_house:block/staircase_linen/folding",
+    "particle": "the_oldest_house:block/staircase_linen/folding"
   },
   "elements": [
     {
@@ -14,131 +13,54 @@
       ],
       "to": [
         15,
-        0.2,
+        0.25,
         14
       ],
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            8.3333,
+            4.6667,
+            8.4167
           ],
-          "texture": "#t0"
+          "texture": "#s"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            8.3333,
+            4.6667,
+            8.4167
           ],
-          "texture": "#t0"
+          "texture": "#s"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            8.6667,
+            4.0,
+            8.75
           ],
-          "texture": "#t0"
+          "texture": "#s"
         },
         "west": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            8.6667,
+            4.0,
+            8.75
           ],
-          "texture": "#t0"
+          "texture": "#s"
         },
         "up": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            4.6667,
+            4.0
           ],
-          "texture": "#t0"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#t0"
-        }
-      }
-    },
-    {
-      "from": [
-        3,
-        0.2,
-        4
-      ],
-      "to": [
-        13,
-        0.3,
-        12
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#t1"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#t1"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#t1"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#t1"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#t1"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#t1"
+          "texture": "#s"
         }
       }
     }

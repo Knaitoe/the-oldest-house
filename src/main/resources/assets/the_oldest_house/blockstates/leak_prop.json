@@ -16,22 +16,6 @@
       "model": "the_oldest_house:block/leak/cup_blue",
       "y": 270
     },
-    "kind=cup_hung_blue,facing=north": {
-      "model": "the_oldest_house:block/leak/cup_hung_blue",
-      "y": 0
-    },
-    "kind=cup_hung_blue,facing=east": {
-      "model": "the_oldest_house:block/leak/cup_hung_blue",
-      "y": 90
-    },
-    "kind=cup_hung_blue,facing=south": {
-      "model": "the_oldest_house:block/leak/cup_hung_blue",
-      "y": 180
-    },
-    "kind=cup_hung_blue,facing=west": {
-      "model": "the_oldest_house:block/leak/cup_hung_blue",
-      "y": 270
-    },
     "kind=cup_cream,facing=north": {
       "model": "the_oldest_house:block/leak/cup_cream",
       "y": 0
@@ -46,22 +30,6 @@
     },
     "kind=cup_cream,facing=west": {
       "model": "the_oldest_house:block/leak/cup_cream",
-      "y": 270
-    },
-    "kind=cup_hung_cream,facing=north": {
-      "model": "the_oldest_house:block/leak/cup_hung_cream",
-      "y": 0
-    },
-    "kind=cup_hung_cream,facing=east": {
-      "model": "the_oldest_house:block/leak/cup_hung_cream",
-      "y": 90
-    },
-    "kind=cup_hung_cream,facing=south": {
-      "model": "the_oldest_house:block/leak/cup_hung_cream",
-      "y": 180
-    },
-    "kind=cup_hung_cream,facing=west": {
-      "model": "the_oldest_house:block/leak/cup_hung_cream",
       "y": 270
     },
     "kind=cup_red,facing=north": {
@@ -80,22 +48,6 @@
       "model": "the_oldest_house:block/leak/cup_red",
       "y": 270
     },
-    "kind=cup_hung_red,facing=north": {
-      "model": "the_oldest_house:block/leak/cup_hung_red",
-      "y": 0
-    },
-    "kind=cup_hung_red,facing=east": {
-      "model": "the_oldest_house:block/leak/cup_hung_red",
-      "y": 90
-    },
-    "kind=cup_hung_red,facing=south": {
-      "model": "the_oldest_house:block/leak/cup_hung_red",
-      "y": 180
-    },
-    "kind=cup_hung_red,facing=west": {
-      "model": "the_oldest_house:block/leak/cup_hung_red",
-      "y": 270
-    },
     "kind=hook,facing=north": {
       "model": "the_oldest_house:block/leak/hook",
       "y": 0
@@ -110,6 +62,54 @@
     },
     "kind=hook,facing=west": {
       "model": "the_oldest_house:block/leak/hook",
+      "y": 270
+    },
+    "kind=cup_hung_blue,facing=north": {
+      "model": "the_oldest_house:block/leak/cup_hung_blue",
+      "y": 0
+    },
+    "kind=cup_hung_blue,facing=east": {
+      "model": "the_oldest_house:block/leak/cup_hung_blue",
+      "y": 90
+    },
+    "kind=cup_hung_blue,facing=south": {
+      "model": "the_oldest_house:block/leak/cup_hung_blue",
+      "y": 180
+    },
+    "kind=cup_hung_blue,facing=west": {
+      "model": "the_oldest_house:block/leak/cup_hung_blue",
+      "y": 270
+    },
+    "kind=cup_hung_cream,facing=north": {
+      "model": "the_oldest_house:block/leak/cup_hung_cream",
+      "y": 0
+    },
+    "kind=cup_hung_cream,facing=east": {
+      "model": "the_oldest_house:block/leak/cup_hung_cream",
+      "y": 90
+    },
+    "kind=cup_hung_cream,facing=south": {
+      "model": "the_oldest_house:block/leak/cup_hung_cream",
+      "y": 180
+    },
+    "kind=cup_hung_cream,facing=west": {
+      "model": "the_oldest_house:block/leak/cup_hung_cream",
+      "y": 270
+    },
+    "kind=cup_hung_red,facing=north": {
+      "model": "the_oldest_house:block/leak/cup_hung_red",
+      "y": 0
+    },
+    "kind=cup_hung_red,facing=east": {
+      "model": "the_oldest_house:block/leak/cup_hung_red",
+      "y": 90
+    },
+    "kind=cup_hung_red,facing=south": {
+      "model": "the_oldest_house:block/leak/cup_hung_red",
+      "y": 180
+    },
+    "kind=cup_hung_red,facing=west": {
+      "model": "the_oldest_house:block/leak/cup_hung_red",
       "y": 270
     },
     "kind=towel,facing=north": {
@@ -256,22 +256,6 @@
       "model": "the_oldest_house:block/leak/laundry",
       "y": 270
     },
-    "kind=shirts,facing=north": {
-      "model": "the_oldest_house:block/leak/shirts",
-      "y": 0
-    },
-    "kind=shirts,facing=east": {
-      "model": "the_oldest_house:block/leak/shirts",
-      "y": 90
-    },
-    "kind=shirts,facing=south": {
-      "model": "the_oldest_house:block/leak/shirts",
-      "y": 180
-    },
-    "kind=shirts,facing=west": {
-      "model": "the_oldest_house:block/leak/shirts",
-      "y": 270
-    },
     "kind=sock_single,facing=north": {
       "model": "the_oldest_house:block/leak/sock_single",
       "y": 0
@@ -286,6 +270,22 @@
     },
     "kind=sock_single,facing=west": {
       "model": "the_oldest_house:block/leak/sock_single",
+      "y": 270
+    },
+    "kind=shirts,facing=north": {
+      "model": "the_oldest_house:block/leak/shirts",
+      "y": 0
+    },
+    "kind=shirts,facing=east": {
+      "model": "the_oldest_house:block/leak/shirts",
+      "y": 90
+    },
+    "kind=shirts,facing=south": {
+      "model": "the_oldest_house:block/leak/shirts",
+      "y": 180
+    },
+    "kind=shirts,facing=west": {
+      "model": "the_oldest_house:block/leak/shirts",
       "y": 270
     },
     "kind=trousers,facing=north": {
@@ -1584,6 +1584,22 @@
       "model": "the_oldest_house:block/leak/side_empty",
       "y": 270
     },
+    "kind=side_cup,facing=north": {
+      "model": "the_oldest_house:block/leak/side_cup",
+      "y": 0
+    },
+    "kind=side_cup,facing=east": {
+      "model": "the_oldest_house:block/leak/side_cup",
+      "y": 90
+    },
+    "kind=side_cup,facing=south": {
+      "model": "the_oldest_house:block/leak/side_cup",
+      "y": 180
+    },
+    "kind=side_cup,facing=west": {
+      "model": "the_oldest_house:block/leak/side_cup",
+      "y": 270
+    },
     "kind=handbrake_down,facing=north": {
       "model": "the_oldest_house:block/leak/handbrake_down",
       "y": 0
@@ -2158,22 +2174,6 @@
     },
     "kind=camp_kept,facing=west": {
       "model": "the_oldest_house:block/leak/camp_kept",
-      "y": 270
-    },
-    "kind=side_cup,facing=north": {
-      "model": "the_oldest_house:block/leak/side_cup",
-      "y": 0
-    },
-    "kind=side_cup,facing=east": {
-      "model": "the_oldest_house:block/leak/side_cup",
-      "y": 90
-    },
-    "kind=side_cup,facing=south": {
-      "model": "the_oldest_house:block/leak/side_cup",
-      "y": 180
-    },
-    "kind=side_cup,facing=west": {
-      "model": "the_oldest_house:block/leak/side_cup",
       "y": 270
     }
   }
