@@ -69,8 +69,9 @@ part of a wall or a floor keeps the soft light of its neighbors, except on the f
 
 ## What is pointed at
 
-The outline of a piece is the shape it is drawn in, so a hand can reach between the legs of a table, and a body bumps against what is there. Chairs are sat on at the height
-they were.
+The outline of a piece is the shape it is drawn in, so a hand can reach between the legs of a table, and a body bumps against what is there. Two pieces let a body past
+something they show: the film lamp, whose wide head hangs at the height of a face, and the ceiling fan, whose glass hangs over a table that is crossed crouched in Feet Up.
+Chairs are sat on at the height they were.
 
 ## In worlds that stand already
 

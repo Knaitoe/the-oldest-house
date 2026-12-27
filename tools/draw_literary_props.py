@@ -799,48 +799,54 @@ def ledger():
 # ------------------------------------------------------------------------------------------------ the grasshopper jar
 @piece('jar', 0, 1, 2, 3)
 def jar():
-    """Glass is drawn as its edges and a glint, since the block's layer knows no half clear pixel. The middle stays free for the fireflies."""
+    """
+    Glass is drawn as its edges and a glint, since the block's layer knows no half clear pixel. Its fireflies drift between two and seven pixels up
+    (client/FireflyJar) and are mostly looked down at, so the grass and the two grasshoppers keep to the bottom and the lid is no wider than the neck.
+    """
     s = Sheet('block/literary_props/jar', 32); n = 84460; ink = {'e': '#8fae9f', 'E': '#b5cfc0', 'd': '#6f9082', 'w': '#dcebe0'}
-    # The glass is two boxes laid across one another: each has a pane to the front and back, and at its sides only what shows beyond the other.
+    # The glass is two boxes laid across one another: each has a pane to the front and back, and at its sides only what shows beyond the other. An upright edge is
+    # drawn on one side of a corner only, and the shoulder only where the light catches it.
     s.put('pane', art('\n'.join(('EEEEEE', '.w....', '.w....', '......', '......', '......', '......', '......', 'eeeeed')), ink))
-    s.put('corner', art('\n'.join(['E......e'] + ['e......d'] * 7 + ['d......d']), ink)); s.put('inner', art('\n'.join(['dddddd'] + ['......'] * 7 + ['dddddd']), {'d': '#5d7c6f'}))
-    s.put('shoulder', art('\n'.join(['.EEEEEE.'] + ['E......e'] * 6 + ['.eeeeee.']), ink)); s.put('neck', art('eEeeed', ink))
-    s.put('lid', over(flat(8, 1, '#7a7a58', n, 0), 'l.d.d.d.', {'l': '#a3a27c', 'd': '#5c5d42'})); s.put('lid_top', over(lit(flat(8, 8, '#77775a', n + 1, 2), 20, 12, -14, -20), """
+    s.put('corner', art('\n'.join(['E......e'] + ['e......d'] * 7 + ['d......d']), ink)); s.put('rims', art('\n'.join(['E......E'] + ['........'] * 7 + ['e......d']), ink)); s.put('inner', art('\n'.join(['dddddd'] + ['......'] * 7 + ['dddddd']), {'d': '#5d7c6f'}))
+    s.put('shoulder', art("""
+        .EE.....
+        E.......
+        E.......
         ........
         ........
-        ..k..k..
-        ........
-        ....k...
-        ..k.....
-        .....k..
-        ........""", {'k': '#25271c'})); s.put('lid_under', flat(8, 8, '#55563f', n + 2, 2))
+        .......e
+        .......e
+        .....ee.""", ink))
+    s.put('lid', over(flat(6, 2, '#7a7a58', n, 0), """
+        llllll
+        l.d.d.""", {'l': '#a3a27c', 'd': '#5c5d42'})); s.put('lid_top', over(lit(flat(6, 6, '#77775a', n + 1, 2), 20, 12, -14, -20), """
+        ......
+        ..k...
+        ....k.
+        .k....
+        ...k..
+        ......""", {'k': '#25271c'})); s.put('lid_under', flat(6, 6, '#55563f', n + 2, 2))
     litter = speck(flat(8, 8, '#6d7a41', n + 3, 4), n + 4, ['#8b8a4b', '#54632f'], .3)  # From glass to glass, the corners cut like the jar's.
     for at in ((0, 0), (7, 0), (0, 7), (7, 7)):
         litter.putpixel(at, (0, 0, 0, 0))
     s.put('litter', litter)
     s.put('blades', art("""
-        ........
-        ........
-        .g....g.
         .g....g.
         .g.g..g.
-        gg.g.g.g
         gg.ggg.g""", {'g': '#4d5f35'}))
     hopper = {'a': '#8f9c4a', 'B': '#dfe67e', 'b': '#b7ca50', 'h': '#90a83a', 'l': '#75852f'}
     s.put('climbs', art("""
-        a...h.
-        .a.hhl
-        .Bbbbl
-        ..l.l.""", hopper)); s.put('sits', art("""
-        .h...a
-        lhh.a.
-        lbbbB.
-        .l.l..""", hopper))
-    glass = [part(s, (5, 0, 4), (11, 9, 12), 'corner', only=('north', 'south', 'east', 'west'), north='pane', south='pane'), part(s, (4, 0, 5), (12, 9, 11), 'corner', only=('north', 'south', 'east', 'west'), east='pane', west='pane'),
+        a..h.
+        Bbbhl
+        .l.l.""", hopper)); s.put('sits', art("""
+        .h..a
+        lhbbB
+        .l.l.""", hopper))
+    glass = [part(s, (5, 0, 4), (11, 9, 12), 'corner', only=('north', 'south', 'east', 'west'), north='pane', south='pane'), part(s, (4, 0, 5), (12, 9, 11), 'rims', only=('north', 'south', 'east', 'west'), east='pane', west='pane'),
              *[part(s, (5, 0, z), (11, 9, z), None, **{face: 'inner'}) for z, face in ((4, 'south'), (12, 'north'))], *[part(s, (x, 0, 5), (x, 9, 11), None, **{face: 'inner'}) for x, face in ((4, 'east'), (12, 'west'))]]
-    e = glass + round_(s, 4, 4, 12, 12, 10, 11, 'lid', 'lid_top', 'lid_under') + [
-        part(s, (4, 1, 4), (12, 1, 12), None, up='litter'), part(s, (4, 9, 4), (12, 9, 12), 'shoulder'), part(s, (5, 9, 5), (11, 10, 11), 'neck', up=None, down=None),
-        part(s, (4, 1, 8), (12, 8, 8), None, north='blades', south='blades', spin=turned('y', 45, 8, 0, 8)), part(s, (5, 3, 4.5), (11, 7, 4.5), None, north='climbs', south='climbs'), part(s, (5, 1, 10.5), (11, 5, 10.5), None, north='sits', south='sits')]
+    e = glass + round_(s, 5, 5, 11, 11, 9, 11, 'lid', 'lid_top', 'lid_under') + [
+        part(s, (4, 1, 4), (12, 1, 12), None, up='litter'), part(s, (4, 9, 4), (12, 9, 12), 'shoulder'),
+        part(s, (4, 1, 8), (12, 4, 8), None, north='blades', south='blades', spin=turned('y', 45, 8, 0, 8)), part(s, (5, 1, 5.5), (10, 4, 5.5), None, north='climbs', south='climbs'), part(s, (6, 1, 10.5), (11, 4, 10.5), None, north='sits', south='sits')]
     return s, {stage: e for stage in range(4)}
 
 

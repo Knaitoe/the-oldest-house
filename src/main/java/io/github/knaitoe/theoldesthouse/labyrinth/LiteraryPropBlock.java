@@ -78,7 +78,7 @@ public final class LiteraryPropBlock extends BaseEntityBlock {
                 new double[]{3,5,6,13,7,10});};}
     /** Boxes of a piece as it looks NORTH, turned the way it faces. */
     private static VoxelShape of(Direction f,double[]... boxes){var out=Shapes.empty();for(var b:boxes)out=Shapes.or(out,MarshBlock.turned(f,b[0],b[1],b[2],b[3],b[4],b[5]));return out.optimize();}
-    /** The film lamp's head is wide and hangs at the height of a face: a body meets its stand. */
-    @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){return s.getValue(KIND)==Kind.LIGHT_STAND?STAND:super.getCollisionShape(s,l,p,c);}
-    private static final VoxelShape STAND=Block.box(5,0,5,11,23,11);
+    /** The film lamp's head is wide and hangs at the height of a face, and the fan's glass hangs into the way of whoever crosses the table under it crouched (Feet Up): a body meets the stand and the housing. */
+    @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){return switch(s.getValue(KIND)){case LIGHT_STAND->STAND;case FAN->HOUSING;default->super.getCollisionShape(s,l,p,c);};}
+    private static final VoxelShape STAND=Block.box(5,0,5,11,23,11),HOUSING=Shapes.or(Block.box(5,9.52,5,11,13.52,11),Block.box(6,13.52,6,10,16,10));
 }
