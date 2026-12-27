@@ -177,6 +177,7 @@ public final class ScenePolish {
         }
         else if (!DARK_BY_DESIGN.contains(place)) {
             SceneDressing.apply(level, base, place);
+            if (!lit(place)) return;
             var lit = new Lighting(level, base, place);
             BuildBlocks.until(level, lit::read);
             BuildBlocks.after(level, () -> light(lit, darkAllowed(place)));
@@ -658,11 +659,14 @@ public final class ScenePolish {
         final int sx, sy, sz;
         final int[] light;
         final boolean[] opaque;
-        final List<BlockPos> floor = new ArrayList<>();
+        final List<BlockPos> floor = new ArrayList<>(), lamps = new ArrayList<>();
         final ArrayDeque<int[]> queue = new ArrayDeque<>();
         final BlockPos base;
-        /** How many things stand about in the room, and which of its layers is to be read next. */
-        int detail, next;
+        /** How many things stand about in the room, which of its layers is to be read next, and how many lamps it had before this pass. */
+        int detail, next, found;
+        /** The folds of a maze; none elsewhere. */
+        final MazeLayout folds;
+        private java.util.Set<BlockPos> walked;
 
         Lighting(ServerLevel level, BlockPos base, LabyrinthPlace place) {
             this.level = level;
@@ -674,6 +678,7 @@ public final class ScenePolish {
             sz = r.maxZ() - r.minZ() + 1;
             light = new int[sx * sy * sz];
             opaque = new boolean[sx * sy * sz];
+            folds = LabyrinthMaze.isMaze(place) ? LabyrinthMaze.layout(level.getServer(), place) : null;
         }
 
         /** The room as it stands now, all of it at once. */
@@ -698,6 +703,7 @@ public final class ScenePolish {
                 if (emitted > 0) {
                     light[i] = emitted;
                     queue.add(new int[]{x, y, z});
+                    if (emitted >= 10) lamps.add(at.immutable());
                 }
                 if (y + 2 < sy && state.isFaceSturdy(level, at, Direction.UP)) {
                     BlockPos up = at.above();
@@ -718,9 +724,13 @@ public final class ScenePolish {
             return true;
         }
 
-        int at(BlockPos cell) {
+        int index(BlockPos cell) {
             int x = cell.getX() - base.getX() - r.minX(), y = cell.getY() - base.getY() - r.minY(), z = cell.getZ() - base.getZ() - r.minZ();
-            return light[(x * sy + y) * sz + z];
+            return (x * sy + y) * sz + z;
+        }
+
+        int at(BlockPos cell) {
+            return light[index(cell)];
         }
 
         void add(BlockPos lamp, int value) {
@@ -728,14 +738,123 @@ public final class ScenePolish {
             if (x < 0 || y < 0 || z < 0 || x >= sx || y >= sy || z >= sz) return;
             light[(x * sy + y) * sz + z] = value;
             queue.add(new int[]{x, y, z});
+            lamps.add(lamp);
             spread(queue, light, opaque, sx, sy, sz);
         }
 
+        /**
+         * Of the spots a lamp can hang over, the dark one farthest from every lamp there is, among those with a good deal of dark floor
+         * round them (three fifths of the most there is round any), and in the middle of a passage rather than along its wall; of two
+         * alike, the one farther from the lamps this pass has hung. So they stand apart over the whole of a place, and not in its corners
+         * or all to one side.
+         */
+        BlockPos farthest(java.util.Collection<BlockPos> hooks) {
+            var levels = new java.util.HashMap<Integer, int[]>();
+            for (BlockPos cell : darkFloor()) {
+                int x = cell.getX() - base.getX() - r.minX(), z = cell.getZ() - base.getZ() - r.minZ();
+                levels.computeIfAbsent(cell.getY(), y -> new int[(sx + 1) * (sz + 1)])[(x + 1) * (sz + 1) + z + 1] = 1;
+            }
+            for (int[] sum : levels.values()) for (int x = 1; x <= sx; x++) for (int z = 1; z <= sz; z++)
+                sum[x * (sz + 1) + z] += sum[(x - 1) * (sz + 1) + z] + sum[x * (sz + 1) + z - 1] - sum[(x - 1) * (sz + 1) + z - 1];
+            int most = 0;
+            for (BlockPos cell : hooks) if (at(cell) <= 3) most = Math.max(most, round(levels, cell, 7));
+            BlockPos best = null;
+            int farthest = Integer.MIN_VALUE, apart = 0;
+            for (BlockPos cell : hooks) {
+                if (at(cell) > 3 || 5 * round(levels, cell, 7) < 3 * most) continue;
+                int far = 64, own = 64;
+                for (int i = 0; i < lamps.size(); i++) {
+                    BlockPos lamp = lamps.get(i);
+                    int way = Math.abs(lamp.getX() - cell.getX()) + Math.abs(lamp.getZ() - cell.getZ()) + 2 * Math.abs(lamp.getY() - cell.getY());
+                    far = Math.min(far, way);
+                    if (i >= found) own = Math.min(own, way);
+                }
+                far += round(levels, cell, 1) - 2 * aside(cell);
+                if (far > farthest || far == farthest && own > apart) {
+                    farthest = far;
+                    apart = own;
+                    best = cell;
+                }
+            }
+            return best;
+        }
+
+        /** How far off the middle of a passage a spot lies. Where one wall is more than four blocks away it is a room, and one spot as good as another. */
+        private int aside(BlockPos cell) {
+            int off = 0;
+            for (Direction to : new Direction[]{Direction.EAST, Direction.SOUTH}) {
+                int one = steps(cell, to), other = steps(cell, to.getOpposite());
+                if (one <= 4 && other <= 4) off += Math.abs(one - other);
+            }
+            return off;
+        }
+
+        /** How many steps of floor there are from a spot to one side of it, up to five. */
+        private int steps(BlockPos cell, Direction to) {
+            if (walked == null) walked = new java.util.HashSet<>(floor);
+            int n = 0;
+            while (n < 5 && walked.contains(cell.relative(to, n + 1))) n++;
+            return n;
+        }
+
+        /** In a maze, the same spot in the other side of a fold. */
+        BlockPos twin(BlockPos cell) {
+            BlockPos other = folds == null ? null : folds.twin(cell.subtract(base));
+            return other == null ? null : base.offset(other);
+        }
+
+        /**
+         * Whether the light of a larger room is spread over the whole of it: no third of its floor, from west to east or from the far end to
+         * the near one, much darker than all of it together, and neither end much darker than the other.
+         */
+        boolean even() {
+            if (floor.size() < 200) return true;
+            double whole = dark();
+            for (boolean across : new boolean[]{true, false}) {
+                int least = Integer.MAX_VALUE, most = Integer.MIN_VALUE;
+                for (BlockPos cell : floor) {
+                    int n = across ? cell.getX() : cell.getZ();
+                    least = Math.min(least, n);
+                    most = Math.max(most, n);
+                }
+                if (most - least < 17) continue;
+                double[] cells = new double[3], black = new double[3];
+                for (BlockPos cell : floor) {
+                    int third = ((across ? cell.getX() : cell.getZ()) - least) * 3 / (most - least + 1);
+                    cells[third]++;
+                    if (at(cell) <= 3) black[third]++;
+                }
+                for (int i = 0; i < 3; i++) if (cells[i] >= 40 && black[i] / cells[i] > whole + .35) return false;
+                if (cells[0] >= 40 && cells[2] >= 40 && Math.abs(black[0] / cells[0] - black[2] / cells[2]) > .5) return false;
+            }
+            return true;
+        }
+
+        /** How much dark floor lies within so many blocks of a spot, on its own level. */
+        private int round(java.util.Map<Integer, int[]> levels, BlockPos cell, int reach) {
+            int x = cell.getX() - base.getX() - r.minX(), z = cell.getZ() - base.getZ() - r.minZ(), w = sz + 1;
+            int x0 = Math.max(0, x - reach), z0 = Math.max(0, z - reach), x1 = Math.min(sx, x + reach + 1), z1 = Math.min(sz, z + reach + 1);
+            int[] sum = levels.get(cell.getY());
+            return sum[x1 * w + z1] - sum[x0 * w + z1] - sum[x1 * w + z0] + sum[x0 * w + z0];
+        }
+
+        /** What light a lamp at any spot would leave at this one: fifteen, less the way between them through whatever lets light by. */
+        int[] toward(BlockPos cell) {
+            int[] left = new int[light.length], c = {cell.getX() - base.getX() - r.minX(), cell.getY() - base.getY() - r.minY(), cell.getZ() - base.getZ() - r.minZ()};
+            left[(c[0] * sy + c[1]) * sz + c[2]] = 15;
+            queue.add(c);
+            spread(queue, left, opaque, sx, sy, sz);
+            return left;
+        }
+
         double dark() {
-            if (floor.isEmpty()) return 0;
-            int dark = 0;
-            for (BlockPos cell : floor) if (at(cell) <= 3) dark++;
-            return dark / (double) floor.size();
+            return floor.isEmpty() ? 0 : darkFloor().size() / (double) floor.size();
+        }
+
+        List<BlockPos> darkFloor() {
+            var dark = new ArrayList<BlockPos>();
+            for (BlockPos cell : floor) if (at(cell) <= 3) dark.add(cell);
+            return dark;
         }
     }
 
@@ -783,7 +902,17 @@ public final class ScenePolish {
         return Lighting.of(level, base, place).floor;
     }
 
-    /** The share of a scene's walkable floor left in darkness (block light three or less). */
+    /** Whether this pass hangs lamps in a room that is too dark: not in a hall that goes round, whose own lamps come and go with whoever walks it. */
+    public static boolean lit(LabyrinthPlace place) {
+        return applies(place) && !NovelRooms.outside(place) && !DARK_BY_DESIGN.contains(place) && !LabyrinthLoops.isLoop(place);
+    }
+
+    /** What of that floor lies in darkness (block light three or less). */
+    public static List<BlockPos> darkFloor(ServerLevel level, BlockPos base, LabyrinthPlace place) {
+        return Lighting.of(level, base, place).darkFloor();
+    }
+
+    /** The share of a scene's walkable floor left in darkness. */
     public static double darkFraction(ServerLevel level, BlockPos base, LabyrinthPlace place) {
         return Lighting.of(level, base, place).dark();
     }
@@ -801,12 +930,13 @@ public final class ScenePolish {
         ServerLevel level = map.level;
         BlockPos base = map.base;
         LabyrinthPlace place = map.place;
-        List<BlockPos> floor = map.floor;
-        int lamps = 0;
-        double darkness = map.dark();
-        for (BlockPos cell : floor) {
-            if (darkness <= darkAllowed || lamps >= 60) break;
-            if (map.at(cell) > 3) continue;
+        var dark = new java.util.HashSet<>(map.darkFloor());
+        var doors = place.doors().stream().map(door -> step(base, door)).filter(dark::contains).toList();
+        if (doors.isEmpty() && map.dark() <= darkAllowed && map.even()) return;
+        map.found = map.lamps.size();
+        // Every spot of the dark floor a lamp can hang over, and how high its ceiling is.
+        var hooks = new java.util.LinkedHashMap<BlockPos, Integer>();
+        for (BlockPos cell : map.darkFloor()) {
             int rx = cell.getX() - base.getX(), ry = cell.getY() - base.getY(), rz = cell.getZ() - base.getZ();
             if (reserved(place, rx, ry, rz)) continue;
             // The ceiling directly above, low enough to hang from.
@@ -818,16 +948,53 @@ public final class ScenePolish {
                 break;
             }
             if (ceiling < 3) continue;
-            int lampAt = Math.min(3, ceiling - 1);
             boolean clear = true;
             for (int h = 2; h < ceiling && clear; h++) clear = level.getBlockState(cell.above(h)).isAir() && !reserved(place, rx, ry + h, rz);
-            if (!clear) continue;
-            for (int h = lampAt + 1; h < ceiling; h++) level.setBlock(cell.above(h), Blocks.CHAIN.defaultBlockState(), FLAGS);
-            level.setBlock(cell.above(lampAt), Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), FLAGS);
-            lamps++;
-            map.add(cell.above(lampAt), 15);
-            darkness = map.dark();
+            if (clear) hooks.put(cell, ceiling);
         }
+        // In a maze's fold only where its other side can have one too.
+        hooks.keySet().removeIf(cell -> map.twin(cell) != null && !hooks.containsKey(map.twin(cell)));
+        // 0.4.841: a lamp first for every door that stands in the dark, so near that the door can be seen by it, however bright the rest may
+        // be: whoever comes in must see where they are, and that there is a way on.
+        for (BlockPos step : doors) {
+            if (map.at(step) > 3) continue;
+            int[] left = map.toward(step);
+            var near = new ArrayList<BlockPos>();
+            for (int least = 6; least > 3 && near.isEmpty(); least--)
+                for (var hook : hooks.entrySet()) if (left[map.index(hook.getKey().above(lampAt(hook.getValue())))] >= least) near.add(hook.getKey());
+            BlockPos cell = map.farthest(near);
+            if (cell != null) hang(map, cell, hooks);
+        }
+        // Then one after another, each where the dark is widest, until enough of the floor is lit and no side of it left behind. It had been
+        // gone over from west to east until enough of the whole was lit, and so the east of the mazes and the landings had stayed black.
+        for (int lamps = 0; lamps < 60 && (map.dark() > darkAllowed || !map.even()); lamps++) {
+            BlockPos cell = map.farthest(hooks.keySet());
+            if (cell == null) break;
+            hang(map, cell, hooks);
+        }
+    }
+
+    /** The floor one step into the room from a door. */
+    public static BlockPos step(BlockPos base, LabyrinthPlace.DoorSpec door) {
+        return base.offset(door.rel()).relative(door.name().equals("entry") ? Direction.NORTH : door.facing());
+    }
+
+    private static int lampAt(int ceiling) {
+        return Math.min(3, ceiling - 1);
+    }
+
+    /** A lamp over a spot of the floor; in a maze's fold one over the same spot of its other side as well. */
+    private static void hang(Lighting map, BlockPos cell, java.util.Map<BlockPos, Integer> hooks) {
+        hang(map, cell, hooks.remove(cell));
+        BlockPos twin = map.twin(cell);
+        if (twin != null) hang(map, twin, hooks.remove(twin));
+    }
+
+    private static void hang(Lighting map, BlockPos cell, int ceiling) {
+        int lampAt = lampAt(ceiling);
+        for (int h = lampAt + 1; h < ceiling; h++) map.level.setBlock(cell.above(h), Blocks.CHAIN.defaultBlockState(), FLAGS);
+        map.level.setBlock(cell.above(lampAt), Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), FLAGS);
+        map.add(cell.above(lampAt), 15);
     }
 
     private static void spread(ArrayDeque<int[]> queue, int[] light, boolean[] opaque, int sx, int sy, int sz) {

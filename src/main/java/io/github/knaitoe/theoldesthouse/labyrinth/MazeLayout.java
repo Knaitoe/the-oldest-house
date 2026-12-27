@@ -185,6 +185,20 @@ public final class MazeLayout {
         }
         return false;
     }
+    /**
+     * The same spot in the other side of a fold, for a spot anywhere in its bends; none for the rest of the maze. Whoever crosses a fold's
+     * middle is moved from one side to the other in mid step, so what hangs in the one has to hang in the other.
+     */
+    public @javax.annotation.Nullable BlockPos twin(BlockPos spot) {
+        for (int i = 0; i < sleeves.size(); i++) {
+            Vec3 at = sleeves.get(i).local(Vec3.atBottomCenterOf(spot));
+            boolean middle = Math.abs(at.x) <= 1.1 && Math.abs(at.z) <= 5.1, near = at.x >= -7.1 && at.x <= 1.1 && at.z >= 2.9 && at.z <= 5.1,
+                    far = at.x >= -1.1 && at.x <= 7.1 && at.z <= -2.9 && at.z >= -5.1;
+            if (middle || near || far)
+                return sleeves.get(sleeves.size() - 1 - i).block(new BlockPos((int) Math.round(at.x), spot.getY(), (int) Math.round(at.z)));
+        }
+        return null;
+    }
     private void connect(BlockPos from, BlockPos to, int halfWidth, int north) {
         Map<BlockPos, BlockPos> previous = new LinkedHashMap<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();

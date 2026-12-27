@@ -85,8 +85,13 @@ public final class LabyrinthHalls {
             }
         for(int z=-5;z>box.minZ()+3;z-=10) if(floor.contains(new BlockPos(0,0,z)))
             LabyrinthBuilder.hangLantern(level,base.offset(0,height,z),false);
+        // 0.4.841: and one by the far door of the straight hall and of the bent one, which had stood in the dark.
+        if(place==LabyrinthPlace.STRAIGHT_HALL) LabyrinthBuilder.hangLantern(level,base.offset(0,height,-31),false);
         // No masonry monuments announce the first ordinary corridor.
-        if(place==LabyrinthPlace.BENT_HALL) LabyrinthBuilder.hangLantern(level,base.offset(-12,3,-19),false);
+        if(place==LabyrinthPlace.BENT_HALL) {
+            LabyrinthBuilder.hangLantern(level,base.offset(-12,3,-19),false);
+            LabyrinthBuilder.hangLantern(level,base.offset(-15,3,-28),false);
+        }
         if(place==LabyrinthPlace.CROSS_HALL) {
             LabyrinthBuilder.hangLantern(level,base.offset(-9,3,-15),false);
             LabyrinthBuilder.hangLantern(level,base.offset(9,3,-15),false);

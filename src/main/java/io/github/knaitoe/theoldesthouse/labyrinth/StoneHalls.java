@@ -94,7 +94,8 @@ public final class StoneHalls {
         }
         // Benches in the bays along the west wall, as in a cloister.
         for (int z : new int[]{-13, -25, -37}) set(level, base.offset(-3, 0, z), stair(Direction.WEST, false));
-        for (int z : new int[]{-7, -19, -31, -38}) LabyrinthBuilder.hangLantern(level, base.offset(0, 5, z), false);
+        // A lamp in the bay by the door and one over each bench (0.4.841: the first had hung seven blocks in, and left the door in the dark).
+        for (int z : new int[]{-2, -13, -25, -37}) LabyrinthBuilder.hangLantern(level, base.offset(0, 5, z), false);
     }
 
     private static void crossing(ServerLevel level, BlockPos base) {
@@ -118,8 +119,10 @@ public final class StoneHalls {
             for (int z = cz - 2; z <= cz + 2; z++)
                 if (Math.abs(x) == 2 || Math.abs(z - cz) == 2) set(level, base.offset(x, 0, z), Blocks.STONE_BRICK_WALL.defaultBlockState());
         set(level, base.offset(0, 0, cz), Blocks.CAULDRON.defaultBlockState());
-        for (BlockPos lamp : new BlockPos[]{new BlockPos(0, 6, -4), new BlockPos(0, 6, -22), new BlockPos(-9, 6, cz), new BlockPos(9, 6, cz)})
-            LabyrinthBuilder.hangLantern(level, base.offset(lamp), false);
+        // One lamp on each side and one in each corner. The corners had been left to the lighting pass, which hung a lamp in two of the four.
+        for (int x : new int[]{-9, 0, 9})
+            for (int z : new int[]{-4, cz, -22})
+                if (x != 0 || z != cz) LabyrinthBuilder.hangLantern(level, base.offset(x, 6, z), false);
     }
 
     /** The floor level of the stair at a given depth into the room. */
