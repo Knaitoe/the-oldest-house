@@ -134,6 +134,66 @@
     "facing=east,kind=rake_foot": {
       "model": "the_oldest_house:block/hall_rake_foot",
       "y": 180
+    },
+    "facing=south,kind=board_step": {
+      "model": "the_oldest_house:block/hall_board_step"
+    },
+    "facing=west,kind=board_step": {
+      "model": "the_oldest_house:block/hall_board_step",
+      "y": 90
+    },
+    "facing=north,kind=board_step": {
+      "model": "the_oldest_house:block/hall_board_step",
+      "y": 180
+    },
+    "facing=east,kind=board_step": {
+      "model": "the_oldest_house:block/hall_board_step",
+      "y": 270
+    },
+    "facing=south,kind=worn_step": {
+      "model": "the_oldest_house:block/hall_worn_step"
+    },
+    "facing=west,kind=worn_step": {
+      "model": "the_oldest_house:block/hall_worn_step",
+      "y": 90
+    },
+    "facing=north,kind=worn_step": {
+      "model": "the_oldest_house:block/hall_worn_step",
+      "y": 180
+    },
+    "facing=east,kind=worn_step": {
+      "model": "the_oldest_house:block/hall_worn_step",
+      "y": 270
+    },
+    "facing=south,kind=board_rake_step": {
+      "model": "the_oldest_house:block/hall_board_rake_step",
+      "y": 270
+    },
+    "facing=west,kind=board_rake_step": {
+      "model": "the_oldest_house:block/hall_board_rake_step"
+    },
+    "facing=north,kind=board_rake_step": {
+      "model": "the_oldest_house:block/hall_board_rake_step",
+      "y": 90
+    },
+    "facing=east,kind=board_rake_step": {
+      "model": "the_oldest_house:block/hall_board_rake_step",
+      "y": 180
+    },
+    "facing=south,kind=board_rake_foot": {
+      "model": "the_oldest_house:block/hall_board_rake_foot",
+      "y": 270
+    },
+    "facing=west,kind=board_rake_foot": {
+      "model": "the_oldest_house:block/hall_board_rake_foot"
+    },
+    "facing=north,kind=board_rake_foot": {
+      "model": "the_oldest_house:block/hall_board_rake_foot",
+      "y": 90
+    },
+    "facing=east,kind=board_rake_foot": {
+      "model": "the_oldest_house:block/hall_board_rake_foot",
+      "y": 180
     }
   }
 }

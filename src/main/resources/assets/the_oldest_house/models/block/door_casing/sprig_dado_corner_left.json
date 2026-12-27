@@ -1,0 +1,116 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "head": "the_oldest_house:block/ordinary_hall/casing_head",
+    "w": "the_oldest_house:block/ordinary_hall/bedroom_dado",
+    "particle": "the_oldest_house:block/ordinary_hall/bedroom_dado"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#w",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#w",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#w",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#w",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#w",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        3,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#w",
+          "uv": [
+            0,
+            0,
+            16,
+            13
+          ],
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        3,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#w",
+          "uv": [
+            0,
+            13,
+            13,
+            16
+          ],
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        3,
+        3,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#head",
+          "uv": [
+            13,
+            0,
+            16,
+            3
+          ],
+          "cullface": "north"
+        }
+      }
+    }
+  ]
+}

@@ -4115,5 +4115,10 @@
   "piece.the_oldest_house.usher_tree.thin": "Dead tree, upper trunk",
   "piece.the_oldest_house.usher_tree.top": "Dead tree, broken top",
   "piece.the_oldest_house.usher_tree.stump": "Stump",
-  "block.the_oldest_house.kept_casing_frosted": "Frosted Casing"
+  "block.the_oldest_house.kept_casing_frosted": "Frosted Casing",
+  "block.the_oldest_house.hall_daylight": "Daylight",
+  "block.the_oldest_house.door_casing": "Door Casing",
+  "block.the_oldest_house.trace_boards_dusty": "Dusty Boards",
+  "block.the_oldest_house.trace_flags_gritty": "Gritty Flags",
+  "block.the_oldest_house.hall_stair_worn": "Worn Tread"
 }

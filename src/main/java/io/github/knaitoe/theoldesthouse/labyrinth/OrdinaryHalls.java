@@ -247,22 +247,24 @@ public final class OrdinaryHalls {
     public static final int[] BEDROOM_DOORS={-4,-8,-12,-16,-20,-24,-28,-32,-36};
     public static final int[] BEDROOM_LAMPS={-6,-14,-22,-30,-38};
     private static void buildBedroom(ServerLevel l,BlockPos b){
-        var wall=mat("bedroom_wall");var dado=mat("bedroom_dado");var floor=mat("bedroom_floor");var runner=mat("bedroom_runner");var ceiling=mat("bedroom_ceiling");var trim=mat("bedroom_trim");
+        var wall=mat("bedroom_wall");var dado=mat("bedroom_dado");var floor=mat("bedroom_floor");var runner=mat("bedroom_runner");var ceiling=mat("bedroom_ceiling");
         box(l,b,-3,-1,BEDROOM_FAR,3,4,0,wall);
         box(l,b,-1,0,BEDROOM_FAR+1,1,3,-1,Blocks.AIR.defaultBlockState());
         box(l,b,-1,-1,BEDROOM_FAR+1,1,-1,-1,floor);box(l,b,0,-1,BEDROOM_FAR+1,0,-1,-1,runner);
         box(l,b,-1,4,BEDROOM_FAR+1,1,4,-1,ceiling);
         box(l,b,-2,0,BEDROOM_FAR+1,-2,0,0,dado);box(l,b,2,0,BEDROOM_FAR+1,2,0,0,dado);box(l,b,-1,0,BEDROOM_FAR,1,0,BEDROOM_FAR,dado);
-        // Every door the same: a painted frame, and a door painted on inside it. The two that open are set in later, in the same frames.
+        // Every door the same: a casing let into the wall's own paper, and a door painted on inside it. The two that open are set in later, in the
+        // same casings. (0.4.841: each had stood in a frame of whole pale blocks.)
         for(int side:new int[]{-2,2})for(int z:BEDROOM_DOORS){var facing=side<0?Direction.EAST:Direction.WEST;
-            for(int y=0;y<=2;y++){set(l,b,side,y,z-1,trim);set(l,b,side,y,z+1,trim);}set(l,b,side,2,z,trim);
+            cased(l,b,new BlockPos(side,0,z),facing);
             set(l,b,side,0,z,HallFaceBlock.of(HallFaceBlock.Kind.PAINTED_DOOR,facing));set(l,b,side,1,z,HallFaceBlock.of(HallFaceBlock.Kind.PAINTED_DOOR_TOP,facing));}
-        for(int y=0;y<=2;y++){set(l,b,-1,y,BEDROOM_FAR,trim);set(l,b,1,y,BEDROOM_FAR,trim);}set(l,b,0,2,BEDROOM_FAR,trim);
+        cased(l,b,new BlockPos(0,0,BEDROOM_FAR),Direction.SOUTH);
         set(l,b,0,0,BEDROOM_FAR,HallFaceBlock.of(HallFaceBlock.Kind.PAINTED_DOOR,Direction.SOUTH));set(l,b,0,1,BEDROOM_FAR,HallFaceBlock.of(HallFaceBlock.Kind.PAINTED_DOOR_TOP,Direction.SOUTH));
         for(int z:BEDROOM_LAMPS)set(l,b,0,3,z,TrialBlock.of(TrialBlock.Kind.STILL_LAMP,1));
         LabyrinthBuilder.entrance(l,b,wall,floor,ceiling);
         for(int x:new int[]{-1,1})set(l,b,x,0,0,dado);
     }
+    private static void cased(ServerLevel l,BlockPos b,BlockPos door,Direction facing){DoorCasingBlock.round((at,s)->set(l,b,at.getX(),at.getY(),at.getZ(),s),door,facing,DoorCasingBlock.Wall.SPRIG_DADO,DoorCasingBlock.Wall.SPRIG);}
 
     // ------------------------------------------------------------------
     // The atrium

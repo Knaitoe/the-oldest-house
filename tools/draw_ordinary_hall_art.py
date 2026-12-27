@@ -27,8 +27,10 @@ Writes the models and block states, and the blocks' names. --check verifies ever
 from pathlib import Path
 import argparse
 import json
+import draw_hall_art
 import flicker
 import looks
+import math
 import random
 from PIL import Image
 
@@ -473,6 +475,8 @@ MATERIALS = [
     ('stacks_wall', 'Dark Panelling'),
     ('stacks_floor', 'Worn Boards'),
     ('stacks_ceiling', 'Beamed Ceiling'),
+    ('daylight', 'Daylight'),
+    ('stair_worn', 'Worn Tread'),
 ]
 
 
@@ -567,6 +571,49 @@ def trim(seed, look=0):
             im.putpixel((x, y), shade(PAINT, k))
     at, rows = {1: ((11, 4), ('.f', 'wf', 'ww', '.w', '.f')), 2: ((2, 8), ('.w', 'ww', 'wf')), 3: ((6, 5), ('f..', 'ww.', '.wf'))}.get(look, ((0, 0), ()))
     return marked(im, at, rows, {'w': (shade(DOOR, -10), .8), 'f': (shade(DOOR, -10), .35)})
+
+
+def casing(seed, piece):
+    """0.4.841: the painted boards round a door, three pixels wide: a quirk against the wall, the flat of the board, and its edge in shade toward the door. In the
+    jambs' picture the board at the left stands right of a door, and the one at the right stands left of it. The head lies along the foot of its own picture, with
+    the two corners at the top of it, where the lines of jamb and head turn into each other. The lining is what shows in the opening, a bead near either edge."""
+    rnd = random.Random(seed)
+    im = Image.new('RGBA', (16, 16))
+    for y in range(16):
+        for x in range(16):
+            across = x if x < 3 else 15 - x if x > 12 else 1
+            if piece == 'jamb':
+                k = (-9, 15, -46)[across]
+            elif piece == 'head':
+                k = (-9, 15, -46)[15 - y] if y > 12 else (-9, 15, -46)[max(2 - y, across)] if y < 3 and (x < 3 or x > 12) else 15
+            else:
+                k = -20 if x in (2, 13) else 1 if x in (3, 12) else -6
+            im.putpixel((x, y), shade(PAINT, k + rnd.randint(-2, 2)))
+    return im
+
+
+def stair_worn():
+    """0.4.841: the hall's own boards (tools/draw_hall_art.py), gone pale in the middle of a tread, where feet come down on it. It fades out before either end of
+    the boards: the floor's worn strip runs on from block to block, and laid across a stair it had left a pale oblong on every step."""
+    im = draw_hall_art.floor(2195)
+    for y in range(16):
+        for x in range(16):
+            t = max(0, 1 - ((x - 7.5) / 8) ** 2) * max(0, 1 - ((y - 7.5) / 7.5) ** 2)
+            im.putpixel((x, y), mix(im.getpixel((x, y)), '#a39377', .5 * t))
+    return im
+
+
+def daylight(seed):
+    """0.4.841: the day behind frosted glass. There is nothing to be made out in it, only pale light, a little warmer here and a little cooler there."""
+    rnd = random.Random(seed)
+    im = Image.new('RGBA', (16, 16))
+    warm = [[rnd.uniform(-1, 1) for _ in range(2)] for _ in range(2)]
+    for y in range(16):
+        for x in range(16):
+            u, v = (1 - math.cos(math.pi * x / 8)) / 2, (1 - math.cos(math.pi * y / 8)) / 2
+            t = (warm[0][0] * (1 - u) + warm[0][1] * u) * (1 - v) + (warm[1][0] * (1 - u) + warm[1][1] * u) * v
+            im.putpixel((x, y), (round(244 + t), 242, round(233 - 2 * t), 255))
+    return im
 
 
 def bedroom_door(seed, upper):
@@ -810,6 +857,8 @@ def textures():
         **{f'{k}_{v + 1}': books(seed) for k, more in SHELVES.items() for v, seed in enumerate(more)},
         'overalls_bib': overalls_bib(3935), 'overalls_back': overalls_back(3936), 'overalls_front': overalls_front(3937),
         'overalls_seat': overalls_seat(3938),
+        'casing_jamb': casing(3940, 'jamb'), 'casing_head': casing(3941, 'head'), 'casing_lining': casing(3942, 'lining'), 'daylight': daylight(3943),
+        'stair_worn': stair_worn(),
     }
 
 
@@ -926,6 +975,25 @@ def step_model():
         'up': {'texture': '#s'}, 'down': {'texture': '#s'}, 'north': side, 'south': side, 'east': side, 'west': side}}]}
 
 
+def boards(worn):
+    """0.4.841: the pictures of a half tread laid with the hall's boards (tools/draw_hall_art.py draws them for its floors), as laid or worn."""
+    hall = NS + 'block/hall/'
+    return {'b': P + 'stair_worn' if worn else hall + 'floor', 'e': hall + 'floor_edge', 'u': hall + 'floor_under'}
+
+
+def board_step():
+    """A half tread of the hall's boards. The stair climbs to the north and its boards run across it; at its front and its ends are the boards' ends, their shadow,
+    and the beam under them, the upper half of what a whole block of the floor shows there, so that whole and half treads look alike."""
+    side = {'texture': '#e', 'uv': [0, 0, 16, 8]}
+    return {'from': [0, 0, 0], 'to': [16, 8, 16], 'faces': {'up': {'texture': '#b', 'rotation': 90}, 'down': {'texture': '#u', 'rotation': 90},
+                                                          **{f: dict(side) for f in ('north', 'south', 'east', 'west')}}}
+
+
+def board_step_model(worn):
+    t = boards(worn)
+    return {'textures': {**t, 'particle': t['b']}, 'elements': [board_step()]}
+
+
 def piece(a, b, u, v, along='x', hidden=()):
     """0.4.840: a box each of whose sides shows a piece of the picture as large as the side itself, beginning at (u, v). On a box that runs along z the piece is
     turned on its top and underside, so that a rail's stripes run along the rail; the sides named in `hidden` lie against something and are left out."""
@@ -957,15 +1025,17 @@ def balustrade_model(corner):
     return {'textures': {'t': t, 'particle': t}, 'elements': els}
 
 
-def rake_model(step, foot):
+def rake_model(step, foot, laid=False):
     """0.4.769 (owner, of the back stair: "stair rails should be fixed"): a balustrade that climbs with a stair of half-block
     treads, along the west side of its block and rising to the north, half a block in a block's length. The handrail is laid in
     pixel steps along the line of the treads' nosings, a block above it; two balusters stand on the tread. Over a whole tread the
     rail starts at the block's floor; with step, the block is the half tread itself (spruce, like the slabs beside it) and the
-    rail stands on it; with foot, a newel stands at its south end, the stair's foot."""
+    rail stands on it; with foot, a newel stands at its south end, the stair's foot. 0.4.841: with laid, the half tread is of the hall's boards."""
     base = 8 if step else 0
     els = []
-    if step:
+    if step and laid:
+        els.append(board_step())
+    elif step:
         plank = {'texture': '#p'}
         side = {'texture': '#p', 'uv': [0, 8, 16, 16]}
         els.append({'from': [0, 0, 0], 'to': [16, 8, 16], 'faces': {'up': dict(plank), 'down': dict(plank), 'north': dict(side),
@@ -980,8 +1050,29 @@ def rake_model(step, foot):
         els.append(box_el([-0.5, base, 12.5], [2.5, base + 18, 15.5], '#t', [0, 0, 3, 3]))
         els.append(box_el([-1, base + 18, 12], [3, base + 19.5, 16], '#t', [0, 0, 4, 2]))
     t = P + 'balustrade'
-    textures = {'t': t, 'particle': t} | ({'p': 'minecraft:block/spruce_planks'} if step else {})
+    textures = {'t': t, 'particle': t} | (boards(False) if step and laid else {'p': 'minecraft:block/spruce_planks'} if step else {})
     return {'textures': textures, 'elements': els}
+
+
+# 0.4.841: the casing round a door (DoorCasingBlock), let into the wall the door stands in: each wall's own picture, as it is drawn for that wall.
+CASED = {'sprig': P + 'bedroom_wall', 'sprig_dado': P + 'bedroom_dado',
+         **{wall: NS + 'block/life_stage/' + name for wall, name in (('hall', 'hall_paper'), ('nursery', 'nursery_paper'), ('child', 'child_paper'), ('teen', 'teen_paint'),
+                                                                      ('apartment', 'apartment_wall'), ('hospital', 'hospital_tile'), ('mother', 'mother_paper'))}}
+# What each piece shows on its front: rectangles in the picture's own pixels, from the left and from the top, each of the wall ('w') or of the casing.
+CUTS = {'jamb_left': (('w', 0, 0, 13, 16), ('jamb', 13, 0, 16, 16)), 'jamb_right': (('jamb', 0, 0, 3, 16), ('w', 3, 0, 16, 16)),
+        'corner_left': (('w', 0, 0, 16, 13), ('w', 0, 13, 13, 16), ('head', 13, 13, 16, 16, 13, 0)), 'corner_right': (('w', 0, 0, 16, 13), ('head', 0, 13, 3, 16, 0, 0), ('w', 3, 13, 16, 16)),
+        'head': (('w', 0, 0, 16, 13), ('head', 0, 13, 16, 16))}
+
+
+def casing_model(wall, cut):
+    """A block of the wall, its front (north) cut up between the wall and the casing, and the painted lining on the side that lies in the door's opening."""
+    opening = {'jamb_left': 'west', 'jamb_right': 'east', 'head': 'down'}.get(cut)
+    els = [{'from': [0, 0, 0], 'to': [16, 16, 16], 'faces': {f: {'texture': '#lining' if f == opening else '#w', 'cullface': f} for f in ('south', 'east', 'west', 'up', 'down')}}]
+    for name, u0, v0, u1, v1, *at in CUTS[cut]:
+        u, v = at or (u0, v0)
+        els.append({'from': [16 - u1, 16 - v1, 0], 'to': [16 - u0, 16 - v0, 16], 'faces': {'north': {'texture': '#' + name, 'uv': [u, v, u + u1 - u0, v + v1 - v0], 'cullface': 'north'}}})
+    used = {name for name, *_ in CUTS[cut]} | ({'lining'} if opening else set())
+    return {'parent': 'minecraft:block/block', 'textures': {**{k: P + 'casing_' + k for k in sorted(used - {'w'})}, 'w': CASED[wall], 'particle': CASED[wall]}, 'elements': els}
 
 
 def table_model():
@@ -1040,17 +1131,36 @@ def files():
     out['models/block/hall_rake.json'] = rake_model(False, False)
     out['models/block/hall_rake_step.json'] = rake_model(True, False)
     out['models/block/hall_rake_foot.json'] = rake_model(True, True)
+    for worn, name in ((False, 'board_step'), (True, 'worn_step')):
+        out[f'models/block/hall_{name}.json'] = board_step_model(worn)
+    out['models/block/hall_board_rake_step.json'] = rake_model(True, False, True)
+    out['models/block/hall_board_rake_foot.json'] = rake_model(True, True, True)
     turn = {'south': 0, 'west': 90, 'north': 180, 'east': 270}
     # The balustrade is modelled on the north side of its block, so it turns from north.
     rail = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
     # 0.4.769: the raking balustrade is modelled on the west side of its block, so it turns from west.
     rake = {'west': 0, 'north': 90, 'east': 180, 'south': 270}
     fitting = {}
-    for k in ('basket', 'stool', 'step', 'balustrade', 'balustrade_corner', 'table', 'rake', 'rake_step', 'rake_foot'):
+    for k in ('basket', 'stool', 'step', 'balustrade', 'balustrade_corner', 'table', 'rake', 'rake_step', 'rake_foot', 'board_step', 'worn_step', 'board_rake_step', 'board_rake_foot'):
         for f in turn:
-            y = rail[f] if k.startswith('balustrade') else rake[f] if k.startswith('rake') else turn[f]
+            y = rail[f] if k.startswith('balustrade') else rake[f] if 'rake' in k else turn[f]
             fitting[f'facing={f},kind={k}'] = {'model': NS + f'block/hall_{k}'} | ({'y': y} if y else {})
     out['blockstates/hall_fitting.json'] = {'variants': fitting}
+    # 0.4.841: the casings are modelled facing north, so they turn from north as the balustrade does.
+    casing = {}
+    for wall in CASED:
+        for cut in CUTS:
+            out[f'models/block/door_casing/{wall}_{cut}.json'] = casing_model(wall, cut)
+            for f, y in rail.items():
+                casing[f'cut={cut},facing={f},wall={wall}'] = {'model': NS + f'block/door_casing/{wall}_{cut}'} | ({'y': y} if y else {})
+    out['blockstates/door_casing.json'] = {'variants': casing}
+    # The whole tread is the floor's block with its own top, its boards across the stair as the half treads' are.
+    out['models/block/hall_stair_worn.json'] = {'parent': 'minecraft:block/cube_bottom_top', 'textures': {'side': NS + 'block/hall/floor_edge', 'top': P + 'stair_worn', 'bottom': NS + 'block/hall/floor_under'}}
+    out['blockstates/hall_stair_worn.json'] = {'variants': {'': {'model': NS + 'block/hall_stair_worn', 'y': 90}}}
+    # The day behind frosted glass is drawn lit, whatever falls on it, as the atrium's skylight is.
+    out['models/block/hall_daylight.json'] = {'parent': 'minecraft:block/block', 'textures': {'s': P + 'daylight', 'particle': P + 'daylight'}, 'elements': [
+        {'from': [0, 0, 0], 'to': [16, 16, 16], 'shade': False, 'neoforge_data': {'block_light': 15, 'sky_light': 15},
+         'faces': {f: {'texture': '#s', 'cullface': f} for f in ('north', 'south', 'east', 'west', 'up', 'down')}}]}
     # The painted doors and the shelves (HallFaceBlock), facing as the painting faces.
     out['models/block/hall_painted_door.json'] = face_model(P + 'door_lower', P + 'bedroom_wall')
     out['models/block/hall_painted_door_top.json'] = face_model(P + 'door_upper', P + 'bedroom_wall')
@@ -1094,6 +1204,7 @@ def names():
     out['block.the_oldest_house.hall_face'] = 'Painted Door'
     out['block.the_oldest_house.hall_door'] = 'Bedroom Door'
     out['block.the_oldest_house.hall_cistern_drip'] = 'Dripping Vault'
+    out['block.the_oldest_house.door_casing'] = 'Door Casing'
     return out
 
 

@@ -1,0 +1,68 @@
+{
+  "textures": {
+    "b": "the_oldest_house:block/ordinary_hall/stair_worn",
+    "e": "the_oldest_house:block/hall/floor_edge",
+    "u": "the_oldest_house:block/hall/floor_under",
+    "particle": "the_oldest_house:block/ordinary_hall/stair_worn"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        8,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#b",
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#u",
+          "rotation": 90
+        },
+        "north": {
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#e",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "jamb": "the_oldest_house:block/ordinary_hall/casing_jamb",
+    "lining": "the_oldest_house:block/ordinary_hall/casing_lining",
+    "w": "the_oldest_house:block/life_stage/mother_paper",
+    "particle": "the_oldest_house:block/life_stage/mother_paper"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#w",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#w",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#lining",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#w",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#w",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#w",
+          "uv": [
+            0,
+            0,
+            13,
+            16
+          ],
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        3,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#jamb",
+          "uv": [
+            13,
+            0,
+            16,
+            16
+          ],
+          "cullface": "north"
+        }
+      }
+    }
+  ]
+}

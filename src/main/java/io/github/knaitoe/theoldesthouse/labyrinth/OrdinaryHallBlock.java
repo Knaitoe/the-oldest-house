@@ -31,7 +31,10 @@ public final class OrdinaryHallBlock extends Block {
         BASKET,STOOL,STEP,BALUSTRADE,BALUSTRADE_CORNER,TABLE,
         /** 0.4.769: the balustrade climbing a stair of half-block treads, on the {@link #FACING} side, rising toward the side clockwise
          *  of it: over a whole tread; standing on a half tread (the block is the tread); and at the stair's foot, with its newel. */
-        RAKE,RAKE_STEP,RAKE_FOOT;
+        RAKE,RAKE_STEP,RAKE_FOOT,
+        /** 0.4.841: half treads laid with the hall's own boards, which run across the stair: as laid, and worn down the middle of the flight;
+         *  and the two that carry the climbing balustrade. The game's new spruce slabs had stood among the hall's old boards. */
+        BOARD_STEP,WORN_STEP,BOARD_RAKE_STEP,BOARD_RAKE_FOOT;
         @Override public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
     }
     public static final EnumProperty<Kind> KIND=EnumProperty.create("kind",Kind.class);
@@ -47,12 +50,12 @@ public final class OrdinaryHallBlock extends Block {
     private static VoxelShape shape(BlockState s,int railTop){var f=s.getValue(FACING);return switch(s.getValue(KIND)){
         case BASKET->box(2,0,2,14,9,14);
         case STOOL->box(3,0,3,13,11,13);
-        case STEP->box(0,0,0,16,8,16);
+        case STEP,BOARD_STEP,WORN_STEP->box(0,0,0,16,8,16);
         case BALUSTRADE->side(f,railTop);
         case BALUSTRADE_CORNER->net.minecraft.world.phys.shapes.Shapes.or(side(f,railTop),side(f.getClockWise(),railTop));
         case TABLE->box(1,0,1,15,13,15);
         case RAKE->side(f,railTop);
-        case RAKE_STEP,RAKE_FOOT->net.minecraft.world.phys.shapes.Shapes.or(box(0,0,0,16,8,16),side(f,Math.min(railTop+8,24)));
+        case RAKE_STEP,RAKE_FOOT,BOARD_RAKE_STEP,BOARD_RAKE_FOOT->net.minecraft.world.phys.shapes.Shapes.or(box(0,0,0,16,8,16),side(f,Math.min(railTop+8,24)));
     };}
     /** A rail two pixels thick along one side of the block. */
     public static VoxelShape side(Direction f,int top){return switch(f){

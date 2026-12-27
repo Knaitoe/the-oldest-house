@@ -131,13 +131,16 @@ public final class WheelHouse {
         fill(l, b, r.x0, 0, r.z0, r.x1, r.ceiling - 1, r.z1, Blocks.AIR.defaultBlockState());
     }
 
-    /** A door with a white frame, and the number of the room it opens on above it, on the room's side. */
-    private static void door(ServerLevel l, BlockPos b, BlockPos at, Direction into, int number) {
+    /** The wall each numbered room's doors are let into. */
+    private static DoorCasingBlock.Wall wall(Room room) {
+        return switch (room.id()) {case 2 -> DoorCasingBlock.Wall.CHILD;case 3 -> DoorCasingBlock.Wall.TEEN;case 4 -> DoorCasingBlock.Wall.APARTMENT;
+            case 6 -> DoorCasingBlock.Wall.HOSPITAL;case 7 -> DoorCasingBlock.Wall.MOTHER;default -> DoorCasingBlock.Wall.NURSERY;};
+    }
+    /** A door in a white casing let into the room's own wall, and the number of the room it opens on above it, on the room's side. */
+    private static void door(ServerLevel l, BlockPos b, BlockPos at, Direction into, DoorCasingBlock.Wall wall, int number) {
         set(l, b, at, Blocks.AIR.defaultBlockState());set(l, b, at.above(), Blocks.AIR.defaultBlockState());
         NovelRooms.door(l, b.offset(at), into, Blocks.BIRCH_DOOR, false);LabyrinthBuilder.sill(l, b.offset(at), into);
-        var across = into.getAxis() == Direction.Axis.X ? Direction.NORTH : Direction.EAST;
-        for (int a : new int[]{-1, 1}) for (int dy = 0; dy <= 2; dy++) set(l, b, at.relative(across, a).above(dy), Blocks.STRIPPED_BIRCH_LOG.defaultBlockState());
-        set(l, b, at.above(2), Blocks.STRIPPED_BIRCH_LOG.defaultBlockState());
+        DoorCasingBlock.round((where, s) -> set(l, b, where, s), at, into, wall, wall);
         if (number > 0) piece(l, b, at.getX() + into.getStepX(), 2, at.getZ() + into.getStepZ(), Kind.number(number), into);
     }
 
@@ -160,9 +163,8 @@ public final class WheelHouse {
         // 0.4.839: one runner down the middle, the boards either side of it. Three had lain side by side from wall to wall.
         fill(l, b, 0, -1, HALL_Z0, 0, -1, HALL_Z1, HouseBlocks.LIFE_HALL_RUNNER.get().defaultBlockState());
         NovelRooms.door(l, b.offset(FRONT_DOOR), Direction.SOUTH, Blocks.DARK_OAK_DOOR, false);LabyrinthBuilder.sill(l, b.offset(FRONT_DOOR), Direction.SOUTH);
-        // 0.4.839: framed in white, as the numbered doors past it are. One dark block had lain over it, with nothing at its sides.
-        for (int x : new int[]{-1, 1}) for (int y = 0; y <= 2; y++) set(l, b, FRONT_DOOR.offset(x, y, 0), Blocks.STRIPPED_BIRCH_LOG.defaultBlockState());
-        set(l, b, FRONT_DOOR.above(2), Blocks.STRIPPED_BIRCH_LOG.defaultBlockState());
+        // 0.4.841: cased as the numbered doors past it are, in a white board let into the hall's own paper.
+        DoorCasingBlock.round((at, s) -> set(l, b, at, s), FRONT_DOOR, Direction.SOUTH, DoorCasingBlock.Wall.HALL, DoorCasingBlock.Wall.HALL);
         set(l, b, NOTEBOOK, LifeStageBlock.of(Kind.NOTEBOOK, Direction.EAST));
         set(l, b, 0, 3, -3, Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
 
@@ -250,10 +252,10 @@ public final class WheelHouse {
 
         // The doors: each numbered for the room it opens on. The first room's back door and the hall's front door have no number.
         for (var room : ROOMS) {
-            door(l, b, room.back(), Direction.NORTH, room.id() == 1 ? 0 : room.id() - 1);
-            door(l, b, room.forward(), Direction.SOUTH, room.id() == 6 ? 1 : room.id() + 1);
+            door(l, b, room.back(), Direction.NORTH, wall(room), room.id() == 1 ? 0 : room.id() - 1);
+            door(l, b, room.forward(), Direction.SOUTH, wall(room), room.id() == 6 ? 1 : room.id() + 1);
         }
-        door(l, b, MOTHERS.back(), Direction.NORTH, 0);
+        door(l, b, MOTHERS.back(), Direction.NORTH, wall(MOTHERS), 0);
     }
 
     /** The nursery crib at twice the size: two cells wide and three long against the west wall, its rails two cells high. */

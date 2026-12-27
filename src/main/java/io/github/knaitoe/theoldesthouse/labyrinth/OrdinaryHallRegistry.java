@@ -27,15 +27,18 @@ public final class OrdinaryHallRegistry {
         /* 0.4.391, the cistern walk: wet dressed stone, the walk's flags, silted stone under the water, the columns and the vault. */
         "cistern_wall","cistern_floor","cistern_under","cistern_pillar","cistern_vault",
         /* 0.4.391, the library stacks: dark panelling, worn boards and a beamed ceiling. */
-        "stacks_wall","stacks_floor","stacks_ceiling");
+        "stacks_wall","stacks_floor","stacks_ceiling",
+        /* 0.4.841: the day behind frosted glass (the quiet sunroom), which gives light; and a whole tread of the hall's boards, worn in the middle. */
+        "daylight","stair_worn");
     private static Block like(String name){
         if(name.startsWith("cistern")||name.equals("atrium_step"))return Blocks.STONE_BRICKS;
+        if(name.equals("stair_worn"))return Blocks.SPRUCE_PLANKS;
         if(name.endsWith("floor")||name.endsWith("deck")||name.endsWith("ceiling")||name.endsWith("trim")||name.equals("bedroom_dado")||name.equals("stacks_wall"))return name.equals("laundry_floor")||name.equals("atrium_floor")?Blocks.BRICKS:Blocks.SPRUCE_PLANKS;
         if(name.equals("bedroom_runner"))return Blocks.WHITE_WOOL;
         if(name.equals("atrium_skylight"))return Blocks.GLASS;
         return Blocks.BRICKS;
     }
-    static{for(String name:MATERIAL_NAMES)MATERIALS.put(name,BLOCKS.registerSimpleBlock("hall_"+name,name.equals("atrium_skylight")?fixed(like(name)).lightLevel(s->14):fixed(like(name))));}
+    static{for(String name:MATERIAL_NAMES)MATERIALS.put(name,BLOCKS.registerSimpleBlock("hall_"+name,name.equals("atrium_skylight")?fixed(like(name)).lightLevel(s->14):name.equals("daylight")?fixed(like(name)).lightLevel(s->15):fixed(like(name))));}
     public static Block material(String name){var block=MATERIALS.get(name);if(block==null)throw new IllegalArgumentException(name);return block.get();}
     public static boolean isMaterial(net.minecraft.world.level.block.state.BlockState state){for(var block:MATERIALS.values())if(state.is(block.get()))return true;return false;}
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<HallFurnitureBlock>> HALL_FURNITURE_TYPE=CODECS.register("hall_furniture",()->HallFurnitureBlock.CODEC);
@@ -49,6 +52,9 @@ public final class OrdinaryHallRegistry {
         fixed(Blocks.WHITE_WOOL).noCollission().noOcclusion().sound(SoundType.WOOL).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<OrdinaryHallBlock>> FITTING_TYPE=CODECS.register("hall_fitting",()->OrdinaryHallBlock.CODEC);
     public static final DeferredBlock<OrdinaryHallBlock> FITTING=BLOCKS.registerBlock("hall_fitting",OrdinaryHallBlock::new,fixed(Blocks.SPRUCE_PLANKS).noOcclusion());
+    public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<DoorCasingBlock>> CASING_TYPE=CODECS.register("door_casing",()->DoorCasingBlock.CODEC);
+    /** 0.4.841: the casing round a door, let into the wall it stands in (DoorCasingBlock). */
+    public static final DeferredBlock<DoorCasingBlock> CASING=BLOCKS.registerBlock("door_casing",DoorCasingBlock::new,fixed(Blocks.SPRUCE_PLANKS));
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<HallwayFittingBlock>> PASSAGE_TYPE=CODECS.register("hallway_fitting",()->HallwayFittingBlock.CODEC);
     public static final DeferredBlock<HallwayFittingBlock> PASSAGE=BLOCKS.registerBlock("hallway_fitting",HallwayFittingBlock::new,fixed(Blocks.STONE).noOcclusion());
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<HallFaceBlock>> FACE_TYPE=CODECS.register("hall_face",()->HallFaceBlock.CODEC);
