@@ -472,7 +472,7 @@ public final class VignetteAnimationTests {
             // The last room before the thirteenth stroke: the ledger names a room for what they have killed, and their own name last.
             p.awardStat(net.minecraft.stats.Stats.ENTITY_KILLED.get(net.minecraft.world.entity.EntityType.ZOMBIE),41);p.awardStat(net.minecraft.stats.Stats.ENTITY_KILLED.get(net.minecraft.world.entity.EntityType.SKELETON),2);
             f.at(p,place,22.5,7,-65.5);own=f.own(p,place);WinchesterHouse.reader(p,b,own);LiteraryVignettes.save(f.data(),p.getUUID(),place,own);
-            h.assertTrue(own.getBoolean("Ready")&&!own.getBoolean("InRun")&&own.getString("Ledger201").startsWith("The parlour: forty-one zombies. The dining room: two skeletons."),"in the last room, the ledger: "+own.getString("Ledger201"));
+            h.assertTrue(own.getBoolean("Ready")&&!own.getBoolean("InRun")&&own.getString("Ledger201").startsWith("The parlor: forty-one zombies. The dining room: two skeletons."),"in the last room, the ledger: "+own.getString("Ledger201"));
             var account=WinchesterHouse.account(own);h.assertTrue(account.contains("forty-one zombies")&&account.endsWith("It had no room yet."),"the account names them and leaves the last name without a room: "+account);
             // A reader still downstairs at the thirteenth stroke has a room built round them, and wakes by the front door.
             var late=f.player("winchester_late",place);f.at(late,place,-20.5,0,-15.5);var t=f.own(late,place);t.putBoolean("Robed",true);t.putBoolean("InRun",true);t.putLong("RunAt",in.getGameTime()-WinchesterHouse.STRIKES*WinchesterHouse.STRIKE_EVERY);
