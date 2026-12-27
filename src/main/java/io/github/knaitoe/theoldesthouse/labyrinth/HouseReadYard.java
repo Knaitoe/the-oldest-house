@@ -66,12 +66,13 @@ public final class HouseReadYard {
     }
     private static Block ground(int x,int z){
         if(drive(x,z)||side(x,z))return Blocks.GRAVEL;
+        if(trail(x,z))return Blocks.COARSE_DIRT;
         if(road(x,z))return x==13&&LakeHouseShore.drift(x,z,6,SALT+5)>.3?Blocks.GRASS_BLOCK:Blocks.COARSE_DIRT;
         // Nothing has grown under the porch in years.
         if(x>=-6&&x<=6&&z<=-2&&z>=-24)return Blocks.DIRT;
         double out=out(x,z);
         if(out==0)return worn(x,z)||rut(x,z)||Landscapes.patch(x,z,.07,SALT+6)?Blocks.COARSE_DIRT:Blocks.GRASS_BLOCK;
-        return trail(x,z)?Blocks.COARSE_DIRT:needles(x,z)&&(needles(x-1,z)||needles(x+1,z)||needles(x,z-1)||needles(x,z+1))?Blocks.PODZOL:Blocks.GRASS_BLOCK;
+        return needles(x,z)&&(needles(x-1,z)||needles(x+1,z)||needles(x,z-1)||needles(x,z+1))?Blocks.PODZOL:Blocks.GRASS_BLOCK;
     }
 
     /** What the trees have dropped, in patches and round each of the old ones. */
@@ -113,7 +114,7 @@ public final class HouseReadYard {
             box(l,b,7-k,y,-25,7-k,y,-7,stairs.setValue(StairBlock.FACING,Direction.WEST));
             for(int z:new int[]{-24,-8})box(l,b,-(6-k),y,z,6-k,y,z,HouseReadRegistry.CLAPBOARD.get());}
         box(l,b,0,17,-25,0,17,-7,HouseReadRegistry.SHINGLES.get());box(l,b,0,18,-25,0,18,-7,HouseReadRegistry.SHINGLE_SLAB.get());
-        box(l,b,3,12,-21,4,19,-20,HouseReadRegistry.LOT_WALL.get());
+        box(l,b,3,8,-21,4,19,-20,HouseReadRegistry.LOT_WALL.get());
     }
     /**
      * Posts from the ground to the roof at its corners and middle, railings round it with a gap for the steps, a shingle roof, and lattice between
@@ -141,7 +142,9 @@ public final class HouseReadYard {
         fit(l,b,0,3,-16,CHAIR,Direction.SOUTH);fit(l,b,0,3,-18,CHAIR,Direction.NORTH);HouseReadRooms.fitting(l,b,HouseReadRooms.PORCH_LIGHTS.get(1),PENDANT);HouseReadRooms.fitting(l,b,HouseReadRooms.PORCH_LIGHTS.get(3),PENDANT);
         for(int x:new int[]{-3,-1,1,2,4})put(l,b,x,3,-23,HouseReadRegistry.COUNTER.get().defaultBlockState());
         fit(l,b,-2,3,-23,SINK,Direction.SOUTH);fit(l,b,-4,3,-23,FRIDGE,Direction.SOUTH);fit(l,b,-4,4,-23,FRIDGE_TOP,Direction.SOUTH);
+        // Its hands stand at twenty-five past six, or the clock would show the real hour: the six o'clock news is still on.
         fit(l,b,0,5,-23,WALL_CLOCK,Direction.SOUTH);
+        BuildBlocks.after(l,()->{if(l.getBlockEntity(b.offset(0,5,-23)) instanceof HouseReadPropBlock.Fitting clock){var hour=new net.minecraft.nbt.CompoundTag();hour.putInt("From",18*3600+25*60);clock.setRead(hour);}});
         fit(l,b,3,3,-12,SIDE_TABLE,Direction.SOUTH);HouseReadRooms.fitting(l,b,HouseReadRooms.PORCH_LIGHTS.get(2),LAMP);
         // The six o'clock news is heard from here (HouseReadSites.porch).
         fit(l,b,4,3,-15,SIDE_TABLE,Direction.WEST);fit(l,b,4,4,-15,RADIO,Direction.WEST);
@@ -154,7 +157,8 @@ public final class HouseReadYard {
     private static final BlockState HEDGE=Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true);
     private static void yard(ServerLevel l,BlockPos b){
         // The gravel goes on past the mailbox as a dirt road, into the trees. None of the three ways on needs a key.
-        HouseReadRooms.fitting(l,b,new BlockPos(10,0,-23),MAILBOX,Direction.EAST);
+        // Its door is on the north side of the model, turned here to the drive.
+        HouseReadRooms.fitting(l,b,new BlockPos(10,0,-23),MAILBOX,Direction.WEST);
         // An old swing set, red pipes with a bar across, rope, and a seat that can be gently nudged. It had stood between two square white posts with a beam across, like a gate.
         for(int x:new int[]{-12,-7}){
             for(var side:new Direction[]{Direction.SOUTH,Direction.NORTH}){int z=2+side.getStepZ();fit(l,b,x,0,z,FRAME_FOOT,side);fit(l,b,x,1,z,FRAME_LOW,side);}

@@ -32,6 +32,9 @@ public final class HouseReadTests {
     @AfterBatch(batch="read_shelter_ends") public static void shelterEndsDone(ServerLevel ignored){close();}
     @AfterBatch(batch="read_benches") public static void benchesDone(ServerLevel ignored){close();}
     @AfterBatch(batch="read_jukebox") public static void jukeboxDone(ServerLevel ignored){close();}
+    @AfterBatch(batch="read_table_hand") public static void tableHandDone(ServerLevel ignored){close();}
+    @AfterBatch(batch="read_way_round") public static void wayRoundDone(ServerLevel ignored){close();}
+    @AfterBatch(batch="read_porch_behind") public static void porchBehindDone(ServerLevel ignored){close();}
     @AfterBatch(batch="read_kitchen") public static void kitchenDone(ServerLevel ignored){close();}
     @AfterBatch(batch="read_closet") public static void closetDone(ServerLevel ignored){close();}
     @AfterBatch(batch="read_manual_card") public static void manualCardDone(ServerLevel ignored){close();}
@@ -407,6 +410,39 @@ public final class HouseReadTests {
           .thenWaitUntil(()->h.assertTrue(HouseRead.seen(f.data(),p.getUUID()).getCompound("porch").getString("First").equals("in"),"once the whistle blows, a reader already inside has gone in: "+HouseRead.seen(f.data(),p.getUUID()).getCompound("porch")))
           .thenExecute(()->{h.assertTrue(HouseReadStory.ready(p,HouseReadSites.Room.PORCH),"and the door inside the house opens");h.assertTrue(HouseRead.raw(f.data(),p.getUUID(),HouseRead.Trait.HOME).value().equals("HAVEN"),"going in reads as the house being a haven, as stepping in during the whistle always did");}).thenSucceed();
     }
+    /** 0.4.842: there is ground behind the house to stand on now, a stoop before its front door and the rise the wood stands on. Whoever is there has not gone in. */
+    @GameTest(template="empty",batch="read_porch_behind",timeoutTicks=5000)
+    public static void whoeverStandsBehindThePorchHouseIsStillOutOfDoors(GameTestHelper h){
+        var f=fixture(h);var p=player(h,f,"porch_behind");var at=f.origin.offset(0,0,-5);f.chunks.hold(f.in,new AABB(at).inflate(6));BlockPos[] b={null};LabyrinthData.Door[] from={null};h.onEachTick(()->transition(p));
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the original House door is loaded")).thenExecute(()->{from[0]=source(f);stand(p,f.in,at,.5,0,2);HouseReadSites.prepare(p,HouseReadSites.Room.PORCH);})
+          .thenWaitUntil(()->h.assertTrue(ready(p,HouseReadSites.Room.PORCH),"the whole bounded private yard is complete"))
+          .thenExecute(()->{b[0]=HouseReadSites.base(p.server,p.getUUID(),HouseReadSites.Room.PORCH);f.chunks.hold(f.out,HouseReadRooms.bounds(b[0],HouseReadSites.Room.PORCH));yard(h,f.out,b[0]);seed(p,HouseReadSites.Room.PORCH,from[0]);
+              h.assertTrue(!f.out.getBlockState(b[0].offset(0,2,-25)).isAir(),"there is a stoop to stand on");stand(p,f.out,b[0],.5,3,-24.6);})
+          .thenIdle(6).thenExecute(()->{h.assertTrue(visit(p,HouseReadSites.Room.PORCH).getInt("Age")>2&&!visit(p,HouseReadSites.Room.PORCH).getBoolean("WentIn"),"a reader on the stoop has not gone in: "+visit(p,HouseReadSites.Room.PORCH));
+              // Some spot among the trunks with room for a reader, as high as the house's floor or higher.
+              Vec3 spot=null;for(int z=-30;z>-57&&spot==null;z--)for(int x=-4;x<=4&&spot==null;x++)for(int y=3;y<9&&spot==null;y++){
+                  var feet=b[0].offset(x,y,z);if(f.out.getBlockState(feet.below()).isCollisionShapeFullBlock(f.out,feet.below())&&f.out.noCollision(new AABB(feet).expandTowards(0,1,0)))spot=new Vec3(x+.5,y,z+.5);}
+              h.assertTrue(spot!=null,"the ground behind the house lies as high as its floor somewhere");stand(p,f.out,b[0],spot.x,spot.y,spot.z);})
+          .thenIdle(6).thenExecute(()->{h.assertTrue(!visit(p,HouseReadSites.Room.PORCH).getBoolean("WentIn"),"nor has one among the trees behind it");
+              stand(p,f.out,b[0],.5,3,-24.6);var own=HouseReadSites.state(p.server,p.getUUID());own.getCompound("porch").putInt("Age",HouseReadPorch.TRUCK-2);f.data().setStateEntry(HouseReadSites.STATE,p.getUUID().toString(),own);})
+          .thenIdle(6).thenExecute(()->{h.assertTrue(visit(p,HouseReadSites.Room.PORCH).contains("Truck"),"and the evening goes on for whoever is still out there: "+visit(p,HouseReadSites.Room.PORCH));stand(p,f.out,b[0],.5,3,-12.5);})
+          .thenIdle(6).thenExecute(()->h.assertTrue(visit(p,HouseReadSites.Room.PORCH).getBoolean("WentIn"),"a reader in the front room has")).thenSucceed();
+    }
+    /** What stands in the yard stands the right way round, and goes on where it should. */
+    private static void yard(GameTestHelper h,ServerLevel l,BlockPos b){
+        // The mailbox's door is on its model's north side: it opens toward the drive.
+        var box=b.offset(10,0,-23);var s=l.getBlockState(box);h.assertTrue(s.is(HouseReadRegistry.FITTING.get())&&s.getValue(HouseReadPropBlock.PART)==HouseReadPropBlock.Part.MAILBOX,"the mailbox stands at the end of the gravel");
+        h.assertTrue(l.getBlockState(box.relative(s.getValue(HorizontalDirectionalBlock.FACING).getOpposite()).below()).is(Blocks.GRAVEL),"and opens toward the drive, not toward the house: "+s.getValue(HorizontalDirectionalBlock.FACING));
+        // The clock over the front door keeps the evening's hour, not the real one.
+        h.assertTrue(l.getBlockEntity(b.offset(0,5,-23)) instanceof HouseReadPropBlock.Fitting clock&&clock.read().contains("From")&&clock.read().getInt("From")/3600==18,"the kitchen's clock shows an hour of its own, in the evening");
+        // The chimney comes up from the floor of the roof space, seen through the window at the back.
+        for(int y=8;y<=19;y++)for(int x=3;x<=4;x++)for(int z=-21;z<=-20;z++)h.assertTrue(l.getBlockState(b.offset(x,y,z)).is(HouseReadRegistry.LOT_WALL.get()),"the chimney stands on something: nothing of it at "+x+","+y+","+z);
+        // From the side gate's gravel one goes on along worn ground, without a strip of grass between, to where the trees stand.
+        var seen=new java.util.HashSet<BlockPos>();var next=new java.util.ArrayDeque<BlockPos>();next.add(new BlockPos(-10,0,-8));int far=0;
+        while(!next.isEmpty()){var at=next.poll();if(!seen.add(at)||at.getX()<-31||at.getX()>-7||at.getZ()<-16||at.getZ()>0)continue;int y=8;while(y>-3&&!l.getBlockState(b.offset(at.getX(),y,at.getZ())).isSolidRender(l,b.offset(at.getX(),y,at.getZ())))y--;
+            var ground=l.getBlockState(b.offset(at.getX(),y,at.getZ()));if(!ground.is(Blocks.GRAVEL)&&!ground.is(Blocks.COARSE_DIRT))continue;far=Math.min(far,at.getX());for(var side:Direction.Plane.HORIZONTAL)next.add(at.relative(side));}
+        h.assertTrue(far<=-27,"the trodden way goes on from the gravel into the trees: it stops at x "+far);
+    }
     @GameTest(template="empty",batch="read_porch",timeoutTicks=6000)
     public static void porchWhistleVoiceAndAllQuietWaysOnRemainPersonalAndTheRailWritesUnseen(GameTestHelper h){
         var f=fixture(h);var p=player(h,f,"porch_reader");var peer=player(h,f,"porch_peer");var at=f.origin.offset(0,0,-5);f.chunks.hold(f.in,new AABB(at).inflate(6));BlockPos[] b={null};LabyrinthData.Door[] from={null};h.onEachTick(()->transition(p));
@@ -658,6 +694,69 @@ public final class HouseReadTests {
                   p.stopRiding();h.assertTrue(!p.isPassenger()&&Math.abs(p.getY()-b.getY())<.01&&f.in.noCollision(p)&&p.distanceToSqr(bench.getBottomCenter())<4,"and gets up on the floor beside it: "+p.position().subtract(Vec3.atLowerCornerOf(b)));}
           }).thenSucceed();
     }
+
+    /**
+     * 0.4.842: a long table with a bench on either side stands between whoever sits at its far side and the floor. The stranger holds the hand out over it,
+     * and whoever takes it is on their feet, on the open floor, before the dance begins; nobody sits down in the middle of one.
+     */
+    @GameTest(template="empty",batch="read_table_hand",timeoutTicks=5000)
+    public static void aHandIsHeldOutOverTheTableAndTheDanceBeginsOnTheOpenFloor(GameTestHelper h){
+        var f=fixture(h);var p=player(h,f,"table_reader");var at=f.origin.offset(0,0,-5);f.chunks.hold(f.in,new AABB(at).inflate(8));BlockPos[] b={null};LabyrinthData.Door[] from={null};UUID[] look={null};
+        h.onEachTick(()->{transition(p);watch(f,p,look[0]);});
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"source loaded")).thenExecute(()->{from[0]=source(f);stand(p,f.in,at,.5,0,2);HouseReadSites.prepare(p,HouseReadSites.Room.SHELTER);})
+          .thenWaitUntil(()->h.assertTrue(ready(p,HouseReadSites.Room.SHELTER),"the shelter is built"))
+          .thenExecute(()->{b[0]=HouseReadSites.base(p.server,p.getUUID(),HouseReadSites.Room.SHELTER);f.chunks.hold(f.in,HouseReadRooms.bounds(b[0],HouseReadSites.Room.SHELTER));seed(p,HouseReadSites.Room.SHELTER,from[0]);stand(p,f.in,b[0],-6.5,0,-18.8);})
+          .thenWaitUntil(()->h.assertTrue(stranger(f,p,"Man")!=null&&stranger(f,p,"Woman")!=null&&visit(p,HouseReadSites.Room.SHELTER).getBoolean("SongStarted"),"both are on their rails and the song plays"))
+          .thenExecute(()->{click(p,b[0].offset(-7,0,-18));h.assertTrue(p.isPassenger(),"the reader sits at the far side of the table");look[0]=stranger(f,p,"Man").getUUID();})
+          .thenIdle(260).thenExecute(()->{
+              var man=stranger(f,p,"Man");h.assertTrue(man.gesture()==HouseReadShelter.HAND,"looked at from the bench, he comes to the table and holds out a hand: gesture "+man.gesture()+", "+man.distanceTo(p)+" away, at "+man.position().subtract(Vec3.atLowerCornerOf(b[0])));
+              h.assertTrue(!f.in.getBlockState(man.blockPosition().below()).isAir()&&man.getY()-b[0].getY()<.1,"and he has not climbed on anything: "+(man.getY()-b[0].getY()));
+              h.assertTrue(man.getZ()-b[0].getZ()>-15.2,"he holds it out over the table, from its near side, and has not gone round it: "+man.position().subtract(Vec3.atLowerCornerOf(b[0])));
+              look[0]=null;p.interactOn(man,InteractionHand.MAIN_HAND);
+              h.assertTrue(visit(p,HouseReadSites.Room.SHELTER).getString("Dance").equals("man"),"the hand can be taken from there");
+              h.assertTrue(!p.isPassenger(),"whoever takes it gets up");
+          }).thenIdle(40).thenExecute(()->{
+              var man=stranger(f,p,"Man");var knee=new Vec3(0,.3,0);
+              h.assertTrue(man.gesture()==HouseReadShelter.DANCE&&man.distanceTo(p)<1.3&&f.in.noCollision(p)&&Math.abs(p.getY()-b[0].getY())<.05,"the two dance an arm's length apart on the floor: "+man.distanceTo(p)+", the reader at "+p.position().subtract(Vec3.atLowerCornerOf(b[0])));
+              h.assertTrue(f.in.clip(new net.minecraft.world.level.ClipContext(p.position().add(knee),man.position().add(knee),net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,p)).getType()==HitResult.Type.MISS,"with no table between them");
+              // Room to swing about each other: nothing in the way for a good step on every side of the reader.
+              for(int turn=0;turn<8;turn++){double a=turn*Math.PI/4;h.assertTrue(f.in.noCollision(p,p.getBoundingBox().move(Math.cos(a)*.9,0,Math.sin(a)*.9)),"open floor round them, to the side of "+turn*45+" degrees: "+p.position().subtract(Vec3.atLowerCornerOf(b[0])));}
+              click(p,b[0].offset(-7,0,-16));h.assertTrue(!p.isPassenger(),"and nobody sits down in the middle of a dance");
+          }).thenWaitUntil(()->h.assertTrue(visit(p,HouseReadSites.Room.SHELTER).getBoolean("Settled"),"the dance ends the song"))
+          .thenExecute(()->{click(p,b[0].offset(-7,0,-16));h.assertTrue(p.isPassenger(),"after it the benches are there to sit on again");}).thenSucceed();
+    }
+
+    /**
+     * 0.4.842: the ice chest and the barrel stand between the rails and the two ends of the back wall's benches, and the dock lies a step lower than the deck.
+     * A stranger who is looked at comes round the one and down to the other; they had walked against the chest and out over the dock through the air.
+     */
+    @GameTest(template="empty",batch="read_way_round",timeoutTicks=5000)
+    public static void theStrangersComeRoundWhatStandsInTheirWayAndDownToTheDock(GameTestHelper h){
+        var f=fixture(h);var p=player(h,f,"corner_reader");var at=f.origin.offset(0,0,-5);f.chunks.hold(f.in,new AABB(at).inflate(8));BlockPos[] b={null};LabyrinthData.Door[] from={null};UUID[] look={null};
+        double[] high={0};h.onEachTick(()->{transition(p);watch(f,p,look[0]);if(b[0]!=null)for(String key:List.of("Man","Woman")){var a=stranger(f,p,key);if(a!=null)high[0]=Math.max(high[0],a.getY()-b[0].getY());}});
+        var sequence=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"source loaded")).thenExecute(()->{from[0]=source(f);stand(p,f.in,at,.5,0,2);HouseReadSites.prepare(p,HouseReadSites.Room.SHELTER);})
+          .thenWaitUntil(()->h.assertTrue(ready(p,HouseReadSites.Room.SHELTER),"the shelter is built"))
+          .thenExecute(()->{b[0]=HouseReadSites.base(p.server,p.getUUID(),HouseReadSites.Room.SHELTER);f.chunks.hold(f.in,HouseReadRooms.bounds(b[0],HouseReadSites.Room.SHELTER));seed(p,HouseReadSites.Room.SHELTER,from[0]);stand(p,f.in,b[0],.5,0,-5.5);})
+          .thenWaitUntil(()->h.assertTrue(stranger(f,p,"Man")!=null&&stranger(f,p,"Woman")!=null&&visit(p,HouseReadSites.Room.SHELTER).getBoolean("SongStarted"),"both are on their rails and the song plays"));
+        for(boolean man:new boolean[]{true,false})sequence.thenExecute(()->{int x=man?-9:9;stand(p,f.in,b[0],x+.5,0,-.3);click(p,b[0].offset(x,0,1));h.assertTrue(p.isPassenger(),"the reader sits at the end of the bench by the wall, "+x);look[0]=stranger(f,p,man?"Man":"Woman").getUUID();play(f,p);})
+          .thenIdle(300).thenExecute(()->{var a=stranger(f,p,man?"Man":"Woman");h.assertTrue(a.gesture()==HouseReadShelter.HAND&&a.distanceTo(p)<=2.7,(man?"he":"she")+" comes round what stands by the rail and holds out a hand: gesture "+a.gesture()+", "+a.distanceTo(p)+" away, at "+a.position().subtract(Vec3.atLowerCornerOf(b[0])));look[0]=null;});
+        // Right behind the far bench of the table: round its end, and not over the table.
+        sequence.thenExecute(()->{stand(p,f.in,b[0],-6.5,0,-18.7);look[0]=stranger(f,p,"Man").getUUID();play(f,p);})
+          .thenIdle(420).thenExecute(()->{var a=stranger(f,p,"Man");
+              h.assertTrue(high[0]<.3,"nobody climbs on a chest, a bench or a table on the way to the reader: up to "+high[0]);
+              h.assertTrue(a.gesture()==HouseReadShelter.HAND&&a.distanceTo(p)<=2.7,"he comes round the table to the reader behind it: gesture "+a.gesture()+", "+a.distanceTo(p)+" away, at "+a.position().subtract(Vec3.atLowerCornerOf(b[0])));});
+        sequence.thenExecute(()->{stand(p,f.in,b[0],.5,0,-12.5);look[0]=stranger(f,p,"Man").getUUID();play(f,p);})
+          .thenWaitUntil(()->h.assertTrue(stranger(f,p,"Man").distanceTo(p)<=2.7,"he follows no one, but comes when he is looked at"))
+          .thenExecute(()->{stand(p,f.in,b[0],.5,-1,-25.5);play(f,p);}).thenIdle(360).thenExecute(()->{
+              var a=stranger(f,p,"Man");var under=a.position().subtract(Vec3.atLowerCornerOf(b[0]));
+              h.assertTrue(f.in.getBlockCollisions(a,a.getBoundingBox().move(0,-.15,0)).iterator().hasNext(),"looked at from the dock, he comes with something under his feet: "+under);
+              h.assertTrue(a.gesture()==HouseReadShelter.HAND&&a.distanceTo(p)<=2.7,"down the steps to the reader: gesture "+a.gesture()+", at "+under);
+          }).thenSucceed();
+    }
+    /** The song from its start again: they only come while it plays. */
+    private static void play(LiteraryTests.Fixture f,ServerPlayer p){var own=HouseReadSites.state(p.server,p.getUUID());own.getCompound("shelter").putInt("SongAge",0);f.data().setStateEntry(HouseReadSites.STATE,p.getUUID().toString(),own);}
+    private static LiteraryActor stranger(LiteraryTests.Fixture f,ServerPlayer p,String key){var t=visit(p,HouseReadSites.Room.SHELTER);return t.hasUUID(key)&&f.in.getEntity(t.getUUID(key)) instanceof LiteraryActor a?a:null;}
+    private static void watch(LiteraryTests.Fixture f,ServerPlayer p,UUID who){if(who!=null&&f.in.getEntity(who) instanceof LiteraryActor a)p.lookAt(EntityAnchorArgument.Anchor.EYES,a.getEyePosition());}
 
     @GameTest(template="empty",batch="read_shelter_ends",timeoutTicks=4000)
     public static void theDockLanternAndBothStrangersAlsoEndTheSongDecisively(GameTestHelper h){

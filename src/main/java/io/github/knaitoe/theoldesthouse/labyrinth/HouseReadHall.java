@@ -74,7 +74,8 @@ public final class HouseReadHall {
     /** The middle of the television's screen, in the world: what a reader turns to face. */
     public static net.minecraft.world.phys.Vec3 screen(BlockPos b){return new net.minecraft.world.phys.Vec3(b.getX()+TV_AT.getX()+.11,b.getY()+TV_AT.getY()+1,b.getZ()+TV_AT.getZ()+.44);}
 
-    public static AABB bounds(BlockPos b){return new AABB(b.getX()-4,b.getY()-3,b.getZ()-45,b.getX()+5,b.getY()+7,b.getZ()+6);}
+    /** 0.4.842: with the two flats that open, the television's and the old woman's. They had stood beside it, on ground nobody held while the hall was built. */
+    public static AABB bounds(BlockPos b){return new AABB(b.getX()-4,b.getY()-3,b.getZ()-45,b.getX()+11,b.getY()+7,b.getZ()+6);}
 
     static void build(ServerLevel l,BlockPos b){
         BuildBlocks.box(l,b.offset(-4,-3,-45),b.offset(4,6,5),Blocks.AIR.defaultBlockState(),F);
@@ -119,22 +120,24 @@ public final class HouseReadHall {
         BuildBlocks.box(l,b.offset(4,-1,-34),b.offset(10,3,-28),wall,F);
         BuildBlocks.box(l,b.offset(4,0,-33),b.offset(8,2,-29),Blocks.AIR.defaultBlockState(),F);
         BuildBlocks.box(l,b.offset(4,-1,-33),b.offset(8,-1,-29),floor,F);BuildBlocks.box(l,b.offset(4,3,-33),b.offset(8,3,-29),ceiling,F);
-        for(int x=4;x<=8;x++)for(int y=0;y<=2;y++)for(int z=-33;z<=-29;z++){
-            boolean path=z==-31&&x<=7,byDoor=x==4&&(z==-30||z==-32),pane=z==-31&&x==8&&y==2;if(path||byDoor||pane)continue;
+        // Bags and boxes along the path, some on the floor and some up on a stack. Nothing stands on them: 0.4.842, stacks had hung over four of them.
+        var heaps=java.util.List.of(new Heap(new BlockPos(5,2,-30),CalderTownBlock.of(CalderTownBlock.Kind.BAGS,Direction.WEST,2)),new Heap(new BlockPos(6,0,-32),CalderTownBlock.of(CalderTownBlock.Kind.BAGS,Direction.EAST,1)),
+                new Heap(new BlockPos(5,1,-32),CalderTownBlock.of(CalderTownBlock.Kind.BOXES,Direction.NORTH,1)),new Heap(new BlockPos(7,0,-30),CalderTownBlock.of(CalderTownBlock.Kind.BOXES,Direction.SOUTH,3)),
+                new Heap(new BlockPos(6,2,-30),CalderTownBlock.of(CalderTownBlock.Kind.BOXES,Direction.WEST,0)));
+        for(int x=4;x<=8;x++)for(int y=0;y<=2;y++)for(int z=-33;z<=-29;z++){var cell=new BlockPos(x,y,z);
+            boolean path=z==-31&&x<=7,byDoor=x==4&&(z==-30||z==-32),pane=z==-31&&x==8&&y==2;if(path||byDoor||pane||heaps.stream().anyMatch(heap->heap.keeps(cell)))continue;
             fit(l,b,new BlockPos(x,y,z),HouseReadRooms.part(Part.NEWSPAPERS).setValue(HorizontalDirectionalBlock.FACING,Direction.WEST).setValue(HouseReadPropBlock.LIFTED,(x*3+z*5+y)&3));
         }
-        // Bags and boxes on the floor along the path, a box up on a stack.
-        BuildBlocks.set(l,b.offset(5,0,-30),CalderTownBlock.of(CalderTownBlock.Kind.BAGS,Direction.WEST,2),F);BuildBlocks.set(l,b.offset(6,0,-32),CalderTownBlock.of(CalderTownBlock.Kind.BAGS,Direction.EAST,1),F);
-        BuildBlocks.set(l,b.offset(5,0,-32),CalderTownBlock.of(CalderTownBlock.Kind.BOXES,Direction.NORTH,1),F);BuildBlocks.set(l,b.offset(7,0,-30),CalderTownBlock.of(CalderTownBlock.Kind.BOXES,Direction.SOUTH,3),F);
-        BuildBlocks.set(l,b.offset(6,2,-30),CalderTownBlock.of(CalderTownBlock.Kind.BOXES,Direction.WEST,0),F);
-        // The window at the end of the path, stacks against its lower half, nothing but dark behind it.
-        BuildBlocks.set(l,b.offset(9,1,-31),Blocks.GLASS_PANE.defaultBlockState(),F);BuildBlocks.set(l,b.offset(9,2,-31),Blocks.GLASS_PANE.defaultBlockState(),F);
-        BuildBlocks.set(l,b.offset(10,1,-31),Blocks.BLACK_CONCRETE.defaultBlockState(),F);BuildBlocks.set(l,b.offset(10,2,-31),Blocks.BLACK_CONCRETE.defaultBlockState(),F);
+        for(var heap:heaps)fit(l,b,heap.at,heap.what);
+        // The window at the end of the path, stacks against its lower half, nothing but the night behind it.
+        for(int y=1;y<=2;y++){BuildBlocks.set(l,b.offset(9,y,-31),HouseReadRegistry.WINDOW.get().defaultBlockState(),F);BuildBlocks.set(l,b.offset(10,y,-31),HouseReadRegistry.NIGHT.get().defaultBlockState(),F);}
         fit(l,b,new BlockPos(8,0,-31),HouseReadRooms.part(Part.NEWSPAPERS).setValue(HorizontalDirectionalBlock.FACING,Direction.WEST));fit(l,b,new BlockPos(8,1,-31),HouseReadRooms.part(Part.NEWSPAPERS).setValue(HorizontalDirectionalBlock.FACING,Direction.WEST).setValue(HouseReadPropBlock.LIFTED,2));
         fit(l,b,HOARD_COAT,Part.CHILD_COAT,Direction.EAST);fit(l,b,HOARD_SHOES,Part.SHOES,Direction.EAST);
         fit(l,b,HOARD_LIGHT,HouseReadRooms.part(Part.PENDANT).setValue(HorizontalDirectionalBlock.FACING,Direction.WEST).setValue(HouseReadPropBlock.TURNED,true));
         fit(l,b,HOARD_DOORWAY,Part.THRESHOLD,Direction.WEST);fit(l,b,HOARD_DOORWAY.above(),Part.THRESHOLD,Direction.WEST);
     }
+    /** Something that lies on top of its stack, or on the floor. It keeps its own cell and the ones above it free of newspapers. */
+    private record Heap(BlockPos at,BlockState what){boolean keeps(BlockPos cell){return cell.getX()==at.getX()&&cell.getZ()==at.getZ()&&cell.getY()>=at.getY();}}
     private static void fit(ServerLevel l,BlockPos b,BlockPos at,Part part,Direction facing){fit(l,b,at,HouseReadRooms.part(part).setValue(HorizontalDirectionalBlock.FACING,facing));}
     private static void fit(ServerLevel l,BlockPos b,BlockPos at,BlockState state){BuildBlocks.set(l,b.offset(at),state,F);}
 

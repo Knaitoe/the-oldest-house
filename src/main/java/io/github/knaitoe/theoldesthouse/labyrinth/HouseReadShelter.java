@@ -36,6 +36,8 @@ public final class HouseReadShelter {
     public static final int DANCE_TICKS=160,BOTH_TICKS=100;
     /** Blocks a tick while looked at; where they stop; how near a hand is held out; how far a hand can be taken from. */
     static final double STEP=.045,STOP=2.0,OFFER=2.6,REACH=3.5;
+    /** 0.4.842: how far off a hand is still held out by one who can come no nearer, a table's width with its two benches. */
+    static final double OVER=3.2;
     public static boolean role(int role){return role==LiteraryActor.READ_MAN||role==LiteraryActor.READ_WOMAN;}
     /** The appearance phase: two per age (quiet, then the half-smile), young adults first. */
     public static int phase(int age,boolean smile){return age*2+(smile?1:0);}
@@ -103,16 +105,59 @@ public final class HouseReadShelter {
     /** Looked at, they come across the floor; not looked at, they stay where they are and never follow. Near enough, a hand. */
     private static void approach(ServerPlayer p,LiteraryActor a,CompoundTag t,boolean man,int age){
         double distance=Math.sqrt(p.distanceToSqr(a));String key=man?"Man":"Woman";
-        if(distance<=OFFER){
+        if(distance<=OFFER||distance<=OVER&&t.contains(key+"NoNearer")&&Vec3.atBottomCenterOf(BlockPos.of(t.getLong(key+"NoNearer"))).distanceToSqr(p.position())<1){
             face(a,p,true);a.gesture(HAND);
             if(!t.getBoolean(key+"Offered")){t.putBoolean(key+"Offered",true);String who=name(man,age);p.displayClientMessage(Component.literal(Character.toUpperCase(who.charAt(0))+who.substring(1)+" holds out a hand. Take it to dance.").withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),true);}
         }else if(watched(p,a)){
-            var to=p.position().subtract(a.position()).multiply(1,0,1);var step=to.normalize().scale(Math.min(STEP,distance-STOP));var before=a.position();a.move(MoverType.SELF,step);a.walkAnimation.update((float)a.position().distanceTo(before)*8,.4f);
-            a.gesture(STAND);face(a,p,false);t.putBoolean(key+"Came",true);
+            come(p,a,t,key,distance);a.gesture(STAND);face(a,p,false);t.putBoolean(key+"Came",true);
         }else if(!t.getBoolean(key+"Came")){
             // Never drawn off the rail: back to leaning on it, facing across the floor.
             if(a.gesture()!=LEAN){a.gesture(LEAN);float yaw=man?-90:90;a.setYRot(yaw);a.yBodyRot=yaw;a.setYHeadRot(yaw);}
         }else{if(a.gesture()==HAND)a.gesture(STAND);if(distance<10)face(a,p,false);}
+    }
+    /**
+     * A step toward the reader, straight across the floor. 0.4.842: there are things on it now. Whoever is stopped by one of them, or by the steps to the
+     * dock, goes round it, or down, until the way ahead is clear again; and whoever can come no nearer to a reader close by holds the hand out from there.
+     */
+    private static void come(ServerPlayer p,LiteraryActor a,CompoundTag t,String key,double distance){
+        var before=a.position();boolean level=Math.abs(p.getY()-a.getY())<.8,round=t.getBoolean(key+"Round");
+        if(round&&level&&t.getInt("Age")%10==0&&open(a,p.position(),STOP)){round=false;t.remove(key+"Round");}
+        if(!round&&level){
+            a.move(MoverType.SELF,p.position().subtract(before).multiply(1,0,1).normalize().scale(Math.min(STEP,distance-STOP)));a.walkAnimation.update((float)a.position().distanceTo(before)*8,.4f);
+            if(distance-Math.sqrt(p.distanceToSqr(a))>=STEP*.1)return;
+        }
+        if(distance<=OVER&&!round&&level){t.putLong(key+"NoNearer",p.blockPosition().asLong());return;}
+        t.putBoolean(key+"Round",true);SceneFootpaths.walk(a,p.position(),STEP);
+        // They stop for a moment to turn, too: only after a second of standing there is no way on.
+        int still=a.position().distanceToSqr(before)<1e-6?t.getInt(key+"Still")+1:0;t.putInt(key+"Still",still);if(still>20&&distance<=OVER)t.putLong(key+"NoNearer",p.blockPosition().asLong());
+    }
+    /** Whether somebody could go straight on toward that spot, to within so far of it, with nothing in the way and boards underfoot. */
+    private static boolean open(net.minecraft.world.entity.Entity who,Vec3 to,double until){
+        var way=to.subtract(who.position()).multiply(1,0,1);double length=way.length();
+        for(double at=0;at<length-until;at+=.2){var body=who.getBoundingBox().move(way.scale(at/length));if(!who.level().noCollision(who,body)||who.level().noCollision(who,body.move(0,-.1,0)))return false;}
+        return true;
+    }
+    /**
+     * 0.4.842: whoever takes the hand is on their feet for the dance, and on open floor. From the far side of a long table they are drawn out to where the
+     * one who asked stands: nobody dances sitting down, or with a bench between them.
+     */
+    private static void rise(ServerPlayer p,LiteraryActor a){
+        if(p.isPassenger())p.stopRiding();
+        if(Math.abs(a.getY()-p.getY())<.6&&open(p,a.position(),.85))return;
+        var l=p.serverLevel();Vec3 best=null;double least=Double.POSITIVE_INFINITY;
+        for(double far=1;far<=4;far+=.25)for(int turn=0;turn<16;turn++){
+            var spot=a.position().add(Math.cos(turn*Math.PI/8)*far,0,Math.sin(turn*Math.PI/8)*far);var body=p.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(spot);
+            // Room for a step on every side, and boards under it.
+            if(!l.noCollision(p,body.inflate(1,0,1).move(0,.01,0))||l.noCollision(p,body.move(0,-.1,0)))continue;
+            double cost=far*2+spot.distanceTo(p.position());if(cost<least){least=cost;best=spot;}
+        }
+        if(best==null)return;
+        var to=a.position().subtract(best);p.teleportTo(l,best.x,best.y,best.z,(float)Math.toDegrees(Math.atan2(-to.x,to.z)),p.getXRot());
+    }
+    /** Whether this reader is in the middle of a dance; nobody sits down in one. */
+    public static boolean dancing(ServerPlayer p){
+        if(HouseReadSites.inside(p)!=HouseReadSites.Room.SHELTER)return false;
+        var t=HouseReadSites.state(p.server,p.getUUID()).getCompound(HouseReadSites.Room.SHELTER.key());return !t.getString("Dance").isEmpty()&&!t.getBoolean("Settled");
     }
     /**
      * Dancing: an arm's length in front of the reader on the line between them (side by side with both), swaying in place.
@@ -181,7 +226,7 @@ public final class HouseReadShelter {
         var own=HouseReadSites.state(p.server,p.getUUID());var t=own.getCompound(HouseReadSites.Room.SHELTER.key());
         if(!t.getBoolean("SongStarted")||t.getBoolean("Settled")||!t.getString("Dance").isEmpty())return;
         if(p.distanceToSqr(a)>REACH*REACH){p.displayClientMessage(Component.literal("Too far away to reach.").withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),true);return;}
-        begin(p,t,a.role()==LiteraryActor.READ_MAN?"man":"woman");own.put(HouseReadSites.Room.SHELTER.key(),t);HouseReadSites.save(p.server,p.getUUID(),own);
+        rise(p,a);begin(p,t,a.role()==LiteraryActor.READ_MAN?"man":"woman");own.put(HouseReadSites.Room.SHELTER.key(),t);HouseReadSites.save(p.server,p.getUUID(),own);
     }
     /** The dance begins, and with it the answer: who was danced with, kept by itself, settles the read. */
     static void begin(ServerPlayer p,CompoundTag t,String who){

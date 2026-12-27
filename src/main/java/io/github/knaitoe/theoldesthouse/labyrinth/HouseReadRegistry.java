@@ -36,11 +36,17 @@ public final class HouseReadRegistry {
     public static final DeferredBlock<DoorBlock> SCREEN=BLOCKS.register("read_screen_door",()->new DoorBlock(BlockSetType.OAK,wood().noOcclusion()){});
     // 0.4.160: the quiet rooms' own materials (tools/house_read_materials_art.py), on vanilla templates so they connect and turn.
     private static DeferredBlock<Block> cube(String id){return BLOCKS.registerBlock(id,Block::new,wood());}
+    /** 0.4.842: a sky painted on a block, to stand behind a window. No pane joins it: a second one had stood there, edge on, behind the first. */
+    private static DeferredBlock<Block> sky(String id){
+        return BLOCKS.registerBlock(id,p->new Block(p){
+            @Override protected net.minecraft.world.phys.shapes.VoxelShape getBlockSupportShape(net.minecraft.world.level.block.state.BlockState s,net.minecraft.world.level.BlockGetter l,net.minecraft.core.BlockPos at){return net.minecraft.world.phys.shapes.Shapes.empty();}
+        },wood());
+    }
     public static final DeferredBlock<Block> CARPET=cube("read_carpet"),CEILING_TILE=cube("read_ceiling_tile"),CEILING=cube("read_ceiling"),COUNTER=cube("read_counter"),
-        ASPHALT=cube("read_asphalt"),ASPHALT_LINE=cube("read_asphalt_line"),LOT_WALL=cube("read_lot_wall"),OVERCAST=cube("read_overcast"),PORCH_BOARDS=cube("read_porch_boards"),
-        SHINGLES=cube("read_shingles"),TRIM=cube("read_trim"),FLOORBOARDS=cube("read_floorboards"),WAINSCOT=cube("read_wainscot"),NIGHT=cube("read_night"),
+        ASPHALT=cube("read_asphalt"),ASPHALT_LINE=cube("read_asphalt_line"),LOT_WALL=cube("read_lot_wall"),OVERCAST=sky("read_overcast"),PORCH_BOARDS=cube("read_porch_boards"),
+        SHINGLES=cube("read_shingles"),TRIM=cube("read_trim"),FLOORBOARDS=cube("read_floorboards"),WAINSCOT=cube("read_wainscot"),NIGHT=sky("read_night"),
         // 0.4.168: the kitchen window's four o'clock sky.
-        AFTERNOON=cube("read_afternoon");
+        AFTERNOON=sky("read_afternoon");
     public static final DeferredBlock<RotatedPillarBlock> POST=BLOCKS.registerBlock("read_post",RotatedPillarBlock::new,wood()),DOCK_POST=BLOCKS.registerBlock("read_dock_post",RotatedPillarBlock::new,wood());
     public static final DeferredBlock<SlabBlock> PORCH_SLAB=BLOCKS.registerBlock("read_porch_board_slab",SlabBlock::new,wood()),SHINGLE_SLAB=BLOCKS.registerBlock("read_shingle_slab",SlabBlock::new,wood()),SHAKE_SLAB=BLOCKS.registerBlock("read_shake_slab",SlabBlock::new,wood());
     public static final DeferredBlock<StairBlock> PORCH_STEP=BLOCKS.register("read_porch_step",()->new StairBlock(PORCH_BOARDS.get().defaultBlockState(),wood())),SHINGLE_STAIRS=BLOCKS.register("read_shingle_stairs",()->new StairBlock(SHINGLES.get().defaultBlockState(),wood())),

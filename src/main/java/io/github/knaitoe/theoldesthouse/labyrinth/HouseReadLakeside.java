@@ -2,6 +2,7 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import net.minecraft.core.*;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
@@ -39,6 +40,11 @@ public final class HouseReadLakeside {
         if(z>=3)h=Math.max(h,-1);
         if(z>=-6)h=Math.min(h,-1+Math.max(0,Math.abs(x)-10)/3);
         return deck(x,z)?Math.min(h,WATER):h;
+    }
+    /** How high in this block the rain comes to rest, or less than nothing if it falls past it, as it does past a post: that is too thin to keep it off what is round it. */
+    public static double rests(BlockGetter l,BlockPos at,BlockState s){
+        double water=s.getFluidState().isEmpty()?-1:s.getFluidState().getHeight(l,at);
+        return s.blocksMotion()&&!(s.getBlock() instanceof FenceBlock)?Math.max(water,s.getCollisionShape(l,at).max(Direction.Axis.Y)):water;
     }
     /** The trodden way from the two doors, off among the trees. */
     private static boolean path(int x,int z){return z>=4&&(z<=5?Math.abs(x)<=5:Math.abs(x-(z-5)*1.2)<=1.6);}

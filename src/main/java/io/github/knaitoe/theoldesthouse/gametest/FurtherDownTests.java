@@ -647,7 +647,7 @@ public final class FurtherDownTests {
             h.assertTrue(at(p,b[0],new BlockPos(4,1,-30)).isAir()&&at(p,b[0],new BlockPos(4,1,-32)).isAir(),"by the door, kept clear");
             h.assertTrue(is(at(p,b[0],HouseReadHall.HOARD_COAT),HouseReadPropBlock.Part.CHILD_COAT),"a child's coat on a low hook");
             h.assertTrue(is(at(p,b[0],HouseReadHall.HOARD_SHOES),HouseReadPropBlock.Part.SHOES),"and a small pair of shoes");
-            h.assertTrue(at(p,b[0],new BlockPos(9,2,-31)).is(Blocks.GLASS_PANE),"a window at the end of the path");
+            h.assertTrue(at(p,b[0],new BlockPos(9,2,-31)).is(HouseReadRegistry.WINDOW.get()),"a window at the end of the path");
             h.assertTrue(is(at(p,b[0],new BlockPos(8,1,-31)),HouseReadPropBlock.Part.NEWSPAPERS),"blocked");
             boolean bags=false,boxes=false;for(int x=4;x<=8;x++)for(int y=0;y<=2;y++)for(int z=-33;z<=-29;z++){var s=at(p,b[0],new BlockPos(x,y,z));bags|=CalderTownBlock.is(s,CalderTownBlock.Kind.BAGS);boxes|=CalderTownBlock.is(s,CalderTownBlock.Kind.BOXES);}
             h.assertTrue(bags&&boxes,"bags and boxes");

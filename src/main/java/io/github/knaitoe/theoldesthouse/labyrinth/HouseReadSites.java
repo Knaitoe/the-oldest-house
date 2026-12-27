@@ -338,8 +338,8 @@ public final class HouseReadSites {
         own.put(room.key(),visit);save(p.server,p.getUUID(),own);
     }
     private static boolean underPorch(ServerPlayer p,BlockPos b){return p.getY()<b.getY()+1&&Math.abs(p.getX()-b.getX()-.5)<6.6&&p.getZ()>b.getZ()-8.5&&p.getZ()<b.getZ()-1.5;}
-    /** Indoors past the screen door, on the house's raised floor. */
-    private static boolean inHouse(ServerPlayer p,BlockPos b){return p.getZ()<b.getZ()-8&&Math.abs(p.getX()-b.getX())<5&&p.getY()>=b.getY()+2.8;}
+    /** Indoors past the screen door, on the house's raised floor, and not on what lies as high behind the house (0.4.842). */
+    private static boolean inHouse(ServerPlayer p,BlockPos b){return p.getZ()<b.getZ()-8&&p.getZ()>b.getZ()-24&&Math.abs(p.getX()-b.getX())<5&&p.getY()>=b.getY()+2.8;}
     private static boolean onRoad(ServerPlayer p,BlockPos b){return p.getX()>b.getX()+10&&p.getX()<b.getX()+17&&p.getZ()<b.getZ()-18;}
     /** The porch (0.4.159): the 200 ticks after the whistle are its window; what the reader does first in them sets HOME. */
     private static void porch(ServerPlayer p,BlockPos b,CompoundTag visit,int age){

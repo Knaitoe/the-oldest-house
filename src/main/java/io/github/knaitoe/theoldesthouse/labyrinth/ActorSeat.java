@@ -19,7 +19,9 @@ public record ActorSeat(int seatHeight,@Nullable Direction facing){
             ||HeDidItBlock.is(s,HeDidItBlock.Kind.CHAIR)||MoviePropBlock.is(s,MoviePropBlock.Kind.LAWN_CHAIR)||PittBlock.is(s,PittBlock.Kind.BRAD)||PeopleLightsBlock.is(s,PeopleLightsBlock.Kind.CHAIR)
             ||VacantBlock.is(s,VacantBlock.Kind.CHAIR)||TraceBlock.is(s,TraceBlock.Kind.CHAIR)||PellThing.is(s,PellThing.Kind.STOOL)||PellThing.seat(s)||LodgingBlock.is(s,LodgingBlock.Kind.BENCH)
             ||LodgingThing.seat(s)||LongerBlock.seat(s)||KingBlock.is(s,KingBlock.Kind.FEAST_CHAIR)||FallowBlock.is(s,FallowBlock.Kind.STOOL)||WaxBlock.is(s,WaxBlock.Kind.CHAIR)
-            ||ColdBlock.is(s,ColdBlock.Kind.CHAIR)||LastSeenBlock.is(s,LastSeenBlock.Kind.CHAIR)||UsherBlock.is(s,UsherBlock.Kind.CHAIR);
+            ||ColdBlock.is(s,ColdBlock.Kind.CHAIR)||LastSeenBlock.is(s,LastSeenBlock.Kind.CHAIR)||UsherBlock.is(s,UsherBlock.Kind.CHAIR)
+            // The boat shelter's benches, and all else that stands on its deck: a chest or a crate low enough to be stepped on is no way either.
+            ||HouseReadDeckBlock.standing(s);
     }
     public static @Nullable ActorSeat of(LiteraryActor a){
         var state=a.level().getBlockState(a.blockPosition());

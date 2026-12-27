@@ -16,7 +16,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.*;
 import net.minecraft.util.*;
 import net.minecraft.world.level.LightLayer;
-import net.minecraft.world.level.block.LiquidBlock;
 
 /**
  * 0.4.842 (docs/QUIET_ROOMS_0_4_842.md): the rain round the boat shelter. It had been a sound, and a drop now and then beside the rails. The game's
@@ -46,8 +45,8 @@ final class HouseReadRain {
         var at=new BlockPos.MutableBlockPos();
         for(int z=0;z<D;z++){
             int i=x*D+z;TOP[i]=Float.NaN;at.set(base.getX()+X0+x,base.getY(),base.getZ()+Z0+z);if(!level.hasChunkAt(at))continue;
-            for(int y=SKY-1;y>FLOOR;y--){at.setY(base.getY()+y);var s=level.getBlockState(at);if(!s.blocksMotion()&&s.getFluidState().isEmpty())continue;
-                TOP[i]=y+(float)Math.max(s.getCollisionShape(level,at).max(Direction.Axis.Y),s.getFluidState().getHeight(level,at));WET[i]=s.getBlock() instanceof LiquidBlock;break;}
+            for(int y=SKY-1;y>FLOOR;y--){at.setY(base.getY()+y);var s=level.getBlockState(at);double top=HouseReadLakeside.rests(level,at,s);if(top<0)continue;
+                TOP[i]=y+(float)top;WET[i]=!s.getFluidState().isEmpty()&&top<=s.getFluidState().getHeight(level,at);break;}
             for(int k=0;k<AT.length;k++){at.setY(base.getY()+AT[k]);LIT[i*AT.length+k]=(byte)level.getBrightness(LightLayer.BLOCK,at);}
         }
     }
@@ -88,7 +87,7 @@ final class HouseReadRain {
     }
 
     /**
-     * What the rain does where it lands: rings that widen on the lake, small crowns on boards, rails and earth, and water that runs off the eaves in
+     * What the rain does where it lands: rings that widen on the lake, small crowns on boards and earth, and water that runs off the eaves in
      * lines and through one leak in the roof into the pail under it. All of it is worked out from the clock, so nothing has to be kept.
      */
     private static void landing(BufferBuilder out,int ticks,float partial,double ex,double ey,double ez){

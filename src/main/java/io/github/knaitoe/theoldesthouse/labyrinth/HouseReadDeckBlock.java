@@ -32,6 +32,8 @@ public final class HouseReadDeckBlock extends HorizontalDirectionalBlock {
     public static BlockState of(Kind kind,Direction facing){return HouseReadRegistry.DECK.get().defaultBlockState().setValue(KIND,kind).setValue(FACING,facing);}
     public static boolean is(BlockState s,Kind kind){return s.is(HouseReadRegistry.DECK.get())&&s.getValue(KIND)==kind;}
     public static boolean seat(BlockState s){return is(s,Kind.BENCH_LEFT)||is(s,Kind.BENCH)||is(s,Kind.BENCH_RIGHT);}
+    /** What stands on the deck, benches and tables and whatever else is in the way there. */
+    public static boolean standing(BlockState s){return s.is(HouseReadRegistry.DECK.get())&&!onWall(s)&&s.getValue(KIND)!=Kind.CANDLE;}
     /** What hangs on the wall or the post behind it, or leans there. */
     public static boolean onWall(BlockState s){return switch(s.getValue(KIND)){case LIFE_RING,VESTS,NOTICES,OARS_LOW,OARS_HIGH,RODS_LOW,RODS_HIGH->true;default->false;};}
     public static int light(BlockState s){return s.getValue(KIND)==Kind.CANDLE?8:0;}

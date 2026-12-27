@@ -27,6 +27,7 @@ final class HouseReadAudit {
     /** Set into a ceiling, strung between posts, hung in a doorway, floating or carried by its neighbours. */
     private static final Set<HouseReadPropBlock.Part> FREE=EnumSet.of(CEILING_PANEL,CURTAIN,RECEPTION,STRING_LIGHT,SWING,ROWBOAT,TABLE_MID,FRAME_LOW,FRAME_STAY,FRAME_HIGH,FRAME_NECK,FRAME_END,FRAME_BAR);
     private static final double FLUSH=.02;
+    private static final Set<Block> SKY=Set.of(HouseReadRegistry.NIGHT.get(),HouseReadRegistry.OVERCAST.get(),HouseReadRegistry.AFTERNOON.get());
 
     static void check(GameTestHelper h,ServerLevel l,BlockPos b,HouseReadSites.Room room){
         var area=HouseReadRooms.bounds(b,room);var problems=new ArrayList<String>();
@@ -36,6 +37,8 @@ final class HouseReadAudit {
             if(key.getNamespace().equals("minecraft")&&!NATURAL.contains(state.getBlock()))problems.add("plain vanilla "+key.getPath()+" at "+rel.toShortString());
             if(state.getFluidState().isEmpty()){var joined=Block.updateFromNeighbourShapes(state,l,at.immutable());if(!joined.equals(state)&&!joined.isAir())problems.add("unjoined "+key.getPath()+" at "+rel.toShortString());}
             if(state.getBlock() instanceof HouseReadPropBlock)fitting(l,at.immutable(),rel,state,problems);
+            // What is only painted to look like the sky outside is nothing a pane joins: a second one, seen edge-on, stood behind the window.
+            if(state.getBlock() instanceof CrossCollisionBlock)for(var side:Direction.Plane.HORIZONTAL)if(state.getValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side))&&SKY.contains(l.getBlockState(at.relative(side)).getBlock()))problems.add("a pane joined to the sky behind it at "+rel.toShortString());
         }
         h.assertTrue(problems.isEmpty(),room+" audit: "+problems.size()+" problem(s): "+String.join("; ",problems.subList(0,Math.min(12,problems.size()))));
     }

@@ -232,7 +232,7 @@ public final class HouseReadPorch {
     static boolean onGravel(ServerPlayer p){var below=p.serverLevel().getBlockState(p.blockPosition().below());return below.is(Blocks.GRAVEL);}
     static boolean onSteps(ServerPlayer p,BlockPos b){return p.getY()<b.getY()+3&&Math.abs(p.getX()-b.getX()-.5)<1.6&&p.getZ()>b.getZ()-2.2&&p.getZ()<b.getZ()+1.2;}
     static boolean atScreen(ServerPlayer p,BlockPos b){return p.getY()>=b.getY()+2.8&&Math.abs(p.getX()-b.getX()-.5)<1.8&&p.getZ()>b.getZ()-7.9&&p.getZ()<b.getZ()-5.5;}
-    static boolean outside(ServerPlayer p,BlockPos b){return p.getZ()>b.getZ()-8||p.getY()<b.getY()+2.8;}
+    static boolean outside(ServerPlayer p,BlockPos b){return p.getZ()>b.getZ()-8||p.getZ()<b.getZ()-24||p.getY()<b.getY()+2.8;}
     static boolean atSwing(ServerPlayer p,BlockPos b){return p.getX()>b.getX()-11.5&&p.getX()<b.getX()-7.5&&Math.abs(p.getZ()-b.getZ()-2.5)<1.6;}
     static boolean atFence(ServerPlayer p,BlockPos b){return p.getX()<b.getX()-13.5&&p.getZ()>b.getZ()-24&&p.getZ()<b.getZ()-12;}
 
@@ -558,6 +558,7 @@ public final class HouseReadPorch {
      */
     static boolean use(ServerPlayer p,BlockPos b,BlockPos at,HouseReadPropBlock.Part part){
         if(part==HouseReadPropBlock.Part.SUPPER){eat(p,at);return true;}
+        if(part==HouseReadPropBlock.Part.WALL_CLOCK){p.displayClientMessage(Component.literal("The kitchen clock says about half past six."),true);return true;}
         if(part==HouseReadPropBlock.Part.BALL){
             p.serverLevel().setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_ALL);
             HouseReadMoments.borrow(p,HouseReadSites.Room.PORCH,new ItemStack(HouseReadRegistry.BALL.get()),false);
