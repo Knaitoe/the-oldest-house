@@ -294,7 +294,8 @@ WIRE = ((), ((3, 9, 1),), ((5, 8, -1), (8, 13, -1)))
 
 
 def cable():
-    """Black rubber: four rows to a look, two for its top with a dull light along one of them, two for its side; below them its cut end, with the copper."""
+    """Black rubber: four rows to a look, two for its top with a dull light along one of them, two for its side; below them its cut end, with the copper, and
+    0.4.841: the brown glaze of the insulator it is tied to."""
     im = Image.new('RGBA', (16, 16)); rnd = random.Random(870)
     for y in range(16):
         for x in range(16):
@@ -303,7 +304,27 @@ def cable():
         looks.tint(im, x, y, k, 1)
     for x, y, c in ((0, 12, '#29282a'), (1, 12, '#b0764a'), (0, 13, '#8a5a38'), (1, 13, '#161517')):
         im.putpixel((x, y), shade(c, 0))
+    for y, row in enumerate(('abbbbbba', 'bbccccbb', 'bccccccd', 'dddddddd')):
+        for x, c in enumerate(row):
+            im.putpixel((8 + x, 12 + y), shade({'a': '#7a4a30', 'b': '#8e5a3a', 'c': '#6a3d27', 'd': '#4c2a1b'}[c], 0))
     return im
+
+
+def pole(stage):
+    """0.4.841: the wire on the pole at the east end of its fall: going up it (1), its foot, where the length on the ground turns up it (2), and its end, tied to
+    an insulator (3). A cable of another make had stood there, yellow and nearly a block away from the end of this one."""
+    top = 10 if stage == 3 else 16
+    side = lambda u, v, w: {'texture': '#cable', 'uv': [16 - top, v, 16, v + w], 'rotation': 90}
+    parts = [{'from': [14, 0, 7], 'to': [16, top, 9], 'faces': {'west': side(0, 0, 2), 'north': side(0, 2, 2), 'south': side(0, 2, 2)}}]
+    if stage == 2:
+        parts.append({'from': [0, 0, 7], 'to': [14, 2, 9], 'faces': {
+            'up': {'texture': '#cable', 'uv': [0, 0, 14, 2]}, 'down': {'texture': '#cable', 'uv': [0, 2, 14, 4]}, 'south': {'texture': '#cable', 'uv': [0, 2, 14, 4]},
+            'north': {'texture': '#cable', 'uv': [2, 2, 16, 4]}, 'west': {'texture': '#cable', 'uv': [0, 12, 2, 14]}}})
+    if stage == 3:
+        glaze = lambda w, h, v=12: {'texture': '#cable', 'uv': [8, v, 8 + w, v + h]}
+        parts += [{'from': [13, 9, 6], 'to': [16, 12, 10], 'faces': {'west': glaze(4, 3), 'north': glaze(3, 3), 'south': glaze(3, 3), 'up': glaze(3, 4), 'down': glaze(3, 1, 15)}},
+                  {'from': [14, 12, 7], 'to': [16, 13, 9], 'faces': {'west': glaze(2, 1, 13), 'north': glaze(2, 1, 13), 'south': glaze(2, 1, 13), 'up': glaze(2, 2, 13)}}]
+    return {'textures': {'cable': OWN + 'cable', 'particle': OWN + 'cable'}, 'elements': parts}
 
 
 def wire(look):
@@ -345,25 +366,27 @@ def drawn():
         lay('plaster_2', look, torn(look % len(TORN), look >= len(TORN)), 1, (0, 180))
     for look in range(len(WIRE)):
         models[f'cable_{look}'] = wire(look)
+    for stage in (1, 2, 3):
+        models['cable_' + ('pole', 'foot', 'top')[stage - 1]] = pole(stage)
     for kind in ('plaster', 'rubble', 'seam', 'deep_step', 'cable'):
-        for stage in range(3):
+        for stage in range(4):
             key = f'kind={kind},stage={stage}'
             if kind == 'plaster':
-                variants[key] = every[f'plaster_{stage}']; continue
+                variants[key] = every[f'plaster_{min(stage, 2)}']; continue
             elif kind == 'rubble':
                 variants[key] = [{'model': OWN + f'rubble_{look}', **({'y': y} if y else {}), 'weight': 2 if drops else 1}
                                  for look, (_, drops) in enumerate(HEAPS) for y in looks.EVERY_WAY]; continue
             elif kind == 'cable':
-                variants[key] = [{'model': OWN + f'cable_{look}'} for look in range(len(WIRE))]; continue
+                variants[key] = {'model': OWN + 'cable_' + ('pole', 'foot', 'top')[stage - 1]} if stage else [{'model': OWN + f'cable_{look}'} for look in range(len(WIRE))]; continue
             textures = {'floor': NS + 'block/dark_hall/floor', 'ash': NS + 'block/dark_hall/ash', 'particle': NS + 'block/dark_hall/floor'}
             if kind == 'seam':
                 # A visible hairline, then a wider warning joint; collision stays whole until the floor actually opens.
-                gap = 1 if stage == 0 else 3
+                stage = min(stage, 2); gap = 1 if stage == 0 else 3
                 parts = [piece([0, 0, 0], [16, 15, 16], 'ash'),
                          piece([0, 15, 0], [16, 16, 8 - gap / 2], 'floor'),
                          piece([0, 15, 8 + gap / 2], [16, 16, 16], 'floor')]
             else:
-                parts = [piece([0, 0, 0], [16, 8, 16], 'floor')]
+                stage = min(stage, 2); parts = [piece([0, 0, 0], [16, 8, 16], 'floor')]
             models[f'{kind}_{stage}'] = {'textures': textures, 'elements': parts}
             variants[key] = {'model': OWN + f'{kind}_{stage}'}
     return images, models, variants

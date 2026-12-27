@@ -230,6 +230,80 @@
         "weight": 1
       }
     ],
+    "kind=plaster,stage=3": [
+      {
+        "model": "the_oldest_house:block/hallway_variants/plaster_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/plaster_2",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/plaster_2_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/plaster_2_1",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/plaster_2_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/plaster_2_2",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/plaster_2_3",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/plaster_2_3",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/plaster_2_4",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/plaster_2_4",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/plaster_2_5",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/plaster_2_5",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/plaster_2_6",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/plaster_2_6",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/plaster_2_7",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/plaster_2_7",
+        "y": 180,
+        "weight": 1
+      }
+    ],
     "kind=rubble,stage=0": [
       {
         "model": "the_oldest_house:block/hallway_variants/rubble_0",
@@ -521,6 +595,103 @@
         "weight": 1
       }
     ],
+    "kind=rubble,stage=3": [
+      {
+        "model": "the_oldest_house:block/hallway_variants/rubble_0",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/rubble_0",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/rubble_0",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/rubble_0",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/rubble_1",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/rubble_1",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/rubble_1",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/rubble_1",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/rubble_2",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/rubble_2",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/rubble_2",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/rubble_2",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/rubble_3",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/rubble_3",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/rubble_3",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/rubble_3",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/rubble_4",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/rubble_4",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/rubble_4",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hallway_variants/rubble_4",
+        "y": 270,
+        "weight": 1
+      }
+    ],
     "kind=seam,stage=0": {
       "model": "the_oldest_house:block/hallway_variants/seam_0"
     },
@@ -530,6 +701,9 @@
     "kind=seam,stage=2": {
       "model": "the_oldest_house:block/hallway_variants/seam_2"
     },
+    "kind=seam,stage=3": {
+      "model": "the_oldest_house:block/hallway_variants/seam_2"
+    },
     "kind=deep_step,stage=0": {
       "model": "the_oldest_house:block/hallway_variants/deep_step_0"
     },
@@ -537,6 +711,9 @@
       "model": "the_oldest_house:block/hallway_variants/deep_step_1"
     },
     "kind=deep_step,stage=2": {
+      "model": "the_oldest_house:block/hallway_variants/deep_step_2"
+    },
+    "kind=deep_step,stage=3": {
       "model": "the_oldest_house:block/hallway_variants/deep_step_2"
     },
     "kind=cable,stage=0": [
@@ -550,27 +727,14 @@
         "model": "the_oldest_house:block/hallway_variants/cable_2"
       }
     ],
-    "kind=cable,stage=1": [
-      {
-        "model": "the_oldest_house:block/hallway_variants/cable_0"
-      },
-      {
-        "model": "the_oldest_house:block/hallway_variants/cable_1"
-      },
-      {
-        "model": "the_oldest_house:block/hallway_variants/cable_2"
-      }
-    ],
-    "kind=cable,stage=2": [
-      {
-        "model": "the_oldest_house:block/hallway_variants/cable_0"
-      },
-      {
-        "model": "the_oldest_house:block/hallway_variants/cable_1"
-      },
-      {
-        "model": "the_oldest_house:block/hallway_variants/cable_2"
-      }
-    ]
+    "kind=cable,stage=1": {
+      "model": "the_oldest_house:block/hallway_variants/cable_pole"
+    },
+    "kind=cable,stage=2": {
+      "model": "the_oldest_house:block/hallway_variants/cable_foot"
+    },
+    "kind=cable,stage=3": {
+      "model": "the_oldest_house:block/hallway_variants/cable_top"
+    }
   }
 }

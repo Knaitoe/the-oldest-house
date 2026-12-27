@@ -108,6 +108,8 @@ public final class HeaderTanks {
         }
         fill(l,b,pit,level);
     }
+    /** What shows behind a ladder, or round a pipe's mouth, is marked like the wall either side of it (0.4.841: the line round the pit had gaps there). */
+    static void line(ServerLevel l,BlockPos b,int x,int z,int mark,int faint){set(l,b,x,mark,z,mat("mark"));set(l,b,x,faint,z,mat("faint"));}
     /** Sets a pit's water to {@code level} layers and its platform on top. */
     static void fill(ServerLevel l,BlockPos b,Pit pit,int level){
         for(int y=pit.floor()+1;y<=pit.platformY(pit.max());y++)for(int x=-2;x<=2;x++)for(int z=pit.z1();z<=pit.z0();z++){
@@ -133,10 +135,13 @@ public final class HeaderTanks {
     static void tankWater(ServerLevel l,BlockPos b,BlockPos inside,int level){
         for(int i=0;i<TANK_FULL;i++)for(int x=0;x<=1;x++)for(int z=0;z>=-1;z--)set(l,b,inside.offset(x,i,z),i<level?Blocks.WATER.defaultBlockState():Blocks.AIR.defaultBlockState());
     }
-    /** A pipe down a wall: a joint in the ceiling, a run down to just above the floor, and whatever is fitted part way. */
+    /**
+     * A pipe down a wall: a joint under the ceiling, a run down to just above the floor, and whatever is fitted part way. (0.4.841: the joint had
+     * stood in the ceiling itself, in the place of one of its boards, with the attic to be seen round it.)
+     */
     static void pipeDown(ServerLevel l,BlockPos b,int x,int z,Direction facing,int from,int to){
-        set(l,b,x,6,z,TankBlock.of(PIPE,facing,TankBlock.JOINT));
-        for(int y=from;y>=to;y--)if(!TankBlock.is(l.getBlockState(b.offset(x,y,z)),VALVE)&&!TankBlock.is(l.getBlockState(b.offset(x,y,z)),GAUGE))set(l,b,x,y,z,TankBlock.of(PIPE,facing,TankBlock.RISE));
+        set(l,b,x,from,z,TankBlock.of(PIPE,facing,TankBlock.JOINT));
+        for(int y=from-1;y>=to;y--)if(!TankBlock.is(l.getBlockState(b.offset(x,y,z)),VALVE)&&!TankBlock.is(l.getBlockState(b.offset(x,y,z)),GAUGE))set(l,b,x,y,z,TankBlock.of(PIPE,facing,TankBlock.RISE));
     }
     static void lantern(ServerLevel l,BlockPos b,int x,int y,int z){set(l,b,x,y,z,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));}
     /** The room's narrow parts: walls either side of a pit where the gallery stops. */
@@ -148,7 +153,7 @@ public final class HeaderTanks {
         pit(l,b,EARLY_PIT,-2,-4,solved?4:1);
         // The gallery runs round three sides and stops short of the doorway: the last two rows of the pit have walls either side.
         sides(l,b,-8,-9);
-        ladder(l,b,2,-4,EARLY_PIT.floor());
+        ladder(l,b,2,-4,EARLY_PIT.floor());line(l,b,2,-3,-2,-4);line(l,b,4,EARLY_OUTLET.getZ(),-2,-4);line(l,b,4,EARLY_INTAKE.getZ(),-2,-4);
         // The attic tank over the gallery's east end, its sight glass to the west, seen through the open hatch beside it.
         tank(l,b,EARLY_TANK,Direction.WEST,solved?1:TANK_FULL);
         for(int x=-1;x<=0;x++)for(int z=-2;z>=-3;z--)set(l,b,x,6,z,Blocks.AIR.defaultBlockState());
@@ -159,7 +164,7 @@ public final class HeaderTanks {
         // The room's lamps, the attic's lamp, and the utility room's things.
         lantern(l,b,-2,5,-2);lantern(l,b,0,5,-7);lantern(l,b,-3,5,-6);lantern(l,b,-2,11,-4);
         set(l,b,-4,0,-1,Blocks.BARREL.defaultBlockState());set(l,b,-4,0,-2,Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL,3));
-        set(l,b,-4,0,-6,Blocks.CHAIN.defaultBlockState());set(l,b,-4,0,-7,Blocks.BARREL.defaultBlockState());
+        set(l,b,-4,0,-7,Blocks.BARREL.defaultBlockState());
         LabyrinthBuilder.entrance(l,b,mat("brick"),mat("tiles"),mat("boards"));
         LabyrinthBuilder.doors(l,b,EARLY);
     }
@@ -172,6 +177,7 @@ public final class HeaderTanks {
         // Walls either side of both pits: the entry, the landing and the doorway are joined only across the platforms.
         sides(l,b,-4,-8);sides(l,b,-11,-15);
         ladder(l,b,2,-3,NEAR.floor());ladder(l,b,2,-10,FAR.floor());
+        line(l,b,2,-2,-2,-4);line(l,b,-4,DEEP_OUTLET.getZ(),-2,-4);line(l,b,-4,DEEP_INTAKE.getZ(),-2,-4);line(l,b,2,-9,-2,-5);
         tank(l,b,DEEP_TANK,Direction.EAST,solved?0:TANK_FULL);
         for(int x=0;x<=1;x++)for(int z=-2;z>=-3;z--)set(l,b,x,6,z,Blocks.AIR.defaultBlockState());
         set(l,b,DEEP_VALVE,TankBlock.of(VALVE,Direction.EAST));set(l,b,DEEP_PUMP,TankBlock.of(PUMP,Direction.EAST));set(l,b,DEEP_GAUGE,TankBlock.of(GAUGE,Direction.EAST,solved?0:TANK_FULL));

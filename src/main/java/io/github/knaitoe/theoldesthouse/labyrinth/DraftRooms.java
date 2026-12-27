@@ -95,24 +95,35 @@ public final class DraftRooms {
         // The scullery's quarry tiles, and the inner wall with its door, shut.
         PuzzleRooms.fill(l,b,-6,-1,-19,6,-1,-11,tile);
         PuzzleRooms.fill(l,b,-6,0,-10,6,5,-10,plaster);door(l,b,INNER_DOOR,Direction.SOUTH,false);
-        // The laundry: the vent in the west wall, its grille shut; a line across the room with four sheets on it; a copper and a basket.
+        // The laundry: the vent in the west wall, its grille shut; a line across the room with four sheets on it. 0.4.841: and what a
+        // laundry works with, along its walls: a zinc tub, the copper and a barrel, a table with its stool, a basket at the line's end.
         set(l,b,VENT,DraftBlock.of(DraftBlock.Kind.VENT,Direction.EAST,solved?1:0));
         // 0.4.263: the line runs wall to wall (it stopped a block short of the west wall, its end in the air).
         for(int x=-6;x<=6;x++)set(l,b,new BlockPos(x,LINE_Y,LINE_Z),DraftBlock.of(LINE,Direction.NORTH));
         for(var at:SHEETS)set(l,b,at,DraftBlock.of(SHEET,Direction.NORTH));
-        set(l,b,new BlockPos(5,0,-2),Blocks.CAULDRON.defaultBlockState());set(l,b,new BlockPos(5,0,-3),Blocks.BARREL.defaultBlockState());
-        set(l,b,new BlockPos(-5,0,-2),Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.WEST));
+        set(l,b,new BlockPos(6,0,-1),PantryBlock.of(PantryBlock.Kind.TUB,Direction.WEST,0));
+        set(l,b,new BlockPos(6,0,-2),Blocks.CAULDRON.defaultBlockState());set(l,b,new BlockPos(6,0,-3),Blocks.BARREL.defaultBlockState());
+        for(int i=0;i<3;i++)set(l,b,new BlockPos(-6+i,0,-1),PantryBlock.of(PantryBlock.Kind.TABLE,Direction.NORTH,i));
+        set(l,b,new BlockPos(-5,0,-2),OrdinaryHallBlock.of(OrdinaryHallBlock.Kind.STOOL,Direction.SOUTH));
+        set(l,b,new BlockPos(6,0,-7),OrdinaryHallBlock.of(OrdinaryHallBlock.Kind.BASKET,Direction.WEST));
         set(l,b,new BlockPos(-6,0,-8),Blocks.COMPOSTER.defaultBlockState());
-        // The scullery: the sash window in the east wall, open, its curtains either side; a stone sink, a shelf, and the far door.
+        // The scullery: the sash window in the east wall, open, its curtains either side on one rail, a scrubbed table under it; a stone
+        // sink with its draining stone, a shelf over them with three crocks; and the far door.
         set(l,b,SASH,DraftBlock.of(DraftBlock.Kind.SASH,Direction.WEST,solved?1:0));
         for(var at:WINDOW_CURTAINS)set(l,b,at,DraftBlock.of(CURTAIN,Direction.WEST));
-        set(l,b,new BlockPos(-5,0,-18),Blocks.CAULDRON.defaultBlockState());set(l,b,new BlockPos(-6,0,-18),Blocks.SMOOTH_STONE.defaultBlockState());
+        rail(l,b,WINDOW_CURTAINS,Direction.WEST);
+        for(int i=0;i<3;i++)set(l,b,new BlockPos(6,0,-14-i),PantryBlock.of(PantryBlock.Kind.TABLE,Direction.WEST,i));
+        set(l,b,new BlockPos(5,0,-16),OrdinaryHallBlock.of(OrdinaryHallBlock.Kind.STOOL,Direction.EAST));
+        set(l,b,new BlockPos(-5,0,-19),Blocks.CAULDRON.defaultBlockState());set(l,b,new BlockPos(-6,0,-19),Blocks.SMOOTH_STONE.defaultBlockState());
+        for(int x:new int[]{-6,-4,-3})set(l,b,new BlockPos(x,3,-19),Blocks.FLOWER_POT.defaultBlockState());
         for(int x=-6;x<=-3;x++)set(l,b,new BlockPos(x,2,-19),Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,net.minecraft.world.level.block.state.properties.SlabType.TOP));
         for(var at:List.of(new BlockPos(0,4,-5),new BlockPos(0,4,-15)))hung(l,b,at);
         LabyrinthBuilder.entrance(l,b,plaster,boards,plaster);
         LabyrinthBuilder.doors(l,b,DRYING);
         PuzzleRooms.ironDoor(l,b,DRYING,solved);
     }
+    /** 0.4.841: the rail over a window, from the curtain at one side of it to the curtain at the other; there had been a gap between two rails. */
+    private static void rail(ServerLevel l,BlockPos b,BlockPos[] curtains,Direction facing){set(l,b,new BlockPos(curtains[0].getX(),curtains[0].getY(),(curtains[0].getZ()+curtains[1].getZ())/2),DraftBlock.of(CURTAIN,facing,DraftBlock.RAIL));}
     /** A lantern on one link of chain under the ceiling, six up (0.4.826: the link had been left out, and it hung from nothing). */
     private static void hung(ServerLevel l,BlockPos b,BlockPos at){set(l,b,at.above(),Blocks.CHAIN.defaultBlockState());set(l,b,at,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));}
     public static void buildVents(ServerLevel l,BlockPos b){
@@ -128,12 +139,13 @@ public final class DraftRooms {
         // The second room, wide: the louvre in its west wall, open, curtains either side of it; benches; the door to the third.
         set(l,b,LOUVRE,DraftBlock.of(DraftBlock.Kind.LOUVRE,Direction.EAST,solved?0:1));
         for(var at:LOUVRE_CURTAINS)set(l,b,at,DraftBlock.of(CURTAIN,Direction.EAST));
+        rail(l,b,LOUVRE_CURTAINS,Direction.EAST);
         for(int x:new int[]{-6,6})for(int z=-12;z>=-16;z--)set(l,b,new BlockPos(x,0,z),Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,x<0?Direction.WEST:Direction.EAST));
         PuzzleRooms.fill(l,b,-11,0,-19,11,5,-19,plaster);door(l,b,BC,Direction.SOUTH,false);
         // The third room: plain plaster all round, and a curtain on a rail by the east wall. Everything west of it is solid.
         PuzzleRooms.fill(l,b,-11,0,-27,1,5,-20,stone);PuzzleRooms.fill(l,b,10,0,-27,11,5,-20,plaster);
         set(l,b,SEAM_CURTAIN,DraftBlock.of(CURTAIN,Direction.WEST));
-        set(l,b,new BlockPos(3,0,-26),Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.NORTH));
+        set(l,b,new BlockPos(3,0,-27),Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.NORTH));
         // Behind the east wall: the seam (a panel that looks like the plaster round it), the passage, and the far door, shut.
         for(int y=0;y<=1;y++)set(l,b,SEAM.above(y),DraftBlock.of(DraftBlock.Kind.SEAM,Direction.WEST,solved?2:0));
         PuzzleRooms.fill(l,b,11,0,-27,11,1,-24,Blocks.AIR.defaultBlockState());
@@ -153,11 +165,13 @@ public final class DraftRooms {
         for(var at:A_SHEETS)set(l,b,at,DraftBlock.of(SHEET,Direction.NORTH));
         set(l,b,AIRING_HOOK,TraceBlock.of(TraceBlock.Kind.HOOK,Direction.EAST));
         // The second room, wide: the louvre in its west wall, open, curtains either side; its own line of sheets; furniture under dust
-        // sheets; the loose chair. The wall at its far end is plaster, as the room behind it is.
-        TraceRooms.wall(l,b,-11,11,-9);TraceRooms.wall(l,b,-11,11,-19);
-        for(int x=2;x<=9;x++)for(int y=0;y<=5;y++)set(l,b,new BlockPos(x,y,-19),plaster);
+        // sheets; the loose chair. The wall at its far end is plaster, as the room behind it is (0.4.841: all of it; eight blocks of it had
+        // been, in the middle of a papered wall).
+        TraceRooms.wall(l,b,-11,11,-9);
+        for(int x=-11;x<=11;x++)for(int y=0;y<=5;y++)set(l,b,new BlockPos(x,y,-19),plaster);
         set(l,b,LOUVRE,DraftBlock.of(DraftBlock.Kind.LOUVRE,Direction.EAST,solved?0:1));
         for(var at:LOUVRE_CURTAINS)set(l,b,at,DraftBlock.of(CURTAIN,Direction.EAST));
+        rail(l,b,LOUVRE_CURTAINS,Direction.EAST);
         // 0.4.263: both rooms' lines are tied to their walls; this one ran four blocks either way and ended in the middle of the room.
         for(int x=-11;x<=11;x++)set(l,b,new BlockPos(x,3,-13),DraftBlock.of(LINE,Direction.NORTH));
         for(var at:B_SHEETS)set(l,b,at,DraftBlock.of(SHEET,Direction.NORTH));
@@ -278,7 +292,7 @@ public final class DraftRooms {
                     PuzzleRooms.ironDoor(l,b,place,true);l.playSound(null,b.offset(PuzzleRooms.farDoor(place)),SoundEvents.IRON_DOOR_OPEN,SoundSource.BLOCKS,.8F,.7F);}
             }
             case SHEET->PuzzleRooms.say(p,stage==1?"The sheet is bellied out on the line, pulled one way by the air.":"A sheet on the line, hanging still, nearly dry.");
-            case CURTAIN->PuzzleRooms.say(p,stage==1?"The curtain is pulled flat against the wall behind it, as if the wall were breathing in.":"A curtain on a rail, hanging still.");
+            case CURTAIN->PuzzleRooms.say(p,stage==DraftBlock.RAIL?"The rail the two curtains hang from.":stage==1?"The curtain is pulled flat against the wall behind it, as if the wall were breathing in.":"A curtain on a rail, hanging still.");
             case GRATE->PuzzleRooms.say(p,"A grate in the ceiling. Air comes down through it, cold, and never stops.");
             case LINE->{return false;}
         }

@@ -21,7 +21,9 @@ public final class HallwayFittingBlock extends Block {
         @Override public String getSerializedName() { return name().toLowerCase(java.util.Locale.ROOT); }
     }
     public static final EnumProperty<Kind> KIND = EnumProperty.create("kind", Kind.class);
-    public static final IntegerProperty STAGE = IntegerProperty.create("stage", 0, 2);
+    public static final IntegerProperty STAGE = IntegerProperty.create("stage", 0, 3);
+    /** 0.4.841: the fallen wire: a length on the ground, and on the pole at its east end: a length going up, its foot, and its end at the insulator. */
+    public static final int GROUND = 0, POLE = 1, FOOT = 2, TOP = 3;
 
     public HallwayFittingBlock(Properties properties) {
         super(properties);
@@ -41,7 +43,12 @@ public final class HallwayFittingBlock extends Block {
             case RUBBLE -> box(0, 0, 0, 16, 3, 16);
             case SEAM -> Shapes.block();
             case DEEP_STEP -> box(0, 0, 0, 16, 8, 16);
-            case CABLE -> box(0, 0, 6, 16, 2, 10);
+            case CABLE -> switch (state.getValue(STAGE)) {
+                case POLE -> box(13, 0, 6, 16, 16, 10);
+                case FOOT -> Shapes.or(box(0, 0, 6, 16, 2, 10), box(13, 0, 6, 16, 16, 10));
+                case TOP -> box(13, 0, 6, 16, 13, 10);
+                default -> box(0, 0, 6, 16, 2, 10);
+            };
         };
     }
     @Override protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos at, CollisionContext context) {

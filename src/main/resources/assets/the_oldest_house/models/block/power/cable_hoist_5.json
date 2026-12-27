@@ -1,0 +1,215 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "j": "the_oldest_house:block/power/junction",
+    "c": "the_oldest_house:block/power/cable_hoist",
+    "particle": "the_oldest_house:block/power/junction"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        4,
+        13
+      ],
+      "to": [
+        12,
+        12,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#j",
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#j",
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#j",
+          "uv": [
+            8,
+            0,
+            11,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#j",
+          "uv": [
+            8,
+            0,
+            11,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#j",
+          "uv": [
+            8,
+            0,
+            16,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#j",
+          "uv": [
+            8,
+            0,
+            16,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        7,
+        15
+      ],
+      "to": [
+        16,
+        9,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#c",
+          "uv": [
+            12,
+            0,
+            16,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#c",
+          "uv": [
+            12,
+            0,
+            16,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#c",
+          "uv": [
+            12,
+            0,
+            13,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#c",
+          "uv": [
+            12,
+            0,
+            13,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#c",
+          "uv": [
+            12,
+            0,
+            16,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#c",
+          "uv": [
+            12,
+            1,
+            16,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        7,
+        15
+      ],
+      "to": [
+        4,
+        9,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#c",
+          "uv": [
+            0,
+            0,
+            4,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#c",
+          "uv": [
+            0,
+            0,
+            4,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#c",
+          "uv": [
+            0,
+            0,
+            1,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#c",
+          "uv": [
+            0,
+            0,
+            1,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#c",
+          "uv": [
+            0,
+            0,
+            4,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#c",
+          "uv": [
+            0,
+            1,
+            4,
+            2
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -7,6 +7,7 @@
     "l": "the_oldest_house:block/power/label_hoist",
     "f": "the_oldest_house:block/power/fuse",
     "e": "the_oldest_house:block/power/clip_steel",
+    "c": "the_oldest_house:block/power/cable_hoist",
     "particle": "the_oldest_house:block/power/slate"
   },
   "elements": [
@@ -414,6 +415,78 @@
             0,
             1.5,
             0.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        14,
+        15
+      ],
+      "to": [
+        9,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#c",
+          "uv": [
+            0,
+            0,
+            2,
+            2
+          ],
+          "rotation": 90
+        },
+        "south": {
+          "texture": "#c",
+          "uv": [
+            0,
+            0,
+            2,
+            2
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#c",
+          "uv": [
+            0,
+            0,
+            2,
+            1
+          ],
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#c",
+          "uv": [
+            0,
+            0,
+            2,
+            1
+          ],
+          "rotation": 90
+        },
+        "up": {
+          "texture": "#c",
+          "uv": [
+            0,
+            0,
+            2,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#c",
+          "uv": [
+            0,
+            0,
+            2,
+            1
           ]
         }
       }

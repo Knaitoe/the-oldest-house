@@ -5,6 +5,7 @@
     "e": "the_oldest_house:block/power/steel",
     "f": "the_oldest_house:block/power/motor_on",
     "w": "the_oldest_house:block/power/motor_side",
+    "c": "the_oldest_house:block/power/cable_hoist",
     "particle": "the_oldest_house:block/power/steel"
   },
   "elements": [
@@ -140,6 +141,74 @@
             0,
             4,
             3
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        7,
+        15
+      ],
+      "to": [
+        16,
+        9,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#c",
+          "uv": [
+            14,
+            0,
+            16,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#c",
+          "uv": [
+            14,
+            0,
+            16,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#c",
+          "uv": [
+            14,
+            0,
+            15,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#c",
+          "uv": [
+            14,
+            0,
+            15,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#c",
+          "uv": [
+            14,
+            0,
+            16,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#c",
+          "uv": [
+            14,
+            1,
+            16,
+            2
           ]
         }
       }

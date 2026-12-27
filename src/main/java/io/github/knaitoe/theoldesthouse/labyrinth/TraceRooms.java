@@ -97,10 +97,17 @@ public final class TraceRooms {
     static void wall(ServerLevel l,BlockPos b,int x0,int x1,int z){for(int x=x0;x<=x1;x++)for(int y=0;y<=5;y++)set(l,b,x,y,z,y<=1?mat("panel"):mat("paper"));}
     /** Dust over every bare floor cell in a box. */
     static void dust(ServerLevel l,BlockPos b,int x0,int z0,int x1,int z1){dust(l,b,x0,z0,x1,z1,TraceBlock.dust());}
-    /** Dust, or grit, over every bare floor cell in a box. */
+    /**
+     * Dust, or grit, over every bare floor cell in a box. 0.4.841: and round the legs of a table and the foot of a lantern, where the floor
+     * itself has it; they had stood each on a clean square.
+     */
     static void dust(ServerLevel l,BlockPos b,int x0,int z0,int x1,int z1,BlockState floor){
         for(int x=Math.min(x0,x1);x<=Math.max(x0,x1);x++)for(int z=Math.min(z0,z1);z<=Math.max(z0,z1);z++)
-            if(l.getBlockState(b.offset(x,0,z)).isAir()&&l.getBlockState(b.offset(x,-1,z)).isSolid())set(l,b,x,0,z,floor);
+            if(l.getBlockState(b.offset(x,-1,z)).isSolid()) {
+                var s=l.getBlockState(b.offset(x,0,z));
+                if(s.isAir())set(l,b,x,0,z,floor);
+                else if(TraceBlock.is(s,TraceBlock.Kind.TABLE)||s.is(Blocks.LANTERN)&&!s.getValue(LanternBlock.HANGING))set(l,b,x,-1,z,mat(TraceBlock.is(floor,TraceBlock.Kind.GRIT)?"flags_gritty":"boards_dusty"));
+            }
     }
 
     /** 0.4.240: a sheet with another over it is the lower block of one tall covered piece (stage 1), the one on top its upper block (2). */

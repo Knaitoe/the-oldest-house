@@ -31,6 +31,8 @@ public final class DraftBlock extends HorizontalDirectionalBlock {
     }
     public static final EnumProperty<Kind> KIND=EnumProperty.create("kind",Kind.class);
     public static final IntegerProperty STAGE=IntegerProperty.create("stage",0,2);
+    /** 0.4.841: the stage of a curtain that is only its rail, over the window between two of them. */
+    public static final int RAIL=2;
     public DraftBlock(Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(FACING,Direction.NORTH).setValue(KIND,Kind.LINE).setValue(STAGE,0));}
     public static BlockState of(Kind kind,Direction facing){return of(kind,facing,0);}
     public static BlockState of(Kind kind,Direction facing,int stage){return PuzzleRegistry.DRAFT.get().defaultBlockState().setValue(KIND,kind).setValue(FACING,facing).setValue(STAGE,Math.max(0,Math.min(2,stage)));}
@@ -45,10 +47,10 @@ public final class DraftBlock extends HorizontalDirectionalBlock {
     private VoxelShape shapeBuilt0767(BlockState s){
         var f=s.getValue(FACING);
         return switch(s.getValue(KIND)){
-            case VENT,LOUVRE->box(f,2,2,14,14,14,16);
-            case SASH->Shapes.block();
+            // 0.4.841: a grille and a louvre fill their block, and can be taken hold of anywhere on their face; the box had lain at the back of it.
+            case VENT,LOUVRE,SASH->Shapes.block();
             case SHEET->s.getValue(STAGE)==0?box(f,0,0,7,16,16,9):box(f,0,0,3,16,16,9);
-            case CURTAIN->box(f,1,0,13,15,16,16);
+            case CURTAIN->s.getValue(STAGE)==RAIL?box(f,0,15,12.5,16,16,13.5):box(f,1,0,13,15,16,16);
             case SEAM->s.getValue(STAGE)==2?box(f,0,0,0,2,16,16):Shapes.block();
             case GRATE->Block.box(0,14,0,16,16,16);
             case LINE->Block.box(0,14,7.5,16,15,8.5);

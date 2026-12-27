@@ -142,7 +142,7 @@
       "model": "the_oldest_house:block/draft/curtain_1"
     },
     "facing=north,kind=curtain,stage=2": {
-      "model": "the_oldest_house:block/draft/curtain_0"
+      "model": "the_oldest_house:block/draft/curtain_2"
     },
     "facing=east,kind=curtain,stage=0": {
       "model": "the_oldest_house:block/draft/curtain_0",
@@ -153,7 +153,7 @@
       "y": 90
     },
     "facing=east,kind=curtain,stage=2": {
-      "model": "the_oldest_house:block/draft/curtain_0",
+      "model": "the_oldest_house:block/draft/curtain_2",
       "y": 90
     },
     "facing=south,kind=curtain,stage=0": {
@@ -165,7 +165,7 @@
       "y": 180
     },
     "facing=south,kind=curtain,stage=2": {
-      "model": "the_oldest_house:block/draft/curtain_0",
+      "model": "the_oldest_house:block/draft/curtain_2",
       "y": 180
     },
     "facing=west,kind=curtain,stage=0": {
@@ -177,7 +177,7 @@
       "y": 270
     },
     "facing=west,kind=curtain,stage=2": {
-      "model": "the_oldest_house:block/draft/curtain_0",
+      "model": "the_oldest_house:block/draft/curtain_2",
       "y": 270
     },
     "facing=north,kind=seam,stage=0": {

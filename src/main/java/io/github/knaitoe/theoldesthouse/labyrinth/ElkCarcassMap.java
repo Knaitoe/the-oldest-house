@@ -964,6 +964,7 @@ public final class ElkCarcassMap {
             rails();
             // Anchor chain over the bow, and a boarding ladder amidships to port.
             for (int y = -8; y <= 3; y++) set(0, y, -43, Blocks.CHAIN.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, y <= -1));
+            set(0, 4, -43, Blocks.IRON_TRAPDOOR); // 0.4.841: a plate out over the bow, which it runs down from; its last link had hung on nothing
             set(0, 4, -41, Blocks.IRON_BLOCK);
             for (int y = -1; y <= 3; y++) set(-10, y, -12, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.WEST).setValue(LadderBlock.WATERLOGGED, y < 0));
             set(-9, 4, -12, Blocks.AIR);

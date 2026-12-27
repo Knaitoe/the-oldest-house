@@ -25,7 +25,8 @@ import net.minecraft.world.phys.shapes.*;
  * <li>The hand pump, its handle up (0) or down (1).</li>
  * <li>A pipe's mouth on the pit wall, dry (0) or running (1).</li>
  * <li>The gauge board for the tank overhead, its float on a rod, the needle at 0 (empty) to 4 (full).</li>
- * <li>A pipe on the wall: a horizontal run (0), a vertical run (1), a joint where it turns or passes through a wall (2).</li>
+ * <li>A pipe on the wall: a horizontal run (0), a vertical run (1), a joint in a vertical run (2); 0.4.841: a tee, for a level main with an outlet
+ * under it (3), and the two elbows where a level run turns down (4 and 5; left and right as somebody sees them who faces the wall).</li>
  * <li>The transfer valve between two pits, shut (0), running east to west (1) or west to east (2), its arrow on the dial.</li>
  * </ul>
  */
@@ -36,12 +37,12 @@ public final class TankBlock extends HorizontalDirectionalBlock {
         public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
     }
     public static final EnumProperty<Kind> KIND=EnumProperty.create("kind",Kind.class);
-    public static final IntegerProperty STAGE=IntegerProperty.create("stage",0,4);
+    public static final IntegerProperty STAGE=IntegerProperty.create("stage",0,5);
     /** A pipe's stages. */
-    public static final int RUN=0,RISE=1,JOINT=2;
+    public static final int RUN=0,RISE=1,JOINT=2,TEE=3,DOWN_LEFT=4,DOWN_RIGHT=5;
     public TankBlock(Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(FACING,Direction.NORTH).setValue(KIND,Kind.PIPE).setValue(STAGE,0));}
     public static BlockState of(Kind kind,Direction facing){return of(kind,facing,0);}
-    public static BlockState of(Kind kind,Direction facing,int stage){return PuzzleRegistry.TANK.get().defaultBlockState().setValue(KIND,kind).setValue(FACING,facing).setValue(STAGE,Math.max(0,Math.min(4,stage)));}
+    public static BlockState of(Kind kind,Direction facing,int stage){return PuzzleRegistry.TANK.get().defaultBlockState().setValue(KIND,kind).setValue(FACING,facing).setValue(STAGE,Math.max(0,Math.min(5,stage)));}
     public static boolean is(BlockState s,Kind kind){return s.is(PuzzleRegistry.TANK.get())&&s.getValue(KIND)==kind;}
     public static int stage(BlockState s){return s.is(PuzzleRegistry.TANK.get())?s.getValue(STAGE):-1;}
     @Override protected MapCodec<? extends HorizontalDirectionalBlock> codec(){return CODEC;}
@@ -59,7 +60,7 @@ public final class TankBlock extends HorizontalDirectionalBlock {
             case PUMP->box(f,4,0,6,12,16,14);
             case OUTLET->box(f,5,5,8,11,11,16);
             case GAUGE->box(f,3,2,14,13,14,16);
-            case PIPE->s.getValue(STAGE)==JOINT?box(f,4,4,12,12,12,16):s.getValue(STAGE)==RISE?box(f,6,0,13,10,16,16):box(f,0,6,13,16,10,16);
+            case PIPE->s.getValue(STAGE)>=JOINT?box(f,4,4,12,12,12,16):s.getValue(STAGE)==RISE?box(f,6,0,13,10,16,16):box(f,0,6,13,16,10,16);
         };
     }
     @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){

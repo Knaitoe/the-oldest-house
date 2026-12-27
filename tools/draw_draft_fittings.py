@@ -3,7 +3,7 @@
 Draws, in native Minecraft pixels from fixed seeds: three materials (distempered plaster, scrubbed boards, scullery quarry tiles) and
 every fitting of the draft_fitting block, its models facing north and turned by its facing: a wall vent with its grille shut and open;
 a sash window open and shut; a sheet on the line hanging still and bellied by the air; a curtain hanging still and pulled flat back
-against its wall; the plaster where a door is hidden, plain (exactly the plaster round it), with dust lifting off its edges, and
+against its wall, and the rail by itself; the plaster where a door is hidden, plain (exactly the plaster round it), with dust lifting off its edges, and
 swung open on a passage; a louvre shut and open; the ceiling grate; and the washing line. Writes the models and block states, and
 the blocks' names. --check verifies everything.
 """
@@ -242,6 +242,8 @@ def fitting_models():
     # The slanted piece runs into the flat one, so that no gap shows at the crease, and is a hair narrower, so that their sides do not lie in one plane.
     back = {**cloth(1.02, 8.5, 13, 14.98, 15, 13.5), 'rotation': {'angle': -22.5, 'axis': 'x', 'origin': [8, 15, 13]}}
     m['curtain_1'] = model([back, cloth(1, 0, 15.3, 15, 10, 15.8)] + rod, {'c': 'curtain', 'r': 'rail'}, 'curtain')
+    # 0.4.841: the rail by itself, over a window between two curtains.
+    m['curtain_2'] = model(rod[:1], {'r': 'rail'}, 'rail')
     # The seam: plain, it is the plaster itself; with the air at it, dust lifts off its edges; open, a panel swung back on a dark passage.
     m['seam_0'] = model([element([0, 0, 0], [16, 16, 16], {'all': 'p'})], {'p': 'plaster'}, 'plaster', 'solid')
     m['seam_1'] = model([element([0, 0, 0], [16, 16, 16], {'all': 'p', 'north': 'd'})], {'p': 'plaster', 'd': 'seam_dust'}, 'plaster', 'solid')
@@ -252,7 +254,7 @@ def fitting_models():
 
 
 KINDS = ['vent', 'sash', 'sheet', 'curtain', 'seam', 'louvre', 'grate', 'line']
-STAGES = {'vent': 2, 'sash': 2, 'sheet': 2, 'curtain': 2, 'seam': 3, 'louvre': 2}
+STAGES = {'vent': 2, 'sash': 2, 'sheet': 2, 'curtain': 3, 'seam': 3, 'louvre': 2}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 MAX_STAGE = 3
 NAMES = {'draft_fitting': 'Draft Fitting', 'draft_plaster': 'Distempered Plaster', 'draft_boards': 'Scrubbed Boards', 'draft_tile': 'Quarry Tile'}

@@ -89,10 +89,10 @@ public final class FoldingRooms {
             set(l,b,x,y,z,y==-1?parquet:y==5?ceiling:wall?(y<=1?panelling:paper):Blocks.AIR.defaultBlockState());
         }
     }
-    /** A partition's floor and ceiling tracks, worn where it has most often stood. */
+    /** A partition's track in the floor, worn where it has most often stood, and (0.4.841) one in the ceiling over each of its hangers; there had been one, between them. */
     static void tracks(ServerLevel l,BlockPos b,Partition q,int... worn){
         int mid=(q.x0()+q.x1())/2;
-        for(int z=q.north();z<=q.south();z++){boolean w=false;for(int k:worn)w|=k==z;set(l,b,mid,-1,z,mat(w?"track_worn":"track"));set(l,b,mid,5,z,mat("ceiling_track"));}
+        for(int z=q.north();z<=q.south();z++){boolean w=false;for(int k:worn)w|=k==z;set(l,b,mid,-1,z,mat(w?"track_worn":"track"));for(int x:q.hangers())set(l,b,x,5,z,mat("ceiling_track"));}
     }
     static void lamp(ServerLevel l,BlockPos b,int x,int z){set(l,b,x,4,z,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));}
     static BlockState furniture(HouseholdFurnitureBlock.Kind kind,Direction facing){return HouseholdFurnitureBlock.state(kind,facing);}

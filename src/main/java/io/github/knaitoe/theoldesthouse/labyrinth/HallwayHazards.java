@@ -18,7 +18,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -102,7 +101,8 @@ public final class HallwayHazards {
             if(age<41)continue;
             room.putBoolean(name+"Fallen",true);
             for(int x=-1;x<=1;x++)for(int dz=-1;dz<=1;dz++) {
-                HallwayVariants.set(l,b,x,3,z+dz,Blocks.AIR.defaultBlockState());
+                // 0.4.841: the lath it hung on, with what still holds to it. A whole smooth ceiling had shown where it came down.
+                HallwayVariants.set(l,b,x,3,z+dz,HallwayFittingBlock.of(HallwayFittingBlock.Kind.PLASTER,2));
                 HallwayVariants.set(l,b,x,0,z+dz,HallwayFittingBlock.of(HallwayFittingBlock.Kind.RUBBLE,0));
             }
             l.playSound(null,b.offset(0,2,z),SoundEvents.STONE_BREAK,SoundSource.BLOCKS,1F,.6F);

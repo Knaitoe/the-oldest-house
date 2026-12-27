@@ -22,11 +22,14 @@ import net.minecraft.world.phys.shapes.*;
  * 0.4.254, the Fuse Board (docs/FUSE_BOARD_0_4_254.md): a basement's electrics, drawn facing north (front to the room, back to its wall)
  * and turned by {@link #FACING}; drawn by tools/draw_power_fittings.py.
  * <ul>
- * <li>A fuse holder for each circuit, its label plate in an old hand: empty (stage 0) or with a fuse in it (1).</li>
+ * <li>A fuse holder for each circuit, its label plate in an old hand: empty (stage 0) or with a fuse in it (1), its cable going up from it;
+ * 0.4.841: the same two with the cable leaving at the right-hand side (2, 3).</li>
  * <li>The spare clip, with the board's pilot lamp: empty (0) or holding a fuse (1).</li>
- * <li>A cable for each circuit, clipped to the wall: a horizontal run (0), a vertical run (1), a junction box where it turns or passes
- * through a wall (2).</li>
- * <li>The work light, off (0) or on (1).</li>
+ * <li>A cable for each circuit, clipped to the wall: a horizontal run (0), a vertical run (1), a junction box with a way out at every side
+ * (2, only in rooms built before 0.4.841). 0.4.841: a box has a way out only where the cable goes on ({@link #DOWN_RIGHT} and the others, 3 to
+ * 6), and in a corner of the room the cable goes round onto the next wall ({@link #CORNER}, {@link #DOWN_CORNER}); it had stopped at boxes
+ * whose other three ways led nowhere, and begun again on the next wall.</li>
+ * <li>The work light, off (0) or on (1); on the fuse rooms' walls with its cable coming to it from above (2, 3) or from the left (4, 5).</li>
  * <li>The roller shutter's slats (0) and its bottom slat (1), with a line of light under it; its housing, the motor's lamp dark (0) or
  * lit (1); the guide rail; the manual catch on the rail, engaged (0) or drawn and pinned back (1).</li>
  * <li>An electric latch box beside a door, its lamp dark (0) or lit (1); the wedge, lying by the wall (0) or kicked under the open
@@ -47,18 +50,24 @@ public final class PowerBlock extends HorizontalDirectionalBlock {
         public boolean cable(){return this==CABLE_LIGHT||this==CABLE_SHUTTER||this==CABLE_LATCH||this==CABLE_HOIST;}
     }
     public static final EnumProperty<Kind> KIND=EnumProperty.create("kind",Kind.class);
-    public static final IntegerProperty STAGE=IntegerProperty.create("stage",0,2);
-    /** A cable's stages. */
-    public static final int RUN=0,RISE=1,JUNCTION=2;
+    public static final IntegerProperty STAGE=IntegerProperty.create("stage",0,8);
+    /** A cable's stages, left and right as somebody sees them who faces the wall. */
+    public static final int RUN=0,RISE=1,JUNCTION=2,DOWN_RIGHT=3,DOWN_LEFT=4,LEFT_RIGHT=5,UP_LEFT=6,CORNER=7,DOWN_CORNER=8;
+    /** 0.4.841: where a holder's cable leaves it, and where the work light's comes from: added to 0 or 1. */
+    public static final int SIDEWAYS=2,FROM_ABOVE=2,FROM_LEFT=4;
     public PowerBlock(Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(FACING,Direction.NORTH).setValue(KIND,Kind.CLIP).setValue(STAGE,0));}
     public static BlockState of(Kind kind,Direction facing){return of(kind,facing,0);}
-    public static BlockState of(Kind kind,Direction facing,int stage){return PuzzleRegistry.POWER.get().defaultBlockState().setValue(KIND,kind).setValue(FACING,facing).setValue(STAGE,Math.max(0,Math.min(2,stage)));}
+    public static BlockState of(Kind kind,Direction facing,int stage){return PuzzleRegistry.POWER.get().defaultBlockState().setValue(KIND,kind).setValue(FACING,facing).setValue(STAGE,Math.max(0,Math.min(8,stage)));}
     public static boolean is(BlockState s,Kind kind){return s.is(PuzzleRegistry.POWER.get())&&s.getValue(KIND)==kind;}
     public static Kind kind(BlockState s){return s.is(PuzzleRegistry.POWER.get())?s.getValue(KIND):null;}
     public static int stage(BlockState s){return s.is(PuzzleRegistry.POWER.get())?s.getValue(STAGE):-1;}
+    /** Whether a holder has its fuse, the work light burns, a latch box or a motor has power: the odd stages. */
+    public static boolean on(BlockState s){return s.is(PuzzleRegistry.POWER.get())&&(s.getValue(STAGE)&1)==1;}
+    /** The same piece with power or without it, its cable where it was. */
+    public static BlockState on(BlockState s,boolean on){return s.setValue(STAGE,s.getValue(STAGE)&~1|(on?1:0));}
     public static int light(BlockState s){
         return switch(s.getValue(KIND)){
-            case WORK_LAMP->s.getValue(STAGE)==1?15:0;
+            case WORK_LAMP->(s.getValue(STAGE)&1)==1?15:0;
             case CLIP->4;
             case SHUTTER->s.getValue(STAGE)==1?3:0;
             case LATCH,HOIST,SHUTTER_BOX->s.getValue(STAGE)==1?4:0;
@@ -75,7 +84,13 @@ public final class PowerBlock extends HorizontalDirectionalBlock {
     private VoxelShape shapeBuilt0767(BlockState s){
         var f=s.getValue(FACING);var kind=s.getValue(KIND);
         if(kind.holder())return box(f,4,2,13,12,14,16);
-        if(kind.cable())return s.getValue(STAGE)==JUNCTION?box(f,4,4,12,12,12,16):s.getValue(STAGE)==RISE?box(f,6,0,14,10,16,16):box(f,0,6,14,16,10,16);
+        if(kind.cable())return switch(s.getValue(STAGE)){
+            case RUN->box(f,0,6,14,16,10,16);
+            case RISE->box(f,6,0,14,10,16,16);
+            case CORNER->Shapes.or(box(f,0,6,14,16,10,16),box(f,0,6,0,2,10,14));
+            case DOWN_CORNER->Shapes.or(box(f,4,4,12,12,12,16),box(f,0,6,0,2,10,16));
+            default->box(f,4,4,12,12,12,16);
+        };
         return switch(kind){
             case CLIP->box(f,4,3,13,12,13,16);
             case WORK_LAMP->box(f,4,4,8,12,12,16);

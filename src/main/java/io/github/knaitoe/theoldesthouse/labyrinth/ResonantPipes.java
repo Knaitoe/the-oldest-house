@@ -149,7 +149,7 @@ public final class ResonantPipes {
         set(l,b,S_M,fit(SECTION,Direction.NORTH,solved?1:0));set(l,b,S_H,fit(SECTION,Direction.NORTH,1));
         set(l,b,E_REED,fit(REED,Direction.SOUTH,0));set(l,b,E_LATCH,fit(LATCH,Direction.SOUTH,solved?1:0));
         lantern(l,b,-2,3,-6);lantern(l,b,2,3,-14);
-        set(l,b,-3,0,-8,Blocks.BARREL.defaultBlockState());set(l,b,3,0,-15,Blocks.CHAIN.defaultBlockState());
+        set(l,b,-3,0,-8,Blocks.BARREL.defaultBlockState());
         LabyrinthBuilder.entrance(l,b,brick,floor,brick);
         LabyrinthBuilder.doors(l,b,EARLY);
     }

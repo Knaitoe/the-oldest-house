@@ -4,7 +4,8 @@ Draws, in native Minecraft pixels from fixed seeds: four materials (whitewashed 
 soffit, steel plate) and every part of the power_fitting block, its models facing north (front to the room, back to the wall) and turned
 by its facing: a fuse holder for each circuit with its label plate (a work light, the shutter, the door latch, the hoist), empty and
 with its fuse; the spare clip with the board's pilot lamp, empty and holding a fuse; a cloth-covered cable for each circuit in its
-own colour (a horizontal run, a vertical run, a junction box); the caged work light, cold and burning; the roller shutter's slats and
+own colour (a horizontal run, a vertical run, a junction box; 0.4.841: boxes with a way out only where the cable goes on, and the two pieces
+that take it round a corner of the room); the caged work light, cold and burning, by itself and with its cable; the roller shutter's slats and
 its bottom slat with the line of light under it; the shutter's housing, its motor lamp dark and lit; the guide rail; the manual catch,
 engaged and pinned back; the latch box, dark and lit; the wedge, lying by the wall and kicked under the door; the hoist's motor,
 dark and lit; its jib and the jib's end with its pulley; the crate; and the floor hatch, shut and open. Writes the models, the block
@@ -357,31 +358,42 @@ def model(elements, textures, particle):
 
 def fitting_models():
     m = {}
+    # 0.4.841: a cable against the wall, level from x0 to x1 (somebody who faces the wall has x 0 at the right hand) or upright from y0 to y1; `beyond` is the
+    # same cable gone round the corner at the right, along the next wall.
+    level = lambda x0, x1, c='c': part([x0, 7, 15], [x1, 9, 16], c, (x0, 0), up=(x0, 0), down=(x0, 1))
+    upright = lambda y0, y1, c='c': part([7, y0, 15], [9, y1, 16], c, (16 - y1, 0), turned=('north', 'south', 'east', 'west'))
+    beyond = lambda: part([0, 7, 0], [1, 9, 15], 'c', (0, 0), turned=('up', 'down'), down=(0, 1))
     for c in CIRCUITS:
-        for stage in range(2):
+        for stage in range(4):
+            fused, sideways = stage % 2, stage > 1
             els = [part([4, 2, 15], [12, 14, 16], 's'), part([4, 13, 14], [12, 14, 15], 'l'), part([4, 7, 14.5], [12, 13, 15], 'l', (0, 1)),
                    part([5, 3, 14], [11, 7, 15], 'p', (8, 8), north=(0, 0)),
                    part([5.25, 3.5, 13.5], [6.75, 6.5, 14], 'e'), part([9.25, 3.5, 13.5], [10.75, 6.5, 14], 'e')]
-            if stage:
+            if fused:
                 els.append(part([5.5, 4, 13], [10.5, 6, 14], 'f', (0, 0), east=(8, 0), west=(8, 0)))
-            m[f'holder_{c}_{stage}'] = model(els, {'s': 'slate', 'p': 'porcelain', 'l': f'label_{c}', 'f': 'fuse', 'e': 'clip_steel'}, 'slate')
-        level = lambda x0, x1: part([x0, 7, 15], [x1, 9, 16], 'c', (x0, 0), up=(x0, 0), down=(x0, 1))
-        upright = lambda y0, y1: part([7, y0, 15], [9, y1, 16], 'c', (16 - y1, 0), turned=('north', 'south', 'east', 'west'))
+            # 0.4.841: its own cable, from the edge of the slate to the next piece of it; two pixels of bare wall had been left between them.
+            els.append(level(0, 4) if sideways else upright(14, 16))
+            m[f'holder_{c}_{stage}'] = model(els, {'s': 'slate', 'p': 'porcelain', 'l': f'label_{c}', 'f': 'fuse', 'e': 'clip_steel', 'c': f'cable_{c}'}, 'slate')
         run = model([level(0, 16), part([2, 6.5, 14.5], [3, 9.5, 16], 'b'), part([12, 6.5, 14.5], [13, 9.5, 16], 'b')], {'c': f'cable_{c}', 'b': 'bracket'}, f'cable_{c}')
         rise = model([upright(0, 16), part([6.5, 2, 14.5], [9.5, 3, 16], 'b'), part([6.5, 12, 14.5], [9.5, 13, 16], 'b')], {'c': f'cable_{c}', 'b': 'bracket'}, f'cable_{c}')
-        box = model([part([4, 4, 13], [12, 12, 16], 'j', (8, 0), north=(0, 0)), upright(0, 4), upright(12, 16), level(0, 4), level(12, 16)],
-                    {'j': 'junction', 'c': f'cable_{c}'}, 'junction')
-        m[f'cable_{c}_0'], m[f'cable_{c}_1'], m[f'cable_{c}_2'] = run, rise, box
+        down, up, right, left = upright(0, 4), upright(12, 16), level(0, 4), level(12, 16)
+        box = lambda *ways: model([part([4, 4, 13], [12, 12, 16], 'j', (8, 0), north=(0, 0)), *ways], {'j': 'junction', 'c': f'cable_{c}'}, 'junction')
+        round_ = model([level(0, 16), part([12, 6.5, 14.5], [13, 9.5, 16], 'b'), beyond(), part([0, 6.5, 3], [1.5, 9.5, 4], 'b')], {'c': f'cable_{c}', 'b': 'bracket'}, f'cable_{c}')
+        # The stages as PowerBlock names them: RUN, RISE, JUNCTION, DOWN_RIGHT, DOWN_LEFT, LEFT_RIGHT, UP_LEFT, CORNER, DOWN_CORNER.
+        for stage, made in enumerate((run, rise, box(down, up, right, left), box(down, right), box(down, left), box(left, right), box(up, left), round_, box(down, right, beyond()))):
+            m[f'cable_{c}_{stage}'] = made
     for stage in range(2):
         els = [part([4, 3, 15], [12, 13, 16], 's', (8, 0)), part([5, 5, 14], [11, 6, 15], 'e'), part([5, 9, 14], [11, 10, 15], 'e'), part([7, 11, 13.5], [9, 13, 15], 'g')]
         if stage:
             els.append(part([5.5, 6, 13.5], [10.5, 9, 14.5], 'f', (0, 0), east=(8, 0), west=(8, 0)))
         m[f'clip_{stage}'] = model(els, {'s': 'slate', 'e': 'clip_steel', 'g': 'pilot', 'f': 'fuse'}, 'slate')
-    for stage, light in enumerate(('lamp_off', 'lamp_on')):
+    for stage in range(6):
+        light = ('lamp_off', 'lamp_on')[stage % 2]
         sides = {'north': (0, 0), 'south': (0, 0), 'east': (8, 0), 'west': (8, 0), 'up': (0, 8), 'down': (0, 8)}
+        fed = [[], [upright(10, 16)], [level(10, 16)]][stage // 2]   # 0.4.841: by itself, with its cable from above, with its cable from the left
         m[f'work_lamp_{stage}'] = model([part([6, 6, 15], [10, 10, 16], 'b'), part([7, 7, 13], [9, 9, 15], 'b'),
-                                         part([4.5, 4.5, 8.5], [11.5, 11.5, 12.5], 'l', east=(1.5, 0), west=(1.5, 0)), part([4, 4, 8], [12, 12, 13], 'k', **sides)],
-                                        {'b': 'bracket', 'l': light, 'k': 'lamp_cage'}, light)
+                                         part([4.5, 4.5, 8.5], [11.5, 11.5, 12.5], 'l', east=(1.5, 0), west=(1.5, 0)), part([4, 4, 8], [12, 12, 13], 'k', **sides), *fed],
+                                        {'b': 'bracket', 'l': light, 'k': 'lamp_cage', **({'c': 'cable_light'} if fed else {})}, light)
     m['shutter_0'] = model([element([0, 0, 6], [16, 16, 10], {'north': 's', 'south': 's', 'up': 'e', 'down': 'e', 'east': 'e', 'west': 'e'})], {'s': 'slats', 'e': 'steel'}, 'slats')
     m['shutter_1'] = model([element([0, 2, 6], [16, 16, 10], {'north': 's', 'south': 's', 'up': 'e', 'down': 'e', 'east': 'e', 'west': 'e'}, uv={'north': [0, 0, 16, 14], 'south': [0, 0, 16, 14]}),
                             element([0, 0, 9], [16, 1, 9.5], {'north': 'l', 'up': 'l'})],
@@ -394,12 +406,12 @@ def fitting_models():
     m['guide_0'] = wall_cube('guide')
     m['catch_0'], m['catch_1'] = wall_cube('catch_engaged'), wall_cube('catch_pinned')
     for stage, face in enumerate(('latch_off', 'latch_on')):
-        m[f'latch_{stage}'] = model([part([4, 3, 12], [12, 13, 16], 'e', other={'north': 'f'})], {'e': 'steel', 'f': face}, 'steel')
+        m[f'latch_{stage}'] = model([part([4, 3, 12], [12, 13, 16], 'e', other={'north': 'f'}), upright(13, 16)], {'e': 'steel', 'f': face, 'c': 'cable_latch'}, 'steel')
     m['wedge_0'] = model([element([3, 0, 9], [13, 3, 15], {'all': 'w'})], {'w': 'wood'}, 'wood')
     m['wedge_1'] = model([element([10, 0, 6], [16, 2, 16], {'all': 'w'}), element([10, 2, 11], [16, 3, 16], {'all': 'w'})], {'w': 'wood'}, 'wood')
     for stage, face in enumerate(('motor_off', 'motor_on')):
-        m[f'hoist_{stage}'] = model([part([2, 2, 6], [14, 14, 16], 'e', other={'north': 'f', 'east': 'w', 'west': 'w'}), part([6, 6, 3], [10, 10, 6], 'e')],
-                                    {'e': 'steel', 'f': face, 'w': 'motor_side'}, 'steel')
+        m[f'hoist_{stage}'] = model([part([2, 2, 6], [14, 14, 16], 'e', other={'north': 'f', 'east': 'w', 'west': 'w'}), part([6, 6, 3], [10, 10, 6], 'e'), level(14, 16)],
+                                    {'e': 'steel', 'f': face, 'w': 'motor_side', 'c': 'cable_hoist'}, 'steel')
     m['jib_0'] = model([element([6, 10, 0], [10, 14, 16], {'all': 'e'})], {'e': 'steel'}, 'steel')
     m['jib_1'] = model([element([6, 10, 8], [10, 14, 16], {'all': 'e'}), element([7, 5, 5], [9, 11, 11], {'all': 'e'}), element([7.5, 0, 7.5], [8.5, 5, 8.5], {'all': 'b'})],
                        {'e': 'steel', 'b': 'bracket'}, 'steel')
@@ -413,10 +425,10 @@ def fitting_models():
 
 KINDS = ['holder_light', 'holder_shutter', 'holder_latch', 'holder_hoist', 'clip', 'cable_light', 'cable_shutter', 'cable_latch', 'cable_hoist',
          'work_lamp', 'shutter', 'shutter_box', 'guide', 'catch', 'latch', 'wedge', 'hoist', 'jib', 'crate', 'hatch']
-STAGES = {k: 2 for k in ('holder_light', 'holder_shutter', 'holder_latch', 'holder_hoist', 'clip', 'work_lamp', 'shutter', 'shutter_box', 'catch', 'latch', 'wedge', 'hoist', 'jib', 'hatch')}
-STAGES.update({k: 3 for k in ('cable_light', 'cable_shutter', 'cable_latch', 'cable_hoist')})
+STAGES = {k: 2 for k in ('clip', 'shutter', 'shutter_box', 'catch', 'latch', 'wedge', 'hoist', 'jib', 'hatch')}
+STAGES.update({'holder_light': 4, 'holder_shutter': 4, 'holder_latch': 4, 'holder_hoist': 4, 'work_lamp': 6, 'cable_light': 9, 'cable_shutter': 9, 'cable_latch': 9, 'cable_hoist': 9})
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
-MAX_STAGE = 3
+MAX_STAGE = 9
 NAMES = {'power_fitting': 'Basement Electrics', 'power_floor': 'Painted Concrete', 'power_brick': 'Whitewashed Brick', 'power_ceiling': 'Concrete Soffit',
          'power_plate': 'Steel Plate'}
 

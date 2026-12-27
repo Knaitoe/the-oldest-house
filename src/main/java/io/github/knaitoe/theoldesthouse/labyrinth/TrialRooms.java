@@ -133,8 +133,9 @@ public final class TrialRooms {
         box(l,b,-5,-4,FAR_WALL,5,4,0,wall);
         box(l,b,-HALF,4,FAR_WALL+1,HALF,4,-1,ceiling);
         box(l,b,-HALF,0,FAR_WALL+1,HALF,3,-1,air);
-        // The trough: brick underfoot, two clear blocks under the boards, closed at both ends under the landings.
-        box(l,b,-HALF,-4,FIELD_FAR,HALF,-4,FIELD_NEAR,under);
+        // The trough: brick underfoot and (0.4.841) up its sides, two clear blocks under the boards, closed at both ends under the landings. The
+        // room's own paneling had gone on down past the floor.
+        box(l,b,-HALF-1,-4,FAR_WALL,HALF+1,-2,0,under);
         box(l,b,-HALF,-3,FIELD_FAR,HALF,-2,FIELD_NEAR,air);
         box(l,b,-HALF,-1,-2,HALF,-1,-1,worn);
         box(l,b,-HALF,-1,FAR_WALL+1,HALF,-1,FIELD_FAR-1,worn);

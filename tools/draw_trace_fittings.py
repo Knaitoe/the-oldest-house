@@ -407,13 +407,23 @@ FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 MAX_STAGE = 5
 NAMES = {'block.the_oldest_house.trace_fitting': 'Furniture', 'block.the_oldest_house.trace_boards': 'Grey Boards',
          'block.the_oldest_house.trace_paper': 'Faded Paper', 'block.the_oldest_house.trace_panel': 'Dark Panelling',
-         'block.the_oldest_house.trace_plaster': 'Stained Plaster', 'item.the_oldest_house.door_wedge': 'Door Wedge'}
+         'block.the_oldest_house.trace_plaster': 'Stained Plaster', 'item.the_oldest_house.door_wedge': 'Door Wedge',
+         'block.the_oldest_house.trace_boards_dusty': 'Dusty Boards', 'block.the_oldest_house.trace_flags_gritty': 'Gritty Flags'}
+
+# 0.4.841: the floor under a table, or a lantern, in the shut-up rooms and in the grit gallery. What lies on the floor is laid block by block, and where a piece of
+# furniture took the block a clean square was left under it. It is the same floor, with what the pieces beside it have on them laid as thick as theirs.
+UNDER = {'boards_dusty': (P + 'boards', 'dust_0'), 'flags_gritty': (NS + 'block/hall_stone/flags', 'grit_0')}
 
 
 def files():
     out = {}
     for name in materials():
         out[f'models/block/trace_{name}.json'] = {'parent': 'minecraft:block/cube_all', 'textures': {'all': P + name}}
+        out[f'blockstates/trace_{name}.json'] = {'variants': {'': {'model': NS + f'block/trace_{name}'}}}
+    for name, (floor, laid) in UNDER.items():
+        out[f'models/block/trace_{name}.json'] = {'parent': 'minecraft:block/block', 'textures': {'a': floor, 'd': P + laid, 'particle': floor}, 'elements': [
+            {'from': [0, 0, 0], 'to': [16, 16, 16], 'faces': {f: {'texture': '#a', 'cullface': f} for f in ('north', 'south', 'east', 'west', 'down')}},
+            {'from': [0, 16, 0], 'to': [16, 16.25, 16], 'faces': {'up': {'texture': '#d'}}}]}
         out[f'blockstates/trace_{name}.json'] = {'variants': {'': {'model': NS + f'block/trace_{name}'}}}
     for key, obj in fitting_models().items():
         out[f'models/block/trace/{key}.json'] = obj

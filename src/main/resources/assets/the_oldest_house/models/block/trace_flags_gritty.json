@@ -1,0 +1,61 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "a": "the_oldest_house:block/hall_stone/flags",
+    "d": "the_oldest_house:block/trace/grit_0",
+    "particle": "the_oldest_house:block/hall_stone/flags"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#a",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#a",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#a",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#a",
+          "cullface": "west"
+        },
+        "down": {
+          "texture": "#a",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        16,
+        0
+      ],
+      "to": [
+        16,
+        16.25,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#d"
+        }
+      }
+    }
+  ]
+}

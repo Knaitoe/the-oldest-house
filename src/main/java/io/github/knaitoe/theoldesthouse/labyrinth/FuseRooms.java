@@ -24,6 +24,14 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import static io.github.knaitoe.theoldesthouse.labyrinth.PowerBlock.CORNER;
+import static io.github.knaitoe.theoldesthouse.labyrinth.PowerBlock.DOWN_CORNER;
+import static io.github.knaitoe.theoldesthouse.labyrinth.PowerBlock.DOWN_LEFT;
+import static io.github.knaitoe.theoldesthouse.labyrinth.PowerBlock.DOWN_RIGHT;
+import static io.github.knaitoe.theoldesthouse.labyrinth.PowerBlock.LEFT_RIGHT;
+import static io.github.knaitoe.theoldesthouse.labyrinth.PowerBlock.RISE;
+import static io.github.knaitoe.theoldesthouse.labyrinth.PowerBlock.RUN;
+import static io.github.knaitoe.theoldesthouse.labyrinth.PowerBlock.UP_LEFT;
 import static io.github.knaitoe.theoldesthouse.labyrinth.PowerBlock.Kind.*;
 
 /**
@@ -113,7 +121,7 @@ public final class FuseRooms {
     }
     static void across(ServerLevel l,BlockPos b,int z,int x0,int x1){for(int x=x0;x<=x1;x++)for(int y=0;y<=4;y++)set(l,b,x,y,z,mat("brick"));}
     static void lantern(ServerLevel l,BlockPos b,int x,int z){set(l,b,x,4,z,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));}
-    /** A cable laid along a run of cells, each with its stage (run, rise or junction), facing away from its wall. */
+    /** A cable laid along a run of cells, each with its stage (0.4.841: a joint shows only the ways the cable goes on), facing away from its wall. */
     static void cable(ServerLevel l,BlockPos b,Circuit c,Direction facing,int[][] cells){for(var at:cells)set(l,b,at[0],at[1],at[2],PowerBlock.of(c.cable,facing,at[3]));}
     /** The shutter wall: the opening's slats, the housing over them, the guide rails either side and the catch on the west rail. */
     static void shutterWall(ServerLevel l,BlockPos b,int z,boolean up,boolean pinned){
@@ -123,9 +131,11 @@ public final class FuseRooms {
         for(int x:new int[]{-2,2})for(int y=0;y<=3;y++)set(l,b,x,y,z,PowerBlock.of(GUIDE,Direction.SOUTH));
         set(l,b,-2,1,z,PowerBlock.of(CATCH,Direction.SOUTH,pinned?1:0));
     }
+    /** The last holder of the deep board has its cable out at the side, straight into the next wall; the others' go up from the top. */
+    private static boolean sideways(LabyrinthPlace place,Circuit c){return place==DEEP&&c==Circuit.SHUTTER;}
     static void fuses(ServerLevel l,BlockPos b,LabyrinthPlace place,Set<Circuit> powered){
         int spare=clips(place).size()-powered.size();
-        for(var c:circuits(place))set(l,b,holder(place,c),PowerBlock.of(c.holder,Direction.EAST,powered.contains(c)?1:0));
+        for(var c:circuits(place))set(l,b,holder(place,c),PowerBlock.of(c.holder,Direction.EAST,(sideways(place,c)?PowerBlock.SIDEWAYS:0)+(powered.contains(c)?1:0)));
         var cl=clips(place);for(int i=0;i<cl.size();i++)set(l,b,cl.get(i),PowerBlock.of(CLIP,Direction.EAST,i<spare?1:0));
     }
 
@@ -135,13 +145,13 @@ public final class FuseRooms {
         shutterWall(l,b,EARLY_WALL,solved,solved);
         // The board on the west wall: the SHUTTER and WORK LIGHT holders and the spare clip, and the cables up the wall to what they feed.
         fuses(l,b,EARLY,solved?EnumSet.of(Circuit.LIGHT):EnumSet.noneOf(Circuit.class));
-        cable(l,b,Circuit.SHUTTER,Direction.EAST,new int[][]{{-4,2,-4,1},{-4,3,-4,1},{-4,4,-4,2},{-4,4,-5,0},{-4,4,-6,0},{-4,4,-7,0},{-4,4,-8,0},{-4,4,-9,2}});
-        cable(l,b,Circuit.SHUTTER,Direction.SOUTH,new int[][]{{-3,4,-9,0},{-2,4,-9,2}});
-        cable(l,b,Circuit.LIGHT,Direction.EAST,new int[][]{{-4,2,-5,1},{-4,3,-5,2},{-4,3,-6,0},{-4,3,-7,0},{-4,3,-8,2}});
-        set(l,b,EARLY_LAMP,PowerBlock.of(WORK_LAMP,Direction.EAST,solved?1:0));
+        cable(l,b,Circuit.SHUTTER,Direction.EAST,new int[][]{{-4,2,-4,RISE},{-4,3,-4,RISE},{-4,4,-4,DOWN_RIGHT},{-4,4,-5,RUN},{-4,4,-6,RUN},{-4,4,-7,RUN},{-4,4,-8,RUN},{-4,4,-9,CORNER}});
+        cable(l,b,Circuit.SHUTTER,Direction.SOUTH,new int[][]{{-3,4,-9,RUN},{-2,4,-9,RUN},{-1,4,-9,DOWN_LEFT}});
+        cable(l,b,Circuit.LIGHT,Direction.EAST,new int[][]{{-4,2,-5,RISE},{-4,3,-5,DOWN_RIGHT},{-4,3,-6,RUN},{-4,3,-7,RUN},{-4,3,-8,DOWN_LEFT}});
+        set(l,b,EARLY_LAMP,PowerBlock.of(WORK_LAMP,Direction.EAST,PowerBlock.FROM_ABOVE+(solved?1:0)));
         // The workshop's bench and its things; the lit loading bay beyond the shutter.
         set(l,b,4,0,-3,Blocks.SMITHING_TABLE.defaultBlockState());set(l,b,4,0,-4,Blocks.GRINDSTONE.defaultBlockState().setValue(GrindstoneBlock.FACE,net.minecraft.world.level.block.state.properties.AttachFace.FLOOR).setValue(GrindstoneBlock.FACING,Direction.WEST));
-        set(l,b,4,0,-6,Blocks.BARREL.defaultBlockState());set(l,b,4,0,-7,Blocks.BARREL.defaultBlockState());set(l,b,3,0,-8,Blocks.CHAIN.defaultBlockState());
+        set(l,b,4,0,-6,Blocks.BARREL.defaultBlockState());set(l,b,4,0,-7,Blocks.BARREL.defaultBlockState());
         lantern(l,b,0,-12);lantern(l,b,-3,-13);lantern(l,b,3,-13);
         set(l,b,-3,0,-14,Blocks.BARREL.defaultBlockState());set(l,b,3,0,-11,Blocks.BARREL.defaultBlockState());
         LabyrinthBuilder.entrance(l,b,mat("brick"),mat("floor"),mat("ceiling"));
@@ -164,26 +174,26 @@ public final class FuseRooms {
         // The board on the first room's west wall: two clips, four holders.
         fuses(l,b,DEEP,solved?EnumSet.of(Circuit.HOIST,Circuit.LIGHT):EnumSet.noneOf(Circuit.class));
         // The latch's cable up the wall, along the head of the dividing wall and down to the latch box.
-        cable(l,b,Circuit.LATCH,Direction.EAST,new int[][]{{-4,2,-4,1},{-4,3,-4,1},{-4,4,-4,2},{-4,4,-5,0},{-4,4,-6,0},{-4,4,-7,2}});
-        cable(l,b,Circuit.LATCH,Direction.SOUTH,new int[][]{{-3,4,-7,0},{-2,4,-7,0},{-1,4,-7,0},{0,4,-7,0},{1,4,-7,0},{2,4,-7,0},{3,4,-7,2},{3,3,-7,1},{3,2,-7,1}});
+        cable(l,b,Circuit.LATCH,Direction.EAST,new int[][]{{-4,2,-4,RISE},{-4,3,-4,RISE},{-4,4,-4,DOWN_RIGHT},{-4,4,-5,RUN},{-4,4,-6,RUN},{-4,4,-7,CORNER}});
+        cable(l,b,Circuit.LATCH,Direction.SOUTH,new int[][]{{-3,4,-7,RUN},{-2,4,-7,RUN},{-1,4,-7,RUN},{0,4,-7,RUN},{1,4,-7,RUN},{2,4,-7,RUN},{3,4,-7,DOWN_LEFT},{3,3,-7,RISE},{3,2,-7,RISE}});
         // The hoist's, the light's and the shutter's cables through the dividing walls to the rooms they serve.
-        cable(l,b,Circuit.HOIST,Direction.EAST,new int[][]{{-4,2,-5,1},{-4,3,-5,2},{-4,3,-6,0},{-4,3,-7,2},{-4,3,-9,2},{-4,3,-10,0},{-4,3,-11,0}});
-        cable(l,b,Circuit.LIGHT,Direction.EAST,new int[][]{{-4,2,-6,2},{-4,2,-7,2},{-4,2,-9,2},{-4,2,-10,0},{-4,2,-11,0},{-4,2,-12,0},{-4,2,-13,0},{-4,2,-14,0},{-4,2,-15,2},
-            {-4,2,-17,2},{-4,2,-18,0},{-4,2,-19,0},{-4,2,-20,0}});
-        cable(l,b,Circuit.SHUTTER,Direction.EAST,new int[][]{{-4,1,-9,2},{-4,1,-10,0},{-4,1,-11,0},{-4,1,-12,0},{-4,1,-13,0},{-4,1,-14,0},{-4,1,-15,2},
-            {-4,1,-17,2},{-4,1,-18,0},{-4,1,-19,0},{-4,1,-20,0},{-4,1,-21,0},{-4,1,-22,0},{-4,1,-23,2},{-4,2,-23,1},{-4,3,-23,2}});
-        cable(l,b,Circuit.SHUTTER,Direction.SOUTH,new int[][]{{-3,3,-23,0},{-2,3,-23,2}});
+        cable(l,b,Circuit.HOIST,Direction.EAST,new int[][]{{-4,2,-5,RISE},{-4,3,-5,DOWN_RIGHT},{-4,3,-6,RUN},{-4,3,-7,LEFT_RIGHT},{-4,3,-9,LEFT_RIGHT},{-4,3,-10,RUN},{-4,3,-11,RUN}});
+        cable(l,b,Circuit.LIGHT,Direction.EAST,new int[][]{{-4,2,-6,DOWN_RIGHT},{-4,2,-7,LEFT_RIGHT},{-4,2,-9,LEFT_RIGHT},{-4,2,-10,RUN},{-4,2,-11,RUN},{-4,2,-12,RUN},{-4,2,-13,RUN},{-4,2,-14,RUN},{-4,2,-15,LEFT_RIGHT},
+            {-4,2,-17,LEFT_RIGHT},{-4,2,-18,RUN},{-4,2,-19,RUN},{-4,2,-20,RUN}});
+        cable(l,b,Circuit.SHUTTER,Direction.EAST,new int[][]{{-4,1,-9,LEFT_RIGHT},{-4,1,-10,RUN},{-4,1,-11,RUN},{-4,1,-12,RUN},{-4,1,-13,RUN},{-4,1,-14,RUN},{-4,1,-15,LEFT_RIGHT},
+            {-4,1,-17,LEFT_RIGHT},{-4,1,-18,RUN},{-4,1,-19,RUN},{-4,1,-20,RUN},{-4,1,-21,RUN},{-4,1,-22,RUN},{-4,1,-23,UP_LEFT},{-4,2,-23,RISE},{-4,3,-23,DOWN_CORNER}});
+        cable(l,b,Circuit.SHUTTER,Direction.SOUTH,new int[][]{{-3,3,-23,RUN},{-2,3,-23,LEFT_RIGHT}});
         // The hoist, its jib out over the hatch, the chain and the crate; the hatch, the ladder down, the passage under the wall, and up into the third room.
         set(l,b,HOIST_AT,PowerBlock.of(HOIST,Direction.EAST,solved?1:0));
-        set(l,b,-3,4,CRATE_Z,PowerBlock.of(JIB,Direction.EAST,0));set(l,b,CRATE_X,4,CRATE_Z,PowerBlock.of(JIB,Direction.EAST,1));
+        for(int x=-4;x<CRATE_X;x++)set(l,b,x,4,CRATE_Z,PowerBlock.of(JIB,Direction.EAST,0));set(l,b,CRATE_X,4,CRATE_Z,PowerBlock.of(JIB,Direction.EAST,1));
         crate(l,b,solved?CRATE_TOP:0);
         for(int z=-12;z>=-18;z--)for(int y=-4;y<=-3;y++)set(l,b,CRATE_X,y,z,Blocks.AIR.defaultBlockState());
         for(int y=-4;y<=-2;y++){set(l,b,CRATE_X,y,-12,Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,Direction.NORTH));set(l,b,CRATE_X,y,-18,Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,Direction.SOUTH));}
         set(l,b,HATCH_AT,PowerBlock.of(HATCH,Direction.NORTH,solved?1:0));set(l,b,FAR_HATCH,PowerBlock.of(HATCH,Direction.NORTH,1));
         // The third room: dark but for its work light; its shutter wall; the lit bay beyond with the far door.
-        set(l,b,DEEP_LAMP,PowerBlock.of(WORK_LAMP,Direction.EAST,solved?1:0));
+        set(l,b,DEEP_LAMP,PowerBlock.of(WORK_LAMP,Direction.EAST,PowerBlock.FROM_LEFT+(solved?1:0)));
         shutterWall(l,b,DEEP_WALL,solved,solved);
-        set(l,b,3,0,-22,Blocks.BARREL.defaultBlockState());set(l,b,3,0,-21,Blocks.BARREL.defaultBlockState());set(l,b,4,0,-18,Blocks.CHAIN.defaultBlockState());
+        set(l,b,3,0,-22,Blocks.BARREL.defaultBlockState());set(l,b,3,0,-21,Blocks.BARREL.defaultBlockState());
         // The first two rooms' lamps, and the bay's.
         lantern(l,b,0,-4);lantern(l,b,2,-10);lantern(l,b,0,-26);lantern(l,b,-3,-27);lantern(l,b,3,-27);
         set(l,b,4,0,-2,Blocks.SMITHING_TABLE.defaultBlockState());set(l,b,4,0,-14,Blocks.BARREL.defaultBlockState());set(l,b,3,0,-14,Blocks.BARREL.defaultBlockState());
@@ -206,8 +216,8 @@ public final class FuseRooms {
     }
 
     // ------------------------------------------------------------------ reading the room
-    public static boolean powered(ServerLevel l,BlockPos b,LabyrinthPlace place,Circuit c){return circuits(place).contains(c)&&PowerBlock.stage(l.getBlockState(b.offset(holder(place,c))))==1;}
-    public static boolean lit(ServerLevel l,BlockPos b,LabyrinthPlace place){return PowerBlock.stage(l.getBlockState(b.offset(lamp(place))))==1;}
+    public static boolean powered(ServerLevel l,BlockPos b,LabyrinthPlace place,Circuit c){return circuits(place).contains(c)&&PowerBlock.on(l.getBlockState(b.offset(holder(place,c))));}
+    public static boolean lit(ServerLevel l,BlockPos b,LabyrinthPlace place){return PowerBlock.on(l.getBlockState(b.offset(lamp(place))));}
     public static boolean pinned(ServerLevel l,BlockPos b,LabyrinthPlace place){return PowerBlock.stage(l.getBlockState(b.offset(catchAt(place))))==1;}
     /** How many rows of the shutter are still down (3 shut, 0 rolled up). */
     public static int shutterRows(ServerLevel l,BlockPos b,LabyrinthPlace place){int n=0;for(int y=0;y<=2;y++)if(PowerBlock.is(l.getBlockState(b.offset(0,y,wall(place))),SHUTTER))n++;return n;}
@@ -224,15 +234,15 @@ public final class FuseRooms {
     /** A hand on a holder: its fuse to a spare clip, or a spare clip's fuse into it. */
     static void fuse(ServerPlayer p,ServerLevel l,BlockPos b,LabyrinthPlace place,BlockPos at,BlockState s,Circuit c){
         var clips=clips(place);
-        if(s.getValue(PowerBlock.STAGE)==1){
+        if(PowerBlock.on(s)){
             for(var clip:clips)if(PowerBlock.stage(l.getBlockState(b.offset(clip)))==0){
-                l.setBlock(at,s.setValue(PowerBlock.STAGE,0),FLAGS);set(l,b,clip,PowerBlock.of(CLIP,Direction.EAST,1));
+                l.setBlock(at,PowerBlock.on(s,false),FLAGS);set(l,b,clip,PowerBlock.of(CLIP,Direction.EAST,1));
                 l.playSound(null,at,SoundEvents.STONE_BUTTON_CLICK_OFF,SoundSource.BLOCKS,.8F,.8F);
                 PuzzleRooms.say(p,"You draw the fuse from "+c.label+" and push it into the spare clip.");return;}
             PuzzleRooms.say(p,"There's no empty clip to put it in.");return;
         }
         for(var clip:clips)if(PowerBlock.stage(l.getBlockState(b.offset(clip)))==1){
-            set(l,b,clip,PowerBlock.of(CLIP,Direction.EAST,0));l.setBlock(at,s.setValue(PowerBlock.STAGE,1),FLAGS);
+            set(l,b,clip,PowerBlock.of(CLIP,Direction.EAST,0));l.setBlock(at,PowerBlock.on(s,true),FLAGS);
             l.playSound(null,at,SoundEvents.STONE_BUTTON_CLICK_ON,SoundSource.BLOCKS,.8F,1.1F);l.playSound(null,at,PuzzleRegistry.HUM.get(),SoundSource.BLOCKS,.4F,1F);
             PuzzleRooms.say(p,"You push the fuse home under "+c.label+". Somewhere along its cable, something wakes.");return;}
         PuzzleRooms.say(p,"The holder marked "+c.label+" is empty, and so "+(clips.size()>1?"are the spare clips":"is the spare clip")+": the fuse"+(clips.size()>1?"s are":" is")+" in another holder.");
@@ -256,7 +266,7 @@ public final class FuseRooms {
         if(kind.cable()&&c!=null){PuzzleRooms.say(p,"A cable in clips along the wall, from the board's "+c.label+" holder to "+c.feeds+".");return true;}
         switch(kind){
             case CLIP->PuzzleRooms.say(p,s.getValue(PowerBlock.STAGE)==1?"The spare clip, with a fuse in it. Over it the board's pilot lamp glows.":"The spare clip, empty. Over it the board's pilot lamp glows.");
-            case WORK_LAMP->PuzzleRooms.say(p,s.getValue(PowerBlock.STAGE)==1?"A work light in a cage on its bracket, burning.":"A work light in a cage on its bracket, cold. Its cable runs back along the wall.");
+            case WORK_LAMP->PuzzleRooms.say(p,PowerBlock.on(s)?"A work light in a cage on its bracket, burning.":"A work light in a cage on its bracket, cold. Its cable runs back along the wall.");
             case SHUTTER->PuzzleRooms.say(p,powered(l,b,place,Circuit.SHUTTER)&&!pinned(l,b,place)?"A steel roller shutter. It shivers in its rails and doesn't lift.":"A steel roller shutter, down. There's light under it.");
             case SHUTTER_BOX->PuzzleRooms.say(p,"The shutter's motor in its housing. Its lamp is "+(s.getValue(PowerBlock.STAGE)==1?"lit.":"dark."));
             case GUIDE->PuzzleRooms.say(p,lit(l,b,place)?"The shutter's guide rail. Lower down on the west rail, something is fixed to it.":"Cold iron, in the dark.");
@@ -350,7 +360,7 @@ public final class FuseRooms {
                 :"Through the window, the shutter rolls up into its housing; the pin holds it there. Beyond it, light, and a door.");
         }
     }
-    static void sync(ServerLevel l,BlockPos b,BlockPos at,boolean on){var s=l.getBlockState(b.offset(at));if(s.is(PuzzleRegistry.POWER.get())&&s.getValue(PowerBlock.STAGE)!=(on?1:0))set(l,b,at,s.setValue(PowerBlock.STAGE,on?1:0));}
+    static void sync(ServerLevel l,BlockPos b,BlockPos at,boolean on){var s=l.getBlockState(b.offset(at));if(s.is(PuzzleRegistry.POWER.get())&&PowerBlock.on(s)!=on)set(l,b,at,PowerBlock.on(s,on));}
     /** The shutter's lowest row rolls up; the row above it becomes the bottom slat. */
     static void roll(ServerLevel l,BlockPos b,LabyrinthPlace place,int rows){
         int z=wall(place),low=3-rows;

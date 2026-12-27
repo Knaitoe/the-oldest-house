@@ -191,6 +191,7 @@ public final class VignetteArchitecture {
         for(int x:new int[]{-4,4})add(x,0,-5,Blocks.OAK_LOG);
         for(int z=-12;z<=-10;z++)add(4,2,z,Blocks.BROWN_WOOL);
         for(int y=0;y<=2;y++)add(4,y,-13,Blocks.SPRUCE_FENCE);
+        for(int y=0;y<=1;y++)add(4,y,-10,Blocks.SPRUCE_FENCE); // 0.4.841: a post at either end of the awning
         pendant(-4,4,-3,5);
     }
     private void plain(){

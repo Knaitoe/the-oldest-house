@@ -4,7 +4,7 @@ Draws, in native Minecraft pixels from fixed seeds: six materials (quarry tiles,
 of an old water level, with a fainter older one, galvanized plate, attic boards) and every part of the tank_fitting block, its
 models facing north (front to the room, back to the wall) and turned by its facing: the slatted platform on its floats; the feed
 valve's wheel, shut and open; the hand pump, its handle up and down; a pipe's mouth, dry and running; the gauge board for the tank
-overhead, its float at five heights; a pipe on the wall (a run, a rise, a joint); and the transfer valve's dial, shut, turned one way
+overhead, its float at five heights; a pipe on the wall (a run, a rise, a joint, a tee, two elbows); and the transfer valve's dial, shut, turned one way
 and turned the other. Writes the models, the block states and the blocks' names. --check verifies everything.
 """
 from pathlib import Path
@@ -327,6 +327,16 @@ def fitting_models():
     m['pipe_1'] = model([element([6, 0, 13], [10, 16, 16], {'all': 'p'})], {'p': 'pipe'}, 'pipe')
     m['pipe_2'] = model([element([4, 4, 12], [12, 12, 16], {'all': 'j'}), element([6, 0, 13], [10, 4, 16], {'all': 'p'}), element([6, 12, 13], [10, 16, 16], {'all': 'p'})],
                         {'j': 'joint', 'p': 'pipe'}, 'joint')
+    # 0.4.841: a tee, for a main with an outlet under it: the level run goes through the joint, and one length of pipe goes down to the top of the outlet in
+    # the block below. The upright joint had stood in the level main, open above, below and at both sides.
+    m['pipe_3'] = model([element([4, 4, 12], [12, 12, 16], {'all': 'j'}), element([0, 6, 13], [4, 10, 16], {'all': 'p'}), element([12, 6, 13], [16, 10, 16], {'all': 'p'}),
+                         element([6, -5, 13], [10, 4, 16], {'all': 'p'}, uv={f: [6, 4, 10, 13] if f in ('north', 'south') else [0, 4, 3, 13] for f in ('north', 'south', 'east', 'west')})],
+                        {'j': 'joint', 'p': 'pipe'}, 'joint')
+    # 0.4.841: the two elbows, where a level run turns down the wall: the run comes in at the left, or at the right, of somebody who faces the wall.
+    m['pipe_4'] = model([element([4, 4, 12], [12, 12, 16], {'all': 'j'}), element([12, 6, 13], [16, 10, 16], {'all': 'p'}), element([6, 0, 13], [10, 4, 16], {'all': 'p'})],
+                        {'j': 'joint', 'p': 'pipe'}, 'joint')
+    m['pipe_5'] = model([element([4, 4, 12], [12, 12, 16], {'all': 'j'}), element([0, 6, 13], [4, 10, 16], {'all': 'p'}), element([6, 0, 13], [10, 4, 16], {'all': 'p'})],
+                        {'j': 'joint', 'p': 'pipe'}, 'joint')
     for state in range(3):
         # 0.4.840: the piece of pipe under the dial is as thick as the pipe it goes on in, as the valve's is.
         m[f'transfer_{state}'] = model([element([3, 3, 12], [13, 13, 16], {'all': 'b', 'north': 'd'}, uv={'north': [3, 3, 13, 13]}), element([6, 0, 13], [10, 3, 16], {'all': 'p'})],
@@ -335,9 +345,9 @@ def fitting_models():
 
 
 KINDS = ['platform', 'valve', 'pump', 'outlet', 'gauge', 'pipe', 'transfer']
-STAGES = {'platform': 1, 'valve': 2, 'pump': 2, 'outlet': 2, 'gauge': 5, 'pipe': 3, 'transfer': 3}
+STAGES = {'platform': 1, 'valve': 2, 'pump': 2, 'outlet': 2, 'gauge': 5, 'pipe': 6, 'transfer': 3}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
-MAX_STAGE = 5
+MAX_STAGE = 6
 NAMES = {'tank_fitting': 'Waterworks', 'tank_tiles': 'Quarry Tiles', 'tank_brick': 'Glazed Brick', 'tank_mark': 'Watermarked Brick',
          'tank_faint': 'Faintly Watermarked Brick', 'tank_plate': 'Galvanized Plate', 'tank_boards': 'Attic Boards'}
 
