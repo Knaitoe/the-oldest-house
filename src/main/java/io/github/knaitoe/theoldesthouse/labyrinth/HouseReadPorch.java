@@ -116,7 +116,7 @@ public final class HouseReadPorch {
         for(int x=-21;x<=-17;x++)for(int z=-20;z<=-15;z++){put(l,b,new BlockPos(x,0,z),HouseReadRegistry.PORCH_BOARDS.get().defaultBlockState());for(int y=1;y<=3;y++)put(l,b,new BlockPos(x,y,z),Blocks.AIR.defaultBlockState());}
         // 0.4.769: and a house behind it, where there was only a wall: clapboard under a gabled shingle roof, a window beside the shut
         // front door and one on the side toward the yard, a back door, and a lamp lit inside.
-        for(int x=-23;x<=-17;x++)for(int z=-27;z<=-21;z++){put(l,b,new BlockPos(x,0,z),HouseReadRegistry.PORCH_BOARDS.get().defaultBlockState());for(int y=1;y<=4;y++)put(l,b,new BlockPos(x,y,z),(x==-23||x==-17||z==-27||z==-21?HouseReadRegistry.CLAPBOARD.get():Blocks.AIR).defaultBlockState());}
+        for(int x=-23;x<=-17;x++)for(int z=-27;z<=-21;z++){put(l,b,new BlockPos(x,0,z),HouseReadRegistry.PORCH_BOARDS.get().defaultBlockState());for(int y=1;y<=4;y++)put(l,b,new BlockPos(x,y,z),next(x,z));}
         for(int k=0;k<4;k++){int y=5+k;
             for(int z=-28;z<=-20;z++){put(l,b,new BlockPos(-24+k,y,z),HouseReadRegistry.SHINGLE_STAIRS.get().defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING,Direction.EAST));put(l,b,new BlockPos(-16-k,y,z),HouseReadRegistry.SHINGLE_STAIRS.get().defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING,Direction.WEST));}
             for(int x=-23+k;x<=-17-k;x++)for(int z:new int[]{-27,-21})put(l,b,new BlockPos(x,y,z),HouseReadRegistry.CLAPBOARD.get().defaultBlockState());}
@@ -124,10 +124,16 @@ public final class HouseReadPorch {
         for(var w:new BlockPos[]{new BlockPos(-22,2,-21),new BlockPos(-21,2,-21),new BlockPos(-17,2,-24),new BlockPos(-17,2,-25)})for(int y=0;y<2;y++)put(l,b,w.above(y),HouseReadRegistry.WINDOW.get().defaultBlockState());
         HouseReadRooms.door(l,b,NEXT_DOOR_FRONT,HouseReadRegistry.PANEL_DOOR.get(),Direction.SOUTH);HouseReadRooms.door(l,b,NEXT_DOOR_BACK,HouseReadRegistry.PANEL_DOOR.get(),Direction.NORTH);
         put(l,b,new BlockPos(-20,3,-24),Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,10));
+        // 0.4.842: a lamp on a table, where the light is seen to come from.
+        HouseReadRooms.fitting(l,b,-22,1,-23,HouseReadPropBlock.Part.SIDE_TABLE,Direction.EAST);HouseReadRooms.fitting(l,b,-22,2,-23,HouseReadPropBlock.Part.LAMP,Direction.EAST);
         for(int[] post:new int[][]{{-21,-15},{-17,-15}})for(int y=1;y<=3;y++)put(l,b,new BlockPos(post[0],y,post[1]),HouseReadRegistry.POST.get().defaultBlockState());
         for(int x=-21;x<=-17;x++)for(int z=-20;z<=-15;z++)put(l,b,new BlockPos(x,4,z),HouseReadRegistry.SHINGLE_SLAB.get().defaultBlockState());
         HouseReadRooms.fitting(l,b,-18,3,-20,HouseReadPropBlock.Part.PORCH_LIGHT,Direction.SOUTH);
-        for(int z=-23;z<=-13;z++)put(l,b,new BlockPos(-16,0,z),HouseReadRegistry.PICKET.get().defaultBlockState());
+    }
+    /** One block of next door's walls, boarded outside and papered within (0.4.842; it had been boards on both sides), or the air between them. */
+    private static net.minecraft.world.level.block.state.BlockState next(int x,int z){
+        boolean side=x==-23||x==-17,end=z==-27||z==-21;if(!side&&!end)return Blocks.AIR.defaultBlockState();if(side&&end)return HouseReadRegistry.CLAPBOARD.get().defaultBlockState();
+        return HouseReadRegistry.LINED.get().defaultBlockState().setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING,x==-23?Direction.EAST:x==-17?Direction.WEST:z==-27?Direction.SOUTH:Direction.NORTH);
     }
     private static final int F=net.minecraft.world.level.block.Block.UPDATE_CLIENTS|net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE;
     private static void put(net.minecraft.server.level.ServerLevel l,BlockPos b,BlockPos rel,net.minecraft.world.level.block.state.BlockState s){BuildBlocks.set(l,b.offset(rel),s,F);}
@@ -480,10 +486,10 @@ public final class HouseReadPorch {
     }
     private static void face(Wolf w,Vec3 at){var d=at.subtract(w.position());float yaw=(float)(Mth.atan2(-d.x,d.z)*Mth.RAD_TO_DEG);w.setYRot(yaw);w.yBodyRot=yaw;w.setYHeadRot(yaw);}
     /** Somewhere the dog will go for the ball, from the yard's base: down on the ground in the yard, under the porch or along the
-     *  house, not next door, past the trees or inside the foundation. */
+     *  house, not over the fence, past the trees or inside the foundation. */
     public static boolean fetchable(BlockPos b,Vec3 at){
         double x=at.x-b.getX(),y=at.y-b.getY(),z=at.z-b.getZ();
-        return y>-.6&&y<1.2&&Math.abs(x-.5)<19&&z>-23&&z<12.5&&!(x<-15.5&&z<-4.5)&&!(x>-6&&x<7&&z<=-8);
+        return y>-.6&&y<1.2&&x>-14.4&&x<19.5&&z>-23&&z<12.5&&!(x>-6&&x<7&&z<=-8);
     }
     /**
      * 0.4.769: where a spot on the ground is, from the yard's base: 0 the open yard, 1 under the porch, -2 or 2 along the west or east

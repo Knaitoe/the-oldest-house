@@ -39,8 +39,9 @@ public final class HouseReadSites {
      * 0.4.769: next door's house, the den under the porch, the ball in the yard and the kitchen's one rug.
      * 0.4.783: the knock hall's two rooms, behind the old woman's door and the television's. A hall already entered gets them from
      * {@link HouseReadHall#tick}.
+     * 0.4.842: the yard and the woods round it, the lake by the shelter, and a bathroom with something in it.
      */
-    public static final int LAYOUT=783;
+    public static final int LAYOUT=842;
     public enum Room {
         WAITING(LabyrinthPlace.READ_WAITING,483328), BATHROOM(LabyrinthPlace.READ_BATHROOM,491520),
         COATROOM(LabyrinthPlace.READ_COATROOM,466944), SHELTER(LabyrinthPlace.READ_SHELTER,499712), PORCH(LabyrinthPlace.READ_PORCH,475136),
@@ -373,7 +374,7 @@ public final class HouseReadSites {
             if(overhead==45){HouseReadPorch.openScreen(p,b,true);sound(p,SoundEvents.WOODEN_DOOR_OPEN,b.offset(HouseReadRooms.SCREEN),.6f);}
             if(overhead==60)HouseReadPorch.say(p,visit,HouseReadPorch.OVEN);
             if(overhead==85)HouseReadPorch.openScreen(p,b,false);}else visit.remove("Overhead");}
-        if(cue>0&&age>=cue+200){visit.putBoolean("NoteArmed",true);if(!visit.getBoolean("LightsOut")&&underPorch(p,b)&&overhead>=100){visit.putBoolean("LightsOut",true);for(var light:HouseReadRooms.PORCH_LIGHTS){var lamp=p.serverLevel().getBlockState(b.offset(light));if(lamp.is(HouseReadRegistry.FITTING.get()))p.serverLevel().setBlock(b.offset(light),lamp.setValue(HouseReadPropBlock.TURNED,true),Block.UPDATE_CLIENTS);}for(var pos:List.of(b.offset(HouseReadRooms.SCREEN),b.offset(HouseReadRooms.SCREEN).above())){var door=p.serverLevel().getBlockState(pos);if(door.getBlock() instanceof DoorBlock)p.serverLevel().setBlock(pos,door.setValue(DoorBlock.OPEN,false),Block.UPDATE_CLIENTS);}sound(p,SoundEvents.WOODEN_DOOR_CLOSE,b.offset(HouseReadRooms.SCREEN),.5f);
+        if(cue>0&&age>=cue+200){visit.putBoolean("NoteArmed",true);if(!visit.getBoolean("LightsOut")&&underPorch(p,b)&&overhead>=100){visit.putBoolean("LightsOut",true);for(var light:java.util.stream.Stream.concat(HouseReadRooms.PORCH_LIGHTS.stream(),java.util.stream.Stream.of(HouseReadRooms.OLD_PENDANT)).toList()){var lamp=p.serverLevel().getBlockState(b.offset(light));if(lamp.is(HouseReadRegistry.FITTING.get()))p.serverLevel().setBlock(b.offset(light),lamp.setValue(HouseReadPropBlock.TURNED,true),Block.UPDATE_CLIENTS);}for(var pos:List.of(b.offset(HouseReadRooms.SCREEN),b.offset(HouseReadRooms.SCREEN).above())){var door=p.serverLevel().getBlockState(pos);if(door.getBlock() instanceof DoorBlock)p.serverLevel().setBlock(pos,door.setValue(DoorBlock.OPEN,false),Block.UPDATE_CLIENTS);}sound(p,SoundEvents.WOODEN_DOOR_CLOSE,b.offset(HouseReadRooms.SCREEN),.5f);
             // Still hidden when the kitchen light goes off settles it.
             if(seen.getString("First").equals("lattice")||seen.getString("First").equals("window")){HouseRead.flag(p,Room.PORCH,"Hidden");HouseRead.signal(p,HouseRead.Trait.HOME,"DANGER",true);}}}
         if(!visit.getBoolean("WentIn")&&inHouse(p,b)){visit.putBoolean("WentIn",true);visit.putBoolean("NoteArmed",true);var actions=visit.getList("Actions",Tag.TAG_STRING);actions.add(StringTag.valueOf("went through the screen door"));visit.put("Actions",actions);if(window&&!first){home(p,"in","HAVEN");first=true;}}
