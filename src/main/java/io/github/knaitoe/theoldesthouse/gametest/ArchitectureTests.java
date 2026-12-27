@@ -632,7 +632,9 @@ public final class ArchitectureTests {
                 default->throw new IllegalArgumentException(scene.id());
             };
             var at=b.offset(rel);var floor=level.getBlockState(at);
-            h.assertTrue(floor.is(expected)&&floor.isCollisionShapeFullBlock(level,at),scene.id()+" retains its continuous, supporting authored floor at "+rel+": "+floor);
+            // Under whatever stands on legs a woven rug goes on in the floor itself.
+            boolean rug=floor.is(WovenRugs.FLOOR.get())&&!level.getBlockState(at.above()).isAir()&&!level.getBlockState(at.above()).is(WovenRugs.RUG.get());
+            h.assertTrue((floor.is(expected)||rug)&&floor.isCollisionShapeFullBlock(level,at),scene.id()+" retains its continuous, supporting authored floor at "+rel+": "+floor);
         }
         if(scene==LabyrinthPlace.MISSING_SLEEP)h.assertTrue(level.getBlockState(b.offset(0,-1,-20)).is(HouseBlocks.RUG_FLOOR.get())&&level.getBlockState(b.offset(4,-1,-20)).is(Blocks.SPRUCE_PLANKS),"the bedroom keeps a supported ground floor beneath its real upper hallway, with its rug let into the boards");
         if(scene==LabyrinthPlace.MOTION_LIGHT)h.assertTrue(level.getBlockState(b.offset(0,-1,-20)).is(Blocks.GRAVEL),"the foyer gives way to the actual gravel floodlight courtyard");
