@@ -3,78 +3,78 @@
     "": [
       {
         "model": "the_oldest_house:block/platform_floor_0",
-        "weight": 4
+        "weight": 16
       },
       {
         "model": "the_oldest_house:block/platform_floor_0",
-        "weight": 4,
+        "weight": 16,
         "y": 90
       },
       {
         "model": "the_oldest_house:block/platform_floor_0",
-        "weight": 4,
+        "weight": 16,
         "y": 180
       },
       {
         "model": "the_oldest_house:block/platform_floor_0",
-        "weight": 4,
+        "weight": 16,
         "y": 270
       },
       {
         "model": "the_oldest_house:block/platform_floor_1",
-        "weight": 4
+        "weight": 16
       },
       {
         "model": "the_oldest_house:block/platform_floor_1",
-        "weight": 4,
+        "weight": 16,
         "y": 90
       },
       {
         "model": "the_oldest_house:block/platform_floor_1",
-        "weight": 4,
+        "weight": 16,
         "y": 180
       },
       {
         "model": "the_oldest_house:block/platform_floor_1",
-        "weight": 4,
+        "weight": 16,
         "y": 270
       },
       {
         "model": "the_oldest_house:block/platform_floor_2",
-        "weight": 3
+        "weight": 1
       },
       {
         "model": "the_oldest_house:block/platform_floor_2",
-        "weight": 3,
+        "weight": 1,
         "y": 90
       },
       {
         "model": "the_oldest_house:block/platform_floor_2",
-        "weight": 3,
+        "weight": 1,
         "y": 180
       },
       {
         "model": "the_oldest_house:block/platform_floor_2",
-        "weight": 3,
+        "weight": 1,
         "y": 270
       },
       {
         "model": "the_oldest_house:block/platform_floor_3",
-        "weight": 2
+        "weight": 1
       },
       {
         "model": "the_oldest_house:block/platform_floor_3",
-        "weight": 2,
+        "weight": 1,
         "y": 90
       },
       {
         "model": "the_oldest_house:block/platform_floor_3",
-        "weight": 2,
+        "weight": 1,
         "y": 180
       },
       {
         "model": "the_oldest_house:block/platform_floor_3",
-        "weight": 2,
+        "weight": 1,
         "y": 270
       }
     ]

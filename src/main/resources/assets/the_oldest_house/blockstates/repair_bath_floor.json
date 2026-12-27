@@ -3,13 +3,20 @@
     "": [
       {
         "model": "the_oldest_house:block/repair_visit/mat_bath_floor_a",
-        "weight": 3
+        "weight": 20
       },
       {
-        "model": "the_oldest_house:block/repair_visit/mat_bath_floor_b"
+        "model": "the_oldest_house:block/repair_visit/mat_bath_floor_b",
+        "weight": 2
       },
       {
         "model": "the_oldest_house:block/repair_visit/mat_bath_floor_c"
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_bath_floor_d"
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_bath_floor_e"
       }
     ]
   }

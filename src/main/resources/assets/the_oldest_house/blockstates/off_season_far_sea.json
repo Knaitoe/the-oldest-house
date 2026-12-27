@@ -3,18 +3,26 @@
     "": [
       {
         "model": "the_oldest_house:block/off_season_far_sea_0",
-        "weight": 2
+        "weight": 3
       },
       {
         "model": "the_oldest_house:block/off_season_far_sea_1",
-        "weight": 1
+        "weight": 3
       },
       {
         "model": "the_oldest_house:block/off_season_far_sea_2",
-        "weight": 2
+        "weight": 3
       },
       {
         "model": "the_oldest_house:block/off_season_far_sea_3",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/off_season_far_sea_4",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/off_season_far_sea_5",
         "weight": 1
       }
     ]

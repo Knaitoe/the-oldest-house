@@ -18,6 +18,8 @@ from pathlib import Path
 from PIL import Image
 import argparse, json, math, random
 import flicker
+import looks
+import tile_marks
 
 ROOT = Path(__file__).resolve().parents[1]; A = ROOT / 'src/main/resources/assets/the_oldest_house'; NS = 'the_oldest_house:'
 T = 'block/repair_visit/'
@@ -88,6 +90,18 @@ def grain(im, seed, light, dark, n=10, horizontal=True, length=(2, 5)):
         for i in range(l): dot(im, x + i if horizontal else x, y if horizontal else y + i, c, wrap=True)
 
 
+def worn(im, at, rows, to, much):
+    """0.4.843: a patch worn, faded or soaked, laid over a copy of the tile and drawn by hand, a sign a pixel: `#` goes `much` of the way to the color `to` (a
+    number darkens or lightens instead), `+` half as far. The signs stand loose along its edge, so that it thins out and never ends in a line."""
+    im = im.copy()
+    for j, row in enumerate(rows):
+        for i, sign in enumerate(row):
+            if sign in '#+':
+                assert 0 < at[0] + i < 15 and 0 < at[1] + j < 15, ('a patch runs out of its tile', at, rows)
+                looks.tint(im, at[0] + i, at[1] + j, to, much if sign == '#' else much / 2)
+    return im
+
+
 def smooth(seed, cell=8):
     """Value noise, smooth, about -1..1, for stains and tide lines."""
     rnd = random.Random(seed); grid = {}
@@ -115,34 +129,30 @@ def put(name, im):
 
 
 # ------------------------------------------------------------------------------------------------ the walls
+# 0.4.843: the papers, the tiles and the plaster are plain in most squares, and each mark stands on a further look that turns up now and then. A whole square of
+# the paper had been faded, a seam had run up one block and stopped at the next, and one look had hung half a square out of true.
 def paper(i, seed=80710):
-    """The front room, hall and stairs: a busy trellis on a warm ground, small roses in its diamonds and leaves between."""
-    im = canvas('#cbb48a', seed + i, 2); rnd = random.Random(seed + 50 + i)
+    """The front room, hall and stairs: a busy trellis on a warm ground, small roses in its diamonds and leaves between. In further looks it is a little
+    faded, torn to the backing, or dark from hands."""
+    im = canvas('#cdb68c', seed, 2); rnd = random.Random(seed + 50)
     for y in range(16):
         for x in range(16):
             if (x + y) % 8 == 0 or (x - y) % 8 == 0: dot(im, x, y, shade('#98794f', rnd.randint(-4, 3)))
     for cx, cy in ((4, 0), (12, 0), (4, 8), (12, 8)):
         for dx, dy in ((0, -1), (-1, 0), (1, 0), (0, 1)): dot(im, cx + dx, cy + dy, '#a65a48', wrap=True)
+        for d in (-1, 1): dot(im, cx + d, cy + d, '#b87460', wrap=True)   # 0.4.843: two softer petals; five pixels alone had read as a red plus sign
         dot(im, cx, cy, '#7a3830', wrap=True)
     for cx, cy in ((0, 4), (8, 4), (0, 12), (8, 12)):
         dot(im, cx - 1, cy, '#6e7a4c', wrap=True); dot(im, cx + 1, cy, '#6e7a4c', wrap=True); dot(im, cx, cy - 1, '#87925f', wrap=True)
-    if i == 1:   # faded where the sun reaches it
-        px = im.load()
-        for y in range(16):
-            for x in range(16): px[x, y] = mix(px[x, y], '#dccaa4', .28)
-    if i == 2:   # a seam, the edge lifting a little
-        for y in range(16): dot(im, 15, y, shade(im.getpixel((15, y)), -14)); dot(im, 14, y, shade(im.getpixel((14, y)), 6))
-        dot(im, 15, 2, '#efe2c2'); dot(im, 15, 3, '#efe2c2')
-    if i == 3:   # a seam hung a pixel out of true, and a nick in it
-        right = im.crop((8, 0, 16, 16)); im.paste(right.crop((0, 1, 8, 16)), (8, 0)); im.paste(right.crop((0, 0, 8, 1)), (8, 15))
-        for y in range(16): dot(im, 8, y, shade(im.getpixel((8, y)), -10))
-        dot(im, 9, 10, '#e6d8b6'); dot(im, 10, 11, '#e6d8b6')
+    if i == 1: im = worn(im, (2, 3), ('   + + +  ', '  +##+ +  ', ' + ####+ +', '  +#####+ ', '+ +####+  ', ' + ###+ + ', '   +#+ +  ', '  +  +    '), '#dccaa4', .36)
+    if i == 2: im = tile_marks.drawn(im, (9, 7), ('#   ', '#-  ', '##- ', ' #- ', ' ##-', '  #-', '  - '), {'#': rgb('#d8caa9'), '-': -20})
+    if i == 3: im = worn(im, (4, 5), ('  ++  ', ' +##+ ', '+ ###+', ' +##+ ', '  +  +', ' +    '), -20, 1)
     return im
 
 
 def bedroom_paper(i, seed=80730):
-    """The bedrooms: a sprig of rosebuds in a half-drop on a pale ground, with a faint stripe."""
-    im = canvas('#d6c5b3', seed + i, 2)
+    """The bedrooms: a sprig of rosebuds in a half-drop on a pale ground, with a faint stripe. In further looks it is a little faded, torn, or scuffed."""
+    im = canvas('#d6c5b3', seed, 2)
     for y in range(16):
         dot(im, 0, y, shade(im.getpixel((0, y)), -7)); dot(im, 8, y, shade(im.getpixel((8, y)), -7))
     for cx, cy in ((4, 3), (12, 11)):
@@ -150,22 +160,15 @@ def bedroom_paper(i, seed=80730):
         dot(im, cx, cy + 1, '#7d8e68'); dot(im, cx, cy + 2, '#7d8e68'); dot(im, cx - 1, cy + 2, '#90a07a'); dot(im, cx + 1, cy + 3, '#90a07a')
     for cx, cy in ((12, 3), (4, 11)):
         dot(im, cx, cy, '#c08890'); dot(im, cx - 1, cy + 1, '#90a07a'); dot(im, cx + 1, cy + 1, '#90a07a')
-    if i == 1:
-        px = im.load()
-        for y in range(16):
-            for x in range(16): px[x, y] = mix(px[x, y], '#e4d8c8', .25)
-    if i == 2:
-        for y in range(16): dot(im, 15, y, shade(im.getpixel((15, y)), -12))
-        dot(im, 15, 6, '#efe6da')
-    if i == 3:
-        rnd = random.Random(seed + 9)
-        for _ in range(5): dot(im, rnd.randrange(16), rnd.randrange(16), '#c8b6a2')
+    if i == 1: im = worn(im, (4, 5), ('   + +   ', ' + ++  + ', '  +#+ +  ', '+ +##+  +', ' + ##++  ', '  ++ + + ', ' +  + +  ', '  +      '), '#e6dccf', .3)
+    if i == 2: im = tile_marks.drawn(im, (6, 6), ('  # ', '  #-', ' ##-', ' #- ', '##- ', '--  '), {'#': rgb('#e3d8c9'), '-': -18})
+    if i == 3: im = worn(im, (8, 7), (' +  ', '+#+ ', ' ##+', ' +# ', '  + '), -16, 1)
     return im
 
 
 def kitchen_paper(i, seed=80750):
-    """The kitchen: washable paper printed as small tiles, a sprig in every other one, gone greasy by the cooker."""
-    im = canvas('#dbd2ae', seed + i, 2)
+    """The kitchen: washable paper printed as small tiles, a sprig in every other one. In further looks a little grease has got into it, or it has a nick."""
+    im = canvas('#dbd2ae', seed, 2)
     for y in range(16):
         for x in range(16):
             if x % 4 == 3 or y % 4 == 3: dot(im, x, y, shade('#c2b892', random.Random(seed + x * 17 + y).randint(-2, 2)))
@@ -174,110 +177,89 @@ def kitchen_paper(i, seed=80750):
             x, y = tx * 4 + 1, ty * 4 + 1
             if (tx + ty) % 2 == 0: dot(im, x, y, '#86986e'); dot(im, x + 1, y + 1, '#86986e'); dot(im, x + 1, y, '#a4b28a')
             else: dot(im, x, y, '#b0704e'); dot(im, x + 1, y + 1, '#c08a68')
-    if i == 1:
-        f = smooth(seed + 3, 6); px = im.load()
-        for y in range(16):
-            for x in range(16):
-                if f(x, y) > .25: r, g, b, a = px[x, y]; px[x, y] = (cl(r * .9), cl(g * .88), cl(b * .8), a)
-    if i == 2:
-        for y in range(16): dot(im, 7, y, shade(im.getpixel((7, y)), -12))
-        for y in (0, 1, 2): dot(im, 8, y, '#eee6c8')
+    if i == 1: im = worn(im, (3, 4), ('  + +   ', ' + ##+  ', '+ ### +  ', ' +####+ ', '  ###+  ', ' + #+ + ', '   +    '), '#bfae7c', .42)
+    if i == 2: im = tile_marks.drawn(im, (8, 4), (' ##', '## ', '#- '), {'#': rgb('#e4dcc0'), '-': -26})
     return im
 
 
+# Which pixels of the joints have gone dark in the look that shows it: short stretches, never one from edge to edge.
+MILDEW = ((7, 4), (7, 5), (7, 6), (7, 7), (7, 9), (7, 10), (9, 11), (10, 11), (11, 11), (13, 11), (3, 1), (3, 2), (3, 4))
 def bath_tile(i, seed=80770):
-    """The bathroom: square glazed tiles, the grout gone grey."""
-    im = canvas('#e2e4dc', seed + i, 2); rnd = random.Random(seed + 20 + i)
+    """The bathroom: square glazed tiles, the grout gone gray. In further looks a tile has a hair crack, the damp has got into some of the joints, or a tile
+    has been put in later that is not quite the same white."""
+    im = canvas('#e2e4dc', seed, 2); rnd = random.Random(seed + 20)
     for y in range(16):
         for x in range(16):
             if x % 4 == 3 or y % 4 == 3: dot(im, x, y, shade('#b4b6ac', rnd.randint(-3, 3)))
     for ty in range(4):
         for tx in range(4): dot(im, tx * 4, ty * 4, '#f4f5f0')
     if i == 1:
-        line(im, 5, 4, 6, 6, '#9a9c94'); dot(im, 4, 5, '#b8bab2')
+        for x, y, k in ((9, 4, -16), (9, 5, -30), (10, 6, -30)): dot(im, x, y, shade(im.getpixel((x, y)), k))
     if i == 2:
-        for x in range(16): dot(im, x, 11, '#8e958a'); dot(im, x, 15, '#868d82')
-        for y in range(12, 15): dot(im, 3, y, '#949a8e')
-    if i == 3:
-        rect(im, 8, 4, 10, 6, '#e8e2cc', 2, seed); dot(im, 8, 4, '#f6f2e2')
+        for n, (x, y) in enumerate(MILDEW): dot(im, x, y, shade(im.getpixel((x, y)), -13 if n % 3 == 0 else -24))
+    if i == 3: rect(im, 4, 8, 6, 10, '#e4dfcc', 1, seed); dot(im, 4, 8, '#f2eedf')
     return im
 
 
 def plaster(i, seed=80790):
-    """The ceilings: plaster with a faint swirl worked into it."""
-    im = canvas('#ddd7c9', seed + i, 2); off = (0, 0) if i < 3 else (4, 2)
-    for cx, cy in ((4, 4), (12, 12)):
-        for a in range(0, 360, 14):
-            r = 3.3 + (a % 56) / 56
-            x = round(cx + off[0] + r * math.cos(math.radians(a + 40 * i))); y = round(cy + off[1] + r * math.sin(math.radians(a + 40 * i)))
-            if a % 98 < 70: dot(im, x, y, '#cfc8b8', wrap=True)
-    if i == 1:
-        for x, y in ((0, 9), (1, 9), (2, 10), (3, 10), (4, 11), (5, 11), (6, 11), (7, 12), (8, 13)): dot(im, x, y, '#b0a898')
-    if i == 2:
-        f = smooth(seed + 7, 7); px = im.load()
-        for y in range(16):
-            for x in range(16):
-                if f(x, y) > .2: r, g, b, a = px[x, y]; px[x, y] = (cl(r * .95), cl(g * .93), cl(b * .86), a)
+    """The ceilings: plaster, the strokes of the float barely showing in it. In further looks a hair crack, or an old stain dried to a rim."""
+    im = canvas('#ddd7c9', seed, 2); rnd = random.Random(seed + 60)
+    for n, (x, y) in enumerate(tile_marks.strewn(rnd, 17, 3)):   # 0.4.843: short strokes, evenly strewn; two round swirls a block had made rows of rings
+        for k in range(1 + n % 3): dot(im, x + k, y + (k > 1 and n % 2), shade(im.getpixel(((x + k) % 16, (y + (k > 1 and n % 2)) % 16)), -6 if n % 3 else 4), wrap=True)
+    if i == 1: im = looks.crack(im, (2, 7), (1, 0), 11, 34, -23)
+    if i == 2: im = worn(im, (2, 2), ('  ++ +      ', ' +++++      ', '  #++++ +   ', ' +#++++++#+ ', '  +++++++++#', '   ++  ++++#', '    ++++++# ', '  +  ##+##  ', '        +   '), '#b9a77f', .4)
+    if i == 3: im = looks.crack(im, (12, 3), (-1, 1), 10, 5, -23)
     return im
 
 
 # ------------------------------------------------------------------------------------------------ the floors
+# 0.4.843: each board keeps its tone in every look and most run on through the block: only in further looks does one end, with a nail by it. Every board had
+# ended once in every block, in tones of its own, so that no seam met the next block's and the floor lay in short pieces.
+BOARDS = (-3, 3, -5, 2)
+ENDS = ({}, {0: 4, 2: 12}, {1: 9}, {3: 3, 1: 13}, {2: 6, 0: 13})
 def boards(i, seed=80810):
-    """Narrow varnished boards with dark gaps between them, butt joints and nails over the joists."""
-    im = canvas('#62402a', seed + i, 3); rnd = random.Random(seed + 30 + i)
-    for b in range(4):
-        tone = rnd.randint(-8, 8)
-        for y in range(b * 4 + 1, b * 4 + 4):
-            for x in range(16): dot(im, x, y, shade(im.getpixel((x, y)), tone))
-        for y in (b * 4,):
-            for x in range(16): dot(im, x, y, '#2c1d12')
-        j = rnd.randrange(16)
-        for y in range(b * 4 + 1, b * 4 + 4): dot(im, j, y, '#2e1e12')
-        dot(im, 3 if b % 2 else 11, b * 4 + 2, '#4a3424')
-    grain(im, seed + 40 + i, '#7a5134', '#4e321f', 14)
-    if i == 2:
-        f = smooth(seed + 9, 8); px = im.load()
-        for y in range(16):
-            for x in range(16):
-                if y % 4 and f(x, y) > .1: px[x, y] = shade(px[x, y], 10)
+    """Narrow varnished boards with dark gaps between them, butt joints over the joists."""
+    im = canvas('#62402a', seed + i, 2); rnd = random.Random(seed + 30 + i)
+    for y in range(16):
+        for x in range(16): dot(im, x, y, '#2c1d12' if y % 4 == 0 else shade(im.getpixel((x, y)), BOARDS[y // 4] + (4 if y % 4 == 1 else 0)))
+    tile_marks.grain(im, rnd, 13, [y for y in range(16) if y % 4], (-9, 7), (3, 7), across=True)
+    for b, x in ENDS[i].items():
+        for y in range(b * 4 + 1, b * 4 + 4): dot(im, x, y, '#35231a')
+        dot(im, x + 3 if x < 8 else x - 3, b * 4 + 2, '#473022')
     return im
 
 
 def boards_under(i, seed=80830):
-    """The boards' undersides from the crawl space: rough sawn, the nails come through, a web."""
-    im = canvas('#8a7254', seed + i, 5); rnd = random.Random(seed + i)
-    for b in range(4):
-        for x in range(16): dot(im, x, b * 4, '#1e150e')
-    for x in (3, 11):
-        for b in range(4): dot(im, x, b * 4 + 2, '#5c5650')
-    grain(im, seed + 5 + i, '#9a8262', '#6e5a40', 12)
-    if i == 1:
-        for x, y in ((9, 5), (10, 6), (11, 7), (12, 6), (10, 9), (11, 9), (12, 10)): dot(im, x, y, '#bdb8ac', 200)
+    """The boards' undersides from the crawl space: rough sawn, open at the gaps. In the second look a board ends, and a nail comes through beside it."""
+    im = canvas('#8a7254', seed, 3); rnd = random.Random(seed)
+    for y in range(16):
+        for x in range(16): dot(im, x, y, '#1e150e' if y % 4 == 0 else shade(im.getpixel((x, y)), (-4, 2, -2, 5)[y // 4]))
+    tile_marks.grain(im, rnd, 12, [y for y in range(16) if y % 4], (-12, 9), (3, 6), across=True)
+    if i:
+        for y in (5, 6, 7): dot(im, 9, y, '#33271b')
+        dot(im, 12, 6, '#5c5650')
     return im
 
 
 def lino(i, seed=80850):
-    """The kitchen's tile-effect linoleum: marbled squares, cream and terracotta, scuffed, worn through at one place."""
-    im = Image.new('RGBA', (16, 16)); rnd = random.Random(seed + i)
+    """The kitchen's tile-effect linoleum: marbled squares, cream and terracotta. In further looks it is scuffed, or worn through at one place."""
+    im = Image.new('RGBA', (16, 16)); rnd = random.Random(seed)
     for ty in range(2):
         for tx in range(2):
             base = '#c6b997' if (tx + ty) % 2 == 0 else '#9a5a44'
-            rect(im, tx * 8, ty * 8, tx * 8 + 7, ty * 8 + 7, base, 3, seed + i * 7 + tx + ty * 2)
-            for _ in range(3):
-                x, y = tx * 8 + rnd.randrange(8), ty * 8 + rnd.randrange(8); c = shade(base, rnd.choice((-18, 14)))
-                for k in range(rnd.randint(2, 4)): dot(im, min(tx * 8 + 7, x + k), min(ty * 8 + 7, y + (k // 2)), c)
+            rect(im, tx * 8, ty * 8, tx * 8 + 7, ty * 8 + 7, base, 2, seed + tx + ty * 2)
+            for x, y in tile_marks.strewn(rnd, 3, 2.5, lambda x, y: x < 5 and 0 < y < 7, 8):   # the marbling, faint: strong streaks had come back in every square
+                c = shade(base, rnd.choice((-8, 7)))
+                for k in range(rnd.randint(2, 3)): dot(im, tx * 8 + x + k, ty * 8 + y - (k // 2), c)
     for x in range(16): dot(im, x, 7, shade(im.getpixel((x, 7)), -10)); dot(im, x, 15, shade(im.getpixel((x, 15)), -10))
-    if i == 1:   # worn through to the backing
-        for x, y in ((6, 6), (7, 6), (8, 6), (6, 7), (7, 7), (8, 7), (9, 7), (7, 8), (8, 8), (7, 9)): dot(im, x, y, '#6e5c40')
-        for x, y in ((5, 6), (9, 6), (5, 7), (10, 7), (6, 8), (9, 8), (8, 9), (6, 9)): dot(im, x, y, shade(im.getpixel((x, y)), 16))
-    if i == 2:
-        line(im, 2, 12, 6, 11, '#5a4a3a'); line(im, 10, 3, 13, 4, '#8a7a62')
+    if i == 1: im = tile_marks.drawn(im, (2, 9), ('  +##  ', ' +#### ', '-####- ', ' -##-  ', '  --   '), {'#': rgb('#7f634c'), '+': 9, '-': -14})
+    if i == 2: im = tile_marks.drawn(im, (8, 2), ('--    ', ' -==  ', '   =- ', '    - '), {'=': -19, '-': -10})
     return im
 
 
 def bedroom_carpet(i, seed=80870):
-    """The bedrooms' Axminster: a medallion on a deep ground, leaves at its corners."""
-    im = canvas('#6a2a26', seed + i, 3)
+    """The bedrooms' Axminster: a medallion on a deep ground, leaves at its corners. In further looks it is worn a little, or something was spilled on it."""
+    im = canvas('#6a2a26', seed, 3)
     for k in range(-4, 5):
         for x, y in ((8 + k, 8 - (4 - abs(k))), (8 + k, 8 + (4 - abs(k)))): dot(im, x, y, '#b48c4e')
     for k in range(-2, 3):
@@ -288,47 +270,34 @@ def bedroom_carpet(i, seed=80870):
             dot(im, cx + dx, cy + dy, '#56603a', wrap=True)
         dot(im, cx, cy, '#a0783e', wrap=True)
     for x, y in ((4, 8), (12, 8), (8, 0), (8, 15)): dot(im, x, y, '#8a3c30')
-    if i == 1:   # the path to the bed, worn
-        f = smooth(seed + 2, 6); px = im.load()
-        for y in range(16):
-            for x in range(16):
-                if f(x, y) > 0: px[x, y] = mix(px[x, y], '#8a5a48', .3)
-    if i == 2:
-        for x, y in ((3, 11), (4, 11), (3, 12), (4, 12), (5, 12), (4, 13)): dot(im, x, y, shade(im.getpixel((x, y)), -22))
+    if i == 1: im = worn(im, (3, 4), ('  + + +  ', ' +##+ + ', '+ ###+ + ', ' +####+ ', '+ +###+ +', '  + ##+ ', ' +  + +  '), '#8a5a48', .3)
+    if i == 2: im = worn(im, (3, 10), (' ++ ', '+##+', ' ###', ' +#+', '   +'), -20, 1)
     return im
 
 
 def bath_lino(i, seed=80890):
-    """The bathroom's linoleum: a small check of two pales with a darker line every eight."""
-    im = Image.new('RGBA', (16, 16)); rnd = random.Random(seed + i)
+    """The bathroom's linoleum: a small check of two pales with a darker line every eight. In further looks a scuff, or a place rubbed dull."""
+    im = Image.new('RGBA', (16, 16)); rnd = random.Random(seed)
     for y in range(16):
         for x in range(16):
             base = '#d4dad0' if (x // 2 + y // 2) % 2 == 0 else '#b4beb2'
             if x % 8 == 7 or y % 8 == 7: base = '#a4b0a2'
             dot(im, x, y, shade(base, rnd.randint(-2, 2)))
-    if i == 1:
-        for x, y in ((3, 3), (4, 3), (4, 4), (5, 4)): dot(im, x, y, '#c6ccc0')
-    if i == 2:
-        line(im, 9, 10, 12, 12, '#7a8478')
+    if i == 1: im = worn(im, (3, 2), ('  + ', ' +#+ ', '+##  ', ' +#+', '  + '), -10, 1)
+    if i == 2: im = tile_marks.drawn(im, (9, 9), ('-    ', '==   ', '  =- ', '   - '), {'=': -30, '-': -15})
     return im
 
 
 def stair_carpet(i, wet=False, seed=80910):
-    """The fitted carpet on the stair and the landing: a small diamond repeat on a dark ground."""
-    im = canvas('#4a3246', seed + i, 3)
+    """The fitted carpet on the stair and the landing: a small diamond repeat on a dark ground. In further looks it is worn a little, or has a dark spot."""
+    im = canvas('#4a3246', seed + i, 3) if wet else canvas('#4a3246', seed, 3)
     for y in range(16):
         for x in range(16):
             if (x + y) % 8 == 4 and (x - y) % 8 == 4: dot(im, x, y, '#b48e5e')
             elif (x + y) % 8 == 0 or (x - y) % 8 == 0:
                 if (x + y) % 2 == 0: dot(im, x, y, '#7c5a50')
-    if i == 1:
-        f = smooth(seed + 4, 6); px = im.load()
-        for y in range(16):
-            for x in range(16):
-                if f(x, y) > .15: px[x, y] = mix(px[x, y], '#6e5866', .35)
-    if i == 2:
-        rnd = random.Random(seed + 7)
-        for _ in range(6): dot(im, rnd.randrange(16), rnd.randrange(16), '#5e4458')
+    if i == 1: im = worn(im, (4, 3), ('  + +  ', ' +##+ +', '+ ###+ ', ' +###+ ', '  +## +', ' + + + '), '#6e5866', .3)
+    if i == 2: im = worn(im, (8, 8), (' ++ ', '+##+', ' ##+', '  + '), -16, 1)
     if wet: wetten(im, seed + i)
     return im
 
@@ -353,55 +322,48 @@ def tread(i, wet=False):
 BRICKS = ['#8a4a32', '#7a3e2c', '#965a3c', '#6c3a2a', '#a0643f', '#84503a']
 
 
-def brick(i, seed=80930, palette=BRICKS, mortar='#8b8578', soot=.0):
-    im = Image.new('RGBA', (16, 16)); rnd = random.Random(seed + i)
+# 0.4.843: a brick that runs on into the next block has one tone in every look, so that it is one brick there: each half had been given a tone of its own.
+def brick(i, seed=80930, palette=BRICKS, mortar='#8b8578'):
+    im = Image.new('RGBA', (16, 16)); rnd = random.Random(seed + i); same = random.Random(seed)
     for y in range(16):
-        for x in range(16): dot(im, x, y, shade(mortar, rnd.randint(-5, 5)))
+        for x in range(16): dot(im, x, y, shade(mortar, rnd.randint(-4, 4)))
+    middle = tuple(sum(rgb(c)[k] for c in palette) / len(palette) for k in range(3))
     for course in range(4):
-        off = 0 if course % 2 == 0 else 4
+        off = 0 if course % 2 == 0 else 4; through = same.choice(palette), same.randint(-4, 2)
         for b in range(-1, 3):
-            x0 = b * 8 + off; base = rnd.choice(palette); k = rnd.randint(-10, 6) - (rnd.random() < soot) * 28
+            x0 = b * 8 + off; base, k = through if off and b != 0 else (rnd.choice(palette), rnd.randint(-6, 3)); base = mix(base, middle, .3)
             for y in range(course * 4, course * 4 + 3):
-                for x in range(x0, x0 + 7): dot(im, x, y, shade(base, k + rnd.randint(-4, 4)), wrap=False) if 0 <= x < 16 else None
-            dot(im, x0 + 1, course * 4, shade(base, k + 12)) if 0 <= x0 + 1 < 16 else None
-    if i == 2 and palette is BRICKS:   # a later brick, too red
-        rect(im, 4, 4, 10, 6, '#a84a34', 3, seed)
-    if i == 3 and palette is BRICKS:   # salt come through
-        for x, y in ((2, 9), (3, 9), (4, 10), (9, 13), (10, 13), (11, 14), (5, 10)): dot(im, x, y, '#cfc8bc')
+                for x in range(max(0, x0), min(16, x0 + 7)): dot(im, x, y, shade(base, k + rnd.randint(-3, 3) + (4 if y % 4 == 0 else 0)))
+    if i == 2 and palette is BRICKS: rect(im, 4, 4, 10, 6, '#7e3f2d', 3, seed)   # one burned darker than its neighbors
+    if i == 3 and palette is BRICKS: im = worn(im, (3, 8), ('  +  ++ +  ', ' +##+#+#+ +', '+ #+##+ +  ', '   +  +    '), '#c9c0b2', .36)   # salt come through
     return im
 
 
+FLAGS = ((-3, 2), (4, -2))
+MOSS = {'m': rgb('#4f5638'), 'M': rgb('#56603c'), 'L': rgb('#626b42'), 'l': rgb('#6c7350')}
 def flags(i, seed=80950):
-    """The yard: concrete flags, four to a block, moss in the joints, one cracked."""
-    im = Image.new('RGBA', (16, 16)); rnd = random.Random(seed + i)
+    """The yard: concrete flags, four to a block. In further looks one has cracked, moss grows in a joint, or a corner has broken off."""
+    im = Image.new('RGBA', (16, 16))
     for fy in range(2):
-        for fx in range(2):
-            base = shade('#8c8982', rnd.randint(-10, 8)); rect(im, fx * 8, fy * 8, fx * 8 + 7, fy * 8 + 7, base, 4, seed + i * 5 + fx + fy * 3)
+        for fx in range(2): rect(im, fx * 8, fy * 8, fx * 8 + 7, fy * 8 + 7, shade('#8c8982', FLAGS[fy][fx]), 4, seed + fx + fy * 3)
     for k in range(16):
-        dot(im, 7, k, '#4a4842'); dot(im, k, 7, '#4a4842'); dot(im, 15, k, '#55524b'); dot(im, k, 15, '#55524b')
-    for _ in range(5 + 3 * (i == 2)):
-        k = rnd.randrange(16); dot(im, *(rnd.choice(((7, k), (k, 7), (15, k), (k, 15)))), '#56603c')
-    if i == 1: line(im, 9, 1, 12, 5, '#5c5a54'); line(im, 12, 5, 13, 6, '#5c5a54')
-    if i == 3:
-        f = smooth(seed + 11, 5); px = im.load()
-        for y in range(16):
-            for x in range(16):
-                if f(x, y) > .25: r, g, b, a = px[x, y]; px[x, y] = (cl(r * .82), cl(g * .82), cl(b * .84), a)
+        dot(im, 7, k, '#4e4c46'); dot(im, k, 7, '#4e4c46'); dot(im, 15, k, '#4e4c46'); dot(im, k, 15, '#4e4c46')
+    if i == 1: im = tile_marks.drawn(im, (8, 0), ('     - ', '    =  ', '   =-  ', '   =   ', '  ==   ', ' =-    ', '-      '), {'=': -34, '-': -16})
+    if i == 2: im = tile_marks.drawn(im, (8, 6), ('  l   ', 'mMLMm ', '    l '), MOSS)
+    if i == 3: im = tile_marks.drawn(im, (3, 8), ('=###', ' =##', '  =#', '   -'), {'#': -17, '=': -36, '-': -18})
+    if i == 4: im = tile_marks.drawn(im, (6, 1), (' m ', ' M ', 'lL ', ' M ', ' m '), MOSS)
     return im
 
 
+# 0.4.843: what the clay holds, by look: a sign a pixel. Every block had held a stone, three broken bricks and four white crumbs, and they stood in rows.
+RUBBLE = ((), ((5, 5), ('BB  ', 'bBBb', ' bb ')), ((8, 9), (' WW', 'WSS', 'SS ')), ((3, 10), ('TTTT ', ' SSTT')), ((10, 4), ('L  ', ' LL')))
 def crawl_earth(i, seed=80970):
-    """Under the house: damp clay with the builders' rubble in it."""
-    im = canvas('#5a4734', seed + i, 6); rnd = random.Random(seed + 10 + i); f = smooth(seed + i, 5); px = im.load()
-    for y in range(16):
-        for x in range(16):
-            if f(x, y) > .3: px[x, y] = shade(px[x, y], -14)
-    for _ in range(3):
-        x, y = rnd.randrange(15), rnd.randrange(16); dot(im, x, y, '#7c4232'); dot(im, x + 1, y, '#6e3a2c')
-    for _ in range(4): dot(im, rnd.randrange(16), rnd.randrange(16), '#8e887a')
-    x, y = rnd.randrange(14), rnd.randrange(14); rect(im, x, y, x + 1, y + 1, '#6e6c66'); dot(im, x, y, '#86847c')
-    if i == 2:
-        for x, y in ((6, 9), (7, 9), (8, 9), (7, 10), (8, 10), (9, 10)): dot(im, x, y, '#4a4a50'); dot(im, 7, 9, '#7a8090')
+    """Under the house: damp clay. In further looks a piece of the builders' rubble lies in it."""
+    im = canvas('#5a4734', seed, 4); rnd = random.Random(seed + 10)
+    for n, (x, y) in enumerate(tile_marks.strewn(rnd, 20, 2.3)):
+        k = -11 if n % 3 else 8
+        for a in range(1 + n % 2): dot(im, x + a, y, shade(im.getpixel(((x + a) % 16, y)), k), wrap=True)
+    if i: im = tile_marks.drawn(im, *RUBBLE[i], {'B': rgb('#74443a'), 'b': rgb('#643a2e'), 'W': rgb('#7e7a70'), 'S': rgb('#66625a'), 'T': rgb('#4e4c4e'), 'L': rgb('#857f6e')})
     return im
 
 
@@ -433,17 +395,14 @@ def far_roof(i, seed=81030):
             elif (x + (y // 4) * 4) % 8 == 0: dot(im, x, y, '#1a1b20')
             elif y % 4 == 1: dot(im, x, y, '#30323a')
     if i == 1:
-        rect(im, 9, 5, 12, 7, '#2c2a2a')
+        for x in range(9, 12): dot(im, x, 7, '#1b1c21')   # a slate slipped a little
     return im
 
 
 def night(i, seed=81050):
-    im = canvas('#0b0e16', seed + i, 2); rnd = random.Random(seed + 20 + i)
-    f = smooth(seed + i, 9); px = im.load()
-    for y in range(16):
-        for x in range(16):
-            if f(x, y) > .3: px[x, y] = shade(px[x, y], 3)
-    if i == 2: dot(im, rnd.randrange(16), rnd.randrange(16), '#3a3c46')
+    """The night beyond the yards. In further looks one faint star."""
+    im = canvas('#0b0e16', seed, 2)
+    if i: dot(im, *((5, 4), (11, 10))[i - 1], '#2f323c')
     return im
 
 
@@ -1297,14 +1256,14 @@ def broom_item():
 
 
 # ------------------------------------------------------------------------------------------------ every texture
-MATERIAL_VARIANTS = {'paper': 4, 'bedroom_paper': 4, 'kitchen_paper': 3, 'bath_tile': 4, 'plaster': 4, 'boards': 3, 'lino': 3,
-                     'bedroom_carpet': 3, 'bath_lino': 3, 'stair_carpet': 3, 'brick': 4, 'flags': 4, 'crawl_earth': 3, 'far_wall': 3,
+MATERIAL_VARIANTS = {'paper': 4, 'bedroom_paper': 4, 'kitchen_paper': 3, 'bath_tile': 4, 'plaster': 4, 'boards': 5, 'lino': 3,
+                     'bedroom_carpet': 3, 'bath_lino': 3, 'stair_carpet': 3, 'brick': 5, 'flags': 5, 'crawl_earth': 5, 'far_wall': 3,
                      'far_window': 2, 'far_roof': 2, 'night': 3}
 DRAW = {'paper': paper, 'bedroom_paper': bedroom_paper, 'kitchen_paper': kitchen_paper, 'bath_tile': bath_tile, 'plaster': plaster,
         'boards': boards, 'lino': lino, 'bedroom_carpet': bedroom_carpet, 'bath_lino': bath_lino, 'stair_carpet': stair_carpet,
         'brick': brick, 'flags': flags, 'crawl_earth': crawl_earth, 'far_wall': far_wall, 'far_window': far_window,
         'far_roof': far_roof, 'night': night}
-LETTERS = 'abcd'
+LETTERS = 'abcde'
 
 
 def textures():
@@ -1697,19 +1656,22 @@ def material_models():
     out['kitchen_paper'] = [every(f'kitchen_paper_{c}') for c in 'abc']
     out['bath_tile'] = [every(f'bath_tile_{c}') for c in 'abcd']
     out['plaster'] = [every(f'plaster_{c}') for c in 'abcd']
-    out['boards'] = [floor(f'boards_{c}', f'boards_under_{"ab"[i % 2]}', f'boards_{c}') for i, c in enumerate('abc')]
-    out['lino'] = [floor(f'lino_{c}', f'boards_under_{"ab"[i % 2]}', 'boards_a') for i, c in enumerate('abc')]
-    out['bedroom_floor'] = [floor(f'bedroom_carpet_{c}', f'plaster_{"bcd"[i]}', 'plaster_a') for i, c in enumerate('abc')]
-    out['bath_floor'] = [floor(f'bath_lino_{c}', f'plaster_{"cda"[i]}', 'plaster_a') for i, c in enumerate('abc')]
-    out['landing_floor'] = [floor(f'stair_carpet_{c}', f'plaster_{"dab"[i]}', 'plaster_a') for i, c in enumerate('abc')]
+    out['boards'] = [floor(f'boards_{c}', f'boards_under_{u}', f'boards_{c}') for c, u in zip('abcde', 'aabaa')]
+    out['lino'] = [floor(f'lino_{c}', f'boards_under_{u}', 'boards_a') for c, u in zip('abca', 'aaab')]
+    # 0.4.843: a floor's marks and those of the ceiling under it are looks of their own, and most squares are plain on both sides: a crack, a stain or another
+    # plaster had hung under every square of the rooms above, and the plain ceiling hardly anywhere.
+    out['bedroom_floor'] = [floor(f'bedroom_carpet_{c}', f'plaster_{u}', 'plaster_a') for c, u in zip('abcaa', 'aaabd')]
+    out['bath_floor'] = [floor(f'bath_lino_{c}', f'plaster_{u}', 'plaster_a') for c, u in zip('abcaa', 'aaacb')]
+    out['landing_floor'] = [floor(f'stair_carpet_{c}', f'plaster_{u}', 'plaster_a') for c, u in zip('abca', 'aaab')]
     for name in ('brick', 'flags', 'crawl_earth', 'far_wall', 'far_window', 'far_roof', 'night'):
         out[name] = [every(f'{name}_{LETTERS[i]}') for i in range(MATERIAL_VARIANTS[name])]
     return out
 
 
-WEIGHTS = {'paper': [4, 2, 2, 1], 'bedroom_paper': [4, 2, 2, 2], 'bath_tile': [6, 1, 2, 1], 'plaster': [4, 2, 1, 3], 'boards': [3, 3, 2],
-           'lino': [4, 1, 2], 'bedroom_floor': [3, 2, 1], 'bath_floor': [3, 1, 1], 'brick': [4, 4, 1, 1], 'flags': [3, 2, 2, 2],
-           'night': [3, 3, 1]}
+# How often each look is laid; what is not named here has looks of equal weight.
+WEIGHTS = {'paper': [26, 3, 1, 2], 'bedroom_paper': [26, 3, 1, 2], 'kitchen_paper': [16, 2, 1], 'bath_tile': [22, 1, 2, 1], 'plaster': [32, 1, 1, 1],
+           'boards': [9, 3, 3, 3, 3], 'lino': [20, 1, 2, 2], 'bedroom_floor': [20, 3, 1, 1, 1], 'bath_floor': [20, 2, 1, 1, 1], 'landing_floor': [20, 3, 1, 1],
+           'brick': [8, 8, 1, 1, 8], 'flags': [18, 1, 2, 1, 2], 'crawl_earth': [18, 1, 1, 1, 1], 'far_roof': [9, 1], 'night': [22, 1, 1]}
 MATERIAL_NAMES = ['paper', 'bedroom_paper', 'kitchen_paper', 'bath_tile', 'plaster', 'boards', 'lino', 'bedroom_floor', 'bath_floor',
                   'landing_floor', 'brick', 'flags', 'crawl_earth', 'far_wall', 'far_window', 'far_roof', 'night']
 
@@ -1813,8 +1775,8 @@ def files():
         for i, faces in enumerate(faces_list):
             out[M + f'mat_{name}_{LETTERS[i]}.json'] = cube(faces)
             v = {'model': NS + f'block/repair_visit/mat_{name}_{LETTERS[i]}'}
-            if w and w[i] != 1: v['weight'] = w[i]
-            vs.append(v)
+            for y in looks.EVERY_WAY if name == 'crawl_earth' else (0,):   # 0.4.843: clay has no way up
+                vs.append({**v, **({'y': y} if y else {}), **({'weight': w[i]} if w and w[i] != 1 else {})})
         out[f'blockstates/repair_{name}.json'] = {'variants': {'': vs}}
     # The treads, dry and wet: the straight flight is the house's own model; a corner (never built) the game's shapes in the carpet.
     for name, wet in (('treads', ''), ('treads_wet', '_wet')):

@@ -2,13 +2,16 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/night_collection/brick_stock_0"
+        "model": "the_oldest_house:block/night_collection/brick_stock_0",
+        "weight": 12
       },
       {
-        "model": "the_oldest_house:block/night_collection/brick_stock_1"
+        "model": "the_oldest_house:block/night_collection/brick_stock_1",
+        "weight": 12
       },
       {
-        "model": "the_oldest_house:block/night_collection/brick_stock_2"
+        "model": "the_oldest_house:block/night_collection/brick_stock_2",
+        "weight": 2
       },
       {
         "model": "the_oldest_house:block/night_collection/brick_stock_3"

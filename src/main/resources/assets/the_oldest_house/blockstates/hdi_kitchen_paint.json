@@ -2,16 +2,20 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/hdi_kitchen_paint_0"
+        "model": "the_oldest_house:block/hdi_kitchen_paint_0",
+        "weight": 16
       },
       {
-        "model": "the_oldest_house:block/hdi_kitchen_paint_1"
+        "model": "the_oldest_house:block/hdi_kitchen_paint_1",
+        "weight": 2
       },
       {
-        "model": "the_oldest_house:block/hdi_kitchen_paint_2"
+        "model": "the_oldest_house:block/hdi_kitchen_paint_2",
+        "weight": 1
       },
       {
-        "model": "the_oldest_house:block/hdi_kitchen_paint_3"
+        "model": "the_oldest_house:block/hdi_kitchen_paint_3",
+        "weight": 1
       }
     ]
   }

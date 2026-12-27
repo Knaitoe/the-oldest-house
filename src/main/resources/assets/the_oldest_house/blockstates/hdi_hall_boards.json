@@ -2,16 +2,28 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/hdi_hall_boards_0"
+        "model": "the_oldest_house:block/hdi_hall_boards_0",
+        "weight": 6
       },
       {
-        "model": "the_oldest_house:block/hdi_hall_boards_1"
+        "model": "the_oldest_house:block/hdi_hall_boards_1",
+        "weight": 6
       },
       {
-        "model": "the_oldest_house:block/hdi_hall_boards_2"
+        "model": "the_oldest_house:block/hdi_hall_boards_2",
+        "weight": 1
       },
       {
-        "model": "the_oldest_house:block/hdi_hall_boards_3"
+        "model": "the_oldest_house:block/hdi_hall_boards_3",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hdi_hall_boards_4",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hdi_hall_boards_5",
+        "weight": 1
       }
     ]
   }

@@ -2,13 +2,15 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/people_joists"
+        "model": "the_oldest_house:block/people_joists",
+        "weight": 12
       },
       {
         "model": "the_oldest_house:block/people_joists_b"
       },
       {
-        "model": "the_oldest_house:block/people_joists_c"
+        "model": "the_oldest_house:block/people_joists_c",
+        "weight": 2
       }
     ]
   }

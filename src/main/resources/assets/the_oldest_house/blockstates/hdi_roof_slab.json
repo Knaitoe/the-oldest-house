@@ -8,16 +8,20 @@
     },
     "type=double": [
       {
-        "model": "the_oldest_house:block/hdi_roof_tiles_0"
+        "model": "the_oldest_house:block/hdi_roof_tiles_0",
+        "weight": 24
       },
       {
-        "model": "the_oldest_house:block/hdi_roof_tiles_1"
+        "model": "the_oldest_house:block/hdi_roof_tiles_1",
+        "weight": 1
       },
       {
-        "model": "the_oldest_house:block/hdi_roof_tiles_2"
+        "model": "the_oldest_house:block/hdi_roof_tiles_2",
+        "weight": 1
       },
       {
-        "model": "the_oldest_house:block/hdi_roof_tiles_3"
+        "model": "the_oldest_house:block/hdi_roof_tiles_3",
+        "weight": 1
       }
     ]
   }

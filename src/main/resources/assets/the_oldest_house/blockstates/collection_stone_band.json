@@ -2,10 +2,12 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/night_collection/stone_band_0"
+        "model": "the_oldest_house:block/night_collection/stone_band_0",
+        "weight": 6
       },
       {
-        "model": "the_oldest_house:block/night_collection/stone_band_1"
+        "model": "the_oldest_house:block/night_collection/stone_band_1",
+        "weight": 6
       },
       {
         "model": "the_oldest_house:block/night_collection/stone_band_2"

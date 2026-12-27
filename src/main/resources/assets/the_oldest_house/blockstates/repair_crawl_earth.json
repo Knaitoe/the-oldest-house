@@ -2,13 +2,83 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/repair_visit/mat_crawl_earth_a"
+        "model": "the_oldest_house:block/repair_visit/mat_crawl_earth_a",
+        "weight": 18
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_crawl_earth_a",
+        "y": 90,
+        "weight": 18
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_crawl_earth_a",
+        "y": 180,
+        "weight": 18
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_crawl_earth_a",
+        "y": 270,
+        "weight": 18
       },
       {
         "model": "the_oldest_house:block/repair_visit/mat_crawl_earth_b"
       },
       {
+        "model": "the_oldest_house:block/repair_visit/mat_crawl_earth_b",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_crawl_earth_b",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_crawl_earth_b",
+        "y": 270
+      },
+      {
         "model": "the_oldest_house:block/repair_visit/mat_crawl_earth_c"
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_crawl_earth_c",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_crawl_earth_c",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_crawl_earth_c",
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_crawl_earth_d"
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_crawl_earth_d",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_crawl_earth_d",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_crawl_earth_d",
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_crawl_earth_e"
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_crawl_earth_e",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_crawl_earth_e",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_crawl_earth_e",
+        "y": 270
       }
     ]
   }

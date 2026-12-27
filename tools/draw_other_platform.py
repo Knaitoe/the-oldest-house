@@ -23,6 +23,8 @@ import argparse
 import json
 import random
 import flicker
+import looks
+import tile_marks
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -128,54 +130,37 @@ def centred(im, y, text, colour, x0=0, x1=None, font=SMALL):
 # ------------------------------------------------------------------------------------------------ the station's materials
 def wall_tile(variant):
     # Glazed subway tile, four courses of 2x4 tiles to a block in a running bond, grey grout, each tile its own shade of the glaze
-    # with a bright top edge and a shaded foot. Two plain; one with a crack through two tiles; one with grime run down from above.
-    rnd = random.Random(80800 + variant)
-    im = new('#dcd8ca', 80810 + variant, 2)
+    # with a bright top edge and a shaded foot. Two plain; one with a hair crack through two tiles; one with a little grime run down it.
+    # 0.4.843: a tile that runs on into the next block has one shade in every look, the crack wanders, and both marks are rare.
+    rnd = random.Random(80800 + variant % 2); same = random.Random(80808)
+    im = new('#dcd8ca', 80810 + variant % 2, 2)
     for row in range(4):
-        y0 = row * 4; off = 0 if row % 2 == 0 else 4
-        for t in range(-1, 2):
-            x0 = off + t * 8; k = rnd.randint(-6, 4)
-            for y in range(y0, y0 + 3):
-                for x in range(x0, x0 + 7):
-                    darken(im, x % 16 if 0 <= x < 16 else -1, y, k)
-            for x in range(x0, x0 + 7):
-                if 0 <= x < 16:
-                    darken(im, x, y0, 12); darken(im, x, y0 + 2, -10)
-            if 0 <= x0 < 16:
-                darken(im, x0, y0 + 1, 6)
-            hx = x0 + rnd.randint(1, 3)
-            if 0 <= hx < 16:
-                dot(im, hx, y0, '#f6f4ec')
+        through = same.randint(-3, 2); tones = [through if row % 2 else rnd.randint(-5, 3), rnd.randint(-5, 3)]
         for x in range(16):
-            dot(im, x, y0 + 3, shade('#8e8a7e', rnd.randint(-3, 3)))
-        for x in (off + 7, (off + 15) % 16):
-            for y in range(y0, y0 + 3):
-                dot(im, x, y, shade('#8e8a7e', rnd.randint(-3, 3)))
+            t, u = (x + row % 2 * 4) // 8 % 2, (x + row % 2 * 4) % 8
+            for v in range(4):
+                if v == 3 or u == 7:
+                    dot(im, x, row * 4 + v, shade('#8e8a7e', rnd.randint(-3, 3)))
+                else:
+                    darken(im, x, row * 4 + v, tones[t] + (12 if v == 0 else -10 if v == 2 else 6 if u == 0 else 0))
+        dot(im, 1 + row % 2 * 4, row * 4, '#f6f4ec'); dot(im, 9 + row % 2 * 4, row * 4, '#f6f4ec')
     if variant == 2:
-        for x, y in ((2, 4), (3, 5), (4, 5), (5, 6), (6, 7), (7, 8), (8, 9), (8, 10), (9, 11), (10, 12)):
-            dot(im, x, y, '#6a675e')
-        for x, y in ((4, 6), (7, 9), (9, 12)):
-            dot(im, x, y, '#b0ac9e')
+        im = tile_marks.drawn(im, (5, 4), (' -      ', ' ==     ', '  =-    ', '        ', '   =-   ', '    ==  ', '     -= ', '        ', '      - '), {'=': -52, '-': -28})
     if variant == 3:
-        for x, top, k in ((5, 0, -26), (6, 0, -34), (7, 0, -22), (6, 9, -14), (12, 0, -12)):
-            for y in range(top, 16):
-                darken(im, x, y, int(k * (1 - y / 22)))
-        for x in range(16):
-            for y in (3, 7, 11, 15):
-                darken(im, x, y, -14)
+        im = tile_marks.drawn(im, (4, 3), ('  -==-  ', ' -====- ', '  -==-  ', '  -=-   ', '   ==-  ', '   -=   ', '   -    ', '   --   ', '    -   '), {'=': -20, '-': -10})
     return im
 
 
 def band_tile(variant):
     # The band: a raised bead of trim at top and foot, and between them a course of small square tiles in the band's green glaze.
-    rnd = random.Random(80820 + variant)
-    im = new('#3c6a50', 80825 + variant, 3)
+    rnd = random.Random(80820 + variant % 2)
+    im = new('#3c6a50', 80825 + variant % 2, 3)
     for x in range(16):
         dot(im, x, 0, '#76a688'); dot(im, x, 1, '#4c7a5e'); dot(im, x, 2, '#244232'); dot(im, x, 3, '#7a7668')
         dot(im, x, 12, '#7a7668'); dot(im, x, 13, '#76a688'); dot(im, x, 14, '#4c7a5e'); dot(im, x, 15, '#244232')
     for tx in range(4):
         for ty in range(2):
-            x0, y0 = tx * 4, 4 + ty * 4; k = rnd.randint(-8, 6)
+            x0, y0 = tx * 4, 4 + ty * 4; k = rnd.randint(-6, 5)
             for y in range(y0, y0 + 3):
                 for x in range(x0, x0 + 3):
                     darken(im, x, y, k)
@@ -185,29 +170,25 @@ def band_tile(variant):
                 dot(im, x0 + 3, y, '#7a7668')
             for x in range(x0, x0 + 4):
                 dot(im, x, y0 + 3, '#7a7668')
-    if variant == 2:
-        for x, y in ((9, 5), (10, 5), (10, 6), (9, 6), (10, 7)):
-            dot(im, x, y, '#d8d2c0')
-        dot(im, 9, 7, '#a8a290')
+    if variant == 2:   # 0.4.843: a corner of one tile broken off to the clay, not a white square in the middle of it
+        dot(im, 10, 6, '#b4a88e'); dot(im, 9, 6, '#a4987e'); dot(im, 10, 5, '#a4987e')
     return im
 
 
 def floor(variant):
-    # Worn terrazzo: a grey ground with chips of light and dark stone, worn smoother and paler where the crowds walk; black gum
-    # trodden flat into it, more on some blocks than others.
-    rnd = random.Random(80830 + variant)
-    im = new('#86827a', 80835 + variant, 4)
-    for _ in range(26):
-        x, y = rnd.randrange(16), rnd.randrange(16)
-        dot(im, x, y, rnd.choice(['#b6b2a8', '#a8a49a', '#5e5a52', '#6e6a62', '#c4bcae']))
-    for _ in range(3 + variant * 2):
-        x, y = rnd.randrange(1, 15), rnd.randrange(1, 15)
-        dot(im, x, y, '#3a3734'); dot(im, x + 1, y, '#46433e')
-        if rnd.random() < .5:
-            dot(im, x, y + 1, '#4a4742')
+    # Worn terrazzo: a gray ground with small chips of light and dark stone set evenly in it. 0.4.843: the chips had been thrown down by chance, with black gum
+    # in every block, so that the same knots of dark came back all over the platform. Now two looks are plain; in one more gum is trodden in, in one wet has dried.
+    rnd = random.Random(80830 + variant % 2)
+    im = new('#84807a', 80835 + variant % 2, 3)
+    for n, (x, y) in enumerate(tile_marks.strewn(rnd, 34, 2)):
+        c = ('#9e9a90', '#6b6760', '#928e85', '#a5a094', '#716d65')[n % 5]
+        dot(im, x, y, c)
+        if n % 4 == 0:
+            dot(im, (x + 1) % 16, y, shade(c, -5))
+    if variant == 2:
+        im = tile_marks.drawn(im, (4, 3), ('gG      ', ' g      ', '        ', '        ', '        ', '        ', '      G ', '      gg'), {'G': rgb('#4c4843'), 'g': rgb('#5a564f')})
     if variant == 3:
-        for x, y in ((3, 10), (4, 10), (5, 10), (4, 11), (5, 11), (6, 11), (5, 12)):
-            darken(im, x, y, -16)
+        im = tile_marks.drawn(im, (3, 4), ('  ---     ', ' -===--   ', '-==--==-  ', ' -=---=-  ', '  -=-==-- ', '   ---  - '), {'=': -11, '-': -6})
     return im
 
 
@@ -241,28 +222,20 @@ def edge_side(variant):
 
 
 def tunnel_wall(variant):
-    # The tunnel's lining: poured concrete, the boards' lines still in it, black with years of brake dust and soot. One with its
-    # form-tie holes, one with a soot run down it, one damp, with a white bloom of lime.
-    rnd = random.Random(80850 + variant)
-    im = new('#4a4844', 80855 + variant, 4)
-    for y in (4, 10):
-        for x in range(16):
-            darken(im, x, y, -7 if rnd.random() < .8 else 0)
-    for _ in range(10):
-        darken(im, rnd.randrange(16), rnd.randrange(16), rnd.choice([-12, 8]))
-    if variant == 1:
-        for x, y in ((3, 7), (11, 7)):
-            dot(im, x, y, '#1e1d1b'); dot(im, x + 1, y, '#2a2926'); dot(im, x, y + 1, '#5a5852')
+    # The tunnel's lining: poured concrete, the boards' lines still in it, black with years of brake dust and soot. 0.4.843: two are plain. In the further ones
+    # soot has settled unevenly, a little lime has come out of the wall, or one form-tie's hole was left open. They had been two dashes, a dark stripe and two
+    # white bars, each in every fourth or fifth block.
+    im = new('#4b4945', 80855 + variant % 2, 3)
+    tile_marks.grain(im, random.Random(80850 + variant % 2), 10, [y for y in range(16) if y not in (4, 5, 10, 11)], (-4, 4), across=True)
+    for x in range(16):
+        for y in (4, 10):
+            darken(im, x, y, -7)
     if variant == 2:
-        for x in range(6, 10):
-            for y in range(16):
-                darken(im, x, y, -10 - (4 if x in (7, 8) else 0))
+        im = tile_marks.drawn(im, (2, 5), ('   ---    -  ', ' --==---=--  ', '--===-====-- ', '  --==---=-  ', '    --   --  '), {'=': -8, '-': -4})
     if variant == 3:
-        for x, y0, n in ((4, 6, 9), (5, 8, 8), (9, 5, 11), (10, 9, 5)):
-            for y in range(y0, min(16, y0 + n)):
-                dot(im, x, y, shade('#8e8c84', rnd.randint(-6, 6)))
-        for x in range(2, 13):
-            darken(im, x, 15, 10)
+        im = tile_marks.drawn(im, (3, 10), ('-==--=--  ', ' -=-  -   ', '  -       ', '  -   -   ', '          '), {'=': 24, '-': 12})
+    if variant == 4:
+        im = tile_marks.drawn(im, (10, 7), ('hh', 'hs', 'l '), {'h': rgb('#232220'), 's': rgb('#302f2c'), 'l': 9})
     return im
 
 
@@ -283,21 +256,16 @@ def tunnel_cables(variant):
 
 
 def tunnel_portal(variant):
-    # The tunnel mouth's portal: heavier concrete, a chamfered arris down one side, soot washed down it from the dark inside.
-    rnd = random.Random(80860 + variant)
-    im = new('#625e58', 80865 + variant, 4)
+    # The tunnel mouth's portal: heavier concrete in blocks, a chamfered arris down one side of each. 0.4.843: the scribbles of soot in every block are gone; the
+    # last look has a loose trace of it.
+    im = new('#605c56', 80865 + variant % 2, 3)
+    tile_marks.grain(im, random.Random(80860 + variant % 2), 10, range(2, 16), (-4, 3), long=(3, 5))
     for y in range(16):
-        dot(im, 0, y, '#7a766e'); dot(im, 1, y, '#58544e')
-    for x in range(16):
-        dot(im, x, 0, '#7a766e')
-    for s in range(3 + variant):
-        x = rnd.randrange(2, 16); n = rnd.randint(6, 16)
-        for y in range(n):
-            darken(im, x, y, -18 + y)
-            if rnd.random() < .5:
-                darken(im, x + 1, y, -8)
-    for _ in range(8):
-        darken(im, rnd.randrange(16), rnd.randrange(16), rnd.choice([-10, 6]))
+        dot(im, 0, y, shade('#726e66', y % 3 - 1)); dot(im, 1, y, shade('#57534d', y % 2))
+    for x in range(1, 16):
+        dot(im, x, 0, shade('#726e66', x % 3 - 1))
+    if variant == 2:
+        im = tile_marks.drawn(im, (4, 1), (' -===--  ', '--=====- ', ' -==-==- ', '  -=--=- ', '  -=- -  ', '   -=    ', '   -     '), {'=': -11, '-': -6})
     return im
 
 
@@ -311,31 +279,17 @@ def tunnel_mouth(variant):
 
 
 def ceiling(variant):
-    # The vault: concrete painted a cream that the soot has turned the colour of weak tea. One flaking, one stained where water came
-    # through, one with a junction box screwed to it.
-    rnd = random.Random(80880 + variant)
-    im = new('#8c887c', 80885 + variant, 3)
-    for _ in range(12):
-        darken(im, rnd.randrange(16), rnd.randrange(16), rnd.choice([-10, -6, 6]))
+    # The vault: concrete painted a cream that the soot has turned the color of weak tea. 0.4.843: the bolts, the round stain and the box on its pipe, which came
+    # back in rows, are gone. In the further looks a little paint has flaked off, water has dried on it unevenly, or the concrete has a hair crack.
+    im = new('#8c887c', 80885, 2)
+    for n, (x, y) in enumerate(tile_marks.strewn(random.Random(80880), 16, 3)):
+        darken(im, x, y, (-7, 5, -5)[n % 3])
     if variant == 1:
-        for x, y in ((4, 5), (5, 5), (5, 6), (6, 6), (11, 11), (12, 11)):
-            dot(im, x, y, '#5a5852')
-        for x, y in ((4, 4), (6, 5), (11, 10)):
-            dot(im, x, y, '#a8a498')
+        im = tile_marks.drawn(im, (3, 5), ('  ++  ++  ', ' +ff++f+  ', '  fffffff+', ' ff-fff-  ', '  -  -ff  ', '       -  '), {'f': rgb('#7f7b71'), '+': 6, '-': -6})
     if variant == 2:
-        for x in range(3, 13):
-            for y in range(3, 13):
-                d = ((x - 8) ** 2 + (y - 8) ** 2) ** .5
-                if 3.5 < d < 4.6:
-                    darken(im, x, y, -20)
-                elif d <= 3.5:
-                    darken(im, x, y, -8)
+        im = tile_marks.drawn(im, (2, 3), ('     -- -   ', '  -......-  ', ' ..... ...- ', '-....  ...  ', '-..   ....- ', ' .... .. .- ', '  -.....-   ', '    - --    '), {'-': -13, '.': -6})
     if variant == 3:
-        fill(im, 5, 5, 11, 11, '#6e706e'); fill(im, 6, 6, 10, 10, '#7a7c7a')
-        for x, y in ((5, 5), (10, 5), (5, 10), (10, 10)):
-            dot(im, x, y, '#4a4c4a')
-        for y in range(11, 16):
-            dot(im, 8, y, '#5a5c5a')
+        im = looks.crack(im, (2, 7), (1, 0), 11, 34, -24)
     return im
 
 
@@ -351,29 +305,32 @@ def ceiling_conduit(variant):
     return im
 
 
+# The stones of the track bed: which pixels one covers beside its first.
+STONES = ((), ((1, 0),), ((0, 1),), ((1, 0), (0, 1)), ((1, 0), (1, 1)), ((0, 1), (1, 1)), ((1, 0), (0, 1), (1, 1)))
 def ballast(variant):
-    # The track bed: dark crushed stone, black with oil and brake dust, a sheen where the oil lies.
-    rnd = random.Random(80890 + variant)
-    im = new('#2e2b28', 80895 + variant, 4)
-    for _ in range(22):
-        x, y = rnd.randrange(16), rnd.randrange(16); c = rnd.choice(['#5a5650', '#4a4640', '#625e58', '#3e3a36'])
-        dot(im, x, y, c); dot(im, (x + 1) % 16, y, shade(c, -10)); dot(im, x, (y + 1) % 16, shade(c, -18))
-    for _ in range(2 + variant):
-        x, y = rnd.randrange(14), rnd.randrange(14)
-        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1), (2, 1)):
-            dot(im, x + dx, y + dy, '#181614')
-        dot(im, x + 1, y, '#3c3c44')
+    # The track bed: dark crushed stone, black with oil and brake dust. 0.4.843: the stones lie evenly, and only the last look has a place where oil lies.
+    rnd = random.Random(80890 + variant % 2)
+    im = new('#2b2825', 80895 + variant % 2, 3)
+    for n, (x, y) in enumerate(tile_marks.strewn(rnd, 26, 2.2)):
+        c = ('#48443e', '#3b3733', '#4f4b45', '#353230', '#423e39')[n % 5]
+        for u, v in ((0, 0),) + STONES[rnd.randrange(7)]:
+            dot(im, (x + u) % 16, (y + v) % 16, shade(c, rnd.randint(-3, 3) - 7 * v))
+        dot(im, x, y, shade(c, 9))
+    if variant == 2:
+        im = tile_marks.drawn(im, (3, 5), ('    -- -  ', '  --=--   ', '---==-=-- ', '   -===-- ', ' - -==-   ', '     -- - '), {'=': rgb('#1f1d1c'), '-': rgb('#262422')})
     return im
 
 
 def ballast_ties(variant):
     # The bed under the rails: the ballast with the concrete sleepers in it, two to a block (where the rails' plates sit).
     rnd = random.Random(80900 + variant)
-    im = ballast(variant + 4)
+    im = ballast(1)
+    if variant:   # 0.4.843: the same stones the other way round; in the bed's first picture few lie at its edge, which would show between two sleepers as a joint
+        im = im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     for x0 in (2, 10):
         for x in range(x0, x0 + 4):
             for y in range(16):
-                dot(im, x, y, shade('#6e6a64', rnd.randint(-5, 5) - (6 if x == x0 + 3 else 0)))
+                dot(im, x, y, shade('#6c6862', rnd.randint(-4, 4) - (6 if x == x0 + 3 else 0)))
         for y in range(16):
             dot(im, x0 - 1, y, '#1c1a18')
         for y in (1, 6, 9, 14):
@@ -411,31 +368,26 @@ def stair_riser():
 
 # ------------------------------------------------------------------------------------------------ the train's materials
 def car_body(variant):
-    # Fluted stainless steel, the flutes running the carriage's length one pixel bright, one in shade. Two plain; one with a riveted
-    # seam where two panels meet; one with grime thrown up from the track along its foot.
-    rnd = random.Random(80920 + variant)
-    im = new('#a4a6a4', 80925 + variant, 3)
+    # Fluted stainless steel, the flutes running the carriage's length, one side of each bright and one in shade. 0.4.843: there are four flutes to a block, so that
+    # they go on evenly from one to the next, and the riveted seam and the darkened foot, which stood in single blocks, are gone. Two are plain; in the others the
+    # steel is dented a little, or dirt has settled in the flutes.
+    rnd = random.Random(80920 + variant % 2)
+    im = new('#a4a6a4', 80925 + variant % 2, 2)
     for y in range(16):
-        k = (10 if y % 3 == 0 else -6 if y % 3 == 2 else 0)
         for x in range(16):
-            darken(im, x, y, k)
+            darken(im, x, y, (7, 2, -3, -8)[y % 4])
+    for x, y in tile_marks.strewn(rnd, 5, 5):
+        darken(im, x, y, -6); darken(im, (x + 1) % 16, y, -4)
     if variant == 2:
-        for y in range(16):
-            dot(im, 7, y, '#6a6c6a'); dot(im, 8, y, '#c6c8c6')
-            if y % 3 == 1:
-                dot(im, 6, y, '#5a5c5a'); dot(im, 9, y, '#5a5c5a')
+        im = tile_marks.drawn(im, (4, 5), ('  +++    ', ' +--=-+  ', '  -===-+ ', '   --=-  ', '     -   '), {'=': -17, '-': -9, '+': 8})
     if variant == 3:
-        for x in range(16):
-            for y in range(9, 16):
-                darken(im, x, y, -(y - 8) * 3 - rnd.randint(0, 4))
-    for _ in range(4):
-        darken(im, rnd.randrange(16), rnd.randrange(16), -12)
+        im = tile_marks.drawn(im, (3, 3), ('   -==-   ', '          ', '          ', '     -    ', '--===-    ', '          ', '          ', '    -     ', '   --=-==-'), {'=': -14, '-': -7})
     return im
 
 
 def car_stripe(variant):
     # The body's lowest course: the flutes, a painted band along the carriage with a pinstripe at either side, and the skirt below.
-    im = car_body(variant)
+    im = car_body(0)
     rnd = random.Random(80930 + variant)
     for x in range(16):
         dot(im, x, 3, '#e6e2d6')
@@ -444,16 +396,14 @@ def car_stripe(variant):
         dot(im, x, 9, '#e6e2d6')
         for y in range(13, 16):
             dot(im, x, y, shade('#3e403e', rnd.randint(-3, 3)))
-    if variant == 1:
-        for x, y in ((3, 6), (4, 6), (4, 7), (12, 5)):
-            dot(im, x, y, '#a4a6a4')
+    if variant == 1:   # scraped, some of it down to the steel
+        im = tile_marks.drawn(im, (4, 5), ('   d s ', ' dssd  ', '  d    '), {'s': rgb('#a4a6a4'), 'd': rgb('#75302a')})
     return im
 
 
 def car_window(variant):
-    # A window: the body's steel round a black rubber gasket with rounded corners, and the glass in it: clear enough, scratched,
-    # dirtier toward its foot. The second is scratched worse, someone's lines across it.
-    rnd = random.Random(80940 + variant)
+    # A window: the body's steel round a black rubber gasket with rounded corners, and the glass in it: clear enough, dirtier toward its foot. Someone has
+    # scratched at the second. 0.4.843: its lines had crossed one another and read as a sign; they are a few short ones side by side now.
     im = car_body(0)
     glass = (170, 186, 184, 80)
     for y in range(2, 14):
@@ -468,13 +418,9 @@ def car_window(variant):
                 im.putpixel((x, y), (glass[0] - max(0, y - 8) * 3, glass[1] - max(0, y - 8) * 3, glass[2] - max(0, y - 8) * 3, a))
     for x, y in ((4, 4), (5, 4), (4, 5)):
         im.putpixel((x, y), (230, 236, 234, 140))
-    lines = [((5, 9), (9, 6)), ((7, 11), (11, 9))] if variant == 0 else [((4, 6), (11, 10)), ((5, 10), (10, 5)), ((8, 4), (8, 11)), ((4, 11), (7, 11))]
-    for (x0, y0), (x1, y1) in lines:
-        n = max(abs(x1 - x0), abs(y1 - y0))
-        for i in range(n + 1):
-            x, y = round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n)
-            if 4 <= x <= 11 and 4 <= y <= 11:
-                im.putpixel((x, y), (214, 222, 220, 150 + rnd.randint(-20, 20)))
+    for x, y, a in ((5, 9, 120), (6, 8, 135), (7, 8, 120), (8, 7, 105)) if variant == 0 else ((5, 9, 130), (6, 8, 160), (7, 7, 135), (6, 11, 120), (7, 10, 150), (8, 9, 165), (9, 8, 150),
+                                                                                              (10, 7, 115), (9, 11, 130), (10, 10, 120)):
+        im.putpixel((x, y), (214, 222, 220, a))
     return im
 
 
@@ -566,18 +512,17 @@ def car_wheels(variant):
 
 
 def car_roof_top(variant):
-    # The roof from above: grey painted steel in sheets, a seam and a vent.
-    rnd = random.Random(80960 + variant)
-    im = new('#626462', 80965 + variant, 3)
+    # The roof from above: gray painted steel in sheets, a seam at the same place in every one, and on the second a vent beside it.
+    im = new('#626462', 80965, 3)
     for y in range(16):
-        dot(im, 7 + variant * 4, y, '#4a4c4a')
+        dot(im, 7, y, '#4a4c4a')
+    for x, y in tile_marks.strewn(random.Random(80960), 9, 4, lambda x, y: x != 7):
+        darken(im, x, y, -6)
     if variant == 1:
-        fill(im, 3, 5, 8, 11, '#525452')
+        fill(im, 9, 5, 14, 11, '#525452')
         for y in range(6, 11, 2):
-            for x in range(4, 7):
+            for x in range(10, 13):
                 dot(im, x, y, '#2e302e')
-    for _ in range(6):
-        darken(im, rnd.randrange(16), rnd.randrange(16), -10)
     return im
 
 
@@ -1046,30 +991,31 @@ def fitting_models():
 
 # ------------------------------------------------------------------------------------------------ materials and their variants
 # name: (drawer, how many, weights, model kind). A material's variants are picked by position, the plain ones most often.
+# 0.4.843: a mark comes about once in twenty blocks; it had been once in three, and whoever looked along the platform could count them.
 MATERIALS = {
-    'wall_tile': (wall_tile, 4, [6, 6, 1, 2]),
-    'band_tile': (band_tile, 3, [5, 5, 1]),
-    'floor': (floor, 4, [4, 4, 3, 2]),
+    'wall_tile': (wall_tile, 4, [18, 18, 1, 1]),
+    'band_tile': (band_tile, 3, [10, 10, 1]),
+    'floor': (floor, 4, [16, 16, 1, 1]),
     'edge': (None, 2, [3, 2]),
-    'tunnel_wall': (tunnel_wall, 4, [4, 3, 2, 2]),
+    'tunnel_wall': (tunnel_wall, 5, [14, 14, 3, 1, 1]),
     'tunnel_cables': (tunnel_cables, 1, [1]),
-    'tunnel_portal': (tunnel_portal, 3, [3, 3, 2]),
+    'tunnel_portal': (tunnel_portal, 3, [6, 6, 1]),
     'tunnel_mouth': (tunnel_mouth, 2, [5, 1]),
-    'ceiling': (ceiling, 4, [6, 3, 2, 1]),
+    'ceiling': (ceiling, 4, [66, 1, 1, 1]),
     'ceiling_conduit': (ceiling_conduit, 1, [1]),
-    'ballast': (ballast, 3, [1, 1, 1]),
+    'ballast': (ballast, 3, [8, 8, 1]),
     'ballast_ties': (ballast_ties, 2, [1, 1]),
     'stair_concrete': (stair_concrete, 2, [1, 1]),
-    'car_body': (car_body, 4, [5, 5, 2, 2]),
-    'car_stripe': (car_stripe, 2, [3, 1]),
+    'car_body': (car_body, 4, [12, 12, 1, 2]),
+    'car_stripe': (car_stripe, 2, [9, 1]),
     'car_floor': (car_floor, 4, [12, 1, 1, 1]),
     'car_frame': (car_frame, 3, [2, 1, 2]),
     'car_wheels': (car_wheels, 2, [3, 1]),
-    'car_roof': (None, 2, [3, 1]),
-    'car_window': (car_window, 2, [3, 1]),
+    'car_roof': (None, 2, [6, 1]),
+    'car_window': (car_window, 2, [6, 1]),
 }
-# Isotropic materials are also turned about by position (the ballast, the paving, the dark).
-TURNED = {'ballast', 'floor', 'tunnel_mouth'}
+# Isotropic materials are also turned about by position (the ballast, the paving, the vault, the dark).
+TURNED = {'ballast', 'floor', 'ceiling', 'tunnel_mouth'}
 
 
 def textures():

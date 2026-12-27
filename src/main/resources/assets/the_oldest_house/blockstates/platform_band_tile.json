@@ -3,11 +3,11 @@
     "": [
       {
         "model": "the_oldest_house:block/platform_band_tile_0",
-        "weight": 5
+        "weight": 10
       },
       {
         "model": "the_oldest_house:block/platform_band_tile_1",
-        "weight": 5
+        "weight": 10
       },
       {
         "model": "the_oldest_house:block/platform_band_tile_2",

@@ -2,7 +2,8 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/night_collection/render_0"
+        "model": "the_oldest_house:block/night_collection/render_0",
+        "weight": 36
       },
       {
         "model": "the_oldest_house:block/night_collection/render_1"

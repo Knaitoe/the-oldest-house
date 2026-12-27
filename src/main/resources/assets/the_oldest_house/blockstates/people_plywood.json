@@ -3,15 +3,15 @@
     "": [
       {
         "model": "the_oldest_house:block/people_plywood",
-        "weight": 3
+        "weight": 6
       },
       {
         "model": "the_oldest_house:block/people_plywood_1",
-        "weight": 3
+        "weight": 6
       },
       {
         "model": "the_oldest_house:block/people_plywood_2",
-        "weight": 3
+        "weight": 6
       },
       {
         "model": "the_oldest_house:block/people_plywood_3",

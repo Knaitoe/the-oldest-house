@@ -3,11 +3,10 @@
     "": [
       {
         "model": "the_oldest_house:block/repair_visit/mat_night_a",
-        "weight": 3
+        "weight": 22
       },
       {
-        "model": "the_oldest_house:block/repair_visit/mat_night_b",
-        "weight": 3
+        "model": "the_oldest_house:block/repair_visit/mat_night_b"
       },
       {
         "model": "the_oldest_house:block/repair_visit/mat_night_c"

@@ -2,13 +2,16 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/night_collection/alley_setts_0"
+        "model": "the_oldest_house:block/night_collection/alley_setts_0",
+        "weight": 8
       },
       {
-        "model": "the_oldest_house:block/night_collection/alley_setts_1"
+        "model": "the_oldest_house:block/night_collection/alley_setts_1",
+        "weight": 8
       },
       {
-        "model": "the_oldest_house:block/night_collection/alley_setts_2"
+        "model": "the_oldest_house:block/night_collection/alley_setts_2",
+        "weight": 2
       },
       {
         "model": "the_oldest_house:block/night_collection/alley_setts_3"

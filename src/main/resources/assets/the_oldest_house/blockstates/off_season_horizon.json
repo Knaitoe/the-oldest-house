@@ -3,14 +3,18 @@
     "": [
       {
         "model": "the_oldest_house:block/off_season_horizon_0",
-        "weight": 3
+        "weight": 10
       },
       {
         "model": "the_oldest_house:block/off_season_horizon_1",
-        "weight": 3
+        "weight": 10
       },
       {
         "model": "the_oldest_house:block/off_season_horizon_2",
+        "weight": 10
+      },
+      {
+        "model": "the_oldest_house:block/off_season_horizon_3",
         "weight": 1
       }
     ]

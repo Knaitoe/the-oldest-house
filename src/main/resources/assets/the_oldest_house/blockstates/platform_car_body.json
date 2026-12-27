@@ -3,15 +3,15 @@
     "": [
       {
         "model": "the_oldest_house:block/platform_car_body_0",
-        "weight": 5
+        "weight": 12
       },
       {
         "model": "the_oldest_house:block/platform_car_body_1",
-        "weight": 5
+        "weight": 12
       },
       {
         "model": "the_oldest_house:block/platform_car_body_2",
-        "weight": 2
+        "weight": 1
       },
       {
         "model": "the_oldest_house:block/platform_car_body_3",

@@ -19,6 +19,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 import argparse, json, math, random
 import flicker
+import looks
+import tile_marks
 
 ROOT = Path(__file__).resolve().parents[1]; A = ROOT / 'src/main/resources/assets/the_oldest_house'; NS = 'the_oldest_house:'
 T = 'block/night_collection/'
@@ -300,41 +302,24 @@ def tread(seed, base='#1c1c1e'):
 
 
 # ------------------------------------------------------------------------------------------------ the street's materials
-def brickwork(seed, palette, mortar, soot=0.0, burnt=0.0, streaks=0, bloom=0, headers=(), chips=4):
-    """Four courses of brick laid stretcher bond, each brick its own shade; headers= the courses laid as headers (darker burnt ends);
-    soot darkens towards the top, streaks run down from it; bloom is salt bloomed white out of the joints."""
-    r = random.Random(seed); im = canvas(); px = im.load(); pal = [C(p) for p in palette]; mo = C(mortar)
+# 0.4.843: the joints lie at the same place in every look, and a brick that runs on into the next block has one shade in all of them, so that the courses go
+# on from block to block. They had been set out anew in each look, with a gradient of soot from the top of every block and rows of short dark bricks in some:
+# a wall was made of squares.
+def brickwork(seed, look, palette, mortar, tone=0, even=.35, burnt=None):
+    """Four courses of brick laid stretcher bond, each brick a shade of its own, lit along its top; `tone` darkens them all alike, `even` brings their shades
+    together, and `burnt` is the course in which the look has one that was fired too long."""
+    r = random.Random(seed + 40 * (look % 2)); same = random.Random(seed); im = canvas(); px = im.load(); pal = [C(p) for p in palette]; mo = C(mortar)
+    middle = tuple(sum(c[k] for c in pal) / len(pal) for k in range(3))
+    shade_ = lambda q, k: lift(mix(q.choice(pal), middle, k), q.randint(-4, 4))
     for row in range(4):
-        length = 4 if row in headers else 8
-        off = ((row % 2) * (length // 2) + r.choice((0, 0, 1, 2))) % 16
-        cols = []
-        for _ in range(16 // length):
-            c = r.choice(pal)
-            if row in headers: c = mix(c, (52, 30, 30), .35)
-            if r.random() < burnt: c = mix(c, (40, 26, 28), .45)
-            cols.append(lift(c, r.randint(-9, 9)))
-        mortar_shade = r.randint(-8, 8)
+        through = shade_(same, .7); cols = [through if row % 2 else shade_(r, even), shade_(r, even)]
+        if row == burnt: cols[1] = mix(cols[1], (44, 30, 30), .2)
         for y in range(row * 4, row * 4 + 4):
             for x in range(16):
-                xx = (x - off) % 16; b, i = xx // length, xx % length
-                if y == row * 4 + 3 or i == length - 1:
-                    c = lift(mo, mortar_shade + r.randint(-9, 5))
-                else:
-                    c = lift(cols[b], r.randint(-6, 6) + (7 if y == row * 4 else 0) - (7 if y == row * 4 + 2 else 0))
-                put(px, x, y, c)
-    for _ in range(chips):
-        x, y = r.randint(0, 15), r.randint(0, 15)
-        if y % 4 != 3: put(px, x, y, lift(px[x, y], -28))
-    if soot:
-        for y in range(16):
-            t = soot * (1 - y / 16) ** 1.3
-            for x in range(16): put(px, x, y, mix(px[x, y], (22, 20, 20), t))
-    for _ in range(streaks):
-        x, n = r.randint(0, 15), r.randint(5, 14)
-        for y in range(n): put(px, x, y, mix(px[x, y], (24, 22, 22), .45 * (1 - y / n)))
-    for _ in range(bloom):
-        x, y = r.randint(0, 15), r.choice((3, 7, 11, 15))
-        for dx in range(r.randint(1, 3)): put(px, (x + dx) % 16, y, (204, 200, 188)); put(px, (x + dx) % 16, max(0, y - 1), mix(px[(x + dx) % 16, max(0, y - 1)], (204, 200, 188), .5))
+                b, i = (x + row % 2 * 4) // 8 % 2, (x + row % 2 * 4) % 8
+                if y % 4 == 3 or i == 7: c = lift(mo, r.randint(-4, 4))
+                else: c = lift(cols[b], r.randint(-3, 3) + (5 if y % 4 == 0 else -5 if y % 4 == 2 else 0))
+                put(px, x, y, lift(c, tone))
     return im
 
 
@@ -344,142 +329,122 @@ ENGINEERING = ['#3b3f48', '#30343c', '#454852', '#2b2e35']
 ARCH = ['#4a3a33', '#3e302b', '#55443a', '#34292a']
 
 
+# Marks on brick: `#` where the face of one has broken away, `=` and `-` the shadow of its edge, `s` and `t` salt that has come out of a joint.
+def spalled(im, at, rows, to):
+    return tile_marks.drawn(im, at, rows, {'#': to, '=': -24, '-': -12})
+
+
+def salted(im, at, rows, to='#ccc8bc', much=.5):
+    im = im.copy()
+    for j, row in enumerate(rows):
+        for i, sign in enumerate(row):
+            if sign in 'st': looks.tint(im, at[0] + i, at[1] + j, to, much if sign == 's' else much / 2)
+    return im
+
+
 def brick_red(i):
-    return brickwork(8100 + i, RED, '#bdb3a1', soot=(0, 0, .18, .38)[i], burnt=(.1, .2, .15, .1)[i], headers=((), (0,), (), (2,))[i],
-                     streaks=(0, 0, 1, 2)[i])
+    im = brickwork(8100, i, RED, '#bdb3a1', tone=-9, burnt=1 if i == 2 else None)
+    return spalled(im, (8, 8), (' ====- ', '=#####-', '-####  '), 11) if i == 3 else im
 
 
 def brick_stock(i):
-    im = brickwork(8110 + i, STOCK, '#cfc6b0', soot=(.1, 0, .3, .2)[i], burnt=.12, streaks=(0, 1, 2, 0)[i], headers=((), (), (1,), ())[i])
-    r = random.Random(8115 + i); px = im.load()
-    for _ in range(18):
-        x, y = r.randint(0, 15), r.randint(0, 15)
-        if y % 4 != 3: put(px, x, y, mix(px[x, y], (90, 70, 46), .45))
-    return im
+    im = brickwork(8110, i, STOCK, '#cfc6b0', tone=-15, burnt=3 if i == 2 else None); px = im.load()
+    for x, y in tile_marks.strewn(random.Random(8115 + i), 12, 3, lambda x, y: y % 4 != 3 and (x + y // 4 % 2 * 4) % 8 != 7):
+        put(px, x, y, mix(px[x, y], (90, 70, 46), .2))   # the flecks a stock brick has
+    return spalled(im, (4, 4), (' ===-  ', '-#####-', '  ####-'), 10) if i == 3 else im
 
 
 def render(i):
-    """Painted render over brick: hairline cracks, a damp stain under a sill, a patch made good in a paler paint."""
-    r = random.Random(8120 + i); im = canvas(); px = im.load(); b = C('#d9d0bb')
-    for y in range(16):
-        for x in range(16): put(px, x, y, lift(b, r.randint(-4, 4) + (2 if (x * 7 + y * 3) % 11 == 0 else 0)))
-    if i == 1:
-        walk(px, r, 4, 0, 16, lift(b, -40), dy=(1, 1, 0))
-    if i == 2:
-        for y in range(16):
-            for x in range(5, 11): put(px, x, y, mix(px[x, y], (150, 140, 118), .35 * (1 - y / 16) * (1 - abs(x - 7.5) / 3.5)))
-    if i == 3:
-        for y in range(6, 13):
-            for x in range(2, 10): put(px, x, y, lift(px[x, y], 9))
-        for x in range(2, 10): put(px, x, 6, lift(b, -10)); put(px, x, 12, lift(b, -10))
-        walk(px, r, 12, 3, 9, lift(b, -34), dy=(1,))
+    """Painted render over brick, the float's strokes barely showing. In further looks a hairline crack, a place made good in a paler paint, or a flake off."""
+    im = grain(8120, '#d9d0bb', 2); px = im.load()
+    for n, (x, y) in enumerate(tile_marks.strewn(random.Random(8121), 15, 3)):
+        for k in range(2 + n % 2): put(px, (x + k) % 16, y, lift(px[(x + k) % 16, y], -5 if n % 3 else 4))
+    if i == 1: im = looks.crack(im, (3, 4), (1, 0), 11, 24, -26)
+    if i == 2: im = tile_marks.drawn(im, (3, 5), ('  ----   ', ' +++++-  ', '++++++++-', '+++++++++', ' +++++++ ', '  +++    '), {'+': 7, '-': -7})
+    if i == 3: im = tile_marks.drawn(im, (9, 3), (' -- ', '-## ', '-###', ' ##+', '  + '), {'#': C('#c7bca4'), '-': -13, '+': 5})
     return im
 
 
+PEBBLES = ('#b8b1a3', '#90897b', '#aea798', '#888173', '#a9a292')
 def pebbledash(i):
-    r = random.Random(8130 + i); im = canvas(); px = im.load()
-    pal = [C('#a9a293'), C('#8c8577'), C('#c4bdaf'), C('#7a7366'), C('#b6ae9c')]
-    for y in range(16):
-        for x in range(16): put(px, x, y, lift(r.choice(pal), r.randint(-5, 5)))
-    for _ in range(26):
-        x, y = r.randint(0, 15), r.randint(0, 14)
-        put(px, x, y, lift(px[x, y], 26)); put(px, x, y + 1, lift(px[x, y + 1], -24))
-    if i == 2:
-        for y in range(16):
-            for x in range(16): put(px, x, y, mix(px[x, y], (88, 92, 70), .25 * (y / 15)))
-    if i == 3:
-        for y in range(9, 14):
-            for x in range(3, 9): put(px, x, y, lift(C('#b4ada0'), r.randint(-2, 2)))
-    return im
+    """Small stones thrown into the wet render, evenly, here a paler one and there a darker. In the last look some have come off."""
+    r = random.Random(8130 + i % 3); im = grain(8130 + i % 3, '#a0998a', 3); px = im.load()
+    for n, (x, y) in enumerate(tile_marks.strewn(r, 34, 2)):
+        put(px, x, y, C(PEBBLES[n % 5]))
+        if n % 4 == 0: put(px, (x + 1) % 16, y, lift(C(PEBBLES[n % 5]), -6))
+    return tile_marks.drawn(im, (5, 6), ('  ##+  ', ' #####-', '#+####-', ' ####+ ', '  +##  '), {'#': C('#a7a092'), '+': C('#a19a8b'), '-': -12}) if i == 3 else im
 
 
 def stone_band(i):
-    """Dressed sandstone for sills, lintels and the string course: a weathered top, tooled face, joints."""
-    r = random.Random(8140 + i); im = canvas(); px = im.load(); b = C('#c7bb9e')
-    joint = (15, 7, 11)[i]
+    """Dressed sandstone for sills, lintels and the string course: a weathered top, a dark foot, one stone to a block. In the last look a corner is chipped."""
+    im = grain(8140, '#c4b89b', 3); px = im.load(); r = random.Random(8141 + i)
     for y in range(16):
-        for x in range(16):
-            c = lift(b, r.randint(-5, 5) + (10 if y < 2 else 0) - (14 if y > 13 else 0) + (3 if (x + y) % 3 == 0 else 0))
-            if y > 9: c = mix(c, (110, 104, 92), (y - 9) / 20)
-            if x == joint: c = lift(b, -40)
-            put(px, x, y, c)
-    for _ in range(3 + i): put(px, r.randint(0, 15), r.randint(2, 13), lift(b, -24))
-    return im
+        for x in range(16): put(px, x, y, lift(C('#c7bb9e'), -40) if x == 15 else lift(px[x, y], (0, 3, 0)[i] + (9 if y < 2 else -18 if y > 13 else -9 if y == 13 else 0)))
+    for x, y in tile_marks.strewn(r, 4, 5, lambda x, y: 2 < y < 12 and x < 15): put(px, x, y, lift(px[x, y], -9))
+    return tile_marks.drawn(im, (10, 10), ('   - ', '  -##', ' -###', '-####'), {'#': C('#a79b80'), '-': -16}) if i == 2 else im
 
 
-def courses(seed, palette, edge, widths, lichen=0, crack=False, course=4):
-    """Roof covering in courses: each slate or tile its own shade, the edge of the course over it in shadow."""
-    r = random.Random(seed); im = canvas(); px = im.load(); pal = [C(p) for p in palette]
-    for row in range(16 // course):
-        off = r.randint(0, 5); x = -off; pieces = []
-        while x < 16:
-            w = r.choice(widths); pieces.append((x, w, lift(r.choice(pal), r.randint(-6, 6)))); x += w
-        for y in range(row * course, row * course + course):
-            for (x0, w, c) in pieces:
-                for x in range(x0, x0 + w):
-                    xx = x % 16
-                    if y == row * course + course - 1: col = C(edge)
-                    elif x == x0: col = lift(c, -22)
-                    else: col = lift(c, r.randint(-3, 3) + (6 if y == row * course else 0))
-                    put(px, xx, y, col)
-    for _ in range(lichen):
-        x, y = r.randint(0, 15), r.randint(0, 15)
-        put(px, x, y, r.choice((C('#6e7a3c'), C('#8a8c4a'), C('#a8a888'))))
-    if crack:
-        walk(px, r, r.randint(3, 12), r.randint(0, 4), 7, C('#1a1b1e'))
-    # What the courses leave over at the bottom belongs to the last of them: its tiles run on, and its edge is the block's.
-    left = 16 % course; edge_y = 16 - left - 1; rest = random.Random(seed + 500)
-    for y in range(edge_y, edge_y + left):
-        for x in range(16): put(px, x, y, lift(px[x, y - 1][:3], rest.randint(-3, 3)))
-    if left:
-        for x in range(16): put(px, x, 15, C(edge))
+# 0.4.843: where the slates and the tiles join, by course: the pixel at which each begins. The last of a course runs on into the next block and has one shade in
+# every look. Their widths had been thrown anew for each look, so that at every block's edge a sliver was left standing.
+SLATES = ((2, 7, 12), (5, 10, 15), (1, 6, 11), (4, 9, 14))
+TILES = ((1, 5, 9, 13), (3, 7, 11, 15), (0, 4, 8, 12), (2, 6, 10, 14), (3, 7, 11, 15))
+def courses(seed, look, palette, edge, begins, course, slipped=None, lichen=()):
+    """Roof covering in courses: each slate or tile a shade of its own, the edge of the course over it in shadow. `slipped` is the one, by course and place,
+    that has slid down a little; `lichen` where a little grows."""
+    r = random.Random(seed + 40 * look); same = random.Random(seed); im = canvas(); px = im.load(); pal = [C(p) for p in palette]
+    middle = tuple(sum(c[k] for c in pal) / len(pal) for k in range(3))
+    shade_ = lambda q: lift(mix(q.choice(pal), middle, .3), q.randint(-3, 3))
+    for row, begin in enumerate(begins):
+        top = row * course; foot = 15 if row == len(begins) - 1 else top + course - 1
+        through = shade_(same)
+        for n, x0 in enumerate(begin):
+            wide = (begin[n + 1] if n + 1 < len(begin) else begin[0] + 16) - x0; c = through if x0 + wide > 16 else shade_(r)
+            for x in range(x0, x0 + wide):
+                for y in range(top, foot + 1):
+                    if y == foot: col = C(edge)
+                    elif x == x0: col = lift(c, -20)
+                    else: col = lift(c, r.randint(-3, 3) + (4 if y == top else -1))
+                    if (row, n) == slipped: col = C(edge) if y == top else lift(c, 4 if x != x0 else -16)
+                    put(px, x % 16, y, col)
+    for x, y, c in lichen: put(px, x, y, mix(px[x, y], C(c), .55))
     return im
 
 
 def slate(i):
-    return courses(8150 + i, ['#3d4148', '#464b53', '#353840', '#41454e', '#4b4f58'], '#1e2024', (4, 5, 5, 6), lichen=(0, 3, 0, 8)[i], crack=i == 2)
+    return courses(8150, i, ['#3a3e45', '#434850', '#32353d', '#3e424b', '#484c55'], '#1e2024', SLATES, 4, slipped=(1, 0) if i == 2 else None,
+                   lichen=((8, 9, '#6e7a3c'), (9, 9, '#8a8c4a'), (9, 10, '#6e7a3c'), (10, 10, '#a8a888'), (12, 8, '#8a8c4a')) if i == 3 else ())
 
 
 def roof_tile(i):
-    return courses(8160 + i, ['#7d3f2c', '#8a4631', '#6e3626', '#93503a', '#74402e'], '#3a1d15', (3, 4, 4), lichen=(0, 5, 2, 10)[i], crack=i == 3, course=3)
+    return courses(8160, i, ['#7d3f2c', '#8a4631', '#6e3626', '#93503a', '#74402e'], '#3a1d15', TILES, 3, slipped=(2, 1) if i == 3 else None,
+                   lichen=((4, 6, '#8a8c4a'), (5, 6, '#a8a888'), (5, 7, '#6e7a3c'), (6, 7, '#8a8c4a'), (3, 4, '#8a8c4a')) if i == 2 else ())
 
 
-def tarmac_base(seed, polished=False):
-    r = random.Random(seed); im = canvas(); px = im.load(); b = C('#2b2b2d')
-    for y in range(16):
-        for x in range(16):
-            v = r.random()
-            if v < .16: c = lift(C('#48474a'), r.randint(-6, 6))
-            elif v < .24: c = lift(C('#1d1d1f'), r.randint(-3, 3))
-            else: c = lift(b, r.randint(-4, 4))
-            if polished and 5 <= y <= 10: c = mix(c, (54, 54, 57), .55)
-            put(px, x, y, c)
+def tarmac_base(seed):
+    """Tarmac: dark, its stones showing evenly, a few paler and a few darker."""
+    im = grain(seed, '#2d2d2f', 3); px = im.load()
+    for n, (x, y) in enumerate(tile_marks.strewn(random.Random(seed + 1), 24, 2.1)): put(px, x, y, C('#3e3d40') if n % 3 else C('#212123'))
     return im
 
 
 def tarmac(i):
-    im = tarmac_base(8170 + i, polished=i == 2); px = im.load(); r = random.Random(8175 + i)
-    if i == 1:
-        for y in range(3, 12):
-            for x in range(2, 13): put(px, x, y, lift(C('#252527'), r.randint(-2, 2)))
-        for x in range(2, 13): put(px, x, 3, C('#3a3a3d')); put(px, x, 11, C('#3a3a3d'))
-        for y in range(3, 12): put(px, 2, y, C('#3a3a3d')); put(px, 12, y, C('#3a3a3d'))
-    if i == 3:
-        walk(px, r, 6, 0, 16, C('#161618'), dy=(1,))
-        for y in range(8, 14):
-            for x in range(9, 15):
-                if (x - 11.5) ** 2 / 9 + (y - 10.5) ** 2 / 6 < 1: put(px, x, y, mix(px[x, y], (30, 26, 40), .6))
-        put(px, 11, 10, C('#3e3650'))
+    """The road. In further looks it has been mended, has cracked, or a car has dripped on it."""
+    im = tarmac_base(8170)
+    if i == 1: im = tile_marks.drawn(im, (2, 4), ('   --       ', ' -####-  -  ', ' -########- ', '--#######-  ', '   -######- ', '    --##-   ', '      -     '), {'#': -7, '-': -4})
+    if i == 2: im = tile_marks.drawn(im, (2, 5), ('        --  ', '  -=-  =    ', ' -   ==     ', '-    =      ', '      =-    '), {'=': C('#1b1b1d'), '-': C('#232325')})
+    if i == 3: im = tile_marks.drawn(im, (6, 6), ('  -    ', ' -==-  ', '-=o=== ', ' ===o=-', '  -==- ', '      -'), {'=': C('#1f1d26'), '-': C('#26252a'), 'o': C('#2c2838')})
     return im
 
 
+# Where the paint of the two lines has worn thin (.) or through (o), by look: a sign a pixel, both lines together.
+WORN_LINE = (('', '', '', ''), ('    ..oo.  ', '     .oooo.', '        .', '       ..'), ('  .', '', '   .oo..', '    .oo.     ..'))
 def tarmac_line(i):
-    """The no-waiting line by the curb: two painted lines along the north edge, worn through in places."""
-    im = tarmac_base(8180 + i); px = im.load(); r = random.Random(8182 + i); paint = C('#c9a227')
-    for y in (1, 2, 4, 5):
+    """The no-waiting line by the curb: two painted lines along the north edge, worn in places."""
+    im = tarmac_base(8180); px = im.load(); r = random.Random(8182 + i); paint = C('#c49e27')
+    for k, y in enumerate((1, 2, 4, 5)):
         for x in range(16):
-            if r.random() < (.1, .22)[i]: continue
-            put(px, x, y, lift(paint, r.randint(-14, 8) - (12 if y in (2, 5) else 0)))
+            sign = WORN_LINE[i][k].ljust(16)[x]; c = lift(paint, r.randint(-5, 5) - (10 if k % 2 else 0))
+            put(px, x, y, mix(c, px[x, y], {' ': 0, '.': .3, 'o': .62}[sign]))
     return im
 
 
@@ -492,103 +457,82 @@ def gully():
     return im
 
 
+FLAG_TONES = ((-3, 2), (3, -2))
 def paving(i):
-    """Concrete flags, two by two in the block: worn joints, a crack, chewing gum, a leaf stain."""
-    r = random.Random(8190 + i); im = canvas(); px = im.load(); b = C('#9e9c96')
-    flags = [[lift(b, r.randint(-9, 9)) for _ in range(2)] for _ in range(2)]
+    """Concrete flags, two by two in the block. In further looks a corner has cracked off one, somebody's gum is trodden in, or one was laid later."""
+    r = random.Random(8190); im = canvas(); px = im.load(); b = C('#9b9993')
     for y in range(16):
         for x in range(16):
-            if x % 8 == 7 or y % 8 == 7: c = lift(C('#6e6c68'), r.randint(-6, 4))
-            else:
-                c = lift(flags[y // 8][x // 8], r.randint(-5, 5))
-                if r.random() < .07: c = lift(c, r.choice((-18, 14)))
-                if x % 8 == 0 or y % 8 == 0: c = lift(c, 6)
+            tone = -7 if i == 3 and x < 7 and y > 7 else FLAG_TONES[y // 8][x // 8]
+            c = lift(C('#6e6c68'), r.randint(-3, 3)) if x % 8 == 7 or y % 8 == 7 else lift(b, tone + r.randint(-3, 3) + (5 if x % 8 == 0 or y % 8 == 0 else 0))
             put(px, x, y, c)
-    if i == 1: walk(px, r, 2, 0, 7, C('#5a5854'), dx=(0, 1), dy=(1,))
-    if i == 2:
-        for x, y in ((3, 4), (11, 2), (9, 11), (13, 12)): put(px, x, y, C('#4a4846')); put(px, x + 1, y, C('#5e5c58'))
-    if i == 3:
-        for y in range(8, 15):
-            for x in range(8, 15): put(px, x, y, mix(px[x, y], (110, 92, 62), .3 * (1 - math.hypot(x - 11, y - 11) / 5)))
-        for y in range(0, 7):
-            for x in range(0, 7): put(px, x, y, lift(px[x, y], -8))
+    if i == 1: im = tile_marks.drawn(im, (8, 8), ('   =---', '   =---', '    =--', '    -==', '       '), {'=': -34, '-': -9})
+    if i == 2: im = tile_marks.drawn(im, (3, 2), ('-      ', '=      ', '       ', '       ', '       ', '       ', '       ', '      ='), {'=': -34, '-': -16})
+    return im
+
+
+def granite(seed, tones, dark, pale):
+    """Curb stone: gray granite, its flecks even and few; the joint to the next stone at the block's edge. `tones` lightens or darkens it by row."""
+    im = grain(seed, '#888683', 3); px = im.load()
+    for n, (x, y) in enumerate(tile_marks.strewn(random.Random(seed + 1), 24, 2.1)): put(px, x, y, lift(px[x, y], dark if n % 3 else pale))
+    for y in range(16):
+        for x in range(16): put(px, x, y, lift(C('#4c4a47'), 0 if x % 2 else 4) if x == 15 else lift(px[x, y], tones[y]))
     return im
 
 
 def kerb_top(i):
-    """Granite curb from above: speckled, a joint across it, the road side rounded off."""
-    r = random.Random(8200 + i); im = canvas(); px = im.load(); b = C('#8f8d8a'); joint = (15, 7, 3)[i]
-    for y in range(16):
-        for x in range(16):
-            v = r.random(); c = lift(b, r.randint(-5, 5))
-            if v < .12: c = C('#45444a')
-            elif v < .2: c = C('#c2c0bc')
-            if y >= 13: c = lift(c, (12, -8, -18)[y - 13])
-            if y == 0: c = lift(c, -14)
-            if x == joint: c = C('#4c4a47')
-            put(px, x, y, c)
-    return im
+    """Granite curb from above: a joint at its end, the road side rounded off. In the last look its edge is chipped."""
+    im = granite(8200 + i % 2, (-14,) + (0,) * 12 + (11, -8, -18), -17, 15)
+    return tile_marks.drawn(im, (5, 12), ('  -- ', ' -==-', '-====', ' === '), {'=': -26, '-': -12}) if i == 2 else im
 
 
 def kerb_side(i):
-    r = random.Random(8205 + i); im = canvas(); px = im.load(); b = C('#86847f'); joint = (15, 7, 3)[i]
-    for y in range(16):
-        for x in range(16):
-            v = r.random(); c = lift(b, r.randint(-5, 5) - y)
-            if v < .1: c = C('#424147')
-            elif v < .16: c = C('#b8b6b2')
-            if y < 2: c = lift(c, 14)
-            if x == joint: c = C('#4c4a47')
-            put(px, x, y, c)
-    return im
+    return granite(8205 + i % 2, (10, 10) + (-8,) * 11 + (-15,) * 3, -15, 13)
 
 
 def path_tiles(i):
-    """The Victorian path's encaustic tiles: a rope border down both sides, a checker of small squares between, one worn and one
-    mended with cement where a tile broke."""
-    r = random.Random(8210 + i); im = canvas(); px = im.load()
+    """The Victorian path's encaustic tiles: a rope border down both sides, a checker of small squares between. In further looks some are worn pale, or three
+    have broken out and been filled with cement."""
+    r = random.Random(8210); im = canvas(); px = im.load()
     red, cream, black = C('#8a3b2a'), C('#d8cbb0'), C('#2a2522')
     for y in range(16):
         for x in range(16):
             if x in (0, 15): c = black
             elif x in (1, 14): c = red if (y // 2) % 2 else cream
             elif x in (2, 13): c = black
-            else:
-                c = red if ((x - 3) // 2 + y // 2) % 2 else cream
-            put(px, x, y, lift(c, r.randint(-6, 6)))
-    if i == 1:
-        for _ in range(26):
-            x, y = r.randint(3, 12), r.randint(0, 15); put(px, x, y, mix(px[x, y], (150, 140, 124), .5))
+            else: c = red if ((x - 3) // 2 + y // 2) % 2 else cream
+            put(px, x, y, lift(c, r.randint(-3, 3)))
+    if i == 1: im = salted(im, (4, 3), ('  t t   ', ' ts st  ', 't sss t ', ' tsssst ', '  tss t ', ' t st   ', '   t t  '), '#968c7c', .42)
     if i == 2:
-        for y in range(9, 13):
-            for x in range(6, 10): put(px, x, y, lift(C('#8e8b84'), r.randint(-4, 4)))
+        for tx, ty in ((3, 5), (4, 5), (4, 6)):
+            for x, y in ((0, 0), (1, 0), (0, 1), (1, 1)): put(im.load(), 3 + (tx - 1) * 2 + x, ty * 2 + y, lift(C('#8a857c'), r.randint(-3, 3) - 4 * y))
     return im
 
 
+SETTS = ((2, 7, 13), (4, 10, 15), (1, 6, 12), (3, 9, 14))
 def alley_setts(i):
-    """Worn granite setts in rows, polished on top, moss in the joints."""
-    r = random.Random(8220 + i); im = canvas(); px = im.load(); pal = [C('#6e6c68'), C('#7a7772'), C('#64625f'), C('#73706a')]
-    for row in range(4):
-        off = r.randint(0, 5); x = -off; pieces = []
-        while x < 16: w = r.choice((5, 6, 6)); pieces.append((x, w, r.choice(pal))); x += w
-        for y in range(row * 4, row * 4 + 4):
-            for (x0, w, c) in pieces:
-                for x in range(x0, x0 + w):
-                    xx = x % 16
-                    if y == row * 4 + 3 or x == x0 + w - 1:
-                        col = lift(C('#2e2c28'), r.randint(-4, 4))
-                        if r.random() < .3 + .1 * i: col = lift(C('#4b5a2e'), r.randint(-8, 8))
-                    else:
-                        col = lift(c, r.randint(-5, 5) + (10 if y == row * 4 + 1 and 0 < x - x0 < w - 2 else 0))
-                    put(px, xx, y, col)
-    if i == 3:
-        for y in range(16):
-            for x in range(16): put(px, x, y, mix(px[x, y], (40, 44, 50), .2))
+    """Worn granite setts in rows, polished on top, a little moss in the joints. In further looks there is more of it, or one has sunk and holds the wet."""
+    r = random.Random(8220 + 40 * (i % 2)); same = random.Random(8220); im = canvas(); px = im.load(); pal = [C('#6e6c68'), C('#7a7772'), C('#64625f'), C('#73706a')]
+    for row, begin in enumerate(SETTS):
+        through = same.choice(pal)
+        for n, x0 in enumerate(begin):
+            wide = (begin[n + 1] if n < 2 else begin[0] + 16) - x0; c = lift(through if x0 + wide > 17 else r.choice(pal), 0)
+            for x in range(x0, x0 + wide):
+                for k in range(4):
+                    y = row * 4 + k
+                    if k == 3 or x == x0 + wide - 1: col = lift(C('#45502f') if (x * 5 + y * 3) % 7 < 2 else C('#302e2a'), r.randint(-3, 3))
+                    else: col = lift(c, r.randint(-3, 3) + (8 if k == 1 and 0 < x - x0 < wide - 2 else 0) - (13 if i == 3 and (row, n) == (2, 1) else 0))
+                    put(px, x % 16, y, col)
+    if i == 2: im = tile_marks.drawn(im, (3, 6), ('   m    ', 'mMMMMm  ', '   MmMMm', '    m   '), {'m': C('#47522d'), 'M': C('#556434')})
     return im
 
 
 def arch_brick(i):
-    return brickwork(8230 + i, ARCH, '#5a5450', soot=(.35, .5, .25, .45)[i], burnt=.3, streaks=(3, 4, 2, 5)[i], bloom=(2, 0, 4, 1)[i])
+    """The railway arch's brick, black with a hundred years of smoke. In further looks a brick has lost its face, or salt has come out of the damp joints."""
+    im = brickwork(8230, i, ARCH, '#5a5450', tone=-9, even=.6)
+    if i == 2: im = salted(im, (3, 5), (' t  tt    ', 'tsttsst t ', '  t stt t ', '     t    '), much=.24)
+    if i == 3: im = spalled(im, (8, 0), ('-====  ', '=#####-', ' -###- '), 9)
+    return im
 
 
 def arch_dark(i):
@@ -609,42 +553,50 @@ def arch_fade(i):
 
 
 def shutter(i):
-    """The corner shop's roller shutter: galvanized slats, grime from the pavement up, dents, a rust run."""
-    r = random.Random(8250 + i); im = canvas(); px = im.load(); hi, lo, crease = C('#959a9c'), C('#6b7072'), C('#43474a')
+    """The corner shop's roller shutter: galvanized slats, dull. In further looks a slat is dented, or rust has run a little way down from under one."""
+    im = canvas(); px = im.load(); r = random.Random(8250); hi, lo, crease = C('#8c9193'), C('#686c6e'), C('#43474a')
     for y in range(16):
-        for x in range(16):
-            c = (hi, lo, crease, hi)[y % 4] if y % 4 != 3 else lift(hi, -8)
-            c = lift(c, r.randint(-4, 4))
-            c = mix(c, (66, 60, 52), (.08, .2, .12)[i] * (y / 15))
-            put(px, x, y, c)
-    for _ in range(3 + 2 * i):
-        x, y = r.randint(0, 14), r.randint(0, 15); put(px, x, y, lift(px[x, y], -30)); put(px, x + 1, y, lift(px[x + 1, y], -16))
-    if i != 0: walk(px, r, r.randint(2, 13), r.randint(0, 4), 9, C('#7a4a2a'), dx=(0,))
+        for x in range(16): put(px, x, y, lift((hi, lift(hi, -8), lo, crease)[y % 4], r.randint(-2, 2)))
+    if i == 1: im = salted(im, (4, 4), ('  tsstt ', ' tstst  ', '   t s  ', '        ', '     t  '), '#7c4c2e', .62)
+    if i == 2: im = tile_marks.drawn(im, (4, 8), ('  ++++   ', ' +--=--+ ', '  -==--  '), {'=': -17, '-': -9, '+': 8})
     return im
 
 
-def foliage(seed, pal, cover, stems=None):
-    r = random.Random(seed); im = canvas(); px = im.load(); pal = [C(p) for p in pal]
-    for _ in range(int(60 * cover)):
-        x, y = r.randint(0, 15), r.randint(0, 15); c = r.choice(pal)
-        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1), (-1, 0)):
-            if r.random() < .8: put(px, (x + dx) % 16, (y + dy) % 16, lift(c, r.randint(-6, 6) + (10 if dy == 0 else -6)))
-    if stems:
-        for _ in range(3):
-            walk(px, r, r.randint(0, 15), 0, 16, C(stems), dx=(-1, 0, 1))
+# 0.4.843: the leaves are strewn evenly in two layers, those behind in the shade of those in front, and only a few small gaps go right through the bush. Thrown
+# down by chance they had left the same wide gaps and the same three upright stems in every block, which stood in rows.
+def foliage(seed, pal, dark, gaps, light, twigs=()):
+    """A bush, its leaves lit on top, with `gaps` one sees through; every look comes out at the same mean `light`. `twigs`: runs of bare stem among the leaves in
+    front, each a start and its steps."""
+    r = random.Random(seed); im = canvas(fill=C(dark) + (255,)); px = im.load(); pal = [C(p) for p in pal]
+    for many, apart, shift in ((36, 2, -13), (24, 2.1, 5)):
+        if shift > 0:
+            for x, y, steps in twigs:
+                for dx, dy in steps: x += dx; y += dy; px[x % 16, y % 16] = C('#4a2e30') + (255,)
+        for n, (x, y) in enumerate(tile_marks.strewn(r, many, apart)):
+            leaf = ((0, 0), (1, 0), (0, 1), (1, 1), r.choice(((-1, 0), (0, -1), (2, 1))))
+            for dx, dy in leaf:
+                if r.random() < .8: px[(x + dx) % 16, (y + dy) % 16] = lift(pal[n % len(pal)], shift + r.randint(-4, 4) + (-7 if dy > 0 else 8)) + (255,)
+    for x, y in tile_marks.strewn(r, gaps, 3):
+        for dx, dy in ((0, 0), (1, 0), r.choice(((0, 1), (1, 1), (0, -1)))): px[(x + dx) % 16, (y + dy) % 16] = (0, 0, 0, 0)
+    seen = [(x, y) for y in range(16) for x in range(16) if px[x, y][3]]; off = light - sum(sum(px[p][:3]) / 3 for p in seen) / len(seen)
+    for p in seen: px[p] = lift(px[p], off) + (255,)
     return im
 
 
 def scrub(i):
-    return foliage(8260 + i, ['#2e3b22', '#3d4d2a', '#4f5f33', '#5a4a2c', '#36402a'], .9 + .1 * i, stems='#4a2e30')
+    r = random.Random(8264 + i); twigs = []
+    for x, y in tile_marks.strewn(r, 3, 6):
+        way = r.choice((-1, 1)); twigs.append((x, y, [(way if k % 3 == 2 else 0, 1) for k in range(r.randint(7, 9))]))
+    return foliage(8260 + i, ['#38402a', '#4a522e', '#565c35', '#4d4631', '#434630', '#3f4a2c'], '#24261b', 13, 52, twigs)
 
 
 def privet(i):
-    return foliage(8265 + i, ['#2f4a26', '#3c5a2e', '#4a6a36', '#2a3f22'], 1.6 + .1 * i)
+    return foliage(8265 + i, ['#345029', '#426132', '#4f6f3a', '#2f4626', '#416031'], '#22361f', 9, 57)
 
 
 def parapet(i):
-    return brickwork(8270 + i, ENGINEERING, '#77746c', soot=.15 * i, streaks=i, chips=2)
+    im = brickwork(8270, i, ENGINEERING, '#77746c', tone=-4)
+    return spalled(im, (8, 8), (' -===- ', '-#####=', ' ####- '), 9) if i == 2 else im
 
 
 def ballast(i):
@@ -1269,11 +1221,22 @@ KEEPSAKES = {'collection_slipper': slipper, 'collection_lead': lead, 'collection
 # ------------------------------------------------------------------------------------------------ what is drawn
 MATERIALS = {'brick_red': (brick_red, 4), 'brick_stock': (brick_stock, 4), 'render': (render, 4), 'pebbledash': (pebbledash, 4),
              'stone_band': (stone_band, 3), 'slate': (slate, 4), 'roof_tile': (roof_tile, 4), 'tarmac': (tarmac, 4),
-             'tarmac_line': (tarmac_line, 2), 'paving': (paving, 4), 'path_tiles': (path_tiles, 3), 'alley_setts': (alley_setts, 4),
+             'tarmac_line': (tarmac_line, 3), 'paving': (paving, 4), 'path_tiles': (path_tiles, 3), 'alley_setts': (alley_setts, 4),
              'arch_brick': (arch_brick, 4), 'arch_dark': (arch_dark, 2), 'arch_fade': (arch_fade, 3), 'shutter': (shutter, 3),
-             'scrub': (scrub, 3), 'privet': (privet, 3), 'parapet': (parapet, 3), 'ballast': (ballast, 3)}
+             'scrub': (scrub, 4), 'privet': (privet, 3), 'parapet': (parapet, 3), 'ballast': (ballast, 3)}
 RENDER_TYPE = {'arch_fade': 'minecraft:translucent', 'scrub': 'minecraft:cutout', 'privet': 'minecraft:cutout'}
 ROOFS = ('slate', 'roof_tile')
+# 0.4.843: how often each look is laid; what is not named here has looks of equal weight. They had all been laid alike, so that the same crack, patch or bar of
+# rust stood in every third or fourth square.
+WEIGHTS = {'brick_red': [12, 12, 2, 1], 'brick_stock': [12, 12, 2, 1], 'render': [36, 1, 1, 1], 'pebbledash': [8, 8, 8, 1], 'stone_band': [6, 6, 1],
+           'slate': [12, 12, 1, 1], 'roof_tile': [12, 12, 1, 1], 'tarmac': [36, 1, 1, 1], 'tarmac_line': [6, 2, 2], 'paving': [28, 1, 1, 2],
+           'path_tiles': [12, 2, 1], 'alley_setts': [8, 8, 2, 1], 'arch_brick': [10, 10, 1, 1], 'shutter': [16, 1, 1], 'parapet': [8, 8, 1], 'kerb': [6, 6, 1]}
+
+
+def dealt(name, path, n):
+    """A material's looks, each with how often it is laid."""
+    often = WEIGHTS.get(name, [1] * n); assert len(often) == n, name
+    return [{'model': NS + 'block/night_collection/' + path.format(i), **({'weight': w} if w != 1 else {})} for i, w in enumerate(often)]
 
 
 def new_textures():
@@ -1554,8 +1517,8 @@ def stairs_state(roof):
                 if shape != 'straight':
                     y += (-90 if shape.endswith('left') else 0) if half == 'bottom' else (0 if shape.endswith('left') else 90)
                 picks = []
-                for i in range(n):
-                    e = {'model': NS + f'block/night_collection/{roof}_stairs{suffix}_{i}', 'uvlock': True}
+                for e in dealt(roof, f'{roof}_stairs{suffix}_{{}}', n):
+                    e['uvlock'] = True
                     if half == 'top': e['x'] = 180
                     if y % 360: e['y'] = y % 360
                     picks.append(e)
@@ -1573,14 +1536,16 @@ def files():
                 variants[f'facing={facing},kind={kind},stage={stage}'] = v
     out['blockstates/collection_fitting.json'] = {'variants': variants}
     for name, (fn, n) in MATERIALS.items():
-        out[f'blockstates/collection_{name}.json'] = {'variants': {'': [{'model': NS + f'block/night_collection/{name}_{i}'} for i in range(n)]}}
-    out['blockstates/collection_kerb.json'] = {'variants': {'': [{'model': NS + f'block/night_collection/kerb_{i}'} for i in range(3)]}}
+        out[f'blockstates/collection_{name}.json'] = {'variants': {'': dealt(name, name + '_{}', n)}}
+    road = out['blockstates/collection_tarmac.json']['variants']   # 0.4.843: tarmac has no way up, so each of its looks is laid in all four turns
+    road[''] = [{**e, **({'y': y} if y else {})} for e in road[''] for y in looks.EVERY_WAY]
+    out['blockstates/collection_kerb.json'] = {'variants': {'': dealt('kerb', 'kerb_{}', 3)}}
     out['blockstates/collection_gully.json'] = {'variants': {'': {'model': NS + 'block/night_collection/gully_0'}}}
     for roof in ROOFS:
         n = MATERIALS[roof][1]
         out[f'blockstates/collection_{roof}_stairs.json'] = stairs_state(roof)
         out[f'blockstates/collection_{roof}_slab.json'] = {'variants': {
-            f'type={t}': [{'model': NS + f'block/night_collection/{roof}{suffix}_{i}'} for i in range(n)]
+            f'type={t}': dealt(roof, f'{roof}{suffix}_{{}}', n)
             for t, suffix in (('bottom', '_slab'), ('top', '_slab_top'), ('double', ''))}}
     gate = {}
     for facing, y in (('south', 0), ('west', 90), ('north', 180), ('east', 270)):

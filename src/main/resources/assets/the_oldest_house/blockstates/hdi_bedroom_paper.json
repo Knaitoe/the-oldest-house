@@ -2,16 +2,8 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/hdi_bedroom_paper_0"
-      },
-      {
-        "model": "the_oldest_house:block/hdi_bedroom_paper_1"
-      },
-      {
-        "model": "the_oldest_house:block/hdi_bedroom_paper_2"
-      },
-      {
-        "model": "the_oldest_house:block/hdi_bedroom_paper_3"
+        "model": "the_oldest_house:block/hdi_bedroom_paper_0",
+        "weight": 1
       }
     ]
   }

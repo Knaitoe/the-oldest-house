@@ -2,16 +2,20 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/hdi_kitchen_lino_0"
+        "model": "the_oldest_house:block/hdi_kitchen_lino_0",
+        "weight": 20
       },
       {
-        "model": "the_oldest_house:block/hdi_kitchen_lino_1"
+        "model": "the_oldest_house:block/hdi_kitchen_lino_1",
+        "weight": 2
       },
       {
-        "model": "the_oldest_house:block/hdi_kitchen_lino_2"
+        "model": "the_oldest_house:block/hdi_kitchen_lino_2",
+        "weight": 1
       },
       {
-        "model": "the_oldest_house:block/hdi_kitchen_lino_3"
+        "model": "the_oldest_house:block/hdi_kitchen_lino_3",
+        "weight": 2
       }
     ]
   }

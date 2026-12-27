@@ -3,19 +3,23 @@
     "": [
       {
         "model": "the_oldest_house:block/platform_tunnel_wall_0",
-        "weight": 4
+        "weight": 14
       },
       {
         "model": "the_oldest_house:block/platform_tunnel_wall_1",
-        "weight": 3
+        "weight": 14
       },
       {
         "model": "the_oldest_house:block/platform_tunnel_wall_2",
-        "weight": 2
+        "weight": 3
       },
       {
         "model": "the_oldest_house:block/platform_tunnel_wall_3",
-        "weight": 2
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/platform_tunnel_wall_4",
+        "weight": 1
       }
     ]
   }

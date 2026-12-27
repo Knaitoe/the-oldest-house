@@ -2,13 +2,15 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/people_bath_floor"
+        "model": "the_oldest_house:block/people_bath_floor",
+        "weight": 8
       },
       {
         "model": "the_oldest_house:block/people_bath_floor_b"
       },
       {
-        "model": "the_oldest_house:block/people_bath_floor_c"
+        "model": "the_oldest_house:block/people_bath_floor_c",
+        "weight": 8
       }
     ]
   }

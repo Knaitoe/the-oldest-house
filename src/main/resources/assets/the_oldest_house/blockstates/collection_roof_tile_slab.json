@@ -2,10 +2,12 @@
   "variants": {
     "type=bottom": [
       {
-        "model": "the_oldest_house:block/night_collection/roof_tile_slab_0"
+        "model": "the_oldest_house:block/night_collection/roof_tile_slab_0",
+        "weight": 12
       },
       {
-        "model": "the_oldest_house:block/night_collection/roof_tile_slab_1"
+        "model": "the_oldest_house:block/night_collection/roof_tile_slab_1",
+        "weight": 12
       },
       {
         "model": "the_oldest_house:block/night_collection/roof_tile_slab_2"
@@ -16,10 +18,12 @@
     ],
     "type=top": [
       {
-        "model": "the_oldest_house:block/night_collection/roof_tile_slab_top_0"
+        "model": "the_oldest_house:block/night_collection/roof_tile_slab_top_0",
+        "weight": 12
       },
       {
-        "model": "the_oldest_house:block/night_collection/roof_tile_slab_top_1"
+        "model": "the_oldest_house:block/night_collection/roof_tile_slab_top_1",
+        "weight": 12
       },
       {
         "model": "the_oldest_house:block/night_collection/roof_tile_slab_top_2"
@@ -30,10 +34,12 @@
     ],
     "type=double": [
       {
-        "model": "the_oldest_house:block/night_collection/roof_tile_0"
+        "model": "the_oldest_house:block/night_collection/roof_tile_0",
+        "weight": 12
       },
       {
-        "model": "the_oldest_house:block/night_collection/roof_tile_1"
+        "model": "the_oldest_house:block/night_collection/roof_tile_1",
+        "weight": 12
       },
       {
         "model": "the_oldest_house:block/night_collection/roof_tile_2"

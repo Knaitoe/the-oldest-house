@@ -2,13 +2,16 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/people_ceiling"
+        "model": "the_oldest_house:block/people_ceiling",
+        "weight": 5
       },
       {
-        "model": "the_oldest_house:block/people_ceiling_b"
+        "model": "the_oldest_house:block/people_ceiling_b",
+        "weight": 5
       },
       {
-        "model": "the_oldest_house:block/people_ceiling_c"
+        "model": "the_oldest_house:block/people_ceiling_c",
+        "weight": 5
       },
       {
         "model": "the_oldest_house:block/people_ceiling_d"

@@ -2,10 +2,12 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/people_wall_tile"
+        "model": "the_oldest_house:block/people_wall_tile",
+        "weight": 8
       },
       {
-        "model": "the_oldest_house:block/people_wall_tile_b"
+        "model": "the_oldest_house:block/people_wall_tile_b",
+        "weight": 3
       },
       {
         "model": "the_oldest_house:block/people_wall_tile_c"

@@ -3,11 +3,11 @@
     "": [
       {
         "model": "the_oldest_house:block/off_season_sand_0",
-        "weight": 1
+        "weight": 10
       },
       {
         "model": "the_oldest_house:block/off_season_sand_1",
-        "weight": 1
+        "weight": 10
       },
       {
         "model": "the_oldest_house:block/off_season_sand_2",

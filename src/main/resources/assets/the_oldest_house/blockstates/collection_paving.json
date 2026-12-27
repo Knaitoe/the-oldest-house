@@ -2,7 +2,8 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/night_collection/paving_0"
+        "model": "the_oldest_house:block/night_collection/paving_0",
+        "weight": 28
       },
       {
         "model": "the_oldest_house:block/night_collection/paving_1"
@@ -11,7 +12,8 @@
         "model": "the_oldest_house:block/night_collection/paving_2"
       },
       {
-        "model": "the_oldest_house:block/night_collection/paving_3"
+        "model": "the_oldest_house:block/night_collection/paving_3",
+        "weight": 2
       }
     ]
   }

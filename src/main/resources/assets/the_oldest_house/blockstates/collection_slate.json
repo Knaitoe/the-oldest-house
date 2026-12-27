@@ -2,10 +2,12 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/night_collection/slate_0"
+        "model": "the_oldest_house:block/night_collection/slate_0",
+        "weight": 12
       },
       {
-        "model": "the_oldest_house:block/night_collection/slate_1"
+        "model": "the_oldest_house:block/night_collection/slate_1",
+        "weight": 12
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_2"

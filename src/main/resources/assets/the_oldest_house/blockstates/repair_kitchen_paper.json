@@ -2,10 +2,12 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/repair_visit/mat_kitchen_paper_a"
+        "model": "the_oldest_house:block/repair_visit/mat_kitchen_paper_a",
+        "weight": 16
       },
       {
-        "model": "the_oldest_house:block/repair_visit/mat_kitchen_paper_b"
+        "model": "the_oldest_house:block/repair_visit/mat_kitchen_paper_b",
+        "weight": 2
       },
       {
         "model": "the_oldest_house:block/repair_visit/mat_kitchen_paper_c"

@@ -2,16 +2,20 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/hdi_house_brick_0"
+        "model": "the_oldest_house:block/hdi_house_brick_0",
+        "weight": 30
       },
       {
-        "model": "the_oldest_house:block/hdi_house_brick_1"
+        "model": "the_oldest_house:block/hdi_house_brick_1",
+        "weight": 3
       },
       {
-        "model": "the_oldest_house:block/hdi_house_brick_2"
+        "model": "the_oldest_house:block/hdi_house_brick_2",
+        "weight": 3
       },
       {
-        "model": "the_oldest_house:block/hdi_house_brick_3"
+        "model": "the_oldest_house:block/hdi_house_brick_3",
+        "weight": 1
       }
     ]
   }

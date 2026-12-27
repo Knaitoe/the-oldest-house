@@ -2,7 +2,8 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/people_fascia"
+        "model": "the_oldest_house:block/people_fascia",
+        "weight": 9
       },
       {
         "model": "the_oldest_house:block/people_fascia_b"

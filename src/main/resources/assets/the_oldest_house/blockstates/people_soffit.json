@@ -2,13 +2,15 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/people_soffit"
+        "model": "the_oldest_house:block/people_soffit",
+        "weight": 4
       },
       {
         "model": "the_oldest_house:block/people_soffit_b"
       },
       {
-        "model": "the_oldest_house:block/people_soffit_c"
+        "model": "the_oldest_house:block/people_soffit_c",
+        "weight": 4
       }
     ]
   }

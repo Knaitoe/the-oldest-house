@@ -3,11 +3,11 @@
     "": [
       {
         "model": "the_oldest_house:block/platform_wall_tile_0",
-        "weight": 6
+        "weight": 18
       },
       {
         "model": "the_oldest_house:block/platform_wall_tile_1",
-        "weight": 6
+        "weight": 18
       },
       {
         "model": "the_oldest_house:block/platform_wall_tile_2",
@@ -15,7 +15,7 @@
       },
       {
         "model": "the_oldest_house:block/platform_wall_tile_3",
-        "weight": 2
+        "weight": 1
       }
     ]
   }

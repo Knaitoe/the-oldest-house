@@ -3,11 +3,13 @@
     "facing=east,half=bottom,shape=inner_left": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_0",
+        "weight": 12,
         "uvlock": true,
         "y": 270
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_1",
+        "weight": 12,
         "uvlock": true,
         "y": 270
       },
@@ -25,10 +27,12 @@
     "facing=east,half=bottom,shape=inner_right": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_0",
+        "weight": 12,
         "uvlock": true
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_1",
+        "weight": 12,
         "uvlock": true
       },
       {
@@ -43,11 +47,13 @@
     "facing=east,half=bottom,shape=outer_left": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_0",
+        "weight": 12,
         "uvlock": true,
         "y": 270
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_1",
+        "weight": 12,
         "uvlock": true,
         "y": 270
       },
@@ -65,10 +71,12 @@
     "facing=east,half=bottom,shape=outer_right": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_0",
+        "weight": 12,
         "uvlock": true
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_1",
+        "weight": 12,
         "uvlock": true
       },
       {
@@ -83,10 +91,12 @@
     "facing=east,half=bottom,shape=straight": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_0",
+        "weight": 12,
         "uvlock": true
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_1",
+        "weight": 12,
         "uvlock": true
       },
       {
@@ -101,11 +111,13 @@
     "facing=east,half=top,shape=inner_left": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_0",
+        "weight": 12,
         "uvlock": true,
         "x": 180
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_1",
+        "weight": 12,
         "uvlock": true,
         "x": 180
       },
@@ -123,12 +135,14 @@
     "facing=east,half=top,shape=inner_right": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_0",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 90
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_1",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 90
@@ -149,11 +163,13 @@
     "facing=east,half=top,shape=outer_left": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_0",
+        "weight": 12,
         "uvlock": true,
         "x": 180
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_1",
+        "weight": 12,
         "uvlock": true,
         "x": 180
       },
@@ -171,12 +187,14 @@
     "facing=east,half=top,shape=outer_right": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_0",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 90
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_1",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 90
@@ -197,11 +215,13 @@
     "facing=east,half=top,shape=straight": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_0",
+        "weight": 12,
         "uvlock": true,
         "x": 180
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_1",
+        "weight": 12,
         "uvlock": true,
         "x": 180
       },
@@ -219,11 +239,13 @@
     "facing=north,half=bottom,shape=inner_left": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_0",
+        "weight": 12,
         "uvlock": true,
         "y": 180
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_1",
+        "weight": 12,
         "uvlock": true,
         "y": 180
       },
@@ -241,11 +263,13 @@
     "facing=north,half=bottom,shape=inner_right": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_0",
+        "weight": 12,
         "uvlock": true,
         "y": 270
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_1",
+        "weight": 12,
         "uvlock": true,
         "y": 270
       },
@@ -263,11 +287,13 @@
     "facing=north,half=bottom,shape=outer_left": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_0",
+        "weight": 12,
         "uvlock": true,
         "y": 180
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_1",
+        "weight": 12,
         "uvlock": true,
         "y": 180
       },
@@ -285,11 +311,13 @@
     "facing=north,half=bottom,shape=outer_right": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_0",
+        "weight": 12,
         "uvlock": true,
         "y": 270
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_1",
+        "weight": 12,
         "uvlock": true,
         "y": 270
       },
@@ -307,11 +335,13 @@
     "facing=north,half=bottom,shape=straight": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_0",
+        "weight": 12,
         "uvlock": true,
         "y": 270
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_1",
+        "weight": 12,
         "uvlock": true,
         "y": 270
       },
@@ -329,12 +359,14 @@
     "facing=north,half=top,shape=inner_left": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_0",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 270
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_1",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 270
@@ -355,11 +387,13 @@
     "facing=north,half=top,shape=inner_right": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_0",
+        "weight": 12,
         "uvlock": true,
         "x": 180
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_1",
+        "weight": 12,
         "uvlock": true,
         "x": 180
       },
@@ -377,12 +411,14 @@
     "facing=north,half=top,shape=outer_left": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_0",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 270
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_1",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 270
@@ -403,11 +439,13 @@
     "facing=north,half=top,shape=outer_right": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_0",
+        "weight": 12,
         "uvlock": true,
         "x": 180
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_1",
+        "weight": 12,
         "uvlock": true,
         "x": 180
       },
@@ -425,12 +463,14 @@
     "facing=north,half=top,shape=straight": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_0",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 270
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_1",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 270
@@ -451,10 +491,12 @@
     "facing=south,half=bottom,shape=inner_left": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_0",
+        "weight": 12,
         "uvlock": true
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_1",
+        "weight": 12,
         "uvlock": true
       },
       {
@@ -469,11 +511,13 @@
     "facing=south,half=bottom,shape=inner_right": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_0",
+        "weight": 12,
         "uvlock": true,
         "y": 90
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_1",
+        "weight": 12,
         "uvlock": true,
         "y": 90
       },
@@ -491,10 +535,12 @@
     "facing=south,half=bottom,shape=outer_left": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_0",
+        "weight": 12,
         "uvlock": true
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_1",
+        "weight": 12,
         "uvlock": true
       },
       {
@@ -509,11 +555,13 @@
     "facing=south,half=bottom,shape=outer_right": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_0",
+        "weight": 12,
         "uvlock": true,
         "y": 90
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_1",
+        "weight": 12,
         "uvlock": true,
         "y": 90
       },
@@ -531,11 +579,13 @@
     "facing=south,half=bottom,shape=straight": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_0",
+        "weight": 12,
         "uvlock": true,
         "y": 90
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_1",
+        "weight": 12,
         "uvlock": true,
         "y": 90
       },
@@ -553,12 +603,14 @@
     "facing=south,half=top,shape=inner_left": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_0",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 90
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_1",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 90
@@ -579,12 +631,14 @@
     "facing=south,half=top,shape=inner_right": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_0",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 180
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_1",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 180
@@ -605,12 +659,14 @@
     "facing=south,half=top,shape=outer_left": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_0",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 90
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_1",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 90
@@ -631,12 +687,14 @@
     "facing=south,half=top,shape=outer_right": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_0",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 180
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_1",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 180
@@ -657,12 +715,14 @@
     "facing=south,half=top,shape=straight": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_0",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 90
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_1",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 90
@@ -683,11 +743,13 @@
     "facing=west,half=bottom,shape=inner_left": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_0",
+        "weight": 12,
         "uvlock": true,
         "y": 90
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_1",
+        "weight": 12,
         "uvlock": true,
         "y": 90
       },
@@ -705,11 +767,13 @@
     "facing=west,half=bottom,shape=inner_right": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_0",
+        "weight": 12,
         "uvlock": true,
         "y": 180
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_1",
+        "weight": 12,
         "uvlock": true,
         "y": 180
       },
@@ -727,11 +791,13 @@
     "facing=west,half=bottom,shape=outer_left": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_0",
+        "weight": 12,
         "uvlock": true,
         "y": 90
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_1",
+        "weight": 12,
         "uvlock": true,
         "y": 90
       },
@@ -749,11 +815,13 @@
     "facing=west,half=bottom,shape=outer_right": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_0",
+        "weight": 12,
         "uvlock": true,
         "y": 180
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_1",
+        "weight": 12,
         "uvlock": true,
         "y": 180
       },
@@ -771,11 +839,13 @@
     "facing=west,half=bottom,shape=straight": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_0",
+        "weight": 12,
         "uvlock": true,
         "y": 180
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_1",
+        "weight": 12,
         "uvlock": true,
         "y": 180
       },
@@ -793,12 +863,14 @@
     "facing=west,half=top,shape=inner_left": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_0",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 180
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_1",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 180
@@ -819,12 +891,14 @@
     "facing=west,half=top,shape=inner_right": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_0",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 270
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_inner_1",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 270
@@ -845,12 +919,14 @@
     "facing=west,half=top,shape=outer_left": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_0",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 180
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_1",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 180
@@ -871,12 +947,14 @@
     "facing=west,half=top,shape=outer_right": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_0",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 270
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_outer_1",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 270
@@ -897,12 +975,14 @@
     "facing=west,half=top,shape=straight": [
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_0",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 180
       },
       {
         "model": "the_oldest_house:block/night_collection/slate_stairs_1",
+        "weight": 12,
         "uvlock": true,
         "x": 180,
         "y": 180

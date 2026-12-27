@@ -2,52 +2,67 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/people_floor_boards_aa"
+        "model": "the_oldest_house:block/people_floor_boards_aa",
+        "weight": 20
       },
       {
-        "model": "the_oldest_house:block/people_floor_boards_ab"
+        "model": "the_oldest_house:block/people_floor_boards_ab",
+        "weight": 20
       },
       {
-        "model": "the_oldest_house:block/people_floor_boards_ac"
+        "model": "the_oldest_house:block/people_floor_boards_ac",
+        "weight": 20
       },
       {
-        "model": "the_oldest_house:block/people_floor_boards_ad"
+        "model": "the_oldest_house:block/people_floor_boards_ad",
+        "weight": 4
       },
       {
-        "model": "the_oldest_house:block/people_floor_boards_ba"
+        "model": "the_oldest_house:block/people_floor_boards_ba",
+        "weight": 20
       },
       {
-        "model": "the_oldest_house:block/people_floor_boards_bb"
+        "model": "the_oldest_house:block/people_floor_boards_bb",
+        "weight": 20
       },
       {
-        "model": "the_oldest_house:block/people_floor_boards_bc"
+        "model": "the_oldest_house:block/people_floor_boards_bc",
+        "weight": 20
       },
       {
-        "model": "the_oldest_house:block/people_floor_boards_bd"
+        "model": "the_oldest_house:block/people_floor_boards_bd",
+        "weight": 4
       },
       {
-        "model": "the_oldest_house:block/people_floor_boards_ca"
+        "model": "the_oldest_house:block/people_floor_boards_ca",
+        "weight": 5
       },
       {
-        "model": "the_oldest_house:block/people_floor_boards_cb"
+        "model": "the_oldest_house:block/people_floor_boards_cb",
+        "weight": 5
       },
       {
-        "model": "the_oldest_house:block/people_floor_boards_cc"
+        "model": "the_oldest_house:block/people_floor_boards_cc",
+        "weight": 5
       },
       {
         "model": "the_oldest_house:block/people_floor_boards_cd"
       },
       {
-        "model": "the_oldest_house:block/people_floor_boards_da"
+        "model": "the_oldest_house:block/people_floor_boards_da",
+        "weight": 20
       },
       {
-        "model": "the_oldest_house:block/people_floor_boards_db"
+        "model": "the_oldest_house:block/people_floor_boards_db",
+        "weight": 20
       },
       {
-        "model": "the_oldest_house:block/people_floor_boards_dc"
+        "model": "the_oldest_house:block/people_floor_boards_dc",
+        "weight": 20
       },
       {
-        "model": "the_oldest_house:block/people_floor_boards_dd"
+        "model": "the_oldest_house:block/people_floor_boards_dd",
+        "weight": 4
       }
     ]
   }

@@ -32,9 +32,9 @@ The house itself (hdi_*, HeDidItRegistry.MATERIAL_NAMES and its stairs, slab and
 own, its skirting and top course, a swirled plaster ceiling, the hall's varnished boards, the landing's and stairs' fitted carpet, the
 living room's patterned carpet, Bea's painted boards, the kitchen's quarry-tile vinyl, the bathroom's cushioned vinyl, the cellar's
 whitewashed brick, concrete floor and joisted ceiling and its painted steps; outside, the house's brick, its clay roof tiles and the
-red-tiled front steps. Each material has two to four faces drawn from one repeat, every one listed in its block state, so the game
-picks among them by position. The doors are four-panel doors painted white; the hall side of each (the side it faces) has a brass
-bolt high up.
+red-tiled front steps. Each material is drawn from one repeat in up to eight looks, the plain one laid most and the marked ones now
+and then (OFTEN), every one listed in its block state, so the game picks among them by position. The doors are four-panel doors
+painted white; the hall side of each (the side it faces) has a brass bolt high up.
 
 The new fittings: TOILET (lid down 0, up 1), BASIN (dry 0, the tap running 1), TOWEL_RAIL (the towel on it 0, on the floor 1),
 BANISTER (a run of spindles 0, the newel post 1), COATS (the hall's rail by the front door 0, the cupboard's under the stairs 1),
@@ -52,6 +52,7 @@ import random
 import flicker
 from PIL import Image
 import draw_cold_room_art as cold
+import tile_marks
 
 ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/the_oldest_house'
@@ -748,8 +749,10 @@ def paper_back():
 
 # ------------------------------------------------------------------------------------------------ textures: the house itself
 # The house's own shell (HeDidItRegistry.MATERIAL_NAMES, hdi_<name>): a family house on three floors, papered and painted room by
-# room. Every wall, floor and ceiling has several faces drawn from one repeat that runs on across them, so neighbors join; the game
-# picks one by position (each block state lists them all), so no wall reads as one tile over and over.
+# room. Every wall, floor and ceiling has one repeat that runs on across all its looks, so neighbors join; the game picks one by position.
+# 0.4.843: the looks had been laid as often one as another, and the marks on them (a crack, a nail, a pale square) could be counted in rows,
+# each at the same spot of its block. The look laid most is plain now; what marks there are lie on further looks that turn up here and there
+# (OFTEN), every one of another shape and at another place, and the ground under them is the same in all.
 def tint(im, box, k):
     # Lighten (k > 0) or darken a rectangle of a picture, keeping its grain.
     x0, y0, x1, y1 = box; px = im.load()
@@ -765,398 +768,364 @@ def paste_rows(im, src, y0, y1):
             im.putpixel((x, y), src.getpixel((x, y)))
 
 
-def hall_paper(v):
-    # The hall and landing paper: a small sprig repeat on cream, half-dropped so it runs on from tile to tile. Its faces: plain (0); a
-    # seam where two drops meet (1); paler where a picture hung, the nail hole left (2); a rub at hip height where hands go by (3).
-    ground = '#e4d8bc'
-    im = new(ground, 12201 + v, 2)
-    for ox, oy in ((4, 4), (12, 12)):
-        for dx, dy in ((0, 1), (0, 2), (0, 3)):
-            dot(im, ox + dx, oy + dy, '#8a9468')
-        for dx, dy in ((-1, 1), (-2, 1), (1, 2), (2, 2), (-1, 3)):
-            dot(im, ox + dx, oy + dy, '#a8b07e')
-        dot(im, ox, oy, '#b87458'); dot(im, ox + 1, oy, '#c88a6a')
+def motif(im, rows, at, colors):
+    # A part of a repeat, sign by sign; what runs out on one side comes in again on the other, where the next block goes on with it.
+    for j, row in enumerate(rows):
+        for i, sign in enumerate(row):
+            if sign in colors:
+                dot(im, (at[0] + i) % 16, (at[1] + j) % 16, colors[sign])
+
+
+# A nail hole, and a wall rubbed by hands and shoulders: uneven patches a shade darker. As tile_marks.drawn takes them.
+NAIL = ('n', '-'), {'n': -112, '-': -26}
+RUBS = (('    ---  ', ' ------- ', '---------', ' ------  ', '   ----- ', '      -  '), ('  --     ', ' -----   ', '-------- ', '  -------', '    ---- '))
+
+
+def nail(im, at):
+    return tile_marks.drawn(im, at, *NAIL)
+
+
+def rubbed(im, at, which, k):
+    return tile_marks.drawn(im, at, RUBS[which], {'-': k})
+
+
+SPRIG = ('..R..', '.rr..', '.rr.l', 'l.sl.', '.ls..', '..s..')
+
+
+def hall_paper(v, lower=True):
+    # The hall and landing paper: a small sprig repeat on cream, half-dropped so it runs on from block to block. Its looks: plain (0);
+    # rubbed at hip height where hands go by (1, 2); a nail hole left where a picture hung (3). 0.4.843: the sprig is a bud between
+    # its leaves; it had come out as a digit, and a seam and a paler square had stood in every fourth block. `lower`: with the lower of its two.
+    im = new('#e4d8bc', 12201, 2)
+    for at in ((2, 2), (10, 10))[:2 if lower else 1]:
+        motif(im, SPRIG, at, {'s': '#8e976c', 'l': '#abb282', 'r': '#bb7a5e', 'R': '#ca9072'})
     for x, y in ((12, 4), (4, 12)):
-        dot(im, x, y, '#cbbd9c'); dot(im, x + 1, y + 1, '#cbbd9c')
+        dot(im, x, y, '#d2c5a6'); dot(im, x + 1, y + 1, '#d2c5a6')
     if v == 1:
-        for y in range(16):
-            dot(im, 0, y, '#d4c8aa')
-            if y % 2:
-                dot(im, 1, y, '#eadfc6')
+        im = rubbed(im, (4, 7), 0, -5)
     if v == 2:
-        tint(im, (3, 2, 13, 11), 7); dot(im, 8, 2, '#4a3c30'); dot(im, 8, 3, '#8a7c66')
+        im = rubbed(im, (5, 3), 1, -5)
     if v == 3:
-        for x, y in ((6, 9), (7, 9), (8, 10), (9, 10), (7, 10), (10, 10)):
-            dot(im, x, y, '#d2c6a8')
+        im = nail(im, (10, 5))
     return im
 
 
 def rail(v):
-    # The hall's top course: the paper, a painted picture rail across it, the band above it painted cream; a picture hook on one.
-    im = hall_paper(v)
-    fill(im, 0, 0, 16, 5, '#ece2cc')
+    # The hall's top course: the paper, a painted picture rail across it, the band above it painted cream; a picture hook left on (1, 2).
+    im = hall_paper(0)
+    band = new('#ece2cc', 12210, 1); paste_rows(im, band, 0, 4)
     for x in range(16):
         dot(im, x, 4, '#e2d8c0'); dot(im, x, 5, '#f8f2e4'); dot(im, x, 6, '#e6dcc6'); dot(im, x, 7, '#b4a88e')
-    rnd = random.Random(12210 + v)
-    for _ in range(4):
-        dot(im, rnd.randrange(16), rnd.randrange(4), '#e6dcc4')
-    if v == 1:
-        dot(im, 9, 7, '#a8843a'); dot(im, 9, 8, '#8a6a2a'); dot(im, 10, 8, '#8a6a2a')
+    if v:
+        x = (0, 5, 12)[v]
+        dot(im, x, 6, '#d8b868'); dot(im, x, 7, '#a8843a'); dot(im, x, 8, '#8a6a2a'); dot(im, x + (1 if v == 1 else -1), 8, '#a8843a')
     return im
 
 
-def skirting(paper, v, scuffs):
+# What shoes and toys leave on a skirting board, by look: short smears, never two alike.
+SCUFFS = (None, ((3, 13), ('  --.', ' .-  ')), ((9, 13), ('.-   ', '  -. ')))
+
+
+def skirting(im, v):
     # A papered wall's bottom course: the room's paper, then the skirting board, gloss paint over a moulded top, a shadow where it
-    # meets the floor; scuffed by shoes and toys (scuffs).
-    im = paper(v)
+    # meets the floor. 0.4.843: the scuffs are faint smears in two looks of three; they had been black pairs, like dominoes laid along it.
     for x in range(16):
         dot(im, x, 10, shade(im.getpixel((x, 10)), -18)); dot(im, x, 11, '#fbf8f0'); dot(im, x, 12, '#e2ddd0')
     fill(im, 0, 13, 16, 16, '#efebe0')
     for x in range(16):
         dot(im, x, 15, '#b8b2a4')
-    rnd = random.Random(12220 + v * 7 + len(scuffs))
-    for _ in range(2 + v):
-        x = rnd.randrange(15); y = rnd.randrange(13, 15)
-        dot(im, x, y, scuffs[0]); dot(im, x + 1, y, scuffs[-1])
-    return im
+    return tile_marks.drawn(im, *SCUFFS[v], {'-': -30, '.': -15}) if v and SCUFFS[v] else im
+
+
+ROSES = (('.rL', 'rRr', 'gr.'), ('Lr.', 'rRr', '.rg'))
 
 
 def sitting_paper(v):
-    # The living room's paper: a soft sage with a cream trellis and a rose where its lines cross. Faces: plain (0); a seam (1); faded
-    # paler where the sun came in (2); a darker ghost where a mirror hung, its hook still in (3).
-    im = new('#9eac88', 12230 + v, 2)
+    # The living room's paper: a soft sage with a cream trellis and a rose in each of its diamonds. Its looks: plain (0); rubbed behind
+    # where the chairs stood (1, 2); a nail hole (3). 0.4.843: the roses have a leaf and lean by turns; they had been plus signs.
+    im = new('#9eac88', 12230, 2)
     for y in range(16):
         for x in range(16):
             if (x + y) % 8 == 0 or (x - y) % 8 == 0:
                 dot(im, x, y, '#bcc49e')
     for cx, cy in ((4, 0), (12, 0), (0, 4), (8, 4), (4, 8), (12, 8), (0, 12), (8, 12)):
-        dot(im, cx, cy, '#c88a78')
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            dot(im, (cx + dx) % 16, (cy + dy) % 16, '#b47868')
+        motif(im, ROSES[cy // 4 % 2], (cx - 1, cy - 1), {'r': '#b47868', 'R': '#c88a78', 'L': '#d29a86', 'g': '#84956c'})
     if v == 1:
-        for y in range(16):
-            dot(im, 15, y, '#8e9c7a')
+        im = rubbed(im, (2, 6), 0, -5)
     if v == 2:
-        tint(im, (0, 0, 16, 16), 6)
+        im = rubbed(im, (5, 3), 1, -5)
     if v == 3:
-        tint(im, (4, 3, 12, 13), -6); dot(im, 8, 3, '#4a3c30')
+        im = nail(im, (8, 7))
     return im
 
 
-def bedroom_paper(v):
-    # Bea's paper: pale sky blue with little yellow stars and white dots. Faces: stars (0); a moon in place of one star (1); a white
-    # cloud in place of it (2); stars, a corner of the paper lifting at its seam (3).
-    im = new('#c4d6ea', 12240 + v, 2)
-    for x, y in ((11, 4), (3, 12), (14, 14), (7, 8)):
+STAR = ('..Y..', 'yYYYy', '.yYy.', '.y.y.')
+
+
+def bedroom_paper():
+    # Bea's paper: pale sky blue with little yellow stars and white dots, and no mark on it: it was hung new for her. 0.4.843: the stars have
+    # five points; they had been plus signs, with a moon that read as a letter, a cloud or a lifted seam in every other block.
+    im = new('#c4d6ea', 12240, 2)
+    for x, y in ((12, 4), (4, 12), (8, 8), (0, 0)):
         dot(im, x, y, '#eef4fa')
-    stars = [(4, 4), (12, 12)]
-    if v in (1, 2):
-        stars = [(4, 4)]
-    for cx, cy in stars:
-        for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
-            dot(im, cx + dx, cy + dy, '#ecc848')
-        dot(im, cx, cy, '#fae68a')
-    if v == 1:
-        for x, y in ((12, 10), (11, 11), (11, 12), (11, 13), (12, 14), (13, 14)):
-            dot(im, x, y, '#f4eed0')
-    if v == 2:
-        for x, y in ((10, 12), (11, 11), (12, 11), (13, 12), (14, 12), (10, 13), (11, 13), (12, 13), (13, 13), (14, 13), (12, 12), (11, 12)):
-            dot(im, x, y, '#f6f8fc')
-    if v == 3:
-        for y in range(16):
-            dot(im, 15, y, '#b2c6de')
-        dot(im, 14, 0, '#dce6f2'); dot(im, 14, 1, '#d4e0ee')
+    for at in ((2, 3), (10, 11)):
+        motif(im, STAR, at, {'y': '#ecc848', 'Y': '#fae68a'})
     return im
+
+
+SCRIBBLES = (((6, 5), ('....r..r.', '.r.rr.rr.', '.rrr.rr.r', 'r.r..r..r')), ((6, 5), ('....r.r.r', '..rr.r.rr', '.r.rr.rr.', 'rr.r.rr..', 'r.r.r....')))
 
 
 def bedroom_skirting(v):
-    # The skirting in Bea's room, and on one face a crayon scribble just above it, where she could reach.
-    im = skirting(bedroom_paper, v, ('#8a8478', '#a8a296'))
-    if v == 2:
-        for x, y in ((4, 9), (4, 8), (5, 7), (6, 7), (7, 8), (6, 9), (5, 9), (8, 9), (9, 8), (9, 7), (10, 7), (11, 8)):
-            dot(im, x, y, '#d0302a')
+    # The skirting in Bea's room, and in two looks a crayon scribble just above it, where she could reach: red, back and forth (1), and
+    # green, a patch filled in (2).
+    im = skirting(bedroom_paper(), 0)
+    if v:
+        at, rows = SCRIBBLES[v - 1]; motif(im, rows, at, {'r': ('#cc4038', '#5a9a58')[v - 1]})
     return im
 
 
+ROSETTE = ('l.....l', '..bBb..', '.bBBBb.', '.BByBB.', '.bBBBb.', '..bBb..', 'l.....l')
+
+
 def kitchen_tile(v):
-    # The kitchen's glazed tiles, cream, two to a block each way, with the grout gone a little gray. Faces: plain (0); one patterned
-    # tile with a blue flower (1); a crack across one (2); a splash mark gone brown above the cooker side (3).
-    im = new('#ece4cc', 12250 + v, 1)
+    # The kitchen's glazed tiles, cream, two to a block each way, with the grout gone a little gray. Its looks: plain (0); one patterned
+    # tile with a blue flower (1, 3); a hairline crack across one (2).
+    im = new('#ece4cc', 12250, 1)
     for i in range(16):
         dot(im, i, 0, '#b8b09c'); dot(im, 0, i, '#b8b09c'); dot(im, i, 8, '#b8b09c'); dot(im, 8, i, '#b8b09c')
     for ox, oy in ((1, 1), (9, 1), (1, 9), (9, 9)):
         dot(im, ox + 1, oy + 1, '#fbf8ee'); dot(im, ox + 2, oy + 1, '#f6f2e4')
         for i in range(7):
-            dot(im, ox + i, oy + 6, '#ddd4bc'); dot(im, ox + 6, oy + i, '#ddd4bc')
-    if v == 1:
-        for x, y in ((12, 3), (12, 5), (11, 4), (13, 4)):
-            dot(im, x, y, '#3a5a9a')
-        dot(im, 12, 4, '#e8c040')
-        for x, y in ((10, 2), (14, 2), (10, 6), (14, 6)):
-            dot(im, x, y, '#6a8ac0')
+            dot(im, ox + i, oy + 6, '#e4dcc4'); dot(im, ox + 6, oy + i, '#e4dcc4')
+    if v in (1, 3):
+        motif(im, ROSETTE, (9, 1) if v == 1 else (1, 9), {'B': '#3a5a9a', 'b': '#6a8ac0', 'l': '#d0dce8', 'y': '#e8c040'})
     if v == 2:
-        for x, y in ((2, 10), (3, 11), (4, 11), (5, 12), (6, 13)):
-            dot(im, x, y, '#a49c88')
-    if v == 3:
-        for x, y in ((10, 11), (11, 12), (13, 10), (12, 14)):
-            dot(im, x, y, '#c4ae84')
+        im = tile_marks.drawn(im, (1, 10), ('.     ', '--    ', '  -   ', '  --. '), {'-': -36, '.': -18})
     return im
 
 
 def kitchen_paint(v):
-    # The kitchen's walls above the tiles: a warm yellow eggshell, roller-stippled. Faces: plain (0); a grease shadow (1); a nail hole
-    # where a calendar hung (2); a hairline crack (3).
-    im = new('#e2cf8a', 12260 + v, 3)
+    # The kitchen's walls above the tiles: a warm yellow eggshell, roller-stippled. Its looks: plain (0); steam and grease gone into it, a
+    # shade (1); a nail hole where a calendar hung (2); a hairline crack (3).
+    im = new('#e2cf8a', 12260, 3)
     if v == 1:
-        tint(im, (2, 6, 14, 16), -8)
+        im = rubbed(im, (3, 6), 0, -5)
     if v == 2:
-        dot(im, 7, 3, '#5a4a30'); tint(im, (3, 4, 12, 14), 5)
+        im = nail(im, (10, 4))
     if v == 3:
-        for x, y in ((3, 0), (4, 1), (4, 2), (5, 3), (6, 4), (6, 5)):
-            dot(im, x, y, '#c4b276')
+        im = tile_marks.drawn(im, (4, 2), ('.   ', '-   ', ' -  ', ' -- ', '  - ', '  -.'), {'-': -30, '.': -15})
     return im
 
 
 def kitchen_tile_top(v):
     # The top course of tiles: one row of them, a rounded edge tile along their top, the painted wall above.
-    im = kitchen_paint(v)
-    paste_rows(im, kitchen_tile(v if v != 1 else 0), 8, 16)
+    im = kitchen_paint(0)
+    paste_rows(im, kitchen_tile((0, 2, 3)[v]), 8, 16)
     for x in range(16):
         dot(im, x, 6, '#f8f2e0'); dot(im, x, 7, '#cfc6ae'); dot(im, x, 5, shade(im.getpixel((x, 5)), -14))
     return im
 
 
+DUCK = ('..yy..', '..yko.', 'y.yyy.', 'yYyyy.', '.ddd..')
+
+
 def bath_tile(v):
-    # The bathroom's small tiles, pale aqua, four to a row, white grout. Faces: plain (0); one deeper blue tile among them (1); a duck
-    # sticker stuck to one at bath height (2); the grout gone dark along the bottom where water stands (3).
-    im = new('#b4d4d0', 12270 + v, 2)
+    # The bathroom's small tiles, pale aqua, four to a row, white grout. Its looks: plain (0); one deeper blue tile among them (1, 3); a
+    # duck sticker stuck on at bath height (2).
+    im = new('#b4d4d0', 12270, 2)
     for i in range(16):
         for k in (0, 4, 8, 12):
             dot(im, i, k, '#e6eeea'); dot(im, k, i, '#e6eeea')
     for ox in (1, 5, 9, 13):
         for oy in (1, 5, 9, 13):
-            dot(im, ox, oy, '#d4ecea')
-    if v == 1:
-        fill(im, 9, 5, 12, 8, '#6a9cb4'); dot(im, 9, 5, '#8ab8cc')
+            dot(im, ox, oy, '#c8e2de')
+    if v in (1, 3):
+        x, y = (9, 5) if v == 1 else (5, 9)
+        fill(im, x, y, x + 3, y + 3, '#6a9cb4'); dot(im, x, y, '#8ab8cc')
     if v == 2:
-        for x, y in ((5, 6), (6, 6), (5, 7), (6, 7), (7, 7), (4, 8), (5, 8), (6, 8), (7, 8)):
-            dot(im, x, y, '#f0c830')
-        dot(im, 7, 6, '#e07a20'); dot(im, 5, 6, '#2a2a2a')
-    if v == 3:
-        for x in range(16):
-            dot(im, x, 12, '#9aaaa6')
-        for x in (4, 8, 12):
-            dot(im, x, 13, '#a8b8b4'); dot(im, x, 14, '#a8b8b4')
+        motif(im, DUCK, (5, 5), {'y': '#f0c830', 'Y': '#f8dc60', 'd': '#d2a420', 'o': '#e07a20', 'k': '#2a2a2a'})
     return im
 
 
 def bath_paint(v):
-    # The bathroom walls above the tiles: pale green-white gloss, a run in it (1), a speck of mildew in the corner (2), a nail hole (3).
-    im = new('#dde8e2', 12280 + v, 2)
+    # The bathroom walls above the tiles: pale green-white gloss; a run in it (1), a nail hole (2).
+    im = new('#dde8e2', 12280, 2)
     if v == 1:
-        for y in range(3, 11):
-            dot(im, 9, y, '#d0ddd6')
-        dot(im, 9, 11, '#c6d4cc')
+        im = tile_marks.drawn(im, (10, 4), ('. ', '- ', '- ', ' -', ' -', ' ='), {'.': -7, '-': -12, '=': -22})
     if v == 2:
-        for x, y in ((0, 0), (1, 0), (0, 1), (2, 0), (1, 1)):
-            dot(im, x, y, '#8a9a8e')
-    if v == 3:
-        dot(im, 6, 5, '#5a5a56')
+        im = nail(im, (6, 5))
     return im
 
 
 def bath_border(v):
     # The bathroom's border course: the small tiles below, a band of border tiles with a blue wave across them, the paint above.
-    im = bath_paint(v)
-    paste_rows(im, bath_tile(0 if v == 2 else v), 9, 16)
+    im = bath_paint(0)
+    paste_rows(im, bath_tile(0), 9, 16)
     fill(im, 0, 3, 16, 9, '#f2f4f0')
     for x in range(16):
-        dot(im, x, 3, '#d2dad6'); dot(im, x, 9, '#e6eeea')
-        dot(im, x, 6 - (1 if x % 4 in (1, 2) else 0) + (1 if x % 4 == 3 else 0), '#3a6a9a')
-        dot(im, x, 7 if x % 4 in (0, 3) else 6, '#5a8aba')
+        crest = (6, 5, 4, 4, 5, 6, 7, 7)[x % 8]
+        dot(im, x, 3, '#d2dad6'); dot(im, x, 9, '#e6eeea'); dot(im, x, crest, '#3a6a9a'); dot(im, x, crest + 1, '#7ba3c8')
     for x in (0, 8):
         for y in range(3, 9):
             dot(im, x, y, '#d2dad6')
     return im
 
 
+# Where the plasterer's hand went round, by look: the middles of his swirls, those at the corners the same in every one.
+SWIRLS = (((8, 8),), ((5, 10), (11, 4)), ((10, 9),))
+
+
 def ceiling(v):
-    # The ceilings: painted plaster finished in swirls, the way it was done when the house was done up. Four swirls to a block, each
-    # inside its quarter, so any face sits by any other. Faces: plain (0); swirls turned the other way (1); a hairline crack (2); gone a
-    # little yellow over where a lamp has hung for years (3).
-    im = new('#ece8de', 12290 + v, 2)
-    for n, (qx, qy) in enumerate(((4, 4), (12, 4), (4, 12), (12, 12))):
-        # A fan of two arcs, as the comb left it, open toward a different side in each quarter.
-        a0 = (n * 1.7 + (math.pi if v == 1 else 0))
-        for r, c in ((3, '#d8d2c6'), (1.6, '#e0dbd0')):
-            for i in range(9):
-                a = a0 + i * .4
-                x, y = qx + round(math.cos(a) * r), qy + round(math.sin(a) * r)
-                dot(im, x, y, c)
-                if r == 3:
-                    dot(im, x, y + 1, '#f6f4ee')
-    if v == 2:
-        for x, y in ((0, 9), (1, 9), (2, 10), (3, 10), (4, 11), (5, 11), (6, 11)):
-            dot(im, x, y, '#c4beb2')
-    if v == 3:
-        tint(im, (3, 3, 13, 13), -6)
-    return im
+    # The ceilings: painted plaster finished in swirls, the way it was done when the house was done up: short strokes of the comb, each a
+    # piece of a circle, laid round and round. 0.4.843: four fans had stood at the same places in every block like worn stamps, with a crack
+    # and a yellowed square; the strokes lie close now and each wholly in its block, so that it is laid in all four turns. A crack in one (3).
+    rnd = random.Random(12290 + v); im = new('#ece8de', 12290, 1); there = set()
+    around = ((0, 0), (16, 0), (0, 16), (16, 16)) + SWIRLS[v % 3]
+    for _ in range(400):
+        x, y = rnd.uniform(0, 16), rnd.uniform(0, 16)
+        cx, cy = min(around, key=lambda c: math.hypot(x - c[0], y - c[1])); r = math.hypot(x - cx, y - cy)
+        a, way, long, stroke = math.atan2(y - cy, x - cx), rnd.choice((1, -1)), rnd.randint(3, 6), []
+        for i in range(long * 3):
+            p = math.floor(cx + math.cos(a + way * i / (3 * max(r, 1))) * r), math.floor(cy + math.sin(a + way * i / (3 * max(r, 1))) * r)
+            if p not in stroke and len(stroke) < long:
+                stroke.append(p)
+        if r < 2 or not all(0 <= x < 16 and 0 <= y < 16 for x, y in stroke) or any((x + i, y + j) in there for x, y in stroke for i in (-1, 0, 1) for j in (-1, 0, 1)):
+            continue
+        there.update(stroke)
+        for x, y in stroke:
+            dot(im, x, y, shade(im.getpixel((x, y)), -6))
+            if y < 15 and (x, y + 1) not in stroke:
+                dot(im, x, y + 1, shade(im.getpixel((x, y + 1)), 4))
+    return tile_marks.drawn(im, (4, 5), (' --      ', '   -     ', '   -     ', '    --  -', '      -- '), {'-': -30}) if v == 3 else im
 
 
-def boards_along(v, base, joint_seed, across=False, paint=None):
-    # Floorboards four pixels wide, each its own shade, a butt joint somewhere along each with its nails; the faces differ in where
-    # the joints fall, so the floor never repeats. Across: the boards run the other way. Paint: painted boards, worn to the wood.
-    im = new(base, joint_seed, 2); rnd = random.Random(joint_seed + 1)
-    for b in range(4):
-        k = rnd.randint(-10, 8)
+# The boards of a floor, four to a block: how much each is lighter or darker than the rest, the same in every look, for a board runs on
+# from block to block. And by look which boards end in it, and where: a board is longer than a block, so most looks have no end.
+BOARD_TONES = (-5, 3, -2, 5)
+BOARD_ENDS = ({}, {}, {1: 6}, {3: 10}, {0: 12}, {2: 2, 0: 6})
+
+
+def boards_along(v, base, seed, across=False, ends=(-34, -38)):
+    # Floorboards four pixels wide, each its own shade, the grain in faint runs along them. Across: they run the other way. 0.4.843: every
+    # board of every block had had an end with two dark nails by it, which made ladder rungs of them; an end is in a further look with one.
+    # `ends`: how much darker the gap and its nail are.
+    im = new(base, seed, 1); rnd = random.Random(seed + 1 + v)
+    for b, k in enumerate(BOARD_TONES):
         for along in range(16):
-            for w in range(1, 4):
+            for w in range(4):
                 x, y = (b * 4 + w, along) if not across else (along, b * 4 + w)
-                c = im.getpixel((x, y)); dot(im, x, y, shade(c, k))
-        for along in range(16):
-            if rnd.random() < .35:
-                w = rnd.randint(1, 3); x, y = (b * 4 + w, along) if not across else (along, b * 4 + w)
-                dot(im, x, y, shade(base, k - 10))
-        for along in range(16):
-            x, y = (b * 4, along) if not across else (along, b * 4)
-            dot(im, x, y, shade(base, -44))
-        j = rnd.randrange(16)
-        for w in range(1, 4):
-            x, y = (b * 4 + w, j) if not across else (j, b * 4 + w)
-            dot(im, x, y, shade(base, -38))
-        for off in (-1, 1):
-            x, y = (b * 4 + 2, (j + off) % 16) if not across else ((j + off) % 16, b * 4 + 2)
-            dot(im, x, y, '#3a2c20' if not paint else shade(base, -22))
-    if paint:
-        for _ in range(10 + v * 2):
-            x, y = rnd.randrange(16), rnd.randrange(16)
-            if (x if not across else y) % 4:
-                dot(im, x, y, paint)
+                dot(im, x, y, shade(im.getpixel((x, y)), k) if w else shade(base, -44))
+    tile_marks.grain(im, rnd, 12, [n for n in range(16) if n % 4], (-9, 5), across=across)
+    for b, at in BOARD_ENDS[v].items():
+        tile_marks.end(im, (b * 4 + 1, b * 4 + 3), at, *ends, across)
     return im
 
 
 def hall_boards(v):
     # The hall's boards, honey-colored pine under old varnish, running the length of the hall.
-    im = boards_along(v, '#a8743e', 12300 + v * 11)
-    tint(im, (5, 0, 11, 16), 6)
-    return im
+    return boards_along(v, '#a8743e', 12300)
+
+
+# Where the paint has gone from the edge of a board, by look: which row, how far along and how long.
+BARE = {6: ((3, 3, 5), (2, 6, 1)), 7: ((9, 10, 3), (13, 2, 2))}
 
 
 def bedroom_boards(v):
-    # Bea's floor: boards painted a pale gray-cream, running across the room, the paint worn through to the wood here and there.
-    return boards_along(v, '#cfc6b0', 12350 + v * 11, across=True, paint='#a88458')
-
-
-def carpet(base, seed, flecks):
-    im = new(base, seed, 3); rnd = random.Random(seed + 1)
-    for _ in range(40):
-        dot(im, rnd.randrange(16), rnd.randrange(16), rnd.choice(flecks))
+    # Bea's floor: boards painted a pale gray-cream, running across the room, in two looks the paint worn through to the wood along an edge.
+    im = boards_along(v if v < 6 else 0, '#cfc6b0', 12350, across=True, ends=(-30, -24))
+    for y, x0, long in BARE.get(v, ()):
+        for x in range(x0, x0 + long):
+            dot(im, x, y, '#bda889')
     return im
 
 
 def landing_carpet(v):
-    # The landing's fitted carpet, a heathered moss green. Faces differ in their flecks; one is worn paler down the middle where the
-    # way to the bathroom goes (1), one has a pressed-in dent where furniture stood (3).
-    im = carpet('#6c7454', 12400 + v, ('#7c8462', '#5c6446', '#86805e', '#62683c'))
-    if v == 1:
-        tint(im, (4, 0, 12, 16), 7)
-    if v == 3:
-        for x, y in ((5, 6), (6, 6), (5, 7), (6, 7)):
-            dot(im, x, y, '#545a40')
+    # The landing's fitted carpet, a heathered moss green, laid in all four turns. 0.4.843: forty flecks thrown down at random clotted into
+    # blots that came back in every block, and a paler strip ran down one in four; the flecks are fewer, of closer tones and evenly strewn.
+    im = new('#6c7454', 12400, 2)
+    for i, (x, y) in enumerate(tile_marks.strewn(random.Random(12401 + v), 26, 2.2)):
+        dot(im, x, y, ('#767e5c', '#636b4c', '#7a785a', '#686e44')[i % 4])
     return im
 
 
 def stair_carpet():
-    # The stairs' carpet: the landing's carpet, worn on the nosing where every foot comes down.
-    im = carpet('#6c7454', 12410, ('#7c8462', '#5c6446', '#86805e', '#62683c'))
-    tint(im, (3, 0, 13, 16), 9)
-    return im
+    # The stairs' carpet: the landing's.
+    return landing_carpet(0)
 
 
 def stair_riser():
-    # The risers between the treads: the same carpet, the brass stair rod across its foot.
-    im = carpet('#646c4e', 12411, ('#747c5a', '#565e42'))
-    for x in range(16):
-        dot(im, x, 14, '#c8a048'); dot(im, x, 15, '#8a6a2a')
+    # The risers between the treads: the same carpet in the shade of the step above, the brass stair rod across the foot of each.
+    im = landing_carpet(1); tint(im, (0, 0, 16, 16), -8)
+    for y in (6, 14):
+        for x in range(16):
+            dot(im, x, y, '#c8a048'); dot(im, x, y + 1, '#8a6a2a')
     return im
 
 
 def sitting_carpet(v):
     # The living room's low-pile patterned carpet: a deep rust ground with a small gold lattice and a cream dot in each diamond, as
-    # carpets in such houses were. Faces: plain (0); worn paler where people walk in (1); a crayon dropped in the pile (2); a little
-    # red toy brick (3).
-    im = carpet('#8a3e2c', 12420 + v, ('#7e3628', '#964a36'))
+    # carpets in such houses were. Its looks: plain (0); a crayon dropped in the pile (1); a little red toy brick (2). 0.4.843: the lattice
+    # has its lines; only their crossings had been drawn, and what had come of it was rows of bright dots.
+    im = new('#8a3e2c', 12420, 2)
+    for i, (x, y) in enumerate(tile_marks.strewn(random.Random(12421), 18, 2.5)):
+        dot(im, x, y, ('#803928', '#934632')[i % 2])
     for y in range(16):
         for x in range(16):
-            if (x + y) % 8 == 4 and (x - y) % 8 in (0, 4) or (x + y) % 8 == 0 and (x - y) % 8 == 4:
-                dot(im, x, y, '#c8963a')
+            if (x + y) % 8 == 4 or (x - y) % 8 == 4:
+                dot(im, x, y, '#b07a38' if (x + y) % 8 == (x - y) % 8 else '#9b5834')
             elif (x + y) % 8 == 0 and (x - y) % 8 == 0:
-                dot(im, x, y, '#e2cc96')
-    for x in range(16):
-        for y in range(16):
-            if ((x + y) % 8 in (3, 5)) and (x - y) % 8 == 4:
-                dot(im, x, y, '#a8703a')
+                dot(im, x, y, '#b88c5a')
     if v == 1:
-        tint(im, (0, 3, 16, 13), 8)
+        motif(im, ('bwwbt', ' ssss'), (9, 10), {'b': '#2e44a0', 'w': '#5a74cc', 't': '#1e2c6c', 's': '#6a2c20'})
     if v == 2:
-        for x, y in ((9, 10), (10, 10), (11, 10), (12, 10)):
-            dot(im, x, y, '#2e44a0')
-        dot(im, 12, 10, '#e8d8b0')
-    if v == 3:
-        fill(im, 5, 5, 8, 7, '#c8302c'); dot(im, 5, 5, '#e85a50'); dot(im, 7, 6, '#8a1e1a')
+        motif(im, ('RrRr', 'rrrr', 'dddd'), (4, 4), {'R': '#ee6a5e', 'r': '#d03a34', 'd': '#7a1a16'})
     return im
 
 
 def kitchen_lino(v):
-    # The kitchen floor: sheet vinyl printed as quarry tiles, terracotta in two shades, gray lines for grout. Faces: plain (0); a scuff
-    # where a chair is dragged (1); a burn mark (2); worn through to its backing in a speck (3).
-    im = new('#a65c3c', 12430 + v, 2)
+    # The kitchen floor: sheet vinyl printed as quarry tiles, terracotta in two shades, gray lines for grout. Its looks: plain (0); a scuff
+    # where a chair is dragged (1, 3); a small scorch (2). 0.4.843: the two shades had shifted from look to look, and the pattern with them.
+    im = new('#a65c3c', 12430, 2)
     for ty in (0, 8):
         for tx in (0, 8):
-            k = (6 if (tx + ty) % 16 else -4) + random.Random(12435 + v * 4 + tx + ty).randint(-3, 3)
-            tint(im, (tx, ty, tx + 8, ty + 8), k)
+            tint(im, (tx, ty, tx + 8, ty + 8), 6 if (tx + ty) % 16 else -4)
     for i in range(16):
         dot(im, i, 0, '#8a7c6c'); dot(im, 0, i, '#8a7c6c'); dot(im, i, 8, '#8a7c6c'); dot(im, 8, i, '#8a7c6c')
     if v == 1:
-        for x in range(3, 13):
-            dot(im, x, 11 + (x % 3 == 0), '#c08262')
+        im = tile_marks.drawn(im, (2, 10), ('      -- ', '   ---   ', ' --      ', '-        '), {'-': 11})
     if v == 2:
-        for x, y in ((11, 4), (12, 4), (11, 5), (12, 3)):
-            dot(im, x, y, '#4a2a1c')
+        im = tile_marks.drawn(im, (10, 3), (' .. ', '.=-.', ' -= ', '  . '), {'.': -13, '-': -30, '=': -52})
     if v == 3:
-        dot(im, 5, 12, '#d8c8a8'); dot(im, 6, 12, '#c8b898')
+        im = tile_marks.drawn(im, (9, 9), ('-     ', '--    ', ' --   ', '   -- ', '     -'), {'-': 11})
     return im
 
 
 def bathroom_vinyl(v):
-    # The bathroom floor: cushioned vinyl, cream with a small blue diamond in a white square, quite unlike the kitchen's. Faces: plain
-    # (0); a lifted seam (1); a ring where a damp bottle stood (2); a talc dusting (3).
-    im = new('#e2dac4', 12440 + v, 2)
+    # The bathroom floor: cushioned vinyl, small blue and cream checks in a white grid, quite unlike the kitchen's. Its looks: plain (0); a
+    # few of the checks worn paler (1). 0.4.843: its blue marks had been drawn as plus signs, and a seam, a ring and a pale square lay on every other block.
+    im = new('#e2dac4', 12440, 1)
     for y in range(16):
         for x in range(16):
             if x % 4 == 0 or y % 4 == 0:
                 dot(im, x, y, '#f2eee2')
-    for cx in (2, 6, 10, 14):
-        for cy in (2, 6, 10, 14):
-            dot(im, cx, cy, '#5a7aa8')
-            if (cx + cy) % 8 == 4:
-                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                    dot(im, cx + dx, cy + dy, '#8aa4c8')
+            elif (x // 4 + y // 4) % 2:
+                dot(im, x, y, '#9bb0cc' if x % 4 == y % 4 == 2 else '#a9bbd2')
     if v == 1:
-        for y in range(16):
-            dot(im, 12, y, '#c8c0aa')
-    if v == 2:
-        for x, y in ((6, 9), (7, 9), (8, 10), (8, 11), (7, 12), (6, 12), (5, 11), (5, 10)):
-            dot(im, x, y, '#cec6ae')
-    if v == 3:
-        tint(im, (2, 2, 9, 8), 8)
+        tint(im, (9, 5, 12, 8), 9); tint(im, (5, 9, 8, 12), 12); tint(im, (9, 9, 12, 12), -5)
     return im
+
+
+# The bricks whose whitewash has come off, by look: laid over the wall, = is the bare brick, - where the wash is only a film.
+FLAKES = (None, ((2, 4), ('   -==- ', ' -=====-', '  -==-  ')), ((9, 1), (' -= ', '-==-')), ((6, 8), ('-==--  ', '=====-=', ' --===-')),
+          ((2, 12), ('  ---- ', ' ------', '   --- ')), ((9, 4), ('   -- ', ' -===-', '  -==-')))
 
 
 def cellar_brick(v):
     # The cellar's walls: brick under whitewash, the wash flaking off to the red underneath in places, the mortar courses showing.
-    # Faces differ in where it has flaked; one has a damp tide line low down (3).
-    im = new('#d8d4c6', 12450 + v, 3)
+    # The looks differ in where it has flaked. 0.4.843: the bare spots had been one small red square over and over, and a dashed line of damp
+    # had run through one look in four.
+    im = new('#d8d4c6', 12450, 2)
     for y in (3, 7, 11, 15):
         for x in range(16):
             dot(im, x, y, '#bab4a4')
@@ -1164,56 +1133,42 @@ def cellar_brick(v):
         for x in ((5, 13) if row % 2 == 0 else (1, 9)):
             for y in range(y0, y0 + 3):
                 dot(im, x, y, '#bab4a4')
-    rnd = random.Random(12455 + v)
-    for _ in range(2 + v % 2):
-        x, y = rnd.randrange(14), rnd.randrange(14)
-        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1), (2, 1)):
-            if im.getpixel(((x + dx) % 16, (y + dy) % 16))[0] > 200:
-                dot(im, (x + dx) % 16, (y + dy) % 16, '#9a5a44')
-    if v == 3:
-        for x in range(16):
-            dot(im, x, 12 + (x % 5 == 0), '#b0a890')
-        tint(im, (0, 13, 16, 16), -10)
+    if v:
+        at, rows = FLAKES[v]; motif(im, rows, at, {'=': '#9a5a44', '-': '#c2a596'})
     return im
+
+
+# What has happened to a floor of poured concrete, by look: a crack that wanders, one shorter, oil gone into it, whitewash dripped on it.
+CONCRETE_MARKS = (None, ((3, 5), ('  --      ', '-=  =-    ', '      ==  ', '        - ')), ((9, 3), ('-    ', '=    ', ' =   ', ' =-  ', '   = ', '   - ')),
+                  ((4, 5), ('   ..   ', ' .oo.o. ', '.ooooo. ', ' .ooo.. ', '   .    ')), ((5, 4), (' v    ', '    w ', '  vw  ', '  w   ', '      ', '     v')))
 
 
 def cellar_floor(v):
-    # The cellar floor: bare concrete, pitted, a crack across one face (1), an old oil stain (2), paint dripped on another (3).
-    im = new('#8c8880', 12460 + v, 4); rnd = random.Random(12465 + v)
-    for _ in range(12):
-        dot(im, rnd.randrange(16), rnd.randrange(16), '#747068')
-    if v == 1:
-        for x, y in ((0, 4), (1, 5), (2, 5), (3, 6), (4, 6), (5, 7), (6, 9), (7, 9), (8, 10)):
-            dot(im, x, y, '#5e5a54')
-    if v == 2:
-        for x, y in ((9, 9), (10, 9), (11, 9), (9, 10), (10, 10), (11, 10), (12, 10), (10, 11), (11, 11), (10, 8)):
-            dot(im, x, y, '#5c5850')
-    if v == 3:
-        for x, y in ((4, 11), (5, 11), (12, 3)):
-            dot(im, x, y, '#e6dcb8')
-    return im
+    # The cellar floor: bare concrete, laid in all four turns; a crack in one look (1) and a shorter one (2), an old oil stain (3), whitewash
+    # dripped on another (4).
+    im = new('#8c8880', 12460, 3)
+    return tile_marks.drawn(im, *CONCRETE_MARKS[v], {'-': -14, '=': -30, '.': -8, 'o': -20, 'v': 20, 'w': 38}) if v else im
 
 
 def cellar_joists(v):
-    # The cellar's ceiling: the underside of the hall's floorboards with a joist across them, rough sawn. A cobweb in one corner (1), a
-    # cable clipped along the joist (2), plain (0, 3).
-    im = new('#7a6448', 12470 + v, 3)
-    for y in (0, 4, 8, 12):
+    # The cellar's ceiling: the underside of the hall's floorboards with a joist across them, rough sawn. Two looks of other grain (0, 1), a
+    # knot in a board (2), a nail come through beside the joist (3).
+    im = new('#7a6448', 12470, 2); rnd = random.Random(12471 + v)
+    for b, k in enumerate((-3, 4, 0, -5)):
+        tint(im, (0, b * 4 + 1, 16, b * 4 + 4), k)
         for x in range(16):
-            dot(im, x, y, '#5a4832')
-    fill(im, 6, 0, 10, 16, '#6a5238')
+            dot(im, x, b * 4, '#5a4832')
+    tile_marks.grain(im, rnd, 10, [n for n in range(16) if n % 4], (-9, 6), across=True)
+    if v == 2:
+        im = tile_marks.drawn(im, (11, 9), ('.-- ', '-==-', ' --.'), {'.': -8, '-': -14, '=': -30})
+    if v == 3:
+        im = tile_marks.drawn(im, (3, 6), ('n', '-'), {'n': 34, '-': -26})
+    joist = new('#6a5238', 12475, 2)
+    tile_marks.grain(joist, rnd, 3, (7, 8), (-9, 6), long=(4, 8))
     for y in range(16):
         dot(im, 6, y, '#4a3a26'); dot(im, 9, y, '#4a3a26')
-        if y % 5 == 2:
-            dot(im, 7, y, '#5e4830')
-    if v == 1:
-        for x, y in ((0, 0), (1, 1), (2, 2), (3, 3), (0, 2), (2, 0), (1, 3), (3, 1), (0, 4), (4, 0)):
-            dot(im, x, y, '#c4c0b8')
-    if v == 2:
-        for y in range(16):
-            dot(im, 8, y, '#e4e0d8')
-        for y in (3, 11):
-            dot(im, 8, y, '#a8acb0')
+        for x in (7, 8):
+            im.putpixel((x, y), joist.getpixel((x, y)))
     return im
 
 
@@ -1227,63 +1182,74 @@ def cellar_step():
     return im
 
 
+# How much each brick is darker or lighter than the rest, course by course, the same in every look: one of the second and fourth course runs
+# on into the next block. By course: the brick from the left edge, the next, and the piece of the first again at the right edge.
+BRICKS = ((-6, 4), (0, -9, 0), (7, -3), (-4, 5, -4))
+
+
 def house_brick(v):
-    # Outside: the house's brick, a warm orange-red laid in stretcher bond, the mortar pale. Each brick its own shade; one face has a
-    # dark burnt brick (1), one an air brick with its holes (2).
-    im = new('#a8583a', 12490 + v, 3); rnd = random.Random(12495 + v)
+    # Outside: the house's brick, a warm orange-red laid in stretcher bond, the mortar pale. Each brick its own shade; one burnt darker in two
+    # looks (1, 2), an air brick with its holes in one (3).
+    im = new('#a8583a', 12490, 2)
     for row, y0 in enumerate((0, 4, 8, 12)):
         joints = (7, 15) if row % 2 == 0 else (3, 11)
         start = 0
-        for j in joints + (16,):
-            k = rnd.randint(-12, 10)
-            tint(im, (start, y0, min(j, 16), y0 + 3), k); start = j + 1
+        for n, j in enumerate(joints + (16,)):
+            if start < 16:
+                tint(im, (start, y0, j, y0 + 3), BRICKS[row][n])
+            start = j + 1
         for x in joints:
             for y in range(y0, y0 + 3):
                 dot(im, x, y, '#c8bca6')
         for x in range(16):
             dot(im, x, y0 + 3, '#c8bca6')
-    if v == 1:
-        fill(im, 8, 4, 15, 7, '#5a2a1e')
-    if v == 2:
-        fill(im, 4, 8, 11, 11, '#9a8a7a')
-        for x in (5, 7, 9):
-            dot(im, x, 9, '#2a2420')
+    if v in (1, 2):
+        x0, x1, y0 = ((4, 11, 4), (0, 7, 8))[v - 1]; fill(im, x0, y0, x1, y0 + 3, '#84432f')
+    if v == 3:
+        fill(im, 8, 8, 15, 11, '#b0694a')
+        for x in (9, 11, 13):
+            dot(im, x, 9, '#4a2a20'); dot(im, x, 8, '#8a4c36')
     return im
 
 
+# The shade of each roof tile, four to a course; in the second and fourth course the last runs on into the next block.
+ROOF = ((-5, 3, -1, 6), (4, -6, 2, -2), (0, 5, -7, 2), (-3, 6, -1, 3))
+
+
 def roof_tiles(v):
-    # The roof: plain clay tiles, dark red-brown, laid in courses each half a tile over from the last, a spot of lichen on one (1),
+    # The roof: plain clay tiles, dark red-brown, laid in courses each half a tile over from the last, a little lichen on two looks (1, 3),
     # one tile slipped a little (2).
-    im = new('#6e3a2a', 12500 + v, 3); rnd = random.Random(12505 + v)
+    im = new('#6e3a2a', 12500, 2)
     for row, y0 in enumerate((0, 4, 8, 12)):
         off = 0 if row % 2 == 0 else 2
-        for tx in range(4):
-            tint(im, (off + tx * 4, y0, off + tx * 4 + 4, y0 + 4), rnd.randint(-8, 8))
-            tint(im, ((off + tx * 4 - 16), y0, (off + tx * 4 - 12), y0 + 4), 0)
+        for tx, k in enumerate(ROOF[row]):
+            tint(im, (off + tx * 4, y0, off + tx * 4 + 4, y0 + 4), k)
+            tint(im, (off + tx * 4 - 16, y0, off + tx * 4 - 12, y0 + 4), k)
         for x in range(16):
             dot(im, x, y0 + 3, '#3a1e16'); dot(im, x, y0, shade(im.getpixel((x, y0)), 10))
         for tx in range(4):
             for y in range(y0, y0 + 3):
                 dot(im, (off + tx * 4) % 16, y, '#4a2618')
     if v == 1:
-        for x, y in ((10, 5), (11, 5), (10, 6), (12, 6)):
-            dot(im, x, y, '#a8a870')
+        motif(im, ('  .g ', ' gGg.', '.gg. ', '     ', '  g. '), (9, 4), {'g': '#84805a', 'G': '#949266', '.': '#7a5a42'})
+    if v == 3:
+        motif(im, ('gG  ', '.gg.', '  . '), (3, 12), {'g': '#84805a', 'G': '#949266', '.': '#7a5a42'})
     if v == 2:
-        for x in range(4, 8):
-            dot(im, x, 11, '#2a140e'); dot(im, x, 12, '#7e4634')
+        for x in range(5, 8):
+            dot(im, x, 8, '#4a2618'); dot(im, x, 11, '#6a3626'); dot(im, x, 12, '#3a1e16')
     return im
 
 
 def front_step(v):
-    # The front steps: red quarry tiles, polished by years of feet, paler in the middle where everyone treads (0, 1).
-    im = new('#963c2c', 12510 + v, 3)
+    # The front steps: red quarry tiles, four to a block, polished by years of feet; a little paler where everyone treads (1).
+    im = new('#9c4232', 12510, 2)
+    for tx, ty, k in ((0, 0, -3), (8, 0, 4), (0, 8, 5), (8, 8, -2)):
+        tint(im, (tx, ty, tx + 8, ty + 8), k)
     for i in range(16):
-        dot(im, i, 0, '#6a2a20'); dot(im, 0, i, '#6a2a20')
-        if v:
-            dot(im, i, 8, '#6a2a20')
-    tint(im, (4, 2, 12, 14), 12)
-    for x, y in ((6, 5), (9, 10)):
-        dot(im, x, y, '#c87866')
+        for k in (0, 8):
+            dot(im, i, k, '#6a2a20'); dot(im, k, i, '#6a2a20')
+    if v:
+        im = tile_marks.drawn(im, (3, 3), ('   ---   ', ' -------  ', '--------- ', ' -------- ', '  -- ---- ', '     --   '), {'-': 5})
     return im
 
 
@@ -1575,9 +1541,9 @@ def metal():
 
 
 MATERIAL_VARIANTS = {
-    'hall_paper': hall_paper, 'hall_rail': rail, 'hall_skirting': lambda v: skirting(hall_paper, v, ('#4a4440', '#8a847a')),
-    'sitting_paper': sitting_paper, 'sitting_skirting': lambda v: skirting(sitting_paper, v, ('#5a5248', '#a49c8e')),
-    'bedroom_paper': bedroom_paper, 'bedroom_skirting': bedroom_skirting,
+    'hall_paper': hall_paper, 'hall_rail': rail, 'hall_skirting': lambda v: skirting(hall_paper(0, lower=False), v),
+    'sitting_paper': sitting_paper, 'sitting_skirting': lambda v: skirting(sitting_paper(0), v),
+    'bedroom_paper': lambda v: bedroom_paper(), 'bedroom_skirting': bedroom_skirting,
     'kitchen_tile': kitchen_tile, 'kitchen_tile_top': kitchen_tile_top, 'kitchen_paint': kitchen_paint,
     'bath_tile': bath_tile, 'bath_border': bath_border, 'bath_paint': bath_paint,
     'ceiling': ceiling, 'hall_boards': hall_boards, 'landing_carpet': landing_carpet, 'sitting_carpet': sitting_carpet,
@@ -1585,9 +1551,26 @@ MATERIAL_VARIANTS = {
     'cellar_brick': cellar_brick, 'cellar_floor': cellar_floor, 'cellar_joists': cellar_joists,
     'house_brick': house_brick, 'roof_tiles': roof_tiles, 'front_step': front_step,
 }
-# How many faces each material has (four, but for the top courses, which are one row in a wall, and the front step).
-VARIANTS = {name: 3 if name in ('hall_rail', 'hall_skirting', 'sitting_skirting', 'bedroom_skirting', 'kitchen_tile_top', 'bath_border') else
-            2 if name == 'front_step' else 4 for name in MATERIAL_VARIANTS}
+# How often each look of a material is laid beside the others: the plain ones first and most.
+OFTEN = {
+    'hall_paper': (20, 2, 2, 1), 'hall_rail': (16, 1, 1), 'hall_skirting': (8, 1, 1),
+    'sitting_paper': (20, 2, 2, 1), 'sitting_skirting': (8, 1, 1), 'bedroom_paper': (1,), 'bedroom_skirting': (16, 1, 1),
+    'kitchen_tile': (18, 1, 1, 1), 'kitchen_tile_top': (16, 1, 1), 'kitchen_paint': (16, 2, 1, 1),
+    'bath_tile': (20, 2, 1, 2), 'bath_border': (1,), 'bath_paint': (18, 1, 1),
+    'ceiling': (12, 12, 12, 1), 'hall_boards': (6, 6, 1, 1, 1, 1), 'landing_carpet': (1, 1), 'sitting_carpet': (40, 1, 1),
+    'bedroom_boards': (6, 6, 1, 1, 1, 1, 1, 1), 'kitchen_lino': (20, 2, 1, 2), 'bathroom_vinyl': (6, 1),
+    'cellar_brick': (16, 1, 1, 1, 1, 1), 'cellar_floor': (24, 1, 1, 1, 1), 'cellar_joists': (8, 8, 1, 1),
+    'house_brick': (30, 3, 3, 1), 'roof_tiles': (24, 1, 1, 1), 'front_step': (4, 1),
+}
+VARIANTS = {name: len(often) for name, often in OFTEN.items()}
+# What is mere grain, without a joint, a board or a pattern, is laid in all four turns.
+TURNED = ('ceiling', 'landing_carpet', 'cellar_floor')
+
+
+def laid(name):
+    # The looks of a material as its block state lists them.
+    return [{'model': NS + f'block/hdi_{name}_{v}', **({'y': y} if y else {}), 'weight': often}
+            for v, often in enumerate(OFTEN[name]) for y in ((0, 90, 180, 270) if name in TURNED else (0,))]
 
 
 def house_textures():
@@ -2159,29 +2142,27 @@ def stairs_state(name):
 
 # The stairs and slab (HeDidItRegistry): their top, side and underside faces.
 STAIRS = {'hdi_stairs': ('stair_carpet', 'stair_riser', 'hall_boards_0'), 'hdi_cellar_steps': ('cellar_step', 'cellar_step', 'cellar_floor_0'),
-          'hdi_roof_stairs': ('roof_tiles_0', 'roof_tiles_1', 'roof_tiles_2'), 'hdi_front_steps': ('front_step_0', 'front_step_1', 'front_step_1')}
+          'hdi_roof_stairs': ('roof_tiles_0',) * 3, 'hdi_front_steps': ('front_step_0',) * 3}
 SLABS = {'hdi_roof_slab': 'roof_tiles'}
 
 
 def house_files():
     out = {}
     for name in MATERIAL_VARIANTS:
-        faces = []
         for v in range(VARIANTS[name]):
             out[f'models/block/hdi_{name}_{v}.json'] = {'parent': 'minecraft:block/cube_all', 'textures': {'all': P + f'{name}_{v}'}}
-            faces.append({'model': NS + f'block/hdi_{name}_{v}'})
-        out[f'blockstates/hdi_{name}.json'] = {'variants': {'': faces}}
+        out[f'blockstates/hdi_{name}.json'] = {'variants': {'': laid(name)}}
     for name, (top, side, bottom) in STAIRS.items():
         t = {'top': P + top, 'side': P + side, 'bottom': P + bottom}
         for suffix, parent in (('', 'stairs'), ('_inner', 'inner_stairs'), ('_outer', 'outer_stairs')):
             out[f'models/block/{name}{suffix}.json'] = {'parent': 'minecraft:block/' + parent, 'textures': t}
         out[f'blockstates/{name}.json'] = stairs_state(name)
     for name, mat in SLABS.items():
-        t = {'top': P + f'{mat}_0', 'side': P + f'{mat}_1', 'bottom': P + f'{mat}_2'}
+        t = {side: P + f'{mat}_0' for side in ('top', 'side', 'bottom')}
         out[f'models/block/{name}.json'] = {'parent': 'minecraft:block/slab', 'textures': t}
         out[f'models/block/{name}_top.json'] = {'parent': 'minecraft:block/slab_top', 'textures': t}
         out[f'blockstates/{name}.json'] = {'variants': {'type=bottom': {'model': NS + f'block/{name}'}, 'type=top': {'model': NS + f'block/{name}_top'},
-                                                       'type=double': [{'model': NS + f'block/hdi_{mat}_{v}'} for v in range(VARIANTS[mat])]}}
+                                                       'type=double': laid(mat)}}
     for name in DOOR_FACES:
         out[f'models/block/hdi_door_{name}.json'] = door_model(name)
     out['blockstates/hdi_door.json'] = door_state()

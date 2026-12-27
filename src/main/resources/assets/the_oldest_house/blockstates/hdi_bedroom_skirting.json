@@ -2,13 +2,16 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/hdi_bedroom_skirting_0"
+        "model": "the_oldest_house:block/hdi_bedroom_skirting_0",
+        "weight": 16
       },
       {
-        "model": "the_oldest_house:block/hdi_bedroom_skirting_1"
+        "model": "the_oldest_house:block/hdi_bedroom_skirting_1",
+        "weight": 1
       },
       {
-        "model": "the_oldest_house:block/hdi_bedroom_skirting_2"
+        "model": "the_oldest_house:block/hdi_bedroom_skirting_2",
+        "weight": 1
       }
     ]
   }

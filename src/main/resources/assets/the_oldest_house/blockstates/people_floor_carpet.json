@@ -2,16 +2,76 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/people_floor_carpet_aa"
+        "model": "the_oldest_house:block/people_floor_carpet_aa",
+        "weight": 5
       },
       {
-        "model": "the_oldest_house:block/people_floor_carpet_ab"
+        "model": "the_oldest_house:block/people_floor_carpet_aa",
+        "weight": 5,
+        "y": 90
       },
       {
-        "model": "the_oldest_house:block/people_floor_carpet_ac"
+        "model": "the_oldest_house:block/people_floor_carpet_aa",
+        "weight": 5,
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_carpet_aa",
+        "weight": 5,
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_carpet_ab",
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_carpet_ab",
+        "weight": 5,
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_carpet_ab",
+        "weight": 5,
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_carpet_ab",
+        "weight": 5,
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_carpet_ac",
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_carpet_ac",
+        "weight": 5,
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_carpet_ac",
+        "weight": 5,
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_carpet_ac",
+        "weight": 5,
+        "y": 270
       },
       {
         "model": "the_oldest_house:block/people_floor_carpet_ad"
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_carpet_ad",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_carpet_ad",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_carpet_ad",
+        "y": 270
       }
     ]
   }

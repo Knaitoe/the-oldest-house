@@ -3,7 +3,7 @@
     "": [
       {
         "model": "the_oldest_house:block/platform_car_stripe_0",
-        "weight": 3
+        "weight": 9
       },
       {
         "model": "the_oldest_house:block/platform_car_stripe_1",

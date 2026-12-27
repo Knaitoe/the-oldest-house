@@ -2,16 +2,99 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/hdi_cellar_floor_0"
+        "model": "the_oldest_house:block/hdi_cellar_floor_0",
+        "weight": 24
       },
       {
-        "model": "the_oldest_house:block/hdi_cellar_floor_1"
+        "model": "the_oldest_house:block/hdi_cellar_floor_0",
+        "y": 90,
+        "weight": 24
       },
       {
-        "model": "the_oldest_house:block/hdi_cellar_floor_2"
+        "model": "the_oldest_house:block/hdi_cellar_floor_0",
+        "y": 180,
+        "weight": 24
       },
       {
-        "model": "the_oldest_house:block/hdi_cellar_floor_3"
+        "model": "the_oldest_house:block/hdi_cellar_floor_0",
+        "y": 270,
+        "weight": 24
+      },
+      {
+        "model": "the_oldest_house:block/hdi_cellar_floor_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hdi_cellar_floor_1",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hdi_cellar_floor_1",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hdi_cellar_floor_1",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hdi_cellar_floor_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hdi_cellar_floor_2",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hdi_cellar_floor_2",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hdi_cellar_floor_2",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hdi_cellar_floor_3",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hdi_cellar_floor_3",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hdi_cellar_floor_3",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hdi_cellar_floor_3",
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hdi_cellar_floor_4",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hdi_cellar_floor_4",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hdi_cellar_floor_4",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/hdi_cellar_floor_4",
+        "y": 270,
+        "weight": 1
       }
     ]
   }

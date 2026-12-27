@@ -2,13 +2,16 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/night_collection/pebbledash_0"
+        "model": "the_oldest_house:block/night_collection/pebbledash_0",
+        "weight": 8
       },
       {
-        "model": "the_oldest_house:block/night_collection/pebbledash_1"
+        "model": "the_oldest_house:block/night_collection/pebbledash_1",
+        "weight": 8
       },
       {
-        "model": "the_oldest_house:block/night_collection/pebbledash_2"
+        "model": "the_oldest_house:block/night_collection/pebbledash_2",
+        "weight": 8
       },
       {
         "model": "the_oldest_house:block/night_collection/pebbledash_3"

@@ -2,13 +2,18 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/repair_visit/mat_landing_floor_a"
+        "model": "the_oldest_house:block/repair_visit/mat_landing_floor_a",
+        "weight": 20
       },
       {
-        "model": "the_oldest_house:block/repair_visit/mat_landing_floor_b"
+        "model": "the_oldest_house:block/repair_visit/mat_landing_floor_b",
+        "weight": 3
       },
       {
         "model": "the_oldest_house:block/repair_visit/mat_landing_floor_c"
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_landing_floor_d"
       }
     ]
   }

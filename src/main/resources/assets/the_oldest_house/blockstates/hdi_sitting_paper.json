@@ -2,16 +2,20 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/hdi_sitting_paper_0"
+        "model": "the_oldest_house:block/hdi_sitting_paper_0",
+        "weight": 20
       },
       {
-        "model": "the_oldest_house:block/hdi_sitting_paper_1"
+        "model": "the_oldest_house:block/hdi_sitting_paper_1",
+        "weight": 2
       },
       {
-        "model": "the_oldest_house:block/hdi_sitting_paper_2"
+        "model": "the_oldest_house:block/hdi_sitting_paper_2",
+        "weight": 2
       },
       {
-        "model": "the_oldest_house:block/hdi_sitting_paper_3"
+        "model": "the_oldest_house:block/hdi_sitting_paper_3",
+        "weight": 1
       }
     ]
   }

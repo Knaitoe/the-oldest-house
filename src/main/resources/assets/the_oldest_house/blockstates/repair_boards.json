@@ -3,7 +3,7 @@
     "": [
       {
         "model": "the_oldest_house:block/repair_visit/mat_boards_a",
-        "weight": 3
+        "weight": 9
       },
       {
         "model": "the_oldest_house:block/repair_visit/mat_boards_b",
@@ -11,7 +11,15 @@
       },
       {
         "model": "the_oldest_house:block/repair_visit/mat_boards_c",
-        "weight": 2
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_boards_d",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_boards_e",
+        "weight": 3
       }
     ]
   }

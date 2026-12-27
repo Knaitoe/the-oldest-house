@@ -29,6 +29,7 @@ import flicker
 import looks
 import math
 import random
+import tile_marks
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -107,38 +108,30 @@ def boards(base='#b88a54', seed=2530):
 
 
 def carpet():
+    # 0.4.843: the flecks lie evenly apart and the picture is laid in all four turns; thrown down by chance they had made the same dashes in every block.
     base = '#8a8478'
-    im = new(base=base, seed=2532, spread=5); rnd = random.Random(2533)
-    for _ in range(30):
-        dot(im, rnd.randrange(16), rnd.randrange(16), shade(base, rnd.choice([-12, 9]))[:3])
+    im = new(base=base, seed=2532, spread=5)
+    for n, (x, y) in enumerate(tile_marks.strewn(random.Random(2533), 28, 2)):
+        dot(im, x, y, shade(base, -12 if n % 2 else 9)[:3])
     return im
 
 
 def siding():
-    # Lap siding: each course shades from its lit top edge to the shadow under the next.
+    # Lap siding: each course shades from its lit top edge to the shadow under the next. 0.4.843: the boards are long; one of the four courses has a butt joint in
+    # a block, not all four, which had cut the wall into short pieces.
     base = '#9aa2a6'
     im = new(base=base, seed=2534, spread=2)
     for course in range(4):
         y0 = course * 4
         for x in range(16):
             dot(im, x, y0, shade(base, 10)[:3]); dot(im, x, y0 + 3, shade(base, -30)[:3]); dot(im, x, y0 + 2, shade(base, -10)[:3])
-    for x, course in ((4, 0), (13, 1), (8, 2), (1, 3)):
-        for dy in range(3):
-            dot(im, x, course * 4 + dy, shade(base, -18)[:3])
+    for dy in range(3):
+        dot(im, 4, dy, shade(base, -18)[:3])
     return im
 
 
 def shingle():
-    base = '#3e3a3a'
-    im = new(base=base, seed=2535, spread=6)
-    for row in range(4):
-        y = row * 4 + 3; off = 0 if row % 2 == 0 else 4
-        for x in range(16):
-            dot(im, x, y, '#242122')
-        for x in range(off, 16, 8):
-            for dy in range(3):
-                dot(im, x, row * 4 + dy, '#2a2627')
-    return im
+    return shingle_var(2535)
 
 
 def concrete(base, seed, look=0):
@@ -153,12 +146,14 @@ def concrete(base, seed, look=0):
     return im
 
 
-def sawdust():
-    # Sawdust over concrete: a pale yellow with no seams, speckled with darker curls and the odd pale chip.
+def sawdust(look=0):
+    # Sawdust over concrete: a pale yellow with no seams, evenly speckled with darker curls and the odd pale chip.
     base = '#d8c68e'
-    im = new(base=base, seed=2572, spread=6); rnd = random.Random(2573)
-    for _ in range(40):
-        dot(im, rnd.randrange(16), rnd.randrange(16), shade(base, rnd.choice([-26, -18, 16]))[:3])
+    im = new(base=base, seed=2572 + 40 * look, spread=4)
+    for n, (x, y) in enumerate(tile_marks.strewn(random.Random(2573 + 40 * look), 32, 2)):
+        dot(im, x, y, shade(base, (-22, 13, -14, -9)[n % 4])[:3])
+        if n % 5 == 0:
+            dot(im, (x + 1) % 16, y, shade(base, -12)[:3])
     return im
 
 
@@ -467,6 +462,7 @@ def plaster_wall():
 def plywood_sheet(look=0):
     # Plywood sheathing: a pale yellow-tan face peeled from the log, so its grain swirls in wide loops; the one seam where two sheets butt.
     # 0.4.840: the log is another in each look, and only a sheet here and there has the knot patch or the mill's faint stamp.
+    # 0.4.843: the stamp is two short lines of print too small to read; it had read as two letters.
     base = '#d9bf8a'
     im = Image.new('RGBA', (16, 16)); px = im.load(); rnd = random.Random(2581 + 40 * look)
     cx, cy, wide, tall, slope = ((5, 22, .7, 1.6, .15), (11, -7, .65, 1.5, -.1), (3, 24, .8, 1.3, .05), (12, 21, .6, 1.7, -.2), (6, -6, .75, 1.4, .12))[look]
@@ -480,8 +476,7 @@ def plywood_sheet(look=0):
             dot(im, x, y, '#b0905a')
         dot(im, 10, 6, '#8a6a3a'); dot(im, 11, 6, '#97764a')
     if look == 4:
-        for x, y in ((2, 10), (3, 10), (5, 10), (2, 11), (4, 11), (5, 11), (2, 12), (3, 12), (5, 12)):
-            dot(im, x, y, '#bea47a')
+        im = tile_marks.drawn(im, (2, 9), ('ss sts s', '        ', 'tss s   '), {'s': rgb('#bea47a'), 't': rgb('#c9b081')}); px = im.load()
     for y in range(16):
         dot(im, 15, y, '#a88c5a')
     return im
@@ -2242,92 +2237,68 @@ def wobble(im, seed, n, k):
     return im
 
 
-def siding_var(seed, joints, nails=(), drip=None, knot=None):
+def siding_var(seed, joint=None, nail=None):
     # The same four lap courses as people_siding, lit along each top edge and shadowed under the next, so any two blocks of either meet
-    # course to course; each variant has its own butt joints (a dark seam with its caulk bead), nail heads, and here a rust drip.
+    # course to course; a variant has a butt joint in one course (a dark seam with its caulk bead), and it may show the nail that holds it.
     base = '#9aa2a6'
     im = new(base=base, seed=seed, spread=2)
     for course in range(4):
         y0 = course * 4
         for x in range(16):
             dot(im, x, y0, shade(base, 10)[:3]); dot(im, x, y0 + 3, shade(base, -30)[:3]); dot(im, x, y0 + 2, shade(base, -10)[:3])
-    for x, course in joints:
+    if joint:
+        x, course = joint
         for dy in range(3):
             dot(im, x, course * 4 + dy, shade(base, -20)[:3])
-        dot(im, (x + 1) % 16, course * 4 + 1, shade(base, 6)[:3])
-    for x, course in nails:
-        dot(im, x, course * 4 + 1, shade(base, -24)[:3])
-    if drip:
-        x, y0 = drip
-        for y in range(y0, 16):
-            if y % 4 != 3:
-                dot(im, x, y, shade(im.getpixel((x, y)), -6 if y - y0 < 6 else -3)[:3])
-    if knot:
-        x, course = knot
-        dot(im, x, course * 4 + 1, shade(base, -14)[:3]); dot(im, x + 1, course * 4 + 1, shade(base, -8)[:3]); dot(im, x, course * 4 + 2, shade(base, -16)[:3])
+        dot(im, x + 1, course * 4 + 1, shade(base, 6)[:3])
+    if nail:
+        dot(im, nail[0], nail[1] * 4 + 1, shade(base, -16)[:3])
     return im
 
 
-def shingle_var(seed, offsets, worn=(), dark=()):
-    # Three-tab asphalt shingle in the four courses of people_shingle: each course's slots set at its own offset, each tab its own shade
-    # of the dark granules, a worn tab paler where the granules have washed off, a newer tab darker where one was replaced.
+def shingle_var(seed, worn=None):
+    # Three-tab asphalt shingle in four courses, the slots of every second one over the tabs of the last, each tab its own shade of the dark
+    # granules, and in one look a tab worn paler. 0.4.843: the slots are at the same places in every look, and the tab that runs on into the next
+    # block has one shade in all of them; they had met at the blocks' edges in slivers.
     base = '#3e3a3a'
-    im = new(base=base, seed=seed, spread=6); rnd = random.Random(seed + 1)
+    im = new(base=base, seed=seed, spread=4); rnd = random.Random(seed + 1); same = random.Random(2535)
     for row in range(4):
-        off = offsets[row]
-        tone = {t: rnd.randint(-5, 5) for t in range(-1, 3)}
-        for t in range(-1, 3):
-            k = tone[t] + (12 if (row, t) in worn else 0) - (9 if (row, t) in dark else 0)
-            for y in range(row * 4, row * 4 + 3):
-                for x in range(off + t * 8, off + t * 8 + 8):
-                    if 0 <= x < 16:
-                        dot(im, x, y, shade(im.getpixel((x, y)), k)[:3])
+        off = 4 * (row % 2); tones = [same.randint(-3, 3) if off else rnd.randint(-5, 5), rnd.randint(-5, 5)]
         for x in range(16):
-            dot(im, x, row * 4 + 3, '#242122')
-        for x in range(off % 8, 16, 8):
+            tab, u = (x + off) // 8 % 2, (x + off) % 8
+            k = tones[tab] + (10 if (row, tab) == worn else 0)
             for dy in range(3):
-                dot(im, x, row * 4 + dy, '#2a2627')
-    for _ in range(14):
-        x, y = rnd.randrange(16), rnd.randrange(16)
-        if y % 4 != 3:
-            dot(im, x, y, shade(im.getpixel((x, y)), rnd.choice([-10, 9]))[:3])
+                dot(im, x, row * 4 + dy, '#2a2627' if u == 0 else shade(im.getpixel((x, row * 4 + dy)), k)[:3])
+            dot(im, x, row * 4 + 3, '#242122')
+    for n, (x, y) in enumerate(tile_marks.strewn(rnd, 10, 3.5, lambda x, y: y % 4 != 3 and (x + y // 4 % 2 * 4) % 8)):
+        dot(im, x, y, shade(im.getpixel((x, y)), (-7, 7)[n % 2])[:3])
     return im
 
 
-def foundation(seed, splash=False, crack=False, patch=False, bloom=False):
-    # Poured concrete, a shade warmer than the garage's: the form-tie holes in their grid every half block (a dimple, its shadow at the
-    # top left, its lit lip at the bottom right), the faint lip where two form panels met, the sill's shadow along the top.
+def foundation(seed, hole=None, crack=False, patch=False):
+    # Poured concrete, a shade warmer than the garage's: the faint lip where two form panels met, the sill's shadow along the top, the splash of
+    # the ground along the foot. 0.4.843: a hole the form's tie left, a hair crack and a rough place are in blocks here and there; four holes had
+    # been in every one, the same bent crack in every fourth.
     base = '#9e978b'
-    im = new(base=base, seed=seed, spread=4); rnd = random.Random(seed + 1)
-    wobble(im, seed + 2, 22, [-12, -8, 9])
+    im = new(base=base, seed=4121, spread=2)
+    for n, (x, y) in enumerate(tile_marks.strewn(random.Random(seed), 15, 3)):
+        dot(im, x, y, shade(base, (-8, 6, -5)[n % 3])[:3])
     for x in range(16):
-        if rnd.random() < .85:
-            dot(im, x, 9, shade(base, -10)[:3]); dot(im, x, 8, shade(base, 6)[:3])
-        dot(im, x, 0, shade(base, -30)[:3]); dot(im, x, 1, shade(base, -12)[:3])
-    for x, y in ((3, 4), (11, 4), (7, 13), (15, 13)):
-        dot(im, x, y, shade(base, -38)[:3]); dot(im, x - 1, y - 1, shade(base, -16)[:3]); dot(im, x + 1, y + 1, shade(base, 12)[:3])
-    if splash:
-        for y in (14, 15):
-            for x in range(16):
-                dot(im, x, y, shade(im.getpixel((x, y)), -9 - 3 * (y - 14) + rnd.randint(-2, 2))[:3])
+        for y, k in ((0, -30), (1, -12), (8, 5), (9, -9), (14, -7), (15, -15)):
+            dot(im, x, y, shade(base, k + (x * 5 + y) % 3 - 1)[:3])
+    if hole:
+        x, y = hole
+        dot(im, x, y, shade(base, -36)[:3]); dot(im, x + 1, y, shade(base, -26)[:3]); dot(im, x, y + 1, shade(base, 9)[:3]); dot(im, x + 1, y + 1, shade(base, 12)[:3])
     if crack:
-        x, y = 12, 2
-        while y < 16:
-            dot(im, x, y, shade(base, -30)[:3]); y += 1; x += rnd.choice([-1, 0, 0, 1])
+        im = looks.crack(im, (9, 3), (0, 1), 10, 34, -28)
     if patch:
-        for x, y in ((4, 10), (5, 10), (5, 11), (6, 11), (4, 11), (6, 12), (5, 12)):
-            dot(im, x, y, shade(base, rnd.choice([-20, -14, -6]))[:3])
-    if bloom:
-        for x in range(1, 9):
-            for y in range(11, 16):
-                if rnd.random() < .35 - (y - 11) * .03:
-                    dot(im, x, y, shade(im.getpixel((x, y)), 16)[:3])
+        im = tile_marks.drawn(im, (3, 10), ('  -  --   ', '--=--=--- ', ' -----==- ', '     -- - '), {'=': -11, '-': -6})
     return im
 
 
-def corner_board(seed, nails, knot=None, check=None):
+def corner_board(seed, nail=None, knot=None, check=None):
     # The corner boards: two painted one-by boards meeting on the corner, seen face on, the seam between them, the grain faint under
-    # the paint, a pair of nail heads where they were set.
+    # the paint; here and there a nail head, the ghost of a knot or a short check.
     base = '#eeebe3'
     im = new(base=base, seed=seed, spread=1); rnd = random.Random(seed + 1)
     for _ in range(5):
@@ -2337,23 +2308,20 @@ def corner_board(seed, nails, knot=None, check=None):
                 dot(im, x, y, shade(base, -5)[:3])
     for y in range(16):
         dot(im, 0, y, '#fbfaf6'); dot(im, 7, y, '#c8c4ba'); dot(im, 8, y, '#faf8f2'); dot(im, 15, y, '#c4c0b6')
-    for x, y in nails:
-        dot(im, x, y, '#aaa69c')
+    if nail:
+        dot(im, *nail, '#c2beb3')
     if knot:
-        x, y = knot
-        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1), (0, -1)):
-            dot(im, x + dx, y + dy, '#e0d6c2')
-        dot(im, x, y, '#d4c8b0')
+        im = tile_marks.drawn(im, knot, ('--  ', '-=- ', '-==-', ' -- '), {'=': rgb('#dfd6c4'), '-': rgb('#e6e0d2')})
     if check:
         x, y = check
-        for i in range(4):
-            dot(im, x, y + i, '#d6d2c8')
+        for i, (dx, c) in enumerate(((0, '#dedad0'), (0, '#d0ccc1'), (0, '#d0ccc1'), (1, '#d6d2c8'), (1, '#dedad0'))):
+            dot(im, x + dx, y + i, c)
     return im
 
 
-def fascia(seed, joint=None, nails=()):
+def fascia(seed, joint=None, nail=None):
     # The fascia: the metal drip edge along the top (lit on its lip, its shadow under it), then the painted one-by-eight with its grain
-    # running along it, the shadow where it meets the soffit.
+    # running along it, the shadow where it meets the soffit. 0.4.843: the plain board has no nails; a joint or a nail is in one here and there.
     base = '#efede6'
     im = new(base=base, seed=seed, spread=1); rnd = random.Random(seed + 1)
     for x in range(16):
@@ -2366,15 +2334,16 @@ def fascia(seed, joint=None, nails=()):
                 dot(im, x, y, shade(base, -5)[:3])
     if joint is not None:
         for y in range(4, 15):
-            dot(im, joint, y, '#c2beb4')
+            dot(im, joint, y, '#cdc9bf')
         dot(im, joint + 1, 4, '#faf9f4')
-    for x, y in nails:
-        dot(im, x, y, '#b0aca2')
+    if nail:
+        dot(im, *nail, '#c0bcb1'); dot(im, nail[0], nail[1] + 1, '#e2ddd0')
     return im
 
 
-def soffit(seed, vented, seam=None):
-    # Aluminium soffit under the eaves: its long V-grooves, and on the vented panels the rows of small perforations.
+def soffit(seed, vented):
+    # Aluminum soffit under the eaves: its long V-grooves, and on a vented panel here and there three rows of small perforations. 0.4.843: they had
+    # been on two panels of three, as so many boxes of dots, and a cross seam in every third had ended at its block's edges.
     base = '#e4e2dc'
     im = new(base=base, seed=seed, spread=1)
     for y in range(16):
@@ -2383,32 +2352,21 @@ def soffit(seed, vented, seam=None):
                 dot(im, x, y, '#c8c6c0')
             elif x % 4 == 1:
                 dot(im, x, y, '#f2f1ec')
-            elif vented and 4 <= y <= 11 and y % 2 == 0 and x % 4 == 2:
-                dot(im, x, y, '#8c8a84')
-    if seam is not None:
-        for x in range(16):
-            dot(im, x, seam, '#b8b6b0'); dot(im, x, seam + 1, '#f4f3ee')
+            elif vented and x % 4 == 2 and y in (6, 8, 10):
+                dot(im, x, y, '#b2b0a9')
     return im
 
 
-def ceiling(seed, seam=None, pops=()):
-    # The ceilings: painted drywall, whiter than the walls, with the light knockdown stipple Stan's drywall man rolled on; here the
-    # smoother band of a taped seam, there a nail pop.
+def ceiling(seed, pop=None):
+    # The ceilings: painted drywall, whiter than the walls, with the light knockdown stipple Stan's drywall man rolled on; here and there a nail
+    # pop. 0.4.843: the stipple lies evenly and runs on over every edge; smooth bands, meant for taped seams, had ended at their block's edges and
+    # shown the grid.
     base = '#efebe3'
-    im = new(base=base, seed=seed, spread=1); rnd = random.Random(seed + 1)
-    smooth = set()
-    if seam == 'v':
-        smooth = {(x, y) for x in (14, 15, 0, 1) for y in range(16)}
-    elif seam == 'h':
-        smooth = {(x, y) for x in range(16) for y in (7, 8, 9)}
-    for _ in range(46):
-        x, y = rnd.randrange(16), rnd.randrange(16)
-        if (x, y) in smooth:
-            continue
+    im = new(base=base, seed=seed, spread=1)
+    for x, y in tile_marks.strewn(random.Random(seed + 1), 26, 2.2):
         dot(im, x, y, shade(base, 6)[:3]); dot(im, (x + 1) % 16, (y + 1) % 16, shade(base, -6)[:3])
-    for x, y in smooth:
-        dot(im, x, y, shade(base, 2)[:3])
-    for x, y in pops:
+    if pop:
+        x, y = pop
         dot(im, x, y, shade(base, -10)[:3]); dot(im, x + 1, y, shade(base, -4)[:3]); dot(im, x, y + 1, shade(base, 4)[:3])
     return im
 
@@ -2466,7 +2424,7 @@ def octagon_dot(seed, crack=False, odd=None):
     # Kelly's bath floor: two-inch white octagons with a small slate square set where four of them meet.
     tile, grout, dot_ = '#ebe9e2', '#b0aea8', '#5e6a74'
     rnd = random.Random(seed)
-    tone = {(i, j): rnd.randint(-4, 4) for i in range(2) for j in range(2)}
+    tone = {(i, j): rnd.randint(-3, 3) for i in range(2) for j in range(2)}
     im = Image.new('RGBA', (16, 16))
     for y in range(16):
         for x in range(16):
@@ -2479,12 +2437,10 @@ def octagon_dot(seed, crack=False, odd=None):
             else:
                 k = tone[(x // 8, y // 8)] + rnd.randint(-1, 1) + (5 if (u, v) in ((2, 1), (1, 2)) else 0)
                 if odd == (x // 8, y // 8):
-                    k -= 8
+                    k -= 5
                 im.putpixel((x, y), shade(tile, k))
     if crack:
-        x = 9
-        for y in range(9, 15):
-            dot(im, x, y, '#b8b4ac'); x += rnd.choice([0, 1])
+        im = tile_marks.drawn(im, (10, 10), ('-=   ', '  =  ', '  =  ', '  -  ', '   - '), {'=': rgb('#c0bcb4'), '-': rgb('#d6d3cb')})
     return im
 
 
@@ -2527,55 +2483,57 @@ def tile_cap(seed):
 
 def plaster_base(kind=None):
     # The painted wall at a room's floor: the gloss baseboard with its rounded top and the quarter-round's shadow at the floor; on one
-    # a duplex outlet, on another the louvered register of the forced-air heat.
+    # a duplex outlet, on another the louvered register of the forced-air heat. 0.4.843: either is in a wall here and there, not in every
+    # second block, and the outlet's two sockets no longer read as a letter.
     im = plaster_wall()
     for x in range(16):
         dot(im, x, 11, shade(im.getpixel((x, 11)), -9)[:3])
         dot(im, x, 12, '#fdfcf8'); dot(im, x, 13, '#f2f0ea'); dot(im, x, 14, '#e8e5dd'); dot(im, x, 15, '#c4c0b6')
     if kind == 'outlet':
-        fill(im, 6, 4, 10, 10, '#f4f1e8'); frame(im, 6, 4, 10, 10, '#d4d0c6')
+        fill(im, 6, 4, 10, 9, '#f8f6ef')
+        for i in range(4):
+            dot(im, 6 + i, 9, '#d3cdc1')
+        for y in range(5, 10):
+            dot(im, 10, y, '#d9d3c7')
         for y in (5, 7):
-            dot(im, 7, y, '#6a665e'); dot(im, 8, y, '#6a665e'); dot(im, 7, y + 1, '#8a867c')
-        dot(im, 8, 9, '#b4b0a6')
+            dot(im, 7, y, '#a09a8e'); dot(im, 8, y, '#a09a8e')
     elif kind == 'register':
-        fill(im, 4, 9, 12, 12, '#e6e2d8'); frame(im, 4, 9, 12, 12, '#c8c4ba')
-        for x in range(5, 11, 2):
-            dot(im, x, 10, '#5a5650')
+        fill(im, 3, 6, 12, 11, '#ece8de')
+        for x in range(3, 12):
+            dot(im, x, 6, '#f8f5ed'); dot(im, x, 10, '#cdc8bc')
+        for x in range(4, 11):
+            dot(im, x, 7, '#aaa498'); dot(im, x, 9, '#aaa498')
     return im
 
 
-def drywall_raw(seed, seam=None, pencil=False):
-    # The garage's walls: drywall hung and taped but never painted. The paper's gray-white, the mud in pale bands over the seams,
-    # feathered at their edges, and a spot of mud over every screw in the lines of the studs.
-    base = '#d4d2ca'
-    im = new(base=base, seed=seed, spread=2); rnd = random.Random(seed + 1)
-    mud = '#e6e3da'
-    if seam == 'v':
+def drywall_raw(seed, joint=False, wiped=False, thin=False):
+    # The garage's walls: drywall hung and taped but never painted. The paper's gray-white, the mud in a pale band over the seam between one row of
+    # sheets and the next, and a spot of it over each screw along a stud. 0.4.843: the seam and the screws are at the same places in every look, so
+    # that they run on along the wall; a carpenter's mark that read as a cross is gone, and the bands that ended in the middle of the wall. In the
+    # further looks two sheets meet, or the knife was wiped on the paper.
+    base, mud = '#d4d2ca', '#e4e1d8'
+    im = new(base=base, seed=seed, spread=2)
+    for x in range(16):
+        for y, k in ((0, -1), (1, 0), (2, -8), (14, -8), (15, 0)):
+            dot(im, x, y, shade(mud, k + (x * 7 + y) % 3 - 1)[:3])
+    for y in (5, 8, 11):
+        dot(im, 11, y, shade(mud, -5)[:3]); dot(im, 12, y, shade(mud, -9)[:3])
+    if joint:
         for y in range(16):
-            for x, a in ((14, .5), (15, 1), (0, 1), (1, 1), (2, .5)):
-                if rnd.random() < a:
-                    dot(im, x, y, shade(mud, rnd.randint(-2, 2))[:3])
-    elif seam == 'h':
-        for x in range(16):
-            for y, a in ((6, .5), (7, 1), (8, 1), (9, .5)):
-                if rnd.random() < a:
-                    dot(im, x, y, shade(mud, rnd.randint(-2, 2))[:3])
-    elif seam == 'mid':
-        for y in range(16):
-            for x, a in ((6, .45), (7, 1), (8, 1), (9, .45)):
-                if rnd.random() < a:
-                    dot(im, x, y, shade(mud, rnd.randint(-2, 2))[:3])
-    for x in (4, 12):
-        for y in (2, 7, 12):
-            dot(im, x, y, mud); dot(im, x + 1, y, shade(mud, -4)[:3]); dot(im, x, y + 1, shade(mud, -6)[:3])
-    if pencil:
-        line(im, 9, 3, 11, 3, '#8a8884'); line(im, 10, 2, 10, 5, '#8a8884')
+            seam = y < 3 or y > 13   # where it runs into the seam above and below there is no thin edge
+            for x, k in ((3 if y < 8 else 6, y % 2 - 8), (4, 0), (5, 1)):
+                dot(im, x, y, shade(mud, max(k, -1) if seam else k)[:3])
+    if wiped:
+        im = tile_marks.drawn(im, (2, 5), ('  --    ', ' -===-- ', '--=====-', '  --==- ', '     -- '), {'=': rgb('#dfdcd3'), '-': rgb('#dad7cf')})
+    if thin:
+        im = tile_marks.drawn(im, (3, 9), ('  -=--  ', '-==-=== ', ' --=--=-', '   -    '), {'=': rgb('#dddad1'), '-': rgb('#d9d6ce')})
     return im
 
 
-def joists(seed, stamp=False, cable=False, knot=None):
+def joists(seed, stamp=False, knot=None):
     # The garage's ceiling, open to the floor above: two-by-eight joists at sixteen inches, their undersides lit, their sides in
-    # shadow, and the dark of the subfloor between them.
+    # shadow, and the dark of the subfloor between them. 0.4.843: the mill's stamp is faint, in brown ink and on a joist here and there; it had
+    # been violet, on every third, beside a length of white cable that led nowhere.
     wood, gap = '#c6a672', '#3a332c'
     im = Image.new('RGBA', (16, 16)); rnd = random.Random(seed)
     for y in range(16):
@@ -2587,52 +2545,42 @@ def joists(seed, stamp=False, cable=False, knot=None):
             elif u == 3:
                 im.putpixel((x, y), shade(wood, -48 + rnd.randint(-3, 3)))
             else:
-                im.putpixel((x, y), shade(gap, rnd.randint(-4, 4) + (8 if rnd.random() < .08 else 0)))
-    for x in (1, 9):
-        for _ in range(3):
-            y = rnd.randrange(16)
-            dot(im, x, y, shade(wood, -16)[:3])
+                im.putpixel((x, y), shade(gap, rnd.randint(-4, 4)))
+    tile_marks.grain(im, rnd, 6, (0, 1, 2, 8, 9, 10), (-8, 5), long=(3, 6))
     if stamp:
-        for y in (5, 6, 8):
-            dot(im, 9, y, '#5a4a6a')
-        dot(im, 10, 7, '#5a4a6a')
-    if cable:
-        for x in range(3, 8):
-            dot(im, x, 11, '#e4e0d4'); dot(im, x, 12, '#b8b4a8')
-        for x in range(11, 16):
-            dot(im, x, 11, '#e4e0d4'); dot(im, x, 12, '#b8b4a8')
+        im = tile_marks.drawn(im, (9, 4), ('t', 's', 's', ' ', 's', 't', ' ', 's', 's'), {'s': rgb('#a98a5c'), 't': rgb('#b59866')})
     if knot:
         x, y = knot
-        dot(im, x, y, shade(wood, -40)[:3]); dot(im, x, y + 1, shade(wood, -24)[:3])
+        dot(im, x, y, shade(wood, -34)[:3]); dot(im, x, y + 1, shade(wood, -22)[:3]); dot(im, x + 1, y, shade(wood, -20)[:3])
     return im
 
 
 def review_materials():
     """The new blocks' pictures and the variants of the old ones, by the file name after people_ (block/people_<name>.png)."""
     m = {}
-    m['siding_b'] = siding_var(4101, ((9, 0), (2, 1), (14, 2), (6, 3)), nails=((3, 0), (12, 2), (7, 1)))
-    m['siding_c'] = siding_var(4102, ((12, 0), (6, 1), (1, 2), (10, 3)), nails=((5, 3),), drip=(4, 2), knot=(8, 2))
-    m['siding_d'] = siding_var(4103, ((7, 0), (15, 1), (4, 2), (12, 3)), nails=((1, 1), (10, 0), (13, 3)))
-    m['shingle_b'] = shingle_var(4111, (2, 6, 1, 5), worn=((1, 0),))
-    m['shingle_c'] = shingle_var(4112, (5, 1, 7, 3), dark=((2, 1),))
-    m['shingle_d'] = shingle_var(4113, (3, 7, 3, 7), worn=((0, 1), (3, 0)))
+    m['siding_b'] = siding_var(4101, joint=(9, 1), nail=(7, 1))
+    m['siding_c'] = siding_var(4102, joint=(12, 3))
+    m['siding_d'] = siding_var(4103, joint=(7, 2), nail=(9, 2))
+    m['shingle_b'] = shingle_var(4111)
+    m['shingle_c'] = shingle_var(4112)
+    m['shingle_d'] = shingle_var(4113, worn=(1, 1))
     m['foundation'] = foundation(4121)
-    m['foundation_b'] = foundation(4122, splash=True)
-    m['foundation_c'] = foundation(4123, crack=True, bloom=True)
-    m['foundation_d'] = foundation(4124, patch=True, splash=True)
-    m['corner'] = corner_board(4131, ((3, 3), (11, 4)))
-    m['corner_b'] = corner_board(4132, ((4, 11), (11, 12)), knot=(10, 6))
-    m['corner_c'] = corner_board(4133, ((3, 8), (12, 7)), check=(3, 1))
-    m['fascia'] = fascia(4141, nails=((4, 9), (4, 10)))
-    m['fascia_b'] = fascia(4142, joint=10, nails=((8, 9), (12, 9)))
-    m['fascia_c'] = fascia(4143, nails=((1, 9), (14, 10)))
-    m['soffit'] = soffit(4151, True)
-    m['soffit_b'] = soffit(4152, False)
-    m['soffit_c'] = soffit(4153, True, seam=13)
+    m['foundation_b'] = foundation(4122, hole=(6, 5))
+    m['foundation_c'] = foundation(4123, crack=True)
+    m['foundation_d'] = foundation(4124, patch=True)
+    m['corner'] = corner_board(4131)
+    m['corner_b'] = corner_board(4132, nail=(4, 11), knot=(10, 6))
+    m['corner_c'] = corner_board(4133, nail=(12, 7), check=(3, 3))
+    m['fascia'] = fascia(4141)
+    m['fascia_b'] = fascia(4142, joint=10)
+    m['fascia_c'] = fascia(4143, nail=(5, 8))
+    m['soffit'] = soffit(4151, False)
+    m['soffit_b'] = soffit(4152, True)
+    m['soffit_c'] = soffit(4153, False)
     m['ceiling'] = ceiling(4161)
-    m['ceiling_b'] = ceiling(4162, seam='v')
-    m['ceiling_c'] = ceiling(4163, seam='h', pops=((4, 3),))
-    m['ceiling_d'] = ceiling(4164, pops=((11, 12), (3, 6)))
+    m['ceiling_b'] = ceiling(4162)
+    m['ceiling_c'] = ceiling(4163)
+    m['ceiling_d'] = ceiling(4164, pop=(11, 12))
     m['boards_b'] = boards_var(4171, (9, 2, 13, 6))
     m['boards_c'] = boards_var(4172, (1, 11, 7, 14), knot=(5, 9))
     m['boards_d'] = boards_var(4173, (14, 6, 3, 10))
@@ -2651,33 +2599,35 @@ def review_materials():
     m['plaster_base_b'] = plaster_base('outlet')
     m['plaster_base_c'] = plaster_base('register')
     m['drywall_raw'] = drywall_raw(4211)
-    m['drywall_raw_b'] = drywall_raw(4212, seam='v')
-    m['drywall_raw_c'] = drywall_raw(4213, seam='h', pencil=True)
-    m['drywall_raw_d'] = drywall_raw(4214, seam='mid')
+    m['drywall_raw_b'] = drywall_raw(4212, joint=True)
+    m['drywall_raw_c'] = drywall_raw(4213, wiped=True)
+    m['drywall_raw_d'] = drywall_raw(4214, thin=True)
     m['joists'] = joists(4221)
     m['joists_b'] = joists(4222, stamp=True)
-    m['joists_c'] = joists(4223, cable=True, knot=(1, 4))
+    m['joists_c'] = joists(4223, knot=(1, 4))
     return m
 
 
 # Which pictures each block wears, picked by position (the block state lists them; the game chooses one per block by a hash of its
-# place). The first is the block's own picture, which its item and particles use.
+# place). The first is the block's own picture, which its item and particles use; one that is named several times is laid that much oftener.
+# 0.4.843: the plain picture is laid the most and has no mark in it, the marked ones turn up here and there. They had been laid alike, so that the
+# same socket, nail, crack or vent stood in every second or third block.
 VARIANTS = {
     'siding': ['siding', 'siding_b', 'siding_c', 'siding_d'],
-    'shingle': ['shingle', 'shingle_b', 'shingle_c', 'shingle_d'],
-    'boards': ['boards', 'boards_b', 'boards_c', 'boards_d'],
-    'foundation': ['foundation', 'foundation_b', 'foundation_c', 'foundation_d'],
-    'corner': ['corner', 'corner_b', 'corner_c'],
-    'fascia': ['fascia', 'fascia_b', 'fascia_c'],
-    'soffit': ['soffit', 'soffit_b', 'soffit_c'],
-    'ceiling': ['ceiling', 'ceiling_b', 'ceiling_c', 'ceiling_d'],
-    'bath_floor': ['bath_floor', 'bath_floor_b', 'bath_floor_c'],
-    'bath_tile_b': ['bath_tile_b', 'bath_tile_b2', 'bath_tile_b3'],
-    'wall_tile': ['wall_tile', 'wall_tile_b', 'wall_tile_c'],
+    'shingle': ['shingle'] * 5 + ['shingle_b'] * 5 + ['shingle_c'] * 5 + ['shingle_d'],
+    'boards': ['boards'] * 4 + ['boards_b'] * 4 + ['boards_c'] + ['boards_d'] * 4,
+    'foundation': ['foundation'] * 14 + ['foundation_b'] * 2 + ['foundation_c', 'foundation_d'],
+    'corner': ['corner'] * 12 + ['corner_b', 'corner_c'],
+    'fascia': ['fascia'] * 9 + ['fascia_b', 'fascia_c'],
+    'soffit': ['soffit'] * 4 + ['soffit_b'] + ['soffit_c'] * 4,
+    'ceiling': ['ceiling'] * 5 + ['ceiling_b'] * 5 + ['ceiling_c'] * 5 + ['ceiling_d'],
+    'bath_floor': ['bath_floor'] * 8 + ['bath_floor_b'] + ['bath_floor_c'] * 8,
+    'bath_tile_b': ['bath_tile_b'] * 12 + ['bath_tile_b2'] * 6 + ['bath_tile_b3'],
+    'wall_tile': ['wall_tile'] * 8 + ['wall_tile_b'] * 3 + ['wall_tile_c'],
     'wall_tile_cap': ['wall_tile_cap', 'wall_tile_cap_b'],
-    'plaster_base': ['plaster_base', 'plaster_base', 'plaster_base_b', 'plaster_base_c'],
-    'drywall_raw': ['drywall_raw', 'drywall_raw_b', 'drywall_raw_c', 'drywall_raw_d'],
-    'joists': ['joists', 'joists_b', 'joists_c'],
+    'plaster_base': ['plaster_base'] * 24 + ['plaster_base_b'] * 2 + ['plaster_base_c'],
+    'drywall_raw': ['drywall_raw'] * 14 + ['drywall_raw_b'] * 2 + ['drywall_raw_c', 'drywall_raw_d'],
+    'joists': ['joists'] * 12 + ['joists_b'] + ['joists_c'] * 2,
 }
 # The floors between storeys, a floor above and a ceiling below: the up face the floor's own picture, the down face the ceiling's.
 TWO_FACED = {'floor_carpet': 'carpet', 'floor_boards': 'boards'}
@@ -3937,11 +3887,14 @@ def review_files():
         for fi, f in enumerate(dict.fromkeys(floors)):
             for ci, c in enumerate(dict.fromkeys(ceilings)):
                 name = f'{block}_{"abcd"[fi]}{"abcd"[ci]}'
-                names.append(name)
+                names += [name] * (floors.count(f) * ceilings.count(c))
                 out[f'models/block/people_{name}.json'] = {'parent': 'minecraft:block/cube_bottom_top',
                                                            'textures': {'top': NS + f'block/people_{f}', 'bottom': NS + f'block/people_{c}', 'side': NS + 'block/people_plaster'}}
-        out[f'blockstates/people_{block}.json'] = {'variants': {'': weighted(names, lambda n: NS + f'block/people_{n}')}}
-    roofs = VARIANTS['shingle']
+        laid = weighted(names, lambda n: NS + f'block/people_{n}')
+        if block == 'floor_carpet':
+            laid = [{**m, **({'y': y} if y else {})} for m in laid for y in looks.EVERY_WAY]
+        out[f'blockstates/people_{block}.json'] = {'variants': {'': laid}}
+    roofs = list(dict.fromkeys(VARIANTS['shingle']))
     for tex in roofs:
         sfx = '' if tex == 'shingle' else '_' + tex.split('_')[-1]
         out[f'models/block/people_shingle_stairs{sfx}.json'] = roof_stairs(tex)
@@ -3950,7 +3903,7 @@ def review_files():
                 'bottom': NS + 'block/people_soffit', 'top': NS + f'block/people_{tex}', 'side': NS + f'block/people_{tex}'}}
         out[f'models/block/people_shingle_slab{sfx}.json'] = roof_slab(tex, False)
         out[f'models/block/people_shingle_slab_top{sfx}.json'] = roof_slab(tex, True)
-    sfxs = ['' if t == 'shingle' else '_' + t.split('_')[-1] for t in roofs]
+    sfxs = [('' if t == 'shingle' else '_' + t.split('_')[-1], {'weight': VARIANTS['shingle'].count(t)} if VARIANTS['shingle'].count(t) > 1 else {}) for t in roofs]
     stairs = {}
     turn = {'east': 0, 'south': 90, 'west': 180, 'north': 270}
     for facing, y in turn.items():
@@ -3970,12 +3923,12 @@ def review_files():
                     extra['y'] = yy
                 if lock:
                     extra['uvlock'] = True
-                stairs[f'facing={facing},half={half},shape={shape}'] = [dict({'model': NS + f'block/people_shingle_stairs{kind}{s}'}, **extra) for s in sfxs]
+                stairs[f'facing={facing},half={half},shape={shape}'] = [dict({'model': NS + f'block/people_shingle_stairs{kind}{s}'}, **extra, **often) for s, often in sfxs]
     out['blockstates/people_shingle_stairs.json'] = {'variants': stairs}
     out['blockstates/people_shingle_slab.json'] = {'variants': {
-        'type=bottom': [{'model': NS + f'block/people_shingle_slab{s}'} for s in sfxs],
-        'type=top': [{'model': NS + f'block/people_shingle_slab_top{s}'} for s in sfxs],
-        'type=double': [{'model': NS + f'block/people_{t}'} for t in roofs]}}
+        'type=bottom': [{'model': NS + f'block/people_shingle_slab{s}', **often} for s, often in sfxs],
+        'type=top': [{'model': NS + f'block/people_shingle_slab_top{s}', **often} for s, often in sfxs],
+        'type=double': weighted(VARIANTS['shingle'], lambda n: NS + f'block/people_{n}')}}
     return out
 
 
@@ -4078,8 +4031,11 @@ def main():
     check = check.parse_args().check
     images, data = textures(), files()
     # 0.4.840 (docs/TILES_0_4_840.md): the marks that had been in every square are in one here and there.
-    looks.looks(images, data, 'people_plywood', 'block/people_plywood', 3, [(plywood_sheet(1), 3), (plywood_sheet(2), 3), (plywood_sheet(3), 1), (plywood_sheet(4), 1)])
+    looks.looks(images, data, 'people_plywood', 'block/people_plywood', 6, [(plywood_sheet(1), 6), (plywood_sheet(2), 6), (plywood_sheet(3), 1), (plywood_sheet(4), 1)])
     looks.looks(images, data, 'people_drive', 'block/people_drive', 12, [(concrete('#5c5a58', 2542, v), 1) for v in (1, 2, 3)], looks.EVERY_WAY)
+    # 0.4.843: the sawdust's curls had lain in the same slanting row in every block; the carpet and the garage's floor had one picture, laid one way.
+    looks.looks(images, data, 'people_sawdust', 'block/people_sawdust', 1, [(sawdust(1), 1)], looks.EVERY_WAY)
+    looks.turned(data, 'people_carpet', 'people_concrete')
     models = fitting_models()
     for kind in KINDS:
         for stage in range(STAGES.get(kind, 1)):

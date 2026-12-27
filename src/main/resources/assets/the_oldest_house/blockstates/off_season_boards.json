@@ -3,11 +3,11 @@
     "": [
       {
         "model": "the_oldest_house:block/off_season_boards_0",
-        "weight": 1
+        "weight": 6
       },
       {
         "model": "the_oldest_house:block/off_season_boards_1",
-        "weight": 1
+        "weight": 6
       },
       {
         "model": "the_oldest_house:block/off_season_boards_2",
@@ -15,6 +15,22 @@
       },
       {
         "model": "the_oldest_house:block/off_season_boards_3",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/off_season_boards_4",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/off_season_boards_5",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/off_season_boards_6",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/off_season_boards_7",
         "weight": 1
       }
     ]

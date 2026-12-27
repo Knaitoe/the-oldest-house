@@ -2,16 +2,68 @@
   "variants": {
     "": [
       {
-        "model": "the_oldest_house:block/night_collection/tarmac_0"
+        "model": "the_oldest_house:block/night_collection/tarmac_0",
+        "weight": 36
+      },
+      {
+        "model": "the_oldest_house:block/night_collection/tarmac_0",
+        "weight": 36,
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/night_collection/tarmac_0",
+        "weight": 36,
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/night_collection/tarmac_0",
+        "weight": 36,
+        "y": 270
       },
       {
         "model": "the_oldest_house:block/night_collection/tarmac_1"
       },
       {
+        "model": "the_oldest_house:block/night_collection/tarmac_1",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/night_collection/tarmac_1",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/night_collection/tarmac_1",
+        "y": 270
+      },
+      {
         "model": "the_oldest_house:block/night_collection/tarmac_2"
       },
       {
+        "model": "the_oldest_house:block/night_collection/tarmac_2",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/night_collection/tarmac_2",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/night_collection/tarmac_2",
+        "y": 270
+      },
+      {
         "model": "the_oldest_house:block/night_collection/tarmac_3"
+      },
+      {
+        "model": "the_oldest_house:block/night_collection/tarmac_3",
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/night_collection/tarmac_3",
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/night_collection/tarmac_3",
+        "y": 270
       }
     ]
   }

@@ -3,7 +3,7 @@
     "": [
       {
         "model": "the_oldest_house:block/repair_visit/mat_bath_tile_a",
-        "weight": 6
+        "weight": 22
       },
       {
         "model": "the_oldest_house:block/repair_visit/mat_bath_tile_b"
