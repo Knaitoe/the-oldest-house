@@ -110,8 +110,10 @@ public final class SphinxShelf {
             if(sealed(l,i))set(l,b,ladder(i),mat("rock_seam"));
             else{boolean down=i==live&&lowered;set(l,b,ladder(i),SphinxBlock.of(LADDER,Direction.NORTH,down?1:0));if(down)span(l,b,i,true);}
         }
-        // Behind the fixed shelf, a passage round to the way onward; its far end is rock until someone has come through it.
-        int c=SHELVES[live];box(l,b,c,0,WALL_Z,c,1,TUNNEL_Z,air);box(l,b,Math.min(c,ONWARD_X-2),0,TUNNEL_Z,ONWARD_X-2,1,TUNNEL_Z,air);
+        // Behind the fixed shelf, a passage round to the way onward; its far end is rock until someone has come through it. 0.4.841: and so is
+        // its near end until the ladder is down: it had stood open from the first, behind one shelf of the three, and given the answer away.
+        int c=SHELVES[live];box(l,b,Math.min(c,ONWARD_X-2),0,TUNNEL_Z,ONWARD_X-2,1,TUNNEL_Z,air);
+        if(lowered||solved)behind(l,b,live);
         set(l,b,jib(),solved?air:rock);set(l,b,jib().above(),solved?air:rock);
         // The way onward: off the east end of the ledge and up the corridor.
         box(l,b,10,0,-7,10,1,-7,air);box(l,b,ONWARD_X,0,-7,ONWARD_X,1,DOOR_Z,air);
@@ -120,6 +122,8 @@ public final class SphinxShelf {
         LabyrinthBuilder.entrance(l,b,rock,rock,rock);
         LabyrinthBuilder.doors(l,b,PLACE);
     }
+    /** The way into the passage behind shelf i. */
+    private static void behind(ServerLevel l,BlockPos b,int i){box(l,b,SHELVES[i],0,WALL_Z,SHELVES[i],1,WALL_Z,Blocks.AIR.defaultBlockState());}
     /** Shelf i: three by three of stone at the ledge's height, shifted {@code dx} sideways, settled (0) or lifted (1). */
     static void shelf(ServerLevel l,BlockPos b,int i,int dx,int stage){
         int c=SHELVES[i];
@@ -213,9 +217,10 @@ public final class SphinxShelf {
             if(other!=null)PuzzleRooms.say(other,"A ladder is let down. Your pin "+WHERE[answered.get(uuid)]+" is your answer.");}
         if(right){
             var r=room(l);r.putBoolean("Lowered",true);room(l,r);
-            set(l,b,ladder(i),SphinxBlock.of(LADDER,Direction.NORTH,1));span(l,b,i,true);
+            set(l,b,ladder(i),SphinxBlock.of(LADDER,Direction.NORTH,1));span(l,b,i,true);behind(l,b,i);
             l.playSound(null,b.offset(ladder(i)),PuzzleRegistry.SPHINX_LATCH.get(),SoundSource.BLOCKS,.9F,.7F);
-            PuzzleRooms.say(p,"You lower the ladder. Its far end comes down on the shelf and lies still.");
+            l.playSound(null,b.offset(SHELVES[i],0,WALL_Z),PuzzleRegistry.SPHINX_GRIND.get(),SoundSource.BLOCKS,.9F,.8F);
+            PuzzleRooms.say(p,"You lower the ladder. Its far end comes down on the shelf and lies still. The rock behind the shelf draws back.");
         }else{
             l.playSound(null,b.offset(ladder(i)),PuzzleRegistry.SPHINX_CATCH.get(),SoundSource.BLOCKS,1F,.8F);
             var r=room(l);r.putInt("Warned",r.getInt("Warned")|(1<<i));
@@ -308,6 +313,10 @@ public final class SphinxShelf {
         if(now%20<2)for(var uuid:SphinxCore.pins(l,KEY).keySet()){var q=l.getServer().getPlayerList().getPlayer(uuid);if(q==null||!here(q))unpin(l,b,uuid);}
         for(var it=ECHO.entrySet().iterator();it.hasNext();){var e=it.next();if(e.getValue()>now)continue;it.remove();var p=l.getServer().getPlayerList().getPlayer(e.getKey());
             if(p!=null&&here(p))l.playSound(null,p.getX(),p.getY()+8,p.getZ()-5,PuzzleRegistry.SPHINX_VOICE.get(),SoundSource.HOSTILE,.7F,.85F);}
+        // 0.4.841: in a House from before, the passage behind the shelf that holds still stands open from the first and gives the answer
+        // away. It is rock again before anybody has come as far as the ledge.
+        if(!r.getBoolean("Lowered")&&!r.getBoolean("Solved")&&l.getBlockState(b.offset(SHELVES[live],0,WALL_Z)).isAir()&&readers.stream().noneMatch(p->lz(p,b)<EDGE_Z))
+            box(l,b,SHELVES[live],0,WALL_Z,SHELVES[live],1,WALL_Z,mat("rock"));
         // Her breath, while anyone is on the ledge or out over the gap.
         boolean present=false;for(var p:readers)if(onLedge(p,b)||lz(p,b)<EDGE_Z)present=true;
         if(r.contains("LiftUntil")){

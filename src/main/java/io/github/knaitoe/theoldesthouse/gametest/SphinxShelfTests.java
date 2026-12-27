@@ -31,6 +31,8 @@ public final class SphinxShelfTests {
     }
     private static void stand(ServerPlayer p,ServerLevel l,BlockPos b,double x,double y,double z,float yaw){p.teleportTo(l,b.getX()+x,b.getY()+y,b.getZ()+z,yaw,0);p.fallDistance=0;}
     private static double x(int i){return SphinxShelf.SHELVES[i]+.5;}
+    /** The near end of the passage behind a shelf. */
+    private static BlockPos way(int i){return new BlockPos(SphinxShelf.SHELVES[i],0,SphinxShelf.WALL_Z);}
 
     @GameTest(template="empty",batch="sphinx_shelf",timeoutTicks=2400)
     public static void theShelvesAreWatchedAnsweredCrossedAndForced(GameTestHelper h){
@@ -49,9 +51,14 @@ public final class SphinxShelfTests {
                 }
                 h.assertTrue(!l.getBlockState(b.offset(0,SphinxShelf.OVERHANG,-7)).isAir()&&l.getBlockState(b.offset(0,-8,-11)).isAir(),"a low overhang over the ledge, and the cavern falling away below the gap");
                 h.assertTrue(!SphinxShelf.jibOpen(l,b),"the passage's far end is rock");
+                h.assertTrue(!l.getBlockState(b.offset(way(live[0]))).isAir(),"and so is its near end, behind the shelf that holds still");
+                // A House from before: the near end stands open, and gives the answer away.
+                for(int y=0;y<=1;y++)l.setBlock(b.offset(way(live[0])).above(y),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),2);
                 stand(p,l,b,x(wrong[0]),0,-6.5,180);stand(q,l,b,.5,0,-2.5,180);})
             .thenWaitUntil(()->h.assertTrue(SphinxShelf.record(l,p.getUUID()).getBoolean("Heard"),"her question as the ledge is reached"))
-            .thenExecute(()->h.assertTrue(!SphinxShelf.record(l,q.getUUID()).getBoolean("Heard"),"the friend in the passage has not heard it"))
+            .thenExecute(()->{
+                h.assertTrue(!SphinxShelf.record(l,q.getUUID()).getBoolean("Heard"),"the friend in the passage has not heard it");
+                for(int y=0;y<=1;y++)h.assertTrue(!l.getBlockState(b.offset(way(live[0])).above(y)).isAir(),"by the time anybody is on the ledge the way behind the shelf is rock, in an older House too");})
             .thenWaitUntil(()->h.assertTrue(SphinxShelf.shelfStage(l,b,wrong[0])==1&&SphinxShelf.shelfStage(l,b,other[0])==1&&SphinxShelf.shelfStage(l,b,live[0])==0,"she breathes: two shelves lift past their pins, and the third holds still"))
             .thenWaitUntil(()->h.assertTrue(SphinxShelf.shelfStage(l,b,wrong[0])==0&&SphinxShelf.shelfStage(l,b,other[0])==0,"and they settle again"))
             .thenExecute(()->{
@@ -75,6 +82,7 @@ public final class SphinxShelfTests {
             .thenExecute(()->{
                 press(l,q,b.offset(SphinxShelf.ladder(live[0])));
                 h.assertTrue(SphinxShelf.ladderStage(l,b,live[0])==1&&SphinxShelf.spanned(l,b,live[0]),"the ladder lowered to the fixed shelf lies across the gap");
+                h.assertTrue(l.getBlockState(b.offset(way(live[0]))).isAir()&&l.getBlockState(b.offset(way(live[0])).above()).isAir(),"and the rock behind that shelf draws back");
                 stand(q,l,b,x(live[0]),0,-11.5,180);})
             .thenExecute(()->{var under=b.offset(SphinxShelf.SHELVES[live[0]],-1,-12);h.assertTrue(l.getBlockState(under).getCollisionShape(l,under).max(net.minecraft.core.Direction.Axis.Y)>=.99,"the ladder is something to walk on, out over the gap");})
             .thenExecute(()->stand(q,l,b,x(live[0]),0,SphinxShelf.WALL_Z-.5,180))

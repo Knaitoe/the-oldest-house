@@ -23,7 +23,7 @@ Asking her question again at the grille brings the next breath sooner. The test 
 ## Answering
 
 - **Lowering a ladder** is the answer. Survey pins are locked exactly as in the vestibule, and one ladder moving at a time refuses another.
-- **The fixed shelf.** Its ladder comes down across the gap and lies still. Crossing it, a passage behind that shelf leads round to the way onward and opens it for everyone, rebuilds included.
+- **The fixed shelf.** Its ladder comes down across the gap and lies still. Crossing it, a passage behind that shelf leads round to the way onward and opens it for everyone, rebuilds included. (Since 0.4.841 there is rock before that passage until the ladder is down. It had stood open and told which shelf was the right one.)
 - **A moving shelf.** Its ladder tips forward and catches on its rope, and then:
   - she says "Not that one. That ledge does not hold still.";
   - that ladder's stop pin shows;
