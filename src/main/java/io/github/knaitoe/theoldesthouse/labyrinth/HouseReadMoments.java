@@ -16,9 +16,6 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
-import com.mojang.math.Transformation;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 import static io.github.knaitoe.theoldesthouse.labyrinth.HouseReadSites.Room.*;
 import static io.github.knaitoe.theoldesthouse.labyrinth.HouseReadPropBlock.Part.*;
 
@@ -139,7 +136,7 @@ public final class HouseReadMoments {
             if(part==MIRROR||part==MIRROR_TOP)return true;
         }
         if(room==SHELTER){
-            if(part==JUKEBOX){var t=visit(p,room);
+            if(part==JUKEBOX||part==JUKEBOX_TOP){var t=visit(p,room);
                 // 0.4.765: once the song is on, the jukebox is something to do with one's hands: its strips, read one at a time
                 // (unless it carries the room's card, which it still opens).
                 if(t.getBoolean("SongStarted")&&!p.serverLevel().getBlockState(b.offset(HouseReadRooms.note(room))).getValue(HouseReadPropBlock.WRITING)){int n=t.getInt("Strips");t.putInt("Strips",n+1);save(p,room,t);p.displayClientMessage(Component.literal(STRIPS.get(n%STRIPS.size())).withStyle(net.minecraft.ChatFormatting.GRAY,net.minecraft.ChatFormatting.ITALIC),true);if(n==0)HouseReadSites.act(p,room,"read the jukebox's song strips while the song played");return true;}
@@ -231,7 +228,6 @@ public final class HouseReadMoments {
         }else if(room==SHELTER){
             HouseReadShelter.ensure(p,b,t);
             if(age%120==1)HouseReadSites.sound(p,HouseReadRegistry.RAIN.get(),b.offset(0,1,-26),.65f);
-            if(age%7==0){int side=p.getRandom().nextBoolean()?1:-1;p.serverLevel().sendParticles(p,ParticleTypes.FALLING_WATER,false,b.getX()+side*11.5,b.getY()+4,b.getZ()-2-p.getRandom().nextDouble()*20,3,.1,.15,.3,0);}
             if(p.getZ()<b.getZ()-4)start(p,b,t);
             if(t.getBoolean("SongStarted")&&t.getInt("SongAge")<900){
                 int song=t.getInt("SongAge");long now=p.serverLevel().getGameTime();Long last=LAST_MUSIC.put(p.getUUID(),now);

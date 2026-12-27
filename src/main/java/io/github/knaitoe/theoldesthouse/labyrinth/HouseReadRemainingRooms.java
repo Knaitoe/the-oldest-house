@@ -1,5 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.RugFloorBlock;
+import io.github.knaitoe.theoldesthouse.labyrinth.HouseReadBathBlock.Kind;
 import java.util.*;
 import net.minecraft.core.*;
 import net.minecraft.server.level.ServerLevel;
@@ -24,6 +26,8 @@ public final class HouseReadRemainingRooms {
     public static final double FIGURE_X=9.3,FIGURE_Z=-8.5;
     /** 0.4.172: the lamp over the way on, dark until the room is settled (HouseReadShelter.settle). */
     public static final BlockPos SHELTER_ENTRY=new BlockPos(-3,0,2),DOCK_LANTERN=new BlockPos(3,0,-22),EXIT_LAMP=new BlockPos(3,2,1);
+    /** 0.4.842: a pail under a leak in the shelter's roof. */
+    public static final BlockPos PAIL_AT=new BlockPos(7,0,-2);
     public static final int DOCK_Z=-21;
     /** The middle of the floorboards, between the two rails: the same distance from both strangers. */
     public static boolean middle(BlockPos b,net.minecraft.world.phys.Vec3 at){return Math.abs(at.x-b.getX()-.5)<2.5&&at.z<b.getZ()-1.5&&at.z>b.getZ()-15&&at.y>b.getY()-.5;}
@@ -35,10 +39,10 @@ public final class HouseReadRemainingRooms {
     // 0.4.172 (owner: "Door's behind the counter now"): the vanity stops short of the bedroom door at x 4; its eighth place is
     // the cabinet turning the corner by the tub.
     public static final List<BlockPos> ROUTINE_PLACES=List.of(new BlockPos(-4,1,-8),new BlockPos(-4,1,-9),new BlockPos(-3,1,-9),new BlockPos(-2,1,-9),new BlockPos(-1,1,-9),new BlockPos(1,1,-9),new BlockPos(2,1,-9),new BlockPos(3,1,-9));
-    /** The bar light over the mirror and the light in the middle of the ceiling; the switch turns both off. */
-    public static final List<BlockPos> BATH_LIGHTS=List.of(new BlockPos(0,3,-9),new BlockPos(0,3,-4));
+    /** The bar light over the mirror, the light in the middle of the ceiling and, from 0.4.842, one just inside the door; the switch turns them all off. */
+    public static final List<BlockPos> BATH_LIGHTS=List.of(new BlockPos(0,3,-9),new BlockPos(0,3,-4),new BlockPos(0,3,0));
     private HouseReadRemainingRooms(){}
-    public static AABB bounds(BlockPos b,HouseReadSites.Room room){return switch(room){case WAITING->new AABB(b.getX()-11,b.getY()-3,b.getZ()-19,b.getX()+12,b.getY()+7,b.getZ()+6);case BATHROOM->new AABB(b.getX()-8,b.getY()-3,b.getZ()-16,b.getX()+9,b.getY()+7,b.getZ()+6);case SHELTER->new AABB(b.getX()-24,b.getY()-6,b.getZ()-30,b.getX()+25,b.getY()+10,b.getZ()+9);default->throw new IllegalArgumentException(room.name());};}
+    public static AABB bounds(BlockPos b,HouseReadSites.Room room){return switch(room){case WAITING->new AABB(b.getX()-11,b.getY()-3,b.getZ()-19,b.getX()+12,b.getY()+7,b.getZ()+6);case BATHROOM->new AABB(b.getX()-8,b.getY()-3,b.getZ()-16,b.getX()+9,b.getY()+7,b.getZ()+6);case SHELTER->new AABB(b.getX()+HouseReadLakeside.WEST,b.getY()+HouseReadLakeside.LOW,b.getZ()+HouseReadLakeside.FAR,b.getX()+HouseReadLakeside.EAST+1,b.getY()+HouseReadLakeside.SKY+1,b.getZ()+HouseReadLakeside.NEAR+1);default->throw new IllegalArgumentException(room.name());};}
     private static void box(ServerLevel l,BlockPos b,int x,int y,int z,int X,int Y,int Z,BlockState s){BuildBlocks.box(l,b.offset(x,y,z),b.offset(X,Y,Z),s,F);}
     private static void box(ServerLevel l,BlockPos b,int x,int y,int z,int X,int Y,int Z,Block s){box(l,b,x,y,z,X,Y,Z,s.defaultBlockState());}
     private static void put(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){BuildBlocks.set(l,b.offset(x,y,z),s,F);}
@@ -57,7 +61,7 @@ public final class HouseReadRemainingRooms {
         var random=new Random(id.getMostSignificantBits()^Long.rotateLeft(id.getLeastSignificantBits(),17)^139);var sets=new ArrayList<>(List.of(0,1,2,3));Collections.shuffle(sets,random);
         int[] order=new int[8];for(int k=0;k<4;k++){boolean swap=random.nextBoolean();order[2*k]=sets.get(k)*2+(swap?1:0);order[2*k+1]=sets.get(k)*2+(swap?0:1);}return order;
     }
-    public static void build(ServerLevel l,BlockPos b,HouseReadSites.Room room,UUID owner){switch(room){case WAITING->waiting(l,b);case BATHROOM->bathroom(l,b,owner);case SHELTER->shelter(l,b);default->throw new IllegalArgumentException(room.name());}}
+    public static void build(ServerLevel l,BlockPos b,HouseReadSites.Room room,UUID owner){switch(room){case WAITING->waiting(l,b);case BATHROOM->bathroom(l,b,owner);case SHELTER->HouseReadLakeside.build(l,b);default->throw new IllegalArgumentException(room.name());}}
     private static void waiting(ServerLevel l,BlockPos b){
         box(l,b,-11,-2,-18,11,6,3,Blocks.AIR.defaultBlockState());
         shell(l,b,7,-15,HouseReadRegistry.PANELS.get().defaultBlockState(),HouseReadRegistry.CARPET.get().defaultBlockState(),HouseReadRegistry.CEILING_TILE.get().defaultBlockState(),HouseReadRegistry.PANEL_DOOR.get());
@@ -90,8 +94,26 @@ public final class HouseReadRemainingRooms {
         box(l,b,11,0,-11,11,4,2,HouseReadRegistry.LOT_WALL.get());box(l,b,8,0,-11,10,4,-11,HouseReadRegistry.LOT_WALL.get());box(l,b,8,0,2,10,4,2,HouseReadRegistry.LOT_WALL.get());
         box(l,b,8,4,-10,10,4,1,Blocks.AIR.defaultBlockState());box(l,b,8,5,-11,11,5,2,HouseReadRegistry.OVERCAST.get());put(l,b,9,3,-5,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,9));
     }
+    /**
+     * 0.4.842 (docs/QUIET_ROOMS_0_4_842.md): what a bathroom has in it besides its porcelain. Nine blocks by eleven of bare floor had lain between the
+     * door and the glass. The tub has an end wall now with the shower on it, and a curtain; a low wall stands before the toilet; and along both sides is
+     * what somebody keeps here. The middle of the floor stays free, all the way from the door to the glass and to the bedroom.
+     */
+    private static void furnish(ServerLevel l,BlockPos b){
+        box(l,b,-4,0,-5,-4,3,-5,HouseReadRegistry.TILE.get());box(l,b,-5,3,-7,-5,3,-6,HouseReadRegistry.TILE.get());
+        keep(l,b,-4,3,-7,Kind.ROD_DRAWN,Direction.EAST);keep(l,b,-4,3,-6,Kind.ROD,Direction.EAST);keep(l,b,-4,2,-7,Kind.CURTAIN,Direction.EAST);keep(l,b,-4,1,-7,Kind.CURTAIN_HEM,Direction.EAST);
+        keep(l,b,-4,2,-6,Kind.SHOWER,Direction.NORTH);keep(l,b,-4,1,-6,Kind.RISER,Direction.NORTH);
+        box(l,b,3,0,-5,4,0,-5,HouseReadRegistry.TILE.get());keep(l,b,3,0,-6,Kind.PAPER_ROLL,Direction.NORTH);keep(l,b,4,1,-6,Kind.SHELF,Direction.WEST);
+        // Along the left, from the tub to the radiator by the door.
+        keep(l,b,-4,0,-4,Kind.PRESS_LOW,Direction.EAST);keep(l,b,-4,1,-4,Kind.PRESS_HIGH,Direction.EAST);keep(l,b,-4,0,-3,Kind.HAMPER,Direction.EAST);keep(l,b,-4,0,-1,Kind.TOWEL_STOOL,Direction.EAST);
+        // Along the right: the scale, rolled towels under the bar, a robe on its hook, and a fern in the corner.
+        keep(l,b,4,0,-4,Kind.SCALE,Direction.WEST);keep(l,b,4,0,-3,Kind.BASKET,Direction.WEST);keep(l,b,4,0,-1,Kind.ROBE_LOW,Direction.WEST);keep(l,b,4,1,-1,Kind.ROBE_HIGH,Direction.WEST);keep(l,b,4,0,1,Kind.FERN,Direction.WEST);
+        // One rag rug inside the door.
+        var rug=new Kind[][]{{Kind.RUG_NW,Kind.RUG_N,Kind.RUG_NE},{Kind.RUG_SW,Kind.RUG_S,Kind.RUG_SE}};for(int z=0;z<2;z++)for(int x=0;x<3;x++)keep(l,b,x-1,0,z-3,rug[z][x],Direction.NORTH);
+    }
+    private static void keep(ServerLevel l,BlockPos b,int x,int y,int z,Kind kind,Direction facing){put(l,b,x,y,z,HouseReadBathBlock.of(kind,facing));}
     private static void bathroom(ServerLevel l,BlockPos b,UUID owner){
-        shell(l,b,5,-10,HouseReadRegistry.TILE.get().defaultBlockState(),HouseReadRegistry.LINOLEUM.get().defaultBlockState(),HouseReadRegistry.CEILING.get().defaultBlockState(),HouseReadRegistry.PANEL_DOOR.get());
+        shell(l,b,5,-10,HouseReadRegistry.TILE.get().defaultBlockState(),HouseReadRegistry.BATH_TILE.get().defaultBlockState(),HouseReadRegistry.CEILING.get().defaultBlockState(),HouseReadRegistry.PANEL_DOOR.get());
         // Tile to shoulder height, wallpaper above it.
         box(l,b,-5,2,-10,-5,3,2,HouseReadRegistry.WALLPAPER.get());box(l,b,5,2,-10,5,3,2,HouseReadRegistry.WALLPAPER.get());box(l,b,-5,2,-10,5,3,-10,HouseReadRegistry.WALLPAPER.get());box(l,b,-5,2,2,5,3,2,HouseReadRegistry.WALLPAPER.get());
         // The vanity across the back wall: the sink and its mirror in the middle, the routines four blocks either side, the
@@ -101,41 +123,18 @@ public final class HouseReadRemainingRooms {
         int[] order=routineOrder(owner);
         for(int i=0;i<ROUTINE_PLACES.size();i++)fit(l,b,ROUTINE_PLACES.get(i),HouseReadPropBlock.ROUTINE_BLOCKS.get(order[i]));
         // The tub along the west wall under a frosted window, the toilet and towel bar on the east, a mat, a radiator by the door.
-        fit(l,b,-4,0,-7,TUB_FOOT,Direction.WEST);fit(l,b,-4,0,-6,TUB_HEAD,Direction.WEST);box(l,b,-5,2,-7,-5,2,-6,HouseReadRegistry.WINDOW.get());
+        fit(l,b,-4,0,-7,TUB_FOOT,Direction.WEST);fit(l,b,-4,0,-6,TUB_HEAD,Direction.WEST);box(l,b,-5,2,-7,-5,2,-6,HouseReadRegistry.WINDOW.get());box(l,b,-6,2,-7,-6,2,-6,HouseReadRegistry.NIGHT.get());
         fit(l,b,4,0,-6,TOILET,Direction.WEST);fit(l,b,4,1,-3,TOWEL_BAR,Direction.WEST);fit(l,b,-3,0,-6,BATH_MAT,Direction.EAST);fit(l,b,0,0,-8,BATH_MAT);fit(l,b,-4,0,0,RADIATOR,Direction.EAST);
-        fit(l,b,SWITCH_AT,LIGHT_SWITCH,Direction.NORTH);fit(l,b,BATH_LIGHTS.get(1),PENDANT);
-        // The bedroom beyond the light-controlled door, glimpsed: a turned-down bed, a nightstand and its lamp.
+        fit(l,b,SWITCH_AT,LIGHT_SWITCH,Direction.NORTH);for(int i=1;i<BATH_LIGHTS.size();i++)fit(l,b,BATH_LIGHTS.get(i),PENDANT);
+        furnish(l,b);
+        // The bedroom beyond the light-controlled door, glimpsed: a turned-down bed, a nightstand and its lamp. It has a ceiling, a rug and a window on
+        // the night now, and its own paper on the wall the door is in, where the bathroom's tiles had come through.
         HouseReadRooms.door(l,b,HouseReadMoments.exit(HouseReadSites.Room.BATHROOM),HouseReadRegistry.PANEL_DOOR.get(),Direction.SOUTH);
-        box(l,b,1,-1,-16,8,4,-11,HouseReadRegistry.WALLPAPER.get());box(l,b,2,0,-15,7,3,-11,Blocks.AIR.defaultBlockState());box(l,b,2,-1,-15,7,-1,-11,HouseReadRegistry.FLOORBOARDS.get());
+        box(l,b,1,-1,-15,8,4,-11,HouseReadRegistry.WALLPAPER.get());box(l,b,2,0,-14,7,3,-12,Blocks.AIR.defaultBlockState());box(l,b,4,0,-11,4,1,-11,Blocks.AIR.defaultBlockState());
+        box(l,b,2,-1,-14,7,-1,-12,HouseReadRegistry.FLOORBOARDS.get());put(l,b,4,-1,-11,HouseReadRegistry.FLOORBOARDS.get().defaultBlockState());box(l,b,2,4,-14,7,4,-12,HouseReadRegistry.CEILING.get());
+        box(l,b,3,1,-15,4,2,-15,HouseReadRegistry.WINDOW.get());box(l,b,3,1,-16,4,2,-16,HouseReadRegistry.NIGHT.get());
+        RugFloorBlock.lay((at,rug)->BuildBlocks.set(l,b.offset(at),rug,F),3,-1,-14,5,-13,RugFloorBlock.Tone.BROWN);
         put(l,b,6,0,-13,Blocks.WHITE_BED.defaultBlockState().setValue(BedBlock.FACING,Direction.EAST).setValue(BedBlock.PART,BedPart.FOOT));put(l,b,7,0,-13,Blocks.WHITE_BED.defaultBlockState().setValue(BedBlock.FACING,Direction.EAST).setValue(BedBlock.PART,BedPart.HEAD));
-        fit(l,b,7,0,-15,SIDE_TABLE);fit(l,b,7,1,-15,LAMP);
-    }
-    private static void shelter(ServerLevel l,BlockPos b){
-        box(l,b,-23,-5,-29,23,8,7,Blocks.AIR.defaultBlockState());
-        box(l,b,-23,-5,-29,23,-3,7,Blocks.DEEPSLATE.defaultBlockState());box(l,b,-22,-2,-28,22,-2,6,Blocks.WATER.defaultBlockState());box(l,b,-23,-2,-29,-23,-1,7,Blocks.DEEPSLATE.defaultBlockState());box(l,b,23,-2,-29,23,-1,7,Blocks.DEEPSLATE.defaultBlockState());box(l,b,-23,-2,-29,23,-1,-29,Blocks.DEEPSLATE.defaultBlockState());box(l,b,-23,-2,7,23,-1,7,Blocks.DEEPSLATE.defaultBlockState());
-        box(l,b,-23,0,-29,23,6,-29,HouseReadRegistry.NIGHT.get());box(l,b,-23,0,-29,-23,6,7,HouseReadRegistry.NIGHT.get());box(l,b,23,0,-29,23,6,7,HouseReadRegistry.NIGHT.get());
-        for(int x=-20;x<=20;x+=4)box(l,b,x,0,-28,x+2,2+(Math.abs(x)%3),-27,Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true));
-        // A roofed, dry deck over the lake. The land side is behind the reader; the lake opens ahead.
-        box(l,b,-10,-1,-20,10,-1,3,HouseReadRegistry.PAVILION.get().defaultBlockState());
-        for(int x:new int[]{-10,10})for(int z:new int[]{-19,-9,1})box(l,b,x,0,z,x,4,z,HouseReadRegistry.DOCK_POST.get());
-        for(int z:new int[]{-19,-9,1})box(l,b,-11,5,z,11,5,z,HouseReadRegistry.DOCK_POST.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS,Direction.Axis.X));
-        box(l,b,-11,6,-21,11,6,4,HouseReadRegistry.SHAKE_SLAB.get());
-        // The west and east railings, unbroken, and the lake rail ahead with its steps down to the dock.
-        for(int z=-20;z<=1;z++)if(z!=-19&&z!=-9&&z!=1){put(l,b,-10,0,z,HouseReadRegistry.DOCK_RAIL.get().defaultBlockState());put(l,b,10,0,z,HouseReadRegistry.DOCK_RAIL.get().defaultBlockState());}
-        for(int x=-9;x<=9;x++)if(Math.abs(x)>1)put(l,b,x,0,-20,HouseReadRegistry.DOCK_RAIL.get().defaultBlockState());
-        for(int x=-8;x<=8;x++)fit(l,b,x,4,-9,STRING_LIGHT);
-        // The back wall on the land side: the jukebox against it, the way back to its left and the way on to its right.
-        box(l,b,-10,0,2,10,3,2,HouseReadRegistry.PAVILION.get().defaultBlockState());box(l,b,-10,4,2,10,4,2,HouseReadRegistry.PAVILION.get());
-        put(l,b,0,0,1,HouseReadRegistry.FITTING.get().defaultBlockState().setValue(HouseReadPropBlock.PART,JUKEBOX).setValue(HorizontalDirectionalBlock.FACING,Direction.NORTH));
-        HouseReadRooms.door(l,b,SHELTER_ENTRY,HouseReadRegistry.BOATHOUSE_DOOR.get(),Direction.SOUTH);HouseReadRooms.door(l,b,HouseReadMoments.exit(HouseReadSites.Room.SHELTER),HouseReadRegistry.BOATHOUSE_DOOR.get(),Direction.SOUTH);
-        BuildBlocks.set(l,b.offset(EXIT_LAMP),HouseReadRegistry.FITTING.get().defaultBlockState().setValue(HouseReadPropBlock.PART,PORCH_LIGHT).setValue(HorizontalDirectionalBlock.FACING,Direction.NORTH).setValue(HouseReadPropBlock.TURNED,true),F);
-        // Steps down from the lake rail to a short dock, a dry lantern by them, and a covered rowboat tied alongside.
-        for(int x=-1;x<=1;x++){put(l,b,x,-1,-21,HouseReadRegistry.DOCK_STEP.get().defaultBlockState().setValue(StairBlock.FACING,Direction.SOUTH));box(l,b,x,-2,-27,x,-2,-22,HouseReadRegistry.PAVILION.get().defaultBlockState());}
-        for(int z:new int[]{-22,-27})for(int x:new int[]{-2,2})if(z!=-22||x!=2){var post=HouseReadRegistry.DOCK_RAIL.get().defaultBlockState();put(l,b,x,-2,z,post.setValue(FenceBlock.WATERLOGGED,true));box(l,b,x,-1,z,x,0,z,post);}
-        // The lantern hangs out over the water from an arm on the dock's corner post, clear of the boards.
-        box(l,b,2,-2,-22,2,1,-22,HouseReadRegistry.DOCK_POST.get());put(l,b,3,1,-22,HouseReadRegistry.DOCK_POST.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS,Direction.Axis.X));fit(l,b,DOCK_LANTERN,DECK_LANTERN);fit(l,b,3,-1,-25,ROWBOAT);
-        // A bottle on each rail beside its stranger, the two lit alike.
-        for(int x:new int[]{-10,10}){put(l,b,x,0,-7,HouseReadRegistry.DOCK_RAIL.get().defaultBlockState());fit(l,b,x,1,-7,BOTTLE);}
-        fit(l,b,-6,4,-9,DECK_LANTERN);fit(l,b,6,4,-9,DECK_LANTERN);
+        fit(l,b,7,0,-14,SIDE_TABLE);fit(l,b,7,1,-14,LAMP);
     }
 }

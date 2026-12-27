@@ -51,6 +51,10 @@ public final class HouseReadShelter {
     public static final int LOOK_FROM=10,LOOK_TO=50,SHY=30,ROOM_TICKS=12;
     static final double ROOM_NEAR=5.5,ROOM_STEP=.075;
     public static void ensure(ServerPlayer p,BlockPos b,CompoundTag t){
+        // 0.4.842: the jukebox is as tall as the reader's chest now, its arch in the block over it. One from before that is given its arch.
+        var juke=b.offset(HouseReadRemainingRooms.JUKEBOX_AT);var low=p.serverLevel().getBlockState(juke);
+        if(low.is(HouseReadRegistry.FITTING.get())&&low.getValue(HouseReadPropBlock.PART)==HouseReadPropBlock.Part.JUKEBOX&&p.serverLevel().getBlockState(juke.above()).isAir())
+            p.serverLevel().setBlock(juke.above(),low.setValue(HouseReadPropBlock.PART,HouseReadPropBlock.Part.JUKEBOX_TOP).setValue(HouseReadPropBlock.WRITING,false),Block.UPDATE_CLIENTS);
         if(!t.contains("CastAge"))t.putInt("CastAge",age(p));
         if(!t.contains("LooksUp"))t.putString("LooksUp",p.getRandom().nextBoolean()?"Man":"Woman");
         for(int i=0;i<2;i++){String key=i==0?"Man":"Woman";if(t.hasUUID(key))continue;double x=b.getX()+.5+(i==0?-HouseReadRemainingRooms.FIGURE_X:HouseReadRemainingRooms.FIGURE_X),z=b.getZ()+HouseReadRemainingRooms.FIGURE_Z;if(!p.serverLevel().areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(BlockPos.containing(x,b.getY(),z))))continue;var actor=LiteraryRegistry.ACTOR.get().create(p.serverLevel());if(actor==null)continue;

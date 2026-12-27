@@ -223,6 +223,13 @@ public final class LakeHouseRoomsTests {
         h.assertTrue(HouseWaters.at(BlockPos.ZERO,at)==HouseWaters.color(LabyrinthPlace.LAKE_HOUSE,-40),"the clear lake's, for a House at the middle of the world");
         h.assertTrue(HouseWaters.at(BlockPos.ZERO,new BlockPos(-30000,60,30000))==HouseWaters.OWN,"and the game's own where nothing of the House stands");
         h.assertTrue(HouseWaters.at(new BlockPos(6000,80,6000),at)==HouseWaters.OWN&&HouseWaters.at(BlockPos.ZERO,at)!=HouseWaters.OWN,"a House that comes to stand somewhere else takes its lakes with it, there and back");
+        // 0.4.842: among the rooms every reader has a lake at the boat shelter, and that alone is dark.
+        for(int reader:new int[]{0,1,7}){
+            var shelter=new BlockPos(8192+reader*4096,80,-HouseReadSites.Room.SHELTER.offsetZ);int dusk=HouseWaters.inside(BlockPos.ZERO,shelter.offset(0,-2,-19));
+            h.assertTrue(dusk!=HouseWaters.OWN&&dusk==HouseWaters.inside(BlockPos.ZERO,shelter.offset(-30,-2,-45))&&(dusk>>16&255)+(dusk>>8&255)+(dusk&255)<(0x3F+0x76+0xE4)*2/3,"the shelter's lake is a dark one for reader "+reader+": "+Integer.toHexString(dusk));
+            h.assertTrue(HouseWaters.inside(BlockPos.ZERO,shelter.offset(40,-2,-19))==HouseWaters.OWN&&HouseWaters.inside(BlockPos.ZERO,shelter.offset(0,-2,40))==HouseWaters.OWN&&HouseWaters.inside(BlockPos.ZERO,new BlockPos(shelter.getX(),80,-HouseReadSites.Room.BATHROOM.offsetZ))==HouseWaters.OWN,"and what lies beside it, or in the next room, is not");
+        }
+        h.assertTrue(HouseWaters.inside(BlockPos.ZERO,new BlockPos(0,78,-HouseReadSites.Room.SHELTER.offsetZ-19))==HouseWaters.OWN,"nor is anything where no reader has a room");
         h.succeed();
     }
 

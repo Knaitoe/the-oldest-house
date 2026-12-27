@@ -1,6 +1,5 @@
 package io.github.knaitoe.theoldesthouse.client;
 
-import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -16,10 +15,13 @@ public final class HouseReadClient {
         for(var child:e.getScreen().children())if(child instanceof net.minecraft.client.gui.components.Button b&&b.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents message&&message.getKey().equals("lectern.take_book")){b.visible=false;b.active=false;}
     }
     public static HouseReadSites.Room room(){
-        var mc=Minecraft.getInstance();var origin=HouseSightlineState.origin();if(mc.player==null||mc.level==null||origin==null)return null;
-        int index=(int)Math.round((mc.player.getX()-origin.getX()-8192-.5)/4096);if(index<0||index>=4096)return null;
-        for(var room:HouseReadSites.Room.values()){if(!mc.level.dimension().equals(room.dimension()))continue;var b=new BlockPos(origin.getX()+8192+index*4096,80,origin.getZ()-room.offsetZ);if(HouseReadRooms.bounds(b,room).contains(mc.player.position()))return room;}return null;
+        var mc=Minecraft.getInstance();if(mc.player==null||mc.level==null||HouseSightlineState.origin()==null||index()<0||index()>=4096)return null;
+        for(var room:HouseReadSites.Room.values())if(mc.level.dimension().equals(room.dimension())&&HouseReadRooms.bounds(base(room),room).contains(mc.player.position()))return room;return null;
     }
+    /** Which reader's row of rooms the player stands in. */
+    private static int index(){return (int)Math.round((Minecraft.getInstance().player.getX()-HouseSightlineState.origin().getX()-8192-.5)/4096);}
+    /** Where a room of that row has its own zero. */
+    static BlockPos base(HouseReadSites.Room room){var origin=HouseSightlineState.origin();return new BlockPos(origin.getX()+8192+index()*4096,80,origin.getZ()-room.offsetZ);}
     public static long time(Level level,long ordinary){var mc=Minecraft.getInstance();if(level!=mc.level)return ordinary;var room=room();return room==HouseReadSites.Room.PORCH?12500:room==HouseReadSites.Room.WAITING?9700:room==HouseReadSites.Room.BATHROOM?17000:room==HouseReadSites.Room.SHELTER?16000:room==HouseReadSites.Room.KITCHEN?10100:room==HouseReadSites.Room.FURTHER_DOWN?18000:ordinary;}
     /**
      * No game music in a quiet room. 0.4.703 (owner: "Get rid of monster sounds in clothing room vignette"): nor the game's own cave

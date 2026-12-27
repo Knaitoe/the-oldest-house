@@ -30,6 +30,8 @@ public final class HouseReadTests {
     @AfterBatch(batch="read_light") public static void lightDone(ServerLevel ignored){close();}
     @AfterBatch(batch="read_shelter") public static void shelterDone(ServerLevel ignored){close();}
     @AfterBatch(batch="read_shelter_ends") public static void shelterEndsDone(ServerLevel ignored){close();}
+    @AfterBatch(batch="read_benches") public static void benchesDone(ServerLevel ignored){close();}
+    @AfterBatch(batch="read_jukebox") public static void jukeboxDone(ServerLevel ignored){close();}
     @AfterBatch(batch="read_kitchen") public static void kitchenDone(ServerLevel ignored){close();}
     @AfterBatch(batch="read_closet") public static void closetDone(ServerLevel ignored){close();}
     @AfterBatch(batch="read_manual_card") public static void manualCardDone(ServerLevel ignored){close();}
@@ -620,6 +622,41 @@ public final class HouseReadTests {
               var shown=HouseReadStory.last(p.getUUID());h.assertTrue(shown!=null&&shown.title()&&shown.text().equals(HouseReadStory.closing(HouseReadSites.Room.SHELTER)+HouseReadStory.PAGE+HouseReadStory.HAUNTED+HouseReadStory.PAGE+HouseReadStory.WARNING_LEAD+HouseReadStory.PAGE+HouseReadStory.WARNING),"the last quiet room ends on the warning that this house has ghosts in it: "+shown);
           }).thenWaitUntil(()->h.assertTrue(HouseReadSites.inside(p)==null&&!LabyrinthDoors.isBusy(p),"and then the House takes the reader on"))
           .thenExecute(()->{h.assertTrue(p.getHealth()==20&&f.data().returnCount(p.getUUID())==0,"neither solitude nor company punishes or rewards the reader");h.assertTrue(HouseReadSites.state(p.server,p.getUUID()).getCompound(HouseReadSites.Room.SHELTER.key()).getUUID("Man").equals(cast[0]),"leaving never restages or replaces the original cast");}).thenSucceed();
+    }
+
+    /** 0.4.842: the jukebox stands in two halves, and either of them answers. A shelter from before it had its arch is given it. */
+    @GameTest(template="empty",batch="read_jukebox",timeoutTicks=4000)
+    public static void theJukeboxAnswersAtItsArchAndAnOlderShelterIsGivenOne(GameTestHelper h){
+        var f=fixture(h);var p=player(h,f,"jukebox_reader");var at=f.origin.offset(0,0,-5);f.chunks.hold(f.in,new AABB(at).inflate(8));BlockPos[] juke={null};LabyrinthData.Door[] from={null};
+        h.onEachTick(()->transition(p));
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"source loaded")).thenExecute(()->{from[0]=source(f);stand(p,f.in,at,.5,0,2);HouseReadSites.prepare(p,HouseReadSites.Room.SHELTER);})
+          .thenWaitUntil(()->h.assertTrue(ready(p,HouseReadSites.Room.SHELTER),"the shelter is built"))
+          .thenExecute(()->{var b=HouseReadSites.base(p.server,p.getUUID(),HouseReadSites.Room.SHELTER);f.chunks.hold(f.in,HouseReadRooms.bounds(b,HouseReadSites.Room.SHELTER));juke[0]=b.offset(HouseReadRemainingRooms.JUKEBOX_AT);
+              h.assertTrue(arched(f,juke[0]),"it is built with its arch");f.in.setBlock(juke[0].above(),Blocks.AIR.defaultBlockState(),18);
+              seed(p,HouseReadSites.Room.SHELTER,from[0]);stand(p,f.in,b,.5,0,-1.2);})
+          .thenWaitUntil(()->h.assertTrue(arched(f,juke[0]),"and one that stood without it has it now"))
+          .thenExecute(()->{h.assertTrue(!visit(p,HouseReadSites.Room.SHELTER).getBoolean("SongStarted"),"nothing plays yet");click(p,juke[0].above());h.assertTrue(visit(p,HouseReadSites.Room.SHELTER).getBoolean("SongStarted"),"a hand on the arch starts the song like one on the buttons");})
+          .thenSucceed();
+    }
+    private static boolean arched(LiteraryTests.Fixture f,BlockPos juke){
+        var low=f.in.getBlockState(juke);var high=f.in.getBlockState(juke.above());
+        return low.is(HouseReadRegistry.FITTING.get())&&low.getValue(HouseReadPropBlock.PART)==HouseReadPropBlock.Part.JUKEBOX&&high.is(HouseReadRegistry.FITTING.get())&&high.getValue(HouseReadPropBlock.PART)==HouseReadPropBlock.Part.JUKEBOX_TOP
+                &&high.getValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING)==low.getValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING);
+    }
+
+    /** 0.4.842: the benches at the long tables and along the wall can be sat on. A reader looks the way the bench does, and gets up beside it, not on the table. */
+    @GameTest(template="empty",batch="read_benches",timeoutTicks=4000)
+    public static void theSheltersBenchesSeatAReaderAndLetThemUpBesideThem(GameTestHelper h){
+        var f=fixture(h);var p=player(h,f,"bench_reader");var at=f.origin.offset(0,0,-5);f.chunks.hold(f.in,new AABB(at).inflate(8));LabyrinthData.Door[] from={null};
+        h.onEachTick(()->transition(p));
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"source loaded")).thenExecute(()->{from[0]=source(f);stand(p,f.in,at,.5,0,2);HouseReadSites.prepare(p,HouseReadSites.Room.SHELTER);})
+          .thenWaitUntil(()->h.assertTrue(ready(p,HouseReadSites.Room.SHELTER),"the shelter is built"))
+          .thenExecute(()->{var b=HouseReadSites.base(p.server,p.getUUID(),HouseReadSites.Room.SHELTER);f.chunks.hold(f.in,HouseReadRooms.bounds(b,HouseReadSites.Room.SHELTER));seed(p,HouseReadSites.Room.SHELTER,from[0]);
+              // The far bench of the left table, its near one, and the one by the wall one comes in by.
+              for(double[] c:new double[][]{{-7,-18,-6.5,-18.8,0},{-7,-16,-6.5,-14.7,180},{-7,1,-6.5,-.2,180}}){var bench=b.offset((int)c[0],0,(int)c[1]);stand(p,f.in,b,c[2],0,c[3]);click(p,bench);
+                  h.assertTrue(p.isPassenger()&&Math.abs(net.minecraft.util.Mth.wrapDegrees(p.getYRot()-c[4]))<1,"a reader sits on the bench at "+c[0]+","+c[1]+" and looks to "+c[4]+", now "+p.getYRot()+", sitting "+p.isPassenger());
+                  p.stopRiding();h.assertTrue(!p.isPassenger()&&Math.abs(p.getY()-b.getY())<.01&&f.in.noCollision(p)&&p.distanceToSqr(bench.getBottomCenter())<4,"and gets up on the floor beside it: "+p.position().subtract(Vec3.atLowerCornerOf(b)));}
+          }).thenSucceed();
     }
 
     @GameTest(template="empty",batch="read_shelter_ends",timeoutTicks=4000)

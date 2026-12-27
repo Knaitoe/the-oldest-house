@@ -306,10 +306,10 @@ public enum LabyrinthPlace {
     BACKSEAT("backseat",Kind.ONE_SHOT,105,new BoundingBox(-14,-3,-58,14,18,4),literaryEntry()),
     SILO("silo",Kind.ONE_SHOT,106,new BoundingBox(-12,-3,-12,12,69,16),List.of(new DoorSpec("entry",new BlockPos(0,0,13),Direction.SOUTH,LabyrinthData.RETURN))),
     READ_COATROOM("hall_coatrack",Kind.INTERLUDE,107,new BoundingBox(-8,-2,-16,8,6,4),List.of()),
-    READ_PORCH("screen_door",Kind.INTERLUDE,108,new BoundingBox(-25,-4,-48,25,18,16),List.of()),
+    READ_PORCH("screen_door",Kind.INTERLUDE,108,new BoundingBox(-34,-5,-58,34,22,24),List.of()),
     READ_WAITING("waiting_chair",Kind.INTERLUDE,109,new BoundingBox(-11,-3,-19,11,7,5),List.of()),
     READ_BATHROOM("night_sink",Kind.INTERLUDE,110,new BoundingBox(-8,-3,-16,8,7,5),List.of()),
-    READ_SHELTER("jukebox_shelter",Kind.INTERLUDE,111,new BoundingBox(-24,-6,-30,24,10,8),List.of()),
+    READ_SHELTER("jukebox_shelter",Kind.INTERLUDE,111,new BoundingBox(-34,-7,-50,34,15,12),List.of()),
     /** 0.4.168: the kitchen table, the first quiet room. */
     READ_KITCHEN("kitchen_table",Kind.INTERLUDE,112,new BoundingBox(-7,-3,-17,8,6,5),List.of()),
     /** 0.4.782: Further Down, the knock hall, the seventh quiet room, met after the shelter and before the porch. */

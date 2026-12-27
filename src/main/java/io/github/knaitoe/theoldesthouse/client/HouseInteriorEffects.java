@@ -48,6 +48,9 @@ public final class HouseInteriorEffects extends DimensionSpecialEffects {
         var woods=GoatmanClient.woods(camera.getBlockPosition());if(woods!=null){GoatmanClient.drawSky(view,camera.getPosition(),woods);return true;}
         SkyDome.inTheLandsAir(camera,partial,foggy,setupFog,()->drawSkyAt(HouseSightlineState.origin(),camera.getBlockPosition(),view,level.getSkyColor(camera.getPosition(),partial),level.getTimeOfDay(partial)));return true;
     }
+    /** 0.4.842: the rain round the boat shelter is the room's own. Everywhere else in here the game is left to it. */
+    @Override public boolean renderSnowAndRain(ClientLevel level,int ticks,float partial,net.minecraft.client.renderer.LightTexture light,double x,double y,double z){return HouseReadRain.draw(level,ticks,partial,light,x,y,z);}
+    @Override public boolean tickRain(ClientLevel level,int ticks,Camera camera){return HouseReadRain.tick(level,ticks,camera);}
     @SubscribeEvent(priority=EventPriority.LOWEST) public static void color(ViewportEvent.ComputeFogColor e){
         // A scene that authors its own fog colour (the Goatman vigil and dawn, the hospital, the side mazes) keeps it.
         if(black()&&e.getCamera().getFluidInCamera()==FogType.NONE&&!GoatmanClient.authorsFog()&&!NovelSceneClient.authorsFog()&&!StaircaseLeakClient.active()&&StaircaseLeakClient.returnLight()==0){e.setRed(0);e.setGreen(0);e.setBlue(0);}
