@@ -98,10 +98,10 @@ public final class LiveExpeditionClient {
         }
         if(step==10){
             mc.options.keyUp.setDown(false);
-            if(ticks==30)click(mc,target.offset(-2,1,-5),ticks);
-            if(ticks==65)click(mc,target.offset(-2,0,-5),ticks);
-            if(ack!=10&&ticks>95&&mc.level.getBlockState(target.offset(-2,0,-5)).is(io.github.knaitoe.theoldesthouse.labyrinth.StaircaseLeakRegistry.PROP.get())
-                    &&mc.level.getBlockState(target.offset(-2,0,-5)).getValue(io.github.knaitoe.theoldesthouse.labyrinth.StaircaseLeakProps.KIND)==io.github.knaitoe.theoldesthouse.labyrinth.StaircaseLeakProps.Kind.DRAWER_OPEN){
+            var candle=thing(mc,target,io.github.knaitoe.theoldesthouse.labyrinth.StaircaseLeakProps.Kind.CANDLE);var drawer=thing(mc,target,io.github.knaitoe.theoldesthouse.labyrinth.StaircaseLeakProps.Kind.DRAWER);
+            if(ticks==30&&candle!=null)click(mc,candle,ticks);
+            if(ticks==65&&drawer!=null)click(mc,drawer,ticks);
+            if(ack!=10&&ticks>95&&thing(mc,target,io.github.knaitoe.theoldesthouse.labyrinth.StaircaseLeakProps.Kind.DRAWER_OPEN)!=null){
                 if(!StaircaseLeakClient.active())throw new IllegalStateException("LIVE EXPEDITION private scene lease missing");
                 if(ack!=10){shot=role+"-leak";ack(mc,10);}
             }
@@ -311,6 +311,12 @@ public final class LiveExpeditionClient {
     private static void walk(Minecraft mc,BlockPos target) {
         double dx=target.getX()+.5-mc.player.getX();double dz=Math.abs(dx)>.12?0:target.getZ()+.5-mc.player.getZ();
         mc.player.setYRot((float)Math.toDegrees(Math.atan2(-dx,dz)));mc.player.setXRot(0);mc.options.keyUp.setDown(true);
+    }
+    /** Where a thing of the household stands in the scene whose door is at {@code door}: found by what it is. 0.4.848 stood the drawer a block further back, and this had gone on clicking the old cell. */
+    private static BlockPos thing(Minecraft mc,BlockPos door,io.github.knaitoe.theoldesthouse.labyrinth.StaircaseLeakProps.Kind kind){
+        for(var at:BlockPos.betweenClosed(door.offset(-6,0,-8),door.offset(6,3,0))){var s=mc.level.getBlockState(at);
+            if(s.is(io.github.knaitoe.theoldesthouse.labyrinth.StaircaseLeakRegistry.PROP.get())&&s.getValue(io.github.knaitoe.theoldesthouse.labyrinth.StaircaseLeakProps.KIND)==kind)return at.immutable();}
+        return null;
     }
     private static void click(Minecraft mc,BlockPos pos,int age) {
         if(age-clicked<30)return;clicked=age;

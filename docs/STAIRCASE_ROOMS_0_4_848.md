@@ -60,5 +60,6 @@ household remembers of it, stays.
 - The rules every other place in the House is held to (nothing hangs in the air, furniture stands with its back to something, rails join) are asked of these rooms as well. They
   found 32 things in the old ones.
 - The cases about the scenes on the staircase, the written sheets and the way down the stairs were run whole.
+- The live proof, in which two real clients play the repair room together, had gone on clicking the cell where the drawer stood before. It looks for the drawer itself now.
 
 No change of protocol, and the Witness pool is as it was.
