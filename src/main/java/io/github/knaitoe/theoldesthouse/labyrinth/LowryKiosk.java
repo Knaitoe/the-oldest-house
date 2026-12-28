@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Blocks;
 
 /**
  * 0.4.792, Until Evening, the bus and the first night (docs/design/plans/2026-12-07-until-evening-the-bus-and-the-first-night.md):
@@ -14,6 +16,17 @@ public final class LowryKiosk {
     private LowryKiosk(){}
     static final String KEY="lowry_clerk";
     private static final LowryThings.Purchase[] GOODS={LowryThings.Purchase.COFFEE,LowryThings.Purchase.CANDY,LowryThings.Purchase.NOTHING};
+
+    /** 0.4.850: a pane of the kiosk's own window, over its counter. The game takes a hand held toward the clerk for one on the pane. */
+    static boolean isGlass(BlockGetter l,BlockPos pos){
+        if(!l.getBlockState(pos).is(Blocks.GLASS_PANE))return false;var counter=l.getBlockState(pos.below());
+        return LowryBlock.is(counter,LowryBlock.Kind.KIOSK_COFFEE)||LowryBlock.is(counter,LowryBlock.Kind.KIOSK_REGISTER)||LowryBlock.is(counter,LowryBlock.Kind.KIOSK_CANDY);
+    }
+    /** 0.4.850: the clerk behind it, spoken to as by a hand on her. */
+    static void call(ServerPlayer p){
+        if(LiteraryVignettes.current(p)!=UntilEvening.PLACE)return;var b=LiteraryVignettes.base(p,UntilEvening.PLACE);if(b==null)return;
+        LiteraryVignettes.talk(p,LowryPeople.find(p.serverLevel(),b,LowryPeople.CLERK));
+    }
 
     /** A reader speaks to the clerk: she says her line, in turn as before, and the panel opens. */
     static void talk(ServerPlayer p,LiteraryActor a,BlockPos b,CompoundTag own){

@@ -24,6 +24,12 @@ The tests had known every tread of that stair, and had stood a body on each. How
 One did get off all of these: at the top, turn to the wall the ladder hangs on, get both feet on its edge, and jump. But nothing says so, and aboard the yacht there is
 somebody coming up behind. Now whoever holds on forward comes out at the top, whichever way they turn there.
 
+## The clerk behind her window
+
+The night coach in [Until Evening](UNTIL_EVENING_0_4_792.md) stops once, at a kiosk. The clerk stands there behind a whole pane of glass, and the game takes a hand held out
+toward her for one on the pane. The goods on the counter could be bought. What she answers about Lowry, the road and the buses nobody had heard. A hand on the glass speaks
+to her now.
+
 ## A body that climbs and swims as a player does
 
 The walking body of the building rules (`labyrinth/OnFoot`) had stood up over the last rung of a ladder as if there were another, and had come out of water and off a rope
@@ -32,7 +38,7 @@ an eighth, and off a ladder's end as described above.
 
 ## Older worlds
 
-The carpenters build the stair anew every night, so the Winchester house is right at once. A yacht that stands already is given its two rungs while somebody is aboard, and
+The carpenters build the stair anew every night, so the Winchester house is right at once, and so is the clerk's window. A yacht that stands already is given its two rungs while somebody is aboard, and
 the hatch under a depot that stands is turned on the last night, neither of them while anybody is in the way. The tank's neck comes with a Borrasca that is built from now on.
 
 ## How it was tested
@@ -43,5 +49,7 @@ the hatch under a depot that stands is turned on the last night, neither of them
   moves the player up these ladders, with forward held and nothing else.
 - `HatchTests#outOfWaterAndUpARopeOrALadderTheWalkingBodyComesAsFarAsTheGames` lets the game move a player at 48 edges and asks the walking body about each of them. It had
   been wrong about 25.
+- `UntilEveningBusTests#theClerkIsSpokenToThroughTheGlass` stands before each of the three things on the counter, looks the clerk in the eye, and lets the game say what is
+  pointed at.
 
-All five failed on the old code.
+All six failed on the old code.

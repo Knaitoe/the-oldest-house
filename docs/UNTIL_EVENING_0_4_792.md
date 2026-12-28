@@ -41,7 +41,7 @@ Protocol 228: two new gestures, so a client and a server must both be 0.4.792.
 
 ### At the kiosk
 
-- **The clerk.** Spoken to, the clerk says her line, as before, and a panel opens. Until the reader has bought something it offers her
+- **The clerk.** Spoken to (since [0.4.850](HATCHES_0_4_850.md) by a hand on the glass before her), the clerk says her line, as before, and a panel opens. Until the reader has bought something it offers her
   three goods, *Coffee*, *A candy bar* and *Just change for the phone*: the same sale as the rack's, rung up at the register, and she says
   what it is. The rack and the clerk sell one thing to a reader a ride between them. Always it offers three questions, *What's at
   Lowry?*, *Will the road stay open?* and *Many buses through here?*, each answered as often as asked, and *Goodbye*.

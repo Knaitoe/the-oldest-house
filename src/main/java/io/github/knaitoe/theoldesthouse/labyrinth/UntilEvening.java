@@ -366,9 +366,14 @@ public final class UntilEvening {
     }
 
     public static void build(ServerLevel l,BlockPos b){LowrySite.build(l,b);}
-    /** 0.4.776: a hand on an iron door, which the game itself never opens by hand: in a copy it is the staff door (LowryStaff). */
+    /** 0.4.776: a hand on an iron door, which the game itself never opens by hand: in a copy it is the staff door (LowryStaff).
+     * 0.4.850: and a hand on the glass over the kiosk's counter, where whoever points at the clerk points at the pane before her (LowryKiosk). */
     @SubscribeEvent public static void rightClick(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock e){
-        if(!(e.getEntity() instanceof ServerPlayer p)||e.getHand()!=net.minecraft.world.InteractionHand.MAIN_HAND)return;
+        if(e.getHand()!=net.minecraft.world.InteractionHand.MAIN_HAND)return;
+        if(LowryKiosk.isGlass(e.getLevel(),e.getPos())){
+            if(e.getEntity() instanceof ServerPlayer p)LowryKiosk.call(p);
+            e.setCanceled(true);e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);return;}
+        if(!(e.getEntity() instanceof ServerPlayer p))return;
         var s=e.getLevel().getBlockState(e.getPos());if(!s.is(net.minecraft.world.level.block.Blocks.IRON_DOOR))return;
         if(use(p,e.getPos(),s)){e.setCanceled(true);e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);}
     }

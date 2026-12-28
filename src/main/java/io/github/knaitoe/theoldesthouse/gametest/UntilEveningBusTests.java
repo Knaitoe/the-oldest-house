@@ -24,6 +24,7 @@ public final class UntilEveningBusTests {
     @AfterBatch(batch="until_evening_bus_swap") public static void swap(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_bus_seatmates") public static void mates(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_bus_clerk") public static void clerk(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_bus_glass") public static void glass(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_bus_lonnie_road") public static void lonnie0(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_bus_lonnie_off") public static void lonnie1(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_bus_room_lies") public static void lies(ServerLevel l){UntilEveningTests.close();}
@@ -143,6 +144,28 @@ public final class UntilEveningBusTests {
                 h.assertTrue(Talk.choose(c[0],"Goodbye")&&Talk.replies(c[0]).isEmpty(),"goodbye");
                 UntilEveningPeopleTests.talkTo(f,c[1],LowryPeople.CLERK);
                 h.assertTrue(Talk.choose(c[1],"A candy bar")&&count(c[1],LowryRegistry.CANDY.get())==1&&f.own(c[1],P).getString("Kiosk").equals("CANDY"),"the other reader's candy bar");})
+            .thenSucceed();
+    }
+
+    /** 0.4.850: a pane stands between the counter and the clerk, and whoever points at the clerk points at the pane. A hand on it speaks to the clerk, from
+     * each of the three places before the counter. */
+    @GameTest(template="empty",batch="until_evening_bus_glass",timeoutTicks=3000)
+    public static void theClerkIsSpokenToThroughTheGlass(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningTests.riding(h,f,c,"glass")
+            .thenWaitUntil(()->h.assertTrue(LowryPeople.find(l,f.base(P),LowryPeople.CLERK)!=null,"the clerk at her counter"))
+            .thenExecute(()->{
+                var b=f.base(P);var p=c[0];var clerk=LowryPeople.find(l,b,LowryPeople.CLERK);p.stopRiding();
+                for(var goods:new BlockPos[]{LowrySite.KIOSK_COFFEE,LowrySite.KIOSK_REGISTER,LowrySite.KIOSK_CANDY}){
+                    var stand=b.offset(goods).west();p.teleportTo(l,stand.getX()+.5,stand.getY(),stand.getZ()+.5,java.util.Set.of(),-90,0);
+                    h.assertTrue(OnFoot.from(l,net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(stand.offset(-8,-2,-8),stand.offset(8,4,8)),stand).reached().size()>20,"there is ground before the counter at "+goods);
+                    var eye=p.getEyePosition();var face=clerk.getEyePosition();
+                    var hit=l.clip(new net.minecraft.world.level.ClipContext(eye,face,net.minecraft.world.level.ClipContext.Block.OUTLINE,net.minecraft.world.level.ClipContext.Fluid.NONE,p));
+                    h.assertTrue(hit.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK&&l.getBlockState(hit.getBlockPos()).is(net.minecraft.world.level.block.Blocks.GLASS_PANE),"the pane is pointed at from "+goods);
+                    p.gameMode.useItemOn(p,l,p.getMainHandItem(),net.minecraft.world.InteractionHand.MAIN_HAND,hit);
+                    h.assertTrue(Talk.replies(p).stream().anyMatch(s->s.startsWith("What's at Lowry")),"spoken to through the glass at "+goods+": "+Talk.replies(p));
+                    h.assertTrue(Talk.choose(p,"What's at Lowry")&&heard(p,LowryTexts.CLERK_LOWRY)&&Talk.choose(p,"Goodbye"),"answered through the glass");
+                }})
             .thenSucceed();
     }
 
