@@ -30,7 +30,7 @@ public final class PolaroidBlock extends HorizontalDirectionalBlock {
     public static BlockState of(Kind kind,Direction facing,int stage){return PolaroidRegistry.FITTING.get().defaultBlockState().setValue(KIND,kind).setValue(FACING,facing).setValue(STAGE,stage);}
     public static boolean is(BlockState s,Kind kind){return s.is(PolaroidRegistry.FITTING.get())&&s.getValue(KIND)==kind;}
     public static Kind kind(BlockState s){return s.is(PolaroidRegistry.FITTING.get())?s.getValue(KIND):null;}
-    public static int stages(Kind k){return switch(k){case SEAT,PROJECTOR->3;case PHOTO,BALLOON,GRATE,VENT,HATCH,AISLE_LIGHT,SCREEN,EXIT_SIGN->2;default->1;};}
+    public static int stages(Kind k){return switch(k){case SEAT,PROJECTOR,GRATE->3;case PHOTO,BALLOON,VENT,HATCH,AISLE_LIGHT,SCREEN,EXIT_SIGN->2;default->1;};}
     @Override protected MapCodec<? extends HorizontalDirectionalBlock> codec(){return CODEC;}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(FACING,KIND,STAGE);}
     public static int light(BlockState s){
@@ -59,7 +59,8 @@ public final class PolaroidBlock extends HorizontalDirectionalBlock {
             case PHOTO->Block.box(4,0,3,12,.5,13);
             case BALLOON->Block.box(3,2,3,13,14,13);
             case RAFT->Block.box(0,0,0,16,3,16);
-            case GRATE,VENT->stage==0?box(f,0,0,14,16,16,16):box(f,0,0,0,1,16,16);
+            case VENT->stage==0?box(f,0,0,14,16,16,16):box(f,0,0,0,1,16,16);
+            case GRATE->stage==0?box(f,0,0,14,16,16,16):stage==1?box(f,0,0,0,4,16,16):Shapes.empty();
             case BOWL->Block.box(4,0,4,12,3,12);
             case CLOTHES->Block.box(0,0,0,16,4,16);
             case HATCH->stage==0?Block.box(0,13,0,16,16,16):box(f,0,0,0,16,16,3);

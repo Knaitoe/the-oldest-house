@@ -140,6 +140,80 @@ public final class PittTests {
     }
     @AfterBatch(batch="pitt_line") public static void lineDone(ServerLevel l){close();}
 
+    // ------------------------------------------------------------------------------------------------ 0.4.849: all of it on foot
+    /** From the staging ledge through the Tomb and the wind tunnel, which is a crouch high, into the round room. */
+    private static Afoot into(Afoot way){return way.to(.5,0,-15.5).to(.5,0,-34.5).stooped(.5,0,-35.5).stooped(.5,0,-37.7).to(.5,-2,-41.5).to(-1.5,-2,-42.5);}
+    private static Afoot out(Afoot way){return way.to(-1.5,-2,-42.5).to(.5,-2,-41.5).to(.5,0,-38.4).stooped(.5,0,-35.5).to(.5,0,-34.5).to(.5,0,-16.5).to(.5,0,-12.5);}
+    /** Round the stone that was pushed out, down the three drops through the three squeezes, and off the last of them onto the ledge. */
+    private static Afoot down(Afoot way){return way.to(-3.5,-2,-42.5).to(-3.5,-2,-44.5).to(-6.5,-2,-44.5).to(-6.5,-9,-45.5).to(-2.5,-9,-45.5).to(-1.5,-15,-45.5).to(2.5,-15,-45.5).to(3.5,-21,-45.5).to(3.5,-21,-49.5).to(3.5,-24,-50.5).to(2.5,-24,-51.5);}
+    private static Afoot up(Afoot way){return way.to(3.5,-24,-50.5).to(3.5,-21,-50.5).to(3.5,-21,-45.5).to(3.5,-15,-45.5).to(-1.5,-15,-45.5).to(-1.5,-9,-45.5).to(-6.5,-9,-45.5).to(-6.5,-2,-45.5).to(-6.5,-2,-44.5).to(-3.5,-2,-44.5).to(-3.5,-2,-42.5);}
+    /** The draft keeps blowing: what the still air does in the Tomb is another case's. */
+    private static Afoot draft(LiteraryTests.Fixture f,Afoot way){return way.stillWhile(()->{if(PittGame.phase(set(f))!=PittGame.P_SAFE&&PittGame.phase(set(f))!=PittGame.P_STILL)PittGame.force(f.in.getServer(),PittGame.P_SAFE);return false;});}
+
+    /** Nobody was laid down before the hole on its far side: whoever came back to it stood there as before a wall, and alone nobody could end this visit. */
+    @GameTest(template="empty",batch="pitt_race",timeoutTicks=6000)
+    public static void aReaderGetsOutAheadOfTheCollapseOnTheirOwnHandsAndKnees(GameTestHelper h){
+        var f=fixture(h);var p=f.player("pitt_race",P);var b=f.base(P);
+        var seq=h.startSequence().thenExecute(()->{hold(f);caver(f,p);visit(f,p,1);}).thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&set(f).getInt("RunVisit")==2,"the second visit"))
+            .thenExecute(()->{for(var a:PittCave.ANCHORS){f.at(p,P,.5,0,a.getZ()+.5);clickFrom(f,p,a);}f.at(p,P,.5,0,-12.5);});
+        seq=Afoot.walk(h,seq,"through the hole to the round room",()->draft(f,into(new Afoot(p,b))));
+        seq=seq.thenExecute(()->{clickFrom(f,p,new BlockPos(-3,-3,-45));h.assertTrue(set(f).getInt("Collapse")>0,"looking at the stone's track brings the room down");})
+            .thenIdle(20);
+        seq=Afoot.walk(h,seq,"back along the line, ahead of the collapse",()->out(new Afoot(p,b)).atAPlayersPace());
+        seq.thenWaitUntil(()->h.assertTrue(f.own(p,P).getInt("Beat")==2&&f.own(p,P).getBoolean("Escaped207"),"out on the staging ledge again, the second visit is done"))
+            .thenExecute(()->{h.assertTrue(f.own(p,P).getInt("Blackouts207")==0,"and it never caught them");Afoot.told(p);})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="pitt_race") public static void raceDone(ServerLevel l){close();}
+
+    /** What was missing of the second chimney's ropes until 0.4.849. */
+    private static final java.util.List<BlockPos> OLD_ROPES=java.util.List.of(PittCave.MOUTH_B,new BlockPos(PittCave.MOUTH_B.getX(),-8,PittCave.MOUTH_B.getZ()),new BlockPos(3,-20,-46),new BlockPos(3,-21,-51),new BlockPos(3,-22,-51),new BlockPos(3,-23,-51));
+    /** The first and the third rope hung too high to be reached, the first ended a block under the hole's rim, nothing hung in the last hole, and no squeeze could be crept into from a rope. */
+    @GameTest(template="empty",batch="pitt_home",timeoutTicks=9000)
+    public static void theThirdVisitGoesDownBradsRopesAndHomeUpThem(GameTestHelper h){
+        var f=fixture(h);var p=f.player("pitt_home",P);var b=f.base(P);
+        var seq=h.startSequence().thenExecute(()->{hold(f);caver(f,p);visit(f,p,2);}).thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&set(f).getInt("RunVisit")==3,"the third visit"))
+            // As an older cave's ropes hang for whoever saved the game in it and comes back to it there.
+            .thenExecute(()->{for(var at:OLD_ROPES)f.out.removeBlock(b.offset(at),false);f.at(p,P,.5,0,-12.5);})
+            .thenWaitUntil(()->{for(var at:OLD_ROPES)h.assertTrue(f.out.getBlockState(b.offset(at)).getBlock() instanceof PittClimbBlock,"an older cave's ropes are put right while somebody is in it: "+at.toShortString());});
+        seq=Afoot.walk(h,seq,"down to the ledge at the chimney's foot",()->draft(f,down(into(new Afoot(p,b)))));
+        seq=seq.thenWaitUntil(()->h.assertTrue(f.own(p,P).getInt("Beat")==3,"the ledge ends the third visit"));
+        seq=Afoot.walk(h,seq,"home up the ropes",()->draft(f,out(up(new Afoot(p,b)))));
+        seq.thenExecute(()->h.assertTrue(PittCave.onStaging(p.position().subtract(b.getX(),b.getY(),b.getZ()))&&f.own(p,P).getInt("Blackouts207")==0&&f.own(p,P).getInt("Falls207")==0,"on the staging ledge again on their own feet"))
+            .thenExecute(()->{Afoot.told(p);Afoot.nobodyLiesInTheOpen(h,p,b,P.room().moved(b.getX(),b.getY(),b.getZ()),()->PittGame.crawling(p,b));}).thenSucceed();
+    }
+    @AfterBatch(batch="pitt_home") public static void homeDone(ServerLevel l){close();}
+
+    /** The chimney the reader is shown first pinches out; whoever has looked comes up again. */
+    @GameTest(template="empty",batch="pitt_first_chimney",timeoutTicks=6000)
+    public static void whoeverLooksIntoTheFirstChimneyComesUpAgain(GameTestHelper h){
+        var f=fixture(h);var p=f.player("pitt_first_chimney",P);var b=f.base(P);
+        var seq=h.startSequence().thenExecute(()->{hold(f);caver(f,p);visit(f,p,1);}).thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&set(f).getInt("RunVisit")==2,"the second visit"))
+            .thenExecute(()->f.at(p,P,1.5,-2,-46.5));
+        seq=Afoot.walk(h,seq,"down the first chimney and into its squeeze",()->draft(f,new Afoot(p,b).to(4.5,-2,-47.5).to(4.5,-9,-49.5).to(.5,-9,-49.5)));
+        seq=Afoot.walk(h,seq,"up again into the round room",()->draft(f,new Afoot(p,b).to(4.5,-9,-49.5).to(4.5,-2,-49.5).to(4.5,-2,-47.5)));
+        seq.thenExecute(()->Afoot.told(p)).thenSucceed();
+    }
+    @AfterBatch(batch="pitt_first_chimney") public static void firstChimneyDone(ServerLevel l){close();}
+
+    /** The open hatch could not be climbed out of: the ladder ends at its foot, and an open lid over any ladder but the game's own is none. */
+    @GameTest(template="empty",batch="pitt_moor",timeoutTicks=9000)
+    public static void theFourthVisitGoesOverTheBridgesUpTheLadderAndOutOntoTheMoor(GameTestHelper h){
+        var f=fixture(h);var p=f.player("pitt_moor",P);var b=f.base(P);
+        var seq=h.startSequence().thenExecute(()->{hold(f);caver(f,p);f.source(p,P);visit(f,p,3);}).thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&set(f).getInt("RunVisit")==4,"the fourth visit"))
+            .thenExecute(()->f.at(p,P,.5,0,-12.5));
+        seq=Afoot.walk(h,seq,"down to the ledge and over the bridges to the head of the ladder",()->{var way=down(into(new Afoot(p,b))).to(4.5,-24,-53.5).to(9.5,-24,-53.5);for(var c:PittCave.PATH)way.to(c.getX()+.5,c.getY()+1,c.getZ()+.5);return draft(f,way.to(10.5,6.8,-61.5));});
+        seq=seq.thenExecute(()->{clickFrom(f,p,PittCave.HATCH);h.assertTrue(f.out.getBlockState(b.offset(PittCave.HATCH)).getValue(TrapDoorBlock.OPEN),"from below, on the last visit, the hatch gives");
+            // The body the building rules send out goes up it too.
+            var shaft=net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(b.offset(8,4,-64),b.offset(12,12,-58));
+            h.assertTrue(OnFoot.from(f.out,shaft,b.offset(PittCave.HATCH).below(2)).reached().stream().anyMatch(s->s.y()>b.getY()+8.9),"and it is a way out for whoever looks for one");});
+        seq=Afoot.walk(h,seq,"out of the hatch to the journal on its stone",()->draft(f,new Afoot(p,b).to(10.5,9,-61.5).to(10.5,9,-59.5).find(12.5,9,-57.5)));
+        seq=seq.thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("Ready"),"out on the moor the account is ready"));
+        seq=Afoot.walk(h,seq,"over the moor and down Brad's rope to the staging ledge",()->draft(f,new Afoot(p,b).find(1.5,9.5,-7.5).to(.5,0,-7.5).to(.5,0,-3.5)));
+        seq.thenExecute(()->Afoot.told(p)).thenSucceed();
+    }
+    @AfterBatch(batch="pitt_moor") public static void moorDone(ServerLevel l){close();}
+
     @GameTest(template="empty",batch="pitt_shift",timeoutTicks=2400)
     public static void onTheThirdVisitBradIsGoneTheStoneIsOutAndTheChimneyHasChanged(GameTestHelper h){
         var f=fixture(h);var p=f.player("pitt_shift",P);var b=f.base(P);var l=f.out;
@@ -148,7 +222,7 @@ public final class PittTests {
             .thenExecute(()->{
                 h.assertTrue(l.getBlockState(b.offset(PittCave.BRAD)).isAir()&&l.getBlockState(b.offset(PittCave.BELAY)).getValue(PittBlock.STAGE)==1,"Brad is gone and his belay hangs slack");
                 h.assertTrue(PittBlock.is(l.getBlockState(b.offset(PittCave.WHEEL_OUT_X,PittCave.ROOM_Y,PittCave.WHEEL_Z)),PittBlock.Kind.WHEEL_LOW)&&l.getBlockState(b.offset(PittCave.WHEEL_X,PittCave.ROOM_Y,PittCave.WHEEL_Z)).isAir(),"the round stone has been pushed out along its grooves, and there is a way behind it");
-                h.assertTrue(PittBlock.is(l.getBlockState(b.offset(PittCave.MOUTH_A)),PittBlock.Kind.RUBBLE)&&l.getBlockState(b.offset(PittCave.MOUTH_B)).isAir(),"the chimney the reader was shown is choked, and the other is open");
+                h.assertTrue(PittBlock.is(l.getBlockState(b.offset(PittCave.MOUTH_A)),PittBlock.Kind.RUBBLE)&&l.getBlockState(b.offset(PittCave.MOUTH_B)).equals(PittClimbBlock.of(PittClimbBlock.Kind.TIED,Direction.NORTH)),"the chimney the reader was shown is choked, and the other is open, with the head of Brad's rope in its mouth");
                 h.assertTrue(PittBlock.is(l.getBlockState(b.offset(PittCave.HELMET)),PittBlock.Kind.HELMET)&&PittBlock.is(l.getBlockState(b.offset(PittCave.CUT)),PittBlock.Kind.CUT),"Brad's helmet is on the floor and his line goes into a crack");
                 f.click(p,P,PittCave.HELMET);f.click(p,P,PittCave.CUT);
                 f.at(p,P,PittCave.LANDING.getX()+.5,PittCave.LANDING.getY(),PittCave.LANDING.getZ()+.5);})

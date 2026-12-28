@@ -49,7 +49,8 @@ import net.minecraft.world.phys.shapes.*;
  * tag (1), a module under its tarp (2), a module's end (3). SEED: a bin's wall (0), a pile of seed (1), the auger in its trench (2), a
  * ladder (3), the sliding door's lower (4) and upper (5) half, the lamp over the door (6), the chute (7). TOWER: a leg (0), a leg with
  * its braces (1), the ladder (2), the catwalk's grating (3), its rail (4), the beacon (5), the riser (6). TANK: the tank's wall (0), its
- * letters (1-3), its roof (4), its cap (5), its bowl (6).</li>
+ * letters (1-3), its roof (4), its cap (5), its bowl (6). CATWALK, since 0.4.849 the catwalk's grating with its rail on it: along the side
+ * it faces (0), and at a corner along that side and the next one clockwise (1).</li>
  * <li>0.4.700, the school's field (docs/THE_LIST_0_4_700.md). FIELD: a goalpost's padded foot (0), its pole (1), the gooseneck bending
  * over the end line (2), the crossbar's middle (3) and an end of it with its upright (4), an upright (5), a light tower's pole (6), its
  * bank of floodlights, dark (7). STANDS: a row's plank at seat height (0) or a step higher (1), the frame under the stands (2), the rail
@@ -91,7 +92,8 @@ public final class TheListBlock extends HorizontalDirectionalBlock {
         GIN,BALE,SEED,TOWER,TANK,
         FIELD,STANDS,LOCKER,SCORE,AMBER,LOT,
         PASTURE,STOCK,WINDMILL,PUMPJACK,BATTERY,
-        PARTY,BLOOD,LINE,FRYER;
+        PARTY,BLOOD,LINE,FRYER,
+        CATWALK;
         public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
     }
     public static final EnumProperty<Kind> KIND=EnumProperty.create("kind",Kind.class);
@@ -173,6 +175,7 @@ public final class TheListBlock extends HorizontalDirectionalBlock {
             case SEED->switch(stage){case 1->Block.box(0,0,0,16,10,16);case 2->Block.box(0,0,2,16,8,14);case 3->t(f,1,0,13,15,16,16);case 6->t(f,4,5,10,12,14,16);case 7->t(f,4,0,0,12,16,16);default->stage==4||stage==5?t(f,0,0,13,16,16,16):Shapes.block();};
             case TOWER->switch(stage){case 0->Block.box(5,0,5,11,16,11);case 1->Block.box(0,0,0,16,16,16);case 2->t(f,2,0,13,14,16,16);case 3->Block.box(0,0,0,16,2,16);case 4->t(f,0,0,13,16,16,16);case 5->Block.box(5,0,5,11,8,11);case 7->Block.box(6,0,6,10,4,10);default->Block.box(5,0,5,11,16,11);};
             case TANK->Shapes.block();
+            case CATWALK->stage==0?Shapes.or(Block.box(0,0,0,16,2,16),t(f,0,2,0,16,16,1)):Shapes.or(Block.box(0,0,0,16,2,16),t(f,0,2,0,16,16,1),t(f,15,2,1,16,16,16));
             case FIELD->switch(stage){case 0->Block.box(5,0,5,11,16,11);case 1->Block.box(6.5,0,6.5,9.5,16,9.5);case 2->t(f,6.5,0,0,9.5,9,9.5);
                 case 3->t(f,0,6,6.5,16,9,16);case 4->t(f,6.5,6,6.5,16,16,9.5);case 5->Block.box(7,0,7,9,16,9);case 6->Block.box(5,0,5,11,16,11);default->t(f,0,4,0,16,16,8);};
             case STANDS->switch(stage){case 0->Block.box(0,6,0,16,8,16);case 1->Block.box(0,14,0,16,16,16);case 2->Block.box(7,0,7,9,16,9);

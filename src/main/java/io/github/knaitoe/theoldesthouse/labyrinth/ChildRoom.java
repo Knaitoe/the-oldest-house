@@ -166,7 +166,8 @@ public final class ChildRoom {
     private static BlockPos rel(ServerPlayer p,BlockPos b){return BlockPos.containing(p.getX(),p.getY()+.05,p.getZ()).subtract(b);}
     /** Below the bed, or in the crawlspace: the body crawls there. Crouching right beside the bed gets a reader down to it. */
     public static boolean crawling(ServerPlayer p,BlockPos b){var r=rel(p,b);return r.getY()==-2&&CRAWLSPACE.contains(r)||r.getY()==-1&&r.equals(GAP)
-            ||r.getY()==0&&r.getX()==0&&(r.getZ()==-23||r.getZ()==-22)||p.isShiftKeyDown()&&besideBed(r);}
+            // 0.4.849: under it, that is, and not on top of it.
+            ||r.getY()==0&&r.getX()==0&&(r.getZ()==-23||r.getZ()==-22)&&p.getY()-b.getY()<.375||p.isShiftKeyDown()&&besideBed(r);}
     /** The floor cells a reader can get down from: at the foot of the bed and along either side. */
     public static boolean besideBed(BlockPos r){return r.getY()==0&&(r.getX()==0&&r.getZ()==-21||Math.abs(r.getX())==1&&(r.getZ()==-23||r.getZ()==-22));}
     public static boolean inCrawlspace(ServerPlayer p,BlockPos b){var r=rel(p,b);return (r.getY()==-2||r.getY()==-1)&&(CRAWLSPACE.contains(r.atY(-2)));}

@@ -60,10 +60,10 @@ def wait_for(check, seconds, label):
 try:
     subprocess.run(["gradle", "classes", "prepareProofServerRun", "prepareProofARun", "prepareProofBRun", "--no-daemon", "--max-workers=2"] + flags, check=True)
     host = launch("runProofServer", "server")
-    wait_for(lambda: "Done (" in text(world / "server/logs/latest.log"), 300, "server startup")
-    wait_for(lambda: "DOOR SWING SOCKET fixture ready" in text(world / "server/logs/latest.log"), 300, "the door built before any client connects")
+    wait_for(lambda: "Done (" in text(report / "server.log"), 300, "server startup")
+    wait_for(lambda: "DOOR SWING SOCKET fixture ready" in text(report / "server.log"), 300, "the door built before any client connects")
     first = launch("runProofA", "client-a")
-    wait_for(lambda: "OTHProofA joined the game" in text(world / "server/logs/latest.log"), 400, "A's login")
+    wait_for(lambda: "OTHProofA joined the game" in text(report / "server.log"), 400, "A's login")
     second = launch("runProofB", "client-b")
     wait_for(lambda: (report / "passed.txt").exists(), 900, "the handle, both swings and both clients' frames")
     for process in processes:

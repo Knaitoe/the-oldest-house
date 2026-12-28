@@ -76,7 +76,6 @@ public final class UncannyRooms {
         // A cramped service passage reaches the original ledger bay and the unpainted side door.
         box(l,b,9,0,-13,11,2,-9,Blocks.AIR);
         room(l,b,8,12,-14,-8,0,3,material("parlor_paper"),Blocks.DARK_OAK_PLANKS);
-        box(l,b,8,0,-11,8,1,-11,Blocks.AIR);
         box(l,b,9,0,-24,10,2,-13,Blocks.AIR);box(l,b,9,-1,-24,10,-1,-13,Blocks.DARK_OAK_PLANKS);
         for(int z:new int[]{-11,-19,-24})for(int x:new int[]{-8,8}){
             for(int y=1;y<=2;y++)fit(l,b,new BlockPos(x,y,z),PAINTED_BOARD,x<0?Direction.EAST:Direction.WEST);
@@ -106,6 +105,8 @@ public final class UncannyRooms {
         // Behind the removable painted rear opening there is only earth.
         box(l,b,-3,0,-30,3,4,-30,Blocks.DIRT);
     }
+    /** The parlor's wall had a hole at its foot under the boarded window, with bare earth behind it, until 0.4.849. A house that has stood since then gets the missing board. */
+    static void footOfTheWall(ServerLevel l,BlockPos b){var at=b.offset(8,0,-11);if(Chunks.here(l,at)&&l.getBlockState(at).isAir())BuildBlocks.set(l,at,material("dark_wood").defaultBlockState(),FLAGS);}
     private static Block material(String name){return UncannyRegistry.material(name);}
     private static void furnishing(ServerLevel l,BlockPos b,int x,int y,int z,UncannyFurnitureBlock.Kind kind,Direction facing){state(l,b,new BlockPos(x,y,z),UncannyFurnitureBlock.of(kind,facing));}
     private static void furnishing(ServerLevel l,BlockPos b,int x,int y,int z,UncannyFurnitureBlock.Kind kind){furnishing(l,b,x,y,z,kind,Direction.NORTH);}

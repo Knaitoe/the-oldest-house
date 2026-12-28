@@ -50,6 +50,15 @@ public final class UncannyTests {
         h.assertTrue(f.own(p,place).getBoolean("BoardOpened")&&!f.own(peer,place).getBoolean("BoardOpened"),"a peer does not inherit another reader's pry");h.assertTrue(f.level(place).getBlockState(f.base(place).offset(0,1,-30)).is(Blocks.DIRT),"the opening leads to earth, not painted daylight");f.reload();h.assertTrue(f.own(p,place).getUUID("CastP0").equals(own.getUUID("CastP0")),"reload retains the same body");
     });}
     @AfterBatch(batch="uncanny_board") public static void boardDone(ServerLevel l){close();}
+    /** 0.4.849: at the foot of the parlor's wall, under the boarded window, a block was missing, with bare earth behind it. A house that has stood since then gets it when a reader comes. */
+    @GameTest(template="empty",batch="uncanny_parlor_wall",timeoutTicks=2400) public static void theParlorsWallsHaveNoHoleInThem(GameTestHelper h){run(h,LabyrinthPlace.PAINTED_INTERIOR,(f,p)->{
+        var place=LabyrinthPlace.PAINTED_INTERIOR;var l=f.level(place);var b=f.base(place);
+        Supplier<List<String>> holes=()->{var out=new ArrayList<String>();for(int x:new int[]{-8,8})for(int z=-14;z<=-8;z++)for(int y=0;y<=2;y++)if(l.getBlockState(b.offset(x,y,z)).isAir())out.add(x+","+y+","+z);return out;};
+        h.assertTrue(holes.get().isEmpty(),"a hole in the parlor's side walls at "+holes.get());
+        l.setBlockAndUpdate(b.offset(8,0,-11),Blocks.AIR.defaultBlockState());f.arrive(p,place);
+        h.assertTrue(holes.get().isEmpty(),"and one an older version left is filled when a reader comes: "+holes.get());
+    });}
+    @AfterBatch(batch="uncanny_parlor_wall") public static void parlorWallDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="uncanny_camera_bounds",timeoutTicks=2400) public static void cameraSamplesFollowTheActualFovAndRejectRemoteOrObserverClaims(GameTestHelper h){run(h,LabyrinthPlace.PAINTED_INTERIOR,(f,p)->{
         var eye=p.getEyePosition();UncannySenses.camera(p,new UncannyCameraPayload(eye.x,eye.y,eye.z,0,0,-1,70,1.5F,-1));h.assertTrue(UncannySenses.fresh(p)&&Math.abs(UncannySenses.halfFov(p)-Math.atan(Math.tan(Math.toRadians(35))*1.5))<.001,"the true viewport sets the peripheral band");
         var saved=p.getPersistentData().getCompound(UncannySenses.LENS).copy();UncannySenses.camera(p,new UncannyCameraPayload(eye.x+100,eye.y,eye.z,0,0,-1,70,1.5F,-1));UncannySenses.camera(p,new UncannyCameraPayload(Double.NaN,eye.y,eye.z,0,0,-1,70,1.5F,-1));h.assertTrue(saved.equals(p.getPersistentData().getCompound(UncannySenses.LENS)),"remote and nonfinite cameras cannot move a periphery");

@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.*;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -1082,12 +1083,8 @@ public final class TheListSite {
         ground(l,b,cx-5,cz-5,cx+5,cz+5,mat("caliche"));
         for(int[] leg:new int[][]{{-2,-2},{2,-2},{-2,2},{2,2}})for(int y=0;y<=TOWER_LEG_TOP;y++)set(l,b,cx+leg[0],y,cz+leg[1],fit(Kind.TOWER,Direction.NORTH,y%7==6?1:0));
         for(int y=0;y<=TOWER_LEG_TOP;y++)set(l,b,cx,y,cz,fit(Kind.TOWER,Direction.NORTH,6));
-        for(int x=cx-3;x<=cx+3;x++)for(int z=cz-3;z<=cz+3;z++){
-            boolean ring=Math.abs(x-cx)==3||Math.abs(z-cz)==3;
-            set(l,b,x,CATWALK_Y,z,ring?fit(Kind.TOWER,Direction.NORTH,3):fit(Kind.TANK,Direction.NORTH,6));
-            if(ring){Direction out=Math.abs(z-cz)==3?(z>cz?Direction.SOUTH:Direction.NORTH):(x>cx?Direction.EAST:Direction.WEST);
-                if(!(x==cx+2&&z==cz+3))set(l,b,x,CATWALK_Y+1,z,fit(Kind.TOWER,out,4));}
-        }
+        for(int x=cx-2;x<=cx+2;x++)for(int z=cz-2;z<=cz+2;z++)set(l,b,x,CATWALK_Y,z,fit(Kind.TANK,Direction.NORTH,6));
+        catwalk(l,b);
         // The ladder up the south-east leg's face, on through the catwalk where its rail leaves a gap.
         for(int y=0;y<=CATWALK_Y;y++)set(l,b,cx+2,y,cz+3,fit(Kind.TOWER,Direction.SOUTH,2));
         for(int y=TANK_BOTTOM;y<=TANK_TOP;y++)for(int x=cx-2;x<=cx+2;x++)for(int z=cz-2;z<=cz+2;z++){
@@ -1100,6 +1097,24 @@ public final class TheListSite {
         for(int x=cx-2;x<=cx+2;x++)for(int z=cz-2;z<=cz+2;z++){if(Math.abs(x-cx)==2&&Math.abs(z-cz)==2)continue;set(l,b,x,TANK_TOP+1,z,fit(Kind.TANK,Direction.NORTH,4));}
         set(l,b,cx,TANK_TOP+2,cz,fit(Kind.TANK,Direction.NORTH,5));
         set(l,b,cx,TANK_TOP+3,cz,fit(Kind.TOWER,Direction.NORTH,5));
+    }
+    /**
+     * The catwalk around the tank's foot, its rail on the edge and around the corners, with a gap where the ladder comes up. Until 0.4.849 the rail hung a block over the
+     * grating on the tank's side: the edge was open all the way around, and at every corner the rail lay across the walk.
+     */
+    static void catwalk(ServerLevel l,BlockPos b){
+        for(int x=TOWER_X-3;x<=TOWER_X+3;x++)for(int z=TOWER_Z-3;z<=TOWER_Z+3;z++){
+            boolean side=Math.abs(x-TOWER_X)==3,end=Math.abs(z-TOWER_Z)==3;if(!side&&!end||x==TOWER_X+2&&z==TOWER_Z+3)continue;
+            var across=x>TOWER_X?Direction.EAST:Direction.WEST;var along=z>TOWER_Z?Direction.SOUTH:Direction.NORTH;
+            set(l,b,x,CATWALK_Y,z,side&&end?fit(Kind.CATWALK,along.getClockWise()==across?along:across,1):fit(Kind.CATWALK,side?across:along,0));
+        }
+    }
+    /** A town that has stood since before then has its catwalk laid anew once somebody is in it and the tower's ground is there. */
+    static void railed(ServerLevel l,BlockPos b){
+        var corner=b.offset(TOWER_X-3,CATWALK_Y,TOWER_Z-3);
+        if(!Chunks.all(l,new AABB(corner).expandTowards(6,1,6))||!TheListBlock.is(l.getBlockState(corner),Kind.TOWER))return;
+        catwalk(l,b);
+        for(var at:BlockPos.betweenClosed(corner.above(),corner.offset(6,1,6)))if(TheListBlock.is(l.getBlockState(at),Kind.TOWER))l.setBlock(at,AIR,F);
     }
     /** The playa north of the gin: a dry lake bed, flat and pale, its edge ragged into the cotton. */
     static void playa(ServerLevel l,BlockPos b){

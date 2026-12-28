@@ -380,7 +380,8 @@ public final class ClosingHall {
     public static boolean crawling(ServerPlayer p,BlockPos b){
         var t=set(p.server);if(!t.getBoolean("Run"))return false;int st=stage(t);var r=rel(p,b);
         if(ClosingHallSite.inTunnel(r))return true;
-        if(st>=1&&st<9&&Mth.floor(r.z)==ClosingHallSite.SQUEEZE_Z&&Mth.floor(r.x)<=-ClosingHallSite.halfWidth(st)&&r.y<1)return true;
+        // 0.4.849: on the hall's side only. The room past the squeeze is four high, and a reader had been down in it all the way to the next door.
+        if(st>=1&&st<9&&Mth.floor(r.z)==ClosingHallSite.SQUEEZE_Z&&Mth.floor(r.x)<=-ClosingHallSite.halfWidth(st)&&Mth.floor(r.x)>=-ClosingHallSite.HALF&&r.y<1)return true;
         return st==8&&ClosingHallSite.inHall(r);
     }
     /** While it closes, nobody in the hall goes back out the way they came, but a reader whose story is over here may (0.4.762). */

@@ -247,7 +247,7 @@
       "model": "the_oldest_house:block/polaroid/grate_1"
     },
     "facing=north,kind=grate,stage=2": {
-      "model": "the_oldest_house:block/polaroid/grate_0"
+      "model": "the_oldest_house:block/polaroid/grate_2"
     },
     "facing=north,kind=grate,stage=3": {
       "model": "the_oldest_house:block/polaroid/grate_0"
@@ -261,7 +261,7 @@
       "y": 90
     },
     "facing=east,kind=grate,stage=2": {
-      "model": "the_oldest_house:block/polaroid/grate_0",
+      "model": "the_oldest_house:block/polaroid/grate_2",
       "y": 90
     },
     "facing=east,kind=grate,stage=3": {
@@ -277,7 +277,7 @@
       "y": 180
     },
     "facing=south,kind=grate,stage=2": {
-      "model": "the_oldest_house:block/polaroid/grate_0",
+      "model": "the_oldest_house:block/polaroid/grate_2",
       "y": 180
     },
     "facing=south,kind=grate,stage=3": {
@@ -293,7 +293,7 @@
       "y": 270
     },
     "facing=west,kind=grate,stage=2": {
-      "model": "the_oldest_house:block/polaroid/grate_0",
+      "model": "the_oldest_house:block/polaroid/grate_2",
       "y": 270
     },
     "facing=west,kind=grate,stage=3": {

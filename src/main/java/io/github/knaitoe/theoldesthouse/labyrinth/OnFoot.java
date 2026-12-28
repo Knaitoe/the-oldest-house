@@ -8,6 +8,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.LadderBlock;
@@ -88,7 +89,9 @@ public final class OnFoot {
     private boolean holds(int x,double y,int z){
         var at=BlockPos.containing(x,y+.001,z);var state=level.getBlockState(at);if(state.is(BlockTags.CLIMBABLE)||state.getFluidState().is(FluidTags.WATER))return true;
         if(!(state.getBlock() instanceof TrapDoorBlock)||!state.getValue(TrapDoorBlock.OPEN))return false;
-        var under=level.getBlockState(at.below());return under.getBlock() instanceof LadderBlock&&under.getValue(LadderBlock.FACING)==state.getValue(TrapDoorBlock.FACING);
+        var under=level.getBlockState(at.below());if(level instanceof LevelReader l)return under.getBlock().makesOpenTrapdoorAboveClimbable(under,l,at.below(),state);
+        // A home that is only planned yet is no level to be asked; in it there are the game's own ladders.
+        return under.getBlock() instanceof LadderBlock&&under.getValue(LadderBlock.FACING)==state.getValue(TrapDoorBlock.FACING);
     }
     private boolean stands(Spot spot){
         for(int y=Mth.floor(spot.y+1e-6);y>=Mth.floor(spot.y+1e-6)-1;y--)for(var shape:at(spot.x,y,spot.z))

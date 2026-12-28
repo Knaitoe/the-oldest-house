@@ -52,6 +52,10 @@ public final class LastSeenSite {
         for(int x=OFFICE_W+2;x<=PARTITION-2;x++)if(Math.abs(x-BACK_DOOR.getX())>1)out.add(new BlockPos(x,0,OFFICE_N+1));
         SHELVES=List.copyOf(out);
     }
+    /** The cell one stands in before a bay. */
+    public static BlockPos front(int bay){var s=SHELVES.get(bay);return s.getX()==OFFICE_W+1?s.east():s.getZ()==OFFICE_S-1?s.north():s.south();}
+    /** Whether one can come up to a bay. The first stands in the corner, shut in by the next wall's. */
+    public static boolean open(int bay){return !SHELVES.contains(front(bay));}
     /** The poster wall: two rows on the partition facing the desk, then a third row above the first three. Sixteen posters. */
     public static final List<BlockPos> POSTERS;
     static{

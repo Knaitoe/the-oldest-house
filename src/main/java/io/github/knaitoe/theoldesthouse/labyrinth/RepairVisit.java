@@ -158,7 +158,7 @@ public final class RepairVisit {
         t.putLong("Base",b.asLong());t.putInt("Empty",0);
         // 0.4.826: how far in a reader was the last time says nothing of this one, or coming in by the front door is leaving by it (frontDoor).
         own.remove("In");if(SceneEvening.begin(p,PLACE,t,own,"Met","Helper","Towel","Spares","Talked","Ate","Wrung","Beats"))depart(p);
-        ensure(l,b,t);
+        ensure(l,b,t);RepairSite.clearStair(l,b);
         if(!own.getBoolean("Met")){
             own.putBoolean("Met",true);
             // A helper only to somebody already inside; a reader on their own is the repair person.
@@ -433,7 +433,7 @@ public final class RepairVisit {
         if(!off(t)){int c=t.getInt("Clock")+1;t.putInt("Clock",c);if(c>=SPREAD){t.putInt("Clock",0);spread(l,b,t);}}
         if(t.getInt("Wring")>0)wring(l,b,t,group);
         for(var q:group)reader(l,b,t,q,tick);
-        if(tick%40==0)ensure(l,b,t);
+        if(tick%40==0){ensure(l,b,t);RepairSite.clearStair(l,b);}
         if(tick%20==0){dry(l,b,t);broomBack(l,b,group);}
         world(s,t);
     }

@@ -63,10 +63,10 @@ def wait_for(check, seconds, label):
 try:
     subprocess.run(["gradle", "classes", "prepareProofServerRun", "prepareProofARun", "prepareProofBRun", "--no-daemon", "--max-workers=2"] + flags, check=True)
     host = launch("runProofServer", "server")
-    wait_for(lambda: "Done (" in text(world / "server/logs/latest.log"), 180, "dedicated native host startup")
-    wait_for(lambda: "TAILORING SOCKET fixture ready" in text(world / "server/logs/latest.log"), 300, "the isolated scenes built before any client connects")
+    wait_for(lambda: "Done (" in text(report / "server.log"), 180, "dedicated native host startup")
+    wait_for(lambda: "TAILORING SOCKET fixture ready" in text(report / "server.log"), 300, "the isolated scenes built before any client connects")
     first = launch("runProofA", "client-a")
-    wait_for(lambda: "OTHProofA joined the game" in text(world / "server/logs/latest.log"), 180, "the first actual client login")
+    wait_for(lambda: "OTHProofA joined the game" in text(report / "server.log"), 180, "the first actual client login")
     second = launch("runProofB", "client-b-first")
     wait_for(lambda: (report / "restart-b.txt").exists() and second.poll() is not None, 300, "both original sink renders and actual B logout")
     reconnected = launch("runProofB", "client-b-reconnected")
@@ -80,7 +80,7 @@ try:
         assert len((report / f"{role}-sink-original.txt").read_text()) == 36
     assert (report / "B-before-reconnect.png").stat().st_size > 1000
     assert (report / "reconnect-originals.txt").stat().st_size > 100
-    assert "All dimensions are saved" in text(world / "server/logs/latest.log")
+    assert "All dimensions are saved" in text(report / "server.log")
     print((report / "passed.txt").read_text(), flush=True)
 finally:
     for process in processes:

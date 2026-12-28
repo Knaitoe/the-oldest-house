@@ -6457,6 +6457,126 @@
     "facing=west,kind=fryer,stage=7": {
       "model": "the_oldest_house:block/the_list/fryer_0",
       "y": 270
+    },
+    "facing=north,kind=catwalk,stage=0": {
+      "model": "the_oldest_house:block/the_list/catwalk_0"
+    },
+    "facing=north,kind=catwalk,stage=1": {
+      "model": "the_oldest_house:block/the_list/catwalk_1"
+    },
+    "facing=north,kind=catwalk,stage=2": {
+      "model": "the_oldest_house:block/the_list/catwalk_0"
+    },
+    "facing=north,kind=catwalk,stage=3": {
+      "model": "the_oldest_house:block/the_list/catwalk_0"
+    },
+    "facing=north,kind=catwalk,stage=4": {
+      "model": "the_oldest_house:block/the_list/catwalk_0"
+    },
+    "facing=north,kind=catwalk,stage=5": {
+      "model": "the_oldest_house:block/the_list/catwalk_0"
+    },
+    "facing=north,kind=catwalk,stage=6": {
+      "model": "the_oldest_house:block/the_list/catwalk_0"
+    },
+    "facing=north,kind=catwalk,stage=7": {
+      "model": "the_oldest_house:block/the_list/catwalk_0"
+    },
+    "facing=east,kind=catwalk,stage=0": {
+      "model": "the_oldest_house:block/the_list/catwalk_0",
+      "y": 90
+    },
+    "facing=east,kind=catwalk,stage=1": {
+      "model": "the_oldest_house:block/the_list/catwalk_1",
+      "y": 90
+    },
+    "facing=east,kind=catwalk,stage=2": {
+      "model": "the_oldest_house:block/the_list/catwalk_0",
+      "y": 90
+    },
+    "facing=east,kind=catwalk,stage=3": {
+      "model": "the_oldest_house:block/the_list/catwalk_0",
+      "y": 90
+    },
+    "facing=east,kind=catwalk,stage=4": {
+      "model": "the_oldest_house:block/the_list/catwalk_0",
+      "y": 90
+    },
+    "facing=east,kind=catwalk,stage=5": {
+      "model": "the_oldest_house:block/the_list/catwalk_0",
+      "y": 90
+    },
+    "facing=east,kind=catwalk,stage=6": {
+      "model": "the_oldest_house:block/the_list/catwalk_0",
+      "y": 90
+    },
+    "facing=east,kind=catwalk,stage=7": {
+      "model": "the_oldest_house:block/the_list/catwalk_0",
+      "y": 90
+    },
+    "facing=south,kind=catwalk,stage=0": {
+      "model": "the_oldest_house:block/the_list/catwalk_0",
+      "y": 180
+    },
+    "facing=south,kind=catwalk,stage=1": {
+      "model": "the_oldest_house:block/the_list/catwalk_1",
+      "y": 180
+    },
+    "facing=south,kind=catwalk,stage=2": {
+      "model": "the_oldest_house:block/the_list/catwalk_0",
+      "y": 180
+    },
+    "facing=south,kind=catwalk,stage=3": {
+      "model": "the_oldest_house:block/the_list/catwalk_0",
+      "y": 180
+    },
+    "facing=south,kind=catwalk,stage=4": {
+      "model": "the_oldest_house:block/the_list/catwalk_0",
+      "y": 180
+    },
+    "facing=south,kind=catwalk,stage=5": {
+      "model": "the_oldest_house:block/the_list/catwalk_0",
+      "y": 180
+    },
+    "facing=south,kind=catwalk,stage=6": {
+      "model": "the_oldest_house:block/the_list/catwalk_0",
+      "y": 180
+    },
+    "facing=south,kind=catwalk,stage=7": {
+      "model": "the_oldest_house:block/the_list/catwalk_0",
+      "y": 180
+    },
+    "facing=west,kind=catwalk,stage=0": {
+      "model": "the_oldest_house:block/the_list/catwalk_0",
+      "y": 270
+    },
+    "facing=west,kind=catwalk,stage=1": {
+      "model": "the_oldest_house:block/the_list/catwalk_1",
+      "y": 270
+    },
+    "facing=west,kind=catwalk,stage=2": {
+      "model": "the_oldest_house:block/the_list/catwalk_0",
+      "y": 270
+    },
+    "facing=west,kind=catwalk,stage=3": {
+      "model": "the_oldest_house:block/the_list/catwalk_0",
+      "y": 270
+    },
+    "facing=west,kind=catwalk,stage=4": {
+      "model": "the_oldest_house:block/the_list/catwalk_0",
+      "y": 270
+    },
+    "facing=west,kind=catwalk,stage=5": {
+      "model": "the_oldest_house:block/the_list/catwalk_0",
+      "y": 270
+    },
+    "facing=west,kind=catwalk,stage=6": {
+      "model": "the_oldest_house:block/the_list/catwalk_0",
+      "y": 270
+    },
+    "facing=west,kind=catwalk,stage=7": {
+      "model": "the_oldest_house:block/the_list/catwalk_0",
+      "y": 270
     }
   }
 }

@@ -16,15 +16,17 @@ Layout 60, protocol 111. Witness: a new understanding source, **59 sources / 45 
   only way through the far fence is the culvert's mouth.
 - **The culvert.** Corrugated steel into the embankment, ending at a side grate latched from the other side; past it, a scramble
   of earth up to the crawlspace vent.
-- **The crawlspace** under Mrs Maggie's house next door: one block high, so the reader is down on hands and knees from the top
-  step of the scramble; brick piers, drains, hanging insulation, the cat bowl by the west wall, a bed of stolen clothes in the
-  north-east corner, and a hatch in the clay. Under the hatch, a ladder, a brick tunnel north and a ladder up.
+- **The crawlspace** under Mrs Maggie's house next door: one block high, so the reader is down on hands and knees from the
+  open grate on (until 0.4.849 only from the second step of the scramble, and nobody got onto the first); brick piers,
+  drains, hanging insulation, the cat bowl by the west wall, a bed of stolen clothes in the north-east corner, and a hatch in
+  the clay. Under the hatch, a ladder, a brick tunnel north and a ladder up.
 - **The cinema.** A store room, a lobby with its concession counter, the auditorium (rows K to A, an aisle light at each row's
   end, velvet down the walls, the screen torn at one corner), the projection booth above the lobby with its open port, and a
   fire exit beside the screen onto an alley.
-- **The pines.** A wood on the plateau, two trenches dug side by side with their spoil heaped beside them, a tall pine whose
-  branch reaches over the trench on the left, a deer blind with the photo album on its boards (the account) and a lunchbox, and
-  at the far end a garden shed whose door is the way on. Spruce hedges close the plateau's edges.
+- **The pines.** A wood on the plateau, two trenches dug side by side with their spoil heaped beside them and a step out at
+  the near end, a tall pine whose branch reaches over the trench on the left, a deer blind with the photo album on its boards
+  (the account) and a lunchbox, and at the far end a garden shed whose door is the way on. Spruce hedges close the plateau's
+  edges.
 
 One fitting block, `polaroid_fitting` (20 kinds, stages), and eight materials, all drawn by `tools/draw_polaroid_trail_art.py`;
 seven subtitled sounds from `tools/generate_polaroid_trail_audio.py` (charge, flash, shutter, balloon, walkie, projector, power).

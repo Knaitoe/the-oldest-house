@@ -184,7 +184,7 @@ public final class TheListTests {
             int cx=TheListSite.TOWER_X,cz=TheListSite.TOWER_Z;
             for(int i=0;i<3;i++)h.assertTrue(fitting(l,b,new BlockPos(cx-2,26,cz-1+i),Kind.TANK,1+i)&&fitting(l,b,new BlockPos(cx-1+i,26,cz+2),Kind.TANK,1+i),"LAMESA on the tank, piece "+i);
             for(int y=0;y<=TheListSite.CATWALK_Y;y++)h.assertTrue(fitting(l,b,new BlockPos(cx+2,y,cz+3),Kind.TOWER,2),"the ladder up the leg at "+y);
-            h.assertTrue(fitting(l,b,new BlockPos(cx+2,0,cz+2),Kind.TOWER)&&l.getBlockState(b.offset(cx+2,TheListSite.CATWALK_Y+1,cz+3)).isAir()&&fitting(l,b,new BlockPos(cx+1,TheListSite.CATWALK_Y+1,cz+3),Kind.TOWER,4),"on a leg, through a gap in the catwalk's rail");
+            h.assertTrue(fitting(l,b,new BlockPos(cx+2,0,cz+2),Kind.TOWER)&&l.getBlockState(b.offset(cx+2,TheListSite.CATWALK_Y+1,cz+3)).isAir()&&fitting(l,b,new BlockPos(cx+1,TheListSite.CATWALK_Y,cz+3),Kind.CATWALK,0),"on a leg, through a gap in the catwalk's rail");
             h.assertTrue(mat(l,b,80,-1,-150,"playa")&&mat(l,b,81,-1,-116,"asphalt"),"the playa, Main Street on across it");
             for(var at:List.of(new BlockPos(TheListSite.WEST,0,-40),new BlockPos(TheListSite.EAST,0,10),new BlockPos(-20,0,TheListSite.NORTH),new BlockPos(-40,0,TheListSite.SOUTH)))
                 h.assertTrue(fitting(l,b,at,Kind.COTTON)&&mat(l,b,at.getX(),-1,at.getZ(),"soil"),"cotton to the edge, at "+at.toShortString());
@@ -223,6 +223,38 @@ public final class TheListTests {
             done();h.succeed();
         });
     }
+
+    /**
+     * 0.4.849: up the water tower, around its tank inside the rail to Stace, and over the rail with a jump, which is what one of the tests in the den asks for. Until then the rail stood on the tank's side of the walk, a block over the
+     * grating: the edge was open behind whoever went there, and at the corners it lay across the way, so that nobody could get around to her. A town that has stood since then is put right
+     * while a reader is in it.
+     */
+    @GameTest(template="empty",batch="the_list_catwalk",timeoutTicks=6000)
+    public static void upTheTowerAndAroundItsTankInsideTheRail(GameTestHelper h){
+        var f=place(h);var l=f.level(P);var b=f.base(P);var p=f.player("list_catwalk",P);int cx=TheListSite.TOWER_X,cz=TheListSite.TOWER_Z,top=TheListSite.CATWALK_Y;double up=top+.125;
+        java.util.function.Supplier<List<String>> wrong=()->{var out=new ArrayList<String>();
+            for(int x=cx-3;x<=cx+3;x++)for(int z=cz-3;z<=cz+3;z++){
+                if(Math.abs(x-cx)<3&&Math.abs(z-cz)<3||x==cx+2&&z==cz+3)continue;
+                var at=b.offset(x,top,z);if(!l.getBlockState(at.above()).isAir()||!l.getBlockState(at.above(2)).isAir())out.add("something in the way over "+x+","+z);
+                var shape=l.getBlockState(at).getCollisionShape(l,at).toAabbs();
+                for(var side:Direction.Plane.HORIZONTAL){boolean edge=side==Direction.EAST&&x==cx+3||side==Direction.WEST&&x==cx-3||side==Direction.SOUTH&&z==cz+3||side==Direction.NORTH&&z==cz-3;
+                    var way=new AABB(.45,.3,.45,.55,.9,.55).expandTowards(side.getStepX()*.55,0,side.getStepZ()*.55);boolean railed=shape.stream().anyMatch(way::intersects);
+                    if(edge!=railed)out.add((edge?"no rail to the ":"a rail across the way to the ")+side.getName()+" at "+x+","+z);}
+            }return out;};
+        hold(f,b,new BlockPos(cx,0,cz),new BlockPos(cx,top,cz));
+        var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"waiting for the ground")).thenExecute(()->f.at(p,P,cx+2.5,0,cz+6.5));
+        seq=Afoot.walk(h,seq,"up the ladder and around the tank's corner to Stace",()->new Afoot(p,b).to(cx+2.5,0,cz+4.5).to(cx+2.5,top,cz+3.5).to(cx+1.5,up,cz+3.5).to(cx-2.5,up,cz+3.5).to(cx-2.5,up,cz+1.5));
+        seq=Afoot.walk(h,seq,"on around the other three corners",()->new Afoot(p,b).to(cx-2.5,up,cz-2.5).to(cx+3.5,up,cz-2.5).to(cx+3.5,up,cz+3.5));
+        seq=Afoot.walk(h,seq,"over the rail with a jump, and off",()->new Afoot(p,b).to(cx+3.5,0,cz+5.5));
+        seq.thenExecute(()->{h.assertTrue(wrong.get().isEmpty(),"the rail runs around the outer edge and nowhere else: "+wrong.get());
+            for(int x=cx-3;x<=cx+3;x++)for(int z=cz-3;z<=cz+3;z++){if(Math.abs(x-cx)<3&&Math.abs(z-cz)<3||x==cx+2&&z==cz+3)continue;
+                var out=Math.abs(z-cz)==3?(z>cz?Direction.SOUTH:Direction.NORTH):(x>cx?Direction.EAST:Direction.WEST);
+                l.setBlockAndUpdate(b.offset(x,top,z),TheListBlock.of(Kind.TOWER,Direction.NORTH,3));l.setBlockAndUpdate(b.offset(x,top+1,z),TheListBlock.of(Kind.TOWER,out,4));}
+            h.assertTrue(!wrong.get().isEmpty(),"an older town's catwalk is wrong");})
+            .thenWaitUntil(()->h.assertTrue(wrong.get().isEmpty(),"an older town's catwalk is put right while a reader is in town: "+wrong.get().size()+" things wrong"))
+            .thenExecute(()->h.assertTrue(fitting(l,b,new BlockPos(cx+2,top,cz+3),Kind.TOWER,2),"and the ladder still comes up through it")).thenSucceed();
+    }
+    @AfterBatch(batch="the_list_catwalk") public static void catwalkDone(ServerLevel l){done();}
 
     /**
      * A hand on anything in town finds a line of its own, for that reader alone: the refrigerator, a cotton plant, the letters on the tank

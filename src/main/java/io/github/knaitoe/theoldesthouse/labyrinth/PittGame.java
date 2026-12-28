@@ -289,6 +289,7 @@ public final class PittGame {
         if(tick%10==0&&(ph==P_SAFE||ph==P_STILL))lift(l,b);
         if(t.getInt("RunVisit")<=2&&!t.hasUUID("Belayer"))bradLamp(l,b,ph,tick);else if(tick%10==0)bradActor(l,b);
         if(t.getInt("RunVisit")>=3&&tick%6==0){var h=b.offset(PittCave.HELMET);var hs=l.getBlockState(h);if(PittBlock.is(hs,PittBlock.Kind.HELMET))l.setBlock(h,hs.setValue(PittBlock.STAGE,(tick/6)%2==0?1:0),F);}
+        if(tick%100==50&&Chunks.all(l,PittCave.chimneys(b)))PittCave.ropes(l,b,t.getInt("RunVisit"));
         if(tick%8==0)crawler(l,b,t,group,ph);
         if(ph==P_COLLAPSE)collapse(l,b,t,group);
         if(t.getInt("Hatch")>0){int h=t.getInt("Hatch")-1;t.putInt("Hatch",h);if(h==0){var at=b.offset(PittCave.HATCH);var hs=l.getBlockState(at);if(hs.is(Blocks.IRON_TRAPDOOR)&&hs.getValue(TrapDoorBlock.OPEN))l.setBlock(at,hs.setValue(TrapDoorBlock.OPEN,false),Block.UPDATE_ALL);}}
@@ -461,11 +462,11 @@ public final class PittGame {
         for(var p:s.getPlayerList().getPlayers()){if(inside(p))continue;var inv=p.getInventory();
             for(int i=0;i<inv.getContainerSize();i++){var st=inv.getItem(i);if(st.is(PittRegistry.HAMMER.get())||st.is(PittRegistry.LAMP.get())||st.is(PittRegistry.BAROMETER.get()))inv.setItem(i,ItemStack.EMPTY);}}
     }
-    /** On hands and knees in the Tomb and the squeezes, and in front of each, facing in. */
+    /** On hands and knees in the Tomb and the squeezes, and in front of each, facing in, whether they stand there or hang on a rope. */
     public static boolean crawling(ServerPlayer p,BlockPos b){
         var r=rel(p,b);var cell=PittCave.cell(r);if(PittCave.CRAWL.contains(cell))return true;
         var into=PittCave.APPROACH.get(cell);if(into==null)return false;
-        float yaw=Mth.wrapDegrees(p.getYRot()-into.toYRot());return Math.abs(yaw)<70&&p.onGround();
+        float yaw=Mth.wrapDegrees(p.getYRot()-into.toYRot());return Math.abs(yaw)<70&&(p.onGround()||p.onClimbable());
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){var id=e.getEntity().getUUID();unlight(e.getEntity().getServer(),id);SENT.remove(id);PINS.remove(id);LAST.remove(id);STROKED.remove(id);PRINTS.remove(id);}
     public static void clearAll(){DEEP.clear();CAUGHT.clear();SENT.clear();PINS.clear();LAST.clear();STROKED.clear();PRINTS.clear();TEST_FAST=false;}

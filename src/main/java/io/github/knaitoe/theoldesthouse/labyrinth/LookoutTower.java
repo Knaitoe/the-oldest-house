@@ -53,8 +53,8 @@ public final class LookoutTower {
     /** The shed's generator, the lamp over its door, and where it stands on the shed's roof. */
     public static final BlockPos GENERATOR=new BlockPos(-14,0,-26),SHED_LAMP=new BlockPos(-10,2,-26);
     public static final Vec3 SHED_ROOF=new Vec3(-12.5,4,-25.5);
-    /** Where a reader comes to on the fourth night, and where the trapdoor puts them back. */
-    public static final Vec3 VOID_WAKE=new Vec3(CX+.5,20,VZ+.5),CAB_WAKE=new Vec3(CX+.5,20,CZ+2.5);
+    /** Where a reader comes to on the fourth night, and where the trapdoor puts them back: before the fire finder (0.4.849: on the fourth night they had come to inside it). */
+    public static final Vec3 VOID_WAKE=new Vec3(CX+.5,20,VZ+2.5),CAB_WAKE=new Vec3(CX+.5,20,CZ+2.5);
     /** The walls, in the order of their whistles: north, east, south, west. */
     public static final Direction[] WALLS={Direction.NORTH,Direction.EAST,Direction.SOUTH,Direction.WEST};
     public static final String[] WALL_NAMES={"north","east","south","west"};

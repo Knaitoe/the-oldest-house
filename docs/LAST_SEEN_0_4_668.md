@@ -40,9 +40,9 @@ While anyone walks (Luz to the door, Nora to the path), a reader who speaks to t
 There are ten folders, one for each of the ten (`last_seen_folder`, one to a stack). Each carries its child, its park, its morning and an issue number. Its icon is a manila folder with that child's photograph clipped to its front, drawn from their own skin at eight pixels, so the face shows in the hand and in the pack.
 
 - **Held open.** A folder opens on the reader's own screen: the manila card, the child's photograph clipped to it and the typed form. The photograph is the head of the child's own skin, with its hat layer over it. The form has a file number, NAME, LAST SEEN and ON, and Nora's pencilled note at the foot: "Folder stays open." A folder opens like this when it comes off a shelf or the pile, and again whenever it is used in the hand.
-- **The shelves are filed by letter.** The alphabet runs along the thirty-five bays in walking order, so each letter has one bay or two. Each child's folder is filed in the first bay of their initial.
+- **The shelves are filed by letter.** The alphabet runs along the thirty-five bays in walking order, so each letter has one bay or two. Each child's folder is filed in the first bay of their initial that one can stand before (0.4.849: the first of the A's is walled into a corner).
   - A bay with nothing of the ten in it gives its letter.
-  - A bay that holds one of the ten gives that folder, into an empty hand. A held folder offered to the wrong bay is told whose names are there. At its own bay it goes back, spine out, and its gap fills.
+  - A bay that holds one of the ten gives that folder, into an empty hand. A held folder offered to the wrong bay is told whose names are there. At a bay of its letter it goes back, spine out, and its gap fills.
 - **One at a time.** A reader may have one folder off the shelves at a time. Two readers may each hold one.
 - **A folder out is out.** A bay whose folder is with someone else shows its gap and says so.
 - **A folder goes back when its reader goes.** A reader who leaves the place, logs off, dies, or no longer has the folder has it put back on its shelf, and is told so. This happens even if nobody is left in the place.

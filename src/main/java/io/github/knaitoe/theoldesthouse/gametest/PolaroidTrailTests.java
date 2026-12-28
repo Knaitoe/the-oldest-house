@@ -111,7 +111,7 @@ public final class PolaroidTrailTests {
                 h.assertTrue(String.join(" ",heard).contains("Go stand there again and look back"),"Josh says over the walkie-talkie what to do with the first one: "+heard);})
             .thenExecute(()->lookBack(f,p,"creek"))
             .thenWaitUntil(()->{var own=f.own(p,P);h.assertTrue(state(f,p,"creek")==4&&(own.getInt("Gates204")&PolaroidTrail.GRATE)!=0&&own.getInt("Beat")==1,"standing where it was taken and looking back at the camera finishes the first visit");
-                h.assertTrue(f.out.getBlockState(b.offset(PolaroidSite.CULVERT_X0,0,PolaroidSite.GRATE_Z)).getValue(PolaroidBlock.STAGE)==1,"and swings the culvert's grate open");})
+                h.assertTrue(f.out.getBlockState(b.offset(PolaroidSite.CULVERT_X0,0,PolaroidSite.GRATE_Z)).getValue(PolaroidBlock.STAGE)==1,"and swings the culvert's grate open");folded(h,f);})
             .thenSucceed();
     }
     @AfterBatch(batch="polaroid_creek") public static void creekDone(ServerLevel l){close();}
@@ -194,11 +194,65 @@ public final class PolaroidTrailTests {
     }
     @AfterBatch(batch="polaroid_pines") public static void pinesDone(ServerLevel l){close();}
 
+    // ------------------------------------------------------------------------------------------------ 0.4.849: all of it on foot
+    private static void whole(LiteraryTests.Fixture f){var b=f.base(P);f.chunks.hold(f.out,new AABB(b.getX()-26,b.getY()-5,b.getZ()-152,b.getX()+27,b.getY()+19,b.getZ()+2));}
+    /** Up the culvert, over the scramble on hands and knees, and through the vent under the house next door. */
+    private static Afoot under(Afoot way){return way.find(-13.5,0,-26.5).to(-13.5,0,-36.5).to(-13.5,1,-38.5).to(-13.5,2,-39.5).to(-13.5,3,-40.5).to(-13.5,3,-43.5).to(-12.5,3,-44.5);}
+    /** The scramble was two blocks high at every step, with one block of it open from each step to the next: after the creek nobody got any further. */
+    @GameTest(template="empty",batch="polaroid_on_foot_under",timeoutTicks=9000)
+    public static void theScrambleIsClimbedToTheCrawlspaceAndDownAgain(GameTestHelper h){
+        var f=fixture(h);var p=f.player("polaroid_under",P);var b=f.base(P);
+        var seq=h.startSequence().thenExecute(()->whole(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the trail is resident")).thenExecute(()->{
+                // As the grate of an older trail stands open: each of its leaves in its own place.
+                for(int x=PolaroidSite.CULVERT_X0;x<=PolaroidSite.CULVERT_X1;x++)for(int y=0;y<=1;y++)f.out.setBlockAndUpdate(b.offset(x,y,PolaroidSite.GRATE_Z),PolaroidBlock.of(PolaroidBlock.Kind.GRATE,Direction.SOUTH,1));
+                visit(f,p,1,PolaroidTrail.GRATE);})
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&f.own(p,P).getInt("Visit")==2&&stage(f,grate())==1,"on the second visit the grate stands open"))
+            .thenExecute(()->{folded(h,f);f.at(p,P,.5,0,-2.5);});
+        seq=Afoot.walk(h,seq,"from the porch onto the scramble",()->new Afoot(p,b).find(-13.5,0,-26.5).to(-13.5,0,-36.5).to(-13.5,1,-38.5));
+        seq=seq.thenIdle(15).thenExecute(()->h.assertTrue(PolaroidTrail.crawling(p,b)&&f.own(p,P).getInt("CrawlTicks204")==0,"down on the scramble, and the photograph by the bowl waits until they are under the house"));
+        seq=Afoot.walk(h,seq,"from the scramble to the cat's bowl",()->new Afoot(p,b).to(-13.5,2,-39.5).to(-13.5,3,-40.5).to(-13.5,3,-43.5).to(-12.5,3,-44.5).to(-12.5,3,-50.5).to(-18.5,3,-50.5));
+        seq=seq.thenExecute(()->h.assertTrue(PolaroidTrail.crawling(p,b),"down on hands and knees beside the bowl"));
+        seq=Afoot.walk(h,seq,"to the bed of clothes",()->new Afoot(p,b).to(-12.5,3,-50.5).to(-12.5,3,-55.5).to(-7.5,3,-55.5));
+        seq=Afoot.walk(h,seq,"back to the porch",()->new Afoot(p,b).to(-12.5,3,-55.5).to(-12.5,3,-44.5).to(-13.5,3,-43.5).to(-13.5,3,-40.5).to(-13.5,2,-39.5).to(-13.5,1,-38.5).to(-13.5,0,-36.5).to(-13.5,0,-26.5).find(.5,0,-2.5));
+        seq.thenExecute(()->{Afoot.told(p);Afoot.nobodyLiesInTheOpen(h,p,b,P.room().moved(b.getX(),b.getY(),b.getZ()),()->PolaroidTrail.crawling(p,b));}).thenSucceed();
+    }
+    @AfterBatch(batch="polaroid_on_foot_under") public static void onFootUnderDone(ServerLevel l){close();}
+    /** And the trench the last photograph is taken in was a pit: whoever had looked up from it could not get to the album. */
+    @GameTest(template="empty",batch="polaroid_on_foot",timeoutTicks=12000)
+    public static void theWholeTrailIsGoneOnFootFromThePorchToTheAlbum(GameTestHelper h){
+        var f=fixture(h);var p=f.player("polaroid_on_foot",P);var b=f.base(P);
+        var trenches=new ArrayList<BlockPos>();for(int x:new int[]{PolaroidSite.TRENCH_A_X0,PolaroidSite.TRENCH_A_X1,PolaroidSite.TRENCH_B_X0,PolaroidSite.TRENCH_B_X1})trenches.add(b.offset(x,1,PolaroidSite.TRENCH_Z1));
+        var seq=h.startSequence().thenExecute(()->whole(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the trail is resident")).thenExecute(()->visit(f,p,3,7))
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&f.own(p,P).getInt("Visit")==4&&stage(f,PolaroidSite.HATCH)==1&&fireExit(f),"on the last visit every way the trail has opened is open"))
+            // As a trail stands that an older version built: without a step in either trench. Its far end is not there yet when somebody comes in at the near one.
+            .thenExecute(()->{for(var step:trenches){h.assertTrue(!f.out.getBlockState(step).isAir(),"a trench is dug with a step out: "+step.subtract(b).toShortString());f.out.removeBlock(step,false);}})
+            .thenWaitUntil(()->{for(var step:trenches)h.assertTrue(!f.out.getBlockState(step).isAir(),"an older trail's trench gets its step once somebody is there: "+step.subtract(b).toShortString());})
+            .thenExecute(()->f.at(p,P,.5,0,-2.5));
+        seq=Afoot.walk(h,seq,"under the house next door and down the hatch",()->under(new Afoot(p,b)).to(-12.5,3,-55.5).to(-11.5,3,-55.5).to(-11.5,-3,-56.5));
+        seq=Afoot.walk(h,seq,"through the tunnel and up into the cinema",()->new Afoot(p,b).to(-11.5,-3,-62.5).to(-11.5,3,-63.5).to(-10.5,3,-63.5).find(.5,3,-72.5).find(.5,3,-96.5));
+        seq=Afoot.walk(h,seq,"out by the fire exit into the pines",()->new Afoot(p,b).find(18.5,3,-98.5).find(.5,3,-123.5));
+        for(double x:new double[]{4.5,-4.5}){
+            seq=Afoot.walk(h,seq,"down into the trench at x "+x,()->new Afoot(p,b).to(x,1,-123.5));
+            if(x<0)seq=seq.thenExecute(()->h.assertTrue(p.getY()-b.getY()<1.5&&p.getX()-b.getX()<-4,"down in the trench on the left"));
+            seq=Afoot.walk(h,seq,"up out of the trench at x "+x,()->new Afoot(p,b).find(.5,3,-123.5));
+        }
+        seq=Afoot.walk(h,seq,"up to the album in the deer blind",()->new Afoot(p,b).find(16.5,3,-108.5).to(16.5,9,-109.5).to(16.5,9,-110.5));
+        seq.thenExecute(()->Afoot.told(p)).thenSucceed();
+    }
+    @AfterBatch(batch="polaroid_on_foot") public static void onFootDone(ServerLevel l){close();}
+
     // ------------------------------------------------------------------------------------------------ 0.4.830: friends on the same trail
     private static boolean lies(LiteraryTests.Fixture f,String id){return PolaroidBlock.is(f.out.getBlockState(f.base(P).offset(PolaroidTrail.shot(id).drop())),PolaroidBlock.Kind.PHOTO);}
     private static int stage(LiteraryTests.Fixture f,BlockPos rel){return f.out.getBlockState(f.base(P).offset(rel)).getValue(PolaroidBlock.STAGE);}
     private static boolean fireExit(LiteraryTests.Fixture f){return f.out.getBlockState(f.base(P).offset(PolaroidSite.FIRE_EXIT)).getValue(DoorBlock.OPEN);}
     private static BlockPos grate(){return new BlockPos(PolaroidSite.CULVERT_X0,0,PolaroidSite.GRATE_Z);}
+    /** The open grate lies folded against the west wall, and nothing of it stands in the pipe. */
+    private static void folded(GameTestHelper h,LiteraryTests.Fixture f){
+        for(int x=PolaroidSite.CULVERT_X0;x<=PolaroidSite.CULVERT_X1;x++)for(int y=0;y<=1;y++){
+            var at=f.base(P).offset(x,y,PolaroidSite.GRATE_Z);var shape=f.out.getBlockState(at).getShape(f.out,at);
+            h.assertTrue(PolaroidBlock.is(f.out.getBlockState(at),PolaroidBlock.Kind.GRATE)&&(x==PolaroidSite.CULVERT_X0?!shape.isEmpty()&&shape.bounds().maxX<=.25:shape.isEmpty()),"the open grate is folded against the one wall: at "+x+","+y+" "+f.out.getBlockState(at));
+        }
+    }
     private static void hold(LiteraryTests.Fixture f,int x,int y,int z,int dx,int dy,int dz){f.chunks.hold(f.out,new AABB(f.base(P).offset(x,y,z)).inflate(dx,dy,dz));}
     /** The same photograph of each of them left under its one balloon: the flash, with everybody turned away, and the half minute after it. */
     private static GameTestSequence left(GameTestHelper h,LiteraryTests.Fixture f,GameTestSequence seq,String id,List<ServerPlayer> of){

@@ -156,7 +156,7 @@ Every line here is new for this part. The town and county are the book's, and so
 - The gin: "The module feeder. Lint in every seam." / "A gin stand. The saws are still." / "The lint cleaner." / "The press. It's taller than the door." / "An auger in its trough. A guard over it, mostly." / "The suction pipe. It hums even off."
 - Bales: "A wrapped bale. It's warm." / "A bale with its tag. A name and a weight." / "A module under its tarp. It's as long as a trailer." / "The module's end, packed hard."
 - The seed house: "The bin's wall, galvanized, dented from inside." / "Cottonseed in a heap. You sink to the ankle." / "The auger in its trench." / "The ladder up the seed house." / "The sliding door. It's heavy on its rail." / "The lamp over the door." / "The chute."
-- The tower: "A leg of the water tower. Bolts as big as your fist." / "The tower's ladder. It goes up a long way." / "The catwalk. You can see the whole town from here." / "The rail." / "The beacon." / "The riser."
+- The tower: "A leg of the water tower. Bolts as big as your fist." / "The tower's ladder. It goes up a long way." / "The catwalk, and its rail. You can see the whole town from here." / "The beacon." / "The riser."
 - The tank: "The tank. It rings when you knock on it." / "Lamesa, in letters taller than you." / "The tank's roof." / "The cap." / "The bowl under the tank."
 
 **Elsewhere**

@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.*;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.level.block.state.properties.*;
@@ -39,6 +40,10 @@ public final class PittClimbBlock extends HorizontalDirectionalBlock {
     }
     @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){
         return s.getValue(KIND)==Kind.LADDER?getShape(s,l,p,c):Shapes.empty();
+    }
+    /** 0.4.849: the open hatch over the ladder is climbed as its last rungs. The game allows that over its own ladders only, and the way out onto the moor ended under the open lid. */
+    @Override public boolean makesOpenTrapdoorAboveClimbable(BlockState s,LevelReader l,BlockPos p,BlockState lid){
+        return s.getValue(KIND)==Kind.LADDER&&lid.hasProperty(FACING)&&lid.getValue(FACING)==s.getValue(FACING);
     }
     @Override protected BlockState rotate(BlockState s,Rotation r){return s.setValue(FACING,r.rotate(s.getValue(FACING)));}
     @Override protected BlockState mirror(BlockState s,Mirror m){return s.rotate(m.getRotation(s.getValue(FACING)));}

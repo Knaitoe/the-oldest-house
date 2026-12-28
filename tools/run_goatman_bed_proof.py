@@ -60,7 +60,7 @@ def wait(check,seconds,context):
         time.sleep(1)
     raise RuntimeError('Timed out: '+context)
 def server_log():
-    p=WORLD/'server/logs/latest.log';return p.read_text(errors='replace') if p.exists() else ''
+    p=REPORT/'server.log';return p.read_text(errors='replace') if p.exists() else ''
 def shutdown():
     began=time.monotonic();sampled=False
     while any(p.poll() is None for p in processes):

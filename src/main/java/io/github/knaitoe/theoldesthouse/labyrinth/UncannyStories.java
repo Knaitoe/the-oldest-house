@@ -51,6 +51,7 @@ public final class UncannyStories {
     }
     public static void prepare(ServerLevel l,BlockPos b,LabyrinthPlace place){
         var shared=world(l,b,place);
+        if(place==LabyrinthPlace.PAINTED_INTERIOR)UncannyRooms.footOfTheWall(l,b);
         if(place==LabyrinthPlace.SECOND_WAITRESS)create(l,b,place,shared,"Waitress",LiteraryActor.UNCANNY_WAITRESS,new BlockPos(-8,0,-9),null);
         if(place==LabyrinthPlace.LAYERED_MAN){var worker=create(l,b,place,shared,"Peeler",LiteraryActor.UNCANNY_PEELER,new BlockPos(-3,-5,-19),null);if(worker!=null&&!shared.getBoolean("Rescued")&&!shared.hasUUID("EscortOwner")&&!shared.getBoolean("ToolGiven")){var blade=new ItemStack(Items.IRON_AXE);blade.setDamageValue(blade.getMaxDamage()-9);worker.setItemSlot(EquipmentSlot.MAINHAND,blade);shared.putBoolean("ToolGiven",true);}}
         world(l,b,place,shared);

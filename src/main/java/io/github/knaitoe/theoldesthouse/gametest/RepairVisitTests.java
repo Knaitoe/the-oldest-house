@@ -390,6 +390,34 @@ public final class RepairVisitTests {
                 h.assertFalse(holds(p[0],"A tea towel")||holds(p[0],"A broom"),"the towel and the broom stay in the house");}));
     }
 
+    /** 0.4.849: the plaster over the hall came down to a block and a half over the stair's second tread: nobody got upstairs, where three of the four repairs are. */
+    @GameTest(template="empty",batch="repair_visit_on_foot",timeoutTicks=9000)
+    public static void everyRepairIsComeToOnFoot(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->{
+            var seq=s.thenExecute(()->{
+                // Then as a house stands that an older version built.
+                var over=new ArrayList<String>();var wall=new BlockPos(1,4,-2);var worn=at(f,wall);f.level(P).setBlockAndUpdate(f.base(P).offset(wall),RepairSite.mat("bedroom_foot"));
+                for(int x=2;x<=3;x++)for(int y=3;y<=4;y++){if(!at(f,new BlockPos(x,y,-2)).isAir())over.add(x+","+y);f.level(P).setBlockAndUpdate(f.base(P).offset(x,y,-2),RepairSite.mat(y==3?"plaster":"paper"));}
+                p[0]=f.player("repair_on_foot",P);stand(p[0],.5,0,-1.5);h.assertTrue(over.isEmpty(),"nothing is built over the stair: "+over);
+                for(int x=2;x<=3;x++)for(int y=3;y<=4;y++)h.assertTrue(at(f,new BlockPos(x,y,-2)).isAir(),"an older house's plaster is taken down when somebody comes in: "+x+","+y);
+                h.assertTrue(at(f,wall).equals(worn)&&worn.getBlock() instanceof LinedWallBlock,"and the wall beside it shows the stair the stair's paper: "+at(f,wall)+", in a new house "+worn);
+                // And once more, for whoever saved the game in such a house and comes back to it there.
+                for(int x=2;x<=3;x++)f.level(P).setBlockAndUpdate(f.base(P).offset(x,3,-2),RepairSite.mat("plaster"));})
+                .thenWaitUntil(()->{for(int x=2;x<=3;x++)h.assertTrue(at(f,new BlockPos(x,3,-2)).isAir(),"it is taken down while somebody is in the house too");});
+            seq=Afoot.walk(h,seq,"up the stair to the tap in the bathroom",()->new Afoot(p[0],f.base(P)).find(2.5,4,-7.5).find(-.5,4,-9.5));
+            seq=Afoot.walk(h,seq,"to the baseboard in the front bedroom",()->new Afoot(p[0],f.base(P)).find(-1.5,4,-5.5));
+            seq=Afoot.walk(h,seq,"down again to the front room and through the kitchen to the yard",()->new Afoot(p[0],f.base(P)).find(2.5,4,-7.5).find(-1.5,0,-2.5).find(.5,0,-9.5).find(.5,0,-18.5));
+            double x=RepairSite.HATCH.getX()+.5,z=RepairSite.HATCH.getZ()+.5;
+            seq=Afoot.walk(h,seq,"to the coal hole",()->new Afoot(p[0],f.base(P)).find(x,0,z-1)).thenExecute(()->{var plate=f.base(P).offset(RepairSite.HATCH);
+                p[0].gameMode.useItemOn(p[0],p[0].serverLevel(),ItemStack.EMPTY,InteractionHand.MAIN_HAND,new BlockHitResult(plate.getCenter(),Direction.UP,plate,false));
+                h.assertTrue(at(f,RepairSite.HATCH).getValue(TrapDoorBlock.OPEN),"a hand lifts its plate");});
+            seq=Afoot.walk(h,seq,"down it and under the floor to the stopcock",()->new Afoot(p[0],f.base(P)).to(x,-3,z).stooped(x,-3,z+2).stooped(.5,-3,-2.5));
+            return Afoot.walk(h,seq,"and up again into the yard",()->new Afoot(p[0],f.base(P)).stooped(x,-3,z+2).stooped(x,-3,z).to(x,0,z).to(x,0,z-1.5));
+        });
+    }
+    @AfterBatch(batch="repair_visit_on_foot") public static void onFootDone(ServerLevel l){close();}
+
     /** The resident's ways with dinner go through nothing solid: round the kitchen table and its chair and the low table, through the
      * doors, and up the stair tread by tread. */
     @GameTest(template="empty",batch="repair_visit_ways",timeoutTicks=2400)

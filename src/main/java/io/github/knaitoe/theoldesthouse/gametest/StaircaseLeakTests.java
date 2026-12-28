@@ -461,7 +461,7 @@ public final class StaircaseLeakTests {
     /** One reader answers from the map and is driven home; the other says nothing and sees the field gate first. Outside, the road passes from the front to the back. */
     @GameTest(template="empty",batch="household_road",timeoutTicks=2400)
     public static void theRoadGoesByFromTheFrontToTheBackAndBothWaysLeadHomeToTheStreet(GameTestHelper h){
-        ServerPlayer[] p=new ServerPlayer[2];BlockPos[] door={null},base=new BlockPos[2];long[] born={0};Map<UUID,Double> seen=new HashMap<>();int[] passed={0,0,0},gate={0},moved={0};int[] light={99,99};
+        ServerPlayer[] p=new ServerPlayer[2];BlockPos[] door={null},base=new BlockPos[2];long[] born={0};Map<UUID,Double> seen=new HashMap<>();int[] passed={0,0,0},gate={0},moved={0},lit={0};int[] light={99,99};
         var street=StaircaseLeakRooms.authored(StaircaseLeakRooms.Kind.CAR,new int[0]);
         run(h,672000,2300,(f,s)->{
             long now=f.level.getGameTime();
@@ -475,7 +475,7 @@ public final class StaircaseLeakTests {
                 for(var lamp:lamps){var before=seen.put(lamp.getUUID(),lamp.getZ());
                     if(before!=null){h.assertTrue(lamp.getZ()>=before,"a street lamp comes from the front and goes by toward the back: "+before+" to "+lamp.getZ());if(lamp.getZ()>before)moved[0]++;if(before<b.getZ()&&lamp.getZ()>=b.getZ())passed[i]++;}}
                 // The light falls into the car from where a lamp stands.
-                for(int z=-10;z<=10;z++)if(stage<6&&f.level.getBlockState(b.offset(4,2,z)).is(Blocks.LIGHT)){int at=z+b.getZ();h.assertTrue(lamps.stream().anyMatch(lamp->Math.abs(lamp.getZ()-at)<.01),"the light that falls into the car stands under a lamp");}
+                for(int z=-10;z<=10;z++)if(stage<6&&f.level.getBlockState(b.offset(4,2,z)).is(Blocks.LIGHT)){int at=z+b.getZ();h.assertTrue(lamps.stream().anyMatch(lamp->Math.abs(lamp.getZ()-at)<.01),"the light that falls into the car stands under a lamp");lit[0]++;}
                 if(stage==1&&!own.getBoolean("RadioOff"))StaircaseLeakChores.interact(p[i],b.offset(StaircaseHouseholdRooms.RADIO_AT));
                 if(stage==2&&!own.getBoolean("Wiped"))StaircaseLeakChores.interact(p[i],b.offset(StaircaseHouseholdRooms.WINDSCREEN));
                 if(stage==5&&i==0){StaircaseLeakChores.interact(p[0],b.offset(StaircaseHouseholdRooms.MAP));born[0]=now;}
@@ -489,7 +489,7 @@ public final class StaircaseLeakTests {
                     h.assertTrue(f.level.getBlockState(b.offset(StaircaseHouseholdRooms.WINDSCREEN)).getValue(StaircaseLeakProps.KIND)==StaircaseLeakProps.Kind.WINDSCREEN_WIPED,"and in the car everything is as the reader left it");light[i]=0;
                 }
             }
-            if(light[0]==0&&light[1]==0){h.assertTrue(passed[0]>5&&passed[1]>5&&moved[0]>100&&gate[0]==1,"lamps went by both cars: "+passed[0]+" and "+passed[1]+", moved "+moved[0]+", gates "+gate[0]);for(var reader:p)StaircaseLeaks.returnNow(reader);s[0]=99;}
+            if(light[0]==0&&light[1]==0){h.assertTrue(passed[0]>5&&passed[1]>5&&moved[0]>100&&lit[0]>100&&gate[0]==1,"lamps went by both cars and lit them: "+passed[0]+" and "+passed[1]+", moved "+moved[0]+", lit "+lit[0]+", gates "+gate[0]);for(var reader:p)StaircaseLeaks.returnNow(reader);s[0]=99;}
         });
     }
     /** A room is saved as it was when it was allotted. One an older version allotted is laid as the rooms look now, before its reader comes. */

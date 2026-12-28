@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.labyrinth.RepairBlock.Kind;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -17,6 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -178,8 +180,18 @@ public final class RepairSite {
     private static void stair(ServerLevel l,BlockPos b){
         for(int n=0;n<TREADS;n++)for(int x=2;x<=3;x++)for(int y=0;y<n;y++)set(l,b,x,y,-2-n,mat("boards"));
         treads(l,b,false);
-        for(int x=2;x<=3;x++){set(l,b,x,3,-1,mat("plaster"));set(l,b,x,3,-2,mat("plaster"));set(l,b,x,4,-1,mat("paper"));set(l,b,x,4,-2,mat("paper"));}
+        for(int x=2;x<=3;x++){set(l,b,x,3,-1,mat("plaster"));set(l,b,x,4,-1,mat("paper"));}
         set(l,b,BOARD,fit(Kind.BOARD,N,0));
+    }
+    /**
+     * 0.4.849: the plaster over the hall had reached over the first tread as well, a block and a half above the second one's carpet, and nobody had ever got upstairs, where the first of
+     * the repairs waits. A house that stands already has it taken down when somebody comes in or is in it.
+     */
+    static void clearStair(ServerLevel l,BlockPos b){
+        if(!Chunks.all(l,new AABB(b.offset(1,4,-2)).inflate(4,2,3)))return;
+        boolean taken=false;for(int x=2;x<=3;x++)for(int y=3;y<=4;y++){var at=b.offset(x,y,-2);if(!l.getBlockState(at).isAir()){l.setBlock(at,AIR,Block.UPDATE_ALL);taken=true;}}
+        // The wall between the stair and the front bedroom had been papered as nobody could see it from the stair.
+        if(taken)PartyWalls.paper(l,b,List.of(new PartyWalls.Room(2,4,-2,3,4,-2,y->paper(STAIR,y)),new PartyWalls.Room(0,4,-2,0,4,-2,y->paper(FRONT_BEDROOM,y))));
     }
     /** The n-th tread at y n, z -2-n; its carpet soaked while the water is on the stairs. */
     public static void treads(ServerLevel l,BlockPos b,boolean wet){

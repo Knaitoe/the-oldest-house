@@ -161,7 +161,7 @@ public final class LastSeenTests {
             var office=new BlockPos(0,0,-3);var behind=new BlockPos(2,0,-9);var archive=new BlockPos(-16,0,-10);
             use(p,b,new BlockPos(0,0,LastSeenSite.COUNTER_Z),office);use(p,b,new BlockPos(6,0,LastSeenSite.COUNTER_Z),new BlockPos(5,0,-3));
             use(p,b,LastSeenSite.PATRICIA_AT,behind);use(p,b,LastSeenSite.POSTERS.get(0),new BlockPos(-6,0,-3));use(p,b,LastSeenSite.POSTERS.get(9),new BlockPos(-6,0,-9));
-            var corner=new BlockPos(-21,0,-2);use(p,b,LastSeenSite.SHELVES.get(1),corner);use(p,b,LastSeenSite.SHELVES.get(0).above(LastSeenSite.CEILING-1),corner);
+            int plain=plainBay();bay(p,b,plain);use(p,b,LastSeenSite.SHELVES.get(0).above(LastSeenSite.CEILING-1),new BlockPos(-21,0,-2));
             use(p,b,new BlockPos(-16,0,-7),archive);use(p,b,new BlockPos(-17,0,-7),archive);use(p,b,new BlockPos(-19,0,-7),archive);
             use(p,b,LastSeenSite.DESK,new BlockPos(-10,0,-6));use(p,b,new BlockPos(3,1,LastSeenSite.OFFICE_N),behind);use(p,b,new BlockPos(-2,LastSeenSite.CEILING-1,-3),office);
             use(p,b,new BlockPos(-5,0,-1),office);
@@ -191,7 +191,7 @@ public final class LastSeenTests {
             h.assertTrue(avenue.contains(new BlockPos(-8,0,LastSeenSite.ROAD_S))&&avenue.contains(new BlockPos(14,0,LastSeenSite.NEAR_PAVE-1))
                 &&avenue.contains(new BlockPos(LastSeenSite.ONWARD.getX(),0,LastSeenSite.HOUSE_FRONT+1)),"through the gate, across the avenue to the stop and the way on: "+avenue.size());
             var why=told(p);
-            for(String line:List.of(LastSeenTexts.COUNTER,LastSeenTexts.FLAP,LastSeenTexts.CHAIR,LastSeenTexts.poster(0),LastSeenTexts.poster(9),LastSeenTexts.spines(LastSeen.letter(1)),LastSeenTexts.BOXES,
+            for(String line:List.of(LastSeenTexts.COUNTER,LastSeenTexts.FLAP,LastSeenTexts.CHAIR,LastSeenTexts.poster(0),LastSeenTexts.poster(9),LastSeenTexts.spines(LastSeen.letter(plainBay())),LastSeenTexts.BOXES,
                 LastSeenTexts.TABLE,LastSeenTexts.fromPile(LastSeen.PILE[0]),LastSeenTexts.LAMP,LastSeenTexts.DESK,LastSeenTexts.LOUVRE,LastSeenTexts.TUBE,LastSeenTexts.BENCH,LastSeenTexts.LAMP_POST,
                 LastSeenTexts.FOUNTAIN,LastSeenTexts.BOWL,LastSeenTexts.TRUNK,LastSeenTexts.KIOSK,LastSeenTexts.play(1),LastSeenTexts.play(2),LastSeenTexts.play(3),LastSeenTexts.play(4),
                 LastSeenTexts.play(5),LastSeenTexts.BANDSTAND,LastSeenTexts.RAILING,LastSeenTexts.POST,LastSeenTexts.GATE))
@@ -238,14 +238,17 @@ public final class LastSeenTests {
 
     // ------------------------------------------------------------------------------------------------ 0.4.668: the archive and the first one
     /** Where a reader stands to reach a bay: two cells into the archive from its wall. */
-    private static BlockPos before(int bay){
+    private static BlockPos before(int bay){return before(bay,2);}
+    private static BlockPos before(int bay,int cells){
         var at=LastSeenSite.SHELVES.get(bay);
-        if(at.getX()==LastSeenSite.OFFICE_W+1)return at.offset(2,0,0);
-        if(at.getZ()==LastSeenSite.OFFICE_S-1)return at.offset(0,0,-2);
-        return at.offset(0,0,2);
+        if(at.getX()==LastSeenSite.OFFICE_W+1)return at.offset(cells,0,0);
+        if(at.getZ()==LastSeenSite.OFFICE_S-1)return at.offset(0,0,-cells);
+        return at.offset(0,0,cells);
     }
     private static void bay(ServerPlayer p,BlockPos b,int bay){use(p,b,LastSeenSite.SHELVES.get(bay),before(bay));}
     private static void bayOf(ServerPlayer p,BlockPos b,int child){bay(p,b,LastSeen.bayFor(child));}
+    /** The first bay one can stand before that holds none of the ten folders. */
+    private static int plainBay(){int i=0;while(LastSeen.filedIn(i)>=0||!LastSeenSite.open(i))i++;return i;}
     private static int held(ServerPlayer p){return LastSeen.child(p.getMainHandItem());}
     private static int carried(ServerPlayer p,int child){int n=0;var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(LastSeen.child(inv.getItem(i))==child)n++;return n;}
     private static int gap(ServerLevel l,BlockPos b,int child){return stage(l,b,LastSeen.gapCell(child));}
@@ -326,7 +329,14 @@ public final class LastSeenTests {
             bayOf(p,b,LastSeen.ROCIO);var why=told(p);
             h.assertTrue(held(p)==5&&LastSeen.out(b,LastSeen.ROCIO)==null&&why.contains(LastSeenTexts.wrongBay(LastSeen.letter(LastSeen.bayFor(LastSeen.ROCIO)))),"one at a time: a bay of another letter takes nothing and gives nothing: "+why);
             talk(f,p,girl);h.assertTrue(held(p)==5&&told(p).contains(LastSeenTexts.NOT_HERS),"not hers: she looks, and gives no more");
-            archive(f,p);bayOf(p,b,5);bayOf(p,b,LastSeen.ROCIO);
+            // 0.4.849: two shelves have an L; either takes Lautaro's back. Abril's is given and taken by an A that one can stand before.
+            int other=0;for(int i=0;i<LastSeenSite.SHELVES.size();i++)if(LastSeen.letter(i)=='L'&&i!=LastSeen.bayFor(5))other=i;
+            archive(f,p);bay(p,b,other);why=told(p);
+            h.assertTrue(LastSeen.letter(other)=='L'&&p.getMainHandItem().isEmpty()&&LastSeen.out(b,5)==null&&gap(l,b,5)!=LastSeenBlock.ONE_OUT,"back among the L's, on the other of their two shelves: "+why);
+            var abril=LastSeenSite.SHELVES.get(LastSeen.bayFor(LastSeen.ABRIL));var there=before(LastSeen.bayFor(LastSeen.ABRIL),1);
+            use(p,b,abril,there);h.assertTrue(held(p)==LastSeen.ABRIL&&gap(l,b,LastSeen.ABRIL)==LastSeenBlock.ONE_OUT,"Abril's folder, from right before its shelf: "+held(p));
+            use(p,b,abril,there);h.assertTrue(p.getMainHandItem().isEmpty()&&LastSeen.out(b,LastSeen.ABRIL)==null,"and back on it");
+            bayOf(p,b,LastSeen.ROCIO);
             h.assertTrue(held(p)==LastSeen.ROCIO&&opened(p,LastSeen.ROCIO)&&(f.own(p,P).getInt("Read")&1<<LastSeen.ROCIO)!=0,"hers, from its own bay, held open");
             talk(f,p,girl);
             h.assertTrue(p.getMainHandItem().isEmpty()&&LastSeen.holding(b)==LastSeen.ROCIO&&LastSeen.child(girl.getMainHandItem())==LastSeen.ROCIO,"she takes it into her own hand");
@@ -343,6 +353,23 @@ public final class LastSeenTests {
             p.moveTo(b.getX()+.5,b.getY(),b.getZ()+30);
         }).thenWaitUntil(()->h.assertTrue(carried(p,LastSeen.ROCIO)==0&&LastSeen.out(b,LastSeen.ROCIO)==null&&gap(l,b,LastSeen.ROCIO)!=LastSeenBlock.ONE_OUT,"a reader who leaves leaves the folder on its shelf"))
         .thenExecute(()->{done();h.succeed();});
+    }
+
+    /**
+     * 0.4.849: the shelves run along three of the archive's walls with the alphabet on them. The first of them stands in the corner, shut in by the first of the next wall's,
+     * and it was the one Abril's folder was filed on. A reader could take it through the other's back at best, and she was led to stand inside it at the end.
+     */
+    @GameTest(template="empty",batch="last_seen_shelves",timeoutTicks=2400)
+    public static void everyChildsShelfCanBeStoodBefore(GameTestHelper h){
+        var f=place(h);var p=f.player("last_seen_shelves_reader",P);var l=f.level(P);var b=f.base(P);
+        f.chunks.hold(l,new AABB(b.offset(LastSeenSite.OFFICE_W,0,LastSeenSite.OFFICE_S)).inflate(28,8,28));
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the archive is resident")).thenExecute(()->{
+            archive(f,p);var room=net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(b.offset(LastSeenSite.OFFICE_W,-1,LastSeenSite.OFFICE_S-24),b.offset(LastSeenSite.OFFICE_W+24,4,LastSeenSite.OFFICE_S));
+            var on=new HashSet<BlockPos>();for(var s:OnFoot.from(l,room,b.offset(-16,0,-10)).reached())if(Math.abs(s.y()-b.getY())<.3)on.add(new BlockPos(s.x()-b.getX(),0,s.z()-b.getZ()));
+            var shut=new ArrayList<String>();
+            for(int c=0;c<LastSeenTexts.CHILDREN.length;c++){int bay=LastSeen.bayFor(c);var at=before(bay,1);if(!on.contains(at))shut.add(LastSeenTexts.CHILDREN[c]+"'s at "+LastSeenSite.SHELVES.get(bay).toShortString()+", before it "+l.getBlockState(b.offset(at)));}
+            h.assertTrue(on.size()>20&&shut.isEmpty(),"nobody can stand before the shelf of "+shut+" ("+on.size()+" cells of the archive)");
+        }).thenExecute(()->{done();h.succeed();});
     }
 
     /**

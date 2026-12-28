@@ -126,10 +126,15 @@ public final class PolaroidTrail {
     // ------------------------------------------------------------------------------------------------ the ways on
     public static final int GRATE=1,HATCH=2,FIRE_EXIT=4;
     static void gates(ServerLevel l,BlockPos b,int mask){
-        for(int x=PolaroidSite.CULVERT_X0;x<=PolaroidSite.CULVERT_X1;x++)for(int y=0;y<=1;y++)stage(l,b.offset(x,y,PolaroidSite.GRATE_Z),(mask&GRATE)!=0?1:0);
+        for(int x=PolaroidSite.CULVERT_X0;x<=PolaroidSite.CULVERT_X1;x++)for(int y=0;y<=1;y++)grate(l,b.offset(x,y,PolaroidSite.GRATE_Z),(mask&GRATE)!=0,x==PolaroidSite.CULVERT_X0);
         stage(l,b.offset(PolaroidSite.HATCH),(mask&HATCH)!=0?1:0);
         var door=b.offset(PolaroidSite.FIRE_EXIT);var s=l.getBlockState(door);
         if(s.getBlock() instanceof DoorBlock d&&s.getValue(DoorBlock.OPEN)!=((mask&FIRE_EXIT)!=0))d.setOpen(null,l,s,door,(mask&FIRE_EXIT)!=0);
+    }
+    /** 0.4.849: the open grate is folded back, its leaves together against the west wall. Each had swung open in its own place, and two of the three stood in the middle of the pipe. */
+    private static void grate(ServerLevel l,BlockPos at,boolean open,boolean west){
+        var s=l.getBlockState(at);if(!PolaroidBlock.is(s,PolaroidBlock.Kind.GRATE))return;
+        var next=PolaroidBlock.of(PolaroidBlock.Kind.GRATE,open&&west?Direction.NORTH:Direction.SOUTH,!open?0:west?1:2);if(s!=next)l.setBlock(at,next,F);
     }
     /** Opens a way on, and shuts none: somebody may have gone through it. */
     private static void open(ServerLevel l,BlockPos b,int mask){gates(l,b,mask|standing(l,b));}
@@ -359,6 +364,8 @@ public final class PolaroidTrail {
             // Nobody of those here now was here a moment ago, or the server has just started: what stands here is nobody's.
             var was=PRESENT.put(at,ids);if(was==null||Collections.disjoint(was,ids))UNSET.add(at);
             boolean whole=tick%20==0;
+            // 0.4.849: a trail that has stood since before then has its trenches put right as soon as the ground at its far end is there, which it is not yet when somebody comes in.
+            var end=PolaroidSite.trenches(b);if(whole&&Chunks.all(l,end)&&readers.stream().noneMatch(p->p.getBoundingBox().intersects(end)))PolaroidSite.steps(l,b);
             if(UNSET.contains(at)&&Chunks.all(l,IndianLakeRooms.bounds(b,PLACE))){reset(l,b,openFor(s,b));UNSET.remove(at);DARK.remove(at);whole=true;}
             var records=new ArrayList<CompoundTag>();
             for(var p:readers){var own=own(p);if(reader(p,b,own))save(p,own);records.add(own);showSitter(p,sat(b,own),tick%20==0);}
@@ -410,7 +417,7 @@ public final class PolaroidTrail {
         if(open){
             switch(visit){
                 case 1->{if(find(own,"creek")==null&&r.z>=PolaroidSite.CREEK_Z0&&r.z<PolaroidSite.CREEK_Z1+1&&r.y<0){arm(p,own,"creek",10);dirty=true;}}
-                case 2->{if(crawling(p,b)){own.putInt("CrawlTicks204",own.getInt("CrawlTicks204")+5);dirty=true;}
+                case 2->{if(under(r)){own.putInt("CrawlTicks204",own.getInt("CrawlTicks204")+5);dirty=true;}
                     if(find(own,"bowl")==null&&own.getInt("CrawlTicks204")>=60){arm(p,own,"bowl",20);dirty=true;}}
                 case 3->dirty|=cinemaVisit(p,b,own,r,now);
                 case 4->dirty|=pinesVisit(p,b,own,r,now);
@@ -487,10 +494,17 @@ public final class PolaroidTrail {
         return dirty;
     }
     static boolean trenchA(Vec3 r){return r.x>=PolaroidSite.TRENCH_A_X0&&r.x<PolaroidSite.TRENCH_A_X1+1&&r.z>=PolaroidSite.TRENCH_Z0&&r.z<PolaroidSite.TRENCH_Z1+1&&r.y<2;}
-    /** Down on hands and knees under the house next door, and in the last step of the scramble up to it. */
+    private static boolean inPipe(Vec3 r){return r.x>=PolaroidSite.CULVERT_X0&&r.x<PolaroidSite.CULVERT_X1+1;}
+    /** Under the house next door, or at the top of the scramble up to it; not on the grass to either side of that. */
+    private static boolean under(Vec3 r){return r.y>=1.9&&r.y<4&&r.z<=-39.3&&r.z>=PolaroidSite.CRAWL_Z0&&(r.z>-41?inPipe(r):r.x>=PolaroidSite.CRAWL_X0&&r.x<PolaroidSite.CRAWL_X1+1);}
+    /**
+     * Down on hands and knees under the house next door, and on the whole scramble up to it. 0.4.849: from the open grate on. Each step of the scramble is two blocks high, but only one of
+     * the two goes on into the next, and whoever was laid down on the second step at the earliest had never got onto it.
+     */
     public static boolean crawling(ServerPlayer p,BlockPos b){
-        // From the top step of the scramble (two blocks high) the reader goes down onto hands and knees for the vent.
-        var r=rel(p,b);return r.y>=1.9&&r.y<4&&r.z<=-39.3&&r.z>=PolaroidSite.CRAWL_Z0&&r.x>=PolaroidSite.CRAWL_X0&&r.x<PolaroidSite.CRAWL_X1+1;
+        var r=rel(p,b);if(under(r))return true;
+        // Below the grass over the pipe, up to where the scramble has left it behind.
+        return r.z<=-37.2&&r.z>-42&&r.y>-.1&&r.y<(r.z>-39?2:4)&&inPipe(r)&&shows(p.serverLevel(),b.offset(PolaroidSite.CULVERT_X0,0,PolaroidSite.GRATE_Z));
     }
     /** Dust drifting in the projector's beam. */
     static void motes(ServerLevel l,BlockPos b,List<ServerPlayer> readers){

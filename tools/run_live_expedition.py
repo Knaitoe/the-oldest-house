@@ -39,6 +39,9 @@ for role in ("a", "b"):
 
 processes = []
 logs = []
+# Everything the server prints, from its first line to its last (0.4.849). Its own log begins anew at midnight, and a run that went past
+# midnight did not find its first steps in it (run 2393).
+server_log = report / "server.log"
 def launch(task, name):
     log = open(report / f"{name}.log", "w")
     logs.append(log)
@@ -84,10 +87,9 @@ def wait_for(check, seconds, context):
         # Sample while it is blocked, rather than diagnosing the later offline timeout.
         # The uncanny and Borrasca checks start at their own first phase; each quiet
         # stretch of the log is sampled once, up to three.
-        native_log = server / "logs/latest.log"
-        if stalls < 3 and context != "dedicated server startup" and native_log.exists():
-            quiet_since = native_log.stat().st_mtime
-            text = native_log.read_text(errors="replace")
+        if stalls < 3 and context != "dedicated server startup" and server_log.exists():
+            quiet_since = server_log.stat().st_mtime
+            text = server_log.read_text(errors="replace")
             started = ("phase 2" in text
                        or backseat_only and "BACKSEAT SOCKET phase 1" in text
                        or uncanny_only and "UNCANNY SOCKET phase 1" in text
@@ -110,12 +112,12 @@ def wait_for(check, seconds, context):
 try:
     subprocess.run(["gradle", "classes", "prepareProofServerRun", "prepareProofARun", "prepareProofBRun", "--no-daemon", "--max-workers=2"] + proof_flags, check=True)
     host = launch("runProofServer", "server")
-    wait_for(lambda: "Done (" in (server / "logs/latest.log").read_text(errors="replace") if (server / "logs/latest.log").exists() else False, 180, "dedicated server startup")
+    wait_for(lambda: "Done (" in server_log.read_text(errors="replace"), 180, "dedicated server startup")
     first = launch("runProofA", "client-a")
     # Each JVM extracts LWJGL natives during first window startup. Let A reach
     # its real socket login before B starts extracting the same native libraries.
     # The expedition itself still requires both live clients together.
-    wait_for(lambda: "joined the game" in (server / "logs/latest.log").read_text(errors="replace"), 180, "first native client window and socket login")
+    wait_for(lambda: "joined the game" in server_log.read_text(errors="replace"), 180, "first native client window and socket login")
     second = launch("runProofB", "client-b-first")
     if backseat_only:
         wait_for(lambda: (report / "restart-b.txt").exists() and second.poll() is not None, 360, "two physical Backseat entries, private weather/audio, notebook, native locks and actual logout")
@@ -139,7 +141,7 @@ try:
             assert (report / f"{role}-window-motion.txt").stat().st_size > 80, role
         for name in ("A-notebook.png", "A-notebook-kept.png", "B-notebook-unread.png", "B-locked-before-reconnect.png", "B-peer-still-locked.png", "A-peer-still-home.png", "reconnect-originals.txt", "peer-independent.txt"):
             assert (report / name).stat().st_size > 40, name
-        native_log = (server / "logs/latest.log").read_text(errors="replace")
+        native_log = server_log.read_text(errors="replace")
         assert "Seeding the house interior in the background." not in native_log
         assert not any(warning in native_log for warning in ("moved too quickly!", "moved wrongly!", "floating too long!")), native_log[-5000:]
         print((report / "passed.txt").read_text(), flush=True)
@@ -160,7 +162,7 @@ try:
                     assert (report / f"{role}-cctv-{prefix}{channel}.png").stat().st_size > 500, (role, prefix, channel)
                 assert (report / f"{role}-cctv-{prefix}pixels.txt").stat().st_size > 30, (role, prefix)
         assert (report / "A-full-account.png").stat().st_size > 500, "native Full account button"
-        native_log = (server / "logs/latest.log").read_text(errors="replace")
+        native_log = server_log.read_text(errors="replace")
         assert "Seeding the house interior in the background." not in native_log, "The isolated uncanny fixture started an unrelated manor terrain copy."
         assert not any(warning in native_log for warning in ("moved too quickly!", "moved wrongly!", "floating too long!")), native_log[-5000:]
         print((report / "passed.txt").read_text(), flush=True)
@@ -193,7 +195,7 @@ try:
             assert shot.stat().st_size > 500, shot
             lit = int(shot.with_suffix(".txt").read_text().split("The middle of the frame: ")[1].split(" of 255")[0])
             assert lit >= POOL_STEP_LIGHT or not shot.name.startswith("B-"), (shot.name, lit)
-        native_log = (server / "logs/latest.log").read_text(errors="replace")
+        native_log = server_log.read_text(errors="replace")
         assert not any(warning in native_log for warning in ("moved too quickly!", "moved wrongly!", "floating too long!")), native_log[-5000:]
         # The light each client has for the hall, with the lamps off, is the light the server has for it. A client was
         # sent the hall before the server's light had caught up with the building of it, and kept the open sky's light in it.
@@ -213,7 +215,7 @@ try:
         for role in ("A", "B"):
             for view in ("source-and-sound", "native-ladder", "original-register", "native-pipe", "native-return"):
                 assert (report / f"{role}-borrasca-{view}.png").stat().st_size > 500, (role, view)
-        native_log = (server / "logs/latest.log").read_text(errors="replace")
+        native_log = server_log.read_text(errors="replace")
         assert not any(warning in native_log for warning in ("moved too quickly!", "moved wrongly!", "floating too long!")), native_log[-5000:]
         print((report / "passed.txt").read_text(), flush=True)
         raise SystemExit(0)
@@ -279,7 +281,7 @@ try:
         assert (report / f"{role}-trailer-sounds.txt").stat().st_size>100
     # Require clean native movement validation during the actual crossing
     # and return, even when a later correction would recover a bad packet.
-    native_log = (server / "logs/latest.log").read_text(errors="replace")
+    native_log = server_log.read_text(errors="replace")
     crossing = native_log.split("LIVE EXPEDITION phase 2", 1)[1].split("LIVE EXPEDITION phase 5", 1)[0]
     assert "moved too quickly!" not in crossing and "moved wrongly!" not in crossing, crossing
     leaks = native_log.split("LIVE EXPEDITION phase 9",1)[1]

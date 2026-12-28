@@ -37,7 +37,7 @@ is or where it goes.
 3. **The whiteout.** The gale has torn three blinds and there are two tarps. Six whistles round the walls are survived by
    moving the tarps to whichever torn frame it whistles from, eyes down; three knocks on the roof hatch end it. The tape starts
    printing what the reader does.
-4. **The forest of towers.** The reader comes to in tower four with nothing under its stilts and eight lookouts round it at cab
+4. **The forest of towers.** The reader comes to before the fire finder in tower four, with nothing under its stilts and eight lookouts round it at cab
    height. In seven of them a figure in the reader's own body does what the reader does; the north one stands still with
    binoculars. Locking the fire finder on it (bearing 000) opens the floor hatch, and the hatch lets the reader down into tower
    four's own cab, where the fire log waits: the account, `locked_the_north_tower`.

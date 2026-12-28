@@ -126,9 +126,12 @@ public final class LookoutTests {
     @GameTest(template="empty",batch="lookout_north",timeoutTicks=2400)
     public static void theFourthNightLockingTheNorthTowerOpensTheHatchToTheFireLog(GameTestHelper h){
         var f=fixture(h);var p=reader(f,"lookout_north",4);var b=f.base(P);
-        h.startSequence()
+        var seq=h.startSequence()
             .thenWaitUntil(()->h.assertTrue(tower(f).getInt("Night")==4&&p.getZ()-b.getZ()<LookoutTower.VZ+60,"on the fourth night the reader comes to in tower four over nothing"))
-            .thenExecute(()->{var at=b.offset(LookoutTower.VOID_FINDER);p.moveTo(at.getX()+1.7,at.getY(),at.getZ()+.5,180,60);p.setDeltaMovement(Vec3.ZERO);
+            // 0.4.849: they had come to in the fire finder's own cell.
+            .thenExecute(()->h.assertTrue(p.level().noCollision(p),"with nothing about them they stand in: "+p.position().subtract(Vec3.atLowerCornerOf(b))));
+        seq=Afoot.walk(h,seq,"to the fire finder",()->new Afoot(p,b).find(LookoutTower.VOID_FINDER.getX()+1.5,LookoutTower.VOID_FINDER.getY(),LookoutTower.VOID_FINDER.getZ()+.5));
+        seq.thenExecute(()->{var at=b.offset(LookoutTower.VOID_FINDER);p.moveTo(at.getX()+1.7,at.getY(),at.getZ()+.5,180,60);p.setDeltaMovement(Vec3.ZERO);
                 use(p,LookoutTower.VOID_FINDER);h.assertTrue(f.own(p,P).getBoolean("Alidade202"),"the reader takes the alidade in the forest's tower four");hold(p,0);})
             .thenWaitUntil(()->{hold(p,0);h.assertTrue(tower(f).getBoolean("Locked"),"bearing 000, the north tower, held steady: the hatch opens");})
             .thenExecute(()->{h.assertTrue(f.own(p,P).getBoolean("Sighted202"),"it was this reader who had the finder on it");

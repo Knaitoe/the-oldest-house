@@ -575,13 +575,15 @@ public final class LiteraryVignettes {
     }
     private static void scale(ServerPlayer p,boolean child){var a=p.getAttribute(Attributes.SCALE);if(a==null)return;if(child&&!a.hasModifier(CHILD)){a.addTransientModifier(new AttributeModifier(CHILD,-.46,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));p.refreshDimensions();}else if(!child&&a.hasModifier(CHILD)){a.removeModifier(CHILD);p.refreshDimensions();}}
     private static void crawl(ServerPlayer p,boolean active){var c=CRAWLS.get(p.getUUID());if(c!=null&&c.p()!=p){restore(c);CRAWLS.remove(p.getUUID());c=null;}if(active&&c==null){CRAWLS.put(p.getUUID(),new Crawl(p,p.getForcedPose(),p.getPose()));p.setForcedPose(Pose.SWIMMING);p.setPose(Pose.SWIMMING);p.refreshDimensions();}else if(!active&&c!=null){restore(c);CRAWLS.remove(p.getUUID());}
-        if(active&&(inside(p,LabyrinthPlace.ELK_CARCASSES)||inside(p,LabyrinthPlace.GHOSTS_SET))){
-            if(c==null){var house=HouseSavedData.get(p.server);var origin=house.houseOrigin();if(origin!=null)HousePackets.send(p,new io.github.knaitoe.theoldesthouse.network.HouseSightlineStatePayload(origin,house.isImpossibleDoorRevealed()));}
-            HousePackets.send(p,new NovelScenePayload(16,inside(p,LabyrinthPlace.GHOSTS_SET)?1:0,"",0,0));
+        // 0.4.849: in every story. A player's own game stands them up again at the end of each tick in which nobody says otherwise, and seven of the nine that lay a reader down had told it nothing.
+        if(active){
+            boolean set=inside(p,LabyrinthPlace.GHOSTS_SET),elk=inside(p,LabyrinthPlace.ELK_CARCASSES);
+            if(c==null&&(set||elk)){var house=HouseSavedData.get(p.server);var origin=house.houseOrigin();if(origin!=null)HousePackets.send(p,new io.github.knaitoe.theoldesthouse.network.HouseSightlineStatePayload(origin,house.isImpossibleDoorRevealed()));}
+            HousePackets.send(p,new NovelScenePayload(16,set?1:elk?0:2,"",0,0));
         }
         else if(!active&&c!=null)HousePackets.send(p,new NovelScenePayload(17,0,"",0,0));
     }
-    private static void restore(Crawl c){c.p().setForcedPose(c.forced());c.p().setPose(c.forced()==null?c.displayed():c.forced());c.p().refreshDimensions();}
+    private static void restore(Crawl c){c.p().setForcedPose(c.forced());c.p().setPose(c.forced()!=null?c.forced():PortholeCrawl.fits(c.p(),c.displayed())?c.displayed():Pose.SWIMMING);c.p().refreshDimensions();}
     /**
      * 0.4.767: the server has stopped. Everything below was only ever forgotten by the tests. In a single-player game what a
      * story keeps in memory outlived the world it was made in and was met again in the next world opened that session, and a

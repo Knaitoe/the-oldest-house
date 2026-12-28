@@ -115,7 +115,7 @@ public final class ClosingHallTests {
     @GameTest(template="empty",batch="closing_through",timeoutTicks=2400)
     public static void theChildrenGoFirstThroughTheSqueezeAndTheReaderAfterThem(GameTestHelper h){
         var f=fixture(h);var p=f.player("closing_through",P);double[] speed=new double[1];
-        h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
+        var seq=h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
             .thenExecute(()->{kid(p,"Chad");kid(p,"Daisy");speed[0]=p.getAttributeValue(Attributes.MOVEMENT_SPEED);begin(f,p);})
             .thenWaitUntil(()->h.assertTrue(set(f).getBoolean("Run"),"it has started"))
             .thenExecute(()->{ClosingHall.TEST_HOLD=true;ClosingHall.stage(p,2);f.at(p,P,.5,0,-42.5);
@@ -130,13 +130,16 @@ public final class ClosingHallTests {
             .thenIdle(2)
             .thenExecute(()->h.assertTrue(p.getAttributeValue(Attributes.MOVEMENT_SPEED)>=speed[0]*.99,"with her through, the reader is light again"))
             .thenWaitUntil(()->{var t=set(f);h.assertTrue(t.getBoolean("ChadGone")&&t.getBoolean("DaisyGone"),"they crawl through and run off up the passage past it");})
-            .thenExecute(()->f.at(p,P,-13.5,0,-3.5))
-            .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("Ready"),"the reader comes through after them, and the interview is ready"))
+            .thenExecute(()->{f.at(p,P,-1.5,0,-2.5);var b=f.base(P);Afoot.nobodyLiesInTheOpen(h,p,b,P.room().moved(b.getX(),b.getY(),b.getZ()),()->ClosingHall.crawling(p,b));});
+        // 0.4.849: on their own hands and knees; until then the case had set them down in the room beyond.
+        seq=Afoot.walk(h,seq,"through the squeeze after them",()->new Afoot(p,f.base(P)).to(-12.5,0,-2.5));
+        seq.thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("Ready"),"the reader comes through after them, and the interview is ready"))
             .thenExecute(()->{h.assertTrue(f.own(p,P).getString("Outcome").equals("sent_them_through"),"they sent them through first");
                 f.read(p,P,ClosingHallSite.TRANSCRIPT);
                 h.assertTrue(f.own(p,P).getBoolean("Completed")&&WitnessAccount.has(f.data(),p.getUUID(),WitnessAccount.Story.CLOSING_HALL),"reading it in the room past the squeeze resolves the story");
                 var text=ClosingHallTexts.accountText(p.getGameProfile().getName(),f.own(p,P));
                 h.assertTrue(text.contains(p.getGameProfile().getName())&&text.contains("came out last"),"Karen names the reader, and says who came out last");
+                Afoot.told(p);
             }).thenSucceed();
     }
     @AfterBatch(batch="closing_through") public static void throughDone(ServerLevel l){close();}

@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -44,7 +45,7 @@ public final class PolaroidSite {
     public static final int SITTER_X=-2;
     public static int rowZ(int index){return -74-2*index;}
     public static final String ROWS="KJIHGFEDCBA";
-    /** The pines: from z -104; the two trenches (x -6..-5 and 4..5, z -126..-121, two blocks deep); the deer blind. */
+    /** The pines: from z -104; the two trenches (x -6..-5 and 4..5, z -126..-121, two blocks deep, with a step out at the near end); the deer blind. */
     public static final int PINES_Z=-104,TRENCH_Z0=-126,TRENCH_Z1=-121,TRENCH_A_X0=-6,TRENCH_A_X1=-5,TRENCH_B_X0=4,TRENCH_B_X1=5;
     /** The way on: the door of a garden shed at the far end of the wood. */
     public static final int EXIT_Z=-151;
@@ -123,7 +124,8 @@ public final class PolaroidSite {
         // The side grate at the far end, shut.
         for(int x=CULVERT_X0;x<=CULVERT_X1;x++)for(int y=0;y<=1;y++)set(l,b,x,y,GRATE_Z,fit(PolaroidBlock.Kind.GRATE,Direction.SOUTH,0));
         // Past it, a scramble of earth up to the crawlspace vent, in a burrow heaped against the house's foundation: three steps,
-        // two blocks high, then one block high at the vent itself, where the reader has to be down on hands and knees.
+        // two blocks high, then one block high at the vent itself. From each step to the next only one block of it is open, so the
+        // reader is down on hands and knees from the grate on (PolaroidTrail.crawling).
         for(int i=0;i<3;i++){int z=GRATE_Z-1-i,floor=i+1,top=i==2?floor:floor+1;
             box(l,b,CULVERT_X0-1,-1,z,CULVERT_X1+1,4,z,Blocks.DIRT.defaultBlockState());
             box(l,b,CULVERT_X0,-1,z,CULVERT_X1,floor-1,z,Blocks.COARSE_DIRT.defaultBlockState());
@@ -231,6 +233,7 @@ public final class PolaroidSite {
         var rnd=new Random(204);
         // The two trenches, two blocks deep, their spoil heaped beside them.
         for(int x0:new int[]{TRENCH_A_X0,TRENCH_B_X0})for(int x=x0;x<=x0+1;x++)for(int z=TRENCH_Z0;z<=TRENCH_Z1;z++){set(l,b,x,2,z,AIR);set(l,b,x,1,z,AIR);set(l,b,x,0,z,Blocks.COARSE_DIRT.defaultBlockState());}
+        steps(l,b);
         for(int z=TRENCH_Z0;z<=TRENCH_Z1;z++){set(l,b,-8,3,z,Blocks.COARSE_DIRT.defaultBlockState());set(l,b,7,3,z,Blocks.COARSE_DIRT.defaultBlockState());}
         set(l,b,-8,4,-124,Blocks.COARSE_DIRT.defaultBlockState());
         // Trees: dense round the edges, sparse in the middle, none over the clearing but the one whose branch reaches over trench A.
@@ -268,6 +271,12 @@ public final class PolaroidSite {
         for(int x:new int[]{-2,2}){set(l,b,x,PLATEAU+1,EXIT_Z,Blocks.GLASS_PANE.defaultBlockState());set(l,b,x,PLATEAU+1,EXIT_Z-1,Blocks.BLACK_WOOL.defaultBlockState());}
         box(l,b,-4,PLATEAU+4,EXIT_Z-1,4,PLATEAU+4,EXIT_Z+1,Blocks.SPRUCE_SLAB.defaultBlockState());
     }
+    /** 0.4.849: a step left in the earth at the near end of each trench. Two blocks deep and sheer on every side, nobody had got out of them again, and the last photograph is taken in one. */
+    static void steps(ServerLevel l,BlockPos b){
+        for(int x0:new int[]{TRENCH_A_X0,TRENCH_B_X0})for(int x=x0;x<=x0+1;x++)if(BuildBlocks.state(l,b.offset(x,1,TRENCH_Z1)).isAir())set(l,b,x,1,TRENCH_Z1,Blocks.COARSE_DIRT.defaultBlockState());
+    }
+    /** The near end of the two trenches, where the steps are. */
+    static AABB trenches(BlockPos b){return new AABB(b.getX()+TRENCH_A_X0,b.getY()+1,b.getZ()+TRENCH_Z1,b.getX()+TRENCH_B_X1+1,b.getY()+2,b.getZ()+TRENCH_Z1+1);}
     private static void bough(ServerLevel l,BlockPos b,BlockPos rel){var at=b.offset(rel);if(BuildBlocks.state(l,at).is(Blocks.SPRUCE_LEAVES))BuildBlocks.set(l,at,AIR,F);}
     /** A spruce: a trunk and tiers of leaves narrowing upward. */
     static void tree(ServerLevel l,BlockPos b,int x,int y0,int z,int height){

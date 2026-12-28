@@ -35,7 +35,7 @@ Amber starting the next test that has no rule yet. Two seconds after each rule i
 1. **The walk.** She says it's the last one: the water tower, up and off it. She leaves the field house by its back doors, crosses the
    field to its gate, goes east along Seventh, over the highway and the tracks, and waits at the tower's foot looking up.
 2. **Up.** On the catwalk, she calls up that they go off it now, not by the ladder.
-3. **Off.** Off the catwalk and falling, not on the ladder, the body lands, goes down whatever it had left, and gets up after the usual five
+3. **Off.** Over the catwalk's rail with a jump (0.4.849; there had been no rail on the edge) and falling, not on the ladder, the body lands, goes down whatever it had left, and gets up after the usual five
    seconds. Climbing back down the ladder is not the test; she tells them it's the ladder, off the side, and they can go up again.
 4. **Written.** Up again, she says five seconds and they got up, and that higher would be longer, it has to be. The rule: if he falls he
    stays down a while, five seconds off the tower, higher, longer. That rule is wrong too: it is five seconds from any height.

@@ -403,6 +403,11 @@ def model(elements, textures, particle, render='cutout'):
 
 def fitting_models():
     m = {}
+    # The grate shut; its three leaves folded together against the one wall; and nothing, where the other two were (0.4.849).
+    edge = {'north': [0, 0, 1, 16], 'south': [0, 0, 1, 16], 'up': [0, 0, 1, 16], 'down': [0, 0, 1, 16]}
+    m['grate_0'] = model([element([0, 0, 15], [16, 16, 16], {'north': 'g', 'south': 'g'})], {'g': 'grate'}, 'grate')
+    m['grate_1'] = model([element([x, 0, 0], [x + 1, 16, 16], {'all': 'g'}, None, edge) for x in (0, 1.5, 3)], {'g': 'grate'}, 'grate')
+    m['grate_2'] = model([], {}, 'grate')
     m['tag_0'] = model([element([4, 2, 15.5], [12, 10, 16], {'north': 't', 'south': 't'}, None, {'north': [3, 2, 13, 12], 'south': [3, 2, 13, 12]})], {'t': 'tag'}, 'tag')
     for s in range(2):
         m[f'photo_{s}'] = model([element([4, 0, 3], [12, .3, 13], {'up': 'p', 'down': 'b', 'north': 'b', 'south': 'b', 'east': 'b', 'west': 'b'})],
@@ -410,7 +415,6 @@ def fitting_models():
         m[f'balloon_{s}'] = model([element([3, 2, 7.99], [13, 14, 8.01], {'north': 'b', 'south': 'b'}), element([7.99, 2, 3], [8.01, 14, 13], {'east': 'b', 'west': 'b'}),
                                    element([7.9, -16, 7.9], [8.1, 2, 8.1], {'north': 's', 'south': 's', 'east': 's', 'west': 's'}, None, {f: [7, 0, 9, 16] for f in ('north', 'south', 'east', 'west')})],
                                   {'b': 'balloon_lit' if s else 'balloon', 's': 'string'}, 'balloon', 'translucent')
-        m[f'grate_{s}'] = model([element([0, 0, 15], [16, 16, 16], {'north': 'g', 'south': 'g'})] if s == 0 else [element([0, 0, 0], [1, 16, 16], {'east': 'g', 'west': 'g'})], {'g': 'grate'}, 'grate')
         m[f'vent_{s}'] = model([element([0, 0, 15], [16, 16, 16], {'north': 'l', 'south': 'l'})] if s == 0 else [element([0, 0, 13], [16, 16, 14], {'north': 'l', 'south': 'l'}, {'angle': 22.5, 'axis': 'x', 'origin': [8, 0, 14]})],
                                {'l': 'lattice'}, 'lattice')
         m[f'hatch_{s}'] = model([element([0, 13, 0], [16, 16, 16], {'all': 'h', 'up': 't'})] if s == 0 else [element([0, 0, 0], [16, 16, 3], {'all': 'h', 'north': 't'})], {'h': 'hatch_side', 't': 'hatch_top'}, 'hatch_top')
@@ -469,7 +473,7 @@ def textures():
 
 KINDS = ['tag', 'photo', 'balloon', 'raft', 'grate', 'vent', 'bowl', 'clothes', 'hatch', 'drain', 'batt', 'seat', 'aisle_light', 'projector', 'screen',
          'counter', 'poster', 'album', 'lunchbox', 'exit_sign']
-STAGES = {'photo': 2, 'balloon': 2, 'grate': 2, 'vent': 2, 'hatch': 2, 'seat': 3, 'aisle_light': 2, 'projector': 3, 'screen': 2, 'exit_sign': 2}
+STAGES = {'photo': 2, 'balloon': 2, 'grate': 3, 'vent': 2, 'hatch': 2, 'seat': 3, 'aisle_light': 2, 'projector': 3, 'screen': 2, 'exit_sign': 2}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 ITEMS = ('polaroid_photo', 'polaroid_walkie')
 

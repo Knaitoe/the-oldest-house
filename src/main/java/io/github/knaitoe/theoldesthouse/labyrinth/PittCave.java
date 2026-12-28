@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.*;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -153,14 +154,14 @@ public final class PittCave {
     }
     /** The first chimney: one drop on a rope from the room's north-east corner to a landing, and a squeeze west that pinches out into a fissure. */
     private static void chimneyA(ServerLevel l,BlockPos b){
-        for(int y=-8;y<=-3;y++)set(l,b,MOUTH_A.getX(),y,MOUTH_A.getZ(),rope(y,-4));
+        for(int y=-8;y<=-3;y++)set(l,b,MOUTH_A.getX(),y,MOUTH_A.getZ(),rope(y,-3));
         box(l,b,3,-9,-49,5,-8,-51,AIR);box(l,b,3,-10,-49,5,-10,-51,mat("clay"));
         for(int x=2;x>=0;x--){set(l,b,x,-9,-50,AIR);set(l,b,x,-10,-50,mat("clay"));}
         set(l,b,-1,-9,-50,fit(FISSURE,Direction.EAST));
     }
     /** The second chimney: three drops on Brad's ropes and three squeezes, fissures beside them, his line down it and into a crack. */
     private static void chimneyB(ServerLevel l,BlockPos b){
-        for(int y=-8;y<=-3;y++)set(l,b,MOUTH_B.getX(),y,MOUTH_B.getZ(),rope(y,-4));
+        for(int y=-8;y<=-3;y++)set(l,b,MOUTH_B.getX(),y,MOUTH_B.getZ(),rope(y,-3));
         box(l,b,-8,-9,-45,-6,-8,-47,AIR);box(l,b,-8,-10,-45,-6,-10,-47,mat("clay"));
         for(int x=-5;x<=-3;x++){set(l,b,x,-9,-46,AIR);set(l,b,x,-10,-46,mat("clay"));set(l,b,x,-9,-45,fit(FISSURE,Direction.NORTH));}
         for(int y=-14;y<=-9;y++)set(l,b,-2,y,-46,rope());set(l,b,-2,-9,-46,AIR);
@@ -201,19 +202,29 @@ public final class PittCave {
         brad(l,b,visit<=2);
         set(l,b,BELAY,fit(PittBlock.Kind.BELAY,Direction.NORTH,visit<=2?0:1));
         wheel(l,b,visit>=3?WHEEL_OUT_X:WHEEL_X);
+        ropes(l,b,visit);
         // The alcove is walled behind the stone until it is pushed out.
         for(int y=ROOM_Y;y<=ROOM_Y+3;y++)for(int z=WHEEL_Z;z>=WHEEL_Z-3;z--){set(l,b,-6,y,z,visit>=3?AIR:mat("limestone"));set(l,b,-7,y,z,visit>=3?AIR:mat("limestone"));}
-        set(l,b,MOUTH_B,visit>=3?AIR:mat("limestone"));
+        if(visit<3)set(l,b,MOUTH_B,mat("limestone"));
         // Brad's line, across the alcove's floor from where the stone stood to the hole, and on down.
         if(visit>=3)set(l,b,LINE_AT,fit(LINE,Direction.WEST));
-        set(l,b,MOUTH_A,visit>=3?fit(RUBBLE,Direction.NORTH):AIR);
-        for(int y=-8;y<=-4;y++)set(l,b,MOUTH_A.getX(),y,MOUTH_A.getZ(),visit>=3?fit(RUBBLE,Direction.NORTH):rope(y,-4));
         set(l,b,HELMET,visit>=3?fit(PittBlock.Kind.HELMET,Direction.WEST,1):AIR);
         rubble(l,b,false);
         // 0.4.830: and whatever had its eyes open in a chimney's squeeze has gone from it.
         for(var c:CHIMNEY_FISSURES){var s=BuildBlocks.state(l,b.offset(c));if(PittBlock.is(s,FISSURE)&&s.getValue(PittBlock.STAGE)!=0)set(l,b,c,s.setValue(PittBlock.STAGE,0));}
         var hatch=BuildBlocks.state(l,b.offset(HATCH));if(hatch.is(Blocks.IRON_TRAPDOOR)&&hatch.getValue(TrapDoorBlock.OPEN))set(l,b,HATCH,hatch.setValue(TrapDoorBlock.OPEN,false));
     }
+    /**
+     * 0.4.849: the ropes, so that one gets up them again. Those at the two mouths ended a block under the rim, the first and the third of the second chimney had lost their lowest block to
+     * the landings cut after them, and nothing hung in the last hole. Hung for every visit, and looked after while somebody is in the cave, for whoever comes back to one that has stood
+     * since before then.
+     */
+    static void ropes(ServerLevel l,BlockPos b,int visit){
+        for(int y=-8;y<=-3;y++){set(l,b,MOUTH_A.getX(),y,MOUTH_A.getZ(),visit>=3?fit(RUBBLE,Direction.NORTH):rope(y,-3));if(visit>=3)set(l,b,MOUTH_B.getX(),y,MOUTH_B.getZ(),rope(y,-3));}
+        set(l,b,3,-20,-46,rope());for(int y=-23;y<=-21;y++)set(l,b,3,y,-51,rope(y,-21));
+    }
+    /** Where the two chimneys go down. */
+    static AABB chimneys(BlockPos b){return new AABB(b.getX()+MOUTH_B.getX(),b.getY()-24,b.getZ()-51,b.getX()+MOUTH_A.getX()+1,b.getY()-2,b.getZ()-45);}
     /**
      * Brad's kit box by the stoopway; gone from the third visit. 0.4.220: Brad himself is a painted actor who sits on it
      * ({@link PittGame#bradActor}), there while the box is; the cell over it is left for his lamp's light.
@@ -246,9 +257,15 @@ public final class PittCave {
     /** The cracks beside the second chimney's three squeezes, where the eyes are on the third visit. */
     public static final List<BlockPos> CHIMNEY_FISSURES=new ArrayList<>();
     static{for(int x=-5;x<=-3;x++)CHIMNEY_FISSURES.add(new BlockPos(x,-9,-45));for(int x=0;x<=2;x++)CHIMNEY_FISSURES.add(new BlockPos(x,-15,-45));for(int z=-48;z>=-50;z--)CHIMNEY_FISSURES.add(new BlockPos(4,-21,z));}
-    /** The cell in front of each crawl's mouth, and the way into the crawl from it. */
-    public static final Map<BlockPos,Direction> APPROACH=Map.of(new BlockPos(0,0,-16),Direction.NORTH,new BlockPos(3,-9,-50),Direction.WEST,new BlockPos(-6,-9,-46),Direction.EAST,
-        new BlockPos(-1,-15,-46),Direction.EAST,new BlockPos(3,-21,-47),Direction.NORTH);
+    /**
+     * The cell in front of each crawl's mouth, and the way into the crawl from it. 0.4.849: from the far side too, out of the wind tunnel and off the head of each rope, where the
+     * shaft is so low that somebody upright hangs with their feet a cell below the squeeze's floor.
+     */
+    public static final Map<BlockPos,Direction> APPROACH=Map.ofEntries(Map.entry(new BlockPos(0,0,-16),Direction.NORTH),Map.entry(new BlockPos(0,0,-36),Direction.SOUTH),
+        Map.entry(new BlockPos(3,-9,-50),Direction.WEST),Map.entry(new BlockPos(-6,-9,-46),Direction.EAST),
+        Map.entry(new BlockPos(-2,-9,-46),Direction.WEST),Map.entry(new BlockPos(-2,-10,-46),Direction.WEST),Map.entry(new BlockPos(-1,-15,-46),Direction.EAST),
+        Map.entry(new BlockPos(3,-15,-46),Direction.WEST),Map.entry(new BlockPos(3,-16,-46),Direction.WEST),Map.entry(new BlockPos(3,-21,-47),Direction.NORTH),
+        Map.entry(new BlockPos(3,-22,-51),Direction.SOUTH));
     public static boolean inTomb(Vec3 r){return r.x>-.3&&r.x<1.3&&r.z<=TOMB_Z0+1.3&&r.z>=TOMB_Z1-1.2&&r.y>-.6&&r.y<1;}
     public static boolean inWindTunnel(Vec3 r){return r.x>-1.5&&r.x<2.5&&r.z<-35&&r.z>=-40&&r.y>-2.2&&r.y<1.5;}
     public static boolean onStaging(Vec3 r){return r.z>-15.2&&r.z<1&&r.y>-.5&&r.y<7;}

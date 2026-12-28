@@ -376,8 +376,8 @@ public final class LastSeen {
         return -1;
     }
     static char initial(int child){return Character.toUpperCase(Normalizer.normalize(LastSeenTexts.CHILDREN[child],Normalizer.Form.NFD).charAt(0));}
-    /** The bay a child's folder is filed in: the first whose letter is their name's. */
-    public static int bayFor(int child){char c=initial(child);for(int i=0;i<LastSeenSite.SHELVES.size();i++)if(letter(i)==c)return i;return 0;}
+    /** The bay a child's folder is filed in: the first of their name's letter that one can come up to (0.4.849: the first of the A's stands walled in in the corner, and Abril's folder was in it). */
+    public static int bayFor(int child){char c=initial(child);for(int i=0;i<LastSeenSite.SHELVES.size();i++)if(letter(i)==c&&LastSeenSite.open(i))return i;return 0;}
     /** The child whose folder is filed in a bay, or -1. */
     public static int filedIn(int bay){for(int c=0;c<CHILDREN;c++)if(bayFor(c)==bay)return c;return -1;}
     /** The bay's cell at eye height, where a folder out leaves its gap. */
@@ -460,7 +460,7 @@ public final class LastSeen {
         return true;
     }
     /**
-     * A bay of the archive. With a folder in hand: back where its name says, or told whose names these are. Empty-handed at a bay that
+     * A bay of the archive. With a folder in hand: back where its name says (0.4.849: on either shelf of its letter, where there are two), or told whose names these are. Empty-handed at a bay that
      * holds one of the ten: it comes down, and is held open. Otherwise the spines, and the letter they begin with.
      */
     static boolean shelf(ServerPlayer p,BlockPos b,BlockPos rel,int stage,CompoundTag own){
@@ -470,7 +470,7 @@ public final class LastSeen {
         var hand=p.getMainHandItem();int c=child(hand);
         if(c>=0){
             if(d==null||!live(d,hand)){hand.setCount(0);cue(p,LastSeenTexts.BACK_ON_SHELF);return true;}
-            if(bayFor(c)!=bay){cue(p,LastSeenTexts.wrongBay(letter));return true;}
+            if(initial(c)!=letter){cue(p,LastSeenTexts.wrongBay(letter));return true;}
             hand.setCount(0);reshelve(p.serverLevel(),d,c);own.putInt("Shelved",own.getInt("Shelved")|1<<c);
             play(p.serverLevel(),b.offset(rel),LastSeenRegistry.PAPER.get(),.6F);
             cue(p,LastSeenTexts.shelved(letter));return true;
@@ -977,8 +977,7 @@ public final class LastSeen {
     static boolean doorOpen(ServerLevel l,Day d){var st=l.getBlockState(d.base.offset(LastSeenSite.BACK_DOOR));return st.getBlock() instanceof DoorBlock&&st.getValue(DoorBlock.OPEN);}
     /** Standing at their own folder: the cell in front of its bay, facing it. */
     static Vec3 shelfFront(Day d,int c){
-        var s=LastSeenSite.SHELVES.get(bayFor(c));
-        var front=s.getX()==LastSeenSite.OFFICE_W+1?s.east():s.getZ()==LastSeenSite.OFFICE_S-1?s.north():s.south();
+        var front=LastSeenSite.front(bayFor(c));
         return world(d.base,new Vec3(front.getX()+.5,0,front.getZ()+.5));
     }
     public static Vec3 shelfFront(BlockPos b,int c){var d=day(b);return d==null?Vec3.ZERO:shelfFront(d,c);}

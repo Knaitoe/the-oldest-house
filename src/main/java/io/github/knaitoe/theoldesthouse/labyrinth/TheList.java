@@ -167,8 +167,8 @@ public final class TheList {
             if(s.tick%5==0)for(int[] at:TheListSite.SPRINKLERS)spray(l,s.base,at,s.tick);
             if(s.tick%90==45&&out){var at=sprinklerNear(r);if(at!=null)play(l,s.base.offset(at),TheListRegistry.SPRINKLER.get(),.55F);}
             pasture(l,s,here);
-            // 0.4.702: whoever's place has loaded since is put there.
-            if(s.tick%100==50)TheListPeople.ensure(l,s.base);
+            // 0.4.702: whoever's place has loaded since is put there. 0.4.849: and the catwalk has its rail on the right side.
+            if(s.tick%100==50){TheListSite.railed(l,s.base);TheListPeople.ensure(l,s.base);}
             // 0.4.706: the town's night, while someone is in it.
             TheListNight.tick(l,s.base,here);
             // 0.4.708: the hunt, while one is on.

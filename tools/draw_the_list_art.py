@@ -3059,6 +3059,20 @@ def tower_model(stage):
     return model([element([4, 0, 4], [12, 16, 12], {'north': 'o', 'south': 'o', 'east': 'o', 'west': 'o', 'up': 'p', 'down': 'p'})], t, 'pipe', render=None)
 
 
+def catwalk_model(stage):
+    # 0.4.849: the catwalk's grating with its rail standing on it, along the side it faces (0) and, at a corner, along the next one clockwise too (1).
+    # An arm under the grating carries it from the tank's bowl; the corners lie between their neighbors.
+    t = {'r': 'tower_rod', 'g': 'grate'}
+    e = [element([0, 0, 0], [16, 2, 16], {'up': 'g', 'down': 'g', 'north': 'r', 'south': 'r', 'east': 'r', 'west': 'r'}),
+         element([0, 14.5, 0], [16, 16, 1], {'all': 'r'}), element([1, 8, 0.1], [15, 9, 0.9], {'all': 'r'})]
+    e += [element([x, 2, 0], [x + 1, 14.5, 1], {'all': 'r'}) for x in (0, 15)]
+    if stage:
+        e += [element([15, 14.5, 1], [16, 16, 16], {'all': 'r'}), element([15.1, 8, 1], [15.9, 9, 15], {'all': 'r'}), element([15, 2, 15], [16, 14.5, 16], {'all': 'r'})]
+    else:
+        e.append(element([7, 0, 16], [9, 2, 19], {k: 'r' for k in ('up', 'down', 'east', 'west')}, {'up': [7, 0, 9, 3], 'down': [7, 0, 9, 3], 'east': [0, 0, 3, 2], 'west': [0, 0, 3, 2]}))
+    return model(e, t, 'grate')
+
+
 def tank_model(stage):
     t = {'w': 'tank_wall', 'r': 'tank_roof'}
     if stage <= 3:
@@ -4907,6 +4921,7 @@ def fitting_models():
     for s in range(7):
         m[f'tower_{s}'] = tower_model(s); m[f'tank_{s}'] = tank_model(s)
     m['tower_7'] = tower_model(7)
+    m['catwalk_0'] = catwalk_model(0); m['catwalk_1'] = catwalk_model(1)
     m.update(school_models())
     m.update(pasture_models())
     for st in range(8):
@@ -5270,12 +5285,12 @@ def broken_door(upper):
 KINDS = ['cotton', 'mesquite', 'weed', 'pole', 'fence', 'signpost', 'track', 'mailbox', 'window', 'kitchen', 'table', 'bed', 'room', 'poster',
          'den', 'bath', 'rooftop', 'yard', 'shop', 'fixture', 'front', 'sign_drug', 'sign_feed', 'sign_video', 'sign_law', 'sign_drivein', 'drug',
          'video', 'law', 'feed', 'drivein', 'gin', 'bale', 'seed', 'tower', 'tank', 'field', 'stands', 'locker', 'score', 'amber', 'lot',
-         'pasture', 'stock', 'windmill', 'pumpjack', 'battery', 'party', 'blood', 'line', 'fryer']
+         'pasture', 'stock', 'windmill', 'pumpjack', 'battery', 'party', 'blood', 'line', 'fryer', 'catwalk']
 STAGES = {'cotton': 4, 'mesquite': 5, 'weed': 5, 'pole': 7, 'fence': 4, 'signpost': 6, 'window': 6, 'kitchen': 8, 'table': 2, 'bed': 2, 'room': 5,
           'poster': 7, 'den': 6, 'bath': 5, 'rooftop': 4, 'yard': 8, 'shop': 4, 'fixture': 5, 'front': 7, 'sign_drug': 4, 'sign_feed': 4,
           'sign_video': 5, 'sign_law': 4, 'sign_drivein': 8, 'drug': 8, 'video': 8, 'law': 8, 'feed': 8, 'drivein': 8, 'gin': 8, 'bale': 4, 'seed': 8,
           'tower': 8, 'tank': 7, 'field': 8, 'stands': 8, 'locker': 8, 'score': 8, 'amber': 8, 'lot': 8,
-          'pasture': 8, 'stock': 5, 'windmill': 8, 'pumpjack': 8, 'battery': 8, 'party': 8, 'blood': 4, 'line': 8, 'fryer': 6}
+          'pasture': 8, 'stock': 5, 'windmill': 8, 'pumpjack': 8, 'battery': 8, 'party': 8, 'blood': 4, 'line': 8, 'fryer': 6, 'catwalk': 2}
 STAGE_MAX = 8
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 MATERIAL_NAMES = {'caliche': 'Caliche', 'asphalt': 'Main Street Asphalt', 'main_line': 'Painted Line', 'curb': 'Curb', 'sidewalk': 'Sidewalk',
