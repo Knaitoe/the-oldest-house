@@ -157,7 +157,7 @@ public final class YardRooms {
     }
     /**
      * 0.4.851: behind each of the reunion's three doors a boarded entry, three blocks deep: whoever goes back by a door has to get most of a block past it (LabyrinthDoors.tickPlayer), and there had
-     * been boards right behind them. The hall a reader left is not laid here as it is behind every other door. The three stand six blocks apart, and it would be laid through the next one's.
+     * been boards right behind them. The hall a reader left is not laid here as it is behind most doors. The three stand six blocks apart, and it would be laid through the next one's.
      */
     private static void entries(BiConsumer<BlockPos,BlockState> laid){
         for(int x:DOORS)for(int side=-1;side<=1;side++)for(int z=2;z<=5;z++)for(int y=side==0?-1:0;y<=2;y++)
@@ -165,7 +165,7 @@ public final class YardRooms {
     }
     private static final int[] DOORS={-6,0,6};
     /**
-     * 0.4.851: a reunion that stands since before has its front opened at the side doors, their bulbs hung and the entries let in, as soon as somebody is there and nobody is behind it. Every arrival
+     * 0.4.851: a reunion that was already standing has its front opened at the side doors, their bulbs hung and the entries let in, as soon as somebody is there and nobody is behind it. Every arrival
      * by a side door had also laid the whole front once more, six blocks off: that had boarded up the middle doorway, and left boards hanging over the cedars at both ends of the house.
      */
     static void openDoors(ServerLevel l,BlockPos b){

@@ -382,13 +382,13 @@ public final class StateRoute {
      */
     static boolean padlocked(ServerPlayer p,LabyrinthData.Door door){
         if(!door.id.equals(OnwardDoors.id(PLACE))||!onRoad(p))return false;
-        var s=scene(p.server);return s!=null&&s.mode!=StateRouteScene.DARK&&gate(p,s.base(),own(p),p.getMainHandItem());
+        var s=scene(p.server);return s!=null&&s.mode!=StateRouteScene.DARK&&gate(p,s.base(),own(p));
     }
-    /** The gate: with the key, the padlock; without it, the chain gives a hand's width. */
-    public static boolean gate(ServerPlayer p,BlockPos b,CompoundTag own,ItemStack held){
+    /** The gate: with the key on them, the padlock (0.4.851: out of the pack too, where it goes when they have a torch in their hand); without it, the chain gives a hand's width. */
+    public static boolean gate(ServerPlayer p,BlockPos b,CompoundTag own){
         var s=scene(p.server);if(s==null)return false;var l=(ServerLevel)s.getLevel();
         if(s.mode==StateRouteScene.DARK){say(p,"The padlock hangs open on its chain.");return true;}
-        if(held.is(StateRouteRegistry.KEY.get())){release(s,l,p);return true;}
+        if(p.getInventory().contains(st->st.is(StateRouteRegistry.KEY.get()))){release(s,l,p);return true;}
         sound(s,Vec3.atCenterOf(b.offset(StateRouteSite.GATE)),StateRouteRegistry.PADLOCK.get(),.8F,1F);
         if(!own.getBoolean("RouteHeld")&&!own.getBoolean("RouteCrossed")){own.putBoolean("RouteHeld",true);save(p,own);}
         say(p,s.keyOut?"The chain gives a hand's width and no more. The key is coming.":"The chain gives a hand's width and no more. The padlock is heavy and cold.");

@@ -99,11 +99,48 @@ public final class YardReturnTests {
     @AfterBatch(batch="yard_standing") public static void standingDone(ServerLevel l){done(l);}
     private static Iterable<BlockPos> house(BlockPos b){return BlockPos.betweenClosed(b.offset(-17,-1,-1),b.offset(17,10,5));}
 
+    /**
+     * 0.4.851: and when they go home together. Whoever goes in first leaves the door open for the friend behind them, who has then gone past the front of the house, and so past the line of their own door too, six blocks
+     * along it on the other side of the middle one. They had come back as far to the side of the door they once went in by: twelve blocks, and in some halls that is outside the House.
+     */
+    @GameTest(template="empty",batch="yard_together",timeoutTicks=3600)
+    public static void whoeverFollowsAFriendInAtTheFriendsDoorComesBackToTheirOwn(GameTestHelper h){
+        var two=new java.util.ArrayList<ServerPlayer>();var seq=out(h,"yard_together",(l,b)->{},two);var f=active;var b=f.base(YardReturns.PLACE);var source=Vec3.atBottomCenterOf(f.origin.offset(0,0,-5));
+        BlockPos[] door={null};var wrong=new java.util.ArrayList<String>();
+        seq=seq.thenExecute(()->{door[0]=YardReturns.entry(two.get(0),YardReturns.PLACE).lower;var friend=two.get(1);h.assertTrue(!door[0].equals(YardReturns.entry(friend,YardReturns.PLACE).lower),"a door each");
+            friend.teleportTo(f.out,door[0].getX()+.5,b.getY(),b.getZ()-.9,0,0);Hand.on(h,two.get(0),door[0],"the door they came out of");h.assertTrue(f.out.getBlockState(door[0]).getValue(DoorBlock.OPEN),"it opens to them");});
+        for(int i=0;i<2;i++){
+            var p=two.get(i);boolean friend=i==1;
+            seq=Afoot.walk(h,seq,friend?"in behind them at the same door":"in at their own door",()->{double x=door[0].getX()-b.getX()+.5;return new Afoot(p,b).to(x,0,-.4).to(x,0,1.5).to(x,0,2.45);})
+                .thenWaitUntil(()->h.assertTrue(p.serverLevel()==f.in&&!LabyrinthDoors.isBusy(p),"it takes them back"))
+                .thenExecute(()->{var at=p.position().subtract(source);if(Math.abs(at.x)>.5||Math.abs(at.z)>2)wrong.add((friend?"the friend":"the first of them")+" comes back "+at+" from the door they had gone in by");
+                    if(!friend&&!f.out.getBlockState(door[0]).getValue(DoorBlock.OPEN))wrong.add("the door is shut on whoever is right behind");});
+        }
+        seq.thenExecute(()->{for(int x:new int[]{-6,0,6}){var s=f.out.getBlockState(b.offset(x,0,1));if(!(s.getBlock() instanceof DoorBlock)||s.getValue(DoorBlock.OPEN))wrong.add("the door at "+x+" is left open behind them");}
+            h.assertTrue(wrong.isEmpty(),wrong.toString());}).thenSucceed();
+    }
+    @AfterBatch(batch="yard_together") public static void togetherDone(ServerLevel l){done(l);}
+
     private static void outAndBack(GameTestHelper h,String who,BiConsumer<ServerLevel,BlockPos> before,BiConsumer<ServerLevel,BlockPos> after){
+        var two=new java.util.ArrayList<ServerPlayer>();var seq=out(h,who,before,two);var f=active;var b=f.base(YardReturns.PLACE);var source=f.origin.offset(0,0,-5);
+        for(var p:two){
+            seq=seq.thenExecute(()->{
+                var mine=YardReturns.entry(p,YardReturns.PLACE);h.assertTrue(mine!=null&&!mine.id.equals(YardReturns.PLACE.entryDoorId()),"a door of their own: "+mine);
+                Hand.on(h,p,mine.lower,"the door they came out of ("+mine.id+")");h.assertTrue(f.out.getBlockState(mine.lower).getValue(DoorBlock.OPEN),"it opens to them");
+            });
+            seq=Afoot.walk(h,seq,"back in at their own door",()->{double x=YardReturns.entry(p,YardReturns.PLACE).lower.getX()-b.getX()+.5;return new Afoot(p,b).to(x,0,-.4).to(x,0,1.5).to(x,0,2.45);})
+                .thenWaitUntil(()->h.assertTrue(p.serverLevel()==f.in&&!LabyrinthDoors.isBusy(p)&&p.position().distanceTo(Vec3.atBottomCenterOf(source))<4,"they are back before the door they had gone in by: "+p.position().subtract(Vec3.atBottomCenterOf(source))));
+        }
+        seq.thenExecute(()->{for(int y=0;y<2;y++)h.assertTrue(f.out.getBlockState(b.above(y)).isAir(),"the middle doorway is as open as before they came: "+f.out.getBlockState(b.above(y)));
+            for(int x:new int[]{-5,1,7}){var wrong=YardLights.held(f.out,b.offset(x,2,-1));h.assertTrue(wrong==null,"the bulb beside each door hangs on the front: "+x+" "+wrong);}
+            after.accept(f.out,b);}).thenSucceed();
+    }
+    /** Two readers go in at one door, each to a quiet room of their own, and come out onto the apron by a door each. */
+    private static GameTestSequence out(GameTestHelper h,String who,BiConsumer<ServerLevel,BlockPos> before,java.util.List<ServerPlayer> two){
         var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(YardReturns.PLACE);var source=f.origin.offset(0,0,-5);var next=java.util.List.of(LabyrinthPlace.GRAY_CORRIDOR,LabyrinthPlace.STRAIGHT_HALL);
         for(var g:LabyrinthBuilder.ground(f.origin,YardReturns.PLACE))f.chunks.hold(f.out,new AABB(g[0],b.getY(),g[2],g[1]+1,b.getY()+1,g[3]+1));f.chunks.hold(f.in,new AABB(source).inflate(12));
         var from=new LabyrinthData.Door("native/yard/source",f.in.dimension(),source,Direction.SOUTH,LabyrinthData.DEALT,false);
-        var two=java.util.List.of(NativeTestPlayers.survival(h,who+"_one"),NativeTestPlayers.survival(h,who+"_two"));for(var p:two){f.players.add(p);OpeningSequence.state(p).markEntered();}
+        two.add(NativeTestPlayers.survival(h,who+"_one"));two.add(NativeTestPlayers.survival(h,who+"_two"));for(var p:two){f.players.add(p);OpeningSequence.state(p).markEntered();}
         h.onEachTick(()->{for(var p:two)if(LabyrinthDoors.isBusy(p)||p.serverLevel()==f.out)HouseTransitionEvents.onPlayerTick(new PlayerTickEvent.Post(p));});
         var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the shared apron and source are resident")).thenExecute(()->{
             h.assertTrue(LabyrinthBuilder.buildOne(f.out.getServer(),YardReturns.PLACE),"the House builds the apron");f.built.add(YardReturns.PLACE);before.accept(f.out,b);
@@ -116,16 +153,6 @@ public final class YardReturnTests {
             seq=seq.thenExecute(()->{ready(p,from,on);stand(p,f.in,HouseReadSites.base(p.server,p.getUUID(),HouseReadSites.Room.KITCHEN));h.assertTrue(YardReturns.departQuiet(p,from,on),"the finished private room uses the common return");})
                 .thenWaitUntil(()->h.assertTrue(arrived(p,f.origin),"they come out onto the apron")).thenIdle(20);
         }
-        for(var p:two){
-            seq=seq.thenExecute(()->{
-                var mine=YardReturns.entry(p,YardReturns.PLACE);h.assertTrue(mine!=null&&!mine.id.equals(YardReturns.PLACE.entryDoorId()),"a door of their own: "+mine);
-                Hand.on(h,p,mine.lower,"the door they came out of ("+mine.id+")");h.assertTrue(f.out.getBlockState(mine.lower).getValue(DoorBlock.OPEN),"it opens to them");
-            });
-            seq=Afoot.walk(h,seq,"back in at their own door",()->{double x=YardReturns.entry(p,YardReturns.PLACE).lower.getX()-b.getX()+.5;return new Afoot(p,b).to(x,0,-.4).to(x,0,1.5).to(x,0,2.45);})
-                .thenWaitUntil(()->h.assertTrue(p.serverLevel()==f.in&&!LabyrinthDoors.isBusy(p)&&p.position().distanceTo(Vec3.atBottomCenterOf(source))<4,"they are back before the door they had gone in by: "+p.position().subtract(Vec3.atBottomCenterOf(source))));
-        }
-        seq.thenExecute(()->{for(int y=0;y<2;y++)h.assertTrue(f.out.getBlockState(b.above(y)).isAir(),"the middle doorway is as open as before they came: "+f.out.getBlockState(b.above(y)));
-            for(int x:new int[]{-5,1,7}){var wrong=YardLights.held(f.out,b.offset(x,2,-1));h.assertTrue(wrong==null,"the bulb beside each door hangs on the front: "+x+" "+wrong);}
-            after.accept(f.out,b);}).thenSucceed();
+        return seq;
     }
 }

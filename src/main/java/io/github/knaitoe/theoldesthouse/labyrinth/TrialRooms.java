@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -125,9 +126,26 @@ public final class TrialRooms {
      * trough's floor, and there was no room to jump up it under them: unless a board had just gone there, none of the three led out.
      */
     public static boolean stairWell(int x,int z){return x>=3&&z<=-3&&z>=-5||x==HALF&&z<=-16&&z>=-18||x==-HALF&&z<=-28&&z>=-30;}
-    /** 0.4.851: what a room built before still has in one of the holes, over the foot of the steps, goes as soon as nobody is in it or on it. */
+    /** Where one stands under the floor before the steps against the side walls, the east and the west. */
+    private static final List<BlockPos> STILL_SIDES=List.of(new BlockPos(HALF,-3,-18),new BlockPos(-HALF,-3,-30));
+    /** 0.4.851: what a room built before still has in one of the holes, over the foot of the steps, goes as soon as nobody is in it or on it; a torch that stands on it drops. */
     private static void open(ServerLevel l,BlockPos at,BlockState s,TrialBlock.Kind kind){
-        if(TrialBlock.is(s,kind)&&l.getEntitiesOfClass(Entity.class,new AABB(at).expandTowards(0,1,0)).isEmpty())l.setBlock(at,Blocks.AIR.defaultBlockState(),FLAGS);
+        if(TrialBlock.is(s,kind)&&l.getEntitiesOfClass(Entity.class,new AABB(at).expandTowards(0,1,0)).isEmpty())l.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_ALL);
+    }
+    /**
+     * 0.4.851: whether the steps this hole is over are there. Those against the side walls, the holes over them and the glow at their foot came with 0.4.403. A room from before that is given the steps and the glow first, once nobody
+     * is where they go, and its floor is opened only over steps that stand: until then it is a hole more to fall through. A torch a reader has set down in their way drops at their foot.
+     */
+    private static boolean stepped(ServerLevel l,BlockPos b,List<BlockPos> sides,int x,int z,BlockState under){
+        for(var side:sides){
+            if(x!=side.getX()||z<side.getZ()||z>side.getZ()+2)continue;
+            var foot=b.offset(side);var steps=List.of(foot.south(),foot.south(2),foot.south(2).above());
+            if(steps.stream().allMatch(at->l.getBlockState(at).isCollisionShapeFullBlock(l,at)))return true;
+            if(!l.getEntitiesOfClass(LivingEntity.class,new AABB(foot).expandTowards(0,1,2)).isEmpty())return false;
+            for(var at:steps){PlacedLights.drop(l,at,foot);l.setBlock(at,under,FLAGS);}
+            if(l.getBlockState(foot).isAir())l.setBlock(foot,Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL,6),FLAGS);
+        }
+        return true;
     }
 
     private static BlockState mat(String name){return TrialRegistry.material(name).defaultBlockState();}
@@ -200,7 +218,7 @@ public final class TrialRooms {
     private static void settle(ServerLevel l,BlockPos b){
         for(int z=FIELD_FAR;z<=FIELD_NEAR;z++)for(int x=-HALF;x<=HALF;x++){
             var at=b.offset(x,-1,z);var s=l.getBlockState(at);
-            if(stairWell(x,z)){open(l,at,s,TrialBlock.Kind.STILL_BOARD);continue;}
+            if(stairWell(x,z)){if(stepped(l,b,STILL_SIDES,x,z,mat("still_under")))open(l,at,s,TrialBlock.Kind.STILL_BOARD);continue;}
             if(!TrialBlock.is(s,TrialBlock.Kind.STILL_BOARD,1))continue;
             if(!l.getEntitiesOfClass(Entity.class,new AABB(at)).isEmpty())continue;
             l.setBlock(at,s.setValue(TrialBlock.STAGE,0),FLAGS);
@@ -222,6 +240,8 @@ public final class TrialRooms {
      * 0.4.851: as there, each reaches over the foot of its steps, where one has to jump and could not.
      */
     public static boolean softWell(int x,int z){return x>=2&&z<=-3&&z>=-5||x==SOFT_HALF&&z<=-19&&z>=-21||x==-SOFT_HALF&&z<=-31&&z>=-33;}
+    /** As in the still light: where one stands before the steps against the side walls. */
+    private static final List<BlockPos> SOFT_SIDES=List.of(new BlockPos(SOFT_HALF,-3,-21),new BlockPos(-SOFT_HALF,-3,-33));
     /** The stage a square's weight has brought it to. */
     public static int softStage(int load){return load>=DROP?3:load>=SINK_MORE?2:load>=SINK?1:0;}
 
@@ -273,7 +293,7 @@ public final class TrialRooms {
         for(int z=SOFT_FAR;z<=SOFT_NEAR;z++)for(int x=-SOFT_HALF;x<=SOFT_HALF;x++){
             var at=b.offset(x,-1,z);var s=l.getBlockState(at);
             if(all)LOAD.remove(at.asLong());
-            if(softWell(x,z)){open(l,at,s,TrialBlock.Kind.SOFT_PLATE);continue;}
+            if(softWell(x,z)){if(stepped(l,b,SOFT_SIDES,x,z,mat("soft_under")))open(l,at,s,TrialBlock.Kind.SOFT_PLATE);continue;}
             if(!TrialBlock.is(s,TrialBlock.Kind.SOFT_PLATE)||s.getValue(TrialBlock.STAGE)==0||LOAD.containsKey(at.asLong()))continue;
             if((all||s.getValue(TrialBlock.STAGE)==3)&&!l.getEntitiesOfClass(Entity.class,new AABB(at).expandTowards(0,1,0)).isEmpty())continue;
             l.setBlock(at,s.setValue(TrialBlock.STAGE,0),FLAGS);
@@ -544,7 +564,7 @@ public final class TrialRooms {
         for(var o:l.players()){var cam=o.getCamera();if(!o.isSleeping()&&cam.level()==l&&inFollowRoom(b,cam.position()))watchers.add(cam);}
         int open=openDoorway(room);
         if(open>=0&&!doorwaySeen(l,watchers,b,DOORWAYS.get(open)))return;
-        if(open>=0&&!l.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,new AABB(b.offset(DOORWAYS.get(open))).expandTowards(0,1,0)).isEmpty())return;
+        if(open>=0&&!l.getEntitiesOfClass(LivingEntity.class,new AABB(b.offset(DOORWAYS.get(open))).expandTowards(0,1,0)).isEmpty())return;
         int next=-1;double best=Double.MAX_VALUE;
         for(int i=0;i<DOORWAYS.size();i++){if(i==open)continue;var d=DOORWAYS.get(i);if(doorwaySeen(l,watchers,b,d))continue;
             double score=-1;for(var w:watchers){var to=doorwayFront(b,d,1).subtract(w.getEyePosition());score=Math.max(score,w.getLookAngle().dot(to.normalize()));}

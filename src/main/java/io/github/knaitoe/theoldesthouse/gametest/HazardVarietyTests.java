@@ -526,6 +526,85 @@ public final class HazardVarietyTests {
     }
     @AfterBatch(batch="trial_ways_up") public static void trialWaysUpDone(ServerLevel level){close();}
 
+    /** Where one stands under each room before the first step against either side wall: one of them is a third of the way down it, the other two thirds. */
+    private static final Map<LabyrinthPlace,List<BlockPos>> SIDES=Map.of(LabyrinthPlace.STILL_LIGHT,List.of(new BlockPos(4,-3,-18),new BlockPos(-4,-3,-30)),LabyrinthPlace.SOFT_FLOOR,List.of(new BlockPos(3,-3,-21),new BlockPos(-3,-3,-33)));
+    /** The cells of the steps there: one block high, then two. */
+    private static List<BlockPos> steps(BlockPos foot){return List.of(foot.south(),foot.south(2),foot.south(2).above());}
+    /** The cells of the floor over that way up. */
+    private static List<BlockPos> over(BlockPos foot){return List.of(foot.above(2),foot.south().above(2),foot.south(2).above(2));}
+    /** The room as it was built before 0.4.403: bare trough along both side walls, and the whole floor over it. */
+    private static void beforeTheSideSteps(Fixture f,LabyrinthPlace place){
+        var b=f.base(place);var board=TrialBlock.of(place==LabyrinthPlace.STILL_LIGHT?TrialBlock.Kind.STILL_BOARD:TrialBlock.Kind.SOFT_PLATE);
+        for(var foot:SIDES.get(place)){f.level.setBlock(b.offset(foot),Blocks.AIR.defaultBlockState(),18);for(var at:steps(foot))f.level.setBlock(b.offset(at),Blocks.AIR.defaultBlockState(),18);for(var at:over(foot))f.level.setBlock(b.offset(at),board,18);}
+    }
+    private static boolean stepped(Fixture f,LabyrinthPlace place,BlockPos foot){var b=f.base(place);return steps(foot).stream().allMatch(at->f.level.getBlockState(b.offset(at)).isCollisionShapeFullBlock(f.level,b.offset(at)));}
+    private static boolean opened(Fixture f,LabyrinthPlace place,BlockPos foot){var b=f.base(place);return over(foot).stream().allMatch(at->f.level.getBlockState(b.offset(at)).isAir());}
+
+    /**
+     * 0.4.851: the steps against the side walls, the holes over them and the glow at their foot came with 0.4.403. A room from before that has none of the three, and the holes over where the steps would be are only two more to fall through.
+     * It is given its steps first, once nobody stands where they go, and the hole when they are there.
+     */
+    @GameTest(template="empty",batch="trial_ways_old",timeoutTicks=2400)
+    public static void aFallingRoomFromBeforeItsSideStepsIsGivenThemAndThenTheHolesOverThem(GameTestHelper h){
+        var f=new Fixture(h);active=f;var places=List.of(LabyrinthPlace.STILL_LIGHT,LabyrinthPlace.SOFT_FLOOR);var readers=new HashMap<LabyrinthPlace,ServerPlayer>();for(var place:places)readers.put(place,f.player("older_"+place.id(),place));
+        var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"both rooms are loaded")).thenExecute(()->{
+                // Somebody has fallen, and stands where the second step at the first wall goes.
+                for(var place:places){beforeTheSideSteps(f,place);var foot=SIDES.get(place).getFirst();f.at(readers.get(place),place,foot.getX()+.5,-3,foot.getZ()+2.5);}})
+            .thenIdle(150).thenExecute(()->{var wrong=new ArrayList<String>();
+                for(var place:places){var sides=SIDES.get(place);
+                    if(!stepped(f,place,sides.get(1))||!opened(f,place,sides.get(1)))wrong.add("in "+place.id()+", at the wall nobody is at, "+(opened(f,place,sides.get(1))?"the floor is open":"the floor is shut")+(stepped(f,place,sides.get(1))?" over the steps":" and there are no steps"));
+                    var reader=readers.get(place);if(opened(f,place,sides.get(0))||stepped(f,place,sides.get(0))||!f.level.noCollision(reader))wrong.add("in "+place.id()+", where somebody stands in the way of the steps, "+(opened(f,place,sides.get(0))?"the floor is opened over none":"they are laid on them"));
+                    f.at(reader,place,.5,-3,-25.5);}
+                h.assertTrue(wrong.isEmpty(),wrong.toString());})
+            .thenWaitUntil(()->{for(var place:places){var foot=SIDES.get(place).getFirst();h.assertTrue(stepped(f,place,foot)&&opened(f,place,foot),"in "+place.id()+" the other way up is there once they have gone");h.assertTrue(f.level.getBlockState(f.base(place).offset(foot)).is(Blocks.LIGHT),"with the glow at its foot");}});
+        for(var place:places)for(var foot:SIDES.get(place)){var p=readers.get(place);var b=f.base(place);seq=Afoot.walk(h,seq,"up out of an older "+place.id()+" from "+foot.toShortString(),()->{
+            double x=foot.getX()+.5,z=foot.getZ()+.5;f.at(p,place,x,-3,z-3);return new Afoot(p,b).to(x,-3,z).to(x,-2,z+1).to(x,-1,z+2).to(x,0,z+3);});}
+        seq.thenSucceed();
+    }
+    @AfterBatch(batch="trial_ways_old") public static void trialWaysOldDone(ServerLevel level){close();}
+
+    /** 0.4.851: the torches a reader has set down there, on the boards that go and in the trough where the steps come, drop where they stood. The one had been left hanging in the air. */
+    @GameTest(template="empty",batch="trial_torches",timeoutTicks=2400)
+    public static void aReadersTorchesDropWhereAnOlderFallingRoomIsOpened(GameTestHelper h){
+        var f=new Fixture(h);active=f;var places=List.of(LabyrinthPlace.STILL_LIGHT,LabyrinthPlace.SOFT_FLOOR);var server=f.level.getServer();
+        for(var place:places)f.player("torches_"+place.id(),place);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"both rooms are loaded")).thenExecute(()->{
+                for(var place:places){beforeTheSideSteps(f,place);var b=f.base(place);var foot=SIDES.get(place).get(1);
+                    for(var at:List.of(foot.south().above(3),foot.south())){f.level.setBlock(b.offset(at),Blocks.TORCH.defaultBlockState(),18);PlacedLights.record(server,b.offset(at),f.players.getFirst().getUUID());}}})
+            .thenWaitUntil(()->{for(var place:places)h.assertTrue(opened(f,place,SIDES.get(place).get(1)),"in "+place.id()+" the floor is opened over the steps");})
+            .thenIdle(5).thenExecute(()->{var wrong=new ArrayList<String>();
+                for(var place:places){var b=f.base(place);var foot=SIDES.get(place).get(1);var lie=f.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new AABB(b.offset(foot)).inflate(5),e->e.getItem().is(net.minecraft.world.item.Items.TORCH)).stream().mapToInt(e->e.getItem().getCount()).sum();
+                    if(f.level.getBlockState(b.offset(foot.south().above(3))).is(Blocks.TORCH))wrong.add("in "+place.id()+" the torch that stood on the boards hangs in the air");
+                    if(lie!=2)wrong.add("in "+place.id()+" "+lie+" of their two torches lie there");
+                    if(PlacedLights.setter(server,b.offset(foot.south()))!=null)wrong.add("in "+place.id()+" the step is down as a light of theirs");}
+                h.assertTrue(wrong.isEmpty(),wrong.toString());}).thenSucceed();
+    }
+    @AfterBatch(batch="trial_torches") public static void trialTorchesDone(ServerLevel level){close();}
+
+    /**
+     * 0.4.851: "Each costs something: breath, health, light, time, orientation or confidence, but never a life outright" (docs/DESIGN_PROPOSALS_NEXT.md, of the House's first eight halls of the kind). The sixteen made after them leave a reader
+     * three hearts, whatever the hall does. These eight had not been held to it: whoever ran out of breath in the flooded passage drowned there.
+     */
+    @GameTest(template="empty",batch="hazard_hearts",timeoutTicks=2400)
+    public static void theFirstHallsOfTheKindLeaveAReaderThreeHeartsAsTheLaterOnesDo(GameTestHelper h){
+        var f=new Fixture(h);active=f;var passage=LabyrinthPlace.FLOODED_PASSAGE;f.built.add(passage);var r=LabyrinthPlaces.placeBounds(f.origin,passage);f.chunks.hold(f.level,new AABB(r.minX(),r.minY(),r.minZ(),r.maxX()+1,r.maxY()+2,r.maxZ()+1));
+        var p=NativeTestPlayers.survival(h,"hearts_reader");f.players.add(p);int[] ticks={0};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the flooded passage is resident"))
+            .thenExecute(()->{var wrong=new ArrayList<String>();unshielded(p);
+                for(var place:List.of(passage,LabyrinthPlace.FRACTURED_WALKWAY,LabyrinthPlace.COMPRESSION_PASSAGE,LabyrinthPlace.FALSE_DISTANCE,LabyrinthPlace.LIGHT_SINK,LabyrinthPlace.MOVING_THRESHOLD,LabyrinthPlace.DUPLICATE_PASSAGE,LabyrinthPlace.GRAVITY_DRIFT)){
+                    f.at(p,place,.5,0,-5.5);var by=p.damageSources();
+                    for(var cost:List.of(by.drown(),by.fall(),by.inWall())){p.setHealth(9);p.invulnerableTime=0;p.hurt(cost,5);if(p.getHealth()!=6)wrong.add(place.id()+", "+cost.type().msgId()+": "+p.getHealth());}}
+                h.assertTrue(wrong.isEmpty(),"a hit of five leaves a reader who had nine with six: "+wrong);})
+            .thenExecute(()->{h.assertTrue(LabyrinthBuilder.buildOne(f.level.getServer(),passage),"the House builds the passage");
+                // Hungry, and so without the long stroke, and lost halfway between two of the places with air.
+                f.at(p,passage,3.5,-1,-15.5);p.setHealth(9);p.getFoodData().setFoodLevel(6);p.getFoodData().setSaturation(0);})
+            .thenWaitUntil(()->{p.setNoGravity(false);if(p.isAlive())p.doTick();h.assertTrue(++ticks[0]>560,"the breath runs out");})
+            .thenExecute(()->h.assertTrue(p.isEyeInFluid(net.minecraft.tags.FluidTags.WATER)&&p.getAirSupply()<=0&&p.getHealth()==6,"whoever has run out of breath down there is alive with three hearts, and can still swim out: "+p.getHealth()+", breath "+p.getAirSupply())).thenSucceed();
+    }
+    /** Without the three seconds of grace the game gives whoever has just come into a world. */
+    private static void unshielded(ServerPlayer p){try{var field=ServerPlayer.class.getDeclaredField("spawnInvulnerableTime");field.setAccessible(true);field.setInt(p,0);}catch(ReflectiveOperationException e){throw new IllegalStateException(e);}}
+    @AfterBatch(batch="hazard_hearts") public static void heartsDone(ServerLevel level){close();}
+
     /**
      * 0.4.387, the rising stair (docs/RISING_STAIR_0_4_387.md): the shaft is built as its plan says, every tread a walkable half
      * step above the last and each gap a single stride; the water rises a layer every RISE ticks while anyone is in the shaft,

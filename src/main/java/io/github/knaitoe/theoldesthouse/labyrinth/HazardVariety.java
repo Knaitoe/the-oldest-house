@@ -63,6 +63,8 @@ public final class HazardVariety {
     private static String readerKey(ServerPlayer p,LabyrinthPlace place){return p.getUUID()+":"+place.id();}
     private static Engine engine(MinecraftServer s){var e=ENGINES.get(s);var origin=HouseSavedData.get(s).houseOrigin();if(e==null||e.data!=LabyrinthData.get(s)||!Objects.equals(e.origin,origin)){if(e!=null)for(var r:e.readers.values())clear(r.player);e=new Engine(s);ENGINES.put(s,e);}return e;}
     public static boolean added(LabyrinthPlace p){return p!=null&&(p.slot()>=78&&p.slot()<=93||ServiceHazards.is(p)||TrialRooms.is(p));}
+    /** The House's first eight halls of the kind, which the siblings are made after. */
+    private static final Set<LabyrinthPlace> FIRST=Arrays.stream(LabyrinthPlace.values()).filter(HazardVariety::sibling).map(HazardVariety::original).collect(java.util.stream.Collectors.toUnmodifiableSet());
     public static boolean newKind(LabyrinthPlace p){return added(p)&&!sibling(p);}
     public static boolean sibling(LabyrinthPlace p){return p!=null&&p.slot()>=86&&p.slot()<=93;}
     public static LabyrinthPlace original(LabyrinthPlace p){if(p==null)return null;return switch(p){
@@ -128,8 +130,8 @@ public final class HazardVariety {
     @SubscribeEvent public static void died(LivingDeathEvent e){if(e.getEntity() instanceof ServerPlayer p){var w=ENGINES.get(p.server);if(w!=null){var r=w.readers.remove(p.getUUID());if(r!=null)save(w,r);}clear(p);}}
     @SubscribeEvent public static void clone(PlayerEvent.Clone e){if(e.getOriginal() instanceof ServerPlayer p)clear(p);if(e.getEntity() instanceof ServerPlayer p)clear(p);}
     @SubscribeEvent public static void stopped(ServerStoppingEvent e){var w=ENGINES.remove(e.getServer());if(w!=null){w.flush();w.readers.values().forEach(r->clear(r.player));}}
-    /** The room's environmental costs cannot execute a reader. Other damage retains its native meaning. */
-    @SubscribeEvent(priority=EventPriority.LOWEST) public static void damage(LivingDamageEvent.Pre event){if(!(event.getEntity() instanceof ServerPlayer p))return;var place=location(p,HouseSavedData.get(p.server).houseOrigin());if(!added(place))return;
+    /** The room's environmental costs cannot execute a reader. Other damage retains its native meaning. 0.4.851: nor can those of the first eight; whoever ran out of breath in the flooded passage had drowned there. */
+    @SubscribeEvent(priority=EventPriority.LOWEST) public static void damage(LivingDamageEvent.Pre event){if(!(event.getEntity() instanceof ServerPlayer p))return;var place=location(p,HouseSavedData.get(p.server).houseOrigin());if(place==null||!added(place)&&!FIRST.contains(place))return;
         var source=event.getSource();if(source.is(DamageTypes.FREEZE)&&place==LabyrinthPlace.COLD_STORE||source.is(DamageTypes.FALL)||source.is(DamageTypes.DROWN)||source.is(DamageTypes.IN_WALL))event.setNewDamage(Math.min(event.getNewDamage(),Math.max(0,p.getHealth()-6)));}
     public static boolean compressorOpen(long occupied){return Math.floorMod(occupied,600)>=400;}
     private static void sound(ServerLevel l,BlockPos at,net.minecraft.sounds.SoundEvent sound,float volume,float pitch){l.playSound(null,at,sound,SoundSource.BLOCKS,volume,pitch);}

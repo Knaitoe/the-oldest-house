@@ -13,6 +13,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -63,6 +64,12 @@ public final class PlacedLights {
     public static void moved(MinecraftServer server,BlockPos from,@Nullable BlockPos to){
         if(from.equals(to))return;var d=LabyrinthData.get(server);var lights=lights(d);String key=key(from);if(!lights.hasUUID(key))return;
         var who=lights.getUUID(key);lights.remove(key);if(to!=null)lights.putUUID(key(to),who);save(d,lights);
+    }
+    /** 0.4.851: the House needs the cell. A light a reader set there is theirs, and drops where they can pick it up, as if a hand had taken it down; the House's own are left to whoever asks. */
+    static void drop(ServerLevel l,BlockPos at,BlockPos to){
+        if(setter(l.getServer(),at)==null)return;
+        var light=l.getBlockState(at);forget(l.getServer(),at);if(!LabyrinthLighting.isPortableLight(light))return;
+        l.destroyBlock(at,false);Block.dropResources(light,l,to);
     }
     /** A light a reader set down may be taken up again, by any reader. The House's own may not. */
     public static boolean mayBreak(ServerLevel level,BlockPos at){

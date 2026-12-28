@@ -680,7 +680,10 @@ public final class LabyrinthDoors {
         UUID id = player.getUUID();
         STEPS.remove(id);
         SHUT_FOR.remove(id);
-        if (!othersAtDoor(player.serverLevel(), entry.lower, player) && !Wedges.at(player.serverLevel(), entry.lower)) setDoorOpen(player.serverLevel(), entry.lower, false, null);
+        LabyrinthData.Door through = YardReturns.through(player, entry);
+        for (LabyrinthData.Door door : through == entry ? List.of(entry) : List.of(entry, through)) {
+            if (!othersAtDoor(player.serverLevel(), door.lower, player) && !Wedges.at(player.serverLevel(), door.lower)) setDoorOpen(player.serverLevel(), door.lower, false, null);
+        }
         LabyrinthData.Waypoint back = data.peekReturn(id);
         Consumer<ServerPlayer> caveDeparture=entry.id.equals(LabyrinthPlace.PRESERVED_CAVE.entryDoorId())?PreservedCave.departure(player):p->{};
         String correspondenceSource=io.github.knaitoe.theoldesthouse.house.HouseExperience.record(data,id).getString("CurrentPlace");
@@ -732,7 +735,7 @@ public final class LabyrinthDoors {
         BlockPos from = BlockPos.containing(back.pos());
         Direction fromFacing = Direction.fromYRot(back.yaw());
         Rotation turn = rotationFrom(fromFacing, entry.facing);
-        Vec3 target = shifted(player.position(), entry.lower, from, inverse(turn));
+        Vec3 target = shifted(player.position(), through.lower, from, inverse(turn));
         float yaw = player.getYRot() - angle(turn);
 
         LabyrinthData.Door hallway = data.door("hallway_end");

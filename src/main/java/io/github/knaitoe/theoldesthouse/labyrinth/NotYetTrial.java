@@ -63,7 +63,7 @@ public final class NotYetTrial {
         boolean fire(int bit){if((fired&bit)!=0)return false;fired|=bit;return true;}
     }
     static final Map<UUID,Trial> TRIALS=new LinkedHashMap<>();
-    /** Open far doors, by ward, with how long nobody who stayed down has been near; below nought for as long as one waits for whoever it opened for. */
+    /** Open far doors, by ward, with how long nobody who stayed down has been near; below zero for as long as one waits for whoever it opened for. */
     static final Map<Long,Integer> DOORS=new HashMap<>();
     /** Readers the machine is killing itself this tick: the death is the machine's, not a fall's. */
     static final java.util.Set<UUID> BLOWS=new java.util.HashSet<>();

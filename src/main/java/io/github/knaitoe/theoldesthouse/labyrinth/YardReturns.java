@@ -65,6 +65,17 @@ public final class YardReturns {
     public static boolean fixedEntrance(LabyrinthData.Door d){return d.id.startsWith(PLACE.id()+"/");}
     /** The foot of the middle doorway of the house all three doors stand in, whichever of them this is. */
     static BlockPos foot(LabyrinthData.Door d){for(var spec:PLACE.doors())if(d.id.equals(PLACE.id()+"/"+spec.name()))return d.lower.subtract(spec.rel());return d.lower.north();}
+    /**
+     * 0.4.851: the door of the house they have just gone in by. All three stand in one wall, and whoever follows a friend in at the friend's has gone past the line of their own as well; it is the one they went through that they are
+     * measured from. Of any other place, the door that is theirs.
+     */
+    static LabyrinthData.Door through(ServerPlayer p,LabyrinthData.Door mine){
+        if(!fixedEntrance(mine))return mine;
+        var d=LabyrinthData.get(p.server);var near=mine;
+        for(var spec:PLACE.doors()){var door=d.door(PLACE.id()+"/"+spec.name());if(door!=null&&LabyrinthData.RETURN.equals(door.destination)&&aside(p,door)<aside(p,near))near=door;}
+        return near;
+    }
+    private static double aside(ServerPlayer p,LabyrinthData.Door door){return Math.abs(p.getX()-door.lower.getX()-.5);}
     public static boolean mayReturn(ServerPlayer p,LabyrinthData.Door door){
         if(!fixedEntrance(door)||!LabyrinthData.RETURN.equals(door.destination))return true;
         var mine=entry(p,PLACE);return mine==null?door.id.equals(PLACE.entryDoorId()):mine.id.equals(door.id);

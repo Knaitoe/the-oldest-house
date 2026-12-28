@@ -678,8 +678,8 @@ public final class ExplorationPassTests {
     private static void keys(ServerPlayer p,float yaw,boolean jump,int ticks){p.setNoGravity(false);for(int i=0;i<ticks;i++){p.setYRot(yaw);p.setYHeadRot(yaw);p.zza=1;p.setJumping(jump);p.doTick();}p.zza=0;p.setJumping(false);}
     @AfterBatch(batch="twin_lift_gallery") public static void twinLiftGalleryDone(ServerLevel l){twinLiftDone(l);}
     /**
-     * 0.4.851: the gallery had its rails, and none across its east end. Whoever went along it past the opening to the lift went off the end of the boards, ten blocks down onto the hall's floor. A hall that stands since
-     * before is given them, once nobody is in the way.
+     * 0.4.851: the gallery had its rails, and none across its east end. Whoever went along it past the opening to the lift went off the end of the boards, ten blocks down onto the hall's floor. A hall that was
+     * already standing is given them, once nobody is in the way.
      */
     @GameTest(template="empty",batch="twin_lift_gallery",timeoutTicks=2400)
     public static void nobodyWalksOffTheEndOfTheTwinLiftsGallery(GameTestHelper h){
@@ -693,7 +693,7 @@ public final class ExplorationPassTests {
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
             .thenExecute(()->{
                 TwinLift.build(l,b);LabyrinthBuilder.registerDoors(f.data(),place,b);along.run();h.assertTrue(railed.getAsBoolean(),"a rail across its east end, on boards, and the lantern up on its post");
-                // A hall that stands since before, solved long ago, its lantern on the boards, and somebody with their toes over the end of them.
+                // A hall that was already standing, solved long ago, its lantern on the boards, and somebody with their toes over the end of them.
                 p.teleportTo(l,b.getX()+.5,b.getY()+10,b.getZ()-13.5,0,0);TwinLift.gallery(l,b);h.assertTrue(PuzzleRooms.solved(f.data(),place),"solved");
                 for(var at:rails)for(var cell:List.of(at,at.below(),at.above()))l.setBlock(b.offset(cell),Blocks.AIR.defaultBlockState(),18);l.setBlock(boards,Blocks.LANTERN.defaultBlockState(),18);
                 p.teleportTo(l,b.getX()+6.9,b.getY()+10,b.getZ()-12.5,-90,0);p.setNoGravity(true);})
@@ -702,6 +702,24 @@ public final class ExplorationPassTests {
             .thenWaitUntil(()->h.assertTrue(railed.getAsBoolean(),"it has its rail once they have stepped back"))
             .thenExecute(along).thenSucceed();
     }
+    /**
+     * 0.4.851: a torch a reader has hung where that lantern goes is theirs. The lantern had been put over it, and it was gone. It drops on the boards, and the lantern there is the House's own and no reader's to take down.
+     */
+    @GameTest(template="empty",batch="twin_lift_torch",timeoutTicks=2400)
+    public static void aReadersTorchAtTheGallerysEndDropsAndIsNotLost(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);twinLift=f;var place=LabyrinthPlace.TWIN_LIFT;var b=f.base(place);var l=f.in;holdSlot(f,place);var p=NativeTestPlayers.survival(h,"twin_lift_torch");f.players.add(p);
+        var post=b.offset(7,11,-14);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
+            .thenExecute(()->{
+                TwinLift.build(l,b);LabyrinthBuilder.registerDoors(f.data(),place,b);p.teleportTo(l,b.getX()+3.5,b.getY()+10,b.getZ()-12.5,-90,0);TwinLift.gallery(l,b);
+                for(var at:List.of(new BlockPos(7,10,-13),new BlockPos(7,10,-14)))for(var cell:List.of(at,at.below(),at.above()))l.setBlock(b.offset(cell),Blocks.AIR.defaultBlockState(),18);l.setBlock(b.offset(6,10,-14),Blocks.LANTERN.defaultBlockState(),18);
+                var torch=Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING,Direction.SOUTH);h.assertTrue(torch.canSurvive(l,post),"the hall's wall holds a torch there");l.setBlock(post,torch,18);PlacedLights.record(l.getServer(),post,p.getUUID());})
+            .thenWaitUntil(()->h.assertTrue(l.getBlockState(b.offset(7,10,-14)).is(Blocks.DARK_OAK_FENCE)&&l.getBlockState(post).is(Blocks.LANTERN),"the rail and its lantern are there"))
+            .thenExecute(()->{var torches=l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new AABB(b).inflate(16),e->e.getItem().is(Items.TORCH));int on=p.getInventory().countItem(Items.TORCH);
+                h.assertTrue(torches.size()+on==1&&(on==1||torches.getFirst().getY()>b.getY()+9.5),"their torch lies on the gallery: "+torches+", "+on+" on them");
+                h.assertTrue(PlacedLights.setter(l.getServer(),post)==null,"and the lantern is not down as theirs");}).thenSucceed();
+    }
+    @AfterBatch(batch="twin_lift_torch") public static void twinLiftTorchDone(ServerLevel l){twinLiftDone(l);}
     private static LiteraryTests.Fixture turningStair;
     @AfterBatch(batch="turning_stair") public static void turningStairDone(ServerLevel l){if(turningStair!=null){turningStair.close();turningStair=null;}}
     /** 0.4.199, the Turning Landing's deep room: two geared landings; the way through needs the second handle, in a nook only one arrangement opens. */

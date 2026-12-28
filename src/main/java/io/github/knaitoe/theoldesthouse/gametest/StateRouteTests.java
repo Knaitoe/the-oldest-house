@@ -147,7 +147,7 @@ public final class StateRouteTests {
                 for(var st:runner.getInventory().items)if(st.is(StateRouteRegistry.KEY.get())&&st!=runner.getMainHandItem())st.setCount(0);})
             .thenWaitUntil(()->{var wolf=f.extras.get(f.extras.size()-1);h.assertTrue(wolf.getZ()-b.getZ()>StateRouteSite.FENCE_Z,"the companion waits behind the fence");})
             .thenExecute(()->{var s=scene(f);var runner=f.players.get(0);var watcher=f.players.get(1);
-                h.assertTrue(StateRoute.gate(runner,b,f.own(runner,P),runner.getMainHandItem()),"the key in the padlock");
+                h.assertTrue(StateRoute.gate(runner,b,f.own(runner,P)),"the key in the padlock");
                 h.assertTrue(s.mode==StateRouteScene.DARK&&l.getBlockState(b.offset(StateRouteSite.GATE)).getValue(DoorBlock.OPEN),"every light out, the gate open");
                 h.assertTrue(!holds(runner,StateRouteRegistry.KEY.get()),"the key stays in the padlock");
                 var r=f.own(runner,P);var w=f.own(watcher,P);
@@ -202,4 +202,24 @@ public final class StateRouteTests {
             .thenSucceed();
     }
     @AfterBatch(batch="state_route_gate") public static void gateDone(ServerLevel l){close();}
+
+    /**
+     * 0.4.851: whoever crosses with a torch in their hand has the key in their pack, for it goes where there is room. It turns in the padlock from there too. They had been told "The key is coming.", which is for whoever waits at the gate for them.
+     */
+    @GameTest(template="empty",batch="state_route_pack",timeoutTicks=3000)
+    public static void theKeyTurnsInThePadlockFromThePackAsWell(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.level(P);var gate=b.offset(StateRouteSite.GATE);f.build(P);
+        h.startSequence().thenExecute(()->f.chunks.hold(l,box(f)))
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&scene(f)!=null,"the road is resident"))
+            .thenExecute(()->{for(var who:java.util.List.of("route_torch","route_friend"))f.player(who,P);f.at(f.players.get(0),P,.5,0,-20.6);f.at(f.players.get(1),P,5.5,0,-4.4);f.players.get(0).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(Items.TORCH));})
+            .thenWaitUntil(()->h.assertTrue(scene(f).party.size()==2,"two readers on the one road"))
+            .thenExecute(()->{var p=f.players.get(0);var friend=f.players.get(1);hush(scene(f),l.getGameTime());
+                Hand.on(h,p,b.offset(StateRouteSite.MAILBOX),"the mailbox");p.closeContainer();h.assertTrue(p.getMainHandItem().is(Items.TORCH)&&holds(p,StateRouteRegistry.KEY.get()),"the torch in their hand, the key in their pack");
+                NativeTestPlayers.flush(friend);NativeTestPlayers.messages(friend);Hand.on(h,friend,gate,"the gate");NativeTestPlayers.flush(friend);var said=NativeTestPlayers.messages(friend);
+                h.assertTrue(said.contains("The chain gives a hand's width and no more. The key is coming.")&&!l.getBlockState(gate).getValue(DoorBlock.OPEN),"whoever waits there is told it is on its way: "+said);
+                f.at(friend,P,1.5,0,-4.4);f.at(p,P,5.5,0,-4.4);NativeTestPlayers.flush(p);NativeTestPlayers.messages(p);Hand.on(h,p,gate,"the padlock");NativeTestPlayers.flush(p);said=NativeTestPlayers.messages(p);
+                h.assertTrue(scene(f).mode==StateRouteScene.DARK&&l.getBlockState(gate).getValue(DoorBlock.OPEN)&&!holds(p,StateRouteRegistry.KEY.get())&&p.getMainHandItem().is(Items.TORCH),"with the torch still in their hand the key turns, and the gate stands open: "+scene(f).mode+" "+said);})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="state_route_pack") public static void packDone(ServerLevel l){close();}
 }

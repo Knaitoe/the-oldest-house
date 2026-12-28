@@ -87,11 +87,22 @@ Both rooms ([one](STILL_LIGHT_0_4_385.md), [the other](SOFT_FLOOR_0_4_386.md)) d
 through holes in the floor. The first step of each is a block high, and the boards lay over the foot of it, two blocks above the ground. There is no jumping up a block under
 those, so whoever had fallen stayed down there, unless a board had just gone in that very place. The holes reach over the foot of the steps now.
 
+Two of the three stairs came to these rooms only the day after they were first built (0.4.403). One from before that is given its steps first, once nobody stands where they go,
+and the floor over them opens when they are there.
+
+## The flooded passage
+
+[The passage under water](ARCHITECTURE_0_4_27.md) has three places with air on its way, and with the long stroke a breath lasts from each to the next with about a second to spare.
+A reader too hungry for that stroke has none to spare, and whoever was hurt already drowned there. The House's first eight halls of this kind were each to cost something, "breath,
+health, light, time, orientation or confidence, but never a life outright" ([the plan for the later ones](DESIGN_PROPOSALS_NEXT.md)). Only the later ones
+[had been held to that](HAZARD_VARIETY_0_4_80.md): whatever they cost, they leave a reader three hearts. The first eight do now as well.
+
 ## State Route 9
 
 [The gate in the fence](STATE_ROUTE_0_4_333.md) has a padlock on it, and the key lies in a mailbox across four lanes. The gate is the road's way on as well, and with that one of
 the House's own doors, which keep every hand that is laid on them. The road never heard of a hand on its padlock. Whoever touched the shut gate was taken on through it, with the
-key or without, and nobody could end the story. The hand goes to the padlock first now, until the key has opened it.
+key or without, and nobody could end the story. The hand goes to the padlock first now, until the key has opened it. The key turns from the pack as well, which is where it goes
+when somebody has crossed with a torch in their hand.
 
 ## The still hall
 
@@ -102,13 +113,14 @@ and so it had never heard either. It does now, and comes to that door.
 
 Friends who set out by the same door come out onto [one gravel yard](YARD_FIELDS_0_4_314.md) by doors of their own, and each has their way back by theirs. Since the back of the
 House has stood behind that yard ([0.4.838](ARRIVAL_HOUSES_0_4_838.md)) it had one doorway, in the middle, and its boards went over the other two. Nobody who came out by one of
-those could lay a hand on it again. There are three doorways in the wall now, and a boarded entry behind each.
+those could lay a hand on it again. There are three doorways in the wall now, and a boarded entry behind each. Whoever goes in behind a friend, at the friend's door, comes back
+to the same place as the friend, and not as far to the side of it as the two doors are apart.
 
 ## Not Yet
 
 [The far door of the ward](NOT_YET_0_4_665.md) opens for whoever lies still to the end. It shut again five seconds later unless they had come to the long room by then, which is
 farther than one walks in that time from nine of the fifteen cots, and nothing opened it to them again. It waits for twenty seconds now, and opens again to whoever has stayed
-down as they come near it, on that visit or a later one. Nor does it shut anymore on somebody who stands in it.
+down as they come near it, on that visit or a later one. Nor does it shut on them anymore when they stand in it.
 
 ## Second Person
 
@@ -122,8 +134,9 @@ What is done by hand is right at once: the chair and the sideboard, wherever the
 the doors of the still hall. In a shelf or an attic that stands, the roof is cut back, the beam goes and the lanterns are hung where they hang now as soon as somebody is there,
 but none of them where somebody has their head. A lantern that a reader has hung in one of those places themselves stays where it is. The last cable room is given its ladder once
 its platform is up, and that platform its springs while somebody is near. The lift goes by its new rule at once, the gallery of the twin lift is railed once nobody is in the way, and
-a grille that stands folded is laid to the walls as soon as somebody is there. The shaft in both of Feet Up's houses is opened as somebody comes in, the boards over the stairs go when nobody is on them, and the wall behind the yard is
-opened at its two side doors once nobody is behind it.
+a grille that stands folded is laid to the walls as soon as somebody is there. The shaft in both of Feet Up's houses is opened as somebody comes in, the boards over the stairs go
+when nobody is on them, and the wall behind the yard is opened at its two side doors once nobody is behind it. A torch that a reader has left where the
+gallery's lantern or the steps under the floor go, or on a board that is taken away, drops as it would under their own hand.
 
 ## How it was tested
 
@@ -143,13 +156,34 @@ opened at its two side doors once nobody is behind it.
   `theLastPlatformStandsOnItsSpringsDownInThePitAndUpAtTheLanding` looks at every piece of it, in a pit from before too.
 - `TruantServiceTests#theLiftComesForWhoeverIsAtItsFootAndTakesThemUpAgain`, `aCarStoppedInTheShaftGoesOnDownOnceItsBrakeIsEased`, and with two readers
   `oneAtTheFootKeepsNobodyUpThereAndIsNotComeDownOn`.
-- `ExplorationPassTests#nobodyWalksOffTheEndOfTheTwinLiftsGallery`, and `OtherPlatformTests#theGrilleFoldedBackLetsAReaderUpTheExitStairs`.
+- `ExplorationPassTests#nobodyWalksOffTheEndOfTheTwinLiftsGallery` and `aReadersTorchAtTheGallerysEndDropsAndIsNotLost`, and
+  `OtherPlatformTests#theGrilleFoldedBackLetsAReaderUpTheExitStairs`.
 - `SecondPersonTests#irissSleeveIsTakenBackOffTheArmByAnEmptyHand` and `nothingOfTheirsIsSetDownOnTheAirOverAnother`.
 - `FeetUpTests#aReadersOwnBodyGoesOverTheFurnitureFromTheFrontDoorToTheAttic` and `theSameLeapsLeadUpThroughTheHouseLaterAndOneThatStoodBefore` go up both houses in one piece.
 - `HazardVarietyTests#whoeverGoesThroughAFloorClimbsOutAgainByEveryWayUp` stands at the foot of each stair in both rooms, new ones and ones from before.
+  `aFallingRoomFromBeforeItsSideStepsIsGivenThemAndThenTheHolesOverThem` has two readers fall in rooms that have none, and
+  `aReadersTorchesDropWhereAnOlderFallingRoomIsOpened` has theirs in the way.
+- `HazardVarietyTests#theFirstHallsOfTheKindLeaveAReaderThreeHeartsAsTheLaterOnesDo` asks it of all eight, and leaves a hungry swimmer under water until the breath has run out.
 - `StateRouteTests#thePadlockHoldsWhoeverHasNoKeyAndOnlyTheOpenGateLeadsOn` comes by a door of the House's, tries the gate, fetches the key and goes on, all on foot.
+  `theKeyTurnsInThePadlockFromThePackAsWell` crosses with a torch in hand.
 - `StillnessTests#aHandOnEitherDoorIsHeardFromTheOtherEndOfTheHall`.
-- `YardReturnTests#bothReadersGoBackByTheDoorsTheyCameOutOf`, and `anApronThatStandsIsOpenedForWhoeverComesOutOntoIt`.
+- `YardReturnTests#bothReadersGoBackByTheDoorsTheyCameOutOf`, `anApronThatStandsIsOpenedForWhoeverComesOutOntoIt` and
+  `whoeverFollowsAFriendInAtTheFriendsDoorComesBackToTheirOwn`.
 - `NotYetTests#whoeverStayedDownGoesOnByTheFarDoorThenAndLater`, from the cot that is farthest off.
 
 Each of these failed before the mend it is for, the two about a reader's own lantern on a first form of it.
+
+## What was asked
+
+These last three versions came of six questions, each asked of every place it can be asked of.
+
+1. Does a body that moves as a player's does get from the door to what a story needs a hand on? Asked of 108 of the 111 stories ([97 of them](ON_FOOT_0_4_849.md) two versions
+   ago). In the other three there is nothing a hand has to come to: one is ridden through in the back seat of a car, one is a copy of a room of the reader's own, and one is a
+   house one walks through.
+2. Does it get to where the stories' own tests set their readers down? [Winchester's stair, the clerk in Until Evening and the King's Cat](HATCHES_0_4_850.md) came of that.
+3. Can whoever stands before somebody point at them? Of 534 people the tests speak to, all but the clerk, the Cat and a few who are out of reach on purpose.
+4. Does a ladder lead out at its head? Of 51, 49 do now, and two are stepped off at both their floors.
+5. Is a door joined to its entry by a way? Of 591 doors in 265 places one entry was shut, [the preserved cave's](HATCHES_0_4_850.md). 57 others are not joined to theirs as the
+   place is built. They were read one by one, and measured where there was a doubt, and most of this page came of it.
+6. Who gets a real click? In 269 places and on Borrasca's four visits whatever can be clicked on was clicked on through the game. State Route 9's padlock and Iris's sleeve
+   were heard by something else than their story. The still hall's doors were found by reading. It has not been asked yet in *We Used to Live Here* and the old cabin.
