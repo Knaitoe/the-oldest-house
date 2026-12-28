@@ -12,8 +12,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.*;
 
 /** Operate the real cable fittings, push-bar and moving platform with shared occupants. */
@@ -22,6 +24,8 @@ public final class DeepTensionTests {
     private static LiteraryTests.Fixture active;
     @AfterBatch(batch="deep_tension") public static void done(ServerLevel l){close();}
     @AfterBatch(batch="deep_tension_safety") public static void safetyDone(ServerLevel l){close();}
+    @AfterBatch(batch="deep_tension_pit") public static void pitDone(ServerLevel l){close();}
+    @AfterBatch(batch="deep_tension_pit_old") public static void oldPitDone(ServerLevel l){close();}
     private static void close(){DeepTensionRooms.clearAll();if(active!=null){active.close();active=null;}}
     private static LiteraryTests.Fixture fixture(GameTestHelper h){
         active=new LiteraryTests.Fixture(h);var bounds=LabyrinthPlaces.slotBounds(active.origin,DeepTensionRooms.PLACE);
@@ -110,5 +114,50 @@ public final class DeepTensionTests {
                 l.setBlock(b.offset(0,1,-38),Blocks.AIR.defaultBlockState(),18);wheel(p,l,b,DeepTensionRooms.FAR,1);
                 h.assertTrue(DeepTensionRooms.raised(l)&&Math.abs(q.getY()-b.getY())<.001&&Math.abs(pig[0].getY()-b.getY())<.001&&l.getEntity(pig[0].getUUID())==pig[0],"the reader and animal ride intact, without replacement");
             }).thenSucceed();
+    }
+
+    /** A reader's hand on a wheel, that many times, at the pace the wheels take. */
+    private static GameTestSequence turns(GameTestHelper h,GameTestSequence seq,ServerPlayer[] p,BlockPos wheel,int turns){
+        for(int i=0;i<turns;i++)seq=seq.thenExecute(()->Hand.on(h,p[0],wheel,"the wheel")).thenIdle(6);
+        return seq;
+    }
+    /**
+     * 0.4.851: beside the platform the last pit stays open, three blocks down, and its one ladder had stood where the platform comes up. Whoever stepped off it to either side once it was caught at the landing had no way out again
+     * but a hand on the far door over the landing's edge, and none at all back to where they had come from. The rooms worked from their entry, on foot and by hand; and into the pit before its platform is up as well.
+     */
+    @GameTest(template="empty",batch="deep_tension_pit",timeoutTicks=9600)
+    public static void whoeverStepsOffTheLastPlatformClimbsOutOfItsPitBeforeAndAfterItRises(GameTestHelper h){
+        var f=fixture(h);var l=f.in;var b=f.base(DeepTensionRooms.PLACE);var p=new ServerPlayer[1];
+        var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the rooms are resident")).thenExecute(()->{
+            h.assertTrue(LabyrinthBuilder.buildOne(l.getServer(),DeepTensionRooms.PLACE),"the House builds the rooms");f.built.add(DeepTensionRooms.PLACE);
+            p[0]=reader(h,f,"cable_pit");p[0].teleportTo(l,b.getX()+.5,b.getY(),b.getZ()+1.5,180,0);p[0].hasChangedDimension();p[0].setDeltaMovement(Vec3.ZERO);
+        });
+        seq=turns(h,Afoot.walk(h,seq,"to the first wheel",()->new Afoot(p[0],b).to(.5,0,-2.5).to(-2.5,0,-2.5)),p,b.offset(DeepTensionRooms.ENTRY),4);
+        seq=turns(h,Afoot.walk(h,seq,"to the middle wheel",()->new Afoot(p[0],b).to(.5,0,-2.5).to(.5,0,-18.5).to(-2.5,0,-18.5)),p,b.offset(DeepTensionRooms.MIDDLE),2);
+        seq=Afoot.walk(h,seq,"through the held door",()->new Afoot(p[0],b).to(.5,0,-18.5).to(.5,0,-32.5));
+        for(double x:new double[]{-3.5,3.5})seq=Afoot.walk(h,seq,"into the pit at "+x+" while its platform is down, and out",()->new Afoot(p[0],b).to(x,0,-32.5).to(x,-3,-35.5).find(.5,0,-32.5));
+        seq=turns(h,Afoot.walk(h,seq,"to the last wheel",()->new Afoot(p[0],b).to(-2.5,0,-31.5)),p,b.offset(DeepTensionRooms.FAR),2).thenExecute(()->h.assertTrue(DeepTensionRooms.raised(l),"the last pin is free"));
+        for(double x:new double[]{-3.5,3.5}){
+            seq=Afoot.walk(h,seq,"off the raised platform at "+x+", and out of its pit",()->new Afoot(p[0],b).to(.5,0,-32.5).to(.5,0,-35.5).to(x,-3,-35.5).find(.5,0,-32.5));
+            double beside=x<0?-.5:1.5;
+            seq=Afoot.walk(h,seq,"off the far landing at "+x+", and out of the pit",()->new Afoot(p[0],b).to(beside,0,-32.5).to(beside,0,-38.5).to(x,0,-38.5).to(x,-3,-36.5).find(.5,0,-32.5));
+        }
+        seq=Afoot.walk(h,seq,"over it to the far door",()->new Afoot(p[0],b).to(.5,0,-37.5)).thenExecute(()->h.assertTrue(Hand.reaches(p[0],b.offset(PuzzleRooms.farDoor(DeepTensionRooms.PLACE))),"their hand is on the far door"));
+        Afoot.walk(h,seq,"and back to the entry",()->new Afoot(p[0],b).to(.5,0,-1.5))
+            .thenExecute(()->h.assertTrue(HatchTests.getsOut(p[0],Vec3.atBottomCenterOf(b.offset(-2,DeepTensionRooms.DOWN,DeepTensionRooms.PIT_NEAR)),b.getY(),Direction.SOUTH,false),"the game itself lets them up the ladder and out on the landing")).thenSucceed();
+    }
+    /** A platform that was raised before then has its ladder as soon as somebody is there, and nobody has it put where they stand. */
+    @GameTest(template="empty",batch="deep_tension_pit_old",timeoutTicks=4800)
+    public static void aPitFromBeforeThenIsGivenItsLadderBesideThePlatform(GameTestHelper h){
+        var f=fixture(h);var l=f.in;var b=f.base(DeepTensionRooms.PLACE);var p=new ServerPlayer[1];var foot=b.offset(-2,DeepTensionRooms.DOWN,DeepTensionRooms.PIT_NEAR);
+        var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the rooms are resident")).thenExecute(()->{
+            build(f,b);p[0]=reader(h,f,"cable_old_pit");wheel(p[0],l,b,DeepTensionRooms.ENTRY,4);wheel(p[0],l,b,DeepTensionRooms.MIDDLE,2);wheel(p[0],l,b,DeepTensionRooms.FAR,2);h.assertTrue(DeepTensionRooms.raised(l),"the platform is up");
+            stand(p[0],l,b,-1.5,-3,-33.5);
+            for(int y=0;y<3;y++)l.setBlock(foot.above(y),Blocks.AIR.defaultBlockState(),18);
+            l.setBlock(b.offset(-1,-2,DeepTensionRooms.PIT_NEAR),Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,Direction.NORTH),18);
+        }).thenWaitUntil(()->h.assertTrue(l.getBlockState(foot.above(2)).is(Blocks.LADDER),"the ladder's head is there")).thenIdle(25)
+            .thenExecute(()->{h.assertTrue(l.getBlockState(foot).isAir()&&l.getBlockState(foot.above()).isAir(),"but not where they stand");stand(p[0],l,b,-3.5,-3,-35.5);})
+            .thenWaitUntil(()->h.assertTrue(l.getBlockState(foot).is(Blocks.LADDER)&&l.getBlockState(foot.above()).is(Blocks.LADDER),"the rest of it once they have stepped aside"));
+        Afoot.walk(h,seq,"up it and out",()->new Afoot(p[0],b).find(.5,0,-32.5)).thenSucceed();
     }
 }

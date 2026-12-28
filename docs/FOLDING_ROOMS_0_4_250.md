@@ -29,9 +29,11 @@ A partition is a wall of hinged oak panels as wide as the room and two blocks hi
   nothing in the room, not a chair, the table or the sideboard, can be climbed to get over.
 - **Pushing it.** A hand on any panel pushes the whole partition one panel's length along its track, away from the reader, with a
   rumble. It stops at the end of its track, at furniture, and at anyone in its way: it never moves into a body.
-- **From beside it.** In a recess, or in a doorway, off the track, the reader is beside the partition rather than in front of it, and
-  it goes the way they face. So it can be pushed right past whoever is standing there, and they step out on its other side.
-- **Undoing.** Every move can be undone by pushing it back.
+- **From beside it.** In a recess, or in a doorway, off the track, the reader is beside the partition rather than in front of it. Up or
+  down the track from them, it comes a panel's length toward them. Once it stands right before them, it goes the way they face. So it
+  can be brought right past whoever is standing there, and they step out on its other side. Until 0.4.851 it had gone the way they
+  faced from farther off as well, which was always away from them, and nobody got past the first partition.
+- **Undoing.** Every move can be undone, by pushing it back from its other side or by drawing it back from the recess or the doorway.
 
 ## The folding room (early)
 
@@ -57,14 +59,18 @@ A long dining room cut in three by two partitions. A morning room opens off the 
 **The first partition** stands at the dining room's south end:
 1. Pushed up the room, it passes a recess in the west wall.
 2. The recess has the sideboard in it, standing where the floor shows its feet have always stood: four squares less worn than the boards
-   round them. The sideboard pulls out a block at a time toward the reader, as the dust rooms' chair does.
+   round them. The sideboard pulls out a block at a time toward the reader, as the dust rooms' chair does. Whoever stands right
+   against it shoves it off instead (0.4.851), so that it shuts nobody into the recess and nobody out of the rooms.
 3. Pulled out of the recess, and out of the partition's way, it leaves the recess free to stand in.
-4. From the recess, facing back down the room, the partition goes past the reader, and they are through.
-5. Put back on its marks, it fills the recess again: tidying up undoes the way through, and that can be undone too.
+4. From the recess the partition comes back down the room to the reader. With them facing down the room it goes on past them, and they
+   are through.
+5. Put back on its marks, it fills the recess again: tidying up undoes the way through, and that can be undone too. (Until 0.4.851 it
+   only ever came nearer, and nobody could put it back.)
 
 **The second partition** stands across the middle room, in front of the morning room's far doorway:
 1. The morning room's near doorway is on the reader's side.
-2. Standing in the far doorway, off the track, the reader pushes the second partition past them the same way.
+2. Standing in the far doorway, off the track, the reader brings the second partition past them the same way, however far up the room
+   it has been pushed.
 3. The way on is the far end of the room.
 
 Both partitions can be crossed back the way they were crossed. The tracks are worn bright beside the recess and the doorway, and where
@@ -101,7 +107,19 @@ Reaching the far end solves the rooms:
 - **`theFoldedRoomsAreCrossedByStandingOffTheTrackAndLeftLaidForDinner`:**
   - the first partition pushed past the recess;
   - the sideboard pulled out of it and off the track;
-  - the partition pushed past the reader from the recess;
+  - the partition brought past the reader from the recess;
   - the second pushed past from the morning room's doorway;
   - solved at the far end: both folded (one home, one in place where the sideboard took its home), the table and chairs laid, the
     sideboard back in its recess, nothing earned.
+- **`bothPartitionsAreBroughtPastTheReaderByHandFromTheFarStopsOfTheirTracks`** (0.4.851), on foot from the entry to the far door:
+  - the first partition pushed to its far stop, drawn back to the recess and past it, crossed, crossed back and crossed again;
+  - the second pushed to its far stop, drawn back to the morning room's doorway and past it;
+  - the far door in reach, and the way back through the rooms.
+- **`theFoldingRoomsDoorIsReachedOnFootOnceAHandHasPushedThePartitionOffIt`** (0.4.851): the early room on foot, round through the pantry.
+- **`theSideboardShutsNobodyIntoTheRecessAndNobodyOutOfTheRooms`** (0.4.851):
+  - drawn up before the recess from inside, it is shoved off again;
+  - drawn into the entry's doorway, it is shoved back in by whoever comes next.
+- **`theSideboardIsPutBackOnItsMarksByHand`** (0.4.851): out of the recess, back into it, and out again.
+
+A hand in these cases only takes hold of what the reader's look meets first. The first of the deep room's cases had pressed the partition
+behind the reader's back, which hid that nobody could bring it past the recess.

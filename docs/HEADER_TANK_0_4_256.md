@@ -23,7 +23,8 @@ of the five puzzle proposals.
 
 ## How the water works
 
-- **Layers.** Water is whole layers of still water, one at a time. The amount is fixed: it only moves between the tank and the pits.
+- **Layers.** Water is whole layers of still water, one at a time. The amount is fixed: it only moves between the tank and the pits,
+  until the deep rooms are solved.
 - **The platform.** A slatted floor on floats, across the whole of a pit, floating on its top layer. Nobody can get into the water.
   Whoever stands on the platform rides it up and down.
 - **The tank.** It sits in the attic, a steel box with a sight glass, seen from the room through an open hatch beside it. It holds four
@@ -81,9 +82,16 @@ doorway beyond it. Walls either side of both pits mean the entry, the landing an
 4. **The tank is not enough.** It holds four layers, too few to set both platforms by itself. The far pit's water has to come from
    the near pit, through the transfer valve, after the reader has crossed.
 
+**Gone back.** The water that is wanted in the far pit is gone from the near one, and the valve that runs it back is on the landing. So
+with nobody on the landing or beyond it, and fewer than three layers left on the entry's side, the valve's dial drops over toward the near
+pit by itself and the water comes back (0.4.851). Until then, whoever had run it across and gone back down the near side could not raise
+the near platform to the landing again, and neither could anybody else.
+
 **Solved.** When a reader on the far platform, at a level it can be crossed at, is by the doorway, the rooms are solved: "Level with
-the landing, the far platform carries you across to the doorway." Built again, both platforms are set for the way through: the near at
-four, the far at six. The House tops the water up to manage it.
+the landing, the far platform carries you across to the doorway." From then on both platforms come to stand for the way through, the near
+at four and the far at six, whenever nobody is on the landing by the transfer valve, and they are built that way again. The House tops the
+water up to manage it. Until 0.4.851 they had stayed as the first reader across left them, and nobody who came by the entry afterward had
+enough water to get over by.
 
 ## Assets
 
@@ -127,3 +135,7 @@ four, the far at six. The House tops the water up to manage it.
   - toward the far pit again, the far platform a step below the landing;
   - a reader across on it by the doorway is solved;
   - built again, both platforms are set for the way through, with nothing earned.
+- `whoeverComesToTheHeaderTanksAfterSomebodyIsAcrossWalksThroughAndBack` (0.4.851), on foot and by hand: once the first reader is
+  across and gone on, the next one walks from the entry to the far door and back.
+- `whoeverRunsTheWaterAcrossAndGoesBackDownComesUpToTheLandingAgain` (0.4.851): a reader who drops off the landing into the near pit is
+  brought up to it again by the water, and gets across.

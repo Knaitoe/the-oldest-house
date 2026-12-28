@@ -316,7 +316,7 @@ public final class HeaderTanks {
                     l.sendParticles(ParticleTypes.SPLASH,out.getX()+.5,out.getY()+.5,out.getZ()+.5,6,.2,.1,.2,.05);l.playSound(null,out,PuzzleRegistry.RUN.get(),SoundSource.BLOCKS,.6F,.9F);}
             }
             sync(l,b,outletAt(place),feeding);
-            if(place==DEEP){sync(l,b,FAR_MOUTH,toFar);sync(l,b,NEAR_MOUTH,toNear);}
+            if(place==DEEP){sync(l,b,FAR_MOUTH,toFar);sync(l,b,NEAR_MOUTH,toNear);leftOpen(l,b);}
         }
         var g=l.getBlockState(b.offset(gaugeAt(place)));int t=tankLevel(l,b,place);
         if(TankBlock.is(g,GAUGE)&&g.getValue(TankBlock.STAGE)!=t)set(l,b,gaugeAt(place),g.setValue(TankBlock.STAGE,t));
@@ -328,6 +328,25 @@ public final class HeaderTanks {
                 break;
             }
         }
+    }
+    /**
+     * 0.4.851: what a reader who has been over to the landing leaves behind them. The way on needs the near pit's water in the far one, and the valve that runs it back is on the landing: whoever came by the entry after
+     * them, and whoever had gone back down the near side themselves, had too little left there to raise the near platform by. With nobody on the landing or beyond it, the dial drops over toward the near pit then and the
+     * water comes back. Once the rooms are solved, both platforms come to stand as they do when they are built again, whenever nobody is on the landing at the dial.
+     */
+    private static void leftOpen(ServerLevel l,BlockPos b){
+        boolean landing=false,beyond=false;
+        for(var p:l.players())if(!p.isSpectator()&&PuzzleRooms.at(p)==DEEP&&p.getZ()<b.getZ()+NEAR.z1()){beyond=true;landing|=p.getZ()>=b.getZ()+FAR.z0()+1;}
+        int near=level(l,b,NEAR),far=level(l,b,FAR);if(near<0||far<0)return;
+        if(solved(l,DEEP)){
+            if(landing)return;
+            dial(l,b,0);if(near<4)shift(l,b,NEAR,1);if(far!=6)shift(l,b,FAR,far<6?1:-1);
+        }else if(!beyond&&near+tankLevel(l,b,DEEP)<NEAR.lowest())dial(l,b,2);
+    }
+    /** The transfer valve's lever goes over by itself. */
+    private static void dial(ServerLevel l,BlockPos b,int to){
+        var at=b.offset(TRANSFER_AT);var s=l.getBlockState(at);if(!TankBlock.is(s,TRANSFER)||s.getValue(TankBlock.STAGE)==to)return;
+        l.setBlock(at,s.setValue(TankBlock.STAGE,to),FLAGS);l.playSound(null,at,PuzzleRegistry.VALVE.get(),SoundSource.BLOCKS,.8F,to==0?.85F:1F);
     }
     /** A pipe's mouth runs while water comes through it, and is dry when it stops. */
     static void sync(ServerLevel l,BlockPos b,BlockPos at,boolean on){var s=l.getBlockState(b.offset(at));if(TankBlock.is(s,OUTLET)&&s.getValue(TankBlock.STAGE)!=(on?1:0))set(l,b,at,s.setValue(TankBlock.STAGE,on?1:0));}

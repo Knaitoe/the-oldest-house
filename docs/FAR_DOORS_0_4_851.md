@@ -28,6 +28,29 @@ beside the door and no longer in the way to it.
 door left it standing on the far side of that doorway. From there it could only be drawn nearer, and nearer was the door, so the rooms were shut to everybody who came by
 the way in after them, for good. Whoever stands in a doorway with the chair before them shoves it off now instead. In the second doorway it holds the door as before.
 
+## The folded rooms
+
+[Two partitions](FOLDING_ROOMS_0_4_250.md) stand across a long dining room. Each is got past by standing off its track while it goes by, in a recess the first time and in a
+doorway the second. From the recess, the first one only ever went farther off: it went the way its owner faced, and nobody can take hold of a thing and face away from it.
+So nobody got by. The second went past its doorway unless it had been pushed on up the room before, and then it was lost as well. Either of them comes toward whoever stands
+off the track now, until it is right before them. From there it goes the way they face, as it always had.
+
+The sideboard that stands in the recess could shut it. Drawn up before the recess from inside, it kept its reader in there, and drawn into the doorway of the entry it kept
+everybody else out. Whoever stands right against it shoves it off now. That is also the only way it gets back onto its marks in the recess, which it was always meant to.
+
+## The header tanks
+
+[Two platforms that float](HEADER_TANK_0_4_256.md) take a reader over, one up to a landing and one on from there. The water for the second comes out of the first one's pit, and
+the valve that sends it over, or back, is on the landing. So whoever had got across left the first platform at the bottom of its pit, and nobody who came after them had water
+enough to bring it up. Whoever sent the water over and then went back down had shut themselves out the same way. Once the rooms are solved, both platforms come to stand for the
+way through, as they did in rooms that were built again. Before that, with nobody on the landing or beyond it and too little water left on the near side, the valve's lever
+drops over by itself and the water runs back.
+
+## The three cable rooms
+
+In [the last of them](CABLE_AND_YARD_0_4_313.md) the cable brings a platform up over a pit. The pit is wider than the platform, and the ladder out of it stood where the platform comes
+up, which left one rung. Whoever stepped off to one side was three blocks down for good. The ladder hangs beside the platform now.
+
 ## Second Person
 
 Iris's sleeve can be laid on the arm of [the resident's armchair](SECOND_PERSON_0_4_369.md), and taken back until they have found it. An empty hand on the armchair sits
@@ -36,9 +59,9 @@ stands on the air a block above it.
 
 ## Older worlds
 
-What is done by hand is right at once: the chair, wherever it has been left, and the sleeve. In a shelf or an attic that stands, the roof is cut back, the beam goes and the
-lanterns are hung where they hang now as soon as somebody is there, but none of them where somebody has their head. A lantern that a reader has hung in one of those places
-themselves stays where it is.
+What is done by hand is right at once: the chair and the sideboard, wherever they have been left, the partitions and the sleeve. So is the water. In a shelf or an attic that
+stands, the roof is cut back, the beam goes and the lanterns are hung where they hang now as soon as somebody is there, but none of them where somebody has their head. A lantern
+that a reader has hung in one of those places themselves stays where it is. The last cable room is given its ladder once its platform is up.
 
 ## How it was tested
 
@@ -49,6 +72,11 @@ themselves stays where it is.
 - `aLanternAReaderHangsWhereTheLedgeHadItsOwnStays` and `aLanternAReaderHangsWhereTheLoftsHadTheirsStays`, in the same two classes, hang one there by hand.
 - `DraftRoomTests#aChairDrawnToTheFirstDoorIsShovedOffByWhoeverComesInAfter` has one reader draw the chair after them and go, and another come in by the door.
   `whoeverIsBeyondTheSecondDoorShovesTheChairOffAndComesBack` asks the same of the other door.
+- `FoldingRoomTests#bothPartitionsAreBroughtPastTheReaderByHandFromTheFarStopsOfTheirTracks` goes from the entry to the far door and back.
+  `theSideboardShutsNobodyIntoTheRecessAndNobodyOutOfTheRooms` and `theSideboardIsPutBackOnItsMarksByHand` see to the sideboard.
+- `HeaderTankTests#whoeverComesToTheHeaderTanksAfterSomebodyIsAcrossWalksThroughAndBack` sends a second reader after the first.
+  `whoeverRunsTheWaterAcrossAndGoesBackDownComesUpToTheLandingAgain` has one turn around halfway.
+- `DeepTensionTests#whoeverStepsOffTheLastPlatformClimbsOutOfItsPitBeforeAndAfterItRises`, and `aPitFromBeforeThenIsGivenItsLadderBesideThePlatform`.
 - `SecondPersonTests#irissSleeveIsTakenBackOffTheArmByAnEmptyHand` and `nothingOfTheirsIsSetDownOnTheAirOverAnother`.
 
 Each of these failed before the mend it is for, the two about a reader's own lantern on a first form of it.

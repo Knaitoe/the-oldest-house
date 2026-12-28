@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.*;
 
 /**
@@ -26,6 +27,8 @@ public final class HeaderTankTests {
     private static LiteraryTests.Fixture active;
     @AfterBatch(batch="header_tank") public static void done(ServerLevel l){if(active!=null){active.close();active=null;}HeaderTanks.clearAll();}
     @AfterBatch(batch="header_tanks") public static void deepDone(ServerLevel l){if(active!=null){active.close();active=null;}HeaderTanks.clearAll();}
+    @AfterBatch(batch="header_tanks_after") public static void afterDone(ServerLevel l){if(active!=null){active.close();active=null;}HeaderTanks.clearAll();}
+    @AfterBatch(batch="header_tanks_back") public static void backDone(ServerLevel l){if(active!=null){active.close();active=null;}HeaderTanks.clearAll();}
     private static void hold(LiteraryTests.Fixture f,LabyrinthPlace place){var slot=LabyrinthPlaces.slotBounds(f.origin,place);f.chunks.hold(f.in,new AABB(slot.minX(),slot.minY(),slot.minZ(),slot.maxX()+1,slot.maxY()+1,slot.maxZ()+1));}
     private static boolean press(ServerLevel l,ServerPlayer p,BlockPos at){return l.getBlockState(at).useWithoutItem(l,p,new BlockHitResult(at.getCenter(),Direction.UP,at,false)).consumesAction();}
     private static void stand(ServerPlayer p,ServerLevel l,BlockPos b,double x,double y,double z){p.teleportTo(l,b.getX()+x,b.getY()+y,b.getZ()+z,0,0);}
@@ -118,5 +121,48 @@ public final class HeaderTankTests {
                 h.assertTrue(HeaderTanks.level(l,b,near)==4&&HeaderTanks.level(l,b,far)==6,"built again, solved: both platforms set for the way through");
                 h.assertTrue(WitnessAccount.count(f.data(),p.getUUID())==0,"and nothing is earned");})
             .thenSucceed();
+    }
+
+    /** The deep rooms as the House builds them, and a reader in the doorway of their entry. */
+    private static ServerPlayer atTheDoor(GameTestHelper h,LiteraryTests.Fixture f,String who){
+        var b=f.base(HeaderTanks.DEEP);var p=NativeTestPlayers.survival(h,who);f.players.add(p);
+        p.teleportTo(f.in,b.getX()+.5,b.getY(),b.getZ()+1.5,180,0);p.hasChangedDimension();p.setNoGravity(true);p.setDeltaMovement(Vec3.ZERO);return p;
+    }
+    /** From the entry, on foot and by hand: the near platform up, over it to the landing, and from there the water across into the far pit. */
+    private static GameTestSequence across(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] who,String name){
+        var place=HeaderTanks.DEEP;var b=f.base(place);var l=f.in;var valve=b.offset(HeaderTanks.DEEP_VALVE);var transfer=b.offset(HeaderTanks.TRANSFER_AT);hold(f,place);
+        var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the rooms are resident"))
+            .thenExecute(()->{h.assertTrue(LabyrinthBuilder.buildOne(l.getServer(),place),"the House builds the rooms");f.built.add(place);who[0]=atTheDoor(h,f,name);});
+        seq=Afoot.walk(h,seq,"to the feed valve",()->new Afoot(who[0],b).to(.5,0,-1.5).to(-2.5,0,-2.5)).thenExecute(()->{Hand.on(h,who[0],valve,"the feed valve");Hand.on(h,who[0],valve,"the feed valve");h.assertTrue(HeaderTanks.valveOpen(l,b,place),"the feed valve is open");})
+            .thenWaitUntil(()->h.assertTrue(HeaderTanks.level(l,b,HeaderTanks.NEAR)==4,"the near platform rises to the landing")).thenExecute(()->Hand.on(h,who[0],valve,"the feed valve again"));
+        return Afoot.walk(h,seq,"over the near platform to the landing",()->new Afoot(who[0],b).to(.5,0,-2.5).to(.5,0,-9.5).to(2.5,0,-9.5)).thenExecute(()->{Hand.on(h,who[0],transfer,"the transfer valve");Hand.on(h,who[0],transfer,"the transfer valve");})
+            .thenWaitUntil(()->h.assertTrue(HeaderTanks.level(l,b,HeaderTanks.NEAR)==0&&HeaderTanks.level(l,b,HeaderTanks.FAR)==5,"the near pit runs into the far one"));
+    }
+    /**
+     * 0.4.851: what somebody who is across leaves behind them. The water that carried them over stood in the far pit then, and the valve that brings it back is on the landing: nobody who came by the entry afterwards had enough left
+     * to raise the near platform by.
+     */
+    @GameTest(template="empty",batch="header_tanks_after",timeoutTicks=9600)
+    public static void whoeverComesToTheHeaderTanksAfterSomebodyIsAcrossWalksThroughAndBack(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=HeaderTanks.DEEP;var b=f.base(place);var first=new ServerPlayer[1];var next=new ServerPlayer[1];
+        var seq=across(h,f,first,"tanks_first");
+        seq=Afoot.walk(h,seq,"over the far platform",()->new Afoot(first[0],b).to(.5,0,-9.5).to(.5,-1,-12.6)).thenWaitUntil(()->h.assertTrue(PuzzleRooms.solved(f.data(),place),"the first reader is across"))
+            .thenExecute(()->{var away=h.absolutePos(BlockPos.ZERO);first[0].teleportTo(h.getLevel(),away.getX()+.5,away.getY()+1,away.getZ()+.5,0,0);first[0].hasChangedDimension();}).thenIdle(20)
+            .thenExecute(()->next[0]=atTheDoor(h,f,"tanks_next")).thenIdle(100);
+        seq=Afoot.walk(h,seq,"the next reader, from the entry to the far door",()->new Afoot(next[0],b).to(.5,0,-2.5).to(.5,0,-9.5).to(.5,0,-14.5)).thenExecute(()->h.assertTrue(Hand.reaches(next[0],b.offset(PuzzleRooms.farDoor(place))),"their hand is on the far door"));
+        Afoot.walk(h,seq,"and back to the entry",()->new Afoot(next[0],b).to(.5,0,-9.5).to(.5,0,-1.5)).thenSucceed();
+    }
+    /** 0.4.851: and before anybody is across: whoever ran the water over and went back down the near side had left themselves nothing to come up to the landing by, and nobody else either. */
+    @GameTest(template="empty",batch="header_tanks_back",timeoutTicks=9600)
+    public static void whoeverRunsTheWaterAcrossAndGoesBackDownComesUpToTheLandingAgain(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=HeaderTanks.DEEP;var b=f.base(place);var l=f.in;var who=new ServerPlayer[1];
+        var seq=across(h,f,who,"tanks_back").thenExecute(()->{
+            // Off the landing's edge with the game's own steps, and down to the bottom of the near pit.
+            var p=who[0];p.setNoGravity(false);for(int i=0;i<24;i++){p.setYRot(0);p.setYHeadRot(0);p.xxa=0;p.zza=1;p.setJumping(false);p.doTick();}p.setNoGravity(true);p.setDeltaMovement(Vec3.ZERO);
+            h.assertTrue(Math.abs(p.getY()-(b.getY()+top(l,b,HeaderTanks.NEAR)))<.01&&p.getZ()>b.getZ()-8,"they are down on the near platform: "+p.position().subtract(Vec3.atLowerCornerOf(b)));
+        }).thenIdle(100);
+        seq=Afoot.walk(h,seq,"up to the landing again",()->new Afoot(who[0],b).find(.5,0,-9.5).to(2.5,0,-9.5)).thenExecute(()->Hand.on(h,who[0],b.offset(HeaderTanks.TRANSFER_AT),"the transfer valve once more"))
+            .thenWaitUntil(()->h.assertTrue(HeaderTanks.level(l,b,HeaderTanks.FAR)>=HeaderTanks.FAR.lowest(),"the far platform comes up once more"));
+        Afoot.walk(h,seq,"over the far platform",()->new Afoot(who[0],b).to(.5,0,-9.5).to(.5,-1,-12.6)).thenWaitUntil(()->h.assertTrue(PuzzleRooms.solved(f.data(),place),"and they are across")).thenSucceed();
     }
 }

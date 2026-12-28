@@ -97,8 +97,18 @@ public final class DeepTensionRooms {
             put(l,b,new BlockPos(x,UP,z),up?TensionBlock.of(PLATFORM,Direction.NORTH):Blocks.AIR.defaultBlockState());
             put(l,b,new BlockPos(x,DOWN,z),up?Blocks.AIR.defaultBlockState():TensionBlock.of(PLATFORM,Direction.NORTH));
         }
-        for(int y=DOWN+1;y<=UP;y++)put(l,b,new BlockPos(-1,y,PIT_NEAR),Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,Direction.NORTH));
-        if(up)put(l,b,new BlockPos(-1,UP,PIT_NEAR),TensionBlock.of(PLATFORM,Direction.NORTH));
+        ladder(l,b);
+    }
+    /**
+     * 0.4.851: the way out of the last pit, on its near wall beside the platform. It had stood where the platform comes up, which left one rung of it under there: whoever stepped off the raised platform to either side was three
+     * blocks down and could not climb out again. A pit from before then is given it once its platform is up, and nobody has it put where they stand.
+     */
+    private static void ladder(ServerLevel l,BlockPos b){
+        var under=new BlockPos(-1,DOWN+1,PIT_NEAR);if(l.getBlockState(b.offset(under)).is(Blocks.LADDER))put(l,b,under,Blocks.AIR.defaultBlockState());
+        for(int y=DOWN;y<=UP;y++){
+            var at=new BlockPos(-2,y,PIT_NEAR);if(!l.getBlockState(b.offset(at)).isAir()||!l.getEntitiesOfClass(LivingEntity.class,new AABB(b.offset(at)),e->!e.isSpectator()).isEmpty())continue;
+            put(l,b,at,Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,Direction.NORTH));
+        }
     }
     public static boolean doorOpen(ServerLevel l,BlockPos b){var s=l.getBlockState(b.offset(GATE));return s.is(Blocks.IRON_DOOR)&&s.getValue(DoorBlock.OPEN);}
     private static void door(ServerLevel l,BlockPos b,boolean open){
@@ -173,6 +183,7 @@ public final class DeepTensionRooms {
     }
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){
         var l=e.getServer().getLevel(HouseDimensions.INTERIOR);if(l==null)return;var b=base(l);if(b==null||!Chunks.column(l,b.offset(GATE)))return;
+        if(e.getServer().getTickCount()%20==0&&raised(l)&&Chunks.column(l,b.offset(-2,DOWN,PIT_NEAR)))ladder(l,b);
         var s=state(l);if(!s.contains("ReleasedBy"))return;
         if(!l.getBlockState(b.offset(GATE)).is(Blocks.IRON_DOOR)||!l.getBlockState(b.offset(GATE.above())).is(Blocks.IRON_DOOR)){s.remove("ReleasedBy");save(l,s);return;}
         boolean nearby=l.players().stream().anyMatch(p->p.getUUID().toString().equals(s.getString("ReleasedBy"))&&p.distanceToSqr(b.offset(GATE).getCenter())<16);

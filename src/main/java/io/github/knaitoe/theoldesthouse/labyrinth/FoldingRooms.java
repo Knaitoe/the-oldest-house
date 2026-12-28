@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
@@ -34,8 +35,9 @@ import static io.github.knaitoe.theoldesthouse.labyrinth.FoldBlock.Kind.*;
  * A partition is a wall of hinged panels as wide as the room and two high, hung from a brass track in the ceiling and guided by
  * another in the floor, both running the room's length. Above it there is a gap to the ceiling: the far side can be seen, not
  * reached. A hand on it pushes it one length of panel along its track, away from the reader. It stops at the end of its track, at
- * furniture and at anyone in its way; it never moves through a body. From beside it, in a recess or a doorway off the track, it
- * goes the way the reader faces, so it can be pushed right past whoever stands there and they step out on its other side.
+ * furniture and at anyone in its way; it never moves through a body. To a recess or a doorway off the track it comes from either
+ * side until it stands before the reader there, and then goes the way they face, so it can be brought right past them and they step
+ * out on its other side.
  * <p>
  * <b>The folding room</b> (early): a dining room cut in two by one partition, standing against its far stop in front of the far
  * door, with the pantry round the side. Pushed from the side it was not pushed from, it clears the door, and comes to rest across the
@@ -183,14 +185,17 @@ public final class FoldingRooms {
     }
     /**
      * A hand on a partition. In front of it, it goes away from the reader; beside it (in a recess or a doorway, off the track), the
-     * way the reader faces. One panel's length a push.
+     * way the reader faces; and from a recess or a doorway level with a part of its track that it does not stand on, toward the reader. One panel's length a push.
      */
     static boolean push(ServerPlayer p,ServerLevel l,BlockPos b,LabyrinthPlace place,Partition q){
         int z=at(l,b,q);if(z==Integer.MIN_VALUE)return false;
-        double rel=p.getZ()-(b.getZ()+z+.5),px=p.getX()-b.getX();int dir;
+        double rel=p.getZ()-(b.getZ()+z+.5),px=p.getX()-b.getX();int dir,row=Mth.floor(p.getZ()-b.getZ());
         // Off the track to either side of it (a recess, a doorway), the reader pushes it the way they face, even past themselves.
         boolean beside=px<q.x0()||px>q.x1()+1;
-        if(!beside&&Math.abs(rel)>=.6)dir=rel>0?-1:1;
+        // 0.4.851: out of a recess or a doorway one looks up or down the track at a partition that does not stand right before it. It had gone the way they faced from there too, and that was always away from them:
+        // the first could never be brought past the recess, nor the second past the doorway once it had been pushed up the track. They draw it to them.
+        if(beside&&px>=q.x0()-1&&px<=q.x1()+2&&row!=z&&q.on(row))dir=row>z?1:-1;
+        else if(!beside&&Math.abs(rel)>=.6)dir=rel>0?-1:1;
         else{var look=p.getLookAngle();if(Math.abs(look.z)<.25){PuzzleRooms.say(p,"It only runs along its track, the way it is pushed.");return true;}dir=look.z<0?-1:1;}
         int to=z+dir;var why=blocked(l,b,q,to);
         if(why!=null){PuzzleRooms.say(p,why);l.playSound(null,b.offset((q.x0()+q.x1())/2,1,z),SoundEvents.WOOD_HIT,SoundSource.BLOCKS,.8F,.6F);return true;}
@@ -206,17 +211,20 @@ public final class FoldingRooms {
     }
 
     // ------------------------------------------------------------------ the sideboard
-    /** Pulled a block toward the reader like the dust rooms' chair, never onto anyone; crouching, turned. */
-    static boolean sideboard(ServerPlayer p,ServerLevel l,BlockPos pos,BlockState s){
+    /** Pulled a block toward the reader like the dust rooms' chair, and shoved a block off by whoever stands right against it; never onto anyone; crouching, turned. */
+    static boolean sideboard(ServerPlayer p,ServerLevel l,BlockPos b,BlockPos pos,BlockState s){
         if(p.isShiftKeyDown()){l.setBlock(pos,s.setValue(FoldBlock.FACING,s.getValue(FoldBlock.FACING).getClockWise()),FLAGS);l.playSound(null,pos,SoundEvents.WOOD_HIT,SoundSource.BLOCKS,.7F,.7F);return true;}
         double dx=p.getX()-(pos.getX()+.5),dz=p.getZ()-(pos.getZ()+.5);
         var toward=Math.abs(dx)>=Math.abs(dz)?(dx>0?Direction.EAST:Direction.WEST):(dz>0?Direction.SOUTH:Direction.NORTH);
         var to=pos.relative(toward);
-        if(!l.getBlockState(to).isAir()||!l.getBlockState(to.below()).isFaceSturdy(l,to.below(),Direction.UP)||!l.getBlockState(to.above()).isAir()){PuzzleRooms.say(p,"It won't go that way.");return true;}
-        if(!l.getEntitiesOfClass(LivingEntity.class,new AABB(to).deflate(.05)).isEmpty()){PuzzleRooms.say(p,"There is no room to pull it to.");return true;}
+        // 0.4.851: whoever stands right against it shoves it off. Drawn up before the recess from inside, it had shut its reader in there for good, and drawn into the doorway of the entry it had shut everybody else out; and nobody
+        // could have put it back on its marks.
+        boolean shove=new AABB(to).deflate(.05).intersects(p.getBoundingBox());if(shove)to=pos.relative(toward.getOpposite());
+        if(!l.getBlockState(to).isAir()||!l.getBlockState(to.below()).isFaceSturdy(l,to.below(),Direction.UP)||!l.getBlockState(to.above()).isAir()){PuzzleRooms.say(p,shove?"There is no room to pull it to.":"It won't go that way.");return true;}
+        if(!l.getEntitiesOfClass(LivingEntity.class,new AABB(to).deflate(.05)).isEmpty()){PuzzleRooms.say(p,shove?"Someone is in its way.":"There is no room to pull it to.");return true;}
         l.setBlock(pos,Blocks.AIR.defaultBlockState(),FLAGS);l.setBlock(to,s,FLAGS);
         l.playSound(null,to,SoundEvents.WOOD_STEP,SoundSource.BLOCKS,1F,.5F);l.playSound(null,to,SoundEvents.WOOD_PLACE,SoundSource.BLOCKS,.6F,.55F);
-        if(l.getBlockState(to.below()).is(PuzzleRegistry.foldMaterial("marks")))PuzzleRooms.say(p,"It settles onto the worn marks where its feet stood for years.");
+        if(to.equals(b.offset(RECESS)))PuzzleRooms.say(p,"It settles onto the worn marks where its feet stood for years.");
         return true;
     }
 
@@ -282,7 +290,7 @@ public final class FoldingRooms {
         var b=LabyrinthPlaces.base(origin,place);var l=p.serverLevel();var rel=pos.subtract(b);
         switch(s.getValue(FoldBlock.KIND)){
             case PANEL,HANGER->{var q=partitionAt(place,rel);return q!=null&&push(p,l,b,place,q);}
-            case SIDEBOARD->{return sideboard(p,l,pos,s);}
+            case SIDEBOARD->{return sideboard(p,l,b,pos,s);}
             case HATCH->{int stage=s.getValue(FoldBlock.STAGE);l.setBlock(pos,s.setValue(FoldBlock.STAGE,stage==0?1:0),FLAGS);l.playSound(null,pos,SoundEvents.WOODEN_TRAPDOOR_OPEN,SoundSource.BLOCKS,.7F,stage==0?1F:.8F);
                 PuzzleRooms.say(p,stage==0?"You slide the hatch's shutter up. Through it, the pantry's shelves.":"You slide the hatch's shutter down.");}
             case FOLDED->PuzzleRooms.say(p,"A partition, folded back on its hinges into the corner.");

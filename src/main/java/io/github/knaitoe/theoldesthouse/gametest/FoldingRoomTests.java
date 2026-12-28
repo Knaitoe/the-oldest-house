@@ -2,14 +2,14 @@ package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.*;
 
 /**
@@ -24,17 +24,34 @@ public final class FoldingRoomTests {
     private static LiteraryTests.Fixture active;
     @AfterBatch(batch="folding_room") public static void done(ServerLevel l){if(active!=null){active.close();active=null;}}
     @AfterBatch(batch="folded_rooms") public static void deepDone(ServerLevel l){if(active!=null){active.close();active=null;}}
+    @AfterBatch(batch="folded_rooms_by_hand") public static void byHandDone(ServerLevel l){if(active!=null){active.close();active=null;}}
+    @AfterBatch(batch="folding_room_by_hand") public static void earlyByHandDone(ServerLevel l){if(active!=null){active.close();active=null;}}
+    @AfterBatch(batch="folded_rooms_marks") public static void marksDone(ServerLevel l){if(active!=null){active.close();active=null;}}
+    @AfterBatch(batch="folded_rooms_sideboard") public static void sideboardDone(ServerLevel l){if(active!=null){active.close();active=null;}}
     private static void hold(LiteraryTests.Fixture f,LabyrinthPlace place){var slot=LabyrinthPlaces.slotBounds(f.origin,place);f.chunks.hold(f.in,new AABB(slot.minX(),slot.minY(),slot.minZ(),slot.maxX()+1,slot.maxY()+1,slot.maxZ()+1));}
-    private static boolean press(ServerLevel l,ServerPlayer p,BlockPos at){return l.getBlockState(at).useWithoutItem(l,p,new BlockHitResult(at.getCenter(),Direction.UP,at,false)).consumesAction();}
-    /** Stands the reader at a cell of the room, facing south (yaw 0) or north (yaw 180). */
+    /** Stands the reader at a cell of the room, facing south (yaw 0) or north (yaw 180); a hand turns them to what it takes hold of. */
     private static void stand(ServerPlayer p,ServerLevel l,BlockPos b,double x,double z,float yaw){p.teleportTo(l,b.getX()+x,b.getY(),b.getZ()+z,yaw,0);p.setYRot(yaw);p.setYHeadRot(yaw);p.setXRot(0);}
     private static boolean is(ServerLevel l,BlockPos at,FoldBlock.Kind kind){return FoldBlock.is(l.getBlockState(at),kind);}
+    /** The place as the House builds it, and a reader in the doorway of its entry. */
+    private static ServerPlayer atTheDoor(GameTestHelper h,LiteraryTests.Fixture f,LabyrinthPlace place,String who){
+        h.assertTrue(LabyrinthBuilder.buildOne(f.in.getServer(),place),"the House builds it");f.built.add(place);var b=f.base(place);
+        var p=NativeTestPlayers.survival(h,who);f.players.add(p);p.teleportTo(f.in,b.getX()+.5,b.getY(),b.getZ()+1.5,180,0);p.hasChangedDimension();p.setNoGravity(true);p.setDeltaMovement(Vec3.ZERO);return p;
+    }
+    /** Their hand on whichever panel of a partition a look of theirs meets that {@code how} lets pass, and the row it stands on then. */
+    private static void hand(GameTestHelper h,ServerPlayer p,BlockPos b,FoldingRooms.Partition q,Predicate<Vec3> how,int then,String what){
+        var l=p.serverLevel();int row=FoldingRooms.at(l,b,q);
+        for(int y=1;y>=0;y--)for(int x=q.x0();x<=q.x1();x++){
+            var at=b.offset(x,y,row);if(Hand.aim(p,at,how)==null)continue;
+            Hand.on(h,p,at,how,what);h.assertTrue(FoldingRooms.at(l,b,q)==then,what+": from "+row+" it went to "+FoldingRooms.at(l,b,q)+" and not to "+then+", looking "+p.getLookAngle());return;
+        }
+        h.fail(what+": no look of theirs meets a panel of it on "+row+" from "+p.position().subtract(Vec3.atLowerCornerOf(b)));
+    }
 
     @GameTest(template="empty",batch="folding_room",timeoutTicks=2400)
     public static void theFoldingRoomsPartitionClearsTheDoorWhenPushedFromThePantrysSide(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=FoldingRooms.EARLY;var b=f.base(place);var l=f.in;hold(f,place);
         var p=NativeTestPlayers.survival(h,"folding_reader");f.players.add(p);
-        var q=FoldingRooms.EARLY_P;
+        var q=FoldingRooms.EARLY_P;Predicate<Vec3> any=look->true;
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the room is resident"))
             .thenExecute(()->{
                 var puzzle=PuzzleRooms.Puzzle.of(place);
@@ -46,20 +63,20 @@ public final class FoldingRoomTests {
                 h.assertTrue(l.getBlockState(b.offset(FoldingRooms.PANTRY_SOUTH)).isAir()&&l.getBlockState(b.offset(FoldingRooms.PANTRY_NORTH)).isAir(),"the pantry opens on both sides of it");
                 // From the south it will not go: it is against its north stop.
                 stand(p,l,b,.5,-11.5,180);
-                h.assertTrue(press(l,p,b.offset(0,1,-13))&&FoldingRooms.at(l,b,q)==-13,"pushed away from the dining room, it is at the end of its track");
+                hand(h,p,b,q,any,-13,"pushed away from the dining room, it is at the end of its track");
                 // Round through the pantry to the north side: pushed from there it goes south, off the door and across the hatch.
                 stand(p,l,b,.5,-15.5,0);
-                h.assertTrue(press(l,p,b.offset(0,1,-13))&&FoldingRooms.at(l,b,q)==-12,"from the other side it rumbles along a panel's length");
+                hand(h,p,b,q,any,-12,"from the other side it rumbles along a panel's length");
                 h.assertTrue(is(l,b.offset(-3,1,-12),FoldBlock.Kind.PANEL)&&l.getBlockState(b.offset(FoldingRooms.EARLY_DOOR_FRONT)).isAir(),"it has cleared the door and come to rest across the serving hatch");
                 // Every move can be undone: from the dining room it goes back against its stop.
                 stand(p,l,b,.5,-9.5,180);
-                h.assertTrue(press(l,p,b.offset(0,1,-12))&&FoldingRooms.at(l,b,q)==-13,"pushed from the dining room it goes back to its stop");
+                hand(h,p,b,q,any,-13,"pushed from the dining room it goes back to its stop");
                 // Nobody is ever pushed: with someone in its way it stays where it is.
                 var other=NativeTestPlayers.survival(h,"folding_bystander");f.players.add(other);stand(other,l,b,2.5,-9.5,180);
                 stand(p,l,b,.5,-15.5,0);
-                h.assertTrue(press(l,p,b.offset(0,1,-13))&&FoldingRooms.at(l,b,q)==-12,"from the north it goes again");
+                hand(h,p,b,q,any,-12,"from the north it goes again");
                 stand(other,l,b,2.5,-10.5,180);
-                h.assertTrue(press(l,p,b.offset(0,1,-12))&&FoldingRooms.at(l,b,q)==-12,"with someone standing in its way it does not move");
+                hand(h,p,b,q,any,-12,"with someone standing in its way it does not move");
                 stand(other,l,b,.5,-2.5,180);
                 h.assertTrue(!PuzzleRooms.solved(f.data(),place),"not solved until someone reaches the door");
                 stand(p,l,b,3.5,-12.5,270);
@@ -76,7 +93,7 @@ public final class FoldingRoomTests {
     public static void theFoldedRoomsAreCrossedByStandingOffTheTrackAndLeftLaidForDinner(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=FoldingRooms.DEEP;var b=f.base(place);var l=f.in;hold(f,place);
         var p=NativeTestPlayers.survival(h,"folded_reader");f.players.add(p);
-        var p1=FoldingRooms.DEEP_P1;var p2=FoldingRooms.DEEP_P2;var recess=FoldingRooms.RECESS;
+        var p1=FoldingRooms.DEEP_P1;var p2=FoldingRooms.DEEP_P2;var recess=FoldingRooms.RECESS;Predicate<Vec3> any=look->true,down=look->look.z>.3;
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the rooms are resident"))
             .thenExecute(()->{
                 var puzzle=PuzzleRooms.Puzzle.of(place);
@@ -85,20 +102,20 @@ public final class FoldingRoomTests {
                 h.assertTrue(FoldingRooms.at(l,b,p1)==-4&&FoldingRooms.at(l,b,p2)==-16&&is(l,b.offset(recess),FoldBlock.Kind.SIDEBOARD),"two partitions across the long room, and the sideboard standing in its recess");
                 h.assertTrue(l.getBlockState(b.offset(recess.below())).is(PuzzleRegistry.foldMaterial("marks")),"the floor in the recess is worn where the sideboard's feet have always stood");
                 // Pushed up the room past the recess.
-                for(int z=-4;z>=-6;z--){stand(p,l,b,.5,z+1.5,180);h.assertTrue(press(l,p,b.offset(0,1,z))&&FoldingRooms.at(l,b,p1)==z-1,"the first partition goes up the room: "+(z-1));}
+                for(int z=-4;z>=-6;z--){stand(p,l,b,.5,z+1.5,180);hand(h,p,b,p1,any,z-1,"the first partition goes up the room");}
                 // The sideboard out of the recess and off the track.
-                stand(p,l,b,-.5,-5.5,90);h.assertTrue(press(l,p,b.offset(recess))&&is(l,b.offset(-2,0,-6),FoldBlock.Kind.SIDEBOARD)&&l.getBlockState(b.offset(recess)).isAir(),"the sideboard comes out of its recess");
-                stand(p,l,b,-1.5,-3.5,180);h.assertTrue(press(l,p,b.offset(-2,0,-6))&&is(l,b.offset(-2,0,-5),FoldBlock.Kind.SIDEBOARD),"and down the room");
-                stand(p,l,b,-1.5,-2.5,180);h.assertTrue(press(l,p,b.offset(-2,0,-5))&&is(l,b.offset(-2,0,-4),FoldBlock.Kind.SIDEBOARD),"and down again, clear of where the partition must come back");
-                // In the recess, facing back down the room, the partition goes past the reader.
-                stand(p,l,b,-2.5,-5.5,0);
-                h.assertTrue(press(l,p,b.offset(-2,1,-7))&&FoldingRooms.at(l,b,p1)==-6,"from the recess it goes the way the reader faces, beside them");
-                h.assertTrue(press(l,p,b.offset(-2,1,-6))&&FoldingRooms.at(l,b,p1)==-5,"and on past them");
+                stand(p,l,b,-.5,-5.5,90);Hand.on(h,p,b.offset(recess),"the sideboard in its recess");h.assertTrue(is(l,b.offset(-2,0,-6),FoldBlock.Kind.SIDEBOARD)&&l.getBlockState(b.offset(recess)).isAir(),"the sideboard comes out of its recess");
+                stand(p,l,b,-1.5,-3.5,180);Hand.on(h,p,b.offset(-2,0,-6),"the sideboard before its recess");h.assertTrue(is(l,b.offset(-2,0,-5),FoldBlock.Kind.SIDEBOARD),"and down the room");
+                stand(p,l,b,-1.5,-2.5,180);Hand.on(h,p,b.offset(-2,0,-5),"the sideboard on the track");h.assertTrue(is(l,b.offset(-2,0,-4),FoldBlock.Kind.SIDEBOARD),"and down again, clear of where the partition must come back");
+                // In the recess, the partition comes before the reader, and facing back down the room it goes past them.
+                stand(p,l,b,-2.5,-5.6,0);
+                hand(h,p,b,p1,any,-6,"from the recess it comes to the reader, beside them");
+                hand(h,p,b,p1,down,-5,"and the way they face, on past them");
                 h.assertTrue(p.getZ()-b.getZ()<-5,"the reader is on its far side now");
                 // The morning room, and its far doorway as the other place to stand off the track.
                 h.assertTrue(l.getBlockState(b.offset(FoldingRooms.MORNING_SOUTH)).isAir()&&FoldingRooms.at(l,b,p2)==-16,"the morning room opens off the middle room; its far doorway is behind the second partition");
-                stand(p,l,b,-2.5,-15.5,0);
-                h.assertTrue(press(l,p,b.offset(-2,1,-16))&&FoldingRooms.at(l,b,p2)==-15,"from the doorway the second partition goes past too");
+                stand(p,l,b,-2.5,-15.6,0);
+                hand(h,p,b,p2,down,-15,"from the doorway the second partition goes past too");
                 h.assertTrue(!PuzzleRooms.solved(f.data(),place),"not solved until someone reaches the far end");
                 stand(p,l,b,.5,-21.5,180);
             })
@@ -113,5 +130,107 @@ public final class FoldingRoomTests {
                 h.assertTrue(WitnessAccount.count(f.data(),p.getUUID())==0,"and nothing is earned");
             })
             .thenSucceed();
+    }
+
+    /**
+     * 0.4.851: the whole way through on foot and by hand, with both partitions pushed to the far stops of their tracks first, as anybody does who finds them. The case above had pressed the first one behind the reader's
+     * back. From the recess one can only look up the room at it, and so it went on up: nobody got past it, and one push from in front was enough to shut the second for good.
+     */
+    @GameTest(template="empty",batch="folded_rooms_by_hand",timeoutTicks=9600)
+    public static void bothPartitionsAreBroughtPastTheReaderByHandFromTheFarStopsOfTheirTracks(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=FoldingRooms.DEEP;var b=f.base(place);var l=f.in;hold(f,place);var who=new ServerPlayer[1];
+        var p1=FoldingRooms.DEEP_P1;var p2=FoldingRooms.DEEP_P2;Predicate<Vec3> any=look->true,down=look->look.z>.3,up=look->look.z<-.3;
+        var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the rooms are resident")).thenExecute(()->who[0]=atTheDoor(h,f,place,"folded_hand"));
+        for(int z=p1.start();z>p1.north();z--){int row=z;
+            seq=Afoot.walk(h,seq,"up to the first partition",()->new Afoot(who[0],b).to(.5,0,row+1.8)).thenExecute(()->hand(h,who[0],b,p1,any,row-1,"from in front it goes away from them"));
+        }
+        // The sideboard out of the recess, and down the room out of the partition's way.
+        seq=Afoot.walk(h,seq,"before the recess",()->new Afoot(who[0],b).to(-.5,0,-5.5)).thenExecute(()->Hand.on(h,who[0],b.offset(FoldingRooms.RECESS),"the sideboard in its recess"));
+        seq=Afoot.walk(h,seq,"down the room from it",()->new Afoot(who[0],b).to(-.5,0,-3.5).to(-1.5,0,-3.5)).thenExecute(()->Hand.on(h,who[0],b.offset(-2,0,-6),"the sideboard before its recess"));
+        seq=Afoot.walk(h,seq,"farther down the room",()->new Afoot(who[0],b).to(-1.5,0,-2.5)).thenExecute(()->{Hand.on(h,who[0],b.offset(-2,0,-5),"the sideboard on the track");h.assertTrue(is(l,b.offset(-2,0,-4),FoldBlock.Kind.SIDEBOARD),"it is clear of where the partition comes back to");});
+        // Half in the recess one sees up the track as far as its stop. The partition comes, a panel's length at a time, as far as the row above the recess, and does not close on whoever is still half out of it.
+        seq=Afoot.walk(h,seq,"to the recess",()->new Afoot(who[0],b).to(-.5,0,-2.5).to(-.5,0,-5.5).to(-2.15,0,-5.65)).thenExecute(()->{
+            for(int row=p1.north();row<-7;row++)hand(h,who[0],b,p1,any,row+1,"from the recess it comes back down the track to them");
+            hand(h,who[0],b,p1,any,-7,"with somebody half out of the recess it stays where it is");
+        });
+        seq=Afoot.walk(h,seq,"back into the recess",()->new Afoot(who[0],b).to(-2.5,0,-5.6)).thenExecute(()->{
+            hand(h,who[0],b,p1,any,-6,"from right inside the recess it comes before them");hand(h,who[0],b,p1,down,-5,"on their own row it goes the way they face, down the room");
+        });
+        // Out on its far side, and back in again the same way, and through once more.
+        seq=Afoot.walk(h,seq,"out of the recess beyond the first partition, up the room, and back into the recess",()->new Afoot(who[0],b).to(-.5,0,-5.6).to(-.5,0,-9.5).to(-.5,0,-5.6).to(-2.5,0,-5.5)).thenExecute(()->{
+            hand(h,who[0],b,p1,any,-6,"and from the recess it comes up the track to them as well");hand(h,who[0],b,p1,up,-7,"facing up the room, it goes up past them");
+        });
+        seq=Afoot.walk(h,seq,"back where they came from, and into the recess again",()->new Afoot(who[0],b).to(-.5,0,-5.5).to(-.5,0,-2.5).to(-.5,0,-5.5).to(-2.5,0,-5.6)).thenExecute(()->{
+            hand(h,who[0],b,p1,any,-6,"down before them again");hand(h,who[0],b,p1,down,-5,"and past them");
+        });
+        // The second partition: to its stop from in front, round through the morning room, and back past the reader from the far doorway.
+        seq=Afoot.walk(h,seq,"up the middle room",()->new Afoot(who[0],b).to(-.5,0,-5.6).to(.5,0,-9.5));
+        for(int z=p2.start();z>p2.north();z--){int row=z;
+            seq=Afoot.walk(h,seq,"up to the second partition",()->new Afoot(who[0],b).to(.5,0,row+1.8)).thenExecute(()->hand(h,who[0],b,p2,any,row-1,"from in front the second goes away from them too"));
+        }
+        seq=Afoot.walk(h,seq,"through the morning room to its far doorway",()->new Afoot(who[0],b).to(.5,0,-10.5).to(-4.5,0,-10.5).to(-4.5,0,-15.5).to(-2.15,0,-15.65)).thenExecute(()->{
+            for(int row=p2.north();row<-17;row++)hand(h,who[0],b,p2,any,row+1,"from the doorway the second comes back down its track to them");
+        });
+        seq=Afoot.walk(h,seq,"back into the doorway",()->new Afoot(who[0],b).to(-2.5,0,-15.6)).thenExecute(()->{
+            hand(h,who[0],b,p2,any,-16,"from inside the doorway it comes before them");hand(h,who[0],b,p2,down,-15,"and goes past them the way they face");h.assertTrue(!PuzzleRooms.solved(f.data(),place),"not solved until someone reaches the far end");
+        });
+        seq=Afoot.walk(h,seq,"to the far door",()->new Afoot(who[0],b).to(-.5,0,-15.6).to(.5,0,-24.5)).thenWaitUntil(()->h.assertTrue(PuzzleRooms.solved(f.data(),place)&&f.data().state(FoldingRooms.STATE).getBoolean("Laid"),"at the far end the rooms are solved, and laid for dinner"))
+            .thenExecute(()->h.assertTrue(Hand.reaches(who[0],b.offset(PuzzleRooms.farDoor(place))),"their hand is on the far door"));
+        Afoot.walk(h,seq,"back through the room that is one room again",()->new Afoot(who[0],b).find(.5,0,-1.5)).thenSucceed();
+    }
+    /** The early room the same way: round through the pantry, a hand on the partition from its other side, and to the door it had stood before. */
+    @GameTest(template="empty",batch="folding_room_by_hand",timeoutTicks=4800)
+    public static void theFoldingRoomsDoorIsReachedOnFootOnceAHandHasPushedThePartitionOffIt(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=FoldingRooms.EARLY;var b=f.base(place);var l=f.in;hold(f,place);var who=new ServerPlayer[1];var q=FoldingRooms.EARLY_P;
+        var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the room is resident")).thenExecute(()->who[0]=atTheDoor(h,f,place,"folding_hand"));
+        seq=Afoot.walk(h,seq,"up to the partition",()->new Afoot(who[0],b).to(.5,0,-4.5).to(2.5,0,-4.5).to(2.5,0,-10.5)).thenExecute(()->hand(h,who[0],b,q,look->true,q.start(),"from the dining room it is at the end of its track"));
+        seq=Afoot.walk(h,seq,"round through the pantry",()->new Afoot(who[0],b).to(2.5,0,-4.5).to(-1.5,0,-2.5).to(-6.5,0,-2.5).to(-6.5,0,-14.5).to(.5,0,-14.5)).thenExecute(()->hand(h,who[0],b,q,look->true,q.start()+1,"from the pantry's side it goes off the door"));
+        Afoot.walk(h,seq,"to the door",()->new Afoot(who[0],b).to(3.5,0,-14.5).to(3.5,0,-12.5)).thenExecute(()->h.assertTrue(Hand.reaches(who[0],b.offset(PuzzleRooms.farDoor(place))),"their hand is on the far door"))
+            .thenWaitUntil(()->h.assertTrue(PuzzleRooms.solved(f.data(),place),"and the room is solved")).thenSucceed();
+    }
+    /**
+     * 0.4.851: the sideboard comes to whoever pulls it. From inside the recess they had it come right before them, as wide as the opening and too high to get over under its lintel, and there they stayed. Pulled out into the doorway
+     * of the entry it shut the rooms to everybody else.
+     */
+    @GameTest(template="empty",batch="folded_rooms_sideboard",timeoutTicks=9600)
+    public static void theSideboardShutsNobodyIntoTheRecessAndNobodyOutOfTheRooms(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=FoldingRooms.DEEP;var b=f.base(place);var l=f.in;hold(f,place);var who=new ServerPlayer[1];var p1=FoldingRooms.DEEP_P1;
+        var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the rooms are resident")).thenExecute(()->who[0]=atTheDoor(h,f,place,"folded_sideboard"));
+        for(int z=p1.start();z>-7;z--){int row=z;
+            seq=Afoot.walk(h,seq,"up to the first partition",()->new Afoot(who[0],b).to(.5,0,row+1.8)).thenExecute(()->hand(h,who[0],b,p1,look->true,row-1,"from in front it goes away from them"));
+        }
+        seq=pull(h,seq,who,b,new double[]{.5,-5.5},FoldingRooms.RECESS,new BlockPos(-2,0,-6));
+        seq=pull(h,seq,who,b,new double[]{1.5,-5.5},new BlockPos(-2,0,-6),new BlockPos(-1,0,-6));
+        seq=Afoot.walk(h,seq,"round it into the recess",()->new Afoot(who[0],b).to(1.5,0,-4.5).to(-1.6,0,-4.5).to(-1.6,0,-5.3).to(-2.5,0,-5.5));
+        seq=pull(h,seq,who,b,null,new BlockPos(-1,0,-6),new BlockPos(-2,0,-6)).thenExecute(()->{Hand.on(h,who[0],b.offset(-2,0,-6),"the sideboard right before the recess");
+            h.assertTrue(is(l,b.offset(-1,0,-6),FoldBlock.Kind.SIDEBOARD),"with the wall at their back they shove it off again");});
+        seq=Afoot.walk(h,seq,"out of the recess",()->new Afoot(who[0],b).to(-1.6,0,-5.3).to(-1.6,0,-4.5).to(2.4,0,-4.5).to(2.4,0,-5.5));
+        // Out to the middle of the room, and down it to the entry's doorway, as far as it comes.
+        seq=pull(h,seq,who,b,null,new BlockPos(-1,0,-6),new BlockPos(0,0,-6));
+        for(int z=-6;z<-2;z++)seq=pull(h,seq,who,b,new double[]{.5,z+2.7},new BlockPos(0,0,z),new BlockPos(0,0,z+1));
+        seq=pull(h,seq,who,b,new double[]{.5,.7},new BlockPos(0,0,-2),new BlockPos(0,0,-1));
+        seq=pull(h,seq,who,b,new double[]{.5,1.7},new BlockPos(0,0,-1),BlockPos.ZERO);
+        // Whoever comes next stands before the door.
+        seq=Afoot.walk(h,seq,"before the entry's door",()->new Afoot(who[0],b).to(.5,0,3.5).to(.5,0,1.5)).thenExecute(()->{Hand.on(h,who[0],b,"the sideboard in the doorway");h.assertTrue(is(l,b.offset(0,0,-1),FoldBlock.Kind.SIDEBOARD),"from the doorway they shove it back in");});
+        seq=Afoot.walk(h,seq,"after it",()->new Afoot(who[0],b).to(.5,0,.5)).thenExecute(()->{Hand.on(h,who[0],b.offset(0,0,-1),"the sideboard right behind the doorway");h.assertTrue(is(l,b.offset(0,0,-2),FoldBlock.Kind.SIDEBOARD),"and on into the room");});
+        Afoot.walk(h,seq,"and in past it",()->new Afoot(who[0],b).find(.5,0,-4.5)).thenSucceed();
+    }
+    /** 0.4.851: whoever stands right against the sideboard shoves it, and so it goes back on its marks. It had only ever come nearer, and the line that is for this nobody had heard. */
+    @GameTest(template="empty",batch="folded_rooms_marks",timeoutTicks=4800)
+    public static void theSideboardIsPutBackOnItsMarksByHand(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=FoldingRooms.DEEP;var b=f.base(place);var l=f.in;hold(f,place);var who=new ServerPlayer[1];var p1=FoldingRooms.DEEP_P1;var out=new BlockPos(-2,0,-6);
+        var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the rooms are resident")).thenExecute(()->who[0]=atTheDoor(h,f,place,"folded_marks"));
+        for(int z=p1.start();z>-7;z--){int row=z;
+            seq=Afoot.walk(h,seq,"up to the first partition",()->new Afoot(who[0],b).to(.5,0,row+1.8)).thenExecute(()->hand(h,who[0],b,p1,look->true,row-1,"from in front it goes away from them"));
+        }
+        seq=pull(h,seq,who,b,new double[]{-.5,-5.5},FoldingRooms.RECESS,out).thenExecute(()->{NativeTestPlayers.flush(who[0]);NativeTestPlayers.messages(who[0]);});
+        seq=pull(h,seq,who,b,null,out,FoldingRooms.RECESS).thenExecute(()->{NativeTestPlayers.flush(who[0]);var told=NativeTestPlayers.messages(who[0]);
+            h.assertTrue(told.stream().anyMatch(m->m.contains("the worn marks where its feet stood")),"it is back on its marks, and they are told: "+told);});
+        pull(h,seq,who,b,null,FoldingRooms.RECESS,out).thenSucceed();
+    }
+    /** From this spot on the floor, or where they are, the sideboard on {@code from} comes to {@code to}. */
+    private static GameTestSequence pull(GameTestHelper h,GameTestSequence seq,ServerPlayer[] who,BlockPos b,double[] spot,BlockPos from,BlockPos to){
+        return (spot==null?seq:Afoot.walk(h,seq,"to pull the sideboard from "+from.toShortString(),()->new Afoot(who[0],b).to(spot[0],0,spot[1]))).thenExecute(()->{Hand.on(h,who[0],b.offset(from),"the sideboard on "+from.toShortString());
+            h.assertTrue(is(who[0].serverLevel(),b.offset(to),FoldBlock.Kind.SIDEBOARD),"pulled from "+who[0].position().subtract(Vec3.atLowerCornerOf(b))+", the sideboard comes from "+from.toShortString()+" to "+to.toShortString());});
     }
 }
