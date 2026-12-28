@@ -8,7 +8,8 @@ subtitles.
 
 The bar's five designed skins (0.4.79) each have their own literary_bar_<name>.png file.
 The placeholder helper only supplies a missing file; it never overwrites the shipped character art.
-The cash register is drawn by tools/draw_last_stop_register.py since 0.4.850; only its states are told here.
+The cash register is drawn by tools/draw_last_stop_register.py since 0.4.850, and the stool, the booth's table, the lamp over
+the pool table, the cap and the second of the cabinets' tops by tools/draw_last_stop_fittings.py; only their states are told here.
 
 Run from anywhere:
     python3 tools/generate_last_stop_assets.py
@@ -822,13 +823,13 @@ def models():
     # On top of the cabinets, where they are worked from: what was put down there last. The first shelf is only six over it.
     for i, row in enumerate((
             [color((2, 10, 5), (6, 14, 9), 'chrome'), color((2.5, 13.5, 5.5), (5.5, 14.5, 8.5), 'white'), *glass_(10, 6, 10), *glass_(13, 8, 10)],
-            [color((1.5, 10, 4), (9, 10.5, 10), 'white'), *glass_(3, 6, 10.5), *glass_(6, 8, 10.5),
-             color((11.5, 10, 6), (14.5, 13.5, 9), 'red'), color((11.5, 13.5, 6), (14.5, 14.5, 9), 'brass')],
+            None,
             [color((4, 10, 4), (13, 10.5, 10), 'black'), color((5, 10.5, 5), (6.5, 12, 6.5), 'green'), color((7, 10.5, 7), (8.5, 12, 8.5), 'green'),
              color((9, 10.5, 5.5), (11, 12, 7.5), 'amber'), color((5.5, 10.5, 9), (11.5, 10.7, 9.6), 'chrome')],
             [color((3, 10, 6), (5.5, 14, 8.5), 'chrome'), color((3.5, 14, 6.5), (5, 15.5, 8), 'chrome'), color((9, 10, 5), (12, 11.5, 8), 'wood'), *glass_(14, 9, 10)])):
-        model(f'back_bar_{i}', [box((0, 0, 1), (16, 10, 16), 'd', overrides={'north': ('c', None), 'up': ('t', None)}), *row],
-              {**W, 'c': 'cabinet', 't': 'counter_top'}, 'cabinet')
+        if row:
+            model(f'back_bar_{i}', [box((0, 0, 1), (16, 10, 16), 'd', overrides={'north': ('c', None), 'up': ('t', None)}), *row],
+                  {**W, 'c': 'cabinet', 't': 'counter_top'}, 'cabinet')
     for i in range(4):
         model(f'mirror_{i}', [box((0, 0, 14), (16, 16, 16), 'd', overrides={'north': ('m', None)})], {**W, 'm': f'mirror_{i}' if i else 'mirror'}, f'mirror_{i}' if i else 'mirror')
     # The cues in their stand (0.4.839): a foot, a ring to stand the butts in and one round the shafts, a cell above. Two fence posts had stood for it.
@@ -842,14 +843,8 @@ def models():
                    color((5.5, 10, 7.5), (6.5, 14, 8.5), 'black'), color((7.5, 10, 7.5), (8.5, 14, 8.5), 'red'), color((9.5, 10, 7.5), (10.5, 14, 8.5), 'amber'),
                    color((6.5, 6, 6), (7.5, 8, 7), 'chrome'), color((8.5, 6, 6), (9.5, 8, 7), 'chrome')], {}, 'swatches')
     model('glasses', [color((2, 0, 2), (14, 1, 14), 'black'), *[color((x, 1, z), (x + 2, 4, z + 2), 'clear') for x in (3, 7, 11) for z in (3, 7, 11)]], {}, 'swatches')
-    model('stool', [color((5, 0, 5), (11, 1, 11), 'chrome'), color((7, 1, 7), (9, 8, 9), 'chrome'), color((4.5, 4, 4.5), (11.5, 4.5, 11.5), 'chrome'),
-                    box((4, 8, 4), (12, 10, 12), 'v'), color((3.8, 8.5, 3.8), (12.2, 9, 12.2), 'chrome')], {'v': 'vinyl'}, 'vinyl')
     model('booth', [box((0, 0, 0), (16, 5, 13), 'd'), box((0, 5, 0), (16, 7, 13), 'v'), box((0, 0, 13), (16, 15, 16), 'v'), box((0, 15, 12.5), (16, 16, 16), 'w')],
           {**W, 'v': 'vinyl'}, 'vinyl')
-    model('booth_table', [color((5, 0, 5), (11, 1, 11), 'chrome'), color((7, 1, 7), (9, 11, 9), 'chrome'),
-                          box((0, 11, 0), (16, 12, 16), 'f', overrides={d: ('s', sw('chrome')) for d in ('north', 'south', 'east', 'west', 'down')}),
-                          color((6, 12, 7), (9, 14.5, 9), 'chrome'), color((11, 12, 7), (12, 15, 8), 'red'), color((11.25, 15, 7.25), (11.75, 16, 7.75), 'white')],
-          {'f': 'formica'}, 'formica')
     # The pool table in two halves along x. Stage 0 has the balls racked; stage 1 broken across the felt.
     def pool(side, stage):
         end = (0, 1.5) if side == 'l' else (14.5, 16)
@@ -873,8 +868,6 @@ def models():
     for side in 'lr':
         for stage in (0, 1):
             pool(side, stage)
-    model('pool_lamp', [color((7.5, 12, 7.5), (8.5, 16, 8.5), 'black'), color((3, 8, 3), (13, 12, 13), 'shade'),
-                        color((3.2, 7.95, 3.2), (12.8, 8, 12.8), 'bulb', faces_=('down',), glow=True), color((6, 7, 6), (10, 8, 10), 'bulb', glow=True)], {}, 'swatches')
     model('dartboard', [box((3, 3, 15), (13, 13, 16), 'b', overrides={d: ('s', sw('black')) for d in ('south', 'east', 'west', 'up', 'down')})], {'b': 'dartboard'}, 'dartboard')
     dart = json.loads((MODELS / 'last_stop_dartboard.json').read_text())
     for stage in (1, 2, 3):
@@ -898,8 +891,6 @@ def models():
     cross('stalks', 'stalks')
     cross('stalks_top', 'stalks_top')
     cross('stubble', 'stubble')
-    model('cap', [color((5, 0, 6), (11, 2.5, 12), 'red'), color((5.5, 2.5, 6.5), (10.5, 3, 11.5), 'red'), color((5, 0, 9), (11, 2.4, 12.01), 'mesh'),
-                  color((6, 0, 3), (10, .5, 6), 'red')], {}, 'swatches')
     model('fallen_rail', [box((0, 0, 6), (16, 1.5, 10), 'p', rot={'origin': [8, 0, 8], 'axis': 'y', 'angle': 22.5})], {'p': 'minecraft:block/stripped_spruce_log'}, 'minecraft:block/stripped_spruce_log')
     # The pickups. Body panels are grey and tinted (tintindex 0); everything else is drawn as it is.
     P = {'b': 'pu_body', 'h': 'pu_hood', 'g': 'pu_glass', 'l': 'pu_liner', 'y': 'pu_tyre', 't': 'pu_tread'}

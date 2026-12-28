@@ -3754,6 +3754,22 @@ def part(lo, hi, tex, faces=ALL, rotation=None):
     return element(lo, hi, t, uv={f: uv_for(f, lo, hi) for f in t}, rotation=rotation)
 
 
+def wide(lo, hi, tex, faces=ALL, at=(8, 8), down=0):
+    """0.4.850: a box more than a block across, with a picture of three blocks by three on it, a pixel to a unit: each face shows it about the
+    middle of the thing (`at`, across and along), `down` rows below its top. One block's picture drawn out over three had pixels three times as
+    large as the ground's."""
+    t = {f: tex[f] if isinstance(tex, dict) else tex for f in faces if not isinstance(tex, dict) or f in tex}
+    uv = {}
+    for f in t:
+        a, b = (0, 1) if f in ('north', 'south') else (2, 1) if f in ('east', 'west') else (0, 2)
+        mid = at[0] if a == 0 else at[1]
+        u0, u1 = 24 + lo[a] - mid, 24 + hi[a] - mid
+        v0, v1 = (down, down + hi[1] - lo[1]) if b == 1 else (24 + lo[2] - at[1], 24 + hi[2] - at[1])
+        assert min(u0, v0) >= 0 and max(u1, v1) <= 48, (lo, hi, f)
+        uv[f] = [round(v / 3, 4) for v in (u0, v0, u1, v1)]
+    return element(lo, hi, t, uv=uv)
+
+
 # ---------------------------------------------------------------- materials
 def pasture():
     # Buffalo grass grazed short in July: fine curly blades gone half to straw, the dirt showing between them, a pale seed head or two.
@@ -3865,13 +3881,13 @@ def tub():
 
 def old_hay(top):
     # A round bale fed down to its last layers and trodden flat: hay gone grey-gold, stems every way, darker where it is wet underneath.
-    rnd = random.Random(9718 + top); im = new('#a08c5a' if top else '#8a7648', 9718 + top, 7)
-    for _ in range(40):
-        x, y = rnd.randrange(16), rnd.randrange(16); c = rnd.choice(['#b9a46c', '#7c6a40', '#c4b07a', '#6e5e3a'])
+    rnd = random.Random(9718 + top); im = new('#a08c5a' if top else '#8a7648', 9718 + top, 6, size=(48, 48))
+    for _ in range(320):
+        x, y = rnd.randrange(48), rnd.randrange(48); c = rnd.choice(['#b9a46c', '#8c7a4c', '#c4b07a', '#7c6a40'])
         if rnd.random() < .5:
-            dot(im, x, y, c); dot(im, (x + 1) % 16, y, c)
+            dot(im, x, y, c); dot(im, (x + 1) % 48, y, c)
         else:
-            dot(im, x, y, c); dot(im, x, (y + 1) % 16, c)
+            dot(im, x, y, c); dot(im, x, (y + 1) % 48, c)
     return im
 
 
@@ -4008,26 +4024,30 @@ def skid():
 
 
 def tank_steel():
-    # A tank battery's tanks: welded rings of plate painted a dull tan, a seam every few feet, rust run down from the thief hatch
-    # and the walkway brackets.
-    rnd = random.Random(9732); im = new('#b4a48a', 9732, 5)
-    for x in range(16):
-        dot(im, x, 7, '#9c8c72')
-    for y in range(16):
-        dot(im, 0, y, '#a29276')
-    for _ in range(2):
-        x = rnd.randrange(1, 16)
-        for y in range(rnd.randrange(6, 10), 16):
-            if rnd.random() < .55:
-                dot(im, x, y, rnd.choice(['#a07450', '#9a6e4c', '#ad8260']))
+    # A tank battery's tanks: welded rings of plate painted a dull tan, a seam every few feet and a standing weld in each ring, never one
+    # over the other, rust run down from the thief hatch and the walkway brackets.
+    rnd = random.Random(9732); im = new('#b4a48a', 9732, 4, size=(48, 48))
+    for y in (8, 24, 40):
+        for x in range(48):
+            dot(im, x, y, '#9c8c72'); dot(im, x, y + 1, '#bdad93')
+    for ring, x in enumerate((20, 31, 15, 27)):
+        for y in range(max(0, ring * 16 - 6), min(48, ring * 16 + 8)):
+            dot(im, x, y, '#a29276')
+    for x, y, n in ((12, 9, 13), (13, 10, 7), (35, 25, 14), (36, 25, 8), (24, 9, 6), (18, 41, 7), (29, 41, 4)):
+        for k in range(n):
+            if k < 2 or rnd.random() < .8:
+                dot(im, x, y + k, ['#96694a', '#a07450', '#ad8a68'][min(2, k * 3 // n)])
     return im
 
 
 def tank_top():
-    rnd = random.Random(9733); im = new('#a39478', 9733, 5)
-    for i in range(16):
-        dot(im, i, i, '#8e8066'); dot(im, 15 - i, i, '#8e8066')
-    speckle(im, rnd, 8, ['#7a4c2f', '#b9aa8e'])
+    # Its roof: plates welded together from the hatch out to the corners, a little rust on them.
+    rnd = random.Random(9733); im = new('#a39478', 9733, 4, size=(48, 48))
+    for i in range(48):
+        dot(im, i, i, '#8e8066'); dot(im, 47 - i, i, '#8e8066')
+    for x, y in ((14, 21), (15, 22), (31, 12), (32, 12), (33, 30), (20, 37), (20, 38), (38, 26)):
+        dot(im, x, y, '#8d6246')
+    speckle(im, rnd, 14, ['#b3a489', '#96876c'])
     return im
 
 
@@ -4111,8 +4131,8 @@ def pasture_model(stage):
         e = [part([3, 0, 3], [13, 5, 13], 'u'), part([4.5, 4, 4.5], [11.5, 8, 11.5], 's')]
         return model(e, t, 'salt')
     # A hay ring: steel bars round what is left of a round bale, trodden flat.
-    e = [part([-12, 0, -12], [28, 3, 28], {'up': 'k', 'north': 'h', 'south': 'h', 'east': 'h', 'west': 'h'}),
-         part([-6, 3, -4], [20, 6, 22], {'up': 'k', 'north': 'h', 'south': 'h', 'east': 'h', 'west': 'h'}), part([0, 6, 2], [14, 8, 15], {'up': 'k', 'north': 'h', 'south': 'h', 'east': 'h', 'west': 'h'})]
+    hay = {'up': 'k', 'north': 'h', 'south': 'h', 'east': 'h', 'west': 'h'}
+    e = [wide([-12, 0, -12], [28, 3, 28], hay), wide([-6, 3, -4], [20, 6, 22], hay, down=8), wide([0, 6, 2], [14, 8, 15], hay, down=20)]
     r = 21
     for k in range(8):
         ang = k * 45
@@ -4386,16 +4406,16 @@ def battery_model(stage):
         # A tank three blocks across, stood on the ground (0) or its upper half with the roof and the walkway rail (1), rounded from
         # boxes of plate.
         lo, hi = (0, 32) if stage == 0 else (-16, 24)
-        e = [part([8 - hx, lo, 8 - hz], [8 + hx, hi, 8 + hz], 's', faces=SIDES) for hx, hz in ((22, 8), (8, 22), (19, 15), (15, 19))]
+        e = [wide([8 - hx, lo, 8 - hz], [8 + hx, hi, 8 + hz], 's', faces=SIDES, down=8 if stage == 0 else 0) for hx, hz in ((22, 8), (8, 22), (19, 15), (15, 19))]
         e.append(part([-15, lo, 6], [-13.6, hi, 10], 'l', faces=('west', 'east')))
         if stage == 1:
-            e += [part([-11, 24, -11], [27, 26, 27], 'r', faces=('up', 'down') + SIDES), part([-6, 26, -6], [22, 28, 22], 'r', faces=('up',) + SIDES),
-                  part([2, 28, 2], [14, 29, 14], 'r', faces=('up',) + SIDES), part([6, 29, 6], [10, 31, 10], 'g')]
+            e += [wide([-11, 24, -11], [27, 26, 27], 'r', faces=('up', 'down') + SIDES), wide([-6, 26, -6], [22, 28, 22], 'r', faces=('up',) + SIDES),
+                  wide([2, 28, 2], [14, 29, 14], 'r', faces=('up',) + SIDES), part([6, 29, 6], [10, 31, 10], 'g')]
             e += [part([-15, 26, -2], [-14, 31, 18], 'g', faces=SIDES + ('up',)), part([-15, 24, 6], [-13.6, 30, 10], 'l', faces=('west', 'east'))]
         return model(e, t, 'tank_steel')
     if stage == 2:
         # The separator: a vessel lying on two saddles, its gauge and the pipes off its ends.
-        e = [part([-12, 4, 2], [28, 16, 14], 's'), part([-14, 6, 4], [-12, 14, 12], 'r'), part([28, 6, 4], [30, 14, 12], 'r'),
+        e = [wide([-12, 4, 2], [28, 16, 14], 's', down=26), wide([-14, 6, 4], [-12, 14, 12], 'r', at=(-13, 8), down=20), wide([28, 6, 4], [30, 14, 12], 'r', at=(29, 8), down=20),
              part([-6, 0, 3], [-2, 5, 13], 'k'), part([18, 0, 3], [22, 5, 13], 'k'), part([7, 16, 7], [9, 20, 9], 'g'),
              part([30, 9, 7], [32, 11, 9], 'g')]
         return model(e, t, 'tank_steel')

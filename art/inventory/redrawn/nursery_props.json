@@ -2,6 +2,24 @@
  "authorization": "Owner, 23 December 2026: \"when you come across textures like this, where the quality is out of whack with the rest of the mod/minecraft, please revise them.\"",
  "repainted": [
   {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/nursery_dollhouse.png",
+   "review_04100_sha256": "f93a022d987a71a1c3ad78a4bc81909b687a9e0572031c67b4ab970314ef2813",
+   "sha256": "7f9cd27740bf7edd8de2550c54dda0355056b0df8e839303d94b4186aeafec79",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/nursery_dollhouse_inside.png",
+   "review_04100_sha256": "e77321eb9ee035a2d47262a650d40bcf2632819ae466ad8ecb54785859412f50",
+   "sha256": "9303b7ef5e3f349450abc7cf09b63741ea0c74e20e0b53736580b205fd701675",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
    "path": "src/main/resources/assets/the_oldest_house/textures/block/nursery_faces.png",
    "review_04100_sha256": "4e127c2a2396ad8105b9b9028a7f9d6fd80e25d844a67a69fc83d205bb9ef0a6",
    "sha256": "ff35ccf219bc728556622449eda780d074e07f0c617062dbfdc591d71ddef3ab",
@@ -17,6 +35,15 @@
    "size": [
     16,
     16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/nursery_train.png",
+   "review_04100_sha256": "f929246da08b69aabe391d95e1c4bad93ee3904ca263cb3d3cbc3940e1e04fe0",
+   "sha256": "c678ffb3b90f9e0d614c05d30a24517e9fa6b140804d822e0f641099b28b682b",
+   "size": [
+    32,
+    32
    ]
   }
  ]

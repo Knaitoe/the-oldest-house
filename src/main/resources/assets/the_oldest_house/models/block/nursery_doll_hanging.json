@@ -5,9 +5,6 @@
   "textures": {
     "s": "the_oldest_house:block/nursery_swatches",
     "w": "the_oldest_house:block/nursery_white_wood",
-    "b": "the_oldest_house:block/nursery_blue_wood",
-    "r": "the_oldest_house:block/nursery_red_wood",
-    "y": "the_oldest_house:block/nursery_yellow_wood",
     "p": "the_oldest_house:block/nursery_paper_dolls",
     "particle": "the_oldest_house:block/nursery_white_wood"
   },

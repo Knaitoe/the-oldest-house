@@ -2,13 +2,15 @@
 """0.4.850: a block is drawn sixteen pixels to its side, and so is what stands on it.
 
 A small model with a whole picture on a small side shows that picture three or four times as fine as the wall behind it, and looks as if it had
-come out of another game. This asks every side of every block model that is at least two pixels wide and two high, whether the picture on it is
-ours or the game's.
-Half as many again pass, twenty-four pixels to a block: a side twelve wide with a picture of sixteen on it is not seen to be finer.
+come out of another game. One whose picture is drawn out over a side larger than it has pixels for looks as strange: a pixel of the bar
+stool's foot was as large as four of the floor's. This asks every side of every block model that is at least two pixels wide and two high, whether the
+picture on it is ours or the game's.
+Half as many again pass, twenty-four pixels to a block: a side twelve wide with a picture of sixteen on it is not seen to be finer. The other way
+a side of four by four or more needs eleven to a block, along its height or its width.
 
-Three kinds of thing may be finer. A patch of one tone has nothing in it that could be. A thing one reads has to be read. And a few are stretched
-where they are shown, or need their pixels for what is done with them. The last two are named below with their reason; a new name there is a
-decision, not a way to make this pass, and a name that nothing needs anymore has to go.
+Three kinds of thing may be finer, or coarser. A patch of one tone has nothing in it that could be. A thing one reads has to be read. And a few are
+stretched where they are shown, or need their pixels for what is done with them. The last two are named below with their reason; a new name there is
+a decision, not a way to make this pass, and a name that nothing needs anymore has to go.
 """
 import json
 import re
@@ -20,7 +22,9 @@ from PIL import Image
 
 ASSETS = Path(__file__).resolve().parent.parent / 'src/main/resources/assets/the_oldest_house'
 MOST = 24
+LEAST = 11
 LEAST_SIDE = 2
+BROAD_SIDE = 4
 ONE_TONE = 14
 READ = {
     r'block/institute_.*': 'the institute\'s notices and the numbers of its rooms',
@@ -38,6 +42,7 @@ READ = {
 OTHER = {
     r'block/bar/dartboard_face': 'one throws at its rings and its numbers (docs/DARTS_0_4_415.md)',
     r'block/night_collection/truck_\w+': 'a display stretches each of the truck\'s parts to its size',
+    r'block/(cottage/chessboard|review_chess)': 'a square of the board is one pixel',
     r'minecraft:block/black_concrete': 'black all over; the game\'s own pictures are not at hand here to ask',
 }
 MEANT = {**READ, **OTHER}
@@ -102,7 +107,7 @@ def one_tone(name, box):
 
 
 def main():
-    fine, sides, models, needed = {}, 0, 0, set()
+    fine, coarse, sides, models, needed = {}, {}, 0, 0, set()
     for path in sorted((ASSETS / 'models/block').rglob('*.json')):
         name = str(path.relative_to(ASSETS / 'models').with_suffix(''))
         pictures, elements = resolved(name)
@@ -130,7 +135,8 @@ def main():
             sides += 1
             wide, high = (16, 16) if theirs else im.size
             across, down = abs(u1 - u0) * wide / w, abs(v1 - v0) * high / h
-            if max(across, down) <= MOST + .01:
+            most = max(across, down)
+            if most <= MOST + .01 and (most >= LEAST - .01 or min(w, h) < BROAD_SIDE):
                 continue
             meant = [p for p in MEANT if re.fullmatch(p, picture)]
             needed.update(meant)
@@ -138,15 +144,15 @@ def main():
                 continue
             box = (min(u0, u1) * wide / 16, min(v0, v1) * high / 16, max(u0, u1) * wide / 16, max(v0, v1) * high / 16)
             if theirs or not one_tone(picture, box):
-                fine.setdefault(picture, []).append((max(across, down), name, side, w, h))
-    for picture, where in sorted(fine.items(), key=lambda kv: -max(kv[1])[0]):
-        most, name, side, w, h = max(where)
+                (fine if most > MOST else coarse).setdefault(picture, []).append((most, name, side, w, h))
+    for picture, where in sorted(fine.items(), key=lambda kv: -max(kv[1])[0]) + sorted(coarse.items(), key=lambda kv: min(kv[1])[0]):
+        most, name, side, w, h = (max if picture in fine else min)(where)
         print(f'{picture}: {most:.0f} pixels to a block on {name}, {side} ({w:g} by {h:g})' + (f' and {len(where) - 1} other sides' if len(where) > 1 else ''))
-    if fine:
-        sys.exit(f'{len(fine)} pictures are shown finer than the blocks around them. Draw them at sixteen pixels to a block (tools/redrawn.py)')
+    if fine or coarse:
+        sys.exit(f'{len(fine)} pictures are shown finer than the blocks around them and {len(coarse)} coarser. Draw them at sixteen pixels to a block (tools/redrawn.py)')
     if len(needed) < len(MEANT):
-        sys.exit('these may be finer and no longer are, so take them off the list: ' + ', '.join(p for p in MEANT if p not in needed))
-    print(f'{sides} sides of {models} block models show their pictures no finer than the blocks around them')
+        sys.exit('these may be finer or coarser and no longer are, so take them off the list: ' + ', '.join(p for p in MEANT if p not in needed))
+    print(f'{sides} sides of {models} block models show their pictures as fine as the blocks around them')
 
 
 if __name__ == '__main__':

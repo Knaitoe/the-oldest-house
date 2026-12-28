@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""The child's room (0.4.74): vanilla-style 16x16 textures, block models and states for every piece of furniture and every
-toy, the nursery wallpaper, and twelve original synthesized sounds with subtitles.
+"""The child's room (0.4.74): vanilla-style 16x16 textures and block models for every piece of furniture, the states of
+these and of every toy, the nursery wallpaper, and twelve original synthesized sounds with subtitles.
 
 Textures follow Minecraft's own look: a small palette per material, one-pixel bevels and plank seams, scattered single-pixel
 noise, nothing smooth. Nothing is sampled. Run from anywhere; it rewrites only its own files and keys.
 
-The doll, the rocking horse, the open jack-in-the-box, the bear, the hanging blocks and paper dolls and the mobile, with the pictures
-only they show, are drawn by tools/draw_nursery_props.py since 0.4.850; only their states are told here.
+The toys, with the pictures only they show, are drawn by tools/draw_nursery_props.py since 0.4.850; only their states are told here.
 """
 import json
 import flicker
@@ -228,36 +227,6 @@ def drawing(below):
     return img
 
 
-def dollhouse(inside):
-    img = canvas()
-    if not inside:
-        for y in range(16):
-            for x in range(16):
-                px(img, x, y, (230, 168, 180) if (x + y) % 4 else (220, 156, 168))
-        for wx, wy in ((2, 3), (10, 3), (2, 9)):
-            for x in range(4):
-                for y in range(4):
-                    edge = x in (0, 3) or y in (0, 3)
-                    px(img, wx + x, wy + y, (240, 236, 228) if edge else (90, 140, 196))
-        for x in range(10, 14):  # the little front door, the one a real house would have
-            for y in range(9, 16):
-                px(img, x, y, (140, 86, 50) if x in (10, 13) or y == 9 else (170, 110, 64))
-    else:
-        for y in range(16):
-            for x in range(16):
-                wall = (236, 220, 190) if y < 8 else (200, 220, 236)
-                px(img, x, y, wall)
-        for x in range(16):
-            px(img, x, 7, (150, 100, 60)); px(img, x, 15, (150, 100, 60))
-        for x in range(3, 8):  # the little bed upstairs, pushed aside
-            px(img, x, 5, (196, 70, 64)); px(img, x, 6, (236, 226, 200))
-        px(img, 9, 6, (20, 18, 20)); px(img, 10, 6, (20, 18, 20))  # the gap in its floor
-        for x in range(9, 14):
-            for y in range(11, 15):
-                px(img, x, y, (110, 160, 90))
-    return img
-
-
 def cardboard():
     rng = random.Random(478)
     img = canvas()
@@ -307,23 +276,6 @@ def exercise_book():
     return img
 
 
-def train_side():
-    img = canvas()
-    red, black, gold = (196, 52, 48), (36, 34, 38), (222, 178, 64)
-    for y in range(16):
-        for x in range(16):
-            px(img, x, y, red if y < 12 else black)
-    for x in range(16):
-        px(img, x, 3, gold); px(img, x, 11, gold)
-    for x in range(9, 14):
-        for y in range(5, 9):
-            px(img, x, y, (150, 196, 230))
-    for cx in (3, 12):
-        for dx in range(-2, 2):
-            px(img, cx + dx, 13, (120, 120, 124)); px(img, cx + dx, 14, (90, 90, 96))
-    return img
-
-
 def wardrobe(open_):
     img = planks((96, 140, 196), 479)
     for y in range(16):
@@ -348,14 +300,11 @@ TEXTURES = {
     'nursery_track': track,
     'nursery_drawing': lambda: drawing(False),
     'nursery_drawing_below': lambda: drawing(True),
-    'nursery_dollhouse': lambda: dollhouse(False),
-    'nursery_dollhouse_inside': lambda: dollhouse(True),
     'nursery_cardboard': cardboard,
     'nursery_lamp': lambda: lamp(True),
     'nursery_lamp_off': lambda: lamp(False),
     'nursery_card': card,
     'nursery_exercise_book': exercise_book,
-    'nursery_train': train_side,
     'nursery_wardrobe': lambda: wardrobe(False),
 }
 
@@ -391,31 +340,19 @@ def color(frm, to, name, rot=None):
 
 
 def model(name, elements, textures, particle=None):
-    if name.startswith('music_box_'):
-        elements = json.loads(flicker.dumps(elements))
-        for e in elements:
-            for key in ('from', 'to'):
-                e[key][2] += 2
     tex = {'s': 'the_oldest_house:block/nursery_swatches', **{k: f'the_oldest_house:block/{v}' for k, v in textures.items()}}
     tex['particle'] = 'the_oldest_house:block/' + (particle or textures.get('w', 'nursery_white_wood'))
     data = {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout', 'ambientocclusion': False, 'textures': tex, 'elements': elements}
     (MODELS / f'nursery_{name}.json').write_text(flicker.dumps(data, indent=1) + '\n')
 
 
-def rotated(elements, axis, angle, origin=(8, 0, 8)):
-    for e in elements:
-        e['rotation'] = {'origin': list(origin), 'axis': axis, 'angle': angle}
-    return elements
-
-
 def string(x, z, low, high=14):
     return color((x - .15, low, z - .15), (x + .15, high, z + .15), 'white')
 
 
-# What tools/draw_nursery_props.py shares with the models here: the painted woods, a hook in the ceiling, the jack's box.
+# What tools/draw_nursery_props.py, which draws the toys, shares with the models here: the painted woods and a hook in the ceiling.
 WOODS = {'w': 'nursery_white_wood', 'b': 'nursery_blue_wood', 'r': 'nursery_red_wood', 'y': 'nursery_yellow_wood'}
 HOOK = [color((7.75, 14, 7.75), (8.25, 16, 8.25), 'black')]
-JACK = [color((4, 0, 4), (12, 8, 12), 'blue'), color((12, 4, 7.5), (14, 5, 8.5), 'silver'), color((13, 4, 6.5), (14, 6, 7.5), 'red')]
 
 
 def models():
@@ -445,38 +382,18 @@ def models():
     model('wardrobe_low_1', [box((1, 0, 4), (15, 16, 16), 'b', overrides={'north': ('s', sw('black'))}), *clothes, *doors(16)], {**W})
     model('wardrobe_high_1', [box((1, 0, 4), (15, 14, 16), 'b', overrides={'north': ('s', sw('black'))}), box((.5, 13, 3.5), (15.5, 14, 16.5), 'w'),
                               color((2, 12, 5), (14, 12.5, 6), 'silver'), *doors(14)], {**W})
-    roof = [color((1, 10, 4), (15, 12, 16), 'darkfur'), color((3, 12, 4), (13, 14, 16), 'darkfur'), color((5, 14, 4), (11, 15, 16), 'darkfur')]
-    model('dollhouse_0', [box((1, 0, 4), (15, 10, 16), 'p', overrides={'north': ('h', None)}), *roof], {**W, 'h': 'nursery_dollhouse', 'p': 'nursery_dollhouse'}, 'nursery_dollhouse')
-    model('dollhouse_1', [box((1, 0, 5), (15, 10, 16), 'p', overrides={'north': ('i', None)}), *roof, box((1, 0, 0), (2, 10, 5), 'h')],
-          {**W, 'h': 'nursery_dollhouse', 'p': 'nursery_dollhouse', 'i': 'nursery_dollhouse_inside'}, 'nursery_dollhouse')
-    model('night_light_0', [color((6, 0, 6), (10, 1, 10), 'white'), box((5, 1, 5), (11, 6, 11), 'l'), color((4.5, 6, 4.5), (11.5, 7, 11.5), 'pink')], {**W, 'l': 'nursery_lamp'}, 'nursery_lamp')
-    model('night_light_1', [color((6, 0, 6), (10, 1, 10), 'white'), box((5, 1, 5), (11, 6, 11), 'l'), color((4.5, 6, 4.5), (11.5, 7, 11.5), 'pink')], {**W, 'l': 'nursery_lamp_off'}, 'nursery_lamp_off')
     model('ceiling_lamp', [box((4, 7, 4), (12, 12, 12), 'l'), color((7.5, 12, 7.5), (8.5, 16, 8.5), 'black')], {**W, 'l': 'nursery_lamp'}, 'nursery_lamp')
     model('rug', [box((0, 0, 0), (16, 1, 16), 'g', overrides={d: ('s', sw('grey')) for d in ('north', 'south', 'east', 'west')})], {**W, 'g': 'nursery_rug'}, 'nursery_rug')
     model('track', [box((0, 0, 0), (16, .5, 16), 't', faces_=('up', 'down'))], {**W, 't': 'nursery_track'}, 'nursery_track')
-    model('drawings_0', [box((1, 2, 15), (15, 14, 16), 'p', overrides={d: ('s', sw('cream')) for d in ('east', 'west', 'up', 'down', 'south')}), color((7.5, 12.5, 14.8), (8.5, 13.5, 15), 'red')],
-          {**W, 'p': 'nursery_drawing'}, 'nursery_drawing')
-    model('drawings_1', [box((1, 2, 15), (15, 14, 16), 'p', overrides={d: ('s', sw('cream')) for d in ('east', 'west', 'up', 'down', 'south')}), color((7.5, 12.5, 14.8), (8.5, 13.5, 15), 'blue')],
-          {**W, 'p': 'nursery_drawing_below'}, 'nursery_drawing_below')
     model('card', [box((5, 0, 7), (11, 3, 9), 'c'), box((5, 3, 7.5), (11, 3.5, 8.5), 'c')], {**W, 'c': 'nursery_card'}, 'nursery_card')
     model('account', [box((3, 0, 4), (13, 1.5, 12), 'e', overrides={d: ('s', sw('white')) for d in ('north', 'south', 'east')})], {**W, 'e': 'nursery_exercise_book'}, 'nursery_exercise_book')
     model('boxes', [box((1, 0, 1), (15, 15.5, 15), 'c'), box((1, 15.5, 1), (15, 16, 15), 'c')], {**W, 'c': 'nursery_cardboard'}, 'nursery_cardboard')
     bars = [box((x, 2, z), (x + 1, 10, z + 1), 'w') for x in range(3, 14, 2) for z in (2.5, 12.5)]
     model('crib', [*[box((x, 0, z), (x + 2, 12, z + 2), 'w') for x in (0, 14) for z in (2, 12)], box((0, 10, 2), (16, 12, 4), 'w'), box((0, 10, 12), (16, 12, 14), 'w'),
                    *bars, box((2, 2, 4), (14, 4, 12), 'm'), box((0, 2, 4), (2, 12, 12), 'w'), box((14, 2, 4), (16, 12, 12), 'w')], {**W, 'm': 'nursery_mattress'})
-    model('train', [color((4, 1, 1), (12, 3, 15), 'black'), *[color((x, 0, z), (x + 1, 3, z + 3), 'grey') for x in (3, 12) for z in (3, 10)],
-                    box((5, 3, 1), (11, 8, 9), 't', overrides={'north': ('s', sw('black'))}), box((4, 3, 9), (12, 10, 15), 't'),
-                    color((7, 8, 2), (9, 11, 4), 'black'), color((3.5, 10, 8.5), (12.5, 11, 15.5), 'gold')], {**W, 't': 'nursery_train'}, 'nursery_train')
-    top = lambda: [color((7, 0, 7), (9, 2, 9), 'silver'), color((5, 2, 5), (11, 4, 11), 'red'), color((5.5, 4, 5.5), (10.5, 6, 10.5), 'yellow'), color((7.5, 6, 7.5), (8.5, 8, 8.5), 'black')]
-    model('top_0', top(), W)
-    model('top_1', rotated(top(), 'z', 45, (8, 3, 8)), W)
-    model('jack_box_0', JACK + [color((3.5, 8, 3.5), (12.5, 9, 12.5), 'red')], W)
-    model('music_box_0', [color((4, 0, 5), (12, 4, 11), 'pink'), color((3.5, 4, 4.5), (12.5, 5, 11.5), 'gold')], W)
-    model('music_box_1', [color((4, 0, 5), (12, 4, 11), 'pink'), color((3.5, 4, 10.5), (12.5, 10, 11.5), 'gold'), color((5, 3.9, 6), (11, 4, 10), 'black'), color((7.5, 4, 7.5), (8.5, 7, 8.5), 'pink')], W)
     model('blocks_0', [color((3, 0, 3), (6, 3, 6), 'red'), color((9, 0, 4), (12, 3, 7), 'blue'), color((5, 0, 9), (8, 3, 12), 'yellow'), color((10, 0, 10), (13, 3, 13), 'green')], W)
     model('blocks_1', [color((5, 0, 5), (9, 4, 9), 'red'), color((5, 4, 5), (9, 8, 9), 'blue'), color((10, 0, 10), (13, 3, 13), 'yellow')], W)
     model('blocks_2', [color((6, 0, 6), (10, 4, 10), 'red'), color((6, 4, 6), (10, 8, 10), 'blue'), color((6, 8, 6), (10, 12, 10), 'yellow')], W)
-    model('ball', [color((5, 0, 5), (11, 6, 11), 'red'), color((4.9, 2.5, 4.9), (11.1, 3.5, 11.1), 'white')], W)
     # What the room makes of the toys it takes (0.4.120): a mobile above the bed for each, hung from the ceiling on strings,
     # the right way up. The bears for the teddy and the planets for the ball; the doll's garland of paper dolls and the
     # alphabet blocks are drawn by tools/draw_nursery_props.py.

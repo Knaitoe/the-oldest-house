@@ -550,20 +550,22 @@ def stalk():
 
 
 def cap():
-    # The mushroom's cap from above and at its edge: a broad brown dome gone flat, paler blotches on it, a darker rim.
-    im = new(base='#9a6a42', seed=6881, spread=4)
-    for x, y in ((3, 3), (10, 2), (6, 8), (12, 10), (2, 12), (8, 13)):
-        fill(im, x, y, x + 2, y + 2, '#b8885a'); dot(im, x, y, '#c89c6c')
-    frame(im, 0, 0, 16, 16, '#7a5232')
+    # The mushroom's cap from above and at its edge: a broad brown dome gone flat, paler blotches on it, a darker rim. 0.4.850: as many pixels
+    # across as the cap has units, twenty-eight about the middle of the picture; sixteen had been drawn out over it.
+    im = new(base='#9a6a42', seed=6881, spread=4, h=32, w=32)
+    for x, y, w, h in ((6, 6, 3, 3), (19, 4, 4, 3), (12, 13, 3, 4), (23, 12, 3, 2), (5, 18, 2, 3), (20, 21, 4, 4), (12, 24, 3, 2), (25, 26, 2, 2), (15, 8, 2, 1)):
+        fill(im, x, y, x + w, y + h, '#b8885a'); fill(im, x, y, x + w - 1, y + 1, '#c89c6c'); dot(im, x, y + h - 1, '#ab7b4e')
+    frame(im, 2, 2, 30, 30, '#7a5232'); frame(im, 3, 3, 29, 29, '#8a5e3a')
     return im
 
 
 def gills():
     # Under the cap: the gills, fine lines running out from the stalk to the rim.
-    im = new(base='#d8c8a8', seed=6891, spread=2)
-    for i in range(16):
-        dot(im, i, i, '#b8a684'); dot(im, 15 - i, i, '#b8a684')
-        dot(im, 7, i, '#b8a684'); dot(im, i, 7, '#b8a684')
+    im = new(base='#d8c8a8', seed=6891, spread=2, h=32, w=32)
+    for k in range(2, 31, 4):
+        for x, y in ((k, 2), (k, 29), (2, k), (29, k)):
+            for i in range(29):
+                dot(im, round(x + (15.5 - x) * i / 28), round(y + (15.5 - y) * i / 28), '#bfae8c')
     return im
 
 
@@ -1073,7 +1075,7 @@ def fitting_models():
     m['stalk_0'] = model([element([5, 0, 5], [11, 16, 11], {'all': 's'})], {'s': 'stalk'}, 'stalk')
     m['cap_0'] = model([element([5, 0, 5], [11, 10, 11], {'all': 's'}),
                         element([-6, 10, -6], [22, 15, 22], {'up': 'c', 'north': 'c', 'south': 'c', 'east': 'c', 'west': 'c', 'down': 'g'},
-                                uv={f: [0, 0, 16, 16] for f in ('up', 'down')} | {f: [0, 0, 16, 3] for f in ('north', 'south', 'east', 'west')})],
+                                uv={f: [1, 1, 15, 15] for f in ('up', 'down')} | {f: [1, 1, 15, 3.5] for f in ('north', 'south', 'east', 'west')})],
                        {'s': 'stalk', 'c': 'cap', 'g': 'gills'}, 'cap')
     # 0.4.646: the court's pack. Standing, the card across the middle of its block, its face to the north (the block's facing turns it),
     # its back to the south, half a pixel thick: a lower piece sixteen high and an upper eight. Fallen, the same two pieces lying flat,
