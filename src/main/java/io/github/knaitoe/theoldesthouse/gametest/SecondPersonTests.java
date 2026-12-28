@@ -651,4 +651,41 @@ public final class SecondPersonTests {
             .thenSucceed();
     }
     @AfterBatch(batch="second_leaves") public static void leavesDone(ServerLevel l){close();}
+
+    /** Iris's tin opened on the counter, the sleeve out of it and over the arm of the armchair: all by the reader's own hand. The reader is left behind the chair. */
+    private static void sleeveOnTheArm(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer p){
+        var b=f.base(P);var l=f.level(P);f.source(p,P);p.closeContainer();p.getInventory().clearContent();
+        var own=own(f,p);own.putInt("Season",SecondPerson.WINTER);own.putInt("Step",SecondPerson.WINTER_DONE);own.putInt("T",0);own.putInt("Sub",0);own.putInt("SubT",0);save(f,p,own);SecondPersonSite.tin(l,b,0);
+        at(f,p,-2.5,UP,-21.5);Hand.on(h,p,b.offset(SecondPersonSite.TIN_AT),"Iris's tin opened");Hand.on(h,p,b.offset(SecondPersonSite.TIN_AT),"the sleeve taken out");
+        h.assertTrue(SecondPerson.held(p).equals("sleeve")&&SecondPersonSite.tin(l,b)==2,"the sleeve is out of the tin and in their hand: "+SecondPerson.held(p));
+        at(f,p,-2.5,UP,-16.5);Hand.on(h,p,b.offset(SecondPersonSite.ARMCHAIR),"laid over the arm of the armchair");
+        h.assertTrue(SecondPersonSite.sleeve(l,b)==0&&SecondPerson.held(p).isEmpty()&&own(f,p).getBoolean("SleeveOut"),"the sleeve lies on the arm");
+    }
+    /**
+     * 0.4.851: until they find it, the sleeve can be taken back off the arm (docs/SECOND_PERSON_0_4_369.md). The story had waited for a hand on the armchair under it, where an empty hand
+     * sits its owner down before the story hears of it; and a hand on the sleeve itself did nothing.
+     */
+    @GameTest(template="empty",timeoutTicks=2400,batch="second_sleeve")
+    public static void irissSleeveIsTakenBackOffTheArmByAnEmptyHand(GameTestHelper h){
+        var f=fixture(h);var p=f.player("flat_sleeve",P);var b=f.base(P);var l=f.level(P);
+        resident(h,f,p).thenExecute(()->{sleeveOnTheArm(h,f,p);
+            Hand.on(h,p,b.offset(SecondPersonSite.ARM),"a hand on the sleeve");
+            h.assertTrue(SecondPersonSite.sleeve(l,b)==-1&&SecondPerson.held(p).equals("sleeve")&&!own(f,p).getBoolean("SleeveOut")&&!p.isPassenger(),"the sleeve is theirs again: on the arm "+SecondPersonSite.sleeve(l,b)+", in the hand \""+SecondPerson.held(p)+"\", sitting "+p.isPassenger());
+            at(f,p,-2.5,UP,-21.5);Hand.on(h,p,b.offset(SecondPersonSite.TIN_AT),"put back in her tin");h.assertTrue(SecondPersonSite.tin(l,b)==1&&SecondPerson.held(p).isEmpty(),"and back in her tin: "+SecondPersonSite.tin(l,b));
+            at(f,p,-2.5,UP,-16.5);Hand.on(h,p,b.offset(SecondPersonSite.ARMCHAIR),"a hand on the armchair");h.assertTrue(p.isPassenger(),"the armchair still takes whoever puts an empty hand to it");p.stopRiding();})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="second_sleeve") public static void sleeveDone(ServerLevel l){close();}
+    /** 0.4.851: a thing of theirs is set down on the furniture and the floor, not on another thing that lies there: the ticket had stood a block over the sleeve, on nothing. */
+    @GameTest(template="empty",timeoutTicks=2400,batch="second_stack")
+    public static void nothingOfTheirsIsSetDownOnTheAirOverAnother(GameTestHelper h){
+        var f=fixture(h);var p=f.player("flat_stack",P);var b=f.base(P);var l=f.level(P);
+        resident(h,f,p).thenExecute(()->{sleeveOnTheArm(h,f,p);
+            SecondPersonSite.thing(l,b,SecondPersonSite.TICKET_HOME,"ticket",0);var own=own(f,p);thing(own,"ticket","home",null);save(f,p,own);
+            at(f,p,1.5,UP,-20.5);Hand.on(h,p,b.offset(SecondPersonSite.TICKET_HOME),"the ticket taken up");h.assertTrue(SecondPerson.held(p).equals("ticket"),"the ticket is in their hand: "+SecondPerson.held(p));
+            at(f,p,-2.5,UP,-16.5);Hand.on(h,p,b.offset(SecondPersonSite.ARM),"the ticket put to the sleeve");
+            h.assertTrue(l.getBlockState(b.offset(SecondPersonSite.ARM.above())).isAir()&&SecondPerson.held(p).equals("ticket"),"nothing stands on the air over the sleeve: "+l.getBlockState(b.offset(SecondPersonSite.ARM.above())));})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="second_stack") public static void stackDone(ServerLevel l){close();}
 }

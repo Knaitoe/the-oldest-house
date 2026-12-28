@@ -47,6 +47,9 @@ The plan is the vent rooms' own, so the air goes the same ways for the same reas
 - **The chair in the second doorway holds it.** The reader drags the chair a block at a time into the cell before the door. Every
   cell it leaves is scored where it was dragged, so a scrape runs across the dust from where it stood to the doorway. A second
   reader standing in a doorway holds it too.
+- **The chair shuts no doorway.** It does not go through one. Whoever stands in a doorway, or beyond it, with the chair before them
+  shoves it a block off instead of drawing it nearer. (Since 0.4.851. Drawn to the first door by somebody going back, it had shut the
+  rooms to everybody who came in after them; docs/FAR_DOORS_0_4_851.md.)
 - **The plaster gives.** Pressed while the air is at it: "The plaster gives under your hand: a panel, and it swings in on the air you
   let through." The far door opens, and the room is solved for good.
 
@@ -82,6 +85,9 @@ footprints across the dust. Nothing tidies any of them away.
   - dragged twelve blocks into the second doorway, each cell it left scored;
   - it holds the door, and the air reaches the plaster.
 - **The finish:** pressed, the panel opens and the far door with it, and the wedge, chair and scrape are still there.
+
+`aChairDrawnToTheFirstDoorIsShovedOffByWhoeverComesInAfter` and `whoeverIsBeyondTheSecondDoorShovesTheChairOffAndComesBack` (0.4.851):
+the chair is drawn into either doorway by hand, and whoever is on the other side shoves it off and walks on.
 
 The vent rooms, the sprung rooms, the slot fit for every place, the dealer and scent cases, and the puzzle pacing case pass
 locally. This is pending CI.

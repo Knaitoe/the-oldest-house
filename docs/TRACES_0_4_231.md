@@ -23,6 +23,8 @@ keeps prints the same way in the stone; docs/STONE_TRACES_0_4_234.md.)
 - **A chair stays where it was dragged.** Right-click the loose chair and it is pulled a block toward the reader, scraping; the dust
   it stood in is scored where it was dragged (stage 4). Crouching, a right-click turns it. It goes only onto bare floor or dust with
   headroom, never into anyone, and stays wherever it is left. A chair left drawn up to the table, facing it, is remembered.
+  (0.4.851: it goes through no doorway, and whoever pulls at it out of one shoves it off a block instead;
+  docs/FAR_DOORS_0_4_851.md.)
 
 ## The wedge
 

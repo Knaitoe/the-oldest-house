@@ -16,9 +16,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -58,6 +60,12 @@ public final class SphinxShelf {
     public static final int BREATH=180,LIFT=40,REACH=6,PEEK=140,ONWARD_X=11,DOOR_Z=-23;
     public static final double SWEEP_Z=-3.5;
     public static final BlockPos GRILLE_AT=new BlockPos(-1,1,-2);
+    /**
+     * Where the lanterns hang. 0.4.851: over the ledge, far enough in that nobody on the sill has it before their face; and over the corridor, which is no higher than a door, where its roof is cut up a block for it, most
+     * of that on the near side, so that whoever comes around the corner sees it. In the corridor itself it had let nobody by.
+     */
+    private static final BlockPos LEDGE_LAMP=new BlockPos(0,OVERHANG-1,-7),CORRIDOR_LAMP=new BlockPos(ONWARD_X,2,-15);
+    private static final int LAMP_NEAR=3;
     public static BlockPos ladder(int i){return new BlockPos(SHELVES[i],0,EDGE_Z);}
     public static BlockPos pin(int i){return new BlockPos(SHELVES[i]-1,0,EDGE_Z+1);}
     public static BlockPos survey(int i){return new BlockPos(SHELVES[i]+1,0,EDGE_Z+1);}
@@ -69,6 +77,7 @@ public final class SphinxShelf {
     static final String[] WHERE={"at the left ladder","at the middle ladder","at the right ladder"};
 
     static BlockState mat(String name){return Sphinx.mat(name);}
+    private static BlockState lantern(){return Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true);}
     static void set(ServerLevel l,BlockPos b,BlockPos at,BlockState s){l.setBlock(b.offset(at),s,FLAGS);}
     static void set(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){l.setBlock(b.offset(x,y,z),s,FLAGS);}
     static void box(ServerLevel l,BlockPos b,int x0,int y0,int z0,int x1,int y1,int z1,BlockState s){Sphinx.box(l,b,x0,y0,z0,x1,y1,z1,s);}
@@ -89,13 +98,13 @@ public final class SphinxShelf {
         var rock=mat("rock");var dark=mat("dark");var air=Blocks.AIR.defaultBlockState();
         int live=live(l);var r=room(l);boolean lowered=r.getBoolean("Lowered"),solved=r.getBoolean("Solved");
         box(l,b,-12,-14,-24,12,TOP,0,rock);box(l,b,-12,OVERHANG+2,-24,12,TOP,-9,dark);
-        // The low passage and its sill.
-        box(l,b,-1,0,-1,1,1,-4,air);box(l,b,-1,0,SILL_Z,1,2,SILL_Z,air);
+        // The low passage and its sill. 0.4.851: the low roof ends a block before the sill. There is no stepping up without room overhead, and under that roof only somebody stooped had it.
+        box(l,b,-1,0,-1,1,1,-4,air);box(l,b,-1,0,SILL_Z,1,2,SILL_Z+1,air);
         for(int x=-1;x<=1;x++)set(l,b,x,0,SILL_Z,Blocks.COBBLED_DEEPSLATE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.BOTTOM));
         set(l,b,GRILLE_AT,SphinxBlock.of(GRILLE,Direction.EAST));
         // The near ledge under its overhang.
         box(l,b,-9,0,SILL_Z-1,9,OVERHANG-1,EDGE_Z,air);
-        set(l,b,0,OVERHANG-1,-6,Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
+        set(l,b,LEDGE_LAMP,lantern());
         // The cavern: the gap, down into the dark and up into it; the far shelves against the far wall, and the void between them.
         box(l,b,-9,-13,GAP_Z0,9,TOP-1,GAP_Z1,air);box(l,b,-9,-13,SHELF_Z0,9,TOP-1,SHELF_Z1,air);
         for(int i=0;i<3;i++){
@@ -117,10 +126,23 @@ public final class SphinxShelf {
         set(l,b,jib(),solved?air:rock);set(l,b,jib().above(),solved?air:rock);
         // The way onward: off the east end of the ledge and up the corridor.
         box(l,b,10,0,-7,10,1,-7,air);box(l,b,ONWARD_X,0,-7,ONWARD_X,1,DOOR_Z,air);
-        set(l,b,ONWARD_X,1,-15,Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
+        for(int z=-1;z<=LAMP_NEAR;z++)set(l,b,CORRIDOR_LAMP.south(z),air);set(l,b,CORRIDOR_LAMP,lantern());
         r.remove("Provoked");r.remove("Emerged");r.remove("Pulled");r.remove("LiftUntil");r.putInt("Warned",0);room(l,r);
         LabyrinthBuilder.entrance(l,b,rock,rock,rock);
         LabyrinthBuilder.doors(l,b,PLACE);
+    }
+    /** 0.4.851: in a House from before, the low roof runs on to the sill and both lanterns hang in the way. The roof is cut back, with whatever hangs on it, and the lanterns are hung where they hang now. */
+    private static void clearWays(ServerLevel l,BlockPos b){
+        for(int x=-1;x<=1;x++)cut(l,b.offset(x,2,SILL_Z+1));
+        for(int z=-1;z<=LAMP_NEAR;z++)if(z!=0)cut(l,b.offset(CORRIDOR_LAMP.south(z)));
+        rehang(l,b,new BlockPos(0,OVERHANG-1,-6),LEDGE_LAMP);rehang(l,b,new BlockPos(ONWARD_X,1,-15),CORRIDOR_LAMP);
+    }
+    private static void cut(ServerLevel l,BlockPos at){if(Chunks.here(l,at)&&l.getBlockState(at).is(mat("rock").getBlock()))l.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_ALL);}
+    /** One lantern from where it had hung to where it hangs now, once nobody has their head there. One that a reader has hung in the old place themselves stays. */
+    private static void rehang(ServerLevel l,BlockPos b,BlockPos from,BlockPos to){
+        var old=b.offset(from);var at=b.offset(to);
+        if(!Chunks.here(l,old)||!l.getBlockState(old).is(Blocks.SOUL_LANTERN)||PlacedLights.setter(l.getServer(),old)!=null||!Chunks.here(l,at)||!l.getEntitiesOfClass(LivingEntity.class,new AABB(at)).isEmpty())return;
+        set(l,b,from,Blocks.AIR.defaultBlockState());var there=l.getBlockState(at);if(there.isAir()||there.is(mat("rock").getBlock()))set(l,b,to,lantern());
     }
     /** The way into the passage behind shelf i. */
     private static void behind(ServerLevel l,BlockPos b,int i){box(l,b,SHELVES[i],0,WALL_Z,SHELVES[i],1,WALL_Z,Blocks.AIR.defaultBlockState());}
@@ -309,6 +331,7 @@ public final class SphinxShelf {
     private static final Map<UUID,Long> STRIKES=new HashMap<>();
     private static final long[] EMPTY={0};
     static void update(ServerLevel l,BlockPos b){
+        clearWays(l,b);
         var readers=readers(l);var r=room(l);int live=live(l);long now=l.getGameTime();
         if(now%20<2)for(var uuid:SphinxCore.pins(l,KEY).keySet()){var q=l.getServer().getPlayerList().getPlayer(uuid);if(q==null||!here(q))unpin(l,b,uuid);}
         for(var it=ECHO.entrySet().iterator();it.hasNext();){var e=it.next();if(e.getValue()>now)continue;it.remove();var p=l.getServer().getPlayerList().getPlayer(e.getKey());

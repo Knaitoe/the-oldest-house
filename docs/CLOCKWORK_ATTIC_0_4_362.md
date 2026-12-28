@@ -122,7 +122,9 @@ What each lever does:
 
 ## Tests
 
-ClockworkTests (exploration namespace, batches `clockwork_attic` and `clockwork_attics`).
+ClockworkTests (exploration namespace, batches `clockwork_attic` and `clockwork_attics`, and since 0.4.851 `clockwork_attic_loft`,
+`clockwork_attics_loft`, `clockwork_lofts_before` and `clockwork_lofts_own` for the way over the lofts: a beam had lain across the deep one,
+docs/FAR_DOORS_0_4_851.md).
 
 `theTrainRunsDownTheAtticToTheLadder`:
 - the pendulum drives the train to the pinned gear, and it stops there, the gears beyond unmoved;

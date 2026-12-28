@@ -166,4 +166,50 @@ public final class DraftRoomTests {
             .thenSucceed();
     }
     private static boolean open(ServerLevel l,BlockPos at){var s=l.getBlockState(at);return s.getBlock() instanceof DoorBlock&&s.getValue(DoorBlock.OPEN);}
+
+    @AfterBatch(batch="airing_first_doorway") public static void firstDoorwayDone(ServerLevel l){airingDone(l);}
+    @AfterBatch(batch="airing_second_doorway") public static void secondDoorwayDone(ServerLevel l){airingDone(l);}
+    private static boolean chair(ServerLevel l,BlockPos at){return TraceBlock.is(l.getBlockState(at),TraceBlock.Kind.CHAIR);}
+    private static void stand(ServerPlayer p,BlockPos b,double x,double z){p.teleportTo(active.in,b.getX()+x,b.getY(),b.getZ()+z,180,0);p.setOnGround(true);}
+    /** A hand on the back of the chair, from where the reader stands: it goes a block that way. */
+    private static BlockPos hand(GameTestHelper h,ServerPlayer p,BlockPos at,Direction way,String what){
+        Hand.on(h,p,at,look->true,hit->!TraceBlock.onSeat(at,hit),what);var l=p.serverLevel();
+        h.assertTrue(chair(l,at.relative(way))&&!chair(l,at),what+": it goes a block "+way+". It stands where it stood: "+chair(l,at));return at.relative(way);
+    }
+    /** The rooms as the House builds them, and somebody in them. */
+    private static GameTestSequence built(GameTestHelper h,ServerPlayer[] p,String who){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=LabyrinthPlace.AIRING_ROOMS;hold(f,place);p[0]=NativeTestPlayers.survival(h,who);f.players.add(p[0]);
+        return h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the rooms are resident")).thenExecute(()->h.assertTrue(LabyrinthBuilder.buildOne(f.in.getServer(),place),"the House builds them")).thenIdle(5);
+    }
+    /**
+     * 0.4.851: somebody draws the chair after them as they go back to the first room, and it comes to stand before the first door. It is saved where it stands, and it had shut the rooms for everybody who came in after them: from that side it
+     * could only be drawn nearer, and there is the door. A hand on it out of the doorway shoves it off now, whichever way it is turned.
+     */
+    @GameTest(template="empty",batch="airing_first_doorway",timeoutTicks=4800)
+    public static void aChairDrawnToTheFirstDoorIsShovedOffByWhoeverComesInAfter(GameTestHelper h){
+        ServerPlayer[] p={null};var seq=built(h,p,"airing_goes_back");var l=active.in;var b=active.base(LabyrinthPlace.AIRING_ROOMS);var q=NativeTestPlayers.survival(h,"airing_comes_in");active.players.add(q);
+        var before=b.offset(DraftRooms.AB).north();BlockPos[] chair={b.offset(DraftRooms.AIRING_CHAIR)};
+        seq=seq.thenExecute(()->{
+                for(int i=0;i<4;i++){stand(p[0],b,chair[0].getX()-b.getX()+2.7,-15.5);chair[0]=hand(h,p[0],chair[0],Direction.EAST,"drawn across the second room");}
+                for(int i=0;i<4;i++){stand(p[0],b,.5,chair[0].getZ()-b.getZ()+2.7);chair[0]=hand(h,p[0],chair[0],Direction.SOUTH,"drawn toward the first door");}
+                stand(p[0],b,.5,-9.6);Hand.on(h,p[0],b.offset(DraftRooms.AB),"the first door");stand(p[0],b,.5,-8.5);})
+            .thenExecute(()->{for(int i=0;i<2;i++)chair[0]=hand(h,p[0],chair[0],Direction.SOUTH,"drawn after them, out of the doorway");h.assertTrue(chair[0].equals(before)&&open(l,b.offset(DraftRooms.AB)),"it stands before the first door, and the door stands open");});
+        seq=Afoot.walk(h,seq,"back to the hall",()->new Afoot(p[0],b).to(.5,0,-6.5).to(.5,0,1.5));
+        seq=Afoot.walk(h,seq,"in after them, as far as the doorway",()->{stand(q,b,.5,1.5);return new Afoot(q,b).to(.5,0,-6.5).to(.5,0,-8.5);}).thenExecute(()->hand(h,q,before,Direction.NORTH,"from the doorway"));
+        Afoot.walk(h,seq,"on into the second room",()->new Afoot(q,b).find(.5,0,-13.5)).thenExecute(()->{
+                for(var way:Direction.Plane.HORIZONTAL){
+                    l.setBlock(before.north(),Blocks.AIR.defaultBlockState(),2);l.setBlock(before,TraceBlock.of(TraceBlock.Kind.CHAIR,way,1),2);door(l,b.offset(DraftRooms.AB),true);
+                    stand(q,b,.5,-8.5);hand(h,q,before,Direction.NORTH,"turned "+way+", from the doorway");
+                }})
+            .thenSucceed();
+    }
+    /** 0.4.851: and whoever has drawn it to the second door, to let the air through, is beyond it then. A lone reader could come back only by sitting down in it. A hand on it shoves it off, and it can be drawn up again. */
+    @GameTest(template="empty",batch="airing_second_doorway",timeoutTicks=4800)
+    public static void whoeverIsBeyondTheSecondDoorShovesTheChairOffAndComesBack(GameTestHelper h){
+        ServerPlayer[] p={null};var seq=built(h,p,"airing_beyond");var l=active.in;var b=active.base(LabyrinthPlace.AIRING_ROOMS);var before=b.offset(DraftRooms.BC).south();
+        seq=seq.thenExecute(()->{l.setBlock(b.offset(DraftRooms.AIRING_CHAIR),Blocks.AIR.defaultBlockState(),2);l.setBlock(before,TraceBlock.of(TraceBlock.Kind.CHAIR,Direction.EAST,1),2);door(l,b.offset(DraftRooms.BC),true);stand(p[0],b,6.5,-22.5);});
+        seq=Afoot.walk(h,seq,"into the doorway",()->new Afoot(p[0],b).to(6.5,0,-18.6)).thenExecute(()->{
+                var off=hand(h,p[0],before,Direction.SOUTH,"from the doorway");hand(h,p[0],off,Direction.NORTH,"and drawn up again");hand(h,p[0],before,Direction.SOUTH,"and off once more");});
+        Afoot.walk(h,seq,"back into the second room",()->new Afoot(p[0],b).find(.5,0,-13.5)).thenSucceed();
+    }
 }

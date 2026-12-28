@@ -1109,7 +1109,8 @@ public final class SecondPerson {
             if(s.getBlock() instanceof BedBlock){setDown(p,b,own,holding,"bed",null);return true;}
             if(holding.equals("drawing")&&(rel.equals(FRIDGE)||rel.equals(FRIDGE.above()))){setDown(p,b,own,holding,"home",null);return true;}
             if(holding.equals("coat")&&rel.equals(HOOK)){setDown(p,b,own,holding,"home",null);return true;}
-            if(face==Direction.UP){var cell=rel.above();var cv=Vec3.atCenterOf(cell);
+            // 0.4.851: not on another thing of theirs that lies there: it had stood on the air a block over it.
+            if(face==Direction.UP&&thingAt(l,b.offset(rel))==null){var cell=rel.above();var cv=Vec3.atCenterOf(cell);
                 if((inFlat(cv)||inCupboard(cv))&&l.getBlockState(b.offset(cell)).isAir()){
                     boolean homeCell=cell.equals(homeAt(holding))&&!holding.equals("drawing")&&!holding.equals("coat");
                     setDown(p,b,own,holding,homeCell?"home":inCupboard(cv)?"cupboard":"placed",cell);return true;}
@@ -1139,7 +1140,8 @@ public final class SecondPerson {
             if(stage==0){tin(l,b,1);sound(p,SoundEvents.CHAIN_PLACE,b,TIN_AT,.6F,1.4F);cue(p,"Needles, buttons, a card of thread, and a sleeve half-finished on its needles.");if(!own.getBoolean("TinOpened")){own.putBoolean("TinOpened",true);SecondPersonStory.turned(own,"You opened Iris's tin.");}return true;}
             if(stage==1&&holding.isEmpty()){tin(l,b,2);pickUp(p,own,"sleeve");return true;}
             cue(p,stage==1?"Your hands are full.":"Needles and buttons.");return true;}
-        if(rel.equals(ARMCHAIR)&&sleeve(l,b)==0&&state(own,"sleeve").equals("arm")&&!own.getBoolean("SleeveFound")){if(!holding.isEmpty()){cue(p,"Your hands are full.");return true;}sleeve(l,b,-1);own.remove("SleeveOut");pickUp(p,own,"sleeve");return true;}
+        // 0.4.851: by the sleeve itself. An empty hand on the armchair under it sits its owner down before the story hears of it (HouseSitting).
+        if((rel.equals(ARM)||rel.equals(ARMCHAIR))&&sleeve(l,b)==0&&state(own,"sleeve").equals("arm")&&!own.getBoolean("SleeveFound")){if(!holding.isEmpty()){cue(p,"Your hands are full.");return true;}sleeve(l,b,-1);own.remove("SleeveOut");pickUp(p,own,"sleeve");return true;}
         if(rel.equals(VANITY)&&state(own,"routine").equals("drawer")){if(!holding.isEmpty()){cue(p,"Your hands are full.");return true;}sound(p,SoundEvents.CHISELED_BOOKSHELF_PICKUP,b,VANITY,.7F,1);pickUp(p,own,"routine");return true;}
         // The hall glass turns to the wall and back.
         if(rel.equals(GLASS)&&glass(l,b)>=0){int now=glass(l,b)==0?1:0;glass(l,b,now);sound(p,SoundEvents.ITEM_FRAME_ROTATE_ITEM,b,GLASS,1,1);habit(own,"glass");

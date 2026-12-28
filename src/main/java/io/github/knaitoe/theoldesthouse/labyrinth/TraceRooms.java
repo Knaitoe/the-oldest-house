@@ -213,7 +213,7 @@ public final class TraceRooms {
     }
 
     // ------------------------------------------------------------------ the loose chair
-    /** A hand on the loose chair: pulled a block toward the reader, scoring the dust it leaves; turned, crouching. */
+    /** A hand on the loose chair: pulled a block toward the reader, scoring the dust it leaves; shoved a block off from them, out of a doorway; turned, crouching. */
     public static boolean chair(ServerPlayer p,BlockPos pos,BlockState s){
         if(p.isSpectator())return false;var l=p.serverLevel();
         if(seated(l,pos)){PuzzleRooms.say(p,"Someone is sitting in it.");return true;}
@@ -223,10 +223,13 @@ public final class TraceRooms {
         }
         double dx=p.getX()-(pos.getX()+.5),dz=p.getZ()-(pos.getZ()+.5);
         var toward=Math.abs(dx)>=Math.abs(dz)?(dx>0?Direction.EAST:Direction.WEST):(dz>0?Direction.SOUTH:Direction.NORTH);
-        var to=pos.relative(toward);var there=l.getBlockState(to);
+        var to=pos.relative(toward);
+        // 0.4.851: it does not go through a doorway, and whoever pulls at it out of one shoves it off instead. Drawn after somebody to the first door of the airing rooms, it had shut everybody out who came in later: from that side it only came nearer.
+        boolean shove=l.getBlockState(to).getBlock() instanceof DoorBlock;if(shove){toward=toward.getOpposite();to=pos.relative(toward);}
+        var there=l.getBlockState(to);
         boolean floor=(there.isAir()||TraceBlock.dusty(there))&&l.getBlockState(to.below()).isFaceSturdy(l,to.below(),Direction.UP)&&l.getBlockState(to.above()).isAir();
         if(!floor){PuzzleRooms.say(p,"It won't go that way.");return true;}
-        if(!l.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,new AABB(to).deflate(.05)).isEmpty()){PuzzleRooms.say(p,"There is no room to pull it to.");return true;}
+        if(!l.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,new AABB(to).deflate(.05)).isEmpty()){PuzzleRooms.say(p,shove?"Someone is in its way.":"There is no room to pull it to.");return true;}
         int stood=s.getValue(TraceBlock.STAGE);
         l.setBlock(pos,stood==1?TraceBlock.of(TraceBlock.Kind.DUST,toward,TraceBlock.DRAGGED):stood==2?TraceBlock.of(TraceBlock.Kind.GRIT,toward,TraceBlock.DRAGGED):Blocks.AIR.defaultBlockState(),FLAGS);
         l.setBlock(to,s.setValue(TraceBlock.STAGE,TraceBlock.under(there)),FLAGS);

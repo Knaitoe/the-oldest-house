@@ -101,7 +101,21 @@ public final class Clockwork {
     static BlockState fit(ClockworkBlock.Kind k,Direction f,int stage){return ClockworkBlock.of(k,f,stage);}
     static BlockState air(){return Blocks.AIR.defaultBlockState();}
     static BlockState glass(){return Blocks.GLASS.defaultBlockState();}
-    static void hang(ServerLevel l,BlockPos b,int x,int y,int z){set(l,b,x,y,z,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));}
+    static void hang(ServerLevel l,BlockPos b,int x,int y,int z){hang(l,b,new BlockPos(x,y,z));}
+    private static void hang(ServerLevel l,BlockPos b,BlockPos at){set(l,b,at,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));}
+    /** 0.4.851: a loft's lantern hangs beside the far door. A loft is two blocks high, and from the middle of its roof the lantern had hung before the face of whoever went straight from the ladder to the door. */
+    private static BlockPos lamp(LabyrinthPlace place){return place==EARLY?new BlockPos(2,6,-24):new BlockPos(4,6,-30);}
+    /**
+     * 0.4.851: in a House from before, the lantern is hung beside the far door once nobody has their head there. The beam that lies across the deep loft, a block over its floor, goes at once, and whatever hangs on it comes
+     * down. A lantern that a reader has hung in the old place themselves stays there.
+     */
+    private static void clearLoft(ServerLevel l,BlockPos b,LabyrinthPlace place){
+        var old=b.offset(place==EARLY?new BlockPos(0,6,-22):new BlockPos(2,6,-28));var at=b.offset(lamp(place));
+        if(!Chunks.here(l,old)||!l.getBlockState(old).is(Blocks.LANTERN)||PlacedLights.setter(l.getServer(),old)!=null||!Chunks.all(l,AABB.encapsulatingFullBlocks(b.offset(-8,6,-30),b.offset(8,6,-22))))return;
+        if(place==DEEP)for(int x=-8;x<=8;x++)if(l.getBlockState(b.offset(x,6,-28)).is(Blocks.DARK_OAK_LOG))l.setBlock(b.offset(x,6,-28),x<-3||x>7?Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState():air(),Block.UPDATE_ALL);
+        if(!l.getEntitiesOfClass(LivingEntity.class,new AABB(at)).isEmpty())return;
+        l.setBlock(old,air(),FLAGS);if(l.getBlockState(at).isAir())hang(l,b,lamp(place));
+    }
     /** A loft over the far end, its floor at y 4 with a hatch for the ladder, a partition under its front edge. */
     static void loft(ServerLevel l,BlockPos b,int x0,int x1,int zFront,int zBack,BlockPos ladder){
         var boards=Blocks.SPRUCE_PLANKS.defaultBlockState();
@@ -134,7 +148,7 @@ public final class Clockwork {
         var room=new CompoundTag();room.put("main",fresh(solved?MAIN.length():0,solved?0:1<<EARLY_PIN));save(l.getServer(),EARLY,room);
         placeTrain(l,b,MAIN,solved?0:1<<EARLY_PIN);
         if(solved)ladder(l,b,EARLY_LADDER,true);
-        hang(l,b,-2,5,-8);hang(l,b,1,5,-16);hang(l,b,0,6,-22);
+        hang(l,b,-2,5,-8);hang(l,b,1,5,-16);hang(l,b,lamp(EARLY));
         set(l,b,-4,0,-6,Blocks.BARREL.defaultBlockState());set(l,b,-4,0,-12,Blocks.BARREL.defaultBlockState());set(l,b,-4,1,-12,Blocks.BARREL.defaultBlockState());
         LabyrinthBuilder.entrance(l,b,walls,floor,walls);
         LabyrinthBuilder.doors(l,b,EARLY);
@@ -153,7 +167,7 @@ public final class Clockwork {
         for(int z:new int[]{-5,-9,-13,-17,-21,-25})box(l,b,-4,1,z,-4,2,z,glass());
         for(int z:new int[]{-3,-11,-19})box(l,b,2,1,z,5,2,z,glass());
         for(int z:new int[]{-7,-15,-23})box(l,b,-4,0,z,-4,1,z,air());
-        beams(l,b,-8,8,-4,-28);
+        beams(l,b,-8,8,-4,-24); // 0.4.851: as far as the loft, as in the early room
         loft(l,b,-3,8,-26,-30,DEEP_LADDER);
         var room=new CompoundTag();
         for(var t:trains(DEEP))room.put(t.id(),fresh(solved?t.length():0,0));
@@ -165,7 +179,7 @@ public final class Clockwork {
         set(l,b,WEIGHT_UP,fit(WEIGHT,Direction.WEST,0));set(l,b,CATCH_AT,fit(CATCH,Direction.WEST,solved?1:0));
         gate(l,b,solved);
         if(solved)ladder(l,b,DEEP_LADDER,true);
-        hang(l,b,-6,5,-8);hang(l,b,-6,5,-20);hang(l,b,2,5,-8);hang(l,b,2,5,-16);hang(l,b,2,5,-24);hang(l,b,2,6,-28);
+        hang(l,b,-6,5,-8);hang(l,b,-6,5,-20);hang(l,b,2,5,-8);hang(l,b,2,5,-16);hang(l,b,2,5,-24);hang(l,b,lamp(DEEP));
         LabyrinthBuilder.entrance(l,b,walls,floor,walls);
         LabyrinthBuilder.doors(l,b,DEEP);
         render(l,b,DEEP,false);
@@ -177,6 +191,7 @@ public final class Clockwork {
     // ------------------------------------------------------------------ the trains at work
     /** Every half second while someone is in the room, and on their return after time away: each running train catches up. */
     public static void update(ServerLevel l,BlockPos b,LabyrinthPlace place){
+        clearLoft(l,b,place);
         var s=l.getServer();long now=l.getGameTime();var room=room(s,place);boolean any=false;
         for(var t:trains(place)){
             var tr=of(room,t);long last=tr.getLong("Last");

@@ -91,3 +91,7 @@ The grind cue is one of the seven made then.
 - a fall given back in the passage;
 - the lowered ladder, open way and seal all kept through a rebuild;
 - no Witness credit.
+
+Since 0.4.851 both ways through are walked upright, by whoever answers her and by whoever does not
+(`whoeverAnswersHerWalksInOverTheSillAndRoundToTheFarDoor`, `whoeverDoesNotAnswerHerWalksOnToTheFarDoorAndBack`). The corridor's lantern had
+hung where nobody got by it, and nobody got over the sill but stooped ([what else](FAR_DOORS_0_4_851.md)).

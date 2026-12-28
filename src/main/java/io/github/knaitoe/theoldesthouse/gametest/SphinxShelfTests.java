@@ -2,11 +2,20 @@ package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
+import java.util.HashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.WallTorchBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.gametest.*;
@@ -124,4 +133,65 @@ public final class SphinxShelfTests {
                 h.assertTrue(WitnessAccount.count(f.data(),p.getUUID())==0,"and nothing counts toward the Witness");})
             .thenSucceed();
     }
+
+    @AfterBatch(batch="sphinx_shelf_sill") public static void sillDone(ServerLevel l){done(l);}
+    @AfterBatch(batch="sphinx_shelf_corridor") public static void corridorDone(ServerLevel l){done(l);}
+    @AfterBatch(batch="sphinx_shelf_before") public static void beforeDone(ServerLevel l){done(l);}
+    @AfterBatch(batch="sphinx_shelf_own") public static void ownDone(ServerLevel l){done(l);}
+    /** The place as the House builds it, and a reader just inside the door they come in by. */
+    private static GameTestSequence inside(GameTestHelper h,ServerPlayer[] p,String who){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=SphinxShelf.PLACE;var b=f.base(place);hold(f,place);p[0]=NativeTestPlayers.survival(h,who);f.players.add(p[0]);
+        return h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the room is resident"))
+            .thenExecute(()->{SphinxShelf.clearAll();h.assertTrue(LabyrinthBuilder.buildOne(f.in.getServer(),place),"the House builds it");stand(p[0],f.in,b,.5,0,-1.5,180);});
+    }
+    /** Upright over the sill and back, down the middle and to either side of it. */
+    private static GameTestSequence sill(GameTestHelper h,GameTestSequence seq,ServerPlayer[] p,BlockPos b){
+        for(double x:new double[]{.5,-.5,1.5})seq=Afoot.walk(h,seq,"over the sill and back at x "+x,()->new Afoot(p[0],b).to(x,0,-2.5).to(x,0,-6.5).to(x,0,-2.5));
+        return seq;
+    }
+    /**
+     * 0.4.851: the whole of it on a reader's own feet and with their own hand: in over the sill, to the ladder of the shelf that holds still, across, and round to the far door. The case above sets its readers down on the ledge, and so it had
+     * never noticed that nobody came there who did not stoop: the low roof went on as far as the sill, and there is no stepping up without room overhead.
+     */
+    @GameTest(template="empty",batch="sphinx_shelf_sill",timeoutTicks=4800)
+    public static void whoeverAnswersHerWalksInOverTheSillAndRoundToTheFarDoor(GameTestHelper h){
+        ServerPlayer[] p={null};var seq=inside(h,p,"shelf_answers");var b=active.base(SphinxShelf.PLACE);var l=active.in;double[] x={0};
+        seq=sill(h,seq,p,b).thenExecute(()->x[0]=x(SphinxShelf.live(l)));
+        seq=Afoot.walk(h,seq,"to the ladder of the shelf that holds still",()->new Afoot(p[0],b).to(.5,0,-6.5).to(x[0],0,-6.5))
+            .thenExecute(()->{Hand.on(h,p[0],b.offset(SphinxShelf.ladder(SphinxShelf.live(l))),"the ladder at the edge");h.assertTrue(SphinxShelf.spanned(l,b,SphinxShelf.live(l)),"the ladder lies across the gap");});
+        seq=Afoot.walk(h,seq,"over the ladder, behind the shelf and round",()->new Afoot(p[0],b).to(x[0],0,-13.5).to(x[0],0,-17.5).to(9.5,0,-17.5)).thenWaitUntil(()->h.assertTrue(SphinxShelf.jibOpen(l,b),"the way onward opens"));
+        Afoot.walk(h,seq,"to the far door",()->new Afoot(p[0],b).to(11.5,0,-17.5).to(11.5,0,-22.5)).thenSucceed();
+    }
+    /**
+     * 0.4.851: nobody has to answer her. Whoever does not walks along the corridor to the far door, and back past the spot where she sets readers down. The corridor's lantern had hung in the way: the corridor is no wider than a door and no higher,
+     * and from neither side did anybody get by it, standing or stooped.
+     */
+    @GameTest(template="empty",batch="sphinx_shelf_corridor",timeoutTicks=4800)
+    public static void whoeverDoesNotAnswerHerWalksOnToTheFarDoorAndBack(GameTestHelper h){
+        ServerPlayer[] p={null};var seq=inside(h,p,"shelf_walks_on");var b=active.base(SphinxShelf.PLACE);
+        seq=Afoot.walk(h,seq,"along the corridor to the far door",()->new Afoot(p[0],b).to(.5,0,-2.5).stooped(.5,0,-6.5).to(11.5,0,-6.5).to(11.5,0,-22.5));
+        Afoot.walk(h,seq,"back past where she sets readers down, and out",()->new Afoot(p[0],b).to(11.5,0,-15.5).to(11.5,0,-6.5).to(.5,0,-6.5).stooped(.5,0,-2.5).to(.5,0,1.5)).thenSucceed();
+    }
+    /** One that stands since before is as one built now before whoever comes in at its door has come to the sill. */
+    @GameTest(template="empty",batch="sphinx_shelf_before",timeoutTicks=4800)
+    public static void aShelfFromBeforeIsPutRightForWhoeverComesIn(GameTestHelper h){
+        ServerPlayer[] p={null};var seq=inside(h,p,"shelf_before");var b=active.base(SphinxShelf.PLACE);var l=active.in;var now=new HashMap<BlockPos,BlockState>();
+        seq=seq.thenExecute(()->{
+            var r=SphinxShelf.PLACE.room();for(var at:BlockPos.betweenClosed(r.minX(),r.minY(),r.minZ(),r.maxX(),r.maxY(),r.maxZ()))now.put(at.immutable(),l.getBlockState(b.offset(at)));
+            var rock=PuzzleRegistry.sphinxMaterial("rock").defaultBlockState();var air=Blocks.AIR.defaultBlockState();var lantern=Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true);
+            for(int x=-1;x<=1;x++)put(l,b.offset(x,2,-4),rock);
+            put(l,b.offset(0,2,-7),air);put(l,b.offset(0,2,-6),lantern);for(int z=-16;z<=-12;z++)put(l,b.offset(11,2,z),rock);put(l,b.offset(11,1,-15),lantern);
+            put(l,b.offset(1,2,-5),Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING,Direction.NORTH)); // a reader's, on the rock over the sill
+        }).thenIdle(5).thenExecute(()->now.forEach((at,s)->h.assertTrue(l.getBlockState(b.offset(at)).equals(s),"as it is built now at "+at.toShortString()+": "+l.getBlockState(b.offset(at)))));
+        seq=sill(h,seq,p,b);
+        Afoot.walk(h,seq,"on to the far door",()->new Afoot(p[0],b).to(.5,0,-6.5).to(11.5,0,-6.5).to(11.5,0,-22.5)).thenSucceed();
+    }
+    /** What a reader hangs with their own hand where the ledge's lantern had hung is theirs, and stays. */
+    @GameTest(template="empty",batch="sphinx_shelf_own",timeoutTicks=4800)
+    public static void aLanternAReaderHangsWhereTheLedgeHadItsOwnStays(GameTestHelper h){
+        ServerPlayer[] p={null};var seq=inside(h,p,"shelf_own");var b=active.base(SphinxShelf.PLACE);var l=active.in;var at=b.offset(0,2,-6);
+        seq.thenExecute(()->{stand(p[0],l,b,1.5,0,-6.5,90);p[0].setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.SOUL_LANTERN));Hand.on(h,p[0],at.above(),"the overhang");h.assertTrue(l.getBlockState(at).is(Blocks.SOUL_LANTERN),"their lantern hangs there: "+l.getBlockState(at));})
+            .thenIdle(15).thenExecute(()->h.assertTrue(l.getBlockState(at).is(Blocks.SOUL_LANTERN),"it hangs there still: "+l.getBlockState(at))).thenSucceed();
+    }
+    private static void put(ServerLevel l,BlockPos at,BlockState s){l.setBlock(at,s,Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);}
 }
