@@ -19,6 +19,8 @@ door. In the picture it had been a strip of plain red wool, and narrower than th
 - Stairs of roof tile and a gable's board stood in the opening from the upper hall to the stairs. The openings between the manor's rooms are written down now
   (`HouseLayout.OPENINGS`), and no roof is laid into one.
 - The box room's lantern hung in the roof itself. It hangs from a beam.
+- From outside, a strip of bare timber five blocks long lay among the tiles at the back of the House, with one more block at its end and another in the valley beside the
+  hall's gable. These were the tops of walls that reach just into the slope. The tiles run on over them now.
 
 ## Behind the study door
 
@@ -36,12 +38,12 @@ trapdoor hanging in the air. There are whole panes now, and a table.
 
 A House that stands already gets its new rugs once, when its world is next opened, and the hallway behind it as well if that has been found. What somebody has laid or set
 down on them stays, and so does a gap where somebody has taken a piece up. The room behind the study door is built anew at the same time. The ceilings, the opening by the
-stairs and the box room's beam come with a House that is built from now on, and the small bedroom's windows with a dream that is.
+stairs, the box room's beam and the mended roof come with a House that is built from now on, and the small bedroom's windows with a dream that is.
 
 ## How it was tested
 
-- `HouseStructureTests#houseStructure` builds the manor and goes over all of it. It asks three new things: that no roof shows its tiles into a room, that the openings between
-  rooms are free, and that none of its rugs is the game's wool.
+- `HouseStructureTests#houseStructure` builds the manor and goes over all of it. It asks four new things: that no roof shows its tiles into a room, that nothing but the
+  chimneys and the tower's rod comes through a roof, that the openings between rooms are free, and that none of its rugs is the game's wool.
 - `HouseProgressionTests`: `theRugsOfTheStudyAndTheBedroomsAreOneRugEach`, `theHallwayGoesOnWithTheHallsRunner`, `aHouseFromBeforeIsGivenItsRugs` and
   `roomBetweenRoomsHasTheStudyDoorAtEachEnd`.
 - `MultiplayerTests#theHallBehindTheStudyDoorIsTheHallAsItIsNow` sets a chest down in the hall, goes through the study door, and looks for the chest.

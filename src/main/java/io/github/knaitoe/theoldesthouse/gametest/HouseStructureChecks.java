@@ -52,6 +52,7 @@ final class HouseStructureChecks {
         failures.addAll(hallKeepsItsFurniture());
         failures.addAll(boxesStandWithinTheWalls());
         failures.addAll(roofsAreLined());
+        failures.addAll(roofsAreWhole());
         failures.addAll(openingsAreFree());
         failures.addAll(rugsAreWoven());
         return failures;
@@ -117,9 +118,7 @@ final class HouseStructureChecks {
                         continue;
                     }
                     for (Direction side : Direction.values()) {
-                        BlockState beyond = get(x + side.getStepX(), y + side.getStepY(), z + side.getStepZ());
-                        if ((beyond.is(Blocks.DEEPSLATE_TILES) || beyond.is(Blocks.DEEPSLATE_TILE_STAIRS) || beyond.is(Blocks.DEEPSLATE_TILE_SLAB))
-                                && !closes(x, y, z, side)) {
+                        if (isTile(get(x + side.getStepX(), y + side.getStepY(), z + side.getStepZ())) && !closes(x, y, z, side)) {
                             failures.add("the roof's tiles show " + side.getName() + " of " + rel(x, y, z) + ", where " + get(x, y, z) + " stands");
                         }
                     }
@@ -127,6 +126,41 @@ final class HouseStructureChecks {
             }
         }
         return limit(failures);
+    }
+
+    private static boolean isTile(BlockState state) {
+        return state.is(Blocks.DEEPSLATE_TILES) || state.is(Blocks.DEEPSLATE_TILE_STAIRS) || state.is(Blocks.DEEPSLATE_TILE_SLAB);
+    }
+
+    /** 0.4.850: whatever a roof covers lies under its tiles. Only the chimneys and the tower's rod come through them, and no wall ends in a slope. */
+    private List<String> roofsAreWhole() {
+        List<String> failures = new ArrayList<>();
+        HouseLayout.Box lot = HouseLayout.SITE;
+        for (int x = lot.x0(); x <= lot.x1(); x++) {
+            for (int z = lot.z0(); z <= lot.z1(); z++) {
+                if (!isRoofed(x, z)) {
+                    continue;
+                }
+                int y = lot.y1();
+                while (y > lot.y0() && get(x, y, z).isAir()) {
+                    y--;
+                }
+                BlockState top = get(x, y, z);
+                if (!isTile(top) && !top.is(Blocks.BRICKS) && !top.is(Blocks.FLOWER_POT) && !top.is(Blocks.LIGHTNING_ROD)) {
+                    failures.add("the roof lies open at " + rel(x, y, z) + ", where " + top + " comes through the tiles");
+                }
+            }
+        }
+        return limit(failures);
+    }
+
+    private static boolean isRoofed(int x, int z) {
+        for (HouseLayout.Roof roof : HouseLayout.ROOFS) {
+            if (roof.covers(x, z)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Whether what stands in a cell covers the whole of one of its sides, so that nobody sees through to the next. A spruce trapdoor has no holes in it. */

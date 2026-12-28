@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.properties.SlabType;
  * claim the same cell, the one for which that cell lies deeper inside its own
  * footprint wins (a gable's ridge beats a neighbour's eave). Roof blocks are
  * never placed inside rooms, in the openings between them or over existing
- * walls.
+ * walls, but for the top of a wall that ends in the slope itself.
  */
 final class HouseRoofs {
     private static final BlockState RIDGE_SLAB =
@@ -56,11 +56,21 @@ final class HouseRoofs {
             }
         }
 
+        Map<Long, Integer> uppermost = new HashMap<>();
+        for (Candidate candidate : surface.values()) {
+            uppermost.merge(BlockPos.asLong(candidate.x, 0, candidate.z), candidate.y, Math::max);
+        }
+
         for (Candidate candidate : surface.values()) {
             if (HouseLayout.isRoomOrOpening(candidate.x, candidate.y, candidate.z)) {
                 continue;
             }
-            canvas.setIfAir(candidate.x, candidate.y, candidate.z, surfaceState(candidate.roof, candidate.x, candidate.z));
+            BlockState tile = surfaceState(candidate.roof, candidate.x, candidate.z);
+            if (candidate.y == uppermost.get(BlockPos.asLong(candidate.x, 0, candidate.z)) && endsInTheSlope(canvas, candidate.x, candidate.y, candidate.z)) {
+                canvas.set(candidate.x, candidate.y, candidate.z, tile);
+            } else {
+                canvas.setIfAir(candidate.x, candidate.y, candidate.z, tile);
+            }
         }
 
         for (Candidate candidate : surface.values()) {
@@ -70,6 +80,12 @@ final class HouseRoofs {
         for (Roof roof : roofs) {
             placeVergeBoards(canvas, roof);
         }
+    }
+
+    /** 0.4.850: a wall that reaches just into the plane of the uppermost roof ends below its tiles. Its last course lay bare in the slope. */
+    private static boolean endsInTheSlope(HouseCanvas canvas, int x, int y, int z) {
+        BlockState wall = canvas.get(x, y, z);
+        return (wall.is(Blocks.WHITE_TERRACOTTA) || wall.is(Blocks.STRIPPED_DARK_OAK_LOG)) && canvas.isAir(x, y + 1, z);
     }
 
     /**
