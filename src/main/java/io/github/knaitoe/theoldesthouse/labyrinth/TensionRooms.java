@@ -108,7 +108,7 @@ public final class TensionRooms {
 
     /** The platform risen level with the floor, or locked down in the pit with the ladder above it. */
     static void setPlatform(ServerLevel l,BlockPos b,boolean up){
-        var air=Blocks.AIR.defaultBlockState();var plat=TensionBlock.of(PLATFORM,Direction.NORTH);
+        var air=Blocks.AIR.defaultBlockState();var plat=TensionBlock.of(PLATFORM,Direction.NORTH,up?TensionBlock.DECK:TensionBlock.PRESSED);
         for(int x=PIT_X0;x<=PIT_X1;x++)for(int z=PIT_Z1;z<=PIT_Z0;z++){set(l,b,x,UP_Y,z,up?plat:air);set(l,b,x,DOWN_Y,z,up?air:plat);}
         var ladder=Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,Direction.NORTH);
         set(l,b,PIT_X0,DOWN_Y+1,PIT_Z0,ladder);if(!up)set(l,b,PIT_X0,UP_Y,PIT_Z0,ladder);

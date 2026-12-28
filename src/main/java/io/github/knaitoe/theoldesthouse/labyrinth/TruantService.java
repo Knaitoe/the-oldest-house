@@ -10,6 +10,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -27,9 +28,10 @@ import static io.github.knaitoe.theoldesthouse.labyrinth.TruantFittingBlock.Kind
  * <li><b>The pipe knock.</b> A blind elbow with a steam main that shivers, then vents across the corner, then is quiet, over and over;
  * the shiver shows on the pipe all the way back up the corridor. Help: from round the elbow he knocks three on the pipe once it is
  * quiet, and answers a reader's knock. Turned (KNOCK): the same three just as the shiver starts.</li>
- * <li><b>The lift brake.</b> A service lift down to the way onward. Help: he holds the brake until the last reader is aboard, then lets
- * it down gently. Turned (BRAKE): he lets go as the one he wants is crossing the sill: the car lurches, then drops. Whoever is aboard
- * rides it; the brake on the car stops it; there is a ledge in the shaft wall beside the sill.</li>
+ * <li><b>The lift brake.</b> A service lift down to the way onward. Help: he holds the brake until the last reader up there is aboard, then
+ * lets it down gently; whoever comes back to the foot is brought up again. Turned (BRAKE): he lets go as the one he wants is crossing the
+ * sill: the car lurches, then drops. Whoever is aboard rides it; the brake on the car stops it until it is eased off; there is a ledge in
+ * the shaft wall beside the sill.</li>
  * </ul>
  * Nothing hostile happens with anyone under twenty passes in the place (Truant.gated), and each harm is recorded as his others are.
  */
@@ -171,11 +173,33 @@ public final class TruantService {
     }
     /** One step of the car, and whoever is aboard with it. */
     static void step(ServerLevel l,BlockPos b,int dir,List<ServerPlayer> readers){step(l,b,dir,readers,null);}
-    /** As above; the one left behind (the one he let go for) is not carried: they fall after it. */
+    /**
+     * As above; the one left behind (the one he let go for) is not carried: they fall after it. 0.4.851: whoever stands half over the edge of the car is drawn in from it first. The wall of
+     * the shaft is there, past the landing and past the foot, and they had been carried through it.
+     */
     static void step(ServerLevel l,BlockPos b,int dir,List<ServerPlayer> readers,@Nullable UUID left){
         int y=car(l,b),next=y+dir;if(next<BOTTOM||next>TOP)return;
         var riders=aboard(l,b,readers);car(l,b,next);
-        for(var p:riders)if(!p.getUUID().equals(left))HouseInternalTeleport.translate(p,0,dir,0);
+        for(var p:riders)if(!p.getUUID().equals(left)){double z=p.getZ()-b.getZ();HouseInternalTeleport.translate(p,0,dir,Mth.clamp(z,SHAFT_Z1+.31,SHAFT_Z0+.69)-z);}
+    }
+    /** At the foot of the shaft: in the pit the car comes down into, or in the passage to the way on. */
+    private static boolean below(BlockPos b,ServerPlayer p){var r=Truant.rel(b,p.position());return r.y<LANDING-1&&r.z<SHAFT_Z0+1;}
+    /** 0.4.851: whoever has any of them in the pit, under a car that is to come down to here. It stops three over its lowest for them, where they can still climb out under it. */
+    private static List<ServerPlayer> under(BlockPos b,int to,List<ServerPlayer> readers,List<ServerPlayer> on){
+        if(to>=BOTTOM+3)return List.of();
+        var pit=new AABB(b.getX()+SHAFT_X0,b.getY()+BOTTOM,b.getZ()+SHAFT_Z1,b.getX()+SHAFT_X1+1,b.getY()+to+1,b.getZ()+SHAFT_Z0+1);
+        return readers.stream().filter(p->!on.contains(p)&&p.getBoundingBox().intersects(pit)).toList();
+    }
+    /** 0.4.851: one step the way it is going, but down onto nobody. If whoever is under it does not get out, it takes those aboard up again. */
+    private static void ride(ServerLevel l,BlockPos b,int y,List<ServerPlayer> readers,List<ServerPlayer> on){
+        var under=WAY>0?List.<ServerPlayer>of():under(b,y-1,readers,on);
+        if(!under.isEmpty()){
+            if(HELD++==0)for(var p:under)PuzzleRooms.say(p,"The car stops over your head and hangs there.");
+            if(HELD>20&&!on.isEmpty())WAY=1;
+            return;
+        }
+        HELD=0;step(l,b,WAY,readers);
+        if(y+WAY==TOP||y+WAY==BOTTOM){RIDE=0;AWAY=0;for(var p:on)CAME.add(p.getUUID());}
     }
 
     // ------------------------------------------------------------------ hands on
@@ -201,10 +225,14 @@ public final class TruantService {
     }
 
     // ------------------------------------------------------------------ the scenes, from Truant's clock
-    static long KNOCK_PENDING=-1,LOWER_AT=-1;static boolean DROPPING=false;static int LURCH=0,LOWERING=0,AWAY=0;
+    static long KNOCK_PENDING=-1,LOWER_AT=-1;static boolean DROPPING=false;
+    /** The lift: the drop's ticks; the ride's, with somebody aboard, and the empty car's; the way it goes, up or down; how often it has hung over somebody in the pit. */
+    static int LURCH=0,RIDE=0,AWAY=0,WAY=-1,HELD=0;
     static final Set<UUID> SCALDED=new HashSet<>(),DROPPED=new HashSet<>();
-    public static void clearAll(){KNOCK_PENDING=-1;LOWER_AT=-1;DROPPING=false;LURCH=0;LOWERING=0;AWAY=0;SCALDED.clear();DROPPED.clear();}
-    static void newScene(){LOWER_AT=-1;DROPPING=false;LURCH=0;LOWERING=0;AWAY=0;SCALDED.clear();DROPPED.clear();}
+    /** 0.4.851: whoever has come to one end of the shaft with the car and not stepped off it since. It takes them nowhere again before they have. */
+    static final Set<UUID> CAME=new HashSet<>();
+    public static void clearAll(){KNOCK_PENDING=-1;newScene();}
+    static void newScene(){LOWER_AT=-1;DROPPING=false;LURCH=0;RIDE=0;AWAY=0;WAY=-1;HELD=0;SCALDED.clear();DROPPED.clear();CAME.clear();}
     static Vec3 home(LabyrinthPlace place){return switch(place){case TRUANT_CHALK->CHALK_SPOT;case TRUANT_KNOCK->KNOCK_SPOT;default->LIFT_SPOT;};}
 
     /** 0.4.841: a hand up to the wall or the pipe, and down again a second later. He had kept it held out ever after. */
@@ -291,21 +319,31 @@ public final class TruantService {
         if(stage==2&&t%10==0)for(var p:readers)if(inSteam(b,p))p.hurt(l.damageSources().hotFloor(),3F);
     }
 
-    /** The lift brake: held until everyone is aboard and let down gently; turned, let go as the one he wants crosses the sill. */
+    /** The lift brake: held until everyone up there is aboard and let down gently; turned, let go as the one he wants crosses the sill. */
     static void lift(ServerLevel l,BlockPos b,LiteraryActor a,List<ServerPlayer> readers,Truant.Scene sc){
-        var brake=b.offset(BRAKE_AT);int y=car(l,b);
+        var brake=b.offset(BRAKE_AT);int y=car(l,b);var on=aboard(l,b,readers);
         var target=Truant.target(readers);boolean turned=sc.turn==Truant.Turn.BRAKE&&target!=null;
         if(DROPPING){
             if(++LURCH<10)return;
             UUID left=target==null?null:target.getUUID();
             if(LURCH==10){l.playSound(null,b.offset(0,y,SHAFT_Z0-1),PuzzleRegistry.TRUANT_LURCH.get(),SoundSource.BLOCKS,1F,1F);step(l,b,-1,readers,left);return;}
-            if(y<=BOTTOM){DROPPING=false;Truant.say(a,turned?"It does that.":"There.");return;}
-            step(l,b,-1,readers,left);return;
+            if(y<=BOTTOM){DROPPING=false;for(var p:on)CAME.add(p.getUUID());Truant.say(a,turned?"It does that.":"There.");return;}
+            // 0.4.851: it catches over whoever is in the pit, and goes on from there like a car stopped by its own brake.
+            if(under(b,y-1,readers,on).isEmpty())step(l,b,-1,readers,left);else DROPPING=false;
+            return;
         }
-        if(turned&&y==TOP&&!DROPPED.contains(target.getUUID())){
+        boolean landing=false,foot=false,all=true,fresh=false;
+        for(var p:readers){
+            if(on.contains(p)){fresh|=!CAME.contains(p.getUUID());continue;}
+            // Whoever falls down the shaft after it has come down too.
+            var r=Truant.rel(b,p.position());if(p.onGround())CAME.remove(p.getUUID());else if(r.y>y+1&&r.z>SHAFT_Z1&&r.z<SHAFT_Z0+1)CAME.add(p.getUUID());
+            if(below(b,p))foot=true;else{all=false;landing|=r.y>LANDING-.5&&r.z>SHAFT_Z0+.5;}
+        }
+        // 0.4.851: he waits for the one he wants up there. Down at the foot, or only just brought up from it, they are helped like anybody.
+        if(turned&&y==TOP&&!DROPPED.contains(target.getUUID())&&!CAME.contains(target.getUUID())&&!below(b,target)){
             var r=Truant.rel(b,target.position());
             if(r.z<SHAFT_Z0+.8&&r.z>SHAFT_Z0-.4&&r.x>SHAFT_X0-.3&&r.x<SHAFT_X1+1.3&&r.y>LANDING-.5){
-                DROPPED.add(target.getUUID());DROPPING=true;LURCH=0;
+                DROPPED.add(target.getUUID());DROPPING=true;LURCH=0;RIDE=0;WAY=-1;
                 var lever=l.getBlockState(brake);if(lever.hasProperty(TruantFittingBlock.STAGE))l.setBlock(brake,lever.setValue(TruantFittingBlock.STAGE,0),FLAGS);Truant.gesture(a,0);
                 l.playSound(null,brake,PuzzleRegistry.TRUANT_BRAKE.get(),SoundSource.BLOCKS,1F,.7F);
                 Truant.say(a,"Mind the gap.");
@@ -316,25 +354,24 @@ public final class TruantService {
             var r=Truant.rel(b,target.position());
             if(r.y<LANDING-2&&target.hurtTime>0&&SCALDED.add(target.getUUID()))Truant.harm(target,"brake","Dropped");
         }
-        // Help: hold the brake at the top; once everyone in the place is aboard, let it down a step at a time.
+        // Help: hold the brake at the top; once everyone who is still up there is aboard, let it down a step at a time.
         Truant.face(a,Vec3.atCenterOf(brake));
         if(y==TOP){
             var s=l.getBlockState(brake);if(TruantFittingBlock.stage(s)!=1)l.setBlock(brake,s.setValue(TruantFittingBlock.STAGE,1),FLAGS);
             Truant.gesture(a,Truant.HOLD);
-            var on=aboard(l,b,readers);
-            if(!on.isEmpty()&&on.size()==readers.size()){
-                if(++LOWERING==20){Truant.say(a,"Everyone in? Going down.");for(var p:on)Truant.helped(p,HELP_BRAKE);}
-                if(LOWERING>20&&LOWERING%6==0)step(l,b,-1,readers);
-            }else LOWERING=0;
-        }else if(y>BOTTOM&&LOWERING>20){if(++LOWERING%6==0)step(l,b,-1,readers);}
-        else if(y==BOTTOM){
-            LOWERING=0;
-            // Back up for whoever is still on the landing, empty.
-            boolean waiting=false;for(var p:readers){var r=Truant.rel(b,p.position());if(r.y>LANDING-.5&&r.z>SHAFT_Z0+.5)waiting=true;}
-            if(waiting&&aboard(l,b,readers).isEmpty()){if(++AWAY%4==0)step(l,b,1,readers);}else AWAY=0;
-            if(car(l,b)==TOP)LOWERING=0;
-        }else if(y<TOP&&LOWERING<=20){
-            if(aboard(l,b,readers).isEmpty()&&++AWAY%4==0)step(l,b,1,readers);
         }
+        if(on.isEmpty()){
+            // 0.4.851: empty, it goes to whoever waits at its other end, the landing or the foot; with somebody at both, after five seconds at each. It had come up only.
+            RIDE=0;boolean here=y==TOP?landing:y==BOTTOM&&foot,there=y==TOP?foot:y!=BOTTOM||landing;
+            if(!there){AWAY=0;return;}
+            WAY=y==TOP?-1:y==BOTTOM?1:landing&&foot?WAY:foot?-1:1;
+            if(++AWAY%4==0&&(!here||AWAY>=100))ride(l,b,y,readers,on);
+            return;
+        }
+        // 0.4.851: whoever steps on at the foot is taken up; and between its ends the car goes on the way it was going, however it came to stop there, unless its own brake is set.
+        AWAY=0;if(!(y==TOP?fresh&&all:y==BOTTOM?fresh:TruantFittingBlock.stage(l.getBlockState(b.offset(1,y+1,SHAFT_Z1)))!=1)){RIDE=0;return;}
+        if(y==TOP)WAY=-1;else if(y==BOTTOM)WAY=1;
+        if(++RIDE==20&&y==TOP){Truant.say(a,"Everyone in? Going down.");for(var p:on)Truant.helped(p,HELP_BRAKE);}
+        if(RIDE>20&&RIDE%6==0)ride(l,b,y,readers,on);
     }
 }

@@ -93,11 +93,21 @@ public final class DeepTensionRooms {
         put(l,b,GATE.above(3),TensionBlock.of(SHEAVE,Direction.NORTH,gateTravel(h,m,f)));
     }
     private static void platform(ServerLevel l,BlockPos b,boolean up){
-        for(int x=-1;x<=1;x++)for(int z=PIT_FAR;z<=PIT_NEAR;z++){
-            put(l,b,new BlockPos(x,UP,z),up?TensionBlock.of(PLATFORM,Direction.NORTH):Blocks.AIR.defaultBlockState());
-            put(l,b,new BlockPos(x,DOWN,z),up?Blocks.AIR.defaultBlockState():TensionBlock.of(PLATFORM,Direction.NORTH));
-        }
+        for(int x=-1;x<=1;x++)for(int z=PIT_FAR;z<=PIT_NEAR;z++)for(int y=DOWN;y<=UP;y++)put(l,b,new BlockPos(x,y,z),carriage(x,y,z,up));
         ladder(l,b);
+    }
+    /** 0.4.851: what stands in a cell of the platform's way: its deck on six springs along its two sides, which reach down to the pit's floor under it when it is up. */
+    public static BlockState carriage(int x,int y,int z,boolean up){
+        boolean sprung=x!=0&&(z-PIT_FAR)%2==0;var front=x<0?Direction.WEST:Direction.EAST;
+        if(y==(up?UP:DOWN))return TensionBlock.of(PLATFORM,front,!sprung?TensionBlock.DECK:up?TensionBlock.DRAWN:TensionBlock.PRESSED);
+        return up&&sprung?TensionBlock.of(PLATFORM,front,y==DOWN?TensionBlock.FOOT:TensionBlock.SPRING):Blocks.AIR.defaultBlockState();
+    }
+    /** A platform that stands since before has every piece alike and nothing under it. */
+    private static void springs(ServerLevel l,BlockPos b,boolean up){
+        for(int x=-1;x<=1;x++)for(int z=PIT_FAR;z<=PIT_NEAR;z++)for(int y=DOWN;y<=UP;y++){
+            var at=b.offset(x,y,z);var is=l.getBlockState(at);var was=carriage(x,y,z,up);
+            if(is!=was&&!was.isAir()&&(is.isAir()||TensionBlock.is(is,PLATFORM)))l.setBlock(at,was,FLAGS);
+        }
     }
     /**
      * 0.4.851: the way out of the last pit, on its near wall beside the platform. It had stood where the platform comes up, which left one rung of it under there: whoever stepped off the raised platform to either side was three
@@ -183,7 +193,7 @@ public final class DeepTensionRooms {
     }
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){
         var l=e.getServer().getLevel(HouseDimensions.INTERIOR);if(l==null)return;var b=base(l);if(b==null||!Chunks.column(l,b.offset(GATE)))return;
-        if(e.getServer().getTickCount()%20==0&&raised(l)&&Chunks.column(l,b.offset(-2,DOWN,PIT_NEAR)))ladder(l,b);
+        if(e.getServer().getTickCount()%20==0&&Chunks.column(l,b.offset(-2,DOWN,PIT_NEAR))&&Chunks.column(l,b.offset(1,DOWN,PIT_FAR))){springs(l,b,raised(l));if(raised(l))ladder(l,b);}
         var s=state(l);if(!s.contains("ReleasedBy"))return;
         if(!l.getBlockState(b.offset(GATE)).is(Blocks.IRON_DOOR)||!l.getBlockState(b.offset(GATE.above())).is(Blocks.IRON_DOOR)){s.remove("ReleasedBy");save(l,s);return;}
         boolean nearby=l.players().stream().anyMatch(p->p.getUUID().toString().equals(s.getString("ReleasedBy"))&&p.distanceToSqr(b.offset(GATE).getCenter())<16);

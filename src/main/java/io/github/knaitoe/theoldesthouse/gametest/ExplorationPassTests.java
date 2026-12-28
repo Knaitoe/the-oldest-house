@@ -674,6 +674,34 @@ public final class ExplorationPassTests {
                 exportRoom(l,b,place);
             }).thenSucceed();
     }
+    /** A reader with these keys held down, moved as their own game moves them. */
+    private static void keys(ServerPlayer p,float yaw,boolean jump,int ticks){p.setNoGravity(false);for(int i=0;i<ticks;i++){p.setYRot(yaw);p.setYHeadRot(yaw);p.zza=1;p.setJumping(jump);p.doTick();}p.zza=0;p.setJumping(false);}
+    @AfterBatch(batch="twin_lift_gallery") public static void twinLiftGalleryDone(ServerLevel l){twinLiftDone(l);}
+    /**
+     * 0.4.851: the gallery had its rails, and none across its east end. Whoever went along it past the opening to the lift went off the end of the boards, ten blocks down onto the hall's floor. A hall that stands since
+     * before is given them, once nobody is in the way.
+     */
+    @GameTest(template="empty",batch="twin_lift_gallery",timeoutTicks=2400)
+    public static void nobodyWalksOffTheEndOfTheTwinLiftsGallery(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);twinLift=f;var place=LabyrinthPlace.TWIN_LIFT;var b=f.base(place);var l=f.in;holdSlot(f,place);var p=NativeTestPlayers.survival(h,"twin_lift_gallery");f.players.add(p);
+        var rails=List.of(new BlockPos(7,10,-13),new BlockPos(7,10,-14));var post=b.offset(7,11,-14);var boards=b.offset(6,10,-14);
+        java.util.function.BooleanSupplier railed=()->rails.stream().allMatch(at->l.getBlockState(b.offset(at)).is(Blocks.DARK_OAK_FENCE)&&!l.getBlockState(b.offset(at.below())).isAir())&&l.getBlockState(post).is(Blocks.LANTERN)&&l.getBlockState(boards).isAir();
+        // Straight along it both ways, and to the east leaning on the hall's wall, into the corner where the rail ends at it.
+        Runnable along=()->{for(double z:new double[]{-12.5,-13.5})for(float yaw:new float[]{-135,-90,90})for(boolean jump:new boolean[]{false,true}){
+            p.teleportTo(l,b.getX()+3.5,b.getY()+10,b.getZ()+z,yaw,0);p.setDeltaMovement(Vec3.ZERO);keys(p,yaw,jump,90);keys(p,yaw,false,20);var at=p.position().subtract(Vec3.atLowerCornerOf(b));
+            h.assertTrue(at.y>9.9,"whoever goes along the gallery "+(yaw<0?"east":"west")+(jump?", jumping,":"")+" is kept on it: "+at);}};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
+            .thenExecute(()->{
+                TwinLift.build(l,b);LabyrinthBuilder.registerDoors(f.data(),place,b);along.run();h.assertTrue(railed.getAsBoolean(),"a rail across its east end, on boards, and the lantern up on its post");
+                // A hall that stands since before, solved long ago, its lantern on the boards, and somebody with their toes over the end of them.
+                p.teleportTo(l,b.getX()+.5,b.getY()+10,b.getZ()-13.5,0,0);TwinLift.gallery(l,b);h.assertTrue(PuzzleRooms.solved(f.data(),place),"solved");
+                for(var at:rails)for(var cell:List.of(at,at.below(),at.above()))l.setBlock(b.offset(cell),Blocks.AIR.defaultBlockState(),18);l.setBlock(boards,Blocks.LANTERN.defaultBlockState(),18);
+                p.teleportTo(l,b.getX()+6.9,b.getY()+10,b.getZ()-12.5,-90,0);p.setNoGravity(true);})
+            .thenIdle(40)
+            .thenExecute(()->{h.assertTrue(rails.stream().allMatch(at->l.getBlockState(b.offset(at)).isAir()),"nothing is put where somebody stands");p.teleportTo(l,b.getX()+3.5,b.getY()+10,b.getZ()-12.5,-90,0);})
+            .thenWaitUntil(()->h.assertTrue(railed.getAsBoolean(),"it has its rail once they have stepped back"))
+            .thenExecute(along).thenSucceed();
+    }
     private static LiteraryTests.Fixture turningStair;
     @AfterBatch(batch="turning_stair") public static void turningStairDone(ServerLevel l){if(turningStair!=null){turningStair.close();turningStair=null;}}
     /** 0.4.199, the Turning Landing's deep room: two geared landings; the way through needs the second handle, in a nook only one arrangement opens. */

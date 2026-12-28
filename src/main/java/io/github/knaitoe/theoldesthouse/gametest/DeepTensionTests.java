@@ -26,6 +26,7 @@ public final class DeepTensionTests {
     @AfterBatch(batch="deep_tension_safety") public static void safetyDone(ServerLevel l){close();}
     @AfterBatch(batch="deep_tension_pit") public static void pitDone(ServerLevel l){close();}
     @AfterBatch(batch="deep_tension_pit_old") public static void oldPitDone(ServerLevel l){close();}
+    @AfterBatch(batch="deep_tension_springs") public static void springsDone(ServerLevel l){close();}
     private static void close(){DeepTensionRooms.clearAll();if(active!=null){active.close();active=null;}}
     private static LiteraryTests.Fixture fixture(GameTestHelper h){
         active=new LiteraryTests.Fixture(h);var bounds=LabyrinthPlaces.slotBounds(active.origin,DeepTensionRooms.PLACE);
@@ -145,6 +146,30 @@ public final class DeepTensionTests {
         seq=Afoot.walk(h,seq,"over it to the far door",()->new Afoot(p[0],b).to(.5,0,-37.5)).thenExecute(()->h.assertTrue(Hand.reaches(p[0],b.offset(PuzzleRooms.farDoor(DeepTensionRooms.PLACE))),"their hand is on the far door"));
         Afoot.walk(h,seq,"and back to the entry",()->new Afoot(p[0],b).to(.5,0,-1.5))
             .thenExecute(()->h.assertTrue(HatchTests.getsOut(p[0],Vec3.atBottomCenterOf(b.offset(-2,DeepTensionRooms.DOWN,DeepTensionRooms.PIT_NEAR)),b.getY(),Direction.SOUTH,false),"the game itself lets them up the ladder and out on the landing")).thenSucceed();
+    }
+    /** How many springs reach from the platform's deck down to the pit's floor; whatever of one ends in the air fails. */
+    private static int springs(GameTestHelper h,ServerLevel l,BlockPos b,int deck){
+        int whole=0;
+        for(int x=-1;x<=1;x++)for(int z=DeepTensionRooms.PIT_FAR;z<=DeepTensionRooms.PIT_NEAR;z++){
+            var at=b.offset(x,deck,z);var top=l.getBlockState(at);h.assertTrue(TensionBlock.is(top,TensionBlock.Kind.PLATFORM)&&TensionBlock.stage(top)!=TensionBlock.SPRING&&TensionBlock.stage(top)!=TensionBlock.FOOT,"the deck has no hole in it: "+x+", "+z+" "+top);
+            int stage=TensionBlock.stage(top);boolean spring=stage!=TensionBlock.DECK;
+            while(stage==TensionBlock.DRAWN||stage==TensionBlock.SPRING){at=at.below();stage=TensionBlock.stage(l.getBlockState(at));h.assertTrue(stage==TensionBlock.SPRING||stage==TensionBlock.FOOT,"the spring under "+x+", "+z+" goes on at "+at.subtract(b).toShortString()+": "+l.getBlockState(at));}
+            if(spring){h.assertTrue(l.getBlockState(at.below()).isFaceSturdy(l,at.below(),Direction.UP)&&at.getY()-b.getY()==DeepTensionRooms.DOWN,"it stands on the floor of the pit: "+at.subtract(b).toShortString());whole++;}
+            for(var y=at.below();y.getY()>=b.getY()+DeepTensionRooms.DOWN;y=y.below())h.assertTrue(l.getBlockState(y).isAir(),"nothing hangs under it at "+y.subtract(b).toShortString()+": "+l.getBlockState(y));
+        }
+        return whole;
+    }
+    /** 0.4.851: the platform stands on springs, down in the pit and up at the landing. They had been drawn on the sides of every piece of its deck and had ended in the air half a block below. One raised before then is given them. */
+    @GameTest(template="empty",batch="deep_tension_springs",timeoutTicks=2400)
+    public static void theLastPlatformStandsOnItsSpringsDownInThePitAndUpAtTheLanding(GameTestHelper h){
+        var f=fixture(h);var l=f.in;var b=f.base(DeepTensionRooms.PLACE);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the rooms are resident")).thenExecute(()->{
+            build(f,b);h.assertTrue(springs(h,l,b,DeepTensionRooms.DOWN)==6,"six springs under it down in the pit");
+            var p=reader(h,f,"cable_springs");wheel(p,l,b,DeepTensionRooms.ENTRY,4);wheel(p,l,b,DeepTensionRooms.MIDDLE,2);wheel(p,l,b,DeepTensionRooms.FAR,2);h.assertTrue(DeepTensionRooms.raised(l),"the platform is up");
+            h.assertTrue(springs(h,l,b,DeepTensionRooms.UP)==6,"and six under it at the landing");
+            for(int x=-1;x<=1;x++)for(int z=DeepTensionRooms.PIT_FAR;z<=DeepTensionRooms.PIT_NEAR;z++)for(int y=DeepTensionRooms.DOWN;y<=DeepTensionRooms.UP;y++)
+                l.setBlock(b.offset(x,y,z),y==DeepTensionRooms.UP?TensionBlock.of(TensionBlock.Kind.PLATFORM,Direction.NORTH):Blocks.AIR.defaultBlockState(),18);
+        }).thenIdle(25).thenExecute(()->h.assertTrue(springs(h,l,b,DeepTensionRooms.UP)==6,"one that was raised before then has them too")).thenSucceed();
     }
     /** A platform that was raised before then has its ladder as soon as somebody is there, and nobody has it put where they stand. */
     @GameTest(template="empty",batch="deep_tension_pit_old",timeoutTicks=4800)

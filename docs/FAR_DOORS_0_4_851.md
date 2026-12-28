@@ -51,6 +51,28 @@ the near side, the valve's lever drops over by itself and the water runs back.
 In [the last of them](CABLE_AND_YARD_0_4_313.md) the cable brings a platform up over a pit. The pit is wider than the platform, and the ladder out of it stood where the platform comes
 up, which left one rung. Whoever stepped off to one side was three blocks down for good. The ladder hangs beside the platform now.
 
+The platform stands on springs, and those had been drawn as rows of dashes on the four sides of every piece of it, which ended in the air half a block over the floor. There are
+six under it now, pressed together down in the pit and drawn out from its floor when it is up.
+
+## Johnny Truant's lift
+
+[The lift whose brake he holds](TRUANT_SERVICE_0_4_307.md) lets readers down a shaft to the way on. From the foot it only ever went up empty, for somebody on the landing: whoever
+stepped back onto it stood there for nothing, and there is no other way up. While one reader was at the foot it did not come down for the others either, for he waits until
+everybody is aboard. And stopped in the shaft by its own brake it stayed there with whoever was on it, walls around them and the landing out of reach. Whoever steps on at the foot
+is taken up now, the empty car goes to whoever waits for it, and one stopped on the way goes on once its brake is eased off. It comes down onto nobody: with somebody in the pit it
+hangs over them until they are out.
+
+## The twin lift
+
+[The tall hall with two lifts on one counterweight](PUZZLE_ROOMS_0_4_199.md) has its far door on a gallery ten blocks up. The gallery was railed along its side and at one end.
+Whoever went on past the lift's opening walked off the other end and fell to the hall's floor. There is a rail across it now, and the lantern that stood on the boards there stands
+on its post.
+
+## The Other Platform
+
+The grille at the foot of [the exit stairs](OTHER_PLATFORM_0_4_808.md) folds back under a hand in two halves. Both folded the same way, which left one of them standing in the middle
+of the stairs, and a body going up the middle of either side was stopped at its bars. They fold back to the two walls now.
+
 ## Feet Up
 
 In [the house where the floor counts](FEET_UP_0_4_200.md) the way upstairs is the cage of the dumbwaiter: a foot on the stair is a touch, and puts whoever set it there back on
@@ -99,7 +121,8 @@ stands on the air a block above it.
 What is done by hand is right at once: the chair and the sideboard, wherever they have been left, the partitions, the sleeve and the padlock. So are the water, the ward's door and
 the doors of the still hall. In a shelf or an attic that stands, the roof is cut back, the beam goes and the lanterns are hung where they hang now as soon as somebody is there,
 but none of them where somebody has their head. A lantern that a reader has hung in one of those places themselves stays where it is. The last cable room is given its ladder once
-its platform is up. The shaft in both of Feet Up's houses is opened as somebody comes in, the boards over the stairs go when nobody is on them, and the wall behind the yard is
+its platform is up, and that platform its springs while somebody is near. The lift goes by its new rule at once, the gallery of the twin lift is railed once nobody is in the way, and
+a grille that stands folded is laid to the walls as soon as somebody is there. The shaft in both of Feet Up's houses is opened as somebody comes in, the boards over the stairs go when nobody is on them, and the wall behind the yard is
 opened at its two side doors once nobody is behind it.
 
 ## How it was tested
@@ -117,6 +140,10 @@ opened at its two side doors once nobody is behind it.
   `whoeverWaitsOnTheLandingForAFriendDoesNotKeepThemOut` leaves the first one waiting there. In `theDialStaysAsItWasTurnedWhileWhoeverTurnedItLeansOverTheEdge` nothing goes over by itself.
   `whoeverRunsTheWaterAcrossAndGoesBackDownComesUpToTheLandingAgain` has one turn around halfway.
 - `DeepTensionTests#whoeverStepsOffTheLastPlatformClimbsOutOfItsPitBeforeAndAfterItRises`, and `aPitFromBeforeThenIsGivenItsLadderBesideThePlatform`.
+  `theLastPlatformStandsOnItsSpringsDownInThePitAndUpAtTheLanding` looks at every piece of it, in a pit from before too.
+- `TruantServiceTests#theLiftComesForWhoeverIsAtItsFootAndTakesThemUpAgain`, `aCarStoppedInTheShaftGoesOnDownOnceItsBrakeIsEased`, and with two readers
+  `oneAtTheFootKeepsNobodyUpThereAndIsNotComeDownOn`.
+- `ExplorationPassTests#nobodyWalksOffTheEndOfTheTwinLiftsGallery`, and `OtherPlatformTests#theGrilleFoldedBackLetsAReaderUpTheExitStairs`.
 - `SecondPersonTests#irissSleeveIsTakenBackOffTheArmByAnEmptyHand` and `nothingOfTheirsIsSetDownOnTheAirOverAnother`.
 - `FeetUpTests#aReadersOwnBodyGoesOverTheFurnitureFromTheFrontDoorToTheAttic` and `theSameLeapsLeadUpThroughTheHouseLaterAndOneThatStoodBefore` go up both houses in one piece.
 - `HazardVarietyTests#whoeverGoesThroughAFloorClimbsOutAgainByEveryWayUp` stands at the foot of each stair in both rooms, new ones and ones from before.

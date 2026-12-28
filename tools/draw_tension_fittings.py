@@ -4,8 +4,8 @@ Draws, in native Minecraft pixels from fixed seeds: three materials (limewashed 
 painted mark where the counterweight should stand) and every part of the tension_fitting block, its models facing north (front to the
 room, back to the wall) and turned by its facing: a hand-wheel at three turns of its spokes on its drum; the cleat, cast off and made
 fast with the cable's turns round it; the counterweight on its shackle; the locking pin, seated, half drawn and drawn free; the cable
-(a run along the ceiling, a rise down a wall); the sheave at the head of the shaft; and the sprung platform. Writes the models, the
-block states and the blocks' names. --check verifies everything.
+(a run along the ceiling, a rise down a wall); the sheave at the head of the shaft; and the sprung platform, its deck and the springs
+it stands on. Writes the models, the block states and the blocks' names. --check verifies everything.
 """
 from pathlib import Path
 import argparse
@@ -139,18 +139,26 @@ def slats():
 
 
 def spring():
-    # The platform's side: its frame on top, the coils of the springs under it.
-    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-    fill(im, 0, 0, 16, 3, '#6e5a3e')
-    for x0 in (2, 11):
-        for y in range(3, 16, 2):
-            fill(im, x0, y, x0 + 3, y + 1, '#7a7e82')
+    """The steel of the platform's springs. 0.4.851: the springs had been rows of dashes on the four sides of every piece of the platform, which ended in the air half a block over the pit's floor."""
+    im = new(base='#74787c', seed=3076, spread=3)
+    for y in range(1, 16, 4):
+        for x in range(16):
+            dot(im, x, y, '#8c9094')
+    return im
+
+
+def joist():
+    # The timber the deck lies on, along the grain.
+    im = new(base='#6e5a3e', seed=3077, spread=3)
+    for y in (4, 9, 14):
+        for x in range(16):
+            dot(im, x, y, '#62503a')
     return im
 
 
 def textures():
     out = {f'block/tension_{k}.png': v for k, v in materials().items()}
-    t = {'iron': iron(), 'rope': rope(), 'weight': weight(), 'brass': brass(), 'slats': slats(), 'spring': spring(),
+    t = {'iron': iron(), 'rope': rope(), 'weight': weight(), 'brass': brass(), 'slats': slats(), 'spring': spring(), 'joist': joist(),
          'cleat_0': cleat(False), 'cleat_1': cleat(True)}
     for turn in range(3):
         t[f'wheel_{turn}'] = wheel(turn)
@@ -188,15 +196,31 @@ def fitting_models():
     m['cable_4'] = model([run, element([7, 0, 7], [9, 7, 9], {'all': 'r'})], {'r': 'rope'}, 'rope')
     m['sheave_0'] = model([element([7, 0, 4], [9, 10, 12], {'all': 'i'}), element([4, 10, 7], [12, 16, 9], {'all': 'i'}), element([7.5, 0, 0], [8.5, 1, 16], {'all': 'r'})],
                           {'i': 'iron', 'r': 'rope'}, 'iron')
-    m['platform_0'] = model([element([0, 13, 0], [16, 16, 16], {'up': 's', 'down': 's', 'north': 'f', 'south': 'f', 'east': 'f', 'west': 'f'},
-                                     uv={f: [0, 0, 16, 3] for f in ('north', 'south', 'east', 'west')}),
-                             element([0, 8, 0], [16, 13, 16], {'north': 'f', 'south': 'f', 'east': 'f', 'west': 'f'}, uv={f: [0, 3, 16, 8] for f in ('north', 'south', 'east', 'west')})],
-                            {'s': 'slats', 'f': 'spring'}, 'slats')
+    # The platform: its boards run to its front, over a beam along the edge there and a joist behind it. It stands on springs, pressed together down in the pit (0) and drawn out under it when it is up (1), over the
+    # two blocks below (2, and 3 on the floor); the pieces between those are deck alone (4).
+    deck = [element([0, 13, 0], [16, 16, 16], {'up': 's', 'down': 's', 'north': 'j', 'south': 'j', 'east': 'j', 'west': 'j'}),
+            element([0, 6, 0], [16, 13, 2], {k: 'j' for k in ('north', 'south', 'east', 'west', 'down')}),
+            element([0, 8, 13], [16, 13, 15], {k: 'j' for k in ('north', 'south', 'east', 'west', 'down')})]
+
+    def coil(y):
+        # A turn of the spring, climbing from one side to the other as seen from the front.
+        turn = element([5, y, 5], [11, y + 1, 11], {'all': 'c'})
+        turn['rotation'] = {'origin': [8, y + .5, 8], 'axis': 'z', 'angle': 22.5}
+        return turn
+
+    def coils(foot, top, rings):
+        return ([element([4, 0, 4], [12, 2, 12], {'all': 'i'})] if foot else []) + [element([7, 2 if foot else 0, 7], [9, top, 9], {'all': 'i'})] + [coil(y) for y in rings]
+    parts = {'s': 'slats', 'j': 'joist', 'i': 'iron', 'c': 'spring'}
+    m['platform_0'] = model(deck + coils(True, 13, (4, 6, 8, 10)), parts, 'slats')
+    m['platform_1'] = model(deck + coils(False, 13, (1, 5, 9)), parts, 'slats')
+    m['platform_2'] = model(coils(False, 16, (1, 5, 9, 13)), {'i': 'iron', 'c': 'spring'}, 'spring')
+    m['platform_3'] = model(coils(True, 16, (5, 9, 13)), {'i': 'iron', 'c': 'spring'}, 'spring')
+    m['platform_4'] = model(deck, {'s': 'slats', 'j': 'joist'}, 'slats')
     return m
 
 
 KINDS = ['wheel', 'cleat', 'weight', 'pin', 'cable', 'sheave', 'platform', 'release_bar']
-STAGES = {'wheel': 3, 'cleat': 2, 'weight': 1, 'pin': 3, 'cable': 5, 'sheave': 1, 'platform': 1, 'release_bar': 1}
+STAGES = {'wheel': 3, 'cleat': 2, 'weight': 1, 'pin': 3, 'cable': 5, 'sheave': 1, 'platform': 5, 'release_bar': 1}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 MAX_STAGE = 5
 NAMES = {'tension_fitting': 'Cable Gear', 'tension_plaster': 'Limewashed Plaster', 'tension_boards': 'Painted Loft Boards', 'tension_mark': 'Marked Plaster'}

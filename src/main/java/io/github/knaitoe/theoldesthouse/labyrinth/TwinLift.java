@@ -101,7 +101,7 @@ public final class TwinLift {
         // Light: a lantern down the middle of the hall, lanterns on the walkway's rail posts and at the gallery's end.
         PuzzleRooms.fill(l,b,0,12,-4,0,13,-4,Blocks.CHAIN.defaultBlockState());l.setBlock(b.offset(0,11,-4),Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true),FLAGS);
         l.setBlock(b.offset(-2,6,SZ+3),Blocks.LANTERN.defaultBlockState(),FLAGS);l.setBlock(b.offset(2,6,SZ+3),Blocks.LANTERN.defaultBlockState(),FLAGS);
-        l.setBlock(b.offset(6,10,-14),Blocks.LANTERN.defaultBlockState(),FLAGS);
+        endLantern(l,b);
         for(int x:new int[]{-7,7}){l.setBlock(b.offset(x,13,-4),Blocks.CHAIN.defaultBlockState(),FLAGS);l.setBlock(b.offset(x,12,-4),Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true),FLAGS);}
         LabyrinthBuilder.entrance(l,b,brick,floor,ceiling);
         LabyrinthBuilder.doors(l,b,PLACE);
@@ -117,8 +117,20 @@ public final class TwinLift {
         var rails=new ArrayList<BlockPos>();
         for(int x=-2;x<=2;x++){rails.add(new BlockPos(x,5,SZ+3));rails.add(new BlockPos(x,5,SZ-1));}
         for(int x=-3;x<=2;x++)rails.add(new BlockPos(x,10,-12));
-        rails.add(new BlockPos(-3,10,-13));rails.add(new BlockPos(-3,10,-14));
+        rails.add(new BlockPos(-3,10,-13));rails.add(new BlockPos(-3,10,-14));rails.addAll(EAST_END);
         return rails;
+    }
+    /** 0.4.851: the rail across the gallery's east end. There had been none, and past the end of its boards it is ten blocks down to the hall's floor. */
+    private static final List<BlockPos> EAST_END=List.of(new BlockPos(7,10,-13),new BlockPos(7,10,-14));
+    /** The lantern at that end, on the rail's post; on the boards, where it had been, it would be a step up over the rail. */
+    private static void endLantern(ServerLevel l,BlockPos b){l.setBlock(b.offset(7,11,-14),Blocks.LANTERN.defaultBlockState(),FLAGS);}
+    /** A hall that stands since before is given that rail, once nobody is in the way of it, and its lantern is moved. */
+    private static void eastEnd(ServerLevel l,BlockPos b){
+        var lantern=b.offset(6,10,-14);if(!Chunks.here(l,lantern))return;
+        for(var at:EAST_END)if(!Chunks.here(l,b.offset(at))||!l.getBlockState(b.offset(at)).isAir())return;
+        if(!l.getEntitiesOfClass(LivingEntity.class,new AABB(b.getX()+7,b.getY()+9,b.getZ()-14,b.getX()+8,b.getY()+12,b.getZ()-12)).isEmpty())return;
+        TurningLandings.fences(l,b,EAST_END);
+        if(l.getBlockState(lantern).is(Blocks.LANTERN)){l.setBlock(lantern,Blocks.AIR.defaultBlockState(),FLAGS);endLantern(l,b);}
     }
     /** The walkway's and the gallery's ladders, let down once the room is solved. */
     static void ladders(ServerLevel l,BlockPos b,List<BlockPos> rails){
@@ -228,7 +240,7 @@ public final class TwinLift {
         if(origin==null||l==null||LabyrinthData.get(server).door(PLACE.entryDoorId())==null)return;
         var b=LabyrinthPlaces.base(origin,PLACE);if(b==null||!Chunks.here(l,b))return;
         if(moving(l))step(l,b);
-        if(server.getTickCount()%(TICKS*4)==0)gallery(l,b);
+        if(server.getTickCount()%(TICKS*4)==0){eastEnd(l,b);gallery(l,b);}
     }
     /** Whether anyone has reached the top gallery: the room is solved, and the ladders let down. */
     public static void gallery(ServerLevel l,BlockPos b){

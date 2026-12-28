@@ -27,7 +27,8 @@ import net.minecraft.world.phys.shapes.*;
  * <li>The cable: a run along the ceiling (0), a rise down a wall (1). 0.4.827: a run held by an eye, with a drop from it, the eye's rod
  * up to a ceiling right over it (2) or a block higher (3), and a run that sags, the slack's loop hanging from it (4).</li>
  * <li>The sheave at the head of the shaft.</li>
- * <li>The sprung platform in front of the far door.</li>
+ * <li>The sprung platform in front of the far door: a piece of its deck on a spring pressed down to the pit's floor (0) or drawn out below it
+ * (1), and with no spring under it (4). 0.4.851: the drawn spring goes on through the two blocks below (2) down to its foot (3).</li>
  * </ul>
  */
 public final class TensionBlock extends HorizontalDirectionalBlock {
@@ -40,6 +41,8 @@ public final class TensionBlock extends HorizontalDirectionalBlock {
     public static final IntegerProperty STAGE=IntegerProperty.create("stage",0,4);
     /** A cable's stages. */
     public static final int RUN=0,RISE=1,HELD=2,HELD_LOW=3,SAG=4;
+    /** The platform's. */
+    public static final int PRESSED=0,DRAWN=1,SPRING=2,FOOT=3,DECK=4;
     public TensionBlock(Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(FACING,Direction.NORTH).setValue(KIND,Kind.CABLE).setValue(STAGE,0));}
     public static BlockState of(Kind kind,Direction facing){return of(kind,facing,0);}
     public static BlockState of(Kind kind,Direction facing,int stage){return PuzzleRegistry.TENSION.get().defaultBlockState().setValue(KIND,kind).setValue(FACING,facing).setValue(STAGE,Math.max(0,Math.min(4,stage)));}
@@ -62,12 +65,16 @@ public final class TensionBlock extends HorizontalDirectionalBlock {
             case PIN->box(f,5,5,8,11,11,16);
             case CABLE->s.getValue(STAGE)==RISE?box(f,7,0,7,9,16,9):box(f,0,7,7,16,9,9);
             case SHEAVE->Block.box(4,0,4,12,10,12);
-            case PLATFORM->Block.box(0,8,0,16,16,16);
+            case PLATFORM->switch(s.getValue(STAGE)){
+                case SPRING,FOOT->Block.box(4,0,4,12,16,12);
+                default->Block.box(0,8,0,16,16,16);
+            };
         };
     }
     @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){
         return switch(s.getValue(KIND)){
-            case PLATFORM,WEIGHT->getShape(s,l,p,c);
+            case PLATFORM->s.getValue(STAGE)==SPRING||s.getValue(STAGE)==FOOT?Shapes.empty():getShape(s,l,p,c);
+            case WEIGHT->getShape(s,l,p,c);
             default->Shapes.empty();
         };
     }

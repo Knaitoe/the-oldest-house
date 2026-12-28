@@ -84,6 +84,7 @@ A tall brick lift hall on three floors. From the door you see the far door high 
   - The bottom of each shaft holds water.
   - The west shaft's bottom opens onto the floor.
   - The east shaft has a ladder in a slot in its back wall, up to the walkway's height, with its own call cord in a niche beside it.
+  - The walkway and the gallery are railed, but for the openings to the lifts. (Until 0.4.851 the gallery had no rail across its east end, and whoever went on past the lift's opening fell ten blocks onto the hall's floor. The lantern there stands on that rail's post.)
 - **After the gallery.** Once anyone has stood on the gallery, ladders unroll from the walkway and the gallery, so the room is quick to cross again.
 
 ## The turning stair (Landing, deep)
@@ -145,6 +146,7 @@ All in `ExplorationPassTests`, each room in its own batch:
   - someone at the bottom of the east shaft safe under a lift stopping above and refused when it would come further, and the ladder out;
   - a lift sent down with its shaft clear stops short of someone who comes in under it, the other lift waits, nobody is hurt, and both go on once they are clear;
   - kept through a reload and a rebuild.
+- **`nobodyWalksOffTheEndOfTheTwinLiftsGallery`** (0.4.851): along the gallery both ways, walking and jumping; and a hall built before is given its rail.
 - **`theTurningStairNeedsBothHandles`:**
   - the geared handle alone never lines it up;
   - the intended solve;

@@ -505,6 +505,26 @@ public final class OtherPlatformTests {
                 h.assertTrue(OtherPlatform.click(p[0],b,PlatformSite.GATE.east(),f.own(p[0],P))&&!PlatformSite.gateOpen(at(f,PlatformSite.GATE))&&PlatformSite.gate(at(f,PlatformSite.GATE)),"and shuts again");}));
     }
 
+    @AfterBatch(batch="platform_folded") public static void done30(ServerLevel l){close();}
+    /**
+     * 0.4.851: both halves of the grille folded back the same way, which left the west one standing in the middle of the exit stairs, and a body going up the middle of either side of them was stopped at the bars.
+     * They fold back to the two walls now, and stop nobody. In a station left with its grille folded they are laid there as soon as somebody is there.
+     */
+    @GameTest(template="empty",batch="platform_folded",timeoutTicks=2400)
+    public static void theGrilleFoldedBackLetsAReaderUpTheExitStairs(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        java.util.function.BiFunction<Double,Boolean,Vec3> north=(x,jump)->{stand(p[0],x,0,PlatformSite.FAR_Z0+.5);p[0].setNoGravity(false);p[0].zza=1;p[0].setJumping(jump);
+            for(int i=0;i<90;i++){p[0].setYRot(180);p[0].setYHeadRot(180);p[0].doTick();}p[0].zza=0;p[0].setJumping(false);return rel(p[0]);};
+        Runnable up=()->{for(double x:new double[]{.5,1,1.5}){var r=north.apply(x,false);h.assertTrue(r.y==PlatformSite.ONWARD.getY()&&r.z<PlatformSite.ONWARD.getZ()+2,"whoever goes up the stairs at "+x+" is before the onward door: "+r);}};
+        Runnable walls=()->{var l=f.level(P);var west=f.base(P).offset(PlatformSite.GATE);
+            h.assertTrue(PlatformSite.gateOpen(l.getBlockState(west))&&PlatformSite.gateOpen(l.getBlockState(west.east()))&&l.getBlockState(west).getShape(l,west).bounds().maxX<.5&&l.getBlockState(west.east()).getShape(l,west.east()).bounds().minX>.5,"folded back to the two walls");};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("platform_folded",P);var r=north.apply(.5,true);h.assertTrue(r.y<2&&r.z>PlatformSite.GATE.getZ(),"the grille shut keeps them out: "+r);
+                stand(p[0],.5,0,PlatformSite.FAR_Z0+.5);Hand.on(h,p[0],f.base(P).offset(PlatformSite.GATE),"the grille");h.assertTrue(PlatformSite.gateOpen(at(f,PlatformSite.GATE)),"it folds back");up.run();walls.run();
+                for(int x=0;x<=1;x++)f.level(P).setBlock(f.base(P).offset(PlatformSite.GATE.east(x)),PlatformBlock.of(PlatformBlock.Kind.GRILLE,Direction.SOUTH,1),3);up.run();})
+            .thenWaitUntil(walls).thenExecute(()->{stand(p[0],1.5,0,PlatformSite.FAR_Z0+.5);Hand.on(h,p[0],f.base(P).offset(PlatformSite.GATE.east()),"the grille");h.assertTrue(PlatformSite.gate(at(f,PlatformSite.GATE))&&!PlatformSite.gateOpen(at(f,PlatformSite.GATE)),"and shuts again");
+                var r=north.apply(1.5,true);h.assertTrue(r.y<2&&r.z>PlatformSite.GATE.getZ(),"shut, it keeps them out: "+r);}));
+    }
+
     @AfterBatch(batch="platform_end_carriage") public static void done21(ServerLevel l){close();}
     @AfterBatch(batch="platform_end_after_fall") public static void done22(ServerLevel l){close();}
     @AfterBatch(batch="platform_next_evening") public static void done23(ServerLevel l){close();}

@@ -148,15 +148,17 @@ public final class PlatformSite {
         set(l,b,ENDING,fit(PlatformBlock.Kind.NOTICE,Direction.SOUTH,1));
         set(l,b,TIMETABLE,fit(PlatformBlock.Kind.TIMETABLE,Direction.SOUTH));
     }
-    /** A station built before 0.4.839 has the three notices and the timetable standing on its floors: they are hung up where a hand is answered now. */
+    /** A station built before 0.4.839 has the three notices and the timetable standing on its floors: they are hung up where a hand is answered now. One left with its grille folded before 0.4.851 has it laid to the two walls. */
     static void raise(ServerLevel l,BlockPos b){
+        var west=b.offset(GATE);
+        if(io.github.knaitoe.theoldesthouse.house.Chunks.here(l,west)&&io.github.knaitoe.theoldesthouse.house.Chunks.here(l,west.east())&&gateOpen(l.getBlockState(west))&&l.getBlockState(west).getValue(PlatformBlock.FACING)==Direction.SOUTH)gate(l,b,true);
         var all=java.util.List.of(SOURCE,NEAR_ENDING,ENDING,TIMETABLE);
         if(all.stream().anyMatch(at->!io.github.knaitoe.theoldesthouse.house.Chunks.here(l,b.offset(at)))||!PlatformBlock.is(l.getBlockState(b.offset(SOURCE).below()),PlatformBlock.Kind.NOTICE))return;
         for(var at:all)set(l,b,at.below(),AIR);
         boards(l,b);
     }
-    /** The grille across the exit stairs, shut or folded back. */
-    public static void gate(ServerLevel l,BlockPos b,boolean open){for(int x=0;x<=1;x++)set(l,b,GATE.offset(x,0,0),fit(PlatformBlock.Kind.GRILLE,Direction.SOUTH,open?1:0));}
+    /** The grille across the exit stairs, shut or folded back, its halves to the two walls (0.4.851: both had folded the same way, and the west one had stood in the middle of the stairs). */
+    public static void gate(ServerLevel l,BlockPos b,boolean open){for(int x=0;x<=1;x++)set(l,b,GATE.offset(x,0,0),fit(PlatformBlock.Kind.GRILLE,open&&x==0?Direction.NORTH:Direction.SOUTH,open?1:0));}
     /** Whether a block is the exit's grille, and whether it is folded back. */
     public static boolean gate(BlockState s){return PlatformBlock.is(s,PlatformBlock.Kind.GRILLE);}
     public static boolean gateOpen(BlockState s){return gate(s)&&s.getValue(PlatformBlock.STAGE)==1;}

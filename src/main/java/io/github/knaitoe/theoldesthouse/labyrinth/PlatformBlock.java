@@ -63,14 +63,14 @@ public final class PlatformBlock extends HorizontalDirectionalBlock {
             case DOOR->stage>=2?Shapes.or(t(f,0,0,5,2,16,11),t(f,14,0,5,16,16,11)):t(f,0,0,6,16,16,10);
         };
     }
-    /** The light hangs above a head and the rail lies under a foot; a gate shut stands as high as a fence; a door slid open is a way through. */
+    /** The light hangs above a head and the rail lies under a foot; a gate shut stands as high as a fence; a door slid open is a way through, and so is a gate folded back (0.4.851: a body going up the middle of either half of it had been stopped at the bars). */
     @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){
         var f=s.getValue(FACING);int stage=s.getValue(STAGE);
         return switch(s.getValue(KIND)){
             case TUBE_LIGHT,RAIL->Shapes.empty();
             case BENCH->t(f,1,0,4,15,8,13);
             case SEAT->t(f,0,0,3,16,7,15);
-            case GRILLE->stage==1?t(f,0,0,6,4,16,10):t(f,0,0,6,16,24,10);
+            case GRILLE->stage==1?Shapes.empty():t(f,0,0,6,16,24,10);
             case DOOR->stage>=2?Shapes.empty():t(f,0,0,6,16,16,10);
             default->getShape(s,l,p,c);
         };
