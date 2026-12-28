@@ -1276,6 +1276,7 @@ public final class BorrascaStory {
 
     /** 0.4.237: what the reader finds under the depot and behind the shed on the last night. Nothing is shown happening; it is all after. */
     private static void lowerRooms(ServerPlayer p,BlockPos b,CompoundTag own){
+        BorrascaRooms.turnHatch(p.serverLevel(),b);
         var r0=BorrascaRooms.rel(p,b);double x=r0.x,y=r0.y,z=r0.z;
         if(!own.getBoolean("LowerRooms")&&BorrascaRooms.inLowerRooms(x,y,z)){own.putBoolean("LowerRooms",true);cue(p,"A corridor under the depot, rooms along both sides. Every bolt is on this side of the door.");}
         if(!own.getBoolean("NellsRoom")&&BorrascaRooms.inRoom(BorrascaRooms.NELL_ROOM,x,y,z)){own.putBoolean("NellsRoom",true);cue(p,"Room 6. Scratched into the wall: "+FRIEND.toUpperCase(Locale.ROOT)+", and beside it your name, the way you both cut them into the tree. A woman is standing under them. She looks up.");

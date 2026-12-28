@@ -10,6 +10,7 @@ import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -73,8 +74,11 @@ public final class WinchesterHouse {
     public static final BlockPos FLOOR_WINDOW = new BlockPos(0, 6, -26);
     /** The door that opens on nothing, high in the court's west wall; the last room's door across the court. */
     public static final BlockPos NOTHING_DOOR = new BlockPos(14, 7, -26), LEDGER_DOOR = new BlockPos(22, 7, -59);
-    /** The stair's last steps go into the ceiling: the two cells over them, and the step in the floor above. */
-    public static final BlockPos HATCH_A = new BlockPos(-16, 6, -33), HATCH_B = new BlockPos(-16, 6, -34), TOP_STEP = new BlockPos(-16, 6, -35);
+    /**
+     * The stair's last steps go into the ceiling: the three cells over them, and the step in the floor above. 0.4.850: the first of the three had stayed shut, and nobody, upright or stooped, got past its edge: the last
+     * room and its ledger could not be reached (docs/HATCHES_0_4_850.md).
+     */
+    public static final BlockPos HATCH_FOOT = new BlockPos(-16, 6, -32), HATCH_A = new BlockPos(-16, 6, -33), HATCH_B = new BlockPos(-16, 6, -34), TOP_STEP = new BlockPos(-16, 6, -35);
     /** Where a reader the carpenters closed in wakes. */
     public static final BlockPos WAKE = new BlockPos(0, 0, -3);
     public static final int STRIKES = 13, STRIKE_EVERY = 140, LANES = 7;
@@ -300,7 +304,7 @@ public final class WinchesterHouse {
         var out = new ArrayList<BlockPos>();
         switch (s) {
             case DOOR13 -> { for (int y = 0; y <= 2; y++) out.add(new BlockPos(-28, y, -18)); }
-            case HATCH -> { out.add(HATCH_A);out.add(HATCH_B);out.add(TOP_STEP); }
+            case HATCH -> { out.add(HATCH_FOOT);out.add(HATCH_A);out.add(HATCH_B);out.add(TOP_STEP); }
             case BOARDS1 -> { for (int x = 15; x <= 23; x++) for (int z = -27; z <= -26; z++) out.add(new BlockPos(x, 6, z)); }
             case BOARDS2 -> { for (int z = -42; z <= -28; z++) for (int x = 22; x <= 23; x++) out.add(new BlockPos(x, 6, z)); }
             case BOARDS3 -> { for (int z = -58; z <= -43; z++) for (int x = 22; x <= 23; x++) out.add(new BlockPos(x, 6, z)); }
@@ -309,8 +313,9 @@ public final class WinchesterHouse {
     }
     public static void build(ServerLevel l, BlockPos b, Stage s) {
         switch (s) {
-            case DOOR13 -> { BuildBlocks.set(l, b.offset(-28, 0, -18), slab(0), F);for (int y = 1; y <= 2; y++) BuildBlocks.set(l, b.offset(-28, y, -18), Blocks.AIR.defaultBlockState(), F); }
-            case HATCH -> { BuildBlocks.set(l, b.offset(HATCH_A), Blocks.AIR.defaultBlockState(), F);BuildBlocks.set(l, b.offset(HATCH_B), Blocks.AIR.defaultBlockState(), F);
+            // 0.4.850: level with the spine as far as the first lane. The stair had begun right against the doorway, and whoever took that step had the lintel over their head.
+            case DOOR13 -> { for (var c : cells(s)) BuildBlocks.set(l, b.offset(c), Blocks.AIR.defaultBlockState(), F); }
+            case HATCH -> { for (var c : List.of(HATCH_FOOT, HATCH_A, HATCH_B)) BuildBlocks.set(l, b.offset(c), Blocks.AIR.defaultBlockState(), F);
                 BuildBlocks.set(l, b.offset(TOP_STEP), Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH).setValue(StairBlock.HALF, Half.BOTTOM), F); }
             default -> { for (var c : cells(s)) BuildBlocks.set(l, b.offset(c), Blocks.SPRUCE_PLANKS.defaultBlockState(), F); }
         }
@@ -325,9 +330,16 @@ public final class WinchesterHouse {
     /** Whether a piece of the way up stands as it does when built. */
     public static boolean built(ServerLevel l, BlockPos b, Stage s) {
         return switch (s) {
-            case DOOR13 -> l.getBlockState(b.offset(-28, 1, -18)).isAir();
-            case HATCH -> l.getBlockState(b.offset(HATCH_B)).isAir();
+            case DOOR13 -> cells(s).stream().allMatch(c -> l.getBlockState(b.offset(c)).isAir());
+            case HATCH -> Stream.of(HATCH_FOOT, HATCH_A, HATCH_B).allMatch(c -> l.getBlockState(b.offset(c)).isAir());
             default -> !l.getBlockState(b.offset(cells(s).getFirst())).isAir();
+        };
+    }
+    /** Whether nothing of it is left. A piece that was up when its house was last left before 0.4.850 is neither: it is made whole where somebody needs it, and comes down where nobody does. */
+    private static boolean down(ServerLevel l, BlockPos b, Stage s) {
+        return switch (s) {
+            case DOOR13, HATCH -> cells(s).stream().noneMatch(c -> l.getBlockState(b.offset(c)).isAir());
+            default -> !built(l, b, s);
         };
     }
     private static Vec3 centre(BlockPos b, BlockPos rel) { return Vec3.atCenterOf(b.offset(rel)); }
@@ -392,8 +404,8 @@ public final class WinchesterHouse {
         var all = readers(l, b);var runners = all.stream().filter(p -> running(d, p)).toList();
         boolean shutIn = all.stream().anyMatch(p -> zone(p, b) == Zone.STAIRS && !runners.contains(p));
         for (var stage : Stage.values()) {
-            boolean needed = stage == Stage.DOOR13 && shutIn || runners.stream().anyMatch(p -> wants(p, b, stage)), up = built(l, b, stage);
-            if (needed == up || !unwatched(l, b, stage) || !clear(l, b, stage)) continue;
+            boolean needed = stage == Stage.DOOR13 && shutIn || runners.stream().anyMatch(p -> wants(p, b, stage));
+            if ((needed ? built(l, b, stage) : down(l, b, stage)) || !unwatched(l, b, stage) || !clear(l, b, stage)) continue;
             if (needed) build(l, b, stage); else unbuild(l, b, stage);
             s.putInt(needed ? "Built" : "Taken", s.getInt(needed ? "Built" : "Taken") + 1);
         }

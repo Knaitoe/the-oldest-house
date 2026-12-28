@@ -327,7 +327,9 @@ final class BorrascaTown {
         // ("D-422: folding tables to the church, Sunday. Bring them back.").
         set(l,b,BorrascaSupper.PUT_AWAY.getX(),BorrascaSupper.PUT_AWAY.getY(),BorrascaSupper.PUT_AWAY.getZ(),BorrascaShopBlock.of(BorrascaShopBlock.Kind.FOLDED,Direction.NORTH));
         for(int x=8;x<=10;x++)for(int z=-189;z<=-188;z++)set(l,b,x,12,z,slab(Blocks.SPRUCE_SLAB,SlabType.BOTTOM));set(l,b,9,12,-189,slab(Blocks.SPRUCE_SLAB,SlabType.DOUBLE));set(l,b,9,12,-190,slab(Blocks.SPRUCE_SLAB,SlabType.BOTTOM));
-        box(l,b,18,12,-208,22,13,-205,Blocks.IRON_BLOCK);box(l,b,18,14,-208,22,14,-205,slab(Blocks.SMOOTH_STONE_SLAB,SlabType.BOTTOM));set(l,b,17,12,-206,Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,Direction.WEST));set(l,b,17,13,-206,Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,Direction.WEST));
+        box(l,b,18,12,-208,22,13,-205,Blocks.IRON_BLOCK);box(l,b,18,14,-208,22,14,-205,slab(Blocks.SMOOTH_STONE_SLAB,SlabType.BOTTOM));
+        // 0.4.850: the tank's neck on its lid, and the ladder up to it; it had ended half a block below the lid.
+        set(l,b,18,14,-206,Blocks.IRON_BLOCK);for(int y=12;y<=14;y++)set(l,b,17,y,-206,Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,Direction.WEST));
         for(int[] at:new int[][]{{-12,-170},{24,-170},{24,-210},{-27,-210}}){box(l,b,at[0],12,at[1],at[0],15,at[1],Blocks.IRON_BARS);set(l,b,at[0],16,at[1],Blocks.LANTERN);}
     }
 

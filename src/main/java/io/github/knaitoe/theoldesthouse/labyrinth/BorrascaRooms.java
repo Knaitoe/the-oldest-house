@@ -6,6 +6,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** New builds: one rising pine trail read as childhood, loss, denial and ordinary industry; BorrascaTown builds its buildings. */
@@ -321,11 +323,17 @@ public final class BorrascaRooms {
     private static void paint(ServerLevel l,BlockPos b,int x,int y,int z,Direction into){
         if(BuildBlocks.state(l,b.offset(x,y,z)).is(Blocks.LIGHT_GRAY_CONCRETE))BuildBlocks.set(l,b.offset(x,y,z),BorrascaWardBlock.course(y-6,into),F);
     }
+    /** 0.4.850: turns the hatch of a valley that stands since before to its ladder's side, once nobody is in the way of it (docs/HATCHES_0_4_850.md). */
+    static void turnHatch(ServerLevel l,BlockPos b){
+        var at=at(b,HATCH);if(!Chunks.here(l,at))return;
+        var lid=l.getBlockState(at);var ladder=l.getBlockState(at.below());if(!(lid.getBlock() instanceof TrapDoorBlock)||!ladder.is(Blocks.LADDER))return;
+        var side=ladder.getValue(LadderBlock.FACING);if(lid.getValue(TrapDoorBlock.FACING)!=side&&l.getEntitiesOfClass(LivingEntity.class,new AABB(at).inflate(0,.5,0)).isEmpty())l.setBlock(at,lid.setValue(TrapDoorBlock.FACING,side),F);
+    }
     /** 0.4.237: the rooms under the depot (see HATCH). Nothing in them is shown happening; what they were for is in the book. */
     private static void lowerRooms(ServerLevel l,BlockPos b){
         box(l,b,-25,5,-203,-13,9,-171,Blocks.LIGHT_GRAY_CONCRETE);
-        // The hatch in the back room's floor, and a ladder down through the rock.
-        BuildBlocks.set(l,b.offset(HATCH),Blocks.DARK_OAK_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.HALF,Half.TOP).setValue(TrapDoorBlock.FACING,Direction.NORTH).setValue(TrapDoorBlock.OPEN,false),F);
+        // The hatch in the back room's floor, and a ladder down through the rock. 0.4.850: both on the same side, or nobody climbs on over the last rung.
+        BuildBlocks.set(l,b.offset(HATCH),Blocks.DARK_OAK_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.HALF,Half.TOP).setValue(TrapDoorBlock.FACING,Direction.SOUTH).setValue(TrapDoorBlock.OPEN,false),F);
         box(l,b,-19,6,-202,-19,10,-202,Blocks.AIR);
         for(int y=6;y<=10;y++)BuildBlocks.set(l,b.offset(-19,y,-202),Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,Direction.SOUTH),F);
         // The corridor, and its far end.

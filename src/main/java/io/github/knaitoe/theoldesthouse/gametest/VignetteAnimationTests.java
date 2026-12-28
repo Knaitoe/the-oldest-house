@@ -457,7 +457,7 @@ public final class VignetteAnimationTests {
             f.at(p,place,-27.5,0,-15.5);p.setYRot(180);p.setXRot(0);WinchesterHouse.work(in,b);
             h.assertTrue(!WinchesterHouse.built(in,b,WinchesterHouse.Stage.DOOR13),"not while the reader is looking through the open door at it");
             p.setYRot(0);WinchesterHouse.work(in,b);
-            h.assertTrue(WinchesterHouse.built(in,b,WinchesterHouse.Stage.DOOR13)&&in.getBlockState(b.offset(-28,0,-18)).is(net.minecraft.world.level.block.Blocks.OAK_SLAB),"looking away, the wall is gone and the stair begins behind the door");
+            h.assertTrue(WinchesterHouse.built(in,b,WinchesterHouse.Stage.DOOR13)&&in.getBlockState(b.offset(-28,0,-18)).isAir()&&in.getBlockState(b.offset(-28,0,-19)).is(net.minecraft.world.level.block.Blocks.OAK_SLAB),"looking away, the wall is gone and the stair begins behind the door");
             // On the last flight, looking up: the hatch is cut, and behind them the 13 opens onto wall again.
             f.at(p,place,-15.5,WinchesterHouse.laneFloor(6),-25.5);p.setXRot(-90);WinchesterHouse.work(in,b);
             h.assertTrue(WinchesterHouse.built(in,b,WinchesterHouse.Stage.HATCH)&&in.getBlockState(b.offset(WinchesterHouse.TOP_STEP)).getBlock() instanceof net.minecraft.world.level.block.StairBlock,"the hatch is cut and the stair goes on into the room above");

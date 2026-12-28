@@ -13,7 +13,7 @@ or source-kind change, and nothing here is required to finish: the ending is sti
 
 All of it is inside the wire, so it is reached only on the last night, when the gate is open.
 
-- **The hatch.** In the depot's back room, a trapdoor in the floor and a ladder down through the rock.
+- **The hatch.** In the depot's back room, a trapdoor in the floor and a ladder down through the rock. (0.4.850: both hang on the same side, so that [one climbs on through it](HATCHES_0_4_850.md).)
 - **The corridor.** Concrete, lit by three lanterns, with six rooms down each side. Every room is three blocks square and holds a cot
   and a bucket. Every door is iron and every bolt is on the corridor side: a lever by each door opens it. A tag plate over each door
   gives the room's number.

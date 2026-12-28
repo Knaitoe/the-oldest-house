@@ -20,8 +20,8 @@ import net.minecraft.world.phys.AABB;
  * 0.4.832: where a reader can get to on their own feet. A body a little under a block wide and 1.8 high goes from the middle of one cell to
  * the middle of the next against the blocks' real shapes: on the level, up onto whatever is no higher than a jump, down any drop, up and
  * down what can be climbed, and through water; never into lava. A door or a gate that opens by hand counts as open, and an open trapdoor
- * over a ladder is climbed as the ladder is. Whoever hangs on a ladder or swims gets over an edge no higher than they are; for a jump one
- * has to stand on something.
+ * over a ladder is climbed as the ladder is. For a jump one has to stand on something; how far whoever hangs on a ladder or swims gets is
+ * said at {@link #over}.
  */
 public final class OnFoot {
     /** Where somebody stands: the middle of a cell, at the height their feet are at. */
@@ -29,7 +29,7 @@ public final class OnFoot {
         public double distance(double px,double py,double pz){return Math.sqrt(Mth.square(x+.5-px)+Mth.square(y-py)+Mth.square(z+.5-pz));}
         public String from(BlockPos b){return "["+(x-b.getX())+","+Math.round((y-b.getY())*100)/100D+","+(z-b.getZ())+"]";}
     }
-    private static final double HALF=.29,HIGH=1.8,JUMP=1.25,OVER=.25;
+    private static final double HALF=.29,HIGH=1.8,JUMP=1.25,SWIM=.8,CLIMB=.15;
     private final BlockGetter level;
     private final BoundingBox within;
     /** Cells nobody gets through, whatever stands in them. */
@@ -86,8 +86,9 @@ public final class OnFoot {
     }
     private static AABB body(double x,double y,double z){return new AABB(x-HALF,y+.001,z-HALF,x+HALF,y+HIGH,z+HALF);}
     /** Whether something there carries whoever hangs on it or swims in it. */
-    private boolean holds(int x,double y,int z){
-        var at=BlockPos.containing(x,y+.001,z);var state=level.getBlockState(at);if(state.is(BlockTags.CLIMBABLE)||state.getFluidState().is(FluidTags.WATER))return true;
+    private boolean holds(int x,double y,int z){var at=BlockPos.containing(x,y+.001,z);return level.getFluidState(at).is(FluidTags.WATER)||climbs(at);}
+    private boolean climbs(BlockPos at){
+        var state=level.getBlockState(at);if(state.is(BlockTags.CLIMBABLE))return true;
         if(!(state.getBlock() instanceof TrapDoorBlock)||!state.getValue(TrapDoorBlock.OPEN))return false;
         var under=level.getBlockState(at.below());if(level instanceof LevelReader l)return under.getBlock().makesOpenTrapdoorAboveClimbable(under,l,at.below(),state);
         // A home that is only planned yet is no level to be asked; in it there are the game's own ladders.
@@ -109,9 +110,26 @@ public final class OnFoot {
         }
         return Double.NaN;
     }
+    /**
+     * The highest edge somebody gets over on one side. From a floor it is a jump. Whoever swims gets out over a little less than a block above the water's last cell, and whoever climbs comes a hand's breadth over the last thing
+     * there is to hold on to. If that is a ladder and they face the very wall it hangs on, they get their feet on its top edge, and jump from there. 0.4.850, as the game itself moves a player (HatchTests); until then they had been
+     * let up more than a block over the last rung, and ladders that ended under a hatch were never heard of.
+     */
+    private double over(Spot spot,Direction side){
+        double over=stands(spot)?spot.y+JUMP:spot.y;int cell=Mth.floor(spot.y+.001);var at=new BlockPos(spot.x,cell,spot.z);
+        if(level.getFluidState(at).is(FluidTags.WATER))over=Math.max(over,cell+1+SWIM);
+        if(climbs(at))over=Math.max(over,cell+1+(edge(at,side)?JUMP:CLIMB));
+        return over;
+    }
+    /** Whether what stands in a cell is a plate along that side of it, as high as the cell. */
+    private boolean edge(BlockPos at,Direction side){
+        for(var shape:at(at.getX(),at.getY(),at.getZ()))if(shape.maxY>at.getY()+.99&&switch(side){
+            case NORTH->shape.maxZ<at.getZ()+.5;case SOUTH->shape.minZ>at.getZ()+.5;case WEST->shape.maxX<at.getX()+.5;default->shape.minX>at.getX()+.5;})return true;
+        return false;
+    }
     /** How far a body has to lift itself to get over what is under and before it. */
     private Set<Double> lifts(Spot spot,Direction side){
-        double most=stands(spot)?JUMP:OVER;var out=new TreeSet<>(List.of(0D,most));
+        double most=over(spot,side)-spot.y;var out=new TreeSet<>(List.of(0D));if(stands(spot))out.add(JUMP);
         for(int k=0;k<=1;k++)for(int y=Mth.floor(spot.y)-1;y<=Mth.floor(spot.y+most);y++)
             for(var shape:at(spot.x+k*side.getStepX(),y,spot.z+k*side.getStepZ()))if(shape.maxY>spot.y+1e-6&&shape.maxY<=spot.y+most+1e-6)out.add(shape.maxY-spot.y);
         return out;
@@ -129,7 +147,8 @@ public final class OnFoot {
         while(!next.isEmpty()){
             var spot=next.poll();if(enough!=null&&enough.test(spot))return spot;double cx=spot.x+.5,cz=spot.z+.5;
             if(holds(spot.x,spot.y,spot.z)){
-                if(spot.y+1<=within.maxY()&&free(body(cx,spot.y+1,cz)))link(spot,spot(spot.x,spot.y+1,spot.z),next);
+                // Up by whole cells, as far as there is something to hold on to; from the last of them over an edge, or not at all.
+                double up=Math.floor(spot.y+.001)+1;if(up<=within.maxY()&&holds(spot.x,up,spot.z)&&free(body(cx,up,cz)))link(spot,spot(spot.x,up,spot.z),next);
                 double low=Math.floor(spot.y+1e-6),under=spot.y-low>.01?low:stands(spot)?Double.NaN:holds(spot.x,low-1,spot.z)?low-1:floor(spot.x,low-.02,spot.z);
                 if(!Double.isNaN(under)&&free(body(cx,under,cz))){var down=spot(spot.x,under,spot.z);link(spot,down,next);if(holds(spot.x,under,spot.z))link(down,spot,next);}
             }

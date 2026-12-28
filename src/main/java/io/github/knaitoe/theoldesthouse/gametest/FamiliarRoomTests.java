@@ -183,7 +183,8 @@ public final class FamiliarRoomTests {
         var f=new LiteraryTests.Fixture(h);active=f;var place=LabyrinthPlace.FAMILIAR_KITCHEN;var b=f.base(place);var l=f.in;hold(f,place);KitchenFittings.clearAll();
         var p=NativeTestPlayers.survival(h,"kitchen_cook");f.players.add(p);var q=NativeTestPlayers.survival(h,"kitchen_guest");f.players.add(q);
         var hand=net.minecraft.world.InteractionHand.MAIN_HAND;
-        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the kitchen is resident"))
+        // A seat somebody has got up from goes in its own next tick: one of an earlier case may still be at the table.
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&l.getEntitiesOfClass(io.github.knaitoe.theoldesthouse.house.SeatEntity.class,new AABB(b).inflate(16)).isEmpty(),"the kitchen is resident, and nobody still sits in it"))
             .thenExecute(()->{
                 FamiliarRoom.build(l,b);LabyrinthBuilder.registerDoors(f.data(),place,b);
                 h.assertTrue(LabyrinthPacing.calm(place)&&!LabyrinthPacing.quiet(place),"the kitchen is calm: no growls, no hesitating pets");

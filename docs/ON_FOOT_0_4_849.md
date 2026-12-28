@@ -1,7 +1,7 @@
 # Every way on foot (0.4.849)
 
 A test of a story puts its reader down where the next thing is to be done. Whether anybody gets there had only been asked where somebody had thought of it. Now it has
-been asked of everything the tests click on: can a body that walks, steps up, jumps and climbs come to it from the door? For 83 spots the answer was no. Read one by one,
+been asked of what the tests click on in 97 of the 111 stories: can a body that walks, steps up, jumps and climbs come to it from the door? For 83 spots the answer was no. Read one by one,
 59 of them are as they should be: one crawls there, or rides, or the story opens the wall or carries its reader over, or a rope keeps people away on purpose. To 24, in
 four stories, nobody could come at all. Reading the places around them turned up the rest of this page.
 

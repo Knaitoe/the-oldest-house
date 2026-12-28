@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock;
 import java.util.ArrayList;
 import java.util.List;
@@ -7,9 +8,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.*;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -124,7 +127,17 @@ public final class ElkCarcassMap {
     private static final int[][] PATROL = {{34, -74}, {22, -96}, {8, -112}, {-18, -104}, {-44, -124}, {-34, -150}, {-14, -160},
             {6, -184}, {24, -196}, {46, -186}, {50, -146}, {40, -112}, {16, -134}, {-2, -146}};
 
+    private static final BlockState RUNG = Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH);
+
     private ElkCarcassMap() {}
+
+    /** 0.4.850: a yacht that stands since before has the top rung of its two ladders, once nobody is in the way of it (docs/HATCHES_0_4_850.md). */
+    static void topRungs(ServerLevel l, BlockPos b) {
+        for (var rel : new BlockPos[]{new BlockPos(6, 3, -6), HATCH}) {
+            var at = b.offset(rel);
+            if (Chunks.here(l, at) && l.getBlockState(at).isAir() && l.getBlockState(at.below()).is(Blocks.LADDER) && l.getEntitiesOfClass(LivingEntity.class, new AABB(at)).isEmpty()) l.setBlock(at, RUNG, F);
+        }
+    }
 
     // ------------------------------------------------------------------
     // The ground
@@ -1013,8 +1026,7 @@ public final class ElkCarcassMap {
             prop(6, 0, -3, LiteraryPropBlock.Kind.STAIN, Direction.NORTH, 0);
             set(-8, 0, -5, Blocks.BARREL);
             set(6, 0, -6, Blocks.AIR);
-            for (int y = 0; y <= 2; y++) set(6, y, -6, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH));
-            set(6, 3, -6, Blocks.AIR); // the hatch up to the aft deck
+            for (int y = 0; y <= 3; y++) set(6, y, -6, RUNG); // 0.4.850: up through the hatch in the aft deck, where the opening had stood empty (docs/HATCHES_0_4_850.md)
             for (int z : new int[]{-1, -3, -5}) { porthole(-9, z); porthole(9, z); }
             hang(0, 2, -3);
             // Corridor and four cabins.
@@ -1069,8 +1081,7 @@ public final class ElkCarcassMap {
             prop(0, 0, -28, G, Direction.SOUTH, 3);
             prop(1, 0, -30, LiteraryPropBlock.Kind.STAIN, Direction.EAST, 2);
             for (int y = 0; y <= 2; y++) set(0, y, -35, LiteraryRegistry.YACHT_PANEL.get());
-            for (int y = 0; y <= 2; y++) set(0, y, -34, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH));
-            set(HATCH.getX(), HATCH.getY(), HATCH.getZ(), Blocks.AIR);
+            for (int y = 0; y <= HATCH.getY(); y++) set(0, y, -34, RUNG); // 0.4.850: as far as the foredeck, as aft
             hang(-3, 2, -29);
         }
 

@@ -147,6 +147,7 @@ public final class ElkHunt {
         if(!LabyrinthBuilder.isPlaceReady(first.server,PLACE))return;
         var b=LiteraryVignettes.base(first,PLACE);
         if(b==null)return;
+        ElkCarcassMap.topRungs(first.serverLevel(),b);
         var a=killer(first,b);if(a==null)return;
         var d=LabyrinthData.get(first.server);
         var group=players.stream().map(p->new Reader(p,LiteraryVignettes.personal(d,p.getUUID(),PLACE))).toList();

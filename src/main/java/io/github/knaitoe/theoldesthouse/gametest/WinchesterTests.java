@@ -148,4 +148,31 @@ public final class WinchesterTests {
             .thenIdle(1).thenSucceed();
     }
     @AfterBatch(batch="winchester_shut_in") public static void shutInDone(ServerLevel l){close();}
+
+    /**
+     * 0.4.850: from the bell to the last room before the thirteenth stroke, by a body that has to fit ({@link Afoot}), upright all the way (docs/HATCHES_0_4_850.md). The cases that play this night set their reader down
+     * beyond each piece of the way as it was built, and none had ever gone it.
+     */
+    @GameTest(template="empty",batch="winchester_way_up",timeoutTicks=6000)
+    public static void theWayUpIsWalkedUprightBeforeTheThirteenthStroke(GameTestHelper h){
+        var f=fixture(h);var p=f.player("winchester_walks",P);var b=f.base(P);
+        var seq=h.startSequence().thenExecute(()->{f.at(p,P,.5,0,-50.5);rings(f,p);h.assertTrue(struck(f,p),"the clock has begun to strike");});
+        seq=up(h,f,p,seq,"to the door with the brass thirteen",-27.5,0,-15.5,WinchesterHouse.Stage.DOOR13,null);
+        seq=up(h,f,p,seq,"in by it and up the seven flights",-15.5,3.5,-29.5,WinchesterHouse.Stage.HATCH,null);
+        seq=up(h,f,p,seq,"up through the ceiling, and over the joists to the door that opens on nothing",12.5,7,-25.5,WinchesterHouse.Stage.BOARDS1,()->{
+            var door=b.offset(WinchesterHouse.NOTHING_DOOR);f.in.setBlock(door,f.in.getBlockState(door).setValue(DoorBlock.OPEN,true),2);});
+        seq=up(h,f,p,seq,"out on the first boards",20.5,7,-25.5,WinchesterHouse.Stage.BOARDS2,null);
+        seq=up(h,f,p,seq,"along the court",22.5,7,-37.5,WinchesterHouse.Stage.BOARDS3,null);
+        Afoot.walk(h,seq,"to the last room",()->new Afoot(p,b).find(22.5,7,-61.5))
+            .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("Ready"),"the last room is theirs"))
+            .thenExecute(()->h.assertTrue(f.own(p,P).getInt("Walled")==0&&f.own(p,P).getInt("Strikes")<WinchesterHouse.STRIKES,"before the thirteenth stroke: "+f.own(p,P).getInt("Strikes")))
+            .thenIdle(1).thenSucceed();
+    }
+    /** Walks there, and turns around until the carpenters have built what comes next: they do it where nobody is looking. */
+    private static GameTestSequence up(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer p,GameTestSequence seq,String what,double x,double y,double z,WinchesterHouse.Stage next,Runnable there){
+        return Afoot.walk(h,seq,what,()->new Afoot(p,f.base(P)).find(x,y,z))
+            .thenExecute(()->{if(there!=null)there.run();p.setYRot(p.getYRot()+180);p.setYHeadRot(p.getYRot());p.setXRot(0);})
+            .thenWaitUntil(()->h.assertTrue(built(f,next),"the carpenters have done their part: "+next));
+    }
+    @AfterBatch(batch="winchester_way_up") public static void wayUpDone(ServerLevel l){close();}
 }

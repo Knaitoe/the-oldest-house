@@ -19,7 +19,7 @@ place now, and a fifth goes to the next one (`SceneInstances.PARTIES`).
 - **Work Print:** a suit for each who needs one, a camera that comes back to its tripod, a phone that rings until everybody it is for has
   answered.
 - **Winchester:** one bell for everybody in the house. A reader who came to the last room without having read the ledger in the hall could
-  never go up again to finish, alone or with friends. The way is opened for them.
+  never go up again to finish, alone or with friends. The way is opened for them. (Nobody came to the last room at all before [0.4.850](HATCHES_0_4_850.md).)
 
 A door held open for friends says so when it is too late to follow. The accounts name who was there, and no line written for two says "both" to
 four.

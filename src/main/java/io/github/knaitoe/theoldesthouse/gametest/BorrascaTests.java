@@ -82,6 +82,7 @@ public final class BorrascaTests {
     private static void cleanup(){if(active!=null){active.close();active=null;}}
     @AfterBatch(batch="borrasca_motion") public static void motionDone(ServerLevel l){cleanup();}
     @AfterBatch(batch="borrasca_low") public static void lowDone(ServerLevel l){cleanup();}
+    @AfterBatch(batch="borrasca_hatch") public static void hatchDone(ServerLevel l){cleanup();}
     @AfterBatch(batch="borrasca_four") public static void fourDone(ServerLevel l){cleanup();}
     @AfterBatch(batch="borrasca_private") public static void privateDone(ServerLevel l){cleanup();}
     @AfterBatch(batch="borrasca_build") public static void buildDone(ServerLevel l){cleanup();}
@@ -1188,6 +1189,26 @@ public final class BorrascaTests {
                 f.refresh(p);h.assertTrue(f.out.getBlockState(BorrascaRooms.at(f.base(p),BorrascaComic.SILL_EAST)).isAir()&&BorrascaBelongings.valid(p,f.own(p),BorrascaComic.KEY,f.actor(p,"CastKimber").getMainHandItem()),"it stays with her");
             })
             .thenSucceed();
+    }
+
+    /**
+     * 0.4.850: down through the hatch under the depot and up again, by the game's own movement and with no key but the one for forward (docs/HATCHES_0_4_850.md). The lid had stood on the other side of the opening than the ladder,
+     * and a ladder goes on over its last rung only where both are on the same side. A lid that hangs the old way is turned while nobody is in it, and stays open or shut as it was.
+     */
+    @GameTest(template="empty",batch="borrasca_hatch",timeoutTicks=2400)
+    public static void whoeverGoesDownUnderTheDepotGetsUpAgain(GameTestHelper h){
+        var f=new Fixture(h);var p=f.player("pine_hatch");
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.loaded(),"native sections loaded")).thenExecute(()->{f.enter(p);f.stage(p,4);}).thenWaitUntil(()->h.assertTrue(f.own(p).getBoolean("CastRecalled"),"the last night")).thenExecute(()->{
+            var b=f.base(p);var l=f.out;var hatch=BorrascaRooms.at(b,BorrascaRooms.HATCH);var foot=BorrascaRooms.at(b,-19,6,-202);var built=l.getBlockState(hatch);
+            h.assertTrue(built.getBlock() instanceof TrapDoorBlock&&!built.getValue(TrapDoorBlock.OPEN)&&l.getBlockState(foot).is(Blocks.LADDER)&&l.getBlockState(hatch.below()).is(Blocks.LADDER),"a shut hatch over a ladder");
+            l.setBlock(hatch,built.setValue(TrapDoorBlock.OPEN,true),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);HatchTests.leadsOut(h,p,foot,hatch.getY()+1,"the hatch under the depot");
+            for(boolean open:new boolean[]{true,false}){
+                l.setBlock(hatch,built.setValue(TrapDoorBlock.FACING,Direction.NORTH).setValue(TrapDoorBlock.OPEN,open),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);
+                p.moveTo(hatch.getX()+.5,hatch.getY()-.5,hatch.getZ()+.5);f.refresh(p);h.assertTrue(l.getBlockState(hatch).getValue(TrapDoorBlock.FACING)==Direction.NORTH,"nothing is turned with somebody in it");
+                p.moveTo(hatch.getX()+.5,foot.getY(),hatch.getZ()+3.5);f.refresh(p);var now=l.getBlockState(hatch);
+                h.assertTrue(now.getValue(TrapDoorBlock.FACING)==l.getBlockState(hatch.below()).getValue(LadderBlock.FACING)&&now.getValue(TrapDoorBlock.OPEN)==open&&now.getValue(TrapDoorBlock.HALF)==built.getValue(TrapDoorBlock.HALF),"a hatch from before is turned to its ladder, "+(open?"open":"shut")+" as it was: "+now);
+            }
+        }).thenSucceed();
     }
 
     @GameTest(template="empty",batch="borrasca_lower",timeoutTicks=2400)

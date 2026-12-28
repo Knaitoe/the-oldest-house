@@ -415,7 +415,7 @@ public final class ArchitectureTests {
         // 0.4.201: the Winchester's way up, every piece built as on a night: seven one-wide flights each half a block above the
         // last at its turn, the steps into the ceiling through the cut hatch, the joists and the window in the floor, the boards.
         for(var stage:WinchesterHouse.Stage.values())WinchesterHouse.build(level,b,stage);
-        supportedBody(h,level,b,-28,WinchesterHouse.laneFloor(0),-18,"Winchester, behind the brass 13");
+        supportedBody(h,level,b,-28,0,-18,"Winchester, behind the brass 13");
         for(int k=0;k<WinchesterHouse.LANES;k++)for(int z=-31;z<=-19;z++)supportedBody(h,level,b,WinchesterHouse.laneX(k),WinchesterHouse.laneFloor(k),z,"Winchester flight "+(k+1));
         for(int k=0;k<WinchesterHouse.LANES-1;k++){int z=k%2==0?-32:-18;supportedBody(h,level,b,WinchesterHouse.laneX(k),WinchesterHouse.laneFloor(k),z,"Winchester turn "+(k+1));
             for(int dx=1;dx<=2;dx++)supportedBody(h,level,b,WinchesterHouse.laneX(k)+dx,WinchesterHouse.laneFloor(k+1),z,"Winchester turn "+(k+1));}
