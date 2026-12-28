@@ -29,10 +29,11 @@ A partition is a wall of hinged oak panels as wide as the room and two blocks hi
   nothing in the room, not a chair, the table or the sideboard, can be climbed to get over.
 - **Pushing it.** A hand on any panel pushes the whole partition one panel's length along its track, away from the reader, with a
   rumble. It stops at the end of its track, at furniture, and at anyone in its way: it never moves into a body.
-- **From beside it.** In a recess, or in a doorway, off the track, the reader is beside the partition rather than in front of it. Up or
-  down the track from them, it comes a panel's length toward them. Once it stands right before them, it goes the way they face. So it
-  can be brought right past whoever is standing there, and they step out on its other side. Until 0.4.851 it had gone the way they
-  faced from farther off as well, which was always away from them, and nobody got past the first partition.
+- **From beside it.** In a recess or a doorway that opens onto its track, the reader is beside the partition rather than in front of it.
+  Up or down the track from them, it comes a panel's length toward them. Once it stands right before them, it goes the way they face.
+  So it can be brought right past whoever is standing there, and they step out on its other side. Until 0.4.851 it had gone the way
+  they faced from farther off as well, which was always away from them, and nobody got past the first partition. From a doorway beyond
+  either end of its track, as the pantry's are in the early room, it still does.
 - **Undoing.** Every move can be undone, by pushing it back from its other side or by drawing it back from the recess or the doorway.
 
 ## The folding room (early)

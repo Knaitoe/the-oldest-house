@@ -43,7 +43,7 @@ Each of these doors now stands in something that belongs where it is, and the ha
 | Black City | the mountain behind the hut |
 | the hotel's grounds | a bay of the hotel's rear wall |
 | Zampanò's courtyard | the archway, closed down to one door |
-| the yards, Truant's three among them | the House's own white back wall, a framed door in the hedge, or the stockyard's shed |
+| the yards, Truant's three among them | the House's own white back wall, a framed door in the hedge, or the stockyard's shed (in the yard friends meet in, the wall has three doorways since 0.4.851) |
 
 Where a front stood already (Replacement, Polaroid Trail, Fallow, Left/Right, Last Seen, the Sleeping King, Dead Air, A Good Night Out) it has the rest of
 its building now, and where the door is built into something the place has whole (The List, the Second Person, A Little Longer, the Pitt, the yacht) what

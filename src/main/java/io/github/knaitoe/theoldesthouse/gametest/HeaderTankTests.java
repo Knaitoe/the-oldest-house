@@ -29,6 +29,8 @@ public final class HeaderTankTests {
     @AfterBatch(batch="header_tanks") public static void deepDone(ServerLevel l){if(active!=null){active.close();active=null;}HeaderTanks.clearAll();}
     @AfterBatch(batch="header_tanks_after") public static void afterDone(ServerLevel l){if(active!=null){active.close();active=null;}HeaderTanks.clearAll();}
     @AfterBatch(batch="header_tanks_back") public static void backDone(ServerLevel l){if(active!=null){active.close();active=null;}HeaderTanks.clearAll();}
+    @AfterBatch(batch="header_tanks_waits") public static void waitsDone(ServerLevel l){if(active!=null){active.close();active=null;}HeaderTanks.clearAll();}
+    @AfterBatch(batch="header_tanks_edge") public static void edgeDone(ServerLevel l){if(active!=null){active.close();active=null;}HeaderTanks.clearAll();}
     private static void hold(LiteraryTests.Fixture f,LabyrinthPlace place){var slot=LabyrinthPlaces.slotBounds(f.origin,place);f.chunks.hold(f.in,new AABB(slot.minX(),slot.minY(),slot.minZ(),slot.maxX()+1,slot.maxY()+1,slot.maxZ()+1));}
     private static boolean press(ServerLevel l,ServerPlayer p,BlockPos at){return l.getBlockState(at).useWithoutItem(l,p,new BlockHitResult(at.getCenter(),Direction.UP,at,false)).consumesAction();}
     private static void stand(ServerPlayer p,ServerLevel l,BlockPos b,double x,double y,double z){p.teleportTo(l,b.getX()+x,b.getY()+y,b.getZ()+z,0,0);}
@@ -128,19 +130,25 @@ public final class HeaderTankTests {
         var b=f.base(HeaderTanks.DEEP);var p=NativeTestPlayers.survival(h,who);f.players.add(p);
         p.teleportTo(f.in,b.getX()+.5,b.getY(),b.getZ()+1.5,180,0);p.hasChangedDimension();p.setNoGravity(true);p.setDeltaMovement(Vec3.ZERO);return p;
     }
-    /** From the entry, on foot and by hand: the near platform up, over it to the landing, and from there the water across into the far pit. */
-    private static GameTestSequence across(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] who,String name){
+    /** From the entry, on foot and by hand: the near platform up, over it to the landing, and there the transfer valve turned toward the far pit. */
+    private static GameTestSequence turned(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] who,String name){
         var place=HeaderTanks.DEEP;var b=f.base(place);var l=f.in;var valve=b.offset(HeaderTanks.DEEP_VALVE);var transfer=b.offset(HeaderTanks.TRANSFER_AT);hold(f,place);
         var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the rooms are resident"))
             .thenExecute(()->{h.assertTrue(LabyrinthBuilder.buildOne(l.getServer(),place),"the House builds the rooms");f.built.add(place);who[0]=atTheDoor(h,f,name);});
         seq=Afoot.walk(h,seq,"to the feed valve",()->new Afoot(who[0],b).to(.5,0,-1.5).to(-2.5,0,-2.5)).thenExecute(()->{Hand.on(h,who[0],valve,"the feed valve");Hand.on(h,who[0],valve,"the feed valve");h.assertTrue(HeaderTanks.valveOpen(l,b,place),"the feed valve is open");})
             .thenWaitUntil(()->h.assertTrue(HeaderTanks.level(l,b,HeaderTanks.NEAR)==4,"the near platform rises to the landing")).thenExecute(()->Hand.on(h,who[0],valve,"the feed valve again"));
-        return Afoot.walk(h,seq,"over the near platform to the landing",()->new Afoot(who[0],b).to(.5,0,-2.5).to(.5,0,-9.5).to(2.5,0,-9.5)).thenExecute(()->{Hand.on(h,who[0],transfer,"the transfer valve");Hand.on(h,who[0],transfer,"the transfer valve");})
-            .thenWaitUntil(()->h.assertTrue(HeaderTanks.level(l,b,HeaderTanks.NEAR)==0&&HeaderTanks.level(l,b,HeaderTanks.FAR)==5,"the near pit runs into the far one"));
+        return Afoot.walk(h,seq,"over the near platform to the landing",()->new Afoot(who[0],b).to(.5,0,-2.5).to(.5,0,-9.5).to(2.5,0,-9.5)).thenExecute(()->{Hand.on(h,who[0],transfer,"the transfer valve");Hand.on(h,who[0],transfer,"the transfer valve");});
+    }
+    /** And the water across into the far pit. */
+    private static GameTestSequence across(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] who,String name){
+        return turned(h,f,who,name).thenWaitUntil(()->runAcross(h,f));
+    }
+    private static void runAcross(GameTestHelper h,LiteraryTests.Fixture f){
+        var b=f.base(HeaderTanks.DEEP);h.assertTrue(HeaderTanks.level(f.in,b,HeaderTanks.NEAR)==0&&HeaderTanks.level(f.in,b,HeaderTanks.FAR)==5,"the near pit runs into the far one");
     }
     /**
-     * 0.4.851: what somebody who is across leaves behind them. The water that carried them over stood in the far pit then, and the valve that brings it back is on the landing: nobody who came by the entry afterwards had enough left
-     * to raise the near platform by.
+     * 0.4.851: what somebody who is across leaves behind them. The water that carried them over stood in the far pit then, and the valve that brings it back is on the landing: for whoever came by the entry afterward there was not
+     * enough left to raise the near platform.
      */
     @GameTest(template="empty",batch="header_tanks_after",timeoutTicks=9600)
     public static void whoeverComesToTheHeaderTanksAfterSomebodyIsAcrossWalksThroughAndBack(GameTestHelper h){
@@ -152,7 +160,28 @@ public final class HeaderTankTests {
         seq=Afoot.walk(h,seq,"the next reader, from the entry to the far door",()->new Afoot(next[0],b).to(.5,0,-2.5).to(.5,0,-9.5).to(.5,0,-14.5)).thenExecute(()->h.assertTrue(Hand.reaches(next[0],b.offset(PuzzleRooms.farDoor(place))),"their hand is on the far door"));
         Afoot.walk(h,seq,"and back to the entry",()->new Afoot(next[0],b).to(.5,0,-9.5).to(.5,0,-1.5)).thenSucceed();
     }
-    /** 0.4.851: and before anybody is across: whoever ran the water over and went back down the near side had left themselves nothing to come up to the landing by, and nobody else either. */
+    /** 0.4.851: the same with the first reader still there. They have come straight back from the doorway and wait on the landing for a friend, and nothing tells them that they are what keeps the friend out. */
+    @GameTest(template="empty",batch="header_tanks_waits",timeoutTicks=9600)
+    public static void whoeverWaitsOnTheLandingForAFriendDoesNotKeepThemOut(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=HeaderTanks.DEEP;var b=f.base(place);var first=new ServerPlayer[1];var next=new ServerPlayer[1];
+        var seq=across(h,f,first,"tanks_waiting");
+        seq=Afoot.walk(h,seq,"over the far platform",()->new Afoot(first[0],b).to(.5,0,-9.5).to(.5,-1,-12.6)).thenWaitUntil(()->h.assertTrue(PuzzleRooms.solved(f.data(),place),"the first reader is across"));
+        seq=Afoot.walk(h,seq,"straight back to the landing",()->new Afoot(first[0],b).to(.5,0,-10.4).to(-1.5,0,-9.5)).thenExecute(()->next[0]=atTheDoor(h,f,"tanks_friend")).thenIdle(100);
+        Afoot.walk(h,seq,"the friend, from the entry to the landing",()->new Afoot(next[0],b).to(.5,0,-2.5).to(.5,0,-9.5)).thenSucceed();
+    }
+    /** 0.4.851: the valve only goes over by itself where nobody is there to turn it. Whoever leans over the landing's edge, to watch the platform they have come by sink, is there. */
+    @GameTest(template="empty",batch="header_tanks_edge",timeoutTicks=9600)
+    public static void theDialStaysAsItWasTurnedWhileWhoeverTurnedItLeansOverTheEdge(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=HeaderTanks.DEEP;var b=f.base(place);var l=f.in;var who=new ServerPlayer[1];
+        turned(h,f,who,"tanks_edge").thenWaitUntil(()->h.assertTrue(HeaderTanks.level(l,b,HeaderTanks.NEAR)==3,"the near platform sinks away from the landing"))
+            .thenExecute(()->{
+                // As far out as a stooping reader gets, which is as far as the landing carries them.
+                var p=who[0];p.setNoGravity(false);p.setShiftKeyDown(true);for(int i=0;i<60;i++){p.setYRot(0);p.setYHeadRot(0);p.xxa=0;p.zza=.3F;p.setJumping(false);p.doTick();}
+                h.assertTrue(Math.abs(p.getY()-b.getY())<.01&&p.getZ()>b.getZ()-8,"they lean out over the pit from the landing: "+p.position().subtract(Vec3.atLowerCornerOf(b)));})
+            .thenWaitUntil(()->runAcross(h,f)).thenIdle(40)
+            .thenExecute(()->h.assertTrue(HeaderTanks.transfer(l,b)==1&&HeaderTanks.level(l,b,HeaderTanks.FAR)==5,"the dial stays as they have turned it: "+HeaderTanks.transfer(l,b))).thenSucceed();
+    }
+    /** 0.4.851: and before anybody is across: whoever ran the water over and went back down the near side could not come up to the landing again, and neither could anybody else. */
     @GameTest(template="empty",batch="header_tanks_back",timeoutTicks=9600)
     public static void whoeverRunsTheWaterAcrossAndGoesBackDownComesUpToTheLandingAgain(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=HeaderTanks.DEEP;var b=f.base(place);var l=f.in;var who=new ServerPlayer[1];

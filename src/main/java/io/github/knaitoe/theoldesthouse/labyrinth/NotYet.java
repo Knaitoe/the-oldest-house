@@ -85,7 +85,7 @@ public final class NotYet {
             var mine=NotYetMending.cot(own);if(mine!=null)NotYetTrial.lamp(p.serverLevel(),b,mine,true);
         }
         // 0.4.666: a reader who stayed down has their cot made, and it stays made for them.
-        if(own.getBoolean("StayedDown")&&!NotYetTrial.lying(p.getUUID())){var mine=NotYetMending.cot(own);if(mine!=null)NotYetTrial.cot(p.serverLevel(),b,mine,NotYetBlock.MADE);}
+        if(own.getBoolean("StayedDown")&&!NotYetTrial.lying(p.getUUID())){var mine=NotYetMending.cot(own);if(mine!=null)NotYetTrial.cot(p.serverLevel(),b,mine,NotYetBlock.MADE);NotYetTrial.comesTo(p,b,r);}
         NotYetMending.reader(p,b,own);
     }
 

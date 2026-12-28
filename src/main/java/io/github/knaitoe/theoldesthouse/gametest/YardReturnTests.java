@@ -4,12 +4,17 @@ import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.HouseTransitionEvents;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import io.github.knaitoe.theoldesthouse.opening.OpeningSequence;
+import java.util.HashMap;
+import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.*;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.gametest.*;
@@ -67,5 +72,60 @@ public final class YardReturnTests {
                 h.assertTrue(WitnessAccount.count(d,p.getUUID())==0&&WitnessAccount.count(d,q.getUUID())==0,"meeting on the gravel grants neither reader another story's credit");
                 h.assertTrue(f.out.getEntity(p.getUUID())==p&&f.out.getEntity(q.getUUID())==q,"the original two readers meet, without substitutes");
             }).thenSucceed();
+    }
+
+    /**
+     * 0.4.851: each reader comes out by a door of their own, and that door is their way back. It had stood behind the front of the house, with boards right behind it too, so that neither of them
+     * could even take hold of it. The case above asks the records. Here the House builds the apron, and both turn round and go home on their own feet.
+     */
+    @GameTest(template="empty",batch="yard_back",timeoutTicks=4800)
+    public static void bothReadersGoBackByTheDoorsTheyCameOutOf(GameTestHelper h){outAndBack(h,"yard_back",(l,b)->{},(l,b)->{});}
+    @AfterBatch(batch="yard_back") public static void backDone(ServerLevel l){done(l);}
+
+    /** An apron as those before had it, built and come out onto: the front whole across all three doors, boards and cedars behind them, and pieces of the front over the cedars beside the house. */
+    @GameTest(template="empty",batch="yard_standing",timeoutTicks=4800)
+    public static void anApronThatStandsIsOpenedForWhoeverComesOutOntoIt(GameTestHelper h){
+        var today=new HashMap<BlockPos,BlockState>();var boards=PuzzleRegistry.yardMaterial("clapboard").defaultBlockState();
+        outAndBack(h,"yard_standing",(l,b)->{
+            for(var at:house(b))today.put(at.immutable(),l.getBlockState(at));
+            for(var at:BlockPos.betweenClosed(b.offset(-9,0,0),b.offset(9,8,0)))l.setBlock(at,boards,2);
+            for(int x:new int[]{-6,-5,-1,0,1,5,6})for(int y=-1;y<=2;y++)for(int z=2;z<=5;z++)
+                l.setBlock(b.offset(x,y,z),(z==5?Blocks.AIR:y<0?Blocks.GRASS_BLOCK:z==2?boards.getBlock():Blocks.SPRUCE_LEAVES).defaultBlockState(),2);
+            for(int x:new int[]{-6,6})l.setBlock(b.offset(x+1,2,-1),Blocks.AIR.defaultBlockState(),2);
+            int hang=0;for(int x=11;x<=16;x++)for(int side:new int[]{-1,1})for(int y=x<16?6:9;y<=9;y++){var at=b.offset(side*x,y,0);if(!l.getBlockState(at).isAir())continue;l.setBlock(at,y==9?Blocks.DARK_OAK_SLAB.defaultBlockState():boards,2);hang++;}
+            h.assertTrue(hang>8,"there is room over the cedars for the boards that had hung there: "+hang);
+        },(l,b)->{for(var at:house(b)){var now=l.getBlockState(at);var then=today.get(at);if(!(now.getBlock() instanceof DoorBlock||now.getBlock() instanceof LeavesBlock))h.assertTrue(now==then,"it is as one built today, but at "+at.subtract(b).toShortString()+" "+now+" for "+then);else h.assertTrue(then.is(now.getBlock()),"it is as one built today, but at "+at.subtract(b).toShortString()+" "+now+" for "+then);}});
+    }
+    @AfterBatch(batch="yard_standing") public static void standingDone(ServerLevel l){done(l);}
+    private static Iterable<BlockPos> house(BlockPos b){return BlockPos.betweenClosed(b.offset(-17,-1,-1),b.offset(17,10,5));}
+
+    private static void outAndBack(GameTestHelper h,String who,BiConsumer<ServerLevel,BlockPos> before,BiConsumer<ServerLevel,BlockPos> after){
+        var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(YardReturns.PLACE);var source=f.origin.offset(0,0,-5);var next=java.util.List.of(LabyrinthPlace.GRAY_CORRIDOR,LabyrinthPlace.STRAIGHT_HALL);
+        for(var g:LabyrinthBuilder.ground(f.origin,YardReturns.PLACE))f.chunks.hold(f.out,new AABB(g[0],b.getY(),g[2],g[1]+1,b.getY()+1,g[3]+1));f.chunks.hold(f.in,new AABB(source).inflate(12));
+        var from=new LabyrinthData.Door("native/yard/source",f.in.dimension(),source,Direction.SOUTH,LabyrinthData.DEALT,false);
+        var two=java.util.List.of(NativeTestPlayers.survival(h,who+"_one"),NativeTestPlayers.survival(h,who+"_two"));for(var p:two){f.players.add(p);OpeningSequence.state(p).markEntered();}
+        h.onEachTick(()->{for(var p:two)if(LabyrinthDoors.isBusy(p)||p.serverLevel()==f.out)HouseTransitionEvents.onPlayerTick(new PlayerTickEvent.Post(p));});
+        var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the shared apron and source are resident")).thenExecute(()->{
+            h.assertTrue(LabyrinthBuilder.buildOne(f.out.getServer(),YardReturns.PLACE),"the House builds the apron");f.built.add(YardReturns.PLACE);before.accept(f.out,b);
+            f.data().putDoor(from);NovelRooms.door(f.in,source,Direction.SOUTH,Blocks.OAK_DOOR,false);
+            for(int i=0;i<2;i++){stand(two.get(i),f.in,source.relative(Direction.SOUTH,2+i));f.data().deal(two.get(i).getUUID(),from,next.get(i).id(),false);}
+            for(var p:two){YardReturns.reserve(p,from);HouseReadSites.prepare(p,HouseReadSites.Room.KITCHEN);f.chunks.hold(f.in,HouseReadRooms.bounds(HouseReadSites.base(p.server,p.getUUID(),HouseReadSites.Room.KITCHEN),HouseReadSites.Room.KITCHEN).inflate(2));}
+        }).thenWaitUntil(()->h.assertTrue(kitchensReady(two.get(0),two.get(1)),"both original private kitchens finish"));
+        for(int i=0;i<2;i++){
+            var p=two.get(i);var on=next.get(i);
+            seq=seq.thenExecute(()->{ready(p,from,on);stand(p,f.in,HouseReadSites.base(p.server,p.getUUID(),HouseReadSites.Room.KITCHEN));h.assertTrue(YardReturns.departQuiet(p,from,on),"the finished private room uses the common return");})
+                .thenWaitUntil(()->h.assertTrue(arrived(p,f.origin),"they come out onto the apron")).thenIdle(20);
+        }
+        for(var p:two){
+            seq=seq.thenExecute(()->{
+                var mine=YardReturns.entry(p,YardReturns.PLACE);h.assertTrue(mine!=null&&!mine.id.equals(YardReturns.PLACE.entryDoorId()),"a door of their own: "+mine);
+                Hand.on(h,p,mine.lower,"the door they came out of ("+mine.id+")");h.assertTrue(f.out.getBlockState(mine.lower).getValue(DoorBlock.OPEN),"it opens to them");
+            });
+            seq=Afoot.walk(h,seq,"back in at their own door",()->{double x=YardReturns.entry(p,YardReturns.PLACE).lower.getX()-b.getX()+.5;return new Afoot(p,b).to(x,0,-.4).to(x,0,1.5).to(x,0,2.45);})
+                .thenWaitUntil(()->h.assertTrue(p.serverLevel()==f.in&&!LabyrinthDoors.isBusy(p)&&p.position().distanceTo(Vec3.atBottomCenterOf(source))<4,"they are back before the door they had gone in by: "+p.position().subtract(Vec3.atBottomCenterOf(source))));
+        }
+        seq.thenExecute(()->{for(int y=0;y<2;y++)h.assertTrue(f.out.getBlockState(b.above(y)).isAir(),"the middle doorway is as open as before they came: "+f.out.getBlockState(b.above(y)));
+            for(int x:new int[]{-5,1,7}){var wrong=YardLights.held(f.out,b.offset(x,2,-1));h.assertTrue(wrong==null,"the bulb beside each door hangs on the front: "+x+" "+wrong);}
+            after.accept(f.out,b);}).thenSucceed();
     }
 }

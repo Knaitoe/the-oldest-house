@@ -98,7 +98,7 @@ All House writing, so it never genders the reader and never names a colour or an
 
 `FeetUpTests` (namespace `the_oldest_house_literary`) has nine cases:
 
-1. The house stands, and every step of the route and the long way is a footing with room to stand (room to crouch under the fan), within a walking jump, with no sprint needed.
+1. The house stands, and every step of the route and the long way is a footing with room to stand (room to crouch under the fan), within a walking jump, with no sprint needed. (Measured in 0.4.851 with a player's own jumps: that holds for the way up. Three hops that only lead back or aside do want a sprint: from the shelf over the fire to the armchair, and from the window seat by the hall chair to the console.)
 2. The game starts on the big chair, a foot on the floor counts and puts the reader back, and three put them out at the front door with the house set back.
 3. The chairs come only while no camera sees them, and an empty house puts them back.
 4. A loose board goes under a reader, lies below as floor, and comes back only unseen.
@@ -107,6 +107,8 @@ All House writing, so it never genders the reader and never names a colour or an
 7. The hatch opens only from the press, the attic ends the game, and reading the account resolves it for that reader alone.
 8. Two readers: the first up leaves the ladder down for the friend still below, the last pulls it up, each account says which, the closing lines name the party, and a finished reader walks the floor uncounted.
 9. Two readers: one put out darkens the house and opens the parlour door for both, only while they are out; leaving mid-sequence relights it, and the friend's count and base are untouched.
+
+Until 0.4.851 nobody could get out of the cage at the top: the wall closed over the shaft two blocks above it, and there was no room to jump out onto the trunk ([the far doors](FAR_DOORS_0_4_851.md)). The sixth case had set its reader down on the landing. Since then `aReadersOwnBodyGoesOverTheFurnitureFromTheFrontDoorToTheAttic` goes the whole way up in one piece, with a player's own steps and jumps.
 
 `CoopTests.everySharedStoryHasAnAccountForBeingThereWithOthers` covers the closing lines with every other shared scene's. `AdvancementTests` counts the new account advancement.
 

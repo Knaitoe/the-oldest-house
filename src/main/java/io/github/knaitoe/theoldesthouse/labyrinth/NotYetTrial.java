@@ -22,6 +22,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -51,6 +52,8 @@ public final class NotYetTrial {
     public static final int HEAT_FROM=70,HEAT_TO=240,CALL=270,CALL_AGAIN=330,LIE=420,LIE_TO=520,HURT_FROM=580,HURT_TO=720,COLD_FROM=760,BLOW=860;
     /** The far door shuts again this long after nobody who stayed down is near it. */
     public static final int DOOR_HELD=100;
+    /** 0.4.851: and this much longer as it opens. Whoever it opens for is still lying on their cot, and from bed one it is a hundred and seventy-two ticks at a walk to the long room. */
+    public static final int DOOR_WAITS=300;
 
     static final class Trial {
         final UUID id;final BlockPos base,head;long start;final int length;boolean asked;int fired;int calls;
@@ -60,7 +63,7 @@ public final class NotYetTrial {
         boolean fire(int bit){if((fired&bit)!=0)return false;fired|=bit;return true;}
     }
     static final Map<UUID,Trial> TRIALS=new LinkedHashMap<>();
-    /** Open far doors, by ward, with how long nobody who stayed down has been near. */
+    /** Open far doors, by ward, with how long nobody who stayed down has been near; below nought for as long as one waits for whoever it opened for. */
     static final Map<Long,Integer> DOORS=new HashMap<>();
     /** Readers the machine is killing itself this tick: the death is the machine's, not a fall's. */
     static final java.util.Set<UUID> BLOWS=new java.util.HashSet<>();
@@ -241,8 +244,7 @@ public final class NotYetTrial {
         p.connection.send(new ClientboundStopSoundPacket(null,null));
         p.connection.send(new ClientboundSoundPacket(NotYetRegistry.QUIET,SoundSource.AMBIENT,p.getX(),p.getY()+1,p.getZ(),1F,1F,p.getRandom().nextLong()));
         NotYetMending.screens(p,b,NotYetBlock.DARK);
-        if(!NotYetSite.doorOpen(l,b)){NotYetSite.door(l,b,true);l.playSound(null,b.offset(NotYetSite.FAR_DOOR),NotYetRegistry.SLIDE.get(),SoundSource.BLOCKS,1F,1F);}
-        DOORS.put(b.asLong(),0);
+        open(l,b,-DOOR_WAITS);
         NotYet.cue(p,NotYetTexts.QUIET);
         // 0.4.666: their cot is made, tight, and kept made; the account is in the drawer under it.
         cot(l,b,t.head,NotYetBlock.MADE);
@@ -257,13 +259,21 @@ public final class NotYetTrial {
     }
 
     // ------------------------------------------------------------------------------------------------ the far door
+    /** Slides it open if it is shut, with nobody near it for {@code held} ticks so far. */
+    private static void open(ServerLevel l,BlockPos b,int held){
+        if(!NotYetSite.doorOpen(l,b)){NotYetSite.door(l,b,true);l.playSound(null,b.offset(NotYetSite.FAR_DOOR),NotYetRegistry.SLIDE.get(),SoundSource.BLOCKS,1F,1F);}
+        DOORS.put(b.asLong(),held);
+    }
+    private static boolean near(Vec3 r){return NotYetSite.inLong(r)||NotYetSite.pastFarDoor(r);}
+    /** 0.4.851: to one who stayed down it opens again as they come into the long room, on that visit or a later one. Nothing had opened it again once it shut. */
+    static void comesTo(ServerPlayer p,BlockPos b,Vec3 r){if(near(r))open(p.serverLevel(),b,0);}
     /** An open far door shuts once nobody who stayed down has been in the long room, its doorway or the room past it for five seconds. */
     static void doors(MinecraftServer server){
         ServerLevel l=server.getLevel(NovelRooms.dimension(PLACE));if(l==null){DOORS.clear();return;}
         for(var key:List.copyOf(DOORS.keySet())){
             var b=BlockPos.of(key);boolean near=false;
-            for(var p:l.players()){if(p.isSpectator())continue;var r=p.position().subtract(b.getX(),b.getY(),b.getZ());
-                if((NotYetSite.inLong(r)||NotYetSite.pastFarDoor(r))&&NotYetMending.own(p).getBoolean("StayedDown"))near=true;}
+            // 0.4.851: of those in the ward. Whoever had gone on into a hall that reaches as far north as this had held it open from there.
+            for(var p:l.players())if(b.equals(NotYetMending.inside(p))&&near(p.position().subtract(b.getX(),b.getY(),b.getZ()))&&NotYetMending.own(p).getBoolean("StayedDown"))near=true;
             int held=near?0:DOORS.get(key)+1;
             if(held>=DOOR_HELD){DOORS.remove(key);if(NotYetSite.doorOpen(l,b)){NotYetSite.door(l,b,false);l.playSound(null,b.offset(NotYetSite.FAR_DOOR),NotYetRegistry.SLIDE.get(),SoundSource.BLOCKS,.9F,.85F);}}
             else DOORS.put(key,held);

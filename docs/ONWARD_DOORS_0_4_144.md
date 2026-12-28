@@ -7,7 +7,7 @@ The owner's October 28 direction: every room needs an exit that leads forward, n
 Each shared scene now has one **way on**: a door into the ordinary halls.
 
 - **Halls only.** The way on is dealt an ordinary or quiet hall, never a story, a hazard, a loop or the great staircase. A way on that was ever dealt anything else is re-dealt to a hall before it is used. By the same route, the reader finds the same hall behind it.
-- **Same locks as the entry.** Whatever holds a scene's entry shut also holds its way on shut, and the door says so. That covers a committed literary beat, the closed well, an armed Holloway pursuit and the hide-and-clap game. Ordinary unfinished visits may always go on.
+- **Same locks as the entry.** Whatever holds a scene's entry shut also holds its way on shut, and the door says so. That covers a committed literary beat, the closed well, an armed Holloway pursuit and the hide-and-clap game. Ordinary unfinished visits may always go on. (State Route 9 is an exception since 0.4.851: its way on is a gate with a padlock.)
 - **Going on is leaving.** Crossing the way on runs the scene's own departure, as walking back out of the entry does, and the door the reader came in by falls quiet behind them.
 - **One crossing.** The scene and its way on count as one forward crossing. From the hall beyond, going back returns the reader to the door that led into the scene. They are never carried back into a scene from its far side.
 

@@ -31,6 +31,7 @@ The owner, after 0.4.402: "more notes from tonight's playtest" ("Too low for pla
 - **"Too low for players to climb back up."** In the Still Light and the Soft Floor, a reader who fell through the boards could only get back up by the steps beside the entry. Each room now has:
   - two more ways up, against the side walls partway down the room. Each is the same two steps under its own hole in the floor;
   - a faint glow (light 6) at the foot of every way up, so a reader in the dark under the boards can find them.
+  - None of them could really be climbed until 0.4.851, the one beside the entry included: there was no room over the first step to jump up onto it ([the far doors](FAR_DOORS_0_4_851.md)).
 - **"Glass barrier in reflection does not seal. Players can walk behind it."** The mirror hall's glass stopped a block short of each end wall and of the ceiling, and readers walked round its ends. It now runs wall to wall and floor to ceiling (`HazardMaps.MIRROR_X`).
 
 ## The yard

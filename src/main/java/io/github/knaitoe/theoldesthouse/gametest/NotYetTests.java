@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.HouseTransitionEvents;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import java.util.ArrayDeque;
 import java.util.HashSet;
@@ -23,6 +24,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -489,7 +491,7 @@ public final class NotYetTests {
             f.source(p,P);f.read(p,P,mine);
             h.assertTrue(f.own(p,P).getBoolean("Completed")&&WitnessAccount.has(f.data(),p.getUUID(),WitnessAccount.Story.NOT_YET),"read through after the chart, it is theirs: "+f.own(p,P));
             // The long room's three: one thing more to a reader who stayed down. They are gone to before anything is waited for: the
-            // door shuts after five seconds with nobody near, and the three can take longer than that to load on a busy server.
+            // door waits twenty seconds for whoever it opened for, and shuts if they have not come by then.
             NotYet.ensure(l,b);
             p.teleportTo(l,b.getX()+.5,b.getY(),b.getZ()-60.5,180,0);
         }).thenWaitUntil(()->{for(int who=0;who<NotYet.PEOPLE;who++)h.assertTrue(NotYet.find(l,b,who)!=null,"the three in their cots");})
@@ -502,6 +504,37 @@ public final class NotYetTests {
         }).thenWaitUntil(()->h.assertFalse(NotYetSite.doorOpen(l,b),"and shut once they have gone"))
         .thenExecute(()->{done();h.succeed();});
     }
+
+    /**
+     * 0.4.851, the way on. Whoever stayed down gets up off bed one, the farthest from the far door, and walks there: it stands open to them, and the way on past it takes them on. It had shut five seconds after it opened, with
+     * them not yet out of the ward, and nothing ever opened it again. To one who comes in again later it opens as they come into the long room; to one who has not stayed down it does not.
+     */
+    @GameTest(template="empty",batch="not_yet_way_on",timeoutTicks=4800)
+    public static void whoeverStayedDownGoesOnByTheFarDoorThenAndLater(GameTestHelper h){
+        var f=place(h);var l=f.level(P);var b=f.base(P);var next=LabyrinthPlace.GRAY_CORRIDOR;
+        for(var g:LabyrinthBuilder.ground(f.origin,P))f.chunks.hold(l,new AABB(g[0],b.getY(),g[2],g[1]+1,b.getY()+1,g[3]+1));f.chunks.hold(f.in,AABB.of(LabyrinthPlaces.slotBounds(f.origin,next)));
+        var p=NativeTestPlayers.survival(h,"not_yet_goes_on");var q=NativeTestPlayers.survival(h,"not_yet_not_down");f.players.add(p);f.players.add(q);ready(f,p,1);ready(f,q,2);
+        boolean[] going={false};h.onEachTick(()->{if(going[0])HouseTransitionEvents.onPlayerTick(new PlayerTickEvent.Post(p));});
+        var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"waiting for the ground")).thenExecute(()->{
+            h.assertTrue(LabyrinthBuilder.buildOne(l.getServer(),P),"the House builds the ward");f.built.add(P);EntrancePlaytestTests.buildHall(f,next);
+            f.data().deal(p.getUUID(),f.data().door(OnwardDoors.id(P)),next.id(),false);f.arrive(q,P);
+        });
+        seq=Afoot.walk(h,seq,"up the ward, not having stayed down",()->toTheFarDoor(q,b)).thenIdle(20).thenExecute(()->{h.assertFalse(NotYetSite.doorOpen(l,b),"it is shut to one who has not stayed down");f.leave(q);f.arrive(p,P);});
+        seq=Afoot.walk(h,seq,"in to bed one",()->new Afoot(p,b).to(.5,0,-7.5).to(.5,0,-11.5).to(6.6,0,-11.5)).thenExecute(()->Hand.on(h,p,b.offset(NotYetSite.WARD_COTS.get(0)),"their own cot")).thenIdle(2)
+            .thenExecute(()->h.assertTrue(NotYetTrial.lying(p.getUUID()),"lying down"));
+        for(int k:new int[]{NotYetTrial.CALL+5,NotYetTrial.LIE+5,NotYetTrial.HURT_TO,NotYetTrial.COLD_FROM+20,NotYetTrial.BLOW+5,1000})seq=seq.thenExecute(()->to(p,l,k)).thenIdle(k==1000?0:3);
+        seq=seq.thenWaitUntil(()->h.assertTrue(NotYetSite.doorOpen(l,b),"at the end the far door opens")).thenExecute(()->leaveBed(p));
+        seq=Afoot.walk(h,seq,"from bed one to the far door",()->new Afoot(p,b).to(6.5,0,-10.5).to(.5,0,-44.5).to(.5,0,-61.5)).thenExecute(()->h.assertTrue(NotYetSite.doorOpen(l,b),"it stands open to them when they come to it"));
+        seq=Afoot.walk(h,seq,"into its doorway",()->new Afoot(p,b).to(.5,0,-62.5)).thenIdle(NotYetTrial.DOOR_HELD+20).thenExecute(()->h.assertTrue(NotYetSite.doorOpen(l,b),"it does not shut on one who stands in it"));
+        seq=Afoot.walk(h,seq,"through it",()->new Afoot(p,b).to(.5,0,-64.2)).thenExecute(()->{Hand.on(h,p,b.offset(NotYetSite.ONWARD),"the way on");going[0]=true;})
+            .thenWaitUntil(()->h.assertTrue(LabyrinthPlaces.placeAt(f.origin,p.blockPosition())==next&&!LabyrinthDoors.isBusy(p),"the way on takes them on"))
+            // This hall reaches farther north than the far door does, and nobody in it is past that door.
+            .thenExecute(()->{going[0]=false;var far=f.base(LabyrinthPlace.DARK_LONG);p.teleportTo(l,far.getX()+.5,far.getY(),far.getZ()-80.5,180,0);})
+            .thenWaitUntil(()->h.assertFalse(NotYetSite.doorOpen(l,b),"it shuts once they have gone, however far north they are")).thenExecute(()->f.arrive(p,P));
+        seq=Afoot.walk(h,seq,"in again",()->toTheFarDoor(p,b)).thenExecute(()->h.assertTrue(NotYetSite.doorOpen(l,b),"it opens to them again"));
+        Afoot.walk(h,seq,"through it again",()->new Afoot(p,b).to(.5,0,-64.2)).thenExecute(()->{done();h.succeed();});
+    }
+    private static Afoot toTheFarDoor(ServerPlayer p,BlockPos b){return new Afoot(p,b).to(.5,0,-7.5).to(.5,0,-44.5).to(.5,0,-61.5);}
 
     /**
      * 0.4.665, two lying down: the machine uses each on the other. It calls the other's name; it tells each the other got up, and the

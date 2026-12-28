@@ -231,7 +231,9 @@ final class HouseShape {
     }
 
     /** What frames that way: a post at either side of it and a beam over them. */
-    HouseShape frame(BlockState post, BlockState beam) { return box(-1, 0, 0, -1, 1, 0, post).box(1, 0, 0, 1, 1, 0, post).box(-1, 2, 0, 1, 2, 0, beam); }
+    HouseShape frame(BlockState post, BlockState beam) { return frame(0, post, beam); }
+
+    HouseShape frame(int x, BlockState post, BlockState beam) { return box(x - 1, 0, 0, x - 1, 1, 0, post).box(x + 1, 0, 0, x + 1, 1, 0, post).box(x - 1, 2, 0, x + 1, 2, 0, beam); }
 
     /** The corners of the walls, to the course below {@code high}. */
     HouseShape corners(int back, int high, BlockState post) {

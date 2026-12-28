@@ -67,6 +67,8 @@ public final class FeetUpRooms {
     public static final BlockPos FIRE=new BlockPos(-10,0,-2),STOVE_AT=new BlockPos(10,0,-14);
     /** The dumbwaiter: its shaft in the wall between the kitchen and the hall, the cage resting at 2 and rising to 5. */
     public static final int SHAFT_X=3,SHAFT_Z=-18,CAGE_LOW=2,CAGE_HIGH=5;
+    /** 0.4.851: the shaft is open over the landing to the height of the arches, for whoever comes up in it has to jump out onto the trunk. It had ended two blocks above the cage, and there was no room for that. */
+    public static final int SHAFT_TOP=FIRST+ARCH_HEIGHT-1;
     /** The rail along the void's east side, fence tops a sneaking reader walks from the landing to the upstairs hall. */
     public static final int RAIL_X=2;
     /** The hatch in the upstairs hall's ceiling, its folding ladder down the wall beside the press. */
@@ -199,7 +201,7 @@ public final class FeetUpRooms {
         for(int x=4;x<=9;x++){fit(l,b,x,3,-18,POT_RAIL,Direction.NORTH,x==4?1:x==6||x==9?2:0);fit(l,b,x,2,-18,POT,Direction.NORTH);}
         fit(l,b,7,4,-14,CEILING_LIGHT,Direction.NORTH);fit(l,b,7,4,-22,CEILING_LIGHT,Direction.NORTH);
         // The shaft: the wall cell hollow from the kitchen floor to above the landing, the cage resting at the bottom of its travel.
-        box(l,b,SHAFT_X,0,SHAFT_Z,SHAFT_X,7,SHAFT_Z,Blocks.AIR);set(l,b,SHAFT_X,-1,SHAFT_Z,mat("brick").defaultBlockState());
+        box(l,b,SHAFT_X,0,SHAFT_Z,SHAFT_X,SHAFT_TOP,SHAFT_Z,Blocks.AIR);set(l,b,SHAFT_X,-1,SHAFT_Z,mat("brick").defaultBlockState());
         set(l,b,SHAFT_X,CAGE_LOW,SHAFT_Z,cage());
     }
 

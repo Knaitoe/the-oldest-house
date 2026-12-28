@@ -214,4 +214,27 @@ public final class StillnessTests {
             .thenSucceed();
     }
     @AfterBatch(batch="still_draw") public static void drawDone(ServerLevel l){close();}
+
+    /**
+     * 0.4.851: a door is heard through the whole hall. Both of the hall's doors are the House's own, and the House's doors had the hand before the hall could hear it: whoever tried one of
+     * them while it was in there was not heard from a step away.
+     */
+    @GameTest(template="empty",batch="still_door",timeoutTicks=2400)
+    public static void aHandOnEitherDoorIsHeardFromTheOtherEndOfTheHall(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);for(var g:LabyrinthBuilder.ground(f.origin,P))f.chunks.hold(f.in,new AABB(g[0],b.getY(),g[2],g[1]+1,b.getY()+1,g[3]+1));
+        ServerPlayer[] reader={null};
+        var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"waiting for the ground")).thenExecute(()->{
+            h.assertTrue(LabyrinthBuilder.buildOne(f.in.getServer(),P),"the House builds the hall");f.built.add(P);reader[0]=f.player("still_door",P);place(f,reader[0],.5,-26.5);
+        }).thenWaitUntil(()->h.assertTrue(mode(f)==Stillness.HUNTING,"past halfway it comes in: "+mode(f)));
+        for(boolean far:new boolean[]{true,false}){
+            double at=far?-47.5:-1.5,other=far?-6.5:-44.5;String which=far?"the far door":"the door they came by";
+            Runnable off=()->Stillness.edit(f.in.getServer(),t->{t.putDouble("X",.5);t.putDouble("Z",other);t.remove("HT");});
+            seq=seq.thenExecute(()->{place(f,reader[0],.5,at);off.run();}).thenIdle(4).thenExecute(off).thenIdle(2).thenExecute(()->{
+                h.assertTrue(mode(f)==Stillness.HUNTING&&!set(f).contains("HT"),"standing still before "+which+" they are not heard: "+set(f));
+                var door=f.data().door(far?OnwardDoors.id(P):P.entryDoorId());h.assertTrue(door!=null,which+" is one of the House's");Hand.on(h,reader[0],door.lower,which);
+            }).thenIdle(2).thenExecute(()->h.assertTrue(set(f).contains("HT")&&Math.abs(set(f).getDouble("HZ")-at)<1,"a hand on "+which+" is heard "+Math.round(Math.abs(at-other))+" blocks off: "+set(f)));
+        }
+        seq.thenSucceed();
+    }
+    @AfterBatch(batch="still_door") public static void doorDone(ServerLevel l){close();}
 }

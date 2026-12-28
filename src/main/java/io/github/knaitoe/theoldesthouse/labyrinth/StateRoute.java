@@ -376,6 +376,14 @@ public final class StateRoute {
         LiteraryVignettes.open(p,PLACE,"Source",StateRouteTexts.source(),pos);
         return true;
     }
+    /**
+     * 0.4.851: the gate is the road's way on, and a hand on one of the House's doors never reaches the scene it stands in. Whoever touched the shut gate was taken on through it, with the
+     * key or without, and nobody could end the story. The House's doors ask here first now (LabyrinthDoors.use). True: the padlock is still on, and has had the hand.
+     */
+    static boolean padlocked(ServerPlayer p,LabyrinthData.Door door){
+        if(!door.id.equals(OnwardDoors.id(PLACE))||!onRoad(p))return false;
+        var s=scene(p.server);return s!=null&&s.mode!=StateRouteScene.DARK&&gate(p,s.base(),own(p),p.getMainHandItem());
+    }
     /** The gate: with the key, the padlock; without it, the chain gives a hand's width. */
     public static boolean gate(ServerPlayer p,BlockPos b,CompoundTag own,ItemStack held){
         var s=scene(p.server);if(s==null)return false;var l=(ServerLevel)s.getLevel();
@@ -543,7 +551,6 @@ public final class StateRoute {
             m.getNavigation().stop();m.teleportTo(b.getX()+.5,b.getY(),b.getZ()-1.2);m.setDeltaMovement(Vec3.ZERO);
         }
     }
-    static boolean isGate(BlockPos rel){return rel.equals(StateRouteSite.GATE)||rel.equals(StateRouteSite.GATE.above());}
     static boolean isMailbox(BlockPos rel){return rel.equals(StateRouteSite.MAILBOX);}
     private static final class Mth{static double clamp(double v,double a,double b){return v<a?a:v>b?b:v;}}
 }

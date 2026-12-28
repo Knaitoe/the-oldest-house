@@ -6,7 +6,7 @@ From the owner's design "State Route 9 (the-median)": a one-shot outdoor crossin
 
 ## The road
 
-Out of the door a short lane between cedar hedges runs north onto the starting shoulder, which is wet gravel. Along the back of the shoulder stands a tall chain-link fence with a padlocked pedestrian gate in it. The gate is the way on.
+Out of the door a short lane between cedar hedges runs north onto the starting shoulder, which is wet gravel. Along the back of the shoulder stands a tall chain-link fence with a padlocked pedestrian gate in it. The gate is the way on, and it leads nobody on before the padlock is off. (Until 0.4.851 it took everybody on, with the key or without, and the padlock never had a hand on it: [the far doors](FAR_DOORS_0_4_851.md).)
 
 The road beyond is laid out like this:
 

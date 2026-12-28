@@ -132,8 +132,9 @@ final class ArrivalHouses {
             case THE_LIST -> within(s(Blocks.BLACK_CONCRETE));
             case ELK_CARCASSES -> new HouseShape(s(LiteraryRegistry.DARK_PANEL.get()), s(LiteraryRegistry.DARK_PANEL.get())).standing().box(-8, 0, 0, 8, 2, 0, s(LiteraryRegistry.DARK_PANEL.get())).doorway();
             case WAY_OUT -> tackRoom();
-            case YARD_TURNAROUND, YARD_LONG_DRIVE, YARD_PORCH_TURN, YARD_REUNION -> backOfTheHouse(9, 9);
-            case YARD_JOISTS, SPHINX_FIELD -> backOfTheHouse(7, 8);
+            case YARD_TURNAROUND, YARD_LONG_DRIVE, YARD_PORCH_TURN -> backOfTheHouse(9, 9, 5);
+            case YARD_REUNION -> threeDoors();
+            case YARD_JOISTS, SPHINX_FIELD -> backOfTheHouse(7, 8, 5);
             case YARD_CLOTHESLINE, YARD_DITCH, YARD_DITCH_FLOOD -> hedge(WHITE, 1, 5, 7);
             case YARD_STOCK -> stockShed();
             case YARD_FLOOD, YARD_SURVEY, YARD_SURVEY_DEEP -> hedge(GREEN, 1, 3, 7);
@@ -493,13 +494,20 @@ final class ArrivalHouses {
         return h.doorway();
     }
 
-    /** The House's own back wall, as the yards have it: its white boards, two rows of dark windows. */
-    private static HouseShape backOfTheHouse(int half, int high) {
+    /** The House's own back wall, as the yards have it: its white boards, two rows of dark windows, so far to either side of the door as {@code window} says. */
+    private static HouseShape backOfTheHouse(int half, int high, int window) {
         var boards = YardRooms.mat("clapboard");
         var h = new HouseShape(boards, s(Blocks.GRASS_BLOCK)).box(-half, 0, 0, half, high - 1, 0, boards).box(-half - 1, high, 0, half + 1, high, 0, s(Blocks.DARK_OAK_SLAB))
                 .frame(HouseFrontBlock.post(WHITE), HouseFrontBlock.beam(WHITE));
-        for (int x : new int[]{-5, 5}) { h.window(x, 1, CURTAIN_LOW, WHITE); h.window(x, 5, CURTAIN_LOW, WHITE); }
+        for (int x : new int[]{-window, window}) { h.window(x, 1, CURTAIN_LOW, WHITE); h.window(x, 5, CURTAIN_LOW, WHITE); }
         return h.box(-7, 7, 1, 7, 7, 17, boards).doorway();
+    }
+
+    /** 0.4.851: the same with the reunion's other two doors in it (YardReturns), and its windows between the three. It had gone up over them, and nobody who came out by one could get back to it. */
+    private static HouseShape threeDoors() {
+        var h = backOfTheHouse(9, 9, 3);
+        for (int x : new int[]{-6, 6}) h.frame(x, HouseFrontBlock.post(WHITE), HouseFrontBlock.beam(WHITE)).opening(x);
+        return h;
     }
 
     /**

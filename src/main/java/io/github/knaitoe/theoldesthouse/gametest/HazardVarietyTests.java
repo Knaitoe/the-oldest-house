@@ -486,7 +486,7 @@ public final class HazardVarietyTests {
                     f.body(b,-1.5,-3,-5.5,1,"the passage the reader drops into");hold.accept(who[0],landing);})
                 .thenExecuteFor(32,()->{walked[0]-=.22;hold.accept(who[1],new double[]{2.5,walked[0]});})
                 .thenExecute(()->{
-                    for(int z=-5;z>=-12;z--){int st=stageAt.apply(b.offset(2,-1,z));h.assertTrue(st>=0&&st<=1,"a reader who keeps walking never sinks a square past its first stage (z "+z+": "+st+")");}
+                    for(int z=-6;z>=-12;z--){int st=stageAt.apply(b.offset(2,-1,z));h.assertTrue(st>=0&&st<=1,"a reader who keeps walking never sinks a square past its first stage (z "+z+": "+st+")");}
                     hold.accept(who[1],landing);hold.accept(who[2],new double[]{1.5,-19.5});hold.accept(who[3],new double[]{1.4,-19.6});at[0]=h.getTick();
                 })
                 .thenWaitUntil(()->h.assertTrue(stageAt.apply(shared)==3,"two on one square sink it through"))
@@ -498,6 +498,33 @@ public final class HazardVarietyTests {
                 .thenSucceed();
     }
     @AfterBatch(batch="soft_floor") public static void softFloorDone(ServerLevel level){close();}
+
+    /**
+     * 0.4.851: whoever has gone through the floor of the still light or the soft floor gets up out of there on their own feet, by each of the ways up (docs/PLAYTEST_NOTES_0_4_403.md): the two abreast beside the entry, and the one
+     * against either side wall. Where one has to jump for the first step, a block high, a board or a square had lain two blocks over their feet, and there was no room to. A room built before that is rid of those as soon as nobody is on them.
+     */
+    @GameTest(template="empty",batch="trial_ways_up",timeoutTicks=2400)
+    public static void whoeverGoesThroughAFloorClimbsOutAgainByEveryWayUp(GameTestHelper h){
+        var f=new Fixture(h);var kinds=Map.of(LabyrinthPlace.STILL_LIGHT,TrialBlock.Kind.STILL_BOARD,LabyrinthPlace.SOFT_FLOOR,TrialBlock.Kind.SOFT_PLATE);
+        // Where one stands before the first step of each.
+        var feet=Map.of(LabyrinthPlace.STILL_LIGHT,List.of(new BlockPos(3,-3,-5),new BlockPos(4,-3,-5),new BlockPos(4,-3,-18),new BlockPos(-4,-3,-30)),
+                LabyrinthPlace.SOFT_FLOOR,List.of(new BlockPos(2,-3,-5),new BlockPos(3,-3,-5),new BlockPos(3,-3,-21),new BlockPos(-3,-3,-33)));
+        var places=List.of(LabyrinthPlace.STILL_LIGHT,LabyrinthPlace.SOFT_FLOOR);var readers=new HashMap<LabyrinthPlace,ServerPlayer>();for(var place:places)readers.put(place,f.player("under_"+place.id(),place));
+        // A friend on the landing who holds still, and the lamps are up: the boards beside the steps bear.
+        var friend=f.player("still_above",LabyrinthPlace.STILL_LIGHT);f.at(friend,LabyrinthPlace.STILL_LIGHT,.5,0,-1.5);friend.setOnGround(true);
+        var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&TrialBlock.is(f.level.getBlockState(f.base(LabyrinthPlace.STILL_LIGHT).offset(0,3,-2)),TrialBlock.Kind.STILL_LAMP,1),"both rooms are loaded, and the still light is lit"));
+        for(var place:places){
+            var b=f.base(place);var p=readers.get(place);var kind=kinds.get(place);var stood=feet.get(place).get(2);
+            for(var foot:feet.get(place))seq=Afoot.walk(h,seq,"up out of "+place.id()+" from "+foot.toShortString(),()->{
+                double x=foot.getX()+.5,z=foot.getZ()+.5;f.at(p,place,x,-3,z-3);return new Afoot(p,b).to(x,-3,z).to(x,-2,z+1).to(x,-1,z+2).to(x,0,z+3);});
+            seq=seq.thenExecute(()->{for(var foot:feet.get(place))f.level.setBlock(b.offset(foot).above(2),TrialBlock.of(kind),3);f.at(p,place,stood.getX()+.5,0,stood.getZ()+.5);p.setOnGround(true);})
+                .thenWaitUntil(()->{for(var foot:feet.get(place))h.assertTrue(foot.equals(stood)||f.level.getBlockState(b.offset(foot).above(2)).isAir(),"in "+place.id()+" the way up is opened over "+foot.toShortString());})
+                .thenExecute(()->{h.assertTrue(TrialBlock.is(f.level.getBlockState(b.offset(stood).above(2)),kind),"but not under whoever stands there");f.at(p,place,.5,0,-1.5);})
+                .thenWaitUntil(()->h.assertTrue(f.level.getBlockState(b.offset(stood).above(2)).isAir(),"and there too once they have gone"));
+        }
+        seq.thenSucceed();
+    }
+    @AfterBatch(batch="trial_ways_up") public static void trialWaysUpDone(ServerLevel level){close();}
 
     /**
      * 0.4.387, the rising stair (docs/RISING_STAIR_0_4_387.md): the shaft is built as its plan says, every tread a walkable half

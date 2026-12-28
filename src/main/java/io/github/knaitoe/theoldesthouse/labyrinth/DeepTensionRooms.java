@@ -101,7 +101,7 @@ public final class DeepTensionRooms {
     }
     /**
      * 0.4.851: the way out of the last pit, on its near wall beside the platform. It had stood where the platform comes up, which left one rung of it under there: whoever stepped off the raised platform to either side was three
-     * blocks down and could not climb out again. A pit from before then is given it once its platform is up, and nobody has it put where they stand.
+     * blocks down and could not climb out again. A pit from before then is given it once its platform is up, and never where somebody stands.
      */
     private static void ladder(ServerLevel l,BlockPos b){
         var under=new BlockPos(-1,DOWN+1,PIT_NEAR);if(l.getBlockState(b.offset(under)).is(Blocks.LADDER))put(l,b,under,Blocks.AIR.defaultBlockState());

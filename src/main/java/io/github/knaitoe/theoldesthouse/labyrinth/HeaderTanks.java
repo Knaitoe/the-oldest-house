@@ -33,7 +33,8 @@ import static io.github.knaitoe.theoldesthouse.labyrinth.TankBlock.Kind.*;
  * Water is whole layers of still water, one at a time. A pit's platform is a slatted floor across the whole pit, floating on its top
  * layer, so nobody can be in the water: whoever stands on it rides it up and down. The tank in the attic shows its water through a
  * sight glass, seen through an open hatch, and on a gauge board on the wall. The water is a fixed amount, moved between the tank and
- * the pits: one layer each half second while a valve is open, or one stroke of the hand pump at a time.
+ * the pits: one layer each half second while a valve is open, or one stroke of the hand pump at a time. Only once the deep rooms are
+ * solved does the House add what the way through still wants.
  * <p>
  * <b>The header tank</b> (early): a utility room, a flooded pit, the attic tank overhead. The gallery runs round the pit at the
  * landing's height and stops short of the doorway in the far wall. The feed valve lets water down from the tank into the pit; the hand
@@ -325,21 +326,26 @@ public final class HeaderTanks {
             if(pit.valid(level))for(var e:riders(l,b,pit,level))if(e instanceof ServerPlayer p&&p.getZ()<=b.getZ()+pit.z1()+2.5){
                 PuzzleRooms.solve(l,place,place==EARLY?"Level with the old watermark, the platform carries you across to the doorway."
                     :"Level with the landing, the far platform carries you across to the doorway.");
+                if(place==DEEP)dial(l,b,0);
                 break;
             }
         }
     }
     /**
-     * 0.4.851: what a reader who has been over to the landing leaves behind them. The way on needs the near pit's water in the far one, and the valve that runs it back is on the landing: whoever came by the entry after
-     * them, and whoever had gone back down the near side themselves, had too little left there to raise the near platform by. With nobody on the landing or beyond it, the dial drops over toward the near pit then and the
-     * water comes back. Once the rooms are solved, both platforms come to stand as they do when they are built again, whenever nobody is on the landing at the dial.
+     * 0.4.851: what a reader who has been over to the landing leaves behind them. The way on needs the near pit's water in the far one, and the valve that runs it back is on the landing. For whoever came by the entry after
+     * them, and for whoever went back down the near side, there was not enough water left to raise the near platform. With nobody on the landing or beyond it, the dial drops over toward the near pit then and the water comes
+     * back. Once the rooms are solved, both platforms come to stand as they do when they are built again, unless somebody on the landing has the dial turned.
      */
     private static void leftOpen(ServerLevel l,BlockPos b){
         boolean landing=false,beyond=false;
-        for(var p:l.players())if(!p.isSpectator()&&PuzzleRooms.at(p)==DEEP&&p.getZ()<b.getZ()+NEAR.z1()){beyond=true;landing|=p.getZ()>=b.getZ()+FAR.z0()+1;}
+        for(var p:l.players())if(!p.isSpectator()&&PuzzleRooms.at(p)==DEEP){
+            // Whoever leans over one of its edges is still on the landing: it carries them that much farther out.
+            double z=p.getZ()-b.getZ(),over=p.getY()-b.getY()>-.5?.3:0;boolean past=z<NEAR.z1()+over;
+            beyond|=past;landing|=past&&z>=FAR.z0()+1-over;
+        }
         int near=level(l,b,NEAR),far=level(l,b,FAR);if(near<0||far<0)return;
         if(solved(l,DEEP)){
-            if(landing)return;
+            if(landing&&transfer(l,b)!=0)return;
             dial(l,b,0);if(near<4)shift(l,b,NEAR,1);if(far!=6)shift(l,b,FAR,far<6?1:-1);
         }else if(!beyond&&near+tankLevel(l,b,DEEP)<NEAR.lowest())dial(l,b,2);
     }

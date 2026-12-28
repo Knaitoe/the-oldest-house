@@ -93,7 +93,8 @@ public final class NotYetSite {
     public static boolean inWard(Vec3 r){return r.z<=WARD_S+1&&r.z>WARD_N&&Math.abs(r.x-.5)<=WARD_HALF+1;}
     public static boolean inMending(Vec3 r){return r.x>=MEND_W&&r.x<MEND_E+1&&r.z<=MEND_S+1&&r.z>MEND_N;}
     public static boolean inLong(Vec3 r){return r.z<=WARD_N&&r.z>LONG_N&&Math.abs(r.x-.5)<=WARD_HALF+1;}
-    public static boolean pastFarDoor(Vec3 r){return r.z<=FAR_DOOR.getZ();}
+    /** In the far door's doorway or past it. 0.4.851: the doorway too; the door had shut on whoever stood in it. */
+    public static boolean pastFarDoor(Vec3 r){return r.z<=LONG_N;}
 
     // ------------------------------------------------------------------------------------------------ building
     private static void set(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){BuildBlocks.set(l,b.offset(x,y,z),s,F);}

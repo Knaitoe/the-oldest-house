@@ -5,6 +5,7 @@ import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import java.util.*;
+import java.util.function.BiConsumer;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -12,12 +13,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -146,10 +149,36 @@ public final class YardRooms {
             box(l,b,x-1,0,-11,x+1,3,0,air());box(l,b,x-1,-1,-11,x+1,-1,0,mat("wet_gravel"));
             // 0.4.839: over the way cut through them the cedars close with their leaves, not with the ends of their trunks.
             for(int cx=x-1;cx<=x+1;cx++)for(int cz=-11;cz<=0;cz++)for(int y=4;y<=13;y++)if(BuildBlocks.state(l,b.offset(cx,y,cz)).is(Blocks.SPRUCE_LOG))set(l,b,cx,y,cz,leaves());
-            set(l,b,x+1,2,0,YardBlock.of(BULB,Direction.NORTH,0));
+            // 0.4.851: on the front of the house, which has stood a block further out since 0.4.838, and had gone up over them. It is not there yet when a bulb looks for what holds it (YardLights).
+            set(l,b,x+1,2,0,mat("clapboard"));set(l,b,x+1,2,-1,YardBlock.of(BULB,Direction.NORTH,0));
         }
+        if(place==YardReturns.PLACE)entries((at,s)->set(l,b,at,s));
         doors(l,b,place);
     }
+    /**
+     * 0.4.851: behind each of the reunion's three doors a boarded entry, three blocks deep: whoever goes back by a door has to get most of a block past it (LabyrinthDoors.tickPlayer), and there had
+     * been boards right behind them. The hall a reader left is not laid here as it is behind every other door. The three stand six blocks apart, and it would be laid through the next one's.
+     */
+    private static void entries(BiConsumer<BlockPos,BlockState> laid){
+        for(int x:DOORS)for(int side=-1;side<=1;side++)for(int z=2;z<=5;z++)for(int y=side==0?-1:0;y<=2;y++)
+            laid.accept(new BlockPos(x+side,y,z),y<0?Blocks.SPRUCE_PLANKS.defaultBlockState():side==0&&y<2&&z<5?air():mat("clapboard"));
+    }
+    private static final int[] DOORS={-6,0,6};
+    /**
+     * 0.4.851: a reunion that stands since before has its front opened at the side doors, their bulbs hung and the entries let in, as soon as somebody is there and nobody is behind it. Every arrival
+     * by a side door had also laid the whole front once more, six blocks off: that had boarded up the middle doorway, and left boards hanging over the cedars at both ends of the house.
+     */
+    static void openDoors(ServerLevel l,BlockPos b){
+        if(!Chunks.all(l,new AABB(b).inflate(16,0,5)))return;
+        boolean shut=false;for(int x:DOORS)shut|=ofTheFront(at(l,b,x,0,0))||ofTheFront(at(l,b,x,0,2));
+        if(!shut||!l.getEntitiesOfClass(LivingEntity.class,new AABB(b.getX()-7,b.getY()-1,b.getZ()+1,b.getX()+8,b.getY()+3,b.getZ()+6)).isEmpty())return;
+        for(int x=10;x<=16;x++)for(int side:new int[]{-1,1})for(int y=0;y<=9;y++)if((x>10||y<9)&&ofTheFront(at(l,b,side*x,y,0)))set(l,b,side*x,y,0,air());
+        ArrivalHouses.of(YardReturns.PLACE).beyond().forEach((at,s)->{if(ofTheFront(at(l,b,at.getX(),at.getY(),at.getZ())))set(l,b,at,s);});
+        entries((at,s)->set(l,b,at,s));
+        for(int x:DOORS)if(at(l,b,x+1,2,-1).isAir()){set(l,b,x+1,2,-1,YardBlock.of(BULB,Direction.NORTH,0));YardLights.mount(l,b.offset(x+1,2,-1));}
+    }
+    /** A piece of the front, or one of the bulbs that hung where it stands now. */
+    private static boolean ofTheFront(BlockState s){return s.is(mat("clapboard").getBlock())||s.getBlock() instanceof HouseFrontBlock||s.is(Blocks.DARK_OAK_SLAB)||YardBlock.is(s,BULB);}
     /** The cedars: trunks and dense dark leaf mass up to the canopy, the edges ragged; the yard's spaces are cleared out of them after. */
     static void cedars(ServerLevel l,BlockPos b,Random rnd,int x0,int z0,int x1,int z1){
         // Crowns in patches of different heights, each patch peaking where its trunk is, so the treeline makes a ragged silhouette.

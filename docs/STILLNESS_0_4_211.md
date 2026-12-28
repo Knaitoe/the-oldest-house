@@ -39,7 +39,7 @@ weight. Nobody ever sees it.
 | Walking | 10 |
 | A jump | 14 |
 | Running | 24 |
-| Food, a dropped thing, a door | the whole hall (48) |
+| Food, a dropped thing, a door (the hall's own two only since 0.4.851) | the whole hall (48) |
 
 - **To a sound it goes fast:** about a sprint, snorting.
 - **When it hears nothing,** it finds the nearest reader it has not yet stood over by smell, slowly, snuffling at the floor.

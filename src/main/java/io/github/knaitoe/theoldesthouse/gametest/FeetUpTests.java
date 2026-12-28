@@ -26,6 +26,7 @@ public final class FeetUpTests {
     @AfterBatch(batch="feet_up_attic") public static void atticDone(ServerLevel l){close();}
     @AfterBatch(batch="feet_up_coop") public static void coopDone(ServerLevel l){close();}
     @AfterBatch(batch="feet_up_dark") public static void darkDone(ServerLevel l){close();}
+    @AfterBatch(batch="feet_up_whole_way") public static void wholeWayDone(ServerLevel l){close();}
     private static void close(){if(active!=null){active.close();active=null;}FeetUp.clearAll();}
     private static LiteraryTests.Fixture fixture(GameTestHelper h){var f=new LiteraryTests.Fixture(h);active=f;f.build(P);f.chunks.hold(f.in,FeetUpRooms.bounds(f.base(P)).inflate(4));return f;}
     /** A reader set down standing on a cell's top, under gravity, facing north. */
@@ -55,6 +56,8 @@ public final class FeetUpTests {
             double t=cageTop?cell.getY()+1:top(l,cell);boolean underFan=route.get(i).getX()==FeetUpRooms.FAN.getX()&&route.get(i).getZ()==FeetUpRooms.FAN.getZ();
             var room=new AABB(cell.getX()+.2,t+.05,cell.getZ()+.2,cell.getX()+.8,t+(underFan?1.5:1.85),cell.getZ()+.8);
             h.assertTrue(l.noCollision(null,room),"room to "+(underFan?"crouch":"stand")+" at "+route.get(i));
+            // 0.4.851: and over the edge of the shaft, halfway onto the trunk: room to stand at either end had said nothing of the wall between.
+            if(cageTop)h.assertTrue(l.noCollision(null,new AABB(cell.getX()-.3,t+1.05,cell.getZ()+.2,cell.getX()+.3,t+2.85,cell.getZ()+.8)),"room to climb out of the shaft at its top");
             if(i==0)continue;var prev=b.offset(route.get(i-1));double up=t-(route.get(i-1).equals(new BlockPos(FeetUpRooms.SHAFT_X,FeetUpRooms.CAGE_HIGH,FeetUpRooms.SHAFT_Z))?prev.getY()+1:top(l,prev));double across=Math.hypot(cell.getX()-prev.getX(),cell.getZ()-prev.getZ());
             boolean fromMattress=FeetUpBlock.is(l.getBlockState(prev),FeetUpBlock.Kind.MATTRESS),lift=route.get(i-1).getX()==FeetUpRooms.SHAFT_X&&route.get(i).getX()==FeetUpRooms.SHAFT_X;
             if(lift)continue;
@@ -174,6 +177,47 @@ public final class FeetUpTests {
         .thenExecute(h::succeed);
     }
 
+    /**
+     * 0.4.851: the way over the furniture under a player's own keys ({@link Leap}), from inside the front door to the attic's far door, over the footings of the route that lead on. Two stretches of it only lead back again, and
+     * are left out: round by the shelf over the fire, and out to the window seat. The leap down from the shelf in the first house, under its ceiling, and the two back from the window seat are made at a sprint only.
+     */
+    private static Leap overTheFurniture(GameTestHelper h,LiteraryTests.Fixture f,LabyrinthPlace place,ServerPlayer p){
+        var l=f.in;var b=f.base(place);var way=new Leap(p,b).asLongAs(()->f.own(p,place).getInt(FeetUp.RUN_TOUCHES)==0,"a foot on the floor");
+        // Over the hall's own floor to the big chair, while there is one; by the stool and the table where there is none.
+        if(place==L)way.to(.5,.56,-2.5).to(.5,1,-4.4).walk(-.5,1,-4.5).walk(-1.5,.56,-4.5).to(-3.4,.75,-4.5);
+        else way.walk(-1,0,-2.8).walk(-2.5,0,-3.4).walk(-2.5,0,-4.5).walk(-3.4,.5,-4.5);
+        // The bench, the table, the stool and the dining chair; along the table, low under the fan; and on the sideboard, with their back to it, until the chair in the corner has come.
+        way.to(-1.5,.56,-4.5).walk(-.5,1,-4.5).walk(.5,1,-4.5).walk(1.5,.56,-4.5).walk(2.4,.56,-4.5).to(4.4,.78,-4.5).ducking(5.6,1,-3.5).stooped(10.2,1,-3.5)
+            .until(()->!l.getBlockState(b.offset(FeetUpRooms.HELP_B_NEAR)).isAir(),12,1.5,-3.5);
+        // Over its back onto it, onto the radiator, a run along that to its end, and through the arch to the kitchen table.
+        way.to(10.5,.78,-6.5).walk(10.6,.56,-6.85).to(8.6,.88,-7.1).walk(8.45,.88,-6.88).run(7.8,.88,-7.35).to(7.2,1,-9.4);
+        // The counters, over the stove, the refrigerator and the pots, to the cage; a hand on it, and up.
+        way.walk(8.5,1,-10.5).to(10.5,.94,-11.5).walk(10.5,.94,-12.55).to(10.5,.94,-14.6,1.9).walk(10.5,.94,-16.5).to(10.5,2,-17.4).to(9.5,2.75,-17.5).walk(4.5,2.75,-17.5).walk(3.5,3,-17.5)
+            .and(()->Hand.on(h,p,b.offset(FeetUpRooms.SHAFT_X,FeetUpRooms.CAGE_LOW,FeetUpRooms.SHAFT_Z),"the cage's rope")).until(()->p.getY()-b.getY()>FeetUpRooms.CAGE_HIGH+.9,1,7,-17.5);
+        // Out of the shaft onto the trunk, the plant stand, along the rail and the boards without a stop, the chair by the press, and the press; a hand on the catch, and up the ladder.
+        way.to(2.4,7,-17.5).to(2.5,6.44,-15.5).to(2.5,6.5,-13.6).walk(2.5,6.5,-10).walk(1.8,6,-4.75).to(1.5,6.78,-3.6,2).walk(1.68,7,-3.5).to(2.5,8,-3.5)
+            .and(()->Hand.on(h,p,b.offset(FeetUpRooms.HATCH),"the hatch's catch")).climb(2.5,10.4,-1.5,new Vec3(1,0,0));
+        // Through the attic, round what stands in the middle of it.
+        return way.walk(1.4,11,-1.5).walk(3.5,11,-5).walk(3.5,11,-25.5).walk(.5,11,-25.5);
+    }
+    /** At the far end of it: the game won without a touch, and the door there within reach. */
+    private static void upThere(GameTestHelper h,LiteraryTests.Fixture f,LabyrinthPlace place,ServerPlayer p){
+        var own=f.own(p,place);h.assertTrue(own.getBoolean(FeetUp.FINISHED)&&own.getBoolean(FeetUp.CLEAN),"in the attic the game is won, and without a touch");
+        h.assertTrue(place!=L||PuzzleRooms.solved(f.data(),L),"which solves the house later");
+        h.assertTrue(Hand.reaches(p,f.base(place).offset(0,FeetUpRooms.ATTIC,FeetUpRooms.Z0-1)),"and the door at its far end is within reach");
+    }
+    private static ServerPlayer atTheFrontDoor(LiteraryTests.Fixture f,String name,LabyrinthPlace place){
+        var p=f.player(name,place);if(place==L)FeetUp.onArrive(p,L);var b=f.base(place);
+        p.setNoGravity(false);p.teleportTo(f.in,b.getX()+.5,b.getY(),b.getZ()-.5,180,0);p.connection.resetPosition();p.setDeltaMovement(Vec3.ZERO);p.setOnGround(true);p.fallDistance=0;return p;
+    }
+    /** 0.4.851: no case had gone this way. The dumbwaiter's sets its rider down on the trunk beside it, and that had hidden that the wall closed over the shaft two blocks above the cage, with no room to jump out onto the trunk. */
+    @GameTest(template="empty",batch="feet_up_whole_way",timeoutTicks=2400)
+    public static void aReadersOwnBodyGoesOverTheFurnitureFromTheFrontDoorToTheAttic(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        Leap.walk(h,h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the house is resident")),"over the furniture",()->overTheFurniture(h,f,P,p[0]=atTheFrontDoor(f,"feet_up_leaper",P)))
+            .thenExecute(()->upThere(h,f,P,p[0])).thenSucceed();
+    }
+
     @GameTest(template="empty",batch="feet_up_attic",timeoutTicks=2400)
     public static void theHatchOpensOnlyFromThePressAndTheAtticEndsTheGameWithTheAccount(GameTestHelper h){
         var f=fixture(h);var b=f.base(P);var l=f.in;ServerPlayer[] p={null,null};
@@ -251,6 +295,7 @@ public final class FeetUpTests {
     @AfterBatch(batch="feet_up_later_dark") public static void laterDarkDone(ServerLevel l){close();}
     @AfterBatch(batch="feet_up_later_attic") public static void laterAtticDone(ServerLevel l){close();}
     @AfterBatch(batch="feet_up_chalk") public static void chalkDone(ServerLevel l){close();}
+    @AfterBatch(batch="feet_up_later_whole_way") public static void laterWholeWayDone(ServerLevel l){close();}
     /** The house later, built as the labyrinth builds it (a gray room, not through the literary rooms), its doors registered. */
     private static LiteraryTests.Fixture later(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(L);FeetUpRooms.buildLaterPlace(f.in,b);LabyrinthBuilder.registerDoors(f.data(),L,b);f.built.add(L);
@@ -302,6 +347,15 @@ public final class FeetUpTests {
             try{ArchitectureTests.export(l,b,L);}catch(Exception e){throw new IllegalStateException(e);}
             h.succeed();
         });
+    }
+
+    /** 0.4.851: the same leaps lead up through the house later, from the doormat, over no floor at all. This one is as it was built before that, the wall closed over its shaft, which is opened once somebody has come. */
+    @GameTest(template="empty",batch="feet_up_later_whole_way",timeoutTicks=2400)
+    public static void theSameLeapsLeadUpThroughTheHouseLaterAndOneThatStoodBefore(GameTestHelper h){
+        var f=later(h);var b=f.base(L);ServerPlayer[] p={null};
+        Leap.walk(h,h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the house is resident")),"over what is left of the furniture",()->{
+            for(int y=8;y<=9;y++)f.in.setBlock(b.offset(FeetUpRooms.SHAFT_X,y,FeetUpRooms.SHAFT_Z),FeetUpRegistry.material("paper").defaultBlockState(),3);
+            return overTheFurniture(h,f,L,p[0]=atTheFrontDoor(f,"later_leaper",L));}).thenExecute(()->upThere(h,f,L,p[0])).thenSucceed();
     }
 
     /** 0.4.383: in the house later a fall into the dark counts, nobody whispers it, nothing hurts, and three are out at the doormat. */

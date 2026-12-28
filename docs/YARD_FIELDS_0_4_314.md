@@ -4,7 +4,7 @@ This continues the yard notes with a shared meeting place, Survey Stakes and Flo
 
 ## Private departures, one apron
 
-Friends waiting at the same source door are reserved together before entering their private quiet rooms. Finishing a room does not finish anyone else's. Each reader can emerge at their own door onto one gravel apron, wait there and see a friend arrive later. Reservations and assigned doors survive a saved-data reload. Each keeps their original way back and original dealt continuation through the far gate. A discovered incompatible route is left intact. The apron has an idling wagon, distant traffic and a crow; it is reserved for returns rather than added to the random pool.
+Friends waiting at the same source door are reserved together before entering their private quiet rooms. Finishing a room does not finish anyone else's. Each reader can emerge at their own door onto one gravel apron, wait there and see a friend arrive later. Reservations and assigned doors survive a saved-data reload. Each keeps their original way back and original dealt continuation through the far gate. (The front of the House that 0.4.838 set behind the yard had closed two of the three doors in; since 0.4.851 it has a doorway for each: [the far doors](FAR_DOORS_0_4_851.md).) A discovered incompatible route is left intact. The apron has an idling wagon, distant traffic and a crow; it is reserved for returns rather than added to the random pool.
 
 ## Survey Stakes
 

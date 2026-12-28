@@ -204,7 +204,7 @@ public final class FeetUp {
         if(!h.loaded){h.loaded=true;h.fallenAt.clear();for(long at:w.getLongArray(FALLEN))h.fallenAt.add(BlockPos.of(at));}
         if(readers.isEmpty()){if(h.occupiedLast&&h.lastBase!=null){reset(l,h,h.lastBase,w);world(s,h.place,w);}h.occupiedLast=false;return;}
         // 0.4.767: the lamps are found once and remembered by where they stand; a house found at another base looks again.
-        h.occupiedLast=true;if(!b.equals(h.lastBase)){h.lamps=null;marks(l,b);}h.lastBase=b;
+        h.occupiedLast=true;if(!b.equals(h.lastBase)){h.lamps=null;marks(l,b);shaft(l,b);}h.lastBase=b;
         long clock=w.getLong(CLOCK)+1;w.putLong(CLOCK,clock);
         for(var p:readers)reader(p,l,h,b,w,clock,readers);
         boards(l,h,b,readers,w);fan(l,h,b,readers);lift(l,h,b,readers,w);help(l,h,b,w);
@@ -344,6 +344,10 @@ public final class FeetUp {
         for(var at:FeetUpRooms.CHALK_ADRIFT)if(FeetUpBlock.is(l.getBlockState(b.offset(at)),FeetUpBlock.Kind.CHALK))l.setBlock(b.offset(at),Blocks.AIR.defaultBlockState(),F);
         for(var mark:FeetUpRooms.CHALK_MARKS){var at=b.offset(mark.at());var there=l.getBlockState(at);var chalk=FeetUpBlock.of(FeetUpBlock.Kind.CHALK,mark.facing(),mark.stage());
             if(there!=chalk&&(there.isAir()||FeetUpBlock.is(there,FeetUpBlock.Kind.CHALK)))l.setBlock(at,chalk,F);}
+    }
+    /** 0.4.851: in a house built before, the wall closes over the shaft two blocks above the cage at its highest, and whoever rides up in it has no room to jump out onto the trunk. */
+    private static void shaft(ServerLevel l,BlockPos b){
+        for(int y=FeetUpRooms.CAGE_HIGH+3;y<=FeetUpRooms.SHAFT_TOP;y++){var at=b.offset(FeetUpRooms.SHAFT_X,y,FeetUpRooms.SHAFT_Z);if(l.getBlockState(at).is(FeetUpRegistry.material("paper")))l.setBlock(at,Blocks.AIR.defaultBlockState(),F);}
     }
     /** The parlour door: shut on the voices, thrown open when a reader is out. */
     static void parlour(ServerLevel l,BlockPos b,boolean open){var at=b.offset(FeetUpRooms.PARLOUR_DOOR);var s=l.getBlockState(at);if(s.getBlock() instanceof DoorBlock d&&s.getValue(DoorBlock.OPEN)!=open)d.setOpen(null,l,s,at,open);}

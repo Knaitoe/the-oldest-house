@@ -19,7 +19,7 @@ A glazed jar stands on the attic boards beside the chest the notebook lies on, f
 Proposal question 4 asked whether the second time through the same space should be a second visit or a deep sibling. It is a deep sibling.
 
 - **The place.** `FEET_UP_LATER`, slot 222, a gray room. It is one of the puzzle rooms (`PuzzleRooms`, family `FEET`), paced the way they are.
-- **Who gets it.** It is offered only from the strange depths, only once someone has reached the first house's attic, and only to a reader who has reached it themselves.
+- **Who gets it.** It is offered only from the strange depths, only once someone has reached the first house's attic, and only to a reader who has reached it themselves. (Nobody could until 0.4.851, when the dumbwaiter's shaft was opened at the top in both houses: [the far doors](FAR_DOORS_0_4_851.md).)
 - **No story.** It is not a Witness source, has no account and resolves nothing. Witness stays 81 / 61 / two kinds / three endings.
 - **Why not a second visit.** The first house is one shared house; rebuilding it for a reader who has finished would break the game for a friend still in it.
 
@@ -106,6 +106,8 @@ Four new cases in `FeetUpTests` (literary namespace), beside the nine from 0.4.2
    - The stub is the worn House chalk with its line.
    - A five-block fall is forgiven with it, not without it and not from nine blocks.
    - The afterwards line counts it.
+
+Since 0.4.851 `theSameLeapsLeadUpThroughTheHouseLaterAndOneThatStoodBefore` goes from the doormat to the attic in one piece, with a player's own steps and jumps.
 
 ## What stays
 

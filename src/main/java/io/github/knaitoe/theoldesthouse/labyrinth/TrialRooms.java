@@ -121,8 +121,14 @@ public final class TrialRooms {
      * The holes in the floor over the steps up out of the trough: two beside the entry, and (0.4.403, the owner's playtest: "Too low
      * for players to climb back up") one against each side wall down the room, the east a third of the way, the west two thirds. A
      * reader who has fallen climbs out partway along, onto the steps' upper tread, where standing still brings the lamps up.
+     * 0.4.851: each hole reaches over the foot of its steps as well. The first step is a block high, the boards are two over the
+     * trough's floor, and there was no room to jump up it under them: unless a board had just gone there, none of the three led out.
      */
-    public static boolean stairWell(int x,int z){return x>=3&&(z==-3||z==-4)||x==HALF&&(z==-16||z==-17)||x==-HALF&&(z==-28||z==-29);}
+    public static boolean stairWell(int x,int z){return x>=3&&z<=-3&&z>=-5||x==HALF&&z<=-16&&z>=-18||x==-HALF&&z<=-28&&z>=-30;}
+    /** 0.4.851: what a room built before still has in one of the holes, over the foot of the steps, goes as soon as nobody is in it or on it. */
+    private static void open(ServerLevel l,BlockPos at,BlockState s,TrialBlock.Kind kind){
+        if(TrialBlock.is(s,kind)&&l.getEntitiesOfClass(Entity.class,new AABB(at).expandTowards(0,1,0)).isEmpty())l.setBlock(at,Blocks.AIR.defaultBlockState(),FLAGS);
+    }
 
     private static BlockState mat(String name){return TrialRegistry.material(name).defaultBlockState();}
     private static void set(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){BuildBlocks.set(l,b.offset(x,y,z),s,FLAGS);}
@@ -194,6 +200,7 @@ public final class TrialRooms {
     private static void settle(ServerLevel l,BlockPos b){
         for(int z=FIELD_FAR;z<=FIELD_NEAR;z++)for(int x=-HALF;x<=HALF;x++){
             var at=b.offset(x,-1,z);var s=l.getBlockState(at);
+            if(stairWell(x,z)){open(l,at,s,TrialBlock.Kind.STILL_BOARD);continue;}
             if(!TrialBlock.is(s,TrialBlock.Kind.STILL_BOARD,1))continue;
             if(!l.getEntitiesOfClass(Entity.class,new AABB(at)).isEmpty())continue;
             l.setBlock(at,s.setValue(TrialBlock.STAGE,0),FLAGS);
@@ -210,8 +217,11 @@ public final class TrialRooms {
     public static final List<Integer> SOFT_LAMP_Z=List.of(-2,-8,-14,-20,-26,-32,-37);
     /** The two half-walls: at z -16 from the west wall to x 0, at z -28 from x 0 to the east wall. */
     public static boolean halfWall(int x,int z){return z==-16&&x<=0||z==-28&&x>=0;}
-    /** The holes over the steps up out of the passage: two beside the entry, and (0.4.403, as in the still light) one against each side wall down the room. */
-    public static boolean softWell(int x,int z){return x>=2&&(z==-3||z==-4)||x==SOFT_HALF&&(z==-19||z==-20)||x==-SOFT_HALF&&(z==-31||z==-32);}
+    /**
+     * The holes over the steps up out of the passage: two beside the entry, and (0.4.403, as in the still light) one against each side wall down the room.
+     * 0.4.851: as there, each reaches over the foot of its steps, where one has to jump and could not.
+     */
+    public static boolean softWell(int x,int z){return x>=2&&z<=-3&&z>=-5||x==SOFT_HALF&&z<=-19&&z>=-21||x==-SOFT_HALF&&z<=-31&&z>=-33;}
     /** The stage a square's weight has brought it to. */
     public static int softStage(int load){return load>=DROP?3:load>=SINK_MORE?2:load>=SINK?1:0;}
 
@@ -263,6 +273,7 @@ public final class TrialRooms {
         for(int z=SOFT_FAR;z<=SOFT_NEAR;z++)for(int x=-SOFT_HALF;x<=SOFT_HALF;x++){
             var at=b.offset(x,-1,z);var s=l.getBlockState(at);
             if(all)LOAD.remove(at.asLong());
+            if(softWell(x,z)){open(l,at,s,TrialBlock.Kind.SOFT_PLATE);continue;}
             if(!TrialBlock.is(s,TrialBlock.Kind.SOFT_PLATE)||s.getValue(TrialBlock.STAGE)==0||LOAD.containsKey(at.asLong()))continue;
             if((all||s.getValue(TrialBlock.STAGE)==3)&&!l.getEntitiesOfClass(Entity.class,new AABB(at).expandTowards(0,1,0)).isEmpty())continue;
             l.setBlock(at,s.setValue(TrialBlock.STAGE,0),FLAGS);

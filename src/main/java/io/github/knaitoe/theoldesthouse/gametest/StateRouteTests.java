@@ -1,7 +1,9 @@
 package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.HouseTransitionEvents;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.server.level.ServerLevel;
@@ -13,6 +15,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.gametest.*;
 
 /**
@@ -160,4 +163,43 @@ public final class StateRouteTests {
             .thenSucceed();
     }
     @AfterBatch(batch="state_route_key") public static void keyDone(ServerLevel l){close();}
+
+    /**
+     * 0.4.851: the gate is the road's way on, so the House's doors had every hand on it and the padlock none. Whoever came to it with empty hands was taken through the shut gate into the
+     * next hall, and whoever came with the key was too: the padlock never opened, and nobody could end the story. The case above asks the road itself and had not seen it. Here a reader
+     * comes by one of the House's doors, goes every step on their own feet, and puts their own hand on each thing.
+     */
+    @GameTest(template="empty",batch="state_route_gate",timeoutTicks=4000)
+    public static void thePadlockHoldsWhoeverHasNoKeyAndOnlyTheOpenGateLeadsOn(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.level(P);var gate=b.offset(StateRouteSite.GATE);var hall=b.offset(90,0,-20);var next=LabyrinthPlace.GRAY_CORRIDOR;
+        f.chunks.hold(l,box(f).expandTowards(0,0,20));f.chunks.hold(l,new AABB(hall).inflate(24));f.chunks.hold(f.in,AABB.of(LabyrinthPlaces.slotBounds(f.origin,next)));
+        ServerPlayer[] reader={null};boolean[] going={false};h.onEachTick(()->{if(going[0])HouseTransitionEvents.onPlayerTick(new PlayerTickEvent.Post(reader[0]));});
+        var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"waiting for the ground")).thenExecute(()->{
+            h.assertTrue(LabyrinthBuilder.buildOne(l.getServer(),P),"the House builds the road");f.built.add(P);EntrancePlaytestTests.buildHall(f,next);
+            HallBehind.build(l,hall);f.data().putDoor(new LabyrinthData.Door("route_hall",l.dimension(),hall,Direction.SOUTH,LabyrinthData.toPlace(P),true));
+            var p=NativeTestPlayers.survival(h,"route_gate");f.players.add(p);reader[0]=p;p.teleportTo(l,hall.getX()+.5,hall.getY(),hall.getZ()+2.5,180,0);p.setDeltaMovement(Vec3.ZERO);
+            Hand.on(h,p,hall,"the hall's door");h.assertTrue(p.distanceToSqr(Vec3.atBottomCenterOf(b.offset(0,0,1)))<9&&p.getZ()>b.getZ()+1,"the hall's door has brought them before the road's: "+p.position().subtract(Vec3.atLowerCornerOf(b)));
+        }).thenIdle(2);
+        seq=Afoot.walk(h,seq,"from the door to the gate",()->new Afoot(reader[0],b).to(.5,0,1.5).to(.5,0,-4.3).to(5.5,0,-4.4)).thenExecute(()->{
+            var p=reader[0];var on=f.data().door(OnwardDoors.id(P));h.assertTrue(on!=null&&on.lower.equals(gate),"the gate is the road's way on: "+on);f.data().deal(p.getUUID(),on,next.id(),false);
+            NativeTestPlayers.messages(p);Hand.on(h,p,gate,"the padlocked gate");NativeTestPlayers.flush(p);var said=NativeTestPlayers.messages(p);var own=f.own(p,P);
+            h.assertTrue(!LabyrinthDoors.isBusy(p)&&!own.contains("RouteExit"),"with empty hands they are taken on through the padlocked gate: "+own);
+            h.assertTrue(own.getBoolean("RouteHeld")&&said.contains("The chain gives a hand's width and no more. The padlock is heavy and cold.")&&!l.getBlockState(gate).getValue(DoorBlock.OPEN),"the chain holds it: "+said+" "+own);
+            // The traffic is asked about above. Tonight nothing comes.
+            hush(scene(f),l.getGameTime());scene(f).convoyDone=true;
+        });
+        seq=Afoot.walk(h,seq,"over the road to the mailbox",()->new Afoot(reader[0],b).to(.5,0,-4.4).to(.5,0,-10.4).to(.5,-1,-12).to(.5,0,-13.6).to(.5,0,-20.6)).thenExecute(()->{
+            var p=reader[0];Hand.on(h,p,b.offset(StateRouteSite.MAILBOX),"the mailbox");p.closeContainer();h.assertTrue(p.getMainHandItem().is(StateRouteRegistry.KEY.get())&&scene(f).mode==StateRouteScene.CRAWL,"the key is in their hand: "+p.getMainHandItem());
+            hush(scene(f),l.getGameTime());
+        });
+        Afoot.walk(h,seq,"back over the road to the gate",()->new Afoot(reader[0],b).to(.5,0,-13.6).to(.5,-1,-12).to(.5,0,-10.4).to(.5,0,-4.4).to(5.5,0,-4.4)).thenExecute(()->{
+            var p=reader[0];Hand.on(h,p,gate,"the padlock");
+            h.assertTrue(scene(f).mode==StateRouteScene.DARK&&l.getBlockState(gate).getValue(DoorBlock.OPEN)&&l.getBlockState(gate.above()).getValue(DoorBlock.OPEN),"the key opens the padlock: the lights go out and the gate stands open");
+            h.assertTrue(f.own(p,P).getBoolean("Completed")&&!holds(p,StateRouteRegistry.KEY.get())&&!LabyrinthDoors.isBusy(p),"it ends the story, and does not take them on: "+f.own(p,P));
+        }).thenIdle(5).thenExecute(()->{Hand.on(h,reader[0],gate,"the open gate");going[0]=true;})
+            .thenWaitUntil(()->h.assertTrue(reader[0].serverLevel()==f.in&&LabyrinthPlaces.placeAt(f.origin,reader[0].blockPosition())==next,"through the open gate into the next hall"))
+            .thenExecute(()->h.assertTrue(f.own(reader[0],P).getBoolean("Completed"),"with the story as they ended it: "+f.own(reader[0],P)))
+            .thenSucceed();
+    }
+    @AfterBatch(batch="state_route_gate") public static void gateDone(ServerLevel l){close();}
 }

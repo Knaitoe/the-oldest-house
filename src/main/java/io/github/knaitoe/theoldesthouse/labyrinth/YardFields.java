@@ -223,6 +223,7 @@ public final class YardFields {
         }
         if(flooding){var b=LabyrinthPlaces.base(origin,LabyrinthPlace.YARD_FLOOD);if(Chunks.column(l,b))updateFlood(l,b,state(l,LabyrinthPlace.YARD_FLOOD));}
         if(reunion){var b=LabyrinthPlaces.base(origin,LabyrinthPlace.YARD_REUNION);long now=l.getGameTime();
+            if(now%20==0)YardRooms.openDoors(l,b);
             if(now%40==0)l.playSound(null,b.offset(YardRooms.NOSE_AT),PuzzleRegistry.YARD_IDLE.get(),SoundSource.AMBIENT,1,1);
             if(now%320==0)l.playSound(null,b.offset(6,8,-29),PuzzleRegistry.YARD_TRAFFIC.get(),SoundSource.AMBIENT,.8F,1);
             if(now%500==0)l.playSound(null,b.offset(YardRooms.DEAD_TREE).above(5),PuzzleRegistry.YARD_CROW.get(),SoundSource.AMBIENT,.7F,1);

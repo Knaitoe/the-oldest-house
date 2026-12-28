@@ -64,7 +64,8 @@ away. The screens go dark, and stay dark for that reader for the rest of the vis
 slides open onto the passage beyond it.
 
 - **The door** stays open while anyone who stayed down is in the long room or past the door, and slides shut a few seconds after
-  nobody is.
+  nobody is. *0.4.851:* as it opens it waits twenty seconds, time to get up and walk there from any cot in the ward, and it opens again
+  to whoever stayed down as they come into the long room, on that visit or a later one.
 - **Lying down again,** the machine does not bother: **NOT YOU. NOT NOW.**
 - **Getting up afterwards** is not getting up: the trial is over.
 

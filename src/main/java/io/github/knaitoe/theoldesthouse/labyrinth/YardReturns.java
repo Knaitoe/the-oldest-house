@@ -63,6 +63,8 @@ public final class YardReturns {
         return d.door(door);
     }
     public static boolean fixedEntrance(LabyrinthData.Door d){return d.id.startsWith(PLACE.id()+"/");}
+    /** The foot of the middle doorway of the house all three doors stand in, whichever of them this is. */
+    static BlockPos foot(LabyrinthData.Door d){for(var spec:PLACE.doors())if(d.id.equals(PLACE.id()+"/"+spec.name()))return d.lower.subtract(spec.rel());return d.lower.north();}
     public static boolean mayReturn(ServerPlayer p,LabyrinthData.Door door){
         if(!fixedEntrance(door)||!LabyrinthData.RETURN.equals(door.destination))return true;
         var mine=entry(p,PLACE);return mine==null?door.id.equals(PLACE.entryDoorId()):mine.id.equals(door.id);

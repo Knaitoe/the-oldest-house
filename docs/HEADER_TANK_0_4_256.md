@@ -84,14 +84,14 @@ doorway beyond it. Walls either side of both pits mean the entry, the landing an
 
 **Gone back.** The water that is wanted in the far pit is gone from the near one, and the valve that runs it back is on the landing. So
 with nobody on the landing or beyond it, and fewer than three layers left on the entry's side, the valve's dial drops over toward the near
-pit by itself and the water comes back (0.4.851). Until then, whoever had run it across and gone back down the near side could not raise
-the near platform to the landing again, and neither could anybody else.
+pit by itself and the water comes back (0.4.851). Before that, whoever had run it across and gone back down the near side could not raise
+the near platform to the landing again, and neither could anybody else. Whoever leans over an edge of the landing is still on it.
 
 **Solved.** When a reader on the far platform, at a level it can be crossed at, is by the doorway, the rooms are solved: "Level with
-the landing, the far platform carries you across to the doorway." From then on both platforms come to stand for the way through, the near
-at four and the far at six, whenever nobody is on the landing by the transfer valve, and they are built that way again. The House tops the
-water up to manage it. Until 0.4.851 they had stayed as the first reader across left them, and nobody who came by the entry afterward had
-enough water to get over by.
+the landing, the far platform carries you across to the doorway." The transfer valve's dial goes to shut, and from then on both platforms
+come to stand for the way through, the near at four and the far at six, unless somebody on the landing has the dial turned. They are built
+that way again as well. The House tops the water up to manage it. Until 0.4.851 they had stayed as the first reader across left them, and
+for whoever came by the entry afterward there was not enough water to get over.
 
 ## Assets
 
@@ -137,5 +137,8 @@ enough water to get over by.
   - built again, both platforms are set for the way through, with nothing earned.
 - `whoeverComesToTheHeaderTanksAfterSomebodyIsAcrossWalksThroughAndBack` (0.4.851), on foot and by hand: once the first reader is
   across and gone on, the next one walks from the entry to the far door and back.
+- `whoeverWaitsOnTheLandingForAFriendDoesNotKeepThemOut` (0.4.851): the same with the first reader straight back from the doorway and
+  waiting there.
+- `theDialStaysAsItWasTurnedWhileWhoeverTurnedItLeansOverTheEdge` (0.4.851): the valve goes over by itself only where nobody is.
 - `whoeverRunsTheWaterAcrossAndGoesBackDownComesUpToTheLandingAgain` (0.4.851): a reader who drops off the landing into the near pit is
   brought up to it again by the water, and gets across.

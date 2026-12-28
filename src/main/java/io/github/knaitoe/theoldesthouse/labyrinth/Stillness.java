@@ -25,6 +25,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
@@ -116,7 +117,8 @@ public final class Stillness {
     static void loud(ServerPlayer p){if(inside(p))PULSE.put(p.getUUID(),clock(p.server));}
     @SubscribeEvent public static void eat(LivingEntityUseItemEvent.Start e){if(e.getEntity() instanceof ServerPlayer p&&e.getItem().has(net.minecraft.core.component.DataComponents.FOOD))loud(p);}
     @SubscribeEvent public static void toss(ItemTossEvent e){if(e.getPlayer() instanceof ServerPlayer p)loud(p);}
-    @SubscribeEvent public static void door(PlayerInteractEvent.RightClickBlock e){if(e.getEntity() instanceof ServerPlayer p&&p.level().getBlockState(e.getPos()).getBlock() instanceof DoorBlock)loud(p);}
+    /** 0.4.851: asked before the House's doors are. Both of the hall's are theirs, and they keep the hand to themselves: neither door was heard. */
+    @SubscribeEvent(priority=EventPriority.HIGH) public static void door(PlayerInteractEvent.RightClickBlock e){if(e.getEntity() instanceof ServerPlayer p&&p.level().getBlockState(e.getPos()).getBlock() instanceof DoorBlock)loud(p);}
 
     // ------------------------------------------------------------------------------------------------ the hall
     public static boolean click(ServerPlayer p,BlockPos b,BlockPos rel,CompoundTag own){

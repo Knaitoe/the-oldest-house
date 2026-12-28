@@ -43,13 +43,50 @@ everybody else out. Whoever stands right against it shoves it off now. That is a
 [Two platforms that float](HEADER_TANK_0_4_256.md) take a reader over, one up to a landing and one on from there. The water for the second comes out of the first one's pit, and
 the valve that sends it over, or back, is on the landing. So whoever had got across left the first platform at the bottom of its pit, and nobody who came after them had water
 enough to bring it up. Whoever sent the water over and then went back down had shut themselves out the same way. Once the rooms are solved, both platforms come to stand for the
-way through, as they did in rooms that were built again. Before that, with nobody on the landing or beyond it and too little water left on the near side, the valve's lever
-drops over by itself and the water runs back.
+way through, as they did in rooms that were built again, and only a hand on the valve moves them. Before that, with nobody on the landing or beyond it and too little water left on
+the near side, the valve's lever drops over by itself and the water runs back.
 
 ## The three cable rooms
 
 In [the last of them](CABLE_AND_YARD_0_4_313.md) the cable brings a platform up over a pit. The pit is wider than the platform, and the ladder out of it stood where the platform comes
 up, which left one rung. Whoever stepped off to one side was three blocks down for good. The ladder hangs beside the platform now.
+
+## Feet Up
+
+In [the house where the floor counts](FEET_UP_0_4_200.md) the way upstairs is the cage of the dumbwaiter: a foot on the stair is a touch, and puts whoever set it there back on
+their base. The wall closed over the shaft two blocks above the cage at its highest, and the trunk one gets out onto there is a block high. There was no room to jump, and the
+cage stays up as long as somebody is in it. So nobody got as far as the attic, and nobody was ever offered [the house later](FEET_UP_LATER_0_4_383.md), which is for whoever has.
+The shaft is open to the height of the arches beside it now, in both houses. A body with a player's own keys has gone all the way up on the furniture, without a sprint and
+without a touch.
+
+## The still light and the soft floor
+
+Both rooms ([one](STILL_LIGHT_0_4_385.md), [the other](SOFT_FLOOR_0_4_386.md)) drop whoever puts a foot wrong into a trough three blocks deep, and three stairs lead up out of it
+through holes in the floor. The first step of each is a block high, and the boards lay over the foot of it, two blocks above the ground. There is no jumping up a block under
+those, so whoever had fallen stayed down there, unless a board had just gone in that very place. The holes reach over the foot of the steps now.
+
+## State Route 9
+
+[The gate in the fence](STATE_ROUTE_0_4_333.md) has a padlock on it, and the key lies in a mailbox across four lanes. The gate is the road's way on as well, and with that one of
+the House's own doors, which keep every hand that is laid on them. The road never heard of a hand on its padlock. Whoever touched the shut gate was taken on through it, with the
+key or without, and nobody could end the story. The hand goes to the padlock first now, until the key has opened it.
+
+## The still hall
+
+What walks [the hall one crosses without a sound](STILLNESS_0_4_211.md) is meant to hear a hand on a door from one end to the other. Both of the hall's doors are the House's own,
+and so it had never heard either. It does now, and comes to that door.
+
+## The three doors in the yard
+
+Friends who set out by the same door come out onto [one gravel yard](YARD_FIELDS_0_4_314.md) by doors of their own, and each has their way back by theirs. Since the back of the
+House has stood behind that yard ([0.4.838](ARRIVAL_HOUSES_0_4_838.md)) it had one doorway, in the middle, and its boards went over the other two. Nobody who came out by one of
+those could lay a hand on it again. There are three doorways in the wall now, and a boarded entry behind each.
+
+## Not Yet
+
+[The far door of the ward](NOT_YET_0_4_665.md) opens for whoever lies still to the end. It shut again five seconds later unless they had come to the long room by then, which is
+farther than one walks in that time from nine of the fifteen cots, and nothing opened it to them again. It waits for twenty seconds now, and opens again to whoever has stayed
+down as they come near it, on that visit or a later one. Nor does it shut anymore on somebody who stands in it.
 
 ## Second Person
 
@@ -59,9 +96,11 @@ stands on the air a block above it.
 
 ## Older worlds
 
-What is done by hand is right at once: the chair and the sideboard, wherever they have been left, the partitions and the sleeve. So is the water. In a shelf or an attic that
-stands, the roof is cut back, the beam goes and the lanterns are hung where they hang now as soon as somebody is there, but none of them where somebody has their head. A lantern
-that a reader has hung in one of those places themselves stays where it is. The last cable room is given its ladder once its platform is up.
+What is done by hand is right at once: the chair and the sideboard, wherever they have been left, the partitions, the sleeve and the padlock. So are the water, the ward's door and
+the doors of the still hall. In a shelf or an attic that stands, the roof is cut back, the beam goes and the lanterns are hung where they hang now as soon as somebody is there,
+but none of them where somebody has their head. A lantern that a reader has hung in one of those places themselves stays where it is. The last cable room is given its ladder once
+its platform is up. The shaft in both of Feet Up's houses is opened as somebody comes in, the boards over the stairs go when nobody is on them, and the wall behind the yard is
+opened at its two side doors once nobody is behind it.
 
 ## How it was tested
 
@@ -74,9 +113,16 @@ that a reader has hung in one of those places themselves stays where it is. The 
   `whoeverIsBeyondTheSecondDoorShovesTheChairOffAndComesBack` asks the same of the other door.
 - `FoldingRoomTests#bothPartitionsAreBroughtPastTheReaderByHandFromTheFarStopsOfTheirTracks` goes from the entry to the far door and back.
   `theSideboardShutsNobodyIntoTheRecessAndNobodyOutOfTheRooms` and `theSideboardIsPutBackOnItsMarksByHand` see to the sideboard.
-- `HeaderTankTests#whoeverComesToTheHeaderTanksAfterSomebodyIsAcrossWalksThroughAndBack` sends a second reader after the first.
+- `HeaderTankTests#whoeverComesToTheHeaderTanksAfterSomebodyIsAcrossWalksThroughAndBack` sends a second reader after the first, and
+  `whoeverWaitsOnTheLandingForAFriendDoesNotKeepThemOut` leaves the first one waiting there. In `theDialStaysAsItWasTurnedWhileWhoeverTurnedItLeansOverTheEdge` nothing goes over by itself.
   `whoeverRunsTheWaterAcrossAndGoesBackDownComesUpToTheLandingAgain` has one turn around halfway.
 - `DeepTensionTests#whoeverStepsOffTheLastPlatformClimbsOutOfItsPitBeforeAndAfterItRises`, and `aPitFromBeforeThenIsGivenItsLadderBesideThePlatform`.
 - `SecondPersonTests#irissSleeveIsTakenBackOffTheArmByAnEmptyHand` and `nothingOfTheirsIsSetDownOnTheAirOverAnother`.
+- `FeetUpTests#aReadersOwnBodyGoesOverTheFurnitureFromTheFrontDoorToTheAttic` and `theSameLeapsLeadUpThroughTheHouseLaterAndOneThatStoodBefore` go up both houses in one piece.
+- `HazardVarietyTests#whoeverGoesThroughAFloorClimbsOutAgainByEveryWayUp` stands at the foot of each stair in both rooms, new ones and ones from before.
+- `StateRouteTests#thePadlockHoldsWhoeverHasNoKeyAndOnlyTheOpenGateLeadsOn` comes by a door of the House's, tries the gate, fetches the key and goes on, all on foot.
+- `StillnessTests#aHandOnEitherDoorIsHeardFromTheOtherEndOfTheHall`.
+- `YardReturnTests#bothReadersGoBackByTheDoorsTheyCameOutOf`, and `anApronThatStandsIsOpenedForWhoeverComesOutOntoIt`.
+- `NotYetTests#whoeverStayedDownGoesOnByTheFarDoorThenAndLater`, from the cot that is farthest off.
 
 Each of these failed before the mend it is for, the two about a reader's own lantern on a first form of it.

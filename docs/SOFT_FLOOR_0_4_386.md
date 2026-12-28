@@ -7,7 +7,7 @@ The second of the new trial rooms from [HALLS_TRIALS_AND_TIME_DESIGN.md](HALLS_T
 `SOFT_FLOOR`, slot 224, a gray room (`TrialRooms`). It is forty-two blocks long and seven wide.
 
 - **The floor.** Squares of sodden carpet laid over a passage three blocks down. Firm landings lie at each end.
-- **The passage below** is packed earth between the joists. It runs back under the floor to two steps up beside the entry, so a reader who goes through comes out at the start. A fall of three costs nothing.
+- **The passage below** is packed earth between the joists. It runs back under the floor to two steps up beside the entry, so a reader who goes through comes out at the start. A fall of three costs nothing. (0.4.403 added two more stairs against the side walls. Until 0.4.851 none of them could be climbed: the squares lay over the foot of the steps, and there was no room to jump up the first. The holes reach over it now.)
 - **What slows a reader down:**
   - **Low beams.** Three run across the room at shoulder height, so a reader has to crouch under them.
   - **Half-walls.** Two stand across the room, staggered left and right, so the way across has to wind.
@@ -60,6 +60,8 @@ New case: `HazardVarietyTests.theSoftFloorGivesUnderAPauseAndHoldsAReaderWhoKeep
 - **Recovery.** Every square is back once nobody is on it.
 
 The still light's case and the hazard layout case pass unchanged with the wider stage range.
+
+Since 0.4.851 `HazardVarietyTests.whoeverGoesThroughAFloorClimbsOutAgainByEveryWayUp` climbs every stair of both rooms with a player's own steps and jumps.
 
 ## What stays
 

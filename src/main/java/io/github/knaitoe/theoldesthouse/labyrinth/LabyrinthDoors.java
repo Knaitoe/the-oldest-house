@@ -147,6 +147,8 @@ public final class LabyrinthDoors {
         if(VignetteGate.dormant(data,player.getUUID(),door)){var asleep=LabyrinthPlace.byId(VignetteGate.dormantPlace(data,player.getUUID(),door));if(asleep!=null&&LabyrinthDealer.finishedFor(data,player.getUUID(),asleep)&&passage(player,door))return;}
         if(VignetteGate.dormant(data,player.getUUID(),door)){if(reroute(player,door))return;setDoorOpen(player.serverLevel(),door.lower,false,player);quiet(player,VignetteGate.dormantPlace(data,player.getUUID(),door),door.lower);return;}
         if (OnwardDoors.isOnward(door) && Tether.farHatch(player, door.lower)) { setDoorOpen(player.serverLevel(), door.lower, false, player); return; }
+        // 0.4.851: the gate by the state route is padlocked, and a hand on it is a hand on the padlock until that is off.
+        if (OnwardDoors.isOnward(door) && StateRoute.padlocked(player, door)) return;
         if (OnwardDoors.isOnward(door) && OnwardDoors.locked(player, door)) {
             setDoorOpen(player.serverLevel(), door.lower, false, player);
             if(!DareInTheDark.refused(player,door))player.displayClientMessage(Component.literal("The door won't open yet."), true);
@@ -1046,7 +1048,8 @@ public final class LabyrinthDoors {
         else if (closed >= 0) lay(fromLevel, from, toLevel, entry, turn, arriving, OwnEntrance.HALF_WIDTH, 1, OwnEntrance.DEPTH, closed, null);
         else if (!HotelVignette.withinRoom(entry)&&!YardReturns.fixedEntrance(entry))
             copyVestibule(fromLevel, from, toLevel, entry, turn, arriving, LabyrinthPlaces.VESTIBULE_HALF_WIDTH, 0, v.maxZ() - v.minZ(), house);
-        if (house != null) ArrivalHouses.complete(toLevel, entry.lower.north(), house);
+        // 0.4.851: the reunion's three doors stand in one house, and only one of them in its middle.
+        if (house != null) ArrivalHouses.complete(toLevel, YardReturns.fixedEntrance(entry) ? YardReturns.foot(entry) : entry.lower.north(), house);
         return closed;
     }
 

@@ -307,9 +307,8 @@ public final class LiteraryVignettes {
         // 0.4.257: the place card at the reader's place has their own name on it, in Mara's hand.
         else if(place==LabyrinthPlace.PLACE_FOR_YOU&&rel.equals(PlaceForYouSite.CARD)&&PlaceForYouBlock.is(p.serverLevel().getBlockState(e.getPos()),PlaceForYouBlock.Kind.CARD)){open(p,place,own,"Source",PlaceForYouTexts.source(p.getGameProfile().getName()),e.getPos());handled=true;}
         else if(place==LabyrinthPlace.WORK_PRINT&&rel.equals(WorkPrintShop.CARD)){open(p,place,own,"Source",WorkPrintTexts.source(p.getGameProfile().getName()),e.getPos());handled=true;}
-        // 0.4.333: the mailbox across the state route gives up the key and its note; the gate takes the key or gives a hand's width; the fence is for calling the gaps.
+        // 0.4.333: the mailbox across the state route gives up the key and its note; the fence is for calling the gaps. The gate is its way on (StateRoute.padlocked).
         else if(place==LabyrinthPlace.STATE_ROUTE&&StateRoute.isMailbox(rel)){handled=StateRoute.mailbox(p,b,own,e.getPos());}
-        else if(place==LabyrinthPlace.STATE_ROUTE&&StateRoute.isGate(rel)){handled=StateRoute.gate(p,b,own,p.getMainHandItem());}
         else if(place==LabyrinthPlace.STATE_ROUTE&&StateRouteBlock.is(p.serverLevel().getBlockState(e.getPos()),StateRouteBlock.Kind.CHAIN)){handled=StateRoute.call(p);}
         // 0.4.204: the balloon tag on the porch rail has the reader's own name on it, in the child's hand.
         else if(place==LabyrinthPlace.POLAROID_TRAIL&&rel.equals(PolaroidSite.TAG1)){open(p,place,own,"Source",PolaroidTexts.tag(1,p.getGameProfile().getName()),e.getPos());handled=true;}

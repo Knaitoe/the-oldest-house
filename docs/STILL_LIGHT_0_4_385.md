@@ -11,9 +11,11 @@ With 0.4.384's seals, a trial is something the staircase asks for, so it has to 
 - **The floor.** Boards over a trough three blocks deep, with a landing at each end:
   - one way across is worn pale, and those boards always hold;
   - the boards either side are dusty and unworn.
-- **The trough** is wet brick. It runs back under the floor to two steps up beside the entry, so a fall puts the reader back at the start. A fall of three costs nothing.
+- **The trough** is wet brick. It runs back under the floor to two steps up beside the entry, so a fall puts the reader back at the start. A fall of three costs nothing. (0.4.403 added two more stairs against the side walls. Until 0.4.851 none of them could be climbed: the boards lay over the foot of the steps, and there was no room to jump up the first. The holes reach over it now.)
 - **The lamps.** Seven caged lamps hang down the middle of the ceiling. Nothing else lights the room.
 - **The way across** runs in eight stretches, each turning on its last row (`TrialRooms.wayInOrder`). It is the same in every world, so it can be learned.
+
+Whoever comes up by one of the side stairs is off the worn boards. The lamps come up while they stand on the top step. By themselves they reach the worn way before the lamps are out only by jumping, and at a walk only while a friend holds still.
 
 ## The rules
 
@@ -60,6 +62,8 @@ New case: `HazardVarietyTests.theStillLightLightsForStillnessAndItsDustyBoardsGi
 - **No flame.** A torch the House's own rule would allow is refused.
 
 The hazard layout case now also builds the still light and checks its entrance and retreat door.
+
+Since 0.4.851 `HazardVarietyTests.whoeverGoesThroughAFloorClimbsOutAgainByEveryWayUp` climbs every stair of this room and of the soft floor with a player's own steps and jumps.
 
 ## What stays
 

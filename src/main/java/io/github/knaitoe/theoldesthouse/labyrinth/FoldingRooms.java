@@ -35,9 +35,9 @@ import static io.github.knaitoe.theoldesthouse.labyrinth.FoldBlock.Kind.*;
  * A partition is a wall of hinged panels as wide as the room and two high, hung from a brass track in the ceiling and guided by
  * another in the floor, both running the room's length. Above it there is a gap to the ceiling: the far side can be seen, not
  * reached. A hand on it pushes it one length of panel along its track, away from the reader. It stops at the end of its track, at
- * furniture and at anyone in its way; it never moves through a body. To a recess or a doorway off the track it comes from either
- * side until it stands before the reader there, and then goes the way they face, so it can be brought right past them and they step
- * out on its other side.
+ * furniture and at anyone in its way; it never moves through a body. To a recess or a doorway that opens onto its track it comes
+ * from either side until it stands before the reader there, and then goes the way they face, so it can be brought right past them and
+ * they step out on its other side.
  * <p>
  * <b>The folding room</b> (early): a dining room cut in two by one partition, standing against its far stop in front of the far
  * door, with the pantry round the side. Pushed from the side it was not pushed from, it clears the door, and comes to rest across the
