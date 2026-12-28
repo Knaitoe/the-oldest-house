@@ -13,6 +13,7 @@ import io.github.knaitoe.theoldesthouse.house.HouseLayout;
 import io.github.knaitoe.theoldesthouse.house.HouseMemory;
 import io.github.knaitoe.theoldesthouse.house.HouseShiftEffects;
 import io.github.knaitoe.theoldesthouse.house.HouseShifts;
+import java.util.Map;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.AABB;
@@ -34,6 +35,7 @@ import io.github.knaitoe.theoldesthouse.house.HouseRugs;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseSoundBridge;
 import io.github.knaitoe.theoldesthouse.house.HouseStageManager;
+import io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlace;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlaces;
 import io.github.knaitoe.theoldesthouse.labyrinth.WovenRugBlock;
@@ -315,6 +317,47 @@ public final class HouseProgressionTests {
         HouseRugs.renewOnce(set, level, level);
         helper.assertTrue(level.getBlockState(laid).is(Blocks.RED_CARPET), "a House is given its rugs once, but " + level.getBlockState(laid) + " has taken a player's place");
         helper.succeed();
+    }
+
+    /**
+     * 0.4.850: the study's rug runs on under the House's own armchair and barrel. What a player has set on the boards since, where they took a
+     * piece of the rug up, goes on standing on boards. The first Houses had stairs of dark oak for the armchair.
+     */
+    @GameTest(template = "empty")
+    public static void theStudysRugRunsOnUnderTheHousesOwnThingsOnly(GameTestHelper helper) {
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(700, 8, 148);
+        theHousesOwnThingsOnly(helper, origin, HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.GREEN_ARMCHAIR, Direction.SOUTH));
+        theHousesOwnThingsOnly(helper, origin.south(40), Blocks.DARK_OAK_STAIRS.defaultBlockState());
+        helper.succeed();
+    }
+
+    private static void theHousesOwnThingsOnly(GameTestHelper helper, BlockPos origin, BlockState armchair) {
+        ServerLevel level = helper.getLevel();
+        HouseRugs.Rug rug = HouseRugs.STUDY;
+        int keep = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+        for (int x = rug.x0(); x <= rug.x1(); x++) {
+            for (int z = rug.z0(); z <= rug.z1(); z++) {
+                level.setBlock(origin.offset(x, rug.y() - 1, z), Blocks.OAK_PLANKS.defaultBlockState(), keep);
+                level.setBlock(origin.offset(x, rug.y(), z), rug.authoredBlock().defaultBlockState(), keep);
+            }
+        }
+        Map<BlockPos, BlockState> own = Map.of(new BlockPos(6, 1, 22), armchair, new BlockPos(8, 1, 22), Blocks.BARREL.defaultBlockState());
+        Map<BlockPos, BlockState> players = Map.of(new BlockPos(5, 1, 21), Blocks.FLOWER_POT.defaultBlockState(), new BlockPos(7, 1, 23), armchair,
+                new BlockPos(8, 1, 21), Blocks.BARREL.defaultBlockState());
+        own.forEach((at, state) -> level.setBlock(origin.offset(at), state, keep));
+        players.forEach((at, state) -> level.setBlock(origin.offset(at), state, keep));
+
+        var registries = level.registryAccess();
+        HouseSavedData set = new HouseSavedData();
+        set.markSpawned(origin);
+        CompoundTag tag = set.save(new CompoundTag(), registries);
+        tag.remove("RugLayout");
+        HouseRugs.renewOnce(HouseSavedData.load(tag, registries), null, level);
+
+        own.forEach((at, state) -> helper.assertTrue(level.getBlockState(origin.offset(at)) == state && level.getBlockState(origin.offset(at).below()) == rug.under(false, at.getX(), at.getZ()),
+                "the rug runs on under the House's own " + state + ", there is " + level.getBlockState(origin.offset(at).below())));
+        players.forEach((at, state) -> helper.assertTrue(level.getBlockState(origin.offset(at)) == state && level.getBlockState(origin.offset(at).below()).is(Blocks.OAK_PLANKS),
+                "a player's " + state + " at " + at.toShortString() + " stands on the boards it was set on, there is " + level.getBlockState(origin.offset(at).below())));
     }
 
     /** All of a House's rugs lie as they are set down now, but for the two places a player has had their hands on. */

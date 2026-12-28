@@ -18,10 +18,11 @@ import net.minecraft.world.level.block.state.properties.SlabType;
  *
  * Each roof is a simple prism. Where roofs overlap, every roof still places
  * its own surface so valleys and overhangs stay watertight; when two roofs
- * claim the same cell, the one for which that cell lies deeper inside its own
- * footprint wins (a gable's ridge beats a neighbour's eave). Roof blocks are
- * never placed inside rooms, in the openings between them or over existing
- * walls, but for the top of a wall that ends in the slope itself.
+ * claim the same cell, a slope wins over a ridge, which ends where it runs
+ * into it, and of two slopes or two ridges the one for which that cell lies
+ * deeper inside its own footprint. Roof blocks are never placed inside rooms,
+ * in the openings between them or over existing walls, but for the top of a
+ * wall that ends in the slope itself.
  */
 final class HouseRoofs {
     private static final BlockState RIDGE_SLAB =

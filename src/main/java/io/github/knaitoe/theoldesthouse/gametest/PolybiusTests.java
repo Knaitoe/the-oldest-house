@@ -26,6 +26,8 @@ public final class PolybiusTests {
     private static void hold(LiteraryTests.Fixture f){var b=f.base(P);f.chunks.hold(f.in,new AABB(b.getX()-10,b.getY()-2,b.getZ()-25,b.getX()+11,b.getY()+7,b.getZ()+3));}
     private static void at(LiteraryTests.Fixture f,ServerPlayer p,double x,double z){var b=f.base(P);p.teleportTo(f.in,b.getX()+x,b.getY(),b.getZ()+z,180,0);}
     private static void cabinet(LiteraryTests.Fixture f,ServerPlayer p,int game){f.click(p,P,PolybiusSite.CABINETS.get(game));}
+    /** How many high-score tables hang over a cabinet. */
+    private static int boards(LiteraryTests.Fixture f,int g){var at=Vec3.atBottomCenterOf(f.base(P).offset(PolybiusSite.CABINETS.get(g))).add(0,2.15,0);return f.in.getEntitiesOfClass(Display.TextDisplay.class,new AABB(at,at).inflate(1),e->e.getTags().contains("polybius_board_"+g)).size();}
     private static long token(ServerPlayer p){var s=Polybius.session(p.getUUID());return s==null?0:s.token();}
     private static int men(LiteraryTests.Fixture f,ServerPlayer p){var b=f.base(P);return f.in.getEntitiesOfClass(LiteraryActor.class,new AABB(b).inflate(30),a->a.owner().isPresent()&&a.owner().get().equals(p.getUUID())&&(a.phase()==Polybius.MAN_A_PHASE||a.phase()==Polybius.MAN_B_PHASE)).size();}
 
@@ -194,14 +196,14 @@ public final class PolybiusTests {
     public static void theArcadeHasThreeWorkingCabinetsTheirTablesAndABlackOne(GameTestHelper h){
         var f=fixture(h);var p=f.player("poly_build",P);var b=f.base(P);
         h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the arcade is resident"))
+            // The tables are put up by the story's own tick, once what is saved with the arcade is in (0.4.826).
+            .thenWaitUntil(()->{for(int g=0;g<PolybiusSite.GAMES;g++)h.assertTrue(boards(f,g)==1,"a high-score table over cabinet "+g+", and one only: "+boards(f,g));})
             .thenExecute(()->{
                 h.assertTrue(LiteraryRooms.isLiterary(P)&&!LiteraryRooms.outside(P)&&!DarkHalls.horror(P)&&P.kind()==LabyrinthPlace.Kind.MULTI_VISIT,"an ordinary literary room, over as many visits as it takes");
                 var story=WitnessAccount.Story.of(P.id());h.assertTrue(story!=null&&story.kind.equals("survival")&&WitnessAccount.Story.values().length==WitnessPool.SOURCES&&WitnessAccount.REQUIRED==WitnessPool.REQUIRED,"a survival story, and the Witness pool grows by one");
                 h.assertTrue(LiteraryRooms.source(P).equals(PolybiusSite.NOTICE)&&LiteraryRooms.ending(P).equals(PolybiusSite.CLIPBOARD),"the notice board is the source and the clipboard the account");
                 for(int g=0;g<PolybiusSite.GAMES;g++){var c=PolybiusSite.CABINETS.get(g);var low=f.in.getBlockState(b.offset(c));var high=f.in.getBlockState(b.offset(c).above());
-                    h.assertTrue(PolybiusBlock.is(low,PolybiusBlock.Kind.CABINET)&&PolybiusBlock.is(high,PolybiusBlock.Kind.SCREEN)&&low.getValue(PolybiusBlock.STAGE)==g&&high.getValue(PolybiusBlock.STAGE)==g,"cabinet "+g+", body and screen");
-                    var at=Vec3.atBottomCenterOf(b.offset(c)).add(0,2.15,0);int board=g;
-                    h.assertTrue(!f.in.getEntitiesOfClass(Display.TextDisplay.class,new AABB(at,at).inflate(1),e->e.getTags().contains("polybius_board_"+board)).isEmpty(),"a high-score table over cabinet "+g);}
+                    h.assertTrue(PolybiusBlock.is(low,PolybiusBlock.Kind.CABINET)&&PolybiusBlock.is(high,PolybiusBlock.Kind.SCREEN)&&low.getValue(PolybiusBlock.STAGE)==g&&high.getValue(PolybiusBlock.STAGE)==g,"cabinet "+g+", body and screen");}
                 h.assertTrue(PolybiusBlock.is(f.in.getBlockState(b.offset(PolybiusSite.NOTICE)),PolybiusBlock.Kind.NOTICE)&&PolybiusBlock.is(f.in.getBlockState(b.offset(PolybiusSite.CLIPBOARD)),PolybiusBlock.Kind.CLIPBOARD),"the notice board, and the clipboard's place on the change machine");
                 h.assertTrue(f.in.getBlockState(b.offset(0,0,-3)).isAir()&&f.in.getBlockState(b.offset(0,1,-3)).isAir()&&f.in.getBlockState(b.offset(0,1,-17)).isAir(),"the way in and the way down the middle to the black cabinet are clear");
                 var text=PolybiusTexts.source().get(DataComponents.WRITTEN_BOOK_CONTENT);var all=text==null?"":String.join(" ",text.pages().stream().map(page->page.raw().getString()).toList());

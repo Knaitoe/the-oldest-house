@@ -1,7 +1,7 @@
 # The manor in pictures (0.4.850)
 
-The [review](PROJECT_REVIEW_2026_12_22.md) had photographed every story and every hall, and not the manor they are all behind. The building rules go through a list of
-places, and the manor is not on it. These are its first pictures, and what they showed.
+The [review](PROJECT_REVIEW_2026_12_22.md) had photographed every story, and [0.4.841](HALLS_0_4_841.md) the halls, but not the manor they are all behind. The building
+rules go through a list of places, and the manor is not on it. These are its first photographs, and what they showed.
 
 ## Rugs
 
@@ -34,9 +34,9 @@ The beam over each hearth was a block longer than the fire at either end, and sh
 
 The walls are one block thick, so the timbers one sees outside are the ones the rooms see. They had been set only where a wall looks outdoors, and stopped where the roof
 next to it begins. In the rooms, posts began or ended on bare plaster in the middle of a wall: in the stair tower, and beside the high windows of the loft and the box
-room. A ring of beams runs around the tower under its posts now, and the frames of both windows go up to a beam or to the tiles.
+room. Beams run under the tower's posts now, on the three sides that rise out of other roofs, and the frames of both windows go up to a beam or to the tiles.
 
-The end of the upper flight, beside the paneling, was floorboards. It is paneled too. The four posts of the great bed stopped half a block short of its canopy.
+The end of the upper flight, beside the paneling, was floorboards. It is paneled too. The two posts at the foot of the great bed stopped half a block short of its canopy.
 One picture in the gallery hung half across a post, and one in the great bedroom against the leaf of the open door; each hangs a block farther along. In the scullery one could
 step off the wrong end of the stair to the cellar. Two barrels close it.
 
@@ -50,6 +50,9 @@ were made once, with the room, and only their pictures were brought up to date. 
 had grown deeper overnight was not deep. Both are brought up to what they look like each time somebody goes in, with whatever is written on their signs, and with every
 cupboard empty. The doors hang from the side the real one hangs from. Item frames, animals and people are not shown there.
 
+There is no ground under the copies. Where a House stood on sand, the sand under its floors had come down out of them onto the manor when the room was built, and a pond on
+the lawn ran out of them. They are only looked at: nothing in them falls or runs now.
+
 ## The dream
 
 Whoever has no bedroom the last dream could copy wakes in a small one. Its three window panes were posts of glass with a gap on either side, and the table by the bed was a
@@ -58,7 +61,7 @@ trapdoor hanging in the air. There are whole panes now, and a table.
 ## Older worlds
 
 A House that stands already gets its new rugs once, when its world is next opened, and the hallway behind it as well if that has been found. What somebody has laid or set
-down on them stays, and so does a gap where somebody has taken a piece up. The room behind the study door is built anew at the same time. The ceilings, the opening by the
+down there stays, on the floor they set it on, and so does a gap where somebody has taken a piece up. The room behind the study door is built anew at the same time. The ceilings, the opening by the
 stairs, the box room's beam, the mended roof, the window over the stairs, the brick behind the fires, the two small tables, the timbers and what goes with them come with a
 House that is built from now on, and the small bedroom's windows with a dream that is.
 
@@ -69,9 +72,10 @@ House that is built from now on, and the small bedroom's windows with a dream th
   that every fire has brick around it, that no lamp stands on a post that holds on to what is beside it, that no post a room sees begins or ends on bare plaster and no beam
   shows a sawn end in brick, that no wood looks out between two courses of tile, that no picture hangs half across a post or against a door, and that nobody can step off into the
   stair to the cellar.
-- `HouseProgressionTests`: `theRugsOfTheStudyAndTheBedroomsAreOneRugEach`, `theHallwayGoesOnWithTheHallsRunner`, `aHouseFromBeforeIsGivenItsRugs` and
-  `roomBetweenRoomsHasTheStudyDoorAtEachEnd`.
+- `HouseProgressionTests`: `theRugsOfTheStudyAndTheBedroomsAreOneRugEach`, `theHallwayGoesOnWithTheHallsRunner`, `aHouseFromBeforeIsGivenItsRugs`,
+  `theStudysRugRunsOnUnderTheHousesOwnThingsOnly` and `roomBetweenRoomsHasTheStudyDoorAtEachEnd`.
 - `MultiplayerTests#theHallBehindTheStudyDoorIsTheHallAsItIsNow` sets a chest down in the hall, goes through the study door, and looks for the chest.
+  `nothingComesDownOutOfTheRoomBetweenTheRooms` has sand under the great room and a dragon egg, gravel and water on the lawn.
 - `SphinxDreamTests#theDreamComesToThoseWhoMetHerOnceTheHouseIsClosed` lets one of its dreamers lie down where there is no room to copy.
 - `tools/draw_manor_rugs.py` and `tools/draw_woven_rugs.py` draw the rugs, and say with `--check` whether what ships is what they draw.
 

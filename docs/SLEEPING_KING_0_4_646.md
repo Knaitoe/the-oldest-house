@@ -27,7 +27,8 @@ afterwards (`KingSentenced`). Nothing is carried out. A held reader who gets pas
 
 Which way a reader left is kept as `KingCourtWay`:
 
-1. **The Cat's way.** The Cat's head is in the tree on the lawn in the east file (`KingSite.CAT_TREE`). A hand on it opens the panel,
+1. **The Cat's way.** The Cat's head is in the tree on the lawn in the east file (`KingSite.CAT_TREE`; from 0.4.685 on too high for
+   anybody's hand, and since [0.4.850](HATCHES_0_4_850.md) at the tip of a low bough). A hand on it opens the panel,
    and the Cat offers to go and be looked at instead (`KingCalledCat`). For thirty seconds its head is over the court, and the court
    looks up at it and argues whether a head with no body can be taken off. Nobody is held while they do. A reader is then what the land
    makes of them, and as a sort of thing goes out between the guard. (Run 1739: with two readers the one speaking in the argument

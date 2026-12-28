@@ -69,6 +69,9 @@ public final class KingCourt {
             a.moveTo(at.getX()+.5,at.getY(),at.getZ()+.5,yaw,0);a.setYBodyRot(yaw);a.setYHeadRot(yaw);
             l.addFreshEntity(a);
         }
+        // 0.4.850: a country built before has no low bough; it is laid while nobody is up where it goes.
+        BlockPos tip=b.offset(KingSite.CAT_BOUGH),fork=tip.east();
+        if(Chunks.here(l,tip)&&Chunks.here(l,fork)&&l.getBlockState(tip).isAir()&&l.getEntitiesOfClass(ServerPlayer.class,AABB.encapsulatingFullBlocks(tip,fork)).isEmpty())KingSite.bough(l,b);
         var tree=b.offset(KingSite.CAT_TREE);
         if(Chunks.here(l,tree)&&l.areEntitiesLoaded(ChunkPos.asLong(tree))&&find(l,b,CAT)==null){
             var a=LiteraryRegistry.ACTOR.get().create(l);

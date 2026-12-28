@@ -131,7 +131,7 @@ public final class ElkCarcassMap {
 
     private ElkCarcassMap() {}
 
-    /** 0.4.850: a yacht that stands since before has the top rung of its two ladders, once nobody is in the way of it (docs/HATCHES_0_4_850.md). */
+    /** 0.4.850: a yacht that stands since before is given the top rungs of the two ladders up from its lower deck, once nobody is in the way of them (docs/HATCHES_0_4_850.md). */
     static void topRungs(ServerLevel l, BlockPos b) {
         for (var rel : new BlockPos[]{new BlockPos(6, 3, -6), HATCH}) {
             var at = b.offset(rel);

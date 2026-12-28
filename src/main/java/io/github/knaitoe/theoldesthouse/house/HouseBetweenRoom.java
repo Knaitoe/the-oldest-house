@@ -2,6 +2,7 @@ package io.github.knaitoe.theoldesthouse.house;
 
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.labyrinth.LiteraryCopies;
 import io.github.knaitoe.theoldesthouse.labyrinth.WovenRugBlock;
 import io.github.knaitoe.theoldesthouse.network.HouseRoomDoorPayload;
 import java.util.ArrayList;
@@ -321,13 +322,17 @@ public final class HouseBetweenRoom {
                 }
             }
         }
-        AABB box = new AABB(pocket.offset(POCKET_MIN_X, POCKET_MIN_Y, POCKET_MIN_Z).getCenter(),
+        level.getEntitiesOfClass(Painting.class, pocketBox(pocket)).forEach(Painting::discard);
+    }
+
+    private static AABB pocketBox(BlockPos pocket) {
+        return new AABB(pocket.offset(POCKET_MIN_X, POCKET_MIN_Y, POCKET_MIN_Z).getCenter(),
                 pocket.offset(POCKET_MAX_X, POCKET_MAX_Y, POCKET_MAX_Z).getCenter());
-        level.getEntitiesOfClass(Painting.class, box).forEach(Painting::discard);
     }
 
     /**
-     * Everything the copies show, as it is in the manor now. The room's own two doors are left as they hang.
+     * Everything the copies show, as it is in the manor now. The room's own two doors are left as they hang. There is no ground up here,
+     * so what would fall or run without it (the sand a House stands on, an anvil on the lawn, a pond) is only shown, and does neither.
      *
      * @param taken where people stand in the pocket: nothing solid is set down there
      * @return where anything changed
@@ -369,6 +374,7 @@ public final class HouseBetweenRoom {
                 }
             }
         }
+        LiteraryCopies.still(level, pocketBox(pocketOrigin(origin)));
         return changed;
     }
 

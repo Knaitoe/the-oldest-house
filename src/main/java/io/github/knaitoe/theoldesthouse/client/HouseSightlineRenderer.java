@@ -224,7 +224,7 @@ public final class HouseSightlineRenderer {
             float half1 = NEAR_WIDTH / 6.0F * to;
             float up0 = lerp(nearY, farY, (1.0F - from) / (1.0F - smaller(HouseImpossibleHallway.LENGTH)));
             float up1 = lerp(nearY, farY, (1.0F - to) / (1.0F - smaller(HouseImpossibleHallway.LENGTH)));
-            // Round from the lower left as it is seen from the hall, which looks south: east is on the left there.
+            // Around from the lower left as it is seen from the hall, which looks south: east is on the left there.
             runnerVertex(out, matrix, middle + half0, up0, z, u1, v0);
             runnerVertex(out, matrix, middle - half0, up0, z, u0, v0);
             runnerVertex(out, matrix, middle - half1, up1, z, u0, v1);

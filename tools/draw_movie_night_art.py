@@ -6,7 +6,7 @@ The client builds each frame from this atlas (MovieFilm), so the layout below is
 The shark is a private, harmless figure; its skin follows LakeSharkModel's box layout. With them are the boards (dock,
 raft, pier), the screen's canvas and frame, the hut's siding, the audience's lawn chairs, blanket and cooler, the heap of
 popcorn and its spilled kernels, the poster, life ring, the sides of the film cans and the buoy. The painted canoes
-recolour the lake house canoe's fresh paint on the same layout. The speaker, projector, mortars, film cans and tubs of
+recolor the lake house canoe's fresh paint on the same layout. The speaker, projector, mortars, film cans and tubs of
 popcorn are drawn by tools/draw_party_props.py since 0.4.850; only their states are told here.
 
 Usage: python3 tools/draw_movie_night_art.py [--preview DIR]
@@ -804,7 +804,7 @@ def audience_textures():
                 if 5.0 <= r <= 5.6 and (x + y) % 3 == 0:
                     px(ring, x, y, (176, 150, 100))
     out['movie_life_ring'] = ring
-    # The sides of the film cans: ridged grey tin.
+    # The sides of the film cans: ridged gray tin.
     cs = canvas(16, 16, (96, 100, 104))
     for y in range(0, 16, 3):
         rect(cs, 0, y, 16, y + 1, (70, 74, 78))

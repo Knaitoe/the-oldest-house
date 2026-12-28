@@ -9,7 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CarpetBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -63,6 +62,16 @@ public final class HouseRugs {
             HouseBlocks.LITERARY_RUG_AUTHORED, HouseBlocks.LITERARY_RUG_SHIFTED, null, null);
 
     public static final List<Rug> SHIFTING = List.of(GREAT_ROOM, STUDY, PRINCIPAL_BEDROOM, LITERARY_BEDROOM);
+
+    /**
+     * Whether what stands on the study's rug is the House's own: the armchair by the fire, which the first Houses have as stairs of dark
+     * oak, or the barrel beside it.
+     */
+    private static boolean ownOnTheStudyRug(int x, int z, BlockState state) {
+        boolean armchair = state.is(Blocks.DARK_OAK_STAIRS) || state.is(HouseBlocks.HOUSEHOLD_FURNITURE.get())
+                && state.getValue(HouseholdFurnitureBlock.KIND) == HouseholdFurnitureBlock.Kind.GREEN_ARMCHAIR;
+        return z == 22 && (x == 6 && armchair || x == 8 && state.is(Blocks.BARREL));
+    }
 
     /**
      * A runner, or a rug that keeps its colors.
@@ -138,7 +147,7 @@ public final class HouseRugs {
 
     /**
      * Lays the rugs of today where the House's older ones lie, whatever colors those have by now. What a player has laid or set down
-     * there since stays, and so does a gap where something was taken up.
+     * there since stays, on the floor they set it on, and so does a gap where something was taken up.
      *
      * @param southmost how far south, relative to the origin, the lower hall's runner is the House's own
      * @return how many blocks changed
@@ -161,25 +170,24 @@ public final class HouseRugs {
                 changed += lay(level, pos, goingOn());
             }
         }
+        boolean studyShifted = false;
         for (Rug rug : SHIFTING) {
-            boolean other = false;
             for (int x = rug.x0(); x <= rug.x1(); x++) {
                 for (int z = rug.z0(); z <= rug.z1(); z++) {
                     BlockPos pos = origin.offset(x, rug.y(), z);
                     BlockState state = level.getBlockState(pos);
-                    other |= state.is(rug.shiftedBlock());
+                    studyShifted |= rug == STUDY && state.is(rug.shiftedBlock());
                     if (state.is(rug.authoredBlock()) || state.is(rug.shiftedBlock())) {
                         changed += lay(level, pos, rug.laid(state.getBlock(), x, z));
                     }
                 }
             }
-            for (int x = rug.x0(); x <= rug.x1() && rug.authoredFloor() != null; x++) {
-                for (int z = rug.z0(); z <= rug.z1(); z++) {
-                    BlockPos pos = origin.offset(x, rug.y(), z);
-                    BlockState state = level.getBlockState(pos);
-                    if (!state.isAir() && !(state.getBlock() instanceof CarpetBlock) && level.getBlockState(pos.below()).is(Blocks.OAK_PLANKS)) {
-                        changed += lay(level, pos.below(), rug.under(other, x, z));
-                    }
+        }
+        for (int x = STUDY.x0(); x <= STUDY.x1(); x++) {
+            for (int z = STUDY.z0(); z <= STUDY.z1(); z++) {
+                BlockPos pos = origin.offset(x, STUDY.y(), z);
+                if (ownOnTheStudyRug(x, z, level.getBlockState(pos)) && level.getBlockState(pos.below()).is(Blocks.OAK_PLANKS)) {
+                    changed += lay(level, pos.below(), STUDY.under(studyShifted, x, z));
                 }
             }
         }

@@ -540,8 +540,8 @@ final class HouseShell {
 
     /**
      * The framing above is laid where a wall looks outdoors, so it began and ended where a neighboring roof did, and indoors its
-     * posts stood on bare plaster. A ring of beams runs under the tower's, and the frames of the two upper gable windows go up to
-     * a collar beam and to the tiles (0.4.850). The gables themselves are filled around them with the roofs.
+     * posts stood on bare plaster. Beams run under the tower's on the three sides where it rises out of other roofs, and the frames of
+     * the two upper gable windows go up to a collar beam and to the tiles (0.4.850). The gables themselves are filled around them with the roofs.
      */
     private static void innerFraming(HouseCanvas c) {
         BlockState alongX = log(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.X);

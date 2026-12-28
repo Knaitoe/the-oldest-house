@@ -6,9 +6,9 @@ come out of another game. This asks every side of every block model that is at l
 ours or the game's.
 Half as many again pass, twenty-four pixels to a block: a side twelve wide with a picture of sixteen on it is not seen to be finer.
 
-Three kinds of thing may be finer. A patch of one tone has nothing in it that could be. A thing one reads has to be read. And a few are drawn
-larger than their block or are what they are because of it. The last two are named below with their reason; a new name there is a decision, not a
-way to make this pass, and a name that nothing needs anymore has to go.
+Three kinds of thing may be finer. A patch of one tone has nothing in it that could be. A thing one reads has to be read. And a few are stretched
+where they are shown, or need their pixels for what is done with them. The last two are named below with their reason; a new name there is a
+decision, not a way to make this pass, and a name that nothing needs anymore has to go.
 """
 import json
 import re

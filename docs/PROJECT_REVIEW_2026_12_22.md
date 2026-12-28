@@ -98,9 +98,9 @@ floats, what hangs on nothing and what stands free in the floor ([the furniture]
 *And what neither of them asks:* in 0.4.830 the owner said the Lake House was glitched, from the tunnel to the dive. It was worse than
 that. Since October 13 nobody could have finished it: the way from its front door to the room that every ending needs was walled up. The
 cases had set their readers down in that room, and I had photographed the shore and left it at that. It has been played since, with real
-keys, by one player and by two, and put right ([the Lake House](LAKE_HOUSE_0_4_830.md)). How a body gets from the door to everything its
-story needs has been asked of the others since, and in four more nobody got as far as the story goes: [the God of the Pitt, the Polaroid
-Trail and the Repair Visit](ON_FOOT_0_4_849.md), and [the Winchester house](HATCHES_0_4_850.md).
+keys, by one player and by two, and put right ([the Lake House](LAKE_HOUSE_0_4_830.md)). How a body gets from the door to what a story
+needs has been asked since in 97 of the 111 stories, of what their tests click on, and in four more nobody got as far as the story goes:
+[the God of the Pitt, the Polaroid Trail and the Repair Visit](ON_FOOT_0_4_849.md), and [the Winchester house](HATCHES_0_4_850.md).
 
 ### 4. The words still teach
 
@@ -116,7 +116,7 @@ files can move into a folder of their own when they are next touched, and a chec
 
 ### 6. Before anyone else plays it
 
-- `preloadVignettes` builds every story when a world opens. It was made for testing and is still on by default.
+- `preloadVignettes` builds every story and every hall as soon as the House stands. It was made for testing and is still on by default.
 - A world made with an older build gains only the places it lacks. Nobody else should start a world to keep yet.
 - The novel's own poems and letters are in the jar word for word, and many stories are named for living authors' work.
 - The tests ship inside the jar (569 classes, about a ninth of it), and the mod's own page in the game has no picture and no link.

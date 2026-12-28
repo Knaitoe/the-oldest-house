@@ -917,8 +917,8 @@ public final class BorrascaTests {
               h.assertTrue(BorrascaArcade.submit(p,second.token(),List.of(n<<5)),"a game the session had time for stands");
               h.assertTrue(f.own(p).getInt("ArcadeBest"+BorrascaArcade.SEAM)==again.score(),"and the score kept is the one the server's own replay reaches: "+again.score());
               h.assertTrue(f.own(p).getInt("Cents")==cents-2*BorrascaArcade.PRICE,"two plays, two quarters");
-              // The table: a good game goes in under Patrick's, and the last of the children's drops off the bottom.
-              own=f.own(p);h.assertTrue(BorrascaArcade.record(own,BorrascaArcade.SEAM,"ZZZ",700)==2,"seven hundred goes in second, under Patrick's seven thirty");
+              // The table: a good game goes in under Patrick's, and the last of the children's drops off the bottom. The reader's own game is taken off it first: what a cart nobody steers scores is chance, now and then more than seven hundred.
+              own=f.own(p);own.remove("Arcade"+BorrascaArcade.SEAM);h.assertTrue(BorrascaArcade.record(own,BorrascaArcade.SEAM,"ZZZ",700)==2,"seven hundred goes in second, under Patrick's seven thirty");
               var rows=BorrascaArcade.table(own,BorrascaArcade.SEAM);h.assertTrue(rows.size()==BorrascaArcade.ROWS&&rows.get(0)[0].equals("PAT")&&rows.get(1)[0].equals("ZZZ")&&rows.stream().noneMatch(r->r[0].equals("PAM")),"and the last of the children's falls off the bottom");f.save(p,own);
               // No money, no game.
               own=f.own(p);own.putInt("Cents",10);own.putInt("FriendCents",0);f.save(p,own);own=f.own(p);BorrascaStory.click(p,b,BorrascaShops.CABINETS[BorrascaArcade.CAT],own);f.save(p,own);
@@ -1208,6 +1208,9 @@ public final class BorrascaTests {
                 p.moveTo(hatch.getX()+.5,foot.getY(),hatch.getZ()+3.5);f.refresh(p);var now=l.getBlockState(hatch);
                 h.assertTrue(now.getValue(TrapDoorBlock.FACING)==l.getBlockState(hatch.below()).getValue(LadderBlock.FACING)&&now.getValue(TrapDoorBlock.OPEN)==open&&now.getValue(TrapDoorBlock.HALF)==built.getValue(TrapDoorBlock.HALF),"a hatch from before is turned to its ladder, "+(open?"open":"shut")+" as it was: "+now);
             }
+            // And the low tank in the yard, whose ladder ends half a block under the lid: that is no higher than the last hold lets somebody up who faces it.
+            var rung=BorrascaRooms.at(b,17,12,-206);h.assertTrue(l.getBlockState(rung).is(Blocks.LADDER),"the ladder on the tank in the yard: "+l.getBlockState(rung));
+            h.assertTrue(HatchTests.getsOut(p,Vec3.atBottomCenterOf(rung),rung.getY()+2.5,Direction.EAST,false),"whoever climbs the tank's ladder, facing it, comes out on its lid, and is at "+p.position().subtract(Vec3.atLowerCornerOf(b)));
         }).thenSucceed();
     }
 

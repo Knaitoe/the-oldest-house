@@ -93,10 +93,16 @@ public final class KingSite {
     public static final int GUARD_ROW=-133,JURY_WEST=-6,JURY_EAST=5,JURY_NEAR=-123,JURY_FAR=-128;
     public static final net.minecraft.world.phys.Vec3 DOCK=new net.minecraft.world.phys.Vec3(.5,0,-126.5);
     public static final BlockPos CAT_TREE=new BlockPos(18,0,-127);
-    /** Where the Cat's head is, in its tree and over the court (the actor's feet: the head is a block and three quarters up). */
-    /** 0.4.685 (the cast checks found it hanging in the air beside the tree): the Cat sits on the bough at the canopy's west edge, facing the court. */
-    public static final BlockPos CAT_BOUGH=new BlockPos(16,5,-127);
-    public static final net.minecraft.world.phys.Vec3 CAT_IN_TREE=new net.minecraft.world.phys.Vec3(16.5,6,-126.5),CAT_OVER=new net.minecraft.world.phys.Vec3(-.5,2.6,-131.5);
+    /**
+     * Where the Cat is, in its tree and over the court (the actor's feet: the head, the only part of it there is, is a block and a half up). In
+     * its tree the head is at the tip of a low bough, facing the court, high enough to be seen over the hedge from the road and low enough to
+     * be spoken to from the lawn: from 0.4.685 to 0.4.849 it sat on the canopy's edge six blocks up, and nobody could reach it.
+     */
+    public static final BlockPos CAT_BOUGH=new BlockPos(16,2,-127);
+    public static final net.minecraft.world.phys.Vec3 CAT_IN_TREE=new net.minecraft.world.phys.Vec3(15.8,1.6,-126.5),CAT_OVER=new net.minecraft.world.phys.Vec3(-.5,2.6,-131.5);
+    /** The low bough's cells, from its tip to the trunk. */
+    public static java.util.List<BlockPos> catBough(){return java.util.List.of(CAT_BOUGH,CAT_BOUGH.east());}
+    static void bough(ServerLevel l,BlockPos b){for(var at:catBough())set(l,b,at,KingRegistry.country(at.equals(CAT_BOUGH)?"bough":"bark",ruled(at.getX(),at.getZ())));}
     /** Whether a place is in the court: the sixth square's middle file, from the bank to the guard. */
     public static boolean inCourt(Vec3 r){return rank((int)Math.floor(r.z))==6&&file((int)Math.floor(r.x))==2;}
     /** Whether a reader has got past the court's guard, toward the brook. */
@@ -240,8 +246,7 @@ public final class KingSite {
     }
     private static void catTree(ServerLevel l,BlockPos b){
         tree(l,b,CAT_TREE.getX(),CAT_TREE.getZ(),6,2);
-        set(l,b,CAT_BOUGH.getX(),CAT_BOUGH.getY(),CAT_BOUGH.getZ(),KingRegistry.country("bough",ruled(CAT_BOUGH.getX(),CAT_BOUGH.getZ())));
-        set(l,b,CAT_BOUGH.getX(),CAT_BOUGH.getY()+1,CAT_BOUGH.getZ(),Blocks.AIR.defaultBlockState());set(l,b,CAT_BOUGH.getX(),CAT_BOUGH.getY()+2,CAT_BOUGH.getZ(),Blocks.AIR.defaultBlockState());
+        bough(l,b);
     }
     /** 0.4.644: a peg on every square from the second, and the glass table by the road on the hill's square; and the feast. */
     private static void laid(ServerLevel l,BlockPos b){

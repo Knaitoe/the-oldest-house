@@ -25,7 +25,7 @@ public final class LowryKiosk {
     /** 0.4.850: the clerk behind it, spoken to as by a hand on her. */
     static void call(ServerPlayer p){
         if(LiteraryVignettes.current(p)!=UntilEvening.PLACE)return;var b=LiteraryVignettes.base(p,UntilEvening.PLACE);if(b==null)return;
-        LiteraryVignettes.talk(p,LowryPeople.find(p.serverLevel(),b,LowryPeople.CLERK));
+        var clerk=LowryPeople.find(p.serverLevel(),b,LowryPeople.CLERK);if(clerk==null)return;clerk.spokenTo(p);LiteraryVignettes.talk(p,clerk);
     }
 
     /** A reader speaks to the clerk: she says her line, in turn as before, and the panel opens. */

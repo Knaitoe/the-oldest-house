@@ -22,7 +22,7 @@ The house is several distinct masses that read as additions made over decades:
 | Entrance and hall | centre, recessed 4 blocks behind the great room | 2, upper floor overhangs the porch | small low front gable (ridge 13) that runs into the cross-gable |
 | Kitchen wing | front right, set back one block | 1.5, loft in the roof | lower front gable (ridge 14), one dormer on the east slope |
 | Study wing | rear left, inset one block from the great room's west wall | 1.5, long gallery in the roof | perpendicular rear cross-gable (ridge 15), west gable end |
-| Stair tower | rear right, behind the kitchen | tall stair hall to y 14, stone ground storey | separate hipped roof with flared eaves (ridge 18), finial |
+| Stair tower | rear right, behind the kitchen | tall stair hall to y 14, stone ground storey | separate hipped roof (ridge 18), finial |
 | Service range | rear right, behind the tower | 1.5, box room in the roof | low gable (ridge 11) |
 
 The kitchen wing, tower and service range enclose a paved service yard, open to the east behind a low wall and gate.

@@ -615,6 +615,51 @@ public final class KingTests {
             h.assertTrue(KingCardBlock.standing(l.getBlockState(b.offset(0,0,KingSite.GUARD_ROW))),"a fresh dream stands the pack up again");})
         .thenExecute(()->{for(var who:new ServerPlayer[]{r,t})KingBreath.leave(who);done();h.succeed();});
     }
+    /** 0.4.850: the Cat in its tree, seen, where KingSite puts it. */
+    private static void catInItsTree(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer p){
+        var l=f.level(P);var b=f.base(P);KingBreath.reader(p,b,f.own(p,P));var cat=KingCourt.find(l,b,KingCourt.CAT);
+        h.assertTrue(cat!=null&&!cat.isInvisible()&&cat.position().subtract(b.getX(),b.getY(),b.getZ()).distanceTo(KingSite.CAT_IN_TREE)<.1,"the Cat is in its tree: "+(cat==null?"nowhere":cat.position().subtract(b.getX(),b.getY(),b.getZ())));
+    }
+    /** 0.4.850: the spots on the sixth square, walked to from the road through the gap in the hedge, from which the Cat's face is pointed at as the game points. */
+    private static List<Vec3> pointsAtTheCat(LiteraryTests.Fixture f,ServerPlayer p){
+        var l=f.level(P);var b=f.base(P);var cat=KingCourt.find(l,b,KingCourt.CAT);var face=cat.getEyePosition();var from=new java.util.ArrayList<Vec3>();
+        for(var spot:OnFoot.from(l,net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(b.offset(-8,-2,-132),b.offset(24,9,-118)),b.offset(0,0,-121)).reached()){
+            var eye=new Vec3(spot.x()+.5,spot.y()+p.getEyeHeight(Pose.STANDING),spot.z()+.5);
+            var hit=cat.getBoundingBox().clip(eye,eye.add(face.subtract(eye).normalize().scale(p.entityInteractionRange())));
+            if(hit.isPresent()&&l.clip(new net.minecraft.world.level.ClipContext(eye,hit.get(),net.minecraft.world.level.ClipContext.Block.OUTLINE,net.minecraft.world.level.ClipContext.Fluid.NONE,p)).getType()==net.minecraft.world.phys.HitResult.Type.MISS)from.add(new Vec3(eye.x,spot.y(),eye.z));
+        }
+        return from;
+    }
+    /**
+     * 0.4.850: the Cat's way out of the court begins with a hand on the Cat, and since 0.4.685 it had sat on a bough six blocks up, past anybody's
+     * reach. From the lawn around its tree its face can be pointed at; a hand on it is answered, and asked to, it goes over the court.
+     */
+    @GameTest(template="empty",batch="king_cat_hand",timeoutTicks=2400)
+    public static void theCatInItsTreeCanBeSpokenTo(GameTestHelper h){
+        var f=place(h);var p=f.player("king_cat_hand",P);var l=f.level(P);var b=f.base(P);KingSleep.forget(b);
+        h.startSequence().thenExecute(()->f.at(p,P,12.5,0,-126.5)).thenWaitUntil(()->catInItsTree(h,f,p)).thenExecute(()->{
+            var from=pointsAtTheCat(f,p);
+            h.assertTrue(from.size()>=8,"the Cat's face can be pointed at from the lawn: from "+from.size()+" spots");
+            var cat=KingCourt.find(l,b,KingCourt.CAT);var at=from.get(0);
+            p.teleportTo(l,at.x,at.y,at.z,Set.of(),90,0);p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,cat.getEyePosition());
+            p.interactOn(cat,net.minecraft.world.InteractionHand.MAIN_HAND);
+            h.assertTrue(Talk.replies(p).contains(KingTexts.R_COME)&&Talk.choose(p,KingTexts.R_COME)&&KingCourt.attendingToCat(l,b),"a hand on the Cat is answered, and asked to, it goes over the court: "+Talk.replies(p));
+            KingCourt.forgetCat(b);KingBreath.leave(p);done();h.succeed();
+        });
+    }
+    /** 0.4.850: a country built before has the Cat up on the canopy's edge and no low bough: the bough is laid while somebody is there, and the Cat comes down to it. */
+    @GameTest(template="empty",batch="king_cat_before",timeoutTicks=2400)
+    public static void aCountryBuiltBeforeHasItsCatBroughtDown(GameTestHelper h){
+        var f=place(h);var p=f.player("king_cat_before",P);var l=f.level(P);var b=f.base(P);KingSleep.forget(b);
+        h.startSequence().thenExecute(()->f.at(p,P,12.5,0,-126.5)).thenWaitUntil(()->catInItsTree(h,f,p)).thenExecute(()->{
+            for(int x=16;x<=17;x++)for(int y=0;y<4;y++)l.setBlock(b.offset(x,y,-127),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),2);
+            KingCourt.find(l,b,KingCourt.CAT).moveTo(b.getX()+16.5,b.getY()+6,b.getZ()-126.5,90,0);
+        }).thenWaitUntil(()->catInItsTree(h,f,p)).thenExecute(()->{
+            for(var at:KingSite.catBough())h.assertTrue(KingRegistry.isCountry(l.getBlockState(b.offset(at))),"the Cat's low bough is laid at "+at.toShortString());
+            h.assertTrue(pointsAtTheCat(f,p).size()>=8,"the Cat's face can be pointed at from the lawn: from "+pointsAtTheCat(f,p).size()+" spots");
+            KingBreath.leave(p);done();h.succeed();
+        });
+    }
     /**
      * 0.4.647, the forest on the seventh square. The Knight waits on his horse by the peg, a drawing until he is looked at; looked at,
      * he fills in and looks back, and that look counts. On the peg a reader he looks at is a sort of thing, and a bite of cake makes

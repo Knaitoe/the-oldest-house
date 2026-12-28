@@ -80,7 +80,7 @@ public final class HatchTests {
     /** What one goes up in: water, a rope with nothing to stand on, a ladder. */
     private enum Up {WATER,ROPE,LADDER}
     /**
-     * The walking body of the building rules ({@link OnFoot}) gets over an edge at the head of a shaft where the game lets a player over it, and nowhere else. It had been let up two blocks over the last rung, and so it had
+     * The walking body of the building rules ({@link OnFoot}) gets over an edge at the head of a shaft where the game lets a player over it, and nowhere else. It had been let up more than a block over the last rung, and so it had
      * found nothing wrong with the ladders above. Four heights of the edge, four sides, three ways up.
      */
     @GameTest(template="empty",batch="hatch_bodies",timeoutTicks=2400)

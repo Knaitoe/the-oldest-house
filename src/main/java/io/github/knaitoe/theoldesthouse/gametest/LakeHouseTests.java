@@ -51,6 +51,19 @@ public final class LakeHouseTests {
             var s=in.getServer().overworld().getDataStorage();s.set("the_oldest_house",oldHouse);s.set("the_oldest_house_labyrinth",oldData);}
     }
 
+    /** 0.4.850: the floor of the woods lies in patches, moss, needles, earth and grass, each piece beside more of its own. Along the edges single squares of one had been strewn in the other. */
+    @GameTest(template="empty")
+    public static void theFloorOfTheWoodsLiesInPatches(GameTestHelper h){
+        int side=200;var alone=new java.util.TreeMap<String,Integer>();
+        for(int x=-side/2;x<side/2;x++)for(int z=-side/2;z<side/2;z++){
+            var here=IdahoShore.floor(x,z);boolean more=false;
+            for(var d:net.minecraft.core.Direction.Plane.HORIZONTAL)more|=IdahoShore.floor(x+d.getStepX(),z+d.getStepZ())==here;
+            if(!more)alone.merge(here.getBlock().getName().getString(),1,Integer::sum);
+        }
+        int all=alone.values().stream().mapToInt(Integer::intValue).sum();
+        h.assertTrue(all<side*side/500,"hardly a square lies alone, but of "+side*side+" these do: "+all+" "+alone);h.succeed();
+    }
+
     @GameTest(template="empty",batch="lake_house_scene",timeoutTicks=200)
     public static void theBoathouseCulvertAndHouseStandWhereTheCanoeCanReachThem(GameTestHelper h){
         var f=new Fixture(h);

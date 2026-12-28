@@ -88,15 +88,15 @@ PACK = [part(pack, [3, 0, 3], [13, 10, 13], north='front', south='back', east='s
         part(pack, [4, 3, 2], [12, 7, 3], north='pocket', south='bottom', east=('side', 0, 4), west=('side', 0, 4), up=('front', 1, 0), down='bottom')]
 
 # ---------------------------------------------------------------------------------------------------------------- the padlock
-BRASS = {'H': '#cbb67d', 'g': '#a88e58', 'G': '#8f774a', 'd': '#5b4c32', 'k': '#24221d'}
+BRASS = {'H': '#cbb67d', 'g': '#a88e58', 'G': '#8f774a', 'r': '#6f5d3a', 'd': '#5b4c32', 'k': '#24221d'}
 STEEL = {'h': '#b9c0ba', 'm': '#9aa19c', 'M': '#858c87', 'd': '#6f7772'}
 lock = Sheet(HOME + 'lock')
 lock.put('front', art('''
     HHHHHH
-    HgggGG
-    gkkkGG
-    ggkGGG
-    GGkGGd
+    HgrrGG
+    grkkrG
+    grkkrG
+    GGrrGd
     dddddd''', BRASS))
 lock.put('back', art('''
     HHHHHH
@@ -143,7 +143,7 @@ def padlock(x=0, y=0, z=0):
 LATCH = [part(lock, [.6, 10.25, 6], [15.4, 11.25, 8.55], all_='bar'), part(lock, [7.5, 10.25, 3.75], [8.5, 11.25, 6], all_='bar')]
 
 # ---------------------------------------------------------------------------------------------------------------- the ridge lamp
-# One case and one lens in rings, on all sides but the top, which has its vents; lit it is all amber, dark it is steel round black glass with a glint in it.
+# One case and one lens in rings, on all sides but the top, which has its vents; lit it is all amber, dark it is steel around black glass with a glint in it.
 LAMP = {
     'front': '''
         hhhhhhhhhhhhhhhh
@@ -260,12 +260,12 @@ def number(digit):
 
 
 # ---------------------------------------------------------------------------------------------------------------- the tape
-# Yellow and black by fours, a step to the row, so that the stripes wind round the band and run on into the next block's.
+# Yellow and black by fours, a step to the row, so that the stripes wind around the band and run on into the next block's.
 TAPE = {'Y': '#e6cb4e', 'y': '#d0b036', 'k': '#2b2b26', 'K': '#403f38'}
 
 
 def band(rows, west=True):
-    """One side of the band, `rows` naming for each row, from the top, how far round it lies; seen with the west on the left or on the right."""
+    """One side of the band, `rows` naming for each row, from the top, how far around it lies; seen with the west on the left or on the right."""
     im = Image.new('RGBA', (16, len(rows)))
     for y, turn in enumerate(rows):
         for c in range(16):
@@ -301,7 +301,7 @@ def tail(lo, hi):
 
 # ---------------------------------------------------------------------------------------------------------------- the tracks
 # Heavy boots going uphill in the trail's red clay, the left foot and then the right, pressed in and wet, the clay pushed up behind each heel. The toes are at the
-# top of the picture; the story lays the tracks facing south, down the hill (BorrascaStory.fit), so the picture is turned half round on the model.
+# top of the picture; the story lays the tracks facing south, down the hill (BorrascaStory.fit), so the picture is turned half around on the model.
 CLAY = {'c': '#8b583c', 'C': '#96623f', 'o': '#7f4f36', 'D': '#5a3626', 'e': '#4a2c20', 'r': '#ab774f', 'p': '#a49c8c', 'q': '#746c5e'}
 tracks = Sheet(HOME + 'tracks')
 tracks.put('top', art('''
@@ -322,7 +322,7 @@ tracks.put('top', art('''
 tracks.put('edge', plain(14, 1, CLAY['o']))
 
 # ---------------------------------------------------------------------------------------------------------------- the name patch
-# Maroon cloth, a hem turned in round it and a cream running stitch.
+# Maroon cloth, a hem turned in around it and a cream running stitch.
 CLOTH = {'h': '#874349', 'm': '#7a3a40', 'n': '#713439', 'd': '#5a282e', 's': '#d8c090'}
 patch = Sheet(HOME + 'patch')
 patch.put('top', art('''

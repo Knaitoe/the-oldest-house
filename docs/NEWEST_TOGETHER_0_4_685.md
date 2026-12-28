@@ -47,7 +47,8 @@ their own, and for the King on the same country as the first.
 The new cases on the sleeping King failed before they passed, and each failure was a fault in the country, not in the check:
 
 - **The Cat stood on nothing.** Its place in the tree was a block and a half out from the canopy, in the air. It now sits on a
-  bough at the canopy's west edge (`KingSite.CAT_BOUGH`), with the two blocks above cleared, facing the court.
+  bough at the canopy's west edge (`KingSite.CAT_BOUGH`), with the two blocks above cleared, facing the court. (That was out of
+  everybody's reach. Since [0.4.850](HATCHES_0_4_850.md) the bough is a low one.)
 - **The Cat jumped.** Going from its tree to over the court and back, it moved twenty blocks in a tick, in sight. It goes the way
   the Cat goes now: it fades where it is in a breath of smoke, moves while it cannot be seen, and is seen again a moment later
   (`KingCourt.FADE`, ten ticks each way).

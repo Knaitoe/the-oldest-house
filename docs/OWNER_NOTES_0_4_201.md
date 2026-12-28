@@ -318,7 +318,7 @@ the old shell (`LiteraryRooms.winchester` lays only the walls) and runs the nigh
   striking for it. Nobody is shut in on the stair either: for whoever is still there when nobody needs it any more, the wall behind
   the brass thirteen opens. `WinchesterTests` covers both, and friends in the house.
 - **All the way up (0.4.850).** The hatch was cut over two of the stair's last three steps, and nobody got past the one under the first of them: the last room could not be
-  reached. It is cut over all three, and the stair no longer begins under the doorway's lintel ([how it was found](HATCHES_0_4_850.md)).
+  reached. It is cut over all three, and the stair no longer begins right behind the doorway, close under its lintel ([how it was found](HATCHES_0_4_850.md)).
 - The ending stand moved to the last room's desk and the onward door to its back wall. The animation case covers the house,
   the robe and the bell, each piece built only unseen and closed behind, the last room's ledger and account, and the walled
   reader; the route case stands a real player body on every tread, turn, step, joist, window and board.

@@ -116,7 +116,7 @@ public final class SphinxDreamTests {
                 h.assertTrue(!ow.getEntitiesOfClass(ItemFrame.class,new AABB(beds[0]).inflate(2)).isEmpty(),"lying there for anyone to see");
                 h.assertTrue(SphinxDream.record(s,a.getUUID()).contains("Room"),"their bedroom copied");
                 holdSurvey(b);use(ow,b,beds[1]);holdSurvey(e);
-                // The third does it from a doorway. There is no room round a doorway to copy.
+                // The third does it from a doorway. There is no room around a doorway to copy.
                 var ajar=Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.OPEN,true);
                 ow.setBlock(beds[2].east(),ajar.setValue(DoorBlock.HALF,DoubleBlockHalf.LOWER),18);ow.setBlock(beds[2].east().above(),ajar.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER),18);
                 stand(e,ow,beds[2].getX()+1.5,beds[2].getY(),beds[2].getZ()+.5);use(ow,e,beds[2]);
@@ -144,7 +144,7 @@ public final class SphinxDreamTests {
                 var site=SphinxDream.site(s,SphinxDream.record(s,a.getUUID()).getInt("Index"));
                 h.assertTrue(SceneClock.at(f.origin,site.offset(0,1,6),HouseDimensions.OUTSIDE)==11,"morning");
                 // 0.4.850: whoever has no bedroom to copy wakes in a small one, with whole windows and something real beside the bed.
-                var small=SphinxDream.record(s,e.getUUID());h.assertTrue(!small.contains("Room"),"there was no room round the third reader to copy");
+                var small=SphinxDream.record(s,e.getUUID());h.assertTrue(!small.contains("Room"),"there was no room around the third reader to copy");
                 var staged=SphinxDream.site(s,small.getInt("Index"));var there=e.serverLevel();
                 for(var pane:java.util.List.of(new BlockPos(4,1,-3),new BlockPos(4,1,-4),new BlockPos(-4,1,-3))){
                     var glass=there.getBlockState(staged.offset(pane));

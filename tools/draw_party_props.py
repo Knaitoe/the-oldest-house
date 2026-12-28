@@ -3,8 +3,9 @@
 
 Each of them had a whole picture of sixteen pixels squeezed onto a face of eight or ten, so that their pixels were two or three times smaller than those of
 everything around them. A pixel of the picture is a pixel of the model now. The projector's body, the speaker's cabinet and the mortars' tubes had been plain
-iron and black concrete; they have metal, wood and pipe of their own, in three new pictures (movie_projector_body, movie_speaker_box, movie_mortar_top). The
-cloth under the popcorn, the popcorn itself, the ridged sides of the film cans, the rest of the two parties and every state are still told by
+iron and black concrete; they have metal, wood and pipe of their own. Three pictures are new for it: movie_projector_body, movie_speaker_box and
+movie_mortar_top, the top and the bottom of the mortars' crate; its sides and the tubes are in movie_mortar.
+The cloth under the popcorn, the popcorn itself, the ridged sides of the film cans, the rest of the two parties and every state are still told by
 tools/draw_movie_night_art.py and tools/draw_costume_night_art.py. Run with --check to confirm the committed files.
 """
 from redrawn import NS, Sheet, art, finish, size_of
@@ -33,7 +34,7 @@ def lies(lo, hi, face):
 def box(lo, hi, faces):
     """
     One box of a model. A face is '#name' (a picture laid through the block), ('#name', [uv]) (a place on it), or (sheet, patch[, how]): the patch as it is
-    drawn, 'over' turned half round, 'mirror' left for right, 'left' and 'right' a quarter round, its upper edge to that side of the face.
+    drawn, 'over' turned half around, 'mirror' left for right, 'left' and 'right' a quarter around, its upper edge to that side of the face.
     """
     out = {}
     for f in ALL:

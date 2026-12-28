@@ -8,6 +8,7 @@ import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseTransitionEvents;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,6 +21,7 @@ import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -31,6 +33,7 @@ import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -302,5 +305,71 @@ public final class MultiplayerTests {
             }
             helper.assertTrue(level.getBlockState(pocket.offset(16, 1, 12)).is(Blocks.CRAFTING_TABLE), "and with the place free, what stands in the hall stands there: " + level.getBlockState(pocket.offset(16, 1, 12)));
         }).thenSucceed();
+    }
+
+    /**
+     * 0.4.850: the copies hang in the air over the House, and there is no ground in them. The sand a House stands on, an anvil on its lawn and
+     * a pond beside it are only shown up there. None of it falls or runs down on the House, however often somebody goes through.
+     */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 2400)
+    public static void nothingComesDownOutOfTheRoomBetweenTheRooms(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(1300, 2, -400);
+        BlockPos pocket = HouseBetweenRoom.pocketOrigin(origin);
+        HELD.hold(level, new AABB(origin.offset(-27, 0, -20).getCenter(), origin.offset(47, 0, 34).getCenter()));
+        int quiet = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+        HouseSavedData data = new HouseSavedData();
+        // The ground under the great room, the lawn before the kitchen, and a pond farther out.
+        Map<BlockPos, BlockState> loose = Map.of(
+                new BlockPos(5, -1, 5), Blocks.SAND.defaultBlockState(),
+                new BlockPos(20, 0, -2), Blocks.DRAGON_EGG.defaultBlockState(),
+                new BlockPos(22, 0, -5), Blocks.GRAVEL.defaultBlockState(),
+                new BlockPos(24, 0, -10), Blocks.WATER.defaultBlockState());
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(HELD.entityTicking(level, origin.offset(-26, 0, -19), origin.offset(46, 0, 33), origin.offset(20, 0, -5)), "the House's ground is there"))
+                .thenExecute(() -> {
+                    HouseBuilder.build(level, origin);
+                    data.markSpawned(origin);
+                    data.markRoomArmed();
+                    ServerPlayer first = mock(helper);
+                    first.teleportTo(origin.getX() + 14.6D, origin.getY() + 1.0D, origin.getZ() + 20.8D);
+                    // The room is built with sand under the House already, and shown the rest at the next time through.
+                    level.setBlock(origin.offset(6, -1, 5), Blocks.SAND.defaultBlockState(), quiet);
+                    HouseBetweenRoom.enter(first, level, data, origin, Side.HALL);
+                    for (var thing : loose.entrySet()) {
+                        BlockPos at = origin.offset(thing.getKey());
+                        // In the manor each has ground to stand on.
+                        level.setBlock(at.below(), Blocks.STONE.defaultBlockState(), quiet);
+                        for (Direction side : Direction.Plane.HORIZONTAL) {
+                            if (thing.getValue().is(Blocks.WATER)) {
+                                level.setBlock(at.relative(side), Blocks.STONE.defaultBlockState(), quiet);
+                            }
+                        }
+                        level.setBlock(at, thing.getValue(), quiet);
+                    }
+                    first.teleportTo(origin.getX() + 14.6D, origin.getY() + 1.0D, origin.getZ() + 20.8D);
+                    HouseBetweenRoom.enter(first, level, data, origin, Side.HALL);
+                    remove(first);
+                })
+                .thenIdle(60)
+                .thenExecute(() -> {
+                    List<String> down = new ArrayList<>();
+                    for (FallingBlockEntity falling : level.getEntitiesOfClass(FallingBlockEntity.class, new AABB(origin).inflate(60, 200, 60))) {
+                        down.add(falling.getBlockState().getBlock().getName().getString() + " in the air at " + falling.blockPosition().subtract(origin).toShortString());
+                    }
+                    for (var thing : loose.entrySet()) {
+                        BlockState shown = level.getBlockState(pocket.offset(thing.getKey()));
+                        if (shown != thing.getValue()) {
+                            down.add("where " + thing.getValue().getBlock().getName().getString() + " is shown there is " + shown);
+                        }
+                        BlockState under = level.getBlockState(pocket.offset(thing.getKey()).below());
+                        if (!under.isAir()) {
+                            down.add("under it, " + under);
+                        }
+                    }
+                    if (!level.getBlockState(pocket.offset(6, -1, 5)).is(Blocks.SAND)) {
+                        down.add("the sand the room was built with has gone");
+                    }
+                    helper.assertTrue(down.isEmpty(), "it all stays where it is shown: " + down);
+                }).thenSucceed();
     }
 }

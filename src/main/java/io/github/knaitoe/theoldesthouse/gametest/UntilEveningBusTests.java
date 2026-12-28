@@ -169,6 +169,25 @@ public final class UntilEveningBusTests {
             .thenSucceed();
     }
 
+    /** 0.4.850: what is said through the glass is the clerk's. Whoever the reader spoke to before does not turn their head for it, though they stand by. */
+    @GameTest(template="empty",batch="until_evening_bus_glass_turn",timeoutTicks=3000)
+    public static void nobodyElseTurnsForTheClerksLine(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningTests.riding(h,f,c,"turn")
+            .thenWaitUntil(()->h.assertTrue(LowryPeople.find(l,f.base(P),LowryPeople.CLERK)!=null,"the clerk at her counter"))
+            .thenExecute(()->{var driver=UntilEveningPeopleTests.talkTo(f,c[0],LowryPeople.DRIVER);h.assertTrue(c[0].getUUID().equals(driver.addressee()),"the driver turns to a reader who speaks to them");})
+            .thenWaitUntil(()->h.assertTrue(LowryPeople.find(l,f.base(P),LowryPeople.DRIVER).addressee()==null,"and after a while away again"))
+            .thenExecute(()->{
+                var b=f.base(P);var p=c[0];var clerk=LowryPeople.find(l,b,LowryPeople.CLERK);var driver=LowryPeople.find(l,b,LowryPeople.DRIVER);
+                var stand=b.offset(LowrySite.KIOSK_REGISTER).west();p.stopRiding();p.teleportTo(l,stand.getX()+.5,stand.getY(),stand.getZ()+.5,java.util.Set.of(),-90,0);
+                driver.moveTo(stand.getX()+.5,stand.getY(),stand.getZ()+2.5);
+                var hit=l.clip(new net.minecraft.world.level.ClipContext(p.getEyePosition(),clerk.getEyePosition(),net.minecraft.world.level.ClipContext.Block.OUTLINE,net.minecraft.world.level.ClipContext.Fluid.NONE,p));
+                p.gameMode.useItemOn(p,l,p.getMainHandItem(),net.minecraft.world.InteractionHand.MAIN_HAND,hit);
+                h.assertTrue(p.getUUID().equals(clerk.addressee()),"the clerk turns to a reader who speaks to her: "+clerk.addressing());
+                h.assertTrue(driver.addressee()==null,"and the driver, who stands by, does not: "+driver.addressing());})
+            .thenSucceed();
+    }
+
     static BlockPos block(LiteraryTests.Fixture f,int who){var a=LowryPeople.find(f.level(P),f.base(P),who);return a==null?null:a.blockPosition().subtract(f.base(P));}
 
     /** Lonnie in the back row, and the driver only asks the reader to sit; up the aisle to sit by the reader sitting alone, talking at

@@ -338,7 +338,7 @@ public final class LiteraryCopies extends SavedData {
      * 0.4.832: what is copied stands still, as it was that night. Sand, gravel and water have nothing under them or beside them where the
      * copy ends: left to the game's own clock a beach or a desert under a home ran out into the void within a minute.
      */
-    static void still(ServerLevel l,AABB all){var box=BoundingBox.fromCorners(BlockPos.containing(all.getMinPosition()),BlockPos.containing(all.getMaxPosition()));l.getBlockTicks().clearArea(box);l.getFluidTicks().clearArea(box);}
+    public static void still(ServerLevel l,AABB all){var box=BoundingBox.fromCorners(BlockPos.containing(all.getMinPosition()),BlockPos.containing(all.getMaxPosition()));l.getBlockTicks().clearArea(box);l.getFluidTicks().clearArea(box);}
     /** Whether all the ground of a box is there, and whoever stands on it. */
     static boolean whole(ServerLevel l,AABB all){
         if(!Chunks.all(l,all))return false;

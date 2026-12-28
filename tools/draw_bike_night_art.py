@@ -624,14 +624,16 @@ def whole(b):
     return parts
 
 
-# Where each side of a bike comes to lie when it is dropped on its side, and how far round its picture is turned there.
+# Where each side of a bike comes to lie when it is dropped on its side, and how far its picture is turned there.
 FALLEN = {'south': ('up', 0), 'north': ('down', 180), 'up': ('north', 180), 'down': ('south', 0), 'east': ('east', 90), 'west': ('west', 270)}
+# What a bike has that shows a picture: the wicker, the papers, the lens, the snake's skin on a saddle, a card, a number.
+PICTURED = {'#w', '#p', '#l', '#s', '#d', '#n'}
 
 
 def fallen(faces):
-    """0.4.850: a plate that shows a picture (the basket, the papers in it, a number, a card) keeps it on the same side of itself, turned with the bike.
-    The basket had lost its floor and two of its walls. A bar is one color all round."""
-    if len(faces) == len(FACES):
+    """0.4.850: a part that shows a picture (PICTURED) keeps it on the same side of itself, turned with the bike. The basket had lost its floor and
+    two of its walls, and the snake's skin lay squeezed along the saddle's edges. A bar is one color on every side."""
+    if not PICTURED & {face['texture'] for face in faces.values()}:
         return faces
     return {FALLEN[k][0]: {**face, **({'rotation': FALLEN[k][1]} if FALLEN[k][1] else {})} for k, face in faces.items()}
 

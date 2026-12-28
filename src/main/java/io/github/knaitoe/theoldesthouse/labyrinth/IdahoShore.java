@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * lodgepole pine (tall and thin, crowned only near the top), Douglas fir (dark and conical), subalpine fir (a narrow spire), quaking
  * aspen in pale groves near water, light grey granite in boulders and outcrops, and a floor of needles, duff and thin grass.
  */
-final class IdahoShore {
+public final class IdahoShore {
     private static final int F=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
     private IdahoShore(){}
 
@@ -25,9 +25,9 @@ final class IdahoShore {
 
     /** The rock as it weathers out of these hills: light gray, mossed where it stays damp. 0.4.838: in patches; one of five kinds drawn anew for every block had made a mosaic of it. */
     static BlockState rock(int x,int y,int z){return HouseShape.rock(x,y,z);}
-    /** The forest floor: needles and duff, thin grass where the light gets in, moss in the damp. */
-    static BlockState floor(int x,int z){
-        double m=Math.sin(x*.11+z*.07)+.6*Math.sin(z*.13-x*.09+2.1)+.12*unit(x,0,z);
+    /** The forest floor: needles and duff, thin grass where the light gets in, moss in the damp. 0.4.850: the edges of the patches wander; what had been added for every square by itself had strewn single squares along them. */
+    public static BlockState floor(int x,int z){
+        double m=Math.sin(x*.11+z*.07)+.6*Math.sin(z*.13-x*.09+2.1)+.4*(LakeHouseShore.drift(x,z,3,8658)-.5);
         if(m>1.2)return Blocks.MOSS_BLOCK.defaultBlockState();
         if(m>.2)return Blocks.PODZOL.defaultBlockState();
         if(m>-.6)return (LakeHouseShore.drift(x,z,4,839)>.66?Blocks.COARSE_DIRT:Blocks.PODZOL).defaultBlockState();
