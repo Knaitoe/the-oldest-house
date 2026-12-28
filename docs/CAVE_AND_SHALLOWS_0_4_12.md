@@ -6,6 +6,8 @@ Minecraft 1.21.1 · NeoForge 21.1.251 or later · matching 0.4.12 client and ser
 
 A waterline causeway leads into a natural rock chamber. Twenty-four fresh bodies sit in six rows, all facing the lake. Distinct coats, work clothes and windbreakers place them across different years. The aisle is physically walkable; an explorer's field book near the mouth teaches quiet movement. Behind the last pew is a real, fixed canoe.
 
+(0.4.850: until then the rock of the front wall stood right behind the door, and nobody who came by it got in. [How it was found](HATCHES_0_4_850.md).)
+
 Crouched footsteps are silent. Ordinary native footsteps, swimming, landing, eating, drinking, doors and other player-caused vibrations add voices to an original wordless hymn. Projectiles belong to their shooter. The congregation and choir cannot amplify themselves. Eight distinct positional mono stems form the full hymn; the front eight bodies rise at four voices, the middle eight at six, and the last eight at eight. The transition animates gradually. Fighting the people darkens that visit and prevents its resolution; leaving and returning makes it retryable.
 
 Examine the canoe at the back, then walk out through the real return door to record the congregation in the Witness account. Beginning a visit alone is not a resolution. Opening Drowned Town's church roof applies its permanent consequence on the next unoccupied cave arrival: the pews remain empty and their occupants stand on the shore. Another player's arrival cannot reset the current hymn or move bodies somebody is crossing between. Examining the canoe and returning after this change completes the shared final beat; later explorers can still examine its aftermath for their own account.

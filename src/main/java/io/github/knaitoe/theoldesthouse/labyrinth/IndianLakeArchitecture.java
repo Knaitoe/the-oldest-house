@@ -24,6 +24,7 @@ public final class IndianLakeArchitecture {
             if (z>=-10 && z<=-2 && Math.abs(x)>=2 && Math.abs(x)<=8 && y>=-2 && y<=-1) state=Blocks.WATER.defaultBlockState();
             BuildBlocks.set(level,base.offset(x,y,z),state,F);
         }
+        mouth(level,base);
         // The entrance is a narrow causeway at the waterline. Rows face the lake behind it.
         for (int z=-10;z<=-2;z++) for (int x=-1;x<=1;x++)
             BuildBlocks.set(level,base.offset(x,-1,z),RoomShell.CAUSEWAY.get().defaultBlockState(),F);
@@ -43,6 +44,10 @@ public final class IndianLakeArchitecture {
         light(level,base.offset(0,3,-42),7);
         lectern(level,base.offset(WATERLINE),waterline());
         LabyrinthBuilder.doors(level,base,LabyrinthPlace.PRESERVED_CAVE);
+    }
+    /** 0.4.850: the way in through the rock behind the door, as wide as the door is. The rock had run on across it, and nobody could walk in. */
+    static void mouth(ServerLevel level,BlockPos base){
+        for(int y=0;y<=1;y++)if(BuildBlocks.state(level,base.above(y)).is(stone(0,y,0).getBlock()))BuildBlocks.set(level,base.above(y),Blocks.AIR.defaultBlockState(),F);
     }
     public static void shallows(ServerLevel level,BlockPos base) {
         for(int z=-36;z<=0;z++)for(int x=-18;x<=18;x++)for(int y=-4;y<=10;y++){

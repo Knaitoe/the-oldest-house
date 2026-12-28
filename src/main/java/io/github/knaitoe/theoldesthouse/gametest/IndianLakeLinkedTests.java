@@ -331,6 +331,38 @@ public final class IndianLakeLinkedTests {
         h.runAfterDelay(1,()->io.github.knaitoe.theoldesthouse.house.HouseTransitionEvents.onPlayerTick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(player)));
         h.runAfterDelay(3,()->{h.assertTrue(player.serverLevel()==destination&&WitnessAccount.has(data,player.getUUID(),WitnessAccount.Story.PRESERVED_CAVE)&&data.isCompleted(PreservedCave.ID)&&data.returnDepth(player.getUUID())==0,"the actual native arrival grants the personally witnessed aftermath and consumes its real return path once");h.succeed();});
     }
+    private static LiteraryTests.Fixture atTheDoor;
+    @AfterBatch(batch="lake_cave_door") public static void cleanDoor(ServerLevel level){closeDoor();}
+    @AfterBatch(batch="lake_cave_standing") public static void cleanStanding(ServerLevel level){closeDoor();}
+    private static void closeDoor(){if(atTheDoor!=null){atTheDoor.close();atTheDoor=null;}}
+    /** The cave as the House builds it, and ninety blocks east of it a hall whose door leads there. {@code then} gets the reader who has just come through it, and the cave's own corner. */
+    private static void throughTheDoor(GameTestHelper h,String who,java.util.function.BiConsumer<ServerLevel,BlockPos> before,java.util.function.BiFunction<ServerPlayer,BlockPos,Afoot> way,java.util.function.BiConsumer<ServerPlayer,BlockPos> then){
+        closeDoor();var place=LabyrinthPlace.PRESERVED_CAVE;var f=new LiteraryTests.Fixture(h);atTheDoor=f;var l=f.level(place);var b=f.base(place);var hall=b.offset(90,0,-20);
+        var door=new LabyrinthData.Door("lake_cave_door",l.dimension(),hall,Direction.SOUTH,LabyrinthData.toPlace(place),true);ServerPlayer[] p={null};
+        f.chunks.hold(l,IndianLakeRooms.bounds(b,place));f.chunks.hold(l,new AABB(b).inflate(24));f.chunks.hold(l,new AABB(hall).inflate(24));
+        var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"waiting for the ground")).thenExecute(()->{
+            h.assertTrue(LabyrinthBuilder.buildOne(l.getServer(),place),"the House builds the cave");f.built.add(place);before.accept(l,b);f.data().putDoor(door);
+            for(var at:BlockPos.betweenClosed(hall.offset(-7,-1,0),hall.offset(7,7,17))){
+                var r=at.subtract(hall);boolean shell=Math.abs(r.getX())==7||r.getY()==-1||r.getY()==7||r.getZ()==0||r.getZ()==17;
+                l.setBlock(at,(shell?Blocks.GOLD_BLOCK:Blocks.AIR).defaultBlockState(),2);
+            }
+            LabyrinthBuilder.placeDoor(l,hall,Direction.SOUTH);p[0]=NativeTestPlayers.survival(h,who);f.players.add(p[0]);
+            p[0].teleportTo(l,hall.getX()+.5,hall.getY(),hall.getZ()+2.5,180,0);p[0].setDeltaMovement(Vec3.ZERO);LabyrinthDoors.use(p[0],door);
+            h.assertTrue(p[0].getZ()>b.getZ()+1&&p[0].distanceToSqr(Vec3.atBottomCenterOf(b.offset(0,0,1)))<9,"the hall's door has brought them before the cave's: "+p[0].position().subtract(Vec3.atLowerCornerOf(b)));
+        }).thenIdle(2);
+        Afoot.walk(h,seq,"in at the cave's door and out again",()->way.apply(p[0],b)).thenExecute(()->then.accept(p[0],b)).thenSucceed();
+    }
+    /**
+     * 0.4.850: rock had stood right behind this door since 0.4.12. Every case had set its reader down inside, and nobody who came by the House's own door had ever got past it.
+     */
+    @GameTest(template="empty",batch="lake_cave_door",timeoutTicks=4800) public static void aReaderWalksInAtTheCavesDoorAndBackOut(GameTestHelper h){
+        throughTheDoor(h,"cave_door",(l,b)->{},(p,b)->new Afoot(p,b).to(.5,0,1.5).to(.5,0,-11.5).to(.5,0,1.5),(p,b)->
+            h.assertTrue(!p.level().getBlockState(b.offset(1,0,0)).isAir()&&!p.level().getBlockState(b.offset(-1,0,0)).isAir()&&!p.level().getBlockState(b.offset(0,2,0)).isAir(),"the way in is as wide as its door, and the rock goes on round it"));
+    }
+    /** A cave that was built before is let open by whoever comes to it next. */
+    @GameTest(template="empty",batch="lake_cave_standing",timeoutTicks=4800) public static void aCaveThatStandsIsOpenedForWhoeverComes(GameTestHelper h){
+        throughTheDoor(h,"cave_standing",(l,b)->{for(int y=0;y<=1;y++)l.setBlock(b.above(y),y==0?Blocks.MOSSY_COBBLESTONE.defaultBlockState():Blocks.TUFF.defaultBlockState(),2);},(p,b)->new Afoot(p,b).to(.5,0,1.5).to(.5,0,-11.5),(p,b)->{});
+    }
     @GameTest(template="empty",batch="lake_throw",timeoutTicks=2400)
     public static void swungOutOnThreeSheBreaksOnTheWaterAndOnlyItsOwnerIsNamed(GameTestHelper h){
         throwing=new Fixture(h,new BlockPos(7200,80,7200),LabyrinthPlace.SHALLOWS);Fixture f=throwing;LabyrinthData data=LabyrinthData.get(f.server);

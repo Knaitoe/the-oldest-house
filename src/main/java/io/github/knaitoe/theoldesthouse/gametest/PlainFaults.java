@@ -62,11 +62,16 @@ final class PlainFaults {
         return out;
     }
 
-    /** What goes for every place, looked at from wherever one can walk to from the way in, and from where else one may come to stand. */
-    static void rules(ServerLevel l,BlockPos b,String place,BoundingBox own,Set<ChunkPos> chunks,List<BlockPos> elsewhere,List<String> wrong){
-        var from=new ArrayList<>(List.of(b.offset(0,0,1),b,b.offset(0,0,-1),b.offset(0,0,-2)));
-        var walk=OnFoot.from(l,own,from.toArray(new BlockPos[0]));var found=new TreeMap<String,List<String>>();var meant=MEANT.getOrDefault(place,Set.of());
-        if(walk.reached().size()<4&&!SEATED.contains(place))wrong.add(place+": nobody gets into it from its door");
+    /** What goes for every place, looked at from wherever one can walk to from {@code wayIn}, where whoever comes in stands, and from where else one may come to stand. */
+    static void rules(ServerLevel l,BlockPos b,String place,BlockPos wayIn,BoundingBox own,Set<ChunkPos> chunks,List<BlockPos> elsewhere,List<String> wrong){
+        var from=new ArrayList<>(List.of(wayIn,b,b.offset(0,0,-1),b.offset(0,0,-2)));
+        var found=new TreeMap<String,List<String>>();var meant=MEANT.getOrDefault(place,Set.of());
+        // 0.4.850: from where whoever comes in stands. This had begun a step and two steps inside as well, and so beyond the rock that stood right behind the Preserved Cave's door.
+        var walk=OnFoot.from(l,own,wayIn);
+        if(walk.reached().stream().filter(spot->spot.z()<b.getZ()).count()<4){
+            if(!SEATED.contains(place))wrong.add(place+": nobody gets into it from its door");
+            walk=OnFoot.from(l,own,from.toArray(new BlockPos[0]));
+        }
         stands(l,b,own,chunks,walk,found);beams(l,b,own,chunks,found);wool(l,b,own,chunks,found);holes(l,b,own,chunks,found);
         HallFaults.rules(l,b,place,own,chunks,wrong);
         if(!elsewhere.isEmpty()){from.addAll(elsewhere);walk=OnFoot.from(l,own,from.toArray(new BlockPos[0]));}

@@ -88,7 +88,7 @@ public final class BuiltPlacesTests {
                 Runnable author=planned?()->LabyrinthBuilder.author(server,l,base,place):null;var rock=rock(l,place,own,author);
                 bare(l,base,place,own,author,wrong);for(var at:rock)l.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);
             }
-            if(!elsewhere(place))PlainFaults.rules(l,base,place+"",own,held,PlainFaults.elsewhere(base,place),wrong);
+            if(!elsewhere(place))PlainFaults.rules(l,base,place+"",base.offset(0,0,1),own,held,PlainFaults.elsewhere(base,place),wrong);
             PlainFaults.look(l,origin,base,place,wrong);
             if(NovelRooms.outside(place))OpenLand.look(l,base,place+"",own,wrong);
             // After whatever is asked of it as it was built: hours of chance ticks put out the tubes that flicker in the hospital's ceilings.
@@ -101,12 +101,13 @@ public final class BuiltPlacesTests {
     }
     /** The rooms each reader has to themselves are built from plans as well, on ground of their own (HouseReadSites, SiloSites, BackseatSites, BorrascaSites). */
     @GameTest(template="empty",batch="built_places_5",timeoutTicks=400000) public static void everyRoomOfAReadersOwnKeepsThePlainRules(GameTestHelper h){
-        record Site(String name,boolean outside,Function<BlockPos,net.minecraft.world.phys.AABB> bounds,BiConsumer<ServerLevel,BlockPos> author){}
+        record Site(String name,boolean outside,Function<BlockPos,net.minecraft.world.phys.AABB> bounds,Function<BlockPos,BlockPos> in,BiConsumer<ServerLevel,BlockPos> author){}
         var server=h.getLevel().getServer();var sites=new ArrayDeque<Site>();var owner=new UUID(0,826);
-        for(var room:HouseReadSites.Room.values())sites.add(new Site(room.name(),room.dimension()==HouseDimensions.OUTSIDE,b->HouseReadRooms.bounds(b,room),(l,b)->HouseReadRooms.build(l,b,room,owner)));
-        sites.add(new Site("SILO",true,SiloRooms::bounds,SiloRooms::build));sites.add(new Site("BACKSEAT",true,BackseatRooms::bounds,BackseatRooms::build));sites.add(new Site("BORRASCA",true,BorrascaSites::bounds,BorrascaRooms::build));
+        for(var room:HouseReadSites.Room.values())sites.add(new Site(room.name(),room.dimension()==HouseDimensions.OUTSIDE,b->HouseReadRooms.bounds(b,room),b->b.offset(HouseReadRooms.entry(room)),(l,b)->HouseReadRooms.build(l,b,room,owner)));
+        Function<BlockPos,BlockPos> door=b->b.offset(0,0,1);
+        sites.add(new Site("SILO",true,SiloRooms::bounds,door,SiloRooms::build));sites.add(new Site("BACKSEAT",true,BackseatRooms::bounds,door,BackseatRooms::build));sites.add(new Site("BORRASCA",true,BorrascaSites::bounds,door,BorrascaRooms::build));
         // 0.4.848: the scenes off the great staircase are every reader's own as well; they are laid from a template, cell by cell (StaircaseLeakRooms).
-        for(var kind:StaircaseLeakRooms.Kind.values())sites.add(new Site("STAIR_"+kind,false,StaircaseLeakRooms::bounds,(l,b)->{var made=StaircaseLeakRooms.authored(kind,new int[0]);for(int i=0;i<StaircaseLeakRooms.CELLS;i++)l.setBlock(StaircaseLeakRooms.position(b,i),made.state(i),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);}));
+        for(var kind:StaircaseLeakRooms.Kind.values())sites.add(new Site("STAIR_"+kind,false,StaircaseLeakRooms::bounds,b->BlockPos.containing(StaircaseLeakRooms.spawn(b,kind)),(l,b)->{var made=StaircaseLeakRooms.authored(kind,new int[0]);for(int i=0;i<StaircaseLeakRooms.CELLS;i++)l.setBlock(StaircaseLeakRooms.position(b,i),made.state(i),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);}));
         var only=Set.of(System.getProperty("the_oldest_house.builtPlaces","").split(","));if(!only.contains(""))sites.removeIf(site->!only.contains(site.name()));
         var wrong=new ArrayList<String>();var held=new LinkedHashSet<ChunkPos>();int[] at={0};
         h.onEachTick(()->{
@@ -124,7 +125,7 @@ public final class BuiltPlacesTests {
             if(!now.equals(stood))wrong.add(site.name()+" held "+stood+", and gone through a second time "+now);
             holdOther(l,b,site.name(),own,held,filled,"hold other things when it is gone through a second time",wrong);
             look(l,b,site.name(),own,held,wrong);stays(l,b,site.name(),own,held,wrong);furnished(l,b,site.name(),!site.outside(),own,held,wrong);hangs(l,b,site.name(),own,held,wrong);borne(l,b,site.name(),own,held,wrong);
-            PlainFaults.rules(l,b,site.name(),own,held,List.of(),wrong);
+            PlainFaults.rules(l,b,site.name(),site.in().apply(b),own,held,List.of(),wrong);
             if(site.outside())OpenLand.look(l,b,site.name(),own,wrong);
             for(var room:HouseReadSites.Room.values())if(room.name().equals(site.name()))RoomEnds.look(l,b,room,own,wrong);
             leftAlone(l,b,site.name(),own,held,made,wrong);

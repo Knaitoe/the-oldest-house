@@ -35,6 +35,7 @@ public final class PreservedCave {
         if(place!=LabyrinthPlace.PRESERVED_CAVE)return;
         BlockPos base=IndianLakeRooms.base(player.server,place);ServerLevel level=player.serverLevel();if(base==null)return;
         IndianLakeRooms.keepLoaded(level,base,place);
+        IndianLakeArchitecture.mouth(level,base); // 0.4.850: a cave built before this has its way in shut still
         if(IndianLakeRooms.visitors(level,base,place).stream().anyMatch(p->!p.getUUID().equals(player.getUUID())))return;
         LabyrinthData data=LabyrinthData.get(player.server);CompoundTag state=data.state(ID);
         state.putInt("Visit",state.getInt("Visit")+1);state.putDouble("Voices",0);state.putBoolean("Cold",false);

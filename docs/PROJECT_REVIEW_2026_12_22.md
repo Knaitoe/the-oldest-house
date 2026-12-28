@@ -99,8 +99,9 @@ floats, what hangs on nothing and what stands free in the floor ([the furniture]
 that. Since October 13 nobody could have finished it: the way from its front door to the room that every ending needs was walled up. The
 cases had set their readers down in that room, and I had photographed the shore and left it at that. It has been played since, with real
 keys, by one player and by two, and put right ([the Lake House](LAKE_HOUSE_0_4_830.md)). How a body gets from the door to what a story
-needs has been asked since in 97 of the 111 stories, of what their tests click on, and in four more nobody got as far as the story goes:
-[the God of the Pitt, the Polaroid Trail and the Repair Visit](ON_FOOT_0_4_849.md), and [the Winchester house](HATCHES_0_4_850.md).
+needs has been asked since in 97 of the 111 stories, of what their tests click on, and in five more nobody got as far as the story goes:
+[the God of the Pitt, the Polaroid Trail and the Repair Visit](ON_FOOT_0_4_849.md), [the Winchester house, and the cave of the preserved
+dead](HATCHES_0_4_850.md), where there was rock behind the door and nobody got in at all.
 
 ### 4. The words still teach
 
