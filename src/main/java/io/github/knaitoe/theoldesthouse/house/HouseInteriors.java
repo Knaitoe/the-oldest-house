@@ -112,6 +112,7 @@ final class HouseInteriors {
         // Hearth.
         c.fill(1, 0, 7, 2, 0, 8, BRICK);
         c.fill(3, 0, 6, 3, 0, 9, BRICK);
+        c.fill(0, 1, 7, 0, 2, 8, BRICK);
         c.clearBox(1, 1, 7, 2, 2, 8);
         c.set(1, 1, 7, campfire(true));
         c.set(1, 1, 8, campfire(true));
@@ -178,8 +179,8 @@ final class HouseInteriors {
         c.set(11, 1, 2, stairs(Blocks.DARK_OAK_STAIRS, Direction.SOUTH));
         c.set(12, 2, 1, candle(1));
 
-        // Standing lamp in the rear corner.
-        c.set(1, 1, 14, Blocks.DARK_OAK_FENCE.defaultBlockState());
+        // Lamp on a small table in the rear corner. A post there reached for both walls and for the cupboard.
+        c.set(1, 1, 14, HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE, Direction.EAST));
         c.set(1, 2, 14, lantern(false));
     }
 
@@ -282,6 +283,7 @@ final class HouseInteriors {
     private static void study(HouseCanvas c) {
         // Fireplace in the rear stack.
         c.fill(5, 0, 24, 8, 0, 24, BRICK);
+        c.fill(6, 1, 26, 7, 2, 26, BRICK);
         c.clearBox(6, 1, 25, 7, 2, 25);
         c.set(6, 1, 25, campfire(true));
         c.set(7, 1, 25, campfire(true));
@@ -419,6 +421,7 @@ final class HouseInteriors {
     private static void principalBedroom(HouseCanvas c) {
         // Unlit bedroom fireplace in the great chimney.
         c.fill(3, 6, 6, 3, 6, 9, BRICK);
+        c.fill(0, 7, 7, 0, 8, 8, BRICK);
         c.clearBox(1, 7, 7, 2, 8, 8);
         c.set(1, 7, 7, campfire(false));
         c.set(1, 7, 8, campfire(false));
@@ -477,7 +480,7 @@ final class HouseInteriors {
         c.set(9, 7, 14, facing(Blocks.LECTERN, Direction.NORTH));
 
         c.set(11, 7, 11, stairs(Blocks.SPRUCE_STAIRS, Direction.EAST));
-        c.set(11, 7, 14, Blocks.SPRUCE_FENCE.defaultBlockState());
+        c.set(11, 7, 14, HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE, Direction.NORTH));
         c.set(11, 8, 14, lantern(false));
 
         rug(c, HouseRugs.LITERARY_BEDROOM);

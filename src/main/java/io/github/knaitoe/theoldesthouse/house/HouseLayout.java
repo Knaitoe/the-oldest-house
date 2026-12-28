@@ -327,7 +327,7 @@ public final class HouseLayout {
             new Window(Face.NORTH, 1, 24, 25, 2, 3),
             new Window(Face.NORTH, 1, 21, 23, 8, 9),
             new Window(Face.NORTH, 1, 22, 22, 11, 11),
-            new Window(Face.NORTH, 12, 20, 21, 13, 14),
+            new Window(Face.NORTH, 12, 18, 18, 11, 13),
             new Window(Face.NORTH, 20, 25, 26, 2, 3),
             // East elevation.
             new Window(Face.EAST, 9, -1, -1, 2, 3),

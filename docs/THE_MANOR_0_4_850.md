@@ -21,6 +21,12 @@ door. In the picture it had been a strip of plain red wool, and narrower than th
 - The box room's lantern hung in the roof itself. It hangs from a beam.
 - From outside, a strip of bare timber five blocks long lay among the tiles at the back of the House, with one more block at its end and another in the valley beside the
   hall's gable. These were the tops of walls that reach just into the slope. The tiles run on over them now.
+- The window high over the stairs had the back of a roof before three of its four panes. It is a tall slit beside the corner now, where the wall is free.
+
+## Fires and lamps
+
+Behind the three hearths of the House stood the bare plaster of its walls, and in the bedroom, where no fire is lit, one looked straight at it. There is brick behind them
+now. A lamp in the corner of the great room and one beside the stand in the smaller bedroom stood on fence posts that reached out for the wall. Each stands on a small table.
 
 ## Behind the study door
 
@@ -38,12 +44,14 @@ trapdoor hanging in the air. There are whole panes now, and a table.
 
 A House that stands already gets its new rugs once, when its world is next opened, and the hallway behind it as well if that has been found. What somebody has laid or set
 down on them stays, and so does a gap where somebody has taken a piece up. The room behind the study door is built anew at the same time. The ceilings, the opening by the
-stairs, the box room's beam and the mended roof come with a House that is built from now on, and the small bedroom's windows with a dream that is.
+stairs, the box room's beam, the mended roof, the window over the stairs, the brick behind the fires and the two small tables come with a House that is built from now on, and
+the small bedroom's windows with a dream that is.
 
 ## How it was tested
 
-- `HouseStructureTests#houseStructure` builds the manor and goes over all of it. It asks four new things: that no roof shows its tiles into a room, that nothing but the
-  chimneys and the tower's rod comes through a roof, that the openings between rooms are free, and that none of its rugs is the game's wool.
+- `HouseStructureTests#houseStructure` builds the manor and goes over all of it. It asks seven new things: that no roof shows its tiles into a room, that nothing but the
+  chimneys and the tower's rod comes through a roof, that the openings between rooms are free, that none of its rugs is the game's wool, that no roof runs past a window,
+  that every fire has brick around it, and that no lamp stands on a post that holds on to what is beside it.
 - `HouseProgressionTests`: `theRugsOfTheStudyAndTheBedroomsAreOneRugEach`, `theHallwayGoesOnWithTheHallsRunner`, `aHouseFromBeforeIsGivenItsRugs` and
   `roomBetweenRoomsHasTheStudyDoorAtEachEnd`.
 - `MultiplayerTests#theHallBehindTheStudyDoorIsTheHallAsItIsNow` sets a chest down in the hall, goes through the study door, and looks for the chest.

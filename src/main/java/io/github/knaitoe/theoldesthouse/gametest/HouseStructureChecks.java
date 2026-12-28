@@ -16,6 +16,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.WoolCarpetBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -55,6 +56,9 @@ final class HouseStructureChecks {
         failures.addAll(roofsAreWhole());
         failures.addAll(openingsAreFree());
         failures.addAll(rugsAreWoven());
+        failures.addAll(windowsLookOut());
+        failures.addAll(firesBurnBeforeBrick());
+        failures.addAll(lampsStandByThemselves());
         return failures;
     }
 
@@ -210,6 +214,69 @@ final class HouseStructureChecks {
             }
         }
         return limit(failures);
+    }
+
+    /** 0.4.850: no roof runs past the panes of a window. */
+    private List<String> windowsLookOut() {
+        List<String> failures = new ArrayList<>();
+        for (Window window : HouseLayout.WINDOWS) {
+            Direction outward = Direction.valueOf(window.face().name());
+            for (int a = window.a0(); a <= window.a1(); a++) {
+                for (int y = window.y0(); y <= window.y1(); y++) {
+                    BlockState beyond = get(window.x(a) + outward.getStepX(), y, window.z(a) + outward.getStepZ());
+                    if (isTile(beyond)) {
+                        failures.add("a roof runs past the window at " + rel(window.x(a), y, window.z(a)) + ": " + beyond);
+                    }
+                }
+            }
+        }
+        return failures;
+    }
+
+    /** 0.4.850: whatever stands around a fire is brick. None burns against the plaster of a wall. */
+    private List<String> firesBurnBeforeBrick() {
+        List<String> failures = new ArrayList<>();
+        int fires = 0;
+        HouseLayout.Box lot = HouseLayout.SITE;
+        for (int x = lot.x0(); x <= lot.x1(); x++) {
+            for (int y = lot.y0(); y <= lot.y1(); y++) {
+                for (int z = lot.z0(); z <= lot.z1(); z++) {
+                    if (!get(x, y, z).is(Blocks.CAMPFIRE)) {
+                        continue;
+                    }
+                    fires++;
+                    for (Direction side : Direction.Plane.HORIZONTAL) {
+                        for (int up = 0; up <= 1; up++) {
+                            BlockState around = get(x + side.getStepX(), y + up, z + side.getStepZ());
+                            if (!around.isAir() && !around.is(Blocks.CAMPFIRE) && !around.is(Blocks.BRICKS)) {
+                                failures.add("the fire at " + rel(x, y, z) + " burns against " + around);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (fires != 6) {
+            failures.add("the manor has " + fires + " fires laid and not six");
+        }
+        return failures;
+    }
+
+    /** 0.4.850: a post that carries a lantern reaches for no wall and no cupboard beside it. */
+    private List<String> lampsStandByThemselves() {
+        List<String> failures = new ArrayList<>();
+        HouseLayout.Box lot = HouseLayout.SITE;
+        for (int x = lot.x0(); x <= lot.x1(); x++) {
+            for (int y = lot.y0(); y <= lot.y1(); y++) {
+                for (int z = lot.z0(); z <= lot.z1(); z++) {
+                    BlockState post = get(x, y, z);
+                    if (get(x, y + 1, z).is(Blocks.LANTERN) && post.getBlock() instanceof FenceBlock && post != post.getBlock().defaultBlockState()) {
+                        failures.add("the lamp at " + rel(x, y, z) + " stands on a fence that holds on to what is beside it: " + post);
+                    }
+                }
+            }
+        }
+        return failures;
     }
 
     List<String> runAfterReveal() {
