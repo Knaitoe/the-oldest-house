@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw
 import argparse, json, random
 import flicker
 import looks
-from redrawn import art
+from redrawn import Sheet, art, part
 
 ROOT = Path(__file__).resolve().parents[1]; A = ROOT / 'src/main/resources/assets/the_oldest_house'; NS = 'the_oldest_house:'
 PICTURES = ['lamp', 'armchair', 'clock', 'kettle', 'rug', 'standard_lamp']
@@ -258,6 +258,32 @@ def plain(colour, edge=None):
     return im
 
 
+# 0.4.850: the wooden wedge, a pixel to a pixel of the model: the one under the door, then the two on the store's box.
+OAK = {'l': '#a07f56', 'o': '#8a6a45', 'g': '#7c5e3c', 'd': '#6d5234'}
+WEDGE = Sheet('block/fire_door/wedge')
+WEDGE.put('top', art("""
+    llllll
+    oogggo
+    oooooo
+    ggoogg
+    dddddd""", OAK))
+WEDGE.put('side', art("""
+    oooooo
+    dggddd""", OAK))
+WEDGE.put('end', art("""
+    ogggo
+    dgogd""", OAK))
+WEDGE.put('small_top', art("""
+    lod
+    lod
+    lgd
+    lgd
+    lod
+    lod""", OAK))
+WEDGE.put('small_side', art('oogggo', OAK))
+WEDGE.put('small_end', art('ogo', OAK))
+
+
 def extinguisher_sheet():
     """0.4.840: the extinguisher as the item is drawn, unrolled. Five columns and ten rows are its side, lit down the left and dark down the right, with the
     label round it; beside them its top; then the black valve and lever, and in the last column the hose with its horn."""
@@ -304,7 +330,7 @@ def textures():
     out = {'block/fire_door/door.png': plain(DOOR), 'block/fire_door/door_glass.png': leaf('upper'), 'block/fire_door/door_kick.png': leaf('lower'),
            'block/fire_door/meet_lower.png': meet('lower'), 'block/fire_door/meet_upper.png': meet('upper'),
            'block/fire_door/open_lower.png': leaf_open('lower'), 'block/fire_door/open_upper.png': leaf_open('upper'),
-           'block/fire_door/edge.png': door_edge(), 'block/fire_door/wedge.png': plain('#8a6a45', '#6d5234'), 'block/fire_door/red.png': extinguisher_sheet(),
+           'block/fire_door/edge.png': door_edge(), 'block/fire_door/wedge.png': WEDGE.image(), 'block/fire_door/red.png': extinguisher_sheet(),
            'block/fire_door/chair.png': chair_sheet(), 'block/fire_door/steel.png': steel_sheet(),
            'item/fire_extinguisher.png': extinguisher_item(), 'item/stacking_chair.png': chair_item(),'block/lath_ceiling/plaster.png': plaster(), **{f'block/lath_ceiling/cracked{n}.png': plaster(v) for v, n in ((1, ''), (2, '_2'), (3, '_3'))}, 'block/lath_ceiling/lath.png': lath(),'block/soft_carpet/carpet.png': carpet(804), 'block/soft_carpet/carpet_1.png': carpet(805), 'block/soft_carpet/carpet_2.png': carpet(806, trodden=True),
            'block/soft_carpet/roll.png': carpet_roll(), 'block/soft_carpet/dimpled.png': carpet(807, '#43201a'), 'block/soft_carpet/underside.png': underside(),
@@ -395,7 +421,8 @@ def models():
             out[f'models/block/fire_door/open_{side}_{half}.json'] = {'textures': ft, 'elements': [
                 cut([x0, 0, 0], [x1, 16, 9], {**E, inner: ('open_' + half, 0, 0, way), outer: 'door', 'south': ('edge', 0, 0)})]}
     out['models/block/fire_door/open_mid.json'] = {'textures': ft, 'elements': []}
-    out['models/block/fire_door/held_wedge.json'] = {'textures': ft, 'elements': [el([5, 0, 6], [11, 2, 11], {**{s: 'wedge' for s in SIDES}, 'up': 'wedge', 'down': 'wedge'})]}
+    wood = {**ft, 's': ft['wedge']}
+    out['models/block/fire_door/held_wedge.json'] = {'textures': wood, 'elements': [part(WEDGE, [5, 0, 6], [11, 2, 11], 'end', north='side', south='side', up='top', down='top')]}
     out['models/block/fire_door/held_extinguisher.json'] = {'textures': ft, 'elements': extinguisher(5, 0, 5)}
 
     def seated(z, deep, top):
@@ -424,9 +451,9 @@ def models():
     parcel = cut([3, 0, 3], [13, 5, 13], {'north': ('box', 0, 10), 'south': ('box', 0, 10), 'up': ('box', 0, 0), 'down': ('box', 0, 0)})
     for s in ('east', 'west'):
         parcel['faces'][s] = {'texture': '#box', 'uv': [0, 0, 5, 10], 'rotation': 90}
-    out['models/block/fire_door/store_box.json'] = {'textures': ft, 'elements': [
+    out['models/block/fire_door/store_box.json'] = {'textures': wood, 'elements': [
         parcel,
-        el([4, 5, 5], [7, 6, 11], {**{s: 'wedge' for s in SIDES}, 'up': 'wedge'}), el([8, 5, 5], [11, 6, 11], {**{s: 'wedge' for s in SIDES}, 'up': 'wedge'})]}
+        *(part(WEDGE, [x, 5, 5], [x + 3, 6, 11], north='small_end', south='small_end', east='small_side', west='small_side', up='small_top') for x in (4, 8))]}
     out['models/block/fire_door/store_box_empty.json'] = {'textures': ft, 'elements': [parcel]}
     # The bracket: a plate on the wall that shows above the extinguisher's shoulders, and an arm to either side of it.
     bracket = [cut([0, 3, 5], [1, 14, 10], {**{s: ('steel', 8, 0) for s in SIDES}, 'east': ('steel', 2, 0), 'up': ('steel', 8, 0), 'down': ('steel', 8, 0)})]

@@ -1,8 +1,8 @@
 {
   "textures": {
-    "side": "the_oldest_house:block/costume_pail_side",
-    "face": "the_oldest_house:block/costume_pail_face",
-    "candy": "the_oldest_house:block/costume_candy",
+    "costume_pail_side": "the_oldest_house:block/costume_pail_side",
+    "costume_pail_face": "the_oldest_house:block/costume_pail_face",
+    "costume_candy": "the_oldest_house:block/costume_candy",
     "dark": "minecraft:block/black_concrete",
     "particle": "the_oldest_house:block/costume_pail_side"
   },
@@ -20,57 +20,57 @@
       ],
       "faces": {
         "north": {
-          "texture": "#face",
+          "texture": "#costume_pail_face",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            8.0,
+            6.0
           ]
         },
         "south": {
-          "texture": "#side",
+          "texture": "#costume_pail_side",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            8.0,
+            0.0,
+            16.0,
+            6.0
           ]
         },
         "east": {
-          "texture": "#side",
+          "texture": "#costume_pail_side",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            8.0,
+            0.0,
+            16.0,
+            6.0
           ]
         },
         "west": {
-          "texture": "#side",
+          "texture": "#costume_pail_side",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            8.0,
+            0.0,
+            16.0,
+            6.0
           ]
         },
         "up": {
-          "texture": "#candy",
+          "texture": "#costume_candy",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            8.0,
+            8.0,
+            0.0,
+            0.0
           ]
         },
         "down": {
-          "texture": "#side",
+          "texture": "#costume_pail_side",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            8.0,
+            8.0
           ]
         }
       }

@@ -24,7 +24,7 @@ import math
 import random
 from PIL import Image
 
-from redrawn import art as drawn
+from redrawn import Sheet, art as drawn, part
 
 ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/the_oldest_house'
@@ -1107,15 +1107,20 @@ def slipper():
     return im
 
 
-def wristband():
-    """The band from her wrist: a white plastic strap, cut, with its card. The card is stamped 141 under an A."""
-    im = new('#e9e6de', 43914, 3)
-    fill(im, 0, 0, 16, 1, '#bdb8ac'); fill(im, 0, 15, 16, 16, '#bdb8ac')
-    text(im, 7, 1, 'A', '#2c3a62')
-    text(im, 3, 7, '141', '#2c3a62')
-    for x, y in ((1, 13), (2, 14), (14, 3), (13, 12), (14, 13)):
-        dot(im, x, y, '#6e0f12')
-    return im
+# The band from her wrist: a white plastic strap, cut, with its card, which is stamped 141 under an A. 0.4.850: a pixel to a pixel of the
+# model, so the stamp is two short lines of ink; a hole for the stud at one end of the strap.
+BAND_INK = {'w': '#e9e6de', 'g': '#d3cfc4', 'e': '#bdb8ac', 'o': '#8f897c', 'i': '#2c3a62', 'r': '#6e0f12'}
+BAND = Sheet('block/borrasca_shop/wristband')
+BAND.put('strap', drawn("""
+    wowwwwwwww
+    ggggggggrg""", BAND_INK))
+BAND.put('card', drawn("""
+    wwwr
+    wiiw
+    wwww
+    iiiw
+    eeee""", BAND_INK))
+BAND.put('edge', drawn('eeeeeeeeee', BAND_INK))
 
 
 # ---- 0.4.444: papers, each with its own face (the owner: "Give new textures to the different docs.")
@@ -1985,7 +1990,7 @@ def textures():
         'cab_screen_0': cab_screen(0), 'cab_screen_1': cab_screen(1), 'cab_marquee_0': cab_marquee(0), 'cab_marquee_1': cab_marquee(1),
         'cab_red': new('#c8281c', 43609, 3), 'cab_yellow': new('#e8c030', 43610, 3),
         'gore': gore(), 'smear': smear(0), 'smear_soaked': smear(1), 'bone': bone(), 'hair': hair(), 'slipper': slipper(),
-        'wristband': wristband(),
+        'wristband': BAND.image(),
         'doc_dispatch': doc_dispatch(), 'doc_payroll': doc_payroll(), 'doc_signin': doc_signin(), 'doc_intake': doc_intake(), 'doc_tags': doc_tags(),
         'doc_forms': doc_forms(), 'doc_ledger': doc_ledger(), 'doc_letter': doc_letter(), 'doc_receipt': doc_receipt(), 'doc_log': doc_log(),
         'comic': comic_sill(False), 'comic_aged': comic_sill(True),
@@ -2284,8 +2289,8 @@ def feeding_models(m):
                             element([4, 1, 10], [7, 3, 13], {'all': 'g'})], g, 'gore')
     # The band from her wrist, cut, lying open in a thin smear with its card turned up.
     m['wristband_0'] = model([element([2, 0, 3], [14, .3, 13], {'up': 'm', 'down': 'm'}),
-                              element([3, .3, 7], [13, .9, 9], {'all': 'w'}, {k: [0, 6, 16, 9] for k in ('north', 'south', 'east', 'west', 'up', 'down')}),
-                              element([6, .3, 5.5], [10, 1.1, 10.5], {'all': 'w', 'up': 'w'}, {'up': [0, 0, 16, 16]})], g, 'wristband')
+                              part(BAND, [3, .3, 7], [13, .9, 9], 'edge', up='strap', down='strap'),
+                              part(BAND, [6, .3, 5.5], [10, 1.1, 10.5], 'edge', up='card', down='card')], {'m': 'smear', 's': 'wristband'}, 'wristband')
     # The belt where it comes out of the slot: a streak, then all of it running wet. Thin enough to lie on the belt's rubber.
     m['smear_0'] = model([element([0, 0, 0], [16, .15, 16], {'up': 'm', 'down': 'm'})], g, 'smear', True)
     m['smear_1'] = model([element([0, 0, 0], [16, .15, 16], {'up': 'n', 'down': 'n'})], g, 'smear_soaked', True)

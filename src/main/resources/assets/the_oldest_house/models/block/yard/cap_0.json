@@ -3,7 +3,7 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "c": "the_oldest_house:block/yard/grass_flat",
-    "k": "the_oldest_house:block/yard/cap",
+    "s": "the_oldest_house:block/yard/cap",
     "particle": "the_oldest_house:block/yard/cap"
   },
   "elements": [
@@ -53,43 +53,49 @@
       ],
       "faces": {
         "north": {
-          "texture": "#k",
           "uv": [
-            4,
-            0,
-            12,
-            4
-          ]
+            6.0,
+            3.0,
+            12.0,
+            5.4
+          ],
+          "texture": "#s"
         },
         "south": {
-          "texture": "#k",
           "uv": [
-            4,
-            0,
-            12,
-            4
-          ]
+            6.0,
+            0.0,
+            12.0,
+            2.4
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#k",
           "uv": [
-            4,
-            0,
-            12,
-            4
-          ]
+            6.0,
+            3.0,
+            12.0,
+            5.4
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#k",
           "uv": [
-            4,
-            0,
-            12,
-            4
-          ]
+            6.0,
+            3.0,
+            12.0,
+            5.4
+          ],
+          "texture": "#s"
         },
         "up": {
-          "texture": "#k"
+          "uv": [
+            0.0,
+            0.0,
+            6.0,
+            6.0
+          ],
+          "texture": "#s"
         }
       }
     },
@@ -106,58 +112,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#k",
           "uv": [
-            0,
-            11,
-            16,
-            13
-          ]
+            12.0,
+            3.0,
+            16.0,
+            3.6
+          ],
+          "texture": "#s"
         },
         "south": {
-          "texture": "#k",
           "uv": [
-            0,
-            11,
-            16,
-            13
-          ]
+            12.0,
+            3.0,
+            16.0,
+            3.6
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#k",
           "uv": [
-            0,
-            11,
-            16,
-            13
-          ]
+            12.0,
+            3.0,
+            15.0,
+            3.6
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#k",
           "uv": [
-            0,
-            11,
-            16,
-            13
-          ]
+            12.0,
+            3.0,
+            15.0,
+            3.6
+          ],
+          "texture": "#s"
         },
         "up": {
-          "texture": "#k",
           "uv": [
-            0,
-            11,
-            16,
-            13
-          ]
+            12.0,
+            0.0,
+            16.0,
+            3.0
+          ],
+          "texture": "#s"
         },
         "down": {
-          "texture": "#k",
           "uv": [
-            0,
-            11,
-            16,
-            13
-          ]
+            12.0,
+            0.0,
+            16.0,
+            3.0
+          ],
+          "texture": "#s"
         }
       }
     },
@@ -175,13 +181,13 @@
       ],
       "faces": {
         "down": {
-          "texture": "#k",
           "uv": [
-            0,
-            11,
-            16,
-            13
-          ]
+            12.0,
+            0.0,
+            16.0,
+            3.0
+          ],
+          "texture": "#s"
         }
       }
     }

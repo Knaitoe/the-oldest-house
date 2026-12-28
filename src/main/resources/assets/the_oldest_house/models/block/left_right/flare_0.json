@@ -2,7 +2,7 @@
   "ambientocclusion": false,
   "render_type": "minecraft:cutout",
   "textures": {
-    "f": "the_oldest_house:block/left_right/flare",
+    "s": "the_oldest_house:block/left_right/flare",
     "particle": "the_oldest_house:block/left_right/flare"
   },
   "elements": [
@@ -19,46 +19,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#f",
           "uv": [
-            6,
-            1,
-            10,
-            16
-          ]
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#s"
         },
         "south": {
-          "texture": "#f",
           "uv": [
-            6,
-            1,
-            10,
-            16
-          ]
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#f",
           "uv": [
-            6,
-            1,
-            10,
-            16
-          ]
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#f",
           "uv": [
-            6,
-            1,
-            10,
-            16
-          ]
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#s"
         },
         "up": {
-          "texture": "#f"
+          "uv": [
+            4.0,
+            0.0,
+            6.0,
+            2.0
+          ],
+          "texture": "#s"
         },
         "down": {
-          "texture": "#f"
+          "uv": [
+            2.0,
+            0.0,
+            4.0,
+            2.0
+          ],
+          "texture": "#s"
         }
       }
     }

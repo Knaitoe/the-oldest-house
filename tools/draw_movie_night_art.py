@@ -3,10 +3,11 @@
 *Teeth of Summer* is an original film for the House: eight backdrops (160 x 90, the film's own frame), the sprites the
 client composes over them, three silhouettes the projector throws onto the screen, and the leader's countdown digits.
 The client builds each frame from this atlas (MovieFilm), so the layout below is mirrored there; change both together.
-The shark is a private, harmless figure; its skin follows LakeSharkModel's box layout. The speaker, projector and mortar
-textures are the props' own faces; so are the boards (dock, raft, pier), the screen's canvas and frame, the hut's
-siding, the audience's lawn chairs, blanket, cooler and popcorn, the poster, life ring, film cans and buoy. The painted
-canoes recolour the lake house canoe's fresh paint on the same layout.
+The shark is a private, harmless figure; its skin follows LakeSharkModel's box layout. With them are the boards (dock,
+raft, pier), the screen's canvas and frame, the hut's siding, the audience's lawn chairs, blanket and cooler, the heap of
+popcorn and its spilled kernels, the poster, life ring, the sides of the film cans and the buoy. The painted canoes
+recolour the lake house canoe's fresh paint on the same layout. The speaker, projector, mortars, film cans and tubs of
+popcorn are drawn by tools/draw_party_props.py since 0.4.850; only their states are told here.
 
 Usage: python3 tools/draw_movie_night_art.py [--preview DIR]
 """
@@ -658,43 +659,6 @@ def shark_skin():
     return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), 'RGBA')
 
 
-# ------------------------------------------------------------------------------------------------ props
-def prop_textures():
-    out = {}
-    s = canvas(16, 16, (36, 34, 32))
-    for y in range(2, 14):
-        for x in range(2, 14):
-            if (x + y) % 2 == 0:
-                px(s, x, y, (58, 54, 50))
-    ellipse(s, (4, 3, 11, 10), (20, 20, 20))
-    ellipse(s, (6, 5, 9, 8), (70, 66, 60))
-    rect(s, 0, 0, 16, 1, (90, 84, 70))
-    rect(s, 0, 15, 16, 16, (90, 84, 70))
-    noise(s, .05, 41)
-    out['movie_speaker'] = s
-    p = canvas(16, 16, (54, 58, 62))
-    rect(p, 0, 0, 16, 2, (30, 32, 34))
-    ellipse(p, (4, 4, 12, 12), (16, 16, 18))
-    ellipse(p, (6, 6, 10, 10), (220, 230, 240))
-    rect(p, 1, 13, 15, 15, (80, 84, 88))
-    noise(p, .05, 42)
-    out['movie_projector'] = p
-    r = canvas(16, 16, (60, 64, 70))
-    for x in range(0, 16, 3):
-        rect(r, x, 0, x + 1, 16, (44, 48, 52))
-    ellipse(r, (3, 3, 13, 13), (22, 22, 24))
-    noise(r, .05, 43)
-    out['movie_reel'] = r
-    m = canvas(16, 16, (70, 50, 36))
-    rect(m, 0, 0, 16, 16, (86, 62, 42))
-    for y in range(0, 16, 4):
-        rect(m, 0, y, 16, y + 1, (60, 42, 28))
-    rect(m, 2, 6, 14, 8, (176, 36, 30))
-    noise(m, .05, 44)
-    out['movie_mortar'] = m
-    return {k: Image.fromarray(np.clip(v, 0, 255).astype(np.uint8), 'RGBA') for k, v in out.items()}
-
-
 # ------------------------------------------------------------------------------------------------ the lake's boards and the audience's things
 def boards(base, gap, grain, seed, width=4, nails=True, horizontal=False, joints=True, ends=None):
     """Boards four pixels wide with a dark gap, a little grain, nail heads and a butt joint at a different place on each, or only on the boards `ends` names."""
@@ -786,7 +750,7 @@ def audience_textures():
             edge = x % 2 == 1 if vertical else y % 2 == 1
             px(w, x, y, [v - 16 for v in c] if edge else c)
     out['movie_chair'] = w
-    # A plaid blanket: red ground, cream and green bands both ways, a fringe at two edges.
+    # A plaid blanket: red ground, cream and green bands both ways. It is laid several cells wide, so the cell has no edge of its own (until 0.4.850 a fringe ran across the middle).
     b = canvas(16, 16, (166, 44, 40))
     for i in range(16):
         for j in (3, 4, 11, 12):
@@ -799,9 +763,6 @@ def audience_textures():
         for k in (7, 8):
             px(b, j, k, (140, 150, 120))
             px(b, k, j, (140, 150, 120))
-    for i in range(0, 16, 2):
-        px(b, i, 0, (236, 226, 196))
-        px(b, i, 15, (236, 226, 196))
     noise(b, .04, 511)
     out['movie_blanket'] = b
     # The cooler: red sides under a white lid band, a drain plug; and the white lid from above.
@@ -818,13 +779,7 @@ def audience_textures():
     rect(t, 2, 7, 14, 9, (206, 204, 196))
     noise(t, .03, 513)
     out['movie_cooler_top'] = t
-    # The popcorn box: red and white stripes; the heap of popcorn on top; spilled kernels on the sand.
-    pc = canvas(16, 16, (236, 232, 222))
-    for x in range(0, 16, 4):
-        rect(pc, x, 0, x + 2, 16, (196, 40, 36))
-    rect(pc, 0, 0, 16, 1, (250, 246, 236))
-    noise(pc, .03, 514)
-    out['movie_popcorn'] = pc
+    # The heap of popcorn in its tub, and spilled kernels on the sand.
     top = canvas(16, 16, (238, 220, 160))
     rng = np.random.default_rng(515)
     for _ in range(40):
@@ -849,18 +804,12 @@ def audience_textures():
                 if 5.0 <= r <= 5.6 and (x + y) % 3 == 0:
                     px(ring, x, y, (176, 150, 100))
     out['movie_life_ring'] = ring
-    # Film cans: ridged grey tin, and a lid with a paper label.
+    # The sides of the film cans: ridged grey tin.
     cs = canvas(16, 16, (96, 100, 104))
     for y in range(0, 16, 3):
         rect(cs, 0, y, 16, y + 1, (70, 74, 78))
     noise(cs, .04, 517)
     out['movie_can_side'] = cs
-    ct = canvas(16, 16, (110, 114, 118))
-    ellipse(ct, (1, 1, 14, 14), (124, 128, 132))
-    ellipse(ct, (5, 5, 10, 10), (214, 204, 170))
-    rect(ct, 6, 7, 10, 8, (120, 60, 40))
-    noise(ct, .03, 518)
-    out['movie_can_top'] = ct
     # The mooring buoy: red and white bands, rust running down from the seams.
     bu = canvas(16, 16, (196, 48, 40))
     for y0 in (4, 12):
@@ -943,21 +892,7 @@ def element(frm, to, textures, uv=None):
 
 def prop_models():
     """Each prop faces north in its model; the blockstate turns it."""
-    iron, dark, plank = 'minecraft:block/iron_block', 'minecraft:block/black_concrete', 'minecraft:block/spruce_planks'
-    speaker = {'textures': {'cone': 'the_oldest_house:block/movie_speaker', 'iron': iron, 'dark': dark, 'particle': 'the_oldest_house:block/movie_speaker'},
-               'elements': [element((3, 3, 2), (13, 13, 5), {'north': '#cone', 'south': '#dark', 'east': '#dark', 'west': '#dark', 'up': '#dark', 'down': '#dark'}, [0, 0, 16, 16]),
-                            element((5, 5, 5), (11, 11, 11), {'all': '#dark'}),
-                            element((7, 0, 9), (9, 6, 11), {'all': '#iron'})]}
-    projector = {'textures': {'lens': 'the_oldest_house:block/movie_projector', 'reel': 'the_oldest_house:block/movie_reel', 'body': iron, 'dark': dark, 'particle': iron},
-                 'elements': [element((3, 0, 3), (13, 9, 13), {'north': '#lens', 'south': '#body', 'east': '#body', 'west': '#body', 'up': '#body', 'down': '#dark'}, [0, 0, 16, 16]),
-                              element((6, 3, 0), (10, 7, 3), {'all': '#dark'}),
-                              element((7, 9, 2), (9, 15, 8), {'east': '#reel', 'west': '#reel', 'north': '#dark', 'south': '#dark', 'up': '#dark'}, [0, 0, 16, 16]),
-                              element((7, 9, 9), (9, 14, 15), {'east': '#reel', 'west': '#reel', 'north': '#dark', 'south': '#dark', 'up': '#dark'}, [0, 0, 16, 16])]}
-    mortar = {'textures': {'crate': 'the_oldest_house:block/movie_mortar', 'tube': dark, 'particle': 'the_oldest_house:block/movie_mortar'},
-              'elements': [element((2, 0, 2), (14, 6, 14), {'all': '#crate'}, [0, 0, 16, 16]),
-                           element((3, 6, 3), (7, 10, 7), {'all': '#tube'}),
-                           element((9, 6, 4), (13, 10, 8), {'all': '#tube'}),
-                           element((5, 6, 9), (9, 11, 13), {'all': '#tube'})]}
+    iron, dark = 'minecraft:block/iron_block', 'minecraft:block/black_concrete'
     T = 'the_oldest_house:block/'
     spruce, log = 'minecraft:block/spruce_planks', 'minecraft:block/stripped_spruce_log'
     # A folding lawn chair: aluminium tubes, a webbed seat, armrests, and a webbed back leaning back.
@@ -981,37 +916,22 @@ def prop_models():
               'elements': [element((3, 0, 4), (13, 8, 12), {'north': '#side', 'south': '#side', 'east': '#side', 'west': '#side', 'down': '#side'}),
                            element((2.5, 8, 3.5), (13.5, 10, 12.5), {'up': '#lid', 'north': '#lid', 'south': '#lid', 'east': '#lid', 'west': '#lid', 'down': '#lid'}),
                            element((5, 10, 7.5), (11, 11, 8.5), {'all': '#dark'})]}
-    plate = element((0, 0, 0), (16, 1, 16), {'all': '#cloth'})
-    popcorn = {'textures': {'cloth': T + 'movie_blanket', 'box': T + 'movie_popcorn', 'corn': T + 'movie_popcorn_top', 'particle': T + 'movie_popcorn'},
-               'elements': [plate, element((6, 1, 6), (10, 6, 10), {'north': '#box', 'south': '#box', 'east': '#box', 'west': '#box'}),
-                            element((6, 6, 6), (10, 7, 10), {'all': '#corn'})]}
-    tipped = element((5, 1, 6), (11, 5, 10), {'north': '#box', 'south': '#box', 'up': '#box', 'down': '#box', 'west': '#corn', 'east': '#box'})
-    for face in ('north', 'south', 'up', 'down'):
-        tipped['faces'][face]['rotation'] = 90
-    spilled = {'render_type': 'minecraft:cutout',
-               'textures': {'cloth': T + 'movie_blanket', 'box': T + 'movie_popcorn', 'corn': T + 'movie_popcorn_top', 'kernels': T + 'movie_kernels', 'particle': T + 'movie_popcorn'},
-               'elements': [plate, tipped, element((1, 1.1, 1), (15, 1.1, 15), {'up': '#kernels'})]}
+
     def poster(half, top):
         h = 14 if top else 16
-        els = [element((1, 0, 7), (15, h, 9), {'north': '#art', 'south': '#wood', 'east': '#wood', 'west': '#wood', 'down': '#wood', 'up': '#wood'}, [0, 16 - h, 16, 16] if top else [0, 0, 16, 16]),
-               element((2, 0, 9), (3, h, 10), {'all': '#post'}), element((13, 0, 9), (14, h, 10), {'all': '#post'})]
+        face = element((1, 0, 7), (15, h, 9), {'north': '#art', 'south': '#wood', 'east': '#wood', 'west': '#wood', 'down': '#wood', 'up': '#wood'})
+        face['faces']['north']['uv'] = [0, 16 - h, 16, 16]
+        els = [face, element((2, 0, 9), (3, h, 10), {'all': '#post'}), element((13, 0, 9), (14, h, 10), {'all': '#post'})]
         if top:
             els.append(element((.5, 14, 6.5), (15.5, 15, 9.5), {'all': '#wood'}))
         return {'textures': {'art': T + 'movie_poster_' + half, 'wood': spruce, 'post': log, 'particle': spruce}, 'elements': els}
     ring = {'render_type': 'minecraft:cutout', 'textures': {'ring': T + 'movie_life_ring', 'particle': T + 'movie_life_ring'},
             'elements': [element((2, 2, 15), (14, 14, 16), {'north': '#ring', 'south': '#ring'}, [2, 2, 14, 14])]}
-    cans = {'textures': {'side': T + 'movie_can_side', 'top': T + 'movie_can_top', 'particle': T + 'movie_can_side'},
-            'elements': [element((4, 0, 4), (12, 2, 12), {'up': '#top', 'down': '#top', 'north': '#side', 'south': '#side', 'east': '#side', 'west': '#side'}, None),
-                         element((3.5, 2, 4.5), (11.5, 4, 12.5), {'up': '#top', 'down': '#top', 'north': '#side', 'south': '#side', 'east': '#side', 'west': '#side'}),
-                         element((4.5, 4, 3.5), (12.5, 6, 11.5), {'up': '#top', 'down': '#top', 'north': '#side', 'south': '#side', 'east': '#side', 'west': '#side'})]}
-    for e in cans['elements']:
-        e['faces']['up']['uv'] = e['faces']['down']['uv'] = [0, 0, 16, 16]
     buoy = {'textures': {'paint': T + 'movie_buoy', 'lamp': 'minecraft:block/glowstone', 'particle': T + 'movie_buoy'},
             'elements': [element((4, 0, 4), (12, 7, 12), {'all': '#paint'}), element((6, 7, 6), (10, 11, 10), {'all': '#paint'}),
                          element((7, 11, 7), (9, 13, 9), {'all': '#lamp'})]}
-    return {'movie_speaker': speaker, 'movie_projector': projector, 'movie_mortar': mortar, 'movie_lawn_chair': chair, 'movie_blanket': blanket,
-            'movie_cooler': cooler, 'movie_popcorn': popcorn, 'movie_popcorn_spilled': spilled, 'movie_poster': poster('bottom', False),
-            'movie_poster_top': poster('top', True), 'movie_life_ring': ring, 'movie_film_cans': cans, 'movie_buoy': buoy}
+    return {'movie_lawn_chair': chair, 'movie_blanket': blanket, 'movie_cooler': cooler, 'movie_poster': poster('bottom', False),
+            'movie_poster_top': poster('top', True), 'movie_life_ring': ring, 'movie_buoy': buoy}
 
 
 PROP_KINDS = ('speaker', 'projector', 'mortar', 'lawn_chair', 'lawn_chair_tipped', 'blanket', 'cooler', 'popcorn', 'popcorn_spilled',
@@ -1052,8 +972,6 @@ def write():
     movie.mkdir(parents=True, exist_ok=True)
     atlas().save(movie / 'teeth_of_summer.png')
     shark_skin().save(ASSETS / 'textures/entity/lake_shark.png')
-    for name, img in prop_textures().items():
-        img.save(ASSETS / 'textures/block' / f'{name}.png')
     for name, arr in {**material_textures(), **audience_textures()}.items():
         Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), 'RGBA').save(ASSETS / 'textures/block' / f'{name}.png')
     for name, img in canoe_paints().items():

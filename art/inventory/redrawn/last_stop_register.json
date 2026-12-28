@@ -1,0 +1,14 @@
+{
+ "authorization": "Owner, 23 December 2026: \"when you come across textures like this, where the quality is out of whack with the rest of the mod/minecraft, please revise them.\"",
+ "repainted": [
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/last_stop/register.png",
+   "review_04100_sha256": "5b8dc344a210ae39bc7dfc0050920ebfdc6d5dd0d303a487c8a117fdfff910e4",
+   "sha256": "d0cf9b2aac203f203d00c0aea8d905a8ba4dc5524fa0ce48e32f8655da4709a4",
+   "size": [
+    16,
+    16
+   ]
+  }
+ ]
+}

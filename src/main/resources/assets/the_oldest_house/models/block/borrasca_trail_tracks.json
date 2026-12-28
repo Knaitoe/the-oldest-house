@@ -1,7 +1,8 @@
 {
+  "ambientocclusion": true,
   "textures": {
-    "atlas": "the_oldest_house:entity/borrasca_trail_atlas",
-    "particle": "the_oldest_house:entity/borrasca_trail_atlas"
+    "s": "the_oldest_house:block/borrasca_trail/tracks",
+    "particle": "the_oldest_house:block/borrasca_trail/tracks"
   },
   "elements": [
     {
@@ -17,58 +18,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#atlas",
           "uv": [
-            12.03,
-            0.03,
-            15.97,
-            3.97
-          ]
+            0.0,
+            14.0,
+            14.0,
+            14.14
+          ],
+          "texture": "#s"
         },
         "south": {
-          "texture": "#atlas",
           "uv": [
-            12.03,
-            0.03,
-            15.97,
-            3.97
-          ]
+            0.0,
+            14.0,
+            14.0,
+            14.14
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#atlas",
           "uv": [
-            12.03,
-            0.03,
-            15.97,
-            3.97
-          ]
+            0.0,
+            14.0,
+            14.0,
+            14.14
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#atlas",
           "uv": [
-            12.03,
-            0.03,
-            15.97,
-            3.97
-          ]
+            0.0,
+            14.0,
+            14.0,
+            14.14
+          ],
+          "texture": "#s"
         },
         "up": {
-          "texture": "#atlas",
           "uv": [
-            12.03,
-            0.03,
-            15.97,
-            3.97
-          ]
+            14.0,
+            14.0,
+            0.0,
+            0.0
+          ],
+          "texture": "#s"
         },
         "down": {
-          "texture": "#atlas",
           "uv": [
-            12.03,
-            0.03,
-            15.97,
-            3.97
-          ]
+            0.0,
+            0.0,
+            14.0,
+            14.0
+          ],
+          "texture": "#s"
         }
       }
     }

@@ -19,6 +19,7 @@ from PIL import Image
 
 from draw_tank_fittings import shade, fill, dot, frame, line, element
 from draw_sphinx_fittings import noisy
+from redrawn import Sheet, art, part as fitted
 
 ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/the_oldest_house'
@@ -355,14 +356,30 @@ def grass_flat(seed):
     return im
 
 
-def cap():
-    # 0.4.349: a child's ball cap, wet through, the cloth dark with water, a pale button on the crown, the brim's stitching.
-    im = noisy(['#2c3a52', '#26344a', '#32405a'], 3490, [3, 2, 2])
-    for x in range(16): dot(im, x, 12, '#c8c4b4') if x % 2 else None
-    fill(im, 7, 2, 9, 4, '#d8d4c4')
-    for x, y in ((3, 6), (10, 8), (5, 10)):
-        dot(im, x, y, '#1c2638')
-    return im
+# 0.4.349: a child's ball cap, wet through, the cloth dark with water. 0.4.850: a pixel to a pixel of the model: the crown from above, its
+# front with a pale badge, its sides, and the peak, plain and dark, shining with the wet.
+CAP_INK = {'l': '#3c4c68', 'b': '#32405a', 'c': '#2c3a52', 'd': '#26344a', 's': '#1c2638', 'w': '#d8d4c4', 'v': '#a8a698', 'p': '#1a2130', 'q': '#121824', 'o': '#323e58', 'h': '#5c6c88'}
+CAP = Sheet('block/yard/cap')
+CAP.put('crown', art("""
+    dccccd
+    cbbbbc
+    cbllbc
+    cbllbc
+    cbbbbc
+    dccccd""", CAP_INK))
+CAP.put('front', art("""
+    bbwwbb
+    ccvvcc
+    ssssss""", CAP_INK))
+CAP.put('side', art("""
+    bbcbbc
+    cdccdc
+    ssssss""", CAP_INK))
+CAP.put('peak', art("""
+    qqqq
+    ohho
+    pppp""", CAP_INK))
+CAP.put('rim', art('qqqq', CAP_INK))
 
 
 def fringe():
@@ -467,7 +484,7 @@ def textures():
     t['hoop'] = hoop
     t['grille_hazard'] = grille_hazard(); t['tailgate_hazard'] = tailgate_hazard()
     for stage in range(3): t[f'grass_{stage}'] = grass(stage, 3494 + stage)
-    t['grass_flat'] = grass_flat(3497); t['cap'] = cap()
+    t['grass_flat'] = grass_flat(3497); t['cap'] = CAP.image()
     t['fringe'] = fringe()
     t.update({'pickup_paint': pickup_paint(), 'pickup_side': pickup_side(), 'pickup_grille': pickup_grille(), 'pickup_window': pickup_window(), 'pickup_bed': pickup_bed(), 'pickup_gate': pickup_gate()})
     out.update({f'block/yard/{k}.png': v for k, v in t.items()})
@@ -594,9 +611,9 @@ def fitting_models():
     flat_f = json.loads(flicker.dumps(flat)); flat_f['faces'] = {f: {'uv': [0, 0, 16, 16], 'texture': '#f'} for f in ('up', 'down')}
     m['trampled_1'] = {**model([flat_f] + crossed('c', 9, -45), {'c': 'grass_1', 'f': 'grass_flat'}, 'grass_flat'), 'ambientocclusion': False}
     m['trampled_2'] = {**model(crossed('c', 13, -22.5), {'c': 'grass_0'}, 'grass_0'), 'ambientocclusion': False}
-    m['cap_0'] = {**model([flat, element([5, 0.6, 4], [11, 3, 10], {'up': 'k', 'north': 'k', 'south': 'k', 'east': 'k', 'west': 'k'}, uv={f: [4, 0, 12, 4] for f in ('north', 'south', 'east', 'west')}),
-                          element([6, 0.6, 10], [10, 1.2, 13], {'up': 'k', 'down': 'k', 'north': 'k', 'south': 'k', 'east': 'k', 'west': 'k'}, uv={f: [0, 11, 16, 13] for f in ('north', 'south', 'east', 'west', 'up', 'down')})],
-                          {'c': 'grass_flat', 'k': 'cap'}, 'cap'), 'ambientocclusion': False}
+    m['cap_0'] = {**model([flat, fitted(CAP, [5, 0.6, 4], [11, 3, 10], north='side', south='front', east='side', west='side', up='crown'),
+                          fitted(CAP, [6, 0.6, 10], [10, 1.2, 13], 'rim', up='peak', down='peak')],
+                          {'c': 'grass_flat', 's': 'cap'}, 'cap'), 'ambientocclusion': False}
     # 0.4.349: the pickup that pulls over: its nose, two lengths of body under the cab (one with the front wheel), the bed (with the back
     # wheel, then the tailgate).
     m['pickup_nose_0'] = model([element([0, 3, 0], [16, 11, 16], {'north': 'g', 'south': 'p', 'east': 's', 'west': 's', 'up': 'p', 'down': 'p'})], {'g': 'pickup_grille', 's': 'pickup_side', 'p': 'pickup_paint'}, 'pickup_paint')

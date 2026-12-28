@@ -1,7 +1,7 @@
 {
   "textures": {
+    "costume_bulbs_off": "the_oldest_house:block/costume_bulbs_off",
     "wire": "minecraft:block/black_concrete",
-    "bulb": "the_oldest_house:block/costume_bulbs_off",
     "particle": "the_oldest_house:block/costume_bulbs_off"
   },
   "elements": [
@@ -154,57 +154,57 @@
       ],
       "faces": {
         "north": {
-          "texture": "#bulb",
+          "texture": "#costume_bulbs_off",
           "uv": [
-            1,
-            1,
-            7,
-            7
+            2.0,
+            0.0,
+            4.0,
+            2.0
           ]
         },
         "south": {
-          "texture": "#bulb",
+          "texture": "#costume_bulbs_off",
           "uv": [
-            1,
-            1,
-            7,
-            7
+            2.0,
+            0.0,
+            4.0,
+            2.0
           ]
         },
         "east": {
-          "texture": "#bulb",
+          "texture": "#costume_bulbs_off",
           "uv": [
-            1,
-            1,
-            7,
-            7
+            2.0,
+            0.0,
+            4.0,
+            2.0
           ]
         },
         "west": {
-          "texture": "#bulb",
+          "texture": "#costume_bulbs_off",
           "uv": [
-            1,
-            1,
-            7,
-            7
+            2.0,
+            0.0,
+            4.0,
+            2.0
           ]
         },
         "up": {
-          "texture": "#bulb",
+          "texture": "#costume_bulbs_off",
           "uv": [
-            1,
-            1,
-            7,
-            7
+            2.0,
+            0.0,
+            4.0,
+            2.0
           ]
         },
         "down": {
-          "texture": "#bulb",
+          "texture": "#costume_bulbs_off",
           "uv": [
-            1,
-            1,
-            7,
-            7
+            2.0,
+            0.0,
+            4.0,
+            2.0
           ]
         }
       }
@@ -290,57 +290,57 @@
       ],
       "faces": {
         "north": {
-          "texture": "#bulb",
+          "texture": "#costume_bulbs_off",
           "uv": [
-            9,
-            1,
-            15,
-            7
+            4.0,
+            0.0,
+            6.0,
+            2.0
           ]
         },
         "south": {
-          "texture": "#bulb",
+          "texture": "#costume_bulbs_off",
           "uv": [
-            9,
-            1,
-            15,
-            7
+            4.0,
+            0.0,
+            6.0,
+            2.0
           ]
         },
         "east": {
-          "texture": "#bulb",
+          "texture": "#costume_bulbs_off",
           "uv": [
-            9,
-            1,
-            15,
-            7
+            4.0,
+            0.0,
+            6.0,
+            2.0
           ]
         },
         "west": {
-          "texture": "#bulb",
+          "texture": "#costume_bulbs_off",
           "uv": [
-            9,
-            1,
-            15,
-            7
+            4.0,
+            0.0,
+            6.0,
+            2.0
           ]
         },
         "up": {
-          "texture": "#bulb",
+          "texture": "#costume_bulbs_off",
           "uv": [
-            9,
-            1,
-            15,
-            7
+            4.0,
+            0.0,
+            6.0,
+            2.0
           ]
         },
         "down": {
-          "texture": "#bulb",
+          "texture": "#costume_bulbs_off",
           "uv": [
-            9,
-            1,
-            15,
-            7
+            4.0,
+            0.0,
+            6.0,
+            2.0
           ]
         }
       }
@@ -426,57 +426,57 @@
       ],
       "faces": {
         "north": {
-          "texture": "#bulb",
+          "texture": "#costume_bulbs_off",
           "uv": [
-            1,
-            9,
-            7,
-            15
+            0.0,
+            0.0,
+            2.0,
+            2.0
           ]
         },
         "south": {
-          "texture": "#bulb",
+          "texture": "#costume_bulbs_off",
           "uv": [
-            1,
-            9,
-            7,
-            15
+            0.0,
+            0.0,
+            2.0,
+            2.0
           ]
         },
         "east": {
-          "texture": "#bulb",
+          "texture": "#costume_bulbs_off",
           "uv": [
-            1,
-            9,
-            7,
-            15
+            0.0,
+            0.0,
+            2.0,
+            2.0
           ]
         },
         "west": {
-          "texture": "#bulb",
+          "texture": "#costume_bulbs_off",
           "uv": [
-            1,
-            9,
-            7,
-            15
+            0.0,
+            0.0,
+            2.0,
+            2.0
           ]
         },
         "up": {
-          "texture": "#bulb",
+          "texture": "#costume_bulbs_off",
           "uv": [
-            1,
-            9,
-            7,
-            15
+            0.0,
+            0.0,
+            2.0,
+            2.0
           ]
         },
         "down": {
-          "texture": "#bulb",
+          "texture": "#costume_bulbs_off",
           "uv": [
-            1,
-            9,
-            7,
-            15
+            0.0,
+            0.0,
+            2.0,
+            2.0
           ]
         }
       }

@@ -65,6 +65,7 @@ jobs:
         run: |
           python3 tools/verify_writing_fonts.py
           python3 tools/verify_textures.py
+          python3 tools/verify_prop_scale.py
           python3 tools/verify_comfort.py
           python3 tools/verify_names.py
           python3 tools/verify_house_voice.py

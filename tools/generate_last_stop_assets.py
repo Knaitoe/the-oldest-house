@@ -8,6 +8,7 @@ subtitles.
 
 The bar's five designed skins (0.4.79) each have their own literary_bar_<name>.png file.
 The placeholder helper only supplies a missing file; it never overwrites the shipped character art.
+The cash register is drawn by tools/draw_last_stop_register.py since 0.4.850; only its states are told here.
 
 Run from anywhere:
     python3 tools/generate_last_stop_assets.py
@@ -682,22 +683,6 @@ def swatches():
     return img
 
 
-def register_face():
-    """The register's keys and its little window."""
-    img = canvas()
-    for y in range(16):
-        for x in range(16):
-            px(img, x, y, (64, 66, 70))
-    for y in range(8, 15, 2):
-        for x in range(2, 14, 3):
-            px(img, x, y, (226, 222, 210))
-            px(img, x + 1, y, (190, 186, 176))
-    for y in range(2, 6):
-        for x in range(3, 13):
-            px(img, x, y, (30, 40, 34) if y in (2, 5) else (120, 200, 120) if x in (5, 6, 8, 9, 10) and y == 3 else (30, 40, 34))
-    return img
-
-
 TEXTURES = {
     'asphalt': asphalt, 'asphalt_edge': lambda: road_line('edge'), 'asphalt_centre': lambda: road_line('centre'),
     'gravel_0': lambda: gravel(0), 'gravel_1': lambda: gravel(1), 'gravel_2': lambda: gravel(2), 'gravel_3': lambda: gravel(3),
@@ -709,7 +694,7 @@ TEXTURES = {
     'pu_liner': bed_liner, 'pu_tyre': tyre, 'pu_tread': tread, 'pu_glass': glass,
     'pu_front_l': lambda: front('l'), 'pu_front_m': lambda: front('m'), 'pu_front_r': lambda: front('r'),
     'pu_tail_l': lambda: tail('l'), 'pu_tail_m': lambda: tail('m'), 'pu_tail_r': lambda: tail('r'),
-    'swatches': swatches, 'register': register_face,
+    'swatches': swatches,
 }
 
 
@@ -806,7 +791,7 @@ def models():
         side, other = [u, 9 - tall, u + wide, 9], [u + 3 - deep, 9 - tall, u + 3, 9]
         lo, front = x - wide / 2, z - deep / 2
         out = [box((lo, y, front), (lo + wide, y + tall, front + deep), 'g', overrides={'north': ('g', side), 'south': ('g', side), 'west': ('g', other), 'east': ('g', other),
-                                                                                       'up': ('g', [u, 9, u + 3, 10]), 'down': ('g', [u, 8, u + 1, 9])})]
+                                                                                       'up': ('g', [u, 9, u + wide, 10]), 'down': ('g', [u, 8, u + 1, 9])})]
         if wide > 2:
             out.append(box((x - 1, y + tall, z - 1), (x + 1, y + tall + 1, z + 1), 'g', [u, 9, u + 2, 10], faces_=('north', 'south', 'east', 'west', 'up')))
             tall += 1
@@ -856,9 +841,6 @@ def models():
     model('taps', [color((4, 0, 6), (12, 1, 10), 'chrome'), color((6, 1, 7), (10, 9, 9), 'chrome'), color((5, 9, 7), (11, 10, 9), 'chrome'),
                    color((5.5, 10, 7.5), (6.5, 14, 8.5), 'black'), color((7.5, 10, 7.5), (8.5, 14, 8.5), 'red'), color((9.5, 10, 7.5), (10.5, 14, 8.5), 'amber'),
                    color((6.5, 6, 6), (7.5, 8, 7), 'chrome'), color((8.5, 6, 6), (9.5, 8, 7), 'chrome')], {}, 'swatches')
-    model('register', [box((3, 0, 4), (13, 4, 13), 'r', overrides={'north': ('r', None)}), box((4, 4, 8), (12, 7, 13), 'r', uv=[0, 0, 16, 6]),
-                       color((5, 7, 10), (11, 10, 12), 'grey'), color((6, 7.2, 9.9), (10, 9.5, 10), 'green'), color((7, 4, 3), (9, 6, 4), 'white')],
-          {'r': 'register'}, 'register')
     model('glasses', [color((2, 0, 2), (14, 1, 14), 'black'), *[color((x, 1, z), (x + 2, 4, z + 2), 'clear') for x in (3, 7, 11) for z in (3, 7, 11)]], {}, 'swatches')
     model('stool', [color((5, 0, 5), (11, 1, 11), 'chrome'), color((7, 1, 7), (9, 8, 9), 'chrome'), color((4.5, 4, 4.5), (11.5, 4.5, 11.5), 'chrome'),
                     box((4, 8, 4), (12, 10, 12), 'v'), color((3.8, 8.5, 3.8), (12.2, 9, 12.2), 'chrome')], {'v': 'vinyl'}, 'vinyl')

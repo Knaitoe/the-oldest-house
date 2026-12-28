@@ -624,12 +624,24 @@ def whole(b):
     return parts
 
 
+# Where each side of a bike comes to lie when it is dropped on its side, and how far round its picture is turned there.
+FALLEN = {'south': ('up', 0), 'north': ('down', 180), 'up': ('north', 180), 'down': ('south', 0), 'east': ('east', 90), 'west': ('west', 270)}
+
+
+def fallen(faces):
+    """0.4.850: a plate that shows a picture (the basket, the papers in it, a number, a card) keeps it on the same side of itself, turned with the bike.
+    The basket had lost its floor and two of its walls. A bar is one color all round."""
+    if len(faces) == len(FACES):
+        return faces
+    return {FALLEN[k][0]: {**face, **({'rotation': FALLEN[k][1]} if FALLEN[k][1] else {})} for k, face in faces.items()}
+
+
 def lying(parts):
     """The same bike dropped on its side: its plane laid flat a little off the ground, the near grip and pedal down."""
     out = []
     for e in parts:
         (x0, y0, z0), (x1, y1, z1) = e['from'], e['to']
-        f = {'from': [x0, round(z0 - 5.5, 3), round(16 - y1, 3)], 'to': [x1, round(z1 - 5.5, 3), round(16 - y0, 3)], 'faces': e['faces']}
+        f = {'from': [x0, round(z0 - 5.5, 3), round(16 - y1, 3)], 'to': [x1, round(z1 - 5.5, 3), round(16 - y0, 3)], 'faces': fallen(e['faces'])}
         if 'rotation' in e:
             r = e['rotation']; ox, oy, oz = r['origin']
             f['rotation'] = {'angle': r['angle'], 'axis': {'x': 'x', 'y': 'z', 'z': 'y'}[r['axis']], 'origin': [ox, round(oz - 5.5, 3), round(16 - oy, 3)]}

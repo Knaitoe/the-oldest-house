@@ -1,7 +1,7 @@
 {
   "textures": {
-    "crate": "the_oldest_house:block/movie_mortar",
-    "tube": "minecraft:block/black_concrete",
+    "movie_mortar": "the_oldest_house:block/movie_mortar",
+    "movie_mortar_top": "the_oldest_house:block/movie_mortar_top",
     "particle": "the_oldest_house:block/movie_mortar"
   },
   "elements": [
@@ -18,57 +18,57 @@
       ],
       "faces": {
         "north": {
-          "texture": "#crate",
+          "texture": "#movie_mortar",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            12.0,
+            6.0
           ]
         },
         "south": {
-          "texture": "#crate",
+          "texture": "#movie_mortar",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            12.0,
+            6.0
           ]
         },
         "east": {
-          "texture": "#crate",
+          "texture": "#movie_mortar",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            12.0,
+            6.0
           ]
         },
         "west": {
-          "texture": "#crate",
+          "texture": "#movie_mortar",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            12.0,
+            6.0
           ]
         },
         "up": {
-          "texture": "#crate",
+          "texture": "#movie_mortar_top",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            12.0,
+            12.0
           ]
         },
         "down": {
-          "texture": "#crate",
+          "texture": "#movie_mortar_top",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            12.0,
+            12.0
           ]
         }
       }
@@ -86,57 +86,57 @@
       ],
       "faces": {
         "north": {
-          "texture": "#tube",
+          "texture": "#movie_mortar",
           "uv": [
-            9,
-            6,
-            13,
-            10
+            12.0,
+            0.0,
+            16.0,
+            4.0
           ]
         },
         "south": {
-          "texture": "#tube",
+          "texture": "#movie_mortar",
           "uv": [
-            3,
-            6,
-            7,
-            10
+            12.0,
+            0.0,
+            16.0,
+            4.0
           ]
         },
         "east": {
-          "texture": "#tube",
+          "texture": "#movie_mortar",
           "uv": [
-            9,
-            6,
-            13,
-            10
+            12.0,
+            0.0,
+            16.0,
+            4.0
           ]
         },
         "west": {
-          "texture": "#tube",
+          "texture": "#movie_mortar",
           "uv": [
-            3,
-            6,
-            7,
-            10
+            12.0,
+            0.0,
+            16.0,
+            4.0
           ]
         },
         "up": {
-          "texture": "#tube",
+          "texture": "#movie_mortar",
           "uv": [
-            3,
-            3,
-            7,
-            7
+            12.0,
+            5.0,
+            16.0,
+            9.0
           ]
         },
         "down": {
-          "texture": "#tube",
+          "texture": "#movie_mortar",
           "uv": [
-            3,
-            3,
-            7,
-            7
+            12.0,
+            5.0,
+            16.0,
+            9.0
           ]
         }
       }
@@ -154,57 +154,57 @@
       ],
       "faces": {
         "north": {
-          "texture": "#tube",
+          "texture": "#movie_mortar",
           "uv": [
-            3,
-            6,
-            7,
-            10
+            12.0,
+            0.0,
+            16.0,
+            4.0
           ]
         },
         "south": {
-          "texture": "#tube",
+          "texture": "#movie_mortar",
           "uv": [
-            9,
-            6,
-            13,
-            10
+            12.0,
+            0.0,
+            16.0,
+            4.0
           ]
         },
         "east": {
-          "texture": "#tube",
+          "texture": "#movie_mortar",
           "uv": [
-            8,
-            6,
-            12,
-            10
+            12.0,
+            0.0,
+            16.0,
+            4.0
           ]
         },
         "west": {
-          "texture": "#tube",
+          "texture": "#movie_mortar",
           "uv": [
-            4,
-            6,
-            8,
-            10
+            12.0,
+            0.0,
+            16.0,
+            4.0
           ]
         },
         "up": {
-          "texture": "#tube",
+          "texture": "#movie_mortar",
           "uv": [
-            9,
-            4,
-            13,
-            8
+            12.0,
+            5.0,
+            16.0,
+            9.0
           ]
         },
         "down": {
-          "texture": "#tube",
+          "texture": "#movie_mortar",
           "uv": [
-            9,
-            4,
-            13,
-            8
+            12.0,
+            5.0,
+            16.0,
+            9.0
           ]
         }
       }
@@ -222,57 +222,57 @@
       ],
       "faces": {
         "north": {
-          "texture": "#tube",
+          "texture": "#movie_mortar",
           "uv": [
-            7,
-            5,
-            11,
-            10
+            12.0,
+            0.0,
+            16.0,
+            5.0
           ]
         },
         "south": {
-          "texture": "#tube",
+          "texture": "#movie_mortar",
           "uv": [
-            5,
-            5,
-            9,
-            10
+            12.0,
+            0.0,
+            16.0,
+            5.0
           ]
         },
         "east": {
-          "texture": "#tube",
+          "texture": "#movie_mortar",
           "uv": [
-            3,
-            5,
-            7,
-            10
+            12.0,
+            0.0,
+            16.0,
+            5.0
           ]
         },
         "west": {
-          "texture": "#tube",
+          "texture": "#movie_mortar",
           "uv": [
-            9,
-            5,
-            13,
-            10
+            12.0,
+            0.0,
+            16.0,
+            5.0
           ]
         },
         "up": {
-          "texture": "#tube",
+          "texture": "#movie_mortar",
           "uv": [
-            5,
-            9,
-            9,
-            13
+            12.0,
+            5.0,
+            16.0,
+            9.0
           ]
         },
         "down": {
-          "texture": "#tube",
+          "texture": "#movie_mortar",
           "uv": [
-            5,
-            9,
-            9,
-            13
+            12.0,
+            5.0,
+            16.0,
+            9.0
           ]
         }
       }

@@ -799,8 +799,10 @@ def model_for(name, entries, sheet_size):
             if isinstance(spec, tuple):
                 uv = face_uv(f, lo, hi, box.lo, box.hi, spec, sheet_size)
             elif spec.startswith('parts_'):
+                # A pixel to a unit, from the corner where its light is, the whole piece's: a piece cut in two between cells runs on.
                 ox, oy = {'parts_chrome': (0, 0), 'parts_red': (8, 0), 'parts_white': (0, 8), 'parts_amber': (8, 8)}[spec]
-                uv = [ox + 2, oy + 2, ox + 6, oy + 6]
+                edge = 2 if spec == 'parts_amber' else 1  # an amber lamp is too small for the lit edge of its patch
+                uv = face_uv(f, lo, hi, box.lo, box.hi, ('sheet', ox + edge, oy + edge), 16)
             else:
                 uv = face_uv(f, local_lo, local_hi, None, None, (spec,), 16)
             faces[f] = {'texture': '#' + key, 'uv': uv}

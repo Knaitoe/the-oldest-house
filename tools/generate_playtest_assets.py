@@ -103,7 +103,10 @@ def boarded_window():
     save_image('textures/block/sealed_window.png',image)
     elements=[]
     def box(a,b,texture):
-        elements.append({'from':a,'to':b,'faces':{face:{'texture':texture,'uv':[0,0,16,16]} for face in ['north','south','east','west','up','down']}})
+        # 0.4.850: a board shows as much of the planks as it is wide and high, one of theirs without the joint, and not all sixteen rows on two.
+        wide,high,deep=(b[i]-a[i] for i in range(3))
+        sides={'north':(wide,high),'south':(wide,high),'east':(deep,high),'west':(deep,high),'up':(wide,deep),'down':(wide,deep)}
+        elements.append({'from':a,'to':b,'faces':{face:{'texture':texture,'uv':[0,0,*size]} for face,size in sides.items()}})
     box([0,0,0],[16,16,16],'#glass')
     for side in ['north','south','west','east']:
         for y in [4,11]:

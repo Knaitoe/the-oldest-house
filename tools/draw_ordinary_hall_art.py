@@ -954,12 +954,12 @@ def basket_model():
 
 def stool_model():
     """A plain wooden stool, its seat a hand across and its four legs splayed a little, the wood of the pegs."""
-    wood = {f: {'texture': '#wood', 'uv': [0, 4, 16, 16]} for f in FACES}
-    leg = {f: {'texture': '#wood', 'uv': [4, 4, 6, 14]} for f in FACES}
-    els = [{'from': [3, 9, 3], 'to': [13, 11, 13], 'faces': wood}]
+    leg = {f: {'texture': '#wood', 'uv': [4, 10, 6, 12] if f in ('up', 'down') else [4, 4, 6, 13]} for f in FACES}
+    # The seat is of two boards, their joint across it.
+    els = [{'from': [3, 9, 3], 'to': [13, 11, 13], 'faces': {f: {'texture': '#wood', 'uv': [0, 3, 10, 13] if f in ('up', 'down') else [0, 10, 10, 12]} for f in FACES}}]
     for x, z in ((3.5, 3.5), (10.5, 3.5), (3.5, 10.5), (10.5, 10.5)):
         els.append({'from': [x, 0, z], 'to': [x + 2, 9, z + 2], 'faces': leg})
-    els.append({'from': [4.5, 4, 7.5], 'to': [11.5, 5, 8.5], 'faces': leg})
+    els.append({'from': [4.5, 4, 7.5], 'to': [11.5, 5, 8.5], 'faces': {f: {'texture': '#wood', 'uv': [4, 10, 5 if f in ('east', 'west') else 11, 11]} for f in FACES}})
     return {'textures': {'wood': P + 'line', 'particle': P + 'line'}, 'elements': els}
 
 
@@ -1080,7 +1080,10 @@ def table_model():
     wood = P + 'stacks_floor'
     els = [box_el([0.5, 11, 0.5], [15.5, 13, 15.5], '#w')]
     for x, z in ((1, 1), (13, 1), (1, 13), (13, 13)):
-        els.append(box_el([x, 0, z], [x + 2, 11, z + 2], '#w', [0, 0, 2, 11]))
+        leg = box_el([x, 0, z], [x + 2, 11, z + 2], '#w', [0, 0, 2, 11])
+        for f in ('up', 'down'):
+            leg['faces'][f]['uv'] = [1, 0, 3, 2]
+        els.append(leg)
     els.append(box_el([5, 13, 6], [11, 13.5, 10], '#b', [2, 2, 8, 6]))
     return {'textures': {'w': wood, 'b': P + 'basket_top', 'particle': wood}, 'elements': els}
 

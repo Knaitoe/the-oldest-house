@@ -1,8 +1,8 @@
 {
   "render_type": "minecraft:cutout",
   "textures": {
+    "movie_popcorn": "the_oldest_house:block/movie_popcorn",
     "cloth": "the_oldest_house:block/movie_blanket",
-    "box": "the_oldest_house:block/movie_popcorn",
     "corn": "the_oldest_house:block/movie_popcorn_top",
     "kernels": "the_oldest_house:block/movie_kernels",
     "particle": "the_oldest_house:block/movie_popcorn"
@@ -89,62 +89,62 @@
       ],
       "faces": {
         "north": {
-          "texture": "#box",
+          "texture": "#movie_popcorn",
           "uv": [
-            5,
-            11,
-            11,
-            15
+            0.0,
+            0.0,
+            4.0,
+            6.0
           ],
           "rotation": 90
         },
         "south": {
-          "texture": "#box",
+          "texture": "#movie_popcorn",
           "uv": [
-            5,
-            11,
-            11,
-            15
+            0.0,
+            0.0,
+            4.0,
+            6.0
           ],
-          "rotation": 90
+          "rotation": 270
         },
         "east": {
-          "texture": "#box",
+          "texture": "#movie_popcorn",
           "uv": [
-            6,
-            11,
-            10,
-            15
+            4.0,
+            0.0,
+            8.0,
+            4.0
           ]
         },
         "west": {
           "texture": "#corn",
           "uv": [
-            6,
-            11,
-            10,
-            15
+            0,
+            9,
+            4,
+            13
           ]
         },
         "up": {
-          "texture": "#box",
+          "texture": "#movie_popcorn",
           "uv": [
-            5,
-            6,
-            11,
-            10
+            0.0,
+            0.0,
+            4.0,
+            6.0
           ],
-          "rotation": 90
+          "rotation": 270
         },
         "down": {
-          "texture": "#box",
+          "texture": "#movie_popcorn",
           "uv": [
-            5,
-            6,
-            11,
-            10
+            0.0,
+            0.0,
+            4.0,
+            6.0
           ],
-          "rotation": 90
+          "rotation": 270
         }
       }
     },

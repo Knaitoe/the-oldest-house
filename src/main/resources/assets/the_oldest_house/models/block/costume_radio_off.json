@@ -1,7 +1,7 @@
 {
   "textures": {
-    "front": "the_oldest_house:block/costume_radio_front_off",
-    "side": "the_oldest_house:block/costume_radio_side",
+    "costume_radio_front_off": "the_oldest_house:block/costume_radio_front_off",
+    "costume_radio_side": "the_oldest_house:block/costume_radio_side",
     "dark": "minecraft:block/black_concrete",
     "iron": "minecraft:block/iron_block",
     "particle": "the_oldest_house:block/costume_radio_side"
@@ -20,57 +20,57 @@
       ],
       "faces": {
         "north": {
-          "texture": "#front",
+          "texture": "#costume_radio_front_off",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            10.0,
+            8.0
           ]
         },
         "south": {
-          "texture": "#side",
+          "texture": "#costume_radio_side",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            10.0,
+            8.0
           ]
         },
         "east": {
-          "texture": "#side",
+          "texture": "#costume_radio_side",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            10.0,
+            0.0,
+            16.0,
+            8.0
           ]
         },
         "west": {
-          "texture": "#side",
+          "texture": "#costume_radio_side",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            10.0,
+            0.0,
+            16.0,
+            8.0
           ]
         },
         "up": {
-          "texture": "#side",
+          "texture": "#costume_radio_side",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            8.0,
+            10.0,
+            14.0
           ]
         },
         "down": {
-          "texture": "#side",
+          "texture": "#costume_radio_side",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            8.0,
+            10.0,
+            14.0
           ]
         }
       }

@@ -21,6 +21,8 @@ import looks
 import random
 from PIL import Image
 
+from redrawn import Sheet, art, part
+
 ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/the_oldest_house'
 NS = 'the_oldest_house:'
@@ -341,8 +343,22 @@ def marjorie(part):
     return im
 
 
-def flare():
-    im = new(); fill(im, 6, 4, 10, 16, CRIMSON, 241, 10); fill(im, 6, 1, 10, 4, '#ffe0a0'); im.load()[8, 0] = (255, 255, 220, 255); return im
+# 0.4.850: the road flare standing, a pixel to a pixel of the model: the pale cap, the red tube lit down its left, and the cap from above.
+FLARE_INK = {'w': '#ffffdc', 'y': '#ffe0a0', 'k': '#e0b878', 'l': '#ff3c1c', 'r': '#ee2000', 'd': '#c81a00', 'e': '#a41400'}
+FLARE = Sheet('block/left_right/flare')
+FLARE.put('side', art("""
+    yk
+    lr
+    lr
+    lr
+    lr
+    de""", FLARE_INK))
+FLARE.put('top', art("""
+    wy
+    yk""", FLARE_INK))
+FLARE.put('foot', art("""
+    de
+    ee""", FLARE_INK))
 
 
 def pole():
@@ -456,7 +472,7 @@ def fitting_models():
     m['arm_0'] = model([element([7, 0, 7], [9, 16, 9], {'all': 'a'})], {'a': 'arm'}, 'arm')
     m['sign_bent_0'] = model([element([7, 0, 7], [9, 12, 9], {'all': 'p'}), element([2, 8, 7.5], [14, 16, 8.5], {'north': 's', 'south': 's'}, {'angle': 22.5, 'axis': 'z', 'origin': [8, 8, 8]})],
                              {'p': 'steel', 's': 'sign_bent'}, 'sign_bent')
-    m['flare_0'] = model([element([7, 0, 7], [9, 6, 9], {'all': 'f'}, None, {f: [6, 1, 10, 16] for f in ('north', 'south', 'east', 'west')})], {'f': 'flare'}, 'flare')
+    m['flare_0'] = model([part(FLARE, [7, 0, 7], [9, 6, 9], 'side', up='top', down='foot')], {'s': 'flare'}, 'flare')
     m['pole_0'] = model([element([0, 0, 6], [16, 4, 10], {'all': 'p'})], {'p': 'pole'}, 'pole')
     m['reeds_0'] = model([element([0.8, 0, 8], [15.2, 16, 8], {'north': 'r', 'south': 'r'}, {'angle': 45, 'axis': 'y', 'origin': [8, 8, 8]}),
                           element([8, 0, 0.8], [8, 16, 15.2], {'east': 'r', 'west': 'r'}, {'angle': 45, 'axis': 'y', 'origin': [8, 8, 8]})], {'r': 'reeds'}, 'reeds')
@@ -471,7 +487,7 @@ def textures():
          'payphone': payphone(), 'water': water(), 'key_hook': key_hook(True), 'key_hook_empty': key_hook(False), 'gate': gate(),
          'dormer_frame': new(base='#ece8e0', seed=195, spread=2), 'sign_bent': sign_bent(), 'wagon': wagon(False), 'wagon_on': wagon(True),
          'wagon_roof': new(base='#2f5a2f', seed=213, spread=4), 'tailgate': tailgate(), 'marjorie_low': marjorie('low'), 'marjorie_coat': marjorie('coat'),
-         'marjorie_hair': marjorie('hair'), 'marjorie_face': marjorie('face'), 'flare': flare(), 'pole': pole(), 'reeds': reeds(), 'barricade': barricade(), 'steel': steel()}
+         'marjorie_hair': marjorie('hair'), 'marjorie_face': marjorie('face'), 'flare': FLARE.image(), 'pole': pole(), 'reeds': reeds(), 'barricade': barricade(), 'steel': steel()}
     for k in range(4):
         t[f'sign_l_{k}'] = sign(False, k); t[f'sign_r_{k}'] = sign(True, k); t[f'sedan_{k}'] = sedan(k, 'side'); t[f'sedan_top_{k}'] = sedan(k, 'top')
     for k in range(3):

@@ -34,6 +34,7 @@ from PIL import Image
 import draw_cold_room_art as cold
 import looks
 import tile_marks
+from redrawn import art
 
 ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/the_oldest_house'
@@ -951,16 +952,20 @@ def stoneware():
 
 
 def sea_lavender():
-    # Dried sea lavender in the jug: wiry stems and the papery heads, cut out.
-    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); rnd = random.Random(81905)
-    for x0 in (3, 6, 8, 10, 13):
-        x = x0
-        for y in range(15, 4, -1):
-            dot(im, x, y, '#6a6a4e')
-            if rnd.random() < .3:
-                x = max(1, min(14, x + rnd.choice((-1, 1))))
-        for _ in range(9):
-            dot(im, x + rnd.randint(-2, 2), rnd.randint(1, 6), rnd.choice(('#8a7a9a', '#a090b0', '#d8d0d8')))
+    # Dried sea lavender in the jug: wiry stems and the papery heads, cut out. 0.4.850: ten pixels a side, as its planes are; the two lowest rows
+    # stand in the jug, so nothing in them reaches past its walls.
+    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    im.paste(art("""
+        ....a..w..
+        .w.ab..ba.
+        .ba.a.wa.b
+        ab..wba.ba
+        .a.ws.b.as
+        ..s.s.s.s.
+        ..ss.s.s..
+        ...s.ss...
+        ...s.ss...
+        ...s.ss...""", {'a': '#8a7a9a', 'b': '#a090b0', 'w': '#d8d0d8', 's': '#6a6a4e'}), (0, 0))
     return im
 
 
@@ -1393,7 +1398,7 @@ def lavender_model():
          element([4, 0, 7.5], [12, 1, 8.5], {'all': 'w'}), element([7.5, 0, 4], [8.5, 1, 12], {'all': 'w'}),
          element([6, 11, 6], [10, 15, 10], {'all': 'j'})]
     for a in (45, -45):
-        e.append(element([3, 13, 8], [13, 23, 8], {'north': 'l', 'south': 'l'}, uv={'north': [0, 0, 16, 16], 'south': [0, 0, 16, 16]},
+        e.append(element([3, 13, 8], [13, 23, 8], {'north': 'l', 'south': 'l'}, uv={'north': [0, 0, 10, 10], 'south': [0, 0, 10, 10]},
                          rotation={'origin': [8, 13, 8], 'axis': 'y', 'angle': a}))
     return model(e, t, 'stoneware')
 

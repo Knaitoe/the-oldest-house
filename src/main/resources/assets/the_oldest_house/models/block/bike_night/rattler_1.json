@@ -1769,16 +1769,17 @@
         10.8
       ],
       "faces": {
-        "north": {
+        "down": {
           "texture": "#d",
           "uv": [
             0,
             0,
             2.0,
             2.6
-          ]
+          ],
+          "rotation": 180
         },
-        "south": {
+        "up": {
           "texture": "#d",
           "uv": [
             0,

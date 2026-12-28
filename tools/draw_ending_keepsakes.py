@@ -97,17 +97,26 @@ ART = {
 
 ITEMS = ['breaker_plug', 'red_spool', 'pocket_silver']
 
+
+
+def cut(u, v, lo, hi, names):
+    """The faces of a box from one place of the picture (u, v), each as large there as it is: a pixel to a unit."""
+    x, y, z = (hi[i] - lo[i] for i in range(3))
+    size = {'north': (x, y), 'south': (x, y), 'east': (z, y), 'west': (z, y), 'up': (x, z), 'down': (x, z)}
+    return {'from': lo, 'to': hi, 'faces': {f: {'uv': [u, v, u + size[f][0], v + size[f][1]], 'texture': '#all'} for f in names}}
+
+
 BLOCK_MODEL = {
     'parent': 'minecraft:block/block',
     'textures': {'particle': 'the_oldest_house:block/breaker_plug', 'all': 'the_oldest_house:block/breaker_plug'},
     'elements': [
         # The ceramic plate against the wall (the wall is to the south of a north-facing fuse).
-        {'from': [5, 4, 15], 'to': [11, 12, 16], 'faces': {f: {'uv': [0, 0, 6, 8], 'texture': '#all'} for f in ('north', 'south', 'east', 'west', 'up', 'down')}},
+        cut(0, 0, [5, 4, 15], [11, 12, 16], ('north', 'south', 'east', 'west', 'up', 'down')),
         # The plug body standing off it.
-        {'from': [6, 5, 13], 'to': [10, 11, 15], 'faces': {f: {'uv': [1, 1, 5, 7], 'texture': '#all'} for f in ('north', 'east', 'west', 'up', 'down')}},
+        cut(1, 1, [6, 5, 13], [10, 11, 15], ('north', 'east', 'west', 'up', 'down')),
         # The green contact at the top and the scorched cap.
-        {'from': [7, 11, 13.5], 'to': [9, 12, 14.5], 'faces': {f: {'uv': [0, 8, 2, 9], 'texture': '#all'} for f in ('north', 'east', 'west', 'up', 'south')}},
-        {'from': [6.5, 6, 12], 'to': [9.5, 10, 13], 'faces': {f: {'uv': [0, 12, 3, 16], 'texture': '#all'} for f in ('north', 'east', 'west', 'up', 'down')}},
+        cut(0, 8, [7, 11, 13.5], [9, 12, 14.5], ('north', 'east', 'west', 'up', 'south')),
+        cut(0, 12, [6.5, 6, 12], [9.5, 10, 13], ('north', 'east', 'west', 'up', 'down')),
     ],
 }
 BLOCKSTATE = {'variants': {f'facing={f}': ({'model': 'the_oldest_house:block/breaker_plug', 'y': y} if y else {'model': 'the_oldest_house:block/breaker_plug'})

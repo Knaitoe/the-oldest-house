@@ -4,6 +4,9 @@ toy, the nursery wallpaper, and twelve original synthesized sounds with subtitle
 
 Textures follow Minecraft's own look: a small palette per material, one-pixel bevels and plank seams, scattered single-pixel
 noise, nothing smooth. Nothing is sampled. Run from anywhere; it rewrites only its own files and keys.
+
+The doll, the rocking horse, the open jack-in-the-box, the bear, the hanging blocks and paper dolls and the mobile, with the pictures
+only they show, are drawn by tools/draw_nursery_props.py since 0.4.850; only their states are told here.
 """
 import json
 import flicker
@@ -130,41 +133,6 @@ def swatches():
                 if rng.random() < .15:
                     f -= .05
                 px(img, ox + x, oy + y, mul(c, f))
-    return img
-
-
-def faces():
-    """Four eight-pixel faces: the bear, the doll, the jack and the horse's head."""
-    img = canvas()
-    fur, dark, skin = (148, 98, 56), (98, 62, 34), (236, 196, 160)
-    for y in range(8):
-        for x in range(8):
-            px(img, x, y, mul(fur, 1.05 if (x + y) % 3 == 0 else 1))
-            px(img, 8 + x, y, skin)
-            px(img, x, 8 + y, (240, 236, 228))
-            px(img, 8 + x, 8 + y, (236, 232, 224))
-    for x in range(2, 6):  # the bear's muzzle
-        for y in range(4, 7):
-            px(img, x, y, (196, 156, 110))
-    for x, y in ((2, 2), (5, 2), (3, 5), (4, 5)):
-        px(img, x, y, (20, 18, 20))
-    for x in range(8):  # the doll's hair and face
-        px(img, 8 + x, 0, (236, 200, 80))
-        px(img, 8 + x, 1, (226, 188, 70))
-    px(img, 8, 2, (226, 188, 70)); px(img, 15, 2, (226, 188, 70))
-    px(img, 10, 3, (60, 100, 196)); px(img, 13, 3, (60, 100, 196))
-    px(img, 11, 6, (196, 60, 70)); px(img, 12, 6, (196, 60, 70))
-    px(img, 9, 5, (236, 160, 160)); px(img, 14, 5, (236, 160, 160))
-    for x in range(8):  # the jack's hat brim, eyes, red nose and grin
-        px(img, x, 8, (140, 96, 180))
-    px(img, 2, 10, (20, 18, 20)); px(img, 5, 10, (20, 18, 20))
-    px(img, 3, 11, (210, 40, 40)); px(img, 4, 11, (210, 40, 40))
-    for x in range(1, 7):
-        px(img, x, 13, (170, 40, 50))
-    px(img, 1, 12, (170, 40, 50)); px(img, 6, 12, (170, 40, 50))
-    for y in range(8):  # the horse: dark mane down the back of the head, an eye, a nostril
-        px(img, 14, 8 + y, (70, 48, 30)); px(img, 15, 8 + y, (60, 40, 26))
-    px(img, 10, 10, (20, 18, 20)); px(img, 8, 14, (120, 100, 90))
     return img
 
 
@@ -303,69 +271,6 @@ def cardboard():
     return img
 
 
-def mobile():
-    """Cut-out stars and a moon on thin strings, the rest clear."""
-    img = canvas()
-    yellow, pale = (240, 210, 90), (230, 230, 210)
-    for y in range(0, 6):
-        px(img, 3, y, (40, 36, 40)); px(img, 12, y, (40, 36, 40))
-    for cx, cy in ((3, 9),):
-        for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1)):
-            px(img, cx + dx, cy + dy, yellow)
-        for dx, dy in ((2, 0), (-2, 0), (0, 2), (0, -2)):
-            px(img, cx + dx, cy + dy, yellow)
-    for dy in range(-3, 4):  # a crescent moon
-        for dx in range(-3, 4):
-            if dx * dx + dy * dy <= 10 and (dx - 1.6) ** 2 + (dy + .6) ** 2 > 5:
-                px(img, 12 + dx, 9 + dy, pale)
-    return img
-
-
-def paper_dolls():
-    """Two paper dolls cut from one folded sheet, holding hands: cream paper, pencil faces, a crayon dress each; the rest clear."""
-    img = canvas()
-    paper, edge, pencil = (238, 228, 204), (196, 184, 160), (70, 66, 64)
-    for ox, dress in ((0, (210, 90, 90)), (8, (90, 130, 200))):
-        for y in range(1, 4):  # head
-            for x in range(2, 6):
-                if not ((x in (2, 5)) and y in (1, 3)):
-                    px(img, ox + x, y, paper)
-        px(img, ox + 3, 2, pencil); px(img, ox + 4, 2, pencil)
-        for y in range(4, 11):  # dress, wider toward the hem
-            w = 1 + (y - 4) // 2
-            for x in range(4 - w, 4 + w):
-                px(img, ox + x, y, dress if y > 4 else paper)
-        for y in range(11, 15):  # legs
-            px(img, ox + 3, y, paper); px(img, ox + 5 if y < 14 else ox + 5, y, paper)
-        for x in range(0, 8):  # arms out to the next doll's hands
-            px(img, ox + x, 5, paper)
-        for y in range(1, 15):
-            for x in range(8):
-                c = img.getpixel((ox + x, y))
-                if c[3] and c[:3] == paper and (y == 14 or x in (0, 7)):
-                    px(img, ox + x, y, edge)
-    return img
-
-
-def letter_blocks():
-    """Four alphabet-block faces, eight pixels each: A, B, C and D raised in colour on bare wood with a painted border."""
-    img = canvas()
-    wood = (214, 184, 132)
-    glyphs = {'A': ['.##.', '#..#', '####', '#..#', '#..#'], 'B': ['###.', '#..#', '###.', '#..#', '###.'],
-              'C': ['.###', '#...', '#...', '#...', '.###'], 'D': ['###.', '#..#', '#..#', '#..#', '###.']}
-    for i, (letter, colour) in enumerate((('A', (196, 52, 48)), ('B', (60, 104, 196)), ('C', (80, 160, 80)), ('D', (232, 170, 40)))):
-        ox, oy = (i % 2) * 8, (i // 2) * 8
-        for y in range(8):
-            for x in range(8):
-                border = x in (0, 7) or y in (0, 7)
-                px(img, ox + x, oy + y, mul(colour, .8) if border else mul(wood, 1 - .04 * ((x + y) % 3 == 0)))
-        for gy, row in enumerate(glyphs[letter]):
-            for gx, ch in enumerate(row):
-                if ch == '#':
-                    px(img, ox + 2 + gx, oy + 1 + gy + 1 if gy < 5 else oy + 6, colour)
-    return img
-
-
 def lamp(on):
     img = canvas()
     base = (250, 232, 170) if on else (200, 196, 184)
@@ -438,7 +343,6 @@ TEXTURES = {
     'nursery_quilt': quilt,
     'nursery_mattress': mattress,
     'nursery_swatches': swatches,
-    'nursery_faces': faces,
     'nursery_books': books,
     'nursery_rug': rug,
     'nursery_track': track,
@@ -447,9 +351,6 @@ TEXTURES = {
     'nursery_dollhouse': lambda: dollhouse(False),
     'nursery_dollhouse_inside': lambda: dollhouse(True),
     'nursery_cardboard': cardboard,
-    'nursery_mobile': mobile,
-    'nursery_paper_dolls': paper_dolls,
-    'nursery_letter_blocks': letter_blocks,
     'nursery_lamp': lambda: lamp(True),
     'nursery_lamp_off': lambda: lamp(False),
     'nursery_card': card,
@@ -499,13 +400,6 @@ def model(name, elements, textures, particle=None):
     tex['particle'] = 'the_oldest_house:block/' + (particle or textures.get('w', 'nursery_white_wood'))
     data = {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout', 'ambientocclusion': False, 'textures': tex, 'elements': elements}
     (MODELS / f'nursery_{name}.json').write_text(flicker.dumps(data, indent=1) + '\n')
-    if name == 'doll':
-        for suffix, axis, offset in [('shelf', 2, 2), ('chest', 1, -7)]:
-            fitted = json.loads(flicker.dumps(data))
-            for e in fitted['elements']:
-                for key in ('from', 'to'):
-                    e[key][axis] += offset
-            (MODELS / f'nursery_doll_{suffix}.json').write_text(flicker.dumps(fitted, indent=1) + '\n')
 
 
 def rotated(elements, axis, angle, origin=(8, 0, 8)):
@@ -514,9 +408,19 @@ def rotated(elements, axis, angle, origin=(8, 0, 8)):
     return elements
 
 
+def string(x, z, low, high=14):
+    return color((x - .15, low, z - .15), (x + .15, high, z + .15), 'white')
+
+
+# What tools/draw_nursery_props.py shares with the models here: the painted woods, a hook in the ceiling, the jack's box.
+WOODS = {'w': 'nursery_white_wood', 'b': 'nursery_blue_wood', 'r': 'nursery_red_wood', 'y': 'nursery_yellow_wood'}
+HOOK = [color((7.75, 14, 7.75), (8.25, 16, 8.25), 'black')]
+JACK = [color((4, 0, 4), (12, 8, 12), 'blue'), color((12, 4, 7.5), (14, 5, 8.5), 'silver'), color((13, 4, 6.5), (14, 6, 7.5), 'red')]
+
+
 def models():
     MODELS.mkdir(parents=True, exist_ok=True)
-    W = {'w': 'nursery_white_wood', 'b': 'nursery_blue_wood', 'r': 'nursery_red_wood', 'y': 'nursery_yellow_wood'}
+    W = WOODS
     # The child's bed (0.4.121): an ordinary low bed on short legs, the quilt hanging over its long sides. The space under
     # it is just high enough for a child lying flat, and open at the foot between the legs.
     model('bed_head', [box((0, 0, 0), (16, 20, 2), 'b'), box((0, 6, 2), (16, 9, 16), 'w'), box((1, 9, 2), (15, 12, 16), 'm'),
@@ -545,20 +449,9 @@ def models():
     model('dollhouse_0', [box((1, 0, 4), (15, 10, 16), 'p', overrides={'north': ('h', None)}), *roof], {**W, 'h': 'nursery_dollhouse', 'p': 'nursery_dollhouse'}, 'nursery_dollhouse')
     model('dollhouse_1', [box((1, 0, 5), (15, 10, 16), 'p', overrides={'north': ('i', None)}), *roof, box((1, 0, 0), (2, 10, 5), 'h')],
           {**W, 'h': 'nursery_dollhouse', 'p': 'nursery_dollhouse', 'i': 'nursery_dollhouse_inside'}, 'nursery_dollhouse')
-    horse = lambda: [box((2, 0, 1), (3, 2, 15), 'r'), box((13, 0, 1), (14, 2, 15), 'r'), color((5, 5, 3), (11, 10, 13), 'white'),
-                     *[color((x, 2, z), (x + 1, 5, z + 1), 'white') for x in (5, 10) for z in (4, 11)], color((3, 2, 4), (13, 3, 5), 'red'), color((3, 2, 11), (13, 3, 12), 'red'),
-                     box((6, 9, 1), (10, 14, 5), 's', sw('white'), overrides={'east': ('f', [8, 8, 16, 16]), 'west': ('f', [16, 8, 8, 16])}),
-                     color((7, 11, 4), (9, 15, 6), 'darkfur'), color((5, 10, 6), (11, 11, 10), 'red'), color((7, 7, 13), (9, 10, 15), 'darkfur')]
-    model('rocking_horse_0', horse(), {**W, 'f': 'nursery_faces'})
-    model('rocking_horse_1', rotated(horse(), 'x', 22.5), {**W, 'f': 'nursery_faces'})
-    model('rocking_horse_2', rotated(horse(), 'x', -22.5), {**W, 'f': 'nursery_faces'})
     model('night_light_0', [color((6, 0, 6), (10, 1, 10), 'white'), box((5, 1, 5), (11, 6, 11), 'l'), color((4.5, 6, 4.5), (11.5, 7, 11.5), 'pink')], {**W, 'l': 'nursery_lamp'}, 'nursery_lamp')
     model('night_light_1', [color((6, 0, 6), (10, 1, 10), 'white'), box((5, 1, 5), (11, 6, 11), 'l'), color((4.5, 6, 4.5), (11.5, 7, 11.5), 'pink')], {**W, 'l': 'nursery_lamp_off'}, 'nursery_lamp_off')
     model('ceiling_lamp', [box((4, 7, 4), (12, 12, 12), 'l'), color((7.5, 12, 7.5), (8.5, 16, 8.5), 'black')], {**W, 'l': 'nursery_lamp'}, 'nursery_lamp')
-    model('mobile', [box((2, 14, 7.5), (14, 14.5, 8.5), 'w'), box((7.5, 14, 2), (8.5, 14.5, 14), 'w'), color((7.75, 14.5, 7.75), (8.25, 16, 8.25), 'black'),
-                     box((1, 4, 8), (7, 14, 8), 'o', [0, 0, 8, 16], faces_=('north', 'south')), box((9, 4, 8), (15, 14, 8), 'o', [8, 0, 16, 16], faces_=('north', 'south')),
-                     box((8, 4, 1), (8, 14, 7), 'o', [0, 0, 8, 16], faces_=('east', 'west')), box((8, 4, 9), (8, 14, 15), 'o', [8, 0, 16, 16], faces_=('east', 'west'))],
-          {**W, 'o': 'nursery_mobile'})
     model('rug', [box((0, 0, 0), (16, 1, 16), 'g', overrides={d: ('s', sw('grey')) for d in ('north', 'south', 'east', 'west')})], {**W, 'g': 'nursery_rug'}, 'nursery_rug')
     model('track', [box((0, 0, 0), (16, .5, 16), 't', faces_=('up', 'down'))], {**W, 't': 'nursery_track'}, 'nursery_track')
     model('drawings_0', [box((1, 2, 15), (15, 14, 16), 'p', overrides={d: ('s', sw('cream')) for d in ('east', 'west', 'up', 'down', 'south')}), color((7.5, 12.5, 14.8), (8.5, 13.5, 15), 'red')],
@@ -577,57 +470,27 @@ def models():
     top = lambda: [color((7, 0, 7), (9, 2, 9), 'silver'), color((5, 2, 5), (11, 4, 11), 'red'), color((5.5, 4, 5.5), (10.5, 6, 10.5), 'yellow'), color((7.5, 6, 7.5), (8.5, 8, 8.5), 'black')]
     model('top_0', top(), W)
     model('top_1', rotated(top(), 'z', 45, (8, 3, 8)), W)
-    jack = [color((4, 0, 4), (12, 8, 12), 'blue'), color((12, 4, 7.5), (14, 5, 8.5), 'silver'), color((13, 4, 6.5), (14, 6, 7.5), 'red')]
-    model('jack_box_0', jack + [color((3.5, 8, 3.5), (12.5, 9, 12.5), 'red')], W)
-    model('jack_box_1', jack + [color((3.5, 8, 12), (12.5, 14, 13), 'red'), color((7, 8, 7), (9, 11, 9), 'silver'),
-                                box((5.5, 11, 5.5), (10.5, 15, 10.5), 's', sw('white'), overrides={'north': ('f', [0, 8, 8, 16])}), color((6.5, 15, 6.5), (9.5, 16, 9.5), 'purple')],
-          {**W, 'f': 'nursery_faces'})
+    model('jack_box_0', JACK + [color((3.5, 8, 3.5), (12.5, 9, 12.5), 'red')], W)
     model('music_box_0', [color((4, 0, 5), (12, 4, 11), 'pink'), color((3.5, 4, 4.5), (12.5, 5, 11.5), 'gold')], W)
     model('music_box_1', [color((4, 0, 5), (12, 4, 11), 'pink'), color((3.5, 4, 10.5), (12.5, 10, 11.5), 'gold'), color((5, 3.9, 6), (11, 4, 10), 'black'), color((7.5, 4, 7.5), (8.5, 7, 8.5), 'pink')], W)
-    model('teddy', [color((5, 0, 5), (11, 6, 10), 'fur'), box((5.5, 6, 5), (10.5, 10, 9), 's', sw('fur'), overrides={'north': ('f', [0, 0, 8, 8])}),
-                    color((5, 9, 6), (6.5, 10.5, 7.5), 'darkfur'), color((9.5, 9, 6), (11, 10.5, 7.5), 'darkfur'),
-                    color((4, 2, 6), (5, 5, 8), 'fur'), color((11, 2, 6), (12, 5, 8), 'fur'), color((5, 0, 3), (7, 2, 5), 'darkfur'), color((9, 0, 3), (11, 2, 5), 'darkfur')],
-          {**W, 'f': 'nursery_faces'})
-    model('doll', [color((6, 0, 6), (10, 5, 10), 'pink'), color((6.5, 5, 6.5), (9.5, 7, 9.5), 'pink'),
-                   box((6, 7, 6), (10, 10, 10), 's', sw('skin'), overrides={'north': ('f', [8, 0, 16, 8])}), color((5.8, 9, 6.5), (10.2, 10.5, 10.2), 'yellow'),
-                   color((5.5, 4, 7), (6.5, 7, 8), 'skin'), color((9.5, 4, 7), (10.5, 7, 8), 'skin')], {**W, 'f': 'nursery_faces'})
     model('blocks_0', [color((3, 0, 3), (6, 3, 6), 'red'), color((9, 0, 4), (12, 3, 7), 'blue'), color((5, 0, 9), (8, 3, 12), 'yellow'), color((10, 0, 10), (13, 3, 13), 'green')], W)
     model('blocks_1', [color((5, 0, 5), (9, 4, 9), 'red'), color((5, 4, 5), (9, 8, 9), 'blue'), color((10, 0, 10), (13, 3, 13), 'yellow')], W)
     model('blocks_2', [color((6, 0, 6), (10, 4, 10), 'red'), color((6, 4, 6), (10, 8, 10), 'blue'), color((6, 8, 6), (10, 12, 10), 'yellow')], W)
     model('ball', [color((5, 0, 5), (11, 6, 11), 'red'), color((4.9, 2.5, 4.9), (11.1, 3.5, 11.1), 'white')], W)
     # What the room makes of the toys it takes (0.4.120): a mobile above the bed for each, hung from the ceiling on strings,
-    # the right way up. The bears for the teddy, a garland of paper dolls for the doll, alphabet blocks for the blocks and
-    # the planets for the ball.
-    def string(x, z, low, high=14):
-        return color((x - .15, low, z - .15), (x + .15, high, z + .15), 'white')
-    hook = [color((7.75, 14, 7.75), (8.25, 16, 8.25), 'black')]
+    # the right way up. The bears for the teddy and the planets for the ball; the doll's garland of paper dolls and the
+    # alphabet blocks are drawn by tools/draw_nursery_props.py.
     cross = [box((2, 13.5, 7.75), (14, 14, 8.25), 'w'), box((7.75, 13.5, 2), (8.25, 14, 14), 'w')]
     def bear(x, z, low):
         return [color((x - 1.25, low, z - 1), (x + 1.25, low + 2.5, z + 1), 'fur'), color((x - 1, low + 2.5, z - 1), (x + 1, low + 4.3, z + 1), 'fur'),
                 color((x - .5, low + 3, z - 1.4), (x + .5, low + 3.8, z - 1), 'darkfur'), color((x - 1.2, low + 4.1, z - .3), (x - .5, low + 4.8, z + .3), 'darkfur'),
                 color((x + .5, low + 4.1, z - .3), (x + 1.2, low + 4.8, z + .3), 'darkfur'), string(x, z, low + 4.3, 13.5),
                 color((x - .8, low + 3.6, z - 1.1), (x - .4, low + 4, z - 1), 'black'), color((x + .4, low + 3.6, z - 1.1), (x + .8, low + 4, z - 1), 'black')]
-    bears = hook + cross
+    bears = HOOK + cross
     for x, z, low in ((2.6, 8, 6), (13.4, 8, 8), (8, 2.6, 5), (8, 13.4, 7)):
         bears += bear(x, z, low)
     model('teddy_hanging', bears, {**W})
-    # A square frame on four strings to the ceiling, a chain of paper dolls hanging from each side of it.
-    frame = [box((3, 12.5, 2.75), (13, 13, 3.25), 'w'), box((3, 12.5, 12.75), (13, 13, 13.25), 'w'),
-             box((2.75, 12.5, 3), (3.25, 13, 13), 'w'), box((12.75, 12.5, 3), (13.25, 13, 13), 'w')]
-    dolls = frame + [string(x, z, 13, 16) for x in (3, 13) for z in (3, 13)]
-    for lo, hi, plane in (((3.5, 5.5, 3), (12.5, 12.5, 3), 'z'), ((3.5, 5, 13), (12.5, 12, 13), 'z'), ((3, 5.5, 3.5), (3, 12.5, 12.5), 'x'), ((13, 6, 3.5), (13, 13, 12.5), 'x')):
-        sides = ('north', 'south') if plane == 'z' else ('east', 'west')
-        dolls.append(box(lo, hi, 'p', [0, 0, 16, 14], faces_=sides))
-    model('doll_hanging', dolls, {**W, 'p': 'nursery_paper_dolls'})
-    def block(x, z, low, first):
-        faces = {d: ('b', [((first + n) % 2) * 8, ((first + n) // 2 % 2) * 8, ((first + n) % 2) * 8 + 8, ((first + n) // 2 % 2) * 8 + 8])
-                 for n, d in enumerate(('north', 'east', 'south', 'west'))}
-        return [box((x - 1.5, low, z - 1.5), (x + 1.5, low + 3, z + 1.5), 'b', [1, 1, 7, 7], overrides=faces), string(x, z, low + 3, 13.5)]
-    blocks = hook + [box((2, 13.5, 7.75), (14, 14, 8.25), 'w')]
-    for x, low, first in ((3.5, 7, 0), (8, 4.5, 1), (12.5, 8, 2)):
-        blocks += block(x, 8, low, first)
-    model('blocks_hanging', blocks, {**W, 'b': 'nursery_letter_blocks'})
-    planets = hook + cross + [color((6.5, 6, 6.5), (9.5, 9, 9.5), 'yellow'), string(8, 8, 9, 13.5), color((7, 5.4, 7), (9, 6, 9), 'orange')]
+    planets = HOOK + cross + [color((6.5, 6, 6.5), (9.5, 9, 9.5), 'yellow'), string(8, 8, 9, 13.5), color((7, 5.4, 7), (9, 6, 9), 'orange')]
     for x, z, low, size, colour in ((2.6, 8, 8, 1.6, 'blue'), (13.4, 8, 6.5, 1.2, 'red'), (8, 2.6, 9, 2, 'orange'), (8, 13.4, 7.5, 1.4, 'green')):
         planets += [color((x - size / 2, low, z - size / 2), (x + size / 2, low + size, z + size / 2), colour), string(x, z, low + size, 13.5)]
     planets.append(box((5.8, 9.6, 0.6), (10.2, 9.8, 4.6), 's', sw('gold'), faces_=('up', 'down')))  # the ringed one's ring

@@ -849,7 +849,7 @@ def glass_edge():
 
 
 # ------------------------------------------------------------------------------------------------ models
-def element(lo, hi, textures, uv=None, light=None):
+def element(lo, hi, textures, uv=None, light=None, turn=()):
     faces = {}
     keys = ['north', 'south', 'east', 'west', 'up', 'down']
     if 'all' in textures:
@@ -859,6 +859,8 @@ def element(lo, hi, textures, uv=None, light=None):
             face = {'texture': '#' + textures[k]}
             if uv and k in uv:
                 face['uv'] = uv[k]
+            if k in turn:
+                face['rotation'] = 90
             faces[k] = face
     e = {'from': lo, 'to': hi, 'faces': faces}
     if light:
@@ -890,19 +892,27 @@ def car_lamp_model(stage):
     return model(e, t, 'diffuser_dark', None)
 
 
+def rail_piece(lo, hi, u, up=True):
+    """A length of the rail: its picture is drawn along the rail from top to bottom, so every face takes a strip of it as wide as the face is high, from
+    the column `u` on, laid down along the rail."""
+    faces = ('up', 'north', 'south') if up else ('north', 'south')
+    wide = {'up': hi[2] - lo[2], 'north': hi[1] - lo[1], 'south': hi[1] - lo[1]}
+    return element(lo, hi, {f: 'r' for f in faces}, uv={f: [u, 0, u + wide[f], 16] for f in faces}, turn=faces)
+
+
 def rail_model(stage):
     t = {'s': 'sleeper', 'p': 'tie_plate', 'r': 'rail_steel', 'c': 'cover_board', 'i': 'insulator'}
     e = []
     for x0 in (2, 10):
         e.append(element([x0, 0, 0], [x0 + 4, 1, 16], {'up': 's', 'north': 's', 'south': 's', 'east': 's', 'west': 's'}))
         e.append(element([x0, 1, 5], [x0 + 4, 1.5, 11], {'up': 'p', 'north': 'p', 'south': 'p', 'east': 'p', 'west': 'p'}))
-    e.append(element([0, 1.5, 6.5], [16, 2.5, 9.5], {'up': 'r', 'north': 'r', 'south': 'r'}, uv={'up': [5, 0, 16, 16], 'north': [5, 0, 16, 2], 'south': [5, 0, 16, 2]}))
-    e.append(element([0, 2.5, 7.5], [16, 4, 8.5], {'north': 'r', 'south': 'r'}, uv={'north': [5, 0, 16, 3], 'south': [5, 0, 16, 3]}))
-    e.append(element([0, 4, 7], [16, 5, 9], {'up': 'r', 'north': 'r', 'south': 'r'}, uv={'up': [0, 0, 4, 16], 'north': [0, 0, 4, 2], 'south': [0, 0, 4, 2]}))
+    e.append(rail_piece([0, 1.5, 6.5], [16, 2.5, 9.5], 6))
+    e.append(rail_piece([0, 2.5, 7.5], [16, 4, 8.5], 11, up=False))
+    e.append(rail_piece([0, 4, 7], [16, 5, 9], 1))
     if stage == 1:
         for x0 in (3, 11):
             e.append(element([x0, 1, 1], [x0 + 2, 4, 3], {'north': 'i', 'south': 'i', 'east': 'i', 'west': 'i', 'up': 'i'}))
-        e.append(element([0, 4, 1], [16, 5, 3], {'up': 'r', 'north': 'r', 'south': 'r'}, uv={'up': [0, 0, 4, 16], 'north': [0, 0, 4, 2], 'south': [0, 0, 4, 2]}))
+        e.append(rail_piece([0, 4, 1], [16, 5, 3], 2))
         e.append(element([0, 6, 0], [16, 7, 4.5], {'up': 'c', 'north': 'c', 'south': 'c', 'down': 'c'}))
         for x0 in (1, 13):
             e.append(element([x0, 5, 3.5], [x0 + 2, 6, 4.5], {'north': 'i', 'south': 'i', 'east': 'i', 'west': 'i'}))

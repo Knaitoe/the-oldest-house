@@ -694,12 +694,9 @@ PARTICLE = {'particle': '%s:block/elk_fur' % MOD}
 
 def props():
     """New literary prop kinds; the carcasses and bodies are drawn by the block entity renderer."""
-    fur_tex = {'fur': '%s:block/elk_fur' % MOD, 'particle': '%s:block/elk_fur' % MOD}
-    hide = [cube([0, 0, 1], [16, 2, 15], 'fur'), cube([1, 2, 2], [15, 4, 14], 'fur'), cube([3, 4, 4], [13, 5, 12], 'fur'),
-            cube([12, 0, 0], [16, 1, 3], 'fur'), cube([0, 0, 13], [4, 1, 16], 'fur'), cube([14, 2, 5], [16, 3, 9], 'fur')]
     models = {}
     for stage in range(4):
-        models[('elk_hide', stage)] = {'ambientocclusion': True, 'textures': fur_tex, 'elements': hide}
+        models[('elk_hide', stage)] = None  # Drawn by tools/draw_elk_hide.py (0.4.850); only its states are told here.
         for kind in ('carcass', 'guest_body', 'crew_body'):
             models[(kind, stage)] = {'textures': dict(PARTICLE)}
         kind = ['pool', 'smear', 'spatter', 'prints'][stage]

@@ -616,7 +616,9 @@ def lamp_model(tex):
     t = P + tex
 
     def faces(u0, v0, u1, v1):
-        return {f: {'texture': '#lamp', 'uv': [u0, v0, u1, v1]} for f in ('north', 'south', 'east', 'west', 'up', 'down')}
+        # Top and bottom are square: as much of the sides' cut as they are wide (the collar's, one plain color, is only a pixel high).
+        ends = [u0, v0, u1, min(v1, v0 + u1 - u0)]
+        return {f: {'texture': '#lamp', 'uv': ends if f in ('up', 'down') else [u0, v0, u1, v1]} for f in ('north', 'south', 'east', 'west', 'up', 'down')}
     return {
         'ambientocclusion': False, 'render_type': 'minecraft:cutout', 'textures': {'lamp': t, 'particle': t},
         'elements': [

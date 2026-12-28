@@ -1,8 +1,8 @@
 {
   "textures": {
-    "cone": "the_oldest_house:block/movie_speaker",
+    "movie_speaker": "the_oldest_house:block/movie_speaker",
+    "movie_speaker_box": "the_oldest_house:block/movie_speaker_box",
     "iron": "minecraft:block/iron_block",
-    "dark": "minecraft:block/black_concrete",
     "particle": "the_oldest_house:block/movie_speaker"
   },
   "elements": [
@@ -19,57 +19,57 @@
       ],
       "faces": {
         "north": {
-          "texture": "#cone",
+          "texture": "#movie_speaker",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            10.0,
+            10.0
           ]
         },
         "south": {
-          "texture": "#dark",
+          "texture": "#movie_speaker_box",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            10.0,
+            10.0
           ]
         },
         "east": {
-          "texture": "#dark",
+          "texture": "#movie_speaker",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            10.0,
+            0.0,
+            13.0,
+            10.0
           ]
         },
         "west": {
-          "texture": "#dark",
+          "texture": "#movie_speaker",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            10.0,
+            0.0,
+            13.0,
+            10.0
           ]
         },
         "up": {
-          "texture": "#dark",
+          "texture": "#movie_speaker",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            10.0,
+            10.0,
+            13.0
           ]
         },
         "down": {
-          "texture": "#dark",
+          "texture": "#movie_speaker",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            10.0,
+            10.0,
+            13.0
           ]
         }
       }
@@ -87,57 +87,57 @@
       ],
       "faces": {
         "north": {
-          "texture": "#dark",
+          "texture": "#movie_speaker_box",
           "uv": [
-            5,
-            5,
-            11,
-            11
+            10.0,
+            0.0,
+            16.0,
+            6.0
           ]
         },
         "south": {
-          "texture": "#dark",
+          "texture": "#movie_speaker_box",
           "uv": [
-            5,
-            5,
-            11,
-            11
+            10.0,
+            0.0,
+            16.0,
+            6.0
           ]
         },
         "east": {
-          "texture": "#dark",
+          "texture": "#movie_speaker_box",
           "uv": [
-            5,
-            5,
-            11,
-            11
+            10.0,
+            0.0,
+            16.0,
+            6.0
           ]
         },
         "west": {
-          "texture": "#dark",
+          "texture": "#movie_speaker_box",
           "uv": [
-            5,
-            5,
-            11,
-            11
+            10.0,
+            0.0,
+            16.0,
+            6.0
           ]
         },
         "up": {
-          "texture": "#dark",
+          "texture": "#movie_speaker_box",
           "uv": [
-            5,
-            5,
-            11,
-            11
+            10.0,
+            0.0,
+            16.0,
+            6.0
           ]
         },
         "down": {
-          "texture": "#dark",
+          "texture": "#movie_speaker_box",
           "uv": [
-            5,
-            5,
-            11,
-            11
+            10.0,
+            0.0,
+            16.0,
+            6.0
           ]
         }
       }

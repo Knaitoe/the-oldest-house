@@ -1,10 +1,9 @@
 """Costume Night (0.4.103): the party's props, drawn in code.
 
-A string of colored bulbs on its wire (lit, and dark once the power goes), the radio (its dial glowing, then not), a
-plastic jack-o'-lantern pail of candy, and the contest board in two halves: the title band, a crawling witch, the twelve
-numbers and a ribbon. Each model faces north; the blockstate turns it and swaps the lit and dark bulbs and radio. The
-drawing helpers are Movie Night's. The tub for bobbing apples is drawn by tools/draw_first_materials.py since 0.4.846;
-only its states are told here.
+The contest board in two halves: the title band, a crawling witch, the twelve numbers and a ribbon. Each model faces
+north; the blockstate turns it and swaps the lit and dark bulbs and radio. The drawing helpers are Movie Night's. The
+bulbs, the radio and the pail of candy are drawn by tools/draw_party_props.py since 0.4.850, and the tub for bobbing
+apples by tools/draw_first_materials.py since 0.4.846; only their states are told here.
 
 Usage: python3 tools/draw_costume_night_art.py
 """
@@ -14,7 +13,7 @@ import flicker
 import numpy as np
 from PIL import Image
 
-from draw_movie_night_art import ASSETS, canvas, rect, px, ellipse, line, noise, element, vgrad, poly
+from draw_movie_night_art import ASSETS, canvas, rect, px, ellipse, element, vgrad
 
 T = 'the_oldest_house:block/'
 DIGITS = {'0': ['111', '101', '101', '101', '111'], '1': ['010', '110', '010', '010', '111'], '2': ['111', '001', '111', '100', '111'],
@@ -32,52 +31,6 @@ def digit(img, ch, x, y, color):
 
 def textures():
     out = {}
-    # Four bulb colours in the quarters of one texture; each bulb's faces take one quarter.
-    for name, colors in (('costume_bulbs', [(255, 92, 70), (255, 214, 96), (120, 230, 120), (110, 170, 255)]),
-                         ('costume_bulbs_off', [(92, 54, 50), (104, 92, 58), (58, 84, 58), (56, 70, 96)])):
-        b = canvas(16, 16, (0, 0, 0, 255))
-        for i, c in enumerate(colors):
-            x0, y0 = (i % 2) * 8, (i // 2) * 8
-            rect(b, x0, y0, x0 + 8, y0 + 8, c)
-            hi = tuple(min(255, v + 50) for v in c)
-            rect(b, x0 + 2, y0 + 2, x0 + 4, y0 + 4, hi if name == 'costume_bulbs' else c)
-        out[name] = b
-    # The radio: walnut case, a cloth grille, and the dial lit amber or dark.
-    for name, dial in (('costume_radio_front', (255, 196, 90)), ('costume_radio_front_off', (70, 60, 44))):
-        r = canvas(16, 16, (92, 58, 34))
-        rect(r, 1, 1, 15, 15, (110, 70, 40))
-        rect(r, 2, 2, 9, 14, (170, 150, 112))
-        for y in range(3, 14, 2):
-            rect(r, 2, y, 9, y + 1, (140, 120, 88))
-        rect(r, 10, 3, 14, 7, dial)
-        px(r, 12, 4, (60, 30, 20))
-        px(r, 12, 5, (60, 30, 20))
-        ellipse(r, (10, 9, 13, 12), (40, 30, 24))
-        noise(r, .03, 601)
-        out[name] = r
-    side = canvas(16, 16, (100, 64, 38))
-    for x in range(0, 16, 4):
-        rect(side, x, 0, x + 1, 16, (84, 52, 30))
-    noise(side, .04, 602)
-    out['costume_radio_side'] = side
-    # A plastic jack-o'-lantern pail: orange sides, a face on the front, candy wrappers heaped in it.
-    pail = canvas(16, 16, (236, 122, 24))
-    for x in range(0, 16, 5):
-        rect(pail, x, 0, x + 1, 16, (212, 104, 18))
-    rect(pail, 0, 0, 16, 1, (250, 150, 50))
-    out['costume_pail_side'] = pail
-    face = pail.copy()
-    poly(face, [(3, 5), (6, 5), (4, 8)], (30, 20, 10))
-    poly(face, [(10, 5), (13, 5), (11, 8)], (30, 20, 10))
-    line(face, [(3, 11), (5, 13), (7, 11), (9, 13), (11, 11), (13, 13)], (30, 20, 10))
-    out['costume_pail_face'] = face
-    candy = canvas(16, 16, (250, 230, 200))
-    rng = np.random.default_rng(604)
-    for _ in range(26):
-        x, y = int(rng.integers(0, 15)), int(rng.integers(0, 15))
-        c = [(220, 40, 40), (250, 210, 60), (90, 60, 140), (240, 120, 30), (60, 140, 70), (250, 250, 240)][int(rng.integers(0, 6))]
-        rect(candy, x, y, x + 2, y + 1, c)
-    out['costume_candy'] = candy
     # The contest board, sixteen by thirty-two: the title band, a crawling witch, the twelve numbers and the blue ribbon.
     board = canvas(16, 32, (232, 140, 40))
     vgrad(board, 0, 32, (240, 156, 52), (200, 110, 30))
@@ -114,36 +67,14 @@ def textures():
 
 
 def models():
-    iron, dark, spruce, log = 'minecraft:block/iron_block', 'minecraft:block/black_concrete', 'minecraft:block/spruce_planks', 'minecraft:block/stripped_spruce_log'
+    spruce, log = 'minecraft:block/spruce_planks', 'minecraft:block/stripped_spruce_log'
     out = {}
-    for name, tex in (('costume_bulbs', 'costume_bulbs'), ('costume_bulbs_off', 'costume_bulbs_off')):
-        els = [element((0, 13, 7.5), (16, 13.5, 8.5), {'all': '#wire'})]
-        for i, x in enumerate((1.5, 6.5, 11.5)):
-            els.append(element((x + .5, 12, 7.25), (x + 1.5, 13, 8.75), {'all': '#wire'}))
-            u, v = ((0, 0), (8, 0), (0, 8))[i]
-            bulb = element((x, 10, 7), (x + 2, 12, 9), {'all': '#bulb'})
-            for f in bulb['faces'].values():
-                f['uv'] = [u + 1, v + 1, u + 7, v + 7]
-            els.append(bulb)
-        out[name] = {'textures': {'wire': dark, 'bulb': T + tex, 'particle': T + tex}, 'elements': els}
-    for name, front in (('costume_radio', 'costume_radio_front'), ('costume_radio_off', 'costume_radio_front_off')):
-        out[name] = {'textures': {'front': T + front, 'side': T + 'costume_radio_side', 'dark': dark, 'iron': iron, 'particle': T + 'costume_radio_side'},
-                     'elements': [element((3, 0, 5), (13, 8, 11), {'north': '#front', 'south': '#side', 'east': '#side', 'west': '#side', 'up': '#side', 'down': '#side'}),
-                                  element((5, 8, 7.5), (11, 9, 8.5), {'all': '#dark'}),
-                                  element((11, 8, 9), (11.5, 15, 9.5), {'all': '#iron'})]}
-    for f in out['costume_radio']['elements'][0]['faces'].values():
-        f['uv'] = [0, 0, 16, 16]
-    for f in out['costume_radio_off']['elements'][0]['faces'].values():
-        f['uv'] = [0, 0, 16, 16]
-    out['costume_candy_bowl'] = {'textures': {'side': T + 'costume_pail_side', 'face': T + 'costume_pail_face', 'candy': T + 'costume_candy', 'dark': dark, 'particle': T + 'costume_pail_side'},
-                                 'elements': [element((4, 0, 4), (12, 6, 12), {'north': '#face', 'south': '#side', 'east': '#side', 'west': '#side', 'down': '#side', 'up': '#candy'}, [0, 0, 16, 16]),
-                                              element((7.5, 6, 3.5), (8.5, 9, 4), {'all': '#dark'}), element((7.5, 6, 12), (8.5, 9, 12.5), {'all': '#dark'}),
-                                              element((7.5, 8.5, 4), (8.5, 9, 12), {'all': '#dark'})]}
 
     def board(half, top):
         h = 14 if top else 16
-        els = [element((1, 0, 7), (15, h, 9), {'north': '#art', 'south': '#wood', 'east': '#wood', 'west': '#wood', 'down': '#wood', 'up': '#wood'}, [0, 16 - h, 16, 16] if top else [0, 0, 16, 16]),
-               element((2, 0, 9), (3, h, 10), {'all': '#post'}), element((13, 0, 9), (14, h, 10), {'all': '#post'})]
+        face = element((1, 0, 7), (15, h, 9), {'north': '#art', 'south': '#wood', 'east': '#wood', 'west': '#wood', 'down': '#wood', 'up': '#wood'})
+        face['faces']['north']['uv'] = [0, 16 - h, 16, 16]
+        els = [face, element((2, 0, 9), (3, h, 10), {'all': '#post'}), element((13, 0, 9), (14, h, 10), {'all': '#post'})]
         if top:
             els.append(element((.5, 14, 6.5), (15.5, 15, 9.5), {'all': '#wood'}))
         return {'textures': {'art': T + 'costume_board_' + half, 'wood': spruce, 'post': log, 'particle': spruce}, 'elements': els}

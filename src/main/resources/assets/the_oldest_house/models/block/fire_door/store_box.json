@@ -13,7 +13,8 @@
     "chair": "the_oldest_house:block/fire_door/chair",
     "steel": "the_oldest_house:block/fire_door/steel",
     "box": "the_oldest_house:block/delivery/box",
-    "particle": "the_oldest_house:block/fire_door/door"
+    "particle": "the_oldest_house:block/fire_door/door",
+    "s": "the_oldest_house:block/fire_door/wedge"
   },
   "elements": [
     {
@@ -99,49 +100,49 @@
       ],
       "faces": {
         "north": {
-          "texture": "#wedge",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            0.0,
+            5.0,
+            3.0,
+            6.0
+          ],
+          "texture": "#s"
         },
         "south": {
-          "texture": "#wedge",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            0.0,
+            5.0,
+            3.0,
+            6.0
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#wedge",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            9.0,
+            4.0,
+            15.0,
+            5.0
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#wedge",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            9.0,
+            4.0,
+            15.0,
+            5.0
+          ],
+          "texture": "#s"
         },
         "up": {
-          "texture": "#wedge",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            6.0,
+            0.0,
+            9.0,
+            6.0
+          ],
+          "texture": "#s"
         }
       }
     },
@@ -158,49 +159,49 @@
       ],
       "faces": {
         "north": {
-          "texture": "#wedge",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            0.0,
+            5.0,
+            3.0,
+            6.0
+          ],
+          "texture": "#s"
         },
         "south": {
-          "texture": "#wedge",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            0.0,
+            5.0,
+            3.0,
+            6.0
+          ],
+          "texture": "#s"
         },
         "east": {
-          "texture": "#wedge",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            9.0,
+            4.0,
+            15.0,
+            5.0
+          ],
+          "texture": "#s"
         },
         "west": {
-          "texture": "#wedge",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            9.0,
+            4.0,
+            15.0,
+            5.0
+          ],
+          "texture": "#s"
         },
         "up": {
-          "texture": "#wedge",
           "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+            6.0,
+            0.0,
+            9.0,
+            6.0
+          ],
+          "texture": "#s"
         }
       }
     }

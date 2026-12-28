@@ -562,58 +562,34 @@ def town_models():
     return out
 
 
-def outputs():
-    out = {}
-    kinds = {
-        'trail': (3, [(0,0,0,16,16,16)]),
-        'aged_wood': (2, [(0,0,0,16,16,16)]),
-        'tape': (4, [(0,9,7,16,11,9),(1,6,7,2,10,9),(14,8,7,15,13,9)]),
-        'polished': (6, [(0,0,0,16,16,16)]),
-        'pack': (8, [(3,0,3,13,10,13),(5,10,5,11,12,7),(4,3,2,12,7,3)]),
-        'patch': (9, [(1,0,1,15,1,15)]),
-        'lamp': (14, [(0,2,3,16,14,13)]),
-        'lamp_off': (5, [(0,2,3,16,14,13)]),
-        'breaker': (15, [(0,0,0,16,16,16)]),
-        'county': (13, [(0,0,0,16,16,16)]),
-        'tracks': (3, [(1,.01,1,15,.15,15)]),
-    }
-    for name, (tile, boxes) in kinds.items():
-        out[f'models/block/borrasca_trail_{name}.json'] = model([cube(b,tile) for b in boxes])
-    # A see-through mesh made from actual narrow wires, rather than an opaque pane texture.
+def wires():
+    """A see-through mesh made from actual narrow wires, rather than an opaque pane texture, between two posts: a block of the fence."""
     wire = [cube((0,0,7.5,.6,16,8.5),5),cube((15.4,0,7.5,16,16,8.5),5)]
     for y in (1,6,11):
         for angle in (-45,45):
             wire.append(cube((1,y,7.75,15,y+.35,8.25),5,{'origin':[8,y+.175,8],'axis':'z','angle':angle,'rescale':False}))
-    out['models/block/borrasca_trail_fence.json'] = model(wire)
-    body = cube((5.25, 3, 3, 10.75, 9, 6), 11)
-    for face in FACES:
-        if face != 'north':
-            body['faces'][face]['uv'] = [12.53, 8.53, 13.47, 11.47]
-    shackle = [cube(b, 5) for b in ((5.75,9,4,7,12,5.25), (9,9,4,10.25,12,5.25),
-                                    (6.5,12.75,4,9.5,13.5,5.25), (6,12,4,7.5,12.75,5.25),
-                                    (8.5,12,4,10,12.75,5.25))]
-    for piece in shackle:
-        for face in piece['faces'].values():
-            face['uv'] = [4.03, 4.03, 7.97, 5.72]
-    # The latch is on the near side of the wire, with its eye through the shackle.
-    latch = [cube((.6,10.25,6,15.4,11.25,8.55), 5), cube((7.5,10.25,3.75,8.5,11.25,6), 5)]
-    loose_lock = []
-    for piece in (body, *shackle):
-        translated = dict(piece)
-        for end in ('from', 'to'):
-            x, y, z = piece[end]
-            translated[end] = [x, y - 3, z + 2]
-        loose_lock.append(translated)
-    out['models/block/borrasca_trail_lock.json'] = model(loose_lock)
-    out['models/block/borrasca_trail_locked_fence.json'] = model([*wire, *latch, body, *shackle])
-    for name, number in zip(('one','two','three','four'),'1234'):
-        # Base model faces north. The state rotations keep visible digits and native selection aligned.
-        digit = letters(number,5.5,2.7,13.8,1.45,12)
-        out[f'models/block/borrasca_trail_marker_{name}.json'] = model([cube((0,0,14,16,16,16),2),*digit])
+    return wire
+
+
+def outputs():
+    out = {}
+    # The knapsack, the padlock, the lamp, the markers, the tape, the tracks and the patch are drawn by tools/draw_borrasca_trail_props.py since 0.4.850;
+    # only their states are told here.
+    kinds = {
+        'trail': (3, [(0,0,0,16,16,16)]),
+        'aged_wood': (2, [(0,0,0,16,16,16)]),
+        'polished': (6, [(0,0,0,16,16,16)]),
+        'breaker': (15, [(0,0,0,16,16,16)]),
+        'county': (13, [(0,0,0,16,16,16)]),
+    }
+    for name, (tile, boxes) in kinds.items():
+        out[f'models/block/borrasca_trail_{name}.json'] = model([cube(b,tile) for b in boxes])
+    out['models/block/borrasca_trail_fence.json'] = model(wires())
     old = ('timber','steel','rust','paper','notice','carving','drawers','belt','truck')
     for name, value in town_models().items():
         out[f'models/block/borrasca_{name}.json'] = value
-    new = tuple(kinds) + ('fence','lock','locked_fence','marker_one','marker_two','marker_three','marker_four')
+    new = ('trail','aged_wood','tape','polished','pack','patch','lamp','lamp_off','breaker','county','tracks') + (
+        'fence','lock','locked_fence','marker_one','marker_two','marker_three','marker_four')
     states = {}
     for name in (*old,*new):
         for facing, angle in (('north',0),('east',90),('south',180),('west',270)):

@@ -1,7 +1,7 @@
 {
   "textures": {
+    "movie_can_top": "the_oldest_house:block/movie_can_top",
     "side": "the_oldest_house:block/movie_can_side",
-    "top": "the_oldest_house:block/movie_can_top",
     "particle": "the_oldest_house:block/movie_can_side"
   },
   "elements": [
@@ -54,21 +54,21 @@
           ]
         },
         "up": {
-          "texture": "#top",
+          "texture": "#movie_can_top",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            8.0,
+            8.0,
+            0.0,
+            0.0
           ]
         },
         "down": {
-          "texture": "#top",
+          "texture": "#movie_can_top",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            8.0,
+            8.0
           ]
         }
       }
@@ -122,21 +122,21 @@
           ]
         },
         "up": {
-          "texture": "#top",
+          "texture": "#movie_can_top",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            8.0,
+            8.0,
+            0.0,
+            0.0
           ]
         },
         "down": {
-          "texture": "#top",
+          "texture": "#movie_can_top",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            8.0,
+            8.0
           ]
         }
       }
@@ -190,21 +190,21 @@
           ]
         },
         "up": {
-          "texture": "#top",
+          "texture": "#movie_can_top",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            8.0,
+            8.0,
+            0.0,
+            0.0
           ]
         },
         "down": {
-          "texture": "#top",
+          "texture": "#movie_can_top",
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            8.0,
+            8.0
           ]
         }
       }

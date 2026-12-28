@@ -5,7 +5,7 @@
  "textures": {
   "oak": "the_oldest_house:block/tract_house/map_table",
   "d": "the_oldest_house:block/tract_house/map_dresser",
-  "k": "the_oldest_house:block/tract_house/map_toys",
+  "s": "the_oldest_house:block/tract_house/map_toys",
   "particle": "the_oldest_house:block/tract_house/map_dresser"
  },
  "elements": [
@@ -86,58 +86,58 @@
    ],
    "faces": {
     "north": {
-     "texture": "#k",
      "uv": [
-      0,
-      0,
-      4,
-      4
-     ]
+      0.0,
+      6.0,
+      3.0,
+      9.0
+     ],
+     "texture": "#s"
     },
     "south": {
-     "texture": "#k",
      "uv": [
-      0,
-      0,
-      4,
-      4
-     ]
+      0.0,
+      6.0,
+      3.0,
+      9.0
+     ],
+     "texture": "#s"
     },
     "east": {
-     "texture": "#k",
      "uv": [
-      0,
-      0,
-      4,
-      4
-     ]
+      0.0,
+      6.0,
+      3.0,
+      9.0
+     ],
+     "texture": "#s"
     },
     "west": {
-     "texture": "#k",
      "uv": [
-      0,
-      0,
-      4,
-      4
-     ]
+      0.0,
+      6.0,
+      3.0,
+      9.0
+     ],
+     "texture": "#s"
     },
     "up": {
-     "texture": "#k",
      "uv": [
-      0,
-      0,
-      4,
-      4
-     ]
+      3.0,
+      6.0,
+      6.0,
+      9.0
+     ],
+     "texture": "#s"
     },
     "down": {
-     "texture": "#k",
      "uv": [
-      0,
-      0,
-      4,
-      4
-     ]
+      3.0,
+      6.0,
+      6.0,
+      9.0
+     ],
+     "texture": "#s"
     }
    }
   },
@@ -154,58 +154,58 @@
    ],
    "faces": {
     "north": {
-     "texture": "#k",
      "uv": [
-      0,
-      13,
-      6,
-      16
-     ]
+      5.0,
+      9.0,
+      9.0,
+      10.0
+     ],
+     "texture": "#s"
     },
     "south": {
-     "texture": "#k",
      "uv": [
-      0,
-      13,
-      6,
-      16
-     ]
+      5.0,
+      9.0,
+      9.0,
+      10.0
+     ],
+     "texture": "#s"
     },
     "east": {
-     "texture": "#k",
      "uv": [
-      0,
-      13,
-      6,
-      16
-     ]
+      5.0,
+      9.0,
+      11.0,
+      10.0
+     ],
+     "texture": "#s"
     },
     "west": {
-     "texture": "#k",
      "uv": [
-      0,
-      13,
-      6,
-      16
-     ]
+      5.0,
+      9.0,
+      11.0,
+      10.0
+     ],
+     "texture": "#s"
     },
     "up": {
-     "texture": "#k",
      "uv": [
-      0,
-      13,
-      6,
-      16
-     ]
+      0.0,
+      0.0,
+      4.0,
+      6.0
+     ],
+     "texture": "#s"
     },
     "down": {
-     "texture": "#k",
      "uv": [
-      0,
-      13,
-      6,
-      16
-     ]
+      0.0,
+      0.0,
+      4.0,
+      6.0
+     ],
+     "texture": "#s"
     }
    }
   }

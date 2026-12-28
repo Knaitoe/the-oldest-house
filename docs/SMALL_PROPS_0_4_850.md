@@ -1,0 +1,48 @@
+# The small props (0.4.850)
+
+The floors, the halls and the furniture were drawn again in [0.4.840](TILES_0_4_840.md) to [0.4.848](STAIRCASE_ROOMS_0_4_848.md), sixteen pixels to a block. Small things
+had been left over: a film projector, the toys in the child's room, the register at the last stop, what lies along the trail in Borrasca's woods. Most of them were little boxes with a
+whole picture on every side, however small the side was. Their pixels were up to eight times finer than those of the floor they stood on, and they looked as if they had come out of
+another game.
+
+Eighty-two models are drawn anew, a pixel of the picture to a pixel of the model. Each of them stands where it stood and does what it did.
+
+## What is drawn anew
+
+- **Costume Night and Movie Night.** The pail of candy with its face, the radio with its dial lit or dark, the string of bulbs. The projector with its two reels, the speaker, the film
+  cans, the tubes the fireworks go up from, and the popcorn, upright or spilled.
+- **The child's room.** The rocking horse, the doll, the bear, the jack out of its box, the letter blocks on their strings, the paper dolls, and the moon and stars over the bed. The
+  letters can be read, and the jack and the bear have faces.
+- **Borrasca.** The knapsack left on the trail, the padlock, the ridge lamp, the four markers with their numbers, the hazard tape, the boot prints that lead uphill and the name patch.
+  In the depot, the band from a wrist.
+- **Elk Carcasses.** The hide where it lies folded. On the building site the loader, the portable toilet and three pieces of the truck.
+- **One or two things each:** the cash register at the last stop, with keys in front and none on its back; the toys at the chalk circle and the birthday tape in the Pell house;
+  the dresser and the toys on the floor in Mapping the Interior; the duffel bag at Pinehook; the flare in Left/Right; the sea lavender in Off Season; the rails of The Other
+  Platform; the marker post on Deer Road; the three bicycles of Bike Night when they lie on their side; the skylight of the lake house; the small wet cap in the tall grass; the burnt fuse
+  one can keep.
+- **The halls.** The wedge under a fire door and the box the wedges come from, the stool, the small table, and the lamp in the hall with the still light.
+
+Two things were wrong in another way. The picnic blankets at Movie Night had their fringe drawn into every square of them, so that it ran through the middle of each blanket too; the plaid
+runs on without it now. And the poster boards at the two parties and the bars nailed across a sealed window had a whole plank squeezed onto their narrow edges.
+
+## What stays finer, and why
+
+What one reads has to be read: signs, notices, cards, a menu, a photograph, the face of a clock, the words on a screen or on a moving box, two words a child has cut into a door. The
+dartboard has the pixels its rings and numbers need ([its page](DARTS_0_4_415.md)). The parts of the refuse truck on The Night Collection's street are drawn as blocks and stretched to
+their size where they are shown.
+
+## A rule for it
+
+`tools/verify_prop_scale.py` asks every side of every block model that is at least two pixels wide and two high, 108,247 sides of 13,297 models, how large its picture is shown, whether the
+picture is the project's or the game's. More than twenty-four pixels to a block is too fine. A patch of one tone passes, since nothing in it could look finer, and so does what is
+named above, by name and with its reason; a name that nothing needs anymore is an error too. On the version before this one it finds thirty-five pictures.
+
+## Older worlds
+
+All of it shows in every world at once.
+
+## How it was tested
+
+- `tools/verify_prop_scale.py` failed on the older pictures and passes on these. It runs with every check of the project.
+- Every drawing tool agrees with the files it draws, and the package check knows every picture it names.
+- Every one of the models was looked at by itself, and twenty of them were photographed where they stand.

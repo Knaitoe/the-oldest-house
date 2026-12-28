@@ -15,6 +15,8 @@ from pathlib import Path
 
 from PIL import Image
 
+from redrawn import Sheet, art, part
+
 ROOT = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/the_oldest_house'
 TEX = ROOT / 'textures/block/tract_house'
 MODELS = ROOT / 'models/block/tract_house'
@@ -1056,15 +1058,85 @@ def map_lace():
     return img
 
 
+# Dino's toys: a yellow dump truck, a plastic horse, two action figures and a red ball on the carpet, a yellow brick and a blue base plate on the
+# dresser. 0.4.850: each side a patch as large as it is, a pixel to a pixel of the model.
+TOY_INK = {'h': '#f4dc78', 'i': '#ecce50', 'y': '#e0be30', 'd': '#ba9a26', 'k': '#6e5a18', 'w': '#2c4672', 'b': '#466eaa', 'l': '#6a90c8', 'n': '#34548a', 'r': '#be322c', 'p': '#de5c50', 'm': '#8c221e', 'c': '#a62a25',
+           'o': '#6e5a46', 't': '#8a7258', 'g': '#4a3b2c', 's': '#d6a882'}
+TOYS = Sheet('block/tract_house/map_toys')
+for _key, _rows in {
+        'truck_side': """
+            iiiiii
+            yyyyyy
+            dddddd""",
+        'truck_far': """
+            iiiiii
+            ybyyby
+            dbddbd""",
+        'truck_nose': """
+            yyy
+            hdh
+            ddd""",
+        'truck_tail': """
+            iii
+            yyy
+            ddd""",
+        'truck_bed': """
+            yhhhyy
+            ykkkyy
+            ydddyy""",
+        'cab_side': """
+            yw
+            yy""",
+        'cab_far': """
+            wy
+            yy""",
+        'cab_glass': """
+            www
+            yyy""",
+        'cab_top': """
+            hh
+            yy
+            yy""",
+        'wheel': 'b',
+        'horse': """
+            ttt
+            ooo
+            ogo""",
+        'horse_top': 'ggt',
+        'horse_head': """
+            t
+            o""",
+        'man_blue': 'gsbn',
+        'man_red': 'gsrm',
+        'ball': """
+            crc
+            rrr
+            mmm""",
+        'ball_top': """
+            crc
+            rpr
+            crc""",
+        'brick': """
+            iii
+            yyy
+            ddd""",
+        'brick_top': """
+            iii
+            ihi
+            iii""",
+        'plate': """
+            blbl
+            bbbb
+            blbl
+            bbbb
+            blbl
+            bbbb""",
+        'plate_edge': 'nnnnnn'}.items():
+    TOYS.put(_key, art(_rows, TOY_INK))
+
+
 def map_toys():
-    """Dino's toys on the carpet: a yellow dump truck, a plastic horse, two action figures and a red ball."""
-    img = canvas()
-    for y in range(16):
-        for x in range(16):
-            px(img, x, y, (224, 190, 48) if y < 6 else (190, 50, 44) if y < 10 else (110, 90, 70) if y < 13 else (70, 110, 170))
-    for x in range(16):
-        px(img, x, 5, (170, 140, 30))
-    return img
+    return TOYS.image()
 
 
 def map_ball():
@@ -1174,9 +1246,9 @@ def dresser():
     return [box((1, 0, 3), (15, 14, 15), 'oak', over={'north': 'd'}), box((0.5, 14, 2.5), (15.5, 15, 15.5), 'oak')]
 
 
-@spec('map_dresser', {'oak': 'map_table', 'd': 'map_dresser', 'k': 'map_toys'}, 'map_dresser')
+@spec('map_dresser', {'oak': 'map_table', 'd': 'map_dresser', 's': 'map_toys'}, 'map_dresser')
 def m_map_dresser():
-    return dresser() + [box((3, 15, 8), (6, 18, 11), 'k', uv=(0, 0, 4, 4)), box((9, 15, 6), (13, 16, 12), 'k', uv=(0, 13, 6, 16))]
+    return dresser() + [part(TOYS, (3, 15, 8), (6, 18, 11), 'brick', up='brick_top', down='brick_top'), part(TOYS, (9, 15, 6), (13, 16, 12), 'plate_edge', up='plate', down='plate')]
 
 
 @spec('map_mom_dresser', {'oak': 'map_table', 'd': 'map_dresser_mom', 'l': 'map_lace', 'j': 'tv_wood', 'g': 'brass'}, 'map_dresser_mom')
@@ -1185,14 +1257,16 @@ def m_map_mom_dresser():
                         box((4.5, 17.5, 8.5), (7.5, 17.75, 10.5), 'g'), box((10.5, 15.25, 9), (11.5, 19, 10), 'l')]
 
 
-@spec('map_toys', {'k': 'map_toys'}, 'map_toys')
+@spec('map_toys', {'s': 'map_toys'}, 'map_toys')
 def m_map_toys():
     """On the carpet: the dump truck with its bed tipped, the plastic horse, two action figures face down, the ball."""
-    return [box((2, 0, 3), (8, 2.5, 6), 'k', uv=(0, 0, 6, 3)), box((6, 2.5, 3), (8, 4, 6), 'k', uv=(0, 0, 2, 2)),
-            box((2.5, 0, 2.5), (3.5, 1, 3), 'k', uv=(0, 13, 1, 14)), box((6.5, 0, 2.5), (7.5, 1, 3), 'k', uv=(0, 13, 1, 14)),
-            box((10, 0, 4), (13, 3, 5), 'k', uv=(0, 10, 3, 13)), box((12, 3, 4), (13, 4.5, 5), 'k', uv=(0, 10, 1, 11)),
-            box((4, 0, 10), (8, .8, 11), 'k', uv=(0, 13, 4, 14)), box((9, 0, 11), (12.5, .8, 12), 'k', uv=(0, 6, 4, 7)),
-            box((11, 0, 7), (14, 3, 10), 'k', uv=(0, 6, 3, 9))]
+    return [part(TOYS, (2, 0, 3), (8, 2.5, 6), north='truck_side', south='truck_far', east='truck_nose', west='truck_tail', up='truck_bed', down='truck_bed'),
+            part(TOYS, (6, 2.5, 3), (8, 4, 6), north='cab_side', south='cab_far', east='cab_glass', west='truck_tail', up='cab_top', down='cab_top'),
+            part(TOYS, (2.5, 0, 2.5), (3.5, 1, 3), 'wheel'), part(TOYS, (6.5, 0, 2.5), (7.5, 1, 3), 'wheel'),
+            part(TOYS, (10, 0, 4), (13, 3, 5), 'horse', up='horse_top', down='horse_top'), part(TOYS, (12, 3, 4), (13, 4.5, 5), 'horse_head'),
+            part(TOYS, (4, 0, 10), (8, .8, 11), 'man_blue', north='!man_blue', east=('man_blue', 3, 0)),
+            part(TOYS, (9, 0, 11), (12.5, .8, 12), 'man_red', north='!man_red', east=('man_red', 3, 0)),
+            part(TOYS, (11, 0, 7), (14, 3, 10), 'ball', up='ball_top', down='ball_top')]
 
 
 for _name, _w, _h in (('map_photo_father', 12, 10), ('map_photo_boys', 10, 10)):

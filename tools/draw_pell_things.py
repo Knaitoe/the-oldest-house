@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from draw_pell_house import A, NS, ROOT, new, fill, dot, speckle, shade, rgb, element  # noqa: E402
 from draw_pell_house import wood, metal, enamel, cloth, card, plastic, bevel, inset  # noqa: E402
 from draw_pell_house import materials as house_materials  # noqa: E402
+from redrawn import Sheet, art, part  # noqa: E402
 
 def line(im, pts, colour, a=255):
     for x, y in pts:
@@ -404,27 +405,33 @@ def tape_cabinet():
 
 
 def tv_front(lit=False):
-    """A big wooden-cased television, its screen dark and curved, a row of buttons beneath; a doily and nothing else on top."""
+    """A big wooden-cased television, its screen dark and curved, a row of knobs beside it and a rail beneath; a doily and nothing else on top.
+    0.4.850: twelve pixels a side, as its front is, in the picture's upper left corner; the wood goes on over the rest. The screen is seven by seven."""
     im = wood('#6a4a2e', 52223)
-    bevel(im, 0, 0, 16, 16, 12)
-    fill(im, 1, 1, 13, 12, '#1c1e1e'); fill(im, 1, 1, 13, 2, '#121414'); fill(im, 1, 1, 2, 12, '#121414')
-    fill(im, 2, 2, 12, 11, '#2c3232' if not lit else '#9fb7c4')
+    bevel(im, 0, 0, 12, 12, 12)
+    fill(im, 1, 1, 10, 10, '#1c1e1e'); fill(im, 1, 1, 10, 2, '#121414'); fill(im, 1, 1, 2, 10, '#121414')
+    fill(im, 2, 2, 9, 9, '#2c3232' if not lit else '#9fb7c4')
     if not lit:
-        dot(im, 3, 3, '#4a5454'); dot(im, 4, 3, '#4a5454'); dot(im, 3, 4, '#4a5454'); dot(im, 10, 9, '#384040'); dot(im, 9, 9, '#343a3a')
-    fill(im, 14, 2, 15, 11, '#3a2a1a')
-    for y in range(2, 11):
-        if y % 2 == 0:
-            dot(im, 14, y, '#2a1e12')
-    for y in (3, 5, 7):
-        dot(im, 14, y, '#c9b36a')
-    fill(im, 1, 13, 15, 15, '#4e3622'); bevel(im, 1, 13, 15, 15, 10)
+        dot(im, 3, 3, '#5a6666'); dot(im, 4, 3, '#4a5454'); dot(im, 3, 4, '#4a5454'); dot(im, 7, 7, '#384040')
+    curve(im)
+    fill(im, 10, 1, 11, 10, '#3a2a1a')
+    for y in (2, 4, 6):
+        dot(im, 10, y, '#c9b36a')
+    fill(im, 1, 10, 11, 11, '#4e3622')
     return im
+
+
+def curve(im):
+    """The tube's four corners, which its frame cuts off."""
+    for x in (2, 8):
+        for y in (2, 8):
+            dot(im, x, y, '#1c1e1e')
 
 
 # 0.4.527 (docs/PELL_HOUSE_BEDTIME_0_4_527.md): the home tape June plays every night, a birthday in this kitchen, on the television's
 # screen. Each picture is a sixteen-pixel cell of a strip the game plays through in TAPE_ORDER (ANIMATED): the cake carried in with its
 # candles lit, the camera's hand not quite still; the girl in her paper crown close to the lens, then laughing; the candles out; and the
-# tape tearing and rolling to the next year. The camera's date burns in the corner. The screen's picture is x 2 to 11 and y 2 to 10.
+# tape tearing and rolling to the next year. The camera's date burns in the corner. The screen's picture is x 2 to 8 and y 2 to 8.
 TAPE_ORDER = [0, 1, 0, 1, 0, 1, 0, 1, 2, 3, 2, 3, 2, 2, 4, 4, 4, 4, 5, 6]
 TAPE_FRAMETIME = 5
 
@@ -433,50 +440,47 @@ def tape_scene(im, frame, dx=0):
     """The kitchen on the tape: the bench's wall gone yellow on old tape, the table across the bottom, the cake on it; the girl at the
     right of it in her crown and her first school photograph's jumper. Lit or blown out; the girl stood back or leaning in."""
     def put(x, y, c):
-        if 2 <= x + dx <= 11 and 2 <= y <= 10:
+        if 2 <= x + dx <= 8 and 2 <= y <= 8:
             dot(im, x + dx, y, c)
-    for y in range(2, 11):
-        for x in range(1, 13):
-            put(x, y, '#c9b48e' if y < 8 else '#7c5a3c' if y == 8 else '#5e4430')
-    for x in range(1, 13):
-        put(x, 4, '#bea886')
-    # The cake: icing over a band, three candles.
-    for x in range(4, 8):
-        put(x, 6, '#f6efe2'); put(x, 7, '#d88a9a')
-    for x in (4, 6, 7):
-        put(x, 5, '#e8e0f0')
+    for y in range(2, 9):
+        for x in range(1, 11):
+            put(x, y, '#c9b48e' if y < 7 else '#7c5a3c' if y == 7 else '#5e4430')
+    for x in range(1, 11):
+        put(x, 3, '#bea886')
+    # The cake: icing over a band, two candles.
+    for x in range(3, 6):
+        put(x, 5, '#f6efe2'); put(x, 6, '#d88a9a')
+    for x in (3, 5):
+        put(x, 4, '#e8e0f0')
     if frame == 4:
-        put(4, 3, '#b4b0aa'); put(6, 4, '#c4c0ba'); put(7, 2, '#b4b0aa')
+        put(3, 2, '#b4b0aa'); put(5, 3, '#dcd8d2')
     else:
-        lit = ('#ffd25a', '#ffb04a') if frame == 0 else ('#ffb04a', '#ffe08a')
-        put(4, 4, lit[0]); put(6, 4, lit[1]); put(7, 4, lit[0])
+        lit = ('#ffd25a', '#ff9a3a') if frame == 0 else ('#ff9a3a', '#ffe08a')
+        put(3, 3, lit[0]); put(5, 3, lit[1])
     # The girl: further off by the cake, or leaning in to blow.
-    gx = 9 if frame != 4 else 8
+    gx = 7 if frame != 4 else 6
     for x in (gx, gx + 1):
-        put(x, 2, '#e8c04a'); put(x, 3, '#2a1e18'); put(x, 4, '#e8c4a0'); put(x, 5, '#a8364f'); put(x, 6, '#a8364f'); put(x, 7, '#a8364f')
+        put(x, 2, '#e8c04a'); put(x, 3, '#6a4630'); put(x, 4, '#e8c4a0'); put(x, 5, '#a8364f'); put(x, 6, '#a8364f')
     put(gx, 2, '#f0cc5a')
 
 
 def tape_face(im, laughing):
     """The girl close to the lens, in a paper crown; laughing, her eyes screwed shut."""
-    for y in range(2, 11):
-        for x in range(2, 12):
-            dot(im, x, y, '#c9b48e')
-    for x in range(3, 11):
-        dot(im, x, 2, '#e8c04a' if x % 2 else '#f4d870')
-    colours = {**NESSA, 'O': '#6a2a24'}
-    for gy, row in enumerate(NESSA_FACE[1:]):
-        for gx, c in enumerate(row):
-            # Laughing: the eyes screwed shut to a line, the mouth open.
-            if laughing and c in 'WI':
-                c = 's'
-            if laughing and c == 'M':
-                c = 'O'
-            dot(im, 3 + gx, 3 + gy, colours[c])
-    if laughing:
-        dot(im, 6, 9, colours['O']); dot(im, 7, 9, colours['O'])
-    for x in range(3, 11):
-        dot(im, x, 10, '#a8364f')
+    im.paste(art("""
+        yYyYyYy
+        HHHHHHH
+        HSSSSSH
+        HsSSSsH
+        HSOOOSH
+        HSOOOSH
+        jjjjjjj""" if laughing else """
+        yYyYyYy
+        HHHHHHH
+        HSSSSSH
+        HISSSIH
+        HSStSSH
+        HSMMMSH
+        jjjjjjj""", {**NESSA, 's': '#b08460', 't': '#d4ac88', 'O': '#6a2a24', 'y': '#e8c04a', 'Y': '#f4d870', 'j': '#a8364f'}), (2, 2))
 
 
 def tv_tape():
@@ -485,19 +489,20 @@ def tv_tape():
     for k in range(7):
         im = tv_front(True)
         if k in (0, 1):
-            tape_scene(im, k, dx=k)
+            tape_scene(im, k, dx=-k)
         elif k in (2, 3):
             tape_face(im, k == 3)
         elif k == 4:
             tape_scene(im, 4)
         else:
-            tape_scene(im, 4, dx=2 if k == 5 else -1)
+            tape_scene(im, 4, dx=1 if k == 5 else -1)
             # The tape tearing: a bright band across, then rolling down as it finds the next year.
-            for y in ((5, 6) if k == 5 else (8, 9)):
-                for x in range(2, 12):
-                    dot(im, x, y, '#e8ecee' if (x + y) % 3 else '#9aa4aa')
+            y = 4 if k == 5 else 6
+            for x in range(2, 9):
+                dot(im, x, y, '#e8ecee' if x % 3 else '#9aa4aa')
         if k < 5:
-            dot(im, 10, 10, '#ff9a3a'); dot(im, 11, 10, '#ff9a3a')
+            dot(im, 6, 8, '#ff9a3a'); dot(im, 7, 8, '#ff9a3a')
+        curve(im)
         frames.append(im)
     strip = Image.new('RGBA', (16, 16 * len(frames)), (0, 0, 0, 0))
     for i, im in enumerate(frames):
@@ -2204,14 +2209,87 @@ def circle_cells():
     return out
 
 
-def toys():
-    """The toys in their ring, on one sheet: a bear, a car, a dinosaur, and blocks."""
-    im = clear()
-    fill(im, 0, 0, 4, 4, '#a8783a'); dot(im, 1, 1, '#2a1a10'); dot(im, 2, 1, '#2a1a10')
-    fill(im, 4, 0, 9, 3, '#c03a3a'); dot(im, 5, 2, '#1e1e1e'); dot(im, 8, 2, '#1e1e1e')
-    fill(im, 9, 0, 13, 6, '#4a9a4a'); dot(im, 10, 1, '#1e1e1e')
-    fill(im, 0, 8, 3, 11, '#2a6ab8'); fill(im, 4, 8, 6, 10, '#e0b030')
-    return im
+# The toys in their ring, on one sheet: a bear, a car, a dinosaur, and blocks. 0.4.850: each side its own patch, a pixel to a pixel of the
+# model; the bear's face had looked out of all its sides. The dinosaur's eye is in the whole pixel of a head a pixel and a half wide.
+TOY_INK = {'b': '#a8783a', 'h': '#c4965a', 'd': '#865c2a', 'k': '#2a1a10', 'r': '#c03a3a', 'p': '#dc6058', 'm': '#8e2628', 'x': '#1e1e1e', 'w': '#bcd0d8', 'y': '#f0dc90',
+           'g': '#4a9a4a', 'l': '#6cba62', 'n': '#357a38', 'u': '#2a6ab8', 'v': '#4a8ad4', 'o': '#e0b030', 'q': '#f0cc60'}
+TOYS_SHEET = Sheet('block/pell/thing/toys')
+for _key, _rows in {
+        'bear_front': """
+            bbbb
+            dhhd
+            dhhd
+            bddb""",
+        'bear_back': """
+            bbbb
+            dbbd
+            dbbd
+            bddb""",
+        'bear_side': """
+            bbb
+            bdb
+            bdb
+            dbh""",
+        'bear_top': """
+            bbbb
+            bbbb
+            bbbb""",
+        'bear_face': """
+            bbb
+            khk
+            hkh""",
+        'bear_nape': """
+            bbb
+            bbb
+            ddd""",
+        'bear_cheek': """
+            bb
+            bb
+            dd""",
+        'bear_ears': """
+            dbd
+            bbb""",
+        'car_side': """
+            pwwwp
+            rxrxr""",
+        'car_nose': """
+            www
+            yry""",
+        'car_tail': """
+            www
+            mrm""",
+        'car_top': """
+            rwppr
+            rwppr
+            rwppr""",
+        'dino_side': """
+            lglg
+            gggg
+            gnng""",
+        'dino_end': """
+            gg
+            gg
+            gn""",
+        'dino_top': """
+            glgl
+            glgl""",
+        'dino_head': """
+            lll
+            gxg
+            ggg""",
+        'dino_brow': 'll',
+        'block': """
+            vvv
+            uuu
+            uuu""",
+        'block_top': """
+            vvv
+            vuu
+            vuu""",
+        'block_small': """
+            qq
+            oo"""}.items():
+    TOYS_SHEET.put(_key, art(_rows, TOY_INK))
 
 
 def small():
@@ -2241,7 +2319,7 @@ def small():
 def rest():
     out = small()
     out.update(circle_cells())
-    out['toys'] = toys()
+    out['toys'] = TOYS_SHEET.image()
     for name, label in (('box_winter', 'WINTER'), ('box_books', 'BOOKS'), ('box_dont', "DON'T")):
         a, b = box_pair(label); out[f'{name}_0'] = a; out[f'{name}_1'] = b
     a, b = chore_pair(); out['chore_chart_0'] = a; out['chore_chart_1'] = b
@@ -2365,7 +2443,7 @@ def thing_models():
                           {'v': 'recliner', 'w': 'recliner_worn'}, 'recliner')
     for lit in range(2):
         out[f'tv_cabinet_{lit}'] = m([element([0, 0, 2], [16, 10, 16], {'north': 'c', 'south': 'd', 'east': 'd', 'west': 'd', 'up': 'd', 'down': 'd'}, uv={'north': [0, 3, 16, 13]}),
-                             element([2, 10, 4], [14, 22, 15], {'north': 't', 'south': 'd', 'east': 'd', 'west': 'd', 'up': 'd'}, uv={'north': [0, 0, 16, 16]}),
+                             element([2, 10, 4], [14, 22, 15], {'north': 't', 'south': 'd', 'east': 'd', 'west': 'd', 'up': 'd'}, uv={'north': [0, 0, 12, 12]}),
                              element([4, 22, 8], [12, 22.2, 12], {'up': 'o'})],
                             {'c': 'tape_cabinet', 'd': 'wood_dark', 't': 'tv_lit' if lit else 'tv_front', 'o': 'doily'}, 'wood_dark')
     out['mantel_0'] = m([element([0, 0, 10], [16, 14, 16], {'north': 'b', 'east': 'b', 'west': 'b', 'south': 'b', 'up': 'b'}),
@@ -2822,6 +2900,14 @@ def thing_models():
     return out
 
 
+STANDING = ('north', 'south', 'east', 'west', 'up')
+
+
+def toy_box(lo, hi, all_=None, **faces):
+    """One box of a toy, exactly where it is given (part() rounds), each face on its patch of the sheet."""
+    return {**part(TOYS_SHEET, lo, hi, all_, **faces), 'from': lo, 'to': hi}
+
+
 def toy_parts(toy, dx, dz):
     """A toy standing on the circle's line in its cell, turned to face out from the circle's centre."""
     cx, cz = CIRCLE_CENTRE
@@ -2830,23 +2916,23 @@ def toy_parts(toy, dx, dz):
     px, pz = 8 + (cx + ox / d * CIRCLE_R - dx - .5) * 16, 8 + (cz + oz / d * CIRCLE_R - dz - .5) * 16
     px, pz = max(3, min(13, px)), max(3, min(13, pz))
     if toy == 'bear':
-        return [element([px - 2, 0.1, pz - 1.5], [px + 2, 4, pz + 1.5], {k: 'y' for k in ('north', 'south', 'east', 'west', 'up')}, uv={k: [0, 0, 4, 4] for k in ('north', 'south', 'east', 'west', 'up')}),
-                element([px - 1.5, 4, pz - 1], [px + 1.5, 6.5, pz + 1], {k: 'y' for k in ('north', 'south', 'east', 'west', 'up')}, uv={k: [0, 0, 3, 3] for k in ('north', 'south', 'east', 'west', 'up')})]
+        return [toy_box([px - 2, 0.1, pz - 1.5], [px + 2, 4, pz + 1.5], north='bear_front', south='bear_back', east='bear_side', west='!bear_side', up='bear_top'),
+                toy_box([px - 1.5, 4, pz - 1], [px + 1.5, 6.5, pz + 1], north='bear_face', south='bear_nape', east='bear_cheek', west='bear_cheek', up='bear_ears')]
     if toy == 'car':
-        return [element([px - 2.5, 0.1, pz - 1.5], [px + 2.5, 2, pz + 1.5], {k: 'y' for k in ('north', 'south', 'east', 'west', 'up')}, uv={k: [4, 0, 9, 3] for k in ('north', 'south', 'east', 'west', 'up')})]
+        return [toy_box([px - 2.5, 0.1, pz - 1.5], [px + 2.5, 2, pz + 1.5], 'car_side', east='car_tail', west='car_nose', up='car_top', only=STANDING)]
     if toy == 'dino':
-        return [element([px - 2, 0.1, pz - 1], [px + 2, 3, pz + 1], {k: 'y' for k in ('north', 'south', 'east', 'west', 'up')}, uv={k: [9, 0, 13, 3] for k in ('north', 'south', 'east', 'west', 'up')}),
-                element([px + 1, 2, pz - .5], [px + 2.5, 5, pz + .5], {k: 'y' for k in ('north', 'south', 'east', 'west', 'up')}, uv={k: [9, 3, 11, 6] for k in ('north', 'south', 'east', 'west', 'up')})]
-    return [element([px - 1.5, 0.1, pz - 1.5], [px + 1.5, 3, pz + 1.5], {k: 'y' for k in ('north', 'south', 'east', 'west', 'up')}, uv={k: [0, 8, 3, 11] for k in ('north', 'south', 'east', 'west', 'up')}),
-            element([px - 1, 3, pz - 1], [px + 1, 5, pz + 1], {k: 'y' for k in ('north', 'south', 'east', 'west', 'up')}, uv={k: [4, 8, 6, 10] for k in ('north', 'south', 'east', 'west', 'up')})]
-
+        return [toy_box([px - 2, 0.1, pz - 1], [px + 2, 3, pz + 1], 'dino_side', east='dino_end', west='dino_end', up='dino_top', only=STANDING),
+                toy_box([px + 1, 2, pz - .5], [px + 2.5, 5, pz + .5], north=('dino_head', .5, 0), south=('dino_head', 1, 0), east='dino_head', west='dino_head', up='dino_brow')]
+    return [toy_box([px - 1.5, 0.1, pz - 1.5], [px + 1.5, 3, pz + 1.5], 'block', up='block_top', only=STANDING),
+            toy_box([px - 1, 3, pz - 1], [px + 1, 5, pz + 1], 'block_small', only=STANDING)]
 
 
 def toy_elements(toy, dx, dz):
     """The toy's parts, standing on top of the floor cell (a block up from the cell's own floor)."""
     out = []
     for el in toy_parts(toy, dx, dz):
-        el = dict(el); el['from'] = [el['from'][0], el['from'][1] + 16, el['from'][2]]; el['to'] = [el['to'][0], el['to'][1] + 16, el['to'][2]]
+        el = {**el, 'faces': {f: {**spec, 'texture': '#y'} for f, spec in el['faces'].items()}}
+        el['from'] = [el['from'][0], el['from'][1] + 16, el['from'][2]]; el['to'] = [el['to'][0], el['to'][1] + 16, el['to'][2]]
         out.append(el)
     return out
 

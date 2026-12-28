@@ -279,7 +279,7 @@ def fitting_models():
     pole_el = element([7, 0, 7], [9, 16, 9], {'all': 'p'})
     m['notice_0'] = model([pole_el, element([2, 4, 6.5], [14, 14, 7.5], {'north': 'n', 'south': 'n', 'east': 'p', 'west': 'p', 'up': 'p', 'down': 'p'})], {'p': 'pole', 'n': 'notice'}, 'notice')
     m['sign_0'] = model([element([7, 0, 7], [9, 4, 9], {'all': 'p'}), element([0, 2, 6.5], [16, 16, 7.5], {'north': 's', 'south': 's'})], {'p': 'pole', 's': 'sign'}, 'pole')
-    m['marker_0'] = model([element([6, 0, 6], [10, 14, 10], {'north': 'm', 'south': 'm', 'east': 'm', 'west': 'm', 'up': 'm'}, uv={f: [0, 2, 4, 16] for f in ('north', 'south', 'east', 'west', 'up')})], {'m': 'post'}, 'post')
+    m['marker_0'] = model([element([6, 0, 6], [10, 14, 10], {'north': 'm', 'south': 'm', 'east': 'm', 'west': 'm', 'up': 'm'}, uv={**{f: [0, 2, 4, 16] for f in ('north', 'south', 'east', 'west')}, 'up': [0, 6, 4, 10]})], {'m': 'post'}, 'post')
     for st, tex in ((0, 'grate'), (1, 'grate_hand')):
         m[f'grate_{st}'] = model([element([0, 0, 0], [16, 16, 2], {'north': 'g', 'south': 'g'}), element([0, 0, 14], [16, 16, 16], {'north': 'g', 'south': 'g'})], {'g': tex}, tex)
     m['triangle_0'] = model([element([2, 0, 7.5], [14, 12, 8.5], {'north': 't', 'south': 't'}), element([3, 0, 5], [13, 1, 11], {'up': 'c', 'down': 'c'})], {'t': 'triangle', 'c': 'triangle_case'}, 'triangle')

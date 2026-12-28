@@ -597,9 +597,10 @@ def slope(lit):
     boxes = [b(0, 7.2, 8 - long, 16, 8.6, 8, None, spin=turn, up='pane', down='pane', north='frame', east='frame', west='frame', only=['up', 'down', 'north', 'east', 'west']),
              b(0, 7.2, 8, 16, 8.6, 8 + long, None, spin=turn, up='pane', down='pane', south='frame', east='frame', west='frame', only=['up', 'down', 'south', 'east', 'west'])]
     out = {'ambientocclusion': False, 'render_type': 'minecraft:cutout', 'textures': {'pane': NS + 'block/lake_house/skylight' + ('_lit' if lit else ''), 'frame': NS + 'block/lake_house/skylight_frame', 'particle': NS + 'block/lake_house/skylight_frame'}, 'elements': boxes}
-    for e in boxes:
-        for f in ('up', 'down'):
-            e['faces'][f]['uv'] = [0, 0, 16, 16]
+    # 0.4.850: each half takes as much of the picture as it is long, from the end where the frame is, so that the two make one window: its frame round it, and
+    # between that and the bars three rows of lights. From below it is the same picture seen through, so the bars lie under the bars.
+    for e, (v0, v1) in zip(boxes, ((0, long), (16 - long, 16))):
+        e['faces']['up']['uv'] = [0, v0, 16, v1]; e['faces']['down']['uv'] = [0, v1, 16, v0]
         for f in ('north', 'south'):
             if f in e['faces']:
                 e['faces'][f]['uv'] = [0, 0, 16, 1.4]

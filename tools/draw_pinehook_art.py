@@ -25,6 +25,7 @@ from PIL import Image
 
 from draw_tank_fittings import dot, fill, frame, element
 from draw_sphinx_fittings import noisy
+from redrawn import Sheet, art, part
 
 ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/the_oldest_house'
@@ -262,18 +263,31 @@ def duffel(state):
     for x in range(3, 13):
         dot(im, x, 8, '#c8c0a0' if x % 2 else '#8a8468')
     dot(im, 13, 8, '#d8b45a')
+    # 0.4.850: in the rows the bag's top does not show, its handle: webbing, seven pixels by two.
+    fill(im, 4, 0, 11, 1, '#4c4a32'); fill(im, 4, 1, 11, 2, WEB)
     return im
 
 
-def costume():
-    """The coverall, folded: seams and a zip in gray blue; and the mask's side of it, pale with two holes."""
-    im = noisy(['#4a5a68', '#465664', '#4e5e6c'], 6442)
-    for y in range(0, 16, 3):
-        for x in range(16):
-            dot(im, x, y, '#3a4854')
-    fill(im, 8, 0, 16, 16, '#d8ccb0')
-    dot(im, 10, 6, '#2a2820'); dot(im, 13, 6, '#2a2820'); fill(im, 10, 9, 14, 10, '#8a7a5a')
-    return im
+# The coverall, folded, in gray blue, and on it the rubber mask: 0.4.850, a pixel to a pixel of the model. The mask's face is written upright;
+# the model turns it so that it looks up at whoever stands before the bag.
+COSTUME_INK = {'l': '#5a6b7a', 'c': '#4a5a68', 'd': '#3a4854', 's': '#2e3a44', 'h': '#e6dcc4', 'm': '#d8ccb0', 'n': '#b8a884', 'e': '#2a2820', 'r': '#8a5a48'}
+COSTUME = Sheet('block/pinehook/costume')
+COSTUME.put('cloth', art("""
+    llllll
+    cccdcc
+    cccdcc
+    lccdcc
+    dddddd""", COSTUME_INK))
+COSTUME.put('folds', art("""
+    llllll
+    dddddd
+    cccccc""", COSTUME_INK))
+COSTUME.put('mask', art("""
+    hhh
+    eme
+    mnm
+    nrn""", COSTUME_INK))
+COSTUME.put('edge', art('nnnn', COSTUME_INK))
 
 
 def props():
@@ -781,7 +795,7 @@ def textures():
     t.update({f'lamp_{n}': lamp(n) for n in range(2)})
     t.update({f'stove_{n}': stove(n) for n in range(3)})
     t.update({f'duffel_{n}': duffel(n) for n in range(2)})
-    t.update({'duffel_front': duffel_front(), 'duffel_end': duffel_end(), 'costume': costume(), 'props': props(), 'rucksack': rucksack(), 'handle': handle()})
+    t.update({'duffel_front': duffel_front(), 'duffel_end': duffel_end(), 'costume': COSTUME.image(), 'props': props(), 'rucksack': rucksack(), 'handle': handle()})
     t.update({f'weekend_{v}': weekend(v) for v in ('front', 'end', 'top')})
     t.update({f'roll_{v}': roll(v) for v in ('front', 'end', 'top')})
     t.update({'suitcase_front': suitcase_side(False), 'suitcase_end': suitcase_side(True)})
@@ -833,10 +847,12 @@ def fitting_models():
     for n in range(3):
         m[f'tv_{n}'] = model([element([1, 0, 2], [15, 14, 14], front('f', 'o'))], {'f': f'tv_{n}', 'o': 'oak'}, 'oak')
         m[f'stove_{n}'] = model([element([0, 0, 0], [16, 15, 16], {'north': 'w', 'south': 'w', 'east': 'w', 'west': 'w', 'down': 'w', 'up': 't'})], {'w': 'white', 't': f'stove_{n}'}, 'white')
-        cloth, parts = {'north': 'f', 'south': 'f', 'east': 'e', 'west': 'e', 'down': 'c', 'up': 't'}, {'f': 'duffel_front', 'e': 'duffel_end', 'c': 'canvas', 't': 'duffel_0', 'i': 'duffel_1', 'k': 'costume', 'p': 'props'}
+        cloth, parts = {'north': 'f', 'south': 'f', 'east': 'e', 'west': 'e', 'down': 'c', 'up': 't'}, {'f': 'duffel_front', 'e': 'duffel_end', 'c': 'canvas', 't': 'duffel_0', 'i': 'duffel_1', 's': 'costume', 'p': 'props'}
         if n == 0:
-            kit_bag = [element([2, 0, 4], [14, 5, 12], cloth), element([2.5, 5, 5], [13.5, 6, 11], cloth), element([4, 6, 7], [5, 7, 9], {'all': 'f'}, uv={k: [4, 10, 5, 12] for k in FACES}),
-                       element([10, 6, 7], [11, 7, 9], {'all': 'f'}, uv={k: [4, 10, 5, 12] for k in FACES}), element([4, 7, 7], [11, 7.5, 9], {'all': 'f'}, uv={k: [4, 10, 6, 16] for k in FACES})]
+            post = {k: [4, 10, 5, 11] if k in ('north', 'south') else [4, 10, 6, 11] if k in ('east', 'west') else [4, 10, 5, 12] for k in FACES}
+            kit_bag = [element([2, 0, 4], [14, 5, 12], cloth), element([2.5, 5, 5], [13.5, 6, 11], cloth), element([4, 6, 7], [5, 7, 9], {'all': 'f'}, uv=post),
+                       element([10, 6, 7], [11, 7, 9], {'all': 'f'}, uv=post),
+                       element([4, 7, 7], [11, 7.5, 9], {'all': 't'}, uv={k: [4, 0, 11, 2] if k in ('up', 'down') else [4, 1, 11, 1.5] if k in ('north', 'south') else [4, 1, 6, 1.5] for k in FACES})]
             parts = {k: parts[k] for k in 'fect'}
         else:
             kit_bag = [element([2, 0, 4], [14, 5.5, 5], cloth), element([2, 0, 11], [14, 5.5, 12], cloth), element([2, 0, 5], [3, 5.5, 11], cloth), element([13, 0, 5], [14, 5.5, 11], cloth),
@@ -845,10 +861,10 @@ def fitting_models():
                        element([11.25, 2, 6], [12.5, 3.25, 9.5], {'all': 'p'}, uv={'up': [9, 0, 12, 16], 'east': [9, 0, 12, 16], 'west': [9, 0, 12, 16], 'north': [9, 0, 12, 3], 'south': [9, 13, 12, 16]},
                                rotation={'east': 90, 'west': 270})]
             if n == 1:
-                kit_bag += [element([3.5, 2, 5.5], [9, 4.5, 10.5], {'all': 'k'}, uv={k: [1, 1, 7, 6] for k in FACES}),
-                            element([4.5, 4.5, 6], [7.5, 5, 10], {'all': 'k'}, uv={'up': [8, 2, 16, 13], **{k: [8, 13, 12, 14] for k in ('north', 'south', 'east', 'west')}})]
+                kit_bag += [part(COSTUME, [3.5, 2, 5.5], [9, 4.5, 10.5], 'folds', up='cloth', down='cloth'),
+                            part(COSTUME, [4.5, 4.5, 6], [7.5, 5, 10], 'edge', up='!mask', down='mask')]
             else:
-                parts.pop('k')
+                parts.pop('s')
         m[f'duffel_{n}'] = model(kit_bag, parts, 'canvas')
     hull_faces = {'all': 'h'}
     bow = [element([2, 6, 2], [14, 7, 16], hull_faces), element([1, 6, 2], [2, 12, 16], hull_faces), element([14, 6, 2], [15, 12, 16], hull_faces),

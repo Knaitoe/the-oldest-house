@@ -1,0 +1,23 @@
+{
+ "authorization": "Owner, 23 December 2026: \"when you come across textures like this, where the quality is out of whack with the rest of the mod/minecraft, please revise them.\"",
+ "repainted": [
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/nursery_faces.png",
+   "review_04100_sha256": "4e127c2a2396ad8105b9b9028a7f9d6fd80e25d844a67a69fc83d205bb9ef0a6",
+   "sha256": "ff35ccf219bc728556622449eda780d074e07f0c617062dbfdc591d71ddef3ab",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/nursery_mobile.png",
+   "review_04100_sha256": "c6c642c7f0f9edef7a752c16beacd88fe2d305b1d145e10653076804878ca055",
+   "sha256": "c9ee151153c17b501dbc46ce58ba195ad0826f0bc6d0dbaf66b0344fcbcad947",
+   "size": [
+    16,
+    16
+   ]
+  }
+ ]
+}
