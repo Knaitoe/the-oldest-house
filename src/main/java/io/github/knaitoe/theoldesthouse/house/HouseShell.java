@@ -155,6 +155,10 @@ final class HouseShell {
         // the wall plate, so no roof underside ever shows inside it.
         c.fill(HouseLayout.HALL_MIN_X, 10, 1, HouseLayout.HALL_MAX_X, 10, 25, CEILING);
         fillIfAir(c, 18, 15, 13, 23, 15, 19, CEILING);
+        // 0.4.850: the bay is a step lower than the great room. Its eave comes in level with the great room's highest course, and its
+        // tiles showed over the window seat.
+        c.fill(5, 5, -1, 8, 5, -1, CEILING);
+        c.fill(5, 5, 0, 8, 5, 0, log(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.X));
     }
 
     private static void fillIfAir(HouseCanvas c, int x0, int y0, int z0, int x1, int y1, int z1, BlockState state) {
@@ -183,9 +187,10 @@ final class HouseShell {
 
     private static void carveOpenings(HouseCanvas c) {
         // Ground floor. Nothing ever crosses the hall axis.
-        c.clearBox(13, 1, 7, 13, 3, 8);   // hall -> great room, aligned with the hearth
-        c.clearBox(17, 1, 5, 17, 3, 6);   // hall -> dining end of the kitchen
-        c.clearBox(17, 1, 13, 17, 3, 14); // hall -> stair tower
+        // The wide openings of both floors first; the doorways one by one.
+        for (HouseLayout.Box opening : HouseLayout.OPENINGS) {
+            c.clearBox(opening.x0(), opening.y0(), opening.z0(), opening.x1(), opening.y1(), opening.z1());
+        }
         c.clearBox(13, 1, 20, 13, 2, 20); // hall -> study (door)
         c.clearBox(17, 1, 23, 17, 2, 23); // hall -> scullery (door)
         c.clearBox(HouseLayout.AXIS_X, 1, HouseLayout.FRONT_DOOR_Z,
@@ -200,9 +205,7 @@ final class HouseShell {
         // Upper floor.
         c.clearBox(13, 7, 4, 13, 8, 4);    // principal bedroom (door)
         c.clearBox(13, 7, 12, 13, 8, 12);  // literary bedroom (door)
-        c.clearBox(13, 7, 19, 13, 9, 20);  // long gallery
         c.clearBox(17, 7, 7, 17, 8, 7);    // maker loft (door)
-        c.clearBox(17, 7, 13, 17, 9, 14);  // stair tower landing
         c.clearBox(17, 7, 22, 17, 8, 22);  // box room (door)
     }
 
@@ -813,6 +816,7 @@ final class HouseShell {
                 || state.is(Blocks.MOSSY_STONE_BRICKS)
                 || state.is(Blocks.OAK_PLANKS)
                 || state.is(Blocks.SPRUCE_PLANKS)
-                || state.is(Blocks.BRICKS);
+                || state.is(Blocks.BRICKS)
+                || state.is(HouseBlocks.RUG_FLOOR.get()); // the study's rug, where it runs on under a table (0.4.850)
     }
 }

@@ -1,0 +1,59 @@
+{
+ "authorization": "Owner, 23 December 2026: \"when you come across textures like this, where the quality is out of whack with the rest of the mod/minecraft, please revise them.\"",
+ "repainted": [
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/literary_rug_authored.png",
+   "review_04100_sha256": "33de0e24527497e34b4ee921394ed722c1a1c70d6f303d486bc5ca737373d9ab",
+   "sha256": "efbaaa5e4840db6922effef87a5d4472b9a9dbbde0ff63ee5f9a63e84c80829f",
+   "size": [
+    64,
+    64
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/literary_rug_shifted.png",
+   "review_04100_sha256": "e6e313ba3fa575899f9a0c955522ed1ab930e4896e376582ff0a20f6ad72fe55",
+   "sha256": "7cc792f8b78f2c7dda80f26f5ce016f30925ce6f736acc342882e9ab02cf312f",
+   "size": [
+    64,
+    64
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/principal_rug_authored.png",
+   "review_04100_sha256": "ad48557c06f10d7b3d8e5c7c2d52ad874beaf79226d1ce63a604cea71b2196b2",
+   "sha256": "e8ab1ea949c24c0ac076b7326e65c731dcf08e449bfbe072108d8629139ebd37",
+   "size": [
+    64,
+    64
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/principal_rug_shifted.png",
+   "review_04100_sha256": "c3139d41aba4898069b09bb4f9faac62765ae93133cae9924813f4a1d8db587e",
+   "sha256": "09a35389ac8e4c90888c6f0d3012b9a913fad48efdc2205479e2136d5b83bbd4",
+   "size": [
+    64,
+    64
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/study_rug_authored.png",
+   "review_04100_sha256": "e8e482562aa5006662656ec1ce06baca4df65c51eeed41d1d5c968d45f632fb6",
+   "sha256": "f77444f0efbdcb4779d1b6435747a30ae9b5749e4bcf42bb1eca761898d5e004",
+   "size": [
+    64,
+    64
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/study_rug_shifted.png",
+   "review_04100_sha256": "73769da5ba2949532934d920a992950610b51d596afe9b431dc774991d139677",
+   "sha256": "4080a2208e8c8b21985dc62cbbdc0f5fb5cfbbf4adeb3c7a99986311767eb0da",
+   "size": [
+    64,
+    64
+   ]
+  }
+ ]
+}

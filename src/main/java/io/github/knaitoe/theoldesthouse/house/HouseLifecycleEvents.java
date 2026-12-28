@@ -61,6 +61,7 @@ public final class HouseLifecycleEvents {
     public static void onServerStarted(ServerStartedEvent event) {
         HouseSavedData data = HouseSavedData.get(event.getServer());
         HouseShifts.refreshCache(data);
+        HouseRugs.renewOnce(data, event.getServer().getLevel(HouseDimensions.INTERIOR), event.getServer().overworld());
         LabyrinthDoors.ensureHallwayDoor(event.getServer());
         HouseBetweenRoom.ensurePocket(event.getServer());
         if (!data.isSpawned() && data.lot() == null && LabyrinthBuilder.ground(event.getServer()) != null) {

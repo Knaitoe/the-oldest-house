@@ -156,7 +156,7 @@ final class HouseInteriors {
         for (int x = 5; x <= 8; x++) {
             c.set(x, 1, -1, stairs(Blocks.SPRUCE_STAIRS, Direction.NORTH));
         }
-        c.set(6, 5, -1, lantern(true));
+        c.set(6, 4, -1, lantern(true));
 
         // Sideboard under the long landscape.
         c.set(5, 1, 14, barrel(Direction.NORTH));
@@ -189,8 +189,7 @@ final class HouseInteriors {
      */
     private static void hall(HouseCanvas c) {
         int axis = HouseLayout.AXIS_X;
-        c.fill(axis, 1, HouseLayout.FRONT_DOOR_Z + 1, axis, 1, HouseLayout.THRESHOLD_Z - 1,
-                Blocks.RED_CARPET.defaultBlockState());
+        rug(c, HouseRugs.HALL);
 
         for (int z : new int[]{8, 14, 20, 24}) {
             c.set(axis, 5, z, lantern(true));
@@ -357,7 +356,7 @@ final class HouseInteriors {
         c.set(22, 4, 19, barrel(Direction.UP));
         c.set(22, 5, 19, lantern(false));
         c.set(23, 4, 19, stairs(Blocks.SPRUCE_STAIRS, Direction.EAST));
-        rug(c, 18, 4, 18, 23, 18, Blocks.GREEN_CARPET.defaultBlockState());
+        rug(c, HouseRugs.LANDING);
 
         // Pendant down the stair well.
         c.fill(20, 10, 17, 20, 14, 17, Blocks.CHAIN.defaultBlockState());
@@ -490,9 +489,7 @@ final class HouseInteriors {
         for (int x = HouseLayout.HALL_MIN_X; x <= HouseLayout.HALL_MAX_X; x++) {
             c.set(x, 7, 1, stairs(Blocks.SPRUCE_STAIRS, Direction.NORTH));
         }
-        for (int z = 2; z <= 25; z++) {
-            c.setIfAir(axis, 7, z, Blocks.RED_CARPET.defaultBlockState());
-        }
+        rug(c, HouseRugs.UPPER_HALL);
         for (int z : new int[]{5, 11, 17, 23}) {
             c.set(axis, 9, z, lantern(true));
         }
@@ -523,7 +520,7 @@ final class HouseInteriors {
                 .setValue(GrindstoneBlock.FACE, AttachFace.FLOOR)
                 .setValue(GrindstoneBlock.FACING, Direction.WEST));
 
-        rug(c, 21, 7, 5, 23, 7, Blocks.GREEN_CARPET.defaultBlockState());
+        rug(c, HouseRugs.LOFT);
     }
 
     /** A Tudor long gallery under the open cross-gable, lined with pictures. */
@@ -545,10 +542,7 @@ final class HouseInteriors {
         c.set(6, 7, 25, stairs(Blocks.DARK_OAK_STAIRS, Direction.SOUTH));
         c.set(10, 7, 25, chest(Direction.NORTH));
 
-        for (int x = 3; x <= 11; x++) {
-            c.setIfAir(x, 7, 20, Blocks.GRAY_CARPET.defaultBlockState());
-            c.setIfAir(x, 7, 21, Blocks.GRAY_CARPET.defaultBlockState());
-        }
+        rug(c, HouseRugs.GALLERY);
     }
 
     private static void boxRoom(HouseCanvas c) {
@@ -560,7 +554,9 @@ final class HouseInteriors {
         c.set(22, 7, 21, chest(Direction.SOUTH));
         c.set(19, 7, 21, stairs(Blocks.SPRUCE_STAIRS, Direction.NORTH));
         c.set(26, 7, 21, chiseled(Direction.WEST));
-        c.set(22, 10, 22, lantern(true));
+        // A beam in the ridge for the lantern, which had hung in the roof itself, among its tiles.
+        c.fill(22, 10, 22, 22, 10, 23, log(Blocks.DARK_OAK_LOG, Direction.Axis.Z));
+        c.set(22, 9, 22, lantern(true));
     }
 
     // ------------------------------------------------------------------
@@ -658,15 +654,20 @@ final class HouseInteriors {
     private static void rug(HouseCanvas c, HouseRugs.Rug rug) {
         for (int x = rug.x0(); x <= rug.x1(); x++) {
             for (int z = rug.z0(); z <= rug.z1(); z++) {
-                c.setIfAir(x, rug.y(), z, rug.laid(rug.authoredBlock(), x, z));
+                BlockState under = rug.under(false, x, z);
+                if (c.isAir(x, rug.y(), z)) {
+                    c.set(x, rug.y(), z, rug.laid(rug.authoredBlock(), x, z));
+                } else if (under != null) {
+                    c.set(x, rug.y() - 1, z, under);
+                }
             }
         }
     }
 
-    private static void rug(HouseCanvas c, int x0, int y, int z0, int x1, int z1, BlockState carpet) {
-        for (int x = x0; x <= x1; x++) {
-            for (int z = z0; z <= z1; z++) {
-                c.setIfAir(x, y, z, carpet);
+    private static void rug(HouseCanvas c, HouseRugs.Runner rug) {
+        for (int x = rug.x0(); x <= rug.x1(); x++) {
+            for (int z = rug.z0(); z <= rug.z1(); z++) {
+                c.setIfAir(x, rug.y(), z, rug.laid(x, z));
             }
         }
     }

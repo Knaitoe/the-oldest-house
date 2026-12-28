@@ -50,6 +50,7 @@ public final class HouseSavedData extends SavedData {
     private int roomArmedAge = -1;
     private boolean roomTraversed;
     private int roomLayout;
+    private int rugLayout;
 
     // Subtle changes (see HouseShifts) and the hallway's roll.
     private int shiftsTriggered;
@@ -100,6 +101,7 @@ public final class HouseSavedData extends SavedData {
         data.roomArmedAge = tag.contains("RoomArmedAge") ? tag.getInt("RoomArmedAge") : data.roomRevealedAge;
         data.roomTraversed = tag.getBoolean("RoomTraversed");
         data.roomLayout = tag.getInt("RoomLayout");
+        data.rugLayout = tag.getInt("RugLayout");
         data.shiftsTriggered = tag.getInt("ShiftsTriggered");
         data.shiftDryMornings = tag.getInt("ShiftDryMornings");
         data.hallwayMissedMornings = tag.getInt("HallwayMissedMornings");
@@ -147,6 +149,7 @@ public final class HouseSavedData extends SavedData {
         tag.putInt("RoomArmedAge", roomArmedAge);
         tag.putBoolean("RoomTraversed", roomTraversed);
         tag.putInt("RoomLayout", roomLayout);
+        tag.putInt("RugLayout", rugLayout);
         tag.putInt("ShiftsTriggered", shiftsTriggered);
         tag.putInt("ShiftDryMornings", shiftDryMornings);
         tag.putInt("HallwayMissedMornings", hallwayMissedMornings);
@@ -253,6 +256,7 @@ public final class HouseSavedData extends SavedData {
         houseY = origin.getY();
         houseZ = origin.getZ();
         layoutVersion = HouseLayout.LAYOUT_VERSION;
+        rugLayout = HouseRugs.LAYOUT;
         refreshOriginCache();
         setDirty();
     }
@@ -386,6 +390,16 @@ public final class HouseSavedData extends SavedData {
 
     public void setRoomLayout(int layout) {
         roomLayout = layout;
+        setDirty();
+    }
+
+    /** Which rugs the House has been given (see {@link HouseRugs#LAYOUT}): none yet of the woven ones in a House set down before 0.4.850. */
+    int rugLayout() {
+        return rugLayout;
+    }
+
+    void setRugLayout(int layout) {
+        rugLayout = layout;
         setDirty();
     }
 
@@ -541,6 +555,7 @@ public final class HouseSavedData extends SavedData {
         roomArmedAge = -1;
         roomTraversed = false;
         roomLayout = 0;
+        rugLayout = 0;
         shiftsTriggered = 0;
         shiftDryMornings = 0;
         hallwayMissedMornings = 0;

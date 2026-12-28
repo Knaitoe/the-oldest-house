@@ -10,8 +10,11 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 /** A continuous thin rug over its floor, including the floor beneath furniture legs. */
 public final class RugFloorBlock extends Block {
     public static final MapCodec<RugFloorBlock> CODEC=simpleCodec(RugFloorBlock::new);
-    /** The last is the slate one again, let into Usher's black boards: they are the ceiling of the vault below (0.4.845). */
-    public enum Tone implements StringRepresentable{GRAY,BROWN,RED,SLATE,STUDIO;public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}}
+    /**
+     * STUDIO is the slate one again, let into Usher's black boards: they are the ceiling of the vault below (0.4.845). The last two carry the
+     * rug of the manor's study on under what stands on it, in either of its colorings (0.4.850).
+     */
+    public enum Tone implements StringRepresentable{GRAY,BROWN,RED,SLATE,STUDIO,STUDY_AUTHORED,STUDY_SHIFTED;public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}}
     public enum Rim implements StringRepresentable{CENTER,NORTH,SOUTH,EAST,WEST,NORTH_EAST,NORTH_WEST,SOUTH_EAST,SOUTH_WEST;public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
         /** The piece at x,z of a rug that covers x0,z0 to x1,z1. */
         public static Rim at(int x,int z,int x0,int z0,int x1,int z1){

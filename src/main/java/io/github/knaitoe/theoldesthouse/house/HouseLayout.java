@@ -298,6 +298,15 @@ public final class HouseLayout {
     // Openings
     // ------------------------------------------------------------------
 
+    /** The wide openings between two rooms that have no door: their cells belong to neither room, and nothing stands in them. */
+    public static final List<Box> OPENINGS = List.of(
+            new Box(13, 1, 7, 13, 3, 8),    // hall to great room, aligned with the hearth
+            new Box(17, 1, 5, 17, 3, 6),    // hall to the dining end of the kitchen
+            new Box(17, 1, 13, 17, 3, 14),  // hall to the stair tower
+            new Box(13, 7, 19, 13, 9, 20),  // upper hall to the long gallery
+            new Box(17, 7, 13, 17, 9, 14)   // upper hall to the landing of the stair tower
+    );
+
     public static final ExteriorDoor FRONT_DOOR = new ExteriorDoor("front", AXIS_X, 1, FRONT_DOOR_Z, Face.NORTH);
     public static final ExteriorDoor BACK_DOOR = new ExteriorDoor("back", 26, 1, 12, Face.SOUTH);
     public static final List<ExteriorDoor> EXTERIOR_DOORS = List.of(FRONT_DOOR, BACK_DOOR);
@@ -441,6 +450,16 @@ public final class HouseLayout {
             }
         }
         return false;
+    }
+
+    /** True in a room or in one of the {@link #OPENINGS} between two: no part of a roof is ever set there. */
+    public static boolean isRoomOrOpening(int x, int y, int z) {
+        for (Box opening : OPENINGS) {
+            if (opening.contains(x, y, z)) {
+                return true;
+            }
+        }
+        return isRoomInterior(x, y, z);
     }
 
     /** True inside any storey's wall-inclusive volume (rooms, walls and openings). */

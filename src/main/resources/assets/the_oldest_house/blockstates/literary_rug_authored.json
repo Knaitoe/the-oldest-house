@@ -1,7 +1,31 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/literary_rug_authored"
+    "rim=center": {
+      "model": "the_oldest_house:block/manor_rug/literary_rug_authored_0"
+    },
+    "rim=north": {
+      "model": "the_oldest_house:block/manor_rug/literary_rug_authored_1"
+    },
+    "rim=north_east": {
+      "model": "the_oldest_house:block/manor_rug/literary_rug_authored_3"
+    },
+    "rim=east": {
+      "model": "the_oldest_house:block/manor_rug/literary_rug_authored_2"
+    },
+    "rim=south_east": {
+      "model": "the_oldest_house:block/manor_rug/literary_rug_authored_6"
+    },
+    "rim=south": {
+      "model": "the_oldest_house:block/manor_rug/literary_rug_authored_4"
+    },
+    "rim=south_west": {
+      "model": "the_oldest_house:block/manor_rug/literary_rug_authored_12"
+    },
+    "rim=west": {
+      "model": "the_oldest_house:block/manor_rug/literary_rug_authored_8"
+    },
+    "rim=north_west": {
+      "model": "the_oldest_house:block/manor_rug/literary_rug_authored_9"
     }
   }
 }

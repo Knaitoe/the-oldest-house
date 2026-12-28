@@ -2016,6 +2016,198 @@
     "east=true,north=true,south=true,weave=hearth,west=true": {
       "model": "the_oldest_house:block/woven_rug/hearth_15"
     },
+    "east=false,north=false,south=false,weave=manor_hall,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_hall_0"
+    },
+    "east=false,north=true,south=false,weave=manor_hall,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_hall_1"
+    },
+    "east=true,north=false,south=false,weave=manor_hall,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_hall_2"
+    },
+    "east=true,north=true,south=false,weave=manor_hall,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_hall_3"
+    },
+    "east=false,north=false,south=true,weave=manor_hall,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_hall_4"
+    },
+    "east=false,north=true,south=true,weave=manor_hall,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_hall_5"
+    },
+    "east=true,north=false,south=true,weave=manor_hall,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_hall_6"
+    },
+    "east=true,north=true,south=true,weave=manor_hall,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_hall_7"
+    },
+    "east=false,north=false,south=false,weave=manor_hall,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_hall_8"
+    },
+    "east=false,north=true,south=false,weave=manor_hall,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_hall_9"
+    },
+    "east=true,north=false,south=false,weave=manor_hall,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_hall_10"
+    },
+    "east=true,north=true,south=false,weave=manor_hall,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_hall_11"
+    },
+    "east=false,north=false,south=true,weave=manor_hall,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_hall_12"
+    },
+    "east=false,north=true,south=true,weave=manor_hall,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_hall_13"
+    },
+    "east=true,north=false,south=true,weave=manor_hall,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_hall_14"
+    },
+    "east=true,north=true,south=true,weave=manor_hall,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_hall_15"
+    },
+    "east=false,north=false,south=false,weave=manor_landing,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_landing_0"
+    },
+    "east=false,north=true,south=false,weave=manor_landing,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_landing_1"
+    },
+    "east=true,north=false,south=false,weave=manor_landing,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_landing_2"
+    },
+    "east=true,north=true,south=false,weave=manor_landing,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_landing_3"
+    },
+    "east=false,north=false,south=true,weave=manor_landing,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_landing_4"
+    },
+    "east=false,north=true,south=true,weave=manor_landing,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_landing_5"
+    },
+    "east=true,north=false,south=true,weave=manor_landing,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_landing_6"
+    },
+    "east=true,north=true,south=true,weave=manor_landing,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_landing_7"
+    },
+    "east=false,north=false,south=false,weave=manor_landing,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_landing_8"
+    },
+    "east=false,north=true,south=false,weave=manor_landing,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_landing_9"
+    },
+    "east=true,north=false,south=false,weave=manor_landing,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_landing_10"
+    },
+    "east=true,north=true,south=false,weave=manor_landing,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_landing_11"
+    },
+    "east=false,north=false,south=true,weave=manor_landing,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_landing_12"
+    },
+    "east=false,north=true,south=true,weave=manor_landing,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_landing_13"
+    },
+    "east=true,north=false,south=true,weave=manor_landing,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_landing_14"
+    },
+    "east=true,north=true,south=true,weave=manor_landing,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_landing_15"
+    },
+    "east=false,north=false,south=false,weave=manor_loft,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_loft_0"
+    },
+    "east=false,north=true,south=false,weave=manor_loft,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_loft_1"
+    },
+    "east=true,north=false,south=false,weave=manor_loft,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_loft_2"
+    },
+    "east=true,north=true,south=false,weave=manor_loft,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_loft_3"
+    },
+    "east=false,north=false,south=true,weave=manor_loft,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_loft_4"
+    },
+    "east=false,north=true,south=true,weave=manor_loft,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_loft_5"
+    },
+    "east=true,north=false,south=true,weave=manor_loft,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_loft_6"
+    },
+    "east=true,north=true,south=true,weave=manor_loft,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_loft_7"
+    },
+    "east=false,north=false,south=false,weave=manor_loft,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_loft_8"
+    },
+    "east=false,north=true,south=false,weave=manor_loft,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_loft_9"
+    },
+    "east=true,north=false,south=false,weave=manor_loft,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_loft_10"
+    },
+    "east=true,north=true,south=false,weave=manor_loft,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_loft_11"
+    },
+    "east=false,north=false,south=true,weave=manor_loft,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_loft_12"
+    },
+    "east=false,north=true,south=true,weave=manor_loft,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_loft_13"
+    },
+    "east=true,north=false,south=true,weave=manor_loft,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_loft_14"
+    },
+    "east=true,north=true,south=true,weave=manor_loft,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_loft_15"
+    },
+    "east=false,north=false,south=false,weave=manor_gallery,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_gallery_0"
+    },
+    "east=false,north=true,south=false,weave=manor_gallery,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_gallery_1"
+    },
+    "east=true,north=false,south=false,weave=manor_gallery,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_gallery_2"
+    },
+    "east=true,north=true,south=false,weave=manor_gallery,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_gallery_3"
+    },
+    "east=false,north=false,south=true,weave=manor_gallery,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_gallery_4"
+    },
+    "east=false,north=true,south=true,weave=manor_gallery,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_gallery_5"
+    },
+    "east=true,north=false,south=true,weave=manor_gallery,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_gallery_6"
+    },
+    "east=true,north=true,south=true,weave=manor_gallery,west=false": {
+      "model": "the_oldest_house:block/woven_rug/manor_gallery_7"
+    },
+    "east=false,north=false,south=false,weave=manor_gallery,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_gallery_8"
+    },
+    "east=false,north=true,south=false,weave=manor_gallery,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_gallery_9"
+    },
+    "east=true,north=false,south=false,weave=manor_gallery,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_gallery_10"
+    },
+    "east=true,north=true,south=false,weave=manor_gallery,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_gallery_11"
+    },
+    "east=false,north=false,south=true,weave=manor_gallery,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_gallery_12"
+    },
+    "east=false,north=true,south=true,weave=manor_gallery,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_gallery_13"
+    },
+    "east=true,north=false,south=true,weave=manor_gallery,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_gallery_14"
+    },
+    "east=true,north=true,south=true,weave=manor_gallery,west=true": {
+      "model": "the_oldest_house:block/woven_rug/manor_gallery_15"
+    },
     "east=false,north=false,south=false,weave=awning_diner,west=false": {
       "model": "the_oldest_house:block/woven_rug/awning_diner_0"
     },

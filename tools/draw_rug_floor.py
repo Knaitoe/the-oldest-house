@@ -6,6 +6,9 @@ now, drawn whole and cut into its nine pieces, so that the bands of its border a
 red one with a border of flowers, a brown one in stripes, and two plain ones, gray and slate, with a pair of lines round them.
 
 0.4.845: the slate one lies in Usher's studio too, over the vault, and there it has that house's black boards beneath it.
+
+0.4.850: the rug of the manor's study, in either of its colorings, lies in the boards under the armchair and the barrel that stand on it. Its
+pictures are drawn by tools/draw_manor_rugs.py.
 """
 import random
 
@@ -14,6 +17,7 @@ from PIL import Image
 import redrawn
 from redrawn import NS, mix, tone
 from draw_cold_room_art import shade
+from draw_manor_rugs import SIDES
 
 TONES = ('gray', 'brown', 'red', 'slate')
 # The picture of a rug three blocks by three: which column and row of it each piece is.
@@ -23,6 +27,7 @@ SIZE = 48
 BOARDS = 'minecraft:block/spruce_planks'
 # What a tone looks like, and what is under it.
 LAID = {**{name: (name, BOARDS) for name in TONES}, 'studio': ('slate', f'{NS}block/usher/floor')}
+STUDY = ('study_authored', 'study_shifted')
 # A flower of the red rug's border, eight pixels from the next: its heart, its petals, the leaves between two.
 FLOWER = ('...l....',
           '..p.p..l',
@@ -107,7 +112,11 @@ def data():
         for part in RIMS:
             out[f'models/block/rug_{name}_{part}.json'] = {'parent': 'minecraft:block/cube_bottom_top', 'textures': {
                 'top': f'{NS}block/rug_floor/{rug_of}_{part}', 'side': boards, 'bottom': boards}}
-    out['blockstates/rug_floor.json'] = {'variants': {f'rim={part},tone={name}': {'model': f'{NS}block/rug_{name}_{part}'} for name in LAID for part in
+    for name in STUDY:
+        for part, sides in SIDES.items():
+            out[f'models/block/rug_{name}_{part}.json'] = {'parent': f'{NS}block/woven_rug/floor_{sides}', 'textures': {
+                'rug': f"{NS}block/{name.replace('study', 'study_rug')}", 'floor': 'minecraft:block/oak_planks'}}
+    out['blockstates/rug_floor.json'] = {'variants': {f'rim={part},tone={name}': {'model': f'{NS}block/rug_{name}_{part}'} for name in (*LAID, *STUDY) for part in
                                                       ('center', 'north', 'south', 'east', 'west', 'north_east', 'north_west', 'south_east', 'south_west')}}
     return out
 

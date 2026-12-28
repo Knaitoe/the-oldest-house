@@ -10,6 +10,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 
 /**
@@ -19,7 +20,8 @@ import net.minecraft.world.level.block.state.properties.SlabType;
  * its own surface so valleys and overhangs stay watertight; when two roofs
  * claim the same cell, the one for which that cell lies deeper inside its own
  * footprint wins (a gable's ridge beats a neighbour's eave). Roof blocks are
- * never placed inside rooms or over existing walls.
+ * never placed inside rooms, in the openings between them or over existing
+ * walls.
  */
 final class HouseRoofs {
     private static final BlockState RIDGE_SLAB =
@@ -55,14 +57,14 @@ final class HouseRoofs {
         }
 
         for (Candidate candidate : surface.values()) {
-            if (HouseLayout.isRoomInterior(candidate.x, candidate.y, candidate.z)) {
+            if (HouseLayout.isRoomOrOpening(candidate.x, candidate.y, candidate.z)) {
                 continue;
             }
             canvas.setIfAir(candidate.x, candidate.y, candidate.z, surfaceState(candidate.roof, candidate.x, candidate.z));
         }
 
         for (Candidate candidate : surface.values()) {
-            lineUnderside(canvas, candidate.x, candidate.y, candidate.z);
+            lineUnderside(canvas, candidate.roof, candidate.x, candidate.y, candidate.z);
         }
 
         for (Roof roof : roofs) {
@@ -73,13 +75,22 @@ final class HouseRoofs {
     /**
      * Rooms open to the roof would otherwise see the stepped underside of the
      * tile stairs. Boarding each step with an upside-down plank stair turns
-     * it into a continuous sloped ceiling.
+     * it into a continuous sloped ceiling. Under a ridge of one course runs a
+     * ridge beam (0.4.850), or a board where a beam would stand before a window.
      */
-    private static void lineUnderside(HouseCanvas canvas, int x, int y, int z) {
+    private static void lineUnderside(HouseCanvas canvas, Roof roof, int x, int y, int z) {
         BlockState tile = canvas.get(x, y, z);
-        if (!tile.is(Blocks.DEEPSLATE_TILE_STAIRS)
-                || !HouseLayout.isRoomInterior(x, y - 1, z)
-                || !canvas.isAir(x, y - 1, z)) {
+        if (!HouseLayout.isRoomInterior(x, y - 1, z) || !canvas.isAir(x, y - 1, z)) {
+            return;
+        }
+        if (tile.is(Blocks.DEEPSLATE_TILE_SLAB)) {
+            Direction along = roof.kind() == RoofKind.RIDGE_Z ? Direction.SOUTH : Direction.EAST;
+            boolean lit = canvas.get(x + along.getStepX(), y - 1, z + along.getStepZ()).is(Blocks.GLASS_PANE)
+                    || canvas.get(x - along.getStepX(), y - 1, z - along.getStepZ()).is(Blocks.GLASS_PANE);
+            canvas.set(x, y - 1, z, lit ? HouseCanvas.trapdoor(Blocks.SPRUCE_TRAPDOOR, along, Half.TOP, false) : HouseCanvas.log(Blocks.DARK_OAK_LOG, along.getAxis()));
+            return;
+        }
+        if (!tile.is(Blocks.DEEPSLATE_TILE_STAIRS)) {
             return;
         }
         Direction uphill = tile.getValue(StairBlock.FACING);
@@ -160,7 +171,7 @@ final class HouseRoofs {
                 boolean kingPost = across == centre || (evenWidth && across == centre + 1);
 
                 for (int y = roof.wallTop() + 1; y <= top; y++) {
-                    if (HouseLayout.isRoomInterior(x, y, z)) {
+                    if (HouseLayout.isRoomOrOpening(x, y, z)) {
                         continue;
                     }
                     canvas.setIfAir(x, y, z, kingPost ? TIMBER_POST : PLASTER);
@@ -197,7 +208,7 @@ final class HouseRoofs {
                     int x = ridgeAlongZ ? across : along;
                     int z = ridgeAlongZ ? along : across;
                     int y = roof.height(x, z) - 1;
-                    if (HouseLayout.isRoomInterior(x, y, z)) {
+                    if (HouseLayout.isRoomOrOpening(x, y, z)) {
                         continue;
                     }
 
@@ -231,7 +242,7 @@ final class HouseRoofs {
                 }
 
                 int y = roof.baseY() - 1;
-                if (HouseLayout.isRoomInterior(x, y, z)) {
+                if (HouseLayout.isRoomOrOpening(x, y, z)) {
                     continue;
                 }
                 canvas.setIfAir(x, y, z, HouseCanvas.stairsTop(Blocks.DARK_OAK_STAIRS, toWall));

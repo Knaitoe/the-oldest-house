@@ -36,6 +36,7 @@ import io.github.knaitoe.theoldesthouse.house.HouseSoundBridge;
 import io.github.knaitoe.theoldesthouse.house.HouseStageManager;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlace;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlaces;
+import io.github.knaitoe.theoldesthouse.labyrinth.WovenRugBlock;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.core.BlockPos;
@@ -219,30 +220,159 @@ public final class HouseProgressionTests {
         // In a column of its own: a manor beside the one HouseStructureTests builds puts its cellar in that one's yard, or not, as the cases' places fall out.
         BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(300, 8, 148);
         HouseBuilder.build(level, origin);
-        bordered(helper, level, origin, HouseRugs.GREAT_ROOM.authoredBlock());
+        bordered(helper, level, origin, HouseRugs.GREAT_ROOM, false);
         HouseRugs.shift(level, origin);
-        bordered(helper, level, origin, HouseRugs.GREAT_ROOM.shiftedBlock());
+        bordered(helper, level, origin, HouseRugs.GREAT_ROOM, true);
         helper.succeed();
     }
 
-    private static void bordered(GameTestHelper helper, ServerLevel level, BlockPos origin, Block carpet) {
-        HouseRugs.Rug rug = HouseRugs.GREAT_ROOM;
+    /** 0.4.850: so are the study's and the bedrooms', and the study's carries on under the armchair and the barrel that stand on it. */
+    @GameTest(template = "empty", timeoutTicks = 2400)
+    public static void theRugsOfTheStudyAndTheBedroomsAreOneRugEach(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(420, 8, 148);
+        HouseBuilder.build(level, origin);
+        for (HouseRugs.Rug rug : HouseRugs.SHIFTING) {
+            bordered(helper, level, origin, rug, false);
+        }
+        HouseRugs.shift(level, origin);
+        for (HouseRugs.Rug rug : HouseRugs.SHIFTING) {
+            bordered(helper, level, origin, rug, true);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * 0.4.850: a House set down with older rugs gets the woven ones when its world is next opened, once, in whichever colors they lie by
+     * then. What a player has laid or taken up there stays as they left it, and so does a carpet on the lawn behind the hall.
+     */
+    @GameTest(template = "empty", timeoutTicks = 2400)
+    public static void aHouseFromBeforeIsGivenItsRugs(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(540, 8, 148);
+        int keep = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+        HouseBuilder.build(level, origin);
+        HouseBuilder.revealImpossibleDoor(level, origin);
+        HouseImpossibleHallway.build(level, origin);
+
+        // As it was set down before: wool for the runners, and rugs of middle pieces over bare boards.
+        for (HouseRugs.Runner runner : HouseRugs.RUNNERS) {
+            for (int x = runner.x0(); x <= runner.x1(); x++) {
+                for (int z = runner.z0(); z <= runner.z1(); z++) {
+                    level.setBlock(origin.offset(x, runner.y(), z), runner.before().defaultBlockState(), keep);
+                }
+            }
+        }
+        int axis = HouseLayout.AXIS_X;
+        for (int z = HouseImpossibleHallway.START_Z_OFFSET; z < HouseImpossibleHallway.END_Z_OFFSET; z++) {
+            level.setBlock(origin.offset(axis, 1, z), Blocks.RED_CARPET.defaultBlockState(), keep);
+        }
+        for (HouseRugs.Rug rug : HouseRugs.SHIFTING) {
+            // The bedroom's has traded its colors since.
+            Block lies = rug == HouseRugs.PRINCIPAL_BEDROOM ? rug.shiftedBlock() : rug.authoredBlock();
+            for (int x = rug.x0(); x <= rug.x1(); x++) {
+                for (int z = rug.z0(); z <= rug.z1(); z++) {
+                    BlockPos at = origin.offset(x, rug.y(), z);
+                    if (level.getBlockState(at).is(rug.authoredBlock())) {
+                        level.setBlock(at, lies.defaultBlockState(), keep);
+                    } else if (rug == HouseRugs.STUDY) {
+                        level.setBlock(at.below(), Blocks.OAK_PLANKS.defaultBlockState(), keep);
+                    }
+                }
+            }
+        }
+        BlockPos laid = origin.offset(axis, 7, 9);
+        BlockPos taken = origin.offset(axis, 7, 12);
+        level.setBlock(laid, Blocks.YELLOW_CARPET.defaultBlockState(), keep);
+        level.setBlock(taken, Blocks.AIR.defaultBlockState(), keep);
+
+        var registries = level.registryAccess();
+        HouseSavedData set = new HouseSavedData();
+        set.markSpawned(origin);
+        set.markInteriorInitialized();
+        set.markImpossibleDoorRevealed();
+        CompoundTag tag = set.save(new CompoundTag(), registries);
+        tag.remove("RugLayout");
+
+        // In the Overworld there is a yard behind the hall, and what lies on it is nobody's but whoever laid it there.
+        HouseRugs.renewOnce(HouseSavedData.load(tag, registries), null, level);
+        renewed(helper, level, origin, laid, taken);
+        helper.assertTrue(level.getBlockState(origin.offset(axis, 1, HouseLayout.THRESHOLD_Z + 4)).is(Blocks.RED_CARPET),
+                "a red carpet on the lawn stays, was " + level.getBlockState(origin.offset(axis, 1, HouseLayout.THRESHOLD_Z + 4)));
+
+        // In the House dimension the hallway is behind it.
+        HouseSavedData data = HouseSavedData.load(tag, registries);
+        HouseRugs.renewOnce(data, level, level);
+        renewed(helper, level, origin, laid, taken);
+        for (int z = HouseImpossibleHallway.START_Z_OFFSET; z < HouseImpossibleHallway.END_Z_OFFSET; z++) {
+            helper.assertTrue(level.getBlockState(origin.offset(axis, 1, z)) == HouseRugs.goingOn(),
+                    "the hallway's runner at z " + z + " is the hall's, was " + level.getBlockState(origin.offset(axis, 1, z)));
+        }
+
+        // Once: a strip of red wool somebody lays down there afterward is theirs, and so it is in a House set down with these rugs.
+        level.setBlock(laid, Blocks.RED_CARPET.defaultBlockState(), keep);
+        HouseRugs.renewOnce(HouseSavedData.load(data.save(new CompoundTag(), registries), registries), level, level);
+        HouseRugs.renewOnce(set, level, level);
+        helper.assertTrue(level.getBlockState(laid).is(Blocks.RED_CARPET), "a House is given its rugs once, but " + level.getBlockState(laid) + " has taken a player's place");
+        helper.succeed();
+    }
+
+    /** All of a House's rugs lie as they are set down now, but for the two places a player has had their hands on. */
+    private static void renewed(GameTestHelper helper, ServerLevel level, BlockPos origin, BlockPos laid, BlockPos taken) {
+        for (HouseRugs.Runner runner : HouseRugs.RUNNERS) {
+            for (int x = runner.x0(); x <= runner.x1(); x++) {
+                for (int z = runner.z0(); z <= runner.z1(); z++) {
+                    BlockPos at = origin.offset(x, runner.y(), z);
+                    helper.assertTrue(at.equals(laid) || at.equals(taken) || level.getBlockState(at) == runner.laid(x, z),
+                            "the " + runner.room() + "'s rug is woven at " + x + "," + z + ", was " + level.getBlockState(at));
+                }
+            }
+        }
+        helper.assertTrue(level.getBlockState(laid).is(Blocks.YELLOW_CARPET), "a player's own carpet stays, was " + level.getBlockState(laid));
+        helper.assertTrue(level.getBlockState(taken).isAir(), "what a player took up stays up, was " + level.getBlockState(taken));
+        for (HouseRugs.Rug rug : HouseRugs.SHIFTING) {
+            bordered(helper, level, origin, rug, rug == HouseRugs.PRINCIPAL_BEDROOM);
+        }
+    }
+
+    /** 0.4.850: the hallway goes on with the runner of the hall, bound along its sides, without an end anywhere on the way. */
+    @GameTest(template = "empty")
+    public static void theHallwayGoesOnWithTheHallsRunner(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(660, 8, 148);
+        HouseImpossibleHallway.build(level, origin);
+        BlockState last = HouseRugs.HALL.laid(HouseLayout.AXIS_X, HouseLayout.THRESHOLD_Z - 1);
+        helper.assertTrue(last == HouseRugs.goingOn(), "the runner of the hall has no end at the wall: " + last);
+        for (int z = HouseImpossibleHallway.START_Z_OFFSET; z < HouseImpossibleHallway.END_Z_OFFSET; z++) {
+            BlockState state = level.getBlockState(origin.offset(HouseLayout.AXIS_X, 1, z));
+            helper.assertTrue(state == last, "the runner at z " + z + " of the hallway is the hall's, was " + state);
+        }
+        helper.succeed();
+    }
+
+    private static void bordered(GameTestHelper helper, ServerLevel level, BlockPos origin, HouseRugs.Rug rug, boolean changed) {
+        Block carpet = changed ? rug.shiftedBlock() : rug.authoredBlock();
         int laid = 0;
         for (int x = rug.x0(); x <= rug.x1(); x++) {
             for (int z = rug.z0(); z <= rug.z1(); z++) {
                 BlockState state = level.getBlockState(origin.offset(x, rug.y(), z));
+                helper.assertTrue(!state.isAir(), "The rug of the " + rug.room() + " has a hole at " + x + "," + z);
                 if (!state.is(carpet)) {
-                    continue; // something stands there
+                    // Something stands there. The study's rug carries on under it.
+                    BlockState under = level.getBlockState(origin.offset(x, rug.y() - 1, z));
+                    helper.assertTrue(rug.under(changed, x, z) == null || under == rug.under(changed, x, z),
+                            "The rug of the " + rug.room() + " carries on under " + state + " at " + x + "," + z + ", but there is " + under);
+                    continue;
                 }
                 laid++;
                 String side = z == rug.z0() ? "north" : z == rug.z1() ? "south" : "";
                 String end = x == rug.x0() ? "west" : x == rug.x1() ? "east" : "";
                 String meant = side.isEmpty() && end.isEmpty() ? "center" : side + (side.isEmpty() || end.isEmpty() ? "" : "_") + end;
                 String rim = state.getProperties().stream().filter(p -> p.getName().equals("rim")).map(p -> state.getValue(p).toString().toLowerCase(java.util.Locale.ROOT)).findFirst().orElse("no border at all");
-                helper.assertTrue(rim.equals(meant), "The rug's piece at " + x + "," + z + " is its " + meant + ", and is laid with " + rim);
+                helper.assertTrue(rim.equals(meant), "The " + rug.room() + "'s rug: the piece at " + x + "," + z + " is its " + meant + ", and is laid with " + rim);
             }
         }
-        helper.assertTrue(laid >= 6, "The great room's rug is laid: " + laid + " pieces of " + carpet);
+        helper.assertTrue(laid >= 6, "The rug of the " + rug.room() + " is laid: " + laid + " pieces of " + carpet);
     }
 
     // ------------------------------------------------------------------
@@ -495,7 +625,12 @@ public final class HouseProgressionTests {
         helper.assertTrue(level.getBlockState(pocket.offset(9, 2, 24)).isSolid(), "a south wall");
         helper.assertTrue(level.getBlockState(pocket.offset(8, 2, 20)).isAir() && level.getBlockState(pocket.offset(12, 2, 20)).isAir(),
                 "a clear way from one door to the other");
-        helper.assertTrue(level.getBlockState(pocket.offset(9, 1, 20)).is(Blocks.RED_CARPET), "a red rug");
+        for (int x = 8; x <= 11; x++) {
+            for (int z = 19; z <= 21; z++) {
+                BlockState rug = level.getBlockState(pocket.offset(x, 1, z));
+                helper.assertTrue(rug == WovenRugBlock.piece(WovenRugBlock.Weave.MANOR_HALL, x, z, 8, 19, 11, 21), "a red rug, whole, with a border: " + rug + " at " + x + "," + z);
+            }
+        }
         helper.succeed();
     }
 

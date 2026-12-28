@@ -50,7 +50,7 @@ public final class HouseImpossibleHallway {
                 level.setBlock(origin.offset(RIGHT_WALL_X_OFFSET, y, z), Blocks.WHITE_TERRACOTTA.defaultBlockState(), QUIET_FLAGS);
             }
 
-            level.setBlock(origin.offset(HouseLayout.AXIS_X, 1, z), Blocks.RED_CARPET.defaultBlockState(), QUIET_FLAGS);
+            level.setBlock(origin.offset(HouseLayout.AXIS_X, 1, z), HouseRugs.goingOn(), QUIET_FLAGS);
         }
 
         for (int step : new int[]{8, 20, 32, 44}) {

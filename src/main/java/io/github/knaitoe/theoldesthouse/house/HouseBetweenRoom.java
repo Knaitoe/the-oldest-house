@@ -2,6 +2,7 @@ package io.github.knaitoe.theoldesthouse.house;
 
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.labyrinth.WovenRugBlock;
 import io.github.knaitoe.theoldesthouse.network.HouseRoomDoorPayload;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -12,6 +13,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.MinecraftServer;
@@ -25,6 +27,7 @@ import net.minecraft.world.entity.decoration.Painting;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BarrelBlock;
+import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
@@ -35,8 +38,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -68,6 +73,10 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  *   <li>From the study it is the same in reverse.</li>
  * </ul>
  *
+ * The copies are brought up to what the hall and the study look like each time
+ * somebody goes in (0.4.850): blocks, signs and paintings, with every cupboard
+ * empty. Whoever put a chest beside the door finds it beside the door.
+ *
  * Every shift is a relative move within loaded chunks, so position, facing,
  * pitch and momentum carry over and nothing reloads. The real door never
  * opens. Coming out on the other side from the one you went in by counts as
@@ -92,12 +101,14 @@ public final class HouseBetweenRoom {
     public static final int ROOM_MAX_Z = 23;
     public static final int ROOM_MIN_Y = 1;
     public static final int ROOM_MAX_Y = 5;
-    /** Layout of the pocket this code builds; older rooms (the bedroom version) are replaced. */
-    public static final int LAYOUT = 2;
+    /** Layout of the pocket this code builds. An older room is built anew when its world is next opened; the first stood behind a bedroom's door. */
+    public static final int LAYOUT = 3;
 
     /** Walls and floors placed together, with no shape updates to break anything half-built. */
     private static final int BUILD_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     private static final int DOOR_CHECK_INTERVAL = 20;
+    /** Whoever goes in is told of this many changes in the copies before they are moved. More come with the tick's own updates. */
+    private static final int TOLD_AT_ONCE = 512;
     /** How far from its door someone can wander in a copy without going in before being put back. */
     public static final double APPROACH_RADIUS = 6.0D;
     /**
@@ -260,8 +271,8 @@ public final class HouseBetweenRoom {
     }
 
     /**
-     * On server start: a pocket from an older version (the bedroom's door
-     * upstairs) is taken down and the room rebuilt behind the study door.
+     * On server start: a pocket from an older version is taken down and built
+     * anew. The first one's door was a bedroom's, upstairs.
      */
     public static void ensurePocket(MinecraftServer server) {
         HouseSavedData data = HouseSavedData.get(server);
@@ -278,20 +289,19 @@ public final class HouseBetweenRoom {
             interior.setBlock(oldDoor.above(), HouseShell.PLASTER, BUILD_FLAGS);
             HouseDimensionMirror.reconcileAuthoritativeDomestic(interior, server.overworld(), origin);
             data.clearRoomDoorX();
+            TheOldestHouse.LOGGER.info("Moved the room between rooms behind the study door.");
         }
         buildPocket(interior, data, origin);
         HousePackets.sendToAll(server, doorPayload(data));
-        TheOldestHouse.LOGGER.info("Moved the room between rooms behind the study door.");
     }
 
     private static void buildPocket(ServerLevel interior, HouseSavedData data, BlockPos origin) {
         BlockPos pocket = pocketOrigin(origin);
         int dy = pocketDy(origin);
         clearPocket(interior, pocket);
-        for (int[] box : COPIES) {
-            copyBox(interior, origin, box, dy);
-        }
+        copyManor(interior, origin, List.of());
         buildRoom(interior, pocket);
+        hangDoors(interior, origin);
         copyPaintings(interior, origin);
         data.setRoomLayout(LAYOUT);
         TheOldestHouse.LOGGER.info("Built the room between rooms {} blocks above the manor.", dy);
@@ -316,43 +326,136 @@ public final class HouseBetweenRoom {
         level.getEntitiesOfClass(Painting.class, box).forEach(Painting::discard);
     }
 
-    private static void copyBox(ServerLevel level, BlockPos origin, int[] box, int dy) {
+    /**
+     * Everything the copies show, as it is in the manor now. The room's own two doors are left as they hang.
+     *
+     * @param taken where people stand in the pocket: nothing solid is set down there
+     * @return where anything changed
+     */
+    private static List<BlockPos> copyManor(ServerLevel level, BlockPos origin, List<AABB> taken) {
+        List<BlockPos> changed = new ArrayList<>();
+        int dy = pocketDy(origin);
         BlockPos.MutableBlockPos from = new BlockPos.MutableBlockPos();
-        for (int x = box[0]; x <= box[3]; x++) {
-            for (int y = box[1]; y <= box[4]; y++) {
+        BlockPos.MutableBlockPos to = new BlockPos.MutableBlockPos();
+        for (int i = 0; i < COPIES.length; i++) {
+            int[] box = COPIES[i];
+            for (int x = box[0]; x <= box[3]; x++) {
                 for (int z = box[2]; z <= box[5]; z++) {
-                    from.set(origin.getX() + x, origin.getY() + y, origin.getZ() + z);
-                    copyBlock(level, from.immutable(), box[6], dy);
+                    from.set(origin.getX() + x, origin.getY(), origin.getZ() + z);
+                    to.set(from.getX() + box[6], origin.getY(), from.getZ());
+                    LevelChunk source = level.getChunkAt(from);
+                    LevelChunk target = level.getChunkAt(to);
+                    for (int y = box[1]; y <= box[4]; y++) {
+                        from.setY(origin.getY() + y);
+                        to.setY(from.getY() + dy);
+                        if (level.isOutsideBuildHeight(to) || isRoomsDoor(x + box[6], y, z) || isCopiedLater(i, x + box[6], y, z)) {
+                            continue;
+                        }
+                        BlockState state = shownInCopy(source.getBlockState(from), z);
+                        if (state.is(Blocks.MOVING_PISTON)) {
+                            continue; // On its way, and no more than that piston's own.
+                        }
+                        boolean differs = target.getBlockState(to) != state;
+                        if (differs && isTaken(level, to, state, taken)) {
+                            continue;
+                        }
+                        if (differs) {
+                            level.setBlock(to.immutable(), state, BUILD_FLAGS);
+                        }
+                        if (differs | (state.hasBlockEntity() && copyBlockEntity(level, from, to))) {
+                            changed.add(to.immutable());
+                        }
+                    }
                 }
             }
         }
+        return changed;
     }
 
-    /** One block and its non-inventory block-entity data, copied by {@code (dx, dy, 0)}. */
-    private static void copyBlock(ServerLevel level, BlockPos from, int dx, int dy) {
-        BlockPos to = from.offset(dx, dy, 0);
-        if (level.isOutsideBuildHeight(to)) {
-            return;
+    /** Whether a place in the pocket is filled again by a later one of the {@link #COPIES}, which has the last word on it. */
+    private static boolean isCopiedLater(int box, int x, int y, int z) {
+        for (int i = box + 1; i < COPIES.length; i++) {
+            int[] later = COPIES[i];
+            if (x >= later[0] + later[6] && x <= later[3] + later[6] && y >= later[1] && y <= later[4] && z >= later[2] && z <= later[5]) {
+                return true;
+            }
         }
-        BlockState state = level.getBlockState(from);
-        if (level.getBlockState(to) != state) {
-            level.setBlock(to, state, BUILD_FLAGS);
+        return false;
+    }
+
+    /** Either half of either of the room's own doors, in the pocket's coordinates. */
+    private static boolean isRoomsDoor(int x, int y, int z) {
+        return z == REAL_DOOR.getZ() && (y == REAL_DOOR.getY() || y == REAL_DOOR.getY() + 1)
+                && (x == REAL_DOOR.getX() || x == REAL_DOOR.getX() + STUDY_SHIFT);
+    }
+
+    /**
+     * A block as its copy shows it. A fire would burn on up there, so there is none; and the door in the far wall of the hall is always
+     * shut, because nothing is behind the one in the copy.
+     */
+    private static BlockState shownInCopy(BlockState state, int z) {
+        if (state.getBlock() instanceof BaseFireBlock) {
+            return Blocks.AIR.defaultBlockState();
         }
+        return z == HouseLayout.THRESHOLD_Z && state.getBlock() instanceof DoorBlock ? state.setValue(DoorBlock.OPEN, false) : state;
+    }
+
+    /** Whether somebody would find themself inside a block that is to be set down. */
+    private static boolean isTaken(ServerLevel level, BlockPos pos, BlockState state, List<AABB> taken) {
+        if (taken.isEmpty()) {
+            return false;
+        }
+        VoxelShape shape = state.getCollisionShape(level, pos);
+        return !shape.isEmpty() && taken.stream().anyMatch(shape.bounds().move(pos)::intersects);
+    }
+
+    /** What a sign or a banner says goes into the copy with it. What is in a cupboard never does. */
+    private static boolean copyBlockEntity(ServerLevel level, BlockPos from, BlockPos to) {
         BlockEntity source = level.getBlockEntity(from);
         BlockEntity target = level.getBlockEntity(to);
         if (source == null || target == null || source.getType() != target.getType()
-                || HouseDimensionMirror.isInventoryBearing(level, source)) {
+                || HouseDimensionMirror.isInventoryBearing(level, source)
+                || !HouseDimensionMirror.copyShown(source, target, level.registryAccess())) {
+            return false;
+        }
+        BlockState state = target.getBlockState();
+        level.sendBlockUpdated(target.getBlockPos(), state, state, Block.UPDATE_CLIENTS);
+        return true;
+    }
+
+    /**
+     * Before somebody is moved up: the copies are the hall and the study as those are now, and the one going in is told of what has
+     * changed before they are moved, so that they never see it change. Ground that is not there is not waited for. They are shown the
+     * copies as those are then.
+     */
+    private static void refreshCopies(ServerPlayer player, ServerLevel level, BlockPos origin) {
+        if (!Chunks.all(level, new AABB(origin.offset(POCKET_MIN_X, 0, POCKET_MIN_Z).getCenter(), origin.offset(POCKET_MAX_X, 0, POCKET_MAX_Z).getCenter()))) {
             return;
         }
-        if (HouseDimensionMirror.copyShown(source, target, level.registryAccess())) {
-            level.sendBlockUpdated(to, state, state, Block.UPDATE_CLIENTS);
+        List<AABB> taken = new ArrayList<>();
+        for (ServerPlayer other : level.players()) {
+            if (isInPocket(origin, other.getX(), other.getY(), other.getZ())) {
+                taken.add(other.getBoundingBox());
+            }
+        }
+        List<BlockPos> changed = copyManor(level, origin, taken);
+        if (changed.size() > TOLD_AT_ONCE) {
+            return;
+        }
+        for (BlockPos pos : changed) {
+            player.connection.send(new ClientboundBlockUpdatePacket(level, pos));
+            BlockEntity shown = level.getBlockEntity(pos);
+            Packet<?> says = shown == null ? null : shown.getUpdatePacket();
+            if (says != null) {
+                player.connection.send(says);
+            }
         }
     }
 
     /**
      * The room itself, built of the manor's own materials between the two
-     * copied doors: oak boards, plaster, a dark ceiling, no windows. A red
-     * rug, shelves, an armchair facing the hall door, a candle still burning.
+     * copied doors: oak boards, plaster, a dark ceiling, no windows. A rug
+     * woven like the hall's runner, shelves, an armchair facing the hall door, a candle still burning.
      * Its east and west walls are the copied partition, so from either side
      * the wall is the wall everyone knows.
      */
@@ -375,8 +478,8 @@ public final class HouseBetweenRoom {
             }
         }
         // The two doors, each a copy of the real one, shut.
-        placeDoor(level, pocket.offset(REAL_DOOR));
-        placeDoor(level, pocket.offset(REAL_DOOR).offset(STUDY_SHIFT, 0, 0));
+        placeDoor(level, pocket.offset(REAL_DOOR), DoorHingeSide.LEFT);
+        placeDoor(level, pocket.offset(REAL_DOOR).offset(STUDY_SHIFT, 0, 0), DoorHingeSide.LEFT);
 
         // A beam across the ceiling, as in the hall.
         for (int z = ROOM_MIN_Z; z <= ROOM_MAX_Z; z++) {
@@ -386,7 +489,7 @@ public final class HouseBetweenRoom {
         int y = ROOM_MIN_Y;
         for (int x = 8; x <= 11; x++) {
             for (int z = 19; z <= 21; z++) {
-                level.setBlock(pocket.offset(x, y, z), Blocks.RED_CARPET.defaultBlockState(), BUILD_FLAGS);
+                level.setBlock(pocket.offset(x, y, z), WovenRugBlock.piece(WovenRugBlock.Weave.MANOR_HALL, x, z, 8, 19, 11, 21), BUILD_FLAGS);
             }
         }
         for (int x = 8; x <= 11; x++) {
@@ -406,11 +509,19 @@ public final class HouseBetweenRoom {
         level.setBlock(pocket.offset(9, ROOM_MAX_Y, 22), HouseInteriors.lantern(true), BUILD_FLAGS);
     }
 
+    /** Both of the room's doors shut, and hung from the side the real one hangs from: the House turns its doors overnight, that one too before it leads here. */
+    private static void hangDoors(ServerLevel level, BlockPos origin) {
+        BlockState real = level.getBlockState(realDoor(origin));
+        DoorHingeSide hinge = real.getBlock() instanceof DoorBlock ? real.getValue(DoorBlock.HINGE) : DoorHingeSide.LEFT;
+        placeDoor(level, hallDoor(origin), hinge);
+        placeDoor(level, studyDoor(origin), hinge);
+    }
+
     /** The hall-to-study door as the manor has it: spruce, facing the hall, shut. */
-    private static void placeDoor(ServerLevel level, BlockPos lower) {
+    private static void placeDoor(ServerLevel level, BlockPos lower, DoorHingeSide hinge) {
         BlockState door = Blocks.SPRUCE_DOOR.defaultBlockState()
                 .setValue(DoorBlock.FACING, Direction.EAST)
-                .setValue(DoorBlock.HINGE, DoorHingeSide.LEFT)
+                .setValue(DoorBlock.HINGE, hinge)
                 .setValue(DoorBlock.OPEN, false);
         level.setBlock(lower, door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER), BUILD_FLAGS);
         level.setBlock(lower.above(), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), BUILD_FLAGS);
@@ -513,8 +624,13 @@ public final class HouseBetweenRoom {
     public static void enter(ServerPlayer player, ServerLevel interior, HouseSavedData data, BlockPos origin, Side side) {
         if (data.roomLayout() < LAYOUT) {
             buildPocket(interior, data, origin);
+        } else {
+            refreshCopies(player, interior, origin);
         }
         copyPaintings(interior, origin);
+        if (!anyoneElseInPocket(interior, origin, player)) {
+            hangDoors(interior, origin);
+        }
         BlockPos door = side == Side.HALL ? hallDoor(origin) : studyDoor(origin);
         double relX = player.getX() - origin.getX() + (side == Side.STUDY ? STUDY_SHIFT : 0);
         CROSSINGS.put(player.getUUID(), new Crossing(side, relX));

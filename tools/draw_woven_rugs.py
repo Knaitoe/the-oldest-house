@@ -109,6 +109,13 @@ VINE = ('....xx..........', '...x..x.....o...', '..x....x...ooo..', '..x.....x..
 PINES = ('................', '...l.........o..', '..xxx...........', '...x............', '..xxx...........', '.xxxxx.....l....', '...o......xxx...', '...o.......x....', '..........xxx...', '.........xxxxx..', '...........o....', '...........o....', '.....o..........', '................', '................', '................')
 WHEELS = ('....xxxxxxxx....', '..xxooooooooxx..', '.xxoollllllooxx.', '.xoll......lloxx'[:16], 'xxol..xxxx..loxx', 'xol..xxooxx..lox', 'xol.xxollox..lox'[:16], 'xol.xollllox.lox',
           'xol.xollllox.lox', 'xol..xollox..lox'[:16], 'xol..xxooxx..lox', 'xxol..xxxx..loxx', '.xoll......lloxx'[:16], '.xxoollllllooxx.', '..xxooooooooxx..', '....xxxxxxxx....')
+# The manor's (0.4.850): beads and blossoms by turns down the middle of a runner, a briar along one, and the bands of a flat-woven rug.
+LINKS = ('.....oxhhxo.....', '......oxxo......', '.....l.oo.l.....', '......l..l......', '.......xx.......', '......xoox......', '.....xo..ox.....', '....xo.hh.ox....',
+         '....xo.hh.ox....', '.....xo..ox.....', '......xoox......', '.......xx.......', '......l..l......', '.....l.oo.l.....', '......oxxo......', '.....oxhhxo.....')
+BRIAR = ('................', '................', '................', '................', '.......o......xx', 'x.....oho....x..', '.x.....o..l.x...', '..xxx.....lx....',
+         '.....x....x.l...', '......x..x..l..o', 'o......xx.....oh', '...............o', '................', '................', '................', '................')
+KILIM = ('dddddddddddddddd', 'aaaaaaaaaaaaaaaa', 'bb..bb..bb..bb..', 'aaaaaaaaaaaaaaaa', '...cc......cc...', '..cbbc....cbbc..', '.cbccbc..cbccbc.', 'cbccccbccbccccbc',
+         'cbccccbccbccccbc', '.cbccbc..cbccbc.', '..cbbc....cbbc..', '...cc......cc...', 'aaaaaaaaaaaaaaaa', 'bb..bb..bb..bb..', 'aaaaaaaaaaaaaaaa', 'dddddddddddddddd')
 BUNTING = ('aaaaaaa.bbbbbbb.', '.aaaaa...bbbbb..', '..aaa.....bbb...', '...a.......b....')
 
 # --- the rugs: the border from the outside in, and the field. `ends`: another border where a rug is cut across ----------------------------
@@ -188,6 +195,14 @@ WEAVES = {
                 field=rags(('#8c9db0', '#8c9db0', '#c9bfa8', '#b98078', '#b98078', '#d4cbb6', '#6f8197', '#6f8197', '#c9bfa8', '#c9bfa8', '#9a8f7c', '#b98078', '#8c9db0', '#8c9db0', '#d4cbb6', '#7e8a70'), 'rag')),
     'hearth': dict(edge=solid('#2a1b18', '#6b382e', '#c4a066', '#6b382e') + band(('..x...x.', '.x.x.x.x'), {'x': '#a8764a', '.': '#5a2f28'}) + solid('#c4a066'),
                    field=net('#7b4336', '#8a5241', '#cda872', between=True)),
+    # The manor's own (0.4.850): the runner down both of its halls, and on past the door at the end of the lower one; the one across the half
+    # landing; the rug in the loft; the long one in the gallery.
+    'manor_hall': dict(edge=solid('#260e11', '#551a1d', '#b48f4e', '#551a1d'), field=drawn(LINKS, {'.': '#6b2225', 'x': '#4a1519', 'o': '#a8844a', 'h': '#cfb27a', 'l': '#8a4a35'})),
+    'manor_landing': dict(edge=solid('#1b2a20', '#35513c', '#b7a56c', '#35513c'), field=drawn(BRIAR, {'.': '#456549', 'x': '#2f4a35', 'o': '#a9a05f', 'h': '#cfc48c', 'l': '#8c9a5e'})),
+    'manor_loft': dict(edge=solid('#24281d', '#4c5a3b'), ends=[row('ab', {'a': '#cdbd90', 'b': '#5a5a3c'}), plain('#3a4530')],
+                       field=drawn(KILIM, {'.': '#5d6b45', 'a': '#3f4d33', 'b': '#c0a968', 'c': '#8d4a33', 'd': '#54663f'})),
+    'manor_gallery': dict(edge=solid('#232a33', '#aeb2ad', '#3d4957') + band(LEAVES, {'x': '#8fa0ab', 'o': '#c9c3ad', '.': '#3d4957'}) + solid('#aeb2ad'),
+                          field=rings('#5b6a79', {1: '#c9c3ad', 2: '#3d4957', 3: '#3d4957', 4: '#8493a0', 5: '#4c5a68'}, between=True)),
     # The cloth on the awnings of Borrasca's six shops, striped from the wall to the street.
     'awning_diner': dict(edge=solid('#74241f'), field=stripes(('#a8352e',) * 4 + ('#e2d6b8',) * 4)),
     'awning_antiques': dict(edge=solid('#26391f'), field=stripes(('#3f5f3a',) * 4 + ('#cdc198',) * 4)),
@@ -216,8 +231,8 @@ def color(weave, x, y, sides):
     return edge[d](along) if d < len(edge) else weave['field'](x, y)
 
 
-def sheet(name):
-    weave = WEAVES[name]; rnd = random.Random('rug ' + name); thread = [[rnd.randint(-2, 2) for _ in range(16)] for _ in range(16)]
+def sheet(name, weave=None):
+    weave = weave or WEAVES[name]; rnd = random.Random('rug ' + name); thread = [[rnd.randint(-2, 2) for _ in range(16)] for _ in range(16)]
     im = Image.new('RGBA', (64, 64))
     for sides in range(16):
         for y in range(16):
@@ -227,9 +242,9 @@ def sheet(name):
     return im
 
 
-def laid(name, wide, deep):
+def laid(name, wide, deep, weave=None):
     """A whole rug as it lies, to be looked at."""
-    s = sheet(name); im = Image.new('RGBA', (wide * 16, deep * 16))
+    s = sheet(name, weave); im = Image.new('RGBA', (wide * 16, deep * 16))
     for x in range(wide):
         for z in range(deep):
             sides = (z == 0) + 2 * (x == wide - 1) + 4 * (z == deep - 1) + 8 * (x == 0)

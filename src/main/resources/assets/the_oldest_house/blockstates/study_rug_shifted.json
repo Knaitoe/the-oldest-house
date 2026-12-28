@@ -1,7 +1,31 @@
 {
   "variants": {
-    "": {
-      "model": "the_oldest_house:block/study_rug_shifted"
+    "rim=center": {
+      "model": "the_oldest_house:block/manor_rug/study_rug_shifted_0"
+    },
+    "rim=north": {
+      "model": "the_oldest_house:block/manor_rug/study_rug_shifted_1"
+    },
+    "rim=north_east": {
+      "model": "the_oldest_house:block/manor_rug/study_rug_shifted_3"
+    },
+    "rim=east": {
+      "model": "the_oldest_house:block/manor_rug/study_rug_shifted_2"
+    },
+    "rim=south_east": {
+      "model": "the_oldest_house:block/manor_rug/study_rug_shifted_6"
+    },
+    "rim=south": {
+      "model": "the_oldest_house:block/manor_rug/study_rug_shifted_4"
+    },
+    "rim=south_west": {
+      "model": "the_oldest_house:block/manor_rug/study_rug_shifted_12"
+    },
+    "rim=west": {
+      "model": "the_oldest_house:block/manor_rug/study_rug_shifted_8"
+    },
+    "rim=north_west": {
+      "model": "the_oldest_house:block/manor_rug/study_rug_shifted_9"
     }
   }
 }

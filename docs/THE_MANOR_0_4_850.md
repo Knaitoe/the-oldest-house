@@ -1,0 +1,51 @@
+# The manor in pictures (0.4.850)
+
+The [review](PROJECT_REVIEW_2026_12_22.md) had photographed every story and every hall, and not the manor they are all behind. The building rules go through a list of
+places, and the manor is not on it. These are its first pictures, and what they showed.
+
+## Rugs
+
+The runners of both halls were strips of the game's plain red wool, those on the stair landing and in the maker's loft plain green, and the one in the long gallery plain
+gray. Each is a woven rug with a border now: dark red with a gold line in both halls, green on the landing and in the loft, gray and blue in the gallery. The rugs of the
+study and of the two bedrooms were one square laid over and over, with nothing to say where they end. They are one rug each, in the colors they had, before the House changes
+them and after. The study's goes on under what stands on it.
+
+The hallway behind the wall at the end of the hall goes on with the hall's runner, and so does the picture of that hallway one sees from outside through the open front
+door. In the picture it had been a strip of plain red wool, and narrower than the real one. The small room behind the study door has a rug woven like the runner.
+
+## Roofs, ceilings and openings
+
+- In the bay of the great room, in the maker's loft and in its dormer one looked up at the backs of roof tiles. There are boards there now.
+- Stairs of roof tile and a gable's board stood in the opening from the upper hall to the stairs. The openings between the manor's rooms are written down now
+  (`HouseLayout.OPENINGS`), and no roof is laid into one.
+- The box room's lantern hung in the roof itself. It hangs from a beam.
+
+## Behind the study door
+
+Whoever goes through the study door on the way to the room that should not be there walks a few steps in a copy of the hall, and out through a copy of the study. The copies
+were made once, with the room, and only their pictures were brought up to date. What had been set down in the hall since was not there on the way through, and a hall that
+had grown deeper overnight was not deep. Both are brought up to what they look like each time somebody goes in, with whatever is written on their signs, and with every
+cupboard empty. The doors hang from the side the real one hangs from. Item frames, animals and people are not shown there.
+
+## The dream
+
+Whoever has no bedroom the last dream could copy wakes in a small one. Its three window panes were posts of glass with a gap on either side, and the table by the bed was a
+trapdoor hanging in the air. There are whole panes now, and a table.
+
+## Older worlds
+
+A House that stands already gets its new rugs once, when its world is next opened, and the hallway behind it as well if that has been found. What somebody has laid or set
+down on them stays, and so does a gap where somebody has taken a piece up. The room behind the study door is built anew at the same time. The ceilings, the opening by the
+stairs and the box room's beam come with a House that is built from now on, and the small bedroom's windows with a dream that is.
+
+## How it was tested
+
+- `HouseStructureTests#houseStructure` builds the manor and goes over all of it. It asks three new things: that no roof shows its tiles into a room, that the openings between
+  rooms are free, and that none of its rugs is the game's wool.
+- `HouseProgressionTests`: `theRugsOfTheStudyAndTheBedroomsAreOneRugEach`, `theHallwayGoesOnWithTheHallsRunner`, `aHouseFromBeforeIsGivenItsRugs` and
+  `roomBetweenRoomsHasTheStudyDoorAtEachEnd`.
+- `MultiplayerTests#theHallBehindTheStudyDoorIsTheHallAsItIsNow` sets a chest down in the hall, goes through the study door, and looks for the chest.
+- `SphinxDreamTests#theDreamComesToThoseWhoMetHerOnceTheHouseIsClosed` lets one of its dreamers lie down where there is no room to copy.
+- `tools/draw_manor_rugs.py` and `tools/draw_woven_rugs.py` draw the rugs, and say with `--check` whether what ships is what they draw.
+
+All of these cases failed on the old code.

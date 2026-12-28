@@ -8,7 +8,8 @@ import net.minecraft.world.level.block.state.StateDefinition;
 
 /**
  * A rug of several blocks with one border round the outside of it.
- * A rug laid before 0.4.827 holds only middle pieces: the weave without the border.
+ * The great room's was the first (0.4.827), the study's and the bedrooms' followed (0.4.850). One laid before that holds only middle
+ * pieces, the weave without the border, until {@link HouseRugs#renewOnce} has seen to it.
  */
 public final class HouseRugBlock extends CarpetBlock {
     public static final MapCodec<HouseRugBlock> CODEC = simpleCodec(HouseRugBlock::new);

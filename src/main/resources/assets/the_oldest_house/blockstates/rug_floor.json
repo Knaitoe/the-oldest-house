@@ -134,6 +134,60 @@
     },
     "rim=south_west,tone=studio": {
       "model": "the_oldest_house:block/rug_studio_south_west"
+    },
+    "rim=center,tone=study_authored": {
+      "model": "the_oldest_house:block/rug_study_authored_center"
+    },
+    "rim=north,tone=study_authored": {
+      "model": "the_oldest_house:block/rug_study_authored_north"
+    },
+    "rim=south,tone=study_authored": {
+      "model": "the_oldest_house:block/rug_study_authored_south"
+    },
+    "rim=east,tone=study_authored": {
+      "model": "the_oldest_house:block/rug_study_authored_east"
+    },
+    "rim=west,tone=study_authored": {
+      "model": "the_oldest_house:block/rug_study_authored_west"
+    },
+    "rim=north_east,tone=study_authored": {
+      "model": "the_oldest_house:block/rug_study_authored_north_east"
+    },
+    "rim=north_west,tone=study_authored": {
+      "model": "the_oldest_house:block/rug_study_authored_north_west"
+    },
+    "rim=south_east,tone=study_authored": {
+      "model": "the_oldest_house:block/rug_study_authored_south_east"
+    },
+    "rim=south_west,tone=study_authored": {
+      "model": "the_oldest_house:block/rug_study_authored_south_west"
+    },
+    "rim=center,tone=study_shifted": {
+      "model": "the_oldest_house:block/rug_study_shifted_center"
+    },
+    "rim=north,tone=study_shifted": {
+      "model": "the_oldest_house:block/rug_study_shifted_north"
+    },
+    "rim=south,tone=study_shifted": {
+      "model": "the_oldest_house:block/rug_study_shifted_south"
+    },
+    "rim=east,tone=study_shifted": {
+      "model": "the_oldest_house:block/rug_study_shifted_east"
+    },
+    "rim=west,tone=study_shifted": {
+      "model": "the_oldest_house:block/rug_study_shifted_west"
+    },
+    "rim=north_east,tone=study_shifted": {
+      "model": "the_oldest_house:block/rug_study_shifted_north_east"
+    },
+    "rim=north_west,tone=study_shifted": {
+      "model": "the_oldest_house:block/rug_study_shifted_north_west"
+    },
+    "rim=south_east,tone=study_shifted": {
+      "model": "the_oldest_house:block/rug_study_shifted_south_east"
+    },
+    "rim=south_west,tone=study_shifted": {
+      "model": "the_oldest_house:block/rug_study_shifted_south_west"
     }
   }
 }

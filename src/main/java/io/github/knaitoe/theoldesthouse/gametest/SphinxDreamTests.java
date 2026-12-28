@@ -115,7 +115,11 @@ public final class SphinxDreamTests {
                 h.assertTrue(stage(h,a)==SphinxDream.INVITED&&!SphinxField.carries(a),"the patient reader's survey set down beside their bed (stage "+stage(h,a)+", held "+held+")");
                 h.assertTrue(!ow.getEntitiesOfClass(ItemFrame.class,new AABB(beds[0]).inflate(2)).isEmpty(),"lying there for anyone to see");
                 h.assertTrue(SphinxDream.record(s,a.getUUID()).contains("Room"),"their bedroom copied");
-                holdSurvey(b);use(ow,b,beds[1]);holdSurvey(e);stand(e,ow,beds[2].getX()+1.5,beds[2].getY(),beds[2].getZ()+.5);use(ow,e,beds[2]);
+                holdSurvey(b);use(ow,b,beds[1]);holdSurvey(e);
+                // The third does it from a doorway. There is no room round a doorway to copy.
+                var ajar=Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.OPEN,true);
+                ow.setBlock(beds[2].east(),ajar.setValue(DoorBlock.HALF,DoubleBlockHalf.LOWER),18);ow.setBlock(beds[2].east().above(),ajar.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER),18);
+                stand(e,ow,beds[2].getX()+1.5,beds[2].getY(),beds[2].getZ()+.5);use(ow,e,beds[2]);
                 h.assertTrue(stage(h,b)==SphinxDream.INVITED&&stage(h,e)==SphinxDream.INVITED,"the others' too");
                 c.setItemInHand(InteractionHand.MAIN_HAND,SphinxField.survey(c,false));use(ow,c,beds[3]);
                 h.assertTrue(stage(h,c)==SphinxDream.NONE&&SphinxField.carries(c),"a reader who never met her cannot set one down");
@@ -139,6 +143,15 @@ public final class SphinxDreamTests {
             .thenExecute(()->{
                 var site=SphinxDream.site(s,SphinxDream.record(s,a.getUUID()).getInt("Index"));
                 h.assertTrue(SceneClock.at(f.origin,site.offset(0,1,6),HouseDimensions.OUTSIDE)==11,"morning");
+                // 0.4.850: whoever has no bedroom to copy wakes in a small one, with whole windows and something real beside the bed.
+                var small=SphinxDream.record(s,e.getUUID());h.assertTrue(!small.contains("Room"),"there was no room round the third reader to copy");
+                var staged=SphinxDream.site(s,small.getInt("Index"));var there=e.serverLevel();
+                for(var pane:java.util.List.of(new BlockPos(4,1,-3),new BlockPos(4,1,-4),new BlockPos(-4,1,-3))){
+                    var glass=there.getBlockState(staged.offset(pane));
+                    h.assertTrue(glass.is(Blocks.GLASS_PANE)&&glass.getValue(net.minecraft.world.level.block.CrossCollisionBlock.NORTH)&&glass.getValue(net.minecraft.world.level.block.CrossCollisionBlock.SOUTH),
+                        "the window at "+pane.toShortString()+" is glazed from side to side: "+glass);
+                }
+                h.assertTrue(there.getBlockState(staged.offset(-3,0,-6)).is(io.github.knaitoe.theoldesthouse.house.HouseBlocks.HOUSEHOLD_FURNITURE.get()),"a table stands by the bed: "+there.getBlockState(staged.offset(-3,0,-6)));
                 var her=her(a);h.assertTrue(her!=null&&her.phase()==SphinxDreamEntity.PERCHED,"her whole body crouched on the roof");
                 h.assertTrue(her.broadcastToPlayer(a)&&!her.broadcastToPlayer(b)&&!her.broadcastToPlayer(e),"sent to the dreamer alone");
                 h.assertTrue(!a.isSleeping()&&SphinxDream.inSite(a),"awake in the dream's bedroom");

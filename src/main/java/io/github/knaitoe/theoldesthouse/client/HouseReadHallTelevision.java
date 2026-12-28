@@ -47,7 +47,7 @@ public final class HouseReadHallTelevision {
         float w=(X1-X0)/16F,h=(Y1-Y0)/16F,z=FRONT/16F;
         var lamp=mc().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(LAMP);
         HallwayPainting.paint(pose.last(),out,new Vec3(X0/16F,Y0/16F,z),new Vec3(w,0,0),new Vec3(0,h,0),new Vec3(0,0,1),.0004F,
-            HouseReadRegistry.PANELS.get().defaultBlockState(),HouseReadRegistry.CARPET.get().defaultBlockState(),HouseReadRegistry.CEILING_TILE.get().defaultBlockState(),null,lamp);
+            HouseReadRegistry.PANELS.get().defaultBlockState(),HouseReadRegistry.CARPET.get().defaultBlockState(),HouseReadRegistry.CEILING_TILE.get().defaultBlockState(),false,lamp);
         // The figure, as the mirror draws a reader pressed flat into its glass: here a little in front of the painted hall, its back to
         // whoever looks, its feet on the painted carpet a little way down the hall.
         body.setAllVisible(true);body.young=false;body.crouching=false;body.riding=false;body.attackTime=0;

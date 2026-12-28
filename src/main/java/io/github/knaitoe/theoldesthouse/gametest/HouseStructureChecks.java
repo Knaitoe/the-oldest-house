@@ -4,6 +4,7 @@ import io.github.knaitoe.theoldesthouse.house.HouseDimensionMirror;
 import io.github.knaitoe.theoldesthouse.house.HouseLayout;
 import io.github.knaitoe.theoldesthouse.house.HouseLayout.Room;
 import io.github.knaitoe.theoldesthouse.house.HouseLayout.Window;
+import io.github.knaitoe.theoldesthouse.house.HouseRugs;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -15,6 +16,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.WoolCarpetBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
@@ -49,6 +51,9 @@ final class HouseStructureChecks {
         failures.addAll(interiorCountsAsInside());
         failures.addAll(hallKeepsItsFurniture());
         failures.addAll(boxesStandWithinTheWalls());
+        failures.addAll(roofsAreLined());
+        failures.addAll(openingsAreFree());
+        failures.addAll(rugsAreWoven());
         return failures;
     }
 
@@ -96,6 +101,81 @@ final class HouseStructureChecks {
             }
         }
         return failures;
+    }
+
+    /**
+     * 0.4.850: the tiles of a roof are for outside. Nobody in a room, or in an opening between two, sees any over them: the slopes are
+     * boarded, and a ceiling closes whatever a roof runs over.
+     */
+    private List<String> roofsAreLined() {
+        List<String> failures = new ArrayList<>();
+        HouseLayout.Box lot = HouseLayout.SITE;
+        for (int x = lot.x0(); x <= lot.x1(); x++) {
+            for (int y = lot.y0(); y <= lot.y1(); y++) {
+                for (int z = lot.z0(); z <= lot.z1(); z++) {
+                    if (!HouseLayout.isRoomOrOpening(x, y, z)) {
+                        continue;
+                    }
+                    for (Direction side : Direction.values()) {
+                        BlockState beyond = get(x + side.getStepX(), y + side.getStepY(), z + side.getStepZ());
+                        if ((beyond.is(Blocks.DEEPSLATE_TILES) || beyond.is(Blocks.DEEPSLATE_TILE_STAIRS) || beyond.is(Blocks.DEEPSLATE_TILE_SLAB))
+                                && !closes(x, y, z, side)) {
+                            failures.add("the roof's tiles show " + side.getName() + " of " + rel(x, y, z) + ", where " + get(x, y, z) + " stands");
+                        }
+                    }
+                }
+            }
+        }
+        return limit(failures);
+    }
+
+    /** Whether what stands in a cell covers the whole of one of its sides, so that nobody sees through to the next. A spruce trapdoor has no holes in it. */
+    private boolean closes(int x, int y, int z, Direction side) {
+        BlockPos pos = origin.offset(x, y, z);
+        BlockState state = level.getBlockState(pos);
+        return (state.canOcclude() || state.is(Blocks.SPRUCE_TRAPDOOR)) && state.isFaceSturdy(level, pos, side);
+    }
+
+    /** 0.4.850: nothing stands in the wide openings between two rooms, and no roof or gable board comes through one. */
+    private List<String> openingsAreFree() {
+        List<String> failures = new ArrayList<>();
+        for (HouseLayout.Box opening : HouseLayout.OPENINGS) {
+            for (int x = opening.x0(); x <= opening.x1(); x++) {
+                for (int y = opening.y0(); y <= opening.y1(); y++) {
+                    for (int z = opening.z0(); z <= opening.z1(); z++) {
+                        if (!get(x, y, z).isAir()) {
+                            failures.add("in the opening at " + rel(x, y, z) + " stands " + get(x, y, z));
+                        }
+                    }
+                }
+            }
+        }
+        return failures;
+    }
+
+    /** 0.4.850: every rug and runner of the manor is woven, whole and bordered where it ends. None is a strip of the game's wool. */
+    private List<String> rugsAreWoven() {
+        List<String> failures = new ArrayList<>();
+        HouseLayout.Box lot = HouseLayout.SITE;
+        for (int x = lot.x0(); x <= lot.x1(); x++) {
+            for (int y = lot.y0(); y <= lot.y1(); y++) {
+                for (int z = lot.z0(); z <= lot.z1(); z++) {
+                    if (get(x, y, z).getBlock() instanceof WoolCarpetBlock) {
+                        failures.add("plain wool at " + rel(x, y, z) + ": " + get(x, y, z));
+                    }
+                }
+            }
+        }
+        for (HouseRugs.Runner runner : HouseRugs.RUNNERS) {
+            for (int x = runner.x0(); x <= runner.x1(); x++) {
+                for (int z = runner.z0(); z <= runner.z1(); z++) {
+                    if (get(x, runner.y(), z) != runner.laid(x, z)) {
+                        failures.add("the " + runner.room() + "'s rug at " + rel(x, runner.y(), z) + " is " + get(x, runner.y(), z));
+                    }
+                }
+            }
+        }
+        return limit(failures);
     }
 
     List<String> runAfterReveal() {

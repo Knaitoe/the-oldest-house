@@ -5,6 +5,7 @@ import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseCalendar;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
+import io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock;
 import io.github.knaitoe.theoldesthouse.house.Neighbours;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import io.github.knaitoe.theoldesthouse.network.SphinxDreamPayload;
@@ -300,18 +301,19 @@ public final class SphinxDream {
         // Fences join up.
         for(int x=-YARD_X-1;x<=YARD_X+1;x++)for(int z=h.z0()-YARD_N-1;z<=YARD_S+1;z++){var at=b.offset(x,0,z);var s=l.getBlockState(at);if(s.getBlock() instanceof FenceBlock||s.getBlock() instanceof FenceGateBlock)set(l,at,Block.updateFromNeighbourShapes(s,l,at));}
     }
-    /** With no room to copy: a small bedroom, its bed against the back wall, a nightstand, a window to the morning, the door to the yard. */
+    /** With no room to copy: a small bedroom, its bed against the back wall, a bedside table, a window to the morning, the door to the yard. */
     static void staged(ServerLevel l,BlockPos b){
         var wall=Blocks.WHITE_TERRACOTTA.defaultBlockState();var floor=Blocks.SPRUCE_PLANKS.defaultBlockState();var ceiling=Blocks.SPRUCE_PLANKS.defaultBlockState();
         for(int x=-4;x<=4;x++)for(int z=-7;z<=0;z++)for(int y=-1;y<=3;y++){
             boolean edge=x==-4||x==4||z==-7||z==0;var at=b.offset(x,y,z);
             set(l,at,y==-1?floor:y==3?ceiling:edge?wall:Blocks.AIR.defaultBlockState());
         }
-        set(l,b.offset(4,1,-3),Blocks.GLASS_PANE.defaultBlockState());set(l,b.offset(4,1,-4),Blocks.GLASS_PANE.defaultBlockState());
-        set(l,b.offset(-4,1,-3),Blocks.GLASS_PANE.defaultBlockState());
+        // Nothing here is joined up by the game itself, so the panes are set down joined (0.4.850): each had been a post of glass with a gap beside it.
+        var pane=Blocks.GLASS_PANE.defaultBlockState().setValue(CrossCollisionBlock.NORTH,true).setValue(CrossCollisionBlock.SOUTH,true);
+        set(l,b.offset(4,1,-3),pane);set(l,b.offset(4,1,-4),pane);set(l,b.offset(-4,1,-3),pane);
         var bed=Blocks.WHITE_BED.defaultBlockState().setValue(BedBlock.FACING,Direction.NORTH);
         set(l,b.offset(-2,0,-6),bed.setValue(BedBlock.PART,BedPart.HEAD));set(l,b.offset(-2,0,-5),bed.setValue(BedBlock.PART,BedPart.FOOT));
-        set(l,b.offset(-3,0,-6),Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.HALF,Half.TOP));
+        set(l,b.offset(-3,0,-6),HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE,Direction.SOUTH));
         set(l,b.offset(2,0,-6),Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING,Direction.SOUTH));
         WovenRugBlock.lay((at,s)->set(l,b.offset(at),s),WovenRugBlock.Weave.DREAM,-2,0,-3,-1,-3);
     }

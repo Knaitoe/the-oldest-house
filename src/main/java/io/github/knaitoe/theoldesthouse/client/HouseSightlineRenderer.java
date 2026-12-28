@@ -3,6 +3,7 @@ package io.github.knaitoe.theoldesthouse.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.HouseImpossibleHallway;
 import io.github.knaitoe.theoldesthouse.house.HouseLayout;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
@@ -26,6 +27,16 @@ import org.joml.Matrix4f;
 @EventBusSubscriber(modid = TheOldestHouse.MOD_ID, value = Dist.CLIENT)
 public final class HouseSightlineRenderer {
     private static final double MAX_VIEW_DISTANCE_SQUARED = 96.0D * 96.0D;
+
+    /** The painted hallway's near and far ends, as wide as they are painted. */
+    private static final float NEAR_WIDTH = 0.94F;
+    private static final float FAR_WIDTH = 0.22F;
+    /** From how far off the hallway looks as it is painted: its far end is as much smaller there than its near one. */
+    private static final float EYE = HouseImpossibleHallway.LENGTH * FAR_WIDTH / (NEAR_WIDTH - FAR_WIDTH);
+    /** The runner is not lit from the side as the painted walls and boards are, so what the light takes from those is in here already. */
+    private static final float RUNNER_SHADE = 0.46F;
+    /** Kept off the neighboring pieces in the runner's picture. */
+    private static final float INSET = 1.0F / 1024.0F;
 
     // Resolved once and dropped on resource reload (see HouseTransitionClient).
     private static Sprites sprites;
@@ -96,7 +107,7 @@ public final class HouseSightlineRenderer {
                     particleSprite(Blocks.WHITE_TERRACOTTA.defaultBlockState()),
                     particleSprite(Blocks.SPRUCE_PLANKS.defaultBlockState()),
                     particleSprite(Blocks.SPRUCE_SLAB.defaultBlockState()),
-                    particleSprite(Blocks.RED_CARPET.defaultBlockState()),
+                    HallwayPainting.runner(),
                     particleSprite(Blocks.BLACK_CONCRETE.defaultBlockState()),
                     particleSprite(Blocks.LANTERN.defaultBlockState())
             );
@@ -104,7 +115,7 @@ public final class HouseSightlineRenderer {
         TextureAtlasSprite wall = sprites.wall();
         TextureAtlasSprite floor = sprites.floor();
         TextureAtlasSprite ceiling = sprites.ceiling();
-        TextureAtlasSprite carpet = sprites.carpet();
+        TextureAtlasSprite weave = sprites.runner();
         TextureAtlasSprite dark = sprites.dark();
         TextureAtlasSprite lamp = sprites.lamp();
 
@@ -168,22 +179,10 @@ public final class HouseSightlineRenderer {
                 0.18F
         );
 
-        // Narrow red runner tapering to the vanishing point.
-        trapezoid(
-                out,
-                matrix,
-                doorX + 0.40F,
-                y0 + 0.01F,
-                doorX + 0.60F,
-                y0 + 0.01F,
-                doorX + 0.52F,
-                farY0 + 0.005F,
-                doorX + 0.48F,
-                farY0 + 0.005F,
-                zBase - 0.004F,
-                carpet,
-                0.62F
-        );
+        buffers.endBatch(renderType);
+        runner(buffers.getBuffer(RenderType.cutoutMipped()), matrix, doorX + 0.5F, y0 + 0.01F, farY0 + 0.005F, zBase - 0.004F, weave);
+        buffers.endBatch(RenderType.cutoutMipped());
+        out = buffers.getBuffer(renderType);
 
         // Diminishing warm markers suggest the real authored lantern rhythm.
         for (int i = 0; i < 4; i++) {
@@ -207,6 +206,44 @@ public final class HouseSightlineRenderer {
 
         pose.popPose();
         buffers.endBatch(renderType);
+    }
+
+    /**
+     * The hall's own runner, going on (0.4.850): a third of the floor wide, as it is in the hallway, and a piece to every block of the
+     * way, each smaller than the one before it. It is drawn as blocks are, so that its weave runs together far off and does not flicker.
+     */
+    private static void runner(VertexConsumer out, Matrix4f matrix, float middle, float nearY, float farY, float z, TextureAtlasSprite weave) {
+        float u0 = weave.getU(HallwayPainting.PIECE_0 + INSET);
+        float u1 = weave.getU(HallwayPainting.PIECE_1 - INSET);
+        float v0 = weave.getV(HallwayPainting.PIECE_0 + INSET);
+        float v1 = weave.getV(HallwayPainting.PIECE_1 - INSET);
+        for (int block = 0; block < HouseImpossibleHallway.LENGTH; block++) {
+            float from = smaller(block);
+            float to = smaller(block + 1);
+            float half0 = NEAR_WIDTH / 6.0F * from;
+            float half1 = NEAR_WIDTH / 6.0F * to;
+            float up0 = lerp(nearY, farY, (1.0F - from) / (1.0F - smaller(HouseImpossibleHallway.LENGTH)));
+            float up1 = lerp(nearY, farY, (1.0F - to) / (1.0F - smaller(HouseImpossibleHallway.LENGTH)));
+            // Round from the lower left as it is seen from the hall, which looks south: east is on the left there.
+            runnerVertex(out, matrix, middle + half0, up0, z, u1, v0);
+            runnerVertex(out, matrix, middle - half0, up0, z, u0, v0);
+            runnerVertex(out, matrix, middle - half1, up1, z, u0, v1);
+            runnerVertex(out, matrix, middle + half1, up1, z, u1, v1);
+        }
+    }
+
+    /** How large a thing that many blocks down the hallway is painted, next to one at its near end. */
+    private static float smaller(float blocks) {
+        return EYE / (EYE + blocks);
+    }
+
+    private static void runnerVertex(VertexConsumer out, Matrix4f matrix, float x, float y, float z, float u, float v) {
+        int channel = Math.round(255.0F * RUNNER_SHADE);
+        out.addVertex(matrix, x, y, z)
+                .setColor(channel, channel, channel, 255)
+                .setUv(u, v)
+                .setLight(LightTexture.FULL_BRIGHT)
+                .setNormal(0.0F, 0.0F, -1.0F);
     }
 
     private static TextureAtlasSprite particleSprite(BlockState state) {
@@ -282,7 +319,7 @@ public final class HouseSightlineRenderer {
             TextureAtlasSprite wall,
             TextureAtlasSprite floor,
             TextureAtlasSprite ceiling,
-            TextureAtlasSprite carpet,
+            TextureAtlasSprite runner,
             TextureAtlasSprite dark,
             TextureAtlasSprite lamp
     ) {

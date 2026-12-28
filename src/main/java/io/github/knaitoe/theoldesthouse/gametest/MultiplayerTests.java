@@ -3,20 +3,36 @@ package io.github.knaitoe.theoldesthouse.gametest;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.HouseBetweenRoom;
 import io.github.knaitoe.theoldesthouse.house.HouseBetweenRoom.Side;
+import io.github.knaitoe.theoldesthouse.house.HouseBuilder;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseTransitionEvents;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.WallSignBlock;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignText;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -48,6 +64,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class MultiplayerTests {
     private static final String BATCH = "multiplayer";
     private static final List<ServerPlayer> MOCKS = new ArrayList<>();
+    private static final NativeTestChunks HELD = new NativeTestChunks();
 
     private MultiplayerTests() {
     }
@@ -71,6 +88,12 @@ public final class MultiplayerTests {
         for (ServerPlayer player : new ArrayList<>(MOCKS)) {
             remove(player);
         }
+        for (ServerPlayer player : new ArrayList<>(level.getServer().getPlayerList().getPlayers())) {
+            if (player.getGameProfile().getName().equals("GoesInLater")) {
+                NativeTestPlayers.remove(player);
+            }
+        }
+        HELD.close();
     }
 
     /** One of the mod's player ticks, as the server would fire it. */
@@ -193,5 +216,91 @@ public final class MultiplayerTests {
         remove(inside);
         remove(backsOut);
         helper.succeed();
+    }
+
+    /**
+     * 0.4.850: whoever goes in at the study door is shown the hall and the study as they are at that moment, not as they were on the
+     * morning the room was built, and is shown them so before they are moved. A chest set down since stands there too, but only to look
+     * at. Nothing is set down in a place where somebody stands, and the room's own doors stay as whoever is in the room needs them.
+     */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 2400)
+    public static void theHallBehindTheStudyDoorIsTheHallAsItIsNow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(1100, 2, -400);
+        BlockPos pocket = HouseBetweenRoom.pocketOrigin(origin);
+        HELD.hold(level, new AABB(origin.offset(-27, 0, -20).getCenter(), origin.offset(47, 0, 34).getCenter()));
+        int quiet = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+        HouseSavedData data = new HouseSavedData();
+        ServerPlayer[] who = new ServerPlayer[2];
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(HELD.ready(), "the House's ground is there")).thenExecute(() -> {
+            HouseBuilder.build(level, origin);
+            HouseBuilder.revealImpossibleDoor(level, origin);
+            data.markSpawned(origin);
+            data.markRoomArmed();
+            // The first to go in, by whom the room is built. They stay in the hall's copy.
+            who[0] = mock(helper);
+            who[0].teleportTo(origin.getX() + 16.5D, origin.getY() + 1.0D, origin.getZ() + 12.5D);
+            HouseBetweenRoom.enter(who[0], level, data, origin, Side.HALL);
+
+            // Meanwhile, in the manor.
+            level.setBlock(origin.offset(14, 1, 15), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST), quiet);
+            ((ChestBlockEntity) level.getBlockEntity(origin.offset(14, 1, 15))).setItem(0, new ItemStack(Items.BREAD));
+            level.setBlock(origin.offset(16, 2, 15), Blocks.OAK_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, Direction.WEST), quiet);
+            ((SignBlockEntity) level.getBlockEntity(origin.offset(16, 2, 15))).setText(new SignText().setMessage(0, Component.literal("GONE UPSTAIRS")), true);
+            level.setBlock(origin.offset(15, 5, 14), Blocks.AIR.defaultBlockState(), quiet);
+            level.setBlock(origin.offset(9, 1, 24), Blocks.HAY_BLOCK.defaultBlockState(), quiet);
+            level.setBlock(origin.offset(16, 1, 12), Blocks.CRAFTING_TABLE.defaultBlockState(), quiet);
+            for (int half = 1; half <= 2; half++) {
+                BlockPos end = origin.offset(15, half, 26);
+                level.setBlock(end, level.getBlockState(end).setValue(DoorBlock.OPEN, true), quiet);
+                BlockPos study = origin.offset(13, half, 20);
+                level.setBlock(study, level.getBlockState(study).setValue(DoorBlock.HINGE, DoorHingeSide.RIGHT), quiet);
+            }
+
+            who[1] = NativeTestPlayers.survival(helper, "GoesInLater");
+            who[1].teleportTo(origin.getX() + 14.6D, origin.getY() + 1.0D, origin.getZ() + 20.8D);
+            NativeTestPlayers.flush(who[1]);
+            NativeTestPlayers.packets(who[1]);
+            HouseBetweenRoom.enter(who[1], level, data, origin, Side.HALL);
+
+            helper.assertTrue(level.getBlockState(pocket.offset(14, 1, 15)).is(Blocks.CHEST), "the chest stands in the hall they are shown: " + level.getBlockState(pocket.offset(14, 1, 15)));
+            helper.assertTrue(level.getBlockEntity(pocket.offset(14, 1, 15)) instanceof ChestBlockEntity chest && chest.isEmpty(), "and is only shown: there is nothing in it");
+            helper.assertTrue(level.getBlockEntity(pocket.offset(16, 2, 15)) instanceof SignBlockEntity sign && sign.getFrontText().getMessage(0, false).getString().equals("GONE UPSTAIRS"),
+                    "the sign says what it says in the hall");
+            helper.assertTrue(level.getBlockState(pocket.offset(15, 5, 14)).isAir(), "the lantern somebody took down hangs nowhere: " + level.getBlockState(pocket.offset(15, 5, 14)));
+            helper.assertTrue(level.getBlockState(pocket.offset(9 + HouseBetweenRoom.STUDY_SHIFT, 1, 24)).is(Blocks.HAY_BLOCK), "the study they are shown is the study as it is: "
+                    + level.getBlockState(pocket.offset(9 + HouseBetweenRoom.STUDY_SHIFT, 1, 24)));
+            helper.assertTrue(level.getBlockState(pocket.offset(16, 1, 12)).isAir(), "nothing is set down where the other one stands: " + level.getBlockState(pocket.offset(16, 1, 12)));
+            helper.assertTrue(!level.getBlockState(pocket.offset(15, 1, 26)).getValue(DoorBlock.OPEN), "the door at the end of the hall is shut here: nothing is behind it");
+            helper.assertTrue(level.getBlockState(HouseBetweenRoom.hallDoor(origin)).getValue(DoorBlock.OPEN)
+                    && level.getBlockState(HouseBetweenRoom.hallDoor(origin)).getValue(DoorBlock.HINGE) == DoorHingeSide.LEFT, "with somebody else in there the room's door hangs as it hung");
+
+            // What has changed is told before they are moved.
+            NativeTestPlayers.flush(who[1]);
+            int told = -1;
+            int moved = -1;
+            var packets = NativeTestPlayers.packets(who[1]);
+            for (int i = 0; i < packets.size(); i++) {
+                if (packets.get(i) instanceof ClientboundBlockUpdatePacket update && update.getPos().equals(pocket.offset(14, 1, 15)) && update.getBlockState().is(Blocks.CHEST)) {
+                    told = i;
+                }
+                if (packets.get(i) instanceof ClientboundPlayerPositionPacket) {
+                    moved = i;
+                }
+            }
+            helper.assertTrue(told >= 0 && moved > told, "they are told of the chest before they are moved: " + told + ", " + moved);
+
+            // With nobody else in there, the door they come to is hung like the one they clicked.
+            remove(who[0]);
+            who[1].teleportTo(origin.getX() + 14.6D, origin.getY() + 1.0D, origin.getZ() + 20.8D);
+            HouseBetweenRoom.enter(who[1], level, data, origin, Side.HALL);
+            helper.assertTrue(level.getBlockState(HouseBetweenRoom.hallDoor(origin)).getValue(DoorBlock.OPEN)
+                    && !level.getBlockState(HouseBetweenRoom.studyDoor(origin)).getValue(DoorBlock.OPEN), "the near door opens, and the far one is shut");
+            for (BlockPos door : new BlockPos[]{HouseBetweenRoom.hallDoor(origin), HouseBetweenRoom.studyDoor(origin)}) {
+                helper.assertTrue(level.getBlockState(door).getValue(DoorBlock.HINGE) == DoorHingeSide.RIGHT && level.getBlockState(door.above()).getValue(DoorBlock.HINGE) == DoorHingeSide.RIGHT,
+                        "both of the room's doors hang from the side the study door hangs from: " + level.getBlockState(door));
+            }
+            helper.assertTrue(level.getBlockState(pocket.offset(16, 1, 12)).is(Blocks.CRAFTING_TABLE), "and with the place free, what stands in the hall stands there: " + level.getBlockState(pocket.offset(16, 1, 12)));
+        }).thenSucceed();
     }
 }

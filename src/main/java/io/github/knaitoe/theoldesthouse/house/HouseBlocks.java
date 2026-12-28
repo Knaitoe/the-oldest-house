@@ -78,12 +78,12 @@ public final class HouseBlocks {
             BLOCK_TYPES.register("house_rug", () -> HouseRugBlock.CODEC);
     public static final DeferredBlock<HouseRugBlock> GREAT_ROOM_RUG_AUTHORED = bordered("great_room_rug_authored", Blocks.BROWN_CARPET);
     public static final DeferredBlock<HouseRugBlock> GREAT_ROOM_RUG_SHIFTED = bordered("great_room_rug_shifted", Blocks.RED_CARPET);
-    public static final DeferredBlock<CarpetBlock> STUDY_RUG_AUTHORED = carpet("study_rug_authored", Blocks.RED_CARPET);
-    public static final DeferredBlock<CarpetBlock> STUDY_RUG_SHIFTED = carpet("study_rug_shifted", Blocks.LIGHT_BLUE_CARPET);
-    public static final DeferredBlock<CarpetBlock> PRINCIPAL_RUG_AUTHORED = carpet("principal_rug_authored", Blocks.RED_CARPET);
-    public static final DeferredBlock<CarpetBlock> PRINCIPAL_RUG_SHIFTED = carpet("principal_rug_shifted", Blocks.BROWN_CARPET);
-    public static final DeferredBlock<CarpetBlock> LITERARY_RUG_AUTHORED = carpet("literary_rug_authored", Blocks.LIGHT_BLUE_CARPET);
-    public static final DeferredBlock<CarpetBlock> LITERARY_RUG_SHIFTED = carpet("literary_rug_shifted", Blocks.RED_CARPET);
+    public static final DeferredBlock<HouseRugBlock> STUDY_RUG_AUTHORED = bordered("study_rug_authored", Blocks.RED_CARPET);
+    public static final DeferredBlock<HouseRugBlock> STUDY_RUG_SHIFTED = bordered("study_rug_shifted", Blocks.LIGHT_BLUE_CARPET);
+    public static final DeferredBlock<HouseRugBlock> PRINCIPAL_RUG_AUTHORED = bordered("principal_rug_authored", Blocks.RED_CARPET);
+    public static final DeferredBlock<HouseRugBlock> PRINCIPAL_RUG_SHIFTED = bordered("principal_rug_shifted", Blocks.BROWN_CARPET);
+    public static final DeferredBlock<HouseRugBlock> LITERARY_RUG_AUTHORED = bordered("literary_rug_authored", Blocks.LIGHT_BLUE_CARPET);
+    public static final DeferredBlock<HouseRugBlock> LITERARY_RUG_SHIFTED = bordered("literary_rug_shifted", Blocks.RED_CARPET);
 
     public static final DeferredBlock<Block> HOTEL_WALLPAPER = BLOCKS.registerBlock(
             "hotel_wallpaper", Block::new,
