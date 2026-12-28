@@ -71,10 +71,9 @@ public final class StateRouteTexts {
                 else text.append("Every head in it turned to watch me squeeze past the grille. ");
             }
         }
-        switch(role){
-            case "runner"->text.append("At the gate I put the key in the padlock. Every horn on the highway went at once, one long chord, and then every light on the road went out.");
-            default->text.append((runner.isEmpty()?"Someone":runner)+" put the key in the padlock. Every horn on the highway went at once, one long chord, and then every light on the road went out.");
-        }
+        // 0.4.851: a key can be handed over, so whoever turned it need not be the one who went across for it.
+        text.append(!t.getBoolean("RouteReleased")?(runner.isEmpty()?"Someone":runner)+" put the key in the padlock. ":role.equals("runner")?"At the gate I put the key in the padlock. ":"In the end I was the one with the key, and at the gate I put it in the padlock. ");
+        text.append("Every horn on the highway went at once, one long chord, and then every light on the road went out.");
         text.append("\n\nNothing on the 9 moved after that. I went through the gate and didn't look back at it.");
         var pages=new ArrayList<Component>();pages.addAll(pages(HouseWriting.WritingStyle.WILL,text.toString().trim()));
         return HouseWriting.book(TITLE,name,pages);

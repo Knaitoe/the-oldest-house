@@ -38,7 +38,7 @@ A hand on the mailbox brings the flag down and gives the key. The note wrapped r
 - **The empty cars.** Every cabin is drawn hollow behind see-through glass, so every car can be seen to be empty.
 - **The wagon.** One station wagon with wood along its sides comes along the third lane, every seat full of dark, still people whose heads turn to watch the reader.
 
-Back on the starting shoulder, the key in the padlock sets off every horn on the highway in one chord. Every light on the road goes out, the lamp over the mailbox with them, and the gate stands open.
+Back on the starting shoulder, the key in the padlock, out of the hand or the pack, sets off every horn on the highway in one chord. Every light on the road goes out, the lamp over the mailbox with them, and the gate stands open.
 
 ## Together
 
@@ -47,7 +47,7 @@ There is one road and one lot of traffic for the party. Whoever opens the mailbo
 A reader who stays on the starting shoulder can:
 
 - lean on the chain-link and call the gap aloud for whoever is out on the road. The call shows over their head, like anything said (0.4.329). It is judged from the road as it really is, looking at the two lanes the runner still has to cross: "Now! Go, go!", "Wait! Truck!", "Wait—car!", "Wait, there's a pickup, let it by." or "Hold on, I can hear a truck coming.";
-- hold the gate as far as its chain allows, which is a hand's width.
+- hold the gate as far as its chain allows, which is a hand's width. While somebody else has the key they hear that it is coming.
 
 Everyone on the road when the padlock opens is resolved and given their own account:
 
@@ -70,7 +70,7 @@ Each account says only what that reader's own record holds:
 - the note round the key;
 - the crawl and the empty cars;
 - whether they looked into the wagon and whether its heads turned;
-- who turned the key.
+- who turned the key, and that they had been handed it if somebody else went across for it (0.4.851).
 
 The House's read changes it:
 
@@ -86,7 +86,8 @@ No colour is named, the reader's gender never comes into it, and neither does an
 - An ender pearl thrown across the lanes is taken out of the air by a trailer's wind and drops in the median.
 - The vehicles are drawn by the road's anchor, not mobs, so there is nothing to strike.
 - Companions that wander out onto the road are put back in the lane between the hedges behind the fence. Their orders stand.
-- The key never leaves the road. A reader who leaves or is struck with it loses it back into the mailbox, and the traffic picks up again.
+- The key never leaves the road. A reader who leaves or is struck with it loses it back into the mailbox, and the traffic picks up again. The same happens once nobody has
+  the key anymore and it lies nowhere, and once whoever has it has been out of the game for two minutes (0.4.851).
 
 ## Yield
 
@@ -103,7 +104,7 @@ The Amber Reflector Disc, a cracked reflector button off a guardrail post. Carri
 - `StateRouteTests#theRoadTheTrafficAndWhatItDoesToABody` (literary) checks:
   - the road built whole and dealt only after the yard;
   - traffic out of the hedges;
-  - a car squarely, landing on the shoulder hurt and alive;
+  - a car squarely, which has been a death since 0.4.336, seen from the shoulder;
   - a pickup's knock, which does not send the reader back;
   - a semi's wake on the next lane;
   - the convoy called by the first reader into the median, and a crouched reader untouched by a semi.
@@ -113,4 +114,7 @@ The Amber Reflector Disc, a cracked reflector button off a guardrail post. Carri
   - a companion put back behind the fence;
   - the padlock: dark, the gate open, the key gone, both resolved with their own accounts, no colours named, the reflector for each;
   - the road set back.
+- Since 0.4.851 `thePadlockHoldsWhoeverHasNoKeyAndOnlyTheOpenGateLeadsOn` goes over the road and back on foot with a hand on every thing, and five more ask about the key:
+  `theKeyTurnsInThePadlockFromThePackAsWell`, `aKeyThatLiesOnTheGroundUntilItIsGoneIsInTheMailboxAgain`, `aKeyHandedToAFriendWhoIsGoneIsInTheMailboxAgain`,
+  `theKeyIsOnlySaidToBeComingWhileSomebodyHasIt` and `whoeverTurnsAKeyTheyWereHandedIsNotSaidToHaveFetchedIt`.
 - Witness 76 / 57 / 53, two kinds, three endings.

@@ -7,6 +7,7 @@ import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseWatchers;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -71,6 +72,18 @@ public final class NavigationAids {
         CompoundTag mark=new CompoundTag();mark.putLong("Pos",pos.asLong());mark.putUUID("Owner",owner);
         mark.putString("Dimension",level.dimension().location().toString());mark.putBoolean("Chalk",chalk);marks.add(mark);
         while(marks.size()>2048)marks.remove(0);
+        state.put("Marks",marks);data.setState(STATE,state);
+    }
+    /** 0.4.851: what these marks are drawn on has gone up or down, and they go with it. Whoever drew one can rub it out there. */
+    static void moved(ServerLevel level,Map<BlockPos,BlockState> drawn,int dy) {
+        if(drawn.isEmpty())return;
+        drawn.forEach((at,mark)->{if(level.getBlockState(at.above(dy)).isAir())level.setBlock(at.above(dy),mark,FLAGS);});
+        LabyrinthData data=LabyrinthData.get(level.getServer());CompoundTag state=data.state(STATE);
+        ListTag marks=state.getList("Marks",Tag.TAG_COMPOUND);
+        for(int i=0;i<marks.size();i++) {
+            CompoundTag mark=marks.getCompound(i);BlockPos at=BlockPos.of(mark.getLong("Pos"));
+            if(drawn.containsKey(at)&&sameDimension(mark,level))mark.putLong("Pos",at.above(dy).asLong());
+        }
         state.put("Marks",marks);data.setState(STATE,state);
     }
     public static boolean erase(ServerPlayer player,BlockPos pos) {

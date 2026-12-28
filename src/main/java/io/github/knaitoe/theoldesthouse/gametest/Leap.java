@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * 0.4.851: a reader's own body on a way that has to be jumped. It has a player's keys and nothing else: forward and back, to either side, the jump, the stoop, never the sprint. The game's own player tick does the rest,
- * once a tick, so that the run up, the leap, a ceiling over it, a chair's back and a cage that rises under their feet all count as they do in play. {@link Afoot} jumps over nothing.
+ * once a tick, so that the run up, the leap, a ceiling over it, a chair's back and a cage that rises under their feet all count as they do in play. {@link Afoot} jumps up a step but crosses no gap.
  * Places are given from the place's own corner, as there: the middle of a cell is x+.5.
  */
 final class Leap {

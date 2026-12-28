@@ -19,6 +19,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
@@ -74,7 +75,8 @@ public final class FeetUp {
 
     /**
      * One standing house's moment-to-moment state, in memory: how long each board has carried someone, the boards in the air,
-     * the debris, the chairs' unseen counts, the fan's cooldowns, the cage's step, and the house its last readers stood in.
+     * the debris, the chairs' unseen counts, the fan's cooldowns, the cage's step, the house its last readers stood in, and
+     * whether that house has all its furniture ({@link #furnish}).
      */
     static final class House {
         final LabyrinthPlace place;
@@ -83,13 +85,13 @@ public final class FeetUp {
         final Set<BlockPos> fallenAt=new HashSet<>(),debris=new HashSet<>();
         final Map<UUID,Integer> fanCooldown=new HashMap<>();
         int unseenA,unseenB,liftTick,liftIdle;
-        boolean occupiedLast,loaded;
+        boolean occupiedLast,loaded,furnished;
         @Nullable BlockPos lastBase;
         @Nullable List<BlockPos> lamps;
         House(LabyrinthPlace place){this.place=place;}
         /** The house later: no voices, no lamps to put out, nobody counting but the reader. */
         boolean later(){return place==LATER;}
-        void clear(){stood.clear();falling.clear();fallenAt.clear();debris.clear();fanCooldown.clear();unseenA=unseenB=liftTick=liftIdle=0;occupiedLast=false;loaded=false;lastBase=null;lamps=null;}
+        void clear(){stood.clear();falling.clear();fallenAt.clear();debris.clear();fanCooldown.clear();unseenA=unseenB=liftTick=liftIdle=0;occupiedLast=false;loaded=false;furnished=false;lastBase=null;lamps=null;}
     }
     private static final Map<LabyrinthPlace,House> HOUSES=new EnumMap<>(LabyrinthPlace.class);
     static{HOUSES.put(PLACE,new House(PLACE));HOUSES.put(LATER,new House(LATER));}
@@ -204,8 +206,9 @@ public final class FeetUp {
         if(!h.loaded){h.loaded=true;h.fallenAt.clear();for(long at:w.getLongArray(FALLEN))h.fallenAt.add(BlockPos.of(at));}
         if(readers.isEmpty()){if(h.occupiedLast&&h.lastBase!=null){reset(l,h,h.lastBase,w);world(s,h.place,w);}h.occupiedLast=false;return;}
         // 0.4.767: the lamps are found once and remembered by where they stand; a house found at another base looks again.
-        h.occupiedLast=true;if(!b.equals(h.lastBase)){h.lamps=null;marks(l,b);shaft(l,b);}h.lastBase=b;
+        h.occupiedLast=true;if(!b.equals(h.lastBase)){h.lamps=null;h.furnished=false;marks(l,b);shaft(l,b);}h.lastBase=b;
         long clock=w.getLong(CLOCK)+1;w.putLong(CLOCK,clock);
+        if(!h.furnished&&clock%20==0)h.furnished=furnish(l,b);
         for(var p:readers)reader(p,l,h,b,w,clock,readers);
         boards(l,h,b,readers,w);fan(l,h,b,readers);lift(l,h,b,readers,w);help(l,h,b,w);
         if(!h.later()){
@@ -348,6 +351,21 @@ public final class FeetUp {
     /** 0.4.851: in a house built before, the wall closes over the shaft two blocks above the cage at its highest, and whoever rides up in it has no room to jump out onto the trunk. */
     private static void shaft(ServerLevel l,BlockPos b){
         for(int y=FeetUpRooms.CAGE_HIGH+3;y<=FeetUpRooms.SHAFT_TOP;y++){var at=b.offset(FeetUpRooms.SHAFT_X,y,FeetUpRooms.SHAFT_Z);if(l.getBlockState(at).is(FeetUpRegistry.material("paper")))l.setBlock(at,Blocks.AIR.defaultBlockState(),F);}
+    }
+    /**
+     * 0.4.851: a house built before has no stool before the arch and no footstool by the window seat, and its hall chair stands a cell farther from the console. Each piece comes into air alone, and not while anybody is in its cell, on the
+     * chair or jumping over either. The chair waits for the footstool, for without that it would only be farther from the window seat than it was. False as long as one of the three is wanting, and it is tried again a second later.
+     */
+    private static boolean furnish(ServerLevel l,BlockPos b){
+        boolean arch=piece(l,b,null,FeetUpRooms.ARCH_STOOL,FeetUpRooms.archStool());
+        return piece(l,b,null,FeetUpRooms.SEAT_STOOL,FeetUpRooms.seatStool())&&piece(l,b,FeetUpRooms.HALL_CHAIR_BEFORE,FeetUpRooms.HALL_CHAIR,FeetUpRooms.hallChair())&&arch;
+    }
+    /** One of them, set down where it goes, or brought there from where it stood if the House's own still stands there. True once it is there. */
+    private static boolean piece(ServerLevel l,BlockPos b,@Nullable BlockPos before,BlockPos now,BlockState piece){
+        var at=b.offset(now);var from=before==null?at:b.offset(before);var there=l.getBlockState(at);if(there==piece)return true;
+        if(!there.isAir()||before!=null&&l.getBlockState(from)!=piece)return false;
+        for(var cell:List.of(at,from))if(!l.getEntitiesOfClass(LivingEntity.class,new AABB(cell).inflate(.05).expandTowards(0,1.5,0)).isEmpty())return false;
+        l.setBlock(from,Blocks.AIR.defaultBlockState(),F);l.setBlock(at,piece,F);return true;
     }
     /** The parlour door: shut on the voices, thrown open when a reader is out. */
     static void parlour(ServerLevel l,BlockPos b,boolean open){var at=b.offset(FeetUpRooms.PARLOUR_DOOR);var s=l.getBlockState(at);if(s.getBlock() instanceof DoorBlock d&&s.getValue(DoorBlock.OPEN)!=open)d.setOpen(null,l,s,at,open);}

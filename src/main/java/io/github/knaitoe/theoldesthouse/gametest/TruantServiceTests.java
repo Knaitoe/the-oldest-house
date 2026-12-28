@@ -9,7 +9,12 @@ import net.minecraft.gametest.framework.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -45,6 +50,26 @@ public final class TruantServiceTests {
     @AfterBatch(batch="truant_lift_back") public static void doneLiftBack(ServerLevel l){done();}
     @AfterBatch(batch="truant_lift_stopped") public static void doneLiftStopped(ServerLevel l){done();}
     @AfterBatch(batch="truant_lift_foot") public static void doneLiftFoot(ServerLevel l){done();}
+    @AfterBatch(batch="truant_lift_hop") public static void doneLiftHop(ServerLevel l){done();}
+    @AfterBatch(batch="truant_lift_early") public static void doneLiftEarly(ServerLevel l){done();}
+    @AfterBatch(batch="truant_lift_early_foot") public static void doneLiftEarlyFoot(ServerLevel l){done();}
+    @AfterBatch(batch="truant_lift_brake_foot") public static void doneLiftBrakeFoot(ServerLevel l){done();}
+    @AfterBatch(batch="truant_lift_brake_landing") public static void doneLiftBrakeLanding(ServerLevel l){done();}
+    @AfterBatch(batch="truant_lift_brake_turned") public static void doneLiftBrakeTurned(ServerLevel l){done();}
+    @AfterBatch(batch="truant_lift_brake_empty") public static void doneLiftBrakeEmpty(ServerLevel l){done();}
+    @AfterBatch(batch="truant_lift_corner") public static void doneLiftCorner(ServerLevel l){done();}
+    @AfterBatch(batch="truant_lift_side") public static void doneLiftSide(ServerLevel l){done();}
+    @AfterBatch(batch="truant_lift_side_drop") public static void doneLiftSideDrop(ServerLevel l){done();}
+    @AfterBatch(batch="truant_lift_ceiling") public static void doneLiftCeiling(ServerLevel l){done();}
+    @AfterBatch(batch="truant_lift_hangs") public static void doneLiftHangs(ServerLevel l){done();}
+    @AfterBatch(batch="truant_lift_edge") public static void doneLiftEdge(ServerLevel l){done();}
+    @AfterBatch(batch="truant_lift_torch_pit") public static void doneLiftTorchPit(ServerLevel l){done();}
+    @AfterBatch(batch="truant_lift_torch_up") public static void doneLiftTorchUp(ServerLevel l){done();}
+    @AfterBatch(batch="truant_lift_torch_down") public static void doneLiftTorchDown(ServerLevel l){done();}
+    @AfterBatch(batch="truant_lift_chalk_down") public static void doneLiftChalkDown(ServerLevel l){done();}
+    @AfterBatch(batch="truant_lift_chalk_up") public static void doneLiftChalkUp(ServerLevel l){done();}
+    @AfterBatch(batch="truant_lift_stop_up") public static void doneLiftStopUp(ServerLevel l){done();}
+    @AfterBatch(batch="truant_lift_two") public static void doneLiftTwo(ServerLevel l){done();}
     private static void hold(LiteraryTests.Fixture f,LabyrinthPlace place){var slot=LabyrinthPlaces.slotBounds(f.origin,place);f.chunks.hold(f.in,new AABB(slot.minX(),slot.minY(),slot.minZ(),slot.maxX()+1,slot.maxY()+1,slot.maxZ()+1));}
     private static void at(ServerPlayer p,ServerLevel l,BlockPos b,double x,double y,double z,boolean floating){p.teleportTo(l,b.getX()+x,b.getY()+y,b.getZ()+z,180,0);p.setNoGravity(floating);p.setDeltaMovement(Vec3.ZERO);}
     private static void deepest(LiteraryTests.Fixture f,ServerPlayer p,int depth){var d=f.data();var exp=HouseExperience.record(d,p.getUUID());exp.putInt("Deepest",depth);HouseExperience.save(d,p.getUUID(),exp);}
@@ -233,7 +258,7 @@ public final class TruantServiceTests {
     /** Whether any of a reader is inside a block. */
     private static boolean walled(ServerLevel l,ServerPlayer p){return !l.noCollision(p,p.getBoundingBox().deflate(1e-4));}
     /**
-     * 0.4.851: from the foot the car had only ever gone up empty, for somebody on the landing. Whoever stepped back onto it, to go home by the stair, was let stand there; and whoever came back by the door
+     * 0.4.851: from the foot the car had only ever gone up empty, for somebody on the landing. Whoever stepped back onto it, to go home by the stair, stood there for nothing; and whoever came back by the door
      * down there with the car up at the landing had nothing that would bring it.
      */
     @GameTest(template="empty",batch="truant_lift_back",timeoutTicks=2400)
@@ -289,7 +314,7 @@ public final class TruantServiceTests {
      * stay there it takes whoever is on it up again. With one waiting at each end it goes to and fro between them.
      */
     @GameTest(template="empty",batch="truant_lift_foot",timeoutTicks=2400)
-    public static void oneAtTheFootKeepsNobodyUpThereAndIsNotComeDownOn(GameTestHelper h){
+    public static void aReaderAtTheFootDoesNotKeepTheCarUpAndItComesDownOnNobody(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var place=TruantService.LIFT;var b=f.base(place);var l=f.in;hold(f,place);
         var a=NativeTestPlayers.survival(h,"foot_first");var c=NativeTestPlayers.survival(h,"foot_second");f.players.add(a);f.players.add(c);String[] walled={null};
         h.onEachTick(()->{if(walled[0]==null&&f.chunks.ready()&&(walled(l,a)||walled(l,c)))walled[0]=where(l,b,a,c);});
@@ -308,5 +333,298 @@ public final class TruantServiceTests {
             .thenExecute(()->at(c,l,b,.5,TruantService.LANDING,-9.5,false))
             .thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==TruantService.TOP,"with one at each end it comes up: "+where(l,b,a,c)))
             .thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==TruantService.BOTTOM,"and goes down again: "+where(l,b,a,c))).thenSucceed();
+    }
+
+    // 0.4.851: what a second look at the lift found, each by itself. How it had been, in these comments, is how the lift was after the first of its mends in 0.4.851.
+    private static final int TOP=TruantService.TOP,BOTTOM=TruantService.BOTTOM,LANDING=TruantService.LANDING;
+    private static final String HANGS="The car stops over your head and hangs there.";
+    /** The lift as it is built, on solid ground as the House has it, and him in it to help. */
+    private static void anew(LiteraryTests.Fixture f){LabyrinthBuilder.prefillGameTest(f.in,f.origin,TruantService.LIFT);setUp(f,TruantService.LIFT);Truant.force(Truant.Turn.HELP);}
+    /** A case that begins there, with its readers set down in it. */
+    private static GameTestSequence lift(GameTestHelper h,LiteraryTests.Fixture f,Runnable down){return h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the lift is resident")).thenExecute(()->{anew(f);down.run();});}
+    /** Their torch, set down on this block or hung on it. The car's floor has something to say to a hand, so there they stoop, as a player does to set something down on what takes the click. */
+    private static void torch(GameTestHelper h,ServerPlayer p,BlockPos on,Direction side,String what){p.setShiftKeyDown(true);Hand.on(h,p,on,look->true,hit->hit.getDirection()==side,what);p.setShiftKeyDown(false);}
+    /** One tick of a reader's own game, with these keys held down: ahead, the way they face, and the jump. */
+    private static void keys(ServerPlayer p,float yaw,boolean ahead,boolean jump){p.setNoGravity(false);p.setYRot(yaw);p.setYHeadRot(yaw);p.zza=ahead?1:0;p.xxa=0;p.setJumping(jump);p.doTick();}
+    /** A torch comes off with a jump of its own, and may lie a step to the side: they go to wherever one lies, and pick it up as they come by. */
+    private static void fetch(ServerLevel l,BlockPos b,ServerPlayer p){
+        var lying=lying(l,b);if(lying.isEmpty()){keys(p,180,false,false);return;}
+        double x=lying.getFirst().getX()-p.getX(),z=lying.getFirst().getZ()-p.getZ();keys(p,(float)Math.toDegrees(Math.atan2(-x,z)),x*x+z*z>.5,false);
+    }
+    private static java.util.List<ItemEntity> lying(ServerLevel l,BlockPos b){return l.getEntitiesOfClass(ItemEntity.class,new AABB(b.offset(0,4,-12)).inflate(3,6,3),e->e.getItem().is(Items.TORCH));}
+    /** What has become of their torches, for whoever reads that a case failed. */
+    private static String torches(ServerLevel l,BlockPos b,ServerPlayer p){return "they have "+p.getInventory().countItem(Items.TORCH)+", the House keeps "+PlacedLights.count(l.getServer())+", lying about "+lying(l,b).stream().map(e->String.valueOf(e.position().subtract(Vec3.atLowerCornerOf(b)))).toList();}
+    private static boolean on(ServerLevel l,BlockPos b,ServerPlayer p,int end){return TruantService.car(l,b)==end&&Math.abs(p.getY()-b.getY()-end-1)<.1;}
+    private static BlockPos carBrake(ServerLevel l,BlockPos b){return b.offset(1,TruantService.car(l,b)+1,TruantService.SHAFT_Z1);}
+    private static boolean set(ServerLevel l,BlockPos b){return TruantFittingBlock.stage(l.getBlockState(carBrake(l,b)))==1;}
+
+    /**
+     * 0.4.851: he lets nobody down who has just come up. Whoever was in the air over the ledge had passed for somebody falling down the shaft after the car, and so for one who has come with it: they hopped off the
+     * ledge onto the car, and he held it for good.
+     */
+    @GameTest(template="empty",batch="truant_lift_hop",timeoutTicks=2400)
+    public static void whoeverHopsOffTheLedgeOntoTheCarIsLetDown(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(TruantService.LIFT);var l=f.in;hold(f,TruantService.LIFT);var p=NativeTestPlayers.survival(h,"lift_hop");f.players.add(p);int[] t={0};
+        var seq=lift(h,f,()->{});
+        for(int jump:new int[]{1,2,3,4}){
+            seq=seq.thenExecute(()->{anew(f);at(p,l,b,.5,LANDING,-9.5,false);t[0]=0;});
+            seq=Afoot.walk(h,seq,"over the corner of the car into the ledge",()->new Afoot(p,b).to(-.6,LANDING,-10.5).to(-1.65,LANDING,-10.5));
+            seq=seq.thenWaitUntil(()->{boolean there=p.getX()-b.getX()>.4;keys(p,-90,!there,t[0]++==jump);h.assertTrue(there&&p.onGround(),"off the ledge onto the car: "+where(l,b,p));})
+                .thenWaitUntil(()->h.assertTrue(on(l,b,p,BOTTOM),"he lets them down when they jump "+jump+" ticks after setting off: "+where(l,b,p)));
+        }
+        seq.thenSucceed();
+    }
+    /** 0.4.851: it comes up a step at a time, and whoever does not wait for the last of them drops onto it. They too had passed for somebody who has come up with it. */
+    @GameTest(template="empty",batch="truant_lift_early",timeoutTicks=2400)
+    public static void whoeverIsOnTheCarBeforeItIsAllTheWayUpIsLetDown(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(TruantService.LIFT);var l=f.in;hold(f,TruantService.LIFT);var p=NativeTestPlayers.survival(h,"lift_early");f.players.add(p);
+        lift(h,f,()->at(p,l,b,.5,LANDING,-12.5,false)).thenWaitUntil(()->h.assertTrue(on(l,b,p,BOTTOM),"he lets them down: "+where(l,b,p)))
+            .thenExecute(()->at(p,l,b,-.5,LANDING,-9.75,false)).thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)>=4,"another day it comes up for them: "+where(l,b,p)))
+            .thenWaitUntil(()->{keys(p,180,p.getZ()-b.getZ()>-11,false);h.assertTrue(p.onGround()&&p.getZ()-b.getZ()<-10.4,"they step off the landing onto it: "+where(l,b,p));})
+            .thenExecute(()->h.assertTrue(TruantService.car(l,b)<TOP,"before it is up: "+where(l,b,p)))
+            .thenWaitUntil(()->h.assertTrue(on(l,b,p,BOTTOM),"and he lets them down: "+where(l,b,p))).thenSucceed();
+    }
+    /** 0.4.851: the same at the foot, where they jump up onto it as it comes down. */
+    @GameTest(template="empty",batch="truant_lift_early_foot",timeoutTicks=2400)
+    public static void whoeverIsOnTheCarBeforeItIsAllTheWayDownIsTakenUp(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(TruantService.LIFT);var l=f.in;hold(f,TruantService.LIFT);var p=NativeTestPlayers.survival(h,"lift_early_foot");f.players.add(p);
+        lift(h,f,()->at(p,l,b,.5,0,-14.7,false)).thenWaitUntil(()->{keys(p,0,false,false);h.assertTrue(TruantService.car(l,b)<=2,"it comes down for them: "+where(l,b,p));})
+            .thenWaitUntil(()->{double z=p.getZ()-b.getZ();keys(p,0,z<-12,z>-13.9&&z<-13);h.assertTrue(p.onGround()&&z>-13,"they jump up onto it: "+where(l,b,p));})
+            .thenExecute(()->h.assertTrue(TruantService.car(l,b)>BOTTOM,"before it is down: "+where(l,b,p)))
+            .thenWaitUntil(()->h.assertTrue(on(l,b,p,TOP),"and it takes them up: "+where(l,b,p))).thenSucceed();
+    }
+
+    /** 0.4.851: the car's own brake had held it between its ends only. Whoever set it down at the foot was carried up all the same. */
+    @GameTest(template="empty",batch="truant_lift_brake_foot",timeoutTicks=2400)
+    public static void theCarsBrakeHoldsItAtTheFootUntilItIsEasedOff(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(TruantService.LIFT);var l=f.in;hold(f,TruantService.LIFT);var p=NativeTestPlayers.survival(h,"brake_foot");f.players.add(p);
+        var seq=lift(h,f,()->at(p,l,b,.5,0,-14.5,false)).thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==BOTTOM,"it comes down for them: "+where(l,b,p)));
+        seq=Afoot.walk(h,seq,"onto it",()->new Afoot(p,b).to(.5,0,-12.4));
+        seq.thenExecute(()->Hand.on(h,p,carBrake(l,b),"the car's own brake, from aboard")).thenIdle(100)
+            .thenExecute(()->{h.assertTrue(on(l,b,p,BOTTOM)&&set(l,b),"it holds at the foot while its brake is set: "+where(l,b,p)+", the brake set "+set(l,b));Hand.on(h,p,carBrake(l,b),"the brake again");})
+            .thenWaitUntil(()->h.assertTrue(on(l,b,p,TOP),"with its brake eased off it takes them up: "+where(l,b,p))).thenSucceed();
+    }
+    /** 0.4.851: and at the landing, where whoever set it was let down all the same. */
+    @GameTest(template="empty",batch="truant_lift_brake_landing",timeoutTicks=2400)
+    public static void theCarsBrakeHoldsItAtTheLandingUntilItIsEasedOff(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(TruantService.LIFT);var l=f.in;hold(f,TruantService.LIFT);var p=NativeTestPlayers.survival(h,"brake_landing");f.players.add(p);
+        var seq=lift(h,f,()->at(p,l,b,.5,LANDING,-9.5,false));
+        seq=Afoot.walk(h,seq,"onto the car",()->new Afoot(p,b).to(.5,LANDING,-12.4));
+        seq.thenExecute(()->Hand.on(h,p,carBrake(l,b),"the car's own brake, from aboard")).thenIdle(100)
+            .thenExecute(()->{h.assertTrue(on(l,b,p,TOP)&&set(l,b),"it holds at the landing while its brake is set: "+where(l,b,p)+", the brake set "+set(l,b));Hand.on(h,p,carBrake(l,b),"the brake again");})
+            .thenWaitUntil(()->h.assertTrue(on(l,b,p,BOTTOM),"with its brake eased off he lets them down: "+where(l,b,p))).thenSucceed();
+    }
+    /** 0.4.851: and when he lets go for somebody, with a friend of theirs aboard who had set it before. */
+    @GameTest(template="empty",batch="truant_lift_brake_turned",timeoutTicks=2400)
+    public static void theCarsBrakeHoldsItWhenHeLetsGo(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(TruantService.LIFT);var l=f.in;var server=l.getServer();hold(f,TruantService.LIFT);
+        var a=NativeTestPlayers.survival(h,"turned_wanted");var c=NativeTestPlayers.survival(h,"turned_friend");f.players.add(a);f.players.add(c);
+        var seq=lift(h,f,()->{deepest(f,a,25);deepest(f,c,25);Truant.remember(server,a.getUUID(),history());Truant.force(Truant.Turn.BRAKE);at(a,l,b,-.5,LANDING,-9.5,false);at(c,l,b,.5,LANDING,-9.5,false);});
+        seq=Afoot.walk(h,seq,"the friend onto the car",()->new Afoot(c,b).to(.5,LANDING,-12.4));
+        seq=seq.thenExecute(()->{Hand.on(h,c,carBrake(l,b),"the car's own brake, from aboard");NativeTestPlayers.messages(a);});
+        seq=Afoot.walk(h,seq,"over the sill",()->new Afoot(a,b).to(-.5,LANDING,-10.9));
+        seq.thenWaitUntil(()->h.assertTrue(NativeTestPlayers.messages(a).stream().anyMatch(m->m.contains("Mind the gap.")),"he lets go for the one he wants")).thenIdle(40)
+            .thenExecute(()->{h.assertTrue(on(l,b,a,TOP)&&on(l,b,c,TOP)&&set(l,b),"its own brake holds it: "+where(l,b,a,c));Hand.on(h,c,carBrake(l,b),"the brake again");})
+            .thenWaitUntil(()->h.assertTrue(on(l,b,a,BOTTOM)&&on(l,b,c,BOTTOM)&&a.getHealth()==a.getMaxHealth(),"with its brake eased off it goes down gently with them both: "+where(l,b,a,c))).thenSucceed();
+    }
+    /** 0.4.851: whoever waits at the other end cannot get at the car's brake. Set, it keeps the car from nobody once whoever set it has stepped off. */
+    @GameTest(template="empty",batch="truant_lift_brake_empty",timeoutTicks=2400)
+    public static void aBrakeLeftSetKeepsTheCarFromNobodyElse(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(TruantService.LIFT);var l=f.in;hold(f,TruantService.LIFT);
+        var a=NativeTestPlayers.survival(h,"brake_waits");var c=NativeTestPlayers.survival(h,"brake_leaves");f.players.add(a);f.players.add(c);
+        var seq=lift(h,f,()->{at(a,l,b,.5,0,-14.6,false);at(c,l,b,-.5,0,-14.6,false);}).thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==BOTTOM,"it comes down for them: "+where(l,b,a,c)));
+        seq=Afoot.walk(h,seq,"onto it",()->new Afoot(c,b).to(.5,0,-12.4));
+        seq=seq.thenExecute(()->Hand.on(h,c,carBrake(l,b),"the car's own brake, from aboard"));
+        seq=Afoot.walk(h,seq,"and off it",()->new Afoot(c,b).to(-.5,0,-14.6));
+        seq=seq.thenExecute(()->{h.assertTrue(set(l,b),"the brake is left set");at(a,l,b,.5,LANDING,-9.5,false);})
+            .thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==TOP,"empty, it goes to whoever is on the landing: "+where(l,b,a,c)));
+        seq=Afoot.walk(h,seq,"onto it up there",()->new Afoot(a,b).to(.5,LANDING,-12.4));
+        seq.thenWaitUntil(()->h.assertTrue(on(l,b,a,BOTTOM),"and lets them down: "+where(l,b,a,c)+", the brake set "+set(l,b))).thenSucceed();
+    }
+
+    /** 0.4.851: beside the car's brake a body can stand with its middle past the edge of the car, in the recess the chains hang in. Whoever did on the way up was no longer aboard, and it went down again with them. */
+    @GameTest(template="empty",batch="truant_lift_corner",timeoutTicks=2400)
+    public static void whoeverStandsInTheCornerByTheChainsIsTakenUpToo(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(TruantService.LIFT);var l=f.in;hold(f,TruantService.LIFT);var p=NativeTestPlayers.survival(h,"lift_corner");f.players.add(p);double[] x={0};
+        var seq=lift(h,f,()->at(p,l,b,.5,0,-14.5,false)).thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==BOTTOM,"it comes down for them: "+where(l,b,p)));
+        seq=Afoot.walk(h,seq,"onto it",()->new Afoot(p,b).to(.5,0,-12.5));
+        seq.thenWaitUntil(()->{keys(p,-90,true,false);x[0]=Math.max(x[0],p.getX()-b.getX());h.assertTrue(on(l,b,p,TOP),"it takes them up as they press into the corner by the chains: "+where(l,b,p));})
+            .thenExecute(()->h.assertTrue(x[0]>2.1,"they were in that corner: "+x[0])).thenSucceed();
+    }
+    /** 0.4.851: the car is open to the ledge on one side, up at the landing, and under the ledge is the wall of the shaft. Whoever stood with a shoulder in that opening was carried down into it. */
+    @GameTest(template="empty",batch="truant_lift_side",timeoutTicks=2400)
+    public static void whoeverStandsHalfInTheLedgesOpeningIsLetDownClearOfTheWall(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(TruantService.LIFT);var l=f.in;hold(f,TruantService.LIFT);var p=NativeTestPlayers.survival(h,"lift_side");f.players.add(p);String[] walled={null};
+        h.onEachTick(()->{if(walled[0]==null&&f.chunks.ready()&&walled(l,p))walled[0]=where(l,b,p);});
+        var seq=lift(h,f,()->at(p,l,b,.5,LANDING,-9.5,false));
+        seq=Afoot.walk(h,seq,"onto the car and half into the ledge",()->new Afoot(p,b).to(-.6,LANDING,-10.6).to(-.95,LANDING,-10.6));
+        seq.thenWaitUntil(()->h.assertTrue(on(l,b,p,BOTTOM),"he lets them down: "+where(l,b,p))).thenExecute(()->h.assertTrue(walled[0]==null,"and nobody is carried into the wall of the shaft: "+walled[0])).thenSucceed();
+    }
+    /** 0.4.851: and the same as he lets go, with somebody aboard who makes for the ledge. */
+    @GameTest(template="empty",batch="truant_lift_side_drop",timeoutTicks=2400)
+    public static void whoeverMakesForTheLedgeAsTheCarDropsIsNotDraggedDownInTheWall(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(TruantService.LIFT);var l=f.in;var server=l.getServer();hold(f,TruantService.LIFT);
+        var a=NativeTestPlayers.survival(h,"side_wanted");var c=NativeTestPlayers.survival(h,"side_friend");f.players.add(a);f.players.add(c);String[] walled={null};
+        h.onEachTick(()->{if(walled[0]==null&&f.chunks.ready()&&walled(l,c))walled[0]=where(l,b,a,c);});
+        var seq=lift(h,f,()->{deepest(f,a,25);deepest(f,c,25);Truant.remember(server,a.getUUID(),history());Truant.force(Truant.Turn.BRAKE);at(a,l,b,.5,LANDING,-9.5,true);at(c,l,b,-.5,LANDING,-9.5,false);});
+        seq=Afoot.walk(h,seq,"the friend onto the car and half into the ledge",()->new Afoot(c,b).to(-.6,LANDING,-10.6).to(-.96,LANDING,-10.6));
+        seq.thenExecute(()->{vulnerable(c);at(a,l,b,.5,LANDING,-11.2,true);}).thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)<TOP,"he lets go: "+where(l,b,a,c)))
+            .thenWaitUntil(()->{keys(c,90,true,false);h.assertTrue(on(l,b,c,BOTTOM),"it drops with whoever is aboard: "+where(l,b,a,c)+", in the wall of the shaft "+walled[0]);})
+            .thenExecute(()->h.assertTrue(walled[0]==null&&c.getHealth()==c.getMaxHealth(),"and nobody is dragged down in the wall of the shaft: "+walled[0]+", health "+c.getHealth())).thenSucceed();
+    }
+    /** 0.4.851: over the car at the landing the shaft has a ceiling, just clear of a head. Whoever was in the middle of a jump as the car took its last step up was put into it. */
+    @GameTest(template="empty",batch="truant_lift_ceiling",timeoutTicks=2400)
+    public static void aJumpOnTheWayUpPutsNobodysHeadInTheCeiling(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(TruantService.LIFT);var l=f.in;hold(f,TruantService.LIFT);var p=NativeTestPlayers.survival(h,"lift_ceiling");f.players.add(p);String[] walled={null};int[] t={0};
+        h.onEachTick(()->{if(walled[0]==null&&f.chunks.ready()&&walled(l,p))walled[0]=where(l,b,p);});
+        var seq=lift(h,f,()->at(p,l,b,.5,0,-14.5,false)).thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==BOTTOM,"it comes down for them: "+where(l,b,p)));
+        seq=Afoot.walk(h,seq,"onto it",()->new Afoot(p,b).to(.5,0,-11.5));
+        seq.thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==TOP-1,"it takes them up: "+where(l,b,p)))
+            .thenWaitUntil(()->{keys(p,180,false,t[0]++==0);h.assertTrue(on(l,b,p,TOP)&&p.onGround(),"all the way: "+where(l,b,p));})
+            .thenExecute(()->h.assertTrue(walled[0]==null,"with their head in no ceiling: "+walled[0])).thenSucceed();
+    }
+
+    /**
+     * 0.4.851: the empty car comes down for somebody at the foot, and hangs over them if they are in the pit by then. It had hung there as long as they stayed, and whoever was on the landing stood before an open shaft. It goes back
+     * up to them now, waits there until the pit is clear, and comes down.
+     */
+    @GameTest(template="empty",batch="truant_lift_hangs",timeoutTicks=2400)
+    public static void aCarThatHangsOverSomebodyGoesBackToWhoeverIsOnTheLanding(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(TruantService.LIFT);var l=f.in;hold(f,TruantService.LIFT);
+        var a=NativeTestPlayers.survival(h,"hangs_pit");var c=NativeTestPlayers.survival(h,"hangs_landing");f.players.add(a);f.players.add(c);int[] t={0};
+        var seq=lift(h,f,()->{at(a,l,b,.5,0,-14.5,false);at(c,l,b,.5,LANDING,-9.5,false);}).thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)<=TOP-2,"with one at each end it goes down: "+where(l,b,a,c)));
+        seq=seq.thenWaitUntil(()->{keys(a,0,a.getZ()-b.getZ()<-12,false);h.assertTrue(a.onGround()&&a.getY()-b.getY()<-.9,"the one down there steps into the pit: "+where(l,b,a,c));})
+            .thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==2&&NativeTestPlayers.messages(a).contains(HANGS),"it hangs over them: "+where(l,b,a,c)))
+            .thenWaitUntil(()->{t[0]++;h.assertTrue(TruantService.car(l,b)==TOP,"it goes back to whoever is on the landing: "+where(l,b,a,c));})
+            .thenExecute(()->h.assertTrue(t[0]>=80&&t[0]<=160,"after some five seconds: "+t[0])).thenIdle(200)
+            .thenExecute(()->h.assertTrue(TruantService.car(l,b)==TOP,"and stays there while somebody is in the pit: "+where(l,b,a,c)));
+        seq=Afoot.walk(h,seq,"down the stair",()->new Afoot(c,b).find(.5,0,-.5));
+        seq=seq.thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==2,"with nobody on the landing it comes down over them again: "+where(l,b,a,c))).thenIdle(200)
+            .thenExecute(()->h.assertTrue(TruantService.car(l,b)==2,"and hangs there: "+where(l,b,a,c)));
+        seq=Afoot.walk(h,seq,"and back up it",()->new Afoot(c,b).find(.5,LANDING,-9.5));
+        seq=seq.thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==TOP,"it goes up to whoever is there now: "+where(l,b,a,c)));
+        seq=Afoot.walk(h,seq,"out of the pit",()->new Afoot(a,b).to(.5,0,-14.5));
+        seq.thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==BOTTOM,"once the pit is clear it comes down: "+where(l,b,a,c))).thenSucceed();
+    }
+    /** 0.4.851: the first place to wait for the car is the very edge of the passage. Whoever stood there, no more than a shoulder over the pit, had kept it hanging over them. */
+    @GameTest(template="empty",batch="truant_lift_edge",timeoutTicks=2400)
+    public static void whoeverWaitsAtTheEdgeOfThePassageDoesNotKeepTheCarUp(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(TruantService.LIFT);var l=f.in;hold(f,TruantService.LIFT);var p=NativeTestPlayers.survival(h,"lift_edge");f.players.add(p);String[] walled={null};
+        h.onEachTick(()->{if(walled[0]==null&&f.chunks.ready()&&walled(l,p))walled[0]=where(l,b,p);});
+        var seq=lift(h,f,()->at(p,l,b,.5,0,-14.5,false));
+        seq=Afoot.walk(h,seq,"to the edge of the passage",()->new Afoot(p,b).to(.5,0,-13.05));
+        seq=seq.thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==BOTTOM,"it comes all the way down to them: "+where(l,b,p)));
+        seq=Afoot.walk(h,seq,"onto it",()->new Afoot(p,b).to(.5,0,-12.4));
+        seq.thenWaitUntil(()->h.assertTrue(on(l,b,p,TOP),"and takes them up: "+where(l,b,p))).thenExecute(()->h.assertTrue(walled[0]==null,"with no part of them in its boards: "+walled[0])).thenSucceed();
+    }
+
+    /** 0.4.851: the car laid its boards over whatever stood in the shaft. A torch that a reader set down in the dark of the pit was gone without a trace. */
+    @GameTest(template="empty",batch="truant_lift_torch_pit",timeoutTicks=2400)
+    public static void aTorchSetDownInThePitLiesOnTheCarOnceItIsDown(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(TruantService.LIFT);var l=f.in;var server=l.getServer();hold(f,TruantService.LIFT);var p=NativeTestPlayers.survival(h,"torch_pit");f.players.add(p);var spot=b.offset(0,BOTTOM,-12);
+        var seq=lift(h,f,()->{at(p,l,b,.5,0,-14.5,false);p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.TORCH));});
+        seq=Afoot.walk(h,seq,"into the pit",()->new Afoot(p,b).to(.5,-1,-11.4));
+        seq=seq.thenExecute(()->{torch(h,p,spot.below(),Direction.UP,"the floor of the pit");
+            h.assertTrue(l.getBlockState(spot).is(Blocks.TORCH)&&p.getUUID().equals(PlacedLights.setter(server,spot))&&p.getMainHandItem().isEmpty(),"they set their torch down on it: "+l.getBlockState(spot));});
+        seq=Afoot.walk(h,seq,"out of the pit around it",()->new Afoot(p,b).to(1.4,-1,-12.4).to(1.4,0,-14.4));
+        seq.thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==BOTTOM,"the car comes down: "+where(l,b,p)))
+            .thenWaitUntil(()->{fetch(l,b,p);h.assertTrue(p.getInventory().countItem(Items.TORCH)==1&&PlacedLights.count(server)==0,"their torch lies on it for them to pick up: "+torches(l,b,p));}).thenSucceed();
+    }
+    /** 0.4.851: the same on the way up, with one on the wall of the shaft and one on the car's own floor. */
+    @GameTest(template="empty",batch="truant_lift_torch_up",timeoutTicks=2400)
+    public static void torchesInTheWayOfTheCarGoingUpComeOffAndLieOnIt(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(TruantService.LIFT);var l=f.in;var server=l.getServer();hold(f,TruantService.LIFT);var p=NativeTestPlayers.survival(h,"torch_up");f.players.add(p);
+        var floor=b.offset(1,0,-11);var wall=b.offset(0,3,-13);
+        var seq=lift(h,f,()->{at(p,l,b,.5,0,-14.5,false);p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.TORCH,2));}).thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==BOTTOM,"it comes down for them: "+where(l,b,p)));
+        seq=Afoot.walk(h,seq,"onto it",()->new Afoot(p,b).to(.5,0,-11.5));
+        seq.thenExecute(()->{torch(h,p,floor.below(),Direction.UP,"the car's floor");torch(h,p,wall.north(),Direction.SOUTH,"the wall of the shaft");
+            h.assertTrue(l.getBlockState(floor).is(Blocks.TORCH)&&l.getBlockState(wall).is(Blocks.WALL_TORCH)&&PlacedLights.count(server)==2,"one stands on the car, one hangs over the passage: "+l.getBlockState(floor)+", "+l.getBlockState(wall));})
+            .thenWaitUntil(()->{keys(p,180,false,false);h.assertTrue(on(l,b,p,TOP),"it takes them up: "+where(l,b,p));})
+            .thenWaitUntil(()->{fetch(l,b,p);h.assertTrue(p.getInventory().countItem(Items.TORCH)==2&&PlacedLights.count(server)==0,"both lie on it for them to pick up: "+torches(l,b,p));}).thenSucceed();
+    }
+    /** 0.4.851: and going down, a torch on the car's floor had stayed behind, in the air over the open shaft. */
+    @GameTest(template="empty",batch="truant_lift_torch_down",timeoutTicks=2400)
+    public static void aTorchOnTheCarsFloorDoesNotStayInTheAirAsItGoesDown(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(TruantService.LIFT);var l=f.in;var server=l.getServer();hold(f,TruantService.LIFT);var p=NativeTestPlayers.survival(h,"torch_down");f.players.add(p);var floor=b.offset(1,LANDING,-12);
+        var seq=lift(h,f,()->{at(p,l,b,.5,LANDING,-9.5,false);p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.TORCH));});
+        seq=Afoot.walk(h,seq,"onto the car",()->new Afoot(p,b).to(.5,LANDING,-11.5));
+        seq.thenExecute(()->{torch(h,p,floor.below(),Direction.UP,"the car's floor");h.assertTrue(l.getBlockState(floor).is(Blocks.TORCH)&&PlacedLights.count(server)==1,"their torch stands on it: "+l.getBlockState(floor));})
+            .thenWaitUntil(()->{keys(p,180,false,false);h.assertTrue(on(l,b,p,BOTTOM),"he lets them down: "+where(l,b,p));})
+            .thenWaitUntil(()->{fetch(l,b,p);h.assertTrue(l.getBlockState(floor).isAir()&&p.getInventory().countItem(Items.TORCH)==1&&PlacedLights.count(server)==0,"their torch comes down with them: over the shaft there is "+l.getBlockState(floor)+", "+torches(l,b,p));}).thenSucceed();
+    }
+    private static boolean chalked(ServerLevel l,BlockPos at){return l.getBlockState(at).getBlock() instanceof ChalkMarkBlock;}
+    /** 0.4.851: an arrow that a reader had chalked on the car's floor stayed behind as well, in the air over the open shaft. */
+    @GameTest(template="empty",batch="truant_lift_chalk_down",timeoutTicks=2400)
+    public static void whatIsChalkedOnTheCarGoesDownWithIt(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(TruantService.LIFT);var l=f.in;hold(f,TruantService.LIFT);var p=NativeTestPlayers.survival(h,"chalk_down");f.players.add(p);var up=b.offset(1,LANDING,-12);var down=b.offset(1,0,-12);
+        var seq=lift(h,f,()->{at(p,l,b,.5,LANDING,-9.5,false);p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(LabyrinthRegistry.CHALK.get()));});
+        seq=Afoot.walk(h,seq,"onto the car",()->new Afoot(p,b).to(.5,LANDING,-11.5));
+        seq.thenExecute(()->{Hand.on(h,p,up.below(),"the car's floor");h.assertTrue(chalked(l,up),"they chalk an arrow on it: "+l.getBlockState(up));})
+            .thenWaitUntil(()->h.assertTrue(on(l,b,p,BOTTOM),"he lets them down: "+where(l,b,p)))
+            .thenExecute(()->h.assertTrue(!chalked(l,up)&&chalked(l,down),"it comes down with them: over the shaft there is "+l.getBlockState(up)+", on the car "+l.getBlockState(down))).thenSucceed();
+    }
+    /** 0.4.851: and on the way up the car's floor was laid over it. */
+    @GameTest(template="empty",batch="truant_lift_chalk_up",timeoutTicks=2400)
+    public static void whatIsChalkedOnTheCarGoesUpWithItAndIsStillTheirsToRubOut(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(TruantService.LIFT);var l=f.in;hold(f,TruantService.LIFT);var p=NativeTestPlayers.survival(h,"chalk_up");f.players.add(p);var up=b.offset(1,LANDING,-12);var down=b.offset(1,0,-12);
+        var seq=lift(h,f,()->{at(p,l,b,.5,0,-14.5,false);p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(LabyrinthRegistry.CHALK.get()));}).thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==BOTTOM,"it comes down for them: "+where(l,b,p)));
+        seq=Afoot.walk(h,seq,"onto it",()->new Afoot(p,b).to(.5,0,-11.5));
+        seq.thenExecute(()->{Hand.on(h,p,down.below(),"the car's floor");h.assertTrue(chalked(l,down),"they chalk an arrow on it: "+l.getBlockState(down));})
+            .thenWaitUntil(()->h.assertTrue(on(l,b,p,TOP),"it takes them up: "+where(l,b,p)))
+            .thenExecute(()->{h.assertTrue(chalked(l,up),"their arrow comes up with them: on the car there is "+l.getBlockState(up));p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);Hand.on(h,p,up,"the arrow, with an empty hand");
+                h.assertTrue(l.getBlockState(up).isAir(),"and is theirs to rub out still: "+NativeTestPlayers.messages(p));}).thenSucceed();
+    }
+
+    /** 0.4.851: a ride up that a stop of the world had cut off went down again, back to the foot. */
+    @GameTest(template="empty",batch="truant_lift_stop_up",timeoutTicks=2400)
+    public static void aRideUpThatAStopCutsOffGoesOnUp(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(TruantService.LIFT);var l=f.in;hold(f,TruantService.LIFT);var p=NativeTestPlayers.survival(h,"stop_up");f.players.add(p);
+        var seq=lift(h,f,()->at(p,l,b,.5,0,-14.5,false)).thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==BOTTOM,"it comes down for them: "+where(l,b,p)));
+        seq=Afoot.walk(h,seq,"onto it",()->new Afoot(p,b).to(.5,0,-12.4));
+        seq.thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==3,"it takes them up: "+where(l,b,p)))
+            // What a stop of the world leaves of it: the car where it is, what is saved, and nobody who remembers the ride.
+            .thenExecute(()->{Truant.fresh();Truant.apart();TruantService.clearAll();f.reload();})
+            .thenWaitUntil(()->h.assertTrue(on(l,b,p,TOP),"and goes on up after the stop: "+where(l,b,p))).thenIdle(100)
+            .thenExecute(()->h.assertTrue(on(l,b,p,TOP),"where they are let be: "+where(l,b,p))).thenSucceed();
+    }
+
+    /**
+     * 0.4.851: two readers of one lift, and one of them always at the end where the car is not. The one down there is fetched up and the one up there let down, whoever goes first, and nobody has the car's floor or the wall of the
+     * shaft in them on the way. He holds it for whoever is still up there; so when one goes down alone, the other has gone out by the door.
+     */
+    @GameTest(template="empty",batch="truant_lift_two",timeoutTicks=2400)
+    public static void twoReadersAtOppositeEndsBothGetDownAndBothGetUp(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(TruantService.LIFT);var l=f.in;hold(f,TruantService.LIFT);hold(f,LabyrinthPlace.JUNCTION);
+        var a=NativeTestPlayers.survival(h,"two_above");var c=NativeTestPlayers.survival(h,"two_below");f.players.add(a);f.players.add(c);String[] walled={null};
+        h.onEachTick(()->{if(walled[0]==null&&f.chunks.ready()&&(walled(l,a)||walled(l,c)))walled[0]=where(l,b,a,c);});
+        // The one comes in by the door upstairs, the other by the far door at the foot, right to the edge of the passage.
+        var seq=lift(h,f,()->{at(a,l,b,.5,0,-.5,false);at(c,l,b,-.5,0,-14.6,false);});
+        seq=Afoot.walk(h,seq,"to the edge at the foot",()->new Afoot(c,b).to(-.5,0,-13.1));
+        seq=Afoot.walk(h,seq,"up the stair",()->new Afoot(a,b).to(.5,LANDING,-9.7));
+        seq=seq.thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==BOTTOM,"it comes down for the one: "+where(l,b,a,c)))
+            .thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==TOP,"and up for the other: "+where(l,b,a,c)));
+        seq=Afoot.walk(h,seq,"onto it up there",()->new Afoot(a,b).to(1.4,LANDING,-10.4));
+        seq=seq.thenWaitUntil(()->h.assertTrue(on(l,b,a,BOTTOM),"the first gets down: "+where(l,b,a,c)));
+        seq=Afoot.walk(h,seq,"off it",()->new Afoot(a,b).to(1.4,0,-14.4));
+        seq=Afoot.walk(h,seq,"the other onto it",()->new Afoot(c,b).to(-.5,0,-12.8));
+        seq=seq.thenWaitUntil(()->h.assertTrue(on(l,b,c,TOP),"the second gets up: "+where(l,b,a,c)));
+        seq=Afoot.walk(h,seq,"off it up there",()->new Afoot(c,b).to(-.5,LANDING,-9.6));
+        seq=seq.thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==BOTTOM,"it comes down again for the first: "+where(l,b,a,c)));
+        seq=Afoot.walk(h,seq,"onto it",()->new Afoot(a,b).to(.5,0,-12.4));
+        seq=seq.thenWaitUntil(()->h.assertTrue(on(l,b,a,TOP),"the first gets up again: "+where(l,b,a,c)));
+        // The first has come with it and stays on it; the second steps on, and it takes them both.
+        seq=Afoot.walk(h,seq,"the second onto it as well",()->new Afoot(c,b).to(-.5,LANDING,-11.5));
+        seq=seq.thenWaitUntil(()->h.assertTrue(on(l,b,a,BOTTOM)&&on(l,b,c,BOTTOM),"both get down: "+where(l,b,a,c))).thenIdle(100)
+            .thenExecute(()->h.assertTrue(on(l,b,a,BOTTOM)&&on(l,b,c,BOTTOM),"and it stays with them there: "+where(l,b,a,c)));
+        // The first goes on by the far door and comes back in by the one upstairs. The second is left at the foot.
+        seq=Afoot.walk(h,seq,"the second off it",()->new Afoot(c,b).to(-.5,0,-14.6));
+        seq=seq.thenExecute(()->away(a,f)).thenIdle(20).thenExecute(()->{h.assertTrue(TruantService.car(l,b)==BOTTOM,"it stays with whoever is at the foot: "+where(l,b,a,c));at(a,l,b,.5,0,-.5,false);});
+        seq=Afoot.walk(h,seq,"up the stair again",()->new Afoot(a,b).to(.5,LANDING,-9.7));
+        seq=seq.thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==TOP,"it comes up for the first: "+where(l,b,a,c)));
+        seq=Afoot.walk(h,seq,"onto it once more",()->new Afoot(a,b).to(.5,LANDING,-12.4));
+        seq=seq.thenWaitUntil(()->h.assertTrue(on(l,b,a,BOTTOM),"the first gets down again: "+where(l,b,a,c)));
+        seq=Afoot.walk(h,seq,"the second onto it beside them",()->new Afoot(c,b).to(-.5,0,-12.4));
+        seq.thenWaitUntil(()->h.assertTrue(on(l,b,a,TOP)&&on(l,b,c,TOP),"and both get up: "+where(l,b,a,c)))
+            .thenExecute(()->h.assertTrue(walled[0]==null&&a.getHealth()==a.getMaxHealth()&&c.getHealth()==c.getMaxHealth(),"unhurt, and with no block in them on the way: "+walled[0]+", "+a.getHealth()+", "+c.getHealth())).thenSucceed();
     }
 }

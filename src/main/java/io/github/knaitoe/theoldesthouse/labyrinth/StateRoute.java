@@ -139,6 +139,23 @@ public final class StateRoute {
             long seen=s.partySeen.getOrDefault(id,now);
             if(p!=null&&now-seen>200||p==null&&now-seen>2400){s.party.remove(id);s.partySeen.remove(id);if(id.equals(s.keyHolder))keyBack(s,l);}
         }
+        follow(s,l);
+    }
+    private static boolean key(ItemStack s){return s.is(StateRouteRegistry.KEY.get());}
+    /** Whoever on the road has the key on them, but for this one. */
+    private static @Nullable ServerPlayer holder(ServerLevel l,@Nullable ServerPlayer but){for(var p:l.players())if(p!=but&&onRoad(p)&&StoryThings.carries(p,StateRoute::key))return p;return null;}
+    /** The road from hedge to hedge and from the door to the corn. */
+    private static AABB whole(BlockPos b){return new AABB(b.getX()+StateRouteSite.WEST,b.getY()-4,b.getZ()+StateRouteSite.FAR,b.getX()+StateRouteSite.EAST,b.getY()+8,b.getZ()+2);}
+    /**
+     * 0.4.851: the key goes from hand to hand, and lies where it was thrown down. Once nobody on the road has it, nobody is away for a moment with it and it lies nowhere, it is back in the mailbox. A lost one had been gone until
+     * whoever took it out left the road, and the gate lets nobody on without it.
+     */
+    private static void follow(StateRouteScene s,ServerLevel l){
+        if(!s.keyOut||s.mode==StateRouteScene.DARK)return;
+        var has=holder(l,null);if(has!=null){s.keyHolder=has.getUUID();return;}
+        var last=s.keyHolder==null?null:l.getServer().getPlayerList().getPlayer(s.keyHolder);
+        if(s.keyHolder!=null&&s.party.contains(s.keyHolder)&&(last==null||!onRoad(last)))return;
+        if(l.getEntitiesOfClass(ItemEntity.class,whole(s.base()),e->key(e.getItem())).isEmpty())keyBack(s,l);
     }
 
     // ------------------------------------------------------------------ the traffic at speed
@@ -382,16 +399,15 @@ public final class StateRoute {
      */
     static boolean padlocked(ServerPlayer p,LabyrinthData.Door door){
         if(!door.id.equals(OnwardDoors.id(PLACE))||!onRoad(p))return false;
-        var s=scene(p.server);return s!=null&&s.mode!=StateRouteScene.DARK&&gate(p,s.base(),own(p));
+        var s=scene(p.server);return s!=null&&gate(p,s.base(),own(p));
     }
-    /** The gate: with the key on them, the padlock (0.4.851: out of the pack too, where it goes when they have a torch in their hand); without it, the chain gives a hand's width. */
+    /** The gate, until it is open: with the key on them, the padlock (0.4.851: from the pack too, where it goes when they have a torch in their hand); without it, the chain gives a hand's width. */
     public static boolean gate(ServerPlayer p,BlockPos b,CompoundTag own){
-        var s=scene(p.server);if(s==null)return false;var l=(ServerLevel)s.getLevel();
-        if(s.mode==StateRouteScene.DARK){say(p,"The padlock hangs open on its chain.");return true;}
-        if(p.getInventory().contains(st->st.is(StateRouteRegistry.KEY.get()))){release(s,l,p);return true;}
+        var s=scene(p.server);if(s==null||s.mode==StateRouteScene.DARK)return false;var l=(ServerLevel)s.getLevel();
+        if(p.getInventory().contains(StateRoute::key)){release(s,l,p);return true;}
         sound(s,Vec3.atCenterOf(b.offset(StateRouteSite.GATE)),StateRouteRegistry.PADLOCK.get(),.8F,1F);
         if(!own.getBoolean("RouteHeld")&&!own.getBoolean("RouteCrossed")){own.putBoolean("RouteHeld",true);save(p,own);}
-        say(p,s.keyOut?"The chain gives a hand's width and no more. The key is coming.":"The chain gives a hand's width and no more. The padlock is heavy and cold.");
+        say(p,holder(l,p)!=null?"The chain gives a hand's width and no more. The key is coming.":"The chain gives a hand's width and no more. The padlock is heavy and cold.");
         return true;
     }
     /**
@@ -435,13 +451,14 @@ public final class StateRoute {
         String name=runner.getGameProfile().getName();var d=LabyrinthData.get(l.getServer());
         for(var p:readers(s)){
             var o=own(p);if(o.getBoolean("Completed"))continue;
-            boolean me=p==runner;String role=me?"runner":o.getBoolean("RouteCrossed")?"crossed":"watcher";
-            String outcome=me?"carried_the_key_back_across_the_9":role.equals("crossed")?"crossed_the_9_with_them":"watched_from_the_fence";
+            // 0.4.851: what each of them did before the padlock is their own record's to say. Whoever turned the key had always been the one who fetched it.
+            boolean me=p==runner;String role=o.getBoolean("RouteKey")?"runner":o.getBoolean("RouteCrossed")?"crossed":"watcher";
+            String outcome=me?"carried_the_key_back_across_the_9":role.equals("watcher")?"watched_from_the_fence":"crossed_the_9_with_them";
             o.putString("RouteRole",role);o.putString("RouteRunner",me?"":name);o.putBoolean("RouteReleased",me);
             o.putBoolean("Ready",true);o.putString("Outcome",outcome);o.putBoolean("Completed",true);o.putBoolean("Taken_Ending",true);o.putInt("Beat",o.getInt("Visit"));
             LiteraryVignettes.save(d,p.getUUID(),PLACE,o);
             if(me)WitnessAccount.resolve(p,WitnessAccount.Story.STATE_ROUTE,outcome);
-            else WitnessAccount.resolveAs(p,WitnessAccount.Story.STATE_ROUTE,outcome,role.equals("crossed")?VignetteRole.ACTOR:VignetteRole.WITNESS,name);
+            else WitnessAccount.resolveAs(p,WitnessAccount.Story.STATE_ROUTE,outcome,role.equals("watcher")?VignetteRole.WITNESS:VignetteRole.ACTOR,name);
             d.setCompleted(PLACE.id(),true);
             LiteraryVignettes.reward(p,PLACE,o,"Ending",StateRouteTexts.account(p.getGameProfile().getName(),o));
             LiteraryVignettes.reward(p,PLACE,o,"Reflector",new ItemStack(StateRouteRegistry.REFLECTOR.get()));
@@ -523,8 +540,7 @@ public final class StateRoute {
         var mail=b.offset(StateRouteSite.MAILBOX);if(StateRouteBlock.is(l.getBlockState(mail),StateRouteBlock.Kind.MAILBOX))l.setBlock(mail,l.getBlockState(mail).setValue(StateRouteBlock.STAGE,0),F);
         var lamp=b.offset(StateRouteSite.LAMP);if(StateRouteBlock.is(l.getBlockState(lamp),StateRouteBlock.Kind.LAMP))l.setBlock(lamp,l.getBlockState(lamp).setValue(StateRouteBlock.STAGE,0),F);
         for(var at:new BlockPos[]{b.offset(StateRouteSite.GATE),b.offset(StateRouteSite.GATE).above()}){var st=l.getBlockState(at);if(st.getBlock() instanceof DoorBlock)l.setBlock(at,st.setValue(DoorBlock.OPEN,false),F);}
-        var area=new AABB(b.getX()+StateRouteSite.WEST,b.getY()-4,b.getZ()+StateRouteSite.FAR,b.getX()+StateRouteSite.EAST,b.getY()+8,b.getZ()+2);
-        for(var item:l.getEntitiesOfClass(ItemEntity.class,area,e->e.getItem().is(StateRouteRegistry.KEY.get())))item.discard();
+        for(var item:l.getEntitiesOfClass(ItemEntity.class,whole(b),e->key(e.getItem())))item.discard();
         PLANS.clear();WOKEN.clear();HORNED.clear();medianEmptySince=-1;wagonNext=-1;
         s.mode=StateRouteScene.FAST;s.modeAt=l.getGameTime();s.traffic.clear();s.coming.clear();Arrays.fill(s.nextSpawn,0);s.keyOut=false;s.keyHolder=null;
         s.convoyAt=-1;s.convoyDone=false;s.releasedAt=-1;s.releasedBy=null;s.party.clear();s.partySeen.clear();s.unseen.clear();s.emptyTicks=0;s.wrecks.clear();

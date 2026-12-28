@@ -208,18 +208,79 @@ public final class StateRouteTests {
      */
     @GameTest(template="empty",batch="state_route_pack",timeoutTicks=3000)
     public static void theKeyTurnsInThePadlockFromThePackAsWell(GameTestHelper h){
-        var f=fixture(h);var b=f.base(P);var l=f.level(P);var gate=b.offset(StateRouteSite.GATE);f.build(P);
-        h.startSequence().thenExecute(()->f.chunks.hold(l,box(f)))
-            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&scene(f)!=null,"the road is resident"))
-            .thenExecute(()->{for(var who:java.util.List.of("route_torch","route_friend"))f.player(who,P);f.at(f.players.get(0),P,.5,0,-20.6);f.at(f.players.get(1),P,5.5,0,-4.4);f.players.get(0).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(Items.TORCH));})
-            .thenWaitUntil(()->h.assertTrue(scene(f).party.size()==2,"two readers on the one road"))
-            .thenExecute(()->{var p=f.players.get(0);var friend=f.players.get(1);hush(scene(f),l.getGameTime());
-                Hand.on(h,p,b.offset(StateRouteSite.MAILBOX),"the mailbox");p.closeContainer();h.assertTrue(p.getMainHandItem().is(Items.TORCH)&&holds(p,StateRouteRegistry.KEY.get()),"the torch in their hand, the key in their pack");
-                NativeTestPlayers.flush(friend);NativeTestPlayers.messages(friend);Hand.on(h,friend,gate,"the gate");NativeTestPlayers.flush(friend);var said=NativeTestPlayers.messages(friend);
-                h.assertTrue(said.contains("The chain gives a hand's width and no more. The key is coming.")&&!l.getBlockState(gate).getValue(DoorBlock.OPEN),"whoever waits there is told it is on its way: "+said);
-                f.at(friend,P,1.5,0,-4.4);f.at(p,P,5.5,0,-4.4);NativeTestPlayers.flush(p);NativeTestPlayers.messages(p);Hand.on(h,p,gate,"the padlock");NativeTestPlayers.flush(p);said=NativeTestPlayers.messages(p);
+        var f=fixture(h);var b=f.base(P);var l=f.level(P);var gate=b.offset(StateRouteSite.GATE);
+        oneAcrossAndOneAtTheGate(h,f,"route_torch","route_friend",p->p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(Items.TORCH)))
+            .thenExecute(()->{var p=f.players.get(0);var friend=f.players.get(1);
+                h.assertTrue(p.getMainHandItem().is(Items.TORCH)&&holds(p,StateRouteRegistry.KEY.get()),"the torch in their hand, the key in their pack");var said=handOnTheGate(h,f,friend);
+                h.assertTrue(said.contains(COMING)&&!l.getBlockState(gate).getValue(DoorBlock.OPEN),"whoever waits there is told it is on its way: "+said);
+                f.at(friend,P,1.5,0,-4.4);f.at(p,P,5.5,0,-4.4);said=handOnTheGate(h,f,p);
                 h.assertTrue(scene(f).mode==StateRouteScene.DARK&&l.getBlockState(gate).getValue(DoorBlock.OPEN)&&!holds(p,StateRouteRegistry.KEY.get())&&p.getMainHandItem().is(Items.TORCH),"with the torch still in their hand the key turns, and the gate stands open: "+scene(f).mode+" "+said);})
             .thenSucceed();
     }
     @AfterBatch(batch="state_route_pack") public static void packDone(ServerLevel l){close();}
+
+    private static final String COMING="The chain gives a hand's width and no more. The key is coming.",HEAVY="The chain gives a hand's width and no more. The padlock is heavy and cold.";
+    /** The road with nothing moving on it and its gate for a way on: the first of two readers has just had the key out of the mailbox, the other is at the gate. */
+    private static GameTestSequence oneAcrossAndOneAtTheGate(GameTestHelper h,LiteraryTests.Fixture f,String across,String waits,java.util.function.Consumer<ServerPlayer> before){
+        var b=f.base(P);var l=f.level(P);f.build(P);
+        return h.startSequence().thenExecute(()->f.chunks.hold(l,box(f)))
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&scene(f)!=null,"the road is resident"))
+            .thenExecute(()->{h.assertTrue(f.data().door(OnwardDoors.id(P))!=null||OnwardDoors.install(l,b,P),"the gate is the road's way on");
+                for(var who:java.util.List.of(across,waits))f.player(who,P);f.at(f.players.get(0),P,.5,0,-20.6);f.at(f.players.get(1),P,5.5,0,-4.4);before.accept(f.players.get(0));})
+            .thenWaitUntil(()->h.assertTrue(scene(f).party.size()==2,"two readers on the one road"))
+            .thenExecute(()->{hush(scene(f),l.getGameTime());takeTheKey(h,f,f.players.get(0));});
+    }
+    private static void takeTheKey(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer p){Hand.on(h,p,f.base(P).offset(StateRouteSite.MAILBOX),"the mailbox");p.closeContainer();hush(scene(f),f.level(P).getGameTime());}
+    private static java.util.List<String> handOnTheGate(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer p){NativeTestPlayers.flush(p);NativeTestPlayers.messages(p);Hand.on(h,p,f.base(P).offset(StateRouteSite.GATE),"the gate");NativeTestPlayers.flush(p);return NativeTestPlayers.messages(p);}
+    /** Out of whichever slot it is in: null when they have none. */
+    private static ItemStack theirKey(ServerPlayer p){var items=p.getInventory().items;for(int i=0;i<items.size();i++)if(items.get(i).is(StateRouteRegistry.KEY.get()))return p.getInventory().removeItemNoUpdate(i);return null;}
+    private static boolean flagUp(LiteraryTests.Fixture f){var s=scene(f);return !s.keyOut&&s.mode==StateRouteScene.FAST&&f.level(P).getBlockState(f.base(P).offset(StateRouteSite.MAILBOX)).getValue(StateRouteBlock.STAGE)==0;}
+
+    /** 0.4.851: the gate holds whoever has no key, so a key must never be gone. One that is thrown down, or falls at their feet out of a full pack, lies there for five minutes and is no more, and the mailbox had given no other. */
+    @GameTest(template="empty",batch="state_route_down",timeoutTicks=3000)
+    public static void aKeyThatLiesOnTheGroundUntilItIsGoneIsInTheMailboxAgain(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.level(P);net.minecraft.world.entity.item.ItemEntity[] down={null};
+        oneAcrossAndOneAtTheGate(h,f,"route_loser","route_waits",p->{})
+            .thenExecute(()->{var p=f.players.get(0);down[0]=p.drop(theirKey(p),false);down[0].setPos(b.getX()-8.5,b.getY(),b.getZ()-20.4);down[0].setDeltaMovement(Vec3.ZERO);})
+            .thenIdle(50).thenExecute(()->{h.assertTrue(down[0].isAlive()&&scene(f).keyOut&&!flagUp(f),"as long as it lies there it is out: "+scene(f).keyOut);down[0].discard();})
+            .thenWaitUntil(()->h.assertTrue(flagUp(f),"the flag is up again, and the road at speed"))
+            .thenExecute(()->{takeTheKey(h,f,f.players.get(0));h.assertTrue(holds(f.players.get(0),StateRouteRegistry.KEY.get()),"and the mailbox has it for them");}).thenSucceed();
+    }
+    @AfterBatch(batch="state_route_down") public static void downDone(ServerLevel l){close();}
+
+    /** 0.4.851: and one that was handed to a friend is the friend's to keep or lose. Only whoever had taken it out had been asked after. */
+    @GameTest(template="empty",batch="state_route_handed",timeoutTicks=3000)
+    public static void aKeyHandedToAFriendWhoIsGoneIsInTheMailboxAgain(GameTestHelper h){
+        var f=fixture(h);var l=f.level(P);java.util.UUID[] id={null};
+        oneAcrossAndOneAtTheGate(h,f,"route_fetches","route_keeps",p->{})
+            .thenExecute(()->{var friend=f.players.get(1);friend.getInventory().add(theirKey(f.players.get(0)));id[0]=friend.getUUID();}).thenIdle(25)
+            .thenExecute(()->{var friend=f.players.remove(1);NativeTestPlayers.remove(friend);}).thenIdle(45)
+            .thenExecute(()->{h.assertTrue(scene(f).keyOut&&!flagUp(f),"for two minutes they may come back with it");scene(f).partySeen.put(id[0],l.getGameTime()-2401);})
+            .thenWaitUntil(()->h.assertTrue(flagUp(f),"after that the flag is up again, and the road at speed"))
+            .thenExecute(()->{takeTheKey(h,f,f.players.get(0));h.assertTrue(holds(f.players.get(0),StateRouteRegistry.KEY.get()),"and the mailbox has it for whoever is there");}).thenSucceed();
+    }
+    @AfterBatch(batch="state_route_handed") public static void handedDone(ServerLevel l){close();}
+
+    /** 0.4.851: "The key is coming." is for whoever waits at the gate while somebody else has it. It was to be said to everybody once the key was out, to a reader alone on the road as well. */
+    @GameTest(template="empty",batch="state_route_coming",timeoutTicks=3000)
+    public static void theKeyIsOnlySaidToBeComingWhileSomebodyHasIt(GameTestHelper h){
+        var f=fixture(h);
+        oneAcrossAndOneAtTheGate(h,f,"route_has","route_asks",p->{}).thenExecute(()->{
+            var p=f.players.get(0);var friend=f.players.get(1);var while1=handOnTheGate(h,f,friend);var key=theirKey(p);var none=handOnTheGate(h,f,friend);p.getInventory().add(key);var again=handOnTheGate(h,f,friend);
+            h.assertTrue(while1.contains(COMING)&&again.contains(COMING)&&none.contains(HEAVY)&&!none.contains(COMING),"with somebody who has it "+while1+" "+again+", with nobody "+none);
+        }).thenSucceed();
+    }
+    @AfterBatch(batch="state_route_coming") public static void comingDone(ServerLevel l){close();}
+
+    /** 0.4.851: each account says what its own reader did. Whoever turned the key was to be told they had gone across for it, a friend who had waited at the gate all the while as well, and whoever had really fetched it only that they crossed too. */
+    @GameTest(template="empty",batch="state_route_account",timeoutTicks=3000)
+    public static void whoeverTurnsAKeyTheyWereHandedIsNotSaidToHaveFetchedIt(GameTestHelper h){
+        var f=fixture(h);
+        oneAcrossAndOneAtTheGate(h,f,"route_brought","route_turned",p->{}).thenExecute(()->{
+            var p=f.players.get(0);var friend=f.players.get(1);friend.getInventory().add(theirKey(p));handOnTheGate(h,f,friend);var turned=account(friend);var fetched=account(p);
+            h.assertTrue(turned.contains("I stayed at the fence. ")&&turned.contains("In the end I was the one with the key, and at the gate I put it in the padlock. ")&&!turned.contains("I went across"),"whoever turned it: "+turned);
+            h.assertTrue(fetched.contains("I went across for it. ")&&fetched.contains("route_turned put the key in the padlock. ")&&!fetched.contains("I crossed too"),"whoever fetched it: "+fetched);
+        }).thenSucceed();
+    }
+    @AfterBatch(batch="state_route_account") public static void accountDone(ServerLevel l){close();}
 }

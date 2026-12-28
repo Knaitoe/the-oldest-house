@@ -61,6 +61,13 @@ public final class FeetUpRooms {
     public static final List<BlockPos> BASES=List.of(BIG_CHAIR,SIDEBOARD,WINDOW_SEAT_AT,BED,PRESS_TOP);
     /** The two armchairs that come closer while nobody looks: where each stands at first and where it stops. */
     public static final BlockPos HELP_A_FAR=new BlockPos(-5,0,-1),HELP_A_NEAR=new BlockPos(-6,0,-1),HELP_B_FAR=new BlockPos(10,0,-8),HELP_B_NEAR=new BlockPos(10,0,-7);
+    /**
+     * 0.4.851: three pieces that close gaps of the way. The stool before the arch: no straight leap led from the radiator onto the kitchen table, at a walk or at a sprint. The footstool by the window seat, and the hall chair a cell nearer
+     * the console, to make room for it: whoever was put back on that base got off it again only at a sprint, which a hungry reader has not. A house that stood before is given them (FeetUp.furnish).
+     */
+    public static final BlockPos ARCH_STOOL=new BlockPos(7,0,-8),SEAT_STOOL=new BlockPos(1,6,-24),HALL_CHAIR=new BlockPos(1,6,-22);
+    /** Where the hall chair stood till then. */
+    static final BlockPos HALL_CHAIR_BEFORE=new BlockPos(1,6,-23);
     /** The fan over the dining table, its blades a little above a standing reader's head. */
     public static final BlockPos FAN=new BlockPos(7,2,-4);
     /** The fire in the front room's chimney breast, and the stove in the kitchen. */
@@ -90,23 +97,27 @@ public final class FeetUpRooms {
     /** 0.4.828: where four of them hung before, in the air a cell or more off their wall. A house that still has them there is put right (FeetUp.marks). */
     static final List<BlockPos> CHALK_ADRIFT=List.of(new BlockPos(-5,2,-7),new BlockPos(1,7,-25),new BlockPos(-6,7,-25),new BlockPos(-7,7,-14));
     /**
-     * The required line, each cell the reader stands on, from the big chair to the press, with the helping chairs where
+     * The way over the furniture, each cell the reader stands on, from the big chair to the press, with the helping chairs where
      * they stop. Arches and the ladder are not footings: the game goes through them in the air.
+     *
+     * 0.4.851: every leap of it is made at a walk, for a hungry reader has no sprint, but one: under the first house's ceiling the leap
+     * down from the shelf over the fire to the chair that comes takes a sprint. Nobody needs it: one goes back by the bookcase, the way
+     * one came.
      */
     public static final List<BlockPos> ROUTE=List.of(
         // The front room: the big chair, the footstool, the sofa, the bookcase, the mantel over the fire, the chair that comes, the side table, and back to the big chair.
         BIG_CHAIR,new BlockPos(-6,0,-5),new BlockPos(-7,0,-5),new BlockPos(-8,0,-5),new BlockPos(-9,1,-5),new BlockPos(-9,2,-3),new BlockPos(-9,2,-2),new BlockPos(-9,2,-1),HELP_A_NEAR,new BlockPos(-5,0,-3),BIG_CHAIR,
         // Across the hall on the bench, the table and the stool, through the arch to the dining chair.
         new BlockPos(-2,0,-5),new BlockPos(-1,0,-5),new BlockPos(0,0,-5),new BlockPos(1,0,-5),new BlockPos(2,0,-5),new BlockPos(4,0,-5),
-        // The dining table under the fan, the sideboard, the chair that comes, the radiator, and through the arch to the kitchen table.
-        new BlockPos(5,0,-4),new BlockPos(6,0,-4),new BlockPos(7,0,-4),new BlockPos(8,0,-4),new BlockPos(9,0,-4),SIDEBOARD,HELP_B_NEAR,new BlockPos(8,0,-8),new BlockPos(7,0,-10),
+        // The dining table under the fan, the sideboard, the chair that comes, the radiator, the stool, and through the arch to the kitchen table.
+        new BlockPos(5,0,-4),new BlockPos(6,0,-4),new BlockPos(7,0,-4),new BlockPos(8,0,-4),new BlockPos(9,0,-4),SIDEBOARD,HELP_B_NEAR,new BlockPos(8,0,-8),ARCH_STOOL,new BlockPos(7,0,-10),
         // The kitchen: the table, the counters, over the stove, the fridge, the pots and the cage.
         new BlockPos(8,0,-11),new BlockPos(10,0,-12),new BlockPos(10,0,-13),new BlockPos(10,0,-15),new BlockPos(10,0,-16),new BlockPos(10,0,-17),new BlockPos(10,1,-18),
         new BlockPos(9,2,-18),new BlockPos(8,2,-18),new BlockPos(7,2,-18),new BlockPos(6,2,-18),new BlockPos(5,2,-18),new BlockPos(4,2,-18),new BlockPos(SHAFT_X,CAGE_LOW,SHAFT_Z),
-        // The landing, from the cage at the top of the shaft: the trunk, the console, the chair, the window seat.
-        new BlockPos(SHAFT_X,CAGE_HIGH,SHAFT_Z),new BlockPos(2,6,-18),new BlockPos(1,6,-20),new BlockPos(1,6,-23),WINDOW_SEAT_AT,
+        // The landing, from the cage at the top of the shaft: the trunk, the console, the hall chair, the footstool, the window seat.
+        new BlockPos(SHAFT_X,CAGE_HIGH,SHAFT_Z),new BlockPos(2,6,-18),new BlockPos(1,6,-20),HALL_CHAIR,SEAT_STOOL,WINDOW_SEAT_AT,
         // Back along the landing, the plant stand, then the rail along the void and the boards of the upstairs hall.
-        new BlockPos(1,6,-23),new BlockPos(1,6,-20),new BlockPos(2,6,-18),new BlockPos(2,6,-16),
+        SEAT_STOOL,HALL_CHAIR,new BlockPos(1,6,-20),new BlockPos(2,6,-18),new BlockPos(2,6,-16),
         new BlockPos(2,5,-14),new BlockPos(2,5,-13),new BlockPos(2,5,-12),new BlockPos(2,5,-11),new BlockPos(2,5,-10),
         new BlockPos(2,5,-9),new BlockPos(2,5,-8),new BlockPos(2,5,-7),new BlockPos(2,5,-6),new BlockPos(2,5,-5),new BlockPos(1,6,-4),PRESS_TOP);
     /** The long way round, from the landing through the children's room, the bathroom and the parents' room to the same chair by the press. */
@@ -143,6 +154,10 @@ public final class FeetUpRooms {
     /** The armchair that comes across the front room, and the dining chair that comes along the sideboard wall. */
     public static BlockState helperState(){return HouseBlocks.HOUSEHOLD_FURNITURE.get().defaultBlockState().setValue(HouseholdFurnitureBlock.KIND,HouseholdFurnitureBlock.Kind.FLORAL_ARMCHAIR).setValue(HouseholdFurnitureBlock.FACING,Direction.SOUTH);}
     public static BlockState chairHelperState(){return HouseBlocks.HOUSEHOLD_FURNITURE.get().defaultBlockState().setValue(HouseholdFurnitureBlock.KIND,HouseholdFurnitureBlock.Kind.CANE_CHAIR).setValue(HouseholdFurnitureBlock.FACING,Direction.NORTH);}
+    /** The stool before the arch, the footstool by the window seat and the hall chair, as they are built and as a house that stood before is given them. */
+    static BlockState archStool(){return HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.KITCHEN_STOOL,Direction.NORTH);}
+    static BlockState seatStool(){return HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.FOOTSTOOL,Direction.NORTH);}
+    static BlockState hallChair(){return HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.SOUTH);}
 
     public static void build(ServerLevel l,BlockPos b){
         // The whole house is papered wall, then every room is carved from it; the floors are laid as the carving goes.
@@ -181,7 +196,7 @@ public final class FeetUpRooms {
         set(l,b,-5,1,-12,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,12));set(l,b,-5,1,-13,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,12));
         furniture(l,b,-7,0,-13,HouseholdFurnitureBlock.Kind.GREEN_ARMCHAIR,Direction.EAST);furniture(l,b,-7,0,-15,HouseholdFurnitureBlock.Kind.FLORAL_ARMCHAIR,Direction.EAST);furniture(l,b,-9,0,-14,HouseholdFurnitureBlock.Kind.FORMICA_TABLE,Direction.NORTH);
         fit(l,b,-9,1,-14,LAMP,Direction.EAST);
-        // The dining room: the long table under the fan, the sideboard, the chair that comes, the radiator under the window.
+        // The dining room: the long table under the fan, the sideboard, the chair that comes, the radiator beside the arch, the stool before it.
         box(l,b,EAST_X0,0,FRONT_Z0,EAST_X1,4,0,Blocks.AIR);box(l,b,EAST_X0,-1,FRONT_Z0,EAST_X1,-1,0,mat("floor"));
         arch(l,b,3,0,-5,3,-4);
         furniture(l,b,4,0,-5,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.WEST);
@@ -189,7 +204,7 @@ public final class FeetUpRooms {
         LiteraryRooms.prop(l,b,FAN,LiteraryPropBlock.Kind.FAN,Direction.NORTH);set(l,b,7,3,-4,Blocks.CHAIN.defaultBlockState());set(l,b,7,4,-4,Blocks.CHAIN.defaultBlockState());
         furniture(l,b,10,0,-3,HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.WEST);furniture(l,b,SIDEBOARD.getX(),0,SIDEBOARD.getZ(),HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.WEST);fit(l,b,10,1,-3,LAMP,Direction.WEST);
         set(l,b,HELP_B_FAR,chairHelperState());
-        furniture(l,b,8,0,-8,HouseholdFurnitureBlock.Kind.RADIATOR,Direction.NORTH);
+        furniture(l,b,8,0,-8,HouseholdFurnitureBlock.Kind.RADIATOR,Direction.NORTH);set(l,b,ARCH_STOOL,archStool());
         // The kitchen: the table, the counters along the east wall, the stove, the fridge, the rack of pots and the dumbwaiter.
         box(l,b,EAST_X0,0,Z0,EAST_X1,4,BACK_Z1,Blocks.AIR);box(l,b,EAST_X0,-1,Z0,EAST_X1,-1,BACK_Z1,mat("floor"));
         arch(l,b,6,0,PART_Z,7,PART_Z);
@@ -214,11 +229,11 @@ public final class FeetUpRooms {
         // The void over the stair, and the rail along its east side: fence tops from the landing to the upstairs hall.
         box(l,b,-2,5,STAIR_Z0,1,5,STAIR_Z1,Blocks.AIR);
         for(int z=STAIR_Z0;z>=STAIR_Z1;z--)set(l,b,RAIL_X,5,z,fence(z>STAIR_Z1,z<STAIR_Z0));
-        // The landing: the trunk by the shaft, the plant stand, the console, the hall chair, the window seat under the back window.
+        // The landing: the trunk by the shaft, the plant stand, the console, the hall chair, the footstool, the window seat under the back window.
         furniture(l,b,2,6,-18,HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.WEST);
         furniture(l,b,2,6,-16,HouseholdFurnitureBlock.Kind.FOOTSTOOL,Direction.WEST);
         furniture(l,b,1,6,-20,HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE,Direction.SOUTH);furniture(l,b,-1,6,-20,HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.EAST);
-        furniture(l,b,1,6,-23,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.SOUTH);
+        set(l,b,HALL_CHAIR,hallChair());set(l,b,SEAT_STOOL,seatStool());
         set(l,b,WINDOW_SEAT_AT,FeetUpBlock.of(WINDOW_SEAT,Direction.SOUTH));fit(l,b,-1,6,-26,LAMP,Direction.SOUTH);
         // The upstairs hall: loose boards, but for the press, the chair beside it and the cells under the hatch; the hatch shut, its ladder up.
         for(int x=HALL_X0;x<=HALL_X1;x++)for(int z=-1;z>=-9;z--)set(l,b,x,5,z,FeetUpBlock.of(LOOSE_BOARD,Direction.NORTH));

@@ -1,11 +1,13 @@
 package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import java.util.*;
 import net.minecraft.core.*;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.server.level.*;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.*;
@@ -45,7 +47,7 @@ public final class FeetUpTests {
     }
     private static void moveTo(LiteraryTests.Fixture f,ServerPlayer p,BlockPos rel){var at=FeetUpRooms.standing(f.in,f.base(P),rel);p.teleportTo(f.in,at.x,at.y,at.z,p.getYRot(),p.getXRot());p.connection.resetPosition();p.setDeltaMovement(Vec3.ZERO);p.setOnGround(true);p.fallDistance=0;}
     private static double top(ServerLevel l,BlockPos at){var s=l.getBlockState(at).getCollisionShape(l,at);return s.isEmpty()?at.getY():at.getY()+s.max(Direction.Axis.Y);}
-    /** Every footing is something to stand on with room to stand, and every step is within a walking jump, measured from the built collision. */
+    /** Every footing is something to stand on with room to stand, and none lies far from the last or high above it, by the tops of the built collision and the middles of the cells. Whether a body gets across at a walk is measured apart ({@link #notAtAWalk}). */
     static void footings(GameTestHelper h,ServerLevel l,BlockPos b,List<List<BlockPos>> routes){
         for(var route:routes)for(int i=0;i<route.size();i++){
             var cell=b.offset(route.get(i));var shape=l.getBlockState(cell).getCollisionShape(l,cell);
@@ -62,7 +64,7 @@ public final class FeetUpTests {
             boolean fromMattress=FeetUpBlock.is(l.getBlockState(prev),FeetUpBlock.Kind.MATTRESS),lift=route.get(i-1).getX()==FeetUpRooms.SHAFT_X&&route.get(i).getX()==FeetUpRooms.SHAFT_X;
             if(lift)continue;
             h.assertTrue(up<=(fromMattress?2.5:1.25)+1e-6,"no step up the reader cannot make: "+route.get(i-1)+" to "+route.get(i)+" rises "+up);
-            h.assertTrue(across<=(up>.6?2.3:3.05)+1e-6,"no gap that needs a sprint: "+route.get(i-1)+" to "+route.get(i)+" is "+across+" across, "+up+" up");
+            h.assertTrue(across<=(up>.6?2.3:3.05)+1e-6,"no footing far from the last: "+route.get(i-1)+" to "+route.get(i)+" is "+across+" across, "+up+" up");
         }
     }
     private static void chairsNear(ServerLevel l,BlockPos b){
@@ -71,7 +73,7 @@ public final class FeetUpTests {
     }
 
     @GameTest(template="empty",batch="feet_up_house",timeoutTicks=2400)
-    public static void theHouseStandsAndEveryStepOfTheRouteIsAJumpWithoutASprint(GameTestHelper h){
+    public static void theHouseStandsAndNoFootingOfTheRouteLiesFarFromTheLastOrHighAboveIt(GameTestHelper h){
         var f=fixture(h);var b=f.base(P);var l=f.in;
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the house is resident")).thenExecute(()->{
             h.assertTrue(LiteraryRooms.isLiterary(P)&&P.kind()==LabyrinthPlace.Kind.ONE_SHOT&&WitnessAccount.Story.of(P.id())==WitnessAccount.Story.FEET_UP&&WitnessAccount.Story.FEET_UP.kind.equals("survival"),"a literary survival source");
@@ -81,7 +83,7 @@ public final class FeetUpTests {
             h.assertTrue(l.getBlockState(b.offset(FeetUpRooms.FIRE)).is(Blocks.CAMPFIRE)&&FeetUpBlock.is(l.getBlockState(b.offset(FeetUpRooms.STOVE_AT)),FeetUpBlock.Kind.STOVE),"the fire and the stove are the hot places");
             for(var c:FeetUpRooms.CHALK_MARKS)h.assertTrue(FeetUpBlock.is(l.getBlockState(b.offset(c.at())),FeetUpBlock.Kind.CHALK)&&l.getBlockState(b.offset(c.at())).getValue(FeetUpBlock.STAGE)==c.stage(),"chalk at "+c.at());
             var door=l.getBlockState(b.offset(FeetUpRooms.PARLOUR_DOOR));h.assertTrue(door.getBlock() instanceof DoorBlock&&!door.getValue(DoorBlock.OPEN),"the parlour door is shut on the voices");
-            // Every footing is something to stand on with room to stand, and every step is within a walking jump.
+            // Every footing is something to stand on with room to stand, and none lies far from the last or high above it.
             chairsNear(l,b);footings(h,l,b,List.of(FeetUpRooms.ROUTE,FeetUpRooms.LONG_WAY));
             // The helping chairs, where they start, leave a gap no walking jump crosses.
             h.assertTrue(Math.hypot(FeetUpRooms.HELP_A_FAR.getX()-(-9),FeetUpRooms.HELP_A_FAR.getZ()-(-1))>3.05,"the armchair starts too far from the mantel");
@@ -179,7 +181,7 @@ public final class FeetUpTests {
 
     /**
      * 0.4.851: the way over the furniture under a player's own keys ({@link Leap}), from inside the front door to the attic's far door, over the footings of the route that lead on. Two stretches of it only lead back again, and
-     * are left out: round by the shelf over the fire, and out to the window seat. The leap down from the shelf in the first house, under its ceiling, and the two back from the window seat are made at a sprint only.
+     * are left out: round by the shelf over the fire, and out to the window seat, which has a case of its own ({@link #offTheWindowSeat}).
      */
     private static Leap overTheFurniture(GameTestHelper h,LiteraryTests.Fixture f,LabyrinthPlace place,ServerPlayer p){
         var l=f.in;var b=f.base(place);var way=new Leap(p,b).asLongAs(()->f.own(p,place).getInt(FeetUp.RUN_TOUCHES)==0,"a foot on the floor");
@@ -189,8 +191,8 @@ public final class FeetUpTests {
         // The bench, the table, the stool and the dining chair; along the table, low under the fan; and on the sideboard, with their back to it, until the chair in the corner has come.
         way.to(-1.5,.56,-4.5).walk(-.5,1,-4.5).walk(.5,1,-4.5).walk(1.5,.56,-4.5).walk(2.4,.56,-4.5).to(4.4,.78,-4.5).ducking(5.6,1,-3.5).stooped(10.2,1,-3.5)
             .until(()->!l.getBlockState(b.offset(FeetUpRooms.HELP_B_NEAR)).isAir(),12,1.5,-3.5);
-        // Over its back onto it, onto the radiator, a run along that to its end, and through the arch to the kitchen table.
-        way.to(10.5,.78,-6.5).walk(10.6,.56,-6.85).to(8.6,.88,-7.1).walk(8.45,.88,-6.88).run(7.8,.88,-7.35).to(7.2,1,-9.4);
+        // Over its back onto it, onto the radiator, the stool, and through the arch to the kitchen table.
+        way.to(10.5,.78,-6.5).walk(10.6,.56,-6.85).to(8.5,.88,-7.2).to(7.5,.56,-7.5).to(7.5,1,-9.4);
         // The counters, over the stove, the refrigerator and the pots, to the cage; a hand on it, and up.
         way.walk(8.5,1,-10.5).to(10.5,.94,-11.5).walk(10.5,.94,-12.55).to(10.5,.94,-14.6,1.9).walk(10.5,.94,-16.5).to(10.5,2,-17.4).to(9.5,2.75,-17.5).walk(4.5,2.75,-17.5).walk(3.5,3,-17.5)
             .and(()->Hand.on(h,p,b.offset(FeetUpRooms.SHAFT_X,FeetUpRooms.CAGE_LOW,FeetUpRooms.SHAFT_Z),"the cage's rope")).until(()->p.getY()-b.getY()>FeetUpRooms.CAGE_HIGH+.9,1,7,-17.5);
@@ -298,8 +300,10 @@ public final class FeetUpTests {
     @AfterBatch(batch="feet_up_later_whole_way") public static void laterWholeWayDone(ServerLevel l){close();}
     /** The house later, built as the labyrinth builds it (a gray room, not through the literary rooms), its doors registered. */
     private static LiteraryTests.Fixture later(GameTestHelper h){
-        var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(L);FeetUpRooms.buildLaterPlace(f.in,b);LabyrinthBuilder.registerDoors(f.data(),L,b);f.built.add(L);
-        f.chunks.hold(f.in,FeetUpRooms.bounds(b,L).inflate(4));return f;
+        var f=new LiteraryTests.Fixture(h);active=f;later(f);return f;
+    }
+    private static void later(LiteraryTests.Fixture f){
+        var b=f.base(L);FeetUpRooms.buildLaterPlace(f.in,b);LabyrinthBuilder.registerDoors(f.data(),L,b);f.built.add(L);f.chunks.hold(f.in,FeetUpRooms.bounds(b,L).inflate(4));
     }
     private static ServerPlayer standLater(LiteraryTests.Fixture f,String name,BlockPos rel){
         var p=f.player(name,L);FeetUp.onArrive(p,L);var at=FeetUpRooms.standing(f.in,f.base(L),rel);
@@ -354,8 +358,129 @@ public final class FeetUpTests {
     public static void theSameLeapsLeadUpThroughTheHouseLaterAndOneThatStoodBefore(GameTestHelper h){
         var f=later(h);var b=f.base(L);ServerPlayer[] p={null};
         Leap.walk(h,h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the house is resident")),"over what is left of the furniture",()->{
-            for(int y=8;y<=9;y++)f.in.setBlock(b.offset(FeetUpRooms.SHAFT_X,y,FeetUpRooms.SHAFT_Z),FeetUpRegistry.material("paper").defaultBlockState(),3);
+            asItStood(f.in,b);for(int y=8;y<=9;y++)f.in.setBlock(b.offset(FeetUpRooms.SHAFT_X,y,FeetUpRooms.SHAFT_Z),FeetUpRegistry.material("paper").defaultBlockState(),3);
             return overTheFurniture(h,f,L,p[0]=atTheFrontDoor(f,"later_leaper",L));}).thenExecute(()->upThere(h,f,L,p[0])).thenSucceed();
+    }
+
+    // ------------------------------------------------------------------------------------------------ 0.4.851: at a walk
+    @AfterBatch(batch="feet_up_at_a_walk") public static void atAWalkDone(ServerLevel l){close();}
+    @AfterBatch(batch="feet_up_window_seat") public static void windowSeatDone(ServerLevel l){close();}
+    @AfterBatch(batch="feet_up_later_window_seat") public static void laterWindowSeatDone(ServerLevel l){close();}
+    @AfterBatch(batch="feet_up_before") public static void beforeDone(ServerLevel l){close();}
+    @AfterBatch(batch="feet_up_in_the_way") public static void inTheWayDone(ServerLevel l){close();}
+    @AfterBatch(batch="feet_up_lantern") public static void lanternDone(ServerLevel l){close();}
+    /** The height one stands at in the middle of a piece: on a chair's seat, not on its back. */
+    private static double seat(ServerLevel l,BlockPos at){var s=l.getBlockState(at).getCollisionShape(l,at);double middle=s.max(Direction.Axis.Y,.5,.5);return at.getY()+(middle>0?middle:s.max(Direction.Axis.Y));}
+    /** Everywhere a body can stand on a piece at that height, two pixels from one spot to the next; and the middle of it. */
+    private static List<Vec3> spots(ServerLevel l,ServerPlayer p,BlockPos at){
+        var out=new ArrayList<Vec3>();double y=seat(l,at);
+        for(double x=-.25;x<=1.25;x+=.125)for(double z=-.25;z<=1.25;z+=.125){
+            var spot=new Vec3(at.getX()+x,y,at.getZ()+z);var body=p.getDimensions(Pose.STANDING).makeBoundingBox(spot).deflate(1e-6);if(l.noCollision(p,body)&&!l.noCollision(p,body.move(0,-.01,0)))out.add(spot);
+        }
+        return out;
+    }
+    private static Vec3 middle(ServerLevel l,ServerPlayer p,BlockPos at){var spots=spots(l,p,at);var sum=Vec3.ZERO;for(var spot:spots)sum=sum.add(spot);return sum.scale(1D/spots.size());}
+    /**
+     * The leaps of the route a reader's own body does not make at a walk from most of the spots it can stand on there. It goes straight at the middle of the next footing and leaps at the edge ({@link Leap}), and a try counts if it comes to
+     * stand there with nothing lower than the two under its feet on the way. Left out are footings side by side at one height, where one only walks; the cage, which climbs; and the leap down from the shelf over the fire to the chair that
+     * comes. Under the first house's ceiling that one takes a sprint, and nobody needs it: one goes back by the bookcase, the way one came.
+     */
+    private static List<String> notAtAWalk(ServerLevel l,BlockPos b,ServerPlayer p,String house){
+        var out=new ArrayList<String>();int cage=FeetUpRooms.ROUTE.indexOf(new BlockPos(FeetUpRooms.SHAFT_X,FeetUpRooms.CAGE_HIGH,FeetUpRooms.SHAFT_Z));
+        for(int i=1;i<FeetUpRooms.ROUTE.size();i++){
+            var from=FeetUpRooms.ROUTE.get(i-1);var to=FeetUpRooms.ROUTE.get(i);double y=seat(l,b.offset(from)),next=seat(l,b.offset(to)),low=Math.min(y,next)-.3;
+            if(from.distManhattan(to)==1&&y==next||i==cage||i==cage+1||to.equals(FeetUpRooms.HELP_A_NEAR))continue;
+            var spots=spots(l,p,b.offset(from));var aim=middle(l,p,b.offset(to));int made=0;
+            for(var spot:spots){
+                p.setNoGravity(false);p.teleportTo(l,spot.x,spot.y,spot.z,0,0);p.connection.resetPosition();p.setDeltaMovement(Vec3.ZERO);p.setOnGround(true);p.fallDistance=0;
+                var way=new Leap(p,b).asLongAs(()->p.getY()>low,"down beside it").to(aim.x-b.getX(),aim.y-b.getY(),aim.z-b.getZ());while(!way.go());
+                if(p.onGround()&&p.position().distanceTo(aim)<.5)made++;
+            }
+            if(made*2<=spots.size())out.add("in the "+house+" house from "+from.toShortString()+" to "+to.toShortString()+" ("+made+" of "+spots.size()+")");
+        }
+        return out;
+    }
+    @GameTest(template="empty",batch="feet_up_at_a_walk",timeoutTicks=2400)
+    public static void aReadersOwnBodyMakesTheLeapsOfTheRouteAtAWalkFromMostOfWhereItCanStand(GameTestHelper h){
+        var f=fixture(h);later(f);var l=f.in;
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"both houses are resident")).thenExecute(()->{
+            var p=NativeTestPlayers.survival(h,"feet_up_walker");f.players.add(p);var not=new ArrayList<String>();
+            for(var place:List.of(P,L)){chairsNear(l,f.base(place));not.addAll(notAtAWalk(l,f.base(place),p,place==P?"first":"later"));}
+            h.assertTrue(not.isEmpty(),"no straight leap at a walk from most spots "+String.join("; ",not));h.succeed();
+        });
+    }
+
+    /**
+     * Whoever has rested on the window seat is put back on it for a foot on the floor. This one has, and takes a step beside it; the House puts them back, and they go on from there over the route's own footings, along the landing to the
+     * trunk. It had taken two sprints, and a hungry reader sat there until the third touch.
+     */
+    private static void offTheWindowSeat(GameTestHelper h,LiteraryTests.Fixture f,LabyrinthPlace place,String name){
+        var l=f.in;var b=f.base(place);var trunk=new BlockPos(2,6,-18);ServerPlayer[] p={null};
+        Leap.walk(h,h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the house is resident")),"off the window seat",()->{
+            var q=p[0]=atTheFrontDoor(f,name,place);var own=f.own(q,place);own.putBoolean(FeetUp.STARTED,true);own.putInt(FeetUp.BASE,FeetUpRooms.BASES.indexOf(FeetUpRooms.WINDOW_SEAT_AT));LiteraryVignettes.save(f.data(),q.getUUID(),place,own);
+            q.teleportTo(l,b.getX()+.5,b.getY()+6,b.getZ()-23.5,0,0);q.connection.resetPosition();
+            var way=new Leap(q,b).asLongAs(()->f.own(q,place).getInt(FeetUp.RUN_TOUCHES)<2,"a foot on the floor again").until(()->f.own(q,place).getBoolean(FeetUp.MOVED)&&f.own(q,place).getInt(FeetUp.BEAT)==0,1.5,8,-20)
+                .and(()->h.assertTrue(q.getOnPos().equals(b.offset(FeetUpRooms.WINDOW_SEAT_AT)),"put back on the window seat, not on "+q.getOnPos().subtract(b)));
+            for(int i=FeetUpRooms.ROUTE.indexOf(FeetUpRooms.WINDOW_SEAT_AT);!FeetUpRooms.ROUTE.get(i).equals(trunk);){var next=middle(l,q,b.offset(FeetUpRooms.ROUTE.get(++i)));way.to(next.x-b.getX(),next.y-b.getY(),next.z-b.getZ());}
+            return way;
+        }).thenExecute(()->h.assertTrue(p[0].getOnPos().equals(b.offset(trunk)),"on the trunk, not on "+p[0].getOnPos().subtract(b))).thenSucceed();
+    }
+    @GameTest(template="empty",batch="feet_up_window_seat",timeoutTicks=2400)
+    public static void whoeverIsPutBackOnTheWindowSeatGetsOffItAgainAtAWalk(GameTestHelper h){offTheWindowSeat(h,fixture(h),P,"feet_up_sitter");}
+    @GameTest(template="empty",batch="feet_up_later_window_seat",timeoutTicks=2400)
+    public static void whoeverIsPutBackOnTheWindowSeatOfTheHouseLaterGetsOffItAgainAtAWalk(GameTestHelper h){offTheWindowSeat(h,later(h),L,"later_sitter");}
+
+    /** The furniture as it stood before 0.4.851: nothing between the radiator and the arch, and the hall chair by itself halfway from the console to the window seat. */
+    private static void asItStood(ServerLevel l,BlockPos b){
+        for(var at:List.of(new BlockPos(7,0,-8),new BlockPos(1,6,-24),new BlockPos(1,6,-22)))l.setBlock(b.offset(at),Blocks.AIR.defaultBlockState(),3);
+        l.setBlock(b.offset(1,6,-23),HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.SOUTH),3);
+    }
+    private static boolean stands(ServerLevel l,BlockPos b,int x,int y,int z,HouseholdFurnitureBlock.Kind kind){var s=l.getBlockState(b.offset(x,y,z));return s.getBlock() instanceof HouseholdFurnitureBlock&&s.getValue(HouseholdFurnitureBlock.KIND)==kind;}
+    /** What such a house still lacks. */
+    private static String missing(ServerLevel l,BlockPos b){
+        var out=new ArrayList<String>();if(!stands(l,b,7,0,-8,HouseholdFurnitureBlock.Kind.KITCHEN_STOOL))out.add("the stool before the arch");if(!stands(l,b,1,6,-24,HouseholdFurnitureBlock.Kind.FOOTSTOOL))out.add("the footstool by the window seat");
+        if(!stands(l,b,1,6,-22,HouseholdFurnitureBlock.Kind.CANE_CHAIR)||!l.getBlockState(b.offset(1,6,-23)).isAir())out.add("the hall chair a cell nearer the console");return String.join(", ",out);
+    }
+    /** A house built before gets them once somebody is in it, and keeps them when it is empty again and set for the next game. */
+    @GameTest(template="empty",batch="feet_up_before",timeoutTicks=2400)
+    public static void aHouseBuiltBeforeGetsTheStoolAndTheFootstoolAndItsHallChairMoved(GameTestHelper h){
+        var f=fixture(h);later(f);var l=f.in;ServerPlayer[] p={null,null};Runnable all=()->h.assertTrue(missing(l,f.base(P)).isEmpty()&&missing(l,f.base(L)).isEmpty(),"the first house lacks ["+missing(l,f.base(P))+"], the later one ["+missing(l,f.base(L))+"]");
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"both houses are resident"))
+        .thenExecute(()->{for(var place:List.of(P,L))asItStood(l,f.base(place));p[0]=stand(f,"before_reader",new BlockPos(-9,2,-1));p[1]=standLater(f,"before_later_reader",new BlockPos(-9,2,-1));})
+        .thenWaitUntil(all)
+        // The armchair behind them comes while they look at the chimney breast, and goes back once they are gone.
+        .thenExecute(()->{for(var q:p){q.setYRot(90);q.setYHeadRot(90);}})
+        .thenWaitUntil(()->{for(var place:List.of(P,L))h.assertTrue(!l.getBlockState(f.base(place).offset(FeetUpRooms.HELP_A_NEAR)).isAir(),"the armchair comes");})
+        .thenExecute(()->{for(var q:p)q.teleportTo(l,f.origin.getX()+.5,f.origin.getY()+1,f.origin.getZ()+.5,0,0);})
+        .thenWaitUntil(()->{for(var place:List.of(P,L))h.assertTrue(l.getBlockState(f.base(place).offset(FeetUpRooms.HELP_A_NEAR)).isAir(),"the empty house is set for the next game");})
+        .thenExecute(all).thenExecute(h::succeed);
+    }
+    /** And none of it comes to anybody who is in its way: one reader stands where the stool goes, and one on the back of the hall chair, who then jumps up and down on it. */
+    @GameTest(template="empty",batch="feet_up_in_the_way",timeoutTicks=2400)
+    public static void theNewPiecesWaitForWhoeverIsInTheirWay(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.in;ServerPlayer[] p={null,null};int[] t={0};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the house is resident"))
+        .thenExecute(()->{asItStood(l,b);p[0]=stand(f,"by_the_arch",new BlockPos(7,-1,-8));p[1]=stand(f,"on_the_chair",new BlockPos(1,6,-23));})
+        .thenExecuteFor(120,()->{
+            h.assertTrue(l.getBlockState(b.offset(7,0,-8)).isAir(),"no stool where a reader stands");
+            h.assertTrue(stands(l,b,1,6,-23,HouseholdFurnitureBlock.Kind.CANE_CHAIR)&&l.getBlockState(b.offset(1,6,-22)).isAir(),"the chair stays under whoever "+(t[0]>40?"jumps up and down":"stands")+" on it");
+            if(++t[0]>40&&p[1].onGround())p[1].setDeltaMovement(0,.42,0);
+        })
+        .thenExecute(()->{moveTo(f,p[0],new BlockPos(6,-1,-7));moveTo(f,p[1],new BlockPos(2,6,-18));})
+        .thenWaitUntil(()->h.assertTrue(missing(l,b).isEmpty(),"once they have gone the house has everything but ["+missing(l,b)+"]")).thenExecute(h::succeed);
+    }
+    /** Nor does it take the place of anything: a lantern stands where the footstool goes, and the hall chair waits with it, for without the footstool it would only be farther from the window seat than it was. */
+    @GameTest(template="empty",batch="feet_up_lantern",timeoutTicks=2400)
+    public static void aLanternWhereTheFootstoolGoesStaysAndTheHallChairWaitsToo(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.in;
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the house is resident"))
+        .thenExecute(()->{asItStood(l,b);l.setBlock(b.offset(1,6,-24),Blocks.LANTERN.defaultBlockState(),3);stand(f,"lantern_reader",new BlockPos(2,6,-18));})
+        .thenWaitUntil(()->h.assertTrue(stands(l,b,7,0,-8,HouseholdFurnitureBlock.Kind.KITCHEN_STOOL),"the stool comes before the arch"))
+        .thenExecute(()->{
+            h.assertTrue(l.getBlockState(b.offset(1,6,-24)).is(Blocks.LANTERN)&&stands(l,b,1,6,-23,HouseholdFurnitureBlock.Kind.CANE_CHAIR)&&l.getBlockState(b.offset(1,6,-22)).isAir(),"the lantern stays, and the chair where it was");
+            l.setBlock(b.offset(1,6,-24),Blocks.AIR.defaultBlockState(),3);
+        })
+        .thenWaitUntil(()->h.assertTrue(missing(l,b).isEmpty(),"once the lantern is taken down the house has everything but ["+missing(l,b)+"]")).thenExecute(h::succeed);
     }
 
     /** 0.4.383: in the house later a fall into the dark counts, nobody whispers it, nothing hurts, and three are out at the doormat. */

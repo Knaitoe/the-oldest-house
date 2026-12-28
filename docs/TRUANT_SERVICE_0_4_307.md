@@ -45,15 +45,20 @@ A corridor north, a blind elbow west, a branch north to the way on. A cast-iron 
 
 A stair climbs from the door to a landing eight blocks up. A three-by-three shaft drops to the passage on, beside a ledge cut into the shaft wall at the sill.
 
-**Help:** he holds the brake. Once everyone who is up there is aboard he says "Everyone in? Going down." and lets the car down a block at a time, carrying them. Empty, it goes to whoever waits for it, on the landing or at the foot. `HELP_BRAKE`.
+**Help:** he holds the brake. Once everyone who is up there is aboard he says "Everyone in? Going down." and lets the car down a block at a time, carrying them. Empty, it goes to whoever waits for it, on the landing or at the foot, and with somebody at both ends to and fro between them, five seconds at each. `HELP_BRAKE`.
 
-**Up again** (0.4.851): whoever steps onto it at the foot is taken up. Whoever has just come with it is left where they are, however long they stand on it. It comes down onto nobody: with somebody in the pit it hangs over them until they are out, and if they do not come out it takes its riders up again. Until then the car had left the foot only empty, for somebody on the landing, so that nobody came back up with it; and one reader at the foot had kept it at the landing with all the others.
+**Up again** (0.4.851): whoever steps onto it at the foot is taken up. It does not set out to take anybody back where they have just come from: as long as whoever has come with it stays on it, it stays there with them, and only takes them along once somebody else steps on. Until then the car had left the foot only empty, for somebody on the landing, so that nobody came back up with it; and one reader at the foot had kept it at the landing with all the others.
+
+**In the shaft** (0.4.851): it comes down onto nobody. With somebody in the pit it hangs over them, high enough for them to climb out under it, and comes the rest of the way once they are out. If they are still there after five seconds it goes up again, with whoever is aboard, or empty to whoever is on the landing, and waits there with them until the pit is clear. A torch that a reader has left on the car or in its way comes off and lies on its floor for them to pick up, and an arrow chalked on the car goes with it. And a ride that a stop of the world cuts off goes on the way it was going.
 
 **Turned (BRAKE):** as the one he wants crosses the sill he lets go: "Mind the gap."
+- as long as they are up there and have not crossed it he keeps the car at the landing: whoever is on it waits there with it, and nobody at the foot is fetched;
 - the car lurches (half a second, enough to step back or onto the ledge), then drops;
 - whoever is aboard rides it down unhurt;
 - the one at the sill is not carried and falls after it, which is kept against him (`Dropped`);
-- the brake on the car itself, thrown by anyone aboard, stops it where it is. Eased off again, it lets the car go on down gently. (Until 0.4.851 a car stopped in the shaft stayed there, with whoever was on it.)
+- the brake on the car itself, thrown by anyone aboard, stops it where it is.
+
+**The car's own brake** (0.4.851): set by anyone aboard, it holds the car wherever it is, in the shaft and at either end, until a hand eases it off. Then the car goes on the way it was going, gently. It holds only as long as somebody is aboard: whoever waits at the other end cannot get at it, and a brake that somebody has left set keeps the lift from nobody. Until then it had stopped only the drop, and a car stopped like that stayed in the shaft with whoever was on it.
 
 ## Assets
 
@@ -67,6 +72,6 @@ A stair climbs from the door to a landing eight blocks up. A three-by-three shaf
 - the arrow drawn for help, kept as a claim with an early reader present, turned when alone, and the sump fall recorded;
 - the knock in the quiet, the shiver on the corridor's pipe, the scald as the hall's own in a helpful meeting, and as his when turned;
 - the lift held and let down with two readers, returning for the landing, let go at the sill with the friend riding it, the target's fall recorded, and the car's brake stopping a second drop;
-- since 0.4.851, on foot: down, off, back on and up again to the entry; the car coming down empty for whoever is at the foot; a car stopped in the shaft, and a ride cut off there, going on; and the car hanging over somebody in the pit.
+- since 0.4.851, on foot: down, off, back on and up again to the entry; the car coming down empty for whoever is at the foot; a car stopped in the shaft, and a ride cut off there, going on, down and up; the car hanging over somebody in the pit, and going back to whoever is on the landing; its own brake set at both ends, as he lets go, and left behind on an empty car; a hop from the ledge onto it; riders in the corner by the chains, half in the ledge's opening, and in the middle of a jump under the ceiling; torches in the pit, on the wall and on the car; an arrow chalked on its floor; and two readers going to and fro, one always at the end where the car is not.
 
 Test players do not simulate their own gravity, so the target's fall down the empty shaft is applied as vanilla fall damage. All 105 exploration cases pass locally.

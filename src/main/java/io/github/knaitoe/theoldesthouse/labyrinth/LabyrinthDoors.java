@@ -80,6 +80,8 @@ public final class LabyrinthDoors {
     private static final double SHUT_BEHIND = 2.5D;
     /** Wandering this far back into the vestibule without entering sends the player back. */
     private static final double WANDER = 6.0D;
+    /** 0.4.851: behind the doors of the yard where friends meet there are three blocks, and then boards. Whoever is back there after a lost connection, the door shut on them meanwhile, walks up to those and is home. */
+    private static double wander(LabyrinthData.Door entry) { return YardReturns.fixedEntrance(entry) ? SHUT_BEHIND : WANDER; }
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
     private record Pending(ServerPlayer source, net.minecraft.resources.ResourceKey<Level> dimension,
@@ -595,7 +597,7 @@ public final class LabyrinthDoors {
         }
         if (into <= -THRESHOLD) {
             boolean through = INSIDE.remove(id);
-            if (through || into <= -WANDER) {
+            if (through || into <= -wander(entry)) {
                 depart(player, place);
                 goBack(player, entry, data);
             }
@@ -1137,11 +1139,11 @@ public final class LabyrinthDoors {
         }
     }
 
-    /** Whether a player other than {@code self} is in or just either side of this door. */
+    /** Whether a player other than {@code self} is in or just either side of this door, and not on their way out through it in the same moment (0.4.851: two who went home side by side each left it open for the other). */
     static boolean othersAtDoor(ServerLevel level, BlockPos lower, @Nullable ServerPlayer self) {
         Vec3 centre = Vec3.atBottomCenterOf(lower);
         for (ServerPlayer other : level.players()) {
-            if (other == self || other.isSpectator() || other.isRemoved()) continue;
+            if (other == self || other.isSpectator() || other.isRemoved() || HouseTransitionEvents.isPending(other)) continue;
             double dx = other.getX() - centre.x, dz = other.getZ() - centre.z, dy = other.getY() - centre.y;
             if (dx * dx + dz * dz <= DOORWAY_COMPANY * DOORWAY_COMPANY && dy > -2.5D && dy < 2.5D) return true;
         }

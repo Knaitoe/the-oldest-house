@@ -89,7 +89,7 @@ Four new cases in `FeetUpTests` (literary namespace), beside the nine from 0.4.2
    - No stair, tile, floorboard or board that holds is left under a room, and no loose board off the way up.
    - The dark lies under every room, and the doormat is kept.
    - Nothing is lit, the fire is cold, the parlour is open and the jar is empty.
-   - Every step of `LATER_START`, `ROUTE` and `LONG_WAY` is a footing within a walking jump.
+   - Every step of `LATER_START`, `ROUTE` and `LONG_WAY` is a footing not far from the last or high above it.
    - It is offered only deep, and only to a reader who has finished the first house.
    - It exports the `feet_up_later` architecture view.
 2. **A fall into the dark counts and three are out at the doormat.**
@@ -107,7 +107,7 @@ Four new cases in `FeetUpTests` (literary namespace), beside the nine from 0.4.2
    - A five-block fall is forgiven with it, not without it and not from nine blocks.
    - The afterwards line counts it.
 
-Since 0.4.851 `theSameLeapsLeadUpThroughTheHouseLaterAndOneThatStoodBefore` goes from the doormat to the attic in one piece, with a player's own steps and jumps.
+Since 0.4.851 `theSameLeapsLeadUpThroughTheHouseLaterAndOneThatStoodBefore` goes from the doormat to the attic in one piece, with a player's own steps and jumps. The three pieces that closed the gaps on the way then hang here too ([which they were](FEET_UP_0_4_200.md#tests)), and `whoeverIsPutBackOnTheWindowSeatOfTheHouseLaterGetsOffItAgainAtAWalk` goes over two of them.
 
 ## What stays
 
