@@ -349,7 +349,9 @@ public final class FamilyCopyTests {
             then("visit 6, up to the father",()->to(father(),6,"the father"));
             then("visit 6, their photograph",()->{
                 var all=find(g.l(),g.b,s->s.is(LiteraryRegistry.PROP.get())&&s.getValue(LiteraryPropBlock.KIND)==LiteraryPropBlock.Kind.PHOTO);if(all.size()!=1)return all.size()+" photographs";var at=all.getFirst();
-                var why=to(at,4,"the photograph");if(why!=null)return why;return to(father(),6,"the father");
+                var why=to(at,4,"the photograph");if(why!=null)return why;use(at);NativeTestPlayers.flush(g.p);var heard=NativeTestPlayers.messages(g.p);
+                if(heard.stream().noneMatch(line->line.endsWith("people in front of a house. It is this house.")||line.endsWith("The dust on the frame has not been touched.")))return "it is said of it: "+heard;
+                return to(father(),6,"the father");
             });
             beat(6,"the other family seen");
 

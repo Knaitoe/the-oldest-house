@@ -1405,6 +1405,7 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
         f.chunks.hold(l,new AABB(b.getX()+room.minX()-1,b.getY()+room.minY()-2,b.getZ()+room.minZ()-1,b.getX()+room.maxX()+2,b.getY()+room.maxY()+2,b.getZ()+room.maxZ()+2));
         final LiteraryElk[] elk={null};final LiteraryActor[] accuser={null};final Entity[] pig={null};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&ElkLot.loaded(l,b),"wait for native chunks and entity sections")).thenExecute(()->{
+            h.assertTrue(OnwardDoors.install(l,b,place),"the old lot has its way on");
             l.setBlock(b.offset(ElkLot.OLD_SOURCE),Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.HAS_BOOK,true),3);
             if(l.getBlockEntity(b.offset(ElkLot.OLD_SOURCE)) instanceof LecternBlockEntity lectern)lectern.setBook(LiteraryTexts.source(place));
             elk[0]=LiteraryRegistry.ELK.get().create(l);elk[0].moveTo(Vec3.atBottomCenterOf(b.offset(5,0,-23)));elk[0].wound();l.addFreshEntity(elk[0]);
@@ -1421,6 +1422,11 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
             h.assertTrue(world.hasUUID("Elk")&&world.getUUID("Elk").equals(elk[0].getUUID())&&!elk[0].isRemoved()&&elk[0].wounded()&&elk[0].isInvisible()&&!world.hasUUID("Accuser0")&&accuser[0].isRemoved(),"the elk keeps its body, its wound and its UUID, out of sight; the old accusers go");
             h.assertTrue(l.getEntitiesOfClass(ItemEntity.class,new AABB(b.offset(room.minX(),room.minY(),room.minZ()).getCenter(),b.offset(room.maxX(),room.maxY(),room.maxZ()).getCenter())).isEmpty(),"the old lectern's book was not thrown on the floor");
             h.assertTrue(RoadhouseBlock.is(l.getBlockState(b.offset(ElkLot.REGISTER)),RoadhouseBlock.Kind.REGISTER)&&l.getBlockState(b.offset(ElkLot.JUKEBOX)).is(Blocks.JUKEBOX),"the bar stands where the old lot was");
+            var on=l.getBlockState(OnwardDoors.lower(b,place));h.assertTrue(on.getBlock() instanceof DoorBlock,"and the way on is there as before: "+on);
+            // A lot re-carved by an older version has the bar's wall where its way on was.
+            var way=OnwardDoors.lower(b,place);for(int y=0;y<=1;y++)l.setBlock(way.above(y),l.getBlockState(way.west(2).above(y)),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);
+            var wall=l.getBlockState(way);h.assertTrue(!(wall.getBlock() instanceof DoorBlock)&&wall.isCollisionShapeFullBlock(l,way),"the wall stands over it: "+wall);
+            ElkLot.wayOn(l,b);h.assertTrue(l.getBlockState(way).getBlock() instanceof DoorBlock&&l.getBlockState(way.above()).getBlock() instanceof DoorBlock,"a lot walled up by an older version has its way on put back");
             var keep=LiteraryVignettes.personal(f.data(),finishedId,place);var mid=LiteraryVignettes.personal(f.data(),partwayId,place);
             h.assertTrue(keep.getBoolean("Completed")&&mid.getBoolean("ElkSeen")&&mid.getBoolean("ElkWounded")&&mid.getInt("FieldLoops")==1,"every reader's record is kept as it was");
             f.reload();h.assertTrue(ElkLot.built(f.data(),b)&&ElkLot.rebuild(l,b),"the checkpoint survives reload and never repeats");

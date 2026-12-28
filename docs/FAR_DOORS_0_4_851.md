@@ -138,6 +138,10 @@ a grille that stands folded is laid to the walls as soon as somebody is there. T
 when nobody is on them, and the wall behind the yard is opened at its two side doors once nobody is behind it. A torch that a reader has left where the
 gallery's lantern or the steps under the floor go, or on a board that is taken away, drops as it would under their own hand.
 
+An elk lot from before [the Last Stop](LAST_STOP_0_4_78.md) is laid anew the first time its ground is there with nobody near. If it had been given
+[its way on](ONWARD_DOORS_0_4_144.md) by then, the bar's wall went over it, and nothing brought it back. It is put back now, in a lot that was walled up before as well, while nobody
+can see it go in.
+
 ## How it was tested
 
 - `SphinxShelfTests#whoeverDoesNotAnswerHerWalksOnToTheFarDoorAndBack` and `whoeverAnswersHerWalksInOverTheSillAndRoundToTheFarDoor` go both ways through the shelf on foot
@@ -170,6 +174,7 @@ gallery's lantern or the steps under the floor go, or on a board that is taken a
 - `YardReturnTests#bothReadersGoBackByTheDoorsTheyCameOutOf`, `anApronThatStandsIsOpenedForWhoeverComesOutOntoIt` and
   `whoeverFollowsAFriendInAtTheFriendsDoorComesBackToTheirOwn`.
 - `NotYetTests#whoeverStayedDownGoesOnByTheFarDoorThenAndLater`, from the cot that is farthest off.
+- `LiteraryTests#aSavedElkLotIsReCarvedOnceKeepingItsElkAndEveryReader` asks for the way on as well, in a lot laid anew and in one that was walled up before.
 
 Each of these failed before the mend it is for, the two about a reader's own lantern on a first form of it.
 
@@ -186,4 +191,5 @@ These last three versions came of six questions, each asked of every place it ca
 5. Is a door joined to its entry by a way? Of 591 doors in 265 places one entry was shut, [the preserved cave's](HATCHES_0_4_850.md). 57 others are not joined to theirs as the
    place is built. They were read one by one, and measured where there was a doubt, and most of this page came of it.
 6. Who gets a real click? In 269 places and on Borrasca's four visits whatever can be clicked on was clicked on through the game. State Route 9's padlock and Iris's sleeve
-   were heard by something else than their story. The still hall's doors were found by reading. It has not been asked yet in *We Used to Live Here* and the old cabin.
+   were heard by something else than their story. The still hall's doors were found by reading. *We Used to Live Here* stands in a copy of the reader's own home and was asked by its
+   own case, which goes through all eight visits, and in the old cabin no block waits for a hand.

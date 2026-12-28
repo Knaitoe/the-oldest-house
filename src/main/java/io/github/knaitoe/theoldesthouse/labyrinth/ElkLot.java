@@ -268,7 +268,7 @@ public final class ElkLot {
         if(!l.getEntitiesOfClass(LivingEntity.class,area,e->e.isAlive()&&!e.isSpectator()&&!(e instanceof LiteraryActor)&&!(e instanceof LiteraryElk)).isEmpty())return false;
         for(var actor:l.getEntitiesOfClass(LiteraryActor.class,area))actor.discard();
         var world=LiteraryVignettes.shared(d,PLACE);var kept=new net.minecraft.nbt.CompoundTag();if(world.hasUUID("Elk"))kept.putUUID("Elk",world.getUUID("Elk"));LiteraryVignettes.shared(d,PLACE,kept);
-        LiteraryRooms.build(l,b,PLACE);
+        LiteraryRooms.build(l,b,PLACE);OnwardDoors.restore(l,b,PLACE); // 0.4.851: the bar's wall had been laid over the way on
         ElkLotNight.restElk(l,b);
         markBuilt(d,b);
         return true;
@@ -289,7 +289,13 @@ public final class ElkLot {
     }
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){
         var s=e.getServer();if(s instanceof net.minecraft.gametest.framework.GameTestServer||s.getTickCount()%40!=13||LabyrinthBuilder.isCarving())return;
-        var data=LabyrinthData.get(s);var b=base(s);if(b==null||data.door(PLACE.entryDoorId())==null||!LabyrinthBuilder.isPlaceReady(data,PLACE)||built(data,b))return;
-        var l=s.getLevel(NovelRooms.dimension(PLACE));if(l!=null)rebuild(l,b);
+        var data=LabyrinthData.get(s);var b=base(s);if(b==null||data.door(PLACE.entryDoorId())==null||!LabyrinthBuilder.isPlaceReady(data,PLACE))return;
+        var l=s.getLevel(NovelRooms.dimension(PLACE));if(l==null)return;
+        if(built(data,b))wayOn(l,b);else rebuild(l,b);
+    }
+    /** 0.4.851: a lot re-carved before this had its way on walled up with the rest. It is put back while nobody can see it go in. */
+    public static void wayOn(ServerLevel l,BlockPos b){
+        var at=OnwardDoors.lower(b,PLACE);
+        if(Chunks.here(l,at)&&!(l.getBlockState(at).getBlock() instanceof DoorBlock)&&!OnwardDoors.seen(l,at))OnwardDoors.restore(l,b,PLACE);
     }
 }
