@@ -243,6 +243,7 @@ final class HouseShell {
             c.fill(22, 1, z, 23, y - 1, z, tread);
             c.fill(22, y, z, 23, y, z, stairs(Blocks.SPRUCE_STAIRS, Direction.NORTH));
         }
+        c.fill(22, 1, 15, 23, 5, 15, CEILING); // its end, one paneling with the spine beside it (0.4.850)
 
         // Upper landing, level with the upper floor.
         c.fill(18, 6, 13, 23, 6, 14, tread);
@@ -361,6 +362,7 @@ final class HouseShell {
         floorBeams(c);
         cornerPosts(c);
         explicitFraming(c);
+        innerFraming(c);
         blockedWindows(c);
         towerMasonry(c);
         porchTimber(c);
@@ -534,6 +536,28 @@ final class HouseShell {
         frame(c, Face.NORTH, 20, 24, 27, 1, 5, new int[]{27}, new int[]{});
         frame(c, Face.SOUTH, 25, 17, 27, 1, 5, new int[]{22, 25, 27}, new int[]{});
         frame(c, Face.SOUTH, 25, 17, 27, 7, 8, new int[]{22, 27}, new int[]{8});
+    }
+
+    /**
+     * The framing above is laid where a wall looks outdoors, so it began and ended where a neighboring roof did, and indoors its
+     * posts stood on bare plaster. A ring of beams runs under the tower's, and the frames of the two upper gable windows go up to
+     * a collar beam and to the tiles (0.4.850). The gables themselves are filled around them with the roofs.
+     */
+    private static void innerFraming(HouseCanvas c) {
+        BlockState alongX = log(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.X);
+
+        // The stair tower, on the three sides that rise out of other roofs; the loft shares the northern one.
+        c.fill(17, 10, 13, 17, 10, 19, log(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.Z));
+        c.fill(18, 10, 12, 23, 10, 12, alongX);
+        c.fill(18, 10, 20, 23, 10, 20, alongX);
+        c.set(24, 8, 12, alongX); // under the corner post, seen from the loft
+
+        // The loft's north gable and the box room's east one.
+        c.set(20, 9, 1, POST);
+        c.set(24, 9, 1, POST);
+        c.fill(19, 10, 1, 25, 10, 1, alongX);
+        c.set(27, 9, 21, POST);
+        c.set(27, 9, 24, POST);
     }
 
     private static void frame(

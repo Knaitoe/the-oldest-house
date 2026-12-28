@@ -28,6 +28,21 @@ door. In the picture it had been a strip of plain red wool, and narrower than th
 Behind the three hearths of the House stood the bare plaster of its walls, and in the bedroom, where no fire is lit, one looked straight at it. There is brick behind them
 now. A lamp in the corner of the great room and one beside the stand in the smaller bedroom stood on fence posts that reached out for the wall. Each stands on a small table.
 
+The beam over each hearth was a block longer than the fire at either end, and showed its two sawn ends in the brickwork. It is as wide as the fire.
+
+## Timbers
+
+The walls are one block thick, so the timbers one sees outside are the ones the rooms see. They had been set only where a wall looks outdoors, and stopped where the roof
+next to it begins. In the rooms, posts began or ended on bare plaster in the middle of a wall: in the stair tower, and beside the high windows of the loft and the box
+room. A ring of beams runs around the tower under its posts now, and the frames of both windows go up to a beam or to the tiles.
+
+The end of the upper flight, beside the paneling, was floorboards. It is paneled too. The four posts of the great bed stopped half a block short of its canopy.
+One picture in the gallery hung half across a post, and one in the great bedroom against the leaf of the open door; each hangs a block farther along. In the scullery one could
+step off the wrong end of the stair to the cellar. Two barrels close it.
+
+Outside, the lowest course of the tower's roof was half as thick as the rest, with the wall's timber showing all along under the next one, and the ridges of the kitchen's
+roof and of its dormer ran half a block thin into the slopes they end at. All of that is whole tile.
+
 ## Behind the study door
 
 Whoever goes through the study door on the way to the room that should not be there walks a few steps in a copy of the hall, and out through a copy of the study. The copies
@@ -44,14 +59,16 @@ trapdoor hanging in the air. There are whole panes now, and a table.
 
 A House that stands already gets its new rugs once, when its world is next opened, and the hallway behind it as well if that has been found. What somebody has laid or set
 down on them stays, and so does a gap where somebody has taken a piece up. The room behind the study door is built anew at the same time. The ceilings, the opening by the
-stairs, the box room's beam, the mended roof, the window over the stairs, the brick behind the fires and the two small tables come with a House that is built from now on, and
-the small bedroom's windows with a dream that is.
+stairs, the box room's beam, the mended roof, the window over the stairs, the brick behind the fires, the two small tables, the timbers and what goes with them come with a
+House that is built from now on, and the small bedroom's windows with a dream that is.
 
 ## How it was tested
 
-- `HouseStructureTests#houseStructure` builds the manor and goes over all of it. It asks seven new things: that no roof shows its tiles into a room, that nothing but the
+- `HouseStructureTests#houseStructure` builds the manor and goes over all of it. It asks eleven new things: that no roof shows its tiles into a room, that nothing but the
   chimneys and the tower's rod comes through a roof, that the openings between rooms are free, that none of its rugs is the game's wool, that no roof runs past a window,
-  that every fire has brick around it, and that no lamp stands on a post that holds on to what is beside it.
+  that every fire has brick around it, that no lamp stands on a post that holds on to what is beside it, that no post a room sees begins or ends on bare plaster and no beam
+  shows a sawn end in brick, that no wood looks out between two courses of tile, that no picture hangs half across a post or against a door, and that nobody can step off into the
+  stair to the cellar.
 - `HouseProgressionTests`: `theRugsOfTheStudyAndTheBedroomsAreOneRugEach`, `theHallwayGoesOnWithTheHallsRunner`, `aHouseFromBeforeIsGivenItsRugs` and
   `roomBetweenRoomsHasTheStudyDoorAtEachEnd`.
 - `MultiplayerTests#theHallBehindTheStudyDoorIsTheHallAsItIsNow` sets a chest down in the hall, goes through the study door, and looks for the chest.

@@ -99,8 +99,9 @@ final class HouseRoofs {
         if (!HouseLayout.isRoomInterior(x, y - 1, z) || !canvas.isAir(x, y - 1, z)) {
             return;
         }
-        if (tile.is(Blocks.DEEPSLATE_TILE_SLAB)) {
-            Direction along = roof.kind() == RoofKind.RIDGE_Z ? Direction.SOUTH : Direction.EAST;
+        Roof ridge = tile.is(Blocks.DEEPSLATE_TILE_SLAB) ? roof : tile.is(Blocks.DEEPSLATE_TILE_STAIRS) ? ridgeOver(x, y - 1, z) : null;
+        if (ridge != null) {
+            Direction along = ridge.kind() == RoofKind.RIDGE_Z ? Direction.SOUTH : Direction.EAST;
             boolean lit = canvas.get(x + along.getStepX(), y - 1, z + along.getStepZ()).is(Blocks.GLASS_PANE)
                     || canvas.get(x - along.getStepX(), y - 1, z - along.getStepZ()).is(Blocks.GLASS_PANE);
             canvas.set(x, y - 1, z, lit ? HouseCanvas.trapdoor(Blocks.SPRUCE_TRAPDOOR, along, Half.TOP, false) : HouseCanvas.log(Blocks.DARK_OAK_LOG, along.getAxis()));
@@ -110,15 +111,24 @@ final class HouseRoofs {
             return;
         }
         Direction uphill = tile.getValue(StairBlock.FACING);
+        if (canvas.get(x - uphill.getStepX(), y - 1, z - uphill.getStepZ()).is(Blocks.GLASS_PANE)) {
+            canvas.set(x, y - 1, z, HouseCanvas.trapdoor(Blocks.SPRUCE_TRAPDOOR, uphill, Half.TOP, false));
+            return;
+        }
         canvas.set(x, y - 1, z, HouseCanvas.stairsTop(Blocks.SPRUCE_STAIRS, uphill.getOpposite()));
     }
 
-    private static BlockState surfaceState(Roof roof, int x, int z) {
-        int depth = roof.depth(x, z);
-        if (roof.flared() && depth == 0) {
-            return RIDGE_SLAB;
+    /** The roof whose ridge of one course runs over this cell of a room, also where the eave of a higher roof has the last tile of it; or null. */
+    private static Roof ridgeOver(int x, int y, int z) {
+        for (HouseLayout.Room room : HouseLayout.ROOMS) {
+            if (room.roof() != null && room.contains(x, y, z) && slopeFacing(room.roof(), x, z) == null) {
+                return room.roof();
+            }
         }
+        return null;
+    }
 
+    private static BlockState surfaceState(Roof roof, int x, int z) {
         Direction facing = slopeFacing(roof, x, z);
         return facing == null ? RIDGE_SLAB : HouseCanvas.stairs(Blocks.DEEPSLATE_TILE_STAIRS, facing);
     }
@@ -239,8 +249,8 @@ final class HouseRoofs {
     }
 
     /**
-     * Dark-oak brackets tucked under a flared eave so the kick reads as a
-     * deliberate overhang rather than a floating slab.
+     * Dark-oak brackets tucked under an eave so it reads as a deliberate
+     * overhang.
      */
     static void placeEaveBrackets(HouseCanvas canvas, Roof roof, int spacing) {
         for (int x = roof.x0(); x <= roof.x1(); x++) {
@@ -284,6 +294,10 @@ final class HouseRoofs {
 
     private record Candidate(Roof roof, int x, int y, int z, int depth, int priority) {
         boolean beats(Candidate other) {
+            boolean ridge = slopeFacing(roof, x, z) == null;
+            if (ridge != (slopeFacing(other.roof, x, z) == null)) {
+                return !ridge; // A thin ridge ends at the slope it runs into (0.4.850).
+            }
             if (depth != other.depth) {
                 return depth > other.depth;
             }

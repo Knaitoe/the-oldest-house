@@ -62,7 +62,7 @@ final class HouseInteriors {
             new PaintingSpec(7, 4, 24, Direction.NORTH, HousePaintings.SCHOLAR_AT_DESK),
             // Principal bedroom: formal, but not necessarily reassuring.
             new PaintingSpec(10, 8, 8, Direction.NORTH, HousePaintings.ARCHITECTURAL_STUDY),
-            new PaintingSpec(12, 8, 5, Direction.WEST, HousePaintings.CHILD_PORTRAIT),
+            new PaintingSpec(12, 8, 6, Direction.WEST, HousePaintings.CHILD_PORTRAIT),
             // Literary bedroom.
             new PaintingSpec(4, 9, 14, Direction.NORTH, HousePaintings.PRESSED_FERN),
             // Upper hall.
@@ -74,7 +74,7 @@ final class HouseInteriors {
             new PaintingSpec(4, 8, 16, Direction.SOUTH, HousePaintings.HOUSE_DRAWING),
             new PaintingSpec(9, 8, 16, Direction.SOUTH, HousePaintings.EMPTY_CHAIR),
             new PaintingSpec(6, 8, 25, Direction.NORTH, HousePaintings.WINTER_ROAD),
-            new PaintingSpec(10, 8, 25, Direction.NORTH, HousePaintings.THE_YARD)
+            new PaintingSpec(11, 8, 25, Direction.NORTH, HousePaintings.THE_YARD)
     );
 
     private HouseInteriors() {
@@ -116,7 +116,7 @@ final class HouseInteriors {
         c.clearBox(1, 1, 7, 2, 2, 8);
         c.set(1, 1, 7, campfire(true));
         c.set(1, 1, 8, campfire(true));
-        c.fill(2, 3, 6, 2, 3, 9, log(Blocks.DARK_OAK_LOG, Direction.Axis.Z));
+        c.fill(2, 3, 7, 2, 3, 8, log(Blocks.DARK_OAK_LOG, Direction.Axis.Z));
         for (int z = 6; z <= 9; z++) {
             c.set(3, 3, z, stairsTop(Blocks.DARK_OAK_STAIRS, Direction.WEST));
         }
@@ -287,7 +287,7 @@ final class HouseInteriors {
         c.clearBox(6, 1, 25, 7, 2, 25);
         c.set(6, 1, 25, campfire(true));
         c.set(7, 1, 25, campfire(true));
-        c.fill(5, 3, 25, 8, 3, 25, log(Blocks.DARK_OAK_LOG, Direction.Axis.X));
+        c.fill(6, 3, 25, 7, 3, 25, log(Blocks.DARK_OAK_LOG, Direction.Axis.X));
         for (int x = 5; x <= 8; x++) {
             c.set(x, 3, 24, stairsTop(Blocks.DARK_OAK_STAIRS, Direction.SOUTH));
         }
@@ -382,6 +382,8 @@ final class HouseInteriors {
         c.set(26, 1, 21, facing(Blocks.SMOKER, Direction.WEST));
         c.set(26, 1, 22, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
         c.set(26, 1, 23, barrel(Direction.WEST));
+        c.set(25, 1, 24, barrel(Direction.NORTH)); // closes the end of the stair to the cellar (0.4.850)
+        c.set(26, 1, 24, barrel(Direction.UP));
         c.set(18, 1, 21, barrel(Direction.SOUTH));
         c.set(18, 1, 24, stairs(Blocks.SPRUCE_STAIRS, Direction.WEST));
         c.set(22, 5, 22, lantern(true));
@@ -425,7 +427,7 @@ final class HouseInteriors {
         c.clearBox(1, 7, 7, 2, 8, 8);
         c.set(1, 7, 7, campfire(false));
         c.set(1, 7, 8, campfire(false));
-        c.fill(2, 9, 6, 2, 9, 9, log(Blocks.DARK_OAK_LOG, Direction.Axis.Z));
+        c.fill(2, 9, 7, 2, 9, 8, log(Blocks.DARK_OAK_LOG, Direction.Axis.Z));
         for (int z = 6; z <= 9; z++) {
             c.set(3, 9, z, stairsTop(Blocks.DARK_OAK_STAIRS, Direction.WEST));
         }
@@ -437,7 +439,7 @@ final class HouseInteriors {
         bed(c, 7, 7, 1, Direction.NORTH, Blocks.RED_BED);
         c.fill(5, 7, 2, 5, 9, 2, Blocks.DARK_OAK_FENCE.defaultBlockState());
         c.fill(8, 7, 2, 8, 9, 2, Blocks.DARK_OAK_FENCE.defaultBlockState());
-        c.fill(5, 10, 0, 8, 10, 2, slab(Blocks.DARK_OAK_SLAB, SlabType.TOP));
+        c.fill(5, 10, 0, 8, 10, 2, slab(Blocks.DARK_OAK_SLAB, SlabType.BOTTOM));
         c.set(5, 7, 0, barrel(Direction.UP));
         c.set(5, 8, 0, candle(3));
         c.set(8, 7, 0, barrel(Direction.UP));

@@ -114,7 +114,6 @@ public final class HouseLayout {
      * @param verge     overhang beyond each gable-end wall plane
      * @param startGable whether the low-coordinate end is an exposed gable
      * @param endGable   whether the high-coordinate end is an exposed gable
-     * @param flared    whether the outermost course is a flatter slab kick
      */
     public record Roof(
             String name,
@@ -127,8 +126,7 @@ public final class HouseLayout {
             int wallTop,
             int verge,
             boolean startGable,
-            boolean endGable,
-            boolean flared
+            boolean endGable
     ) {
         public boolean covers(int x, int z) {
             return x >= x0 && x <= x1 && z >= z0 && z <= z1;
@@ -201,31 +199,31 @@ public final class HouseLayout {
 
     /** Dominant front-left great-room gable (tallest ordinary ridge). */
     public static final Roof ROOF_GREAT = new Roof(
-            "great_room", RoofKind.RIDGE_Z, -1, -2, 14, 16, 10, 10, 1, true, true, false);
+            "great_room", RoofKind.RIDGE_Z, -1, -2, 14, 16, 10, 10, 1, true, true);
     /** Small, low gable over the recessed entrance and hall; runs into the rear cross-gable. */
     public static final Roof ROOF_ENTRY = new Roof(
-            "entry", RoofKind.RIDGE_Z, 13, -1, 17, 18, 11, 10, 1, true, false, false);
+            "entry", RoofKind.RIDGE_Z, 13, -1, 17, 18, 11, 10, 1, true, false);
     /** Front-right kitchen gable: lower eaves, one-and-a-half storeys. */
     public static final Roof ROOF_KITCHEN = new Roof(
-            "kitchen", RoofKind.RIDGE_Z, 16, 0, 28, 13, 8, 8, 1, true, true, false);
+            "kitchen", RoofKind.RIDGE_Z, 16, 0, 28, 13, 8, 8, 1, true, true);
     /** Perpendicular rear cross-gable over the study wing and rear hall. */
     public static final Roof ROOF_CROSS = new Roof(
-            "cross", RoofKind.RIDGE_X, 0, 14, 18, 27, 9, 9, 1, true, true, false);
+            "cross", RoofKind.RIDGE_X, 0, 14, 18, 27, 9, 9, 1, true, true);
     /** Separate hipped roof of the stair tower, highest point of the house. */
     public static final Roof ROOF_TOWER = new Roof(
-            "tower", RoofKind.HIP, 16, 11, 25, 21, 14, 14, 0, false, false, true);
+            "tower", RoofKind.HIP, 16, 11, 25, 21, 14, 14, 0, false, false);
     /** Low service-range roof behind the tower. */
     public static final Roof ROOF_SERVICE = new Roof(
-            "service", RoofKind.RIDGE_X, 17, 19, 28, 26, 8, 8, 1, false, true, false);
+            "service", RoofKind.RIDGE_X, 17, 19, 28, 26, 8, 8, 1, false, true);
     /**
      * Wall dormer rising from the great room's west wall above the literary
      * bedroom, breaking what would otherwise be one long roof plane.
      */
     public static final Roof ROOF_GREAT_DORMER = new Roof(
-            "great_dormer", RoofKind.RIDGE_X, -1, 10, 6, 15, 12, 11, 1, true, false, false);
+            "great_dormer", RoofKind.RIDGE_X, -1, 10, 6, 15, 12, 11, 1, true, false);
     /** Single dormer on the kitchen's east slope. */
     public static final Roof ROOF_KITCHEN_DORMER = new Roof(
-            "kitchen_dormer", RoofKind.RIDGE_X, 25, 1, 28, 5, 8, 8, 1, false, true, false);
+            "kitchen_dormer", RoofKind.RIDGE_X, 25, 1, 28, 5, 8, 8, 1, false, true);
 
     /** Placement priority for equal-depth conflicts: earlier wins. */
     public static final List<Roof> ROOFS = List.of(

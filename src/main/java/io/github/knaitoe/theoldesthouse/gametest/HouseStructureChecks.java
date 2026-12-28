@@ -14,12 +14,17 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.decoration.Painting;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.WoolCarpetBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -59,6 +64,10 @@ final class HouseStructureChecks {
         failures.addAll(windowsLookOut());
         failures.addAll(firesBurnBeforeBrick());
         failures.addAll(lampsStandByThemselves());
+        failures.addAll(timbersMeet());
+        failures.addAll(noWoodBetweenTheTiles());
+        failures.addAll(picturesHangOnOneWall());
+        failures.addAll(cellarStairIsRailed());
         return failures;
     }
 
@@ -273,6 +282,135 @@ final class HouseStructureChecks {
                     if (get(x, y + 1, z).is(Blocks.LANTERN) && post.getBlock() instanceof FenceBlock && post != post.getBlock().defaultBlockState()) {
                         failures.add("the lamp at " + rel(x, y, z) + " stands on a fence that holds on to what is beside it: " + post);
                     }
+                }
+            }
+        }
+        return failures;
+    }
+
+    /**
+     * 0.4.850: the timbers a room sees are whole. No post begins or ends on bare plaster where no rail meets it, no beam shows
+     * its sawn end out of brickwork, and no bedpost stops short of what it carries.
+     */
+    private List<String> timbersMeet() {
+        List<String> failures = new ArrayList<>();
+        HouseLayout.Box lot = HouseLayout.SITE;
+        for (int x = lot.x0(); x <= lot.x1(); x++) {
+            for (int y = lot.y0(); y <= lot.y1(); y++) {
+                for (int z = lot.z0(); z <= lot.z1(); z++) {
+                    BlockState timber = get(x, y, z);
+                    if (timber.getBlock() instanceof FenceBlock && get(x, y + 1, z).getBlock() instanceof SlabBlock
+                            && get(x, y + 1, z).getValue(SlabBlock.TYPE) == SlabType.TOP) {
+                        failures.add("the post at " + rel(x, y, z) + " stops half a block under " + get(x, y + 1, z));
+                    }
+                    if (!timber.is(BlockTags.LOGS) || !timber.hasProperty(RotatedPillarBlock.AXIS)) {
+                        continue;
+                    }
+                    Direction.Axis axis = timber.getValue(RotatedPillarBlock.AXIS);
+                    for (Direction.AxisDirection way : Direction.AxisDirection.values()) {
+                        Direction end = Direction.fromAxisAndDirection(axis, way);
+                        int ex = x + end.getStepX(), ey = y + end.getStepY(), ez = z + end.getStepZ();
+                        if (axis == Direction.Axis.Y) {
+                            if (get(ex, ey, ez).is(Blocks.WHITE_TERRACOTTA) && isSeen(x, y, z) && !meetsARail(x, y, z)) {
+                                failures.add("the post at " + rel(x, y, z) + (end == Direction.UP ? " ends" : " stands") + " on bare plaster");
+                            }
+                        } else if (HouseLayout.isRoomInterior(ex, ey, ez) && collisionHeight(ex, ey, ez) < 1.0D
+                                && get(x, y + 1, z).is(Blocks.BRICKS) && get(x, y - 1, z).is(Blocks.BRICKS)) {
+                            failures.add("the beam at " + rel(x, y, z) + " shows its sawn end in the brick");
+                        }
+                    }
+                }
+            }
+        }
+        return limit(failures);
+    }
+
+    private boolean isSeen(int x, int y, int z) {
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            int sx = x + side.getStepX(), sz = z + side.getStepZ();
+            if (HouseLayout.isRoomInterior(sx, y, sz) && collisionHeight(sx, y, sz) < 1.0D) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean meetsARail(int x, int y, int z) {
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockState rail = get(x + side.getStepX(), y, z + side.getStepZ());
+            if (rail.is(BlockTags.LOGS) && rail.hasProperty(RotatedPillarBlock.AXIS) && rail.getValue(RotatedPillarBlock.AXIS) == side.getAxis()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 0.4.850: beside a thin course of tiles there is more tile. No beam, wall or lining looks out over it from under the next course. */
+    private List<String> noWoodBetweenTheTiles() {
+        List<String> failures = new ArrayList<>();
+        HouseLayout.Box lot = HouseLayout.SITE;
+        for (int x = lot.x0(); x <= lot.x1(); x++) {
+            for (int y = HouseLayout.UPPER_FLOOR_Y; y < lot.y1(); y++) {
+                for (int z = lot.z0(); z <= lot.z1(); z++) {
+                    BlockState thin = get(x, y, z);
+                    if (!thin.is(Blocks.DEEPSLATE_TILE_SLAB) || thin.getValue(SlabBlock.TYPE) != SlabType.BOTTOM) {
+                        continue;
+                    }
+                    for (Direction side : Direction.Plane.HORIZONTAL) {
+                        int sx = x + side.getStepX(), sz = z + side.getStepZ();
+                        BlockState beside = get(sx, y, sz);
+                        if ((beside.is(BlockTags.LOGS) || beside.is(Blocks.WHITE_TERRACOTTA) || beside.is(Blocks.SPRUCE_STAIRS)) && isTile(get(sx, y + 1, sz))) {
+                            failures.add("the roof shows " + beside + " at " + rel(sx, y, sz) + " between two courses of tile");
+                        }
+                    }
+                }
+            }
+        }
+        return limit(failures);
+    }
+
+    /** 0.4.850: a picture hangs on plaster or on timber, not half on each, and not against the leaf of a door. */
+    private List<String> picturesHangOnOneWall() {
+        List<String> failures = new ArrayList<>();
+        HouseLayout.Box lot = HouseLayout.SITE;
+        List<Painting> pictures = level.getEntitiesOfClass(Painting.class, AABB.encapsulatingFullBlocks(origin.offset(lot.x0(), lot.y0(), lot.z0()), origin.offset(lot.x1(), lot.y1(), lot.z1())));
+        if (pictures.size() < 16) {
+            failures.add("only " + pictures.size() + " pictures hang in the manor");
+        }
+        for (Painting picture : pictures) {
+            Direction toWall = picture.getDirection().getOpposite();
+            AABB plate = picture.getBoundingBox().deflate(0.02D);
+            Set<Boolean> timber = new HashSet<>();
+            boolean door = false;
+            for (BlockPos cell : BlockPos.betweenClosed(BlockPos.containing(plate.minX, plate.minY, plate.minZ), BlockPos.containing(plate.maxX, plate.maxY, plate.maxZ))) {
+                BlockPos wall = cell.relative(toWall);
+                timber.add(level.getBlockState(wall).is(BlockTags.LOGS));
+                door |= level.getBlockState(wall.relative(toWall.getClockWise())).getBlock() instanceof DoorBlock
+                        || level.getBlockState(wall.relative(toWall.getCounterClockWise())).getBlock() instanceof DoorBlock;
+            }
+            BlockPos at = picture.getPos().subtract(origin);
+            if (timber.size() > 1) {
+                failures.add("the picture at " + at.toShortString() + " hangs half across a post");
+            }
+            if (door) {
+                failures.add("the picture at " + at.toShortString() + " hangs against the leaf of a door");
+            }
+        }
+        return failures;
+    }
+
+    /** 0.4.850: the stair down to the cellar is open at its top and nowhere else. */
+    private List<String> cellarStairIsRailed() {
+        List<String> failures = new ArrayList<>();
+        for (int x = 21; x <= 25; x++) {
+            int z = 24;
+            if (collisionHeight(x, 0, z) > 0.0D) {
+                continue;
+            }
+            for (Direction side : new Direction[]{Direction.NORTH, Direction.EAST}) {
+                int sx = x + side.getStepX(), sz = z + side.getStepZ();
+                if (collisionHeight(sx, 0, sz) >= 1.0D && collisionHeight(sx, 1, sz) < 1.0D) {
+                    failures.add("one can step off " + rel(sx, 1, sz) + " into the stair to the cellar");
                 }
             }
         }
